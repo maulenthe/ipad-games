@@ -4,7 +4,7 @@ import { createNewGame, step, isOver, routeById } from './sim/state.js';
 import { applyAction, routeOpeningCost, routeOpeningReason } from './sim/actions.js';
 import { featureUnlocked, nextMilestone } from './sim/progress.js';
 import { CITY, MAP_BOUNDS, ATLANTIC_BOUNDS, distanceKm, pairKey } from './sim/geo.js';
-import { money, int, clock } from './sim/format.js';
+import { money, int } from './sim/format.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
 import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt } from './engine/camera.js';
@@ -264,8 +264,10 @@ attachInput(canvas, {
 });
 
 function dateText() {
-  const { day, hour } = clock(state.day);
-  return `Tag ${day} · ${hour} Uhr`;
+  const d = Math.floor(state.day);
+  const week = Math.floor(d / CONFIG.time.daysPerWeek);
+  const year = Math.floor(week / CONFIG.time.weeksPerYear);
+  return `Jahr ${year + 1} · Woche ${(week % CONFIG.time.weeksPerYear) + 1}`;
 }
 
 function updateHud(notice = cityNotice(state)) {
@@ -283,7 +285,7 @@ function updateHud(notice = cityNotice(state)) {
   ui.setResources([
     ...(featureUnlocked(state, 'finance') ? [['chart', money(companyValueBreakdown(state).total), 'company-value', state.company.history]] : []),
     ['cash', money(state.cash), state.cash < 0 ? 'bad' : '', warning],
-    ['', lw ? `${lw.profit >= 0 ? '+' : ''}${money(lw.profit)} / Tag` : '– / Tag', lw && lw.profit < 0 ? 'hud-weekly bad small' : 'hud-weekly small'],
+    ['', lw ? `${lw.profit >= 0 ? '+' : ''}${money(lw.profit)} / Woche` : '– / Woche', lw && lw.profit < 0 ? 'hud-weekly bad small' : 'hud-weekly small'],
     ['pax', goal ? delivered + ' / ' + int(goal.passengers) : delivered],
     ['rep', `${rep}`, rep < 25 ? 'bad' : ''],
     ['date', dateText()],
@@ -333,8 +335,8 @@ const panelCtx = {
     const route = routeById(state, routeId);
     if (!route) return;
     ui.openModal(...pricePanel(state, route, {
-      apply(price) {
-        if (!dispatch({ type: 'setPrice', routeId, price }).ok) return;
+      apply(tier) {
+        if (!dispatch({ type: 'setPriceTier', routeId, tier }).ok) return;
         saver.save(state);
         ui.closeModal();
       },
@@ -363,7 +365,7 @@ const panelCtx = {
     };
     if (!plane.leased) { sell(); return; }
     ui.openModal(el('h2', {}, 'Leasingflugzeug zurückgeben?'),
-      el('p', {}, 'Die Tagesrate entfällt. Du erhältst bei der Rückgabe kein Geld.'),
+      el('p', {}, 'Die Wochenrate entfällt. Du erhältst bei der Rückgabe kein Geld.'),
       el('button', { class: 'btn wide accent', onclick: sell }, 'Jetzt zurückgeben'),
       el('button', { class: 'btn wide', onclick: ui.closeModal }, 'Abbrechen'));
   },
@@ -438,7 +440,7 @@ function showGameOver() {
   shownGameOver = true;
   saver.save(state);
   const why = state.over.reason === 'bankrupt'
-    ? 'Deine Airline ist pleite. Die Kasse war bei ' + CONFIG.economy.bankruptWeeks + ' Tagesabschlüssen in Folge negativ.'
+    ? 'Deine Airline ist pleite. Die Kasse war bei ' + CONFIG.economy.bankruptWeeks + ' Wochenabschlüssen in Folge negativ.'
     : 'Die Reputation ist auf 0 gefallen. Niemand fliegt mehr mit dir.';
   const progress = scenarioProgress(state);
   if (progress) {
@@ -513,8 +515,8 @@ function showWeekChange() {
   const week = Math.floor(state.day / CONFIG.time.daysPerWeek);
   if (week === lastWeekShown) return;
   lastWeekShown = week;
-  const result = state.lastWeek ? ' · gestern ' + (state.lastWeek.profit >= 0 ? '+' : '') + money(state.lastWeek.profit) : '';
-  ui.showWeekBand(`Tag ${week + 1}${result}`);
+  const result = state.lastWeek ? ' · ' + (state.lastWeek.profit >= 0 ? '+' : '') + money(state.lastWeek.profit) : '';
+  ui.showWeekBand(`Woche ${(week % CONFIG.time.weeksPerYear) + 1}${result}`);
 }
 
 // Developer overlay: FPS and frame time (simulation + rendering).
@@ -619,7 +621,7 @@ window.__smoke = () => {
   if (warning !== null) {
     const finance = document.querySelector('.finance-button');
     const badges = document.querySelectorAll('.finance-count');
-    if (badges.length !== 1 || badges[0].textContent !== `Pleite in ${warning} Tg.` ||
+    if (badges.length !== 1 || badges[0].textContent !== `Pleite in ${warning} Wo.` ||
         document.querySelector('.toast.show')?.textContent.includes('Pleite')) {
       throw new Error('The finance button must show the only bankruptcy warning');
     }
@@ -628,7 +630,7 @@ window.__smoke = () => {
     }
     finance.click();
     const detail = document.querySelector('.finance-warning strong');
-    if (!detail?.textContent.startsWith(`Pleite in ${warning} Tag`)) {
+    if (!detail?.textContent.startsWith(`Pleite in ${warning} Woche`)) {
       throw new Error('The finance panel and HUD bankruptcy forecasts disagree');
     }
     ui.closeModal();

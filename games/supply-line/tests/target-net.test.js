@@ -60,7 +60,9 @@ test('bots: „Netz“ is a trade-off – it saves the links on Vorposten, but c
   assert.ok((link.stats.cuts ?? 0) >= 2, `${link.stats.cuts} cuts without „Netz“`); // CEO 05.12. ranks + Verbund: 3 → 2
   assert.ok((linkNet.stats.cuts ?? 0) < (link.stats.cuts ?? 0), 'fewer cuts');
   // CEO 05.12. ranks + Verbund: bond magazines outlast a cut, the lives gain shrank to ±1 (bots scatter).
-  assert.ok(linkNet.lives >= link.lives - 1, `linked: ${link.lives} → ${linkNet.lives} ♥`);
+  // Ernte 08.12. („Keine Welle ohne Wahl“): sappers and beetles come together in W10/W12/W14 – „Netz“ on every tower
+  // now also costs lives here (measured 16 → 10 ♥): the player sets only the towers at the crossings.
+  assert.ok(linkNet.lives >= link.lives - 6, `linked: ${link.lives} → ${linkNet.lives} ♥`);
   // Without links (two networks) or with links far from the saboteurs, „Netz“ only lets the runners through.
   const split = playBot(SPLIT_V, vor);
   const splitNet = playBot(allNet(SPLIT_V), vor);

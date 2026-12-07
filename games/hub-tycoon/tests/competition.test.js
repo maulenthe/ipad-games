@@ -42,7 +42,7 @@ test('an established route gets two weeks of notice before the rival moves in', 
   settleWeek(state, announceWeek);
   const { a, b } = busiest;
   assert.deepEqual(rivalNotice(state), { a, b, weeks: 2 });
-  assert.ok(state.events.some(({ text }) => text.includes('Nordlicht Air plant Wien–Rom in 2 Tagen')));
+  assert.ok(state.events.some(({ text }) => text.includes('Nordlicht Air plant Wien–Rom in 2 Wochen')));
   assert.equal(state.competition, null);
   assert.equal(weeklyDemand(state, a, b), uncontestedDemand(state, a, b));
 
@@ -80,14 +80,14 @@ test('the ticket comparison uses the same directional demand as bookings and the
   const { a, b } = route;
   const km = distanceKm(a, b);
   state.competition = { a, b, since: 0 };
-  assert.equal(rivalPrice(a, b), fare(km, C.price, C.profile));
-  const low = divertedDemand(state, a, b, 80, 100);
-  const premium = divertedDemand(state, b, a, 140, 100);
+  assert.equal(rivalPrice(a, b), fare(km, C.tier, C.profile));
+  const low = divertedDemand(state, a, b, 'low', 100);
+  const premium = divertedDemand(state, b, a, 'premium', 100);
   assert.ok(low > 0 && premium > low && premium <= C.maxShare * 100);
-  assert.ok(divertedDemand(state, a, b, 140, 100_000) <= modelSeatsPerWeek(km, CONFIG.planes[C.model]) / 2);
+  assert.ok(divertedDemand(state, a, b, 'premium', 100_000) <= modelSeatsPerWeek(km, CONFIG.planes[C.model]) / 2);
   for (const forecast of priceForecast(state, route)) {
-    const claim = weeklyDemand(state, a, b, forecast.price) + weeklyDemand(state, b, a, forecast.price);
-    const total = uncontestedDemand(state, a, b, forecast.price) + uncontestedDemand(state, b, a, forecast.price);
+    const claim = weeklyDemand(state, a, b, forecast.tier) + weeklyDemand(state, b, a, forecast.tier);
+    const total = uncontestedDemand(state, a, b, forecast.tier) + uncontestedDemand(state, b, a, forecast.tier);
     assert.equal(forecast.demand, Math.round(claim));
     assert.equal(forecast.diverted, Math.round(total - claim));
   }

@@ -16,15 +16,15 @@ import { initCompany, loanPayment, recordCompanyValue, routeProfit, weakestRoute
 import { initYearReport, settleYearWeek } from './year-report.js';
 import { createProgress } from './progress.js';
 
-export const SAVE_VERSION = 27;
+export const SAVE_VERSION = 25;
 const DAY_EPS = 1e-6; // float drift of the accumulated day counter
 
 function emptyWeek() {
-  return { revenue: 0, bonus: 0, fuel: 0, maintenance: 0, leasing: 0, slots: 0, hubs: 0, overhead: 0, loanInterest: 0, loanPrincipal: 0, delivered: 0, gaveUp: 0, rejected: 0, transfers: 0 };
+  return { revenue: 0, bonus: 0, loungeRevenue: 0, fuel: 0, maintenance: 0, leasing: 0, slots: 0, hubs: 0, overhead: 0, loanInterest: 0, loanPrincipal: 0, delivered: 0, gaveUp: 0, rejected: 0, transfers: 0 };
 }
 
 export function emptyRouteStats() {
-  return { pax: 0, revenue: 0, fuel: 0, fixed: 0, seats: 0, boarded: 0, transfers: 0, flights: 0 };
+  return { pax: 0, revenue: 0, fuel: 0, fixed: 0, seats: 0, boarded: 0, transfers: 0 };
 }
 
 /** Add to a route's weekly and monthly statistics. */
@@ -183,7 +183,7 @@ export function weekSettlement(state) {
   const weekNo = Math.round(state.day / CONFIG.time.daysPerWeek);
   if (w.delivered === 0 && weekNo > CONFIG.reputation.graceWeeks) {
     changeReputation(state, CONFIG.reputation.idleWeek);
-    pushEvent(state, `Heute keine Passagiere. Die Reputation sinkt um ${-CONFIG.reputation.idleWeek}.`);
+    pushEvent(state, `Diese Woche keine Passagiere. Die Reputation sinkt um ${-CONFIG.reputation.idleWeek}.`);
   }
 
   for (const r of state.routes) {
@@ -196,13 +196,13 @@ export function weekSettlement(state) {
   const rival = updateCompetition(state, weekNo);
   if (rival) {
     const route = `${CITY[rival.a].name}–${CITY[rival.b].name}`;
-    const message = rival.kind === 'announced' ? `plant ${route} in ${CONFIG.competition.leadWeeks} Tagen.`
+    const message = rival.kind === 'announced' ? `plant ${route} in ${CONFIG.competition.leadWeeks} Wochen.`
       : `fliegt jetzt ${route}. Tippe auf die Route und vergleiche die Preise.`;
     pushEvent(state, `${CONFIG.competition.name} ${message}`);
   }
   w.profit = w.revenue + (w.bonus ?? 0) - w.fuel - w.maintenance - w.leasing - w.slots - w.hubs - w.overhead - w.loanInterest;
   const earned = recordProfit(state, w.profit, weekNo);
-  if (earned) pushEvent(state, 'Monatsgewinn: +' + earned + (earned === 1 ? ' Entwicklungspunkt.' : ' Entwicklungspunkte.'));
+  if (earned) pushEvent(state, 'Jahresgewinn: +' + earned + ' Entwicklungspunkte.');
   state.lastWeek = w;
   recordCompanyValue(state);
   settleYearWeek(state, weekNo, w);
@@ -226,7 +226,7 @@ export function monthSettlement(state) {
     const s = r.month;
     const costs = s.fuel + s.fixed;
     return {
-      id: r.id, a: r.a, b: r.b, colorIndex: r.colorIndex,
+      id: r.id, a: r.a, b: r.b, colorIndex: r.colorIndex, tier: r.tier,
       pax: s.pax, revenue: s.revenue, fuel: s.fuel, fixed: s.fixed, costs, profit: routeProfit(s),
       load: s.seats > 0 ? s.boarded / s.seats : 0,
     };
@@ -236,10 +236,10 @@ export function monthSettlement(state) {
   state.lastMonth = { no: state.monthNo, totals: m, routes };
   state.month = emptyWeek();
   const sign = m.profit >= 0 ? '+' : '−';
-  pushEvent(state, `Wochenbilanz ${state.monthNo}: ${sign}${Math.round(Math.abs(m.profit) / 1000).toLocaleString('de-DE')} Tsd. €`);
+  pushEvent(state, `Monatsbilanz ${state.monthNo}: ${sign}${Math.round(Math.abs(m.profit) / 1000).toLocaleString('de-DE')} Tsd. €`);
 }
 
-/** Delivered passengers count as happy. */
+/** Delivered passengers (weighted by price tier) count as happy. */
 export function noteHappy(state, n) {
   state.service.happy += n;
 }

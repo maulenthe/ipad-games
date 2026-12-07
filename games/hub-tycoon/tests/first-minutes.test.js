@@ -142,7 +142,7 @@ test('fixed costs run daily and seven shares are exactly one weekly rate', () =>
   const state = createNewGame('free', 9);
   const cash = state.cash;
   runDays(state, 1);
-  assert.equal(cash - state.cash, dailyShare(CONFIG.planes.turboprop.maintenancePerWeek, 1) + dailyShare(CONFIG.economy.overheadPerWeek, 1));
+  assert.equal(cash - state.cash, dailyShare(CONFIG.planes.turboprop.maintenancePerWeek, 1) + dailyShare(CONFIG.economy.overheadBase, 1));
 });
 
 test('milestones pay once, praise and unlock the next tool in a new free game', () => {
@@ -151,7 +151,7 @@ test('milestones pay once, praise and unlock the next tool in a new free game', 
   assert.match(featureRestriction(state, 'airports'), /1\.000 Passagieren/);
   assert.match(applyAction(state, { type: 'upgradeAirport', city: 'BER', kind: 'terminal' }).reason, /1\.000 Passagieren/);
   assert.match(applyAction(state, { type: 'buyPlane', planeType: 'narrow' }).reason, /2\.500 Passagieren/);
-  assert.equal(featureRestriction(state, 'finance') !== null, true, 'the company value joins the HUD later');
+  assert.match(applyAction(state, { type: 'takeLoan' }).reason, /Passagieren/);
   assert.deepEqual(nextMilestone(state).passengers, ladder[0].passengers);
   const { routeId } = act(state, { type: 'openRoute', a: 'BER', b: 'PAR' });
   act(state, { type: 'assignPlane', routeId });

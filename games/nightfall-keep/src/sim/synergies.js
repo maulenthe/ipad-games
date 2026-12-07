@@ -20,7 +20,6 @@ function nearest(state, point, type, ignored) {
 }
 
 export function synergyBonus(state, slot, effect) {
-  if (state.campaign === 'classic') return 0;
   const ground = terrainBonus(state, slot, effect);
   const rule = bonuses[slot.building?.type];
   if (rule?.effect !== effect) return ground;
@@ -28,7 +27,6 @@ export function synergyBonus(state, slot, effect) {
 }
 
 export function placementLinks(state, type, point, ignored = null) {
-  if (state.campaign === 'classic') return [];
   const links = [];
   const rule = bonuses[type];
   if (rule) {

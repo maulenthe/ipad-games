@@ -7,21 +7,24 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### NK 3.0 „Vom Dorf zur Festung“ – Reihenfolge ab 07.12.
 
-1. ~~**NK-060 Probe Graupass: Gelände und freier Bau (v0.40.0)**~~ – erledigt.
-2. **NK-061 Probe schärfen (bis zum Ja von Mauritz):** Mauer als echte Linie: Gegner gehen um Mauerenden herum oder greifen die Mauer an (Wegsuche auf feinem Raster, nur intern). Tore im Mauerzug. Vorschau zeigt vor der Nacht Angriffsweg und schwächste Stelle.
-3. **NK-062 Dorf-Gefühl:** Häuser drehen sich zum Weg, Zäune und Holzstapel, Fackeln an der Mauer, Bergfried-Stufen sichtbar (Holzturm → Steinburg → Festung). Bauen ohne Menü-Umweg (Bauleiste unten).
-4. **NK-063 Mauerstufen:** Holzpalisade → Steinmauer → verstärkte Mauer mit Ecktürmen, sichtbar und mit LP je Abschnitt.
-5. **NK-064 Nach dem Ja:** Kronland, Steinkrone und Endlos auf Gelände umstellen (je Karte eigenes Gelände, Bot-Test je Karte), Sechseck-Code entfernen, Migration alter Spielstände.
-6. **NK-065 Danach:** Offene QA-Befunde, die noch passen (Niederlage mit Rat und „Nochmal“, Kronrat-Symbole).
+1. ~~**NK-060 Probe Graupass (v0.40.0)**~~, ~~**NK-064 3.0 überall, Regionen raus (v0.41.0)**~~ – erledigt.
+2. ~~**NK-066 Truppen aufwerten und steuerbar (v0.42.0)**~~ – erledigt.
+3. ~~**NK-062 Bergfried wächst, Dorf-Details (v0.43.0)**~~ – erledigt. Offen daraus: Bauleiste unten, Holzstapel, Fackeln an Türmen.
+4. **NK-061 Mauer als echte Linie:** Gegner gehen um Mauerenden herum oder greifen die Mauer an. Schwächste Stelle über eine Fähigkeit.
+5. **NK-063 Mauerstufen:** Holzpalisade → Steinmauer → verstärkte Mauer mit Ecktürmen.
+6. **NK-065 Danach:** Niederlage mit Rat und „Nochmal“, Feuerfalle und Wachtor zeigen, Wiederaufbau-Fähigkeit prüfen.
 
-### Übergabenotiz (2026-12-07, v0.40.0)
+### Übergabenotiz (2026-12-07, v0.43.0)
 
-- **Probe 3.0 steht auf Graupass:** keine Bauplätze, keine Sechsecke. Gelände in `config.js` (`campaigns.graupass.terrain`), Regeln in `src/sim/terrain.js`, Bild in `src/landscape.js`.
-- Freier Bau über `place` (Kreise statt Raster). Ortsboni laufen über `synergyBonus` und `farmSupport`. Holzfäller und Steinmetz stehen frei am Wald oder Fels (Slot-Art `feature`, `free: true`).
-- Graupass: 5 Nächte, zwei Straßen (West, Ost über die Brücke). Bot-Test: passiv fällt bis Nacht 3, Dorf mit Mauer und Hügeltürmen hält (leicht und normal).
-- Spielstand v20: alte Graupass-Stände behalten Gebäude an derselben Weltposition. Die übrigen Karten sind unverändert.
-- Bild bestellt: `keep-wood` (Holz-Bergfried). Fehlt es, zeigt die Karte die Steinburg.
-- **Spaß-Tor:** Erst nach Ja von Mauritz/CEO die anderen Karten umbauen. Bis dahin NK-061 bis NK-063.
+- **Alle Karten laufen auf dem 3.0-Modell.** Kein `state.regions`, keine Bauplätze, keine Aktion `build` oder `conquer`. Jedes Gebäude entsteht über `place`.
+- Karte = `CONFIG.campaigns.<id>`: `terrain` (Straßen als Linienzüge mit Namen, Bach, Hügel, Wald, Felsen, `ore`, Berge) und `start` (Startdorf, kostenlos).
+- Straßen: `buildPaths(terrain, slots)` in `map.js`. Straßensperren merken `pathId` und `d`. `roadNear` rastet sie ein.
+- Spielstand v21 ist ein neuer Start (Entscheidung Gesellschafter). `migrate.js` meldet ältere Stände als `outdated`; das Hauptmenü zeigt einen Hinweis.
+- Tests neu geschnitten: `tests/maps.test.js` (Karten, Bot je Karte, neuer Start, Tutorial) und `tests/rules.test.js` (Regeln, Kampf, Kronrat, Fuzz). Bots in `tests/helpers.js`.
+- Bot-Stand (leicht und normal, je 3 Seeds): passiv fällt (Kronland und Graupass bis Nacht 3, Steinkrone bis 7), Dorf mit Mauer und Türmen gewinnt. Endlos: Dorf-Bot fällt zwischen Nacht 16 und 44.
+- **Truppen (v0.42.0):** Aktion `setRally` (ohne Koordinaten = löschen), `slot.rally`, Werte in `CONFIG.troops` (`rallyRange`, `restHeal`, `returnAbove`), `troopCap` je Ausbaustufe. `troopBot` und `villageBot` gewinnen beide Kronland und Graupass auf Normal. Auf Graupass schafft der Truppen-Bot 3 Sterne, der Turm-Bot 2: bei Bedarf Truppen leicht senken.
+- **Bergfried (v0.43.0):** Vier Stufen nur im Bild (`THEME.keep`, Stufe = `castleProjectLevel`), keine neue Regel. Tippen auf den Bergfried öffnet `ui.openKeep`. `castleMargin` ist 62. Die Nacht-Zusammenfassung (5 s) ist gelöscht. Keine Bilder bestellt.
+- Offen: Kronland ist für den Dorf-Bot sehr leicht (3 Sterne). Steinkrone hat noch die alten, ruhigen Wellen. Gegner laufen weiter nur auf Straßen (NK-061).
 
 ## Frühere Prüfpunkte
 

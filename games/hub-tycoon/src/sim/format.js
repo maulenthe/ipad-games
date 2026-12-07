@@ -1,5 +1,4 @@
-// Number and time formatting for player-facing German texts. Pure.
-import { CONFIG } from '../config.js';
+// Number formatting for player-facing German texts. Pure.
 
 /** 1250000 -> "1,25 Mio €", 450000 -> "450 Tsd. €", 900 -> "900 €". */
 export function money(n) {
@@ -12,24 +11,4 @@ export function money(n) {
 
 export function int(n) {
   return Math.round(n).toLocaleString('de-DE');
-}
-
-/** The player's clock for a simulation day count: { day: 1…, hour: 0–23 } (see CONFIG.time). */
-export function clock(simDays) {
-  const { daysPerWeek, hoursPerDay } = CONFIG.time;
-  const days = simDays / daysPerWeek;
-  return { day: Math.floor(days) + 1, hour: Math.floor((days % 1) * hoursPerDay + 1e-6) };
-}
-
-/** A time span of simulation days in the player's units: "3 Tage", "1 Tag", "14 Std.". */
-export function span(simDays, dative = false) {
-  const { daysPerWeek, hoursPerDay } = CONFIG.time;
-  if (simDays < daysPerWeek) return Math.max(1, Math.ceil(simDays * hoursPerDay / daysPerWeek)) + ' Std.';
-  const days = Math.ceil(simDays / daysPerWeek - 1e-6);
-  return days === 1 ? '1 Tag' : days + (dative ? ' Tagen' : ' Tage');
-}
-
-/** A number of the player's days: "1 Tag", "3 Tage" or "3 Tagen". */
-export function days(n, dative = false) {
-  return n === 1 ? '1 Tag' : int(n) + (dative ? ' Tagen' : ' Tage');
 }

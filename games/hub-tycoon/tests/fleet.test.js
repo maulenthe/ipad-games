@@ -10,7 +10,7 @@ import { createState, routeById, SAVE_VERSION } from '../src/sim/state.js';
 import { weekSettlement } from './funded.js';
 import { migrate } from '../src/sim/migrate.js';
 
-const firstDayYearTwo = CONFIG.time.daysPerWeek * CONFIG.time.weeksPerYear * (CONFIG.planes.widebody.unlockYear - 1);
+const firstDayYearTwo = CONFIG.time.daysPerWeek * CONFIG.time.weeksPerYear;
 const act = (state, type, fields) => applyAction(state, { type, ...fields });
 
 function open(state, a, b) {
@@ -70,7 +70,7 @@ test('leasing is available in the first chapter and respects funds and model res
   const short = open(state, 'LON', 'PAR');
   const long = open(state, 'LON', 'MAD');
   assert.match(act(state, 'addPlane', { ...intent, routeId: long }).reason, /Reichweite/);
-  assert.match(act(state, 'buyPlane', { planeType: 'widebody', leased: true }).reason, /Monat 3/);
+  assert.match(act(state, 'buyPlane', { planeType: 'widebody', leased: true }).reason, /Jahr 2/);
   state.cash = planeCosts(state, 'turboprop').signing - 1;
   const before = structuredClone(state);
   assert.match(act(state, 'addPlane', { ...intent, routeId: short }).reason, /Zu wenig Geld/);
@@ -95,13 +95,13 @@ test('v15 flight and accounting data migrate as owned aircraft without historica
   assert.equal(updated.scenarioEndDay, state.scenarioEndDay);
 });
 
-test('Widebody purchases unlock with the third month in the hangar and on a route', () => {
+test('Widebody purchases unlock at the start of year two in the hangar and on a route', () => {
   const state = createState();
   const routeId = open(state, 'LON', 'PAR');
   state.day = firstDayYearTwo - 0.01;
   const before = structuredClone(state);
-  assert.match(act(state, 'buyPlane', { planeType: 'widebody' }).reason, /Monat 3/);
-  assert.match(act(state, 'addPlane', { routeId, planeType: 'widebody' }).reason, /Monat 3/);
+  assert.match(act(state, 'buyPlane', { planeType: 'widebody' }).reason, /Jahr 2/);
+  assert.match(act(state, 'addPlane', { routeId, planeType: 'widebody' }).reason, /Jahr 2/);
   assert.deepEqual(state, before);
   state.day = firstDayYearTwo;
   const bought = act(state, 'buyPlane', { planeType: 'widebody' });
@@ -205,15 +205,13 @@ test('Mixed fleet uses actual seats and speed for capacity and the model fuel co
     + 150 / (dist / narrow.speed + narrow.turnaroundDays)
     + 300 / (dist / widebody.speed + widebody.turnaroundDays)
   )));
-  // Line all three up in London (a new aircraft normally keeps its distance to the others).
-  for (const plane of planes) Object.assign(plane, { from: 'LON', to: 'PAR', mode: 'ground', wait: 0 });
   state.airports.LON.waiting.push({ dest: 'PAR', next: 'PAR', n: 501, day: 0 });
   updatePlanes(state, 1);
   assert.deepEqual(planes.map(onboard), [50, 150, 300]);
   assert.equal(state.airports.LON.waiting[0].n, 1);
   assert.equal(route.week.seats, 500);
   assert.equal(route.week.fuel, [turboprop, narrow, widebody].reduce(
-    (total, model) => total + Math.round(dist * model.fuelPerKm / 10) * 10, 0));
+    (total, model) => total + Math.round(dist * model.fuelPerKm), 0));
   const dayFraction = 0.1;
   updatePlanes(state, dayFraction);
   assert.deepEqual(planes.map((p) => p.t), [turboprop, narrow, widebody].map((model) =>

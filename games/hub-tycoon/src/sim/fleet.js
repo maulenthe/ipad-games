@@ -25,7 +25,7 @@ export function weeklyLeaseFee(type) {
 
 export function legFuelCost(state, type, distance) {
   const factor = hasDevelopment(state, 'fuel') ? CONFIG.development.nodes.fuel.factor : 1;
-  return Math.round(distance * CONFIG.planes[type].fuelPerKm * factor / 10) * 10; // a round number for the player
+  return Math.round(distance * CONFIG.planes[type].fuelPerKm * factor);
 }
 
 export function resaleAtAge(type, weeksOwned) {
@@ -42,11 +42,12 @@ export function planeResale(state, plane) {
   return resaleAtAge(plane.type, age);
 }
 
-export function planeCosts(state, type) {
+export function planeCosts(state, type, route = null) {
   const model = CONFIG.planes[type];
   const lease = CONFIG.fleet.lease;
   const factor = hasDevelopment(state, 'contract') ? CONFIG.development.nodes.contract.factor : 1;
-  const maintenance = Math.round(model.maintenancePerWeek * factor);
+  const hangar = route && (state.airports[route.a].upgrades.hangar || state.airports[route.b].upgrades.hangar);
+  const maintenance = Math.round(model.maintenancePerWeek * factor * (hangar ? 1 - CONFIG.airports.hangarMaintenance : 1));
   return {
     purchase: model.price,
     signing: Math.round(model.price * lease.signingRate), leaseWeek: weeklyLeaseFee(type),
@@ -80,42 +81,6 @@ export function seatsPerWeek(route, planes, state) {
   }, 0));
 }
 
-/** Simulation days until `plane` next departs from `end` of its route. */
-function nextDeparture(state, route, plane, end) {
-  const model = CONFIG.planes[plane.type];
-  const leg = distanceKm(route.a, route.b) / model.speed;
-  const other = end === route.a ? route.b : route.a;
-  const turn = city => model.turnaroundDays * turnaroundFactor(state.airports[city], state);
-  const ground = plane.mode === 'refit' ? plane.wait : plane.wait * turnaroundFactor(state.airports[plane.from], state);
-  if (plane.mode === 'air') return (1 - plane.t) * leg + (plane.to === end ? turn(end) : turn(other) + leg + turn(end));
-  return plane.from === end ? ground : ground + leg + turn(end);
-}
-
-/**
- * Even spacing: a new aircraft departs in the middle of the largest gap between the departures
- * of the aircraft that already fly the route. Returns { from, wait } for the earlier of both ends, or null.
- */
-function spacedStart(state, route, plane, minWait) {
-  const others = state.planes.filter(p => p !== plane && p.route === route.id);
-  if (!others.length) return null;
-  const model = CONFIG.planes[plane.type];
-  const turn = city => model.turnaroundDays * turnaroundFactor(state.airports[city], state);
-  const cycle = 2 * distanceKm(route.a, route.b) / model.speed + turn(route.a) + turn(route.b);
-  let best = null;
-  for (const from of [route.a, route.b]) {
-    const times = others.map(p => nextDeparture(state, route, p, from) % cycle).sort((x, y) => x - y);
-    let wait = 0;
-    let widest = -1;
-    times.forEach((time, i) => {
-      const gap = i + 1 < times.length ? times[i + 1] - time : times[0] + cycle - time;
-      if (gap > widest) { widest = gap; wait = (time + gap / 2) % cycle; }
-    });
-    if (wait < minWait) wait += cycle;
-    if (!best || wait < best.wait) best = { from, wait };
-  }
-  return best;
-}
-
 function waitingFor(state, at, next) {
   let count = 0;
   for (const group of state.airports[at].waiting) if (group.next === next) count += group.n;
@@ -125,11 +90,7 @@ function waitingFor(state, at, next) {
 export function placePlane(state, plane, route, refit = false) {
   const waitA = waitingFor(state, route.a, route.b);
   const waitB = waitingFor(state, route.b, route.a);
-  const minWait = refit ? CONFIG.fleet.refitDays : CONFIG.planes[plane.type].turnaroundDays / 2;
-  const spaced = spacedStart(state, route, plane, minWait);
-  // The first aircraft starts where more people wait. Every further one keeps an even distance to the others.
-  const from = spaced?.from ?? (waitB > waitA ? route.b : route.a);
-  const to = from === route.a ? route.b : route.a;
-  const wait = !spaced ? minWait : refit ? spaced.wait : spaced.wait / turnaroundFactor(state.airports[from], state);
+  const [from, to] = waitB > waitA ? [route.b, route.a] : [route.a, route.b];
+  const wait = refit ? CONFIG.fleet.refitDays : CONFIG.planes[plane.type].turnaroundDays / 2;
   Object.assign(plane, { groundSince: state.day, route: route.id, from, to, mode: refit ? 'refit' : 'ground', t: 0, wait, load: [], pendingRoute: null });
 }

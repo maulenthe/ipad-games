@@ -1,43 +1,55 @@
 import { CONFIG } from '../config.js';
 import { turnaroundFactor, upgradePrice } from './airport.js';
-import { capacity, transferFactor, weeklyDemand } from './demand.js';
-import { seatsPerWeek } from './fleet.js';
-import { itineraries, routeBetween } from './network.js';
+import { capacity, weeklyDemand } from './demand.js';
+import { planeCosts, seatsPerWeek } from './fleet.js';
+import { fare } from './flights.js';
+import { distanceKm } from './geo.js';
 import { planesOnRoute } from './state.js';
 
-/** Travellers who start in `city` per week, over all destinations. */
-export function weeklyTravellers(state, city) {
-  let total = 0;
-  for (const [dest, itinerary] of itineraries(state, city)) {
-    const price = routeBetween(state, city, itinerary.next)?.price;
-    total += weeklyDemand(state, city, dest, price) * transferFactor(state, itinerary);
-  }
-  return Math.round(total);
-}
-
-/** Flights per week on all routes of `city` with the current aircraft. */
-function weeklyFlights(state, city) {
-  let flights = 0;
-  for (const route of state.routes) {
-    if (route.a !== city && route.b !== city) continue;
-    for (const plane of planesOnRoute(state, route.id)) flights += seatsPerWeek(route, [plane], state) / CONFIG.planes[plane.type].seats;
-  }
-  return Math.round(flights);
-}
-
-/** One number before and after for every upgrade: waiting seats, flights per week, travellers per week. */
 export function airportUpgradeEffect(state, city, kind) {
   const airport = state.airports[city];
   const level = airport.upgrades[kind] ?? 0;
   const next = upgradePrice(city, airport.upgrades, kind) === null ? level : level + 1;
-  const withLevel = stage => stage === level ? state
-    : { ...state, airports: { ...state.airports, [city]: { ...airport, upgrades: { ...airport.upgrades, [kind]: stage } } } };
+  const A = CONFIG.airports;
   const measure = stage => {
     switch (kind) {
       case 'terminal': return capacity(city, state, stage);
-      case 'runway': return weeklyFlights(withLevel(stage), city);
-      case 'marketing': return weeklyTravellers(withLevel(stage), city);
+      case 'gates': return A.baseGates + stage;
+      case 'runway': return Math.round(100 / turnaroundFactor({ upgrades: { runway: stage } }, state));
+      case 'lounge': return stage * A.loungeRevenuePerPassenger;
+      case 'marketing': return Math.round(100 * (1 + stage * A.marketingDemand));
+      case 'hangar': return Math.round(100 * (1 - stage * A.hangarMaintenance));
     }
   };
   return { level, next, before: measure(level), after: measure(next) };
+}
+
+export function investmentForecasts(state, city) {
+  const rules = CONFIG.airports;
+  const upgrades = state.airports[city].upgrades;
+  const values = { lounge: 0, marketing: 0, hangar: 0 };
+  const marketingGain = rules.marketingDemand / (1 + (upgrades.marketing ?? 0) * rules.marketingDemand);
+  for (const route of state.routes) {
+    if (route.a !== city && route.b !== city) continue;
+    const other = route.a === city ? route.b : route.a;
+    const planes = planesOnRoute(state, route.id).filter(plane => plane.pendingRoute === null);
+    if (!planes.length) continue;
+    const seats = seatsPerWeek(route, planes, state) / 2;
+    const outbound = weeklyDemand(state, city, other, route.tier);
+    const inbound = weeklyDemand(state, other, city, route.tier);
+    values.lounge += Math.min(seats, inbound) * rules.loungeRevenuePerPassenger;
+    const extraPassengers = Math.min(seats, outbound * (1 + marketingGain)) - Math.min(seats, outbound);
+    values.marketing += extraPassengers * fare(distanceKm(city, other), route.tier, state.profile);
+    for (const plane of planes) {
+      const current = planeCosts(state, plane.type, route).maintenance;
+      const withHangar = Math.round(planeCosts(state, plane.type).maintenance * (1 - rules.hangarMaintenance));
+      values.hangar += Math.max(0, current - withHangar);
+    }
+  }
+  return Object.fromEntries(Object.entries(values).map(([kind, amount]) => {
+    const cost = upgradePrice(city, upgrades, kind);
+    const weeklyBenefit = Math.round(amount);
+    const paybackWeeks = cost !== null && weeklyBenefit > 0 ? Math.ceil(cost / weeklyBenefit) : null;
+    return [kind, { weeklyBenefit, paybackWeeks }];
+  }));
 }

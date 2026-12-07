@@ -20,10 +20,10 @@ const TOWER_STEPS = ['crossbow', 'tower', 'upgrade', 'chain', 'supply', 'tesla']
 /** True for a step of the preview that builds or upgrades a tower (the steps a trial checks). */
 export const trialStep = (step) => TOWER_STEPS.includes(step);
 
-/** Sample points of every enemy route inside the map: [[x, y], …] every CONFIG.breach.step tiles. */
-function routePoints(map) {
+/** Sample points of every enemy route (or only route `only`) inside the map: [[x, y], …] every CONFIG.breach.step tiles. */
+function routePoints(map, only = null) {
   const out = [];
-  for (const route of map.routes) {
+  for (const route of only == null ? map.routes : [map.routes[only]]) {
     const { pts, segLen } = route;
     for (let i = 1; i < pts.length; i++) {
       const [x0, y0] = pts[i - 1];
@@ -56,10 +56,11 @@ const inReach = (t, x, y) => { const d = Math.hypot(t.x - x, t.y - y); return d 
 /**
  * The tile where the preview's advice would put a new tower of `type`: a free tile in the network that reaches the
  * most path, points no tower reaches yet count CONFIG.trial.openWeight times. { col, row } or null.
+ * route: only that route counts (a front of Hafenfestung; tests/choice-map.mjs).
  */
-export function trialSpot(state, type) {
+export function trialSpot(state, type, route = null) {
   const map = getMap(state.mapId);
-  const pts = routePoints(map);
+  const pts = routePoints(map, route);
   const now = reachList(state);
   const weight = pts.map(([x, y]) => (now.some((t) => inReach(t, x, y)) ? 1 : CONFIG.trial.openWeight));
   const tw = def(type).tower;

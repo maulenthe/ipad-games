@@ -7,7 +7,7 @@ import { chapterRestriction } from './scenarios.js';
 
 const LADDER = CONFIG.milestones;
 // Campaign chapters name fewer features than the ladder. Map each ladder feature to its chapter feature.
-const CHAPTER_FEATURE = { hubs: 'airports', development: 'airports' };
+const CHAPTER_FEATURE = { prices: 'finance', hubs: 'airports', development: 'airports' };
 
 /** `gated` is true for a new free game. Chapters and old saves receive bonuses, but their tools are open. */
 export function createProgress(delivered = 0, gated = false) {

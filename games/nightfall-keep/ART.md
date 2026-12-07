@@ -8,7 +8,10 @@ Bilderbuch-Stil bleibt, aber liebevoller: Das Gelände ist gemalt, nicht gekache
 - **Dorf:** Wege vom Bergfried zu jedem Gebäude, breiter bei mehr Nutzung. Höfe zeigen drei Felder mit Furchen (Mitte grün). Kamine von Haus, Hof und Kaserne rauchen. Am Tag gehen kleine Dorfbewohner auf den Wegen.
 - **Mauer:** Ein Mauerzug ist eine Doppelreihe Pfähle in Draufsicht (dunkle Seite, helle Schnittfläche) mit Schatten. Nachts brennen Fackeln an beiden Enden.
 - **Bauvorschau:** Grundriss als Ellipse, grün `#5aa35f` frei, rot `#d9574b` mit ✕ blockiert. Der Dorfrand ist ein gestrichelter heller Kreis, nur während des Bauens. Ein aktiver Ortsbonus steht als Abzeichen über der Vorschau („✓ Hügel +45 Reichweite“).
-- **Bergfried:** `keep-wood.png` (Holzturm mit Palisadenring) für das junge Dorf, danach die Burgbilder Stufe 2 und 3. Ohne Bild bleibt die Steinburg.
+- **Bergfried in vier Stufen** (`THEME.keep`, Stufe = Burgbau beim Steinmetz): Holzturm (`keep-wood`, ohne Steinmetz) → Steinturm (`keep-castle`, Steinmetz steht) → Steinburg (`keep-castle-2-v2`) → Festung (`keep-castle-3`). Jede Stufe ist größer (3,6 / 4,1 / 4,7 / 5,3 Burgradien), hat einen breiteren Hof (Erde, ab Stufe 2 gepflastert mit Rand) und nachts mehr Fackeln am Hof (2 / 3 / 4 / 6, mit Flackern). Der LP-Balken steht unter dem Hof. Ohne Bild zeichnet Canvas denselben Turm in der Größe der Stufe. Gebäude halten 106 Abstand zur Mitte, damit die Festung nichts verdeckt.
+- **Dorfanger:** Um den Bergfried liegt heller, ausgetretener Boden. Er wird mit jedem Gebäude breiter.
+- **Gebäude antworten auf ihren Weg:** Ein Haus hat auf der Seite, die vom Weg abgewandt ist, einen Garten mit Zaunpfählen und Blumen. Ein Hof hat zwei Heuhaufen an der Wegseite.
+- **Sammelpunkt:** Fahne mit dunklem Mast, am Tag sichtbar. Bei gewählter Kaserne: gestrichelte Linie zur Kaserne und der Kreis, in dem die Truppen angreifen.
 - **Lesbarkeit geht vor:** Gegner, Angriffswege und Mauerschaden bleiben über dem Gelände klar.
 
 **Leitbild für v1.0: Bilderbuch-Märchen.** Nutze weiche, verspielte Formen in kräftigen Farben.

@@ -1,17 +1,15 @@
 // Night planning: which roads are attacked by what, and when each enemy appears.
 import { CONFIG } from '../config.js';
 import { random } from '../engine/rng.js';
-import { conqueredCount } from './rules.js';
 
 /** Waves definition of night n (1-based). Nights past the table reuse the last entry. */
-export function waveDef(n, campaign = 'classic') {
+export function waveDef(n, campaign) {
   const profile = CONFIG.campaigns[campaign];
   if (profile?.waves) return profile.waves[Math.min(n, profile.waves.length) - 1];
-  if (profile?.wave) return profile.wave;
   const list = CONFIG.nights.waves;
   const base = list[Math.min(n, list.length) - 1];
   const shield = CONFIG.nights.shieldbearers;
-  if (campaign !== 'classic' && n >= shield.firstNight && n <= shield.lastNight) {
+  if (n >= shield.firstNight && n <= shield.lastNight) {
     return { ...base, groups: [base.groups[0], { type: 'shieldbearer', count: shield.count }] };
   }
   if (campaign !== 'endless' || n <= list.length) return base;
@@ -39,16 +37,12 @@ export function planNight(state, n) {
     const j = Math.floor(random(state) * (i + 1));
     [ids[i], ids[j]] = [ids[j], ids[i]];
   }
-  // A larger realm means a longer front: more enemies and more attacked roads.
-  const conquered = conqueredCount(state);
-  const dirs = def.dirs + Math.floor(conquered / N.dirsPerRegions);
   const early = n < N.nextActNight;
   const endlessScale = state.campaign === 'endless' ? endlessPressure(n) : 0;
-  const scale = 1 + (early ? N.perRegion : N.laterPerRegion) * conquered;
   const difficulty = (CONFIG.difficulty[state.difficulty] ?? CONFIG.difficulty.normal).enemies;
   const groupGap = early ? N.groupGap : N.laterGroupGap;
   const bossRoad = ids[0];
-  const roads = ids.slice(0, Math.min(dirs, ids.length)).sort((a, b) => a - b);
+  const roads = ids.slice(0, Math.min(def.dirs, ids.length)).sort((a, b) => a - b);
 
   const attacks = roads.map((pathId) => ({ pathId, counts: {} }));
   const queue = [];
@@ -58,7 +52,7 @@ export function planNight(state, n) {
     carry += group.count * endlessScale * difficulty;
     const extra = Math.floor(carry);
     carry -= extra;
-    const count = Math.max(1, Math.round(group.count * scale * difficulty)) + extra;
+    const count = Math.max(1, Math.round(group.count * difficulty)) + extra;
     const spacing = group.spacing ?? N.spawnInterval;
     const { pathId, counts } = attack;
     counts[group.type] = (counts[group.type] ?? 0) + count;

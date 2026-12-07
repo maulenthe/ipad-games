@@ -81,7 +81,7 @@ export function updateConnection(state, id) {
     }
   } else if (state.lastDay >= connection.due && state.lastDay >= (connection.nextCharge ?? connection.due)) {
     // A city without a flight complains every week until an aircraft serves it.
-    if (!connection.charged) pushEvent(state, CITY[id].name + ' wartet noch auf den ersten Flug. Reputation −' + rhythm.reputationLoss + ' pro Tae.', id);
+    if (!connection.charged) pushEvent(state, CITY[id].name + ' wartet noch auf den ersten Flug. Reputation −' + rhythm.reputationLoss + ' pro Woche.', id);
     connection.charged = true;
     connection.nextCharge = state.lastDay + CONFIG.time.daysPerWeek;
     changeReputation(state, -rhythm.reputationLoss);

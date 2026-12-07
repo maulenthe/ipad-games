@@ -1,5 +1,33 @@
 # Changelog
 
+## v0.43.0 · 2026-12-07 · Der Bergfried wächst, das Dorf lebt
+
+- Der Bergfried wächst sichtbar in vier Stufen: Holzturm, Steinturm, Steinburg, Festung. Jede Stufe ist deutlich größer, hat einen breiteren Hof und nachts mehr Fackeln.
+- Tippe auf den Bergfried: Du siehst seine Stufe, seine LP und was die nächste Stufe braucht (Steinmetz an den Felsen, dann „Burgbau“).
+- Um den Bergfried liegt ein Dorfanger. Er wird breiter, wenn dein Dorf wächst. Häuser haben einen Garten mit Zaun, Höfe haben Heuhaufen am Weg.
+- Gebäude halten etwas mehr Abstand zum Bergfried, damit die Festung nichts verdeckt.
+- Nacht überspringen: Die Morgenbilanz kommt sofort. Die 5 Sekunden Wartezeit sind weg.
+- Der Knopf „Kronrat“ leuchtet, wenn du freie Kronpunkte hast.
+
+## v0.42.0 · 2026-12-07 · Truppen: stärker und mit Sammelpunkt
+
+- Sammelpunkt: Tippe auf eine Kaserne und dann auf „Sammelpunkt setzen“. Tippe auf den Ort und bestätige. Die Truppen dieser Kaserne halten den Ort in der Nacht. Die Vorschau zeigt die Fahne, die Reichweite der Kaserne und den Kreis, in dem die Truppen angreifen.
+- Du kannst den Sammelpunkt jeden Tag versetzen. So folgen deine Truppen dem Angriff. Türme können das nicht.
+- Truppen sind deutlich stärker: 130 LP und 13 Schaden (vorher 60 und 7). Die Kaserne kostet 30 Gold (vorher 35).
+- Verwundete Truppen ruhen in der Kaserne und kehren in derselben Nacht zurück.
+- Ritter und Speerträger lohnen sich: mehr LP oder mehr Schaden, und die Kaserne fasst 4, dann 5 Truppen.
+- Das Baumenü zeigt bei der Kaserne Truppenzahl, LP und Schaden vor dem Kauf.
+
+## v0.41.0 · 2026-12-07 · 3.0 überall: freier Bau auf allen Karten
+
+- Alle Karten sind jetzt gewachsene Landschaft mit freiem Bau: Kronland, Graupass, Steinkrone und Endlos. Sechseck-Regionen, Eroberung und feste Bauplätze gibt es nicht mehr.
+- Jede Karte hat ein eigenes Gesicht. Kronland: weites Bauernland mit drei Wegen, einer Furt und zwei Häusern zum Start. Steinkrone: Felssporn mit zwei Steigen, vielen Hügeln, einer Goldader, einem Wachturm zum Start und ohne Wald. Endlos: Kreuzung mit vier Wegen.
+- Straßen sind geschwungen. Mauern, Wachtore und Feuerfallen setzt du auf jede Straße im Dorf. Das Wachtor ist sofort baubar.
+- Neu: Die Mine steht nur an einer Goldader. Holzfäller, Steinmetz und Mine erscheinen nur auf Karten mit passendem Boden.
+- Kronrat: Handelsrouten und Handelsrecht bringen jetzt Gold je Haus. Das Tutorial endet mit deinem ersten Beschluss im Kronrat.
+- Endlos wird ab Nacht 8 schneller schwerer.
+- Neuer Start: Alte Spielstände passen nicht mehr. Das Spiel sagt es dir im Hauptmenü und beginnt ein neues Dorf.
+
 ## v0.40.0 · 2026-12-07 · Probe 3.0: Vom Dorf zur Festung (Graupass)
 
 - Graupass ist eine gewachsene Landschaft: Hügel, ein Bach mit Holzbrücke, Wald, Felsen, Blumenwiesen und Berge am Rand. Keine Sechsecke, keine Bauplätze mehr.
