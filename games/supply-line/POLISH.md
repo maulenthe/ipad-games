@@ -15,7 +15,6 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 - [ ] (QA, 06.12.) **★-Frage (Frostsee W8):** zwei Zahlen für „ohne ★“ (2 ♥ bis W9 und Prognose 3 von 17 ♥); nach „★ geben“ fehlt die Bestätigung in ♥; der Knopf steht auch an der Schmelze ohne Wirkung. – Nach dem Ja zur Probe mit Art K1/K2 lösen.
 
 ### 2. HUD deckt Karte und Knöpfe
-- [ ] (QA, 04.–05.12.) **Knöpfe und Texte verdeckt:** Lernkarte „Neu: Bergpass“ über „Auswahl aufheben“; Geist-Depot-Knopf „✓ Bauen ● 40“ über den Chips; Toast über „Zeigen ›“ (Ausgeschöpft W10); Toast „Erforscht“ auf dem Rand des Forschungsfensters. – Feste Plätze, keine Überlappung mit Tipp-Zielen.
 - [ ] (QA, 04.–06.12.) **Schilder auf Gegnern und Gebäuden:** „Front bricht“ auf HQ-Schild und Läufern, „Anmarsch“ über den ersten Gegnern (Zoom 2,2), Rand-Schilder der Stege in der Kartenmitte, „8 Turmplätze“ unter dem Turm-Symbol, rotes Schild „No route to HQ“ unter dem Depot-Panel, Bau-Tipp über „South gate“. – Schilder 0,6 Felder vom Pfad, nie über Panels.
 - [ ] (QA/Art, 04.12.) **Durchscheinend:** Vorrats-Zahl durch den Wellen-Knopf (Karte 8), Karten-Liste durch die Fußleiste der Kampagne. – Hintergründe deckend `#161b18`.
 
@@ -41,6 +40,7 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 - [ ] (QA/Art F, 04.12.) **Effekt-Details:** Leuchtturm-Kegel über den Kartenrand (Clip auf die Welt); Bogenarme schnappen 60 ms, Zündflamme am Flammenwerfer, Säure-Lache, Boss-Auge erlischt zuletzt.
 
 ## Erledigt in der Ernte (06.12., v0.211.3)
+- [x] Knöpfe und Texte verdeckt (v0.218.6): neue Prüfung `tests/tap-cover.mjs` (jeder Knopf und Text an 5 Punkten, alle 15 Karten). Gefunden und behoben: „Auswahl aufheben“ auf „Forschung“ (Bergpass, `dodge.js` `cancelFit`: schmal ✕ oder über der Leiste), Start-Meldung auf dem Wellen-Banner (Messingküste W1, `msgqueue.js` `yieldMsg`). Nicht mehr nachzustellen (U6, v0.212.0 und `coversBuildable`): Toast über „Zeigen ›“, Toast „Erforscht“ am Fensterrand, ✓ Bauen über den Chips.
 - [x] Unterkante voll (v0.218.5): gemessen Eisgang W12 (1180 × 820): Warnung, Bauleiste, Vorschau und Rufknopf liegen nebeneinander, Tor-Schilder bleiben über `alarm.inset.bottom`. Boss-Leiste halbtransparent (`--boss-bar` 0,66, Schrift mit Schatten), Gebäude darunter sichtbar (Eisenkessel W15).
 - [x] Kamera zeigt Schwarz (v0.218.2): `clampCamera` mit `panRange` (höchstens `CONFIG.camera.edgeTiles` Tisch, oben ab der Leiste, unten ab der Bauleiste); Hauptmenü-Fahrt bleibt locker.
 - [x] Tagesbefehl ohne Scrollen und Preis in eigener Zeile; Lieferung mit einem Angebot nennt die Karte (v0.218.1, `daily-ui.js` `.tg-btns`, `ui.js` `openSupply`).

@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.218.5',
+  version: '0.218.6',
 };
 
 export const CONFIG = {
@@ -819,7 +819,10 @@ export const CONFIG = {
     { id: 'logistik', name: 'Netz', items: ['depot', 'cableway', 'lab'] },
   ],
   // Clean-Pass (QA 2026-12-03): up to flatMax buildings on offer stand in one row without tabs (src/buildbar.js).
-  buildBar: { flatMax: 6 },
+  // POLISH 2 (QA 04.12., Bergpass 6 Gebäude): „Auswahl aufheben“ left of the bar never covers „Forschung“.
+  // wide/slim: button widths (px), margin: gap to the bar, gap: free px to the left buttons. Too tight → slim (✕ only),
+  // still too tight → lift (✕ above the left end of the bar).
+  buildBar: { flatMax: 6, cancel: { wide: 96, slim: 56, margin: 8, gap: 6 } },
   // Delivery priority (lower = served first), VISION §4: towers > processors > lab.
   // SL-030 safe building: the ✓ button next to a pinned preview (screen px). bottom = space kept free for the build bar.
   buildConfirm: { w: 132, wWarn: 178, h: 56, gap: 12, margin: 12, top: 76, bottom: 190 },

@@ -4,8 +4,8 @@ import { scorePreview } from './sim/score.js';
 // DOM HUD + menus. Large touch targets, German texts.
 import { GAME, CONFIG } from './config.js';
 import { keyParts } from './tutorial.js';
-import { toastFitsAbove, bottomRoom, waveMeetsBar } from './dodge.js';
-import { createMsgQueue, offerMsg, pumpMsg, holdMsg, clearMsgs, dropMsgs } from './msgqueue.js';
+import { toastFitsAbove, bottomRoom, waveMeetsBar, cancelFit } from './dodge.js';
+import { createMsgQueue, offerMsg, pumpMsg, holdMsg, clearMsgs, dropMsgs, yieldMsg } from './msgqueue.js';
 import { drawBuildingShape, drawEnemyShape, drawMapPlan, drawEmblem } from './render.js';
 import { chainsOf, stripCss, TOWER_OF_CHAIN } from './hallview.js';
 import { THEME } from './theme.js';
@@ -852,6 +852,8 @@ export function createUI(root, handlers) {
   function showBanner(title, sub, ms) {
     bannerTitle.textContent = title;
     bannerSub.textContent = sub ?? '';
+    // POLISH 2 (Messingküste W1: the start toast lay on „Welle 1“): the banner takes the place, the toast waits.
+    if (yieldMsg(msgs, nowS(), CONFIG.toast.queue.rest)) renderToast();
     banner.classList.add('show');
     clearTimeout(bannerTimer);
     bannerTimer = setTimeout(() => banner.classList.remove('show'), ms);
@@ -897,7 +899,20 @@ export function createUI(root, handlers) {
     const b = buildBar.getBoundingClientRect();
     if (b.width > 0 && waveMeetsBar(a, b, CONFIG.camera.freeMargin)) btn.classList.add('stack');
   }
-  if (typeof ResizeObserver === 'function') new ResizeObserver(() => stackWave()).observe(buildBar);
+  // POLISH 2 (QA 04.12., Bergpass): „Auswahl aufheben“ never lies on „Forschung“ – slim (✕) or above the bar.
+  function fitCancel() {
+    const btn = buildBar.querySelector('.tool-cancel');
+    if (!btn || btn.classList.contains('hidden')) return;
+    btn.classList.remove('slim', 'lift');
+    let right = 0;
+    for (const n of root.querySelectorAll('.net-btn')) {
+      const r = n.getBoundingClientRect();
+      if (r.width > 0) right = Math.max(right, r.right);
+    }
+    const fit = cancelFit(buildBar.getBoundingClientRect().left, right, CONFIG.buildBar.cancel);
+    if (fit !== 'wide') btn.classList.add(fit === 'lift' ? 'slim' : fit, fit);
+  }
+  if (typeof ResizeObserver === 'function') new ResizeObserver(() => { stackWave(); fitCancel(); }).observe(buildBar);
   const tabsRow = el('div', { class: 'build-tabs' });
   const tabButtons = new Map();
   let activeTab = CONFIG.buildTabs[0].id;
@@ -985,6 +1000,7 @@ export function createUI(root, handlers) {
   const cancelBtn = el('button', { class: 'tool-cancel hidden', 'aria-label': t('Auswahl aufheben'), onclick: () => handlers.onToolCancel() },
     el('span', { class: 'x' }, '✕'), el('span', { class: 'lbl' }, t('Auswahl aufheben')));
   buildBar.append(cancelBtn);
+  let lastCancelHidden = true;
   const confirmCost = el('span', { class: 'cost' });
   const confirmBond = el('small', { class: 'bond' }); // SL-053 Verbund: „Verbund +16 %“ under „Bauen“
   const confirmBtn = el('button', { class: 'confirm hidden', 'aria-label': t('Bauen'), onclick: () => handlers.onConfirm() },
@@ -3366,7 +3382,7 @@ export function createUI(root, handlers) {
         const tab = CONFIG.buildTabs.find((t) => t.items.includes(tool));
         if (tab && tab.id !== activeTab) selectTab(tab.id);
       }
-      cancelBtn.classList.toggle('hidden', !tool);
+      if (cancelBtn.classList.toggle('hidden', !tool) !== lastCancelHidden) { lastCancelHidden = !tool; fitCancel(); }
       if (tool) {
         const d = CONFIG.buildings[tool];
         toolName.textContent = `${d.name}: ${d.hint}`;

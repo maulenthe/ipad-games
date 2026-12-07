@@ -53,3 +53,17 @@ test('the running wave button stacks when it meets the build bar', async () => {
   assert.match(ui, /btn\.classList\.add\('stack'\)/);
   assert.match(readFileSync(new URL('../style.css', import.meta.url), 'utf8'), /\.wave-btn\.running\.stack \{ flex-direction: column;/);
 });
+
+// POLISH 2 (QA 04.12., Bergpass with 6 build buttons, 1180 × 820): „Auswahl aufheben“ lay on „Forschung“.
+test('the cancel button left of the build bar never meets the left buttons', async () => {
+  const { cancelFit } = await import('../src/dodge.js');
+  const c = CONFIG.buildBar.cancel;
+  assert.equal(cancelFit(420, 200, c), 'wide', 'a narrow bar: with label');
+  assert.equal(cancelFit(272, 200, c), 'slim', 'Bergpass at 1180 px: ✕ only');
+  assert.equal(cancelFit(262, 200, c), 'lift', 'no room: above the bar');
+  for (const [bar, left] of [[420, 200], [272, 200]]) {
+    const fit = cancelFit(bar, left, c);
+    const w = fit === 'wide' ? c.wide : c.slim;
+    assert.ok(bar - c.margin - w >= left + c.gap, `${fit} keeps the gap`);
+  }
+});

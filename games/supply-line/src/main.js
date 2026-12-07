@@ -3234,6 +3234,9 @@ window.__game = {
   select: (id) => { tool = null; ghost = null; selectedId = id; },
   // U9 „Karte frei“ (tests/hud-cover.mjs): path tiles of the map in the current view under a HUD element.
   hudCover: () => hudCover(),
+  // POLISH 2 (tests/tap-cover.mjs): the screen point of a tile centre (CSS px) and a toast as the game shows it.
+  tileAt: (c, r) => { const p = worldToScreen(cam, (c + 0.5) * T, (r + 0.5) * T); return [p.x, p.y]; },
+  toast: (text, soft = false) => ui.showToast(text, 2500, false, soft),
 };
 // Scripted smoke run: a small working defence, then fast-forward into wave 1.
 window.__smoke = () => {

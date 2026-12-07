@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.218.6 – 2026-12-07 · Kein Knopf liegt unter einem anderen
+- **„Auswahl aufheben“ liegt nicht mehr auf „Forschung“:** Auf Karten mit sechs Gebäuden in der Bauleiste (zum Beispiel Bergpass) schob sich der Knopf über „Forschung“. Wenn der Platz nicht reicht, zeigt er jetzt nur das rote ✕ – er bleibt 56 px breit und gut zu treffen.
+- **Das Wellen-Banner ist immer lesbar:** Rufst du Welle 1 früh, lag die Start-Meldung („★ Herausforderung: …“) auf „Welle 1 · Läufer“. Jetzt wartet die Meldung, bis das Banner weg ist, und kommt dann mit ihrer Restzeit zurück.
+- Geprüft auf allen 15 Karten (Lernkarte offen, Werkzeug gewählt, Bauvorschau mit ✓, Forschungsfenster, Ausgeschöpft Welle 10): kein Knopf und kein Text liegt mehr unter einem anderen.
+
 ## v0.218.5 – 2026-12-07 · Die Boss-Leiste lässt die Karte durch
 - **Unter der Boss-Leiste siehst du deine Gebäude:** Die Leiste ist jetzt halb durchsichtig, die Schrift hat einen Schatten und bleibt lesbar. Vorher deckte sie in Bosswellen (zum Beispiel Eisenkessel Welle 15) Türme und Pfad am oberen Kartenrand ganz zu.
 

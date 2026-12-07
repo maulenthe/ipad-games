@@ -115,3 +115,25 @@ test('the call bonus stands in the wave banner, not in a toast (QA 07.12.)', () 
   assert.match(main, /ui\.dropToasts\('build'\);/);
   assert.match(main, /buildSpeedNote\.replace\('\{n\}', speed\), 3600, false, true, 'build'\)/);
 });
+
+// POLISH 2 (tests/tap-cover.mjs, Messingküste W1): the start toast lay on the wave banner „Welle 1“.
+test('the wave banner takes the place: info waits with its time left, a reply ends', async () => {
+  const { createMsgQueue, offerMsg, yieldMsg, pumpMsg } = await import('../src/msgqueue.js');
+  const opts = { max: 4, rest: 1 };
+  const q = createMsgQueue();
+  assert.equal(yieldMsg(q, 0, 1), false, 'nothing on screen');
+  offerMsg(q, { text: 'Herausforderung', ms: 5000, info: true }, 0, false, opts);
+  assert.equal(yieldMsg(q, 2, 1), true);
+  assert.equal(q.cur, null);
+  assert.equal(q.wait[0].text, 'Herausforderung');
+  assert.equal(q.wait[0].ms, 3000, 'it keeps its time left');
+  assert.equal(pumpMsg(q, 3, true), null, 'it waits while the banner shows');
+  assert.equal(pumpMsg(q, 4, false), 'show');
+  assert.equal(q.cur.text, 'Herausforderung');
+  offerMsg(q, { text: 'Zu wenig Gold', ms: 2000, info: false }, 10, false, opts);
+  assert.equal(yieldMsg(q, 10.5, 1), true);
+  assert.deepEqual(q.wait.map((m) => m.text), [], 'a reply does not come back');
+  offerMsg(q, { text: 'Rang', ms: 2000, info: true }, 20, false, opts);
+  yieldMsg(q, 21.5, 1);
+  assert.equal(q.wait.length, 0, 'a short rest does not come back');
+});

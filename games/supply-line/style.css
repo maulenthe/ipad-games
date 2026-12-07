@@ -320,7 +320,7 @@ textarea {
 #ui.bar-flat .coach:not(.up) { bottom: calc(var(--safe-b) + 120px); }
 /* SL-030: cancel X sticks to the left edge of the build bar; ✓ sits next to the pinned preview. */
 .build-bar .tool-cancel {
-  position: absolute; right: 100%; top: 0; margin-right: 10px; width: 96px; height: 100%;
+  position: absolute; right: 100%; top: 0; margin-right: 8px; width: 96px; height: 100%;
   border-radius: 16px; border: 2px solid var(--danger); background: var(--panel); color: var(--text);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   font: 600 12px var(--font); touch-action: manipulation;
@@ -328,6 +328,11 @@ textarea {
 .build-bar .tool-cancel .x { font-size: 26px; line-height: 1; color: var(--danger); }
 .build-bar .tool-cancel.hidden { display: none; }
 .build-bar .tool-cancel:active { transform: scale(.96); }
+/* POLISH 2 (QA 04.12., Bergpass): too little room left of a wide bar – ✕ only (dodge.js cancelFit). */
+.build-bar .tool-cancel.slim { width: 56px; }
+.build-bar .tool-cancel.slim .lbl { display: none; }
+/* No room at all: the ✕ stands above the left end of the bar. */
+.build-bar .tool-cancel.lift { right: auto; left: 0; top: auto; bottom: 100%; height: 56px; margin: 0 0 10px; }
 .confirm {
   position: absolute; left: 0; top: 0; z-index: 3; width: 132px; height: 56px; padding: 0 12px;
   display: flex; align-items: center; gap: 8px; border-radius: 28px; border: 2px solid var(--ink-line);

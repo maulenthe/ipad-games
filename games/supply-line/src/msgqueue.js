@@ -77,6 +77,19 @@ export function dropMsgs(q, tag) {
   return true;
 }
 
+/**
+ * POLISH 2 (tests/tap-cover.mjs, Messingküste W1): the wave banner or a card takes the toast's place. The banner wins:
+ * an info toast with at least `rest` s left goes back to the front of the queue, a reply (or a short rest) ends.
+ * Returns true when a toast left the screen.
+ */
+export function yieldMsg(q, now, rest) {
+  if (!q.cur) return false;
+  const left = restOf(q, now);
+  if (q.cur.info && left >= rest) q.wait.unshift({ ...q.cur, ms: left * 1000 });
+  q.cur = null;
+  return true;
+}
+
 /** New match or title: nothing shows, nothing waits. */
 export function clearMsgs(q) {
   q.cur = null;

@@ -60,3 +60,15 @@ export function bottomRoom(tabs, rightEdge, gap) {
 export function waveMeetsBar(a, b, gap) {
   return a.top < b.bottom && b.top < a.bottom && a.left < b.right + gap && b.left < a.right;
 }
+
+/**
+ * POLISH 2 (QA 04.12., Bergpass with 6 build buttons): the cancel button stands left of the build bar. barLeft = left
+ * edge of the bar (px), leftRight = right edge of the buttons at the left screen edge („Netz-Ansicht“, „Forschung“).
+ * c = CONFIG.buildBar.cancel. Returns 'wide' (with label), 'slim' (✕ only) or 'lift' (✕ above the bar).
+ */
+export function cancelFit(barLeft, leftRight, c) {
+  const room = barLeft - c.margin - leftRight - c.gap;
+  if (room >= c.wide) return 'wide';
+  if (room >= c.slim) return 'slim';
+  return 'lift';
+}
