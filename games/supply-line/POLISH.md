@@ -7,7 +7,7 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 ## Offen
 
 ### 1. Neuling versteht nicht (Erstspieler)
-- [ ] (QA, 06.12.) **Werkmeister-Notiz nennt W7 und W10, nicht W4** (Rostfluss Gastkarte: Läufer ×1,3 kostet 3 von 10 ♥). – Notiz aus den ♥-Verlusten des Hauptbots je Welle neu messen.
+- [ ] (QA, 06.12.; SL-Lead 07.12. nachgemessen) **Werkmeister-Notiz passt nicht zur eigenen Partie** (Rostfluss, Läufer ×1,3: W4 kostet den Spieler 3 ♥). Die Messung stimmt – der Hauptbot verliert dort wirklich in W7 (−2), W9 (−1) und W10 (−2), auf Normal wie auf Eisern. – Also kein neues Messen: Die Notiz soll nach der Partie auch die eigene teuerste Welle nennen („Dich kostete Welle 4 am meisten“).
 - [ ] (QA, 03.12.) **Vorschau und Niederlage nennen verschiedene Ursachen** (Kohlental W10: „Zu wenig Bolzen“ / „zu wenig Feuerkraft“). Für den Gold-Plan gelöst (v0.213.0). – Rest: eine Funktion „Was fehlt?“ für beide.
 - [ ] (CEO, 03.12.) **Labor-Lernkarte kommt vor dem Bedarf** (Kohlental W2, die Vorschau rät erst ≈ W9 zum Ausbau). – Lernkarte später; Bot-Messung Kohlental nötig.
 - [ ] (Art H4, 06.12.) **Tutorial-Rest:** am Ende einmal alle Lampen blinken; Lernkarten mit Ort nutzen den Sucher; Karte höchstens 330 × 190 px.
