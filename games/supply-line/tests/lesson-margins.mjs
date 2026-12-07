@@ -43,7 +43,7 @@ export const ROWS = [
   ['frostsee', 'flak', FLAK_F, c('frostsee')], ['frostsee', 'bows', CROSS_F, c('frostsee')],
   ['eisgang', 'bridge', BRIDGE_E, c('eisgang')], ['eisgang', 'noflak', bare(BRIDGE_E), c('eisgang')], ['eisgang', 'ice', ICE_E, c('eisgang')], ['eisgang', 'corner', CORNER_E, c('eisgang')],
   ['gletscher', 'ice', ICE_G, c('gletscher')], ['gletscher', 'cable', CABLE_G, c('gletscher')], ['gletscher', 'valley', VALLEY_G, c('gletscher')],
-  ['ausgeschoepft', 'main', MAIN_A, c('ausgeschoepft', { retire: true, cap: { sawmill: 4 } })],
+  ['ausgeschoepft', 'main', MAIN_A, c('ausgeschoepft', { retire: true, cap: { sawmill: 4 }, spend: 'surplus' })],
   ['nordlager', 'east', EAST_N, c('nordlager', { retire: true })], ['nordlager', 'link', LINK_N, c('nordlager', { retire: true })], ['nordlager', 'noflak', bare(EAST_N), c('nordlager', { retire: true })], ['nordlager', 'corner', CORNER_N, c('nordlager', { retire: true })],
   ['polarnacht', 'bridge', BRIDGE_P, c('polarnacht')], ['polarnacht', 'alone', ALONE_P, c('polarnacht')], ['polarnacht', 'lanes', CORNER_P, c('polarnacht')],
 ];

@@ -37,7 +37,10 @@ const WEST = [
   ['sawmill', 2, 10], ['sawmill', 3, 12], ['crossbow', 5, 13], ['crossbow', 11, 13],
 ];
 
-export const MAIN_A = [...OPENING, ...WANDER, ...CHAIN_B, ...WEST];
+// Ernte 08.12. („Keine Welle ohne Wahl“): before the beetle column of wave 9 the player answers with „Durchschlag“ on the
+// crossbows at the first bend (the mortars of chain B come later).
+const PIERCE = [['upgrade', 15, 5, 0], ['upgrade', 16, 7, 0]];
+export const MAIN_A = [...OPENING, ...WANDER, ...CHAIN_B.slice(0, 3), ...PIERCE, ...CHAIN_B.slice(3), ...WEST];
 
 // Never moves: the same defence and chain B, but every sawmill stays next to the HQ (wood runs dry in wave 5).
 export const STAY_A = MAIN_A.filter(([type, col]) => type !== 'sawmill' || col >= 10).filter(([type, col, row]) => !(type === 'sawmill' && row === 12));

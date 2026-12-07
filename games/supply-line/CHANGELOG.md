@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.234.0 – 2026-12-08 · Keine Welle ohne Wahl (Ausgeschöpft)
+- **Ausgeschöpft fragt in der Mitte:** Welle 7 bringt einen großen Schwarm (mehr Armbrüste oder „Kadenz“), Welle 9 eine Kolonne aus 11 Panzerkäfern (Bolzen prallen ab – „Durchschlag“ oder Mörser), in Welle 14 kommen zu den Störsendern 9 Flieger (Mörser treffen sie nicht). Baust du nichts Neues, kosten diese Wellen 5 bis 7 ♥.
+
 ## v0.233.1 – 2026-12-08 · Die Vorschau sagt, warum die Flak leer bleibt
 - **Leere Türme mit Grund:** Bleibt ein Turm in der Prognose die ganze Welle leer, nennt die Vorschau die Ursache beim Hersteller: „Flak leer – Flakwerk bekommt zu wenig Eisen“ (Frostsee vor Welle 8). Vorher stand dort „Bolzen 33 % öfter leer“.
 - **Dein Bau antwortet ehrlich:** Baust du einen Turm, der in der Prognose keine Munition bekommt, zeigt er „+0 ♥ · Flak ohne Munition“ in Rot – statt nichts.

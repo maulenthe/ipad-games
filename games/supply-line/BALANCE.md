@@ -2,7 +2,7 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
-## 2026-12-08 – v0.232.0/v0.233.0, „Keine Welle ohne Wahl“: Salzküste, Frostsee, Bergpass (Ernte Tag 2)
+## 2026-12-08 – v0.232.0–v0.234.0, „Keine Welle ohne Wahl“: Salzküste, Frostsee, Bergpass, Ausgeschöpft (Ernte Tag 2)
 
 Messskript `tests/choice-map.mjs` (Normal, Hauptbot): Zustand direkt nach der Welle davor, die Welle auf Kopien – ohne neuen Bau und je mit einem neuen Turm jeder Art, deren Munition das Netz schon macht, oder dem Gold-Plan. **Wahl** = die beste Antwort rettet ≥ 3 ♥. Gold = Gold des Bots beim Rufen.
 
@@ -14,6 +14,8 @@ Messskript `tests/choice-map.mjs` (Normal, Hauptbot): Zustand direkt nach der We
 | **Salzküste** | W6 Schwarm (Armbrust +4), W9 Panzer (Säure +6), W12 Flieger (Ausbau +8), W15 Panzer (Säure +4) | **2** | ≤ 41 | 30 · 16 · 6 | acid 16, lab 8 |
 | Frostsee vorher | W8 (Flak +14) | 7 | ≤ 79 | 30 · 17 · 7 | Flak 17, Armbrust 5 |
 | **Frostsee** | W8 Luft (Flak +14), W12 Luft + Panzer (Mörser +8), W13 Schwarm (Mörser +8); W10 Panzer = ★ Gießerei | **3** | ≤ 89 | 30 · 17 · 7 | Flak 17, Armbrust 11 |
+| Ausgeschöpft vorher | W12 (Ausbau +12) | 6 | **≤ 476** (Bot wartet auf leere Wälder) | 30 · 18 · – | Bleiben verliert W8 |
+| **Ausgeschöpft** | W7 Schwarm (Armbrust +5), W9 Panzer (Ausbau +6), W11 Käfer + Schwarm (Mörser +7), W12 Störsender (Mörser +3); W14 Flieger 1 ♥ | **3** | ≤ 55 | 30 · 16 · – | Bleiben verliert W8; Bot `MAIN_A` mit „Durchschlag“ vor W9, `spend: 'surplus'` (Gold über dem nächsten Bau geht in Stufen, wie bei einem Spieler, der auf leere Wälder wartet) |
 
 Salzküste: Der Bot baut Kette E nach 12 statt 24 Aufträgen (Säure steht zu W8, wie bei einem Spieler mit Kette E um W5). Frostsee-Vorrang: ★ nach Vorschau 17 ♥, immer ★ Flak verliert W14 (W12/W13 brauchen Eisen am Boden), 2. Schmelze 4 ♥, ohne ★ verliert W11. Die Vorschau nennt die Gefahr einer neuen oder stark wachsenden Art in Worten („mehr“, ≥ 1,6× und ≥ +4).
 

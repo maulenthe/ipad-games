@@ -107,7 +107,7 @@ test('save v21 loads with reserves = null (old maps never run dry)', () => {
 });
 
 test('Ausgeschöpft: passive loses, staying put loses, wandering wins on normal and easy in 20–30 minutes', (t) => {
-  const opts = { mapId: ID, rules: 'campaign', spend: true, retire: true, cap: { sawmill: 4 } };
+  const opts = { mapId: ID, rules: 'campaign', spend: 'surplus', retire: true, cap: { sawmill: 4 } }; // Ernte 08.12.: gold above the next order goes into tiers
   const passive = playBot(PASSIVE_A, { mapId: ID, rules: 'campaign' });
   assert.equal(passive.phase, 'lost');
   const stay = playBot(STAY_A, opts);

@@ -44,9 +44,11 @@ export const CHAPTER_2B = {
       waves: [
         // SL-052 probe „Störsender“ from wave 10: carriers near it stand still (sim/jammer.js).
         // The network wanders to far fields here, and its long ways cross the path lanes.
-        1, 2, 3, 4, { wave: 5, add: [['beetle', 2, 2.4, 10]] }, 6, 7, { wave: 8, add: [['shield', 3, 1.6, 8]] },
-        9, { wave: 10, add: [['jammer', 3, 2.2, 4]] }, 11, { wave: 12, add: [['jammer', 4, 2, 6]] }, 13,
-        { wave: 14, add: [['jammer', 5, 1.8, 4]] },
+        // Ernte 08.12. („Keine Welle ohne Wahl“, tests/choice-map.mjs): W7 a swarm mass (more crossbows or „Kadenz“), W9 a
+        // beetle column („Durchschlag“ or tiers), W11/W12 mortars against beetles and jammers, W14 flyers (mortars miss them).
+        1, 2, 3, 4, { wave: 5, add: [['beetle', 2, 2.4, 10]] }, 6, { wave: 7, add: [['swarm', 30, 0.1, 6]] },
+        { wave: 8, add: [['shield', 3, 1.6, 8]] }, { wave: 9, add: [['beetle', 11, 1.1, 6]] }, { wave: 10, add: [['jammer', 3, 2.2, 4]] }, 11,
+        { wave: 12, add: [['jammer', 4, 2, 6]] }, 13, { wave: 14, add: [['jammer', 5, 1.8, 4], ['flyer', 9, 0.4, 6]] },
         { wave: 15, add: [['colossus', 2, 14, 24]] },
       ],
       tech: ['doubleShift', 'depot2', 'ammoEff', 'reserve', ...SWITCHES],
