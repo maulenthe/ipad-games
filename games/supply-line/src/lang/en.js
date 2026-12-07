@@ -387,6 +387,7 @@ export const EN = {
     'Du startest ohne Startbonus.': 'You start without a start bonus.',
     'Lieferung zum Start': 'Delivery for the start',
     'Jede gewonnene Nachbarkarte liefert einen Bausatz für deine Eröffnung. Du wählst einen. Ab 2 Sternen dort liefert sie mehr.': 'Every won neighbouring map delivers a kit for your opening. You pick one. From 2 stars there it delivers more.',
+    '{map} liefert dir einen Bausatz für deine Eröffnung. Nimm ihn oder starte ohne. Ab 2 Sternen dort liefert sie mehr.': '{map} delivers a kit for your opening. Take it or start without. From 2 stars there it delivers more.',
     'Lieferung: {what} aus {map} ›': 'Delivery: {what} from {map} ›',
     'Lieferung: keine ›': 'Delivery: none ›',
     'Lieferung: {what} ›': 'Delivery: {what} ›',

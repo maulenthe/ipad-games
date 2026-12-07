@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.218.1 – 2026-12-07 · Der Tagesbefehl passt aufs Blatt
+- **„Zurück“ ist im Tagesbefehl immer zu sehen:** Auf 1180 × 820 lag der Knopf unter dem Fensterrand, das Fenster musste scrollen. Das Telegramm ist jetzt breiter, die kleinen Knöpfe („Ergebnis eines Mitspielers prüfen“, „Zurück“) stehen nebeneinander.
+- **Der Preis des Gegenmittels steht in einer eigenen Zeile:** „Mörser braucht Erz + Kohle, ≈ 280 Gold · spare ab Welle 3“ klebt nicht mehr am „STOP“ der Warnung.
+- **Lieferung zum Start mit nur einem Angebot:** Statt „Du wählst einen“ steht dort jetzt zum Beispiel „Hafenfestung liefert dir einen Bausatz für deine Eröffnung. Nimm ihn oder starte ohne.“
+- Deutsch und Englisch.
+
 ## v0.218.0 – 2026-12-07 · Die Karte ist frei
 - **Kein Pfad mehr unter der Bauleiste:** Die Start-Ansicht jeder Karte prüft jetzt, ob ein Pfad-Feld, ein Tor oder das HQ unter Bauleiste, Wellen-Knopf, Wellen-Vorschau, Netz-Ansicht oder der oberen Leiste liegt. Wenn ja, verschiebt sich die Kamera ein Stück oder zoomt ein wenig. Vorher lagen auf 9 von 15 Karten bis zu 17 Pfad-Felder verdeckt (Rostfluss, Eisgang, Gletscher, Polarnacht), jetzt auf keiner (1180 × 820 und 1366 × 1024).
 - **Die Kamera zeigt kein Schwarz neben der Platte:** Die Start-Ansicht zeigt höchstens 1,5 Felder Tisch neben dem Kartenrand.

@@ -98,14 +98,17 @@ test('daily panel offers a start and only offers sharing when a result exists', 
   const order = dailyOrder('2026-12-04T12:00:00Z');
   let started = 0;
   const model = { order, remaining: 3600, streak: 2, result: null, running: false };
-  const buttons = dailyPanel(el, model, () => started++, () => {}, () => {}).filter(node => node.tag === 'button');
+  // POLISH (QA 07.12.): the smaller buttons share one row (div.tg-btns) – „Zurück“ fits without scrolling.
+  const flat = (nodes) => nodes.flatMap((node) => (node.attrs?.class === 'tg-btns' ? node.children : [node]));
+  const buttons = flat(dailyPanel(el, model, () => started++, () => {}, () => {})).filter(node => node.tag === 'button');
   assert.equal(buttons.length, 2);
+  assert.ok(dailyPanel(el, model, () => {}, () => {}, () => {}).some((node) => node.attrs?.class === 'tg-btns' && node.children.some((b) => b.children.includes('Zurück'))));
   buttons[0].attrs.onclick();
   assert.equal(started, 1);
   const result = { date: '2026-12-04', mapId: 'kohlental', wave: 2, lives: 7, points: 200, stars: 1 };
   let copied = '';
   const withResult = dailyPanel(el, { ...model, result }, () => {}, () => {}, (_, code) => { copied = code; });
-  const share = withResult.find(node => node.children.includes('Ergebnis kopieren'));
+  const share = flat(withResult).find(node => node.children.includes('Ergebnis kopieren'));
   share.attrs.onclick();
   assert.deepEqual(verifyResult(copied), result);
 });

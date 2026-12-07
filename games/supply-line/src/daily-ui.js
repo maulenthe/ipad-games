@@ -46,7 +46,11 @@ export function dailyPanel(el, model, onStart, onBack, onCopy, medal = null, onC
     // Säule 6: the map of the day even before the campaign reaches it – as a guest map without campaign stars.
     order.guest ? el('p', { class: 'tg-line tg-guest' }, stop(t('Gastkarte · zählt nicht für die Kampagne · STOP'))) : '',
     // QA-Spaß 06.12.: on a guest map the enemies that come earlier than the player knows them, with the counter.
-    ...foes.map((f) => el('p', { class: 'tg-line tg-foe' }, stop(foeText(f)))),
+    // POLISH (QA 07.12.): the price of the counter is a line of its own, not glued to the „STOP“ of the warning.
+    ...foes.flatMap((f) => {
+      const price = priceText(f.price, f.wave);
+      return [el('p', { class: 'tg-line tg-foe' }, stop(foeText({ ...f, price: null }))), price ? el('p', { class: 'tg-line tg-foe tg-price' }, stop(price)) : ''];
+    }),
     el('div', { class: 'tg-medals' }, ...order.modifiers.map((id) => el('div', { class: 'tg-medal' },
       el('span', { class: 'medal' }, medal ? medal(id) : CONFIG.modifiers[id].icon),
       el('span', { class: 'medal-name' }, CONFIG.modifiers[id].name),
@@ -71,9 +75,12 @@ export function dailyPanel(el, model, onStart, onBack, onCopy, medal = null, onC
     el('button', { class: 'btn wide primary', onclick: onStart }, t('Tagesbefehl starten')),
   ];
   if (running) nodes.splice(1, 0, el('p', { class: 'warn-line' }, t('Dein laufender Spielstand wird ersetzt.')));
-  if (result) nodes.push(el('button', { class: 'btn wide', onclick: () => onCopy(result, encodeResult(result)) }, t('Ergebnis kopieren')));
-  if (onCheck) nodes.push(el('button', { class: 'btn wide', onclick: () => onCheck() }, t('Ergebnis eines Mitspielers prüfen')));
-  nodes.push(el('button', { class: 'btn wide', onclick: onBack }, t('Zurück')));
+  // POLISH (QA 07.12., 1180 × 820): the smaller buttons share one row – „Zurück“ is always on screen without scrolling.
+  const row = [];
+  if (result) row.push(el('button', { class: 'btn', onclick: () => onCopy(result, encodeResult(result)) }, t('Ergebnis kopieren')));
+  if (onCheck) row.push(el('button', { class: 'btn', onclick: () => onCheck() }, t('Ergebnis eines Mitspielers prüfen')));
+  row.push(el('button', { class: 'btn', onclick: onBack }, t('Zurück')));
+  nodes.push(el('div', { class: 'tg-btns' }, ...row));
   return nodes;
 }
 

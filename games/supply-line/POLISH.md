@@ -24,8 +24,6 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 ### 3. Texte und Englisch
 - [ ] (QA, 04.12.) **Wellen-Vorschau abgeschnitten** („× Munition fe…“, Hafenfestung W10); Seilbahn-Panel „Throughpu…“ (Bergpass, Englisch). – Kürzer oder zweizeilig.
 - [ ] (QA, 06.12.) **Zahlen ohne Tausender-Punkt** in weiteren Zeilen (Endfenster-Rest). – `int()` aus `i18n.js` überall, wo Gold steht.
-- [ ] (QA, 07.12.) **Telegramm (v0.217.0):** Der Preis-Satz klebt an der Gegner-Zeile („… · STOP MÖRSER BRAUCHT …“). Bei 1180 × 820 liegt „Zurück“ unter dem Rand (Fenster scrollt, 775 statt 703 px). – Preis als eigene Zeile; Fenster ohne Scrollen.
-- [ ] (QA, 07.12.) **„Lieferung zum Start“ mit nur einem Angebot** (Frostsee: nur Ingenieur-Stab aus Hafenfestung) sagt trotzdem „Du wählst einen“. – Bei einem Angebot: „Hafenfestung liefert dir: …“.
 
 ### 4. Ende-Bühne, Feldzug, Endlos
 - [ ] (QA, 05.12.) **Ende-Bühne:** Stern „Sieg“ erklärt nur „Sieg“; verfehlte Sterne durchgestrichen in ≈ 10 px auf hellem Bild; Marke „Durchbruch“ schneidet den oberen Fensterrand. – „Karte gewonnen (Normal)“; Beschriftung ohne Durchstrich auf dunklem Grund.
@@ -45,6 +43,7 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 - [ ] (QA/Art F, 04.12.) **Effekt-Details:** Leuchtturm-Kegel über den Kartenrand (Clip auf die Welt); Bogenarme schnappen 60 ms, Zündflamme am Flammenwerfer, Säure-Lache, Boss-Auge erlischt zuletzt.
 
 ## Erledigt in der Ernte (06.12., v0.211.3)
+- [x] Tagesbefehl ohne Scrollen und Preis in eigener Zeile; Lieferung mit einem Angebot nennt die Karte (v0.218.1, `daily-ui.js` `.tg-btns`, `ui.js` `openSupply`).
 - [x] U9 Karte frei (v0.218.0): Start-Ansicht ohne Pfad, Tor oder HQ unter dem HUD (`camera.js` `clearView`, `viewRange`; Prüfung `tests/hud-cover.mjs`, auch `LOAD=1` nach dem Laden). Rest: während einer laufenden Welle nach dem Laden bleiben auf Eisgang 2 Felder unter „Netz-Ansicht“; Namen der Fronten am Rand prüfen.
 - [x] Jede Zeile sagt, was es kostet (v0.217.0): Telegramm nennt Kette und Gold des Gegenmittels (`counterPrice`, `priceText`); jede Lieferung mit Wert (`worthText`); Forschung „✓ Fließband“ und gewählte Weiche (`reqView`); Wald-Tipp je Biom mit Doppelpunkt (`forestLook`); Saboteur-Karte ohne leeres Ring-Versprechen; Warnung mit Ziel „Netz“; „Kampagne“ statt „Feldzug“, Englisch „Thaw“.
 - [x] Knöpfe bleiben frei (v0.216.1): „Zurück zum Spiel“ klebt unten im Forschungsfenster (`.stick-foot`, Prüfung `tests/shot-tech-foot.mjs`); der laufende Wellen-Knopf bricht in zwei Zeilen um, wenn er die Bauleiste trifft (`dodge.js` `waveMeetsBar`, `ui.js` `stackWave`).

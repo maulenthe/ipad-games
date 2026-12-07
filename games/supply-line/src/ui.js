@@ -2341,9 +2341,13 @@ export function createUI(root, handlers) {
         ...(o ? [el('span', { class: 'supply-what' }, o.what), el('span', { class: 'supply-plan' }, o.plan)] : []),
         el('span', {}, o ? t('aus {map} · {stars}', { map: o.map, stars: '★'.repeat(o.stars) }) + (o.worth ? ` · ${o.worth}` : '')
           : t('Du startest ohne Startbonus.'))));
+      const offers = handlers.supplyOffers(pick);
+      // POLISH (QA 07.12., Frostsee): with one offer there is nothing to pick from – the text names the one map.
+      const blurb = offers.length === 1 ? t('{map} liefert dir einen Bausatz für deine Eröffnung. Nimm ihn oder starte ohne. Ab 2 Sternen dort liefert sie mehr.', { map: offers[0].map })
+        : t('Jede gewonnene Nachbarkarte liefert einen Bausatz für deine Eröffnung. Du wählst einen. Ab 2 Sternen dort liefert sie mehr.');
       openModal(el('h2', {}, t('Lieferung zum Start')),
-        el('p', { class: 'muted' }, t('Jede gewonnene Nachbarkarte liefert einen Bausatz für deine Eröffnung. Du wählst einen. Ab 2 Sternen dort liefert sie mehr.')),
-        el('div', { class: 'modifier-list' }, ...handlers.supplyOffers(pick).map(row), row(null)),
+        el('p', { class: 'muted' }, blurb),
+        el('div', { class: 'modifier-list' }, ...offers.map(row), row(null)),
         // QA 05.12.: a way out – the old choice stays
         el('div', { class: 'end-buttons' }, el('button', { class: 'btn', onclick: () => openCampaign(back, keep()) }, t('Zurück'))));
       panelClass('modifiers');

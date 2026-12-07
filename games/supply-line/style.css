@@ -1679,6 +1679,11 @@ textarea {
 .tg-row.house { color: var(--tg-ink-soft); }
 .tg-row.house .tg-name { font-weight: 400; font-style: italic; }
 .telegram .tg-target { padding-right: 0; color: var(--tg-stamp); }
+/* POLISH (QA 07.12., 1180 × 820): the daily window fits without scrolling – wider paper, the small buttons in one row. */
+.panel:has(> .telegram) { width: min(600px, 94vw); max-height: 96vh; padding: 18px 22px; }
+.telegram .tg-price { margin-top: -2px; color: var(--tg-ink); }
+.tg-btns { display: flex; gap: 10px; margin-top: 10px; }
+.tg-btns .btn { flex: 1 1 0; min-height: 48px; font-size: 15px; line-height: 1.2; padding: 6px 10px; }
 .daily-check textarea.tb-paste { height: 96px; font-size: 16px; }
 .daily-check input.tb-name { width: 100%; min-height: 44px; margin-top: 8px; padding: 8px 10px; border-radius: 10px; box-sizing: border-box;
   border: 1px solid var(--line); background: var(--field); color: var(--text); font-size: 16px; }
