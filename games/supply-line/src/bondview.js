@@ -7,6 +7,7 @@ import { CONFIG } from './config.js';
 import { centerOf } from './sim/network.js';
 import { bondOn, bondPairs, bondPreview } from './sim/bonds.js';
 import { VET_COLORS } from './veteran-theme.js';
+import { lodOf } from './lod.js';
 
 /** Bracket geometry in tiles from each tower centre: the line starts on the base rim, the rivet sits just inside it. */
 export const BRACKET = { from: 0.3, rivet: 0.34, rivetR: 0.025, alpha: 0.55, rivetAlpha: 0.6 };
@@ -14,6 +15,7 @@ export const BRACKET = { from: 0.3, rivet: 0.34, rivetR: 0.025, alpha: 0.55, riv
 const drawn = new Map(); // tower id -> brackets drawn this frame (reused, ART D5: at most 4 per tower)
 const DASH = [4, 4];
 const SOLID = [];
+const NONE = [];
 
 /** ctx carries the camera transform of the frame; ghost = the placement preview of main.js (or null). */
 export function drawBonds(ctx, state, T, zoom, ghost = null) {
@@ -23,11 +25,14 @@ export function drawBonds(ctx, state, T, zoom, ghost = null) {
   if (!pairs.length && !plan?.partners.length) return;
   const B = CONFIG.bonds;
   const px = 1 / zoom;
-  const fade = pairs.length > B.dimOver ? B.dimAlpha / BRACKET.alpha : 1;
+  // ART N (D5): Mittel = brackets at CONFIG.lod.bondAlpha, Fern = none (the placement ghost keeps its dashed ones).
+  const level = lodOf(T, zoom);
+  let fade = pairs.length > B.dimOver ? B.dimAlpha / BRACKET.alpha : 1;
+  if (level === 'mid') fade = Math.min(fade, CONFIG.lod.bondAlpha / BRACKET.alpha);
   ctx.save();
   ctx.lineCap = 'round';
   drawn.clear();
-  for (const [a, b] of pairs) {
+  for (const [a, b] of level === 'far' ? NONE : pairs) {
     if ((drawn.get(a.id) ?? 0) >= B.max || (drawn.get(b.id) ?? 0) >= B.max) continue;
     drawn.set(a.id, (drawn.get(a.id) ?? 0) + 1);
     drawn.set(b.id, (drawn.get(b.id) ?? 0) + 1);

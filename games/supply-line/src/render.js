@@ -29,7 +29,8 @@ import { capOf, terrainUnused } from './sim/tech.js';
 import { towerStats, tiersOf, towerRange } from './sim/towers.js';
 import { servedTowers } from './sim/service.js';
 import { goodToken, drawGoodIcon } from './icons.js';
-import { statusMark, chipShown, ammoComing, warnBadgeSize, mergeTokens } from './marks.js';
+import { statusMark, chipShown, ammoComing, warnBadgeSize, mergeTokens, offsetLine } from './marks.js';
+import { lodOf, warnSigns, gaugeShown, SIGN } from './lod.js';
 import { mapPlan, PLAN } from './mapplan.js';
 import { pierLabelX } from './gatesign.js';
 import { fitRect } from './signfit.js';
@@ -1831,6 +1832,12 @@ export function createRenderer(canvas) {
   let frameNo = 0;
   let lastNow = 0;
   let zoomNow = 1; // camera zoom of the current frame (screen-size marks)
+  let edgeMap = null; // ART N3: map of the cached road edges
+  let edgeLines = [];
+  let lodNow = 'near'; // ART N detail level of the current frame (src/lod.js)
+  const emptySince = new Map(); // tower id -> time it ran empty (ART N2: the longest empty tower keeps the triangle)
+  const BADGE = 6; // badges stride: x, y, empty, width, emptySince, building size
+  const warnX = [], warnY = [], warnE = [], warnS = [], warnSign = []; // reused per frame (ART N2 grouping)
 
   function resize(w, h) {
     dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -1948,9 +1955,12 @@ export function createRenderer(canvas) {
    * tower is visible at the overview zoom. Bar with a dark outline at the bottom, warning sign top right.
    * Art 2026-12-03 (Clean-Pass): an empty tower has exactly one red sign – the red badge (no extra ring).
    */
-  function ammoGauge(x, y, s, frac, color, low, empty, lit = 0) {
+  function ammoGauge(x, y, s, frac, color, low, empty, lit = 0, since = 0) {
     const G = CONFIG.anim.ammoGauge;
     const z = zoomNow;
+    // Art 2026-12-01: the sign is a badge on the top right corner, drawn after all buildings (ART N2 picks its form).
+    if (low) badges.push(x + s, y, empty ? 1 : 0, warnBadgeSize(s, z, G), since, s);
+    if (!gaugeShown(lodNow, frac)) return; // ART N: Mittel only low gauges, Fern none
     const w = Math.min(s + 4, Math.max(s - 12, G.barW / z));
     const h = Math.min(s * 0.2, Math.max(5, G.barH / z));
     const bx = x + (s - w) / 2;
@@ -1969,15 +1979,40 @@ export function createRenderer(canvas) {
     ctx.strokeStyle = THEME.gaugeRim;
     ctx.lineWidth = Math.max(1.5, 1.5 / z);
     ctx.strokeRect(bx, by, w, h);
-    // Art 2026-12-01: the sign is a badge on the top right corner, drawn after all buildings.
-    if (low) badges.push(x + s, y, empty ? 1 : 0, warnBadgeSize(s, z, G));
   }
 
-  /** Warning badges of hungry towers, on top of every building (flat list: x, y, empty, width). */
+  /**
+   * Warning badges of hungry towers, on top of every building (flat list, stride BADGE). ART N2: on Mittel and Fern
+   * one triangle per group of hungry towers (the longest empty one), other empty towers a red dot, low ones nothing.
+   */
   function drawBadges() {
-    for (let i = 0; i < badges.length; i += 4) {
-      const k = badges[i + 3] / 16;
-      warnIcon(badges[i], badges[i + 1] - k, badges[i + 2] ? THEME.danger : THEME.warn, k);
+    const n = badges.length / BADGE;
+    const T = CONFIG.world.tile;
+    const L = CONFIG.lod;
+    for (let i = 0; i < n; i++) {
+      const o = i * BADGE;
+      warnX[i] = (badges[o] - badges[o + 5] / 2) / T;
+      warnY[i] = (badges[o + 1] + badges[o + 5] / 2) / T;
+      warnE[i] = badges[o + 2];
+      warnS[i] = badges[o + 4];
+    }
+    warnSigns(lodNow, warnX, warnY, warnE, warnS, n, warnSign);
+    for (let i = 0; i < n; i++) {
+      const o = i * BADGE;
+      if (warnSign[i] === SIGN.tri) {
+        const w = lodNow === 'near' ? badges[o + 3] : Math.min(badges[o + 3], L.tri * T);
+        const k = w / 16;
+        warnIcon(badges[o], badges[o + 1] - k, badges[o + 2] ? THEME.danger : THEME.warn, k);
+      } else if (warnSign[i] === SIGN.dot) {
+        const r = Math.max((L.dot * T) / 2, L.dotPx / 2 / zoomNow);
+        ctx.beginPath();
+        ctx.arc(badges[o], badges[o + 1], r, 0, TAU);
+        ctx.fillStyle = THEME.danger;
+        ctx.fill();
+        ctx.strokeStyle = THEME.outline;
+        ctx.lineWidth = 1 / zoomNow;
+        ctx.stroke();
+      }
     }
     badges.length = 0;
   }
@@ -2411,11 +2446,13 @@ export function createRenderer(canvas) {
         const empty = !calm && ammo < ts.ammoPerShot;
         const low = !calm && frac < CONFIG.logistics.lowAmmoAt;
         const color = empty ? THEME.danger : low ? THEME.warn : THEME.goods[ts.ammo];
+        if (!empty) emptySince.delete(b.id);
+        else if (!emptySince.has(b.id)) emptySince.set(b.id, now);
         const was = lastAmmo.get(b.id);
         if (was !== undefined && ammo > was) ammoLit.set(b.id, now);
         lastAmmo.set(b.id, ammo);
         const litAge = now - (ammoLit.get(b.id) ?? -1e9);
-        ammoGauge(x, y, s, frac, color, low, empty, litAge < A.fx.ammoFlash ? 1 - litAge / A.fx.ammoFlash : 0);
+        ammoGauge(x, y, s, frac, color, low, empty, litAge < A.fx.ammoFlash ? 1 - litAge / A.fx.ammoFlash : 0, emptySince.get(b.id) ?? now);
         if (b.prio) {
           ctx.fillStyle = THEME.gold;
           ctx.font = `700 ${Math.round(s * 0.3)}px ${THEME.font}`;
@@ -3207,6 +3244,7 @@ export function createRenderer(canvas) {
       sinking.length = 0;
       lastAmmo.clear();
       ammoLit.clear();
+      emptySince.clear();
       shownAim.clear();
       signSeen.clear();
       signOpened.clear();
@@ -3226,6 +3264,7 @@ export function createRenderer(canvas) {
       if (terrainMap !== key) { terrain = {}; terrainMap = key; terrainUnusedSet = unused; }
     }
     zoomNow = cam.zoom;
+    lodNow = lodOf(T, cam.zoom);
     const want = cam.zoom * dpr;
     beginStamps(want, (cam.viewW / 2 - cam.x * cam.zoom) * dpr, (cam.viewH / 2 - cam.y * cam.zoom) * dpr);
     cull.x0 = cam.x - cam.viewW / 2 / cam.zoom;
@@ -3461,7 +3500,8 @@ export function createRenderer(canvas) {
     const half = cam.viewW / 2 / cam.zoom;
     const margin = CONFIG.gateSign.labelMargin / cam.zoom;
     ctx.fillStyle = THEME.text;
-    ctx.font = `700 ${Math.round(T * 0.36)}px ${THEME.font}`;
+    // POLISH 5 (Art 07.12.): on the overview the name never drops under labelPx screen px (≈ 9 px before).
+    ctx.font = `700 ${Math.round(Math.max(T * 0.36, CONFIG.gateSign.labelPx / cam.zoom))}px ${THEME.font}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     map.piers.forEach((p, route) => {
@@ -3538,13 +3578,12 @@ export function createRenderer(canvas) {
    * SL-025: the front breaks during the wave (frontBreak in src/sim/breach.js). Each tower without ammo that
    * lets enemies pass shows its silent reach. Art (v0.45.0, lesbarkeit): the red marks only the path inside
    * that reach (one union, so overlapping reaches never stack). Art 2026-12-03 (Clean-Pass): no reach ring and
-   * no tower ring – the red path stretch shows the gap, the tower's red badge is its one sign; the path red stays
-   * light (≤ 0.25), so the red enemies on it stay clear.
+   * no tower ring – the red path stretch shows the gap, the tower's red badge is its one sign. ART N3 (07.12.):
+   * „Rot ist der Rand, nicht die Fläche“ – two thin red edge lines along the road, never a red road (calm at the HQ).
    */
   function drawFront(state, f, T, now, map) {
     if (!f) return;
     const F = CONFIG.front.look;
-    const pulse = 0.5 + 0.5 * Math.sin(now * 5);
     const towers = [];
     for (const id of f.towers) {
       const b = state.buildings.find((x) => x.id === id);
@@ -3558,18 +3597,27 @@ export function createRenderer(canvas) {
     ctx.beginPath();
     for (const t of towers) { ctx.moveTo(t.x + t.r, t.y); ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2); }
     ctx.clip();
-    ctx.globalAlpha = F.pathAlpha + F.pathPulse * pulse;
+    ctx.globalAlpha = F.edgeAlpha;
     ctx.strokeStyle = THEME.danger;
-    ctx.lineWidth = T * 0.82;
-    ctx.lineJoin = 'round';
+    ctx.lineWidth = F.edgePx / zoomNow;
+    ctx.lineJoin = 'miter';
     ctx.lineCap = 'butt';
-    for (const pts of map.lines) {
-      ctx.beginPath();
+    ctx.beginPath();
+    for (const pts of roadEdges(map)) {
       ctx.moveTo(pts[0][0] * T, pts[0][1] * T);
       for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0] * T, pts[i][1] * T);
-      ctx.stroke();
     }
+    ctx.stroke();
     ctx.restore();
+  }
+
+  /** ART N3: both edges of every road line (the road is 0.82 tiles wide), computed once per map. */
+  function roadEdges(map) {
+    if (edgeMap === map) return edgeLines;
+    edgeMap = map;
+    edgeLines = [];
+    for (const pts of map.lines) edgeLines.push(offsetLine(pts, 0.4), offsetLine(pts, -0.4));
+    return edgeLines;
   }
 
   /**

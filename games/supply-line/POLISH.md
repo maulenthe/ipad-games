@@ -10,7 +10,6 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 - [ ] (QA, 07.12.) **Sieg-Fenster zeigt eine alte Warnung:** „★ Leben-Stern in Gefahr: Du darfst noch 2 ♥ verlieren.“ steht über „Sieg!“ (Kohlental Normal W14, 17 ♥). – Warnungen beim Ende der Partie löschen.
 
 ### 5. Optik
-- [ ] (Art, 07.12.) **Front-Namen „Nordfront“/„Südfront“ in der Endlos-Übersicht ≈ 9 px** (Eisenkessel W25, Start-Ansicht), weiß ohne Schild, kleiner als jede andere Schrift. – Mindestens 11 px in Bildschirm-Pixeln wie die Tor-Schilder, oder unter 26 px je Feld ausblenden (ART N). (Die Winkel-Zeile vom 07.12. ist jetzt Auftrag ART N in `FEEDBACK.md`.)
 - [ ] (QA, 07.12.) **Pop „+2 ♥“ liegt auf dem Text „Stufe I“** beim Turm-Ausbau (Kohlental W12, v0.222.1); dazu oben die Meldung „Ausgebaut: …“ – dreimal dieselbe Antwort. – Kommt ein Pop, Stufen-Text weglassen oder Pop eine Zeile höher.
 - [ ] (QA, 06.12.) **Plakette „I · KOHLENTAL“ im Tutorial ≈ 6 px; Holztisch beim Herauszoomen fast schwarz.** – Mindestgröße in Bildschirm-Pixeln.
 - [ ] (QA, 06.12.) **Gletscher: Eiszunge bei Start-Zoom fast so dunkel wie Wasser.** – Zunge heller oder Fließbögen kräftiger.
@@ -21,6 +20,7 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 - [ ] (QA/Art F, 04.12.) **Effekt-Details:** Leuchtturm-Kegel über den Kartenrand (Clip auf die Welt); Bogenarme schnappen 60 ms, Zündflamme am Flammenwerfer, Säure-Lache, Boss-Auge erlischt zuletzt.
 
 ## Erledigt in der Ernte (06.12., v0.211.3)
+- [x] POLISH 5 Front-Namen (v0.224.0): „Nordfront“/„Südfront“ mindestens 11 px (`gateSign.labelPx`); Winkel unter Zoom 1 mit ART N erledigt.
 - [x] POLISH 4 (v0.222.4): Weg zurück setzt nach jedem Depot die nächste Marke (`nextGapDepot` in `main.js`, Prüfung `tests/shot-thaw-chain.mjs`: Eisgang W8, 7 Depots mit 7 × ✓); Meilensteine mit Canvas-Icons (`art` in `CONFIG.milestones.pool`) und gleich hohen Karten (`tests/shot-milestone.mjs`).
 - [x] Tutorial-Rest Art H4 (v0.222.3): Lampen blinken nach Schritt 10 (`finale` in `ui.js`), Lernkarte zeigt mit dem Sucher auf den neuen Bau-Knopf (`pointLearn`, Prüfbild `tests/shot-learn-spot.mjs`), Karte ≤ 330 × 190 px (Prüfung `tests/coach-size.mjs`, Deutsch und Englisch).
 - [x] Labor-Lernkarte nach Welle 5 statt 2 (v0.222.2): Karten W3 Veteranen, W4 Ausbau, W5 Labor, W6 Verbund; Kohlental `hpRamp` 1,15 → 1,14 hält `LAB_K` bei 20 ♥ (Messung `BALANCE.md`).

@@ -15,9 +15,13 @@ test('the broken front paints only the path inside the silent reach', () => {
   assert.doesNotMatch(body, /ctx\.fill\(\)/, 'no filled circle over buildings');
 });
 
-test('the red path stays light, so the red enemies stay clear on it', () => {
+test('ART N3: the road gets red edge lines, never a red area (the red enemies stay clear on it)', () => {
   const L = CONFIG.front.look;
-  assert.ok(L.pathAlpha + L.pathPulse <= 0.25, 'path red at most 25 %');
+  assert.equal(L.edgePx, 2);
+  assert.equal(L.edgeAlpha, 0.6);
+  assert.equal(L.pathAlpha, undefined, 'no red road area any more');
+  assert.match(body, /roadEdges\(map\)/, 'strokes the two road edges');
+  assert.doesNotMatch(body, /lineWidth = T \* 0\.82/, 'no stroke as wide as the road');
 });
 
 test('a dry tower has one red sign: no reach ring, no tower ring, no empty ring', () => {

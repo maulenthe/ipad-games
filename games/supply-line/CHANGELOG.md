@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.224.0 – 2026-12-07 · Auf Abstand spricht nur, was du jetzt tun musst
+- **Detailstufen für die Übersicht:** Je weiter du herauszoomst, desto weniger Zeichen trägt die Basis. Nah bleibt alles wie bisher. Mittel: ein Rang-Winkel je Veteran, Munitionsbalken nur unter halb voll, Verbund-Klammern blasser. Fern: keine Winkel, keine Balken, keine Klammern.
+- **Ein rotes Zeichen je Problem:** Stehen mehrere leere Türme nah beieinander, trägt auf Abstand nur der Turm, der am längsten leer steht, das Warndreieck. Die anderen leeren Türme bekommen einen kleinen roten Punkt. „Munition knapp“ zeigt sich auf Fern nicht mehr. So findest du den leeren Turm sofort.
+- **Rang-Winkel wachsen nicht mehr:** Beim Herauszoomen werden die Winkel mit dem Turm kleiner, statt so groß wie der Turm zu werden.
+- **Ruhe am HQ:** Bricht die Front, färbt sich die Straße nicht mehr rot. Zwei dünne rote Randlinien zeigen das Stück ohne Schutz – die roten Gegner darauf bleiben gut sichtbar.
+- **Front-Namen lesbar:** „Nordfront“ und „Südfront“ sind in der Übersicht mindestens so groß wie die Tor-Schilder.
+
 ## v0.223.0 – 2026-12-07 · Jeder Bau bekommt eine Antwort
 - **Sägewerk, Werkstatt und Co. antworten:** Ändert ein Bau in der Bauphase keine ♥, steigt über dem Gebäude jetzt eine graue Zahl auf: was sich sonst ändert. Zuerst die Munition, die deine Kette macht („Bolzen +60/min“), sonst die Zeit, in der Türme leer stehen („−6 % leer“). Dieselbe Zahl steht kurz in der Wellen-Vorschau. Ändert sich ♥, bleibt es beim grünen „+5 ♥“.
 

@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.223.0',
+  version: '0.224.0',
 };
 
 export const CONFIG = {
@@ -193,7 +193,7 @@ export const CONFIG = {
   // POLISH 2 „Schilder“ (QA 04.–06.12.): a map label moves at most maxMove px (dx + dy) off a card or another label, else it is left out; an edge
   // sign over live enemies (foePad px around it) is see-through (style.css .gate-sign.thin).
   signFit: { gap: 6, maxMove: 140, foePad: 6 },
-  gateSign: { name: 'Tor', entryName: 'Anmarsch', entryWaves: 2, halfW: 62, halfH: 22, size: { pad: 10, border: 2, arrow: 20, heart: 12, gap: 6, boss: 16 }, gap: 8, inset: 12, seenMargin: 16, labelMargin: 10, passes: 4 }, // labelMargin: screen px between a pier name and the view edge (QA 2026-12-02); passes: how often a sign moves off cards
+  gateSign: { name: 'Tor', entryName: 'Anmarsch', entryWaves: 2, halfW: 62, halfH: 22, size: { pad: 10, border: 2, arrow: 20, heart: 12, gap: 6, boss: 16 }, gap: 8, inset: 12, seenMargin: 16, labelMargin: 10, labelPx: 11, passes: 4 }, // labelMargin: screen px between a pier name and the view edge (QA 2026-12-02); labelPx: pier name at least this many screen px (POLISH 5, like the gate signs); passes: how often a sign moves off cards
   // CEO 2026-12-01 ("Kartenstart wirkt leer und dunkel"): one sign with the good's icon on every free
   // resource field (src/sim/fields.js). px = chip diameter on screen at least, world = diameter in tiles at
   // least, maxPx = at most on screen. minTiles: smaller fields get no sign. lockedAlpha: extractor needs research.
@@ -229,9 +229,9 @@ export const CONFIG = {
   // SL-025: the front breaks during a wave – enemies pass towers without ammo, no armed tower reaches them.
   // holdSeconds: shown only after it lasts this long (no flicker between two shots); keepSeconds: stays this long after.
   front: { minEnemies: 1, holdSeconds: 1, keepSeconds: 1.5, checkSeconds: 0.25,
-    // Look (Art 2026-12-03, Clean-Pass): only the path inside the silent reach turns red (alpha + pulse ≤ 0.25, so
-    // the red enemies stay clear on it). No reach ring and no tower ring: the tower's red badge is its one sign.
-    look: { pathAlpha: 0.17, pathPulse: 0.08 },
+    // Look (Art 2026-12-03, Clean-Pass; ART N3 07.12.): the path inside the silent reach gets red edge lines (no
+    // red area, so the red enemies stay clear on it). No reach ring and no tower ring: the tower's badge is its sign.
+    look: { edgePx: 2, edgeAlpha: 0.6 }, // ART N3: red edge lines on both road edges (screen px), never a red area
     dative: { crossbow: 'Armbrüsten', mortar: 'Mörsern', flamer: 'Flammenwerfern', tesla: 'Tesla-Spulen' } },
   save: {
     autosaveSeconds: 15,
@@ -432,8 +432,13 @@ export const CONFIG = {
   },
   // SL-053 Veteranen-Ränge (probe, map 8; sim/veterans.js, ART.md D4): kills for rank I, II, III; damage per rank
   // (+10 % each). Maps switch them on with `veterans: true`. fxTime: rank-up ring and word on the map (s).
-  // minZoom: below this camera zoom the chevrons are not drawn (ART D4 says 0.7; chapter II maps start at ~0.6). names: rank numerals (also in English).
-  veterans: { ranks: [12, 30, 60], damage: 0.1, fxTime: 0.8, minZoom: 0.5, names: ['I', 'II', 'III'] },
+  // names: rank numerals (also in English). How many chevrons show depends on CONFIG.lod (ART N1).
+  veterans: { ranks: [12, 30, 60], damage: 0.1, fxTime: 0.8, names: ['I', 'II', 'III'] },
+  // ART N detail levels (src/lod.js): screen px per tile ≥ near = Nah, ≥ far = Mittel, below = Fern.
+  // barBelow: on Mittel the ammo gauge shows only under this fill; group: hungry towers this many tiles apart share
+  // one triangle (Mittel/Fern); tri: triangle at most this many tiles on Mittel/Fern; dot: Ø of the Fern dot in
+  // tiles, at least dotPx screen px; bondAlpha: Verbund brackets on Mittel (none on Fern).
+  lod: { near: 38, far: 26, barBelow: 0.5, group: 3, tri: 0.45, dot: 0.26, dotPx: 6, bondAlpha: 0.35 },
   // SL-053 Verbund (probe, map 8; sim/bonds.js, ART.md D5): two touching towers of the same kind (also diagonal) bond.
   // per: fire rate per partner (+8 %), max: partners that count (and brackets per tower). Maps switch it on with `bonds: true`.
   // dimOver / dimAlpha: with more brackets on screen they fade (ART D5).

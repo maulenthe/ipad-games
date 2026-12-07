@@ -77,3 +77,38 @@ export function mergeTokens(xs, ys, n, minD, count) {
     }
   }
 }
+
+/**
+ * ART N3: a polyline moved sideways by d tiles (left of the walking direction for d > 0, right for d < 0), with
+ * mitred corners (mitre at most 4 × d) – the two road edges for the red edge lines of a broken front.
+ */
+export function offsetLine(pts, d) {
+  const out = [];
+  const n = pts.length;
+  const norm = (a, b) => {
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    const l = Math.hypot(dx, dy) || 1;
+    return [-dy / l, dx / l];
+  };
+  for (let i = 0; i < n; i++) {
+    const n0 = i > 0 ? norm(pts[i - 1], pts[i]) : null;
+    const n1 = i < n - 1 ? norm(pts[i], pts[i + 1]) : null;
+    let mx;
+    let my;
+    if (!n0 || !n1) [mx, my] = n0 || n1 || [0, 0];
+    else {
+      const sx = n0[0] + n1[0];
+      const sy = n0[1] + n1[1];
+      const l = Math.hypot(sx, sy);
+      if (l < 1e-6) [mx, my] = n1; // U-turn: no mitre
+      else {
+        const k = Math.min(4, 1 / ((sx / l) * n0[0] + (sy / l) * n0[1]));
+        mx = (sx / l) * k;
+        my = (sy / l) * k;
+      }
+    }
+    out.push([pts[i][0] + mx * d, pts[i][1] + my * d]);
+  }
+  return out;
+}
