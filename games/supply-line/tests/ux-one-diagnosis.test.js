@@ -70,5 +70,5 @@ test('U4: the preview starts folded, ✗ opens it once per wave, a tap on the he
   // The main sim side: no build step on Normal and Eisern, no trial or duel for it.
   const main = read('src/main.js');
   assert.match(main, /if \(!f \|\| !advise\(\)\) return null;/);
-  assert.match(main, /const sstep = f\.ok \|\| !tell \? null : supplyStep\(st, f\);/);
+  assert.match(main, /(?:const|let) sstep = f\.ok \|\| !tell \? null : supplyStep\(st, f\);/);
 });

@@ -367,12 +367,16 @@ export function stepTarget(state, step) {
 }
 
 /** supplyAdvice with its kind: { kind: 'link'|'chain'|'node'|'fair'|'depot', text, node? } or null. */
-export function supplyStep(state, check) {
+export function supplyStep(state, check, { chain = true } = {}) {
   if (!check || check.ok) return null;
   // QA 2026-12-02: the forecast measured the wave's demand with full supply – more than the chain makes means more
   // production, sized from that one number (Rostfluss W12: the estimate of chainAdvice may differ).
+  // QA 07.12. (Kohlental W14): chain false skips the production step – the trial showed that more ammo saves no life.
   const dem = check.demand;
-  if (dem) {
+  if (!chain) {
+    const link = dem ? linkAdvice(missingLink(state, dem.good)) : null;
+    if (link) return { kind: 'link', text: link.act };
+  } else if (dem) {
     const link = linkAdvice(missingLink(state, dem.good));
     if (link) return { kind: 'link', text: link.act };
     if (dem.need > dem.made) {
@@ -380,8 +384,8 @@ export function supplyStep(state, check) {
       if (fix) return { kind: 'chain', text: fix.hint, gain: fix.gain, fix }; // SL-042: fix = the builds the trial tries
     }
   } else {
-    const chain = check.ammo ? chainAdvice(state, check.ammo) : null;
-    if (chain) return { kind: 'chain', text: chain.hint };
+    const adv = check.ammo ? chainAdvice(state, check.ammo) : null;
+    if (adv) return { kind: 'chain', text: adv.hint };
   }
   const b = check.id != null ? state.buildings.find((x) => x.id === check.id) : null;
   const sr = b ? supplyRoute(state, b) : null;
@@ -491,6 +495,23 @@ export function breachStep(state, report) {
     text: `${report.slow.head} ${step.text}`,
     node: node ? node.id : null,
   };
+}
+
+/**
+ * QA 07.12. (Kohlental W14 Boss): the preview of the lost wave tried more factories, saw that they save no life and
+ * named the slow step instead (supplyStep with chain false: „Das HQ liefert zu langsam · HQ ausbauen“). The defeat
+ * window names the same step, not the factories again. step: { kind, node (building), text } of the preview. Pure.
+ */
+export function breachSlow(state, report, step) {
+  if (!report || report.reason !== 'ammo' || !step || step.kind === 'power' || !(report.fix || report.slow)) return report;
+  const head = report.head ?? report.slow?.head;
+  if (!head) return report;
+  const node = step.kind === 'node' && step.node ? state.buildings.find((b) => b.id === step.node.id) : null;
+  const { fix, ...rest } = report;
+  if (node) {
+    return { ...rest, title: t('Durchbruch: Netz zu langsam'), icon: node.type, text: `${head} ${nodeStep(node).text}`, node: node.id, slowNote: true };
+  }
+  return { ...rest, title: t('Durchbruch: leere Türme'), text: `${head} ${step.text}.`, slowNote: true };
 }
 
 /**

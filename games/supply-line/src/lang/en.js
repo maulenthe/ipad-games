@@ -1435,6 +1435,7 @@ export const EN = {
     '{good} {n} % der Zeit leer · kostet kein ♥': '{good} empty {n} % of the time · costs no ♥',
     'kostet kein ♥': 'costs no ♥',
     'Prognose: ✓ hält': 'Forecast: ✓ holds',
+    'Mehr {good} allein rettet kein ♥ · {step}': 'More {good} alone saves no ♥ · {step}',
     'Partie gerettet': 'Match saved',
     '1 Ausbau': '1 upgrade',
     '{n} Ausbauten': '{n} upgrades',

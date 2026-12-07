@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.222.6 – 2026-12-07 · Ein Bolzen-Rat nur, wenn er ♥ rettet
+- **Wellen-Vorschau:** Bevor die Vorschau „Zu wenig Bolzen: +3 Sägewerke“ sagt, rechnet sie den Bau in einem Probelauf nach. Rettet er kein ♥, sagt sie „Mehr Bolzen allein rettet kein ♥“ und nennt den nächsten Schritt: das Depot oder HQ, das zu langsam liefert, ein Depot nahe den Türmen, oder „Türme zu schwach“. Der Knopf führt zu diesem Schritt.
+- **Niederlage:** Das Endfenster nennt denselben Schritt wie die Vorschau vor der Welle, nicht wieder die Sägewerke.
+- Der Rat springt nicht mehr hin und her, während die Vorschau in der Bauphase neu rechnet.
+
 ## v0.222.5 – 2026-12-07 · Hält die Welle, sagt die Vorschau „✓ hält“
 - **Wellen-Vorschau:** Kostet die nächste Welle kein ♥, steht oben „Prognose: ✓ hält“ – auch wenn Türme kurz leer laufen. Darunter steht eine kleine Zeile: „Bolzen 4 % der Zeit leer · kostet kein ♥“. Vorher stand dort „Prognose: 4 % leer“ mit einem Bau-Rat, der nichts änderte.
 - **Kein Rat ohne Wirkung:** Hält die Welle ohne Verlust, schlägt die Vorschau keinen Bau vor. Du entscheidest selbst, wofür du dein Gold ausgibst.

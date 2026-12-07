@@ -78,7 +78,7 @@ import { placementPreview, confirmPlace, buildTap, coversBuildable } from './pla
 import { feedCause } from './feedcause.js';
 import { radioHole, jamZone } from './sim/jammer.js';
 import { techDelta, ladderText } from './techdelta.js';
-import { depotSuggestions, suggestionText, supplyStep, stepTarget, depotSpotFor, breachStep, breachFire, breachGold } from './netplan.js';
+import { depotSuggestions, suggestionText, supplyStep, stepTarget, depotSpotFor, breachStep, breachFire, breachGold, breachSlow } from './netplan.js';
 import { netGaps, gapFor, gapText, gapAlert, thawChoice } from './netgap.js';
 import { drawNetAims } from './netaimview.js';
 import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/service.js';
@@ -2340,13 +2340,47 @@ function updateDuel(budgetMs) {
     if (!trialStepJob(duel.job, CONFIG.forecast.sliceTicks)) continue;
     const res = trialResult(duel.job);
     const st = duel.job.step;
+    const copy = duel.job.s;
     duel.job = null;
-    if (st === 'supply') { duel.supply = res; continue; }
+    if (st === 'supply') {
+      duel.supply = res;
+      const k = trialKey(fix);
+      // ammo: with the factories the towers still run dry (the way is slow); else the towers are too weak.
+      if (res) {
+        Object.assign(supplyTrial, { key: k, useless: !trialBetter(duel.base, res), ammo: forecastAmmoCause(copy, res),
+          step: supplyTrial.key === k ? supplyTrial.step : null });
+      }
+      continue;
+    }
     if (duelBetter(duel.base, duel.supply, res)) { duel.verdict = st; duel.price = firePrice(state, st); duel.steps = []; return; }
     if (!duel.steps.length) duel.verdict = null;
   }
 }
 /** SL-042: the fire step to show before the supply step, with its price text, or null. */
+/**
+ * QA 07.12. (Kohlental W14 Boss: „+2 Sägewerke, +1 Werkstatt“, built, still „Niederlage“, no new advice): the trial of
+ * the supply step ran and saves no life. Then the preview names the next step (supplyStep without the production).
+ */
+function slowStep(st, f) {
+  const fix = duelFix();
+  // The verdict holds while wave, network and fix stay the same – the forecast refreshes in the build phase, the
+  // advice does not flip back to the factories while the next trial runs.
+  if (!fix || supplyTrial.key !== trialKey(fix) || !supplyTrial.useless) return null;
+  if (!supplyTrial.step) {
+    const good = f.demand?.good ?? f.ammo;
+    const name = good && CONFIG.goods[good] ? low(CONFIG.goods[good].name) : t('Munition');
+    // With the factories the towers had their ammo and still lost lives: the towers are too weak (as the defeat says).
+    const s = supplyTrial.ammo ? supplyStep(st, f, { chain: false }) : { kind: 'power', text: t('Türme zu schwach') };
+    if (!s) return null;
+    supplyTrial.step = { ...s, text: t('Mehr {good} allein rettet kein ♥ · {step}', { good: name, step: s.text }) };
+  }
+  return supplyTrial.step;
+}
+const supplyTrial = { key: null, useless: false, ammo: false, step: null }; // QA 07.12.: the last verdict of the supply trial
+function trialKey(fix) {
+  return `${state.wave}|${state.netRev}|${state.buildings.length}|${fix.types.join()}|${fix.counts.join()}`;
+}
+let slowNote = null; // QA 07.12.: { of: state, wave, step } – the slow step the preview named, for the defeat window
 function duelAdvice() {
   if (!duelFix() || !duel.verdict) return null;
   return fireFirst(duel.verdict, duel.price);
@@ -2356,6 +2390,9 @@ let fireNote = null; // { of: state, wave, text, type }
 function noteFire() {
   const text = duelAdvice();
   fireNote = text ? { of: state, wave: state.wave + 1, text, type: duel.price?.type ?? null } : null;
+  const nf = nextForecast();
+  const slow = !text && nf && !nf.ok && nf.lives > 0 ? slowStep(state, nf) : null;
+  slowNote = slow ? { of: state, wave: state.wave + 1, step: slow } : null;
   // POLISH 1.1: the gold plan the preview showed; the defeat window of that wave repeats it while the gold is idle.
   const f = nextForecast();
   const g = f && f.lives > 0 ? goldPreview(f, true) : null; // the defeat window names the plan on every difficulty
@@ -2397,7 +2434,9 @@ function supplyPreview(st) {
   // UX-Pass U4 (CEO 2026-12-03): on Normal and Eisern the preview names problem and place, no build step.
   const tell = advise();
   if (f) {
-    const sstep = f.ok || !tell ? null : supplyStep(st, f);
+    let sstep = f.ok || !tell ? null : supplyStep(st, f);
+    // QA 07.12. (Kohlental W14): a production step the trial proved useless gives way to the next step.
+    if (sstep?.kind === 'chain' && sstep.fix) sstep = slowStep(st, f) ?? sstep;
     // SL-042: a fire step that saves more lives than more ammo comes first; the supply step moves behind „Details“.
     const fire = f.ok || !tell ? null : duelAdvice();
     // QA 04.12. (Ausgeschöpft W8): a broken chain (field worked out, maker outside the network) is named on every
@@ -2456,7 +2495,8 @@ function showDryTowers() {
   const c = forecast ? fc.shown : supplyCheck(state);
   if (!c || c.ok) return;
   // Erstspieler-Pass (CEO 2026-12-03): a node step leads to its goal – the lab to build, the research, or the node.
-  const step = advise() && !(forecast && (duelAdvice() || goldPreview(fc.shown))) ? supplyStep(state, c) : null;
+  const step0 = advise() && !(forecast && (duelAdvice() || goldPreview(fc.shown))) ? supplyStep(state, c) : null;
+  const step = forecast && step0?.kind === 'chain' && step0.fix ? slowStep(state, c) ?? step0 : step0; // QA 07.12.
   if (goToStep(stepTarget(state, step))) return;
   const list = c.list.filter(({ id }) => state.buildings.some((b) => b.id === id));
   if (!list.length) { ui.showToast(t('Diese Türme stehen nicht mehr')); return; }
@@ -3008,7 +3048,10 @@ function breachView() {
     const fire = fireNote?.of === state && fireNote.wave === state.wave ? fireNote : null;
     // POLISH 1.1: the gold plan of the preview, when that gold was still idle at the defeat.
     const gold = goldNote?.of === state && goldNote.wave === state.wave && state.gold >= goldNote.cost * CONFIG.goldPlan.idleShare ? goldNote : null;
-    breach = { of: state, ...breachGold(breachFire(breachStep(state, breachReport(state, lostWaveNeeds())), fire), gold) };
+    // QA 07.12. (Kohlental W14): the slow step of the preview (more factories saved no life) comes back here.
+    const slow = !fire && slowNote?.of === state && slowNote.wave === state.wave ? slowNote.step : null;
+    const report = breachStep(state, breachReport(state, lostWaveNeeds()));
+    breach = { of: state, ...breachGold(breachFire(slow ? breachSlow(state, report, slow) : report, fire), gold) };
   }
   return breach;
 }
