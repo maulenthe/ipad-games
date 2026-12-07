@@ -1,13 +1,17 @@
 // Test helpers: run nights headlessly and simple bot strategies for balancing tests.
 import { CONFIG } from '../src/config.js';
 import { step } from '../src/sim/state.js';
-import { applyAction, buildCost } from '../src/sim/actions.js';
+import { applyAction } from '../src/sim/actions.js';
 import { pointOnPath } from '../src/sim/map.js';
+import { inspectSite } from '../src/sim/placement.js';
+import { siteBonus, terrainOf } from '../src/sim/terrain.js';
+import { buildCostOf } from '../src/sim/rules.js';
 
 export const DT = 1 / CONFIG.sim.tickRate;
 const MAX_NIGHT_SECONDS = 600;
+const TAU = Math.PI * 2;
 
-/** Runs the current night until morning, victory or defeat. onTick(state) may cast abilities. */
+/** Runs the current night until morning, victory or defeat. */
 export function runNight(state, onTick) {
   const r = applyAction(state, { type: 'startNight' });
   if (!r.ok) throw new Error(r.reason);
@@ -18,214 +22,110 @@ export function runNight(state, onTick) {
   if (state.phase === 'night') throw new Error('Nacht endet nicht');
 }
 
-/** Plays a full game with the given bot. Returns { phase, night }. */
-export function playGame(state, bot, throughNight = CONFIG.nights.victoryNight) {
+/** Plays with the given bot until the game ends or `throughNight` is survived. Returns { phase, night }. */
+export function playGame(state, bot, throughNight = Infinity) {
   while (state.phase === 'day' && state.night <= throughNight) {
     bot.day?.(state);
-    runNight(state, bot.night);
+    runNight(state);
   }
   return { phase: state.phase, night: state.night };
 }
 
-import { conquestInfo } from '../src/sim/actions.js';
-import { buildCostOf, rebuildCostOf, isFrontier } from '../src/sim/rules.js';
-
-const attackedRoads = (state) => state.wave.attacks.map((a) => state.paths[a.pathId]);
-const owned = (state, s) => state.regions[s.regionId].owned;
-const dist2 = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
-
-function freeBuildSlots(state) {
-  return state.slots.filter((s) => s.kind === 'build' && !s.building && owned(state, s));
+/** Nearest valid site for a building around a point; `want` filters sites (e.g. hill only). */
+export function spot(state, type, near, maxR = 200, want = () => true) {
+  for (let r = 0; r <= maxR; r += 12) {
+    for (let a = 0; a < 24; a++) {
+      const x = near.x + Math.cos(a / 24 * TAU) * r, y = near.y + Math.sin(a / 24 * TAU) * r;
+      const { site } = inspectSite(state, type, x, y);
+      if (site && want(site)) return site;
+    }
+  }
+  return null;
 }
 
-function build(state, slot, building) {
-  return applyAction(state, { type: 'build', slot: slot.id, building }).ok;
+/** Places a building at a site (or near a point). Returns the slot or null. */
+export function place(state, type, at) {
+  const site = at && inspectSite(state, type, at.x, at.y).site ? at : at && spot(state, type, at);
+  if (!site) return null;
+  const result = applyAction(state, { type: 'place', building: type, x: site.x, y: site.y });
+  return result.ok ? state.slots[result.slot] : null;
 }
 
-/** Point where a road meets the realm's outer defence (its outermost road slot). */
-function frontOf(state, road) {
-  return state.slots[road.walls[0].slot];
+/** Where a village meets a road: a good place for the wall and its towers. */
+export const front = (path) => pointOnPath(path, path.length - 190);
+export const count = (state, type) => state.slots.filter(s => s.building?.type === type && !s.building.ruined).length;
+const attacked = (state) => state.wave.attacks.map(({ pathId }) => state.paths[pathId]);
+const near = (state, type, p, r) => state.slots.filter(s => s.building?.type === type && Math.hypot(s.x - p.x, s.y - p.y) < r).length;
+
+function rebuild(state) {
+  for (const slot of state.slots) if (slot.building?.ruined) applyAction(state, { type: 'rebuild', slot: slot.id });
 }
 
-/** Never builds, never casts. */
+function wallRoads(state) {
+  for (const path of attacked(state)) {
+    if (path.walls.some(({ slot }) => state.slots[slot].building?.type === 'palisade')) continue;
+    const p = front(path);
+    applyAction(state, { type: 'buildWallLine', start: { x: p.x - p.uy * 60, y: p.y + p.ux * 60 }, end: { x: p.x + p.uy * 60, y: p.y - p.ux * 60 } });
+  }
+}
+
+function towers(state, perRoad) {
+  const terrain = terrainOf(state);
+  for (const path of attacked(state)) {
+    const p = front(path);
+    for (let i = near(state, 'archer', p, 200); i < perRoad && state.gold >= buildCostOf(state, 'archer'); i++) {
+      const onHill = spot(state, 'archer', p, 170, s => siteBonus(terrain, 'archer', s.x, s.y).active);
+      if (!place(state, 'archer', onHill ?? spot(state, 'archer', p, 170))) break;
+    }
+    const { shieldbearer } = state.wave.attacks.find(a => a.pathId === path.id).counts;
+    if (shieldbearer && !near(state, 'mage', p, 170)) place(state, 'mage', spot(state, 'mage', p, 150));
+  }
+}
+
+function houses(state, limit) {
+  while (count(state, 'house') < limit && state.gold >= buildCostOf(state, 'house') + 10) {
+    if (!place(state, 'house', spot(state, 'house', { x: -40, y: -140 }, 280))) break;
+  }
+}
+
+function upgradeAll(state, type, path, reserve = 0) {
+  for (const { id, building } of state.slots) {
+    if (building?.type !== type || building.ruined) continue;
+    while (building.level < 3 && state.gold >= reserve
+      && applyAction(state, { type: 'upgrade', slot: id, path: building.path ?? path }).ok);
+  }
+}
+
+/** Never builds. */
 export const passiveBot = {};
 
 /** Only builds houses (greedy economy, no defence). */
-export const greedyBot = {
-  day(state) {
-    for (const s of freeBuildSlots(state)) {
-      if (state.gold < buildCost('house')) break;
-      build(state, s, 'house');
-    }
-  },
-};
+export const greedyBot = { day(state) { houses(state, 40); } };
 
-const towersNear = (state, p, range) => state.slots.filter((s) => s.building?.type === 'archer'
-  && !s.building.ruined && dist2(s, p) <= range * range).length;
-
-function towerAt(state, p) {
-  const range = CONFIG.buildings.archer.range * 0.85;
-  const slot = freeBuildSlots(state).filter((s) => dist2(s, p) <= range * range)
-    .sort((a, b) => dist2(a, p) - dist2(b, p))[0];
-  if (slot && state.gold >= buildCostOf(state, 'archer')) return build(state, slot, 'archer');
-  return false;
-}
-
-function defend(state, perRoad) {
-  const range = CONFIG.buildings.archer.range * 0.85;
-  for (const road of attackedRoads(state)) {
-    const front = frontOf(state, road);
-    while (towersNear(state, front, range) < perRoad && towerAt(state, front));
-  }
-}
-
-function defendAgainstShields(state) {
-  const { range } = CONFIG.buildings.mage;
-  for (const { pathId, counts } of state.wave.attacks) {
-    if (!counts.shieldbearer) continue;
-    const front = frontOf(state, state.paths[pathId]);
-    const withinRange = (slot) => dist2(slot, front) <= range * range;
-    if (state.slots.some((slot) => slot.building?.type === 'mage' && !slot.building.ruined && withinRange(slot))) continue;
-    const slot = freeBuildSlots(state).filter(withinRange).sort((a, b) => dist2(a, front) - dist2(b, front))[0];
-    if (slot && state.gold >= buildCostOf(state, 'mage')) build(state, slot, 'mage');
-  }
-}
-
-function economy(state, maxHouses) {
-  for (const s of state.slots) {
-    if (s.kind === 'feature' && !s.building && owned(state, s)) {
-      const type = { goldmine: 'mine', forest: 'lumber', quarry: 'mason' }[s.feature];
-      if (type && state.gold >= buildCostOf(state, type)) build(state, s, type);
-    }
-  }
-  const houses = state.slots.filter((s) => s.building?.type === 'house').length;
-  if (houses < maxHouses) {
-    // Houses away from the front: the slot farthest from every attacked road.
-    const fronts = attackedRoads(state).map((r) => frontOf(state, r));
-    const slot = freeBuildSlots(state).sort((a, b) => Math.min(...fronts.map((f) => dist2(b, f))) - Math.min(...fronts.map((f) => dist2(a, f))))[0];
-    if (slot && state.gold >= buildCost('house')) build(state, slot, 'house');
-  }
-}
-
-function walls(state) {
-  for (const road of attackedRoads(state)) {
-    const wall = frontOf(state, road);
-    if (!wall.building && state.gold >= buildCostOf(state, 'palisade')) build(state, wall, 'palisade');
-  }
-}
-
-function traps(state) {
-  if (state.night < 5) return;
-  const reserve = buildCostOf(state, 'fireTrap') + CONFIG.buildings.archer.cost;
-  for (const road of attackedRoads(state)) {
-    if (state.gold < reserve) return;
-    if (road.walls.some(({ slot }) => state.slots[slot].building?.type === 'fireTrap')) continue;
-    const target = pointOnPath(road, road.walls[0].d + 65);
-    applyAction(state, { type: 'place', building: 'fireTrap', x: target.x, y: target.y });
-  }
-}
-
-function rebuild(state) {
-  for (const s of state.slots) {
-    const b = s.building;
-    if (b?.ruined && state.gold >= rebuildCostOf(state, b.type, b.level, b.path)) applyAction(state, { type: 'rebuild', slot: s.id });
-  }
-}
-
-/** A sensible player without expansion: towers at attacked fronts, a few houses, palisades. */
-export const turtleBot = {
-  day(state, allowTraps = true) {
-    rebuild(state);
-    defendAgainstShields(state);
-    defend(state, 1);
-    economy(state, state.night <= 3 ? 2 : 0);
-    defend(state, 2);
-    if (state.night >= 2) walls(state);
-    defend(state, 3);
-    if (allowTraps) traps(state);
-  },
-};
-
-const FEATURE_PRIO = { goldmine: 3, quarry: 2, forest: 1, grove: 0 };
-
-function developRealm(state) {
-  for (const id of ['armory', 'guard', 'volleys', 'tax', 'trade', 'blessing', 'spring', 'embers']) {
-    applyAction(state, { type: 'buyDecree', id });
-  }
-  const slots = freeBuildSlots(state).sort((a, b) => dist2(a, { x: 0, y: 0 }) - dist2(b, { x: 0, y: 0 }));
-  for (const slot of slots) {
-    const type = slot.regionId === 0 || slot.id % 2 === 0 ? 'mage' : 'archer';
-    if (state.gold >= buildCostOf(state, type)) build(state, slot, type);
-  }
-  const paths = { archer: 'longbow', mage: 'fire', palisade: 'stone', mine: 'deep', house: 'market', mason: 'keep' };
-  for (const slot of state.slots) {
-    const b = slot.building;
-    const path = paths[b?.type];
-    if (!b || b.ruined || !path) continue;
-    while (b.level < 3 && applyAction(state, { type: 'upgrade', slot: slot.id, path: b.path ?? path }).ok) {
-      // Keep upgrading while the budget permits.
-    }
-  }
-}
-
-/** A sensible player who also expands: barracks, conquers resource regions, then defends the longer front. */
-export const solidBot = {
-  day(state) {
-    const classic = state.campaign !== 'short';
-    rebuild(state);
-    defendAgainstShields(state);
-    if (classic) for (const id of ['armory', 'guard', 'volleys']) applyAction(state, { type: 'buyDecree', id });
-    defend(state, 1);
-    const hasBarracks = state.slots.some((s) => s.building?.type === 'barracks');
-    if (!hasBarracks && state.night >= (classic ? 3 : 2)) {
-      const slot = freeBuildSlots(state).sort((a, b) => dist2(a, { x: 0, y: 0 }) - dist2(b, { x: 0, y: 0 }))[0];
-      if (slot && state.gold >= buildCostOf(state, 'barracks')) build(state, slot, 'barracks');
-    }
-    // Expansion first when troops are ready: it pays for itself through resource fields.
-    const earlyConquest = classic ? state.night >= 5 && state.night <= 8 : state.night >= 3 && state.night <= 7;
-    if (earlyConquest || (state.night > 8 && state.night % 3 === 0 && state.stats.conquered < 8)) {
-      const g = state.regions.filter((r) => isFrontier(state, r))
-        .sort((a, b) => (FEATURE_PRIO[b.feature] ?? -1) - (FEATURE_PRIO[a.feature] ?? -1) || a.id - b.id)[0];
-      if (g) {
-        const { cost, reason } = conquestInfo(state, g);
-        const reserve = classic ? CONFIG.buildings.archer.cost : 0;
-        if (!reason && state.gold >= cost.gold + reserve) applyAction(state, { type: 'conquer', region: g.id });
-      }
-    }
-    economy(state, state.night <= 3 ? 2 : 0);
-    defend(state, 1);
-    defend(state, 2);
-    if (state.night >= 2) walls(state);
-    defend(state, 3);
-    if (state.night > 8) developRealm(state);
-    if (classic) traps(state);
-  },
-};
-
-// The short campaign can be won by daytime construction alone.
-export const wallCampaignBot = {
-  day(state) {
-    turtleBot.day(state);
-    for (const { id, building } of state.slots) {
-      if (building?.type === 'palisade' && !building.ruined && building.level < 3) {
-        applyAction(state, { type: 'upgrade', slot: id, path: 'stone' });
-      }
-    }
-  },
-};
-
-export const archerCampaignBot = {
+/** A sensible village: a wall across every attacked road, towers on the hills beside it, houses behind. */
+export const villageBot = {
   day(state) {
     rebuild(state);
-    defend(state, 1);
-    economy(state, 2);
-    defend(state, 2);
-    applyAction(state, { type: 'buyDecree', id: 'armory' });
-    for (const { id, building } of state.slots) {
-      if (building?.type === 'archer' && !building.ruined && building.level < 3) {
-        applyAction(state, { type: 'upgrade', slot: id, path: 'longbow' });
-      }
+    wallRoads(state);
+    towers(state, 1);
+    if (state.night <= 2) houses(state, 2);
+    towers(state, Math.min(3, state.night + 1));
+    houses(state, Math.min(8, 2 * state.night));
+    if (state.night > 3) { upgradeAll(state, 'archer', 'longbow', 60); upgradeAll(state, 'palisade', 'stone', 40); }
+  },
+};
+
+/** Steinkrone: one tower and a wall per road first, then the mason who raises the keep to level 3. */
+export const citadelBot = {
+  day(state) {
+    rebuild(state);
+    wallRoads(state);
+    towers(state, 1);
+    if (state.night >= 2 && !count(state, 'mason')) {
+      const [x, y] = terrainOf(state).rocks[0];
+      place(state, 'mason', spot(state, 'mason', { x, y }, 260));
     }
-    defend(state, 3);
+    upgradeAll(state, 'mason', 'keep');
+    villageBot.day(state);
   },
 };

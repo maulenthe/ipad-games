@@ -28,16 +28,16 @@ test('city marketing grows local demand only and is an operating expense', () =>
   const route = prepareRoute(state);
   assert.deepEqual(investmentForecasts(state, 'LON').marketing, { weeklyBenefit: 0, paybackWeeks: null });
   for (let n = 0; n < 4; n++) act(state, { type: 'addPlane', routeId: route.id });
-  const outbound = weeklyDemand(state, 'LON', 'PAR', route.price);
-  const inbound = weeklyDemand(state, 'PAR', 'LON', route.price);
+  const outbound = weeklyDemand(state, 'LON', 'PAR', route.tier);
+  const inbound = weeklyDemand(state, 'PAR', 'LON', route.tier);
   const price = upgradePrice('LON', state.airports.LON.upgrades, 'marketing');
   const forecast = investmentForecasts(state, 'LON').marketing;
   assert.ok(forecast.weeklyBenefit > 0);
   assert.equal(forecast.paybackWeeks, Math.ceil(price / forecast.weeklyBenefit));
   const value = companyValueBreakdown(state).total;
   upgrade(state, 'LON', 'marketing');
-  assert.equal(weeklyDemand(state, 'LON', 'PAR', route.price), outbound * (1 + CONFIG.airports.marketingDemand));
-  assert.equal(weeklyDemand(state, 'PAR', 'LON', route.price), inbound);
+  assert.equal(weeklyDemand(state, 'LON', 'PAR', route.tier), outbound * (1 + CONFIG.airports.marketingDemand));
+  assert.equal(weeklyDemand(state, 'PAR', 'LON', route.tier), inbound);
   assert.equal(companyValueBreakdown(state).total, value - price);
   assert.equal(applyAction(state, { type: 'upgradeAirport', city: 'LON', kind: 'marketing' }).ok, false);
 });
@@ -70,7 +70,7 @@ test('the destination lounge earns extra cash and is broken out in the monthly r
   for (const variant of [state, compare]) {
     variant.planes[0].mode = 'air';
     variant.planes[0].t = 0.99;
-    variant.planes[0].load = [{ dest: plane.to, price: 100, n: 10 }];
+    variant.planes[0].load = [{ dest: plane.to, tier: 'normal', n: 10 }];
     updatePlanes(variant, 0.2);
   }
   const bonus = 10 * CONFIG.airports.loungeRevenuePerPassenger;

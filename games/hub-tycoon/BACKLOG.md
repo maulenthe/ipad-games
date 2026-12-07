@@ -3,11 +3,30 @@
 Regeln: Oberstes Item in „Jetzt“ zuerst. Pro Session **ein** Item fertig und rund (Akzeptanzkriterien erfüllt, Tests grün).
 Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Richtung steht in `VISION.md` → „Richtung 2.0“. Sie ist verbindlich.
 
-## Übergabenotiz (2026-12-07, interaktive Claude-Session im Auftrag von Mauritz)
+## Übergabenotiz (2026-12-04)
 
-- **v0.46.0 Wirtschaft aus einem Guss.** Modell: `VISION.md` §4. Eine Rechnung in `sim/route-forecast.js` (`routeForecast`, `legFlows`). Preis = Prozent je Route (`setPrice`, 70–150). Spielstand 26 (Migration aus den drei Preisstufen).
-- **Messung:** `tests/economy.test.js`. Prognose gegen Ergebnis ≤ 10 % je Route über einen Monat. Bot 30 Min.: aktiv 3 Sterne in Kapitel 1–3, Wert frei 3,3 Mio € gegen 1,7 Mio € passiv.
-- **Offen:** Die Prognose kennt volle Terminals nicht (das Routen-Fenster warnt). Netzkosten beim Ziehen der 4. Route zeigen (Paket D). Passive Airline verliert nur über den Ruf, nicht über Geld.
+- **v0.45.0:** Kauf und Leasing ab Start; Vergleich mit Kosten heute, pro Woche, Routenertrag und Empfehlung. Spielstandformat unverändert.
+- **Bot:** Kauf 24 Flugzeuge/17 Routen und Leasing 10/7 nach 30 Minuten; beide überleben, passiv verliert. Vergleich bei 1180×820 geprüft. Spiel-Smoke beide Größen grün; Gesamt-Smoke rot wegen fehlendem `/favicon.ico` der Startseite. Nächstes Paket: Stationen und Hubs stärken.
+
+
+- **v0.44.0:** Neue freie Fluggesellschaften starten günstiger; ab der vierten Route steigen die Slotkosten mit dem Netz. Bot (Seed 1): 17 Routen, 24 Flugzeuge nach 30 Minuten; passiv und überdehnt verlieren durch Ruf.
+- **Offen:** Kameraführung bei geöffnetem Routenfenster am Gerät prüfen; Kauf und Leasing als nächster Auftrag. Hub-Tycoon-Smoke grün; Gesamtlauf rot wegen fehlendem `/favicon.ico` der Startseite (außerhalb des Spielordners).
+
+
+- **v0.43.0:** Wartende Ziele als maximal sechs Symbole, Terminalfüllung als Ring; keine Änderung an Nachfrage oder Spielständen.
+- **Als Nächstes:** Wirtschaftskurve von Hub Tycoon 2.1 mit Bots über Woche 1–30 glätten.
+- **Offen:** Sichtprüfung und Smoke; Playwright ist in der Cloud nicht vorhanden.
+
+## Übergabenotiz (2026-12-03, nach dem Überarbeitungs-Push)
+
+- **Stand v0.42.0.** Eine Uhr (8 s je Tag, Woche ≈ 1 Minute). Berlin–Paris fliegt 6,4 s. Start mit 100 Tsd. € und einem Turboprop. Meilensteine schalten Werkzeuge frei. Spielstandversion 25.
+- **Messung.** `tests/bots.js` spielt aktiv, passiv, untätig und überdehnt in echten Sekunden. `tests/first-minutes.test.js` prüft das Zielbild. Ändere Balance nur mit diesen Bots.
+- **Falle 1: drei Arten von Spielständen.** `createNewGame('free')` = neues Spiel mit Leiter (`progress.gated`). Kapitel = feste Werkzeuge. `createState(seed)` = Sandbox ohne Leiter und mit 2 Mio € (nur Tests und alte Stände).
+- **Falle 2: alte Schalter.** `quietStart`, `rhythm` und `chapterRules` leben weiter, weil alte Stände sie brauchen. Neue Regeln hängen nur an `progress` und `rhythm`. Siehe HT-109.
+- **Falle 3: Fixkosten laufen täglich** (`chargeFixedCosts`). Tests, die eine Woche von Hand abrechnen, nutzen `weekSettlement` aus `tests/funded.js`.
+- **Falle 4: Reisenden-Vorrat.** `cityShare` verteilt die Nachfrage einer Stadt auf alle ihre Routen. Die Prognose für eine noch nicht gebaute Route rechnet mit dem alten Netz.
+- **Falle 5: Kapitel.** Die Sternziele sind mit dem aktiven Bot gemessen, nicht von Hand gespielt. Kapitel 2 bis 4 brauchen einen Spieltest (HT-108).
+- **Offen aus dem Push.** Finanz-, Bilanz- und Preisfenster sind noch die alten, dichten Fenster. Das Mittelspiel (Minute 10 bis 30) ist nur grob gebremst. Die Karte folgt neuen Städten nur mit einem Sprung.
 
 ## Jetzt
 

@@ -66,7 +66,7 @@ function flyLeg(s, routeId, from) {
   return plane;
 }
 
-test('transfer passengers change planes and pay each leg, at a hub and elsewhere', () => {
+test('transfer passengers change planes and pay each leg; a hub adds a bonus', () => {
   for (const hub of [false, true]) {
     const { s, ids } = net([['LON', 'PAR'], ['PAR', 'ROM'], ['PAR', 'MAD']], 3);
     if (hub) act(s, { type: 'makeHub', city: 'PAR' });
@@ -86,7 +86,8 @@ test('transfer passengers change planes and pay each leg, at a hub and elsewhere
     if (s.lastDay === Math.floor(s.day)) {
       assert.equal(waitingRome() - before, romeOnBoard, 'transfer passengers wait in Paris for Rome');
     }
-    assert.equal(s.cash - cash, total * leg);
+    const expectedBonus = hub ? Math.round(romeOnBoard * leg * CONFIG.network.hubBonus) : 0;
+    assert.equal(s.cash - cash, total * leg + expectedBonus);
   }
 });
 

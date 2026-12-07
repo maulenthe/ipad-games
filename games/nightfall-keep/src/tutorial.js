@@ -1,5 +1,7 @@
 // The guide lives in the meta slot; old campaigns remain playable.
 import { CONFIG } from './config.js';
+import { inspectSite } from './sim/placement.js';
+import { pointOnPath } from './sim/map.js';
 
 export function guideStep(meta) {
   return CONFIG.guide[meta.step];
@@ -24,21 +26,30 @@ export function restartGuide(meta) {
   meta.step = 0;
 }
 
-export function citadelGuide(state) {
-  const quarry = state.regions.find(region => region.key === CONFIG.campaigns.citadel.targetRegion);
-  if (quarry.owned) return 'Baue am Steinbruch einen Steinmetz.';
-  if (state.slots.some(({ building }) => building?.type === 'barracks' && !building.ruined) ||
-      state.troops.length >= CONFIG.conquest.cost[quarry.ring].troops) return 'Erobere Kronstein im Osten.';
-  return 'Baue eine Kaserne für die Eroberung.';
+const TAU = Math.PI * 2;
+
+/** Nearest free site for a building around a point (spiral search), or null. */
+export function findSite(state, type, near, maxR = 220) {
+  for (let r = 0; r <= maxR; r += 12) {
+    for (let a = 0; a < 24; a++) {
+      const { site } = inspectSite(state, type, near.x + Math.cos(a / 24 * TAU) * r, near.y + Math.sin(a / 24 * TAU) * r);
+      if (site) return site;
+    }
+  }
+  return null;
 }
 
-export function buildTarget(state, building) {
+/** Where the attacked road meets the village: the place for walls and towers. */
+export function roadFront(state) {
   const road = state.paths[state.wave.attacks[0].pathId];
-  const threat = road.pts[road.pts.length - 2];
-  const slots = state.slots.filter(s => s.regionId === 0 && s.kind === 'build' && !s.building);
-  const distance = s => Math.hypot(s.x - threat.x, s.y - threat.y);
-  slots.sort((a, b) => distance(a) - distance(b));
-  return building === 'archer' ? slots[0] : slots.at(-1);
+  return pointOnPath(road, road.length - CONFIG.placement.frontDistance);
+}
+
+/** The spot the guide marks: a tower beside the attacked road, a house on the far side of the keep. */
+export function buildTarget(state, building) {
+  const front = roadFront(state);
+  if (building !== 'archer') return findSite(state, building, { x: -front.x * 0.6, y: -front.y * 0.6 });
+  return findSite(state, building, { x: front.x - front.uy * 70, y: front.y + front.ux * 70 });
 }
 
 export function firstTip(meta, id) {

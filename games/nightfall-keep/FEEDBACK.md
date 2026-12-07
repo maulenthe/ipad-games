@@ -20,6 +20,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
   - **E. Sichtbarer / im Spiel auffindbar:** Kronrat („nie gesehen! Im Spiel?“), Feuerfalle und Wachtor (nie benutzt), Gegnertypen (nie bemerkt), „Der Ort zählt“. Schwächste Stelle nur über eine Fähigkeit (z. B. Magierturm). Rohstofffelder: Idee gut, heute random.
   - **F. Komfort:** „Nacht überspringen“ dauert trotzdem lang (warum 5 Sekunden warten?). Zerstörte Gebäude sind teuer: Fähigkeit für automatischen Wiederaufbau oder Schutz prüfen. Bäume weichen dem Bau: nach dem Umbau prüfen, ob nötig.
   - **G. Kampagne:** Kronland als Einstieg noch mehr als Tutorial; Steinkrone „kaum bis gar kein Unterschied zum ersten“ → eigenes Gesicht. Zehn Karten, Endlos, Ausbaupfade, Nachbarschaftsboni, Höfe versorgen Truppen: ausbauen.
+  - **Stand (NK-Lead, 07.12.):** A erledigt in v0.41.0 (alle Karten frei bebaubar, Regionen und Bauplätze raus, neuer Start für alte Stände). G: Steinkrone hat eigenes Gelände und eigene Basis. B, C, E, F folgen.
 
 > **Oberster Auftrag (Gesellschafter über CEO, 07.12., 21:00):** „Nightfall Keep 3.0: Vom Dorf zur Festung“ (SOFORT, direkt darunter). Er ersetzt den Auftrag „Nightfall Keep 2.0“ als obersten Auftrag. Die Graupass-Probe und die QA-Befunde zu v0.39 gelten als Kontext.
 

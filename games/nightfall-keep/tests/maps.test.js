@@ -1,0 +1,201 @@
+// NK 3.0: every map is grown terrain with free building. No hex regions, no build slots.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { CONFIG } from '../src/config.js';
+import { createState, SAVE_VERSION } from '../src/sim/state.js';
+import { applyAction } from '../src/sim/actions.js';
+import { inspectSite } from '../src/sim/placement.js';
+import { groundAt, siteBonus, siteExists } from '../src/sim/terrain.js';
+import { synergyBonus } from '../src/sim/synergies.js';
+import { farmSupport, buildCostOf } from '../src/sim/rules.js';
+import { attackEntrance, nightViewBounds, pointOnPath, villageBounds } from '../src/sim/map.js';
+import { deserialize, serialize } from '../src/sim/save-format.js';
+import { createSaver } from '../src/engine/save.js';
+import { advance, buildTarget, campaignUnlocked, guideStep } from '../src/tutorial.js';
+import { citadelBot, front, passiveBot, place, playGame, villageBot } from './helpers.js';
+
+const MAPS = Object.keys(CONFIG.campaigns);
+const T = CONFIG.campaigns.graupass.terrain;
+
+test('every map starts without regions or slots: only its own starting village and its roads', () => {
+  for (const id of MAPS) {
+    const state = createState(1, 'normal', id);
+    const profile = CONFIG.campaigns[id];
+    assert.equal(state.regions, undefined);
+    assert.equal(state.slots.length, (profile.start ?? []).length, id);
+    assert.ok(state.slots.every(s => s.building && !s.building.ruined));
+    assert.equal(state.stats.built, 0, 'the starting village is a gift');
+    assert.equal(state.gold, CONFIG.economy.startGold + (profile.startingGoldBonus ?? 0));
+    assert.deepEqual(state.paths.map(p => p.name), profile.terrain.roads.map(r => r.name));
+    for (const path of state.paths) {
+      assert.deepEqual(path.pts.at(-1), { x: 0, y: 0 }, 'roads end at the keep');
+      assert.ok(Math.hypot(path.pts[0].x, path.pts[0].y) > profile.terrain.buildRadius * 2, 'enemies appear far outside');
+    }
+  }
+});
+
+test('roads stay clear: no forest, rock or mountain on them and exactly one bridge at most', () => {
+  for (const id of MAPS) {
+    const state = createState(1, 'normal', id);
+    const terrain = CONFIG.campaigns[id].terrain;
+    for (const path of state.paths) {
+      let crossings = 0; let wet = false;
+      for (let d = 0; d <= path.length; d += 5) {
+        const { x, y } = pointOnPath(path, d);
+        const ground = groundAt(terrain, x, y);
+        assert.ok(ground !== 'forest' && ground !== 'rock', `${id} ${path.name} at ${Math.round(x)},${Math.round(y)}: ${ground}`);
+        for (const [mx, my, r] of [...terrain.mountains, ...(terrain.ore ?? [])]) assert.ok(Math.hypot(x - mx, y - my) > r);
+        if (ground === 'water' && !wet) crossings++;
+        wet = ground === 'water';
+      }
+      assert.ok(crossings <= 1, `${id} ${path.name}`);
+    }
+  }
+});
+
+test('the maps differ: own roads, own village ground, own resources', () => {
+  const key = id => { const t = CONFIG.campaigns[id].terrain; return t.roads.map(r => r.name).join() + '|' + t.buildRadius + '|' + JSON.stringify(t.river.pts); };
+  assert.equal(new Set(MAPS.map(key)).size, MAPS.length);
+  const has = (id, type) => siteExists(CONFIG.campaigns[id].terrain, type);
+  assert.deepEqual(['lumber', 'mason', 'mine'].map(t => has('short', t)), [true, true, false], 'Kronland: wood and stone, no gold vein');
+  assert.deepEqual(['lumber', 'mason', 'mine'].map(t => has('citadel', t)), [false, true, true], 'Steinkrone: stone and gold, no wood');
+  assert.deepEqual(['lumber', 'mason', 'mine'].map(t => has('endless', t)), [true, true, true]);
+  assert.equal(createState(1, 'normal', 'short').slots.filter(s => s.building.type === 'house').length, 2);
+  assert.equal(createState(1, 'normal', 'citadel').slots[0].building.type, 'archer');
+});
+
+test('the ground decides: water, rock and forest block, the road stays free', () => {
+  const state = createState(1, 'normal', 'graupass');
+  assert.equal(groundAt(T, 300, -500), 'water');
+  assert.match(inspectSite(state, 'house', 300, -60).reason, /Bach/);
+  assert.match(inspectSite(state, 'house', 208, -262).reason, /Felsen/);
+  assert.match(inspectSite(state, 'house', -262, -305).reason, /Wald/);
+  assert.match(inspectSite(state, 'house', -150, 10).reason, /Straße/);
+  assert.match(inspectSite(state, 'house', -10, -400).reason, /Dorf/);
+  assert.match(inspectSite(state, 'house', 5, -60).reason, /Burg/);
+  assert.ok(inspectSite(state, 'house', -60, -120).site);
+  assert.ok(place(state, 'house', { x: -60, y: -120 }));
+  assert.match(inspectSite(state, 'house', -40, -110).reason, /Abstand/);
+});
+
+test('the site gives the bonus: tower on a hill, farm on open meadow, lumber camp at the forest', () => {
+  const state = createState(1, 'normal', 'graupass');
+  const tower = place(state, 'archer', { x: -150, y: -165 });
+  assert.equal(synergyBonus(state, tower, 'range'), T.hillRange);
+  assert.equal(synergyBonus(state, { ...tower, x: -60, y: -120 }, 'range'), 0);
+
+  assert.equal(siteBonus(T, 'farm', -60, 120).active, true);
+  assert.equal(siteBonus(T, 'farm', 40, 250).active, false); // forest too close
+  assert.ok(place(state, 'farm', { x: -60, y: 120 }));
+  assert.equal(farmSupport(state).food, CONFIG.buildings.farm.food + T.meadowFood);
+
+  assert.match(inspectSite(state, 'lumber', -60, -120).reason, /Waldrand/);
+  assert.ok(place(state, 'lumber', { x: -160, y: -230 }));
+  assert.equal(buildCostOf(state, 'palisade'), Math.ceil(CONFIG.buildings.palisade.cost * CONFIG.buildings.lumber.wallCostFactor));
+});
+
+test('a mine stands only beside a gold vein', () => {
+  const state = createState(1, 'normal', 'citadel');
+  state.gold = 500;
+  const [x, y, r] = CONFIG.campaigns.citadel.terrain.ore[0];
+  assert.match(inspectSite(state, 'mine', -200, -40).reason, /Goldader/);
+  assert.match(inspectSite(state, 'house', x, y).reason, /Goldader/);
+  const k = (r + 30) / Math.hypot(x, y);
+  assert.ok(place(state, 'mine', { x: x - x * k, y: y - y * k }), 'beside the vein, towards the keep');
+});
+
+test('walls, gates and traps snap onto any road inside the village', () => {
+  const state = createState(1, 'normal', 'short');
+  state.gold = 500;
+  for (const path of state.paths) {
+    const p = front(path);
+    const result = applyAction(state, { type: 'place', building: 'gate', x: p.x + 12, y: p.y - 9 });
+    assert.ok(result.ok, result.reason);
+    const slot = state.slots[result.slot];
+    assert.equal(slot.pathId, path.id);
+    assert.ok(Math.abs(slot.d - (path.length - 190)) < 16);
+    assert.deepEqual(state.paths[path.id].walls.map(w => w.slot), [slot.id]);
+  }
+  assert.match(inspectSite(state, 'palisade', -100, 200).reason, /Straße/);
+});
+
+test('bot test per map: passive falls early, a walled village with towers holds', () => {
+  for (const [map, bot, passiveBy] of [['short', villageBot, 3], ['graupass', villageBot, 3], ['citadel', citadelBot, 7]]) {
+    for (const difficulty of ['easy', 'normal']) for (const seed of [1, 3, 7]) {
+      const idle = playGame(createState(seed, difficulty, map), passiveBot);
+      assert.equal(idle.phase, 'lost', `passive ${map} ${difficulty} ${seed}`);
+      assert.ok(idle.night <= passiveBy, `passive ${map} falls early, night ${idle.night}`);
+      const good = createState(seed, difficulty, map);
+      playGame(good, bot);
+      assert.equal(good.phase, 'won', `village ${map} ${difficulty} ${seed} fell in night ${good.night}`);
+      assert.deepEqual(deserialize(serialize(good)), good);
+    }
+  }
+});
+
+test('Steinkrone needs the keep on level 3: a village without the mason holds but misses the goal', () => {
+  const state = createState(3, 'normal', 'citadel');
+  playGame(state, villageBot);
+  assert.equal(state.phase, 'lost');
+  assert.equal(state.result.objectiveMissed, true);
+});
+
+test('Endlos bot test: passive falls by night 3, the village holds past night 15 and falls before night 45', () => {
+  const idle = playGame(createState(7, 'normal', 'endless'), passiveBot);
+  assert.ok(idle.phase === 'lost' && idle.night <= 3);
+  const endings = [3, 7, 13].map(seed => {
+    const state = createState(seed, 'normal', 'endless');
+    playGame(state, villageBot, 60);
+    assert.equal(state.phase, 'lost', `seed ${seed}, night ${state.night}`);
+    return state.night;
+  }).sort((a, b) => a - b);
+  assert.ok(endings[0] > 15 && endings[2] < 45, `nights ${endings.join(', ')}`);
+});
+
+test('clean start: a save from before NK 3.0 is refused as outdated and the game starts fresh', () => {
+  const old = { saveVersion: SAVE_VERSION - 1, campaign: 'short', regions: [], slots: [] };
+  assert.throws(() => deserialize(JSON.stringify(old)), err => err.outdated === true && /neues Dorf/.test(err.message));
+  const store = new Map([['nightfall-keep:save', JSON.stringify(old)]]);
+  globalThis.window = { localStorage: { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k) } };
+  try {
+    const saver = createSaver('nightfall-keep');
+    assert.equal(saver.load(), null);
+    assert.equal(saver.outdated, true);
+    const fresh = createState(5, 'normal', 'short');
+    assert.ok(saver.save(fresh));
+    const again = createSaver('nightfall-keep');
+    assert.deepEqual(again.load(), fresh);
+    assert.equal(again.outdated, false);
+  } finally { delete globalThis.window; }
+});
+
+test('the day view frames the village, the night view adds every attack entrance', () => {
+  const state = createState(1, 'normal', 'endless');
+  const terrain = CONFIG.campaigns.endless.terrain;
+  const day = villageBounds(terrain);
+  assert.ok(day.maxX < terrain.buildRadius && day.maxX > terrain.buildRadius * 0.7);
+  const night = nightViewBounds(state, terrain);
+  for (const { pathId } of state.wave.attacks) {
+    const { x, y } = attackEntrance(state.paths[pathId]);
+    assert.ok(x >= night.minX && x <= night.maxX && y >= night.minY && y <= night.maxY);
+  }
+});
+
+test('the guide leads through house, tower, night and the first council decree', () => {
+  const state = createState(1, 'normal', 'short');
+  const meta = { step: 0, seen: [], records: {} };
+  assert.equal(campaignUnlocked(meta, 'citadel'), false);
+  for (const type of ['house', 'archer']) {
+    assert.equal(guideStep(meta).building, type);
+    const site = buildTarget(state, type);
+    assert.ok(site && applyAction(state, { type: 'place', building: type, x: site.x, y: site.y }).ok);
+    assert.equal(advance(meta, 'startNight'), false, 'other actions do not advance');
+    assert.ok(advance(meta, type));
+  }
+  const tower = state.slots.at(-1);
+  const road = state.paths[state.wave.attacks[0].pathId];
+  assert.ok(Math.hypot(tower.x - front(road).x, tower.y - front(road).y) < CONFIG.buildings.archer.range, 'the tower covers the attacked road');
+  for (const event of ['startNight', 'watchNight', 'buyDecree']) assert.ok(advance(meta, event));
+  assert.equal(guideStep(meta), undefined);
+  assert.equal(campaignUnlocked(meta, 'citadel'), true);
+});

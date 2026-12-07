@@ -93,14 +93,14 @@ test('a negative closing balance updates the warning without emitting a second n
   assert.equal(bankruptcyWarning(state), null);
 });
 
-test('administration costs the same every week and old accounts have no loan', () => {
+test('free play includes the first two aircraft and old accounts have no loan', () => {
   const state = createNewGame('free', 42, 'premium');
   const E = CONFIG.economy;
-  assert.equal(weeklyOverhead(state), E.overheadPerWeek);
+  assert.equal(weeklyOverhead(state), E.overheadBase);
   assert.ok(applyAction(state, { type: 'buyPlane', model: 'turboprop' }).ok);
-  assert.equal(weeklyOverhead(state), E.overheadPerWeek);
+  assert.equal(weeklyOverhead(state), E.overheadBase);
   assert.ok(applyAction(state, { type: 'buyPlane', model: 'turboprop' }).ok);
-  assert.equal(weeklyOverhead(state), E.overheadPerWeek);
+  assert.equal(weeklyOverhead(state), E.overheadBase + E.overheadPerPlane);
   const old = JSON.parse(serialize(state));
   old.saveVersion = 12;
   old.quietStart = false;
@@ -108,7 +108,7 @@ test('administration costs the same every week and old accounts have no loan', (
   delete old.week.loanInterest;
   delete old.month.loanPrincipal;
   const migrated = deserialize(JSON.stringify(old));
-  assert.equal(weeklyOverhead(migrated), E.overheadPerWeek, 'one administration rule for every save');
+  assert.equal(weeklyOverhead(migrated), E.overheadBase + E.overheadPerPlane, 'one administration rule for every save');
   assert.equal(migrated.loanBalance, 0);
   assert.equal(migrated.week.loanInterest, 0);
   assert.equal(migrated.month.loanPrincipal, 0);

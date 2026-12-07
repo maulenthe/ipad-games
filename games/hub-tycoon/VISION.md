@@ -14,7 +14,7 @@
 4. **Positive erste 10 Minuten.** Gewinn in Woche 1. Zweites Flugzeug nach 2 bis 5 Minuten. Erster Ausbau nach etwa 10 Minuten. Keine Pleite-Warnung bei normalem Spiel.
    Untätigkeit verliert langsam. Überdehnung (viele Routen, wenige Flugzeuge) ist die Gefahr.
 5. **Drei Verben am Anfang:** verbinden, Flugzeug einsetzen, ausbauen. Alle anderen Systeme kommen über **Meilensteine** (Passagiere), je mit einem Satz Erklärung:
-   1.000 Ausbau · 2.500 Narrowbody · 7.500 Airline-Entwicklung · 12.000 Hubs · 20.000 Unternehmenswert. Ticketpreis, Leasing und Kredit gibt es ab dem ersten Tag (07.12.).
+   1.000 Ausbau · 2.500 Narrowbody · 5.000 Ticketpreise · 7.500 Airline-Entwicklung · 12.000 Hubs · 20.000 Finanzen (Kredit, Leasing, Unternehmenswert).
 6. **Schlanke Panels.** Je Panel eine Hauptzahl und eine Hauptaktion. Details auf Antippen (`STANDARDS.md` §4a).
 7. **Liebe und Witz.** Kleine Animationen (Start, Landung, Kondensstreifen, Figuren, Münzen). Kurze, witzige Texte (Städte, Flugzeugnamen, Meilensteine). Lesbarkeit geht vor Effekten. 60 FPS bleibt Pflicht.
 8. **Tycoon-Tiefe bleibt, aber später.** Größere Flugzeuge, Terminals, Gates, Lounge, Hangar, Hubs, Preise, Leasing, Kredit und Konkurrenz sind Belohnungen für Fortschritt.
@@ -74,21 +74,10 @@ Transport Tycoon (Netz-Denken).
 
 ## 4. Wirtschaft
 
-### Wirtschaft in einem Satz je Zahl (Gesellschafter, 2026-12-07 – verbindlich, Werte in `src/config.js`)
-
-Eine Rechnung gilt überall: **Fluggäste × Ticket − Flüge × Flugkosten − Fixkosten = Gewinn pro Woche.** Prognose, Routen-Fenster, Preis-Fenster und Bilanz zeigen dieselben Zeilen.
-
-- **Nachfrage:** Jede Stadt schickt pro Woche eine feste Zahl Reisender los (klein 200, mittel 360, groß 600). Sie verteilen sich auf alle Ziele, die du anbietest. Große und nahe Ziele bekommen mehr. Die Reputation hebt oder senkt die Zahl (0,6× bis 1,4×).
-- **Ticketpreis:** 40 € plus 16 € je 100 km, gerundet auf 5 €. Berlin–Paris: 180 €.
-- **Preis-Hebel:** Du änderst den Preis je Route jederzeit, von −30 % bis +50 %. 10 % teurer bedeutet 10 % weniger Reisende.
-- **Auslastung:** Fluggäste ÷ Sitze. Mehr Reisende als Sitze: Preis hoch oder Flugzeug dazu. Leere Sitze: Preis runter oder Flugzeug weg.
-- **Umsatz je Flug:** Fluggäste an Bord × Ticket. Ein Umsteiger zahlt je Flug ein Ticket.
-- **Flugkosten je Flug (Treibstoff und Crew):** Kilometer × 3 € (Turboprop), 7 € (Narrowbody) oder 12 € (Widebody), gerundet auf 10 €.
-- **Fixkosten pro Woche:** je Flugzeug 5.000 / 12.000 / 25.000 €, bei Leasing dazu 4 % des Kaufpreises. Je Route 4.000 €; ab der vierten Route im freien Spiel 1.000 € mehr je weiterer Route. Verwaltung 6.000 €. Hub 15.000 €. Das Spiel bucht jeden Tag ein Siebtel.
-- **Kauf:** 150.000 / 400.000 / 1.000.000 €. Leasing kostet heute 10 % davon.
-- **Kredit:** einmal 200.000 €, ab dem ersten Tag. 20 Wochen lang 11.000 € pro Woche (10.000 € Tilgung, 1.000 € Zinsen).
-- **Hub:** 400.000 €. An einem Hub steigen doppelt so viele Reisende um.
-- **Prüfung:** `tests/economy.test.js` vergleicht Prognose und Ergebnis je Route (höchstens 10 % Abstand über einen Monat).
+- **Einnahmen:** Ticketpreis × Distanz-Faktor × Preisstufe. Umsteiger an einem **Hub** bringen Hub-Bonus.
+- **Kosten:** Treibstoff pro Flug (abhängig von Typ und Distanz), Wartung/Leasing pro Woche, Slotgebühren, Kreditzinsen.
+- **Kredit:** Bis zu einer Grenze aufnehmbar, Zinsen wöchentlich → Wachstum vs. Risiko.
+- **Monatsbilanz** (Panel): Gewinn pro Route, Auslastung, schwächste Route markiert.
 
 ## 5. Flotte
 

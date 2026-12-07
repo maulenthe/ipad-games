@@ -25,19 +25,20 @@ export function planWallLine(state, start, end) {
   if (Math.hypot(start.x + t * dx, start.y + t * dy) < CONFIG.map.castle.radius + CONFIG.placement.castleMargin) {
     return { reason: 'Halte Abstand zur Burg.' };
   }
-  const sites = [], edges = new Set();
+  const sites = [];
   const virtual = { ...state, slots: [...state.slots] };
-  for (const path of state.paths) {
-    const point = intersection(start, end, path.pts[1], path.pts[2]);
+  for (const { pts } of state.paths) {
+    let point = null;
+    for (let i = 1; i < pts.length && !point; i++) point = intersection(start, end, pts[i - 1], pts[i]);
     if (!point) continue;
     const { site } = inspectSite(virtual, 'palisade', point.x, point.y);
-    if (!site || edges.has(site.edge)) continue;
-    sites.push(site); edges.add(site.edge);
+    if (!site) continue;
+    sites.push(site);
     virtual.slots.push({ ...site, id: -sites.length, building: { type: 'palisade' } });
   }
-  if (!sites.length) return { reason: 'Die Mauer muss eine freie Straße in deinem Reich kreuzen.' };
+  if (!sites.length) return { reason: 'Die Mauer muss eine freie Straße in deinem Dorf kreuzen.' };
   const cost = sites.length * buildCostOf(state, 'palisade');
-  if (state.slots.filter(slot => slot.building).length + sites.length > CONFIG.placement.maxBuildings) return { reason: 'Dein Reich hat die Baugrenze erreicht.' };
+  if (state.slots.filter(slot => slot.building).length + sites.length > CONFIG.placement.maxBuildings) return { reason: 'Dein Dorf hat die Baugrenze erreicht.' };
   if (state.gold < cost) return { reason: 'Nicht genug Gold für diesen Mauerzug.' };
   return { start, end, sites, cost };
 }

@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.41.0 · 2026-12-07 · 3.0 überall: freier Bau auf allen Karten
+
+- Alle Karten sind jetzt gewachsene Landschaft mit freiem Bau: Kronland, Graupass, Steinkrone und Endlos. Sechseck-Regionen, Eroberung und feste Bauplätze gibt es nicht mehr.
+- Jede Karte hat ein eigenes Gesicht. Kronland: weites Bauernland mit drei Wegen, einer Furt und zwei Häusern zum Start. Steinkrone: Felssporn mit zwei Steigen, vielen Hügeln, einer Goldader, einem Wachturm zum Start und ohne Wald. Endlos: Kreuzung mit vier Wegen.
+- Straßen sind geschwungen. Mauern, Wachtore und Feuerfallen setzt du auf jede Straße im Dorf. Das Wachtor ist sofort baubar.
+- Neu: Die Mine steht nur an einer Goldader. Holzfäller, Steinmetz und Mine erscheinen nur auf Karten mit passendem Boden.
+- Kronrat: Handelsrouten und Handelsrecht bringen jetzt Gold je Haus. Das Tutorial endet mit deinem ersten Beschluss im Kronrat.
+- Endlos wird ab Nacht 8 schneller schwerer.
+- Neuer Start: Alte Spielstände passen nicht mehr. Das Spiel sagt es dir im Hauptmenü und beginnt ein neues Dorf.
+
 ## v0.40.0 · 2026-12-07 · Probe 3.0: Vom Dorf zur Festung (Graupass)
 
 - Graupass ist eine gewachsene Landschaft: Hügel, ein Bach mit Holzbrücke, Wald, Felsen, Blumenwiesen und Berge am Rand. Keine Sechsecke, keine Bauplätze mehr.

@@ -7,7 +7,7 @@ import { developmentImpacts, fleetForecast, hubForecast, priceForecast, weeklyRo
 import { createNewGame } from './funded.js';
 import { act, runDays } from './helpers.js';
 
-const atNormalPrice = (state, route) => priceForecast(state, route).find(row => row.price === 100);
+const atNormalPrice = (state, route) => priceForecast(state, route).find(row => row.tier === 'normal');
 
 test('buying and leasing add the same seats and differ by the actual weekly rate', () => {
   const state = createNewGame('free', 5);

@@ -47,7 +47,7 @@ export function playBot({ routes, days, seed = 1, expand = true, grow = false, p
       const score = perPlane / 150 + (fill > 0.6 ? fill : 0);
       if (score > worstScore) { worstScore = score; worst = r; }
       // Persistent jam despite planes: raise prices on this route.
-      if (premium && fill >= 1 && r.price !== 140) act(s, { type: 'setPrice', routeId: r.id, price: 140 });
+      if (premium && fill >= 1 && r.tier !== 'premium') act(s, { type: 'setPriceTier', routeId: r.id, tier: 'premium' });
     }
     const profitable = !s.lastWeek || s.lastWeek.profit > 0;
     if (hubs) maybeHub(s, reserve);

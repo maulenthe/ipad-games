@@ -4,9 +4,9 @@ import { campaignGoalMet, lastNight, victoryResult } from './campaign.js';
 import { synergyBonus } from './synergies.js';
 import { openNightReport, recordNightReport } from './night-report.js';
 import { planNight } from './waves.js';
-import { castleMaxHp, maxHpOf, buildingDef, conqueredCount } from './rules.js';
+import { castleMaxHp, maxHpOf, buildingDef } from './rules.js';
 import { troopsMorning, assignPosts } from './troops.js';
-import { councilGoldPerRegion, hasDecree } from './council.js';
+import { councilGoldPerHouse, hasDecree } from './council.js';
 
 /** Gold the realm earns at the next morning, separated by source for the night report. */
 export function morningIncomeSources(state) {
@@ -16,11 +16,11 @@ export function morningIncomeSources(state) {
     if (!building || building.ruined) continue;
     const income = (buildingDef(building.type, building.level, building.path).income || 0) + synergyBonus(state, slot, 'income');
     sources[building.type === 'house' ? 'houses' : 'workplaces'] += income;
+    if (building.type === 'house') sources.council += councilGoldPerHouse(state);
   }
   const nodes = CONFIG.council.nodes;
   if (hasDecree(state, 'tax')) sources.council += nodes.tax.gold;
   if (hasDecree(state, 'treasury')) sources.council += nodes.treasury.gold;
-  sources.council += councilGoldPerRegion(state) * conqueredCount(state);
   return sources;
 }
 

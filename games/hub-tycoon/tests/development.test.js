@@ -39,7 +39,7 @@ test('fuel savings appear both in cash and in route accounts', () => {
   s.planes[0].wait = 0;
   const cash = s.cash;
   updatePlanes(s, 0.1);
-  const fuel = Math.round(distanceKm('BER', 'LON') * CONFIG.planes.narrow.fuelPerKm * CONFIG.development.nodes.fuel.factor / 10) * 10;
+  const fuel = Math.round(distanceKm('BER', 'LON') * CONFIG.planes.narrow.fuelPerKm * CONFIG.development.nodes.fuel.factor);
   assert.equal(s.cash, cash - fuel);
   assert.equal(s.week.fuel, fuel);
   assert.equal(s.routes[0].week.fuel, fuel);
@@ -50,7 +50,7 @@ test('weekly accounts grant points only at a profitable year end', () => {
   const { profitTarget, profitPoints } = CONFIG.development;
   const { daysPerWeek, weeksPerYear } = CONFIG.time;
   s.day = daysPerWeek * (weeksPerYear - 1);
-  s.week.revenue = profitTarget + CONFIG.economy.overheadPerWeek * 2;
+  s.week.revenue = profitTarget + CONFIG.economy.overheadBase * 2;
   weekSettlement(s);
   assert.equal(s.development.points, 0);
   s.day += daysPerWeek;
@@ -63,12 +63,12 @@ test('marketing multiplies premium demand and the fleet branch unlocks a widebod
   const s = createState(1);
   const { nodes } = CONFIG.development;
   const normal = weeklyDemand(s, 'BER', 'LON');
-  const premium = weeklyDemand(s, 'BER', 'LON', 140);
+  const premium = weeklyDemand(s, 'BER', 'LON', 'premium');
   s.development.points = 6;
   assert.equal(buy(s, 'campaign').ok, true);
   assert.equal(buy(s, 'premium').ok, true);
   assert.ok(Math.abs(weeklyDemand(s, 'BER', 'LON') / normal - nodes.campaign.factor) < 1e-10);
-  assert.ok(Math.abs(weeklyDemand(s, 'BER', 'LON', 140) / premium
+  assert.ok(Math.abs(weeklyDemand(s, 'BER', 'LON', 'premium') / premium
     - nodes.campaign.factor * nodes.premium.factor) < 1e-10);
   const plane = { type: 'buyPlane', planeType: 'widebody' };
   s.cash = CONFIG.planes.widebody.price;

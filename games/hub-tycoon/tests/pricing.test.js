@@ -10,49 +10,46 @@ import { distanceKm } from '../src/sim/geo.js';
 import { serialize, deserialize } from '../src/sim/save-format.js';
 import { DT, act, runDays } from './helpers.js';
 
-test('one price rule: 10 % dearer means 10 % fewer passengers, and every ticket price is a round number', () => {
+test('price tier changes fare and demand in opposite directions', () => {
   const s = createState(1);
   const d = 1000;
-  assert.equal(fare(d), 200);
-  assert.equal(fare(d, 120), 240);
-  const { min, max, step, normal } = CONFIG.pricing;
-  const dn = weeklyDemand(s, 'LON', 'PAR');
-  for (let price = min; price <= max; price += step) {
-    assert.equal(fare(distanceKm('LON', 'PAR'), price) % CONFIG.economy.fareStep, 0);
-    assert.ok(Math.abs(weeklyDemand(s, 'LON', 'PAR', price) / dn - (1 - (price - normal) / 100)) < 1e-9, String(price));
-  }
+  assert.ok(fare(d, 'low') < fare(d, 'normal') && fare(d, 'normal') < fare(d, 'premium'));
+  const dl = weeklyDemand(s, 'LON', 'PAR', 'low');
+  const dn = weeklyDemand(s, 'LON', 'PAR', 'normal');
+  const dp = weeklyDemand(s, 'LON', 'PAR', 'premium');
+  assert.ok(dl > dn && dn > dp);
 });
 
-test('setPrice validates its input', () => {
+test('setPriceTier validates its input', () => {
   const s = createState(1);
   const { routeId } = act(s, { type: 'openRoute', a: 'LON', b: 'PAR' });
-  assert.equal(s.routes[0].price, 100);
-  act(s, { type: 'setPrice', routeId, price: 140 });
-  assert.equal(s.routes[0].price, 140);
-  for (const price of ['gratis', 0, 145, 160, 60]) assert.equal(applyAction(s, { type: 'setPrice', routeId, price }).ok, false);
-  assert.equal(applyAction(s, { type: 'setPrice', routeId: 999, price: 80 }).ok, false);
+  assert.equal(s.routes[0].tier, 'normal');
+  act(s, { type: 'setPriceTier', routeId, tier: 'premium' });
+  assert.equal(s.routes[0].tier, 'premium');
+  assert.equal(applyAction(s, { type: 'setPriceTier', routeId, tier: 'gratis' }).ok, false);
+  assert.equal(applyAction(s, { type: 'setPriceTier', routeId: 999, tier: 'low' }).ok, false);
 });
 
-test('passengers pay the price that was active when they boarded', () => {
+test('passengers pay the tier that was active when they boarded', () => {
   const s = createState(3);
   const { routeId } = act(s, { type: 'openRoute', a: 'LON', b: 'PAR' });
-  act(s, { type: 'setPrice', routeId, price: 140 });
+  act(s, { type: 'setPriceTier', routeId, tier: 'premium' });
   runDays(s, 2);
   act(s, { type: 'addPlane', routeId });
   const plane = s.planes[0];
   while (plane.mode !== 'air') step(s, DT);
   const boarded = plane.load.reduce((n, l) => n + l.n, 0);
-  act(s, { type: 'setPrice', routeId, price: 80 }); // change mid-flight
+  act(s, { type: 'setPriceTier', routeId, tier: 'low' }); // change mid-flight
   const cash = s.cash;
   while (plane.mode === 'air') step(s, DT);
-  assert.equal(s.cash - cash, boarded * fare(distanceKm('LON', 'PAR'), 140));
+  assert.equal(s.cash - cash, boarded * fare(distanceKm('LON', 'PAR'), 'premium'));
 });
 
-test('a higher price earns more per passenger and every arrival counts the same for the service', () => {
-  const fly = (price) => {
+test('cheap tickets count more towards the service quote, premium earns more per passenger', () => {
+  const fly = (tier) => {
     const s = createState(4);
     const { routeId } = act(s, { type: 'openRoute', a: 'LON', b: 'PAR' });
-    act(s, { type: 'setPrice', routeId, price });
+    act(s, { type: 'setPriceTier', routeId, tier });
     runDays(s, 2);
     act(s, { type: 'addPlane', routeId });
     const plane = s.planes[0];
@@ -63,9 +60,9 @@ test('a higher price earns more per passenger and every arrival counts the same 
     while (plane.mode === 'air') step(s, DT);
     return { perPax: (s.cash - cash) / n, happyPerPax: (s.service.happy - happy) / n };
   };
-  const low = fly(80);
-  const premium = fly(140);
-  assert.equal(low.happyPerPax, premium.happyPerPax);
+  const low = fly('low');
+  const premium = fly('premium');
+  assert.ok(low.happyPerPax > premium.happyPerPax);
   assert.ok(premium.perPax > low.perPax);
 });
 
@@ -98,18 +95,17 @@ test('monthly report: totals add up and the weakest route is identifiable', () =
   assert.ok(s.events.some((e) => e.text.startsWith('Monatsbilanz 1')));
 });
 
-test('save v3 (v0.2.0) migrates: routes get the normal price and month stats', () => {
+test('save v3 (v0.2.0) migrates: routes get the normal tier and month stats', () => {
   const s = createState(5);
   applyAction(s, { type: 'openRoute', a: 'LON', b: 'PAR' });
   const v3 = JSON.parse(serialize(s));
   v3.saveVersion = 3;
-  delete v3.routes[0].price;
+  delete v3.routes[0].tier;
   delete v3.routes[0].month;
   delete v3.routes[0].week.fixed;
   delete v3.month; delete v3.lastMonth; delete v3.monthNo;
   const m = deserialize(JSON.stringify(v3));
-  assert.equal(m.routes[0].price, 100);
-  assert.equal(m.routes[0].week.flights, 0);
+  assert.equal(m.routes[0].tier, 'normal');
   assert.equal(m.routes[0].month.pax, 0);
   assert.equal(m.monthNo, 0);
   runDays(m, 30); // must keep running

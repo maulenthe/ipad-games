@@ -1,14 +1,13 @@
-import { buildingDef, isFrontier } from './sim/rules.js';
+import { buildingDef } from './sim/rules.js';
 import { synergyBonus } from './sim/synergies.js';
-import { loadSprite, drawSprite, drawBuildingSprite, buildingSpriteName, spriteReady, terrainSpriteNames, troopSpriteName } from './sprites.js';
+import { loadSprite, drawSprite, drawBuildingSprite, buildingSpriteName, troopSpriteName } from './sprites.js';
 // Drawing only – never mutates game state. Colours come from theme.js (ART.md: pastel fairy-tale realm).
 import { CONFIG } from './config.js';
-import { oval, softLight, canopy, strikeLines, synergyText, archerBow } from './drawing.js';
-import { THEME, alpha, mix, blendPalette } from './theme.js';
+import { oval, softLight, strikeLines, synergyText, archerBow } from './drawing.js';
+import { THEME, alpha, blendPalette } from './theme.js';
 import { applyCamera } from './engine/camera.js';
-import { attackEntrance, hexCorners, pointOnPath, mapBounds } from './sim/map.js';
+import { attackEntrance, pointOnPath, mapBounds } from './sim/map.js';
 import { castleProjectLevel } from './sim/campaign.js';
-import { treeDecor } from './tree-decor.js';
 import { terrainOf } from './sim/terrain.js';
 import { paintLandscape, drawVillageGround, drawVillageAir, drawWallLine, drawFootprint } from './landscape.js';
 
@@ -23,7 +22,6 @@ const BLEND_STEPS = 24; // static layer is redrawn when the blend crosses a step
 const FIREFLIES = 26;
 const CLOUDS = 4;
 const easeOut = (t) => 1 - (1 - t) * (1 - t);
-const FOG_LIFT = 0.9; // seconds: fog fades when a region is conquered
 const tmp = { x: 0, y: 0, ux: 0, uy: 0 };
 
 export function createRenderer(canvas) {
@@ -42,24 +40,14 @@ export function createRenderer(canvas) {
   // Render-only memory (not game state): build animations, morning coins.
   const builtAt = new Map(); // slot id -> { type, t0 }
   const coins = []; // { x, y, t0 }
-  const lifts = []; // { id, t0 } fog fading after a conquest
-  let ownedSeen = null;
   let lastPhase = null;
   let primed = false;
 
-  // Offscreen static layer: ground, roads and fog (STANDARDS §3).
+  // Offscreen static layer: the grown terrain and the roads (STANDARDS §3).
   const stat = document.createElement('canvas');
   const sctx = stat.getContext('2d');
   let statKey = '';
   let statBounds = null;
-  let trees = [];
-  let treesDirty = true;
-  const terrainSprites = Object.fromEntries(Object.entries(terrainSpriteNames).map(([kind, name]) => {
-    const image = loadSprite(name);
-    // Repaint the static layer as each downloaded sprite replaces its Canvas fallback.
-    spriteReady(name).then(() => { if (image.naturalWidth) statKey = ''; });
-    return [kind, image];
-  }));
 
   function resize(w, h) {
     dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(CONFIG.render.maxPixels / (w * h)));
@@ -69,137 +57,25 @@ export function createRenderer(canvas) {
     canvas.style.height = `${h}px`;
   }
 
-  function hexPath(c, cx, cy, inset = 0) {
-    const pts = hexCorners(cx, cy, CONFIG.map.regionSize - inset);
-    c.beginPath();
-    c.moveTo(pts[0].x, pts[0].y);
-    for (let i = 1; i < 6; i++) c.lineTo(pts[i].x, pts[i].y);
-    c.closePath();
-  }
-
   // --- Static layer ---------------------------------------------------------
 
   function drawStatic(state, t) {
-    const b = mapBounds(state.regions);
+    const b = mapBounds();
     const pad = 200;
     statBounds = { x: b.minX - pad, y: b.minY - pad, w: b.maxX - b.minX + 2 * pad, h: b.maxY - b.minY + 2 * pad };
     stat.width = Math.ceil(statBounds.w * STATIC_SCALE);
     stat.height = Math.ceil(statBounds.h * STATIC_SCALE);
     const c = sctx;
     const pal = blendPalette(t);
-    const fog = mix(THEME.day.fog, THEME.night.fog, t, pal.fogAlpha);
     c.setTransform(STATIC_SCALE, 0, 0, STATIC_SCALE, -statBounds.x * STATIC_SCALE, -statBounds.y * STATIC_SCALE);
     c.fillStyle = pal.bg;
     c.fillRect(statBounds.x, statBounds.y, statBounds.w, statBounds.h);
-    const terrain = terrainOf(state);
-    if (terrain) { paintLandscape(c, state, terrain, statBounds, t, pal); return; }
-
-    for (const region of state.regions) paintMeadow(c, region, pal, t);
-    // Roads: the road tree (region -> parent) plus the stubs where enemies come from.
-    c.lineCap = 'round';
-    c.beginPath();
-    for (const g of state.regions) {
-      if (g.parent < 0) continue;
-      const p = state.regions[g.parent];
-      c.moveTo(g.x, g.y); c.lineTo(p.x, p.y);
-    }
-    for (const p of state.paths) { c.moveTo(p.pts[0].x, p.pts[0].y); c.lineTo(p.pts[1].x, p.pts[1].y); }
-    c.strokeStyle = pal.roadEdge; c.lineWidth = 30; c.stroke();
-    c.strokeStyle = pal.road; c.lineWidth = 24; c.stroke();
-    c.strokeStyle = alpha(THEME.painted.pathDay, 0.55 * (1 - t));
-    c.lineWidth = 9; c.stroke();
-    const shade = mix(THEME.painted.groveDay, THEME.painted.groveNight, t);
-    const leaf = mix(THEME.painted.leafDay, THEME.painted.leafNight, t);
-    const { treeSize, nightOpacity } = THEME.terrain;
-    const opacity = 1 - t * (1 - nightOpacity);
-    for (const { x, y } of trees) {
-      if (drawTerrainSprite(c, terrainSprites.trees, x, y, treeSize, opacity)) continue;
-      c.save();
-      c.globalAlpha = opacity;
-      canopy(c, x - 14, y + 7, 27, shade, leaf);
-      canopy(c, x + 14, y - 8, 17, shade, leaf);
-      c.restore();
-    }
-    // Resource fields are visible as scenery, also through the fog.
-    for (const sl of state.slots) if (sl.kind === 'feature') drawFeatureDecor(c, sl, pal, opacity);
-    // Fog over unconquered land; the roads shimmer through it.
-    for (const r of state.regions) {
-      if (r.owned) continue;
-      hexPath(c, r.x, r.y, -1); c.fillStyle = fog; c.fill();
-    }
-    // Soft border of the realm.
-    for (const r of state.regions) {
-      if (!r.owned) continue;
-      hexPath(c, r.x, r.y, 0);
-      c.strokeStyle = pal.grassEdge; c.lineWidth = 6; c.stroke();
-    }
-  }
-
-  function paintMeadow(c, region, pal, t) {
-    const { x, y, id } = region;
-    const paint = THEME.painted;
-    const wash = mix(paint.daylight, paint.moonlight, t, 0.48);
-    const flowers = mix(paint.flowerDay, paint.flowerNight, t, 0.88);
-    hexPath(c, x, y, 0);
-    c.fillStyle = pal.grass;
-    c.fill();
-    c.save();
-    c.clip();
-    oval(c, x - 48, y - 64, 163, 81, pal.grassLight, -0.28);
-    oval(c, x + 49, y + 49, 135, 58, wash, -0.38);
-    oval(c, x + 109, y - 99, 88, 32, wash, 0.22);
-    for (let i = 0; i < 16; i++) {
-      const dx = (i * 137 + id * 19) % 330 - 165;
-      const dy = (i * 73 + id * 47) % 290 - 145;
-      oval(c, x + dx, y + dy, 3.4, 2.2, flowers, -0.25);
-      oval(c, x + dx + 7, y + dy - 6, 2.5, 2, flowers, 0.3);
-    }
-    c.restore();
-  }
-
-  function drawTerrainSprite(c, image, x, y, size, opacity) {
-    if (!image) return false;
-    c.globalAlpha = opacity;
-    const drawn = drawSprite(c, image, x, y, size);
-    c.globalAlpha = 1;
-    return drawn;
-  }
-
-  function drawFeatureDecor(c, sl, pal, opacity) {
-    const x = sl.x; const y = sl.y;
-    if (drawTerrainSprite(c, terrainSprites[sl.feature], x, y, THEME.terrain.featureSize, opacity)) return;
-    if (sl.feature === 'forest') {
-      c.fillStyle = A.forest;
-      for (const [dx, dy, r] of [[-46, -18, 16], [-20, -44, 13], [30, -40, 15], [48, 10, 12], [-40, 30, 13]]) {
-        c.beginPath(); c.moveTo(x + dx, y + dy - r * 1.4); c.lineTo(x + dx + r, y + dy + r * 0.6); c.lineTo(x + dx - r, y + dy + r * 0.6); c.closePath(); c.fill();
-      }
-    } else if (sl.feature === 'quarry') {
-      c.fillStyle = pal.stone;
-      for (const [dx, dy, r] of [[-44, -10, 13], [-26, -38, 10], [36, -30, 14], [44, 16, 10]]) {
-        c.beginPath(); c.ellipse(x + dx, y + dy, r * 1.2, r, 0.4, 0, TAU); c.fill();
-      }
-    } else if (sl.feature === 'goldmine') {
-      c.fillStyle = A.gold;
-      for (const [dx, dy] of [[-40, -20], [-30, 34], [40, -30], [46, 22], [6, -48]]) {
-        c.beginPath(); c.arc(x + dx, y + dy, 6, 0, TAU); c.fill();
-      }
-    } else if (sl.feature === 'grove') {
-      c.strokeStyle = A.grove; c.lineWidth = 5;
-      c.beginPath(); c.arc(x, y, 52, 0, TAU); c.stroke();
-    }
+    paintLandscape(c, state, terrainOf(state), statBounds, t, pal);
   }
 
   function ensureStatic(state) {
-    if (treesDirty) {
-      const next = terrainOf(state) ? [] : treeDecor(state.regions, state.slots);
-      if (trees.length !== next.length || trees.some(({ x, y }, i) => x !== next[i].x || y !== next[i].y)) statKey = '';
-      trees = next;
-      treesDirty = false;
-    }
     const step = Math.round(blend * BLEND_STEPS);
-    let owned = '';
-    for (const r of state.regions) owned += r.owned ? '1' : '0';
-    const key = `${step}|${owned}`;
+    const key = `${step}|${state.campaign}`;
     if (key !== statKey) { statKey = key; drawStatic(state, step / BLEND_STEPS); }
     ctx.drawImage(stat, statBounds.x, statBounds.y, statBounds.w, statBounds.h);
   }
@@ -326,7 +202,7 @@ export function createRenderer(canvas) {
 
   function drawPreviewBadges(state, z, hudEdge, attackEdges) {
     if (state.phase !== 'day') return;
-    const R = CONFIG.map.regionSize;
+    const R = THEME.attackBadge.reach;
     for (const atk of state.wave.attacks) {
       if (attackEdges.some(edge => edge.pathId === atk.pathId)) continue;
       const path = state.paths[atk.pathId];
@@ -343,47 +219,6 @@ export function createRenderer(canvas) {
         : atk.counts.raider === n ? n + ' ' + CONFIG.enemies.raider.name : n + ' Gegner';
       const fill = !boss && atk.counts.shieldbearer ? A.shieldPreview : A.preview;
       drawBadge(badge.x, badge.y, label, z, A.previewText, fill, badge, hudEdge);
-    }
-  }
-
-  /** Day: names and resource icons of the regions the realm can conquer next. */
-  function drawFrontierLabels(state, z, selectedRegion, hudEdge) {
-    if (state.phase !== 'day') return;
-    const fs = 15 / z;
-    ctx.font = `600 ${fs}px ${THEME.font}`;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    for (const g of state.regions) {
-      if (!isFrontier(state, g)) continue;
-      hexPath(ctx, g.x, g.y, 9);
-      ctx.strokeStyle = alpha(A.frontier, 0.7);
-      ctx.lineWidth = 2 / z;
-      ctx.setLineDash([8 / z, 5 / z]);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      const f = g.feature ? CONFIG.features[g.feature] : null;
-      const text = (f?.icon ?? '●') + ' ' + g.name;
-      const w = ctx.measureText(text).width + fs * 1.4;
-      const h = fs * 2;
-      const labelY = g.y + CONFIG.map.regionSize * 0.35;
-      const regionRadius = CONFIG.map.regionSize;
-      if (labelY < hudEdge - regionRadius * 0.5) continue;
-      const y = Math.max(labelY, hudEdge + h / 2);
-      const objective = state.campaign === 'citadel' && g.key === CONFIG.campaigns.citadel.targetRegion;
-      const emphasized = selectedRegion === g.id || objective;
-      ctx.fillStyle = alpha(THEME.ui.panel, emphasized ? 1 : 0.85);
-      ctx.strokeStyle = emphasized ? A.select : alpha(THEME.ui.text, 0.2);
-      ctx.lineWidth = (emphasized ? 3 : 1) / z;
-      ctx.beginPath(); ctx.roundRect(g.x - w / 2, y - h / 2, w, h, h / 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = THEME.ui.text;
-      ctx.fillText(text, g.x, y + fs * 0.05);
-    }
-    if (selectedRegion != null) {
-      const g = state.regions[selectedRegion];
-      const pts = hexCorners(g.x, g.y, CONFIG.map.regionSize - 6);
-      ctx.strokeStyle = A.select; ctx.lineWidth = 6 / z;
-      ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
-      for (let i = 1; i < 6; i++) ctx.lineTo(pts[i].x, pts[i].y);
-      ctx.closePath(); ctx.stroke();
     }
   }
 
@@ -429,35 +264,10 @@ export function createRenderer(canvas) {
 
   // --- Slots and buildings ----------------------------------------------------------
 
-  function drawSlot(state, s, z, selected, canAfford, now) {
-    const R = CONFIG.map.slotRadius;
-    if (selected) {
-      ctx.strokeStyle = A.select;
-      ctx.lineWidth = 5 / z;
-      ctx.beginPath(); ctx.arc(s.x, s.y, R + 12, 0, TAU); ctx.stroke();
-    }
-    if (s.building || state.phase !== 'day' || !state.regions[s.regionId].owned) return;
-    // Soft platform; it pulses gently when the gold is enough for a building here.
-    const pulse = canAfford ? 0.5 + 0.5 * Math.sin(now * 3 + s.id) : 0;
-    ctx.fillStyle = alpha(THEME.ui.panel, 0.45 + 0.3 * pulse);
-    ctx.strokeStyle = alpha(THEME.ui.panel, 0.95);
-    ctx.lineWidth = 2.5;
-    if (s.kind === 'wall') {
-      ctx.save();
-      ctx.translate(s.x, s.y);
-      ctx.rotate(Math.atan2(s.uy, s.ux));
-      ctx.beginPath(); ctx.roundRect(-12, -32, 24, 64, 10); ctx.fill();
-      ctx.setLineDash([6, 5]); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = A.woodDark;
-      for (let i = -1; i <= 1; i++) ctx.fillRect(-2.5, i * 16 - 6, 5, 12);
-      ctx.restore();
-      return;
-    }
-    ctx.beginPath(); ctx.arc(s.x, s.y, R + 2 * pulse, 0, TAU); ctx.fill();
-    ctx.setLineDash([6, 5]); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = alpha(THEME.ui.text, 0.6);
-    ctx.fillRect(s.x - 8, s.y - 1.5, 16, 3);
-    ctx.fillRect(s.x - 1.5, s.y - 8, 3, 16);
+  function drawSelection(s, z) {
+    ctx.strokeStyle = A.select;
+    ctx.lineWidth = 5 / z;
+    ctx.beginPath(); ctx.arc(s.x, s.y, CONFIG.map.slotRadius + 12, 0, TAU); ctx.stroke();
   }
 
   function hpBar(x, y, w, frac) {
@@ -796,8 +606,8 @@ export function createRenderer(canvas) {
   function drawCastle(state) {
     const R = CONFIG.map.castle.radius;
     const flash = state.castle.hit > 0;
-    const rank = state.campaign === 'citadel' || terrainOf(state) ? castleProjectLevel(state) : 0;
-    const upgraded = castleUpgrades[rank] ?? (state.campaign !== 'citadel' && rank < 2 && terrainOf(state) ? woodKeep : null);
+    const rank = castleProjectLevel(state);
+    const upgraded = castleUpgrades[rank] ?? (state.campaign !== 'citadel' && rank < 2 ? woodKeep : null);
     const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
     shadow(5, R * 0.9, R * 1.2, R * 0.35);
     const spriteY = -R * 0.38;
@@ -1049,28 +859,6 @@ export function createRenderer(canvas) {
     }
   }
 
-  function trackConquest(state, now) {
-    if (!ownedSeen || ownedSeen.length !== state.regions.length) {
-      ownedSeen = state.regions.map((g) => g.owned);
-      return;
-    }
-    for (const g of state.regions) {
-      if (g.owned && !ownedSeen[g.id]) lifts.push({ id: g.id, t0: now });
-      ownedSeen[g.id] = g.owned;
-    }
-  }
-
-  function drawFogLifts(state, now) {
-    for (let i = lifts.length - 1; i >= 0; i--) {
-      const k = (now - lifts[i].t0) / FOG_LIFT;
-      if (k >= 1) { lifts.splice(i, 1); continue; }
-      const g = state.regions[lifts[i].id];
-      ctx.fillStyle = mix(THEME.day.fog, THEME.night.fog, blend, P.fogAlpha * (1 - easeOut(k)));
-      hexPath(ctx, g.x, g.y, -1);
-      ctx.fill();
-    }
-  }
-
   function drawCoins(now) {
     for (let i = coins.length - 1; i >= 0; i--) {
       const c = coins[i];
@@ -1108,7 +896,7 @@ export function createRenderer(canvas) {
     lastPhase = state.phase;
   }
 
-  /** view: { selectedSlot, selectedRegion, now: seconds, minCost: { build, wall, feature } } */
+  /** view: { selectedSlot, now: seconds, placement, attackEdges, hudBottom } */
   function draw(state, cam, view) {
     const now = view.now;
     const dt = Math.min(0.1, Math.max(0, now - lastNow));
@@ -1127,23 +915,17 @@ export function createRenderer(canvas) {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     applyCamera(ctx, cam, dpr);
 
-    trackConquest(state, now);
     ensureStatic(state);
-    drawFogLifts(state, now);
     drawClouds(now);
     drawNightRoads(state);
     drawLights(state);
     const terrain = terrainOf(state);
-    if (terrain) drawVillageGround(ctx, state, terrain, now, blend);
+    drawVillageGround(ctx, state, terrain, now, blend);
     drawPreviewPaths(state);
     drawAttackCamps(state, now);
-    if (!terrain) drawFrontierLabels(state, z, view.selectedRegion, hudEdge);
     const sel = view.selectedSlot != null ? state.slots[view.selectedSlot] : null;
     if (sel) drawRange(state, sel);
-    for (const s of state.slots) {
-      if (view.guiding || (s.kind === 'feature' && !s.free) || sel === s) drawSlot(state, s, z, sel === s,
-        state.gold >= view.minCost[s.kind === 'feature' ? s.feature : s.kind], now);
-    }
+    if (sel) drawSelection(sel, z);
     // Draw each intact wall line once behind its defensive road sections.
     for (const s of state.slots) {
       const line = s.wallLine;
@@ -1155,9 +937,9 @@ export function createRenderer(canvas) {
       drawWallLine(ctx, line, blend, glow);
     }
     for (const s of state.slots) drawBuilding(s, now);
-    if (terrain) drawVillageAir(ctx, state, now, blend);
+    drawVillageAir(ctx, state, now, blend);
     const blocked = view.placement?.blocked;
-    if (terrain && view.placement && (blocked || view.placement.preview) && !view.placement.wallLine
+    if (view.placement && (blocked || view.placement.preview) && !view.placement.wallLine
       && CONFIG.buildings[view.placement.type].slot !== 'wall') {
       const at = blocked ?? view.placement.preview;
       drawFootprint(ctx, terrain, at.x, at.y, !blocked, z);
@@ -1211,19 +993,14 @@ export function createRenderer(canvas) {
     primed = true;
   }
 
-  function invalidateTrees() { treesDirty = true; }
-
   /** Forget render-only memory (new game / loaded save). */
   function reset() {
     primed = false;
     builtAt.clear();
     coins.length = 0;
-    lifts.length = 0;
-    ownedSeen = null;
     lastPhase = null;
     statKey = '';
-    invalidateTrees();
   }
 
-  return { resize, draw, reset, invalidateTrees };
+  return { resize, draw, reset };
 }

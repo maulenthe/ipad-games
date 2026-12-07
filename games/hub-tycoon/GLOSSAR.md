@@ -22,11 +22,11 @@ Feste Begriffe im Spiel und in der Doku. Verwende jeden Begriff nur in dieser Be
 | **Nachfrage** | Passagiere pro Woche zwischen zwei verbundenen Städten. Hängt von Stadtgröße, Distanz, Reputation und Spielzeit ab. |
 | **Sitzplätze / Woche** | Summe der Sitzplätze pro Woche aller Flugzeuge auf einer Route. Jeder Typ hat eigene Sitze und Flugzeiten. |
 | **Auslastung** | Besetzte Sitze ÷ angebotene Sitze der letzten Woche, in %. |
-| **Ticketpreis** | Erlös pro Fluggast: 40 € plus 16 € je 100 km. Du änderst ihn je Route in Schritten von 10 %. 10 % teurer: 10 % weniger Reisende. |
+| **Ticketpreis** | Erlös pro Passagier: (Grundpreis + Preis pro km) × Faktor der Preisstufe. |
+| **Preisstufe** | Einstellung pro Route: **Günstig**, **Normal** oder **Premium**. Ändert Ticketpreis, Nachfrage und Reputation pro Passagier. |
 | **Monatsbilanz** | Abrechnung über 4 Wochen: Einnahmen, alle Kosten und Gewinn pro Route. Die Route mit dem kleinsten Gewinn heißt **schwächste Route**. |
-| **Flugkosten** | Kosten pro Flug (Treibstoff und Crew): Kilometer × Satz des Flugzeugtyps (3, 7 oder 12 € je km). |
-| **Rechnung der Route** | Fluggäste × Ticket = Umsatz. Umsatz − Flugkosten − Fixkosten = Gewinn. Das Routen-Fenster zeigt Plan und letzte Woche nebeneinander. |
-| **Fixkosten** | Kosten pro Woche, auch ohne Flug: je Flugzeug, je Route (Slotgebühr), Verwaltung, Hub, Kreditrate. |
+| **Treibstoff** | Kosten pro Abflug, abhängig von Flugzeugtyp und Distanz. |
+| **Fixkosten** | Wöchentliche Kosten: Wartung und Leasingrate pro Flugzeug, Slotgebühr pro Route, Verwaltung. |
 | **Kasse** | Verfügbares Geld der Airline. |
 | **Wochenbilanz** | Einnahmen minus alle Kosten der letzten Woche. |
 | **Umsteiger** | Passagier, der an einem Flughafen das Flugzeug wechselt. Höchstens 1 Umstieg pro Reise. Jede Teilstrecke zahlt ein eigenes Ticket. |
