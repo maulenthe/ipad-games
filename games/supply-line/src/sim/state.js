@@ -16,7 +16,7 @@ import { stepSabotage } from './sabotage.js';
 import { stepSappers } from './sapper.js';
 import { poolMagazines } from './bonds.js';
 
-export const SAVE_VERSION = 36;
+export const SAVE_VERSION = 37;
 
 /**
  * rules (SL-021): 'campaign' = the short map of the campaign (its waves and research, see
@@ -28,7 +28,6 @@ export function createState(seed = Date.now(), mapId = CONFIG.defaultMap, diffic
   const lvl = level(difficulty);
   const state = applyModifiers({
     saveVersion: SAVE_VERSION,
-    daily: null, // SLC-021: immutable order of this match, or null
     seed,
     rng: seedRng(seed),
     tick: 0,

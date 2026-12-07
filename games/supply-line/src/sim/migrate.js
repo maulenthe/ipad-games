@@ -10,6 +10,8 @@ import { stepChallenge } from './challenge.js';
 import { dropWays } from './ways.js';
 
 const STEPS = {
+  // v36 -> v37: the Tagesbefehl is gone (Gesellschafter 07.12.). A daily match goes on as an ordinary match.
+  36: (s) => { delete s.daily; return s; },
   // v35 -> v36: the Seilbahn is gone (Gesellschafter 07.12.). A cableway is torn down like a demolish (70 % back), its
   // locks and ways go with it; an unused Seilbahn kit is dropped.
   35: (s) => {

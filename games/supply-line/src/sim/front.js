@@ -111,7 +111,7 @@ export function defaultSupply(offers, lastMap = null) {
  * a neighbour of this map. Kits of buildings the map does not offer are dropped. { ok } or { ok: false, reason }.
  */
 export function applySupply(state, from, stars) {
-  if (state.rules !== 'campaign' || state.tick !== 0 || state.daily) return { ok: false, reason: t('Lieferung nur beim Start') };
+  if (state.rules !== 'campaign' || state.tick !== 0) return { ok: false, reason: t('Lieferung nur beim Start') };
   if (!frontNeighbours(state.mapId).includes(from)) return { ok: false, reason: t('Keine Verbindung zu dieser Karte') };
   const o = supplyOf(from, stars, state.mapId);
   if (!o) return { ok: false, reason: t('Keine Lieferung') };

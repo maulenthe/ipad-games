@@ -1,6 +1,4 @@
 import { chainsOf } from './hallview.js';
-import { dailyOrder, dailyResult, dailyStreak, recordDaily, secondsToNextOrder, findCodes, cleanName, orderFit, addRival, dailyBoard, compareDaily, dailyTarget, benchResult, guestFoes } from './sim/daily.js';
-import { linkCode } from './daily-ui.js';
 import { endlessOffered } from './sim/endless.js';
 import { drawSlopeFlash, slopeFlashStrength } from './slopeview.js';
 import { coneEffect } from './sim/corrosion.js';
@@ -61,17 +59,17 @@ import { stepAt, stepCount, settle, rewind, initialProgress, focusOf, focusTaps,
 import { bannerFor, mapAlert, trackLoss, lossFading, threatLine, enemyAdvise, actDry } from './hints.js';
 import { createPanHint, panHintDue, panHintBottom, panHintYields, mapFits } from './panhint.js';
 import { idleTail, restOffer } from './sim/idletail.js';
-import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine, counterShort, counterPrice } from './sim/stats.js';
+import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine } from './sim/stats.js';
 import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult, fireStep } from './sim/forecast.js';
 import { trialStep, trialSteps, trialStart, trialStepJob, trialResult, trialBetter, duelFireSteps, duelBetter, firePrice, goldPlanStart, goldPlanBetter } from './sim/trial.js';
 import { foesUnder } from './signfit.js';
 import { TERRAIN, getMap, gateSpot, gatesOf, exitRoute, routeLen, routeBox, entriesOf, entrySpot } from './sim/map.js';
 import { gateSigns, gateName, entryName, signRoutes, signHalfW } from './gatesign.js';
 import { normalizeBest, enterResult, recordText, recordOf, pointsOf } from './records.js';
-import { scoreOf, scorePreview } from './sim/score.js';
+import { scoreOf } from './sim/score.js';
 import { scoreFactor } from './sim/modifiers.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
-import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterVictory, guestVictory, isGuided, menuDifficulty, nextDifficulty, menuStars, levelChange, starTotal, starsOf, marksOf, goalModel, endlessGoal, livesForStar, livesStarNotice, livesToSpare, openStars } from './campaign.js';
+import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterVictory, isGuided, menuDifficulty, nextDifficulty, menuStars, levelChange, starTotal, starsOf, marksOf, goalModel, endlessGoal, livesForStar, livesStarNotice, livesToSpare, openStars } from './campaign.js';
 import { breachReport, frontBreak, coverageHint, forecastAmmoCause } from './sim/breach.js';
 import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak, buildLimit, crossbowRoom } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
@@ -121,6 +119,7 @@ meta.difficulty = difficultyId(meta.difficulty ?? state.difficulty);
 meta.diffChosen ??= Object.keys(meta.stars).length > 0;
 meta.lastMap ??= state.mapId;
 delete meta.talents; // Gesellschafter 07.12.: the Kommandant is gone
+delete meta.dailyHistory; delete meta.dailyRivals; // … and the Tagesbefehl
 saver.saveMeta(meta);
 let tip = { id: null, since: 0 }; // tip on screen and since when (ms)
 let endStars = null; // stars of the finished match for the end screen (SL-020)
@@ -439,18 +438,17 @@ function pricesOf(s) {
  * victory on the menu level (CEO 2026-12-03: Leicht, menuDifficulty).
  */
 let lightOnAt = -1e9; // ART O2: performance.now() of the last new match – the tutorial finder waits for the HQ lamp
-function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.difficulty, modifiers = [], daily = null, supply = 'auto') {
+function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.difficulty, modifiers = [], supply = 'auto') {
   ui.setEndMap(false);
   const id = withTutorial ? CONFIG.tutorialMap : (CONFIG.maps[mapId] ? mapId : CONFIG.defaultMap);
   const guideLevel = Object.keys(meta.stars).length ? CONFIG.difficulty.default : menuDifficulty(meta);
-  state = createState(daily?.seed ?? Date.now(), id, withTutorial ? guideLevel : difficulty, 'campaign', modifiers);
-  state.daily = daily;
+  state = createState(Date.now(), id, withTutorial ? guideLevel : difficulty, 'campaign', modifiers);
   // SLC-022 Feldzug-Karte (probe): one delivery from a won neighbour map as the start bonus. 'auto' = the delivery of
   // the map played last, else the best one (the „Weiter“ of the end screen brings the map just won); null = none.
-  let delivery = withTutorial || daily ? null : pickSupply(id, supply);
+  let delivery = withTutorial ? null : pickSupply(id, supply);
   if (delivery && !applyAction(state, { type: 'supply', from: delivery.from, stars: delivery.stars }).ok) delivery = null;
   if (withTutorial) { meta.tutorial = 0; meta.tipsSeen = {}; }
-  if (!daily?.guest) meta.lastMap = id; // Säule 6: a guest map of the daily order is no campaign step
+  meta.lastMap = id;
   saver.saveMeta(meta);
   camBeforeTitle = null;
   camFresh = false;
@@ -552,32 +550,6 @@ function showcaseFrame(t) {
 /** Map names for the campaign cards: who unlocks whom. */
 function mapName(id) { return CONFIG.maps[id]?.name ?? id; }
 
-/**
- * QA-Spaß 06.12.: the warning lines of a guest map – [{ wave, usual, name, counter }] (counter from a fresh match of the
- * order, so it names only towers this map offers at the start). Cached per order and progress.
- */
-let guestBriefOf = null;
-function guestBrief(order, known) {
-  const key = `${order.date}:${order.mapId}:${known.length}:${LANG}`;
-  if (guestBriefOf?.key !== key) {
-    const probe = createState(order.seed, order.mapId, order.difficulty, 'campaign', order.modifiers);
-    guestBriefOf = { key, list: guestFoes(order, known).map((f) => ({ ...f, name: CONFIG.enemies[f.type].name, counter: counterShort(probe, f.type), price: counterPrice(probe, f.type) })) };
-  }
-  return guestBriefOf.list;
-}
-
-/** Today's daily order for this campaign progress (a locked map falls back to the first map). */
-function todayOrder() { return dailyOrder(new Date(), campaignOrder().filter((id) => isMapUnlocked(meta.stars, meta.best, id))); }
-/** The own best result of this order (recordDaily keeps the best per date), or null. */
-function ownToday(order) { return (meta.dailyHistory ?? []).find((h) => h.date === order.date && h.mapId === order.mapId) ?? null; }
-/** Säule 6: the board of this order and the rival to beat (telegram, end window). */
-function dailyBoardView(order) {
-  // Säule 6 (QA-Spaß 06.12.): the Werkmeister (main bot) stands on every board – a target also without rivals.
-  const bench = benchResult(order);
-  const board = dailyBoard(order, ownToday(order), meta.dailyRivals ?? [], bench && { ...bench, name: t('Werkmeister') });
-  return { board, target: dailyTarget(board) };
-}
-
 /** Result word of a finished match for the main menu. */
 function lastResult() {
   if (state.endless) return t('Endlos');
@@ -626,41 +598,10 @@ const ui = createUI(document.getElementById('ui'), {
     if (open) { speedBeforeModal = speed; speed = 0; } else { speed = speedBeforeModal; }
     ui.setSpeed(speed);
   },
-  onNewGame: (mapId, difficulty, modifiers, supply = 'auto') => newGame(false, mapId, difficulty, modifiers, null, supply),
+  onNewGame: (mapId, difficulty, modifiers, supply = 'auto') => newGame(false, mapId, difficulty, modifiers, supply),
   // SLC-022 Feldzug-Karte (probe): the deliveries before a start and the one a start takes without a pick.
   supplyOffers: (mapId) => supplyOffers(meta.stars, mapId).map((o) => ({ ...o, map: mapName(o.from), what: deliveryWhat(o), name: deliveryName(o), plan: deliveryPlan(o), worth: worthText(o) })),
   defaultSupply: (mapId) => defaultSupply(supplyOffers(meta.stars, mapId), meta.lastMap)?.from ?? null,
-  dailyModel() {
-    const now = new Date();
-    const unlocked = campaignOrder().filter(id => isMapUnlocked(meta.stars, meta.best, id));
-    const order = dailyOrder(now, unlocked);
-    const history = meta.dailyHistory ?? [];
-    return { order, remaining: secondsToNextOrder(now), streak: dailyStreak(history, now) || dailyStreak(history, now.getTime() - CONFIG.daily.dayMs), result: history.at(-1) ?? null,
-      running: !isOver(state) && (state.wave > 0 || state.buildings.length > 1),
-      // SLC-003: what a victory of today's order brings (ART J3 telegram line)
-      points: scorePreview(waveCount({ rules: 'campaign', mapId: order.mapId }), level(order.difficulty).lives, order.modifiers),
-      foes: order.guest ? guestBrief(order, unlocked) : [], // QA-Spaß 06.12.: what surprises a newcomer on the guest map
-      ...dailyBoardView(order) };
-  },
-  /** Säule 6: a rival's message or code → comparison; a code of today's order goes on the board. */
-  checkRival(text, name) {
-    const theirs = findCodes(text)[0];
-    if (!theirs) return { error: t('Kein gültiger Code gefunden. Kopiere die ganze Nachricht noch einmal.') };
-    const order = todayOrder();
-    const mine = ownToday(order);
-    if (mine && ['points', 'wave', 'lives', 'stars'].every((k) => mine[k] === theirs[k]) && cleanName(name) === '') {
-      return { error: t('Das ist dein eigenes Ergebnis. Setze die Nachricht eines Mitspielers ein.') };
-    }
-    const count = (meta.dailyRivals ?? []).filter((r) => orderFit(order, r) === 'ok').length;
-    const who = cleanName(name) || t('Mitspieler {n}', { n: count + 1 });
-    const cmp = compareDaily(order, mine, theirs);
-    if (cmp.fit === 'ok') { meta.dailyRivals = addRival(meta.dailyRivals ?? [], order, theirs, who); saver.saveMeta(meta); }
-    return { cmp, theirs, name: who, mapName: mapName(theirs.mapId) };
-  },
-  onDaily() {
-    const order = todayOrder();
-    newGame(false, order.mapId, order.difficulty, order.modifiers, order);
-  },
   maps: () => campaignOrder().map((id, i, order) => ({
     id, name: CONFIG.maps[id].name, blurb: CONFIG.maps[id].blurb,
     unlocked: isMapUnlocked(meta.stars, meta.best, id),
@@ -3136,7 +3077,7 @@ function pointsBefore() {
 /** End-stage points: { points, factor, best (before the match, null = first match), isNew }. */
 function scoreView() {
   const points = scoreOf(state);
-  const best = state.daily?.guest ? null : pointsBefore(); // Säule 6: a guest map has no record
+  const best = pointsBefore();
   return { points, factor: scoreFactor(state.modifiers), best, isNew: best !== null && points > best };
 }
 
@@ -3144,9 +3085,6 @@ function scoreView() {
 function updateRecord() {
   const won = state.phase === 'won' || state.endless; // endless mode starts after the victory
   const diff = level(state.difficulty);
-  // Säule 6: a guest map of the daily order (not unlocked yet) keeps record, stars and campaign as they are.
-  if (state.daily?.guest && !state.endless) return guestEnd(diff);
-  if (state.daily?.guest) return null;
   pointsBefore();
   const r = enterResult(meta.best, state.mapId, { wave: state.wave, won, lives: state.lives, total: waveCount(state), points: scoreOf(state) }, diff.id);
   meta.best = r.best;
@@ -3161,34 +3099,8 @@ function updateRecord() {
       need: livesForStar(diff.lives), challenge: c ? challengeText(c) : null, unlocked: v.unlocked.map(mapName),
     };
   }
-  if (state.daily && !state.endless) {
-    const result = dailyResult(state, endStars?.gained ?? 0);
-    if (result) meta.dailyHistory = recordDaily(meta.dailyHistory ?? [], result);
-  }
   saver.saveMeta(meta);
   return r.badge;
-}
-
-/** Säule 6: end of a daily match on a guest map – stars only for the daily result, no record, no unlock. */
-function guestEnd(diff) {
-  endStars = null;
-  if (state.phase === 'won') {
-    const v = guestVictory(state.lives, diff.lives, !state.challenge?.broken);
-    const c = challengeOf(state);
-    endStars = { ...v, need: livesForStar(diff.lives), challenge: c ? challengeText(c) : null };
-  }
-  const result = dailyResult(state, endStars?.gained ?? 0);
-  if (result) meta.dailyHistory = recordDaily(meta.dailyHistory ?? [], result);
-  saver.saveMeta(meta);
-  return null;
-}
-
-/** Säule 6: { rank, n, name, gap } of the own best on the board of this order, null without rivals (gap: QA-Spaß 06.12., to the target). */
-function dailyRank(order) {
-  const { board, target } = dailyBoardView(order);
-  if (!board.rivals || !board.me) return null;
-  // POLISH (QA 07.12.): the end screen names the target's result in its own words (wave, ♥), not a difference in held waves.
-  return { rank: board.me.rank, n: board.rows.length, name: target?.name ?? '', them: target ? { wave: target.wave, lives: target.lives } : null };
 }
 
 /** End screen model; QA 2026-12-02: with the red stretch outside the network the gold line keeps one depot back. */
@@ -3211,8 +3123,6 @@ function openEndScreen() {
     stars: endStars,
     shift: shiftOf(state), // ART J1.2: the endless end picture darkens to the shift reached
     slots: lostSlots(), // ART H3.1: after a defeat the empty star slots show which stars the map has
-    daily: state.daily && !state.endless ? dailyResult(state, endStars?.gained ?? 0) : null,
-    dailyRank: state.daily && !state.endless ? dailyRank(state.daily) : null, // Säule 6: place on today's board
     score: scoreView(), // SLC-003: points and the record of the points
     unlocked: endStars?.unlocked ?? [],
     breach: breachView(),
@@ -3225,16 +3135,16 @@ function openEndScreen() {
       ui.setEndMap(true);
       if (state.phase === 'lost') lookAtBreach();
     },
-    onEndless: endlessOffered(state) ? startEndless : null, // QA 06.12.: not after a daily order
+    onEndless: endlessOffered(state) ? startEndless : null,
     onRetry: state.phase === 'lost' && !state.endless ? retryMap : null,
     replay: replayView(),
     next: nextView(),
   });
 }
 
-/** ART H3.1: stars of the map after a defeat ({ challenge, need }), null for endless, daily and victories. */
+/** ART H3.1: stars of the map after a defeat ({ challenge, need }), null for endless and victories. */
 function lostSlots() {
-  if (state.phase !== 'lost' || state.endless || state.daily) return null;
+  if (state.phase !== 'lost' || state.endless) return null;
   const c = challengeOf(state);
   return { challenge: c ? challengeText(c) : null, need: livesForStar(level(state.difficulty).lives) };
 }
@@ -3242,7 +3152,6 @@ function lostSlots() {
 /** After a victory: the next campaign map as a button with preview, idea and challenge (null if none). */
 function nextView() {
   if (state.phase !== 'won' && !state.endless) return null;
-  if (state.daily?.guest) return null; // Säule 6: a guest map leads to no next campaign map
   const id = mapAfter(meta.stars, meta.best, state.mapId);
   if (!id) return null;
   // CEO 2026-12-03: after the first victory on Leicht (no level chosen) the button offers Normal (a line „Ab jetzt Normal: …“ above the buttons).
@@ -3283,7 +3192,7 @@ function replayView() {
 function retryMap() {
   const b = breachView();
   const advice = b ? t('Letzte Partie · {title}. {text}', { title: b.title, text: b.text }) : summarize(state).tip;
-  newGame(false, state.mapId, state.difficulty, state.daily?.modifiers ?? [], state.daily);
+  newGame(false, state.mapId, state.difficulty);
   if (advice) ui.showToast(advice, CONFIG.stats.retryTipSeconds * 1000);
 }
 
@@ -3378,15 +3287,6 @@ resetCamera();
 camFresh = true;
 // SL-020: the game always starts in the main menu (a probe link closes it again).
 openTitle();
-// Säule 6: a shared result link (…/#tb=<code>) opens the check over the main menu; the hash goes away (a reload does not ask again).
-function openSharedCode() {
-  if (!location.hash.startsWith(`#${CONFIG.daily.hashKey}=`)) return;
-  const code = linkCode(location.hash);
-  history.replaceState(null, '', location.pathname + location.search);
-  if (code) ui.openDailyCheck(code);
-}
-openSharedCode();
-window.addEventListener('hashchange', openSharedCode);
 {
   const url = new URL(location.href);
   const probe = url.searchParams.get(CONFIG.settings.probeParam);

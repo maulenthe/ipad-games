@@ -1,4 +1,4 @@
-// SLC-003 points: one pure score for campaign, endless and the daily order. Never reads the clock.
+// SLC-003 points: one pure score for campaign and endless. Never reads the clock.
 // points = (cleared waves × perWave + lives at the end × perLife) × factor of the modifiers.
 // Endless milestones do not count (they are part of the match, not a self-chosen handicap).
 import { CONFIG } from '../config.js';

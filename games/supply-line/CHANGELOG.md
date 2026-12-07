@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.238.0 – 2026-12-08 · Tagesbefehl raus, Absturz behoben
+- **Fehler behoben:** In v0.237.0 brach das Spiel beim Zeichnen der Netz-Wege sofort ab („Etwas ist schiefgelaufen“). Die Karte zeichnet wieder normal.
+- **Kein Tagesbefehl mehr:** Der Knopf „Tagesbefehl“ im Hauptmenü, das Telegramm, die Tafel, Gastkarten und das Teilen von Ergebnis-Codes sind weg (Entscheidung des Gesellschafters). Das Hauptmenü zeigt nur noch Weiterspielen oder Nächste Karte, Kampagne, Einstellungen.
+- **Alte Spielstände:** Eine laufende Tagesbefehl-Partie geht als normale Partie weiter. Nach dem Sieg darfst du jetzt auch dort ins Endlos-Spiel.
+
 ## v0.237.0 – 2026-12-08 · Seilbahn raus
 - **Keine Seilbahn mehr:** Die Seilbahn ist aus der Bauleiste verschwunden (Entscheidung des Gesellschafters). Das Netz läuft jetzt überall über Depots.
 - **Bergpass:** Die Steigung umgehst du mit Depots. Der Tipp sagt: „Ein Umweg mit einem Depot mehr ist oft schneller als der Weg über den Hang.“ Der dritte Stern zählt nur noch Depots (höchstens 4).

@@ -39,7 +39,7 @@ test('chapter won: only the last map, only the first victory, with its own pictu
   assert.equal(endStage('rostfluss', true, won({ win: true })).chapterWon, false);
 });
 
-test('defeat: empty slots show which stars the map has; endless and daily have none', () => {
+test('defeat: empty slots show which stars the map has; endless has none', () => {
   const st = endStage('kohlental', false, null, { challenge: 'Höchstens 8 Türme', need: 15 });
   assert.deepEqual(st.slots.map((s) => [s.key, s.on]), [['win', false], ['lives', false], ['challenge', false]]);
   assert.equal(endStage('kohlental', false, null, { challenge: null }).slots.length, 2);

@@ -143,9 +143,6 @@ test('the delivery reaches the match once, at the start, from a neighbour only',
     'Keine Verbindung zu dieser Karte');
   assert.equal(applyAction(createState(1, 'rostfluss', 'normal', 'classic'), { type: 'supply', from: 'messingkueste', stars: 3 }).ok, false, 'campaign only');
   assert.equal(applyAction(createState(1, 'rostfluss', 'normal', 'campaign'), { type: 'supply', from: 'messingkueste', stars: 0 }).ok, false, 'not won: no delivery');
-  const daily = createState(1, 'rostfluss', 'normal', 'campaign');
-  daily.daily = { seed: 1 };
-  assert.equal(applyAction(daily, { type: 'supply', from: 'messingkueste', stars: 3 }).ok, false, 'the daily order stays the same for everyone');
 });
 
 test('a save keeps the kits; an old save (v31) gets none', () => {

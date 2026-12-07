@@ -37,9 +37,9 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
   let next = 0;
   const pending = [];
   let steering = false;
-  // Balance 07.12. (daily „Ohne Forschung“): without research the bot skips what it would wait for forever –
+  // Balance 07.12. („Ohne Forschung“): without research the bot skips what it would wait for forever –
   // the lab, research nodes, buildings and tiers behind research, depot stages – and later orders on those fields.
-  // keepLab: builds the lab anyway (a consumer at the end of the line changes the flow; daily-bench takes the better run).
+  // keepLab: builds the lab anyway (a consumer at the end of the line changes the flow).
   const noLab = modMul(s, 'research') === 0;
   const skipped = new Set();
   const skip = (o) => { if (o[0] !== 'upgrade' && o[0] !== 'target' && o[0] !== 'upgradeDepot' && o[0] !== 'research') skipped.add(`${o[1]},${o[2]}`); };

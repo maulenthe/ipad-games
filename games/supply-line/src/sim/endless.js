@@ -2,9 +2,9 @@
 import { CONFIG } from '../config.js';
 import { waveCount } from './waves.js';
 
-/** QA 06.12.: endless follows a campaign victory only; a daily order ends with its result (endless points would count nowhere). */
+/** QA 06.12.: endless follows a campaign victory only. */
 export function endlessOffered(state) {
-  return state.phase === 'won' && !state.endless && !state.daily;
+  return state.phase === 'won' && !state.endless;
 }
 
 export function endlessHqStage(b) {

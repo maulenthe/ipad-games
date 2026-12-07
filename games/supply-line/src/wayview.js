@@ -183,6 +183,10 @@ function stroke(ctx, w, stage, T, px, dim, lo, hi) {
   ctx.globalAlpha = 1;
 }
 
+function line(ctx, x0, y0, x1, y1) {
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+}
+
 /** ART C1 stage 2: bed, sleepers every 0.25 tiles, two brass rails 0.14 tiles apart. */
 function rails(ctx, w, s, e, T, px) {
   const nx = -w.uy, ny = w.ux; // normal

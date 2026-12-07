@@ -19,7 +19,7 @@ Alles Neue wird sofort nach `STANDARDS.md` §4a gebaut (Tun – Entscheiden – 
 4. **Lebendiges Netz (Optik).** Modellbahn in Messing: Träger als Loren und kleine Züge, Wege wachsen mit dem Durchsatz
    (Pfad → Karrenweg → Gleis), Fabriken mit Rauch und Licht im Takt, Wetter und Tageslicht je Kapitel. 60 FPS bleibt Pflicht.
 5. **Feldzug-Karte** (Codex): Gewonnene Karten liefern einen Startbonus an die nächste Front.
-6. **Tagesbefehl** (Codex): jeden Tag dieselbe Karte mit festem Seed für alle, Ergebnis als Code teilbar, ohne Server.
+6. ~~**Tagesbefehl**~~ (gestrichen, Gesellschafter 07.12.; entfernt in v0.238.0).
 7. **Endlos II** (Codex): HQ-Stufen IV/V, Meisterstufe, wiederholbare Forschung, Meilenstein-Wahl.
 
 **Phasen:** 1 Breite I (jetzt): Lieferwege, Kapitel II, Netz-Gegner, neue Türme, Lebendiges Netz. 2 Breite II: Kapitel III,

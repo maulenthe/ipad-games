@@ -5,8 +5,7 @@ import { def } from './network.js';
 import { towerAccess, checkResearch } from './tech.js';
 import { level, startLives } from './difficulty.js';
 import { crossbowRoom, towerRoom } from './challenge.js';
-import { towersLinkAdvice, fixPart, chainStages } from './supply.js';
-import { buildCost } from './talents.js';
+import { towersLinkAdvice, fixPart } from './supply.js';
 import { t, low, LANG, int } from '../i18n.js';
 import { waveCount } from './waves.js'; // circular with waves.js, used only at call time
 
@@ -35,30 +34,6 @@ function counterPick(state, type, short) {
   }
   const base = CONFIG.stats.counters.runner[0];
   return capped ? cap(null) : short ? base.short : base.text;
-}
-
-/**
- * POLISH 1 (QA 06.12., Rostfluss Gastkarte): the price of the counter for enemy `type` – the tower of the advice
- * (option field `price`) and every building of its chain that does not stand yet. { tower, raw: goods, gold } or null
- * (the advice needs no new chain, e.g. „Ziel „Stärkster““). Gold with talents and kits of this match.
- */
-export function counterPrice(state, type) {
-  if (towerRoom(state) === 0) return null; // at the tower limit the advice asks for upgrades only
-  const options = CONFIG.stats.counters[type] ?? [];
-  for (const o of options) {
-    const access = (o.needs ?? []).map((n) => towerAccess(state, n));
-    const ok = access.every((a) => a === 'have') || (o.research && access.every((a) => a !== 'none'));
-    if (!ok) continue;
-    if (!o.price) return null;
-    const stages = chainStages(o.price);
-    const raw = stages.flatMap((st) => st.b ?? []).filter((b) => CONFIG.buildings[b].recipe && !Object.keys(CONFIG.buildings[b].recipe.in).length)
-      .flatMap((b) => Object.keys(CONFIG.buildings[b].recipe.out));
-    const standing = new Set(state.buildings.map((b) => b.type));
-    let gold = 0;
-    for (const st of stages) for (const b of st.b ?? []) if (b === o.price || !standing.has(b)) gold += buildCost(state, b);
-    return { tower: o.price, raw, gold };
-  }
-  return null;
 }
 
 /** Fresh statistics block for a new match (state.stats). */

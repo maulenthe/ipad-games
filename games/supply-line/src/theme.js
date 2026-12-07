@@ -351,9 +351,6 @@ export const THEME = {
 
   // --- DOM-only tints (CSS custom properties) -----------------------------------
   css: {
-    // ART J3 daily order as a telegram: paper, ink, red date stamp (@ 0.85), brass medallions, faint typewriter rule
-    'tg-paper': '#f1ede4', 'tg-ink': '#1a1f1c', 'tg-ink-soft': 'rgba(26,31,28,0.62)', 'tg-rule': 'rgba(26,31,28,0.14)',
-    'tg-stamp': 'rgba(229,96,79,0.85)', 'tg-medal': '#d4a24c', 'tg-medal-light': '#ffd36b', 'tg-medal-dark': '#8a6526',
     'hud-fade': 'rgba(18,22,19,0.85)',
     'hud-fade-end': 'rgba(18,22,19,0)',
     scrim: 'rgba(0,0,0,0.5)',

@@ -1,5 +1,3 @@
-import { encodeResult } from './sim/daily.js';
-import { dailyPanel, shareText, checkPanel, comparePanel, dailyRankText } from './daily-ui.js';
 import { scorePreview } from './sim/score.js';
 // DOM HUD + menus. Large touch targets, German texts.
 import { GAME, CONFIG } from './config.js';
@@ -2214,56 +2212,6 @@ export function createUI(root, handlers) {
     return s;
   };
 
-  async function copyDaily(result, code, back) {
-    // Säule 6: the text ends with a link; it opens the check with this code in the game of the receiver.
-    const text = shareText(result, code, `${location.origin}${location.pathname}`);
-    try { await navigator.clipboard.writeText(text); showToast(t('Kopiert')); }
-    catch {
-      const ta = el('textarea', { readonly: '', rows: 4 }); ta.value = text;
-      openModal(el('h2', {}, t('Ergebnis kopieren')), ta,
-        el('button', { class: 'btn wide', onclick: back }, t('Zurück')));
-      ta.select();
-    }
-  }
-
-  function openDaily() {
-    const model = handlers.dailyModel();
-    const start = () => {
-      if (!model.running) { closeModal(); handlers.onDaily(); return; }
-      openModal(el('h2', {}, t('Tagesbefehl starten?')),
-        el('p', {}, t('Dein laufender Spielstand wird ersetzt.')),
-        el('button', { class: 'btn wide danger', onclick: () => { closeModal(); handlers.onDaily(); } }, t('Tagesbefehl starten')),
-        el('button', { class: 'btn wide', onclick: openDaily }, t('Abbrechen')));
-    };
-    const copy = (result, code) => copyDaily(result, code, openDaily);
-    // ART J3: the modifiers as brass medallions with their own icons (the same as in the modifier window).
-    const medal = (id) => { const row = modifierRows(CONFIG.modifiers).find((r) => r.id === id); return goodIcon(row?.icon, 24); };
-    openModal(...dailyPanel(el, model, start, closeModal, copy, medal, () => openDailyCheck('')));
-    panelClass('daily');
-    const clock = modal.querySelector('[data-daily-clock]');
-    const timer = setInterval(() => {
-      if (!clock.isConnected || modal.classList.contains('hidden')) { clearInterval(timer); return; }
-      const current = handlers.dailyModel();
-      if (current.order.date !== model.order.date) { clearInterval(timer); openDaily(); return; }
-      clock.textContent = t('Neuer Befehl in {h} Std. {m} Min. · Serie: {n} Tage', {
-        h: Math.floor(current.remaining / 3600), m: Math.floor(current.remaining % 3600 / 60), n: current.streak,
-      });
-    }, 1000);
-  }
-
-  /** Säule 6: paste a rival's message → comparison → board (telegram). text: prefilled (shared link). */
-  function openDailyCheck(text = '', name = '') {
-    const check = (value, who) => {
-      const view = handlers.checkRival(value, who);
-      if (view.error) return view.error;
-      openModal(...comparePanel(el, view, openDaily));
-      panelClass('daily-check');
-      return null;
-    };
-    openModal(...checkPanel(el, { text, name }, check, openDaily));
-    panelClass('daily-check');
-  }
-
   function renderTitle() {
     const m = handlers.titleModel();
     const titleAction = {
@@ -2284,7 +2232,6 @@ export function createUI(root, handlers) {
       }, ...(b.id === 'cont' && m.contMap ? [contPlan(m.contMap)] : []),
       el('b', {}, b.label), el('span', {}, b.star ? el('i', { class: 'title-star' }, '★ ') : '', b.sub))).flatMap((btn, i) => (i === 0 && lastLine
         ? [btn, el('button', { class: 'title-last', onclick: titleAction.last }, el('b', {}, lastLine.label), ` · ${lastLine.sub} ›`)] : [btn])),
-      !m.fresh ? el('button', { class: 'title-btn', onclick: openDaily }, el('b', {}, t('Tagesbefehl')), el('span', {}, t('Jeden Tag eine neue Herausforderung'))) : '',
       // UX-Pass U10: the difficulty is chosen in the campaign only; the guide sits in the settings.
       el('div', { class: 'title-row' },
         el('button', { class: 'btn', onclick: () => openSettings(closeModal) }, t('Einstellungen')),
@@ -2995,8 +2942,7 @@ export function createUI(root, handlers) {
     r.fresh ? el('b', { class: 'star-new' }, t('neu')) : '');
     const rewards = S ? victoryRewards(opts.unlocked ?? [], opts.next?.name ?? null) : null;
     const later = (node) => { node.classList.add('later'); return node; };
-    // Säule 6: a guest map of the daily order (not unlocked yet) – the stars count for the daily result only.
-    const sum = S?.guest ? t('Gastkarte: {n} von 3 Sternen, sie zählen nur für den Tagesbefehl.', { n: S.total }) : S ? (S.total > S.prev ? t('Sterne auf dieser Karte: {a} → {b}', { a: S.prev, b: S.total }) : S.total >= 3 ? t('Alle Sterne geholt.') : t('Sterne auf dieser Karte: {n} von 3', { n: S.total })) : '';
+    const sum = S ? (S.total > S.prev ? t('Sterne auf dieser Karte: {a} → {b}', { a: S.prev, b: S.total }) : S.total >= 3 ? t('Alle Sterne geholt.') : t('Sterne auf dieser Karte: {n} von 3', { n: S.total })) : '';
     const shiftEnd = m.endless && opts.shift ? { idx: opts.shift.idx, filter: THEME.endlessShift.phases[opts.shift.idx]?.end ?? '' } : null;
     const stage = el('div', { class: `end-stage ${lose ? 'lose' : 'win'}${st.chapterWon ? ' chapter' : ''}` },
       // ART J1.2: the endless end picture keeps the chapter picture, darkened to the shift reached.
@@ -3007,7 +2953,7 @@ export function createUI(root, handlers) {
         shiftEnd ? el('span', { class: 'stage-shift' }, shiftSign(shiftEnd.idx, 20), el('span', {}, t('{name} erreicht', { name: shiftName(shiftEnd.idx) }))) : '',
         el('span', { class: 'stage-sub' }, st.chapterWon ? `${t('Sieg!')} ${opts.mapName} · ${m.difficulty}` : `${opts.mapName} · ${m.difficulty} · ${waves}`),
         sum ? el('span', { class: 'stage-line' }, sum) : '',
-        // SLC-003: the points of the match (waves × factor + lives) – the same number for daily, record and share text.
+        // SLC-003: the points of the match (waves × factor + lives) – the same number for record and end screen.
         opts.score ? el('span', { class: 'stage-points' }, el('b', {}, fmt(opts.score.points)), ` ${t('Punkte')}`,
           opts.score.factor > 1 ? el('span', { class: 'factor' }, ` · ${t('Erschwernisse ×{f}', { f: DEC2.format(opts.score.factor) })}`) : '',
           // SLC-003.2 (H3): a new record snaps in after the stars like a stamp; otherwise the record stands small behind.
@@ -3021,8 +2967,6 @@ export function createUI(root, handlers) {
       ...(rewards?.unlocked ?? []).map((n) => el('span', { class: 'badge new' }, t('Neue Karte frei: {name}', { name: n }))),
       // CEO/QA 2026-12-04: after the first victory on Leicht the next map runs on Normal – the change in numbers.
       opts.next?.change ? later(el('span', { class: 'level-change' }, opts.next.change)) : null,
-      // Säule 6: the place of the own best on today's board (only with rivals).
-      opts.dailyRank ? el('span', { class: 'badge' }, dailyRankText(opts.dailyRank)) : null,
     ].filter(Boolean);
     const camp = extras.length ? el('div', { class: 'stage-extra' }, ...extras) : '';
     // SL-024 part 2: why the front broke, with a button to the spot on the map.
@@ -3039,7 +2983,6 @@ export function createUI(root, handlers) {
       stage,
       reason,
       camp,
-      opts.daily ? el('button', { class: 'btn', onclick: () => copyDaily(opts.daily, encodeResult(opts.daily), () => openEnd(m, opts)) }, t('Ergebnis kopieren')) : '',
       br,
       merged.idle ? el('p', { class: 'end-idle' }, el('i', { class: 'res-dot gold' }), idleText(merged.idle)) : '',
       ...[...(!br && fpLine ? [fpLine] : []), ...endTips(m, br ? opts.breach : null)].slice(0, 2).map((t, i) => el('p', { class: i ? 'end-tip second' : 'end-tip' }, t)),
@@ -3220,7 +3163,6 @@ export function createUI(root, handlers) {
     openThaw,
     openTitle,
     closeTitle,
-    openDailyCheck,
     renderTitle,
     isTitleOpen: () => titleOpen,
     /** ART H2.5: the chapter picture covers the menu (the match need not be drawn behind it). */
