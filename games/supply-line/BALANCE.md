@@ -2,6 +2,20 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-07 – v0.218.1, Tagesbefehl × Erschwernisse, „Ohne Forschung“, Probe Frostsee
+
+Werkmeister = Hauptbot aus `sim/dailybench.js` (`--check`: 0 Abweichungen). Seeds 1–3 gleich. ♥ = Normal · Eisern (Frostsee: Leicht · Normal · Eisern).
+
+| Messung | Ergebnis | Befund |
+|---|---|---|
+| Befehle 07.12.–02.03. (90 Tage) | alle Eisern; danach 90 Tage Normal | Takt zu lang → Auftrag |
+| Werkmeister verloren je Erschwernis, Normal / Eisern | schneller 1/4 · Depots 3/6 · knapp 2/7 · Bosse 0/3 · ohne Forschung 10/10 · Bauphase 0/5 (je von 15) | Eisern 35/90, Normal 16/90 |
+| Ohne Forschung: Werkmeister → Bot ohne Labor, Forschung, Depot-Ausbau | Hafen N → 15 · 5, Frostsee N → 17 · 7, Nordlager N → 14 · 4, Ausgeschöpft N → 7 · N, Kohlental N → 4 | Werkmeister hängt → Auftrag |
+| derselbe Bot, Messing · Eisen · Bergpass · Salz · Vorposten | N W13–15 auf allen 5 | Wand auf 6 Karten |
+| + Ketten der Karte offen · + `waveGold` 1,25 / 1,5 | Messing 12, Salz 15 · Kohlental 2 / 6, Bergpass 1 / 2 ♥ | Gold ist kein Hebel |
+| Labor-FP × 0,5 statt ohne Forschung (Hauptbot, Normal) | Kohlental 20 → 20, Eisen 16 → 11, Bergpass 18 → 16, Vorposten 17 → 10, Messing 18 → N W13, Salz 20 → N W12 | Ketten-Karten brauchen die Kette früh |
+| Probe Frostsee (für 08:45): `FLAK_F` mit ★ · ohne ★ · `CROSS_F` | mit Frost 30·17·7 · 1·N W10·N W8 · 29·5·N W15 (742 Gold Rest); ohne Frost 30·17·7 · 30·17·7 · 29·11·1; 22–26 Min. | ★ hebt nur den Frost-Verlust auf; Armbrust-Weg bleibt Ausweg |
+
 ## 2026-12-06 – v0.196.2, Leiter Kapitel I/II (SL-Lead)
 
 Hauptbot je Karte (`lesson-margins` erste Zeile), Normal. Reserve = hp-Faktor, bei dem der Hauptbot zuerst verliert (`ladder-reserve`, Schritt 0,05).
@@ -93,15 +107,3 @@ Kein neuer Auftrag: kein neuer klarer Befund, und die Vorgabe „Balance nicht �
 | −50 Gold nach Welle 6 (ein Fehler) | S 6 · N W12 · S 6 · S 10 · S 14 ♥ | Messingküste kippt allein |
 | Messing `hp` 1,1 / 1,08 / 1,05: Hauptbot · −50 Gold · `OPEN_M` | 15 ♥ · N W12 · N W14 / 19 ♥ · 7 ♥ · N W14 / 20 ♥ · 13 ♥ · S 1 ♥ | 1,08 hält die Idee (Mörser Pflicht) → Auftrag |
 | Gold beim Wellenstart, Hauptbot | 30–234, max. 272 | kein Überschuss, kein Mangel |
-
-## 2026-12-03 01:57 – v0.77.2, Endlos nach der Kampagne, Modifikatoren der Codex-Spur (SLC-001) simuliert
-
-| Messung (Kohlental `LAB_K` · Messing `SOLID_M` · Kupfer `TESLA_K` · Rost `BRIDGE_R` · Eisen `BOTH_E`, Hauptbot + `spend`, Seeds 1–5 gleich) | Ergebnis | Befund |
-|---|---|---|
-| passiv Leicht / Normal · Hauptbot Leicht / Normal / Eisern | N W4 / N W3 · S 30 auf allen 5 / 20 · 15 · 19 · 15 · 13 / 10 · 5 · 9 · 5 · 3 ♥, 17,7–27,4 Min. | unverändert, im Ziel (Leicht Eisen 17,7 Min. knapp kurz) |
-| Endlos-Wellen nach dem Sieg: Normal / Leicht / Eisern / Normal + alle 15 Talente | +6 · 16 · 6 · 19 · 13 / +10 · 22 · 8 · 26 · 16 / +4 · 16 · 6 · 16 · 10 / +9 · 22 · 8 · 20 · 16 | Basis für SLC-001; Kohlental und Kupfer kurz (nur Kette A bzw. Tesla) |
-| Endlos: Ende | Kupfer 19 → 0 ♥ in einer Welle (W22, erste Heiler), Messing 15 → 0 ♥ (W32); Rost und Eisen über 3–6 Wellen | Abbruch kommt in den großen Wellen (17, 20, 23 …) |
-| Endlos: Gold / mehr Armbrüste / Stufe 3 frei | Gold +450 je Welle bis 5 000 · 13–49 Armbrüste mehr: Messing +3, Kupfer +1, Rost ±0, Eisen 13 → 10 · Stufe 3: Kupfer +2, Eisen 13 → 10 | Grenze ist der Nachschub, nicht das Gold – Kern-Puzzle hält |
-| Modifikator ab Endlos-Start: schneller +15 % / knapp −25 % / Bosse +40 % / Bauphase −40 % | +4 · 16 · 7 · 16 · 10 / +4 · 14 · 6 · 19 · 10 / +6 · 16 · 6 · 19 · 10 / +4 · 16 · 6 · 19 · 10 | kostet 0–3 Wellen |
-| Modifikator ab Endlos-Start: Depots +30 % / ohne Forschung | +6 · 16 · 6 · 19 · 13 / gleich | keine Wirkung, Faktor ×1,2 / ×1,5 gratis (Vorschlag in `CO_CEO.md`) |
-| Modifikator ab Welle 1: schneller +15 % / +10 % · ohne Forschung · Bauphase −40 % / −25 % | 3 von 5 N / 5 von 5 S (Messing, Eisen 1 ♥) · 3 von 5 N · Eisen N W14 / Eisen N W14 | +15 % zu stark; Eisenkessel reagiert am stärksten |
