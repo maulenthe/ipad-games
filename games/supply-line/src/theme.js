@@ -362,7 +362,7 @@ export const THEME = {
     'title-shade-end': 'rgba(12,15,13,0)',
     'title-shade-mid': 'rgba(12,15,13,0.80)', // ART H2.5: the gradient over the chapter picture (0.92 → 0.80 → 0 at 58 %)
     'net-label-shadow': '#000000', // SLC-022 campaign net: map names stay readable on the chapter pictures
-    'camp-stage': '#0c0f0d', 'camp-bar': 'rgba(22,27,24,0.96)', 'camp-edge': '#2c342f', // ART H2.1: full-screen campaign
+    'camp-stage': '#0c0f0d', 'camp-bar': '#161b18', 'camp-edge': '#2c342f', // ART H2.1: full-screen campaign
     'gold-glow': 'rgba(240,192,90,0.25)', // next node of an upgrade tree
     'gold-glow-soft': 'rgba(240,192,90,0.08)',
     'hurt-glow': 'rgba(229,96,79,0.35)', // alarm: red edge flash, marker halo

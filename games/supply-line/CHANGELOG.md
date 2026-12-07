@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.218.7 – 2026-12-07 · Knöpfe auf der Karte sind deckend
+- **Durch den Wellen-Knopf scheint nichts mehr durch:** Der Knopf „Welle rufen“ war nur leicht getönt. Lag ein Gebäude mit Vorrats-Zahl darunter (zum Beispiel auf Ausgeschöpft), las man die Zahl mitten im Knopf. Jetzt hat er einen festen dunklen Grund – genauso „Netz-Ansicht“ (an), „Forschung“ (bereit) und die goldenen Haupt-Knöpfe.
+- **Die Startleiste der Kampagne ist deckend:** Unter ihr scheint das Netz nicht mehr durch.
+
 ## v0.218.6 – 2026-12-07 · Kein Knopf liegt unter einem anderen
 - **„Auswahl aufheben“ liegt nicht mehr auf „Forschung“:** Auf Karten mit sechs Gebäuden in der Bauleiste (zum Beispiel Bergpass) schob sich der Knopf über „Forschung“. Wenn der Platz nicht reicht, zeigt er jetzt nur das rote ✕ – er bleibt 56 px breit und gut zu treffen.
 - **Das Wellen-Banner ist immer lesbar:** Rufst du Welle 1 früh, lag die Start-Meldung („★ Herausforderung: …“) auf „Welle 1 · Läufer“. Jetzt wartet die Meldung, bis das Banner weg ist, und kommt dann mit ihrer Restzeit zurück.

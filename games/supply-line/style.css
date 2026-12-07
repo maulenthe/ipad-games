@@ -377,7 +377,8 @@ textarea {
 .wave-btn {
   position: absolute; right: calc(var(--safe-r) + 14px); bottom: calc(var(--safe-b) + 12px);
   min-width: 190px; min-height: 82px; padding: 8px 16px; border-radius: 18px;
-  border: 2px solid var(--brass); background: var(--brass-tint); color: var(--text);
+  /* POLISH 2 „Durchscheinend“ (QA 04.12., Ausgeschöpft): the tint lies on a solid ground – no map text shines through. */
+  border: 2px solid var(--brass); background: linear-gradient(var(--brass-tint), var(--brass-tint)), var(--panel-solid); color: var(--text);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   font: 600 14px var(--font); touch-action: manipulation;
 }
@@ -439,12 +440,12 @@ textarea {
   font: 600 13px var(--font); touch-action: manipulation;
 }
 .net-btn .lbl { font-size: 12px; line-height: 1.1; text-align: center; }
-.net-btn.active { border-color: var(--brass); background: var(--brass-tint); }
+.net-btn.active { border-color: var(--brass); background: linear-gradient(var(--brass-tint), var(--brass-tint)), var(--panel-solid); }
 
 .tech-btn { left: calc(var(--safe-l) + 104px); width: 96px; gap: 0; }
 .tech-btn .flask { font-size: 22px; line-height: 1; }
 .tech-btn b { color: var(--research); font-size: 12px; font-variant-numeric: tabular-nums; }
-.tech-btn.ready { border-color: var(--research); background: var(--research-tint); }
+.tech-btn.ready { border-color: var(--research); background: linear-gradient(var(--research-tint), var(--research-tint)), var(--panel-solid); }
 .btn.upgrade { border-color: var(--brass); color: var(--gold); }
 .btn.upgrade.locked { border-color: var(--line); color: var(--muted); }
 .muted.small { font-size: 13px; margin-top: 4px; }
@@ -1015,7 +1016,7 @@ textarea {
 .end-buttons .btn.primary { flex: 1.6; }
 .end-buttons .btn.next-map { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: 0 18px 0 8px; }
 .next-map .next-pic { flex: none; border-radius: 6px; }
-.btn.primary { border-color: var(--brass); color: var(--gold); background: var(--brass-tint); }
+.btn.primary { border-color: var(--brass); color: var(--gold); background: linear-gradient(var(--brass-tint), var(--brass-tint)), var(--panel-solid); }
 
 /* --- Map choice (SL-012) --- */
 /* QA 2026-12-01: one row per map – plan picture (whole map, CONFIG.campaign.pic.h px high) | name and idea | number, stars,
@@ -1141,7 +1142,7 @@ textarea {
 }
 .title-btn:active { transform: scale(.98); }
 .title-btn span { font-size: 15px; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
-.title-btn.primary { border-color: var(--brass); background: var(--brass-tint); }
+.title-btn.primary { border-color: var(--brass); background: linear-gradient(var(--brass-tint), var(--brass-tint)), var(--panel-solid); }
 .title-btn.primary b { color: var(--gold); }
 /* Clean-Pass 2026-12-03: one build for every menu button; free talent points = brass border + gold line. */
 .title-btn .title-star { font-style: normal; color: var(--gold); }
