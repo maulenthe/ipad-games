@@ -1569,6 +1569,9 @@ textarea {
 .modifier-copy .supply-plan { color: var(--text); }
 /* SLC-019 Meilenstein-Wahl: gain green, price red, a big glyph as icon */
 .milestone-icon { width: 44px; height: 44px; font-size: 24px; color: var(--brass); }
+/* POLISH 4 (QA 06.12.): canvas icons like the build bar; all cards as tall as the tallest, the icon at the top. */
+.milestone .modifier-list { grid-auto-rows: 1fr; }
+.milestone-card { align-items: flex-start; }
 .modifier-copy .ms-plus { color: var(--good); font-weight: 600; }
 .modifier-copy .ms-minus { color: var(--danger); }
 /* SL-071: the effect on this match under each line (before → after), and the match numbers under the title */

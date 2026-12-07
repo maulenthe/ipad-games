@@ -296,7 +296,7 @@ export const EN = {
     // SLC-022 Scheibe 3: the kits of the campaign net
     milestones: { title: 'Milestone: endless wave {n}', text: 'Pick one advantage. Each has its price.', taken: 'Picked so far: {list}',
       pool: {
-        fieldHospital: { name: 'Field hospital', plus: '+1 life after every 5th endless wave', minus: 'Enemies 5 % faster' },
+        fieldHospital: { name: 'Field hospital', plus: '+1 life every 5 endless waves', minus: 'Enemies 5 % faster' },
         standardParts: { name: 'Standard parts', plus: 'Depots 40 % cheaper', minus: 'Build phase 20 % shorter' },
         bounty: { name: 'Bounty', plus: '+80 RP per defeated boss', minus: 'Bosses 30 % more HP' },
         piecework: { name: 'Strip mining', plus: 'Resources 25 % faster', minus: 'Depots 40 % more expensive' },

@@ -910,7 +910,11 @@ function select(x, y) {
 
 function build(col, row) {
   const r = dispatch({ type: 'build', building: tool, col, row });
+  // POLISH 4 (QA 06.12., Eisgang W7): the player built the depot the way back pointed at – pin the next one.
+  const chained = r.ok && tool === 'depot' && gapFix?.col === col && gapFix?.row === row;
   if (r.ok && state.gold < buildCost(state, tool)) tool = null; // out of money -> leave build mode
+  if (chained) nextGapDepot();
+  else if (r.ok) gapFix = null;
   return r;
 }
 
@@ -950,9 +954,10 @@ function confirmBuild() {
   if (!ghost.ok) { if (ghost.reason) ui.showToast(ghost.reason); return; }
   const { col, row } = ghost;
   const type = tool;
+  const was = ghost;
   const r = build(col, row);
   if (!r.ok) return;
-  ghost = null;
+  if (ghost === was) ghost = null; // POLISH 4: a way back may have pinned its next depot (nextGapDepot)
   // QA-Spaß 04.12.: a new bond says what it brings – fire rate and the shared magazine (load per trip).
   const nb = bondOn(state) ? state.buildings.at(-1) : null;
   const n = nb && nb.type === type ? bondCount(state, nb) : 0;
@@ -1806,13 +1811,31 @@ function fixCause(id) {
 function fixGap(id) {
   const gaps = netGaps(state).filter((g) => g.spot);
   const b = id != null ? state.buildings.find((x) => x.id === id) : null;
-  const gap = (b && gapFor(state, b)) || gaps[0];
+  pinGap((b && gapFor(state, b)) || gaps[0], b?.id ?? null);
+}
+
+/** Depot tool on, preview pinned on the gap's next depot, the camera glides there. */
+function pinGap(gap, id) {
   if (!gap?.spot) return;
   if (!isAvailable(state, 'depot') || !isUnlocked(state, 'depot')) return;
   selectedId = null;
   tool = 'depot';
   pinGhost(gap.spot.col, gap.spot.row);
+  gapFix = { id, ashore: !!gap.ashore, col: gap.spot.col, row: gap.spot.row };
   glideTo({ x: (gap.spot.col + 0.5) * T, y: (gap.spot.row + 0.5) * T, zoom: cam.zoom });
+}
+
+/**
+ * POLISH 4 (QA 06.12., Eisgang W7): a way back needs several depots, but only the first one stood as a preview. After
+ * that depot the next mark of the same gap is pinned (while the depot tool is still on, i.e. the gold reaches).
+ */
+let gapFix = null; // { id, ashore, col, row } – the depot of a way back fixGap pinned
+function nextGapDepot() {
+  const was = gapFix;
+  gapFix = null;
+  if (tool !== 'depot') return;
+  const b = was.id != null ? state.buildings.find((x) => x.id === was.id) : null;
+  pinGap(b ? gapFor(state, b) : netGaps(state).find((g) => g.spot && g.ashore === was.ashore), b?.id ?? null);
 }
 
 /**
@@ -2939,7 +2962,7 @@ function openMilestone() {
       depots: state.buildings.filter((b) => b.type === 'depot').length, fp: fmt(Math.floor(state.fp)) }),
     cards: o.ids.map((id) => {
       const rows = milestoneDelta(state, id).map((d) => [milestoneLine(d), d.good]);
-      return { id, icon: M.pool[id].icon, name: M.pool[id].name, plus: M.pool[id].plus, minus: M.pool[id].minus,
+      return { id, icon: M.pool[id].icon, art: M.pool[id].art, name: M.pool[id].name, plus: M.pool[id].plus, minus: M.pool[id].minus,
         plusNow: rows.filter((r) => r[1]).map((r) => r[0]), minusNow: rows.filter((r) => !r[1]).map((r) => r[0]) };
     }),
   }, (id) => {

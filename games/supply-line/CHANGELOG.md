@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.222.4 – 2026-12-07 · Der Weg zurück Depot für Depot
+- **Eisgang (und jede Karte mit Netz-Lücke):** Wählst du „Brücken-Weg“ oder „Depot-Weg“, steht nach jedem gebauten Depot sofort das nächste als Vorschau da. Du tippst nur noch ✓, bis der Weg steht – vorher musstest du die Marken ab dem zweiten Depot selbst suchen. Reicht dein Gold nicht mehr, endet die Kette.
+- **Meilensteine im Endlos-Spiel:** Jede Wahl hat jetzt ein gezeichnetes Bild wie die Bauleiste (Herz, Depot, Boss, Mine, Münze, Schicht) statt eines kleinen Zeichens. Alle Karten sind gleich hoch. „Feldlazarett“ sagt kürzer: „+1 Leben je 5 Endlos-Wellen“.
+
 ## v0.222.3 – 2026-12-07 · Das Tutorial endet mit einem Signal
 - **Letzter Schritt:** Am Ende des Tutorials blinken alle zehn Signallampen einmal gemeinsam auf, dann schließt die Karte. So siehst du ohne Text: geschafft.
 - **Neue Gebäude zeigen, wo sie stehen:** Öffnet eine Lernkarte ein neues Gebäude (z. B. „Neu: Labor und Forschung“), umrahmen die Messing-Ecken des Tutorials seinen Knopf in der Bauleiste, solange die Karte offen ist.

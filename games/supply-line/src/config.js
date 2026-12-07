@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.222.3',
+  version: '0.222.4',
 };
 
 export const CONFIG = {
@@ -276,18 +276,19 @@ export const CONFIG = {
   // --- Endless milestones (SLC-019, Endlos II): after every `every` endless waves the player takes 1 of `offer` bonuses.
   // Every bonus has its price. effects multiply like the run modifiers (sim/modifiers.js modMul; waveGold = gold at the
   // wave end); lifeEvery: +1 life after every n-th endless wave; bossFp: research points per boss; gold: once, at once.
+  // art: icon of the card like the build bar (POLISH 4, QA 06.12.) – building:/enemy:/fx:/tech:<key>; icon: glyph for texts.
   milestones: {
     every: 10, offer: 3,
     title: 'Meilenstein: Endlos-Welle {n}', text: 'Wähle einen Vorteil. Jeder hat seinen Preis.', taken: 'Bisher gewählt: {list}',
     pool: {
-      fieldHospital: { name: 'Feldlazarett', icon: '♥', plus: '+1 Leben nach jeder 5. Endlos-Welle', minus: 'Gegner 5 % schneller',
+      fieldHospital: { name: 'Feldlazarett', icon: '♥', art: 'fx:heart', plus: '+1 Leben je 5 Endlos-Wellen', minus: 'Gegner 5 % schneller',
         lifeEvery: 5, effects: { enemySpeed: 1.05 } },
-      standardParts: { name: 'Normteile', icon: '◆', plus: 'Depots 40 % billiger', minus: 'Bauphase 20 % kürzer',
+      standardParts: { name: 'Normteile', icon: '◆', art: 'building:depot', plus: 'Depots 40 % billiger', minus: 'Bauphase 20 % kürzer',
         effects: { depotCost: 0.6, buildTime: 0.8 } },
-      bounty: { name: 'Kopfgeld', icon: '⬢', plus: '+80 FP je besiegtem Boss', minus: 'Bosse 30 % mehr LP', bossFp: 80, effects: { bossHp: 1.3 } },
-      piecework: { name: 'Raubbau', icon: '◒', plus: 'Rohstoffe 25 % schneller', minus: 'Depots 40 % teurer', effects: { extraction: 1.25, depotCost: 1.4 } },
-      warBonds: { name: 'Kriegsanleihe', icon: '●', plus: '+400 Gold sofort', minus: 'Gold am Wellenende 30 % weniger', gold: 400, effects: { waveGold: 0.7 } },
-      longShift: { name: 'Lange Schicht', icon: '◷', plus: 'Bauphase 50 % länger', minus: 'Gold am Wellenende 25 % weniger', effects: { buildTime: 1.5, waveGold: 0.75 } },
+      bounty: { name: 'Kopfgeld', icon: '⬢', art: 'enemy:colossus', plus: '+80 FP je besiegtem Boss', minus: 'Bosse 30 % mehr LP', bossFp: 80, effects: { bossHp: 1.3 } },
+      piecework: { name: 'Raubbau', icon: '◒', art: 'building:mine', plus: 'Rohstoffe 25 % schneller', minus: 'Depots 40 % teurer', effects: { extraction: 1.25, depotCost: 1.4 } },
+      warBonds: { name: 'Kriegsanleihe', icon: '●', art: 'fx:coin', plus: '+400 Gold sofort', minus: 'Gold am Wellenende 30 % weniger', gold: 400, effects: { waveGold: 0.7 } },
+      longShift: { name: 'Lange Schicht', icon: '◷', art: 'tech:doubleShift', plus: 'Bauphase 50 % länger', minus: 'Gold am Wellenende 25 % weniger', effects: { buildTime: 1.5, waveGold: 0.75 } },
     },
   },
 

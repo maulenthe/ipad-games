@@ -157,6 +157,20 @@ function enemyIcon(type, size = 26) {
 }
 
 /** QA 2026-12-04 (Lernkarte „Neu: Störsender“ showed the depot): a stage card about an enemy shows that enemy's shape. */
+/** POLISH 4 (QA 06.12.): a canvas icon from a key 'building:<type>', 'enemy:<type>', 'tech:<node>' or 'fx:<key>'. */
+function artIcon(art, size) {
+  const [kind, key] = art.split(':');
+  if (kind === 'building' || kind === 'enemy') return stageIcon(key, size);
+  if (kind !== 'tech') return goodIcon(key, size);
+  const c = el('canvas', { class: 'icon', width: size * 2, height: size * 2 });
+  c.style.width = `${size}px`;
+  c.style.height = `${size}px`;
+  const ctx = c.getContext('2d');
+  ctx.scale(2, 2);
+  drawTechIcon(ctx, key, size / 2, size / 2, size);
+  return c;
+}
+
 function stageIcon(type, size) {
   if (CONFIG.buildings[type] || !CONFIG.enemies[type]) return iconCanvas(type, size);
   const c = el('canvas', { class: 'icon', width: size * 2, height: size * 2 });
@@ -2022,7 +2036,7 @@ export function createUI(root, handlers) {
    */
   function openMilestone(m, onPick) {
     const card = (o) => el('button', { class: 'modifier-card milestone-card', onclick: () => { closeModal(); onPick(o.id); } },
-      el('span', { class: 'modifier-icon milestone-icon', 'aria-hidden': 'true' }, o.icon),
+      el('span', { class: 'modifier-icon milestone-icon', 'aria-hidden': 'true' }, o.art ? artIcon(o.art, 32) : o.icon),
       el('span', { class: 'modifier-copy' }, el('b', {}, o.name), el('span', { class: 'ms-plus' }, /^\+/.test(o.plus) ? o.plus : `+ ${o.plus}`),
         ...(o.plusNow ?? []).map((s) => el('span', { class: 'ms-now' }, s)),
         el('span', { class: 'ms-minus' }, `− ${o.minus}`),

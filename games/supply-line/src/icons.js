@@ -156,6 +156,17 @@ const FX = {
     ctx.fillStyle = THEME.goods.fireoil; ctx.fill(); line(ctx, s * 0.04);
     ctx.beginPath(); ctx.arc(0, s * 0.16, s * 0.1, 0, TAU); ctx.fillStyle = C.spark; ctx.fill();
   },
+  // POLISH 4 (QA 06.12., milestones): a heart (lives) and a gold coin, drawn like the other effect icons.
+  heart(ctx, s) {
+    ctx.beginPath(); ctx.moveTo(0, s * 0.36);
+    ctx.bezierCurveTo(-s * 0.46, s * 0.04, -s * 0.36, -s * 0.38, 0, -s * 0.16);
+    ctx.bezierCurveTo(s * 0.36, -s * 0.38, s * 0.46, s * 0.04, 0, s * 0.36);
+    ctx.fillStyle = THEME.danger; ctx.fill(); line(ctx, s * 0.04);
+  },
+  coin(ctx, s) {
+    ctx.beginPath(); ctx.arc(0, 0, s * 0.36, 0, TAU); ctx.fillStyle = THEME.gold; ctx.fill(); line(ctx, s * 0.05);
+    ctx.beginPath(); ctx.arc(0, 0, s * 0.22, 0, TAU); ctx.strokeStyle = THEME.brass; ctx.lineWidth = s * 0.06; ctx.stroke();
+  },
   chain(ctx, s) {
     ctx.beginPath(); ctx.moveTo(s * 0.12, -s * 0.4); ctx.lineTo(-s * 0.16, s * 0.04); ctx.lineTo(s * 0.06, s * 0.04); ctx.lineTo(-s * 0.1, s * 0.4);
     ctx.lineTo(s * 0.22, -s * 0.06); ctx.lineTo(0, -s * 0.06); ctx.lineTo(s * 0.18, -s * 0.4); ctx.closePath();

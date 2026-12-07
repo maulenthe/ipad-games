@@ -6,10 +6,6 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
-### 4. Ende-Bühne, Feldzug, Endlos
-- [ ] (QA, 06.12.) **Meilensteine:** Icon „Akkord“ ◒ unlesbar; Karten ungleich hoch. – Icon wie die Baubar-Icons; Text kürzer.
-- [ ] (QA, 06.12.) **Brücken-Weg setzt nur das erste Depot als Vorschau** (Eisgang W7). – Nach dem Bau die nächste Marke als Vorschau.
-
 ### 5. Optik
 - [ ] (Art, 07.12.) **Veteranen-Winkel überstrahlen die Endlos-Basis** (Eisenkessel W19 Zoom 0,8: 20+ Türme mit 3 Winkeln, oberster in Hellmessing – heller als Träger und Güter, gegen A Regel 1). – Unter Zoom 1 nur 1 Winkel mit Rang-Farbe (Messing, Rang 3 Hellmessing), volle Stapel ab Zoom 1.
 - [ ] (QA, 06.12.) **Plakette „I · KOHLENTAL“ im Tutorial ≈ 6 px; Holztisch beim Herauszoomen fast schwarz.** – Mindestgröße in Bildschirm-Pixeln.
@@ -21,6 +17,7 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 - [ ] (QA/Art F, 04.12.) **Effekt-Details:** Leuchtturm-Kegel über den Kartenrand (Clip auf die Welt); Bogenarme schnappen 60 ms, Zündflamme am Flammenwerfer, Säure-Lache, Boss-Auge erlischt zuletzt.
 
 ## Erledigt in der Ernte (06.12., v0.211.3)
+- [x] POLISH 4 (v0.222.4): Weg zurück setzt nach jedem Depot die nächste Marke (`nextGapDepot` in `main.js`, Prüfung `tests/shot-thaw-chain.mjs`: Eisgang W8, 7 Depots mit 7 × ✓); Meilensteine mit Canvas-Icons (`art` in `CONFIG.milestones.pool`) und gleich hohen Karten (`tests/shot-milestone.mjs`).
 - [x] Tutorial-Rest Art H4 (v0.222.3): Lampen blinken nach Schritt 10 (`finale` in `ui.js`), Lernkarte zeigt mit dem Sucher auf den neuen Bau-Knopf (`pointLearn`, Prüfbild `tests/shot-learn-spot.mjs`), Karte ≤ 330 × 190 px (Prüfung `tests/coach-size.mjs`, Deutsch und Englisch).
 - [x] Labor-Lernkarte nach Welle 5 statt 2 (v0.222.2): Karten W3 Veteranen, W4 Ausbau, W5 Labor, W6 Verbund; Kohlental `hpRamp` 1,15 → 1,14 hält `LAB_K` bei 20 ♥ (Messung `BALANCE.md`).
 - [x] Vorschau und Niederlage nennen dieselbe Ursache (v0.222.1): eine Regel `ammoIsCause` in `sim/breach.js` für Endfenster und Vorschau (`forecastAmmoCause`); wenig Leerlauf heißt „✗ Türme zu schwach · Bolzen: nur 10 % der Zeit leer“.
