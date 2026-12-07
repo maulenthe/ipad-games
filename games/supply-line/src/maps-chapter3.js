@@ -48,6 +48,8 @@ export const CHAPTER_3 = {
       // Säule 1 (06.12.): 0.95 → 0.9. The first winter map (new chain F, new air route) was the hardest of chapter III
       // (main bot −6 ♥, finale −5). Now −3 ♥; crossbows without flak still lose 9 ♥ (tests/ladder-margins.mjs).
       hp: 0.9,
+      // v0.237: the map brings its own air waves – its late waves are the plain skeleton (bots: tests/bots-frost.js)
+      late: [null, null, null, null, null, null, null, null, null, null],
       startTech: ['chainB', 'chainF'],
       // Air waves: flyers in tight flocks (one burst hits several), airships (armour 3) from wave 6.
       // Ernte 08.12. („Keine Welle ohne Wahl“, tests/choice-map.mjs): W8 the air (flak), W10 a beetle column instead of
@@ -284,6 +286,8 @@ export const CHAPTER_3 = {
     campaign: {
       // Low: the economy is split in two camps, and the HQ fields run dry (bots: tests/bots-nord.js).
       hp: 0.76, // CEO 05.12.: ranks + Verbund everywhere, 0.7 × 1.086 (bots: from 0.78 the camp bot bleeds)
+      // v0.237: the late waves bring airships over the camp lane (crossbows scratch them – the flak pays)
+      late: [null, [['airship', 5, 2.5, 8]], null, [['airship', 7, 2.2, 8]], null, [['airship', 9, 2, 8]], null, [['airship', 10, 1.8, 8]], null, null],
       startTech: ['chainB', 'chainF'],
       // Flyers (flak), beetles (mortars), saboteurs from wave 9 (they cut the chain between both camps).
       waves: [

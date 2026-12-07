@@ -111,7 +111,7 @@ test('learn card „Neu: Veteranen“ on Kohlental after wave 3 names the config
   }
 });
 
-test('Ausgeschöpft with ranks: the main bot wins with veterans on every rank, in 20–30 minutes', (t) => {
+test('Ausgeschöpft with ranks: the main bot wins with veterans on every rank, in 30–46 minutes', (t) => {
   const r = playBot(MAIN_A, { mapId: ID, rules: 'campaign', spend: true, retire: true, cap: { sawmill: 4 } });
   assert.equal(r.phase, 'won');
   const ranks = [0, 0, 0, 0];
@@ -119,6 +119,6 @@ test('Ausgeschöpft with ranks: the main bot wins with veterans on every rank, i
   assert.ok(ranks[3] >= 1 && ranks[2] + ranks[3] >= 4, `ranks 0/I/II/III: ${ranks.join('/')}`);
   assert.ok(ranks[0] >= 1, 'not every tower becomes a veteran');
   const min = r.time / 60;
-  assert.ok(min >= 20 && min <= 30, `${min.toFixed(1)} min`);
+  assert.ok(min >= 30 && min <= 46, `${min.toFixed(1)} min`);
   t.diagnostic(`Ränge 0/I/II/III: ${ranks.join('/')}, ${r.lives} ♥, ${min.toFixed(1)} min`);
 });

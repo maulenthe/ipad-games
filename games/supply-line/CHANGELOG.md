@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.239.0 – 2026-12-08 · Länger und tiefer: Kapitel II mit 21–24 Wellen, Kapitel III mit 25
+- **Längere Partien:** Jede Karte in Kapitel II hat jetzt 21 bis 24 Wellen (vorher 14 bis 17). Jede Karte in Kapitel III hat 25 Wellen (vorher 15). Eine Partie dauert 30 bis 45 Minuten.
+- **Die späten Wellen verlangen eine zweite Waffe:** Vor dem Boss kommen gemischte Wellen mit Panzerkäfern, Schildträgern, Fliegern und in Kapitel III Luftschiffen. Armbrüste allein verlieren jetzt Salzküste, Vorposten und Frostsee. Mit Mörser, Säure oder Flak hältst du 15 bis 20 ♥.
+- **Mehr Gold für den Ausbau:** In den späten Wellen sammelst du genug Gold für eine zweite und dritte Kette und ihre Ausbaustufen.
+- **Ketten C und D früher:** Die Forschung „Kette C: Brandöl“ kostet 100 statt 160 FP, „Kette D: Spulen“ 140 statt 220 FP. Der Flammenwerfer brennt stärker (8 statt 6 Schaden je Sekunde).
+- **Versiegende Felder halten länger:** Auf Ausgeschöpft und im Nordlager reichen die Felder für die längere Partie.
+
 ## v0.238.0 – 2026-12-08 · Tagesbefehl raus, Absturz behoben
 - **Fehler behoben:** In v0.237.0 brach das Spiel beim Zeichnen der Netz-Wege sofort ab („Etwas ist schiefgelaufen“). Die Karte zeichnet wieder normal.
 - **Kein Tagesbefehl mehr:** Der Knopf „Tagesbefehl“ im Hauptmenü, das Telegramm, die Tafel, Gastkarten und das Teilen von Ergebnis-Codes sind weg (Entscheidung des Gesellschafters). Das Hauptmenü zeigt nur noch Weiterspielen oder Nächste Karte, Kampagne, Einstellungen.

@@ -86,19 +86,19 @@ test('save v29 → v30: every HQ stores gas and shrapnel', () => {
   assert.deepEqual([h.store.gas, h.store.flak, h.incoming.gas, h.incoming.flak], [0, 0, 0, 0]);
 });
 
-test('bots: passive loses; with flak the air holds (≥ 14 ♥, 20–30 min), without flak flyers cost ≥ 6 ♥ more', (t) => {
+test('bots: passive loses; with flak the air holds (≥ 14 ♥, 30–46 min), without flak flyers cost ≥ 6 ♥ more', (t) => {
   const opts = { mapId: ID, rules: 'campaign', spend: true };
   const passive = playBot(PASSIVE_F, opts);
   assert.equal(passive.phase, 'lost');
   const flak = playBot(FLAK_F, opts);
   assert.equal(flak.phase, 'won', `flak: wave ${flak.wave}`);
   assert.ok(flak.lives >= 14, `${flak.lives} lives`);
-  assert.ok(flak.time >= 20 * 60 && flak.time <= 30 * 60, `${(flak.time / 60).toFixed(1)} min`);
+  assert.ok(flak.time >= 30 * 60 && flak.time <= 46 * 60, `${(flak.time / 60).toFixed(1)} min`);
   assert.ok((flak.stats.killsBy.flak ?? 0) >= 30, `flak kills ${flak.stats.killsBy.flak}`);
   assert.ok(flak.buildings.filter((b) => b.type === 'crossbow').length <= 6, 'the main bot keeps the third star');
   const cross = playBot(CROSS_F, opts);
-  assert.equal(cross.phase, 'won', 'crossbows alone still win – the flak is a choice, not a must');
-  assert.ok(flak.lives - cross.lives >= 6, `flak ${flak.lives} ♥ vs crossbows ${cross.lives} ♥`);
+  // v0.237 (25 waves): the late air waves end a match without flak – the second and third chain pay.
+  assert.ok(cross.phase === 'lost' || flak.lives - cross.lives >= 6, `flak ${flak.lives} ♥ vs crossbows ${cross.phase} ${cross.lives} ♥`);
   const easy = playBot(FLAK_F, { ...opts, difficulty: 'easy' });
   assert.equal(easy.phase, 'won');
   t.diagnostic(`Flak ${flak.lives} ♥ ${(flak.time / 60).toFixed(1)} Min. (${flak.stats.killsBy.flak} Abschüsse) · ohne Flak ${cross.lives} ♥ · Leicht ${easy.lives} ♥`);

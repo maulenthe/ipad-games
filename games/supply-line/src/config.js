@@ -7,11 +7,12 @@ import { SWITCHES } from './switches.js';
 import { CHAPTER_2 } from './maps-chapter2.js';
 import { CHAPTER_2B } from './maps-chapter2b.js';
 import { CHAPTER_3 } from './maps-chapter3.js';
+import { longer } from './latewaves.js';
 
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.238.0',
+  version: '0.239.0',
 };
 
 export const CONFIG = {
@@ -696,7 +697,7 @@ export const CONFIG = {
       name: 'Flammenwerfer', short: 'Flamme', size: 1, cost: 75, category: 'tuerme', tech: 'chainC',
       // Cone of fire: hits every ground enemy in the cone and sets it on fire (damage over time).
       tower: {
-        range: 2.3, interval: 0.3, damage: 2, cone: 1.05, burnDps: 6, burnTime: 2,
+        range: 2.3, interval: 0.3, damage: 2, cone: 1.05, burnDps: 8, burnTime: 2,
         ammo: 'fireoil', ammoPerShot: 0.25, ground: true,
       },
       inCap: { fireoil: 12 },
@@ -884,10 +885,10 @@ export const CONFIG = {
     nodes: {
       doubleShift: { branch: 'industrie', name: 'Doppelschicht', cost: 120, requires: [], desc: 'Alle Fabriken arbeiten 25 % schneller.' },
       chainB: { branch: 'industrie', name: 'Kette B: Eisen & Granaten', cost: 100, requires: [], desc: 'Schaltet Erzmine, Zeche, Schmelze, Gießerei und Dampfmörser frei.' },
-      chainC: { branch: 'industrie', name: 'Kette C: Brandöl', cost: 160, requires: ['chainB'], desc: 'Schaltet Ölpumpe, Raffinerie und Flammenwerfer frei.' },
+      chainC: { branch: 'industrie', name: 'Kette C: Brandöl', cost: 100, requires: ['chainB'], desc: 'Schaltet Ölpumpe, Raffinerie und Flammenwerfer frei.' },
       chainE: { branch: 'industrie', name: 'Kette E: Säure', cost: 40, requires: ['chainB'], desc: 'Schaltet Saline, Säurewerk und Säurewerfer frei.' },
       chainF: { branch: 'industrie', name: 'Kette F: Flak', cost: 40, requires: ['chainB'], desc: 'Schaltet Gasbohrung, Flakwerk und Flak frei.' },
-      chainD: { branch: 'industrie', name: 'Kette D: Spulen', cost: 220, requires: ['chainC'], desc: 'Schaltet Kupfermine, Wickelei und Tesla-Spule frei.' },
+      chainD: { branch: 'industrie', name: 'Kette D: Spulen', cost: 140, requires: ['chainC'], desc: 'Schaltet Kupfermine, Wickelei und Tesla-Spule frei.' },
       depot2: { branch: 'logistik', name: 'Depot II', cost: 60, requires: [], desc: 'Baue Depots und HQ auf Stufe II aus: größerer Netzradius, doppelter Durchsatz.' },
       storage: { branch: 'logistik', name: 'Lagerhaus', cost: 80, requires: ['depot2'], desc: 'Das HQ lagert 400 statt 200 je Gut.' },
       depot3: { branch: 'logistik', name: 'Depot III', cost: 150, requires: ['depot2'], desc: 'Baue Depots und HQ auf Stufe III aus: noch mehr Netzradius und Durchsatz.' },
@@ -1262,6 +1263,16 @@ export const CONFIG = {
     order: ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel', 'bergpass', 'salzkueste', 'ausgeschoepft', 'vorposten', 'hafenfestung', 'frostsee', 'eisgang', 'gletscher', 'nordlager', 'polarnacht'],
     // warnShare: the lives star glows orange while fewer than this share of the start lives remain above its limit.
     stars: { lives: 0.75, warnShare: 0.15 },
+    // Gesellschafter 07.12. („länger und tiefer“): chapter II has 21–24 waves, chapter III 25. `waves`: one entry per
+    // late wave before the finale – null or extra groups [type, count, interval, delay] on top of the next skeleton wave
+    // (latewaves.js). hp: HP factor of the last late wave (the factor falls evenly from 1). fields: finite fields hold
+    // (wave ratio × fields) as much. A map may set its own `campaign.late` and `campaign.lateHp`.
+    // Bots (07.12.): chapter II main bots keep 15–18 ♥ in 31–44 min; crossbows alone lose Salzküste (W18) and
+    // Vorposten (W18). Chapter III main bots keep 15–20 ♥ in 34–45 min; Frostsee without flak loses in the finale.
+    late: {
+      c2: { hp: 0.7, fields: 0.85, waves: [null, null, null, null, null, null, null] },
+      c3: { hp: 1, fields: 1.3, waves: [null, [['flyer', 10, 0.4, 6]], null, [['airship', 3, 3, 8]], null, [['flyer', 16, 0.35, 6]], null, [['airship', 4, 3, 8]], null, null] },
+    },
     // QA 2026-12-03: endless mode shows the record as its goal in the top bar (endlessGoal in campaign.js).
     endlessGoal: { base: 'Rekord: Welle {n}', beaten: 'Neuer Rekord: Welle {n}',
       toast: 'Endlos: Die Wellen wachsen weiter. Schlage deinen Rekord: Welle {n}.' },
@@ -1690,6 +1701,20 @@ export const CONFIG = {
     ...CHAPTER_3,
   },
 };
+
+// Late waves (Gesellschafter 07.12., „länger und tiefer“): every map of chapter II and III gets the late waves of its
+// chapter (or its own `campaign.late`) before the finale. Their HP is the skeleton HP times a factor that falls from 1
+// to `lateHp` (hpRamp), so the pressure rises evenly. Finite fields (maps 8 and 14) grow with the match length.
+for (const [maps, late] of [[{ ...CHAPTER_2, ...CHAPTER_2B }, CONFIG.campaign.late.c2], [CHAPTER_3, CONFIG.campaign.late.c3]]) {
+  for (const id in maps) {
+    const c = CONFIG.maps[id].campaign;
+    const n = c.waves.length;
+    c.waves = longer(c.waves, c.late ?? late.waves);
+    c.hpRamp ??= [n - 1, c.waves.length, c.lateHp ?? late.hp];
+    const per = CONFIG.maps[id].deplete;
+    for (const kind in per) per[kind] = Math.round((per[kind] * c.waves.length * late.fields) / n);
+  }
+}
 
 // CEO 2026-12-03 (App Store): the language of this page view. English puts its texts over CONFIG once, here,
 // before any other module reads a text (src/lang/en.js, test lang.test.js).

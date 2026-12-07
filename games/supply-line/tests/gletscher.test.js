@@ -89,7 +89,7 @@ test('view: the glacier is an ice tongue with stable flow arcs and marginal crev
   assert.equal(count(frost), count({ ...frost, slopes: [] }), 'no glacier on Frostsee');
 });
 
-test('bots: passive loses; every way wins (20–30 min), saboteurs cut only the valley; the third star wants one crossing', (t) => {
+test('bots: passive loses; every way wins (30–46 min), saboteurs cut only the valley; the third star wants one crossing', (t) => {
   const opts = { mapId: ID, rules: 'campaign', spend: true };
   assert.equal(playBot(PASSIVE_G, opts).phase, 'lost');
   const n = CONFIG.maps[ID].campaign.challenge.n;
@@ -97,7 +97,7 @@ test('bots: passive loses; every way wins (20–30 min), saboteurs cut only the 
   const ice = playBot(ICE_G, opts);
   assert.equal(ice.phase, 'won', `ice: wave ${ice.wave}`);
   assert.ok(ice.lives >= 10, `${ice.lives} lives`);
-  assert.ok(ice.time >= 20 * 60 && ice.time <= 30 * 60, `${(ice.time / 60).toFixed(1)} min`);
+  assert.ok(ice.time >= 30 * 60 && ice.time <= 46 * 60, `${(ice.time / 60).toFixed(1)} min`);
   assert.ok(!ice.stats.cuts, 'nothing cut over the ice');
   assert.ok(crossings(ice) <= n, 'third star over the ice');
   const valley = playBot(VALLEY_G, opts);

@@ -89,13 +89,13 @@ test('over the ice two depots reach the ore; the thaw breaks that link, the brid
   assert.ok(!net.route(hq.id, iceDepot.id), 'the ice depot lost its way to the HQ');
 });
 
-test('bots: passive loses; the bridge wins (20–30 min); ice only and each bank alone lose after the thaw', (t) => {
+test('bots: passive loses; the bridge wins (30–46 min); ice only and each bank alone lose after the thaw', (t) => {
   const opts = { mapId: ID, rules: 'campaign', spend: true };
   assert.equal(playBot(PASSIVE_P, opts).phase, 'lost');
   const bridge = playBot(BRIDGE_P, opts);
   assert.equal(bridge.phase, 'won', `bridge: wave ${bridge.wave}`);
   assert.ok(bridge.lives >= 10, `${bridge.lives} lives`);
-  assert.ok(bridge.time >= 20 * 60 && bridge.time <= 30 * 60, `${(bridge.time / 60).toFixed(1)} min`);
+  assert.ok(bridge.time >= 30 * 60 && bridge.time <= 46 * 60, `${(bridge.time / 60).toFixed(1)} min`);
   assert.ok(bridge.thawed && bridge.stats.thawLinks >= 1, 'the thaw took a link');
   const ice = playBot(ICE_P, opts);
   assert.equal(ice.phase, 'lost', `ice only: W${ice.wave}`);

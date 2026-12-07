@@ -31,9 +31,9 @@ test('three fronts: every route has its own gate, the wave preview names three f
   assert.deepEqual([0, 1, 2].map((r) => exitRoute(map, r)), [0, 1, 2]);
   assert.equal(map.piers.length, 3);
   assert.equal(CONFIG.maps[ID].gateNames.length, 3);
-  // 15 waves, three of them with bosses.
+  // 22 waves, three of them with bosses.
   const waves = CONFIG.maps[ID].campaign.waves;
-  assert.equal(waves.length, 15);
+  assert.equal(waves.length, 22);
   assert.equal(waves.filter((w) => w.add?.some(([type]) => CONFIG.enemies[type].boss)).length, 3);
 });
 
@@ -61,7 +61,7 @@ test('other maps: leaks are counted, but no challenge breaks from them', () => {
   assert.equal(s.challenge?.broken ?? false, false);
 });
 
-test('Hafenfestung balance: passive, one front and a thin south lose; all fronts win in 20–30 min', (t) => {
+test('Hafenfestung balance: passive, one front and a thin south lose; all fronts win in 30–46 min', (t) => {
   const opts = { mapId: ID, rules: 'campaign', spend: true };
   const passive = playBot(PASSIVE_H, { mapId: ID, rules: 'campaign' });
   assert.equal(passive.phase, 'lost');
@@ -75,7 +75,7 @@ test('Hafenfestung balance: passive, one front and a thin south lose; all fronts
   assert.equal(all.phase, 'won', `all fronts: wave ${all.wave}`);
   assert.ok(all.lives >= 15, `${all.lives} lives`);
   const min = all.time / 60;
-  assert.ok(min >= 20 && min <= 30, `${min.toFixed(1)} min`);
+  assert.ok(min >= 30 && min <= 46, `${min.toFixed(1)} min`);
   const easy = playBot(ALL_H, { ...opts, difficulty: 'easy' });
   assert.equal(easy.phase, 'won', 'Leicht holds too');
   // The south first, chain B and a mortar on every front: no gate loses more than 2 ♥.

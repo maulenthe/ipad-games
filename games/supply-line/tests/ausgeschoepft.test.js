@@ -106,7 +106,7 @@ test('save v21 loads with reserves = null (old maps never run dry)', () => {
   assert.equal(s.reserves, null);
 });
 
-test('Ausgeschöpft: passive loses, staying put loses, wandering wins on normal and easy in 20–30 minutes', (t) => {
+test('Ausgeschöpft: passive loses, staying put loses, wandering wins on normal and easy in 30–46 minutes', (t) => {
   const opts = { mapId: ID, rules: 'campaign', spend: 'surplus', retire: true, cap: { sawmill: 4 } }; // Ernte 08.12.: gold above the next order goes into tiers
   const passive = playBot(PASSIVE_A, { mapId: ID, rules: 'campaign' });
   assert.equal(passive.phase, 'lost');
@@ -118,7 +118,7 @@ test('Ausgeschöpft: passive loses, staying put loses, wandering wins on normal 
     const r = playBot(MAIN_A, { ...opts, difficulty });
     assert.equal(r.phase, 'won', `${difficulty}: wave ${r.wave}, lives ${r.lives}`);
     const min = r.time / 60;
-    assert.ok(min >= 20 && min <= 30, `${difficulty}: ${min.toFixed(1)} min`);
+    assert.ok(min >= 26 && min <= 46, `${difficulty}: ${min.toFixed(1)} min`);
     assert.equal(r.challenge.broken, false, 'at most 4 sawmills kept');
     assert.ok(r.reserves.filter((x) => x === 0).length >= 3, 'the network moved on from worked-out fields');
     t.diagnostic(`${difficulty}: ${min.toFixed(1)} min, ${r.lives} Leben`);

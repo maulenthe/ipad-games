@@ -118,7 +118,7 @@ test('learn card „Neu: Verbund“ (Kohlental, after the tutorial) names the co
   }
 });
 
-test('map 8 with bonds: the main bot still wins in 20–30 minutes and builds at least one bond', () => {
+test('map 8 with bonds: the main bot still wins in 30–46 minutes and builds at least one bond', () => {
   let bonded = 0;
   const r = playBot(MAIN_A, {
     mapId: ID, rules: 'campaign', spend: true, retire: true, cap: { sawmill: 4 },

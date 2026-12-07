@@ -39,7 +39,7 @@ export const CHAPTER_2B = {
     wonTip: 'Das Tal ist ausgeschöpft, aber es hält. Dein Netz ist mit dem Nachschub gewandert.',
     campaign: {
       // Säule 1, Leiter (06.12.): 1.0 → 0.97. Map 8 was the tightest of chapter II (main bot loses at enemy HP × 1.05).
-      hp: 0.97,
+      hp: 0.93, // v0.237 (22 waves, fields × 1.25): was 0.97
       startTech: ['chainB'],
       waves: [
         // SL-052 probe „Störsender“ from wave 10: carriers near it stand still (sim/jammer.js).

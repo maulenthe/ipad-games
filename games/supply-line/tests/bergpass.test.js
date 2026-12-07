@@ -22,7 +22,7 @@ test('Bergpass follows Eisenkessel and opens after a victory', () => {
   step(state, 1 / CONFIG.sim.tickRate);
   assert.equal(state.learned.pass, true);
 });
-test('Bergpass: passive loses; the active bot wins on normal and easy in 20–30 minutes', (t) => {
+test('Bergpass: passive loses; the active bot wins on normal and easy in 30–46 minutes', (t) => {
   const passive = playBot(PASSIVE, { mapId: ID, rules: 'campaign' });
   assert.equal(passive.phase, 'lost');
   t.diagnostic(`Passiv: Welle ${passive.wave}, ${passive.lives} Leben`);
@@ -30,7 +30,7 @@ test('Bergpass: passive loses; the active bot wins on normal and easy in 20–30
     const result = playBot(LAB_K, { mapId: ID, rules: 'campaign', spend: true, difficulty });
     assert.equal(result.phase, 'won', `${difficulty}: wave ${result.wave}, lives ${result.lives}`);
     if (difficulty === 'normal') assert.ok(result.lives <= 18, `difficulty: ${result.lives} lives`);
-    assert.ok(result.time / 60 >= 20 && result.time / 60 <= 30, `${difficulty}: ${result.time / 60} min`);
+    assert.ok(result.time / 60 >= 30 && result.time / 60 <= 46, `${difficulty}: ${result.time / 60} min`);
     t.diagnostic(`${difficulty}: ${Math.round(result.time)} s, ${result.lives} Leben`);
   }
 });

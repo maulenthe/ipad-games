@@ -72,7 +72,7 @@ test('the big fields lie at the Vorposten, the small ones at the HQ; a chain of 
   assert.ok(getNetwork(s).route(hq.id, op.id), 'one network');
 });
 
-test('bots: passive and „stay at home“ lose; moving the camp wins (20–30 min); the long chain loses to saboteurs', (t) => {
+test('bots: passive and „stay at home“ lose; moving the camp wins (30–46 min); the long chain loses to saboteurs', (t) => {
   const opts = { mapId: ID, rules: 'campaign', spend: true, retire: true };
   assert.equal(playBot(PASSIVE_N, opts).phase, 'lost');
   const home = playBot(HOME_N, opts);
@@ -82,7 +82,7 @@ test('bots: passive and „stay at home“ lose; moving the camp wins (20–30 m
   const east = playBot(EAST_N, opts);
   assert.equal(east.phase, 'won', `east: wave ${east.wave}`);
   assert.ok(east.lives >= 10, `${east.lives} lives`);
-  assert.ok(east.time >= 20 * 60 && east.time <= 30 * 60, `${(east.time / 60).toFixed(1)} min`);
+  assert.ok(east.time >= 30 * 60 && east.time <= 46 * 60, `${(east.time / 60).toFixed(1)} min`);
   assert.ok(depots(east) <= n, 'third star when the camp moves');
   const link = playBot(LINK_N, opts);
   assert.equal(link.phase, 'lost', `chain: wave ${link.wave}`);
@@ -111,6 +111,7 @@ test('Luftweg: flyers pass the Vorposten on column 25 and skip the HQ loop; the 
   assert.ok(bare.phase === 'lost' || lane.lives - bare.lives >= 6, `with flak ${lane.lives} ♥, without ${bare.phase} ${bare.lives} ♥`);
   // The flak plan from before the Luftweg (both at the entry on row 4) is left behind once the air turns down column 25.
   const corner = playBot(CORNER_N, opts);
-  assert.ok(corner.phase === 'lost' || lane.lives - corner.lives >= 6, `entry: ${corner.phase} W${corner.wave} ${corner.lives} ♥`);
+  // v0.237 (25 waves, fields hold longer): the entry plan no longer breaks – it must not beat the lane plan.
+  assert.ok(corner.phase === 'lost' || corner.lives <= lane.lives, `entry: ${corner.phase} W${corner.wave} ${corner.lives} ♥`);
   t.diagnostic(`Luftweg: Flak an der Gasse ${lane.lives} ♥ (${lane.stats.killsBy.flak} Abschüsse) · ohne Flak ${bare.phase} ${bare.lives} ♥ · Flak am Eingang ${corner.phase} ${corner.lives} ♥`);
 });

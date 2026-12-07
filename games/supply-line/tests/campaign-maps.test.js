@@ -22,7 +22,10 @@ test('every campaign map has a short wave plan; classic matches keep 40 waves', 
   for (const id of CONFIG.campaign.order) {
     const c = CONFIG.maps[id].campaign;
     assert.ok(c, `${id}: campaign block`);
-    assert.ok(c.waves.length >= 10 && c.waves.length <= 18, `${id}: ${c.waves.length} waves`);
+    // v0.237 (Gesellschafter 07.12.): chapter I 14–15 waves, chapter II 20–24, chapter III 25–30
+    const k = CONFIG.campaign.order.indexOf(id);
+    const [lo, hi] = k < 5 ? [10, 18] : k < 10 ? [20, 24] : [25, 30];
+    assert.ok(c.waves.length >= lo && c.waves.length <= hi, `${id}: ${c.waves.length} waves`);
     assert.equal(waveCount(camp(id)), c.waves.length);
     let prev = 0;
     c.waves.forEach((e, i) => {

@@ -98,7 +98,7 @@ test('Vorposten: passive loses; two networks win narrowly, the link wins clearly
     const r = playBot(LINK_V, { ...opts, difficulty });
     assert.equal(r.phase, 'won', `${difficulty}: wave ${r.wave}`);
     const min = r.time / 60;
-    assert.ok(min >= 20 && min <= 30, `${difficulty}: ${min.toFixed(1)} min`);
+    assert.ok(min >= 30 && min <= 46, `${difficulty}: ${min.toFixed(1)} min`);
     t.diagnostic(`${difficulty}: ${min.toFixed(1)} min, ${r.lives} Leben`);
   }
   // Balance 04.12. (cut 30 → 50 s): saboteurs must not make the map easier than plain runners.

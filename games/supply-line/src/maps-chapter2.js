@@ -24,6 +24,7 @@ export const CHAPTER_2 = {
     wonTip: 'Der Bergpass hält. Deine Träger haben sich den Weg verdient.',
     campaign: {
       hp: 1.12, // CEO 05.12.: ranks + Verbund everywhere, 1.0 × 1.12 (bot measurement)
+      lateHp: 0.55, // v0.237: the first map of the chapter stays a crossbow map – its late waves grow in number, not in HP
       // Ernte 08.12. („Keine Welle ohne Wahl“, tests/choice-map.mjs): W6 a swarm mass (more crossbows), W9 a beetle column
       // (tiers: „Durchschlag“), W12 a flyer flock (crossbows where the flyers pass). Nothing new built costs 4–6 ♥.
       waves: [1, 2, 3, 4, 5, { wave: 6, add: [['swarm', 24, 0.15, 8]] }, 7, { wave: 8, add: [['beetle', 2, 2.4, 6]] },

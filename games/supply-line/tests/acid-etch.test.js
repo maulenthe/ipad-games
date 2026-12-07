@@ -41,7 +41,7 @@ test('the Salzküste learn card names the armour the acid eats (DE and EN)', () 
   assert.match(CHAPTER_2_EN.salzkueste.campaign.learn[0].tip, new RegExp(`${n} less armour`));
 });
 
-test('Salzküste rewards the acid sprayer in front of crossbows: +3 ♥ with the probe, main bot still wins', async () => {
+test('Salzküste rewards the acid sprayer in front of crossbows: +3 ♥ with the probe, at least as good as crossbows alone', async () => {
   const plan = ACID_S;
   const opts = { mapId: 'salzkueste', rules: 'campaign', difficulty: 'normal', spend: true };
   const map = CONFIG.maps.salzkueste;
@@ -54,8 +54,9 @@ test('Salzküste rewards the acid sprayer in front of crossbows: +3 ♥ with the
   // at that cap, so: +3 ♥, or all lives and still +2 ♥.
   const all = withEtch.lives >= (await import('../src/sim/difficulty.js')).level('normal').lives;
   assert.ok(withEtch.lives >= without.lives + (all ? 2 : 3), `with ${withEtch.lives} ♥, without ${without.lives} ♥`);
+  // v0.237 (24 waves): crossbows alone no longer hold the late waves – the second chain does at least as well.
   const main = playBot(LAB_K, opts);
-  assert.equal(main.phase, 'won', 'main bot (no acid) still wins');
+  assert.ok(main.phase === 'lost' || withEtch.lives >= main.lives, `acid ${withEtch.lives} ♥, crossbows only ${main.phase} ${main.lives} ♥`);
   assert.equal(playBot(PASSIVE, { mapId: 'salzkueste', rules: 'campaign', difficulty: 'easy' }).phase, 'lost');
 });
 
