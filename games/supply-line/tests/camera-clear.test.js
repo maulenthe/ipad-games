@@ -66,3 +66,26 @@ test('clearView: a map with named rows only zooms out', () => {
   const v = clearView(cam, start, path, hq, HUD, board, opts(0.6, true));
   assert.ok(v.zoom <= 0.6 + 1e-9);
 });
+
+test('POLISH 2 „Kamera zeigt Schwarz“: panning shows at most `edge` of table beside the board', async () => {
+  const { clampCamera, createCamera, setViewport, worldToScreen: w2s } = await import('../src/engine/camera.js');
+  const c = createCamera({ x: 0, y: 0, zoom: 1, bounds: { minX: 0, minY: 0, maxX: board.w, maxY: board.h } });
+  Object.assign(c, { edge: 72, top: 68, bottom: 656 });
+  setViewport(c, 1180, 820);
+  // Dragged into the top left corner: the board edge stays at most 72 px from the screen edge and the top bar.
+  const tl = w2s(c, 0, 0);
+  assert.ok(tl.x <= 72 + 1e-6 && tl.x >= 0, `left edge at ${tl.x}`);
+  assert.ok(tl.y <= 68 + 72 + 1e-6 && tl.y >= 68 - 1e-6, `top edge at ${tl.y}`);
+  // Bottom right: the board bottom ends at most 72 px above the build bar.
+  c.x = board.w * 2; c.y = board.h * 2; clampCamera(c);
+  const br = w2s(c, board.w, board.h);
+  assert.ok(br.x >= 1180 - 72 - 1e-6, `right edge at ${br.x}`);
+  assert.ok(br.y >= 656 - 72 - 1e-6, `bottom edge at ${br.y}`);
+  // Zoomed out below the board size: the board stays centred.
+  c.zoom = 0.45; c.x = 0; clampCamera(c);
+  assert.equal(c.x, board.w / 2);
+  // Without an edge (old saves of the camera, tests): the plain centre bounds hold.
+  const plain = createCamera({ x: -50, y: -50, bounds: { minX: 0, minY: 0, maxX: 10, maxY: 10 } });
+  clampCamera(plain);
+  assert.deepEqual([plain.x, plain.y], [0, 0]);
+});

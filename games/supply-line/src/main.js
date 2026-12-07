@@ -216,6 +216,10 @@ function resetCamera() {
   // The last guard: the zoom limit may leave the band taller than the free area – the map top still wins.
   cam.y = belowBar({ x: cam.x, y: cam.y, zoom: cam.zoom }, cam.viewH, top).y;
   cam.bounds = { minX: 0, minY: 0, maxX: state.world.cols * T, maxY: state.world.rows * T };
+  // POLISH 2 „Kamera zeigt Schwarz“: panning and glides show at most edgeTiles of table beside the board.
+  cam.edge = CONFIG.camera.edgeTiles * T;
+  cam.top = top;
+  cam.bottom = Math.min(barTop, cam.viewH);
   setViewport(cam, cam.viewW, cam.viewH);
 }
 
@@ -494,7 +498,7 @@ function driftCamera(t) {
   cam.zoom = M.zoom;
   cam.x = (hq.col + 1) * T - (cam.viewW * 0.22) / cam.zoom + Math.sin(t * M.drift.speed) * M.drift.tilesX * T;
   cam.y = (hq.row + 1) * T + Math.sin(t * M.drift.speed * 1.7) * M.drift.tilesY * T;
-  clampCamera(cam);
+  clampCamera(cam, true); // the HQ stays right of the menu buttons, also near the board edge
 }
 
 // Art 2026-12-01: without a running match the main menu shows a fixed showcase network (src/sim/showcase.js).

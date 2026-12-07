@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.218.2 – 2026-12-07 · Kein Schwarz neben der Platte
+- **Die Kamera bleibt auf der Karte:** Beim Ziehen, beim Zoomen und bei „Vordersten zeigen“ siehst du neben dem Kartenrand höchstens 1,5 Felder Tisch. Vorher war am Kartenrand bis zu einem Drittel des Bildschirms schwarz. Ist die Karte kleiner als der Bildschirm (weit herausgezoomt), steht sie in der Mitte.
+
 ## v0.218.1 – 2026-12-07 · Der Tagesbefehl passt aufs Blatt
 - **„Zurück“ ist im Tagesbefehl immer zu sehen:** Auf 1180 × 820 lag der Knopf unter dem Fensterrand, das Fenster musste scrollen. Das Telegramm ist jetzt breiter, die kleinen Knöpfe („Ergebnis eines Mitspielers prüfen“, „Zurück“) stehen nebeneinander.
 - **Der Preis des Gegenmittels steht in einer eigenen Zeile:** „Mörser braucht Erz + Kohle, ≈ 280 Gold · spare ab Welle 3“ klebt nicht mehr am „STOP“ der Warnung.

@@ -40,11 +40,35 @@ export function zoomAt(cam, sx, sy, factor) {
   clampCamera(cam);
 }
 
-export function clampCamera(cam) {
+export function clampCamera(cam, loose = false) {
   if (!cam.bounds) return;
   const { minX, minY, maxX, maxY } = cam.bounds;
-  cam.x = Math.max(minX, Math.min(maxX, cam.x));
-  cam.y = Math.max(minY, Math.min(maxY, cam.y));
+  if (cam.edge == null || loose) { // loose: only the centre stays on the board (main-menu drift)
+    cam.x = Math.max(minX, Math.min(maxX, cam.x));
+    cam.y = Math.max(minY, Math.min(maxY, cam.y));
+    return;
+  }
+  // POLISH 2 „Kamera zeigt Schwarz“ (Art B5.4): at most cam.edge world px of table beside the board.
+  const r = panRange(cam, cam.zoom, maxX - minX, maxY - minY, cam.edge, cam.top ?? 0, cam.bottom ?? cam.viewH);
+  cam.x = minX + Math.max(r.x0, Math.min(r.x1, cam.x - minX));
+  cam.y = minY + Math.max(r.y0, Math.min(r.y1, cam.y - minY));
+}
+
+/**
+ * POLISH 2 „Kamera zeigt Schwarz“ (QA 04.–05.12., Art B5.4): camera centres { x0, x1, y0, y1 } at `zoom` for a
+ * board of w × h world px that show at most `edge` world px of table beside it. Above the map the table counts from
+ * the top bar (screen y `top`), below it from the build bar (screen y `bottom`): the HUD covers the rest. A board
+ * narrower (or lower) than that space stays centred in it.
+ */
+export function panRange(cam, zoom, w, h, edge, top = 0, bottom = cam.viewH) {
+  const halfW = cam.viewW / 2 / zoom;
+  let x0 = halfW - edge;
+  let x1 = w - halfW + edge;
+  if (x0 > x1) x0 = x1 = w / 2;
+  let y0 = (cam.viewH / 2 - top) / zoom - edge; // the map top at most `edge` below the top bar
+  let y1 = h - (bottom - cam.viewH / 2) / zoom + edge; // the map bottom at most `edge` above the build bar
+  if (y0 > y1) y0 = y1 = (y0 + y1) / 2;
+  return { x0, x1, y0, y1 };
 }
 
 /** Apply the camera transform to a 2D context (call after resetting the transform). */
@@ -195,14 +219,8 @@ export function clearView(cam, view, pts, hq, covers, map, o) {
  * `bottom` and down). A map narrower (or lower) than the screen stays centred (or under the bar).
  */
 export function viewRange(cam, zoom, w, h, top, edge, bottom = cam.viewH) {
-  const halfW = cam.viewW / 2 / zoom;
-  const halfH = cam.viewH / 2 / zoom;
-  let x0 = halfW - edge;
-  let x1 = w - halfW + edge;
-  if (x0 > x1) x0 = x1 = w / 2;
+  const r = panRange(cam, zoom, w, h, edge, top, bottom);
   const yTop = (cam.viewH / 2 - top) / zoom; // cam.y at which the map top meets the top bar
-  let y0 = yTop - edge;
-  let y1 = Math.min(yTop, h - halfH + edge + (cam.viewH - bottom) / zoom); // table under the build bar is hidden anyway
-  if (y0 > y1) y0 = y1 = Math.min(yTop, (yTop + h - halfH) / 2);
-  return { x0, x1, y0, y1 };
+  const y1 = Math.min(yTop, r.y1);
+  return { ...r, y0: Math.min(r.y0, y1), y1 };
 }
