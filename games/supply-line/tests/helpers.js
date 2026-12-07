@@ -7,6 +7,7 @@ import { buildingAt } from '../src/sim/buildings.js';
 import { checkTowerUpgrade, nextTier, upgradeValue, tiersOf } from '../src/sim/towers.js';
 import { checkDepotUpgrade, nextDepotStage, techAllowed, techCost } from '../src/sim/tech.js';
 import { learnBlock } from '../src/sim/learn.js';
+import { modMul } from '../src/sim/modifiers.js';
 import { buildCost } from '../src/sim/talents.js';
 import { upgradeBalance } from '../src/sim/supply.js';
 import { grow as growStep, starving } from './grow.js';
@@ -27,7 +28,7 @@ export function run(state, seconds) {
  */
 // SL-055 (map 8, finite fields): retire – tear down worked-out extractors (once per second);
 // cap – { type: n }: a build order of that type waits while n of them stand (a player who keeps the challenge).
-export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend = false, mapId = 'kohlental', difficulty = 'normal', rules = 'classic', onWave = null, talents = null, modifiers = [], endless = false, retire = false, cap = null, supply = null, tierCap = null, milestone = null, deep = null, grow = false, each = null } = {}) {
+export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend = false, mapId = 'kohlental', difficulty = 'normal', rules = 'classic', onWave = null, talents = null, modifiers = [], endless = false, retire = false, cap = null, supply = null, tierCap = null, milestone = null, deep = null, grow = false, each = null, keepLab = false } = {}) {
   const s = createState(seed, mapId, difficulty, rules, talents, modifiers);
   // SLC-022: supply = [from, stars] – the start delivery of a won neighbour map (campaign only).
   if (supply && !applyAction(s, { type: 'supply', from: supply[0], stars: supply[1] }).ok) throw new Error(`Lieferung abgelehnt: ${supply}`);
@@ -36,6 +37,12 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
   let next = 0;
   const pending = [];
   let steering = false;
+  // Balance 07.12. (daily „Ohne Forschung“): without research the bot skips what it would wait for forever –
+  // the lab, research nodes, buildings and tiers behind research, depot stages – and later orders on those fields.
+  // keepLab: builds the lab anyway (a consumer at the end of the line changes the flow; daily-bench takes the better run).
+  const noLab = modMul(s, 'research') === 0;
+  const skipped = new Set();
+  const skip = (o) => { if (o[0] !== 'upgrade' && o[0] !== 'target' && o[0] !== 'upgradeDepot' && o[0] !== 'research') skipped.add(`${o[1]},${o[2]}`); };
   const maxTicks = Math.round(maxSeconds / DT);
   for (let i = 0; i < maxTicks && !isOver(s); i++) {
     while (pending.length && !techAllowed(s, pending[0])) pending.shift(); // a node this match does not offer
@@ -45,6 +52,7 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
     }
     while (next < orders.length) {
       const [building, col, row] = orders[next];
+      if (noLab && ((building === 'lab' && !keepLab) || building === 'research' || skipped.has(`${col},${row}`))) { skip(orders[next]); next++; continue; }
       if (building === 'steerIron') {
         // ['steerIron']: from now on Vorrang to the flak works before air waves, else to the foundry (Frostsee probe)
         steering = true;
@@ -65,6 +73,7 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
         const check = checkTowerUpgrade(s, b, path);
         if (!check.ok && (check.rule === 'gold' || check.rule === 'tech' || check.rule === 'learn' || check.rule === 'wave')) break;
         if (!check.ok && check.rule === 'max') { next++; continue; } // a tier this match does not have (campaign: tier 3)
+        if (!check.ok && check.rule === 'tech' && noLab) { next++; continue; }
         const r = applyAction(s, { type: 'upgradeTower', id: b.id, path });
         if (!r.ok) throw new Error(`Bot-Ausbau fehlgeschlagen @${col},${row}: ${r.reason}`);
         next++;
@@ -82,6 +91,7 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
         // ['upgradeDepot', col, row]: waits for gold and research.
         const b = buildingAt(s, col, row);
         const check = checkDepotUpgrade(s, b);
+        if (!check.ok && noLab && (check.rule === 'max' || check.rule === 'tech')) { next++; continue; }
         if (!check.ok) break;
         applyAction(s, { type: 'upgradeDepot', id: b.id });
         next++;
@@ -90,10 +100,12 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
       if (learnBlock(s, building)) break; // SL-022: wait until the stage opens
       if (cap?.[building] != null && s.buildings.filter((b) => b.type === building).length >= cap[building]) break;
       const need = CONFIG.buildings[building].tech;
+      if (need && !s.tech[need] && noLab) { skip(orders[next]); next++; continue; }
       if (need && !s.tech[need]) break; // wait for the research
       if (s.gold < buildCost(s, building)) break;
       const r = applyAction(s, { type: 'build', building, col, row });
       if (!r.ok && Object.keys(s.cuts ?? {}).length) break; // SL-052: a saboteur cut the network – wait until it works again
+      if (!r.ok && noLab) { skip(orders[next]); next++; continue; } // its network stood behind research (e.g. a depot it skipped)
       if (!r.ok) throw new Error(`Bot-Bau fehlgeschlagen: ${building} @${col},${row}: ${r.reason}`);
       next++;
     }

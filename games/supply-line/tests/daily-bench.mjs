@@ -17,7 +17,16 @@ const HARD = 2; // waves with the most lives lost that the telegram names
 export function benchRun(mapId, difficulty, modifier) {
   const row = ROWS.find((r) => r[0] === mapId);
   if (!row) throw new Error(`Kein Hauptbot für ${mapId}`);
-  const s = playBot(row[2], { ...row[3], difficulty, modifiers: [modifier] });
+  const play = (keepLab) => playBot(row[2], { ...row[3], difficulty, modifiers: [modifier], keepLab });
+  let s = play(false);
+  // Balance 07.12.: without research the bot skips what research would open; with or without the (useless) lab
+  // the flow differs – the Werkmeister plays the better of both, like a player who tries twice.
+  if (modifier === 'noResearch') {
+    const other = play(true);
+    const rank = (x) => [x.phase === 'won' ? 1 : 0, x.phase === 'won' ? x.lives : 0, x.wave];
+    const [a, b] = [rank(other), rank(s)];
+    if (a[0] > b[0] || (a[0] === b[0] && (a[1] > b[1] || (a[1] === b[1] && a[2] > b[2])))) s = other;
+  }
   const won = s.phase === 'won';
   const start = level(difficulty).lives;
   const lost = [];

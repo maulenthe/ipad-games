@@ -3,48 +3,48 @@
 // lives 0 = lost in that wave. Hard waves: the (at most 2) waves that cost the bot the most lives.
 export const BENCH = {
   kohlental: {
-    normal: { fastEnemies: [14,18,2,[10]], costlyDepots: [14,18,2,[10]], scarceResources: [14,10,1,[14]], toughBosses: [14,15,2,[14]], noResearch: [14,0,0,[10,14]], shortBuild: [14,20,2,[]] },
-    iron: { fastEnemies: [14,8,2,[10]], costlyDepots: [14,8,2,[10]], scarceResources: [14,0,0,[14]], toughBosses: [14,5,1,[14]], noResearch: [12,0,0,[10,12]], shortBuild: [14,10,2,[]] },
+    normal: { fastEnemies: [14,18,2,[10]], costlyDepots: [14,18,2,[10]], scarceResources: [14,10,1,[14]], toughBosses: [14,15,2,[14]], noResearch: [14,4,1,[10,14]], shortBuild: [14,20,2,[]] },
+    iron: { fastEnemies: [14,8,2,[10]], costlyDepots: [14,8,2,[10]], scarceResources: [14,0,0,[14]], toughBosses: [14,5,1,[14]], noResearch: [14,0,0,[10,14]], shortBuild: [14,10,2,[]] },
   },
   messingkueste: {
-    normal: { fastEnemies: [15,6,1,[12,13]], costlyDepots: [15,15,2,[12,13]], scarceResources: [15,18,2,[13]], toughBosses: [15,18,2,[13]], noResearch: [12,0,0,[12]], shortBuild: [15,17,2,[12,13]] },
-    iron: { fastEnemies: [13,0,0,[12,13]], costlyDepots: [15,5,1,[12,13]], scarceResources: [15,8,2,[13]], toughBosses: [15,8,2,[13]], noResearch: [12,0,0,[12]], shortBuild: [15,7,1,[12,13]] },
+    normal: { fastEnemies: [15,6,1,[12,13]], costlyDepots: [15,15,2,[12,13]], scarceResources: [15,18,2,[13]], toughBosses: [15,18,2,[13]], noResearch: [14,0,0,[10,13]], shortBuild: [15,17,2,[12,13]] },
+    iron: { fastEnemies: [13,0,0,[12,13]], costlyDepots: [15,5,1,[12,13]], scarceResources: [15,8,2,[13]], toughBosses: [15,8,2,[13]], noResearch: [13,0,0,[10,13]], shortBuild: [15,7,1,[12,13]] },
   },
   kupferschlucht: {
     normal: { fastEnemies: [15,14,1,[6,7]], costlyDepots: [15,18,2,[7,10]], scarceResources: [15,19,2,[7]], toughBosses: [15,18,2,[7,10]], noResearch: [15,18,2,[7,10]], shortBuild: [15,19,2,[7]] },
     iron: { fastEnemies: [15,4,1,[6,7]], costlyDepots: [15,8,2,[7,10]], scarceResources: [15,9,2,[7]], toughBosses: [15,8,2,[7,10]], noResearch: [15,8,2,[7,10]], shortBuild: [15,9,2,[7]] },
   },
   rostfluss: {
-    normal: { fastEnemies: [15,15,2,[7,10]], costlyDepots: [15,19,2,[7]], scarceResources: [15,17,2,[7,10]], toughBosses: [15,17,2,[7,10]], noResearch: [15,17,2,[7,10]], shortBuild: [15,17,2,[7,10]] },
-    iron: { fastEnemies: [15,5,1,[7,10]], costlyDepots: [15,9,2,[7]], scarceResources: [15,7,1,[7,10]], toughBosses: [15,7,1,[7,10]], noResearch: [15,7,1,[7,10]], shortBuild: [15,7,1,[7,10]] },
+    normal: { fastEnemies: [15,15,2,[7,10]], costlyDepots: [15,19,2,[7]], scarceResources: [15,17,2,[7,10]], toughBosses: [15,17,2,[7,10]], noResearch: [15,19,2,[7]], shortBuild: [15,17,2,[7,10]] },
+    iron: { fastEnemies: [15,5,1,[7,10]], costlyDepots: [15,9,2,[7]], scarceResources: [15,7,1,[7,10]], toughBosses: [15,7,1,[7,10]], noResearch: [15,9,2,[7]], shortBuild: [15,7,1,[7,10]] },
   },
   eisenkessel: {
-    normal: { fastEnemies: [15,12,1,[4,14]], costlyDepots: [15,16,2,[4,12]], scarceResources: [15,5,1,[4,14]], toughBosses: [15,6,1,[4,15]], noResearch: [14,0,0,[12,14]], shortBuild: [15,2,1,[4,14]] },
-    iron: { fastEnemies: [15,2,1,[4,14]], costlyDepots: [15,6,1,[4,12]], scarceResources: [14,0,0,[4,14]], toughBosses: [15,0,0,[4,15]], noResearch: [13,0,0,[4,12]], shortBuild: [14,0,0,[4,14]] },
+    normal: { fastEnemies: [15,12,1,[4,14]], costlyDepots: [15,16,2,[4,12]], scarceResources: [15,5,1,[4,14]], toughBosses: [15,6,1,[4,15]], noResearch: [15,11,1,[13,14]], shortBuild: [15,2,1,[4,14]] },
+    iron: { fastEnemies: [15,2,1,[4,14]], costlyDepots: [15,6,1,[4,12]], scarceResources: [14,0,0,[4,14]], toughBosses: [15,0,0,[4,15]], noResearch: [15,1,1,[13,14]], shortBuild: [14,0,0,[4,14]] },
   },
   bergpass: {
     normal: { fastEnemies: [14,12,1,[10,14]], costlyDepots: [14,16,2,[10]], scarceResources: [14,3,1,[10,14]], toughBosses: [14,13,1,[10,14]], noResearch: [14,0,0,[10,12]], shortBuild: [14,16,2,[10,14]] },
-    iron: { fastEnemies: [14,2,1,[10,14]], costlyDepots: [14,6,1,[10]], scarceResources: [14,0,0,[10,14]], toughBosses: [14,3,1,[10,14]], noResearch: [10,0,0,[8,10]], shortBuild: [14,6,1,[10,14]] },
+    iron: { fastEnemies: [14,2,1,[10,14]], costlyDepots: [14,6,1,[10]], scarceResources: [14,0,0,[10,14]], toughBosses: [14,3,1,[10,14]], noResearch: [10,0,0,[10]], shortBuild: [14,6,1,[10,14]] },
   },
   salzkueste: {
-    normal: { fastEnemies: [17,16,2,[12]], costlyDepots: [17,10,1,[12]], scarceResources: [15,0,0,[12,15]], toughBosses: [17,15,2,[17]], noResearch: [12,0,0,[12]], shortBuild: [17,6,1,[12,15]] },
+    normal: { fastEnemies: [17,16,2,[12]], costlyDepots: [17,10,1,[12]], scarceResources: [15,0,0,[12,15]], toughBosses: [17,15,2,[17]], noResearch: [15,0,0,[12,14]], shortBuild: [17,6,1,[12,15]] },
     iron: { fastEnemies: [17,6,1,[12]], costlyDepots: [12,0,0,[12]], scarceResources: [12,0,0,[11,12]], toughBosses: [17,5,1,[17]], noResearch: [12,0,0,[12]], shortBuild: [15,0,0,[12,15]] },
   },
   ausgeschoepft: {
-    normal: { fastEnemies: [15,16,3,[4,10]], costlyDepots: [12,0,0,[10,12]], scarceResources: [15,17,3,[4,10]], toughBosses: [15,8,2,[4,15]], noResearch: [12,0,0,[10,12]], shortBuild: [15,18,3,[4,10]] },
-    iron: { fastEnemies: [15,6,2,[4,10]], costlyDepots: [12,0,0,[10,12]], scarceResources: [15,7,2,[4,10]], toughBosses: [15,0,0,[4,15]], noResearch: [11,0,0,[10,11]], shortBuild: [15,8,3,[4,10]] },
+    normal: { fastEnemies: [15,16,3,[4,10]], costlyDepots: [12,0,0,[10,12]], scarceResources: [15,17,3,[4,10]], toughBosses: [15,8,2,[4,15]], noResearch: [15,7,2,[10,14]], shortBuild: [15,18,3,[4,10]] },
+    iron: { fastEnemies: [15,6,2,[4,10]], costlyDepots: [12,0,0,[10,12]], scarceResources: [15,7,2,[4,10]], toughBosses: [15,0,0,[4,15]], noResearch: [14,0,0,[10,14]], shortBuild: [15,8,3,[4,10]] },
   },
   vorposten: {
-    normal: { fastEnemies: [15,13,1,[8,9]], costlyDepots: [15,17,2,[8]], scarceResources: [15,17,2,[8]], toughBosses: [15,17,2,[8]], noResearch: [13,0,0,[12,13]], shortBuild: [15,10,1,[8,14]] },
-    iron: { fastEnemies: [15,3,1,[8,9]], costlyDepots: [15,7,1,[8]], scarceResources: [15,7,1,[8]], toughBosses: [15,7,1,[8]], noResearch: [12,0,0,[8,10]], shortBuild: [14,0,0,[8,14]] },
+    normal: { fastEnemies: [15,13,1,[8,9]], costlyDepots: [15,17,2,[8]], scarceResources: [15,17,2,[8]], toughBosses: [15,17,2,[8]], noResearch: [14,0,0,[10,13]], shortBuild: [15,10,1,[8,14]] },
+    iron: { fastEnemies: [15,3,1,[8,9]], costlyDepots: [15,7,1,[8]], scarceResources: [15,7,1,[8]], toughBosses: [15,7,1,[8]], noResearch: [13,0,0,[10,13]], shortBuild: [14,0,0,[8,14]] },
   },
   hafenfestung: {
-    normal: { fastEnemies: [15,4,1,[8,10]], costlyDepots: [15,5,1,[8,10]], scarceResources: [15,15,2,[8]], toughBosses: [15,10,1,[8,10]], noResearch: [14,0,0,[8,12]], shortBuild: [15,15,2,[8]] },
-    iron: { fastEnemies: [10,0,0,[8,10]], costlyDepots: [10,0,0,[8,10]], scarceResources: [15,5,1,[8]], toughBosses: [10,0,0,[8,10]], noResearch: [12,0,0,[8,12]], shortBuild: [15,5,1,[8]] },
+    normal: { fastEnemies: [15,4,1,[8,10]], costlyDepots: [15,5,1,[8,10]], scarceResources: [15,15,2,[8]], toughBosses: [15,10,1,[8,10]], noResearch: [15,15,2,[8]], shortBuild: [15,15,2,[8]] },
+    iron: { fastEnemies: [10,0,0,[8,10]], costlyDepots: [10,0,0,[8,10]], scarceResources: [15,5,1,[8]], toughBosses: [10,0,0,[8,10]], noResearch: [15,5,1,[8]], shortBuild: [15,5,1,[8]] },
   },
   frostsee: {
-    normal: { fastEnemies: [15,15,3,[5,6]], costlyDepots: [15,13,2,[5,8]], scarceResources: [15,16,3,[5,12]], toughBosses: [15,17,3,[5]], noResearch: [14,0,0,[13,14]], shortBuild: [15,15,3,[5,8]] },
-    iron: { fastEnemies: [15,5,2,[5,6]], costlyDepots: [15,3,2,[5,8]], scarceResources: [15,6,2,[5,12]], toughBosses: [15,7,2,[5]], noResearch: [13,0,0,[5,12]], shortBuild: [15,5,2,[5,8]] },
+    normal: { fastEnemies: [15,15,3,[5,6]], costlyDepots: [15,13,2,[5,8]], scarceResources: [15,16,3,[5,12]], toughBosses: [15,17,3,[5]], noResearch: [15,17,3,[5]], shortBuild: [15,15,3,[5,8]] },
+    iron: { fastEnemies: [15,5,2,[5,6]], costlyDepots: [15,3,2,[5,8]], scarceResources: [15,6,2,[5,12]], toughBosses: [15,7,2,[5]], noResearch: [15,7,2,[5]], shortBuild: [15,5,2,[5,8]] },
   },
   eisgang: {
     normal: { fastEnemies: [15,13,2,[7,14]], costlyDepots: [15,12,2,[12,14]], scarceResources: [15,16,3,[4,14]], toughBosses: [15,16,3,[4,14]], noResearch: [15,12,2,[4,14]], shortBuild: [15,14,2,[4,14]] },
@@ -55,8 +55,8 @@ export const BENCH = {
     iron: { fastEnemies: [15,3,2,[3,10]], costlyDepots: [14,0,0,[10,14]], scarceResources: [14,0,0,[10,12]], toughBosses: [15,6,2,[3,10]], noResearch: [15,6,2,[3,10]], shortBuild: [15,0,0,[10,14]] },
   },
   nordlager: {
-    normal: { fastEnemies: [15,0,0,[14,15]], costlyDepots: [14,0,0,[11,14]], scarceResources: [15,8,2,[14,15]], toughBosses: [15,13,2,[15]], noResearch: [14,0,0,[12,14]], shortBuild: [15,18,3,[12]] },
-    iron: { fastEnemies: [15,0,0,[14,15]], costlyDepots: [12,0,0,[10,11]], scarceResources: [15,0,0,[14,15]], toughBosses: [15,3,2,[15]], noResearch: [12,0,0,[10,12]], shortBuild: [15,8,3,[12]] },
+    normal: { fastEnemies: [15,0,0,[14,15]], costlyDepots: [14,0,0,[11,14]], scarceResources: [15,8,2,[14,15]], toughBosses: [15,13,2,[15]], noResearch: [15,14,2,[10,14]], shortBuild: [15,18,3,[12]] },
+    iron: { fastEnemies: [15,0,0,[14,15]], costlyDepots: [12,0,0,[10,11]], scarceResources: [15,0,0,[14,15]], toughBosses: [15,3,2,[15]], noResearch: [15,4,2,[10,14]], shortBuild: [15,8,3,[12]] },
   },
   polarnacht: {
     normal: { fastEnemies: [15,2,1,[11,12]], costlyDepots: [13,0,0,[12,13]], scarceResources: [15,9,1,[7,12]], toughBosses: [15,15,2,[3,7]], noResearch: [15,15,2,[3,7]], shortBuild: [15,3,1,[11,13]] },

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.218.4 – 2026-12-07 · „Ohne Forschung“ ist zu schaffen
+- **Der Werkmeister spielt „Ohne Forschung“ richtig:** Bisher wartete er auf Forschung und Depot-Ausbau, die es in diesem Befehl nicht gibt, und baute dann nichts mehr. Jetzt lässt er Labor, Forschung und alles, was Forschung braucht, weg. Sein Ergebnis ist darum ein echtes Ziel: zum Beispiel Hafenfestung 15 ♥ (bisher verloren in Welle 14), Frostsee 17 ♥, Nordlager 14 ♥, Eisenkessel 11 ♥.
+- **Kein Befehl „Ohne Forschung“ mehr, der auf Normal nicht zu gewinnen ist:** Auf Kohlental, Messingküste, Bergpass, Salzküste und Vorposten braucht die Abwehr Forschung. Dort kommt an diesem Tag die nächste Erschwernis (zum Beispiel „Kurze Bauphase“).
+
 ## v0.218.3 – 2026-12-07 · Eisern und Normal im Wechsel
 - **Der Tagesbefehl wechselt jeden Tag die Schwierigkeit:** Bisher kam 90 Tage am Stück Eisern, dann 90 Tage Normal. Ein neuer Spieler hätte bis März nur Eisern bekommen. Jetzt folgt auf Eisern immer Normal. In 30 Tagen kommt jede Karte einmal auf Normal und einmal auf Eisern.
 - Heute (07.12.) bleibt Eisern, deine Ergebnis-Codes von heute gelten weiter.

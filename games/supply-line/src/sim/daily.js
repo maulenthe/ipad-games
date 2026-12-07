@@ -18,7 +18,10 @@ export function dailyOrder(dateUTC, unlocked = CONFIG.campaign.order) {
   const maps = CONFIG.campaign.order;
   const modifiers = Object.keys(CONFIG.modifiers);
   const mapId = maps[mod(day, maps.length)];
-  const modifier = modifiers[mod(Math.floor(day / maps.length), modifiers.length)];
+  // Balance 07.12.: a modifier the main bot cannot win on that map (CONFIG.daily.skipMods) gives way to the next one.
+  let pick = mod(Math.floor(day / maps.length), modifiers.length);
+  for (let i = 0; i < modifiers.length && CONFIG.daily.skipMods[modifiers[pick]]?.includes(mapId); i++) pick = mod(pick + 1, modifiers.length);
+  const modifier = modifiers[pick];
   return {
     date: new Date(day * CONFIG.daily.dayMs).toISOString().slice(0, 10),
     mapId: unlocked.includes(mapId) || CONFIG.daily.guestMaps ? mapId : CONFIG.defaultMap,

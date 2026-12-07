@@ -67,3 +67,26 @@ test('the telegram note names the hard waves of the Werkmeister', () => {
   assert.equal(houseText({ hard: [] }), '');
   assert.equal(houseText(null), '');
 });
+
+test('Balance 07.12.: every drawable order „Ohne Forschung“ has a Werkmeister win on Normal; skipped maps never draw it', () => {
+  const skip = CONFIG.daily.skipMods.noResearch;
+  for (const mapId of CONFIG.campaign.order) {
+    if (skip.includes(mapId)) continue;
+    const [, lives] = BENCH[mapId].normal.noResearch;
+    assert.ok(lives > 0, `${mapId}: Werkmeister verliert „Ohne Forschung“ auf Normal – in CONFIG.daily.skipMods aufnehmen`);
+  }
+  const start = Date.UTC(2026, 11, 7);
+  const seen = new Set();
+  for (let i = 0; i < 180; i++) {
+    const o = dailyOrder(start + i * CONFIG.daily.dayMs);
+    seen.add(o.modifiers[0]);
+    assert.ok(!(o.modifiers[0] === 'noResearch' && skip.includes(o.mapId)), `${o.date} ${o.mapId}`);
+  }
+  assert.equal(seen.size, Object.keys(CONFIG.modifiers).length, 'every modifier still comes');
+});
+
+test('Balance 07.12.: without research the bot skips the lab and what waits for research instead of stalling', () => {
+  // Hafenfestung: the old bot waited for depot stage II forever and lost W14 on Normal.
+  const [, lives, stars] = benchRun('hafenfestung', 'normal', 'noResearch');
+  assert.ok(lives > 0 && stars >= 1, 'Sieg ohne Forschung');
+});
