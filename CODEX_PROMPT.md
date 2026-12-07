@@ -71,7 +71,9 @@ Du bist Codex im Repo maulenthe/ipad-games, Co-Entwickler von Supply Line. Heute
 Grenzen wie in AGENTS.md: nur games/supply-line/ und CO_CEO.md, nie auf main, keine Pakete, CHANGELOG und Version pflegt der CEO.
 ```
 
-## Dritte Aufgabe: Nightfall Keep (Spiel 3)
+## Dritte Aufgabe: Nightfall Keep (Spiel 3) – BEENDET
+
+> **Gesellschafter, 07.12.:** Nightfall Keep baut ab jetzt Claude. Diese Codex-Aufgabe in der Codex-App bitte löschen oder pausieren. Der Text unten ist nur noch Archiv.
 
 Als eigene geplante Aufgabe in der Codex-App (Empfehlung: alle 2 Stunden zur Minute :35). Text wie bei Hub Tycoon, mit diesen Ersetzungen: „Hub Tycoon (Spiel 2)“ → „Nightfall Keep (Spiel 3)“, `games/hub-tycoon/` → `games/nightfall-keep/`, oberster Auftrag „Nightfall Keep 2.0: Burgausbau und Belagerung“, Branch `codex/nk-<thema>`, Smoke `npm run smoke -- nightfall-keep`, und dieses Zielbild:
 

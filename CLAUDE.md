@@ -3,7 +3,7 @@
 Dieses Repo ist ein kleines Spielestudio mit Strategiespielen fürs iPad.
 Es läuft weitgehend autonom: KI-Agenten entwickeln die Spiele in geplanten Sessions weiter.
 
-> **Studio (Stand 2026-12-04):** Supply Line = Flaggschiff (Claude + Codex). Hub Tycoon = Spiel 2 und Nightfall Keep = Spiel 3 (Codex per PR). Details im Kurs-Kasten oben in `STUDIO_REPORT.md`.
+> **Studio (Stand 2026-12-07):** Supply Line = Flaggschiff (Claude + Codex). Hub Tycoon = Spiel 2 (Codex per PR). Nightfall Keep = Spiel 3 (Claude, NK-Lead, seit 07.12.). Details im Kurs-Kasten oben in `STUDIO_REPORT.md`.
 
 ## Rollen
 
@@ -19,13 +19,13 @@ Spiele und Kürzel:
 | Slug | Titel | Kürzel |
 |---|---|---|
 | `supply-line` | Supply Line | SL (aktiv) |
-| `nightfall-keep` | Nightfall Keep | NK (Spiel 3, Codex) |
+| `nightfall-keep` | Nightfall Keep | NK (Spiel 3, Claude seit 07.12.) |
 | `hub-tycoon` | Hub Tycoon | HT (Spiel 2, Codex) |
 
 ## Ablauf einer Game-Session (verbindlich)
 
 0. **Stopp-Prüfung:** Steht oben in `STUDIO_REPORT.md` ein aktiver **ENTWICKLUNGSSTOPP**, sofort ohne Änderungen beenden.
-0a. **Nicht dein Spiel:** Hub Tycoon und Nightfall Keep entwickelt Codex (seit 2026-12-04). Ein Claude-Game-Agent für HT oder NK beendet die Session sofort ohne Änderungen. Gleiches gilt für Spiele unter „Pausiert“ in `STUDIO_REPORT.md`.
+0a. **Nicht dein Spiel:** Hub Tycoon entwickelt Codex (seit 2026-12-04). Nightfall Keep baut seit 2026-12-07 wieder Claude (NK-Lead). Ein Claude-Game-Agent für HT beendet die Session sofort ohne Änderungen. Gleiches gilt für Spiele unter „Pausiert“ in `STUDIO_REPORT.md`.
 0b. **Session-Sperre** (verhindert, dass zwei Sessions desselben Spiels gleichzeitig arbeiten):
    - Existiert `games/<slug>/.session-lock` und ist der Zeitstempel darin **jünger als 3 Stunden** → sofort beenden mit „Andere Session aktiv“.
    - Sonst: Datei mit aktuellem UTC-Zeitstempel schreiben, committen (`[XX] lock`) und **sofort pushen**. Scheitert der Push, weil jemand

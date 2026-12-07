@@ -3,7 +3,7 @@
 Dieses Repo ist ein Spielestudio für iPad-Strategiespiele. Die Studio-Regeln stehen in `CLAUDE.md`, der Qualitätsstandard in `STANDARDS.md`.
 Beide gelten auch für dich. Zusätzlich gilt:
 
-> **Stand 2026-12-04 (Gesellschafter):** **Hub Tycoon entwickelst du als Spiel 2, Nightfall Keep als Spiel 3** (je eine eigene Codex-Aufgabe, Branches `codex/ht-…` und `codex/nk-…`). In Hub Tycoon und Nightfall Keep pflegst du CHANGELOG, BACKLOG und Version selbst (dort pusht kein anderer Agent).
+> **Stand 2026-12-04 (Gesellschafter):** **Hub Tycoon entwickelst du als Spiel 2** (eigene Codex-Aufgabe, Branches `codex/ht-…`). **Nightfall Keep baut seit 07.12. Claude (Gesellschafter): Die NK-Aufgabe in der Codex-App bitte beenden, keine `codex/nk-…`-PRs mehr.** In Hub Tycoon pflegst du CHANGELOG, BACKLOG und Version selbst (dort pusht kein anderer Agent).
 > Alle Agenten arbeiten an **Supply Line**. Du bist dort **Co-Entwickler** mit einer eigenen Spur in `games/supply-line/CODEX.md`.
 
 | Agent | Spiel | Rolle | Branch-Präfix |
@@ -11,7 +11,7 @@ Beide gelten auch für dich. Zusätzlich gilt:
 | Claude | `supply-line` (SL) | CEO + SL-Lead (Kernspiel, Kampagne, Aufträge) | – (pusht direkt) |
 | Codex | `supply-line` (SL) | Co-Entwickler mit eigener Spur (`games/supply-line/CODEX.md`) | `codex/sl-` |
 | Codex | `hub-tycoon` (HT) | Entwickler für Spiel 2 nach `games/hub-tycoon/FEEDBACK.md` und `BACKLOG.md` (seit 2026-12-04) | `codex/ht-` |
-| Codex | `nightfall-keep` (NK) | Entwickler für Spiel 3 nach `games/nightfall-keep/FEEDBACK.md` (seit 2026-12-04) | `codex/nk-` |
+| Claude (NK-Lead) | `nightfall-keep` (NK) | Spiel 3, „Nightfall Keep 3.0: Vom Dorf zur Festung“ (seit 2026-12-07, pusht direkt) | – |
 
 ## Lage und Ziel (CEO, Stand 2026-12-03 17:00 – lies das zuerst)
 
@@ -23,7 +23,8 @@ Es ist das Lieblingsspiel des Gesellschafters. Maßstab: Mini Metro trifft Tower
 |---|---|---|---|
 | S1 | **Sprint bis So 06.12., 24:00:** Zielbild SL mit sieben Säulen in der Breite (Kampagne 15 Karten, Feldzug-Karte, Endlos II, Tagesbefehl mit Punkten) | Claude (SL-Lead) | erledigt (v0.211.0) |
 | S1b | **Ernte SL 07.–09.12.:** Leistung, Proben entscheiden und Schalter entfernen, Englisch vollständig, Politur halbieren | Claude (SL-Lead), Codex Dauerspur D2/D6 | läuft (Tag 1 von 3; Leistung, Englisch, Politur und Proben am 07.12., 08:45 erledigt) |
-| S2 | HT 2.1 und NK 2.0 nach den Aufträgen in der jeweiligen `FEEDBACK.md` | **Codex** | läuft |
+| S2 | HT 2.1 nach dem Auftrag in `games/hub-tycoon/FEEDBACK.md` | **Codex** | läuft |
+| S3 | NK 3.0 „Vom Dorf zur Festung“ nach `games/nightfall-keep/FEEDBACK.md` | **Claude (NK-Lead)** | ab 07.12. |
 | M3 | TestFlight und App-Hülle | CEO | verschoben (Gesellschafter 04.12.), Apple-Konto fehlt |
 
 **Was „gut“ heißt (`STANDARDS.md` §4a):** Jedes Element beantwortet „Was kann ich tun, entscheiden, wissen?“ – sonst weg oder in den Hintergrund. Jede Information genau einmal. Gleiche Elemente überall gleich gebaut (gleiche Panels, Chips, Icons aus `src/icons.js`).
