@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.222.1',
+  version: '0.222.2',
 };
 
 export const CONFIG = {
@@ -1418,7 +1418,9 @@ export const CONFIG = {
         hp: 1.0, // SL-026: upgrades are stronger now (was 0.9)
         // CEO 05.12.: ranks open after wave 3, Verbund after wave 6 – the first waves stay as they were, from wave 6
         // the enemies grow to × 1.15 by wave 12 (bots: LAB_K 20 ♥, mixed 17 ♥, as before).
-        hpRamp: [6, 12, 1.15],
+        // POLISH 1 (07.12.): the lab opens after wave 5 (was 2) – × 1.14 keeps LAB_K at 20 ♥ / mixed 16 / hoard 8
+        // (with × 1.15: 16 / 15 / 7; × 1.12 made mixed lossless). Crossbows without research: 8 ♥ (was 4).
+        hpRamp: [6, 12, 1.14],
         // Balance 2026-12-01: armoured beetles in waves 8 and 10 warn a build without „Durchschlag“
         // before the boss wave 14 decides everything.
         // Spielgefühl 2026-12-02: the finale is skeleton wave 13 plus flyers, a late runner group and the boss
@@ -1441,14 +1443,6 @@ export const CONFIG = {
             tip: 'Baue ein Depot, wenn Wald oder ein guter Platz am Pfad außerhalb deines Netzes liegen.',
           },
           {
-            id: 'research', opens: ['lab', 'research'], when: { after: 2 }, locked: 'Kommt nach Welle 2.',
-            title: 'Neu: Labor und Forschung', icon: 'lab',
-            text: 'Das Labor macht aus Bolzen Forschungspunkte. Mit „Depot II“ baust du HQ und Depots auf Stufe II aus: größerer Netzradius, doppelter Durchsatz.',
-            tipHead: 'Wann?',
-            // Erstspieler-Pass 2026-12-03: towers first – „Forsche jetzt“ led newcomers to a lab that starved 2 crossbows.
-            tip: 'Das Labor verbraucht Bolzen. Forsche, wenn deine Armbrüste voll bleiben – ab Welle 5 kommen mehr Gegner.',
-          },
-          {
             // CEO 05.12.: ranks on every campaign map; here they start once the tutorial is over (sim/veterans.js).
             id: 'veterans', opens: [], when: { after: 3 }, locked: 'Kommt nach Welle 3.',
             title: 'Neu: Veteranen', icon: 'crossbow',
@@ -1462,6 +1456,16 @@ export const CONFIG = {
             text: 'Tippe auf einen Turm. Er hat 2 Ausbaulinien mit je 2 Stufen.',
             tipHead: 'Wann?',
             tip: 'Baue aus, wenn dein Nachschub hält. Gegen den Boss am Ende hilft „Durchschlag“.',
+          },
+          {
+            id: 'research', opens: ['lab', 'research'], when: { after: 5 }, locked: 'Kommt nach Welle 5.',
+            title: 'Neu: Labor und Forschung', icon: 'lab',
+            text: 'Das Labor macht aus Bolzen Forschungspunkte. Mit „Depot II“ baust du HQ und Depots auf Stufe II aus: größerer Netzradius, doppelter Durchsatz.',
+            tipHead: 'Wann?',
+            // Erstspieler-Pass 2026-12-03: towers first – „Forsche jetzt“ led newcomers to a lab that starved 2 crossbows.
+            // POLISH 1 (CEO 03.12.): the card came after wave 2, long before the preview asks for more (≈ wave 9).
+            // Now the cards come one per wave (3 ranks, 4 upgrades, 5 lab, 6 Verbund); hpRamp above (BALANCE.md).
+            tip: 'Das Labor verbraucht Bolzen. Forsche, wenn deine Armbrüste voll bleiben – ab Welle 8 kommen Panzerkäfer.',
           },
           {
             // CEO 05.12.: Verbund on every campaign map; on the first map only after the tutorial (sim/bonds.js).

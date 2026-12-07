@@ -2,6 +2,19 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-07 – v0.222.2, Kohlental: Labor-Karte nach Welle 5 (POLISH 1)
+
+♥ Normal, Kampagne, Bot `spend` / `mixed` / ohne Ausbau (Seeds gleich). Labor nach n Aufträgen von `SOLID` (`LAB_K` = 9).
+
+| Stufe `research` · `hpRamp` | Labor nach 9 · 12 · 16 | Befund |
+|---|---|---|
+| nach W2 · 1,15 (alt) | 20/16/7 · 18/17/– · 20/N14/– | Ausgangslage |
+| nach W5 · 1,15 | 16/15/7 · 17/14/7 · 20/N14/10 | später forschen kostet 4 ♥ |
+| nach W5 · **1,14** | **20/16/8** · 20/17/10 · 20/N14/10 | wie vorher; `SOLID` ohne Forschung 8 ♥ (vorher 4), halbe Abwehr verliert |
+| nach W5 · 1,12 | 20/20/8 · 20/20/10 | zu leicht: `mixed` ohne Verlust |
+
+Tagesbefehl neu gemessen (`daily-bench.mjs`): 7 Kohlental-Befehle ändern sich um höchstens ±8 ♥, alle anderen Karten gleich. „Labor nach 16“ mit `mixed` verliert auch mit der alten Stufe: Das Labor kommt dann zu spät für die Forschung vor dem Boss.
+
 ## 2026-12-07 – v0.218.1, Tagesbefehl × Erschwernisse, „Ohne Forschung“, Probe Frostsee
 
 Werkmeister = Hauptbot aus `sim/dailybench.js` (`--check`: 0 Abweichungen). Seeds 1–3 gleich. ♥ = Normal · Eisern (Frostsee: Leicht · Normal · Eisern).
@@ -95,15 +108,4 @@ Auf Rostfluss gewinnt `BRIDGE_R` ohne Modifikator die Kampagne und schließt 19 
 
 Kein neuer Auftrag: kein neuer klarer Befund, und die Vorgabe „Balance nicht ändern“ (Gesellschafter, 03.12.) gilt. Talentstärke und Kupfer-Spätphase beobachten, wenn Mauritz Eisern spielt. Auftrag Messingküste `hp` 1,08 bleibt offen.
 
-## 2026-12-03 04:57 – v0.78.7, Kampagne Normal/Eisern, Strategie-Vielfalt je Karte
-
-| Messung (Kohlental `LAB_K` · Messing `SOLID_M` · Kupfer `TESLA_K` · Rost `BRIDGE_R` · Eisen `BOTH_E`, Seeds 1–5 gleich) | Ergebnis | Befund |
-|---|---|---|
-| passiv / Hauptbot + `spend` Normal / Eisern | N W2–3 / S 20 · 15 · 19 · 15 · 13 / 10 · 5 · 9 · 5 · 3 ♥, 22,1–27,4 Min. | unverändert, im Ziel |
-| Wirtschaft zuerst (alle Ketten vor dem 1. Turm) / Verteidigung zuerst (alle Türme vor der 2. Kette) | N W3 auf allen 5 / N W10 · 9 · 9 · 6 · 9 | beide Extreme verlieren |
-| Nebenbot `OPEN_M` · `CROSSBOWS_K` · `WEST_R` · `NORTH_E` | N W14 · W12 · W12 · W14 | jede Karte verlangt ihre Idee |
-| Ausbau vor Neubau `mixed` mit 2 / 1 / 0,5 Stufen je Turm | S nur Kohlental / S Kohlental, Rost, Eisen / S 4 von 5 (Messing N W12) | viel Ausbau früh bremst die Ketten: feuerbereit 79–84 % statt 90–100 % |
-| Wirkung je Gold, Stufe 1–2 (Kampagne) · je Bolzen | 0,95–1,78× eines neuen Turms · Kadenz 1,0×, Präzision 1,25–1,82× | Ausbau lohnt im Gold; bei Bolzen-Mangel nur Präzision |
-| −50 Gold nach Welle 6 (ein Fehler) | S 6 · N W12 · S 6 · S 10 · S 14 ♥ | Messingküste kippt allein |
-| Messing `hp` 1,1 / 1,08 / 1,05: Hauptbot · −50 Gold · `OPEN_M` | 15 ♥ · N W12 · N W14 / 19 ♥ · 7 ♥ · N W14 / 20 ♥ · 13 ♥ · S 1 ♥ | 1,08 hält die Idee (Mörser Pflicht) → Auftrag |
-| Gold beim Wellenstart, Hauptbot | 30–234, max. 272 | kein Überschuss, kein Mangel |
+Ältere Messungen (03.12., v0.78.7 und früher): Git-Historie dieser Datei.

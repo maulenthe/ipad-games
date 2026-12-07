@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.222.2 – 2026-12-07 · Das Labor kommt, wenn du es brauchst
+- **Kohlental:** Die Lernkarte „Neu: Labor und Forschung“ kommt jetzt nach Welle 5 statt nach Welle 2. Am Anfang baust du Armbrüste und Depots, danach kommt jede Welle eine neue Karte: Veteranen (3), Turm-Ausbau (4), Labor (5), Verbund (6). Die Karte sagt dir, warum die Forschung jetzt zählt: Ab Welle 8 kommen Panzerkäfer.
+- **Balance:** Weil die Forschung später kommt, wachsen die Gegner auf Kohlental bis Welle 12 nur noch auf das 1,14-Fache (vorher 1,15). Ein guter Aufbau mit Labor hält die Karte wie bisher ohne Verlust.
+
 ## v0.222.1 – 2026-12-07 · Vorschau und Niederlage sagen dasselbe
 - **Eine Ursache:** Vorher sagte die Vorschau auf Kohlental vor Welle 10 „✗ Bolzen fehlen“, das Endfenster nach der Niederlage aber „Türme zu schwach“. Jetzt gilt für beide dieselbe Regel: Die Munition ist erst die Ursache, wenn die Türme mehr als 30 % der Zeit leer stehen oder mehr als ein Drittel der Türme leer ist. Sonst sagt die Vorschau „✗ Türme zu schwach“ und darunter „Bolzen: nur 10 % der Zeit leer“.
 

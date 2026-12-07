@@ -3,8 +3,8 @@
 // lives 0 = lost in that wave. Hard waves: the (at most 2) waves that cost the bot the most lives.
 export const BENCH = {
   kohlental: {
-    normal: { fastEnemies: [14,18,2,[10]], costlyDepots: [14,18,2,[10]], scarceResources: [14,10,1,[14]], toughBosses: [14,15,2,[14]], noResearch: [14,4,1,[10,14]], shortBuild: [14,20,2,[]] },
-    iron: { fastEnemies: [14,8,2,[10]], costlyDepots: [14,8,2,[10]], scarceResources: [14,0,0,[14]], toughBosses: [14,5,1,[14]], noResearch: [14,0,0,[10,14]], shortBuild: [14,10,2,[]] },
+    normal: { fastEnemies: [14,17,2,[10,14]], costlyDepots: [14,19,2,[14]], scarceResources: [14,18,2,[10]], toughBosses: [14,15,2,[14]], noResearch: [14,8,1,[10,14]], shortBuild: [14,20,2,[]] },
+    iron: { fastEnemies: [14,7,1,[10,14]], costlyDepots: [14,9,2,[14]], scarceResources: [14,8,2,[10]], toughBosses: [14,5,1,[14]], noResearch: [14,0,0,[10,14]], shortBuild: [14,10,2,[]] },
   },
   messingkueste: {
     normal: { fastEnemies: [15,6,1,[12,13]], costlyDepots: [15,15,2,[12,13]], scarceResources: [15,18,2,[13]], toughBosses: [15,18,2,[13]], noResearch: [14,0,0,[10,13]], shortBuild: [15,17,2,[12,13]] },

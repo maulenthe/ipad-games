@@ -74,7 +74,7 @@ test('a campaign map offers only its research; the lists are closed under requir
   }
   const s = camp(K);
   s.fp = 1000;
-  s.learned.research = true; // SL-022: research opens after wave 2
+  s.learned.research = true; // SL-022: research opens after wave 5 (POLISH 1, 07.12.)
   assert.equal(techAllowed(s, 'chainB'), false);
   assert.equal(checkResearch(s, 'chainB').ok, false);
   assert.equal(applyAction(s, { type: 'research', node: 'chainB' }).ok, false);

@@ -16,7 +16,7 @@ const sentences = (t) => t.split(/[.!?](\s|$)/).filter((x) => x && x.trim()).len
 
 test('learning stages are data: valid ids, triggers and short texts', () => {
   const stages = CONFIG.maps.kohlental.campaign.learn;
-  assert.deepEqual(stages.map((s) => s.id), ['network', 'research', 'veterans', 'upgrade', 'bonds']); // CEO 05.12.: ranks + Verbund
+  assert.deepEqual(stages.map((s) => s.id), ['network', 'veterans', 'upgrade', 'research', 'bonds']); // CEO 05.12.: ranks + Verbund; POLISH 1: lab after wave 5
   for (const st of stages) {
     for (const o of st.opens) assert.ok(CONFIG.buildings[o] || o === 'research' || o === 'upgrade', `${st.id}: ${o}`);
     assert.ok(st.when.built ? CONFIG.buildings[st.when.built] : Number.isInteger(st.when.after), st.id);
@@ -39,7 +39,7 @@ test('the depot opens with the first crossbow and stays open', () => {
   assert.equal(learnBlock(s, 'depot'), null, 'tearing the crossbow down does not close the network again');
 });
 
-test('research opens after wave 2, tower upgrades after wave 4', () => {
+test('tower upgrades open after wave 4, research after wave 5 (POLISH 1: the lab card comes when it is needed)', () => {
   const s = camp();
   s.fp = 500;
   s.gold = 5000;
@@ -47,19 +47,19 @@ test('research opens after wave 2, tower upgrades after wave 4', () => {
   const xb = buildingAt(s, 9, 5);
   step(s, DT);
   assert.equal(checkPlacement(s, 'lab', 6, 10).ok, false);
-  assert.match(checkResearch(s, 'ammoEff').reason, /Welle 2/);
+  assert.match(checkResearch(s, 'ammoEff').reason, /Welle 5/);
   assert.equal(checkTowerUpgrade(s, xb, 0).rule, 'learn');
-  s.wave = 2; s.phase = 'wave';
+  s.wave = 4; s.phase = 'build';
   step(s, DT);
-  assert.ok(learnBlock(s, 'research'), 'still closed while wave 2 runs');
+  assert.ok(checkTowerUpgrade(s, xb, 0).ok);
+  assert.ok(learnBlock(s, 'research'), 'research still closed after wave 4');
+  s.wave = 5; s.phase = 'wave';
+  step(s, DT);
+  assert.ok(learnBlock(s, 'research'), 'still closed while wave 5 runs');
   s.phase = 'build';
   step(s, DT);
   assert.ok(checkResearch(s, 'ammoEff').ok);
   assert.ok(checkPlacement(s, 'lab', 6, 10).ok);
-  assert.equal(checkTowerUpgrade(s, xb, 0).rule, 'learn');
-  s.wave = 4;
-  step(s, DT);
-  assert.ok(checkTowerUpgrade(s, xb, 0).ok);
 });
 
 test('Messingküste and classic matches have everything from the start', () => {
@@ -74,10 +74,11 @@ test('a v14 campaign save opens the stages its match has passed', () => {
   const s = camp();
   delete s.learned;
   s.saveVersion = 14;
-  s.wave = 3;
+  s.wave = 5;
   const back = deserialize(serialize(s));
   assert.equal(back.saveVersion, SAVE_VERSION);
-  assert.deepEqual(back.learned, { research: true, veterans: true }); // CEO 05.12.: ranks open after wave 3
+  // CEO 05.12.: ranks open after wave 3; POLISH 1 (07.12.): the lab after wave 5
+  assert.deepEqual(back.learned, { veterans: true, upgrade: true, research: true });
 });
 
 test('the tutorial asks for a building only after its stage has opened', () => {
