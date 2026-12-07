@@ -521,6 +521,7 @@ export const EN = {
     'vor Welle 1': 'before wave 1',
     'Endlos': 'Endless',
     'Sieg': 'Victory',
+    'Karte gewonnen ({level})': 'Map won ({level})',
     'Niederlage': 'Defeat',
     '{gold} Gold': '{gold} gold',
     '{gold} Gold + {add} Startkapital': '{gold} gold + {add} starting funds',

@@ -2926,7 +2926,7 @@ export function createUI(root, handlers) {
       .map((x) => el('i', { class: x.key, style: `width:${x.share}%` })));
     const spendLegend = el('div', { class: 'legend' }, ...m.spent.map((x) =>
       el('span', {}, el('i', { class: x.key }), `${x.label} `, el('b', {}, `${x.share} %`))));
-    const goods = el('div', { class: 'goods' }, ...m.goods.slice(0, 4).map((g) =>
+    const goods = el('div', { class: 'goods' }, ...m.goods.slice(0, CONFIG.stats.goodsMax).map((g) =>
       el('span', {}, el('i', { style: `background:${THEME.goods[g.good] ?? THEME.muted}` }), `${g.name} `, el('b', {}, fmt(g.n)))));
     const title = m.endless ? t('Endlos bis Welle {n}', { n: m.wave }) : m.won ? t('Sieg!') : t('Niederlage');
     const waves = m.endless ? t('Welle {n} (Endlos)', { n: m.wave }) : t('Welle {n} von {total}', { n: m.wave, total: opts.total });
@@ -2937,7 +2937,7 @@ export function createUI(root, handlers) {
     const lose = !m.won && !m.endless;
     const L = opts.slots; // after a defeat: { challenge, need } – the slots show which stars the map has
     const starText = {
-      win: () => (S ? t('Sieg') : t('Gewinne die Karte')),
+      win: () => (S ? t('Karte gewonnen ({level})', { level: m.difficulty }) : t('Gewinne die Karte')), // POLISH 4 (QA 05.12.)
       // Clean-Pass (Art 2026-12-03): the lives left stand only here (no tile „Leben übrig“).
       lives: () => (S ? (S.marks.lives ? t('Wenig Leben verloren ({n} von {of} übrig)', { n: m.lives, of: m.startLives }) : t('Gewinne mit mindestens {need} Leben ({n} übrig)', { need: S.need, n: m.lives }))
         : t('Gewinne mit mindestens {need} Leben', { need: L?.need ?? 0 })),
@@ -3095,21 +3095,27 @@ export function createUI(root, handlers) {
     }
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    for (let w = 1; w <= total; w++) {
+    // POLISH 4 (QA 04.12., „Boss 13“/„Boss 15“ on top of each other): a label that would touch a drawn one is left out;
+    // the last boss first, then the wave marks.
+    const drawn = [];
+    const label = (text, cx) => {
+      const half = ctx.measureText(text).width / 2 + CONFIG.stats.chartLabelGap / 2;
+      if (drawn.some(([a, b]) => cx - half < b && cx + half > a)) return;
+      drawn.push([cx - half, cx + half]);
+      ctx.fillText(text, cx, H - 6);
+    };
+    ctx.fillStyle = THEME.brass;
+    for (let w = total; w >= 1; w--) {
       if (!isBoss(w)) continue;
       ctx.strokeStyle = THEME.brassDark;
       ctx.setLineDash([3, 3]);
       ctx.beginPath(); ctx.moveTo(x(w), padT); ctx.lineTo(x(w), H - padB); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = THEME.brass;
-      ctx.fillText(t('Boss {n}', { n: w }), Math.min(x(w), W - padR - 26), H - 6);
+      label(t('Boss {n}', { n: w }), Math.min(x(w), W - padR - 26));
     }
     ctx.fillStyle = THEME.muted;
-    for (let w = 10; w < total; w += 10) {
-      if (isBoss(w)) continue; // boss label sits there
-      ctx.fillText(t('Welle {n}', { n: w }), x(w), H - 6);
-    }
-    ctx.fillText(t('Welle {n}', { n: 1 }), x(1) + 8, H - 6);
+    for (let w = 10; w < total; w += 10) if (!isBoss(w)) label(t('Welle {n}', { n: w }), x(w));
+    label(t('Welle {n}', { n: 1 }), x(1) + 8);
     if (!history.length) return c;
     const pts = [{ wave: 0, lives: startLives }, ...history];
     ctx.strokeStyle = won ? THEME.brass : THEME.ok; // ART H3.4: brass after a victory (green = net/lab in the gold bar)

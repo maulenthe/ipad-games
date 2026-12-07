@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.219.1 – 2026-12-07 · Das Endfenster zeigt alles
+- **„Hergestellt“ zeigt alle Güter:** Bisher standen nur die 4 häufigsten da. Auf der Salzküste fehlten Salz und Säure. Jetzt stehen bis zu 8 Güter da.
+- **Stern-Beschriftung lesbar:** „Sieg“, „Leben“ und „Herausforderung“ stehen auf einem dunklen Schild, 12 px statt 11 px. Ein verfehlter Stern ist blass, nicht mehr durchgestrichen.
+- **Der Sieg-Stern erklärt sich:** Tippen zeigt „Karte gewonnen (Normal)“ statt nur „Sieg“.
+- **Leben-Diagramm ohne Schriftsalat:** Liegen zwei Boss-Wellen nah beieinander („Boss 13“, „Boss 15“), steht nur die letzte da. Kein Etikett liegt mehr auf einem anderen.
+
 ## v0.219.0 – 2026-12-07 · Jeder Tagesbefehl ist zu schaffen
 - **Keine Wand mehr im Tagesbefehl:** Ab dem 08.12. kommt nur ein Befehl, bei dem der Werkmeister mindestens 4 von 10 ♥ (Eisern) oder 8 von 20 ♥ (Normal) behält. Sonst gilt an diesem Tag die nächste Erschwernis. Beispiel: Eisenkessel · Eisern kommt mit „Teurere Depots“ (Werkmeister 6 ♥) statt mit „Schnellere Gegner“ (2 ♥). Der Befehl von heute bleibt, damit eure Codes gelten.
 - **Telegramm: „Karte Eisenkessel · Schwierigkeit Eisern“** – im Englischen stand „Map Iron Cauldron · Iron“, und der Grad las sich wie ein Teil des Namens.

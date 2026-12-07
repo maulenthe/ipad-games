@@ -30,7 +30,7 @@ test('the end screen texts speak English', () => {
 test('openEnd builds no German text by hand', () => {
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
   const body = ui.slice(ui.indexOf('  function nextButton('), ui.indexOf('  function nextButton(') + 1e9);
-  const end = body.indexOf('    ctx.fillText(t(\'Welle {n}\', { n: 1 })');
+  const end = body.indexOf('    label(t(\'Welle {n}\', { n: 1 })');
   assert.ok(end > 0, 'lives chart found');
   // every visible string literal that starts with a capital letter goes through t()
   const hits = [...body.slice(0, end).matchAll(/(?<!\bt\()['`]([A-ZÄÖÜ★][^'`$]{2,})['`]/g)].map((m) => m[1])

@@ -957,9 +957,11 @@ textarea {
   background: radial-gradient(circle, var(--stage-glow) 0%, transparent 70%); }
 .star-slot.off svg polygon { fill: none; stroke: var(--stage-star-off); stroke-width: 2; stroke-linejoin: round; }
 .star-slot.ring .star::after { content: ''; position: absolute; inset: -3px; border: 1.5px solid var(--brass); border-radius: 50%; opacity: .5; }
-.star-slot .cap { font-size: 11px; color: var(--stage-sub); white-space: nowrap; }
-.star-slot.off .cap { text-decoration: line-through; }
-.end-stage.lose .star-slot.off .cap { text-decoration: none; } /* a defeat: open stars, not missed ones */
+/* POLISH 4 (QA 05.12.): the caption stands on a dark pill (readable on the bright chapter picture), 12 px, no strike-through;
+   a missed star's caption is only paler. */
+.star-slot .cap { font-size: 12px; color: var(--text); white-space: nowrap; padding: 1px 7px; border-radius: 9px;
+  background: var(--panel-solid); }
+.star-slot.off .cap { color: var(--stage-sub); }
 .star-slot.on .star { animation: star-snap .3s ease-out backwards; animation-delay: var(--d); }
 .star-slot.off .star { animation: stage-pic .2s ease-out backwards; animation-delay: var(--d); }
 @keyframes star-snap { from { opacity: 0; transform: scale(.6); } 60% { opacity: 1; transform: scale(1.12); } to { transform: scale(1); } }

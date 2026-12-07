@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.219.0',
+  version: '0.219.1',
 };
 
 export const CONFIG = {
@@ -1123,6 +1123,8 @@ export const CONFIG = {
     // QA 2026-12-02: end screen without a tower in any wave – the tile shows „–“ in grey, never „100 %“.
     noTowerText: 'kein Turm gebaut',
     noGoodsText: 'Nichts hergestellt.',
+    chartLabelGap: 8, // px between two axis labels of the lives chart; a closer label is left out
+    goodsMax: 8, // POLISH 4 (QA 04.12.): the end screen lists up to this many made goods (was 4: salt and acid were missing)
     noKillsText: 'Deine Türme haben keinen Gegner besiegt.',
     noTowerKillsText: 'Du hast keinen Turm gebaut.',
     // Tip texts (STANDARDS §10: ≤ 2 sentences, active, Du-Form). {n} = a percentage.
