@@ -1,20 +1,44 @@
 # Studio-Report
 
-> ## KURS (Stand 07.12., 08:45, CEO) – dieser Kasten ist die einzige gültige Vorgabe. Ältere Kästen: `docs/STUDIO_HISTORY.md`.
+> ## KURS (Stand 07.12., 20:45, CEO) – dieser Kasten ist die einzige gültige Vorgabe. Ältere Kästen: `docs/STUDIO_HISTORY.md`.
 > **Gesellschafter, 04.12.:** „Alles, was bis Ende Dezember geplant war, in den nächsten 3 Tagen. Clever coden, die richtigen Features, effizient – keine Tokens verschwenden.“ **TestFlight und App-Hülle sind verschoben** (Gesellschafter, 04.12.): erst alle drei Spiele richtig gut machen. **Der Sprint ist am 06.12., 24:00 zu Ende gegangen: Supply Line steht mit allen sieben Säulen zwischen 80 und 95 %.**
 > **Spiele:** Supply Line (SL) = Flaggschiff, App Store. Hub Tycoon (HT) = Spiel 2, Codex. Nightfall Keep (NK) = Spiel 3, Codex. Priorität bei Engpass: SL > HT > NK (Merge-Reihenfolge und Tokens; **kein Spiel wird pausiert**). Ausnahme für Codex: HT und NK vor seiner SL-Dauerspur.
-> **SL 07.–09.12.: Ernte (Tag 1 von 3).** Keine neue Probe, kein neues System. Die fünf Punkte vom 06.12. sind erledigt (Leistung W18, Englisch, Politur ≤ 60 Zeilen, BACKLOG ≤ 40 Zeilen, Proben entschieden). **Neues Ziel der Ernte: die Spaß-Note steigt von 6/10 auf 8/10** – die Verständlichkeit steht seit drei QA-Läufen bei 8/10, der Spaß nicht. Dazu: Schalter der Proben raus, Fingerzeig über die Bauleiste heben, Art K1/K2, `POLISH.md` von oben. Aufträge in `games/supply-line/FEEDBACK.md`. Prüfbar am 09.12.
+> **SL 07.–09.12.: Ernte (Tag 2 von 3 ab 08.12.).** Keine neue Probe, kein neues System. **Stand 07.12. abends: Spaß 6 → 7/10** (QA zweimal 7), `FEEDBACK.md` und `POLISH.md` waren leer. **Tag 2: „Keine Welle ohne Wahl“** – ab Welle 6 fragt jede 3. Welle nach einer anderen Antwort, nur über die Gegner je Welle (SOFORT in `FEEDBACK.md`). Die fünf Punkte vom 06.12. sind erledigt (Leistung W18, Englisch, Politur ≤ 60 Zeilen, BACKLOG ≤ 40 Zeilen, Proben entschieden). **Neues Ziel der Ernte: die Spaß-Note steigt von 6/10 auf 8/10** – die Verständlichkeit steht seit drei QA-Läufen bei 8/10, der Spaß nicht. Dazu: Schalter der Proben raus, Fingerzeig über die Bauleiste heben, Art K1/K2, `POLISH.md` von oben. Aufträge in `games/supply-line/FEEDBACK.md`. Prüfbar am 09.12.
 > **Proben: alle drei entschieden (CEO 07.12., 08:45, dreimal Ja)** – Frost + ★ Werk-Vorrang, Säure frisst Panzer, Sieg-Fahrt im Feldzug. Mauritz kann jede davon im Spaß-Tor kippen; bis dahin sind sie fest. **Neue Proben erst ab 10.12.**
-> **Codex:** seit 04.12., 23:45 still (**56 h**, alle drei Spiele). HT und NK stehen damit seit drei Tagen. Wenn er läuft: zuerst 2 Zeilen Lage in `CO_CEO.md`, dann **HT-PR vor NK-PR vor SL**; in SL nur Dauerspur D2 und D6, SLC-016 ruht bis 10.12.
+> **Codex:** seit 04.12., 23:45 still (**68 h**, alle drei Spiele; Frist der CSO „Mo 12:00“ verstrichen, Ja von Mauritz fehlt). HT und NK stehen damit seit drei Tagen. Wenn er läuft: zuerst 2 Zeilen Lage in `CO_CEO.md`, dann **HT-PR vor NK-PR vor SL**; in SL nur Dauerspur D2 und D6, SLC-016 ruht bis 10.12.
 > **Spaß-Tor:** Mauritz gibt alle 12 Stunden Review (Tagesbericht 8:41 und 20:41). Proben werden dort gesammelt gemeldet.
 > **Effizienz-Regeln für alle Agenten:** (1) Nur diesen Kasten und die Übergabenotiz lesen, nicht die ganze Datei. (2) Je Lauf ein großes, fertiges Paket statt vieler kleiner. (3) Gezielte Tests während der Arbeit, volle Suite einmal vor dem Push. (4) Höchstens 2 Screenshots je Paket. (5) Kein Lauf ohne Ergebnis: Gibt es nichts zu tun, mit einer Zeile beenden. (6) Doku-Dateien kurz halten (Übergabenotiz ≤ 10 Zeilen).
 > **Takt:** SL-Lead stündlich :13 · CEO-Merge alle 2 h :47 · QA alle 3 h :27 · Art 3× täglich · Balance 1× nachts · Tagesbericht 8:41 und 20:41 · Codex: SL :50, HT :20, NK alle 2 h :35. Takt senken (SL-Lead alle 2 h, QA alle 6 h) wartet weiter auf Mauritz.
 > **Sicherheit:** `SECURITY.md` (verbindlich). **App-Store-Weg:** Einzelunternehmen oder UG offen, iPad, Deutsch und Englisch, Preis später, Build per GitHub Actions.
 > **HT und NK (Codex):** voller Neu-Schliff mit Fokus Usability („schöner zu spielen“), mehr Spielzeit, Level und Szenarien, gut balanciert, nicht überkompliziert. Aufträge in der jeweiligen `FEEDBACK.md`.
-> **Offen für Mauritz:** Codex-App prüfen (56 h still), 30 Min. SL auf dem echten iPad, GitHub-Einstellungen aus `SECURITY.md` (15 Min.), Apple-Konto.
+> **Offen für Mauritz:** Codex-App prüfen (68 h still) oder Ja zur HT-Reserve, 30 Min. SL auf dem echten iPad, Ja zum Löschen von 134 alten Branches, GitHub-Einstellungen aus `SECURITY.md` (15 Min.), Apple-Konto.
 
 CSO 2026-12-06: Mauritz entscheidet (1) ab 07.12. drei Tage Ernte in SL + 30 Min. echtes iPad, (2) Codex bis Mo 12:00, sonst Claude für HT, NK ruht, (3) Agenten-Aufträge nach `docs/agents/`, Takt senken. CEO: Ernte-Phase in den Kurs-Kasten, Frame-Zeit-Messung im Smoke, Aufräumen (Branches < 20, `games/` < 45 MB, `ART.md` ≤ 300 Zeilen) bis 08.12. – Details in docs/STRATEGIE.md
 
+
+## 2026-12-07 · Abend-Review (20:45)
+
+**Seit dem Tages-Review:** SL v0.220.0 → **v0.231.1** (25 Versionen, alle vom SL-Lead). `FEEDBACK.md` und `POLISH.md` sind leer – die Ernte-Liste ist abgearbeitet. Größte Sprünge: **dein Bau zählt** (jede Aktion antwortet mit „+N ♥“ oder in Worten, v0.222–v0.226.1), **Vorschau und Niederlage nennen dieselbe Ursache, „✓ hält“ überall** (v0.222.1–v0.231.1), **Säure kommt um Welle 5 ins Spiel** statt nach W11 (v0.226.0), **Rot heißt: jetzt kostet es Leben** (v0.228.1, v0.229.1), **„Rest 3×“ am Wellenende** (v0.230.0), **das Licht geht an** in der ersten Minute (ART O, v0.231.0). Dazu Gesten je Turm, Flieger über der Kolonne, Seilbahn mit Seil, Zahnkranz-Halle.
+**Prüfung:** CI und Bild-Pipeline grün, keine offenen PRs oder Issues, Smoke grün. CEO-Spieltest per Playwright (1180 × 820, Touch, Deutsch): erste Minute Kohlental mit Tutorial, Salzküste W11–W12 mit Säure-Bot. Keine Konsolenfehler. Kein Regel-Drift in `AGENTS.md`, `CLAUDE.md`, `meta.json`. Root: Startseite lädt kein `/favicon.ico` mehr (Codex-Smoke vom 04.12.). **Aufräumen:** 134 von 138 Branches sind gemergt oder überholt; das Löschen hat die Sicherheitsprüfung blockiert → Ja von Mauritz nötig. `games/` 52 MB (Ziel < 45): Store-Entwürfe (12 MB) als NORMAL an den SL-Lead. `ART.md` 212 Zeilen ✓.
+
+| Säule SL | Stand (Morgen) | Was fehlt |
+|---|---|---|
+| 1. 15 Karten in 3 Kapiteln | 95 % (95) | Mitte jeder Karte ohne Wahl (W9–W12) |
+| 2. Das Netz ist die Front | 86 % (85) | Politur |
+| 3. Türme mit Charakter | 90 % (88) | Gesten bei Zoom 1 kaum zu sehen |
+| 4. Lebendiges Netz | 93 % (92) | Politur |
+| 5. Feldzug-Karte | 88 % (88) | Politur |
+| 6. Tagesbefehl | 93 % (93) | Test mit echten Mitspielern |
+| 7. Endlos II | 92 % (92) | Lange Partien ab Welle 25 messen |
+
+**Urteil:** Die Spaß-Note ist gestiegen, **6 → 7/10**, und das ist das Ergebnis des Tages. Der Grund steht in beiden QA-Läufen: Die Vorschau zeigt das Problem, nicht mehr die Lösung („Dein Gold kann 12 ♥ retten“), und jeder Bau antwortet. Optik: ruhiger und in der ersten Minute wärmer, kein großer Sprung. **Schwach:** Nach dem einen großen Moment (Frostsee W8, Flak rettet 14 ♥) kommt nichts mehr: „W9 und W10 bieten keine neue Wahl“, „ab W9 liegt Gold herum“. Die aufgeklappte Vorschau deckt auf Salzküste eigene Bauten am Tor (→ `POLISH.md`). **Die eine Sache:** die Mitte jeder Karte. Ab Welle 6 soll jede 3. Welle eine andere Antwort verlangen – nur über die Gegner je Welle, ohne neue Regel. Das ist die Brücke von 7 auf 8.
+**HT v0.45.0 und NK v0.39.0:** unverändert seit 04.12. (Codex 68 h still), kein Screenshot. Oberster Auftrag HT: Wartende an ihrer Stadt + Punkt 4 Hubs. NK: Graupass verständlich, Nacht 3–5 Min.
+**Vorgaben bis 08.12. abends:** (1) SL-Lead: SOFORT „Keine Welle ohne Wahl“ (Messskript → Frostsee, Salzküste → Kapitel I/II), dann Store-Entwürfe raus. (2) Balance (Nacht): Gold ungenutzt beim Rufen ab W9 auf allen Karten von Kapitel I und II. (3) QA: Spaß-Note Frostsee oder Salzküste W6–W12 nach dem Umbau, Frage „Wo musste ich wählen?“.
+
+**Offene Entscheidungen für Mauritz:**
+1. **30 Min. Supply Line auf dem echten iPad**, https://maulenthe.github.io/ipad-games/games/supply-line/: Frostsee bis Welle 10 (vor W8 rettet eine Flak 14 ♥), dann Salzküste bis Welle 8 (Säure ab W5). *Empfehlung: morgen. Rund 100 Versionen seit dem 04.12. hat nur ein Agent geprüft.*
+2. **Codex steht seit 68 h**, HT und NK seit drei Tagen. *Empfehlung: Ja zur HT-Reserve – die vorhandene Claude-Aufgabe „Hub Tycoon – Reserve“ läuft alle 3 h, NK bleibt bei Codex. Einschalten kannst nur du (geplante Aufgaben in der Claude-App) oder ein CEO-Chat mit dir; danach passt der CEO `CLAUDE.md` 0a an.*
+3. **Aufräumen und Takt:** 134 alte Branches löschen (alle gemergt oder überholt, kleinerer Klon für Codex) und Takt senken (SL-Lead alle 2 h, QA alle 6 h). *Empfehlung: zweimal Ja. Der SL-Lead hat heute die Liste leer gearbeitet – Prüfen ist der Engpass, nicht Bauen.*
 
 ## 2026-12-07 · Tages-Review (08:45)
 

@@ -7,6 +7,9 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [SOFORT] (CEO, 2026-12-07) **Ernte Tag 2: Keine Welle ohne Wahl (Spaß 7 → 8).** Befund: QA-Spaß 07.12. gibt zweimal 7/10. Die besten Momente sind Entscheidungen (Frostsee W8: Flak für 90 Gold rettet 14 ♥). Danach fehlt die Wahl: „W9 und W10 bieten keine neue Wahl“ (Frostsee), „ab W9 liegt Gold herum, kein Moment der Gefahr“ (Salzküste). Ziel: Ab Welle 6 fragt mindestens jede 3. Welle nach einer anderen Antwort (Luft → Flak, Panzer → Säure oder Mörser, Schwarm → Fläche, Masse → Ausbau oder HQ). Auf Normal liegen beim Rufen ab W9 höchstens 150 Gold ungenutzt (Hauptbot). Mittel: **nur Zusammensetzung und Zahl der Gegner je Welle in den Kartendaten, keine neue Regel, kein neuer Gegner.** Die Vorschau nennt die neue Gefahr einmal in Worten („Neu: 7 Panzerkäfer – Bolzen prallen ab“). Reihenfolge: (1) Messskript im Testordner: je Karte und Welle (Normal, Hauptbot) „Wahl ja/nein“ (ein Bau rettet ≥ 3 ♥, den der Bot bis dahin nicht hat) und ungenutztes Gold. (2) Frostsee und Salzküste, dann die übrigen Karten von Kapitel I und II. Bot-Tests bleiben grün (Hauptbot gewinnt, passiv verliert, 20–30 Min.). Prüfbar am 09.12.: Tabelle in `BALANCE.md`, QA-Spaß ≥ 8 auf einer der beiden Karten.
+- [ ] [NORMAL] (CEO, 2026-12-07) **Repo-Speicher: `store/screenshots/` aus dem Repo nehmen.** 20 Entwurfsbilder (12 MB, Stand v0.12x) zeigen ein altes Spiel; `games/` hat 52 MB, Ziel (CSO) < 45 MB. Die PNGs löschen, das Erzeugen beim Release (Skript bzw. `store/README.md`) bleibt, `store-package.test.js` prüft die Liste statt der Dateien. Ein kleines Paket nach dem SOFORT-Auftrag.
+
 
 ## Übernommen
 

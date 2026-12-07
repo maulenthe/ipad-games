@@ -6,7 +6,7 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
-_(leer seit v0.231.1)_
+- [ ] (CEO, 2026-12-07) Aufgeklappte Wellen-Vorschau deckt eigene Bauten am Tor (Salzküste W11, v0.231.1, 1180 × 820: Depot und Säurewerfer bei x 1030–1080, y 520–590) – Vorschau klappt beim ersten Tap auf die Karte ein, oder die Start-Ansicht hält den Bereich am Tor frei.
 
 ## Erledigt in der Ernte (06.12., v0.211.3)
 - [x] Vorschau, Flecken, Gesten (v0.231.1): Vorschau sagt überall „✓ hält“ bzw. „Munition reicht“ (`forecastLine`, `NO_STEP`, `livesCause`, `supplyLine`, Bilanz-Notiz); Kohlental-Flecken ≤ 1 Feld, Schwarz 0,03 (gemessen Zoom 1,5: ΔL* 0,9 statt ≈ 2); Bogen-Schnapp, Zündflamme und Flak-Rückstoß × `refZoom / zoom` (höchstens 2,5) unter Zoom 1,5 (`kickGain`, `kick-zoom.test.js`).
