@@ -30,7 +30,7 @@ function damagedBuildings(state) {
       damage += amount;
       if (amount <= mainSource) continue;
       mainSource = amount;
-      direction = state.regions[state.paths[pathId]?.sourceId]?.name ?? null;
+      direction = state.paths[pathId]?.name ?? null;
     }
     const { type, level, path, ruined } = building;
     const { name } = buildingDef(type, level, path);
@@ -61,7 +61,7 @@ function finishNightReport(state, incomeSources) {
     if (value <= damage) continue;
     const path = state.paths[id];
     if (!path) continue;
-    strongest = state.regions[path.sourceId]?.name ?? null;
+    strongest = path.name;
     damage = value;
   }
   const income = incomeSources ? Object.values(incomeSources).reduce((sum, amount) => sum + amount, 0) : 0;

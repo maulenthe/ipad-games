@@ -1,18 +1,16 @@
 // DOM HUD + menus. Large touch targets, German texts.
 import { menuArt } from './menu-art.js';
-import { citadelGuide } from './tutorial.js';
 import { THEME } from './theme.js';
-import { buildingSpriteName, drawBuildingSprite, loadSprite, spriteReady, terrainSpriteNames } from './sprites.js';
+import { buildingSpriteName, drawBuildingSprite, spriteReady } from './sprites.js';
 import { archerBow, synergyText } from './drawing.js';
 import { GAME, CONFIG } from './config.js';
 import { castleProjectLevel, lastNight } from './sim/campaign.js';
-import { endlessPressure, waveTotal } from './sim/waves.js';
-import { buildOptions, conquestBenefits, conquestInfo, conquestNight } from './sim/actions.js';
+import { endlessPressure } from './sim/waves.js';
 import { synergyBonus } from './sim/synergies.js';
-import { siteNeed, siteRule, terrainOf } from './sim/terrain.js';
+import { siteExists, siteNeed, siteRule, terrainOf } from './sim/terrain.js';
 import { councilReason, hasDecree, trapCooldownFactor } from './sim/council.js';
 import { councilForecast } from './sim/council-forecast.js';
-import { buildCostOf, buildRequirement, rebuildCostOf, refitCostOf, maxHpOf, buildingDef, isFrontier, upgradeOptions } from './sim/rules.js';
+import { buildCostOf, rebuildCostOf, refitCostOf, maxHpOf, buildingDef, upgradeOptions } from './sim/rules.js';
 
 const councilIcons = {
   tax: '🪙', trade: '↔', treasury: '♜', charter: '📜',
@@ -47,20 +45,6 @@ function castleHistoryChart(history) {
   return el('section', { class: 'report-history' },
     el('h3', {}, 'Burg-LP der letzten Nächte'),
     el('ol', { 'aria-label': 'Nächte und Burg-LP vor Reparatur' }, ...bars));
-}
-
-function terrainIcon(type, fallback) {
-  const badge = el('span', { class: 'terrain-icon' }, fallback);
-  const name = terrainSpriteNames[type];
-  if (name) {
-    const image = loadSprite(name);
-    const paint = () => {
-      if (image.complete && image.naturalWidth) badge.replaceChildren(el('img', { src: image.src, alt: '' }));
-    };
-    if (image.complete && image.naturalWidth) paint();
-    else spriteReady(name).then(() => { if (badge.isConnected) paint(); });
-  }
-  return badge;
 }
 
 export function createUI(root, handlers) {
@@ -127,14 +111,15 @@ export function createUI(root, handlers) {
   }
 
   function openMenu() {
-    const { started, canResume, difficulty, progress } = handlers.sessionInfo();
+    const { started, canResume, difficulty, progress, notice } = handlers.sessionInfo();
     chosenDifficulty ??= difficulty;
     showMenuPanel(
       el('div', { class: 'home-layout' },
         el('div', { class: 'home-intro' },
           el('h1', {}, GAME.title),
           menuArt(undefined, { showRealm: true }),
-          el('p', {}, 'Baue dein Reich am Tag. Sieh nachts, ob deine Verteidigung hält.'),
+          el('p', {}, 'Baue dein Dorf am Tag zur Festung aus. Sieh nachts, ob es hält.'),
+          ...(notice ? [el('p', { class: 'home-notice' }, notice)] : []),
           ...(started ? [el('p', { class: 'home-progress' }, progress)] : [])),
         el('div', { class: 'home-actions' },
           ...(canResume ? [menuButton('Weiterspielen', closeModal, true)] : []),
@@ -151,7 +136,7 @@ export function createUI(root, handlers) {
     const { records, citadelUnlocked } = handlers.sessionInfo();
     showMenuPanel(
       el('h2', {}, 'Kampagne'),
-      el('div', { class: 'campaign-choices' }, ...['graupass', 'short', 'citadel'].map((id) => {
+      el('div', { class: 'campaign-choices' }, ...['short', 'graupass', 'citadel'].map((id) => {
         const choice = CONFIG.campaigns[id];
         const stars = records[id + ':' + chosenDifficulty] ?? 0;
         const locked = id === 'citadel' && !citadelUnlocked;
@@ -221,7 +206,7 @@ export function createUI(root, handlers) {
       el('h2', {}, 'So spielst du'),
       el('p', {}, 'Baue tagsüber Häuser, Türme und Mauern. Die Pfeile zeigen die nächste Angriffsrichtung.'),
       el('p', {}, 'Tippe auf „Nacht starten“. Türme und Truppen kämpfen selbst. Du kannst zusehen oder die Nacht überspringen. Feuerfallen baust du am Tag.'),
-      el('p', {}, 'Baue eine Kaserne und erobere Regionen. Beschließe im Kronrat, wie du dein Reich stärkst.'),
+      el('p', {}, 'Jede Nacht bringt einen Kronpunkt. Tippe auf „👑 Kronrat“ unten links und beschließe, wie du dein Dorf stärkst.'),
       menuButton('Gegner anzeigen', showEnemies),
       menuButton('Zurück', openMenu),
     );
@@ -308,28 +293,6 @@ export function createUI(root, handlers) {
       ] : []));
   }
 
-  function reportRegions(state, regions) {
-    if (!regions.length) return null;
-    return el('section', { class: 'report-expansion' },
-      el('h3', {}, 'Eroberung planen'),
-      el('div', {}, ...regions.map(region => {
-        const info = conquestInfo(state, region);
-        const benefit = conquestBenefits(state, region);
-        const feature = CONFIG.features[region.feature];
-        const [before, after] = region.feature === 'forest' ? benefit.palisadeCost : benefit.palisadeHp;
-        const details = region.feature === 'forest'
-          ? 'Palisade ' + fmt(before) + ' → ' + fmt(after) + ' Gold'
-          : 'Palisade ' + fmt(before) + ' → ' + fmt(after) + ' LP';
-        return el('button', { class: 'btn', onclick: () => { closeModal(); handlers.onPreviewRegion(region.id); } },
-          buildingIcon(benefit.building, CONFIG.buildings[benefit.building]),
-          el('span', { class: 'report-region-copy' },
-            el('b', {}, feature.icon + ' ' + region.name),
-            el('span', {}, fmt(info.cost.gold) + ' Gold · ' + fmt(info.cost.troops) + ' Truppen'),
-            el('small', {}, '🪙 +' + fmt(info.loot) + ' Gold Beute'),
-            el('small', {}, details + ' mit ' + CONFIG.buildings[benefit.building].name)));
-      })));
-  }
-
   function reportDamage(report) {
     const buildings = report.damagedBuildings;
     if (!buildings?.length) {
@@ -352,13 +315,13 @@ export function createUI(root, handlers) {
         el('ul', {}, ...extra))] : []));
   }
 
-  function showNightReport(report, { advice = '', back = null, regions = [], state = null } = {}) {
+  function showNightReport(report, { advice = '', back = null, state = null } = {}) {
     if (!report) return;
     const rows = [
       ['Besiegte Gegner', report.kills],
       ['Verlorene Gebäude', report.buildingsLost],
       ['Verlorene Truppen', report.troopsLost],
-      ['Ruinen im Reich', report.ruins],
+      ['Ruinen im Dorf', report.ruins],
       ['Feuerfallen ausgelöst', report.trapTriggers],
       ['Treffer durch Feuerfallen', report.trapHits],
       ['Durch Feuerfallen besiegt', report.trapKills],
@@ -368,7 +331,6 @@ export function createUI(root, handlers) {
     const castleLoss = report.castleDamage ? ' · −' + fmt(report.castleDamage) + ' LP' : '';
     const castlePoints = fmt(Math.ceil(report.castleHp)) + ' / ' + fmt(report.castleMaxHp);
     const income = reportIncome(report);
-    const expansion = reportRegions(state, regions);
     const history = castleHistoryChart(state?.castleHistory);
     const title = (report.castleHp === 0 ? 'Nachtbilanz · Nacht ' : 'Morgenbilanz · Nacht ') + report.night;
     const body = el('div', { class: 'report-body' },
@@ -387,7 +349,7 @@ export function createUI(root, handlers) {
       reportDamage(report),
       ...(report.trapsPrepared && !report.trapTriggers ? [el('p', { class: 'muted' }, 'Keine Feuerfalle ausgelöst.')] : []),
       ...(advice ? [el('p', { class: 'muted' }, advice)] : []),
-      ...(expansion ? [expansion] : []));
+    );
     openModalPanel(el('div', {
       class: 'panel report-panel', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'night-report-title',
     },
@@ -442,7 +404,7 @@ export function createUI(root, handlers) {
     if (def.income) parts.push(`+${compare(previous?.income, def.income)} Gold/Morgen`);
     if (type === 'barracks') {
       const { capPerBarracks, perMorning, hp, damage, reach } = CONFIG.troops;
-      parts.push(`bis ${capPerBarracks} Truppen · +${perMorning} pro Morgen`);
+      parts.push(`bis ${compare(before && (previous.troopCap ?? capPerBarracks), def.troopCap ?? capPerBarracks)} Truppen · +${perMorning} pro Morgen`);
       parts.push(`${compare(before && (previous.troopHp ?? hp), def.troopHp ?? hp)} Truppen-LP`);
       parts.push(`${compare(before && (previous.troopDamage ?? damage), def.troopDamage ?? damage)} Schaden je Trupp`);
       if (def.troopReach || previous?.troopReach) parts.push(`Reichweite ${compare(before && (previous.troopReach ?? reach), def.troopReach ?? reach)}`);
@@ -499,7 +461,7 @@ export function createUI(root, handlers) {
     const hp = ['♥', fmt(maxHpOf(state, type)) + ' LP'];
     if (def.range) return [['⚔', fmt(def.damage) + ' Schaden'], ['◎', fmt(def.range) + ' Reichweite']];
     if (def.blastRadius) return [['⚔', fmt(def.damage) + ' Schaden'], ['◎', fmt(def.blastRadius) + ' Radius']];
-    if (type === 'barracks') return [['🛡', 'Bis ' + fmt(CONFIG.troops.capPerBarracks) + ' Truppen'], ['↗', '+' + CONFIG.troops.perMorning + '/Morgen']];
+    if (type === 'barracks') return [['🛡', fmt(CONFIG.troops.onBuild) + ' Truppen · je ' + fmt(CONFIG.troops.hp) + ' LP'], ['⚔', fmt(CONFIG.troops.damage) + ' Schaden je Trupp']];
     if (def.income) return [['🪙', '+' + fmt(def.income) + ' Gold/Morgen'], hp];
     if (def.food) return [['♧', '+' + fmt(def.food) + ' Truppenplatz'], hp];
     if (def.guardDamage) return [['⚔', '+' + fmt(def.guardDamage) + ' je Treffer'], hp];
@@ -509,22 +471,18 @@ export function createUI(root, handlers) {
   function buildingCard(state, type, choose) {
     const def = CONFIG.buildings[type];
     const cost = buildCostOf(state, type);
-    const requirement = buildRequirement(state, type);
-    const attrs = { class: 'btn option building-option' + (state.gold < cost || requirement ? ' poor' : ''),
-      'data-build': type, onclick: choose };
-    if (requirement) attrs.disabled = '';
+    const attrs = { class: 'btn option building-option' + (state.gold < cost ? ' poor' : ''), 'data-build': type, onclick: choose };
     return el('button', attrs, buildingIcon(type, def),
       el('span', { class: 'opt-text' },
         el('span', { class: 'opt-name' }, def.name),
-        requirement ? el('span', { class: 'opt-stat' }, requirement)
-          : el('span', { class: 'building-chips' }, ...buildingChips(state, type, def).map(([icon, label]) =>
+        el('span', { class: 'building-chips' }, ...buildingChips(state, type, def).map(([icon, label]) =>
             el('span', {}, el('i', { 'aria-hidden': 'true' }, icon), label)))),
       el('span', { class: 'opt-cost' }, fmt(cost) + ' Gold'));
   }
 
   function openConstruction(state) {
-    // Terrain maps: lumber camp and mason stand freely at the forest or the rocks.
-    const options = Object.entries(CONFIG.buildings).filter(([type, def]) => def.slot !== 'feature' || (terrainOf(state) && siteNeed(type)));
+    // Lumber camp, mason and mine appear only on maps with their ground in reach.
+    const options = Object.entries(CONFIG.buildings).filter(([type]) => siteExists(terrainOf(state), type));
     buildSheet('Gebäude wählen', ...options.map(([type]) =>
       buildingCard(state, type, () => handlers.onPickBuilding(type))));
   }
@@ -534,12 +492,12 @@ export function createUI(root, handlers) {
     const def = CONFIG.buildings[type];
     const base = buildCostOf(state,type);
     const cost = wallLine?.cost ?? (slotId === null ? base : Math.ceil(base * CONFIG.placement.moveFactor));
-    const synergy = state.campaign === 'classic' ? null : CONFIG.synergies.bonuses[type];
+    const synergy = CONFIG.synergies.bonuses[type];
     const terrain = terrainOf(state);
     const instruction = def.slot === 'wall' ? 'Ziehe eine Mauer über Straßen oder tippe auf eine Straße.'
-      : terrain ? 'Tippe auf freien Boden im Dorf. Grün heißt frei, Rot heißt blockiert.' : 'Tippe auf einen freien Ort in deinem Reich.';
-    const rule = terrain && def.slot !== 'wall' ? siteRule(type) : null;
-    const need = terrain ? siteNeed(type) : null;
+      : 'Tippe auf freien Boden im Dorf. Grün heißt frei, Rot heißt blockiert.';
+    const rule = def.slot !== 'wall' ? siteRule(type) : null;
+    const need = siteNeed(type);
     const ground = placement.ground;
     const groundLine = rule ? el('p', { class: 'opt-stat' + (ground?.active ? ' ground-on' : ' muted') },
       (ground?.active ? '✓ ' + rule.label + ' hier: +' : rule.label + ': +') + rule.amount(terrain) + ' ' + rule.unit)
@@ -559,19 +517,11 @@ export function createUI(root, handlers) {
   }
 
   function openSlot(state, slot) {
-    const title = slot.kind === 'wall' ? 'Straßenplatz'
-      : slot.kind === 'feature' ? CONFIG.features[slot.feature].name : 'Bauplatz';
+    const title = slot.kind === 'wall' ? 'Straßensperre' : 'Gebäude';
     const close = el('button', { class: 'btn sheet-close', onclick: () => handlers.onCloseSlot() }, '✕');
     const body = [];
     const b = slot.building;
-    if (!b && buildOptions(slot).length === 0) {
-      body.push(el('p', { class: 'muted' }, 'Diesen Platz kannst du in einer späteren Version nutzen.'));
-    }
-    if (!b) {
-      for (const type of buildOptions(slot)) {
-        body.push(buildingCard(state, type, () => handlers.onBuild(slot.id, type)));
-      }
-    } else {
+    if (b) {
       const def = buildingDef(b.type, b.level, b.path);
       const rule = CONFIG.synergies.bonuses[b.type];
       const supported = rule && !b.ruined && synergyBonus(state, slot, rule.effect);
@@ -603,8 +553,14 @@ export function createUI(root, handlers) {
         }
       }
     }
+    if (b?.type === 'barracks' && !b.ruined && state.phase === 'day' && !handlers.guiding()) {
+      body.push(el('p', { class: 'opt-desc' }, slot.rally ? '⚑ Sammelpunkt gesetzt. Die Truppen halten ihn in der Nacht.'
+        : 'Ohne Sammelpunkt gehen die Truppen zur nächsten angegriffenen Straße.'));
+      body.push(menuButton(slot.rally ? '⚑ Sammelpunkt versetzen' : '⚑ Sammelpunkt setzen', () => handlers.onPickRally(slot.id), !slot.rally));
+      if (slot.rally) body.push(menuButton('Sammelpunkt löschen', () => handlers.onClearRally(slot.id)));
+    }
     if (b && state.phase === 'day' && !handlers.guiding()) {
-      if (!b.ruined && slot.kind !== 'feature') body.push(menuButton('Versetzen',
+      if (!b.ruined) body.push(menuButton('Versetzen',
         () => handlers.onPickBuilding(b.type, slot.id)));
       if (!b.ruined && b.level > 1) {
         const alternate = Object.keys(CONFIG.upgrades[b.type]).find(path => path !== b.path);
@@ -622,7 +578,7 @@ export function createUI(root, handlers) {
       const refund = b.ruined ? 0 : Math.floor(CONFIG.buildings[b.type].cost * CONFIG.placement.refundFactor);
       body.push(menuButton('Abreißen', () => showMenuPanel(
         el('h2', {}, 'Gebäude abreißen?'),
-        el('p', {}, 'Du erhältst ' + refund + ' Gold.' + (b.type === 'barracks' ? ' Die Truppen verlassen dein Reich.' : '')),
+        el('p', {}, 'Du erhältst ' + refund + ' Gold.' + (b.type === 'barracks' ? ' Die Truppen verlassen dein Dorf.' : '')),
         menuButton('Abriss bestätigen', () => { closeModal(); handlers.onDemolish(slot.id); }, true),
         menuButton('Abbrechen', closeModal),
       )));
@@ -633,56 +589,15 @@ export function createUI(root, handlers) {
 
   function closeSlot() { sheet.classList.add('hidden'); }
 
-  function openRegion(state, region, guideHandoff) {
-    const info = conquestInfo(state, region);
-    const benefit = conquestBenefits(state, region);
-    const f = region.feature ? CONFIG.features[region.feature] : null;
-    const close = el('button', { class: 'btn sheet-close', onclick: () => handlers.onCloseSlot() }, '✕');
-    const gain = (icon, label) => el('li', {}, el('span', { 'aria-hidden': 'true' }, icon), el('strong', {}, label));
-    const approaches = info.nextApproaches.length;
-    const front = info.completesRealm ? approaches + ' Angriffswege am Rand'
-      : approaches === 0 ? 'Ein Angriffsweg entfällt'
-        : approaches === 1 ? '1 neuer Angriffsweg' : approaches + ' neue Angriffswege';
-    const afford = !info.reason;
-    const forecast = isFrontier(state, region) && !guideHandoff ? conquestNight(state, region.id).wave : null;
-    const comparison = [];
-    if (benefit) {
-      for (const [label, [before, after], unit] of [
-        ['Palisade bauen', benefit.palisadeCost, 'Gold'], ['Palisade', benefit.palisadeHp, 'LP'], ['Burg', benefit.castleHp, 'LP'],
-      ]) {
-        if (before !== after) comparison.push(el('li', {}, label, el('b', {}, `${fmt(before)} → ${fmt(after)} ${unit}`)));
-      }
-      if (benefit.income) comparison.push(el('li', {}, 'Ertrag am Morgen', el('b', {}, '+' + fmt(benefit.income) + ' Gold')));
-    }
-    sheet.replaceChildren(
-      el('div', { class: 'sheet-head' }, el('h3', {}, region.name), close),
-      el('ul', { class: 'region-gains', 'aria-label': 'Eroberungsvorschau' },
-        gain('⌂', '+' + info.slots + ' markierte Bauplätze'),
-        ...(f ? [gain(terrainIcon(region.feature, f.icon), f.name)] : []),
-        ...(info.loot ? [gain('🪙', '+' + fmt(info.loot) + ' Gold Beute')] : []),
-        gain('⚔', front)),
-      ...(benefit?.unlocksGate ? [el('p', { class: 'region-unlock' }, '▣ Die Eroberung schaltet das Wachtor frei.')]: []),
-      ...(benefit && comparison.length ? [el('section', { class: 'conquest-benefit' },
-        el('h4', { class: 'building-summary' }, buildingIcon(benefit.building, CONFIG.buildings[benefit.building]),
-          'Mit ' + CONFIG.buildings[benefit.building].name + ' · ' + fmt(benefit.cost) + ' Gold'),
-        el('ul', {}, ...comparison))] : []),
-      ...(info.completesRealm ? [el('p', { class: 'opt-desc' }, 'Gegner greifen über die Randregionen an.')]
-        : approaches ? [el('p', { class: 'opt-desc' }, 'Neue Angriffswege: ' + info.nextApproaches.join(' und ')
-          + '. Sie ersetzen den Weg über ' + region.name + '.')] : []),
-      ...(guideHandoff ? [el('div', { class: 'guide-handoff' },
-        el('p', {}, 'Wähle ein Gebäude und tippe auf den Bauort.'),
-        el('button', { class: 'btn wide', onclick: handlers.onConstruction }, 'Baumenü öffnen'))] : []),
-      el('button', { class: `btn option conquest-action${afford ? '' : ' poor'}`, onclick: () => handlers.onConquer(region.id) },
-        el('span', { class: 'opt-icon' }, '⚑'),
-        el('span', { class: 'opt-text' }, el('span', { class: 'opt-name' }, 'Region erobern'),
-          ...(forecast ? [el('span', { class: 'conquest-threat' },
-            el('span', {}, 'Nächste Nacht'),
-            el('span', {}, 'Wege ' + state.wave.attacks.length + ' → ' + forecast.attacks.length),
-            el('span', {}, 'Gegner ' + waveTotal(state.wave) + ' → ' + waveTotal(forecast)))] : []),
-          ...(info.reason ? [el('span', { class: 'opt-desc' }, info.reason)] : [])),
-        el('span', { class: 'opt-cost' }, `🪙 ${fmt(info.cost.gold)}`, el('br'), `🛡 ${info.cost.troops}`)),
-    );
-    sheet.classList.remove('hidden');
+  function openRally(rally) {
+    const { engageRadius, rallyRange } = CONFIG.troops;
+    buildSheet('Sammelpunkt setzen',
+      el('p', {}, rally.preview ? 'Prüfe die Vorschau. Tippe auf einen anderen Ort, um sie zu ändern.'
+        : 'Tippe auf den Ort, den die Truppen dieser Kaserne in der Nacht halten. Zum Beispiel hinter einer Mauer an der Straße.'),
+      ...(rally.blocked ? [el('p', { class: 'opt-blocked' }, '✕ ' + rally.blocked)] : []),
+      el('p', { class: 'opt-stat' }, 'Die Truppen greifen Gegner im Umkreis von ' + fmt(engageRadius) + ' an. Verwundete ruhen in der Kaserne und kommen zurück.'),
+      el('p', { class: 'opt-stat muted' }, 'Höchstens ' + fmt(rallyRange) + ' von der Kaserne entfernt. Der Sammelpunkt kostet nichts.'),
+      ...(rally.preview ? [menuButton('Bestätigen', handlers.onConfirmRally, true)] : []));
   }
 
   // --- End screen ----------------------------------------------------------
@@ -695,7 +610,7 @@ export function createUI(root, handlers) {
     art.classList.add('campaign-art');
     const row = (k, v) => [el('span', {}, k), el('b', {}, fmt(v))];
     openModal(
-      el('h2', {}, won ? 'Das Reich hält stand!' : result?.objectiveMissed ? 'Der Burgbau blieb unvollendet' : 'Die Burg ist gefallen'),
+      el('h2', {}, won ? 'Die Festung hält stand!' : result?.objectiveMissed ? 'Der Burgbau blieb unvollendet' : 'Die Burg ist gefallen'),
       art,
       el('p', {}, result?.objectiveMissed
         ? 'Du hast zehn Nächte überstanden. Der Burgbau beim Steinmetz erreichte Stufe 3 nicht.'
@@ -709,13 +624,13 @@ export function createUI(root, handlers) {
       won && result ? el('p', {}, result.castle ? 'Die Burg hatte am Ende mindestens die Hälfte ihrer LP.' : 'Der Burg fehlte am Ende mehr als die Hälfte ihrer LP.') : '',
       won && result ? el('p', {}, result.buildings ? 'Kein Gebäude ging verloren.' : 'In der Kampagne gingen Gebäude verloren.') : '',
       !won && result?.direction ? el('p', {}, 'Letzter Angriff aus ' + result.direction + ' · ' + result.enemy + '.') : '',
-      !won && result?.breach ? el('p', {}, (result.breachBuilding === 'gate' ? 'Das Wachtor in ' : 'Die Palisade in ')
+      !won && result?.breach ? el('p', {}, (result.breachBuilding === 'gate' ? 'Das Wachtor am ' : 'Die Palisade am ')
         + result.breach + ' fiel in dieser Nacht.') : '',
       !won && result?.defence === 'overflown' ? el('p', {}, 'Der Gegner überflog die Straßensperren.') : '',
       !won && result?.defence === 'open' && !result.breach ? el('p', {}, 'Auf dieser Straße stand keine intakte Sperre.') : '',
       el('div', { class: 'stats' },
         ...row('Besiegte Gegner', st.kills), ...row('Gebaute Gebäude', st.built),
-        ...row('Zerstörte Gebäude', st.lost), ...row('Eroberte Regionen', st.conquered ?? 0),
+        ...row('Zerstörte Gebäude', st.lost),
         ...row('Verdientes Gold', st.goldEarned)),
       ...(state.report ? [menuButton('Letzte Nacht im Detail', () => showNightReport(state.report, { state, back: () => showEnd(state) }))] : []),
       menuButton('Hauptmenü', openMenu, true),
@@ -774,7 +689,7 @@ export function createUI(root, handlers) {
     openSlot,
     openConstruction,
     openPlacement,
-    openRegion,
+    openRally,
     closeSlot,
     showEnd,
     showNightSummary,
@@ -802,9 +717,9 @@ export function createUI(root, handlers) {
       const total = lastNight(state);
       const citadel = state.campaign === 'citadel';
       const castleLevel = citadel ? castleProjectLevel(state) : 0;
-      const task = citadel && castleLevel === 0 ? citadelGuide(state) : '';
+      const task = citadel && castleLevel === 0 ? 'Baue an den Felsen einen Steinmetz.' : '';
       const left = night ? state.enemies.length + state.wave.queue.length - state.wave.next : 0;
-      const key = `${state.campaign}|${total}|${castleLevel}|${task}|${view.guiding}|${view.inspectFirst}|${state.council.points}|${state.phase}|${state.night}|${left}|${view.approach}|${view.hint}`;
+      const key = `${state.campaign}|${total}|${castleLevel}|${task}|${view.guiding}|${view.guideEvent}|${state.council.points}|${state.phase}|${state.night}|${left}|${view.approach}|${view.hint}`;
       if (key === lastHud) return;
       lastHud = key;
       progress.classList.toggle('hidden', total === null);
@@ -827,17 +742,18 @@ export function createUI(root, handlers) {
         objective.replaceChildren(survived, ...(day || night
           ? [el('b', { class: 'endless-pressure' }, forecast)] : []));
       }
-      councilBtn.classList.toggle('hidden', !day || view.guiding);
-      constructionBtn.classList.toggle('hidden', !day || view.guiding);
+      const councilFirst = view.guideEvent === 'buyDecree';
+      councilBtn.classList.toggle('hidden', !day || (view.guiding && !councilFirst));
+      constructionBtn.classList.toggle('hidden', !day || (view.guiding && !view.guideBuilding));
       reportBtn.classList.toggle('hidden', !day || !state.report || view.guiding);
       councilBtn.textContent = '👑 Kronrat · ' + fmt(state.council.points);
-      mainBtn.disabled = day && view.inspectFirst;
+      mainBtn.disabled = day && councilFirst;
       if (night) {
         const remaining = left === 1 ? 'Noch 1 Gegner' : `Noch ${left} Gegner`;
         mainBtn.replaceChildren(el('span', {}, '⏩ Nacht überspringen'),
           el('small', {}, view.approach ? 'Zeitraffer · ' + remaining : remaining));
       } else {
-        mainBtn.textContent = day ? view.inspectFirst ? 'Erst Region prüfen' : `🌙 Nacht ${state.night} starten` : 'Ergebnis zeigen';
+        mainBtn.textContent = day ? councilFirst ? 'Erst Kronrat öffnen' : `🌙 Nacht ${state.night} starten` : 'Ergebnis zeigen';
       }
       mainBtn.classList.toggle('ended', !day && !night);
       mainBtn.classList.toggle('approach', Boolean(view.approach));

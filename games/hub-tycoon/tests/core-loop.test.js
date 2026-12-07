@@ -28,7 +28,7 @@ test('queue status groups by final destination and reports days before reputatio
   );
   airport.overload = CONFIG.airports.overloadGraceDays - 1;
   assert.deepEqual(queueStatus(airport, cap), {
-    waiting: cap, transfers: 0, full: true, overloadDaysLeft: 1, destinations: [['BER', cap - 60], ['PAR', 60]],
+    waiting: cap, full: true, overloadDaysLeft: 1, destinations: [['BER', cap - 60], ['PAR', 60]],
   });
   airport.overload += 1;
   assert.equal(queueStatus(airport, cap).overloadDaysLeft, 0);
@@ -118,7 +118,7 @@ test('fuel is charged per departure, the daily fixed costs add up to the weekly 
   const before = s.cash;
   weekSettlement(s);
   const E = CONFIG.economy;
-  assert.equal(before - s.cash, E.overheadPerWeek + E.slotFeePerWeek + CONFIG.planes.narrow.maintenancePerWeek);
+  assert.equal(before - s.cash, E.overheadBase + E.slotFeePerWeek + CONFIG.planes.narrow.maintenancePerWeek);
   assert.ok(s.lastWeek.profit < 0);
 });
 

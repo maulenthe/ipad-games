@@ -3,7 +3,7 @@ import { hasDevelopment } from './development.js';
 import { CITY } from './geo.js';
 
 export function newUpgrades() {
-  return { terminal: 0, runway: 0, marketing: 0 };
+  return { terminal: 0, gates: 0, runway: 0, lounge: 0, marketing: 0, hangar: 0 };
 }
 
 export function upgradePrice(city, upgrades, kind) {

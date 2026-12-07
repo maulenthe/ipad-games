@@ -73,13 +73,6 @@ export function buildCostOf(state, type) {
   return Math.ceil(def.cost * f);
 }
 
-export function buildRequirement(state, type) {
-  if (CONFIG.campaigns[state.campaign]?.unlockedBuildings?.includes(type)) return null;
-  const feature = CONFIG.buildings[type].requiredFeature;
-  if (!feature || state.regions.some((region) => region.owned && region.feature === feature)) return null;
-  return 'Erobere zuerst eine Region mit ' + CONFIG.features[feature].name + '.';
-}
-
 export function rebuildCostOf(state, type, level = 1, path = null) {
   let value = buildCostOf(state, type);
   for (let stage = 2; stage <= level; stage++) value += buildingDef(type, stage, path).cost;
@@ -94,20 +87,4 @@ export function maxHpOf(state, type, level, path) {
 
 export function castleMaxHp(state) {
   return Math.round(CONFIG.castle.hp * factor(state, 'castleHpFactor'));
-}
-
-export function conquestCost(region) {
-  return CONFIG.conquest.cost[region.ring];
-}
-
-/** Number of conquered regions (heart not counted). */
-export function conqueredCount(state) {
-  let n = 0;
-  for (const g of state.regions) if (g.owned && g.ring > 0) n++;
-  return n;
-}
-
-/** A region can be attacked/conquered when its parent belongs to the realm. */
-export function isFrontier(state, region) {
-  return !region.owned && region.parent >= 0 && state.regions[region.parent].owned;
 }

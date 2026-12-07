@@ -35,30 +35,24 @@ export function cityShare(state, from) {
   return nominal > pool ? pool / nominal : 1;
 }
 
-/** One rule for the ticket price: every percent above the normal price costs this share of the passengers. */
-export function priceDemand(price) {
-  const P = CONFIG.pricing;
-  return Math.max(0, 1 - (price - P.normal) / 100 * P.demandPerPercent);
-}
-
-export function uncontestedDemand(state, a, b, price = CONFIG.pricing.normal) {
+export function uncontestedDemand(state, a, b, tier = 'normal') {
   const years = state.day / (CONFIG.time.daysPerWeek * CONFIG.time.weeksPerYear);
   const growth = 1 + D.growthPerYear * years;
   const rep = reputationDemandFactor(state.reputation);
   const nodes = CONFIG.development.nodes;
   const marketing = hasDevelopment(state, 'campaign') ? nodes.campaign.factor : 1;
   const local = 1 + (state.airports[a]?.upgrades.marketing ?? 0) * CONFIG.airports.marketingDemand;
-  const premium = price > CONFIG.pricing.normal && hasDevelopment(state, 'premium') ? nodes.premium.factor : 1;
-  const factor = priceDemand(price) * CONFIG.profiles[state.profile].demand * marketing * premium;
+  const premium = tier === 'premium' && hasDevelopment(state, 'premium') ? nodes.premium.factor : 1;
+  const price = CONFIG.pricing[tier].demand * CONFIG.profiles[state.profile].demand * marketing * premium;
   const longHaul = scenarioFor(state.mode)?.longHaul;
-  if (longHaul) return longHaul.weeklyDemand * growth * rep * factor * local;
-  return pairVolume(a, b) * cityShare(state, a) * growth * rep * factor * local;
+  if (longHaul) return longHaul.weeklyDemand * growth * rep * price * local;
+  return pairVolume(a, b) * cityShare(state, a) * growth * rep * price * local;
 }
 
 /** Expected bookings for the player, per week and direction. */
-export function weeklyDemand(state, a, b, price = CONFIG.pricing.normal) {
-  const demand = uncontestedDemand(state, a, b, price);
-  return demand - divertedDemand(state, a, b, price, demand);
+export function weeklyDemand(state, a, b, tier = 'normal') {
+  const demand = uncontestedDemand(state, a, b, tier);
+  return demand - divertedDemand(state, a, b, tier, demand);
 }
 
 function spawn(state, from, day, fraction = 1) {
@@ -66,12 +60,12 @@ function spawn(state, from, day, fraction = 1) {
   const cap = capacity(from, state);
   let total = waitingTotal(ap);
   const booking = ap.connection;
-  const destinations = booking ? [[booking.dest, { next: booking.dest, stops: [] }]] : itineraries(state, from);
+  const destinations = booking ? [[booking.dest, { next: booking.dest, transfers: 0 }]] : itineraries(state, from);
   for (const [dest, it] of destinations) {
     const noise = state.rhythm ? 1 : 1 + D.dailyNoise * (2 * random(state) - 1);
-    const price = routeBetween(state, from, it.next)?.price;
+    const tier = routeBetween(state, from, it.next)?.tier ?? 'normal';
     const perDay = booking ? CONFIG.cities.rhythm.passengersPerDay
-      : weeklyDemand(state, from, dest, price) * transferFactor(state, it) / CONFIG.time.daysPerWeek;
+      : weeklyDemand(state, from, dest, tier) * transferFactor(state, it) / CONFIG.time.daysPerWeek;
     const expected = perDay * noise * fraction;
     const acc = (ap.acc[dest] ?? 0) + expected;
     let n = Math.floor(acc);
@@ -105,18 +99,16 @@ function updateOverload(ap, total, cap, fraction, rhythm) {
   return full;
 }
 
-/** Demand share of an itinerary: direct = 1, less for every change (a hub makes changing attractive). */
+/** Demand share of an itinerary: direct = 1, with a change less (a hub makes changing attractive). */
 export function transferFactor(state, it) {
-  let factor = 1;
-  for (const stop of it.stops) factor *= isHub(state, stop) ? CONFIG.network.hubTransferDemand : CONFIG.network.transferDemand;
-  return factor;
+  if (it.transfers === 0) return 1;
+  return isHub(state, it.via) ? CONFIG.network.hubTransferDemand : CONFIG.network.transferDemand;
 }
 
-/** `transfer` marks passengers who arrived by plane and wait for their next flight. */
-export function addWaiting(ap, dest, next, n, day, transfer = false) {
-  const batch = ap.waiting.find((b) => b.dest === dest && b.next === next && b.day === day && Boolean(b.transfer) === transfer);
+export function addWaiting(ap, dest, next, n, day) {
+  const batch = ap.waiting.find((b) => b.dest === dest && b.next === next && b.day === day);
   if (batch) batch.n += n;
-  else ap.waiting.push(transfer ? { dest, next, n, day, transfer } : { dest, next, n, day });
+  else ap.waiting.push({ dest, next, n, day });
 }
 
 /** True once a terminal has been full for the whole grace period. */
@@ -128,16 +120,14 @@ export function overloaded(ap) {
 export function queueStatus(airport, terminalCapacity, rhythm = false) {
   const totals = new Map();
   let waiting = 0;
-  let transfers = 0;
   for (const group of airport.waiting) {
     waiting += group.n;
-    if (group.transfer) transfers += group.n;
     totals.set(group.dest, (totals.get(group.dest) ?? 0) + group.n);
   }
   const full = rhythm ? airport.full : waiting >= terminalCapacity;
   const overloadDaysLeft = full ? Math.ceil(Math.max(0, CONFIG.airports.overloadGraceDays - airport.overload)) : null;
   const destinations = [...totals].sort(([a, an], [b, bn]) => bn - an || a.localeCompare(b));
-  return { waiting, transfers, full, overloadDaysLeft, destinations };
+  return { waiting, full, overloadDaysLeft, destinations };
 }
 
 function patience(state, ap, at) {

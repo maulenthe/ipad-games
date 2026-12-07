@@ -92,16 +92,7 @@ export const THEME = {
     smoke: ['#f6f2ea', '#8d97ab'], villager: ['#d98c6a', '#7a5a58'], villagerAlt: ['#7f9cc4', '#4c5c78'],
     ok: '#5aa35f', blocked: '#d9574b',
   },
-  terrain: { treeSize: 80, featureSize: 120, nightOpacity: 0.64 },
-  treeDecor: {
-    groups: [
-      [[-102, -69], [-172, -100], [0, -204]],
-      [[125, 59], [180, 104], [0, 204]],
-    ],
-    buildingClearance: 84,
-    castleClearance: 122,
-    featureClearance: 100,
-  },
+  attackBadge: { reach: 300 }, // how far along the road the day badge of an attack sits
   attackCamp: { size: 112, setback: 48, roadside: 68, glow: 0.58 },
   attackEdge: { sidePadding: 104, bottomPadding: 98 },
   troopSpriteSize: 36,

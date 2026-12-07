@@ -1,19 +1,19 @@
 import { CONFIG } from '../config.js';
 import { morningIncome } from './day.js';
 import { upgradeOptions } from './rules.js';
-import { castleArrowDamage, councilGoldPerRegion, councilManaCap, councilManaRate, hasDecree, trapCooldownFactor } from './council.js';
+import { castleArrowDamage, councilGoldPerHouse, councilManaCap, councilManaRate, hasDecree, trapCooldownFactor } from './council.js';
 
 const totalIncome = ['Ertrag am Morgen', morningIncome, 'Gold'];
-const regionalIncome = ['Je eroberter Region', councilGoldPerRegion, 'Gold'];
+const houseIncome = ['Je Haus', councilGoldPerHouse, 'Gold'];
 const castleArrow = ['Schaden je Burgpfeil', castleArrowDamage];
 const manaRate = ['Mana pro Sekunde', councilManaRate];
 const manaCap = ['Mana-Limit', councilManaCap];
 const longbow = { type: 'archer', level: 2, path: 'longbow' };
 const effects = {
   tax: [totalIncome],
-  trade: [regionalIncome, totalIncome],
+  trade: [houseIncome, totalIncome],
   treasury: [totalIncome],
-  charter: [regionalIncome, totalIncome],
+  charter: [houseIncome, totalIncome],
   armory: [castleArrow, ['Langbogen auf Stufe 3', state => upgradeOptions(state, longbow)[0].cost, 'Gold']],
   guard: [['Kronwache je intakter Kaserne', state => Number(hasDecree(state, 'guard'))]],
   volleys: [castleArrow],

@@ -51,7 +51,7 @@ test('Berlin–Paris teaches only direct routes and Turboprops, with the advance
   assert.match(applyAction(state, { type: 'buyPlane', planeType: 'narrow' }).reason, /Europanetz/);
   assert.match(applyAction(state, { type: 'addPlane', routeId, planeType: 'narrow' }).reason, /Europanetz/);
   assert.match(applyAction(state, { type: 'upgradeAirport', city: 'BER', kind: 'terminal' }).reason, /Alpenkreuz/);
-  assert.ok(applyAction(state, { type: 'setPrice', routeId, price: 80 }).ok, 'the ticket price is a lever in every chapter');
+  assert.match(applyAction(state, { type: 'setPriceTier', routeId, tier: 'low' }).reason, /Alpenkreuz/);
   assert.match(applyAction(state, { type: 'takeLoan' }).reason, /Alpenkreuz/);
   assert.deepEqual(tutorialSteps(state).map((step) => step.event), ['route', 'watch']);
 });
@@ -74,7 +74,7 @@ test('Alpenkreuz starts with airport upgrades, ticket prices and finance', () =>
   const state = createState(5, 'alpine');
   const { routeId } = applyAction(state, { type: 'openRoute', a: 'BER', b: 'ZRH' });
   assert.ok(applyAction(state, { type: 'upgradeAirport', city: 'BER', kind: 'terminal' }).ok);
-  assert.ok(applyAction(state, { type: 'setPrice', routeId, price: 80 }).ok);
+  assert.ok(applyAction(state, { type: 'setPriceTier', routeId, tier: 'low' }).ok);
   assert.ok(applyAction(state, { type: 'takeLoan' }).ok);
 });
 
@@ -87,7 +87,6 @@ test('v14 campaigns and free games retain all previously available tools', () =>
   assert.equal(restored.chapterRules, false);
   for (const state of [restored, createState(5, 'free')]) {
     assert.ok(applyAction(state, { type: 'takeLoan' }).ok);
-    state.cash = CONFIG.planes.narrow.price + CONFIG.airports.upgrades.terminal.price;
     assert.ok(applyAction(state, { type: 'buyPlane', planeType: 'narrow' }).ok);
     assert.ok(applyAction(state, { type: 'upgradeAirport', city: 'BER', kind: 'terminal' }).ok);
   }

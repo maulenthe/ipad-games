@@ -39,7 +39,15 @@ export function drawPlaneSymbol(ctx, size, color, strokeWidth) {
 export function drawAirportUpgradeSymbol(ctx, center, kind) {
   const radius = center / 3.5;
   ctx.save();
-  if (kind === 'marketing') {
+  if (kind === 'hangar') {
+    ctx.translate(center, center);
+    ctx.fillStyle = K.gate;
+    ctx.beginPath();
+    ctx.roundRect(-radius * 1.5, -radius, radius * 3, radius * 2, radius / 2);
+    ctx.fill();
+    ctx.fillStyle = K.white;
+    ctx.fillRect(-radius * .75, -radius / 3, radius * 1.5, radius * 1.3);
+  } else if (kind === 'marketing') {
     ctx.translate(center, center);
     ctx.fillStyle = K.accent;
     for (let i = 0; i < 3; i++) {
@@ -47,7 +55,7 @@ export function drawAirportUpgradeSymbol(ctx, center, kind) {
       ctx.fillRect((i - 1.4) * radius, radius - height, radius / 2, height);
     }
   } else {
-    drawAirportFacilities(ctx, center, center, radius, { runway: 0, [kind]: 1 }, center / 24);
+    drawAirportFacilities(ctx, center, center, radius, { gates: 0, runway: 0, lounge: 0, [kind]: 1 }, center / 24);
     disk(ctx, center, center, radius, K.paper, K.ink, center / 24);
   }
   ctx.restore();
@@ -76,6 +84,25 @@ export function drawAirportFacilities(ctx, x, y, r, upgrades, px) {
     ctx.setLineDash(THEME.line.runwayDash);
     ctx.stroke();
     ctx.restore();
+  }
+  for (let gate = 0; gate < upgrades.gates; gate++) {
+    const angle = 2.12 + gate * 0.43;
+    const arm = radius + 5;
+    disk(ctx, Math.cos(angle) * arm, Math.sin(angle) * arm, 2.65, K.gate, K.white, 1);
+  }
+  for (let lounge = 0; lounge < upgrades.lounge; lounge++) {
+    const angle = 3.63 + lounge * 0.4;
+    const arm = radius + 4.5;
+    const lx = Math.cos(angle) * arm;
+    const ly = Math.sin(angle) * arm;
+    ctx.fillStyle = K.lounge;
+    ctx.beginPath();
+    ctx.moveTo(lx, ly - 3.2);
+    ctx.lineTo(lx + 3.2, ly);
+    ctx.lineTo(lx, ly + 3.2);
+    ctx.lineTo(lx - 3.2, ly);
+    ctx.closePath();
+    ctx.fill();
   }
   ctx.restore();
 }

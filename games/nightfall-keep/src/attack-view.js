@@ -20,7 +20,7 @@ export function offscreenAttacks(state, camera, top, sheetWidth) {
       edges.push({
         pathId,
         arrow: arrows[row][column],
-        name: state.regions[path.sourceId].name,
+        name: path.name,
         count: Object.values(counts).reduce((sum, count) => sum + count, 0),
       });
     }

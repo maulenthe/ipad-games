@@ -1,23 +1,5 @@
 # Changelog
 
-## v0.47.0 · 2026-12-07 · Flughafen auf einen Blick, Umsteigen bis zum Ziel
-
-- Tippe auf eine Stadt: Zuerst siehst du, wie viele Reisende warten und wohin sie wollen.
-- Reisende steigen um, bis sie am Ziel sind – auch zweimal oder dreimal. Das Fenster zeigt, wie viele Umsteiger warten.
-- Der Ausbau ist einfacher: Terminal, Startbahn und Stadtwerbung. Jede Karte zeigt eine Zahl vorher und nachher.
-- Ausbau macht eine Stadt stärker. Ein Hub macht sie zum Umsteige-Knoten für das ganze Netz. Beides steht hinter „Ausbau und Hub“.
-- Gates, Lounge und Wartungshangar gibt es nicht mehr. Alte Spielstände bekommen die Baukosten zurück.
-
-## v0.46.0 · 2026-12-07 · Wirtschaft aus einem Guss
-
-- Jede Route zeigt ihre Rechnung: Fluggäste × Ticket, minus Flugkosten und Fixkosten. Daneben steht, was die letzte Woche wirklich gebracht hat.
-- Der Ticketpreis ist dein Hebel: Ändere ihn jederzeit in Schritten von 10 %. 10 % teurer bedeutet 10 % weniger Reisende. Das Fenster zeigt den Gewinn vor der Wahl.
-- Runde Zahlen: Tickets in 5 €, Kosten pro Woche in ganzen Tausendern. Die Verwaltung kostet immer 6.000 € pro Woche.
-- Der Kredit steht ab dem ersten Tag bereit: 200.000 €, 20 Wochen lang 11.000 € pro Woche.
-- Die Monatsbilanz hat nur noch Umsatz, Flugkosten, Fixkosten und Gewinn.
-- Ein Hub bringt keinen versteckten Bonus mehr. Er verdoppelt die Umsteiger.
-- Alte Spielstände laufen weiter: „Günstig“ wird −20 %, „Premium“ +40 %.
-
 ## v0.45.0 · 2026-12-04 · Flugzeuge nach deinem Plan
 
 - Vergleiche Kauf und Leasing ab dem ersten Flugzeug: Kosten heute und pro Woche sowie den erwarteten Beitrag zur Route.

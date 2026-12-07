@@ -105,29 +105,6 @@ const STEPS = {
     for (const plane of s.planes) plane.groundSince = s.day;
     return s;
   },
-  // v26 -> v27: three airport upgrades instead of six. The player gets the building costs of the others back.
-  26: (s) => {
-    for (const airport of Object.values(s.airports)) {
-      for (const [kind, price] of Object.entries(CONFIG.airports.retiredUpgrades)) {
-        const level = airport.upgrades[kind] ?? 0;
-        s.cash += price * level * (level + 1) / 2;
-        delete airport.upgrades[kind];
-      }
-    }
-    for (const ledger of [s.week, s.lastWeek, s.month, s.lastMonth?.totals]) if (ledger) delete ledger.loungeRevenue;
-    return s;
-  },
-  // v25 -> v26: the ticket price is a percentage instead of three tiers, routes count their flights.
-  25: (s) => {
-    const percent = (tier) => ({ low: 80, premium: 140 })[tier] ?? CONFIG.pricing.normal;
-    for (const r of s.routes) {
-      r.price = percent(r.tier);
-      delete r.tier;
-      for (const ledger of [r.week, r.month, r.lastWeek]) if (ledger) ledger.flights ??= 0;
-    }
-    for (const p of s.planes) for (const l of p.load) { l.price = percent(l.tier); delete l.tier; }
-    return s;
-  },
   // v1 was the foundation placeholder (marker grid) without gameplay: start a real game with the same seed.
   1: (s) => ({ ...createState(s.seed ?? 1), saveVersion: 1 }),
   // v2 -> v3: route colours became theme indices, terminals got an overload timer.

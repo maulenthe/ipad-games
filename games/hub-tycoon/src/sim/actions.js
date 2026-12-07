@@ -13,7 +13,6 @@ import { upgradePrice } from './airport.js';
 import { addWaiting, capacity } from './demand.js';
 import { waitingTotal } from './state.js';
 import { recordYearRoute } from './year-report.js';
-import { chapterRestriction } from './scenarios.js';
 
 const fail = (reason) => ({ ok: false, reason });
 
@@ -49,7 +48,7 @@ function openRoute(state, { a, b }) {
   colorIndex %= CONFIG.routeColorCount;
   const route = {
     id: state.nextId++, a, b, colorIndex, opened: state.day,
-    price: CONFIG.pricing.normal, week: emptyRouteStats(), month: emptyRouteStats(), lastWeek: null, totalPax: 0,
+    tier: 'normal', week: emptyRouteStats(), month: emptyRouteStats(), lastWeek: null, totalPax: 0,
   };
   state.routes.push(route);
   welcomeCrowd(state, a, b);
@@ -165,13 +164,11 @@ function sellPlane(state, { planeId }) {
   return { ok: true };
 }
 
-/** The ticket price can change at any time. Passengers on board keep the price they paid. */
-function setPrice(state, { routeId, price }) {
+function setPriceTier(state, { routeId, tier }) {
   const route = routeById(state, routeId);
   if (!route) return fail('Route nicht gefunden');
-  const P = CONFIG.pricing;
-  if (!Number.isInteger(price) || price < P.min || price > P.max || price % P.step) return fail('Diesen Preis gibt es nicht');
-  route.price = price;
+  if (!CONFIG.pricing.tiers.includes(tier)) return fail('Unbekannte Preisstufe');
+  route.tier = tier;
   return { ok: true };
 }
 
@@ -218,17 +215,15 @@ function buyDevelopment(state, { id }) {
 }
 
 function takeLoan(state) {
-  const restriction = chapterRestriction(state, 'finance');
-  if (restriction) return fail(restriction);
   if (state.loanBalance > 0) return fail('Zahle zuerst deinen laufenden Kredit zurück.');
   state.loanBalance = CONFIG.economy.loan.amount;
   state.cash += state.loanBalance;
   return { ok: true };
 }
 
-const HANDLERS = { takeLoan, buyDevelopment, upgradeAirport, openRoute, closeRoute, buyPlane, assignPlane, addPlane, movePlane, unassignPlane, sellPlane, setPrice, makeHub };
+const HANDLERS = { takeLoan, buyDevelopment, upgradeAirport, openRoute, closeRoute, buyPlane, assignPlane, addPlane, movePlane, unassignPlane, sellPlane, setPriceTier, makeHub };
 const REQUIRED_FEATURE = {
-  upgradeAirport: 'airports', makeHub: 'hubs', buyDevelopment: 'development',
+  setPriceTier: 'prices', takeLoan: 'finance', upgradeAirport: 'airports', makeHub: 'hubs', buyDevelopment: 'development',
 };
 
 export function applyAction(state, action) {
