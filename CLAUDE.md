@@ -24,6 +24,8 @@ Spiele und Kürzel:
 
 ## Ablauf einer Game-Session (verbindlich)
 
+**Werkzeug:** Der Skill `game-session` (`.claude/skills/game-session/`) setzt diesen Ablauf in feste Befehle um (Sperre, Version, Push). Ein Hook führt vor jedem `git push` `npm run guard` aus und blockiert den Push bei Rot.
+
 0. **Stopp-Prüfung:** Steht oben in `STUDIO_REPORT.md` ein aktiver **ENTWICKLUNGSSTOPP**, sofort ohne Änderungen beenden.
 0a. **Nicht dein Spiel:** Hub Tycoon entwickelt Codex (seit 2026-12-04). Nightfall Keep baut seit 2026-12-07 wieder Claude (NK-Lead). Ein Claude-Game-Agent für HT beendet die Session sofort ohne Änderungen. Gleiches gilt für Spiele unter „Pausiert“ in `STUDIO_REPORT.md`.
 0b. **Session-Sperre** (verhindert, dass zwei Sessions desselben Spiels gleichzeitig arbeiten):

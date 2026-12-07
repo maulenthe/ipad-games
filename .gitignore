@@ -3,3 +3,5 @@ scripts/out/
 .DS_Store
 .claude/*
 !.claude/skills/
+!.claude/hooks/
+!.claude/settings.json
