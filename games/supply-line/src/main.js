@@ -820,8 +820,12 @@ const ui = createUI(document.getElementById('ui'), {
   /** QA-Spaß 06.12. (Frostsee): ★ from the wave preview – this works first, the rivals lose their ★. */
   onSteer(id, rivals) {
     for (const r of rivals ?? []) dispatch({ type: 'setPriority', id: r, high: false });
+    // POLISH (QA 06.12.): the confirmation names the ♥ of the question (its trial), not only the rule.
+    const trial = sq.of === state && sq.shown?.id === id && sq.shown.gain > 0 ? sq.shown : null;
     const r = dispatch({ type: 'setPriority', id, high: true });
-    if (r.ok) ui.showToast(t('★ Vorrang: {name} bekommt jetzt zuerst Nachschub', { name: low(def(state.buildings.find((b) => b.id === id)?.type ?? 'hq').name) }));
+    const name = low(def(state.buildings.find((b) => b.id === id)?.type ?? 'hq').name);
+    if (r.ok) ui.showToast(trial ? t('★ Vorrang: {name} zuerst · {gain}', { name, gain: steerGainText(trial) })
+      : t('★ Vorrang: {name} bekommt jetzt zuerst Nachschub', { name }), trial ? CONFIG.steerTrial.toastMs : undefined);
   },
   onShowCause() { showCause(); },
   onFixGap() { fixCause(selectedId); },
@@ -1432,7 +1436,13 @@ function steerPreview(st) {
   let text;
   if (n === st.wave + 1) text = h.air ? t('Luft-Welle: ★ {name}?', { name }) : t('Boden-Welle: ★ {name}?', { name });
   else text = h.air ? t('Welle {n} ist eine Luft-Welle: ★ {name} schon jetzt?', { n, name }) : t('Welle {n} ist eine Boden-Welle: ★ {name} schon jetzt?', { n, name });
-  return { id: h.id, rivals: h.rivals, text, note: t('Bis Welle {n}: ohne ★ {a} ♥ · mit ★ {b} ♥', { n: r.until, a: r.without, b: r.with }), ...steerCostLine(r) };
+  // POLISH (QA 06.12., Frostsee W8): one number for „ohne ★“ – the forecast above. The ★ line gives only what ★ saves.
+  return { id: h.id, rivals: h.rivals, text, note: steerGainText(r), ...steerCostLine(r) };
+}
+
+/** POLISH (QA 06.12.): what ★ saves up to the trial's last wave – „★ rettet bis Welle 9: +14 ♥“. */
+function steerGainText(r) {
+  return t('★ rettet bis Welle {n}: +{g} ♥', { n: r.until, g: r.gain });
 }
 
 /**

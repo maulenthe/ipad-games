@@ -1,6 +1,7 @@
 // Probe Werk-Vorrang (SL-Lead 06.12., Frostsee): Frost slows the smelter, iron is short for mortars and flak at once.
 // A factory with Vorrang (★) takes its goods before the other factories (sim/steer.js, logistics.js rank).
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { createState } from '../src/sim/state.js';
@@ -43,6 +44,19 @@ test('steerOf: the works built first takes the iron first – until the other on
   assert.deepEqual(steerOf(s, works), { prio: true, goods: ['iron'], taker: null });
   assert.deepEqual(steerOf(s, foundry).taker, { type: 'flakworks', good: 'iron' });
   assert.equal(steerOf(s, of(s, 'mortar')), null, 'towers use their own ★');
+  // POLISH (QA 06.12.): no other works takes the smelter's goods – no ★ toggle without effect; a ★ set earlier stays removable
+  const smelter = of(s, 'smelter');
+  assert.deepEqual(sharedGoods(s, smelter), []);
+  assert.equal(steerOf(s, smelter), null);
+  smelter.prio = true;
+  assert.deepEqual(steerOf(s, smelter), { prio: true, goods: [], taker: null });
+});
+
+test('POLISH ★-Frage: one number for „ohne ★“ (the forecast); the ★ line and its toast name what ★ saves', () => {
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(main, /ohne ★ \{a\} ♥/);
+  assert.match(main, /note: steerGainText\(r\)/);
+  assert.match(main, /t\('★ Vorrang: \{name\} zuerst · \{gain\}', \{ name, gain: steerGainText\(trial\) \}\)/);
 });
 
 test('dispatch: one iron goes to the works with Vorrang', () => {

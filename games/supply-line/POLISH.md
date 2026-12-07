@@ -11,15 +11,12 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 - [ ] (QA, 03.12.) **Vorschau und Niederlage nennen verschiedene Ursachen** (Kohlental W10: „Zu wenig Bolzen“ / „zu wenig Feuerkraft“). Für den Gold-Plan gelöst (v0.213.0). – Rest: eine Funktion „Was fehlt?“ für beide.
 - [ ] (CEO, 03.12.) **Labor-Lernkarte kommt vor dem Bedarf** (Kohlental W2, die Vorschau rät erst ≈ W9 zum Ausbau). – Lernkarte später; Bot-Messung Kohlental nötig.
 - [ ] (Art H4, 06.12.) **Tutorial-Rest:** am Ende einmal alle Lampen blinken; Lernkarten mit Ort nutzen den Sucher; Karte höchstens 330 × 190 px.
-- [ ] (QA, 06.12.) **★-Frage (Frostsee W8):** zwei Zahlen für „ohne ★“ (2 ♥ bis W9 und Prognose 3 von 17 ♥); nach „★ geben“ fehlt die Bestätigung in ♥; der Knopf steht auch an der Schmelze ohne Wirkung. – Sichtbarkeit am Werk erledigt (Art K1/K2, v0.221.0); der Rest ist offen.
 
 ### 4. Ende-Bühne, Feldzug, Endlos
 - [ ] (QA, 06.12.) **Meilensteine:** Icon „Akkord“ ◒ unlesbar; Karten ungleich hoch. – Icon wie die Baubar-Icons; Text kürzer.
 - [ ] (QA, 06.12.) **Brücken-Weg setzt nur das erste Depot als Vorschau** (Eisgang W7). – Nach dem Bau die nächste Marke als Vorschau.
-- [ ] (QA, 07.12.) **Feldzug: Lieferzeichen liegt auf dem Kartennamen** (Sieg-Fahrt Kohlental → Messingküste, Englisch: „Bras⊕oast“, Armbrust-Zeichen und Pfeil auf dem Namen). – Zeichen neben den Knoten, Name frei.
 
 ### 5. Optik
-- [ ] (QA, 07.12.) **Rang-Meldung trennt „+10 %“** (Kohlental W8, Englisch: „+10“ am Zeilenende, „% damage“ in der nächsten Zeile). – Geschütztes Leerzeichen zwischen Zahl und %.
 - [ ] (Art, 07.12.) **Veteranen-Winkel überstrahlen die Endlos-Basis** (Eisenkessel W19 Zoom 0,8: 20+ Türme mit 3 Winkeln, oberster in Hellmessing – heller als Träger und Güter, gegen A Regel 1). – Unter Zoom 1 nur 1 Winkel mit Rang-Farbe (Messing, Rang 3 Hellmessing), volle Stapel ab Zoom 1.
 - [ ] (QA, 06.12.) **Plakette „I · KOHLENTAL“ im Tutorial ≈ 6 px; Holztisch beim Herauszoomen fast schwarz.** – Mindestgröße in Bildschirm-Pixeln.
 - [ ] (QA, 06.12.) **Gletscher: Eiszunge bei Start-Zoom fast so dunkel wie Wasser.** – Zunge heller oder Fließbögen kräftiger.
@@ -30,6 +27,9 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 - [ ] (QA/Art F, 04.12.) **Effekt-Details:** Leuchtturm-Kegel über den Kartenrand (Clip auf die Welt); Bogenarme schnappen 60 ms, Zündflamme am Flammenwerfer, Säure-Lache, Boss-Auge erlischt zuletzt.
 
 ## Erledigt in der Ernte (06.12., v0.211.3)
+- [x] ★-Frage fertig (v0.221.2): eine Zahl für „ohne ★“ (die Prognose), die ★-Zeile nennt nur, was ★ rettet („★ rettet bis Welle 9: +14 ♥“), die Bestätigung nennt die ♥, kein ★ an der Schmelze (`steerOf` ohne geteilte Güter = null).
+- [x] Lieferzug hält vor dem Kartennamen (v0.221.2, `trainEnd` in `campaignview.js`, wie der Pfeil `arrowGap`).
+- [x] Zahl und Einheit (%, ♥, s) brechen in Meldungen nie auseinander (v0.221.2, `keepUnits` in `ui.js`).
 - [x] Hauptmenü, Kampagne, Ende-Bühne (v0.219.2): „Letzte Partie“ als kleine Zeile unter dem Hauptknopf (`titleLastLine`), Feedback nicht mehr in den Einstellungen; Punkte-Zeile unter dem Kartentext, Rekord grau 13 px; Chips „Lieferung“/„Erschwernisse“ zweizeilig statt abgeschnitten (Prüfung `CHIPS=1 tests/shot-campaign.mjs`); Lieferpfeil von unten vor dem Namen (`arrowGap`); Durchbruch-Schild wartet, solange ein Fenster offen ist.
 - [x] Ende-Bühne und Endfenster (v0.219.1): Stern-Beschriftung auf dunklem Schild ohne Durchstrich, „Karte gewonnen (Normal)“, „Hergestellt“ bis 8 Güter (`CONFIG.stats.goodsMax`), Diagramm-Etiketten ohne Überlappung (`chartLabelGap`).
 - [x] Fachwörter, Telegramm-Grad, Endfenster-Zählung (v0.219.0): „Türme zu schwach“ statt „Feuerkraft fehlt“, „Munition knapp“ statt „Nachschub knapp“, „Talentpunkte“ statt „TP“ außerhalb des Kommandanten; „Karte … · Schwierigkeit Eisern“; Endfenster „Werkmeister: Sieg mit 2 ♥“ / „bis Welle 13“ (`dailyRankText`).

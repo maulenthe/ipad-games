@@ -1719,6 +1719,8 @@ export function createUI(root, handlers) {
     }
     toast.style.top = `${Math.round(y + CONFIG.toast.below)}px`;
   }
+  /** POLISH (QA 07.12., Rang-Meldung „+10“ | „% damage“): a number and its unit (%, ♥, s) never break apart. */
+  const keepUnits = (text) => String(text).replace(/(\d) (%|♥|s\b)/g, '$1\u00a0$2');
   /** soft: information (the game tells it by itself) – it waits for its turn. Else a reply to a tap: it shows at once. */
   // tag: the phase the message holds in ('build') – dropToasts(tag) removes it when that phase ends (QA 07.12.).
   function showToast(text, ms = 2000, bad = false, soft = false, tag = null) {
@@ -1728,7 +1730,7 @@ export function createUI(root, handlers) {
   function renderToast() {
     const m = msgs.cur;
     if (!m) { toast.classList.remove('show'); hint.classList.remove('yield'); return; }
-    toast.textContent = m.text;
+    toast.textContent = keepUnits(m.text);
     toast.classList.toggle('bad', !!m.bad);
     const inWindow = !modal.classList.contains('hidden');
     toast.classList.toggle('top', inWindow);

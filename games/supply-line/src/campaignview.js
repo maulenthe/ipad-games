@@ -184,6 +184,17 @@ export function arrowGap(to, ux, uy, gap, size, box) {
   return Math.ceil(tOut) + 2;
 }
 
+/**
+ * POLISH (QA 07.12., Sieg-Fahrt „Bras⊕oast“): where the train stops before its target ring (distance from the centre).
+ * Arriving from below it stops before the name, like the arrow (arrowGap); the kit badge rides above the loco
+ * (badge.dy), so going up it stops that much lower and stays off the name too.
+ */
+export function trainEnd(to, ux, uy, gap, box) {
+  const T = V().train;
+  const raw = arrowGap(to, ux, uy, gap, T.locoW + T.badge.r, box);
+  return raw > gap && uy < 0 ? raw + (-uy) * (T.badge.r - T.badge.dy) : raw;
+}
+
 // ---------- drawing ----------
 
 const pictures = new Map(); // src -> Image (loaded) | null (loading or missing)
@@ -481,7 +492,7 @@ function drawBoard(ctx, w, h, model, g, redraw) {
   ctx.restore();
   for (const n of nodes) drawRing(ctx, n, model);
   for (const n of nodes) drawName(ctx, n, model);
-  return { at, looks, gap };
+  return { at, looks, gap, boxes };
 }
 
 /** The chosen delivery as a small train (H2.3) and the glow at its target ring while it holds there. */
@@ -499,7 +510,8 @@ function drawTrain(ctx, board, model, t, still, delay = 0) {
   const d = Math.hypot(to.x - from.x, to.y - from.y) || 1;
   const ux = (to.x - from.x) / d;
   const uy = (to.y - from.y) / d;
-  const s = board.gap + (d - 2 * board.gap) * f;
+  const end = trainEnd(to, ux, uy, board.gap, board.boxes?.get(to.id) ?? null);
+  const s = board.gap + (d - board.gap - end) * f;
   if (hold) {
     ctx.globalCompositeOperation = 'lighten';
     glow(ctx, to.x, to.y, v.glowR, v.lamps[to.chapter] ?? v.lamps[0], T.holdGlowA);

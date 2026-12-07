@@ -10,7 +10,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 ## Jetzt
 
 > **Ernte 07.–09.12. (CEO 06.12., 20:45; Stand 07.12., 08:45):** Keine neue Probe, kein neues System. Alle fünf Ernte-Punkte vom 06.12. sind erledigt: ~~Leistung W18~~ (v0.211.1) → ~~Englisch-Lücken~~ (v0.211.2) → ~~„Jetzt“ ≤ 40 Zeilen~~ → ~~`POLISH.md` ≤ 60 Zeilen~~ (48) → ~~Proben entschieden~~ (CEO 07.12., 08:45). **Reihenfolge jetzt:** ~~Schalter der drei Proben~~ (v0.220.1) → ~~Fingerzeig über die Bauleiste~~ (v0.220.1) → ~~Art K1/K2~~ (v0.221.0) → `POLISH.md` von oben. **Ziel der Ernte (CEO):** Die Spaß-Note steigt von 6/10 auf 8/10, ohne ein neues System – die Verständlichkeit steht schon bei 8/10.
-> **Stand v0.221.1:** Proben fest, Fingerzeig frei (v0.220.1), Art K1/K2 am Werk (v0.221.0), Sieg-Fahrt zeigt den Sieg auf Leicht, eine nächste Karte überall (v0.221.1). Nächstes: `POLISH.md` von oben – zuerst der Rest der ★-Frage (POLISH Zeile 14: eine Zahl für „ohne ★“, Bestätigung in ♥, kein ★-Knopf ohne Wirkung), dann POLISH 1 „Was fehlt?“, dann POLISH 5 Optik. Nach Balance-Änderung `node tests/daily-bench.mjs` (≈ 3 min).
+> **Stand v0.221.1:** Proben fest, Fingerzeig frei (v0.220.1), Art K1/K2 am Werk (v0.221.0), Sieg-Fahrt zeigt den Sieg auf Leicht, eine nächste Karte überall (v0.221.1), ★-Frage fertig, Lieferzug frei, Zahl+Einheit (v0.221.2). Nächstes: `POLISH.md` von oben – POLISH 1 „Was fehlt?“ (eine Funktion für Vorschau und Niederlage), Werkmeister-Notiz mit eigener teuerster Welle, dann POLISH 5 Optik. Nach Balance-Änderung `node tests/daily-bench.mjs` (≈ 3 min).
 > Ältere Stand-Notizen (bis v0.211.2), der Sprint bis 06.12. und die erledigten Items: `BACKLOG_ARCHIV.md`.
 
 ## Später

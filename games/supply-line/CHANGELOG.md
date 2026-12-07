@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.221.2 – 2026-12-07 · Die ★-Frage sagt eine Zahl
+- **Eine Zahl für „ohne ★“ (Frostsee):** Vor einer Luft-Welle fragt die Vorschau „★ Flakwerk?“. Vorher standen dort zwei verschiedene Zahlen für denselben Fall („3 von 17 ♥“ in der Prognose, „ohne ★ 2 ♥“ in der Frage). Jetzt gilt die Prognose, und die Frage sagt nur noch, was ★ rettet: „★ rettet bis Welle 9: +14 ♥“.
+- **„★ geben“ bestätigt in ♥:** Die Meldung nach dem Tipp sagt „★ Vorrang: Flakwerk zuerst · ★ rettet bis Welle 9: +14 ♥“.
+- **Kein ★ ohne Wirkung:** Die Schmelze hat keinen ★-Schalter mehr. Kein anderes Werk nimmt ihr Erz, also änderte ★ dort nichts.
+- **Feldzug:** Der Lieferzug hält vor dem Namen der neuen Karte, nicht mehr darauf („Bras⊕oast“).
+- **Meldungen:** Zahl und Einheit bleiben in einer Zeile („+10 %“, „17 ♥“, „12 s“).
+
 ## v0.221.1 – 2026-12-07 · Dein Sieg bleibt sichtbar
 - **Sieg auf Leicht steht im Feldzug:** Nach dem ersten Sieg auf Leicht öffnet „Weiter“ den Feldzug auf Normal. Vorher stand dort die gewonnene Karte mit ☆☆☆ und „★ 0 / 45“ – der Sieg schien weg. Jetzt leuchtet die Karte als gewonnen, ihre Sterne stehen blass mit „L“ darunter, die Karte unten sagt „★★☆ auf Leicht“ und oben rechts steht „★ 2 / 45 · Leicht“, bis du auf Normal Sterne hast.
 - **Überall dieselbe nächste Karte:** Hauptmenü, Endfenster und Feldzug nennen jetzt dieselbe Karte – die neueste offene Front. Vorher zeigte das Menü nach dem Neuladen wieder „Kohlental · Normal“, weil schon das Öffnen des Feldzugs als Wahl eines Grades zählte. Nur ein Tipp auf Leicht, Normal oder Eisern wählt jetzt den Grad.

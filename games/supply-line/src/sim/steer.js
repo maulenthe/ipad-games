@@ -24,12 +24,15 @@ export function sharedGoods(state, b) {
 }
 
 /**
- * Panel model of the Vorrang toggle for factory b, or null where it has none:
+ * Panel model of the Vorrang toggle for factory b, or null where it has none (also when no other works shares its goods):
  * { prio, goods: [shared good], taker: { type, good } | null (the factory that is served first for a shared good) }.
  */
 export function steerOf(state, b) {
   if (!b || kindOf(b.type) !== 'processor' || !prioAllowed(state, b)) return null;
   const goods = sharedGoods(state, b);
+  // POLISH (QA 06.12., Frostsee): no other works takes its goods (the smelter) – a ★ would change nothing, so no toggle.
+  // A ★ set earlier stays removable.
+  if (!goods.length && !b.prio) return null;
   let taker = null;
   for (const g of goods) {
     for (const o of state.buildings) {
