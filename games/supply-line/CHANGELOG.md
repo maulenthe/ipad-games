@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.229.0 – 2026-12-07 · Jeder Schuss hat seine Geste
+- **Armbrust schnappt:** Nach jedem Schuss schnellen die Bogenarme kurz nach vorn, die Sehne steht gerade. Du siehst an jedem Turm, ob er gerade schießt.
+- **Flammenwerfer zündet:** Solange der Feuerstrahl läuft, brennt die Zündflamme an der Düse doppelt so groß.
+- **Säure bleibt liegen:** Der Säurewerfer hinterlässt vor sich eine grüne Lache auf dem Boden. Sie bleibt 3 Sekunden. So siehst du, wo die Säure gerade arbeitet.
+- **Das Boss-Auge erlischt zuletzt:** Fällt ein Boss, leuchtet sein Auge noch, während Zahnräder und Teile wegfliegen. Dann geht es aus.
+- **Leuchtturm bleibt auf der Karte:** Der Lichtkegel endet am Kartenrand und streicht nicht mehr über den Tisch.
+
 ## v0.228.1 – 2026-12-07 · Rot heißt: jetzt kostet es Leben
 - **Leerer Turm vor der Welle ist gelb:** In der Bauphase zeigt ein Turm ohne Munition ein gelbes Warndreieck und einen gelben Balken. Rot wird er erst, wenn die Welle läuft und er dich wirklich Leben kostet. So siehst du auf einen Blick, was jetzt brennt und was du noch vor der Welle richten kannst.
 

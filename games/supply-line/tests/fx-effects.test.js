@@ -39,10 +39,10 @@ test('Unter Zoom 0,7: Tod nur mit Zahnrad, keine Funken', () => {
   assert.equal(fxAlive(), 1);
 });
 
-test('Boss: 3 Zahnräder und ein Messing-Ring', () => {
+test('Boss: 3 Zahnräder, ein Messing-Ring und das Auge', () => {
   resetFx();
   const boss = Object.keys(CONFIG.enemies).find((k) => CONFIG.enemies[k].boss);
-  assert.equal(spawnDeath(boss, 100, 100, T, 0, 1, false), X.death.shards + X.death.bossGears + 1);
+  assert.equal(spawnDeath(boss, 100, 100, T, 0, 1, false), X.death.shards + X.death.bossGears + 2); // ring + eye (POLISH 5)
 });
 
 test('Netz-Gegner sterben ohne Zahnrad, mit violettem Kurzschluss', () => {

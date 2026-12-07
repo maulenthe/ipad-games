@@ -6,10 +6,10 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
-### 5. Optik
-- [ ] (QA/Art F, 04.12.) **Effekt-Details:** Leuchtturm-Kegel über den Kartenrand (Clip auf die Welt); Bogenarme schnappen 60 ms, Zündflamme am Flammenwerfer, Säure-Lache, Boss-Auge erlischt zuletzt.
+_Leer seit v0.229.0. Neue Befunde von QA und Art kommen hier oben hinein._
 
 ## Erledigt in der Ernte (06.12., v0.211.3)
+- [x] POLISH 5 „Effekt-Details“ (v0.229.0): Leuchtturm-Kegel auf die Karte beschnitten (`drawBeam` in `biomeview.js`); Armbrust-Bogen schnappt 60 ms um 0,04 Felder, Sehne gerade; Zündflamme Ø 0,10 für 0,35 s nach dem Schuss (`towerKick`/`KICK_TIME` in `render.js`, `CONFIG.anim.crossbow.snap`, `flamer.jet`); Säure-Lache vor dem Säurewerfer, je Turm eine, höchstens 6 (`spawnAcidPool`, `CONFIG.anim.fx.acidPool`); Boss-Auge erlischt nach 0,5 s in 150 ms (`KIND.EYE`). Test `effect-details.test.js`.
 - [x] U7 Rot sparen (v0.228.1): leerer Turm nur in der Welle rot, in der Bauphase gelb (`warnTone` in `lod.js`, Balken, Dreieck und Fern-Punkt); ein Dreieck je Gruppe auf Mittel/Fern seit ART N (v0.224.0), Nah bleibt nach ART N. U8 Bauleiste: schon erfüllt (Punkt nur für neu Freigeschaltetes, weg nach dem ersten Antippen; Leiste ohne Reiter bei ≤ 5 Gebäuden, `barMode`).
 - [x] POLISH 5 „Lesbarkeit im Kampf“ (v0.228.0): Luftgegner 0,45 Felder über ihrem Platz gezeichnet (`CONFIG.anim.fx.air.lift`, `airLift` in `fxview.js`; Bolzen, Flak, Absturz, Funken und Ätz-Ring folgen), Schatten bleibt am Boden; Sturm-Schleier 0,10 → 0,04, 4 Böen-Paare (`gustsAt` in `weatherview.js`). Test `fight-read.test.js`.
 - [x] POLISH 5 „Gleiches sieht gleich aus“ (v0.227.0): Wartungshalle = Zahnkranz (`nodeOutline` 'cog'), Seilbahn = Seil durchs Feld mit 2 Rollen ('cable'), jede Verbindung an der Seilbahn als Seil mit Masten, Schatten und Gondeln (`cableLine`/`gondola` in `wayview.js`, `CONFIG.ways.cable`); Kette A `#e8c8a0` (L* 82), B `#8a94a4` (L* 61), ΔE 40 (Test `node-outline.test.js`).

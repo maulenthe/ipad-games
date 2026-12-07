@@ -51,7 +51,7 @@ export function softPuff(ctx, x, y, r, alpha, color) {
 
 // ---------- particle pool ----------
 
-export const KIND = { SPARK: 1, SHARD: 2, GEAR: 3, RING: 4, ZAP: 5, PUFF: 6 };
+export const KIND = { SPARK: 1, SHARD: 2, GEAR: 3, RING: 4, ZAP: 5, PUFF: 6, EYE: 7 };
 const POOL = 72;
 const parts = Array.from({ length: POOL }, () => ({
   live: false, kind: 0, x: 0, y: 0, dx: 0, dy: 0, t0: 0, life: 0, size: 0, size2: 0, rot: 0, color: '', alpha: 0, width: 0,
@@ -61,7 +61,7 @@ let gears = 0;
 
 /** F5 budget (pure): may a new part of `kind` start with `n` parts (without gears) already in the picture? */
 export function fxAllowed(n, kind) {
-  return kind === KIND.GEAR || n < X().maxParts;
+  return kind === KIND.GEAR || kind === KIND.EYE || n < X().maxParts; // the boss eye counts like a gear
 }
 
 /** Parts in the picture (gears included) – for the developer overlay and the F5 check. */
@@ -75,7 +75,7 @@ function spawn(kind, x, y, now) {
     if (p.live) continue;
     p.live = true; p.kind = kind; p.x = x; p.y = y; p.dx = 0; p.dy = 0; p.t0 = now; p.life = 0.2;
     p.size = 0; p.size2 = 0; p.rot = 0; p.color = ''; p.alpha = 1; p.width = 1;
-    if (kind === KIND.GEAR) gears++; else alive++;
+    if (kind === KIND.GEAR || kind === KIND.EYE) gears++; else alive++;
     return p;
   }
   return null;
@@ -83,16 +83,19 @@ function spawn(kind, x, y, now) {
 
 function kill(p) {
   p.live = false;
-  if (p.kind === KIND.GEAR) gears--; else alive--;
+  if (p.kind === KIND.GEAR || p.kind === KIND.EYE) gears--; else alive--;
 }
 
 const scorch = Array.from({ length: 8 }, () => ({ live: false, x: 0, y: 0, t0: 0, size: 0, life: 0 })); // size in tiles, life in s
 let scorchNext = 0;
+// POLISH 5 (ART F2): acid puddles on the ground (world px), the oldest makes room; size in tiles, life in s
+const pools = Array.from({ length: CONFIG.anim.fx.acidPool.max }, () => ({ live: false, x: 0, y: 0, t0: 0 }));
 
 /** Clears every effect (new match, loaded save). */
 export function resetFx() {
   for (const p of parts) p.live = false;
   for (const s of scorch) s.live = false;
+  for (const p of pools) p.live = false;
   for (const f of falls) f.live = false;
   alive = 0;
   gears = 0;
@@ -169,6 +172,12 @@ export function spawnDeath(type, x, y, T, now, zoom, fast) {
     spawnRing(x, y, D.bossRing[0] * T / 2, D.bossRing[1] * T / 2, D.bossRingLife, C().gear, 0.5, 3, now);
     const S = CONFIG.anim.boss.scorch; // ART E3.4: a big scorch mark where the boss fell (one of the 8 marks)
     spawnScorch(x, y, now, S.size, S.life);
+    // POLISH 5 (ART F3): the eye stays lit while the boss falls apart and goes out last (a gear-class part: never cut)
+    const p = spawn(KIND.EYE, x, y + (d.radius ?? 0) * T * 0.2, now);
+    if (p) {
+      p.size = (d.radius ?? 0) * T * 0.2; p.size2 = THEME.boss.eye.r * T; p.life = D.eyeHold + D.eyeFade;
+      p.color = THEME.enemies[type]?.core ?? C().spark; p.alpha = THEME.boss.eye.alpha[1];
+    }
   }
   return alive + gears - before;
 }
@@ -178,6 +187,30 @@ export function spawnImpact(x, y, T, now, zoom) {
   const B = X().blast;
   if (zoom >= X().minZoom) spawnShards(x, y, B.splinters, C().splinter, B.splinter, B.fly, B.life, T, now);
   spawnScorch(x, y, now, B.scorch, B.scorchLife);
+}
+
+/**
+ * POLISH 5 (ART F2): an acid jet from the sprayer at (x, y) world px with aim `a` and range `range` tiles leaves a
+ * puddle ahead of it. A jet near a live puddle renews that puddle (a spraying tower keeps one puddle, not a trail).
+ */
+export function spawnAcidPool(x, y, a, range, T, now) {
+  const P = X().acidPool;
+  const px = x + Math.cos(a) * range * P.at * T;
+  const py = y + Math.sin(a) * range * P.at * T;
+  const near = P.merge * T;
+  let slot = null;
+  for (const p of pools) {
+    if (p.live && now - p.t0 < P.life && Math.hypot(p.x - px, p.y - py) < near) { p.t0 = now; return p; }
+    if (!slot && (!p.live || now - p.t0 >= P.life)) slot = p;
+  }
+  if (!slot) for (const p of pools) if (!slot || p.t0 < slot.t0) slot = p; // all live: the oldest makes room
+  slot.live = true; slot.x = px; slot.y = py; slot.t0 = now;
+  return slot;
+}
+
+/** Live acid puddles as [{ x, y }] (tests). */
+export function acidPools() {
+  return pools.filter((p) => p.live).map((p) => ({ x: p.x, y: p.y }));
 }
 
 /** Live scorch marks as [{ x, y, size }] (tests). */
@@ -334,6 +367,7 @@ export function noteFx(state, T, now, zoom, fast, speed = fast ? 3 : 1) {
       spawnBurst(f.x2 * T, (f.y2 - AIR().lift) * T, f.r * T, T, now, zoom, flyers, delay); // flak hits only air (lifted)
     }
     else if (f.kind === 'blast') spawnImpact(f.x * T, f.y * T, T, now, zoom);
+    else if (f.kind === 'flame' && f.acid) spawnAcidPool(f.x * T, f.y * T, f.a, f.r, T, now);
     else if (f.kind === 'shot' || f.kind === 'hit') {
       const e = enemyById(state, f.id);
       if (!e || !armoured(e.type)) continue;
@@ -356,6 +390,21 @@ export function drawScorch(ctx, T, now) {
     if (f >= 1 || f < 0) { s.live = false; continue; }
     ctx.globalAlpha = B.scorchAlpha * (1 - f * f);
     ctx.beginPath(); ctx.ellipse(s.x, s.y, s.size * T / 2, s.size * T * 0.4, 0, 0, TAU); ctx.fill();
+  }
+  // POLISH 5 (ART F2): acid puddles – a flat green ellipse with a brighter rim, fading out at the end of its life
+  const P = X().acidPool;
+  const rx = (P.size * T) / 2;
+  ctx.fillStyle = C().acid;
+  ctx.strokeStyle = C().acid;
+  ctx.lineWidth = Math.max(1, T * 0.03);
+  for (const p of pools) {
+    if (!p.live) continue;
+    const f = (now - p.t0) / P.life;
+    if (f >= 1 || f < 0) { p.live = false; continue; }
+    const k = 1 - f * f;
+    ctx.beginPath(); ctx.ellipse(p.x, p.y, rx, rx * 0.6, 0, 0, TAU);
+    ctx.globalAlpha = P.alpha * k; ctx.fill();
+    ctx.globalAlpha = P.rimAlpha * k; ctx.stroke();
   }
   ctx.globalAlpha = 1;
 }
@@ -428,6 +477,15 @@ export function drawParticles(ctx, T, now) {
     } else if (p.kind === KIND.PUFF) {
       // ART B3.5: dark burst puff, Ø grows, fades, soft edge (F1)
       softPuff(ctx, p.x, p.y, p.size + (p.size2 - p.size) * e, p.alpha * (1 - f), p.color);
+    } else if (p.kind === KIND.EYE) {
+      // POLISH 5 (ART F3): the boss eye glows on, then goes out last – glow and core fade in the last eyeFade s
+      const D = X().death;
+      const k = Math.min(1, Math.max(0, (D.eyeHold + D.eyeFade - f * p.life) / D.eyeFade));
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = p.alpha * k;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size2 * (0.6 + 0.4 * k), 0, TAU); ctx.fill();
+      ctx.globalAlpha = k;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (0.5 + 0.5 * k), 0, TAU); ctx.fill();
     } else if (p.kind === KIND.ZAP) {
       ctx.globalAlpha = 1 - f;
       ctx.strokeStyle = p.color;

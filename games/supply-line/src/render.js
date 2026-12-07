@@ -41,6 +41,8 @@ import { fieldsLeft } from './sim/reserves.js';
 const RES_GOOD = { forest: 'wood', ore: 'ore', coal: 'coal', oil: 'oil', copper: 'copper' };
 
 const A = CONFIG.anim;
+// ART B3.5 / F2: how long a shot moves the tower (flak recoil, crossbow snap, flamer jet), s; others none
+const KICK_TIME = { flak: A.fx.air.muzzle, crossbow: A.crossbow.snap, flamer: A.flamer.jet };
 const ROMAN_TIER = ['', 'I', 'II', 'III'];
 // English step 11: canvas texts in the page language (fixed for the page view, so looked up once).
 const READY_TEXT = t('bereit');
@@ -112,7 +114,9 @@ function chimney(ctx, x, y, s) {
 // ART D1: lamp colour of a stage-III socket = net light colour of the biome (set per frame in draw()).
 let socketLamp = THEME.biomes.coal.light.glow;
 let smokeCol = THEME.biomes.coal.smoke; // ART F1: smoke colour of the map's biome
-let flakKick = 0; // ART B3.5: barrel recoil of the flak being drawn, 0..1 (set by drawBuildings)
+// ART B3.5 / F2: 1 right after the tower being drawn fired, falling to 0 (flak recoil, crossbow snap, flamer jet;
+// set by drawBuildings, 0 for icons).
+let towerKick = 0;
 const ICON_NODE = { on: true, glowA: THEME.role.node.glowA, level: 1 };
 const PLATE_ICON = liftL(THEME.biomes.coal.ground, THEME.role.raw.lift);
 let plateFill = PLATE_ICON; // ART I1: raw plate = biome ground + 8 L* (set per frame in draw())
@@ -326,6 +330,13 @@ function serviceSymbol(ctx, cx, cy, k, rot, mode) {
   ctx.lineCap = 'butt';
 }
 
+/** POLISH 5 (ART F2): draws a tower `kick` (1 = just fired … 0 = at rest) after its shot (tests, previews). */
+export function drawTowerShot(ctx, type, x, y, s, b, kick) {
+  const k0 = towerKick;
+  towerKick = kick;
+  try { drawBuildingShape(ctx, type, x, y, s, b, 0, b?.aim ?? 0); } finally { towerKick = k0; }
+}
+
 export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = null) {
   masterDry = false;
   if (b?.ups && Math.max(b.ups[0] ?? 0, b.ups[1] ?? 0) >= 4) {
@@ -483,7 +494,9 @@ function drawShape(ctx, type, x, y, s, b, time, aim) {
       }
       // a wide, thick bow – the bow is the shape one reads first (icon and map). Path A I+: 0.10 wider; II+: double.
       const bowR = icon ? 0.34 : 0.3 + (ups[0] >= 1 ? X.bowWide : 0);
-      const bowX = icon ? -0.06 : -0.02;
+      // POLISH 5 / ART F2: after a shot the arms snap `snapDx` tiles forward and the string runs straight (snap s)
+      const snap = icon ? 0 : towerKick;
+      const bowX = icon ? -0.06 : -0.02 + snap * X.snapDx;
       ctx.strokeStyle = THEME.brass;
       ctx.lineWidth = s * (icon ? 0.09 : 0.085);
       ctx.beginPath(); ctx.arc(s * bowX, 0, s * bowR, -1.15, 1.15); ctx.stroke(); // bow
@@ -497,7 +510,7 @@ function drawShape(ctx, type, x, y, s, b, time, aim) {
       ctx.lineWidth = Math.max(1.2, s * 0.035);
       ctx.beginPath();
       ctx.moveTo(s * bowX + Math.cos(-1.15) * s * bowR, Math.sin(-1.15) * s * bowR);
-      if (!icon) ctx.lineTo(-s * 0.12, 0); // drawn back behind the centre: a clear V, never a slash; icon: the string at rest, straight across (a V read as ☮)
+      if (!icon) ctx.lineTo(s * (-0.12 + snap * (0.12 + bowX + Math.cos(1.15) * bowR)), 0); // drawn back behind the centre: a clear V, never a slash; icon: the string at rest, straight across (a V read as ☮)
       ctx.lineTo(s * bowX + Math.cos(1.15) * s * bowR, Math.sin(1.15) * s * bowR);
       ctx.stroke();
       ctx.restore();
@@ -696,8 +709,10 @@ function drawShape(ctx, type, x, y, s, b, time, aim) {
         ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + s * 0.03, gy - s * 0.025); ctx.stroke();
       }
       // pilot flame at the nozzle: Inferno (A III) burns all the time, white-hot
+      // POLISH 5 / ART F2: while the jet runs (`jet` s after a shot) the pilot flame grows to Ø `jetR` × 2
       ctx.fillStyle = ups[0] >= 3 ? THEME.fireCore : THEME.fire;
-      for (const off of nozzles) { ctx.beginPath(); ctx.arc(s * (reach + 0.03), s * off, s * (ups[0] >= 3 ? 0.03 : 0.04), 0, TAU); ctx.fill(); }
+      const pilot = (ups[0] >= 3 ? 0.03 : 0.04) + (F.jetR - (ups[0] >= 3 ? 0.03 : 0.04)) * towerKick;
+      for (const off of nozzles) { ctx.beginPath(); ctx.arc(s * (reach + 0.03), s * off, s * pilot, 0, TAU); ctx.fill(); }
       ctx.restore();
       ctx.fillStyle = THEME.brass;
       ctx.beginPath(); ctx.arc(cx, cy, s * 0.07, 0, TAU); ctx.fill();
@@ -841,7 +856,7 @@ function drawShape(ctx, type, x, y, s, b, time, aim) {
       ctx.rotate(a);
       const reach = ups[1] >= 2 ? 0.46 : ups[1] >= 1 ? 0.42 : 0.38;
       const barrels = ups[1] >= 3 ? [-0.07, 0.07] : [0];
-      const kick = -flakKick * CONFIG.anim.fx.air.recoil * s; // ART B3.5: 0.05 tiles back for 60 ms after a shot
+      const kick = -towerKick * CONFIG.anim.fx.air.recoil * s; // ART B3.5: 0.05 tiles back for 60 ms after a shot
       for (const off of barrels) {
         ctx.fillStyle = THEME.steelLight;
         ctx.fillRect(kick, s * (off - 0.035), s * reach, s * 0.07);
@@ -1836,7 +1851,7 @@ export function createRenderer(canvas) {
   const labelQ = []; // this frame's labels: { gap, prio, text, x, y, edge, size } (world px; pill: y = bottom, gap: y = centre)
   const placed = []; // avoid rects of this frame: cards and HUD, then every label already placed
   const labels = []; // screen rects { text, left, top, right, bottom } of the labels drawn (tests/sign-cover.mjs)
-  const kicks = new Map(); // ART B3.5: flak id -> { shots, at } (recoil)
+  const kicks = new Map(); // ART B3.5 / F2: tower id -> { shots, at } (recoil, snap, jet)
   const weatherLayer = createWeather(); // ART layer 11: weather with its own clock (not advanced while paused)
   const shipSeen = new Map(); // ART B3.5: air ship id -> { x, dir } (heading of the bow)
   const hitIds = new Map(); // enemy id -> flash strength (reused every frame)
@@ -2142,11 +2157,15 @@ export function createRenderer(canvas) {
     return aim;
   }
 
-  /** ART B3.5: 1 right after the flak fired (its shot count rose), falling to 0 within the muzzle time. */
-  function kickOf(b, now) {
+  /**
+   * ART B3.5 / F2: 1 right after the tower fired (its shot count rose), falling to 0 within `dur` s (flak recoil,
+   * crossbow snap, flamer jet). Towers without a shot move (dur undefined) stay 0.
+   */
+  function kickOf(b, now, dur) {
+    if (!dur) return 0;
     const k = kicks.get(b.id);
     if (!k || k.shots !== b.shots) { kicks.set(b.id, { shots: b.shots, at: k ? now : -1e9 }); return k ? 1 : 0; }
-    return Math.max(0, 1 - (now - k.at) / CONFIG.anim.fx.air.muzzle);
+    return Math.max(0, 1 - (now - k.at) / dur);
   }
 
   function towerAim(b, dt, target = b.aim) {
@@ -2372,7 +2391,7 @@ export function createRenderer(canvas) {
         grow = ua < U.grow ? U.from + (1 - U.from) * easeOut(ua / U.grow) : 1;
       }
       const aim = d.tower ? towerAim(b, dt, b.type === 'flak' ? flakAim(state, b) : b.aim) : null;
-      flakKick = b.type === 'flak' ? kickOf(b, now) : 0;
+      towerKick = d.tower ? kickOf(b, now, KICK_TIME[b.type]) : 0;
       const ring = isRingNode(b.type);
       if (ring) {
         // ART I3: a carrier left or passed the depot in the last step (b.sent) – its lamp glows brighter for a moment
@@ -3332,7 +3351,7 @@ export function createRenderer(canvas) {
     snowEdge = biomeOf(map.biome).snowEdge ?? null;
     drawBuildings(state, view, T, time, now, dt);
     snowEdge = null;
-    flakKick = 0;
+    towerKick = 0;
     const L = view.layers; // probe views of main.js, drawn in their ART layer (camera set): towers, carts, smoke, foes, marks
     probeLayer(L?.towers); // layer 7: Verbund brackets, veteran chevrons (on the towers, under carriers and enemies)
     drawNetGaps(view.gaps, T, now, !view.tool, cam, view.labelBox);

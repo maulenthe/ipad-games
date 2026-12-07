@@ -339,6 +339,11 @@ function drawBeam(ctx, map, T, now, C) {
   const cy = (mark.row + 0.5) * T;
   const a = (now * TAU) / A.beamPeriod;
   const half = (B.angle * Math.PI) / 360;
+  // POLISH 5 (QA/Art F): the beam ends at the edge of the map, never on the table around it
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, map.cols * T, map.rows * T);
+  ctx.clip();
   const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, B.length * T);
   grad.addColorStop(0, tint(B.color, B.alpha));
   grad.addColorStop(1, tint(B.color, 0));
@@ -348,6 +353,7 @@ function drawBeam(ctx, map, T, now, C) {
   ctx.arc(cx, cy, B.length * T, a - half, a + half);
   ctx.closePath();
   ctx.fill();
+  ctx.restore();
   ctx.fillStyle = THEME.brass;
   ctx.beginPath(); ctx.arc(cx, cy, C.tower.lantern * T, 0, TAU); ctx.fill();
   ctx.fillStyle = tint(B.color, 0.85);

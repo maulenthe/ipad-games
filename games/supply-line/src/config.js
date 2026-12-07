@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.228.1',
+  version: '0.229.0',
 };
 
 export const CONFIG = {
@@ -107,10 +107,13 @@ export const CONFIG = {
     // tip stops at 0.50 tiles (D2 limit: no weapon reaches further), so III is 0.42 instead of 0.48.
     crossbowStock: [0.3, 0.38, 0.38, 0.42],
     // ART D2: flamer Inferno tanks glow 0.5 ↔ 0.8 in 1.2 s; tesla Gewitterturm spark arc every 2.5 s for 0.15 s, Überlast pulse.
-    flamer: { glowLow: 0.5, glowHigh: 0.8, glowPeriod: 1.2 },
+    // POLISH 5 (ART F2): the pilot flame grows to radius jetR tiles for `jet` s after a shot (the cone lives 0.35 s)
+    flamer: { glowLow: 0.5, glowHigh: 0.8, glowPeriod: 1.2, jet: 0.35, jetR: 0.05 },
     tesla: { arcEvery: 2.5, arcTime: 0.15, pulse: 0.3 },
     acid: { glowLow: 0.15, glowHigh: 0.35, glowPeriod: 1.6, bubbles: 0.7 }, // ART D3 tower E glow, acid works bubbles per s
-    crossbow: { drumX: 0.2, fan: 14 * Math.PI / 180, bowWide: 0.055 }, // magazine/drum behind the string, path B II fan, path A bow
+    // magazine/drum behind the string, path B II fan, path A bow; POLISH 5 (ART F2): after a shot the arms snap
+    // snapDx tiles forward for `snap` s and the string runs straight
+    crossbow: { drumX: 0.2, fan: 14 * Math.PI / 180, bowWide: 0.055, snap: 0.06, snapDx: 0.04 },
     mortarTop: { off: 0.12, hole: [0.14, 0.15, 0.16, 0.17], ring: 0.07, twinHole: 0.09, twinGap: 0.13 },
     bannerSeconds: 1.5,
     blastTime: 0.25, // mortar impact ring: 0 → splash radius (ART F3)
@@ -122,7 +125,12 @@ export const CONFIG = {
       maxParts: 40, minZoom: 0.7, puffPx: 64, puffStops: [[0, 1], [0.3, 0.85], [0.6, 0.4], [1, 0]],
       spark: { n: 3, len: 0.1, fly: 0.25, life: 0.2 },
       death: { shards: 6, shard: 0.08, fly: 0.3, life: 0.3, gear: 0.14, roll: 0.4, gearLife: 0.6, bossGears: 3,
-        bossRing: [0.5, 2.0], bossRingLife: 0.5, zapLen: 0.3, zapLife: 0.12 },
+        bossRing: [0.5, 2.0], bossRingLife: 0.5, zapLen: 0.3, zapLife: 0.12,
+        // POLISH 5 (ART F3): the boss eye goes out last – it glows `eyeHold` s (after shards and gears) and fades in eyeFade s
+        eyeHold: 0.5, eyeFade: 0.15 },
+      // POLISH 5 (ART F2): an acid jet leaves a puddle on the ground `at` × range ahead of the sprayer, `size` tiles wide,
+      // for `life` s (fill alpha, rim alpha). A new jet within `merge` tiles of a puddle renews it; at most `max` puddles.
+      acidPool: { at: 0.6, size: 0.8, life: 3, alpha: 0.15, rimAlpha: 0.3, merge: 0.6, max: 6 },
       blast: { splinters: 6, splinter: 0.06, fly: 0.35, life: 0.3, scorch: 0.5, scorchLife: 4, scorchAlpha: 0.15, ringAlpha: 0.5 },
       build: { ring: [0.8, 1.3], life: 0.3, alpha: 0.25 }, // ring diameter × building size
       demolish: { life: 0.2, scale: 0.8 },
