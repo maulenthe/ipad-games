@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.222.5 – 2026-12-07 · Hält die Welle, sagt die Vorschau „✓ hält“
+- **Wellen-Vorschau:** Kostet die nächste Welle kein ♥, steht oben „Prognose: ✓ hält“ – auch wenn Türme kurz leer laufen. Darunter steht eine kleine Zeile: „Bolzen 4 % der Zeit leer · kostet kein ♥“. Vorher stand dort „Prognose: 4 % leer“ mit einem Bau-Rat, der nichts änderte.
+- **Kein Rat ohne Wirkung:** Hält die Welle ohne Verlust, schlägt die Vorschau keinen Bau vor. Du entscheidest selbst, wofür du dein Gold ausgibst.
+- **Tipp in der ersten Partie:** „Deinen Türmen fehlt Munition“ kommt nur noch, wenn die Welle wirklich ♥ kostet, weil Munition fehlt. Sind die Türme zu schwach, nennt der Tipp mehr Türme und Ausbauten.
+
 ## v0.222.4 – 2026-12-07 · Der Weg zurück Depot für Depot
 - **Eisgang (und jede Karte mit Netz-Lücke):** Wählst du „Brücken-Weg“ oder „Depot-Weg“, steht nach jedem gebauten Depot sofort das nächste als Vorschau da. Du tippst nur noch ✓, bis der Weg steht – vorher musstest du die Marken ab dem zweiten Depot selbst suchen. Reicht dein Gold nicht mehr, endet die Kette.
 - **Meilensteine im Endlos-Spiel:** Jede Wahl hat jetzt ein gezeichnetes Bild wie die Bauleiste (Herz, Depot, Boss, Mine, Münze, Schicht) statt eines kleinen Zeichens. Alle Karten sind gleich hoch. „Feldlazarett“ sagt kürzer: „+1 Leben je 5 Endlos-Wellen“.

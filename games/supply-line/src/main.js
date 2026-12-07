@@ -34,7 +34,7 @@ import { settingsModel, devAllowed } from './settings.js';
 import { attachInput } from './engine/input.js';
 import { pathTilesUnder, pickSlot } from './dodge.js';
 import { forecastJump, makeJumpPop, jumpBadgeOn, drawJumpPop } from './forecastjump.js';
-import { waveProgress, leadEnemy, forecastLine, forecastLevel, forecastHead, barLevel, needBar, livesCause, fireFirst, FORECAST_OK_HINT, showsAdvice, plainCover, goldPlanView } from './wavebar.js';
+import { waveProgress, leadEnemy, forecastLine, forecastLevel, forecastHead, barLevel, needBar, livesCause, fireFirst, FORECAST_OK_HINT, holdsView, showsAdvice, plainCover, goldPlanView } from './wavebar.js';
 import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera, fitRowsView, revealLeftOf, fitBoxView, clearView, zoomTries, belowBar, snapTop, startRows } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
@@ -1895,7 +1895,7 @@ function updateBanner(bossAlive) {
     tool, tipsOn: meta.tipsOn, seen: meta.tipsSeen, quiet: tutorialActive() || ui.cardOpen() || bossAlive, front: front.shown,
     loss: state.phase === 'build' && forecastLoss(state),
     // Erstspieler-Pass: the tip „Du hast … Gold übrig“ – towers, or the supply first when the forecast says it runs short
-    guided: isGuided(meta.stars, state) ? (nextForecast() && !nextForecast().ok ? 'supply' : 'towers') : false,
+    guided: isGuided(meta.stars, state) ? (ammoLoss() ? 'supply' : 'towers') : false,
   });
   // UX-Pass U3 (one diagnosis, one place): no line for empty towers, a breaking front with its state only (mapAlert).
   // The tower panel shows the own state with „Ursache zeigen ›“, the wave preview names the cause.
@@ -2296,6 +2296,11 @@ function forecastNeeds() {
 function forecastLoss(st) {
   return !!(fc.shown && fc.shown.wave === st.wave + 1 && fc.shown.lives > 0);
 }
+/** QA 07.12.: the guided tip „Deinen Türmen fehlt Munition“ only when the forecast loses lives for lack of ammo. */
+function ammoLoss() {
+  const f = nextForecast();
+  return !!f && f.lives > 0 && forecastAmmoCause(state, f);
+}
 
 // SL-042 (QA 2026-12-03, Kupferschlucht W8–9): too little ammo and the wave costs lives. The trial runs the supply
 // step ('supply', the factories of the fix) and then the fire steps (duelFireSteps). verdict: the fire step that saves
@@ -2422,6 +2427,10 @@ function supplyPreview(st) {
         cause: f.ok || powerFirst ? cause : null, detail: powerFirst ? null : f.ok ? null : fire && !gold ? `${cause} · ${sstep.text}` : `${cause}${step2}`, hint: f.ok || gold ? null : hint,
         need, show: !f.ok && !!f.list?.length, forecast: true, fire: !!fire && !gold, go: goLabel(st, fire || gold ? null : sstep), gold };
     }
+    // QA 07.12. (Kohlental W10–W13, „Prognose: 4 % leer“ and a rat without effect): a wave that costs no life holds.
+    // The head says so in ♥ terms; the dry share is the one small line, and no build step is offered.
+    const holds = holdsView(f);
+    if (holds) return { ok: true, short: false, level: null, text: holds.text, cause: holds.cause, hint: null, need: null, show: false, forecast: true, go: null };
     // Art 2026-12-03 (Rostfluss W12): „1 % leer“ is amber, red only from CONFIG.preview.forecastLowShare.
     return { ok: f.ok, short: !f.ok, level: forecastLevel(f), text: forecastLine(f), hint, need, show: !f.ok && !!f.list?.length, forecast: true, go: goLabel(st, fire ? null : sstep) };
   }

@@ -86,3 +86,10 @@ test('the wave report, the boss card and the build speed note speak English', as
   assert.doesNotMatch(src('main.js'), /showBossCard\([^)]*(?<!t\()'(Boss|Ankündigung)'/);
   assert.doesNotMatch(src('ui.js'), /(?<!t\()[`'](Welle \$\{m\.wave\} (überstanden|geschafft)|Bilanz['`]|Gold verdient['`]|Engpass: |★ Leben-Stern verloren|Bester Turm: )/);
 });
+
+test('a holding forecast speaks English (QA 07.12.)', () => {
+  const v = W.holdsView({ ok: false, lives: 0, lost: 4, ammo: 'bolts' });
+  assert.equal(v.text, 'Forecast: ✓ holds');
+  assert.doesNotMatch(v.cause, GERMAN, v.cause);
+  assert.doesNotMatch(W.holdsView({ ok: false, lives: 0 }).cause, GERMAN);
+});

@@ -168,6 +168,18 @@ export function forecastLine(f) {
 }
 
 /**
+ * QA 07.12. (Kohlental W10–W13): a forecast with dry towers that costs no life holds. The head says „✓ hält“ (lives,
+ * not „4 % leer“); the dry share is one small line. null for a green forecast or one that costs lives.
+ */
+export function holdsView(f) {
+  if (!f || f.ok || f.fatal || f.lives > 0) return null;
+  const good = f.demand?.good ?? f.ammo;
+  const name = good && CONFIG.goods[good] ? CONFIG.goods[good].name : t('Munition');
+  const cause = f.lost != null ? t('{good} {n} % der Zeit leer · kostet kein ♥', { good: name, n: Math.max(1, f.lost) }) : t('kostet kein ♥');
+  return { text: t('Prognose: ✓ hält'), cause };
+}
+
+/**
  * Art 2026-12-03 (Rostfluss W12): colour of a forecast without lost lives. Green when the supply holds; amber
  * („fair“) below CONFIG.preview.forecastLowShare % empty, red („low“) from it or without a share.
  */
