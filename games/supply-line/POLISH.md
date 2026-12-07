@@ -8,11 +8,10 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ### 1. Neuling versteht nicht (Erstspieler)
 - [ ] (CEO, 03.12.) **Fachwörter-Rest:** „Feuerkraft“ und „Nachschub“ in der Vorschau, „TP“ im Kommandanten. – Ein Halbsatz beim ersten Auftreten („Countdown steht“ und „FP“ erledigt in v0.216.0).
-- [ ] (QA, 06.12.) **Telegramm-Warnung nennt den Preis des Gegenmittels nicht** (Rostfluss Gastkarte W5: Mörser braucht Erz + Kohle am anderen Ufer, ≈ 400 Gold). Die Werkmeister-Notiz nennt W7 und W10, nicht W4 (Läufer ×1,3, kostet 3 von 10 ♥). – „Mörser braucht Granaten (Erz + Kohle, ≈ 400 Gold) · spare ab Welle 2“.
+- [ ] (QA, 06.12.) **Werkmeister-Notiz nennt W7 und W10, nicht W4** (Rostfluss Gastkarte: Läufer ×1,3 kostet 3 von 10 ♥). – Notiz aus den ♥-Verlusten des Hauptbots je Welle neu messen.
 - [ ] (QA, 03.12.) **Vorschau und Niederlage nennen verschiedene Ursachen** (Kohlental W10: „Zu wenig Bolzen“ / „zu wenig Feuerkraft“). Für den Gold-Plan gelöst (v0.213.0). – Rest: eine Funktion „Was fehlt?“ für beide.
 - [ ] (CEO, 03.12.) **Labor-Lernkarte kommt vor dem Bedarf** (Kohlental W2, die Vorschau rät erst ≈ W9 zum Ausbau). – Lernkarte später; Bot-Messung Kohlental nötig.
 - [ ] (Art H4, 06.12.) **Tutorial-Rest:** am Ende einmal alle Lampen blinken; Lernkarten mit Ort nutzen den Sucher; Karte höchstens 330 × 190 px.
-- [ ] (QA, 04.–05.12.) **Lernkarten versprechen, was noch fehlt:** „Neu: Saboteur“ zeigt ohne Verbindung keinen violetten Ring; Vorposten-Zeile nennt die Zielwahl „Netz“ nicht; Frostsee-Tipp nennt „dunkelgrüne Felder“ (dort Kiefern mit Schnee); Nordlager-Wald-Tipp ohne Trennzeichen. – Text nach Lage und Biom.
 - [ ] (QA, 06.12.) **★-Frage (Frostsee W8):** zwei Zahlen für „ohne ★“ (2 ♥ bis W9 und Prognose 3 von 17 ♥); nach „★ geben“ fehlt die Bestätigung in ♥; der Knopf steht auch an der Schmelze ohne Wirkung. – Nach dem Ja zur Probe mit Art K1/K2 lösen.
 
 ### 2. HUD deckt Karte und Knöpfe
@@ -24,10 +23,7 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 - [ ] (QA/Art, 04.12.) **Durchscheinend:** Vorrats-Zahl durch den Wellen-Knopf (Karte 8), Karten-Liste durch die Fußleiste der Kampagne. – Hintergründe deckend `#161b18`.
 
 ### 3. Texte und Englisch
-- [ ] (QA, 05.12.) **Ein Ding, zwei Namen:** Menü „Kampagne“, Bildschirm „Feldzug“; Englisch „Ice Break“ / „Thaw“ / „The ice has broken“. – Ein Begriff je Ding nach `GLOSSAR.md`.
 - [ ] (QA, 04.12.) **Wellen-Vorschau abgeschnitten** („× Munition fe…“, Hafenfestung W10); Seilbahn-Panel „Throughpu…“ (Bergpass, Englisch). – Kürzer oder zweizeilig.
-- [ ] (QA, 05.12.) **Forschung:** „Braucht: Fließband oder …“ steht noch, wenn erfüllt; geschlossene Weichen-Seite sagt nur „andere Wahl“. – „✓ Fließband“; die gewählte Seite nennen.
-- [ ] (QA, 05.12.) **Lieferung zum Start: nur die Holzkette nennt ihren Wert.** – Jede Lieferung mit Wert („Wert 100 FP“).
 - [ ] (QA, 06.12.) **Zahlen ohne Tausender-Punkt** in weiteren Zeilen (Endfenster-Rest). – `int()` aus `i18n.js` überall, wo Gold steht.
 
 ### 4. Ende-Bühne, Feldzug, Endlos
@@ -48,6 +44,7 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 - [ ] (QA/Art F, 04.12.) **Effekt-Details:** Leuchtturm-Kegel über den Kartenrand (Clip auf die Welt); Bogenarme schnappen 60 ms, Zündflamme am Flammenwerfer, Säure-Lache, Boss-Auge erlischt zuletzt.
 
 ## Erledigt in der Ernte (06.12., v0.211.3)
+- [x] Jede Zeile sagt, was es kostet (v0.217.0): Telegramm nennt Kette und Gold des Gegenmittels (`counterPrice`, `priceText`); jede Lieferung mit Wert (`worthText`); Forschung „✓ Fließband“ und gewählte Weiche (`reqView`); Wald-Tipp je Biom mit Doppelpunkt (`forestLook`); Saboteur-Karte ohne leeres Ring-Versprechen; Warnung mit Ziel „Netz“; „Kampagne“ statt „Feldzug“, Englisch „Thaw“.
 - [x] Knöpfe bleiben frei (v0.216.1): „Zurück zum Spiel“ klebt unten im Forschungsfenster (`.stick-foot`, Prüfung `tests/shot-tech-foot.mjs`); der laufende Wellen-Knopf bricht in zwei Zeilen um, wenn er die Bauleiste trifft (`dodge.js` `waveMeetsBar`, `ui.js` `stackWave`).
 - [x] Erste Partie ohne Stolpern (v0.216.0): kein „Gebaut: …“; „Überspringen“ fragt einmal nach; ⚠ in der Tutorial-Karte erklärt; „wartet auf dich“ statt „Countdown steht“; „FP“ erst mit Punkten; Sperre mit Urteil zuerst. Geprüft und gestrichen als schon gelöst: Rat ohne Ort (Tipp auf den Rat führt seit v0.105 zu HQ, Labor oder Türmen), Tutorial 1/10 bei Vorbau (`settle` überspringt erfüllte Bau-Schritte), Welle 1 ohne Aufgabe (Tempo-Hinweis nach 3 Gegnern).
 - [x] Karte ziehen und zoomen wird nie gezeigt (v0.214.0): einmaliger Fingerzeig ab Karte 2 (`src/panhint.js`), endet beim ersten Ziehen oder Zoomen.

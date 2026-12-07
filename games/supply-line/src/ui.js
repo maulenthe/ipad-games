@@ -17,7 +17,7 @@ import { cardState, countMarks, cardStars, starHead, victoryRewards, chapterHead
 import { drawCampaignNet, netNodes, linkLooks, newTracks, chapterOf, supplyTags, supplyColor } from './campaignview.js';
 import { nodeMark, tpHead } from './commander.js';
 import { previewRow, previewVerdict, coverGoldText, coverStep, coverSeconds } from './wavebar.js';
-import { techNodeView } from './techview.js';
+import { techNodeView, reqView } from './techview.js';
 import { titleButtons } from './titleview.js';
 import { endStage } from './endstage.js';
 import { signShapes, shiftName } from './shiftview.js';
@@ -2339,7 +2339,7 @@ export function createUI(root, handlers) {
       el('span', { class: 'modifier-copy' },
         el('b', {}, o ? o.name : t('Keine Lieferung')),
         ...(o ? [el('span', { class: 'supply-what' }, o.what), el('span', { class: 'supply-plan' }, o.plan)] : []),
-        el('span', {}, o ? t('aus {map} · {stars}', { map: o.map, stars: '★'.repeat(o.stars) }) + (o.worth ? ` · ${t('Wert {n} Gold', { n: o.worth })}` : '')
+        el('span', {}, o ? t('aus {map} · {stars}', { map: o.map, stars: '★'.repeat(o.stars) }) + (o.worth ? ` · ${o.worth}` : '')
           : t('Du startest ohne Startbonus.'))));
       openModal(el('h2', {}, t('Lieferung zum Start')),
         el('p', { class: 'muted' }, t('Jede gewonnene Nachbarkarte liefert einen Bausatz für deine Eröffnung. Du wählst einen. Ab 2 Sternen dort liefert sie mehr.')),
@@ -2563,9 +2563,9 @@ export function createUI(root, handlers) {
       el('div', { class: 'camp-head' },
         el('button', { class: 'btn camp-back', onclick: back }, t('‹ Menü')),
         // Probe Sieg-Fahrt: after a victory the head names the new front under the title.
-        choice?.ride ? el('div', { class: 'camp-title' }, el('h2', {}, t('Feldzug')),
+        choice?.ride ? el('div', { class: 'camp-title' }, el('h2', {}, t('Kampagne')),
           el('span', { class: 'camp-ride' }, t('Neue Front: {name}', { name: maps.find((m) => m.id === choice.pick)?.name ?? '' })))
-          : el('h2', {}, t('Feldzug')),
+          : el('h2', {}, t('Kampagne')),
         starTotal),
       net,
       el('div', { class: 'camp-bar' },
@@ -2712,7 +2712,7 @@ export function createUI(root, handlers) {
       drawTechIcon(ctx, n.id, 28, 28, 54);
       // Clean-Pass 2026-12-03 (Art): the button carries the state („Erforschen · 120 FP“ or „Noch 108 FP“);
       // no state chip, no „Dir fehlen …“ line, the prerequisite line only when there is one.
-      const v = techNodeView(n);
+      const v = techNodeView(n, n.pair ? byId.get(n.pair)?.name : null);
       const action = el('button', {
         class: `btn ${v.button.ok ? 'primary' : 'off'}`,
         onclick: () => {
@@ -2721,12 +2721,13 @@ export function createUI(root, handlers) {
           if (err) showToast(err); else openTech(n.id, n.id, true);
         },
       }, v.button.label);
-      const reqLine = n.requires.length
-        ? el('span', { class: 'req' }, t('Braucht: '), ...n.requires.flatMap((r, i) => [
+      // POLISH 3 (QA 05.12.): a met prerequisite reads „✓ Fließband“, not „Braucht: Fließband oder …“.
+      const req = reqView(n, (r) => byId.get(r)?.state, (r) => byId.get(r)?.name ?? r);
+      const reqLine = !req ? '' : req.met ? el('span', { class: 'req' }, el('em', { class: 'met' }, `✓ ${req.names.join(' · ')}`))
+        : el('span', { class: 'req' }, t('Braucht: '), ...req.items.flatMap((r, i) => [
           // Weiche II (05.12.): an `anyOf` node needs one side of the first switch – „A oder B“
-          i && n.anyOf ? `${t('oder')} ` : '',
-          el('em', { class: byId.get(r)?.state === 'done' ? 'met' : '' }, byId.get(r)?.name ?? r)]))
-        : '';
+          i && req.or ? `${t('oder')} ` : '',
+          el('em', { class: r.met ? 'met' : '' }, r.name)]));
       // Probe „Forschung mit Weiche“: before → after in numbers, and which node the switch closes.
       const delta = n.delta?.length
         ? el('div', { class: 'tdelta' }, ...n.delta.map((r) => el('span', {}, `${r.label}: `, el('s', {}, r.before), ' → ', el('b', {}, r.after))))

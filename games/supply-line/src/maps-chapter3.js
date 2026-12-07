@@ -229,7 +229,7 @@ export const CHAPTER_3 = {
         {
           id: 'saboteur', opens: [], when: { after: 6 }, locked: 'Kommt nach Welle 6.',
           title: 'Saboteure im Tal', icon: 'saboteur',
-          text: 'Saboteure bleiben an der ersten Depot-Verbindung nahe am Pfad stehen und kappen sie für 50 s. Ein violetter Ring zeigt, welche zuerst. Stelle Türme an der Kreuzung auf Ziel „Netz“.',
+          text: 'Saboteure bleiben an der ersten Depot-Verbindung nahe am Pfad stehen und kappen sie für 50 s. Liegt eine Verbindung nahe am Pfad, zeigt ein violetter Ring vorher, welche. Stelle Türme an der Kreuzung auf Ziel „Netz“.',
           tipHead: 'So geht’s:',
           tip: 'Ein Weg durch das Tal braucht einen Turm an der Kreuzung. Über den Gletscher und mit der Seilbahn bist du sicher.',
         },
@@ -312,7 +312,7 @@ export const CHAPTER_3 = {
         {
           id: 'saboteur', opens: [], when: { after: 8 }, locked: 'Kommt nach Welle 8.',
           title: 'Saboteure', icon: 'saboteur',
-          text: 'Saboteure bleiben an der ersten Depot-Verbindung nahe am Pfad stehen und kappen sie für 50 s. Ein violetter Ring zeigt, welche zuerst. Stelle Türme an der Kreuzung auf Ziel „Netz“.',
+          text: 'Saboteure bleiben an der ersten Depot-Verbindung nahe am Pfad stehen und kappen sie für 50 s. Liegt eine Verbindung nahe am Pfad, zeigt ein violetter Ring vorher, welche. Stelle Türme an der Kreuzung auf Ziel „Netz“.',
           tipHead: 'So geht’s:',
           tip: 'Eine Kette zwischen den Lagern braucht Türme an den Kreuzungen. Volle Magazine überbrücken den Schnitt.',
         },
@@ -497,7 +497,7 @@ export const CHAPTER_3_EN = {
         tipHead: 'How to:', tip: 'Flyers cut across the glacier and the lake (dashed line). Put flak and crossbows by the lake. The flak needs iron from beyond the glacier too.',
       }, {
         locked: 'Comes after wave 6.', title: 'Saboteurs in the valley',
-        text: 'Saboteurs stop at the first depot link near the path and cut it for 50 s. A violet ring shows which one first. Set towers at the crossing to target “Net”.',
+        text: 'Saboteurs stop at the first depot link near the path and cut it for 50 s. If a link lies near the path, a violet ring shows which one first. Set towers at the crossing to target “Net”.',
         tipHead: 'How to:', tip: 'A way through the valley needs a tower at the crossing. Over the glacier and by cableway you are safe.',
       }],
     },
@@ -526,7 +526,7 @@ export const CHAPTER_3_EN = {
         tipHead: 'How to:', tip: 'Flyers do not fly around the HQ (dashed line). Set the flak at the lane by the outpost: the iron lies there, and gas never runs dry.',
       }, {
         locked: 'Comes after wave 8.', title: 'Saboteurs',
-        text: 'Saboteurs stop at the first depot link near the path and cut it for 50 s. A violet ring shows which one first. Set towers at the crossing to target “Net”.',
+        text: 'Saboteurs stop at the first depot link near the path and cut it for 50 s. If a link lies near the path, a violet ring shows which one first. Set towers at the crossing to target “Net”.',
         tipHead: 'How to:', tip: 'A chain between the camps needs towers at the crossings. Full magazines bridge the cut.',
       }],
     },

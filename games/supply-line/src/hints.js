@@ -164,6 +164,12 @@ export function warnMeans(w, b, front = null) {
   return false;
 }
 
+/** POLISH 1 (QA 04.12.): how forest looks on this map („die Felder mit verschneiten Kiefern“ in winter). */
+export function forestLook(state) {
+  const L = CONFIG.tips.forestLook;
+  return L[CONFIG.maps[state.mapId]?.biome] ?? L.default;
+}
+
 /** guided: false, or 'towers' | 'supply' in the guided first match ('supply': the forecast says the ammo runs short). */
 export function tipCandidates(state, tool = null, guided = false) {
   const out = [];
@@ -222,7 +228,7 @@ export function tipCandidates(state, tool = null, guided = false) {
   }
   // First steps (for players who skipped the tutorial).
   if (state.wave <= 2) {
-    if (!has('sawmill')) out.push({ id: local('sawmill'), text: t('Baue ein Sägewerk auf Wald. Wald sind die dunkelgrünen Felder {where}.', { where: where.forest }) });
+    if (!has('sawmill')) out.push({ id: local('sawmill'), text: t('Baue ein Sägewerk auf Wald. Wald sind {look}: {where}.', { look: forestLook(state), where: where.forest }) });
     else if (!has('boltshop')) out.push({ id: 'boltshop', text: t('Baue eine Werkstatt (Bolzenwerkstatt). Sie macht aus 1 Holz 3 Bolzen.') });
     else if (!has('crossbow')) out.push({ id: 'crossbow', text: t('Baue Armbrüste am Pfad. Das Netz liefert ihnen die Bolzen.') });
     else if (build && state.wave < 2 && !tool) out.push({ id: 'call', text: t('Rufe die Welle früher, dann bekommst du Rufbonus. Deine Fabriken haben dann weniger Zeit für Bolzen.') });

@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.216.1',
+  version: '0.217.0',
 };
 
 export const CONFIG = {
@@ -279,7 +279,10 @@ export const CONFIG = {
     guestMaps: true,
     // QA-Spaß 06.12.: the telegram of a guest map names enemy types that come guestEarly+ waves earlier than on the
     // player's maps, or that they never met (at most guestFoesMax lines).
-    guestFoesMax: 2, guestEarly: 2 },
+    guestFoesMax: 2, guestEarly: 2,
+    // POLISH 1 (QA 06.12.): the warning line prices the counter chain (round: gold to tens) and says when to start
+    // saving (saveAhead waves before the enemy, never before wave 1).
+    price: { round: 10, saveAhead: 3 } },
 
   // --- Points (SLC-003, sim/score.js) ------------------------------------------------
   // (cleared waves × perWave + lives at the end × perLife) × factor of the modifiers. Records keep the best points.
@@ -989,7 +992,8 @@ export const CONFIG = {
   // was visible this long and its moment has passed – or at once when the player closes it.
   // Lesbarkeit (v0.45.4): a tip moves away from the path. edge = gap to the screen edge and the build bar (px),
   // checkSeconds = how often the slots are rated while a tip is open.
-  tips: { minSeconds: 6, edge: 14, checkSeconds: 0.25 },
+  // forestLook (POLISH 1, QA 04.12.): how forest looks in the sawmill tip, per map biome (winter: pines with snow).
+  tips: { minSeconds: 6, edge: 14, checkSeconds: 0.25, forestLook: { default: 'die dunkelgrünen Felder', winter: 'die Felder mit verschneiten Kiefern' } },
   // window: QA 2026-12-01 – while a window is open the toast sits `top` px below the screen edge and needs `gap` px to the window.
   // Art 2026-12-01: the demolish button in the panel head stays armed this long after the first tap.
   // QA 2026-12-02: doneNote – strip of an upgrade path at its top tier (one line next to the tree).
@@ -1112,51 +1116,52 @@ export const CONFIG = {
     capped: 'Die Grenze der Herausforderung ist erreicht, baue deine Türme aus.',
     cappedShort: 'baue deine Türme aus',
     // Counter advice per enemy type for the defeat tip: one sentence each (the leak tip has 2 sentences).
+    // price (POLISH 1, QA 06.12.): the tower whose chain the telegram prices („Mörser braucht Erz + Kohle, ≈ 280 Gold“).
     // QA 2026-12-01: the tip names only towers this map has. The first option whose `needs` towers
     // are all buildable wins; `research` is used when the only missing tower needs research this map offers.
     counters: {
       runner: [{ text: 'Baue mehr Türme direkt am Pfad und baue sie aus.', short: 'baue mehr Türme am Pfad' }],
       swarm: [
-        { needs: ['flamer'], text: 'Baue Flammenwerfer oder Armbrüste mit „Kadenz“ gegen Schwärme.', short: 'baue Flammenwerfer oder „Kadenz“',
+        { needs: ['flamer'], price: 'flamer', text: 'Baue Flammenwerfer oder Armbrüste mit „Kadenz“ gegen Schwärme.', short: 'baue Flammenwerfer oder „Kadenz“',
           research: 'Baue Armbrüste mit „Kadenz“ oder erforsche „Kette C“ für Flammenwerfer.', researchShort: 'baue „Kadenz“ oder erforsche „Kette C“' },
         { text: 'Baue Armbrüste mit „Kadenz“ gegen Schwärme.', short: 'baue Armbrüste mit „Kadenz“' },
       ],
       flyer: [
-        { needs: ['flak'], text: 'Baue Flak, denn ihre Granaten treffen alle Flieger im Umkreis.', short: 'baue Flak' },
+        { needs: ['flak'], price: 'flak', text: 'Baue Flak, denn ihre Granaten treffen alle Flieger im Umkreis.', short: 'baue Flak' },
         { needs: ['tesla', 'mortar', 'flamer'], text: 'Baue Armbrüste oder Tesla-Spulen, denn Mörser und Flammenwerfer treffen keine Flieger.', short: 'nur Armbrust und Tesla treffen' },
         { needs: ['tesla', 'mortar'], text: 'Baue Armbrüste oder Tesla-Spulen, denn Mörser treffen keine Flieger.', short: 'nur Armbrust und Tesla treffen' },
-        { needs: ['tesla'], text: 'Baue Armbrüste oder Tesla-Spulen gegen Flieger.', short: 'baue Armbrüste oder Tesla-Spulen',
+        { needs: ['tesla'], price: 'tesla', text: 'Baue Armbrüste oder Tesla-Spulen gegen Flieger.', short: 'baue Armbrüste oder Tesla-Spulen',
           research: 'Baue mehr Armbrüste oder erforsche „Kette D“ für Tesla-Spulen gegen Flieger.', researchShort: 'baue Armbrüste oder erforsche „Kette D“' },
         { needs: ['mortar'], text: 'Baue mehr Armbrüste am Pfad, denn Mörser treffen keine Flieger.', short: 'nur Armbrüste treffen' },
         { text: 'Baue mehr Armbrüste am Pfad und baue sie aus.', short: 'baue mehr Armbrüste' },
       ],
       shield: [
-        { needs: ['tesla'], text: 'Baue Tesla-Spulen, denn ihr Blitz macht doppelten Schaden am Schild.', short: 'baue Tesla-Spulen',
+        { needs: ['tesla'], price: 'tesla', text: 'Baue Tesla-Spulen, denn ihr Blitz macht doppelten Schaden am Schild.', short: 'baue Tesla-Spulen',
           research: 'Erforsche „Kette D“ und baue Tesla-Spulen, denn ihr Blitz bricht Schilde.', researchShort: 'erforsche „Kette D“ für Tesla' },
         { text: 'Baue mehr Armbrüste am Pfad und baue sie aus.', short: 'baue mehr Armbrüste' },
       ],
       healer: [{ text: 'Stelle Türme auf „Stärkster“ oder baue Scharfschützen, dann fällt der Heiler zuerst.', short: 'Ziel „Stärkster“ oder Scharfschütze',
         capped: 'Stelle Türme auf „Stärkster“, dann fällt der Heiler zuerst.', cappedShort: 'Ziel „Stärkster“' }], // campaign: no tier 3 (no sniper)
       beetle: [
-        { needs: ['mortar'], text: 'Baue Dampfmörser oder Armbrüste mit „Durchschlag“, denn sie schaden trotz Panzerung stark.', short: 'baue Mörser oder Armbrust „Durchschlag“',
+        { needs: ['mortar'], price: 'mortar', text: 'Baue Dampfmörser oder Armbrüste mit „Durchschlag“, denn sie schaden trotz Panzerung stark.', short: 'baue Mörser oder Armbrust „Durchschlag“',
           research: 'Baue Armbrüste mit „Durchschlag“ oder erforsche „Kette B“ für Dampfmörser.', researchShort: 'baue „Durchschlag“ oder erforsche „Kette B“' },
         { text: 'Baue Armbrüste mit „Durchschlag“, denn sie schaden trotz Panzerung stark.', short: 'baue Armbrüste mit „Durchschlag“' },
       ],
       colossus: [
-        { needs: ['mortar'], text: 'Baue Armbrüste mit „Durchschlag“ oder Mörser mit „Großkaliber“ und halte die Munition voll.', short: 'baue „Durchschlag“ oder „Großkaliber“' },
+        { needs: ['mortar'], price: 'mortar', text: 'Baue Armbrüste mit „Durchschlag“ oder Mörser mit „Großkaliber“ und halte die Munition voll.', short: 'baue „Durchschlag“ oder „Großkaliber“' },
         { text: 'Baue Armbrüste mit „Durchschlag“ und halte die Munition voll.', short: 'baue Armbrüste mit „Durchschlag“' },
       ],
       saboteur: [{ text: 'Baue einen Turm dort, wo eine Depot-Verbindung den Pfad kreuzt, und stelle sein Ziel auf „Netz“.', short: 'Turm an die Kreuzung, Ziel „Netz“' }],
       sapper: [{ text: 'Baue Depots mindestens 3 Felder vom Pfad entfernt oder stelle einen Turm daneben.', short: 'Depots weg vom Pfad' }],
       jammer: [{ text: 'Führe die violetten Wege abseits vom Pfad und fülle die Magazine vor der Welle.', short: 'Wege weg vom Pfad' }],
       airship: [
-        { needs: ['flak'], text: 'Baue Flak, denn sie durchschlägt die Panzerung der Luftschiffe.', short: 'baue Flak' },
+        { needs: ['flak'], price: 'flak', text: 'Baue Flak, denn sie durchschlägt die Panzerung der Luftschiffe.', short: 'baue Flak' },
         { text: 'Baue Armbrüste mit „Durchschlag“ gegen Luftschiffe.', short: 'baue Armbrüste mit „Durchschlag“' },
       ],
       convoy: [{ text: 'Stelle Türme am Pfadende auf „Stärkster“, dann fällt der Trosswagen.', short: 'Ziel „Stärkster“ am Pfadende' }],
       leviathan: [
         { needs: ['mortar', 'tesla'], text: 'Baue Mörser mit „Großkaliber“ und Tesla-Spulen und halte alle Munition voll.', short: 'baue „Großkaliber“ und Tesla-Spulen' },
-        { needs: ['mortar'], text: 'Baue Mörser mit „Großkaliber“ und halte alle Munition voll.', short: 'baue Mörser mit „Großkaliber“' },
+        { needs: ['mortar'], price: 'mortar', text: 'Baue Mörser mit „Großkaliber“ und halte alle Munition voll.', short: 'baue Mörser mit „Großkaliber“' },
         { needs: ['tesla'], text: 'Baue Tesla-Spulen und Armbrüste mit „Durchschlag“ und halte alle Munition voll.', short: 'baue Tesla und Armbrust „Durchschlag“' },
         { text: 'Baue Armbrüste mit „Durchschlag“ und halte alle Munition voll.', short: 'baue Armbrüste mit „Durchschlag“' },
       ],

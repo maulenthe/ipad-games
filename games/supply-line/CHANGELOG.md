@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.217.0 – 2026-12-07 · Jede Zeile sagt, was es kostet
+- **Das Telegramm nennt den Preis des Gegenmittels:** Kommt auf einer Gastkarte ein Gegner früher als gewohnt, steht jetzt dabei, was die Abwehr kostet und ab wann du sparen solltest. Beispiel Rostfluss: „Mörser braucht Erz + Kohle, ≈ 280 Gold · spare ab Welle 2“.
+- **Jede Lieferung zum Start nennt ihren Wert:** nicht nur die Holzkette. Eine Weiche gratis zählt ihren Preis in FP („Wert 100 FP“), das Labor mit Akte „Wert 60 Gold + 80 FP“.
+- **Forschung:** Eine erfüllte Bedingung zeigt „✓ Fließband“ statt „Braucht: Fließband oder …“. Die geschlossene Seite einer Weiche nennt, was du gewählt hast („Weiche: „Fließband“ gewählt“).
+- **Lernkarten und Tipps passen zur Lage:** Der Wald-Tipp nennt im Winter „die Felder mit verschneiten Kiefern“ und trennt den Ort mit Doppelpunkt („… Kiefern: klein am HQ, groß beim Vorposten“). Die Saboteur-Karte verspricht den violetten Ring nur, wenn eine Verbindung nahe am Pfad liegt. Die Warnung „Saboteure in Welle 11“ nennt jetzt das Ziel „Netz“.
+- **Ein Name je Ding:** Der Bildschirm heißt wie der Menü-Knopf „Kampagne“. Englisch heißt das Ereignis auf Eisgang überall „Thaw“.
+- Deutsch und Englisch.
+
 ## v0.216.1 – 2026-12-07 · Knöpfe bleiben frei
 - **„Zurück zum Spiel“ ist in der Forschung immer zu sehen:** Ist der Forschungsbaum höher als der Bildschirm (z. B. Hafenfestung auf 1180 × 820), bleibt der Knopf fest am unteren Rand des Fensters. Der Baum scrollt darunter durch.
 - **Der Wellen-Knopf deckt den Labor-Knopf nicht mehr:** Mit vielen Bau-Knöpfen (Bergpass) war „8 Gegner übrig · Vordersten zeigen ›“ in einer Zeile so breit, dass er über dem Labor lag. Wird es eng, stehen die beiden Teile jetzt in zwei Zeilen.

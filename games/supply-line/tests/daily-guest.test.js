@@ -69,3 +69,19 @@ test('QA-Spaß 06.12.: the telegram of a guest map warns of enemies that come ea
   assert.match(line, /Welle 5: Panzerkäfer · sonst erst ab Welle 8 · baue Mörser · STOP/);
   assert.match(foeText({ wave: 4, usual: null, name: 'Tross', counter: 'x' }), /neu für dich/);
 });
+
+test('POLISH 1 (QA 06.12.): the warning line prices the counter chain and says when to save', async () => {
+  const { counterPrice } = await import('../src/sim/stats.js');
+  const { createState } = await import('../src/sim/state.js');
+  const { foeText, priceText } = await import('../src/daily-ui.js');
+  const s = createState(1, 'rostfluss', 'normal', 'campaign');
+  // Mörser chain: Erzmine 40 + Zeche 40 + Schmelze 55 + Gießerei 55 + Mörser 90.
+  assert.deepEqual(counterPrice(s, 'beetle'), { tower: 'mortar', raw: ['ore', 'coal'], gold: 280 });
+  // Flak chain on Frostsee names all three raw goods; advice without a new chain has no price.
+  assert.deepEqual(counterPrice(createState(1, 'frostsee', 'normal', 'campaign'), 'flyer').raw.sort(), ['coal', 'gas', 'ore']);
+  assert.equal(counterPrice(s, 'convoy'), null);
+  assert.equal(counterPrice(createState(1, 'kohlental', 'normal', 'campaign'), 'beetle'), null, 'no mortar on map 1');
+  const line = foeText({ wave: 5, usual: 8, name: 'Panzerkäfer', counter: 'baue Mörser', price: counterPrice(s, 'beetle') });
+  assert.match(line, /Mörser braucht Erz \+ Kohle, ≈ 280 Gold · spare ab Welle 2 · STOP$/);
+  assert.equal(priceText({ tower: 'mortar', raw: [], gold: 94 }, 2), 'Mörser ≈ 90 Gold · spare ab Welle 1 · STOP');
+});

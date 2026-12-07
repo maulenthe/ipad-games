@@ -6,7 +6,7 @@
 import { CONFIG } from '../config.js';
 import { hqCap } from './tech.js';
 import { isAvailable } from './buildings.js';
-import { t, low } from '../i18n.js';
+import { t, low, int } from '../i18n.js';
 
 const F = CONFIG.campaignNet;
 const SWITCH = 'switch'; // kit id of the free first Weiche
@@ -158,6 +158,20 @@ export function kitWorth(o) {
   let n = 0;
   for (const [type, k] of Object.entries(o.kits)) n += (CONFIG.buildings[type]?.cost ?? 0) * k;
   return n;
+}
+
+/**
+ * POLISH 3 (QA 05.12.): every delivery names its worth – „Wert 160 Gold“, „Wert 150 FP“ (a free Weiche counts its FP
+ * price), „Wert 90 Gold + 50 FP“. Goods in the HQ are not counted (the line „+20 Granaten im HQ“ names them).
+ */
+export function worthText(o) {
+  const p = o.plus;
+  const gold = kitWorth(o) + (o.gold ?? 0) + (p?.kind === 'gold' ? p.n : 0);
+  const switchFp = Math.min(...Object.values(CONFIG.tech.nodes).filter((n) => n.pair).map((n) => n.cost));
+  const fp = (o.kits[SWITCH] ?? 0) * switchFp + (p?.kind === 'fp' ? p.n : 0);
+  if (gold && fp) return t('Wert {g} Gold + {f} FP', { g: int(gold), f: int(fp) });
+  if (fp) return t('Wert {n} FP', { n: int(fp) });
+  return gold ? t('Wert {n} Gold', { n: int(gold) }) : '';
 }
 
 function kitText(type, n) {

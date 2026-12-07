@@ -10,7 +10,7 @@ import { t } from './i18n.js';
  *   button: { label, ok } for the detail card,
  * }
  */
-export function techNodeView(n) {
+export function techNodeView(n, pairName = null) {
   // Probe „Forschung mit Weiche“: the closed side of a switch shows no price – it cannot be bought any more.
   // SLC-022 Scheibe 3: the Forschungsakte makes the next Weiche free (cost 0) – „gratis“ instead of „0 FP“.
   const price = n.cost === 0 ? t('gratis') : t('{n} FP', { n: n.cost });
@@ -18,7 +18,8 @@ export function techNodeView(n) {
   const footTone = n.state === 'ok' ? 'afford' : n.state === 'done' ? '' : 'short';
   let label;
   if (n.state === 'done') label = t('Erforscht ✓');
-  else if (n.state === 'closed') label = t('Weiche: andere Wahl');
+  // POLISH 3 (QA 05.12.): the closed side names the side the player took.
+  else if (n.state === 'closed') label = pairName ? t('Weiche: „{name}“ gewählt', { name: pairName }) : t('Weiche: andere Wahl');
   else if (n.state === 'ok' && n.repeat) label = t('Stufe {l} · {n} FP', { l: (n.level ?? 0) + 1, n: n.cost }); // SLC-018
   else if (n.state === 'ok') label = n.cost === 0 ? t('Erforschen · gratis') : t('Erforschen · {n} FP', { n: n.cost });
   else if (n.state === 'poor') label = n.missing > 0 ? t('Noch {n} FP', { n: n.missing }) : (n.reason || t('Nicht möglich')).replace(/\.$/, '');
@@ -27,6 +28,18 @@ export function techNodeView(n) {
   // SLC-018 Wiederholbare Forschung: the level as a badge on the disc (none before the first level)
   const badge = n.repeat && n.level > 0 ? String(n.level) : '';
   return { foot, footTone, badge, button: { label, ok: n.state === 'ok' } };
+}
+
+/**
+ * POLISH 3 (QA 05.12.): the prerequisite line of the detail card. Met → { met: true, names } („✓ Fließband“: for an
+ * `anyOf` node only the side taken); open → { met: false, items: [{ name, met }], or } („Braucht: A oder B“); none → null.
+ * stateOf(id) → node state, nameOf(id) → name.
+ */
+export function reqView(n, stateOf, nameOf) {
+  if (!n.requires?.length) return null;
+  const done = n.requires.filter((r) => stateOf(r) === 'done');
+  if (n.anyOf ? done.length > 0 : done.length === n.requires.length) return { met: true, names: done.map(nameOf) };
+  return { met: false, or: !!n.anyOf, items: n.requires.map((r) => ({ name: nameOf(r), met: stateOf(r) === 'done' })) };
 }
 
 /** Depth of a node in the tree from the prerequisites this map offers (a given chain does not push a node down). */

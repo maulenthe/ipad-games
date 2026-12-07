@@ -38,3 +38,17 @@ test('a node whose prerequisite the map does not offer sits in the first row (no
   assert.equal(offeredDepth('reserve', N, all), 1);
   assert.equal(offeredDepth('chainD', N, all), 2);
 });
+
+test('POLISH 3 (QA 05.12.): a met prerequisite reads „✓ A“; the closed switch side names the side taken', async () => {
+  const { reqView } = await import('../src/techview.js');
+  const states = { belt: 'done', press: 'closed', chainB: 'ok' };
+  const name = (id) => ({ belt: 'Fließband', press: 'Presse', chainB: 'Kette B' }[id]);
+  const st = (id) => states[id];
+  assert.deepEqual(reqView({ requires: ['belt', 'press'], anyOf: true }, st, name), { met: true, names: ['Fließband'] });
+  const open = reqView({ requires: ['belt', 'chainB'] }, st, name);
+  assert.equal(open.met, false);
+  assert.deepEqual(open.items, [{ name: 'Fließband', met: true }, { name: 'Kette B', met: false }]);
+  assert.equal(reqView({ requires: [] }, st, name), null);
+  assert.equal(techNodeView(node('closed'), 'Fließband').button.label, 'Weiche: „Fließband“ gewählt');
+  assert.equal(techNodeView(node('closed')).button.label, 'Weiche: andere Wahl');
+});

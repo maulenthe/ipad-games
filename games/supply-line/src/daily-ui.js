@@ -44,7 +44,7 @@ export function dailyPanel(el, model, onStart, onBack, onCopy, medal = null, onC
     el('p', { class: 'tg-line' }, stop(t('Karte {map} · {level} · STOP', { map, level }))),
     el('p', { class: 'tg-line' }, stop(t('Für alle gleich · STOP'))),
     // Säule 6: the map of the day even before the campaign reaches it – as a guest map without campaign stars.
-    order.guest ? el('p', { class: 'tg-line tg-guest' }, stop(t('Gastkarte · zählt nicht für den Feldzug · STOP'))) : '',
+    order.guest ? el('p', { class: 'tg-line tg-guest' }, stop(t('Gastkarte · zählt nicht für die Kampagne · STOP'))) : '',
     // QA-Spaß 06.12.: on a guest map the enemies that come earlier than the player knows them, with the counter.
     ...foes.map((f) => el('p', { class: 'tg-line tg-foe' }, stop(foeText(f)))),
     el('div', { class: 'tg-medals' }, ...order.modifiers.map((id) => el('div', { class: 'tg-medal' },
@@ -77,10 +77,28 @@ export function dailyPanel(el, model, onStart, onBack, onCopy, medal = null, onC
   return nodes;
 }
 
-/** QA-Spaß 06.12.: „Welle 5: Panzerkäfer · sonst erst ab Welle 8 · baue Mörser … · STOP“ (usual null = never met). */
+/**
+ * QA-Spaß 06.12.: „Welle 5: Panzerkäfer · sonst erst ab Welle 8 · baue Mörser … · STOP“ (usual null = never met).
+ * POLISH 1 (QA 06.12.): with f.price (sim/stats.js counterPrice) a second sentence names the chain and its gold:
+ * „Mörser braucht Erz + Kohle, ≈ 280 Gold · spare ab Welle 2 · STOP“.
+ */
 export function foeText(f) {
-  return f.usual ? t('Welle {wave}: {name} · sonst erst ab Welle {usual} · {counter} · STOP', f)
+  const head = f.usual ? t('Welle {wave}: {name} · sonst erst ab Welle {usual} · {counter} · STOP', f)
     : t('Welle {wave}: {name} · neu für dich · {counter} · STOP', f);
+  const price = priceText(f.price, f.wave);
+  return price ? `${stop(head)} ${price}` : head;
+}
+
+/** „Mörser braucht Erz + Kohle, ≈ 280 Gold · spare ab Welle 2 · STOP“ ('' without a price). */
+export function priceText(price, wave) {
+  if (!price) return '';
+  const P = CONFIG.daily.price;
+  const gold = new Intl.NumberFormat(LOCALE).format(Math.round(price.gold / P.round) * P.round);
+  const tower = CONFIG.buildings[price.tower].short ?? CONFIG.buildings[price.tower].name;
+  const raw = price.raw.map((g) => CONFIG.goods[g].name).join(' + ');
+  const from = Math.max(1, wave - P.saveAhead);
+  return raw ? t('{tower} braucht {raw}, ≈ {gold} Gold · spare ab Welle {from} · STOP', { tower, raw, gold, from })
+    : t('{tower} ≈ {gold} Gold · spare ab Welle {from} · STOP', { tower, gold, from });
 }
 
 /** The board on the telegram: the first rows, the own row always visible (it replaces the last row when it is further down). */

@@ -16,7 +16,7 @@ import { depotView } from './depotview.js';
 import { factoryView } from './factoryview.js';
 import { offeredDepth } from './techview.js';
 import { applyAction, refundFor, abandonOffer } from './sim/actions.js';
-import { supplyOffers, defaultSupply, deliveryLine, deliveryWhat, deliveryName, deliveryPlan, kitWorth } from './sim/front.js';
+import { supplyOffers, defaultSupply, deliveryLine, deliveryWhat, deliveryName, deliveryPlan, worthText } from './sim/front.js';
 import { checkPlacement, buildingAt, kindOf, isUnlocked, isAvailable } from './sim/buildings.js';
 import { steerOf } from './sim/steer.js';
 import { steerAhead, steerTrialStart, steerTrialStep, steerTrialResult } from './sim/steertrial.js';
@@ -60,7 +60,7 @@ import { learnBlock, learnStages, lockPrice } from './sim/learn.js';
 import { stepAt, stepCount, settle, rewind, initialProgress, focusOf, focusTaps, wantsHold, waveDimmed, waveLocked, lockText, stepText, autoEnds, stepSign } from './tutorial.js';
 import { bannerFor, mapAlert, trackLoss, lossFading, enemyLine, enemyAdvise, actDry } from './hints.js';
 import { createPanHint, panHintDue, mapFits } from './panhint.js';
-import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine, counterShort } from './sim/stats.js';
+import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine, counterShort, counterPrice } from './sim/stats.js';
 import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult, fireStep } from './sim/forecast.js';
 import { trialStep, trialSteps, trialStart, trialStepJob, trialResult, trialBetter, duelFireSteps, duelBetter, firePrice, goldPlanStart, goldPlanBetter } from './sim/trial.js';
 import { getMap, gateSpot, gatesOf, exitRoute, routeLen, routeBox, entriesOf, entrySpot } from './sim/map.js';
@@ -437,7 +437,7 @@ function guestBrief(order, known) {
   const key = `${order.date}:${order.mapId}:${known.length}:${LANG}`;
   if (guestBriefOf?.key !== key) {
     const probe = createState(order.seed, order.mapId, order.difficulty, 'campaign', null, order.modifiers);
-    guestBriefOf = { key, list: guestFoes(order, known).map((f) => ({ ...f, name: CONFIG.enemies[f.type].name, counter: counterShort(probe, f.type) })) };
+    guestBriefOf = { key, list: guestFoes(order, known).map((f) => ({ ...f, name: CONFIG.enemies[f.type].name, counter: counterShort(probe, f.type), price: counterPrice(probe, f.type) })) };
   }
   return guestBriefOf.list;
 }
@@ -504,7 +504,7 @@ const ui = createUI(document.getElementById('ui'), {
   },
   onNewGame: (mapId, difficulty, modifiers, supply = 'auto') => newGame(false, mapId, difficulty, modifiers, null, supply),
   // SLC-022 Feldzug-Karte (probe): the deliveries before a start and the one a start takes without a pick.
-  supplyOffers: (mapId) => supplyOffers(meta.stars, mapId).map((o) => ({ ...o, map: mapName(o.from), what: deliveryWhat(o), name: deliveryName(o), plan: deliveryPlan(o), worth: kitWorth(o) })),
+  supplyOffers: (mapId) => supplyOffers(meta.stars, mapId).map((o) => ({ ...o, map: mapName(o.from), what: deliveryWhat(o), name: deliveryName(o), plan: deliveryPlan(o), worth: worthText(o) })),
   defaultSupply: (mapId) => defaultSupply(supplyOffers(meta.stars, mapId), meta.lastMap)?.from ?? null,
   dailyModel() {
     const now = new Date();
@@ -1552,7 +1552,7 @@ function sabotageAlert() {
   if (threat?.link) {
     return { kind: 'warn', id: 'sabotage', focus: `link:${threat.link.key}`,
       text: t('Saboteure in Welle {w}', { w: state.wave + 1 }),
-      act: t('Ein Turm an ihrem Ziel stoppt sie.') };
+      act: t('Ein Turm an der Kreuzung mit Ziel „Netz“ stoppt sie.') }; // POLISH 1 (QA 05.12.): names the target mode
   }
   const sap = threatMemo.sap;
   if (sap?.depot) {

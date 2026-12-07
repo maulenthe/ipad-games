@@ -194,3 +194,14 @@ test('QA 05.12.: the Forschungsakte shows „gratis“ only where it can be used
   assert.ok(applyAction(s, { type: 'research', node: first[0] }).ok);
   assert.deepEqual(switchLadder(s).slice(0, 1), [T.switchCosts[1]], 'used: the normal ladder');
 });
+
+test('POLISH 3 (QA 05.12.): every delivery names its worth, a free Weiche in FP', async () => {
+  const { worthText } = await import('../src/sim/front.js');
+  assert.equal(worthText(supplyOf('messingkueste', 3)), 'Wert 160 Gold');
+  assert.equal(worthText(supplyOf('kupferschlucht', 1)), 'Wert 100 FP');
+  assert.equal(worthText(supplyOf('hafenfestung', 3)), 'Wert 60 Gold + 80 FP');
+  for (const id of CONFIG.campaign.order) {
+    const o = supplyOf(id, 1);
+    if (o) assert.ok(worthText(o), `${id}: delivery without worth`);
+  }
+});
