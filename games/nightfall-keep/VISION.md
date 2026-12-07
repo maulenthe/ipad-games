@@ -1,6 +1,5 @@
 # Nightfall Keep – Spezifikation
 
-> **Stand v0.41.0:** Alle Karten (Kronland, Graupass, Steinkrone, Endlos) laufen auf dem 3.0-Modell. Regionen, Eroberung und Bauplätze sind entfernt; Abschnitte unten, die sie nennen, sind überholt.
 > **Richtung 3.0 gilt ab 2026-12-07** (Gesellschafter). Sie schlägt 2.0 und alle älteren Abschnitte, wo sie sich widersprechen (Sechseck-Regionen, feste Bauplätze). Tag-Nacht, Kronrat, Gegner und Truppen aus 2.0 bleiben.
 
 ## Richtung 3.0: Vom Dorf zur Festung

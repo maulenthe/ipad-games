@@ -21,40 +21,24 @@ test('terminal levels increase local capacity, price and stop at the city limit'
   }
   s.cash = 0;
   const before = structuredClone(s);
-  for (const [kind, city] of [['terminal','LON'], ['runway','LON'], ['gates','???'], ['unknown','PAR']]) {
+  for (const [kind, city] of [['terminal','LON'], ['runway','LON'], ['runway','???'], ['unknown','PAR']]) {
     assert.equal(upgrade(s, kind, city).ok, false);
   }
   assert.deepEqual(s, before);
 });
 
-test('gates admit aircraft in order, runway accelerates only local service', () => {
+test('every aircraft is served at once, the runway shortens the turnaround at its own airport only', () => {
   const s = createState(2);
   s.cash = 10_000_000;
   const { routeId } = act(s, { type: 'openRoute', a:'LON', b:'PAR' });
-  for (let i = 0; i < CONFIG.airports.baseGates + 1; i++) act(s, { type: 'addPlane', routeId });
+  for (let i = 0; i < 5; i++) act(s, { type: 'addPlane', routeId });
   const wait = s.planes[0].wait;
   updatePlanes(s, wait / 2);
-  assert.equal(s.planes.at(-1).wait, wait);
-  assert.ok(upgrade(s, 'gates').ok);
+  assert.ok(s.planes.every(plane => plane.wait < wait), 'no aircraft waits for a gate');
   assert.ok(upgrade(s, 'runway').ok);
+  assert.equal(upgrade(s, 'gates').ok, false, 'gates, lounge and hangar are no longer for sale');
   updatePlanes(s, wait / 2);
-  assert.equal(s.stats.flights, CONFIG.airports.baseGates);
-  assert.ok(s.planes.at(-1).wait < wait / 2);
-});
-
-test('lounge increases the service weight only for passengers arriving there', () => {
-  const simulate = city => {
-    const s = createState(2);
-    const {routeId} = act(s,{type:'openRoute',a:'LON',b:'PAR'});
-    act(s,{type:'addPlane',routeId});
-    if (city) assert.ok(upgrade(s, 'lounge', city).ok);
-    s.airports.LON.waiting.push({dest:'PAR',next:'PAR',n:10,day:0});
-    updatePlanes(s,1); updatePlanes(s,2);
-    return s.service.happy;
-  };
-  const base = simulate(null);
-  assert.equal(simulate('LON'),base);
-  assert.equal(simulate('PAR'),base*(1+CONFIG.airports.loungeService));
+  assert.equal(s.stats.flights, 5);
 });
 
 test('new hubs require a terminal upgrade; old hubs retain their licence on load', () => {

@@ -65,7 +65,7 @@ function play(seed, profile, strategy) {
     const reserve = leased ? 750_000 : 1_550_000;
     if (grow && state.planes.length === 1 && state.day >= 84 && state.cash >= reserve) {
       act(state, { type: 'addPlane', routeId, planeType: 'widebody', leased });
-      if (profile === 'premium') act(state, { type: 'setPriceTier', routeId, tier: 'low' });
+      if (profile === 'premium') act(state, { type: 'setPrice', routeId, price: 80 });
     }
     step(state, DT);
     if (firstArrival === null && state.stats.delivered > 0) firstArrival = state.tick * DT;

@@ -25,7 +25,7 @@ export function weeklyLeaseFee(type) {
 
 export function legFuelCost(state, type, distance) {
   const factor = hasDevelopment(state, 'fuel') ? CONFIG.development.nodes.fuel.factor : 1;
-  return Math.round(distance * CONFIG.planes[type].fuelPerKm * factor);
+  return Math.round(distance * CONFIG.planes[type].fuelPerKm * factor / 10) * 10; // a round number for the player
 }
 
 export function resaleAtAge(type, weeksOwned) {
@@ -42,12 +42,11 @@ export function planeResale(state, plane) {
   return resaleAtAge(plane.type, age);
 }
 
-export function planeCosts(state, type, route = null) {
+export function planeCosts(state, type) {
   const model = CONFIG.planes[type];
   const lease = CONFIG.fleet.lease;
   const factor = hasDevelopment(state, 'contract') ? CONFIG.development.nodes.contract.factor : 1;
-  const hangar = route && (state.airports[route.a].upgrades.hangar || state.airports[route.b].upgrades.hangar);
-  const maintenance = Math.round(model.maintenancePerWeek * factor * (hangar ? 1 - CONFIG.airports.hangarMaintenance : 1));
+  const maintenance = Math.round(model.maintenancePerWeek * factor);
   return {
     purchase: model.price,
     signing: Math.round(model.price * lease.signingRate), leaseWeek: weeklyLeaseFee(type),

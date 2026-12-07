@@ -4,9 +4,10 @@ Feste Begriffe des Spiels. Verwende jeden Begriff immer gleich (STANDARDS §10).
 
 | Begriff | Bedeutung | Nicht verwenden |
 |---|---|---|
-| **Dorf** | Der freie Boden um den Bergfried, auf dem der Spieler baut. | Reich, Königreich |
+| **Reich** | Alle eroberten Regionen des Spielers. | Königreich, Land |
 | **Burg** | Das Gebäude im Zentrum. Fällt die Burg, ist die Partie verloren. | Festung, Schloss, Basis |
-| **Straße** | Ein benannter Weg von außen zum Bergfried. Gegner kommen nur über Straßen. | Region, Route |
+| **Region** | Ein großes Sechseck der Karte. Eine Region ist erobert oder unerobert. | Gebiet, Feld, Zone |
+| **Nebel** | Die Darstellung uneroberter Regionen. | Dunkelheit (als Begriff), Fog |
 | **Straße** | Der Weg, auf dem Gegner zur Burg laufen. | Pfad, Weg, Lane |
 | **Bauplatz** | Fester runder Platz für Haus oder Bogenturm. | Slot, Feld |
 | **Straßenplatz** | Fester Platz direkt auf einer Straße für eine Palisade, ein Wachtor oder eine Feuerfalle. | Mauerplatz, Torplatz |
@@ -26,6 +27,8 @@ Feste Begriffe des Spiels. Verwende jeden Begriff immer gleich (STANDARDS §10).
 | **Nacht** | Phase mit Kampf. Gegner greifen an. | Welle (als Phase), Runde |
 | **Morgen** | Übergang nach einer überstandenen Nacht: Einkommen und Reparatur. | Tagesanbruch |
 | **Wellenvorschau** | Pfeile und Zahlen zeigen am Tag, wie viele Gegner über welche Straßen kommen. Dunkle Schilder markieren Schildträger. | Angriffsanzeige |
+| **Erobern** | Eine Region im Nebel für Gold und Truppen zum Reich hinzufügen. | Einnehmen, Kaufen |
+| **Front** | Alle Regionen im Nebel, die an das Reich grenzen. Von dort kommen Gegner. | Grenze (als Begriff) |
 | **Angriffsrichtung** | Eine Straße, über die Gegner aus einer Front-Region kommen. | Spawn, Lane |
 | **Beute** | Gold, das du beim Erobern einer Region sofort bekommst. | Bonus |
 | **Rohstofffeld** | Besonderer Platz in einer Region: Goldmine, Wald, Steinbruch oder Heiliger Hain. | Ressource |

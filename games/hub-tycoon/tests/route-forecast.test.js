@@ -18,15 +18,18 @@ function routeWithTwoPlanes(profile, leased) {
 test('ticket choices show direct demand, occupancy, revenue and profit without changing the route', () => {
   for (const profile of ['lowCost', 'premium']) {
     const { state, route } = routeWithTwoPlanes(profile, false);
-    const [low, normal, high] = priceForecast(state, route);
-    assert.ok(low.price < normal.price && normal.price < high.price);
+    const rows = priceForecast(state, route);
+    const [low, normal, high] = [rows[0], rows.find(row => row.price === 100), rows.at(-1)];
+    assert.ok(low.ticket < normal.ticket && normal.ticket < high.ticket);
     assert.ok(low.demand > normal.demand && normal.demand > high.demand);
     assert.ok(low.load >= normal.load && normal.load > high.load);
     assert.equal(low.seats, high.seats);
     assert.equal(low.costs, high.costs);
-    assert.equal(high.revenue, high.price * Math.min(high.demand, high.seats));
+    assert.equal(high.revenue, high.ticket * high.passengers);
+    assert.ok(Math.abs(high.passengers - Math.min(high.demand, high.seats)) <= 1);
+    assert.equal(high.costs, high.flightCosts + high.fixed);
     assert.equal(high.profit, high.revenue - high.costs);
-    assert.equal(route.tier, 'normal');
+    assert.equal(route.price, 100);
   }
 });
 

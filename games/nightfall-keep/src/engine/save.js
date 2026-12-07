@@ -14,7 +14,6 @@ export function createSaver(slug) {
   }
 
   return {
-    outdated: false, // true after load() met a save from before NK 3.0
     /** Writes the state; the previous save moves to the backup slot first. */
     save(state) {
       try {
@@ -34,8 +33,7 @@ export function createSaver(slug) {
           const raw = storage()?.getItem(k);
           if (raw) return deserialize(raw);
         } catch (e) {
-          if (e.outdated) this.outdated = true;
-          else console.warn(`Spielstand (${k}) konnte nicht geladen werden`, e);
+          console.warn(`Spielstand (${k}) konnte nicht geladen werden`, e);
         }
       }
       return null;

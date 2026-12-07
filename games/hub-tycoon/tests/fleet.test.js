@@ -211,7 +211,7 @@ test('Mixed fleet uses actual seats and speed for capacity and the model fuel co
   assert.equal(state.airports.LON.waiting[0].n, 1);
   assert.equal(route.week.seats, 500);
   assert.equal(route.week.fuel, [turboprop, narrow, widebody].reduce(
-    (total, model) => total + Math.round(dist * model.fuelPerKm), 0));
+    (total, model) => total + Math.round(dist * model.fuelPerKm / 10) * 10, 0));
   const dayFraction = 0.1;
   updatePlanes(state, dayFraction);
   assert.deepEqual(planes.map((p) => p.t), [turboprop, narrow, widebody].map((model) =>

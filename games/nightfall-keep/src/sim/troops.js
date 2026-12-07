@@ -1,4 +1,4 @@
-// Troops: trained in barracks, defend the nearest attacked road at night.
+// Troops: trained in barracks, defend the nearest attacked road at night, are spent to conquer regions.
 import { CONFIG } from '../config.js';
 import { buildingDef, farmSupport, isRoadBarrier } from './rules.js';
 import { pointOnPath } from './map.js';
@@ -67,6 +67,19 @@ export function troopsMorning(state) {
       addTroop(state, b);
       if (have >= T.capPerBarracks) food--;
     }
+  }
+}
+
+/** Removes n troops (from the barracks with the most troops first). */
+export function spendTroops(state, n) {
+  for (let i = 0; i < n; i++) {
+    const counts = new Map();
+    for (const t of state.troops) counts.set(t.home, (counts.get(t.home) || 0) + 1);
+    let bestHome = null; let best = -1;
+    for (const [home, c] of counts) if (c > best || (c === best && home < bestHome)) { best = c; bestHome = home; }
+    const regular = state.troops.findIndex((t) => t.home === bestHome && !t.guard);
+    const idx = regular >= 0 ? regular : state.troops.findIndex((t) => t.home === bestHome);
+    if (idx >= 0) state.troops.splice(idx, 1);
   }
 }
 

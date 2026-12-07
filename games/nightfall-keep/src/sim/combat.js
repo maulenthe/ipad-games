@@ -133,9 +133,9 @@ function stepEnemies(state, dt) {
             const breachedSlot = breach ? state.slots[breach.slot] : null;
             const standingWall = path.walls.some(({ slot }) => isRoadBarrier(state.slots[slot].building));
             state.result = {
-              direction: path.name,
+              direction: state.regions[path.sourceId]?.name ?? null,
               enemy: def.name,
-              breach: breachedSlot ? path.name : null,
+              breach: breachedSlot ? state.regions[breachedSlot.regionId].name : null,
               breachBuilding: breachedSlot?.building?.type ?? null,
               defence: def.flying && standingWall ? 'overflown' : standingWall ? null : 'open',
             };

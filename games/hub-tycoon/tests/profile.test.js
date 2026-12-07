@@ -10,7 +10,7 @@ import { deserialize, serialize } from '../src/sim/save-format.js';
 test('a low-cost airline trades ticket revenue for higher demand', () => {
   const cheap = createNewGame('free', 42, 'lowCost');
   const premium = createNewGame('free', 42, 'premium');
-  assert.ok(fare(900, 'normal', cheap.profile) < fare(900, 'normal', premium.profile));
+  assert.ok(fare(900, 100, cheap.profile) < fare(900, 100, premium.profile));
   assert.ok(weeklyDemand(cheap, 'BER', 'LON') > weeklyDemand(premium, 'BER', 'LON'));
   assert.equal(deserialize(serialize(premium)).profile, 'premium');
 });

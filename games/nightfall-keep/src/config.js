@@ -3,25 +3,14 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.41.0',
-};
-
-// NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
-const GROUND = {
-  footprint: 24, // a building's radius on the ground (collision)
-  roadClearance: 36, // building centre to road centre line
-  nearRadius: 70, // lumber camp / mason / mine reach to the forest, rock or ore edge
-  openRadius: 60, // a farm needs this much open meadow around it
-  hillRange: 45, // towers on a hill shoot further
-  meadowFood: 1, // a farm on open meadow feeds one more troop
+  version: '0.40.0',
 };
 
 export const CONFIG = {
   placement: {
-    castleMargin: 31, spacing: 58, wallSnap: 36,
+    edgeMargin: 23, castleMargin: 31, spacing: 58, wallSnap: 36, roadJunctionMargin: 36,
     refundFactor: 0.5, moveFactor: 0.25, refitFactor: 0.5, maxBuildings: 120,
     wallLine: { minLength: 30, maxLength: 360 },
-    frontDistance: 190, // road distance from the keep where the guide suggests the first defences
   },
   synergies: {
     distance: 132,
@@ -36,24 +25,9 @@ export const CONFIG = {
     normal: { name: 'Normal', enemies: 1, desc: 'Gegnerzahl wie bisher.' },
     hard: { name: 'Anspruchsvoll', enemies: 1.25, desc: 'Mehr gewöhnliche Gegner pro Nacht.' },
   },
-  // Every map has its own grown terrain, roads and starting village. Roads run from outside to the keep.
   campaigns: {
-    short: { name: 'Kronland', objective: 'Überstehe zehn Nächte.',
-      start: [{ type: 'house', x: -70, y: -110 }, { type: 'house', x: 62, y: -130 }],
-      terrain: { ...GROUND, buildRadius: 350,
-        roads: [
-          { name: 'Nordweg', pts: [[150, -1150], [90, -700], [-30, -360], [0, 0]] },
-          { name: 'Westweg', pts: [[-1200, 140], [-760, 100], [-380, -20], [0, 0]] },
-          { name: 'Südfurt', pts: [[840, 900], [560, 620], [290, 330], [0, 0]] },
-        ],
-        river: { width: 50, bridgeWidth: 68, pts: [[-1300, 640], [-760, 520], [-300, 560], [120, 470], [440, 490], [900, 380], [1300, 400]] },
-        hills: [[-200, -200, 95], [215, -120, 85], [-150, 230, 80], [120, 250, 60]],
-        forests: [[320, -310, 85], [-430, -300, 110], [-360, 330, 90], [620, 120, 140], [-800, -200, 170], [300, 760, 150],
-          [-150, -760, 150], [-760, 820, 170], [880, -520, 170]],
-        rocks: [[180, -330, 38], [-270, 140, 38], [520, -250, 50]],
-        mountains: [[-1000, -850, 240], [650, -1050, 230], [1100, -150, 200], [-1180, -380, 190]],
-      } },
-    graupass: { name: 'Graupass', objective: 'Baue dein Dorf und halte fünf Nächte.', nights: 5, startingGoldBonus: 50,
+    short: { name: 'Kronland', objective: 'Überstehe zehn Nächte.', innerConquestLoot: 60 },
+    graupass: { name: 'Graupass · Probe 3.0', objective: 'Baue dein Dorf und halte fünf Nächte.', nights: 5, startingGoldBonus: 50, unlockedBuildings: ['gate'],
       waves: [
         { dirs: 1, groups: [{ type: 'raider', count: 10, spacing: 0.9 }] },
         { dirs: 1, groups: [{ type: 'raider', count: 12, spacing: 0.8 }] },
@@ -61,11 +35,17 @@ export const CONFIG = {
         { dirs: 2, groups: [{ type: 'raider', count: 12, spacing: 0.7 }, { type: 'shieldbearer', count: 2 }] },
         { dirs: 2, groups: [{ type: 'wolf', count: 6, spacing: 0.6 }, { type: 'raider', count: 14, spacing: 0.65 }, { type: 'ogre', count: 1 }] },
       ],
-      terrain: { ...GROUND, buildRadius: 330,
-        roads: [
-          { name: 'Bachfurt', pts: [[780, 0], [520, 0], [0, 0]] },
-          { name: 'Graupass', pts: [[-780, 0], [-520, 0], [0, 0]] },
-        ],
+      layout: { heart: { name: 'Passdorf' }, e1: { name: 'Bachfurt' }, w1: { name: 'Graupass' } },
+      // NK 3.0: free building on grown terrain. Shapes are [x, y, radius] in world units, castle at 0,0.
+      terrain: {
+        roads: ['w1', 'e1'], // only these regions send enemies; the others are mountains
+        buildRadius: 330, // free ground around the keep the village may use
+        footprint: 24, // a building's radius on the ground (collision)
+        roadClearance: 36, // building centre to road centre line
+        nearRadius: 70, // lumber camp / mason reach to the forest or rock edge
+        openRadius: 60, // a farm needs this much open meadow around it
+        hillRange: 45, // towers on a hill shoot further
+        meadowFood: 1, // a farm on open meadow feeds one more troop
         river: { width: 46, bridgeWidth: 64, pts: [[380, -980], [300, -520], [338, -190], [262, 110], [322, 440], [252, 980]] },
         hills: [[-150, -165, 100], [168, 212, 84], [-460, 330, 150], [560, -360, 150]],
         forests: [[-262, -305, 104], [-95, -392, 78], [36, 352, 82], [-640, -250, 180], [610, 330, 170],
@@ -75,43 +55,24 @@ export const CONFIG = {
       } },
     citadel: {
       name: 'Steinkrone', objective: 'Baue die Burg bis zum Ende der zehnten Nacht auf Stufe 3 aus.',
-      targetLevel: 3, startingGoldBonus: 20,
-      start: [{ type: 'archer', x: 0, y: 235 }],
-      terrain: { ...GROUND, buildRadius: 310,
-        roads: [
-          { name: 'Schluchtweg', pts: [[-900, 820], [-560, 560], [-250, 300], [0, 0]] },
-          { name: 'Kronsteig', pts: [[950, 700], [600, 470], [280, 200], [0, 0]] },
-        ],
-        river: { width: 40, bridgeWidth: 60, pts: [[-640, -1300], [-600, -760], [-400, -330], [-520, 100], [-600, 500], [-760, 1300]] },
-        hills: [[0, 235, 62], [-270, 60, 80], [300, -20, 85], [-120, -200, 90], [160, -230, 80]],
-        forests: [[-640, -260, 130], [560, -520, 150], [130, 600, 130], [820, 180, 150], [-250, 760, 140], [-900, 300, 150]],
-        rocks: [[-40, -335, 50], [395, -210, 55], [-335, -175, 45], [520, 150, 55]],
-        ore: [[70, -325, 34]],
-        mountains: [[-150, -860, 320], [450, -900, 300], [950, -450, 260], [-1050, -300, 230], [1050, 950, 220], [250, 1080, 220]],
-      } },
-    endless: { name: 'Endlos', objective: 'Überstehe so viele Nächte wie möglich.', startingGoldBonus: 30,
-      terrain: { ...GROUND, buildRadius: 400,
-        roads: [
-          { name: 'Nordpass', pts: [[-200, -1150], [-120, -700], [40, -350], [0, 0]] },
-          { name: 'Ostweg', pts: [[1200, -200], [760, -120], [380, 40], [0, 0]] },
-          { name: 'Südweg', pts: [[240, 1150], [150, 720], [-40, 360], [0, 0]] },
-          { name: 'Westfurt', pts: [[-1200, 260], [-780, 180], [-400, -30], [0, 0]] },
-        ],
-        river: { width: 48, bridgeWidth: 66, pts: [[-900, -1300], [-760, -700], [-560, -300], [-600, 60], [-520, 420], [-700, 900], [-640, 1300]] },
-        hills: [[-190, -210, 90], [230, -200, 90], [220, 230, 90], [-230, 200, 85]],
-        forests: [[400, -400, 110], [-370, -400, 100], [410, 400, 110], [-320, 450, 100], [900, 300, 170], [300, -880, 160],
-          [700, -700, 170], [-950, -300, 150], [-250, 900, 170], [750, 850, 180]],
-        rocks: [[-130, -430, 42], [430, 170, 45], [-440, 150, 45], [120, 440, 45]],
-        ore: [[120, -420, 32]],
-        mountains: [[-1150, -1000, 260], [1000, -950, 280], [1050, 900, 260], [-1100, 950, 240]],
-      } },
+      targetLevel: 3, targetRegion: 'e1', startingGoldBonus: 20,
+      layout: {
+        heart: { name: 'Burggrund' },
+        e1: { name: 'Kronstein', feature: 'quarry' },
+        w1: { name: 'Westwald', feature: 'forest' },
+        nw1: { name: 'Goldwacht' },
+      },
+    },
+    endless: { name: 'Endlos', objective: 'Überstehe so viele Nächte wie möglich.' },
   },
   guide: [
-    { event: 'house', building: 'house', selector: '.construction-open', text: 'Tippe auf „Bauen“ und wähle das Haus. Tippe dann auf die markierte Wiese und bestätige. Ein Haus bringt jeden Morgen Gold.' },
-    { event: 'archer', building: 'archer', selector: '.construction-open', text: 'Der Pfeil zeigt die Angriffsrichtung. Baue einen Bogenturm an die markierte Stelle neben der Straße.' },
+    { event: 'selectHouse', building: 'house', text: 'Tippe auf den markierten Bauplatz. Ein Haus bringt jeden Morgen Gold.' },
+    { event: 'house', building: 'house', text: 'Baue ein Haus. Es bringt jeden Morgen Gold.' },
+    { event: 'selectArcher', building: 'archer', text: 'Der Pfeil zeigt die Angriffsrichtung. Tippe auf den markierten Bauplatz an der Straße.' },
+    { event: 'archer', building: 'archer', text: 'Baue einen Bogenturm. Er schützt diese Straße in der Nacht.' },
     { event: 'startNight', selector: '.main-action', text: 'Beginne die erste Nacht. Dein Bogenturm schießt selbst.' },
     { event: 'watchNight', text: 'Dein Bogenturm schießt automatisch. Schau zu oder überspringe die Nacht.' },
-    { event: 'buyDecree', selector: '.council-open', text: 'Jede Nacht bringt einen Kronpunkt. Öffne den Kronrat und wähle einen Beschluss.' },
+    { event: 'inspect', text: 'Am Morgen erhältst du Gold. Tippe auf die markierte Region und prüfe die Eroberungskosten.' },
   ],
   render: { maxPixels: 2_000_000 },
   sim: {
@@ -121,8 +82,9 @@ export const CONFIG = {
   camera: {
     minZoom: 0.3,
     maxZoom: 2.5,
-    villageShare: 0.9, // share of the build radius the day view frames
-    fitMargin: 1.10, // the framed area plus this margin factor fits on screen
+    // Start zoom fits the owned land plus this margin factor on screen.
+    fitMargin: 1.45,
+    startFitMargin: 1.10,
     hudTop: 108, // includes the campaign objective below the top bar
     hudBottom: 90, // clears the action bar
 
@@ -132,13 +94,68 @@ export const CONFIG = {
   },
 
   // --- Map --------------------------------------------------------------
+  // Regions are large pointy-top hexes in rings around the castle (ring 0 = heart).
   map: {
-    half: 1250, // the world reaches this far from the keep in every direction
+    regionSize: 300, // centre-to-corner of a region hex, world units
+    rings: 2,
     castle: { radius: 44 },
-    entryDistance: 260, // road distance from the keep where the day preview marks the attack
+    // Per ring, in order: east first, then counter-clockwise (north-east, north-west, ...).
+    // feature: resource field of the region (goldmine | forest | quarry | grove).
+    ringRegions: [
+      [{ key: 'heart', name: 'Kronland' }],
+      [
+        { key: 'e1', name: 'Ostmark', feature: 'forest' },
+        { key: 'ne1', name: 'Nordostheide' },
+        { key: 'nw1', name: 'Nordwacht', feature: 'goldmine' },
+        { key: 'w1', name: 'Westfels', feature: 'quarry' },
+        { key: 'sw1', name: 'Südwesthain', feature: 'grove' },
+        { key: 'se1', name: 'Südmark' },
+      ],
+      [
+        { key: 'e2', name: 'Fernost', feature: 'goldmine' },
+        { key: 'ene2', name: 'Hohe Mark' },
+        { key: 'ne2', name: 'Nordkamm', feature: 'grove' },
+        { key: 'nne2', name: 'Nebelgipfel', feature: 'forest' },
+        { key: 'nw2', name: 'Nordwesttal' },
+        { key: 'wnw2', name: 'Krähenfels', feature: 'quarry' },
+        { key: 'w2', name: 'Altwald', feature: 'forest' },
+        { key: 'wsw2', name: 'Westmoor' },
+        { key: 'sw2', name: 'Südwestsenke', feature: 'goldmine' },
+        { key: 'ssw2', name: 'Tiefhain', feature: 'grove' },
+        { key: 'se2', name: 'Südfurt' },
+        { key: 'ese2', name: 'Sonnhang', feature: 'forest' },
+      ],
+    ],
     attackEntranceOffset: 30, // marker in front of the road entrance
+    spawnBeyond: 260, // enemies appear this far behind the centre of their source region
+    // Build slots of the heart region, polar (distance, angle in degrees; 0° = east, 90° = south).
+    buildSlots: [
+      { dist: 150, angle: 30 }, { dist: 150, angle: 90 }, { dist: 150, angle: 150 },
+      { dist: 150, angle: 210 }, { dist: 150, angle: 270 }, { dist: 150, angle: 330 },
+      { dist: 82, angle: 90 }, { dist: 82, angle: 270 },
+    ],
+    outerBuildSlots: 4, // build slots per conquered region
+    outerSlotDistance: 115,
+    featureSlotDistance: 170,
+    // A road slot sits on every road where it enters a region.
+    wallSlotDistance: 225,
     slotRadius: 26, // drawn radius
     tapRadius: 40, // touch tolerance, world units
+  },
+
+  features: {
+    goldmine: { name: 'Goldmine', icon: '⛏' },
+    forest: { name: 'Wald', icon: '🌲' },
+    quarry: { name: 'Steinbruch', icon: '🪨' },
+    grove: { name: 'Heiliger Hain', icon: '✦' },
+  },
+
+  // --- Expansion ------------------------------------------------------------
+  conquest: {
+    // Cost per ring of the region.
+    cost: { 1: { gold: 40, troops: 2 }, 2: { gold: 70, troops: 3 } },
+    // Gold found in a conquered region (paid at once).
+    loot: { 1: 30, 2: 45 },
   },
 
   troops: {
@@ -169,9 +186,9 @@ export const CONFIG = {
     ],
     nodes: {
       tax: { name: 'Steuern', cost: 1, gold: 12, desc: 'Die Burg bringt am Morgen 12 Gold mehr.' },
-      trade: { name: 'Handelsrouten', cost: 2, requires: 'tax', gold: 2, desc: 'Jedes Haus bringt am Morgen 2 Gold mehr.' },
+      trade: { name: 'Handelsrouten', cost: 2, requires: 'tax', gold: 6, desc: 'Jede eroberte Region bringt am Morgen 6 Gold.' },
       treasury: { name: 'Schatzkammer', cost: 3, requires: 'trade', gold: 18, desc: 'Die Burg bringt am Morgen weitere 18 Gold.' },
-      charter: { name: 'Handelsrecht', cost: 8, requires: 'treasury', gold: 3, desc: 'Jedes Haus bringt am Morgen weitere 3 Gold.' },
+      charter: { name: 'Handelsrecht', cost: 8, requires: 'treasury', gold: 10, desc: 'Jede eroberte Region bringt am Morgen weitere 10 Gold.' },
       armory: { name: 'Waffenkammer', cost: 1, factor: 0.7, damage: 4, desc: 'Der Ausbau auf Stufe 3 kostet bei allen Gebäuden 30 % weniger.' },
       guard: { name: 'Kronwache', cost: 2, requires: 'armory', hp: 105, damage: 14, desc: 'Jede intakte Kaserne stellt eine starke Kronwache.' },
       volleys: { name: 'Salven', cost: 3, requires: 'guard', damage: 6, desc: 'Burgpfeile verursachen weitere 6 Schaden.' },
@@ -185,7 +202,7 @@ export const CONFIG = {
   },
 
   // --- Buildings ----------------------------------------------------------
-  // slot: 'build' stands on free ground, 'wall' snaps onto a road.
+  // slot: which slot kind accepts the building.
   buildings: {
     house: {
       name: 'Haus', icon: '⌂', slot: 'build', cost: 15, hp: 60,
@@ -208,7 +225,7 @@ export const CONFIG = {
     },
     barracks: {
       name: 'Kaserne', icon: '⚑', slot: 'build', cost: 35, hp: 120,
-      desc: 'Bildet Truppen aus. Truppen verteidigen nachts die nächste Straße.',
+      desc: 'Bildet Truppen aus. Truppen verteidigen nachts die nächste Straße und erobern Regionen.',
     },
     palisade: {
       name: 'Palisade', icon: '▥', slot: 'wall', cost: 10, hp: 150,
@@ -216,7 +233,7 @@ export const CONFIG = {
     },
     gate: {
       name: 'Wachtor', icon: '▣', slot: 'wall', cost: 18, hp: 110,
-      guardRange: 90, guardDamage: 4,
+      requiredFeature: 'forest', guardRange: 90, guardDamage: 4,
       desc: 'Sperrt die Straße. Truppen am Wachtor treffen härter.',
     },
     fireTrap: {
@@ -225,17 +242,17 @@ export const CONFIG = {
       desc: 'Bodengegner lösen die Falle aus. Sie trifft Gegner im Kreis. Die Straße bleibt offen.',
     },
     mine: {
-      name: 'Mine', icon: '⛏', slot: 'build', cost: 30, hp: 80,
+      name: 'Mine', icon: '⛏', slot: 'feature', feature: 'goldmine', cost: 30, hp: 80,
       income: 15,
       desc: 'Bringt jeden Morgen viel Gold.',
     },
     lumber: {
-      name: 'Holzfäller', icon: '🪓', slot: 'build', cost: 20, hp: 60,
+      name: 'Holzfäller', icon: '🪓', slot: 'feature', feature: 'forest', cost: 20, hp: 60,
       wallCostFactor: 0.5,
       desc: 'Palisaden und Wachtore kosten nur noch die Hälfte.',
     },
     mason: {
-      name: 'Steinmetz', icon: '⚒', slot: 'build', cost: 30, hp: 80,
+      name: 'Steinmetz', icon: '⚒', slot: 'feature', feature: 'quarry', cost: 30, hp: 80,
       wallHpFactor: 1.5, castleHpFactor: 1.5,
       desc: 'Palisaden, Wachtore und Burg haben 50 % mehr LP.',
     },
@@ -406,7 +423,7 @@ export const CONFIG = {
     starCastleShare: 0.5,
     summarySeconds: 5,
     skipSafetySeconds: 900,
-    endless: { bossEvery: 5, bosses: ['king', 'hydra', 'darkness'], firstRampNight: 8, rampPerNight: 0.12, maxPressure: 20,
+    endless: { bossEvery: 5, bosses: ['king', 'hydra', 'darkness'], firstRampNight: 10, rampPerNight: 0.065, maxPressure: 20,
       reportNights: 6 },
     approach: { steps: 4, maxEnemies: 2 },
     fastTailAfter: 42,
@@ -415,7 +432,10 @@ export const CONFIG = {
     bossDelay: 4, // seconds after the escort starts
     groupGap: 6, // seconds between consecutive groups on the same road
     nextActNight: 9,
+    laterPerRegion: 0.08,
     laterGroupGap: 8,
+    perRegion: 0.12, // every conquered region adds this share of enemies to each group
+    dirsPerRegions: 3, // every 3 conquered regions add one more attacked road
     waves: [
       { dirs: 1, groups: [{ type: 'raider', count: 4 }] },
       { dirs: 2, groups: [{ type: 'raider', count: 3 }] },

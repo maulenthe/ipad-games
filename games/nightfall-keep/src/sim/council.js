@@ -36,7 +36,7 @@ export function councilManaRate(state) {
   return blessing.regen + (hasDecree(state, 'spring') ? spring.regen : 0);
 }
 
-export function councilGoldPerHouse(state) {
+export function councilGoldPerRegion(state) {
   const { trade, charter } = CONFIG.council.nodes;
   return (hasDecree(state, 'trade') ? trade.gold : 0) + (hasDecree(state, 'charter') ? charter.gold : 0);
 }
