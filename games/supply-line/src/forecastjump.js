@@ -22,8 +22,38 @@ export function forecastJump(prev, next) {
   if (!saved && prev.fatal === next.fatal) return quietJump(prev, next);
   const level = saved > 0 || (prev.fatal && !next.fatal) ? 'up' : 'down';
   const text = saved > 0 ? `+${saved} ♥` : saved < 0 ? `−${-saved} ♥` : level === 'up' ? '+♥' : '−♥';
-  const sub = level !== 'up' ? null : b === 0 ? HOLDS : prev.fatal && !next.fatal ? SAVED : null;
+  const sub = level !== 'up' ? whyDown(prev, next) : b === 0 ? HOLDS : prev.fatal && !next.fatal ? SAVED : null;
   return { saved, text, sub, level };
+}
+
+/** Dry share (%) of a forecast: 0 when the supply holds, null when unknown. */
+const dryOf = (f) => (f.ok ? 0 : f.lost ?? null);
+
+/** True when the towers of forecast next stand longer without ammo than in prev (at least 1 %). */
+export function supplyWorse(prev, next) {
+  const p = dryOf(prev) ?? 0;
+  const n = dryOf(next) ?? 0;
+  return n - p >= 1 || (prev.ok && !next.ok);
+}
+
+/** QA 07.12. (Salzküste W10): a real loss says why („braucht mehr Bolzen“), else null. */
+function whyDown(prev, next) {
+  if (!supplyWorse(prev, next)) return null;
+  const g = next.ammo ?? next.demand?.good;
+  const good = g ? CONFIG.goods[g]?.name ?? g : null;
+  return good ? t('braucht mehr {good}', { good }) : null;
+}
+
+/**
+ * QA 07.12. (Salzküste vor W10: „Ich bezahle 25 Gold, und der Pop sagt mir, dass ich ♥ verliere“): a build, an
+ * upgrade or research only adds. When the forecast after it loses lives although the supply is not worse, the
+ * difference is the noise of one simulated wave (other hit order, other spread) – not an effect of the build.
+ * True for such a drop: the pop is the grey answer (quietJump), and the next change is measured from the better forecast.
+ */
+export function jumpNoise(prev, next) {
+  if (!prev || !next || prev.wave !== next.wave || prev.fatal !== next.fatal) return false;
+  const saved = Math.max(0, prev.lives ?? 0) - Math.max(0, next.lives ?? 0);
+  return saved < 0 && !supplyWorse(prev, next);
 }
 
 /**
@@ -41,9 +71,8 @@ export function quietJump(prev, next) {
       return { saved: 0, text: d > 0 ? t('{good} +{n}/min', { good, n: d }) : t('{good} −{n}/min', { good, n: -d }), sub: null, level: 'info' };
     }
   }
-  const dry = (f) => (f.ok ? 0 : f.lost ?? null);
-  const p = dry(prev);
-  const n = dry(next);
+  const p = dryOf(prev);
+  const n = dryOf(next);
   if (p == null || n == null || Math.abs(p - n) < 1) return null;
   return { saved: 0, text: n < p ? t('−{n} % leer', { n: p - n }) : t('+{n} % leer', { n: n - p }), sub: null, level: 'info' };
 }

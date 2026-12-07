@@ -1435,6 +1435,8 @@ export const EN = {
     'kostet kein ♥': 'costs no ♥',
     'Prognose: ✓ hält': 'Forecast: ✓ holds',
     '{good} +{n}/min': '{good} +{n}/min',
+    'braucht mehr {good}': 'needs more {good}',
+    'Zuerst ⚗ Forschung: {list} ({n} FP)': 'First ⚗ research: {list} ({n} RP)',
     '{good} −{n}/min': '{good} −{n}/min',
     '−{n} % leer': '−{n} % empty',
     '+{n} % leer': '+{n} % empty',

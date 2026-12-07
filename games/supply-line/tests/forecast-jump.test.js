@@ -9,6 +9,7 @@ import { applyAction } from '../src/sim/actions.js';
 import { goldPlanView } from '../src/wavebar.js';
 import { forecastJump, makeJumpPop, jumpBadgeOn } from '../src/forecastjump.js';
 import { CONFIG } from '../src/config.js';
+import { readFileSync } from 'node:fs';
 
 test('jump: lives saved, lost, the wave holds, the match is saved; no change no jump', () => {
   assert.deepEqual(forecastJump({ wave: 9, lives: 8, fatal: false }, { wave: 9, lives: 3, fatal: false }),
@@ -81,4 +82,23 @@ test('POLISH 5: after a tower upgrade the pop rises over „Stufe II“, not on 
   const wordTop = 0.75 + 0.45 + 0.36 / 2;
   assert.ok(J.lift + J.stageLift >= wordTop, 'the pop baseline starts above the word');
   assert.equal(makeJumpPop(forecastJump({ wave: 3, lives: 5 }, { wave: 3, lives: 3 }), { x: 1, y: 1 }, 0).stage, false);
+});
+
+// QA 07.12. (Salzküste vor W10): an upgrade showed „−2 ♥“, then „+3 ♥“, then „−3 ♥“ – the noise of one simulated wave.
+test('noise: a build that only adds never shows a red loss unless the supply gets worse', async () => {
+  const { jumpNoise, supplyWorse, quietJump } = await import('../src/forecastjump.js');
+  const a = { wave: 10, lives: 8, fatal: false, ok: true };
+  const b = { wave: 10, lives: 10, fatal: false, ok: true };
+  assert.ok(jumpNoise(a, b), 'more lost lives with the same full supply = noise');
+  assert.equal(quietJump(a, b), null, 'nothing measurable: no red pop');
+  assert.ok(!jumpNoise(b, a), 'a gain is no noise');
+  const dry = { wave: 10, lives: 11, fatal: false, ok: false, lost: 14, ammo: 'bolts' };
+  assert.ok(supplyWorse(a, dry));
+  assert.ok(!jumpNoise(a, dry), 'empty towers are a real loss');
+  const j = forecastJump(a, dry);
+  assert.equal(j.text, '−3 ♥');
+  assert.match(j.sub, /mehr/, 'the real loss says why');
+  assert.ok(!jumpNoise({ ...a, fatal: false }, { ...b, fatal: true }), 'a lost match is never noise');
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /fc\.ref = noise \? fc\.base : null/, 'the next change is measured from the better forecast');
 });

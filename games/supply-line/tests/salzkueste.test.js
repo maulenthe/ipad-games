@@ -15,14 +15,14 @@ test('Salt Coast follows Mountain Pass and has a blocking lagoon', () => {
   assert.equal(map.terrainAt(31, 9), TERRAIN.coal);
   assert.equal(supplyClear(map, 24.5, 8.5, 31.5, 8.5), false);
   assert.equal(supplyClear(map, 24.5, 10.5, 31.5, 10.5), true);
-  assert.ok(CONFIG.maps.salzkueste.campaign.tech.includes('chainB'));
+  assert.ok(CONFIG.maps.salzkueste.campaign.startTech.includes('chainB')); // QA-Spaß 07.12.: brought along
   assert.notDeepEqual(CONFIG.maps.salzkueste.path, CONFIG.maps.bergpass.path);
 });
 test('Salt Coast: passive loses; active wins on easy and normal in 20–30 minutes with three stars', (t) => {
   const passive = playBot(PASSIVE, { mapId: 'salzkueste', rules: 'campaign' });
   assert.equal(passive.phase, 'lost');
   const base = LAB_K.filter((order) => order[0] !== 'research');
-  const acid = [['research','chainB'], ['research','chainE'], ['research','ammoEff'], ['research','doubleShift'],
+  const acid = [['research','chainE'], ['research','ammoEff'], ['research','doubleShift'],
     ['depot',11,10], ['depot',14,10], ['depot',17,10], ['depot',19,10], ['depot',22,10],
     ['saline',24,8], ['colliery',17,7], ['acidworks',23,11], ['acidSprayer',22,11], ['acidSprayer',9,6]];
   const plan = [...base.slice(0, 24), ...acid, ...base.slice(24)];
@@ -42,4 +42,21 @@ test('Salt Coast challenges the old Mountain Pass strategy more strongly', () =>
   const coast = playBot(LAB_K, { mapId: 'salzkueste', rules: 'campaign', spend: true });
   assert.equal(coast.phase, 'won');
   assert.ok(coast.lives < mountain.lives, `${coast.lives} vs ${mountain.lives}`);
+});
+
+// QA 07.12. („Die Lernkarte schickt in eine Sackgasse“: Saline needs chain B + E, 140 FP, the card did not say so).
+test('Salt Coast: chain B comes along, the card names chain E first and the research button glows', async () => {
+  const { createState } = await import('../src/sim/state.js');
+  const { readFileSync } = await import('node:fs');
+  const s = createState(1, 'salzkueste', 'normal', 'campaign');
+  assert.equal(s.tech.chainB, true, 'chain B brought along');
+  assert.ok(!s.tech.chainE);
+  const stage = CONFIG.maps.salzkueste.campaign.learn[0];
+  assert.deepEqual(stage.needs, ['chainE']);
+  assert.ok(CONFIG.tech.nodes.chainE.cost <= 40, 'chain E is in reach around wave 5');
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /ui\.showUnlock\(stage, researchFirst\(stage\)\)/);
+  assert.match(main, /ui\.setFp\(Math\.floor\(state\.fp\), anyResearchable\(\), researchUrged\(\)\)/);
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.match(css, /\.tech-btn\.urge \{/);
 });

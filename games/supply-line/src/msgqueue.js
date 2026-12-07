@@ -90,6 +90,16 @@ export function yieldMsg(q, now, rest) {
   return true;
 }
 
+/**
+ * QA 07.12. (Salzküste W10, „die alte Warnung kommt zurück“): a message that makes the messages with the same `tag`
+ * untrue (lives star 'lost' after 'risk'). Those leave the queue and the screen, then msg shows at once (like a reply).
+ * Returns 'show'.
+ */
+export function replaceMsg(q, msg, now, opts) {
+  dropMsgs(q, msg.tag);
+  return offerMsg(q, { ...msg, info: false }, now, false, opts);
+}
+
 /** New match or title: nothing shows, nothing waits. */
 export function clearMsgs(q) {
   q.cur = null;

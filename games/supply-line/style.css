@@ -448,6 +448,7 @@ textarea {
 .tech-btn { left: calc(var(--safe-l) + 104px); width: 96px; gap: 0; }
 .tech-btn .flask { font-size: 22px; line-height: 1; }
 .tech-btn b { color: var(--research); font-size: 12px; font-variant-numeric: tabular-nums; }
+.tech-btn.urge { border-color: var(--research); animation: tnode-ready 1.6s ease-in-out infinite; } /* QA 07.12.: a learning card waits for this research */
 .tech-btn.ready { border-color: var(--research); background: linear-gradient(var(--research-tint), var(--research-tint)), var(--panel-solid); }
 .btn.upgrade { border-color: var(--brass); color: var(--gold); }
 .btn.upgrade.locked { border-color: var(--line); color: var(--muted); }
@@ -1204,6 +1205,7 @@ textarea {
 .unlock-card .unlock-head { display: flex; align-items: center; gap: 10px; font-size: 18px; color: var(--brass); }
 .unlock-card .unlock-tip { color: var(--muted); }
 .unlock-card .unlock-tip b { color: var(--text); }
+.unlock-card .unlock-first { color: var(--research); font-weight: 700; } /* QA 07.12.: what the card waits for */
 .unlock-card .btn { min-height: 48px; } /* QA 2026-12-03: ≥ 44 px even while the card scales in */
 .unlock-card .unlock-foot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
 .unlock-fx { animation: unlock-ring 0.85s ease-out 3; }

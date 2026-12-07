@@ -33,7 +33,7 @@ import { createLoop, simSpeed, resumeSpeed } from './engine/loop.js';
 import { settingsModel, devAllowed } from './settings.js';
 import { attachInput } from './engine/input.js';
 import { pathTilesUnder, pickSlot } from './dodge.js';
-import { forecastJump, makeJumpPop, jumpBadgeOn, drawJumpPop } from './forecastjump.js';
+import { forecastJump, quietJump, jumpNoise, makeJumpPop, jumpBadgeOn, drawJumpPop } from './forecastjump.js';
 import { waveProgress, leadEnemy, forecastLine, forecastLevel, forecastHead, barLevel, needBar, livesCause, fireFirst, FORECAST_OK_HINT, holdsView, showsAdvice, plainCover, goldPlanView } from './wavebar.js';
 import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera, fitRowsView, revealLeftOf, fitBoxView, clearView, zoomTries, belowBar, snapTop, startRows } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
@@ -155,7 +155,7 @@ function dispatch(action) {
   const before = jumpSpotOf(action, null); // a demolished building is gone after the action
   const result = applyAction(state, action);
   // Ernte 07.12.: where the next change of the forecast pops („+5 ♥“, forecastjump.js).
-  if (result.ok && state.phase === 'build' && !NO_JUMP.has(action.type)) jumpAt = { of: state, spot: jumpSpotOf(action, result) ?? before };
+  if (result.ok && state.phase === 'build' && !NO_JUMP.has(action.type)) jumpAt = { of: state, spot: jumpSpotOf(action, result) ?? before, gain: GAIN.has(action.type) };
   if (!result.ok && result.reason) ui.showToast(result.reason);
   // QA 2026-12-03: a build, an upgrade or a wave call is saved at once, so a reload (Safari on the iPad may
   // reload without warning) never loses it – the tutorial step and the match stay together.
@@ -169,6 +169,7 @@ function dispatch(action) {
 let challengeToast = null; // shown after the action's own toast
 // Ernte 07.12. (CEO: „Die Vorschau nimmt die Entscheidung ab“): the player builds, the forecast answers with a pop.
 const NO_JUMP = new Set(['startWave', 'hold', 'noop', 'endless', 'supply']);
+const GAIN = new Set(['build', 'upgradeTower', 'upgradeDepot', 'research']); // QA 07.12.: actions that only add (jumpNoise)
 let jumpAt = null; // { of: state, spot: { x, y } | null } of the last action that may change the forecast
 let jumpPop = null; // the pop of forecastjump.js ({ text, sub, level, x, y, at }) or null
 /** Tile centre of the building an action touched (by id, the new building, or the tile), or null. */
@@ -1971,8 +1972,25 @@ function updateLearn() {
   const stage = learnStages(state).filter((st) => state.learned[st.id]).pop();
   if (stage) {
     if (stage.slopeFlash || (state.mapId === 'bergpass' && stage.id === 'pass')) slopeFlashAt = performance.now() / 1000;
-    ui.showUnlock(stage);
+    ui.showUnlock(stage, researchFirst(stage));
   }
+}
+
+/** Research a learning stage still waits for (stage.needs, QA 07.12. Salzküste): ids not researched yet. */
+function stageMissing(stage) {
+  return (stage?.needs ?? []).filter((id) => !hasTech(state, id));
+}
+/** QA 07.12.: the card's first line „Zuerst ⚗ Forschung: Kette E (40 FP)“, or null when nothing is missing. */
+function researchFirst(stage) {
+  const miss = stageMissing(stage);
+  if (!miss.length) return null;
+  const list = miss.map((id) => CONFIG.tech.nodes[id].name.split(':')[0]).join(' + ');
+  const n = miss.reduce((sum, id) => sum + techCost(state, id), 0);
+  return t('Zuerst ⚗ Forschung: {list} ({n} FP)', { list, n });
+}
+/** QA 07.12.: the research button glows while an open learning stage waits for research. */
+function researchUrged() {
+  return !tutorialActive() && learnStages(state).some((st) => state.learned?.[st.id] && stageMissing(st).length > 0);
 }
 
 // Boss waves of the current map (wave numbers), cached per map and plan length.
@@ -2075,8 +2093,10 @@ function watchLivesStar(g) {
   starWatch.last = g.livesState;
   if (tutorialActive() || g.endless || g.done > g.total || isOver(state)) return; // QA 06.12.: the end window says it
   const text = livesStarNotice(state.phase, from, g.livesState, state.lives, startLives(state));
-  if (g.livesState === 'lost' && text) starWatch.lostWave = state.wave;
-  if (text) ui.showToast(text, 3200, g.livesState === 'lost', true);
+  if (!text) return;
+  // QA 07.12. (Salzküste W10): „verloren“ shows at once and removes the „in Gefahr“ warning (it is no longer true).
+  if (g.livesState === 'lost') { starWatch.lostWave = state.wave; ui.replaceToast(text, 3200, true, 'star'); }
+  else ui.showToast(text, 3200, false, true, 'star');
 }
 
 // --- Front breaks (SL-025): enemies pass towers without ammo, no armed tower reaches them ----------
@@ -2212,7 +2232,7 @@ function nextForecast() {
 // QA 2026-12-02 (Kupferschlucht W3): the preview forecasts the next wave instead of only reporting the last one.
 // The job plays the wave on a copy of the state in slices (at most forecast.frameMs per frame); a change of
 // buildings, upgrades or research starts a new run, the stocks refresh every refreshSeconds.
-const fc = { job: null, key: '', of: null, check: 0, next: 0, shown: null, last: null, base: null };
+const fc = { job: null, key: '', of: null, check: 0, next: 0, shown: null, last: null, base: null, ref: null };
 function updateForecast(now) {
   const F = CONFIG.forecast;
   if (ui.isTitleOpen() || !forecastable(state)) { fc.job = null; fc.shown = null; fc.base = null; fc.of = state; fc.key = ''; return; }
@@ -2222,8 +2242,9 @@ function updateForecast(now) {
     if (fc.of !== state || key !== fc.key || (!fc.job && now >= fc.next)) {
       if (fc.of !== state) fc.shown = null;
       // Ernte 07.12.: a change by the player is measured against the last forecast before it (chained builds: the first).
-      if (fc.of === state && key !== fc.key && fc.shown && !fc.base) fc.base = fc.shown;
-      if (fc.of !== state) fc.base = null;
+      // QA 07.12.: after a noisy drop the next change is measured from the better forecast before it (fc.ref).
+      if (fc.of === state && key !== fc.key && fc.shown && !fc.base) fc.base = fc.ref?.wave === fc.shown.wave ? fc.ref : fc.shown;
+      if (fc.of !== state) { fc.base = null; fc.ref = null; }
       fc.of = state; fc.key = key;
       fc.job = forecastStart(state);
       fc.next = now + F.refreshSeconds;
@@ -2235,8 +2256,11 @@ function updateForecast(now) {
     if (fc.job.done) {
       fc.shown = forecastResult(state, fc.job); fc.job = null;
       if (fc.base) {
-        const spot = jumpAt?.of === state ? jumpAt.spot : null;
-        const pop = makeJumpPop(forecastJump(fc.base, fc.shown), spot, now);
+        const at = jumpAt?.of === state ? jumpAt : null;
+        // QA 07.12. (Salzküste vor W10): a build, upgrade or research never shows „−2 ♥“ from the noise of the simulation.
+        const noise = !!at?.gain && jumpNoise(fc.base, fc.shown);
+        fc.ref = noise ? fc.base : null;
+        const pop = makeJumpPop(noise ? quietJump(fc.base, fc.shown) : forecastJump(fc.base, fc.shown), at?.spot ?? null, now);
         if (pop) jumpPop = Object.assign(pop, { of: state });
         fc.base = null;
       }
@@ -2734,7 +2758,7 @@ function updateUI() {
   updateGateSigns();
   updateLearn();
   ui.setNetOverlay(netOverlay);
-  ui.setFp(Math.floor(state.fp), anyResearchable());
+  ui.setFp(Math.floor(state.fp), anyResearchable(), researchUrged());
   ui.setResources([
     // QA 2026-11-30: gold turns orange while lives are missing and it would buy 3 crossbows.
     [idleGold(state.gold, state.lives, startLives(state)) ? 'gold idle' : 'gold', '', state.gold],

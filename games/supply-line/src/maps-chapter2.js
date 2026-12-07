@@ -65,11 +65,16 @@ CHAPTER_2.salzkueste = {
   wonTip: 'Die Salzküste hält. Der Wind bringt heute nur Salz, keine Gegner.',
   campaign: { ...CHAPTER_2.bergpass.campaign, hp: 0.96, // CEO 05.12.: ranks + Verbund everywhere, 0.8 × 1.2 (bot measurement)
     challenge: { kind: 'maxGateLeak', n: 1 },
-    tech: ['doubleShift', 'chainB', 'chainE', 'depot2', 'ammoEff', 'reserve', ...SWITCHES],
+    tech: ['doubleShift', 'chainE', 'depot2', 'ammoEff', 'reserve', ...SWITCHES],
+    // QA-Spaß 07.12. („Die Säure kam bei mir nie ins Spiel“, 82 FP in W11): chain B comes along from the earlier maps
+    // like a delivery – only chain E (40 FP) stands between the player and the acid, around wave 5.
+    startTech: ['chainB'],
     // Probe „Säure frisst Panzer“ (06.12.): two beetle columns test the acid sprayer in front of the crossbows.
     waves: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, { wave: 12, add: [['beetle', 3, 1.2, 8]] }, 13, 14,
       { wave: 15, add: [['beetle', 4, 1.2, 8]] }, 16, { wave: 16, add: [['flyer', 6, 0.9, 4], ['runner', 16, 0.5, 30], ['colossus', 1, 1, 26]] }],
-    learn: [{ id: 'coast', opens: [], when: { built: 'crossbow' },
+    // needs (QA 07.12., „Die Lernkarte schickt in eine Sackgasse“): research the card's buildings wait for. The card
+    // names it first, the research button glows until it is done (main.js researchFirst).
+    learn: [{ id: 'coast', opens: [], needs: ['chainE'], when: { built: 'crossbow' },
       locked: 'Kommt mit deiner ersten Armbrust.', title: 'Neu: Salz und Säure', icon: 'depot',
       text: 'Saline am Wasser: Salz und Kohle werden im Säurewerk zu Munition.',
       tipHead: 'So geht’s:', tip: 'Säure frisst Panzer: Ein geätzter Gegner hat 3 Panzerung weniger. Stelle Armbrüste hinter den Säurewerfer, dann treffen sie Panzerkäfer voll.' }] },

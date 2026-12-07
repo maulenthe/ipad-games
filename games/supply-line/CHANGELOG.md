@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.226.0 – 2026-12-07 · Die Säure kommt ins Spiel
+- **Salzküste: Kette B ist dabei.** Eisen und Granaten bringst du von den Karten davor mit. Für die Säure fehlt nur noch ⚗ Kette E (40 FP) – sie kommt jetzt um Welle 5, nicht erst nach Welle 11. So hast du vor der Wand in Welle 10 eine echte Wahl: Säurekette jetzt oder mehr Armbrüste.
+- **Die Lernkarte sagt, was zuerst kommt:** „Neu: Salz und Säure“ zeigt die Zeile „Zuerst ⚗ Forschung: Kette E (40 FP)“. Der Knopf Forschung leuchtet, bis Kette E erforscht ist.
+- **Leben-Stern verloren – sofort:** Fallen die ♥ unter die Stern-Grenze, steht „★ Leben-Stern verloren“ sofort oben, auch mitten in der Welle. Die alte Warnung „noch 2 ♥“ kommt danach nicht zurück.
+- **Kein „−2 ♥“ nach einem Ausbau, der nicht schadet:** Ein Bau, ein Ausbau oder eine Forschung zeigt nur noch dann rot „−N ♥“, wenn deine Türme danach wirklich leer stehen, und sagt warum („braucht mehr Bolzen“). Schwankt die Prognose nur, kommt die graue Antwort, und der nächste Ausbau zählt vom besseren Wert.
+
 ## v0.225.0 – 2026-12-07 · Die Modellplatte von Weitem
 - **Sägewerke fällen Bäume:** Ein Sägewerk steht jetzt auf einer Lichtung. Unter dem Gebäude wachsen keine Kronen mehr, in den freien Ecken stehen Baumstümpfe. Ist ein Wald leer gesägt („Feld leer“ auf Ausgeschöpft und in Endlos), zeigt er nur noch Stümpfe. Wächst er nach, kommen die Bäume zurück.
 - **Kapitel-Schild lesbar:** Das Messing-Schild „I · KOHLENTAL“ am unteren Rand der Platte bleibt beim Herauszoomen lesbar (Schrift mindestens 11 px).

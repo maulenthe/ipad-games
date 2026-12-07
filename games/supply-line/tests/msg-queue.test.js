@@ -137,3 +137,19 @@ test('the wave banner takes the place: info waits with its time left, a reply en
   yieldMsg(q, 21.5, 1);
   assert.equal(q.wait.length, 0, 'a short rest does not come back');
 });
+
+// QA 07.12. (Salzküste W10): „★ verloren“ came one wave late and the old „★ in Gefahr“ warning came back first.
+test('the lost star replaces the risk warning at once, also while a card blocks', async () => {
+  const { createMsgQueue, offerMsg, replaceMsg, holdMsg, pumpMsg } = await import('../src/msgqueue.js');
+  const opts = { max: 4, rest: 0.5 };
+  const q = createMsgQueue();
+  offerMsg(q, { text: 'Rang', ms: 3000, info: true }, 0, false, opts);
+  offerMsg(q, { text: 'in Gefahr', ms: 3200, info: true, tag: 'star' }, 0.5, false, opts); // waits behind the rank
+  holdMsg(q, 1); // a window: the rank goes back to the queue
+  assert.equal(replaceMsg(q, { text: 'verloren', ms: 3200, bad: true, tag: 'star' }, 1.5, opts), 'show');
+  assert.equal(q.cur.text, 'verloren', 'shows at once');
+  assert.ok(!q.wait.some((m) => m.tag === 'star'), 'the warning never comes back');
+  for (let s = 2; s < 20; s += 0.5) { pumpMsg(q, s, false); assert.notEqual(q.cur?.text, 'in Gefahr'); }
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /ui\.replaceToast\(text, 3200, true, 'star'\)/);
+});

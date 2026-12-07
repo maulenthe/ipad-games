@@ -5,7 +5,7 @@ import { scorePreview } from './sim/score.js';
 import { GAME, CONFIG } from './config.js';
 import { keyParts } from './tutorial.js';
 import { toastFitsAbove, bottomRoom, waveMeetsBar, cancelFit } from './dodge.js';
-import { createMsgQueue, offerMsg, pumpMsg, holdMsg, clearMsgs, dropMsgs, yieldMsg } from './msgqueue.js';
+import { createMsgQueue, offerMsg, pumpMsg, holdMsg, clearMsgs, dropMsgs, replaceMsg, yieldMsg } from './msgqueue.js';
 import { drawBuildingShape, drawEnemyShape, drawMapPlan, drawEmblem } from './render.js';
 import { chainsOf, stripCss, TOWER_OF_CHAIN } from './hallview.js';
 import { THEME } from './theme.js';
@@ -1473,7 +1473,7 @@ export function createUI(root, handlers) {
   // Stage cards that wait, oldest first. The first one is the second page of the report („Neu: … Weiter ›“).
   const waiting = [];
   const addWaiting = (st, front = false) => {
-    if (waiting.includes(st)) return;
+    if (waiting.some((w) => w === st || w.title === st.title)) return; // a stage with its „first“ line is a copy
     if (front) waiting.unshift(st); else waiting.push(st);
   };
   let shownStage = null; // stage on the unlock card right now (null: closed or the goal card)
@@ -1532,7 +1532,8 @@ export function createUI(root, handlers) {
     return !report.classList.contains('hidden') || !unlockCard.classList.contains('hidden') || (waiting.length > 0 && !waveRunning) || banner.classList.contains('show') || !bossCard.classList.contains('hidden');
   }
   /** SL-022: card for a newly opened stage: what it does, when it pays off. Taps close it. */
-  function showUnlock(stage) {
+  function showUnlock(stage, first = null) {
+    if (first) stage = { ...stage, first }; // QA 07.12.: „Zuerst ⚗ Forschung …“ waits with the card
     if (waveRunning) { addWaiting(stage); return; }
     if (!report.classList.contains('hidden')) { queueUnlock(stage); return; }
     shownStage = stage;
@@ -1540,6 +1541,7 @@ export function createUI(root, handlers) {
     unlockCard.replaceChildren(
       el('div', { class: 'unlock-head' }, stageIcon(stage.icon, 36), el('b', {}, stage.title)),
       el('p', {}, stage.text),
+      ...(stage.first ? [el('p', { class: 'unlock-first' }, stage.first)] : []),
       el('p', { class: 'unlock-tip' }, el('b', {}, `${stage.tipHead} `), stage.tip),
       // Clean-Pass 2026-12-03 (QA): the countdown stands while this card is open (main.js); the wave button
       // says so („wartet auf dich“), the card does not repeat it.
@@ -1809,6 +1811,11 @@ export function createUI(root, handlers) {
   function dropToast() {
     clearMsgs(msgs);
     windowHeld = false;
+    renderToast();
+  }
+  /** QA 07.12. (Salzküste W10): text replaces every toast with the same tag at once (msgqueue.js replaceMsg). */
+  function replaceToast(text, ms, bad, tag) {
+    replaceMsg(msgs, { text, ms, bad, tag }, nowS(), CONFIG.toast.queue);
     renderToast();
   }
   /** QA 07.12.: the phase `tag` ended – its messages leave the queue and the screen (msgqueue.js dropMsgs). */
@@ -3241,6 +3248,7 @@ export function createUI(root, handlers) {
 
   return {
     showToast,
+    replaceToast,
     dropToasts,
     tickToasts,
     openProbe,
@@ -3376,12 +3384,13 @@ export function createUI(root, handlers) {
         : `${t('Welle {n} von {total}, {stars} Sterne', { n: m.done, total: m.total, stars: m.stars })}${m.livesState === 'risk' ? t(', Leben-Stern in Gefahr') : ''}${m.talents ? t(', {n} Talente', { n: m.talents.count }) : ''}`);
       return m;
     },
-    setFp(fp, canResearch) {
+    setFp(fp, canResearch, urge = false) {
       // CEO Erstspieler-Pass 03.12. (Fachwörter): „0 FP“ means nothing to a newcomer – the points show once there are
       // any (the research window explains „Forschungspunkte (FP)“).
       const text = fp > 0 ? t('{n} FP', { n: fp }) : '';
       if (techFp.textContent !== text) techFp.textContent = text;
       techBtn.classList.toggle('ready', canResearch);
+      techBtn.classList.toggle('urge', urge); // QA 07.12.: an open learning card waits for this research
     },
     /** unlocked: Set of building types the player may build. */
     /** SL-030: shows the ✓ button at spot = { x, y, ok, cost } (screen px) or hides it (null or not buildable). */
