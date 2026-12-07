@@ -6,7 +6,11 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+### 4. Ende-Bühne, Feldzug, Endlos
+- [ ] (QA, 07.12.) **Sieg-Fenster zeigt eine alte Warnung:** „★ Leben-Stern in Gefahr: Du darfst noch 2 ♥ verlieren.“ steht über „Sieg!“ (Kohlental Normal W14, 17 ♥). – Warnungen beim Ende der Partie löschen.
+
 ### 5. Optik
+- [ ] (QA, 07.12.) **Pop „+2 ♥“ liegt auf dem Text „Stufe I“** beim Turm-Ausbau (Kohlental W12, v0.222.1); dazu oben die Meldung „Ausgebaut: …“ – dreimal dieselbe Antwort. – Kommt ein Pop, Stufen-Text weglassen oder Pop eine Zeile höher.
 - [ ] (Art, 07.12.) **Veteranen-Winkel überstrahlen die Endlos-Basis** (Eisenkessel W19 Zoom 0,8: 20+ Türme mit 3 Winkeln, oberster in Hellmessing – heller als Träger und Güter, gegen A Regel 1). – Unter Zoom 1 nur 1 Winkel mit Rang-Farbe (Messing, Rang 3 Hellmessing), volle Stapel ab Zoom 1.
 - [ ] (QA, 06.12.) **Plakette „I · KOHLENTAL“ im Tutorial ≈ 6 px; Holztisch beim Herauszoomen fast schwarz.** – Mindestgröße in Bildschirm-Pixeln.
 - [ ] (QA, 06.12.) **Gletscher: Eiszunge bei Start-Zoom fast so dunkel wie Wasser.** – Zunge heller oder Fließbögen kräftiger.
