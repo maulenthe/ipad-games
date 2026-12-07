@@ -26,6 +26,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 - **v1.3 Wiederspielwert:** Endlos mit Modifikatoren („Gegner schneller“, „Depots teurer“), Rekord je Karte und Schwierigkeit.
 
 ## Ideen
+- **Panzer verlangen den Pfad, nicht das Gold** (QA-Spaß 07.12., Salzküste W9: einfache Ausbauten mit 574 Gold halten die Käfer-Welle): Käfer-Wellen so stellen, dass nur „Durchschlag“ oder Säure hilft und „Kadenz“ fast nichts bringt. Dann fragt die Welle „welcher Pfad?“ statt „Gold ausgeben?“. Mittel: Zahl, Abstand und Panzerung je Welle; Messung mit `tests/choice-map.mjs` (Antwort je Pfad statt Gold-Plan).
 - **Bauphase beginnt im Wellenrest** (QA-Spaß 07.12., Frostsee W8): Erreicht kein Turm die letzten Gegner, darf der Spieler schon bauen; „Welle rufen“ bleibt gesperrt, bis die Welle leer ist. Macht Wartezeit zur Planungszeit. Regel = Probe auf einer Karte, frühestens ab 10.12., CEO-Ja nötig. (Die reine Anzeige „Rest 3×“ ist seit v0.230.0 da.)
 - Partietagebuch (Codex-Vorschlag, 03.12.): Wellenstarts und Bauaktionen als Zeitlinie, um Engpässe nachzuvollziehen. Frühestens nach Kapitel II und Endlos II.
 
