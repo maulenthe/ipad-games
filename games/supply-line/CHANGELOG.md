@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.222.1 – 2026-12-07 · Vorschau und Niederlage sagen dasselbe
+- **Eine Ursache:** Vorher sagte die Vorschau auf Kohlental vor Welle 10 „✗ Bolzen fehlen“, das Endfenster nach der Niederlage aber „Türme zu schwach“. Jetzt gilt für beide dieselbe Regel: Die Munition ist erst die Ursache, wenn die Türme mehr als 30 % der Zeit leer stehen oder mehr als ein Drittel der Türme leer ist. Sonst sagt die Vorschau „✗ Türme zu schwach“ und darunter „Bolzen: nur 10 % der Zeit leer“.
+
 ## v0.222.0 – 2026-12-07 · Dein Bau zählt
 - **Die Prognose antwortet auf deinen Bau:** Baust du in der Bauphase einen Turm, baust du aus oder forschst du, rechnet die Vorschau die nächste Welle neu. Ändert sich das Ergebnis, steigt über dem Gebäude eine Zahl auf: „+5 ♥“ in Grün, „−2 ♥“ in Rot, dazu „Welle hält“ oder „Partie gerettet“. Neben der Prognose steht die Zahl 5 Sekunden lang. So probierst du selbst aus, was hilft.
 - **Normal und Eisern: Du entscheidest, wohin das Gold geht.** Die Vorschau sagt nur noch, was dein Gold kann („Dein Gold kann die Welle halten“), nicht mehr, welche Türme du ausbauen sollst. Auf Leicht bleibt der Plan mit „Turm ›“. Nach einer Niederlage nennt das Endfenster den Plan wie bisher.

@@ -72,7 +72,7 @@ import { scoreOf, scorePreview } from './sim/score.js';
 import { scoreFactor } from './sim/modifiers.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
 import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterVictory, guestVictory, isGuided, menuDifficulty, nextDifficulty, menuStars, levelChange, starTotal, starsOf, marksOf, goalModel, endlessGoal, livesForStar, livesStarNotice, livesToSpare, openStars } from './campaign.js';
-import { breachReport, frontBreak, coverageHint } from './sim/breach.js';
+import { breachReport, frontBreak, coverageHint, forecastAmmoCause } from './sim/breach.js';
 import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak, buildLimit, crossbowRoom } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
 import { feedCause } from './feedcause.js';
@@ -2350,6 +2350,13 @@ function brokenChain(st, good) {
   return brokenMemo.text;
 }
 
+/** POLISH 1: „Bolzen fehlen nur 10 % der Zeit“ – the dry share of a forecast whose cause is the firepower. */
+function dryNote(f) {
+  const good = f.demand?.good ?? f.ammo;
+  const name = good && CONFIG.goods[good] ? CONFIG.goods[good].name : t('Munition');
+  return t('{good}: nur {n} % der Zeit leer', { good: name, n: f.lost ?? 1 });
+}
+
 /** Ernte 07.12.: the supply line of the preview carries the last change of the forecast („+5 ♥“) for a few seconds. */
 function withJump(sp) {
   if (!sp?.forecast || jumpPop?.of !== state || !jumpBadgeOn(jumpPop, performance.now() / 1000)) return sp;
@@ -2379,12 +2386,17 @@ function supplyPreview(st) {
       // CEO 2026-12-02: only a step the trial proved better (undefined while it runs, null: no single build helps).
       // POLISH 1.1 (CEO 03.12., Kohlental W10): with the gold plan the build step moves behind „Details“.
       const step = gold ? undefined : tell ? checkedNow() : undefined;
-      const cause = livesCause(f, step, !!cover.shown?.low, step === 'chain' ? crossbowFix() : null);
+      // POLISH 1 „Was fehlt?“: the defeat window's rule (sim/breach.js ammoIsCause) – a little dry time with
+      // strong enemies is „Türme zu schwach“ here as there, with the dry share as a note.
+      const ammo = forecastAmmoCause(st, f);
+      const powerFirst = !f.ok && !ammo;
+      const cause = powerFirst ? `${cover.shown?.low ? t('Reichweite fehlt') : t('Türme zu schwach')} · ${dryNote(f)}`
+        : livesCause(f, step, !!cover.shown?.low, step === 'chain' ? crossbowFix() : null);
       // Clean-Pass 2026-12-03 (Art, Kohlental W12): head, bar and one advice. With an ammo shortage the advice is the
       // supply step; the empty share („Türme 16 % der Zeit leer“) moves behind „Details“.
       const step2 = gold && !f.ok && hint ? ` · ${hint}` : '';
-      return { ok: false, short: !f.ok, lives: f.lives, level: 'low', text: forecastHead(f, st.lives),
-        cause: f.ok ? cause : null, detail: f.ok ? null : fire && !gold ? `${cause} · ${sstep.text}` : `${cause}${step2}`, hint: f.ok || gold ? null : hint,
+      return { ok: false, short: ammo, lives: f.lives, level: 'low', text: forecastHead(f, st.lives),
+        cause: f.ok || powerFirst ? cause : null, detail: powerFirst ? null : f.ok ? null : fire && !gold ? `${cause} · ${sstep.text}` : `${cause}${step2}`, hint: f.ok || gold ? null : hint,
         need, show: !f.ok && !!f.list?.length, forecast: true, fire: !!fire && !gold, go: goLabel(st, fire || gold ? null : sstep), gold };
     }
     // Art 2026-12-03 (Rostfluss W12): „1 % leer“ is amber, red only from CONFIG.preview.forecastLowShare.

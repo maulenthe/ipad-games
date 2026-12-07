@@ -138,7 +138,7 @@ export function forecastResult(state, job) {
   if (!c || c.wave !== job.wave) return null;
   // QA 2026-12-02 (Kohlental W6/W7): the forecast also counts the lives the wave would cost. Green means
   // „I hold this wave“ only when the supply lasts AND no enemy reaches the gate. fatal: the match would end.
-  const res = { ...c, forecast: true, lives: Math.max(0, state.lives - Math.max(0, job.s.lives)), fatal: job.s.lives <= 0 };
+  const res = { ...c, forecast: true, lives: Math.max(0, state.lives - Math.max(0, job.s.lives)), fatal: job.s.lives <= 0, waveTime: job.s.waveTime ?? 0 };
   res.needs = fullNeeds(job);
   if (c.ok) return res;
   const worst = state.buildings.find((b) => b.id === c.id);

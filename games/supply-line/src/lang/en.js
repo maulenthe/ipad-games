@@ -1431,6 +1431,7 @@ export const EN = {
     'Dein Gold kann {n} ♥ retten': 'Your gold can save {n} ♥',
     'Baue aus oder baue neu – die Prognose rechnet jeden Bau nach.': 'Upgrade or build new – the forecast checks every build.',
     'Welle hält': 'Wave holds',
+    '{good}: nur {n} % der Zeit leer': '{good}: empty only {n} % of the time',
     'Partie gerettet': 'Match saved',
     '1 Ausbau': '1 upgrade',
     '{n} Ausbauten': '{n} upgrades',

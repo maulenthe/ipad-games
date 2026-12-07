@@ -347,6 +347,38 @@ export function fixStep(text, goodName) {
  * so the defeat names the same amount and price as the wave preview. With the reason 'ammo' the report has
  * fix = { types, counts, cost } (fixAdvice) for the gold line of the end screen.
  */
+/**
+ * POLISH 1 „Was fehlt?“ (QA 03.12., Kohlental W10: the preview said „Bolzen fehlen“, the defeat „Türme zu schwach“):
+ * one rule for preview and defeat. The supply is the cause when the towers had ammo less than B.supplyLow of their
+ * fire time, or when at least B.emptyShare of them stood empty. supply 0..1, empty/towers: counts.
+ */
+export function ammoIsCause(supply, empty, towers) {
+  return empty > 0 && (supply < B.supplyLow || (towers > 0 && empty / towers >= B.emptyShare));
+}
+
+/**
+ * The same rule on a forecast with empty towers (sim/forecast.js: lost = % of fire time without ammo, list = dry
+ * towers, waveTime). Dry flak against flyers counts like airDry: at least B.emptyShare of the air towers. false for f.ok.
+ */
+export function forecastAmmoCause(state, f) {
+  if (!f || f.ok) return false;
+  // like dryInWave: a tower counts as empty from dryMinSeconds of the (forecast) wave on
+  const min = Math.max(CONFIG.stats.drySeconds, (f.waveTime ?? 0) * B.dryWaveShare);
+  const ids = new Set((f.list ?? []).filter((x) => (x.secs ?? min) >= min).map((x) => x.id));
+  let towers = 0;
+  let air = 0;
+  let dryAir = 0;
+  for (const b of state.buildings) {
+    const tw = def(b.type).tower;
+    if (!tw) continue;
+    towers++;
+    if (tw.air) { air++; if (ids.has(b.id)) dryAir++; }
+  }
+  if (air && dryAir / air >= B.emptyShare) return true;
+  const supply = f.lost != null ? 1 - f.lost / 100 : 0;
+  return ammoIsCause(supply, ids.size, towers);
+}
+
 export function breachReport(state, needs = null) {
   const map = getMap(state.mapId);
   const er = brokenExit(state, map);
@@ -369,7 +401,7 @@ export function breachReport(state, needs = null) {
   // QA 2026-12-02: no tower stood empty → the supply is not the reason, even with a low ready share.
   // QA 2026-12-06 (Frostsee): dry flak against flyers blames the supply too, even with full crossbows.
   const airEmpty = airDry(state, dried);
-  const supplyCase = empty.length && (supply < B.supplyLow || empty.length / towers.length >= B.emptyShare);
+  const supplyCase = ammoIsCause(supply, empty.length, towers.length);
   if (supplyCase || airEmpty.length) {
     if (!supplyCase) base.empty = airEmpty; // the map marks the dry flak
     // QA 2026-11-30: name the one missing building and the one action (icon = that building).

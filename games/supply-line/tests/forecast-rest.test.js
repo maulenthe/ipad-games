@@ -41,7 +41,8 @@ test('Clean-Pass (Art): der Balken nimmt die Farbe der Prognose, bei Verlust imm
 test('Clean-Pass (Art): bei Munitionsmangel steht „Türme N % leer“ nur hinter „Details“', () => {
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   // SL-042: with a fire step first, the supply step joins the cause behind „Details“.
-  assert.match(main, /cause: f\.ok \? cause : null, detail: f\.ok \? null : fire && !gold \? `\$\{cause\} · \$\{sstep\.text\}` : `\$\{cause\}\$\{step2\}`/);
+  // POLISH 1 „Was fehlt?“: with little dry time (powerFirst) the cause „Türme zu schwach · Bolzen: nur N % leer“ stays visible.
+  assert.match(main, /cause: f\.ok \|\| powerFirst \? cause : null, detail: powerFirst \? null : f\.ok \? null : fire && !gold \? `\$\{cause\} · \$\{sstep\.text\}` : `\$\{cause\}\$\{step2\}`/);
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
   assert.match(ui, /const extra = \[detailChip, strChip/);
 });

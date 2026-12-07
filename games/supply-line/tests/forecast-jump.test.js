@@ -55,3 +55,20 @@ test('gold chip on Normal: what the gold can do, no plan and no tower', () => {
   // Leicht keeps the plan with the tower to tap.
   assert.equal(goldPlanView(base, { plan, res: { lives: 4, fatal: false } }).id, 1);
 });
+
+// POLISH 1 „Was fehlt?“ (QA 03.12., Kohlental W10): preview and defeat name the same cause (sim/breach.js ammoIsCause).
+test('Kohlental W10: little dry time – the forecast blames the firepower, like the defeat window', async () => {
+  const { forecastAmmoCause, breachReport, ammoIsCause } = await import('../src/sim/breach.js');
+  const { step } = await import('../src/sim/state.js');
+  const s = playBot(SOLID.slice(0, 16), { rules: 'campaign', difficulty: 'normal', untilWave: 9 });
+  const f = forecastRun(s);
+  assert.ok(!f.ok && f.lost < 30, `dry ${f.lost} %`);
+  assert.equal(forecastAmmoCause(s, f), false, 'the preview says „Türme zu schwach“');
+  applyAction(s, { type: 'startWave' });
+  for (let n = 0; s.phase === 'wave' && s.lives > 0 && n < 30000; n++) step(s, 1 / 30);
+  assert.equal(breachReport(s, f.needs).reason, 'power', 'the defeat says the same');
+  assert.equal(ammoIsCause(0.5, 1, 10), true, 'half the fire time dry');
+  assert.equal(ammoIsCause(0.9, 4, 10), true, '4 of 10 towers dry');
+  assert.equal(ammoIsCause(0.9, 1, 10), false);
+  assert.equal(ammoIsCause(0.2, 0, 10), false, 'no dry tower, no supply cause');
+});
