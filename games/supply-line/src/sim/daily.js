@@ -3,7 +3,7 @@ import { CONFIG } from '../config.js';
 import { scoreOf, scoreFrom } from './score.js';
 import { scoreFactor } from './modifiers.js';
 import { waveCount, waveGroups } from './waves.js';
-import { level } from './difficulty.js';
+import { level, startLives } from './difficulty.js';
 import { BENCH } from './dailybench.js';
 
 /**
@@ -138,10 +138,32 @@ export function dailyResult(state, stars) {
     previousLeaks = leaks;
     return symbol;
   }).join('');
+  const worst = worstWave(state);
   return {
     date: state.daily.date, mapId: state.mapId, wave: state.wave, lives: Math.max(0, state.lives),
-    points: scoreOf(state), stars, series,
+    points: scoreOf(state), stars, series, ...(worst ? { worst } : {}),
   };
+}
+
+/**
+ * POLISH (QA 06.12., Rostfluss: „Die Werkmeister-Notiz passt nicht zur eigenen Partie“): the wave that cost the player
+ * the most ♥ – counted like the Werkmeister's hard waves (tests/daily-bench.mjs): lives before minus lives after each
+ * wave, a lost wave down to 0. { wave, lost } (the earlier wave on a tie) or null when no wave cost a life.
+ */
+export function worstWave(state) {
+  const won = state.phase === 'won';
+  let before = startLives(state);
+  let worst = null;
+  for (const w of state.stats?.history ?? []) {
+    const lives = won || w.wave < state.wave ? w.lives : 0;
+    const lost = before - lives;
+    if (lost > 0 && lost > (worst?.lost ?? 0)) worst = { wave: w.wave, lost };
+    before = lives;
+  }
+  // a lost wave the history does not hold yet: it took the rest
+  const last = state.stats?.history?.at(-1)?.wave ?? 0;
+  if (!won && last < state.wave && before > (worst?.lost ?? 0)) worst = { wave: state.wave, lost: before };
+  return worst;
 }
 
 // --- Board (Säule 6 „Ergebnis teilbar, ohne Server“): codes of other players, compared on this device -------------

@@ -102,3 +102,18 @@ test('Balance 07.12.: without research the bot skips the lab and what waits for 
   const [, lives, stars] = benchRun('hafenfestung', 'normal', 'noResearch');
   assert.ok(lives > 0 && stars >= 1, 'Sieg ohne Forschung');
 });
+
+// POLISH (QA 06.12., Rostfluss): the own most expensive wave beside the Werkmeister's note.
+test('own result: the wave that cost the most ♥, counted like the Werkmeister', async () => {
+  const { worstWave } = await import('../src/sim/daily.js');
+  const { ownWorstText } = await import('../src/daily-ui.js');
+  const h = (wave, lives) => ({ wave, lives });
+  const base = { mapId: 'rostfluss', difficulty: 'normal', rules: 'campaign' };
+  assert.deepEqual(worstWave({ ...base, phase: 'won', wave: 5, stats: { history: [h(1, 20), h(2, 19), h(3, 19), h(4, 16), h(5, 16)] } }), { wave: 4, lost: 3 });
+  assert.deepEqual(worstWave({ ...base, phase: 'won', wave: 3, stats: { history: [h(1, 18), h(2, 16), h(3, 16)] } }), { wave: 1, lost: 2 }, 'a tie: the earlier wave');
+  assert.equal(worstWave({ ...base, phase: 'won', wave: 2, stats: { history: [h(1, 20), h(2, 20)] } }), null);
+  assert.deepEqual(worstWave({ ...base, phase: 'lost', wave: 4, stats: { history: [h(1, 20), h(2, 18), h(3, 18)] } }), { wave: 4, lost: 18 }, 'the lost wave takes the rest');
+  assert.deepEqual(worstWave({ ...base, phase: 'lost', wave: 3, stats: { history: [h(1, 20), h(2, 18), h(3, 5)] } }), { wave: 3, lost: 18 }, 'a lost wave in the history counts down to 0');
+  assert.equal(ownWorstText({ wave: 4, lost: 3 }), 'Dich kostete Welle 4 am meisten: −3 ♥ · STOP');
+  assert.equal(ownWorstText(null), '');
+});

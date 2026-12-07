@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.221.3 – 2026-12-07 · Die Notiz kennt deine Partie
+- **Tagesbefehl:** Nach einem Versuch steht im Telegramm unter der Werkmeister-Notiz auch deine eigene teuerste Welle: „Dich kostete Welle 4 am meisten: −3 ♥ · STOP“. So siehst du, ob du an derselben Stelle wie der Werkmeister scheiterst oder woanders.
+
 ## v0.221.2 – 2026-12-07 · Die ★-Frage sagt eine Zahl
 - **Eine Zahl für „ohne ★“ (Frostsee):** Vor einer Luft-Welle fragt die Vorschau „★ Flakwerk?“. Vorher standen dort zwei verschiedene Zahlen für denselben Fall („3 von 17 ♥“ in der Prognose, „ohne ★ 2 ♥“ in der Frage). Jetzt gilt die Prognose, und die Frage sagt nur noch, was ★ rettet: „★ rettet bis Welle 9: +14 ♥“.
 - **„★ geben“ bestätigt in ♥:** Die Meldung nach dem Tipp sagt „★ Vorrang: Flakwerk zuerst · ★ rettet bis Welle 9: +14 ♥“.

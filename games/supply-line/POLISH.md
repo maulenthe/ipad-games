@@ -7,7 +7,6 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 ## Offen
 
 ### 1. Neuling versteht nicht (Erstspieler)
-- [ ] (QA, 06.12.; SL-Lead 07.12. nachgemessen) **Werkmeister-Notiz passt nicht zur eigenen Partie** (Rostfluss, Läufer ×1,3: W4 kostet den Spieler 3 ♥). Die Messung stimmt – der Hauptbot verliert dort wirklich in W7 (−2), W9 (−1) und W10 (−2), auf Normal wie auf Eisern. – Also kein neues Messen: Die Notiz soll nach der Partie auch die eigene teuerste Welle nennen („Dich kostete Welle 4 am meisten“).
 - [ ] (QA, 03.12.) **Vorschau und Niederlage nennen verschiedene Ursachen** (Kohlental W10: „Zu wenig Bolzen“ / „zu wenig Feuerkraft“). Für den Gold-Plan gelöst (v0.213.0). – Rest: eine Funktion „Was fehlt?“ für beide.
 - [ ] (CEO, 03.12.) **Labor-Lernkarte kommt vor dem Bedarf** (Kohlental W2, die Vorschau rät erst ≈ W9 zum Ausbau). – Lernkarte später; Bot-Messung Kohlental nötig.
 - [ ] (Art H4, 06.12.) **Tutorial-Rest:** am Ende einmal alle Lampen blinken; Lernkarten mit Ort nutzen den Sucher; Karte höchstens 330 × 190 px.
@@ -27,6 +26,7 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 - [ ] (QA/Art F, 04.12.) **Effekt-Details:** Leuchtturm-Kegel über den Kartenrand (Clip auf die Welt); Bogenarme schnappen 60 ms, Zündflamme am Flammenwerfer, Säure-Lache, Boss-Auge erlischt zuletzt.
 
 ## Erledigt in der Ernte (06.12., v0.211.3)
+- [x] Werkmeister-Notiz mit der eigenen teuersten Welle (v0.221.3): „Dich kostete Welle 4 am meisten: −3 ♥“ im Telegramm (`worstWave` in `sim/daily.js`, `ownWorstText`).
 - [x] ★-Frage fertig (v0.221.2): eine Zahl für „ohne ★“ (die Prognose), die ★-Zeile nennt nur, was ★ rettet („★ rettet bis Welle 9: +14 ♥“), die Bestätigung nennt die ♥, kein ★ an der Schmelze (`steerOf` ohne geteilte Güter = null).
 - [x] Lieferzug hält vor dem Kartennamen (v0.221.2, `trainEnd` in `campaignview.js`, wie der Pfeil `arrowGap`).
 - [x] Zahl und Einheit (%, ♥, s) brechen in Meldungen nie auseinander (v0.221.2, `keepUnits` in `ui.js`).

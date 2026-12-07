@@ -427,6 +427,7 @@ export const EN = {
     'Werkmeister': 'Foreman',
     '{a} und {b}': '{a} and {b}',
     'Werkmeister-Notiz: Welle {w} kostet die meisten ♥ · STOP': 'Foreman’s note: wave {w} costs the most ♥ · STOP',
+    'Dich kostete Welle {w} am meisten: −{n} ♥ · STOP': 'Your costliest wave: wave {w}, −{n} ♥ · STOP',
     'Werkmeister-Notiz: Wellen {w} kosten die meisten ♥ · STOP': 'Foreman’s note: waves {w} cost the most ♥ · STOP',
     'Neuer Befehl in {h} Std. {m} Min. · Serie: 1 Tag': 'New order in {h} hr {m} min · Streak: 1 day',
     'Du': 'You',

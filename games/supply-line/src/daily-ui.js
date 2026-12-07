@@ -77,6 +77,8 @@ export function dailyPanel(el, model, onStart, onBack, onCopy, medal = null, onC
       : stop(t('Zu schlagen: {name} mit {points} Punkten · STOP', { name: target.name, points: num(target.points) }))) : '',
     // Säule 6 (SL-Lead 06.12.): the Werkmeister's note – where the main bot lost the most ♥ on this order.
     houseNote(el, board),
+    // POLISH (QA 06.12., Rostfluss): after a try the note names the player's own most expensive wave beside the Werkmeister's.
+    today?.worst ? el('p', { class: 'tg-line tg-house tg-own' }, ownWorstText(today.worst)) : '',
     board?.rivals ? boardRows(el, board, num) : '',
     el('p', { class: 'tg-foot', 'data-daily-clock': '' }, streak === 1 ? t('Neuer Befehl in {h} Std. {m} Min. · Serie: 1 Tag', { h: hours, m: minutes })
       : t('Neuer Befehl in {h} Std. {m} Min. · Serie: {n} Tage', { h: hours, m: minutes, n: streak })),
@@ -140,6 +142,12 @@ export function houseText(house) {
   const waves = hard.length === 1 ? String(hard[0]) : t('{a} und {b}', { a: hard.slice(0, -1).join(', '), b: hard.at(-1) });
   return hard.length === 1 ? stop(t('Werkmeister-Notiz: Welle {w} kostet die meisten ♥ · STOP', { w: waves }))
     : stop(t('Werkmeister-Notiz: Wellen {w} kosten die meisten ♥ · STOP', { w: waves }));
+}
+
+/** „Dich kostete Welle 4 am meisten: −3 ♥ · STOP“ ('' without a wave that cost a life). */
+export function ownWorstText(worst) {
+  if (!(worst?.lost > 0)) return '';
+  return stop(t('Dich kostete Welle {w} am meisten: −{n} ♥ · STOP', { w: worst.wave, n: worst.lost }));
 }
 
 function houseNote(el, board) {
