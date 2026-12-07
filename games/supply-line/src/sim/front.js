@@ -13,21 +13,19 @@ const SWITCH = 'switch'; // kit id of the free first Weiche
 
 /**
  * Can a kit of `type` be used on campaign map `mapId`? (pure, the same as isAvailable at tick 0 of a campaign match).
- * A building bound to other maps fits only with `kitAnywhere` (the kit brings it along, e.g. the Seilbahn).
  */
 export function kitFits(mapId, type) {
   const c = CONFIG.maps[mapId]?.campaign ?? {};
   if (type === SWITCH) return (c.tech ?? []).some((id) => CONFIG.tech.nodes[id]?.probe);
   const d = CONFIG.buildings[type];
   if (!d) return false;
-  if (d.maps && !d.maps.includes(mapId) && !d.kitAnywhere) return false;
+  if (d.maps && !d.maps.includes(mapId)) return false;
   return !d.tech || !c.tech || c.tech.includes(d.tech) || (c.startTech ?? []).includes(d.tech);
 }
 
 /** Does any building of map `mapId` make or use `good`? (An iron delivery is worth nothing on a map without iron.) */
 export function goodFits(mapId, good) {
   for (const [type, d] of Object.entries(CONFIG.buildings)) {
-    if (d.kitAnywhere && !d.maps?.includes(mapId)) continue;
     const r = d.recipe;
     const uses = (r && (good in r.in || good in r.out)) || d.tower?.ammo === good;
     if (uses && kitFits(mapId, type)) return true;

@@ -1,5 +1,5 @@
 // Lieferungen Kapitel II/III (CEO 05.12., 20:45): every map of the campaign delivers a kit that fits its lesson. What
-// the target map cannot build or use comes as gold. The Seilbahn kit brings the cableway to maps without mountains.
+// the target map cannot build or use comes as gold.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
@@ -47,11 +47,10 @@ test('kitFits says the same as isAvailable at the start of every campaign map', 
   for (const id of ORDER) {
     const s = createState(1, id, 'normal', 'campaign');
     for (const type of Object.keys(CONFIG.buildings)) {
-      if (CONFIG.buildings[type].fixed || CONFIG.buildings[type].kitAnywhere) continue;
+      if (CONFIG.buildings[type].fixed) continue;
       assert.equal(kitFits(id, type), isAvailable(s, type), `${id} ${type}`);
     }
   }
-  assert.equal(kitFits('salzkueste', 'cableway'), true, 'the Seilbahn kit brings it along');
   assert.equal(kitFits('kohlental', 'switch'), false, 'Kohlental has no Weiche');
   assert.equal(kitFits('bergpass', 'switch'), true);
   assert.equal(goodFits('bergpass', 'iron'), false);
@@ -77,23 +76,6 @@ test('what the map cannot use comes as gold – shown before the start, paid at 
   assert.equal(supplyOf('frostsee', 2, 'hafenfestung').gold, CONFIG.buildings.flak.cost + 12);
   assert.equal(tr('en', '+{n} Gold statt {what}', { n: 90, what: 'Mortar' }), '+90 gold instead of Mortar');
   assert.notEqual(tr('en', 'Der Bausatz passt nicht auf diese Karte. Du bekommst seinen Wert in Gold.'), 'Der Bausatz passt nicht auf diese Karte. Du bekommst seinen Wert in Gold.');
-});
-
-test('the Seilbahn kit builds a free cableway on Salzküste – once', () => {
-  const s = createState(1, 'salzkueste', 'normal', 'campaign');
-  assert.equal(isAvailable(s, 'cableway'), false, 'no cableway on the coast');
-  assert.ok(applyAction(s, { type: 'supply', from: 'bergpass', stars: 2 }).ok);
-  assert.deepEqual(s.kits, { cableway: 1, depot: 1 });
-  assert.equal(isAvailable(s, 'cableway'), true);
-  assert.equal(buildCost(s, 'cableway'), 0);
-  const [c, r] = freeSpot(s, 'cableway');
-  const gold = s.gold;
-  const res = applyAction(s, { type: 'build', building: 'cableway', col: c, row: r });
-  assert.ok(res.ok, res.reason);
-  assert.equal(s.gold, gold);
-  assert.equal(isAvailable(s, 'cableway'), false, 'the kit is used up');
-  const [c2, r2] = freeSpot(s, 'depot');
-  assert.equal(checkPlacement(s, 'cableway', c2, r2).ok, false);
 });
 
 test('a kit tower of chapter III arrives loaded: Flak-Batterie on Gletscher', () => {

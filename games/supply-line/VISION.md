@@ -27,7 +27,7 @@ Feldzug-Karte, Forschung. 3 Politur (`POLISH.md`, UX-Gate). 4 App Store.
 
 **Reihenfolge Phase 1 (SL-Lead, je Session ein großes Inhaltspaket in spielbaren Scheiben):**
 1. Lieferwege (Umweg bei vollem Depot, Verbindung sperren) mit „Netz verständlich“ Teil 1 und 2 (Lücke zeigen, Lieferweg beim Antippen).
-2. Kapitel II, Karte 6 als Probe (Bergpass mit Seilbahn), dann Karten 7–10.
+2. Kapitel II, Karte 6 als Probe (Bergpass mit Steigung; die Seilbahn ist seit v0.237.0 gestrichen), dann Karten 7–10.
 3. Netz-Gegner als Probe auf einer Karte von Kapitel II: zuerst der Saboteur, dann Sappeur und Störsender.
 4. Türme mit Charakter: Veteranen-Ränge, Verbund, Kette E + neuer Turm.
 5. Lebendiges Netz.

@@ -71,7 +71,7 @@ test('ART H2.3: a line is dots, a path or a track – by how many of its ends ar
   assert.equal(supplyColor('kupferschlucht'), THEME.research, 'Forschungsakte: research');
   assert.equal(supplyColor('rostfluss'), THEME.chain.A, 'Holzkette: chain A');
   assert.equal(supplyColor('eisenkessel'), THEME.chain.B, 'Schmelz-Bausatz: chain B');
-  assert.equal(supplyColor('bergpass'), THEME.brass, 'Seilbahn-Bausatz: no chain → brass');
+  assert.equal(supplyColor('bergpass'), THEME.chain.B, 'Pass-Trupp: the ore mine → chain B');
   assert.equal(supplyColor('frostsee'), THEME.chain.F, 'Flak-Batterie: chain F');
   assert.equal(supplyColor('nowhere'), null);
   const won = new Set(['kohlental', 'messingkueste']);

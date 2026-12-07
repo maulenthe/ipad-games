@@ -16,10 +16,6 @@ test('load is a bar with one word, a full depot says what to do', () => {
   assert.match(full.tip, /Depot daneben/);
   assert.match(depotView({ ...base, kind: 'hq', loadLevel: 'full' }).load.tip, /HQ aus/);
   assert.equal(depotView({ ...base, load: null }).load, null, 'outside the network: no load bar');
-  // QA 04.12.: the cableway has no upgrade, so its tip must not suggest one.
-  const cable = depotView({ ...base, kind: 'cableway', loadLevel: 'full', next: null }).load.tip;
-  assert.match(cable, /Seilbahn trägt/);
-  assert.doesNotMatch(cable, /aus/);
 });
 
 test('upgrade card: stage tree, price chip and values before → after (no percent, no stage line)', () => {

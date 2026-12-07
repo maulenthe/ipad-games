@@ -479,9 +479,8 @@ THEME.role = {
     ring2R: 0.38, ring2W: 1.5 / 48, ring2A: 0.7, glow2R: 0.425, rivet: '#f1ede4', rivetR: 0.025,
     symbolR: 0.15, topLampR: 0.05, shadowR: 0.33, shadowOff: 0.04,
     // POLISH 5 „Gleiches sieht gleich aus“ (QA 04.–05.12.): every node has its own outline, not only its symbol.
-    // Service hall = cog ring (teeth × toothW tiles, toothOut beyond the ring). Cableway = the cable runs through the whole
-    // tile (cable colour, cableW tiles) with a pulley (pulleyR) on each side of the ring.
-    teeth: 10, toothW: 0.075, toothOut: 0.065, cable: '#c9cdd2', cableW: 0.035, pulleyR: 0.07, hub: '#1a1f1c',
+    // Service hall = cog ring (teeth × toothW tiles, toothOut beyond the ring).
+    teeth: 10, toothW: 0.075, toothOut: 0.065,
   },
   // I1 Werkhalle (processing): body 0.84 × 0.64 flush with the tile bottom, saw-tooth roof 3 × 0.28 wide, 0.12 high
   // (steep side right, teeth in the chain colour), chimney 0.10 × 0.22 at the right corner, feature Ø ≤ 0.34 on the front.

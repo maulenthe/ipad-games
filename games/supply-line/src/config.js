@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.236.0',
+  version: '0.237.0',
 };
 
 export const CONFIG = {
@@ -476,11 +476,6 @@ export const CONFIG = {
   ways: {
     window: 60, stages: [0, 30, 70], grow: 1.2, growMax: 3, minZoom: 0.7, puff: 1.2, puffLife: 0.8, trainGap: 0.7,
     factory: { lightLow: 0.55, lightHigh: 0.9, lightSize: 0.07, glow: 0.6, glowAlpha: 0.12, puffFrom: 0.08, puffTo: 0.3, puffRise: 0.6, puffDrift: 0.15, puffLife: 1.6, puffAlpha: 0.35, maxPuffs: 24 },
-    // POLISH 5 cable link at a cableway (wayview.js cableLine): width/gap of the cable(s) in tiles, shadow offset (tiles)
-    // and alpha, overPath = least alpha over the enemy path, a mast every `mast` tiles (not in the `end` tiles at a ring),
-    // crossbar mastW, brass head; gondola w × h tiles, hanging `drop` tiles under the cable.
-    cable: { width: 0.035, gap: 0.09, shadow: [0.12, 0.18], shadowA: 0.3, overPath: 0.75, mast: 2.2, end: 0.7, mastW: 0.26, head: 0.06,
-      gondola: { w: 0.3, h: 0.22, drop: 0.1 } },
   },
   // Netzlicht (ART.md A/B, layer 3): the land outside the network lies in dusk, every connected depot and HQ is a lamp.
   // px: mask pixels per tile; pad/edge: a light circle reaches netRadius + pad tiles with a soft edge of `edge` tiles;
@@ -618,11 +613,6 @@ export const CONFIG = {
         { radius: 5, throughput: 14, cost: 90, tech: 'depot3' },
       ],
       hint: 'Erweitert das Netz um 3 Felder',
-    },
-    cableway: {
-      name: 'Seilbahn', short: 'Seilbahn', size: 1, cost: 140, category: 'logistik', maps: ['bergpass', 'gletscher'], kitAnywhere: true,
-      depot: { radius: 7, throughput: 2 }, upgrades: [],
-      hint: '7 Felder Reichweite, 2 Lieferungen je Sekunde; umgeht Steigungen',
     },
     sawmill: {
       name: 'Sägewerk', short: 'Sägewerk', size: 1, cost: 30, category: 'rohstoffe',
@@ -864,7 +854,7 @@ export const CONFIG = {
     { id: 'rohstoffe', name: 'Rohstoffe', items: ['sawmill', 'mine', 'colliery', 'pump', 'coppermine', 'saline', 'gaswell'] },
     { id: 'verarbeitung', name: 'Verarbeitung', items: ['boltshop', 'smelter', 'foundry', 'refinery', 'winder', 'acidworks', 'flakworks'] },
     { id: 'tuerme', name: 'Türme', items: ['crossbow', 'mortar', 'flamer', 'tesla', 'signal', 'servicehall', 'acidSprayer', 'flak'] },
-    { id: 'logistik', name: 'Netz', items: ['depot', 'cableway', 'lab'] },
+    { id: 'logistik', name: 'Netz', items: ['depot', 'lab'] },
   ],
   // Clean-Pass (QA 2026-12-03): up to flatMax buildings on offer stand in one row without tabs (src/buildbar.js).
   // POLISH 2 (QA 04.12., Bergpass 6 Gebäude): „Auswahl aufheben“ left of the bar never covers „Forschung“.
@@ -1035,7 +1025,7 @@ export const CONFIG = {
     // Clean-Pass 2026-12-03 (Art): depot and HQ panel – load as a bar with one word, upgrade card like a tower path.
     depot: {
       loadLabel: 'Auslastung', loadWords: { ok: 'frei', busy: 'knapp', full: 'voll' },
-      fullTip: { depot: 'Baue dieses Depot aus oder ein Depot daneben.', hq: 'Baue das HQ aus oder ein Depot daneben.', outpost: 'Baue den Vorposten aus oder ein Depot daneben.', cableway: 'Die Seilbahn trägt nur 2 Lieferungen je Sekunde. Versorge einen Teil der Türme über ein Depot.' },
+      fullTip: { depot: 'Baue dieses Depot aus oder ein Depot daneben.', hq: 'Baue das HQ aus oder ein Depot daneben.', outpost: 'Baue den Vorposten aus oder ein Depot daneben.' },
       pathName: 'Netz', radiusLabel: 'Netzradius', radiusUnit: 'Felder', throughputLabel: 'Durchsatz', throughputUnit: 'Güter/s',
     },
     // Clean-Pass 2026-12-03 (Art): factory panel – recipe as one picture row, amounts and time behind „Details“.
@@ -1255,9 +1245,9 @@ export const CONFIG = {
       eisenkessel: { name: 'Schmelz-Bausatz', kits: { smelter: 1, colliery: 1 }, plus: { good: 'iron', n: 20 }, look: 'iron',
         plan: 'Die Eisen-Kette für Mörser steht früher.' },
       // Kapitel II und III (CEO 05.12.): one kit per map that fits its lesson. What the target map cannot build or use
-      // comes as gold (front.js fitTo). The Seilbahn has `kitAnywhere`: its kit brings it to maps without mountains.
-      bergpass: { name: 'Seilbahn-Bausatz', kits: { cableway: 1 }, plus: { kit: 'depot', n: 1 }, look: 'gold',
-        plan: 'Eine Seilbahn reicht 7 Felder weit, auch ohne Berg. Sie trägt nur 2 Lieferungen je Sekunde.' },
+      // comes as gold (front.js fitTo).
+      bergpass: { name: 'Pass-Trupp', kits: { depot: 1, mine: 1 }, plus: { kit: 'depot', n: 1 }, look: 'iron',
+        plan: 'Depot und Erzmine kosten nichts. Du erreichst das Erz hinter Steigung oder Engpass früher.' },
       salzkueste: { name: 'Küstenbatterie', kits: { mortar: 1 }, plus: { good: 'grenades', n: 20 }, look: 'iron',
         plan: 'Ein Mörser steht geladen ab Welle 1. Die Eisen-Kette baust du danach.' },
       ausgeschoepft: { name: 'Grubentrupp', kits: { mine: 2 }, plus: { good: 'ore', n: 30 }, look: 'iron',

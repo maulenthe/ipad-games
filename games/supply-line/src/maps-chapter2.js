@@ -31,11 +31,11 @@ export const CHAPTER_2 = {
         { wave: 12, add: [['flyer', 11, 0.4, 6]] }, 13,
         { wave: 13, add: [['flyer', 6, 0.9, 4], ['runner', 16, 0.5, 30], ['colossus', 1, 1, 26]] }],
       tech: ['doubleShift', 'depot2', 'ammoEff', 'reserve', ...SWITCHES],
-      challenge: { kind: 'maxBuilt', type: 'depot', additionalTypes: ['cableway'], n: 4, plural: 'Depots und Seilbahnen' },
+      challenge: { kind: 'maxBuilt', type: 'depot', n: 4, plural: 'Depots' },
       learn: [{ id: 'pass', opens: [], when: { built: 'crossbow' },
         locked: 'Kommt mit deiner ersten Armbrust.', title: 'Neu: Bergpass', icon: 'depot',
         text: 'Auf Steigungen laufen Träger 40 % langsamer; Verbindungen schaffen 40 % weniger.',
-        tipHead: 'So geht’s:', tip: 'Umgehe die Steigung zu Fuß oder baue eine teure Seilbahn mit wenig Durchsatz.' }],
+        tipHead: 'So geht’s:', tip: 'Führe die Verbindungen um die Steigung herum. Ein Umweg mit einem Depot mehr ist oft schneller als der Weg über den Hang.' }],
     },
   },
 };
@@ -47,9 +47,9 @@ export const CHAPTER_2_EN = {
     where: { forest: 'right of the HQ', chainB: 'Ore and coal lie beyond the middle bend.',
       chainC: 'The oil well lies far to the right.', chainD: 'Copper lies bottom left. The coil works also needs coal.' },
     wonTip: 'Mountain Pass holds. Your carriers earned their way through.',
-    campaign: { challenge: { plural: 'depots and cableways' }, learn: [{ locked: 'Comes with your first crossbow.', title: 'New: Mountain Pass',
+    campaign: { challenge: { plural: 'depots' }, learn: [{ locked: 'Comes with your first crossbow.', title: 'New: Mountain Pass',
       text: 'Carriers move 40% slower on slopes; links carry 40% less.',
-      tipHead: 'How to:', tip: 'Walk around the slope or build a costly cableway with limited throughput.' }] },
+      tipHead: 'How to:', tip: 'Lead your links around the slope. A detour with one more depot is often faster than the way over the hill.' }] },
   },
 };
 

@@ -10,7 +10,7 @@ import { WEST_R, BRIDGE_R } from './bots-rost.js';
 import { NORTH_E, BOTH_E, LEAN_E } from './bots-eisen.js';
 import { CROSS_F, FLAK_F } from './bots-frost.js';
 import { ICE_E, BRIDGE_E, CORNER_E } from './bots-eis.js';
-import { ICE_G, CABLE_G, VALLEY_G } from './bots-glacier.js';
+import { ICE_G, VALLEY_G } from './bots-glacier.js';
 import { MIDDLE_H, ALL_H } from './bots-hafen.js';
 import { BRIDGE_P, ALONE_P, CORNER_P } from './bots-polar.js';
 import { SPLIT_V, LINK_V } from './bots-vor.js';
@@ -42,7 +42,7 @@ export const ROWS = [
   ['hafenfestung', 'all', ALL_H, c('hafenfestung')], ['hafenfestung', 'middle', MIDDLE_H, c('hafenfestung')],
   ['frostsee', 'flak', FLAK_F, c('frostsee')], ['frostsee', 'bows', CROSS_F, c('frostsee')],
   ['eisgang', 'bridge', BRIDGE_E, c('eisgang')], ['eisgang', 'noflak', bare(BRIDGE_E), c('eisgang')], ['eisgang', 'ice', ICE_E, c('eisgang')], ['eisgang', 'corner', CORNER_E, c('eisgang')],
-  ['gletscher', 'ice', ICE_G, c('gletscher')], ['gletscher', 'cable', CABLE_G, c('gletscher')], ['gletscher', 'valley', VALLEY_G, c('gletscher')],
+  ['gletscher', 'ice', ICE_G, c('gletscher')], ['gletscher', 'valley', VALLEY_G, c('gletscher')],
   ['ausgeschoepft', 'main', MAIN_A, c('ausgeschoepft', { retire: true, cap: { sawmill: 4 }, spend: 'surplus' })],
   ['nordlager', 'east', EAST_N, c('nordlager', { retire: true })], ['nordlager', 'link', LINK_N, c('nordlager', { retire: true })], ['nordlager', 'noflak', bare(EAST_N), c('nordlager', { retire: true })], ['nordlager', 'corner', CORNER_N, c('nordlager', { retire: true })],
   ['polarnacht', 'bridge', BRIDGE_P, c('polarnacht')], ['polarnacht', 'alone', ALONE_P, c('polarnacht')], ['polarnacht', 'lanes', CORNER_P, c('polarnacht')],

@@ -16,7 +16,7 @@ export function jamLeft(b) {
   return b?.jam > 0 ? b.jam : 0;
 }
 
-/** Depots a sapper can jam: online depots of type „depot“ (not the HQ, not the Vorposten, not a cableway). */
+/** Depots a sapper can jam: online depots of type „depot“ (not the HQ, not the Vorposten). */
 function targets(state) {
   return getNetwork(state).depots.filter((d) => d.type === 'depot');
 }

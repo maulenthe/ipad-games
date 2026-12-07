@@ -169,14 +169,12 @@ export function send(state, src, dst, g, n = 1) {
   dst.incoming[g] = (dst.incoming[g] ?? 0) + n;
 
   const pts = [];
-  const kinds = []; // building types parallel to route points
   const ids = []; // SL-054: building id of every point (the ways the carrier runs on)
   const push = (b) => {
     if (ids.length && ids[ids.length - 1] === b.id) return; // a building is its own home depot
     const p = centerOf(b);
     pts.push(p.x, p.y);
     ids.push(b.id);
-    kinds.push(b.type);
   };
   push(src);
   for (const d of depots) push(d);
@@ -184,9 +182,6 @@ export function send(state, src, dst, g, n = 1) {
   let len = 0;
   for (let i = 2; i < pts.length; i += 2) len += Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]);
   const k = { id: state.nextId++, good: g, to: dst.id, pts, len, d: 0 };
-  const cableSegments = [];
-  for (let i = 1; i < kinds.length; i++) if (kinds[i - 1] === 'cableway' || kinds[i] === 'cableway') cableSegments.push(i - 1);
-  if (cableSegments.length) k.cableSegments = cableSegments;
   if (n > 1) k.n = n; // SL-053 Verbund: a full load for a bond
   if (waysOn(state)) { k.w = ids; noteWays(state, ids); } // SL-054 Lebendiges Netz (probe)
   state.carriers.push(k);
@@ -361,7 +356,7 @@ export function stepCarriers(state, dt) {
       const f = jamSpeed(spots, jamPt.x, jamPt.y);
       if (f < 1) { move *= f; noteJammed(state, k); }
     }
-    k.d = slopes.length ? advanceOnSlopes(k.pts, k.d, move, slopes, L.slopeFactor, k.cableSegments) : k.d + move;
+    k.d = slopes.length ? advanceOnSlopes(k.pts, k.d, move, slopes, L.slopeFactor) : k.d + move;
     if (k.d >= k.len) {
       const dst = byId(state, k.to);
       if (dst) {

@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.237.0 – 2026-12-08 · Seilbahn raus
+- **Keine Seilbahn mehr:** Die Seilbahn ist aus der Bauleiste verschwunden (Entscheidung des Gesellschafters). Das Netz läuft jetzt überall über Depots.
+- **Bergpass:** Die Steigung umgehst du mit Depots. Der Tipp sagt: „Ein Umweg mit einem Depot mehr ist oft schneller als der Weg über den Hang.“ Der dritte Stern zählt nur noch Depots (höchstens 4).
+- **Gletscher:** Zwei Wege zum Erz – über das Eis (sicher, langsam) oder durch das Tal (schnell, aber Saboteure).
+- **Neue Lieferung „Pass-Trupp“:** Wer den Bergpass gewinnt, schickt ein Depot und eine Erzmine als Bausatz zur nächsten Karte.
+- **Alte Spielstände:** Eine gebaute Seilbahn wird beim Laden abgerissen, du bekommst 70 % ihres Preises zurück.
+
 ## v0.236.0 – 2026-12-08 · Kommandant raus
 - **Kein Kommandant mehr:** Der Talentbaum ist weg (Entscheidung des Gesellschafters). Im Hauptmenü stehen nur noch „Nächste Karte“ (oder „Weiterspielen“) und „Kampagne“. Sterne zählen weiter für Kampagne und neue Karten, geben aber keine Talentpunkte mehr.
 - **Eine Partie, gleiche Regeln für alle:** Startgold, Türme, Träger und Abriss (70 %) folgen nur noch Schwierigkeit, Karte und Forschung. Die Karten waren schon ohne Talente ausbalanciert – die Bot-Tests (passiv verliert, Hauptbot gewinnt) bleiben grün.

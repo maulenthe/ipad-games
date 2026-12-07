@@ -2,7 +2,7 @@
 // A brass ring without a tile; the depot carries a lamp in the net light colour of the biome. Lamp on = the depot is in
 // the network; off = not linked to the HQ, cut off or jammed. A carrier that leaves or passes the depot lifts its glow
 // for CONFIG.anim.depotFlare seconds (no blinking). Depot II: a second ring; every further stage two rivets.
-// Other nodes (cableway, signal tower, service hall) keep a small symbol in the middle and a small lamp on top of the
+// Other nodes (signal tower, service hall) keep a small symbol in the middle and a small lamp on top of the
 // ring (on while the network reaches them).
 // Pure part (isRingNode, nodeLook, lampFill, ringGap) is tested; drawRingNode draws into the box (x, y, s).
 import { CONFIG } from './config.js';
@@ -12,7 +12,7 @@ const N = THEME.role.node;
 const TAU = Math.PI * 2;
 
 /** Building types drawn as a ring node (ART I1 „Netz-Knoten“). */
-export const RING_NODES = new Set(['depot', 'cableway', 'signal', 'servicehall']);
+export const RING_NODES = new Set(['depot', 'signal', 'servicehall']);
 
 export function isRingNode(type) {
   return RING_NODES.has(type);
@@ -20,12 +20,11 @@ export function isRingNode(type) {
 
 /**
  * POLISH 5 „Gleiches sieht gleich aus“: the outline that tells a node apart before its symbol does (pure).
- * depot = smooth ring with the lamp in the middle, servicehall = cog ring, cableway = cable through the tile with two
- * pulleys, signal = smooth ring with its mast symbol. null for other buildings.
+ * depot = smooth ring with the lamp in the middle, servicehall = cog ring, signal = smooth ring with its mast symbol. null for other buildings.
  */
 export function nodeOutline(type) {
   if (!isRingNode(type)) return null;
-  return type === 'servicehall' ? 'cog' : type === 'cableway' ? 'cable' : 'ring';
+  return type === 'servicehall' ? 'cog' : 'ring';
 }
 
 /**
@@ -116,7 +115,6 @@ export function drawRingNode(ctx, type, x, y, s, look, lamp, edge = null, symbol
   const outline = nodeOutline(type);
   const ringA = a0 * (look.on ? 1 : N.offRingA);
   if (outline === 'cog') cogTeeth(ctx, cx, cy, r, s, ringA);
-  if (outline === 'cable') cableThrough(ctx, x, cx, cy, r, s, ringA);
   // the ring
   ctx.fillStyle = N.fill;
   ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill();
@@ -140,7 +138,7 @@ export function drawRingNode(ctx, type, x, y, s, look, lamp, edge = null, symbol
     return;
   }
   // other nodes: their symbol (Ø ≤ 0.30) and a small lamp on top of the ring
-  (symbol ?? cablewaySymbol)(ctx, cx, cy, N.symbolR * s, r);
+  symbol?.(ctx, cx, cy, N.symbolR * s, r);
   ctx.globalAlpha = a0 * (look.on ? N.lampA : 1);
   ctx.fillStyle = look.on ? lamp : N.off;
   ctx.beginPath(); ctx.arc(cx, cy - r, N.topLampR * s, 0, TAU); ctx.fill();
@@ -163,38 +161,4 @@ function cogTeeth(ctx, cx, cy, r, s, alpha) {
   }
   ctx.stroke();
   ctx.globalAlpha = a0;
-}
-
-/** Cableway outline: the cable runs through the whole tile at the gondola height, a pulley on each side of the ring. */
-function cableThrough(ctx, x, cx, cy, r, s, alpha) {
-  const a0 = ctx.globalAlpha;
-  const y = cy - N.symbolR * s * 0.45;
-  ctx.globalAlpha = alpha;
-  ctx.strokeStyle = N.cable;
-  ctx.lineWidth = Math.max(1, N.cableW * s);
-  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + s, y); ctx.stroke();
-  for (const side of [-1, 1]) {
-    const px = cx + side * r;
-    ctx.fillStyle = N.ring;
-    ctx.beginPath(); ctx.arc(px, y, N.pulleyR * s, 0, TAU); ctx.fill();
-    ctx.fillStyle = N.hub;
-    ctx.beginPath(); ctx.arc(px, y, N.pulleyR * s * 0.4, 0, TAU); ctx.fill();
-  }
-  ctx.globalAlpha = a0;
-}
-
-/** Cableway: cable across the ring and a small brass gondola (k = half the symbol size, r = ring radius). */
-function cablewaySymbol(ctx, cx, cy, k, r) {
-  const s = k / N.symbolR;
-  ctx.strokeStyle = N.cable;
-  ctx.lineWidth = Math.max(1, s * N.cableW);
-  ctx.beginPath(); ctx.moveTo(cx - r * 0.82, cy - k * 0.45); ctx.lineTo(cx + r * 0.82, cy - k * 0.45); ctx.stroke();
-  ctx.strokeStyle = N.ring;
-  ctx.lineWidth = Math.max(1, s * 0.03);
-  ctx.beginPath(); ctx.moveTo(cx, cy - k * 0.45); ctx.lineTo(cx, cy - k * 0.1); ctx.stroke();
-  ctx.fillStyle = N.ring;
-  ctx.beginPath(); ctx.roundRect(cx - k * 0.7, cy - k * 0.1, k * 1.4, k * 0.95, k * 0.2); ctx.fill();
-  ctx.fillStyle = N.fill;
-  ctx.fillRect(cx - k * 0.5, cy + k * 0.05, k * 0.4, k * 0.32);
-  ctx.fillRect(cx + k * 0.1, cy + k * 0.05, k * 0.4, k * 0.32);
 }

@@ -1,12 +1,12 @@
 // Kapitel III, map 13 "Gletscher" (05.12., no new rule): the building blocks of chapters II and III meet. A glacier
-// (slope, map 6) lies between the HQ and the ore. Three ways: over the ice (slow), a cableway (costly, fast) or the
+// (slope, map 6) lies between the HQ and the ore. Two ways: over the ice (slow) or the
 // flat valley beside the path, where saboteurs (map 9) cut the links. Chain F and the flak (map 11) for the air waves.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { createState } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
-import { buildingAt, isUnlocked } from '../src/sim/buildings.js';
+import { buildingAt } from '../src/sim/buildings.js';
 import { learnBlock } from '../src/sim/learn.js';
 import { getNetwork } from '../src/sim/network.js';
 import { getMap } from '../src/sim/map.js';
@@ -16,7 +16,7 @@ import { marginCrevasses, ogivesOf, drawWinterStatic } from '../src/winterview.j
 import { EN } from '../src/lang/en.js';
 import { THEME } from '../src/theme.js';
 import { playBot } from './helpers.js';
-import { PASSIVE_G, ICE_G, CABLE_G, VALLEY_G, CORNER_G } from './bots-glacier.js';
+import { PASSIVE_G, ICE_G, VALLEY_G, CORNER_G } from './bots-glacier.js';
 
 const ID = 'gletscher';
 const camp = () => {
@@ -31,7 +31,7 @@ const build = (s, building, col, row) => {
 };
 const firstCut = (s) => sabotageTarget(s, { type: 'saboteur', pos: 0, route: 0 });
 
-test('Gletscher is map 13: chapter III, winter, a glacier; cableway and chain F are there, chain F waits for its card', () => {
+test('Gletscher is map 13: chapter III, winter, a glacier; chain F is there and waits for its card', () => {
   const order = CONFIG.campaign.order;
   assert.equal(order[12], ID);
   assert.equal(order[11], 'eisgang');
@@ -39,7 +39,6 @@ test('Gletscher is map 13: chapter III, winter, a glacier; cableway and chain F 
   assert.equal(def.biome, 'winter');
   assert.deepEqual(getMap(ID).slopes, [[18, 0, 4, 18]]);
   const s = camp();
-  assert.ok(isUnlocked(s, 'cableway'), 'the cableway of map 6');
   for (const type of ['gaswell', 'flakworks', 'flak']) assert.equal(learnBlock(s, type)?.id, 'flak', type);
   const cards = def.campaign.learn;
   assert.deepEqual(cards.map((c) => c.id), ['glacier', 'flak', 'saboteur']);
@@ -52,7 +51,7 @@ test('Gletscher is map 13: chapter III, winter, a glacier; cableway and chain F 
   for (const key of Object.keys(def.where)) assert.ok(en.where[key], `where.${key} in English`);
 });
 
-test('three ways to the ore: over the ice (slow), a cableway (fast) and the valley (saboteurs)', () => {
+test('two ways to the ore: over the ice (slow) and the valley (saboteurs)', () => {
   const slopes = getMap(ID).slopes;
   const F = CONFIG.logistics.slopeFactor;
   // Over the ice: the link from (17,15) to (20,15) runs on the glacier – carriers lose 40 % of their speed there.
@@ -62,13 +61,6 @@ test('three ways to the ore: over the ice (slow), a cableway (fast) and the vall
   const mineice = build(ice, 'mine', 22, 15);
   assert.ok(getNetwork(ice).online(mineice));
   assert.equal(firstCut(ice), null, 'no link over the ice is in reach of a saboteur');
-  // The cableway: one building beside the HQ reaches the ore.
-  const cable = camp();
-  build(cable, 'depot', 12, 16);
-  build(cable, 'cableway', 15, 16);
-  const minecable = build(cable, 'mine', 22, 16);
-  assert.ok(getNetwork(cable).online(minecable), 'the cableway reaches the ore');
-  assert.equal(firstCut(cable), null, 'the cableway is out of reach');
   // The valley: flat and fast, but the links run beside the path.
   const valley = camp();
   for (const [c, r] of [[12, 16], [14, 18], [17, 18], [20, 18], [23, 18]]) build(valley, 'depot', c, r);
@@ -101,23 +93,20 @@ test('bots: passive loses; every way wins (20–30 min), saboteurs cut only the 
   const opts = { mapId: ID, rules: 'campaign', spend: true };
   assert.equal(playBot(PASSIVE_G, opts).phase, 'lost');
   const n = CONFIG.maps[ID].campaign.challenge.n;
-  const crossings = (s) => s.buildings.filter((b) => b.type === 'depot' || b.type === 'cableway').length;
+  const crossings = (s) => s.buildings.filter((b) => b.type === 'depot').length;
   const ice = playBot(ICE_G, opts);
   assert.equal(ice.phase, 'won', `ice: wave ${ice.wave}`);
   assert.ok(ice.lives >= 10, `${ice.lives} lives`);
   assert.ok(ice.time >= 20 * 60 && ice.time <= 30 * 60, `${(ice.time / 60).toFixed(1)} min`);
   assert.ok(!ice.stats.cuts, 'nothing cut over the ice');
   assert.ok(crossings(ice) <= n, 'third star over the ice');
-  const cable = playBot(CABLE_G, opts);
-  assert.equal(cable.phase, 'won', `cableway: wave ${cable.wave}`);
-  assert.ok(!cable.stats.cuts, 'nothing cut on the cableway');
   const valley = playBot(VALLEY_G, opts);
   assert.equal(valley.phase, 'won', `valley: wave ${valley.wave}`);
   assert.ok(valley.stats.cuts >= 5, `${valley.stats.cuts ?? 0} cuts in the valley`);
   assert.ok(crossings(valley) > n, 'the long valley way costs the third star');
   const easy = playBot(ICE_G, { ...opts, difficulty: 'easy' });
   assert.equal(easy.phase, 'won');
-  t.diagnostic(`Eis ${ice.lives} ♥ ${(ice.time / 60).toFixed(1)} Min. · Seilbahn ${cable.lives} ♥ · Tal ${valley.lives} ♥, ${valley.stats.cuts} Schnitte · Leicht ${easy.lives} ♥`);
+  t.diagnostic(`Eis ${ice.lives} ♥ ${(ice.time / 60).toFixed(1)} Min. · Tal ${valley.lives} ♥, ${valley.stats.cuts} Schnitte · Leicht ${easy.lives} ♥`);
 });
 
 test('Luftweg: flyers cut over the glacier and the tarn to row 11; the air defence belongs at the tarn', (t) => {

@@ -1,22 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createState } from '../src/sim/state.js';
+import { CONFIG } from '../src/config.js';
 import { makeBuilding } from '../src/sim/buildings.js';
 import { challengeOf, challengeValue, wouldBreak, buildLimit } from '../src/sim/challenge.js';
 
-test('cableway shares the four-depot star limit only on Mountain Pass', () => {
+test('Mountain Pass: the depot star counts depots only', () => {
   const s = createState(1, 'bergpass', 'normal', 'campaign');
-  s.buildings.push(makeBuilding(s, 'depot', 1, 1), makeBuilding(s, 'depot', 2, 1),
-    makeBuilding(s, 'depot', 3, 1), makeBuilding(s, 'cableway', 4, 1));
+  s.buildings.push(makeBuilding(s, 'depot', 1, 1), makeBuilding(s, 'depot', 2, 1), makeBuilding(s, 'depot', 3, 1), makeBuilding(s, 'depot', 4, 1));
   assert.equal(challengeValue(s, challengeOf(s)), 4);
-  assert.equal(wouldBreak(s, { type: 'build', building: 'cableway' }), true);
   assert.equal(wouldBreak(s, { type: 'build', building: 'depot' }), true);
-  assert.equal(buildLimit(s, 'cableway').full, true);
-  const other = createState(1, 'kohlental', 'normal', 'campaign');
-  assert.equal(buildLimit(other, 'cableway'), null);
+  assert.equal(buildLimit(s, 'depot').full, true);
+  assert.equal(CONFIG.buildings.cableway, undefined, 'the Seilbahn is gone (Gesellschafter 07.12.)');
 });
 
-test('a slope crossing costs 40% throughput; the cableway bypasses it', async () => {
+test('a slope crossing costs 40% throughput', async () => {
   const { slopeRouteCosts } = await import('../src/sim/slope.js');
   const slope = [[4, 0, 2, 10]];
   const src = { x: 1, y: 5, type: 'sawmill' };
@@ -25,23 +23,27 @@ test('a slope crossing costs 40% throughput; the cableway bypasses it', async ()
   const dst = { x: 8, y: 5, type: 'crossbow' };
   const ordinary = slopeRouteCosts(src, [a, b], dst, slope, 0.6);
   assert.ok(ordinary.every((v) => Math.abs(v - 1 / 0.6) < 1e-9));
-  const cable = slopeRouteCosts(src, [a, { ...b, type: 'cableway' }], dst, slope, 0.6);
-  assert.deepEqual(cable, [1, 1]);
   assert.deepEqual(slopeRouteCosts(src, [a, b], dst, [], 0.6), [1, 1]);
 });
 
-test('loading a v26 match counts an existing cableway without discarding it', async () => {
+test('loading a v35 match tears a cableway down with 70 % back and drops a Seilbahn kit', async () => {
   const { migrate } = await import('../src/sim/migrate.js');
   const { SAVE_VERSION } = await import('../src/sim/state.js');
   const s = createState(1, 'bergpass', 'normal', 'campaign');
-  s.buildings.push(makeBuilding(s, 'depot', 1, 1), makeBuilding(s, 'depot', 2, 1),
-    makeBuilding(s, 'depot', 3, 1), makeBuilding(s, 'depot', 4, 1), makeBuilding(s, 'cableway', 5, 1));
-  s.saveVersion = 27;
-  assert.equal(s.challenge.broken, false);
-  const restored = migrate(s);
+  const cable = { ...makeBuilding(s, 'depot', 5, 1), type: 'cableway', invested: 140 };
+  s.buildings.push(makeBuilding(s, 'depot', 1, 1), cable);
+  s.ways = { [`1-${cable.id}`]: 2 };
+  s.kits = { cableway: 1, depot: 1 };
+  s.carriers.push({ id: 99, good: 'bolts', to: 1, pts: [0, 0, 1, 0], len: 1, d: 0, cableSegments: [0] });
+  s.saveVersion = 35;
+  const gold = s.gold;
+  const restored = migrate(JSON.parse(JSON.stringify(s)));
   assert.equal(restored.saveVersion, SAVE_VERSION);
-  assert.equal(restored.challenge.broken, true);
-  assert.equal(restored.buildings.filter((b) => b.type === 'cableway').length, 1);
+  assert.equal(restored.buildings.some((b) => b.type === 'cableway'), false);
+  assert.equal(restored.gold, gold + 98);
+  assert.deepEqual(restored.ways, {});
+  assert.deepEqual(restored.kits, { depot: 1 });
+  assert.equal(restored.carriers[0].cableSegments, undefined);
 });
 
 test('a real delivery consumes additional tokens at both ends of a steep link', async () => {

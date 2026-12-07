@@ -46,17 +46,12 @@ export function challengeText(c) {
   return '';
 }
 
-/** Building types sharing a max-built limit, including map-specific alternatives. */
-function matchesLimit(c, type) {
-  return c.type === type || (c.additionalTypes ?? []).includes(type);
-}
-
 /** Current value that the limit counts (depots, highest tier, towers). */
 export function challengeValue(state, c) {
   if (!c) return 0;
   if (c.kind === 'maxBuilt') {
     let n = 0;
-    for (const b of state.buildings) if (matchesLimit(c, b.type)) n++;
+    for (const b of state.buildings) if (b.type === c.type) n++;
     return n;
   }
   if (c.kind === 'maxTier') {
@@ -135,7 +130,7 @@ export function wouldBreak(state, action) {
   if (!c || state.challenge?.broken) return false;
   const now = challengeValue(state, c);
   if (action.type === 'build') {
-    if (c.kind === 'maxBuilt' && matchesLimit(c, action.building)) return now + 1 > c.n;
+    if (c.kind === 'maxBuilt' && c.type === action.building) return now + 1 > c.n;
     if (c.kind === 'maxTowers' && CONFIG.buildings[action.building]?.tower) return now + 1 > c.n;
   }
   if (action.type === 'upgradeTower' && c.kind === 'maxTier') return action.tier > c.n;
@@ -150,7 +145,7 @@ export function wouldBreak(state, action) {
 export function buildLimit(state, type) {
   const c = challengeOf(state);
   if (!c || state.challenge?.broken) return null;
-  const counts = (c.kind === 'maxBuilt' && matchesLimit(c, type)) || (c.kind === 'maxTowers' && !!CONFIG.buildings[type]?.tower);
+  const counts = (c.kind === 'maxBuilt' && c.type === type) || (c.kind === 'maxTowers' && !!CONFIG.buildings[type]?.tower);
   if (!counts) return null;
   const value = challengeValue(state, c);
   return { value, n: c.n, full: value >= c.n };

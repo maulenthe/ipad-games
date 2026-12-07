@@ -7,8 +7,23 @@ import { CONFIG } from '../config.js';
 import { ensureStats } from './stats.js';
 import { stepLearn } from './learn.js';
 import { stepChallenge } from './challenge.js';
+import { dropWays } from './ways.js';
 
 const STEPS = {
+  // v35 -> v36: the Seilbahn is gone (Gesellschafter 07.12.). A cableway is torn down like a demolish (70 % back), its
+  // locks and ways go with it; an unused Seilbahn kit is dropped.
+  35: (s) => {
+    for (const b of (s.buildings ?? []).filter((x) => x.type === 'cableway')) {
+      s.gold += Math.floor((b.invested ?? 140) * CONFIG.economy.refundRate);
+      s.buildings.splice(s.buildings.indexOf(b), 1);
+      if (s.locks?.length) s.locks = s.locks.filter((k) => !k.split('-').includes(String(b.id)));
+      dropWays(s, b.id);
+      s.netRev = (s.netRev ?? 0) + 1;
+    }
+    for (const k of s.carriers ?? []) delete k.cableSegments;
+    if (s.kits) delete s.kits.cableway;
+    return s;
+  },
   // v34 -> v35: the Kommandant is gone (Gesellschafter 07.12.). A running match drops its talents.
   34: (s) => { delete s.talents; return s; },
   // v32 -> v33: SLC-019 endless milestones. Old matches have none taken and none open.

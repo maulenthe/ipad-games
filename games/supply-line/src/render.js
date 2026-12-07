@@ -418,7 +418,6 @@ function drawShape(ctx, type, x, y, s, b, time, aim) {
       ctx.fill();
       break;
     }
-    case 'cableway':
     case 'depot': {
       // ART I1/I3: a brass ring with a lamp (nodeview.js); drawBuildings sets nodeNow per building, an icon is lit
       const look = b ? nodeNow : ICON_NODE;

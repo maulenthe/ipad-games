@@ -1,5 +1,5 @@
-// POLISH 5 „Gleiches sieht gleich aus“ (QA 04.–05.12.): depot, service hall and cableway differ by their outline,
-// a cableway link is a cable (not a road), and chains A and B differ in lightness.
+// POLISH 5 „Gleiches sieht gleich aus“ (QA 04.–05.12.): depot and service hall differ by their outline, and chains
+// A and B differ in lightness. (The Seilbahn is gone, Gesellschafter 07.12.)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { nodeOutline, RING_NODES } from '../src/nodeview.js';
@@ -13,29 +13,17 @@ function lightness(hex) {
   return Y > 0.008856 ? 116 * Math.cbrt(Y) - 16 : 903.3 * Y;
 }
 
-test('Depot, Wartungshalle und Seilbahn haben je einen eigenen Umriss', () => {
+test('Depot und Wartungshalle haben je einen eigenen Umriss', () => {
   assert.equal(nodeOutline('depot'), 'ring');
   assert.equal(nodeOutline('servicehall'), 'cog');
-  assert.equal(nodeOutline('cableway'), 'cable');
   assert.equal(nodeOutline('sawmill'), null);
-  const outlines = ['depot', 'servicehall', 'cableway'].map(nodeOutline);
-  assert.equal(new Set(outlines).size, 3);
   for (const t of RING_NODES) assert.ok(nodeOutline(t), t);
 });
 
-test('Zahnkranz und Seil bleiben im Feld', () => {
+test('Der Zahnkranz bleibt im Feld', () => {
   const N = THEME.role.node;
   assert.ok(N.r + N.toothOut <= 0.45, 'Zähne enden vor dem Feldrand');
   assert.ok(N.teeth >= 8);
-  assert.ok(N.r + N.pulleyR <= 0.5, 'Rollen bleiben im Feld');
-});
-
-test('Seil-Werte: Masten nicht am Ring, Gondel kleiner als eine Lore', () => {
-  const C = CONFIG.ways.cable;
-  assert.ok(C.end >= THEME.role.node.r, 'kein Mast im Ring');
-  assert.ok(C.mast >= 1.5);
-  assert.ok(C.gondola.w < 0.4 && C.gondola.h < 0.28);
-  assert.ok(C.overPath > 0.3, 'das Seil hängt in der Luft: über dem Pfad heller als ein Weg');
 });
 
 test('Kette A und B unterscheiden sich in der Helligkeit (ΔL* ≥ 15), B bleibt ≥ 55', () => {

@@ -65,9 +65,9 @@ export function makeBuilding(state, type, col, row) {
 
 /** Whether a building type is available (some need a research node first). */
 /** Does this match offer the building at all? A campaign map hides buildings of its missing research. */
-/** Bound to other maps? A kit with `kitAnywhere` brings the building along while one is left (Lieferungen II/III). */
+/** Bound to other maps? */
 function offMap(state, type, d) {
-  return d.maps && !d.maps.includes(state.mapId) && !(d.kitAnywhere && state.kits?.[type] > 0);
+  return d.maps && !d.maps.includes(state.mapId);
 }
 
 export function isAvailable(state, type) {

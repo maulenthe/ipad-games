@@ -1214,7 +1214,7 @@ function depotModel(b, online) {
   const offered = next && (next.afterWave != null || freeEndlessHq || techAllowed(state, next.tech));
   const endlessLocked = next?.afterWave != null && state.wave - waveCount(state) < next.afterWave;
   return depotView({
-    kind: b.outpost ? 'outpost' : b.type === 'cableway' ? 'cableway' : kindOf(b.type) === 'hq' ? 'hq' : 'depot', // SL-056: own tip for the Vorposten; QA 04.12.: cableway has no upgrade
+    kind: b.outpost ? 'outpost' : kindOf(b.type) === 'hq' ? 'hq' : 'depot', // SL-056: own tip for the Vorposten
     level: b.level ?? 1,
     stages,
     load: online ? b.load : null,

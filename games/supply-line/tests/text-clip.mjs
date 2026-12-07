@@ -1,5 +1,5 @@
 // POLISH 3 „Wellen-Vorschau abgeschnitten“ (QA 04.12.): prints every text that runs out of its box (scrollWidth >
-// clientWidth + 1) in the open wave preview (Hafenfestung W10) and in the cableway panel (Bergpass), German and English.
+// clientWidth + 1) in the open wave preview (Hafenfestung W10, Bergpass W13), German and English.
 // node games/supply-line/tests/text-clip.mjs   (SHOT=dir: one picture per case)
 import { startServer } from '../../../scripts/serve.mjs';
 import { serialize } from '../src/sim/save-format.js';
@@ -7,11 +7,9 @@ import { playBot, LAB_K } from './helpers.js';
 import { ALL_H } from './bots-hafen.js';
 
 const hafen = playBot(ALL_H, { mapId: 'hafenfestung', rules: 'campaign', spend: true, untilWave: 9 });
-const berg = playBot([...LAB_K.slice(0, 40), ['cableway', 11, 13], ...LAB_K.slice(40)], { mapId: 'bergpass', rules: 'campaign', spend: true, untilWave: 13 });
-const cable = berg.buildings.find((b) => b.type === 'cableway');
+const berg = playBot(LAB_K, { mapId: 'bergpass', rules: 'campaign', spend: true, untilWave: 13 });
 const cases = [
   { id: 'hafen-preview', save: serialize(hafen), open: async (p) => { await p.evaluate(() => document.querySelector('.preview-mini')?.click()); } },
-  { id: 'berg-cableway', save: serialize(berg), open: async (p) => { await p.evaluate((id) => window.__game.select(id), cable?.id); } },
   { id: 'berg-preview', save: serialize(berg), open: async (p) => { await p.evaluate(() => document.querySelector('.preview-mini')?.click()); } },
 ];
 

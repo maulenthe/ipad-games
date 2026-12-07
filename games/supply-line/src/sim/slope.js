@@ -1,6 +1,6 @@
 // Distance along a carrier polyline after spending a budget of flat-ground travel.
 // Rectangles use tile coordinates [column, row, width, height]. Overlaps do not stack.
-export function advanceOnSlopes(points, start, travel, slopes, speedFactor, cableSegments = []) {
+export function advanceOnSlopes(points, start, travel, slopes, speedFactor) {
   if (!(travel > 0) || !(speedFactor > 0)) return start;
   let offset = 0;
   let remaining = travel;
@@ -27,7 +27,7 @@ export function advanceOnSlopes(points, start, travel, slopes, speedFactor, cabl
       if (b <= a) continue;
       const mid = (a + b) / 2;
       const px = x + dx * mid, py = y + dy * mid;
-      const steep = !cableSegments.includes(i / 2 - 1) && slopes.some(([col, row, width, height]) => px >= col && px < col + width && py >= row && py < row + height);
+      const steep = slopes.some(([col, row, width, height]) => px >= col && px < col + width && py >= row && py < row + height);
       const factor = steep ? speedFactor : 1;
       const distance = (b - a) * length;
       const cost = distance / factor;
@@ -40,7 +40,7 @@ export function advanceOnSlopes(points, start, travel, slopes, speedFactor, cabl
 }
 
 /** Cost in tokens at each depot when a delivery crosses a steep field.
- * A cableway bypasses the slope on its own links. No stored state is changed.
+ * No stored state is changed.
  */
 export function slopeRouteCosts(source, depots, destination, slopes, factor, use = 1) {
   const costs = depots.map(() => use);
@@ -48,7 +48,6 @@ export function slopeRouteCosts(source, depots, destination, slopes, factor, use
   const points = [source, ...depots, destination];
   for (let i = 1; i < points.length; i++) {
     const a = points[i - 1], b = points[i];
-    if (a.type === 'cableway' || b.type === 'cableway') continue;
     const length = Math.hypot(b.x - a.x, b.y - a.y);
     if (!length) continue;
     const advanced = advanceOnSlopes([a.x, a.y, b.x, b.y], 0, length, slopes, factor);

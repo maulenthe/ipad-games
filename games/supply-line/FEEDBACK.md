@@ -16,7 +16,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
   - **D. Optik: großer liebevoller Neu-Schliff.** „Ich finde es noch sehr hässlich. Auch das Aufbauen hat kaum Effekt.“ Viel schöner, mit Details, dazu klare, übersichtliche Anzeigen. Skill `frontend-design` nutzen.
   - **E. Ausbauen:** Ausbaupfade für alle Gebäude (viele Stufen, klare Logik, Abzweigungen), Forschung (Ebenen, Weiche, Baum), Turm-Ausbau, Veteranen, Netz-Gegner, Endlos II, Rekorde, Signalturm/Wartungshalle, Wege wachsen, Karten mit eigenem Gesicht (Kapitel II: „Maps lame und zu ähnlich wie Kapitel 1“).
   - **F. Sichtbarer:** Feldzug-Karte, Feindlicher Tross, Boden-/Luft-Gegner, Touch-Bedienung, geführte erste Partie, Rest 3× (kannte er nicht). Tempo springt auf 1×, wenn die Baupause beginnt (wegen Gold-Countdown).
-  - Stand (SL-Lead, 08.12.): A Kommandant raus → v0.236.0 (Bot-Tests liefen schon ohne Talente, Karten unverändert grün).
+  - Stand (SL-Lead, 08.12.): A Kommandant raus → v0.236.0 (Bot-Tests liefen schon ohne Talente, Karten unverändert grün). Seilbahn raus → v0.237.0 (Bergpass und Gletscher ohne Seilbahn, Bot-Tests grün).
 
 > **Oberster Auftrag (Gesellschafter über CEO, 07.12., 21:30):** „SL 1.1: Tiefe“ (SOFORT, direkt darunter). Die Ernte endet damit. Erst den laufenden Auftrag „Keine Welle ohne Wahl“ und den QA-Fehler Frostsee sauber abschließen, dann „SL 1.1: Tiefe“ in der Reihenfolge der Punkte. Neue Systeme sind dafür wieder erlaubt.
 

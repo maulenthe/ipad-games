@@ -104,7 +104,7 @@ export const EN = {
       doneNote: 'Top level',
       depot: {
         loadLabel: 'Load', loadWords: { ok: 'free', busy: 'tight', full: 'full' },
-        fullTip: { depot: 'Upgrade this depot or build a depot next to it.', hq: 'Upgrade the HQ or build a depot next to it.', outpost: 'Upgrade the outpost or build a depot next to it.', cableway: 'The cableway carries only 2 deliveries per second. Supply some of the towers through a depot.' },
+        fullTip: { depot: 'Upgrade this depot or build a depot next to it.', hq: 'Upgrade the HQ or build a depot next to it.', outpost: 'Upgrade the outpost or build a depot next to it.' },
         pathName: 'Network', radiusLabel: 'Network radius', radiusUnit: 'tiles', throughputLabel: 'Throughput', throughputUnit: 'goods/s',
       },
       factory: { details: { closed: 'Details: recipe and cycle ▾', open: 'Close details ▴' }, recipeLabel: 'Recipe' },
@@ -112,7 +112,6 @@ export const EN = {
     buildings: {
       hq: { name: 'Headquarters', outpost: { name: 'Outpost', plate: 'O' } },
       depot: { name: 'Depot', short: 'Depot', hint: 'Extends the network by 3 tiles' },
-      cableway: { name: 'Cableway', short: 'Cableway', hint: '7 tiles of reach, 2 deliveries per second; bypasses slopes' },
       saline: { name: 'Saltworks', short: 'Saltworks', hint: 'By water. 1 salt per 3 s' },
       acidworks: { name: 'Acid works', short: 'Acid works', hint: '1 salt + 1 coal → 4 acid' },
       acidSprayer: { name: 'Acid sprayer', short: 'Acid', hint: '1 acid per 4 bursts. Area damage over time; weak against armour', paths: [
@@ -290,7 +289,7 @@ export const EN = {
       kupferschlucht: { name: 'Research file', plan: 'One switch works from wave 1, even without a lab.' },
       rostfluss: { name: 'Wood chain', plan: 'Sawmill and workshop cost nothing. More gold for towers.' },
       eisenkessel: { name: 'Smelter kit', plan: 'The iron chain for mortars stands earlier.' },
-      bergpass: { name: 'Cableway kit', plan: 'A cableway reaches 7 tiles, even without a mountain. It carries only 2 deliveries per second.' },
+      bergpass: { name: 'Pass crew', plan: 'Depot and ore mine cost nothing. You reach the ore beyond slope or narrows sooner.' },
       salzkueste: { name: 'Coastal battery', plan: 'A loaded mortar stands from wave 1. You build the iron chain after it.' },
       ausgeschoepft: { name: 'Mining crew', plan: 'Two mines cost nothing. You open the far ore earlier.' },
       vorposten: { name: 'Field camp', plan: 'Depot and crossbow cost nothing. A second front holds from wave 1.' },

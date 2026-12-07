@@ -32,7 +32,7 @@ export function depotStats(b) {
 /** Network radius of depot/HQ b in this match (stage + talent „Weites Netz“), or 0 for other buildings. */
 export function netRadius(state, b) {
   const d = depotStats(b);
-  return d ? d.radius + (b.type === 'cableway' ? 0 : talentAdd(state, 'radius')) : 0;
+  return d ? d.radius + talentAdd(state, 'radius') : 0;
 }
 
 export function getNetwork(state) {

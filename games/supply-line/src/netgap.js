@@ -14,7 +14,7 @@ import { buildCost } from './sim/talents.js';
 
 const G = () => CONFIG.netGap;
 
-/** Connected network nodes (HQ, Vorposten, depots, cableway) as { b, c, r }. */
+/** Connected network nodes (HQ, Vorposten, depots) as { b, c, r }. */
 function liveNodes(state, net) {
   const out = [];
   for (const b of state.buildings) {
