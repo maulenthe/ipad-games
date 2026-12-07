@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.216.1 – 2026-12-07 · Knöpfe bleiben frei
+- **„Zurück zum Spiel“ ist in der Forschung immer zu sehen:** Ist der Forschungsbaum höher als der Bildschirm (z. B. Hafenfestung auf 1180 × 820), bleibt der Knopf fest am unteren Rand des Fensters. Der Baum scrollt darunter durch.
+- **Der Wellen-Knopf deckt den Labor-Knopf nicht mehr:** Mit vielen Bau-Knöpfen (Bergpass) war „8 Gegner übrig · Vordersten zeigen ›“ in einer Zeile so breit, dass er über dem Labor lag. Wird es eng, stehen die beiden Teile jetzt in zwei Zeilen.
+- Deutsch und Englisch.
+
 ## v0.216.0 – 2026-12-07 · Die erste Partie ohne Stolpern
 - **Kein „Gebaut: Armbrust“ mehr:** Dein Blick ist beim neuen Gebäude, das reicht als Bestätigung. Der Platz unter der Zielleiste bleibt frei für die Meldungen, die zählen (Stern in Gefahr, Front bricht). Nur ein neuer Verbund meldet sich weiter mit seinem Bonus.
 - **„Überspringen“ fragt einmal nach:** Im Tutorial heißt der Knopf nach dem ersten Tippen „Wirklich? Nochmal tippen“. Erst der zweite Tipp innerhalb von 3 Sekunden beendet das Tutorial. Ein versehentlicher Tipp lässt dich nicht mehr ohne Aufgabe vor der Karte stehen.

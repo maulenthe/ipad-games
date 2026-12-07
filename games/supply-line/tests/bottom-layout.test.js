@@ -41,3 +41,15 @@ test('style.css limits preview and build hint, the fallback fits 1180 px', () =>
   assert.ok(fallback > 0 && fallback <= bottomRoom(tabs, waveRight, CONFIG.preview.tabsGap).preview);
   assert.match(css, /max-width: var\(--hint-max, \d+px\)/);
 });
+
+// QA 04.12. (Bergpass, English, 1180 × 820, measured v0.216.0): running wave button 852–1166, build bar 272–909.
+test('the running wave button stacks when it meets the build bar', async () => {
+  const { waveMeetsBar } = await import('../src/dodge.js');
+  const bar = { left: 272, right: 909, top: 708, bottom: 808 };
+  assert.equal(waveMeetsBar({ left: 852, right: 1166, top: 760, bottom: 808 }, bar, 12), true);
+  assert.equal(waveMeetsBar({ left: 960, right: 1166, top: 745, bottom: 808 }, bar, 12), false);
+  assert.equal(waveMeetsBar({ left: 915, right: 1166, top: 760, bottom: 808 }, bar, 12), true, 'closer than the gap');
+  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  assert.match(ui, /btn\.classList\.add\('stack'\)/);
+  assert.match(readFileSync(new URL('../style.css', import.meta.url), 'utf8'), /\.wave-btn\.running\.stack \{ flex-direction: column;/);
+});

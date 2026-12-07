@@ -52,3 +52,11 @@ export function toastFitsAbove(toastH, panelTop, top, gap) {
 export function bottomRoom(tabs, rightEdge, gap) {
   return { preview: Math.max(0, Math.floor(rightEdge - (tabs.x + tabs.w) - gap)), hint: Math.floor(tabs.w) };
 }
+
+/**
+ * QA 04.12. (Bergpass, 6 build buttons): does the wave button a (screen rect) meet the build bar b or come closer than
+ * `gap` px from the right? Both stand on the bottom edge, so a vertical overlap and the horizontal gap decide.
+ */
+export function waveMeetsBar(a, b, gap) {
+  return a.top < b.bottom && b.top < a.bottom && a.left < b.right + gap && b.left < a.right;
+}

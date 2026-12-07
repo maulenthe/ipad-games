@@ -4,7 +4,7 @@ import { scorePreview } from './sim/score.js';
 // DOM HUD + menus. Large touch targets, German texts.
 import { GAME, CONFIG } from './config.js';
 import { keyParts } from './tutorial.js';
-import { toastFitsAbove, bottomRoom } from './dodge.js';
+import { toastFitsAbove, bottomRoom, waveMeetsBar } from './dodge.js';
 import { createMsgQueue, offerMsg, pumpMsg, holdMsg, clearMsgs, dropMsgs } from './msgqueue.js';
 import { drawBuildingShape, drawEnemyShape, drawMapPlan, drawEmblem } from './render.js';
 import { chainsOf, stripCss, TOWER_OF_CHAIN } from './hallview.js';
@@ -885,6 +885,19 @@ export function createUI(root, handlers) {
   let lastLimKey = '';
   let lastPrices = null; // v1.1: build prices of the match (talents), same object while the match runs
   const buildBar = el('div', { class: 'build-bar' });
+  // QA 04.12. (Bergpass, 6 build buttons, English): the one-row running wave button („8 enemies left · Show the lead
+  // enemy ›“) reached over the „Lab“ button. When it would meet the build bar, its two parts stand in two lines.
+  let lastWaveShape = '';
+  function stackWave() {
+    const btn = root.querySelector('.wave-btn');
+    if (!btn) return;
+    btn.classList.remove('stack');
+    if (!btn.classList.contains('running')) return;
+    const a = btn.getBoundingClientRect();
+    const b = buildBar.getBoundingClientRect();
+    if (b.width > 0 && waveMeetsBar(a, b, CONFIG.camera.freeMargin)) btn.classList.add('stack');
+  }
+  if (typeof ResizeObserver === 'function') new ResizeObserver(() => stackWave()).observe(buildBar);
   const tabsRow = el('div', { class: 'build-tabs' });
   const tabButtons = new Map();
   let activeTab = CONFIG.buildTabs[0].id;
@@ -2751,7 +2764,8 @@ export function createUI(root, handlers) {
         el('button', { class: 'btn primary', onclick: () => { closeModal(); handlers.onPickTool('lab'); } }, t('Labor wählen'))),
       tree,
       detail,
-      el('button', { class: 'btn wide', onclick: closeModal }, t('Zurück zum Spiel')),
+      // QA 05.12. (Hafenfestung, 1180 × 820): the tree is taller than the window – the way back stays at the bottom.
+      el('button', { class: 'btn wide stick-foot', onclick: closeModal }, t('Zurück zum Spiel')),
     );
     panelClass('wide');
 
@@ -3478,6 +3492,8 @@ export function createUI(root, handlers) {
       waveBtn.classList.toggle('running', pct >= 0);
       waveBar.classList.toggle('hidden', pct < 0);
       if (pct >= 0) waveFill.style.width = `${pct}%`;
+      const shape = `${title}|${sub}|${pct >= 0}`;
+      if (shape !== lastWaveShape) { lastWaveShape = shape; stackWave(); }
     },
   };
 }
