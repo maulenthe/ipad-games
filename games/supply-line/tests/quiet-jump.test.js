@@ -16,9 +16,10 @@ test('a factory that changes no life answers with its production', () => {
 });
 
 test('without a production change the dry share answers', () => {
-  assert.equal(quietJump(base, { ...base, lost: 6 }).text, '−6 % leer');
-  assert.equal(quietJump(base, { ...base, ok: true, lost: null }).text, '−12 % leer');
-  assert.equal(quietJump(base, { ...base, lost: 15 }).text, '+3 % leer');
+  // POLISH 4 (QA 07.12.): in words – better or worse is clear without a sign.
+  assert.equal(quietJump(base, { ...base, lost: 6 }).text, 'Bolzen 6 % seltener leer');
+  assert.equal(quietJump(base, { ...base, ok: true, lost: null }).text, 'Bolzen 12 % seltener leer');
+  assert.equal(quietJump(base, { ...base, lost: 15 }).text, 'Bolzen 3 % öfter leer');
   assert.equal(quietJump(base, { ...base }), null, 'nothing changed – no pop');
   assert.equal(quietJump({ ...base, ok: true }, { ...base, ok: true }), null);
 });

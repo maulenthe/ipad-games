@@ -59,7 +59,7 @@ export function jumpNoise(prev, next) {
 /**
  * QA-Spaß 07.12. („Bauten, die nur Bolzen ändern, bekommen nie eine Antwort“): the lives stay the same – the pop names
  * the size that changed, in grey (level 'info'). First the production of the good the wave needs most („Bolzen
- * +60/min“), else the dry share („−6 % leer“). null when nothing measurable changed.
+ * +60/min“), else the dry share in words („Bolzen 6 % seltener leer“). null when nothing measurable changed.
  */
 export function quietJump(prev, next) {
   const needs = next.needs ?? prev.needs ?? {};
@@ -74,7 +74,9 @@ export function quietJump(prev, next) {
   const p = dryOf(prev);
   const n = dryOf(next);
   if (p == null || n == null || Math.abs(p - n) < 1) return null;
-  return { saved: 0, text: n < p ? t('−{n} % leer', { n: p - n }) : t('+{n} % leer', { n: n - p }), sub: null, level: 'info' };
+  // POLISH 4 (QA 07.12., „Ist +6 % gut oder schlecht?“): in words, with the good – „Bolzen 6 % seltener leer“.
+  const what = (main && CONFIG.goods[main]?.name) ?? t('Türme');
+  return { saved: 0, text: n < p ? t('{good} {n} % seltener leer', { good: what, n: p - n }) : t('{good} {n} % öfter leer', { good: what, n: n - p }), sub: null, level: 'info' };
 }
 
 /** A pop at tile spot { x, y } (or null: only the preview badge) from real time `now` (seconds). */

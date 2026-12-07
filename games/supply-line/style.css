@@ -1024,7 +1024,7 @@ textarea {
   background: var(--panel); box-shadow: 0 -12px 14px -6px var(--panel);
 }
 /* Clean-Pass (Art 2026-12-03): every end button one line and the same height; the main button is wider. */
-.end-buttons .btn { flex: 1; height: 56px; white-space: nowrap; font-size: 17px; }
+.end-buttons .btn { flex: 1 0 auto; height: 56px; white-space: nowrap; font-size: 17px; padding: 0 18px; } /* POLISH 4 (QA 07.12.): never narrower than its text */
 .end-buttons .btn.primary { flex: 1.6; }
 .end-buttons .btn.next-map { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: 0 18px 0 8px; }
 .next-map .next-pic { flex: none; border-radius: 6px; }

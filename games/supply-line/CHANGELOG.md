@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.226.1 – 2026-12-07 · Worte statt Vorzeichen
+- **Graue Antwort in Worten:** Statt „+6 % leer“ steht jetzt „Bolzen 6 % öfter leer“ oder „Bolzen 6 % seltener leer“.
+- **Endfenster:** „Zum Hauptmenü“ und „Karte ansehen“ stoßen nicht mehr an den Knopfrand.
+
 ## v0.226.0 – 2026-12-07 · Die Säure kommt ins Spiel
 - **Salzküste: Kette B ist dabei.** Eisen und Granaten bringst du von den Karten davor mit. Für die Säure fehlt nur noch ⚗ Kette E (40 FP) – sie kommt jetzt um Welle 5, nicht erst nach Welle 11. So hast du vor der Wand in Welle 10 eine echte Wahl: Säurekette jetzt oder mehr Armbrüste.
 - **Die Lernkarte sagt, was zuerst kommt:** „Neu: Salz und Säure“ zeigt die Zeile „Zuerst ⚗ Forschung: Kette E (40 FP)“. Der Knopf Forschung leuchtet, bis Kette E erforscht ist.

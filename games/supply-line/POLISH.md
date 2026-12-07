@@ -8,8 +8,6 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ### 4. Ende-Bühne, Feldzug, Endlos
 - [ ] (QA, 07.12.) **Sieg-Fenster zeigt eine alte Warnung:** „★ Leben-Stern in Gefahr: Du darfst noch 2 ♥ verlieren.“ steht über „Sieg!“ (Kohlental Normal W14, 17 ♥). – Warnungen beim Ende der Partie löschen. – SL-Lead 07.12. (v0.224.0): nicht nachgestellt (Kohlental W14, Stern in der letzten Welle verloren: kein Toast über „Sieg!“; `openEnd` löscht alle Meldungen, `watchLivesStar` schweigt nach dem Ende). QA bitte mit Spielstand erneut prüfen. – QA 07.12. 14:30: Salzküste W17 Sieg mit 15 ♥ (Stern knapp gehalten): kein Toast über „Sieg!“.
-- [ ] (QA, 07.12.) **Grauer Pop nach Turm-Ausbau „+6 % leer“ / „−1 % leer“** (Salzküste W8–W11): Ist „+6 %“ gut oder schlecht? Das Fenster daneben sagt „Wirkung +67 %“. – In Worten („Bolzen öfter leer“) oder beim Turm-Ausbau die Wirkung zeigen.
-- [ ] (QA, 07.12.) **Endfenster: „Zum Hauptmenü“ stößt an den Knopfrand** (Sieg Salzküste, 1180 × 820, Deutsch); „Karte ansehen“ ebenso knapp. – Knöpfe gleich breit nach dem längsten Text oder zweizeilig.
 
 ### 5. Optik
 - [ ] (QA, 04.–05.12.) **Gleiches sieht gleich aus:** Wartungshalle ≈ Depot, Seilbahn ≈ Depot (kein Seil), Kettenfarben A und B bei Zoom 0,75–1. – Eigene Zeichen (Gondel, Seil), mehr Abstand in `THEME.chain`.
@@ -18,6 +16,7 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 - [ ] (QA/Art F, 04.12.) **Effekt-Details:** Leuchtturm-Kegel über den Kartenrand (Clip auf die Welt); Bogenarme schnappen 60 ms, Zündflamme am Flammenwerfer, Säure-Lache, Boss-Auge erlischt zuletzt.
 
 ## Erledigt in der Ernte (06.12., v0.211.3)
+- [x] POLISH 4 (v0.226.1): grauer Pop in Worten („Bolzen 6 % seltener leer“, `quietJump`); Endfenster-Knöpfe nie schmaler als ihr Text (`flex: 1 0 auto`, 18 px Rand; Salzküste Sieg Deutsch und Englisch ≥ 2 px Luft).
 - [x] POLISH 5 Modellplatte (v0.225.0): Plakette pro Bild gezeichnet, Schrift ≥ 11 px (`drawPlate`, `plateGrow` in `boardview.js`); Tisch `#1e160f` mit Maserung (L* 8 → Abstand 5); Gletscher `#2b3d52` (L* 25 ≤ Pfad), Fließbögen 3 + 2 px; Sägewerk-Lichtung und leere Wälder mit Stümpfen (`clearingOf`/`clearingKey`/`drawStumps` in `fieldart.js`, Gelände-Cache-Schlüssel in `render.js`).
 - [x] POLISH 5 „+2 ♥“ auf „Stufe I“ (v0.224.1): Pop nach Turm-Ausbau `stageLift` 0,7 Felder höher, Meldung „Ausgebaut“ entfällt.
 - [x] POLISH 5 Front-Namen (v0.224.0): „Nordfront“/„Südfront“ mindestens 11 px (`gateSign.labelPx`); Winkel unter Zoom 1 mit ART N erledigt.
