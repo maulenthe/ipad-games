@@ -6,6 +6,9 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-08) Wellen-Vorschau mit drei Front-Spalten (Hafenfestung W14, v0.235.0, 1180 × 820, Deutsch): „Schildträger“ läuft unter „×20“ und das Zeichen „MEHR“, „Panzerkäfer“ stößt an „×5“ – Namen-Spalte breiter oder Name zweizeilig, Zahl rechtsbündig mit 6 px Abstand.
+- [ ] (QA, 2026-12-08) Bau-Knopf „✓ Bauen ★ verlieren 90“ (Mörser, Hafenfestung W13, v0.235.0) sagt nicht, welcher Stern fällt – „★ Herausforderung weg“ oder die Regel in einem Wort nennen.
+
 - [ ] (QA, 2026-12-07) Vorschau rechnet nach einem Bau bis zu 4 s nach; so lange steht noch „Dein Gold kann die Niederlage verhindern“, auch bei 19 Gold (Frostsee W7, v0.231.1) – Gold-Zeile sofort ausblenden und „rechnet …“ zeigen.
 - [ ] (QA, 2026-12-07) Prognose Frostsee W12 „9 von 17 ♥ bleiben“, tatsächlich 13 ♥ (v0.232.0, Bot-Stand `FLAK_F` bis W11, ohne Bau) – Abweichung 4 ♥ prüfen, sonst traut man der Zahl nicht.
 - [ ] (QA, 2026-12-07) Salzküste: Tipp „Kette B ist frei. Erz liegt südlich …“ steht in den Bauphasen vor W6, W8 und W9 wieder über der Karte (v0.232.0) – nach einmal Lesen oder nach einer Welle nicht mehr zeigen.
