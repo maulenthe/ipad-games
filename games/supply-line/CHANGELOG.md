@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.261.0 – 2026-12-08 · Eisgang: Das Eis bricht sichtbar
+- **Du siehst auf der Karte, dass das Eis bricht:** Nach Welle 5 bekommt das Eis feine, lange Risse. Nach Welle 6 werden sie breit und dunkel, darunter sieht man das Wasser. Nach Welle 7 ist der Fluss offen.
+- So weißt du zwei Bauphasen vorher, welche Wege über das Eis verschwinden, und baust rechtzeitig zur Brücke.
+- **Der Weg zurück nennt den Stern auch in der Warnzeile:** „Brücken-Weg kostet ★ · oder aufgeben ›“. Vorher war der Hinweis am Ende der ersten Zeile abgeschnitten.
+
 ## v0.260.1 – 2026-12-08 · Eisgang: Der Weg zurück nennt den Stern
 - **Kein stiller Sternverlust mehr:** Ist dein Depot-Limit für den dritten Stern voll, sagt jetzt jeder Hinweis zum Weg zurück, was er kostet. Die Zeile oben zeigt „Weg kostet ★“, die Geister-Depots zeigen „kostet ★“, und das Panel sagt „Mehr Depots kosten den dritten Stern.“
 - Das Fenster „Das Eis ist gebrochen“ zeigt es auf beiden Seiten: beim Brücken-Weg „★ verfehlt: Höchstens 14 Depots“, beim Aufgeben „★ bleibt“.

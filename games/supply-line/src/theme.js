@@ -95,7 +95,10 @@ const WINTER_ART = {
   ice: { crack: 'rgba(138,150,163,0.4)', crackLight: 'rgba(223,230,238,0.15)', snow: 'rgba(58,68,82,0.5)', snowShare: 0.1,
     gloss: 'rgba(223,230,238,0.06)', glossW: 0.3,
     // QA-Spaß 05.12.: map 12 before the thaw – pale ice (tint over the dark ice) with darker cracks (it will break)
-    pale: { fill: '#b9d2e3', alpha: 0.3, crack: 'rgba(19,42,51,0.75)' } },
+    pale: { fill: '#b9d2e3', alpha: 0.3, crack: 'rgba(19,42,51,0.75)' },
+    // QA-Spaß 08.12. (map 12): the ice cracks in the build phases before the thaw (sim/thaw.js crackStage). Per stage:
+    // extra cracks per 3 × 3 block, dark line width (tiles), light edge (px). Stage 2 cracks show the open water.
+    stages: [{ extra: 1, width: 0.04, edge: 1 }, { extra: 2, width: 0.11, edge: 1.5 }] },
   // Map 12 „Eisgang“ after the thaw: open water (the colour of the ice hole) with drifting floes (share of the tiles);
   // before it, every link over the ice: a pale dashed line with a crack mark (screen px).
   open: { water: '#132a33', floe: '#c9d3dd', floeA: 0.75, floes: 0.3 },

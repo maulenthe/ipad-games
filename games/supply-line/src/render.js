@@ -12,6 +12,7 @@ import { noteFactoryStates, drawPrioState, drawPrioRide, drawFrost, frostOf } fr
 import { drawHall, hallFeature, hallKind, chainsOf, drawChainDot, CHAIN_OF_TOWER, HALL_SPOTS, rawKind, drawRawPlate, liftL } from './hallview.js';
 import { drawWayLines } from './wayview.js';
 import { drawIceLinks } from './thawview.js';
+import { crackStage } from './sim/thaw.js';
 import { drawAirway } from './airview.js';
 import { noteBosses, drawBossGround, drawBossSteam } from './bossview.js';
 import { drawScenery, sceneryCover, createWindows } from './sceneryview.js';
@@ -1490,7 +1491,7 @@ function drawBridge(g, map, col, r, T) {
  * shows only what the player can work (Lesbarkeit 2026-12-01: Kohlental showed 4 grey fields without use).
  * clear: { cut, bare } tile sets of the wood without trees (clearingOf: under a sawmill, worked-out field).
  */
-export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), open = false, clear = null, hidden = null) {
+export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), open = false, clear = null, hidden = null, cracks = 0) {
   const W = map.cols * T;
   const H = map.rows * T;
   const c = document.createElement('canvas');
@@ -1607,7 +1608,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
   for (let r = 0; r <= map.rows; r++) { g.moveTo(0, r * T); g.lineTo(W, r * T); }
   g.stroke();
   drawBiomeStatic(g, map, T); // ART B2: beach, quay, lighthouse / ridge, fences, peak
-  if (winter) drawWinterStatic(g, map, T, biome.ground, open, { landColour, waterColour }); // ART B3.2 + B6.1: ice, soft snow shore
+  if (winter) drawWinterStatic(g, map, T, biome.ground, open, { landColour, waterColour }, cracks); // ART B3.2 + B6.1: ice, soft snow shore
 
   // Paths: every drawn polyline once (a branch ends at its junction), piers over water get posts.
   const line = (pts, w, color, dash) => {
@@ -1849,7 +1850,7 @@ export function createRenderer(canvas) {
   let terrainMap = null; // map id + unused fields of the cached terrain layer
   let terrainState = null;
   let terrainMapId = null;
-  let terrainThaw = false;
+  let terrainThaw = 0;
   let terrainClear = 0;
   let terrainClearing = null;
   let terrainHidden = null; // ART P3: scenery pieces under a building (indices)
@@ -3458,14 +3459,16 @@ export function createRenderer(canvas) {
       coverKey = sceneryCover(map, state.buildings);
     }
     const clearNow = `${clearingKey(state.buildings, state.reserves)}|${coverKey}`; // POLISH 5: stumps under sawmills, empty woods
-    if (terrainState !== state || terrainMapId !== state.mapId || terrainThaw !== !!state.thawed || terrainClear !== clearNow) {
+    // Map 12 „Eisgang“: 0–2 the ice cracks before the thaw (crackStage), 3 the ice broke – open water.
+    const thawNow = state.thawed ? 3 : crackStage(state);
+    if (terrainState !== state || terrainMapId !== state.mapId || terrainThaw !== thawNow || terrainClear !== clearNow) {
       terrainState = state;
       terrainMapId = state.mapId;
-      terrainThaw = !!state.thawed; // map 12 „Eisgang“: the ice broke – open water
+      terrainThaw = thawNow;
       terrainClear = clearNow;
       terrainHidden = new Set(coverKey.split(',').filter(Boolean).map(Number));
       const unused = new Set(TERRAIN_NAMES.filter((name) => terrainUnused(state, name)));
-      const key = `${state.mapId}|${[...unused].join(',')}|${state.thawed ? 'open' : ''}|${clearNow}`;
+      const key = `${state.mapId}|${[...unused].join(',')}|${thawNow}|${clearNow}`;
       if (terrainMap !== key) {
         terrain = {}; terrainMap = key; terrainUnusedSet = unused;
         const fields = mapFields(map);
@@ -3483,7 +3486,7 @@ export function createRenderer(canvas) {
     cull.y0 = cam.y - cam.viewH / 2 / cam.zoom;
     cull.y1 = cam.y + cam.viewH / 2 / cam.zoom;
     const scale = TERRAIN_SCALES.find((sc) => sc >= want - 0.05) ?? TERRAIN_SCALES[TERRAIN_SCALES.length - 1];
-    terrain[scale] ??= buildTerrainLayer(map, T, scale, terrainUnusedSet, terrainThaw, terrainClearing, terrainHidden);
+    terrain[scale] ??= buildTerrainLayer(map, T, scale, terrainUnusedSet, terrainThaw === 3, terrainClearing, terrainHidden, terrainThaw % 3);
 
     // ART B5.4: the table, then the board (edge, shadow, brackets, chapter plate), then the map on it.
     const plate = plateText(state.mapId, state.rules);

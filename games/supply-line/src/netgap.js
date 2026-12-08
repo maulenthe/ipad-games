@@ -465,10 +465,11 @@ export function gapAlert(gaps, star = false) {
   const n = new Set(gaps.filter((x) => x.kind !== 'cut').flatMap((x) => x.ids)).size;
   // QA 2026-12-05 (Eisgang): buildings the thaw cut off – the line names the bank and both ways out (panel).
   if (gaps.some((x) => x.ashore)) {
-    const act = gaps.some((x) => x.ashore && x.bridge) ? t('Brücken-Weg oder aufgeben ›') : t('Depot-Weg oder aufgeben ›');
-    const text = n === 1 ? t('1 Gebäude am anderen Ufer') : t('{n} Gebäude am anderen Ufer', { n });
-    return { text: star ? `${text} · ${t('Weg kostet ★')}` : text, act, n, ashore: true };
+    // QA 2026-12-08: over the depot limit the second line names the price (the first line is cut on narrow screens).
+    const bridge = gaps.some((x) => x.ashore && x.bridge);
+    const act = star ? (bridge ? t('Brücken-Weg kostet ★ · oder aufgeben ›') : t('Depot-Weg kostet ★ · oder aufgeben ›'))
+      : bridge ? t('Brücken-Weg oder aufgeben ›') : t('Depot-Weg oder aufgeben ›');
+    return { text: n === 1 ? t('1 Gebäude am anderen Ufer') : t('{n} Gebäude am anderen Ufer', { n }), act, n, ashore: true };
   }
-  const text = n === 1 ? t('1 Gebäude ohne Weg zum HQ') : t('{n} Gebäude ohne Weg zum HQ', { n });
-  return { text: star ? `${text} · ${t('Weg kostet ★')}` : text, act: t('Depot setzen ›'), n };
+  return { text: n === 1 ? t('1 Gebäude ohne Weg zum HQ') : t('{n} Gebäude ohne Weg zum HQ', { n }), act: star ? t('Depot setzen (kostet ★) ›') : t('Depot setzen ›'), n };
 }

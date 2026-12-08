@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
+import { THEME } from '../src/theme.js';
 import { createState } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 import { buildingAt, isUnlocked } from '../src/sim/buildings.js';
@@ -10,7 +11,7 @@ import { learnBlock } from '../src/sim/learn.js';
 import { getNetwork } from '../src/sim/network.js';
 import { getMap, riverOn } from '../src/sim/map.js';
 import { checkWaveEnd } from '../src/sim/waves.js';
-import { thawAhead, iceLinks, noteThaw } from '../src/sim/thaw.js';
+import { thawAhead, iceLinks, noteThaw, crackStage } from '../src/sim/thaw.js';
 import { serialize, deserialize } from '../src/sim/save-format.js';
 import { migrate } from '../src/sim/migrate.js';
 import { SAVE_VERSION } from '../src/sim/state.js';
@@ -358,7 +359,7 @@ test('Luftweg: flyers follow the river round the knee; the flak belongs on the b
 test('a way back over the depot limit names the third star; with room it stays silent', () => {
   const { s, mine } = thawedAfterIce();
   assert.equal(gapCostsStar(s), false, 'four depots of 14: the way fits');
-  assert.doesNotMatch(gapAlert(netGaps(s)).text, /★/);
+  assert.doesNotMatch(gapAlert(netGaps(s)).act, /★/);
   const depots = () => s.buildings.filter((b) => b.type === 'depot').length;
   const map = getMap(ID);
   // Fill the limit east of the HQ (inside the knee, away from the way west).
@@ -371,7 +372,18 @@ test('a way back over the depot limit names the third star; with room it stays s
   const g = gapFor(s, mine);
   assert.match(gapText(g, true).step, /dritten Stern/);
   assert.match(gapText(g, true).label, /kostet ★/);
-  assert.match(gapAlert(netGaps(s), true).text, /Weg kostet ★/);
+  assert.match(gapAlert(netGaps(s), true).act, /Brücken-Weg kostet ★/);
   s.challenge = { broken: true, wave: 3 };
   assert.equal(gapCostsStar(s), false, 'a missed star has no price any more');
+});
+
+// QA-Spaß 08.12. (7/10): „Das Eis sieht vor und nach W7 fast gleich aus“ – the ice cracks in the two build phases before.
+test('the ice cracks before the thaw: whole until wave 4, fine after 5, broad after 6, then open water', () => {
+  const s = camp();
+  const stage = (w) => { s.wave = w; return crackStage(s); };
+  assert.deepEqual([0, 4, 5, 6, 7].map(stage), [0, 0, 1, 2, 2]);
+  s.thawed = true;
+  assert.equal(crackStage(s), 0, 'after the thaw: open water, no cracks');
+  assert.equal(crackStage(createState(1, 'frostsee', 'normal', 'campaign')), 0, 'other winter maps never crack');
+  assert.equal(CONFIG.thaw.warn, THEME.winterArt.ice.stages.length, 'one look per warning phase');
 });

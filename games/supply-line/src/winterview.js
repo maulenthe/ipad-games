@@ -12,6 +12,7 @@ import { drawShores } from './shoreview.js';
 
 const TAU = Math.PI * 2;
 const W = THEME.winterArt;
+const I_EDGE = () => W.ice.pale.fill; // light edge of a thaw crack (the pale ice)
 
 const isIce = (map, c, r) => map.terrainAt(c, r) === TERRAIN.water;
 
@@ -38,21 +39,21 @@ export function iceHoleOf(map, b, size = 1) {
  * One crack per 3 × 3 block of ice (ART B3.2): 3–4 segments, each turned ±35° from the last, 0.8–1.4 tiles long
  * in total. Returns the points in tile units (or null when the block has no ice at its chosen tile).
  */
-export function crackOf(map, c0, r0) {
-  const c = c0 + Math.floor(tileNoise(c0, r0, 21) * 3);
-  const r = r0 + Math.floor(tileNoise(c0, r0, 22) * 3);
+export function crackOf(map, c0, r0, seed = 0) {
+  const c = c0 + Math.floor(tileNoise(c0, r0, 21 + seed) * 3);
+  const r = r0 + Math.floor(tileNoise(c0, r0, 22 + seed) * 3);
   if (!isIce(map, c, r)) return null;
-  const n = 3 + (tileNoise(c0, r0, 23) < 0.5 ? 0 : 1);
-  const len = 0.8 + tileNoise(c0, r0, 24) * 0.6;
-  let a = tileNoise(c0, r0, 25) * TAU;
-  let x = c + 0.2 + tileNoise(c0, r0, 26) * 0.6;
-  let y = r + 0.2 + tileNoise(c0, r0, 27) * 0.6;
+  const n = 3 + (tileNoise(c0, r0, 23 + seed) < 0.5 ? 0 : 1);
+  const len = (0.8 + tileNoise(c0, r0, 24 + seed) * 0.6) * (seed ? 1.6 : 1); // QA 08.12.: later cracks run longer
+  let a = tileNoise(c0, r0, 25 + seed) * TAU;
+  let x = c + 0.2 + tileNoise(c0, r0, 26 + seed) * 0.6;
+  let y = r + 0.2 + tileNoise(c0, r0, 27 + seed) * 0.6;
   const pts = [[x, y]];
   for (let i = 0; i < n; i++) {
     x += Math.cos(a) * (len / n);
     y += Math.sin(a) * (len / n);
     pts.push([x, y]);
-    a += ((tileNoise(c0 + i, r0, 28) - 0.5) * 2 * 35 * Math.PI) / 180;
+    a += ((tileNoise(c0 + i, r0, 28 + seed) - 0.5) * 2 * 35 * Math.PI) / 180;
   }
   return pts;
 }
@@ -138,7 +139,7 @@ export function drawWinterTracks(g, lines, T, path) {
 }
 
 /** Ice (ART B3.2): snow drifts on the ice, a still gloss stripe, cracks with a light edge, a snow band at the shore. */
-export function drawWinterStatic(g, map, T, ground, open = false, colours = null) {
+export function drawWinterStatic(g, map, T, ground, open = false, colours = null, cracks = 0) {
   drawFences(g, map, T);
   drawLoco(g, map, T);
   if (map.slopes?.length) drawGlacier(g, map, T, ground); // map 13 „Gletscher“: the slope is a glacier
@@ -146,7 +147,7 @@ export function drawWinterStatic(g, map, T, ground, open = false, colours = null
   const ice = [];
   for (let r = 0; r < map.rows; r++) for (let c = 0; c < map.cols; c++) if (isIce(map, c, r)) ice.push(c, r);
   if (!ice.length) return;
-  if (!open) drawIce(g, map, ice, T, I);
+  if (!open) drawIce(g, map, ice, T, I, cracks);
   // ART B6.1/B6.3: soft shore with a snow band; tips cut in the colour of the ice (pale on map 12, open after the thaw).
   // B6.2 after the thaw: a river with a dark middle (open water at the banks), the floes on top.
   const iceColour = open ? W.open.water : map.thaw != null ? mixHex(THEME.biomes.winter.terrain.water[0], I.pale.fill, I.pale.alpha)
@@ -351,7 +352,7 @@ function drawFloes(g, ice, T) {
   g.globalAlpha = 1;
 }
 
-function drawIce(g, map, ice, T, I) {
+function drawIce(g, map, ice, T, I, cracks = 0) {
   g.save();
   g.beginPath();
   for (let i = 0; i < ice.length; i += 2) g.rect(ice[i] * T, ice[i + 1] * T, T, T);
@@ -403,7 +404,38 @@ function drawIce(g, map, ice, T, I) {
     }
     g.stroke();
   }
+  if (cracks > 0) drawThawCracks(g, map, T, I.stages[cracks - 1]);
   g.restore();
+}
+
+/**
+ * QA-Spaß 08.12. (map 12 „Eisgang“): the ice breaks in steps before the thaw – stage 1 fine long cracks, stage 2 broad
+ * cracks in the colour of the open water with a light edge. The player sees on the map that the ice will go.
+ */
+function drawThawCracks(g, map, T, S) {
+  const paths = [];
+  for (let r0 = 0; r0 < map.rows; r0 += 3) {
+    for (let c0 = 0; c0 < map.cols; c0 += 3) {
+      for (let k = 0; k <= S.extra; k++) {
+        const pts = crackOf(map, c0, r0, k * 10);
+        if (pts) paths.push(pts);
+      }
+    }
+  }
+  g.lineJoin = 'round';
+  g.lineCap = 'round';
+  for (const [color, width, off] of [[I_EDGE(), S.width * T + S.edge * 2, -S.edge], [W.open.water, S.width * T, 0]]) {
+    g.strokeStyle = color;
+    g.lineWidth = width;
+    g.beginPath();
+    for (const pts of paths) {
+      g.moveTo(pts[0][0] * T + off, pts[0][1] * T + off);
+      for (let k = 1; k < pts.length; k++) g.lineTo(pts[k][0] * T + off, pts[k][1] * T + off);
+    }
+    g.stroke();
+  }
+  g.lineCap = 'butt';
+  g.lineJoin = 'miter';
 }
 
 /**

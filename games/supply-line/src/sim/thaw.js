@@ -1,6 +1,7 @@
 // Kapitel III, map 12 „Eisgang“ (one winter rule): the river is frozen – links and carriers cross the ice freely.
 // When wave `map.thaw` is over, the ice breaks. From then on only bridges lead over the water (river rule of map 4,
 // sim/map.js riverOn). state.thawed is an optional flag (absent = ice holds), so old saves need no migration.
+import { CONFIG } from '../config.js';
 import { getMap, supplyClear } from './map.js';
 import { getNetwork, centerOf, def, networkWithLocks } from './network.js';
 
@@ -13,6 +14,17 @@ function mapOf(state) {
 export function thawAhead(state) {
   const map = mapOf(state);
   return map?.thaw != null && !state.thawed ? map.thaw : null;
+}
+
+/**
+ * QA-Spaß 08.12. (Eisgang 7/10: „Das Eis sieht vor und nach W7 fast gleich aus“): how far the ice has cracked in the
+ * CONFIG.thaw.warn build phases before the thaw – 0 whole, 1 fine cracks, 2 broad cracks (then open water). View only.
+ */
+export function crackStage(state) {
+  const at = thawAhead(state);
+  if (at == null) return 0;
+  const w = CONFIG.thaw.warn;
+  return Math.max(0, Math.min(w, state.wave - (at - w) + 1));
 }
 
 /**
