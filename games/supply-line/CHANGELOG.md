@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.257.0 – 2026-12-08 · Eisgang mit eigenem Gesicht
+- **Eisgang sieht nicht mehr aus wie das Kohlental:** Der gefrorene Fluss macht ein großes Knie. Er kommt oben herab und biegt nach Westen ab. Dein HQ steht im Knie.
+- **Die Gegner laufen am anderen Ufer entlang:** erst am Ostufer hinab, dann am Südufer nach Westen. Dort biegen sie nach Süden ab und kommen in einer Schleife nach Osten zum Tor zurück.
+- **Deine Türme stehen am Ufer im Knie.** Sie treffen die Gegner über das Eis. An der Ecke des Knies sieht ein Turm beide Wege.
+- **Erz liegt nur am anderen Ufer:** am Westufer (über das Eis, 3 Depots) und am Ostufer (über die Brücke oben, 7 Depots). Nach Welle 7 bricht das Eis. Dann führen nur die zwei Brücken hinüber: oben am Nordarm und ganz links am Westarm.
+- **Die Karte zum Eisgang zeigt den kürzeren Weg:** Die Geister-Depots führen zur nahen Brücke im Westen, auch wenn dein Netz schon am Ostufer steht.
+- **Flieger folgen dem Fluss** durch das Knie und kürzen dann über die Schleife ab. Ohne Flak am Ufer verliert der Bot, mit Flak hält er 12 ♥. Die späten Wellen kosten wieder Leben.
+- Für den dritten Stern darfst du jetzt 14 Depots bauen. Eine laufende Partie auf Eisgang beginnt beim Laden neu (die alten Gebäude stünden im Fluss). Deine Sterne bleiben.
+
 ## v0.256.0 – 2026-12-08 · Frostsee mit eigenem Gesicht
 - **Der Frostsee sieht nicht mehr aus wie das Kohlental:** Der Weg läuft als Ring um den gefrorenen See. Die Gegner kommen von unten herauf, laufen einmal um den See und gehen im Osten über ihren eigenen Weg hinaus. An dieser Kreuzung siehst du sie zweimal.
 - **Dein HQ steht in der Nordost-Ecke des Rings,** genau dort, wo die Gegner abbiegen. Türme an der Ecke treffen zwei Wege.

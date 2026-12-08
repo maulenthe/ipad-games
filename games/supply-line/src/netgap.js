@@ -141,16 +141,21 @@ export function findGaps(state, lost = new Set(), limit = G().maxGaps) {
         const tg = target;
         const shore = bank.length ? null : bankOf(map, tg.x, tg.y);
         const across = shore ? edgeSpots(vs, net).filter((s) => shore.has(s.row * map.cols + s.col)) : [];
+        const from = bank.length ? null : nearest(nodes);
+        const bridge = from && bridgeToward(map, from, target);
+        // Eisgang (two bridges, 08.12.): the network may already reach the building's bank far away (over the other
+        // bridge). Steps start there only if that is shorter than the way over the bridge nearest to the network.
+        const acrossD = across.reduce((m, s) => Math.min(m, Math.hypot(s.col + 0.5 - tg.x, s.row + 0.5 - tg.y)), Infinity);
         if (bank.length) {
           pool = edgeSpots(vs, net).filter((s) => supplyClear(map, s.col + 0.5, s.row + 0.5, tg.x, tg.y, vs));
-        } else if (across.length) {
+        } else if (across.length && !(bridge && bridge.d < acrossD)) {
           // The chain has reached the bridge: the next step stands on the building's bank (linked over the bridge).
           pool = across;
           viaBridge = true;
-        } else {
-          const from = nearest(nodes);
-          const bridge = from && bridgeToward(map, from, target);
-          if (bridge) { target = bridge; pool = edgeSpots(vs, net); viaBridge = true; }
+        } else if (bridge) {
+          target = bridge;
+          pool = edgeSpots(vs, net);
+          viaBridge = true;
         }
       }
       if (!pool.length && riverOn(map, vs)) pool = edgeSpots(vs, net); // a ghost behind the bridge: go on from it

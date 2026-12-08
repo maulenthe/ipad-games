@@ -12,6 +12,8 @@ import { getMap, riverOn } from '../src/sim/map.js';
 import { checkWaveEnd } from '../src/sim/waves.js';
 import { thawAhead, iceLinks, noteThaw } from '../src/sim/thaw.js';
 import { serialize, deserialize } from '../src/sim/save-format.js';
+import { migrate } from '../src/sim/migrate.js';
+import { SAVE_VERSION } from '../src/sim/state.js';
 import { drawIceLinks } from '../src/thawview.js';
 import { netGaps, gapAlert, gapText, gapFor, thawChoice } from '../src/netgap.js';
 import { strandedIds } from '../src/sim/thaw.js';
@@ -30,8 +32,11 @@ const build = (s, building, col, row) => {
   assert.ok(r.ok, `${building} @${col},${row}: ${r.reason}`);
   return buildingAt(s, col, row);
 };
-// Two depots over the ice to the ore on the far bank (the bot's way), one mine.
-const overIce = (s) => { build(s, 'depot', 17, 15); build(s, 'depot', 20, 15); return build(s, 'mine', 21, 13); };
+// Three depots from the HQ over the ice to the ore on the west bank (the bot's way), one mine.
+const overIce = (s) => { build(s, 'depot', 8, 8); build(s, 'depot', 8, 11); build(s, 'depot', 8, 14); return build(s, 'mine', 6, 16); };
+// The long way: seven depots along the north edge and over the bridge to the ore on the east bank.
+const NORTH_WAY = [[13, 5], [15, 3], [17, 1], [20, 1], [23, 1], [26, 1], [27, 1]];
+const NORTH_MINE = [27, 3];
 
 test('Eisgang is map 12: chapter III, winter, the ice breaks after wave 7; chain F waits for its card', () => {
   const order = CONFIG.campaign.order;
@@ -56,9 +61,9 @@ test('before the thaw the network reaches over the ice; the thaw breaks that lin
   assert.ok(getNetwork(s).online(mine), 'over the ice the mine is in the network');
   const ice = iceLinks(s);
   assert.equal(ice.length, 1, 'one link over the ice');
-  // The long way over the north bridge: six depots and a mine on the ore beside it.
-  for (const [c, r] of [[14, 13], [14, 10], [14, 7], [15, 5], [16, 3], [19, 3]]) build(s, 'depot', c, r);
-  const north = build(s, 'mine', 20, 4);
+  // The long way over the bridge: seven depots and a mine on the ore beside it.
+  for (const [c, r] of NORTH_WAY) build(s, 'depot', c, r);
+  const north = build(s, 'mine', ...NORTH_MINE);
   assert.equal(iceLinks(s).length, 1, 'the bridge link does not break');
   s.wave = 6;
   assert.equal(noteThaw(s), false, 'the ice holds until wave 7 is over');
@@ -87,15 +92,28 @@ test('after the thaw a mine beyond the ice is cut off without a bridge way', () 
   assert.equal(s.phase, 'build');
   assert.equal(s.thawed, true);
   assert.equal(getNetwork(s).online(mine), false, 'no way over the water');
-  // The ghost depots lead to the south bridge (not to the shore across from the mine); each building counts once.
+  // The ghost depots lead west to the bridge at the end of the west arm (not to the shore across from the mine);
+  // each building counts once.
   const gaps = netGaps(s);
   const last = gaps[gaps.length - 1].spot;
-  assert.ok(gaps.length >= 2 && last.row >= 20, `ghosts: ${gaps.map((g) => `${g.spot.col},${g.spot.row}`).join(' ')}`);
+  assert.ok(gaps.length >= 2 && last.col <= 2 && last.row <= 11, `ghosts: ${gaps.map((g) => `${g.spot.col},${g.spot.row}`).join(' ')}`);
   assert.equal(gapAlert(gaps).n, 2, 'the depot beyond the ice and its mine');
   assert.ok(riverOn(getMap(ID), s));
   assert.equal(riverOn(getMap(ID), createState(1, ID, 'normal', 'campaign')), false, 'a new match: ice');
   assert.equal(riverOn(getMap('frostsee'), s), false, 'Frostsee has no thaw');
   assert.equal(riverOn(getMap('rostfluss')), true, 'Rostfluss keeps its river rule');
+});
+
+// Own face 08.12.: with the way over the north bridge built, the network already stands on the far landmass (east bank).
+// The ghosts must not start there (16 depots round the loop) but lead to the west bridge, the nearer way.
+test('after the thaw the ghosts lead to the nearer bridge, even when the net already stands on the far landmass', () => {
+  const s = camp();
+  overIce(s);
+  for (const [c, r] of NORTH_WAY) build(s, 'depot', c, r);
+  s.wave = 7; s.phase = 'wave'; s.spawnQueue = []; s.enemies = [];
+  checkWaveEnd(s);
+  const spots = netGaps(s).map((g) => g.spot);
+  assert.ok(spots.length >= 2 && spots.every((p) => p.col <= 8 && p.row >= 8), `ghosts: ${spots.map((p) => `${p.col},${p.row}`).join(' ')}`);
 });
 
 // QA 2026-12-05 (Eisgang W8, three stacked labels, the line stayed to the end): one label per chain, the cut-off
@@ -165,7 +183,8 @@ test('thaw card: the way back counts every depot to the bridge and over it; givi
     build(s, 'depot', g.spot.col, g.spot.row);
   }
   assert.equal(getNetwork(s).online(mine), true, 'the counted way brings the mine back');
-  assert.equal(thawChoice(s), null, 'nothing cut off any more');
+  // The way lands west of the old ice depot: only that depot stays behind, it supplies nothing (no maker cut off).
+  assert.ok(!thawChoice(s) || thawChoice(s).idle, 'no maker cut off any more');
 });
 
 test('thaw card: a free kit depot costs nothing; an idle bank offers only giving up', () => {
@@ -174,8 +193,9 @@ test('thaw card: a free kit depot costs nothing; an idle bank offers only giving
   const c = thawChoice(s);
   assert.equal(c.cost, (c.depots - 2) * CONFIG.buildings.depot.cost);
   const t2 = camp();
-  build(t2, 'depot', 17, 15);
-  build(t2, 'depot', 20, 15);
+  build(t2, 'depot', 8, 8);
+  build(t2, 'depot', 8, 11);
+  build(t2, 'depot', 8, 14);
   t2.wave = 7; t2.phase = 'wave'; t2.spawnQueue = []; t2.enemies = [];
   checkWaveEnd(t2);
   const idle = thawChoice(t2);
@@ -188,21 +208,55 @@ test('thaw card: a free kit depot costs nothing; an idle bank offers only giving
 test('thaw card: mortars fed only by the far ore starve without the bank; the north ore counts once the net reaches it', () => {
   const s = camp();
   overIce(s);
-  for (const [b, c, r] of [['colliery', 10, 16], ['smelter', 16, 15], ['foundry', 15, 14], ['mortar', 16, 16], ['mortar', 11, 16],
-    ['sawmill', 11, 14], ['boltshop', 12, 14], ['crossbow', 13, 13]]) build(s, b, c, r);
+  for (const [b, c, r] of [['colliery', 8, 9], ['smelter', 14, 8], ['foundry', 14, 9], ['mortar', 13, 10], ['mortar', 12, 10],
+    ['sawmill', 11, 6], ['boltshop', 13, 7], ['crossbow', 12, 11]]) build(s, b, c, r);
   s.wave = 7; s.phase = 'wave'; s.spawnQueue = []; s.enemies = [];
   checkWaveEnd(s);
   const c = thawChoice(s);
   assert.deepEqual(c.starve, [{ type: 'mortar', n: 2 }], 'ore → iron → grenades: both mortars; the crossbow keeps its bolts');
-  assert.deepEqual(c.fields, [{ good: 'ore', inNet: 0, out: 1 }], 'the ore at the north bridge, outside the network');
-  for (const [col, row] of [[14, 13], [14, 10], [14, 7], [15, 5], [16, 3], [19, 3]]) build(s, 'depot', col, row);
+  assert.deepEqual(c.fields, [{ good: 'ore', inNet: 0, out: 1 }], 'the ore at the bridge, outside the network');
+  for (const [col, row] of NORTH_WAY) build(s, 'depot', col, row);
   const after = thawChoice(s);
   assert.deepEqual(after.fields, [{ good: 'ore', inNet: 1, out: 0 }], 'the net reaches the north ore: a mine fits now');
-  build(s, 'mine', 20, 4);
+  build(s, 'mine', ...NORTH_MINE);
   const fed = thawChoice(s);
   assert.deepEqual(fed.starve, [], 'a second ore source: no tower starves');
   assert.deepEqual(fed.goods, [{ good: 'ore', left: 1 }]);
   assert.deepEqual(fed.fields, [], 'the ore is not lost, no field to name');
+});
+
+test('loading a v42 Eisgang match starts it again in the knee; other maps keep their match', () => {
+  const old = createState(7, ID, 'easy', 'campaign');
+  old.buildings.push({ ...old.buildings[0], id: 99, type: 'crossbow', col: 13, row: 13 }); // stood where the west arm is now
+  old.wave = 9;
+  old.saveVersion = 42;
+  const s = migrate(JSON.parse(JSON.stringify(old)));
+  assert.equal(s.saveVersion, SAVE_VERSION);
+  assert.equal(s.wave, 0);
+  assert.deepEqual([s.seed, s.difficulty, s.rules], [7, 'easy', 'campaign']);
+  assert.equal(s.buildings.some((b) => b.id === 99), false);
+  const other = createState(7, 'gletscher', 'normal', 'campaign');
+  other.wave = 9;
+  other.saveVersion = 42;
+  assert.equal(migrate(JSON.parse(JSON.stringify(other))).wave, 9);
+});
+
+// Own face (SL 1.1 Punkt 7, 08.12.): a river knee – the HQ stands inside it, the road follows the far bank (east bank
+// down, south bank west) and comes back as a loop through the south; one bridge at each end of the river.
+test('own face: the river knee splits the map, the road runs along the far bank, the ore lies only beyond the river', () => {
+  const map = getMap(ID);
+  const def = CONFIG.maps[ID];
+  const T = map.terrainAt.bind(map);
+  // The knee: the north arm reaches the top edge, the west arm the west edge, both are water (or a bridge at the end).
+  assert.ok(map.wetAt(24, 6) && map.wetAt(25, 13) && map.wetAt(12, 12) && map.wetAt(2, 13), 'north arm and west arm');
+  assert.deepEqual([T(24, 0), T(0, 12)], [8, 8], 'one bridge at each end');
+  // The road runs on the far bank right beside the ice: east of the north arm, south of the west arm.
+  for (let r = 2; r <= 14; r++) assert.equal(T(26, r), 1, `east-bank road at row ${r}`);
+  for (let c = 10; c <= 26; c++) assert.equal(T(c, 14), 1, `south-bank road at column ${c}`);
+  // The HQ stands inside the knee; every ore field lies beyond the river.
+  assert.ok(def.hq.col + 1 < 24 && def.hq.row + 1 < 12, 'HQ inside the knee');
+  const ore = def.resources.ore;
+  assert.ok(ore.every(([c, r]) => c > 25 || r > 13), 'ore only beyond the river');
 });
 
 test('the flag survives a save; an old save without it means the ice still holds', () => {
@@ -263,26 +317,27 @@ test('bots: after the thaw the bridge way of the card holds the old plan; giving
   };
   const give = (s) => { if (s.thawed && strandedIds(s).size) applyAction(s, { type: 'abandon' }); };
   const bridgeWay = playBot(ICE_E, { ...opts, onWave: way });
-  // v0.237 (25 waves): the late repair holds the 15 waves of the old plan, the late waves then need more than it has.
-  assert.ok(bridgeWay.phase === 'won' || bridgeWay.wave >= 16, `bridge way: W${bridgeWay.wave}`);
+  // Own face 08.12.: the way back over the west bridge costs 5 depots; the bot pays it only from the gold left at the
+  // wave ends, so the iron comes back late – it holds longer than giving up, the plan before the thaw holds far better.
+  assert.ok(bridgeWay.phase === 'won' || bridgeWay.wave >= 14, `bridge way: W${bridgeWay.wave}`);
   const gaveUp = playBot(ICE_E, { ...opts, onWave: give });
   assert.equal(gaveUp.phase, 'lost', `give up: W${gaveUp.wave} ${gaveUp.lives} ♥`);
   assert.equal(playBot(ICE_E, opts).phase, 'lost', 'ice only, nothing done');
   const plan = playBot(BRIDGE_E, opts);
-  assert.ok(bridgeWay.wave - gaveUp.wave >= 2, `bridge way W${bridgeWay.wave} vs give up W${gaveUp.wave}`);
+  assert.ok(bridgeWay.wave - gaveUp.wave >= 1, `bridge way W${bridgeWay.wave} vs give up W${gaveUp.wave}`);
   assert.equal(plan.phase, 'won');
   assert.ok(bridgeWay.phase === 'lost' || plan.lives - bridgeWay.lives >= 6, `plan before the thaw ${plan.lives} ♥ vs bridge way ${bridgeWay.lives} ♥`);
   t.diagnostic(`Brücken-Weg ${bridgeWay.lives} ♥ · Aufgeben W${gaveUp.wave} · Plan ${plan.lives} ♥`);
 });
 
-test('Luftweg: flyers follow the river to the south bridge; the flak belongs on the bank, not at the HQ lanes', (t) => {
+test('Luftweg: flyers follow the river round the knee; the flak belongs on the bank, not far from the river', (t) => {
   const map = getMap(ID);
   const pts = CONFIG.maps[ID].airway;
   assert.ok(map.air, 'the map has an air route');
   assert.deepEqual(pts[0], CONFIG.maps[ID].path[0], 'it starts at the east gate');
   assert.deepEqual(pts.at(-1), CONFIG.maps[ID].path.at(-1), 'it ends at the south gate');
-  // Down the river: every point between row 6 and the south bridge lies over the water.
-  for (const [c, r] of pts.slice(1, 5)) assert.ok(map.wetAt(c, Math.min(r, 25)), `over the river at (${c},${r})`);
+  // Down the north arm and along the west arm: every point before the cut over the loop lies over the water.
+  for (const [c, r] of pts.slice(1, 4)) assert.ok(map.wetAt(c, r), `over the river at (${c},${r})`);
   assert.ok(map.air.len < map.routes[0].len * 0.8, `short cut: ${map.air.len.toFixed(0)} vs ${map.routes[0].len.toFixed(0)} tiles`);
   const opts = { mapId: ID, rules: 'campaign', spend: true };
   const bank = playBot(BRIDGE_E, opts);
@@ -292,8 +347,8 @@ test('Luftweg: flyers follow the river to the south bridge; the flak belongs on 
   const gone = new Set(BRIDGE_E.filter((o) => o[0] === 'flak').map((o) => `${o[1]},${o[2]}`));
   const bare = playBot(BRIDGE_E.filter((o) => !noAir.has(o[0]) && !(o[0] === 'upgrade' && gone.has(`${o[1]},${o[2]}`))), opts);
   assert.ok(bare.phase === 'lost' || bank.lives - bare.lives >= 6, `with flak ${bank.lives} ♥, without ${bare.phase} ${bare.lives} ♥`);
-  // The flak at the HQ lanes (rows 12 and 19) does not see the air over the river.
+  // The flak west of the HQ and by the coal does not see the air over the river.
   const corner = playBot(CORNER_E, opts);
   assert.ok(corner.phase === 'lost' || bank.lives - corner.lives >= 6, `lanes: ${corner.phase} W${corner.wave} ${corner.lives} ♥`);
-  t.diagnostic(`Luftweg: Flak am Ufer ${bank.lives} ♥ (${bank.stats.killsBy.flak} Abschüsse) · ohne Flak ${bare.phase} ${bare.lives} ♥ · Flak an den Gassen ${corner.phase} W${corner.wave}`);
+  t.diagnostic(`Luftweg: Flak am Ufer ${bank.lives} ♥ (${bank.stats.killsBy.flak} Abschüsse) · ohne Flak ${bare.phase} ${bare.lives} ♥ · Flak weit vom Fluss ${corner.phase} W${corner.wave}`);
 });

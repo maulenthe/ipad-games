@@ -92,39 +92,48 @@ export const CHAPTER_3 = {
   // (while gold is short) or after it (while the mortars run dry). Beetles need mortars: iron is the stake.
   eisgang: {
     name: 'Eisgang',
-    blurb: 'Der Fluss ist gefroren, dein Netz reicht über das Eis. Nach Welle 7 bricht es – dann zählen nur die Brücken.',
+    blurb: 'Dein HQ steht im Knie eines gefrorenen Flusses. Dein Netz reicht über das Eis. Nach Welle 7 bricht es – dann zählen nur die zwei Brücken.',
     idea: 'Neu: Das Eis bricht',
     biome: 'winter',
     cols: 40,
     rows: 26,
     thaw: 7, // the ice carries until this wave is over (sim/thaw.js)
-    path: [[41, 6], [25, 6], [25, 12], [7, 12], [7, 19], [33, 19], [33, 26]],
-    // Luftweg (CEO-Ja 05.12.): flyers and airships follow the river from row 6 down to the south bridge, then fly east
-    // to the gate. The towers in the west loop miss them: the flak stands on the bank by the ice (bots: flak on the
-    // bank 16 ♥, flak at the HQ lanes loses W14, no flak 1 ♥).
-    airway: [[41, 6], [18, 6], [18, 16], [19, 17], [19, 24], [33, 24], [33, 26]],
-    hq: { col: 13, row: 15 },
-    camera: { col: 17, row: 13 },
+    // SL 1.1 Punkt 7 (08.12.): its own face – a river knee. The river comes down from the north edge and turns west at
+    // the knee; the HQ stands inside the knee. The road follows the far bank (Uferstraße: east bank down, south bank
+    // west), turns south before the west bank and comes back east as a loop through the south land to the gate.
+    path: [[41, 2], [26, 2], [26, 14], [10, 14], [10, 22], [36, 22], [36, 26]],
+    // Luftweg: flyers follow the river down the north arm and along the west arm, then cut over the loop to the gate.
+    // The flak belongs on the bank inside the knee, not at the far loop.
+    airway: [[41, 2], [25, 2], [25, 12], [14, 12], [36, 26]],
+    hq: { col: 11, row: 8 },
+    camera: { col: 19, row: 12 },
     resources: {
-      // The river runs in three steps from the north-west to the south (2 tiles wide, no corner gaps).
-      water: [[17, 0, 2, 9], [18, 8, 2, 9], [19, 16, 2, 10]],
-      bridge: [[17, 2, 2, 2], [19, 22, 2, 2]],
-      forest: [[10, 13, 2, 2], [15, 17, 2, 2], [3, 21, 3, 2], [30, 9, 3, 2], [26, 15, 2, 2], [2, 7, 3, 2]],
-      coal: [[9, 16, 2, 2]], // beside the HQ
-      ore: [[21, 13, 2, 2], [20, 4, 2, 2]], // only on the far bank: over the ice, or by the north bridge
-      oil: [[35, 22, 2, 2]],
-      copper: [[2, 3, 2, 2]],
+      // North arm (columns 24–25) and west arm (rows 12–13), 2 tiles wide; the knee at (24–25, 12–13).
+      water: [[24, 0, 2, 14], [0, 12, 24, 2]],
+      // Two bridges, both far from the HQ: at the top of the north arm (to the east bank and its ore) and at the west end
+      // of the west arm (back to the west bank after the thaw).
+      bridge: [[24, 0, 2, 2], [0, 12, 2, 2]],
+      forest: [[9, 5, 3, 2], [15, 10, 2, 2], [4, 5, 3, 2], [19, 5, 2, 2], [28, 17, 3, 2], [3, 22, 3, 2], [33, 9, 2, 2]],
+      coal: [[7, 9, 2, 2]], // inside the knee, beside the HQ
+      ore: [[6, 16, 2, 2], [27, 3, 2, 2]], // only beyond the river: on the west bank (over the ice) and the east bank
+      oil: [[20, 24, 2, 2]],
+      copper: [[3, 2, 2, 2]],
     },
     where: {
       forest: 'neben dem HQ',
-      chainB: 'Kohle liegt links vom HQ. Erz gibt es nur am anderen Ufer: über das Eis oder an der Brücke oben.',
-      chainC: 'Die Ölquelle liegt rechts unten hinter der Brücke.',
+      chainB: 'Kohle liegt links vom HQ. Erz gibt es nur am anderen Ufer: über das Eis am Westufer oder über die Brücke oben am Ostufer.',
+      chainC: 'Die Ölquelle liegt ganz unten, südlich der Schleife.',
       chainD: 'Kupfer liegt links oben. Die Wickelei braucht auch Kohle.',
       chainF: 'Gas gibt es am Eis: eine Gasbohrung am Ufer neben dem HQ reicht.',
     },
     wonTip: 'Das Eis ist weg, dein Nachschub fließt über die Brücken.',
     campaign: {
-      hp: 0.97, // CEO 05.12.: ranks + Verbund everywhere, 0.9 × 1.08 (bot measurement; from × 1.2 lost)
+      // Own face 08.12.: the knee keeps the HQ far from the roads (only the bank line reaches them). The middle is the
+      // narrow part (the bank line and the way to the bridge cost gold before the flak), the full bank line then holds
+      // the late waves easily – so a low start and a steep late ramp. BRIDGE_E: hp 0.7 → 16 ♥, 0.75 → 13 ♥,
+      // 0.8 → 10 ♥, 0.9 loses W12; lateHp 1.3 costs nothing late, 2.2 → 14 → 12 ♥ (flak 24 damage per gold), 3.5 loses.
+      hp: 0.75,
+      lateHp: 2.2,
       startTech: ['chainB', 'chainF'],
       // Ground waves with beetles (armour: mortars need iron from the far bank), flyers and airships for the flak.
       // Luftweg 05.12.: the air takes the short way down the river and passes only the towers on the bank, so there is
@@ -141,8 +150,8 @@ export const CHAPTER_3 = {
         { wave: 15, add: [['colossus', 1, 1, 20], ['beetle', 6, 2, 8], ['airship', 2, 4, 14]] },
       ],
       tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve', ...SWITCHES],
-      // Third star: few depots – plan one crossing instead of two.
-      challenge: { kind: 'maxBuilt', type: 'depot', n: 9, plural: 'Depots' },
+      // Third star: few depots – one line along the bank and one way to the bridge (bot: 3 over the ice, 7 to the bridge, 4 on the bank).
+      challenge: { kind: 'maxBuilt', type: 'depot', n: 14, plural: 'Depots' },
       learn: [
         {
           // Opens nothing: the card explains the ice when the network starts to grow.
@@ -157,7 +166,7 @@ export const CHAPTER_3 = {
           title: 'Kette F und Flak', icon: 'flak',
           text: 'Die Gasbohrung steht nur am Eis. Das Flakwerk macht aus Gas und Eisen Schrapnell. Die Flak trifft nur Flieger.',
           tipHead: 'So geht’s:',
-          tip: 'Flieger folgen dem Fluss (gestrichelte Linie). Stelle die Flak an das Ufer. Auch die Flak braucht Eisen: Ohne Weg über eine Brücke steht sie nach dem Eisgang still.',
+          tip: 'Flieger folgen dem Fluss (gestrichelte Linie). Stelle die Flak an das Ufer im Knie. Auch die Flak braucht Eisen: Ohne Weg über eine Brücke steht sie nach dem Eisgang still.',
         },
       ],
     },
@@ -460,12 +469,12 @@ export const CHAPTER_3_EN = {
   },
   eisgang: {
     name: 'Ice Break',
-    blurb: 'The river is frozen, your network reaches over the ice. After wave 7 it breaks – then only the bridges count.',
+    blurb: 'Your HQ stands in the knee of a frozen river. Your network reaches over the ice. After wave 7 it breaks – then only the two bridges count.',
     idea: 'New: The ice breaks',
     where: {
       forest: 'next to the HQ',
-      chainB: 'Coal lies left of the HQ. Ore lies only on the far bank: over the ice or at the bridge at the top.',
-      chainC: 'The oil well lies bottom right behind the bridge.',
+      chainB: 'Coal lies left of the HQ. Ore lies only on the far bank: over the ice on the west bank, or over the bridge at the top on the east bank.',
+      chainC: 'The oil well lies at the very bottom, south of the loop.',
       chainD: 'Copper lies top left. The coil works also needs coal.',
       chainF: 'Gas comes from the ice: one gas well on the bank next to the HQ is enough.',
     },
@@ -479,7 +488,7 @@ export const CHAPTER_3_EN = {
       }, {
         locked: 'Comes after wave 3.', title: 'Chain F and flak',
         text: 'The gas well stands only by the ice. The flak works turns gas and iron into shrapnel. The flak hits only flyers.',
-        tipHead: 'How to:', tip: 'Flyers follow the river (dashed line). Set the flak on the bank. The flak needs iron too: without a way over a bridge it stands still after the ice breaks.',
+        tipHead: 'How to:', tip: 'Flyers follow the river (dashed line). Set the flak on the bank in the knee. The flak needs iron too: without a way over a bridge it stands still after the ice breaks.',
       }],
     },
   },

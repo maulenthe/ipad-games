@@ -39,7 +39,7 @@ test('the glow tells the lesson: the winning flak covers more air route than the
   const plans = {
     polarnacht: [[[18, 10], [19, 13]], [[20, 4], [23, 17]]], // BRIDGE_P (shore) vs CORNER_P (lanes)
     nordlager: [[[27, 10], [24, 15]], [[33, 6], [30, 6]]], // EAST_N (lane by the outpost) vs CORNER_N (entry)
-    eisgang: [[[17, 13], [17, 17]], [[13, 11], [11, 17]]], // BRIDGE_E (bank) vs CORNER_E (HQ lanes)
+    eisgang: [[[17, 10], [12, 10]], [[6, 7], [9, 8]]], // BRIDGE_E (bank of the west arm) vs CORNER_E (far from the river)
     gletscher: [[[11, 12], [10, 12]], [[8, 16], [8, 13]]], // TARN flak vs CORNER_G
   };
   for (const [id, [good, bad]] of Object.entries(plans)) {

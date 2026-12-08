@@ -248,6 +248,14 @@ const STEPS = {
   },
   // v41 (v0.255) -> v42: Frostsee has its own shape (a ring round the frozen lake, SL 1.1 Punkt 7). Its old buildings
   // stand on the new path, so a running Frostsee match starts again (same seed, difficulty, rules).
+  // v42 (v0.256) -> v43: Eisgang has its own shape (a river knee with the HQ inside, SL 1.1 Punkt 7). Its old buildings
+  // stand on the new river and road, so a running Eisgang match starts again (same seed, difficulty, rules).
+  42: (s) => {
+    if (s.mapId !== 'eisgang') return s;
+    const fresh = createState(s.seed ?? 1, 'eisgang', s.difficulty, s.rules, s.modifiers ?? []);
+    fresh.saveVersion = 42;
+    return fresh;
+  },
   41: (s) => {
     if (s.mapId !== 'frostsee') return s;
     const fresh = createState(s.seed ?? 1, 'frostsee', s.difficulty, s.rules, s.modifiers ?? []);
