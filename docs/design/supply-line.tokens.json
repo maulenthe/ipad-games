@@ -1,0 +1,513 @@
+{
+ "name": "Supply Line",
+ "version": 1,
+ "color": {
+  "themes": [
+   {
+    "id": "night",
+    "name": "Nacht (heute)"
+   },
+   {
+    "id": "day",
+    "name": "Tag (Probe Q)"
+   }
+  ],
+  "tokens": [
+   {
+    "name": "surface-bg",
+    "value": {
+     "night": "#121613",
+     "day": "#121613"
+    },
+    "usage": "Fläche außerhalb der Karte und Startfarbe (index.html). Nie für Panels."
+   },
+   {
+    "name": "surface-panel",
+    "value": {
+     "night": "rgba(22,27,24,0.94)",
+     "day": "rgba(22,27,24,0.94)"
+    },
+    "usage": "Grund aller schwebenden Panels und der Wellen-Vorschau. Text darauf: ink oder ink-muted."
+   },
+   {
+    "name": "surface-panel-solid",
+    "value": {
+     "night": "#161b18",
+     "day": "#161b18"
+    },
+    "usage": "Panel, das die Karte ganz verdeckt (Gebäude-Panel, Endfenster): kein Kartentext scheint durch."
+   },
+   {
+    "name": "line-panel",
+    "value": {
+     "night": "#2c342f",
+     "day": "#2c342f"
+    },
+    "usage": "Rand von Panels, Trennlinien in Panels, Kontur von Chips."
+   },
+   {
+    "name": "line-hairline",
+    "value": {
+     "night": "rgba(255,255,255,0.06)",
+     "day": "rgba(255,255,255,0.06)"
+    },
+    "usage": "Feinste Linie: Zeilen-Trenner in Listen. Nie als einzige Abgrenzung eines Knopfs."
+   },
+   {
+    "name": "ink",
+    "value": {
+     "night": "#f1ede4",
+     "day": "#f1ede4"
+    },
+    "usage": "Dampfweiß: aller Text auf Panels, Dampf auf der Karte. 14,9 : 1 auf surface-panel-solid."
+   },
+   {
+    "name": "ink-muted",
+    "value": {
+     "night": "#9aa39c",
+     "day": "#9aa39c"
+    },
+    "usage": "Zweite Textebene: Untertitel, Einheiten, Vorher-Werte. Nie für Preise, die kaufen."
+   },
+   {
+    "name": "brass",
+    "value": {
+     "night": "#d4a24c",
+     "day": "#d4a24c"
+    },
+    "usage": "Messing, die Markenfarbe: Hauptknopf, Auswahl, Türme, Gold. Höchstens ein Messing-Knopf je Panel."
+   },
+   {
+    "name": "brass-dark",
+    "value": {
+     "night": "#8a6a2e",
+     "day": "#8a6a2e"
+    },
+    "usage": "Rand von Feld-Schildern und gesperrten Messing-Elementen."
+   },
+   {
+    "name": "brass-tint",
+    "value": {
+     "night": "rgba(212,162,76,0.16)",
+     "day": "rgba(212,162,76,0.16)"
+    },
+    "usage": "Grund einer gewählten Zeile oder eines aktiven Schalter-Teils."
+   },
+   {
+    "name": "copper",
+    "value": {
+     "night": "#c8743c",
+     "day": "#c8743c"
+    },
+    "usage": "Kupfer: Fabriken, Leitungen, Zahnrad der Marke. Zweite Akzentfarbe, nie für Text."
+   },
+   {
+    "name": "patina",
+    "value": {
+     "night": "#7fbf9a",
+     "day": "#7fbf9a"
+    },
+    "usage": "Patinagrün = Netz und OK: versorgt, hält, erforscht, Nachher-Wert einer Verbesserung."
+   },
+   {
+    "name": "signal-red",
+    "value": {
+     "night": "#e5604f",
+     "day": "#e5604f"
+    },
+    "usage": "Gefahr: Leben gehen verloren, Turm leer, nicht im Netz. Nur Gegner und die Stelle, an der man handeln muss."
+   },
+   {
+    "name": "amber",
+    "value": {
+     "night": "#f2b84b",
+     "day": "#f2b84b"
+    },
+    "usage": "Warnung: unter 5 % leer, Gebäude wartet auf ein Gut. Kein Blinken."
+   },
+   {
+    "name": "idle-orange",
+    "value": {
+     "night": "#f39a4a",
+     "day": "#f39a4a"
+    },
+    "usage": "Ungenutztes Gold, während Leben fehlen (HUD, Wellenbericht, Endfenster)."
+   },
+   {
+    "name": "gold",
+    "value": {
+     "night": "#ffd36b",
+     "day": "#ffd36b"
+    },
+    "usage": "Licht: Fenster im Netz, Lampen, Tutorial-Finder, Funken bei Nacht."
+   },
+   {
+    "name": "research",
+    "value": {
+     "night": "#7fd1c4",
+     "day": "#7fd1c4"
+    },
+    "usage": "Forschungspunkte und Forschungs-Baum."
+   },
+   {
+    "name": "map-ground",
+    "value": {
+     "night": "#1b211d",
+     "day": "#a9b57c"
+    },
+    "usage": "Boden Kapitel I im Netz (Nacht: dunkles Olivgrau; Tag: Wiese, Art Bible Q3)."
+   },
+   {
+    "name": "map-haze",
+    "value": {
+     "night": "#0c0f0d",
+     "day": "#d8dccb"
+    },
+    "usage": "Außerhalb des Netzes: Nacht dunkelt ab (@ 0,30), Tag legt hellen Dunst darüber (@ 0,30). Nie abdunkeln bei Tag."
+   },
+   {
+    "name": "map-path",
+    "value": {
+     "night": "#4a3a2a",
+     "day": "#54402b"
+    },
+    "usage": "Gegner-Pfad, breites mattes Band. Nie dieselbe Farbe wie ein Netz-Weg."
+   },
+   {
+    "name": "map-path-edge",
+    "value": {
+     "night": "#5c4a36",
+     "day": "#6e5638"
+    },
+    "usage": "Rand und Pfeile des Gegner-Pfads."
+   },
+   {
+    "name": "map-forest",
+    "value": {
+     "night": "#2b3f32",
+     "day": "#7f9a58"
+    },
+    "usage": "Wald-Fläche Kapitel I."
+   },
+   {
+    "name": "map-water",
+    "value": {
+     "night": "#14262b",
+     "day": "#5f9cb2"
+    },
+    "usage": "Wasser Kapitel I."
+   },
+   {
+    "name": "map-socket",
+    "value": {
+     "night": "#3a4049",
+     "day": "#3a4049"
+    },
+    "usage": "Sockel von Türmen und Gebäuden: immer heller als Pfad und Boden im Licht (Nacht) bzw. ≥ 4 : 1 zum Boden (Tag)."
+   },
+   {
+    "name": "map-shadow",
+    "value": {
+     "night": "rgba(0,0,0,0.35)",
+     "day": "rgba(40,48,20,0.30)"
+    },
+    "usage": "Schlagschatten, Licht von oben links, Versatz (+0,06 | +0,08) Felder."
+   },
+   {
+    "name": "map-smoke",
+    "value": {
+     "night": "#f1ede4",
+     "day": "#6a6660"
+    },
+    "usage": "Rauch und Dampf: hell bei Nacht, dunkel bei Tag (@ 0,45)."
+   },
+   {
+    "name": "good-wood",
+    "value": {
+     "night": "#8b5e3c",
+     "day": "#8b5e3c"
+    },
+    "usage": "Gut Holz: Rand der Gut-Marke auf der Karte und Farbe des Icons in Panels."
+   },
+   {
+    "name": "good-bolts",
+    "value": {
+     "night": "#d9b98a",
+     "day": "#d9b98a"
+    },
+    "usage": "Gut Bolzen: Rand der Gut-Marke auf der Karte und Farbe des Icons in Panels."
+   },
+   {
+    "name": "good-ore",
+    "value": {
+     "night": "#8d8f96",
+     "day": "#8d8f96"
+    },
+    "usage": "Gut Erz: Rand der Gut-Marke auf der Karte und Farbe des Icons in Panels."
+   },
+   {
+    "name": "good-coal",
+    "value": {
+     "night": "#3a3a3f",
+     "day": "#3a3a3f"
+    },
+    "usage": "Gut Kohle: Rand der Gut-Marke auf der Karte und Farbe des Icons in Panels."
+   },
+   {
+    "name": "good-iron",
+    "value": {
+     "night": "#b8bcc4",
+     "day": "#b8bcc4"
+    },
+    "usage": "Gut Eisen: Rand der Gut-Marke auf der Karte und Farbe des Icons in Panels."
+   },
+   {
+    "name": "good-grenades",
+    "value": {
+     "night": "#5b6068",
+     "day": "#5b6068"
+    },
+    "usage": "Gut Granaten: Rand der Gut-Marke auf der Karte und Farbe des Icons in Panels."
+   },
+   {
+    "name": "good-oil",
+    "value": {
+     "night": "#1e1e22",
+     "day": "#1e1e22"
+    },
+    "usage": "Gut Öl (immer mit hellem Rand): Rand der Gut-Marke auf der Karte und Farbe des Icons in Panels."
+   },
+   {
+    "name": "good-fireoil",
+    "value": {
+     "night": "#f08a3c",
+     "day": "#f08a3c"
+    },
+    "usage": "Gut Brandöl: Rand der Gut-Marke auf der Karte und Farbe des Icons in Panels."
+   },
+   {
+    "name": "good-copper",
+    "value": {
+     "night": "#c8743c",
+     "day": "#c8743c"
+    },
+    "usage": "Gut Kupfer: Rand der Gut-Marke auf der Karte und Farbe des Icons in Panels."
+   },
+   {
+    "name": "good-coils",
+    "value": {
+     "night": "#e0a06a",
+     "day": "#e0a06a"
+    },
+    "usage": "Gut Spulen: Rand der Gut-Marke auf der Karte und Farbe des Icons in Panels."
+   },
+   {
+    "name": "good-salt",
+    "value": {
+     "night": "#ece6d6",
+     "day": "#ece6d6"
+    },
+    "usage": "Gut Salz: Rand der Gut-Marke auf der Karte und Farbe des Icons in Panels."
+   },
+   {
+    "name": "good-acid",
+    "value": {
+     "night": "#b5cf3c",
+     "day": "#b5cf3c"
+    },
+    "usage": "Gut Säure (Akzent des Säurewerfers): Rand der Gut-Marke auf der Karte und Farbe des Icons in Panels."
+   },
+   {
+    "name": "good-gas",
+    "value": {
+     "night": "#8fc3e0",
+     "day": "#8fc3e0"
+    },
+    "usage": "Gut Gas: Rand der Gut-Marke auf der Karte und Farbe des Icons in Panels."
+   },
+   {
+    "name": "good-flak",
+    "value": {
+     "night": "#9aa35e",
+     "day": "#9aa35e"
+    },
+    "usage": "Gut Flak-Granate (Akzent der Flak): Rand der Gut-Marke auf der Karte und Farbe des Icons in Panels."
+   }
+  ]
+ },
+ "type": {
+  "fonts": [],
+  "families": {
+   "ui": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", system-ui, sans-serif"
+  },
+  "groups": [
+   {
+    "name": "Spiel-UI",
+    "family": "ui",
+    "styles": [
+     {
+      "name": "display",
+      "fontSize": "28px",
+      "lineHeight": "34px",
+      "fontWeight": 700,
+      "letterSpacing": "-0.4px",
+      "sample": "Sieg auf Rostfluss",
+      "usage": "Titel von Endfenster, Kampagne und Hauptmenü. Einmal je Bildschirm."
+     },
+     {
+      "name": "title",
+      "fontSize": "22px",
+      "lineHeight": "28px",
+      "fontWeight": 600,
+      "sample": "Armbrust II",
+      "usage": "Kopf eines Panels (Turm, Depot, Fabrik, Forschung)."
+     },
+     {
+      "name": "headline",
+      "fontSize": "17px",
+      "lineHeight": "22px",
+      "fontWeight": 600,
+      "sample": "Schaden 12 → 18",
+      "usage": "Hauptzeile einer Ausbau-Karte, Name eines Menü-Knopfs, Wellen-Kopf."
+     },
+     {
+      "name": "body",
+      "fontSize": "15px",
+      "lineHeight": "20px",
+      "fontWeight": 400,
+      "sample": "Die Kette bringt 4 Bolzen je Minute.",
+      "usage": "Text und Rat in Panels, Zeile unter einem Menü-Knopf."
+     },
+     {
+      "name": "value",
+      "fontSize": "15px",
+      "lineHeight": "20px",
+      "fontWeight": 600,
+      "sample": "310 Gold · 4/4",
+      "usage": "Zahlen in Panels und HUD, immer mit font-variant-numeric: tabular-nums."
+     },
+     {
+      "name": "label",
+      "fontSize": "13px",
+      "lineHeight": "18px",
+      "fontWeight": 400,
+      "sample": "Bolzen pro Minute",
+      "usage": "Kleinschrift: Einheiten, Legenden, Schalter-Namen. Kleinster Text für Sätze."
+     },
+     {
+      "name": "micro",
+      "fontSize": "12px",
+      "lineHeight": "16px",
+      "fontWeight": 600,
+      "sample": "80 Gold",
+      "usage": "Nur Preis-Chips und Zahlen auf Karten-Schildern. Nie für Sätze."
+     }
+    ]
+   }
+  ]
+ },
+ "spacing": {
+  "tokens": [
+   {
+    "name": "space-1",
+    "value": "4px",
+    "usage": "Abstand Icon zu Zahl in einem Chip."
+   },
+   {
+    "name": "space-2",
+    "value": "8px",
+    "usage": "Abstand zwischen Zeilen eines Panels; Innenabstand von Chips."
+   },
+   {
+    "name": "space-3",
+    "value": "12px",
+    "usage": "Innenabstand von Knöpfen links und rechts (mindestens 6 px laut Clean-Pass)."
+   },
+   {
+    "name": "space-4",
+    "value": "16px",
+    "usage": "Innenabstand von Panels; Abstand zwischen Gruppen."
+   },
+   {
+    "name": "space-6",
+    "value": "24px",
+    "usage": "Abstand zwischen Abschnitten in Fenstern (Endfenster, Kampagne)."
+   },
+   {
+    "name": "space-8",
+    "value": "32px",
+    "usage": "Außenabstand großer Fenster zum Bildschirmrand (plus Safe Area)."
+   }
+  ]
+ },
+ "radius": {
+  "tokens": [
+   {
+    "name": "radius-s",
+    "value": "6px",
+    "usage": "Chips, Balken, Status-Zeichen, Preis-Chips."
+   },
+   {
+    "name": "radius-m",
+    "value": "12px",
+    "usage": "Knöpfe, Karten, Kacheln im Endfenster."
+   },
+   {
+    "name": "radius-l",
+    "value": "16px",
+    "usage": "Panels und Fenster."
+   },
+   {
+    "name": "radius-round",
+    "value": "50%",
+    "usage": "Runde Dinge: Turm-Knoten, Forschungs-Kreise, Gut-Marken, Depot-Ringe."
+   }
+  ]
+ },
+ "size": {
+  "tokens": [
+   {
+    "name": "tap-min",
+    "value": "44px",
+    "usage": "Kleinstes Tap-Ziel (Apple HIG). Gilt für jeden Knopf, Chip und Schalter."
+   },
+   {
+    "name": "button-h",
+    "value": "56px",
+    "usage": "Höhe der Knöpfe in Fenstern (Endfenster, Menü)."
+   },
+   {
+    "name": "chip-h",
+    "value": "32px",
+    "usage": "Höhe von Chips im HUD (Gold, Leben, Welle)."
+   },
+   {
+    "name": "panel-w",
+    "value": "300px",
+    "usage": "Höchste Breite der Wellen-Vorschau und schmaler Panels."
+   },
+   {
+    "name": "status-min",
+    "value": "22px",
+    "usage": "Kleinste Größe eines Status-Zeichens am Gebäude auf dem Bildschirm."
+   }
+  ]
+ },
+ "meta": {
+  "source": "github",
+  "repo": "maulenthe/ipad-games",
+  "ref": "main",
+  "package": "games/supply-line",
+  "paths": {
+   "tokens": [
+    "src/theme.js",
+    "ART.md"
+   ],
+   "docs": [
+    "ART.md",
+    "STANDARDS.md"
+   ]
+  },
+  "synced": "2026-12-08"
+ }
+}

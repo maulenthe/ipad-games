@@ -1,0 +1,216 @@
+<title>Code-Atlas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical survey for the studio owner
+   IDEA a surveyor's map of the code: every file is a plot of land, its area = lines, its colour = layer, its contour = how often it changes
+   PICTURE a large squarified treemap of the selected game, hotspots ringed in magenta
+   COLOUR land #fbfbf2 ground, ink #13242e, layer tints from map legends, route magenta #d6127e for hotspots
+   TYPE Overpass 800 display + Overpass text
+   LAYOUT laptop: title band, then map (2/3) beside legend panel (1/3); below: hotspot chart beside findings. phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--panel:light-dark(#f1f2e6,#13262f);--ink:light-dark(#13242e,#e6eef0);--mute:light-dark(#566770,#93a8b0);--rule:light-dark(#d9dccb,#24404b);--hot:#d6127e;--sea:light-dark(#bfe3ee,#123848);
+--sim:light-dark(#9cc79a,#3f7a4c);--view:light-dark(#9fd0e2,#2f6d86);--ui:light-dark(#ecd49a,#8a7238);--app:light-dark(#c9c3b6,#5d5a52);--config:light-dark(#f0a7c9,#8e3a62);--engine:light-dark(#c99a72,#7a5236);--lang:light-dark(#c3b6e6,#5a4f86)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px}
+h2{font-weight:800;font-size:22px;line-height:1.2;letter-spacing:-.01em;margin:0 0 10px}
+.lead{font-size:17px;max-width:68ch;margin:0;color:var(--ink)}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{font:600 15px Overpass,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--rule);background:transparent;color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:12px;margin:20px 0 0}
+.fig-n{font-weight:800;font-size:clamp(24px,3vw,32px);line-height:1;white-space:nowrap}
+.fig-l{font-size:13px;color:var(--mute)}
+.main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;margin-top:20px}
+.map{position:relative;height:min(62vh,560px);min-height:360px;background:var(--sea);border:1px solid var(--rule)}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map rect{cursor:pointer}
+.side{display:flex;flex-direction:column;gap:16px}
+.panel{background:var(--panel);border:1px solid var(--rule);padding:16px}
+.legend{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;font-size:14px;align-items:center}
+.sw{width:14px;height:14px;border:1px solid var(--rule)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.detail h3{margin:0 0 4px;font-size:18px;overflow-wrap:anywhere}
+.detail dl{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin:8px 0 0;font-size:14px}
+.detail dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.hint{font-size:13px;color:var(--mute);margin:0}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+.hot{position:relative;height:320px}
+.hot svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Overpass,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.finds{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.finds li{border-left:4px solid var(--rule);padding:2px 0 2px 12px}
+.finds li.p1{border-color:var(--hot)}
+.finds b{display:block}
+.tag{font-size:13px;color:var(--mute)}
+.layers{display:flex;height:28px;border:1px solid var(--rule);margin-top:8px}
+.layers div{height:100%}
+footer{font-size:13px;color:var(--mute)}
+@media(max-width:860px){.main,.lower{grid-template-columns:minmax(0,1fr)}.map{height:62vh;min-height:320px}}
+</style>
+<header class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Code-Atlas</h1>
+      <p class="lead" id="lead"></p>
+    </div>
+    <div class="tabs" role="group" aria-label="Spiel wählen" id="tabs"></div>
+  </div>
+  <div class="figs" id="figs"></div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <div class="main">
+    <div>
+      <div class="map" id="map" role="img" aria-label="Karte aller Dateien, Fläche nach Zeilen"></div>
+      <p class="hint" style="margin-top:6px">Fläche = Zeilen Code · Farbe = Schicht · magenta Rand = eine der 5 meistgeänderten Dateien (10 Tage). Tippe eine Fläche an.</p>
+    </div>
+    <div class="side">
+      <div class="panel detail" id="detail"></div>
+      <div class="panel"><h2>Schichten</h2><div class="legend" id="legend"></div></div>
+    </div>
+  </div>
+</div></main>
+
+<section class="band"><div class="wrap lower">
+  <div>
+    <h2 id="hotTitle">Brennpunkte: groß und oft geändert</h2>
+    <div class="hot" id="hot"></div>
+    <p class="hint">Rechts oben liegen Dateien, die groß sind und ständig geändert werden. Dort entstehen Konflikte zwischen Agenten, und jeder Lauf liest viel.</p>
+  </div>
+  <div>
+    <h2>Was wir umbauen sollten</h2>
+    <ul class="finds" id="finds"></ul>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">Stand 08.12.2026, gemessen auf <code>main</code>: Zeilen je Datei in <code>games/&lt;spiel&gt;/src</code>, Importe zwischen Modulen, Änderungen = Commits der letzten 10 Tage je Datei. Querschnitt per graphify (1947 Knoten, 69 Gruppen in Supply Line) bestätigt dieselben Zentren.</div></footer>
+
+<script>
+{
+const DATA = __DATA__;
+const LAYERS = { sim: 'Spiellogik (sim/)', view: 'Zeichnen (render, *view)', ui: 'Oberfläche (ui, Panels)', app: 'Ablauf und Systeme', config: 'Werte, Texte, Farben', engine: 'Engine', lang: 'Sprachen' };
+const FINDS = {
+  'supply-line': [
+    ['p1', 'Drei Großdateien tragen das Spiel', 'render.js (4034 Zeilen), ui.js (3515) und main.js (3444) wurden in 10 Tagen zusammen 659-mal geändert. Jeder Agent liest und ändert sie: Das kostet Tokens und erzeugt Konflikte. Ziel: keine Datei über 1500 Zeilen. Zeichnen weiter in eigene *view.js, Panels aus ui.js in eigene Dateien wie buildbar.js.'],
+    ['p1', 'config.js ist das Nadelöhr', '94 Module hängen an einer Datei, 478 Änderungen in 10 Tagen. Aufteilen nach Thema (Türme, Gegner, Karten, Optik) in config/ mit einem Sammel-Export: gleiche Importe, weniger Zusammenstöße.'],
+    ['', 'Die Spiellogik ist sauber getrennt', 'Kein Modul in sim/ greift auf Oberfläche oder Zeichnen zu. Das trägt die Tests und später die App. So halten.'],
+    ['', 'Tests sind stark', '292 Testdateien mit rund 23 000 Zeilen, das sind 65 % der Code-Menge.'],
+    ['', 'Totes Modul', 'feedback.js lädt niemand mehr (Feedback-Knopf seit v0.240 entfernt). Löschen.'],
+    ['', 'Rauschen in der Historie', '419 von 1161 Commits (36 %) sind lock/unlock. Der Deploy überspringt sie bereits; die Historie bleibt aber schwer lesbar.']
+  ],
+  'hub-tycoon': [
+    ['', 'Kompakt und gesund', '42 Dateien, 5757 Zeilen, kein verwaistes Modul, Spiellogik sauber getrennt.'],
+    ['p1', 'panels.js wächst', 'Mit 791 Zeilen die größte Datei, jede neue Ansicht landet dort. Bei 1000 Zeilen in eine Datei je Panel teilen, bevor es wie in Supply Line wird.'],
+    ['', 'Tests solide', '27 Testdateien, 2874 Zeilen (50 % der Code-Menge).']
+  ],
+  'nightfall-keep': [
+    ['p1', 'Zu wenig Tests', 'Nur 7 Testdateien mit 1155 Zeilen für 7000 Zeilen Code (17 %). NK 3.0 baut viel um: Jede neue Regel braucht ihren Test, jede Karte einen Bot-Test.'],
+    ['p1', 'Großdateien früh teilen', 'render.js (1149) und ui.js (885) folgen dem Muster von Supply Line. Jetzt in Ansicht-Module teilen ist billig, bei 4000 Zeilen nicht mehr.'],
+    ['', 'Gutes Muster', 'landscape.js (663 Zeilen) ist eigenständig und kaum verflochten: So sollten neue Systeme aussehen.']
+  ]
+};
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (n) => n.toLocaleString('de-DE');
+const $ = (id) => document.getElementById(id);
+let game = 'supply-line', sel = null, tiles = [];
+try { const h = location.hash.slice(1); if (DATA[h]) game = h; } catch (e) {}
+
+function files() { return DATA[game].nodes.map(([id, lines, layer, churn, fanIn, out]) => ({ id, lines, layer, churn, fanIn, out })); }
+function worst(row, s) { const sum = row.reduce((a, r) => a + r.a, 0); let mx = 0, mn = Infinity; for (const r of row) { mx = Math.max(mx, r.a); mn = Math.min(mn, r.a); } return Math.max(s * s * mx / (sum * sum), (sum * sum) / (s * s * mn)); }
+function place(row, x, y, w, h, out) {
+  const sum = row.reduce((a, r) => a + r.a, 0);
+  if (w >= h) { const rw = sum / h; let yy = y; for (const r of row) { const rh = r.a / rw; out.push({ ...r, x, y: yy, w: rw, h: rh }); yy += rh; } return [x + rw, y, w - rw, h]; }
+  const rh = sum / w; let xx = x; for (const r of row) { const rw = r.a / rh; out.push({ ...r, x: xx, y, w: rw, h: rh }); xx += rw; } return [x, y + rh, w, h - rh];
+}
+function squarify(items, x, y, w, h) {
+  const total = items.reduce((s, i) => s + i.v, 0); if (!total || w <= 0 || h <= 0) return [];
+  const rest = items.filter((i) => i.v > 0).sort((a, b) => b.v - a.v).map((i) => ({ ...i, a: i.v * w * h / total }));
+  const out = []; let row = [];
+  while (rest.length) {
+    const side = Math.min(w, h), c = rest[0];
+    if (!row.length || worst(row.concat(c), side) <= worst(row, side)) { row.push(c); rest.shift(); }
+    else { [x, y, w, h] = place(row, x, y, w, h, out); row = []; }
+  }
+  if (row.length) place(row, x, y, w, h, out);
+  return out;
+}
+function hotIds() { return new Set([...files()].sort((a, b) => b.churn - a.churn).slice(0, 5).map((f) => f.id)); }
+
+function drawMap() {
+  const box = $('map'), W = box.clientWidth, H = box.clientHeight, fs = files(), hot = hotIds();
+  const byLayer = {}; for (const f of fs) (byLayer[f.layer] ||= []).push(f);
+  const districts = squarify(Object.entries(byLayer).map(([k, v]) => ({ k, v: v.reduce((s, f) => s + f.lines, 0) })), 0, 0, W, H);
+  tiles = []; let svg = '';
+  for (const d of districts) {
+    const pad = 3, head = d.h > 60 && d.w > 90 ? 18 : 0;
+    svg += `<rect x="${d.x}" y="${d.y}" width="${d.w}" height="${d.h}" fill="var(--${d.k})" opacity=".45" pointer-events="none"/>`;
+    if (head) svg += `<text x="${d.x + 6}" y="${d.y + 14}" font-weight="800" pointer-events="none">${esc(LAYERS[d.k])}</text>`;
+    for (const t of squarify(byLayer[d.k].map((f) => ({ ...f, v: f.lines })), d.x + pad, d.y + pad + head, d.w - pad * 2, d.h - pad * 2 - head)) tiles.push(t);
+  }
+  for (const t of tiles) {
+    const isHot = hot.has(t.id), on = sel === t.id;
+    svg += `<rect data-id="${esc(t.id)}" x="${t.x + 1}" y="${t.y + 1}" width="${Math.max(0, t.w - 2)}" height="${Math.max(0, t.h - 2)}" fill="var(--${t.layer})" stroke="${on ? 'var(--ink)' : isHot ? 'var(--hot)' : 'var(--bg)'}" stroke-width="${on || isHot ? 3 : 1}"><title>${esc(t.id)}: ${fmt(t.lines)} Zeilen</title></rect>`;
+    if (t.w > 64 && t.h > 22) {
+      const name = t.id.replace(/\.js$/, ''), max = Math.floor((t.w - 10) / 7.2);
+      svg += `<text x="${t.x + 6}" y="${t.y + 17}" pointer-events="none">${esc(name.length > max ? name.slice(0, max - 1) + '…' : name)}</text>`;
+      if (t.h > 40) svg += `<text x="${t.x + 6}" y="${t.y + 33}" pointer-events="none" fill="var(--mute)">${fmt(t.lines)}</text>`;
+    }
+  }
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${svg}</svg>`;
+}
+function drawDetail() {
+  const fs = files(), f = fs.find((x) => x.id === sel) || fs[0];
+  $('detail').innerHTML = `<h3>${esc(f.id)}</h3><span class="tag">${esc(LAYERS[f.layer])}</span>
+  <dl><dt>Zeilen</dt><dd>${fmt(f.lines)}</dd><dt>Änderungen (10 Tage)</dt><dd>${fmt(f.churn)}</dd><dt>Wird geladen von</dt><dd>${fmt(f.fanIn)} Modulen</dd><dt>Lädt selbst</dt><dd>${fmt(f.out)} Module</dd></dl>`;
+}
+function drawLegend() {
+  const fs = files(), tot = fs.reduce((s, f) => s + f.lines, 0), by = {};
+  for (const f of fs) by[f.layer] = (by[f.layer] || 0) + f.lines;
+  $('legend').innerHTML = Object.keys(LAYERS).filter((k) => by[k]).sort((a, b) => by[b] - by[a]).map((k) =>
+    `<span class="sw" style="background:var(--${k})"></span><span>${esc(LAYERS[k])}</span><span class="num">${Math.round(by[k] / tot * 100)} %</span>`).join('');
+}
+function drawHot() {
+  const box = $('hot'), W = box.clientWidth, H = box.clientHeight, fs = files(), hot = hotIds();
+  const m = { l: 44, r: 16, t: 12, b: 34 }, mxL = Math.max(...fs.map((f) => f.lines)), mxC = Math.max(...fs.map((f) => f.churn), 1);
+  const sx = (v) => m.l + Math.sqrt(v / mxL) * (W - m.l - m.r), sy = (v) => H - m.b - Math.sqrt(v / mxC) * (H - m.t - m.b);
+  let svg = `<line x1="${m.l}" y1="${H - m.b}" x2="${W - m.r}" y2="${H - m.b}" stroke="var(--rule)"/><line x1="${m.l}" y1="${m.t}" x2="${m.l}" y2="${H - m.b}" stroke="var(--rule)"/>`;
+  svg += `<text x="${W - m.r}" y="${H - 8}" text-anchor="end" fill="var(--mute)">Zeilen →</text><text x="${m.l - 6}" y="${m.t + 10}" text-anchor="end" fill="var(--mute)">${fmt(mxC)}</text><text x="${m.l - 6}" y="${H - m.b}" text-anchor="end" fill="var(--mute)">0</text>`;
+  svg += `<text x="${m.l + 6}" y="${m.t + 10}" fill="var(--mute)">↑ Änderungen</text>`;
+  for (const f of [...fs].sort((a, b) => a.churn - b.churn)) {
+    const h = hot.has(f.id);
+    svg += `<circle cx="${sx(f.lines)}" cy="${sy(f.churn)}" r="${h ? 7 : 4.5}" fill="var(--${f.layer})" stroke="${h ? 'var(--hot)' : 'var(--ink)'}" stroke-width="${h ? 2.5 : .6}"/>`;
+  }
+  const labeled = [...fs].filter((f) => hot.has(f.id)).sort((a, b) => b.churn - a.churn);
+  let lastY = -99;
+  for (const f of labeled) {
+    const x = sx(f.lines), y = sy(f.churn), right = x > W * .7;
+    let ly = y + 4; if (Math.abs(ly - lastY) < 15) ly = lastY + 15; lastY = ly;
+    svg += `<text x="${right ? x - 11 : x + 11}" y="${ly}" text-anchor="${right ? 'end' : 'start'}" font-weight="600">${esc(f.id)}</text>`;
+  }
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${svg}</svg>`;
+}
+function drawHead() {
+  const g = DATA[game], fs = files(), tot = fs.reduce((s, f) => s + f.lines, 0), churn = fs.reduce((s, f) => s + f.churn, 0);
+  const top = [...fs].sort((a, b) => b.churn - a.churn).slice(0, 4), share = Math.round(top.reduce((s, f) => s + f.churn, 0) / Math.max(churn, 1) * 100);
+  $('lead').textContent = `${g.title} v${g.version}: ${top.length} von ${fs.length} Dateien tragen ${share} % aller Änderungen der letzten 10 Tage (${top.map((f) => f.id).join(', ')}).`;
+  const figs = [[fmt(fs.length), 'Dateien'], [fmt(tot), 'Zeilen Code'], [Math.round(g.testLines / tot * 100) + ' %', 'Testzeilen je Codezeile'], [fmt(g.commits10), 'Commits in 10 Tagen'], [fmt(Math.max(...fs.map((f) => f.lines))), 'Zeilen der größten Datei']];
+  $('figs').innerHTML = figs.map(([n, l]) => `<div><div class="fig-n">${esc(n)}</div><div class="fig-l">${esc(l)}</div></div>`).join('');
+  $('finds').innerHTML = FINDS[game].map(([p, t, d]) => `<li class="${p}"><b>${esc(t)}</b>${esc(d)}</li>`).join('');
+  $('tabs').innerHTML = Object.entries(DATA).map(([k, v]) => `<button type="button" data-g="${k}" aria-pressed="${k === game}">${esc(v.title)}</button>`).join('');
+}
+function all() { if (!sel || !files().some((f) => f.id === sel)) sel = [...files()].sort((a, b) => b.churn - a.churn)[0].id; drawHead(); drawMap(); drawDetail(); drawLegend(); drawHot(); }
+$('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; game = b.dataset.g; sel = null; try { history.replaceState(null, '', '#' + game); } catch (er) {} all(); });
+$('map').addEventListener('click', (e) => { const r = e.target.closest('rect[data-id]'); if (!r) return; sel = r.dataset.id; drawMap(); drawDetail(); });
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (DATA[h] && h !== game) { game = h; sel = null; all(); } });
+const roMap = new ResizeObserver(() => drawMap()); roMap.observe($('map'));
+const roHot = new ResizeObserver(() => drawHot()); roHot.observe($('hot'));
+all();
+}
+</script>
