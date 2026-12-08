@@ -85,6 +85,7 @@ canvas#game { position: fixed; inset: 0; display: block; touch-action: none; }
   background: var(--scrim); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
 }
 .modal.hidden { display: none; }
+.err-detail { color: var(--muted); font-size: var(--fs-label); overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
 .panel {
   width: min(440px, 90vw); max-height: 86vh; overflow: auto;
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-l); padding: var(--space-5);

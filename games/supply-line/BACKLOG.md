@@ -65,6 +65,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- Gesellschafter 09.12.: Fehlerfenster nennt die Ursache, Safari-Hinweis ist kein Absturz (CEO) – v0.266.1
 - QA-Idee Eisenkessel: Turm-Geist nennt die Fronten („Trifft Nord + Süd“) – v0.266.0
 - SL 1.1 Punkt 7: Ausgeschöpft mit eigenem Gesicht (Tagebau-Treppe) – v0.255.0
 - ART Q1/Q2: Probe „Tag“ – Dunst statt Fleck, Halden weg, Flieger mit Kontur (Kohlental) – v0.254.0

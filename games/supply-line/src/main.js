@@ -7,6 +7,7 @@ import { ammoComing } from './marks.js';
 import { reserveInfo, reserveText, newlyEmpty } from './sim/reserves.js';
 import { milestoneDelta } from './sim/milestonedelta.js';
 import { CONFIG, GAME } from './config.js';
+import { harmless, crashText } from './crash.js';
 import { t, LANG, LOCALE, low, fill } from './i18n.js';
 import { THEME } from './theme.js';
 import { createState, step, isOver } from './sim/state.js';
@@ -3383,7 +3384,7 @@ document.addEventListener('visibilitychange', () => {
 // --- Global error handling (STANDARDS §2) -----------------------------------------
 function handleCrash(err) {
   console.warn('Unerwarteter Fehler', err);
-  if (crashed) return;
+  if (crashed || harmless(err)) return;
   crashed = true;
   speed = 0;
   ui.setSpeed(speed);
@@ -3397,6 +3398,7 @@ function handleCrash(err) {
       speed = 1;
       ui.setSpeed(speed);
     },
+    crashText(err, GAME.version),
   );
 }
 window.addEventListener('error', (e) => handleCrash(e.error ?? e.message));

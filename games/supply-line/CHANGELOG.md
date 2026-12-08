@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.266.1 – 2026-12-09 · Das Fehlerfenster nennt die Ursache
+- **„Etwas ist schiefgelaufen“ nennt jetzt den Fehler in einer grauen Zeile** (Art, Datei und Version). Ein Screenshot reicht, damit wir ihn finden und beheben.
+- **Ein harmloser Safari-Hinweis öffnet das Fenster nicht mehr** (der Browser meldet ein beschäftigtes Layout als Fehler, das Spiel läuft aber richtig weiter).
+
 ## v0.266.0 – 2026-12-08 · Der Turm zeigt seine Front
 - **Beim Setzen eines Turms steht über dem Geist, welche Front er trifft:** „Trifft Nord + Süd“, wenn seine Reichweite beide Pfade erreicht, sonst „Trifft nur Nord“. So siehst du den Kessel im Eisenkessel direkt auf der Karte.
 - Das gilt auf allen Karten mit mehreren Fronten: Eisenkessel, Messingküste, Hafenfestung und Polarnacht. Der Mörser zählt seine Mindestreichweite mit.

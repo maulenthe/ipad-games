@@ -2814,10 +2814,11 @@ export function createUI(root, handlers) {
     });
   }
 
-  function openError(onContinue, onReload) {
+  function openError(onContinue, onReload, detail) {
     openModal(
       el('h2', {}, 'Etwas ist schiefgelaufen'),
       el('p', {}, 'Dein Spielstand ist gesichert. Spiele weiter oder lade den letzten Stand.'),
+      el('p', { class: 'err-detail' }, detail ?? ''), // crash.js: the cause in one line, for a screenshot
       el('button', { class: 'btn wide', onclick: () => { closeModal(); onContinue(); } }, 'Weiterspielen'),
       el('button', { class: 'btn wide', onclick: () => { closeModal(); onReload(); } }, 'Letzten Stand laden'),
     );
