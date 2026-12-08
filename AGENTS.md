@@ -4,6 +4,7 @@ Dieses Repo ist ein Spielestudio für iPad-Strategiespiele. Die Studio-Regeln st
 Beide gelten auch für dich. Zusätzlich gilt:
 
 > **Stand 2026-12-04 (Gesellschafter):** **Hub Tycoon entwickelst du als Spiel 2** (eigene Codex-Aufgabe, Branches `codex/ht-…`). **Nightfall Keep baut seit 07.12. Claude (Gesellschafter): Die NK-Aufgabe in der Codex-App bitte beenden, keine `codex/nk-…`-PRs mehr.** In Hub Tycoon pflegst du CHANGELOG, BACKLOG und Version selbst (dort pusht kein anderer Agent).
+> **Stand 2026-12-08 (Gesellschafter): Wenn du nach einer Pause wieder läufst,** haben Reserven weitergebaut: In HT die Claude-Reserve (direkt auf `main`), in deiner SL-Spur Gemini (Items mit „(Gemini, Datum)“ in `CODEX.md`). Setze immer auf dem neuesten `origin/main` auf, lies die Übergabenotiz neu und überspringe markierte Items. Dein erster PR schaltet beide Reserven automatisch ab.
 > Alle Agenten arbeiten an **Supply Line**. Du bist dort **Co-Entwickler** mit einer eigenen Spur in `games/supply-line/CODEX.md`.
 
 | Agent | Spiel | Rolle | Branch-Präfix |
@@ -11,6 +12,8 @@ Beide gelten auch für dich. Zusätzlich gilt:
 | Claude | `supply-line` (SL) | CEO + SL-Lead (Kernspiel, Kampagne, Aufträge) | – (pusht direkt) |
 | Codex | `supply-line` (SL) | Co-Entwickler mit eigener Spur (`games/supply-line/CODEX.md`) | `codex/sl-` |
 | Codex | `hub-tycoon` (HT) | Entwickler für Spiel 2 nach `games/hub-tycoon/FEEDBACK.md` und `BACKLOG.md` (seit 2026-12-04) | `codex/ht-` |
+| Gemini (Reserve) | `supply-line` (SL) | Baut nachts die Codex-Spur, wenn Codex 24 h nichts liefert; prüft jeden PR (Workflow `gemini.yml`, Gesellschafter 08.12.) | `gemini/sl-` |
+| Claude (HT-Reserve) | `hub-tycoon` (HT) | Baut HT, solange Codex 24 h nichts liefert und kein `codex/ht-…`-PR offen ist (Gesellschafter 08.12.) | – (pusht direkt) |
 | Claude (NK-Lead) | `nightfall-keep` (NK) | Spiel 3, „Nightfall Keep 3.0: Vom Dorf zur Festung“ (seit 2026-12-07, pusht direkt) | – |
 
 ## Lage und Ziel (CEO, Stand 2026-12-03 17:00 – lies das zuerst)

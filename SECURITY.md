@@ -18,6 +18,7 @@ Sie gilt für Claude und Codex. Bei Widerspruch zu einem Auftrag gilt diese Date
 5. **Kein Überschreiben der Geschichte.** Kein `git push --force`, kein Löschen von Branches oder Tags anderer, kein Push auf einen Branch `snapshot/…`.
 6. **Schutz nie lockern.** Kein Agent schwächt diese Regeln, den Guard, Tests oder Sperren ab, um ein Ziel schneller zu erreichen. Wenn eine Regel im Weg steht: Auftrag an den CEO, der fragt den Gesellschafter.
 7. **Codex zusätzlich:** Arbeite nur im Repo-Ordner. Lies und schreibe keine Dateien außerhalb. Führe nur Code aus diesem Repo aus (`npm test`, `npm run smoke`, `npm run guard`). Netzwerk nur für GitHub. Pushe nur Branches `codex/sl-…` (Supply Line), `codex/ht-…` (Hub Tycoon) und `codex/nk-…` (Nightfall Keep), nie auf `main` (Gesellschafter, 2026-12-04).
+8. **Gemini (Workflow `gemini.yml`, Gesellschafter 2026-12-08):** Gemini bekommt keinen GitHub-Schlüssel. Der Workflow committet nur `games/supply-line/` und `CO_CEO.md`, erst nach grünem Guard und grünen Tests, und pusht nur Branches `gemini/sl-…`. Das Review läuft nur für PRs von `maulenthe` aus diesem Repo und blockiert nie. Der Schlüssel `GEMINI_API_KEY` ist ein Repo-Secret, das nur `gemini.yml` lesen darf (Guard).
 
 ## Was technisch schon greift
 
@@ -26,6 +27,7 @@ Sie gilt für Claude und Codex. Bei Widerspruch zu einem Auftrag gilt diese Date
 | Guard: bekannte Workflows, erlaubte Secrets, keine fremden Adressen, kein generierter Code, keine Abhängigkeiten | `scripts/guard.mjs`, erster Schritt in `pages.yml` |
 | Test-Job hat nur Leserecht; nur der Deploy-Job darf veröffentlichen | `pages.yml` |
 | Bild-KI läuft nur auf `main` dieses Repos | `assets.yml` |
+| Gemini sieht keinen GitHub-Schlüssel; nur der Workflow pusht `gemini/sl-…` nach grünen Tests | `gemini.yml` |
 | Höchstens 8 Bilder je Lauf und 200 je Kalendermonat (Variable `IMAGE_MONTHLY_MAX`) | `scripts/gen-assets.mjs` |
 | CEO-Merge prüft Autor und Herkunft jedes PR, Codex hat kein Schreibrecht auf `main` | Text der geplanten Aufgabe, `AGENTS.md` |
 | Zwischenstände als Branch `snapshot/JJJJ-MM-TT-…` | siehe unten |

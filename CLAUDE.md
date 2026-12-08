@@ -13,6 +13,7 @@ Es läuft weitgehend autonom: KI-Agenten entwickeln die Spiele in geplanten Sess
 | **CEO + Cockpit** | Claude (Koordination stündlich, Review täglich) | Steuert das Studio für den Gesellschafter: Root-Dateien, `STUDIO_REPORT.md`, Prüfung und Merge aller PRs, Qualitäts-Gate. |
 | **Game-PM + Lead Dev SL** | Claude (geplante Sessions) | Besitzt `supply-line`: Kernspiel, Kampagne, alle Aufträge aus `FEEDBACK.md`. |
 | **Co-Entwickler SL** | Codex (GPT) | Eigene Spur in `games/supply-line/CODEX.md` (siehe `AGENTS.md`). Liefert Pull Requests, Review von außen. |
+| **Reserve + Zweit-Review** | Gemini (Workflow `gemini.yml`) | Prüft jeden PR (Kommentar, blockiert nie). Baut nachts die Codex-Spur, wenn Codex 24 h nichts liefert (Branch `gemini/sl-…`). |
 
 Spiele und Kürzel:
 
@@ -27,7 +28,7 @@ Spiele und Kürzel:
 **Werkzeug:** Der Skill `game-session` (`.claude/skills/game-session/`) setzt diesen Ablauf in feste Befehle um (Sperre, Version, Push). Ein Hook führt vor jedem `git push` `npm run guard` aus und blockiert den Push bei Rot.
 
 0. **Stopp-Prüfung:** Steht oben in `STUDIO_REPORT.md` ein aktiver **ENTWICKLUNGSSTOPP**, sofort ohne Änderungen beenden.
-0a. **Nicht dein Spiel:** Hub Tycoon entwickelt Codex (seit 2026-12-04). Nightfall Keep baut seit 2026-12-07 wieder Claude (NK-Lead). Ein Claude-Game-Agent für HT beendet die Session sofort ohne Änderungen. Gleiches gilt für Spiele unter „Pausiert“ in `STUDIO_REPORT.md`.
+0a. **Nicht dein Spiel:** Hub Tycoon entwickelt Codex (seit 2026-12-04). Nightfall Keep baut seit 2026-12-07 wieder Claude (NK-Lead). Ein Claude-Game-Agent für HT beendet die Session sofort ohne Änderungen – **Ausnahme: die HT-Reserve** (Gesellschafter, 08.12.) arbeitet, solange Codex seit 24 h nichts geliefert hat und kein `codex/ht-…`-PR offen ist. Gleiches gilt für Spiele unter „Pausiert“ in `STUDIO_REPORT.md`.
 0b. **Session-Sperre** (verhindert, dass zwei Sessions desselben Spiels gleichzeitig arbeiten):
    - Existiert `games/<slug>/.session-lock` und ist der Zeitstempel darin **jünger als 3 Stunden** → sofort beenden mit „Andere Session aktiv“.
    - Sonst: Datei mit aktuellem UTC-Zeitstempel schreiben, committen (`[XX] lock`) und **sofort pushen**. Scheitert der Push, weil jemand
@@ -51,6 +52,9 @@ Spiele und Kürzel:
    - Version in `src/config.js` **und** `meta.json` erhöhen (Patch für Fixes, Minor für Features).
 7. **Committen & pushen** direkt auf `main`: `[NK] v0.2.0: Turm-Upgrades mit zwei Pfaden`. Vor dem Push `git pull --rebase`.
 8. **Abschlussbericht** (letzte Nachricht der Session, kurz): Was ist neu, was soll der Gesellschafter testen, höchstens eine Frage an ihn.
+   **Berichtsweg (Gesellschafter, 08.12.):** Poste den Bericht (max. 4 Zeilen, Kürzel zuerst, z. B. `[SL] v0.250.0: …`) als Kommentar ins Issue **#107 „Studio-Log“**
+   (`env -u GH_TOKEN gh api repos/maulenthe/ipad-games/issues/107/comments -f body=…`). Der CEO bündelt alle Berichte einmal täglich im **CEO-Chat**
+   (Claude-Chat + Issue **#108**). **Benachrichtige Mauritz nur bei einem Blocker**, der die Arbeit stoppt und ihn braucht. Proben, neue Versionen und Merges gehen nur in den Studio-Log.
 
 ## Auftragseingang (flexible Anforderungen)
 
@@ -70,7 +74,7 @@ Neue Wünsche kommen jederzeit – vom Gesellschafter oder vom CEO-Chat – als 
 
 ## Externe Agenten (Codex)
 
-Externe Agenten liefern Pull Requests nach `AGENTS.md`. Der CEO übernimmt sie nach Prüfung.
+Externe Agenten liefern Pull Requests nach `AGENTS.md`. Der CEO übernimmt sie nach Prüfung. Gemini liefert als Reserve Branches `gemini/sl-…` (Workflow `gemini.yml`); der CEO öffnet dafür den PR und prüft wie bei Codex.
 Codex arbeitet in Supply Line auf einer eigenen Spur (`games/supply-line/CODEX.md`). Der SL-Game-Agent ändert **keine** Datei,
 die dort unter „Dateien in Arbeit“ steht, und baut keine Items aus dieser Spur. Gemeinsame Dateien (`config.js`, `main.js`, `ui.js`) darf er
 weiter ändern; Konflikte löst der CEO beim Merge. Codex pflegt weder `CHANGELOG.md` noch Version: Der CEO trägt beides nach dem Merge nach.

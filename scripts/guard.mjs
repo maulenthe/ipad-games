@@ -1,6 +1,6 @@
 // Security guard (CEO, 2026-12-03). Runs in CI before the tests and locally with `npm run guard`.
 // It keeps the three promises the studio makes about this repo:
-//   1. Only the known workflows exist, and only assets.yml may read a secret.
+//   1. Only the known workflows exist, and only assets.yml and gemini.yml may read a secret (each its own).
 //   2. Game code talks to no foreign server and runs no generated code.
 //   3. The project has no dependencies and no install hooks.
 // A failing guard blocks the deploy. Change the allow-lists below only with a reason in the commit message.
@@ -9,7 +9,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname;
-const WORKFLOWS = { 'pages.yml': [], 'assets.yml': ['IMAGE_API_KEY'] }; // file -> secrets it may read
+const WORKFLOWS = { 'pages.yml': [], 'assets.yml': ['IMAGE_API_KEY'], 'gemini.yml': ['GEMINI_API_KEY'] }; // file -> secrets it may read
 const URL_OK = [
   'https://github.com/maulenthe/ipad-games/', // feedback link (opens a tab, sends nothing by itself)
   'https://api.github.com/repos/', // studio start page: public commit list
