@@ -15,6 +15,8 @@
 > **Sicherheit:** `SECURITY.md` (verbindlich). **App-Store-Weg:** Einzelunternehmen oder UG offen, iPad, Deutsch und Englisch, Preis später, Build per GitHub Actions.
 > **Offen für Mauritz:** Ja zur HT-Reserve (Codex 81 h still), „Sprache und Einstellungen: raus“ genauer, 30 Min. SL auf dem echten iPad, Ja zum Löschen von 134 alten Branches, GitHub-Einstellungen aus `SECURITY.md` (15 Min.), Apple-Konto, Takt senken.
 
+CSO 2026-12-08: Vorgaben an den CEO – (1) SL-Lead-Auftrag bis 09.12. an den Kurs angleichen, (2) Lese-Last bis 10.12. (Kasten ≤ 3.000 Zeichen, SL-FEEDBACK ≤ 150 Zeilen, HT ≤ 10 offen), (3) Gemini-Reserve bis 10.12. grün belegen oder abschalten – Details in docs/STRATEGIE.md
+
 ## 2026-12-08 · Tages-Review (09:00)
 
 **Seit dem Abend-Review:** SL v0.231.1 → **v0.247.0** (16 Versionen, SL-Lead und interaktive Nacht-Session). Die Feature-Entscheidungen sind in einer Nacht umgesetzt: **Kommandant, Seilbahn, Tagesbefehl, Feedback-Knopf und Export raus** (v0.236–v0.240), **längere Kapitel** (II 21–24, III 25 Wellen, v0.239), **Depots speichern** (Lager je Depot, sichtbar, ausbaubar, v0.241), **Kettenplan mit einem Tipp** (v0.245), **Probe „Sturm auf ein Tor“** (v0.243–v0.244), **Bauen hat Wirkung** und **Szenerie im Netzlicht** (Art P, v0.246–v0.247).
@@ -36,6 +38,7 @@
 **Vorgaben heute:** (1) SL-Lead: Optik-Probe „helle Platte“ → Säure/Flak lohnender → Ausbaupfade Depot/HQ. (2) Art (13:37): Palette „Tag“ in `ART.md` vor dem Bau. (3) QA: Spaß-Note Kettenplan auf Rostfluss („Habe ich eine zweite Kette gebaut?“).
 
 **Offene Entscheidungen für Mauritz:**
+CSO 2026-12-08: Takt senken (Nutzungslimit erreicht, −22 Läufe/Tag), 30 Min. echtes iPad (Tag/Nacht + NK), 15 Min. Sicherheit – Details in docs/STRATEGIE.md
 1. **Spaß-Tor „Sturm auf ein Tor“** – Feldzug → Hafenfestung bis Welle 18 spielen (rund 30 Min.): Vor W18 steht „36 ▶“ am Nordtor. Gibt dir der Sturm eine echte Wahl für dein Gold? *Empfehlung: Ja.* Ohne Antwort entscheidet der CEO am 09.12., 06:00.
 2. ~~**HT-Reserve einschalten**~~ – **Ja** (Gesellschafter, 08.12.): Claude-Reserve für HT, bis Codex wieder liefert.
 3. **„Sprache und Einstellungen: raus“** – wie gemeint? *Empfehlung: Die Sprache folgt automatisch dem iPad (Deutsch/Englisch bleibt für den App Store), das Menü „Einstellungen“ fällt weg.*
