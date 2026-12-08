@@ -55,9 +55,9 @@ test('boss row: name in one cell, „Boss“ as a badge; preview at most 300 px'
   assert.match(ui, /Math\.min\(room\.preview, CONFIG\.preview\.maxWidth\)/);
 });
 
-test('gate signs: width from the text with 10 px padding, an entrance shows no »', () => {
+test('gate signs: width from the text with 8 px padding (design system, 8 grid), an entrance shows no »', () => {
   const S = CONFIG.gateSign.size;
-  assert.equal(S.pad, 10);
+  assert.equal(S.pad, 8);
   const gate = signHalfW(60, 'gate');
   const entry = signHalfW(60, 'entry');
   assert.equal(gate - entry, (S.heart + S.gap) / 2);

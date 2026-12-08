@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.259.1 – 2026-12-08 · Design-System: Tor-Schilder und Startbild
+- **Tor-Schilder passen wieder genau:** Das Schild am Bildrand misst den Namen jetzt in derselben Schriftgröße, in der es ihn zeigt. Lange Namen stoßen nicht mehr an den Rahmen.
+- Das Startbild beim Laden nutzt dieselbe Schrift-Skala und dieselben Abstände wie das Spiel. Der Titel springt nicht mehr von groß auf klein, wenn das Menü erscheint.
+
 ## v0.259.0 – 2026-12-08 · Design-System: Abstände im 8er-Raster
 - **Ruhigere Panels:** Alle Abstände in Panels, Knöpfen und Fenstern nutzen jetzt sechs feste Werte (4, 8, 12, 16, 24, 32 px). Vorher gab es über 20 verschiedene. Gleiche Dinge stehen jetzt gleich weit auseinander.
 - Panels haben ringsum etwas mehr Rand (24 px). Die Knopfleiste unten in langen Fenstern schließt weiter bündig ab.

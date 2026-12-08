@@ -12,7 +12,7 @@ import { longer } from './latewaves.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.259.0',
+  version: '0.259.1',
 };
 
 export const CONFIG = {
@@ -238,7 +238,7 @@ export const CONFIG = {
   // QA-Spaß 08.12. (Probe „Sturm auf ein Tor“): the red pill „36 ▶“ at a stormed gate in the build phase (render.js):
   // size in tiles (at least minPx screen px), inset in tiles from the gate into the map, pulse in rad/s.
   stormMark: { size: 0.5, minPx: 16, inset: 2.6, pulse: 3 },
-  gateSign: { name: 'Tor', entryName: 'Anmarsch', entryWaves: 2, halfW: 62, halfH: 22, size: { pad: 10, border: 2, arrow: 20, heart: 12, gap: 6, boss: 16 }, gap: 8, inset: 12, seenMargin: 16, labelMargin: 10, labelPx: 11, passes: 4 }, // labelMargin: screen px between a pier name and the view edge (QA 2026-12-02); labelPx: pier name at least this many screen px (POLISH 5, like the gate signs); passes: how often a sign moves off cards
+  gateSign: { name: 'Tor', entryName: 'Anmarsch', entryWaves: 2, halfW: 62, halfH: 22, size: { pad: 8, border: 2, arrow: 20, heart: 12, gap: 8, boss: 16 }, gap: 8, inset: 12, seenMargin: 16, labelMargin: 10, labelPx: 11, passes: 4 }, // labelMargin: screen px between a pier name and the view edge (QA 2026-12-02); labelPx: pier name at least this many screen px (POLISH 5, like the gate signs); passes: how often a sign moves off cards
   // CEO 2026-12-01 ("Kartenstart wirkt leer und dunkel"): one sign with the good's icon on every free
   // resource field (src/sim/fields.js). px = chip diameter on screen at least, world = diameter in tiles at
   // least, maxPx = at most on screen. minTiles: smaller fields get no sign. lockedAlpha: extractor needs research.

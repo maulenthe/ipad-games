@@ -18,13 +18,13 @@
 <link rel="apple-touch-startup-image" href="splash/splash-2160x1620.png" media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
 <link rel="stylesheet" href="style.css">
 <style>
-/* Boot screen before the scripts run. Literals = THEME.bg / steam / brass (src/theme.js); the
-   CSS custom properties only exist once main.js has applied the theme. */
+/* Boot screen before the scripts run. Literals = THEME.bg / steam / brass and the design tokens (src/theme.js:
+   space-2 / space-4, fs-body, fs-display); the CSS custom properties only exist once main.js has applied the theme. */
 html { background: #121613; }
 #boot { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 10px; background: #121613; color: #f1ede4; font: 16px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; transition: opacity .3s ease-out; }
-#boot img { width: 120px; height: 120px; border-radius: 22%; margin-bottom: 18px; }
-#boot b { font-size: 34px; font-weight: 700; letter-spacing: -0.01em; }
+  gap: 8px; background: #121613; color: #f1ede4; font: 15px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; transition: opacity .3s ease-out; }
+#boot img { width: 120px; height: 120px; border-radius: 22%; margin-bottom: 16px; }
+#boot b { font-size: 28px; font-weight: 700; letter-spacing: -0.01em; }
 #boot span { color: #d4a24c; }
 #boot.done { opacity: 0; pointer-events: none; }
 </style>

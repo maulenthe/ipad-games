@@ -33,3 +33,23 @@ test('style.css: every font size and corner radius comes from a variable', () =>
   // Every variable style.css asks for exists.
   for (const [, name] of css.matchAll(/var\(--((?:fs|radius|space)-[a-z0-9]+)\)/g)) assert.ok(name in THEME.css, name);
 });
+
+test('the gate sign size in CONFIG mirrors style.css .gate-sign (padding and gap from the 8 grid)', async () => {
+  const { CONFIG } = await import('../src/config.js');
+  const rule = css.slice(css.indexOf('.gate-sign {'), css.indexOf('}', css.indexOf('.gate-sign {')));
+  const px = (re) => parseInt(THEME.css[rule.match(re)[1]], 10);
+  assert.equal(CONFIG.gateSign.size.gap, px(/gap: var\(--(space-\d)\)/));
+  assert.equal(CONFIG.gateSign.size.pad, px(/padding: 0 var\(--(space-\d)\)/));
+});
+
+test('the boot screen uses the scale before the theme exists', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const sizes = [...html.matchAll(/(?:font-size:|font:)\s*(\d+)px/g)].map((m) => `${m[1]}px`);
+  assert.deepEqual(sizes.filter((v) => !Object.entries(THEME.css).some(([k, x]) => k.startsWith('fs-') && x === v)), []);
+});
+
+test('the gate sign measures its name in the font size it shows (fs-body)', () => {
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(css, /\.gate-sign \{[^}]*font: 800 var\(--fs-body\)/);
+  assert.match(main, /signCtx\.font = `800 \$\{THEME\.css\['fs-body'\]\}/);
+});

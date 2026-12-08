@@ -2702,7 +2702,7 @@ function signTextW(name) {
   let w = signWidths.get(name);
   if (w == null) {
     signCtx ??= document.createElement('canvas').getContext('2d');
-    signCtx.font = `800 14px ${THEME.font}`;
+    signCtx.font = `800 ${THEME.css['fs-body']} ${THEME.font}`; // = style.css .gate-sign b
     w = Math.ceil(signCtx.measureText(name).width);
     signWidths.set(name, w);
   }
