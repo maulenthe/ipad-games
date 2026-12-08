@@ -280,3 +280,46 @@ export function drawVillageProps(ctx, state, T, now, t, glow) {
     }
   }
 }
+
+/** How a building shows its damage: 'ruin', 'fire' (badly hit), 'smoke' (hit) or null (sound). */
+export function damageLevel(hp, maxHp, ruined) {
+  if (ruined) return 'ruin';
+  if (!maxHp || hp >= maxHp * P.smokeBelow) return null;
+  return hp < maxHp * P.fireBelow ? 'fire' : 'smoke';
+}
+
+function plume(ctx, x, y, now, seed, level, t) {
+  const dark = level !== 'ruin';
+  const n = level === 'fire' ? 5 : 3;
+  const rise = level === 'fire' ? 70 : level === 'smoke' ? 52 : 38;
+  for (let i = 0; i < n; i++) {
+    const k = (now * (dark ? 0.45 : 0.22) + i / n + rnd(seed, 2)) % 1;
+    const px = x + Math.sin(now * 1.3 + i * 2 + seed) * 3 + k * 12;
+    const py = y - k * rise;
+    const a = (dark ? 0.6 : 0.35) * (1 - k);
+    oval(ctx, px, py, 3.5 + k * 8, 3 + k * 7, dark ? mix(P.smokeDark[0], P.smokeDark[1], t, a) : col('smoke', t, a));
+  }
+  if (level === 'fire') {
+    for (let i = 0; i < 3; i++) {
+      const f = 0.75 + 0.25 * Math.sin(now * 13 + i * 2.3 + seed);
+      const fx = x + (i - 1) * 6;
+      oval(ctx, fx, y + 4 - 3 * f, 2.8 * f, 5 * f, P.flameOuter);
+      oval(ctx, fx, y + 5 - 2 * f, 1.4, 2.6 * f, P.flameInner);
+    }
+  }
+}
+
+/** Smoke and flames over hit buildings and the keep; ruins smoulder. Drawn above the buildings, below troops and enemies. */
+export function drawDamage(ctx, state, now, t, keepTop) {
+  for (const s of state.slots) {
+    const b = s.building;
+    if (!b || s.kind === 'wall') continue;
+    const level = damageLevel(b.hp, b.maxHp, b.ruined);
+    if (level) plume(ctx, s.x + 4, s.y - (level === 'ruin' ? 4 : 22), now, s.id, level, t);
+  }
+  const level = damageLevel(state.castle.hp, state.castle.maxHp, false);
+  if (level) {
+    plume(ctx, -18, keepTop, now, 101, level, t);
+    plume(ctx, 20, keepTop + 14, now, 202, level, t);
+  }
+}

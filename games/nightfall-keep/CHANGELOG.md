@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.62.0 · 2026-12-09 · Spuren der Nacht
+
+- Nachts siehst du auf einen Blick, welches Gebäude in Not ist: Unter zwei Dritteln seiner LP steigt grauer Rauch auf, unter einem Drittel brennt das Dach.
+- Auch der Bergfried raucht und brennt, wenn die Burg schwer getroffen ist.
+- Ein zerstörtes Gebäude ist jetzt eine Brandstelle aus Asche, verkohlten Balken und Schutt. Sie qualmt leise, bis du sie wieder aufbaust.
+
 ## v0.61.0 · 2026-12-09 · Das Dorf lebt
 
 - Jedes Gebäude zeigt jetzt seine Arbeit: Der Holzfäller stapelt Holz neben dem Hackklotz, und eine Spur aus Baumstümpfen führt zu seinem Wald. Der Steinmetz legt geschnittene Steinblöcke bereit.

@@ -161,7 +161,9 @@ export const THEME = {
   // NK-078 village props (village-props.js): fences, woodpiles, stumps, training yard, tower torches, well and market.
   village: { fenceStep: 0.24, stumps: 3, stumpReach: 150, clearBuilding: 30, clearRoad: 16, torchSpread: 25, torchDrop: 14,
     wellHouses: 3, marketBuildings: 8, flameOuter: '#ffb347', flameInner: '#fff1b8',
-    roof: ['#d98c6a', '#6b4f55'], awning: ['#c9604f', '#5e3f4c'] },
+    roof: ['#d98c6a', '#6b4f55'], awning: ['#c9604f', '#5e3f4c'],
+    // NK-079 damage: grey smoke below 66 % LP, flames below 33 %; ruins smoulder on ash.
+    smokeBelow: 0.66, fireBelow: 0.33, smokeDark: ['#5a5054', '#8f8798'], ash: ['#7d7369', '#2b2a33'], char: '#3d332f' },
   // The keep per stage (0 wooden tower .. 3 fortress): sprite size and yard radius in keep radii / world units.
   keep: { size: [3.6, 4.1, 4.7, 5.3], yard: [56, 68, 82, 96], torches: [2, 3, 4, 6],
     names: ['Holzturm', 'Steinturm', 'Steinburg', 'Festung'] },

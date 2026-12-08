@@ -24,9 +24,10 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 15. ~~**NK-076 Gebäude sperren den Umweg (v0.59.0)**~~ – erledigt: Gebäude und Ruinen sind Hindernisse (`walls.buildingBlock`), Wege neu bei jedem Bau; Gegner-Schild am richtigen Rand; „Noch kein Partner“.
 16. ~~**NK-077 Bauvorschau zeigt, ob ein Gebäude einen Umweg schließt (v0.60.0)**~~ – erledigt (`buildingEffect` in `wall-line.js`).
 17. ~~**NK-078 Optik-Schliff Dorf (v0.61.0)**~~ – erledigt: Zäune, Holzstapel, Baumstümpfe, Übungsplatz, Turmfackeln, Brunnen und Markt (`village-props.js`).
-18. **NK-079 Gebäude reagieren auf Nachbarn und Nacht** (Auftrag C, „miteinander wachsen/reagieren“): Rauch nur bei Arbeit, Truppen üben am Tag auf dem Übungsplatz, Schaden zeigt Rauch und Risse am Gebäude – Canvas, ART.md beachten.
+18. ~~**NK-079 Spuren der Nacht (v0.62.0)**~~ – erledigt: Rauch und Feuer bei Schaden (Gebäude und Bergfried), Brandstelle als Ruine (`damageLevel` in `village-props.js`).
+19. **NK-080 Truppen leben im Dorf** (Auftrag B/C): Am Tag üben Truppen auf dem Übungsplatz ihrer Kaserne und gehen zur Nacht an den Sammelpunkt; Höfe liefern sichtbar Nahrung zur Kaserne (Karren auf dem Weg). Canvas, nur Ansicht.
 
-### Übergabenotiz (2026-12-09, v0.61.0)
+### Übergabenotiz (2026-12-09, v0.62.0)
 
 - 3.0-Modell überall: Gebäude über `place`, Mauerzug über `buildWallLine`; Karte = `CONFIG.campaigns.<id>` (+ `campaignOrder`, `THEME.looks`, Zeile im Bot-Test).
 - **Umweg:** `sim/detour.js` (Mauern als Strecken, Gebäude als Scheiben); `state.paths` neu bei jedem `place`/`relocate`/`demolish`.
@@ -34,7 +35,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 - **Dorf-Details:** `village-props.js` (Felder, Zaun, Garten, Holz, Stümpfe, Übungsplatz, Fackeln, Brunnen, Markt). Layout gecacht je Gebäudestand; Werte in `THEME.village`. `landscape.js` exportiert `col`, `rnd`, `villageLanes`.
 - **Struktur:** `render.js` ~935, `ui.js` ~890, `landscape.js` ~650 Zeilen – neue Panels und Zeichnungen als eigenes Modul.
 - Bot-Test: `villageBot` gewinnt leicht und normal auf allen Karten, passiv fällt bis Nacht 2–3. Debug: `__game.start('<karte>')`.
-- Spielstand v24 (keine State-Änderung in v0.61.0). Nächstes: NK-079.
+- Schaden: `damageLevel` (Rauch < 66 %, Feuer < 33 % LP, Werte in `THEME.village`). Spielstand v24 (keine State-Änderung seit v0.60). Nächstes: NK-080.
 
 ## Frühere Prüfpunkte
 

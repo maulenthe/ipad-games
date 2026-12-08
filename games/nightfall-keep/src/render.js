@@ -6,14 +6,14 @@ import { createPreviewPainter } from './render-preview.js';
 // Drawing only – never mutates game state. Colours come from theme.js (ART.md: pastel fairy-tale realm).
 import { CONFIG } from './config.js';
 import { oval, softLight, strikeLines, synergyText, archerBow } from './drawing.js';
-import { THEME, alpha, blendPalette } from './theme.js';
+import { THEME, alpha, mix, blendPalette } from './theme.js';
 import { applyCamera } from './engine/camera.js';
 import { attackEntrance, pointOnPath, mapBounds } from './sim/map.js';
 import { castleProjectLevel } from './sim/campaign.js';
 import { terrainOf } from './sim/terrain.js';
 import { walkersAround } from './sim/detour.js';
 import { paintLandscape, drawVillageGround, drawVillageAir, drawWallLine, drawFootprint } from './landscape.js';
-import { drawVillageProps } from './village-props.js';
+import { drawVillageProps, drawDamage } from './village-props.js';
 
 const A = THEME.accent;
 const TAU = Math.PI * 2;
@@ -614,11 +614,24 @@ export function createRenderer(canvas) {
     rallyFlag(point.x, point.y, z, A.gold);
   }
 
+  /** A burnt-out building: a patch of ash, two charred beams and a heap of rubble (it smoulders in drawDamage). */
   function drawRuin(s) {
-    ctx.fillStyle = A.ruin;
-    for (let i = 0; i < 5; i++) {
-      const ang = i * 1.7;
-      ctx.beginPath(); ctx.roundRect(s.x + Math.cos(ang) * 11 - 6, s.y + Math.sin(ang) * 9 - 4, 12, 9, 3); ctx.fill();
+    const V = THEME.village;
+    oval(ctx, s.x, s.y + 6, 27, 16, mix(V.ash[0], V.ash[1], blend, 0.75));
+    ctx.save(); ctx.translate(s.x, s.y);
+    ctx.fillStyle = V.char;
+    for (const [a, dx] of [[0.5, -4], [-0.35, 5]]) {
+      ctx.save(); ctx.translate(dx, -2); ctx.rotate(a);
+      ctx.fillRect(-15, -2, 30, 4);
+      ctx.restore();
+    }
+    ctx.restore();
+    for (let i = 0; i < 6; i++) {
+      const ang = i * 1.7 + s.id;
+      const x = s.x + Math.cos(ang) * 12; const y = s.y + 4 + Math.sin(ang) * 7;
+      oval(ctx, x, y + 1.5, 5, 3.5, alpha(V.char, 0.5));
+      oval(ctx, x, y, 4.5, 3.4, A.ruin);
+      oval(ctx, x - 1, y - 1, 2.6, 1.8, P.stone);
     }
   }
 
@@ -910,6 +923,7 @@ export function createRenderer(canvas) {
     }
     drawRally(state, view.rally, sel, z);
     drawCastle(state, now);
+    drawDamage(ctx, state, now, blend, -CONFIG.map.castle.radius * THEME.keep.size[castleProjectLevel(state)] * 0.3);
     drawTroops(state);
     drawEnemies(state, blend);
     drawProjectiles(state, blend);

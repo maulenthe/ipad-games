@@ -72,3 +72,13 @@ test('the layout is cached until the village changes', () => {
   place(s, 'archer', { x: -160, y: 160 });
   assert.notEqual(villageProps(s, T), a);
 });
+
+test('a hit building smokes, a badly hit one burns, a ruin smoulders', async () => {
+  const { damageLevel } = await import('../src/village-props.js');
+  const { smokeBelow, fireBelow } = THEME.village;
+  assert.equal(damageLevel(100, 100, false), null);
+  assert.equal(damageLevel(100 * smokeBelow, 100, false), null);
+  assert.equal(damageLevel(100 * smokeBelow - 1, 100, false), 'smoke');
+  assert.equal(damageLevel(100 * fireBelow - 1, 100, false), 'fire');
+  assert.equal(damageLevel(0, 100, true), 'ruin');
+});
