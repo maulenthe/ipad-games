@@ -139,7 +139,8 @@ export function createUI(root, handlers) {
     const order = CONFIG.campaignOrder;
     showMenuPanel(
       el('h2', {}, 'Kampagne'),
-      el('p', { class: 'muted' }, 'Ein Weg in ' + order.length + ' Karten. Gewinnst du eine Karte, öffnet sich die nächste.'),
+      el('p', { class: 'muted' }, 'Ein Weg in ' + order.length + ' Karten. ' + order.slice(0, 2).map(id => CONFIG.campaigns[id].name).join(' und ')
+        + ' sind offen. Gewinnst du eine Karte, öffnet sich die nächste.'),
       el('div', { class: 'campaign-choices' }, ...order.map((id, i) => {
         const choice = CONFIG.campaigns[id];
         const stars = records[id + ':' + chosenDifficulty] ?? 0;
@@ -272,7 +273,7 @@ export function createUI(root, handlers) {
     const key = entry ? entry.type + entry.count + entry.ready + state.gold : '';
     if (key === scoutKey) return;
     scoutKey = key;
-    scout.classList.remove('lesson');
+    scout.classList.remove('lesson', 'folded');
     scout.classList.toggle('hidden', !entry);
     if (!entry) return;
     const enemy = CONFIG.enemies[entry.type];
@@ -295,12 +296,23 @@ export function createUI(root, handlers) {
   }
 
   /** Kronland: the lesson of the day with its new buildings (same card as the scout). */
+  // After the first building from the card stands, it folds to one line and frees the road signs.
+  let lessonOpenFor = 0;
   function setLesson(state, lesson) {
-    const key = 'L' + lesson.night + state.gold;
+    const folded = lessonOpenFor !== lesson.night
+      && state.slots.some(({ building }) => building && lesson.buildings.includes(building.type));
+    const key = 'L' + lesson.night + state.gold + folded;
     if (key === scoutKey) return;
     scoutKey = key;
     scout.classList.remove('hidden');
     scout.classList.add('lesson');
+    scout.classList.toggle('folded', folded);
+    if (folded) {
+      scout.replaceChildren(el('button', { class: 'btn wide lesson-unfold',
+        onclick: () => { lessonOpenFor = lesson.night; setLesson(state, lesson); } },
+      'Neu: ' + lesson.buildings.length + ' Gebäude ›'));
+      return;
+    }
     scout.replaceChildren(
       el('button', { class: 'btn scout-close', 'aria-label': 'Schließen', onclick: () => handlers.onCloseScout() }, '✕'),
       el('h3', {}, 'Neu zum Bauen vor Nacht ' + lesson.night),
@@ -708,7 +720,7 @@ export function createUI(root, handlers) {
         ...Array.from({ length: 3 }, (_, i) => el('span', { 'aria-hidden': 'true' }, i < result.stars ? '★' : '☆'))) : '',
       won && result ? el('p', {}, result.castle ? 'Die Burg hatte am Ende mindestens die Hälfte ihrer LP.' : 'Der Burg fehlte am Ende mehr als die Hälfte ihrer LP.') : '',
       won && result ? el('p', {}, result.buildings ? 'Kein Gebäude ging verloren.' : 'In der Kampagne gingen Gebäude verloren.') : '',
-      !won && result?.direction ? el('p', {}, 'Letzter Angriff aus ' + result.direction + ' · ' + result.enemy + '.') : '',
+      !won && result?.direction ? el('p', {}, 'Letzter Angriff aus ' + result.direction + (result.side ? ' (' + result.side + ')' : '') + ' · ' + result.enemy + '.') : '',
       !won && result?.breach ? el('p', {}, (result.breachBuilding === 'gate' ? 'Das Wachtor am ' : 'Die Palisade am ')
         + result.breach + ' fiel in dieser Nacht.') : '',
       !won && result?.defence === 'overflown' ? el('p', {}, 'Der Gegner überflog die Straßensperren.') : '',

@@ -6,7 +6,7 @@ import { createState, step, SAVE_VERSION } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 import { morningIncome, morningIncomeSources } from '../src/sim/day.js';
 import { buildCostOf, buildingDef, rebuildCostOf, upgradeOptions } from '../src/sim/rules.js';
-import { pointOnPath } from '../src/sim/map.js';
+import { compassOf, pointOnPath } from '../src/sim/map.js';
 import { placementLinks, synergyBonus } from '../src/sim/synergies.js';
 import { councilForecast } from '../src/sim/council-forecast.js';
 import { endlessPressure, planNight, waveDef, waveTotal } from '../src/sim/waves.js';
@@ -383,6 +383,7 @@ test('the keep falls -> defeat names the road; the last night survived -> victor
   runNight(lost);
   assert.equal(lost.phase, 'lost');
   assert.ok(CONFIG.campaigns.graupass.terrain.roads.some(r => r.name === lost.result.direction));
+  assert.ok(['Norden', 'Nordosten', 'Osten', 'Südosten', 'Süden', 'Südwesten', 'Westen', 'Nordwesten'].includes(lost.result.side));
   assert.equal(lost.result.defence, 'open');
   const won = createState(3, 'normal', 'graupass');
   while (won.phase === 'day') { won.wave.queue = []; runNight(won); }
@@ -547,10 +548,18 @@ test('after a defeat the end screen names unused gold, open crown points and a t
   assert.match(lines[0], new RegExp(`^${tower * 3 + 1} Gold .* 3 Bogentürme`));
   assert.match(lines[1], /^2 Kronpunkte/);
   assert.match(lines[2], /Mauerzug über die Straße aus Südfurt/);
+  state.result.side = 'Süden';
+  assert.match(defeatAdvice(state)[2], /Südfurt \(im Süden des Dorfs\)/);
   state.result.breach = 'Südfurt';
   assert.match(defeatAdvice(state)[2], /Steinmauer/);
   state.result = { defence: 'overflown' };
   assert.match(defeatAdvice(state)[2], /Flieger/);
   state.gold = 0; state.council.points = 0; state.result = null;
   assert.deepEqual(defeatAdvice(state), []);
+});
+
+test('compass words name the side of the village seen from the keep', () => {
+  assert.equal(compassOf(0, -100), 'Norden');
+  assert.equal(compassOf(100, 0), 'Osten');
+  assert.equal(compassOf(-70, 70), 'Südwesten');
 });

@@ -62,8 +62,9 @@ export function defeatAdvice(state) {
   const points = state.council.points;
   if (points > 0) lines.push(`${points} ${points === 1 ? 'Kronpunkt blieb' : 'Kronpunkte blieben'} im Kronrat offen.`);
   const r = state.result ?? {};
+  const where = r.side ? ` (im ${r.side} des Dorfs)` : '';
   if (r.defence === 'overflown') lines.push('Tipp: Flieger gehen über Mauern. Bogentürme und Magier treffen sie.');
-  else if (r.breach) lines.push(`Tipp: Baue die Mauer an der Straße aus ${r.breach} zur Steinmauer aus oder ziehe sie länger.`);
-  else if (r.defence === 'open' && r.direction) lines.push(`Tipp: Ziehe einen Mauerzug über die Straße aus ${r.direction} und stelle Türme dahinter.`);
+  else if (r.breach) lines.push(`Tipp: Baue die Mauer an der Straße aus ${r.breach}${where} zur Steinmauer aus oder ziehe sie länger.`);
+  else if (r.defence === 'open' && r.direction) lines.push(`Tipp: Ziehe einen Mauerzug über die Straße aus ${r.direction}${where} und stelle Türme dahinter.`);
   return lines;
 }

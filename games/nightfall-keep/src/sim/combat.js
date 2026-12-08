@@ -1,7 +1,7 @@
 // Night simulation: spawning, movement, automatic defences, and projectiles.
 import { CONFIG } from '../config.js';
 import { random } from '../engine/rng.js';
-import { pointOnPath } from './map.js';
+import { attackEntrance, compassOf, pointOnPath } from './map.js';
 import { buildingDef, isRoadBarrier } from './rules.js';
 import { noteDamage, recordNightReport } from './night-report.js';
 import { synergyBonus } from './synergies.js';
@@ -147,8 +147,10 @@ function stepEnemies(state, dt) {
             const breach = path.walls.findLast(({ slot }) => state.nightReport.breaches.includes(slot));
             const breachedSlot = breach ? state.slots[breach.slot] : null;
             const standingWall = path.walls.some(({ slot }) => isRoadBarrier(state.slots[slot].building));
+            const entrance = attackEntrance(path);
             state.result = {
               direction: path.name,
+              side: compassOf(entrance.x, entrance.y),
               enemy: def.name,
               breach: breachedSlot ? path.name : null,
               breachBuilding: breachedSlot?.building?.type ?? null,

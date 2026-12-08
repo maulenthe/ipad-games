@@ -18,7 +18,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 9. **NK-069 Kampagne G:** ~~Weg mit sechs Karten, Steinkrone Herbst, Weidenfurt, Nebelmoor, Frostmark (v0.49.0)~~ – erledigt. ~~NK-069b Kronland als Lernkarte (v0.50.0)~~ – erledigt. Offen: **NK-069c** Karten 7–10 (z. B. Klippe, Bergfestung als Finale).
 10. **NK-067 Erster Bau an die richtige Stelle** (QA 08.12.): Schild und Pfeil gibt es schon; prüfen, ob die Anleitung die Stelle zeigt.
 
-### Übergabenotiz (2026-12-08, v0.50.0)
+### Übergabenotiz (2026-12-08, v0.50.1)
 
 - 3.0-Modell überall: Gebäude über `place`, Mauerzug über `buildWallLine`; Karte = `CONFIG.campaigns.<id>` mit `terrain`, `start`, `story`, optional `waves` und `nights`.
 - **Kampagnen-Weg (v0.49.0):** `CONFIG.campaignOrder`; Freischaltung in `campaignUnlocked` (`tutorial.js`); Menü `openCampaigns` mit `mapThumb` (`menu-art.js`); Sieg-Fenster „Weiter · nächste Karte“.
@@ -52,6 +52,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- QA 08.12.: Lernkarte klappt ein, Himmelsrichtung im Niederlage-Tipp, Kampagnen-Listentext – v0.50.1
 - NK-061 Gegner gehen um Mauern herum, Umweg in Vorschau und Bilanz – v0.44.0
 - NK-060 Probe 3.0 Graupass: Gelände, freier Bau, wachsendes Dorf – v0.40.0
 - NK-050 Zielbild und Reihenfolge für Burgbau und Belagerung – v0.38.2

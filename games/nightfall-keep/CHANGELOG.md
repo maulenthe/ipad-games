@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.50.1 · 2026-12-08 · Die Lernkarte macht Platz
+
+- Die Lernkarte in Kronland klappt nach dem ersten Bau aus ihr auf eine Zeile ein („Neu: 3 Gebäude ›“). Die Schilder an den Straßen sind wieder frei. Ein Tipp öffnet sie wieder.
+- Nach einer Niederlage steht bei der Straße, wo sie liegt: „Straße aus Nordweg (im Nordwesten des Dorfs)“.
+- Die Kampagnenliste sagt jetzt, welche Karten von Anfang an offen sind: „Kronland und Graupass sind offen.“
+
 ## v0.50.0 · 2026-12-08 · Kronland lehrt Nacht für Nacht
 
 - Kronland ist jetzt die Lernkarte: Am Anfang baust du nur Haus und Bogenturm. Vor jeder neuen Nacht kommen neue Gebäude dazu.

@@ -368,6 +368,8 @@ textarea {
 .scout-ready { color: var(--safe); font-weight: 700; margin-top: 10px !important; }
 .scout-close { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; padding: 0; box-shadow: none; }
 .scout.lesson { border-left-color: var(--accent); }
+.scout.folded { width: auto; padding: 6px; animation: none; }
+.scout.folded .lesson-unfold { width: auto; min-height: 44px; padding: 0 16px; margin: 0; }
 .scout.lesson h3 { min-height: 40px; margin: 0 48px 4px 0; }
 .lesson-build { display: flex; align-items: center; gap: 8px; margin-top: 8px; min-height: 48px; }
 .lesson-build .building-icon { width: 32px; height: 32px; flex: none; }

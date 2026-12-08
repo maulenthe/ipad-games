@@ -67,6 +67,13 @@ export function attackEntrance(path, out) {
   return pointOnPath(path, path.entryD - CONFIG.map.attackEntranceOffset, out);
 }
 
+const COMPASS = ['Osten', 'Südosten', 'Süden', 'Südwesten', 'Westen', 'Nordwesten', 'Norden', 'Nordosten'];
+
+/** Compass word for a point seen from the keep in the middle (screen y points south). */
+export function compassOf(x, y) {
+  return COMPASS[(Math.round(Math.atan2(y, x) / (Math.PI / 4)) + 8) % 8];
+}
+
 /** Camera bounds of the village ground. */
 export function villageBounds(terrain) {
   const r = terrain.buildRadius * CONFIG.camera.villageShare;
