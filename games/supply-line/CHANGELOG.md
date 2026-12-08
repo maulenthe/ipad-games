@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.252.0 – 2026-12-08 · Bergpass mit eigenem Gesicht
+- **Der Bergpass sieht nicht mehr aus wie das Kohlental:** Die Gegner ziehen in fünf engen Kehren über eine Hochebene. Ein steiler Hang trennt sie vom Tal mit deinem HQ. Erst am Fuß des Hangs biegt der Weg ins Tal und läuft zum Ausgang.
+- **Deine Wahl:** Über den Hang ist der Weg kurz, aber deine Träger sind dort 40 % langsamer. Am Fuß des Hangs ist der Boden flach. Von dort führt der flache Rand der Hochebene hinauf zu den Kehren. Das kostet ein Depot mehr, versorgt aber schneller.
+- **Zwischen zwei Kehren trifft eine Armbrust beide Wege.** Ein Wald oben auf der Hochebene erlaubt ein Sägewerk und eine Werkstatt direkt bei den Kehren.
+- Der Stern bleibt: Gewinne mit höchstens 4 Depots. Die Lernkarte nennt den Weg am Fuß des Hangs und die Kehren.
+- Eine laufende Partie im Bergpass beginnt beim Laden neu (die alten Gebäude stünden auf dem neuen Weg). Deine Sterne bleiben.
+
 ## v0.251.0 – 2026-12-08 · Probe: Depot mit Weiche (Rostfluss)
 - **Auf Rostfluss wählst du beim Ausbau eines Depots einen Weg (Probe):** Das Depot-Fenster zeigt zwei Karten nebeneinander, beide 50 Gold.
   - **⇄ Umschlag:** Netzradius 4, Durchsatz 10. Das Lager bleibt bei 12 je Munition. Für Depots, durch die viel Ware fließt, und um das Netz weit zu ziehen.

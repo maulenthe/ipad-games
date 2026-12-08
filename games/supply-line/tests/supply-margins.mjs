@@ -13,12 +13,13 @@ import { EAST_N, PASSIVE_N } from './bots-nord.js';
 import { MAIN_A, PASSIVE_A } from './bots-ausg.js';
 import { ACID_S } from './bots-salz.js';
 import { frontNeighbours } from '../src/sim/front.js';
+import { FOOT_P } from './bots-berg.js';
 
 const c = (mapId, extra = {}) => ({ mapId, rules: 'campaign', spend: true, ...extra });
 // [map, main orders, opts, passive orders]
 export const SUPPLY_ROWS = [
   ['eisenkessel', BOTH_E, c('eisenkessel'), PASSIVE_EK],
-  ['bergpass', LAB_K, c('bergpass'), []],
+  ['bergpass', FOOT_P, c('bergpass'), []],
   ['salzkueste', ACID_S, c('salzkueste'), []],
   ['ausgeschoepft', MAIN_A, c('ausgeschoepft', { retire: true, cap: { sawmill: 4 } }), PASSIVE_A],
   ['vorposten', LINK_V, c('vorposten', { spend: 'mixed' }), PASSIVE_V],

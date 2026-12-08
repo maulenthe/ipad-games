@@ -3,11 +3,12 @@
 // node games/supply-line/tests/text-clip.mjs   (SHOT=dir: one picture per case)
 import { startServer } from '../../../scripts/serve.mjs';
 import { serialize } from '../src/sim/save-format.js';
-import { playBot, LAB_K } from './helpers.js';
+import { playBot } from './helpers.js';
 import { ALL_H } from './bots-hafen.js';
+import { FOOT_P } from './bots-berg.js';
 
 const hafen = playBot(ALL_H, { mapId: 'hafenfestung', rules: 'campaign', spend: true, untilWave: 9 });
-const berg = playBot(LAB_K, { mapId: 'bergpass', rules: 'campaign', spend: true, untilWave: 13 });
+const berg = playBot(FOOT_P, { mapId: 'bergpass', rules: 'campaign', spend: true, untilWave: 13 });
 const cases = [
   { id: 'hafen-preview', save: serialize(hafen), open: async (p) => { await p.evaluate(() => document.querySelector('.preview-mini')?.click()); } },
   { id: 'berg-preview', save: serialize(berg), open: async (p) => { await p.evaluate(() => document.querySelector('.preview-mini')?.click()); } },

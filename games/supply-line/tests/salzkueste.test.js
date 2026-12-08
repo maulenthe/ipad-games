@@ -37,11 +37,10 @@ test('Salt Coast: passive loses; active wins on easy and normal in 30–46 minut
   }
 });
 
-test('Salt Coast challenges the old Mountain Pass strategy more strongly', () => {
-  const mountain = playBot(LAB_K, { mapId: 'bergpass', rules: 'campaign', spend: true });
+// The Kohlental plan won the old Mountain Pass (same shape) with 18 ♥; Bergpass has its own shape since 08.12.
+test('Salt Coast challenges the plain Kohlental strategy more strongly than the old Mountain Pass', () => {
   const coast = playBot(LAB_K, { mapId: 'salzkueste', rules: 'campaign', spend: true });
-  assert.equal(mountain.phase, 'won');
-  assert.ok(coast.phase === 'lost' || coast.lives < mountain.lives, `${coast.phase} ${coast.lives} vs ${mountain.lives}`);
+  assert.ok(coast.phase === 'lost' || coast.lives < 18, `${coast.phase} ${coast.lives}`);
 });
 
 // QA 07.12. („Die Lernkarte schickt in eine Sackgasse“: Saline needs chain B + E, 140 FP, the card did not say so).

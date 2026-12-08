@@ -16,7 +16,7 @@ import { stepSabotage } from './sabotage.js';
 import { stepSappers } from './sapper.js';
 import { poolMagazines } from './bonds.js';
 
-export const SAVE_VERSION = 38;
+export const SAVE_VERSION = 39;
 
 /**
  * rules (SL-021): 'campaign' = the short map of the campaign (its waves and research, see

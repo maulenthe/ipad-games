@@ -29,7 +29,7 @@ test('a slope crossing costs 40% throughput', async () => {
 test('loading a v35 match tears a cableway down with 70 % back and drops a Seilbahn kit', async () => {
   const { migrate } = await import('../src/sim/migrate.js');
   const { SAVE_VERSION } = await import('../src/sim/state.js');
-  const s = createState(1, 'bergpass', 'normal', 'campaign');
+  const s = createState(1, 'gletscher', 'normal', 'campaign'); // not Bergpass: v38 → v39 starts a Bergpass match again
   const cable = { ...makeBuilding(s, 'depot', 5, 1), type: 'cableway', invested: 140 };
   s.buildings.push(makeBuilding(s, 'depot', 1, 1), cable);
   s.ways = { [`1-${cable.id}`]: 2 };
@@ -50,9 +50,9 @@ test('a real delivery consumes additional tokens at both ends of a steep link', 
   const { send } = await import('../src/sim/logistics.js');
   const s = createState(1, 'bergpass', 'normal', 'campaign');
   const hq = s.buildings.find((b) => b.type === 'hq');
-  const a = makeBuilding(s, 'depot', 12, 6);
-  const b = makeBuilding(s, 'depot', 15, 6);
-  const target = makeBuilding(s, 'crossbow', 17, 6);
+  const a = makeBuilding(s, 'depot', 15, 12); // on the slope (columns 15–18)
+  const b = makeBuilding(s, 'depot', 17, 10);
+  const target = makeBuilding(s, 'crossbow', 19, 8);
   s.buildings.push(a, b, target); s.netRev++;
   assert.equal(send(s, hq, target, 'bolts'), 1);
   const spentA = 4 - a.tokens;
@@ -61,22 +61,22 @@ test('a real delivery consumes additional tokens at both ends of a steep link', 
   assert.ok(Math.abs(spentB - 1 / 0.6) < 1e-9, `second depot: ${spentB}`);
 });
 
-test('the mountain band leaves a real unpenalized detour around its northern edge', async () => {
+test('the slope leaves a real unpenalized detour round its southern foot', async () => {
   const { slopeRouteCosts } = await import('../src/sim/slope.js');
   const { getMap } = await import('../src/sim/map.js');
   const slopes = getMap('bergpass').slopes;
   const at = (x, y) => ({ x, y, type: 'depot' });
-  assert.deepEqual(slopeRouteCosts(at(11, 1), [at(12, 1), at(15, 1), at(18, 1)], at(19, 1), slopes, 0.6), [1, 1, 1]);
-  assert.ok(slopeRouteCosts(at(11, 8), [at(12, 8), at(16, 8)], at(18, 8), slopes, 0.6).every((v) => v > 1));
+  assert.deepEqual(slopeRouteCosts(at(11, 16), [at(12, 16), at(15, 16), at(18, 16)], at(19, 16), slopes, 0.6), [1, 1, 1]);
+  assert.ok(slopeRouteCosts(at(13, 8), [at(14, 8), at(17, 8)], at(19, 8), slopes, 0.6).every((v) => v > 1));
 });
 
 test('a saturated steep link does not debit goods or depot tokens', async () => {
   const { send } = await import('../src/sim/logistics.js');
   const s = createState(1, 'bergpass', 'normal', 'campaign');
   const hq = s.buildings.find((b) => b.type === 'hq');
-  const a = makeBuilding(s, 'depot', 12, 6);
-  const b = makeBuilding(s, 'depot', 15, 6);
-  const target = makeBuilding(s, 'crossbow', 17, 6);
+  const a = makeBuilding(s, 'depot', 15, 12); // on the slope (columns 15–18)
+  const b = makeBuilding(s, 'depot', 17, 10);
+  const target = makeBuilding(s, 'crossbow', 19, 8);
   s.buildings.push(a, b, target); s.netRev++;
   a.tokens = 1.2;
   const stock = hq.store.bolts;

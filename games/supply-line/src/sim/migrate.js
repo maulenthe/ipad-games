@@ -222,6 +222,14 @@ const STEPS = {
     for (const b of s.buildings) if (b.type === 'depot') { b.store ??= {}; b.storeOn ??= false; }
     return s;
   },
+  // v38 (v0.251) -> v39: Bergpass has its own shape (Kehren, SL 1.1 Punkt 7). Its old buildings stand on the new path,
+  // so a running Bergpass match starts again on the new map (same seed, difficulty, rules and modifiers).
+  38: (s) => {
+    if (s.mapId !== 'bergpass') return s;
+    const fresh = createState(s.seed ?? 1, 'bergpass', s.difficulty, s.rules, s.modifiers ?? []);
+    fresh.saveVersion = 38;
+    return fresh;
+  },
   // v5 (v0.5) -> v6: tower upgrade paths, sticky mines, shells carry only their tower.
   5: (s) => {
     s.mines ??= [];

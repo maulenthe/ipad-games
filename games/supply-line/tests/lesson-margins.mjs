@@ -19,6 +19,7 @@ import { SPLIT_F, LINK_V } from './bots-vor.js';
 import { EAST_N, LINK_N, CORNER_N } from './bots-nord.js';
 import { MAIN_A } from './bots-ausg.js';
 import { ACID_S } from './bots-salz.js';
+import { FOOT_P, KEHREN_P } from './bots-berg.js';
 
 if (process.env.BOND_PER) CONFIG.bonds.per = Number(process.env.BOND_PER);
 if (process.env.RANKS) CONFIG.veterans.ranks = process.env.RANKS.split(',').map(Number);
@@ -38,7 +39,7 @@ export const ROWS = [
   ['kupferschlucht', 'tesla', TESLA_K, c('kupferschlucht')], ['kupferschlucht', 'bows', CROSSBOWS_K, c('kupferschlucht')],
   ['rostfluss', 'bridge', BRIDGE_R, c('rostfluss')], ['rostfluss', 'west', WEST_R, c('rostfluss')],
   ['eisenkessel', 'both', BOTH_E, c('eisenkessel')], ['eisenkessel', 'north', NORTH_E, c('eisenkessel')], ['eisenkessel', 'lean', LEAN_E, c('eisenkessel')],
-  ['bergpass', 'lab', LAB_K, c('bergpass')], ['bergpass', 'solid', SOLID, c('bergpass')],
+  ['bergpass', 'fuß', FOOT_P, c('bergpass')], ['bergpass', 'hang', KEHREN_P, c('bergpass')],
   ['salzkueste', 'acid', ACID_S, c('salzkueste')], ['salzkueste', 'lab', LAB_K, c('salzkueste')],
   ['vorposten', 'link', LINK_V, c('vorposten', { spend: 'mixed' })], ['vorposten', 'split', SPLIT_F, c('vorposten', { spend: 'mixed' })],
   ['hafenfestung', 'all', ALL_H, c('hafenfestung', { each: stormReact(waveGroups, applyAction) })], ['hafenfestung', 'middle', MIDDLE_H, c('hafenfestung')],

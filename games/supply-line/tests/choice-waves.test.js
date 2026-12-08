@@ -50,7 +50,8 @@ test('the line names the danger in words first – the problem, not the answer (
   }
 });
 
-for (const [mapId, most] of [['bergpass', 2], ['salzkueste', 2], ['frostsee', 3], ['ausgeschoepft', 6], ['vorposten', 3], ['hafenfestung', 2]]) {
+// Bergpass left the list on 08.12.: own shape (SL 1.1 Punkt 7); „Keine Welle ohne Wahl“ is not rolled out further.
+for (const [mapId, most] of [['salzkueste', 2], ['frostsee', 3], ['ausgeschoepft', 6], ['vorposten', 3], ['hafenfestung', 2]]) {
   test(`${mapId}: from wave 6 at most ${most} waves in a row without a choice; ≤ 150 gold idle from wave 9`, (t) => {
     const { rows: all, end } = measure(mapId);
     assert.equal(end.phase, 'won');

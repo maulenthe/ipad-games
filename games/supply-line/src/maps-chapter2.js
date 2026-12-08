@@ -4,26 +4,30 @@ export const CHAPTER_2 = {
   bergpass: {
     name: 'Bergpass',
     biome: 'mountain',
-    slopes: [[13, 2, 4, 22]], // the supply route from the first forest crosses the mountain
-    blurb: 'Enge Kehren ziehen sich durch den Pass. Wälder und Rohstoffe liegen weit auseinander.',
+    // Karten mit eigenem Gesicht (SL 1.1 Punkt 7, 08.12.): the enemies wind down four tight bends (Kehren) on a high
+    // plateau in the east. A steep slope (Hang) separates it from the HQ valley in the west; it is flat only south of
+    // row 15, where the last lane runs. Towers between two bends cover both lanes, but their supply has to cross the
+    // slope (40 % slower) or go round its foot (more depots – the star allows only 4).
+    slopes: [[15, 0, 4, 16]],
+    blurb: 'Der Weg windet sich in vier Kehren über die Hochebene. Ein steiler Hang trennt sie vom Tal mit deinem HQ.',
     idea: 'Neu: Kehren im Bergpass',
     cols: 40, rows: 26,
-    path: [[-1, 4], [28, 4], [28, 12], [6, 12], [6, 21], [28, 21], [28, 17], [40, 17]],
-    hq: { col: 8, row: 7 },
-    camera: { col: 12, row: 9 },
+    path: [[32, -1], [32, 3], [21, 3], [21, 5], [31, 5], [31, 7], [21, 7], [21, 9], [31, 9], [31, 11], [21, 11], [21, 17], [17, 17], [17, 26]],
+    hq: { col: 12, row: 13 },
+    camera: { col: 15, row: 11 },
     resources: {
-      forest: [[11, 7, 2, 3], [3, 6, 3, 4], [14, 14, 3, 3], [32, 6, 3, 3], [22, 23, 3, 2], [9, 23, 3, 2]],
-      ore: [[18, 15, 3, 2]], coal: [[22, 15, 2, 3]], oil: [[36, 8, 2, 3]], copper: [[1, 22, 3, 2]],
+      forest: [[8, 11, 2, 3], [12, 9, 2, 2], [4, 20, 3, 2], [11, 20, 3, 2], [19, 12, 2, 2], [35, 1, 3, 2]],
+      ore: [[24, 19, 3, 2]], coal: [[29, 17, 2, 2]], oil: [[1, 23, 2, 2]], copper: [[31, 21, 3, 2]],
     },
     where: {
-      forest: 'rechts vom HQ',
-      chainB: 'Erz und Kohle liegen hinter der mittleren Wegschleife.',
-      chainC: 'Die Ölquelle liegt weit rechts am Rand.',
-      chainD: 'Kupfer liegt links unten. Die Wickelei braucht auch Kohle.',
+      forest: 'neben dem HQ und zwischen den Kehren',
+      chainB: 'Erz und Kohle liegen zwischen den Kehren auf der Hochebene.',
+      chainC: 'Die Ölquelle liegt links unten am Rand.',
+      chainD: 'Kupfer liegt rechts unten hinter dem letzten Weg. Die Wickelei braucht auch Kohle.',
     },
     wonTip: 'Der Bergpass hält. Deine Träger haben sich den Weg verdient.',
     campaign: {
-      hp: 1.12, // CEO 05.12.: ranks + Verbund everywhere, 1.0 × 1.12 (bot measurement)
+      hp: 1.245, // own shape 08.12. (tests/bots-berg.js): FOOT_P 18 ♥ (20 ♥ at 1.24, 16 ♥ at 1.25, 12 ♥ at 1.26)
       lateHp: 0.55, // v0.237: the first map of the chapter stays a crossbow map – its late waves grow in number, not in HP
       // Ernte 08.12. („Keine Welle ohne Wahl“, tests/choice-map.mjs): W6 a swarm mass (more crossbows), W9 a beetle column
       // (tiers: „Durchschlag“), W12 a flyer flock (crossbows where the flyers pass). Nothing new built costs 4–6 ♥.
@@ -36,21 +40,21 @@ export const CHAPTER_2 = {
       learn: [{ id: 'pass', opens: [], when: { built: 'crossbow' },
         locked: 'Kommt mit deiner ersten Armbrust.', title: 'Neu: Bergpass', icon: 'depot',
         text: 'Auf Steigungen laufen Träger 40 % langsamer; Verbindungen schaffen 40 % weniger.',
-        tipHead: 'So geht’s:', tip: 'Führe die Verbindungen um die Steigung herum. Ein Umweg mit einem Depot mehr ist oft schneller als der Weg über den Hang.' }],
+        tipHead: 'So geht’s:', tip: 'Führe die Verbindungen am Fuß des Hangs entlang. Ein Umweg mit einem Depot mehr ist schneller als der Weg über den Hang. Zwischen zwei Kehren trifft eine Armbrust beide Wege.' }],
     },
   },
 };
 
 export const CHAPTER_2_EN = {
   bergpass: {
-    name: 'Mountain Pass', blurb: 'Tight bends cross the pass. Forests and resources lie far apart.',
+    name: 'Mountain Pass', blurb: 'The road winds over the plateau in four bends. A steep slope separates it from the valley with your HQ.',
     idea: 'New: Bends in Mountain Pass',
-    where: { forest: 'right of the HQ', chainB: 'Ore and coal lie beyond the middle bend.',
-      chainC: 'The oil well lies far to the right.', chainD: 'Copper lies bottom left. The coil works also needs coal.' },
+    where: { forest: 'next to the HQ and between the bends', chainB: 'Ore and coal lie between the bends on the plateau.',
+      chainC: 'The oil well lies at the bottom left edge.', chainD: 'Copper lies bottom right behind the last lane. The coil works also needs coal.' },
     wonTip: 'Mountain Pass holds. Your carriers earned their way through.',
     campaign: { challenge: { plural: 'depots' }, learn: [{ locked: 'Comes with your first crossbow.', title: 'New: Mountain Pass',
       text: 'Carriers move 40% slower on slopes; links carry 40% less.',
-      tipHead: 'How to:', tip: 'Lead your links around the slope. A detour with one more depot is often faster than the way over the hill.' }] },
+      tipHead: 'How to:', tip: 'Lead your links along the foot of the slope. A detour with one more depot is faster than the way over the hill. Between two bends a crossbow hits both lanes.' }] },
   },
 };
 
@@ -58,11 +62,13 @@ export const CHAPTER_2_EN = {
 CHAPTER_2.salzkueste = {
   ...CHAPTER_2.bergpass,
   name: 'Salzküste', biome: 'coast', bridgesOnly: true, slopes: [],
+  hq: { col: 8, row: 7 }, camera: { col: 12, row: 9 }, // its own shape since Bergpass got the bends (08.12.)
   quays: [[25, 7, 5, 3]], // ART B2: the lagoon is a harbour basin with a quay wall, the open sea has a beach
   blurb: 'Ein langer Küstenweg umschließt die Lagune. Baue dein Netz zwischen Wald und Wasser.',
   idea: 'Neu: Salz und Säure',
   path: [[-1, 4], [20, 4], [20, 12], [6, 12], [6, 21], [31, 21], [31, 17], [40, 17]],
-  resources: { ...CHAPTER_2.bergpass.resources, coal: [[17, 7, 2, 2], [31, 9, 2, 2]], oil: [[31, 13, 2, 2]], water: [[33, 0, 7, 14], [34, 14, 6, 3], [35, 18, 5, 8], [25, 7, 5, 3]] },
+  resources: { forest: [[11, 7, 2, 3], [3, 6, 3, 4], [14, 14, 3, 3], [32, 6, 3, 3], [22, 23, 3, 2], [9, 23, 3, 2]],
+    ore: [[18, 15, 3, 2]], copper: [[1, 22, 3, 2]], coal: [[17, 7, 2, 2], [31, 9, 2, 2]], oil: [[31, 13, 2, 2]], water: [[33, 0, 7, 14], [34, 14, 6, 3], [35, 18, 5, 8], [25, 7, 5, 3]] },
   where: { forest: 'rechts vom HQ', chainB: 'Erz liegt südlich, Kohle am kleinen und am großen Ufer.',
     chainC: 'Die Ölquelle liegt an der Küste.', chainD: 'Kupfer liegt links unten. Die Wickelei braucht auch Kohle.' },
   wonTip: 'Die Salzküste hält. Der Wind bringt heute nur Salz, keine Gegner.',
