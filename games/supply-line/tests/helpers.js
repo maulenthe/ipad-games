@@ -117,7 +117,7 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
       if (each) each(s); // once per simulated second (e.g. iron-try: Vorrang on new factories)
       if (steering) steerIron(s);
       if (retire) for (const b of s.buildings.filter((o) => o.status === 'depleted')) applyAction(s, { type: 'demolish', id: b.id });
-      const growing = grow && s.endless && next >= orders.length;
+      const growing = grow && next >= orders.length; // campaign too (Paket B 08.12.: late waves of chapter III)
       // grow: a starving chain (worked-out fields, SL-055) is repaired before any tower tier
       if (growing && starving(s) && growStep(s, typeof grow === 'number' ? grow : 0)) { /* built: no tier this second */ }
       else if (spend === 'surplus') spendGold(s, next < orders.length ? orderCost(s, orders[next]) : 0);
@@ -132,7 +132,7 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
         spendGold(s, !o || towerNext ? 0 : orderCost(s, o), towerNext ? 1 : 0);
       }
       else if (spend && next >= orders.length) spendGold(s, 0, 0, tierCap);
-      // grow (Endlos II proof): after the list, endless surplus goes into more towers and chain (tests/grow.js)
+      // grow (Endlos II proof): after the list, surplus goes into more towers and chain (tests/grow.js)
       if (growing) growStep(s, typeof grow === 'number' ? grow : 0);
     }
     // SLC-019: milestone = (state) => id picks from an open endless offer (null: the offer stays open, nothing changes)

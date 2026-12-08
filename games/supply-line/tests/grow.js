@@ -99,11 +99,11 @@ export function starving(s) {
 }
 
 /**
- * One grow step (call once per simulated second in endless mode, after the order list). Keeps `reserve` gold.
+ * One grow step (call once per simulated second after the order list; endless or campaign). Keeps `reserve` gold.
  * Returns what it built ({ type, col, row }) or null.
  */
 export function grow(s, reserve = 0) {
-  if (!s.endless || s.phase === 'won' || s.phase === 'lost' || (idle.get(s) ?? 0) > s.time) return null;
+  if (s.phase === 'won' || s.phase === 'lost' || (idle.get(s) ?? 0) > s.time) return null;
   const done = growOnce(s, reserve);
   if (!done) idle.set(s, s.time + REST);
   return done;

@@ -12,7 +12,7 @@ import { longer } from './latewaves.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.249.0',
+  version: '0.250.0',
 };
 
 export const CONFIG = {
@@ -1307,7 +1307,7 @@ export const CONFIG = {
     // Vorposten (W18). Chapter III main bots keep 15–20 ♥ in 34–45 min; Frostsee without flak loses in the finale.
     late: {
       c2: { hp: 0.7, fields: 0.85, waves: [null, null, null, null, null, null, null] },
-      c3: { hp: 1, fields: 1.3, waves: [null, [['flyer', 10, 0.4, 6]], null, [['airship', 3, 3, 8]], null, [['flyer', 16, 0.35, 6]], null, [['airship', 4, 3, 8]], null, null] },
+      c3: { hp: 1, fields: 1.3, waves: [null, [['flyer', 24, 0.3, 6]], null, [['airship', 6, 2.5, 8]], null, [['flyer', 32, 0.3, 6]], null, [['airship', 8, 2.2, 8]], [['flyer', 24, 0.3, 4]], null] },
     },
     // QA 2026-12-03: endless mode shows the record as its goal in the top bar (endlessGoal in campaign.js).
     endlessGoal: { base: 'Rekord: Welle {n}', beaten: 'Neuer Rekord: Welle {n}',

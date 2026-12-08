@@ -15,8 +15,24 @@ for (const kv of sets) {
 // LATE_HP=1.4: HP factor of the last late wave on every chapter III map (hpRamp is built at config load)
 if (process.env.LATE_HP) for (const m of ['frostsee', 'eisgang', 'gletscher', 'nordlager', 'polarnacht']) CONFIG.maps[m].campaign.hpRamp[2] = +process.env.LATE_HP;
 const plan = Object.fromEntries(maps.split(',').map((m) => [m, null]));
-for (const [mapId, label, orders, opts] of ROWS) {
-  if (!(mapId in plan)) continue;
+// NOFLAK=1: the main bot of each map once more without chain F (as lesson-margins.mjs `bare`)
+const noAir = new Set(['gaswell', 'flakworks', 'flak', 'steerIron']);
+const bare = (orders) => {
+  const gone = new Set(orders.filter((o) => o[0] === 'flak').map((o) => `${o[1]},${o[2]}`));
+  return orders.filter((o) => !noAir.has(o[0]) && !(o[0] === 'upgrade' && gone.has(`${o[1]},${o[2]}`)));
+};
+const rows = [];
+for (const r of ROWS) {
+  if (!(r[0] in plan)) continue;
+  if (!plan[r[0]]) {
+    plan[r[0]] = r;
+    if (process.env.NOFLAK) rows.push([r[0], 'ohneF', bare(r[2]), r[3]]);
+    if (process.env.GROW) rows.push([r[0], 'grow', r[2], { ...r[3], grow: true }]); // a player who builds with the late gold
+    if (process.env.MAIN) { rows.push(r); continue; }
+  } else if (process.env.MAIN) continue;
+  rows.push(r);
+}
+for (const [mapId, label, orders, opts] of rows) {
   const s = playBot(orders, { ...opts, difficulty: 'normal' });
   const old = CONFIG.maps[mapId].campaign.hpRamp?.[0] ?? 0; // waves of the old plan before the late waves
   const h = s.stats.history;

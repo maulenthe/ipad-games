@@ -201,6 +201,7 @@ export const CHAPTER_3 = {
     wonTip: 'Der Gletscher hält. Dein Erz kommt über das Eis.',
     campaign: {
       hp: 1.02, // CEO 05.12.: ranks + Verbund everywhere, 0.85 × 1.2 (bot measurement)
+      lateHp: 1.3, // Paket B 08.12. („späte Wellen fragen nichts“): main bot 16 → 14 ♥ (tests/late-try.mjs)
       startTech: ['chainB', 'chainF'],
       // Beetles (armour: mortars), flyers and airships (flak), saboteurs from wave 7 (they cut the valley links).
       // Luftweg 05.12.: the air takes the short way, so fewer flyers and airships than before (W3 4 → 2, W8 10 → 6,
@@ -381,6 +382,7 @@ export const CHAPTER_3 = {
       // Luftweg 05.12.: 0.86 → 0.82 (the flak at the shores costs a second iron way; main bot 11 → 15 ♥). Saboteurs
       // 06.12.: 0.82 → 0.78 (two crossings cost two depots; main bot stays 25 · 15 · 5 ♥).
       hp: 0.78,
+      lateHp: 1.3, // Paket B 08.12. („späte Wellen fragen nichts“): main bot 15 → 13 ♥ (tests/late-try.mjs)
       startTech: ['chainB', 'chainF'],
       // Ground groups split over both fronts (waves.js routeOf); the air takes the Luftweg over the fjord. Beetles need
       // mortars (iron), flyers and airships the flak (iron and gas). Luftweg 05.12.: the air takes the short way, so

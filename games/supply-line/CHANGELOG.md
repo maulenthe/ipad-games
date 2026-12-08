@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.250.0 – 2026-12-08 · Kapitel III: Staffeln am Himmel
+- **Die späten Wellen in Eisgang, Gletscher und Polarnacht bringen Staffeln:** 24 bis 32 Flieger fliegen dicht zusammen, dazu mehr Luftschiffe. Eine Flak trifft mit jedem Schuss die ganze Gruppe. Deine Flak macht dort jetzt rund doppelt so viel Schaden wie bisher.
+- **Gletscher und Polarnacht werden zum Ende härter:** Die Gegner der späten Wellen haben bis zu 30 % mehr Leben. Wer nach Welle 15 nicht weiter baut, verliert dort Leben.
+- Frostsee und Nordlager bleiben, wie sie sind.
+
 ## v0.249.0 – 2026-12-08 · Säure: weniger Aufwand, frisst überall Panzer
 - **Die Säurekette ist kürzer:** Das Säurewerk braucht nur noch Salz, keine Kohle mehr. Kette E ist jetzt Saline und Säurewerk. Der Kettenplan baut sie mit einem Tipp, ohne Zeche.
 - **Der Säurewerfer kostet 80 Gold** statt 95.
