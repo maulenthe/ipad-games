@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.51.0',
+  version: '0.52.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -175,6 +175,31 @@ export const CONFIG = {
         ore: [[80, -300, 32]],
         mountains: [[-1000, -1050, 260], [1150, -500, 220], [-1150, 1000, 240], [700, 1150, 240], [1150, 600, 200]],
       } },
+    heath: { name: 'Rabenhöhe', objective: 'Halte sieben Nächte auf der Heide.', nights: 7, startingGoldBonus: 60,
+      story: 'Auf der Heide stehen viele Hügel. Schamanen heilen die Plünderer – ein Turm auf dem Hügel sieht sie zuerst.',
+      start: [{ type: 'house', x: -100, y: 110 }, { type: 'archer', x: 150, y: -150 }],
+      waves: [
+        { dirs: 1, groups: [{ type: 'raider', count: 9, spacing: 0.85 }, { type: 'shaman', count: 1 }] },
+        { dirs: 2, groups: [{ type: 'raider', count: 8, spacing: 0.8 }, { type: 'shaman', count: 1 }] },
+        { dirs: 2, groups: [{ type: 'raider', count: 9, spacing: 0.75 }, { type: 'shieldbearer', count: 2 }, { type: 'shaman', count: 1 }] },
+        { dirs: 3, groups: [{ type: 'wolf', count: 4, spacing: 0.6 }, { type: 'raider', count: 10, spacing: 0.7 }, { type: 'shaman', count: 1 }] },
+        { dirs: 3, groups: [{ type: 'raider', count: 11, spacing: 0.7 }, { type: 'shieldbearer', count: 2 }, { type: 'shaman', count: 2 }] },
+        { dirs: 3, groups: [{ type: 'raider', count: 12, spacing: 0.65 }, { type: 'bat', count: 4, spacing: 0.7 }, { type: 'shaman', count: 2 }] },
+        { dirs: 3, groups: [{ type: 'raider', count: 12, spacing: 0.65 }, { type: 'shieldbearer', count: 3 }, { type: 'shaman', count: 2 }, { type: 'ogre', count: 1 }] },
+      ],
+      terrain: { ...GROUND, look: 'heath', buildRadius: 350,
+        roads: [
+          { name: 'Rabensteig', pts: [[-1000, -760], [-620, -480], [-280, -200], [0, 0]] },
+          { name: 'Heideweg', pts: [[1200, 220], [780, 160], [390, 60], [0, 0]] },
+          { name: 'Hügelpfad', pts: [[-300, 1200], [-220, 760], [-110, 380], [0, 0]] },
+        ],
+        river: { width: 38, bridgeWidth: 58, pts: [[600, -1300], [520, -760], [560, -360], [470, 40], [600, 500], [520, 1300]] },
+        hills: [[150, -150, 80], [-190, 150, 85], [200, 200, 75], [-170, -260, 70], [40, -300, 60], [-330, 30, 70]],
+        forests: [[-420, -460, 100], [380, -400, 100], [-520, 360, 110], [320, 440, 90], [-900, 100, 170], [880, -600, 160],
+          [900, 700, 160], [-200, -880, 150], [150, 820, 150]],
+        rocks: [[260, -40, 40], [80, 330, 38], [-380, -120, 40]],
+        mountains: [[-1150, -1050, 260], [300, -1150, 240], [1150, -200, 200], [-1150, 900, 240], [800, 1150, 240]],
+      } },
     endless: { name: 'Endlos', objective: 'Überstehe so viele Nächte wie möglich.', startingGoldBonus: 30,
       terrain: { ...GROUND, buildRadius: 400,
         roads: [
@@ -193,7 +218,7 @@ export const CONFIG = {
       } },
   },
   // The campaign path: the first two maps are open, every later map opens after the one before it is won.
-  campaignOrder: ['short', 'graupass', 'citadel', 'ford', 'moor', 'frost'],
+  campaignOrder: ['short', 'graupass', 'citadel', 'ford', 'moor', 'frost', 'heath'],
   guide: [
     { event: 'house', building: 'house', selector: '.construction-open', text: 'Tippe auf „Bauen“ und wähle das Haus. Tippe dann auf die markierte Wiese und bestätige. Ein Haus bringt jeden Morgen Gold.' },
     { event: 'archer', building: 'archer', selector: '.construction-open', text: 'Der Pfeil zeigt die Angriffsrichtung. Baue einen Bogenturm an die markierte Stelle neben der Straße.' },

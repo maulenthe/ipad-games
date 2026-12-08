@@ -107,6 +107,13 @@ export const THEME = {
       leaf: ['#7f9a5a', '#4a6178'], leafDark: ['#4d6a46', '#2a3b4e'], pine: ['#3f5f48', '#253849'],
       flower: ['#ebe3b4', '#6b7da5'], blossom: ['#b99ccb', '#6a6c98'], tuft: ['#5c7748', '#233145'],
     },
+    heath: {
+      meadow: ['#b7a96e', '#3a3a52'], meadowLight: ['#d3c58c', '#44465f'], meadowDark: ['#9c8e5c', '#2f3046'],
+      hillLight: ['#c9a9c4', '#55507a'], hillShade: ['#86697f', '#2c2a42'],
+      leaf: ['#8a9a55', '#4d5c74'], leafDark: ['#5e6f3e', '#2f3c4e'], pine: ['#4f6646', '#273a4b'],
+      flower: ['#b073a8', '#7a6aa0'], blossom: ['#d99ac6', '#8270a4'], tuft: ['#8d7a8a', '#2f3046'],
+      field: ['#dcc072', '#4e5060'], sprout: ['#b8a455', '#3f4e5e'],
+    },
     winter: {
       meadow: ['#e3e9ec', '#4a5a74'], meadowLight: ['#f7f9fa', '#56688a'], meadowDark: ['#ccd6dd', '#3e4c64'],
       hillLight: ['#ffffff', '#6b7d9c'], hillShade: ['#b4c2cd', '#34415a'],

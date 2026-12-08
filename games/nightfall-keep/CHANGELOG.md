@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.52.0 · 2026-12-08 · Neue Karte: Rabenhöhe
+
+- Die Kampagne hat eine siebte Karte: **Rabenhöhe**. Sie öffnet sich nach dem Sieg in Frostmark.
+- Die Heide hat ihr eigenes Gesicht: sandgelbe Wiesen und viele Hügel voller Heidekraut in Rosa und Violett.
+- Schon in der ersten Nacht kommt ein Schamane. Er heilt die Plünderer um sich herum. Ein Magierturm trifft ihn und seine Gruppe zugleich, ein Turm auf dem Hügel schießt weiter.
+- Sieben Nächte, drei Straßen, am Ende Schildträger, Fledermäuse und ein Oger.
+
 ## v0.51.0 · 2026-12-08 · Die Bauhütte baut Ruinen wieder auf
 
 - Neu im Kronrat (Wirtschaft): die **Bauhütte**. Sie ersetzt die Schatzkammer. Hattest du die Schatzkammer, hast du jetzt die Bauhütte.
