@@ -13,6 +13,8 @@ Bilderbuch-Stil bleibt, aber liebevoller: Das Gelände ist gemalt, nicht gekache
 - **Dorfanger:** Um den Bergfried liegt heller, ausgetretener Boden. Er wird mit jedem Gebäude breiter.
 - **Gebäude antworten auf ihren Weg:** Ein Haus hat auf der Seite, die vom Weg abgewandt ist, einen Garten mit Zaunpfählen und Blumen. Ein Hof hat zwei Heuhaufen an der Wegseite.
 - **Sammelpunkt:** Fahne mit dunklem Mast, am Tag sichtbar. Bei gewählter Kaserne: gestrichelte Linie zur Kaserne und der Kreis, in dem die Truppen angreifen.
+- **Jede Karte hat ihr Gesicht** (`terrain.look`, Farben in `THEME.looks`, ersetzen einzelne Farben aus `THEME.landscape`): Kronland, Graupass, Weidenfurt = Sommer; Steinkrone = Herbst (ockergelbe Wiese, orange und rote Kronen); Nebelmoor = Moor (olivgrüne Wiese, dunkelgrünes Wasser, langsame Nebelbänder über dem Dorf); Frostmark = Winter (Schnee, verschneite Baumkronen, Eisblau, fallende Flocken mit grauem Schatten). Wetter nur in `drawVillageAir`, höchstens 70 Flocken oder 6 Nebelbänder.
+- **Kampagne im Menü:** Jede Karte zeigt ein kleines gemaltes Bild ihres Geländes (`mapThumb` in `menu-art.js`, einmal gemalt), gesperrte Karten halb entsättigt.
 - **Lesbarkeit geht vor:** Gegner, Angriffswege und Mauerschaden bleiben über dem Gelände klar.
 
 **Leitbild für v1.0: Bilderbuch-Märchen.** Nutze weiche, verspielte Formen in kräftigen Farben.
@@ -32,8 +34,6 @@ Eigene Truppen tragen das Bild ihres Kasernenpfads. Soldaten führen ein Kurzsch
 Langbogen, Ballista, Feuer und Frost haben eigene Sprites. Karte und Ausbaukarte verwenden dieselbe Bildquelle. Alle Ausbaupfade nutzen ihre freigegebenen Bilder. Das Grundbild oder die Canvas-Zeichnung bleibt als Ersatz verfügbar. Fehlt ein Mauerbild, zeichnet Canvas den gewählten Pfad.
 
 Baumgruppen nutzen `decor-trees.png` mit 80 Weltpixeln. Sie halten Abstand zu Gebäuden, Ruinen und Rohstofffeldern. Bild und Canvas zeichnen dieselben freien Standorte. Wald, Steinbruch, Goldmine und Hain nutzen die freigegebenen Feldbilder mit 120 Weltpixeln. Nachts mischt die Karte die Gelände-Bilder mit dem dunklen Untergrund. Die Eroberungsvorschau zeigt dieselben Motive. Die Canvas-Landschaft bleibt als Ersatz sichtbar.
-
-Die Steinkrone-Kampagnenkarte zeigt die ausgebaute Burg. Vor der Freigabe steht sie im Nachtlicht. Danach erscheint sie im Morgenlicht.
 
 In Steinkrone zeigt die Karte für Burgstufe 2 und 3 die freigegebenen Burgbilder. Bis zum Laden zeigt sie das Grundbild der Burg oder den Canvas-Ersatz.
 

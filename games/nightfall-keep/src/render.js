@@ -1047,7 +1047,7 @@ export function createRenderer(canvas) {
       drawWallLine(ctx, line, blend, glow, s.building);
     }
     for (const s of state.slots) drawBuilding(s, now);
-    drawVillageAir(ctx, state, now, blend);
+    drawVillageAir(ctx, state, now, blend, terrain);
     drawDetours(state, z);
     const blocked = view.placement?.blocked;
     if (view.placement && (blocked || view.placement.preview) && !view.placement.wallLine

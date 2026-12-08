@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.49.0 · 2026-12-08 · Die Kampagne wird ein Weg: drei neue Karten
+
+- Die Kampagne hat jetzt sechs Karten in einer Reihe. Gewinnst du eine Karte, öffnet sich die nächste. Nach dem Sieg bringt dich „Weiter“ direkt dorthin.
+- **Weidenfurt:** Ein breiter Fluss teilt das Tal. Rammböcke kommen schon in der zweiten Nacht über die Furt. Sechs Nächte.
+- **Nebelmoor:** Olivgrünes Moor, Nebel zieht über das Dorf. Fledermäuse fliegen über jede Mauer – hier zählen die Türme. Sechs Nächte.
+- **Frostmark:** Alles liegt im Schnee, Flocken fallen. Wolfsrudel und Oger ziehen heran, in der siebten Nacht der Nachtkönig.
+- **Steinkrone** sieht jetzt anders aus als Kronland: Herbst mit gelber Wiese und roten und orangen Bäumen.
+- Im Kampagnenmenü zeigt jede Karte ein kleines Bild ihrer Landschaft, eine kurze Geschichte, das Ziel und deine Sterne.
+
 ## v0.48.0 · 2026-12-08 · Der Magierturm sieht die schwächste Stelle
 
 - Steht ein Magierturm in deinem Dorf, markiert er am Tag die schwächste Stelle: ein violetter Ring auf dem Angriffsweg mit den meisten Gegnern je Schaden.

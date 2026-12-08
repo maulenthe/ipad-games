@@ -5,7 +5,13 @@ import { oval } from './drawing.js';
 import { groundAt, distToPolyline } from './sim/terrain.js';
 
 const TAU = Math.PI * 2;
-const L = THEME.landscape;
+let L = THEME.landscape;
+const looks = {};
+/** Switches the landscape colours to the map's own face (autumn, moor, winter). */
+function useLook(T) {
+  const look = T.look;
+  L = !look ? THEME.landscape : (looks[look] ??= { ...THEME.landscape, ...THEME.looks[look] });
+}
 const col = (key, t, a = 1) => mix(L[key][0], L[key][1], t, a);
 /** Stable pseudo-random number in [0, 1) for decoration (never game logic). */
 const rnd = (i, k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
@@ -161,6 +167,7 @@ function bridge(c, x, y, ux, uy, length, t) {
 
 /** Paints the static terrain of a terrain map into the offscreen layer. */
 export function paintLandscape(c, state, T, b, t, pal) {
+  useLook(T);
   c.fillStyle = col('meadow', t);
   c.fillRect(b.x, b.y, b.w, b.h);
   // Soft patches of light and dark grass.
@@ -277,6 +284,7 @@ function lanePoint(l, k) {
 
 /** Ground-level life under the buildings: lanes, fields, flowing water, walking villagers. */
 export function drawVillageGround(ctx, state, T, now, t, glow = null) {
+  useLook(T);
   ctx.save();
   ctx.lineCap = 'round';
   ctx.setLineDash([10, 16]);
@@ -376,7 +384,7 @@ export function drawVillageGround(ctx, state, T, now, t, glow = null) {
 }
 
 /** Smoke from the chimneys, above the buildings. */
-export function drawVillageAir(ctx, state, now, t) {
+export function drawVillageAir(ctx, state, now, t, T) {
   for (const s of state.slots) {
     const type = s.building?.type;
     if (s.building?.ruined || (type !== 'house' && type !== 'farm' && type !== 'barracks')) continue;
@@ -385,6 +393,30 @@ export function drawVillageAir(ctx, state, now, t) {
       const x = s.x + 9 + Math.sin(now * 0.9 + i * 2 + s.id) * 4 + k * 10;
       const y = s.y - 30 - k * 42;
       oval(ctx, x, y, 3.5 + k * 7, 3 + k * 6, col('smoke', t, 0.42 * (1 - k)));
+    }
+  }
+  drawWeather(ctx, T?.look, now, t);
+}
+
+/** Light weather over the village: falling snow in winter, slow mist bands on the moor. */
+function drawWeather(ctx, look, now, t) {
+  const W = THEME.weather;
+  const span = W.area * 2;
+  if (look === 'winter') {
+    for (const [dx, color] of [[1, alpha(W.flakeShade, 0.4)], [0, alpha('#ffffff', 0.85 - 0.25 * t)]]) {
+      ctx.fillStyle = color;
+      for (let i = 0; i < W.flakes; i++) {
+        const x = ((rnd(i, 1) * span + Math.sin(now * 0.6 + i) * 14 + now * 6) % span) - W.area;
+        const y = ((rnd(i, 2) * span + now * W.flakeSpeed * (0.7 + rnd(i, 3) * 0.6)) % span) - W.area;
+        const r = 2 + rnd(i, 4) * 2;
+        ctx.fillRect(x - r / 2 + dx, y - r / 2 + dx, r, r);
+      }
+    }
+  } else if (look === 'moor') {
+    for (let i = 0; i < W.mist; i++) {
+      const x = ((rnd(i, 5) * span + now * (8 + i * 2)) % (span + 400)) - W.area - 200;
+      const y = (rnd(i, 6) - 0.5) * span * 0.8;
+      oval(ctx, x, y, 220 + rnd(i, 7) * 160, 34 + rnd(i, 8) * 20, alpha(L.waterLight[0], 0.16 + 0.06 * t));
     }
   }
 }

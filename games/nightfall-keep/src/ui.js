@@ -1,5 +1,5 @@
 // DOM HUD + menus. Large touch targets, German texts.
-import { menuArt } from './menu-art.js';
+import { menuArt, mapThumb } from './menu-art.js';
 import { THEME } from './theme.js';
 import { buildingSpriteName, drawBuildingSprite, enemySpriteName, spriteReady } from './sprites.js';
 import { archerBow, synergyText } from './drawing.js';
@@ -135,22 +135,26 @@ export function createUI(root, handlers) {
   }
 
   function openCampaigns() {
-    const { records, citadelUnlocked } = handlers.sessionInfo();
+    const { records, unlocked } = handlers.sessionInfo();
+    const order = CONFIG.campaignOrder;
     showMenuPanel(
       el('h2', {}, 'Kampagne'),
-      el('div', { class: 'campaign-choices' }, ...['short', 'graupass', 'citadel'].map((id) => {
+      el('p', { class: 'muted' }, 'Ein Weg in ' + order.length + ' Karten. Gewinnst du eine Karte, öffnet sich die nächste.'),
+      el('div', { class: 'campaign-choices' }, ...order.map((id, i) => {
         const choice = CONFIG.campaigns[id];
         const stars = records[id + ':' + chosenDifficulty] ?? 0;
-        const locked = id === 'citadel' && !citadelUnlocked;
-        return el('section', {},
-          menuArt(id === 'citadel' && !locked ? 'won' : undefined, { castleName: id === 'citadel' ? 'keep-castle-3' : undefined }),
-          el('h3', {}, choice.name),
-          el('p', {}, choice.objective),
-          ...(choice.startingGoldBonus ? [el('p', { class: 'muted' }, '+' + choice.startingGoldBonus + ' Gold zum Start')] : []),
-          ...(stars ? [el('p', { class: 'campaign-card-stars', 'aria-label': stars + ' von 3 Sternen' },
-            '★'.repeat(stars) + '☆'.repeat(3 - stars))] : []),
-          locked ? el('p', { class: 'campaign-locked' }, '🔒 Schließe zuerst das Kronland-Tutorial ab.')
-            : menuButton(choice.name + ' spielen', () => confirmNewGame(false, id), true));
+        const locked = !unlocked(id);
+        return el('section', { class: locked ? 'locked' : '' },
+          mapThumb(id, locked),
+          el('h3', {}, (i + 1) + '. ' + choice.name),
+          el('p', { class: 'campaign-goal' }, choice.objective),
+          el('p', { class: 'campaign-meta' }, choice.terrain.roads.length + ' Straßen'
+            + (choice.startingGoldBonus ? ' · +' + choice.startingGoldBonus + ' Gold' : '')
+            + (stars ? ' · ' + '★'.repeat(stars) + '☆'.repeat(3 - stars) : '')),
+          el('p', { class: 'campaign-story' }, choice.story),
+          locked ? el('p', { class: 'campaign-locked' }, '🔒 ' + (i === 2 ? 'Beende das Tutorial oder gewinne Graupass.'
+            : 'Gewinne zuerst ' + CONFIG.campaigns[order[i - 1]].name + '.'))
+            : menuButton(choice.name + ' spielen', () => confirmNewGame(false, id), !stars));
       })),
       menuButton('Zurück', openMenu),
     );
@@ -661,6 +665,9 @@ export function createUI(root, handlers) {
     const result = state.result;
     const art = menuArt(state.phase);
     art.classList.add('campaign-art');
+    const index = CONFIG.campaignOrder.indexOf(state.campaign);
+    const nextId = won && index >= 0 ? CONFIG.campaignOrder[index + 1] : undefined;
+    const next = nextId && CONFIG.campaigns[nextId];
     const row = (k, v) => [el('span', {}, k), el('b', {}, fmt(v))];
     openModal(
       el('h2', {}, won ? 'Die Festung hält stand!' : result?.objectiveMissed ? 'Der Burgbau blieb unvollendet' : 'Die Burg ist gefallen'),
@@ -688,8 +695,10 @@ export function createUI(root, handlers) {
         ...row('Verdientes Gold', st.goldEarned)),
       ...(won ? [] : [menuButton('Nochmal · ' + CONFIG.campaigns[state.campaign].name,
         () => { closeModal(); handlers.onNewGame(state.difficulty, state.campaign); }, true)]),
+      ...(next ? [el('p', { class: 'campaign-goal' }, 'Neu offen: ' + next.name + ' – ' + next.story),
+        menuButton('Weiter · ' + next.name, () => { closeModal(); handlers.onNewGame(state.difficulty, nextId); }, true)] : []),
       ...(state.report ? [menuButton('Letzte Nacht im Detail', () => showNightReport(state.report, { state, back: () => showEnd(state) }))] : []),
-      menuButton('Hauptmenü', openMenu, won),
+      menuButton('Hauptmenü', openMenu, won && !next),
     );
   }
 

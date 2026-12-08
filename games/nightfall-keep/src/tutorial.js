@@ -15,10 +15,14 @@ export function advance(meta, event) {
 
 const citadelUnlock = 'citadel-unlocked';
 
+const won = (meta, campaign) => Object.keys(CONFIG.difficulty).some(d => meta.records?.[`${campaign}:${d}`] > 0);
+
+/** Kronland and Graupass are always open, every later map after the map before it (Steinkrone also after the guide). */
 export function campaignUnlocked(meta, campaign) {
-  return campaign !== 'citadel' || meta.step >= CONFIG.guide.length ||
-    meta.seen.includes(citadelUnlock) || Object.keys(CONFIG.difficulty).some(difficulty =>
-      meta.records?.[`citadel:${difficulty}`] > 0);
+  const i = CONFIG.campaignOrder.indexOf(campaign);
+  if (i < 2 || won(meta, campaign)) return true;
+  return won(meta, CONFIG.campaignOrder[i - 1])
+    || (i === 2 && (meta.step >= CONFIG.guide.length || meta.seen.includes(citadelUnlock)));
 }
 
 export function restartGuide(meta) {

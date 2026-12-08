@@ -160,7 +160,7 @@ const ui = createUI(document.getElementById('ui'), {
   onNewGame: newGame,
   sessionInfo: () => ({ started, canResume: started && (state.phase === 'day' || state.phase === 'night'),
     difficulty: state.difficulty, progress: nightLabel(state) + ' · ' + CONFIG.difficulty[state.difficulty].name,
-    records: meta.records, citadelUnlocked: campaignUnlocked(meta, 'citadel'),
+    records: meta.records, unlocked: (id) => campaignUnlocked(meta, id),
     notice: saver.outdated ? 'Nightfall Keep ist neu gebaut: freier Bau, neue Karten. Dein alter Spielstand passt nicht mehr. Du beginnst ein neues Dorf.' : '' }),
   debugEnabled: () => debugOn,
   onGuideRestart(difficulty) {

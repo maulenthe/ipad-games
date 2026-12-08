@@ -1,5 +1,33 @@
-import { THEME, alpha } from './theme.js';
+import { THEME, alpha, blendPalette } from './theme.js';
 import { loadSprite, drawSprite } from './sprites.js';
+import { CONFIG } from './config.js';
+import { paintLandscape } from './landscape.js';
+
+const thumbs = {};
+
+/** A small painted view of a campaign map: its own ground, roads and the keep in the middle (painted once). */
+export function mapThumb(id, locked) {
+  const canvas = thumbs[id] ??= paintThumb(id, 560, 280);
+  canvas.className = 'map-thumb' + (locked ? ' locked' : '');
+  return canvas;
+}
+
+function paintThumb(id, w, h) {
+  const canvas = document.createElement('canvas');
+  canvas.setAttribute('aria-hidden', 'true');
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  const T = CONFIG.campaigns[id].terrain;
+  const scale = w / (T.buildRadius * 4.4);
+  const b = { x: -w / 2 / scale, y: -h / 2 / scale, w: w / scale, h: h / scale };
+  ctx.setTransform(scale, 0, 0, scale, w / 2, h / 2);
+  const state = { paths: T.roads.map(r => ({ pts: r.pts.map(([x, y]) => ({ x, y })) })) };
+  paintLandscape(ctx, state, T, b, 0, blendPalette(0));
+  const keep = loadSprite('keep-castle');
+  const drawKeep = () => drawSprite(ctx, keep, 0, -30, 220);
+  if (!drawKeep()) keep.addEventListener('load', drawKeep, { once: true });
+  return canvas;
+}
 
 export function menuArt(outcome, { castleName = 'keep-castle', showRealm = false } = {}) {
   const canvas = document.createElement('canvas');

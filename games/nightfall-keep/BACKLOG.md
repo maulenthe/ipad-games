@@ -15,18 +15,18 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 6. ~~**NK-065 Niederlage mit Rat und „Nochmal“ (v0.46.0)**~~ – erledigt (`defeatAdvice` in `campaign.js`).
 7. ~~**NK-068a Kundschafter (v0.47.0)**~~ – erledigt: neue Gegnerart mit Antwort-Gebäude (Feuerfalle, Wachtor), Hügel, Schilf, Laternen.
 8. ~~**NK-068b Schwächste Stelle über den Magierturm (v0.48.0)**~~ – erledigt. Offen daraus: Wiederaufbau-Fähigkeit im Kronrat (Auftrag F).
-9. **NK-069 Kampagne G:** Kronland als Lernkarte (je Nacht ein neues Bauteil), Steinkrone mit eigenem Gesicht, weitere Karten bis zehn.
+9. **NK-069 Kampagne G:** ~~Weg mit sechs Karten, Steinkrone Herbst, Weidenfurt, Nebelmoor, Frostmark (v0.49.0)~~ – erledigt. Offen: **NK-069b** Kronland als Lernkarte (je Nacht ein neues Bauteil), **NK-069c** Karten 7–10 (z. B. Klippe, Bergfestung als Finale).
 10. **NK-067 Erster Bau an die richtige Stelle** (QA 08.12.): Schild und Pfeil gibt es schon; prüfen, ob die Anleitung die Stelle zeigt.
 
-### Übergabenotiz (2026-12-08, v0.48.0)
+### Übergabenotiz (2026-12-08, v0.49.0)
 
-- 3.0-Modell überall: Gebäude über `place`, Mauerzug über `buildWallLine`; Karte = `CONFIG.campaigns.<id>` mit `terrain` und `start`.
-- **Kundschafter (v0.47.0):** `scoutNight(state)` in `waves.js` (Art, Anzahl, `fresh`, `answer`, `ready`). Antworten und `plural` stehen je Gegner in `CONFIG.enemies`. Karte `ui.setScout`, Hinweis im HUD, Schild am Weg (`attackLabel` in `render.js`). Bosse ohne Antwort stellt weiter die Morgenbilanz vor.
-- **Schwächste Stelle (v0.48.0):** `weakPoint(state)` in `sim/weak-point.js` (nur mit Magierturm; LP der Gegner ÷ Schaden/s von Türmen und Truppen je Weg). `main.js` rechnet Kundschafter und Stelle in `dayIntel()` nur bei Änderung; `drawWeakPoint` in `render.js`.
-- Optik (v0.47.0): `hill()` und `blob()` sowie `riverBanks()` in `landscape.js`; Laternen in `drawVillageGround` (bekommt `glow`). Nachts Lichtfleck statt Ring in `drawBuilding`.
-- Mauerstufen: `lineMates`/`lineReason` in `wall-line.js`; Umweg: `src/sim/detour.js`, `wall.detour`, Morgenbilanz `walkedAround`.
-- Debug: `__smoke()` beendet die Anleitung, dann `__game.start('graupass')`; Graupass Nacht 3 bringt die ersten Wölfe.
-- Spielstand v22, unverändert. Offen: Gebäude sperren keinen Umweg; Kronland ist für den Dorf-Bot sehr leicht.
+- 3.0-Modell überall: Gebäude über `place`, Mauerzug über `buildWallLine`; Karte = `CONFIG.campaigns.<id>` mit `terrain`, `start`, `story`, optional `waves` und `nights`.
+- **Kampagnen-Weg (v0.49.0):** `CONFIG.campaignOrder`; Freischaltung in `campaignUnlocked` (`tutorial.js`); Menü `openCampaigns` mit `mapThumb` (`menu-art.js`); Sieg-Fenster „Weiter · nächste Karte“.
+- **Gesicht je Karte:** `terrain.look` (autumn, moor, winter) → `THEME.looks`; `useLook` in `landscape.js`; Wetter in `drawWeather`.
+- Bot-Test: neue Karten mit `villageBot` (leicht und normal gewinnt, passiv fällt bis Nacht 2). Hart: Weidenfurt und Nebelmoor fallen mit dem Bot.
+- Kundschafter `scoutNight` (`waves.js`), schwächste Stelle `weakPoint` (`sim/weak-point.js`), Umweg `sim/detour.js`.
+- Debug: `__smoke()` beendet die Anleitung, dann `__game.start('<karte>')`.
+- Spielstand v22, unverändert. Offen: Gebäude sperren keinen Umweg; Wiederaufbau-Fähigkeit (Auftrag F).
 
 ## Frühere Prüfpunkte
 

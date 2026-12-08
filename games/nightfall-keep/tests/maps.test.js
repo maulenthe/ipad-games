@@ -120,7 +120,8 @@ test('walls, gates and traps snap onto any road inside the village', () => {
 });
 
 test('bot test per map: passive falls early, a walled village with towers holds', () => {
-  for (const [map, bot, passiveBy] of [['short', villageBot, 3], ['graupass', villageBot, 3], ['citadel', citadelBot, 7]]) {
+  for (const [map, bot, passiveBy] of [['short', villageBot, 3], ['graupass', villageBot, 3], ['citadel', citadelBot, 7],
+    ['ford', villageBot, 2], ['moor', villageBot, 2], ['frost', villageBot, 2]]) {
     for (const difficulty of ['easy', 'normal']) for (const seed of [1, 3, 7]) {
       const idle = playGame(createState(seed, difficulty, map), passiveBot);
       assert.equal(idle.phase, 'lost', `passive ${map} ${difficulty} ${seed}`);
@@ -211,4 +212,29 @@ test('the guide leads through house, tower, night and the first council decree',
   for (const event of ['startNight', 'watchNight', 'buyDecree']) assert.ok(advance(meta, event));
   assert.equal(guideStep(meta), undefined);
   assert.equal(campaignUnlocked(meta, 'citadel'), true);
+});
+
+test('the campaign is a path: each map opens after the one before it is won', () => {
+  const order = CONFIG.campaignOrder;
+  assert.deepEqual([...order].sort(), MAPS.filter(id => id !== 'endless').sort(), 'every campaign map is on the path');
+  const meta = { step: 0, seen: [], records: {} };
+  assert.deepEqual(order.map(id => campaignUnlocked(meta, id)), [true, true, false, false, false, false]);
+  assert.equal(campaignUnlocked(meta, 'endless'), true);
+  meta.records['graupass:easy'] = 1;
+  assert.deepEqual(order.map(id => campaignUnlocked(meta, id)), [true, true, true, false, false, false], 'Graupass opens Steinkrone');
+  meta.records['citadel:hard'] = 2;
+  meta.records['ford:normal'] = 3;
+  assert.deepEqual(order.map(id => campaignUnlocked(meta, id)), [true, true, true, true, true, false]);
+});
+
+test('every map has its own face: a story, and the later maps their own season and enemy', () => {
+  for (const id of CONFIG.campaignOrder) assert.ok(CONFIG.campaigns[id].story?.length > 20, id);
+  const looks = ['citadel', 'moor', 'frost'].map(id => CONFIG.campaigns[id].terrain.look);
+  assert.deepEqual(looks, ['autumn', 'moor', 'winter']);
+  // The first new enemy of each new map comes in the first two nights.
+  const early = (id) => new Set(CONFIG.campaigns[id].waves.slice(0, 2).flatMap(w => w.groups.map(g => g.type)));
+  assert.ok(early('ford').has('ram'));
+  assert.ok(early('moor').has('bat'));
+  assert.ok(early('frost').has('wolf'));
+  assert.equal(CONFIG.campaigns.frost.waves.at(-1).boss, 'king');
 });

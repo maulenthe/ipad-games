@@ -91,6 +91,33 @@ export const THEME = {
     smoke: ['#f6f2ea', '#8d97ab'], villager: ['#d98c6a', '#7a5a58'], villagerAlt: ['#7f9cc4', '#4c5c78'],
     lamp: '#ffd27a', ok: '#5aa35f', blocked: '#d9574b',
   },
+  // A map's own face (CONFIG terrain `look`): these keys replace the landscape colours above.
+  looks: {
+    autumn: {
+      meadow: ['#b3b06c', '#2e3a4a'], meadowLight: ['#d2c98a', '#38475a'], meadowDark: ['#9c9a58', '#283446'],
+      hillLight: ['#d7cd8f', '#43546b'], hillShade: ['#8b8a4f', '#202a3b'],
+      leaf: ['#e3a24c', '#5f6480'], leafDark: ['#c3693d', '#3a3f58'], pine: ['#5c7a4e', '#2a3d50'],
+      flower: ['#f2c46b', '#6f7aa3'], blossom: ['#e2845a', '#6d6a92'], tuft: ['#968e4e', '#283446'],
+      field: ['#e0b860', '#4b5058'], sprout: ['#c9a752', '#3d5060'],
+    },
+    moor: {
+      meadow: ['#869866', '#27364a'], meadowLight: ['#a1ad7a', '#304258'], meadowDark: ['#6c7f55', '#212e42'],
+      hillLight: ['#a8b383', '#3c4f66'], hillShade: ['#5c6e4c', '#1c2737'],
+      water: ['#6f9a8c', '#203b52'], waterLight: ['#cfe3d6', '#56788f'], bank: ['#8b7a58', '#2c3646'],
+      leaf: ['#7f9a5a', '#4a6178'], leafDark: ['#4d6a46', '#2a3b4e'], pine: ['#3f5f48', '#253849'],
+      flower: ['#ebe3b4', '#6b7da5'], blossom: ['#b99ccb', '#6a6c98'], tuft: ['#5c7748', '#233145'],
+    },
+    winter: {
+      meadow: ['#e3e9ec', '#4a5a74'], meadowLight: ['#f7f9fa', '#56688a'], meadowDark: ['#ccd6dd', '#3e4c64'],
+      hillLight: ['#ffffff', '#6b7d9c'], hillShade: ['#b4c2cd', '#34415a'],
+      water: ['#a8cede', '#3a5878'], waterLight: ['#f3fbfd', '#8fb0cc'], bank: ['#c6d1d8', '#3c4860'],
+      leaf: ['#e4ece9', '#7d8fae'], leafDark: ['#7d9a8a', '#3a4c62'], pine: ['#4a6c62', '#2c4054'],
+      flower: ['#ffffff', '#8597b8'], blossom: ['#cf8a80', '#7a6a8c'], tuft: ['#b1bfc6', '#3e4c64'],
+      lane: ['#cbbca2', '#56607a'], laneEdge: ['#b2a389', '#4a5470'],
+      field: ['#ece8de', '#5a6278'], furrow: ['#c5bca9', '#4a5268'], sprout: ['#d4dcd6', '#55657c'],
+    },
+  },
+  weather: { flakes: 70, flakeSpeed: 26, flakeShade: '#7f93a8', mist: 6, area: 700 }, // snow on winter maps, drifting mist on the moor
   // The keep per stage (0 wooden tower .. 3 fortress): sprite size and yard radius in keep radii / world units.
   keep: { size: [3.6, 4.1, 4.7, 5.3], yard: [56, 68, 82, 96], torches: [2, 3, 4, 6],
     names: ['Holzturm', 'Steinturm', 'Steinburg', 'Festung'] },
