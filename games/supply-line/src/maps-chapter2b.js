@@ -241,12 +241,12 @@ export const CHAPTER_2B = {
           tip: 'Stelle Türme am Pfadende auf „Stärkster“. Dann schießen sie auf den Wagen, aber weniger auf die Läufer.',
         },
         {
-          // Kette E im Finale (04.12.): salt only by the water (harbour canal or harbour), coal from the south front.
+          // Kette E im Finale (04.12.): salt only by the water (harbour canal or harbour); no coal since 08.12.
           id: 'acid', opens: ['saline', 'acidworks', 'acidSprayer'], when: { after: 2 }, locked: 'Kommt nach Welle 2.',
           title: 'Neu: Säure am Hafenkanal', icon: 'acidSprayer',
-          text: 'Kette E ist frei. Die Saline steht nur am Wasser: am Hafenkanal links unter dem HQ oder am Hafen. Das Säurewerk macht aus Salz und Kohle Säure. Die Kohle liegt im Süden.',
+          text: 'Kette E ist frei. Die Saline steht nur am Wasser: am Hafenkanal links unter dem HQ oder am Hafen. Das Säurewerk macht aus Salz Säure.',
           tipHead: 'So geht’s:',
-          tip: 'Der Säurewerfer ätzt eine ganze Gruppe. Stelle ihn zwischen die zwei Pfade einer Front, dann trifft er beide. Gegen Panzer und Bosse hilft er wenig.',
+          tip: 'Der Säurewerfer ätzt eine ganze Gruppe, und Säure frisst Panzer: Ein geätzter Gegner hat 3 Panzerung weniger. Stelle ihn zwischen die zwei Pfade einer Front, dann trifft er beide.',
         },
         {
           // Probe „Sturm auf ein Tor“ (QA-Spaß 08.12.): the card comes before the first storm (wave 16).
@@ -339,8 +339,8 @@ export const CHAPTER_2B_EN = {
         tipHead: 'How to:', tip: 'Set towers near the path end to “Strongest”. They shoot at the wagon then, but less at the runners.',
       }, {
         locked: 'Comes after wave 2.', title: 'New: Acid at the harbour canal',
-        text: 'Chain E is open. The saltworks stands only by the water: at the harbour canal below left of the HQ or at the harbour. The acid works turns salt and coal into acid. Coal lies in the south.',
-        tipHead: 'How to:', tip: 'The acid sprayer corrodes a whole group. Place it between the two paths of one front, then it hits both. It does little against armour and bosses.',
+        text: 'Chain E is open. The saltworks stands only by the water: at the harbour canal below left of the HQ or at the harbour. The acid works turns salt into acid.',
+        tipHead: 'How to:', tip: 'The acid sprayer corrodes a whole group, and acid eats armour: an etched enemy has 3 less armour. Place it between the two paths of one front, then it hits both.',
       }, {
         locked: 'Comes after wave 15.', title: 'Trial: Storm on one gate',
         text: 'From now on, in some waves a big group storms one gate only. The wave preview counts the enemies per front, for example “2 | 2 | 32”.',

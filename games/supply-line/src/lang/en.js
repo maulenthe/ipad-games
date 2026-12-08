@@ -114,8 +114,8 @@ export const EN = {
       hq: { name: 'Headquarters', outpost: { name: 'Outpost', plate: 'O' } },
       depot: { name: 'Depot', short: 'Depot', hint: 'Extends the network by 3 tiles' },
       saline: { name: 'Saltworks', short: 'Saltworks', hint: 'By water. 1 salt per 3 s' },
-      acidworks: { name: 'Acid works', short: 'Acid works', hint: '1 salt + 1 coal → 4 acid' },
-      acidSprayer: { name: 'Acid sprayer', short: 'Acid', hint: '1 acid per 4 bursts. Area damage over time; weak against armour', paths: [
+      acidworks: { name: 'Acid works', short: 'Acid works', hint: '1 salt → 4 acid' },
+      acidSprayer: { name: 'Acid sprayer', short: 'Acid', hint: '1 acid per 4 bursts. Area damage over time; eats armour', paths: [
         { name: 'Corrosion', tiers: [{ name: 'Longer corrosion', desc: 'Acid lasts 2 s longer.' }, { name: 'Strong acid', desc: 'Corrosion damage +50%.' }, { name: 'Concentrate', desc: 'Corrosion damage doubled.' }] },
         { name: 'Nozzle', tiers: [{ name: 'Long spray', desc: 'Range +0.6 tiles.' }, { name: 'Wide spray', desc: 'Cone 50% wider.', effect: 'Wider cone' }, { name: 'Coastal mist', desc: 'Range +0.5 and cone 50% wider.' }] },
       ] },

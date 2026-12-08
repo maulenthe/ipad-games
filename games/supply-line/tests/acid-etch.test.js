@@ -1,6 +1,6 @@
-// Probe „Säure frisst Panzer“ (SL-Lead 06.12., Säule 3 „Türme mit Charakter“, map flag `acidEtch` on Salzküste):
+// „Säure frisst Panzer“ (SL-Lead 06.12., Säule 3 „Türme mit Charakter“; Salzküste first, every acid map since 08.12.):
 // an etched enemy loses CONFIG.combat.etchArmor armour against every hit – the acid sprayer opens beetles for the
-// crossbows behind it. Without the flag (Hafenfestung) acid keeps its old role.
+// crossbows behind it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
@@ -22,16 +22,15 @@ const crossbowHit = (mapId, corrosion) => {
   return hp - e.hp;
 };
 
-test('an etched beetle loses armour on Salzküste only', () => {
+test('an etched beetle loses armour on both acid maps', () => {
   const bolt = CONFIG.buildings.crossbow.tower.damage;
   const armor = CONFIG.enemies.beetle.armor;
   assert.equal(crossbowHit('salzkueste', null), bolt - armor, 'unetched: full armour');
   assert.equal(crossbowHit('salzkueste', etched), bolt - armor + CONFIG.combat.etchArmor, 'etched: armour minus etchArmor');
   assert.equal(crossbowHit('salzkueste', { ...etched, remaining: 0 }), bolt - armor, 'worn off: armour is back');
-  assert.equal(crossbowHit('hafenfestung', etched), bolt - armor, 'no probe on Hafenfestung');
-  const s = createState(1, 'salzkueste', 'normal', 'campaign');
-  assert.equal(etchPierce(s, { corrosion: etched }), CONFIG.combat.etchArmor);
-  assert.equal(etchPierce(s, { corrosion: null }), 0);
+  assert.equal(crossbowHit('hafenfestung', etched), bolt - armor + CONFIG.combat.etchArmor, 'Hafenfestung too (08.12.)');
+  assert.equal(etchPierce({ corrosion: etched }), CONFIG.combat.etchArmor);
+  assert.equal(etchPierce({ corrosion: null }), 0);
 });
 
 test('the Salzküste learn card names the armour the acid eats (DE and EN)', () => {
@@ -44,10 +43,10 @@ test('the Salzküste learn card names the armour the acid eats (DE and EN)', () 
 test('Salzküste rewards the acid sprayer in front of crossbows: +3 ♥ with the probe, at least as good as crossbows alone', async () => {
   const plan = ACID_S;
   const opts = { mapId: 'salzkueste', rules: 'campaign', difficulty: 'normal', spend: true };
-  const map = CONFIG.maps.salzkueste;
-  map.acidEtch = false;
+  const armor = CONFIG.combat.etchArmor;
+  CONFIG.combat.etchArmor = 0;
   let without;
-  try { without = playBot(plan, opts); } finally { map.acidEtch = true; }
+  try { without = playBot(plan, opts); } finally { CONFIG.combat.etchArmor = armor; }
   const withEtch = playBot(plan, opts);
   assert.equal(withEtch.phase, 'won');
   // QA-Spaß 07.12. (chain B comes along): with the etching the bot keeps every life – the gap can no longer reach 3 ♥
@@ -92,5 +91,26 @@ test('QA 06.12.: the stats count etched armour, the extra damage of other towers
   assert.equal(s.stats.etch.kills, 1);
   const m = summarize(s);
   assert.deepEqual([m.etch.foes, m.etch.kills, m.etch.armor], [1, 1, CONFIG.combat.etchArmor]);
-  assert.equal(summarize(createState(1, 'hafenfestung', 'normal', 'campaign')).etch, null, 'no line without the probe');
+  assert.equal(summarize(createState(1, 'hafenfestung', 'normal', 'campaign')).etch, null, 'no line without an etched enemy');
+});
+
+test('Paket B 08.12. („Turm nicht stark für Aufwand“): acid eats armour on Hafenfestung too, the chain is saltworks + acid works', async () => {
+  const { ACID_H } = await import('./bots-hafen.js');
+  const { chainPlan } = await import('../src/sim/chainplan.js');
+  const opts = { mapId: 'hafenfestung', rules: 'campaign', difficulty: 'normal', spend: true };
+  const armor = CONFIG.combat.etchArmor;
+  CONFIG.combat.etchArmor = 0;
+  let without;
+  try { without = playBot(ACID_H, opts); } finally { CONFIG.combat.etchArmor = armor; }
+  const withEtch = playBot(ACID_H, opts);
+  assert.equal(withEtch.phase, 'won');
+  assert.ok(withEtch.lives >= without.lives + 2, `with ${withEtch.lives} ♥, without ${without.lives} ♥`);
+  // the plan of one tap: no coal any more
+  for (const mapId of ['salzkueste', 'hafenfestung']) {
+    const s = createState(1, mapId, 'normal', 'campaign');
+    s.tech.chainE = true;
+    for (const c of CONFIG.maps[mapId].campaign.learn ?? []) s.learned[c.id] = true;
+    const kinds = new Set(chainPlan(s, 'acidSprayer').steps.map((x) => x.type));
+    assert.ok(kinds.has('saline') && kinds.has('acidworks') && !kinds.has('colliery'), `${mapId}: ${[...kinds]}`);
+  }
 });

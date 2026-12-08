@@ -2938,12 +2938,11 @@ export function createRenderer(canvas) {
         if (age < A.hitFlash) hitIds.set(f.id, 1 - age / A.hitFlash);
       }
     }
-    const etch = !!CONFIG.maps[state.mapId]?.acidEtch; // „Säure frisst Panzer“ (CEO-Ja 07.12.)
     // QA 06.12. (Salzküste W12): armoured enemies (beetles, bosses) lie above the runners, so their armour reads;
     // the etched ring is the last layer over all enemies (the core of the acid probe).
     drawEnemyPass(state, T, time, false);
     drawEnemyPass(state, T, time, true);
-    if (etch) {
+    { // „Säure frisst Panzer“ (CEO-Ja 07.12.)
       for (const e of state.enemies) {
         if (e.hp <= 0 || !(e.corrosion?.remaining > 0) || !CONFIG.enemies[e.type].armor) continue;
         drawEtched(e.x * T, (e.y - airLift(e.type)) * T + Math.sin(time * 14 + e.id) * T * 0.03, CONFIG.enemies[e.type].radius * T, T, time + e.id);

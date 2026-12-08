@@ -58,7 +58,6 @@ export const CHAPTER_2_EN = {
 CHAPTER_2.salzkueste = {
   ...CHAPTER_2.bergpass,
   name: 'Salzküste', biome: 'coast', bridgesOnly: true, slopes: [],
-  acidEtch: true, // „Säure frisst Panzer“ (Probe 06.12., CEO-Ja 07.12.): etched enemies lose CONFIG.combat.etchArmor armour
   quays: [[25, 7, 5, 3]], // ART B2: the lagoon is a harbour basin with a quay wall, the open sea has a beach
   blurb: 'Ein langer Küstenweg umschließt die Lagune. Baue dein Netz zwischen Wald und Wasser.',
   idea: 'Neu: Salz und Säure',
@@ -84,7 +83,7 @@ CHAPTER_2.salzkueste = {
     // names it first, the research button glows until it is done (main.js researchFirst).
     learn: [{ id: 'coast', opens: [], needs: ['chainE'], when: { built: 'crossbow' },
       locked: 'Kommt mit deiner ersten Armbrust.', title: 'Neu: Salz und Säure', icon: 'depot',
-      text: 'Saline am Wasser: Salz und Kohle werden im Säurewerk zu Munition.',
+      text: 'Saline am Wasser: Salz wird im Säurewerk zu Munition.',
       tipHead: 'So geht’s:', tip: 'Säure frisst Panzer: Ein geätzter Gegner hat 3 Panzerung weniger. Stelle Armbrüste hinter den Säurewerfer, dann treffen sie Panzerkäfer voll.' }] },
 };
 CHAPTER_2_EN.salzkueste = {
@@ -94,6 +93,6 @@ CHAPTER_2_EN.salzkueste = {
     chainC: 'The oil well lies by the coast.', chainD: 'Copper lies bottom left. The coil works also needs coal.' },
   wonTip: 'Salt Coast holds. Today the wind brings only salt, no enemies.',
   campaign: { learn: [{ locked: 'Comes with your first crossbow.',
-    title: 'New: Salt and acid', text: 'Build a saltworks by the water. The acid works turns salt and coal into ammunition.',
+    title: 'New: Salt and acid', text: 'Build a saltworks by the water. The acid works turns salt into ammunition.',
     tipHead: 'How to:', tip: 'Acid eats armour: an etched enemy has 3 less armour. Put crossbows behind the acid sprayer, then they hit armoured beetles in full.' }] },
 };

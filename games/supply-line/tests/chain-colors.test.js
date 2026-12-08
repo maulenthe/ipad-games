@@ -54,7 +54,8 @@ test('Es zählen nur Ketten, die die Karte anbietet', () => {
   assert.deepEqual(chainsOf('kohlental', 'smelter'), ['B'], 'Kapitel I: keine Flak');
   assert.deepEqual(chainsOf('polarnacht', 'smelter'), ['B', 'F']);
   assert.ok(!chainsOf('kohlental', 'colliery').includes('E'), 'Kohlental: keine Säure');
-  assert.ok(chainsOf('salzkueste', 'colliery').includes('E'));
+  assert.ok(chainsOf('salzkueste', 'saline').includes('E'));
+  assert.ok(!chainsOf('salzkueste', 'colliery').includes('E'), '08.12.: acid needs no coal');
 });
 
 test('Sheddach: eine Kette füllt alle Zähne, zwei teilen 2 + 1, drei je einen', () => {

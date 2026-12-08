@@ -436,8 +436,8 @@ export function summarize(state) {
     tipKind,
     // QA 06.12. (Säule 7): the endless end screen names Endlos II – chosen milestones and Dauerforschung levels.
     endlessRun: state.endless ? endlessRun(state) : null,
-    // QA 06.12.: on a map with `acidEtch` the end screen names what the acid opened (null without an etched enemy).
-    etch: CONFIG.maps[state.mapId]?.acidEtch && s.etch.foes > 0
+    // QA 06.12.: the end screen names what the acid opened (null without an etched enemy).
+    etch: s.etch.foes > 0
       ? { foes: s.etch.foes, dmg: Math.round(s.etch.dmg), kills: s.etch.kills, armor: CONFIG.combat.etchArmor } : null,
   };
 }

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.249.0 – 2026-12-08 · Säure: weniger Aufwand, frisst überall Panzer
+- **Die Säurekette ist kürzer:** Das Säurewerk braucht nur noch Salz, keine Kohle mehr. Kette E ist jetzt Saline und Säurewerk. Der Kettenplan baut sie mit einem Tipp, ohne Zeche.
+- **Der Säurewerfer kostet 80 Gold** statt 95.
+- **Säure frisst Panzer jetzt auch in der Hafenfestung:** Ein geätzter Gegner hat 3 Panzerung weniger, auch gegen deine Armbrüste und Mörser. Im Turmfenster steht „Frisst Panzer“, die Lernkarte sagt es dir.
+
 ## v0.248.0 – 2026-12-08 · Probe: Kohlental bei Tag
 - **Kohlental liegt jetzt im Tageslicht (Probe):** Heller, warmer Wiesenboden statt dunkler Nacht. Wald, Erzfelder und Kohlehalden heben sich klar ab. Der Pfad ist ein dunkler Erdweg, darauf sieht man jeden Gegner.
 - **Gebäude stehen auf dem Land:** Türme, Werkstätten und das HQ werfen weiche Schatten nach unten rechts. Die Häuser, Zäune und Loren der Szenerie sind bei Tag gut zu sehen, mit eigenem Schatten.

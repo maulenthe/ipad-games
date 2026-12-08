@@ -179,7 +179,7 @@ export function damageEnemy(state, e, amount, src = null, pierce = 0, shieldMul 
     amount = (vsShield - absorbed) / (shieldMul * vm);
     if (amount <= 1e-9) return;
   }
-  const etch = etchPierce(state, e); // probe: acid eats armour
+  const etch = etchPierce(e); // acid eats armour
   const dmg = Math.min(e.hp, hitDamage(e.type, amount, pierce + etch) * vm);
   if (etch > 0) recordEtch(state, e, dmg - Math.min(e.hp, hitDamage(e.type, amount, pierce) * vm), src);
   if (src && CONFIG.enemies[e.type].armor) recordArmor(state, src.type, Math.min(e.hp, amount * vm), dmg); // QA 08.12.: „Bolzen prallen ab“

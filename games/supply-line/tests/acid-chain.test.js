@@ -22,11 +22,11 @@ test('saltworks requires the coast and the new chain stays on Salt Coast', () =>
   assert.deepEqual(getMap('salzkueste').slopes, [], 'the coast must not inherit Mountain Pass slopes');
 });
 
-test('salt and coal make acid, sprayer applies corrosion alongside fire', () => {
+test('salt makes acid (no coal since 08.12.), sprayer applies corrosion alongside fire', () => {
   const s = createState(1, 'salzkueste', 'normal', 'campaign');
   s.tech.chainE = true; s.gold = 10000;
   const factory = makeBuilding(s, 'acidworks', 10, 9);
-  factory.input.salt = 1; factory.input.coal = 1;
+  factory.input.salt = 1;
   const tower = makeBuilding(s, 'acidSprayer', 9, 5);
   tower.input.acid = 4;
   s.buildings.push(factory, tower); s.netRev++;

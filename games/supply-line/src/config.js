@@ -12,7 +12,7 @@ import { longer } from './latewaves.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.248.0',
+  version: '0.249.0',
 };
 
 export const CONFIG = {
@@ -503,8 +503,8 @@ export const CONFIG = {
     maxShells: 80, // cap for mortar shells in flight
     maxMines: 60, // cap for sticky mines on the path
     minesPerTower: 4, // a mortar keeps at most this many mines at once
-    // „Säure frisst Panzer“ (Probe 06.12., CEO-Ja 07.12., Säule 3, map flag `acidEtch`): an etched enemy loses this much armour
-    // against every hit (sim/corrosion.js etchPierce) – the acid sprayer opens beetles and bosses for the crossbows behind it.
+    // „Säure frisst Panzer“ (Probe 06.12., CEO-Ja 07.12., Säule 3; every acid map since 08.12.): an etched enemy loses this much
+    // armour against every hit (sim/corrosion.js etchPierce) – the acid sprayer opens beetles and bosses for the crossbows behind it.
     etchArmor: 3,
     mineTrigger: 0.45, // tiles – an enemy this close sets a mine off
     mineLife: 30, // s – unused mines vanish after this time
@@ -745,14 +745,16 @@ export const CONFIG = {
         ] },
       ],
     },
-    // Chain E: salt and coal become acid ammunition on Salt Coast.
+    // Chain E: salt becomes acid ammunition (Salzküste, Hafenfestung). Paket B 08.12. (Mauritz: „Turm nicht stark für Aufwand“):
+    // the acid works needs no coal any more (2 buildings + sprayer), the sprayer costs 80 (was 95) and acid eats armour on
+    // both maps. More acid damage (acidDps 7–9) was measured too: the beetle waves of Salzküste then ask nothing (choice-waves).
     saline: { name: 'Saline', short: 'Saline', size: 1, cost: 45, category: 'rohstoffe', tech: 'chainE', maps: ['salzkueste', 'hafenfestung'], coastal: true,
       recipe: { in: {}, out: { salt: 1 }, time: 3 }, outCap: 6, hint: 'Am Wasser. 1 Salz pro 3 s' },
     acidworks: { name: 'Säurewerk', short: 'Säurewerk', size: 1, cost: 70, category: 'verarbeitung', tech: 'chainE', maps: ['salzkueste', 'hafenfestung'],
-      recipe: { in: { salt: 1, coal: 1 }, out: { acid: 4 }, time: 4 }, inCap: { salt: 4, coal: 4 }, outCap: 12, hint: '1 Salz + 1 Kohle → 4 Säure' },
-    acidSprayer: { name: 'Säurewerfer', short: 'Säure', size: 1, cost: 95, category: 'tuerme', tech: 'chainE', maps: ['salzkueste', 'hafenfestung'],
+      recipe: { in: { salt: 1 }, out: { acid: 4 }, time: 4 }, inCap: { salt: 4 }, outCap: 12, hint: '1 Salz → 4 Säure' },
+    acidSprayer: { name: 'Säurewerfer', short: 'Säure', size: 1, cost: 80, category: 'tuerme', tech: 'chainE', maps: ['salzkueste', 'hafenfestung'],
       tower: { range: 2.5, interval: 0.4, damage: 1, cone: 1.15, acidDps: 6, acidTime: 3, ammo: 'acid', ammoPerShot: 0.25, ground: true },
-      inCap: { acid: 12 }, hint: '1 Säure pro 4 Stöße. Flächenschaden über Zeit; schwach gegen Panzerung',
+      inCap: { acid: 12 }, hint: '1 Säure pro 4 Stöße. Flächenschaden über Zeit; frisst Panzer',
       paths: [
         { name: 'Ätzung', tiers: [
           { name: 'Länger ätzen', cost: 45, desc: 'Säure wirkt 2 s länger.', add: { acidTime: 2 } },
