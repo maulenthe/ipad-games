@@ -454,7 +454,7 @@ const loop = createLoop({
     const lesson = hidden ? null : lessonFor(state);
     if (lesson) ui.setLesson(state, lesson);
     else ui.setScout(state, hidden ? null : scout.find(({ fresh, answer }) => fresh && answer) ?? null);
-    ui.update(state, { hint: open ? `${open.count} ${CONFIG.enemies[open.type].plural} · Baue ${CONFIG.buildings[open.answer.building].name}` : '',
+    ui.update(state, { hint: open ? `${open.count} ${open.count === 1 ? CONFIG.enemies[open.type].name : CONFIG.enemies[open.type].plural} · Baue ${CONFIG.buildings[open.answer.building].name}` : '',
       approach: speed > 0 && canAdvanceApproach(state),
       guiding: Boolean(currentGuide()), guideEvent: currentGuide()?.event, guideBuilding: Boolean(currentGuide()?.building) });
     updateGuide();

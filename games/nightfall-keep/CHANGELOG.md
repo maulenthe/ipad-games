@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.53.1 · 2026-12-08 · Schilder am Weg richtig lesen
+
+- Das Schild am Weg sagt bei einem Gegner die Einzahl: „10 Gegner · 1 Schamane“ statt „1 Schamanen“. Das gilt auch für den Hinweis oben.
+- Der Kreis der schwächsten Stelle liegt jetzt unter den Schildern. Du liest das Schild ganz, auch wenn beide an derselben Straße stehen.
+
 ## v0.53.0 · 2026-12-08 · Die Kampagne ist komplett: zehn Karten
 
 - Drei neue Karten am Ende des Wegs. Jede öffnet sich nach dem Sieg auf der Karte davor.

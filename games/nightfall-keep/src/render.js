@@ -263,10 +263,15 @@ export function createRenderer(canvas) {
   function attackLabel(counts, n) {
     let other = null;
     for (const k in counts) {
-      if (counts[k] === n) return n + ' ' + CONFIG.enemies[k].plural;
+      if (counts[k] === n) return enemyCount(n, k);
       if (k !== 'raider' && (!other || CONFIG.enemies[k].hp > CONFIG.enemies[other].hp)) other = k;
     }
-    return other ? n + ' Gegner · ' + counts[other] + ' ' + CONFIG.enemies[other].plural : n + ' Gegner';
+    return other ? n + ' Gegner · ' + enemyCount(counts[other], other) : n + ' Gegner';
+  }
+
+  /** "1 Schamane", "3 Schamanen". */
+  function enemyCount(n, k) {
+    return n + ' ' + (n === 1 ? CONFIG.enemies[k].name : CONFIG.enemies[k].plural);
   }
 
   /** The mage tower's sight: a slowly turning ring on the weakest road, with its numbers. */
@@ -1104,8 +1109,9 @@ export function createRenderer(canvas) {
     drawFx(state);
     drawFireflies(now);
     drawCoins(now);
-    drawPreviewBadges(state, z, hudEdge, view.attackEdges);
+    // The ring goes first: road signs stay readable on top of it.
     if (view.weak && state.phase === 'day') drawWeakPoint(view.weak, now, z);
+    drawPreviewBadges(state, z, hudEdge, view.attackEdges);
     primed = true;
   }
 
