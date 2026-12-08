@@ -14,7 +14,7 @@ import { ICE_G, VALLEY_G } from './bots-glacier.js';
 import { MIDDLE_H, ALL_H, stormReact } from './bots-hafen.js';
 import { waveGroups } from '../src/sim/waves.js';
 import { applyAction } from '../src/sim/actions.js';
-import { BRIDGE_P, ALONE_P, CORNER_P } from './bots-polar.js';
+import { BRIDGE_P, SINGLE_P, CORNER_P } from './bots-polar.js';
 import { SPLIT_F, LINK_V } from './bots-vor.js';
 import { EAST_N, LINK_N, CORNER_N } from './bots-nord.js';
 import { MAIN_A } from './bots-ausg.js';
@@ -48,7 +48,7 @@ export const ROWS = [
   ['gletscher', 'ice', ICE_G, c('gletscher')], ['gletscher', 'valley', VALLEY_G, c('gletscher')],
   ['ausgeschoepft', 'main', MAIN_A, c('ausgeschoepft', { retire: true, cap: { sawmill: 4 }, spend: 'surplus' })],
   ['nordlager', 'east', EAST_N, c('nordlager', { retire: true })], ['nordlager', 'link', LINK_N, c('nordlager', { retire: true })], ['nordlager', 'noflak', bare(EAST_N), c('nordlager', { retire: true })], ['nordlager', 'corner', CORNER_N, c('nordlager', { retire: true })],
-  ['polarnacht', 'bridge', BRIDGE_P, c('polarnacht')], ['polarnacht', 'alone', ALONE_P, c('polarnacht')], ['polarnacht', 'lanes', CORNER_P, c('polarnacht')],
+  ['polarnacht', 'bridge', BRIDGE_P, c('polarnacht')], ['polarnacht', 'single', SINGLE_P, c('polarnacht')], ['polarnacht', 'lanes', CORNER_P, c('polarnacht')],
 ];
 
 if (import.meta.url === `file://${process.argv[1]}`) main();

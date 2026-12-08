@@ -248,6 +248,15 @@ const STEPS = {
   },
   // v41 (v0.255) -> v42: Frostsee has its own shape (a ring round the frozen lake, SL 1.1 Punkt 7). Its old buildings
   // stand on the new path, so a running Frostsee match starts again (same seed, difficulty, rules).
+  // v46 (v0.264) -> v47: Polarnacht has its own shape (the fjord runs north–south, both fronts along its shores, SL 1.1
+  // Punkt 7). Its old buildings stand on the new paths and ice, so a running Polarnacht match starts again (same seed,
+  // difficulty, rules).
+  46: (s) => {
+    if (s.mapId !== 'polarnacht') return s;
+    const fresh = createState(s.seed ?? 1, 'polarnacht', s.difficulty, s.rules, s.modifiers ?? []);
+    fresh.saveVersion = 46;
+    return fresh;
+  },
   // v45 (v0.263) -> v46: Messingküste has its own shape (a harbour basin, the HQ out on the mole, SL 1.1 Punkt 7). Its
   // old buildings stand on the new paths and water, so a running Messingküste match starts again (same seed, difficulty, rules).
   45: (s) => {

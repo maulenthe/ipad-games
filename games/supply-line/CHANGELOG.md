@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.265.0 – 2026-12-08 · Polarnacht mit eigenem Gesicht
+- **Der Fjord läuft jetzt von Nord nach Süd mitten durch die Karte.** Links steht dein HQ, rechts der Vorposten. Vorher waren es zwei Schlangen über und unter dem Fjord, wie in der Hafenfestung.
+- **Gegenverkehr am Eis:** Die Westfront kommt am Westufer herab, die Ostfront läuft am Ostufer hinauf. Danach biegt jede Front in einem Haken in ihr Land und läuft zu ihrem eigenen Tor (Westtor, Osttor).
+- **Ein Mörser direkt am Eis trifft beide Fronten.** Zwischen Pfad und Eis liegt an jedem Ufer ein schmaler Streifen – der beste Platz für Mörser und Flak.
+- **Erz liegt nur am Ostufer, gegenüber vom HQ.** Bis Welle 8 trägt das Eis zwei Depots hinüber. Danach führt nur die Brücke in der Mitte über den Fjord.
+- **Saboteure kappen den Weg vom HQ ans Ufer.** Jede Verbindung vom HQ zum Eis kreuzt den Westpfad. Zwei Wege halten, mit nur einem verlierst du die Partie.
+- **Flieger kommen den Fjord herab** bis zur Brücke und biegen dann schräg über das Westland zum Westtor. Die Flak gehört an das Ufer und an diese Biegung.
+- Eine laufende Partie auf der Polarnacht beginnt neu (gleiche Schwierigkeit und Regeln), weil alte Gebäude jetzt im Eis stehen.
+
 ## v0.264.1 – 2026-12-08 · Sofort rufen zeigt den Preis
 - **Die Vorschau zeigt keine alte Zeile mehr:** Direkt nach dem Bericht stand in den ersten Sekunden noch die Zeile der letzten Welle (z. B. „! Munition knapp“ in Gelb), obwohl die neue Welle alle ♥ kostete. Jetzt steht dort grau „… Prognose rechnet“, bis die Prognose für die neue Welle fertig ist.
 - **Der Rufknopf zeigt, was der Ruf jetzt kostet:** Kostet die nächste Welle ♥, steht im Knopf rot „jetzt ✗ −18 ♥“ (oder „jetzt ✗ Niederlage“) neben dem Gold-Bonus. Früh rufen für Gold bleibt eine Wahl – aber jetzt siehst du ihren Preis.

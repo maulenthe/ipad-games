@@ -37,7 +37,7 @@ test('cover: supplied flak (2) beats dry flak (1); nothing far away', () => {
 
 test('the glow tells the lesson: the winning flak covers more air route than the old corner plan', () => {
   const plans = {
-    polarnacht: [[[18, 10], [19, 13]], [[20, 4], [23, 17]]], // BRIDGE_P (shore) vs CORNER_P (lanes)
+    polarnacht: [[[18, 8], [21, 10]], [[13, 4], [24, 21]]], // BRIDGE_P (shore strips) vs CORNER_P (by the camps)
     nordlager: [[[27, 10], [24, 15]], [[33, 6], [30, 6]]], // EAST_N (lane by the outpost) vs CORNER_N (entry)
     eisgang: [[[17, 10], [12, 10]], [[6, 7], [9, 8]]], // BRIDGE_E (bank of the west arm) vs CORNER_E (far from the river)
     gletscher: [[[18, 20], [20, 20]], [[15, 14], [16, 15]]], // ICE_G (forefield) vs CORNER_G (by the west road)
@@ -55,20 +55,20 @@ test('build preview: a flak names the air route it adds; covered stretches count
   const s = createState(1, 'polarnacht', 'normal', 'campaign');
   s.gold = 9999;
   for (const st of learnStages(s)) (s.learned ??= {})[st.id] = true;
-  const p = placementPreview(s, 'flak', 18, 10);
+  const p = placementPreview(s, 'flak', 18, 6);
   assert.equal(p.airRange, p.range);
   assert.ok(p.air >= 4, `shore flak adds ${p.air} tiles`);
   assert.ok(p.ok, p.reason);
   assert.equal(p.label, `Luftweg +${p.air} Felder`);
-  const far = placementPreview(s, 'flak', 20, 4);
-  assert.equal(far.air, 0, 'a flak in the north lane does not reach the fjord');
+  const far = placementPreview(s, 'flak', 13, 4);
+  assert.equal(far.air, 0, 'a flak beside the HQ does not reach the fjord');
   assert.equal(far.label, 'Trifft keinen neuen Luftweg');
   // With a flak already there, the same spot adds nothing.
-  s.buildings.push({ id: 999, type: 'flak', col: 18, row: 10, tier: 0, input: { flak: 8 }, upgrades: [] });
+  s.buildings.push({ id: 999, type: 'flak', col: 18, row: 6, tier: 0, input: { flak: 8 }, upgrades: [] });
   assert.equal(flakRings(s).length, 1);
   assert.equal(airGain(s, getMap('polarnacht'), p.cx, p.cy, p.range), 0);
   // Crossbows and maps without air: no air data.
-  assert.equal(placementPreview(s, 'crossbow', 18, 10).air, 0);
+  assert.equal(placementPreview(s, 'crossbow', 18, 6).air, 0);
   assert.equal(placementPreview(createState(1, 'kohlental', 'normal', 'campaign'), 'crossbow', 20, 5).airRange, 0);
   assert.equal(tr('en', 'Luftweg +{n} Felder', { n: 6 }), 'Air route +6 tiles');
   assert.equal(tr('en', 'Trifft keinen neuen Luftweg'), 'Covers no new air route');

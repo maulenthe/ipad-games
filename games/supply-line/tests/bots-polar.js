@@ -1,57 +1,51 @@
-// Bot build lists for map 15 "Polarnacht" (finale of Kapitel III: two fronts at a frozen fjord). Not a test file.
-// Coordinates: north front on rows 1, 5 and 9 (column 30 and 9 between), gate east; south front on rows 15, 19 and 23
-// (columns 10 and 30 between), gate west. Fjord on rows 11–12, bridge at (27–28, 11–12), the ice breaks after wave 8.
-// HQ at (19,6), Vorposten at (19,20). North bank: forest (15–16,7–8), (24–25,6–7), coal (13–14,7–8). South bank: ore at
-// the fjord (24–25,13–14), forest (16–17,20–21), (34–36,17–18), coal far west (3–4,17–18).
+// Bot build lists for map 15 "Polarnacht" (finale of Kapitel III, own face 08.12.: the fjord runs north–south). Not a test file.
+// Coordinates: fjord columns 19–20, bridge (19–20, 12–13), the ice breaks after wave 8. West front: row 2 (6–17), down
+// the west shore on column 17, row 23, column 3, row 15, column 13, row 9 to the west gate. East front (turned by 180°):
+// up the east shore on column 22, row 2 (22–36), column 36, row 10, column 26, row 16 to the east gate. Shore strips:
+// column 18 (west) and 21 (east). HQ (14–15, 4–5) with coal (10–11, 5–6) and forest (13–14, 7–8); Vorposten (24–25,
+// 19–20) with forest (27–28, 18–19); ore only on the east shore (23–24, 6–7); small coal far east (36–37, 12–13).
 
 // One crossbow at each camp, no supply chain at all.
-export const PASSIVE_P = [['crossbow', 18, 8], ['crossbow', 21, 22]];
+export const PASSIVE_P = [['crossbow', 16, 3], ['crossbow', 23, 21]];
 
-// Chain A on both banks: bolts at the HQ and at the Vorposten, crossbows between the inner lanes.
-// One crossbow per front first (the Vorposten starts with 20 bolts), then the bolt shops.
-const OPEN_N = [['crossbow', 18, 8], ['crossbow', 20, 18], ['sawmill', 16, 7], ['boltshop', 17, 8], ['crossbow', 22, 8]];
-const OPEN_S = [['sawmill', 17, 20], ['boltshop', 18, 22], ['crossbow', 21, 22]];
-const MORE_A = [['crossbow', 21, 3], ['sawmill', 16, 8], ['crossbow', 22, 18], ['sawmill', 17, 21]];
-// Chain B over the ice: coal at the HQ, two depots to the ore on the south bank, mortars on the north shore.
-const ICE_B = [['depot', 16, 6], ['colliery', 14, 7], ['depot', 21, 10], ['depot', 21, 13], ['mine', 24, 13],
-  ['smelter', 19, 10], ['foundry', 20, 10], ['mortar', 23, 10]];
-// The south bank joins the ice depot (21,13): one network until the thaw.
-const SOUTH_LINK = [['depot', 21, 18], ['depot', 21, 16]];
-// The bridge: two depots along the north shore, one on the south end – the mine stays with the HQ after the thaw.
-const BRIDGE = [['depot', 24, 10], ['depot', 27, 10], ['depot', 27, 13]];
-// The south network joins the bridge too: grenades and shrapnel for the south front after the thaw.
-const BRIDGE_S = [['depot', 27, 16], ['depot', 24, 16]];
-// Saboteurs (06.12.): two depots on the south shore join the ice depot (21,13) to the bridge depot (27,13). Then the
-// south bank has two crossings over the south path (21,13–21,16 and 27,13–27,16): a cut one does not cut it off.
-const SHORE = [['depot', 23, 14], ['depot', 26, 14]];
-const FAST = [['upgrade', 18, 8, 1], ['upgrade', 22, 8, 1], ['upgrade', 21, 22, 1], ['upgrade', 20, 18, 1]];
-// Luftweg (05.12.): flyers and airships follow the fjord from the west and turn to the north gate at the east edge.
-// The flak stands at the shores: on the north bank beside the smelter, on the south bank at the ice depot.
-const FLAK = [['gaswell', 20, 13], ['flakworks', 22, 10], ['flak', 18, 10], ['flak', 19, 13]];
-// The flak plan from before the Luftweg: one flak in the north lanes, one in the south lanes – far from the fjord.
-const FLAK_LANES = [['gaswell', 18, 10], ['flakworks', 22, 10], ['flak', 20, 4], ['flak', 23, 17]];
-const LAB = [['lab', 17, 6], ['research', 'ammoEff'], ['research', 'depot2'], ['research', 'doubleShift'], ['research', 'reserve']];
-const LATE = [['mortar', 22, 17], ['flak', 25, 10], ['mortar', 14, 6], ['crossbow', 19, 22], ['flak', 29, 10],
-  ['upgrade', 23, 10, 1], ['upgrade', 22, 17, 1], ['mortar', 23, 18], ['crossbow', 18, 3]];
-// Without the bridge: one depot on the north shore for the second flak (the first bridge depot of BRIDGE).
-const LATE_SHORE = [['depot', 24, 10], ...LATE.filter((o) => o[0] !== 'flak'), ['flak', 25, 10]];
+// Chain A on both banks: bolts at the HQ and at the Vorposten, crossbows at the shore lanes.
+const OPEN_W = [['crossbow', 16, 3], ['crossbow', 23, 21], ['sawmill', 13, 7], ['boltshop', 12, 4], ['crossbow', 16, 7]];
+const OPEN_E = [['sawmill', 27, 18], ['boltshop', 26, 21], ['crossbow', 25, 17]];
+const MORE_A = [['crossbow', 11, 3], ['sawmill', 14, 8], ['crossbow', 23, 19], ['sawmill', 27, 19]];
+// Chain B over the ice: coal at the HQ, two depots to the ore on the east shore, a mortar on the west strip.
+const ICE_B = [['depot', 18, 6], ['colliery', 11, 5], ['depot', 21, 6], ['mine', 23, 6], ['smelter', 12, 3],
+  ['foundry', 13, 3], ['mortar', 18, 4]];
+// The Vorposten joins the ice depot along the east strip: one network until the thaw.
+const EAST_LINK = [['depot', 23, 17], ['depot', 21, 15], ['depot', 21, 12], ['depot', 21, 9]];
+// The bridge: two depots down the west strip – (18,12) links over the bridge to (21,12).
+const BRIDGE = [['depot', 18, 9], ['depot', 18, 12]];
+// Saboteurs: every link from the HQ to the west strip crosses the west lane. A second crossing (16,8) → (18,9).
+const SHORE = [['depot', 16, 8]];
+// The west front at the bridge: a crossbow and a mortar between the west lane and the hook (supplied over (18,12)).
+const MID_W = [['crossbow', 16, 11], ['mortar', 16, 14]];
+const FAST = [['upgrade', 16, 3, 1], ['upgrade', 16, 7, 1], ['upgrade', 23, 21, 1], ['upgrade', 25, 17, 1]];
+// Luftweg: flyers come down the fjord to row 11. The flak stands on the shore strips.
+const FLAK = [['gaswell', 21, 11], ['flakworks', 16, 5], ['flak', 18, 8], ['flak', 21, 10]];
+// The flak away from the fjord: beside the HQ and at the Vorposten.
+const FLAK_LANES = [['gaswell', 21, 11], ['flakworks', 16, 5], ['flak', 13, 4], ['flak', 24, 21]];
+// More bolts at the HQ, a second mine and smelter, a second gas line for the flak.
+const MORE_B = [['boltshop', 12, 6], ['mine', 23, 7], ['smelter', 14, 3], ['gaswell', 18, 7], ['flakworks', 15, 7]];
+// Coal and bolts for the long match: a second colliery at the HQ, a third sawmill, a second bolt shop at the Vorposten.
+const ECON = [['colliery', 11, 6], ['sawmill', 13, 8], ['boltshop', 26, 20]];
+const LAB = [['lab', 13, 5], ['research', 'ammoEff'], ['research', 'depot2'], ['research', 'doubleShift'], ['research', 'reserve']];
+// A third flak at the bend of the air route (row 11), where the flyers leave the fjord for the west gate.
+const LATE = [['mortar', 21, 3], ['mortar', 21, 18], ['flak', 16, 10],
+  ['upgrade', 18, 4, 1], ['upgrade', 21, 18, 1], ['upgrade', 16, 14, 1], ['crossbow', 23, 13]];
+// The late waves: the gold that piles up goes into more towers along both shores.
+const LATE2 = [['mine', 24, 6], ['smelter', 15, 6], ['mortar', 18, 13], ['crossbow', 24, 12], ['mortar', 16, 12], ['crossbow', 24, 16], ['mortar', 15, 3],
+  ['upgrade', 18, 13, 1], ['upgrade', 16, 12, 1], ['upgrade', 15, 3, 1]];
 
-// Naive: only the ice – after wave 8 the ore is gone for the HQ and the mortars and flak run dry.
-export const ICE_P = [...OPEN_N, ...OPEN_S, ...ICE_B, ...FAST, ...SOUTH_LINK, ...FLAK, ...MORE_A, ...LAB, ...LATE_SHORE];
-// Main bot: over the ice first, the bridge before the thaw, both banks on one network over it, two crossings over the
-// south path against the saboteurs.
-export const BRIDGE_P = [...OPEN_N, ...OPEN_S, ...ICE_B, ...FAST, ...SOUTH_LINK, ...FLAK, ...BRIDGE, ...SHORE, ...BRIDGE_S,
-  ...MORE_A, ...LAB, ...LATE];
-// The bridge plan with one crossing only: the saboteurs cut the south bank off (loses W13 on Normal).
+// Naive: only the ice – after wave 8 the HQ has no ore, its mortars and flak run dry.
+export const ICE_P = [...OPEN_W, ...OPEN_E, ...ICE_B, ...FAST, ...EAST_LINK, ...FLAK, ...MORE_A, ...LAB, ...LATE.filter((o) => (o[2] < 12 && o[1] !== 16) || o[1] > 20)];
+// Main bot: over the ice first, the bridge before the thaw, both banks on one network, a second crossing at the HQ.
+export const BRIDGE_P = [...OPEN_W, ...OPEN_E, ...ICE_B, ...FAST, ...EAST_LINK, ...FLAK, ...ECON, ...BRIDGE, ...SHORE, ...MID_W, ...MORE_A, ...LAB, ...MORE_B, ...LATE, ...LATE2];
+// The bridge plan with one crossing only: the saboteurs cut the HQ off its shore.
 export const SINGLE_P = BRIDGE_P.filter((o) => !SHORE.includes(o));
-// The old corner: the bridge plan with the flak in the lanes, as before the Luftweg – the air passes it on the fjord.
-export const CORNER_P = [...OPEN_N, ...OPEN_S, ...ICE_B, ...FAST, ...SOUTH_LINK, ...FLAK_LANES, ...BRIDGE, ...SHORE, ...BRIDGE_S, ...MORE_A,
-  ...LAB, ['mortar', 22, 17], ['flak', 15, 6], ['mortar', 14, 6], ['crossbow', 19, 22], ['flak', 19, 16],
-  ['upgrade', 23, 10, 1], ['upgrade', 22, 17, 1], ['mortar', 23, 18], ['crossbow', 18, 3]];
-// Each bank alone: a depot chain west of the Vorposten to the small coal field – the south bank makes its own iron, the
-// north keeps its crossbows (and the stock of the ice weeks) after the thaw.
-const WEST = [['depot', 17, 22], ['depot', 14, 22], ['depot', 11, 22], ['depot', 8, 22], ['depot', 6, 20], ['colliery', 4, 18],
-  ['smelter', 22, 20], ['foundry', 23, 20], ['flakworks', 22, 21]];
-export const ALONE_P = [...OPEN_N, ...OPEN_S, ...SOUTH_LINK, ...MORE_A, ['boltshop', 20, 22], ...ICE_B, ...FAST, ...WEST, ...FLAK,
-  ...LAB, ...LATE_SHORE, ['crossbow', 23, 8], ['upgrade', 21, 3, 1]];
-
+// The flak away from the fjord – the air passes it.
+export const CORNER_P = [...OPEN_W, ...OPEN_E, ...ICE_B, ...FAST, ...EAST_LINK, ...FLAK_LANES, ...BRIDGE, ...SHORE, ...MID_W, ...MORE_A, ...LAB, ...MORE_B,
+  ...LATE.filter((o) => o[0] !== 'flak')];
