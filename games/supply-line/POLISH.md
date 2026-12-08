@@ -6,6 +6,8 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-08) Depot-Fenster nach Stufe III (Rostfluss, Arsenal, v0.251.0, 1180 × 820): Die Ausbau-Zeile „▦ Arsenal ✓ ✓ ✓ Netzradius 3 Fel…“ ist am rechten Rand abgeschnitten; Durchsatz und Lager sind nicht zu sehen – Werte in eine zweite Zeile unter die Haken.
+- [ ] (QA, 2026-12-08) Arsenal-Zeichen bei Nacht (Rostfluss, v0.251.0, Startzoom): Der Kistenstapel ist eine kleine orange Kiste neben dem Depot und kaum zu sehen; die Umschlag-Pfeile sind klar – Kisten größer und heller oder einen kleinen Füllbalken für das Lager zeigen.
 - [ ] (QA, 2026-12-08) Endfenster Kapitel II (Vorposten und Hafenfestung, v0.243.0): Das Kopfbild zeigt noch eine Seilbahn mit Gondel. Die Seilbahn ist seit v0.237.0 raus – Bild `chapter-2-*` ohne Seilbahn neu bestellen (Art-Director). → Art 08.12.: bestellt als `chapter-2-kueste-gebirge-v2` und `chapter-2-won-v2` (ohne Seilbahn). Lead: sobald die PNGs da sind, `-net`/`-menu`/`-won.webp` daraus neu skalieren (ART_ARCHIV H2/H3) und `config.js` Kapitel c2 umstellen; Art nimmt danach die alten Einträge heraus.
 - [ ] (Art, 2026-12-08) Sturmgruppe Hafenfestung W18 (v0.243.0, Zoom 1): 36 Schildträger stauen sich am Nordsteg zu einem Klumpen übereinanderliegender Ringe, die Zahl ist nicht lesbar – ab 6 Gegnern auf ≤ 1 Feld einen Zähl-Chip „×N“ (13 px, Signalrot-Rand) über dem Klumpen.
 - [ ] (QA, 2026-12-08) Lernkarten links unten (x 12–350, y 365–710 bei 1180 × 820) decken eigene Bauten: „Neu: Saboteur“ und „Neu: Sappeur“ auf Vorposten das HQ mit Flammenwerfern, „Probe: Sturm auf ein Tor“ auf Hafenfestung den Südsteg – Karte auf die Seite ohne eigene Bauten legen.

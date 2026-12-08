@@ -11,6 +11,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 ## Offen
 
 
+- [ ] [SOFORT] (QA, 2026-12-08) Rabenhöhe, Tag 1 (v0.52.0, Deutsch, 1180 × 820): Das Schild am Weg zeigt „10 Gegner · 1 Schamanen“. Erwartung: „1 Schamane“ (Einzahl bei 1, wie `name`/`plural` in `config.js`). Der gestrichelte Kreis der schwächsten Stelle deckt das Ende des Schilds. Vorschlag: Zahl 1 → `name`, Schild über oder neben den Kreis setzen.
+- [ ] [NORMAL] (QA-Spaß, 2026-12-08) **Neue Karte Rabenhöhe (v0.52.0): Note 7/10.** Kurz gespielt (Nacht 1–3, Magierturm, 2 Bogentürme, Haus, Straßensperre, ohne weiteren Bau). Keine Konsolenfehler. Trägt: Die Heide hat ein eigenes Gesicht (sandgelb, rosa Hügel, Fluss mit Brücke); Schamane in Nacht 1 und „Schwächste Stelle · 340 LP gegen 16 Schaden/s“ sagen klar, was zu tun ist. Nicht geprüft: Nacht 4–7 und der Oger. Idee: Beim Bauen auf einem Hügel die größere Reichweite vorher als Kreis zeigen (falls noch nicht da), damit die Hügel eine echte Wahl werden.
 > **Feature-Entscheidungen des Gesellschafters (07.12., 23:15).** Volle Liste mit Kommentaren: `ENTSCHEIDUNGEN.md`. **Ja zur Probe NK 3.0:** „Graupass-Probe“, „Freier Bau“, „Gewachsenes Gelände“ und „Freie Mauern“ stehen alle auf **Ausbauen** – der Umbau der übrigen Karten ist freigegeben. **Alte Spielstände dürfen gelöscht werden („clean Start“):** Für NK 3.0 ist keine Migration alter Stände nötig; ein alter Stand startet sauber neu (Ausnahme von der Regel „Spielstände nicht brechen“, nur NK 3.0). In der Nacht 07./08.12. baut eine interaktive CEO-Session die Pakete A–C (Sperre beachten).
 
 - [ ] [SOFORT] (Gesellschafter über CEO, 2026-12-07 23:15) **Feature-Entscheidungen umsetzen** (Wortlaut in `ENTSCHEIDUNGEN.md`):
