@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.254.0 – 2026-12-08 · Probe „Tag“: Das Netz bringt die Farbe (Kohlental)
+- **Kein gelber Fleck mehr um das HQ:** Bei Tag hat die Wiese in deinem Netz genau ihre eigene, satte Farbe.
+- **Außerhalb des Netzes liegt ein heller Dunst.** Er macht die Wiese heller, nicht schmutzig. Baust du ein Depot, weicht der Dunst in einer halben Sekunde: Du siehst sofort, wie weit dein Netz reicht.
+- **Der Weg der Gegner sieht überall gleich aus**, im Netz und außerhalb. Du siehst die Gegner kommen.
+- **Kleine warme Lampen** am HQ und an den Depots statt eines großen Scheins.
+- **Keine grauen Halden mehr bei Tag.** Man hielt sie für Vorkommen.
+- **Flieger haben bei Tag eine dunkle Kontur und einen Schatten** auf der Wiese. Du erkennst sie auch über hellem Gras.
+- Häuser und Schuppen sind heller (Holz statt fast Schwarz). Ihre dunklen Fenster leuchten auf, wenn dein Netz sie erreicht.
+
 ## v0.253.0 – 2026-12-08 · Salzküste mit eigenem Gesicht
 - **Die Salzküste sieht nicht mehr aus wie das Kohlental:** Der Küstenweg läuft wie ein Hufeisen um eine große Lagune. Dein HQ steht auf der Nehrung nördlich der Lagune.
 - **Die Gegner landen an einem Steg im Nordosten.** Sie ziehen das Ostufer hinab, über den Südstrand um eine kleine Bucht mit Erz und das Westufer hinauf zum Ausgang neben deinem HQ.

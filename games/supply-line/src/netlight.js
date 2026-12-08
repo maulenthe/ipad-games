@@ -115,6 +115,11 @@ export function createNetLight() {
     d.fillStyle = tint(THEME.mask, 1);
     clearPath(d, map, px);
     d.globalCompositeOperation = 'source-over';
+    // ART Q1: by day the path keeps pathShare of the haze – the same inside and outside, so no dark spot in the net
+    if (biome.light.pathShare) {
+      d.fillStyle = tint(biome.light.dusk, biome.light.duskA * biome.light.pathShare);
+      clearPath(d, map, px);
+    }
     // ART B4.3: the cool tone takes the dusk shape (outside the light, path and gates spared like the dusk).
     if (biome.light.cool) {
       if (!cool || cool.width !== w || cool.height !== h) { cool = document.createElement('canvas'); cool.width = w; cool.height = h; }
@@ -303,7 +308,7 @@ export function createNetLight() {
     ctx.drawImage(glow, 0, 0, W, H);
     if (fIn > 1) { ctx.globalAlpha = fIn - 1; ctx.drawImage(glow, 0, 0, W, H); } // J1: a stronger lamp = the glow once more
     ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalCompositeOperation = light.pool?.blend ?? 'lighter'; // ART Q1: soft-light pools by day
     if (light.pool) ctx.drawImage(pools, 0, 0, W, H);
     if (light.cool) {
       // cool canvas holds the dusk alpha (duskA); scale it to the cool opacity

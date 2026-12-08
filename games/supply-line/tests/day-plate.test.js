@@ -42,3 +42,34 @@ test('fields and scenery have their own day look', () => {
   assert.equal(sceneryColours('day'), THEME.scenery.day);
   assert.equal(sceneryColours('coal'), THEME.scenery.I);
 });
+
+// ART Q1/Q2 (Art 08.12., 13:37): the net brings the colour – no glow spot, a light haze outside, no heaps.
+const mix = (a, b, t) => '#' + [16, 8, 0].map((s) => {
+  const x = (parseInt(a.slice(1), 16) >> s) & 255;
+  const y = (parseInt(b.slice(1), 16) >> s) & 255;
+  return Math.round(x + (y - x) * t).toString(16).padStart(2, '0');
+}).join('');
+
+test('day light: haze instead of dusk, no glow spot, small soft lamp pools, no heaps (ART Q1)', () => {
+  const D = biomeOf('day');
+  assert.equal(D.light.glowA, 0, 'no glow circle by day');
+  assert.ok(D.light.duskA <= 0.35, 'haze ≤ 0.35');
+  assert.ok(lum(D.light.dusk) > lum(D.ground), 'the haze lightens, never darkens');
+  const out = mix(D.ground, D.light.dusk, D.light.duskA);
+  const k = contrast(out, D.ground);
+  assert.ok(k >= 1.10 && k <= 1.20, `ground outside : inside ${k.toFixed(2)} in 1.10–1.20`);
+  assert.ok(D.light.duskA * (1 - D.light.pathShare) <= 0.15 + 1e-9, 'path outside ≤ 0.15 haze');
+  assert.ok(D.light.pool.alpha <= 0.12 && D.light.pool.blend === 'soft-light', 'lamp pool soft-light ≤ 0.12');
+  assert.ok(!D.feature, 'no heaps by day');
+});
+
+test('day contrast ladder (ART Q2)', () => {
+  const D = biomeOf('day');
+  assert.ok(contrast(D.ground, D.path) >= 3.5, 'ground : path ≥ 3.5');
+  assert.ok(contrast(THEME.enemies.runner.body, D.path) >= 2.5, 'runner : path ≥ 2.5');
+  assert.ok(contrast('#3a4049', D.ground) >= 4, 'socket : ground ≥ 4');
+  const s = contrast(THEME.scenery.day.body, D.ground);
+  assert.ok(s >= 1.8 && s <= 2.4, `scenery : ground ${s.toFixed(2)} in 1.8–2.4`);
+  assert.ok(s < contrast('#3a4049', D.ground), 'scenery weaker than any building');
+  assert.ok(contrast(D.air.outline, D.ground) >= 4 && D.air.outlineW >= 1.5, 'flyer contour reads on the meadow');
+});

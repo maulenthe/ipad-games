@@ -132,10 +132,11 @@ export function drawScenery(g, map, T, hidden) {
   g.lineWidth = C.outlineW;
   g.strokeStyle = L.line;
   g.lineJoin = 'round';
+  const Cw = L.windowDark ? { ...C, windowDark: L.windowDark } : C; // ART Q1: dark windows by day
   sceneryOf(map).forEach((p, i) => {
     if (hidden?.has(i)) return;
     const x = p.col * T, y = p.row * T;
-    piece[p.kind](g, x, y, T, L, C);
+    piece[p.kind](g, x, y, T, L, Cw);
   });
   g.restore();
 }

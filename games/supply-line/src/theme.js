@@ -70,13 +70,16 @@ const BIOMES = {
   // right. The net light stays a warm accent (lamp hue inside, a light cool shade outside). Provisional until ART.md
   // fixes the „Tag“ palette. grid: dark lines (the light grid vanishes on light ground).
   day: {
-    ground: '#a9b57c', patch: ['rgba(255,246,210,0.06)', 'rgba(70,84,40,0.045)'], patchAlpha: 1, path: '#54402b', pathEdge: '#6e5638',
+    ground: '#a9b57c', patch: ['rgba(255,246,210,0.04)', 'rgba(70,84,40,0.03)'], patchAlpha: 1, path: '#54402b', pathEdge: '#6e5638',
     terrain: { forest: ['#7f9a58', '#6a8a4a'], water: ['#5f9cb2', 'rgba(255,255,255,0.4)'] },
     patchSize: { rx: [0.3, 0.9], ry: [0.2, 0.6] },
-    feature: { kind: 'heaps', color: '#7a7464', coal: '#3a3a3f', share: 0.06, size: [0.8, 1.2], dot: 0.08, gap: 3, hqFree: 4,
-      max: 8, limit: { kohlental: 4 } },
-    light: { glow: '#ffc06a', glowA: 0.16, blend: 'color', dusk: '#3a4656', duskA: 0.14,
-      pool: { color: '#ffd59a', alpha: 0.10, depot: 0.8, hq: 1.8, hqAlpha: 0.12, hqCore: 0.7, hqCoreA: 0.75 } },
+    // ART Q2: no heaps by day (a grey disc without a symbol reads as a deposit). ART Q1 „Das Netz bringt die Farbe“:
+    // no glow (it turned into a mustard spot), a light haze outside instead of dusk (never darken by day), the path
+    // outside keeps half of it (pathShare: you see enemies coming), small soft-light lamp pools at HQ and depots.
+    light: { glow: '#ffc06a', glowA: 0, blend: 'color', dusk: '#d8dccb', duskA: 0.30, pathShare: 0.5,
+      pool: { color: '#ffe2a8', alpha: 0.10, depot: 0.6, hq: 1.2, blend: 'soft-light' } },
+    // ART Q2: flyers over the meadow – a dark contour and a ground shadow to the bottom right (tiles, opacity)
+    air: { outline: '#2a2f2c', outlineW: 1.5, shadow: [0.25, 0.25], shadowA: 0.30 },
     grid: '#2c3320', plate: '#8f9a66', // plate: raw site plate (ART I1) a step darker than the meadow, not lighter
     shadow: 'rgba(40,48,20,0.30)', smoke: '#6a6660', plan: BASE_PLAN,
   },
@@ -496,7 +499,9 @@ THEME.scenery = {
   II: { body: '#2b3135', roof: '#30353a', line: '#2a3036', light: '#e6f0ff' },
   III: { body: '#2d3237', roof: '#36312d', line: '#303845', light: '#ffc87a', snow: '#c9d3dc', snowA: 0.5 },  // Optik-Probe „helle Platte“: model pieces by day – mid-dark wood and slate on the meadow, a soft shadow
   // (shadow, offset `drop` tiles to the bottom right) instead of the night windows' dark.
-  day: { body: '#6a5a48', roof: '#4a4440', line: '#4a4232', light: '#ffd9a0', shadow: 'rgba(40,48,20,0.28)', drop: [0.06, 0.08] },
+  // ART Q3/Q1: body and roof of chapter I by day, lit windows #ffd36b, dark ones #4a4232 (not black on the meadow).
+  day: { body: '#85735a', roof: '#6a5a48', line: '#4a4232', light: '#ffd36b', windowDark: '#4a4232',
+    shadow: 'rgba(40,48,20,0.30)', drop: [0.08, 0.10] },
 };
 THEME.mask = '#000000'; // Netzlicht: ink that erases the dusk (destination-out)
 // ART I1/I3 (Art 05.12.): network nodes are stops on a line plan – a brass ring without a tile. Sizes in tiles

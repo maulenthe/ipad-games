@@ -968,6 +968,8 @@ function drawShape(ctx, type, x, y, s, b, time, aim) {
 
 // ART B3.5: heading of the air ship being drawn (1 = bow to the east, -1 = west); set by drawEnemies per ship.
 let shipDir = 1;
+// ART Q2: the day plate's flyer look (biome.air: contour and a ground shadow to the bottom right), set by drawEnemies.
+let dayAir = null;
 
 /**
  * ART E3.3 boss body (colossus, leviathan): heavy shadow, dark contour around a metal rim (copper / brass – only
@@ -1102,12 +1104,20 @@ export function drawEnemyShape(ctx, type, x, y, r, phase = 0, flash = 0, shadow 
     ctx.closePath(); ctx.fill(); ctx.stroke();
   } else if (type === 'flyer') {
     // flyer: propeller rhombus (ART.md) with a soft shadow below
-    if (shadow) {
+    const D = dayAir;
+    if (shadow && D) { // ART Q2: by day the shadow lies on the meadow to the bottom right, in the outline colour
+      const t = r / CONFIG.enemies.flyer.radius;
+      ctx.fillStyle = D.outline;
+      ctx.globalAlpha *= D.shadowA;
+      ctx.beginPath(); ctx.ellipse(x + D.shadow[0] * t, y + D.shadow[1] * t + r * 0.3, r * 0.9, r * 0.45, 0, 0, TAU); ctx.fill();
+      ctx.globalAlpha /= D.shadowA;
+    } else if (shadow) {
       ctx.fillStyle = THEME.shade;
       ctx.globalAlpha *= 0.3;
       ctx.beginPath(); ctx.ellipse(x, y + r * 1.4, r * 0.8, r * 0.25, 0, 0, TAU); ctx.fill();
       ctx.globalAlpha /= 0.3;
     }
+    if (D) { ctx.strokeStyle = D.outline; ctx.lineWidth = D.outlineW; }
     ctx.fillStyle = c.body;
     ctx.beginPath();
     ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r * 0.7); ctx.lineTo(x - r, y);
@@ -2940,8 +2950,10 @@ export function createRenderer(canvas) {
     }
     // QA 06.12. (Salzküste W12): armoured enemies (beetles, bosses) lie above the runners, so their armour reads;
     // the etched ring is the last layer over all enemies (the core of the acid probe).
+    dayAir = biomeOf(getMap(state.mapId).biome).air ?? null;
     drawEnemyPass(state, T, time, false);
     drawEnemyPass(state, T, time, true);
+    dayAir = null;
     { // „Säure frisst Panzer“ (CEO-Ja 07.12.)
       for (const e of state.enemies) {
         if (e.hp <= 0 || !(e.corrosion?.remaining > 0) || !CONFIG.enemies[e.type].armor) continue;
