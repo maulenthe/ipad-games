@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.248.0 – 2026-12-08 · Probe: Kohlental bei Tag
+- **Kohlental liegt jetzt im Tageslicht (Probe):** Heller, warmer Wiesenboden statt dunkler Nacht. Wald, Erzfelder und Kohlehalden heben sich klar ab. Der Pfad ist ein dunkler Erdweg, darauf sieht man jeden Gegner.
+- **Gebäude stehen auf dem Land:** Türme, Werkstätten und das HQ werfen weiche Schatten nach unten rechts. Die Häuser, Zäune und Loren der Szenerie sind bei Tag gut zu sehen, mit eigenem Schatten.
+- **Das Netzlicht bleibt:** Um HQ und Depots liegt ein warmer Schein. So siehst du weiter, wie weit dein Netz reicht.
+- Nur Kohlental. Alle anderen Karten bleiben bei Nacht, bis du eine Richtung wählst.
+
 ## v0.247.0 – 2026-12-08 · Das Land lebt im Netzlicht
 - **Die Platte ist nicht mehr leer:** Auf jeder Karte stehen kleine Modellbahn-Gruppen: Arbeiterhaus, Lattenzaun und Kohlelore im Kohlental, Fischerhütte, Trockenmauer und Boot an der Küste und im Gebirge, Hütte mit Schneedach, Holzstapel und Zaun im Schnee. Höchstens 8 Gruppen je Karte, immer mit Abstand zum Pfad.
 - **Dein Netz bringt das Licht:** Außerhalb des Netzes sind die Fenster dunkel. Wächst dein Netz über ein Haus, geht sein Fenster an, eins nach dem anderen von innen nach außen. Kappt ein Saboteur dein Depot, gehen die Fenster wieder aus.

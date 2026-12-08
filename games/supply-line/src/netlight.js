@@ -241,7 +241,7 @@ export function createNetLight() {
       if (!any) { ctx.restore(); return; }
       ctx.clip();
     }
-    ctx.strokeStyle = tint(G.color, a);
+    ctx.strokeStyle = tint(biomeOf(map.biome).grid ?? G.color, a);
     ctx.lineWidth = 1;
     ctx.stroke(gridPath(map, T));
     ctx.restore();

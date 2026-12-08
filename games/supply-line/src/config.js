@@ -12,7 +12,7 @@ import { longer } from './latewaves.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.247.0',
+  version: '0.248.0',
 };
 
 export const CONFIG = {
@@ -1407,6 +1407,8 @@ export const CONFIG = {
   // path: main route (waypoints in tile coordinates through tile centres, ends off-map).
   // branches: further routes; each ends on a waypoint of the main path (the junction).
   // where: places for the context tips. camera: start view (tile). The tutorial runs on tutorialMap.
+  // Optik-Probe „helle Platte“ (CEO 08.12.): maps drawn with the day palette (THEME.biomes.day). Empty list = all at night.
+  dayPlate: ['kohlental'],
   defaultMap: 'kohlental',
   tutorialMap: 'kohlental',
   maps: {

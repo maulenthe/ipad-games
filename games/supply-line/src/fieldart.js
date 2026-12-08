@@ -9,6 +9,7 @@ const FIELDS = new Set(['forest', 'ore', 'coal', 'oil', 'copper']);
 /** Forest look of a biome: 'leaf' (chapter I), 'pine' (chapter II), null (winter keeps the pines of B3.1). */
 export function forestLook(biomeName) {
   if (biomeName === 'winter') return null;
+  if (biomeName === 'day') return THEME.fieldArt.day.forest; // Optik-Probe „helle Platte“
   return biomeName === 'coast' || biomeName === 'mountain' ? THEME.fieldArt.forest.coast : THEME.fieldArt.forest.coal;
 }
 
@@ -16,7 +17,12 @@ export function forestLook(biomeName) {
 export function fieldSurface(kind, biomeName, fallback) {
   const F = THEME.fieldArt;
   if (kind === 'forest') return forestLook(biomeName)?.ground ?? fallback;
-  return F[kind]?.ground ?? fallback;
+  return partsOf(kind, biomeName)?.ground ?? fallback;
+}
+
+/** B5.3 values of a field kind in a biome (the day plate has its own, CONFIG.dayPlate). */
+export function partsOf(kind, biomeName) {
+  return (biomeName === 'day' && THEME.fieldArt.day[kind]) || THEME.fieldArt[kind];
 }
 
 /**
@@ -150,8 +156,8 @@ function crownPath(g, x, y, s, kind) {
  * B5.3: ore and copper as scree, coal as glossy lumps, oil as two puddles – at most 5 parts per tile, all darker than
  * L* 45 except the small fleck and gloss. Part list from groundParts (tested); winter adds a snow rim on the stones.
  */
-export function drawGroundParts(g, kind, col, row, T, winter) {
-  const P = THEME.fieldArt[kind];
+export function drawGroundParts(g, kind, col, row, T, winter, biomeName = null) {
+  const P = partsOf(kind, biomeName);
   if (!P) return;
   for (const p of groundParts(kind, col, row)) {
     const x = p.x * T;

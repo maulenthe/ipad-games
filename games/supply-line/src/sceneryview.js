@@ -11,6 +11,11 @@ const S = CONFIG.scenery;
 const TAU = Math.PI * 2;
 
 /** Chapter look of a biome: I (coal), II (coast, mountain), III (winter). */
+/** Colours of the pieces: the chapter look, the day plate its own (CONFIG.dayPlate). */
+export function sceneryColours(biome) {
+  return (biome === 'day' && THEME.scenery.day) || THEME.scenery[sceneryLook(biome)];
+}
+
 export function sceneryLook(biome) {
   return biome === 'winter' ? 'III' : biome === 'coast' || biome === 'mountain' ? 'II' : 'I';
 }
@@ -114,10 +119,16 @@ function coveredBy(p, buildings) {
 
 /** The piece bodies (terrain cache, world px). hidden = Set of piece indices under a building. */
 export function drawScenery(g, map, T, hidden) {
-  const look = sceneryLook(map.biome);
   const C = THEME.scenery;
-  const L = C[look];
+  const L = sceneryColours(map.biome);
   g.save();
+  if (L.shadow) { // day plate: the same pieces once in the shadow colour, offset to the bottom right
+    const sh = { body: L.shadow, roof: L.shadow, line: L.shadow };
+    g.strokeStyle = sh.line;
+    g.translate(L.drop[0] * T, L.drop[1] * T);
+    sceneryOf(map).forEach((p, i) => { if (!hidden?.has(i)) piece[p.kind](g, p.col * T, p.row * T, T, sh, { ...C, windowDark: L.shadow }); });
+    g.translate(-L.drop[0] * T, -L.drop[1] * T);
+  }
   g.lineWidth = C.outlineW;
   g.strokeStyle = L.line;
   g.lineJoin = 'round';
@@ -224,7 +235,7 @@ export function createWindows() {
     if (mapId !== map.id) { on.clear(); mapId = map.id; }
     const pieces = sceneryOf(map);
     const C = THEME.scenery;
-    const col = C[sceneryLook(map.biome)].light;
+    const col = sceneryColours(map.biome).light;
     const fresh = [];
     pieces.forEach((p, i) => {
       if (!p.window || hidden?.has(i)) return;

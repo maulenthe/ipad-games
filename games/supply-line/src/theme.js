@@ -65,6 +65,21 @@ const BIOMES = {
     shadow: 'rgba(0,0,0,0.40)', smoke: '#dfe6ee',
     plan: { ground: '#3a4350', forest: '#3a4f50', field: '#4a525e', water: '#5a7086' },
   },
+  // Optik-Probe „helle Platte“ (CEO 08.12., only the maps in CONFIG.dayPlate): chapter I by day – a warm meadow, an
+  // earth path (contrast ground : path ≥ 3:1, tested), dark pieces read on light ground, soft shadows to the bottom
+  // right. The net light stays a warm accent (lamp hue inside, a light cool shade outside). Provisional until ART.md
+  // fixes the „Tag“ palette. grid: dark lines (the light grid vanishes on light ground).
+  day: {
+    ground: '#a9b57c', patch: ['rgba(255,246,210,0.06)', 'rgba(70,84,40,0.045)'], patchAlpha: 1, path: '#54402b', pathEdge: '#6e5638',
+    terrain: { forest: ['#7f9a58', '#6a8a4a'], water: ['#5f9cb2', 'rgba(255,255,255,0.4)'] },
+    patchSize: { rx: [0.3, 0.9], ry: [0.2, 0.6] },
+    feature: { kind: 'heaps', color: '#7a7464', coal: '#3a3a3f', share: 0.06, size: [0.8, 1.2], dot: 0.08, gap: 3, hqFree: 4,
+      max: 8, limit: { kohlental: 4 } },
+    light: { glow: '#ffc06a', glowA: 0.16, blend: 'color', dusk: '#3a4656', duskA: 0.14,
+      pool: { color: '#ffd59a', alpha: 0.10, depot: 0.8, hq: 1.8, hqAlpha: 0.12, hqCore: 0.7, hqCoreA: 0.75 } },
+    grid: '#2c3320', plate: '#8f9a66', // plate: raw site plate (ART I1) a step darker than the meadow, not lighter
+    shadow: 'rgba(40,48,20,0.30)', smoke: '#6a6660', plan: BASE_PLAN,
+  },
 };
 
 // ART B3.1/B3.2 (winter details, drawn by winterview.js). Sizes in tiles, line widths in px at zoom 1.
@@ -121,6 +136,14 @@ const FIELD_ART = {
     fleckDia: 0.05 },
   coal: { ground: '#1e2022', lump: '#141619', gloss: '#8a8f98', glossA: 0.6, glossPx: 1.5, dia: [0.12, 0.18], n: [4, 5] },
   oil: { ground: '#191b1c', pool: '#0e0f10', gloss: '#5a6a7a', glossA: 0.4, size: [0.3, 0.16], n: 2 },
+};
+// Optik-Probe „helle Platte“: the same parts by day (biome `day`) – wood deep green, scree and coal clearly apart.
+FIELD_ART.day = {
+  forest: { ...FIELD_ART.forest.coal, ground: '#6f8c4c', crown: '#4f7438', light: '#6e9a4c' },
+  ore: { ...FIELD_ART.ore, ground: '#b3a184', stone: '#8a7a62', rim: '#d6c6a6' },
+  copper: { ...FIELD_ART.copper, ground: '#b39c84', stone: '#8a6e5a', rim: '#d6bca6' },
+  coal: { ...FIELD_ART.coal, ground: '#6c6a66', lump: '#2a2a2e', gloss: '#c9ced6' },
+  oil: { ...FIELD_ART.oil, ground: '#8c8a80', pool: '#24252a', gloss: '#8a9aaa' },
 };
 
 // ART B5.4 the model board: a dark table outside the map, a wooden edge with brass, corner brackets, a chapter plate.
@@ -471,7 +494,9 @@ THEME.scenery = {
   outlineW: 1.5, windowDark: '#2a2f2c', windowA: 0.9, glowA: 0.10,
   I: { body: '#2c2f2a', roof: '#35302b', line: '#2f3a33', light: '#ffd9a0' },
   II: { body: '#2b3135', roof: '#30353a', line: '#2a3036', light: '#e6f0ff' },
-  III: { body: '#2d3237', roof: '#36312d', line: '#303845', light: '#ffc87a', snow: '#c9d3dc', snowA: 0.5 },
+  III: { body: '#2d3237', roof: '#36312d', line: '#303845', light: '#ffc87a', snow: '#c9d3dc', snowA: 0.5 },  // Optik-Probe „helle Platte“: model pieces by day – mid-dark wood and slate on the meadow, a soft shadow
+  // (shadow, offset `drop` tiles to the bottom right) instead of the night windows' dark.
+  day: { body: '#6a5a48', roof: '#4a4440', line: '#4a4232', light: '#ffd9a0', shadow: 'rgba(40,48,20,0.28)', drop: [0.06, 0.08] },
 };
 THEME.mask = '#000000'; // Netzlicht: ink that erases the dusk (destination-out)
 // ART I1/I3 (Art 05.12.): network nodes are stops on a line plan – a brass ring without a tile. Sizes in tiles

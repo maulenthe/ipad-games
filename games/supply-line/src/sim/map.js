@@ -112,7 +112,7 @@ function buildMap(def) {
   return {
     id: def.id,
     name: def.name,
-    biome: def.biome ?? 'coal',
+    biome: CONFIG.dayPlate?.includes(def.id) ? 'day' : def.biome ?? 'coal', // view only: the day plate probe
     slopes: def.slopes ?? [],
     quays: def.quays ?? [], // ART B2: water rects whose land edges are a quay wall (coast), not a beach
     cols,

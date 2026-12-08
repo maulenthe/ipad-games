@@ -183,6 +183,8 @@ Befund: Mauritz (07.12.): „Ich finde es noch sehr hässlich. Auch das Aufbauen
 | Gefahr | Signalrot | `#e5604f` |
 | Panels | `#161b18` @ 0.94, Rand `#2c342f` | |
 
+**Probe „Tag“ (SL-Lead, v0.248.0, vorläufig – der Art-Director legt die Werte fest):** nur Karten in `CONFIG.dayPlate` (heute Kohlental), Biom `day` in `theme.js`. Boden Wiese `#a9b57c`, Pfad Erde `#54402b` (Rand `#6e5638`, Kontrast Boden : Pfad 4,5 : 1), Wald `#6f8c4c`, Erz `#b3a184`, Kohle `#6c6a66`, Raster dunkel `#2c3320`, Netzlicht `#ffc06a` @ 0,16 (blend `color`), außen `#3a4656` @ 0,14, Szenerie `#6a5a48` mit Schatten (0,06 | 0,08 Felder). Offen: Flieger über der Wiese (Kontrast 1,1 : 1, nur Umriss und Schatten). Bilder: `node tests/shot-day.mjs`.
+
 Güterfarben: Holz `#8b5e3c`, Bolzen `#d9b98a`, Erz `#8d8f96`, Kohle `#3a3a3f`, Eisen `#b8bcc4`, Granaten `#5b6068`,
 Öl `#1e1e22` (heller Rand), Brandöl `#f08a3c`, Kupfer `#c8743c`, Spulen `#e0a06a`.
 

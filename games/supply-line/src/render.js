@@ -1570,7 +1570,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
         continue;
       }
       if (kind === 'forest') continue; // ART B5.2: one canopy for the whole map after this loop (fieldart.js)
-      if (THEME.fieldArt[kind]) { drawGroundParts(g, kind, col, r, T, winter); continue; } // ART B5.3
+      if (THEME.fieldArt[kind]) { drawGroundParts(g, kind, col, r, T, winter, map.biome); continue; } // ART B5.3
     }
   }
 
@@ -1590,7 +1590,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
   drawScenery(g, map, T, hidden); // ART P3: model scenery on free ground (pieces under a building left out)
 
   // Blueprint grid – ART B4.4: quiet outside the network; netlight.js raises it inside the light and while building.
-  g.strokeStyle = tint(THEME.gridLight.color, THEME.gridLight.out);
+  g.strokeStyle = tint(biome.grid ?? THEME.gridLight.color, THEME.gridLight.out);
   g.lineWidth = 1;
   g.beginPath();
   for (let col = 0; col <= map.cols; col++) { g.moveTo(col * T, 0); g.lineTo(col * T, H); }
@@ -3415,7 +3415,7 @@ export function createRenderer(canvas) {
     labelQ.length = 0;
     socketLamp = biomeOf(map.biome).light.glow;
     chainMap = state.mapId;
-    plateFill = liftL(biomeOf(map.biome).ground, THEME.role.raw.lift);
+    plateFill = biomeOf(map.biome).plate ?? liftL(biomeOf(map.biome).ground, THEME.role.raw.lift);
     smokeCol = biomeOf(map.biome).smoke;
     const now = view.now ?? 0;
     const dt = Math.min(0.1, Math.max(0, now - lastNow));
