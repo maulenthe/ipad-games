@@ -1001,8 +1001,11 @@ export function createUI(root, handlers) {
   const toolHow = el('span', {}, t('Tippe auf ein grünes Feld, dann baue mit ✓. Ein Finger verschiebt die Karte.'));
   // QA 2026-12-01: ammo balance of the chosen building (sim/supply.js) – made vs. needed in a fight, as bars.
   const toolBal = el('div', { class: 'tool-bal hidden' });
-  const toolInfo = el('div', { class: 'tool-info hidden' }, toolName, toolBal, toolHow);
+  // Kettenplan mit einem Tipp (Gesellschafter 07.12.): a tower without its chain shows what is missing and builds it.
+  const toolPlan = el('div', { class: 'tool-plan hidden' });
+  const toolInfo = el('div', { class: 'tool-info hidden' }, toolName, toolBal, toolPlan, toolHow);
   root.append(toolInfo);
+  let lastPlanKey = '';
   let fitTool = null; // QA 2026-12-02: tool of the last fit check, and the rect of its whole hint (setToolFit)
   let fitRect = null;
   // QA 2026-12-01: the wave preview starts right of the build tabs, the build hint stays inside their span.
@@ -3342,6 +3345,31 @@ export function createUI(root, handlers) {
         toolInfo.classList.remove('hidden');
         layoutBottom();
       } else toolInfo.classList.add('hidden');
+    },
+    /**
+     * Kettenplan (main.js chainPlanView): { types, count, steps, cost, gold, reason, good } or null. One row: the
+     * missing buildings as icons, the price and „Kette bauen“; or the reason the chain cannot be planned.
+     */
+    setChainPlan(v) {
+      const key = v ? JSON.stringify([v.types, v.count, v.cost, v.reason, v.gold >= v.cost]) : '';
+      if (key === lastPlanKey) return;
+      lastPlanKey = key;
+      if (!v) { toolPlan.classList.add('hidden'); toolPlan.replaceChildren(); return; }
+      const good = CONFIG.goods[v.good]?.name ?? '';
+      const head = el('span', { class: 'plan-head' }, goodIcon(v.good, 16), t('Kettenplan für {good}', { good }));
+      const icons = el('span', { class: 'plan-icons' }, ...v.types.map((type) => el('i', {}, iconCanvas(type, 22), v.count[type] > 1 ? el('small', {}, `×${v.count[type]}`) : '')));
+      if (v.reason && !v.steps) {
+        toolPlan.replaceChildren(head, el('small', { class: 'plan-why' }, v.reason));
+      } else {
+        const can = !v.reason && v.gold >= v.cost;
+        const btn = el('button', { class: `btn plan-go${can ? '' : ' off'}`, onclick: () => handlers.onChainPlan?.() },
+          v.reason ? t('Geht noch nicht') : can ? t('Kette bauen ✓') : t('Noch {n} Gold', { n: v.cost - v.gold }));
+        toolPlan.replaceChildren(head, el('span', { class: 'plan-row' }, icons,
+          el('b', {}, t('{n} Bauten · {cost} Gold', { n: v.steps, cost: v.cost })), btn),
+        v.reason ? el('small', { class: 'plan-why' }, v.reason) : '');
+      }
+      toolPlan.classList.remove('hidden');
+      layoutBottom();
     },
     /**
      * items: [{ type, count, byRoute }] or null to hide. piers: short pier names (maps with several routes)

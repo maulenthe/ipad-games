@@ -192,6 +192,7 @@ export const EN = {
     dryWarning: { one: { crossbow: 'One crossbow', mortar: 'One mortar', flamer: 'One flamethrower', tesla: 'One tesla coil' } },
     breach: { plural: { crossbow: 'crossbows', mortar: 'mortars', flamer: 'flamethrowers', tesla: 'tesla coils' },
       slowFix: 'Build a depot near the empty towers.' },
+    chainPlan: { noField: 'No free field for this chain', tooFar: 'The nearest field is too far away – build depots towards it first' },
     front: { dative: { crossbow: 'crossbows', mortar: 'mortars', flamer: 'flamethrowers', tesla: 'tesla coils' } },
     missingLink: { terrain: { forest: 'a forest tile', ore: 'an ore tile', coal: 'a coal tile', oil: 'an oil tile', copper: 'a copper tile' },
       emptyFields: { forest: 'The forests at your network are empty.', ore: 'The ore fields at your network are empty.',
@@ -1341,6 +1342,13 @@ export const EN = {
     'Dein Gold hätte die Welle gehalten: {note}.': 'Your gold would have held the wave: {note}.',
     // QA 08.12. (Vorposten W12): armour as the cause in preview and defeat (sim/breach.js armorCause).
     '{good} prallen ab': '{good} bounce off',
+    // Kettenplan mit einem Tipp (07.12.)
+    'Kettenplan für {good}': 'Chain plan for {good}',
+    'Geht noch nicht': 'Not yet',
+    'Kette bauen ✓': 'Build chain ✓',
+    'Noch {n} Gold': '{n} gold short',
+    '{n} Bauten · {cost} Gold': '{n} buildings · {cost} gold',
+    'Kette gebaut: Jetzt den Turm setzen.': 'Chain built: now place the tower.',
     // QA 08.12. (Hafenfestung W18): the storm as cause in preview and defeat
     'Sturm {gate}': 'Storm: {gate}',
     'Sturm am {gate}: {n} {enemies}': 'Storm on the {gate}: {n} {enemies}',

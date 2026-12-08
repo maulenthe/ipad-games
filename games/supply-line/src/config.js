@@ -12,7 +12,7 @@ import { longer } from './latewaves.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.244.0',
+  version: '0.245.0',
 };
 
 export const CONFIG = {
@@ -213,6 +213,9 @@ export const CONFIG = {
   // POLISH 2 „Schilder“ (QA 04.–06.12.): a map label moves at most maxMove px (dx + dy) off a card or another label, else it is left out; an edge
   // sign over live enemies (foePad px around it) is see-through (style.css .gate-sign.thin).
   signFit: { gap: 6, maxMove: 140, foePad: 6 },
+  // Kettenplan mit einem Tipp (Gesellschafter 07.12., sim/chainplan.js): at most maxSteps buildings per plan, at most
+  // maxDepots depots to reach one field; the texts when the plan cannot be made.
+  chainPlan: { maxSteps: 12, maxDepots: 10, tries: 12, noField: 'Kein freies Feld für diese Kette', tooFar: 'Das nächste Feld liegt zu weit weg – baue zuerst Depots dorthin' },
   // QA-Spaß 08.12. (Probe „Sturm auf ein Tor“): the red pill „36 ▶“ at a stormed gate in the build phase (render.js):
   // size in tiles (at least minPx screen px), inset in tiles from the gate into the map, pulse in rad/s.
   stormMark: { size: 0.5, minPx: 16, inset: 2.6, pulse: 3 },

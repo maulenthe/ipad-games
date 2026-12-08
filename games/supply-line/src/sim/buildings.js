@@ -93,9 +93,9 @@ export function buildingAt(state, col, row) {
 
 /**
  * Placement check without gold (used for highlighting valid tiles).
- * Returns { ok: true } or { ok: false, reason }.
+ * Returns { ok: true } or { ok: false, reason }. net false: a tile outside the network counts as free (Kettenplan).
  */
-export function checkPlacement(state, type, col, row) {
+export function checkPlacement(state, type, col, row, net = true) {
   const d = def(type);
   if (!d || d.fixed || offMap(state, type, d)) return { ok: false, reason: t('Unbekanntes Gebäude') };
   const stage = learnBlock(state, type);
@@ -115,7 +115,7 @@ export function checkPlacement(state, type, col, row) {
   } else if (ter !== TERRAIN.ground && !terrainUnused(state, TERRAIN_NAMES[ter])) {
     return { ok: false, reason: t('Rohstofffeld ({terrain}). Baue hier nur das passende Rohstoffgebäude.', { terrain: terrainLabel(TERRAIN_NAMES[ter]) }) };
   }
-  if (!getNetwork(state).covered(col, row)) {
+  if (net && !getNetwork(state).covered(col, row)) {
     return { ok: false, reason: t('Außerhalb des Netzes. Baue zuerst ein Depot in der Nähe.') };
   }
   return { ok: true };

@@ -1,0 +1,128 @@
+// Kettenplan mit einem Tipp (Gesellschafter 07.12.: „Kette C nie gebaut, F zu kompliziert“): the buildings a tower
+// still misses for its ammo, placed for the player – one tap shows them as ghosts, a second builds them all.
+// Pure: plans on a copy of the state, never changes the real one.
+import { CONFIG } from '../config.js';
+import { def, centerOf, getNetwork, netRadius, depotStats } from './network.js';
+import { checkPlacement, isUnlocked } from './buildings.js';
+import { learnBlock } from './learn.js';
+import { t } from '../i18n.js';
+import { missingLink } from './supply.js';
+import { applyAction } from './actions.js';
+import { getMap, supplyClear, riverOn } from './map.js';
+import { fieldIndexAt } from './reserves.js';
+
+const RICH = 1e9; // gold of the planning copy – the plan never fails for gold, the price is the gold it used
+
+/** Free tiles for `type` (network ignored), with the distance to the network: 0 = inside, else tiles to cover. */
+function spots(s, type) {
+  const map = getMap(s.mapId);
+  const net = getNetwork(s);
+  const nodes = s.buildings.filter((b) => depotStats(b) && net.online(b)).map((b) => ({ c: centerOf(b), r: netRadius(s, b) }));
+  const hq = s.buildings.find((b) => def(b.type).fixed);
+  const home = hq ? centerOf(hq) : { x: map.cols / 2, y: map.rows / 2 };
+  const out = [];
+  for (let row = 0; row < map.rows; row++) {
+    for (let col = 0; col < map.cols; col++) {
+      if (!checkPlacement(s, type, col, row, false).ok) continue;
+      // SL-055: never a worked-out field
+      const fi = s.reserves ? fieldIndexAt(map, col, row) : -1;
+      if (fi >= 0 && s.reserves[fi] != null && s.reserves[fi] <= 0) continue;
+      const x = col + 0.5;
+      const y = row + 0.5;
+      const gap = net.covered(col, row) ? 0 : Math.min(...nodes.map((n) => Math.hypot(n.c.x - x, n.c.y - y) - n.r));
+      out.push({ col, row, gap, home: Math.hypot(home.x - x, home.y - y) });
+    }
+  }
+  return out;
+}
+
+/**
+ * Adds depots on the copy until tile (col, row) lies in the network: the shortest chain of new depots (breadth-first
+ * over free depot tiles, each within a depot radius of the last and not across water – Rostfluss goes over the
+ * bridge). false when that takes more than maxDepots.
+ */
+function bridge(s, col, row, steps) {
+  const net = getNetwork(s);
+  if (net.covered(col, row)) return true;
+  const map = getMap(s.mapId);
+  const clear = riverOn(map, s) ? (a, b) => supplyClear(map, a.x, a.y, b.x, b.y, s) : () => true;
+  const R = netRadius(s, { type: 'depot' });
+  const goal = { x: col + 0.5, y: row + 0.5 };
+  const free = new Map();
+  for (const sp of spots(s, 'depot')) free.set(sp.row * map.cols + sp.col, sp);
+  const at = (sp) => ({ x: sp.col + 0.5, y: sp.row + 0.5 });
+  let frontier = [...free.values()].filter((sp) => sp.gap === 0);
+  const from = new Map(frontier.map((sp) => [sp, null]));
+  const r = Math.floor(R);
+  for (let depth = 1; depth <= CONFIG.chainPlan.maxDepots && frontier.length; depth++) {
+    const done = frontier.find((sp) => Math.hypot(sp.col + 0.5 - goal.x, sp.row + 0.5 - goal.y) <= R && clear(at(sp), goal));
+    if (done) {
+      const path = [];
+      for (let sp = done; sp; sp = from.get(sp)) path.unshift(sp);
+      return path.every((sp) => add(s, 'depot', sp.col, sp.row, steps)) && getNetwork(s).covered(col, row);
+    }
+    const next = [];
+    for (const sp of frontier) {
+      for (let dr = -r; dr <= r; dr++) {
+        for (let dc = -r; dc <= r; dc++) {
+          const o = free.get((sp.row + dr) * map.cols + sp.col + dc);
+          if (!o || from.has(o) || sp.col + dc < 0 || sp.col + dc >= map.cols || Math.hypot(dc, dr) > R || !clear(at(sp), at(o))) continue;
+          from.set(o, sp);
+          next.push(o);
+        }
+      }
+    }
+    frontier = next;
+  }
+  return false;
+}
+
+function add(s, type, col, row, steps) {
+  if (!applyAction(s, { type: 'build', building: type, col, row }).ok) return false;
+  steps.push({ type, col, row });
+  return true;
+}
+
+/**
+ * The plan for tower `tower` in `state`: { good, steps: [{ type, col, row }], cost, reason } – steps in build order
+ * (depots before the building they reach), cost in gold. reason: why the chain cannot be planned (research missing,
+ * no free field), then steps holds what could be planned. null when the chain stands (nothing missing).
+ */
+export function chainPlan(state, tower) {
+  const good = def(tower)?.tower?.ammo;
+  if (!good || !missingLink(state, good)) return null;
+  const P = CONFIG.chainPlan;
+  const steps = [];
+  let reason = null;
+  let s = JSON.parse(JSON.stringify(state));
+  s.gold = RICH;
+  for (let i = 0; i < P.maxSteps; i++) {
+    const link = missingLink(s, good);
+    if (!link) break;
+    if (link.offline) {
+      // the maker stands outside the network: depots to it
+      const b = s.buildings.find((x) => x.type === link.maker && x.status !== 'depleted');
+      if (!b || !bridge(s, b.col, b.row, steps)) { reason = P.tooFar; break; }
+      continue;
+    }
+    // research or a lesson card not yet open: the plan stops with the same words as a build would
+    const stage = learnBlock(s, link.maker);
+    if (stage) { reason = stage.locked; break; }
+    if (!isUnlocked(s, link.maker)) { reason = t('Erforsche zuerst „{name}“', { name: CONFIG.tech.nodes[def(link.maker).tech]?.name ?? '' }); break; }
+    const list = spots(s, link.maker);
+    if (!list.length) { reason = P.noField; break; }
+    // inside the network first (nearest the HQ), else the field the fewest depots reach. A river may block the
+    // nearest field (Rostfluss): the next fields are tried on copies until the depots reach one.
+    list.sort((a, b) => a.gap - b.gap || a.home - b.home);
+    let hit = null;
+    for (const sp of list.slice(0, P.tries)) {
+      const c = JSON.parse(JSON.stringify(s));
+      const more = [];
+      if (bridge(c, sp.col, sp.row, more) && add(c, link.maker, sp.col, sp.row, more)) { hit = { c, more }; break; }
+    }
+    if (!hit) { reason = P.tooFar; break; }
+    s = hit.c;
+    steps.push(...hit.more);
+  }
+  return { good, steps, cost: RICH - s.gold, reason };
+}

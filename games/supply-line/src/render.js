@@ -2587,6 +2587,45 @@ export function createRenderer(canvas) {
     drawBadges();
   }
 
+  /**
+   * Kettenplan mit einem Tipp (sim/chainplan.js): the buildings the chosen tower still misses, as pale ghosts with a
+   * dashed brass frame and their build order; a planned depot shows its network ring.
+   */
+  function drawPlan(state, steps, T, time, now) {
+    if (!steps?.length) return;
+    const pulse = 0.5 + 0.5 * Math.sin(now * 3);
+    ctx.save();
+    ctx.font = `800 ${Math.round(T * 0.3)}px ${THEME.font}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    steps.forEach((st, i) => {
+      const s = def(st.type).size * T;
+      const x = st.col * T;
+      const y = st.row * T;
+      if (st.type === 'depot') {
+        ctx.strokeStyle = THEME.netRing;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 6]);
+        ctx.beginPath(); ctx.arc(x + s / 2, y + s / 2, netRadius(state, { type: 'depot' }) * T, 0, TAU); ctx.stroke();
+      }
+      ctx.globalAlpha = 0.45 + 0.15 * pulse;
+      drawBuildingShape(ctx, st.type, x, y, s, null, time, null);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = THEME.gold;
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([6, 5]);
+      ctx.beginPath(); ctx.roundRect(x + 1.5, y + 1.5, s - 3, s - 3, THEME.radius); ctx.stroke();
+      ctx.setLineDash([]);
+      const bx = x + s - T * 0.08;
+      const by = y + T * 0.08;
+      ctx.fillStyle = THEME.gold;
+      ctx.beginPath(); ctx.arc(bx, by, T * 0.22, 0, TAU); ctx.fill();
+      ctx.fillStyle = THEME.ink;
+      ctx.fillText(String(i + 1), bx, by + 1);
+    });
+    ctx.restore();
+  }
+
   /** Placement preview at the finger (SL-018): building silhouette, range, minimum range, network radius. */
   function drawGhost(g, T, time) {
     if (!g || g.off) return;
@@ -3364,6 +3403,7 @@ export function createRenderer(canvas) {
     drawNetGaps(view.gaps, T, now, !view.tool, cam, view.labelBox);
     drawSupplyRoute(view.supply, T, now);
     drawSuggestions(view.suggest, T, now, view.ghost);
+    drawPlan(state, view.plan, T, time, now);
     drawGhost(view.ghost, T, time);
     drawFront(state, view.front, T, now, map);
     if (L?.carts) probeLayer(L.carts); // layer 8: carts and trains on living ways (wayview.js) replace the plain carriers

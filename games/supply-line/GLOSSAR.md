@@ -97,6 +97,7 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | **Fabrik** | Factory | Gebäude, das Güter herstellt: Sägewerk, Bolzenwerkstatt, Erzmine, Zeche, Schmelze, Gießerei. | Produktionsgebäude |
 | **Rezept / Takt** | Recipe / Cycle | Rezept: Güter, die eine Fabrik je Durchgang nimmt und macht. Takt: Sekunden je Durchgang. Stehen im Fabrik-Panel unter „Details“. | Formel, Zyklus |
 | **Kette** | Chain | Fabriken, die nacheinander eine Munition herstellen. Kette A: Bolzen. Kette B: Granaten. Kette C: Brandöl. Kette D: Spulen. | Produktionskette (im Spieltext) |
+| **Kettenplan** | Chain plan | Die Gebäude, die einem gewählten Turm zu seiner Kette fehlen, als Geisterbild auf der Karte. „Kette bauen“ baut alle mit einem Tipp. | Bauplan, Blaupause |
 | **Erzmine** | Ore mine | Fabrik auf Erzader. Macht Erz. Kurzname: **Mine**. | Bergwerk |
 | **Zeche** | Colliery | Fabrik auf Kohleflöz. Macht Kohle. | Kohlemine |
 | **Schmelze** | Smelter | Fabrik. Macht aus 1 Erz + 1 Kohle 1 Eisen. | Hochofen, Hütte |

@@ -1339,6 +1339,19 @@ textarea {
 .tool-bal .need i { background: var(--copper); }
 .tool-bal .bal-track i.add { opacity: .5; border-radius: 0 4px 4px 0; }
 .tool-bal.short .need i { background: var(--danger); }
+/* Kettenplan mit einem Tipp (07.12.): the missing chain as icons, the price and one button (ghosts on the map). */
+.tool-plan { margin: 6px auto 2px; width: 340px; border-top: 1px solid var(--line); padding-top: 6px; }
+.tool-plan.hidden { display: none; }
+.tool-info .tool-plan span.plan-head { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text); margin: 0; }
+.tool-info .tool-plan span.plan-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; color: var(--text); }
+.tool-info .tool-plan span.plan-icons { display: flex; gap: 7px; margin: 0; }
+.tool-plan .plan-icons i { position: relative; display: inline-flex; }
+.tool-plan .plan-icons small { position: absolute; right: -4px; bottom: -4px; font-size: 10px; font-weight: 700; color: var(--text); }
+.tool-plan .plan-row b { font-size: 13px; white-space: nowrap; }
+.tool-info:has(.tool-plan:not(.hidden)) .bal-fix { display: none; } /* the plan names the whole chain with its depots */
+.tool-plan .plan-go { margin-left: auto; min-height: 44px; padding: 0 14px; pointer-events: auto; white-space: nowrap; }
+.tool-plan .plan-go.off { opacity: .55; }
+.tool-plan .plan-why { display: block; font-size: 12px; color: var(--warn); margin-top: 3px; }
 /* QA 2026-12-01: grey while no tower needs this ammo; the fix line names what closes the gap. */
 .tool-bal.idle .bal-head em { color: var(--muted); font-weight: 500; }
 .tool-bal.tight .bal-head em { color: var(--warn); }

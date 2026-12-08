@@ -16,6 +16,7 @@ import { offeredDepth } from './techview.js';
 import { applyAction, refundFor, abandonOffer } from './sim/actions.js';
 import { supplyOffers, defaultSupply, deliveryLine, deliveryWhat, deliveryName, deliveryPlan, worthText } from './sim/front.js';
 import { checkPlacement, buildingAt, kindOf, isUnlocked, isAvailable } from './sim/buildings.js';
+import { chainPlan } from './sim/chainplan.js';
 import { steerOf } from './sim/steer.js';
 import { steerAhead, steerTrialStart, steerTrialStep, steerTrialResult } from './sim/steertrial.js';
 import { getNetwork, def, depotStats, centerOf, netRadius, linkHit, linkMid } from './sim/network.js';
@@ -688,6 +689,7 @@ const ui = createUI(document.getElementById('ui'), {
     selectedId = null;
   },
   onToolCancel() { tool = null; ghost = null; },
+  onChainPlan: buildChainPlan,
   /** Picks a building to place (never toggles it off) – e.g. „Labor wählen“ in the research panel. */
   onPickTool(type) {
     if (tool !== type) this.onTool(type);
@@ -838,6 +840,38 @@ function build(col, row) {
   if (chained) nextGapDepot();
   else if (r.ok) gapFix = null;
   return r;
+}
+
+/**
+ * Kettenplan mit einem Tipp (Gesellschafter 07.12.): with a tower chosen whose ammo chain is not complete, the missing
+ * buildings stand as ghosts on the map (sim/chainplan.js); one tap on „Kette bauen“ builds them all. Planned again
+ * after every change of the network.
+ */
+let planMemo = { key: '', plan: null };
+function shownPlan() {
+  if (!tool || !def(tool).tower || isOver(state)) return null;
+  const key = `${tool}|${state.netRev}|${state.buildings.length}|${state.wave}|${state.mapId}`;
+  if (planMemo.key !== key || planMemo.of !== state) planMemo = { key, of: state, plan: chainPlan(state, tool) };
+  return planMemo.plan;
+}
+function chainPlanView() {
+  const p = shownPlan();
+  if (!p) return null;
+  const count = {};
+  for (const st of p.steps) count[st.type] = (count[st.type] ?? 0) + 1;
+  return { types: Object.keys(count), count, steps: p.steps.length, cost: p.cost, gold: state.gold, reason: p.reason, good: p.good };
+}
+function buildChainPlan() {
+  const p = shownPlan();
+  if (!p?.steps.length || p.reason) return;
+  if (state.gold < p.cost) { ui.showToast(t('Nicht genug Gold ({n} benötigt)', { n: p.cost })); return; }
+  for (const st of p.steps) {
+    const r = dispatch({ type: 'build', building: st.type, col: st.col, row: st.row });
+    if (!r.ok) return;
+    if (st.type === 'depot') applyAction(state, { type: 'setStore', id: r.id, on: true }); // as build(): a depot of the player stores
+  }
+  ghost = null;
+  ui.showToast(t('Kette gebaut: Jetzt den Turm setzen.'), 2400);
 }
 
 /** Is the finger over the open map (not over the build bar, a panel or a button)? */
@@ -2790,6 +2824,7 @@ function updateUI() {
   }
   convoySeen.set(state, cv);
   ui.setTool(tool, state.gold, unlockedSet(), availableCache, tool ? toolBalance(tool) : null, limitsView(), pricesOf(state));
+  ui.setChainPlan(chainPlanView());
   ui.setInfo(infoModel());
   revealSelection();
   const boss = updateBossBar();
@@ -3240,7 +3275,7 @@ const loop = createLoop({
       const now = performance.now() / 1000;
       frameNow = now;
       probeLayers.carts = waysDrawCarriers(state) ? drawCartsLayer : null;
-      renderer.draw(state, cam, { valid: validGrid, showNet: netShown, selectedId, tool, ghost, suggest, supply, breach: breachView(), breachPlate: !ui.isModalOpen(), front: front.shown, cover: cover.shown, dry: dryMarkView(now), gaps: netGaps(state), labelBox: gapLabelBox(), soon, signRoutes: entrySigned, avoid: labelAvoid, speed, weather: meta.weatherOn !== false, time: state.time, now, layers: probeLayers });
+      renderer.draw(state, cam, { valid: validGrid, showNet: netShown, selectedId, tool, ghost, plan: shownPlan()?.steps ?? null, suggest, supply, breach: breachView(), breachPlate: !ui.isModalOpen(), front: front.shown, cover: cover.shown, dry: dryMarkView(now), gaps: netGaps(state), labelBox: gapLabelBox(), soon, signRoutes: entrySigned, avoid: labelAvoid, speed, weather: meta.weatherOn !== false, time: state.time, now, layers: probeLayers });
     }
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },

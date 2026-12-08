@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.245.0 – 2026-12-08 · Kettenplan mit einem Tipp
+- **Eine neue Waffe ohne Suchen:** Wählst du einen Turm, dessen Kette noch fehlt (zum Beispiel den Mörser), stehen die fehlenden Gebäude als blasse Geister mit Nummern auf der Karte: Mine, Zeche, Schmelze, Gießerei und die Depots bis zu den Feldern.
+- **Ein Tipp baut alles:** Im Bau-Hinweis steht „Kettenplan für Granaten · 6 Bauten · 270 Gold“ und der Knopf „Kette bauen ✓“. Danach setzt du nur noch den Turm. Fehlt Gold, sagt der Knopf, wie viel. Fehlt Forschung, nennt der Plan sie.
+- **Auch über den Fluss:** Liegen die Felder hinter Wasser (Rostfluss), führt der Plan die Depots über die Brücke.
+
 ## v0.244.0 – 2026-12-08 · Sturm auf ein Tor: Die Vorschau sagt es, die Karte zeigt es
 - **Die kleine Vorschau nennt den Sturm:** Vor einem Sturm, der Leben kostet, steht in der zugeklappten Zeile rot „✗ Sturm Nordtor · −15 ♥“ statt „! Munition knapp“. Aufgeklappt steht zuerst „Sturm am Nordtor: 36 Schildträger“, die Nachschub-Ursache steht unter „Details“.
 - **Die Karte zeigt das bedrohte Tor:** In der Bauphase vor einem Sturm steht am Tor eine rote Zahl, zum Beispiel „36 ▶“. Du siehst die Front ohne die Vorschau aufzuklappen.
