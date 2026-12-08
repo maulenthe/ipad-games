@@ -12,7 +12,7 @@ import { longer } from './latewaves.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.240.0',
+  version: '0.241.0',
 };
 
 export const CONFIG = {
@@ -587,10 +587,11 @@ export const CONFIG = {
     },
     depot: {
       name: 'Depot', short: 'Depot', size: 1, cost: 40, category: 'logistik',
-      depot: { radius: 3, throughput: 4 },
+      // store (Gesellschafter 07.12., „Depots speichern“): units of each ammo good the depot keeps for its towers
+      depot: { radius: 3, throughput: 4, store: 12 },
       upgrades: [
-        { radius: 4, throughput: 8, cost: 50, tech: 'depot2' },
-        { radius: 5, throughput: 14, cost: 90, tech: 'depot3' },
+        { radius: 4, throughput: 8, store: 24, cost: 50, tech: 'depot2' },
+        { radius: 5, throughput: 14, store: 40, cost: 90, tech: 'depot3' },
       ],
       hint: 'Erweitert das Netz um 3 Felder',
     },
@@ -1007,6 +1008,10 @@ export const CONFIG = {
       loadLabel: 'Auslastung', loadWords: { ok: 'frei', busy: 'knapp', full: 'voll' },
       fullTip: { depot: 'Baue dieses Depot aus oder ein Depot daneben.', hq: 'Baue das HQ aus oder ein Depot daneben.', outpost: 'Baue den Vorposten aus oder ein Depot daneben.' },
       pathName: 'Netz', radiusLabel: 'Netzradius', radiusUnit: 'Felder', throughputLabel: 'Durchsatz', throughputUnit: 'Güter/s',
+      // Depot store (Gesellschafter 07.12.): numbers per ammo good, one sentence what the store does.
+      storeLabel: 'Lager', storeUnit: 'je Munition', storeNone: 'Kein Turm an diesem Depot. Das Lager bleibt leer.',
+      storeOn: 'Lager an', storeOff: 'Lager aus', storeOffTip: 'Das Lager nimmt nichts mehr an. Der Rest geht an die Türme.',
+      storeTip: 'Füllt sich in ruhiger Zeit. Versorgt die Türme an diesem Depot zuerst.',
     },
     // Clean-Pass 2026-12-03 (Art): factory panel – recipe as one picture row, amounts and time behind „Details“.
     factory: { details: { closed: 'Details: Rezept und Takt ▾', open: 'Details schließen ▴' }, recipeLabel: 'Rezept' },

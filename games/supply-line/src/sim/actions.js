@@ -146,6 +146,14 @@ function runAction(state, action) {
       b.prio = !!action.high;
       return { ok: true };
     }
+    case 'setStore': {
+      // Depot store on/off (Gesellschafter 07.12.): off – the depot takes no more goods, its stock still feeds towers.
+      const b = state.buildings.find((x) => x.id === action.id);
+      if (b?.type !== 'depot') return { ok: false, reason: t('Nur für Depots') };
+      b.storeOn = !!action.on;
+      state.netRev += 1;
+      return { ok: true };
+    }
     case 'lockLink':
       return lockLink(state, action.a, action.b, !!action.locked);
     case 'supply': {

@@ -55,6 +55,7 @@ export function makeBuilding(state, type, col, row) {
   if (d.depot) { b.level = 1; b.tokens = d.depot.throughput; b.sent = 0; b.load = 0; b.blocked = 0; }
   b.invested = d.cost; // gold spent incl. upgrades (for the refund)
   if (d.tower) { b.cooldown = 0; b.aim = -Math.PI / 2; b.shots = 0; b.target = CONFIG.targetModes[0]; b.prio = false; b.ammoDebt = 0; b.ups = [0, 0]; b.dealt = 0; b.dry = 0; }
+  if (type === 'depot') { b.store = {}; b.storeOn = false; } // depot store: ammo for the towers at it (logistics.js)
   if (type === 'hq') {
     b.store = {};
     for (const g of Object.keys(CONFIG.goods)) { b.store[g] = d.startStock?.[g] ?? 0; b.incoming[g] = 0; }

@@ -120,15 +120,63 @@ export function stepProduction(state, dt) {
   }
 }
 
-/** Amount of good g a building can hand out right now. */
+/** Amount of good g a building can hand out right now (HQ and depots from their store). */
 function available(b, g) {
-  if (b.type === 'hq') return b.store[g] ?? 0;
+  if (b.store) return b.store[g] ?? 0;
   return b.output[g] ?? 0;
 }
 
 function takeFrom(b, g, n = 1) {
-  if (b.type === 'hq') b.store[g] -= n;
+  if (b.store) b.store[g] -= n;
   else b.output[g] -= n;
+}
+
+/**
+ * Depot store (Gesellschafter 07.12., „Depots speichern“): a depot keeps ammo for the towers at it. It fills from the
+ * surplus of the works in quiet time and feeds its towers first in a wave. Units per good by stage (0 = no store).
+ * The player switches the store per depot (action setStore, b.storeOn); a depot built in the game starts with it on
+ * (main.js), the bare rule starts off – the bot tests of every map were measured without stores.
+ */
+export function depotCap(b) {
+  return b.type === 'depot' ? depotStats(b)?.store ?? 0 : 0;
+}
+
+const wantCache = new WeakMap(); // state -> { key, map: depot id -> [ammo goods of the towers at it] }
+
+/** Ammo goods depot b stores: the ammo of every tower whose home depot it is. */
+export function depotGoods(state, b) {
+  const net = getNetwork(state);
+  const key = `${state.netRev}|${state.buildings.length}`;
+  let c = wantCache.get(state);
+  if (!c || c.key !== key) {
+    c = { key, map: new Map() };
+    for (const t of state.buildings) {
+      const ammo = def(t.type).tower?.ammo;
+      const home = ammo && net.depotById.get(net.homeOf.get(t.id));
+      if (!home || home.type !== 'depot' || !home.storeOn) continue;
+      const list = c.map.get(home.id) ?? [];
+      if (!list.includes(ammo)) list.push(ammo);
+      c.map.set(home.id, list);
+    }
+    wantCache.set(state, c);
+  }
+  return c.map.get(b.id) ?? NONE;
+}
+const NONE = [];
+
+/** The depot with the emptiest store for good g that building b can reach, or null. */
+function storeFor(state, net, b, g) {
+  let best = null;
+  let least = Infinity;
+  for (const d of state.buildings) {
+    const cap = depotCap(d);
+    if (!cap || !net.depotById.has(d.id) || !depotGoods(state, d).includes(g)) continue;
+    const have = (d.store[g] ?? 0) + (d.incoming[g] ?? 0);
+    if (have >= cap || have >= least || !net.route(net.homeOf.get(b.id), d.id)) continue;
+    best = d;
+    least = have;
+  }
+  return best;
 }
 
 /**
@@ -234,8 +282,10 @@ function findSource(net, dst, g, list) {
   const dc = centerOf(dst);
   let best = null;
   let bestCost = Infinity;
+  const tower = kindOf(dst.type) === 'tower';
   for (const b of list) {
     if (b === dst || available(b, g) < 1) continue;
+    if (b.type === 'depot' && !tower) continue; // a depot store is ammo for towers, not stock for works and labs
     const route = net.route(net.homeOf.get(b.id), home);
     if (!route) continue;
     const c = centerOf(b);
@@ -277,7 +327,7 @@ function sourcesByGood(state, net) {
   const map = new Map();
   for (const b of state.buildings) {
     if (!net.online(b)) continue;
-    const bag = b.type === 'hq' ? b.store : b.output;
+    const bag = b.store ?? b.output;
     for (const g in bag) {
       if (bag[g] < 1) continue;
       let list = map.get(g);
@@ -334,9 +384,11 @@ export function dispatch(state) {
     if (!hq) continue;
     const capHq = hqCap(state, hq);
     for (const g in b.output) {
-      if (b.output[g] >= d.outCap * L.pushToHqAt && hq.store[g] + hq.incoming[g] < capHq) {
-        send(state, b, hq, g);
-      }
+      if (b.output[g] < d.outCap * L.pushToHqAt) continue;
+      // depot stores first, then the HQ – in a wave the carriers and the throughput belong to the towers
+      const depot = state.phase === 'wave' ? null : storeFor(state, net, b, g);
+      if (depot) send(state, b, depot, g);
+      else if (hq.store[g] + hq.incoming[g] < capHq) send(state, b, hq, g);
     }
   }
 }
@@ -363,6 +415,7 @@ export function stepCarriers(state, dt) {
         const n = k.n ?? 1;
         dst.incoming[k.good] = Math.max(0, (dst.incoming[k.good] ?? 0) - n);
         if (dst.type === 'hq') dst.store[k.good] = Math.min(hqCap(state, dst), dst.store[k.good] + n);
+        else if (dst.store) dst.store[k.good] = (dst.store[k.good] ?? 0) + n; // depot store
         else dst.input[k.good] += n;
       }
       continue; // delivered (or lost if the target was demolished)

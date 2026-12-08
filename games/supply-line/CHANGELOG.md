@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.241.0 – 2026-12-08 · Depots speichern: jedes Depot hat ein Lager
+- **Depots lagern Munition:** Ein Depot hält jetzt einen Vorrat für die Türme an diesem Depot. Das Lager füllt sich in der Bauphase aus dem Überschuss deiner Werke. In der Welle versorgt es seine Türme zuerst.
+- **Du siehst das Lager:** Unter dem Depot zeigt ein kleiner Balken den Füllstand. Im Depot-Fenster steht die Zahl je Munition, zum Beispiel „12 / 12 Bolzen“.
+- **Das Lager wächst mit dem Depot:** Stufe I fasst 12 je Munition, Stufe II 24, Stufe III 40. Der Ausbau zeigt „Lager 12 → 24“ vor dem Kauf.
+- **Du steuerst es:** Der Knopf „Lager an“ im Depot-Fenster schaltet das Lager aus und wieder an. Ein ausgeschaltetes Lager nimmt nichts mehr an und gibt den Rest an die Türme. Neue Depots starten mit Lager. Depots aus alten Spielständen starten ohne – schalte sie im Depot-Fenster an.
+
 ## v0.240.0 – 2026-12-08 · Aufgeräumt: Feedback-Knopf und Spielstand-Code sind raus
 - **Kürzere Menüs:** Der Knopf „Feedback“ ist aus dem Hauptmenü und aus dem Menü ☰ verschwunden.
 - **Einstellungen ohne Spielstand-Code:** „Exportieren“ und „Importieren“ gibt es nicht mehr. Dein Spielstand speichert sich weiter von selbst.

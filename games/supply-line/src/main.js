@@ -53,7 +53,7 @@ import { ammoBalance, upgradeBalance, missingLink, linkAdvice } from './sim/supp
 import { createFlowSampler } from './flow.js';
 import { createSoonWatch, soonStep } from './ammosoon.js';
 import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor, towerRange, upgradeDelta, topTier, tier3NeedsTech } from './sim/towers.js';
-import { depotLoadLevel } from './sim/logistics.js';
+import { depotLoadLevel, depotCap, depotGoods } from './sim/logistics.js';
 import { learnBlock, learnStages, lockPrice } from './sim/learn.js';
 import { stepAt, stepCount, settle, rewind, initialProgress, focusOf, focusTaps, wantsHold, waveDimmed, waveLocked, lockText, stepText, autoEnds, stepSign } from './tutorial.js';
 import { bannerFor, mapAlert, trackLoss, lossFading, threatLine, enemyAdvise, actDry } from './hints.js';
@@ -702,6 +702,7 @@ const ui = createUI(document.getElementById('ui'), {
   },
   onAbandon: abandonBank,
   onTarget(id, mode) { dispatch({ type: 'setTarget', id, mode }); },
+  onStore(id, on) { dispatch({ type: 'setStore', id, on }); },
   onPriority(id, high) {
     const r = dispatch({ type: 'setPriority', id, high });
     const tower = !!def(state.buildings.find((b) => b.id === id)?.type ?? 'hq').tower;
@@ -830,6 +831,7 @@ function select(x, y) {
 
 function build(col, row) {
   const r = dispatch({ type: 'build', building: tool, col, row });
+  if (r.ok && tool === 'depot') applyAction(state, { type: 'setStore', id: r.id, on: true }); // a depot of the player stores from the start
   // POLISH 4 (QA 06.12., Eisgang W7): the player built the depot the way back pointed at – pin the next one.
   const chained = r.ok && tool === 'depot' && gapFix?.col === col && gapFix?.row === row;
   if (r.ok && state.gold < buildCost(state, tool)) tool = null; // out of money -> leave build mode
@@ -1146,9 +1148,11 @@ function depotModel(b, online) {
     load: online ? b.load : null,
     loadLevel: depotLoadLevel(b),
     jam: b.jam ?? 0, // SL-052 Sappeur
-    now: { radius: netRadius(state, b), throughput: depotStats(b).throughput * talentMul(state, 'throughput') },
+    now: { radius: netRadius(state, b), throughput: depotStats(b).throughput * talentMul(state, 'throughput'), store: depotCap(b) },
+    // Depot store: what the depot keeps for the towers at it, in numbers
+    store: depotCap(b) ? { cap: depotCap(b), on: !!b.storeOn, goods: [...new Set([...depotGoods(state, b), ...Object.keys(b.store).filter((g) => b.store[g] >= 1)])].map((g) => [g, b.store[g] ?? 0]) } : null,
     next: offered ? {
-      level: next.level, cost: next.cost,
+      level: next.level, cost: next.cost, store: b.type === 'depot' ? next.store : 0,
       radius: next.radius + talentAdd(state, 'radius'), throughput: next.throughput * (next.starts ?? 1) * talentMul(state, 'throughput'),
       tech: next.afterWave != null ? (endlessLocked ? t('Ab Endlos-Welle {n}', { n: next.afterWave }) : null) : freeEndlessHq || hasTech(state, next.tech) ? null : CONFIG.tech.nodes[next.tech].name,
       effect: next.level === 4 && next.afterWave != null ? t('Notreserve: leere Türme erhalten bis zu {n} Munition aus dem HQ.', { n: CONFIG.endlessHQ.reserveUnits }) : next.level === 5 && next.afterWave != null ? t('Zweiter Ausgang: doppelte Abfahrten am HQ.') : null,

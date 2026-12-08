@@ -217,6 +217,11 @@ const STEPS = {
     s.reserves ??= null;
     return s;
   },
+  // v37 (v0.240) -> v38: depots keep a store of ammo. Old depots start empty.
+  37: (s) => {
+    for (const b of s.buildings) if (b.type === 'depot') { b.store ??= {}; b.storeOn ??= false; }
+    return s;
+  },
   // v5 (v0.5) -> v6: tower upgrade paths, sticky mines, shells carry only their tower.
   5: (s) => {
     s.mines ??= [];

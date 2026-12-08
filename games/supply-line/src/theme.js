@@ -574,3 +574,6 @@ export function mixHex(base, top, k) {
   const c = [1, 3, 5].map((i) => Math.round(p(base, i) * (1 - k) + p(top, i) * k));
   return `rgb(${c[0]},${c[1]},${c[2]})`;
 }
+
+// Depot store (v0.238): the small bar under a depot – dark track, brass fill; `w`/`h` in tiles, at least `minPx` high.
+THEME.depotStore = { track: 'rgba(16,20,22,0.85)', fill: THEME.brass, w: 0.7, h: 0.09, minPx: 3, gap: 0.04 };

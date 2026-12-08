@@ -14,8 +14,10 @@ const DEC = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
  *   load (0..1, null while the depot is outside the network), loadLevel ('ok' | 'busy' | 'full'),
  *   now: { radius, throughput }, next: null | { level, cost, radius, throughput, tech (name of the missing research or null) },
  *   gold, jam (seconds the depot stays jammed by a sapper, optional),
+ *   store: null | { cap, on, goods: [[good, units]] } (depot store; now.store / next.store = cap per ammo good),
  * }
- * Returns { load, nodes, next, doneText }:
+ * Returns { load, nodes, next, doneText, store }:
+ *   store: null | { label, tip, share (0..1), rows: [{ good, text: '8 / 12' }], note ('' or why it stays empty) }
  *   load: null | { share (0..1), word, tone ('good' | 'warn' | 'bad'), tip ('' or what to do when full) }
  *   nodes: stages as upgrade-tree nodes ({ state: 'done' | 'next' | 'later', tech })
  *   next: null | { name, price (text for the price chip, costParts format), ok, rows: [{ key, label, from, to, unit }] }
@@ -52,9 +54,17 @@ export function depotView(d) {
       rows: [
         { key: 'range', label: P.radiusLabel, from: d.now.radius, to: n.radius, unit: P.radiusUnit },
         { key: 'rate', label: P.throughputLabel, from: d.now.throughput, to: n.throughput, unit: P.throughputUnit },
+        ...(n.store ? [{ key: 'store', label: P.storeLabel, from: d.now.store, to: n.store, unit: P.storeUnit }] : []),
       ],
     };
   }
   const doneText = next ? '' : `${P.radiusLabel} ${DEC.format(d.now.radius)} ${P.radiusUnit} · ${P.throughputLabel} ${DEC.format(d.now.throughput)} ${P.throughputUnit}`;
-  return { load, nodes, next, doneText };
+  const g = d.store?.goods ?? [];
+  const store = d.store ? {
+    label: P.storeLabel, tip: d.store.on ? P.storeTip : P.storeOffTip, on: !!d.store.on, button: d.store.on ? P.storeOn : P.storeOff,
+    share: g.length ? g.reduce((sum, [, n]) => sum + n, 0) / (d.store.cap * g.length) : 0,
+    rows: g.map(([good, n]) => ({ good, text: `${Math.floor(n)} / ${d.store.cap}` })),
+    note: g.length || !d.store.on ? '' : P.storeNone,
+  } : null;
+  return { load, nodes, next, doneText: next || !d.now.store ? doneText : `${doneText} · ${P.storeLabel} ${d.now.store}`, store };
 }

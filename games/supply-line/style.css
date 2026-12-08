@@ -1492,6 +1492,13 @@ textarea {
 .farrow small { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; }
 .load-tip { font-size: 13px; color: var(--danger); }
 .load-tip.hidden { display: none; }
+/* Depot store (v0.238): brass bar, „8 / 12“ per ammo good with its icon, one grey sentence below. */
+.depot-store .load-track i { background: var(--brass); }
+.depot-store .store-rows { display: inline-flex; gap: 10px; }
+.depot-store .load-top b { display: inline-flex; align-items: center; gap: 4px; min-width: 0; color: var(--text); font-variant-numeric: tabular-nums; }
+.depot-store .load-tip { color: var(--muted); }
+.depot-store .store-btn { min-height: 44px; justify-self: start; padding: 0 14px; }
+.depot-store .store-btn.active { border-color: var(--brass); color: var(--brass); }
 .path.depot .deltas { display: grid; gap: 6px; }
 .path.depot .dval small { font-size: 13px; font-weight: 600; color: var(--muted); }
 

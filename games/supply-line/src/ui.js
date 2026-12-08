@@ -1123,6 +1123,17 @@ export function createUI(root, handlers) {
         el('div', { class: 'load-top' }, el('span', { class: 'lk' }, P.loadLabel), el('div', { class: 'load-track' }, refs.fill), refs.word), refs.tip);
       refs.load = load;
     }
+    // Depot store (Gesellschafter 07.12.): a bar and „8 / 12“ per ammo good, one sentence what the store does.
+    let store = null;
+    if (v.store) {
+      refs.sfill = el('i', {});
+      refs.srows = el('span', { class: 'store-rows' });
+      refs.sbtn = el('button', { class: 'btn store-btn', onclick: () => handlers.onStore(id, refs.sbtn.dataset.on !== '1') });
+      refs.stip = el('div', { class: 'load-tip' });
+      store = el('div', { class: 'loadbar depot-store' },
+        el('div', { class: 'load-top' }, el('span', { class: 'lk' }, v.store.label), el('div', { class: 'load-track' }, refs.sfill), refs.srows),
+        refs.stip, refs.sbtn);
+    }
     const tree = upgradeTree({ name: P.pathName, level: v.nodes.filter((n) => n.state === 'done').length, nodes: v.nodes }, 0);
     let card;
     if (v.next) {
@@ -1139,9 +1150,20 @@ export function createUI(root, handlers) {
         el('div', { class: 'path-head' }, el('b', {}, P.pathName)), tree, el('div', { class: 'muted small' }, v.doneText)));
     }
     patchDepot(refs, v);
-    return { load, card, ...refs };
+    return { load, store, card, ...refs };
   }
   function patchDepot(r, v) {
+    if (r.sfill && v.store) {
+      r.sfill.style.width = `${(v.store.share * 100).toFixed(1)}%`;
+      const tip = v.store.note || v.store.tip;
+      if (r.stip.textContent !== tip) r.stip.textContent = tip;
+      if (r.sbtn.textContent !== v.store.button) { r.sbtn.textContent = v.store.button; r.sbtn.dataset.on = v.store.on ? '1' : ''; r.sbtn.classList.toggle('active', v.store.on); }
+      const key = v.store.rows.map((x) => `${x.good} ${x.text}`).join();
+      if (r.srows.dataset.t !== key) {
+        r.srows.dataset.t = key;
+        r.srows.replaceChildren(...v.store.rows.map((x) => el('b', {}, goodIcon(x.good, 16), x.text)));
+      }
+    }
     if (r.fill && v.load) {
       r.fill.style.width = `${(v.load.share * 100).toFixed(1)}%`;
       if (r.word.textContent !== v.load.word) r.word.textContent = v.load.word;
@@ -1227,7 +1249,7 @@ export function createUI(root, handlers) {
     // The lock text ("fehlen 12 Gold") changes with every kill: it is patched in place, not part of the structure.
     // Depot/HQ: load, price and „ok“ change all the time – they are patched in place like the lock text.
     const up = model.upgrade && { nodes: model.upgrade.nodes, next: model.upgrade.next && { name: model.upgrade.next.name, rows: model.upgrade.next.rows, effect: model.upgrade.next.effect },
-      done: model.upgrade.doneText, load: !!model.upgrade.load };
+      done: model.upgrade.doneText, load: !!model.upgrade.load, store: model.upgrade.store && [model.upgrade.store.note, model.upgrade.store.rows.length] };
     const struct = JSON.stringify([model.id, model.type, model.name, model.lines.map((l) => [l[0], l[2], l[3]]), model.refund, model.tower, up, model.paths, model.lab, model.hall, model.gap, model.steer,
       model.factory && [model.factory.ins.map((x) => x.good), model.factory.outs.map((x) => x.good)]],
       (k, v) => (k === 'lock' ? undefined : v));
@@ -1408,6 +1430,7 @@ export function createUI(root, handlers) {
       if (model.upgrade) {
         // Clean-Pass 2026-12-03 (Art): depot and HQ like the tower – load bar under the head, one upgrade card.
         depot = depotParts(model.id, model.upgrade);
+        if (depot.store) parts.splice(confirm ? 2 : 1, 0, depot.store);
         if (depot.load) parts.splice(confirm ? 2 : 1, 0, depot.load);
         parts.push(el('div', { class: 'ctl-label' }, t('Ausbau')), depot.card);
       }

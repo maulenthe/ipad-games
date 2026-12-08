@@ -24,7 +24,7 @@ import { stamp, beginStamps, stampsOn } from './stamp.js';
 import { getMap, TERRAIN, TERRAIN_NAMES, gatesOf } from './sim/map.js';
 import { getNetwork, def, centerOf, netRadius, linkMid } from './sim/network.js';
 import { gapText } from './netgap.js';
-import { carrierPos, depotLoadLevel, linkFlowing } from './sim/logistics.js';
+import { carrierPos, depotLoadLevel, linkFlowing, depotCap } from './sim/logistics.js';
 import { capOf, terrainUnused } from './sim/tech.js';
 import { towerStats, tiersOf, towerRange } from './sim/towers.js';
 import { servedTowers } from './sim/service.js';
@@ -2440,6 +2440,7 @@ export function createRenderer(canvas) {
         stampsOn(false);
       }
       if (d.tower) drawChainDot(ctx, x + s / 2, y + s / 2, s, CHAIN_OF_TOWER[b.type]); // ART I2: chain dot on the socket
+      if (b.type === 'depot') drawDepotStore(ctx, b, x, y, s, zoomNow);
       if (up) upgradeBurst(x + s / 2, y + s / 2, s, up, T);
       if (age < A.buildGrow * 3) {
         const p = age / (A.buildGrow * 3);
@@ -3781,4 +3782,25 @@ export function createRenderer(canvas) {
   }
 
   return { resize, draw, labels };
+}
+
+/**
+ * Depot store (Gesellschafter 07.12.): a small bar under the depot – how full its store is (all ammo goods together).
+ * An empty store of a depot without towers shows no bar.
+ */
+function drawDepotStore(ctx, b, x, y, s, zoom) {
+  const cap = depotCap(b);
+  let have = 0;
+  let goods = 0;
+  for (const g in b.store) { have += b.store[g]; goods++; }
+  if (!cap || !goods) return;
+  const S = THEME.depotStore;
+  const w = s * S.w;
+  const h = Math.max(s * S.h, S.minPx / zoom);
+  const x0 = x + (s - w) / 2;
+  const y0 = y + s + s * S.gap;
+  ctx.fillStyle = S.track;
+  ctx.fillRect(x0, y0, w, h);
+  ctx.fillStyle = S.fill;
+  ctx.fillRect(x0, y0, w * Math.min(1, have / (cap * goods)), h);
 }
