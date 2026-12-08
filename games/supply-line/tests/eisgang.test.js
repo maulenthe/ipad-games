@@ -15,7 +15,7 @@ import { serialize, deserialize } from '../src/sim/save-format.js';
 import { migrate } from '../src/sim/migrate.js';
 import { SAVE_VERSION } from '../src/sim/state.js';
 import { drawIceLinks } from '../src/thawview.js';
-import { netGaps, gapAlert, gapText, gapFor, thawChoice } from '../src/netgap.js';
+import { netGaps, gapAlert, gapText, gapFor, thawChoice, gapCostsStar } from '../src/netgap.js';
 import { strandedIds } from '../src/sim/thaw.js';
 import { abandonOffer, refundFor } from '../src/sim/actions.js';
 import { playBot } from './helpers.js';
@@ -351,4 +351,27 @@ test('Luftweg: flyers follow the river round the knee; the flak belongs on the b
   const corner = playBot(CORNER_E, opts);
   assert.ok(corner.phase === 'lost' || bank.lives - corner.lives >= 6, `lanes: ${corner.phase} W${corner.wave} ${corner.lives} ♥`);
   t.diagnostic(`Luftweg: Flak am Ufer ${bank.lives} ♥ (${bank.stats.killsBy.flak} Abschüsse) · ohne Flak ${bare.phase} ${bare.lives} ♥ · Flak weit vom Fluss ${corner.phase} W${corner.wave}`);
+});
+
+// QA 2026-12-08 (BRIDGE_E W7–W25): with 14 of 14 depots the ghosts of the way back led into a lost third star, and no
+// text said so. Now panel, map label, map line and card name the price; with room left nothing changes.
+test('a way back over the depot limit names the third star; with room it stays silent', () => {
+  const { s, mine } = thawedAfterIce();
+  assert.equal(gapCostsStar(s), false, 'four depots of 14: the way fits');
+  assert.doesNotMatch(gapAlert(netGaps(s)).text, /★/);
+  const depots = () => s.buildings.filter((b) => b.type === 'depot').length;
+  const map = getMap(ID);
+  // Fill the limit east of the HQ (inside the knee, away from the way west).
+  for (let r = 4; r < 12 && depots() < 14; r += 2) {
+    for (let c = 14; c < 23 && depots() < 14; c += 2) if (c < map.cols) applyAction(s, { type: 'build', building: 'depot', col: c, row: r });
+  }
+  assert.equal(s.buildings.filter((b) => b.type === 'depot').length, 14, 'the limit is full');
+  assert.equal(s.challenge?.broken ?? false, false);
+  assert.equal(gapCostsStar(s), true);
+  const g = gapFor(s, mine);
+  assert.match(gapText(g, true).step, /dritten Stern/);
+  assert.match(gapText(g, true).label, /kostet ★/);
+  assert.match(gapAlert(netGaps(s), true).text, /Weg kostet ★/);
+  s.challenge = { broken: true, wave: 3 };
+  assert.equal(gapCostsStar(s), false, 'a missed star has no price any more');
 });

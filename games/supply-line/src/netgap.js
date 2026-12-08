@@ -11,6 +11,7 @@ import { mapFields } from './sim/fields.js';
 import { strandedIds } from './sim/thaw.js';
 import { refundFor } from './sim/actions.js';
 import { buildCost } from './sim/talents.js';
+import { buildLimit } from './sim/challenge.js';
 
 const G = () => CONFIG.netGap;
 
@@ -403,6 +404,19 @@ export function thawChoice(state) {
   return choice;
 }
 
+/**
+ * QA 2026-12-08 (Eisgang, BRIDGE_E W7–W25): would the way back cost the third star? true when the map challenge limits
+ * depots and the way needs more depots than it still allows (the thaw card's whole way, else the ghosts on the map).
+ * Panel, map label, map line and card then say so (the hint must not lead into a lost star).
+ */
+export function gapCostsStar(state) {
+  const lim = buildLimit(state, 'depot');
+  if (!lim) return false;
+  const c = thawChoice(state);
+  const need = c?.found ? c.depots : netGaps(state).filter((g) => g.kind !== 'cut' && g.spot).length;
+  return need > lim.n - lim.value;
+}
+
 /** The gap a building belongs to, or null (it has a route to the HQ). */
 export function gapFor(state, b) {
   if (!b || !needsNet(b)) return null;
@@ -413,8 +427,15 @@ export function gapFor(state, b) {
  * Texts of a gap, the same in panel, map label and map line:
  * { status (panel state, short), step (panel row), label (map, next to the ghost), act (button) | null }.
  */
-export function gapText(gap) {
+export function gapText(gap, star = false) {
   if (!gap) return null;
+  const tx = gapTextOf(gap);
+  // QA 2026-12-08: a way back over the depot limit names its price (the third star) in panel and map label.
+  if (!star || !tx.act) return tx;
+  return { ...tx, step: `${tx.step} ${t('Mehr Depots kosten den dritten Stern.')}`, label: tx.label && `${tx.label} · ${t('kostet ★')}` };
+}
+
+function gapTextOf(gap) {
   if (gap.kind === 'cut') {
     const n = Math.ceil(gap.cut);
     return { status: t('Verbindung gekappt'), step: t('Ein Saboteur hat die Verbindung gekappt. In {n} s fließt es wieder.', { n }), label: '', act: null };
@@ -437,7 +458,7 @@ export function gapText(gap) {
 }
 
 /** Map line for the gaps (one line, the first gap), or null: { text, act, n }. */
-export function gapAlert(gaps) {
+export function gapAlert(gaps, star = false) {
   const g = gaps.find((x) => x.kind !== 'cut' && x.spot);
   if (!g) return null;
   // A chain of far steps names the same buildings in every step: count each building once.
@@ -445,7 +466,9 @@ export function gapAlert(gaps) {
   // QA 2026-12-05 (Eisgang): buildings the thaw cut off – the line names the bank and both ways out (panel).
   if (gaps.some((x) => x.ashore)) {
     const act = gaps.some((x) => x.ashore && x.bridge) ? t('Brücken-Weg oder aufgeben ›') : t('Depot-Weg oder aufgeben ›');
-    return { text: n === 1 ? t('1 Gebäude am anderen Ufer') : t('{n} Gebäude am anderen Ufer', { n }), act, n, ashore: true };
+    const text = n === 1 ? t('1 Gebäude am anderen Ufer') : t('{n} Gebäude am anderen Ufer', { n });
+    return { text: star ? `${text} · ${t('Weg kostet ★')}` : text, act, n, ashore: true };
   }
-  return { text: n === 1 ? t('1 Gebäude ohne Weg zum HQ') : t('{n} Gebäude ohne Weg zum HQ', { n }), act: t('Depot setzen ›'), n };
+  const text = n === 1 ? t('1 Gebäude ohne Weg zum HQ') : t('{n} Gebäude ohne Weg zum HQ', { n });
+  return { text: star ? `${text} · ${t('Weg kostet ★')}` : text, act: t('Depot setzen ›'), n };
 }

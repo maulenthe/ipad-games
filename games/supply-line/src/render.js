@@ -3523,7 +3523,7 @@ export function createRenderer(canvas) {
     towerKick = 0;
     const L = view.layers; // probe views of main.js, drawn in their ART layer (camera set): towers, carts, smoke, foes, marks
     probeLayer(L?.towers); // layer 7: Verbund brackets, veteran chevrons (on the towers, under carriers and enemies)
-    drawNetGaps(view.gaps, T, now, !view.tool, cam, view.labelBox);
+    drawNetGaps(view.gaps, T, now, !view.tool, cam, view.labelBox, view.gapStar);
     drawSupplyRoute(view.supply, T, now);
     drawSuggestions(view.suggest, T, now, view.ghost);
     drawPlan(state, view.plan, T, time, now);
@@ -3638,7 +3638,7 @@ export function createRenderer(canvas) {
    * Netz verständlich (Gesellschafter 03.12., src/netgap.js): each gap of the network – a dashed red line from the
    * building to the nearest network point, and (without a chosen tool) the ghost depot that closes it with one sentence.
    */
-  function drawNetGaps(gaps, T, now, ghosts, cam, box) {
+  function drawNetGaps(gaps, T, now, ghosts, cam, box, star) {
     if (!gaps?.length) return;
     const G = CONFIG.netGap;
     const pulse = 0.5 + 0.5 * Math.sin((now / G.pulse) * TAU);
@@ -3679,7 +3679,7 @@ export function createRenderer(canvas) {
       ctx.textBaseline = 'middle';
       ctx.fillStyle = THEME.ok;
       ctx.fillText('+', x + s / 2, y + s / 2);
-      const label = gapText(g).label;
+      const label = gapText(g, star).label;
       // QA 2026-12-05 (Eisgang W8): the label stays in the free band between top bar and build bar (box, screen px).
       if (label) labelQ.push({ gap: true, prio: 1, text: label, x: x + s / 2, y: pillY(y - size * 1.05, size * 0.75, cam, box), edge: THEME.danger, size });
     }

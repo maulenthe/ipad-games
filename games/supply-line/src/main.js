@@ -78,7 +78,7 @@ import { feedCause } from './feedcause.js';
 import { radioHole, jamZone } from './sim/jammer.js';
 import { techDelta, ladderText } from './techdelta.js';
 import { depotSuggestions, suggestionText, supplyStep, stepTarget, depotSpotFor, breachStep, breachFire, breachGold, breachSlow } from './netplan.js';
-import { netGaps, gapFor, gapText, gapAlert, thawChoice } from './netgap.js';
+import { netGaps, gapFor, gapText, gapAlert, thawChoice, gapCostsStar } from './netgap.js';
 import { drawNetAims } from './netaimview.js';
 import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/service.js';
 import { createShowcase, stepShowcase, showcaseView } from './sim/showcase.js';
@@ -1399,7 +1399,7 @@ function infoModel() {
     }
   }
   // Netz verständlich: without a route to the HQ the panel names the one cause and the one step (src/netgap.js).
-  const gt = online ? null : gapText(gapFor(state, b));
+  const gt = online ? null : gapText(gapFor(state, b), gapCostsStar(state));
   if (gt) status = [gt.status, gt.act ? 'bad' : 'warn'];
   // Netz verständlich Teil 2: a factory, the lab or the hall that waits names the one step under its head
   // (towers keep „Ursache zeigen ›“ and their warning). The button leads to the place of the step (fixCause).
@@ -1745,7 +1745,7 @@ function netHint() {
 /** Netz verständlich Teil 1: one map line for the gaps of the network; „Depot setzen ›“ pins the ghost depot. */
 function gapLine() {
   const gaps = netGaps(state);
-  const a = gapAlert(gaps);
+  const a = gapAlert(gaps, gaps.length > 0 && gapCostsStar(state));
   // Eisgang-Entscheidungskarte: a cut-off bank opens the card with both ways (Brücken-Weg or Ufer aufgeben).
   return a ? { kind: 'warn', id: 'gap', focus: a.ashore ? 'shore:' : 'gap:', text: a.text, act: a.act } : null;
 }
@@ -3009,10 +3009,13 @@ function openThaw() {
     defense: c.idle || !c.found ? [] : thawDefence(c, false, gold - c.cost),
   };
   if (c.idle || !c.found) way.minus = t('kein Weg');
+  // QA 2026-12-08 (Eisgang): the way back over the depot limit costs the third star – the card says so on both ways.
+  const star = !c.idle && c.found && gapCostsStar(state) ? challengeText(challengeOf(state)) : null;
+  if (star) way.star = t('★ verfehlt: {text}', { text: star });
   const give = {
     name: t('Ufer aufgeben'),
     plus: t('{g} Gold zurück', { g: fmt(c.refund) }),
-    plusNow: [t('Gold {a} → {b}', { a: fmt(gold), b: fmt(gold + c.refund) })],
+    plusNow: [t('Gold {a} → {b}', { a: fmt(gold), b: fmt(gold + c.refund) }), ...(star ? [t('★ bleibt: {text}', { text: star })] : [])],
     minus: c.n === 1 ? t('1 Gebäude wird abgerissen') : t('{n} Gebäude werden abgerissen', { n: c.n }),
     lost: c.lost,
     goods: thawGoods(c.goods, true),
@@ -3284,7 +3287,7 @@ const loop = createLoop({
       const now = performance.now() / 1000;
       frameNow = now;
       probeLayers.carts = waysDrawCarriers(state) ? drawCartsLayer : null;
-      renderer.draw(state, cam, { valid: validGrid, showNet: netShown, selectedId, tool, ghost, plan: shownPlan()?.steps ?? null, suggest, supply, breach: breachView(), breachPlate: !ui.isModalOpen(), front: front.shown, cover: cover.shown, dry: dryMarkView(now), gaps: netGaps(state), labelBox: gapLabelBox(), soon, signRoutes: entrySigned, avoid: labelAvoid, speed, weather: meta.weatherOn !== false, time: state.time, now, layers: probeLayers });
+      renderer.draw(state, cam, { valid: validGrid, showNet: netShown, selectedId, tool, ghost, plan: shownPlan()?.steps ?? null, suggest, supply, breach: breachView(), breachPlate: !ui.isModalOpen(), front: front.shown, cover: cover.shown, dry: dryMarkView(now), gaps: netGaps(state), gapStar: gapCostsStar(state), labelBox: gapLabelBox(), soon, signRoutes: entrySigned, avoid: labelAvoid, speed, weather: meta.weatherOn !== false, time: state.time, now, layers: probeLayers });
     }
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },

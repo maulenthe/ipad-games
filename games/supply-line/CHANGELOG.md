@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.260.1 – 2026-12-08 · Eisgang: Der Weg zurück nennt den Stern
+- **Kein stiller Sternverlust mehr:** Ist dein Depot-Limit für den dritten Stern voll, sagt jetzt jeder Hinweis zum Weg zurück, was er kostet. Die Zeile oben zeigt „Weg kostet ★“, die Geister-Depots zeigen „kostet ★“, und das Panel sagt „Mehr Depots kosten den dritten Stern.“
+- Das Fenster „Das Eis ist gebrochen“ zeigt es auf beiden Seiten: beim Brücken-Weg „★ verfehlt: Höchstens 14 Depots“, beim Aufgeben „★ bleibt“.
+- Hast du noch Platz für die Depots, ändert sich nichts.
+
 ## v0.260.0 – 2026-12-08 · Gletscher mit eigenem Gesicht
 - **Der Gletscher ist jetzt die Mitte der Karte:** Eine breite Eiszunge kommt von oben herab. Unter ihrer Spitze liegt ein Schmelzsee, darunter dein HQ im Vorfeld.
 - **Die Straße führt rund um das Eis:** Die Gegner kommen rechts unten herein, steigen am Ostrand hinauf, überqueren oben das Eis und laufen am Westrand an deinem HQ vorbei zum Tor links unten.

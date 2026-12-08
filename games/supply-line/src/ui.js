@@ -2109,6 +2109,7 @@ export function createUI(root, handlers) {
     el('span', { class: 'modifier-copy' },
       el('span', { class: 'ms-plus' }, `+ ${w.plus}`), ...w.goods.map(goodRow),
       el('span', { class: 'ms-minus' }, `− ${w.minus}`), ...w.minusNow.map((x) => el('span', { class: `ms-now${w.short ? ' bad' : ''}` }, x)),
+      ...(w.star ? [el('span', { class: 'ms-now bad' }, w.star)] : []),
       ...(w.defense ?? []).map(defRow),
       el('span', { class: w.off ? 'ms-now thaw-off' : 'thaw-act' }, w.off ?? w.act)));
     const g = m.give;
