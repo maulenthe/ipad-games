@@ -29,7 +29,7 @@ test('year-to-date totals include the registered costs and company value', () =>
   }
   const { year } = state;
   assert.equal(year.revenue, 38_000);
-  assert.equal(year.costs, 6000 + 2 * (CONFIG.economy.overheadBase + CONFIG.economy.slotFeePerWeek));
+  assert.equal(year.costs, 6000 + 2 * (CONFIG.economy.overheadPerWeek + CONFIG.economy.slotFeePerWeek));
   assert.equal(year.routes[route.id].revenue, 38_000);
   assert.equal(year.routes[route.id].costs, 6000 + 2 * CONFIG.economy.slotFeePerWeek);
   assert.equal(year.startValue, initialValue);

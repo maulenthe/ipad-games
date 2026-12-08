@@ -35,10 +35,9 @@ export function recordCompanyValue(state) {
   company.best = Math.max(total, company.best ?? total);
 }
 
-/** Administration: a base fee that covers the first aircraft, then a share per additional aircraft. */
-export function weeklyOverhead(state) {
-  const E = CONFIG.economy;
-  return E.overheadBase + Math.max(0, state.planes.length - E.freeIncludedPlanes) * E.overheadPerPlane;
+/** Administration: the same amount every week. */
+export function weeklyOverhead() {
+  return CONFIG.economy.overheadPerWeek;
 }
 
 export function loanPayment(balance) {
@@ -46,7 +45,7 @@ export function loanPayment(balance) {
   const loan = CONFIG.economy.loan;
   return {
     principal: Math.min(balance, Math.ceil(loan.amount / loan.termWeeks)),
-    interest: Math.round(balance * loan.interestPerWeek),
+    interest: Math.round(loan.amount * loan.interestPerWeek), // the same every week until the loan is repaid
   };
 }
 

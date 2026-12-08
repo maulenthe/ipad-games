@@ -45,14 +45,14 @@ export function rivalOnRoute(state, a, b) {
 }
 
 export function rivalPrice(a, b) {
-  return fare(distanceKm(a, b), C.tier, C.profile);
+  return fare(distanceKm(a, b), C.price, C.profile);
 }
 
 /** The rival attracts more direct bookings when its ticket is cheaper, up to its seat supply. */
-export function divertedDemand(state, a, b, tier, demand) {
+export function divertedDemand(state, a, b, price, demand) {
   if (!rivalOnRoute(state, a, b)) return 0;
   const distance = distanceKm(a, b);
-  const player = fare(distance, tier, state.profile);
+  const player = fare(distance, price, state.profile);
   const saving = Math.max(0, 1 - rivalPrice(a, b) / player);
   const share = Math.min(C.maxShare, C.baseShare + saving * C.priceWeight);
   return Math.min(demand * share, modelSeatsPerWeek(distance, CONFIG.planes[C.model]) / 2);

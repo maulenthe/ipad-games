@@ -227,7 +227,7 @@ export function createRenderer(canvas) {
       ctx.moveTo(tmp.x, tmp.y);
       arcPoint(p.from, p.to, tail, tmp);
       ctx.lineTo(tmp.x, tmp.y);
-      ctx.globalAlpha = 0.7 * (1 - i / U.contrailSteps);
+      ctx.globalAlpha = 0.45 * (1 - i / U.contrailSteps);
       ctx.lineWidth = (3.5 - 2.5 * i / U.contrailSteps) * px;
       ctx.stroke();
     }
@@ -269,7 +269,7 @@ export function createRenderer(canvas) {
         drawContrail(p, t, px);
         arcPoint(p.from, p.to, t, tmp);
         // The aircraft climbs after take-off and sinks before landing.
-        drawPlane(tmp.x, tmp.y, tmp.angle, color, px, p.type, 0.85 + CONFIG.ui.cruiseScale * Math.sin(Math.PI * p.t));
+        drawPlane(tmp.x, tmp.y, tmp.angle, color, px, p.type, 1);
       } else {
         // Parked at the gate, pointing to the next destination.
         const rad = (airportRadius(p.from, state.airports[p.from].upgrades.terminal) + 12) * px;
