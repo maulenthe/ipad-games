@@ -7,6 +7,9 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (Art, 2026-12-08) **Bauen hat Wirkung (ART.md P1 + P2) – erster Schritt zu Optik D („Aufbauen hat kaum Effekt“).** Baue das Aufsetzen eines Stücks: Bauplatz-Ecken, Absenken über dem Schatten, Staubring, Lichtpunkt läuft die neue Verbindung entlang, ein Rollen-Detail (≤ 1,2 s). Dann Ausbau (Sockel-Teil fällt auf, 6 Funken, Ring-Puls; Waffe dreht einmal) und Abriss. Erwartung: Jeder Bau fühlt sich an wie ein Modellstück, das man auf die Platte setzt; Prüfung P (Video 15 Bilder: ≥ 6 Bilder mit sichtbarem Bau). Reihenfolge: P1 → P2. Nur Zeichnung, kein Spielstand-Wechsel.
+- [ ] [NORMAL] (Art, 2026-12-08) **Das Land lebt im Netzlicht (ART.md P3) – „mehr Details“ für Optik D.** Baue die Modellbahn-Szenerie je Kapitel (Häuschen, Zäune, Mauern, Holzstapel; höchstens 8 Gruppen je Karte, ≥ 2 Felder vom Pfad, im Terrain-Cache). Fenster leuchten nur im Netzlicht und gehen beim neuen Depot nacheinander an. Erwartung: Die leere dunkle Fläche (Hafenfestung: rund zwei Drittel der Platte) bekommt Leben, und das Leitbild „das Netz bringt das Licht“ wirkt auf der ganzen Karte. Reihenfolge: nach P1/P2.
+
 > **Feature-Entscheidungen des Gesellschafters (07.12., 23:15) – gelten vor allem anderen.** Volle Liste mit seinen Kommentaren: `ENTSCHEIDUNGEN.md`. Sie ändern „SL 1.1: Tiefe“ so: **Punkt 1 ist entschieden: Kommandant raus** (kein Umbau zur Wahl). **„Keine Welle ohne Wahl“ wird nicht weiter ausgerollt** (Mauritz: raus); was gebaut ist, darf bleiben, wenn es nicht stört. In der Nacht 07./08.12. baut eine interaktive CEO-Session die Pakete A–C unten (Sperre beachten).
 
 - [ ] [SOFORT] (Gesellschafter über CEO, 2026-12-07 23:15) **Feature-Entscheidungen umsetzen** (Details und Wortlaut in `ENTSCHEIDUNGEN.md`):

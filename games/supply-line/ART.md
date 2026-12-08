@@ -5,8 +5,9 @@ Altes Leitbild „Industrie-Blaupause bei Nacht“ bleibt die Grundlage für HUD
 
 ## Art Bible 2.0 – „Lebendiges Netz“ (Art-Director, ab 2026-12-03)
 
-Stand 07.12., 19:37: **Hier stehen nur die gültigen Regeln (A, B) und die offenen Kapitel (L, M2, O).** Die gebauten Kapitel stehen in `ART_ARCHIV.md` (Liste unten; Ziel ≤ 300 Zeilen, CSO 06.12.). G Wetter entfällt (gebaut nach B-Kurzform, `weatherview.js`).
-Nächster Lauf: Prüfung O, sobald gebaut (Tutorial Schritt 1 und Kohlental Normal bei 1366 × 1024); sonst Kapitel P „Die Welle ist gehalten“ (sichtbarer Lohn am Wellenende für die Spaß-Note: was das Netz zeigt, wenn eine Welle 0 ♥ kostet).
+Stand 08.12., 06:37: **Hier stehen nur die gültigen Regeln (A, B) und die offenen Kapitel (L, M2, P).** Die gebauten Kapitel stehen in `ART_ARCHIV.md` (Liste unten; Ziel ≤ 300 Zeilen, CSO 06.12.).
+**Wetter und Biome „raus“ (Gesellschafter 07.12.) – Auslegung Art:** Raus ist das Wetter (`weatherview.js`, Schalter „Wetter“, B „Wetter“) und jede Biom-*Regel*. Die Biom-*Farben* (B-Tabelle ohne Zeile „Wetter“) bleiben als Kartenfarben: kein System, kein Schalter, aber sie tragen „Jede Karte ein eigenes Gesicht“ (SL 1.1, Punkt 7). Fällt „Wetter Aus“ weg, gilt in M2 nur noch die Zoom-Grenze.
+Nächster Lauf: Prüfung P1, sobald gebaut (Video Kohlental Zoom 1,4); sonst Kapitel Q „Die Welle ist gehalten“ (sichtbarer Lohn am Wellenende: was das Netz zeigt, wenn eine Welle 0 ♥ kostet).
 Stimmungsreferenz: `assets/chapter-1-kohlerevier.png`, `chapter-2-kueste-gebirge.png`, `chapter-3-winterfront.png` (Kapitel-Titelbilder, 03.12.) – Licht nur am Netz, Dämmerung außerhalb. Die Karte bleibt flacher und ruhiger als diese Bilder; übernimm Licht und Farben, nicht die Detaildichte.
 Maße in Feldern (1 Feld = 48 Welt-px = `CONFIG.world.tile`), Linien in Welt-px. Alle Werte gehören in `THEME`/`CONFIG.anim`, nicht in den Code.
 
@@ -124,7 +125,7 @@ Befund v0.219.1 (Salzküste W13 Zoom 1,4; Eisenkessel Endlos W19 Zoom 0,8; Polar
 **Prüfung M:** Salzküste W13 Zoom 1 und Eisenkessel Endlos W18 Zoom 0,8: Ein Tester sagt zur Kolonne „Aufzieh-Figuren“, nicht „Kugeln“. Pixel: Anteil `#d9604c` im Läufer ≤ 55 %. Polarnacht W12 Zoom 0,9, Standbild nach 4 s: Jeder Front-Abschnitt mit Gefecht hat ≥ 1 Lichtfleck. `perf-sl.mjs`: p95 Eisenkessel W18 steigt um höchstens 1 ms.
 **Reihenfolge für den Lead:** M1 (in der Ernte möglich: nur Zeichnung, kein System) → M2 nach der Ernte.
 
-### O. Erste Minute: Das Licht geht an (Art, 07.12., 19:37)
+### O. Erste Minute: Das Licht geht an (Art, 07.12., 19:37) – gebaut in v0.231.0, Text zieht beim nächsten Aufräumen ins Archiv
 
 Befund v0.229.1, iPad 1366 × 1024, neuer Spieler (leerer Speicher, Touch): Das Hauptmenü ist das schönste Bild des Spiels – Lok, Lampen, Rauch, warmes Licht auf 20 % der Bildfläche (Pixel R − B ≥ 12 und L* ≥ 18). Ein Tipp auf „Spielen“ öffnet Kohlental mit Tutorial, und das Bild fällt ins Dunkel: warme Fläche 3 % der Platte, Boden L* 4,7–5,5, Pfad L* 15, HQ ≈ 55 px. Ursache 1: Der Tutorial-Sucher legt `--spot-dim` = Schwarz @ 0,38 über alles außer dem Ziel – 10 Schritte lang, also die ganze erste Partie bis Welle 2. Ohne Tutorial (Normal, Zoom 1,5) liegt derselbe Boden bei L* 8,6–12 (A2: 8–12). Ursache 2: Das HQ ist nur schwach eine Lampe: Boden 1,2 Felder neben dem HQ L* 9,6 gegen 8,6 außen, R − B −3 (kalt). Das Leitbild „Das Netz bringt das Licht“ fehlt genau im ersten Bild nach dem Menü.
 **Leitsatz: „Die erste Lampe brennt, bevor du baust.“** Werte in `THEME.tutorial` und `THEME.biomes.<b>.light` (`hqPool`).
@@ -140,6 +141,33 @@ Befund v0.229.1, iPad 1366 × 1024, neuer Spieler (leerer Speicher, Touch): Das 
 
 **Prüfung O:** Neuer Speicher, 1366 × 1024, Touch, „Spielen“ → Tutorial Schritt 1, Bild nach 2 s: Boden außerhalb des Suchers ≥ L* 7, warme Fläche der Platte ≥ 6 % (heute 3,2 %). Kohlental Normal ohne Tutorial, Bild nach 2 s: Boden 1 Feld neben HQ ≥ außen + 4 L*, R − B ≥ +4. Video der ersten 2 s (Playwright, 10 Bilder): Lichtkreis wächst sichtbar, bevor der Sucher kommt. Ein Tester sagt zum Wechsel Menü → Karte „das Licht geht an“, nicht „es wird dunkel“.
 **Reihenfolge für den Lead:** O1 (eine Zeile CSS + Theme, größter Gewinn) → O3 → O2. Kein System, keine Bilder – passt in die Ernte.
+
+### P. Bauen hat Wirkung, das Land lebt im Licht (Art, 08.12., 06:37) – Antwort auf Optik D
+Befund: Mauritz (07.12.): „Ich finde es noch sehr hässlich. Auch das Aufbauen hat kaum Effekt … viel schöner und liebevoller mit Details.“ v0.243.0, 1180 × 820: Ein neues Gebäude wächst 0,25 s von 85 auf 100 % (`anim.buildGrow`) – 15 Bilder, im Spiel kaum zu sehen; die neue Verbindung ist sofort da, ohne Moment. Ausbau: 8 % Wachsen und 4 Funken (`fx.upgrade`). Hafenfestung W18 Zoom 1: rund zwei Drittel der Platte sind leeres Dunkel ohne ein Detail; Licht und Leben nur im Kreis um das HQ.
+**Leitsatz: „Jeder Bau ist ein Modellstück, das du auf die Platte setzt – und das Land antwortet mit Licht.“** Werte in `CONFIG.anim.build` und `THEME.scenery`. Optik läuft in Echtzeit (auch bei Tempo 3× gleich lang).
+
+**P1 Aufsetzen** (ersetzt `buildGrow`; jedes Gebäude, jeder Turm, Zeit 0 = Bau bestätigt):
+1. 0–0,12 s **Bauplatz:** 4 Messing-Ecken `#d4a24c` (Schenkel 0,25 Felder, 2 px) ziehen sich von Fußabdruck + 0,3 Felder auf die Kante zusammen und bleiben bis 0,5 s.
+2. 0,05–0,40 s **Absenken:** Das Stück kommt mit y −0,35 Felder und Maßstab 1,10 herunter (ease-out-back, 4 % Überschwung). Der Schatten (Ebene 6) bleibt am Boden: Versatz ×2 → ×1, Deckkraft ×0,5 → ×1 – man sieht das Stück über seinem Platz schweben.
+3. 0,40 s **Aufsetzen:** Staubring aus 8 Wölkchen (r 0,10 Felder, Rauchfarbe des Bioms @ 0,30 → 0) läuft von der Kante 0,45 Felder nach außen, 0,45 s. Kantenlicht (A2) 0,55 → 0,14 in 0,3 s.
+4. 0,45–0,85 s **Anschluss:** Ein Lichtpunkt `#ffd36b` Ø 0,12 Felder läuft vom versorgenden Depot oder HQ die neue Verbindung entlang (8 Felder/s, höchstens 0,4 s); die Linie entsteht hinter dem Punkt. Am Ziel geht die Lampe oder das Status-Zeichen an.
+5. bis 1,2 s **ein Rollen-Detail:** Fabrik = erste Rauchwolke, Rad dreht ¼; Turm = Lauf schwenkt einmal zum nächsten Pfad-Feld; Förderer = Rahmen senkt sich einmal; Depot = Lichtkreis wächst (B, gebaut).
+- **Grenze:** ≤ 1,2 s, ≤ 10 Teilchen je Bau, kein Kamerawackeln, kein Text. Mehrere Bauten in 0,3 s: Staubring nur für die letzten 3. Unter Zoom 0,6 nur Schritt 2 und 4. Zählt nicht ins Unruhe-Budget (eigene Aktion = Information, A Regel 4).
+
+**P2 Ausbau und Abriss:**
+- **Ausbau Sockel (Stufe):** Der neue Sockel-Teil (D: Ring, Zahnkranz, Lampe) erscheint 0,3 Felder über dem Stück und fällt in 0,22 s (ease-in) auf den Sockel. Beim Aufsetzen 6 Funken `#ffd36b` (bisher 4) und ein Ring-Puls Messing r 0,6 → 1,0 Felder @ 0,40 → 0, 0,35 s. Ersetzt `fx.upgrade.from/grow`.
+- **Ausbau Pfad (Waffe):** Die Waffe dreht einmal 360° in 0,4 s (ease-in-out), dann zeigt sie wieder zum Ziel.
+- **Abriss:** Das Stück hebt sich 0,25 Felder und blendet in 0,3 s aus, danach Staubring wie P1.3. Die Verbindung verlischt vom Stück zum Depot (umgekehrt zu P1.4).
+- **Grenze:** wie P1. Die Drehung der Waffe nur in der Bauphase; in der Welle entfällt sie (der Lauf zeigt immer sein Ziel).
+
+**P3 Das Land lebt im Netzlicht** (Modellbahn-Szenerie gegen die leere Fläche):
+- **Stücke je Kapitel** (Canvas, Kontur 1,5 px in der Boden-Fleckenfarbe, Körper L* 16–22, also dunkler als jedes Gebäude): I = Arbeiterhaus (0,6 × 0,4 Felder, Satteldach, 1 Fenster), Lattenzaun (3 Pfosten, 1,2 Felder), Kohlelore auf Stumpfgleis; II = Fischerhütte (0,5 × 0,4, Pultdach, 1 Fenster), Trockenmauer (Bogen aus 5 Steinen), Boot am Ufer (nur an Wasser); III = Hütte mit Schneedach `#c9d3dc` @ 0,5 (1 Fenster), Holzstapel, Zaun halb im Schnee.
+- **Lage:** Gruppen aus 2–3 Stücken auf freien Feldern, ≥ 2 Felder vom Pfad und von jedem Tor, nicht auf Rohstoff-Feldern. 1 Gruppe je 40 freie Felder, höchstens 8 je Karte. Lage fest aus der Karten-ID (Ansicht, nicht `rng.js`). Ein Gebäude deckt ein Stück zu (Stück nicht zeichnen, solange etwas darauf steht). Ebene 1 (Terrain-Cache), Fenster in Ebene 3 (Netzlicht-Cache).
+- **Licht:** Außerhalb des Netzlichts ist das Fenster dunkel `#2a2f2c`. Im Netzlicht: Fenster 0,08 × 0,08 Felder in der Biom-Lichtfarbe (I `#ffd9a0`, II `#e6f0ff`, III `#ffc87a`) @ 0,9, Schein r 0,25 Felder @ 0,10. Wächst ein Lichtkreis (neues Depot), gehen die Fenster darin nacheinander an, 80 ms je Fenster, von innen nach außen – das Netz bringt das Licht auf die ganze Platte. Saboteur kappt (A, Grund 3): Fenster im verlorenen Kreis gehen aus.
+- **Grenze:** Szenerie nie in Messing, nie rund wie ein Depot (nie für Baubares gehalten). Körper L* ≤ 22 (Fenster ausgenommen), Abstand zum Pfad ≥ 2 Felder (Gegner bleiben lesbar). Kein Rauch, keine Bewegung (still = kostet kein Budget). Ab 10 Gruppen wirkt die Platte voll – darum höchstens 8.
+
+**Prüfung P:** Kohlental Normal, Zoom 1,4, Video 1,5 s nach dem Bau eines Sägewerks (Playwright, 15 Bilder à 100 ms): In ≥ 6 Bildern sieht das Stück anders aus als im Endzustand (heute 2–3). Ein Tester sagt „das Teil wird hingestellt“. Hafenfestung W18 Zoom 1: jede Kartenhälfte hat ≥ 2 Szenerie-Gruppen; im Netzlicht ≥ 4 Fenster an, außerhalb alle dunkel. Pixel: Szenerie-Körper L* ≤ 22. `perf-sl.mjs`: p95 Eisenkessel W18 steigt um höchstens 1 ms (P3 liegt im Cache).
+**Reihenfolge für den Lead:** P1 (größter Gewinn, nur Zeichnung) → P2 → P3. Kein Spielstand-Wechsel, keine Bilder.
 
 ## Palette (`src/theme.js`)
 
