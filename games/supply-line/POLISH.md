@@ -6,6 +6,9 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-08) Eisenkessel Start (v0.263.0, 1180 × 820): Die Tipp-Karte oben rechts (x 705–1165, y 72–152) liegt auf dem Eingang der Nordfront (x ≈ 770). Den Eingang der Südfront (x ≈ 410) decken das Schild „Südfront“ und die Bau-Reiter. Beim Start sehe ich keinen der zwei Eingänge – Tipp-Karte links oben oder Startkamera so, dass beide Eingänge frei sind.
+- [ ] (QA, 2026-12-08) Eisenkessel W8 (v0.263.0, Armbrust gewählt): Die Zeile „Bolzen zu wenig → +3 Sägewerke +1 Werkstatt 135 Gold“ liegt auf dem Pfad-Schild „Südfront“ unten links; man liest nur „Südfron“ – Schild über die Zeile setzen oder Zeile rechts davon.
+
 - [ ] (Art, 2026-12-08) Gletscher (v0.260.0, Zoom 0,6, Nacht): Die Eiszunge hat gerade, waagrechte Streifen über die ganze Breite und liest sich wie ein Vorhang oder ein Dach, nicht wie fließendes Eis – Fließbänder als flache Bögen (nach unten gewölbt, zur Spitze enger, wie ART B6 im Archiv), Schuttrand 0,2 Felder an beiden Seiten.
 - [ ] (QA, 2026-12-08) Fenster zum Eisbruch (Eisgang W7, v0.257.0): Mit 60 Gold steht „Gold 60 – dir fehlen 140“ und direkt darunter „Welle 8: 28 Gegner – dann 0 Gold für Türme“. Das passt nicht zusammen – bei zu wenig Gold die Zeile „dann 0 Gold“ weglassen oder „erst ab 200 Gold“ zeigen.
 - [ ] (QA, 2026-12-08) Englisch Eisgang (v0.257.0): „Bridge way“, „Bridge way or give up ›“ und „Ore still left: 1 field outside – needs depots“ klingen holprig – „Bridge route“, „Rebuild the route or give up ›“, „1 ore field left outside your network“.
