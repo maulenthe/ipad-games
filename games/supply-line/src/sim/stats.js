@@ -52,6 +52,7 @@ export function newStats() {
     history: [], // per finished (or lost) wave: { wave, lives, gold, leaked, time, earned, delivered, kills, towerTime, readyTime, top }
     waveKills: {}, // tower id -> kills in the running wave (SL-024: best tower of the wave)
     waveDry: {}, // tower id -> seconds without ammo or network in the running wave (Engpass: which tower)
+    waveArmor: {}, // QA 08.12.: tower type -> [damage on armoured enemies before armour, damage armour took] in the running wave
     etch: { foes: 0, dmg: 0, kills: 0 }, // probe „Säure frisst Panzer“: etched armour, extra damage of other towers, falls
   };
 }
@@ -169,6 +170,29 @@ export function supplyLine(check) {
   return t('{what}: {who} leer in Welle {n}', { what, who, n: check.wave });
 }
 
+/** QA 08.12. (Vorposten W12): one hit of tower type `type` – `full` damage before armour, `dealt` after it. */
+export function recordArmor(state, type, full, dealt) {
+  const a = ((state.stats.waveArmor ??= {})[type] ??= [0, 0]);
+  a[0] += full;
+  a[1] += Math.max(0, full - dealt);
+}
+
+/**
+ * Share of the damage armour took in a wave (waveArmor): { share, type } – type = the tower type that lost the most
+ * to armour – or null without any loss.
+ */
+export function armorCut(byType) {
+  let full = 0;
+  let cut = 0;
+  let type = null;
+  for (const [k, [f, c]] of Object.entries(byType ?? {})) {
+    full += f;
+    cut += c;
+    if (c > 0 && (!type || c > byType[type][1])) type = k;
+  }
+  return type && full > 0 ? { share: Math.round((cut / full) * 100) / 100, type } : null;
+}
+
 /** Called once per finished wave (and once when the match is lost). */
 export function recordWave(state) {
   const s = state.stats;
@@ -202,9 +226,12 @@ export function recordWave(state) {
     dry.list = list.sort((a, b) => b.secs - a.secs || a.id - b.id);
   }
   s.waveDry = {};
+  const armor = armorCut(s.waveArmor);
+  s.waveArmor = {};
   s.history.push({
     wave: state.wave, lives: state.lives, gold: state.gold, leaked: s.leaked, time: Math.round(state.time),
     earned: s.earned, delivered: s.delivered, kills: s.kills, towerTime: s.towerTime, readyTime: s.readyTime, top, dry,
+    ...(armor ? { armor } : {}),
   });
 }
 

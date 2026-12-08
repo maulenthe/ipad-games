@@ -9,7 +9,7 @@ import { towerStats, towerRange } from './towers.js';
 import { isAir } from './combat.js';
 import { buildCost } from './talents.js';
 import { modMul } from './modifiers.js';
-import { ensureStats, topLeak } from './stats.js';
+import { ensureStats, topLeak, armorCut } from './stats.js';
 import { towerRoom, crossbowRoom, buildLimit } from './challenge.js';
 import { missingLink, linkAdvice, ammoBalance, fixAdvice } from './supply.js';
 import { checkPlacement } from './buildings.js';
@@ -358,11 +358,32 @@ export function ammoIsCause(supply, empty, towers) {
 }
 
 /**
+ * QA 08.12. (Vorposten W12: „Bolzen fehlen“, but 4× „Durchschlag“ held the wave): armour took at least B.armorShare
+ * of the tower damage in the wave. Then the hits bounce off – the empty towers only fired on longer – and that cause
+ * wins before the supply in preview and defeat. Reads the history entry of this wave (after it ended) or the running
+ * wave. Returns { share, type, good, up } (up = the upgrade of `type` that breaks armour, or null) or null.
+ */
+export function armorCause(state) {
+  const s = ensureStats(state);
+  const e = s.history[s.history.length - 1];
+  const a = e?.wave === state.wave ? e.armor : armorCut(s.waveArmor);
+  if (!a || a.share < B.armorShare) return null;
+  const d = def(a.type);
+  const up = (d.paths ?? []).flatMap((p) => p.tiers).find((x) => x.add?.pierce)?.name ?? null;
+  return { ...a, good: d.tower?.ammo ?? null, up };
+}
+
+/** „Bolzen prallen ab“ / „Bolts bounce off“ for the armour cause a (armorCause). */
+export function armorWord(a) {
+  return t('{good} prallen ab', { good: CONFIG.goods[a.good]?.name ?? t('Treffer') });
+}
+
+/**
  * The same rule on a forecast with empty towers (sim/forecast.js: lost = % of fire time without ammo, list = dry
  * towers, waveTime). Dry flak against flyers counts like airDry: at least B.emptyShare of the air towers. false for f.ok.
  */
 export function forecastAmmoCause(state, f) {
-  if (!f || f.ok) return false;
+  if (!f || f.ok || f.armor) return false; // QA 08.12.: bouncing hits come first (armorCause)
   // like dryInWave: a tower counts as empty from dryMinSeconds of the (forecast) wave on
   const min = Math.max(CONFIG.stats.drySeconds, (f.waveTime ?? 0) * B.dryWaveShare);
   const ids = new Set((f.list ?? []).filter((x) => (x.secs ?? min) >= min).map((x) => x.id));
@@ -402,7 +423,8 @@ export function breachReport(state, needs = null) {
   // QA 2026-12-02: no tower stood empty → the supply is not the reason, even with a low ready share.
   // QA 2026-12-06 (Frostsee): dry flak against flyers blames the supply too, even with full crossbows.
   const airEmpty = airDry(state, dried);
-  const supplyCase = ammoIsCause(supply, empty.length, towers.length);
+  const armor = armorCause(state); // QA 08.12.: hits that bounce off are the cause before empty towers
+  const supplyCase = !armor && ammoIsCause(supply, empty.length, towers.length);
   if (supplyCase || airEmpty.length) {
     if (!supplyCase) base.empty = airEmpty; // the map marks the dry flak
     // QA 2026-11-30: name the one missing building and the one action (icon = that building).
@@ -479,6 +501,13 @@ export function breachReport(state, needs = null) {
       ...base, reason: 'range', offNet, title: t('Durchbruch: zu wenig Reichweite'),
       text: `${cause} ${spare}${act}`, cause, act, fixed: capped || depotFull,
     };
+  }
+  if (armor) {
+    const towersName = B.plural[armor.type] ?? def(armor.type).name;
+    const cause = t('Die Panzerung schluckte {p} % des Schadens deiner {towers}.', { p: Math.round(armor.share * 100), towers: towersName });
+    const act = armor.up ? t('Baue „{up}“ an deinen {towers} oder Türme mit schweren Treffern.', { up: armor.up, towers: CONFIG.front.dative[armor.type] ?? towersName })
+      : t('Baue Türme mit schweren Treffern.');
+    return { ...base, reason: 'power', armor, title: t('Durchbruch: {what}', { what: low(armorWord(armor)) }), text: `${cause} ${spare}${act}`, cause, act, fixed: capped };
   }
   const cause = t('Deine Türme hatten Munition und erreichen den Pfad. Die Gegner hielten aber zu viel aus.');
   const act = capped ? t('Die Grenze der Herausforderung ist erreicht: Baue deine Türme aus.') : t('Baue Türme aus oder baue mehr Türme.');

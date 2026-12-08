@@ -9,7 +9,7 @@ import { hqCap, nextDepotStage } from '../src/sim/tech.js';
 import { isMapUnlocked } from '../src/campaign.js';
 import { challengeOf, challengeText } from '../src/sim/challenge.js';
 import { run, playBot } from './helpers.js';
-import { PASSIVE_V, SPLIT_V, LINK_V, LEAN_V } from './bots-vor.js';
+import { PASSIVE_V, SPLIT_V, SPLIT_F, LINK_V, LEAN_V } from './bots-vor.js';
 
 const ID = 'vorposten';
 const O = CONFIG.buildings.hq.outpost;
@@ -121,4 +121,23 @@ test('Vorposten: passive loses; two networks win narrowly, the link wins clearly
   const lean = playBot(LEAN_V, opts);
   assert.equal(lean.phase, 'won');
   assert.equal(lean.challenge.broken, false, '4 depots with „Depot II“ reach the Vorposten');
+});
+
+// QA 08.12. (SOFORT): „Versorge zwei Netze getrennt“ lost from W14 on (crossbows alone, beetles), after 30 minutes.
+// Oil lies at the HQ and chain C is open from the start: the networks kept apart win with flamers in the west.
+test('Vorposten: the networks kept apart win with flamers at the HQ (oil in the west, no link)', (t) => {
+  const map = CONFIG.maps[ID];
+  assert.ok(map.campaign.startTech.includes('chainC'));
+  const s = createState(1, ID, 'normal', 'campaign');
+  const hq = s.buildings.find((b) => b.type === 'hq' && !b.outpost);
+  const [oc, or] = map.resources.oil[0];
+  assert.ok(Math.hypot(oc + 1 - (hq.col + 1), or + 1 - (hq.row + 1)) <= netRadius(s, hq), 'the oil lies in the HQ network');
+  for (const seed of [1, 2]) {
+    const r = playBot(SPLIT_F, { mapId: ID, rules: 'campaign', spend: 'mixed', seed });
+    assert.equal(r.phase, 'won', `seed ${seed}: wave ${r.wave}`);
+    assert.ok(!r.buildings.some((b) => b.type === 'depot'), 'no depot: the two networks stay apart');
+    const min = r.time / 60;
+    assert.ok(min >= 30 && min <= 46, `${min.toFixed(1)} min`);
+    t.diagnostic(`Getrennt mit Flammenwerfern (Seed ${seed}): ${r.lives} ♥, ${min.toFixed(1)} min`);
+  }
 });

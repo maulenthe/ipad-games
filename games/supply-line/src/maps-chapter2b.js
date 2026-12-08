@@ -77,9 +77,11 @@ export const CHAPTER_2B = {
   // Map 9: the new idea is a second, small HQ (Vorposten, CONFIG.buildings.hq.outpost) in the east, between the two
   // middle lanes. The path passes the Vorposten first and the HQ last. Wood lies at both, ore only in the west, coal
   // only at the Vorposten: two chain-A networks run on their own, grenades need ore and coal in one network – 5 depots.
+  // QA 08.12. (two networks were a late dead end from W14): oil lies at the HQ and chain C is open from the start –
+  // the networks kept apart answer the beetles with flamers in the west („Panzerbrecher“).
   vorposten: {
     name: 'Vorposten',
-    blurb: 'Dein HQ steht im Westen, ein kleiner Vorposten im Osten. Versorge zwei Netze getrennt oder verbinde sie teuer.',
+    blurb: 'Dein HQ steht im Westen, ein kleiner Vorposten im Osten. Halte die Netze getrennt (Öl am HQ: Flammenwerfer) oder verbinde sie teuer (Erz und Kohle: Granaten).',
     idea: 'Neu: Zweites HQ',
     biome: 'coast',
     cols: 40,
@@ -92,19 +94,19 @@ export const CHAPTER_2B = {
       forest: [[2, 6, 3, 3], [25, 7, 3, 3], [14, 8, 3, 3], [33, 9, 3, 3], [6, 20, 3, 2], [31, 23, 3, 2]],
       ore: [[7, 14, 2, 2]],
       coal: [[25, 13, 2, 2]],
-      oil: [[1, 22, 2, 2]],
+      oil: [[2, 12, 2, 2]],
       copper: [[37, 1, 2, 2]],
     },
     where: {
       forest: 'neben dem HQ und neben dem Vorposten',
       chainB: 'Erz liegt beim HQ im Westen, Kohle beim Vorposten. Für Granaten brauchst du beides in einem Netz.',
-      chainC: 'Die Ölquelle liegt links unten hinter dem Ausgang.',
+      chainC: 'Die Ölquelle liegt neben dem HQ im Westen. Brandöl geht ohne Verbindung zum Vorposten.',
       chainD: 'Kupfer liegt oben rechts am Eingang.',
     },
     wonTip: 'Beide Lager halten. Dein Nachschub reicht von einem Ende der Karte zum anderen.',
     campaign: {
       hp: 1.15, // CEO 05.12.: ranks + Verbund everywhere, 1.0 × 1.15 (bots: link 17 ♥, two networks 17 ♥, challenge 12 ♥)
-      startTech: ['chainB'],
+      startTech: ['chainB', 'chainC'],
       // SL-052 probe: saboteurs from wave 7. They stop where a depot link crosses the path (cols 11 and 20 between
       // HQ and Vorposten) and cut it for a while. A linked network pays with guarded crossings.
       waves: [
@@ -127,7 +129,7 @@ export const CHAPTER_2B = {
           title: 'Neu: Vorposten', icon: 'depot',
           text: 'Der Vorposten ist ein kleines zweites HQ mit eigenem Lager. Sein Netz ist klein, du kannst es ausbauen wie ein Depot.',
           tipHead: 'So geht’s:',
-          tip: 'Die Gegner kommen zuerst am Vorposten vorbei. Baue dort Sägewerk, Werkstatt und Armbrüste. Verbinde beide Netze, wenn du Erz und Kohle zusammenbringen willst.',
+          tip: 'Die Gegner kommen zuerst am Vorposten vorbei. Baue dort Sägewerk, Werkstatt und Armbrüste. Verbinde beide Netze, wenn du Erz und Kohle zusammenbringen willst. Ohne Verbindung baust du am HQ Flammenwerfer mit Öl.',
         },
         {
           // SL-052 probe: the first net enemy.
@@ -269,12 +271,12 @@ export const CHAPTER_2B_EN = {
   },
   vorposten: {
     name: 'Outpost',
-    blurb: 'Your HQ stands in the west, a small outpost in the east. Supply two networks on their own or link them at a cost.',
+    blurb: 'Your HQ stands in the west, a small outpost in the east. Keep the networks apart (oil at the HQ: flamethrowers) or link them at a cost (ore and coal: shells).',
     idea: 'New: A second HQ',
     where: {
       forest: 'next to the HQ and next to the outpost',
       chainB: 'Ore lies at the HQ in the west, coal at the outpost. Shells need both in one network.',
-      chainC: 'The oil well lies bottom left beyond the exit.',
+      chainC: 'The oil well lies next to the HQ in the west. Fire oil works without a link to the outpost.',
       chainD: 'Copper lies top right at the entrance.',
     },
     wonTip: 'Both stores hold. Your supply reaches from one end of the map to the other.',
@@ -283,7 +285,7 @@ export const CHAPTER_2B_EN = {
       learn: [{
         locked: 'Comes with your first crossbow.', title: 'New: Outpost',
         text: 'The outpost is a small second HQ with its own store. Its network is small; you can upgrade it like a depot.',
-        tipHead: 'How to:', tip: 'The enemies pass the outpost first. Build a sawmill, a workshop and crossbows there. Link both networks if you want to bring ore and coal together.',
+        tipHead: 'How to:', tip: 'The enemies pass the outpost first. Build a sawmill, a workshop and crossbows there. Link both networks if you want to bring ore and coal together. Without a link, build flamethrowers with oil at the HQ.',
       }, {
         locked: 'Comes after wave 6.', title: 'New: Saboteur',
         text: 'The saboteur attacks your network. It stops at the first depot link near the path and cuts it for 50 s. If a link lies near the path, a violet ring shows which one first. Set towers at the crossing to target “Net”.',

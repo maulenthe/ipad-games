@@ -60,7 +60,7 @@ function ammoWord(good, short) {
 export function previewVerdict(cover, supply) {
   const good = supply?.need?.good ?? null;
   if (supply?.lives > 0) {
-    const what = supply.short ? ammoWord(good, false) : cover?.low ? t('Reichweite fehlt') : t('Türme zu schwach');
+    const what = supply.short ? ammoWord(good, false) : supply.armor ?? (cover?.low ? t('Reichweite fehlt') : t('Türme zu schwach'));
     return { level: 'low', text: `✗ ${what} · −${supply.lives} ♥` };
   }
   if (supply && !supply.ok) return { level: 'fair', text: `! ${supply.forecast ? ammoWord(good, true) : t('Munition knapp')}` };

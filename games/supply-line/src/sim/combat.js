@@ -5,7 +5,7 @@ import { getNetwork, def, centerOf } from './network.js';
 import { capOf, ammoUse } from './tech.js';
 import { towerStats, towerRange } from './towers.js';
 import { rateFactor, ammoFactor } from './service.js';
-import { recordKill, recordEarn, recordLeak } from './stats.js';
+import { recordKill, recordEarn, recordLeak, recordArmor } from './stats.js';
 import { bossFp } from './milestones.js';
 import { talentMul } from './talents.js';
 import { modMul } from './modifiers.js';
@@ -182,6 +182,7 @@ export function damageEnemy(state, e, amount, src = null, pierce = 0, shieldMul 
   const etch = etchPierce(state, e); // probe: acid eats armour
   const dmg = Math.min(e.hp, hitDamage(e.type, amount, pierce + etch) * vm);
   if (etch > 0) recordEtch(state, e, dmg - Math.min(e.hp, hitDamage(e.type, amount, pierce) * vm), src);
+  if (src && CONFIG.enemies[e.type].armor) recordArmor(state, src.type, Math.min(e.hp, amount * vm), dmg); // QA 08.12.: „Bolzen prallen ab“
   e.hp -= dmg;
   if (src) src.dealt = (src.dealt ?? 0) + dmg;
   if (e.hp <= 0) {

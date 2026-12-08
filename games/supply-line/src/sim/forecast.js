@@ -7,6 +7,7 @@ import { CONFIG } from '../config.js';
 import { step } from './state.js';
 import { startWave, waveCount } from './waves.js';
 import { supplyCheck } from './stats.js';
+import { armorCause } from './breach.js';
 import { def } from './network.js';
 import { ammoBalance, madeOf } from './supply.js';
 import { crossbowRoom, towerRoom } from './challenge.js';
@@ -143,6 +144,7 @@ export function forecastResult(state, job) {
   // QA-Spaß 07.12.: what the chain makes of each good the wave needs – a factory build answers with „Bolzen +60/min“.
   res.made = {};
   for (const g in res.needs ?? {}) res.made[g] = madeOf(state, g);
+  res.armor = armorCause(job.s); // QA 08.12. (Vorposten W12): hits that bounce off, before „Bolzen fehlen“
   if (c.ok) return res;
   // QA 07.12. (Frostsee W8): towers that stand (almost) the whole wave empty, and why at their maker.
   res.emptyIds = emptyIds(c, res.waveTime);

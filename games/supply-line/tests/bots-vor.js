@@ -39,3 +39,8 @@ const LINK_II = [['depot', 9, 11], ['upgradeDepot', 9, 11], ['depot', 13, 11], [
 // first crossbow at each HQ.
 const PIERCE = [['upgrade', 21, 10, 0], ['upgrade', 9, 10, 0]];
 export const LEAN_V = [...EAST, ...WEST, ...PIERCE, ...LAB_II, ...MORE, ...LINK_II, ...CHAIN_B];
+// QA 08.12. (two networks were a late dead end): the west network has its own oil next to the HQ. Research
+// „Kette C“, then pump, refinery and flamers at the west lane (col 11) – „Panzerbrecher“ answers the beetles.
+const FLAME_W = [['pump', 3, 12], ['refinery', 4, 13], ['flamer', 9, 11], ['flamer', 9, 9],
+  ['upgrade', 9, 11, 1], ['upgrade', 9, 11, 1], ['upgrade', 9, 9, 1], ['upgrade', 9, 9, 1]];
+export const SPLIT_F = [...EAST, ...WEST, ...LAB, ...FLAME_W, ...MORE, ['crossbow', 8, 11], ['crossbow', 21, 9]];

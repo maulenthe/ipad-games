@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.242.0 – 2026-12-08 · Vorposten: Beide Wege gewinnen, und Panzer heißen Panzer
+- **Getrennte Netze tragen bis zum Ende:** Auf „Vorposten“ liegt die Ölquelle jetzt neben deinem HQ, und Kette C (Brandöl) ist von Anfang an offen. Hältst du die Netze getrennt, baust du am HQ Flammenwerfer. Mit „Panzerbrecher“ halten sie die Panzerkäfer ab Welle 14. Verbindest du die Netze, bekommst du wie bisher Granaten. Der Kartentext sagt beide Wege.
+- **Die Vorschau nennt die richtige Ursache:** Prallen deine Bolzen an der Panzerung ab, steht in der Vorschau „✗ Bolzen prallen ab“ statt „Bolzen fehlen“. Das Endfenster sagt dasselbe: „Durchbruch: Bolzen prallen ab“, wie viel Schaden die Panzerung schluckte, und der Rat „Baue ‚Durchschlag‘ an deinen Armbrüsten“.
+
 ## v0.241.0 – 2026-12-08 · Depots speichern: jedes Depot hat ein Lager
 - **Depots lagern Munition:** Ein Depot hält jetzt einen Vorrat für die Türme an diesem Depot. Das Lager füllt sich in der Bauphase aus dem Überschuss deiner Werke. In der Welle versorgt es seine Türme zuerst.
 - **Du siehst das Lager:** Unter dem Depot zeigt ein kleiner Balken den Füllstand. Im Depot-Fenster steht die Zahl je Munition, zum Beispiel „12 / 12 Bolzen“.

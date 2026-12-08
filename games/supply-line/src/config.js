@@ -12,7 +12,7 @@ import { longer } from './latewaves.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.241.0',
+  version: '0.242.0',
 };
 
 export const CONFIG = {
@@ -235,6 +235,7 @@ export const CONFIG = {
   // idleGold (QA 2026-12-02): from this much unspent gold the defeat reason names it.
   // netShare (QA 2026-12-02): below this share of the red stretch reachable from the network, the advice is a depot first.
   breach: { step: 0.5, gapMin: 3, emptyShare: 0.35, supplyLow: 0.7, coverLowSeconds: 8, refEnemy: 'runner', idleGold: 100, netShare: 0.5,
+    armorShare: 0.4, // QA 08.12. (Vorposten W12): armour took this share of the tower damage → „Bolzen prallen ab“
     dryWaveShare: 0.2, // QA 2026-12-02: a tower counts as empty for the defeat from 20 % of the wave time without ammo
     plural: { crossbow: 'Armbrüste', mortar: 'Mörser', flamer: 'Flammenwerfer', tesla: 'Tesla-Spulen' },
     // QA 2026-12-02: the chain makes enough, the ammo came too slowly – one step, as in the wave preview.

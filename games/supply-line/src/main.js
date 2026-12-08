@@ -70,7 +70,7 @@ import { scoreOf } from './sim/score.js';
 import { scoreFactor } from './sim/modifiers.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
 import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterVictory, isGuided, menuDifficulty, nextDifficulty, menuStars, levelChange, starTotal, starsOf, marksOf, goalModel, endlessGoal, livesForStar, livesStarNotice, livesToSpare, openStars } from './campaign.js';
-import { breachReport, frontBreak, coverageHint, forecastAmmoCause } from './sim/breach.js';
+import { breachReport, frontBreak, coverageHint, forecastAmmoCause, armorWord } from './sim/breach.js';
 import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak, buildLimit, crossbowRoom } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
 import { feedCause } from './feedcause.js';
@@ -2437,12 +2437,14 @@ function supplyPreview(st) {
       // („Flak leer – Flakwerk bekommt zu wenig Eisen“), whatever the share of the other towers.
       const empty = f.ok ? null : emptyLine(f.empty);
       const powerFirst = !f.ok && !ammo && !empty;
-      const cause = powerFirst ? `${cover.shown?.low ? t('Reichweite fehlt') : t('Türme zu schwach')} · ${dryNote(f)}`
+      // QA 08.12. (Vorposten W12): hits that bounce off name the armour, as the defeat window does (armorCause).
+      const weak = f.armor && !cover.shown?.low ? armorWord(f.armor) : cover.shown?.low ? t('Reichweite fehlt') : t('Türme zu schwach');
+      const cause = powerFirst ? `${weak} · ${dryNote(f)}`
         : livesCause(f, step, !!cover.shown?.low, step === 'chain' ? crossbowFix() : null);
       // Clean-Pass 2026-12-03 (Art, Kohlental W12): head, bar and one advice. With an ammo shortage the advice is the
       // supply step; the empty share („Türme 16 % der Zeit leer“) moves behind „Details“.
       const step2 = gold && !f.ok && hint ? ` · ${hint}` : '';
-      return { ok: false, short: ammo, lives: f.lives, level: 'low', text: forecastHead(f, st.lives),
+      return { ok: false, short: ammo, armor: powerFirst && !cover.shown?.low ? weak : null, lives: f.lives, level: 'low', text: forecastHead(f, st.lives),
         cause: f.ok || powerFirst || empty ? cause : null, detail: powerFirst || empty ? null : f.ok ? null : fire && !gold ? `${cause} · ${sstep.text}` : `${cause}${step2}`, hint: f.ok || gold ? null : hint,
         need, show: !f.ok && !!f.list?.length, forecast: true, fire: !!fire && !gold, go: goLabel(st, fire || gold ? null : sstep), gold };
     }

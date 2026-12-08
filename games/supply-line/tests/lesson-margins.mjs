@@ -13,7 +13,7 @@ import { ICE_E, BRIDGE_E, CORNER_E } from './bots-eis.js';
 import { ICE_G, VALLEY_G } from './bots-glacier.js';
 import { MIDDLE_H, ALL_H } from './bots-hafen.js';
 import { BRIDGE_P, ALONE_P, CORNER_P } from './bots-polar.js';
-import { SPLIT_V, LINK_V } from './bots-vor.js';
+import { SPLIT_F, LINK_V } from './bots-vor.js';
 import { EAST_N, LINK_N, CORNER_N } from './bots-nord.js';
 import { MAIN_A } from './bots-ausg.js';
 import { ACID_S } from './bots-salz.js';
@@ -38,7 +38,7 @@ export const ROWS = [
   ['eisenkessel', 'both', BOTH_E, c('eisenkessel')], ['eisenkessel', 'north', NORTH_E, c('eisenkessel')], ['eisenkessel', 'lean', LEAN_E, c('eisenkessel')],
   ['bergpass', 'lab', LAB_K, c('bergpass')], ['bergpass', 'solid', SOLID, c('bergpass')],
   ['salzkueste', 'acid', ACID_S, c('salzkueste')], ['salzkueste', 'lab', LAB_K, c('salzkueste')],
-  ['vorposten', 'link', LINK_V, c('vorposten', { spend: 'mixed' })], ['vorposten', 'split', SPLIT_V, c('vorposten', { spend: 'mixed' })],
+  ['vorposten', 'link', LINK_V, c('vorposten', { spend: 'mixed' })], ['vorposten', 'split', SPLIT_F, c('vorposten', { spend: 'mixed' })],
   ['hafenfestung', 'all', ALL_H, c('hafenfestung')], ['hafenfestung', 'middle', MIDDLE_H, c('hafenfestung')],
   ['frostsee', 'flak', FLAK_F, c('frostsee')], ['frostsee', 'bows', CROSS_F, c('frostsee')],
   ['eisgang', 'bridge', BRIDGE_E, c('eisgang')], ['eisgang', 'noflak', bare(BRIDGE_E), c('eisgang')], ['eisgang', 'ice', ICE_E, c('eisgang')], ['eisgang', 'corner', CORNER_E, c('eisgang')],

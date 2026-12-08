@@ -1339,5 +1339,11 @@ export const EN = {
     'Ein Finger ziehen: Karte verschieben': 'Drag one finger: move the map',
     'Zwei Finger spreizen: zoomen': 'Spread two fingers: zoom',
     'Dein Gold hätte die Welle gehalten: {note}.': 'Your gold would have held the wave: {note}.',
+    // QA 08.12. (Vorposten W12): armour as the cause in preview and defeat (sim/breach.js armorCause).
+    '{good} prallen ab': '{good} bounce off',
+    'Treffer': 'Hits',
+    'Die Panzerung schluckte {p} % des Schadens deiner {towers}.': 'Armour took {p} % of the damage of your {towers}.',
+    'Baue „{up}“ an deinen {towers} oder Türme mit schweren Treffern.': 'Build “{up}” on your {towers} or towers with heavy hits.',
+    'Baue Türme mit schweren Treffern.': 'Build towers with heavy hits.',
   },
 };
