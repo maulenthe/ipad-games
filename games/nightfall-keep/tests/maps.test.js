@@ -14,6 +14,8 @@ import { createSaver } from '../src/engine/save.js';
 import { advance, buildTarget, campaignUnlocked, guideStep } from '../src/tutorial.js';
 import { citadelBot, front, openAll, passiveBot, place, playGame, spot, villageBot } from './helpers.js';
 import { buildingNight, lessonFor } from '../src/sim/campaign.js';
+import { offscreenAttacks } from '../src/attack-view.js';
+import { THEME } from '../src/theme.js';
 
 const MAPS = Object.keys(CONFIG.campaigns);
 const T = CONFIG.campaigns.graupass.terrain;
@@ -183,6 +185,40 @@ test('save v21 -> v22: the roads learn the way around every wall', () => {
   assert.equal(loaded.saveVersion, SAVE_VERSION);
   assert.deepEqual(loaded.paths, state.paths);
   assert.ok(loaded.paths[0].walls[0].detour.extra > 0);
+});
+
+test('save v23 -> v24: the roads look again, now that buildings block the way around', () => {
+  const state = createState(4, 'normal', 'graupass');
+  state.gold = 500;
+  for (const [building, x, y] of [['palisade', 200, 0], ['house', 200, -70], ['house', 200, 70]]) {
+    assert.equal(applyAction(state, { type: 'place', building, x, y }).ok, true);
+  }
+  const old = JSON.parse(serialize(state));
+  old.saveVersion = 23;
+  old.paths[0].walls[0].detour = { pts: [], cum: [0], length: 0, extra: 1 }; // the old, short way through the houses
+  const loaded = deserialize(JSON.stringify(old));
+  assert.equal(loaded.saveVersion, SAVE_VERSION);
+  assert.deepEqual(loaded.paths, state.paths);
+});
+
+test('an attack outside the view gets its label on the edge where its road comes in', () => {
+  const state = createState(4, 'normal', 'graupass');
+  const top = 70;
+  const { x, y } = attackEntrance(state.paths[state.wave.attacks[0].pathId]);
+  // Look far to the left of the entrance: the road comes in from the right edge.
+  const camera = { x: x - 2000, y, zoom: 1, viewW: 1180, viewH: 820 };
+  const [edge] = offscreenAttacks(state, camera, top, 0);
+  assert.equal(edge.arrow, '→');
+  assert.equal(edge.alignX, 1);
+  assert.equal(edge.left, camera.viewW - THEME.attackEdge.margin);
+  assert.ok(Math.abs(edge.top - camera.viewH / 2) < 1, 'level with the road');
+  // With the build sheet open, the label stays left of it.
+  assert.equal(offscreenAttacks(state, camera, top, 380)[0].left, camera.viewW - 380 - THEME.attackEdge.margin);
+  // Below the view: the label sits on the bottom edge, above the buttons.
+  const below = offscreenAttacks(state, { ...camera, x, y: y - 2000 }, top, 0)[0];
+  assert.equal(below.arrow, '↓');
+  assert.equal(below.top, camera.viewH - THEME.attackEdge.bottomPadding);
+  assert.equal(below.alignY, 1);
 });
 
 test('the day view frames the village, the night view adds every attack entrance', () => {

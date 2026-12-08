@@ -17,6 +17,8 @@ const STEPS = {
     const { treasury, ...decrees } = s.council.decrees;
     return { ...s, council: { ...s.council, decrees: treasury ? { ...decrees, builders: true } : decrees } };
   },
+  // v24: buildings block the way around a wall; the roads look again.
+  23: (s) => ({ ...s, paths: buildPaths(CONFIG.campaigns[s.campaign].terrain, s.slots) }),
 };
 
 export function migrate(data) {

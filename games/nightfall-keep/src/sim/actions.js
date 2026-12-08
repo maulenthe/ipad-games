@@ -85,7 +85,7 @@ export function applyAction(state, action) {
       state.stats.built += 1;
       if (type === 'barracks') onBarracksBuilt(state, slot);
       refreshMaxHp(state);
-      if (slot.kind === 'wall') state.paths = roads(state);
+      state.paths = roads(state);
       return { ok: true, slot: id };
     }
     case 'relocate': {
@@ -104,7 +104,7 @@ export function applyAction(state, action) {
       for (const troop of state.troops) if (troop.home === slot.id) {
         troop.x += dx; troop.y += dy; troop.postX += dx; troop.postY += dy;
       }
-      if (slot.kind === 'wall') state.paths = roads(state);
+      state.paths = roads(state);
       return { ok: true, slot: slot.id };
     }
     case 'demolish': {
@@ -116,7 +116,7 @@ export function applyAction(state, action) {
       slot.building = null;
       clearWallLine(state, slot);
       if (building.type === 'barracks') state.troops = state.troops.filter(troop => troop.home !== slot.id);
-      if (slot.kind === 'wall') state.paths = roads(state);
+      state.paths = roads(state);
       state.gold += refund;
       refreshMaxHp(state);
       return { ok: true, refund };

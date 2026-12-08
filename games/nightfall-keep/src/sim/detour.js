@@ -12,10 +12,12 @@ function distToSegment(ax, ay, bx, by, x, y) {
   return Math.hypot(x - ax - t * dx, y - ay - t * dy);
 }
 
-/** Every standing wall as a segment: drawn wall lines in full, a single road defence across its road. */
+/** Every standing wall as a segment: drawn wall lines in full, a single road defence across its road.
+ * Every building in the village (ruins too) is a disc [x, y, x, y, radius]: houses side by side close a gap. */
 export function wallSegments(slots) {
   const segments = [];
   for (const slot of slots) {
+    if (slot?.building && slot.kind !== 'wall') segments.push([slot.x, slot.y, slot.x, slot.y, W.buildingBlock]);
     if (!slot || slot.kind !== 'wall' || !isRoadBarrier(slot.building)) continue;
     const line = slot.wallLine;
     if (line) {
@@ -31,10 +33,11 @@ export function wallSegments(slots) {
   return segments;
 }
 
-/** True where nobody on foot can walk: walls, water off the bridges, rocks, mountains, dense forest, the keep. */
+/** True where nobody on foot can walk: walls, water off the bridges, rocks, mountains, dense forest, buildings, the keep. */
 export function blockedAt(terrain, segments, x, y) {
-  for (const [ax, ay, bx, by] of segments) if (distToSegment(ax, ay, bx, by, x, y) < W.thickness) return true;
+  for (const [ax, ay, bx, by, r] of segments) if (!r && distToSegment(ax, ay, bx, by, x, y) < W.thickness) return true;
   for (const road of terrain.roads) if (distToPolyline(road.pts, x, y) < W.roadHalf) return false;
+  for (const [cx, cy, , , r] of segments) if (r && Math.hypot(x - cx, y - cy) < r) return true;
   if (distToPolyline(terrain.river.pts, x, y) < terrain.river.width / 2) return true;
   for (const list of [terrain.rocks, terrain.mountains, terrain.forests]) {
     for (const [cx, cy, r] of list ?? []) if (Math.hypot(x - cx, y - cy) < r) return true;

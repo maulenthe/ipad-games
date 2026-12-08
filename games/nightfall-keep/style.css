@@ -383,13 +383,12 @@ textarea {
   padding: 7px 9px; background: var(--field); border-radius: 8px; font-size: 15px;
 }
 .attack-edges {
-  position: absolute; bottom: calc(var(--safe-b) + 76px); left: calc(var(--safe-l) + 14px);
-  display: grid; justify-items: start; gap: 4px; margin: 0; padding: 0; list-style: none;
+  position: absolute; inset: 0; margin: 0; padding: 0; list-style: none;
   font-size: 15px; font-weight: 700;
 }
 #ui > .attack-edges { pointer-events: none; }
 .attack-edges li {
-  display: flex; gap: 6px; align-items: center; padding: 3px 9px;
+  position: absolute; white-space: nowrap; display: flex; gap: 6px; align-items: center; padding: 3px 9px;
   border-radius: var(--r-button); background: var(--danger); color: var(--panel-solid);
 }
 .placement-links li { margin-top: 4px; border-left: 3px solid var(--accent-text); }

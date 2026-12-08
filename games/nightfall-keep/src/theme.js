@@ -164,7 +164,7 @@ export const THEME = {
   weakPoint: { color: '#6b4fa8', ink: '#fbf7ef', radius: 40 }, // the mage tower's mark on the weakest road
   attackBadge: { reach: 300 }, // how far along the road the day badge of an attack sits
   attackCamp: { size: 112, setback: 48, roadside: 68, glow: 0.58 },
-  attackEdge: { sidePadding: 104, bottomPadding: 98 },
+  attackEdge: { sidePadding: 104, bottomPadding: 98, margin: 14, stack: 34 },
   troopSpriteSize: 36,
   // Approved enemy sprites. Sizes account for the transparent margins of each asset.
   enemySpriteSize: {

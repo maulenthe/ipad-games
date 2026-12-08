@@ -20,6 +20,13 @@ function nearest(state, point, type, ignored) {
   return best;
 }
 
+/** The partner type this building wants but the village does not have yet, or null. */
+export function missingPartner(state, type) {
+  const neighbor = bonuses[type]?.neighbor;
+  if (!neighbor || state.slots.some(slot => slot.building?.type === neighbor && !slot.building.ruined)) return null;
+  return neighbor;
+}
+
 export function synergyBonus(state, slot, effect) {
   const ground = terrainBonus(state, slot, effect);
   const rule = bonuses[slot.building?.type];

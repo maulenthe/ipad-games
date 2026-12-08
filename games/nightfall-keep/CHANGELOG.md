@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.59.0 · 2026-12-08 · Häuser schließen die Lücke
+
+- Gebäude versperren jetzt den Weg um eine Mauer. Stellst du ein Haus oder einen Hof an das Ende einer Palisade, müssen die Gegner weiter laufen oder die Mauer einschlagen. Zwei Häuser links und rechts einer Palisade zwingen Plünderer an die Mauer. Auch Ruinen stehen im Weg.
+- Die rote Umweg-Spur am Tag folgt jedem Bau sofort: Baust du ein Gebäude in die Lücke, verschwindet sie oder wird länger.
+- Das rote Schild für Gegner außerhalb des Bilds steht jetzt an dem Rand, an dem ihre Straße ins Bild kommt, auf Höhe der Straße. Kommen sie von rechts, steht es rechts.
+- Fehlt einem Gebäude der Partner für seinen Paar-Bonus, sagt das Bau-Panel es: „Noch kein Partner. Baue zuerst eine Kaserne.“
+
 ## v0.58.1 · 2026-12-08 · Der Weg bis zur Burg
 
 - Am Tag zeigt die rote Spur der Angreifer jetzt den ganzen Weg: hinter dem Dorfeingang läuft sie heller weiter bis vor den Bergfried und endet mit einem kleinen Pfeil. So siehst du vor der ersten Nacht, wo dein erster Turm hingehört.

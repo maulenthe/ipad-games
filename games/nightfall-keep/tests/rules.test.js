@@ -8,7 +8,7 @@ import { morningIncome, morningIncomeSources } from '../src/sim/day.js';
 import { buildCostOf, buildingDef, farmSupport, rebuildCostOf, upgradeOptions } from '../src/sim/rules.js';
 import { terrainBonus as terrainBonusOf } from '../src/sim/terrain.js';
 import { compassOf, pointOnPath } from '../src/sim/map.js';
-import { pairDots, pairSpots, placementLinks, synergyBonus } from '../src/sim/synergies.js';
+import { missingPartner, pairDots, pairSpots, placementLinks, synergyBonus } from '../src/sim/synergies.js';
 import { councilForecast } from '../src/sim/council-forecast.js';
 import { endlessPressure, planNight, waveDef, waveTotal } from '../src/sim/waves.js';
 import { intersection, planWallLine } from '../src/sim/wall-line.js';
@@ -128,6 +128,37 @@ test('a palisade stops an ogre until it breaks; a ram hits it three times as har
   assert.deepEqual(state.nightReport.breaches, [wall.id]);
   run(state, 3);
   assert.ok(ram.d > wall.d, 'the road is open after the breach');
+});
+
+test('houses beside a wall close the way around it; tearing one down opens it again', () => {
+  const state = village();
+  state.gold = 500;
+  place(state, 'palisade', { x: 200, y: 0 });
+  const wall = () => state.paths[0].walls[0];
+  const open = wall().detour.extra;
+  assert.ok(open <= CONFIG.enemies.raider.detour, 'raiders walk around a lone palisade');
+  const north = place(state, 'house', { x: 200, y: -70 });
+  place(state, 'house', { x: 200, y: 70 });
+  assert.ok(!wall().detour || wall().detour.extra > CONFIG.enemies.raider.detour, 'two houses: raiders must break the wall');
+  for (const p of wall().detour?.pts ?? []) {
+    for (const slot of state.slots) {
+      if (slot.building && slot.kind !== 'wall') assert.ok(Math.hypot(p.x - slot.x, p.y - slot.y) >= CONFIG.walls.buildingBlock - CONFIG.walls.cell);
+    }
+  }
+  assert.equal(applyAction(state, { type: 'demolish', slot: north.id }).ok, true);
+  assert.equal(wall().detour.extra, open, 'the gap is open again');
+});
+
+test('a building without its partner says so', () => {
+  const state = village();
+  assert.equal(missingPartner(state, 'farm'), 'barracks');
+  assert.equal(missingPartner(state, 'archer'), 'palisade');
+  assert.equal(missingPartner(state, 'barracks'), null, 'no pair bonus of its own');
+  state.gold = 500;
+  const barracks = place(state, 'barracks', { x: 0, y: 0 });
+  assert.equal(missingPartner(state, 'farm'), null);
+  barracks.building.ruined = true;
+  assert.equal(missingPartner(state, 'farm'), 'barracks', 'a ruin is no partner');
 });
 
 test('raiders walk around a short wall, a long wall makes them break it, and a wall from forest to rock has no way around', () => {

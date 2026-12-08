@@ -6,7 +6,7 @@ import { archerBow, synergyText } from './drawing.js';
 import { GAME, CONFIG } from './config.js';
 import { buildingNight, castleProjectLevel, defeatAdvice, lastNight } from './sim/campaign.js';
 import { endlessPressure } from './sim/waves.js';
-import { slotLinks, synergyBonus } from './sim/synergies.js';
+import { missingPartner, slotLinks, synergyBonus } from './sim/synergies.js';
 import { siteExists, siteNeed, siteRule, terrainOf } from './sim/terrain.js';
 import { castleArrowDamage, councilReason, hasDecree, trapCooldownFactor } from './sim/council.js';
 import { councilForecast } from './sim/council-forecast.js';
@@ -395,7 +395,7 @@ export function createUI(root, handlers) {
         + ' wieder aufgebaut · ' + fmt(report.rebuilt.gold) + ' Gold.')] : []),
       ...(report.trapsPrepared && !report.trapTriggers ? [el('p', { class: 'muted' }, 'Keine Feuerfalle ausgelöst.')] : []),
       ...(report.walkedAround ? [el('p', { class: 'muted' },
-        '↷ Gegner fanden einen Weg um deine Mauern. Ziehe sie länger oder bis an Wald, Felsen oder Bach.')] : []),
+        '↷ Gegner fanden einen Weg um deine Mauern. Ziehe sie länger oder bis an Wald, Felsen oder Bach. Auch Gebäude an den Enden versperren den Weg.')] : []),
       ...(advice ? [el('p', { class: 'muted' }, advice)] : []),
     );
     openModalPanel(el('div', {
@@ -547,19 +547,26 @@ export function createUI(root, handlers) {
       const names = walkersAround(state, pathId, detour).map(type => CONFIG.enemies[type].name);
       if (!names.length) return el('p', { class: 'opt-stat ground-on' }, '✓ ' + road + 'Der Weg herum ist zu weit (+' + detour.extra + '). Gegner brechen die Mauer.');
       return el('p', { class: 'opt-blocked' }, '↷ ' + road + names.join(', ') + ' gehen herum (+' + detour.extra
-        + '). Ziehe die Mauer länger oder bis an Wald, Felsen oder Bach.');
+        + '). Ziehe die Mauer bis an Wald, Felsen oder Bach, oder stelle Gebäude an ihre Enden.');
     });
   }
 
+  /** "einen Hof", "ein Haus", "eine Kaserne" (accusative, for the partners of a pair bonus). */
+  const withArticle = (type) => ({ farm: 'einen ', house: 'ein ' }[type] ?? 'eine ') + CONFIG.buildings[type].name;
+
   /** Neighbour bonuses before the build: grey while they do not apply here, green with ✓ once the preview has them. */
-  function neighbourLines(type, synergy, links) {
+  function neighbourLines(state, type, synergy, links) {
     const own = links.some(({ beneficiary }) => beneficiary === type);
+    const missing = missingPartner(state, type);
     const helped = links.filter(({ beneficiary }) => beneficiary !== type);
     const helps = Object.entries(CONFIG.synergies.bonuses).filter(([, rule]) => rule.neighbor === type)
       .map(([other]) => CONFIG.buildings[other].name);
     return [
       ...(synergy ? [el('p', { class: 'opt-stat' + (own ? ' ground-on' : ' muted') }, (own ? '✓ Neben ' : 'Neben ')
-        + CONFIG.buildings[synergy.neighbor].name + ': ' + synergyText(synergy))] : []),
+        + CONFIG.buildings[synergy.neighbor].name + ': ' + synergyText(synergy)
+        + (missing ? '. Noch kein Partner. ' + (state.night < buildingNight(state, missing)
+          ? CONFIG.buildings[missing].name + ' öffnet sich vor Nacht ' + buildingNight(state, missing) + '.'
+          : 'Baue zuerst ' + withArticle(missing) + '.') : ''))] : []),
       ...(helped.length ? [el('ul', { class: 'placement-links' }, ...helped.map(({ beneficiary, rule }) =>
         el('li', {}, '✓ ' + CONFIG.buildings[beneficiary].name + ' · ' + synergyText(rule))))]
         : helps.length ? [el('p', { class: 'opt-stat muted' }, 'Stärkt in der Nähe: ' + helps.join(', '))] : []),
@@ -590,7 +597,7 @@ export function createUI(root, handlers) {
       ...(placement.dots?.length && !links.length ? [el('p', { class: 'opt-stat ground-on' }, '● Grüne Punkte: Hier wirkt ein Paar-Bonus.')] : []),
       el('p', { class: 'opt-desc' }, def.desc),
       el('p', { class: 'opt-stat' }, statLine(state, type)),
-      ...neighbourLines(type, synergy, links),
+      ...neighbourLines(state, type, synergy, links),
       preview ? menuButton('Bestätigen · ' + cost + ' Gold', handlers.onConfirmPlacement, true) : el('p', {}, cost + ' Gold'));
   }
 
@@ -802,8 +809,9 @@ export function createUI(root, handlers) {
     sheetWidth: () => sheet.offsetWidth,
     setAttackEdges(edges) {
       attackEdges.classList.toggle('hidden', edges.length === 0);
-      attackEdges.replaceChildren(...edges.map(({ arrow, name, count }) =>
-        el('li', {}, el('span', { 'aria-hidden': 'true' }, arrow), `${name} · ${count} Gegner`)));
+      attackEdges.replaceChildren(...edges.map(({ arrow, name, count, left, top, alignX, alignY }) =>
+        el('li', { style: `left:${left}px;top:${top}px;transform:translate(${-alignX * 100}%,${-alignY * 100}%)` },
+          el('span', { 'aria-hidden': 'true' }, arrow), `${name} · ${count} Gegner`)));
     },
     setScout,
     setLesson,

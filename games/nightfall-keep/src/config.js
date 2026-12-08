@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.58.1',
+  version: '0.59.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -349,6 +349,7 @@ export const CONFIG = {
     postHalf: 34, // a single palisade reaches this far to each side of the road
     roadHalf: 14, // the road itself stays walkable (bridges, forest tracks)
     searchExtra: 320, // longest extra way anyone accepts; a longer way counts as none
+    buildingBlock: 30, // nobody walks closer than this to a building's centre: a row of houses closes a gap
   },
 
   troops: {
@@ -427,7 +428,7 @@ export const CONFIG = {
     },
     palisade: {
       name: 'Palisade', icon: '▥', slot: 'wall', cost: 10, hp: 150,
-      desc: 'Sperrt die Straße. Gegner gehen außen herum oder schlagen sie ein. Ziehe sie bis an Wald, Felsen oder Bach.',
+      desc: 'Sperrt die Straße. Gegner gehen außen herum oder schlagen sie ein. Ziehe sie bis an Wald, Felsen, Bach oder Gebäude.',
     },
     gate: {
       name: 'Wachtor', icon: '▣', slot: 'wall', cost: 18, hp: 110,

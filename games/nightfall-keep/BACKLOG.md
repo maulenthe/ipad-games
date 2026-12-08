@@ -21,17 +21,18 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 12. ~~**NK-067 Erster Bau an die richtige Stelle (v0.58.1)**~~ – erledigt: Anleitung markiert die Stelle schon; die Angriffsspur läuft jetzt bis zum Bergfried.
 13. ~~**NK-073 Kronrat-Symbole (v0.57.1)**~~ – erledigt: SVG-Symbole in `council-icons.js` (Gold, dunkle Kontur, runder Grund).
 14. ~~**NK-074 Palisaden-Vorschau in Mauerform**~~, ~~**NK-075 Paare finden (v0.58.0)**~~ – erledigt: grüne Punkte an Plätzen mit Paar-Bonus, Pfahl-Vorschau mit dunklem Rand, größere Trittsteine.
-15. **NK-076 Gebäude sperren keinen Umweg** (offen aus NK-061): Prüfen, ob Gebäude die Umwege der Gegner versperren dürfen oder umgangen werden.
+15. ~~**NK-076 Gebäude sperren den Umweg (v0.59.0)**~~ – erledigt: Gebäude und Ruinen sind Hindernisse (`walls.buildingBlock`), Wege neu bei jedem Bau; Gegner-Schild am richtigen Rand; „Noch kein Partner“.
+16. **NK-077 Bauvorschau zeigt, ob ein Gebäude einen Umweg schließt** (Idee aus NK-076): „✓ Schließt den Weg um die Palisade“ in der Vorschau, nur neu rechnen, wenn die Vorschau ruht.
 
-### Übergabenotiz (2026-12-08, v0.58.1)
+### Übergabenotiz (2026-12-08, v0.59.0)
 
 - 3.0-Modell überall: Gebäude über `place`, Mauerzug über `buildWallLine`; Karte = `CONFIG.campaigns.<id>` (+ `campaignOrder`, `THEME.looks`, Zeile im Bot-Test).
-- **Ausbaupfade:** `sim/upgrade-tree.js` → `upgradeTree(state, building)` (Knoten `done`/`buy`/`refit`/`locked` mit Grund, `delta` Vorher → Nachher aus der Feldliste `FIELDS`). Neues Feld in `CONFIG.upgrades` → dort eintragen. Panel: `ui-upgrades.js` (nutzt `.council-effects` wie der Kronrat).
-- **Nachbarschaftsboni:** `CONFIG.synergies.bonuses`, `sim/synergies.js` (`synergyBonus`, `placementLinks`, `slotLinks`, `linkedPairs`; Bauvorschau: `pairSpots` + `pairDots` → `placement.dots`, Raster `synergies.dotStep`).
-- **Struktur:** `render.js` ~930 Zeilen (Kampf in `render-battle.js`, Bauvorschau in `render-preview.js`). `ui.js` ~880 Zeilen – neue Panels als eigenes Modul wie `ui-upgrades.js`.
-- Bot-Test: `villageBot` gewinnt leicht und normal auf allen Karten, passiv fällt bis Nacht 2–3. Debug: `__smoke()`, dann `__game.start('<karte>')`, `__game.selectSlot(id)`.
-- Kronrat-Symbole: `council-icons.js` (`line` doppelt gezogen, `fill`, `detail`); neuer Beschluss braucht ein Symbol (Test).
-- Spielstand v23 (keine State-Änderung seit v0.57). Offen: NK-076 Umweg und Gebäude.
+- **Umweg:** `sim/detour.js` – `wallSegments` liefert Mauern als Strecken und Gebäude als Scheiben `[x, y, x, y, r]` (`walls.buildingBlock`). `state.paths` wird bei jedem `place`/`relocate`/`demolish` neu gerechnet (nicht nachts).
+- **Ausbaupfade:** `sim/upgrade-tree.js` (`upgradeTree`, Feldliste `FIELDS`), Panel `ui-upgrades.js`. **Paare:** `sim/synergies.js` (`missingPartner`, `pairSpots`, `placementLinks`).
+- **Gegner-Schild am Rand:** `attack-view.js` → `offscreenAttacks` gibt `left/top/alignX/alignY` (Test in `maps.test.js`).
+- **Struktur:** `render.js` ~930, `ui.js` ~890 Zeilen – neue Panels als eigenes Modul.
+- Bot-Test: `villageBot` gewinnt leicht und normal auf allen Karten, passiv fällt bis Nacht 2–3. Debug: `__game.start('<karte>')`.
+- Spielstand v24 (Migration rechnet die Umwege neu). Nächstes: NK-077.
 
 ## Frühere Prüfpunkte
 
