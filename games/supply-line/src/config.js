@@ -12,7 +12,7 @@ import { longer } from './latewaves.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.243.0',
+  version: '0.244.0',
 };
 
 export const CONFIG = {
@@ -213,6 +213,9 @@ export const CONFIG = {
   // POLISH 2 „Schilder“ (QA 04.–06.12.): a map label moves at most maxMove px (dx + dy) off a card or another label, else it is left out; an edge
   // sign over live enemies (foePad px around it) is see-through (style.css .gate-sign.thin).
   signFit: { gap: 6, maxMove: 140, foePad: 6 },
+  // QA-Spaß 08.12. (Probe „Sturm auf ein Tor“): the red pill „36 ▶“ at a stormed gate in the build phase (render.js):
+  // size in tiles (at least minPx screen px), inset in tiles from the gate into the map, pulse in rad/s.
+  stormMark: { size: 0.5, minPx: 16, inset: 2.6, pulse: 3 },
   gateSign: { name: 'Tor', entryName: 'Anmarsch', entryWaves: 2, halfW: 62, halfH: 22, size: { pad: 10, border: 2, arrow: 20, heart: 12, gap: 6, boss: 16 }, gap: 8, inset: 12, seenMargin: 16, labelMargin: 10, labelPx: 11, passes: 4 }, // labelMargin: screen px between a pier name and the view edge (QA 2026-12-02); labelPx: pier name at least this many screen px (POLISH 5, like the gate signs); passes: how often a sign moves off cards
   // CEO 2026-12-01 ("Kartenstart wirkt leer und dunkel"): one sign with the good's icon on every free
   // resource field (src/sim/fields.js). px = chip diameter on screen at least, world = diameter in tiles at
@@ -236,6 +239,9 @@ export const CONFIG = {
   // netShare (QA 2026-12-02): below this share of the red stretch reachable from the network, the advice is a depot first.
   breach: { step: 0.5, gapMin: 3, emptyShare: 0.35, supplyLow: 0.7, coverLowSeconds: 8, refEnemy: 'runner', idleGold: 100, netShare: 0.5,
     armorShare: 0.4, // QA 08.12. (Vorposten W12): armour took this share of the tower damage → „Bolzen prallen ab“
+    // QA 08.12. (Hafenfestung W18, Probe „Sturm auf ein Tor“): a group with a front and at least stormMin enemies is a
+    // storm; it is the cause when its gate lost at least stormShare of the lives of the wave („✗ Sturm Nordtor · −15 ♥“).
+    stormMin: 10, stormShare: 0.5,
     dryWaveShare: 0.2, // QA 2026-12-02: a tower counts as empty for the defeat from 20 % of the wave time without ammo
     plural: { crossbow: 'Armbrüste', mortar: 'Mörser', flamer: 'Flammenwerfer', tesla: 'Tesla-Spulen' },
     // QA 2026-12-02: the chain makes enough, the ammo came too slowly – one step, as in the wave preview.

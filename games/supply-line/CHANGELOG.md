@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.244.0 – 2026-12-08 · Sturm auf ein Tor: Die Vorschau sagt es, die Karte zeigt es
+- **Die kleine Vorschau nennt den Sturm:** Vor einem Sturm, der Leben kostet, steht in der zugeklappten Zeile rot „✗ Sturm Nordtor · −15 ♥“ statt „! Munition knapp“. Aufgeklappt steht zuerst „Sturm am Nordtor: 36 Schildträger“, die Nachschub-Ursache steht unter „Details“.
+- **Die Karte zeigt das bedrohte Tor:** In der Bauphase vor einem Sturm steht am Tor eine rote Zahl, zum Beispiel „36 ▶“. Du siehst die Front ohne die Vorschau aufzuklappen.
+- **Der erste Sturm lehrt:** Welle 16 schickt 34 Panzerkäfer ans Nordtor. Ohne Bau kostet das 3–4 ♥, zwei Türme am Tor halten ihn. So lernst du die Regel, bevor der große Sturm in Welle 18 kommt.
+- **Das Endfenster nennt den Sturm:** „Durchbruch: Sturm am Nordtor – 36 Schildträger stürmten nur das Nordtor.“ Danach folgt die Ursache wie bisher.
+
 ## v0.243.0 – 2026-12-08 · Probe: Sturm auf ein Tor (Hafenfestung)
 - **Die späten Wellen fragen wieder etwas:** Auf der Hafenfestung stürmt ab Welle 16 in manchen Wellen eine große Gruppe nur ein Tor – 30 Panzerkäfer ans Südtor, 34 Schildträger ans Nordtor. Die Wellenvorschau zählt die Gegner je Front, zum Beispiel „2 | 2 | 32“.
 - **Dein freies Gold hat ein Ziel:** Wer vor der Welle Mörser oder Armbrüste am bedrohten Tor baut, hält den Sturm. Wer nur zuschaut, verliert dort Leben. Eine Karte vor Welle 16 erklärt die Probe.

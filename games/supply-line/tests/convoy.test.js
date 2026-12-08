@@ -12,7 +12,8 @@ import { convoyOf, convoyPct, convoyCount, isConvoy } from '../src/sim/convoy.js
 import { wavePreview } from '../src/sim/waves.js';
 import { enemyTraits } from '../src/hints.js';
 import { playBot } from './helpers.js';
-import { ALL_H } from './bots-hafen.js';
+import { ALL_H, stormReact } from './bots-hafen.js';
+import { applyAction } from '../src/sim/actions.js';
 
 const ID = 'hafenfestung';
 const C = CONFIG.enemies.convoy;
@@ -107,7 +108,8 @@ test('save v25 → v26: an old match gets an empty convoy record', () => {
 test('Tross decides a close match: the main bot without spare gold wins if it stops every wagon, loses if all get through', (t) => {
   // Ernte 08.12. („Keine Welle ohne Wahl“: beetles W12, shields W14): a bot that never spends spare gold now falls at
   // W14 either way – the bot spends half of it (spend 'mixed'): stops all 16 ♥, all through loses W14.
-  const opts = { mapId: ID, rules: 'campaign', spend: 'mixed' };
+  // Probe „Sturm auf ein Tor“ (08.12.): the main bot reads the storms in the preview (stormReact).
+  const opts = { mapId: ID, rules: 'campaign', spend: 'mixed', each: stormReact(waveGroups, applyAction) };
   const hp = C.hp;
   try {
     C.hp = 1; // every wagon falls to the first shot

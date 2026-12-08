@@ -120,6 +120,18 @@ export function waveGroups(num, ctx) {
 }
 
 /**
+ * Probe „Sturm auf ein Tor“ (QA 08.12.): the storm groups of wave num – a group with a front and at least
+ * CONFIG.breach.stormMin enemies. [{ front, type, count }], empty without a storm.
+ */
+export function waveStorms(num, ctx) {
+  const storms = waveGroups(num, ctx).filter((g) => g.front != null && g.count >= CONFIG.breach.stormMin);
+  if (!storms.length) return [];
+  // count: all enemies of the type at that front, as the preview counts them („Nord 36“)
+  const rows = wavePreview(num, getMap(ctx.mapId).routes.length, ctx);
+  return storms.map((g) => ({ front: g.front, type: g.type, count: rows.find((x) => x.type === g.type)?.byRoute[g.front] ?? g.count }));
+}
+
+/**
  * Route of enemy i of group gi (several routes: the enemies take turns, each group starts on another route).
  * Probe „Sturm auf ein Tor“ (QA-Spaß 08.12.): a group with a front (5th field of the group) takes only that route.
  */

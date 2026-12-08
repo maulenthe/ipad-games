@@ -4,6 +4,7 @@ import { waveGroups } from './sim/waves.js';
 import { getMap, routeLen } from './sim/map.js';
 import { CONFIG } from './config.js';
 import { fixPart } from './sim/supply.js';
+import { stormWord } from './sim/breach.js';
 import { t, int } from './i18n.js';
 
 /**
@@ -60,6 +61,8 @@ function ammoWord(good, short) {
 export function previewVerdict(cover, supply) {
   const good = supply?.need?.good ?? null;
   if (supply?.lives > 0) {
+    // QA 08.12. (Hafenfestung W18): a storm names its gate („✗ Sturm Nordtor · −15 ♥“), before the ammo
+    if (supply.storm) return { level: 'low', text: `✗ ${stormWord(supply.storm)} · −${supply.lives} ♥` };
     const what = supply.short ? ammoWord(good, false) : supply.armor ?? (cover?.low ? t('Reichweite fehlt') : t('Türme zu schwach'));
     return { level: 'low', text: `✗ ${what} · −${supply.lives} ♥` };
   }

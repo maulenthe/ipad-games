@@ -1082,7 +1082,8 @@ export function createUI(root, handlers) {
     const show = (open || !previewOpen) && !!miniData;
     root.classList.toggle('has-mini', show && open);
     previewMini.classList.toggle('hidden', !show);
-    if (!show) return;
+    if (!miniData) return;
+    // QA 08.12. (Hafenfestung W18): the hidden line follows the forecast too – it never shows an old verdict when it opens.
     const { label, count, boss, verdict } = miniData;
     miniLabel.textContent = label;
     miniCount.textContent = count;
@@ -1092,7 +1093,7 @@ export function createUI(root, handlers) {
     // POLISH 3 (QA 04.12., „× Munition fe…“; tests/text-clip.mjs, Bergpass W14): a verdict that does not fit beside
     // wave, count and Boss gets its own second line – never cut.
     previewMini.classList.remove('two');
-    if (verdict && miniWarn.scrollWidth > miniWarn.clientWidth + 1) previewMini.classList.add('two');
+    if (show && verdict && miniWarn.scrollWidth > miniWarn.clientWidth + 1) previewMini.classList.add('two');
   }
 
   // --- Info panel ----------------------------------------------------------

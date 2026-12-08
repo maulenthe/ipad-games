@@ -10,7 +10,8 @@ import { isAir } from './combat.js';
 import { buildCost } from './talents.js';
 import { modMul } from './modifiers.js';
 import { ensureStats, topLeak, armorCut } from './stats.js';
-import { towerRoom, crossbowRoom, buildLimit } from './challenge.js';
+import { towerRoom, crossbowRoom, buildLimit, gateLeak } from './challenge.js';
+import { waveStorms } from './waves.js';
 import { missingLink, linkAdvice, ammoBalance, fixAdvice } from './supply.js';
 import { checkPlacement } from './buildings.js';
 import { steerOf } from './steer.js';
@@ -378,6 +379,43 @@ export function armorWord(a) {
   return t('{good} prallen ab', { good: CONFIG.goods[a.good]?.name ?? t('Treffer') });
 }
 
+/** Player name of gate `i` of the map (Hafenfestung: Nordtor, Mitteltor, Südtor), else „Tor“. */
+function gateName(mapId, i) {
+  return CONFIG.maps[mapId]?.gateNames?.[i] ?? CONFIG.gateSign.name;
+}
+
+/**
+ * QA 08.12. (Hafenfestung W18, Probe „Sturm auf ein Tor“: the folded preview said „! Munition knapp“, the wave cost
+ * all 15 ♥): the storm of the forecast copy `s` at the end of its wave whose gate lost the most lives, when that is at
+ * least B.stormShare of the lives the wave cost. `before`: the live state (gate leaks before the wave).
+ * { front, type, count, lives, gate } or null.
+ */
+export function stormCause(before, s) {
+  const storms = waveStorms(s.wave, s);
+  if (!storms.length) return null;
+  const map = getMap(s.mapId);
+  const lost = (r) => gateLeak(s, r) - gateLeak(before, r);
+  let total = 0;
+  for (const r of Object.keys(s.stats?.gateLeak ?? {})) total += lost(r);
+  let best = null;
+  for (const st of storms) {
+    const n = lost(exitRoute(map, st.front));
+    if (n > 0 && (!best || n > best.lives)) best = { ...st, lives: n };
+  }
+  if (!best || best.lives < total * B.stormShare) return null;
+  return { ...best, gate: gateName(s.mapId, exitRoute(map, best.front)) };
+}
+
+/** „Sturm Nordtor“ – the short cause of the folded preview line (stormCause). */
+export function stormWord(st) {
+  return t('Sturm {gate}', { gate: st.gate });
+}
+
+/** „Sturm am Nordtor: 36 Schildträger“ – the cause line of the open preview (stormCause). */
+export function stormLine(st) {
+  return t('Sturm am {gate}: {n} {enemies}', { gate: st.gate, n: st.count, enemies: CONFIG.enemies[st.type]?.plural ?? def(st.type).name });
+}
+
 /**
  * The same rule on a forecast with empty towers (sim/forecast.js: lost = % of fire time without ammo, list = dry
  * towers, waveTime). Dry flak against flyers counts like airDry: at least B.emptyShare of the air towers. false for f.ok.
@@ -401,7 +439,21 @@ export function forecastAmmoCause(state, f) {
   return ammoIsCause(supply, ids.size, towers);
 }
 
+/**
+ * QA 08.12. (Hafenfestung W18): the defeat window names the storm first when the lost wave stormed the gate that broke
+ * („Durchbruch: Sturm am Nordtor“); the cause found by causeReport stays as the second sentence.
+ */
 export function breachReport(state, needs = null) {
+  const r = causeReport(state, needs);
+  const map = getMap(state.mapId);
+  const st = waveStorms(state.wave, state).filter((x) => exitRoute(map, x.front) === r.gate.route).sort((a, b) => b.count - a.count)[0];
+  if (!st) return r;
+  const gate = gateName(state.mapId, r.gate.route);
+  const head = t('{n} {enemies} stürmten nur das {gate}. Sieh vor jeder Welle auf die Zahlen je Front.', { n: st.count, enemies: CONFIG.enemies[st.type]?.plural ?? def(st.type).name, gate });
+  return { ...r, storm: { ...st, gate }, title: t('Durchbruch: Sturm am {gate}', { gate }), text: `${head} ${r.text}` };
+}
+
+function causeReport(state, needs = null) {
   const map = getMap(state.mapId);
   const er = brokenExit(state, map);
   const gate = gateSpot(map, er);

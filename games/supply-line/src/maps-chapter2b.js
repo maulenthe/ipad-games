@@ -216,8 +216,10 @@ export const CHAPTER_2B = {
       // Probe „Sturm auf ein Tor“ (QA-Spaß 08.12.: „W16–W21 fragen nichts, das Gold steigt auf 2.696“): late waves
       // send one storm group to one front only (5th field = front: 0 north, 1 middle, 2 south, waves.js routeOf).
       // The preview counts it per front (0 | 0 | 12): the free gold gets a place – which gate do I build up?
+      // QA-Spaß 08.12. („der erste Sturm hält ohne Bau, er lehrt nichts“): the first storm hits the north gate and costs
+      // 4 ♥ without an answer (Bot ALL_H to W15, then no build); two towers there hold it.
       lateHp: 1.3, late: [
-        null, [['beetle', 30, 0.5, 6, 2]], null, [['shield', 34, 0.4, 6, 0]], [['beetle', 34, 0.45, 6, 1]], null,
+        null, [['beetle', 34, 0.5, 6, 0]], null, [['shield', 34, 0.4, 6, 0]], [['beetle', 34, 0.45, 6, 1]], null,
         [['beetle', 30, 0.45, 4, 0], ['shield', 30, 0.4, 8, 2]],
       ],
       tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve', ...SWITCHES],

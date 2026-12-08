@@ -21,7 +21,8 @@ import { THEME, biomeOf, hexAlpha, tint } from './theme.js';
 import { t } from './i18n.js';
 import { applyCamera } from './engine/camera.js';
 import { stamp, beginStamps, stampsOn } from './stamp.js';
-import { getMap, TERRAIN, TERRAIN_NAMES, gatesOf } from './sim/map.js';
+import { getMap, TERRAIN, TERRAIN_NAMES, gatesOf, gateSpot, exitRoute } from './sim/map.js';
+import { waveStorms } from './sim/waves.js';
 import { getNetwork, def, centerOf, netRadius, linkMid } from './sim/network.js';
 import { gapText } from './netgap.js';
 import { carrierPos, depotLoadLevel, linkFlowing, depotCap } from './sim/logistics.js';
@@ -3353,6 +3354,7 @@ export function createRenderer(canvas) {
     if (view.showNet) drawNetwork(state, getNetwork(state), view, T, vr, map);
     drawCover(view.cover, T);
     drawPierNames(map, view.signRoutes, T, cam);
+    drawStormMarks(state, map, T, now);
     snowEdge = biomeOf(map.biome).snowEdge ?? null;
     drawBuildings(state, view, T, time, now, dt);
     snowEdge = null;
@@ -3566,6 +3568,32 @@ export function createRenderer(canvas) {
       ctx.fillText(p.name, pierLabelX(p.label[0] * T, halfW, cam.x - half + margin, cam.x + half - margin), p.label[1] * T);
     });
     ctx.textBaseline = 'alphabetic';
+  }
+
+  /**
+   * QA-Spaß 08.12. (Probe „Sturm auf ein Tor“: „die Front-Zahlen sieht man nur aufgeklappt“): in the build phase before a
+   * storm the stormed gate shows the size of the storm on the map, a red pill „36 ▶“ inside the gate (waveStorms).
+   */
+  let stormMemo = { of: null, wave: -1, list: [] };
+  function drawStormMarks(state, map, T, now) {
+    if (state.phase !== 'build') return;
+    if (stormMemo.of !== state || stormMemo.wave !== state.wave) stormMemo = { of: state, wave: state.wave, list: waveStorms(state.wave + 1, state) };
+    if (!stormMemo.list.length) return;
+    const S = CONFIG.stormMark;
+    const size = Math.max(T * S.size, S.minPx / zoomNow);
+    const pulse = 0.5 + 0.5 * Math.sin(now * S.pulse);
+    ctx.save();
+    ctx.font = `800 ${Math.round(size)}px ${THEME.font}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const st of stormMemo.list) {
+      const g = gateSpot(map, exitRoute(map, st.front));
+      const x = (g.x - g.dx * S.inset) * T + (g.dy !== 0 ? T * 0.9 : 0);
+      const y = (g.y - g.dy * S.inset) * T - (g.dy === 0 ? T * 1.25 : 0);
+      ctx.globalAlpha = 0.8 + 0.2 * pulse;
+      gapPill(`${st.count} ▶`, x, y, THEME.danger, size);
+    }
+    ctx.restore();
   }
 
   /**

@@ -1341,6 +1341,11 @@ export const EN = {
     'Dein Gold hätte die Welle gehalten: {note}.': 'Your gold would have held the wave: {note}.',
     // QA 08.12. (Vorposten W12): armour as the cause in preview and defeat (sim/breach.js armorCause).
     '{good} prallen ab': '{good} bounce off',
+    // QA 08.12. (Hafenfestung W18): the storm as cause in preview and defeat
+    'Sturm {gate}': 'Storm: {gate}',
+    'Sturm am {gate}: {n} {enemies}': 'Storm on the {gate}: {n} {enemies}',
+    'Durchbruch: Sturm am {gate}': 'Breach: storm on the {gate}',
+    '{n} {enemies} stürmten nur das {gate}. Sieh vor jeder Welle auf die Zahlen je Front.': '{n} {enemies} stormed only the {gate}. Check the numbers per front before every wave.',
     'Treffer': 'Hits',
     'Die Panzerung schluckte {p} % des Schadens deiner {towers}.': 'Armour took {p} % of the damage of your {towers}.',
     'Baue „{up}“ an deinen {towers} oder Türme mit schweren Treffern.': 'Build “{up}” on your {towers} or towers with heavy hits.',
