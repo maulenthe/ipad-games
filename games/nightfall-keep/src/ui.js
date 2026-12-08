@@ -4,7 +4,7 @@ import { THEME } from './theme.js';
 import { buildingSpriteName, drawBuildingSprite, spriteReady } from './sprites.js';
 import { archerBow, synergyText } from './drawing.js';
 import { GAME, CONFIG } from './config.js';
-import { castleProjectLevel, lastNight } from './sim/campaign.js';
+import { castleProjectLevel, defeatAdvice, lastNight } from './sim/campaign.js';
 import { endlessPressure } from './sim/waves.js';
 import { synergyBonus } from './sim/synergies.js';
 import { siteExists, siteNeed, siteRule, terrainOf } from './sim/terrain.js';
@@ -649,12 +649,15 @@ export function createUI(root, handlers) {
         + result.breach + ' fiel in dieser Nacht.') : '',
       !won && result?.defence === 'overflown' ? el('p', {}, 'Der Gegner überflog die Straßensperren.') : '',
       !won && result?.defence === 'open' && !result.breach ? el('p', {}, 'Auf dieser Straße stand keine intakte Sperre.') : '',
+      ...(won ? [] : defeatAdvice(state).map(line => el('p', { class: 'opt-desc' }, line))),
       el('div', { class: 'stats' },
         ...row('Besiegte Gegner', st.kills), ...row('Gebaute Gebäude', st.built),
         ...row('Zerstörte Gebäude', st.lost),
         ...row('Verdientes Gold', st.goldEarned)),
+      ...(won ? [] : [menuButton('Nochmal · ' + CONFIG.campaigns[state.campaign].name,
+        () => { closeModal(); handlers.onNewGame(state.difficulty, state.campaign); }, true)]),
       ...(state.report ? [menuButton('Letzte Nacht im Detail', () => showNightReport(state.report, { state, back: () => showEnd(state) }))] : []),
-      menuButton('Hauptmenü', openMenu, true),
+      menuButton('Hauptmenü', openMenu, won),
     );
   }
 

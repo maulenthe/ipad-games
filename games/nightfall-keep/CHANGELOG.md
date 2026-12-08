@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.46.0 · 2026-12-08 · Nach der Niederlage: Rat und „Nochmal“
+
+- Fällt die Burg, startest du die Karte mit einem Tipp direkt neu: Hauptknopf „Nochmal · Kartenname“.
+- Das Fenster sagt, was ungenutzt blieb: „140 Gold blieben ungenutzt – das sind 5 Bogentürme“ und offene Kronpunkte.
+- Ein Tipp passt zur Ursache: keine Sperre auf der Straße, eine Mauer brach oder Flieger gingen über die Mauer.
+
 ## v0.45.0 · 2026-12-08 · Mauerstufen: vom Pfahlzaun zur Wehrmauer
 
 - Ein Mauerzug wächst als Ganzes. Tippe auf einen Abschnitt und baue aus: Der ganze Zug wird zur Steinmauer. Der Preis gilt für alle Abschnitte und steht vorher im Fenster.

@@ -1,4 +1,5 @@
 import { CONFIG } from '../config.js';
+import { buildCostOf } from './rules.js';
 
 export function lastNight(state) {
   if (state.campaign === 'endless') return null;
@@ -38,4 +39,21 @@ export function victoryResult(state) {
   const castle = state.castle.hp >= state.castle.maxHp * CONFIG.nights.starCastleShare;
   const buildings = state.stats.lost === 0;
   return { stars: 1 + Number(castle) + Number(buildings), castle, buildings };
+}
+
+/** After a defeat: what was left unused and one tip for the cause (lines for the end screen). */
+export function defeatAdvice(state) {
+  const lines = [];
+  const tower = buildCostOf(state, 'archer');
+  if (state.gold >= tower) {
+    const n = Math.floor(state.gold / tower);
+    lines.push(`${Math.floor(state.gold)} Gold blieben ungenutzt – das sind ${n} ${n === 1 ? 'Bogenturm' : 'Bogentürme'}.`);
+  }
+  const points = state.council.points;
+  if (points > 0) lines.push(`${points} ${points === 1 ? 'Kronpunkt blieb' : 'Kronpunkte blieben'} im Kronrat offen.`);
+  const r = state.result ?? {};
+  if (r.defence === 'overflown') lines.push('Tipp: Flieger gehen über Mauern. Bogentürme und Magier treffen sie.');
+  else if (r.breach) lines.push(`Tipp: Baue die Mauer an der Straße aus ${r.breach} zur Steinmauer aus oder ziehe sie länger.`);
+  else if (r.defence === 'open' && r.direction) lines.push(`Tipp: Ziehe einen Mauerzug über die Straße aus ${r.direction} und stelle Türme dahinter.`);
+  return lines;
 }

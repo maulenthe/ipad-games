@@ -14,6 +14,7 @@ import { intersection, planWallLine } from '../src/sim/wall-line.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
 import { random, randInt, pick } from '../src/engine/rng.js';
 import { troopCap, troopsMorning } from '../src/sim/troops.js';
+import { defeatAdvice } from '../src/sim/campaign.js';
 import { DT, front, place, runNight, villageBot, troopBot, playGame } from './helpers.js';
 
 /** A rich Graupass village by day. Its first road runs straight along y = 0 from x = 780 to the keep. */
@@ -534,4 +535,22 @@ test('bot test: a troop-heavy and a tower-heavy defence both hold Kronland and G
       assert.ok(name === 'troops' ? barracks >= 3 && towers === 0 : towers >= 4 && barracks === 0, `${name}: ${towers} towers, ${barracks} barracks`);
     }
   }
+});
+
+test('after a defeat the end screen names unused gold, open crown points and a tip for the cause', () => {
+  const state = createState(1, 'normal', 'kronland');
+  const tower = buildCostOf(state, 'archer');
+  state.gold = tower * 3 + 1;
+  state.council.points = 2;
+  state.result = { direction: 'Südfurt', enemy: 'Plünderer', breach: null, breachBuilding: null, defence: 'open' };
+  const lines = defeatAdvice(state);
+  assert.match(lines[0], new RegExp(`^${tower * 3 + 1} Gold .* 3 Bogentürme`));
+  assert.match(lines[1], /^2 Kronpunkte/);
+  assert.match(lines[2], /Mauerzug über die Straße aus Südfurt/);
+  state.result.breach = 'Südfurt';
+  assert.match(defeatAdvice(state)[2], /Steinmauer/);
+  state.result = { defence: 'overflown' };
+  assert.match(defeatAdvice(state)[2], /Flieger/);
+  state.gold = 0; state.council.points = 0; state.result = null;
+  assert.deepEqual(defeatAdvice(state), []);
 });
