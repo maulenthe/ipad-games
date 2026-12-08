@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.45.0 · 2026-12-08 · Mauerstufen: vom Pfahlzaun zur Wehrmauer
+
+- Ein Mauerzug wächst als Ganzes. Tippe auf einen Abschnitt und baue aus: Der ganze Zug wird zur Steinmauer. Der Preis gilt für alle Abschnitte und steht vorher im Fenster.
+- Holzpalisade → Steinmauer mit Zinnen → Wehrmauer mit runden Ecktürmen an beiden Enden. Du siehst die Stufe am ganzen Zug, nicht nur an der Straße.
+- Der Stachelwall zeigt angespitzte Pfähle zu beiden Seiten. Umrüsten gilt auch für den ganzen Zug.
+- Steht eine Ruine im Zug, baust du sie zuerst wieder auf. Das Fenster sagt es dir.
+- Nachts brennen die Fackeln oben auf den Ecktürmen.
+- Fix: Das Gebäude-Fenster endet über dem Knopf „Kronrat“. Der Knopf liegt nicht mehr über „Abreißen“.
+
 ## v0.44.0 · 2026-12-08 · Gegner gehen um Mauern herum
 
 - Gegner zu Fuß suchen einen Weg um deine Mauer. Ist der Umweg kurz, gehen sie außen herum. Ist er lang, schlagen sie die Mauer ein.

@@ -314,31 +314,94 @@ export function drawVillageAir(ctx, state, now, t) {
 }
 
 /** A drawn palisade along a wall line: pointed stakes with a shadow, torches at night. */
-export function drawWallLine(ctx, line, t, glow) {
+/** A drawn wall line by stage: wooden stakes (level 1 and the spike path, with spikes), a stone wall
+ * with battlements (stone 2) and a fortified wall with corner towers at both ends (stone 3). */
+export function drawWallLine(ctx, line, t, glow, building = null) {
   const { start, end } = line;
   const dx = end.x - start.x; const dy = end.y - start.y; const len = Math.hypot(dx, dy) || 1;
   const ux = dx / len; const uy = dy / len;
+  const stone = building?.path === 'stone' && building.level >= 2;
+  const towers = stone && building.level >= 3;
   ctx.save();
   ctx.lineCap = 'round';
-  ctx.strokeStyle = col('hillShade', t, 0.45); ctx.lineWidth = 20;
+  ctx.strokeStyle = col('hillShade', t, 0.45); ctx.lineWidth = towers ? 26 : 20;
   ctx.beginPath(); ctx.moveTo(start.x + 3, start.y + 5); ctx.lineTo(end.x + 3, end.y + 5); ctx.stroke();
-  // Log stakes seen from above: a dark side face and a light cut top, readable in every direction.
-  for (let d = 0; d <= len; d += 7) {
-    for (const side of [-3.5, 3.5]) {
-      const x = start.x + ux * d - uy * side; const y = start.y + uy * d + ux * side;
-      const h = 9 + rnd(d + side, 2) * 3;
-      ctx.fillStyle = col('bridgeDark', t);
-      ctx.fillRect(x - 4.5, y - h, 9, h);
-      oval(ctx, x, y - h, 4.5, 3.6, col('stake', t));
-      oval(ctx, x - 1, y - h - 0.8, 2.2, 1.6, col('stakeLight', t, 0.9));
+  let top = 22; // where the torches sit
+  if (stone) {
+    // Extruded masonry seen from above: dark face, light top, joints and battlements.
+    const h = towers ? 16 : 12; const w = towers ? 20 : 16;
+    const band = (lift, width, color) => {
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'butt';
+      ctx.beginPath(); ctx.moveTo(start.x, start.y - lift); ctx.lineTo(end.x, end.y - lift); ctx.stroke();
+    };
+    for (let k = 0; k < h; k += 3) band(k, w, col('rockShade', t));
+    band(h, w, col('rock', t));
+    band(h + 0.5, w * 0.35, col('rockLight', t, 0.55));
+    ctx.fillStyle = col('rockShade', t, 0.8);
+    for (let d = 8; d < len - 4; d += 12) {
+      const x = start.x + ux * d; const y = start.y + uy * d - h;
+      ctx.fillRect(x - 1, y - w * 0.4, 2, w * 0.8);
+    }
+    // Battlements on the outer edge.
+    for (let d = 6; d < len - 4; d += 14) {
+      for (const side of [-1, 1]) {
+        const x = start.x + ux * d - uy * side * w * 0.38; const y = start.y + uy * d + ux * side * w * 0.38 - h;
+        ctx.fillStyle = col('rockShade', t); ctx.fillRect(x - 3, y - 4, 6, 5);
+        ctx.fillStyle = col('rockLight', t); ctx.fillRect(x - 3, y - 6, 6, 3);
+      }
+    }
+    top = h + 10;
+    if (towers) {
+      for (const p of [start, end]) {
+        const r = 18; const th = 36;
+        oval(ctx, p.x + 4, p.y + 7, r + 4, r * 0.6, col('hillShade', t, 0.5));
+        ctx.fillStyle = col('rockShade', t); ctx.fillRect(p.x - r, p.y - th, r * 2, th);
+        oval(ctx, p.x, p.y, r, r * 0.55, col('rockShade', t));
+        ctx.fillStyle = col('rock', t); ctx.fillRect(p.x - r, p.y - th, r * 0.7, th);
+        ctx.fillStyle = col('bridgeDark', t); ctx.fillRect(p.x + 2, p.y - th * 0.6, 4, 7); // arrow slit
+        oval(ctx, p.x, p.y - th, r, r * 0.55, col('rock', t));
+        oval(ctx, p.x - 3, p.y - th - 1, r * 0.6, r * 0.3, col('rockLight', t, 0.7));
+        for (let a = 0; a < 8; a++) {
+          const ang = (a / 8) * TAU; const x = p.x + Math.cos(ang) * (r - 2); const y = p.y - th - 2 + Math.sin(ang) * (r * 0.5);
+          ctx.fillStyle = col('rockShade', t); ctx.fillRect(x - 3, y - 4, 6, 5);
+          ctx.fillStyle = col('rockLight', t); ctx.fillRect(x - 3, y - 5.5, 6, 2.5);
+        }
+      }
+      top = 50;
+    }
+  } else {
+    // Log stakes seen from above: a dark side face and a light cut top, readable in every direction.
+    for (let d = 0; d <= len; d += 7) {
+      for (const side of [-3.5, 3.5]) {
+        const x = start.x + ux * d - uy * side; const y = start.y + uy * d + ux * side;
+        const h = 9 + rnd(d + side, 2) * 3;
+        ctx.fillStyle = col('bridgeDark', t);
+        ctx.fillRect(x - 4.5, y - h, 9, h);
+        oval(ctx, x, y - h, 4.5, 3.6, col('stake', t));
+        oval(ctx, x - 1, y - h - 0.8, 2.2, 1.6, col('stakeLight', t, 0.9));
+      }
+    }
+    if (building?.path === 'spikes') {
+      // Sharpened poles lean out to both sides.
+      ctx.strokeStyle = col('bridgeDark', t); ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+      const reach = 8 + building.level * 3;
+      ctx.beginPath();
+      for (let d = 4; d < len; d += 10) {
+        const x = start.x + ux * d; const y = start.y + uy * d - 5;
+        for (const side of [-1, 1]) {
+          ctx.moveTo(x - uy * side * 6, y + ux * side * 6);
+          ctx.lineTo(x - uy * side * reach + ux * 3, y + ux * side * reach + uy * 3 - 4);
+        }
+      }
+      ctx.stroke();
     }
   }
   if (t > 0.05) {
     for (const p of [start, end]) {
       ctx.globalAlpha = t * 0.6;
-      ctx.drawImage(glow, p.x - 34, p.y - 48, 68, 68);
+      ctx.drawImage(glow, p.x - 34, p.y - top - 26, 68, 68);
       ctx.globalAlpha = 1;
-      oval(ctx, p.x, p.y - 22, 3, 5, THEME.accent.fire);
+      oval(ctx, p.x, p.y - top, 3, 5, THEME.accent.fire);
     }
   }
   ctx.restore();

@@ -1,7 +1,7 @@
 // Every player intent goes through applyAction – UI never mutates state directly.
 // Returns { ok: true } or { ok: false, reason: '<deutscher Text für den Spieler>' }.
 import { inspectSite } from './placement.js';
-import { planWallLine } from './wall-line.js';
+import { planWallLine, lineMates, lineReason } from './wall-line.js';
 import { CONFIG } from '../config.js';
 import { startNight } from './day.js';
 import { buildPaths } from './map.js';
@@ -120,10 +120,13 @@ export function applyAction(state, action) {
       if (!building || building.ruined || building.level < 2) return fail('Wähle ein intaktes Gebäude ab Stufe 2.');
       const paths = CONFIG.upgrades[building.type];
       if (!Object.hasOwn(paths, action.path) || action.path === building.path) return fail('Wähle den anderen Pfad.');
-      const cost = refitCostOf(building, action.path);
+      const reason = lineReason(state, slot);
+      if (reason) return fail(reason);
+      const mates = lineMates(state, slot);
+      const cost = refitCostOf(building, action.path) * mates.length;
       if (state.gold < cost) return fail('Nicht genug Gold.');
       state.gold -= cost;
-      building.path = action.path;
+      for (const mate of mates) mate.building.path = action.path;
       refreshMaxHp(state);
       if (building.type === 'barracks') refreshTroopHp(state, slot);
       return { ok: true };
@@ -136,10 +139,13 @@ export function applyAction(state, action) {
       if (b.level >= 3) return fail('Dieses Gebäude hat bereits Stufe 3');
       const option = upgradeOptions(state, b).find((entry) => entry.path === action.path);
       if (!option) return fail('Wähle einen verfügbaren Pfad');
-      if (state.gold < option.cost) return fail('Nicht genug Gold');
-      state.gold -= option.cost;
-      b.level = option.level;
-      b.path = option.path;
+      const reason = lineReason(state, slot);
+      if (reason) return fail(reason);
+      const mates = lineMates(state, slot);
+      const cost = option.cost * mates.length;
+      if (state.gold < cost) return fail('Nicht genug Gold');
+      state.gold -= cost;
+      for (const { building } of mates) { building.level = option.level; building.path = option.path; }
       refreshMaxHp(state);
       if (b.type === 'barracks') refreshTroopHp(state, slot);
       return { ok: true };

@@ -11,18 +11,20 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 2. ~~**NK-066 Truppen aufwerten und steuerbar (v0.42.0)**~~ – erledigt.
 3. ~~**NK-062 Bergfried wächst, Dorf-Details (v0.43.0)**~~ – erledigt. Offen daraus: Bauleiste unten, Holzstapel, Fackeln an Türmen.
 4. ~~**NK-061 Gegner gehen um Mauern herum (v0.44.0)**~~ – erledigt. Offen daraus: schwächste Stelle über eine Fähigkeit (Magierturm), Mauerzug ohne Straße (nur zum Abschließen).
-5. **NK-063 Mauerstufen:** Holzpalisade → Steinmauer → verstärkte Mauer mit Ecktürmen, sichtbar am ganzen Mauerzug.
-6. **NK-065 Danach:** Niederlage mit Rat und „Nochmal“, Feuerfalle und Wachtor zeigen, Wiederaufbau-Fähigkeit prüfen.
+5. ~~**NK-063 Mauerstufen (v0.45.0)**~~ – erledigt. Ausbau und Umrüsten gelten für den ganzen Mauerzug; Steinmauer mit Zinnen, Wehrmauer mit Ecktürmen.
+6. **NK-065 Niederlage mit Rat und „Nochmal · Karte“:** ungenutztes Gold und offene Kronrat-Punkte nennen (QA 02.12.), Hauptknopf Neustart der Karte.
+7. **NK-067 Erster Bau an die richtige Stelle:** Vor Nacht 1 zeigt ein Pfeil auf der Angriffsstraße „N Gegner kommen hier“ (QA 08.12.).
+8. **NK-068 Feuerfalle und Wachtor zeigen**, Wiederaufbau-Fähigkeit prüfen, schwächste Stelle über den Magierturm (Auftrag E/F).
 
-### Übergabenotiz (2026-12-08, v0.44.0)
+### Übergabenotiz (2026-12-08, v0.45.0)
 
 - 3.0-Modell überall: Gebäude über `place`, Mauerzug über `buildWallLine`; Karte = `CONFIG.campaigns.<id>` mit `terrain` und `start`.
-- **Umweg (v0.44.0):** `src/sim/detour.js` sucht auf einem verdeckten 16er-Raster (A*) den Weg um jede Sperre (`wallSegments`, `blockedAt`, `findDetour`). `buildPaths` legt ihn als `wall.detour` ({ pts, cum, length, extra } oder null) in `state.paths` ab. Werte in `CONFIG.walls`, Geduld je Gegner in `enemies.*.detour`.
-- Nachts: `goesAround(wall, def)` entscheidet; Gegner mit `e.way` laufen den Umweg und kommen hinter der Mauer zurück auf die Straße. `nightReport.detours` → Morgenbilanz `walkedAround`.
-- Mauerzug kostet nach Länge (`wallLine.lengthPerPalisade`). Einzelne Palisade = kurzes Stück quer zur Straße (`walls.postHalf`), Raider gehen herum.
-- Vorschau: `wallEffect(state, sites, line)` in `wall-line.js`, Bau-Panel `detourLines`, rote Spur `drawDetours` in `render.js`. Debug: `__game.start('graupass')`.
-- Spielstand v22 (Migration baut die Straßen neu). Bots ziehen 200 lange Mauern und bauen den ersten Turm vor der Mauer; alle Bot-Tests grün.
-- Offen: Gebäude sperren keinen Umweg. Kronland ist für den Dorf-Bot weiter sehr leicht.
+- **Mauerstufen (v0.45.0):** `lineMates`/`lineReason` in `wall-line.js`. `upgrade` und `refit` gelten für alle Abschnitte gleicher Stufe; Preis × Abschnitte; Ruine im Zug sperrt. Name Stufe 3 Stein = „Wehrmauer“.
+- Bild: `drawWallLine(ctx, line, t, glow, building)` in `landscape.js` zeichnet Holz, Stachel, Stein, Wehrmauer mit Ecktürmen; auf Steinzügen kein Palisaden-Sprite an der Straße (`render.js`).
+- Umweg (v0.44.0): `src/sim/detour.js` (A* auf 16er-Raster), `wall.detour` in `state.paths`, `goesAround`, Morgenbilanz `walkedAround`.
+- Debug: `__smoke()` beendet die Anleitung, dann `__game.start('kronland')`. Kronland: Linie (−200,0)→(10,−210) kreuzt zwei Straßen.
+- `.sheet` endet jetzt 236 px über dem Rand (über dem Kronrat-Knopf).
+- Spielstand v22, unverändert. Offen: Gebäude sperren keinen Umweg; Kronland ist für den Dorf-Bot sehr leicht.
 
 ## Frühere Prüfpunkte
 

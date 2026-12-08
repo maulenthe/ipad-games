@@ -12,6 +12,7 @@ import { castleArrowDamage, councilReason, hasDecree, trapCooldownFactor } from 
 import { councilForecast } from './sim/council-forecast.js';
 import { walkersAround } from './sim/detour.js';
 import { buildCostOf, rebuildCostOf, refitCostOf, maxHpOf, buildingDef, upgradeOptions } from './sim/rules.js';
+import { lineMates, lineReason } from './sim/wall-line.js';
 
 const councilIcons = {
   tax: '🪙', trade: '↔', treasury: '♜', charter: '📜',
@@ -539,8 +540,13 @@ export function createUI(root, handlers) {
           el('span', { class: 'opt-cost' }, `🪙 ${cost}`)));
       } else {
         const options = upgradeOptions(state, b);
+        const parts = lineMates(state, slot).length;
         if (b.level === 1 && options.length) body.push(el('p', { class: 'muted' }, 'Wähle einen Pfad für Stufe 2 und 3.'));
-        for (const { path, level, def, cost } of options) {
+        if (parts > 1 && options.length) body.push(el('p', { class: 'muted' }, `Der ganze Mauerzug wächst mit: ${parts} Abschnitte.`));
+        const lineReasonText = options.length ? lineReason(state, slot) : null;
+        if (lineReasonText) body.push(el('p', { class: 'opt-desc' }, lineReasonText));
+        for (const { path, level, def, cost: each } of lineReasonText ? [] : options) {
+          const cost = each * parts;
           body.push(el('button', { class: `btn option upgrade-option${state.gold >= cost ? '' : ' poor'}`, onclick: () => handlers.onUpgrade(slot.id, path) },
             buildingIcon(b.type, def, path),
             el('span', { class: 'opt-text' },
@@ -564,7 +570,7 @@ export function createUI(root, handlers) {
         const alternate = Object.keys(CONFIG.upgrades[b.type]).find(path => path !== b.path);
         if (alternate) {
           const def = buildingDef(b.type, b.level, alternate);
-          const cost = refitCostOf(b, alternate);
+          const cost = refitCostOf(b, alternate) * lineMates(state, slot).length;
           body.push(el('button', { class: `btn option upgrade-option${state.gold >= cost ? '' : ' poor'}`,
             onclick: () => handlers.onRefit(slot.id, alternate) },
             buildingIcon(b.type, def, alternate),

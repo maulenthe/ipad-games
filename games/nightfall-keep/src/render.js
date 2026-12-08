@@ -617,7 +617,10 @@ export function createRenderer(canvas) {
         ctx.fillStyle = A.gold;
         for (let i = -2; i <= 2; i++) ctx.fillRect(s.x + i * 9 - 2, s.y + 10, 4, 8);
       }
-    } else if (b.type === 'palisade') drawPalisade(s, flash, b.path);
+    } else if (b.type === 'palisade') {
+      // A stone wall line is drawn whole by drawWallLine; its road sections only flash when hit.
+      if (flash || !(s.wallLine && b.path === 'stone' && b.level >= 2)) drawPalisade(s, flash, b.path);
+    }
     else if (b.type === 'gate') drawGate(s, flash);
     else if (b.type === 'fireTrap') drawTrap(s);
     else if (b.type === 'barracks') {
@@ -1021,7 +1024,7 @@ export function createRenderer(canvas) {
     for (const s of state.slots) {
       const line = s.wallLine;
       if (!line || line.parts.find(id => isRoadBarrierSlot(state, id)) !== s.id) continue;
-      drawWallLine(ctx, line, blend, glow);
+      drawWallLine(ctx, line, blend, glow, s.building);
     }
     for (const s of state.slots) drawBuilding(s, now);
     drawVillageAir(ctx, state, now, blend);

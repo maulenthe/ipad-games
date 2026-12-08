@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.44.0',
+  version: '0.45.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -300,7 +300,7 @@ export const CONFIG = {
     palisade: {
       stone: [
         { name: 'Steinmauer', cost: 8, hp: 460, desc: 'Hält mehr Angriffe aus.' },
-        { cost: 15, hp: 740 },
+        { name: 'Wehrmauer', cost: 15, hp: 740, desc: 'Verstärkte Steinmauer mit Ecktürmen. Hält die meisten Angriffe aus.' },
       ],
       spikes: [
         { name: 'Stachelwall', cost: 12, hp: 220, thorns: 5, desc: 'Verletzt Gegner, wenn sie den Stachelwall angreifen.' },

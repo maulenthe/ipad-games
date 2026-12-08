@@ -61,3 +61,16 @@ export function wallEffect(state, sites, line = null) {
   }
   return detours;
 }
+
+/** A wall line grows as one: upgrades and refits act on every part at the same stage (the slot alone outside a line). */
+export function lineMates(state, slot) {
+  const { type, level, path } = slot.building;
+  return (slot.wallLine?.parts ?? [slot.id]).map(id => state.slots[id])
+    .filter(s => s?.building?.type === type && s.building.level === level && s.building.path === path);
+}
+
+/** Why a wall line cannot grow now, or null: every part must stand. */
+export function lineReason(state, slot) {
+  return (slot.wallLine?.parts ?? []).some(id => state.slots[id]?.building?.ruined)
+    ? 'Baue zuerst die Ruinen in diesem Mauerzug wieder auf.' : null;
+}

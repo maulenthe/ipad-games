@@ -14,7 +14,7 @@ import { intersection, planWallLine } from '../src/sim/wall-line.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
 import { random, randInt, pick } from '../src/engine/rng.js';
 import { troopCap, troopsMorning } from '../src/sim/troops.js';
-import { DT, place, runNight, villageBot, troopBot, playGame } from './helpers.js';
+import { DT, front, place, runNight, villageBot, troopBot, playGame } from './helpers.js';
 
 /** A rich Graupass village by day. Its first road runs straight along y = 0 from x = 780 to the keep. */
 function village(campaign = 'graupass') {
@@ -333,6 +333,37 @@ test('a wall line: the preview is free, the line builds a palisade on every cros
   assert.deepEqual(deserialize(serialize(state)), state);
   assert.ok(applyAction(state, { type: 'demolish', slot: result.slots[0] }).ok);
   assert.equal(state.paths[0].walls.length, 0);
+});
+
+test('a wall line grows as one: stone wall, then fortified wall, refit and ruins act on the whole line', () => {
+  const state = createState(1, 'normal', 'kronland');
+  state.gold = 500;
+  const { slots: ids } = applyAction(state, { type: 'buildWallLine', start: { x: -200, y: 0 }, end: { x: 10, y: -210 } });
+  assert.equal(ids.length, 2);
+  const parts = ids.map(id => state.slots[id].building);
+  const [stone] = upgradeOptions(state, parts[0]).filter(o => o.path === 'stone');
+  let gold = state.gold;
+  assert.ok(applyAction(state, { type: 'upgrade', slot: ids[1], path: 'stone' }).ok);
+  assert.equal(state.gold, gold - stone.cost * 2);
+  assert.deepEqual(parts.map(b => [b.level, b.path]), [[2, 'stone'], [2, 'stone']]);
+  assert.ok(applyAction(state, { type: 'upgrade', slot: ids[0], path: 'stone' }).ok);
+  assert.deepEqual(parts.map(b => b.level), [3, 3]);
+  assert.equal(buildingDef('palisade', 3, 'stone').name, 'Wehrmauer');
+  gold = state.gold;
+  assert.ok(applyAction(state, { type: 'refit', slot: ids[0], path: 'spikes' }).ok);
+  assert.ok(gold - state.gold > 0);
+  assert.deepEqual(parts.map(b => b.path), ['spikes', 'spikes']);
+  // A ruin in the line holds the whole line back until it stands again.
+  parts[1].ruined = true;
+  assert.match(applyAction(state, { type: 'refit', slot: ids[0], path: 'stone' }).reason, /Ruinen/);
+  assert.ok(applyAction(state, { type: 'rebuild', slot: ids[1] }).ok);
+  assert.ok(applyAction(state, { type: 'refit', slot: ids[0], path: 'stone' }).ok);
+  // A single palisade still grows alone.
+  const single = place(state, 'palisade', front(state.paths[2]));
+  assert.ok(single);
+  gold = state.gold;
+  assert.ok(applyAction(state, { type: 'upgrade', slot: single.id, path: 'stone' }).ok);
+  assert.equal(state.gold, gold - stone.cost);
 });
 
 test('neighbours help: a tower beside a palisade shoots further and the preview names the link', () => {
