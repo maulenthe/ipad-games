@@ -48,16 +48,73 @@ function mountain(c, [x, y, r], t, i) {
   c.closePath(); c.fill();
 }
 
-function hill(c, [x, y, r], t) {
-  oval(c, x + r * 0.1, y + r * 0.16, r * 1.02, r * 0.94, col('hillShade', t, 0.45));
-  const dome = c.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.08, x, y, r);
-  dome.addColorStop(0, col('hillLight', t));
-  dome.addColorStop(0.55, col('meadowLight', t));
-  dome.addColorStop(1, col('meadowDark', t));
-  oval(c, x, y, r, r * 0.92, dome);
-  c.strokeStyle = col('hillShade', t, 0.28);
-  c.lineWidth = 3;
-  c.beginPath(); c.ellipse(x, y + r * 0.04, r * 0.96, r * 0.86, 0, 0.15 * Math.PI, 0.95 * Math.PI); c.stroke();
+/** A soft, lumpy closed outline around (x, y) at radius r (stays within ±8 % of r, like the hill rule). */
+function blob(c, x, y, r, seed) {
+  const n = 14;
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    const a = i / n * TAU;
+    const w = 1 + (rnd(seed, i) - 0.5) * 0.12 + Math.sin(a * 2 + seed) * 0.02;
+    pts.push([x + Math.cos(a) * r * w, y + Math.sin(a) * r * w * 0.9]);
+  }
+  c.beginPath();
+  c.moveTo((pts[n - 1][0] + pts[0][0]) / 2, (pts[n - 1][1] + pts[0][1]) / 2);
+  for (let i = 0; i < n; i++) {
+    const [px, py] = pts[i]; const [qx, qy] = pts[(i + 1) % n];
+    c.quadraticCurveTo(px, py, (px + qx) / 2, (py + qy) / 2);
+  }
+  c.closePath();
+}
+
+/** A picture-book hill: lumpy rim, light from the top left, terraces like contour lines, flowers on top. */
+function hill(c, [x, y, r], t, i) {
+  c.fillStyle = col('hillShade', t, 0.4);
+  blob(c, x + r * 0.07, y + r * 0.13, r * 1.02, i);
+  c.fill();
+  const body = c.createLinearGradient(x - r * 0.8, y - r * 0.9, x + r * 0.6, y + r * 0.9);
+  body.addColorStop(0, col('hillLight', t));
+  body.addColorStop(0.5, col('meadowLight', t));
+  body.addColorStop(1, col('meadowDark', t));
+  c.fillStyle = body;
+  blob(c, x, y, r, i);
+  c.fill();
+  // Soft steps up: each is smaller, lighter and shifted towards the light.
+  for (const k of [0.7, 0.4]) {
+    c.fillStyle = col('hillLight', t, 0.3);
+    blob(c, x - r * (1 - k) * 0.18, y - r * (1 - k) * 0.28, r * k, i + k * 7);
+    c.fill();
+  }
+  for (let k = 0; k < 10; k++) {
+    const a = rnd(i * 31 + k, 1) * TAU; const d = r * (0.25 + rnd(i * 31 + k, 2) * 0.6);
+    const fx = x + Math.cos(a) * d; const fy = y + Math.sin(a) * d * 0.85;
+    if (k % 2) {
+      c.strokeStyle = col('tuft', t, 0.7); c.lineWidth = 1.6;
+      c.beginPath(); c.moveTo(fx - 4, fy - 5); c.lineTo(fx, fy + 2); c.lineTo(fx + 4, fy - 6); c.stroke();
+    } else {
+      for (let f = 0; f < 3; f++) oval(c, fx + (f - 1) * 5, fy + (f % 2) * 3, 2.3, 1.8, col(k % 4 ? 'flower' : 'blossom', t, 0.9));
+    }
+  }
+}
+
+/** Reeds and pebbles along both banks of the river. */
+function riverBanks(c, river, t) {
+  const { pts, width } = river;
+  let j = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, ay] = pts[i - 1]; const [bx, by] = pts[i];
+    const len = Math.hypot(bx - ax, by - ay); const ux = (bx - ax) / len; const uy = (by - ay) / len;
+    for (let d = 10; d < len; d += 22, j++) {
+      if (rnd(j, 3) < 0.4) continue;
+      const side = rnd(j, 4) < 0.5 ? -1 : 1; const off = width / 2 + 5 + rnd(j, 5) * 6;
+      const x = ax + ux * d - uy * off * side; const y = ay + uy * d + ux * off * side;
+      if (rnd(j, 6) < 0.3) { boulder(c, x, y, 4 + rnd(j, 7) * 3, t); continue; }
+      c.strokeStyle = col(rnd(j, 8) < 0.5 ? 'tuft' : 'pine', t, 0.9); c.lineWidth = 1.8;
+      c.beginPath();
+      for (let k = -1; k <= 1; k++) { c.moveTo(x + k * 3, y + 2); c.quadraticCurveTo(x + k * 4, y - 6, x + k * 6 + 1, y - 12 - (k ? 0 : 4)); }
+      c.stroke();
+      if (rnd(j, 9) < 0.35) oval(c, x + 1, y - 15, 1.6, 3.2, col('trunk', t));
+    }
+  }
 }
 
 function boulder(c, x, y, s, t) {
@@ -112,7 +169,7 @@ export function paintLandscape(c, state, T, b, t, pal) {
     oval(c, x, y, 60 + rnd(i, 3) * 150, 30 + rnd(i, 4) * 70, col(i % 3 ? 'meadowLight' : 'meadowDark', t, 0.32), rnd(i, 5) * 3);
   }
   T.mountains.forEach((m, i) => mountain(c, m, t, i));
-  for (const h of T.hills) hill(c, h, t);
+  T.hills.forEach((h, i) => hill(c, h, t, i + 1));
 
   // The river with bank, water and a light middle.
   const { river } = T;
@@ -121,6 +178,7 @@ export function paintLandscape(c, state, T, b, t, pal) {
   c.strokeStyle = col('bank', t); c.lineWidth = river.width + 14; c.stroke();
   c.strokeStyle = col('water', t); c.lineWidth = river.width; c.stroke();
   c.strokeStyle = col('waterLight', t, 0.35); c.lineWidth = river.width * 0.3; c.stroke();
+  riverBanks(c, river, t);
 
   // Roads: soft earth tracks along the enemy paths, with a bridge where they cross the river.
   const roads = state.paths.map((p) => p.pts.map((q) => [q.x, q.y]));
@@ -218,7 +276,7 @@ function lanePoint(l, k) {
 }
 
 /** Ground-level life under the buildings: lanes, fields, flowing water, walking villagers. */
-export function drawVillageGround(ctx, state, T, now, t) {
+export function drawVillageGround(ctx, state, T, now, t, glow = null) {
   ctx.save();
   ctx.lineCap = 'round';
   ctx.setLineDash([10, 16]);
@@ -280,6 +338,24 @@ export function drawVillageGround(ctx, state, T, now, t) {
     for (let k = 0; k < 4; k++) {
       oval(ctx, gx + (rnd(l.seed, k) - 0.5) * 20, gy + (rnd(l.seed, k + 9) - 0.5) * 11, 2, 1.6, col(k % 2 ? 'flower' : 'blossom', t));
     }
+  }
+
+  // A lantern post where each lane reaches its building; at night it lights the lane.
+  for (const l of list) {
+    const b = state.slots[l.seed]?.building;
+    if (!b || b.ruined) continue;
+    const [px, py] = lanePoint(l, Math.max(0.3, 1 - 46 / l.len));
+    const ux = (l.bx - l.ax) / l.len; const uy = (l.by - l.ay) / l.len;
+    const x = px - uy * (l.width / 2 + 5); const y = py + ux * (l.width / 2 + 5);
+    if (glow && t > 0.05) {
+      ctx.globalAlpha = 0.5 * t;
+      ctx.drawImage(glow, x - 34, y - 26, 68, 52);
+      ctx.globalAlpha = 1;
+    }
+    oval(ctx, x + 2, y + 1.5, 3.5, 1.6, col('hillShade', t, 0.5));
+    ctx.fillStyle = col('trunk', t);
+    ctx.fillRect(x - 1.2, y - 14, 2.4, 15);
+    oval(ctx, x, y - 16, 3.2, 3.4, t > 0.05 ? mix(L.trunk[0], L.lamp, t) : col('trunk', t));
   }
 
   if (t < 0.6) {

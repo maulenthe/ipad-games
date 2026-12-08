@@ -96,3 +96,23 @@ export function planNight(state, n) {
 export function waveTotal(wave) {
   return wave.queue.length;
 }
+
+/**
+ * Day scout for the planned night: every enemy type with its count, whether it is new on this map
+ * (not in an earlier night), its answer building and whether the village already has one standing.
+ */
+export function scoutNight(state) {
+  const seen = new Set();
+  for (let n = 1; n < state.night; n++) {
+    const def = waveDef(n, state.campaign);
+    for (const { type } of def.groups) seen.add(type);
+    if (def.boss) seen.add(def.boss);
+  }
+  const totals = {};
+  for (const { counts } of state.wave.attacks) for (const type in counts) totals[type] = (totals[type] ?? 0) + counts[type];
+  return Object.entries(totals).map(([type, count]) => {
+    const answer = CONFIG.enemies[type].answer ?? null;
+    const ready = Boolean(answer) && state.slots.some(({ building }) => building?.type === answer.building && !building.ruined);
+    return { type, count, fresh: state.night > 1 && !seen.has(type), answer, ready };
+  });
+}

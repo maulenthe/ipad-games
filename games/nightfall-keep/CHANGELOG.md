@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.47.0 · 2026-12-08 · Kundschafter: Wer kommt heute Nacht?
+
+- Kommt eine neue Gegnerart, zeigt dir am Tag eine Karte oben links, wer kommt: Bild, Anzahl und was sie tut („Neu heute Nacht: 4 Wölfe“).
+- Darunter steht die Antwort mit Bild: Feuerfalle gegen Wölfe, Magierturm gegen Schildträger und Schamanen, Bogenturm gegen Rammböcke und Fledermäuse, Wachtor gegen Oger. Ein Tipp auf „Feuerfalle bauen“ startet den Bau.
+- Steht die Antwort schon in deinem Dorf, sagt die Karte „✓ steht schon“. Oben rechts erinnert eine Zeile, solange eine Antwort fehlt („4 Wölfe · Baue Feuerfalle“).
+- Das Schild am Angriffsweg nennt jetzt die stärkste Art: „16 Gegner · 4 Wölfe“ statt nur „16 Gegner“.
+- Hilfe → Gegner nennt zu jeder Art die Antwort.
+- Schöner: Hügel haben einen weichen, unregelmäßigen Rand, hellere Stufen zur Kuppe und Blumen obenauf. Am Bach wachsen Schilf und Kiesel.
+- Jeder Dorfweg endet an einer Laterne. Nachts leuchten die Laternen, und die Gebäude stehen in warmem Licht statt in hellen Ringen.
+
 ## v0.46.0 · 2026-12-08 · Nach der Niederlage: Rat und „Nochmal“
 
 - Fällt die Burg, startest du die Karte mit einem Tipp direkt neu: Hauptknopf „Nochmal · Kartenname“.

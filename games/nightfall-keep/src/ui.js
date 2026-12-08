@@ -1,7 +1,7 @@
 // DOM HUD + menus. Large touch targets, German texts.
 import { menuArt } from './menu-art.js';
 import { THEME } from './theme.js';
-import { buildingSpriteName, drawBuildingSprite, spriteReady } from './sprites.js';
+import { buildingSpriteName, drawBuildingSprite, enemySpriteName, spriteReady } from './sprites.js';
 import { archerBow, synergyText } from './drawing.js';
 import { GAME, CONFIG } from './config.js';
 import { castleProjectLevel, defeatAdvice, lastNight } from './sim/campaign.js';
@@ -216,7 +216,8 @@ export function createUI(root, handlers) {
 
   function showEnemies() {
     const roster = Object.values(CONFIG.enemies).map((enemy) =>
-      el('article', { class: 'enemy-note' }, el('strong', {}, enemy.name), el('p', {}, enemy.desc)));
+      el('article', { class: 'enemy-note' }, el('strong', {}, enemy.name), el('p', {}, enemy.desc),
+        ...(enemy.answer ? [el('p', { class: 'enemy-answer' }, 'Antwort: ' + CONFIG.buildings[enemy.answer.building].name + ' – ' + enemy.answer.why + '.')] : [])));
     showMenuPanel(el('h2', {}, 'Gegner'), el('div', { class: 'enemy-list' }, ...roster), menuButton('Zurück', openHelp));
     modal.firstElementChild.classList.add('enemy-panel');
   }
@@ -257,6 +258,36 @@ export function createUI(root, handlers) {
   const reportBtn = el('button', { class: 'btn report-open hidden', onclick: handlers.onNightReport }, 'Morgenbilanz');
   const attackEdges = el('ul', { class: 'attack-edges hidden', 'aria-label': 'Angriffswege außerhalb des Sichtfelds' });
   root.append(mainBtn, councilBtn, constructionBtn, reportBtn, attackEdges);
+
+  // --- Scout card: a new enemy kind tonight, and the building that answers it ----------------
+  const scout = el('aside', { class: 'scout hidden', 'aria-live': 'polite' });
+  root.append(scout);
+  let scoutKey = '';
+  /** entry = { type, count, answer, ready } or null (hide). */
+  function setScout(state, entry) {
+    const key = entry ? entry.type + entry.count + entry.ready + state.gold : '';
+    if (key === scoutKey) return;
+    scoutKey = key;
+    scout.classList.toggle('hidden', !entry);
+    if (!entry) return;
+    const enemy = CONFIG.enemies[entry.type];
+    const { building, why } = entry.answer;
+    const def = CONFIG.buildings[building];
+    const cost = buildCostOf(state, building);
+    const portrait = el('img', { class: 'scout-enemy', alt: '', src: new URL('../assets/' + enemySpriteName(entry.type) + '.png', import.meta.url).href });
+    portrait.addEventListener('error', () => portrait.remove());
+    scout.replaceChildren(
+      el('button', { class: 'btn scout-close', 'aria-label': 'Schließen', onclick: () => handlers.onCloseScout() }, '✕'),
+      el('div', { class: 'scout-head' }, portrait,
+        el('div', {}, el('h3', {}, 'Neu heute Nacht: ' + entry.count + ' ' + (entry.count === 1 ? enemy.name : enemy.plural)),
+          el('p', {}, enemy.desc))),
+      el('div', { class: 'scout-answer' }, buildingIcon(building, def),
+        el('p', {}, el('b', {}, def.name), ' ' + why + '.')),
+      entry.ready
+        ? el('p', { class: 'scout-ready' }, '✓ ' + def.name + ' steht schon in deinem Dorf.')
+        : el('button', { class: 'btn wide' + (state.gold < cost ? ' poor' : ''), onclick: () => handlers.onPickBuilding(building) },
+          def.name + ' bauen · ' + fmt(cost) + ' Gold'));
+  }
 
   function reportIncome(report) {
     if (!report.income) return null;
@@ -727,6 +758,7 @@ export function createUI(root, handlers) {
       attackEdges.replaceChildren(...edges.map(({ arrow, name, count }) =>
         el('li', {}, el('span', { 'aria-hidden': 'true' }, arrow), `${name} · ${count} Gegner`)));
     },
+    setScout,
     isModalOpen: () => !modal.classList.contains('hidden'),
     setDebug(text) {
       debug.classList.toggle('hidden', text == null);

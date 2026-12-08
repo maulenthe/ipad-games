@@ -19,7 +19,7 @@ import { siteBonus, terrainOf } from './sim/terrain.js';
 import { planWallLine, wallEffect } from './sim/wall-line.js';
 import { placementLinks } from './sim/synergies.js';
 import { nightLabel, registerResult } from './sim/campaign.js';
-import { waveDef } from './sim/waves.js';
+import { scoutNight, waveDef } from './sim/waves.js';
 import { guideStep, advance, buildTarget, campaignUnlocked, findSite, firstTip, restartGuide, roadFront } from './tutorial.js';
 
 applyCssTheme();
@@ -191,6 +191,7 @@ const ui = createUI(document.getElementById('ui'), {
   onClearRally(slot) {
     if (dispatch({ type: 'setRally', slot }).ok) { selectSlot(slot); save(); }
   },
+  onCloseScout() { scoutClosed = state.campaign + state.night; },
   onPickBuilding(type, slotId = null) {
     placement = { type, slotId, preview: null };
     selectSlot(null);
@@ -370,7 +371,8 @@ function onPhaseChange(prev) {
     } else if (!wasGuided) {
       const wave = waveDef(state.night, state.campaign);
       const types = wave.boss ? [wave.boss, ...wave.groups.map(({ type }) => type)] : wave.groups.map(({ type }) => type);
-      const introduced = types.find((type) => type !== 'raider' && firstTip(meta, 'enemy-' + type));
+      // Kinds with an answer building get the scout card during the day; bosses are introduced here.
+      const introduced = types.find((type) => !CONFIG.enemies[type].answer && type !== 'raider' && firstTip(meta, 'enemy-' + type));
       if (introduced) {
         const { name, desc } = CONFIG.enemies[introduced];
         advice = name + ' · ' + desc;
@@ -385,6 +387,20 @@ function onPhaseChange(prev) {
     ui.showEnd(state);
   }
   save();
+}
+
+// The scout list changes only with the planned night and the standing buildings.
+let scoutClosed = '';
+let scoutWave = null;
+let scoutStanding = -1;
+let scoutCache = [];
+function scoutList() {
+  let standing = 0;
+  for (const s of state.slots) if (s.building && !s.building.ruined) standing++;
+  if (scoutWave !== state.wave || scoutStanding !== standing) {
+    scoutWave = state.wave; scoutStanding = standing; scoutCache = scoutNight(state);
+  }
+  return scoutCache;
 }
 
 let attackEdges = [];
@@ -425,9 +441,11 @@ const loop = createLoop({
     const castleHp = Math.ceil(state.castle.hp);
     items.push(['🏰', `${fmt(castleHp)}/${fmt(state.castle.maxHp)}`, [castleHp, state.castle.maxHp]]);
     ui.setResources(items);
-    const shields = state.phase === 'day'
-      ? state.wave.attacks.reduce((total, { counts }) => total + (counts.shieldbearer ?? 0), 0) : 0;
-    ui.update(state, { hint: shields ? `🛡 ${shields} Schildträger · Baue Magiertürme` : '',
+    const scout = state.phase === 'day' ? scoutList() : [];
+    const open = scout.find(({ answer, ready }) => answer && !ready);
+    const guided = Boolean(currentGuide());
+    ui.setScout(state, guided || scoutClosed === state.campaign + state.night ? null : scout.find(({ fresh, answer }) => fresh && answer) ?? null);
+    ui.update(state, { hint: open ? `${open.count} ${CONFIG.enemies[open.type].plural} · Baue ${CONFIG.buildings[open.answer.building].name}` : '',
       approach: speed > 0 && canAdvanceApproach(state),
       guiding: Boolean(currentGuide()), guideEvent: currentGuide()?.event, guideBuilding: Boolean(currentGuide()?.building) });
     updateGuide();

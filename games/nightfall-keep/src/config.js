@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.46.0',
+  version: '0.47.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -378,32 +378,32 @@ export const CONFIG = {
   // --- Enemies ------------------------------------------------------------
   enemies: {
     raider: {
-      name: 'Plünderer', desc: 'Greift Gebäude und die Burg an.', hp: 32, speed: 42, damage: 6, interval: 1.0,
+      name: 'Plünderer', plural: 'Plünderer', desc: 'Greift Gebäude und die Burg an.', hp: 32, speed: 42, damage: 6, interval: 1.0,
       reach: 30, // attack distance to walls/castle edge
       aggroRadius: 42, // attacks buildings this close to the road
       laneSpread: 14, // random sideways offset on the road (looks like a crowd)
       detour: 140, // walks around a wall if the extra way is at most this long
     },
-    shieldbearer: { name: 'Schildträger', desc: 'Schilde dämpfen Pfeile um 65 %. Magiertürme verursachen 50 % mehr Schaden.',
+    shieldbearer: { name: 'Schildträger', plural: 'Schildträger', answer: { building: 'mage', why: 'trifft Schilde mit 50 % mehr Schaden' }, desc: 'Schilde dämpfen Pfeile um 65 %. Magiertürme verursachen 50 % mehr Schaden.',
       hp: 48, speed: 38, damage: 8, interval: 1.05, reach: 30, aggroRadius: 34, laneSpread: 13,
       arrowDamageFactor: 0.35, magicDamageFactor: 1.5, detour: 90 },
-    wolf: { name: 'Wolf', desc: 'Läuft schnell und greift im Rudel an.', hp: 19, speed: 73,
+    wolf: { name: 'Wolf', plural: 'Wölfe', answer: { building: 'fireTrap', why: 'trifft das ganze Rudel auf einmal' }, desc: 'Läuft schnell und greift im Rudel an.', hp: 19, speed: 73,
       damage: 4, interval: 0.75, reach: 22, aggroRadius: 28, laneSpread: 18, detour: 280 },
-    ram: { name: 'Rammbock', desc: 'Verursacht dreifachen Schaden an Mauern.', hp: 100, speed: 30,
+    ram: { name: 'Rammbock', plural: 'Rammböcke', answer: { building: 'archer', why: 'trifft ihn, bevor er die Mauer erreicht' }, desc: 'Verursacht dreifachen Schaden an Mauern.', hp: 100, speed: 30,
       damage: 8, wallDamage: 3, interval: 1.25, reach: 30, aggroRadius: 0, laneSpread: 8 },
-    bat: { name: 'Fledermausschwarm', desc: 'Fliegt über Mauern und Truppen.', hp: 23, speed: 65,
+    bat: { name: 'Fledermausschwarm', plural: 'Fledermausschwärme', answer: { building: 'archer', why: 'trifft Flieger, Mauern halten sie nicht' }, desc: 'Fliegt über Mauern und Truppen.', hp: 23, speed: 65,
       damage: 4, interval: 0.85, reach: 27, aggroRadius: 0, laneSpread: 21, flying: true },
-    shaman: { name: 'Schamane', desc: 'Heilt verwundete Gegner in seiner Nähe.', hp: 52, speed: 40,
+    shaman: { name: 'Schamane', plural: 'Schamanen', answer: { building: 'mage', why: 'trifft den Heiler und seine Gruppe zugleich' }, desc: 'Heilt verwundete Gegner in seiner Nähe.', hp: 52, speed: 40,
       damage: 5, interval: 1.1, reach: 28, aggroRadius: 20, laneSpread: 14, detour: 120,
       support: { radius: 105, amount: 10, interval: 2 } },
-    ogre: { name: 'Oger', desc: 'Hält viel aus und trifft schwer.', hp: 155, speed: 35,
+    ogre: { name: 'Oger', plural: 'Oger', answer: { building: 'gate', why: 'Truppen am Wachtor treffen ihn härter' }, desc: 'Hält viel aus und trifft schwer.', hp: 155, speed: 35,
       damage: 14, interval: 1.2, reach: 32, aggroRadius: 31, laneSpread: 10, mounted: true },
-    king: { name: 'Nachtkönig', desc: 'Greift in Nacht 10 an. Er schlägt Mauern schnell ein.', boss: true,
+    king: { name: 'Nachtkönig', plural: 'Nachtkönige', desc: 'Greift in Nacht 10 an. Er schlägt Mauern schnell ein.', boss: true,
       hp: 295, speed: 30, damage: 15, wallDamage: 2, interval: 1.2, reach: 35, aggroRadius: 35, laneSpread: 0 },
-    hydra: { name: 'Schattenhydra', desc: 'Greift in Nacht 20 an. Sie heilt Gegner in ihrer Nähe.', boss: true,
+    hydra: { name: 'Schattenhydra', plural: 'Schattenhydren', desc: 'Greift in Nacht 20 an. Sie heilt Gegner in ihrer Nähe.', boss: true,
       hp: 415, speed: 33, damage: 20, interval: 1.15, reach: 34, aggroRadius: 33, laneSpread: 0,
       support: { radius: 125, amount: 18, interval: 2 } },
-    darkness: { name: 'Die Finsternis', desc: 'Greift in Nacht 30 an. Sie fliegt über Mauern und Truppen.', boss: true,
+    darkness: { name: 'Die Finsternis', plural: 'Finsternisse', desc: 'Greift in Nacht 30 an. Sie fliegt über Mauern und Truppen.', boss: true,
       hp: 540, speed: 41, damage: 23, interval: 1.1, reach: 37, aggroRadius: 19, laneSpread: 0, flying: true },
   },
 

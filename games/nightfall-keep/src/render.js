@@ -1,6 +1,6 @@
 import { buildingDef } from './sim/rules.js';
 import { synergyBonus } from './sim/synergies.js';
-import { loadSprite, drawSprite, drawBuildingSprite, buildingSpriteName, troopSpriteName } from './sprites.js';
+import { loadSprite, drawSprite, drawBuildingSprite, buildingSpriteName, troopSpriteName, enemySpriteName } from './sprites.js';
 // Drawing only – never mutates game state. Colours come from theme.js (ART.md: pastel fairy-tale realm).
 import { CONFIG } from './config.js';
 import { oval, softLight, strikeLines, synergyText, archerBow } from './drawing.js';
@@ -15,7 +15,6 @@ import { paintLandscape, drawVillageGround, drawVillageAir, drawWallLine, drawFo
 const A = THEME.accent;
 const TAU = Math.PI * 2;
 const firstPaths = Object.fromEntries(Object.entries(CONFIG.upgrades).map(([type, paths]) => [type, Object.keys(paths)[0]]));
-const enemySpriteVariants = { shieldbearer: 'shieldbearer-v3', ogre: 'ogre-v3', bat: 'bat-v3', shaman: 'shaman-v4' };
 const BUILD_ANIM = 0.4; // seconds: scaffold -> finished building
 const COIN_ANIM = 1.4;
 const STATIC_SCALE = 1; // offscreen pixels per world unit
@@ -32,7 +31,7 @@ const isRoadBarrierSlot = (state, id) => {
 
 export function createRenderer(canvas) {
   const enemySprites = Object.fromEntries(Object.keys(THEME.enemySpriteSize).map(type =>
-    [type, loadSprite(`enemy-${enemySpriteVariants[type] ?? type}`)]));
+    [type, loadSprite(enemySpriteName(type))]));
   const castleSprite = loadSprite('keep-castle');
   const campSprite = loadSprite('enemy-camp');
   // The keep by stage: wooden tower, stone tower, stone castle, fortress.
@@ -254,12 +253,20 @@ export function createRenderer(canvas) {
       }
       const badge = pointOnPath(path, Math.min(path.length - R * 0.45, path.entryD + R * 0.15), tmp);
       if (badge.y < hudEdge - R * 0.5) continue;
-      const label = boss ? CONFIG.enemies[boss].name
-        : atk.counts.shieldbearer ? n + ' Gegner · ' + atk.counts.shieldbearer + ' 🛡'
-        : atk.counts.raider === n ? n + ' ' + CONFIG.enemies.raider.name : n + ' Gegner';
+      const label = boss ? CONFIG.enemies[boss].name : attackLabel(atk.counts, n);
       const fill = !boss && atk.counts.shieldbearer ? A.shieldPreview : A.preview;
       drawBadge(badge.x, badge.y, label, z, A.previewText, fill, badge, hudEdge);
     }
+  }
+
+  /** "10 Plünderer" for one kind, else "14 Gegner · 4 Wölfe" naming the toughest other kind. */
+  function attackLabel(counts, n) {
+    let other = null;
+    for (const k in counts) {
+      if (counts[k] === n) return n + ' ' + CONFIG.enemies[k].plural;
+      if (k !== 'raider' && (!other || CONFIG.enemies[k].hp > CONFIG.enemies[other].hp)) other = k;
+    }
+    return other ? n + ' Gegner · ' + counts[other] + ' ' + CONFIG.enemies[other].plural : n + ' Gegner';
   }
 
   function drawArrow(pos, ux, uy, size) {
@@ -588,9 +595,8 @@ export function createRenderer(canvas) {
     const scale = baseScale * THEME.upgrade.scale[b.level];
     ctx.translate(s.x, s.y); ctx.scale(scale, scale); ctx.translate(-s.x, -s.y);
     if (blend > 0.05) {
-      ctx.strokeStyle = alpha(A.buildingOutline, 0.62 * blend);
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.ellipse(s.x, s.y + 8, 24, 16, 0, 0, TAU); ctx.stroke();
+      // At night each building stands in the warm light of its windows (no plot ring).
+      oval(ctx, s.x, s.y + 8, 30, 18, alpha(THEME.landscape.lamp, 0.26 * blend));
     }
     if (b.type === 'house') {
       if (flash || !drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 6, 61)) drawHouse(s.x, s.y, flash);
@@ -1014,7 +1020,7 @@ export function createRenderer(canvas) {
     drawNightRoads(state);
     drawLights(state);
     const terrain = terrainOf(state);
-    drawVillageGround(ctx, state, terrain, now, blend);
+    drawVillageGround(ctx, state, terrain, now, blend, glow);
     drawPreviewPaths(state);
     drawAttackCamps(state, now);
     const sel = view.selectedSlot != null ? state.slots[view.selectedSlot] : null;

@@ -25,6 +25,12 @@ export function buildingSpriteName(type, path) {
   return paths[type]?.[path] ?? buildings[type];
 }
 
+const enemyVariants = { shieldbearer: 'shieldbearer-v3', ogre: 'ogre-v3', bat: 'bat-v3', shaman: 'shaman-v4' };
+
+export function enemySpriteName(type) {
+  return 'enemy-' + (enemyVariants[type] ?? type);
+}
+
 const troopSprites = { knights: 'troop-knight', spears: 'troop-spearman' };
 
 export function troopSpriteName(path) {

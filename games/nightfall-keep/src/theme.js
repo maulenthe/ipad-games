@@ -63,7 +63,6 @@ export const THEME = {
     nightTree: '#607587',
     hostileOutline: '#ffc3ab',
     troopOutline: '#e5f2ff',
-    buildingOutline: '#d8c6af',
     forest: '#6f9a6a',
     grove: '#c8b6e2',
     troop: '#7f9cc4',
@@ -90,7 +89,7 @@ export const THEME = {
     bridge: ['#a87b52', '#4b4249'], bridgeDark: ['#7a5538', '#2f2b33'],
     stake: ['#a97848', '#564a4d'], stakeLight: ['#d9b07a', '#7d6b66'],
     smoke: ['#f6f2ea', '#8d97ab'], villager: ['#d98c6a', '#7a5a58'], villagerAlt: ['#7f9cc4', '#4c5c78'],
-    ok: '#5aa35f', blocked: '#d9574b',
+    lamp: '#ffd27a', ok: '#5aa35f', blocked: '#d9574b',
   },
   // The keep per stage (0 wooden tower .. 3 fortress): sprite size and yard radius in keep radii / world units.
   keep: { size: [3.6, 4.1, 4.7, 5.3], yard: [56, 68, 82, 96], torches: [2, 3, 4, 6],

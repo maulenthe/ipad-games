@@ -13,17 +13,18 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 4. ~~**NK-061 Gegner gehen um Mauern herum (v0.44.0)**~~ – erledigt. Offen daraus: schwächste Stelle über eine Fähigkeit (Magierturm), Mauerzug ohne Straße (nur zum Abschließen).
 5. ~~**NK-063 Mauerstufen (v0.45.0)**~~ – erledigt. Ausbau und Umrüsten gelten für den ganzen Mauerzug; Steinmauer mit Zinnen, Wehrmauer mit Ecktürmen.
 6. ~~**NK-065 Niederlage mit Rat und „Nochmal“ (v0.46.0)**~~ – erledigt (`defeatAdvice` in `campaign.js`).
-7. **NK-067 Erster Bau an die richtige Stelle:** Vor Nacht 1 zeigt ein Pfeil auf der Angriffsstraße „N Gegner kommen hier“ (QA 08.12.).
-8. **NK-068 Feuerfalle und Wachtor zeigen**, Wiederaufbau-Fähigkeit prüfen, schwächste Stelle über den Magierturm (Auftrag E/F).
+7. ~~**NK-068a Kundschafter (v0.47.0)**~~ – erledigt: neue Gegnerart mit Antwort-Gebäude (Feuerfalle, Wachtor), Hügel, Schilf, Laternen.
+8. **NK-068b Schwächste Stelle über den Magierturm** (Auftrag E: „nur durch Fähigkeiten“) und Wiederaufbau-Fähigkeit im Kronrat (Auftrag F).
+9. **NK-069 Kampagne G:** Kronland als Lernkarte (je Nacht ein neues Bauteil), Steinkrone mit eigenem Gesicht, weitere Karten bis zehn.
+10. **NK-067 Erster Bau an die richtige Stelle** (QA 08.12.): Schild und Pfeil gibt es schon; prüfen, ob die Anleitung die Stelle zeigt.
 
-### Übergabenotiz (2026-12-08, v0.46.0)
+### Übergabenotiz (2026-12-08, v0.47.0)
 
 - 3.0-Modell überall: Gebäude über `place`, Mauerzug über `buildWallLine`; Karte = `CONFIG.campaigns.<id>` mit `terrain` und `start`.
-- **Mauerstufen (v0.45.0):** `lineMates`/`lineReason` in `wall-line.js`. `upgrade` und `refit` gelten für alle Abschnitte gleicher Stufe; Preis × Abschnitte; Ruine im Zug sperrt. Name Stufe 3 Stein = „Wehrmauer“.
-- Bild: `drawWallLine(ctx, line, t, glow, building)` in `landscape.js` zeichnet Holz, Stachel, Stein, Wehrmauer mit Ecktürmen; auf Steinzügen kein Palisaden-Sprite an der Straße (`render.js`).
-- Umweg (v0.44.0): `src/sim/detour.js` (A* auf 16er-Raster), `wall.detour` in `state.paths`, `goesAround`, Morgenbilanz `walkedAround`.
-- Debug: `__smoke()` beendet die Anleitung, dann `__game.start('kronland')`. Kronland: Linie (−200,0)→(10,−210) kreuzt zwei Straßen.
-- `.sheet` endet 236 px über dem Rand (über dem Kronrat-Knopf). Niederlage: `defeatAdvice(state)` liefert Zeilen, Knopf ruft `onNewGame(difficulty, campaign)`.
+- **Kundschafter (v0.47.0):** `scoutNight(state)` in `waves.js` (Art, Anzahl, `fresh`, `answer`, `ready`). Antworten und `plural` stehen je Gegner in `CONFIG.enemies`. Karte `ui.setScout`, Hinweis im HUD, Schild am Weg (`attackLabel` in `render.js`). Bosse ohne Antwort stellt weiter die Morgenbilanz vor.
+- Optik (v0.47.0): `hill()` und `blob()` sowie `riverBanks()` in `landscape.js`; Laternen in `drawVillageGround` (bekommt `glow`). Nachts Lichtfleck statt Ring in `drawBuilding`.
+- Mauerstufen: `lineMates`/`lineReason` in `wall-line.js`; Umweg: `src/sim/detour.js`, `wall.detour`, Morgenbilanz `walkedAround`.
+- Debug: `__smoke()` beendet die Anleitung, dann `__game.start('graupass')`; Graupass Nacht 3 bringt die ersten Wölfe.
 - Spielstand v22, unverändert. Offen: Gebäude sperren keinen Umweg; Kronland ist für den Dorf-Bot sehr leicht.
 
 ## Frühere Prüfpunkte
