@@ -235,7 +235,7 @@ test('loading a v42 Eisgang match starts it again in the knee; other maps keep t
   assert.equal(s.wave, 0);
   assert.deepEqual([s.seed, s.difficulty, s.rules], [7, 'easy', 'campaign']);
   assert.equal(s.buildings.some((b) => b.id === 99), false);
-  const other = createState(7, 'gletscher', 'normal', 'campaign');
+  const other = createState(7, 'nordlager', 'normal', 'campaign');
   other.wave = 9;
   other.saveVersion = 42;
   assert.equal(migrate(JSON.parse(JSON.stringify(other))).wave, 9);

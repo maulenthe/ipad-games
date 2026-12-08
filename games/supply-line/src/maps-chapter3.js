@@ -171,51 +171,55 @@ export const CHAPTER_3 = {
       ],
     },
   },
-  // Map 13: no new rule – the building blocks of chapters II and III meet. A glacier (slope, map 6) splits the map;
-  // the ore lies on the far side. Two ways lead there: over the glacier (cheap, carriers 40 % slower) or through the
-  // flat valley beside the path – there saboteurs (map 9) cut every link within reach from wave 7 (the Seilbahn is gone,
-  // Gesellschafter 07.12.). Flyers and airships need the flak (chain F, map 11); beetles need mortars.
-  // Iron is the stake on both sides: mortars, flak shells and the glacier crossing all hang on the ore.
+  // Map 13: no new rule – the building blocks of chapters II and III meet. A glacier (slope, map 6) lies between the
+  // HQ and the ore; saboteurs (map 9) cut links beside the road from wave 7; flyers and airships need the flak (chain F,
+  // map 11); beetles need mortars. Iron is the stake: mortars, flak shells and the ice crossing all hang on the ore.
+  // SL 1.1 Punkt 7 (08.12.): its own face – the road runs round the glacier like an Ω. It climbs the east flank, crosses
+  // the ice at the top and comes down the west flank past the HQ to the gate. The HQ stands in the forefield below the
+  // snout (meltwater lake). The ore lies in a pocket high on the east flank, where the road passes four times. Two ways
+  // there: over the ice (slow, safe) or along the narrow flat strip between the ice and the east road (fast, but every
+  // link there is in reach of a saboteur – and the saboteurs climb the east flank first).
   gletscher: {
     name: 'Gletscher',
-    blurb: 'Ein Gletscher trennt dein HQ vom Erz. Über das Eis ist es weit, durch das Tal kommen Saboteure.',
+    blurb: 'Die Straße führt rund um einen Gletscher. Dein HQ steht unter der Zunge, das Erz liegt oben am Ostrand.',
     idea: 'Gletscher und Saboteure',
     biome: 'winter',
     cols: 40,
     rows: 26,
-    // The glacier: columns 18–21, rows 0–17. Row 18 is the flat valley between the ice and the south lane.
-    slopes: [[18, 0, 4, 18]],
-    path: [[41, 3], [30, 3], [30, 11], [35, 11], [35, 19], [7, 19], [7, 7], [-1, 7]],
-    // Luftweg (CEO-Ja 05.12., after Frostsee): flyers and airships leave the east lane at (30,3), fly over the glacier
-    // and the frozen tarn and join the west lane at (7,11). The towers in the corner of the lanes miss them: air
-    // defence stands at the tarn (bots: crossbows there +9 ♥, flak +10 ♥, flak at the HQ loses in W12).
-    airway: [[41, 3], [30, 3], [15, 11], [7, 11], [7, 7], [-1, 7]],
-    hq: { col: 10, row: 15 },
-    camera: { col: 18, row: 13 },
+    // The glacier: columns 15–25, rows 0–12, flowing south. Column 14 (west) and column 26 (east) are the flat strips
+    // between the ice and the road.
+    slopes: [[15, 0, 11, 13]],
+    path: [[40, 21], [27, 21], [27, 9], [29, 9], [29, 3], [13, 3], [13, 21], [-1, 21]],
+    // Luftweg: flyers and airships fly straight over the forefield below the snout – past the HQ, not round the ice.
+    // (Two rows further south they miss the corner crossbows: the main bot lost W16, 08.12.)
+    airway: [[40, 21], [-1, 21]],
+    hq: { col: 17, row: 17 }, // nearer the west corner: the first towers reach the west road without a depot
+    camera: { col: 20, row: 13 },
     resources: {
-      water: [[12, 9, 4, 3], [32, 14, 2, 3]], // a frozen tarn above the HQ, a pond inside the eastern loop
-      forest: [[8, 11, 2, 2], [12, 17, 2, 2], [3, 15, 3, 2], [16, 11, 2, 2], [25, 9, 2, 2], [36, 6, 3, 2], [13, 22, 3, 2]],
-      coal: [[13, 13, 2, 2]], // beside the HQ
-      // Only beyond the glacier. Over the ice: 2 depots after the first; through the valley: 4 depots.
-      ore: [[22, 15, 2, 2]],
-      oil: [[37, 22, 2, 2]],
-      copper: [[2, 3, 2, 2]],
+      water: [[17, 13, 7, 2]], // the meltwater lake below the snout
+      forest: [[15, 16, 2, 2], [17, 21, 2, 2], [23, 19, 2, 2], [4, 12, 3, 2], [33, 13, 3, 2], [8, 23, 3, 2], [32, 5, 2, 2]],
+      coal: [[21, 16, 2, 2]], // beside the HQ
+      // Only in the pocket high on the east flank (columns 26–28, rows 4–8, between the ice and the road).
+      ore: [[26, 5, 2, 2]],
+      oil: [[35, 23, 2, 2]],
+      copper: [[3, 3, 2, 2]],
     },
     where: {
       forest: 'neben dem HQ',
-      chainB: 'Kohle liegt rechts über dem HQ. Erz gibt es nur hinter dem Gletscher: darüber oder durch das Tal.',
-      chainC: 'Die Ölquelle liegt rechts unten am Rand.',
-      chainD: 'Kupfer liegt links oben. Die Wickelei braucht auch Kohle.',
-      chainF: 'Gas gibt es am Eis: am See über dem HQ oder am Teich in der rechten Schleife.',
+      chainB: 'Kohle liegt rechts neben dem HQ. Erz gibt es nur oben am Ostrand des Gletschers: über das Eis oder am Rand entlang.',
+      chainC: 'Die Ölquelle liegt rechts unten, jenseits der Straße.',
+      chainD: 'Kupfer liegt links oben, jenseits der Straße. Die Wickelei braucht auch Kohle.',
+      chainF: 'Gas gibt es am Schmelzsee unter der Gletscherzunge.',
     },
-    wonTip: 'Der Gletscher hält. Dein Erz kommt über das Eis.',
+    wonTip: 'Der Gletscher hält. Dein Erz kommt aus der Tasche am Ostrand.',
     campaign: {
+      // Own face 08.12. (Ω round the glacier): kept from the old shape.
       hp: 1.02, // CEO 05.12.: ranks + Verbund everywhere, 0.85 × 1.2 (bot measurement)
-      lateHp: 1.3, // Paket B 08.12. („späte Wellen fragen nichts“): main bot 16 → 14 ♥ (tests/late-try.mjs)
+      // Own face 08.12.: lateHp 1.3–1.6 cost the main bot nothing after W9; 2.0 → ICE_G 13 ♥, strip 9 ♥; 2.4 → 5 ♥, strip loses.
+      lateHp: 2.0,
       startTech: ['chainB', 'chainF'],
-      // Beetles (armour: mortars), flyers and airships (flak), saboteurs from wave 7 (they cut the valley links).
-      // Luftweg 05.12.: the air takes the short way, so fewer flyers and airships than before (W3 4 → 2, W8 10 → 6,
-      // W10 3 → 2, W12 16 + 3 → 12 + 2, W14 5 → 4, W15 4 → 3); without flak the air still costs 10 ♥.
+      // Beetles (armour: mortars), flyers and airships (flak), saboteurs from wave 7 (they cut the links on the east
+      // strip). The air flies straight over the forefield; without flak the main bot loses in the late Staffeln (W20).
       waves: [
         1, 2, { wave: 3, add: [['flyer', 2, 1, 6]] }, 4, { wave: 5, add: [['beetle', 2, 2.4, 10]] }, 6,
         { wave: 7, add: [['saboteur', 3, 2.5, 4]] }, { wave: 8, add: [['flyer', 6, 0.8, 6], ['beetle', 3, 2.4, 10]] },
@@ -225,29 +229,29 @@ export const CHAPTER_3 = {
         { wave: 15, add: [['colossus', 1, 1, 20], ['saboteur', 4, 2, 10], ['airship', 3, 3, 16]] },
       ],
       tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve', ...SWITCHES],
-      // Third star: few depots – one good crossing instead of two.
-      challenge: { kind: 'maxBuilt', type: 'depot', n: 6, plural: 'Depots' },
+      // Third star: few depots – one way to the ore, not two (ice or strip: 5 depots, plus 4 for the two corners).
+      challenge: { kind: 'maxBuilt', type: 'depot', n: 9, plural: 'Depots' },
       learn: [
         {
           id: 'glacier', opens: [], when: { built: 'crossbow' }, slopeFlash: true, locked: 'Kommt mit deiner ersten Armbrust.',
           title: 'Gletscher', icon: 'depot',
-          text: 'Auf dem Gletscher laufen Träger 40 % langsamer; Verbindungen schaffen 40 % weniger. Das Erz liegt dahinter.',
+          text: 'Auf dem Gletscher laufen Träger 40 % langsamer; Verbindungen schaffen 40 % weniger. Das Erz liegt oben am Ostrand.',
           tipHead: 'So geht’s:',
-          tip: 'Zwei Wege: über das Eis (sicher, langsam) oder durch das Tal (schnell, aber Saboteure).',
+          tip: 'Zwei Wege: über das Eis (sicher, langsam) oder am Rand entlang neben der Straße (schnell, aber Saboteure).',
         },
         {
           id: 'flak', opens: ['gaswell', 'flakworks', 'flak'], when: { after: 2 }, locked: 'Kommt nach Welle 2.',
           title: 'Kette F und Flak', icon: 'flak',
           text: 'Die Gasbohrung steht nur am Eis. Das Flakwerk macht aus Gas und Eisen Schrapnell. Die Flak trifft nur Flieger.',
           tipHead: 'So geht’s:',
-          tip: 'Flieger kürzen über Gletscher und See ab (gestrichelte Linie). Stelle Flak und Armbrüste an den See. Auch die Flak braucht Eisen von hinter dem Gletscher.',
+          tip: 'Flieger fliegen gerade über das Vorfeld unter dem Gletscher (gestrichelte Linie). Stelle die Flak dorthin. Auch die Flak braucht Eisen aus der Tasche am Ostrand.',
         },
         {
           id: 'saboteur', opens: [], when: { after: 6 }, locked: 'Kommt nach Welle 6.',
-          title: 'Saboteure im Tal', icon: 'saboteur',
+          title: 'Saboteure am Ostrand', icon: 'saboteur',
           text: 'Saboteure bleiben an der ersten Depot-Verbindung nahe am Pfad stehen und kappen sie für 50 s. Liegt eine Verbindung nahe am Pfad, zeigt ein violetter Ring vorher, welche. Stelle Türme an der Kreuzung auf Ziel „Netz“.',
           tipHead: 'So geht’s:',
-          tip: 'Ein Weg durch das Tal braucht einen Turm an der Kreuzung. Über den Gletscher bist du sicher.',
+          tip: 'Ein Weg am Ostrand braucht Türme an der Ostecke. Über den Gletscher bist du sicher.',
         },
       ],
     },
@@ -494,30 +498,30 @@ export const CHAPTER_3_EN = {
   },
   gletscher: {
     name: 'Glacier',
-    blurb: 'A glacier lies between your HQ and the ore. The way over the ice is long, saboteurs come through the valley.',
+    blurb: 'The road runs round a glacier. Your HQ stands below its tongue, the ore lies high on the east side.',
     idea: 'Glacier and saboteurs',
     where: {
       forest: 'next to the HQ',
-      chainB: 'Coal lies above right of the HQ. Ore lies only beyond the glacier: over it or through the valley.',
-      chainC: 'The oil well lies bottom right at the edge.',
-      chainD: 'Copper lies top left. The coil works also needs coal.',
-      chainF: 'Gas comes from the ice: at the lake above the HQ or at the pond in the right loop.',
+      chainB: 'Coal lies right of the HQ. Ore lies only high on the east side of the glacier: over the ice or along its edge.',
+      chainC: 'The oil well lies bottom right, beyond the road.',
+      chainD: 'Copper lies top left, beyond the road. The coil works also needs coal.',
+      chainF: 'Gas comes from the meltwater lake below the glacier tongue.',
     },
-    wonTip: 'The glacier holds. Your ore comes over the ice.',
+    wonTip: 'The glacier holds. Your ore comes from the pocket on the east side.',
     campaign: {
       challenge: { plural: 'depots' },
       learn: [{
         locked: 'Comes with your first crossbow.', title: 'Glacier',
-        text: 'On the glacier carriers move 40% slower; links carry 40% less. The ore lies beyond it.',
-        tipHead: 'How to:', tip: 'Two ways: over the ice (safe, slow) or through the valley (fast, but saboteurs).',
+        text: 'On the glacier carriers move 40% slower; links carry 40% less. The ore lies high on the east side.',
+        tipHead: 'How to:', tip: 'Two ways: over the ice (safe, slow) or along the edge beside the road (fast, but saboteurs).',
       }, {
         locked: 'Comes after wave 2.', title: 'Chain F and flak',
         text: 'The gas well stands only by the ice. The flak works turns gas and iron into shrapnel. The flak hits only flyers.',
-        tipHead: 'How to:', tip: 'Flyers cut across the glacier and the lake (dashed line). Put flak and crossbows by the lake. The flak needs iron from beyond the glacier too.',
+        tipHead: 'How to:', tip: 'Flyers fly straight over the forefield below the glacier (dashed line). Put the flak there. The flak needs iron from the pocket on the east side too.',
       }, {
-        locked: 'Comes after wave 6.', title: 'Saboteurs in the valley',
+        locked: 'Comes after wave 6.', title: 'Saboteurs on the east side',
         text: 'Saboteurs stop at the first depot link near the path and cut it for 50 s. If a link lies near the path, a violet ring shows which one first. Set towers at the crossing to target “Net”.',
-        tipHead: 'How to:', tip: 'A way through the valley needs a tower at the crossing. Over the glacier you are safe.',
+        tipHead: 'How to:', tip: 'A way along the east side needs towers at the east corner. Over the glacier you are safe.',
       }],
     },
   },

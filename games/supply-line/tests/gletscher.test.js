@@ -1,6 +1,6 @@
 // Kapitel III, map 13 "Gletscher" (05.12., no new rule): the building blocks of chapters II and III meet. A glacier
-// (slope, map 6) lies between the HQ and the ore. Two ways: over the ice (slow) or the
-// flat valley beside the path, where saboteurs (map 9) cut the links. Chain F and the flak (map 11) for the air waves.
+// (slope, map 6) lies between the HQ and the ore; saboteurs (map 9) cut links beside the road; chain F and the flak
+// (map 11) for the air waves. Own face (SL 1.1 Punkt 7, 08.12.): the road runs round the glacier like an Ω.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
@@ -11,12 +11,17 @@ import { learnBlock } from '../src/sim/learn.js';
 import { getNetwork } from '../src/sim/network.js';
 import { getMap } from '../src/sim/map.js';
 import { advanceOnSlopes } from '../src/sim/slope.js';
-import { sabotageTarget } from '../src/sim/sabotage.js';
+import { sabotageTarget, segDist } from '../src/sim/sabotage.js';
+import { migrate } from '../src/sim/migrate.js';
+import { SAVE_VERSION } from '../src/sim/state.js';
 import { marginCrevasses, ogivesOf, drawWinterStatic } from '../src/winterview.js';
 import { EN } from '../src/lang/en.js';
 import { THEME } from '../src/theme.js';
 import { playBot } from './helpers.js';
 import { PASSIVE_G, ICE_G, VALLEY_G, CORNER_G } from './bots-glacier.js';
+
+const ICE = [[20, 15], [20, 12], [22, 10], [24, 8], [25, 6]]; // over the glacier to the pocket
+const STRIP = [[20, 15], [23, 15], [25, 13], [26, 11], [26, 8]]; // along the flat strip beside the east road
 
 const ID = 'gletscher';
 const camp = () => {
@@ -37,7 +42,7 @@ test('Gletscher is map 13: chapter III, winter, a glacier; chain F is there and 
   assert.equal(order[11], 'eisgang');
   const def = CONFIG.maps[ID];
   assert.equal(def.biome, 'winter');
-  assert.deepEqual(getMap(ID).slopes, [[18, 0, 4, 18]]);
+  assert.deepEqual(getMap(ID).slopes, [[15, 0, 11, 13]]);
   const s = camp();
   for (const type of ['gaswell', 'flakworks', 'flak']) assert.equal(learnBlock(s, type)?.id, 'flak', type);
   const cards = def.campaign.learn;
@@ -51,24 +56,51 @@ test('Gletscher is map 13: chapter III, winter, a glacier; chain F is there and 
   for (const key of Object.keys(def.where)) assert.ok(en.where[key], `where.${key} in English`);
 });
 
-test('two ways to the ore: over the ice (slow) and the valley (saboteurs)', () => {
+test('own face: the road runs round the glacier like an Ω; the HQ stands below the snout, the ore in the east pocket', () => {
+  const map = getMap(ID);
+  const def = CONFIG.maps[ID];
+  const T = map.terrainAt.bind(map);
+  const [g0, , gw, gh] = map.slopes[0];
+  // Up the east flank, over the ice at the top, down the west flank: one flat strip between the ice and each road.
+  for (let r = 3; r <= 21; r++) assert.equal(T(13, r), 1, `west road at row ${r}`);
+  for (let r = 9; r <= 21; r++) assert.equal(T(27, r), 1, `east road at row ${r}`);
+  for (let c = g0; c < g0 + gw; c++) assert.equal(T(c, 3), 1, `the road crosses the ice at column ${c}`);
+  for (let r = 4; r <= 20; r++) assert.deepEqual([T(g0 - 1, r), T(g0 + gw, r)].includes(1), false, `strips at row ${r}`);
+  // The HQ stands in the forefield below the snout, between the two roads; the meltwater lake lies between them.
+  assert.ok(def.hq.row > gh && def.hq.col > 13 && def.hq.col + 1 < 27, 'HQ in the forefield');
+  assert.ok(map.wetAt(20, gh) && !map.wetAt(20, gh - 1), 'the lake below the snout');
+  // The only ore lies in the pocket between the ice and the east road – there the road passes four times.
+  assert.deepEqual(def.resources.ore, [[26, 5, 2, 2]]);
+  const sees = (c, r, range) => def.path.slice(1).filter((p, i) => {
+    const [a, b] = [def.path[i], p].map(([x, y]) => ({ x: x + 0.5, y: y + 0.5 }));
+    return segDist(c + 0.5, r + 0.5, a, b) <= range;
+  }).length;
+  const reach = CONFIG.buildings.crossbow.tower.range;
+  assert.equal(sees(27, 6, reach), 4, 'a crossbow in the pocket sees four pieces of road');
+  assert.equal(sees(14, 19, reach), 2, 'at the west corner only two');
+});
+
+test('two ways to the ore: over the ice (slow, safe) and along the strip (saboteurs)', () => {
   const slopes = getMap(ID).slopes;
   const F = CONFIG.logistics.slopeFactor;
-  // Over the ice: the link from (17,15) to (20,15) runs on the glacier – carriers lose 40 % of their speed there.
-  assert.ok(advanceOnSlopes([17.5, 15.5, 20.5, 15.5], 0, 3, slopes, F) < 3, 'slow on the glacier');
+  // Over the ice: the link from (20,12) to (22,10) runs on the glacier – carriers lose 40 % of their speed there.
+  assert.ok(advanceOnSlopes([20.5, 12.5, 22.5, 10.5], 0, 2, slopes, F) < 2, 'slow on the glacier');
   const ice = camp();
-  for (const [c, r] of [[14, 15], [17, 15], [20, 15]]) build(ice, 'depot', c, r);
-  const mineice = build(ice, 'mine', 22, 15);
-  assert.ok(getNetwork(ice).online(mineice));
+  for (const [c, r] of ICE) build(ice, 'depot', c, r);
+  const mineIce = build(ice, 'mine', 26, 5);
+  assert.ok(getNetwork(ice).online(mineIce));
   assert.equal(firstCut(ice), null, 'no link over the ice is in reach of a saboteur');
-  // The valley: flat and fast, but the links run beside the path.
-  const valley = camp();
-  for (const [c, r] of [[12, 16], [14, 18], [17, 18], [20, 18], [23, 18]]) build(valley, 'depot', c, r);
-  const minevalley = build(valley, 'mine', 22, 16);
-  assert.ok(getNetwork(valley).online(minevalley));
-  const hit = firstCut(valley);
-  assert.ok(hit, 'a saboteur finds a valley link');
-  assert.ok(hit.link.a.row === 18 || hit.link.b.row === 18, `the link in the valley: ${hit.link.key}`);
+  // The strip: flat and fast, but the links run right beside the east road.
+  const strip = camp();
+  for (const [c, r] of STRIP) build(strip, 'depot', c, r);
+  const mineStrip = build(strip, 'mine', 26, 5);
+  assert.ok(getNetwork(strip).online(mineStrip));
+  const hit = firstCut(strip);
+  assert.ok(hit, 'a saboteur finds a strip link');
+  assert.ok(hit.link.a.col === 26 || hit.link.b.col === 26, `the link on the strip: ${hit.link.key}`);
+  // The third star wants one way: both together are more depots than allowed (with the two corners).
+  const both = new Set([...ICE, ...STRIP].map(String)).size;
+  assert.ok(ICE.length + 4 <= CONFIG.maps[ID].campaign.challenge.n && both + 4 > CONFIG.maps[ID].campaign.challenge.n);
 });
 
 test('view: the glacier is an ice tongue with stable flow arcs and marginal crevasses (ART B6.4)', () => {
@@ -89,27 +121,28 @@ test('view: the glacier is an ice tongue with stable flow arcs and marginal crev
   assert.equal(count(frost), count({ ...frost, slopes: [] }), 'no glacier on Frostsee');
 });
 
-test('bots: passive loses; every way wins (30–46 min), saboteurs cut only the valley; the third star wants one crossing', (t) => {
+test('bots: passive loses; both ways win (30–46 min), saboteurs cut only the strip, the ice keeps more lives', (t) => {
   const opts = { mapId: ID, rules: 'campaign', spend: true };
   assert.equal(playBot(PASSIVE_G, opts).phase, 'lost');
   const n = CONFIG.maps[ID].campaign.challenge.n;
-  const crossings = (s) => s.buildings.filter((b) => b.type === 'depot').length;
+  const depots = (s) => s.buildings.filter((b) => b.type === 'depot').length;
   const ice = playBot(ICE_G, opts);
   assert.equal(ice.phase, 'won', `ice: wave ${ice.wave}`);
   assert.ok(ice.lives >= 10, `${ice.lives} lives`);
   assert.ok(ice.time >= 30 * 60 && ice.time <= 46 * 60, `${(ice.time / 60).toFixed(1)} min`);
   assert.ok(!ice.stats.cuts, 'nothing cut over the ice');
-  assert.ok(crossings(ice) <= n, 'third star over the ice');
-  const valley = playBot(VALLEY_G, opts);
-  assert.equal(valley.phase, 'won', `valley: wave ${valley.wave}`);
-  assert.ok(valley.stats.cuts >= 5, `${valley.stats.cuts ?? 0} cuts in the valley`);
-  assert.ok(crossings(valley) > n, 'the long valley way costs the third star');
+  assert.ok(depots(ice) <= n, 'third star over the ice');
+  const pocket = ice.buildings.filter((b) => b.type === 'mortar' && b.row < 9).reduce((n, b) => n + (b.kills ?? 0), 0);
+  const strip = playBot(VALLEY_G, opts);
+  assert.equal(strip.phase, 'won', `strip: wave ${strip.wave}`);
+  assert.ok(strip.stats.cuts >= 2, `${strip.stats.cuts ?? 0} cuts on the strip`);
+  assert.ok(strip.lives < ice.lives, `strip ${strip.lives} ♥, ice ${ice.lives} ♥`);
   const easy = playBot(ICE_G, { ...opts, difficulty: 'easy' });
   assert.equal(easy.phase, 'won');
-  t.diagnostic(`Eis ${ice.lives} ♥ ${(ice.time / 60).toFixed(1)} Min. · Tal ${valley.lives} ♥, ${valley.stats.cuts} Schnitte · Leicht ${easy.lives} ♥`);
+  t.diagnostic(`Eis ${ice.lives} ♥ ${(ice.time / 60).toFixed(1)} Min. (Tasche ${pocket} Treffer) · Rand ${strip.lives} ♥, ${strip.stats.cuts} Schnitte · Leicht ${easy.lives} ♥`);
 });
 
-test('Luftweg: flyers cut over the glacier and the tarn to row 11; the air defence belongs at the tarn', (t) => {
+test('Luftweg: flyers fly straight over the forefield below the snout; the flak belongs there, not by the roads', (t) => {
   const air = getMap(ID).air;
   assert.ok(air, 'the map has an air route');
   const pts = CONFIG.maps[ID].airway;
@@ -122,8 +155,24 @@ test('Luftweg: flyers cut over the glacier and the tarn to row 11; the air defen
   const bare = playBot(ICE_G.filter((step) => !noAir.has(step[0])), opts);
   assert.ok(bare.phase === 'lost' || ice.lives - bare.lives >= 6, `with flak ${ice.lives} ♥, without ${bare.phase} ${bare.lives} ♥`);
   assert.ok((ice.stats.killsBy.flak ?? 0) >= 10, `flak kills ${ice.stats.killsBy.flak}`);
-  // The old plan (towers in the corner of the lanes, flak at the HQ) does not see the air.
+  // The flak by the west road (far from row 21) does not see the air.
   const corner = playBot(CORNER_G, opts);
   assert.ok(corner.phase === 'lost' || ice.lives - corner.lives >= 6, `corner: ${corner.phase} W${corner.wave} ${corner.lives} ♥`);
-  t.diagnostic(`Luftweg: Flak am See ${ice.lives} ♥ (${ice.stats.killsBy.flak} Abschüsse) · ohne Flak ${bare.phase} ${bare.lives} ♥ · alles in der Ecke ${corner.phase} W${corner.wave}`);
+  t.diagnostic(`Luftweg: Flak im Vorfeld ${ice.lives} ♥ (${ice.stats.killsBy.flak} Abschüsse) · ohne Flak ${bare.phase} ${bare.lives} ♥ · Flak an der Weststraße ${corner.phase} W${corner.wave}`);
+});
+
+test('loading a v43 Gletscher match starts it again round the glacier; other maps keep their match', () => {
+  const old = createState(7, ID, 'easy', 'campaign');
+  old.buildings.push({ ...old.buildings[0], id: 99, type: 'crossbow', col: 13, row: 10 }); // stood where the west road is now
+  old.wave = 9;
+  old.saveVersion = 43;
+  const s = migrate(JSON.parse(JSON.stringify(old)));
+  assert.equal(s.saveVersion, SAVE_VERSION);
+  assert.equal(s.wave, 0);
+  assert.deepEqual([s.seed, s.difficulty, s.rules], [7, 'easy', 'campaign']);
+  assert.equal(s.buildings.some((b) => b.id === 99), false);
+  const other = createState(7, 'nordlager', 'normal', 'campaign');
+  other.wave = 9;
+  other.saveVersion = 43;
+  assert.equal(migrate(JSON.parse(JSON.stringify(other))).wave, 9);
 });

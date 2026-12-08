@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.260.0 – 2026-12-08 · Gletscher mit eigenem Gesicht
+- **Der Gletscher ist jetzt die Mitte der Karte:** Eine breite Eiszunge kommt von oben herab. Unter ihrer Spitze liegt ein Schmelzsee, darunter dein HQ im Vorfeld.
+- **Die Straße führt rund um das Eis:** Die Gegner kommen rechts unten herein, steigen am Ostrand hinauf, überqueren oben das Eis und laufen am Westrand an deinem HQ vorbei zum Tor links unten.
+- **Erz liegt nur in einer Tasche oben am Ostrand.** Dort führt die Straße viermal vorbei: Mörser in der Tasche sind die besten Türme der Karte. Aber sie brauchen Nachschub.
+- **Zwei Wege zur Tasche:** über das Eis (sicher, aber langsam) oder auf dem schmalen Streifen am Ostrand (schnell, aber direkt neben der Straße: Saboteure kappen ihn ab Welle 7).
+- **Die Flieger fliegen gerade über das Vorfeld.** Die Flak gehört unter die Gletscherzunge, nicht an die Straßen. Auch sie braucht Eisen aus der Tasche.
+- Dritter Stern: höchstens 9 Depots (ein Weg zur Tasche, nicht zwei).
+- Eine laufende Partie auf dem Gletscher beginnt neu (gleiche Schwierigkeit und Regeln), weil alte Gebäude jetzt auf Straße oder Eis stehen.
+
 ## v0.259.1 – 2026-12-08 · Design-System: Tor-Schilder und Startbild
 - **Tor-Schilder passen wieder genau:** Das Schild am Bildrand misst den Namen jetzt in derselben Schriftgröße, in der es ihn zeigt. Lange Namen stoßen nicht mehr an den Rahmen.
 - Das Startbild beim Laden nutzt dieselbe Schrift-Skala und dieselben Abstände wie das Spiel. Der Titel springt nicht mehr von groß auf klein, wenn das Menü erscheint.

@@ -98,7 +98,7 @@ test('loading a v41 Frostsee match starts it again on the ring; other maps keep 
   assert.equal(s.wave, 0);
   assert.deepEqual([s.seed, s.difficulty, s.rules], [7, 'easy', 'campaign']);
   assert.equal(s.buildings.some((b) => b.id === 99), false);
-  const other = createState(7, 'gletscher', 'normal', 'campaign');
+  const other = createState(7, 'nordlager', 'normal', 'campaign');
   other.wave = 9;
   other.saveVersion = 41;
   assert.equal(migrate(JSON.parse(JSON.stringify(other))).wave, 9);

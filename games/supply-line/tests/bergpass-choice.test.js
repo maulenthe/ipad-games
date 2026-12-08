@@ -29,7 +29,7 @@ test('a slope crossing costs 40% throughput', async () => {
 test('loading a v35 match tears a cableway down with 70 % back and drops a Seilbahn kit', async () => {
   const { migrate } = await import('../src/sim/migrate.js');
   const { SAVE_VERSION } = await import('../src/sim/state.js');
-  const s = createState(1, 'gletscher', 'normal', 'campaign'); // not Bergpass: v38 → v39 starts a Bergpass match again
+  const s = createState(1, 'nordlager', 'normal', 'campaign'); // not Bergpass or Gletscher: their own face starts a match again
   const cable = { ...makeBuilding(s, 'depot', 5, 1), type: 'cableway', invested: 140 };
   s.buildings.push(makeBuilding(s, 'depot', 1, 1), cable);
   s.ways = { [`1-${cable.id}`]: 2 };

@@ -1,45 +1,61 @@
 // Bot build lists for map 13 "Gletscher" (Kapitel III: glacier, saboteurs). Not a test file itself.
-// Coordinates: lanes on row 3 (east), column 30 (down), row 11, column 35 (down), row 19 (west, the valley lane),
-// column 7 (up), row 7 (west to the exit). HQ at (10,15) in the corner of row 19 and column 7.
-// Glacier (slope): columns 18–21, rows 0–17; row 18 is the flat valley. Forest (8–9,11–12) and (12–13,17–18),
-// coal (13–14,13–14), frozen tarn (12–15,9–11) for gas. Ore only beyond the glacier (22–23,15–16).
+// Own face (08.12.): the road runs round the glacier like an Ω. Row 21 (west foot, east-bound to column 13), column 13
+// (up the west flank), row 3 (over the ice at the top), column 29 / row 9 (round the ore pocket), column 27 (down the
+// east flank), row 21 (east foot) to the gate. Glacier: columns 15–25, rows 0–12; meltwater lake (17–23, 13–14) below
+// the snout. HQ (17–18, 17–18) in the forefield. Forest (15–16, 16–17), coal (21–22, 16–17). Ore only in the pocket
+// (26–27, 5–6) high on the east flank: over the ice or along the flat strip (column 26) beside the east road.
 
-// Two crossbows next to the HQ, no supply chain at all.
-export const PASSIVE_G = [['crossbow', 8, 17], ['crossbow', 9, 18]];
+// Two crossbows by the HQ, no supply chain at all.
+export const PASSIVE_G = [['crossbow', 14, 19], ['crossbow', 15, 20]];
 
-// Chain A at the HQ, crossbows in the corner of the two lanes (column 7 and row 19).
+// Chain A at the HQ, crossbows at the west corner (row 21 / column 13): the enemies pass it first.
 const OPENING = [
-  ['sawmill', 12, 17], ['boltshop', 11, 17], ['crossbow', 8, 17], ['crossbow', 9, 18],
-  ['sawmill', 9, 12], ['boltshop', 9, 14], ['crossbow', 8, 14], ['crossbow', 11, 18],
+  ['sawmill', 15, 16], ['boltshop', 16, 18], ['crossbow', 14, 19], ['crossbow', 15, 20],
+  ['sawmill', 16, 17], ['boltshop', 17, 19], ['crossbow', 14, 17], ['crossbow', 16, 21],
 ];
 
-// The first depot towards the glacier is the hub of chain B (relieves the HQ); the first mortar in the corner.
-const HUB = [['depot', 9, 16], ['depot', 12, 16], ['depot', 9, 13]];
-// Luftweg (05.12.): flyers cut over the glacier and the tarn to row 11 – two crossbows at the tarn meet them.
-const TARN = [['crossbow', 10, 11], ['crossbow', 11, 11]];
-const CHAIN_B = [['colliery', 13, 14], ['smelter', 12, 15], ['foundry', 13, 15], ['mortar', 10, 17]];
+// A depot up the west flank; three to the east corner with its own bolt chain (forest 23–24, 19–20).
+const WEST = [['depot', 15, 15]];
+const EAST = [['depot', 21, 19], ['depot', 23, 18], ['depot', 25, 17], ['sawmill', 23, 19], ['boltshop', 24, 18],
+  ['crossbow', 26, 18], ['crossbow', 26, 19], ['upgrade', 26, 18, 1], ['upgrade', 26, 19, 1]];
+const CHAIN_B = [['colliery', 21, 16], ['smelter', 19, 16], ['foundry', 20, 16], ['mortar', 15, 18]];
 
-// The two ways to the ore beyond the glacier.
-const OVER_ICE = [['depot', 14, 15], ['depot', 17, 15], ['depot', 20, 15], ['mine', 22, 15]];
-const VALLEY = [['depot', 14, 18], ['depot', 17, 18], ['depot', 20, 18], ['depot', 23, 18], ['mine', 22, 16]];
+// The two ways to the ore in the pocket.
+const OVER_ICE = [['depot', 20, 15], ['depot', 20, 12], ['depot', 22, 10], ['depot', 24, 8], ['depot', 25, 6], ['mine', 26, 5]];
+const STRIP = [['depot', 20, 15], ['depot', 23, 15], ['depot', 25, 13], ['depot', 26, 11], ['depot', 26, 8], ['mine', 26, 5]];
 
-// Gas from the tarn, flak works by the hub, two flak at the tarn under the air route.
-const CHAIN_F = [['gaswell', 12, 12], ['flakworks', 13, 16], ['flak', 11, 12]];
+// Gas from the lake, flak works by the HQ, two flak under the air route (row 21) in the forefield.
+const CHAIN_F = [['gaswell', 19, 15], ['flakworks', 21, 18], ['flak', 18, 20], ['flak', 20, 20], ['steerIron']];
 
-const FAST = [['upgrade', 8, 17, 1], ['upgrade', 9, 18, 1], ['upgrade', 8, 14, 1], ['upgrade', 11, 18, 1]];
+const FAST = [['upgrade', 14, 19, 1], ['upgrade', 15, 20, 1], ['upgrade', 14, 17, 1], ['upgrade', 16, 21, 1]];
 
-const RESEARCH = [['lab', 11, 14], ['research', 'depot2'], ['research', 'ammoEff'], ['research', 'doubleShift'], ['research', 'reserve']];
+const RESEARCH = [['lab', 16, 19], ['research', 'depot2'], ['research', 'ammoEff'], ['research', 'doubleShift'], ['research', 'reserve']];
 
-const LATE = [['flak', 10, 12], ['mortar', 10, 18], ['sawmill', 12, 18], ['boltshop', 10, 14], ['mortar', 8, 15], ['crossbow', 14, 17]];
+// The pocket round the ore sees four pieces of road (row 3, column 29, row 9, column 27): mortars there hit the
+// enemies four times – supplied over the same way as the ore.
+const POCKET = [['mortar', 26, 7], ['mortar', 27, 8], ['upgrade', 26, 7, 0], ['upgrade', 27, 8, 0]];
 
-const plan = (way) => [...OPENING, ...HUB, ...TARN, ...FAST, ...way, ...CHAIN_B, ...CHAIN_F, ...RESEARCH, ...LATE];
+// Durchschlag at both corners: beetles (armour 4) come from wave 5.
+const PIERCE = [['upgrade', 14, 19, 0], ['upgrade', 14, 19, 0], ['upgrade', 26, 18, 0], ['upgrade', 26, 18, 0],
+  ['upgrade', 15, 20, 0], ['upgrade', 15, 20, 0]];
 
-// Main bot: three depots over the glacier – slow, but no saboteur reaches the links.
+// Depot stage II on the way to the ore (the ice carries 40 % less), a second mine and a second smelter for the flak.
+const WIDEN = (way) => [...way.filter(([t]) => t === 'depot').map(([, c, r]) => ['upgradeDepot', c, r]), ['mine', 27, 5],
+  ['colliery', 22, 16], ['smelter', 22, 15]];
+
+const LATE = [['mortar', 24, 16], ['crossbow', 25, 20], ['mortar', 14, 15], ['sawmill', 17, 21], ['boltshop', 19, 19],
+  ['mortar', 26, 16], ['crossbow', 14, 13], ['upgrade', 25, 20, 1], ['mortar', 28, 6],
+  // Late air (Staffeln from wave 16): a third flak under the air route (a second flak works only splits the iron).
+  ['flak', 22, 20]];
+
+const plan = (way) => [...OPENING, ...WEST, ...FAST, ...EAST, ...way, ...CHAIN_B, ...POCKET, ...PIERCE, ...CHAIN_F, ...RESEARCH,
+  ...WIDEN(way), ...LATE];
+
+// Main bot: four depots over the ice – slow, but no saboteur reaches the links.
 export const ICE_G = plan(OVER_ICE);
-// Naive: the flat valley beside the path, no tower at the crossing – saboteurs cut it from wave 7.
-export const VALLEY_G = plan(VALLEY);
+// Naive: the flat strip beside the east road, no tower at the crossing – saboteurs cut it from wave 7.
+export const VALLEY_G = plan(STRIP);
 
-// Luftweg (05.12.): the old plan – all towers in the corner of the lanes, flak at the HQ. The air passes it by.
-export const CORNER_G = [...OPENING, ...HUB, ...FAST, ...OVER_ICE, ...CHAIN_B, ['gaswell', 12, 12], ['flakworks', 13, 16],
-  ['flak', 8, 16], ...RESEARCH, ['mortar', 10, 18], ['flak', 8, 13], ['sawmill', 12, 18], ['boltshop', 10, 14], ['mortar', 8, 15],
-  ['crossbow', 14, 17]];
+// Luftweg: the flak by the west road, far from the air route (row 21). The air passes it by.
+export const CORNER_G = [...OPENING, ...WEST, ...FAST, ...EAST, ...OVER_ICE, ...CHAIN_B, ...POCKET, ...PIERCE, ['gaswell', 16, 13],
+  ['flakworks', 21, 18], ['flak', 15, 14], ['flak', 16, 15], ['steerIron'], ...RESEARCH, ...WIDEN(OVER_ICE), ...LATE];
