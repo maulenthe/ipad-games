@@ -211,7 +211,14 @@ export const CHAPTER_2B = {
         // a tower there), a shield wall in W14 (mortars or tiers), beetles with the bosses in W15.
         { wave: 12, add: [['convoy', 2, 3, 0], ['beetle', 12, 0.9, 4]] },
         { wave: 13, add: [['colossus', 1, 1, 24]] }, { wave: 14, add: [['shield', 20, 0.5, 4]] },
-        { wave: 15, add: [['colossus', 2, 10, 20], ['leviathan', 1, 1, 34], ['beetle', 16, 0.7, 4]] },
+        { wave: 15, add: [['colossus', 2, 10, 20], ['leviathan', 1, 1, 34, 1], ['beetle', 16, 0.7, 4]] },
+      ],
+      // Probe „Sturm auf ein Tor“ (QA-Spaß 08.12.: „W16–W21 fragen nichts, das Gold steigt auf 2.696“): late waves
+      // send one storm group to one front only (5th field = front: 0 north, 1 middle, 2 south, waves.js routeOf).
+      // The preview counts it per front (0 | 0 | 12): the free gold gets a place – which gate do I build up?
+      lateHp: 1.3, late: [
+        null, [['beetle', 30, 0.5, 6, 2]], null, [['shield', 34, 0.4, 6, 0]], [['beetle', 34, 0.45, 6, 1]], null,
+        [['beetle', 30, 0.45, 4, 0], ['shield', 30, 0.4, 8, 2]],
       ],
       tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve', ...SWITCHES],
       challenge: { kind: 'maxGateLeak', n: 2 },
@@ -238,6 +245,14 @@ export const CHAPTER_2B = {
           text: 'Kette E ist frei. Die Saline steht nur am Wasser: am Hafenkanal links unter dem HQ oder am Hafen. Das Säurewerk macht aus Salz und Kohle Säure. Die Kohle liegt im Süden.',
           tipHead: 'So geht’s:',
           tip: 'Der Säurewerfer ätzt eine ganze Gruppe. Stelle ihn zwischen die zwei Pfade einer Front, dann trifft er beide. Gegen Panzer und Bosse hilft er wenig.',
+        },
+        {
+          // Probe „Sturm auf ein Tor“ (QA-Spaß 08.12.): the card comes before the first storm (wave 16).
+          id: 'storm', opens: [], when: { after: 15 }, locked: 'Kommt nach Welle 15.',
+          title: 'Probe: Sturm auf ein Tor', icon: 'beetle',
+          text: 'Ab jetzt stürmt in manchen Wellen eine große Gruppe nur ein Tor. Die Wellenvorschau zählt die Gegner je Front, zum Beispiel „2 | 2 | 32“.',
+          tipHead: 'So geht’s:',
+          tip: 'Sieh vor jeder Welle auf die Zahlen je Front. Baue dein freies Gold an dem Tor, das der Sturm trifft: Mörser oder Armbrüste.',
         },
       ],
     },
@@ -324,6 +339,10 @@ export const CHAPTER_2B_EN = {
         locked: 'Comes after wave 2.', title: 'New: Acid at the harbour canal',
         text: 'Chain E is open. The saltworks stands only by the water: at the harbour canal below left of the HQ or at the harbour. The acid works turns salt and coal into acid. Coal lies in the south.',
         tipHead: 'How to:', tip: 'The acid sprayer corrodes a whole group. Place it between the two paths of one front, then it hits both. It does little against armour and bosses.',
+      }, {
+        locked: 'Comes after wave 15.', title: 'Trial: Storm on one gate',
+        text: 'From now on, in some waves a big group storms one gate only. The wave preview counts the enemies per front, for example “2 | 2 | 32”.',
+        tipHead: 'How to:', tip: 'Look at the numbers per front before every wave. Spend your free gold at the gate the storm hits: mortars or crossbows.',
       }],
     },
   },

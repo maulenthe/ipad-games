@@ -11,7 +11,9 @@ import { NORTH_E, BOTH_E, LEAN_E } from './bots-eisen.js';
 import { CROSS_F, FLAK_F } from './bots-frost.js';
 import { ICE_E, BRIDGE_E, CORNER_E } from './bots-eis.js';
 import { ICE_G, VALLEY_G } from './bots-glacier.js';
-import { MIDDLE_H, ALL_H } from './bots-hafen.js';
+import { MIDDLE_H, ALL_H, stormReact } from './bots-hafen.js';
+import { waveGroups } from '../src/sim/waves.js';
+import { applyAction } from '../src/sim/actions.js';
 import { BRIDGE_P, ALONE_P, CORNER_P } from './bots-polar.js';
 import { SPLIT_F, LINK_V } from './bots-vor.js';
 import { EAST_N, LINK_N, CORNER_N } from './bots-nord.js';
@@ -39,7 +41,7 @@ export const ROWS = [
   ['bergpass', 'lab', LAB_K, c('bergpass')], ['bergpass', 'solid', SOLID, c('bergpass')],
   ['salzkueste', 'acid', ACID_S, c('salzkueste')], ['salzkueste', 'lab', LAB_K, c('salzkueste')],
   ['vorposten', 'link', LINK_V, c('vorposten', { spend: 'mixed' })], ['vorposten', 'split', SPLIT_F, c('vorposten', { spend: 'mixed' })],
-  ['hafenfestung', 'all', ALL_H, c('hafenfestung')], ['hafenfestung', 'middle', MIDDLE_H, c('hafenfestung')],
+  ['hafenfestung', 'all', ALL_H, c('hafenfestung', { each: stormReact(waveGroups, applyAction) })], ['hafenfestung', 'middle', MIDDLE_H, c('hafenfestung')],
   ['frostsee', 'flak', FLAK_F, c('frostsee')], ['frostsee', 'bows', CROSS_F, c('frostsee')],
   ['eisgang', 'bridge', BRIDGE_E, c('eisgang')], ['eisgang', 'noflak', bare(BRIDGE_E), c('eisgang')], ['eisgang', 'ice', ICE_E, c('eisgang')], ['eisgang', 'corner', CORNER_E, c('eisgang')],
   ['gletscher', 'ice', ICE_G, c('gletscher')], ['gletscher', 'valley', VALLEY_G, c('gletscher')],

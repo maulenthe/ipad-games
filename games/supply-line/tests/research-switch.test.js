@@ -94,8 +94,10 @@ test('the tree shows before → after in this match', () => {
 
 test('balance: one lab reaches the switches of the longer match (22 waves); the main bot still wins', async () => {
   const { playBot } = await import('./helpers.js');
-  const { ALL_H } = await import('./bots-hafen.js');
-  const s = playBot([...ALL_H, ...['labWing', 'fastCarts', 'hardCore'].map((n) => ['research', n])], { mapId: 'hafenfestung', rules: 'campaign', spend: true });
+  const { ALL_H, stormReact } = await import('./bots-hafen.js');
+  const { waveGroups } = await import('../src/sim/waves.js');
+  const s = playBot([...ALL_H, ...['labWing', 'fastCarts', 'hardCore'].map((n) => ['research', n])], { mapId: 'hafenfestung', rules: 'campaign', spend: true,
+    each: stormReact(waveGroups, applyAction) }); // probe „Sturm auf ein Tor“: the main bot reads the preview
   assert.equal(s.phase, 'won');
   assert.ok(s.lives >= 15, `${s.lives} lives`);
   const got = PROBE.filter((id) => s.tech[id]).length;

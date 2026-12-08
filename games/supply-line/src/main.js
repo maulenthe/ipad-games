@@ -1655,7 +1655,7 @@ function convoyRoute(num) {
   const routes = getMap(state.mapId).routes.length;
   const groups = waveGroups(num, state);
   const gi = groups.findIndex((g) => isConvoy(g.type));
-  return gi < 0 ? -1 : routeOf(gi, 0, routes);
+  return gi < 0 ? -1 : routeOf(gi, 0, routes, groups[gi].front);
 }
 
 /**

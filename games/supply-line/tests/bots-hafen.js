@@ -52,3 +52,30 @@ export const THIN_SOUTH_H = without(ALL_H, [['mortar', 17, 18], ['crossbow', 21,
 export const ACID_H = [...ALL_H.slice(0, ALL_H.length - 4),
   ['depot', 16, 15], ['saline', 14, 17], ['colliery', 19, 21], ['acidworks', 15, 17],
   ['acidSprayer', 18, 20], ['acidSprayer', 18, 6], ['acidSprayer', 21, 20]];
+
+// Probe „Sturm auf ein Tor“ (QA-Spaß 08.12.): a player who reads the preview. In the build phase before a wave with a
+// storm group (5th field = front) it builds two towers at that front – a mortar, else a crossbow – from its spare gold.
+// Spots on the free rows next to each front (north 2–3/5–6/8, middle 11–12/14–15, south 17–18/20–21), first fit wins.
+const STORM_SPOTS = [
+  [[18, 6], [22, 6], [17, 3], [22, 3], [16, 8], [23, 8], [18, 3], [21, 6]],
+  [[16, 14], [23, 14], [24, 15], [15, 15], [20, 12], [24, 9]],
+  [[22, 20], [17, 20], [18, 21], [21, 21], [23, 18], [16, 18], [22, 21]],
+];
+export function stormReact(waveGroups, applyAction, per = 2) {
+  const seen = new WeakMap(); // per match: one function may serve several bot runs (tests/lesson-margins.mjs)
+  return (s) => {
+    if (s.phase !== 'build') return;
+    if (!seen.has(s)) seen.set(s, new Set());
+    const done = seen.get(s);
+    for (const g of waveGroups(s.wave + 1, s)) {
+      if (g.front == null) continue;
+      for (let k = 0; k < per; k++) {
+        const key = `${s.wave + 1}:${g.front}:${k}`;
+        if (done.has(key)) continue;
+        const ok = STORM_SPOTS[g.front].some(([col, row]) => ['mortar', 'crossbow'].some((building) =>
+          applyAction(s, { type: 'build', building, col, row }).ok));
+        if (ok) done.add(key);
+      }
+    }
+  };
+}

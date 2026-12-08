@@ -12,7 +12,8 @@ import { isCoastal } from '../src/sim/corrosion.js';
 import { drawBuildingShape } from '../src/render.js';
 import { THEME } from '../src/theme.js';
 import { playBot } from './helpers.js';
-import { ACID_H } from './bots-hafen.js';
+import { ACID_H, stormReact } from './bots-hafen.js';
+import { waveGroups } from '../src/sim/waves.js';
 
 const ID = 'hafenfestung';
 const ACID = ['saline', 'acidworks', 'acidSprayer'];
@@ -47,7 +48,8 @@ test('harbour canal: salt by the water near the HQ, the canal blocks no path and
 });
 
 test('acid is a real alternative in the finale: the acid bot wins like the main bot and the sprayers work', (t) => {
-  const opts = { mapId: ID, rules: 'campaign', spend: true };
+  // Probe „Sturm auf ein Tor“: the main bots read the preview and build at the stormed front (stormReact).
+  const opts = { mapId: ID, rules: 'campaign', spend: true, each: stormReact(waveGroups, applyAction) };
   const acid = playBot(ACID_H, opts);
   assert.equal(acid.phase, 'won', `acid: wave ${acid.wave}`);
   assert.ok(acid.lives >= 15, `${acid.lives} lives`);
@@ -56,7 +58,7 @@ test('acid is a real alternative in the finale: the acid bot wins like the main 
   const dealt = sprayers.reduce((n, b) => n + (b.dealt ?? 0), 0);
   assert.ok(dealt >= 1500, `acid damage ${Math.round(dealt)}`);
   assert.ok((acid.stats.killsBy.acidSprayer ?? 0) > 0);
-  const easy = playBot(ACID_H, { ...opts, difficulty: 'easy' });
+  const easy = playBot(ACID_H, { ...opts, difficulty: 'easy', each: stormReact(waveGroups, applyAction) });
   assert.equal(easy.phase, 'won');
   t.diagnostic(`Säure ${acid.lives} ♥ ${(acid.time / 60).toFixed(1)} Min., Ätzschaden ${Math.round(dealt)} · Leicht ${easy.lives} ♥`);
 });

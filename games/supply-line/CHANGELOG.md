@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.243.0 – 2026-12-08 · Probe: Sturm auf ein Tor (Hafenfestung)
+- **Die späten Wellen fragen wieder etwas:** Auf der Hafenfestung stürmt ab Welle 16 in manchen Wellen eine große Gruppe nur ein Tor – 30 Panzerkäfer ans Südtor, 34 Schildträger ans Nordtor. Die Wellenvorschau zählt die Gegner je Front, zum Beispiel „2 | 2 | 32“.
+- **Dein freies Gold hat ein Ziel:** Wer vor der Welle Mörser oder Armbrüste am bedrohten Tor baut, hält den Sturm. Wer nur zuschaut, verliert dort Leben. Eine Karte vor Welle 16 erklärt die Probe.
+- **Das Finale zielt:** Der Eiserne Leviathan greift jetzt das Mitteltor am HQ an.
+
 ## v0.242.1 – 2026-12-08 · Kleiner Download
 - **Das Spiel lädt weniger:** 20 alte Entwurfsbilder für den App Store (12 MB) sind aus dem Spielordner raus. Die Bilder entstehen neu, wenn das Spiel in den Store geht.
 

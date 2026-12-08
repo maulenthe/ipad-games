@@ -116,11 +116,15 @@ export function waveSpec(num, ctx) {
 export function waveGroups(num, ctx) {
   const spec = waveSpec(num, ctx);
   if (!spec) return [];
-  return spec.groups.map(([type, count, interval, delay]) => ({ type, count, interval, delay }));
+  return spec.groups.map(([type, count, interval, delay, front]) => ({ type, count, interval, delay, front: front ?? null }));
 }
 
-/** Route of enemy i of group gi (several routes: the enemies take turns, each group starts on another route). */
-export function routeOf(gi, i, routes) {
+/**
+ * Route of enemy i of group gi (several routes: the enemies take turns, each group starts on another route).
+ * Probe „Sturm auf ein Tor“ (QA-Spaß 08.12.): a group with a front (5th field of the group) takes only that route.
+ */
+export function routeOf(gi, i, routes, front = null) {
+  if (front != null && front < routes) return front;
   return routes > 1 ? (gi + i) % routes : 0;
 }
 
@@ -140,7 +144,7 @@ export function wavePreview(num, routes = 1, ctx) {
     if (!e) { e = { type: g.type, count: 0, byRoute: new Array(routes).fill(0) }; out.push(e); }
     e.count += g.count;
     const air = hasAir && CONFIG.enemies[g.type]?.air;
-    for (let i = 0; i < g.count; i++) e.byRoute[air ? 0 : routeOf(gi, i, routes)] += 1;
+    for (let i = 0; i < g.count; i++) e.byRoute[air ? 0 : routeOf(gi, i, routes, g.front)] += 1;
   }
   return out;
 }
@@ -247,7 +251,7 @@ export function startWave(state, early = false) {
   waveGroups(num, state).forEach((g, gi) => {
     // Frostsee probe: on a map with an air route (map.airway) flyers and air ships take it, the ground keeps its routes.
     const air = map.air && CONFIG.enemies[g.type]?.air;
-    for (let i = 0; i < g.count; i++) queue.push({ t: g.delay + i * g.interval, type: g.type, route: air ? map.airRoute : routeOf(gi, i, routes) });
+    for (let i = 0; i < g.count; i++) queue.push({ t: g.delay + i * g.interval, type: g.type, route: air ? map.airRoute : routeOf(gi, i, routes, g.front) });
   });
   queue.sort((a, b) => a.t - b.t);
   state.gold += bonus;

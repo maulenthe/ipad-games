@@ -9,8 +9,10 @@ import { isMapUnlocked } from '../src/campaign.js';
 import { challengeOf, challengeText, challengeStatus, challengeProgress, gateLeak, recordGateLeak } from '../src/sim/challenge.js';
 import { stepEnemies } from '../src/sim/combat.js';
 import { routeLen } from '../src/sim/map.js';
+import { applyAction } from '../src/sim/actions.js';
 import { playBot } from './helpers.js';
-import { PASSIVE_H, MIDDLE_H, ALL_H, FORT_H, THIN_SOUTH_H } from './bots-hafen.js';
+import { PASSIVE_H, MIDDLE_H, ALL_H, FORT_H, THIN_SOUTH_H, stormReact } from './bots-hafen.js';
+import { waveGroups, wavePreview } from '../src/sim/waves.js';
 
 const ID = 'hafenfestung';
 const camp = () => createState(1, ID, 'normal', 'campaign');
@@ -71,16 +73,36 @@ test('Hafenfestung balance: passive, one front and a thin south lose; all fronts
   // No front may be given up: without its extra towers the south front breaks the whole map.
   const thin = playBot(THIN_SOUTH_H, opts);
   assert.equal(thin.phase, 'lost', 'a thin south front loses');
-  const all = playBot(ALL_H, opts);
+  // Probe „Sturm auf ein Tor“ (QA-Spaß 08.12.): the main bot reads the preview and builds at the stormed front.
+  const all = playBot(ALL_H, { ...opts, each: stormReact(waveGroups, applyAction) });
   assert.equal(all.phase, 'won', `all fronts: wave ${all.wave}`);
   assert.ok(all.lives >= 15, `${all.lives} lives`);
   const min = all.time / 60;
   assert.ok(min >= 30 && min <= 46, `${min.toFixed(1)} min`);
-  const easy = playBot(ALL_H, { ...opts, difficulty: 'easy' });
+  // The same build list without a look at the preview: the storms of W18 and W21 break through (the gold piles up).
+  const blind = playBot(ALL_H, opts);
+  assert.ok(blind.phase === 'lost' || blind.lives <= all.lives - 6, `blind ${blind.phase} ${blind.lives} ♥, reading ${all.lives} ♥`);
+  const easy = playBot(ALL_H, { ...opts, difficulty: 'easy', each: stormReact(waveGroups, applyAction) });
   assert.equal(easy.phase, 'won', 'Leicht holds too');
   // The south first, chain B and a mortar on every front: no gate loses more than 2 ♥.
   const fort = playBot(FORT_H, opts);
   assert.equal(fort.phase, 'won');
   assert.equal(fort.challenge.broken, false, JSON.stringify(fort.stats.gateLeak));
-  t.diagnostic(`Passiv W${passive.wave} · Mitte W${middle.wave} · Süden dünn W${thin.wave} · Alle ${all.lives} ♥ ${min.toFixed(1)} Min. · Festung ${fort.lives} ♥ · Leicht ${easy.lives} ♥`);
+  t.diagnostic(`Passiv W${passive.wave} · Mitte W${middle.wave} · Süden dünn W${thin.wave} · Alle ${all.lives} ♥ ${min.toFixed(1)} Min. · Ohne Blick auf die Vorschau ${blind.lives} ♥ · Festung ${fort.lives} ♥ · Leicht ${easy.lives} ♥`);
+});
+
+// Probe „Sturm auf ein Tor“ (QA-Spaß 08.12.: „W16–W21 fragen nichts“): late storm groups take one front only, and
+// the preview counts them there (0 | 0 | 30) – which gate do I build up?
+test('Hafenfestung late waves: a storm group takes one front, the preview counts it there', () => {
+  const s = createState(1, ID, 'normal', 'campaign');
+  const storms = [];
+  for (let n = 15; n <= 21; n++) for (const g of waveGroups(n, s)) if (g.front != null) storms.push({ n, ...g });
+  assert.ok(storms.length >= 4, 'at least four storm groups before the finale');
+  assert.deepEqual([...new Set(storms.map((g) => g.front))].sort(), [0, 1, 2], 'every front gets a storm');
+  const w16 = wavePreview(16, 3, s).find((e) => e.type === 'beetle');
+  const storm = storms.find((g) => g.n === 16);
+  const rest = w16.count - storm.count; // the skeleton beetles still take turns
+  assert.ok(w16.byRoute[storm.front] >= storm.count, JSON.stringify(w16.byRoute));
+  w16.byRoute.forEach((n, r) => { if (r !== storm.front) assert.ok(n <= rest, JSON.stringify(w16.byRoute)); });
+  assert.ok(waveGroups(14, s).every((g) => g.front == null), 'the waves before the late part keep the old split');
 });
