@@ -377,6 +377,12 @@ export const THEME = {
 
   // --- DOM-only tints (CSS custom properties) -----------------------------------
   css: {
+    // Design system „Supply Line“ (Gesellschafter 08.12., docs/design/supply-line.md): 7 type steps, the 8 grid, 3 radii.
+    // style.css uses only these variables for font-size and border-radius (test design-tokens.test.js).
+    'fs-display': '28px', 'fs-title': '22px', 'fs-headline': '17px', 'fs-body': '15px', 'fs-value': '15px', 'fs-label': '13px',
+    'fs-micro': '12px',
+    'space-1': '4px', 'space-2': '8px', 'space-3': '12px', 'space-4': '16px', 'space-5': '24px', 'space-6': '32px',
+    'radius-s': '6px', 'radius-m': '12px', 'radius-l': '16px', 'radius-round': '999px',
     'hud-fade': 'rgba(18,22,19,0.85)',
     'hud-fade-end': 'rgba(18,22,19,0)',
     scrim: 'rgba(0,0,0,0.5)',

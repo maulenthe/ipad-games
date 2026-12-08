@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { chainWarn, costParts } from '../src/ui.js';
 import { lockPrice } from '../src/sim/learn.js';
+import { THEME } from '../src/theme.js';
 
 const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
 
@@ -14,8 +15,9 @@ function sizeOf(selector) {
   const re = new RegExp(`(^|\\n|,\\s*)${esc}\\s*(,[^{]*)?\\{([^}]*)\\}`, 'g');
   let px = null;
   for (const m of css.matchAll(re)) {
-    const f = m[3].match(/font-size:\s*([\d.]+)px/) ?? m[3].match(/font:[^;]*?\s([\d.]+)px/);
-    if (f) px = Number(f[1]);
+    // Design system (08.12.): sizes are variables of THEME.css (var(--fs-label) → 13).
+    const f = m[3].match(/font-size:\s*var\(--(fs-[a-z]+)\)/) ?? m[3].match(/font:[^;]*?var\(--(fs-[a-z]+)\)/);
+    if (f) px = parseFloat(THEME.css[f[1]]);
   }
   return px;
 }

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.258.0 – 2026-12-08 · Design-System: eine Schrift-Skala, drei Rundungen
+- **Die Oberfläche spricht eine Sprache:** Alle Texte nutzen jetzt sieben feste Schriftgrößen (vorher 20 verschiedene). Zahlen und Preise in Panels sind 15 px groß, Kleinschrift 13 px, nur Preise auf Knöpfen 12 px.
+- **Drei Rundungen statt vieler:** klein für Chips und Balken, mittel für Knöpfe und Karten, groß für Panels. Runde Dinge sind rund.
+- Der Titel im Hauptmenü und auf der Bühne am Ende ist etwas kleiner und ruhiger (28 px).
+
 ## v0.257.0 – 2026-12-08 · Eisgang mit eigenem Gesicht
 - **Eisgang sieht nicht mehr aus wie das Kohlental:** Der gefrorene Fluss macht ein großes Knie. Er kommt oben herab und biegt nach Westen ab. Dein HQ steht im Knie.
 - **Die Gegner laufen am anderen Ufer entlang:** erst am Ostufer hinab, dann am Südufer nach Westen. Dort biegen sie nach Süden ab und kommen in einer Schleife nach Osten zum Tor zurück.

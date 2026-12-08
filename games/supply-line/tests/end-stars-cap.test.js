@@ -4,13 +4,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CONFIG } from '../src/config.js';
+import { THEME } from '../src/theme.js';
 
 const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
 
 test('star captions: dark pill, ≥ 12 px, a missed star is not struck through', () => {
   const cap = css.match(/\.star-slot \.cap \{([^}]*)\}/)[1];
   assert.match(cap, /background: var\(--panel-solid\)/);
-  assert.ok(Number(cap.match(/font-size: (\d+)px/)[1]) >= 12);
+  assert.ok(parseFloat(THEME.css[cap.match(/font-size: var\(--(fs-[a-z]+)\)/)[1]]) >= 12);
   assert.doesNotMatch(css, /\.star-slot\.off \.cap \{[^}]*line-through/);
 });
 
