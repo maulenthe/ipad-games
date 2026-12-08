@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.58.1 · 2026-12-08 · Der Weg bis zur Burg
+
+- Am Tag zeigt die rote Spur der Angreifer jetzt den ganzen Weg: hinter dem Dorfeingang läuft sie heller weiter bis vor den Bergfried und endet mit einem kleinen Pfeil. So siehst du vor der ersten Nacht, wo dein erster Turm hingehört.
+
 ## v0.58.0 · 2026-12-08 · Paare finden
 
 - Wählst du ein Gebäude zum Bauen, zeigen grüne Punkte alle freien Plätze, an denen es mit einem Nachbarn einen Paar-Bonus bekommt oder gibt. Du suchst den Platz, statt ihn zu raten.

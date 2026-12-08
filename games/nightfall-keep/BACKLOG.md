@@ -18,20 +18,20 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 9. **NK-069 Kampagne G:** ~~Weg mit sechs Karten, Steinkrone Herbst, Weidenfurt, Nebelmoor, Frostmark (v0.49.0)~~ – erledigt. ~~NK-069b Kronland als Lernkarte (v0.50.0)~~ – erledigt. ~~Karte 7 Rabenhöhe (v0.52.0)~~, ~~NK-069c Karten 8–10 (v0.53.0)~~ – erledigt.
 10. ~~**NK-071 Das Dorf greift ineinander (v0.56.0)**~~ – erledigt: sechs Nachbarschaftsboni, Trittstein-Pfade, Partner-Linien beim Antippen; `render.js` geteilt (`render-battle.js`).
 11. ~~**NK-072 Ausbaupfade als Baum (v0.57.0)**~~ – erledigt: Baum im Gebäude-Panel, Umrüsten im Baum (`sim/upgrade-tree.js`, `ui-upgrades.js`).
-12. **NK-067 Erster Bau an die richtige Stelle** (QA 08.12.): Schild und Pfeil gibt es schon; prüfen, ob die Anleitung die Stelle zeigt.
+12. ~~**NK-067 Erster Bau an die richtige Stelle (v0.58.1)**~~ – erledigt: Anleitung markiert die Stelle schon; die Angriffsspur läuft jetzt bis zum Bergfried.
 13. ~~**NK-073 Kronrat-Symbole (v0.57.1)**~~ – erledigt: SVG-Symbole in `council-icons.js` (Gold, dunkle Kontur, runder Grund).
 14. ~~**NK-074 Palisaden-Vorschau in Mauerform**~~, ~~**NK-075 Paare finden (v0.58.0)**~~ – erledigt: grüne Punkte an Plätzen mit Paar-Bonus, Pfahl-Vorschau mit dunklem Rand, größere Trittsteine.
 15. **NK-076 Gebäude sperren keinen Umweg** (offen aus NK-061): Prüfen, ob Gebäude die Umwege der Gegner versperren dürfen oder umgangen werden.
 
-### Übergabenotiz (2026-12-08, v0.58.0)
+### Übergabenotiz (2026-12-08, v0.58.1)
 
 - 3.0-Modell überall: Gebäude über `place`, Mauerzug über `buildWallLine`; Karte = `CONFIG.campaigns.<id>` (+ `campaignOrder`, `THEME.looks`, Zeile im Bot-Test).
 - **Ausbaupfade:** `sim/upgrade-tree.js` → `upgradeTree(state, building)` (Knoten `done`/`buy`/`refit`/`locked` mit Grund, `delta` Vorher → Nachher aus der Feldliste `FIELDS`). Neues Feld in `CONFIG.upgrades` → dort eintragen. Panel: `ui-upgrades.js` (nutzt `.council-effects` wie der Kronrat).
 - **Nachbarschaftsboni:** `CONFIG.synergies.bonuses`, `sim/synergies.js` (`synergyBonus`, `placementLinks`, `slotLinks`, `linkedPairs`; Bauvorschau: `pairSpots` + `pairDots` → `placement.dots`, Raster `synergies.dotStep`).
-- **Struktur:** `render.js` < 1000 Zeilen (Kampf in `render-battle.js`). `ui.js` ~880 Zeilen – neue Panels als eigenes Modul wie `ui-upgrades.js`.
+- **Struktur:** `render.js` ~930 Zeilen (Kampf in `render-battle.js`, Bauvorschau in `render-preview.js`). `ui.js` ~880 Zeilen – neue Panels als eigenes Modul wie `ui-upgrades.js`.
 - Bot-Test: `villageBot` gewinnt leicht und normal auf allen Karten, passiv fällt bis Nacht 2–3. Debug: `__smoke()`, dann `__game.start('<karte>')`, `__game.selectSlot(id)`.
 - Kronrat-Symbole: `council-icons.js` (`line` doppelt gezogen, `fill`, `detail`); neuer Beschluss braucht ein Symbol (Test).
-- Spielstand v23 (keine State-Änderung seit v0.57). Offen: NK-067 Anleitung prüfen, NK-076 Umweg und Gebäude.
+- Spielstand v23 (keine State-Änderung seit v0.57). Offen: NK-076 Umweg und Gebäude.
 
 ## Frühere Prüfpunkte
 
@@ -55,6 +55,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- NK-067 Angriffsspur bis zum Bergfried – v0.58.1
 - NK-074 + NK-075 Paare finden: grüne Punkte beim Bauen, Pfahl-Vorschau mit dunklem Rand, größere Trittsteine – v0.58.0
 - NK-071 Das Dorf greift ineinander: sechs Nachbarschaftsboni, Trittsteine, Partner-Linien, `render.js` geteilt – v0.56.0
 - NK-069c Karte 7 Rabenhöhe (Heide, Hügel, Schamanen) – v0.52.0

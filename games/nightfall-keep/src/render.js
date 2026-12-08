@@ -2,6 +2,7 @@ import { buildingDef } from './sim/rules.js';
 import { slotLinks, synergyBonus } from './sim/synergies.js';
 import { loadSprite, drawSprite, drawBuildingSprite, buildingSpriteName, troopSpriteName } from './sprites.js';
 import { createBattlePainter } from './render-battle.js';
+import { createPreviewPainter } from './render-preview.js';
 // Drawing only – never mutates game state. Colours come from theme.js (ART.md: pastel fairy-tale realm).
 import { CONFIG } from './config.js';
 import { oval, softLight, strikeLines, synergyText, archerBow } from './drawing.js';
@@ -9,7 +10,7 @@ import { THEME, alpha, blendPalette } from './theme.js';
 import { applyCamera } from './engine/camera.js';
 import { attackEntrance, pointOnPath, mapBounds } from './sim/map.js';
 import { castleProjectLevel } from './sim/campaign.js';
-import { terrainOf, siteRule } from './sim/terrain.js';
+import { terrainOf } from './sim/terrain.js';
 import { walkersAround } from './sim/detour.js';
 import { paintLandscape, drawVillageGround, drawVillageAir, drawWallLine, drawFootprint } from './landscape.js';
 
@@ -121,6 +122,7 @@ export function createRenderer(canvas) {
 
   const glow = lightTexture();
   const { drawEnemies, drawProjectiles, drawStrikes, drawFx } = createBattlePainter(ctx, { P, glow, shadow, hpBar });
+  const { drawHillChoices, drawPairSpots, drawWallGhost, drawWallLineGhost } = createPreviewPainter(ctx, { glow, drawBadge });
   function drawLights(state) {
     if (blend < 0.05) return;
     ctx.globalAlpha = A.lightAlpha * blend * 1.25;
@@ -199,7 +201,20 @@ export function createRenderer(canvas) {
         if (d === 40) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y);
       }
       ctx.stroke();
+      // Inside the village the way goes on, fainter, up to the keep: the first tower belongs beside it.
+      const end = p.length - CONFIG.map.castle.radius - 24;
+      ctx.strokeStyle = alpha(A.preview, 0.4);
+      ctx.lineWidth = 5;
+      ctx.setLineDash([10, 12]);
+      ctx.beginPath();
+      for (let d = p.entryD; d <= end; d += 20) {
+        const q = pointOnPath(p, d, tmp);
+        if (d === p.entryD) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y);
+      }
+      ctx.stroke();
       ctx.setLineDash([]);
+      const tip = pointOnPath(p, end, tmp);
+      drawArrow(tip, tip.ux, tip.uy, 14);
       const a = attackEntrance(p, tmp);
       drawArrow(a, a.ux, a.uy, 34);
     }
@@ -272,50 +287,6 @@ export function createRenderer(canvas) {
   /** "1 Schamane", "3 Schamanen". */
   function enemyCount(n, k) {
     return n + ' ' + (n === 1 ? CONFIG.enemies[k].name : CONFIG.enemies[k].plural);
-  }
-
-  /** While a tower waits for its spot: every hill in the build area shows its range bonus, so the hill is a choice. */
-  /** Hills the tower may still take: dashed ring and bonus sign. Taken hills stay quiet; signs keep clear of the build panel. */
-  function drawHillChoices(state, terrain, placement, z, now, sheetEdge) {
-    const rule = siteRule(placement.type);
-    if (rule?.ground !== 'hill' || !terrain.hills) return;
-    const text = '▲ +' + rule.amount(terrain) + ' ' + rule.unit;
-    const p = placement.preview;
-    ctx.save();
-    ctx.setLineDash([12, 9]);
-    ctx.lineDashOffset = -now * 12;
-    ctx.strokeStyle = alpha(A.select, 0.8);
-    ctx.lineWidth = 3 / z;
-    ctx.font = `700 ${17 / z}px ${THEME.font}`;
-    const half = ctx.measureText(text).width / 2 + 20 / z;
-    for (const [x, y, r] of terrain.hills) {
-      if (Math.hypot(x, y) - r > terrain.buildRadius) continue;
-      if (state.slots.some(s => s.building && !s.building.ruined && s.kind !== 'wall' && Math.hypot(s.x - x, s.y - y) < r)) continue;
-      ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke();
-      if (x < sheetEdge && (!p || Math.hypot(p.x - x, p.y - y) > r)) {
-        drawBadge(Math.min(x, sheetEdge - half), y - r * 0.55, text, z, THEME.ui.text, alpha(THEME.ui.panel, 0.92));
-      }
-    }
-    ctx.restore();
-  }
-
-  /** Pair bonuses before placing: green dots on free ground where the new building pairs, a sign at each partner. */
-  function drawPairSpots(placement, z, now, sheetEdge) {
-    const { dots, spots } = placement;
-    if (!dots?.length || placement.wallLine) return;
-    const r = Math.max(4.5, 3 / z) * (1 + 0.12 * Math.sin(now * 3));
-    ctx.beginPath();
-    for (const { x, y } of dots) { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, TAU); }
-    ctx.fillStyle = A.pair; ctx.fill();
-    ctx.strokeStyle = A.pairRim; ctx.lineWidth = 2 / z; ctx.stroke();
-    const shown = placement.links ?? [];
-    ctx.font = `700 ${17 / z}px ${THEME.font}`;
-    for (const { partner, rule } of spots) {
-      if (partner.x > sheetEdge || shown.some(l => l.partner === partner)) continue;
-      const text = '● ' + synergyText(rule, true);
-      const half = ctx.measureText(text).width / 2 + 20 / z;
-      drawBadge(Math.min(partner.x, sheetEdge - half), partner.y - CONFIG.map.slotRadius * 2.2, text, z, THEME.ui.text, alpha(THEME.ui.panel, 0.92));
-    }
   }
 
   /** The mage tower's sight: a slowly turning ring on the weakest road, with its numbers. */
@@ -435,23 +406,6 @@ export function createRenderer(canvas) {
     ctx.beginPath(); ctx.arc(x, y, 11, 0, TAU); ctx.fill();
     ctx.fillStyle = windowColor();
     ctx.beginPath(); ctx.arc(x, y, 4, 0, TAU); ctx.fill();
-  }
-
-  /** Road-barrier preview: the seven stakes of a palisade across the road, with a dark rim. */
-  function drawWallGhost(x, y, ux, uy, z) {
-    const px = -uy; const py = ux; const half = 3 * 8 + 6;
-    ctx.save();
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = A.ghostRim; ctx.lineWidth = 16 + 6 / z;
-    ctx.beginPath(); ctx.moveTo(x - px * half, y - py * half); ctx.lineTo(x + px * half, y + py * half); ctx.stroke();
-    ctx.globalAlpha = 0.9;
-    ctx.lineWidth = 9;
-    for (let i = -3; i <= 3; i++) {
-      ctx.strokeStyle = i % 2 ? A.wood : A.woodDark;
-      const cx = x + px * i * 8; const cy = y + py * i * 8;
-      ctx.beginPath(); ctx.moveTo(cx - ux * 6, cy - uy * 6); ctx.lineTo(cx + ux * 6, cy + uy * 6); ctx.stroke();
-    }
-    ctx.restore();
   }
 
   function drawPalisade(s, flash, path) {
@@ -927,15 +881,7 @@ export function createRenderer(canvas) {
       drawFootprint(ctx, terrain, at.x, at.y, !blocked, z);
     }
     if (view.placement?.wallLine) {
-      // The planned wall in its real shape, half see-through, with a dark rim.
-      const line = view.placement.wallLine;
-      ctx.save();
-      ctx.lineCap = 'round';
-      ctx.strokeStyle = A.ghostRim; ctx.lineWidth = 22 + 6 / z;
-      ctx.beginPath(); ctx.moveTo(line.start.x, line.start.y - 6); ctx.lineTo(line.end.x, line.end.y - 6); ctx.stroke();
-      ctx.globalAlpha = 0.85;
-      drawWallLine(ctx, line, blend, glow);
-      ctx.restore();
+      drawWallLineGhost(view.placement.wallLine, z, blend);
     }
     for (const { pathId, detour } of view.placement?.detours ?? []) {
       if (detour && walkersAround(state, pathId, detour).length) strokeDetour(detour, alpha(A.preview, 0.9), z);
