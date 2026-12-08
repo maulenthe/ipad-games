@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.259.0 – 2026-12-08 · Design-System: Abstände im 8er-Raster
+- **Ruhigere Panels:** Alle Abstände in Panels, Knöpfen und Fenstern nutzen jetzt sechs feste Werte (4, 8, 12, 16, 24, 32 px). Vorher gab es über 20 verschiedene. Gleiche Dinge stehen jetzt gleich weit auseinander.
+- Panels haben ringsum etwas mehr Rand (24 px). Die Knopfleiste unten in langen Fenstern schließt weiter bündig ab.
+
 ## v0.258.0 – 2026-12-08 · Design-System: eine Schrift-Skala, drei Rundungen
 - **Die Oberfläche spricht eine Sprache:** Alle Texte nutzen jetzt sieben feste Schriftgrößen (vorher 20 verschiedene). Zahlen und Preise in Panels sind 15 px groß, Kleinschrift 13 px, nur Preise auf Knöpfen 12 px.
 - **Drei Rundungen statt vieler:** klein für Chips und Balken, mittel für Knöpfe und Karten, groß für Panels. Runde Dinge sind rund.

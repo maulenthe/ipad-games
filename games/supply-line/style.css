@@ -27,20 +27,20 @@ canvas#game { position: fixed; inset: 0; display: block; touch-action: none; }
 /* --- HUD bar --- */
 .hud-bar {
   position: absolute; left: 0; right: 0; top: 0;
-  display: flex; align-items: center; gap: 16px;
-  padding: calc(var(--safe-t) + 10px) calc(var(--safe-r) + 14px) 10px calc(var(--safe-l) + 14px);
+  display: flex; align-items: center; gap: var(--space-4);
+  padding: calc(var(--safe-t) + var(--space-2)) calc(var(--safe-r) + var(--space-4)) var(--space-2) calc(var(--safe-l) + var(--space-4));
   background: linear-gradient(to bottom, var(--hud-fade), var(--hud-fade-end));
   pointer-events: none;
 }
 .hud-bar > * { pointer-events: auto; }
-.hud-mid { flex: 1; display: flex; gap: 18px; justify-content: center; align-items: center; min-width: 0; }
-.hud-resources { display: flex; gap: 18px; justify-content: center; font-variant-numeric: tabular-nums; }
+.hud-mid { flex: 1; display: flex; gap: var(--space-4); justify-content: center; align-items: center; min-width: 0; }
+.hud-resources { display: flex; gap: var(--space-4); justify-content: center; font-variant-numeric: tabular-nums; }
 /* HUD goal: wave count, one segment per wave (boss = red, taller), stars of a victory with the lives left. */
-.goal { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: var(--radius-l); border: 1px solid var(--line);
+.goal { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-3); border-radius: var(--radius-l); border: 1px solid var(--line);
   background: var(--subtle); color: var(--text); font: inherit; font-size: var(--fs-headline); font-variant-numeric: tabular-nums; cursor: pointer; }
 .goal .goal-w { white-space: nowrap; color: var(--muted); }
 .goal .goal-w b { color: var(--text); }
-.goal-track { display: flex; align-items: center; gap: 2px; width: 120px; height: 14px; }
+.goal-track { display: flex; align-items: center; gap: var(--space-1); width: 120px; height: 14px; }
 .goal-track.hidden { display: none; }
 .goal-track i { flex: 1; height: 6px; border-radius: var(--radius-s); background: var(--muted); opacity: .35; }
 .goal-track i.done { background: var(--brass); opacity: 1; }
@@ -48,18 +48,18 @@ canvas#game { position: fixed; inset: 0; display: block; touch-action: none; }
 .goal-track i.bw { height: 12px; background: var(--danger); opacity: .8; }
 .goal-track i.bw.done { background: var(--brass); }
 @keyframes seg-now { 50% { opacity: .55; } }
-.goal-stars { display: inline-flex; gap: 1px; font-size: var(--fs-body); }
+.goal-stars { display: inline-flex; gap: 0; font-size: var(--fs-body); }
 .goal-stars i { font-style: normal; color: var(--muted); opacity: .4; }
 .goal-stars i.on { color: var(--gold); opacity: 1; }
 /* QA 2026-12-03: endless goal – the record to beat (muted), gold once beaten. */
 .goal-stars .goal-rec { font-size: var(--fs-body); font-weight: 600; color: var(--muted); white-space: nowrap; }
 .goal-stars .goal-rec.new { color: var(--gold); font-weight: 800; }
 .res b { font-weight: 700; }
-.hud-right { display: flex; gap: 8px; }
+.hud-right { display: flex; gap: var(--space-2); }
 
 /* --- Buttons --- */
 .btn {
-  min-width: 48px; min-height: 48px; padding: 0 14px;
+  min-width: 48px; min-height: 48px; padding: 0 var(--space-4);
   border: 1px solid var(--line); border-radius: var(--radius-m);
   background: var(--panel); color: var(--text);
   font: 600 var(--fs-body) var(--font);
@@ -73,9 +73,9 @@ canvas#game { position: fixed; inset: 0; display: block; touch-action: none; }
 .btn.speed.tempo { min-width: 56px; font-variant-numeric: tabular-nums; }
 .btn.speed.tempo.idle, .btn.speed.tempo.run { opacity: .6; }
 /* QA-Spaß 07.12.: no tower reaches the last enemies – the tempo button offers „Rest 3×“ (accent edge, slow pulse). */
-.btn.speed.tempo.rest { opacity: 1; padding: 0 12px; border-color: var(--brass); color: var(--brass); box-shadow: 0 0 0 2px var(--rest-glow); animation: rest-pulse 1.6s ease-in-out infinite; }
+.btn.speed.tempo.rest { opacity: 1; padding: 0 var(--space-3); border-color: var(--brass); color: var(--brass); box-shadow: 0 0 0 2px var(--rest-glow); animation: rest-pulse 1.6s ease-in-out infinite; }
 @keyframes rest-pulse { 50% { box-shadow: 0 0 0 4px var(--rest-glow-soft); } }
-.btn.wide { display: block; width: 100%; margin: 10px 0 0; }
+.btn.wide { display: block; width: 100%; margin: var(--space-2) 0 0; }
 .btn.danger { border-color: var(--danger); color: var(--danger); }
 .btn:disabled { opacity: .4; }
 
@@ -87,13 +87,13 @@ canvas#game { position: fixed; inset: 0; display: block; touch-action: none; }
 .modal.hidden { display: none; }
 .panel {
   width: min(440px, 90vw); max-height: 86vh; overflow: auto;
-  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-l); padding: 22px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-l); padding: var(--space-5);
 }
-.panel h2 { margin: 0 0 8px; font-size: var(--fs-title); }
-.panel p { margin: 8px 0; }
+.panel h2 { margin: 0 0 var(--space-2); font-size: var(--fs-title); }
+.panel p { margin: var(--space-2) 0; }
 .muted { color: var(--muted); font-size: var(--fs-body); }
 textarea {
-  width: 100%; height: 120px; margin-top: 8px; padding: 10px; border-radius: var(--radius-m);
+  width: 100%; height: 120px; margin-top: var(--space-2); padding: var(--space-2); border-radius: var(--radius-m);
   border: 1px solid var(--line); background: var(--field); color: var(--text);
   font: var(--fs-label) ui-monospace, Menlo, monospace; -webkit-user-select: text; user-select: text;
 }
@@ -103,7 +103,7 @@ textarea {
    brass frame (Art 03.12.). ui.js sets `top` under the lowest bar (goal bar, boss bar). */
 .toast {
   position: absolute; left: 50%; top: calc(var(--safe-t) + 66px); transform: translate(-50%, -8px);
-  max-width: min(520px, calc(100vw - 720px)); padding: 10px 16px; border-radius: var(--radius-m); text-align: center;
+  max-width: min(520px, calc(100vw - 720px)); padding: var(--space-2) var(--space-4); border-radius: var(--radius-m); text-align: center;
   background: var(--panel); border: 1px solid var(--brass); font-size: var(--fs-body);
   opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none;
 }
@@ -111,11 +111,11 @@ textarea {
 /* U6: the tip waits while a toast stands in its place (one message at a time). */
 .hint.yield { visibility: hidden; }
 /* QA 2026-12-01: while a window is open the toast sits above it at the top edge, never on the window. */
-.toast.top { top: calc(var(--safe-t) + 6px); bottom: auto; padding: 8px 16px; font-size: var(--fs-body); transform: translate(-50%, -10px); }
+.toast.top { top: calc(var(--safe-t) + 6px); bottom: auto; padding: var(--space-2) var(--space-4); font-size: var(--fs-body); transform: translate(-50%, -10px); }
 .toast.top.show { transform: translate(-50%, 0); }
 
 /* --- Resources --- */
-.res { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-headline); }
+.res { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--fs-headline); }
 .res i { display: inline-block; width: 16px; height: 16px; border-radius: var(--radius-round); }
 .res.gold i { background: var(--gold); box-shadow: inset 0 0 0 3px var(--gold-ring); }
 /* Erstspieler-Pass 2026-12-03: lives are a heart everywhere (HUD, gate sign „♥ Tor“, reports „−8 ♥“). */
@@ -129,7 +129,7 @@ textarea {
   /* Docked under the HUD (CEO, 2026-11-29): never covers the map centre or the build bar.
      Narrow enough to stay clear of the info panel on the right. */
   position: absolute; left: 50%; top: calc(var(--safe-t) + 66px); transform: translateX(-50%);
-  max-width: min(520px, calc(100vw - 720px)); padding: 10px 16px; border-radius: var(--radius-m);
+  max-width: min(520px, calc(100vw - 720px)); padding: var(--space-2) var(--space-4); border-radius: var(--radius-m);
   background: var(--panel); border: 1px solid var(--brass); color: var(--text);
   font-size: var(--fs-body); text-align: center; pointer-events: none;
 }
@@ -140,7 +140,7 @@ textarea {
    Narrow enough to stay left of the build tabs. Tap: the map shows the tower it means. */
 .alert {
   position: absolute; left: calc(var(--safe-l) + 14px); bottom: calc(var(--safe-b) + 114px); z-index: 6;
-  display: flex; align-items: center; gap: 8px; max-width: min(360px, calc(50vw - 248px)); min-height: 44px; padding: 5px 12px 5px 14px;
+  display: flex; align-items: center; gap: var(--space-2); max-width: min(360px, calc(50vw - 248px)); min-height: 44px; padding: var(--space-1) var(--space-3) var(--space-1) var(--space-4);
   border: 1px solid var(--line); border-left: 5px solid var(--danger); border-radius: var(--radius-m);
   background: var(--panel); color: var(--text); font: 600 var(--fs-body) var(--font); text-align: left;
   pointer-events: auto; touch-action: manipulation;
@@ -157,15 +157,15 @@ textarea {
 .alert.danger:not(.hidden) { animation: fadein .2s ease-out, front-pulse 1.2s ease-in-out infinite; }
 .alert:active { filter: brightness(.92); }
 /* UX-Pass U3: the tower panel shows its own state and „Ursache zeigen ›“ (the cause stands once, in the wave preview). */
-.info .pshow { display: block; width: 100%; min-height: 44px; margin: 2px 0 6px; text-align: left;
+.info .pshow { display: block; width: 100%; min-height: 44px; margin: var(--space-1) 0 var(--space-2); text-align: left;
   font-size: var(--fs-body); color: var(--brass); }
 .info .pshow.hidden { display: none; }
 /* Netz verständlich (03.12.): the one step for a building without a route to the HQ, with „Depot setzen ›“. */
-.info .pgap { margin: 4px 0 2px; padding: 6px 10px; border-left: 4px solid var(--danger); border-radius: var(--radius-s);
+.info .pgap { margin: var(--space-1) 0 var(--space-1); padding: var(--space-2) var(--space-2); border-left: 4px solid var(--danger); border-radius: var(--radius-s);
   background: var(--subtle); font-size: var(--fs-body); line-height: 1.35; }
-.info .pgap .pshow { margin: 6px 0 0; }
+.info .pgap .pshow { margin: var(--space-2) 0 0; }
 /* Tips can be closed: room for the close button on the right. */
-.hint.tip { padding-right: 52px; }
+.hint.tip { padding-right: calc(var(--space-6) + var(--space-5)); }
 .hint .hint-x {
   display: none; position: absolute; right: 2px; top: 50%; transform: translateY(-50%);
   width: 44px; height: 44px; border: none; background: none; color: var(--muted);
@@ -192,8 +192,8 @@ textarea {
 .alarm:not(.off) { margin-top: -124px; } /* gate on screen: the marker floats above it */
 /* QA 2026-12-01 (Eisenkessel): gate sign at the screen edge (44 px high, tap target ≥ 44 px); the arrow in front points to the gate.
    Art 2026-12-03: the width comes from the text (ui.js, gatesign.js signHalfW) – 10 px padding per side, never text on the frame. */
-.gate-sign { position: absolute; left: 0; top: 0; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 6px;
-  width: 124px; height: 44px; margin: -22px 0 0 0; padding: 0 10px; box-sizing: border-box; border-radius: var(--radius-l); touch-action: manipulation;
+.gate-sign { position: absolute; left: 0; top: 0; z-index: 3; display: flex; align-items: center; justify-content: center; gap: var(--space-2);
+  width: 124px; height: 44px; margin: -22px 0 0 0; padding: 0 var(--space-2); box-sizing: border-box; border-radius: var(--radius-l); touch-action: manipulation;
   background: var(--panel); border: 2px solid var(--danger); color: var(--text); font: 800 var(--fs-body) var(--font); }
 .gate-sign.hidden { display: none; }
 /* POLISH 2 „Schilder“ (QA 06.12. Salzküste W12, Art 05.12. Eisenkessel W15): over enemies (alarm also over the HQ) a sign
@@ -233,19 +233,19 @@ textarea {
 .boss {
   /* ART E3.1: 360 px under the goal bar (8 px gap), one row per boss, the whole bar is a tap target (≥ 44 px). */
   position: absolute; left: 50%; top: calc(var(--safe-t) + 66px); transform: translateX(-50%);
-  width: min(360px, calc(100vw - 720px)); min-height: 44px; box-sizing: border-box; padding: 5px 14px 7px; border-radius: var(--radius-m);
-  background: var(--boss-bar); border: 1px solid var(--boss-line); display: flex; flex-direction: column; gap: 4px;
+  width: min(360px, calc(100vw - 720px)); min-height: 44px; box-sizing: border-box; padding: var(--space-1) var(--space-4) var(--space-2); border-radius: var(--radius-m);
+  background: var(--boss-bar); border: 1px solid var(--boss-line); display: flex; flex-direction: column; gap: var(--space-1);
   text-shadow: 0 1px 2px var(--net-label-shadow); /* POLISH 2: readable over the map that shows through */
   pointer-events: auto; cursor: pointer;
 }
 .boss.hidden { display: none; }
 .dev {
   position: absolute; left: calc(var(--safe-l) + 14px); top: calc(var(--safe-t) + 60px);
-  padding: 6px 10px; border-radius: var(--radius-s); background: var(--panel); border: 1px solid var(--line);
+  padding: var(--space-2) var(--space-2); border-radius: var(--radius-s); background: var(--panel); border: 1px solid var(--line);
   font: var(--fs-label) ui-monospace, Menlo, monospace; color: var(--muted); white-space: pre;
 }
 .dev.hidden { display: none; }
-.boss-row { display: flex; flex-direction: column; gap: 3px; }
+.boss-row { display: flex; flex-direction: column; gap: var(--space-1); }
 .boss-row.down { animation: boss-out .4s ease-in forwards; } /* CONFIG.anim.boss.fadeSeconds */
 .boss-row.down b { text-decoration: line-through; }
 /* QA-Spaß 05.12.: what the boss costs and when it arrives; red once it has left the last tower behind */
@@ -254,10 +254,10 @@ textarea {
 .boss-row.open .boss-track { box-shadow: 0 0 0 2px var(--danger); }
 .boss-row.down .boss-run { visibility: hidden; }
 @keyframes boss-out { to { opacity: 0; } }
-.boss-head { display: flex; align-items: center; gap: 7px; min-height: 22px; }
+.boss-head { display: flex; align-items: center; gap: var(--space-2); min-height: 22px; }
 .boss-head b { color: var(--text); font-size: var(--fs-label); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .boss-hp { color: var(--muted); font-size: var(--fs-micro); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.boss-chip { margin-left: auto; font-style: normal; font-size: var(--fs-micro); padding: 1px 7px; border-radius: var(--radius-s);
+.boss-chip { margin-left: auto; font-style: normal; font-size: var(--fs-micro); padding: 0 var(--space-2); border-radius: var(--radius-s);
   background: var(--subtle); color: var(--muted); white-space: nowrap; }
 .boss-track { position: relative; display: block; height: 6px; border-radius: var(--radius-s); background: var(--boss-track); overflow: hidden; }
 .boss-track i { position: absolute; left: 0; top: 0; bottom: 0; }
@@ -268,13 +268,13 @@ textarea {
 /* --- Build bar --- */
 .build-bar {
   position: absolute; left: 50%; bottom: calc(var(--safe-b) + 12px); transform: translateX(-50%);
-  display: flex; gap: 8px; padding: 8px; border-radius: var(--radius-l);
+  display: flex; gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius-l);
   background: var(--panel); border: 1px solid var(--line);
 }
 .build-btn {
-  width: 92px; height: 82px; padding: 4px 2px; border-radius: var(--radius-m); border: 2px solid transparent;
+  width: 92px; height: 82px; padding: var(--space-1) var(--space-1); border-radius: var(--radius-m); border: 2px solid transparent;
   background: var(--subtle); color: var(--text);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1);
   font: 600 var(--fs-label) var(--font); touch-action: manipulation;
 }
 .build-btn:active { transform: scale(.96); }
@@ -291,7 +291,7 @@ textarea {
 /* QA 2026-12-01: challenge limit on the card; red at the limit (the next one costs the third star).
    Art 2026-12-03 (Clean-Pass): the chip sits centred on the top edge, half outside – icon, name and price stay free. */
 .build-btn { position: relative; }
-.build-btn .blim { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); height: 16px; padding: 0 6px; border-radius: var(--radius-s);
+.build-btn .blim { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); height: 16px; padding: 0 var(--space-2); border-radius: var(--radius-s);
   border: 1px solid var(--line); background: var(--ink); color: var(--gold); white-space: nowrap;
   font: 700 var(--fs-micro) var(--font); font-variant-numeric: tabular-nums; line-height: 14px; pointer-events: none; }
 .build-btn .blim.hidden { display: none; }
@@ -307,10 +307,10 @@ textarea {
 /* Tabs sit on top of the build bar like folder tabs. */
 .build-tabs {
   position: absolute; left: 50%; bottom: calc(var(--safe-b) + 108px); transform: translateX(-50%);
-  display: flex; gap: 6px;
+  display: flex; gap: var(--space-2);
 }
 .build-tabs .tab {
-  position: relative; min-width: 96px; height: 44px; padding: 0 14px; border-radius: var(--radius-m) var(--radius-m) 0 0;
+  position: relative; min-width: 96px; height: 44px; padding: 0 var(--space-4); border-radius: var(--radius-m) var(--radius-m) 0 0;
   border: 1px solid var(--line); border-bottom: none; background: var(--panel); color: var(--muted);
   font: 600 var(--fs-body) var(--font); touch-action: manipulation;
 }
@@ -320,16 +320,16 @@ textarea {
 .build-tabs .tab.kit .dot { display: block; background: var(--good); } /* SLC-022 Scheibe 3: a free kit waits here */
 /* Clean-Pass (QA 2026-12-03): up to 6 buildings in one row without tabs; a thin line between the groups
    (Rohstoffe | Verarbeitung | Türme | Netz). The hint sits lower, where the tabs were. */
-.build-btn.group-start { margin-left: 9px; }
+.build-btn.group-start { margin-left: var(--space-2); }
 .build-btn.group-start::before { content: ''; position: absolute; left: -10px; top: 14px; bottom: 14px; width: 2px; border-radius: var(--radius-s); background: var(--line); }
 #ui.bar-flat .tool-info { bottom: calc(var(--safe-b) + 118px); }
 /* The flat bar is wider: the coach card keeps 8 px above it. */
 #ui.bar-flat .coach:not(.up) { bottom: calc(var(--safe-b) + 120px); }
 /* SL-030: cancel X sticks to the left edge of the build bar; ✓ sits next to the pinned preview. */
 .build-bar .tool-cancel {
-  position: absolute; right: 100%; top: 0; margin-right: 8px; width: 96px; height: 100%;
+  position: absolute; right: 100%; top: 0; margin-right: var(--space-2); width: 96px; height: 100%;
   border-radius: var(--radius-l); border: 2px solid var(--danger); background: var(--panel); color: var(--text);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1);
   font: 600 var(--fs-micro) var(--font); touch-action: manipulation;
 }
 .build-bar .tool-cancel .x { font-size: var(--fs-display); line-height: 1; color: var(--danger); }
@@ -339,10 +339,10 @@ textarea {
 .build-bar .tool-cancel.slim { width: 56px; }
 .build-bar .tool-cancel.slim .lbl { display: none; }
 /* No room at all: the ✕ stands above the left end of the bar. */
-.build-bar .tool-cancel.lift { right: auto; left: 0; top: auto; bottom: 100%; height: 56px; margin: 0 0 10px; }
+.build-bar .tool-cancel.lift { right: auto; left: 0; top: auto; bottom: 100%; height: 56px; margin: 0 0 var(--space-2); }
 .confirm {
-  position: absolute; left: 0; top: 0; z-index: 3; width: 132px; height: 56px; padding: 0 12px;
-  display: flex; align-items: center; gap: 8px; border-radius: var(--radius-l); border: 2px solid var(--ink-line);
+  position: absolute; left: 0; top: 0; z-index: 3; width: 132px; height: 56px; padding: 0 var(--space-3);
+  display: flex; align-items: center; gap: var(--space-2); border-radius: var(--radius-l); border: 2px solid var(--ink-line);
   background: var(--gold); color: var(--ink); font: 700 var(--fs-body) var(--font); touch-action: manipulation;
   box-shadow: 0 4px 14px var(--drop-shadow); animation: confirm-in .18s ease-out;
 }
@@ -361,20 +361,20 @@ textarea {
 @keyframes confirm-in { from { opacity: 0; } to { opacity: 1; } }
 .tool-info {
   position: absolute; left: 50%; bottom: calc(var(--safe-b) + 162px); transform: translateX(-50%);
-  padding: 8px 14px; border-radius: var(--radius-m); background: var(--panel); border: 1px solid var(--line);
+  padding: var(--space-2) var(--space-4); border-radius: var(--radius-m); background: var(--panel); border: 1px solid var(--line);
   font-size: var(--fs-body); pointer-events: none;
   /* QA 2026-12-01: as wide as the build tabs at most (ui.js measures them), so the wave preview never cuts it. */
   width: max-content; max-width: var(--hint-max, 430px); box-sizing: border-box;
 }
 .tool-info b, .tool-info span { display: block; text-align: center; }
 .tool-info b { font-weight: 600; }
-.tool-info span { color: var(--muted); font-size: var(--fs-label); margin-top: 2px; }
+.tool-info span { color: var(--muted); font-size: var(--fs-label); margin-top: var(--space-1); }
 .tool-info.hidden, #ui.coaching .tool-info { display: none; }
 /* QA 2026-12-02 (Kohlental): one line when the whole hint would cover free tiles, or once a tile is pinned. */
-.tool-info.slim { padding: 5px 12px; }
+.tool-info.slim { padding: var(--space-1) var(--space-3); }
 .tool-info.slim > span { display: none; }
 .tool-info.slim:has(.tool-bal:not(.hidden)) > b { display: none; }
-.tool-info.slim .tool-bal { display: flex; align-items: center; gap: 8px; width: auto; margin: 0; white-space: nowrap; }
+.tool-info.slim .tool-bal { display: flex; align-items: center; gap: var(--space-2); width: auto; margin: 0; white-space: nowrap; }
 .tool-info.slim .tool-bal.hidden { display: none; }
 .tool-info.slim .bal-head { margin: 0; }
 .tool-info.slim .bal-head .pm, .tool-info.slim .bal-row, .tool-info.slim .bal-note, .tool-info.slim .bal-fix > b { display: none; }
@@ -383,10 +383,10 @@ textarea {
 /* --- Wave button --- */
 .wave-btn {
   position: absolute; right: calc(var(--safe-r) + 14px); bottom: calc(var(--safe-b) + 12px);
-  min-width: 190px; min-height: 82px; padding: 8px 16px; border-radius: var(--radius-l);
+  min-width: 190px; min-height: 82px; padding: var(--space-2) var(--space-4); border-radius: var(--radius-l);
   /* POLISH 2 „Durchscheinend“ (QA 04.12., Ausgeschöpft): the tint lies on a solid ground – no map text shines through. */
   border: 2px solid var(--brass); background: linear-gradient(var(--brass-tint), var(--brass-tint)), var(--panel-solid); color: var(--text);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1);
   font: 600 var(--fs-body) var(--font); touch-action: manipulation;
 }
 .wave-btn b { font-size: var(--fs-headline); color: var(--gold); }
@@ -401,49 +401,49 @@ textarea {
 .wave-btn.dim { border-color: var(--line); background: linear-gradient(var(--panel), var(--panel)), var(--bg); animation: none; box-shadow: none; }
 .wave-btn.dim b { color: var(--text); }
 /* Spielgefühl (v0.46.0): the running wave – calm look, tappable (shows the front), bar fills as the wave melts. */
-.wave-btn.running { border-color: var(--line); background: linear-gradient(var(--panel), var(--panel)), var(--bg); box-shadow: none; min-height: 48px; flex-direction: row; gap: 10px; padding: 6px 16px 10px; }
+.wave-btn.running { border-color: var(--line); background: linear-gradient(var(--panel), var(--panel)), var(--bg); box-shadow: none; min-height: 48px; flex-direction: row; gap: var(--space-2); padding: var(--space-2) var(--space-4) var(--space-2); }
 /* Art 2026-12-01: during the wave the card is one line (48 px high), the progress bar runs along its lower edge. */
 .wave-btn.running b { font-size: var(--fs-body); white-space: nowrap; }
 .wave-btn.running span { white-space: nowrap; }
 .wave-btn.running .wave-bar { position: absolute; left: 16px; right: 16px; bottom: 5px; width: auto; height: 4px; margin: 0; }
 /* QA 04.12. (Bergpass): next to a wide build bar the running button stands in two lines (ui.js stackWave). */
-.wave-btn.running.stack { flex-direction: column; gap: 0; min-height: 60px; padding: 6px 16px 14px; }
+.wave-btn.running.stack { flex-direction: column; gap: 0; min-height: 60px; padding: var(--space-2) var(--space-4) var(--space-4); }
 .wave-btn.running b { color: var(--text); }
-.wave-btn .wave-bar { display: block; width: 100%; height: 6px; margin-top: 4px; border-radius: var(--radius-s); background: var(--line); overflow: hidden; }
+.wave-btn .wave-bar { display: block; width: 100%; height: 6px; margin-top: var(--space-1); border-radius: var(--radius-s); background: var(--line); overflow: hidden; }
 .wave-btn .wave-bar.hidden { display: none; }
 .wave-bar i { display: block; height: 100%; width: 0; border-radius: var(--radius-s); background: var(--good); transition: width .3s ease-out; }
 @keyframes pulse { 50% { background: var(--brass-tint-strong); } }
 
 /* --- Info controls --- */
-.ctl-row { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+.ctl-row { display: flex; justify-content: space-between; align-items: center; margin-top: var(--space-2); }
 .ctl-row .ctl-label { margin-top: 0; }
-.btn.prio { min-height: 44px; min-width: 52px; padding: 2px 8px; display: grid; place-items: center; gap: 0; line-height: 1; }
+.btn.prio { min-height: 44px; min-width: 52px; padding: var(--space-1) var(--space-2); display: grid; place-items: center; gap: 0; line-height: 1; }
 .btn.prio .star { font-size: var(--fs-headline); }
 .btn.prio small { font-size: var(--fs-label); font-weight: 700; letter-spacing: 0; } /* Art 2026-12-02: ≥ 13 px */
-.ctl-label { margin-top: 10px; color: var(--muted); font-size: var(--fs-label); text-transform: uppercase; letter-spacing: .04em; }
-.seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 4px; }
-.seg.two { grid-template-columns: repeat(2, 1fr); gap: 8px; } /* SL-014: Wartungshalle modes */
+.ctl-label { margin-top: var(--space-2); color: var(--muted); font-size: var(--fs-label); text-transform: uppercase; letter-spacing: .04em; }
+.seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-1); margin-top: var(--space-1); }
+.seg.two { grid-template-columns: repeat(2, 1fr); gap: var(--space-2); } /* SL-014: Wartungshalle modes */
 .seg.two .seg-btn { font-size: var(--fs-body); }
 .seg-btn {
-  min-height: 44px; padding: 0 2px; border-radius: var(--radius-m); border: 1px solid var(--line);
+  min-height: 44px; padding: 0 var(--space-1); border-radius: var(--radius-m); border: 1px solid var(--line);
   background: var(--subtle); color: var(--text); font: 600 var(--fs-label) var(--font);
   touch-action: manipulation;
 }
 .seg-btn.active { border-color: var(--brass); color: var(--gold); background: var(--brass-tint); }
 .btn.prio.active { border-color: var(--brass); color: var(--gold); }
 /* U5: „Vorrang“ in the tower details, ★ after the name when active. */
-.prio-row { display: flex; align-items: center; gap: 8px; }
+.prio-row { display: flex; align-items: center; gap: var(--space-2); }
 .prio-row .ctl-label { margin: 0; font-size: var(--fs-label); }
 .info-title .prio-mark { color: var(--gold); }
 /* Probe Werk-Vorrang (Frostsee): one line under the ★ of a factory; amber while another works takes the goods first. */
-.steer-note { margin-top: 2px; }
+.steer-note { margin-top: var(--space-1); }
 .steer-note.warn { color: var(--warn); }
 
 /* --- Network toggle --- */
 .net-btn {
   position: absolute; left: calc(var(--safe-l) + 14px); bottom: calc(var(--safe-b) + 12px);
   width: 82px; height: 82px; border-radius: var(--radius-l); border: 2px solid var(--line); background: var(--panel); color: var(--text);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1);
   font: 600 var(--fs-label) var(--font); touch-action: manipulation;
 }
 .net-btn .lbl { font-size: var(--fs-micro); line-height: 1.1; text-align: center; }
@@ -456,29 +456,29 @@ textarea {
 .tech-btn.ready { border-color: var(--research); background: linear-gradient(var(--research-tint), var(--research-tint)), var(--panel-solid); }
 .btn.upgrade { border-color: var(--brass); color: var(--gold); }
 .btn.upgrade.locked { border-color: var(--line); color: var(--muted); }
-.muted.small { font-size: var(--fs-label); margin-top: 4px; }
-.steps { margin: 8px 0; padding-left: 22px; }
-.steps li { margin: 4px 0; font-size: var(--fs-body); }
+.muted.small { font-size: var(--fs-label); margin-top: var(--space-1); }
+.steps { margin: var(--space-2) 0; padding-left: var(--space-5); }
+.steps li { margin: var(--space-1) 0; font-size: var(--fs-body); }
 
 /* --- Tech tree --- */
 .panel.wide { width: min(940px, 94vw); }
 /* QA 05.12. (Hafenfestung): a window taller than the screen keeps its way back at the bottom edge. */
-.panel .stick-foot { position: sticky; bottom: -22px; z-index: 2; margin-bottom: -22px; border-radius: 0 0 var(--radius-l) var(--radius-l); box-shadow: 0 -12px 16px -6px var(--panel-solid); background: var(--panel-solid); }
+.panel .stick-foot { position: sticky; bottom: calc(-1 * var(--space-5)); z-index: 2; margin-bottom: calc(-1 * var(--space-5)); border-radius: 0 0 var(--radius-l) var(--radius-l); box-shadow: 0 -12px 16px -6px var(--panel-solid); background: var(--panel-solid); }
 .tech-head { display: flex; align-items: baseline; justify-content: space-between; }
 .tech-head .fp { color: var(--research); font-weight: 700; font-size: var(--fs-title); }
-.tech-head .prog { margin-left: auto; margin-right: 14px; color: var(--muted); font-size: var(--fs-body); font-weight: 600; }
-.tladder { margin: -4px 0 8px; color: var(--research); font-size: var(--fs-body); font-weight: 600; }
+.tech-head .prog { margin-left: auto; margin-right: var(--space-4); color: var(--muted); font-size: var(--fs-body); font-weight: 600; }
+.tladder { margin: -4px 0 var(--space-2); color: var(--research); font-size: var(--fs-body); font-weight: 600; }
 /* SL-027: research tree – branch columns, one row per depth, SVG lines behind the nodes */
-.ttree { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 6px; }
+.ttree { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); margin-top: var(--space-2); }
 .tlinks { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
 .tlinks path { fill: none; stroke: var(--muted); stroke-width: 2; opacity: .5; }
 .tlinks path.done { stroke: var(--good); opacity: .9; }
-.tbranch { position: relative; display: flex; flex-direction: column; padding: 6px 4px 4px; border-radius: var(--radius-l); background: var(--subtle); }
-.tbranch h3 { margin: 0 0 4px; text-align: center; font-size: var(--fs-label); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
-.trow { display: flex; justify-content: center; gap: 4px; min-height: 104px; align-items: flex-start; }
-.trow + .trow { margin-top: 22px; }
+.tbranch { position: relative; display: flex; flex-direction: column; padding: var(--space-2) var(--space-1) var(--space-1); border-radius: var(--radius-l); background: var(--subtle); }
+.tbranch h3 { margin: 0 0 var(--space-1); text-align: center; font-size: var(--fs-label); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.trow { display: flex; justify-content: center; gap: var(--space-1); min-height: 104px; align-items: flex-start; }
+.trow + .trow { margin-top: var(--space-5); }
 .tnode {
-  position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 92px; padding: 4px 2px 6px;
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-1); width: 92px; padding: var(--space-1) var(--space-1) var(--space-2);
   border: 0; border-radius: var(--radius-m); background: none; color: var(--text); font: var(--fs-micro)/1.2 var(--font); touch-action: manipulation;
 }
 .tnode b { font-size: var(--fs-micro); font-weight: 600; text-align: center; min-height: 29px; max-width: 100%; overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
@@ -499,17 +499,17 @@ textarea {
 .tnode.repeat .disc { border-style: double; border-width: 5px; }
 .tnode.repeat .disc .lvl { background: var(--research); border-color: var(--research); color: var(--panel); }
 /* Probe „Forschung mit Weiche“: the two sides of a switch with „oder“ between them; the closed side fades. */
-.tor { align-self: center; margin: 0 -2px 30px; padding: 2px 7px; border-radius: var(--radius-m); border: 1.5px solid var(--brass); color: var(--brass);
+.tor { align-self: center; margin: 0 -2px var(--space-6); padding: var(--space-1) var(--space-2); border-radius: var(--radius-m); border: 1.5px solid var(--brass); color: var(--brass);
   font-size: var(--fs-micro); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; background: var(--panel); }
 /* Weiche on every map (05.12.): three nodes and „oder“ in one branch column – narrower nodes, „oder“ over the gap. */
-.trow.tight { gap: 2px; }
+.trow.tight { gap: var(--space-1); }
 .trow.tight .tnode { width: 84px; }
-.trow.tight .tor { position: relative; z-index: 1; margin: 0 -16px 30px; }
+.trow.tight .tor { position: relative; z-index: 1; margin: 0 -16px var(--space-6); }
 .ttree { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .tnode.closed .disc { border-style: dashed; }
 .tnode.closed .disc canvas { opacity: .3; filter: grayscale(1); }
 .tnode.closed b { color: var(--muted); text-decoration: line-through; }
-.tdetail .tdelta { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: var(--fs-label); font-variant-numeric: tabular-nums; }
+.tdetail .tdelta { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: var(--fs-label); font-variant-numeric: tabular-nums; }
 .tdetail .tdelta s { color: var(--muted); }
 .tdetail .tdelta b { color: var(--good); }
 .tdetail .req.switch { color: var(--brass); font-weight: 600; }
@@ -517,22 +517,22 @@ textarea {
 .tnode.fresh .disc { animation: tnode-fresh .7s ease-out; }
 @keyframes tnode-ready { 50% { box-shadow: 0 0 0 6px var(--research-tint); } }
 @keyframes tnode-fresh { 0% { transform: scale(.7); box-shadow: 0 0 0 0 var(--gold-glow); } 60% { transform: scale(1.15); box-shadow: 0 0 0 14px var(--gold-glow-soft); } }
-.tnext { display: flex; align-items: center; gap: 12px; margin: 6px 0 10px; padding: 10px 14px; border-radius: var(--radius-m); border: 2px solid var(--brass); background: var(--subtle); }
+.tnext { display: flex; align-items: center; gap: var(--space-3); margin: var(--space-2) 0 var(--space-2); padding: var(--space-2) var(--space-4); border-radius: var(--radius-m); border: 2px solid var(--brass); background: var(--subtle); }
 .tnext span { flex: 1; font-size: var(--fs-body); }
 .tnext .btn { min-height: 44px; white-space: nowrap; }
 .toast.bad { border-color: var(--danger); color: var(--danger); font-weight: 700; }
 .rp-head.bad b { color: var(--danger); }
-.tdetail { display: flex; align-items: center; gap: 14px; margin-top: 10px; padding: 12px 14px; border-radius: var(--radius-l); border: 2px solid var(--line); background: var(--subtle); min-height: 96px; }
+.tdetail { display: flex; align-items: center; gap: var(--space-4); margin-top: var(--space-2); padding: var(--space-3) var(--space-4); border-radius: var(--radius-l); border: 2px solid var(--line); background: var(--subtle); min-height: 96px; }
 .tdetail.ok { border-color: var(--research); }
 .tdetail.done { border-color: var(--good); }
 .disc.big { flex: none; width: 66px; height: 66px; }
 .disc.big canvas { width: 56px; height: 56px; }
-.tdetail .txt { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.tdetail .tname { display: flex; align-items: center; gap: 10px; }
+.tdetail .txt { flex: 1; display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.tdetail .tname { display: flex; align-items: center; gap: var(--space-2); }
 .tdetail .tname b { font-size: var(--fs-headline); }
 .tdetail p { margin: 0; font-size: var(--fs-body); }
 .tdetail .req { font-size: var(--fs-label); color: var(--muted); }
-.tdetail .req em { font-style: normal; font-weight: 600; color: var(--warn); margin-right: 6px; }
+.tdetail .req em { font-style: normal; font-weight: 600; color: var(--warn); margin-right: var(--space-2); }
 .tdetail .req em.met { color: var(--good); }
 .tdetail .btn { flex: none; min-width: 190px; border-color: var(--line); }
 .tdetail .btn.primary { border-color: var(--research); background: var(--research-tint); color: var(--text); }
@@ -542,7 +542,7 @@ textarea {
 .bosscard {
   /* QA 2026-11-30: directly under the goal bar like the wave banner, so the boss on the path stays visible. */
   position: absolute; left: 50%; top: calc(var(--safe-t) + 66px); transform: translateX(-50%);
-  display: flex; align-items: center; gap: 12px; padding: 8px 16px 8px 10px; max-width: min(460px, calc(100vw - 720px)); box-sizing: border-box; border-radius: var(--radius-l); z-index: 13;
+  display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2); max-width: min(460px, calc(100vw - 720px)); box-sizing: border-box; border-radius: var(--radius-l); z-index: 13;
   background: var(--panel); border: 2px solid var(--danger); box-shadow: 0 0 0 4px var(--hurt-glow); pointer-events: none;
 }
 .bosscard.hidden { display: none; }
@@ -552,26 +552,26 @@ textarea {
 .bosscard.to-bar { animation: boss-to-bar .3s ease-in forwards; transform-origin: 50% 0; }
 @keyframes boss-to-bar { to { opacity: 0; transform: translateX(-50%) scale(.72, .5); } }
 @keyframes boss-in { from { opacity: 0; transform: translateX(-50%) scale(.7); } to { opacity: 1; transform: translateX(-50%) scale(1); } }
-.bc-txt { display: flex; flex-direction: column; gap: 3px; }
+.bc-txt { display: flex; flex-direction: column; gap: var(--space-1); }
 .bc-tag { color: var(--danger); font-size: var(--fs-micro); font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
 .bc-txt b { font-size: var(--fs-title); color: var(--text); }
-.bc-facts { display: flex; flex-wrap: wrap; gap: 4px; }
-.bc-facts i { font-style: normal; font-size: var(--fs-micro); padding: 2px 6px; border-radius: var(--radius-s); background: var(--subtle); color: var(--muted); }
+.bc-facts { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.bc-facts i { font-style: normal; font-size: var(--fs-micro); padding: var(--space-1) var(--space-2); border-radius: var(--radius-s); background: var(--subtle); color: var(--muted); }
 .preview .chip.is-boss span { color: var(--danger); font-weight: 700; }
 /* Spielgefühl 2026-12-01: an enemy type this match has not met yet – gold „neu“ badge (theme tokens only). */
 /* QA 2026-12-02: the badge stays in the name cell (wraps under the name when the cell is narrow). */
-.preview .chip .nm { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-width: 0; }
-.preview .chip .new { font-style: normal; font-size: var(--fs-micro); font-weight: 800; line-height: 16px; padding: 0 6px;
+.preview .chip .nm { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-width: 0; }
+.preview .chip .new { font-style: normal; font-size: var(--fs-micro); font-weight: 800; line-height: 16px; padding: 0 var(--space-2);
   border-radius: var(--radius-s); background: var(--gold); color: var(--bg); text-transform: uppercase; letter-spacing: .05em; }
 .preview .chip .new.boss-tag { background: var(--danger); color: var(--text); }
 /* Clean-Pass 2026-12-03 (QA): traits and counter of a new type, one line under its row (aligned with the name). */
-.preview .new-line { padding-left: 34px; margin-top: -2px; color: var(--gold); font-size: var(--fs-label); line-height: 1.3; }
+.preview .new-line { padding-left: var(--space-6); margin-top: -2px; color: var(--gold); font-size: var(--fs-label); line-height: 1.3; }
 
 /* --- Wave banner --- */
 .banner {
   /* QA 2026-11-30: one line directly under the goal bar, never on the path. Tips wait while it shows. */
   position: absolute; left: 50%; top: calc(var(--safe-t) + 66px); transform: translate(-50%, -8px); z-index: 7;
-  display: flex; align-items: baseline; gap: 10px; padding: 8px 20px; border-radius: var(--radius-m); white-space: nowrap;
+  display: flex; align-items: baseline; gap: var(--space-2); padding: var(--space-2) var(--space-5); border-radius: var(--radius-m); white-space: nowrap;
   background: var(--panel); border: 1px solid var(--brass); pointer-events: none;
   opacity: 0; transition: opacity .25s ease-out, transform .25s ease-out;
 }
@@ -591,15 +591,15 @@ textarea {
 /* --- Wave preview --- */
 .preview {
   position: absolute; right: calc(var(--safe-r) + 14px); bottom: calc(var(--safe-b) + 104px); z-index: 5; /* over .alarm (QA) */
-  display: flex; flex-direction: column; align-items: stretch; gap: 4px;
-  min-width: 190px; padding: 8px 10px; border-radius: var(--radius-m); background: var(--panel); border: 1px solid var(--line);
+  display: flex; flex-direction: column; align-items: stretch; gap: var(--space-1);
+  min-width: 190px; padding: var(--space-2) var(--space-2); border-radius: var(--radius-m); background: var(--panel); border: 1px solid var(--line);
   pointer-events: none; font-size: var(--fs-body);
   /* QA 2026-12-01: never over the build tabs – ui.js measures the room right of the tabs (fallback for 1180 px). */
   max-width: var(--preview-max, 340px); box-sizing: border-box;
 }
 .preview.hidden { display: none; }
 .preview-label { color: var(--muted); font-size: var(--fs-micro); text-transform: uppercase; letter-spacing: .04em; }
-.chip { display: flex; align-items: center; gap: 8px; }
+.chip { display: flex; align-items: center; gap: var(--space-2); }
 .chip span { flex: 1; }
 .chip b { font-variant-numeric: tabular-nums; }
 /* Maps with 2 piers: one column per pier (SL-018). */
@@ -610,15 +610,15 @@ textarea {
 .preview.split .chip i { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; color: var(--text); }
 .preview.split .chip.head i { color: var(--muted); font-size: var(--fs-label); }
 /* QA: strength compared to the wave before; orange from CONFIG.preview.strongRatio. */
-.preview .chip.str, .preview.split .chip.str { display: flex; flex-wrap: wrap; gap: 0 8px; margin-top: 2px; padding-top: 5px; border-top: 1px solid var(--line); }
+.preview .chip.str, .preview.split .chip.str { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); margin-top: var(--space-1); padding-top: var(--space-1); border-top: 1px solid var(--line); }
 .chip.str small { flex-basis: 100%; color: var(--muted); font-size: var(--fs-micro); }
-.preview .chip.sdetail, .preview.split .chip.sdetail { display: flex; margin-top: 2px; padding-top: 5px; border-top: 1px solid var(--line); color: var(--muted); font-size: var(--fs-label); } /* Clean-Pass 2026-12-03 (Art) */
+.preview .chip.sdetail, .preview.split .chip.sdetail { display: flex; margin-top: var(--space-1); padding-top: var(--space-1); border-top: 1px solid var(--line); color: var(--muted); font-size: var(--fs-label); } /* Clean-Pass 2026-12-03 (Art) */
 .chip.str .up b { color: var(--brass); }
 /* QA 2026-12-01: enemy count beside the strength, orange when it grows (more ammo needed). */
 .chip.str .cnt em { font-style: normal; font-weight: 700; }
 .chip.str .cnt.up b, .chip.str .cnt.up em, .chip.str .cnt.up ~ small { color: var(--warn); }
 /* QA 2026-12-01: share of the path in reach of a tower; red below CONFIG.breach.coverLow. */
-.preview .chip.cover, .preview.split .chip.cover { display: flex; flex-wrap: wrap; gap: 0 8px; margin-top: 2px; padding-top: 5px; border-top: 1px solid var(--line); }
+.preview .chip.cover, .preview.split .chip.cover { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); margin-top: var(--space-1); padding-top: var(--space-1); border-top: 1px solid var(--line); }
 .chip.cover small { flex-basis: 100%; color: var(--muted); font-size: var(--fs-micro); }
 .chip.cover.low b, .chip.cover.low span { color: var(--danger); }
 /* QA 2026-12-01: orange below the guide value (with advice), green from it. */
@@ -628,19 +628,19 @@ textarea {
 .chip.cover small.act { font-weight: 700; }
 /* QA 2026-12-02: idle gold before the wave – same orange as the idle gold in the HUD, with a gold dot. */
 .chip.cover small.act.gold { color: var(--idle); font-weight: 600; }
-.chip.cover small.act.gold::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: var(--radius-round); background: var(--gold); vertical-align: 0; }
-.preview .chip.supply, .preview.split .chip.supply { display: flex; flex-wrap: wrap; gap: 0 8px; margin-top: 2px; padding-top: 5px; border-top: 1px solid var(--line); }
+.chip.cover small.act.gold::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: var(--space-1); border-radius: var(--radius-round); background: var(--gold); vertical-align: 0; }
+.preview .chip.supply, .preview.split .chip.supply { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); margin-top: var(--space-1); padding-top: var(--space-1); border-top: 1px solid var(--line); }
 .chip.supply small { flex-basis: 100%; color: var(--muted); font-size: var(--fs-label); line-height: 1.3; } /* QA 2026-12-02: demand and advice ≥ 13 px */
 .chip.supply.ok b { color: var(--good); }
 /* QA 2026-12-02 (Eisenkessel W10): demand against production as a bar – green made, red gap, light part after the build, mark = demand. */
-.chip.supply .need-bar { flex-basis: 100%; display: flex; flex-direction: column; gap: 4px; margin: 4px 0 2px; }
-.need-bar .nb-head { display: flex; align-items: center; gap: 6px; font-size: var(--fs-label); color: var(--muted); white-space: nowrap; }
+.chip.supply .need-bar { flex-basis: 100%; display: flex; flex-direction: column; gap: var(--space-1); margin: var(--space-1) 0 var(--space-1); }
+.need-bar .nb-head { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-label); color: var(--muted); white-space: nowrap; }
 .chip.supply .need-bar .nb-head b { color: var(--text); font-weight: 700; flex: 0 0 auto; }
 /* Clean-Pass 2026-12-03 (QA): „mit Bau“ is a legend for the light part of the bar – muted, no number, no ✓. */
-.need-bar .nb-head .nb-after { flex-basis: auto; margin-left: auto; display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: var(--fs-label); }
+.need-bar .nb-head .nb-after { flex-basis: auto; margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-1); color: var(--muted); font-size: var(--fs-label); }
 .need-bar .nb-head .nb-after i { width: 14px; height: 4px; border-radius: var(--radius-s); background: color-mix(in srgb, var(--good) 45%, var(--text)); }
 .need-bar .nb-head, .need-bar .nb-track { flex: none; }
-.need-bar .nb-track { position: relative; height: 10px; border-radius: var(--radius-s); background: color-mix(in srgb, var(--text) 10%, transparent); margin: 2px 3px 2px 0; }
+.need-bar .nb-track { position: relative; height: 10px; border-radius: var(--radius-s); background: color-mix(in srgb, var(--text) 10%, transparent); margin: var(--space-1) var(--space-1) var(--space-1) 0; }
 .need-bar .nb-track i { position: absolute; top: 0; bottom: 0; border-radius: var(--radius-s); }
 .need-bar .nb-track .made { left: 0; background: var(--good); }
 .need-bar.lv-fair .nb-track .made { background: var(--warn); }
@@ -653,48 +653,48 @@ textarea {
 .chip.supply.low b { color: var(--danger); }
 .chip.supply.fair b { color: var(--warn); }
 /* Clean-Pass 2026-12-03 (QA): details (strength, enemy growth, a good reach) behind the same button as in the tower panel. */
-.preview .btn.pmore { pointer-events: auto; margin: 2px 0 0; }
+.preview .btn.pmore { pointer-events: auto; margin: var(--space-1) 0 0; }
 
 /* --- Info panel --- */
 .info {
   position: absolute; right: calc(var(--safe-r) + 14px); top: calc(var(--safe-t) + 72px); z-index: 5; /* over .alarm (QA) */
-  width: 344px; padding: 14px; border-radius: var(--radius-l); background: var(--panel-solid); border: 1px solid var(--line);
+  width: 344px; padding: var(--space-4); border-radius: var(--radius-l); background: var(--panel-solid); border: 1px solid var(--line);
 }
 .info.hidden { display: none; }
 .info { max-height: calc(100vh - var(--safe-t) - var(--safe-b) - 176px); overflow-y: auto; -webkit-overflow-scrolling: touch; }
-.paths { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; margin-top: 4px; }
-.path { min-width: 0; padding: 8px; border-radius: var(--radius-m); background: var(--subtle); }
-.path .btn.wide { margin-top: 6px; padding: 4px 6px; display: flex; flex-direction: column; align-items: center; font-size: var(--fs-body); line-height: 1.2; }
+.paths { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-2); margin-top: var(--space-1); }
+.path { min-width: 0; padding: var(--space-2); border-radius: var(--radius-m); background: var(--subtle); }
+.path .btn.wide { margin-top: var(--space-2); padding: var(--space-1) var(--space-2); display: flex; flex-direction: column; align-items: center; font-size: var(--fs-body); line-height: 1.2; }
 /* QA 2026-12-02: one path done – a strip over a full-width card (button and chain left, effect right). */
 .paths.one { grid-template-columns: minmax(0, 1fr); }
-.path.done { display: flex; align-items: center; gap: 10px; padding: 5px 8px; }
+.path.done { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-2); }
 .path.done .path-head { flex: 0 0 auto; }
-.path.done .tree { flex: 0 0 auto; gap: 14px; margin: 0; }
+.path.done .tree { flex: 0 0 auto; gap: var(--space-4); margin: 0; }
 .path.done .tree .node small { display: none; }
 .path.done .muted { margin-left: auto; text-align: right; white-space: nowrap; }
-.path.done.deep .tree { gap: 8px; }
+.path.done.deep .tree { gap: var(--space-2); }
 .path.done.deep .muted { min-width: 0; white-space: normal; line-height: 1.2; } /* CEO 06.12.: with the Meisterstück „Höchste Stufe“ wraps instead of leaving the panel */
 .seg.target { grid-template-columns: auto repeat(4, minmax(0, 1fr)); align-items: center; }
-.seg.target .ctl-label { margin: 0 4px 0 0; font-size: var(--fs-label); }
+.seg.target .ctl-label { margin: 0 var(--space-1) 0 0; font-size: var(--fs-label); }
 /* 05.12. target mode „Netz“ (maps with net enemies): label on its own row, five buttons, violet like the net enemies. */
-.seg.target.five { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
+.seg.target.five { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-1); }
 .seg.target.five .ctl-label { grid-column: 1 / -1; margin: 0; }
 .seg.target.five .seg-btn { padding: 0; letter-spacing: -.03em; }
 .seg-btn.net { color: var(--net-text); }
-.net-hint { margin-top: 4px; font-size: var(--fs-label); line-height: 1.3; color: var(--net-text); }
+.net-hint { margin-top: var(--space-1); font-size: var(--fs-label); line-height: 1.3; color: var(--net-text); }
 .seg-btn.net.active { border-color: var(--net-line); background: var(--net-tint); color: var(--net-text-on); }
-.path.wide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 10px; align-items: start; }
+.path.wide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-2); align-items: start; }
 .path.wide > .path-head { grid-column: 1; grid-row: 1; align-self: center; }
 .path.wide > .tree { grid-column: 2; grid-row: 1; }
 .path.wide > .btn { grid-column: 1; grid-row: 2; }
 .path.wide > .upchain { grid-column: 1; grid-row: 3; }
 .path.wide > .deltas { grid-column: 2; grid-row: 2 / span 2; }
 .path.wide > .muted { grid-column: 1 / -1; }
-.path-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: var(--fs-body); }
+.path-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); font-size: var(--fs-body); }
 /* Upgrade path as a tree (Design-Grundsatz 9): three nodes on a line, the next one glows. */
-.tree { position: relative; display: flex; justify-content: space-between; margin: 6px 2px 0; }
+.tree { position: relative; display: flex; justify-content: space-between; margin: var(--space-2) var(--space-1) 0; }
 .tree::before { content: ''; position: absolute; left: 14px; right: 14px; top: 13px; height: 3px; border-radius: var(--radius-s); background: var(--muted); opacity: .35; }
-.tree .node { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; width: 34px; }
+.tree .node { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0; width: 34px; }
 .tree .node i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--radius-round); font-style: normal; font-size: var(--fs-label); font-weight: 800;
   background: var(--panel); border: 2px solid var(--muted); color: var(--muted); }
 .tree .node small { font-size: var(--fs-label); font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; min-height: 15px; }
@@ -709,15 +709,15 @@ textarea {
 @keyframes node-glow { 50% { box-shadow: 0 0 0 5px var(--gold-glow-soft); } }
 /* Before → after of the next tier (Design-Grundsatz 8, Art 2026-11-30): headline ≥ 15 px, other rows 13 px. */
 /* Art 2026-12-01: one track that never grows past the column (a wide chip used to push both columns apart). */
-.deltas { min-width: 0; margin-top: 6px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; font-size: var(--fs-label); line-height: 1.3; font-variant-numeric: tabular-nums; }
-.dmain { display: grid; gap: 0; margin-bottom: 2px; }
-.dmain .dlabel { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: var(--fs-label); white-space: nowrap; }
+.deltas { min-width: 0; margin-top: var(--space-2); display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; font-size: var(--fs-label); line-height: 1.3; font-variant-numeric: tabular-nums; }
+.dmain { display: grid; gap: 0; margin-bottom: var(--space-1); }
+.dmain .dlabel { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--muted); font-size: var(--fs-label); white-space: nowrap; }
 .dmain .dval { font-size: var(--fs-headline); font-weight: 800; white-space: nowrap; letter-spacing: -.01em; }
 .dmain .dval s { text-decoration: none; color: var(--muted); font-weight: 600; }
 .dmain.up .dval b { color: var(--good); }
 .dmain.down .dval b { color: var(--warn); }
 .dmain.text .dval { white-space: normal; font-size: var(--fs-body); line-height: 1.25; } /* U5: effect without a number */
-.dbar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; margin-bottom: 3px; }
+.dbar { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); margin-bottom: var(--space-1); }
 .dbar-track { position: relative; height: 7px; border-radius: var(--radius-s); background: var(--hairline); overflow: hidden; }
 .dbar-track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: var(--radius-s); }
 .dbar-track i.before { background: var(--muted); }
@@ -726,13 +726,13 @@ textarea {
 .dbar span { color: var(--muted); white-space: nowrap; }
 .dbar { min-width: 0; }
 /* Art 2026-12-01: „Wirkung“ beside the bar, so „+69 %“ and „je Gold“ share one line (panel without scrolling). */
-.dbar-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.dbar-top { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .dbar-top > span { font-size: var(--fs-label); }
 .dbar-top .dbar-track { flex: 1; min-width: 36px; }
 /* Art 2026-12-01: „je Gold“ as a small badge beside „Wirkung“. */
 /* Art 2026-12-01: other changes as icon chips (≥ 13 px), more ammo in copper, not as a warning. */
-.dchips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 1px; min-width: 0; }
-.dchip { display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: var(--radius-m); background: var(--subtle);
+.dchips { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: 0; min-width: 0; }
+.dchip { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-2); border-radius: var(--radius-m); background: var(--subtle);
   font-size: var(--fs-label); line-height: 1.3; white-space: nowrap; }
 .dchip > span { color: var(--muted); }
 .dchip b { font-weight: 700; }
@@ -752,32 +752,32 @@ textarea {
 .paths.brief .dchips, .paths.brief .upchain { display: none; }
 .dbar.up span b { color: var(--good); }
 .dbar.down span b { color: var(--warn); }
-.delta { display: flex; justify-content: space-between; gap: 4px; }
+.delta { display: flex; justify-content: space-between; gap: var(--space-1); }
 .delta span { color: var(--muted); white-space: nowrap; }
 .delta b { white-space: nowrap; font-weight: 700; }
 .delta.up b { color: var(--good); }
 .delta.down b { color: var(--warn); }
-.info-head { display: flex; align-items: center; gap: 8px; font-size: var(--fs-body); margin-bottom: 6px; }
+.info-head { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-body); margin-bottom: var(--space-2); }
 .info-head .info-icon { display: flex; flex-direction: column; align-items: center; flex: none; }
-.info-head .chain-strip { display: block; width: 26px; height: 3px; border-radius: var(--radius-s); margin-top: 1px; }
-.info-title { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.info-head .chain-strip { display: block; width: 26px; height: 3px; border-radius: var(--radius-s); margin-top: 0; }
+.info-title { flex: 1; min-width: 0; display: grid; gap: 0; }
 .info-title b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .info-title .status { margin: 0; font-size: var(--fs-body); }
 /* Combat values as tiles, three per row (QA 2026-11-30: the panel must fit at 1180×820). */
-.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 6px 0 2px; }
-.stat { display: grid; gap: 1px; padding: 5px 7px; border-radius: var(--radius-m); background: var(--subtle); font-variant-numeric: tabular-nums; }
-.stat .lk { display: flex; align-items: center; gap: 3px; color: var(--muted); font-size: var(--fs-label); line-height: 1.2; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1); margin: var(--space-2) 0 var(--space-1); }
+.stat { display: grid; gap: 0; padding: var(--space-1) var(--space-2); border-radius: var(--radius-m); background: var(--subtle); font-variant-numeric: tabular-nums; }
+.stat .lk { display: flex; align-items: center; gap: var(--space-1); color: var(--muted); font-size: var(--fs-label); line-height: 1.2; }
 /* Politur-Pass: long values („42 je 1,4 Granaten“, „1,6–5 Felder“) wrap at a space instead of „…“. */
 .stat b { font-size: var(--fs-body); line-height: 1.2; overflow-wrap: break-word; }
 /* Scroll hint at the bottom while content is hidden below (no layout height: margin-top = -height). */
-.info.more::after { content: '▾ mehr'; position: sticky; bottom: -14px; display: block; height: 34px; margin: -34px -14px -14px; padding-top: 14px;
+.info.more::after { content: '▾ mehr'; position: sticky; bottom: -14px; display: block; height: 34px; margin: -34px -14px -14px; padding-top: var(--space-4);
   text-align: center; font-size: var(--fs-label); font-weight: 700; color: var(--muted); pointer-events: none;
   background: linear-gradient(to bottom, transparent, var(--panel-solid) 65%); }
 /* Englisch Schritt 6 (CEO 2026-12-03): the scroll hint in the language of the page (main.js sets <html lang>). */
 :root[lang="en"] .info.more::after { content: '▾ more'; }
 /* Locked upgrade: the reason stands on the button (QA 2026-11-30). */
 /* Art 2026-12-02: lock reason 13 px and price 15 px as two parts; the line wraps between them, never inside. */
-.path .btn.wide .cost { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 5px; font-size: var(--fs-body); }
+.path .btn.wide .cost { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 var(--space-1); font-size: var(--fs-body); }
 .path .btn.wide .cost > * { white-space: nowrap; }
 .path .btn.wide .cost b { font-weight: 700; }
 .path .btn.wide .cost .why-t { font-size: var(--fs-label); font-weight: 600; }
@@ -787,29 +787,29 @@ textarea {
 .delta-unit.up { color: var(--good); }
 .btn.close { min-width: 44px; min-height: 44px; padding: 0; }
 /* Art 2026-12-01: „Abriss“ as an icon button in the panel head (44 × 44), red; armed = filled red, refund in .pconfirm. */
-.info-head { gap: 6px; }
+.info-head { gap: var(--space-2); }
 .btn.prio, .btn.demolish { min-width: 48px; }
 /* Art 2026-12-02: labels at 13 px – tighter head, so the longest status („Munition kommt“) stays on one line. */
-.info-head { gap: 4px; }
-.info-head .btn.prio, .info-head .btn.demolish { padding-left: 6px; padding-right: 6px; } /* Clean-Pass: text never touches the edge */
-.btn.demolish { min-height: 44px; padding: 2px 8px; display: grid; place-items: center; gap: 1px; line-height: 1; color: var(--danger); border-color: color-mix(in srgb, var(--danger) 55%, var(--line)); }
+.info-head { gap: var(--space-1); }
+.info-head .btn.prio, .info-head .btn.demolish { padding-left: var(--space-2); padding-right: var(--space-2); } /* Clean-Pass: text never touches the edge */
+.btn.demolish { min-height: 44px; padding: var(--space-1) var(--space-2); display: grid; place-items: center; gap: 0; line-height: 1; color: var(--danger); border-color: color-mix(in srgb, var(--danger) 55%, var(--line)); }
 .btn.demolish small { font-size: var(--fs-label); font-weight: 700; letter-spacing: 0; }
 .btn.demolish.armed { background: var(--danger); color: var(--text); border-color: var(--danger); }
-.pconfirm { margin: -2px 0 6px; padding: 6px 10px; border-radius: var(--radius-m); font-size: var(--fs-body); font-weight: 700; color: var(--danger);
+.pconfirm { margin: -2px 0 var(--space-2); padding: var(--space-2) var(--space-2); border-radius: var(--radius-m); font-size: var(--fs-body); font-weight: 700; color: var(--danger);
   background: color-mix(in srgb, var(--danger) 14%, transparent); }
 .pconfirm.hidden { display: none; }
-.status { margin: 4px 0 8px; font-weight: 600; }
+.status { margin: var(--space-1) 0 var(--space-2); font-weight: 600; }
 .status.good { color: var(--good); }
 .status.warn { color: var(--warn); }
 .status.bad { color: var(--danger); }
 .status.calm { color: var(--muted); }
-.line { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; font-size: var(--fs-body); border-top: 1px solid var(--hairline); }
+.line { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-1) 0; font-size: var(--fs-body); border-top: 1px solid var(--hairline); }
 .line span { color: var(--muted); }
-.line .lk { display: inline-flex; align-items: center; gap: 5px; }
+.line .lk { display: inline-flex; align-items: center; gap: var(--space-1); }
 .line .lk .icon.good { flex-shrink: 0; }
 .line b { font-variant-numeric: tabular-nums; text-align: right; }
 /* QA 2026-12-02 (panel height): „Verbrauch“ as a small line under „Munition“, „zuletzt“ and „höchstens“ in one row. */
-.line.use { justify-content: flex-start; flex-wrap: wrap; gap: 0 5px; padding: 0 0 3px 21px; margin-top: -2px; border-top: 0; font-size: var(--fs-label); }
+.line.use { justify-content: flex-start; flex-wrap: wrap; gap: 0 var(--space-1); padding: 0 0 var(--space-1) var(--space-5); margin-top: -2px; border-top: 0; font-size: var(--fs-label); }
 .line.use b { font-weight: 600; text-align: left; white-space: nowrap; }
 .line.two b { white-space: pre-line; } /* QA 2026-12-01: „zuletzt 3/min“ and „höchstens 10/min“ in two rows */
 /* QA 2026-12-01: Engpass line – red when a node is overloaded, orange when it is busy. */
@@ -861,7 +861,7 @@ textarea {
 .spot-gate.hidden { display: none; }
 .spot-gate span {
   position: absolute; bottom: calc(100% + 6px); right: 0; white-space: nowrap; /* gates sit at the right map edge */
-  padding: 3px 10px; border-radius: var(--radius-m); background: var(--panel); border: 1px solid var(--danger);
+  padding: var(--space-1) var(--space-2); border-radius: var(--radius-m); background: var(--panel); border: 1px solid var(--danger);
   color: var(--text); font-size: var(--fs-body); font-weight: 700;
 }
 /* ART H4.3: a done step throws 6 sparks from its target. */
@@ -874,15 +874,15 @@ textarea {
 .hint, .boss { z-index: 6; }
 .coach {
   position: absolute; left: calc(var(--safe-l) + 14px); bottom: calc(var(--safe-b) + 108px); z-index: 6;
-  width: 330px; padding: 10px 16px 12px; border-radius: var(--radius-m); box-sizing: border-box; /* ART H4.2: at most 330 × 190 px (tests/coach-size.mjs) */
+  width: 330px; padding: var(--space-2) var(--space-4) var(--space-3); border-radius: var(--radius-m); box-sizing: border-box; /* ART H4.2: at most 330 × 190 px (tests/coach-size.mjs) */
   background: var(--coach-bg); border: 1.5px solid var(--brass);
   animation: fadein .2s ease-out;
 }
 .coach.up { bottom: auto; top: calc(var(--safe-t) + 66px); }
 .coach.hidden { display: none; }
 /* ART H4.2: a row of signal lamps instead of „TUTORIAL 1/10“, the count small beside it. */
-.coach-head { display: flex; align-items: center; gap: 10px; }
-.coach-lamps { display: flex; gap: 5px; }
+.coach-head { display: flex; align-items: center; gap: var(--space-2); }
+.coach-lamps { display: flex; gap: var(--space-1); }
 .coach-lamps.hidden { display: none; }
 .coach-lamps i { width: 9px; height: 9px; border-radius: var(--radius-round); background: var(--lamp-off); box-sizing: border-box; }
 .coach-lamps i.on { background: var(--gold); box-shadow: 0 0 4px var(--lamp-glow); }
@@ -894,9 +894,9 @@ textarea {
 @keyframes lamp-blink { 0%, 33.3% { opacity: 1; } 33.4%, 66.6% { opacity: .15; } 66.7%, 100% { opacity: 1; } }
 .coach-row.hidden { display: none; }
 .coach-step { color: var(--coach-count); font-size: var(--fs-micro); font-weight: 600; }
-.coach-body { display: flex; gap: 10px; align-items: flex-start; margin-top: 6px; }
+.coach-body { display: flex; gap: var(--space-2); align-items: flex-start; margin-top: var(--space-2); }
 .coach-sign {
-  flex: none; width: 32px; height: 32px; border-radius: var(--radius-round); box-sizing: border-box; margin-top: 2px;
+  flex: none; width: 32px; height: 32px; border-radius: var(--radius-round); box-sizing: border-box; margin-top: var(--space-1);
   background: var(--coach-disc); border: 1.5px solid var(--brass); display: flex; align-items: center; justify-content: center;
 }
 .coach-sign.hidden { display: none; }
@@ -909,12 +909,12 @@ textarea {
 .coach-main { flex: 1; min-width: 0; }
 .coach-title { display: block; color: var(--gold); font-size: var(--fs-title); line-height: 1.2; font-weight: 700; }
 .coach-title.hidden { display: none; }
-.coach p { margin: 2px 0 8px; font-size: var(--fs-body); line-height: 1.4; color: var(--text); }
+.coach p { margin: var(--space-1) 0 var(--space-2); font-size: var(--fs-body); line-height: 1.4; color: var(--text); }
 .coach p b { color: var(--gold); font-weight: 700; }
-.coach-row { display: flex; justify-content: space-between; gap: 8px; }
+.coach-row { display: flex; justify-content: space-between; gap: var(--space-2); }
 .coach .btn { min-height: 44px; font-size: var(--fs-body); }
 .coach .btn.hidden { display: none; }
-.coach-skip { color: var(--muted); border-color: transparent; background: none; padding: 0 6px; }
+.coach-skip { color: var(--muted); border-color: transparent; background: none; padding: 0 var(--space-2); }
 .coach-skip.armed { color: var(--text); border-color: var(--danger); font-size: var(--fs-label); }
 .coach-next { white-space: nowrap; flex: none; }
 .coach-next { border-color: var(--brass); color: var(--coach-ink); background: var(--brass); margin-left: auto; font-weight: 700; }
@@ -926,18 +926,18 @@ textarea {
 @media (orientation: portrait) and (max-width: 1100px) {
   .rotate-hint {
     display: grid; place-items: center; position: fixed; inset: 0; z-index: 10;
-    background: var(--bg); color: var(--muted); font-size: var(--fs-title); text-align: center; padding: 40px;
+    background: var(--bg); color: var(--muted); font-size: var(--fs-title); text-align: center; padding: var(--space-6);
   }
 }
 
 /* --- End screen (SL-011) --- */
-.panel.end { max-height: 92vh; padding: 20px 24px; animation: end-in .25s ease-out backwards; }
+.panel.end { max-height: 92vh; padding: var(--space-5) var(--space-5); animation: end-in .25s ease-out backwards; }
 @keyframes end-in { from { opacity: 0; transform: scale(.96); } }
 /* ART H3.1 stage: 150 px band over the full window width (240 px when a chapter is won), chapter picture @ 0.55 with a
    dark gradient on the left, verdict left, 3 star slots right. H3.2: picture 0.25–0.6 s, stars from 0.4 s (+0.35 s each,
    CONFIG.anim.end), the report after them; all moves end by 2 s, a tap skips (.skip), reduced motion: final state. */
-.end-stage { position: relative; height: 150px; margin: -20px -24px 10px; padding: 0 24px; box-sizing: border-box; overflow: hidden;
-  border-top-left-radius: inherit; border-top-right-radius: inherit; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.end-stage { position: relative; height: 150px; margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-5)) var(--space-2); padding: 0 var(--space-5); box-sizing: border-box; overflow: hidden;
+  border-top-left-radius: inherit; border-top-right-radius: inherit; display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
 .end-stage.chapter { height: 240px; }
 .stage-pic { position: absolute; inset: 0; background: center / cover no-repeat; background-position: 70% 55%; opacity: .55;
   animation: stage-pic .35s ease-out .25s backwards; }
@@ -949,17 +949,17 @@ textarea {
 .stage-shade { position: absolute; inset: 0; background: linear-gradient(90deg, var(--stage-shade) 0%, var(--stage-shade-end) 55%); }
 .end-stage.chapter .stage-shade { background: linear-gradient(90deg, var(--stage-shade) 0%, var(--stage-shade) 18%, var(--stage-shade-end) 62%); }
 .end-stage.lose::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--stage-lose-line); }
-.stage-text { position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.stage-text { position: relative; display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .stage-text h2 { margin: 0; font-size: var(--fs-display); line-height: 1.1; }
 .stage-text h2.win { color: var(--brass); }
 .stage-text h2.lose { color: var(--danger); }
 .end-stage.chapter .stage-text h2 { font-size: var(--fs-display); }
-.stage-shift { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-body); color: var(--brass); }
+.stage-shift { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--fs-body); color: var(--brass); }
 .stage-sub { font-size: var(--fs-body); color: var(--stage-sub); font-variant-numeric: tabular-nums; }
 .stage-line { font-size: var(--fs-body); color: var(--stage-sub); }
-.stage-stars { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; flex: none; }
-.stage-stars .slots { display: flex; gap: 18px; }
-.star-slot { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 44px; padding: 0; border: 0; background: none;
+.stage-stars { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); flex: none; }
+.stage-stars .slots { display: flex; gap: var(--space-4); }
+.star-slot { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); min-width: 44px; padding: 0; border: 0; background: none;
   color: var(--text); font: inherit; touch-action: manipulation; }
 .star-slot .star { position: relative; width: 44px; height: 44px; }
 .star-slot svg { position: relative; display: block; width: 44px; height: 44px; overflow: visible; }
@@ -970,7 +970,7 @@ textarea {
 .star-slot.ring .star::after { content: ''; position: absolute; inset: -3px; border: 1.5px solid var(--brass); border-radius: var(--radius-round); opacity: .5; }
 /* POLISH 4 (QA 05.12.): the caption stands on a dark pill (readable on the bright chapter picture), 12 px, no strike-through;
    a missed star's caption is only paler. */
-.star-slot .cap { font-size: var(--fs-micro); color: var(--text); white-space: nowrap; padding: 1px 7px; border-radius: var(--radius-m);
+.star-slot .cap { font-size: var(--fs-micro); color: var(--text); white-space: nowrap; padding: 0 var(--space-2); border-radius: var(--radius-m);
   background: var(--panel-solid); }
 .star-slot.off .cap { color: var(--stage-sub); }
 .star-slot.on .star { animation: star-snap .3s ease-out backwards; animation-delay: var(--d); }
@@ -979,57 +979,57 @@ textarea {
 .star-slot .spark { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: var(--radius-round);
   background: var(--stage-spark); opacity: 0; transform: rotate(var(--a)) translateX(22px); animation: spark .25s ease-out backwards; }
 @keyframes spark { from { opacity: 1; transform: rotate(var(--a)) translateX(4px); } }
-.stage-reason { margin: -2px 0 6px; font-size: var(--fs-body); color: var(--text); }
+.stage-reason { margin: -2px 0 var(--space-2); font-size: var(--fs-body); color: var(--text); }
 .stage-reason.hidden { display: none; }
-.stage-extra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 4px; }
+.stage-extra { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0 0 var(--space-1); }
 .stage-extra .badge { margin-left: 0; }
 .panel.end > :not(.end-stage) { animation: end-report .2s ease-out backwards; animation-delay: var(--after, 0s); }
 @keyframes end-report { from { opacity: 0; } }
 .panel.end.skip, .panel.end.skip * { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .panel.end, .panel.end * { animation: none !important; } }
-.badge { margin-left: auto; padding: 4px 12px; border-radius: var(--radius-round); border: 1px solid var(--line); color: var(--muted); font-size: var(--fs-body); font-weight: 600; }
+.badge { margin-left: auto; padding: var(--space-1) var(--space-3); border-radius: var(--radius-round); border: 1px solid var(--line); color: var(--muted); font-size: var(--fs-body); font-weight: 600; }
 .badge.new { border-color: var(--brass); color: var(--gold); background: var(--brass-tint); }
 .end-tip { color: var(--text); font-size: var(--fs-body); }
 .end-tip.second { color: var(--muted); margin-top: -4px; }
-.end-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 10px 0 4px; }
-.end-tile { display: flex; flex-direction: column; padding: 10px 14px; border-radius: var(--radius-m); background: var(--subtle); border: 1px solid var(--line); }
+.end-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-2); margin: var(--space-2) 0 var(--space-1); }
+.end-tile { display: flex; flex-direction: column; padding: var(--space-2) var(--space-4); border-radius: var(--radius-m); background: var(--subtle); border: 1px solid var(--line); }
 .end-tile b { font-size: var(--fs-title); font-variant-numeric: tabular-nums; color: var(--gold); }
 .end-tile span { font-size: var(--fs-body); color: var(--muted); }
 .end-tile span.sub { font-size: var(--fs-label); font-weight: 600; color: var(--text); }
 .end-tile.none b, .end-tile.none span.sub { color: var(--muted); }
-.end-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-.panel.end h3 { margin: 12px 0 6px; font-size: var(--fs-label); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.end-row { display: grid; grid-template-columns: 28px 76px 1fr auto; align-items: center; gap: 10px; padding: 3px 0; font-size: var(--fs-body); }
+.end-cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); }
+.panel.end h3 { margin: var(--space-3) 0 var(--space-2); font-size: var(--fs-label); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.end-row { display: grid; grid-template-columns: 28px 76px 1fr auto; align-items: center; gap: var(--space-2); padding: var(--space-1) 0; font-size: var(--fs-body); }
 .end-row .name { white-space: nowrap; }
 .end-row b { font-variant-numeric: tabular-nums; text-align: right; min-width: 96px; }
 .bar { height: 10px; border-radius: var(--radius-s); background: var(--subtle); overflow: hidden; }
 .bar i { display: block; height: 100%; border-radius: var(--radius-s); background: var(--brass); }
-.end-best { font-size: var(--fs-body); color: var(--muted); margin: 8px 0 0; }
+.end-best { font-size: var(--fs-body); color: var(--muted); margin: var(--space-2) 0 0; }
 .end-best b { color: var(--text); }
-.stack { display: flex; height: 12px; border-radius: var(--radius-s); overflow: hidden; background: var(--subtle); gap: 2px; }
+.stack { display: flex; height: 12px; border-radius: var(--radius-s); overflow: hidden; background: var(--subtle); gap: var(--space-1); }
 .stack i, .legend i { display: block; height: 100%; }
-.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0 6px; font-size: var(--fs-body); color: var(--muted); }
-.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-2) 0 var(--space-2); font-size: var(--fs-body); color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: var(--space-2); }
 .legend b { color: var(--text); font-variant-numeric: tabular-nums; }
 .legend i { width: 10px; height: 10px; border-radius: var(--radius-s); }
 .industry { background: var(--copper); }
 .towers { background: var(--brass); }
 .network { background: var(--good); }
-.goods { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: var(--fs-body); }
-.goods span { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.goods { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); font-size: var(--fs-body); }
+.goods span { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--muted); }
 .goods b { color: var(--text); font-variant-numeric: tabular-nums; }
 .goods i { width: 10px; height: 10px; border-radius: var(--radius-round); box-shadow: 0 0 0 1px var(--line); }
 .end-chart { display: block; max-width: 100%; }
-.end-buttons { display: flex; gap: 12px; margin-top: 14px; }
+.end-buttons { display: flex; gap: var(--space-3); margin-top: var(--space-4); }
 /* QA 2026-11-30: the buttons of the end screen stay at the bottom edge, the statistics scroll behind them. */
 .panel.end .end-buttons {
-  position: sticky; bottom: -22px; z-index: 1; margin: 14px 0 -22px; padding: 12px 0 22px;
+  position: sticky; bottom: calc(-1 * var(--space-5)); z-index: 1; margin: var(--space-4) 0 calc(-1 * var(--space-5)); padding: var(--space-3) 0 var(--space-5);
   background: var(--panel); box-shadow: 0 -12px 14px -6px var(--panel);
 }
 /* Clean-Pass (Art 2026-12-03): every end button one line and the same height; the main button is wider. */
-.end-buttons .btn { flex: 1 0 auto; height: 56px; white-space: nowrap; font-size: var(--fs-headline); padding: 0 18px; } /* POLISH 4 (QA 07.12.): never narrower than its text */
+.end-buttons .btn { flex: 1 0 auto; height: 56px; white-space: nowrap; font-size: var(--fs-headline); padding: 0 var(--space-4); } /* POLISH 4 (QA 07.12.): never narrower than its text */
 .end-buttons .btn.primary { flex: 1.6; }
-.end-buttons .btn.next-map { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: 0 18px 0 8px; }
+.end-buttons .btn.next-map { flex: 0 0 auto; display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-4) 0 var(--space-2); }
 .next-map .next-pic { flex: none; border-radius: var(--radius-s); }
 .btn.primary { border-color: var(--brass); color: var(--gold); background: linear-gradient(var(--brass-tint), var(--brass-tint)), var(--panel-solid); }
 
@@ -1039,17 +1039,17 @@ textarea {
 .panel.maps { width: min(980px, 96vw); max-height: 96vh; }
 .maps .map-card {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr;
-  column-gap: 14px; row-gap: 2px; padding: 6px 12px 6px 6px; align-items: start;
+  column-gap: var(--space-4); row-gap: var(--space-1); padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2); align-items: start;
 }
 .maps .map-card .pic-box { grid-column: 1; grid-row: 1 / 4; align-self: center; position: relative; display: block; line-height: 0; }
 .maps .map-card .map-pic { width: auto; border-radius: var(--radius-s); }
-.maps .card-title { grid-column: 2; grid-row: 1; display: flex; align-items: baseline; gap: 10px; }
+.maps .card-title { grid-column: 2; grid-row: 1; display: flex; align-items: baseline; gap: var(--space-2); }
 .maps .map-card.locked .card-title b { color: var(--muted); }
 .maps .map-card .blurb { grid-column: 2 / 4; grid-row: 2; font-size: var(--fs-body); line-height: 1.3; -webkit-line-clamp: 2; }
 /* Clean-Pass (Art 2026-12-03): one row of star chips at the top right, the record below it. */
 .maps .map-card .card-chal { grid-column: 3; grid-row: 1; justify-self: end; }
 /* POLISH 4 (QA 05.–06.12.): the points line under the map text (not alone at the right); the record grey, 13 px. */
-.maps .map-card .rec { grid-column: 2 / 4; grid-row: 3; justify-self: start; align-self: end; display: flex; flex-wrap: wrap; column-gap: 12px; }
+.maps .map-card .rec { grid-column: 2 / 4; grid-row: 3; justify-self: start; align-self: end; display: flex; flex-wrap: wrap; column-gap: var(--space-3); }
 .maps .map-card .rec-best { font-size: var(--fs-label); color: var(--muted); }
 /* Art 2026-12-01: locked, open and won differ at one glance – locked: pale grey plan with a lock,
    won: tick on the plan, every card shows its 3 star places (outline = free, brass = earned). */
@@ -1059,15 +1059,15 @@ textarea {
   background: var(--lock-disc); color: var(--steam); font-size: var(--fs-body); box-shadow: 0 0 0 1px var(--line); }
 .pic-badge.won { display: flex; right: -5px; top: -5px; width: 22px; height: 22px;
   background: var(--brass); color: var(--ink); font-size: var(--fs-body); font-weight: 700; box-shadow: 0 0 0 2px var(--panel); }
-.lock-ico { display: inline-flex; vertical-align: -2px; margin-right: 5px; }
+.lock-ico { display: inline-flex; vertical-align: -2px; margin-right: var(--space-1); }
 .pic-badge .lock-ico { margin: 0; }
 .maps .map-card.locked .rec { color: var(--muted); }
 /* SLC-022 Scheibe 2 (Feldzug-Karte): the campaign as a net – three chapter fields on a canvas (campaignview.js), the
    maps as ring buttons over it (56 px tap area, name and stars below), the chapter name at the top left of its field.
    Picked: brass ring with a soft glow. Locked: name grey, lock on the ring. The picked map's card follows below. */
-.camp-net { position: relative; margin: 6px 0 8px; border: 1px solid var(--line); border-radius: var(--radius-m); overflow: hidden; }
+.camp-net { position: relative; margin: var(--space-2) 0 var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-m); overflow: hidden; }
 .camp-net .net-canvas { position: absolute; left: 0; top: 0; display: block; }
-.net-ch { position: absolute; top: 0; display: flex; flex-direction: column; gap: 1px; padding: 8px 14px; pointer-events: none; }
+.net-ch { position: absolute; top: 0; display: flex; flex-direction: column; gap: 0; padding: var(--space-2) var(--space-4); pointer-events: none; }
 .net-ch .ch-no { font-size: var(--fs-micro); font-weight: 700; letter-spacing: .08em; color: var(--brass); }
 .net-ch .ch-name { font-size: var(--fs-body); font-weight: 700; color: var(--steam); line-height: 1.15; }
 .net-ch .ch-line { font-size: var(--fs-micro); color: color-mix(in srgb, var(--steam) 72%, transparent); }
@@ -1096,25 +1096,25 @@ textarea {
 .net-supply.chosen { border-style: solid; opacity: 1; box-shadow: 0 0 0 3px color-mix(in srgb, var(--kit) 30%, transparent), 0 0 14px color-mix(in srgb, var(--kit) 45%, transparent); }
 .net-supply:active { transform: scale(.94); }
 .net-supply .ns-more {
-  position: absolute; right: -6px; bottom: -4px; min-width: 18px; padding: 0 4px; border-radius: var(--radius-m); font-size: var(--fs-micro);
+  position: absolute; right: -6px; bottom: -4px; min-width: 18px; padding: 0 var(--space-1); border-radius: var(--radius-m); font-size: var(--fs-micro);
   font-weight: 700; line-height: 18px; background: var(--kit); color: var(--ink);
 }
-.map-detail { margin: 0 0 8px; }
+.map-detail { margin: 0 0 var(--space-2); }
 .map-detail .map-card { width: 100%; }
 /* QA 2026-12-01: difficulty text and the „Spielstand“ warning in one line, so 5 cards fit at 1180 × 820. */
-.maps-foot .diff-line { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.maps-foot .diff-line .diff-blurb { margin-top: 6px; }
-.maps-foot .diff-line .warn-line { margin: 6px 0 0; flex: none; white-space: nowrap; }
-.panel.maps h2 { margin-bottom: 2px; }
-.panel.maps > p.muted { margin: 2px 0 0; }
-.maps .diff-row { margin-top: 6px; }
+.maps-foot .diff-line { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.maps-foot .diff-line .diff-blurb { margin-top: var(--space-2); }
+.maps-foot .diff-line .warn-line { margin: var(--space-2) 0 0; flex: none; white-space: nowrap; }
+.panel.maps h2 { margin-bottom: var(--space-1); }
+.panel.maps > p.muted { margin: var(--space-1) 0 0; }
+.maps .diff-row { margin-top: var(--space-2); }
 .maps-foot {
-  position: sticky; bottom: -22px; z-index: 1; margin: 0 0 -22px; padding: 4px 0 22px;
+  position: sticky; bottom: calc(-1 * var(--space-5)); z-index: 1; margin: 0 0 calc(-1 * var(--space-5)); padding: var(--space-1) 0 var(--space-5);
   background: var(--panel-solid); box-shadow: 0 -12px 14px -6px var(--panel-solid); /* H1: cards scroll under it */
 }
-.maps-foot .end-buttons { margin-top: 8px; }
+.maps-foot .end-buttons { margin-top: var(--space-2); }
 .map-card {
-  display: flex; flex-direction: column; gap: 6px; padding: 10px; text-align: left; font: inherit; color: var(--text);
+  display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-2); text-align: left; font: inherit; color: var(--text);
   background: var(--subtle); border: 2px solid var(--line); border-radius: var(--radius-m); min-height: 44px;
   transition: border-color .15s ease-out, background .15s ease-out;
 }
@@ -1126,14 +1126,14 @@ textarea {
 .map-card .blurb { font-size: var(--fs-body); color: var(--muted); line-height: 1.35; }
 .map-card .rec { font-size: var(--fs-body); color: var(--gold); font-variant-numeric: tabular-nums; }
 .warn-line { color: var(--warn); font-size: var(--fs-body); }
-.diff-row { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
+.diff-row { display: flex; align-items: center; gap: var(--space-4); margin-top: var(--space-2); }
 .diff-row .ctl-label { margin-top: 0; white-space: nowrap; }
-.seg.diff { flex: 1; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 0; }
+.seg.diff { flex: 1; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); margin-top: 0; }
 .seg.diff .seg-btn { font-size: var(--fs-body); }
 /* Motivation: stars per difficulty in the campaign („Normal ★ 4/15“), brass when all are earned. */
-.seg-btn .seg-stars { margin-left: 8px; font-size: var(--fs-body); font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+.seg-btn .seg-stars { margin-left: var(--space-2); font-size: var(--fs-body); font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
 .seg-btn .seg-stars.full { color: var(--brass); }
-.diff-blurb { font-size: var(--fs-body); color: var(--muted); margin: 8px 0 0; min-height: 1.4em; }
+.diff-blurb { font-size: var(--fs-body); color: var(--muted); margin: var(--space-2) 0 0; min-height: 1.4em; }
 
 /* --- Main menu (SL-020): full-screen layer above the HUD, below modals --- */
 .title {
@@ -1144,16 +1144,16 @@ textarea {
 }
 .title.hidden { display: none; }
 .title-col {
-  width: min(460px, 46vw); display: flex; flex-direction: column; justify-content: center; gap: 10px;
-  padding: calc(var(--safe-t) + 24px) 28px calc(var(--safe-b) + 24px) calc(var(--safe-l) + 40px);
+  width: min(460px, 46vw); display: flex; flex-direction: column; justify-content: center; gap: var(--space-2);
+  padding: calc(var(--safe-t) + var(--space-5)) var(--space-6) calc(var(--safe-b) + var(--space-5)) calc(var(--safe-l) + var(--space-6));
 }
-.title-head { display: flex; align-items: center; gap: 18px; margin-bottom: 10px; }
+.title-head { display: flex; align-items: center; gap: var(--space-4); margin-bottom: var(--space-2); }
 .title-emblem, .title-mark { width: 120px; height: 120px; flex: none; }
 .title h1 { margin: 0; font-size: var(--fs-display); font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; }
-.title-tag { margin: 6px 0 0; color: var(--brass); font-size: var(--fs-body); }
+.title-tag { margin: var(--space-2) 0 0; color: var(--brass); font-size: var(--fs-body); }
 .title-btn {
-  display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px;
-  min-height: 64px; padding: 8px 18px; text-align: left;
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--space-1);
+  min-height: 64px; padding: var(--space-2) var(--space-4); text-align: left;
   border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--panel); color: var(--text);
   font: 600 var(--fs-headline) var(--font); touch-action: manipulation;
 }
@@ -1164,24 +1164,24 @@ textarea {
 /* Clean-Pass 2026-12-03: one build for every menu button. */
 .title-btn .title-star { font-style: normal; color: var(--gold); }
 /* Clean-Pass 2026-12-03: settings – label left, An | Aus right; the save code under its own small head. */
-.set-row { display: grid; grid-template-columns: 1fr 200px; align-items: center; gap: 14px; margin-top: 12px; }
+.set-row { display: grid; grid-template-columns: 1fr 200px; align-items: center; gap: var(--space-4); margin-top: var(--space-3); }
 .set-row .ctl-label { margin-top: 0; }
 .set-row .seg.two { margin-top: 0; }
-.set-head { margin: 18px 0 0; }
-.btn.wide.set-back { margin-top: 18px; }
+.set-head { margin: var(--space-4) 0 0; }
+.btn.wide.set-back { margin-top: var(--space-4); }
 /* POLISH 4 (QA 03.12.): the finished match as one small text line under the main button (tap ≥ 44 px). */
 .title-last {
-  min-height: 44px; margin-top: -6px; padding: 0 18px; border: 0; background: none; text-align: left;
+  min-height: 44px; margin-top: -6px; padding: 0 var(--space-4); border: 0; background: none; text-align: left;
   color: var(--muted); font: 400 var(--fs-body) var(--font); font-variant-numeric: tabular-nums; touch-action: manipulation;
   line-height: 1.3; /* a long map name wraps into a second line, never cut */
 }
 .title-last b { font-weight: 600; color: var(--text); }
 .title-last:active { opacity: .7; }
-.title-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
-.title-ver { margin: 4px 0 0; color: var(--muted); font-size: var(--fs-label); }
+.title-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin-top: var(--space-1); }
+.title-ver { margin: var(--space-1) 0 0; color: var(--muted); font-size: var(--fs-label); }
 
 /* Stars (campaign, SL-020): filled = gold, open = muted; the count is also in the aria label/text. */
-.stars { display: inline-flex; gap: 2px; letter-spacing: 0; }
+.stars { display: inline-flex; gap: var(--space-1); letter-spacing: 0; }
 .stars i { font-style: normal; color: var(--muted); opacity: .4; }
 .stars i.on { opacity: 1; }
 .stars i.on { color: var(--gold); }
@@ -1197,18 +1197,18 @@ textarea {
 .tech-btn.absent { display: none; }
 .unlock-card {
   position: absolute; left: calc(var(--safe-l) + 12px); bottom: calc(var(--safe-b) + 112px); width: 340px;
-  padding: 14px 16px; border-radius: var(--radius-l); background: var(--panel); border: 2px solid var(--brass);
-  color: var(--text); font-size: var(--fs-body); line-height: 1.35; display: flex; flex-direction: column; gap: 8px;
+  padding: var(--space-4) var(--space-4); border-radius: var(--radius-l); background: var(--panel); border: 2px solid var(--brass);
+  color: var(--text); font-size: var(--fs-body); line-height: 1.35; display: flex; flex-direction: column; gap: var(--space-2);
   animation: unlock-in 0.45s ease-out, unlock-ring 1.2s ease-out 0.2s 2;
 }
 .unlock-card.hidden { display: none; }
 .unlock-card p { margin: 0; }
-.unlock-card .unlock-head { display: flex; align-items: center; gap: 10px; font-size: var(--fs-headline); color: var(--brass); }
+.unlock-card .unlock-head { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-headline); color: var(--brass); }
 .unlock-card .unlock-tip { color: var(--muted); }
 .unlock-card .unlock-tip b { color: var(--text); }
 .unlock-card .unlock-first { color: var(--research); font-weight: 700; } /* QA 07.12.: what the card waits for */
 .unlock-card .btn { min-height: 48px; } /* QA 2026-12-03: ≥ 44 px even while the card scales in */
-.unlock-card .unlock-foot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.unlock-card .unlock-foot { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); }
 .unlock-fx { animation: unlock-ring 0.85s ease-out 3; }
 @keyframes unlock-in { from { opacity: 0; transform: translateY(14px) scale(0.96); } }
 @keyframes unlock-ring {
@@ -1218,26 +1218,26 @@ textarea {
 
 /* SL-024: wave report after each wave (top left, tap closes it). */
 .wave-report { position: absolute; left: calc(var(--safe-l) + 12px); top: calc(var(--safe-t) + 74px); width: 300px; z-index: 12;
-  padding: 12px 12px 10px; border-radius: var(--radius-l); background: var(--panel); border: 1px solid var(--line); color: var(--text);
-  display: flex; flex-direction: column; gap: 8px; font-size: var(--fs-body); animation: unlock-in 0.35s ease-out; }
+  padding: var(--space-3) var(--space-3) var(--space-2); border-radius: var(--radius-l); background: var(--panel); border: 1px solid var(--line); color: var(--text);
+  display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--fs-body); animation: unlock-in 0.35s ease-out; }
 .wave-report.hidden { display: none; }
 .report-chip { position: absolute; left: calc(var(--safe-l) + 12px); top: calc(var(--safe-t) + 74px); z-index: 6;
-  display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: var(--radius-m);
+  display: flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-4); border-radius: var(--radius-m);
   background: var(--panel); border: 1px solid var(--line); color: var(--muted); font-size: var(--fs-body); }
 .report-chip.hidden { display: none; }
 /* Clean-Pass 2026-12-03 (QA): the report starts folded – the chip carries its head line (red: lives lost, green: streak). */
 .report-chip { animation: unlock-in 0.35s ease-out; color: var(--text); font-weight: 600; }
 .report-chip.bad { color: var(--danger); border-color: var(--danger); }
 .report-chip.good { color: var(--good); }
-.rp-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 10px; font-size: var(--fs-headline); }
+.rp-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-1) var(--space-2); font-size: var(--fs-headline); }
 .rp-head b { color: var(--brass); }
 .rp-head span { font-size: var(--fs-label); }
 /* Spielgefühl: streak of waves without a lost life (green chip, no animation – calm like the rest of the report). */
-.rp-head .rp-starlost { color: var(--danger); font-weight: 700; padding: 2px 8px; border: 1px solid var(--danger); border-radius: var(--radius-m); }
-.rp-head .rp-streak { color: var(--good); font-weight: 700; padding: 2px 8px; border: 1px solid var(--good); border-radius: var(--radius-m); }
-.rp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.rp-cell { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 6px; align-items: center;
-  padding: 6px 8px; border-radius: var(--radius-m); background: var(--subtle); }
+.rp-head .rp-starlost { color: var(--danger); font-weight: 700; padding: var(--space-1) var(--space-2); border: 1px solid var(--danger); border-radius: var(--radius-m); }
+.rp-head .rp-streak { color: var(--good); font-weight: 700; padding: var(--space-1) var(--space-2); border: 1px solid var(--good); border-radius: var(--radius-m); }
+.rp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.rp-cell { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: var(--space-2); align-items: center;
+  padding: var(--space-2) var(--space-2); border-radius: var(--radius-m); background: var(--subtle); }
 .rp-cell > :first-child { grid-row: span 2; }
 .rp-cell span { font-size: var(--fs-micro); color: var(--muted); }
 .rp-cell b { font-size: var(--fs-headline); font-variant-numeric: tabular-nums; }
@@ -1246,33 +1246,33 @@ textarea {
 .res-dot { display: inline-block; width: 14px; height: 14px; border-radius: var(--radius-round); }
 .res-dot.gold { background: var(--gold); box-shadow: inset 0 0 0 3px var(--gold-ring); }
 .res-dot.lives { background: var(--danger); border-radius: var(--radius-s) var(--radius-round) var(--radius-round) var(--radius-round); transform: rotate(45deg) scale(.85); }
-.rp-top { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.rp-top { display: flex; align-items: center; gap: var(--space-2); color: var(--muted); }
 .rp-top b { color: var(--text); }
-.rp-chart-box { display: flex; flex-direction: column; gap: 3px; }
+.rp-chart-box { display: flex; flex-direction: column; gap: var(--space-1); }
 .rp-tip { font-size: var(--fs-label); color: var(--warn); line-height: 1.3; }
 .rp-tip.idle { color: var(--idle); font-weight: 600; }
 /* Spielgefühl: the bottleneck tip with a button to the tower (≥ 44 px tap target). */
-.rp-tip.rp-dry { display: flex; align-items: center; gap: 10px; }
+.rp-tip.rp-dry { display: flex; align-items: center; gap: var(--space-2); }
 .rp-tip.rp-dry span { flex: 1; }
 .rp-go {
-  flex: none; min-height: 44px; padding: 0 14px; border: 1px solid var(--warn); border-radius: var(--radius-m);
+  flex: none; min-height: 44px; padding: 0 var(--space-4); border: 1px solid var(--warn); border-radius: var(--radius-m);
   background: transparent; color: var(--warn); font: 600 var(--fs-body) var(--font); touch-action: manipulation;
 }
 .rp-go:active { transform: scale(.97); }
 .res.gold.idle b { color: var(--idle); }
-.end-idle { display: flex; align-items: center; gap: 10px; margin: 8px 0 0; font-size: var(--fs-body); font-weight: 600; color: var(--idle); }
+.end-idle { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-2) 0 0; font-size: var(--fs-body); font-weight: 600; color: var(--idle); }
 
 /* Stars: ★ victory · ★ lives · ★ map challenge (FEEDBACK Gesellschafter 2026-11-30). */
 .goal-stars i.ch { position: relative; }
 .goal-stars i.ch::after { content: ''; position: absolute; inset: 1px -1px 0; border: 1.5px solid var(--brass); border-radius: var(--radius-round); opacity: .7; }
 .goal-stars i.ch.x { color: var(--danger); opacity: .55; text-decoration: line-through; }
 .goal-stars i.ch.x::after { border-color: var(--danger); }
-.star-list { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
-.star-row { display: flex; align-items: center; gap: 8px; font-size: var(--fs-body); color: var(--muted); }
+.star-list { display: flex; flex-direction: column; gap: var(--space-1); margin: var(--space-2) 0; }
+.star-row { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-body); color: var(--muted); }
 .star-row i { font-style: normal; font-size: var(--fs-title); color: var(--muted); opacity: .4; width: 22px; text-align: center; }
 .star-row.on, .star-row.kept { color: var(--text); }
 /* Goal card block (active modifiers). */
-.cmd-match { display: flex; flex-direction: column; gap: 5px; margin: 8px 0 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.cmd-match { display: flex; flex-direction: column; gap: var(--space-1); margin: var(--space-2) 0 var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--line); }
 .cmd-match > b { font-size: var(--fs-body); }
 /* QA 2026-12-02: with a long list the card stays on screen; only the list scrolls */
 .unlock-card:has(.cmd-match) { width: 380px; max-height: calc(100dvh - var(--safe-t) - var(--safe-b) - 124px); }
@@ -1280,39 +1280,39 @@ textarea {
 .star-row.on i { color: var(--gold); opacity: 1; }
 .star-row.kept i { color: var(--gold); opacity: .6; }
 .star-row.bad, .star-row.bad i { color: var(--danger); opacity: 1; }
-.star-new { font-size: var(--fs-micro); font-weight: 700; color: var(--ink); background: var(--gold); border-radius: var(--radius-s); padding: 1px 6px; letter-spacing: .03em; }
-.card-chal { display: flex; flex-wrap: wrap; gap: 6px; font-size: var(--fs-label); line-height: 1.25; color: var(--muted); }
-.star-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 7px; border-radius: var(--radius-round); border: 1px solid var(--line); white-space: nowrap; font-weight: 600; }
+.star-new { font-size: var(--fs-micro); font-weight: 700; color: var(--ink); background: var(--gold); border-radius: var(--radius-s); padding: 0 var(--space-2); letter-spacing: .03em; }
+.card-chal { display: flex; flex-wrap: wrap; gap: var(--space-2); font-size: var(--fs-label); line-height: 1.25; color: var(--muted); }
+.star-chip { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-2) var(--space-1) var(--space-2); border-radius: var(--radius-round); border: 1px solid var(--line); white-space: nowrap; font-weight: 600; }
 .star-chip i { font-style: normal; }
 /* Clean-Pass (CEO 03.12.): star count of a campaign card – brass = won, outline = open (order as in the head). */
-.card-stars { display: inline-flex; align-items: center; gap: 2px; font-size: var(--fs-headline); line-height: 1; color: var(--muted); }
+.card-stars { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--fs-headline); line-height: 1; color: var(--muted); }
 .card-stars i { font-style: normal; opacity: .45; }
 .card-stars i.on { color: var(--gold); opacity: 1; }
 /* QA 07.12.: stars won on another level – faint, with „auf Leicht“ behind them */
 .card-stars.other i.on { opacity: .6; }
-.card-stars .star-level { font-size: var(--fs-micro); margin-left: 6px; color: var(--muted); white-space: nowrap; }
+.card-stars .star-level { font-size: var(--fs-micro); margin-left: var(--space-2); color: var(--muted); white-space: nowrap; }
 .star-chip.on { border-color: var(--brass); background: var(--brass-tint); color: var(--gold); }
 /* QA 2026-11-30: locked maps show their star goals too (grey), so the next challenge is known before. */
 .map-card.locked .card-chal { opacity: .8; }
 
 /* SL-024 part 2: reason of the defeat with a button to the spot on the map. */
-.end-breach { display: flex; align-items: center; gap: 14px; padding: 10px 14px; margin: 8px 0 4px; border: 1.5px solid var(--danger); border-radius: var(--radius-m); }
+.end-breach { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-2) var(--space-4); margin: var(--space-2) 0 var(--space-1); border: 1.5px solid var(--danger); border-radius: var(--radius-m); }
 .end-breach > div { flex: 1; }
 .end-breach b { color: var(--danger); font-size: var(--fs-body); }
-.end-breach p { margin: 2px 0 0; font-size: var(--fs-body); color: var(--text); }
+.end-breach p { margin: var(--space-1) 0 0; font-size: var(--fs-body); color: var(--text); }
 .end-breach .btn { min-height: 44px; flex-shrink: 0; }
 /* Tower panel fits at 1180×820 without scrolling (QA 2026-11-30): tighter gaps inside the info panel only. */
-.info { padding: 12px 14px; }
-.info .ctl-label { margin-top: 6px; }
-.info .path .btn.wide { margin-top: 4px; }
-.info .tree { margin-top: 4px; }
-.info .stats { margin: 4px 0 0; }
+.info { padding: var(--space-3) var(--space-4); }
+.info .ctl-label { margin-top: var(--space-2); }
+.info .path .btn.wide { margin-top: var(--space-1); }
+.info .tree { margin-top: var(--space-1); }
+.info .stats { margin: var(--space-1) 0 0; }
 /* QA 2026-12-02: every tier of the tower panel fits at 1180×820 (head, rows, tree a little tighter). */
-.info .info-head { margin-bottom: 3px; }
-.info .line { padding: 1px 0; }
-.info .line.use { padding: 0 0 3px 21px; }
-.info .paths { margin-top: 2px; }
-.info .path .tree { margin-top: 2px; }
+.info .info-head { margin-bottom: var(--space-1); }
+.info .line { padding: 0 0; }
+.info .line.use { padding: 0 0 var(--space-1) var(--space-5); }
+.info .paths { margin-top: var(--space-1); }
+.info .path .tree { margin-top: var(--space-1); }
 .info.more::after { bottom: -12px; margin-bottom: -12px; }
 /* v0.49.0 Spielgefühl: the lives star at risk glows orange; a lost lives star falls once. */
 .goal-stars i.life { display: inline-block; }
@@ -1323,14 +1323,14 @@ textarea {
 .star-row.warn, .star-row.warn i { color: var(--warn); }
 @media (prefers-reduced-motion: reduce) { .goal-stars i.life.risk, .goal-stars i.life.drop { animation: none; } }
 /* QA 2026-12-01: ammo balance in the build hint – made vs. needed in a fight. */
-.tool-bal { margin: 6px auto 2px; width: 340px; }
+.tool-bal { margin: var(--space-2) auto var(--space-1); width: 340px; }
 .tool-bal.hidden { display: none; }
-.tool-bal .bal-head { display: flex; align-items: center; gap: 6px; font-size: var(--fs-label); margin-bottom: 4px; white-space: nowrap; }
+.tool-bal .bal-head { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-label); margin-bottom: var(--space-1); white-space: nowrap; }
 .tool-bal .bal-head em { margin-left: auto; font-style: normal; font-weight: 600; color: var(--good); }
 .tool-bal.short .bal-head em { color: var(--danger); }
 .tool-bal .bal-head .pm { font-style: normal; }
 .tool-bal .bal-head small { color: var(--muted); font-size: var(--fs-micro); }
-.tool-bal .bal-row { display: grid; grid-template-columns: 112px 1fr 76px; align-items: center; gap: 8px; font-size: var(--fs-label); margin-top: 3px; }
+.tool-bal .bal-row { display: grid; grid-template-columns: 112px 1fr 76px; align-items: center; gap: var(--space-2); font-size: var(--fs-label); margin-top: var(--space-1); }
 .tool-bal .bal-label { color: var(--muted); text-align: left; }
 .tool-bal .bal-row b { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
 .tool-bal .bal-track { position: relative; height: 8px; border-radius: var(--radius-s); background: var(--line); overflow: hidden; }
@@ -1340,46 +1340,46 @@ textarea {
 .tool-bal .bal-track i.add { opacity: .5; border-radius: 0 var(--radius-s) var(--radius-s) 0; }
 .tool-bal.short .need i { background: var(--danger); }
 /* Kettenplan mit einem Tipp (07.12.): the missing chain as icons, the price and one button (ghosts on the map). */
-.tool-plan { margin: 6px auto 2px; width: 340px; border-top: 1px solid var(--line); padding-top: 6px; }
+.tool-plan { margin: var(--space-2) auto var(--space-1); width: 340px; border-top: 1px solid var(--line); padding-top: var(--space-2); }
 .tool-plan.hidden { display: none; }
-.tool-info .tool-plan span.plan-head { display: flex; align-items: center; gap: 6px; font-size: var(--fs-label); color: var(--text); margin: 0; }
-.tool-info .tool-plan span.plan-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; color: var(--text); }
-.tool-info .tool-plan span.plan-icons { display: flex; gap: 7px; margin: 0; }
+.tool-info .tool-plan span.plan-head { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-label); color: var(--text); margin: 0; }
+.tool-info .tool-plan span.plan-row { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-1); color: var(--text); }
+.tool-info .tool-plan span.plan-icons { display: flex; gap: var(--space-2); margin: 0; }
 .tool-plan .plan-icons i { position: relative; display: inline-flex; }
 .tool-plan .plan-icons small { position: absolute; right: -4px; bottom: -4px; font-size: var(--fs-micro); font-weight: 700; color: var(--text); }
 .tool-plan .plan-row b { font-size: var(--fs-label); white-space: nowrap; }
 .tool-info:has(.tool-plan:not(.hidden)) .bal-fix { display: none; } /* the plan names the whole chain with its depots */
-.tool-plan .plan-go { margin-left: auto; min-height: 44px; padding: 0 14px; pointer-events: auto; white-space: nowrap; }
+.tool-plan .plan-go { margin-left: auto; min-height: 44px; padding: 0 var(--space-4); pointer-events: auto; white-space: nowrap; }
 .tool-plan .plan-go.off { opacity: .55; }
-.tool-plan .plan-why { display: block; font-size: var(--fs-micro); color: var(--warn); margin-top: 3px; }
+.tool-plan .plan-why { display: block; font-size: var(--fs-micro); color: var(--warn); margin-top: var(--space-1); }
 /* QA 2026-12-01: grey while no tower needs this ammo; the fix line names what closes the gap. */
 .tool-bal.idle .bal-head em { color: var(--muted); font-weight: 500; }
 .tool-bal.tight .bal-head em { color: var(--warn); }
 .tool-bal.tight .need i { background: var(--warn); }
 .tool-bal.tight .bal-fix .bal-arrow { color: var(--warn); }
-.tool-bal .bal-note { margin-top: 4px; font-size: var(--fs-label); color: var(--muted); text-align: center; }
-.tool-bal .bal-fix { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px; margin-top: 6px; padding-top: 5px;
+.tool-bal .bal-note { margin-top: var(--space-1); font-size: var(--fs-label); color: var(--muted); text-align: center; }
+.tool-bal .bal-fix { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-1) var(--space-2); margin-top: var(--space-2); padding-top: var(--space-1);
   border-top: 1px solid var(--line); font-size: var(--fs-label); }
 .tool-bal .bal-fix .bal-arrow { color: var(--danger); font-weight: 700; }
-.tool-bal .bal-fix .bal-b { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
+.tool-bal .bal-fix .bal-b { display: inline-flex; align-items: center; gap: var(--space-1); font-weight: 600; }
 .tool-bal .bal-fix b { color: var(--good); font-variant-numeric: tabular-nums; }
 .tool-bal .bal-fix small { color: var(--muted); font-size: var(--fs-micro); }
 /* QA 2026-12-01: guide with chain rows and icon points; the ✕ stays visible while the panel scrolls. */
 .panel.help { width: min(680px, 94vw); position: relative; }
-.panel.help .help-x { position: sticky; top: 0; float: right; margin: -8px -8px 0 8px; z-index: 1; }
-.panel.help .help-h { margin: 14px 0 6px; font-size: var(--fs-label); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.chain-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); }
+.panel.help .help-x { position: sticky; top: 0; float: right; margin: -8px -8px 0 var(--space-2); z-index: 1; }
+.panel.help .help-h { margin: var(--space-4) 0 var(--space-2); font-size: var(--fs-label); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.chain-row { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) 0; border-top: 1px solid var(--line); }
 .chain-name { width: 64px; flex: none; display: flex; flex-direction: column; }
 .chain-name b { font-size: var(--fs-body); font-weight: 600; }
 .chain-name small { font-size: var(--fs-micro); color: var(--muted); }
-.chain-flow { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.chain-flow { display: flex; align-items: center; gap: var(--space-1); flex-wrap: wrap; }
 .chain-step { display: flex; flex-direction: column; align-items: center; min-width: 44px; }
-.chain-step .chain-icons { display: flex; gap: 2px; height: 30px; align-items: center; }
+.chain-step .chain-icons { display: flex; gap: var(--space-1); height: 30px; align-items: center; }
 .chain-step small { font-size: var(--fs-micro); color: var(--muted); white-space: nowrap; }
 .chain-step.good small { color: var(--brass); }
-.chain-arrow { color: var(--muted); font-size: var(--fs-headline); padding-bottom: 14px; }
-.help-points { list-style: none; margin: 4px 0; padding: 0; }
-.help-points li { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: var(--fs-body); }
+.chain-arrow { color: var(--muted); font-size: var(--fs-headline); padding-bottom: var(--space-4); }
+.help-points { list-style: none; margin: var(--space-1) 0; padding: 0; }
+.help-points li { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-2) 0; font-size: var(--fs-body); }
 .help-points li canvas { flex: none; }
 .help-stars { color: var(--muted); font-size: var(--fs-body); }
 
@@ -1390,13 +1390,13 @@ textarea {
 #ui.card-open > .preview { display: none; } /* Clean-Pass 2026-12-03 (QA): one card at a time – a stage card folds the preview */
 #ui.preview-folded > .preview { display: none; } /* UX-Pass U4: the preview is one line until a tap (or a ✗) opens it */
 /* The head folds it again: a 44 px tap band without growing the card (padding + negative margin). */
-.preview .fold { pointer-events: auto; cursor: pointer; touch-action: manipulation; padding-block: 13px; margin-block: -13px; }
+.preview .fold { pointer-events: auto; cursor: pointer; touch-action: manipulation; padding-block: var(--space-3); margin-block: -13px; }
 #ui.panel-open > .spot-gate { display: none; } /* QA 2026-12-01: the tutorial gate frame never lies on the building panel */
 #ui.has-mini > .info { max-height: calc(100vh - var(--safe-t) - var(--safe-b) - 226px); }
 .preview-mini {
   position: absolute; right: calc(var(--safe-r) + 14px); bottom: calc(var(--safe-b) + 104px); z-index: 5;
-  width: 344px; min-height: 44px; box-sizing: border-box; padding: 6px 12px; border-radius: var(--radius-m);
-  display: flex; align-items: center; gap: 10px; white-space: nowrap;
+  width: 344px; min-height: 44px; box-sizing: border-box; padding: var(--space-2) var(--space-3); border-radius: var(--radius-m);
+  display: flex; align-items: center; gap: var(--space-2); white-space: nowrap;
   background: var(--panel); border: 1px solid var(--line); color: var(--text);
   font: var(--fs-body) var(--font); touch-action: manipulation; animation: fadein .2s ease-out;
 }
@@ -1419,7 +1419,7 @@ textarea {
 /* Spielgefühl (v0.65.0): the supply line with empty towers is a button (the rest of the preview lets taps through). */
 .preview .chip.supply.go { pointer-events: auto; min-height: 44px; align-items: baseline; width: 100%; box-sizing: border-box;
   border: none; border-top: 1px solid var(--line); border-radius: 0; background: none; color: var(--text); font: inherit; text-align: left;
-  padding: 5px 0 0; touch-action: manipulation; cursor: pointer; }
+  padding: var(--space-1) 0 0; touch-action: manipulation; cursor: pointer; }
 /* Clean-Pass 2026-12-03 (Art, Eisenkessel W12): the head stays one line, „Zeigen ›“ right-aligned in the same line –
    built like the warning card. .sgo must not take the generic `.chip span { flex: 1 }` (it took half the row). */
 .preview .chip.supply.go b { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1428,14 +1428,14 @@ textarea {
 /* Ernte 07.12.: the change of the forecast after the last build („+5 ♥“) beside the head, for a few seconds. */
 /* the head gives up its growth while the badge stands beside it (one line: head, badge, „Zeigen ›“) */
 .preview .chip.supply.go b:has(+ .fjump) { flex: 0 1 auto; }
-.preview .chip.supply .fjump { flex: 0 0 auto; margin: 0 6px; font-style: normal; font-weight: 800; font-size: var(--fs-body); white-space: nowrap;
-  padding: 0 6px; border-radius: var(--radius-m); animation: fjump-in .35s ease-out; }
+.preview .chip.supply .fjump { flex: 0 0 auto; margin: 0 var(--space-2); font-style: normal; font-weight: 800; font-size: var(--fs-body); white-space: nowrap;
+  padding: 0 var(--space-2); border-radius: var(--radius-m); animation: fjump-in .35s ease-out; }
 .preview .chip.supply .fjump.up { color: var(--good); background: color-mix(in srgb, var(--good) 16%, transparent); }
 .preview .chip.supply .fjump.down { color: var(--danger); background: color-mix(in srgb, var(--danger) 16%, transparent); }
 .preview .chip.supply .fjump.info { color: var(--muted); font-weight: 700; background: color-mix(in srgb, var(--muted) 14%, transparent); }
 @keyframes fjump-in { from { transform: scale(1.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 /* QA-Spaß 06.12. (Frostsee): „Luft-Welle: ★ Flakwerk?“ – the ★ question right under the head, in brass. */
-.preview .chip.supply.go.steer { border-top: none; padding-top: 2px; }
+.preview .chip.supply.go.steer { border-top: none; padding-top: var(--space-1); }
 .preview .chip.supply.go.steer b { color: var(--brass); }
 .preview .chip.supply.go.steer small.steer-cost.warn { color: var(--warn); } /* QA 06.12.: the price of ★ */
 .build-btn.locked .blim { display: none; }
@@ -1446,14 +1446,14 @@ textarea {
 .chip.supply.low small.act { color: var(--danger); font-weight: 700; }
 /* QA 2026-12-02: upgrade card – chain balance like the build hint. Art 2026-12-02: only when the chain is short,
    one warning line (13 px) and the fix with its price (15 px). */
-.upchain { margin-top: 6px; padding: 4px 6px; border-radius: var(--radius-s); background: color-mix(in srgb, var(--warn) 12%, var(--panel)); font-size: var(--fs-label); line-height: 1.35; }
-.upchain .uc-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; color: var(--muted); }
-.upchain .uc-seg { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.upchain { margin-top: var(--space-2); padding: var(--space-1) var(--space-2); border-radius: var(--radius-s); background: color-mix(in srgb, var(--warn) 12%, var(--panel)); font-size: var(--fs-label); line-height: 1.35; }
+.upchain .uc-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); color: var(--muted); }
+.upchain .uc-seg { display: inline-flex; align-items: center; gap: var(--space-1); white-space: nowrap; }
 .upchain .uc-warn { font-style: normal; font-weight: 800; color: var(--warn); }
 .upchain .uc-row b { color: var(--text); font-variant-numeric: tabular-nums; }
 .upchain .uc-row b.to { color: var(--warn); }
-.upchain .uc-fix { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; margin-top: 2px; font-weight: 700; color: var(--warn); white-space: nowrap; }
-.upchain .uc-fix span { display: inline-flex; align-items: center; gap: 2px; font-variant-numeric: tabular-nums; }
+.upchain .uc-fix { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); margin-top: var(--space-1); font-weight: 700; color: var(--warn); white-space: nowrap; }
+.upchain .uc-fix span { display: inline-flex; align-items: center; gap: var(--space-1); font-variant-numeric: tabular-nums; }
 .upchain .uc-fix .uc-cost { margin-left: auto; color: var(--gold); font-size: var(--fs-body); }
 
 /* QA 2026-12-04: after the first victory on Leicht – the next level in numbers, one full line. */
@@ -1462,24 +1462,24 @@ textarea {
 /* Clean-Pass 2026-12-03: both upgrade paths share one grid (subgrid) – name, tree, button, headline, bar,
    extra row, chain warning and note stand at the same height in both columns. Empty slots keep the row. */
 .paths:not(.one) { grid-template-rows: repeat(8, auto); row-gap: 0; }
-.paths:not(.one) > .path { grid-row: span 8; display: grid; grid-template-rows: subgrid; row-gap: 3px; align-content: start; }
+.paths:not(.one) > .path { grid-row: span 8; display: grid; grid-template-rows: subgrid; row-gap: var(--space-1); align-content: start; }
 .paths:not(.one) > .path > .deltas { display: contents; }
-.paths:not(.one) .tree { margin-bottom: 2px; }
-.paths:not(.one) .dmain { margin-top: 4px; }
+.paths:not(.one) .tree { margin-bottom: var(--space-1); }
+.paths:not(.one) .dmain { margin-top: var(--space-1); }
 .paths.one .dslot { display: none; }
 .dslot { min-height: 0; }
 .tree .node { min-height: 26px; }
 /* Details toggle of the tower panel */
-.btn.pmore { width: 100%; min-height: 44px; margin: 4px 0 2px; padding: 4px 10px; font-size: var(--fs-body); font-weight: 600; color: var(--muted);
+.btn.pmore { width: 100%; min-height: 44px; margin: var(--space-1) 0 var(--space-1); padding: var(--space-1) var(--space-2); font-size: var(--fs-body); font-weight: 600; color: var(--muted);
   background: transparent; border-style: dashed; justify-content: center; }
-.pdetails { display: grid; gap: 2px; }
+.pdetails { display: grid; gap: var(--space-1); }
 .pdetails.hidden { display: none; }
 /* Clean-Pass 2026-12-03: the price of the chain fix always stands on its own line, in both columns the same. */
 .paths:not(.one) .upchain .uc-fix .uc-cost { flex-basis: 100%; text-align: right; }
 
 /* Clean-Pass 2026-12-03 (Art): depot and HQ – load as a bar with one word (frei, knapp, voll), upgrade card like a tower path. */
-.loadbar { display: grid; gap: 4px; margin: 0 0 6px; }
-.load-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; font-size: var(--fs-body); }
+.loadbar { display: grid; gap: var(--space-1); margin: 0 0 var(--space-2); }
+.load-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); font-size: var(--fs-body); }
 .load-top .lk { color: var(--muted); }
 .load-track { height: 8px; border-radius: var(--radius-s); background: var(--subtle); overflow: hidden; }
 .load-track i { display: block; height: 100%; border-radius: var(--radius-s); background: var(--good); transition: width 0.4s ease-out; }
@@ -1491,9 +1491,9 @@ textarea {
 
 /* Clean-Pass 2026-12-03 (Art, Fabrik-Panel): recipe as one picture row – [in] + [in] → [out], rate once under the arrow.
    Every slot has the same size, so factories with 1 or 2 inputs (or none) have the same height. */
-.frecipe { display: flex; align-items: center; gap: 6px; margin: 0; min-height: 44px; }
-.fslot { display: grid; gap: 5px; width: 76px; }
-.fslot-top { display: flex; align-items: center; gap: 6px; font-size: var(--fs-body); }
+.frecipe { display: flex; align-items: center; gap: var(--space-2); margin: 0; min-height: 44px; }
+.fslot { display: grid; gap: var(--space-1); width: 76px; }
+.fslot-top { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-body); }
 .fslot-top b { font-variant-numeric: tabular-nums; }
 .fslot[data-tone="bad"] .load-track { background: var(--danger); opacity: 0.85; }
 .fslot[data-tone="bad"] .fslot-top b { color: var(--danger); }
@@ -1507,22 +1507,22 @@ textarea {
 .load-tip.hidden { display: none; }
 /* Depot store (v0.238): brass bar, „8 / 12“ per ammo good with its icon, one grey sentence below. */
 .depot-store .load-track i { background: var(--brass); }
-.depot-store .store-rows { display: inline-flex; gap: 10px; }
-.depot-store .load-top b { display: inline-flex; align-items: center; gap: 4px; min-width: 0; color: var(--text); font-variant-numeric: tabular-nums; }
+.depot-store .store-rows { display: inline-flex; gap: var(--space-2); }
+.depot-store .load-top b { display: inline-flex; align-items: center; gap: var(--space-1); min-width: 0; color: var(--text); font-variant-numeric: tabular-nums; }
 .depot-store .load-tip { color: var(--muted); }
-.depot-store .store-btn { min-height: 44px; justify-self: start; padding: 0 14px; }
+.depot-store .store-btn { min-height: 44px; justify-self: start; padding: 0 var(--space-4); }
 .depot-store .store-btn.active { border-color: var(--brass); color: var(--brass); }
-.path.depot .deltas { display: grid; gap: 6px; }
+.path.depot .deltas { display: grid; gap: var(--space-2); }
 .path.depot .dval small { font-size: var(--fs-label); font-weight: 600; color: var(--muted); }
 .path.depot .dval b.same { color: var(--muted); }
 
 /* Pre-game challenge choices */
 .panel.modifiers { width: min(660px, 94vw); }
-.modifier-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.modifier-card { display: flex; align-items: center; gap: 10px; min-height: 72px; padding: 10px; text-align: left; color: var(--text); background: var(--field); border: 1px solid var(--line); border-radius: var(--radius-m); font: inherit; }
+.modifier-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.modifier-card { display: flex; align-items: center; gap: var(--space-2); min-height: 72px; padding: var(--space-2); text-align: left; color: var(--text); background: var(--field); border: 1px solid var(--line); border-radius: var(--radius-m); font: inherit; }
 .modifier-card.active { border-color: var(--brass); background: var(--brass-tint); }
 .modifier-icon { display: inline-flex; align-items: center; justify-content: center; flex: none; background: var(--brass-tint); border-radius: var(--radius-s); }
-.modifier-copy { display: grid; flex: 1; gap: 3px; }
+.modifier-copy { display: grid; flex: 1; gap: var(--space-1); }
 .modifier-copy span { color: var(--muted); font-size: var(--fs-body); }
 .modifier-copy .supply-what { color: var(--good); font-weight: 600; }
 .modifier-copy .supply-plan { color: var(--text); }
@@ -1534,39 +1534,39 @@ textarea {
 .modifier-copy .ms-plus { color: var(--good); font-weight: 600; }
 .modifier-copy .ms-minus { color: var(--danger); }
 /* SL-071: the effect on this match under each line (before → after), and the match numbers under the title */
-.modifier-copy .ms-now { color: var(--text); font-size: var(--fs-label); font-variant-numeric: tabular-nums; padding-left: 8px; }
-.ms-status { margin: -4px 0 6px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
+.modifier-copy .ms-now { color: var(--text); font-size: var(--fs-label); font-variant-numeric: tabular-nums; padding-left: var(--space-2); }
+.ms-status { margin: -4px 0 var(--space-2); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
 .modifier-total { font-weight: 600; }
-.thaw-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 8px; }
+.thaw-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); margin-bottom: var(--space-2); }
 /* Eisgang-Entscheidungskarte: two ways side by side, the head on top, numbers of the match below */
-.thaw-card { flex-direction: column; align-items: stretch; gap: 8px; }
+.thaw-card { flex-direction: column; align-items: stretch; gap: var(--space-2); }
 .thaw-card:disabled, .thaw-card.off { opacity: 0.55; }
 .thaw-card.armed { border-color: var(--danger); }
-.thaw-top { display: flex; align-items: center; gap: 10px; font-size: var(--fs-headline); }
+.thaw-top { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-headline); }
 .thaw-icon { width: 40px; height: 40px; }
-.modifier-copy .thaw-good { display: flex; align-items: center; gap: 6px; }
+.modifier-copy .thaw-good { display: flex; align-items: center; gap: var(--space-2); }
 .modifier-copy .thaw-good span { color: inherit; font-size: inherit; }
 .modifier-copy .thaw-good.bad, .modifier-copy .ms-now.bad, .modifier-copy .thaw-off, .modifier-card.armed .thaw-act { color: var(--danger); font-weight: 600; }
-.modifier-copy .thaw-act { margin-top: 4px; color: var(--brass); font-weight: 600; }
-.modifier-copy .thaw-lost { display: flex; flex-wrap: wrap; gap: 8px; }
+.modifier-copy .thaw-act { margin-top: var(--space-1); color: var(--brass); font-weight: 600; }
+.modifier-copy .thaw-lost { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 /* QA 06.12.: defence rows on the Eisgang card (towers fed or dry, fields, next wave). */
-.modifier-copy .thaw-def { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.modifier-copy .thaw-def { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
 .modifier-copy .thaw-def span:not(.thaw-b) { color: inherit; font-size: inherit; }
-.modifier-copy .thaw-b { display: inline-flex; align-items: center; gap: 3px; color: var(--text); }
+.modifier-copy .thaw-b { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--text); }
 @media (max-width: 600px) { .thaw-cards { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .modifier-list { grid-template-columns: 1fr; } }
 .modifier-choice { width: 100%; min-height: 44px; text-align: left; }
 /* SLC-022 Feldzug-Karte (probe): delivery and challenges side by side in the campaign footer. */
-.foot-choices { display: flex; gap: 8px; }
+.foot-choices { display: flex; gap: var(--space-2); }
 .foot-choices > .modifier-choice { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* POLISH 4 (Feldzug): next to the start a chip may take two lines („Lieferung: / Schmelzerei ›“) instead of „Schmel…“. */
 .camp-full .foot-choices > .modifier-choice {
-  white-space: normal; line-height: 1.2; padding-top: 4px; padding-bottom: 4px;
+  white-space: normal; line-height: 1.2; padding-top: var(--space-1); padding-bottom: var(--space-1);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere;
 }
-.hud-modifiers { display: inline-flex; align-items: center; gap: 2px; }
-.goal-modifiers { display: grid; gap: 2px; }
-.modifier-active-row { display: flex; align-items: center; gap: 10px; min-height: 48px; }
+.hud-modifiers { display: inline-flex; align-items: center; gap: var(--space-1); }
+.goal-modifiers { display: grid; gap: var(--space-1); }
+.modifier-active-row { display: flex; align-items: center; gap: var(--space-2); min-height: 48px; }
 
 
 /* Once a match ends, the map stays navigable and the statistics button remains available. */
@@ -1583,35 +1583,35 @@ textarea {
 }
 .camp-full .camp-head {
   flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 56px;
-  padding: var(--safe-t) calc(var(--safe-r) + 12px) 0 calc(var(--safe-l) + 8px); box-sizing: content-box;
+  padding: var(--safe-t) calc(var(--safe-r) + var(--space-3)) 0 calc(var(--safe-l) + var(--space-2)); box-sizing: content-box;
   background: var(--camp-bar); border-bottom: 1px solid var(--camp-edge);
 }
 .camp-full .camp-head h2 { margin: 0; font-size: var(--fs-title); font-weight: 700; color: var(--steam); }
 .camp-full .camp-title { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
 .camp-full .camp-ride { font-size: var(--fs-label); font-weight: 600; color: var(--brass); }
-.camp-full .camp-back { justify-self: start; min-height: 44px; border: 0; background: transparent; color: var(--steam); padding: 0 10px; }
+.camp-full .camp-back { justify-self: start; min-height: 44px; border: 0; background: transparent; color: var(--steam); padding: 0 var(--space-2); }
 .camp-full .camp-stars { justify-self: end; font-size: var(--fs-body); font-weight: 700; color: var(--brass); font-variant-numeric: tabular-nums; }
 .camp-full .camp-net { flex: 1 1 auto; min-height: 250px; margin: 0; border: 0; border-radius: 0; }
 .camp-full .camp-bar {
   flex: none; position: relative; z-index: 1; margin-top: -16px; max-height: 244px; box-sizing: border-box;
-  padding: 8px calc(var(--safe-r) + 16px) calc(var(--safe-b) + 8px) calc(var(--safe-l) + 16px);
+  padding: var(--space-2) calc(var(--safe-r) + var(--space-4)) calc(var(--safe-b) + var(--space-2)) calc(var(--safe-l) + var(--space-4));
   background: var(--camp-bar); border-top: 1px solid var(--camp-edge); border-radius: var(--radius-l) var(--radius-l) 0 0;
 }
 .camp-full .map-detail { margin: 0; }
-.camp-full .map-detail .map-card { min-height: 96px; padding: 3px 8px 3px 3px; border: 0; background: transparent; }
+.camp-full .map-detail .map-card { min-height: 96px; padding: var(--space-1) var(--space-2) var(--space-1) var(--space-1); border: 0; background: transparent; }
 .camp-full .map-detail .map-card.active { background: transparent; }
 .camp-full .map-card .map-pic { max-width: 150px; height: 90px; object-fit: contain; }
 .camp-full .card-title b { font-size: var(--fs-title); font-weight: 700; }
 .camp-full .map-card .blurb { -webkit-line-clamp: 2; font-size: var(--fs-body); }
-.camp-full .camp-row { display: flex; align-items: center; gap: 10px; height: 56px; }
-.camp-full .camp-row .seg.diff { flex: none; grid-template-columns: repeat(3, 140px); gap: 6px; }
+.camp-full .camp-row { display: flex; align-items: center; gap: var(--space-2); height: 56px; }
+.camp-full .camp-row .seg.diff { flex: none; grid-template-columns: repeat(3, 140px); gap: var(--space-2); }
 .camp-full .camp-row .seg.diff .seg-btn { font-size: var(--fs-body); }
-.camp-full .camp-row .seg-btn .seg-stars { margin-left: 6px; font-size: var(--fs-label); }
+.camp-full .camp-row .seg-btn .seg-stars { margin-left: var(--space-2); font-size: var(--fs-label); }
 .camp-full .camp-row .foot-choices { flex: 1 1 0; min-width: 0; }
 .camp-full .camp-row .btn.primary { flex: none; min-width: 300px; min-height: 48px; }
-.camp-full .diff-line { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.camp-full .diff-line .diff-blurb { margin: 2px 0 0; min-height: 0; font-size: var(--fs-label); }
-.camp-full .diff-line .warn-line { margin: 2px 0 0; font-size: var(--fs-label); white-space: nowrap; }
+.camp-full .diff-line { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.camp-full .diff-line .diff-blurb { margin: var(--space-1) 0 0; min-height: 0; font-size: var(--fs-label); }
+.camp-full .diff-line .warn-line { margin: var(--space-1) 0 0; font-size: var(--fs-label); white-space: nowrap; }
 
 /* ART H2.5 (Art 05.12.): the main menu stands on the title picture of the chapter – cover, 70 % 55 %, fades in in
    400 ms and moves slowly (scale 1.00 → 1.04 in 40 s and back); the menu column on a dark gradient to 58 %. Without
@@ -1629,36 +1629,36 @@ textarea {
   background: linear-gradient(90deg, var(--title-shade) 0%, var(--title-shade-mid) 32%, var(--title-shade-end) 58%);
 }
 .title > .title-col { position: relative; z-index: 1; }
-.title-btn.has-plan { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-content: center; padding-left: 10px; }
+.title-btn.has-plan { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); align-content: center; padding-left: var(--space-2); }
 .title-btn.has-plan > :not(.title-plan) { grid-column: 2; }
 .title-btn .title-plan { grid-row: 1 / 3; align-self: center; max-width: 72px; border-radius: var(--radius-s); }
 
 /* ART J1 „Die lange Schicht“ (endless): phase sign in the wave bar, the chip of a new shift, the line on the goal card. */
 .goal-shift { display: inline-flex; align-items: center; margin-left: -4px; }
 .goal-shift.hidden { display: none; }
-.shift-chip { position: absolute; left: 50%; top: 70px; transform: translate(-50%, -6px); display: inline-flex; align-items: center; gap: 6px;
-  padding: 6px 12px; border-radius: var(--radius-m); background: var(--panel); border: 1px solid var(--line); color: var(--text); font-size: var(--fs-label);
+.shift-chip { position: absolute; left: 50%; top: 70px; transform: translate(-50%, -6px); display: inline-flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-2) var(--space-3); border-radius: var(--radius-m); background: var(--panel); border: 1px solid var(--line); color: var(--text); font-size: var(--fs-label);
   white-space: nowrap; opacity: 0; transition: opacity .4s, transform .4s; }
 .shift-chip.show { opacity: 1; transform: translate(-50%, 0); }
-.goal-shift-line { display: flex; align-items: center; gap: 8px; color: var(--brass); }
+.goal-shift-line { display: flex; align-items: center; gap: var(--space-2); color: var(--brass); }
 /* SLC-003: points on the end stage and the factor of each modifier */
 .stage-points { font-size: var(--fs-body); color: var(--stage-sub); font-variant-numeric: tabular-nums; }
 .stage-points b { font-size: var(--fs-title); color: var(--brass); }
 .stage-points .factor { font-size: var(--fs-label); }
 .modifier-card .mod-score { margin-left: auto; flex: none; font-weight: 700; color: var(--brass); font-variant-numeric: tabular-nums; }
 /* SLC-003.2: a new points record snaps in after the stars (H3), like a brass stamp */
-.stage-points .rec-stamp { display: inline-flex; align-items: baseline; gap: 6px; margin-left: 10px; padding: 2px 8px; border: 1.5px solid var(--brass);
+.stage-points .rec-stamp { display: inline-flex; align-items: baseline; gap: var(--space-2); margin-left: var(--space-2); padding: var(--space-1) var(--space-2); border: 1.5px solid var(--brass);
   border-radius: var(--radius-s); color: var(--brass); font-size: var(--fs-label); font-weight: 700; transform: rotate(-3deg);
   animation: star-snap .3s ease-out backwards; animation-delay: var(--d); }
 .stage-points .rec-stamp small { font-weight: 400; color: var(--stage-sub); }
 
 /* POLISH 1.5 (CEO 03.12.): one-time gesture hint from map 2 on – a finger drags, two fingers spread (panhint.js). */
 #ui > .panhint { position: absolute; left: 50%; bottom: calc(var(--safe-b, 0px) + 172px); /* main.js sets it above .build-tabs */ transform: translateX(-50%); z-index: 6; pointer-events: none;
-  display: flex; flex-direction: column; gap: 10px; padding: 14px 18px; border-radius: var(--radius-l);
+  display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) var(--space-4); border-radius: var(--radius-l);
   background: var(--panel); border: 1px solid var(--brass); color: var(--text); box-shadow: 0 6px 24px var(--scrim);
   transition: opacity .3s; }
 #ui > .panhint.hidden { display: none; }
-.panhint .ph-row { display: flex; align-items: center; gap: 12px; font-size: var(--fs-body); }
+.panhint .ph-row { display: flex; align-items: center; gap: var(--space-3); font-size: var(--fs-body); }
 .panhint .ph-pad { position: relative; width: 64px; height: 36px; border-radius: var(--radius-m); background: var(--hairline); flex: none; }
 .panhint .ph-pad i { position: absolute; top: 9px; width: 18px; height: 18px; border-radius: var(--radius-round);
   background: var(--brass); box-shadow: 0 0 0 5px var(--brass-tint-strong); }
