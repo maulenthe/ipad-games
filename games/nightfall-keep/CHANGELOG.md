@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.60.0 · 2026-12-08 · Die Vorschau sieht die Lücke
+
+- Stellst du ein Gebäude in den Weg um eine Mauer, sagt das Bau-Panel vorher, was es bringt: „✓ Bachfurt: Weg um die Mauer +59 → +183. Plünderer brechen jetzt die Mauer.“ Schließt es den Weg ganz, steht dort „Kein Weg mehr um die Mauer“.
+- Ändert der Bau nichts am Weg, bleibt das Panel still.
+
 ## v0.59.0 · 2026-12-08 · Häuser schließen die Lücke
 
 - Gebäude versperren jetzt den Weg um eine Mauer. Stellst du ein Haus oder einen Hof an das Ende einer Palisade, müssen die Gegner weiter laufen oder die Mauer einschlagen. Zwei Häuser links und rechts einer Palisade zwingen Plünderer an die Mauer. Auch Ruinen stehen im Weg.

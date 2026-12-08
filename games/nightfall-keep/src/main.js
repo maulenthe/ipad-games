@@ -16,7 +16,7 @@ import { applyCssTheme } from './theme.js';
 
 import { inspectSite } from './sim/placement.js';
 import { siteBonus, terrainOf } from './sim/terrain.js';
-import { planWallLine, wallEffect } from './sim/wall-line.js';
+import { buildingEffect, planWallLine, wallEffect } from './sim/wall-line.js';
 import { pairDots, pairSpots, placementLinks } from './sim/synergies.js';
 import { lessonFor, nightLabel, registerResult } from './sim/campaign.js';
 import { scoutNight, waveDef } from './sim/waves.js';
@@ -290,6 +290,8 @@ function previewPlacement(x, y) {
   // A road defence shows before building whether enemies can walk around it.
   const blocksRoad = check.site?.kind === 'wall' && CONFIG.buildings[placement.type].blocksRoad !== false;
   placement.detours = blocksRoad && placement.slotId === null ? wallEffect(state, [check.site]) : null;
+  // A building in a gap beside a wall: does it close the way around?
+  placement.closes = check.site && placement.slotId === null ? buildingEffect(state, placement.type, check.site) : [];
   ui.openPlacement(state, placement);
 }
 

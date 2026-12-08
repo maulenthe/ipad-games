@@ -4,6 +4,7 @@ import { inspectSite } from './placement.js';
 import { buildCostOf } from './rules.js';
 import { buildPaths } from './map.js';
 import { terrainOf } from './terrain.js';
+import { distToSegment } from './detour.js';
 
 function cross(a, b) { return a.x * b.y - a.y * b.x; }
 export function intersection(a, b, c, d) {
@@ -60,6 +61,30 @@ export function wallEffect(state, sites, line = null) {
     for (const wall of path.walls) if (parts.includes(wall.slot)) detours.push({ pathId: path.id, detour: wall.detour });
   }
   return detours;
+}
+
+/** What a new building at `site` does to the ways around today's walls: only ways it stands on can change.
+ * Returns [{ pathId, before, detour }] with the way before and after (detour null: no way around any more). */
+export function buildingEffect(state, type, site) {
+  if (CONFIG.buildings[type].slot === 'wall') return [];
+  const reach = CONFIG.walls.buildingBlock + CONFIG.walls.cell;
+  const touched = [];
+  for (const path of state.paths) {
+    for (const wall of path.walls) {
+      const pts = wall.detour?.pts ?? [];
+      for (let i = 1; i < pts.length; i++) {
+        if (distToSegment(pts[i - 1].x, pts[i - 1].y, pts[i].x, pts[i].y, site.x, site.y) < reach) {
+          touched.push({ pathId: path.id, slot: wall.slot, before: wall.detour });
+          break;
+        }
+      }
+    }
+  }
+  if (!touched.length) return [];
+  const slots = [...state.slots, { ...site, id: state.slots.length, building: { type } }];
+  const paths = buildPaths(terrainOf(state), slots, touched.map(t => t.slot));
+  return touched.map(({ pathId, slot, before }) =>
+    ({ pathId, before, detour: paths[pathId].walls.find(w => w.slot === slot).detour }));
 }
 
 /** A wall line grows as one: upgrades and refits act on every part at the same stage (the slot alone outside a line). */

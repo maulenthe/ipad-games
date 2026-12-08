@@ -6,7 +6,7 @@ import { distToPolyline } from './terrain.js';
 
 const W = CONFIG.walls;
 
-function distToSegment(ax, ay, bx, by, x, y) {
+export function distToSegment(ax, ay, bx, by, x, y) {
   const dx = bx - ax, dy = by - ay;
   const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
   return Math.hypot(x - ax - t * dx, y - ay - t * dy);

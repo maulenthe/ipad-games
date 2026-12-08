@@ -11,7 +11,7 @@ import { compassOf, pointOnPath } from '../src/sim/map.js';
 import { missingPartner, pairDots, pairSpots, placementLinks, synergyBonus } from '../src/sim/synergies.js';
 import { councilForecast } from '../src/sim/council-forecast.js';
 import { endlessPressure, planNight, waveDef, waveTotal } from '../src/sim/waves.js';
-import { intersection, planWallLine } from '../src/sim/wall-line.js';
+import { buildingEffect, intersection, planWallLine } from '../src/sim/wall-line.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
 import { random, randInt, pick } from '../src/engine/rng.js';
 import { troopCap, troopsMorning } from '../src/sim/troops.js';
@@ -147,6 +147,24 @@ test('houses beside a wall close the way around it; tearing one down opens it ag
   }
   assert.equal(applyAction(state, { type: 'demolish', slot: north.id }).ok, true);
   assert.equal(wall().detour.extra, open, 'the gap is open again');
+});
+
+test('the build preview tells whether a building closes the way around a wall', () => {
+  const state = village();
+  state.gold = 500;
+  place(state, 'palisade', { x: 200, y: 0 });
+  const open = state.paths[0].walls[0].detour;
+  assert.deepEqual(buildingEffect(state, 'house', { x: -200, y: -200 }), [], 'far from the way: nothing to say');
+  assert.deepEqual(buildingEffect(state, 'palisade', { x: 200, y: -70 }), [], 'walls report their own way around');
+  place(state, 'house', { x: 200, y: -70 });
+  const [effect] = buildingEffect(state, 'house', { x: 200, y: 70 });
+  assert.equal(effect.pathId, 0);
+  assert.deepEqual(effect.before, state.paths[0].walls[0].detour);
+  assert.ok(!effect.detour || effect.detour.extra > CONFIG.enemies.raider.detour, 'the preview sees the raiders stopped');
+  // The preview changes nothing; building there gives the same way.
+  assert.equal(state.paths[0].walls[0].detour.extra, open.extra);
+  place(state, 'house', { x: 200, y: 70 });
+  assert.deepEqual(state.paths[0].walls[0].detour, effect.detour);
 });
 
 test('a building without its partner says so', () => {

@@ -554,6 +554,20 @@ export function createUI(root, handlers) {
   /** "einen Hof", "ein Haus", "eine Kaserne" (accusative, for the partners of a pair bonus). */
   const withArticle = (type) => ({ farm: 'einen ', house: 'ein ' }[type] ?? 'eine ') + CONFIG.buildings[type].name;
 
+  /** A building in the way around a wall: who no longer walks around (green), or how much longer the way gets. */
+  function closeLines(state, closes) {
+    return (closes ?? []).map(({ pathId, before, detour }) => {
+      const road = state.paths[pathId].name;
+      const left = walkersAround(state, pathId, detour);
+      const stopped = walkersAround(state, pathId, before).filter(type => !left.includes(type)).map(type => CONFIG.enemies[type].plural);
+      if (detour?.extra === before.extra) return null; // the same way, now on the other side
+      if (!detour) return el('p', { class: 'opt-stat ground-on' }, '✓ ' + road + ': Kein Weg mehr um die Mauer. Gegner müssen sie brechen.');
+      const longer = road + ': Weg um die Mauer +' + before.extra + ' → +' + detour.extra + '.';
+      return stopped.length ? el('p', { class: 'opt-stat ground-on' }, '✓ ' + longer + ' ' + stopped.join(', ') + ' brechen jetzt die Mauer.')
+        : el('p', { class: 'opt-stat muted' }, longer);
+    }).filter(Boolean);
+  }
+
   /** Neighbour bonuses before the build: grey while they do not apply here, green with ✓ once the preview has them. */
   function neighbourLines(state, type, synergy, links) {
     const own = links.some(({ beneficiary }) => beneficiary === type);
@@ -593,6 +607,7 @@ export function createUI(root, handlers) {
         : preview ? 'Prüfe die Vorschau. Ziehe oder tippe, um sie zu ändern.' : instruction),
       ...(placement.blocked ? [el('p', { class: 'opt-blocked' }, '✕ ' + placement.blocked.reason)] : []),
       ...(preview ? detourLines(state, placement.detours) : []),
+      ...(preview ? closeLines(state, placement.closes) : []),
       ...(groundLine ? [groundLine] : []),
       ...(placement.dots?.length && !links.length ? [el('p', { class: 'opt-stat ground-on' }, '● Grüne Punkte: Hier wirkt ein Paar-Bonus.')] : []),
       el('p', { class: 'opt-desc' }, def.desc),

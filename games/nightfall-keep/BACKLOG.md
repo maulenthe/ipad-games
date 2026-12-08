@@ -22,9 +22,10 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 13. ~~**NK-073 Kronrat-Symbole (v0.57.1)**~~ – erledigt: SVG-Symbole in `council-icons.js` (Gold, dunkle Kontur, runder Grund).
 14. ~~**NK-074 Palisaden-Vorschau in Mauerform**~~, ~~**NK-075 Paare finden (v0.58.0)**~~ – erledigt: grüne Punkte an Plätzen mit Paar-Bonus, Pfahl-Vorschau mit dunklem Rand, größere Trittsteine.
 15. ~~**NK-076 Gebäude sperren den Umweg (v0.59.0)**~~ – erledigt: Gebäude und Ruinen sind Hindernisse (`walls.buildingBlock`), Wege neu bei jedem Bau; Gegner-Schild am richtigen Rand; „Noch kein Partner“.
-16. **NK-077 Bauvorschau zeigt, ob ein Gebäude einen Umweg schließt** (Idee aus NK-076): „✓ Schließt den Weg um die Palisade“ in der Vorschau, nur neu rechnen, wenn die Vorschau ruht.
+16. ~~**NK-077 Bauvorschau zeigt, ob ein Gebäude einen Umweg schließt (v0.60.0)**~~ – erledigt (`buildingEffect` in `wall-line.js`).
+17. **NK-078 Optik-Schliff Dorf** (Auftrag C, „deutlich schöner und liebevoll“): Holzstapel an Holzfäller und Kaserne, Fackeln an Türmen, Zäune an Höfen – Canvas, ART.md beachten.
 
-### Übergabenotiz (2026-12-08, v0.59.0)
+### Übergabenotiz (2026-12-08, v0.60.0)
 
 - 3.0-Modell überall: Gebäude über `place`, Mauerzug über `buildWallLine`; Karte = `CONFIG.campaigns.<id>` (+ `campaignOrder`, `THEME.looks`, Zeile im Bot-Test).
 - **Umweg:** `sim/detour.js` – `wallSegments` liefert Mauern als Strecken und Gebäude als Scheiben `[x, y, x, y, r]` (`walls.buildingBlock`). `state.paths` wird bei jedem `place`/`relocate`/`demolish` neu gerechnet (nicht nachts).
@@ -32,7 +33,8 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 - **Gegner-Schild am Rand:** `attack-view.js` → `offscreenAttacks` gibt `left/top/alignX/alignY` (Test in `maps.test.js`).
 - **Struktur:** `render.js` ~930, `ui.js` ~890 Zeilen – neue Panels als eigenes Modul.
 - Bot-Test: `villageBot` gewinnt leicht und normal auf allen Karten, passiv fällt bis Nacht 2–3. Debug: `__game.start('<karte>')`.
-- Spielstand v24 (Migration rechnet die Umwege neu). Nächstes: NK-077.
+- **Bauvorschau:** `placement.closes` = `buildingEffect(state, type, site)` (nur Wege, die das Gebäude berührt; nur Neubau, nicht Versetzen).
+- Spielstand v24 (Migration rechnet die Umwege neu). Nächstes: NK-078.
 
 ## Frühere Prüfpunkte
 
