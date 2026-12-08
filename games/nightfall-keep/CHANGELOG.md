@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.54.0 · 2026-12-08 · Nachtzinne sieht aus wie ein Berg
+
+- Das Finale hat jetzt sein eigenes Gesicht. Der Boden ist kühles Fels-Grün mit grauen Geröllfeldern.
+- Die Hügel sind Felsrücken: hell auf der Sonnenseite oben links, dunkel unten rechts. Auf den höchsten liegt Schnee. Ein Turm auf dem Fels schießt weiter, wie auf jedem Hügel.
+- Statt Fluss mit Schilf rauscht ein Bergbach mit Steinen und weißer Gischt.
+- Die Straßen sind Passwege mit Randsteinen. Die Südserpentine windet sich in fünf Kehren herauf.
+- Nur dunkle Kiefern stehen locker am Hang, und an den Ecken des Dorfs ragen Berge auf.
+
 ## v0.53.1 · 2026-12-08 · Schilder am Weg richtig lesen
 
 - Das Schild am Weg sagt bei einem Gegner die Einzahl: „10 Gegner · 1 Schamane“ statt „1 Schamanen“. Das gilt auch für den Hinweis oben.

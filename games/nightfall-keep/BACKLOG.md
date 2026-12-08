@@ -18,11 +18,11 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 9. **NK-069 Kampagne G:** ~~Weg mit sechs Karten, Steinkrone Herbst, Weidenfurt, Nebelmoor, Frostmark (v0.49.0)~~ – erledigt. ~~NK-069b Kronland als Lernkarte (v0.50.0)~~ – erledigt. ~~Karte 7 Rabenhöhe (v0.52.0)~~, ~~NK-069c Karten 8–10 (v0.53.0)~~ – erledigt.
 10. **NK-067 Erster Bau an die richtige Stelle** (QA 08.12.): Schild und Pfeil gibt es schon; prüfen, ob die Anleitung die Stelle zeigt.
 
-### Übergabenotiz (2026-12-08, v0.53.0)
+### Übergabenotiz (2026-12-08, v0.54.0)
 
 - 3.0-Modell überall: Gebäude über `place`, Mauerzug über `buildWallLine`; Karte = `CONFIG.campaigns.<id>` mit `terrain`, `start`, `story`, optional `waves`, `nights`, `epilogue` (nur Finale).
 - **Kampagne komplett (v0.53.0):** zehn Karten in `CONFIG.campaignOrder`, Finale `summit` (4 Straßen, Bosse Hydra N6 und Finsternis N9). Neue Karte = Eintrag in `campaigns` + `campaignOrder` + Look in `THEME.looks` + Zeile im Bot-Test.
-- **Gesicht je Karte:** `terrain.look` → `THEME.looks`; `useLook` und `drawWeather` in `landscape.js` (Schnee, Nebel, Möwen, Glühwürmchen). Meer = `river.sea` (Klippe, Strand, Brandung; Bauprüfung sagt „Meer“).
+- **Gesicht je Karte:** `terrain.look` → `THEME.looks`; `useLook` und `drawWeather` in `landscape.js` (Schnee, Nebel, Möwen, Glühwürmchen). Meer = `river.sea`. `alpine` (v0.54.0): `crag`, `scree`, `brookStones`, `passKerbs` in `paintLandscape`.
 - Endgegner haben jetzt `answer` → der Kundschafter stellt sie vor.
 - Bot-Test: `villageBot` gewinnt leicht und normal auf allen Karten, passiv fällt bis Nacht 2–3. Hart fällt der Bot auf mehreren Karten (gewollt).
 - Lernkarte `lessons` (Kronland), Kundschafter `scoutNight`, schwächste Stelle `weakPoint`, Umweg `sim/detour.js`. Debug: `__smoke()`, dann `__game.start('<karte>')`.

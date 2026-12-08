@@ -102,6 +102,88 @@ function hill(c, [x, y, r], t, i) {
   }
 }
 
+/** A rock ridge you can build on: faceted like cut stone, sunny facets top left, shadow facets bottom right,
+ *  a jagged snow cap on the highest ones. The outline stays on the hill circle (the build rule). */
+function crag(c, [x, y, r], t, i, snowy) {
+  c.fillStyle = col('cragShade', t, 0.45);
+  blob(c, x + r * 0.1, y + r * 0.16, r * 1.03, i);
+  c.fill();
+  const n = 10;
+  const px = x - r * (0.18 + rnd(i, 30) * 0.12); const py = y - r * (0.26 + rnd(i, 31) * 0.1);
+  const rim = [];
+  for (let k = 0; k < n; k++) {
+    const a = (k + (rnd(i, k + 40) - 0.5) * 0.4) / n * TAU;
+    const w = 0.94 + rnd(i, k + 50) * 0.1;
+    rim.push([x + Math.cos(a) * r * w, y + Math.sin(a) * r * w * 0.9, a]);
+  }
+  for (let k = 0; k < n; k++) {
+    const [ax, ay, aa] = rim[k]; const [bx, by, ba] = rim[(k + 1) % n];
+    const mid = aa + (((ba - aa) % TAU) + TAU) % TAU / 2;
+    const light = (Math.cos(mid - Math.PI * 1.25) + 1) / 2; // 1 facing the sun (top left), 0 facing away
+    c.beginPath(); c.moveTo(px, py); c.lineTo(ax, ay); c.lineTo(bx, by); c.closePath();
+    c.fillStyle = col('cragShade', t); c.fill();
+    c.fillStyle = col('cragLight', t, light * 0.95); c.fill();
+  }
+  if (!snowy) return;
+  c.fillStyle = col('snow', t);
+  c.beginPath();
+  for (let k = 0; k < n; k++) {
+    const [ax, ay] = rim[k];
+    const f = 0.3 + rnd(i, k + 60) * 0.22;
+    const qx = px + (ax - px) * f; const qy = py + (ay - py) * f;
+    if (k) c.lineTo(qx, qy); else c.moveTo(qx, qy);
+  }
+  c.closePath(); c.fill();
+}
+
+/** Loose scree: a grey patch with small stones. */
+function scree(c, x, y, r, t, i) {
+  oval(c, x, y, r, r * 0.55, col('scree', t, 0.45), rnd(i, 4) * 3);
+  for (let k = 0; k < 10; k++) {
+    const sx = x + (rnd(i * 17 + k, 1) - 0.5) * r * 1.6; const sy = y + (rnd(i * 17 + k, 2) - 0.5) * r * 0.9;
+    const s = 2 + rnd(i * 17 + k, 3) * 3;
+    oval(c, sx + 1, sy + 1, s, s * 0.7, col('rockShade', t, 0.6));
+    oval(c, sx, sy, s, s * 0.7, col(k % 3 ? 'rock' : 'rockLight', t));
+  }
+}
+
+/** A mountain brook: stones on both banks and in the water, white foam where it runs fast. */
+function brookStones(c, river, t) {
+  const { pts, width } = river;
+  let j = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, ay] = pts[i - 1]; const [bx, by] = pts[i];
+    const len = Math.hypot(bx - ax, by - ay); const ux = (bx - ax) / len; const uy = (by - ay) / len;
+    for (let d = 8; d < len; d += 16, j++) {
+      const x = ax + ux * d; const y = ay + uy * d;
+      const across = (rnd(j, 1) - 0.5) * width * 0.6;
+      if (rnd(j, 2) < 0.45) {
+        c.strokeStyle = col('foam', t, 0.75); c.lineWidth = 2; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(x - uy * across - ux * 5, y + ux * across - uy * 5); c.lineTo(x - uy * across + ux * 5, y + ux * across + uy * 5); c.stroke();
+      } else if (rnd(j, 3) < 0.35) {
+        boulder(c, x - uy * across, y + ux * across, 3 + rnd(j, 4) * 2.5, t);
+      }
+      const side = rnd(j, 5) < 0.5 ? -1 : 1; const off = width / 2 + 4 + rnd(j, 6) * 5;
+      if (rnd(j, 7) < 0.55) boulder(c, x - uy * off * side, y + ux * off * side, 4 + rnd(j, 8) * 4, t);
+    }
+  }
+}
+
+/** Low stones along both edges of a pass road; they make the bends read as a mountain road. */
+function passKerbs(c, road, t) {
+  let j = 0;
+  for (let i = 1; i < road.length; i++) {
+    const [ax, ay] = road[i - 1]; const [bx, by] = road[i];
+    const len = Math.hypot(bx - ax, by - ay); const ux = (bx - ax) / len; const uy = (by - ay) / len;
+    for (let d = 6; d < len; d += 19, j++) {
+      for (const side of [-1, 1]) {
+        if (rnd(j, side + 2) < 0.3) continue;
+        boulder(c, ax + ux * d - uy * 19 * side, ay + uy * d + ux * 19 * side, 3.2 + rnd(j, side + 5) * 1.6, t);
+      }
+    }
+  }
+}
+
 /** Reeds and pebbles along both banks of the river. */
 function riverBanks(c, river, t) {
   const { pts, width } = river;
@@ -168,6 +250,7 @@ function bridge(c, x, y, ux, uy, length, t) {
 /** Paints the static terrain of a terrain map into the offscreen layer. */
 export function paintLandscape(c, state, T, b, t, pal) {
   useLook(T);
+  const alpine = T.look === 'alpine';
   c.fillStyle = col('meadow', t);
   c.fillRect(b.x, b.y, b.w, b.h);
   // Soft patches of light and dark grass.
@@ -175,8 +258,10 @@ export function paintLandscape(c, state, T, b, t, pal) {
     const x = b.x + rnd(i, 1) * b.w; const y = b.y + rnd(i, 2) * b.h;
     oval(c, x, y, 60 + rnd(i, 3) * 150, 30 + rnd(i, 4) * 70, col(i % 3 ? 'meadowLight' : 'meadowDark', t, 0.32), rnd(i, 5) * 3);
   }
+  if (alpine) for (let i = 0; i < 60; i++) scree(c, b.x + rnd(i, 21) * b.w, b.y + rnd(i, 22) * b.h, 26 + rnd(i, 23) * 34, t, i);
   T.mountains.forEach((m, i) => mountain(c, m, t, i));
-  T.hills.forEach((h, i) => hill(c, h, t, i + 1));
+  const highest = Math.max(...T.hills.map((h) => h[2]));
+  T.hills.forEach((h, i) => (alpine ? crag(c, h, t, i + 1, h[2] >= highest) : hill(c, h, t, i + 1)));
 
   // The river with bank, water and a light middle.
   const { river } = T;
@@ -194,7 +279,8 @@ export function paintLandscape(c, state, T, b, t, pal) {
     c.strokeStyle = col('bank', t); c.lineWidth = river.width + 14; c.stroke();
     c.strokeStyle = col('water', t); c.lineWidth = river.width; c.stroke();
     c.strokeStyle = col('waterLight', t, 0.35); c.lineWidth = river.width * 0.3; c.stroke();
-    riverBanks(c, river, t);
+    if (alpine) brookStones(c, river, t);
+    else riverBanks(c, river, t);
   }
 
   // Roads: soft earth tracks along the enemy paths, with a bridge where they cross the river.
@@ -203,6 +289,7 @@ export function paintLandscape(c, state, T, b, t, pal) {
     c.strokeStyle = color; c.lineWidth = width;
     for (const road of roads) { smoothPath(c, road); c.stroke(); }
   }
+  if (alpine) for (const road of roads) passKerbs(c, road, t);
   for (const road of roads) {
     for (let i = 1; i < road.length; i++) {
       const [ax, ay] = road[i - 1]; const [bx, by] = road[i];
@@ -244,7 +331,8 @@ export function paintLandscape(c, state, T, b, t, pal) {
         const j = i * 1000 + (gx + r) * 7 + gy;
         const x = fx + gx + (rnd(j, 1) - 0.5) * 18; const y = fy + gy + (rnd(j, 2) - 0.5) * 16;
         if (Math.hypot(x - fx, y - fy) > r - 6 + rnd(j, 3) * 14) continue;
-        trees.push([x, y, 13 + rnd(j, 4) * 7, rnd(j, 5) < 0.35]);
+        if (alpine && rnd(j, 6) < 0.4) continue; // few, dark pines on the mountain
+        trees.push([x, y, 13 + rnd(j, 4) * 7, alpine || rnd(j, 5) < 0.35]);
       }
     }
   });

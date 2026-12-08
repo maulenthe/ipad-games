@@ -130,14 +130,17 @@ export const THEME = {
       flower: ['#f3e7a0', '#7a8bb0'], blossom: ['#e07d6a', '#6c6890'], tuft: ['#4d7442', '#1e2b3e'],
       field: ['#cfbd6e', '#454b55'], sprout: ['#7aa555', '#35485a'],
     },
+    // The final mountain: cool rock-green ground with scree, rock ridges with snow caps, a brook, dark pines.
     alpine: {
-      meadow: ['#a9b69a', '#323e54'], meadowLight: ['#c9d2b9', '#3c4a62'], meadowDark: ['#8e9c80', '#2a354b'],
-      hillLight: ['#dfe4d8', '#55647e'], hillShade: ['#8d9688', '#252f44'],
-      water: ['#9cc9dc', '#2f4d6c'], waterLight: ['#effafc', '#7f9fbd'], bank: ['#b5b0a3', '#3c4558'],
+      meadow: ['#b9bfae', '#323e54'], meadowLight: ['#cfd3c3', '#3c4a62'], meadowDark: ['#a2aa95', '#2a354b'],
+      hillLight: ['#e4e6dc', '#55647e'], hillShade: ['#7f8379', '#252f44'],
+      water: ['#8fc4da', '#2f4d6c'], waterLight: ['#effafc', '#7f9fbd'], bank: ['#9c988e', '#3c4558'],
       rock: ['#bcb8b0', '#666e82'], rockLight: ['#f1efea', '#959eb2'], rockShade: ['#86837d', '#363d50'],
-      mountain: ['#b7bcc0', '#2f3a50'], mountainShade: ['#8a9196', '#1f283a'],
-      leaf: ['#7d9c6a', '#46607e'], leafDark: ['#4f7556', '#283c50'], pine: ['#3b6150', '#22374a'],
-      flower: ['#dcd6f2', '#7c8ab4'], blossom: ['#7f9ad8', '#5e6c9c'], tuft: ['#8e9a7e', '#2c374c'],
+      mountain: ['#b4b6b2', '#2f3a50'], mountainShade: ['#868a88', '#1f283a'],
+      crag: ['#b3b3a8', '#4a556b'], cragLight: ['#dcdcd2', '#6f7c96'], cragShade: ['#85857c', '#273044'],
+      scree: ['#a3a297', '#3a4458'], foam: ['#ffffff', '#a6bdd4'],
+      leaf: ['#7d9c6a', '#46607e'], leafDark: ['#4f7556', '#283c50'], pine: ['#2f5446', '#1d3142'],
+      flower: ['#dcd6f2', '#7c8ab4'], blossom: ['#7f9ad8', '#5e6c9c'], tuft: ['#8a937a', '#2c374c'],
     },
     winter: {
       meadow: ['#e3e9ec', '#4a5a74'], meadowLight: ['#f7f9fa', '#56688a'], meadowDark: ['#ccd6dd', '#3e4c64'],
