@@ -230,6 +230,14 @@ const STEPS = {
     fresh.saveVersion = 38;
     return fresh;
   },
+  // v39 (v0.252) -> v40: Salzküste has its own shape (horseshoe round the lagoon, SL 1.1 Punkt 7). Its old buildings
+  // stand in the lagoon or on the new path, so a running Salzküste match starts again (same seed, difficulty, rules).
+  39: (s) => {
+    if (s.mapId !== 'salzkueste') return s;
+    const fresh = createState(s.seed ?? 1, 'salzkueste', s.difficulty, s.rules, s.modifiers ?? []);
+    fresh.saveVersion = 39;
+    return fresh;
+  },
   // v5 (v0.5) -> v6: tower upgrade paths, sticky mines, shells carry only their tower.
   5: (s) => {
     s.mines ??= [];

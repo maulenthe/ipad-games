@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { longer } from '../src/latewaves.js';
 import { waveSpec, planHp, waveCount } from '../src/sim/waves.js';
-import { playBot, LAB_K } from './helpers.js';
-import { ACID_S } from './bots-salz.js';
+import { playBot } from './helpers.js';
+import { ACID_S, BOWS_S } from './bots-salz.js';
 import { LINK_V, SPLIT_V } from './bots-vor.js';
 
 const ctx = (mapId) => ({ rules: 'campaign', mapId });
@@ -40,7 +40,7 @@ test('the pressure rises through the late waves: total enemy HP of the finale is
 test('a second chain does at least as well as crossbows alone on the long maps (Salzküste, Vorposten)', (t) => {
   const salt = { mapId: 'salzkueste', rules: 'campaign', spend: true };
   const acid = playBot(ACID_S, salt);
-  const bows = playBot(LAB_K, salt);
+  const bows = playBot(BOWS_S, salt);
   assert.equal(acid.phase, 'won');
   assert.ok(bows.phase === 'lost' || acid.lives >= bows.lives, `acid ${acid.lives} ♥, crossbows ${bows.phase} ${bows.lives} ♥`);
   const post = { mapId: 'vorposten', rules: 'campaign', spend: 'mixed' };

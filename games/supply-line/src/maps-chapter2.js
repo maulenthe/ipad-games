@@ -62,17 +62,22 @@ export const CHAPTER_2_EN = {
 CHAPTER_2.salzkueste = {
   ...CHAPTER_2.bergpass,
   name: 'Salzküste', biome: 'coast', bridgesOnly: true, slopes: [],
-  hq: { col: 8, row: 7 }, camera: { col: 12, row: 9 }, // its own shape since Bergpass got the bends (08.12.)
-  quays: [[25, 7, 5, 3]], // ART B2: the lagoon is a harbour basin with a quay wall, the open sea has a beach
-  blurb: 'Ein langer Küstenweg umschließt die Lagune. Baue dein Netz zwischen Wald und Wasser.',
+  // Karten mit eigenem Gesicht (SL 1.1 Punkt 7, 08.12.): a horseshoe round the lagoon. The HQ stands on the spit
+  // (Nehrung) north of the lagoon; the enemies land on a jetty in the north-east, come down the east shore, along the
+  // south beach (round the ore cove) and up the west shore to the exit next to the spit. The lagoon (harbour basin) lies inside: carriers never cross it, so the south lane is
+  // the far side – the network goes round the lagoon (west or east) or the towers stay at the two ends near the HQ.
+  hq: { col: 11, row: 2 }, camera: { col: 17, row: 10 },
+  quays: [[10, 6, 18, 9]], // ART B2: the lagoon is a harbour basin with a quay wall, the open sea has a beach
+  blurb: 'Der Küstenweg umrundet die Lagune. Dein HQ steht auf der Nehrung, die Südseite liegt jenseits des Wassers.',
   idea: 'Neu: Salz und Säure',
-  path: [[-1, 4], [20, 4], [20, 12], [6, 12], [6, 21], [31, 21], [31, 17], [40, 17]],
-  resources: { forest: [[11, 7, 2, 3], [3, 6, 3, 4], [14, 14, 3, 3], [32, 6, 3, 3], [22, 23, 3, 2], [9, 23, 3, 2]],
-    ore: [[18, 15, 3, 2]], copper: [[1, 22, 3, 2]], coal: [[17, 7, 2, 2], [31, 9, 2, 2]], oil: [[31, 13, 2, 2]], water: [[33, 0, 7, 14], [34, 14, 6, 3], [35, 18, 5, 8], [25, 7, 5, 3]] },
-  where: { forest: 'rechts vom HQ', chainB: 'Erz liegt südlich, Kohle am kleinen und am großen Ufer.',
-    chainC: 'Die Ölquelle liegt an der Küste.', chainD: 'Kupfer liegt links unten. Die Wickelei braucht auch Kohle.' },
+  path: [[41, 1], [31, 1], [31, 18], [24, 18], [24, 21], [14, 21], [14, 18], [6, 18], [6, 3], [-1, 3]],
+  resources: { forest: [[14, 0, 2, 3], [21, 1, 3, 2], [1, 8, 3, 3], [33, 5, 2, 3], [9, 20, 3, 2], [25, 20, 3, 2]],
+    ore: [[17, 19, 3, 2]], copper: [[1, 19, 3, 2]], coal: [[2, 13, 2, 2], [33, 12, 2, 2]], oil: [[33, 19, 2, 2]],
+    water: [[10, 6, 18, 9], [36, 0, 4, 26], [35, 3, 1, 7], [0, 23, 36, 3], [7, 22, 8, 1], [30, 21, 6, 2]] },
+  where: { forest: 'neben dem HQ auf der Nehrung', chainB: 'Erz liegt in der Bucht am Südstrand hinter der Lagune, Kohle außen an beiden Ufern.',
+    chainC: 'Die Ölquelle liegt am Südoststrand.', chainD: 'Kupfer liegt links unten. Die Wickelei braucht auch Kohle.' },
   wonTip: 'Die Salzküste hält. Der Wind bringt heute nur Salz, keine Gegner.',
-  campaign: { ...CHAPTER_2.bergpass.campaign, hp: 0.96, // CEO 05.12.: ranks + Verbund everywhere, 0.8 × 1.2 (bot measurement)
+  campaign: { ...CHAPTER_2.bergpass.campaign, hp: 1.1, // own shape 08.12. (tests/bots-salz.js): ACID_S 20 ♥ (plateau 1.0–1.11, cliff from 1.13); BOWS_S and WEST_S lose
     challenge: { kind: 'maxGateLeak', n: 1 },
     tech: ['doubleShift', 'chainE', 'depot2', 'ammoEff', 'reserve', ...SWITCHES],
     // QA-Spaß 07.12. („Die Säure kam bei mir nie ins Spiel“, 82 FP in W11): chain B comes along from the earlier maps
@@ -93,10 +98,10 @@ CHAPTER_2.salzkueste = {
       tipHead: 'So geht’s:', tip: 'Säure frisst Panzer: Ein geätzter Gegner hat 3 Panzerung weniger. Stelle Armbrüste hinter den Säurewerfer, dann treffen sie Panzerkäfer voll.' }] },
 };
 CHAPTER_2_EN.salzkueste = {
-  name: 'Salt Coast', blurb: 'A long coastal road surrounds the lagoon. Build your network between forest and water.',
+  name: 'Salt Coast', blurb: 'The coastal road runs round the lagoon. Your HQ stands on the spit; the south side lies beyond the water.',
   idea: 'New: Salt and acid',
-  where: { forest: 'right of the HQ', chainB: 'Ore lies south; coal lies by the small and large shore.',
-    chainC: 'The oil well lies by the coast.', chainD: 'Copper lies bottom left. The coil works also needs coal.' },
+  where: { forest: 'next to the HQ on the spit', chainB: 'Ore lies in the cove on the south beach beyond the lagoon; coal lies outside on both shores.',
+    chainC: 'The oil well lies on the south-east beach.', chainD: 'Copper lies bottom left. The coil works also needs coal.' },
   wonTip: 'Salt Coast holds. Today the wind brings only salt, no enemies.',
   campaign: { learn: [{ locked: 'Comes with your first crossbow.',
     title: 'New: Salt and acid', text: 'Build a saltworks by the water. The acid works turns salt into ammunition.',

@@ -13,11 +13,10 @@ import { getMap } from '../src/sim/map.js';
 test('saltworks requires the coast and the new chain stays on Salt Coast', () => {
   const s = createState(1, 'salzkueste', 'normal', 'campaign');
   s.tech.chainE = true; s.gold = 10000;
-  const hq = s.buildings.find((b) => b.type === 'hq');
-  hq.col = 22; hq.row = 10; s.netRev++;
-  assert.equal(checkPlacement(s, 'saline', 24, 8).ok, true);
-  assert.equal(checkPlacement(s, 'saline', 22, 8).ok, false);
-  assert.ok(applyAction(s, { type: 'build', building: 'saline', col: 24, row: 8 }).ok);
+  // own shape 08.12.: the HQ stands on the spit, the lagoon begins on row 6
+  assert.equal(checkPlacement(s, 'saline', 12, 5).ok, true);
+  assert.equal(checkPlacement(s, 'saline', 13, 4).ok, false);
+  assert.ok(applyAction(s, { type: 'build', building: 'saline', col: 12, row: 5 }).ok);
   assert.equal(isAvailable(createState(1, 'bergpass', 'normal', 'campaign'), 'acidSprayer'), false);
   assert.deepEqual(getMap('salzkueste').slopes, [], 'the coast must not inherit Mountain Pass slopes');
 });
@@ -25,7 +24,7 @@ test('saltworks requires the coast and the new chain stays on Salt Coast', () =>
 test('salt makes acid (no coal since 08.12.), sprayer applies corrosion alongside fire', () => {
   const s = createState(1, 'salzkueste', 'normal', 'campaign');
   s.tech.chainE = true; s.gold = 10000;
-  const factory = makeBuilding(s, 'acidworks', 10, 9);
+  const factory = makeBuilding(s, 'acidworks', 13, 4);
   factory.input.salt = 1;
   const tower = makeBuilding(s, 'acidSprayer', 9, 5);
   tower.input.acid = 4;
@@ -43,8 +42,9 @@ test('salt makes acid (no coal since 08.12.), sprayer applies corrosion alongsid
   assert.ok(enemy.hp < hp);
 });
 
+// Salzküste starts again since v40 (own shape): the old step is checked on the other acid map.
 test('v26 saves keep the match and receive empty acid state', () => {
-  const s = createState(42, 'salzkueste', 'normal', 'campaign');
+  const s = createState(42, 'hafenfestung', 'normal', 'campaign');
   s.saveVersion = 26;
   const hq = s.buildings.find((b) => b.type === 'hq');
   delete hq.store.salt; delete hq.store.acid;
@@ -77,10 +77,8 @@ test('both acid sprayer upgrade paths expose three distinct tiers', async () => 
 });
 
 test('a previously built tower stays connected even on a new coal field', () => {
-  const s = createState(3, 'salzkueste', 'normal', 'campaign');
-  const hq = s.buildings.find((b) => b.type === 'hq');
-  hq.col = 15; hq.row = 8;
-  const tower = makeBuilding(s, 'crossbow', 17, 7);
+  const s = createState(3, 'hafenfestung', 'normal', 'campaign'); // Salzküste starts again since v40 (own shape)
+  const tower = makeBuilding(s, 'crossbow', 17, 12);
   s.buildings.push(tower); s.netRev++;
   s.saveVersion = 26;
   migrate(s);

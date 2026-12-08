@@ -7,9 +7,9 @@ import { CONFIG } from '../src/config.js';
 import { createState } from '../src/sim/state.js';
 import { spawnEnemy, damageEnemy } from '../src/sim/combat.js';
 import { etchPierce } from '../src/sim/corrosion.js';
-import { playBot, LAB_K, PASSIVE } from './helpers.js';
+import { playBot } from './helpers.js';
 import { CHAPTER_2_EN } from '../src/maps-chapter2.js';
-import { ACID_S } from './bots-salz.js';
+import { ACID_S, BOWS_S, PASSIVE_S } from './bots-salz.js';
 
 const etched = { remaining: 2, damagePerSecond: 6, elapsed: 0 };
 const crossbowHit = (mapId, corrosion) => {
@@ -40,23 +40,18 @@ test('the Salzküste learn card names the armour the acid eats (DE and EN)', () 
   assert.match(CHAPTER_2_EN.salzkueste.campaign.learn[0].tip, new RegExp(`${n} less armour`));
 });
 
-test('Salzküste rewards the acid sprayer in front of crossbows: +3 ♥ with the probe, at least as good as crossbows alone', async () => {
-  const plan = ACID_S;
+// Own shape 08.12. (SL 1.1 Punkt 7): the main bot keeps every life with the acid; the same network with crossbows
+// only loses. The etching opens every armoured enemy that passes the sprayers (the lives gap of the old shape is
+// no longer measurable at 20 ♥ – Hafenfestung below keeps the with/without comparison).
+test('Salzküste rewards the acid sprayer in front of crossbows: all lives, every etched beetle falls, crossbows alone lose', async () => {
   const opts = { mapId: 'salzkueste', rules: 'campaign', difficulty: 'normal', spend: true };
-  const armor = CONFIG.combat.etchArmor;
-  CONFIG.combat.etchArmor = 0;
-  let without;
-  try { without = playBot(plan, opts); } finally { CONFIG.combat.etchArmor = armor; }
-  const withEtch = playBot(plan, opts);
+  const withEtch = playBot(ACID_S, opts);
   assert.equal(withEtch.phase, 'won');
-  // QA-Spaß 07.12. (chain B comes along): with the etching the bot keeps every life – the gap can no longer reach 3 ♥
-  // at that cap, so: +3 ♥, or all lives and still +2 ♥.
-  const all = withEtch.lives >= (await import('../src/sim/difficulty.js')).level('normal').lives;
-  assert.ok(withEtch.lives >= without.lives + (all ? 2 : 3), `with ${withEtch.lives} ♥, without ${without.lives} ♥`);
-  // v0.237 (24 waves): crossbows alone no longer hold the late waves – the second chain does at least as well.
-  const main = playBot(LAB_K, opts);
-  assert.ok(main.phase === 'lost' || withEtch.lives >= main.lives, `acid ${withEtch.lives} ♥, crossbows only ${main.phase} ${main.lives} ♥`);
-  assert.equal(playBot(PASSIVE, { mapId: 'salzkueste', rules: 'campaign', difficulty: 'easy' }).phase, 'lost');
+  assert.equal(withEtch.lives, (await import('../src/sim/difficulty.js')).level('normal').lives);
+  assert.ok(withEtch.stats.etch.foes >= 50, `etched ${withEtch.stats.etch.foes}`);
+  assert.ok(withEtch.stats.etch.kills >= withEtch.stats.etch.foes * 0.9, `kills ${withEtch.stats.etch.kills}`);
+  assert.equal(playBot(BOWS_S, opts).phase, 'lost');
+  assert.equal(playBot(PASSIVE_S, { mapId: 'salzkueste', rules: 'campaign', difficulty: 'easy' }).phase, 'lost');
 });
 
 test('QA 06.12.: armoured enemies lie above the runners, the etched ring above all enemies', async () => {

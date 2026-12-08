@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.253.0 – 2026-12-08 · Salzküste mit eigenem Gesicht
+- **Die Salzküste sieht nicht mehr aus wie das Kohlental:** Der Küstenweg läuft wie ein Hufeisen um eine große Lagune. Dein HQ steht auf der Nehrung nördlich der Lagune.
+- **Die Gegner landen an einem Steg im Nordosten.** Sie ziehen das Ostufer hinab, über den Südstrand um eine kleine Bucht mit Erz und das Westufer hinauf zum Ausgang neben deinem HQ.
+- **Deine Wahl:** Das Westufer liegt nah am HQ. Das Ostufer, wo die Gegner landen, erreichst du nur über die Nehrung, denn Träger kommen nicht über die Lagune. Ein zweiter Wald auf der Nehrung versorgt eine Werkstatt auf dem Weg dorthin.
+- **Die Saline steht direkt am HQ** an der Lagune. Säurewerfer am Westufer und an der Südwest-Ecke ätzen die Panzerkäfer für die Armbrüste dahinter.
+- Der Stern bleibt: Kein Tor verliert mehr als 1 ♥. Eine laufende Partie auf der Salzküste beginnt beim Laden neu (die alten Gebäude stünden in der Lagune). Deine Sterne bleiben.
+
 ## v0.252.0 – 2026-12-08 · Bergpass mit eigenem Gesicht
 - **Der Bergpass sieht nicht mehr aus wie das Kohlental:** Die Gegner ziehen in fünf engen Kehren über eine Hochebene. Ein steiler Hang trennt sie vom Tal mit deinem HQ. Erst am Fuß des Hangs biegt der Weg ins Tal und läuft zum Ausgang.
 - **Deine Wahl:** Über den Hang ist der Weg kurz, aber deine Träger sind dort 40 % langsamer. Am Fuß des Hangs ist der Boden flach. Von dort führt der flache Rand der Hochebene hinauf zu den Kehren. Das kostet ein Depot mehr, versorgt aber schneller.
