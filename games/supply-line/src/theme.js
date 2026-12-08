@@ -465,6 +465,14 @@ THEME.mountainArt = {
 };
 // ART A2 Kantenlicht: light from top left – a hairline on the top and left contour of every body and socket.
 THEME.edgeLight = { color: 'rgba(241,237,228,0.14)', width: 0.5 }; // width × the outline width of the box
+// ART P3 Szenerie (sceneryview.js): dark model pieces (body L* 16–22, darker than any building), outline 1.5 px in the
+// ground patch colour of the chapter, never brass. Window dark outside the net light, lit in the chapter's lamp colour.
+THEME.scenery = {
+  outlineW: 1.5, windowDark: '#2a2f2c', windowA: 0.9, glowA: 0.10,
+  I: { body: '#2c2f2a', roof: '#35302b', line: '#2f3a33', light: '#ffd9a0' },
+  II: { body: '#2b3135', roof: '#30353a', line: '#2a3036', light: '#e6f0ff' },
+  III: { body: '#2d3237', roof: '#36312d', line: '#303845', light: '#ffc87a', snow: '#c9d3dc', snowA: 0.5 },
+};
 THEME.mask = '#000000'; // Netzlicht: ink that erases the dusk (destination-out)
 // ART I1/I3 (Art 05.12.): network nodes are stops on a line plan – a brass ring without a tile. Sizes in tiles
 // (radius = half the diameter of ART), line widths in tiles (× 48 = px at zoom 1). The depot lamp has the net light

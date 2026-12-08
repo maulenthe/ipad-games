@@ -12,7 +12,7 @@ import { longer } from './latewaves.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.246.0',
+  version: '0.247.0',
 };
 
 export const CONFIG = {
@@ -37,6 +37,11 @@ export const CONFIG = {
   // vector drawing; stampsPerFrame new bitmaps at most per frame (no spike after a zoom); stampMax bitmaps in the
   // cache; stampPad free device px around each bitmap; litTerrain = terrain and net light as one cached bitmap.
   perf: { stamps: true, stampsPerFrame: 12, stampMax: 300, stampPad: 2, litTerrain: true },
+  // ART P3 „Das Land lebt im Netzlicht“ (src/sceneryview.js, view only): groups of 2–3 scenery pieces on free ground
+  // (no path within pathGap tiles, not within hqGap of the HQ), 1 group per tilesPerGroup free tiles, at most maxGroups,
+  // groupGap tiles apart. Window and glow in tiles; windowStep = s between two windows switching on. kinds[0] has the window.
+  scenery: { pathGap: 2, hqGap: 1, tilesPerGroup: 40, maxGroups: 8, groupGap: 5, window: 0.08, glow: 0.25, windowStep: 0.08,
+    kinds: { I: ['house', 'fence', 'cart'], II: ['hut', 'wall', 'boat'], III: ['snowhut', 'woodpile', 'snowfence'] } },
   // Render-only motion values (ART.md "Bewegung"), seconds / radians per second.
   anim: {
     // ART B2 biome features, live part: surf lines wander `surfShift` tiles onto the beach and back in `surfPeriod` s;

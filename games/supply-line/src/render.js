@@ -14,6 +14,7 @@ import { drawWayLines } from './wayview.js';
 import { drawIceLinks } from './thawview.js';
 import { drawAirway } from './airview.js';
 import { noteBosses, drawBossGround, drawBossSteam } from './bossview.js';
+import { drawScenery, sceneryCover, createWindows } from './sceneryview.js';
 import { buildPose, drawCorners, drawDust, drawLink, drawUnlink, easeInOut } from './buildfx.js';
 import { softPuff, noteFx, drawScorch, drawParticles, zigzag, drawFalls, airShadow, airLift } from './fxview.js';
 // Drawing only – never mutates game state. Look & motion follow ART.md, colours come from theme.js.
@@ -1479,7 +1480,7 @@ function drawBridge(g, map, col, r, T) {
  * shows only what the player can work (Lesbarkeit 2026-12-01: Kohlental showed 4 grey fields without use).
  * clear: { cut, bare } tile sets of the wood without trees (clearingOf: under a sawmill, worked-out field).
  */
-export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), open = false, clear = null) {
+export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), open = false, clear = null, hidden = null) {
   const W = map.cols * T;
   const H = map.rows * T;
   const c = document.createElement('canvas');
@@ -1586,6 +1587,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
     drawStumps(g, spots, T);
   }
   if (!winter) drawSlopes(g, map.slopes ?? [], T); // winter: the slope is a glacier (ART B6.4, winterview.js)
+  drawScenery(g, map, T, hidden); // ART P3: model scenery on free ground (pieces under a building left out)
 
   // Blueprint grid – ART B4.4: quiet outside the network; netlight.js raises it inside the light and while building.
   g.strokeStyle = tint(THEME.gridLight.color, THEME.gridLight.out);
@@ -1840,6 +1842,11 @@ export function createRenderer(canvas) {
   let terrainThaw = false;
   let terrainClear = 0;
   let terrainClearing = null;
+  let terrainHidden = null; // ART P3: scenery pieces under a building (indices)
+  let coverKey = '';
+  let coverRev = -1;
+  let coverState = null;
+  const drawWindows = createWindows(); // ART P3: windows light up inside the net light
   let terrainUnusedSet = new Set();
   let board = {}; // scale -> canvas of the model board (ART B5.4, boardview.js)
   let boardKey = null;
@@ -3435,12 +3442,17 @@ export function createRenderer(canvas) {
       for (const id of appeared.keys()) if (!alive.has(id)) { appeared.delete(id); shownAim.delete(id); }
     }
     // Unused fields depend on map and rules only (fixed per match): check again for a new state or map.
-    const clearNow = clearingKey(state.buildings, state.reserves); // POLISH 5: stumps under sawmills, empty woods
+    if (coverRev !== state.netRev || coverState !== state) { // ART P3: which scenery pieces stand under a building
+      coverRev = state.netRev; coverState = state;
+      coverKey = sceneryCover(map, state.buildings);
+    }
+    const clearNow = `${clearingKey(state.buildings, state.reserves)}|${coverKey}`; // POLISH 5: stumps under sawmills, empty woods
     if (terrainState !== state || terrainMapId !== state.mapId || terrainThaw !== !!state.thawed || terrainClear !== clearNow) {
       terrainState = state;
       terrainMapId = state.mapId;
       terrainThaw = !!state.thawed; // map 12 „Eisgang“: the ice broke – open water
       terrainClear = clearNow;
+      terrainHidden = new Set(coverKey.split(',').filter(Boolean).map(Number));
       const unused = new Set(TERRAIN_NAMES.filter((name) => terrainUnused(state, name)));
       const key = `${state.mapId}|${[...unused].join(',')}|${state.thawed ? 'open' : ''}|${clearNow}`;
       if (terrainMap !== key) {
@@ -3460,7 +3472,7 @@ export function createRenderer(canvas) {
     cull.y0 = cam.y - cam.viewH / 2 / cam.zoom;
     cull.y1 = cam.y + cam.viewH / 2 / cam.zoom;
     const scale = TERRAIN_SCALES.find((sc) => sc >= want - 0.05) ?? TERRAIN_SCALES[TERRAIN_SCALES.length - 1];
-    terrain[scale] ??= buildTerrainLayer(map, T, scale, terrainUnusedSet, terrainThaw, terrainClearing);
+    terrain[scale] ??= buildTerrainLayer(map, T, scale, terrainUnusedSet, terrainThaw, terrainClearing, terrainHidden);
 
     // ART B5.4: the table, then the board (edge, shadow, brackets, chapter plate), then the map on it.
     const plate = plateText(state.mapId, state.rules);
@@ -3473,6 +3485,13 @@ export function createRenderer(canvas) {
     drawPlate(ctx, map, T, cam.zoom, plate); // POLISH 5: at least THEME.board.plate.minPx on screen
     shiftNow = shiftLight.look(state, now);
     drawLitTerrain(state, map, T, scale, now, !!view.showNet, !!view.tool, shiftNow.calm ? null : shiftNow);
+    const netNow = getNetwork(state);
+    drawWindows(ctx, map, T, now, (c, r) => { // ART P3: distance to the lighting depot, −1 = dark
+      const d = netNow.depotAt(c + 0.5, r + 0.5);
+      if (!d) return -1;
+      const k = centerOf(d);
+      return Math.hypot(k.x - c - 0.5, k.y - r - 0.5);
+    }, terrainHidden);
     const weather = view.weather !== false;
     drawBiomeLive(ctx, map, T, now, weather); // ART B2: surf, waves (Wetter An), lighthouse beam (coast only)
     drawWinterLive(ctx, state, map, T, now, (b) => CONFIG.buildings[b.type]?.size ?? 1, weather); // ART B3.2: ice holes

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.247.0 – 2026-12-08 · Das Land lebt im Netzlicht
+- **Die Platte ist nicht mehr leer:** Auf jeder Karte stehen kleine Modellbahn-Gruppen: Arbeiterhaus, Lattenzaun und Kohlelore im Kohlental, Fischerhütte, Trockenmauer und Boot an der Küste und im Gebirge, Hütte mit Schneedach, Holzstapel und Zaun im Schnee. Höchstens 8 Gruppen je Karte, immer mit Abstand zum Pfad.
+- **Dein Netz bringt das Licht:** Außerhalb des Netzes sind die Fenster dunkel. Wächst dein Netz über ein Haus, geht sein Fenster an, eins nach dem anderen von innen nach außen. Kappt ein Saboteur dein Depot, gehen die Fenster wieder aus.
+- Die Szenerie ist dunkel und still. Sie sieht nie aus wie etwas, das du bauen kannst. Baust du auf ihr Feld, verschwindet sie unter deinem Gebäude.
+
 ## v0.246.0 – 2026-12-08 · Bauen hat Wirkung
 - **Jeder Bau wird hingestellt:** Vier Messing-Ecken markieren den Bauplatz. Das Gebäude kommt von oben auf die Platte, sein Schatten bleibt am Boden. Beim Aufsetzen läuft ein Staubring nach außen.
 - **Das Netz schließt an:** Ein Lichtpunkt läuft vom Depot oder HQ zum neuen Gebäude, die Linie wächst hinter ihm.
