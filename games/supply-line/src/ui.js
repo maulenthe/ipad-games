@@ -3496,19 +3496,20 @@ export function createUI(root, handlers) {
     /** progress: share 0..1 of the running wave (bar under the text), null in the build phase. */
     /** UX-Pass U12: a tap on the locked wave button lights it up once (its text names the next step). */
     nudgeWave() { glow(waveBtn); },
-    setWave(title, sub, enabled, urgent, progress = null) {
+    setWave(title, sub, enabled, urgent, progress = null, cost = null) {
       const pct = progress == null ? -1 : Math.round(progress * 100);
-      const key = `${title}|${sub}|${enabled}|${urgent}|${pct}`;
+      const key = `${title}|${sub}|${enabled}|${urgent}|${pct}|${cost}`;
       if (key === lastWave) return;
       lastWave = key;
       waveTitle.textContent = title;
-      waveSub.textContent = sub;
+      // QA 08.12. (Eisenkessel W14): the price of calling now stands in red beside the bonus (callCost).
+      waveSub.replaceChildren(cost ? sub.replace(/ · [^·]*$/, '') : sub, ...(cost ? [' · ', el('b', { class: 'wcost' }, cost)] : []));
       waveBtn.disabled = !enabled;
       waveBtn.classList.toggle('urgent', !!urgent);
       waveBtn.classList.toggle('running', pct >= 0);
       waveBar.classList.toggle('hidden', pct < 0);
       if (pct >= 0) waveFill.style.width = `${pct}%`;
-      const shape = `${title}|${sub}|${pct >= 0}`;
+      const shape = `${title}|${sub}|${cost}|${pct >= 0}`;
       if (shape !== lastWaveShape) { lastWaveShape = shape; stackWave(); }
     },
   };

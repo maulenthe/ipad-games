@@ -391,6 +391,7 @@ textarea {
 }
 .wave-btn b { font-size: var(--fs-headline); color: var(--gold); }
 .wave-btn span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.wave-btn span b.wcost { font-size: inherit; color: var(--danger); } /* QA 08.12.: the price of calling now */
 .wave-btn { transition: opacity .25s ease-out, background-color .25s ease-out, border-color .25s ease-out; }
 .wave-btn:active { transform: scale(.97); }
 .wave-btn:disabled { border-color: var(--line); background: linear-gradient(var(--panel), var(--panel)), var(--bg); }
@@ -1409,6 +1410,7 @@ textarea {
 .preview-mini .mwarn.low { color: var(--danger); }
 .preview-mini .mwarn.fair { color: var(--warn); }
 .preview-mini .mwarn.ok { color: var(--muted); font-weight: 500; }
+.preview-mini .mwarn.wait, .chip.supply.wait b { color: var(--muted); font-weight: 500; } /* QA 08.12.: forecast runs */
 .preview-mini .mwarn.hidden, .preview-mini .mboss.hidden { display: none; }
 .preview-mini .go { margin-left: auto; color: var(--brass); font-weight: 600; }
 /* POLISH 3 (QA 04.12.): a long verdict stands in its own line under wave and count (ui.js syncMini). */

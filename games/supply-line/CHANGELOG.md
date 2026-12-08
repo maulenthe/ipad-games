@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.264.1 – 2026-12-08 · Sofort rufen zeigt den Preis
+- **Die Vorschau zeigt keine alte Zeile mehr:** Direkt nach dem Bericht stand in den ersten Sekunden noch die Zeile der letzten Welle (z. B. „! Munition knapp“ in Gelb), obwohl die neue Welle alle ♥ kostete. Jetzt steht dort grau „… Prognose rechnet“, bis die Prognose für die neue Welle fertig ist.
+- **Der Rufknopf zeigt, was der Ruf jetzt kostet:** Kostet die nächste Welle ♥, steht im Knopf rot „jetzt ✗ −18 ♥“ (oder „jetzt ✗ Niederlage“) neben dem Gold-Bonus. Früh rufen für Gold bleibt eine Wahl – aber jetzt siehst du ihren Preis.
+
 ## v0.264.0 – 2026-12-09 · Messingküste mit eigenem Gesicht
 - **Die Messingküste ist jetzt ein Hafenbecken:** Dein HQ steht draußen auf der Mole. Über und unter der Mole liegt ein schmaler Wasserarm, rechts die Einfahrt zum Meer. Vorher waren es zwei gespiegelte Schlangen wie im Kohlental.
 - **Die Gegner laufen an den Kais entlang:** Vom Nordsteg geht es erst durch einen Bogen im Norden, dann am Nordkai entlang. Vom Südsteg kommen sie von unten herauf und laufen am Südkai entlang. Am Hals der Mole treffen sich beide Wege und ziehen in einem großen Bogen durch das Westland zum Tor.

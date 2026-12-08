@@ -59,6 +59,8 @@ function ammoWord(good, short) {
  * preview by itself. cover/supply as for setPreview. Returns { level: 'ok'|'fair'|'low', text } or null.
  */
 export function previewVerdict(cover, supply) {
+  // QA 08.12. (Eisenkessel W14): while the forecast of the new build phase runs, no old verdict of the last wave
+  if (supply?.pending) return { level: 'wait', text: `… ${t('Prognose rechnet')}` };
   const good = supply?.need?.good ?? null;
   if (supply?.lives > 0) {
     // QA 08.12. (Hafenfestung W18): a storm names its gate („✗ Sturm Nordtor · −15 ♥“), before the ammo
@@ -151,6 +153,15 @@ export function chainFirst(fix, lower = false) {
   const parts = fix.types.map((t, i) => fixPart(t, fix.counts[i]));
   const text = t('Zuerst {parts} ({cost} Gold), dann eine Armbrust', { parts: parts.join(', '), cost: fix.cost });
   return lower ? text[0].toLowerCase() + text.slice(1) : text;
+}
+
+/**
+ * QA 08.12. (Eisenkessel W14, „sofort rufen kostet alle ♥“): the price of calling now on the wave button, beside the
+ * bonus – „jetzt ✗ −18 ♥“ or „jetzt ✗ Niederlage“. f: forecast of the next wave or null. null when it costs no life.
+ */
+export function callCost(f) {
+  if (!f || !(f.lives > 0)) return null;
+  return f.fatal ? t('jetzt ✗ Niederlage') : t('jetzt ✗ −{n} ♥', { n: f.lives });
 }
 
 /** QA 2026-12-02: second line of a forecast without empty towers. */
