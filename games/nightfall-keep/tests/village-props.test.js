@@ -1,0 +1,74 @@
+// NK-078: village props answer their building and their place (render-only layout, no DOM).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createState } from '../src/sim/state.js';
+import { terrainOf, distToPolyline, groundAt } from '../src/sim/terrain.js';
+import { THEME } from '../src/theme.js';
+import { villageProps } from '../src/village-props.js';
+import { place } from './helpers.js';
+
+const village = () => { const s = createState(7, 'normal', 'graupass'); s.gold = 9999; return s; };
+const kinds = (props) => props.map(p => p.kind);
+
+test('a farm fences its fields and a house keeps a garden', () => {
+  const s = village();
+  assert.ok(place(s, 'farm', { x: 200, y: -40 }));
+  assert.ok(place(s, 'house', { x: -130, y: 70 }));
+  const props = villageProps(s, terrainOf(s));
+  const fence = props.find(p => p.kind === 'fence');
+  assert.ok(fence && fence.pts.filter(Boolean).length >= 6, 'fence has posts');
+  assert.equal(props.filter(p => p.kind === 'field' || p.kind === 'sprouts').length, 3);
+  assert.ok(kinds(props).includes('garden'));
+});
+
+test('towers carry two torches at their foot', () => {
+  const s = village();
+  const tower = place(s, 'archer', { x: -160, y: 160 });
+  const torches = villageProps(s, terrainOf(s)).filter(p => p.kind === 'torch');
+  assert.equal(torches.length, 2);
+  for (const t of torches) assert.ok(Math.hypot(t.x - tower.x, t.y - tower.y) < 40);
+});
+
+test('the woodcutter leaves stumps on the way to the forest', () => {
+  const s = village();
+  const T = terrainOf(s);
+  const [fx, fy, fr] = T.forests[0];
+  const lumber = place(s, 'lumber', { x: fx * 0.7, y: fy * 0.7 });
+  assert.ok(lumber);
+  const edge = (x, y) => Math.hypot(x - fx, y - fy) - fr;
+  const stumps = villageProps(s, T).filter(p => p.kind === 'stump');
+  assert.ok(stumps.length >= 1, 'at least one stump');
+  for (const st of stumps) assert.ok(edge(st.x, st.y) < edge(lumber.x, lumber.y), 'stump lies towards the forest');
+});
+
+test('the green gains a well from three houses and a market from eight buildings', () => {
+  const s = village();
+  const T = terrainOf(s);
+  const spots = [[-130, 70], [120, 100], [-60, 160], [200, -40], [-210, -60], [40, -160], [-170, 170], [210, 170]];
+  const types = ['house', 'house', 'house', 'farm', 'farm', 'barracks', 'archer', 'mage'];
+  for (let i = 0; i < 2; i++) assert.ok(place(s, types[i], { x: spots[i][0], y: spots[i][1] }));
+  assert.ok(!kinds(villageProps(s, T)).includes('well'), 'no well with two houses');
+  for (let i = 2; i < 7; i++) assert.ok(place(s, types[i], { x: spots[i][0], y: spots[i][1] }));
+  let props = villageProps(s, T);
+  assert.ok(kinds(props).includes('well'), 'well with three houses');
+  assert.ok(!kinds(props).includes('market'), 'no market with seven buildings');
+  assert.ok(place(s, types[7], { x: spots[7][0], y: spots[7][1] }));
+  props = villageProps(s, T);
+  assert.ok(kinds(props).includes('market'), 'market with eight buildings');
+  // Props never stand on a road or in the water.
+  for (const p of props) {
+    if (p.kind === 'fence' || p.kind === 'field' || p.kind === 'sprouts' || p.kind === 'hay' || p.kind === 'garden' || p.kind === 'torch') continue;
+    for (const road of T.roads) assert.ok(distToPolyline(road.pts, p.x, p.y) >= THEME.village.clearRoad, `${p.kind} on a road`);
+    assert.notEqual(groundAt(T, p.x, p.y), 'water');
+  }
+});
+
+test('the layout is cached until the village changes', () => {
+  const s = village();
+  place(s, 'house', { x: -130, y: 70 });
+  const T = terrainOf(s);
+  const a = villageProps(s, T);
+  assert.equal(villageProps(s, T), a);
+  place(s, 'archer', { x: -160, y: 160 });
+  assert.notEqual(villageProps(s, T), a);
+});

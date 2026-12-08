@@ -23,18 +23,18 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 14. ~~**NK-074 Palisaden-Vorschau in Mauerform**~~, ~~**NK-075 Paare finden (v0.58.0)**~~ – erledigt: grüne Punkte an Plätzen mit Paar-Bonus, Pfahl-Vorschau mit dunklem Rand, größere Trittsteine.
 15. ~~**NK-076 Gebäude sperren den Umweg (v0.59.0)**~~ – erledigt: Gebäude und Ruinen sind Hindernisse (`walls.buildingBlock`), Wege neu bei jedem Bau; Gegner-Schild am richtigen Rand; „Noch kein Partner“.
 16. ~~**NK-077 Bauvorschau zeigt, ob ein Gebäude einen Umweg schließt (v0.60.0)**~~ – erledigt (`buildingEffect` in `wall-line.js`).
-17. **NK-078 Optik-Schliff Dorf** (Auftrag C, „deutlich schöner und liebevoll“): Holzstapel an Holzfäller und Kaserne, Fackeln an Türmen, Zäune an Höfen – Canvas, ART.md beachten.
+17. ~~**NK-078 Optik-Schliff Dorf (v0.61.0)**~~ – erledigt: Zäune, Holzstapel, Baumstümpfe, Übungsplatz, Turmfackeln, Brunnen und Markt (`village-props.js`).
+18. **NK-079 Gebäude reagieren auf Nachbarn und Nacht** (Auftrag C, „miteinander wachsen/reagieren“): Rauch nur bei Arbeit, Truppen üben am Tag auf dem Übungsplatz, Schaden zeigt Rauch und Risse am Gebäude – Canvas, ART.md beachten.
 
-### Übergabenotiz (2026-12-08, v0.60.0)
+### Übergabenotiz (2026-12-09, v0.61.0)
 
 - 3.0-Modell überall: Gebäude über `place`, Mauerzug über `buildWallLine`; Karte = `CONFIG.campaigns.<id>` (+ `campaignOrder`, `THEME.looks`, Zeile im Bot-Test).
-- **Umweg:** `sim/detour.js` – `wallSegments` liefert Mauern als Strecken und Gebäude als Scheiben `[x, y, x, y, r]` (`walls.buildingBlock`). `state.paths` wird bei jedem `place`/`relocate`/`demolish` neu gerechnet (nicht nachts).
-- **Ausbaupfade:** `sim/upgrade-tree.js` (`upgradeTree`, Feldliste `FIELDS`), Panel `ui-upgrades.js`. **Paare:** `sim/synergies.js` (`missingPartner`, `pairSpots`, `placementLinks`).
-- **Gegner-Schild am Rand:** `attack-view.js` → `offscreenAttacks` gibt `left/top/alignX/alignY` (Test in `maps.test.js`).
-- **Struktur:** `render.js` ~930, `ui.js` ~890 Zeilen – neue Panels als eigenes Modul.
+- **Umweg:** `sim/detour.js` (Mauern als Strecken, Gebäude als Scheiben); `state.paths` neu bei jedem `place`/`relocate`/`demolish`.
+- **Ausbaupfade:** `sim/upgrade-tree.js`, Panel `ui-upgrades.js`. **Paare:** `sim/synergies.js`. **Bauvorschau:** `placement.closes` = `buildingEffect`.
+- **Dorf-Details:** `village-props.js` (Felder, Zaun, Garten, Holz, Stümpfe, Übungsplatz, Fackeln, Brunnen, Markt). Layout gecacht je Gebäudestand; Werte in `THEME.village`. `landscape.js` exportiert `col`, `rnd`, `villageLanes`.
+- **Struktur:** `render.js` ~935, `ui.js` ~890, `landscape.js` ~650 Zeilen – neue Panels und Zeichnungen als eigenes Modul.
 - Bot-Test: `villageBot` gewinnt leicht und normal auf allen Karten, passiv fällt bis Nacht 2–3. Debug: `__game.start('<karte>')`.
-- **Bauvorschau:** `placement.closes` = `buildingEffect(state, type, site)` (nur Wege, die das Gebäude berührt; nur Neubau, nicht Versetzen).
-- Spielstand v24 (Migration rechnet die Umwege neu). Nächstes: NK-078.
+- Spielstand v24 (keine State-Änderung in v0.61.0). Nächstes: NK-079.
 
 ## Frühere Prüfpunkte
 

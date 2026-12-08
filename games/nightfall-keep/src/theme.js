@@ -158,6 +158,10 @@ export const THEME = {
   // Snow on winter (and a little on alpine) maps, mist on the moor, gulls on the coast, fireflies in the deep wood.
   weather: { flakes: 70, flakeSpeed: 26, flakeShade: '#7f93a8', mist: 6, area: 700, gulls: 7, gull: '#3d4550',
     fireflies: 40, firefly: '#f3f7a0' },
+  // NK-078 village props (village-props.js): fences, woodpiles, stumps, training yard, tower torches, well and market.
+  village: { fenceStep: 0.24, stumps: 3, stumpReach: 150, clearBuilding: 30, clearRoad: 16, torchSpread: 25, torchDrop: 14,
+    wellHouses: 3, marketBuildings: 8, flameOuter: '#ffb347', flameInner: '#fff1b8',
+    roof: ['#d98c6a', '#6b4f55'], awning: ['#c9604f', '#5e3f4c'] },
   // The keep per stage (0 wooden tower .. 3 fortress): sprite size and yard radius in keep radii / world units.
   keep: { size: [3.6, 4.1, 4.7, 5.3], yard: [56, 68, 82, 96], torches: [2, 3, 4, 6],
     names: ['Holzturm', 'Steinturm', 'Steinburg', 'Festung'] },

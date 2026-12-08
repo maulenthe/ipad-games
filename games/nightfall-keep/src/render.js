@@ -13,6 +13,7 @@ import { castleProjectLevel } from './sim/campaign.js';
 import { terrainOf } from './sim/terrain.js';
 import { walkersAround } from './sim/detour.js';
 import { paintLandscape, drawVillageGround, drawVillageAir, drawWallLine, drawFootprint } from './landscape.js';
+import { drawVillageProps } from './village-props.js';
 
 const A = THEME.accent;
 const TAU = Math.PI * 2;
@@ -858,6 +859,7 @@ export function createRenderer(canvas) {
     drawLights(state);
     const terrain = terrainOf(state);
     drawVillageGround(ctx, state, terrain, now, blend, glow);
+    drawVillageProps(ctx, state, terrain, now, blend, glow);
     drawPreviewPaths(state);
     drawAttackCamps(state, now);
     const sel = view.selectedSlot != null ? state.slots[view.selectedSlot] : null;

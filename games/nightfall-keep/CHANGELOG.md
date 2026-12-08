@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.61.0 · 2026-12-09 · Das Dorf lebt
+
+- Jedes Gebäude zeigt jetzt seine Arbeit: Der Holzfäller stapelt Holz neben dem Hackklotz, und eine Spur aus Baumstümpfen führt zu seinem Wald. Der Steinmetz legt geschnittene Steinblöcke bereit.
+- Höfe haben einen Holzzaun um ihre drei Felder. Wo ein Weg oder eine Straße kreuzt, bleibt eine Lücke im Zaun.
+- Die Kaserne hat einen Übungsplatz mit Strohpuppe und Speer-Ständer.
+- Bogen- und Magiertürme und das Wachtor tragen zwei Fackeln. Nachts brennen sie und flackern warm.
+- Das Dorf wächst sichtbar: Ab drei Häusern steht ein Brunnen am belebtesten Weg, ab acht Gebäuden ein Marktstand mit gestreiftem Dach.
+
 ## v0.60.0 · 2026-12-08 · Die Vorschau sieht die Lücke
 
 - Stellst du ein Gebäude in den Weg um eine Mauer, sagt das Bau-Panel vorher, was es bringt: „✓ Bachfurt: Weg um die Mauer +59 → +183. Plünderer brechen jetzt die Mauer.“ Schließt es den Weg ganz, steht dort „Kein Weg mehr um die Mauer“.

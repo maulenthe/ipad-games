@@ -1,0 +1,282 @@
+// NK-078 render-only village props: each building answers its place and its lane.
+// Farms fence their fields, the woodcutter stacks logs and leaves stumps towards the forest,
+// the barracks keeps a training yard, towers carry torches, and the village green gains a well and a market.
+// Draws only, never changes state. The layout is cached and rebuilt only when the village changes.
+import { THEME, mix } from './theme.js';
+import { oval } from './drawing.js';
+import { groundAt, distToPolyline } from './sim/terrain.js';
+import { col, rnd, villageLanes } from './landscape.js';
+
+const P = THEME.village;
+let key = '';
+let props = [];
+
+/** True when a prop of radius r at (x, y) stays clear of other buildings, roads and water. */
+function free(state, T, x, y, r, own) {
+  for (const s of state.slots) {
+    if (s.building && s !== own && s.kind !== 'wall' && Math.hypot(s.x - x, s.y - y) < P.clearBuilding + r) return false;
+  }
+  if (Math.hypot(x, y) < THEME.keep.yard[3] + r) return false;
+  for (const road of T.roads) if (distToPolyline(road.pts, x, y) < P.clearRoad + r) return false;
+  const ground = groundAt(T, x, y);
+  return ground !== 'water' && ground !== 'rock';
+}
+
+/** Rebuilds the prop layout from the buildings and their lanes. */
+function layout(state, T) {
+  const list = villageLanes(state);
+  const out = [];
+  const add = (kind, x, y, a = 0, own = null, r = 8) => { if (free(state, T, x, y, r, own)) out.push({ kind, x, y, a }); };
+  const houses = state.slots.filter(s => s.building?.type === 'house' && !s.building.ruined).length;
+  let built = 0;
+  for (const l of list) {
+    const s = state.slots[l.seed];
+    const b = s?.building;
+    if (!b || b.ruined) continue;
+    built++;
+    // u points from the lane into the building ("back"), v runs sideways.
+    const ux = (l.bx - l.ax) / l.len; const uy = (l.by - l.ay) / l.len;
+    const vx = -uy; const vy = ux;
+    const side = rnd(s.id, 3) < 0.5 ? 1 : -1;
+    const at = (back, across) => [s.x + ux * back + vx * across * side, s.y + uy * back + vy * across * side];
+    if (b.type === 'farm') {
+      const away = Math.atan2(s.y, s.x);
+      for (let k = -1; k <= 1; k++) {
+        const a = away + k * 0.9;
+        out.push({ kind: k ? 'field' : 'sprouts', x: s.x + Math.cos(a) * 40, y: s.y + Math.sin(a) * 34, a });
+      }
+      // A rail fence round the fields; a post that would stand in a lane or a road is left out (a gap is a gate).
+      const pts = [];
+      for (let a = away - 1.45; a <= away + 1.46; a += P.fenceStep) {
+        const x = s.x + Math.cos(a) * 64; const y = s.y + Math.sin(a) * 54;
+        pts.push(free(state, T, x, y, 2, s) ? [x, y] : null);
+      }
+      out.push({ kind: 'fence', x: s.x, y: s.y, pts });
+      for (let k = 0; k < 2; k++) {
+        const x = l.bx - ux * 30 + uy * (k ? 14 : -16); const y = l.by - uy * 26 - ux * (k ? 14 : -16);
+        out.push({ kind: 'hay', x, y, a: 0 });
+      }
+    } else if (b.type === 'house') {
+      out.push({ kind: 'garden', x: l.bx + ux * 34, y: l.by + uy * 28, a: Math.atan2(uy, ux), seed: l.seed });
+      add('logs', ...at(-4, 26), 0, s, 6);
+    } else if (b.type === 'lumber') {
+      add('logs', ...at(-8, 30), 0, s);
+      add('block', ...at(-14, -28), 0, s, 6);
+      // Stumps lead from the woodcutter to the nearest forest edge: he has been cutting there.
+      let best = null; let bestD = Infinity;
+      for (const f of T.forests) {
+        const d = Math.hypot(f[0] - s.x, f[1] - s.y) - f[2];
+        if (d < bestD) { bestD = d; best = f; }
+      }
+      if (best && bestD < P.stumpReach) {
+        const d = Math.hypot(best[0] - s.x, best[1] - s.y) || 1;
+        const fx = (best[0] - s.x) / d; const fy = (best[1] - s.y) / d;
+        for (let i = 0; i < P.stumps; i++) {
+          const k = 34 + (Math.max(0, bestD) + 10) * (i + 0.5) / P.stumps;
+          const j = (rnd(s.id, 20 + i) - 0.5) * 26;
+          add('stump', s.x + fx * k - fy * j, s.y + fy * k + fx * j, 0, s, 4);
+        }
+      }
+    } else if (b.type === 'barracks') {
+      const [yx, yy] = at(40, 0);
+      if (free(state, T, yx, yy, 14, s)) {
+        out.push({ kind: 'yard', x: yx, y: yy, a: Math.atan2(uy, ux) });
+        out.push({ kind: 'dummy', x: yx + vx * 9, y: yy + vy * 9 - 2, a: 0 });
+        out.push({ kind: 'rack', x: yx - vx * 11, y: yy - vy * 11, a: 0 });
+      }
+      add('logs', ...at(-6, 32), 0, s, 6);
+    } else if (b.type === 'mason') {
+      add('stones', ...at(-6, 32), 0, s, 7);
+    } else if (b.type === 'archer' || b.type === 'mage' || b.type === 'gate') {
+      for (const dx of [-1, 1]) out.push({ kind: 'torch', x: s.x + dx * P.torchSpread, y: s.y + P.torchDrop, a: 0, phase: s.id * 1.7 + dx });
+    }
+  }
+  // The village green grows with the village: first a well beside the busiest lane, later a market stall.
+  const busiest = [...list].filter(l => !state.slots[l.seed]?.building?.ruined).sort((a, b) => b.load - a.load || b.len - a.len);
+  const milestones = [];
+  if (houses >= P.wellHouses) milestones.push('well');
+  if (built >= P.marketBuildings) milestones.push('market');
+  for (const kind of milestones) {
+    let placed = false;
+    for (const l of busiest) {
+      for (const along of [0.45, 0.6, 0.3]) {
+        for (const sideways of [1, -1]) {
+          const ux = (l.bx - l.ax) / l.len; const uy = (l.by - l.ay) / l.len;
+          const x = l.ax + (l.bx - l.ax) * along - uy * sideways * (l.width / 2 + 16);
+          const y = l.ay + (l.by - l.ay) * along + ux * sideways * (l.width / 2 + 16);
+          if (out.some(p => (p.kind === 'well' || p.kind === 'market') && Math.hypot(p.x - x, p.y - y) < 40)) continue;
+          if (free(state, T, x, y, 14, null)) { out.push({ kind, x, y, a: 0 }); placed = true; break; }
+        }
+        if (placed) break;
+      }
+      if (placed) break;
+    }
+  }
+  return out;
+}
+
+/** The current layout (exported for tests); rebuilt only when buildings change. */
+export function villageProps(state, T) {
+  let k = state.campaign + '|';
+  for (const s of state.slots) if (s.building && s.kind !== 'wall') k += s.id + s.building.type + (s.building.ruined ? 'r' : '') + s.x + ',' + s.y + ';';
+  if (k !== key) { key = k; props = layout(state, T); }
+  return props;
+}
+
+/** Ground props under the buildings, drawn every frame from the cached layout. */
+export function drawVillageProps(ctx, state, T, now, t, glow) {
+  const list = villageProps(state, T);
+  const shade = col('hillShade', t, 0.42);
+  for (const p of list) {
+    const { x, y } = p;
+    switch (p.kind) {
+      case 'field': case 'sprouts':
+        ctx.save(); ctx.translate(x, y); ctx.rotate(p.a);
+        ctx.fillStyle = col(p.kind === 'field' ? 'field' : 'sprout', t);
+        ctx.beginPath(); ctx.roundRect(-15, -12, 30, 24, 4); ctx.fill();
+        ctx.strokeStyle = col('furrow', t, 0.8); ctx.lineWidth = 1.4;
+        for (let f = -9; f <= 9; f += 4.5) { ctx.beginPath(); ctx.moveTo(-13, f); ctx.lineTo(13, f); ctx.stroke(); }
+        ctx.restore();
+        break;
+      case 'fence': {
+        // Two rails between neighbouring posts, then the posts on top.
+        ctx.strokeStyle = col('stake', t); ctx.lineWidth = 1.5;
+        for (const lift of [6, 2.5]) {
+          ctx.beginPath();
+          for (let i = 1; i < p.pts.length; i++) {
+            const a = p.pts[i - 1]; const b = p.pts[i];
+            if (!a || !b) continue;
+            ctx.moveTo(a[0], a[1] - lift); ctx.lineTo(b[0], b[1] - lift);
+          }
+          ctx.stroke();
+        }
+        for (const q of p.pts) {
+          if (!q) continue;
+          oval(ctx, q[0] + 1.5, q[1] + 1.5, 2.6, 1.3, shade);
+          ctx.fillStyle = col('stake', t); ctx.fillRect(q[0] - 1.3, q[1] - 8, 2.6, 9);
+          ctx.fillStyle = col('stakeLight', t); ctx.fillRect(q[0] - 1.3, q[1] - 8, 2.6, 1.6);
+        }
+        break;
+      }
+      case 'hay':
+        oval(ctx, x + 2, y + 4, 8, 3.5, shade);
+        oval(ctx, x, y, 7, 6, col('field', t));
+        oval(ctx, x - 1.5, y - 2, 4, 3, col('flower', t, 0.8));
+        break;
+      case 'garden':
+        oval(ctx, x, y, 17, 11, col('sprout', t, 0.75), p.a);
+        ctx.fillStyle = col('trunk', t);
+        for (let k = -2; k <= 2; k++) {
+          const a = p.a + k * 0.55;
+          ctx.fillRect(x + Math.cos(a) * 18 - 1, y + Math.sin(a) * 12 - 5, 2.2, 6);
+        }
+        for (let k = 0; k < 4; k++) {
+          oval(ctx, x + (rnd(p.seed, k) - 0.5) * 20, y + (rnd(p.seed, k + 9) - 0.5) * 11, 2, 1.6, col(k % 2 ? 'flower' : 'blossom', t));
+        }
+        break;
+      case 'logs':
+        // A woodpile seen from the front: log ends in three rows, light cut faces with a ring.
+        oval(ctx, x + 2, y + 5, 13, 3.6, shade);
+        for (const [dx, dy] of [[-7, 2], [0, 2], [7, 2], [-3.5, -3.5], [3.5, -3.5], [0, -9]]) {
+          oval(ctx, x + dx, y + dy, 3.8, 3.6, col('trunk', t));
+          oval(ctx, x + dx - 0.3, y + dy - 0.3, 2.7, 2.5, col('stakeLight', t));
+          oval(ctx, x + dx - 0.3, y + dy - 0.3, 0.9, 0.8, col('stake', t));
+        }
+        break;
+      case 'block':
+        // Chopping block with an axe in it.
+        oval(ctx, x + 1.5, y + 3, 7, 2.8, shade);
+        oval(ctx, x, y + 1, 5.5, 3.2, col('trunk', t));
+        oval(ctx, x, y - 1, 5.5, 3.2, col('stakeLight', t));
+        ctx.strokeStyle = col('trunk', t); ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(x + 1, y - 1.5); ctx.lineTo(x + 6, y - 10); ctx.stroke();
+        ctx.fillStyle = col('rockShade', t);
+        ctx.beginPath(); ctx.moveTo(x - 1, y - 0.5); ctx.lineTo(x + 3.5, y - 4); ctx.lineTo(x + 1.5, y + 0.5); ctx.closePath(); ctx.fill();
+        break;
+      case 'stump':
+        oval(ctx, x + 1.2, y + 2.2, 5.2, 2.2, shade);
+        oval(ctx, x, y + 0.8, 4.4, 2.8, col('trunk', t));
+        oval(ctx, x, y - 0.6, 4.2, 2.5, col('stakeLight', t));
+        oval(ctx, x, y - 0.6, 1.3, 0.8, col('stake', t));
+        break;
+      case 'yard':
+        oval(ctx, x, y, 24, 14, col('lane', t, 0.85), p.a);
+        oval(ctx, x, y, 24, 14, col('laneEdge', t, 0.35), p.a);
+        oval(ctx, x - 2, y - 1, 19, 10, col('lane', t, 0.9), p.a);
+        break;
+      case 'dummy':
+        // A straw training dummy on a post.
+        oval(ctx, x + 2, y + 3, 5, 2, shade);
+        ctx.fillStyle = col('trunk', t); ctx.fillRect(x - 1, y - 14, 2, 16);
+        ctx.fillRect(x - 6, y - 10, 12, 1.8);
+        oval(ctx, x, y - 6, 4.2, 5.2, col('field', t));
+        oval(ctx, x, y - 14, 2.8, 2.8, col('field', t));
+        oval(ctx, x - 0.8, y - 7, 1.6, 1.6, col('villager', t));
+        break;
+      case 'rack':
+        // A rack with three spears.
+        oval(ctx, x + 1.5, y + 2.5, 7, 2, shade);
+        ctx.fillStyle = col('trunk', t);
+        ctx.fillRect(x - 6, y - 3, 12, 1.8); ctx.fillRect(x - 6, y - 3, 1.6, 5); ctx.fillRect(x + 4.4, y - 3, 1.6, 5);
+        ctx.strokeStyle = col('stake', t); ctx.lineWidth = 1.2;
+        for (const dx of [-3.5, 0, 3.5]) { ctx.beginPath(); ctx.moveTo(x + dx, y + 1); ctx.lineTo(x + dx + 1, y - 15); ctx.stroke(); }
+        ctx.fillStyle = col('rockLight', t);
+        for (const dx of [-3.5, 0, 3.5]) { ctx.beginPath(); ctx.moveTo(x + dx + 1, y - 19); ctx.lineTo(x + dx + 2.4, y - 15); ctx.lineTo(x + dx - 0.2, y - 15); ctx.closePath(); ctx.fill(); }
+        break;
+      case 'stones':
+        // Cut stone blocks, ready for the keep.
+        oval(ctx, x + 2, y + 5, 13, 3.4, shade);
+        for (const [dx, dy, w] of [[-7, 0, 8], [2, 0, 9], [-3, -6, 8]]) {
+          ctx.fillStyle = col('rockShade', t); ctx.fillRect(x + dx, y + dy, w, 6);
+          ctx.fillStyle = col('rockLight', t); ctx.fillRect(x + dx, y + dy, w, 2.2);
+        }
+        break;
+      case 'torch': {
+        // A torch post at the tower foot: dark by day, a flickering flame with warm light at night.
+        oval(ctx, x + 1.5, y + 1.5, 3, 1.4, shade);
+        ctx.fillStyle = col('trunk', t); ctx.fillRect(x - 1.1, y - 15, 2.2, 16);
+        ctx.fillStyle = col('rockShade', t); ctx.fillRect(x - 2.2, y - 17, 4.4, 3);
+        if (t > 0.05) {
+          const f = 0.85 + 0.15 * Math.sin(now * 11 + p.phase) * Math.sin(now * 7.3 + p.phase * 2);
+          if (glow) {
+            ctx.globalAlpha = 0.55 * t * f;
+            ctx.drawImage(glow, x - 30, y - 38, 60, 46);
+            ctx.globalAlpha = 1;
+          }
+          oval(ctx, x, y - 20, 2.6 * f, 4 * f, P.flameOuter);
+          oval(ctx, x, y - 19, 1.4, 2.4 * f, P.flameInner);
+        }
+        break;
+      }
+      case 'well':
+        // A round stone well with a small roof on two posts and a bucket.
+        oval(ctx, x + 2, y + 5, 14, 5, shade);
+        oval(ctx, x, y + 2, 11, 7, col('rockShade', t));
+        oval(ctx, x, y, 11, 7, col('rock', t));
+        oval(ctx, x, y, 7.5, 4.5, col('water', t));
+        oval(ctx, x - 2, y - 1, 3, 1.2, col('waterLight', t, 0.7));
+        ctx.fillStyle = col('trunk', t);
+        ctx.fillRect(x - 10, y - 20, 2, 20); ctx.fillRect(x + 8, y - 20, 2, 20);
+        ctx.fillStyle = mix(P.roof[0], P.roof[1], t);
+        ctx.beginPath(); ctx.moveTo(x - 14, y - 18); ctx.lineTo(x, y - 27); ctx.lineTo(x + 14, y - 18); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = col('stake', t); ctx.fillRect(x + 1, y - 11, 4, 4);
+        break;
+      case 'market': {
+        // A market stall with a striped awning and a few baskets of goods.
+        oval(ctx, x + 2, y + 6, 18, 5, shade);
+        ctx.fillStyle = col('trunk', t);
+        ctx.fillRect(x - 15, y - 14, 2, 18); ctx.fillRect(x + 13, y - 14, 2, 18);
+        ctx.fillStyle = col('stake', t); ctx.fillRect(x - 15, y - 2, 30, 6);
+        ctx.fillStyle = col('stakeLight', t); ctx.fillRect(x - 15, y - 2, 30, 1.6);
+        for (let i = 0; i < 6; i++) {
+          ctx.fillStyle = i % 2 ? mix(P.awning[0], P.awning[1], t) : col('snow', t);
+          ctx.fillRect(x - 17 + i * 34 / 6, y - 20, 34 / 6 + 0.3, 8);
+        }
+        oval(ctx, x - 7, y - 3, 3.5, 2.2, col('field', t));
+        oval(ctx, x, y - 3, 3.5, 2.2, col('blossom', t));
+        oval(ctx, x + 7, y - 3, 3.5, 2.2, col('leaf', t));
+        break;
+      }
+    }
+  }
+}

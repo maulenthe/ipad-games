@@ -13,9 +13,9 @@ function useLook(T) {
   const look = T.look;
   L = !look ? THEME.landscape : (looks[look] ??= { ...THEME.landscape, ...THEME.looks[look] });
 }
-const col = (key, t, a = 1) => mix(L[key][0], L[key][1], t, a);
+export const col = (key, t, a = 1) => mix(L[key][0], L[key][1], t, a);
 /** Stable pseudo-random number in [0, 1) for decoration (never game logic). */
-const rnd = (i, k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
+export const rnd = (i, k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
 
 /** Smooth curve through points [[x, y], ...] (quadratic through the midpoints). */
 function smoothPath(c, pts) {
@@ -347,7 +347,7 @@ let laneKey = '';
 let lanes = [];
 
 /** Lanes grow from the keep to every building; each lane is as wide as the traffic it carries. */
-function villageLanes(state) {
+export function villageLanes(state) {
   let key = '';
   for (const s of state.slots) if (s.building && s.kind !== 'wall') key += s.id + ':' + s.x + ',' + s.y + ';';
   if (key === laneKey) return lanes;
@@ -444,47 +444,7 @@ export function drawVillageGround(ctx, state, T, now, t, glow = null) {
     oval(ctx, x - r * 0.3, y - r * 0.28, r * 0.3, r * 0.18, col('snow', t, 0.5));
   }
 
-  for (const s of state.slots) {
-    if (s.building?.type !== 'farm' || s.building.ruined) continue;
-    const away = Math.atan2(s.y, s.x);
-    for (let k = -1; k <= 1; k++) {
-      const a = away + k * 0.9;
-      ctx.save();
-      ctx.translate(s.x + Math.cos(a) * 40, s.y + Math.sin(a) * 34);
-      ctx.rotate(a);
-      ctx.fillStyle = col(k ? 'field' : 'sprout', t);
-      ctx.beginPath(); ctx.roundRect(-15, -12, 30, 24, 4); ctx.fill();
-      ctx.strokeStyle = col('furrow', t, 0.8); ctx.lineWidth = 1.4;
-      for (let f = -9; f <= 9; f += 4.5) { ctx.beginPath(); ctx.moveTo(-13, f); ctx.lineTo(13, f); ctx.stroke(); }
-      ctx.restore();
-    }
-  }
-
-  // Buildings answer their lane: a house keeps a fenced garden behind it, a farm stacks hay beside its door.
-  for (const l of list) {
-    const b = state.slots[l.seed]?.building;
-    if (!b || b.ruined || (b.type !== 'house' && b.type !== 'farm')) continue;
-    const ux = (l.bx - l.ax) / l.len; const uy = (l.by - l.ay) / l.len;
-    if (b.type === 'farm') {
-      for (let k = 0; k < 2; k++) {
-        const x = l.bx - ux * 30 + uy * (k ? 14 : -16); const y = l.by - uy * 26 - ux * (k ? 14 : -16);
-        oval(ctx, x + 2, y + 4, 8, 3.5, col('hillShade', t, 0.4));
-        oval(ctx, x, y, 7, 6, col('field', t));
-        oval(ctx, x - 1.5, y - 2, 4, 3, col('flower', t, 0.8));
-      }
-      continue;
-    }
-    const gx = l.bx + ux * 34; const gy = l.by + uy * 28;
-    oval(ctx, gx, gy, 17, 11, col('sprout', t, 0.75), Math.atan2(uy, ux));
-    ctx.fillStyle = col('trunk', t);
-    for (let k = -2; k <= 2; k++) {
-      const a = Math.atan2(uy, ux) + k * 0.55;
-      ctx.fillRect(gx + Math.cos(a) * 18 - 1, gy + Math.sin(a) * 12 - 5, 2.2, 6);
-    }
-    for (let k = 0; k < 4; k++) {
-      oval(ctx, gx + (rnd(l.seed, k) - 0.5) * 20, gy + (rnd(l.seed, k + 9) - 0.5) * 11, 2, 1.6, col(k % 2 ? 'flower' : 'blossom', t));
-    }
-  }
+  // Fields, fences, woodpiles and the rest of the village props: village-props.js (NK-078).
 
   // A lantern post where each lane reaches its building; at night it lights the lane.
   for (const l of list) {
