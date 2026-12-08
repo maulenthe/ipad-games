@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.266.0 – 2026-12-08 · Der Turm zeigt seine Front
+- **Beim Setzen eines Turms steht über dem Geist, welche Front er trifft:** „Trifft Nord + Süd“, wenn seine Reichweite beide Pfade erreicht, sonst „Trifft nur Nord“. So siehst du den Kessel im Eisenkessel direkt auf der Karte.
+- Das gilt auf allen Karten mit mehreren Fronten: Eisenkessel, Messingküste, Hafenfestung und Polarnacht. Der Mörser zählt seine Mindestreichweite mit.
+- **„Trifft keinen Weg“** (gelb) warnt auf jeder Karte, wenn ein Turm keinen Pfad erreicht.
+- Fehler behoben: Die Warnung „verfehlt die Herausforderung“ stand im Englischen auf Deutsch.
+
 ## v0.265.0 – 2026-12-08 · Polarnacht mit eigenem Gesicht
 - **Der Fjord läuft jetzt von Nord nach Süd mitten durch die Karte.** Links steht dein HQ, rechts der Vorposten. Vorher waren es zwei Schlangen über und unter dem Fjord, wie in der Hafenfestung.
 - **Gegenverkehr am Eis:** Die Westfront kommt am Westufer herab, die Ostfront läuft am Ostufer hinauf. Danach biegt jede Front in einem Haken in ihr Land und läuft zu ihrem eigenen Tor (Westtor, Osttor).

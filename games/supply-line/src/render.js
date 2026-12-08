@@ -2793,7 +2793,7 @@ export function createRenderer(canvas) {
       ctx.moveTo(x + s * 0.75, y + s * 0.25); ctx.lineTo(x + s * 0.25, y + s * 0.75);
       ctx.stroke();
     }
-    if (g.label) labelQ.push({ gap: false, prio: 0, text: g.label, x: cx, y: y - T * 0.35, edge: !g.breaks && ((g.gain && g.gain.count) || g.air > 0) ? THEME.ok : THEME.warn, size: 0 });
+    if (g.label) labelQ.push({ gap: false, prio: 0, text: g.label, x: cx, y: y - T * 0.35, edge: !g.breaks && ((g.gain && g.gain.count) || g.air > 0 || g.fronts?.length) ? THEME.ok : THEME.warn, size: 0 });
   }
 
   /** Text on a dark rounded plate (world coordinates, centred at x, bottom at y). */

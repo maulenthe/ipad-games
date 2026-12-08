@@ -12,6 +12,38 @@ import { netReach } from './netgap.js';
 import { getMap } from './sim/map.js';
 import { airGain } from './airview.js';
 
+/**
+ * QA-Spaß 08.12. (Eisenkessel, „Nord + Süd“): indices of the ground routes a tower at (cx, cy) reaches, i.e. some
+ * point of the route lies between minRange and range. Per segment the distance is continuous, so the segment is
+ * hit when its nearest point is within range and its far end is beyond minRange.
+ */
+export function routesHit(map, cx, cy, range, minRange = 0) {
+  const out = [];
+  map.routes.forEach((r, i) => {
+    const pts = r.pts;
+    for (let k = 1; k < pts.length; k++) {
+      const [ax, ay] = pts[k - 1];
+      const [bx, by] = pts[k];
+      const dx = bx - ax;
+      const dy = by - ay;
+      const l2 = dx * dx + dy * dy;
+      const u = l2 > 0 ? Math.max(0, Math.min(1, ((cx - ax) * dx + (cy - ay) * dy) / l2)) : 0;
+      const near = Math.hypot(ax + dx * u - cx, ay + dy * u - cy);
+      const far = Math.max(Math.hypot(ax - cx, ay - cy), Math.hypot(bx - cx, by - cy));
+      if (near <= range + 1e-9 && far >= minRange - 1e-9) { out.push(i); return; }
+    }
+  });
+  return out;
+}
+
+/** Label for the routes a tower hits: „Trifft Nord + Süd“, „Trifft nur Nord“; one route: only „Trifft keinen Weg“. */
+export function frontLabel(hit, piers, routes) {
+  if (!hit.length) return t('Trifft keinen Weg');
+  if (routes < 2 || !piers) return null;
+  const names = hit.map((i) => piers[i]?.short ?? String(i + 1)).join(' + ');
+  return hit.length === routes ? t('Trifft {names}', { names }) : t('Trifft nur {names}', { names });
+}
+
 /** Would a tower at the tile centre (cx, cy) get the signal bonus? (Same rule as signalFactor.) */
 function signalAt(state, cx, cy) {
   const net = getNetwork(state);
@@ -26,7 +58,8 @@ function signalAt(state, cx, cy) {
 
 /**
  * Preview of building `type` at (col, row):
- * { type, col, row, size, cx, cy, ok, reason, range, minRange, airRange, air, net, support, signal, service, serves, gain, label, breaks } (radii in tiles, 0 = none).
+ * { type, col, row, size, cx, cy, ok, reason, range, minRange, airRange, air, net, support, signal, service, serves, gain, label, fronts, breaks }
+ * (radii in tiles, 0 = none; fronts: ground route indices a tower reaches).
  * range already includes the signal bonus (towers are built at tier 0).
  */
 export function placementPreview(state, type, col, row) {
@@ -36,7 +69,7 @@ export function placementPreview(state, type, col, row) {
   const p = {
     type, col, row, size, cx: col + size / 2, cy: row + size / 2,
     ok: check.ok, reason: check.ok ? null : check.reason,
-    range: 0, minRange: 0, airRange: 0, air: 0, net: 0, reach: null, support: 0, signal: false, service: false, serves: null, gain: null, label: null,
+    range: 0, minRange: 0, airRange: 0, air: 0, net: 0, reach: null, support: 0, signal: false, service: false, serves: null, gain: null, label: null, fronts: null,
     breaks: check.ok && wouldBreak(state, { type: 'build', building: type }), // map challenge (third star)
   };
   if (!d) return p;
@@ -51,6 +84,11 @@ export function placementPreview(state, type, col, row) {
       p.airRange = p.range;
       p.air = airGain(state, map, p.cx, p.cy, p.range);
       if (check.ok) p.label = p.air > 1 ? t('Luftweg +{n} Felder', { n: p.air }) : p.air === 1 ? t('Luftweg +1 Feld') : t('Trifft keinen neuen Luftweg');
+    }
+    if (!d.tower.air && check.ok) {
+      const gm = getMap(state.mapId);
+      p.fronts = routesHit(gm, p.cx, p.cy, p.range, p.minRange);
+      p.label = frontLabel(p.fronts, CONFIG.maps[state.mapId]?.piers, gm.routes.length);
     }
   }
   if (d.depot) {
@@ -75,7 +113,7 @@ export function placementPreview(state, type, col, row) {
       if (Math.hypot(c.x - p.cx, c.y - p.cy) <= d.support.radius + 1e-9) p.serves.push(c);
     }
   }
-  if (p.breaks) p.label = `${p.label ? `${p.label} · ` : ''}⚠ verfehlt die Herausforderung`;
+  if (p.breaks) p.label = `${p.label ? `${p.label} · ` : ''}${t('⚠ verfehlt die Herausforderung')}`;
   return p;
 }
 
