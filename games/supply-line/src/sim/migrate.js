@@ -246,6 +246,14 @@ const STEPS = {
     fresh.saveVersion = 40;
     return fresh;
   },
+  // v41 (v0.255) -> v42: Frostsee has its own shape (a ring round the frozen lake, SL 1.1 Punkt 7). Its old buildings
+  // stand on the new path, so a running Frostsee match starts again (same seed, difficulty, rules).
+  41: (s) => {
+    if (s.mapId !== 'frostsee') return s;
+    const fresh = createState(s.seed ?? 1, 'frostsee', s.difficulty, s.rules, s.modifiers ?? []);
+    fresh.saveVersion = 41;
+    return fresh;
+  },
   // v5 (v0.5) -> v6: tower upgrade paths, sticky mines, shells carry only their tower.
   5: (s) => {
     s.mines ??= [];

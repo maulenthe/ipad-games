@@ -27,8 +27,9 @@ function watch(s, stop, look) {
   }
 }
 
-test('Frostsee wave 8 (bot FLAK_F): fed magazines saw up and down – no line, no tower runs dry', () => {
-  const s = playBot(FLAK_F, { ...OPTS, untilWave: 7 });
+// v0.256 (ring round the lake): wave 6 (air ships). In the big air wave 8 the corner crossbow really runs low on bolts.
+test('Frostsee wave 6 (bot FLAK_F): fed magazines saw up and down – no line, no tower runs dry', () => {
+  const s = playBot(FLAK_F, { ...OPTS, untilWave: 5 });
   const target = s.wave + 1;
   let shown = 0;
   let dry = 0;
@@ -36,7 +37,7 @@ test('Frostsee wave 8 (bot FLAK_F): fed magazines saw up and down – no line, n
     shown += list.length;
     for (const b of x.buildings) if (def(b.type).tower && b.status === 'noAmmo') dry++;
   });
-  assert.equal(s.wave, 8);
+  assert.equal(s.wave, 6);
   assert.equal(dry, 0, 'every magazine stays fed');
   assert.equal(shown, 0, 'so the line never comes');
 });

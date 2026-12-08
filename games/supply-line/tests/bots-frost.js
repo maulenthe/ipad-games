@@ -1,40 +1,46 @@
 // Bot build lists for map 11 "Frostsee" (Kapitel III, probe chain F). Not a test file itself.
-// Coordinates: lanes on row 3 (west → east), column 31 (down), row 11 (east → west), column 7 (down), row 20 (west → east).
-// HQ at (19,7) between the lanes 3 and 11. Forest at the HQ (15–16,7–8) and (24–25,7–8). Ore (25–26,5–6) one depot
-// east (23,7), coal (13–14,5–6) one depot west (17,5). Gas by the ice: the lake (12–25,14–17) below lane 11,
-// reached by a depot at (19,10); the gas well stands on row 13.
+// Coordinates (own face since v0.256.0): a ring round the frozen lake. Lanes: column 31 (up from the south edge),
+// row 3 (east → west), column 7 (down), row 20 (west → east, through the crossing (31,20) to the exit).
+// HQ at (26,5) in the north-east corner of the ring, where the enemies turn. Forest (23–24,7–8). Coal (20–21,4–5) one
+// depot west (23,5), ore (29–30,10–11) one depot south on the east shore (28,9). The lake (11–28,10–16): gas wells on
+// its north shore (row 9) need the depot (26,9). The south of the ring is reached only along the east shore.
 
-// Two crossbows next to the HQ, no supply chain at all.
-export const PASSIVE_F = [['crossbow', 19, 5], ['crossbow', 21, 10]];
+// Two crossbows at the corner, no supply chain at all.
+export const PASSIVE_F = [['crossbow', 29, 5], ['crossbow', 25, 4]];
 
-// Chain A at the HQ, crossbows for the north lane (row 5) and the middle lane (row 10).
+// Chain A at the HQ, crossbows at the corner: they hit the east lane and the north lane.
 const OPENING = [
-  ['sawmill', 16, 8], ['boltshop', 17, 9], ['crossbow', 19, 5], ['crossbow', 21, 10],
-  ['sawmill', 16, 7], ['boltshop', 22, 9], ['crossbow', 22, 5], ['crossbow', 17, 10],
+  ['sawmill', 23, 7], ['boltshop', 25, 8], ['crossbow', 29, 5], ['crossbow', 25, 4],
+  ['sawmill', 24, 8], ['boltshop', 28, 8], ['crossbow', 29, 7], ['crossbow', 28, 4],
 ];
 
-// Chain B: ore east, coal west, smelter at the HQ.
-const CHAIN_B = [['depot', 23, 7], ['mine', 25, 6], ['depot', 17, 5], ['colliery', 14, 5], ['smelter', 22, 6]];
+// Chain B: coal west, ore south on the east shore, smelter at the HQ.
+const CHAIN_B = [['depot', 23, 5], ['colliery', 21, 5], ['depot', 28, 9], ['mine', 29, 10], ['smelter', 27, 8]];
 
-const RESEARCH = [['lab', 21, 4], ['research', 'depot2'], ['research', 'ammoEff'], ['research', 'doubleShift'], ['research', 'reserve']];
+const RESEARCH = [['lab', 24, 6], ['research', 'depot2'], ['research', 'ammoEff'], ['research', 'doubleShift'], ['research', 'reserve']];
 
-// Without flak: more crossbows (with „Durchschlag“ from the spend rule) and mortars for the ground.
-export const CROSS_F = [...OPENING, ...CHAIN_B, ['foundry', 21, 5], ['mortar', 23, 10], ...RESEARCH,
-  ['sawmill', 24, 8], ['boltshop', 18, 9], ['crossbow', 20, 10], ['crossbow', 18, 5],
-  ['upgradeDepot', 19, 7], ['mortar', 16, 10], ['crossbow', 23, 4]];
+// Along the east shore to the crossing in the south-east, a mortar on the way.
+const SHORE = [['depot', 28, 11], ['mortar', 30, 13], ['depot', 29, 13], ['depot', 29, 16], ['mortar', 29, 19]];
+const SOUTH = [['depot', 27, 18], ['mortar', 24, 18]];
 
-// Main bot: chain F after wave 2 – gas from the lake, flak works at the HQ, first flak on the lake shore (the air
-// route crosses it, v0.145.0), then between the lanes; mortars for the
-// ground. Crossbows stay at 6 (the third star).
+// Without flak: the same ground defence, one crossbow more at the crossing.
+export const CROSS_F = [...OPENING, ...CHAIN_B, ['foundry', 26, 8], ['mortar', 22, 4], ...RESEARCH,
+  ['upgradeDepot', 26, 5], ...SHORE, ['crossbow', 30, 17], ...SOUTH];
+
+// Main bot: chain F after wave 2 – gas from the north shore, flak works at the HQ, the first flak at the corner where
+// the flyers leave the ring, the second on the shore under their line over the lake, the third at the crossing.
+// Crossbows stay at 6 (the third star).
 // Probe Werk-Vorrang (06.12.): Frost slows the smelter; the bot gives the flak works Vorrang before air waves, else
 // the foundry (['steerIron'], helpers.js). FLAK_F_NOSTEER is the same list without it (foundry first, built first).
-export const FLAK_F = [['steerIron'], ...OPENING, ...CHAIN_B, ['foundry', 21, 5], ['mortar', 23, 10],
-  ['depot', 19, 10], ['gaswell', 19, 13], ['flakworks', 18, 10], ['flak', 20, 12], ...RESEARCH,
-  ['sawmill', 24, 8], ['boltshop', 18, 9], ['crossbow', 18, 5], ['crossbow', 20, 10], ['mortar', 16, 10],
-  ['flak', 21, 7], ['upgradeDepot', 19, 7], ['depot', 21, 12], ['gaswell', 22, 13], ['flak', 23, 6]];
+export const FLAK_F = [['steerIron'], ...OPENING, ...CHAIN_B, ['foundry', 26, 8], ['mortar', 22, 4],
+  ['depot', 26, 9], ['gaswell', 25, 10], ['flakworks', 26, 7], ['flak', 28, 7], ...RESEARCH,
+  ['flak', 23, 9], ['depot', 28, 11], ['mortar', 30, 13], ['upgradeDepot', 26, 5], ['gaswell', 24, 9], ...SHORE.slice(2),
+  ['flak', 27, 17], ['mine', 30, 11], ['smelter', 27, 9], ...SOUTH];
 
-// Probe Werk-Vorrang (06.12.): FLAK_F without Vorrang, but a second mine and smelter right after chain B – more iron
-// for gold instead of steering it (the other answer to the frost).
+// Probe Werk-Vorrang (06.12.): FLAK_F without Vorrang, but a second mine and smelter right after the first flak – more
+// iron for gold instead of steering it (the other answer to the frost).
 export const FLAK_F_NOSTEER = FLAK_F.slice(1);
-export const FLAK2_F = [...FLAK_F_NOSTEER.slice(0, OPENING.length + CHAIN_B.length), ['mine', 25, 5], ['smelter', 22, 7],
-  ...FLAK_F_NOSTEER.slice(OPENING.length + CHAIN_B.length)];
+const SECOND = (o) => (o[1] === 30 && o[2] === 11) || (o[1] === 27 && o[2] === 9);
+const FIRST_FLAK = FLAK_F_NOSTEER.findIndex((o) => o[0] === 'flak') + 1;
+export const FLAK2_F = [...FLAK_F_NOSTEER.slice(0, FIRST_FLAK), ['mine', 30, 11], ['smelter', 27, 9],
+  ...FLAK_F_NOSTEER.slice(FIRST_FLAK).filter((o) => !SECOND(o))];

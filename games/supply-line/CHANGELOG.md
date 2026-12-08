@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.256.0 – 2026-12-08 · Frostsee mit eigenem Gesicht
+- **Der Frostsee sieht nicht mehr aus wie das Kohlental:** Der Weg läuft als Ring um den gefrorenen See. Die Gegner kommen von unten herauf, laufen einmal um den See und gehen im Osten über ihren eigenen Weg hinaus. An dieser Kreuzung siehst du sie zweimal.
+- **Dein HQ steht in der Nordost-Ecke des Rings,** genau dort, wo die Gegner abbiegen. Türme an der Ecke treffen zwei Wege.
+- **Flieger kürzen schräg über den See ab,** von der Nordost-Ecke zur Südwest-Ecke (gestrichelte Linie). Eine Flak an der Ecke und eine am Nordufer treffen sie.
+- **Der Süden des Rings ist weit:** Dein Netz erreicht ihn nur am Ostufer entlang. Kohle liegt links vom HQ, Erz unter dem HQ am Ostufer, Gas am Nordufer des Sees (ein Depot).
+- **★ Vorrang bleibt die Antwort auf den Frost:** Mit ★ hält der Bot 19 ♥. Ohne ★, mit einer zweiten Schmelze statt ★ oder mit ★ immer beim Flakwerk verliert er.
+- Die Niederlage nennt jetzt nur die Türme, um die es geht („3 von 3 Flak waren leer“, nicht alle leeren Türme als Flak).
+- Eine laufende Partie auf dem Frostsee beginnt beim Laden neu (die alten Gebäude stünden auf dem Weg). Deine Sterne bleiben.
+
 ## v0.255.0 – 2026-12-08 · Ausgeschöpft mit eigenem Gesicht
 - **Ausgeschöpft sieht nicht mehr aus wie das Kohlental:** Die Karte ist ein alter Tagebau. Die Gegner steigen von links oben in fünf Stufen nach rechts unten hinab. Dann laufen sie auf der Grubensohle zurück und verlassen die Grube links unten.
 - **Dein HQ steht im Tal unter den Stufen.** Rechts oben liegt ein Grubensee, daneben ein großer Wald.

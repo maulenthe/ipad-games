@@ -11,10 +11,10 @@ import { createState } from '../src/sim/state.js';
 
 const map = getMap('frostsee');
 
-test('the gas well drills into the ice tile next to it (Frostsee: well 19,13 above the lake)', () => {
-  assert.equal(map.terrainAt(19, 14), TERRAIN.water);
-  assert.deepEqual(iceHoleOf(map, { col: 19, row: 13 }), { col: 19, row: 14 });
-  assert.equal(iceHoleOf(map, { col: 19, row: 7 }), null, 'no ice near the HQ');
+test('the gas well drills into the ice tile next to it (Frostsee: well 25,10 above the lake)', () => {
+  assert.equal(map.terrainAt(25, 11), TERRAIN.water);
+  assert.deepEqual(iceHoleOf(map, { col: 25, row: 10 }), { col: 24, row: 10 });
+  assert.equal(iceHoleOf(map, { col: 26, row: 5 }), null, 'no ice near the HQ');
 });
 
 test('one crack per 3 × 3 block of ice: 3–4 segments, 0.8–1.4 tiles, stable between frames', () => {

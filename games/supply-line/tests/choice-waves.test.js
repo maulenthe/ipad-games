@@ -50,15 +50,15 @@ test('the line names the danger in words first – the problem, not the answer (
   }
 });
 
-// Bergpass, Salzküste and Ausgeschöpft left the list on 08.12.: own shape (SL 1.1 Punkt 7); „Keine Welle ohne Wahl“ is not rolled
-// out further. Their bot tests (bergpass, salzkueste, ausgeschoepft .test.js) measure the new shapes.
-for (const [mapId, most] of [['frostsee', 3], ['vorposten', 3], ['hafenfestung', 2]]) {
+// Bergpass, Salzküste, Ausgeschöpft and Frostsee left the list on 08.12.: own shape (SL 1.1 Punkt 7); „Keine Welle ohne Wahl“
+// is not rolled out further. Their bot tests (bergpass, salzkueste, ausgeschoepft, frostsee .test.js) measure the new shapes.
+for (const [mapId, most] of [['vorposten', 3], ['hafenfestung', 2]]) {
   test(`${mapId}: from wave 6 at most ${most} waves in a row without a choice; ≤ 150 gold idle from wave 9`, (t) => {
     const { rows: all, end } = measure(mapId);
     assert.equal(end.phase, 'won');
     // v0.237: „Keine Welle ohne Wahl“ is not rolled out further (Gesellschafter 07.12.) – the rule holds for the waves
     // of the old plan; the late waves before the finale are measured by the bot tests of each map.
-    const late = (mapId === 'frostsee' ? CONFIG.campaign.late.c3 : CONFIG.campaign.late.c2).waves.length;
+    const late = CONFIG.campaign.late.c2.waves.length;
     const rows = all.filter((r) => r.wave < CONFIG.maps[mapId].campaign.waves.length - late);
     let gap = 0;
     let run = 0;

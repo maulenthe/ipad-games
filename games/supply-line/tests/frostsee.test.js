@@ -11,6 +11,7 @@ import { spawnEnemy, stepTowers } from '../src/sim/combat.js';
 import { migrate } from '../src/sim/migrate.js';
 import { statsFor, towerPower } from '../src/sim/towers.js';
 import { drawBuildingShape, drawEnemyShape } from '../src/render.js';
+import { getMap, TERRAIN } from '../src/sim/map.js';
 import { THEME } from '../src/theme.js';
 import { playBot } from './helpers.js';
 import { PASSIVE_F, CROSS_F, FLAK_F } from './bots-frost.js';
@@ -37,24 +38,25 @@ test('the gas well stands only by the ice; one depot reaches the lake', () => {
   const s = createState(1, ID, 'normal', 'campaign');
   s.learned.flak = true;
   s.gold = 999;
-  assert.ok(applyAction(s, { type: 'build', building: 'depot', col: 19, row: 10 }).ok);
-  assert.equal(checkPlacement(s, 'gaswell', 19, 13).ok, true, 'row 13 touches the lake');
-  assert.equal(checkPlacement(s, 'gaswell', 19, 12).reason, 'Nur am Eis baubar');
-  assert.equal(checkPlacement(s, 'flakworks', 19, 13).ok, true, 'the flak works stands anywhere');
+  assert.equal(checkPlacement(s, 'gaswell', 25, 10).ok, false, 'the HQ does not reach the lake');
+  assert.ok(applyAction(s, { type: 'build', building: 'depot', col: 26, row: 9 }).ok);
+  assert.equal(checkPlacement(s, 'gaswell', 25, 10).ok, true, '(25,10) touches the lake');
+  assert.equal(checkPlacement(s, 'gaswell', 28, 10).reason, 'Nur am Eis baubar');
+  assert.equal(checkPlacement(s, 'flakworks', 28, 10).ok, true, 'the flak works stands anywhere');
 });
 
 test('flak: one burst hits every flyer nearby, never a ground enemy, and does not fire at the ground alone', () => {
   const s = createState(1, ID, 'normal', 'campaign');
   s.learned.flak = true;
   s.gold = 999;
-  assert.ok(applyAction(s, { type: 'build', building: 'flak', col: 21, row: 7 }).ok);
-  const flak = buildingAt(s, 21, 7);
+  assert.ok(applyAction(s, { type: 'build', building: 'flak', col: 28, row: 7 }).ok);
+  const flak = buildingAt(s, 28, 7);
   flak.input.flak = 8;
   spawnEnemy(s, 'runner', 1, 22.1);
   stepTowers(s, 0.01);
   assert.equal(flak.input.flak, 8, 'no flyer in range: no shot');
   for (const pos of [22, 22.4, 22.8]) spawnEnemy(s, 'flyer', 1, pos);
-  spawnEnemy(s, 'flyer', 1, 29); // far from the burst
+  spawnEnemy(s, 'flyer', 1, 33); // far from the burst, over the lake
   flak.cooldown = 0;
   stepTowers(s, 0.01);
   assert.equal(flak.input.flak, 7, '1 shrapnel per shot');
@@ -84,6 +86,38 @@ test('save v29 → v30: every HQ stores gas and shrapnel', () => {
   assert.equal(m.saveVersion, SAVE_VERSION);
   const h = m.buildings.find((b) => b.type === 'hq');
   assert.deepEqual([h.store.gas, h.store.flak, h.incoming.gas, h.incoming.flak], [0, 0, 0, 0]);
+});
+
+test('loading a v41 Frostsee match starts it again on the ring; other maps keep their match', () => {
+  const old = createState(7, ID, 'easy', 'campaign');
+  old.buildings.push({ ...old.buildings[0], id: 99, type: 'crossbow', col: 21, row: 10 }); // stood where the lake is now
+  old.wave = 9;
+  old.saveVersion = 41;
+  const s = migrate(JSON.parse(JSON.stringify(old)));
+  assert.equal(s.saveVersion, SAVE_VERSION);
+  assert.equal(s.wave, 0);
+  assert.deepEqual([s.seed, s.difficulty, s.rules], [7, 'easy', 'campaign']);
+  assert.equal(s.buildings.some((b) => b.id === 99), false);
+  const other = createState(7, 'eisgang', 'normal', 'campaign');
+  other.wave = 9;
+  other.saveVersion = 41;
+  assert.equal(migrate(JSON.parse(JSON.stringify(other))).wave, 9);
+});
+
+// Own face (SL 1.1 Punkt 7, 08.12.): a ring round the frozen lake – the path goes once round it and crosses itself in the
+// south-east; the HQ stands in the corner where the enemies turn, flyers cut straight over the lake.
+test('Frostsee is a ring: the path crosses itself once, the lake fills the middle, the air route is shorter', () => {
+  const m = getMap(ID);
+  assert.equal(m.terrainAt(31, 20), TERRAIN.path, 'the crossing');
+  const pts = m.routes[0].pts;
+  assert.deepEqual([pts[0], pts[pts.length - 1]].map(([x, y]) => [Math.floor(x), Math.floor(y)]), [[31, 26], [40, 20]]);
+  let ice = 0;
+  for (let r = 4; r < 20; r++) for (let c = 8; c < 31; c++) if (m.terrainAt(c, r) === TERRAIN.water) ice++;
+  assert.ok(ice >= 80, `${ice} ice tiles inside the ring`);
+  assert.ok(m.air.len < m.routes[0].len - 8, `air ${m.air.len.toFixed(1)} vs ground ${m.routes[0].len.toFixed(1)}`);
+  // the HQ corner sees two lanes: column 31 and row 3
+  const hq = { x: m.hq.col + 1, y: m.hq.row + 1 };
+  assert.ok(31.5 - hq.x <= 5 && hq.y - 3.5 <= 3);
 });
 
 test('bots: passive loses; with flak the air holds (≥ 14 ♥, 30–46 min), without flak flyers cost ≥ 6 ♥ more', (t) => {

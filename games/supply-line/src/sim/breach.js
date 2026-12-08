@@ -506,9 +506,12 @@ function causeReport(state, needs = null) {
     // QA 2026-12-06 (Frostsee): the chain stands, but another factory takes the shared good first → ★ Vorrang.
     const st = g ? steerStarve(state, g.good) : null;
     if (st) {
-      const head = t('{n} von {of} {towers} waren in Welle {wave} leer.', { ...dryVals, towers: towersName });
+      // v0.256: count and mark only the towers the sentence names („3 von 3 Flak“, not every empty tower as Flak)
+      const named = towers.filter((b) => b.type === g.tower);
+      const dry = named.filter((b) => (supplyCase ? empty : airEmpty).includes(b.id)).map((b) => b.id);
+      const head = t('{n} von {of} {towers} waren in Welle {wave} leer.', { n: dry.length, of: named.length, wave: state.wave, towers: towersName });
       const txt = steerText(state, st, head, !!def(g.tower).tower?.air);
-      return { ...base, reason: 'ammo', icon: st.maker, steer: st, ...txt };
+      return { ...base, empty: dry, reason: 'ammo', icon: st.maker, steer: st, ...txt };
     }
     // QA 2026-12-02 (Kohlental W7): the same measured step as the wave report and the preview (fixAdvice),
     // one action instead of „Werkstätten oder ein Depot“. The chain makes enough → the way is too long.

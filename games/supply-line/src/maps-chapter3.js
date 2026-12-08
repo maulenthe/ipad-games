@@ -14,40 +14,41 @@ export const CHAPTER_3 = {
     biome: 'winter',
     cols: 40,
     rows: 26,
-    path: [[-1, 3], [31, 3], [31, 11], [7, 11], [7, 20], [40, 20]],
-    // Probe Luftweg (QA-Spaß 04.12.): flyers and air ships leave the middle lane at column 22 and fly straight over the
-    // frozen lake to the south lane (sim/map.js buildAir). A flak by the lake is its own choice of place.
-    airway: [[-1, 3], [31, 3], [31, 11], [22, 11], [12, 20], [40, 20]],
-    hq: { col: 19, row: 7 },
-    camera: { col: 19, row: 11 },
+    // SL 1.1 Punkt 7 (08.12.): its own face – a ring round the frozen lake. Enemies come up from the south, go round
+    // the lake against the clock and leave east through their own way in (crossing at (31,20)). The HQ stands inside the
+    // ring in the north-east corner, where they turn; the rest of the ring is reached only along the shore.
+    path: [[31, 26], [31, 3], [7, 3], [7, 20], [40, 20]],
+    // Luftweg: flyers and air ships leave the ring at the north-east corner and fly straight over the frozen lake to
+    // its south-west corner (sim/map.js buildAir). A flak by the lake is its own choice of place.
+    airway: [[31, 26], [31, 3], [7, 20], [40, 20]],
+    hq: { col: 26, row: 5 },
+    camera: { col: 20, row: 11 },
     // Werk-Vorrang (Probe 06.12., CEO-Ja 07.12., sim/steer.js): Frost – the smelter takes 2.5× as long, so iron is short for
     // mortars and flak at once. Every factory can get Vorrang (★): it takes its goods before the other factories.
-    // Measured (tests/iron-try.mjs, Normal): Vorrang flak works before air waves, else foundry 17 ♥; always flak works
-    // 11 ♥; no Vorrang (foundry built first) lost W10; a second smelter instead 6 ♥.
     slowRecipe: { smelter: 2.5 },
     factoryPrio: true,
     resources: {
-      // The lake between the middle and the south lane, a pond in the east beside the turn of the path.
-      water: [[12, 14, 14, 4], [34, 6, 4, 3]],
-      forest: [[15, 7, 2, 2], [24, 7, 2, 2], [2, 5, 3, 3], [34, 13, 3, 3], [27, 22, 3, 2], [12, 22, 3, 2]],
-      ore: [[25, 5, 2, 2]], // east of the HQ, one depot away
-      coal: [[13, 5, 2, 2]], // west of the HQ, one depot away
+      // The lake in the middle of the ring (an oval from five rects), a pond in the east outside the ring.
+      water: [[13, 11, 14, 5], [15, 10, 10, 1], [15, 16, 10, 1], [11, 12, 2, 3], [27, 12, 2, 3], [34, 6, 4, 3]],
+      forest: [[23, 7, 2, 2], [15, 5, 2, 2], [2, 5, 3, 3], [34, 13, 3, 3], [27, 22, 3, 2], [12, 22, 3, 2]],
+      ore: [[29, 10, 2, 2]], // south of the HQ on the east shore, one depot away
+      coal: [[20, 4, 2, 2]], // west of the HQ on the north shore, one depot away
       // Chains C and D only outside the campaign (classic and endless use all chains).
       oil: [[36, 23, 2, 2]],
       copper: [[2, 22, 2, 2]],
     },
     where: {
-      forest: 'links und rechts neben dem HQ',
-      chainB: 'Erz liegt rechts vom HQ, Kohle links. Je ein Depot reicht.',
+      forest: 'links unter dem HQ und weiter links am Nordufer',
+      chainB: 'Kohle liegt links vom HQ, Erz unter dem HQ am Ostufer. Je ein Depot reicht.',
       chainC: 'Die Ölquelle liegt rechts unten hinter dem letzten Pfad.',
       chainD: 'Kupfer liegt links unten. Die Wickelei braucht auch Kohle.',
-      chainF: 'Gas gibt es am Eis: am See unter dem mittleren Pfad oder am Teich rechts. Das Flakwerk braucht auch Eisen.',
+      chainF: 'Gas gibt es am Eis: am See vor dem HQ oder am Teich rechts hinter dem Pfad. Das Flakwerk braucht auch Eisen.',
     },
     wonTip: 'Der Frostsee hält. Deine Flak hat den Himmel frei geschossen.',
     campaign: {
-      // Säule 1 (06.12.): 0.95 → 0.9. The first winter map (new chain F, new air route) was the hardest of chapter III
-      // (main bot −6 ♥, finale −5). Now −3 ♥; crossbows without flak still lose 9 ♥ (tests/ladder-margins.mjs).
-      hp: 0.9,
+      // v0.256 (ring round the lake): 0.95 – the main bot with ★ Vorrang 20 ♥ (plateau 0.86–0.98, cliff at 0.99 in W9/W10),
+      // without ★ 6 ♥, a second smelter instead 4 ♥, always ★ flak and crossbows without flak lose (tests/bots-frost.js).
+      hp: 0.97,
       // v0.237: the map brings its own air waves – its late waves are the plain skeleton (bots: tests/bots-frost.js)
       late: [null, null, null, null, null, null, null, null, null, null],
       startTech: ['chainB', 'chainF'],
@@ -437,11 +438,11 @@ export const CHAPTER_3_EN = {
     blurb: 'Winter begins. Flyers and airships come over the frozen lake. Gas lies under the ice.',
     idea: 'New: Chain F and flak',
     where: {
-      forest: 'left and right of the HQ',
-      chainB: 'Ore lies right of the HQ, coal on the left. One depot each is enough.',
+      forest: 'below left of the HQ and further left on the north shore',
+      chainB: 'Coal lies left of the HQ, ore below the HQ on the east shore. One depot each is enough.',
       chainC: 'The oil well lies bottom right behind the last path.',
       chainD: 'Copper lies bottom left. The coil works also needs coal.',
-      chainF: 'Gas comes from the ice: at the lake below the middle path or at the pond on the right. The flak works also needs iron.',
+      chainF: 'Gas comes from the ice: at the lake in front of the HQ or at the pond on the right behind the path. The flak works also needs iron.',
     },
     wonTip: 'Frost Lake holds. Your flak has cleared the sky.',
     campaign: {

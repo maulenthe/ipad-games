@@ -66,6 +66,7 @@ test('dispatch: one iron goes to the works with Vorrang', () => {
       if (b.output?.iron) b.output.iron = 0;
       if (b.input?.iron !== undefined) { b.input.iron = 0; b.incoming.iron = 0; b.req.iron = false; }
       if (b.type === 'hq') b.store.iron = 1;
+      if (b.tokens !== undefined) b.tokens = 99; // full throughput: this test is about the order, not a busy HQ
     }
     applyAction(s, { type: 'setPriority', id: of(s, want).id, high: true });
     s.tick = 0;
@@ -76,7 +77,7 @@ test('dispatch: one iron goes to the works with Vorrang', () => {
   }
 });
 
-test('bots: steering the iron by the wave preview wins clearly; no Vorrang loses, always flak or a 2nd smelter cost ♥', () => {
+test('bots: steering the iron by the wave preview wins clearly; no Vorrang loses, always flak or a 2nd smelter cost ♥', (t) => {
   const steer = playBot(FLAK_F, OPTS);
   assert.equal(steer.phase, 'won');
   assert.ok(steer.lives >= 14, `steer ${steer.lives} ♥`);
@@ -86,13 +87,14 @@ test('bots: steering the iron by the wave preview wins clearly; no Vorrang loses
   // Ernte 08.12. („Keine Welle ohne Wahl“): W12 brings air and armour, W13 a swarm mass – always ★ flak starves the
   // mortars; it loses or ends far behind.
   assert.ok(always.phase === 'lost' || steer.lives - always.lives >= 4, `steer ${steer.lives} ♥ vs always flak ${always.lives} ♥ – timing matters`);
+  // v0.256 (ring round the lake): a second smelter instead of ★ costs the gold the ring needs – it loses or ends far behind.
   const two = playBot(FLAK2_F, OPTS);
-  assert.equal(two.phase, 'won', 'a second smelter is the other answer');
-  assert.ok(steer.lives - two.lives >= 6, `steer ${steer.lives} ♥ vs 2nd smelter ${two.lives} ♥`);
+  assert.ok(two.phase === 'lost' || steer.lives - two.lives >= 6, `steer ${steer.lives} ♥ vs 2nd smelter ${two.phase} ${two.lives} ♥`);
   // v0.237 (25 waves): without flak the late waves end the match (frostsee.test.js)
   assert.equal(playBot(PASSIVE_F, OPTS).phase, 'lost');
   const easy = playBot(FLAK_F_NOSTEER, { ...OPTS, difficulty: 'easy' });
   assert.equal(easy.phase, 'won', 'on Leicht a player who never finds ★ still wins');
+  t.diagnostic(`★ ${steer.lives} ♥ · ohne ★ ${none.phase} W${none.wave} · immer Flak ${always.phase} ${always.lives} ♥ · 2. Schmelze ${two.phase} ${two.lives} ♥ · Leicht ohne ★ ${easy.lives} ♥`);
 });
 
 test('learn: the frost card opens with the first flak works (DE and EN text)', () => {
@@ -107,7 +109,9 @@ test('learn: the frost card opens with the first flak works (DE and EN text)', (
 test('defeat (QA 06.12., Frostsee W10): empty flak without ★ names the flak works and the Vorrang, no „Baue Flak“', async () => {
   const { breachReport } = await import('../src/sim/breach.js');
   const { summarize, endTips } = await import('../src/sim/stats.js');
-  const s = playBot(FLAK_F_NOSTEER, OPTS);
+  // v0.256 (ring round the lake): without ★ the match falls in W8–W10 (flak empty in W8, the ground after it); lives are
+  // kept through wave 8 so it runs until the late air waves starve the flak.
+  const s = playBot(FLAK_F_NOSTEER, { ...OPTS, each: (x) => { if (x.wave < 9) x.lives = 20; } });
   assert.equal(s.phase, 'lost');
   const r = breachReport(s);
   assert.equal(r.reason, 'ammo', r.text);
