@@ -407,15 +407,17 @@ export function createRenderer(canvas) {
         queues.set(ap, record);
       }
       if (c.x < left || c.x > right || c.y < top || c.y > bottom) continue;
-      const queueX = onRight ? lx : Math.max(left + 9 * px, c.x - r - (QUEUE_WIDTH + 5) * px);
-      drawQueue(record.status, cap, queueX, c.x, c.y, rr, bottom - CONFIG.camera.hudBottom * px, px);
+      // Left of the city the row ends at the city, so it never reaches into a neighbour's line.
+      const queueEnd = onRight ? null : c.x - r - 5 * px;
+      drawQueue(record.status, cap, onRight ? lx : left + 9 * px, queueEnd, c.x, c.y, rr, bottom - CONFIG.camera.hudBottom * px, px);
     }
   }
 
-  function drawQueue(status, cap, x0, cityX, cityY, cityRadius, bottomLimit, px) {
+  function drawQueue(status, cap, x0, xEnd, cityX, cityY, cityRadius, bottomLimit, px) {
     const view = queueView(status, cap);
     if (!status.waiting) return;
     const u = CONFIG.ui;
+    if (xEnd !== null) x0 = Math.max(x0, xEnd - view.symbols.length * u.queueSymbolSpacing * px);
     // A single arc makes terminal pressure visible without a large table on the map.
     const ring = cityRadius + u.queueRingOffset * px;
     ctx.strokeStyle = K.inkFaint;

@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.48.0',
+  version: '0.49.0',
 };
 
 const BERLIN_PARIS = {
@@ -196,9 +196,11 @@ export const CONFIG = {
     model: 'narrow',
     price: 80, // percent of the normal ticket price
     profile: 'classic',
-    baseShare: 0.06,
-    maxShare: 0.17,
-    priceWeight: 0.23,
+    // One rule: for every percent your ticket is dearer than the rival's, 1 % of the travellers book the rival.
+    priceWeight: 1,
+    maxShare: 0.4,
+    beatDays: 7, // days of the player: your ticket is not dearer this long in a row → the rival gives up the route
+    returnDays: 28, // days of the player until the rival looks for a new route
   },
   // Transfers and hubs (HT-003).
   network: {

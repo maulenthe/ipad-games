@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
-import { divertedDemand, rivalNotice, rivalOnRoute, rivalPrice } from '../src/sim/competition.js';
+import { divertedDemand, rivalDaysLeft, rivalNotice, rivalOnRoute, rivalPrice } from '../src/sim/competition.js';
 import { uncontestedDemand, weeklyDemand } from '../src/sim/demand.js';
 import { fare } from '../src/sim/flights.js';
 import { modelSeatsPerWeek } from '../src/sim/fleet.js';
@@ -55,7 +55,7 @@ test('an established route gets two weeks of notice before the rival moves in', 
   settleWeek(resumed, C.firstWeek);
   assert.equal(resumed.competitionPlan, null);
   assert.equal(rivalNotice(resumed), null);
-  assert.deepEqual(resumed.competition, { a, b, since: resumed.lastDay });
+  assert.deepEqual(resumed.competition, { a, b, since: resumed.lastDay, cheapDays: 0 });
   assert.equal(rivalOnRoute(resumed, b, a), true);
   assert.equal(rivalOnRoute(resumed, first.a, first.b), false);
   settleWeek(resumed, C.firstWeek + 1);
@@ -81,9 +81,10 @@ test('the ticket comparison uses the same directional demand as bookings and the
   const km = distanceKm(a, b);
   state.competition = { a, b, since: 0 };
   assert.equal(rivalPrice(a, b), fare(km, C.price, C.profile));
-  const low = divertedDemand(state, a, b, 80, 100);
-  const premium = divertedDemand(state, b, a, 140, 100);
-  assert.ok(low > 0 && premium > low && premium <= C.maxShare * 100);
+  assert.equal(divertedDemand(state, a, b, C.price, 100), 0, 'the same ticket keeps every traveller');
+  const dearer = fare(km, 100, state.profile) / rivalPrice(a, b) - 1;
+  assert.equal(divertedDemand(state, a, b, 100, 100), Math.round(dearer * 100), '1 % dearer: 1 % switch');
+  assert.equal(divertedDemand(state, b, a, 150, 100), C.maxShare * 100);
   assert.ok(divertedDemand(state, a, b, 140, 100_000) <= modelSeatsPerWeek(km, CONFIG.planes[C.model]) / 2);
   for (const forecast of priceForecast(state, route)) {
     const claim = weeklyDemand(state, a, b, forecast.price) + weeklyDemand(state, b, a, forecast.price);
@@ -121,6 +122,58 @@ test('version 22 preserves an active rival and adds no announcement', () => {
   const migrated = deserialize(serialize(state));
   assert.equal(migrated.saveVersion, SAVE_VERSION);
   assert.equal(migrated.competitionPlan, null);
-  assert.deepEqual(migrated.competition, state.competition);
+  assert.deepEqual(migrated.competition, { ...state.competition, cheapDays: 0 });
   assert.deepEqual(migrated.routes, state.routes);
+});
+
+test('staying not dearer for a week beats the rival, it returns a month later on the busiest route', () => {
+  const state = withRoutes();
+  const [route] = state.routes;
+  const { a, b } = route;
+  state.competition = { a, b, since: 0, cheapDays: 0 };
+  const settle = (w) => { state.reputation = 60; settleWeek(state, w); }; // faked days carry no passengers: keep the airline alive
+  let week = C.firstWeek;
+  route.price = 100;
+  for (let i = 0; i < C.beatDays; i += 1) settle(week++);
+  assert.ok(state.competition, 'a dearer ticket never beats the rival');
+  assert.equal(rivalDaysLeft(state), C.beatDays);
+  act(state, { type: 'setPrice', routeId: route.id, price: C.price });
+  for (let i = 1; i < C.beatDays; i += 1) settle(week++);
+  assert.equal(rivalDaysLeft(state), 1);
+  route.price = 100;
+  settle(week++);
+  assert.equal(rivalDaysLeft(state), C.beatDays, 'a dearer day starts the count again');
+  route.price = C.price;
+  for (let i = 0; i < C.beatDays; i += 1) settle(week++);
+  assert.equal(state.competition, null);
+  assert.ok(state.events.some(({ text }) => text === `${C.name} gibt Berlin–Zürich auf. Dein Preis darf wieder steigen.`));
+  assert.equal(state.rivalBackOn, week - 1 + C.returnDays);
+  route.price = 100;
+  for (const r of state.routes) r.week.pax = C.minWeeklyPassengers;
+  settle(state.rivalBackOn - 1);
+  assert.equal(rivalNotice(state), null, 'the rival waits');
+  for (const r of state.routes) r.week.pax = C.minWeeklyPassengers;
+  settle(state.rivalBackOn);
+  assert.ok(rivalNotice(state), 'then it plans a new route');
+});
+
+test('an empty route does not count as a price war', () => {
+  const state = withRoutes();
+  const [route] = state.routes;
+  state.competition = { a: route.a, b: route.b, since: 0, cheapDays: 0 };
+  route.price = C.price;
+  act(state, { type: 'unassignPlane', routeId: route.id });
+  for (let i = 0; i < C.beatDays; i += 1) settleWeek(state, C.firstWeek + i);
+  assert.equal(rivalDaysLeft(state), C.beatDays);
+});
+
+test('version 27 keeps an active rival and starts its count at zero', () => {
+  const state = withRoutes();
+  state.saveVersion = 27;
+  state.competition = { a: 'BER', b: 'ZRH', since: 168 };
+  delete state.rivalBackOn;
+  const migrated = deserialize(serialize(state));
+  assert.equal(migrated.saveVersion, SAVE_VERSION);
+  assert.deepEqual(migrated.competition, { a: 'BER', b: 'ZRH', since: 168, cheapDays: 0 });
+  assert.equal(migrated.rivalBackOn, 0);
 });

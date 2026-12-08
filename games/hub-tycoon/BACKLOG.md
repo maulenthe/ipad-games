@@ -3,14 +3,14 @@
 Regeln: Oberstes Item in „Jetzt“ zuerst. Pro Session **ein** Item fertig und rund (Akzeptanzkriterien erfüllt, Tests grün).
 Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Richtung steht in `VISION.md` → „Richtung 2.0“. Sie ist verbindlich.
 
-## Übergabenotiz (2026-12-07, interaktive Claude-Session im Auftrag von Mauritz)
+## Übergabenotiz (2026-12-08, Claude-HT-Reserve, Codex ohne Tokens)
 
-- **v0.46.0 Wirtschaft aus einem Guss.** Modell: `VISION.md` §4. Eine Rechnung in `sim/route-forecast.js` (`routeForecast`, `legFlows`). Preis = Prozent je Route (`setPrice`, 70–150). Spielstand 26 (Migration aus den drei Preisstufen).
-- **Messung:** `tests/economy.test.js`. Prognose gegen Ergebnis ≤ 10 % je Route über einen Monat. Bot 30 Min.: aktiv 3 Sterne in Kapitel 1–3, Wert frei 3,3 Mio € gegen 1,7 Mio € passiv.
-- **v0.47.0 Flughafen und Umsteigen.** Flughafen-Fenster: Wartende und Ziele vorn, „Ausbau und Hub“ dahinter. Drei Ausbauten (`CONFIG.airports.upgrades`), Gates/Lounge/Hangar gelöscht und erstattet (Spielstand 27). Umsteigen über kürzeste Wege (`sim/network.js`, Dijkstra, Tabelle je Netz gecacht), Buchung bis 3 Umstiege, Wartende mit `transfer`-Marke.
-- **v0.48.0 Uhr und Flug.** Der Tag des Spielers = eine Simulations-Woche (`CONFIG.time`, Kommentar lesen). Texte über `sim/format.js` (`clock`, `span`, `days`). Bericht je 7 Tage, „Monat“ = 28 Tage (Wachstum 0,25, Entwicklungspunkt ab 200 Tsd. € Monatsgewinn, Widebody ab Monat 3). Gleiche Abstände: `spacedStart` (fleet.js), `tooClose` (flights.js). Test: `tests/clock.test.js`.
-- **Schuld:** Im Code heißen Tag/Woche/Monat des Spielers noch week/month/year (`weekSettlement`, `lastWeek`, `weeksPerYear`). Umbenennen braucht eine Migration der Spielstand-Felder.
-- **Offen:** Die Prognose kennt volle Terminals nicht (das Routen-Fenster warnt). Netzkosten beim Ziehen der 4. Route zeigen (Paket D). Passive Airline verliert nur über den Ruf, nicht über Geld.
+- **v0.49.0 Nordlicht Air (Auftrag D1):** Regel „1 % teurer → 1 % Reisende weg, max. 40 %“, Gegenmittel „7 Tage nicht teurer → gibt auf“, Rückkehr nach 28 Tagen (`CONFIG.competition`, `sim/competition.js`). Spielstand 28 (`cheapDays`, `rivalBackOn`). Regel in `VISION.md` §4. Tests: `tests/competition.test.js`.
+- **Wartende links der Stadt** enden jetzt an der Stadt (`drawQueue` in `render.js`, echte Breite). QA-Befund vom 05.12. geschlossen.
+- **Davor (07.12.):** v0.46 Wirtschaft aus einem Guss (`sim/route-forecast.js`), v0.47 Flughafen und Umsteigen (`sim/network.js`), v0.48 Uhr (Tag des Spielers = Sim-Woche, `CONFIG.time`).
+- **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat. Umbenennen nur mit Migration.
+- **Nächster Auftrag:** D2 „Transatlantik“ neu (FEEDBACK oben), dann D3 neue Städte ohne starre Frist.
+- **Offen:** Prognose kennt volle Terminals nicht. Netzkosten beim Ziehen der 4. Route zeigen.
 
 ## Jetzt
 

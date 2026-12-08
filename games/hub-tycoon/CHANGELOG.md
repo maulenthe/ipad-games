@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.49.0 · 2026-12-08 · Nordlicht Air: klare Regel, echtes Gegenmittel
+
+- Nordlicht Air hat jetzt eine einfache Regel: Je 1 % dein Ticket teurer ist, bucht 1 % deiner Reisenden bei ihr. Bist du nicht teurer, wechselt niemand.
+- Gegenmittel: Bleib 7 Tage nicht teurer als Nordlicht Air. Dann gibt sie die Route auf. Sieben Punkte auf der Route zeigen, wie weit du bist.
+- Danach darfst du den Preis wieder erhöhen. Nach 28 Tagen sucht sich Nordlicht Air eine neue Route.
+- Das Routen-Fenster zeigt beide Tickets nebeneinander, das Preis-Fenster sagt vorher, ob ein Preis die Konkurrenz vertreibt.
+- Wartende stehen links von ihrer Stadt jetzt direkt an der Stadt, nicht mehr weit davor.
+
 ## v0.48.0 · 2026-12-07 · Uhr und Flug passen zusammen
 
 - Die Uhr zählt jetzt Tage und Stunden: „Tag 9 · 14 Uhr“. Ein Tag dauert etwa eine Minute.

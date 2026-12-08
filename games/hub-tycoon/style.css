@@ -537,8 +537,12 @@ textarea {
 }
 .rival-card-heading { display: flex; align-items: center; gap: 6px; }
 .rival-card-heading canvas { width: 40px; height: 40px; flex: none; }
-.rival-card-heading .row { flex: 1; }
-.rival-card small { display: block; margin-block: 2px 4px; font-size: 12px; }
+.rival-card-heading .rival-tickets { flex: 1; }
+.rival-card small { display: block; margin-block: 2px 4px; font-size: 13px; }
+.rival-beat { display: flex; gap: 4px; margin-top: 6px; }
+.rival-beat span { width: 14px; height: 6px; border-radius: 3px; border: 1px solid var(--c-rival); }
+.rival-beat span.done { background: var(--c-rival); }
+.rival-hint { color: var(--c-rival); margin: 4px 0; }
 
 /* --- Richtung 2.0: praise, slim panels --- */
 .toast.praise {

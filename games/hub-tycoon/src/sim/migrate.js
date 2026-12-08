@@ -17,6 +17,12 @@ import { CITIES } from './geo.js';
 const LEGACY_ARRIVALS_PER_DAY = 4; // rhythm saves before v0.40 counted four arrival ticks per day
 
 const STEPS = {
+  // v27 -> v28: a rival can be beaten with the ticket price and comes back later on another route.
+  27: (s) => {
+    s.rivalBackOn = 0;
+    if (s.competition) s.competition.cheapDays = 0;
+    return s;
+  },
   24: (s) => {
     // v0.40 "Richtung 2.0": one clock and one demand rule for every game. Old games continue with the new economy.
     if (s.rhythm) s.arrivalTick = Math.round(s.arrivalTick * CONFIG.demand.arrivalsPerDay / LEGACY_ARRIVALS_PER_DAY);

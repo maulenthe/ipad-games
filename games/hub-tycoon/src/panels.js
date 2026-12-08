@@ -19,7 +19,8 @@ import { bankruptcyCause, companyValueBreakdown, loanPayment, routeProfit, weekl
 import { chapterIncludes, chapterRestriction } from './sim/scenarios.js';
 import { featureRestriction, featureUnlocked } from './sim/progress.js';
 import { developmentImpacts, fleetForecast, hubForecast, priceForecast, routeForecast } from './sim/route-forecast.js';
-import { rivalNotice, rivalOnRoute, rivalPrice } from './sim/competition.js';
+import { dearerPercent, rivalDaysLeft, rivalNotice, rivalOnRoute, rivalPrice } from './sim/competition.js';
+import { fare } from './sim/flights.js';
 import { airportUpgradeEffect, weeklyTravellers } from './sim/investments.js';
 
 function symbol(cityId) {
@@ -245,7 +246,8 @@ export function routePanel(state, routeId, ctx) {
   const rivalWeeks = upcoming && pairKey(r.a, r.b) === pairKey(upcoming.a, upcoming.b) ? upcoming.weeks : null;
   const weeklySeats = seatsPerWeek(r, planes, state);
   const key = JSON.stringify([r.id, fleet.map((p) => [p.id, p.type, p.leased, p.pending?.id, p.refit, p.canMove]), openDetails.has('route'),
-    options, wAB, wBA, lw, ctx.confirmClose, demand, weeklySeats, state.development.upgrades, r.price, plan, fullAt, monthNo, monthly, rival, rivalWeeks, diverted]);
+    options, wAB, wBA, lw, ctx.confirmClose, demand, weeklySeats, state.development.upgrades, r.price, plan, fullAt, monthNo, monthly, rival, rivalWeeks, diverted,
+    rivalDaysLeft(state)]);
   const build = () => {
     const U = CONFIG.ui;
     const waiting = wAB + wBA;
@@ -267,7 +269,7 @@ export function routePanel(state, routeId, ctx) {
       planes.length ? routeCalc(plan, lw) : null,
       el('button', { class: 'btn wide', 'data-price-preview': '', onclick: () => ctx.openPrice(r.id) },
         `Ticketpreis ändern · ${exactPrice(plan.ticket)}`),
-      rival ? rivalCard(r, diverted) : rivalWeeks !== null ? rivalCard(r, null, rivalWeeks) : null,
+      rival ? rivalCard(state, r, { diverted }) : rivalWeeks !== null ? rivalCard(state, r, { weeks: rivalWeeks }) : null,
       el('div', { class: 'planes' },
         el('div', { class: 'plane-count' }, el('span', { class: 'big' }, String(planes.length)), ` ${planes.length === 1 ? 'Flugzeug' : 'Flugzeuge'}`),
         el('button', { class: 'btn', 'aria-label': 'Ein Flugzeug in den Hangar stellen',
@@ -634,13 +636,28 @@ function drawPriceCurve(canvas, estimates, selected) {
   }
 }
 
-function rivalCard(route, diverted = null, weeks = null) {
+/** Rival on this route: both tickets, what it costs you, and the counter (stay not dearer for `beatDays`). */
+function rivalCard(state, route, { diverted = null, weeks = null } = {}) {
+  const C = CONFIG.competition;
+  const theirs = rivalPrice(route.a, route.b);
+  const dearer = dearerPercent(state, route.a, route.b, route.price);
+  const left = weeks === null ? rivalDaysLeft(state) : C.beatDays;
+  const effect = weeks !== null ? `Startet in ${days(weeks, true)}. Je 1 % teurer bucht 1 % deiner Reisenden bei ${C.name}.`
+    : dearer === 0 ? 'Du bist nicht teurer: Niemand wechselt.'
+      : `Du bist ${dearer} % teurer: ${diverted === null ? Math.min(dearer, C.maxShare * 100) + ' %' : int(diverted)} deiner Reisenden pro Tag buchen bei ${C.name}.`;
+  const counter = dearer > 0 || weeks !== null
+    ? `Gegenmittel: Ticket ${exactPrice(theirs)} oder weniger. Nach ${days(C.beatDays, true)} gibt ${C.name} auf.`
+    : `Noch ${days(left)} nicht teurer, dann gibt ${C.name} auf.`;
   return el('div', { class: 'rival-card' },
     el('div', { class: 'rival-card-heading' },
-      planePreview(CONFIG.competition.model, 84, rivalPlaneSpriteName, THEME.color.rival),
-      row(CONFIG.competition.name, exactPrice(rivalPrice(route.a, route.b)))),
-    weeks !== null ? el('small', {}, 'Geplanter Start in ' + days(weeks, true)) : null,
-    diverted === null ? null : el('small', {}, `Rund ${int(diverted)} deiner Direktbuchungen pro Tag gehen an die Konkurrenz.`));
+      planePreview(C.model, 84, rivalPlaneSpriteName, THEME.color.rival),
+      el('div', { class: 'rival-tickets' },
+        row(C.name, exactPrice(theirs)),
+        row('Dein Ticket', exactPrice(fare(distanceKm(route.a, route.b), route.price, state.profile))))),
+    el('small', {}, effect),
+    el('div', { class: 'rival-beat', role: 'img', 'aria-label': `${C.beatDays - left} von ${C.beatDays} Tagen geschafft` },
+      ...Array.from({ length: C.beatDays }, (_, i) => el('span', { class: i < C.beatDays - left ? 'done' : '' }))),
+    el('small', {}, counter));
 }
 
 export function pricePanel(state, route, { apply, close }) {
@@ -668,6 +685,9 @@ export function pricePanel(state, route, { apply, close }) {
       row('Umsatz', compare(current.revenue, next.revenue, money)),
       row('Kosten', money(next.costs)),
       row('Gewinn pro Tag', compare(current.profit, next.profit, money), next.profit < 0 ? 'bad total' : 'good total'),
+      rival ? el('p', { class: 'rival-hint' }, dearerPercent(state, route.a, route.b, next.price) === 0
+        ? `Nicht teurer als ${CONFIG.competition.name}: Nach ${days(CONFIG.competition.beatDays, true)} gibt sie auf.`
+        : `Teurer als ${CONFIG.competition.name}: Sie bleibt und nimmt dir Reisende.`) : null,
       el('p', { class: 'muted' }, next === best ? 'Dieser Preis bringt mit deinen Flugzeugen den höchsten Gewinn.'
         : next.demand > next.seats ? 'Mehr Reisende als Sitze: Ein höherer Preis kostet dich keine Fluggäste.'
           : 'Leere Sitze: Ein niedrigerer Preis füllt die Flugzeuge.')].filter(Boolean));
@@ -677,7 +697,7 @@ export function pricePanel(state, route, { apply, close }) {
   return [
     el('h2', {}, 'Ticketpreis · ' + routeName(route)),
     el('p', { class: 'muted' }, '10 % teurer: 10 % weniger Reisende. Die Kurve zeigt den Gewinn pro Tag.'),
-    rival ? rivalCard(route) : null,
+    rival ? rivalCard(state, route) : null,
     canvas,
     el('div', { class: 'price-control' }, el('label', { for: slider.id }, 'Ticketpreis'), priceText, slider),
     metrics,

@@ -3,7 +3,7 @@ import { CONFIG } from '../config.js';
 import { weeklySlotFee } from './network-cost.js';
 import { seedRng } from '../engine/rng.js';
 import { CITIES, CITY } from './geo.js';
-import { updateCompetition } from './competition.js';
+import { rivalPrice, updateCompetition } from './competition.js';
 import { addWaiting, dailyUpdate, spreadArrivals } from './demand.js';
 import { updatePlanes } from './flights.js';
 
@@ -16,7 +16,7 @@ import { initCompany, loanPayment, recordCompanyValue, routeProfit, weakestRoute
 import { initYearReport, settleYearWeek } from './year-report.js';
 import { createProgress } from './progress.js';
 
-export const SAVE_VERSION = 27;
+export const SAVE_VERSION = 28;
 const DAY_EPS = 1e-6; // float drift of the accumulated day counter
 
 function emptyWeek() {
@@ -78,6 +78,7 @@ export function createState(seed = Date.now(), mode = 'free', quietStart = false
     routes: [],
     competition: null,
     competitionPlan: null,
+    rivalBackOn: 0, // day of the player when a beaten rival looks for a new route
     planes: aircraft ? [createPlane(1, aircraft, 0)] : [],
     hubs: [], // city ids with hub status
     nextId: aircraft ? 2 : 1,
@@ -196,8 +197,10 @@ export function weekSettlement(state) {
   const rival = updateCompetition(state, weekNo);
   if (rival) {
     const route = `${CITY[rival.a].name}–${CITY[rival.b].name}`;
-    const message = rival.kind === 'announced' ? `plant ${route} in ${CONFIG.competition.leadWeeks} Tagen.`
-      : `fliegt jetzt ${route}. Tippe auf die Route und vergleiche die Preise.`;
+    const ticket = `${rivalPrice(rival.a, rival.b)} €`;
+    const message = rival.kind === 'announced' ? `plant ${route} in ${CONFIG.competition.leadWeeks} Tagen, Ticket ${ticket}.`
+      : rival.kind === 'started' ? `fliegt jetzt ${route} für ${ticket}. Bist du ${CONFIG.competition.beatDays} Tage nicht teurer, gibt sie auf.`
+        : `gibt ${route} auf. Dein Preis darf wieder steigen.`;
     pushEvent(state, `${CONFIG.competition.name} ${message}`);
   }
   w.profit = w.revenue + (w.bonus ?? 0) - w.fuel - w.maintenance - w.leasing - w.slots - w.hubs - w.overhead - w.loanInterest;
