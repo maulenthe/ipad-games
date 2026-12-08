@@ -15,7 +15,7 @@ import { deserialize, serialize } from '../src/sim/save-format.js';
 import { random, randInt, pick } from '../src/engine/rng.js';
 import { troopCap, troopsMorning } from '../src/sim/troops.js';
 import { defeatAdvice } from '../src/sim/campaign.js';
-import { DT, front, place, runNight, villageBot, troopBot, playGame } from './helpers.js';
+import { DT, front, openAll, place, runNight, villageBot, troopBot, playGame } from './helpers.js';
 
 /** A rich Graupass village by day. Its first road runs straight along y = 0 from x = 780 to the keep. */
 function village(campaign = 'graupass') {
@@ -337,7 +337,7 @@ test('a wall line: the preview is free, the line builds a palisade on every cros
 });
 
 test('a wall line grows as one: stone wall, then fortified wall, refit and ruins act on the whole line', () => {
-  const state = createState(1, 'normal', 'kronland');
+  const state = openAll(createState(1, 'normal', 'kronland'));
   state.gold = 500;
   const { slots: ids } = applyAction(state, { type: 'buildWallLine', start: { x: -200, y: 0 }, end: { x: 10, y: -210 } });
   assert.equal(ids.length, 2);
@@ -524,8 +524,8 @@ test('troops: wounded soldiers rest at the barracks and return; upgrades add LP,
   assert.equal(t.hp, 1, 'no rest at a ruined barracks');
 });
 
-test('bot test: a troop-heavy and a tower-heavy defence both hold Kronland and Graupass on normal', () => {
-  for (const map of ['short', 'graupass']) for (const seed of [1, 3, 7]) {
+test('bot test: a troop-heavy and a tower-heavy defence both hold Graupass and Frostmark on normal', () => {
+  for (const map of ['graupass', 'frost']) for (const seed of [1, 3, 7]) {
     for (const [name, bot] of [['troops', troopBot], ['towers', villageBot]]) {
       const state = createState(seed, 'normal', map);
       playGame(state, bot);

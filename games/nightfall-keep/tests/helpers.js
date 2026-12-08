@@ -99,6 +99,12 @@ function upgradeAll(state, type, path, reserve = 0) {
   }
 }
 
+/** Kronland opens buildings night by night; tests of single rules open them all. */
+export function openAll(state) {
+  for (const { night } of CONFIG.campaigns[state.campaign].lessons ?? []) state.night = Math.max(state.night, night);
+  return state;
+}
+
 /** Never builds. */
 export const passiveBot = {};
 

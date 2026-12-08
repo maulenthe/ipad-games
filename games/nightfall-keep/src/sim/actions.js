@@ -10,8 +10,14 @@ import { buildCostOf, rebuildCostOf, refitCostOf, maxHpOf, castleMaxHp, upgradeO
 import { councilReason } from './council.js';
 import { onBarracksBuilt, refreshTroopHp } from './troops.js';
 import { finishBattle } from './state.js';
+import { buildingNight } from './campaign.js';
 
 const fail = (reason) => ({ ok: false, reason });
+/** Kronland opens buildings night by night; null when this one is open. */
+function closedReason(state, type) {
+  const night = buildingNight(state, type);
+  return state.night < night ? CONFIG.buildings[type].name + ' öffnet sich vor Nacht ' + night + '.' : null;
+}
 
 /** Base cost (without realm modifiers) – kept for tests and simple callers. */
 export function buildCost(type) {
@@ -47,6 +53,7 @@ export function applyAction(state, action) {
   if (!action || typeof action !== 'object') return fail('Ungültige Aktion');
   switch (action.type) {
     case 'buildWallLine': {
+      if (closedReason(state, 'palisade')) return fail(closedReason(state, 'palisade'));
       const plan = planWallLine(state, action.start, action.end);
       if (plan.reason) return fail(plan.reason);
       const ids = [];
@@ -63,6 +70,7 @@ export function applyAction(state, action) {
     }
     case 'place': {
       const type = action.building;
+      if (closedReason(state, type)) return fail(closedReason(state, type));
       const { site, reason } = inspectSite(state, type, action.x, action.y);
       if (reason) return fail(reason);
       if (state.slots.filter(s => s.building).length >= CONFIG.placement.maxBuildings) return fail('Dein Dorf hat die Baugrenze erreicht.');

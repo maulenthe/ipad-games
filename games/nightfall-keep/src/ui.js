@@ -4,7 +4,7 @@ import { THEME } from './theme.js';
 import { buildingSpriteName, drawBuildingSprite, enemySpriteName, spriteReady } from './sprites.js';
 import { archerBow, synergyText } from './drawing.js';
 import { GAME, CONFIG } from './config.js';
-import { castleProjectLevel, defeatAdvice, lastNight } from './sim/campaign.js';
+import { buildingNight, castleProjectLevel, defeatAdvice, lastNight } from './sim/campaign.js';
 import { endlessPressure } from './sim/waves.js';
 import { synergyBonus } from './sim/synergies.js';
 import { siteExists, siteNeed, siteRule, terrainOf } from './sim/terrain.js';
@@ -272,6 +272,7 @@ export function createUI(root, handlers) {
     const key = entry ? entry.type + entry.count + entry.ready + state.gold : '';
     if (key === scoutKey) return;
     scoutKey = key;
+    scout.classList.remove('lesson');
     scout.classList.toggle('hidden', !entry);
     if (!entry) return;
     const enemy = CONFIG.enemies[entry.type];
@@ -291,6 +292,25 @@ export function createUI(root, handlers) {
         ? el('p', { class: 'scout-ready' }, '✓ ' + def.name + ' steht schon in deinem Dorf.')
         : el('button', { class: 'btn wide' + (state.gold < cost ? ' poor' : ''), onclick: () => handlers.onPickBuilding(building) },
           def.name + ' bauen · ' + fmt(cost) + ' Gold'));
+  }
+
+  /** Kronland: the lesson of the day with its new buildings (same card as the scout). */
+  function setLesson(state, lesson) {
+    const key = 'L' + lesson.night + state.gold;
+    if (key === scoutKey) return;
+    scoutKey = key;
+    scout.classList.remove('hidden');
+    scout.classList.add('lesson');
+    scout.replaceChildren(
+      el('button', { class: 'btn scout-close', 'aria-label': 'Schließen', onclick: () => handlers.onCloseScout() }, '✕'),
+      el('h3', {}, 'Neu zum Bauen vor Nacht ' + lesson.night),
+      el('p', {}, lesson.text),
+      ...lesson.buildings.map((type) => {
+        const def = CONFIG.buildings[type];
+        const cost = buildCostOf(state, type);
+        return el('button', { class: 'btn wide lesson-build' + (state.gold < cost ? ' poor' : ''), onclick: () => handlers.onPickBuilding(type) },
+          buildingIcon(type, def), def.name + ' bauen · ' + fmt(cost) + ' Gold');
+      }));
   }
 
   function reportIncome(report) {
@@ -501,9 +521,14 @@ export function createUI(root, handlers) {
 
   function openConstruction(state) {
     // Lumber camp, mason and mine appear only on maps with their ground in reach.
-    const options = Object.entries(CONFIG.buildings).filter(([type]) => siteExists(terrainOf(state), type));
-    buildSheet('Gebäude wählen', ...options.map(([type]) =>
-      buildingCard(state, type, () => handlers.onPickBuilding(type))));
+    // On Kronland the buildings of later lessons stand at the end, closed, with the night they open.
+    const options = Object.keys(CONFIG.buildings).filter((type) => siteExists(terrainOf(state), type))
+      .map((type) => [type, buildingNight(state, type)]).sort((a, b) => (a[1] > state.night) - (b[1] > state.night));
+    buildSheet('Gebäude wählen', ...options.map(([type, night]) => night > state.night
+      ? el('div', { class: 'btn option building-option closed', 'aria-disabled': 'true' }, buildingIcon(type, CONFIG.buildings[type]),
+        el('span', { class: 'opt-text' }, el('span', { class: 'opt-name' }, CONFIG.buildings[type].name),
+          el('span', { class: 'building-chips' }, el('span', {}, '🔒 Neu vor Nacht ' + night))))
+      : buildingCard(state, type, () => handlers.onPickBuilding(type))));
   }
 
   /** One line per road: can enemies walk around this wall, and who would? */
@@ -769,6 +794,7 @@ export function createUI(root, handlers) {
         el('li', {}, el('span', { 'aria-hidden': 'true' }, arrow), `${name} · ${count} Gegner`)));
     },
     setScout,
+    setLesson,
     isModalOpen: () => !modal.classList.contains('hidden'),
     setDebug(text) {
       debug.classList.toggle('hidden', text == null);

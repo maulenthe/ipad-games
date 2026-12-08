@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.49.0',
+  version: '0.50.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -42,6 +42,13 @@ export const CONFIG = {
   campaigns: {
     short: { name: 'Kronland', objective: 'Überstehe zehn Nächte.',
       story: 'Ein kleines Dorf am Fluss braucht eine Burg. Hier lernst du Bauen, Mauern und den Kronrat.',
+      // The learning map: each lesson opens new buildings on the day before its night (others are open from the start).
+      lessons: [
+        { night: 2, buildings: ['palisade'], text: 'Ziehe einen Mauerzug über eine Straße. Gegner müssen ihn brechen oder um ihn herumgehen.' },
+        { night: 3, buildings: ['barracks', 'farm'], text: 'Die Kaserne stellt Truppen. Tippe auf sie und setze ihren Sammelpunkt an eine Straße. Ein Hof versorgt mehr Truppen.' },
+        { night: 4, buildings: ['lumber', 'mason'], text: 'Der Ort zählt: Der Holzfäller steht am Waldrand und macht Mauern billiger. Der Steinmetz steht an den Felsen und baut die Burg aus.' },
+        { night: 5, buildings: ['mage', 'fireTrap', 'gate'], text: 'Antworten auf besondere Gegner: Die Feuerfalle trifft Rudel, das Wachtor hält Oger auf, der Magierturm zeigt die schwächste Stelle.' },
+      ],
       start: [{ type: 'house', x: -70, y: -110 }, { type: 'house', x: 62, y: -130 }],
       terrain: { ...GROUND, buildRadius: 350,
         roads: [

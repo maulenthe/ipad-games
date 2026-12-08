@@ -18,7 +18,7 @@ import { inspectSite } from './sim/placement.js';
 import { siteBonus, terrainOf } from './sim/terrain.js';
 import { planWallLine, wallEffect } from './sim/wall-line.js';
 import { placementLinks } from './sim/synergies.js';
-import { nightLabel, registerResult } from './sim/campaign.js';
+import { lessonFor, nightLabel, registerResult } from './sim/campaign.js';
 import { scoutNight, waveDef } from './sim/waves.js';
 import { weakPoint } from './sim/weak-point.js';
 import { guideStep, advance, buildTarget, campaignUnlocked, findSite, firstTip, restartGuide, roadFront } from './tutorial.js';
@@ -450,7 +450,10 @@ const loop = createLoop({
     const { scout, weak } = state.phase === 'day' ? dayIntel() : NO_INTEL;
     const open = scout.find(({ answer, ready }) => answer && !ready);
     const guided = Boolean(currentGuide());
-    ui.setScout(state, guided || scoutClosed === state.campaign + state.night ? null : scout.find(({ fresh, answer }) => fresh && answer) ?? null);
+    const hidden = guided || state.phase !== 'day' || scoutClosed === state.campaign + state.night;
+    const lesson = hidden ? null : lessonFor(state);
+    if (lesson) ui.setLesson(state, lesson);
+    else ui.setScout(state, hidden ? null : scout.find(({ fresh, answer }) => fresh && answer) ?? null);
     ui.update(state, { hint: open ? `${open.count} ${CONFIG.enemies[open.type].plural} · Baue ${CONFIG.buildings[open.answer.building].name}` : '',
       approach: speed > 0 && canAdvanceApproach(state),
       guiding: Boolean(currentGuide()), guideEvent: currentGuide()?.event, guideBuilding: Boolean(currentGuide()?.building) });
@@ -487,12 +490,14 @@ document.addEventListener('visibilitychange', () => {
 window.__game = { get state() { return state; }, dispatch, cam, step, selectSlot,
   start(campaign, seed = 1) { started = true; ui.closeModal(); setState(createState(seed, 'normal', campaign)); } };
 
-// Smoke run: a small village survives night one; then the council (compact iPad) or a night with troops (large iPad).
+// Smoke run on Graupass: a small village survives night one; then the council (compact iPad) or a night with troops (large iPad).
 window.__smoke = () => {
   started = true;
   ui.closeModal();
   if (state.phase !== 'day' || state.night !== 1 || state.stats.built) return;
   finishGuide();
+  // Graupass has every building open (Kronland opens them night by night).
+  setState(createState(1, 'normal', 'graupass'));
   selectSlot(null);
   fitCamera();
   const put = (building, near) => {

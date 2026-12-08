@@ -6,6 +6,16 @@ export function lastNight(state) {
   return CONFIG.campaigns[state.campaign].nights ?? CONFIG.nights.shortCampaign;
 }
 
+/** The lesson that opens new buildings for the coming night (Kronland), or null. */
+export function lessonFor(state) {
+  return CONFIG.campaigns[state.campaign].lessons?.find(l => l.night === state.night) ?? null;
+}
+
+/** First night a building can be built for on this map (1 = from the start). */
+export function buildingNight(state, type) {
+  return CONFIG.campaigns[state.campaign].lessons?.find(l => l.buildings.includes(type))?.night ?? 1;
+}
+
 export function castleProjectLevel(state) {
   let level = 0;
   for (const { building } of state.slots) {

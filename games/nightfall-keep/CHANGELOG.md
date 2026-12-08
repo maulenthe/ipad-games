@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.50.0 · 2026-12-08 · Kronland lehrt Nacht für Nacht
+
+- Kronland ist jetzt die Lernkarte: Am Anfang baust du nur Haus und Bogenturm. Vor jeder neuen Nacht kommen neue Gebäude dazu.
+- Vor Nacht 2 die Palisade, vor Nacht 3 Kaserne und Hof, vor Nacht 4 Holzfäller und Steinmetz, vor Nacht 5 Magierturm, Feuerfalle und Wachtor.
+- Eine Karte oben links erklärt, was neu ist und wozu, mit einem Knopf zum Bauen je Gebäude.
+- Im Baumenü stehen die späteren Gebäude grau am Ende: „🔒 Neu vor Nacht 4“. Alle anderen Karten haben weiter alle Gebäude von Anfang an.
+
 ## v0.49.0 · 2026-12-08 · Die Kampagne wird ein Weg: drei neue Karten
 
 - Die Kampagne hat jetzt sechs Karten in einer Reihe. Gewinnst du eine Karte, öffnet sich die nächste. Nach dem Sieg bringt dich „Weiter“ direkt dorthin.

@@ -12,7 +12,8 @@ import { attackEntrance, nightViewBounds, pointOnPath, villageBounds } from '../
 import { deserialize, serialize } from '../src/sim/save-format.js';
 import { createSaver } from '../src/engine/save.js';
 import { advance, buildTarget, campaignUnlocked, guideStep } from '../src/tutorial.js';
-import { citadelBot, front, passiveBot, place, playGame, villageBot } from './helpers.js';
+import { citadelBot, front, openAll, passiveBot, place, playGame, spot, villageBot } from './helpers.js';
+import { buildingNight, lessonFor } from '../src/sim/campaign.js';
 
 const MAPS = Object.keys(CONFIG.campaigns);
 const T = CONFIG.campaigns.graupass.terrain;
@@ -105,7 +106,7 @@ test('a mine stands only beside a gold vein', () => {
 });
 
 test('walls, gates and traps snap onto any road inside the village', () => {
-  const state = createState(1, 'normal', 'short');
+  const state = openAll(createState(1, 'normal', 'short'));
   state.gold = 500;
   for (const path of state.paths) {
     const p = front(path);
@@ -237,4 +238,27 @@ test('every map has its own face: a story, and the later maps their own season a
   assert.ok(early('moor').has('bat'));
   assert.ok(early('frost').has('wolf'));
   assert.equal(CONFIG.campaigns.frost.waves.at(-1).boss, 'king');
+});
+
+test('Kronland is the learning map: each lesson opens its buildings on the day before its night', () => {
+  const state = createState(1, 'normal', 'short');
+  state.gold = 500;
+  const at = (type) => spot(state, type, front(state.paths[0]), 220);
+  const barracks = applyAction(state, { type: 'place', building: 'barracks', ...at('barracks') });
+  assert.equal(barracks.ok, false);
+  assert.match(barracks.reason, /Kaserne öffnet sich vor Nacht 3/);
+  const p = front(state.paths[0]);
+  const wall = applyAction(state, { type: 'buildWallLine', start: { x: p.x - p.uy * 90, y: p.y + p.ux * 90 }, end: { x: p.x + p.uy * 90, y: p.y - p.ux * 90 } });
+  assert.match(wall.reason, /Palisade öffnet sich vor Nacht 2/);
+  assert.equal(state.gold, 500, 'a refused wall costs nothing');
+  assert.equal(lessonFor(state), null);
+  assert.ok(place(state, 'archer', front(state.paths[1])), 'house and tower are open from the start');
+  state.night = 2;
+  assert.deepEqual(lessonFor(state).buildings, ['palisade']);
+  assert.ok(applyAction(state, { type: 'buildWallLine', start: { x: p.x - p.uy * 90, y: p.y + p.ux * 90 }, end: { x: p.x + p.uy * 90, y: p.y - p.ux * 90 } }).ok);
+  const opened = CONFIG.campaigns.short.lessons.flatMap(l => l.buildings);
+  assert.equal(new Set(opened).size, opened.length, 'every building opens once');
+  for (const id of MAPS.filter(id => id !== 'short')) {
+    for (const type of Object.keys(CONFIG.buildings)) assert.equal(buildingNight(createState(1, 'normal', id), type), 1, id);
+  }
 });
