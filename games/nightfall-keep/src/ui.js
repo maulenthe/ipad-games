@@ -473,6 +473,7 @@ export function createUI(root, handlers) {
 
   function buildingChips(state, type, def) {
     const hp = ['♥', fmt(maxHpOf(state, type)) + ' LP'];
+    if (type === CONFIG.weakPoint.seer) return [['⚔', fmt(def.damage) + ' Schaden'], ['✦', 'zeigt schwächste Stelle']];
     if (def.range) return [['⚔', fmt(def.damage) + ' Schaden'], ['◎', fmt(def.range) + ' Reichweite']];
     if (def.blastRadius) return [['⚔', fmt(def.damage) + ' Schaden'], ['◎', fmt(def.blastRadius) + ' Radius']];
     if (type === 'barracks') return [['🛡', fmt(CONFIG.troops.onBuild) + ' Truppen · je ' + fmt(CONFIG.troops.hp) + ' LP'], ['⚔', fmt(CONFIG.troops.damage) + ' Schaden je Trupp']];

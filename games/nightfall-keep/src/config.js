@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.47.0',
+  version: '0.48.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -23,6 +23,8 @@ export const CONFIG = {
     wallLine: { minLength: 30, maxLength: 360, lengthPerPalisade: 160 }, // a drawn wall costs one palisade per this length
     frontDistance: 190, // road distance from the keep where the guide suggests the first defences
   },
+  // A standing mage tower shows the weakest attacked road by day: the most enemy LP per point of damage per second.
+  weakPoint: { seer: 'mage', roadReach: 600, keepGap: 60, samples: 24 },
   synergies: {
     distance: 132,
     bonuses: {
@@ -214,7 +216,7 @@ export const CONFIG = {
     mage: {
       name: 'Magierturm', icon: '✦', slot: 'build', cost: 32, hp: 80,
       range: 145, damage: 8, interval: 1.6, splash: 55,
-      desc: 'Trifft alle Gegner im Umkreis. Verursacht bei Schildträgern 50 % mehr Schaden.',
+      desc: 'Trifft alle Gegner im Umkreis. Verursacht bei Schildträgern 50 % mehr Schaden. Zeigt am Tag die schwächste Stelle.',
     },
     farm: {
       name: 'Hof', icon: '♧', slot: 'build', cost: 20, hp: 65, food: 1,

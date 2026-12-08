@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.48.0 · 2026-12-08 · Der Magierturm sieht die schwächste Stelle
+
+- Steht ein Magierturm in deinem Dorf, markiert er am Tag die schwächste Stelle: ein violetter Ring auf dem Angriffsweg mit den meisten Gegnern je Schaden.
+- Das Schild darunter nennt die Zahlen: „Schwächste Stelle · 480 LP gegen 37 Schaden/s“. Baust du dort einen Turm oder setzt den Sammelpunkt deiner Truppen hin, wandert die Markierung weiter.
+- Die Baukarte des Magierturms sagt es: „✦ zeigt schwächste Stelle“.
+
 ## v0.47.0 · 2026-12-08 · Kundschafter: Wer kommt heute Nacht?
 
 - Kommt eine neue Gegnerart, zeigt dir am Tag eine Karte oben links, wer kommt: Bild, Anzahl und was sie tut („Neu heute Nacht: 4 Wölfe“).

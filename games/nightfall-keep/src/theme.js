@@ -94,6 +94,7 @@ export const THEME = {
   // The keep per stage (0 wooden tower .. 3 fortress): sprite size and yard radius in keep radii / world units.
   keep: { size: [3.6, 4.1, 4.7, 5.3], yard: [56, 68, 82, 96], torches: [2, 3, 4, 6],
     names: ['Holzturm', 'Steinturm', 'Steinburg', 'Festung'] },
+  weakPoint: { color: '#6b4fa8', ink: '#fbf7ef', radius: 40 }, // the mage tower's mark on the weakest road
   attackBadge: { reach: 300 }, // how far along the road the day badge of an attack sits
   attackCamp: { size: 112, setback: 48, roadside: 68, glow: 0.58 },
   attackEdge: { sidePadding: 104, bottomPadding: 98 },

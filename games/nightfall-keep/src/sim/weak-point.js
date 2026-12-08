@@ -1,0 +1,73 @@
+// The mage tower's sight: before the night it names the attacked road with the thinnest defence.
+import { CONFIG } from '../config.js';
+import { buildingDef } from './rules.js';
+import { synergyBonus } from './synergies.js';
+import { pointOnPath } from './map.js';
+
+const W = CONFIG.weakPoint;
+const tmp = { x: 0, y: 0, ux: 0, uy: 0 };
+
+/** Points along the village end of a road, where towers and troops meet the enemies. */
+function roadSamples(path) {
+  const pts = [];
+  const from = Math.max(0, path.length - W.roadReach);
+  for (let k = 0; k < W.samples; k++) {
+    const { x, y } = pointOnPath(path, from + (path.length - W.keepGap - from) * k / (W.samples - 1), tmp);
+    pts.push({ x, y });
+  }
+  return pts;
+}
+
+/** Damage per second on each attacked road: towers weighted by how much of the road they reach, troops at their post. */
+function roadDefence(state, roads) {
+  const dps = roads.map(() => 0);
+  for (const s of state.slots) {
+    const b = s.building;
+    if (!b || b.ruined) continue;
+    const def = buildingDef(b.type, b.level, b.path);
+    if (!def.range) continue;
+    const r2 = (def.range + synergyBonus(state, s, 'range')) ** 2;
+    roads.forEach((pts, i) => {
+      const covered = pts.filter(({ x, y }) => (x - s.x) ** 2 + (y - s.y) ** 2 <= r2).length;
+      dps[i] += def.damage / def.interval * covered / pts.length;
+    });
+  }
+  // Each troop stands at its rally point or the nearest attacked road (as the night posts them).
+  const troop = CONFIG.troops.damage / CONFIG.troops.interval;
+  for (const t of state.troops) {
+    const home = state.slots[t.home];
+    const at = home.rally ?? home;
+    let best = 0; let bestD = Infinity;
+    roads.forEach((pts, i) => {
+      for (const { x, y } of pts) {
+        const d = (x - at.x) ** 2 + (y - at.y) ** 2;
+        if (d < bestD) { bestD = d; best = i; }
+      }
+    });
+    if (!home.rally || bestD <= CONFIG.troops.engageRadius ** 2) dps[best] += troop;
+  }
+  return dps;
+}
+
+/**
+ * The weakest attacked road for the coming night, or null without a standing mage tower.
+ * Returns { pathId, x, y, threat (enemy LP), dps (damage per second), seconds (threat / dps) }.
+ */
+export function weakPoint(state) {
+  if (!state.slots.some(({ building }) => building?.type === W.seer && !building.ruined)) return null;
+  const attacks = state.wave.attacks;
+  if (!attacks.length) return null;
+  const roads = attacks.map(({ pathId }) => roadSamples(state.paths[pathId]));
+  const dps = roadDefence(state, roads);
+  let worst = null;
+  attacks.forEach(({ pathId, counts }, i) => {
+    let threat = 0;
+    for (const type in counts) threat += counts[type] * CONFIG.enemies[type].hp;
+    const seconds = threat / Math.max(1, dps[i]);
+    if (!worst || seconds > worst.seconds) {
+      const { x, y } = pointOnPath(state.paths[pathId], state.paths[pathId].length - CONFIG.placement.frontDistance, tmp);
+      worst = { pathId, x, y, threat, dps: Math.round(dps[i]), seconds: Math.round(seconds) };
+    }
+  });
+  return worst;
+}

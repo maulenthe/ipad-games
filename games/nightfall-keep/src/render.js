@@ -269,6 +269,20 @@ export function createRenderer(canvas) {
     return other ? n + ' Gegner · ' + counts[other] + ' ' + CONFIG.enemies[other].plural : n + ' Gegner';
   }
 
+  /** The mage tower's sight: a slowly turning ring on the weakest road, with its numbers. */
+  function drawWeakPoint(weak, now, z) {
+    const { color, ink, radius } = THEME.weakPoint;
+    ctx.save();
+    ctx.translate(weak.x, weak.y);
+    ctx.rotate(now * 0.4);
+    ctx.setLineDash([10, 8]);
+    ctx.strokeStyle = color; ctx.lineWidth = 4;
+    ctx.fillStyle = alpha(color, 0.12 + 0.06 * Math.sin(now * 3));
+    ctx.beginPath(); ctx.arc(0, 0, radius, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    drawBadge(weak.x, weak.y + radius + 16 / z, '✦ Schwächste Stelle · ' + weak.threat + ' LP gegen ' + weak.dps + ' Schaden/s', z, ink, color);
+  }
+
   function drawArrow(pos, ux, uy, size) {
     const px = -uy; const py = ux;
     ctx.fillStyle = A.preview;
@@ -1091,6 +1105,7 @@ export function createRenderer(canvas) {
     drawFireflies(now);
     drawCoins(now);
     drawPreviewBadges(state, z, hudEdge, view.attackEdges);
+    if (view.weak && state.phase === 'day') drawWeakPoint(view.weak, now, z);
     primed = true;
   }
 

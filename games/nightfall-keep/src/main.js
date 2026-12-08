@@ -20,6 +20,7 @@ import { planWallLine, wallEffect } from './sim/wall-line.js';
 import { placementLinks } from './sim/synergies.js';
 import { nightLabel, registerResult } from './sim/campaign.js';
 import { scoutNight, waveDef } from './sim/waves.js';
+import { weakPoint } from './sim/weak-point.js';
 import { guideStep, advance, buildTarget, campaignUnlocked, findSite, firstTip, restartGuide, roadFront } from './tutorial.js';
 
 applyCssTheme();
@@ -389,18 +390,23 @@ function onPhaseChange(prev) {
   save();
 }
 
-// The scout list changes only with the planned night and the standing buildings.
+// Day intel (scout list and weak point) changes only with the planned night, the buildings and the troops.
 let scoutClosed = '';
-let scoutWave = null;
-let scoutStanding = -1;
-let scoutCache = [];
-function scoutList() {
-  let standing = 0;
-  for (const s of state.slots) if (s.building && !s.building.ruined) standing++;
-  if (scoutWave !== state.wave || scoutStanding !== standing) {
-    scoutWave = state.wave; scoutStanding = standing; scoutCache = scoutNight(state);
+let intelWave = null;
+let intelKey = '';
+const NO_INTEL = { scout: [], weak: null };
+let intel = NO_INTEL;
+function dayIntel() {
+  let key = state.troops.length + ':';
+  for (const s of state.slots) {
+    const b = s.building;
+    if (b && !b.ruined) key += s.id + b.level + (b.path ?? '') + (s.rally ? 'r' + s.rally.x + ',' + s.rally.y : '') + ';';
   }
-  return scoutCache;
+  if (intelWave !== state.wave || intelKey !== key) {
+    intelWave = state.wave; intelKey = key;
+    intel = { scout: scoutNight(state), weak: weakPoint(state) };
+  }
+  return intel;
 }
 
 let attackEdges = [];
@@ -441,7 +447,7 @@ const loop = createLoop({
     const castleHp = Math.ceil(state.castle.hp);
     items.push(['🏰', `${fmt(castleHp)}/${fmt(state.castle.maxHp)}`, [castleHp, state.castle.maxHp]]);
     ui.setResources(items);
-    const scout = state.phase === 'day' ? scoutList() : [];
+    const { scout, weak } = state.phase === 'day' ? dayIntel() : NO_INTEL;
     const open = scout.find(({ answer, ready }) => answer && !ready);
     const guided = Boolean(currentGuide());
     ui.setScout(state, guided || scoutClosed === state.campaign + state.night ? null : scout.find(({ fresh, answer }) => fresh && answer) ?? null);
@@ -452,7 +458,7 @@ const loop = createLoop({
     const guiding = Boolean(currentGuide());
     updateAttackEdges(guiding);
     const t0 = performance.now();
-    renderer.draw(state, cam, { selectedSlot, now: t0 / 1000, placement, rally, attackEdges, hudBottom: ui.hudBottom() });
+    renderer.draw(state, cam, { selectedSlot, now: t0 / 1000, placement, rally, attackEdges, hudBottom: ui.hudBottom(), weak });
     if (debugOn) {
       fpsFrames++;
       const t1 = performance.now();

@@ -1,0 +1,50 @@
+// The mage tower's sight: by day it marks the attacked road with the thinnest defence.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createState } from '../src/sim/state.js';
+import { planNight } from '../src/sim/waves.js';
+import { pointOnPath } from '../src/sim/map.js';
+import { weakPoint } from '../src/sim/weak-point.js';
+import { place } from './helpers.js';
+
+// Graupass night 4 attacks two roads.
+function twoRoads() {
+  const state = createState(1, 'normal', 'graupass');
+  state.night = 4;
+  state.gold = 2000;
+  state.wave = planNight(state, 4);
+  assert.equal(state.wave.attacks.length, 2);
+  return state;
+}
+
+/** A tower beside a road, 150 units before the keep. */
+function guard(state, type, pathId) {
+  const path = state.paths[pathId];
+  const p = pointOnPath(path, path.length - 150);
+  return place(state, type, { x: p.x - p.uy * 50, y: p.y + p.ux * 50 });
+}
+
+test('without a mage tower the weakest point stays hidden', () => {
+  const state = twoRoads();
+  assert.equal(weakPoint(state), null);
+});
+
+test('the mage tower names the road with fewer towers, with its threat and damage per second', () => {
+  const state = twoRoads();
+  const [a, b] = state.wave.attacks.map(({ pathId }) => pathId);
+  for (let i = 0; i < 3; i++) assert.ok(guard(state, 'archer', a));
+  assert.ok(guard(state, 'mage', a));
+  const weak = weakPoint(state);
+  assert.equal(weak.pathId, b);
+  assert.ok(weak.threat > 0 && weak.seconds > 0);
+  // Defend the other road better: the weak point moves.
+  for (let i = 0; i < 6; i++) guard(state, 'archer', b);
+  assert.equal(weakPoint(state).pathId, a);
+});
+
+test('a ruined mage tower shows nothing', () => {
+  const state = twoRoads();
+  const mage = guard(state, 'mage', state.wave.attacks[0].pathId);
+  mage.building.ruined = true;
+  assert.equal(weakPoint(state), null);
+});
