@@ -734,6 +734,8 @@ export function createUI(root, handlers) {
         ...row('Verdientes Gold', st.goldEarned)),
       ...(won ? [] : [menuButton('Nochmal · ' + CONFIG.campaigns[state.campaign].name,
         () => { closeModal(); handlers.onNewGame(state.difficulty, state.campaign); }, true)]),
+      ...(won && !next && CONFIG.campaigns[state.campaign].epilogue
+        ? [el('p', { class: 'campaign-goal' }, CONFIG.campaigns[state.campaign].epilogue)] : []),
       ...(next ? [el('p', { class: 'campaign-goal' }, 'Neu offen: ' + next.name + ' – ' + next.story),
         menuButton('Weiter · ' + next.name, () => { closeModal(); handlers.onNewGame(state.difficulty, nextId); }, true)] : []),
       ...(state.report ? [menuButton('Letzte Nacht im Detail', () => showNightReport(state.report, { state, back: () => showEnd(state) }))] : []),

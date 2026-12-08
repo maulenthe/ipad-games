@@ -79,12 +79,13 @@ export function terrainBonus(state, slot, effect) {
 /** Free ground check for a non-road building. Returns the player-facing reason, or null on free ground. */
 export function checkGround(state, terrain, type, x, y) {
   const ground = groundAt(terrain, x, y);
-  if (ground === 'water') return 'Hier fließt der Bach.';
+  const sea = terrain.river.sea;
+  if (ground === 'water') return sea ? 'Hier ist das Meer.' : 'Hier fließt der Bach.';
   if (ground === 'rock') return 'Hier liegen Felsen.';
   if (ground === 'forest') return 'Hier steht Wald. Baue am Waldrand.';
   if (edgeDistance(terrain.ore ?? [], x, y) < 0) return 'Hier liegt eine Goldader. Baue eine Mine daneben.';
   if (Math.hypot(x, y) > terrain.buildRadius) return 'Baue näher am Dorf.';
-  if (distToPolyline(terrain.river.pts, x, y) < terrain.river.width / 2 + terrain.footprint) return 'Zu nah am Bach.';
+  if (distToPolyline(terrain.river.pts, x, y) < terrain.river.width / 2 + terrain.footprint) return sea ? 'Zu nah am Meer.' : 'Zu nah am Bach.';
   if (roadNear(state.paths, x, y, terrain.roadClearance)) return 'Halte die Straße frei.';
   const need = NEEDS[type];
   if (need && edgeDistance(terrain[need.circles] ?? [], x, y) > terrain.nearRadius) {

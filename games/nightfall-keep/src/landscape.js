@@ -182,10 +182,20 @@ export function paintLandscape(c, state, T, b, t, pal) {
   const { river } = T;
   c.lineCap = 'round'; c.lineJoin = 'round';
   smoothPath(c, river.pts);
-  c.strokeStyle = col('bank', t); c.lineWidth = river.width + 14; c.stroke();
-  c.strokeStyle = col('water', t); c.lineWidth = river.width; c.stroke();
-  c.strokeStyle = col('waterLight', t, 0.35); c.lineWidth = river.width * 0.3; c.stroke();
-  riverBanks(c, river, t);
+  if (river.sea) {
+    // A coast: a grey cliff edge, a sand beach below it, a light shallow band, then the deep sea.
+    c.strokeStyle = col('rockShade', t); c.lineWidth = river.width + 104; c.stroke();
+    c.strokeStyle = col('rock', t); c.lineWidth = river.width + 92; c.stroke();
+    c.strokeStyle = col('rockLight', t, 0.8); c.lineWidth = river.width + 80; c.stroke();
+    c.strokeStyle = col('bank', t); c.lineWidth = river.width + 60; c.stroke();
+    c.strokeStyle = col('waterLight', t, 0.7); c.lineWidth = river.width + 14; c.stroke();
+    c.strokeStyle = col('water', t); c.lineWidth = river.width - 30; c.stroke();
+  } else {
+    c.strokeStyle = col('bank', t); c.lineWidth = river.width + 14; c.stroke();
+    c.strokeStyle = col('water', t); c.lineWidth = river.width; c.stroke();
+    c.strokeStyle = col('waterLight', t, 0.35); c.lineWidth = river.width * 0.3; c.stroke();
+    riverBanks(c, river, t);
+  }
 
   // Roads: soft earth tracks along the enemy paths, with a bridge where they cross the river.
   const roads = state.paths.map((p) => p.pts.map((q) => [q.x, q.y]));
@@ -289,8 +299,18 @@ export function drawVillageGround(ctx, state, T, now, t, glow = null) {
   ctx.lineCap = 'round';
   ctx.setLineDash([10, 16]);
   ctx.lineDashOffset = -now * 14;
-  smoothPath(ctx, T.river.pts);
-  ctx.strokeStyle = col('waterLight', t, 0.45); ctx.lineWidth = 2.5; ctx.stroke();
+  if (T.river.sea) {
+    // Surf: dashed wave lines rolling along the coast (the sea lies east of a north-south coast).
+    for (const off of [24, 52, 90]) {
+      ctx.save(); ctx.translate(-T.river.width / 2 + off + Math.sin(now * 0.8 + off) * 4, 0);
+      smoothPath(ctx, T.river.pts);
+      ctx.strokeStyle = col('waterLight', t, 0.6 - off / 300); ctx.lineWidth = 3; ctx.stroke();
+      ctx.restore();
+    }
+  } else {
+    smoothPath(ctx, T.river.pts);
+    ctx.strokeStyle = col('waterLight', t, 0.45); ctx.lineWidth = 2.5; ctx.stroke();
+  }
   ctx.setLineDash([]);
 
   const list = villageLanes(state);
@@ -402,10 +422,11 @@ export function drawVillageAir(ctx, state, now, t, T) {
 function drawWeather(ctx, look, now, t) {
   const W = THEME.weather;
   const span = W.area * 2;
-  if (look === 'winter') {
+  if (look === 'winter' || look === 'alpine') {
+    const flakes = look === 'alpine' ? W.flakes / 3 : W.flakes; // a few loose flakes on the mountain
     for (const [dx, color] of [[1, alpha(W.flakeShade, 0.4)], [0, alpha('#ffffff', 0.85 - 0.25 * t)]]) {
       ctx.fillStyle = color;
-      for (let i = 0; i < W.flakes; i++) {
+      for (let i = 0; i < flakes; i++) {
         const x = ((rnd(i, 1) * span + Math.sin(now * 0.6 + i) * 14 + now * 6) % span) - W.area;
         const y = ((rnd(i, 2) * span + now * W.flakeSpeed * (0.7 + rnd(i, 3) * 0.6)) % span) - W.area;
         const r = 2 + rnd(i, 4) * 2;
@@ -417,6 +438,26 @@ function drawWeather(ctx, look, now, t) {
       const x = ((rnd(i, 5) * span + now * (8 + i * 2)) % (span + 400)) - W.area - 200;
       const y = (rnd(i, 6) - 0.5) * span * 0.8;
       oval(ctx, x, y, 220 + rnd(i, 7) * 160, 34 + rnd(i, 8) * 20, alpha(L.waterLight[0], 0.16 + 0.06 * t));
+    }
+  } else if (look === 'coast') {
+    // Gulls: small dark wing arcs circling slowly over the village.
+    ctx.strokeStyle = alpha(W.gull, 0.75 - 0.4 * t); ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let i = 0; i < W.gulls; i++) {
+      const a = now * (0.12 + rnd(i, 1) * 0.08) + i * 2.1; const r = 180 + rnd(i, 2) * 320;
+      const x = Math.cos(a) * r + 120; const y = Math.sin(a) * r * 0.6 - 80;
+      const flap = 3 + Math.sin(now * 6 + i) * 3;
+      ctx.moveTo(x - 9, y - flap); ctx.quadraticCurveTo(x - 4, y - 6, x, y); ctx.quadraticCurveTo(x + 4, y - 6, x + 9, y - flap);
+    }
+    ctx.stroke();
+  } else if (look === 'deepwood') {
+    // Fireflies between the trees, bright at night and faint by day.
+    ctx.fillStyle = alpha(W.firefly, 0.25 + 0.65 * t);
+    for (let i = 0; i < W.fireflies; i++) {
+      const x = (rnd(i, 1) - 0.5) * span + Math.sin(now * 0.7 + i) * 24;
+      const y = (rnd(i, 2) - 0.5) * span + Math.cos(now * 0.5 + i * 1.3) * 18;
+      const r = 1.6 + (Math.sin(now * 3 + i * 5) + 1) * 1.1;
+      ctx.fillRect(x - r / 2, y - r / 2, r, r);
     }
   }
 }

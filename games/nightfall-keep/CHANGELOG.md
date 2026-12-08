@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.53.0 · 2026-12-08 · Die Kampagne ist komplett: zehn Karten
+
+- Drei neue Karten am Ende des Wegs. Jede öffnet sich nach dem Sieg auf der Karte davor.
+- **Klippenwacht:** Das Dorf steht auf einer Klippe am Meer. Im Osten liegen Strand und Brandung, über dem Dorf kreisen Möwen. Viel Fels für den Steinmetz, wenig Platz – und schon in der zweiten Nacht kommt ein Oger.
+- **Dornwald:** Tief im Wald ist jede Wiese kostbar. Wölfe kommen in der ersten Nacht, Fledermäuse in der zweiten. Nachts leuchten Glühwürmchen zwischen den Bäumen.
+- **Nachtzinne (Finale):** Die Burg auf dem Pass im Hochgebirge. Vier Straßen führen herauf. In Nacht 6 kommt die Schattenhydra, in Nacht 9 die Finsternis. Nach dem Sieg gibt es ein Schlusswort.
+- Der Kundschafter stellt jetzt auch die Endgegner vor und nennt die Antwort: Bogentürme gegen Nachtkönig und Finsternis, Magiertürme gegen die Hydra.
+
 ## v0.52.0 · 2026-12-08 · Neue Karte: Rabenhöhe
 
 - Die Kampagne hat eine siebte Karte: **Rabenhöhe**. Sie öffnet sich nach dem Sieg in Frostmark.

@@ -122,7 +122,8 @@ test('walls, gates and traps snap onto any road inside the village', () => {
 
 test('bot test per map: passive falls early, a walled village with towers holds', () => {
   for (const [map, bot, passiveBy] of [['short', villageBot, 3], ['graupass', villageBot, 3], ['citadel', citadelBot, 7],
-    ['ford', villageBot, 2], ['moor', villageBot, 2], ['frost', villageBot, 2], ['heath', villageBot, 2]]) {
+    ['ford', villageBot, 2], ['moor', villageBot, 2], ['frost', villageBot, 2], ['heath', villageBot, 2],
+    ['cliff', villageBot, 2], ['deepwood', villageBot, 2], ['summit', villageBot, 2]]) {
     for (const difficulty of ['easy', 'normal']) for (const seed of [1, 3, 7]) {
       const idle = playGame(createState(seed, difficulty, map), passiveBot);
       assert.equal(idle.phase, 'lost', `passive ${map} ${difficulty} ${seed}`);
@@ -219,25 +220,35 @@ test('the campaign is a path: each map opens after the one before it is won', ()
   const order = CONFIG.campaignOrder;
   assert.deepEqual([...order].sort(), MAPS.filter(id => id !== 'endless').sort(), 'every campaign map is on the path');
   const meta = { step: 0, seen: [], records: {} };
-  assert.deepEqual(order.map(id => campaignUnlocked(meta, id)), [true, true, false, false, false, false, false]);
+  assert.deepEqual(order.map(id => campaignUnlocked(meta, id)), [true, true, ...Array(order.length - 2).fill(false)]);
   assert.equal(campaignUnlocked(meta, 'endless'), true);
   meta.records['graupass:easy'] = 1;
-  assert.deepEqual(order.map(id => campaignUnlocked(meta, id)), [true, true, true, false, false, false, false], 'Graupass opens Steinkrone');
+  assert.deepEqual(order.map(id => campaignUnlocked(meta, id)), [true, true, true, ...Array(order.length - 3).fill(false)], 'Graupass opens Steinkrone');
   meta.records['citadel:hard'] = 2;
   meta.records['ford:normal'] = 3;
-  assert.deepEqual(order.map(id => campaignUnlocked(meta, id)), [true, true, true, true, true, false, false]);
+  assert.deepEqual(order.map(id => campaignUnlocked(meta, id)), [true, true, true, true, true, ...Array(order.length - 5).fill(false)]);
+  assert.equal(order.length, 10, 'ten maps on the campaign path');
 });
 
 test('every map has its own face: a story, and the later maps their own season and enemy', () => {
   for (const id of CONFIG.campaignOrder) assert.ok(CONFIG.campaigns[id].story?.length > 20, id);
-  const looks = ['citadel', 'moor', 'frost', 'heath'].map(id => CONFIG.campaigns[id].terrain.look);
-  assert.deepEqual(looks, ['autumn', 'moor', 'winter', 'heath']);
+  const later = ['citadel', 'moor', 'frost', 'heath', 'cliff', 'deepwood', 'summit'];
+  assert.deepEqual(later.map(id => CONFIG.campaigns[id].terrain.look), ['autumn', 'moor', 'winter', 'heath', 'coast', 'deepwood', 'alpine']);
   // The first new enemy of each new map comes in the first two nights.
   const early = (id) => new Set(CONFIG.campaigns[id].waves.slice(0, 2).flatMap(w => w.groups.map(g => g.type)));
   assert.ok(early('ford').has('ram'));
   assert.ok(early('moor').has('bat'));
   assert.ok(early('frost').has('wolf'));
   assert.ok(early('heath').has('shaman'));
+  assert.ok(early('cliff').has('ogre'));
+  assert.ok(early('deepwood').has('wolf') && early('deepwood').has('bat'));
+  // The finale: four roads, two bosses, and an epilogue after the last map.
+  const summit = CONFIG.campaigns.summit;
+  assert.equal(summit.terrain.roads.length, 4);
+  assert.deepEqual(summit.waves.map(w => w.boss).filter(Boolean), ['hydra', 'darkness']);
+  assert.equal(summit.waves.length, summit.nights);
+  assert.equal(CONFIG.campaignOrder.at(-1), 'summit');
+  assert.ok(summit.epilogue.length > 20);
   assert.equal(CONFIG.campaigns.frost.waves.at(-1).boss, 'king');
 });
 
@@ -271,4 +282,12 @@ test('save v22 -> v23: a bought Schatzkammer becomes the Bauhütte', () => {
   old.council.decrees = { tax: true, trade: true, treasury: true };
   const loaded = deserialize(JSON.stringify(old));
   assert.deepEqual(loaded.council.decrees, { tax: true, trade: true, builders: true });
+});
+
+test('Klippenwacht: the sea blocks building and names itself', () => {
+  const state = openAll(createState(1, 'normal', 'cliff'));
+  const terrain = CONFIG.campaigns.cliff.terrain;
+  assert.equal(groundAt(terrain, 700, 0), 'water');
+  assert.match(inspectSite(state, 'house', 700, 0).reason, /Meer/);
+  assert.equal(inspectSite(state, 'house', -120, -230).reason ?? null, null, 'the cliff top is free ground');
 });

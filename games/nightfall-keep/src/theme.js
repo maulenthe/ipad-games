@@ -114,6 +114,31 @@ export const THEME = {
       flower: ['#b073a8', '#7a6aa0'], blossom: ['#d99ac6', '#8270a4'], tuft: ['#8d7a8a', '#2f3046'],
       field: ['#dcc072', '#4e5060'], sprout: ['#b8a455', '#3f4e5e'],
     },
+    coast: {
+      meadow: ['#9fb88a', '#2c3b50'], meadowLight: ['#c2d3a6', '#36485f'], meadowDark: ['#83a074', '#25334a'],
+      hillLight: ['#c8d6ae', '#42566f'], hillShade: ['#7a9170', '#1f2b3e'],
+      water: ['#5f9fbf', '#1c3552'], waterLight: ['#d6eff3', '#5a7c9c'], bank: ['#e6d7a8', '#4a4e5c'],
+      rock: ['#c2bdb2', '#646c7e'], rockLight: ['#f2eee4', '#929bae'], rockShade: ['#8c877f', '#383f50'],
+      leaf: ['#8fae6a', '#4d6582'], leafDark: ['#587f56', '#2b3d51'],
+      flower: ['#f6f1e2', '#7b8bb0'], blossom: ['#e9a6b8', '#706f9c'], tuft: ['#93a874', '#2a384c'],
+    },
+    deepwood: {
+      meadow: ['#7da066', '#223246'], meadowLight: ['#9dbb7c', '#2b3d53'], meadowDark: ['#5f8550', '#1b283b'],
+      hillLight: ['#a5c180', '#344861'], hillShade: ['#4f7448', '#172234'],
+      water: ['#5f9aa0', '#1d3850'], waterLight: ['#cbe8df', '#527590'], bank: ['#8a6f4e', '#2a3242'],
+      leaf: ['#6f9a52', '#3d5574'], leafDark: ['#3f6a44', '#22344a'], pine: ['#2f5a45', '#1d3144'],
+      flower: ['#f3e7a0', '#7a8bb0'], blossom: ['#e07d6a', '#6c6890'], tuft: ['#4d7442', '#1e2b3e'],
+      field: ['#cfbd6e', '#454b55'], sprout: ['#7aa555', '#35485a'],
+    },
+    alpine: {
+      meadow: ['#a9b69a', '#323e54'], meadowLight: ['#c9d2b9', '#3c4a62'], meadowDark: ['#8e9c80', '#2a354b'],
+      hillLight: ['#dfe4d8', '#55647e'], hillShade: ['#8d9688', '#252f44'],
+      water: ['#9cc9dc', '#2f4d6c'], waterLight: ['#effafc', '#7f9fbd'], bank: ['#b5b0a3', '#3c4558'],
+      rock: ['#bcb8b0', '#666e82'], rockLight: ['#f1efea', '#959eb2'], rockShade: ['#86837d', '#363d50'],
+      mountain: ['#b7bcc0', '#2f3a50'], mountainShade: ['#8a9196', '#1f283a'],
+      leaf: ['#7d9c6a', '#46607e'], leafDark: ['#4f7556', '#283c50'], pine: ['#3b6150', '#22374a'],
+      flower: ['#dcd6f2', '#7c8ab4'], blossom: ['#7f9ad8', '#5e6c9c'], tuft: ['#8e9a7e', '#2c374c'],
+    },
     winter: {
       meadow: ['#e3e9ec', '#4a5a74'], meadowLight: ['#f7f9fa', '#56688a'], meadowDark: ['#ccd6dd', '#3e4c64'],
       hillLight: ['#ffffff', '#6b7d9c'], hillShade: ['#b4c2cd', '#34415a'],
@@ -124,7 +149,9 @@ export const THEME = {
       field: ['#ece8de', '#5a6278'], furrow: ['#c5bca9', '#4a5268'], sprout: ['#d4dcd6', '#55657c'],
     },
   },
-  weather: { flakes: 70, flakeSpeed: 26, flakeShade: '#7f93a8', mist: 6, area: 700 }, // snow on winter maps, drifting mist on the moor
+  // Snow on winter (and a little on alpine) maps, mist on the moor, gulls on the coast, fireflies in the deep wood.
+  weather: { flakes: 70, flakeSpeed: 26, flakeShade: '#7f93a8', mist: 6, area: 700, gulls: 7, gull: '#3d4550',
+    fireflies: 40, firefly: '#f3f7a0' },
   // The keep per stage (0 wooden tower .. 3 fortress): sprite size and yard radius in keep radii / world units.
   keep: { size: [3.6, 4.1, 4.7, 5.3], yard: [56, 68, 82, 96], torches: [2, 3, 4, 6],
     names: ['Holzturm', 'Steinturm', 'Steinburg', 'Festung'] },

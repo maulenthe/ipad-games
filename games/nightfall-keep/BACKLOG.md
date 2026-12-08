@@ -15,19 +15,18 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 6. ~~**NK-065 Niederlage mit Rat und „Nochmal“ (v0.46.0)**~~ – erledigt (`defeatAdvice` in `campaign.js`).
 7. ~~**NK-068a Kundschafter (v0.47.0)**~~ – erledigt: neue Gegnerart mit Antwort-Gebäude (Feuerfalle, Wachtor), Hügel, Schilf, Laternen.
 8. ~~**NK-068b Schwächste Stelle über den Magierturm (v0.48.0)**~~, ~~**NK-070 Bauhütte (v0.51.0)**~~ – erledigt.
-9. **NK-069 Kampagne G:** ~~Weg mit sechs Karten, Steinkrone Herbst, Weidenfurt, Nebelmoor, Frostmark (v0.49.0)~~ – erledigt. ~~NK-069b Kronland als Lernkarte (v0.50.0)~~ – erledigt. ~~Karte 7 Rabenhöhe (v0.52.0)~~. Offen: **NK-069c** Karten 8–10 (z. B. Klippe, Bergfestung als Finale).
+9. **NK-069 Kampagne G:** ~~Weg mit sechs Karten, Steinkrone Herbst, Weidenfurt, Nebelmoor, Frostmark (v0.49.0)~~ – erledigt. ~~NK-069b Kronland als Lernkarte (v0.50.0)~~ – erledigt. ~~Karte 7 Rabenhöhe (v0.52.0)~~, ~~NK-069c Karten 8–10 (v0.53.0)~~ – erledigt.
 10. **NK-067 Erster Bau an die richtige Stelle** (QA 08.12.): Schild und Pfeil gibt es schon; prüfen, ob die Anleitung die Stelle zeigt.
 
-### Übergabenotiz (2026-12-08, v0.52.0)
+### Übergabenotiz (2026-12-08, v0.53.0)
 
-- 3.0-Modell überall: Gebäude über `place`, Mauerzug über `buildWallLine`; Karte = `CONFIG.campaigns.<id>` mit `terrain`, `start`, `story`, optional `waves` und `nights`.
-- **Kampagnen-Weg (v0.49.0):** `CONFIG.campaignOrder`; Freischaltung in `campaignUnlocked` (`tutorial.js`); Menü `openCampaigns` mit `mapThumb` (`menu-art.js`); Sieg-Fenster „Weiter · nächste Karte“.
-- **Lernkarte (v0.50.0):** `lessons` in `CONFIG.campaigns.short`; `lessonFor`/`buildingNight` in `sim/campaign.js`; `place` und `buildWallLine` lehnen geschlossene Gebäude ab; Karte `ui.setLesson`. Tests öffnen alles mit `openAll` (`helpers.js`). `__smoke()` spielt jetzt auf Graupass.
-- **Gesicht je Karte:** `terrain.look` (autumn, moor, winter) → `THEME.looks`; `useLook` in `landscape.js`; Wetter in `drawWeather`.
-- Bot-Test: neue Karten mit `villageBot` (leicht und normal gewinnt, passiv fällt bis Nacht 2). Hart: Weidenfurt und Nebelmoor fallen mit dem Bot.
-- Kundschafter `scoutNight` (`waves.js`), schwächste Stelle `weakPoint` (`sim/weak-point.js`), Umweg `sim/detour.js`.
-- Debug: `__smoke()` beendet die Anleitung, dann `__game.start('<karte>')`.
-- Spielstand v23 (Schatzkammer → Bauhütte `builders`; `rebuildRuins` in `day.js`, `rebuildFactor` in `rules.js`). Offen: Gebäude sperren keinen Umweg; NK-069c Karten 8–10 (neue Karte = Eintrag in `campaigns` + `campaignOrder` + Look in `THEME.looks` + Zeile im Bot-Test).
+- 3.0-Modell überall: Gebäude über `place`, Mauerzug über `buildWallLine`; Karte = `CONFIG.campaigns.<id>` mit `terrain`, `start`, `story`, optional `waves`, `nights`, `epilogue` (nur Finale).
+- **Kampagne komplett (v0.53.0):** zehn Karten in `CONFIG.campaignOrder`, Finale `summit` (4 Straßen, Bosse Hydra N6 und Finsternis N9). Neue Karte = Eintrag in `campaigns` + `campaignOrder` + Look in `THEME.looks` + Zeile im Bot-Test.
+- **Gesicht je Karte:** `terrain.look` → `THEME.looks`; `useLook` und `drawWeather` in `landscape.js` (Schnee, Nebel, Möwen, Glühwürmchen). Meer = `river.sea` (Klippe, Strand, Brandung; Bauprüfung sagt „Meer“).
+- Endgegner haben jetzt `answer` → der Kundschafter stellt sie vor.
+- Bot-Test: `villageBot` gewinnt leicht und normal auf allen Karten, passiv fällt bis Nacht 2–3. Hart fällt der Bot auf mehreren Karten (gewollt).
+- Lernkarte `lessons` (Kronland), Kundschafter `scoutNight`, schwächste Stelle `weakPoint`, Umweg `sim/detour.js`. Debug: `__smoke()`, dann `__game.start('<karte>')`.
+- Spielstand v23. Offen: NK-067 prüfen; aus G noch Ausbaupfade, Nachbarschaftsboni, „Höfe versorgen Truppen“ sichtbar machen; Gebäude sperren keinen Umweg.
 
 ## Frühere Prüfpunkte
 
