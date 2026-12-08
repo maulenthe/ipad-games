@@ -15,6 +15,7 @@ Neu prüfen erst, wenn sich eine dieser Annahmen ändert (z. B. ein Rechner läu
 
 ## Was stattdessen gebaut wurde (08.12.)
 
+0. **Studio-Cockpit** (Artefakt mit Datenbank): Tagesbericht, Feedback von Mauritz mit Antworten, Links zu Spielen und Werkzeugen. Der CEO-Chat-Lauf füllt es jeden Morgen.
 1. **CEO-Chat:** Ein Claude-Chat, den der CEO jeden Morgen um 8:41 mit dem Tagesbericht füllt; Archiv und Feedback-Ort als Issue #108.
 2. **Studio-Log (Issue #107):** Jeder Agent postet dort seinen Bericht; Benachrichtigungen nur noch bei Blockern.
 3. **Code-Atlas** (`scripts/atlas.mjs`): Karte aller Dateien je Spiel, Brennpunkte, Umbau-Empfehlungen. **Design-System Supply Line** (Artefakt, Werte in `docs/design/`): Farben, 7 Schriftstufen, 8er-Raster, 3 Radien, Bausteine.
