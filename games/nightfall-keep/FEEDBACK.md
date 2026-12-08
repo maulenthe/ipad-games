@@ -10,6 +10,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA-Spaß, 2026-12-08) **„Nach der Niederlage: Rat und Nochmal“ (v0.46.0): Note 7/10, Verständlichkeit 8/10.** Gespielt per Playwright (1180 × 820, Touch, Deutsch): Smoke-Start, dann passiv bis Nacht 5. **Was trägt:** Das Fenster sagt klar, was fehlte: „Auf dieser Straße stand keine intakte Sperre“, „190 Gold blieben ungenutzt – das sind 7 Bogentürme“, „4 Kronpunkte blieben offen“. „Nochmal · Kronland“ startet sofort neu (Nacht 1, 0 Gebäude). Keine Konsolenfehler. **Was nicht trägt:** Der Tipp „Ziehe einen Mauerzug über die Straße aus Nordweg“ sagt nicht, wo Nordweg liegt. Das Fenster reicht bis an den unteren Rand; „Hauptmenü“ liegt knapp an der Kante. **Idee:** Ein Knopf „Zeigen“ neben dem Tipp schwenkt die Kamera auf die Straße und markiert die Stelle für die Sperre.
+
 
 > **Feature-Entscheidungen des Gesellschafters (07.12., 23:15).** Volle Liste mit Kommentaren: `ENTSCHEIDUNGEN.md`. **Ja zur Probe NK 3.0:** „Graupass-Probe“, „Freier Bau“, „Gewachsenes Gelände“ und „Freie Mauern“ stehen alle auf **Ausbauen** – der Umbau der übrigen Karten ist freigegeben. **Alte Spielstände dürfen gelöscht werden („clean Start“):** Für NK 3.0 ist keine Migration alter Stände nötig; ein alter Stand startet sauber neu (Ausnahme von der Regel „Spielstände nicht brechen“, nur NK 3.0). In der Nacht 07./08.12. baut eine interaktive CEO-Session die Pakete A–C (Sperre beachten).
 

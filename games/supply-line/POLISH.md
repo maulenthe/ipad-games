@@ -6,6 +6,9 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-08) Endfenster Kapitel II (Vorposten und Hafenfestung, v0.243.0): Das Kopfbild zeigt noch eine Seilbahn mit Gondel. Die Seilbahn ist seit v0.237.0 raus – Bild `chapter-2-*` ohne Seilbahn neu bestellen (Art-Director).
+- [ ] (QA, 2026-12-08) Lernkarten links unten (x 12–350, y 365–710 bei 1180 × 820) decken eigene Bauten: „Neu: Saboteur“ und „Neu: Sappeur“ auf Vorposten das HQ mit Flammenwerfern, „Probe: Sturm auf ein Tor“ auf Hafenfestung den Südsteg – Karte auf die Seite ohne eigene Bauten legen.
+
 - [ ] (QA, 2026-12-08) Wellen-Vorschau mit drei Front-Spalten (Hafenfestung W14, v0.235.0, 1180 × 820, Deutsch): „Schildträger“ läuft unter „×20“ und das Zeichen „MEHR“, „Panzerkäfer“ stößt an „×5“ – Namen-Spalte breiter oder Name zweizeilig, Zahl rechtsbündig mit 6 px Abstand.
 - [ ] (QA, 2026-12-08) Bau-Knopf „✓ Bauen ★ verlieren 90“ (Mörser, Hafenfestung W13, v0.235.0) sagt nicht, welcher Stern fällt – „★ Herausforderung weg“ oder die Regel in einem Wort nennen.
 
