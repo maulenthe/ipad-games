@@ -5,9 +5,9 @@ Altes Leitbild „Industrie-Blaupause bei Nacht“ bleibt die Grundlage für HUD
 
 ## Art Bible 2.0 – „Lebendiges Netz“ (Art-Director, ab 2026-12-03)
 
-Stand 08.12., 06:37: **Hier stehen nur die gültigen Regeln (A, B) und die offenen Kapitel (L, M2, P).** Die gebauten Kapitel stehen in `ART_ARCHIV.md` (Liste unten; Ziel ≤ 300 Zeilen, CSO 06.12.).
+Stand 08.12., 13:37: **Hier stehen nur die gültigen Regeln (A, B) und die offenen Kapitel (L, M2, P, Q).** Die gebauten Kapitel stehen in `ART_ARCHIV.md` (Liste unten; Ziel ≤ 300 Zeilen, CSO 06.12.).
 **Wetter und Biome „raus“ (Gesellschafter 07.12.) – Auslegung Art:** Raus ist das Wetter (`weatherview.js`, Schalter „Wetter“, B „Wetter“) und jede Biom-*Regel*. Die Biom-*Farben* (B-Tabelle ohne Zeile „Wetter“) bleiben als Kartenfarben: kein System, kein Schalter, aber sie tragen „Jede Karte ein eigenes Gesicht“ (SL 1.1, Punkt 7). Fällt „Wetter Aus“ weg, gilt in M2 nur noch die Zoom-Grenze.
-Nächster Lauf: Prüfung P1, sobald gebaut (Video Kohlental Zoom 1,4); sonst Kapitel Q „Die Welle ist gehalten“ (sichtbarer Lohn am Wellenende: was das Netz zeigt, wenn eine Welle 0 ♥ kostet).
+Nächster Lauf: Nach der Optik-Wahl (Abendbericht 08.12.): bei „Tag“ Prüfung Q auf Kohlental und Bergpass, A2/B auf Tag umschreiben; bei „heute“ Q nur als Kontrast-Regel für die Nacht übernehmen. Danach Kapitel R „Die Welle ist gehalten“ (sichtbarer Lohn am Wellenende) und Prüfung P1 (Video Kohlental Zoom 1,4).
 Stimmungsreferenz: `assets/chapter-1-kohlerevier.png`, `chapter-2-kueste-gebirge.png`, `chapter-3-winterfront.png` (Kapitel-Titelbilder, 03.12.) – Licht nur am Netz, Dämmerung außerhalb. Die Karte bleibt flacher und ruhiger als diese Bilder; übernimm Licht und Farben, nicht die Detaildichte.
 Maße in Feldern (1 Feld = 48 Welt-px = `CONFIG.world.tile`), Linien in Welt-px. Alle Werte gehören in `THEME`/`CONFIG.anim`, nicht in den Code.
 
@@ -90,7 +90,7 @@ Netz-Ansicht an: Abdunkeln auf die Hälfte (die Ansicht hat ihre eigene Netzflä
 (Grenze 80 Flocken, 0,45); Sturm nur in Bosswellen: Schleier `#dfe6ee` @ 0,10 und 80 schnellere Flocken, endet mit der Welle.
 Wetter ist nur Optik. Hat eine Karte eine Wetter-Regel, zeigt das HUD sie zusätzlich. Einstellung „Wetter An | Aus“ (Standard An).
 ### Gebaute Kapitel (Text in `ART_ARCHIV.md`)
-B2 Küste und Gebirge · B3 Winterfront, Eis, Luftkampf · B4 Kohlerevier im Abendlicht · B5 Felder als Gelände, Modellplatte · B6 Wasser, Eis, Gletscher · C Wege, Träger, Fabriken · D Türme, Veteranen, Verbund · E1–E3 Gegner-Silhouetten, Boss-Auftritt · F Effekte und Treffer · H1–H4 Kapitel, Feldzug-Karte, Hauptmenü, Ende-Bühne, Tutorial · I Gebäude je Rolle und Kette · J Endlos und Meisterstück · K Werk-Vorrang und Frost (v0.221.0) · M1 Läufer als Aufzieh-Automat (v0.220.0) · N Detailstufen auf Abstand (v0.224.0) · Audio und alter Tutorial-Ablauf.
+B2 Küste und Gebirge · B3 Winterfront, Eis, Luftkampf · B4 Kohlerevier im Abendlicht · B5 Felder als Gelände, Modellplatte · B6 Wasser, Eis, Gletscher · C Wege, Träger, Fabriken · D Türme, Veteranen, Verbund · E1–E3 Gegner-Silhouetten, Boss-Auftritt · F Effekte und Treffer · H1–H4 Kapitel, Feldzug-Karte, Hauptmenü, Ende-Bühne, Tutorial · I Gebäude je Rolle und Kette · J Endlos und Meisterstück · K Werk-Vorrang und Frost (v0.221.0) · M1 Läufer als Aufzieh-Automat (v0.220.0) · N Detailstufen auf Abstand (v0.224.0) · O Erste Minute: Das Licht geht an (v0.231.0) · Audio und alter Tutorial-Ablauf.
 Ein gebautes Kapitel gilt weiter. Ändert ein neues Kapitel hier eine Regel von dort, steht das im neuen Kapitel („ersetzt B2 …“).
 
 ### L. App-Store-Bilder (Art, 06.12., 19:37) – Vorlage, bauen erst mit der App-Hülle
@@ -125,24 +125,7 @@ Befund v0.219.1 (Salzküste W13 Zoom 1,4; Eisenkessel Endlos W19 Zoom 0,8; Polar
 **Prüfung M:** Salzküste W13 Zoom 1 und Eisenkessel Endlos W18 Zoom 0,8: Ein Tester sagt zur Kolonne „Aufzieh-Figuren“, nicht „Kugeln“. Pixel: Anteil `#d9604c` im Läufer ≤ 55 %. Polarnacht W12 Zoom 0,9, Standbild nach 4 s: Jeder Front-Abschnitt mit Gefecht hat ≥ 1 Lichtfleck. `perf-sl.mjs`: p95 Eisenkessel W18 steigt um höchstens 1 ms.
 **Reihenfolge für den Lead:** M1 (in der Ernte möglich: nur Zeichnung, kein System) → M2 nach der Ernte.
 
-### O. Erste Minute: Das Licht geht an (Art, 07.12., 19:37) – gebaut in v0.231.0, Text zieht beim nächsten Aufräumen ins Archiv
-
-Befund v0.229.1, iPad 1366 × 1024, neuer Spieler (leerer Speicher, Touch): Das Hauptmenü ist das schönste Bild des Spiels – Lok, Lampen, Rauch, warmes Licht auf 20 % der Bildfläche (Pixel R − B ≥ 12 und L* ≥ 18). Ein Tipp auf „Spielen“ öffnet Kohlental mit Tutorial, und das Bild fällt ins Dunkel: warme Fläche 3 % der Platte, Boden L* 4,7–5,5, Pfad L* 15, HQ ≈ 55 px. Ursache 1: Der Tutorial-Sucher legt `--spot-dim` = Schwarz @ 0,38 über alles außer dem Ziel – 10 Schritte lang, also die ganze erste Partie bis Welle 2. Ohne Tutorial (Normal, Zoom 1,5) liegt derselbe Boden bei L* 8,6–12 (A2: 8–12). Ursache 2: Das HQ ist nur schwach eine Lampe: Boden 1,2 Felder neben dem HQ L* 9,6 gegen 8,6 außen, R − B −3 (kalt). Das Leitbild „Das Netz bringt das Licht“ fehlt genau im ersten Bild nach dem Menü.
-**Leitsatz: „Die erste Lampe brennt, bevor du baust.“** Werte in `THEME.tutorial` und `THEME.biomes.<b>.light` (`hqPool`).
-
-**O1 Schleier ohne Nacht** (ersetzt in H4.1 „die Dämmerung darum“): `--spot-dim` wird die Dämmer-Farbe des Bioms statt Schwarz: Kapitel I `#0c0f0d` @ 0,20, II `#0a0e12` @ 0,16, III `#06080c` @ 0,24. Schritte mit Ziel im HUD (Bauleiste, Wellen-Knopf) gleich. Sucher-Ecken und Licht-Pfütze bleiben wie H4.1.
-- **Grenze:** Boden außerhalb des Suchers ≥ L* 7, Pfad ≥ L* 20, HQ-Pfütze bleibt sichtbar (≥ Boden + 3). Ist der Schleier schwächer, verliert der Sucher seine Wirkung: Ziel im Sucher ≥ Umgebung + 10 L*.
-
-**O2 Licht an** (ein Moment je Partie, nur Zeichnung): Beim ersten Bild einer neuen Partie (nicht beim Laden) ist das Netzlicht aus (nur Dämmerung). 0,3 s nach dem ersten Bild wächst der Lichtkreis des HQ wie bei einem neuen Depot (B „Netzlicht“: 0,6 s, ease-out). Gleichzeitig: Kantenlicht des HQ 0,5 → 0,14 in 0,6 s, erste Rauchwolke aus dem Schornstein (F1), die Fahne schwingt einmal. Erst danach gleitet der Tutorial-Sucher ein (+0,3 s). Auf jeder Karte, in jedem Kapitel; Tagesbefehl und Endlos ebenso.
-- **Grenze:** zusammen ≤ 1,2 s, keine Teilchen außer der einen Rauchwolke, kein Text, kein Ton. Kamera bewegt sich dafür nicht. „Wetter Aus“ ändert nichts (das ist Licht, kein Wetter).
-
-**O3 Das HQ ist die hellste Lampe:** Lampen-Pfütze am HQ (B4) als vorgerendertes Bild im Netzlicht-Cache: Kreis r 1,8 Felder, Biom-Lichtfarbe (I `#ffd9a0`, II `#e6f0ff`, III `#ffc87a`), Mischmodus `lighter`, Mitte @ 0,07 (I), 0,05 (II), 0,09 (III) → 0 am Rand, Pfad-Felder ausgespart (A2). Depots behalten ihre Pfütze (r 1,0).
-- **Grenze:** A2 bleibt: Boden im Licht höchstens Biom-Boden + 6 L*. Ziel: Boden 1 Feld neben dem HQ = Boden außen + 4…6 L* und R − B ≥ +4 (Kapitel I und III; Kapitel II neutral).
-
-**Prüfung O:** Neuer Speicher, 1366 × 1024, Touch, „Spielen“ → Tutorial Schritt 1, Bild nach 2 s: Boden außerhalb des Suchers ≥ L* 7, warme Fläche der Platte ≥ 6 % (heute 3,2 %). Kohlental Normal ohne Tutorial, Bild nach 2 s: Boden 1 Feld neben HQ ≥ außen + 4 L*, R − B ≥ +4. Video der ersten 2 s (Playwright, 10 Bilder): Lichtkreis wächst sichtbar, bevor der Sucher kommt. Ein Tester sagt zum Wechsel Menü → Karte „das Licht geht an“, nicht „es wird dunkel“.
-**Reihenfolge für den Lead:** O1 (eine Zeile CSS + Theme, größter Gewinn) → O3 → O2. Kein System, keine Bilder – passt in die Ernte.
-
-### P. Bauen hat Wirkung, das Land lebt im Licht (Art, 08.12., 06:37) – Antwort auf Optik D
+### P. Bauen hat Wirkung, das Land lebt im Licht (Art, 08.12., 06:37) – Antwort auf Optik D – gebaut in v0.246.0–v0.247.0, Prüfung offen
 Befund: Mauritz (07.12.): „Ich finde es noch sehr hässlich. Auch das Aufbauen hat kaum Effekt … viel schöner und liebevoller mit Details.“ v0.243.0, 1180 × 820: Ein neues Gebäude wächst 0,25 s von 85 auf 100 % (`anim.buildGrow`) – 15 Bilder, im Spiel kaum zu sehen; die neue Verbindung ist sofort da, ohne Moment. Ausbau: 8 % Wachsen und 4 Funken (`fx.upgrade`). Hafenfestung W18 Zoom 1: rund zwei Drittel der Platte sind leeres Dunkel ohne ein Detail; Licht und Leben nur im Kreis um das HQ.
 **Leitsatz: „Jeder Bau ist ein Modellstück, das du auf die Platte setzt – und das Land antwortet mit Licht.“** Werte in `CONFIG.anim.build` und `THEME.scenery`. Optik läuft in Echtzeit (auch bei Tempo 3× gleich lang).
 
@@ -169,6 +152,49 @@ Befund: Mauritz (07.12.): „Ich finde es noch sehr hässlich. Auch das Aufbauen
 **Prüfung P:** Kohlental Normal, Zoom 1,4, Video 1,5 s nach dem Bau eines Sägewerks (Playwright, 15 Bilder à 100 ms): In ≥ 6 Bildern sieht das Stück anders aus als im Endzustand (heute 2–3). Ein Tester sagt „das Teil wird hingestellt“. Hafenfestung W18 Zoom 1: jede Kartenhälfte hat ≥ 2 Szenerie-Gruppen; im Netzlicht ≥ 4 Fenster an, außerhalb alle dunkel. Pixel: Szenerie-Körper L* ≤ 22. `perf-sl.mjs`: p95 Eisenkessel W18 steigt um höchstens 1 ms (P3 liegt im Cache).
 **Reihenfolge für den Lead:** P1 (größter Gewinn, nur Zeichnung) → P2 → P3. Kein Spielstand-Wechsel, keine Bilder.
 
+### Q. Die Platte bei Tag: Das Netz bringt die Farbe (Art, 08.12., 13:37) – legt die Palette „Tag“ fest (ersetzt die vorläufigen Werte aus v0.248.0)
+Befund v0.248.0 Kohlental W3 (1180 × 820, Bot `SOLID`, Tag gegen Nacht): Tag ist auf einen Blick besser – Wald, Pfad, Gebäude und Szenerie trennt man sofort, Gegner auf dem Erdweg klar (QA 7/10). **Drei Fehler:** (1) Das Netzlicht wird bei Tag ein senfgelber Fleck: Boden am HQ `#b2b274` statt `#a9b57c` – das liest sich wie ein Fleck auf der Platte, nicht wie Licht. (2) Das Abdunkeln außen (`#3a4656` @ 0,14) macht die Wiese trüb (`#96a274`): Bei Tag wirkt Dunkel nicht wie Dämmerung, sondern wie Schmutz. (3) Graue Halden-Scheiben `#706d61` stehen allein auf der Wiese und lesen sich als Vorkommen (QA). Dazu Bergpass (v0.252.0, Nacht): Schiefer, Höhenlinien und Hang sind dunkel auf dunkel; die Höhenlinien stehen als einzelne Kringel verstreut, der Hang ist ein Band aus Pfeilen. Genau hier fehlt das Leitbild „Kapitel II = kühler Tag, klare Sicht“.
+**Schärfung des Leitbilds (bei Tag):** „Eine Modellbahn-Anlage im Tageslicht. **Das Netz bringt die Farbe.**“ Wo dein Netz reicht, ist das Land satt und klar; außerhalb liegt ein heller, kühler Dunst. Gründe: Licht wirkt nur im Dunkeln – bei Tag trägt Farbe dieselbe Aussage („hell und warm = versorgt“). Der Dunst hellt auf statt abzudunkeln, also wird die Platte nie schmutzig. Netz-Gegner behalten ihre Wirkung: Wo der Saboteur kappt, kommt der Dunst zurück.
+
+**Q1 Netz, Dunst und Lampe bei Tag** (alle Tag-Biome; Werte in `THEME.biomes.<b>Day.light`):
+- **Kein Schein-Kreis bei Tag** (`glowA` 0). Innen bleibt der Boden genau die Biom-Farbe aus Q3.
+- **Dunst außerhalb:** Biom-Dunstfarbe (Q3) @ 0,30, Mischmodus normal (`source-over`), Rand weich über 0,75 Felder wie B „Netzlicht“. Pfad und Tore außerhalb nur @ 0,15 (man sieht Gegner kommen). Neues Depot: Der Dunst weicht in 0,6 s (ease-out) – „das Netz bringt die Farbe“.
+- **Lampen-Pfütze** nur am HQ (r 1,2 Felder) und an Depots (r 0,6): `#ffe2a8` @ 0,10, Mischmodus `soft-light`, Pfad ausgespart. Szenerie-Fenster im Netz: `#ffd36b` @ 0,9 (sie bleiben das Zeichen „versorgt“), außerhalb `#4a4232`.
+- **Grenze:** Dunst ≤ 0,35 (darüber wirkt die Platte neblig und Gegner außen verblassen); Kontrast Boden innen : außen 1,10–1,20 : 1 (gemessen: I 1,15). Lampen-Pfütze ≤ 0,12, sonst kommt der Senf-Fleck zurück. Nie abdunkeln bei Tag.
+
+**Q2 Kontrast-Leiter bei Tag** (ersetzt A2 auf Tag-Karten; Messung: Kontrast-Verhältnis WCAG am Screenshot, Zoom 1):
+| Paar | Ziel |
+|---|---|
+| Boden : Pfad | ≥ 3,5 : 1 (I 4,5 · II 4,8 · III 6,1) |
+| Läufer `#d9604c` : Pfad | ≥ 2,5 : 1, dazu Kontur 1 px `#2a1d14` |
+| Gebäude- und Turmkörper : Boden | ≥ 4 : 1 (Sockel `#3a4049`: I 4,8 · II 5,3 · III 6,4) |
+| Szenerie-Körper : Boden | 1,8–2,4 : 1 (immer schwächer als jedes Gebäude) |
+| Wald, Wasser, Eis : Boden | ≥ 1,8 : 1, Eis über seinen Rand |
+| Flieger über der Wiese | Kontur 1,5 px `#2a2f2c` + Bodenschatten 0,25 Felder nach unten rechts @ 0,30 (heute 1,1 : 1) |
+- Schlagschatten bei Tag: Biom-Schattenfarbe (Q3), Versatz (+0,08 | +0,10) Felder, weich 4 px – bei Tag tragen Schatten die Tiefe, nicht Kantenlicht (Kantenlicht A2 bei Tag aus).
+- **Halden bei Tag: weg** (`feature.limit` 0). Die Szenerie (P3) füllt die Fläche; eine graue Scheibe ohne Symbol hält jeder für ein Vorkommen.
+- **Boden-Flecken** höchstens ±2 % Helligkeit, Größe 0,3–0,6 Felder (heute bis 0,9 – große Ovale lesen sich als Tarnmuster, B3.1).
+- Rauch bei Tag `#6a6660` @ 0,45 (dunkel auf hell), Funken bei Tag `#e07a2c` (Gold verschwindet auf der Wiese), M2 Mündungslicht bei Tag aus.
+
+**Q3 Palette je Kapitel bei Tag** (je Biom eine Zeile `coalDay`, `coastDay`, `mountainDay`, `winterDay`; Küste und Gebirge teilen Spalte II, nur `mountainDay` hat Höhenlinien; HUD, Messing, Kupfer, Güter und Gegner bleiben gleich):
+| Rolle | I Kohlerevier – später Nachmittag | II Küste und Gebirge – klarer Morgen | III Winterfront – Wintertag, tiefe Sonne |
+|---|---|---|---|
+| Boden (im Netz) | Wiese `#a9b57c` | Salbei-Fels `#b4bba6` | Schnee `#c3ccd6` |
+| Dunst außen (Q1) | `#d8dccb` | `#dde3e6` | `#e6ecf2` |
+| Pfad / Rand / Pfeile | Erde `#54402b` / `#6e5638` / `#f1ede4` @ 0,20 | Schotter `#4c453c` / `#6b6255` / wie I | gefrorener Lehm `#4a413b` / Schneerand `#f1f4f6` @ 0,6 / wie I |
+| Wald (Fläche / Krone) | `#7f9a58` / `#6a8a4a` | Kiefer `#6f8a72` / `#5f7a64` | `#6f8580` / `#4d6660` mit Kappe `#f1f4f6` @ 0,8 |
+| Wasser | `#5f9cb2`, Welle `#ffffff` @ 0,4 | Meer `#3f7a92`, Gischt `#f4f1e8` @ 0,5 | Eis `#a9c3d6`, Rand `#5d7487` 2 px, Risse `#5d7487` @ 0,5 |
+| Erz / Kohle | `#b3a184` / `#6c6a66` | Erz `#a7a294`, Salz `#e4e1d6` mit Rand `#8a8578` | wie II |
+| Szenerie-Körper / Dach | `#85735a` / `#6a5a48` | `#8a8072` / `#5e6a70` | `#948c80` / Schnee `#f1f4f6` |
+| Raster | `#2c3320` @ 0,06 | `#27302c` @ 0,06 | `#2f3a48` @ 0,05 |
+| Schlagschatten | `rgba(40,48,20,0.30)` | `rgba(30,40,45,0.28)` | `rgba(40,55,90,0.28)` (blau auf Schnee) |
+| Biom-Merkmal | – (Halden weg) | **Höhenlinien** `#4a5a52` @ 0,22, 1 px, nur geschlossene Linien um eine Kuppe (3–4 Ringe, Abstand 0,35 Felder), höchstens 3 Kuppen je Karte – keine einzelnen Kringel | Schneewehen `#ffffff` @ 0,35, 2 px Bögen |
+- **Hang (Bergpass, `slope`):** statt Pfeil-Band **Bergstriche** wie auf alten Karten: kurze Striche quer zum Hang, 0,35 Felder lang, 1,5 px, `#5e6a62` @ 0,45, alle 0,25 Felder, an der Oberkante dicht und zur Unterkante hin halb so lang. Die Oberkante bekommt eine Linie 2 px `#4a5a52` @ 0,5. Wirkung: Man sieht „hier geht es bergab, Träger langsamer“ ohne Text. Bei Nacht dieselben Striche in `#e8efe9` @ 0,18.
+- **Grenze Q3:** Eine Karte zeigt höchstens 6 Bodenfarben (Boden, Pfad, Wald, Wasser, ein Vorkommen, Szenerie). Bergstriche ≤ 25 % der Hang-Fläche (darüber wird der Hang ein graues Band).
+
+**Prüfung Q:** `node tests/shot-day.mjs` je Biom (Kohlental, Salzküste, Bergpass, Frostsee; W3, gleicher Bau): Pixel-Test erweitert `day-plate.test.js` um alle Zeilen der Tabelle Q2. Bild: kein Fleck um das HQ (Boden 1 Feld neben dem HQ ≤ 3 % heller als Q3-Boden), außen heller als innen, keine graue Scheibe ohne Symbol. Ein Tester zeigt ohne Text auf „hier reicht mein Netz“ und „hier geht es bergab“.
+**Reihenfolge für den Lead:** Q1 + Q2 auf Kohlental (nur Werte in `theme.js`, kein System – vor dem Abendbericht, damit Mauritz die bessere Probe sieht) → bei „Tag“: Q3 je Biom, Kapitel I zuerst → Bergstriche. Bei „heute“: nur die Bergstriche (Nacht-Werte) und die Flieger-Kontur.
+
 ## Palette (`src/theme.js`)
 
 | Rolle | Farbe | Hex |
@@ -183,7 +209,7 @@ Befund: Mauritz (07.12.): „Ich finde es noch sehr hässlich. Auch das Aufbauen
 | Gefahr | Signalrot | `#e5604f` |
 | Panels | `#161b18` @ 0.94, Rand `#2c342f` | |
 
-**Probe „Tag“ (SL-Lead, v0.248.0, vorläufig – der Art-Director legt die Werte fest):** nur Karten in `CONFIG.dayPlate` (heute Kohlental), Biom `day` in `theme.js`. Boden Wiese `#a9b57c`, Pfad Erde `#54402b` (Rand `#6e5638`, Kontrast Boden : Pfad 4,5 : 1), Wald `#6f8c4c`, Erz `#b3a184`, Kohle `#6c6a66`, Raster dunkel `#2c3320`, Netzlicht `#ffc06a` @ 0,16 (blend `color`), außen `#3a4656` @ 0,14, Szenerie `#6a5a48` mit Schatten (0,06 | 0,08 Felder). Offen: Flieger über der Wiese (Kontrast 1,1 : 1, nur Umriss und Schatten). Bilder: `node tests/shot-day.mjs`.
+**Probe „Tag“ (v0.248.0):** Die gültigen Tag-Werte stehen in Art Bible Q (08.12., 13:37); die vorläufigen Werte aus v0.248.0 gelten nur noch für Wald, Wasser, Erz und Kohle (in Q3 übernommen).
 
 Güterfarben: Holz `#8b5e3c`, Bolzen `#d9b98a`, Erz `#8d8f96`, Kohle `#3a3a3f`, Eisen `#b8bcc4`, Granaten `#5b6068`,
 Öl `#1e1e22` (heller Rand), Brandöl `#f08a3c`, Kupfer `#c8743c`, Spulen `#e0a06a`.

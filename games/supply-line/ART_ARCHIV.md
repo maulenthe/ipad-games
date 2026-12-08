@@ -609,3 +609,22 @@ Befund v0.222.6 (Eisenkessel Endlos W25, Bot `BOTH_E`, 33 Gebäude, Start-Ansich
 **Prüfung N:** Eisenkessel Endlos W25 Start-Ansicht (Skript wie `tests/shot-shift.mjs`, Bot `BOTH_E`): Gold-Anteil im Basis-Rechteck ≤ 3 % (heute 5,3 %, gemessen mit R > 180, G > 130, B < 110). Ein Tester zeigt in < 2 s auf den leeren Turm. Zoom 1,4 auf dieselbe Basis: unverändert gegen heute (Nah-Stufe). `perf-sl.mjs`: p95 Eisenkessel W18 sinkt oder bleibt gleich.
 **Reihenfolge für den Lead:** N1 → N2 → N3. Eine Zeichnungs-Regel, kein System – passt in die Ernte.
 → gebaut in v0.224.0. Prüfung 07.12., 19:37 (`tests/shot-lod.mjs`, Endlos W40 Start-Ansicht 24 px je Feld): Gold-Anteil 3,0 % (Grenze 3 %), je Gruppe ein Dreieck, die anderen leeren Türme als Punkt, Zoom 1,4 unverändert – bestanden. Gold liegt genau an der Grenze: kein neues Messing-Zeichen auf „Fern“ ohne Ausgleich.
+
+### O. Erste Minute: Das Licht geht an (Art, 07.12., 19:37)
+
+Befund v0.229.1, iPad 1366 × 1024, neuer Spieler (leerer Speicher, Touch): Das Hauptmenü ist das schönste Bild des Spiels – Lok, Lampen, Rauch, warmes Licht auf 20 % der Bildfläche (Pixel R − B ≥ 12 und L* ≥ 18). Ein Tipp auf „Spielen“ öffnet Kohlental mit Tutorial, und das Bild fällt ins Dunkel: warme Fläche 3 % der Platte, Boden L* 4,7–5,5, Pfad L* 15, HQ ≈ 55 px. Ursache 1: Der Tutorial-Sucher legt `--spot-dim` = Schwarz @ 0,38 über alles außer dem Ziel – 10 Schritte lang, also die ganze erste Partie bis Welle 2. Ohne Tutorial (Normal, Zoom 1,5) liegt derselbe Boden bei L* 8,6–12 (A2: 8–12). Ursache 2: Das HQ ist nur schwach eine Lampe: Boden 1,2 Felder neben dem HQ L* 9,6 gegen 8,6 außen, R − B −3 (kalt). Das Leitbild „Das Netz bringt das Licht“ fehlt genau im ersten Bild nach dem Menü.
+**Leitsatz: „Die erste Lampe brennt, bevor du baust.“** Werte in `THEME.tutorial` und `THEME.biomes.<b>.light` (`hqPool`).
+
+**O1 Schleier ohne Nacht** (ersetzt in H4.1 „die Dämmerung darum“): `--spot-dim` wird die Dämmer-Farbe des Bioms statt Schwarz: Kapitel I `#0c0f0d` @ 0,20, II `#0a0e12` @ 0,16, III `#06080c` @ 0,24. Schritte mit Ziel im HUD (Bauleiste, Wellen-Knopf) gleich. Sucher-Ecken und Licht-Pfütze bleiben wie H4.1.
+- **Grenze:** Boden außerhalb des Suchers ≥ L* 7, Pfad ≥ L* 20, HQ-Pfütze bleibt sichtbar (≥ Boden + 3). Ist der Schleier schwächer, verliert der Sucher seine Wirkung: Ziel im Sucher ≥ Umgebung + 10 L*.
+
+**O2 Licht an** (ein Moment je Partie, nur Zeichnung): Beim ersten Bild einer neuen Partie (nicht beim Laden) ist das Netzlicht aus (nur Dämmerung). 0,3 s nach dem ersten Bild wächst der Lichtkreis des HQ wie bei einem neuen Depot (B „Netzlicht“: 0,6 s, ease-out). Gleichzeitig: Kantenlicht des HQ 0,5 → 0,14 in 0,6 s, erste Rauchwolke aus dem Schornstein (F1), die Fahne schwingt einmal. Erst danach gleitet der Tutorial-Sucher ein (+0,3 s). Auf jeder Karte, in jedem Kapitel; Tagesbefehl und Endlos ebenso.
+- **Grenze:** zusammen ≤ 1,2 s, keine Teilchen außer der einen Rauchwolke, kein Text, kein Ton. Kamera bewegt sich dafür nicht. „Wetter Aus“ ändert nichts (das ist Licht, kein Wetter).
+
+**O3 Das HQ ist die hellste Lampe:** Lampen-Pfütze am HQ (B4) als vorgerendertes Bild im Netzlicht-Cache: Kreis r 1,8 Felder, Biom-Lichtfarbe (I `#ffd9a0`, II `#e6f0ff`, III `#ffc87a`), Mischmodus `lighter`, Mitte @ 0,07 (I), 0,05 (II), 0,09 (III) → 0 am Rand, Pfad-Felder ausgespart (A2). Depots behalten ihre Pfütze (r 1,0).
+- **Grenze:** A2 bleibt: Boden im Licht höchstens Biom-Boden + 6 L*. Ziel: Boden 1 Feld neben dem HQ = Boden außen + 4…6 L* und R − B ≥ +4 (Kapitel I und III; Kapitel II neutral).
+
+**Prüfung O:** Neuer Speicher, 1366 × 1024, Touch, „Spielen“ → Tutorial Schritt 1, Bild nach 2 s: Boden außerhalb des Suchers ≥ L* 7, warme Fläche der Platte ≥ 6 % (heute 3,2 %). Kohlental Normal ohne Tutorial, Bild nach 2 s: Boden 1 Feld neben HQ ≥ außen + 4 L*, R − B ≥ +4. Video der ersten 2 s (Playwright, 10 Bilder): Lichtkreis wächst sichtbar, bevor der Sucher kommt. Ein Tester sagt zum Wechsel Menü → Karte „das Licht geht an“, nicht „es wird dunkel“.
+**Reihenfolge für den Lead:** O1 (eine Zeile CSS + Theme, größter Gewinn) → O3 → O2. Kein System, keine Bilder – passt in die Ernte.
+
+→ gebaut in v0.231.0 (ins Archiv 08.12., 13:37).
