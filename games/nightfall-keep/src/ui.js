@@ -574,7 +574,7 @@ export function createUI(root, handlers) {
       : need ? el('p', { class: 'opt-stat' }, 'Braucht einen Platz ' + need.label + '.') : null;
     buildSheet(def.name + (slotId === null ? ' bauen' : ' versetzen'),
       el('p', {}, wallLine ? 'Prüfe den Mauerzug. Ziehe neu, um ihn zu ändern.'
-        : preview ? 'Prüfe die Vorschau. Tippe auf einen anderen Ort, um sie zu ändern.' : instruction),
+        : preview ? 'Prüfe die Vorschau. Ziehe oder tippe, um sie zu ändern.' : instruction),
       ...(placement.blocked ? [el('p', { class: 'opt-blocked' }, '✕ ' + placement.blocked.reason)] : []),
       ...(preview ? detourLines(state, placement.detours) : []),
       ...(groundLine ? [groundLine] : []),
@@ -688,7 +688,7 @@ export function createUI(root, handlers) {
   function openRally(rally) {
     const { engageRadius, rallyRange } = CONFIG.troops;
     buildSheet('Sammelpunkt setzen',
-      el('p', {}, rally.preview ? 'Prüfe die Vorschau. Tippe auf einen anderen Ort, um sie zu ändern.'
+      el('p', {}, rally.preview ? 'Prüfe die Vorschau. Ziehe oder tippe, um sie zu ändern.'
         : 'Tippe auf den Ort, den die Truppen dieser Kaserne in der Nacht halten. Zum Beispiel hinter einer Mauer an der Straße.'),
       ...(rally.blocked ? [el('p', { class: 'opt-blocked' }, '✕ ' + rally.blocked)] : []),
       el('p', { class: 'opt-stat' }, 'Die Truppen greifen Gegner im Umkreis von ' + fmt(engageRadius) + ' an. Verwundete ruhen in der Kaserne und kommen zurück.'),

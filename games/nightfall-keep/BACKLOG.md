@@ -18,12 +18,12 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 9. **NK-069 Kampagne G:** ~~Weg mit sechs Karten, Steinkrone Herbst, Weidenfurt, Nebelmoor, Frostmark (v0.49.0)~~ – erledigt. ~~NK-069b Kronland als Lernkarte (v0.50.0)~~ – erledigt. ~~Karte 7 Rabenhöhe (v0.52.0)~~, ~~NK-069c Karten 8–10 (v0.53.0)~~ – erledigt.
 10. **NK-067 Erster Bau an die richtige Stelle** (QA 08.12.): Schild und Pfeil gibt es schon; prüfen, ob die Anleitung die Stelle zeigt.
 
-### Übergabenotiz (2026-12-08, v0.54.0)
+### Übergabenotiz (2026-12-08, v0.55.0)
 
 - 3.0-Modell überall: Gebäude über `place`, Mauerzug über `buildWallLine`; Karte = `CONFIG.campaigns.<id>` mit `terrain`, `start`, `story`, optional `waves`, `nights`, `epilogue` (nur Finale).
 - **Kampagne komplett (v0.53.0):** zehn Karten in `CONFIG.campaignOrder`, Finale `summit` (4 Straßen, Bosse Hydra N6 und Finsternis N9). Neue Karte = Eintrag in `campaigns` + `campaignOrder` + Look in `THEME.looks` + Zeile im Bot-Test.
 - **Gesicht je Karte:** `terrain.look` → `THEME.looks`; `useLook` und `drawWeather` in `landscape.js` (Schnee, Nebel, Möwen, Glühwürmchen). Meer = `river.sea`. `alpine` (v0.54.0): `crag`, `scree`, `brookStones`, `passKerbs` in `paintLandscape`.
-- Endgegner haben jetzt `answer` → der Kundschafter stellt sie vor.
+- Endgegner haben `answer` → Kundschafter. Bau-Modus Turm: `drawHillChoices` (render.js) zeigt Hügel mit Bonus.
 - Bot-Test: `villageBot` gewinnt leicht und normal auf allen Karten, passiv fällt bis Nacht 2–3. Hart fällt der Bot auf mehreren Karten (gewollt).
 - Lernkarte `lessons` (Kronland), Kundschafter `scoutNight`, schwächste Stelle `weakPoint`, Umweg `sim/detour.js`. Debug: `__smoke()`, dann `__game.start('<karte>')`.
 - Spielstand v23. Offen: NK-067 prüfen; aus G noch Ausbaupfade, Nachbarschaftsboni, „Höfe versorgen Truppen“ sichtbar machen; Gebäude sperren keinen Umweg.
@@ -44,7 +44,6 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
-- Reichweitenkreis schon im Bau-Panel als Vorschau zeigen, bevor man den Turm kauft.
 - Gegner-Info beim Antippen in der Nacht (LP, Ziel).
 - Truppen-Sammelpunkt selbst wählen (Long-Press auf eine Straße), statt automatisch „nächste angegriffene Straße“.
 - Kamera springt nach einer Eroberung sanft so, dass das ganze Reich sichtbar ist.

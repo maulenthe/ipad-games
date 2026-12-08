@@ -8,7 +8,7 @@ import { THEME, alpha, blendPalette } from './theme.js';
 import { applyCamera } from './engine/camera.js';
 import { attackEntrance, pointOnPath, mapBounds } from './sim/map.js';
 import { castleProjectLevel } from './sim/campaign.js';
-import { terrainOf } from './sim/terrain.js';
+import { terrainOf, siteRule } from './sim/terrain.js';
 import { walkersAround } from './sim/detour.js';
 import { paintLandscape, drawVillageGround, drawVillageAir, drawWallLine, drawFootprint } from './landscape.js';
 
@@ -272,6 +272,25 @@ export function createRenderer(canvas) {
   /** "1 Schamane", "3 Schamanen". */
   function enemyCount(n, k) {
     return n + ' ' + (n === 1 ? CONFIG.enemies[k].name : CONFIG.enemies[k].plural);
+  }
+
+  /** While a tower waits for its spot: every hill in the build area shows its range bonus, so the hill is a choice. */
+  function drawHillChoices(terrain, placement, z, now) {
+    const rule = siteRule(placement.type);
+    if (rule?.ground !== 'hill' || !terrain.hills) return;
+    const text = '▲ +' + rule.amount(terrain) + ' ' + rule.unit;
+    const p = placement.preview;
+    ctx.save();
+    ctx.setLineDash([12, 9]);
+    ctx.lineDashOffset = -now * 12;
+    ctx.strokeStyle = alpha(A.select, 0.8);
+    ctx.lineWidth = 3 / z;
+    for (const [x, y, r] of terrain.hills) {
+      if (Math.hypot(x, y) - r > terrain.buildRadius) continue;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke();
+      if (!p || Math.hypot(p.x - x, p.y - y) > r) drawBadge(x, y - r * 0.55, text, z, THEME.ui.text, alpha(THEME.ui.panel, 0.92));
+    }
+    ctx.restore();
   }
 
   /** The mage tower's sight: a slowly turning ring on the weakest road, with its numbers. */
@@ -1054,6 +1073,7 @@ export function createRenderer(canvas) {
     for (const s of state.slots) drawBuilding(s, now);
     drawVillageAir(ctx, state, now, blend, terrain);
     drawDetours(state, z);
+    if (view.placement) drawHillChoices(terrain, view.placement, z, now);
     const blocked = view.placement?.blocked;
     if (view.placement && (blocked || view.placement.preview) && !view.placement.wallLine
       && CONFIG.buildings[view.placement.type].slot !== 'wall') {

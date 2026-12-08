@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.55.0 · 2026-12-08 · Hügel sind eine Wahl
+
+- Wählst du einen Bogenturm oder Magierturm, zeigt jeder Hügel im Dorf einen gestrichelten Ring und „▲ +45 Reichweite“. Du siehst vor dem ersten Tipp, wo dein Turm weiter schießt.
+- Steht die Vorschau auf einem Hügel, verschwindet sein Schild; dort zeigt der Turm wie bisher „✓ Hügel“ und den größeren Kreis.
+- Das Bau-Panel sagt jetzt: „Ziehe oder tippe, um sie zu ändern.“
+
 ## v0.54.0 · 2026-12-08 · Nachtzinne sieht aus wie ein Berg
 
 - Das Finale hat jetzt sein eigenes Gesicht. Der Boden ist kühles Fels-Grün mit grauen Geröllfeldern.
