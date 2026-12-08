@@ -422,7 +422,6 @@ textarea {
   padding: 3px 6px; background: var(--c-panel); border-radius: 99px; font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
-.city-countdown.due { background: var(--c-queueAlert); color: var(--c-white); }
 .city-countdown .ico { color: inherit; }
 .scenario-objective.with-goals .city-notice { margin-top: 7px; }
 .scenario-objective .rival-notice {

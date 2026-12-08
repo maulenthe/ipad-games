@@ -22,6 +22,7 @@ import { developmentImpacts, fleetForecast, hubForecast, priceForecast, routeFor
 import { dearerPercent, rivalDaysLeft, rivalNotice, rivalOnRoute, rivalPrice } from './sim/competition.js';
 import { fare } from './sim/flights.js';
 import { airportUpgradeEffect, weeklyTravellers } from './sim/investments.js';
+import { connectionBonus } from './sim/city-rhythm.js';
 
 function symbol(cityId) {
   return symbolIcon(cityId);
@@ -341,7 +342,7 @@ export function airportPanel(state, id, ctx) {
   const cap = capacity(id, state);
   const { waiting: total, transfers, full, overloadDaysLeft } = queueStatus(ap, cap, state.rhythm);
   const connection = ap.connection;
-  const connectionDays = connection ? Math.max(0, connection.due - state.lastDay) : null;
+  const bonus = connection ? connectionBonus(state, connection) : null;
   const groups = new Map(); // "dest|next" -> n
   const changing = new Map(); // … of these, passengers who change planes here
   for (const b of ap.waiting) {
@@ -367,7 +368,7 @@ export function airportPanel(state, id, ctx) {
   const travellers = weeklyTravellers(state, id);
   const key = JSON.stringify([id, relief?.kind, openDetails.has('airport'), airportLock, hubLock, total, transfers, cap, travellers, ap.upgrades,
     upgrades.map(u => u.available), [...groups], state.routes.length, state.planes.length, state.hubs, full, overloadDaysLeft, hub,
-    state.cash >= N.hubCost, connectionDays, connection?.charged]);
+    state.cash >= N.hubCost, bonus]);
   const sizeName = { 1: 'Kleine Stadt', 2: 'Mittlere Stadt', 3: 'Großstadt' }[c.size];
   const most = Math.max(1, ...groups.values());
   const build = () => [
@@ -385,9 +386,9 @@ export function airportPanel(state, id, ctx) {
     relief ? airportUpgradeCard(state, id, relief, ctx.dispatch) : null,
     connection ? el('div', { class: 'connection-note' },
       el('strong', {}, 'Anschluss fehlt'),
-      el('span', {}, connection.charged ? 'Reputation −' + CONFIG.cities.rhythm.reputationLoss
-        : 'Reputation −' + CONFIG.cities.rhythm.reputationLoss + ' in ' + span(connectionDays, true)),
-      el('small', {}, 'Ziehe eine Route nach ' + CITY[connection.dest].name + ' und setze ein Flugzeug ein.')) : null,
+      el('span', {}, bonus > 0 ? 'Der erste Flug bringt +' + money(bonus) + '. Der Bonus sinkt jeden Tag.'
+        : 'Kein Bonus mehr. Die Stadt wartet ohne Strafe.'),
+      el('small', {}, 'Ziehe eine Route nach ' + CITY[connection.dest].name + ' und setze ein Flugzeug ein. Danach kommt die nächste Stadt.')) : null,
     groups.size === 0
       ? el('p', { class: 'muted' }, routes.length ? 'Niemand wartet.' : 'Ziehe eine Route von hier zu einer anderen Stadt.')
       : el('div', { class: 'destinations' }, ...[...groups].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, n]) => {

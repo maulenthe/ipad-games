@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.50.0',
+  version: '0.51.0',
 };
 
 const BERLIN_PARIS = {
@@ -320,8 +320,9 @@ export const CONFIG = {
     unlockEveryDays: 21,
     rhythm: {
       firstDay: 10, interval: 21, announceDays: 3, connectionDays: 21,
-      reputationLoss: 3, // per week for every city that still has no flight after its deadline
-      connectionBonus: 25_000, // the city pays this when its first flight starts before the deadline
+      // A new city opens only when every city has its first flight (at least `interval` days apart).
+      connectionBonus: 25_000, // the first flight on the opening day earns this; it shrinks to 0 over connectionDays
+      bonusStep: 1_000,
       passengersPerDay: 3,
       nearby: ['AMS', 'MUC', 'VIE', 'ZRH', 'PRG', 'CPH'],
     },

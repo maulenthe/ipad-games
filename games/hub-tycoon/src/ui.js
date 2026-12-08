@@ -46,10 +46,11 @@ function cityDot(cityId) {
 
 function cityNoticeButton(city, onSelect) {
   const label = CITY[city.id].name + (city.open ? ' verbinden' : ' öffnet');
-  const countdown = city.open ? span(city.days) : 'in ' + span(city.days, true);
-  return el('button', { class: 'btn city-notice', onclick: () => onSelect(city), 'aria-label': `${label}, ${countdown}` },
+  // An open city shows its shrinking welcome bonus; an announced city shows the days until it opens.
+  const pill = city.open ? (city.bonus > 0 ? '+' + money(city.bonus) : null) : 'in ' + span(city.days, true);
+  return el('button', { class: 'btn city-notice', onclick: () => onSelect(city), 'aria-label': pill ? `${label}, ${pill}` : label },
     cityDot(city.id), el('span', { class: 'city-notice-label' }, label),
-    el('b', { class: 'city-countdown' + (city.open ? ' due' : '') }, icon('clock', 14), countdown));
+    pill ? el('b', { class: 'city-countdown' }, city.open ? null : icon('clock', 14), pill) : null);
 }
 
 export function valueChart(history, compact = false) {
@@ -233,7 +234,7 @@ export function createUI(root, handlers) {
       line('4', 'Ein roter Rahmen bedeutet: Das Terminal ist voll. Setze mehr Flugzeuge ein oder baue das Terminal aus.'),
       line('★', 'Meilensteine bringen Geld und neue Werkzeuge: Ausbau, größere Flugzeuge und Hubs.'),
       line('€', 'Jede Route zeigt ihre Rechnung: Fluggäste × Ticket, minus Flugkosten und Fixkosten. Ändere den Ticketpreis jederzeit.'),
-      line('5', 'Neue Städte warten auf ihren ersten Flug. Der erste Flug vor der Frist bringt einen Bonus.'),
+      line('5', 'Eine neue Stadt kommt, sobald jede Stadt ihren ersten Flug hat. Je früher dieser Flug startet, desto größer der Bonus.'),
       line('6', 'Bei Reputation 0 oder ' + CONFIG.economy.bankruptWeeks + ' Tagen mit negativer Kasse ist das Spiel vorbei.'),
       menuButton('Zurück', openMenu),
     );

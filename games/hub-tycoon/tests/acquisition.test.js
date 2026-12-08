@@ -6,6 +6,7 @@ import { applyAction } from '../src/sim/actions.js';
 import { createNewGame } from '../src/sim/state.js';
 import { serialize, deserialize } from '../src/sim/save-format.js';
 import { playMinutes } from './bots.js';
+import { companyValueBreakdown } from '../src/sim/finance.js';
 
 test('both choices quote actual costs and can lease before finance unlocks', () => {
   const state = createNewGame('free', 4);
@@ -25,10 +26,10 @@ test('both choices quote actual costs and can lease before finance unlocks', () 
   assert.equal(acquisitionQuote(state, 'turboprop').recommendLease, false);
 });
 
-test('purchase and cautious leasing both operate through thirty weeks; inactivity loses', () => {
+test('purchase and cautious leasing both operate through thirty weeks; inactivity falls behind', () => {
   const buy = playMinutes({ financing: 'buy', seconds: 1800 });
   const lease = playMinutes({ financing: 'lease', seconds: 1800 });
-  const passive = playMinutes({ strategy: 'passive', seconds: 3600 });
+  const passive = playMinutes({ strategy: 'passive', seconds: 1800 });
   for (const result of [buy, lease]) {
     assert.equal(result.state.over, null);
     assert.equal(result.cashByMinute.length, 30);
@@ -37,5 +38,6 @@ test('purchase and cautious leasing both operate through thirty weeks; inactivit
   }
   assert.ok(lease.state.planes.some(plane => plane.leased));
   assert.ok(buy.state.planes.every(plane => !plane.leased));
-  assert.equal(passive.state.over?.reason, 'reputation');
+  const value = ({ state }) => companyValueBreakdown(state).total;
+  assert.ok(value(buy) > 1.5 * value(passive), `${value(buy)} against ${value(passive)}`);
 });

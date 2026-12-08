@@ -1,12 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
-import { arrivalCoveredByNotice, cityNotice, nextCityAnnouncement, nextConnectionNotice } from '../src/sim/city-rhythm.js';
+import { arrivalCoveredByNotice, cityNotice, connectionBonus, nextCityAnnouncement, nextConnectionNotice } from '../src/sim/city-rhythm.js';
 import { capacity, queueStatus } from '../src/sim/demand.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
 import { pushEvent, SAVE_VERSION, waitingTotal } from '../src/sim/state.js';
 import { createNewGame } from './funded.js';
 import { act, runDays } from './helpers.js';
+import { playMinutes } from './bots.js';
 
 const rhythm = CONFIG.cities.rhythm;
 const arrivalInterval = 1 / CONFIG.demand.arrivalsPerDay;
@@ -23,16 +24,34 @@ test('Amsterdam is announced three days before it opens and the next city follow
   assert.ok(state.unlocked.includes('AMS'));
   assert.equal(state.airports.AMS.connection.due, first + rhythm.connectionDays);
   runDays(state, rhythm.interval - rhythm.announceDays);
-  assert.deepEqual(nextCityAnnouncement(state), { id: 'MUC', days: 3 });
+  assert.equal(nextCityAnnouncement(state), null, 'Munich waits while Amsterdam has no flight');
+  runDays(state, rhythm.interval * 2);
+  assert.equal(state.unlocked.includes('MUC'), false, 'no new city piles up without a flight');
+  const { routeId } = act(state, { type: 'openRoute', a: 'AMS', b: state.airports.AMS.connection.dest });
+  act(state, { type: 'addPlane', routeId, planeType: 'turboprop' });
+  runDays(state, arrivalInterval);
+  assert.deepEqual(nextCityAnnouncement(state), { id: 'MUC', days: rhythm.announceDays }, 'the full announcement follows the first flight');
+  runDays(state, rhythm.announceDays);
+  assert.ok(state.unlocked.includes('MUC'));
 });
 
-test('the notice prioritizes an open connection deadline over the next city opening', () => {
+test('a city served quickly keeps the minimum interval to the next city', () => {
+  const state = createNewGame('network', 17);
+  runDays(state, rhythm.firstDay + 1);
+  const { routeId } = act(state, { type: 'openRoute', a: 'AMS', b: state.airports.AMS.connection.dest });
+  act(state, { type: 'addPlane', routeId, planeType: 'turboprop' });
+  runDays(state, rhythm.interval - rhythm.announceDays - 1);
+  assert.deepEqual(nextCityAnnouncement(state), { id: 'MUC', days: rhythm.announceDays });
+  assert.equal(state.nextUnlockDay, rhythm.firstDay + rhythm.interval);
+});
+
+test('the notice shows the open connection until it has a flight, then the next city', () => {
   const state = createNewGame('network', 17);
   runDays(state, rhythm.firstDay - rhythm.announceDays);
   assert.deepEqual(cityNotice(state), { id: 'AMS', days: 3 });
   runDays(state, rhythm.interval);
-  assert.deepEqual(nextCityAnnouncement(state), { id: 'MUC', days: 3 });
-  assert.deepEqual(cityNotice(state), { id: 'AMS', days: 3, open: true });
+  assert.equal(nextCityAnnouncement(state), null);
+  assert.deepEqual(cityNotice(state), { id: 'AMS', bonus: connectionBonus(state, state.airports.AMS.connection), open: true });
   const { routeId } = act(state, { type: 'openRoute', a: 'AMS', b: state.airports.AMS.connection.dest });
   act(state, { type: 'addPlane', routeId, planeType: 'turboprop' });
   runDays(state, arrivalInterval);
@@ -67,10 +86,19 @@ test('city arrivals include the marker id and a version 23 save keeps every pend
   const restored = deserialize(serialize(state));
   assert.equal(restored.saveVersion, SAVE_VERSION);
   assert.deepEqual(restored, JSON.parse(previous));
-  assert.deepEqual(cityNotice(restored), { id: 'AMS', days: rhythm.connectionDays - 1, open: true });
+  assert.deepEqual(cityNotice(restored), { id: 'AMS', bonus: connectionBonus(restored, restored.airports.AMS.connection), open: true });
 });
 
-test('a bot that provides service avoids the connection penalty and flies the waiting passengers', () => {
+test('the welcome bonus shrinks every day and a late city costs no reputation', () => {
+  const opening = createNewGame('network', 17);
+  runDays(opening, rhythm.firstDay);
+  const { connection } = opening.airports.AMS;
+  assert.equal(connectionBonus(opening, connection), rhythm.connectionBonus, 'the full bonus on the opening day');
+  const halfway = { ...opening, lastDay: opening.lastDay + rhythm.connectionDays / 2 };
+  assert.ok(connectionBonus(halfway, connection) < rhythm.connectionBonus);
+  assert.ok(connectionBonus(halfway, connection) > 0);
+  assert.equal(connectionBonus({ ...opening, lastDay: connection.due }, connection), 0);
+
   const active = createNewGame('network', 17);
   const idle = createNewGame('network', 17);
   for (const state of [active, idle]) runDays(state, rhythm.firstDay + 2);
@@ -80,23 +108,41 @@ test('a bot that provides service avoids the connection penalty and flies the wa
   runDays(active, arrivalInterval);
   assert.ok(active.airports.AMS.connection, 'an empty route has no service');
   act(active, { type: 'addPlane', routeId, planeType: 'turboprop' });
-  const cashBefore = active.cash;
+  const expected = connectionBonus(active, active.airports.AMS.connection);
+  const bonusBefore = active.week.bonus ?? 0;
   runDays(active, arrivalInterval);
   assert.equal(active.airports.AMS.connection, null);
-  assert.ok(active.cash - cashBefore >= rhythm.connectionBonus - 5_000, 'the city pays a bonus for its first flight');
+  assert.equal((active.week.bonus ?? 0) - bonusBefore, expected, 'the city pays the bonus of the day of its first flight');
   assert.ok(active.events.some(({ kind, cityId }) => kind === 'bonus' && cityId === 'AMS'));
   runDays(active, due - active.day);
-  runDays(idle, due - idle.day - 1);
-  const before = idle.reputation;
-  runDays(idle, 1);
   assert.ok(active.stats.delivered > 0);
-  assert.ok(idle.airports.AMS.connection.charged);
-  assert.equal(idle.reputation, before - rhythm.reputationLoss);
-  const complaints = () => idle.events.filter(({ text }) => text.startsWith('Amsterdam wartet')).length;
-  assert.equal(complaints(), 1);
-  runDays(idle, 1);
-  assert.equal(complaints(), 1);
-  assert.ok(idle.airports.AMS.connection.nextCharge === due + CONFIG.time.daysPerWeek, 'the city complains again one week later');
+
+  // The idle airline flies its first route but never connects Amsterdam.
+  const home = act(idle, { type: 'openRoute', a: dest, b: idle.unlocked.find(id => id !== dest && id !== 'AMS') });
+  act(idle, { type: 'addPlane', routeId: home.routeId, planeType: 'turboprop' });
+  const reputation = [];
+  for (let day = 0; day < rhythm.connectionDays * 2; day += 1) {
+    runDays(idle, 1);
+    reputation.push(idle.reputation);
+  }
+  assert.ok(idle.airports.AMS.connection, 'the city still waits');
+  assert.ok(reputation.every(value => value >= reputation[0] - 1), 'no penalty after the bonus is gone: ' + reputation.join(' '));
+  assert.equal(idle.events.some(({ text }) => text.startsWith('Amsterdam wartet')), false);
+});
+
+test('money curve day 1–30: an active airline grows city by city, a passive one is not flooded with cities', () => {
+  const DAY = CONFIG.time.secondsPerDay * CONFIG.time.daysPerWeek; // one player day at 1×
+  const active = playMinutes({ strategy: 'active', seconds: 30 * DAY, seed: 3 });
+  const passive = playMinutes({ strategy: 'passive', seconds: 30 * DAY, seed: 3 });
+  const curve = active.cashByMinute;
+  assert.ok(curve.every(cash => cash > -50_000), 'the active airline never falls deep into debt: ' + curve.join(' '));
+  assert.ok(curve.filter(cash => cash < 0).length <= 2, 'at most a short dip below zero: ' + curve.join(' '));
+  const startCities = CONFIG.earlyGame.cities.length;
+  assert.ok(active.state.unlocked.length >= startCities + 8, 'the active airline gets a new city every few days: ' + active.state.unlocked.length);
+  assert.ok(active.state.unlocked.filter(id => active.state.airports[id].connection).length <= 1);
+  assert.equal(passive.state.unlocked.length, startCities + 1, 'only one city waits for the passive airline');
+  assert.ok(active.state.stats.delivered > 3 * passive.state.stats.delivered);
+  assert.ok(passive.state.reputation >= CONFIG.reputation.start - 15, 'a waiting city costs no reputation: ' + Math.round(passive.state.reputation));
 });
 
 test('ordinary bookings accumulate at several evenly spaced points within the same day', () => {

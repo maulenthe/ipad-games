@@ -1,7 +1,7 @@
 import { CONFIG } from '../config.js';
 import { CITIES, CITY, distanceKm } from './geo.js';
 import { scenarioFor } from './scenarios.js';
-import { changeReputation, pushEvent } from './state.js';
+import { pushEvent } from './state.js';
 import { money } from './format.js';
 
 const rhythm = CONFIG.cities.rhythm;
@@ -16,8 +16,19 @@ export function nextCity(state) {
   return CITIES.find(city => !city.chapterOnly && !state.airports[city.id]) ?? null;
 }
 
+/** A city that still waits for its first flight holds back the next city. */
+export function openConnection(state) {
+  return state.unlocked.find(id => state.airports[id].connection) ?? null;
+}
+
+/** The welcome bonus shrinks every day after the city opens and ends at `due`. There is no penalty. */
+export function connectionBonus(state, connection) {
+  const share = Math.max(0, connection.due - state.lastDay) / rhythm.connectionDays;
+  return Math.round(rhythm.connectionBonus * share / rhythm.bonusStep) * rhythm.bonusStep;
+}
+
 export function nextCityAnnouncement(state) {
-  if (!state.rhythm || state.over) return null;
+  if (!state.rhythm || state.over || openConnection(state)) return null;
   const days = state.nextUnlockDay - state.lastDay;
   if (days > rhythm.announceDays || (state.scenarioEndDay !== null && state.nextUnlockDay >= state.scenarioEndDay)) return null;
   const city = nextCity(state);
@@ -26,11 +37,8 @@ export function nextCityAnnouncement(state) {
 
 export function nextConnectionNotice(state) {
   if (!state.rhythm || state.over) return null;
-  for (const id of state.unlocked) {
-    const connection = state.airports[id].connection;
-    if (connection && !connection.charged) return { id, days: connection.due - state.lastDay, open: true };
-  }
-  return null;
+  const id = openConnection(state);
+  return id ? { id, bonus: connectionBonus(state, state.airports[id].connection), open: true } : null;
 }
 
 export function cityNotice(state) {
@@ -52,7 +60,7 @@ export function newConnection(state, id) {
   for (const city of established) {
     if (distanceKm(id, city) < distanceKm(id, dest)) dest = city;
   }
-  return { dest, due: state.lastDay + rhythm.connectionDays, charged: false };
+  return { dest, due: state.lastDay + rhythm.connectionDays };
 }
 
 export function servicedConnection(state, id) {
@@ -74,16 +82,11 @@ export function updateConnection(state, id) {
       batch.next = servedCity;
     }
     airport.connection = null;
-    if (!connection.charged && rhythm.connectionBonus > 0) {
-      state.cash += rhythm.connectionBonus;
-      state.week.bonus = (state.week.bonus ?? 0) + rhythm.connectionBonus;
-      pushEvent(state, CITY[id].name + ' feiert den ersten Flug: +' + money(rhythm.connectionBonus) + '.', id, 'bonus');
+    const bonus = connectionBonus(state, connection);
+    if (bonus > 0) {
+      state.cash += bonus;
+      state.week.bonus = (state.week.bonus ?? 0) + bonus;
+      pushEvent(state, CITY[id].name + ' feiert den ersten Flug: +' + money(bonus) + '.', id, 'bonus');
     }
-  } else if (state.lastDay >= connection.due && state.lastDay >= (connection.nextCharge ?? connection.due)) {
-    // A city without a flight complains every week until an aircraft serves it.
-    if (!connection.charged) pushEvent(state, CITY[id].name + ' wartet noch auf den ersten Flug. Reputation −' + rhythm.reputationLoss + ' pro Tae.', id);
-    connection.charged = true;
-    connection.nextCharge = state.lastDay + CONFIG.time.daysPerWeek;
-    changeReputation(state, -rhythm.reputationLoss);
   }
 }

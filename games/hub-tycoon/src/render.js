@@ -9,7 +9,7 @@ import { applyCamera } from './engine/camera.js';
 import { LAND, ATLANTIC_LAND, WATER } from './mapdata.js';
 import { CITY, ATLANTIC_BOUNDS, MAP_BOUNDS, project, arcControl, arcPoint, distanceKm } from './sim/geo.js';
 import { capacity, queueStatus } from './sim/demand.js';
-import { nextCityAnnouncement } from './sim/city-rhythm.js';
+import { connectionBonus, nextCityAnnouncement } from './sim/city-rhythm.js';
 import { destinationColor, drawCitySymbol } from './shapes.js';
 import { money } from './sim/format.js';
 
@@ -293,7 +293,7 @@ export function createRenderer(canvas) {
     ctx.setLineDash([5 * px, 6 * px]);
     for (const id of state.unlocked) {
       const connection = state.airports[id].connection;
-      if (!connection || (connection.charged && view.selected?.id !== id)) continue;
+      if (!connection) continue;
       const from = CITY[id];
       const to = CITY[connection.dest];
       ctx.strokeStyle = K.hintLine;
@@ -320,13 +320,14 @@ export function createRenderer(canvas) {
       if (!connection) continue;
       const city = CITY[id];
       const y = city.y - (airportRadius(id) + 7) * px;
-      const alpha = reducedMotion.matches || connection.charged ? 1 : 0.75 + 0.25 * Math.sin(now / 260);
-      ctx.globalAlpha = alpha;
-      disk(ctx, city.x, y, 8 * px, K.panel, connection.charged ? K.queueAlert : K.accent, 2 * px);
+      // The marker pulses while the welcome bonus lasts and then stays calm: a late city has no penalty.
+      const calm = reducedMotion.matches || connectionBonus(state, connection) === 0;
+      ctx.globalAlpha = calm ? 1 : 0.75 + 0.25 * Math.sin(now / 260);
+      disk(ctx, city.x, y, 8 * px, K.panel, K.accent, 2 * px);
       ctx.font = `700 ${11 * px}px ${THEME.font}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = connection.charged ? K.queueAlert : K.accent;
+      ctx.fillStyle = K.accent;
       ctx.fillText('!', city.x, y);
       ctx.globalAlpha = 1;
     }

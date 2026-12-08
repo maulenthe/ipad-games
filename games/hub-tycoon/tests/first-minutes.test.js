@@ -89,7 +89,7 @@ test('the company value of an active player rises minute by minute', () => {
   for (let i = 1; i < samples.length; i++) assert.ok(samples[i] > samples[i - 1] * 1.15, samples.join(' '));
 });
 
-test('passive play earns less and loses slowly, idle play loses within 15 minutes', () => {
+test('passive play earns less and stays small, idle play loses within 15 minutes', () => {
   const active = playMinutes({ strategy: 'active', seconds: 1200, seed: 2 }).state;
   const passive = playMinutes({ strategy: 'passive', seconds: 1200, seed: 2 }).state;
   assert.equal(passive.over, null, 'one route with one aircraft survives 20 minutes');
@@ -97,7 +97,8 @@ test('passive play earns less and loses slowly, idle play loses within 15 minute
   assert.ok(value(active) > 2 * value(passive), `${value(active)} vs ${value(passive)}`);
   assert.ok(active.stats.delivered > 3 * passive.stats.delivered);
   const late = playMinutes({ strategy: 'passive', seconds: 3600, seed: 2 }).state;
-  assert.equal(late.over?.reason, 'reputation', 'cities without a flight end a passive airline');
+  assert.equal(late.unlocked.length, CONFIG.earlyGame.cities.length + 1, 'only one new city waits for a passive airline');
+  assert.ok(late.routes.length === 1 && value(late) < value(active) * 2, 'a passive airline stays small');
   const idle = playMinutes({ strategy: 'idle', seconds: 900, seed: 2 }).state;
   assert.ok(idle.over, 'an airline without a route is over');
   assert.ok(idle.day * SECONDS > 300, 'idle play does not lose in the first five minutes');

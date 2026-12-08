@@ -5,12 +5,13 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Ri
 
 ## Übergabenotiz (2026-12-08, Claude-HT-Reserve, Codex ohne Tokens)
 
-- **v0.50.0 Transatlantik neu (Auftrag D2):** 6 Städte (LON, JFK, PAR, AMS, BOS, ORD; BOS/ORD `chapterOnly`). `longHaul.slots = 2` Routen über den Ozean (`oceanSlots` in `sim/scenarios.js`, Sperre in `routeOpeningReason`), `longHaul.demand = 1.5` für Paare über den Atlantik (`pairVolume` in `sim/demand.js`, `crossesAtlantic` in `sim/geo.js`).
-- Sterne zählen `stats.atlantic` (Reisende auf Ozean-Flügen, `sim/flights.js`). Spielstand 29 (Migration: alte Kapitel-Stände übernehmen `delivered`). Bots in `tests/transatlantic.test.js`: 0/1/2/3 ★ in allen Profilen.
-- **v0.49.0 Nordlicht Air (D1)** und v0.46–v0.48 (Wirtschaft, Flughafen, Uhr) siehe CHANGELOG.
+- **v0.51.0 Neue Städte ohne starre Frist (D3):** `dailyUpdate` (`sim/demand.js`) schiebt `nextUnlockDay`, solange `openConnection(state)` eine Stadt ohne ersten Flug findet. Also wartet höchstens eine Stadt, Abstand mindestens `rhythm.interval`.
+- Keine Reputationsstrafe mehr. `connectionBonus(state, connection)` (`sim/city-rhythm.js`) sinkt linear von 25.000 € auf 0 bis `connection.due`. HUD-Leiste, Flughafen-Fenster und Karten-Marke zeigen ihn. `charged`/`nextCharge` in alten Spielständen sind ohne Wirkung, darum kein neuer Spielstand.
+- **Folge:** Eine passive Airline (eine Route) verliert im Freien Spiel nicht mehr durch Reputation. Sie bleibt klein (4 Städte) und erreicht in Kapiteln weniger Sterne. Bot-Tests sind angepasst. Leerlauf ohne Route verliert weiter.
+- **v0.50.0 Transatlantik (D2), v0.49.0 Nordlicht Air (D1)**, v0.46–v0.48 siehe CHANGELOG.
 - **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat. Umbenennen nur mit Migration.
-- **Nächster Auftrag:** D3 neue Städte ohne starre Frist (Bot-Test Geldkurve Tag 1–30), dann QA-Idee „Umsatz mitgehen/bleiben“ im Preis-Fenster.
-- **Offen:** Boston und New York liegen bei voller Atlantik-Ansicht eng (Wartende überdecken den Namen Boston). Prognose kennt volle Terminals nicht. Netzkosten beim Ziehen der 4. Route zeigen.
+- **Nächster Auftrag:** QA-Idee „Umsatz mitgehen/bleiben“ im Preis-Fenster, dann Europa-Lupe im Transatlantik (QA), `panels.js` teilen (791 Zeilen).
+- **Offen:** Eine passive Airline sammelt in 60 Minuten etwa 3 Mio. € Wert (Meilensteine + eine Route). Prognose kennt volle Terminals nicht. Netzkosten beim Ziehen der 4. Route zeigen.
 
 ## Jetzt
 
@@ -131,6 +132,7 @@ _(vom CEO im Push vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- **v0.51.0 – Neue Städte ohne starre Frist (D3):** neue Stadt erst nach dem ersten Flug der letzten, Willkommensbonus sinkt täglich, keine Strafe, Bot-Test Geldkurve Tag 1–30.
 - **v0.43.0 – Warteanzeige:** Ziel-Symbole und Kapazitätsring schaffen Platz auf der Karte.
 
 **Überarbeitungs-Push „Richtung 2.0“ (CEO-Session, 2026-12-03)**

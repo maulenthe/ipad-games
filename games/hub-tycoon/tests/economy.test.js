@@ -113,7 +113,7 @@ test('balance: active play wins every chapter and the free game, passive play do
   const passive = playMinutes({ strategy: 'passive', seconds: 1800 });
   assert.equal(active.state.over, null);
   assert.ok(value(active) > 1.5 * value(passive), `${value(active)} against ${value(passive)}`);
-  assert.ok(passive.state.reputation < CONFIG.reputation.start, 'a passive airline loses its reputation');
+  assert.ok(passive.state.unlocked.length < active.state.unlocked.length, 'new cities wait for a passive airline');
   // Money stays tight but manageable: never deep in the red, and the airline is worth more every five minutes.
   assert.ok(active.cashByMinute.every(cash => cash > -50_000), active.cashByMinute.join(' '));
   let last = 0;

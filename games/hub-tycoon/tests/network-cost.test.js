@@ -16,7 +16,7 @@ test('a growing free airline pays more for each route, campaigns keep their cost
   assert.equal(routeOpeningCost(createState(1)), e.routeOpenCost);
 });
 
-test('thirty-minute cash curve: active grows, passive eventually loses, overstretching fails', () => {
+test('thirty-minute cash curve: active grows, passive stays small, overstretching fails', () => {
   const active = playMinutes({ strategy: 'active', seconds: 1800, seed: 1 });
   const passive = playMinutes({ strategy: 'passive', seconds: 3600, seed: 1 });
   const reckless = playMinutes({ strategy: 'overstretched', seconds: 600, seed: 1 });
@@ -24,6 +24,6 @@ test('thirty-minute cash curve: active grows, passive eventually loses, overstre
   assert.equal(active.cashByMinute.length, 30);
   assert.ok(active.log.filter(a => a.type === 'openRoute' && a.t <= 300).length >= 3);
   assert.ok(active.state.planes.length >= 18 && active.state.planes.length <= 30);
-  assert.equal(passive.state.over?.reason, 'reputation');
+  assert.ok(passive.state.routes.length === 1 && passive.state.unlocked.length < active.state.unlocked.length);
   assert.ok(reckless.state.over);
 });

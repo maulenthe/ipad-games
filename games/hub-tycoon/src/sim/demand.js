@@ -6,7 +6,7 @@ import { random } from '../engine/rng.js';
 import { CITY, crossesAtlantic, distanceKm } from './geo.js';
 import { changeReputation, createAirport, noteUnhappy, pushEvent, waitingTotal } from './state.js';
 import { isHub, itineraries, nextHop, routeBetween } from './network.js';
-import { cityArrivalText, newConnection, nextCity, updateConnection } from './city-rhythm.js';
+import { cityArrivalText, newConnection, nextCity, openConnection, updateConnection } from './city-rhythm.js';
 import { divertedDemand } from './competition.js';
 
 const D = CONFIG.demand;
@@ -180,6 +180,10 @@ export function dailyUpdate(state) {
       spawn(state, id, state.lastDay);
     }
     if (state.over) return;
+  }
+  // The next city waits until every city has its first flight, then keeps its full announcement.
+  if (state.rhythm && openConnection(state)) {
+    state.nextUnlockDay = Math.max(state.nextUnlockDay, state.lastDay + CONFIG.cities.rhythm.announceDays);
   }
   if (state.lastDay >= state.nextUnlockDay) unlockNext(state);
 }

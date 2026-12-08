@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.51.0 · 2026-12-08 · Neue Städte ohne starre Frist
+
+- Eine neue Stadt kommt erst, wenn jede Stadt ihren ersten Flug hat. Du bestimmst das Tempo: Es wartet nie mehr als eine Stadt auf dich.
+- Zwischen zwei neuen Städten liegen weiter mindestens 3 Tage. Die Ankündigung „öffnet in …“ kommt immer vollständig.
+- Keine Strafe mehr: Eine wartende Stadt kostet keine Reputation. Dafür zahlt sie einen Willkommensbonus. Am ersten Tag 25.000 €, danach jeden Tag weniger.
+- Die Leiste oben zeigt „Amsterdam verbinden · +18 Tsd. €“. So siehst du, was der erste Flug heute bringt. Das Flughafen-Fenster sagt dasselbe.
+- Bot-Test Geldkurve Tag 1–30: Eine aktive Airline wächst auf 13 Städte und gerät nie tief ins Minus. Eine passive Airline bekommt nur eine neue Stadt und bleibt klein.
+
 ## v0.50.0 · 2026-12-08 · Neues Transatlantik: zwei Landerechte, Zubringer und Hubs
 
 - Das letzte Kapitel ist neu: drei Städte je Seite – London, Paris und Amsterdam, New York, Boston und Chicago.
