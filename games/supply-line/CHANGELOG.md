@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.263.0 – 2026-12-08 · Eisenkessel mit eigenem Gesicht
+- **Die Fronten greifen jetzt wie eine Zange um dein HQ:** Die Nordfront kommt von oben, die Südfront von unten. Beide drehen sich um das HQ wie ein Windrad und laufen zu ihrem eigenen Tor: die Nordfront nach Westen, die Südfront nach Osten. Vorher waren es zwei gespiegelte Schlangen wie im Kohlental.
+- **Der Kessel:** Die Nordfront läuft direkt über dem HQ vorbei, die Südfront direkt darunter. Die Felder links und rechts neben dem HQ erreichen beide Fronten. Es sind nur wenige: Türme, Werkstätten und Labor streiten um den Platz.
+- **Erz liegt oben in der Schleife der Nordfront, Kohle unten in der Schleife der Südfront.** Für Mörser baust du Depots in beide Richtungen.
+- Dritter Stern bleibt „Höchstens 8 Türme“: 8 Türme im Kessel halten mit 18 ♥, dieselben 8 Türme in den Schleifen nur mit 3 ♥.
+- Eine laufende Partie im Eisenkessel beginnt neu (gleiche Schwierigkeit und Regeln), weil alte Gebäude jetzt auf den Pfaden stehen.
+
 ## v0.262.0 – 2026-12-08 · Ausgeschöpft: Man sieht den Tagebau
 - **Die Grube hat jetzt Stufen:** Jede Stufe des alten Tagebaus ist ein eigenes Band über die ganze Karte. Je tiefer die Stufe, desto dunkler. Unter jedem Absatz des Wegs liegt eine helle Kante mit einem Schatten darunter.
 - So liest du die Karte auf einen Blick: Die Gegner laufen oben am Rand jeder Stufe entlang und nehmen die Rampe hinab zur nächsten. Ganz unten liegt die Grubensohle.

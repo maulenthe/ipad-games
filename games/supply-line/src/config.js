@@ -12,7 +12,7 @@ import { longer } from './latewaves.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.262.0',
+  version: '0.263.0',
 };
 
 export const CONFIG = {
@@ -1691,38 +1691,41 @@ export const CONFIG = {
     // gate in the west (north and south). The HQ sits between them: the network grows in two directions.
     eisenkessel: {
       name: 'Eisenkessel',
-      blurb: 'Das Finale: 2 Fronten, 2 Tore, ein HQ in der Mitte. Dein Netz muss nach Norden und nach Süden wachsen.',
+      blurb: 'Das Finale: Die Fronten greifen wie eine Zange um dein HQ. Nordfront von oben, Südfront von unten, jede mit eigenem Tor.',
       idea: 'Neu: Zwei Fronten', // one line: the new idea of this map (end screen „Weiter“)
       cols: 40,
       rows: 26,
-      // Each front winds 3 times through its half. The inner lanes (rows 11 and 14) pass the HQ:
-      // a tower beside the HQ reaches both fronts.
-      path: [[40, 11], [8, 11], [8, 7], [32, 7], [32, 3], [-1, 3]],
-      fronts: [[[40, 14], [8, 14], [8, 18], [32, 18], [32, 22], [-1, 22]]],
+      // SL 1.1 Punkt 7 (08.12.): its own face – a pinwheel (was two mirrored snakes like Kohlental). The north front
+      // comes down from the top, the south front up from the bottom; they turn round the HQ (point symmetric) and leave
+      // through gates on opposite edges (west and east). Each front passes the HQ once (hub lanes row 11 east, row 14
+      // west): a tower on a corner of the HQ (18,12) or (21,13) reaches both. Two more corners reach both fronts at the
+      // sides (≈ (11,11) and (28,13)).
+      path: [[27, -1], [27, 6], [37, 6], [37, 11], [17, 11], [17, 2], [11, 2], [11, 9], [5, 9], [5, 3], [-1, 3]],
+      fronts: [[[12, 26], [12, 19], [2, 19], [2, 14], [22, 14], [22, 23], [28, 23], [28, 16], [34, 16], [34, 22], [40, 22]]],
       hq: { col: 19, row: 12 },
       gateNames: ['Nordtor', 'Südtor'], // gate signs at the screen edge (route 0 = north, front = south)
-      // QA 2026-12-01: the start view shows ore (row 5) and coal (row 20) and both inner fronts.
+      // The start view shows the HQ hub, ore (row 5) and coal (row 19).
       camera: { col: 20, row: 13, rows: [4, 21] },
       piers: [
-        { name: 'Nordfront', short: 'Nord', label: [37.5, 9.6] },
-        { name: 'Südfront', short: 'Süd', label: [37.5, 16.4] },
+        { name: 'Nordfront', short: 'Nord', label: [29.6, 1.2] },
+        { name: 'Südfront', short: 'Süd', label: [9.4, 24.6] },
       ],
       resources: {
-        forest: [[16, 12, 2, 2], [21, 15, 2, 2], [22, 9, 2, 2], [3, 9, 3, 3], [3, 15, 3, 3], [36, 12, 3, 2]],
-        ore: [[20, 5, 2, 2]], // behind the north front
-        coal: [[20, 19, 2, 2]], // behind the south front
-        oil: [[29, 9, 2, 1]],
-        copper: [[11, 16, 2, 1]],
+        forest: [[21, 8, 2, 2], [17, 16, 2, 2], [24, 3, 2, 2], [14, 21, 2, 2], [6, 11, 3, 2], [31, 13, 3, 2]],
+        ore: [[19, 5, 2, 2]], // inside the north blade, above the HQ
+        coal: [[19, 19, 2, 2]], // inside the south blade, below the HQ
+        oil: [[31, 8, 2, 1]],
+        copper: [[7, 16, 2, 1]],
       },
       where: {
         forest: 'neben dem HQ',
-        chainB: 'Erz liegt hinter der Nordfront, Kohle hinter der Südfront. Baue Depots in beide Richtungen.',
-        chainC: 'Die Ölquelle liegt im Norden rechts zwischen den Pfaden.',
-        chainD: 'Kupfer liegt im Süden links, Kohle hinter der Südfront.',
+        chainB: 'Erz liegt oben in der Schleife der Nordfront, Kohle unten in der Schleife der Südfront. Baue Depots in beide Richtungen.',
+        chainC: 'Die Ölquelle liegt rechts oben in der Schleife der Nordfront.',
+        chainD: 'Kupfer liegt links unten, Kohle in der Schleife der Südfront.',
       },
       wonTip: 'Der Eisenkessel hält. Beide Fronten stehen – Kapitel I ist gewonnen.',
       campaign: {
-        hp: 1.04, // SL-026 (was 0.85 → 0.9); CEO 05.12.: ranks + Verbund × 1.15. Säule 1, Leiter (06.12.): 1.03 → 1.04, finale of chapter I below map 4
+        hp: 1.1, // SL-026 (was 0.85 → 0.9); CEO 05.12.: ranks + Verbund. Own face 08.12. (pinwheel): 1.04 → 1.1 – the cauldron towers reach both fronts (BOTH_E 16 ♥)
         // Chain B last: its tip ("ore behind the north front, coal behind the south front") is the one shown.
         startTech: ['chainC', 'chainD', 'chainB'],
         waves: [
@@ -1731,9 +1734,9 @@ export const CONFIG = {
           { wave: 15, add: [['colossus', 2, 10, 20], ['leviathan', 1, 1, 34]] },
         ],
         tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve', ...SWITCHES], // Balance 2026-12-01: no 'masterwork' – the campaign stops at tier 2. Balance 2026-12-02: no 'storage'/'depot3' (the bots measured no gain)
-        // Third star: towers beside the HQ reach both fronts – place them well instead of building many.
-        // Balance 2026-12-01: 16 did not bind (BOTH_E builds 14). With 8 the usual plan breaks it; 8 well
-        // mixed towers (LEAN_E, both fronts, mortars kept) win with 18 lives, 8 without the right mix only with 4.
+        // Third star: towers in the cauldron beside the HQ reach both fronts – place them well instead of building many.
+        // Own face 08.12.: 8 towers in the cauldron (LEAN_E) win with 18 lives, the same 8 in the blades (one front each)
+        // only with 3; the usual plan (BOTH_E, 12 towers) breaks the limit.
         challenge: { kind: 'maxTowers', n: 8 },
         learn: [
           {
@@ -1742,7 +1745,7 @@ export const CONFIG = {
             title: 'Neu: Zwei Fronten', icon: 'crossbow',
             text: 'Gegner kommen auf 2 Pfaden. Jeder Pfad hat sein eigenes Tor. Die Wellenvorschau zählt die Gegner je Front.',
             tipHead: 'So geht’s:',
-            tip: 'Versorge beide Fronten. Baue Depots nach Norden und nach Süden, bevor die Tore weit weg vom HQ unter Druck geraten.',
+            tip: 'Beide Fronten laufen am HQ vorbei: oben die Nordfront, unten die Südfront. Ein Turm direkt neben dem HQ erreicht beide.',
           },
         ],
       },

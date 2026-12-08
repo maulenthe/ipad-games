@@ -341,12 +341,12 @@ export const EN = {
           learn: [
           { locked: 'Comes with your first depot.', title: 'New: River and bridges', text: 'Carriers cannot cross the water. Your network reaches the far bank only over a bridge.', tipHead: 'How to:', tip: 'Build a depot right at the bridge. Then build the next depot on the far bank.' },
         ] } },
-      eisenkessel: { idea: 'New: Two fronts', wonTip: 'Iron Cauldron holds. Both fronts stand – Chapter I is won.', name: 'Iron Cauldron', blurb: 'The finale: 2 fronts, 2 gates, one HQ in the middle. Your network must grow north and south.',
-        where: { forest: 'next to the HQ', chainB: 'Ore lies behind the north front, coal behind the south front. Build depots in both directions.', chainC: 'The oil well lies in the north, right between the paths.', chainD: 'Copper lies in the south on the left, coal behind the south front.' },
+      eisenkessel: { idea: 'New: Two fronts', wonTip: 'Iron Cauldron holds. Both fronts stand – Chapter I is won.', name: 'Iron Cauldron', blurb: 'The finale: the fronts close round your HQ like pincers. North front from above, south front from below, each with its own gate.',
+        where: { forest: 'next to the HQ', chainB: 'Ore lies up in the loop of the north front, coal down in the loop of the south front. Build depots in both directions.', chainC: 'The oil well lies top right in the loop of the north front.', chainD: 'Copper lies bottom left, coal in the loop of the south front.' },
         gateNames: ['North gate', 'South gate'],
         piers: [{ name: 'North front', short: 'North' }, { name: 'South front', short: 'South' }],
         campaign: { learn: [
-          { locked: 'Comes with your first crossbow.', title: 'New: Two fronts', text: 'Enemies come on 2 paths. Each path has its own gate. The wave preview counts the enemies per front.', tipHead: 'How to:', tip: 'Supply both fronts. Build depots to the north and to the south before the gates far from the HQ come under pressure.' },
+          { locked: 'Comes with your first crossbow.', title: 'New: Two fronts', text: 'Enemies come on 2 paths. Each path has its own gate. The wave preview counts the enemies per front.', tipHead: 'How to:', tip: 'Both fronts pass your HQ: the north front above, the south front below. A tower right next to the HQ reaches both.' },
         ] } },
     },
   },

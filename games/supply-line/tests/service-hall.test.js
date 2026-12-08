@@ -226,11 +226,12 @@ test('balance: the solid bot with 3 halls in Sparbetrieb wins wave 40 (Kohlental
 
 test('SL-036 balance: Eisenkessel – 2 halls in Sparbetrieb pay off (at least the lives of the same bot without halls)', () => {
   // Balance 2026-12-02: at 90 gold / 110 FP the halls came in wave 12 and the bot lost. Research „Wartung“ right after
-  // the lab, one hall per front after the second colliery, both in Sparbetrieb.
+  // the lab, one hall per front, both in Sparbetrieb.
   const opts = { mapId: 'eisenkessel', rules: 'campaign', spend: true };
   const base = playBot(BOTH_E, opts);
   const orders = BOTH_E.slice();
-  orders.splice(orders.findIndex((o) => o[0] === 'colliery' && o[1] === 21) + 1, 0, ['servicehall', 18, 10], ['servicehall', 19, 16]);
+  // Own face 08.12. (pinwheel): the halls come after the build list – earlier they take gold from the cauldron towers.
+  orders.push(['servicehall', 18, 10], ['servicehall', 21, 16]);
   orders.splice(orders.findIndex((o) => o[0] === 'lab') + 1, 0, ['research', 'service']);
   const s = playBot(orders, { ...opts, onWave: (st) => {
     for (const b of st.buildings) if (b.type === 'servicehall' && b.mode !== 'save') applyAction(st, { type: 'setService', id: b.id, mode: 'save' });

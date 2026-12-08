@@ -11,7 +11,8 @@ test('Eisenkessel start rows hold ore, coal and both inner lanes', () => {
   const m = CONFIG.maps.eisenkessel;
   const rows = m.camera.rows;
   for (const rect of [...m.resources.ore, ...m.resources.coal]) assert.ok(inRect(rect, rows), `rect ${rect}`);
-  assert.ok(rows[0] <= m.path[0][1] && m.fronts[0][0][1] <= rows[1], 'inner lanes of both fronts');
+  // Own face 08.12.: the inner lanes run right above (row hq − 1) and below (row hq + 2) the HQ.
+  assert.ok(rows[0] <= m.hq.row - 1 && m.hq.row + 2 <= rows[1], 'inner lanes of both fronts');
 });
 
 for (const [w, h, top, bar] of [[1180, 820, 56, 700], [1366, 1024, 56, 900]]) {
