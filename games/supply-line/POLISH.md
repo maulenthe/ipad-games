@@ -17,6 +17,10 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 - [ ] (QA, 2026-12-07) Prognose Frostsee W12 „9 von 17 ♥ bleiben“, tatsächlich 13 ♥ (v0.232.0, Bot-Stand `FLAK_F` bis W11, ohne Bau) – Abweichung 4 ♥ prüfen, sonst traut man der Zahl nicht.
 - [ ] (QA, 2026-12-07) Salzküste: Tipp „Kette B ist frei. Erz liegt südlich …“ steht in den Bauphasen vor W6, W8 und W9 wieder über der Karte (v0.232.0) – nach einmal Lesen oder nach einer Welle nicht mehr zeigen.
 - [ ] (CEO, 2026-12-07) Aufgeklappte Wellen-Vorschau deckt eigene Bauten am Tor (Salzküste W11, v0.231.1, 1180 × 820: Depot und Säurewerfer bei x 1030–1080, y 520–590) – Vorschau klappt beim ersten Tap auf die Karte ein, oder die Start-Ansicht hält den Bereich am Tor frei.
+- [ ] (QA, 2026-12-08) Kettenplan Rostfluss W2 (v0.248.0, 1180 × 820): Das Schild „♥ Tor“ liegt über dem Knopf „Kette bauen ✓“ (x 785–870, y 628) und schneidet „bauen ✓“ ab. Der Tipp wirkt noch – Tor-Schild weicht dem Bau-Hinweis aus (wie `dodge.js`).
+- [ ] (QA, 2026-12-08) Warnung unten links abgeschnitten: „⚠ 4× Armbrust leer – 2 Gegner a…“ (Kohlental W5, v0.248.0, Deutsch) – zweizeilig wie die kleine Vorschau oder kürzer („4× Armbrust leer · 2 Gegner durch“).
+- [ ] (QA, 2026-12-08) Kohlental bei Tag (v0.248.0): kleine graue Steinflecken ohne Symbol (z. B. Start-Ansicht x 555 y 310, x 345 y 492) sehen aus wie ein Vorkommen – Deko-Steine heller und flacher, Vorkommen immer mit Symbol.
+- [ ] (QA, 2026-12-08) Start-Ansicht Kohlental (v0.248.0, 1180 × 820): Kartenschild „I · KOHLENTAL“ steht halb unter dem unteren Bildrand (y 810–820, unter der Bauleiste) – Schild über die Bauleiste oder nur in der Ganz-Ansicht zeigen.
 
 ## Erledigt in der Ernte (06.12., v0.211.3)
 - [x] Vorschau, Flecken, Gesten (v0.231.1): Vorschau sagt überall „✓ hält“ bzw. „Munition reicht“ (`forecastLine`, `NO_STEP`, `livesCause`, `supplyLine`, Bilanz-Notiz); Kohlental-Flecken ≤ 1 Feld, Schwarz 0,03 (gemessen Zoom 1,5: ΔL* 0,9 statt ≈ 2); Bogen-Schnapp, Zündflamme und Flak-Rückstoß × `refZoom / zoom` (höchstens 2,5) unter Zoom 1,5 (`kickGain`, `kick-zoom.test.js`).
