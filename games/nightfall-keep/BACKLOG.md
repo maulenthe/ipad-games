@@ -21,6 +21,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 12. **NK-067 Erster Bau an die richtige Stelle** (QA 08.12.): Schild und Pfeil gibt es schon; prüfen, ob die Anleitung die Stelle zeigt.
 13. ~~**NK-073 Kronrat-Symbole (v0.57.1)**~~ – erledigt: SVG-Symbole in `council-icons.js` (Gold, dunkle Kontur, runder Grund).
 14. **NK-074 Palisaden-Vorschau in Mauerform** (QA 05.12.) mit dunklem Rand.
+15. **NK-075 Paare finden** (QA 08.12., 7/10): Trittsteine bei Startzoom deutlicher, beim Bauen grüne Punkte an Plätzen mit Paar-Bonus; Text „1 zusätzliche Truppe“ (Einzahl).
 
 ### Übergabenotiz (2026-12-08, v0.57.1)
 
