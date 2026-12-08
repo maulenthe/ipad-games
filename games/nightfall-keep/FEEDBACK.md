@@ -10,6 +10,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA-Spaß, 2026-12-08) **Hügel sind eine Wahl (v0.55.0) auf der Nachtzinne: Note 7/10.** Gespielt per Playwright (1180 × 820, Touch): Nachtzinne Tag 1, „Bauen“ → Bogenturm, dann Nacht 1. Keine Konsolenfehler. **Trägt:** Fünf gestrichelte Ringe mit „▲ +45 Reichweite“ zeigen sofort, wo der Turm weiter schießt. Die Felsrücken mit Schnee sehen wie Berge aus. **Trägt nicht:** Das Bau-Panel rechts deckt den Hügel oben rechts zur Hälfte ab, sein Schild ist abgeschnitten („+45 Reichwe…“). Auf diesem Hügel steht schon ein Turm, das Schild lädt trotzdem zum Bauen ein. **Idee:** Belegte Hügel ohne Schild zeigen; das Panel unten statt rechts öffnen, solange ein Turm gewählt ist, oder die Kamera so schieben, dass alle Hügel frei liegen.
+
 > **Feature-Entscheidungen des Gesellschafters (07.12., 23:15).** Volle Liste mit Kommentaren: `ENTSCHEIDUNGEN.md`. **Ja zur Probe NK 3.0:** „Graupass-Probe“, „Freier Bau“, „Gewachsenes Gelände“ und „Freie Mauern“ stehen alle auf **Ausbauen** – der Umbau der übrigen Karten ist freigegeben. **Alte Spielstände dürfen gelöscht werden („clean Start“):** Für NK 3.0 ist keine Migration alter Stände nötig; ein alter Stand startet sauber neu (Ausnahme von der Regel „Spielstände nicht brechen“, nur NK 3.0). In der Nacht 07./08.12. baut eine interaktive CEO-Session die Pakete A–C (Sperre beachten).
 
 - [ ] [SOFORT] (Gesellschafter über CEO, 2026-12-07 23:15) **Feature-Entscheidungen umsetzen** (Wortlaut in `ENTSCHEIDUNGEN.md`):
