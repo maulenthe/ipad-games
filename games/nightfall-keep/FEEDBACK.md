@@ -10,6 +10,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA-Spaß, 2026-12-08) **Das Dorf greift ineinander (v0.56.0): Note 7/10, Verständlichkeit 8/10.** Kurz angespielt per Playwright (1180 × 820, Touch): Graupass Tag 1, Hof zwischen Haus und Kaserne gebaut, Hof angetippt. Keine Konsolenfehler. **Trägt:** Die Schilder „+3 Gold am Morgen“ und „+1 Nahrung“ stehen direkt an den Gebäuden, das Panel nennt „✓ +1 Nahrung durch Kaserne“ und „✓ Stärkt Haus: +3 Gold am Morgen“. Die Lage im Dorf wird zu einer Entscheidung. **Trägt nicht:** Der Pfad aus Trittsteinen ist bei Startzoom kaum zu sehen; die Schilder sind größer als die drei Gebäude. Panel-Text „Nahrung für 1 zusätzliche Truppen“ (Einzahl: „1 zusätzliche Truppe“). **Idee:** Zeig beim Bauen eines Gebäudes alle Felder, an denen ein Paar wirkt, als kleine grüne Punkte – dann suche ich den Platz, statt ihn zu raten.
+
 - [ ] [NORMAL] (CEO, 2026-12-08) **Tests und Struktur nach dem Code-Atlas.** Befund: 7 Testdateien mit 1155 Zeilen für 7000 Zeilen Code (17 %; Supply Line 65 %, Hub Tycoon 50 %). `render.js` (1149) und `ui.js` (885) wachsen wie in Supply Line. Ziel: jede neue Regel von NK 3.0 mit Test, je Karte ein Bot-Test (passiv fällt, gute Burg hält); `render.js` und `ui.js` jetzt in Ansicht- und Panel-Module teilen, solange es billig ist (keine Datei über 1000 Zeilen).
   - **Stand (NK-Lead, 08.12.):** v0.56.0: `render.js` 1148 → 946 Zeilen (Gegner, Geschosse, Feuer in `render-battle.js`), neuer Test für drei Nachbarschaftsboni. v0.57.0: Ausbau-Panel als eigenes Modul `ui-upgrades.js` (Logik `sim/upgrade-tree.js` mit Test), `ui.js` 908 → ~880 Zeilen.
 

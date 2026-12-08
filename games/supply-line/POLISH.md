@@ -6,6 +6,9 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-08) Fenster zum Eisbruch (Eisgang W7, v0.257.0): Mit 60 Gold steht „Gold 60 – dir fehlen 140“ und direkt darunter „Welle 8: 28 Gegner – dann 0 Gold für Türme“. Das passt nicht zusammen – bei zu wenig Gold die Zeile „dann 0 Gold“ weglassen oder „erst ab 200 Gold“ zeigen.
+- [ ] (QA, 2026-12-08) Englisch Eisgang (v0.257.0): „Bridge way“, „Bridge way or give up ›“ und „Ore still left: 1 field outside – needs depots“ klingen holprig – „Bridge route“, „Rebuild the route or give up ›“, „1 ore field left outside your network“.
+
 - [ ] (QA, 2026-12-08) Endfenster Ausgeschöpft W21 (v0.255.0, Englisch, Herausforderung „Höchstens 4 Sägewerke“, 4/4 gebaut): Der Rat „Build +6 Sawmills, +1 Workshop (225 gold)“ kostet den Stern und sagt es nicht – Rat mit „★ weg“ kennzeichnen oder zuerst einen Rat ohne Sternverlust nennen (z. B. Depot-Ausbau, Kadenz).
 - [ ] (QA, 2026-12-08) Ausgeschöpft (v0.255.0, 1180 × 820): Das Schild „Welle N geschafft · ✓ N ohne Verlust ›“ oben links liegt auf dem Weg am Eingang (x 12–315, y 75–118), genau dort, wo die Gegner kommen – Schild weicht dem Pfad aus (wie `signfit.js`) oder rechts neben die Zielleiste.
 - [ ] (Art, 2026-12-08) Bergpass (v0.252.0): Das einzelne Berg-Symbol oben links ist plastisch mit Verlauf und Schneekappe, alles andere auf der Platte ist flach – flach in zwei Tönen zeichnen (Sonnen- und Schattenseite, Kontur wie Szenerie) oder weglassen. QA 08.12.: dasselbe Symbol steht oben rechts auf Ausgeschöpft (v0.255.0).

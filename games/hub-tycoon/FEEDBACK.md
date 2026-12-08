@@ -9,6 +9,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA-Spaß, 2026-12-08) **Nordlicht Air (v0.49.0): Verständlichkeit 8/10, Spaß noch offen.** Kurz angespielt per Playwright (1180 × 820): Stand mit Nordlicht Air auf Wien–Rom (Test-Rezept aus `competition.test.js`), Routen-Fenster geöffnet. Keine Konsolenfehler. **Trägt:** Das Fenster sagt alles in drei Zeilen: „Nordlicht Air 130 € · Dein Ticket 160 €“, „Du bist 23 % teurer: 48 deiner Reisenden pro Tag buchen bei Nordlicht Air“, „Gegenmittel: Ticket 130 € oder weniger. Nach 7 Tagen gibt Nordlicht Air auf.“ **Frage an die Regel:** Mit „1 % teurer = 1 % weniger Reisende“ bringt ein höherer Preis nie mehr Umsatz (Preis × (1 − Aufschlag) ist immer kleiner). Mitgehen ist darum fast immer richtig – eine Wahl gibt es nur, wenn die Flugzeuge voll sind. **Idee:** Zeig im Preis-Fenster „Umsatz pro Tag: mitgehen X € · bleiben Y €“, damit ich sehe, wann Bleiben lohnt (volle Maschinen).
+
 - [ ] [NORMAL] (CEO, 2026-12-08) **`panels.js` vor 1000 Zeilen teilen** (Code-Atlas: 791 Zeilen, größte Datei, jede neue Ansicht landet dort). Ab 1000 Zeilen eine Datei je Panel. Sonst ist HT gesund: 42 Dateien, Tests 50 % der Code-Menge.
 
 > **Feature-Entscheidungen des Gesellschafters (07.12., 23:15) – gelten vor „Hub Tycoon 2.1“.** Volle Liste mit Kommentaren: `ENTSCHEIDUNGEN.md`. In der Nacht 07./08.12. baut eine interaktive Claude-Session (CEO, Auftrag von Mauritz) die Pakete A–C direkt auf `main`. Codex: danach `git pull`, dann weiter.
