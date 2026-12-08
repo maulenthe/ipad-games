@@ -1,7 +1,8 @@
 import { CONFIG } from '../config.js';
 import { terrainBonus } from './terrain.js';
+import { inspectSite } from './placement.js';
 
-const { distance, bonuses } = CONFIG.synergies;
+const { distance, bonuses, dotStep } = CONFIG.synergies;
 const limit = distance * distance;
 const distanceSquared = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
 
@@ -71,4 +72,45 @@ export function linkedPairs(state) {
     if (partner) pairs.push([slot, partner]);
   }
   return pairs;
+}
+
+/** While a building waits for its spot: every standing partner it could pair with. Placed within
+ *  `distance` of `partner`, the new building gets (or gives) `rule`. Partners already paired with
+ *  another building of this type are left out: a second one would add nothing. */
+export function pairSpots(state, type, ignored = null) {
+  const spots = [];
+  const rule = bonuses[type];
+  for (const slot of state.slots) {
+    const building = slot.building;
+    if (slot.id === ignored || !building || building.ruined) continue;
+    if (rule?.neighbor === building.type) spots.push({ partner: slot, beneficiary: type, rule });
+    const support = bonuses[building.type];
+    if (support?.neighbor === type && !nearest(state, slot, type, ignored)) {
+      spots.push({ partner: slot, beneficiary: building.type, rule: support });
+    }
+  }
+  return spots;
+}
+
+/** Buildable points (on a coarse world grid) where the new building would pair with one of `spots`:
+ *  the green dots of the build preview, so the player looks for the place instead of guessing it. */
+export function pairDots(state, type, spots, ignored = null) {
+  const dots = [];
+  const seen = new Set();
+  for (const { partner } of spots) {
+    const x0 = Math.ceil((partner.x - distance) / dotStep); const x1 = Math.floor((partner.x + distance) / dotStep);
+    const y0 = Math.ceil((partner.y - distance) / dotStep); const y1 = Math.floor((partner.y + distance) / dotStep);
+    for (let gx = x0; gx <= x1; gx++) {
+      for (let gy = y0; gy <= y1; gy++) {
+        const point = { x: gx * dotStep, y: gy * dotStep };
+        const key = gx + ',' + gy;
+        if (seen.has(key) || distanceSquared(point, partner) > limit) continue;
+        seen.add(key);
+        const { site } = inspectSite(state, type, point.x, point.y, ignored);
+        // Road defences snap onto the road: only points on the road itself count.
+        if (site && Math.hypot(site.x - point.x, site.y - point.y) < dotStep / 2 && distanceSquared(site, partner) <= limit) dots.push(point);
+      }
+    }
+  }
+  return dots;
 }

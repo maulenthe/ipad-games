@@ -387,11 +387,11 @@ function linkStones(state) {
   stones = [];
   for (const [a, b] of linkedPairs(state)) {
     const len = Math.hypot(b.x - a.x, b.y - a.y);
-    const n = Math.floor((len - 56) / 17); // keep clear of both buildings
+    const n = Math.floor((len - 56) / 20); // keep clear of both buildings
     for (let i = 0; i < n; i++) {
-      const k = (28 + 17 * (i + 0.5)) / len;
+      const k = (28 + 20 * (i + 0.5)) / len;
       stones.push([a.x + (b.x - a.x) * k + (rnd(a.id * 7 + i, 5) - 0.5) * 5, a.y + (b.y - a.y) * k + (rnd(b.id * 3 + i, 6) - 0.5) * 5,
-        4.5 + rnd(i, a.id) * 2]);
+        6.5 + rnd(i, a.id) * 2.5]);
     }
   }
   return stones;
@@ -437,8 +437,11 @@ export function drawVillageGround(ctx, state, T, now, t, glow = null) {
   }
 
   for (const [x, y, r] of linkStones(state)) {
-    oval(ctx, x + 0.8, y + 1, r, r * 0.7, col('laneEdge', t, 0.9));
-    oval(ctx, x, y, r * 0.85, r * 0.6, col('lane', t, 1));
+    // Flat stones that read at start zoom: a soft shadow, a darker rim, a sunlit top.
+    oval(ctx, x + 1.5, y + 2.2, r * 1.05, r * 0.72, col('hillShade', t, 0.45));
+    oval(ctx, x, y, r, r * 0.7, col('laneEdge', t, 1));
+    oval(ctx, x - 0.6, y - 0.8, r * 0.8, r * 0.52, col('lane', t, 1));
+    oval(ctx, x - r * 0.3, y - r * 0.28, r * 0.3, r * 0.18, col('snow', t, 0.5));
   }
 
   for (const s of state.slots) {

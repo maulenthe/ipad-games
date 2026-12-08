@@ -8,7 +8,7 @@ import { morningIncome, morningIncomeSources } from '../src/sim/day.js';
 import { buildCostOf, buildingDef, farmSupport, rebuildCostOf, upgradeOptions } from '../src/sim/rules.js';
 import { terrainBonus as terrainBonusOf } from '../src/sim/terrain.js';
 import { compassOf, pointOnPath } from '../src/sim/map.js';
-import { placementLinks, synergyBonus } from '../src/sim/synergies.js';
+import { pairDots, pairSpots, placementLinks, synergyBonus } from '../src/sim/synergies.js';
 import { councilForecast } from '../src/sim/council-forecast.js';
 import { endlessPressure, planNight, waveDef, waveTotal } from '../src/sim/waves.js';
 import { intersection, planWallLine } from '../src/sim/wall-line.js';
@@ -405,6 +405,35 @@ test('the village interlocks: farm beside barracks feeds a troop, miners beside 
   assert.equal(synergyBonus(state, gate, 'armor'), 0);
   place(state, 'barracks', { x: 200, y: 80 });
   assert.equal(synergyBonus(state, gate, 'armor'), guard.amount);
+});
+
+test('pair spots: before placing, every partner that would pair shows up; a paired partner drops out', () => {
+  const state = village();
+  const camp = place(state, 'barracks', { x: -80, y: -150 });
+  const house = place(state, 'house', { x: 150, y: 120 });
+  assert.ok(camp && house);
+  const forFarm = pairSpots(state, 'farm');
+  // The farm gets food beside the barracks and gives the house its gold.
+  assert.deepEqual(forFarm.map(s => [s.partner.id, s.beneficiary]).sort(), [[camp.id, 'farm'], [house.id, 'house']].sort());
+  const farm = place(state, 'farm', { x: house.x + 60, y: house.y + 40 });
+  assert.ok(farm);
+  // The house has its farm now: a second farm brings it nothing.
+  assert.deepEqual(pairSpots(state, 'farm').map(s => s.partner.id), [camp.id]);
+  // Moving that very farm: the house counts as free again.
+  assert.ok(pairSpots(state, 'farm', farm.id).some(s => s.partner.id === house.id));
+  // A building without any pair rule gets no spots.
+  assert.deepEqual(pairSpots(state, 'castle'), []);
+  // Green dots: each one is free ground where the farm really pairs with the barracks.
+  const dots = pairDots(state, 'farm', pairSpots(state, 'farm'));
+  assert.ok(dots.length > 5, 'some ground beside the barracks is free');
+  for (const dot of dots) {
+    assert.ok(applyAction(structuredClone(state), { type: 'place', building: 'farm', ...dot }).ok);
+    assert.ok(placementLinks(state, 'farm', dot).some(l => l.partner.id === camp.id));
+  }
+  // A palisade's dots lie on roads (it snaps onto one), and only near a partner barracks.
+  for (const dot of pairDots(state, 'palisade', pairSpots(state, 'palisade'))) {
+    assert.ok(Math.hypot(dot.x - camp.x, dot.y - camp.y) <= CONFIG.synergies.distance + CONFIG.synergies.dotStep);
+  }
 });
 
 test('the keep falls -> defeat names the road; the last night survived -> victory with stars', () => {

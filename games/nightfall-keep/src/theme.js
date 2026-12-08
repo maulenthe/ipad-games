@@ -66,6 +66,9 @@ export const THEME = {
     forest: '#6f9a6a',
     grove: '#c8b6e2',
     troop: '#7f9cc4',
+    ghostRim: '#3b2f25', // dark rim of a wall preview
+    pair: '#4f9e57', // build preview: a pair bonus works here
+    pairRim: '#f4ffe6',
   },
   painted: {
     daylight: '#e2e6ae', moonlight: '#546784',

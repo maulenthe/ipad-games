@@ -299,6 +299,25 @@ export function createRenderer(canvas) {
     ctx.restore();
   }
 
+  /** Pair bonuses before placing: green dots on free ground where the new building pairs, a sign at each partner. */
+  function drawPairSpots(placement, z, now, sheetEdge) {
+    const { dots, spots } = placement;
+    if (!dots?.length || placement.wallLine) return;
+    const r = Math.max(4.5, 3 / z) * (1 + 0.12 * Math.sin(now * 3));
+    ctx.beginPath();
+    for (const { x, y } of dots) { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, TAU); }
+    ctx.fillStyle = A.pair; ctx.fill();
+    ctx.strokeStyle = A.pairRim; ctx.lineWidth = 2 / z; ctx.stroke();
+    const shown = placement.links ?? [];
+    ctx.font = `700 ${17 / z}px ${THEME.font}`;
+    for (const { partner, rule } of spots) {
+      if (partner.x > sheetEdge || shown.some(l => l.partner === partner)) continue;
+      const text = '● ' + synergyText(rule, true);
+      const half = ctx.measureText(text).width / 2 + 20 / z;
+      drawBadge(Math.min(partner.x, sheetEdge - half), partner.y - CONFIG.map.slotRadius * 2.2, text, z, THEME.ui.text, alpha(THEME.ui.panel, 0.92));
+    }
+  }
+
   /** The mage tower's sight: a slowly turning ring on the weakest road, with its numbers. */
   function drawWeakPoint(weak, now, z) {
     const { color, ink, radius } = THEME.weakPoint;
@@ -416,6 +435,23 @@ export function createRenderer(canvas) {
     ctx.beginPath(); ctx.arc(x, y, 11, 0, TAU); ctx.fill();
     ctx.fillStyle = windowColor();
     ctx.beginPath(); ctx.arc(x, y, 4, 0, TAU); ctx.fill();
+  }
+
+  /** Road-barrier preview: the seven stakes of a palisade across the road, with a dark rim. */
+  function drawWallGhost(x, y, ux, uy, z) {
+    const px = -uy; const py = ux; const half = 3 * 8 + 6;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = A.ghostRim; ctx.lineWidth = 16 + 6 / z;
+    ctx.beginPath(); ctx.moveTo(x - px * half, y - py * half); ctx.lineTo(x + px * half, y + py * half); ctx.stroke();
+    ctx.globalAlpha = 0.9;
+    ctx.lineWidth = 9;
+    for (let i = -3; i <= 3; i++) {
+      ctx.strokeStyle = i % 2 ? A.wood : A.woodDark;
+      const cx = x + px * i * 8; const cy = y + py * i * 8;
+      ctx.beginPath(); ctx.moveTo(cx - ux * 6, cy - uy * 6); ctx.lineTo(cx + ux * 6, cy + uy * 6); ctx.stroke();
+    }
+    ctx.restore();
   }
 
   function drawPalisade(s, flash, path) {
@@ -883,6 +919,7 @@ export function createRenderer(canvas) {
     drawVillageAir(ctx, state, now, blend, terrain);
     drawDetours(state, z);
     if (view.placement) drawHillChoices(state, terrain, view.placement, z, now, view.sheetEdge ?? Infinity);
+    if (view.placement) drawPairSpots(view.placement, z, now, view.sheetEdge ?? Infinity);
     const blocked = view.placement?.blocked;
     if (view.placement && (blocked || view.placement.preview) && !view.placement.wallLine
       && CONFIG.buildings[view.placement.type].slot !== 'wall') {
@@ -890,9 +927,15 @@ export function createRenderer(canvas) {
       drawFootprint(ctx, terrain, at.x, at.y, !blocked, z);
     }
     if (view.placement?.wallLine) {
+      // The planned wall in its real shape, half see-through, with a dark rim.
       const line = view.placement.wallLine;
-      ctx.beginPath(); ctx.moveTo(line.start.x, line.start.y); ctx.lineTo(line.end.x, line.end.y);
-      ctx.strokeStyle = A.select; ctx.lineWidth = 4 / z; ctx.stroke();
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = A.ghostRim; ctx.lineWidth = 22 + 6 / z;
+      ctx.beginPath(); ctx.moveTo(line.start.x, line.start.y - 6); ctx.lineTo(line.end.x, line.end.y - 6); ctx.stroke();
+      ctx.globalAlpha = 0.85;
+      drawWallLine(ctx, line, blend, glow);
+      ctx.restore();
     }
     for (const { pathId, detour } of view.placement?.detours ?? []) {
       if (detour && walkersAround(state, pathId, detour).length) strokeDetour(detour, alpha(A.preview, 0.9), z);
@@ -911,14 +954,8 @@ export function createRenderer(canvas) {
       ctx.fillStyle = alpha(A.select, 0.14);
       ctx.lineWidth = 3 / z;
       ctx.beginPath(); ctx.arc(x, y, radius, 0, TAU); ctx.fill(); ctx.stroke();
-      ctx.beginPath();
-      if (kind === 'wall') {
-        ctx.moveTo(x - uy * CONFIG.map.slotRadius, y + ux * CONFIG.map.slotRadius);
-        ctx.lineTo(x + uy * CONFIG.map.slotRadius, y - ux * CONFIG.map.slotRadius);
-      } else {
-        ctx.arc(x, y, CONFIG.map.slotRadius, 0, TAU);
-      }
-      ctx.stroke();
+      if (kind === 'wall') drawWallGhost(x, y, ux, uy, z);
+      else { ctx.beginPath(); ctx.arc(x, y, CONFIG.map.slotRadius, 0, TAU); ctx.stroke(); }
       drawLinks(x, y, links, z, type);
     } else if (sel && state.phase === 'day') {
       drawLinks(sel.x, sel.y, slotLinks(state, sel), z, sel.building?.type);

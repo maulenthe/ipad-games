@@ -17,7 +17,7 @@ import { applyCssTheme } from './theme.js';
 import { inspectSite } from './sim/placement.js';
 import { siteBonus, terrainOf } from './sim/terrain.js';
 import { planWallLine, wallEffect } from './sim/wall-line.js';
-import { placementLinks } from './sim/synergies.js';
+import { pairDots, pairSpots, placementLinks } from './sim/synergies.js';
 import { lessonFor, nightLabel, registerResult } from './sim/campaign.js';
 import { scoutNight, waveDef } from './sim/waves.js';
 import { weakPoint } from './sim/weak-point.js';
@@ -194,7 +194,8 @@ const ui = createUI(document.getElementById('ui'), {
   },
   onCloseScout() { scoutClosed = state.campaign + state.night; },
   onPickBuilding(type, slotId = null) {
-    placement = { type, slotId, preview: null };
+    const spots = pairSpots(state, type, slotId);
+    placement = { type, slotId, preview: null, spots, dots: pairDots(state, type, spots, slotId) };
     selectSlot(null);
     ui.openPlacement(state, placement);
   },

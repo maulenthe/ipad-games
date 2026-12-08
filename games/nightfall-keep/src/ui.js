@@ -456,7 +456,7 @@ export function createUI(root, handlers) {
       if (def.troopReach) parts.push(`Reichweite ${fmt(def.troopReach)}`);
       if (def.antiHeavy) parts.push(`${fmt(def.antiHeavy)}× Schaden gegen Reiter und Bosse`);
     }
-    if (def.food) parts.push(`Nahrung für ${def.food} zusätzliche Truppen`);
+    if (def.food) parts.push(`Nahrung für ${def.food} zusätzliche ${def.food === 1 ? 'Truppe' : 'Truppen'}`);
     if (def.heal) parts.push(`+${def.heal} Truppen-LP/s`);
     if (def.splash) parts.push(`Flächenradius ${def.splash}`);
     if (def.burn) parts.push(`Brand: ${def.burn} Schaden/s für ${def.burnTime} s`);
@@ -587,6 +587,7 @@ export function createUI(root, handlers) {
       ...(placement.blocked ? [el('p', { class: 'opt-blocked' }, '✕ ' + placement.blocked.reason)] : []),
       ...(preview ? detourLines(state, placement.detours) : []),
       ...(groundLine ? [groundLine] : []),
+      ...(placement.dots?.length && !links.length ? [el('p', { class: 'opt-stat ground-on' }, '● Grüne Punkte: Hier wirkt ein Paar-Bonus.')] : []),
       el('p', { class: 'opt-desc' }, def.desc),
       el('p', { class: 'opt-stat' }, statLine(state, type)),
       ...neighbourLines(type, synergy, links),

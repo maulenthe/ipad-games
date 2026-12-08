@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.57.1',
+  version: '0.58.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -27,6 +27,7 @@ export const CONFIG = {
   weakPoint: { seer: 'mage', roadReach: 600, keepGap: 60, samples: 24 },
   synergies: {
     distance: 132,
+    dotStep: 28, // build preview: green dots on this world grid where a pair bonus works
     bonuses: {
       house: { neighbor: 'farm', effect: 'income', amount: 3 },
       archer: { neighbor: 'palisade', effect: 'range', amount: 115 },

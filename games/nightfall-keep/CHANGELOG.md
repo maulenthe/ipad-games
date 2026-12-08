@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.58.0 · 2026-12-08 · Paare finden
+
+- Wählst du ein Gebäude zum Bauen, zeigen grüne Punkte alle freien Plätze, an denen es mit einem Nachbarn einen Paar-Bonus bekommt oder gibt. Du suchst den Platz, statt ihn zu raten.
+- Über jedem passenden Nachbarn steht, was das Paar bringt, zum Beispiel „● +1 Nahrung“ über der Kaserne, wenn du einen Hof baust.
+- Die Palisade zeigt ihre Vorschau jetzt als Reihe aus Pfählen mit dunklem Rand, nicht mehr als dünnen Strich. Auch ein gezogener Mauerzug erscheint in seiner echten Form.
+- Die Trittsteine zwischen zwei Partnern sind größer und haben Schatten. Du siehst sie schon beim Start-Zoom.
+- Der Hof sagt jetzt richtig „Nahrung für 1 zusätzliche Truppe“.
+
 ## v0.57.1 · 2026-12-08 · Kronrat mit eigenen Symbolen
 
 - Jeder der zwölf Beschlüsse im Kronrat hat jetzt ein eigenes Symbol im Bilderbuch-Stil: Münze, Wege, Hammer, Urkunde, Schwerter, Schild, Pfeile, Fahne, Segen, Quelle, Flamme und Stern.
