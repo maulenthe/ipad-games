@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.246.0 – 2026-12-08 · Bauen hat Wirkung
+- **Jeder Bau wird hingestellt:** Vier Messing-Ecken markieren den Bauplatz. Das Gebäude kommt von oben auf die Platte, sein Schatten bleibt am Boden. Beim Aufsetzen läuft ein Staubring nach außen.
+- **Das Netz schließt an:** Ein Lichtpunkt läuft vom Depot oder HQ zum neuen Gebäude, die Linie wächst hinter ihm.
+- **Ein Moment Leben:** Eine neue Fabrik zeigt ihre erste Rauchwolke. Ein neuer Turm blickt einmal zum nächsten Pfad.
+- **Ausbau mit Gewicht:** Beim Turm-Ausbau fällt ein Messing-Ring auf den Sockel. Danach Funken und ein Ring-Puls. In der Baupause dreht sich die Waffe einmal ganz.
+- **Abriss:** Das Gebäude hebt sich und verblasst, seine Verbindung verlischt zum Depot, dann folgt der Staubring.
+- Alles dauert höchstens 1,2 Sekunden und läuft auch bei Tempo 3× gleich lang.
+
 ## v0.245.0 – 2026-12-08 · Kettenplan mit einem Tipp
 - **Eine neue Waffe ohne Suchen:** Wählst du einen Turm, dessen Kette noch fehlt (zum Beispiel den Mörser), stehen die fehlenden Gebäude als blasse Geister mit Nummern auf der Karte: Mine, Zeche, Schmelze, Gießerei und die Depots bis zu den Feldern.
 - **Ein Tipp baut alles:** Im Bau-Hinweis steht „Kettenplan für Granaten · 6 Bauten · 270 Gold“ und der Knopf „Kette bauen ✓“. Danach setzt du nur noch den Turm. Fehlt Gold, sagt der Knopf, wie viel. Fehlt Forschung, nennt der Plan sie.

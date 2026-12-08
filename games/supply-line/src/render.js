@@ -14,7 +14,8 @@ import { drawWayLines } from './wayview.js';
 import { drawIceLinks } from './thawview.js';
 import { drawAirway } from './airview.js';
 import { noteBosses, drawBossGround, drawBossSteam } from './bossview.js';
-import { softPuff, noteFx, drawScorch, drawParticles, spawnRing, zigzag, drawFalls, airShadow, airLift } from './fxview.js';
+import { buildPose, drawCorners, drawDust, drawLink, drawUnlink, easeInOut } from './buildfx.js';
+import { softPuff, noteFx, drawScorch, drawParticles, zigzag, drawFalls, airShadow, airLift } from './fxview.js';
 // Drawing only – never mutates game state. Look & motion follow ART.md, colours come from theme.js.
 import { CONFIG } from './config.js';
 import { THEME, biomeOf, hexAlpha, tint } from './theme.js';
@@ -1866,6 +1867,8 @@ export function createRenderer(canvas) {
   const seenB = new Map(); // id -> { b, f }
   const depotFlares = new Map(); // ART I3: depot id -> view time a carrier last left or passed it
   const sinking = []; // { b, t0 } – demolished buildings sink and fade (at most 6)
+  const settling = []; // ART P1: { b, t0, dust } – buildings set down in the last 1.2 s (dust ring, link light)
+  const pathAim = new Map(); // ART P1.5: new tower id -> angle to the nearest path tile (one swing after it lands)
   let frameNo = 0;
   let lastNow = 0;
   let zoomNow = 1; // camera zoom of the current frame (screen-size marks)
@@ -2290,33 +2293,97 @@ export function createRenderer(canvas) {
     ctx.textBaseline = 'alphabetic';
   }
 
-  /** ART F4 „Abriss“: demolished buildings sink to 0.8 and fade out (a dust ring starts when they go). */
-  function drawSinking(T, now, time) {
+  /**
+   * ART P2 „Abriss“: a demolished piece lifts 0.25 tiles and fades, its link goes out from the piece back to the depot,
+   * then the dust ring of P1.3 (only above minZoom).
+   */
+  function drawSinking(state, T, now, time) {
     const D = A.fx.demolish;
+    const dust = A.build.dust;
     for (let i = sinking.length - 1; i >= 0; i--) {
       const k = sinking[i];
       const f = (now - k.t0) / D.life;
-      if (f >= 1 || f < 0) { sinking.splice(i, 1); continue; }
+      if (f < 0 || f >= 1 + dust.life / D.life) { sinking.splice(i, 1); continue; }
       const s = def(k.b.type).size * T;
       const x = k.b.col * T;
       const y = k.b.row * T;
-      const sc = 1 - (1 - D.scale) * f;
+      if (f >= 1) {
+        if (zoomNow >= A.build.minZoom) drawDust(ctx, x, y, s, T, (f - 1) * D.life / dust.life, smokeCol);
+        continue;
+      }
+      const home = k.home !== undefined ? state.buildings.find((h) => h.id === k.home) : null;
+      if (home) {
+        const a = centerOf(home);
+        drawUnlink(ctx, a.x * T, a.y * T, x + s / 2, y + s / 2, f, zoomNow);
+      }
       ctx.save();
       ctx.globalAlpha = 1 - f;
-      ctx.translate(x + s / 2, y + s);
-      ctx.scale(sc, sc);
-      ctx.translate(-(x + s / 2), -(y + s));
+      ctx.translate(0, -D.rise * T * easeOut(f));
       nodeNow = { on: false, glowA: 0, level: k.b.level ?? 1 }; // ART I3: a demolished depot goes dark
       drawBuildingShape(ctx, k.b.type, x, y, s, k.b, time, null);
       ctx.restore();
     }
   }
 
-  /** ART F4: steam-white dust ring around a building that appears or goes (diameter × building size). */
-  function dustRing(b, T, now) {
-    const s = def(b.type).size * T;
-    const B = A.fx.build;
-    spawnRing(b.col * T + s / 2, b.row * T + s / 2, s * B.ring[0] / 2, s * B.ring[1] / 2, B.life, THEME.fx.steam, B.alpha, Math.max(2, s * 0.05), now);
+  /**
+   * ART P1: note a building that was just set down – its dust ring (only the last `dustLast` of a quick row of builds)
+   * and, for a tower, the angle to the nearest path tile (it looks there once after it lands).
+   */
+  function noteSettle(state, b, now) {
+    const D = A.build.dust;
+    let quick = 0;
+    for (let i = settling.length - 1; i >= 0; i--) {
+      if (now - settling[i].t0 > D.dustGap) break;
+      quick++;
+      if (quick >= D.dustLast) settling[i].dust = false;
+    }
+    settling.push({ b, t0: now, dust: true });
+    if (!def(b.type).tower) return;
+    const map = getMap(state.mapId);
+    const c = centerOf(b);
+    const R = A.build.detail.path;
+    let best = Infinity;
+    for (let r = Math.floor(c.y - R); r <= c.y + R; r++) {
+      for (let col = Math.floor(c.x - R); col <= c.x + R; col++) {
+        if (col < 0 || r < 0 || col >= map.cols || r >= map.rows || map.terrainAt(col, r) !== TERRAIN.path) continue;
+        const dd = (col + 0.5 - c.x) ** 2 + (r + 0.5 - c.y) ** 2;
+        if (dd < best) { best = dd; pathAim.set(b.id, Math.atan2(r + 0.5 - c.y, col + 0.5 - c.x)); }
+      }
+    }
+  }
+
+  /** ART P1.3/P1.4: dust ring when a piece lands, light dot along the link from its home depot (over the buildings). */
+  function drawSettling(net, T, now) {
+    for (let i = settling.length - 1; i >= 0; i--) {
+      const k = settling[i];
+      const age = now - k.t0;
+      if (age >= A.build.total || age < 0 || !seenB.has(k.b.id)) {
+        settling.splice(i, 1);
+        if (age >= A.build.total) pathAim.delete(k.b.id);
+        continue;
+      }
+      const pose = buildPose(age);
+      const b = k.b;
+      const s = def(b.type).size * T;
+      if (pose.dust != null && k.dust && zoomNow >= A.build.minZoom) drawDust(ctx, b.col * T, b.row * T, s, T, pose.dust, smokeCol);
+      if (pose.link == null) continue;
+      const home = linkHome(net, b);
+      if (!home) continue;
+      const a = centerOf(home);
+      const c = centerOf(b);
+      drawLink(ctx, a.x * T, a.y * T, c.x * T, c.y * T, T, pose.link, Math.hypot(c.x - a.x, c.y - a.y), zoomNow);
+    }
+  }
+
+  /** The node a new building gets its goods from: its home depot, for a depot or HQ the first linked node. */
+  function linkHome(net, b) {
+    const id = net.homeOf.get(b.id);
+    if (id !== undefined && id !== b.id) return net.depotById.get(id) ?? null;
+    for (const l of net.links) {
+      if (l.a.id === b.id) return l.b;
+      if (l.b.id === b.id) return l.a;
+    }
+    return null;
   }
 
   /**
@@ -2372,7 +2439,7 @@ export function createRenderer(canvas) {
     badges.length = 0;
     waveNow = state.phase === 'wave';
     frameNo++;
-    drawSinking(T, now, time);
+    drawSinking(state, T, now, time);
     const net = getNetwork(state);
     noteFactoryStates(state, now); // ART K1: Vorrang switches, also of factories outside the view
     for (const b of state.buildings) {
@@ -2382,19 +2449,17 @@ export function createRenderer(canvas) {
       const y = b.row * T;
       let seen = seenB.get(b.id);
       if (!seen) { seen = { b, f: 0 }; seenB.set(b.id, seen); }
-      seen.b = b; seen.f = frameNo;
+      seen.b = b; seen.f = frameNo; seen.home = net.homeOf.get(b.id); // ART P2: the link goes out with a demolition
 
-      // Build animation: grow 0.85 -> 1 with a little steam cloud and a dust ring (ART F4).
-      if (!appeared.has(b.id)) { appeared.set(b.id, now); dustRing(b, T, now); }
+      // ART P1 „Aufsetzen“: a new piece comes down over its spot (buildfx.js); dust and link light after the loop.
+      if (!appeared.has(b.id)) { appeared.set(b.id, now); noteSettle(state, b, now); }
       const age = now - appeared.get(b.id);
-      let grow = age < A.buildGrow ? 0.85 + 0.15 * easeOut(age / A.buildGrow) : 1;
       const up = d.tower ? upgradeAnim(b, now) : null;
-      if (up) { // ART F4: the socket settles 0.92 -> 1 in 250 ms
-        const U = A.fx.upgrade;
-        const ua = up.p * A.upgradeSeconds;
-        grow = ua < U.grow ? U.from + (1 - U.from) * easeOut(ua / U.grow) : 1;
-      }
-      const aim = d.tower ? towerAim(b, dt, b.type === 'flak' ? flakAim(state, b) : b.aim) : null;
+      const pose = up ? null : buildPose(age);
+      const swing = pose?.detail != null && !waveNow ? pathAim.get(b.id) : undefined; // P1.5: one look at the path
+      let aim = d.tower ? towerAim(b, dt, swing ?? (b.type === 'flak' ? flakAim(state, b) : b.aim)) : null;
+      const spin = A.fx.upgrade.spin;
+      if (up && !waveNow && up.p * A.upgradeSeconds < spin) aim += TAU * easeInOut(up.p * A.upgradeSeconds / spin); // ART P2
       towerKick = d.tower ? kickOf(b, now, KICK_TIME[b.type] * kickSize) : 0;
       const ring = isRingNode(b.type);
       if (ring) {
@@ -2411,27 +2476,37 @@ export function createRenderer(canvas) {
         continue;
       }
       // SL-020: soft ground shadow (round for towers and ring nodes), the HQ also gets a warm glow.
-      ctx.globalAlpha = grow < 1 ? 0.4 : 1;
+      // ART P1.2: while a piece comes down its shadow stays on the ground, offset ×2 → ×1 and opacity ×0.5 → ×1.
+      ctx.globalAlpha = pose ? pose.shadowA : 1;
       ctx.fillStyle = THEME.shadow;
       ctx.beginPath();
+      let so; // shadow offset (× s) from the body
       if (ring) {
         const N = THEME.role.node;
-        ctx.arc(x + s * (0.5 + N.shadowOff), y + s * (0.5 + N.shadowOff), s * N.shadowR, 0, TAU);
-      } else if (d.tower) ctx.ellipse(x + s * 0.55, y + s * 0.6, s * 0.42, s * 0.38, 0, 0, TAU);
-      else if (rawKind(b.type)) { // ART I1: a flat plate casts a low shadow (0.04)
+        so = [N.shadowOff, N.shadowOff];
+        ctx.arc(x + s * (0.5 + N.shadowOff * (pose?.shadowOff ?? 1)), y + s * (0.5 + N.shadowOff * (pose?.shadowOff ?? 1)), s * N.shadowR, 0, TAU);
+      } else {
         const P = THEME.role.raw;
-        ctx.roundRect(x + s * ((1 - P.plate) / 2 + P.shadowOff), y + s * ((1 - P.plate) / 2 + P.shadowOff), s * P.plate, s * P.plate, s * P.radius);
+        so = d.tower ? [0.05, 0.1] : rawKind(b.type) ? [P.shadowOff, P.shadowOff] : [0.06, 0.1];
+        const ox = pose ? so[0] * (pose.shadowOff - 1) * s : 0;
+        const oy = pose ? so[1] * (pose.shadowOff - 1) * s : 0;
+        if (d.tower) ctx.ellipse(x + ox + s * 0.55, y + oy + s * 0.6, s * 0.42, s * 0.38, 0, 0, TAU);
+        else if (rawKind(b.type)) { // ART I1: a flat plate casts a low shadow (0.04)
+          ctx.roundRect(x + ox + s * ((1 - P.plate) / 2 + P.shadowOff), y + oy + s * ((1 - P.plate) / 2 + P.shadowOff), s * P.plate, s * P.plate, s * P.radius);
+        }
+        else ctx.roundRect(x + ox + s * 0.1, y + oy + s * 0.14, s * 0.92, s * 0.92, THEME.radius * 2);
       }
-      else ctx.roundRect(x + s * 0.1, y + s * 0.14, s * 0.92, s * 0.92, THEME.radius * 2);
       ctx.fill();
       ctx.globalAlpha = 1;
+      if (pose?.corners && zoomNow >= A.build.minZoom) drawCorners(ctx, x, y, s, T, pose.corners, zoomNow);
       if (b.type === 'hq') drawHqAura(state, b, x, y, s, T, now);
       if (d.tower && b.ups && Math.max(b.ups[0], b.ups[1]) >= 4) masterGlow(b, x + s / 2, y + s / 2, s);
-      if (grow !== 1) {
+      if (pose) {
+        if (pose.alpha <= 0) continue; // the corners mark the spot, the piece is still above the board
         ctx.save();
-        ctx.globalAlpha = up ? 1 : Math.min(1, 0.3 + age / A.buildGrow);
-        ctx.translate(x + s / 2, y + s);
-        ctx.scale(grow, grow);
+        ctx.globalAlpha = pose.alpha;
+        ctx.translate(x + s / 2, y + s + pose.dy * T);
+        ctx.scale(pose.scale, pose.scale);
         ctx.translate(-(x + s / 2), -(y + s));
         drawBuildingShape(ctx, b.type, x, y, s, b, time, aim);
         ctx.restore();
@@ -2443,10 +2518,9 @@ export function createRenderer(canvas) {
       if (d.tower) drawChainDot(ctx, x + s / 2, y + s / 2, s, CHAIN_OF_TOWER[b.type]); // ART I2: chain dot on the socket
       if (b.type === 'depot') drawDepotStore(ctx, b, x, y, s, zoomNow);
       if (up) upgradeBurst(x + s / 2, y + s / 2, s, up, T);
-      if (age < A.buildGrow * 3) {
-        const p = age / (A.buildGrow * 3);
-        puff(x + s * 0.3, y + s * (0.8 - p * 0.5), s * (0.12 + p * 0.12), 0.5 * (1 - p));
-        puff(x + s * 0.7, y + s * (0.85 - p * 0.45), s * (0.1 + p * 0.1), 0.4 * (1 - p));
+      if (pose?.detail != null && d.recipe && !d.tower) { // ART P1.5: the first smoke cloud of a new factory
+        const p = pose.detail;
+        puff(x + s * 0.65, y + s * (0.35 - p * 0.5), s * (0.1 + p * 0.12), 0.5 * (1 - p));
       }
 
       if (b.type === 'hq') {
@@ -2571,7 +2645,8 @@ export function createRenderer(canvas) {
         }
       }
     }
-    // ART F4 „Abriss“: a building gone since the last frame sinks and fades, with a dust ring.
+    drawSettling(net, T, now);
+    // ART P2 „Abriss“: a building gone since the last frame lifts and fades, then a dust ring (drawSinking).
     if (seenB.size > state.buildings.length) {
       for (const [id, k] of seenB) {
         if (k.f === frameNo) continue;
@@ -2579,8 +2654,7 @@ export function createRenderer(canvas) {
         depotFlares.delete(id);
         lastAmmo.delete(id);
         ammoLit.delete(id);
-        if (sinking.length < 6) sinking.push({ b: k.b, t0: now });
-        dustRing(k.b, T, now);
+        if (sinking.length < 6) sinking.push({ b: k.b, t0: now, home: k.home });
       }
     }
     drawPrioRide(ctx, T, now); // ART K1: the light dot of the last Vorrang switch
@@ -3059,10 +3133,27 @@ export function createRenderer(canvas) {
 
   function upgradeBurst(cx, cy, s, up, T) {
     const U = A.fx.upgrade;
-    const age = up.p * A.upgradeSeconds;
-    if (up.tier >= 4) { ctx.save(); masterBuy(cx, cy, s, age); ctx.restore(); }
     const rim = s * (up.tier >= 3 ? 0.45 : 0.42);
     ctx.save();
+    const t0 = up.p * A.upgradeSeconds;
+    if (t0 < U.drop) { // ART P2: the new socket part (a brass ring) drops onto the socket, ease-in
+      const k = t0 / U.drop;
+      ctx.globalAlpha = Math.min(1, k * 4);
+      ctx.strokeStyle = THEME.fx.gear;
+      ctx.lineWidth = Math.max(2, s * 0.07);
+      ctx.beginPath(); ctx.arc(cx, cy - U.fall * T * (1 - k * k), rim - s * 0.03, 0, TAU); ctx.stroke();
+      ctx.restore();
+      return;
+    }
+    const age = t0 - U.drop; // everything below starts when the part lands
+    if (up.tier >= 4) { ctx.save(); masterBuy(cx, cy, s, age); ctx.restore(); }
+    if (age < U.pulse.life) { // ART P2: brass ring pulse r 0.6 → 1.0 tiles
+      const f = age / U.pulse.life;
+      ctx.globalAlpha = U.pulse.alpha * (1 - f);
+      ctx.strokeStyle = THEME.fx.gear;
+      ctx.lineWidth = Math.max(2, s * 0.05);
+      ctx.beginPath(); ctx.arc(cx, cy, T * (U.pulse.r[0] + (U.pulse.r[1] - U.pulse.r[0]) * easeOut(f)), 0, TAU); ctx.stroke();
+    }
     if (age < U.flash) {
       ctx.globalAlpha = 1 - age / U.flash;
       ctx.strokeStyle = THEME.fx.spark;
@@ -3329,6 +3420,8 @@ export function createRenderer(canvas) {
       appeared.clear();
       seenB.clear();
       sinking.length = 0;
+      settling.length = 0;
+      pathAim.clear();
       lastAmmo.clear();
       ammoLit.clear();
       emptySince.clear();

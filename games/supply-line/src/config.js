@@ -12,7 +12,7 @@ import { longer } from './latewaves.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.245.0',
+  version: '0.246.0',
 };
 
 export const CONFIG = {
@@ -49,7 +49,16 @@ export const CONFIG = {
     // its phase per enemy). minKeyPx: below this drawing radius the key is left out (icons in lists, where the body is a dot).
     windup: { rim: 0.2, face: 0.8, eye: 0.3, eyeDy: -0.12, keyR: 0.3, keyDy: -1.1, keyW: 0.1, keyTurns: 0.45, minKeyPx: 7 },
     bootFadeMs: 400, // boot screen fade-out (index.html, 300 ms transition + margin)
-    buildGrow: 0.25, // building grows from 0.85 to 1
+    // ART P1 „Aufsetzen“ (Art 08.12., src/buildfx.js; tiles and real seconds, also at 3×): brass corners pull in to the
+    // footprint, the piece comes down over its shadow (ease-out-back, `back` 1.05 ≈ 4 % overshoot), a dust ring when it
+    // lands, a light dot runs the new link from the home depot, then one role detail (factory smoke, tower swing).
+    // Only the last `dustLast` builds within `dustGap` s get a dust ring; under minZoom only the drop and the link.
+    build: { total: 1.2, minZoom: 0.6,
+      corners: { pull: 0.12, hold: 0.5, fade: 0.15, out: 0.3, leg: 0.25, px: 2 },
+      drop: { from: 0.05, to: 0.4, fade: 0.08, dy: 0.35, scale: 1.1, back: 1.05 },
+      dust: { at: 0.4, life: 0.45, puffs: 8, r: 0.1, fly: 0.45, alpha: 0.3, dustLast: 3, dustGap: 0.3 },
+      link: { at: 0.45, speed: 8, max: 0.4, dot: 0.12, px: 2, fade: 0.3 },
+      detail: { at: 0.85, path: 6 } }, // path: tiles a new tower looks for the nearest path tile to swing to
     depotFlare: 2, // ART I3: a carrier leaves or passes a depot – its lamp glow stays brighter this long (s)
     upgradeSeconds: 1.1, // SL-026: "Stufe II" rises after a tower upgrade (flash, sparks, lamp: fx.upgrade)
     endlessToastSeconds: 4.5, // QA 2026-12-03: the endless toast with the record to beat (no other toast meanwhile)
@@ -141,9 +150,14 @@ export const CONFIG = {
       // for `life` s (fill alpha, rim alpha). A new jet within `merge` tiles of a puddle renews it; at most `max` puddles.
       acidPool: { at: 0.6, size: 0.8, life: 3, alpha: 0.15, rimAlpha: 0.3, merge: 0.6, max: 6 },
       blast: { splinters: 6, splinter: 0.06, fly: 0.35, life: 0.3, scorch: 0.5, scorchLife: 4, scorchAlpha: 0.15, ringAlpha: 0.5 },
-      build: { ring: [0.8, 1.3], life: 0.3, alpha: 0.25 }, // ring diameter × building size
-      demolish: { life: 0.2, scale: 0.8 },
-      upgrade: { from: 0.92, grow: 0.25, flash: 0.15, sparks: 4, spark: 0.2, sparkLife: 0.25, lamp: [0.5, 1.0], lampAlpha: [0.3, 0.1], lampLife: 0.4 },
+      // ART P2 Abriss: the piece lifts `rise` tiles and fades in `life` s, then the dust ring of P1.3; its link goes out
+      // from the piece back to the depot.
+      demolish: { life: 0.3, rise: 0.25 },
+      // ART P2 Ausbau: a brass socket ring appears `fall` tiles above the tower and drops onto it in `drop` s (ease-in);
+      // on landing a flash, 6 sparks and a brass ring pulse (`pulse` radius in tiles); the weapon spins once in `spin` s
+      // (build phase only). Lamp of stage III and the „Stufe II“ label as before.
+      upgrade: { fall: 0.3, drop: 0.22, flash: 0.15, sparks: 6, spark: 0.2, sparkLife: 0.25, lamp: [0.5, 1.0], lampAlpha: [0.3, 0.1], lampLife: 0.4,
+        pulse: { r: [0.6, 1.0], alpha: 0.4, life: 0.35 }, spin: 0.4 },
       ammoFlash: 0.12, // a delivery lights the tip of the ammo bar
       bolt: { len: 0.24, tail: 0.3, tailAlpha: 0.35, flight: 0.7 }, // flight: share of the shot time the bolt flies
       mortar: { ring: [0.2, 0.45], ringLife: 0.3, ringAlpha: 0.35, shell: 0.12, shadow: 0.1, shadowAlpha: 0.3, apexGrow: 0.2 },
