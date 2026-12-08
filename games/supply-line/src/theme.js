@@ -86,6 +86,10 @@ const BIOMES = {
 };
 
 // ART B3.1/B3.2 (winter details, drawn by winterview.js). Sizes in tiles, line widths in px at zoom 1.
+// QA-Spaß 08.12. (map 8 „Ausgeschöpft“): terraces of the open pit (slopeview.js drawTerraces). shade × step per
+// level (alpha, deeper = darker), a light lip at the upper edge of each step, a shadow band (tiles) just below it.
+const TERRACE = { shade: '#05070a', step: 0.11, lip: 'rgba(222,206,178,0.5)', lipW: 2.5, shadow: 'rgba(0,0,0,0.32)', shadowW: 0.16 };
+
 const WINTER_ART = {
   snow: '#dfe6ee',
   band: { color: '#8a96a3', alpha: 0.35, path: 0.1, wobble: 0.03 },
@@ -183,6 +187,7 @@ const WEATHER = {
 export const THEME = {
   biomes: BIOMES,
   winterArt: WINTER_ART,
+  terrace: TERRACE,
   weather: WEATHER,
   fieldArt: FIELD_ART,
   board: BOARD,

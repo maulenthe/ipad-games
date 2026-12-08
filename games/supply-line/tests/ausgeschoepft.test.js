@@ -156,3 +156,18 @@ test('Ausgeschöpft: passive loses, staying put loses, wandering wins on normal 
   // (the rule itself: jammer.test.js).
   assert.ok((main.stats.jammed ?? 0) >= 20, `jammers stop carriers of the wandering network (${main.stats.jammed})`);
 });
+
+// QA-Spaß 08.12. (6/10: „Ich sehe keinen Tagebau“): every tread of the path is the lip of a bench; the pit falls to the floor.
+test('Ausgeschöpft: the benches of the pit – one per tread, deeper to the bottom, the HQ in the valley', async () => {
+  const { terraceLevel } = await import('../src/slopeview.js');
+  const map = getMap('ausgeschoepft');
+  const treads = [];
+  for (let r = 0; r < map.rows; r++) {
+    let n = 0;
+    for (let c = 0; c < map.cols; c++) if (map.terrainAt(c, r) === TERRAIN.path) n++;
+    if (n > 2) treads.push(r);
+  }
+  assert.deepEqual(map.terraces, treads, 'one lip under each tread of the path');
+  assert.deepEqual([0, 2, 9, 22, 25].map((r) => terraceLevel(map, r)), [0, 1, 2, 4, 5]);
+  assert.equal(getMap('kohlental').terraces, null, 'only the pit has benches');
+});

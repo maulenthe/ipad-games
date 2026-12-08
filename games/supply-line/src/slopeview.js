@@ -27,6 +27,41 @@ export function drawSlopes(g, slopes, T) {
   g.restore();
 }
 
+/**
+ * QA-Spaß 08.12. (Ausgeschöpft 6/10: „Ich sehe keinen Tagebau“): the benches of an open pit. map.terraces are the rows
+ * of the path treads; the bench of a tile = treads above it (0 = the rim). The pit falls to the bottom: the enemies walk
+ * along the lip of a bench and take the ramp (the path down) to the next one.
+ */
+export function terraceLevel(map, r) {
+  let n = 0;
+  for (const row of map.terraces) if (r > row) n++;
+  return n;
+}
+
+/** Each bench a darker band, a light lip at its upper edge (just under the tread), a shadow band below the lip. */
+export function drawTerraces(g, map, T) {
+  if (!map.terraces) return;
+  const S = THEME.terrace;
+  const W = map.cols * T;
+  g.save();
+  g.fillStyle = S.shade;
+  for (let r = 0; r < map.rows; r++) {
+    const L = terraceLevel(map, r);
+    if (!L) continue;
+    g.globalAlpha = Math.min(1, L * S.step);
+    g.fillRect(0, r * T, W, T);
+  }
+  g.globalAlpha = 1;
+  for (const row of map.terraces) {
+    const y = (row + 1) * T;
+    g.fillStyle = S.shadow;
+    g.fillRect(0, y, W, S.shadowW * T);
+    g.fillStyle = S.lip;
+    g.fillRect(0, y - S.lipW / 2, W, S.lipW);
+  }
+  g.restore();
+}
+
 /** Fade for the transient lesson highlight; no saved state. */
 export function slopeFlashStrength(elapsed, duration = CONFIG.anim.slopeFlash.seconds) {
   return elapsed >= 0 && elapsed < duration ? 1 - elapsed / duration : 0;

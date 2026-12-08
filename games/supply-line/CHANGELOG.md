@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.262.0 – 2026-12-08 · Ausgeschöpft: Man sieht den Tagebau
+- **Die Grube hat jetzt Stufen:** Jede Stufe des alten Tagebaus ist ein eigenes Band über die ganze Karte. Je tiefer die Stufe, desto dunkler. Unter jedem Absatz des Wegs liegt eine helle Kante mit einem Schatten darunter.
+- So liest du die Karte auf einen Blick: Die Gegner laufen oben am Rand jeder Stufe entlang und nehmen die Rampe hinab zur nächsten. Ganz unten liegt die Grubensohle.
+- Das Spiel selbst ändert sich nicht: gleiche Wege, gleiche Felder, gleiche Balance.
+
 ## v0.261.0 – 2026-12-08 · Eisgang: Das Eis bricht sichtbar
 - **Du siehst auf der Karte, dass das Eis bricht:** Nach Welle 5 bekommt das Eis feine, lange Risse. Nach Welle 6 werden sie breit und dunkel, darunter sieht man das Wasser. Nach Welle 7 ist der Fluss offen.
 - So weißt du zwei Bauphasen vorher, welche Wege über das Eis verschwinden, und baust rechtzeitig zur Brücke.

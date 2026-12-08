@@ -1,4 +1,4 @@
-import { drawSlopes } from './slopeview.js';
+import { drawSlopes, drawTerraces } from './slopeview.js';
 import { drawShores, riverStroke } from './shoreview.js';
 import { drawTable, buildBoardLayer, drawPlate, plateText, BOARD_MARGIN } from './boardview.js';
 import { drawFieldFills, fieldSurface, forestLook, drawCanopy, drawGroundParts, clearingOf, clearingKey, stumpSpots, drawStumps } from './fieldart.js';
@@ -1597,6 +1597,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
     }
     drawStumps(g, spots, T);
   }
+  drawTerraces(g, map, T); // QA-Spaß 08.12.: map 8 „Ausgeschöpft“ – the steps of the open pit
   if (!winter) drawSlopes(g, map.slopes ?? [], T); // winter: the slope is a glacier (ART B6.4, winterview.js)
   drawScenery(g, map, T, hidden); // ART P3: model scenery on free ground (pieces under a building left out)
 

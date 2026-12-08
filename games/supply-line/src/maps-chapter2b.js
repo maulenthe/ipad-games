@@ -18,6 +18,8 @@ export const CHAPTER_2B = {
     rows: 26,
     path: [[-1, 1], [9, 1], [9, 6], [17, 6], [17, 11], [25, 11], [25, 16], [33, 16], [33, 22], [4, 22], [4, 26]],
     hq: { col: 11, row: 9 },
+    // QA-Spaß 08.12.: the benches of the pit (slopeview.js) – the rows of the path treads above.
+    terraces: [1, 6, 11, 16, 22],
     camera: { col: 15, row: 11 },
     // Units per tile of a field (reserves.js). A 2×2 forest holds 4 × deplete.forest wood.
     deplete: { forest: 40, ore: 45, coal: 45, oil: 60, copper: 45 },
