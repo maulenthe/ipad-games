@@ -5,9 +5,9 @@ Altes Leitbild „Industrie-Blaupause bei Nacht“ bleibt die Grundlage für HUD
 
 ## Art Bible 2.0 – „Lebendiges Netz“ (Art-Director, ab 2026-12-03)
 
-Stand 08.12., 13:37: **Hier stehen nur die gültigen Regeln (A, B) und die offenen Kapitel (L, M2, P, Q).** Die gebauten Kapitel stehen in `ART_ARCHIV.md` (Liste unten; Ziel ≤ 300 Zeilen, CSO 06.12.).
+Stand 08.12., 19:37: **Hier stehen nur die gültigen Regeln (A, B) und die offenen Kapitel (L, M2, P, Q, R).** Die gebauten Kapitel stehen in `ART_ARCHIV.md` (Liste unten; Ziel ≤ 300 Zeilen, CSO 06.12.).
 **Wetter und Biome „raus“ (Gesellschafter 07.12.) – Auslegung Art:** Raus ist das Wetter (`weatherview.js`, Schalter „Wetter“, B „Wetter“) und jede Biom-*Regel*. Die Biom-*Farben* (B-Tabelle ohne Zeile „Wetter“) bleiben als Kartenfarben: kein System, kein Schalter, aber sie tragen „Jede Karte ein eigenes Gesicht“ (SL 1.1, Punkt 7). Fällt „Wetter Aus“ weg, gilt in M2 nur noch die Zoom-Grenze.
-Nächster Lauf: Nach der Optik-Wahl (Abendbericht 08.12.): bei „Tag“ Prüfung Q auf Kohlental und Bergpass, A2/B auf Tag umschreiben; bei „heute“ Q nur als Kontrast-Regel für die Nacht übernehmen. Danach Kapitel R „Die Welle ist gehalten“ (sichtbarer Lohn am Wellenende) und Prüfung P1 (Video Kohlental Zoom 1,4).
+Nächster Lauf: Nach der Optik-Wahl (Abendbericht 08.12.): bei „Tag“ Prüfung Q auf Kohlental und Bergpass, A2/B auf Tag umschreiben; bei „heute“ Q nur als Kontrast-Regel für die Nacht übernehmen. Danach Prüfung P1 (Video Kohlental Zoom 1,4) und, bei „Tag“, die Kapitel-Titelbilder auf Tag prüfen (heute Dämmerung und Nacht – passen sie noch zur Platte?).
 Stimmungsreferenz: `assets/chapter-1-kohlerevier.png`, `chapter-2-kueste-gebirge.png`, `chapter-3-winterfront.png` (Kapitel-Titelbilder, 03.12.) – Licht nur am Netz, Dämmerung außerhalb. Die Karte bleibt flacher und ruhiger als diese Bilder; übernimm Licht und Farben, nicht die Detaildichte.
 Maße in Feldern (1 Feld = 48 Welt-px = `CONFIG.world.tile`), Linien in Welt-px. Alle Werte gehören in `THEME`/`CONFIG.anim`, nicht in den Code.
 
@@ -194,6 +194,27 @@ Befund v0.248.0 Kohlental W3 (1180 × 820, Bot `SOLID`, Tag gegen Nacht): Tag is
 
 **Prüfung Q:** `node tests/shot-day.mjs` je Biom (Kohlental, Salzküste, Bergpass, Frostsee; W3, gleicher Bau): Pixel-Test erweitert `day-plate.test.js` um alle Zeilen der Tabelle Q2. Bild: kein Fleck um das HQ (Boden 1 Feld neben dem HQ ≤ 3 % heller als Q3-Boden), außen heller als innen, keine graue Scheibe ohne Symbol. Ein Tester zeigt ohne Text auf „hier reicht mein Netz“ und „hier geht es bergab“.
 **Reihenfolge für den Lead:** Q1 + Q2 auf Kohlental (nur Werte in `theme.js`, kein System – vor dem Abendbericht, damit Mauritz die bessere Probe sieht) → bei „Tag“: Q3 je Biom, Kapitel I zuerst → Bergstriche. Bei „heute“: nur die Bergstriche (Nacht-Werte) und die Flieger-Kontur.
+
+### R. Die Welle ist gehalten: Schichtende auf der Platte (Art, 08.12., 19:37) – gilt bei Tag und bei Nacht
+Befund v0.261.0 (Kohlental W8 Tag, Gletscher W12 Nacht, 1180 × 820): Am Wellenende passiert auf der Karte nichts. Der letzte Gegner verschwindet, das Gold springt still nach oben, der Lohn steht nur im DOM (Bericht, Chip „Welle N geschafft ›“, Wellen-Knopf). Der wichtigste Moment jeder Runde – 25-mal je Partie – hat kein Bild. Mauritz (07.12.): „Das Aufbauen hat kaum Effekt“ gilt hier genauso für das Halten.
+**Leitsatz: „Die Schicht ist vorbei – das Netz meldet sich, das Land atmet auf.“** Zeit 0 = Welle als gehalten gewertet (letzter Gegner weg). Werte in `CONFIG.anim.held`. Echtzeit, auch bei Tempo 3×.
+
+**R1 Signal „gehalten“** (≤ 1,6 s):
+1. 0–0,3 s **Die Straße wird still:** Pfad-Pfeile @ 0,20 → 0,08 (bleiben so bis zum Start der nächsten Welle, dann in 0,3 s zurück). Rote Tor-Dreiecke bleiben (sie zeigen die nächste Welle).
+2. 0,2–1,2 s **Feierabend-Welle:** Vom HQ laufen Lichtpunkte `#ffd36b` Ø 0,12 Felder (wie P1.4) über **jede** Verbindung nach außen, 10 Felder/s; an Depots teilen sie sich. Weiter als 1,0 s Laufzeit: Tempo so erhöhen, dass alle bei 1,2 s ankommen. Jedes erreichte Stück: Kantenlicht 0,14 → 0,45 → 0,14 in 0,25 s (bei Tag: Ring `#ffd36b` @ 0,5, 1 px, r Fußabdruck + 0,1 Felder, 0,25 s). Türme: Lauf schwenkt in 0,3 s zurück in die Ruhe-Richtung (zum nächsten Pfad-Feld) – „Gewehr ab“.
+3. 0,6–1,0 s **Flagge am HQ** (heute in `render.js` am rechten Dachrand): steigt von ⅔ auf volle Höhe, weht 2-mal schneller, dann wieder ruhig. Bei Wellenstart sinkt sie in 0,4 s auf ⅔ (im Kampf hängt sie tiefer).
+4. 0,8–1,6 s **Gold kommt an:** Vom HQ fliegen k Münzen (k = min(6, ⌈Gold/10⌉)), Ø 10 px Bildschirm, `#d4a24c` mit Rand 1 px `#8a6a2c`, im Bogen (Scheitel 60 px über der Geraden) zum Gold-Zähler im HUD, 0,5 s je Münze, 60 ms versetzt. Der Zähler zählt beim Eintreffen der ersten Münze in 0,6 s hoch; daneben „+N“ in Patina `#7fbf9a`, 1,2 s. Lohn aus „Welle früh rufen“ fliegt als eigene Münze mit Ring `#7fbf9a`.
+- **Bericht und Chip** erscheinen erst nach Schritt 4 (1,6 s), nie über dem Moment. Ruft der Spieler die nächste Welle vor 1,6 s: R1 bricht ab, Zähler springt auf den Endwert, Pfeile zurück.
+
+**R2 Das Land atmet auf** (Fortschritt über die Partie, nutzt P3):
+- Nach jeder 3. gehaltenen Welle wird **eine** Szenerie-Gruppe „bewohnt“, Reihenfolge nach Abstand zum HQ (nah zuerst), auch außerhalb des Netzes: Fenster `#ffd36b` @ 0,6 (im Netz bleibt P3 bzw. Q1), dazu ein Beet aus 3 Linien `#6a8a4a` (Tag) / `#2b3f32` (Nacht), 0,4 Felder, vor dem Haus. Das Fenster geht im Moment R1.4 an (0,3 s Einblenden).
+- Wirkung: Nach 15 Wellen sieht die Platte anders aus als bei Welle 1 – der Spieler sieht, wie weit er die Front gehalten hat, ohne Zahl.
+- Verliert der Spieler Leben in einer Welle, wird in dieser Welle keine Gruppe bewohnt (kein Abzug, nur kein Zuwachs). Speichern: nur die Zahl `heldClean` im State (oder aus der Wellen-Historie gerechnet, dann kein `SAVE_VERSION`).
+- Im Endlos: alle 5 Wellen eine Gruppe, danach nichts mehr (höchstens 8, P3).
+
+- **Grenze R:** R1 ≤ 1,6 s, ≤ 6 Münzen, ≤ 1 Lichtpunkt je Verbindung, kein Kamerawackeln, kein Text auf der Karte (nur „+N“ am HUD). Zählt nicht ins Unruhe-Budget (Information, A Regel 4). Unter Zoom 0,6 nur Schritt 1, 3 und 4. R2 ist still (Cache neu einmal je Welle, kein Rauch).
+**Prüfung R:** Kohlental W3 (Bot `SOLID`, Tag und Nacht), Video 2 s ab Wellenende, 20 Bilder à 100 ms: in ≥ 12 Bildern ändert sich die Karte (heute 0). Ein Tester sagt ohne Lesen „Welle geschafft“. Hafenfestung W15 gegen W3: ≥ 4 bewohnte Gruppen. `perf-sl.mjs`: p95 im Wellenende-Bild steigt um höchstens 1 ms.
+**Reihenfolge für den Lead:** R1 (Schritt 2 und 4 zuerst: größter Gewinn) → R2. Nach der Optik-Wahl, vor oder mit Q3.
 
 ## Palette (`src/theme.js`)
 

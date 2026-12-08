@@ -6,6 +6,7 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (Art, 2026-12-08) Gletscher (v0.260.0, Zoom 0,6, Nacht): Die Eiszunge hat gerade, waagrechte Streifen über die ganze Breite und liest sich wie ein Vorhang oder ein Dach, nicht wie fließendes Eis – Fließbänder als flache Bögen (nach unten gewölbt, zur Spitze enger, wie ART B6 im Archiv), Schuttrand 0,2 Felder an beiden Seiten.
 - [ ] (QA, 2026-12-08) Fenster zum Eisbruch (Eisgang W7, v0.257.0): Mit 60 Gold steht „Gold 60 – dir fehlen 140“ und direkt darunter „Welle 8: 28 Gegner – dann 0 Gold für Türme“. Das passt nicht zusammen – bei zu wenig Gold die Zeile „dann 0 Gold“ weglassen oder „erst ab 200 Gold“ zeigen.
 - [ ] (QA, 2026-12-08) Englisch Eisgang (v0.257.0): „Bridge way“, „Bridge way or give up ›“ und „Ore still left: 1 field outside – needs depots“ klingen holprig – „Bridge route“, „Rebuild the route or give up ›“, „1 ore field left outside your network“.
 
