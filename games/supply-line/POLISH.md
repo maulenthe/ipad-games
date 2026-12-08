@@ -6,6 +6,9 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-09) Polarnacht Start (v0.266.1, 1180 × 820): Die Tipp-Karte „Baue ein Sägewerk auf Wald … neben dem HQ und neben dem Vorposten“ (x 360–820, y 573–653) deckt genau den Vorposten und seinen Wald – Karte nach oben schieben oder den genannten Ort frei lassen.
+- [ ] (QA, 2026-12-09) Polarnacht (Zoom 0,6): Das Pfad-Schild „Ostfront“/„East front“ unten (x ≈ 790–840, y ≈ 660) stößt an den Reiter „Netz“, „Westfront“ oben (y ≈ 110) liegt unter dem Wellen-Banner „Welle 19 Läufer · …“ – Schilder aus dem Rand der HUD-Leisten rücken.
+- [ ] (QA, 2026-12-09) Front-Schild am Geist (v0.266.0, Polarnacht, Zoom 0,6): „Trifft West + Ost“ ist sehr klein und liegt unter den Nummern ①②⑤ des Kettenplans und dem Knopf „Bauen“ – Mindestgröße unabhängig vom Zoom, Nummern nicht auf das Schild.
 - [ ] (QA, 2026-12-08) Eisenkessel Start (v0.263.0, 1180 × 820): Die Tipp-Karte oben rechts (x 705–1165, y 72–152) liegt auf dem Eingang der Nordfront (x ≈ 770). Den Eingang der Südfront (x ≈ 410) decken das Schild „Südfront“ und die Bau-Reiter. Beim Start sehe ich keinen der zwei Eingänge – Tipp-Karte links oben oder Startkamera so, dass beide Eingänge frei sind.
 - [ ] (QA, 2026-12-08) Eisenkessel W8 (v0.263.0, Armbrust gewählt): Die Zeile „Bolzen zu wenig → +3 Sägewerke +1 Werkstatt 135 Gold“ liegt auf dem Pfad-Schild „Südfront“ unten links; man liest nur „Südfron“ – Schild über die Zeile setzen oder Zeile rechts davon.
 
