@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.50.1',
+  version: '0.51.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -265,15 +265,16 @@ export const CONFIG = {
     pointsPerNight: 1,
     pointsPerBoss: 3,
     branches: [
-      { name: 'Wirtschaft', nodes: ['tax', 'trade', 'treasury', 'charter'] },
+      { name: 'Wirtschaft', nodes: ['tax', 'trade', 'builders', 'charter'] },
       { name: 'Militär', nodes: ['armory', 'guard', 'volleys', 'drill'] },
       { name: 'Magie', nodes: ['blessing', 'spring', 'embers', 'reservoir'] },
     ],
     nodes: {
       tax: { name: 'Steuern', cost: 1, gold: 12, desc: 'Die Burg bringt am Morgen 12 Gold mehr.' },
       trade: { name: 'Handelsrouten', cost: 2, requires: 'tax', gold: 2, desc: 'Jedes Haus bringt am Morgen 2 Gold mehr.' },
-      treasury: { name: 'Schatzkammer', cost: 3, requires: 'trade', gold: 18, desc: 'Die Burg bringt am Morgen weitere 18 Gold.' },
-      charter: { name: 'Handelsrecht', cost: 8, requires: 'treasury', gold: 3, desc: 'Jedes Haus bringt am Morgen weitere 3 Gold.' },
+      builders: { name: 'Bauhütte', cost: 3, requires: 'trade', rebuildFactor: 0.25,
+        desc: 'Ruinen kosten nur ein Viertel. Am Morgen baut die Bauhütte sie von selbst wieder auf, solange das Gold reicht.' },
+      charter: { name: 'Handelsrecht', cost: 8, requires: 'builders', gold: 3, desc: 'Jedes Haus bringt am Morgen weitere 3 Gold.' },
       armory: { name: 'Waffenkammer', cost: 1, factor: 0.7, damage: 4, desc: 'Der Ausbau auf Stufe 3 kostet bei allen Gebäuden 30 % weniger.' },
       guard: { name: 'Kronwache', cost: 2, requires: 'armory', hp: 105, damage: 14, desc: 'Jede intakte Kaserne stellt eine starke Kronwache.' },
       volleys: { name: 'Salven', cost: 3, requires: 'guard', damage: 6, desc: 'Burgpfeile verursachen weitere 6 Schaden.' },

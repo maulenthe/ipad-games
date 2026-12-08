@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.51.0 · 2026-12-08 · Die Bauhütte baut Ruinen wieder auf
+
+- Neu im Kronrat (Wirtschaft): die **Bauhütte**. Sie ersetzt die Schatzkammer. Hattest du die Schatzkammer, hast du jetzt die Bauhütte.
+- Mit der Bauhütte kostet eine Ruine nur ein Viertel vom Baupreis statt der Hälfte. Der Kronrat zeigt es vorher: „Preis einer Ruine 50 → 25 % vom Bau“.
+- Am Morgen baut die Bauhütte alle Ruinen von selbst wieder auf, solange das Gold reicht. Du musst nicht mehr jede Ruine einzeln antippen.
+- Die Morgenbilanz sagt, was die Bauhütte gemacht hat: „🔨 Die Bauhütte hat 2 Ruinen wieder aufgebaut · 14 Gold.“
+
 ## v0.50.1 · 2026-12-08 · Die Lernkarte macht Platz
 
 - Die Lernkarte in Kronland klappt nach dem ersten Bau aus ihr auf eine Zeile ein („Neu: 3 Gebäude ›“). Die Schilder an den Straßen sind wieder frei. Ein Tipp öffnet sie wieder.

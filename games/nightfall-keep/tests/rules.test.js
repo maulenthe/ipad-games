@@ -563,3 +563,30 @@ test('compass words name the side of the village seen from the keep', () => {
   assert.equal(compassOf(100, 0), 'Osten');
   assert.equal(compassOf(-70, 70), 'Südwesten');
 });
+
+test('Bauhütte: ruins cost a quarter and rise again at dawn while the gold lasts', () => {
+  const state = village();
+  const house = place(state, 'house', { x: -60, y: -120 });
+  const tower = place(state, 'archer', { x: 60, y: -120 });
+  const full = rebuildCostOf(state, 'archer');
+  state.council.decrees = { tax: true, trade: true, builders: true };
+  assert.equal(rebuildCostOf(state, 'archer'), Math.ceil(CONFIG.buildings.archer.cost * CONFIG.council.nodes.builders.rebuildFactor));
+  assert.ok(rebuildCostOf(state, 'archer') < full);
+  assert.deepEqual(councilForecast({ ...state, council: { ...state.council, decrees: {} } }, 'builders')[0],
+    { label: 'Preis einer Ruine', before: 50, after: 25, unit: '% vom Bau' });
+  state.wave.queue = [];
+  house.building.ruined = true;
+  tower.building.ruined = true;
+  runNight(state);
+  assert.equal(house.building.ruined, false);
+  assert.equal(tower.building.ruined, false);
+  assert.equal(tower.building.hp, tower.building.maxHp);
+  assert.deepEqual(state.report.rebuilt, { count: 2, gold: rebuildCostOf(state, 'house') + rebuildCostOf(state, 'archer') });
+  assert.equal(state.report.ruins, 0);
+  // Without the Bauhütte a ruin waits for the player.
+  tower.building.ruined = true;
+  state.council.decrees = {};
+  runNight(state);
+  assert.equal(tower.building.ruined, true);
+  assert.equal(state.report.rebuilt, undefined);
+});

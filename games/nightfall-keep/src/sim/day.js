@@ -4,7 +4,7 @@ import { campaignGoalMet, lastNight, victoryResult } from './campaign.js';
 import { synergyBonus } from './synergies.js';
 import { openNightReport, recordNightReport } from './night-report.js';
 import { planNight } from './waves.js';
-import { castleMaxHp, maxHpOf, buildingDef } from './rules.js';
+import { castleMaxHp, maxHpOf, buildingDef, rebuildCostOf } from './rules.js';
 import { troopsMorning, assignPosts } from './troops.js';
 import { councilGoldPerHouse, hasDecree } from './council.js';
 
@@ -20,12 +20,27 @@ export function morningIncomeSources(state) {
   }
   const nodes = CONFIG.council.nodes;
   if (hasDecree(state, 'tax')) sources.council += nodes.tax.gold;
-  if (hasDecree(state, 'treasury')) sources.council += nodes.treasury.gold;
   return sources;
 }
 
 export function morningIncome(state) {
   return Object.values(morningIncomeSources(state)).reduce((sum, amount) => sum + amount, 0);
+}
+
+/** Bauhütte: ruins rise again at dawn while the gold lasts, in build order. */
+function rebuildRuins(state) {
+  if (!hasDecree(state, 'builders')) return;
+  const done = state.report.rebuilt = { count: 0, gold: 0 };
+  for (const { building } of state.slots) {
+    if (!building?.ruined) continue;
+    const cost = rebuildCostOf(state, building.type, building.level, building.path);
+    if (state.gold < cost) continue;
+    state.gold -= cost;
+    building.ruined = false;
+    done.count++;
+    done.gold += cost;
+  }
+  state.report.ruins -= done.count;
 }
 
 export function startNight(state) {
@@ -55,6 +70,11 @@ export function morning(state) {
   if (ended && !won) state.result = { objectiveMissed: true };
   recordNightReport(state, ended ? null : morningIncomeSources(state));
   const { income } = state.report;
+  if (!ended) {
+    state.gold += income;
+    state.stats.goldEarned += income;
+    rebuildRuins(state);
+  }
   for (const s of state.slots) {
     const b = s.building;
     if (!b) continue;
@@ -74,8 +94,6 @@ export function morning(state) {
     state.phase = won ? 'won' : 'lost';
     return;
   }
-  state.gold += income;
-  state.stats.goldEarned += income;
   state.night = survived + 1;
   state.phase = 'day';
   state.wave = planNight(state, state.night);

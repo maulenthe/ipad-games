@@ -14,11 +14,11 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 5. ~~**NK-063 Mauerstufen (v0.45.0)**~~ – erledigt. Ausbau und Umrüsten gelten für den ganzen Mauerzug; Steinmauer mit Zinnen, Wehrmauer mit Ecktürmen.
 6. ~~**NK-065 Niederlage mit Rat und „Nochmal“ (v0.46.0)**~~ – erledigt (`defeatAdvice` in `campaign.js`).
 7. ~~**NK-068a Kundschafter (v0.47.0)**~~ – erledigt: neue Gegnerart mit Antwort-Gebäude (Feuerfalle, Wachtor), Hügel, Schilf, Laternen.
-8. ~~**NK-068b Schwächste Stelle über den Magierturm (v0.48.0)**~~ – erledigt. Offen daraus: Wiederaufbau-Fähigkeit im Kronrat (Auftrag F).
+8. ~~**NK-068b Schwächste Stelle über den Magierturm (v0.48.0)**~~, ~~**NK-070 Bauhütte (v0.51.0)**~~ – erledigt.
 9. **NK-069 Kampagne G:** ~~Weg mit sechs Karten, Steinkrone Herbst, Weidenfurt, Nebelmoor, Frostmark (v0.49.0)~~ – erledigt. ~~NK-069b Kronland als Lernkarte (v0.50.0)~~ – erledigt. Offen: **NK-069c** Karten 7–10 (z. B. Klippe, Bergfestung als Finale).
 10. **NK-067 Erster Bau an die richtige Stelle** (QA 08.12.): Schild und Pfeil gibt es schon; prüfen, ob die Anleitung die Stelle zeigt.
 
-### Übergabenotiz (2026-12-08, v0.50.1)
+### Übergabenotiz (2026-12-08, v0.51.0)
 
 - 3.0-Modell überall: Gebäude über `place`, Mauerzug über `buildWallLine`; Karte = `CONFIG.campaigns.<id>` mit `terrain`, `start`, `story`, optional `waves` und `nights`.
 - **Kampagnen-Weg (v0.49.0):** `CONFIG.campaignOrder`; Freischaltung in `campaignUnlocked` (`tutorial.js`); Menü `openCampaigns` mit `mapThumb` (`menu-art.js`); Sieg-Fenster „Weiter · nächste Karte“.
@@ -27,7 +27,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 - Bot-Test: neue Karten mit `villageBot` (leicht und normal gewinnt, passiv fällt bis Nacht 2). Hart: Weidenfurt und Nebelmoor fallen mit dem Bot.
 - Kundschafter `scoutNight` (`waves.js`), schwächste Stelle `weakPoint` (`sim/weak-point.js`), Umweg `sim/detour.js`.
 - Debug: `__smoke()` beendet die Anleitung, dann `__game.start('<karte>')`.
-- Spielstand v22, unverändert. Offen: Gebäude sperren keinen Umweg; Wiederaufbau-Fähigkeit (Auftrag F).
+- Spielstand v23 (Schatzkammer → Bauhütte `builders`; `rebuildRuins` in `day.js`, `rebuildFactor` in `rules.js`). Offen: Gebäude sperren keinen Umweg; NK-069c Karten 7–10.
 
 ## Frühere Prüfpunkte
 
@@ -52,6 +52,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- NK-070 Bauhütte im Kronrat: Wiederaufbau zum Viertelpreis, automatisch am Morgen (Auftrag F) – v0.51.0
 - QA 08.12.: Lernkarte klappt ein, Himmelsrichtung im Niederlage-Tipp, Kampagnen-Listentext – v0.50.1
 - NK-061 Gegner gehen um Mauern herum, Umweg in Vorschau und Bilanz – v0.44.0
 - NK-060 Probe 3.0 Graupass: Gelände, freier Bau, wachsendes Dorf – v0.40.0

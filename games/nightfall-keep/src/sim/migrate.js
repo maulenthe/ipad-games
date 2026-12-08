@@ -12,6 +12,11 @@ export const FIRST_VERSION = 21;
 const STEPS = {
   // v22: every road defence knows the way around it.
   21: (s) => ({ ...s, paths: buildPaths(CONFIG.campaigns[s.campaign].terrain, s.slots) }),
+  // v23: the Schatzkammer became the Bauhütte; a bought Schatzkammer turns into the Bauhütte.
+  22: (s) => {
+    const { treasury, ...decrees } = s.council.decrees;
+    return { ...s, council: { ...s.council, decrees: treasury ? { ...decrees, builders: true } : decrees } };
+  },
 };
 
 export function migrate(data) {

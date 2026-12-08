@@ -15,7 +15,7 @@ import { buildCostOf, rebuildCostOf, refitCostOf, maxHpOf, buildingDef, upgradeO
 import { lineMates, lineReason } from './sim/wall-line.js';
 
 const councilIcons = {
-  tax: '🪙', trade: '↔', treasury: '♜', charter: '📜',
+  tax: '🪙', trade: '↔', builders: '🔨', charter: '📜',
   armory: '⚔', guard: '🛡', volleys: '➶', drill: '⚑',
   blessing: '✚', spring: '◈', embers: '♨', reservoir: '✦',
 };
@@ -395,6 +395,8 @@ export function createUI(root, handlers) {
       ...(rows.length ? [el('dl', { class: 'night-report' },
         ...rows.flatMap(([label, value]) => [el('dt', {}, label), el('dd', {}, fmt(value))]))] : []),
       reportDamage(report),
+      ...(report.rebuilt?.count ? [el('p', { class: 'report-safe' }, '🔨 Die Bauhütte hat ' + (report.rebuilt.count === 1 ? 'eine Ruine' : fmt(report.rebuilt.count) + ' Ruinen')
+        + ' wieder aufgebaut · ' + fmt(report.rebuilt.gold) + ' Gold.')] : []),
       ...(report.trapsPrepared && !report.trapTriggers ? [el('p', { class: 'muted' }, 'Keine Feuerfalle ausgelöst.')] : []),
       ...(report.walkedAround ? [el('p', { class: 'muted' },
         '↷ Gegner fanden einen Weg um deine Mauern. Ziehe sie länger oder bis an Wald, Felsen oder Bach.')] : []),
@@ -427,7 +429,7 @@ export function createUI(root, handlers) {
               ...(locked ? [el('span', { class: 'council-lock', 'aria-hidden': 'true' }, '🔒')] : [])),
             el('dl', { class: 'council-effects' }, ...effects.map(({ label, before, after, unit }) =>
               el('div', {}, el('dt', {}, label), el('dd', {}, `${bought ? '' : fmt(before) + ' → '}${fmt(after)}${unit ? ' ' + unit : ''}`)))),
-            ...(['blessing', 'guard', 'armory'].includes(id) ? [el('p', {}, desc)] : []),
+            ...(['blessing', 'guard', 'armory', 'builders'].includes(id) ? [el('p', {}, desc)] : []),
             action);
         })));
     openModal(

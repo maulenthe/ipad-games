@@ -262,3 +262,12 @@ test('Kronland is the learning map: each lesson opens its buildings on the day b
     for (const type of Object.keys(CONFIG.buildings)) assert.equal(buildingNight(createState(1, 'normal', id), type), 1, id);
   }
 });
+
+test('save v22 -> v23: a bought Schatzkammer becomes the Bauhütte', () => {
+  const state = createState(4, 'normal', 'graupass');
+  const old = JSON.parse(serialize(state));
+  old.saveVersion = 22;
+  old.council.decrees = { tax: true, trade: true, treasury: true };
+  const loaded = deserialize(JSON.stringify(old));
+  assert.deepEqual(loaded.council.decrees, { tax: true, trade: true, builders: true });
+});

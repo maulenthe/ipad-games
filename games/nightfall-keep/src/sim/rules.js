@@ -76,7 +76,11 @@ export function buildCostOf(state, type) {
 export function rebuildCostOf(state, type, level = 1, path = null) {
   let value = buildCostOf(state, type);
   for (let stage = 2; stage <= level; stage++) value += buildingDef(type, stage, path).cost;
-  return Math.ceil(value * CONFIG.economy.rebuildFactor);
+  return Math.ceil(value * rebuildFactor(state));
+}
+
+export function rebuildFactor(state) {
+  return hasDecree(state, 'builders') ? CONFIG.council.nodes.builders.rebuildFactor : CONFIG.economy.rebuildFactor;
 }
 
 export function maxHpOf(state, type, level, path) {
