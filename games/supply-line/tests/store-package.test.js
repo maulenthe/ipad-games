@@ -1,27 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, existsSync } from 'node:fs';
 
 const store = new URL('../store/', import.meta.url);
-const screenshots = new URL('screenshots/', store);
+const MOTIFS = ['menu', 'campaign', 'build', 'research', 'won'];
 
-test('store draft contains five PNG motifs per language and iPad size', () => {
-  const files = readdirSync(screenshots).filter((name) => name.endsWith('.png'));
-  assert.equal(files.length, 20);
-  for (const motif of ['menu', 'campaign', 'build', 'research', 'won']) {
-    for (const lang of ['de', 'en']) {
-      for (const [logical, width, height] of [['1194x834', 2388, 1668], ['1366x1024', 2732, 2048]]) {
-        const file = `${motif}-${lang}-${logical}.png`;
-        assert.ok(files.includes(file), file);
-        const bytes = readFileSync(join(fileURLToPath(screenshots), file));
-        assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', file);
-        assert.equal(bytes.readUInt32BE(16), width, file);
-        assert.equal(bytes.readUInt32BE(20), height, file);
-      }
-    }
-  }
+// CEO 07.12. (Repo-Speicher): the 20 draft PNGs showed an old game (12 MB). They are made at the release
+// (store/README.md) and never kept in the repo; the README names every motif, language and size.
+test('store draft names five motifs per language and iPad size; the PNGs are not in the repo', () => {
+  assert.ok(!existsSync(new URL('screenshots/', store)), 'store/screenshots/ is made at the release only');
+  const readme = readFileSync(new URL('README.md', store), 'utf8');
+  for (const motif of MOTIFS) assert.ok(readme.includes(`\`${motif}\``), motif);
+  for (const size of ['2388 × 1668', '2732 × 2048', 'screen-check.mjs']) assert.ok(readme.includes(size), size);
 });
 
 test('both store drafts include metadata and privacy explains optional feedback', () => {

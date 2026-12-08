@@ -4,9 +4,9 @@
 
 ## Motive
 
-`screenshots/` enthält je Sprache fünf Motive: Hauptmenü (`menu`), Kartenwahl (`campaign`), gebautes Netz (`build`), Forschung (`research`) und Sieg (`won`). Jeder Dateiname enthält Sprache und logische Fenstergröße. Die PNGs haben bei Faktor 2 die Pixelgrößen 2388 × 1668 bzw. 2732 × 2048.
+`screenshots/` entsteht erst beim Release und liegt nicht im Repo (CEO 07.12.: die alten Entwürfe zeigten ein altes Spiel). Je Sprache fünf Motive: Hauptmenü (`menu`), Kartenwahl (`campaign`), gebautes Netz (`build`), Forschung (`research`) und Sieg (`won`). Jeder Dateiname enthält Sprache und logische Fenstergröße. Die PNGs haben bei Faktor 2 die Pixelgrößen 2388 × 1668 bzw. 2732 × 2048.
 
-Die Motive stammen aus der SLC-007-Bildschirmprüfung mit vorbereiteten Spielständen. Das gebaute Netz enthält Sägewerk, Werkstatt und drei Armbrüste; die Forschung nutzt einen Labor-Spielstand. Das ist ein Entwurf vor dem endgültigen Clean-Pass, kein freigegebener Store-Auftritt. Prüfe die Bilder nach den ausstehenden Merges erneut.
+Die Motive entstehen mit der SLC-007-Bildschirmprüfung aus vorbereiteten Spielständen. Vor dem Release: Skript an das aktuelle Menü anpassen (der Feedback-Knopf ist seit v0.240.0 raus) und die Motive nach `ART.md` neu wählen.
 
 Erzeugen mit vorhandenem Playwright und Chromium:
 
