@@ -1,7 +1,7 @@
 // Derived values that depend on the realm (resource buildings modify costs and hit points).
 import { CONFIG } from '../config.js';
 import { hasDecree } from './council.js';
-import { terrainBonus } from './terrain.js';
+import { synergyBonus } from './synergies.js';
 
 // Resolve variants once so combat and rendering can read them without allocating.
 const variants = Object.fromEntries(Object.entries(CONFIG.upgrades).map(([type, paths]) => [
@@ -61,7 +61,7 @@ export function farmSupport(state) {
     const b = slot.building;
     if (b?.type !== 'farm' || b.ruined) continue;
     const def = buildingDef(b.type, b.level, b.path);
-    food += def.food + terrainBonus(state, slot, 'food');
+    food += def.food + synergyBonus(state, slot, 'food'); // ground and neighbour bonus
     heal = Math.max(heal, def.heal ?? 0);
   }
   return { food, heal };

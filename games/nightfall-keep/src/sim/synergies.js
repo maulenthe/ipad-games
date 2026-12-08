@@ -43,3 +43,32 @@ export function placementLinks(state, type, point, ignored = null) {
   }
   return links;
 }
+
+/** All neighbour bonuses a standing building takes part in: the one it gets and the ones it gives. */
+export function slotLinks(state, slot) {
+  const type = slot.building?.type;
+  if (!type || slot.building.ruined) return [];
+  const links = [];
+  const rule = bonuses[type];
+  const partner = rule && nearest(state, slot, rule.neighbor, slot.id);
+  if (partner) links.push({ partner, beneficiary: type, rule });
+  for (const other of state.slots) {
+    const building = other.building;
+    if (other.id === slot.id || !building || building.ruined) continue;
+    const support = bonuses[building.type];
+    if (support?.neighbor === type && distanceSquared(slot, other) <= limit) links.push({ partner: other, beneficiary: building.type, rule: support });
+  }
+  return links;
+}
+
+/** One pair [building, partner] for each standing building that gets its neighbour bonus (render: stepping-stone paths). */
+export function linkedPairs(state) {
+  const pairs = [];
+  for (const slot of state.slots) {
+    const rule = bonuses[slot.building?.type];
+    if (!rule || slot.building.ruined) continue;
+    const partner = nearest(state, slot, rule.neighbor, slot.id);
+    if (partner) pairs.push([slot, partner]);
+  }
+  return pairs;
+}

@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.55.0',
+  version: '0.56.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -31,6 +31,9 @@ export const CONFIG = {
       house: { neighbor: 'farm', effect: 'income', amount: 3 },
       archer: { neighbor: 'palisade', effect: 'range', amount: 115 },
       palisade: { neighbor: 'barracks', effect: 'armor', amount: 0.2 },
+      farm: { neighbor: 'barracks', effect: 'food', amount: 1 }, // the farm feeds the troops next door
+      mine: { neighbor: 'house', effect: 'income', amount: 5 }, // miners live close by
+      gate: { neighbor: 'barracks', effect: 'armor', amount: 0.2 },
     },
   },
   difficulty: {
@@ -320,6 +323,7 @@ export const CONFIG = {
     fitMargin: 1.10, // the framed area plus this margin factor fits on screen
     hudTop: 108, // includes the campaign objective below the top bar
     hudBottom: 90, // clears the action bar
+    sheetRight: 388, // the side panel covers this many screen pixels from the right edge (style.css .sheet)
 
   },
   save: {

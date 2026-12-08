@@ -16,17 +16,18 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 7. ~~**NK-068a Kundschafter (v0.47.0)**~~ – erledigt: neue Gegnerart mit Antwort-Gebäude (Feuerfalle, Wachtor), Hügel, Schilf, Laternen.
 8. ~~**NK-068b Schwächste Stelle über den Magierturm (v0.48.0)**~~, ~~**NK-070 Bauhütte (v0.51.0)**~~ – erledigt.
 9. **NK-069 Kampagne G:** ~~Weg mit sechs Karten, Steinkrone Herbst, Weidenfurt, Nebelmoor, Frostmark (v0.49.0)~~ – erledigt. ~~NK-069b Kronland als Lernkarte (v0.50.0)~~ – erledigt. ~~Karte 7 Rabenhöhe (v0.52.0)~~, ~~NK-069c Karten 8–10 (v0.53.0)~~ – erledigt.
-10. **NK-067 Erster Bau an die richtige Stelle** (QA 08.12.): Schild und Pfeil gibt es schon; prüfen, ob die Anleitung die Stelle zeigt.
+10. ~~**NK-071 Das Dorf greift ineinander (v0.56.0)**~~ – erledigt: sechs Nachbarschaftsboni, Trittstein-Pfade, Partner-Linien beim Antippen; `render.js` geteilt (`render-battle.js`).
+11. **NK-072 Ausbaupfade sichtbar als Baum** (G „Ausbaupfade je Gebäude“): beide Pfade mit Stufe 2 und 3 nebeneinander, Sperren und Vorher/Nachher; Gebäude ändern ihr Bild je Pfad.
+12. **NK-067 Erster Bau an die richtige Stelle** (QA 08.12.): Schild und Pfeil gibt es schon; prüfen, ob die Anleitung die Stelle zeigt.
 
-### Übergabenotiz (2026-12-08, v0.55.0)
+### Übergabenotiz (2026-12-08, v0.56.0)
 
-- 3.0-Modell überall: Gebäude über `place`, Mauerzug über `buildWallLine`; Karte = `CONFIG.campaigns.<id>` mit `terrain`, `start`, `story`, optional `waves`, `nights`, `epilogue` (nur Finale).
-- **Kampagne komplett (v0.53.0):** zehn Karten in `CONFIG.campaignOrder`, Finale `summit` (4 Straßen, Bosse Hydra N6 und Finsternis N9). Neue Karte = Eintrag in `campaigns` + `campaignOrder` + Look in `THEME.looks` + Zeile im Bot-Test.
-- **Gesicht je Karte:** `terrain.look` → `THEME.looks`; `useLook` und `drawWeather` in `landscape.js` (Schnee, Nebel, Möwen, Glühwürmchen). Meer = `river.sea`. `alpine` (v0.54.0): `crag`, `scree`, `brookStones`, `passKerbs` in `paintLandscape`.
-- Endgegner haben `answer` → Kundschafter. Bau-Modus Turm: `drawHillChoices` (render.js) zeigt Hügel mit Bonus.
-- Bot-Test: `villageBot` gewinnt leicht und normal auf allen Karten, passiv fällt bis Nacht 2–3. Hart fällt der Bot auf mehreren Karten (gewollt).
-- Lernkarte `lessons` (Kronland), Kundschafter `scoutNight`, schwächste Stelle `weakPoint`, Umweg `sim/detour.js`. Debug: `__smoke()`, dann `__game.start('<karte>')`.
-- Spielstand v23. Offen: NK-067 prüfen; aus G noch Ausbaupfade, Nachbarschaftsboni, „Höfe versorgen Truppen“ sichtbar machen; Gebäude sperren keinen Umweg.
+- 3.0-Modell überall: Gebäude über `place`, Mauerzug über `buildWallLine`; Karte = `CONFIG.campaigns.<id>` (+ `campaignOrder`, `THEME.looks`, Zeile im Bot-Test).
+- **Nachbarschaftsboni:** `CONFIG.synergies.bonuses` (ein Partner je Gebäudeart, Effekte `income`, `range`, `armor`, `food`). `sim/synergies.js`: `synergyBonus`, `placementLinks` (Vorschau), `slotLinks` (Antippen), `linkedPairs` (Trittsteine in `landscape.js`). Nahrung: `farmSupport` nutzt `synergyBonus`.
+- **Struktur:** `render.js` < 1000 Zeilen; Gegner, Geschosse, Feuer in `render-battle.js`. `ui.js` 908 Zeilen – nächstes Panel in ein eigenes Modul.
+- Bau-Modus Turm: `drawHillChoices` blendet belegte Hügel aus; `view.sheetEdge` (aus `CONFIG.camera.sheetRight`) hält Schilder links vom Panel.
+- Bot-Test: `villageBot` gewinnt leicht und normal auf allen Karten, passiv fällt bis Nacht 2–3. Debug: `__smoke()`, dann `__game.start('<karte>')`.
+- Spielstand v23 (keine State-Änderung in v0.56). Offen: NK-072 Ausbaupfade als Baum, NK-067, Kronrat-Symbole (Art 02.12.), Palisaden-Vorschau in Mauerform, Gebäude sperren keinen Umweg.
 
 ## Frühere Prüfpunkte
 
@@ -50,6 +51,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- NK-071 Das Dorf greift ineinander: sechs Nachbarschaftsboni, Trittsteine, Partner-Linien, `render.js` geteilt – v0.56.0
 - NK-069c Karte 7 Rabenhöhe (Heide, Hügel, Schamanen) – v0.52.0
 - NK-070 Bauhütte im Kronrat: Wiederaufbau zum Viertelpreis, automatisch am Morgen (Auftrag F) – v0.51.0
 - QA 08.12.: Lernkarte klappt ein, Himmelsrichtung im Niederlage-Tipp, Kampagnen-Listentext – v0.50.1

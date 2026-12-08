@@ -461,7 +461,8 @@ const loop = createLoop({
     const guiding = Boolean(currentGuide());
     updateAttackEdges(guiding);
     const t0 = performance.now();
-    renderer.draw(state, cam, { selectedSlot, now: t0 / 1000, placement, rally, attackEdges, hudBottom: ui.hudBottom(), weak });
+    const sheetEdge = placement ? cam.x + (cam.viewW / 2 - CONFIG.camera.sheetRight) / cam.zoom : Infinity; // world x where the build panel starts
+    renderer.draw(state, cam, { selectedSlot, now: t0 / 1000, placement, rally, attackEdges, hudBottom: ui.hudBottom(), weak, sheetEdge });
     if (debugOn) {
       fpsFrames++;
       const t1 = performance.now();

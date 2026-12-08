@@ -5,7 +5,8 @@ import { CONFIG } from '../src/config.js';
 import { createState, step, SAVE_VERSION } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 import { morningIncome, morningIncomeSources } from '../src/sim/day.js';
-import { buildCostOf, buildingDef, rebuildCostOf, upgradeOptions } from '../src/sim/rules.js';
+import { buildCostOf, buildingDef, farmSupport, rebuildCostOf, upgradeOptions } from '../src/sim/rules.js';
+import { terrainBonus as terrainBonusOf } from '../src/sim/terrain.js';
 import { compassOf, pointOnPath } from '../src/sim/map.js';
 import { placementLinks, synergyBonus } from '../src/sim/synergies.js';
 import { councilForecast } from '../src/sim/council-forecast.js';
@@ -15,7 +16,7 @@ import { deserialize, serialize } from '../src/sim/save-format.js';
 import { random, randInt, pick } from '../src/engine/rng.js';
 import { troopCap, troopsMorning } from '../src/sim/troops.js';
 import { defeatAdvice } from '../src/sim/campaign.js';
-import { DT, front, openAll, place, runNight, villageBot, troopBot, playGame } from './helpers.js';
+import { DT, front, openAll, place, runNight, spot, villageBot, troopBot, playGame } from './helpers.js';
 
 /** A rich Graupass village by day. Its first road runs straight along y = 0 from x = 780 to the keep. */
 function village(campaign = 'graupass') {
@@ -376,6 +377,34 @@ test('neighbours help: a tower beside a palisade shoots further and the preview 
   assert.equal(synergyBonus(state, tower, 'range'), CONFIG.synergies.bonuses.archer.amount);
   wall.building.ruined = true;
   assert.equal(synergyBonus(state, tower, 'range'), 0);
+});
+
+test('the village interlocks: farm beside barracks feeds a troop, miners beside a mine, barracks harden a gate', () => {
+  const { farm: feed, mine: miners, gate: guard } = CONFIG.synergies.bonuses;
+  const state = village();
+  const camp = place(state, 'barracks', { x: -80, y: -150 });
+  const farm = place(state, 'farm', { x: -80, y: -230 });
+  assert.ok(camp && farm);
+  assert.equal(synergyBonus(state, farm, 'food') - terrainBonusOf(state, farm, 'food'), feed.amount);
+  assert.equal(farmSupport(state).food, buildingDef('farm', 1).food + synergyBonus(state, farm, 'food'));
+  camp.building.ruined = true;
+  assert.equal(synergyBonus(state, farm, 'food'), terrainBonusOf(state, farm, 'food'));
+  camp.building.ruined = false;
+
+  const hold = village('citadel');
+  const [ox, oy, or] = CONFIG.campaigns.citadel.terrain.ore[0];
+  const mine = place(hold, 'mine', { x: ox, y: oy + or + 30 });
+  assert.ok(mine, 'a mine fits beside the gold vein');
+  assert.equal(synergyBonus(hold, mine, 'income'), 0);
+  const home = spot(hold, 'house', { x: mine.x, y: mine.y + 70 }, 60);
+  assert.deepEqual(placementLinks(hold, 'house', home).filter(l => l.beneficiary === 'mine').map(l => l.partner.id), [mine.id]);
+  assert.ok(place(hold, 'house', home));
+  assert.equal(synergyBonus(hold, mine, 'income'), miners.amount);
+
+  const gate = place(state, 'gate', { x: 200, y: 0 });
+  assert.equal(synergyBonus(state, gate, 'armor'), 0);
+  place(state, 'barracks', { x: 200, y: 80 });
+  assert.equal(synergyBonus(state, gate, 'armor'), guard.amount);
 });
 
 test('the keep falls -> defeat names the road; the last night survived -> victory with stars', () => {

@@ -3,6 +3,7 @@
 import { THEME, mix, alpha } from './theme.js';
 import { oval } from './drawing.js';
 import { groundAt, distToPolyline } from './sim/terrain.js';
+import { linkedPairs } from './sim/synergies.js';
 
 const TAU = Math.PI * 2;
 let L = THEME.landscape;
@@ -375,6 +376,27 @@ function villageLanes(state) {
   return lanes;
 }
 
+// Stepping stones between neighbours that help each other: the village visibly interlocks.
+let stoneKey = '';
+let stones = [];
+function linkStones(state) {
+  let key = '';
+  for (const s of state.slots) if (s.building) key += s.id + s.building.type + (s.building.ruined ? 'r' : '') + s.x + ',' + s.y + ';';
+  if (key === stoneKey) return stones;
+  stoneKey = key;
+  stones = [];
+  for (const [a, b] of linkedPairs(state)) {
+    const len = Math.hypot(b.x - a.x, b.y - a.y);
+    const n = Math.floor((len - 56) / 17); // keep clear of both buildings
+    for (let i = 0; i < n; i++) {
+      const k = (28 + 17 * (i + 0.5)) / len;
+      stones.push([a.x + (b.x - a.x) * k + (rnd(a.id * 7 + i, 5) - 0.5) * 5, a.y + (b.y - a.y) * k + (rnd(b.id * 3 + i, 6) - 0.5) * 5,
+        4.5 + rnd(i, a.id) * 2]);
+    }
+  }
+  return stones;
+}
+
 function lanePoint(l, k) {
   const u = 1 - k;
   return [u * u * l.ax + 2 * u * k * l.cx + k * k * l.bx, u * u * l.ay + 2 * u * k * l.cy + k * k * l.by];
@@ -412,6 +434,11 @@ export function drawVillageGround(ctx, state, T, now, t, glow = null) {
       ctx.lineWidth = l.width + extra;
       ctx.beginPath(); ctx.moveTo(l.ax, l.ay); ctx.quadraticCurveTo(l.cx, l.cy, l.bx, l.by); ctx.stroke();
     }
+  }
+
+  for (const [x, y, r] of linkStones(state)) {
+    oval(ctx, x + 0.8, y + 1, r, r * 0.7, col('laneEdge', t, 0.9));
+    oval(ctx, x, y, r * 0.85, r * 0.6, col('lane', t, 1));
   }
 
   for (const s of state.slots) {

@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.56.0 · 2026-12-08 · Das Dorf greift ineinander
+
+- Drei neue Nachbarschaftsboni: Ein **Hof neben einer Kaserne** versorgt eine Truppe mehr (+1 Nahrung). Ein **Haus neben einer Mine** bringt der Mine +5 Gold am Morgen. Eine **Kaserne neben einem Wachtor** senkt den Schaden am Tor um 20 %. Zusammen mit Haus–Hof, Turm–Palisade und Palisade–Kaserne gibt es jetzt sechs Paare.
+- Paare, die sich helfen, verbindet ein Pfad aus Trittsteinen. Du siehst im Dorf, welche Gebäude zusammenarbeiten.
+- Tippst du ein Gebäude an, zeigen grüne Linien seine Partner. Die Zahl steht an dem Gebäude, das den Bonus bekommt. Das Panel nennt „✓ Stärkt 2× Hof: +1 Nahrung“.
+- Beim Bauen ist der Bonus grau, solange er an dieser Stelle nicht wirkt, und grün mit ✓, sobald die Vorschau neben dem Partner steht. Darunter steht, wen das Gebäude stärkt.
+- Hügel mit einem Turm zeigen beim Turmbau keinen Ring und kein Schild mehr. Die Schilder bleiben links vom Bau-Panel lesbar.
+
 ## v0.55.0 · 2026-12-08 · Hügel sind eine Wahl
 
 - Wählst du einen Bogenturm oder Magierturm, zeigt jeder Hügel im Dorf einen gestrichelten Ring und „▲ +45 Reichweite“. Du siehst vor dem ersten Tipp, wo dein Turm weiter schießt.

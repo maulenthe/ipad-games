@@ -6,7 +6,7 @@ import { archerBow, synergyText } from './drawing.js';
 import { GAME, CONFIG } from './config.js';
 import { buildingNight, castleProjectLevel, defeatAdvice, lastNight } from './sim/campaign.js';
 import { endlessPressure } from './sim/waves.js';
-import { synergyBonus } from './sim/synergies.js';
+import { slotLinks, synergyBonus } from './sim/synergies.js';
 import { siteExists, siteNeed, siteRule, terrainOf } from './sim/terrain.js';
 import { castleArrowDamage, councilReason, hasDecree, trapCooldownFactor } from './sim/council.js';
 import { councilForecast } from './sim/council-forecast.js';
@@ -557,6 +557,21 @@ export function createUI(root, handlers) {
     });
   }
 
+  /** Neighbour bonuses before the build: grey while they do not apply here, green with ✓ once the preview has them. */
+  function neighbourLines(type, synergy, links) {
+    const own = links.some(({ beneficiary }) => beneficiary === type);
+    const helped = links.filter(({ beneficiary }) => beneficiary !== type);
+    const helps = Object.entries(CONFIG.synergies.bonuses).filter(([, rule]) => rule.neighbor === type)
+      .map(([other]) => CONFIG.buildings[other].name);
+    return [
+      ...(synergy ? [el('p', { class: 'opt-stat' + (own ? ' ground-on' : ' muted') }, (own ? '✓ Neben ' : 'Neben ')
+        + CONFIG.buildings[synergy.neighbor].name + ': ' + synergyText(synergy))] : []),
+      ...(helped.length ? [el('ul', { class: 'placement-links' }, ...helped.map(({ beneficiary, rule }) =>
+        el('li', {}, '✓ ' + CONFIG.buildings[beneficiary].name + ' · ' + synergyText(rule))))]
+        : helps.length ? [el('p', { class: 'opt-stat muted' }, 'Stärkt in der Nähe: ' + helps.join(', '))] : []),
+    ];
+  }
+
   function openPlacement(state, placement) {
     const { type, slotId, preview, wallLine, links = [] } = placement;
     const def = CONFIG.buildings[type];
@@ -580,11 +595,19 @@ export function createUI(root, handlers) {
       ...(groundLine ? [groundLine] : []),
       el('p', { class: 'opt-desc' }, def.desc),
       el('p', { class: 'opt-stat' }, statLine(state, type)),
-      ...(synergy ? [el('p', { class: 'opt-stat' }, 'Neben ' + CONFIG.buildings[synergy.neighbor].name
-        + ' · ' + synergyText(synergy))] : []),
-      ...(links.length ? [el('ul', { class: 'placement-links' }, ...links.map(({ beneficiary, rule }) =>
-        el('li', {}, CONFIG.buildings[beneficiary].name + ' · ' + synergyText(rule))))] : []),
+      ...neighbourLines(type, synergy, links),
       preview ? menuButton('Bestätigen · ' + cost + ' Gold', handlers.onConfirmPlacement, true) : el('p', {}, cost + ' Gold'));
+  }
+
+  /** "✓ Stärkt 2× Hof: +1 Nahrung" for each building type this one gives a neighbour bonus. */
+  function helpedLines(state, slot) {
+    if (slot.building.ruined) return [];
+    const helped = new Map();
+    for (const { beneficiary, rule } of slotLinks(state, slot)) {
+      if (beneficiary !== slot.building.type) helped.set(beneficiary, { rule, n: (helped.get(beneficiary)?.n ?? 0) + 1 });
+    }
+    return [...helped].map(([type, { rule, n }]) => el('div', { class: 'opt-stat ground-on' },
+      '✓ Stärkt ' + (n > 1 ? n + '× ' : '') + CONFIG.buildings[type].name + ': ' + synergyText(rule)));
   }
 
   function openSlot(state, slot) {
@@ -602,7 +625,8 @@ export function createUI(root, handlers) {
           el('b', { class: 'opt-name' }, `${def.name} · Stufe ${b.level}${b.ruined ? ' (Ruine)' : ''}`)),
         el('div', { class: 'opt-desc' }, def.desc),
         el('div', { class: 'opt-stat' }, statLine(state, b.type, b.level, b.path)),
-        ...(supported ? [el('div', { class: 'opt-desc' }, synergyText(rule) + ' durch ' + CONFIG.buildings[rule.neighbor].name)] : []),
+        ...(supported ? [el('div', { class: 'opt-stat ground-on' }, '✓ ' + synergyText(rule) + ' durch ' + CONFIG.buildings[rule.neighbor].name)] : []),
+        ...helpedLines(state, slot),
         ...(slot.kind === 'wall' && !b.ruined && CONFIG.buildings[b.type].blocksRoad !== false
           ? detourLines(state, state.paths.flatMap(p => p.walls.filter(w => w.slot === slot.id).map(w => ({ pathId: p.id, detour: w.detour }))))
           : [])));
