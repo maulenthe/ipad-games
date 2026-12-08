@@ -13,13 +13,8 @@ import { councilForecast } from './sim/council-forecast.js';
 import { walkersAround } from './sim/detour.js';
 import { buildCostOf, rebuildCostOf, maxHpOf, buildingDef } from './sim/rules.js';
 import { upgradeTreeView } from './ui-upgrades.js';
+import { councilIcon } from './council-icons.js';
 import { lineMates, lineReason } from './sim/wall-line.js';
-
-const councilIcons = {
-  tax: '🪙', trade: '↔', builders: '🔨', charter: '📜',
-  armory: '⚔', guard: '🛡', volleys: '➶', drill: '⚑',
-  blessing: '✚', spring: '◈', embers: '♨', reservoir: '✦',
-};
 
 /** German number format (1.250 / 0,6). */
 export const fmt = (n) => n.toLocaleString('de-DE', { maximumFractionDigits: 1 });
@@ -426,7 +421,7 @@ export function createUI(root, handlers) {
           action.disabled = Boolean(reason);
           const effects = councilForecast(state, id);
           return el('article', { class: 'council-node' + (bought ? ' bought' : locked ? ' locked' : '') },
-            el('h4', {}, el('span', { class: 'council-icon', 'aria-hidden': 'true' }, councilIcons[id]), title,
+            el('h4', {}, councilIcon(id), title,
               ...(locked ? [el('span', { class: 'council-lock', 'aria-hidden': 'true' }, '🔒')] : [])),
             el('dl', { class: 'council-effects' }, ...effects.map(({ label, before, after, unit }) =>
               el('div', {}, el('dt', {}, label), el('dd', {}, `${bought ? '' : fmt(before) + ' → '}${fmt(after)}${unit ? ' ' + unit : ''}`)))),

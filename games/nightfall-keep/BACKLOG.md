@@ -19,17 +19,18 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 10. ~~**NK-071 Das Dorf greift ineinander (v0.56.0)**~~ – erledigt: sechs Nachbarschaftsboni, Trittstein-Pfade, Partner-Linien beim Antippen; `render.js` geteilt (`render-battle.js`).
 11. ~~**NK-072 Ausbaupfade als Baum (v0.57.0)**~~ – erledigt: Baum im Gebäude-Panel, Umrüsten im Baum (`sim/upgrade-tree.js`, `ui-upgrades.js`).
 12. **NK-067 Erster Bau an die richtige Stelle** (QA 08.12.): Schild und Pfeil gibt es schon; prüfen, ob die Anleitung die Stelle zeigt.
-13. **NK-073 Kronrat-Symbole** (Art 02.12.): zwölf Beschlüsse mit eigenem Symbol im Bilderbuch-Stil statt Emoji; HUD und Morgenbilanz nutzen dieselben.
+13. ~~**NK-073 Kronrat-Symbole (v0.57.1)**~~ – erledigt: SVG-Symbole in `council-icons.js` (Gold, dunkle Kontur, runder Grund).
 14. **NK-074 Palisaden-Vorschau in Mauerform** (QA 05.12.) mit dunklem Rand.
 
-### Übergabenotiz (2026-12-08, v0.57.0)
+### Übergabenotiz (2026-12-08, v0.57.1)
 
 - 3.0-Modell überall: Gebäude über `place`, Mauerzug über `buildWallLine`; Karte = `CONFIG.campaigns.<id>` (+ `campaignOrder`, `THEME.looks`, Zeile im Bot-Test).
 - **Ausbaupfade:** `sim/upgrade-tree.js` → `upgradeTree(state, building)` (Knoten `done`/`buy`/`refit`/`locked` mit Grund, `delta` Vorher → Nachher aus der Feldliste `FIELDS`). Neues Feld in `CONFIG.upgrades` → dort eintragen. Panel: `ui-upgrades.js` (nutzt `.council-effects` wie der Kronrat).
 - **Nachbarschaftsboni:** `CONFIG.synergies.bonuses`, `sim/synergies.js` (`synergyBonus`, `placementLinks`, `slotLinks`, `linkedPairs`).
 - **Struktur:** `render.js` < 1000 Zeilen (Kampf in `render-battle.js`). `ui.js` ~880 Zeilen – neue Panels als eigenes Modul wie `ui-upgrades.js`.
 - Bot-Test: `villageBot` gewinnt leicht und normal auf allen Karten, passiv fällt bis Nacht 2–3. Debug: `__smoke()`, dann `__game.start('<karte>')`, `__game.selectSlot(id)`.
-- Spielstand v23 (keine State-Änderung in v0.57). Offen: NK-067, NK-073 Kronrat-Symbole, NK-074 Palisaden-Vorschau, Gebäude sperren keinen Umweg.
+- Kronrat-Symbole: `council-icons.js` (`line` doppelt gezogen, `fill`, `detail`); neuer Beschluss braucht ein Symbol (Test).
+- Spielstand v23 (keine State-Änderung in v0.57). Offen: NK-067, NK-074 Palisaden-Vorschau, Gebäude sperren keinen Umweg.
 
 ## Frühere Prüfpunkte
 

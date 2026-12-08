@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.57.1 · 2026-12-08 · Kronrat mit eigenen Symbolen
+
+- Jeder der zwölf Beschlüsse im Kronrat hat jetzt ein eigenes Symbol im Bilderbuch-Stil: Münze, Wege, Hammer, Urkunde, Schwerter, Schild, Pfeile, Fahne, Segen, Quelle, Flamme und Stern.
+- Alle Symbole sind gold mit dunkler Kontur in einem runden hellen Feld. Sie sehen auf jedem iPad gleich aus, auch dort, wo vorher bunte Emoji standen.
+- Gesperrte Beschlüsse zeigen ihr Symbol grau.
+
 ## v0.57.0 · 2026-12-08 · Ausbaupfade als Baum
 
 - Tippst du ein Gebäude an, siehst du seinen ganzen Ausbau als Baum: oben Stufe I, darunter beide Pfade nebeneinander mit Stufe II und Stufe III.
