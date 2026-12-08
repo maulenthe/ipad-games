@@ -5,12 +5,12 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Ri
 
 ## Übergabenotiz (2026-12-08, Claude-HT-Reserve, Codex ohne Tokens)
 
-- **v0.49.0 Nordlicht Air (Auftrag D1):** Regel „1 % teurer → 1 % Reisende weg, max. 40 %“, Gegenmittel „7 Tage nicht teurer → gibt auf“, Rückkehr nach 28 Tagen (`CONFIG.competition`, `sim/competition.js`). Spielstand 28 (`cheapDays`, `rivalBackOn`). Regel in `VISION.md` §4. Tests: `tests/competition.test.js`.
-- **Wartende links der Stadt** enden jetzt an der Stadt (`drawQueue` in `render.js`, echte Breite). QA-Befund vom 05.12. geschlossen.
-- **Davor (07.12.):** v0.46 Wirtschaft aus einem Guss (`sim/route-forecast.js`), v0.47 Flughafen und Umsteigen (`sim/network.js`), v0.48 Uhr (Tag des Spielers = Sim-Woche, `CONFIG.time`).
+- **v0.50.0 Transatlantik neu (Auftrag D2):** 6 Städte (LON, JFK, PAR, AMS, BOS, ORD; BOS/ORD `chapterOnly`). `longHaul.slots = 2` Routen über den Ozean (`oceanSlots` in `sim/scenarios.js`, Sperre in `routeOpeningReason`), `longHaul.demand = 1.5` für Paare über den Atlantik (`pairVolume` in `sim/demand.js`, `crossesAtlantic` in `sim/geo.js`).
+- Sterne zählen `stats.atlantic` (Reisende auf Ozean-Flügen, `sim/flights.js`). Spielstand 29 (Migration: alte Kapitel-Stände übernehmen `delivered`). Bots in `tests/transatlantic.test.js`: 0/1/2/3 ★ in allen Profilen.
+- **v0.49.0 Nordlicht Air (D1)** und v0.46–v0.48 (Wirtschaft, Flughafen, Uhr) siehe CHANGELOG.
 - **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat. Umbenennen nur mit Migration.
-- **Nächster Auftrag:** D2 „Transatlantik“ neu (FEEDBACK oben), dann D3 neue Städte ohne starre Frist.
-- **Offen:** Prognose kennt volle Terminals nicht. Netzkosten beim Ziehen der 4. Route zeigen.
+- **Nächster Auftrag:** D3 neue Städte ohne starre Frist (Bot-Test Geldkurve Tag 1–30), dann QA-Idee „Umsatz mitgehen/bleiben“ im Preis-Fenster.
+- **Offen:** Boston und New York liegen bei voller Atlantik-Ansicht eng (Wartende überdecken den Namen Boston). Prognose kennt volle Terminals nicht. Netzkosten beim Ziehen der 4. Route zeigen.
 
 ## Jetzt
 

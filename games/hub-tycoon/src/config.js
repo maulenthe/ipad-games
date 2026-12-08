@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.49.0',
+  version: '0.50.0',
 };
 
 const BERLIN_PARIS = {
@@ -77,20 +77,27 @@ export const CONFIG = {
         features: ['transfers', 'jets', 'airports', 'finance'],
       },
     },
+    // Transatlantik (Auftrag D2): three cities on each side, only a Widebody crosses the ocean,
+    // and the chapter grants two landing rights – the scarce resource. Feeders to a hub fill the long haul.
     transatlantic: {
       name: 'Transatlantik',
-      cities: ['LON', 'JFK'],
-      days: 112,
+      cities: ['LON', 'JFK', 'PAR', 'AMS', 'BOS', 'ORD'], // the first two are the gateways with waiting travellers
+      days: 168, // 24 days of the player, about 22 minutes at 1×
       startCash: 1_500_000,
       extraCities: 0,
-      passengers: [5_000, 9_000, 12_500],
+      passengers: [8_000, 18_000, 35_000],
       passengerLabel: 'Atlantik-Passagiere',
-      intro: 'Verbinde London mit New York. Kaufe oder lease einen Widebody für den ersten Flug über den Atlantik.',
+      intro: 'Zwei Landerechte über den Atlantik. Wähle die Städte, bringe Reisende mit Zubringern zum Hub und fülle deine Widebodies.',
       chapter: {
-        title: 'Über den Atlantik', tools: 'Langstrecke mit Widebody, Kauf oder Leasing',
+        title: 'Über den Atlantik', tools: 'Langstrecke mit zwei Landerechten, Zubringer und Hub',
         features: ['transfers', 'jets', 'airports', 'finance'],
       },
-      longHaul: { weeklyDemand: 380, waitingAtStart: 190, patienceDays: 20 },
+      longHaul: {
+        slots: 2, // routes across the ocean
+        demand: 1.5, // travellers between Europe and America compared with a European pair of the same size
+        waitingAtStart: 190,
+        patienceDays: 20,
+      },
     },
   },
   sim: {
@@ -117,6 +124,7 @@ export const CONFIG = {
     extent: { lonMin: -12, lonMax: 36, latMin: 33.5, latMax: 66 },
     atlanticExtent: { lonMin: -90, lonMax: 15, latMin: 27, latMax: 72 },
     atlanticLabel: { lon: -39, lat: 55, name: 'NORDATLANTIK' },
+    oceanLon: -30, // cities west of this meridian are in America
   },
   camera: {
     minZoom: 0.18,
@@ -339,6 +347,8 @@ export const CONFIG = {
       { id: 'CPH', name: 'Kopenhagen', lon: 12.57, lat: 55.68, size: 1, shape: 'hexagon', hollow: true },
       { id: 'ZRH', name: 'Zürich', lon: 8.54, lat: 47.37, size: 1, shape: 'triangleDown', hollow: true },
       { id: 'JFK', name: 'New York', lon: -73.78, lat: 40.64, size: 3, shape: 'diamond', chapterOnly: true },
+      { id: 'BOS', name: 'Boston', lon: -71.01, lat: 42.36, size: 2, shape: 'triangle', chapterOnly: true },
+      { id: 'ORD', name: 'Chicago', lon: -87.9, lat: 41.98, size: 3, shape: 'cross', chapterOnly: true },
     ],
     startCount: 6,
   },
@@ -352,7 +362,7 @@ export const CONFIG = {
     MUC: 'Weißwurst nur vor dem Mittagsflug.', IST: 'Zwei Kontinente, ein Terminal.', WAW: 'Piroggen im Handgepäck.',
     LIS: 'Nächster Halt: Atlantik.', ATH: 'Hier landeten schon die Götter.', DUB: 'Regen ist kein Grund für Verspätung.',
     PRG: 'Hundert Türme, eine Startbahn.', CPH: 'Hygge in der Abflughalle.', ZRH: 'Pünktlich. Natürlich.',
-    JFK: 'Die Stadt, die niemals landet.',
+    JFK: 'Die Stadt, die niemals landet.', BOS: 'Hummer im Handgepäck verboten.', ORD: 'Windig, aber pünktlich.',
   },
   routeColorCount: 8, // route colours themselves live in theme.js
   ui: {

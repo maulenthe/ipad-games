@@ -8,6 +8,8 @@ Feste Begriffe im Spiel und in der Doku. Verwende jeden Begriff nur in dieser Be
 | **Symbol** | Form der Stadt (Kreis, Quadrat, Dreieck …, gefüllt oder hohl). Wartende Passagiere zeigen das Symbol ihrer Zielstadt. |
 | **Route** | Feste Verbindung zwischen zwei Städten. Du eröffnest sie per Ziehen. Kostet eine **Eröffnungsgebühr** und eine **Slotgebühr** pro Tag. |
 | **Flugzeug** | Fliegt eine Route hin und her. Typen: **Turboprop** (50 Sitze), **Narrowbody** (150 Sitze), **Widebody** (300 Sitze). |
+| **Landerecht** | Erlaubnis für eine Route über den Atlantik. Das Kapitel „Transatlantik“ hat 2 Landerechte. |
+| **Zubringer** | Kurze Route, die Reisende zu einem Hub bringt. Dort steigen sie in die Langstrecke um. |
 | **Reichweite** | Größte Distanz, die ein Flugzeugtyp auf einer Route fliegen kann. |
 | **Umrüstung** | Kurze Wartezeit (2 Sekunden bei 1×) nach dem Wechsel auf eine andere Route. |
 | **Meilenstein** | Eine Zahl beförderter Passagiere. Bringt Geld, ein Lob und im freien Spiel oft ein neues Werkzeug. |

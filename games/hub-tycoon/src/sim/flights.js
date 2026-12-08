@@ -1,7 +1,7 @@
 // Aircraft movement, boarding and delivery.
 import { CONFIG } from '../config.js';
 import { recordPassengers } from './development.js';
-import { distanceKm } from './geo.js';
+import { crossesAtlantic, distanceKm } from './geo.js';
 import { noteHappy, noteUnhappy, pushEvent, routeAdd, routeById } from './state.js';
 import { nextHop } from './network.js';
 import { addWaiting } from './demand.js';
@@ -94,6 +94,7 @@ function arrive(state, plane) {
   state.week.delivered += delivered;
   state.week.transfers += transferred;
   state.stats.delivered += delivered;
+  if (crossesAtlantic(plane.from, at)) state.stats.atlantic += deplaned;
   const earned = delivered > 0 ? recordPassengers(state) : 0;
   if (earned > 0) pushEvent(state, 'Neue Idee im Büro: +' + earned + ' Entwicklungspunkt' + (earned > 1 ? 'e.' : '.'));
   if (delivered > 0) {

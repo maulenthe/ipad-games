@@ -2,7 +2,7 @@
 // Returns { ok: true, ... } or { ok: false, reason: '<deutscher Text für den Spieler>' }.
 import { developmentReason } from './development.js';
 import { CONFIG } from '../config.js';
-import { pairKey } from './geo.js';
+import { crossesAtlantic, pairKey } from './geo.js';
 import { emptyRouteStats, planesOnRoute, routeById } from './state.js';
 import { money } from './format.js';
 import { onboard } from './flights.js';
@@ -13,7 +13,7 @@ import { upgradePrice } from './airport.js';
 import { addWaiting, capacity } from './demand.js';
 import { waitingTotal } from './state.js';
 import { recordYearRoute } from './year-report.js';
-import { chapterRestriction } from './scenarios.js';
+import { chapterRestriction, oceanSlots } from './scenarios.js';
 
 const fail = (reason) => ({ ok: false, reason });
 
@@ -33,6 +33,8 @@ export function routeOpeningReason(state, a, b) {
   if (state.routes.some((r) => pairKey(r.a, r.b) === key)) return 'Diese Route gibt es schon';
   const models = featureUnlocked(state, 'jets') ? Object.values(CONFIG.planes) : [CONFIG.planes.turboprop];
   if (!models.some((model) => canServe({ a, b }, model))) return 'Zu weit für unsere Flugzeuge';
+  const slots = oceanSlots(state);
+  if (slots && crossesAtlantic(a, b) && slots.used >= slots.max) return 'Alle Landerechte über den Atlantik sind vergeben';
   const cost = routeOpeningCost(state);
   if (state.cash < cost) return `Zu wenig Geld (Route kostet ${money(cost)})`;
   return null;

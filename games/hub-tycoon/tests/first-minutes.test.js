@@ -253,23 +253,3 @@ test('flavour: every city has a short line and every aircraft a stable name', as
     assert.ok(step.reward > 0);
   }
 });
-
-test('Transatlantik: one bought Widebody earns two stars, a second leased one earns three', () => {
-  const dt = 1 / CONFIG.sim.tickRate;
-  const play = (plan) => {
-    const state = createNewGame('transatlantic', 3);
-    const queue = [...plan];
-    let routeId = null;
-    while (!state.over) {
-      if (queue.length && state.day >= queue[0].day) {
-        routeId ??= act(state, { type: 'openRoute', a: 'LON', b: 'JFK' }).routeId;
-        act(state, { type: 'addPlane', routeId, planeType: 'widebody', leased: queue.shift().leased });
-      }
-      step(state, dt);
-    }
-    return state;
-  };
-  assert.equal(play([{ day: 0, leased: false }]).over.stars, 2);
-  assert.equal(play([{ day: 0, leased: false }, { day: 21, leased: true }]).over.stars, 3);
-  assert.ok(!play([]).over.stars);
-});

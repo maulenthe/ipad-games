@@ -16,7 +16,7 @@ import { initCompany, loanPayment, recordCompanyValue, routeProfit, weakestRoute
 import { initYearReport, settleYearWeek } from './year-report.js';
 import { createProgress } from './progress.js';
 
-export const SAVE_VERSION = 28;
+export const SAVE_VERSION = 29;
 const DAY_EPS = 1e-6; // float drift of the accumulated day counter
 
 function emptyWeek() {
@@ -87,7 +87,7 @@ export function createState(seed = Date.now(), mode = 'free', quietStart = false
     month: emptyWeek(),
     lastMonth: null, // { totals, routes: [{ id, a, b, pax, revenue, fuel, fixed, costs, profit, load }] }
     monthNo: 0,
-    stats: { delivered: 0, gaveUp: 0, rejected: 0, flights: 0 },
+    stats: { delivered: 0, gaveUp: 0, rejected: 0, flights: 0, atlantic: 0 }, // atlantic: travellers carried across the ocean
     negativeWeeks: 0,
     over: null, // { reason, day } once the game has ended
     events: [], // { id, day, text, cityId? } – UI shows new ones as toasts

@@ -1,5 +1,6 @@
 import { CONFIG } from '../config.js';
 import { companyValueBreakdown } from './finance.js';
+import { CITY, crossesAtlantic } from './geo.js';
 
 export function scenarioFor(mode) {
   return Object.hasOwn(CONFIG.scenarios, mode) ? CONFIG.scenarios[mode] : null;
@@ -17,10 +18,26 @@ export function chapterRestriction(state, feature) {
   return null;
 }
 
+/** Landing rights across the ocean in a long-haul chapter: { used, max }, or null elsewhere. */
+export function oceanSlots(state) {
+  const max = scenarioFor(state.mode)?.longHaul?.slots;
+  if (!max) return null;
+  return { used: state.routes.filter(r => crossesAtlantic(r.a, r.b)).length, max };
+}
+
+function longHaulAdvice(state) {
+  const slots = oceanSlots(state);
+  const ocean = state.routes.filter(r => crossesAtlantic(r.a, r.b));
+  if (!ocean.length) return `Ziehe eine Route über den Atlantik, z. B. ${CITY[state.unlocked[0]].name}–${CITY[state.unlocked[1]].name}.`;
+  if (!state.planes.some(p => ocean.some(r => r.id === p.route))) return 'Setze einen Widebody ein. Vergleiche Kauf und Leasing.';
+  const rights = `Landerechte Atlantik: ${slots.used} von ${slots.max}.`;
+  return state.routes.length > ocean.length ? rights : rights + ' Zubringer füllen die Langstrecke.';
+}
+
 export function scenarioProgress(state) {
   const scenario = scenarioFor(state.mode);
   if (!scenario) return null;
-  const delivered = state.stats.delivered;
+  const delivered = scenario.longHaul ? state.stats.atlantic : state.stats.delivered;
   const valueTarget = state.company?.starTarget ?? null;
   const value = valueTarget === null ? null : companyValueBreakdown(state).total;
   const stars = scenario.passengers.filter((target, index) =>
@@ -29,9 +46,7 @@ export function scenarioProgress(state) {
     name: scenario.name, delivered, stars, targets: scenario.passengers,
     remaining: Math.max(0, Math.ceil((state.scenarioEndDay ?? scenario.days) - state.day)),
     ...(scenario.passengerLabel ? { passengerLabel: scenario.passengerLabel } : {}),
-    ...(scenario.longHaul && !state.planes.some(plane => plane.route !== null) ? {
-      advice: state.routes.length ? 'Setze einen Widebody ein. Vergleiche Kauf und Leasing.' : 'Ziehe eine Route von London nach New York.',
-    } : {}),
+    ...(scenario.longHaul ? { advice: longHaulAdvice(state) } : {}),
     ...(valueTarget === null ? {} : { value, valueTarget }),
   };
 }

@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.50.0 · 2026-12-08 · Neues Transatlantik: zwei Landerechte, Zubringer und Hubs
+
+- Das letzte Kapitel ist neu: drei Städte je Seite – London, Paris und Amsterdam, New York, Boston und Chicago.
+- Nur der Widebody fliegt über den Ozean. Du hast 2 Landerechte: Wähle gut, welche zwei Städte du über den Atlantik verbindest.
+- Zubringer füllen die Langstrecke: Paris–London oder New York–Boston bringen Reisende zum Umsteigen. Mit einem Hub an beiden Enden buchen fast dreimal so viele.
+- Die Sterne zählen nur Atlantik-Passagiere: 8.000, 18.000 und 35.000. Ein Widebody allein reicht für einen Stern, für drei brauchst du Zubringer und Hubs.
+- Die Zielkarte zeigt, wie viele Landerechte du schon nutzt. Das Kapitel dauert 24 Tage (etwa 22 Minuten).
+
 ## v0.49.0 · 2026-12-08 · Nordlicht Air: klare Regel, echtes Gegenmittel
 
 - Nordlicht Air hat jetzt eine einfache Regel: Je 1 % dein Ticket teurer ist, bucht 1 % deiner Reisenden bei ihr. Bist du nicht teurer, wechselt niemand.

@@ -3,7 +3,7 @@ import { CONFIG } from '../config.js';
 import { scenarioFor } from './scenarios.js';
 import { hasDevelopment } from './development.js';
 import { random } from '../engine/rng.js';
-import { CITY, distanceKm } from './geo.js';
+import { CITY, crossesAtlantic, distanceKm } from './geo.js';
 import { changeReputation, createAirport, noteUnhappy, pushEvent, waitingTotal } from './state.js';
 import { isHub, itineraries, nextHop, routeBetween } from './network.js';
 import { cityArrivalText, newConnection, nextCity, updateConnection } from './city-rhythm.js';
@@ -21,16 +21,18 @@ export function reputationDemandFactor(reputation) {
   return D.repFactorMin + (D.repFactorMax - D.repFactorMin) * (reputation / R.max);
 }
 
-/** Demand between two cities before growth, reputation and price. */
-function pairVolume(a, b) {
+/** Demand between two cities before growth, reputation and price. Trips across the ocean are in high demand. */
+function pairVolume(state, a, b) {
   const dist = Math.max(D.minDistKm, distanceKm(a, b));
-  return D.base * D.sizeWeight[CITY[a].size] * D.sizeWeight[CITY[b].size] * Math.pow(dist / 1000, -D.distExp);
+  const longHaul = scenarioFor(state.mode)?.longHaul;
+  const ocean = longHaul && crossesAtlantic(a, b) ? longHaul.demand : 1;
+  return D.base * D.sizeWeight[CITY[a].size] * D.sizeWeight[CITY[b].size] * Math.pow(dist / 1000, -D.distExp) * ocean;
 }
 
 /** Share of the nominal demand that a city can supply: all its connections share one pool of travellers. */
 export function cityShare(state, from) {
   let nominal = 0;
-  for (const [dest, itinerary] of itineraries(state, from)) nominal += pairVolume(from, dest) * transferFactor(state, itinerary);
+  for (const [dest, itinerary] of itineraries(state, from)) nominal += pairVolume(state, from, dest) * transferFactor(state, itinerary);
   const pool = D.cityPool[CITY[from].size];
   return nominal > pool ? pool / nominal : 1;
 }
@@ -50,9 +52,7 @@ export function uncontestedDemand(state, a, b, price = CONFIG.pricing.normal) {
   const local = 1 + (state.airports[a]?.upgrades.marketing ?? 0) * CONFIG.airports.marketingDemand;
   const premium = price > CONFIG.pricing.normal && hasDevelopment(state, 'premium') ? nodes.premium.factor : 1;
   const factor = priceDemand(price) * CONFIG.profiles[state.profile].demand * marketing * premium;
-  const longHaul = scenarioFor(state.mode)?.longHaul;
-  if (longHaul) return longHaul.weeklyDemand * growth * rep * factor * local;
-  return pairVolume(a, b) * cityShare(state, a) * growth * rep * factor * local;
+  return pairVolume(state, a, b) * cityShare(state, a) * growth * rep * factor * local;
 }
 
 /** Expected bookings for the player, per week and direction. */

@@ -27,6 +27,11 @@ export function distanceKm(a, b) {
   return Math.hypot(A.x - B.x, A.y - B.y);
 }
 
+/** True if one city is in America and the other in Europe. */
+export function crossesAtlantic(a, b) {
+  return (CITY[a].lon < M.oceanLon) !== (CITY[b].lon < M.oceanLon);
+}
+
 /** Canonical key of an unordered city pair. */
 export function pairKey(a, b) {
   return a < b ? `${a}-${b}` : `${b}-${a}`;

@@ -17,6 +17,11 @@ import { CITIES } from './geo.js';
 const LEGACY_ARRIVALS_PER_DAY = 4; // rhythm saves before v0.40 counted four arrival ticks per day
 
 const STEPS = {
+  // v28 -> v29: Transatlantik counts the travellers carried across the ocean. Older chapters only had London–New York.
+  28: (s) => {
+    s.stats.atlantic = s.mode === 'transatlantic' ? s.stats.delivered : 0;
+    return s;
+  },
   // v27 -> v28: a rival can be beaten with the ticket price and comes back later on another route.
   27: (s) => {
     s.rivalBackOn = 0;
