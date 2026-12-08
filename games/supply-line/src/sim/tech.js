@@ -204,9 +204,22 @@ export function ammoUse(state, base) {
   return (hasTech(state, 'ammoEff') ? base * (1 - TECH.effects.ammoSaving) : base) * f;
 }
 
-/** Next depot stage of b: { level, radius, throughput, cost, tech } or null at max level. */
-export function nextDepotStage(b, state = null) {
+/** Probe „Depot mit Weiche“: true if a depot on this map picks a way at its first upgrade (CONFIG.depotBranches). */
+export function depotBranching(state, b) {
+  return b.type === 'depot' && (b.branch != null || !!CONFIG.depotBranches?.includes(state?.mapId));
+}
+
+/**
+ * Next depot stage of b: { level, radius, throughput, cost, tech } or null at max level.
+ * branch: the way a branching depot would take (its own once chosen, else this one, else 0).
+ */
+export function nextDepotStage(b, state = null, branch = 0) {
   if (state?.endless && (b.level ?? 1) >= 3) return endlessHqStage(b);
+  if (b.branch != null || depotBranching(state, b)) {
+    const way = b.branch ?? branch;
+    const stage = def('depot').branches[way]?.tiers[(b.level ?? 1) - 1];
+    return stage ? { level: (b.level ?? 1) + 1, branch: way, ...stage } : null;
+  }
   const ups = b.outpost ? def('depot').upgrades : def(b.type).upgrades; // SL-056: a Vorposten grows like a depot
   if (!ups) return null;
   const stage = ups[(b.level ?? 1) - 1];
@@ -214,8 +227,8 @@ export function nextDepotStage(b, state = null) {
 }
 
 /** { ok } or { ok: false, reason } – whether depot b can be upgraded now (incl. gold). */
-export function checkDepotUpgrade(state, b) {
-  const next = nextDepotStage(b, state);
+export function checkDepotUpgrade(state, b, branch = 0) {
+  const next = nextDepotStage(b, state, branch);
   if (!next) return { ok: false, reason: t('Höchste Stufe erreicht'), rule: 'max' };
   if (next.afterWave != null) {
     if (!endlessHqUnlock(state, next)) return { ok: false, reason: t('Ab Endlos-Welle {n}', { n: next.afterWave }), rule: 'wave' };

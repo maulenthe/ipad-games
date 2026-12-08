@@ -2523,7 +2523,7 @@ export function createRenderer(canvas) {
         stampsOn(false);
       }
       if (d.tower) drawChainDot(ctx, x + s / 2, y + s / 2, s, CHAIN_OF_TOWER[b.type]); // ART I2: chain dot on the socket
-      if (b.type === 'depot') drawDepotStore(ctx, b, x, y, s, zoomNow);
+      if (b.type === 'depot') { drawDepotStore(ctx, b, x, y, s, zoomNow); if (b.branch != null) drawDepotBranch(ctx, b, x, y, s, zoomNow); }
       if (up) upgradeBurst(x + s / 2, y + s / 2, s, up, T);
       if (pose?.detail != null && d.recipe && !d.tower) { // ART P1.5: the first smoke cloud of a new factory
         const p = pose.detail;
@@ -3961,6 +3961,42 @@ export function createRenderer(canvas) {
   }
 
   return { resize, draw, labels };
+}
+
+/** Probe „Depot mit Weiche“: crates (Lager) or two arrows (Umschlag) mark the way a depot took (THEME.depotBranch). */
+function drawDepotBranch(ctx, b, x, y, s, zoom) {
+  const B = THEME.depotBranch;
+  if (zoom < B.minZoom) return;
+  const tier = Math.max(1, (b.level ?? 1) - 1);
+  if (b.branch === 1) {
+    const c = s * B.crateSize;
+    ctx.lineWidth = s * 0.025;
+    ctx.strokeStyle = B.crateEdge;
+    ctx.fillStyle = B.crate;
+    const spots = [[0, 0], [-1, 0], [-0.5, -1]].slice(0, tier + 1); // stage II: two crates, III: a third on top
+    for (const [dx, dy] of spots) {
+      const cx = x + s - c * 1.05 + dx * c, cy = y + s - c * 1.05 + dy * c;
+      ctx.fillRect(cx, cy, c, c);
+      ctx.strokeRect(cx, cy, c, c);
+    }
+    return;
+  }
+  const len = s * B.arrowLen[Math.min(tier, B.arrowLen.length) - 1];
+  const my = y + s / 2;
+  ctx.strokeStyle = B.arrow;
+  ctx.lineWidth = s * B.arrowW;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  for (const side of [-1, 1]) {
+    const tip = x + s / 2 + side * (s / 2 + len * 0.6);
+    ctx.moveTo(tip - side * len, my);
+    ctx.lineTo(tip, my);
+    ctx.moveTo(tip - side * len * 0.45, my - len * 0.45);
+    ctx.lineTo(tip, my);
+    ctx.lineTo(tip - side * len * 0.45, my + len * 0.45);
+  }
+  ctx.stroke();
+  ctx.lineCap = 'butt';
 }
 
 /**

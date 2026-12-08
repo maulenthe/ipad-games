@@ -88,12 +88,12 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
         continue;
       }
       if (building === 'upgradeDepot') {
-        // ['upgradeDepot', col, row]: waits for gold and research.
+        // ['upgradeDepot', col, row, branch?]: waits for gold and research.
         const b = buildingAt(s, col, row);
-        const check = checkDepotUpgrade(s, b);
+        const check = checkDepotUpgrade(s, b, orders[next][3] ?? 0);
         if (!check.ok && noLab && (check.rule === 'max' || check.rule === 'tech')) { next++; continue; }
         if (!check.ok) break;
-        applyAction(s, { type: 'upgradeDepot', id: b.id });
+        applyAction(s, { type: 'upgradeDepot', id: b.id, branch: orders[next][3] ?? 0 }); // [.., branch]: Depot mit Weiche
         next++;
         continue;
       }

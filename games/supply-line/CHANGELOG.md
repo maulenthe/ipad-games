@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.251.0 – 2026-12-08 · Probe: Depot mit Weiche (Rostfluss)
+- **Auf Rostfluss wählst du beim Ausbau eines Depots einen Weg (Probe):** Das Depot-Fenster zeigt zwei Karten nebeneinander, beide 50 Gold.
+  - **⇄ Umschlag:** Netzradius 4, Durchsatz 10. Das Lager bleibt bei 12 je Munition. Für Depots, durch die viel Ware fließt, und um das Netz weit zu ziehen.
+  - **▦ Arsenal:** Lager 48 je Munition, der Netzradius bleibt 3. Das Arsenal füllt sich in der Bauphase und versorgt in der Welle die Türme an diesem Depot, auch wenn der Nachschub stockt.
+- **Jeder Weg hat eine zweite Stufe** (90 Gold): Umschlag Radius 5 und Durchsatz 16, Arsenal Lager 96. Die Wahl gilt für dieses Depot bis zum Abriss.
+- **Du siehst den Weg auf der Karte:** Ein Umschlag-Depot hat zwei Messingpfeile links und rechts, ein Arsenal einen Stapel Kisten (eine Kiste mehr auf Stufe III).
+- Alle anderen Karten bauen Depots wie bisher aus.
+
 ## v0.250.0 – 2026-12-08 · Kapitel III: Staffeln am Himmel
 - **Die späten Wellen in Eisgang, Gletscher und Polarnacht bringen Staffeln:** 24 bis 32 Flieger fliegen dicht zusammen, dazu mehr Luftschiffe. Eine Flak trifft mit jedem Schuss die ganze Gruppe. Deine Flak macht dort jetzt rund doppelt so viel Schaden wie bisher.
 - **Gletscher und Polarnacht werden zum Ende härter:** Die Gegner der späten Wellen haben bis zu 30 % mehr Leben. Wer nach Welle 15 nicht weiter baut, verliert dort Leben.

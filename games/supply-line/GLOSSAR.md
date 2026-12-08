@@ -225,5 +225,6 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | **Herausforderung** | Challenge | Grenze einer Kampagnenkarte für die ganze Partie, z. B. „Höchstens 4 Depots“. Bringt den dritten Stern. Steht vor dem Start auf der Karte. Einmal verfehlt, bleibt sie verfehlt. | Challenge, Bonusziel, Aufgabe |
 | **Leben-Stern** | Lives star | Zweiter Stern einer Karte: Sieg mit mindestens 75 % der Start-Leben. Pulsiert in der Ziel-Leiste orange, wenn er in Gefahr ist. | Lebensstern, Herz-Stern |
 | **Lager** (Depot) | Store | Vorrat eines Depots: Munition für die Türme an diesem Depot. Füllt sich in der Bauphase, wächst mit der Depot-Stufe, im Depot-Fenster an- und ausschaltbar. | Puffer, Speicher |
+| **Umschlag / Arsenal** (Weg eines Depots) | Transfer / Arsenal | Probe „Depot mit Weiche“ (Rostfluss): Beim ersten Ausbau wählst du einen Weg für dieses Depot. Umschlag: mehr Netzradius und Durchsatz, kleines Lager. Arsenal: großes Lager für die Türme an diesem Depot, Netzradius bleibt 3. Die Wahl gilt bis zum Abriss. | Pfad, Zweig (im Spieltext) |
 | **Einstellungen** | Settings | Tipps, Tutorial neu starten, Entwickler-Anzeige. | Optionen |
 | **Neu-Karte** | Unlock card | Karte beim Öffnen eines Systems im Kohlental (Depot, Labor und Forschung, Turm-Ausbau). Sie sagt, wozu es dient und wann es sich lohnt. | Popup, Freischalt-Dialog |

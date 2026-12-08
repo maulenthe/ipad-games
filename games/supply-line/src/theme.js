@@ -610,3 +610,6 @@ export function mixHex(base, top, k) {
 
 // Depot store (v0.238): the small bar under a depot – dark track, brass fill; `w`/`h` in tiles, at least `minPx` high.
 THEME.depotStore = { track: 'rgba(16,20,22,0.85)', fill: THEME.brass, w: 0.7, h: 0.09, minPx: 3, gap: 0.04 };
+// Probe „Depot mit Weiche“ (Paket E): the way a depot took shows on the board. Lager = a stack of crates at the lower
+// right corner (one more per stage), Umschlag = two brass arrows left and right of the ring (longer at stage III).
+THEME.depotBranch = { crate: '#d09a5c', crateEdge: '#3a2716', crateSize: 0.24, arrow: THEME.brass, arrowW: 0.06, arrowLen: [0.14, 0.2], minZoom: 0.35 };

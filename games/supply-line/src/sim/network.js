@@ -26,6 +26,7 @@ export function depotStats(b) {
     const stage = CONFIG.endlessHQ.stages.find(s => s.level === level);
     return stage ? { ...stage, throughput: stage.throughput * stage.starts } : null;
   }
+  if (level > 1 && b.branch != null) return d.branches[b.branch].tiers[level - 2]; // Probe „Depot mit Weiche“
   return level > 1 ? d.upgrades[level - 2] : d.depot;
 }
 

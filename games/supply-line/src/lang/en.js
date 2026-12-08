@@ -112,7 +112,10 @@ export const EN = {
     },
     buildings: {
       hq: { name: 'Headquarters', outpost: { name: 'Outpost', plate: 'O' } },
-      depot: { name: 'Depot', short: 'Depot', hint: 'Extends the network by 3 tiles' },
+      depot: { name: 'Depot', short: 'Depot', hint: 'Extends the network by 3 tiles', branches: [
+        { name: 'Transfer', desc: 'Wider and faster. The store stays small.' },
+        { name: 'Arsenal', desc: 'A big store for the towers here. The network stays small.' },
+      ] },
       saline: { name: 'Saltworks', short: 'Saltworks', hint: 'By water. 1 salt per 3 s' },
       acidworks: { name: 'Acid works', short: 'Acid works', hint: '1 salt → 4 acid' },
       acidSprayer: { name: 'Acid sprayer', short: 'Acid', hint: '1 acid per 4 bursts. Area damage over time; eats armour', paths: [

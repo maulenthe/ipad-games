@@ -25,7 +25,7 @@ import { sapThreat, worstJam } from './sim/sapper.js';
 import { convoyOf, isConvoy, convoyPct } from './sim/convoy.js';
 import { thawAhead, iceLinks } from './sim/thaw.js';
 import { buildCost, talentAdd, talentMul } from './sim/talents.js';
-import { capOf, hqCap, checkResearch, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed, closedBy, techCost, missingReqs, missingText, switchLadder, techLevel } from './sim/tech.js';
+import { capOf, hqCap, checkResearch, nextDepotStage, depotBranching, recipeTime, hasTech, ammoUse, techAllowed, closedBy, techCost, missingReqs, missingText, switchLadder, techLevel } from './sim/tech.js';
 import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio, countChange, newEnemyTypes, surgeTypes, routeOf, planHasNetFoes, nextNetWave } from './sim/waves.js';
 import { createLoop, simSpeed, resumeSpeed } from './engine/loop.js';
 import { settingsModel, devAllowed } from './settings.js';
@@ -781,8 +781,8 @@ const ui = createUI(document.getElementById('ui'), {
     // POLISH 5 (QA 07.12.): no „Ausgebaut“ toast – „Stufe II“ rises over the tower and the forecast pop answers.
     dispatch({ type: 'upgradeTower', id, path });
   },
-  onUpgrade(id) {
-    const r = dispatch({ type: 'upgradeDepot', id });
+  onUpgrade(id, branch = 0) {
+    const r = dispatch({ type: 'upgradeDepot', id, branch });
     if (r.ok) ui.showToast(t('Auf Stufe {n} ausgebaut', { n: ROMAN[r.level] }));
   },
   onStartWave() {
@@ -1171,6 +1171,9 @@ function depotModel(b, online) {
   let stages = 1;
   while (stages <= ups.length && techAllowed(state, ups[stages - 1].tech)) stages++;
   if (state.endless && b.type === 'hq' && !b.outpost) stages = 5;
+  // Probe „Depot mit Weiche“: two ways from stage II on the maps in CONFIG.depotBranches (one card each until chosen).
+  const branching = depotBranching(state, b);
+  if (branching) stages = techAllowed(state, 'depot2') ? 1 + def('depot').branches[b.branch ?? 0].tiers.length : 1;
   const next = nextDepotStage(b, state);
   const freeEndlessHq = state.endless && b.type === 'hq' && !b.outpost && next?.level === 3 && !techAllowed(state, next.tech);
   const offered = next && (next.afterWave != null || freeEndlessHq || techAllowed(state, next.tech));
@@ -1185,14 +1188,20 @@ function depotModel(b, online) {
     now: { radius: netRadius(state, b), throughput: depotStats(b).throughput * talentMul(state, 'throughput'), store: depotCap(b) },
     // Depot store: what the depot keeps for the towers at it, in numbers
     store: depotCap(b) ? { cap: depotCap(b), on: !!b.storeOn, goods: [...new Set([...depotGoods(state, b), ...Object.keys(b.store).filter((g) => b.store[g] >= 1)])].map((g) => [g, b.store[g] ?? 0]) } : null,
-    next: offered ? {
-      level: next.level, cost: next.cost, store: b.type === 'depot' ? next.store : 0,
-      radius: next.radius + talentAdd(state, 'radius'), throughput: next.throughput * (next.starts ?? 1) * talentMul(state, 'throughput'),
-      tech: next.afterWave != null ? (endlessLocked ? t('Ab Endlos-Welle {n}', { n: next.afterWave }) : null) : freeEndlessHq || hasTech(state, next.tech) ? null : CONFIG.tech.nodes[next.tech].name,
-      effect: next.level === 4 && next.afterWave != null ? t('Notreserve: leere Türme erhalten bis zu {n} Munition aus dem HQ.', { n: CONFIG.endlessHQ.reserveUnits }) : next.level === 5 && next.afterWave != null ? t('Zweiter Ausgang: doppelte Abfahrten am HQ.') : null,
-    } : null,
+    next: offered ? stageModel(next) : null,
+    // the way this depot took (its name heads the card) or, before the first upgrade, both ways side by side
+    branch: b.branch != null ? def('depot').branches[b.branch] : null,
+    ways: branching && b.branch == null && offered ? def('depot').branches.map((w, i) => ({ name: w.name, icon: w.icon, desc: w.desc, next: stageModel(nextDepotStage(b, state, i)) })) : null,
     gold: state.gold,
   });
+  function stageModel(st) {
+    return {
+      level: st.level, cost: st.cost, store: b.type === 'depot' ? st.store : 0,
+      radius: st.radius + talentAdd(state, 'radius'), throughput: st.throughput * (st.starts ?? 1) * talentMul(state, 'throughput'),
+      tech: st.afterWave != null ? (endlessLocked ? t('Ab Endlos-Welle {n}', { n: st.afterWave }) : null) : freeEndlessHq || hasTech(state, st.tech) ? null : CONFIG.tech.nodes[st.tech].name,
+      effect: st.level === 4 && st.afterWave != null ? t('Notreserve: leere Türme erhalten bis zu {n} Munition aus dem HQ.', { n: CONFIG.endlessHQ.reserveUnits }) : st.level === 5 && st.afterWave != null ? t('Zweiter Ausgang: doppelte Abfahrten am HQ.') : null,
+    };
+  }
 }
 
 /** Upgrade paths of a tower for the info panel (VISION §6). */

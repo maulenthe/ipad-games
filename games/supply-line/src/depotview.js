@@ -15,8 +15,10 @@ const DEC = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
  *   now: { radius, throughput }, next: null | { level, cost, radius, throughput, tech (name of the missing research or null) },
  *   gold, jam (seconds the depot stays jammed by a sapper, optional),
  *   store: null | { cap, on, goods: [[good, units]] } (depot store; now.store / next.store = cap per ammo good),
+ *   branch: null | { name, icon } (the way this depot took), ways: null | [{ name, icon, desc, next }] (both ways, before the choice),
  * }
- * Returns { load, nodes, next, doneText, store }:
+ * Returns { load, nodes, next, ways, pathName, doneText, store }:
+ *   ways: null | [{ name, icon, desc, next }] – one card per way (next as below); pathName: head of the card
  *   store: null | { label, tip, share (0..1), rows: [{ good, text: '8 / 12' }], note ('' or why it stays empty) }
  *   load: null | { share (0..1), word, tone ('good' | 'warn' | 'bad'), tip ('' or what to do when full) }
  *   nodes: stages as upgrade-tree nodes ({ state: 'done' | 'next' | 'later', tech })
@@ -40,13 +42,11 @@ export function depotView(d) {
     state: k < d.level ? 'done' : k === d.level ? 'next' : 'later',
     tech: k === d.level && !!d.next?.tech,
   }));
-  let next = null;
-  if (d.next) {
-    const n = d.next;
+  const card = (n) => {
     const gold = (v) => t('{n} Gold', { n: DEC.format(v) });
     const price = n.tech ? `🔒 ${n.tech} · ${gold(n.cost)}`
       : d.gold < n.cost ? t('fehlen {n} Gold', { n: DEC.format(n.cost - d.gold) }) : gold(n.cost);
-    next = {
+    return {
       name: t('Stufe {n}', { n: ROMAN[n.level - 1] }),
       price,
       effect: n.effect ?? null,
@@ -57,7 +57,11 @@ export function depotView(d) {
         ...(n.store ? [{ key: 'store', label: P.storeLabel, from: d.now.store, to: n.store, unit: P.storeUnit }] : []),
       ],
     };
-  }
+  };
+  const next = d.next ? card(d.next) : null;
+  // Probe „Depot mit Weiche“: before the first upgrade both ways side by side, each with its own card.
+  const ways = d.ways ? d.ways.map((w) => ({ name: w.name, icon: w.icon, desc: w.desc, next: card(w.next) })) : null;
+  const pathName = d.branch ? `${d.branch.icon} ${d.branch.name}` : P.pathName;
   const doneText = next ? '' : `${P.radiusLabel} ${DEC.format(d.now.radius)} ${P.radiusUnit} · ${P.throughputLabel} ${DEC.format(d.now.throughput)} ${P.throughputUnit}`;
   const g = d.store?.goods ?? [];
   const store = d.store ? {
@@ -66,5 +70,5 @@ export function depotView(d) {
     rows: g.map(([good, n]) => ({ good, text: `${Math.floor(n)} / ${d.store.cap}` })),
     note: g.length || !d.store.on ? '' : P.storeNone,
   } : null;
-  return { load, nodes, next, doneText: next || !d.now.store ? doneText : `${doneText} · ${P.storeLabel} ${d.now.store}`, store };
+  return { load, nodes, next, ways, pathName, doneText: next || !d.now.store ? doneText : `${doneText} · ${P.storeLabel} ${d.now.store}`, store };
 }

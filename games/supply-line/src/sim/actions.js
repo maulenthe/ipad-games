@@ -97,13 +97,16 @@ function runAction(state, action) {
     case 'upgradeDepot': {
       const b = state.buildings.find((x) => x.id === action.id);
       if (!b || !def(b.type).depot) return { ok: false, reason: t('Nur für Depots und HQ') };
-      const check = checkDepotUpgrade(state, b);
+      const branch = action.branch ?? 0; // Probe „Depot mit Weiche“: the way at the first upgrade (0 Umschlag, 1 Lager)
+      if (branch !== 0 && branch !== 1) return { ok: false, reason: t('Unbekannter Pfad') };
+      const check = checkDepotUpgrade(state, b, branch);
       if (!check.ok) return check;
-      const next = nextDepotStage(b, state);
+      const next = nextDepotStage(b, state, branch);
       state.gold -= next.cost;
       recordSpend(state, 'depot', next.cost);
       b.invested = (b.invested ?? 0) + next.cost;
       b.level = next.level;
+      if (next.branch != null) b.branch = next.branch;
       state.netRev += 1; // radius changed
       return { ok: true, level: b.level };
     }

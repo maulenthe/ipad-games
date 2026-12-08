@@ -12,7 +12,7 @@ import { longer } from './latewaves.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.250.0',
+  version: '0.251.0',
 };
 
 export const CONFIG = {
@@ -621,6 +621,19 @@ export const CONFIG = {
       upgrades: [
         { radius: 4, throughput: 8, store: 24, cost: 50, tech: 'depot2' },
         { radius: 5, throughput: 14, store: 40, cost: 90, tech: 'depot3' },
+      ],
+      // Probe „Depot mit Weiche“ (Paket E, SL 1.1 Punkt 4; only the maps in CONFIG.depotBranches): from stage II the
+      // player picks one way for this depot. Umschlag = wider and faster in the wave, small store. Arsenal = big store
+      // for its towers (fills in quiet time), the network stays small. Both tiers need „Depot II“ only.
+      branches: [
+        { name: 'Umschlag', icon: '⇄', desc: 'Weiter und schneller. Das Lager bleibt klein.', tiers: [
+          { radius: 4, throughput: 10, store: 12, cost: 50, tech: 'depot2' },
+          { radius: 5, throughput: 16, store: 12, cost: 90, tech: 'depot2' },
+        ] },
+        { name: 'Arsenal', icon: '▦', desc: 'Großes Lager für die Türme hier. Das Netz bleibt klein.', tiers: [
+          { radius: 3, throughput: 5, store: 48, cost: 50, tech: 'depot2' },
+          { radius: 3, throughput: 6, store: 96, cost: 90, tech: 'depot2' },
+        ] },
       ],
       hint: 'Erweitert das Netz um 3 Felder',
     },
@@ -1411,6 +1424,8 @@ export const CONFIG = {
   // where: places for the context tips. camera: start view (tile). The tutorial runs on tutorialMap.
   // Optik-Probe „helle Platte“ (CEO 08.12.): maps drawn with the day palette (THEME.biomes.day). Empty list = all at night.
   dayPlate: ['kohlental'],
+  // Probe „Depot mit Weiche“ (Paket E, 08.12.): maps where a depot upgrade is a choice (buildings.depot.branches).
+  depotBranches: ['rostfluss'],
   defaultMap: 'kohlental',
   tutorialMap: 'kohlental',
   maps: {

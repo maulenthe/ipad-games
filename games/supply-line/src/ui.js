@@ -1138,20 +1138,31 @@ export function createUI(root, handlers) {
         el('div', { class: 'load-top' }, el('span', { class: 'lk' }, v.store.label), el('div', { class: 'load-track' }, refs.sfill), refs.srows),
         refs.stip, refs.sbtn);
     }
-    const tree = upgradeTree({ name: P.pathName, level: v.nodes.filter((n) => n.state === 'done').length, nodes: v.nodes }, 0);
+    const tree = upgradeTree({ name: v.pathName, level: v.nodes.filter((n) => n.state === 'done').length, nodes: v.nodes }, 0);
+    const rowsOf = (next) => next.rows.map((r) => el('div', { class: 'dmain up' },
+      el('span', { class: 'dlabel' }, ...(hasIcon(r.key) ? [goodIcon(r.key, 16)] : []), r.label),
+      // a value that stays (Arsenal: radius) shows once, without arrow and green
+      el('span', { class: 'dval' }, ...(r.from === r.to ? [el('b', { class: 'same' }, DEC.format(r.to))] : [el('s', {}, DEC.format(r.from)), ' → ', el('b', {}, DEC.format(r.to))]), el('small', {}, ` ${r.unit}`))));
     let card;
-    if (v.next) {
+    if (v.ways) {
+      // Probe „Depot mit Weiche“: two ways side by side like the two paths of a tower; the choice holds for good.
+      refs.ways = v.ways.map((w, i) => {
+        const cost = el('span', { class: 'cost' });
+        const btn = el('button', { class: 'btn wide upgrade', onclick: () => handlers.onUpgrade(id, i) }, el('span', {}, w.next.name), cost);
+        return { cost, btn };
+      });
+      card = el('div', { class: 'paths depot-ways' }, ...v.ways.map((w, i) => el('div', { class: 'path depot' },
+        el('div', { class: 'path-head' }, el('b', {}, `${w.icon} ${w.name}`)), el('p', { class: 'muted small' }, w.desc),
+        refs.ways[i].btn, el('div', { class: 'deltas' }, ...rowsOf(w.next)))));
+    } else if (v.next) {
       refs.cost = el('span', { class: 'cost' });
       refs.btn = el('button', { class: 'btn wide upgrade', onclick: () => handlers.onUpgrade(id) }, el('span', {}, v.next.name), refs.cost);
-      const rows = v.next.rows.map((r) => el('div', { class: 'dmain up' },
-        el('span', { class: 'dlabel' }, ...(hasIcon(r.key) ? [goodIcon(r.key, 16)] : []), r.label),
-        el('span', { class: 'dval' }, el('s', {}, DEC.format(r.from)), ' → ', el('b', {}, DEC.format(r.to)), el('small', {}, ` ${r.unit}`))));
       card = el('div', { class: 'paths one' }, el('div', { class: 'path wide depot' },
-        el('div', { class: 'path-head' }, el('b', {}, P.pathName)), tree, refs.btn, el('div', { class: 'deltas' }, ...rows),
+        el('div', { class: 'path-head' }, el('b', {}, v.pathName)), tree, refs.btn, el('div', { class: 'deltas' }, ...rowsOf(v.next)),
         v.next.effect ? el('p', { class: 'muted small' }, v.next.effect) : ''));
     } else {
       card = el('div', { class: 'paths one' }, el('div', { class: 'path done' },
-        el('div', { class: 'path-head' }, el('b', {}, P.pathName)), tree, el('div', { class: 'muted small' }, v.doneText)));
+        el('div', { class: 'path-head' }, el('b', {}, v.pathName)), tree, el('div', { class: 'muted small' }, v.doneText)));
     }
     patchDepot(refs, v);
     return { load, store, card, ...refs };
@@ -1175,14 +1186,17 @@ export function createUI(root, handlers) {
       if (r.tip.textContent !== v.load.tip) r.tip.textContent = v.load.tip;
       r.tip.classList.toggle('hidden', !v.load.tip);
     }
-    if (r.cost && v.next && r.cost.dataset.t !== v.next.price) {
-      r.cost.dataset.t = v.next.price;
-      const cp = costParts(v.next.price);
-      r.cost.replaceChildren(...(cp.why ? [el('span', { class: 'why-t' }, cp.why)] : []), el('b', {}, cp.price));
-      r.cost.classList.toggle('why', !!cp.why);
-      r.cost.classList.toggle('short', cp.warn);
-      r.btn.classList.toggle('locked', !v.next.ok);
-    }
+    if (r.cost && v.next) patchPrice(r.cost, r.btn, v.next);
+    if (r.ways && v.ways) v.ways.forEach((w, i) => patchPrice(r.ways[i].cost, r.ways[i].btn, w.next));
+  }
+  function patchPrice(cost, btn, next) {
+    if (cost.dataset.t === next.price) return;
+    cost.dataset.t = next.price;
+    const cp = costParts(next.price);
+    cost.replaceChildren(...(cp.why ? [el('span', { class: 'why-t' }, cp.why)] : []), el('b', {}, cp.price));
+    cost.classList.toggle('why', !!cp.why);
+    cost.classList.toggle('short', cp.warn);
+    btn.classList.toggle('locked', !next.ok);
   }
   let factoryOpen = false; // Clean-Pass 2026-12-03: factory details (recipe amounts, time), closed by default
   /** Clean-Pass 2026-12-03 (Art, Fabrik-Panel): one recipe row [in + in → out], the rate once under the arrow. */
@@ -1253,7 +1267,7 @@ export function createUI(root, handlers) {
     // The lock text ("fehlen 12 Gold") changes with every kill: it is patched in place, not part of the structure.
     // Depot/HQ: load, price and „ok“ change all the time – they are patched in place like the lock text.
     const up = model.upgrade && { nodes: model.upgrade.nodes, next: model.upgrade.next && { name: model.upgrade.next.name, rows: model.upgrade.next.rows, effect: model.upgrade.next.effect },
-      done: model.upgrade.doneText, load: !!model.upgrade.load, store: model.upgrade.store && [model.upgrade.store.note, model.upgrade.store.rows.length] };
+      done: model.upgrade.doneText, load: !!model.upgrade.load, head: model.upgrade.pathName, ways: model.upgrade.ways?.map((w) => [w.name, w.next.rows]), store: model.upgrade.store && [model.upgrade.store.note, model.upgrade.store.rows.length] };
     const struct = JSON.stringify([model.id, model.type, model.name, model.lines.map((l) => [l[0], l[2], l[3]]), model.refund, model.tower, up, model.paths, model.lab, model.hall, model.gap, model.steer,
       model.factory && [model.factory.ins.map((x) => x.good), model.factory.outs.map((x) => x.good)]],
       (k, v) => (k === 'lock' ? undefined : v));
