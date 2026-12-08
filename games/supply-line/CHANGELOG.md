@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.255.0 – 2026-12-08 · Ausgeschöpft mit eigenem Gesicht
+- **Ausgeschöpft sieht nicht mehr aus wie das Kohlental:** Die Karte ist ein alter Tagebau. Die Gegner steigen von links oben in fünf Stufen nach rechts unten hinab. Dann laufen sie auf der Grubensohle zurück und verlassen die Grube links unten.
+- **Dein HQ steht im Tal unter den Stufen.** Rechts oben liegt ein Grubensee, daneben ein großer Wald.
+- **Neue Lage für deine Türme:** Auf der Treppe sieht kein Turm zwei Wege. Du verteidigst Stufe für Stufe. Gegen den Schwarm in Welle 7 hilft „Kadenz“ an den Stufen-Türmen.
+- **Dein Netz wandert die Stufen hinab:** erst zum Wald im Westen, dann in die Tasche unter der vierten Stufe, zuletzt über den Weg zum großen Wald hinter der zweiten Stufe.
+- Die Gegner haben etwas weniger Lebenspunkte als vorher (die Treppe ist schwerer zu halten). Eine laufende Partie auf Ausgeschöpft beginnt beim Laden neu (die alten Gebäude stünden auf dem Weg). Deine Sterne bleiben.
+
 ## v0.254.0 – 2026-12-08 · Probe „Tag“: Das Netz bringt die Farbe (Kohlental)
 - **Kein gelber Fleck mehr um das HQ:** Bei Tag hat die Wiese in deinem Netz genau ihre eigene, satte Farbe.
 - **Außerhalb des Netzes liegt ein heller Dunst.** Er macht die Wiese heller, nicht schmutzig. Baust du ein Depot, weicht der Dunst in einer halben Sekunde: Du siehst sofort, wie weit dein Netz reicht.

@@ -50,9 +50,9 @@ test('the line names the danger in words first – the problem, not the answer (
   }
 });
 
-// Bergpass and Salzküste left the list on 08.12.: own shape (SL 1.1 Punkt 7); „Keine Welle ohne Wahl“ is not rolled
-// out further. Their bot tests (bergpass.test.js, salzkueste.test.js) measure the new shapes.
-for (const [mapId, most] of [['frostsee', 3], ['ausgeschoepft', 6], ['vorposten', 3], ['hafenfestung', 2]]) {
+// Bergpass, Salzküste and Ausgeschöpft left the list on 08.12.: own shape (SL 1.1 Punkt 7); „Keine Welle ohne Wahl“ is not rolled
+// out further. Their bot tests (bergpass, salzkueste, ausgeschoepft .test.js) measure the new shapes.
+for (const [mapId, most] of [['frostsee', 3], ['vorposten', 3], ['hafenfestung', 2]]) {
   test(`${mapId}: from wave 6 at most ${most} waves in a row without a choice; ≤ 150 gold idle from wave 9`, (t) => {
     const { rows: all, end } = measure(mapId);
     assert.equal(end.phase, 'won');

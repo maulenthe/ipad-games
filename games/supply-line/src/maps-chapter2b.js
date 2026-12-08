@@ -6,40 +6,46 @@ export const CHAPTER_2B = {
   // Map 8: the new idea is finite resource fields (src/sim/reserves.js). Every field holds deplete[kind] units
   // per tile. The small forests next to the HQ run dry around wave 5–7; the big fields lie far out, behind or
   // between the path lanes. The network has to wander, and worked-out extractors are torn down for a refund.
+  // Own face (SL 1.1 Punkt 7, 08.12.): an old open-pit mine. The enemies come down its terraces – a staircase from
+  // the top left to the bottom right (5 steps) – then walk back west along the pit floor (row 22) and leave at the
+  // bottom left. The HQ stands in the valley below the steps; a flooded pit (Grubensee) lies up on the right.
   ausgeschoepft: {
     name: 'Ausgeschöpft',
-    blurb: 'Ein altes Bergbautal. Jedes Feld gibt nur eine bestimmte Menge her. Die großen Vorkommen liegen weit draußen.',
+    blurb: 'Ein alter Tagebau. Die Gegner steigen die Stufen hinab. Jedes Feld gibt nur eine bestimmte Menge her, die großen Vorkommen liegen weit draußen.',
     idea: 'Neu: Versiegende Vorkommen',
     biome: 'mountain',
     cols: 40,
     rows: 26,
-    path: [[40, 4], [17, 4], [17, 11], [30, 11], [30, 15], [5, 15], [5, 21], [40, 21]],
-    hq: { col: 12, row: 7 },
-    camera: { col: 15, row: 9 },
+    path: [[-1, 1], [9, 1], [9, 6], [17, 6], [17, 11], [25, 11], [25, 16], [33, 16], [33, 22], [4, 22], [4, 26]],
+    hq: { col: 11, row: 9 },
+    camera: { col: 15, row: 11 },
     // Units per tile of a field (reserves.js). A 2×2 forest holds 4 × deplete.forest wood.
     deplete: { forest: 40, ore: 45, coal: 45, oil: 60, copper: 45 },
     // SL-053 (since 05.12. on every campaign map): ranks and Verbund also in classic and endless matches on this map.
     veterans: true,
     bonds: true,
     resources: {
-      // Near the HQ: small forests (run dry first). Far out: big forests west, inside the loop and east.
-      forest: [[10, 10, 2, 2], [14, 7, 2, 1], [5, 2, 3, 3], [20, 12, 3, 3], [33, 6, 4, 4], [8, 17, 5, 2], [1, 9, 3, 4]],
-      ore: [[22, 6, 2, 2], [35, 13, 2, 3]],
-      coal: [[24, 12, 2, 2], [1, 17, 2, 3]],
+      // Near the HQ: small forests (run dry first). Far out: above the steps (behind the path), west, in the
+      // pocket below the fourth step and under the pit floor.
+      forest: [[8, 10, 2, 2], [13, 8, 2, 1], [21, 1, 4, 4], [0, 12, 3, 4], [19, 17, 4, 3], [10, 23, 5, 2], [34, 6, 4, 4]],
+      ore: [[20, 8, 2, 2], [28, 18, 2, 3]],
+      coal: [[14, 14, 2, 2], [1, 18, 2, 3]],
       // Chains C and D only outside the campaign (classic and endless use all chains).
       oil: [[36, 23, 2, 2]],
-      copper: [[14, 23, 3, 2]],
+      copper: [[22, 23, 3, 2]],
+      // The flooded pit (no carrier crosses it).
+      water: [[28, 2, 6, 4]],
     },
     where: {
       forest: 'neben dem HQ',
-      chainB: 'Erz liegt oben in der Pfadschleife, Kohle unten darin. Größere Vorkommen liegen weit rechts und links unten.',
-      chainC: 'Die Ölquelle liegt rechts unten hinter dem letzten Pfad.',
-      chainD: 'Kupfer liegt unten in der Mitte hinter dem letzten Pfad. Die Wickelei braucht auch Kohle.',
+      chainB: 'Erz liegt oben hinter der zweiten Stufe, Kohle unten im Tal. Größere Vorkommen liegen rechts unten in der Tasche und links unten.',
+      chainC: 'Die Ölquelle liegt rechts unten unter der Grubensohle.',
+      chainD: 'Kupfer liegt unten in der Mitte unter der Grubensohle. Die Wickelei braucht auch Kohle.',
     },
     wonTip: 'Das Tal ist ausgeschöpft, aber es hält. Dein Netz ist mit dem Nachschub gewandert.',
     campaign: {
       // Säule 1, Leiter (06.12.): 1.0 → 0.97. Map 8 was the tightest of chapter II (main bot loses at enemy HP × 1.05).
-      hp: 0.93, // v0.237 (22 waves, fields × 1.25): was 0.97
+      hp: 0.88, // v0.255 (own shape, staircase: no tower sees two lanes): 0.93 → 0.88 (bot 18 ♥; 0.91 → 8 ♥, 0.93 → 3 ♥)
       startTech: ['chainB'],
       waves: [
         // SL-052 probe „Störsender“ from wave 10: carriers near it stand still (sim/jammer.js).
@@ -264,13 +270,13 @@ export const CHAPTER_2B = {
 export const CHAPTER_2B_EN = {
   ausgeschoepft: {
     name: 'Worked Out',
-    blurb: 'An old mining valley. Every field yields only so much. The big deposits lie far out.',
+    blurb: 'An old open-pit mine. The enemies come down its steps. Every field yields only so much, the big deposits lie far out.',
     idea: 'New: Fields run dry',
     where: {
       forest: 'next to the HQ',
-      chainB: 'Ore lies at the top inside the path loop, coal at the bottom. Bigger deposits lie far right and bottom left.',
-      chainC: 'The oil well lies bottom right beyond the last path.',
-      chainD: 'Copper lies bottom centre beyond the last path. The coil works also needs coal.',
+      chainB: 'Ore lies up behind the second step, coal down in the valley. Bigger deposits lie bottom right in the pocket and bottom left.',
+      chainC: 'The oil well lies bottom right below the pit floor.',
+      chainD: 'Copper lies bottom centre below the pit floor. The coil works also needs coal.',
     },
     wonTip: 'The valley is worked out, but it holds. Your network moved with the supply.',
     campaign: {

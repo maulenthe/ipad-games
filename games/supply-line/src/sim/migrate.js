@@ -238,6 +238,14 @@ const STEPS = {
     fresh.saveVersion = 39;
     return fresh;
   },
+  // v40 (v0.254) -> v41: Ausgeschöpft has its own shape (the steps of an open-pit mine, SL 1.1 Punkt 7). Its old
+  // buildings stand on the new path, so a running Ausgeschöpft match starts again (same seed, difficulty, rules).
+  40: (s) => {
+    if (s.mapId !== 'ausgeschoepft') return s;
+    const fresh = createState(s.seed ?? 1, 'ausgeschoepft', s.difficulty, s.rules, s.modifiers ?? []);
+    fresh.saveVersion = 40;
+    return fresh;
+  },
   // v5 (v0.5) -> v6: tower upgrade paths, sticky mines, shells carry only their tower.
   5: (s) => {
     s.mines ??= [];

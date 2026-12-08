@@ -46,18 +46,18 @@ test('bonds on every campaign map (Kohlental after its card), classic only on ma
 
 test('touching towers of the same kind bond – side by side and diagonally; other kinds and gaps do not', () => {
   const s = camp();
-  const a = build(s, 'crossbow', 15, 5);
+  const a = build(s, 'crossbow', 10, 8);
   assert.equal(bondCount(s, a), 0);
-  const side = build(s, 'crossbow', 15, 6);
+  const side = build(s, 'crossbow', 10, 9);
   assert.equal(bondCount(s, a), 1);
   assert.equal(bondCount(s, side), 1);
-  const diag = build(s, 'crossbow', 14, 7 - 3); // (14,4): diagonal to (15,5)
+  const diag = build(s, 'crossbow', 9, 7); // diagonal to (10,8)
   assert.equal(bondCount(s, a), 2);
-  assert.equal(bondCount(s, diag), 1, '(14,4) does not touch (15,6)');
-  const gap = build(s, 'crossbow', 13, 5); // one tile left of (14,4)'s column, touches (14,4) diagonally only
+  assert.equal(bondCount(s, diag), 1, '(9,7) does not touch (10,9)');
+  const gap = build(s, 'crossbow', 8, 8); // one tile left of (9,7)'s column, touches (9,7) diagonally only
   assert.equal(bondCount(s, gap), 1);
   assert.equal(bondCount(s, a), 2, 'two tiles away: no bond');
-  build(s, 'boltshop', 16, 6);
+  build(s, 'boltshop', 11, 7);
   assert.equal(bondCount(s, a), 2, 'a workshop is no partner');
   assert.equal(bondPairs(s).length, 3);
   assert.ok(Math.abs(bondMul(s, a) - (1 + 2 * B.per)) < 1e-9);
@@ -66,10 +66,10 @@ test('touching towers of the same kind bond – side by side and diagonally; oth
 test('a bonded tower fires faster and so uses more ammo per minute', () => {
   const cooldownOf = (partners) => {
     const s = camp();
-    const a = build(s, 'crossbow', 15, 5);
-    if (partners) build(s, 'crossbow', 15, 6);
+    const a = build(s, 'crossbow', 10, 8);
+    if (partners) build(s, 'crossbow', 10, 9);
     a.input.bolts = 20;
-    spawnEnemy(s, 'runner', 1, 22, 0); // on row 4 near the bend, in reach of (15,5)
+    spawnEnemy(s, 'runner', 1, 17, 0); // on row 6 below step 1, in reach of (10,8)
     s.enemies.at(-1).hp = 1e6;
     stepTowers(s, 0.01);
     assert.equal(a.shots, 1);
@@ -84,12 +84,12 @@ test('a bonded tower fires faster and so uses more ammo per minute', () => {
 
 test('the placement preview names the partners and the bonus; the build button says „Verbund +8 %“', () => {
   const s = camp();
-  build(s, 'crossbow', 15, 5);
-  const p = bondPreview(s, 'crossbow', 15, 6);
+  build(s, 'crossbow', 10, 8);
+  const p = bondPreview(s, 'crossbow', 10, 9);
   assert.equal(p.partners.length, 1);
   assert.ok(Math.abs(p.bonus - B.per) < 1e-9);
-  assert.equal(bondPreview(s, 'mortar', 15, 6).partners.length, 0, 'other kind');
-  assert.equal(bondPreview(s, 'sawmill', 15, 6), null, 'no tower');
+  assert.equal(bondPreview(s, 'mortar', 10, 9).partners.length, 0, 'other kind');
+  assert.equal(bondPreview(s, 'sawmill', 10, 9), null, 'no tower');
   assert.equal(bondPreview(camp('kohlental'), 'crossbow', 6, 5), null, 'map without bonds');
   const a = { x: 100, y: 100 };
   const b = { x: 140, y: 140 };
@@ -118,10 +118,10 @@ test('learn card „Neu: Verbund“ (Kohlental, after the tutorial) names the co
   }
 });
 
-test('map 8 with bonds: the main bot still wins in 30–46 minutes and builds at least one bond', () => {
+test('map 8 with bonds: the main bot still wins and builds at least one bond', () => {
   let bonded = 0;
   const r = playBot(MAIN_A, {
-    mapId: ID, rules: 'campaign', spend: true, retire: true, cap: { sawmill: 4 },
+    mapId: ID, rules: 'campaign', spend: 'surplus', retire: true, cap: { sawmill: 4 }, // own shape 08.12.: as the map test
     onWave: (s) => { bonded = Math.max(bonded, bondPairs(s).length); },
   });
   assert.equal(r.phase, 'won', `wave ${r.wave}, lives ${r.lives}`);
@@ -132,10 +132,10 @@ test('map 8 with bonds: the main bot still wins in 30–46 minutes and builds at
 const block = () => {
   const s = camp();
   s.countdown = 1e6;
-  const a = build(s, 'crossbow', 15, 5);
-  const b = build(s, 'crossbow', 15, 6);
-  const c = build(s, 'crossbow', 16, 7);
-  const lone = build(s, 'crossbow', 13, 9);
+  const a = build(s, 'crossbow', 10, 8);
+  const b = build(s, 'crossbow', 10, 9);
+  const c = build(s, 'crossbow', 9, 8);
+  const lone = build(s, 'crossbow', 14, 10);
   return { s, a, b, c, lone };
 };
 
@@ -189,7 +189,7 @@ test('Magazin: hinter einem vollen Depot kommt beim Verbund mehr Munition an als
   const fill = (bond) => {
     const s = camp();
     s.countdown = 1e6;
-    const spots = bond ? [[15, 5], [15, 6], [16, 7]] : [[15, 5], [16, 9], [13, 6]];
+    const spots = bond ? [[10, 8], [10, 9], [9, 8]] : [[10, 8], [14, 10], [12, 7]];
     const ts = spots.map(([col, row]) => build(s, 'crossbow', col, row));
     const hq = s.buildings.find((x) => x.type === 'hq');
     hq.store.bolts = 500;
