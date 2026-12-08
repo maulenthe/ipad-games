@@ -248,6 +248,14 @@ const STEPS = {
   },
   // v41 (v0.255) -> v42: Frostsee has its own shape (a ring round the frozen lake, SL 1.1 Punkt 7). Its old buildings
   // stand on the new path, so a running Frostsee match starts again (same seed, difficulty, rules).
+  // v45 (v0.263) -> v46: Messingküste has its own shape (a harbour basin, the HQ out on the mole, SL 1.1 Punkt 7). Its
+  // old buildings stand on the new paths and water, so a running Messingküste match starts again (same seed, difficulty, rules).
+  45: (s) => {
+    if (s.mapId !== 'messingkueste') return s;
+    const fresh = createState(s.seed ?? 1, 'messingkueste', s.difficulty, s.rules, s.modifiers ?? []);
+    fresh.saveVersion = 45;
+    return fresh;
+  },
   // v44 (v0.262) -> v45: Eisenkessel has its own shape (the fronts turn round the HQ like a pinwheel, SL 1.1 Punkt 7). Its
   // old buildings stand on the new paths, so a running Eisenkessel match starts again (same seed, difficulty, rules).
   44: (s) => {

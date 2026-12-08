@@ -41,7 +41,8 @@ test('more towers along the path raise the time in reach and drop the warning an
 
 test('QA 2026-12-01 Messingküste: towers at the junction count for both routes', () => {
   const s = createState(1, 'messingkueste', 'normal', 'campaign');
-  for (const [c, r] of [[23, 10], [23, 12], [24, 8], [24, 14], [21, 10], [25, 14]]) tower(s, c, r);
+  // Own face 09.12.: the neck of the mole (19,12) is the junction – towers east and west of it.
+  for (const [c, r] of [[20, 11], [20, 12], [20, 13], [18, 11], [17, 13], [16, 14]]) tower(s, c, r);
   const c = pathCoverage(s);
   assert.equal(c.seconds.length, 2);
   for (const sec of c.seconds) assert.ok(sec >= CONFIG.breach.coverLowSeconds, `each route ${sec} s`);
@@ -53,7 +54,7 @@ test('QA 2026-12-01 Messingküste: towers at the junction count for both routes'
 
 test('a low branch gets its own gaps and the shared tail, not the start of the other route', () => {
   const s = createState(1, 'messingkueste', 'normal', 'campaign');
-  tower(s, 23, 10); // near the junction: both routes have a little reach
+  tower(s, 20, 12); // at the junction: both routes have a little reach
   const h = coverageHint(s);
   assert.ok(h.low);
   assert.ok(h.gaps.some((g) => g.route === 1));

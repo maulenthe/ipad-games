@@ -42,7 +42,8 @@ test('fitRowsView never zooms in past the start zoom for a small band', () => {
 test('Messingküste start rows hold both pier paths', () => {
   const m = CONFIG.maps.messingkueste;
   const rows = m.camera.rows;
-  const pierRows = [m.path[0][1], m.branches[0][0][1]];
+  // Own face 09.12.: the south pier comes up from the bottom edge – its label row is where it lands.
+  const pierRows = [m.path[0][1], Math.floor(m.piers[1].label[1])];
   for (const r of pierRows) assert.ok(r >= rows[0] && r <= rows[1], `pier row ${r} in ${rows}`);
 });
 
@@ -56,7 +57,7 @@ for (const [w, h, top, btnTop, previewTop] of [[1180, 820, 56, 727, 650], [1366,
     cam.zoom = fit.zoom;
     cam.x = ((c0 + c1 + 1) / 2) * T;
     cam.y = fit.y;
-    const south = worldToScreen(cam, c1 * T, (m.branches[0][0][1] + 1) * T);
+    const south = worldToScreen(cam, c1 * T, (Math.floor(m.piers[1].label[1]) + 1) * T);
     const north = worldToScreen(cam, c1 * T, m.path[0][1] * T);
     assert.ok(south.y <= previewTop, `south pier bottom ${south.y} above the preview ${previewTop}`);
     assert.ok(north.y >= top - 0.5, `north pier ${north.y} below the top bar`);

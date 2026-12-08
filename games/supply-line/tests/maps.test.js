@@ -62,10 +62,11 @@ test('Messingküste: two routes from two piers meet at the junction and share th
     pointOnPath(m, atB + d, q, 1);
     assert.ok(Math.hypot(p.x - q.x, p.y - q.y) < 1e-6, `shared tail at +${d}`);
   }
-  // Piers cross the water: the path tiles next to the sea stay path tiles.
+  // Piers cross the water: the path tiles in the sea stay path tiles (north pier from the east, south pier from below).
   assert.equal(m.terrainAt(38, 2), TERRAIN.path);
-  assert.equal(m.terrainAt(38, 21), TERRAIN.path);
+  assert.equal(m.terrainAt(35, 24), TERRAIN.path);
   assert.equal(m.terrainAt(38, 5), TERRAIN.water);
+  assert.equal(m.terrainAt(33, 24), TERRAIN.water);
 });
 
 test('Messingküste: coal is scarce (3 fields), water blocks building', () => {
@@ -78,7 +79,10 @@ test('Messingküste: coal is scarce (3 fields), water blocks building', () => {
   const r = checkPlacement(s, 'crossbow', 36, 11);
   assert.equal(r.ok, false);
   assert.match(r.reason, /Wasser/);
-  assert.equal(checkPlacement(s, 'crossbow', 23, 10).ok, true);
+  assert.equal(checkPlacement(s, 'crossbow', 27, 11).ok, true);
+  // Own face 09.12.: the water arms between the mole and the quays block building, not carriers.
+  assert.equal(checkPlacement(s, 'crossbow', 27, 10).ok, false);
+  assert.equal(checkPlacement(s, 'crossbow', 27, 15).ok, false);
 });
 
 test('waves on two routes: enemies take turns, every group starts on another route', () => {
@@ -107,14 +111,14 @@ test('target "first" compares the distance left to the exit across routes', () =
   const m = getMap(M2);
   const lenA = routeLen(m, 0);
   const lenB = routeLen(m, 1);
-  assert.ok(lenB > lenA);
-  // Both just before the junction. b has walked further, but a is closer to the exit.
-  spawnEnemy(s, 'runner', 1, lenA - 24, 0); // 24 tiles left
-  spawnEnemy(s, 'runner', 1, lenB - 24.6, 1); // 24.6 tiles left
+  assert.ok(lenA > lenB); // own face 09.12.: the north route runs a loop first
+  // Both just after the junction. a has walked further, but b is closer to the exit.
+  spawnEnemy(s, 'runner', 1, lenA - 50.6, 0); // 50.6 tiles left
+  spawnEnemy(s, 'runner', 1, lenB - 50, 1); // 50 tiles left
   const [a, b] = s.enemies;
-  assert.ok(b.pos > a.pos);
-  assert.equal(findTarget(s, 23.5, 11.5, 8, 'first'), a);
-  assert.equal(findTarget(s, 23.5, 11.5, 8, 'last'), b);
+  assert.ok(a.pos > b.pos);
+  assert.equal(findTarget(s, 18.5, 12.5, 8, 'first'), b);
+  assert.equal(findTarget(s, 18.5, 12.5, 8, 'last'), a);
 });
 
 test('a boss brood stays on the route of its boss', () => {
@@ -126,14 +130,14 @@ test('a boss brood stays on the route of its boss', () => {
   assert.equal(brood.length, CONFIG.enemies.colossus.spawnOnDeath[0][1]);
   for (const e of brood) assert.equal(e.route, 1);
   // They keep their route while they walk on.
-  applyAction(s, { type: 'build', building: 'crossbow', col: 23, row: 10 });
+  applyAction(s, { type: 'build', building: 'crossbow', col: 27, row: 14 });
   run(s, 1);
   for (const e of s.enemies) assert.equal(e.route, 1);
 });
 
 test('map HP ramp: from wave 20 to 36 the Messingküste enemies get much tougher (SL-026, Balance 2026-11-30)', () => {
   const MAX = CONFIG.maps[M2].hpRamp[2];
-  assert.ok(MAX >= 1.7 && MAX <= 2);
+  assert.ok(MAX >= 1.4 && MAX <= 2); // own face 09.12.: 1.77 → 1.5
   assert.equal(mapHpFactor('kohlental', 40), 1);
   assert.equal(mapHpFactor(M2, 10), 1);
   assert.equal(mapHpFactor(M2, 20), 1);

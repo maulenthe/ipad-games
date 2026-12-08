@@ -12,7 +12,7 @@ import { longer } from './latewaves.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.263.0',
+  version: '0.264.0',
 };
 
 export const CONFIG = {
@@ -1522,39 +1522,44 @@ export const CONFIG = {
     },
     messingkueste: {
       name: 'Messingküste',
-      blurb: 'Gegner landen an 2 Stegen. Ihre Pfade vereinen sich am HQ. Kohle ist knapp.',
+      blurb: 'Ein Hafenbecken: Dein HQ steht draußen auf der Mole. Gegner landen an 2 Stegen und laufen an den Kais entlang. Kohle ist knapp.',
       idea: 'Neu: 2 Stege, Mörser und Flammenwerfer', // one line: the new idea of this map (end screen „Weiter“)
       cols: 40,
       rows: 26,
-      // Main route from the north pier, branch from the south pier; both meet at (22, 11).
-      path: [[40, 2], [10, 2], [10, 6], [31, 6], [31, 9], [22, 9], [22, 11], [-1, 11]],
-      branches: [[[40, 21], [10, 21], [10, 17], [31, 17], [31, 13], [22, 13], [22, 11]]],
-      hq: { col: 24, row: 10 },
-      // QA 2026-12-01: the start view shows both piers (paths on rows 2 and 21) above the wave preview.
-      camera: { col: 19, row: 11, rows: [2, 21], cols: [1, 39] },
+      // SL 1.1 Punkt 7 (09.12.): its own face – a harbour basin (was two mirrored snakes like Kohlental). The HQ stands out
+      // on the mole between two water arms. The north pier route runs a loop through the north band and then along the
+      // north quay (row 9), the south pier route comes up from the bottom and along the south quay (row 16). Both meet
+      // at the neck of the mole (19,12); the shared tail runs round the west land to the gate top left. Water does not
+      // stop carriers here (it only blocks building): towers on the mole reach the quays across the arms (1 row), a mortar
+      // in the middle of the mole reaches both. The 3 coal fields lie in the T west of the neck, the best tower spot.
+      path: [[40, 2], [22, 2], [22, 5], [35, 5], [35, 9], [19, 9], [19, 12], [15, 12], [15, 23], [3, 23], [3, 1], [-1, 1]],
+      branches: [[[35, 26], [35, 16], [19, 16], [19, 12]]],
+      hq: { col: 27, row: 12 },
+      // The start view shows both piers (north pier row 2, the south pier lands on row 24) above the wave preview.
+      camera: { col: 20, row: 12, rows: [2, 24], cols: [1, 39] },
       // One pier per route (same order as the routes): name, short name for the wave preview, label spot (tiles).
       piers: [
         { name: 'Nordsteg', short: 'Nord', label: [38.5, 3.6] },
-        { name: 'Südsteg', short: 'Süd', label: [38.5, 19.4] },
+        { name: 'Südsteg', short: 'Süd', label: [33.4, 24.6] },
       ],
-      // Every enemy passes the junction, so towers there hit all of them. From wave 20 on the
-      // enemies get tougher: +77 % HP from wave 36 on (waves.js mapHpFactor; SL-026: upgrades are stronger).
-      // Balance 2026-11-30 (v0.40.0): cheaper Tesla/mortar tiers let the bot buy Sperrfeuer, which starves
-      // the mortars in the boss wave 40 – the Leviathan breaks through above 1.77 (all or nothing).
-      hpRamp: [20, 36, 1.77],
+      // Every enemy passes the neck, so towers there hit all of them. From wave 20 on the
+      // enemies get tougher: +50 % HP from wave 36 on (waves.js mapHpFactor; SL-026: upgrades are stronger).
+      // Own face 09.12.: 1.77 → 1.5 – the boss wave 40 is all or nothing; the main bot wins it up to 1.5, at 1.6 it falls.
+      hpRamp: [20, 36, 1.5],
       resources: {
-        water: [[37, 0, 3, 26], [36, 0, 1, 2], [35, 0, 1, 1], [36, 23, 1, 3], [33, 24, 3, 2], [36, 11, 1, 2]],
-        forest: [[26, 7, 3, 2], [26, 14, 3, 2], [14, 8, 3, 2], [3, 4, 3, 3], [4, 15, 3, 3], [33, 3, 2, 2]],
-        ore: [[14, 13, 3, 2]],
-        coal: [[19, 14, 1, 3]], // scarce: 3 fields for chain B and D together
-        oil: [[34, 10, 2, 3]],
-        copper: [[2, 22, 3, 2]],
+        // sea in the east, the basin (two arms round the mole and its mouth)
+        water: [[37, 0, 3, 26], [36, 0, 1, 2], [32, 23, 5, 3], [21, 10, 16, 1], [21, 15, 16, 1], [34, 11, 3, 4]],
+        forest: [[30, 12, 2, 2], [24, 14, 2, 1], [8, 4, 3, 3], [5, 13, 3, 3], [25, 20, 3, 2], [26, 3, 3, 2]],
+        ore: [[21, 11, 2, 2]], // at the root of the mole
+        coal: [[18, 13, 1, 3]], // scarce: 3 fields for chain B and D together, across the path from the ore
+        oil: [[31, 3, 2, 2]], // in the north band, across the north arm
+        copper: [[9, 18, 3, 2]], // west, inside the tail
       },
       where: {
         forest: 'neben dem HQ',
-        chainB: 'Erz und Kohle liegen links vom HQ zwischen den Pfaden. Kohle gibt es nur auf 3 Feldern.',
-        chainC: 'Die Ölquelle liegt rechts vom HQ an der Küste. Baue Depots bis dorthin.',
-        chainD: 'Die Kupferader liegt links unten. Die Wickelei braucht auch Kohle, und Kohle ist knapp.',
+        chainB: 'Erz liegt am Anfang der Mole. Kohle liegt gegenüber, jenseits des Pfads, nur auf 3 Feldern.',
+        chainC: 'Die Ölquelle liegt oben im Bogen des Nordwegs. Baue Depots über den Nordkai bis dorthin.',
+        chainD: 'Die Kupferader liegt links im Westland. Die Wickelei braucht auch Kohle, und Kohle ist knapp.',
       },
       wonTip: 'Die Messingküste hält. Beide Stege sind gesichert.',
       campaign: {

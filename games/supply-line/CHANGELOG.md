@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.264.0 – 2026-12-09 · Messingküste mit eigenem Gesicht
+- **Die Messingküste ist jetzt ein Hafenbecken:** Dein HQ steht draußen auf der Mole. Über und unter der Mole liegt ein schmaler Wasserarm, rechts die Einfahrt zum Meer. Vorher waren es zwei gespiegelte Schlangen wie im Kohlental.
+- **Die Gegner laufen an den Kais entlang:** Vom Nordsteg geht es erst durch einen Bogen im Norden, dann am Nordkai entlang. Vom Südsteg kommen sie von unten herauf und laufen am Südkai entlang. Am Hals der Mole treffen sich beide Wege und ziehen in einem großen Bogen durch das Westland zum Tor.
+- **Türme auf der Mole erreichen die Kais über das Wasser.** Eine Armbrust am Rand deckt ihren Kai, ein Mörser in der Mitte der Mole deckt beide.
+- **Der beste Platz ist knapp:** Westlich vom Hals der Mole liegt ein kleines T zwischen den Pfaden. Ein Turm dort trifft alle Gegner. Genau dort liegen aber auch die 3 Kohlefelder.
+- Erz liegt am Anfang der Mole, Öl oben im Bogen des Nordwegs, Kupfer im Westland.
+- Eine laufende Partie auf der Messingküste beginnt neu (gleiche Schwierigkeit und Regeln), weil alte Gebäude jetzt im Wasser stehen.
+
 ## v0.263.0 – 2026-12-08 · Eisenkessel mit eigenem Gesicht
 - **Die Fronten greifen jetzt wie eine Zange um dein HQ:** Die Nordfront kommt von oben, die Südfront von unten. Beide drehen sich um das HQ wie ein Windrad und laufen zu ihrem eigenen Tor: die Nordfront nach Westen, die Südfront nach Osten. Vorher waren es zwei gespiegelte Schlangen wie im Kohlental.
 - **Der Kessel:** Die Nordfront läuft direkt über dem HQ vorbei, die Südfront direkt darunter. Die Felder links und rechts neben dem HQ erreichen beide Fronten. Es sind nur wenige: Türme, Werkstätten und Labor streiten um den Platz.

@@ -53,7 +53,10 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | **Eisgang** | Thaw | Karte 12: Nach einer festen Welle bricht das Eis auf dem Fluss. Danach reicht das Netz nur über Brücken ans andere Ufer. | Tauwetter, Eisbruch |
 | **Ufer** | Bank | Seite des Flusses. „Das andere Ufer“ ist die Seite ohne HQ. | Flussseite |
 | **Nordsteg / Südsteg** | North jetty / South jetty | Die 2 Stege der Messingküste. Die Wellenvorschau zählt die Gegner je Steg (kurz: Nord, Süd). | Nordpier, oberer Steg |
-| **Wasser** | Water | Felder am Kartenrand der Messingküste. Im Wasser kann man nicht bauen. | Meer, See (im Spieltext) |
+| **Wasser** | Water | Felder am Kartenrand und im Hafenbecken der Messingküste. Im Wasser kann man nicht bauen. | Meer, See (im Spieltext) |
+| **Mole** | Mole | Messingküste: Landzunge im Hafenbecken. Auf ihr steht das HQ, Wasser liegt oben, unten und rechts. | Halbinsel, Pier |
+| **Kai / Nordkai / Südkai** | Quay / North quay / South quay | Messingküste: Pfadstück am Hafenbecken, oberhalb und unterhalb der Mole. Ein Turm am Rand der Mole erreicht den Kai über das Wasser. | Ufer, Hafenstraße |
+| **Hals der Mole** | Neck of the mole | Messingküste: Der Anfang der Mole. Hier treffen sich die Wege beider Stege. | Wurzel, Engstelle |
 | **Kreuzung** | Junction | Stelle, an der sich 2 Pfade vereinen. Türme an der Kreuzung treffen Gegner von beiden Pfaden. | Knotenpunkt, Abzweig |
 | **Rekord** | Record | Bestes Ergebnis auf einer Karte und Schwierigkeit: die höchste Welle, bei gleicher Welle ein Sieg mit den meisten Leben. | Highscore, Bestwert |
 

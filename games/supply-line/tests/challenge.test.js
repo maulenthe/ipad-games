@@ -101,18 +101,21 @@ test('Kohlental: a bot with 4 depots wins and keeps the challenge; the 5-depot b
   assert.equal(wide.challenge.broken, true);
 });
 
-// Balance 2026-12-01: a real trade-off – the main bot builds 13 crossbows and breaks it; 8 crossbows and the mortars still win.
-const EXTRA_BOWS = [['crossbow', 30, 8], ['crossbow', 30, 14], ['crossbow', 29, 8], ['crossbow', 29, 14]];
+// Balance 2026-12-01: a real trade-off – the main bot builds 14 crossbows and breaks it; 8 crossbows and the mortars
+// still win. Own face 09.12.: the 6 extra crossbows stand on the mole (two in the opening, four after chain B); „wide“ is
+// the same plan without the limit (the full SOLID_M keeps gold for chain C and ends with fewer lives).
+const EXTRA_BOWS = [['crossbow', 25, 11], ['crossbow', 23, 14], ['crossbow', 29, 12], ['crossbow', 23, 11], ['crossbow', 26, 11], ['crossbow', 31, 14]];
 test('Messingküste: a bot with 8 crossbows wins and keeps the challenge; the main bot breaks it', () => {
-  const lean = [...drop(OPEN_M, [['crossbow', 23, 8]]), ...drop(CHAIN_B_M, EXTRA_BOWS)];
+  const lean = [...drop(OPEN_M, EXTRA_BOWS), ...drop(CHAIN_B_M, EXTRA_BOWS)];
   const s = playBot(lean, { mapId: M, rules: 'campaign', spend: true });
   assert.equal(s.phase, 'won');
   assert.equal(s.challenge.broken, false);
   assert.equal(s.buildings.filter((b) => b.type === 'crossbow').length, 8);
-  const wide = playBot(SOLID_M, { mapId: M, rules: 'campaign', spend: true });
+  const wide = playBot([...OPEN_M, ...CHAIN_B_M], { mapId: M, rules: 'campaign', spend: true });
   assert.equal(wide.phase, 'won');
   assert.equal(wide.challenge.broken, true);
-  // CEO 05.12. ranks + Verbund: both end at 18 ♥ (Messingküste re-measure in BACKLOG) – the limit must not help.
+  assert.equal(playBot(SOLID_M, { mapId: M, rules: 'campaign', spend: true }).challenge.broken, true);
+  // CEO 05.12. ranks + Verbund: both end at 20 ♥ (own face 09.12.) – the limit must not help.
   assert.ok(wide.lives >= s.lives, `the challenge costs lives: ${wide.lives} > ${s.lives}`);
 });
 
