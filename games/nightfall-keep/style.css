@@ -160,7 +160,41 @@ textarea {
 .building-option .opt-name, .building-option .opt-cost { font-size: 16px; }
 .building-icon { width: 44px; height: 44px; flex: none; }
 .building-summary { display: flex; align-items: center; gap: 8px; }
-.upgrade-option { gap: 8px; padding: 8px 9px; }
+/* Upgrade tree: root, fork, level II row, level III row; lines join each step to the one above it. */
+.tree { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; margin-top: 10px; }
+.tree-root {
+  grid-column: 1 / -1; justify-self: center; padding: 4px 12px; border-radius: 999px;
+  background: var(--panel-solid); border: 2px solid var(--accent); font-size: 13px; font-weight: 700;
+}
+.tree-fork {
+  grid-column: 1 / -1; height: 12px; margin: 0 25%;
+  border: 2px solid var(--line); border-bottom: 0; border-radius: 8px 8px 0 0;
+}
+.tree-node {
+  position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 2px;
+  min-height: 44px; margin-bottom: 14px; padding: 6px 7px; text-align: left; font: inherit; color: var(--text);
+  background: var(--field); border: 2px solid var(--line); border-radius: var(--r-button); box-shadow: none;
+}
+.tree-node.l3::before {
+  content: ''; position: absolute; left: 50%; top: -16px; height: 14px; border-left: 2px solid var(--line);
+}
+.tree-node.chosen.done, .tree-node.chosen.done.l3::before { border-color: var(--accent); }
+.tree-node.buy, .tree-node.refit { border-color: var(--accent-text); }
+.tree-node.refit { border-style: dashed; }
+.tree-node.locked { opacity: .55; }
+.tree-node.poor { opacity: .6; }
+.tree-node.poor .opt-cost { color: var(--danger); }
+.tree-title { display: flex; align-items: center; gap: 5px; }
+.tree-title .building-icon { width: 40px; height: 40px; }
+.tree-title b { display: block; font-size: 15px; line-height: 1.1; }
+.tree-title small { color: var(--muted); font-size: 12px; }
+.tree .council-effects { margin: 3px 0 0; padding: 2px 5px; }
+.tree .council-effects dt { font-size: 12px; }
+.tree .council-effects dd { font-size: 13px; }
+.tree-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; margin-top: auto; padding-top: 3px; font-size: 13px; font-weight: 700; }
+.tree-node.done .tree-foot { color: var(--accent-text); }
+.tree-foot .opt-cost { font-size: 14px; }
+.tree-blocked { grid-column: 1 / -1; margin: 0; }
 .building-chips { display: flex; flex-wrap: wrap; gap: 3px 5px; font-size: 12px; }
 .building-chips span { display: inline-flex; gap: 3px; padding: 1px 5px; border-radius: 6px; background: var(--panel-solid); white-space: nowrap; }
 .building-chips i { font-style: normal; }

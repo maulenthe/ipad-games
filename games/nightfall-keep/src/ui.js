@@ -11,7 +11,8 @@ import { siteExists, siteNeed, siteRule, terrainOf } from './sim/terrain.js';
 import { castleArrowDamage, councilReason, hasDecree, trapCooldownFactor } from './sim/council.js';
 import { councilForecast } from './sim/council-forecast.js';
 import { walkersAround } from './sim/detour.js';
-import { buildCostOf, rebuildCostOf, refitCostOf, maxHpOf, buildingDef, upgradeOptions } from './sim/rules.js';
+import { buildCostOf, rebuildCostOf, maxHpOf, buildingDef } from './sim/rules.js';
+import { upgradeTreeView } from './ui-upgrades.js';
 import { lineMates, lineReason } from './sim/wall-line.js';
 
 const councilIcons = {
@@ -448,18 +449,16 @@ export function createUI(root, handlers) {
   const sheet = el('div', { class: 'sheet hidden' });
   root.append(sheet);
 
-  function statLine(state, type, level, path, before = null) {
+  function statLine(state, type, level, path) {
     const def = buildingDef(type, level, path);
     const parts = [];
-    const compare = (from, to) => from == null || from === to ? fmt(to) : `${fmt(from)} → ${fmt(to)}`;
-    const previous = before && buildingDef(type, before.level, before.path);
-    if (def.income) parts.push(`+${compare(previous?.income, def.income)} Gold/Morgen`);
+    if (def.income) parts.push(`+${fmt(def.income)} Gold/Morgen`);
     if (type === 'barracks') {
-      const { capPerBarracks, perMorning, hp, damage, reach } = CONFIG.troops;
-      parts.push(`bis ${compare(before && (previous.troopCap ?? capPerBarracks), def.troopCap ?? capPerBarracks)} Truppen · +${perMorning} pro Morgen`);
-      parts.push(`${compare(before && (previous.troopHp ?? hp), def.troopHp ?? hp)} Truppen-LP`);
-      parts.push(`${compare(before && (previous.troopDamage ?? damage), def.troopDamage ?? damage)} Schaden je Trupp`);
-      if (def.troopReach || previous?.troopReach) parts.push(`Reichweite ${compare(before && (previous.troopReach ?? reach), def.troopReach ?? reach)}`);
+      const { capPerBarracks, perMorning, hp, damage } = CONFIG.troops;
+      parts.push(`bis ${fmt(def.troopCap ?? capPerBarracks)} Truppen · +${perMorning} pro Morgen`);
+      parts.push(`${fmt(def.troopHp ?? hp)} Truppen-LP`);
+      parts.push(`${fmt(def.troopDamage ?? damage)} Schaden je Trupp`);
+      if (def.troopReach) parts.push(`Reichweite ${fmt(def.troopReach)}`);
       if (def.antiHeavy) parts.push(`${fmt(def.antiHeavy)}× Schaden gegen Reiter und Bosse`);
     }
     if (def.food) parts.push(`Nahrung für ${def.food} zusätzliche Truppen`);
@@ -476,7 +475,7 @@ export function createUI(root, handlers) {
     if (def.range) parts.push(`${def.damage} Schaden alle ${fmt(def.interval)} s · Reichweite ${fmt(def.range)}`);
     if (def.blastRadius) parts.push(`${def.damage} Schaden im Kreis · Radius ${def.blastRadius} · ${def.charges} Ladungen · ${fmt(def.cooldown * trapCooldownFactor(state))} s Abklingzeit`);
     if (def.guardDamage) parts.push(`+${def.guardDamage} Schaden je Treffer für Truppen im markierten Umkreis`);
-    parts.push(`${compare(before?.maxHp, maxHpOf(state, type, level, path))} LP`);
+    parts.push(`${fmt(maxHpOf(state, type, level, path))} LP`);
     return parts.join(' · ');
   }
 
@@ -638,22 +637,12 @@ export function createUI(root, handlers) {
             el('span', { class: 'opt-desc' }, 'Ruinen bringen nichts, bis sie wieder stehen.')),
           el('span', { class: 'opt-cost' }, `🪙 ${cost}`)));
       } else {
-        const options = upgradeOptions(state, b);
         const parts = lineMates(state, slot).length;
-        if (b.level === 1 && options.length) body.push(el('p', { class: 'muted' }, 'Wähle einen Pfad für Stufe 2 und 3.'));
-        if (parts > 1 && options.length) body.push(el('p', { class: 'muted' }, `Der ganze Mauerzug wächst mit: ${parts} Abschnitte.`));
-        const lineReasonText = options.length ? lineReason(state, slot) : null;
-        if (lineReasonText) body.push(el('p', { class: 'opt-desc' }, lineReasonText));
-        for (const { path, level, def, cost: each } of lineReasonText ? [] : options) {
-          const cost = each * parts;
-          body.push(el('button', { class: `btn option upgrade-option${state.gold >= cost ? '' : ' poor'}`, onclick: () => handlers.onUpgrade(slot.id, path) },
-            buildingIcon(b.type, def, path),
-            el('span', { class: 'opt-text' },
-              el('span', { class: 'opt-name' }, `${def.name} auf Stufe ${level} ausbauen`),
-              el('span', { class: 'opt-desc' }, def.desc),
-              el('span', { class: 'opt-stat' }, statLine(state, b.type, level, path, b))),
-            el('span', { class: 'opt-cost' }, `🪙 ${fmt(cost)}`)));
-        }
+        if (parts > 1) body.push(el('p', { class: 'muted' }, `Der ganze Mauerzug wächst mit: ${parts} Abschnitte.`));
+        body.push(upgradeTreeView({ el, fmt, icon: buildingIcon, baseName: CONFIG.buildings[b.type].name }, {
+          state, building: b, parts, blocked: lineReason(state, slot),
+          onUpgrade: (path) => handlers.onUpgrade(slot.id, path), onRefit: (path) => handlers.onRefit(slot.id, path),
+        }));
       }
     }
     if (b?.type === 'barracks' && !b.ruined && state.phase === 'day' && !handlers.guiding()) {
@@ -665,19 +654,6 @@ export function createUI(root, handlers) {
     if (b && state.phase === 'day' && !handlers.guiding()) {
       if (!b.ruined) body.push(menuButton('Versetzen',
         () => handlers.onPickBuilding(b.type, slot.id)));
-      if (!b.ruined && b.level > 1) {
-        const alternate = Object.keys(CONFIG.upgrades[b.type]).find(path => path !== b.path);
-        if (alternate) {
-          const def = buildingDef(b.type, b.level, alternate);
-          const cost = refitCostOf(b, alternate) * lineMates(state, slot).length;
-          body.push(el('button', { class: `btn option upgrade-option${state.gold >= cost ? '' : ' poor'}`,
-            onclick: () => handlers.onRefit(slot.id, alternate) },
-            buildingIcon(b.type, def, alternate),
-            el('span', { class: 'opt-text' }, el('span', { class: 'opt-name' }, 'Umrüsten auf ' + def.name),
-              el('span', { class: 'opt-stat' }, statLine(state, b.type, b.level, alternate, b))),
-            el('span', { class: 'opt-cost' }, `🪙 ${fmt(cost)}`)));
-        }
-      }
       const refund = b.ruined ? 0 : Math.floor(CONFIG.buildings[b.type].cost * CONFIG.placement.refundFactor);
       body.push(menuButton('Abreißen', () => showMenuPanel(
         el('h2', {}, 'Gebäude abreißen?'),

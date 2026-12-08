@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.57.0 · 2026-12-08 · Ausbaupfade als Baum
+
+- Tippst du ein Gebäude an, siehst du seinen ganzen Ausbau als Baum: oben Stufe I, darunter beide Pfade nebeneinander mit Stufe II und Stufe III.
+- Jede Stufe zeigt ihr Bild, ihren Preis und ihre Wirkung als Vorher → Nachher, zum Beispiel „Reichweite 175 → 225“. Auch gesperrte Stufen zeigen schon, was sie bringen.
+- Gesperrte Stufen sagen warum: „Erst Stufe 2“ oder „Erst umrüsten“. Gebaute Stufen tragen ein ✓ und einen goldenen Rahmen.
+- Umrüsten steht jetzt direkt im Baum: Der andere Pfad hat einen gestrichelten Rahmen mit Preis. Ein Tipp rüstet um.
+
 ## v0.56.0 · 2026-12-08 · Das Dorf greift ineinander
 
 - Drei neue Nachbarschaftsboni: Ein **Hof neben einer Kaserne** versorgt eine Truppe mehr (+1 Nahrung). Ein **Haus neben einer Mine** bringt der Mine +5 Gold am Morgen. Eine **Kaserne neben einem Wachtor** senkt den Schaden am Tor um 20 %. Zusammen mit Haus–Hof, Turm–Palisade und Palisade–Kaserne gibt es jetzt sechs Paare.
