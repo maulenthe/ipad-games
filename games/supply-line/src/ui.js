@@ -21,7 +21,6 @@ import { signShapes, shiftName } from './shiftview.js';
 import { t, LOCALE, low } from './i18n.js';
 import { modifierRows, activeModifiers, challengesAvailable } from './modifiers-ui.js';
 import { barMode, barTypes, freshTypes } from './buildbar.js';
-import { feedbackUrl, feedbackSession, openFeedbackLink } from './feedback.js';
 
 const el = (tag, attrs = {}, ...children) => {
   const n = document.createElement(tag);
@@ -2093,37 +2092,6 @@ export function createUI(root, handlers) {
     panelClass('modifiers', 'thaw');
   }
 
-  function openFeedback(back) {
-    const context = feedbackSession(() => handlers.feedbackContext());
-    const kinds = [t('Fehler'), t('Unklar'), t('Zu schwer/leicht'), t('Idee')];
-    let chosen = kinds[0];
-    const buttons = kinds.map((kind) => el('button', {
-      class: `seg-btn${kind === chosen ? ' active' : ''}`,
-      'aria-pressed': String(kind === chosen),
-      onclick: () => {
-        chosen = kind;
-        for (const button of buttons) {
-          const active = button.textContent === chosen;
-          button.classList.toggle('active', active);
-          button.setAttribute('aria-pressed', String(active));
-        }
-      },
-    }, kind));
-    const message = el('textarea', { id: 'feedback-message', maxlength: CONFIG.feedback.textLimit, rows: 5 });
-    const send = el('button', { class: 'btn primary', disabled: '', onclick: () => {
-      const url = feedbackUrl({ kind: chosen, text: message.value, context: context() });
-      if (!openFeedbackLink(url, (...args) => window.open(...args))) showToast(t('Feedback konnte nicht geöffnet werden.'));
-    } }, t('Senden'));
-    message.addEventListener('input', () => { send.disabled = !message.value.trim(); });
-    openModal(el('h2', {}, t('Feedback')),
-      el('span', { id: 'feedback-kind-label' }, t('Art des Feedbacks')),
-      el('div', { class: 'seg two', role: 'group', 'aria-labelledby': 'feedback-kind-label' }, ...buttons),
-      el('label', { for: 'feedback-message' }, t('Nachricht (max. {n} Zeichen)', { n: CONFIG.feedback.textLimit })), message,
-      el('p', { class: 'muted' }, t('Öffnet ein vorbereitetes GitHub-Issue.')),
-      el('div', { class: 'end-buttons' }, el('button', { class: 'btn', onclick: back }, t('Zurück')), send));
-    panelClass('feedback');
-  }
-
   /** In-game menu (☰): the match stays paused behind it. */
   function openMenu() {
     openModal(
@@ -2131,7 +2099,6 @@ export function createUI(root, handlers) {
       el('button', { class: 'btn wide primary', onclick: closeModal }, t('Weiterspielen')),
       el('button', { class: 'btn wide', onclick: () => openHelp(openMenu) }, t('Anleitung zeigen')),
       el('button', { class: 'btn wide', onclick: () => openSettings(openMenu) }, t('Einstellungen')),
-      el('button', { class: 'btn wide', onclick: () => openFeedback(openMenu) }, t('Feedback')),
       el('button', { class: 'btn wide', onclick: () => { closeModal(); handlers.onMainMenu(); } }, t('Zum Hauptmenü')),
       el('p', { class: 'muted' }, t('Version {v} · Autosave aktiv', { v: GAME.version })),
     );
@@ -2152,7 +2119,6 @@ export function createUI(root, handlers) {
         'aria-pressed': String(c.value === row.on),
         onclick: () => { if (c.value === row.on) return; set[row.id](c.value); if (row.id !== 'lang') openSettings(back); },
       }, c.label))));
-    const save = { export: () => openExport(() => openSettings(back)), import: () => openImport(() => openSettings(back)) };
     openModal(
       el('h2', {}, m.title),
       ...m.toggles.map(toggle),
@@ -2162,10 +2128,7 @@ export function createUI(root, handlers) {
         el('button', { class: 'btn wide danger', onclick: () => { closeModal(); handlers.onRestartTutorial(); } }, t('Neue Partie mit Tutorial')),
         el('button', { class: 'btn wide', onclick: () => openSettings(back) }, t('Abbrechen')),
       ) }, m.tutorial),
-      el('p', { class: 'ctl-label set-head' }, m.save.head),
-      el('div', { class: 'title-row' }, ...m.save.buttons.map((b) => el('button', { class: 'btn', onclick: save[b.id] }, b.label))),
       el('button', { class: 'btn wide', onclick: () => openHelp(() => openSettings(back)) }, t('Anleitung zeigen')),
-      // POLISH 4 (QA 03.12.): Feedback sits once – in the main menu and in the ☰ menu, not again in the settings.
       el('button', { class: 'btn wide set-back', onclick: back }, m.back),
     );
   }
@@ -2234,8 +2197,7 @@ export function createUI(root, handlers) {
         ? [btn, el('button', { class: 'title-last', onclick: titleAction.last }, el('b', {}, lastLine.label), ` · ${lastLine.sub} ›`)] : [btn])),
       // UX-Pass U10: the difficulty is chosen in the campaign only; the guide sits in the settings.
       el('div', { class: 'title-row' },
-        el('button', { class: 'btn', onclick: () => openSettings(closeModal) }, t('Einstellungen')),
-        el('button', { class: 'btn', onclick: () => openFeedback(closeModal) }, t('Feedback'))),
+        el('button', { class: 'btn', onclick: () => openSettings(closeModal) }, t('Einstellungen'))),
       el('p', { class: 'title-ver' }, t('Version {v}', { v: GAME.version })),
     ));
   }
@@ -2808,35 +2770,6 @@ export function createUI(root, handlers) {
         }
       }
     });
-  }
-
-  function openExport(back) {
-    const code = handlers.getExportCode();
-    const ta = el('textarea', { readonly: '' });
-    ta.value = code;
-    openModal(
-      el('h2', {}, 'Spielstand exportieren'),
-      el('p', {}, 'Bewahre diesen Code sicher auf, zum Beispiel in Notizen.'),
-      ta,
-      el('button', { class: 'btn wide', onclick: async () => {
-        try { await navigator.clipboard.writeText(code); showToast(t('Kopiert')); }
-        catch { ta.select(); showToast(t('Kopiere den Code bitte von Hand')); }
-      } }, 'Kopieren'),
-      el('button', { class: 'btn wide', onclick: back }, 'Zurück'),
-    );
-  }
-
-  function openImport(back) {
-    const ta = el('textarea', { placeholder: 'Code hier einfügen' });
-    openModal(
-      el('h2', {}, 'Spielstand importieren'),
-      ta,
-      el('button', { class: 'btn wide', onclick: () => {
-        const err = handlers.onImport(ta.value);
-        if (err) showToast(err); else { closeModal(); handlers.onImported?.(); showToast(t('Spielstand geladen')); }
-      } }, 'Laden'),
-      el('button', { class: 'btn wide', onclick: back }, 'Zurück'),
-    );
   }
 
   function openError(onContinue, onReload) {

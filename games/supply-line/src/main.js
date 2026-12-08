@@ -582,15 +582,6 @@ function titleModel() {
 }
 
 const ui = createUI(document.getElementById('ui'), {
-  feedbackContext() {
-    const mods = (state.modifiers ?? []).map((id) => CONFIG.modifiers[id]?.name).filter(Boolean).join(', ');
-    return {
-      version: GAME.version, map: mapName(state.mapId), difficulty: level(state.difficulty).name,
-      wave: state.wave, lives: state.lives, gold: Math.floor(state.gold),
-      modifiers: mods,
-      screen: `${window.innerWidth} × ${window.innerHeight}`, seed: state.seed,
-    };
-  },
   onSpeed(s) { speed = s; ui.setSpeed(speed); },
   // QA-Spaß 07.12.: „Rest 3×“ – the fastest tempo for the rest of this wave; the wave end gives back the tempo from before.
   onRest() { rest.from = speed; speed = Math.max(...CONFIG.sim.speeds); ui.setSpeed(speed); ui.setRestOffer(false); },
@@ -629,7 +620,6 @@ const ui = createUI(document.getElementById('ui'), {
     if (endShown) openEndScreen(); // else updateUI opens it in the next frame (first time after a load)
   },
   onMainMenu: () => openTitle(),
-  onImported: () => { camBeforeTitle = null; closeTitle(); },
   devOn: () => devOn,
   matchRunning: () => !isOver(state) && (state.wave > 0 || state.buildings.length > 1),
   onRestartTutorial: () => newGame(true),
@@ -687,11 +677,6 @@ const ui = createUI(document.getElementById('ui'), {
   onCoachSkip() {
     setTutorial('done');
     ui.showToast(t('Tutorial übersprungen. Du startest es im Menü neu.'), 2600);
-  },
-  getExportCode: () => saver.exportCode(state),
-  onImport(code) {
-    try { state = saver.importCode(code); saver.save(state); flow.reset(); ui.clearReport(); endShown = false; prevPhase = state.phase; meta.lastMap = state.mapId; resetCamera(); return null; }
-    catch (e) { return e.message || 'Code ungültig'; }
   },
   onTool(type) {
     if (!isUnlocked(state, type)) {

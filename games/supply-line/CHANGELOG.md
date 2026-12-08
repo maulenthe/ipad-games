@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.240.0 – 2026-12-08 · Aufgeräumt: Feedback-Knopf und Spielstand-Code sind raus
+- **Kürzere Menüs:** Der Knopf „Feedback“ ist aus dem Hauptmenü und aus dem Menü ☰ verschwunden.
+- **Einstellungen ohne Spielstand-Code:** „Exportieren“ und „Importieren“ gibt es nicht mehr. Dein Spielstand speichert sich weiter von selbst.
+
 ## v0.239.0 – 2026-12-08 · Länger und tiefer: Kapitel II mit 21–24 Wellen, Kapitel III mit 25
 - **Längere Partien:** Jede Karte in Kapitel II hat jetzt 21 bis 24 Wellen (vorher 14 bis 17). Jede Karte in Kapitel III hat 25 Wellen (vorher 15). Eine Partie dauert 30 bis 45 Minuten.
 - **Die späten Wellen verlangen eine zweite Waffe:** Vor dem Boss kommen gemischte Wellen mit Panzerkäfern, Schildträgern, Fliegern und in Kapitel III Luftschiffen. Armbrüste allein verlieren jetzt Salzküste, Vorposten und Frostsee. Mit Mörser, Säure oder Flak hältst du 15 bis 20 ♥.

@@ -28,7 +28,6 @@ export function settingsModel({ tipsOn, weatherOn = true, devAllowed: dev = fals
     toggles,
     choices: [{ value: true, label: S.on }, { value: false, label: S.off }],
     tutorial: S.tutorial,
-    save: { head: S.saveHead, buttons: [{ id: 'export', label: S.save.export }, { id: 'import', label: S.save.import }] },
     back: S.back,
   };
 }

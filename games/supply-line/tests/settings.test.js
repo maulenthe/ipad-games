@@ -29,10 +29,6 @@ test('the developer overlay appears only with ?dev in the address', () => {
   assert.equal(dev.on, true);
 });
 
-test('export and import stand under one head, apart from the switches', () => {
-  const m = settingsModel({ tipsOn: true });
-  assert.equal(m.save.head, 'Spielstand');
-  assert.deepEqual(m.save.buttons.map((b) => b.id), ['export', 'import']);
-  // short labels: two buttons side by side in the settings window
-  for (const b of m.save.buttons) assert.ok(b.label.length <= 12, b.label);
+test('Gesellschafter 07.12.: no export and import in the settings', () => {
+  assert.equal(settingsModel({ tipsOn: true }).save, undefined);
 });

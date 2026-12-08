@@ -82,7 +82,7 @@ Prüffrage je Stufe: Will ich nach einer Karte sofort die nächste starten? Gibt
 - **Neues Spiel:** startet die nächste Kampagnenkarte (die erste Karte ohne Sieg in der gewählten Schwierigkeit). Sind alle Karten gewonnen: die zuletzt gespielte Karte.
 - **Kampagne:** Übersicht aller Karten in Reihenfolge, mit Schloss, Sternen und Rekord. Tippe eine freie Karte an, um sie zu starten.
 - **Schwierigkeit:** Leicht / Normal / Eisern direkt im Hauptmenü. Die Wahl gilt für jede neue Partie und bleibt gespeichert.
-- **Anleitung** und **Einstellungen** (Tipps, Tutorial neu starten, Spielstand exportieren/importieren, Entwickler-Anzeige).
+- **Anleitung** und **Einstellungen** (Tipps, Tutorial neu starten, Entwickler-Anzeige).
 - Das Menü ☰ im Spiel führt zurück ins Hauptmenü.
 
 ### 0.2 Kampagne: Freischaltung und Sterne

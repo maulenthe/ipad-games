@@ -48,24 +48,5 @@ export function createSaver(slug, storage = persistentStorage) {
     saveMeta(meta) {
       try { storage.setItem(metaKey, JSON.stringify(meta)); } catch { /* ignore */ }
     },
-    exportCode(state) {
-      return toBase64(serialize(state));
-    },
-    importCode(code) {
-      return deserialize(fromBase64(code.trim()));
-    },
   };
-}
-
-function toBase64(str) {
-  const bytes = new TextEncoder().encode(str);
-  let bin = '';
-  for (const b of bytes) bin += String.fromCharCode(b);
-  return btoa(bin);
-}
-
-function fromBase64(code) {
-  const bin = atob(code);
-  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-  return new TextDecoder().decode(bytes);
 }

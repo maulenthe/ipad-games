@@ -223,5 +223,5 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | **Punkte** | Points | Wertung einer Partie: gehaltene Wellen × 100 + Leben am Ende × 20, mal Faktor der Erschwernisse. Gilt für Kampagne und Endlos. | Score, Wertung |
 | **Herausforderung** | Challenge | Grenze einer Kampagnenkarte für die ganze Partie, z. B. „Höchstens 4 Depots“. Bringt den dritten Stern. Steht vor dem Start auf der Karte. Einmal verfehlt, bleibt sie verfehlt. | Challenge, Bonusziel, Aufgabe |
 | **Leben-Stern** | Lives star | Zweiter Stern einer Karte: Sieg mit mindestens 75 % der Start-Leben. Pulsiert in der Ziel-Leiste orange, wenn er in Gefahr ist. | Lebensstern, Herz-Stern |
-| **Einstellungen** | Settings | Tipps, Tutorial neu starten, Spielstand exportieren/importieren, Entwickler-Anzeige. | Optionen |
+| **Einstellungen** | Settings | Tipps, Tutorial neu starten, Entwickler-Anzeige. | Optionen |
 | **Neu-Karte** | Unlock card | Karte beim Öffnen eines Systems im Kohlental (Depot, Labor und Forschung, Turm-Ausbau). Sie sagt, wozu es dient und wann es sich lohnt. | Popup, Freischalt-Dialog |

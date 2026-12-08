@@ -12,7 +12,7 @@ import { longer } from './latewaves.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.239.0',
+  version: '0.240.0',
 };
 
 export const CONFIG = {
@@ -1316,8 +1316,6 @@ export const CONFIG = {
     off: 'Aus',
     toggles: { tips: 'Tipps', weather: 'Wetter', dev: 'Entwickler-Anzeige' }, // weather: dust, fog, snow, storm (weatherview.js)
     tutorial: 'Tutorial neu starten',
-    saveHead: 'Spielstand',
-    save: { export: 'Exportieren', import: 'Importieren' },
     back: 'Zurück',
     devParam: 'dev',
     netPeek: 3, // QA-Spaß 04.12. (Saboteur): seconds the network view stays on after „Zeigen ›“ at a link

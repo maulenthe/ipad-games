@@ -62,11 +62,8 @@ test('POLISH 4: a finished match is one small text line under the main button, n
   assert.equal(titleLastLine({ last: null }), null);
 });
 
-test('POLISH 4: Feedback sits once – main menu and ☰ menu, not again in the settings', async () => {
+test('Gesellschafter 07.12.: no Feedback button and no export/import in the menus', async () => {
   const { readFileSync } = await import('node:fs');
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
-  const settings = ui.slice(ui.indexOf('function openSettings(back)'), ui.indexOf('// --- Main menu'));
-  assert.doesNotMatch(settings, /openFeedback/);
-  const title = ui.slice(ui.indexOf('function renderTitle()'), ui.indexOf('function openTitle()'));
-  assert.equal(title.match(/openFeedback/g).length, 1);
+  assert.doesNotMatch(ui, /openFeedback|openExport|openImport|t\('Feedback'\)/);
 });
