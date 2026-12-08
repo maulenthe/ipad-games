@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.266.2 – 2026-12-09 · Kein Absturz mehr bei vollem Grafikspeicher
+- **Fehler behoben: „Etwas ist schiefgelaufen“ auf dem iPad** (gemeldet auf Eisgang, Welle 7). Wahrscheinliche Ursache: Safari gibt den Speicher alter Kartenbilder spät frei. Nach vielen Bauten und Zoom-Wechseln war kein Platz für ein neues Kartenbild mehr, und das Spiel brach ab.
+- Das Spiel gibt alte Kartenbilder jetzt sofort frei. Ist der Speicher trotzdem voll, zeichnet es die Karte für einen Moment etwas weniger scharf und spielt weiter.
+
 ## v0.266.1 – 2026-12-09 · Das Fehlerfenster nennt die Ursache
 - **„Etwas ist schiefgelaufen“ nennt jetzt den Fehler in einer grauen Zeile** (Art, Datei und Version). Ein Screenshot reicht, damit wir ihn finden und beheben.
 - **Ein harmloser Safari-Hinweis öffnet das Fenster nicht mehr** (der Browser meldet ein beschäftigtes Layout als Fehler, das Spiel läuft aber richtig weiter).

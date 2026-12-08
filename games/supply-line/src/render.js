@@ -1,5 +1,6 @@
 import { drawSlopes, drawTerraces } from './slopeview.js';
 import { drawShores, riverStroke } from './shoreview.js';
+import { freeLayers, layerAt } from './canvasmem.js';
 import { drawTable, buildBoardLayer, drawPlate, plateText, BOARD_MARGIN } from './boardview.js';
 import { drawFieldFills, fieldSurface, forestLook, drawCanopy, drawGroundParts, clearingOf, clearingKey, stumpSpots, drawStumps } from './fieldart.js';
 import { drawBiomeStatic, drawBiomeLive, waterDepth, tileNoise } from './biomeview.js';
@@ -1498,6 +1499,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
   c.width = W * TERRAIN_SCALE;
   c.height = H * TERRAIN_SCALE;
   const g = c.getContext('2d');
+  if (!g) return null; // Safari: no canvas memory left (canvasmem.js)
   g.scale(TERRAIN_SCALE, TERRAIN_SCALE);
   const biome = biomeOf(map.biome);
   const depth = map.biome === 'coast' ? waterDepth(map) : null; // coast: shallow to open sea (biomeview.js)
@@ -2418,32 +2420,32 @@ export function createRenderer(canvas) {
     const W = map.cols * T;
     const H = map.rows * T;
     const src = terrain[scale];
+    if (!src) return;
     const sk = CONFIG.perf.litTerrain ? netLight.steadyKey(state, now) : null;
     const key = sk === null ? '' : `${sk}|${terrainMap}|${scale}|${netView}|${tool}|${shift ? `${shift.light}|${shift.dusk}` : ''}`;
     const steady = key !== '' && key === litPrev;
     litPrev = key;
     if (steady && litKey !== key) {
-      if (!lit || lit.width !== src.width || lit.height !== src.height) {
-        lit = document.createElement('canvas');
-        lit.width = src.width;
-        lit.height = src.height;
-      }
+      lit ??= document.createElement('canvas'); // one canvas: a new size replaces its pixels at once (Safari, canvasmem.js)
+      if (lit.width !== src.width || lit.height !== src.height) { lit.width = src.width; lit.height = src.height; }
       const g = lit.getContext('2d');
-      g.setTransform(1, 0, 0, 1, 0, 0);
-      g.globalCompositeOperation = 'source-over';
-      g.globalAlpha = 1;
-      g.clearRect(0, 0, lit.width, lit.height);
-      g.drawImage(src, 0, 0);
-      g.setTransform(scale, 0, 0, scale, 0, 0);
-      netLight.draw(g, state, T, now, netView, tool, shift);
-      // the light stays on the terrain's own shape (blend modes over transparent pixels would paint the board)
-      g.setTransform(1, 0, 0, 1, 0, 0);
-      g.globalCompositeOperation = 'destination-in';
-      g.drawImage(src, 0, 0);
-      g.globalCompositeOperation = 'source-over';
-      litKey = key;
+      if (g) {
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.globalCompositeOperation = 'source-over';
+        g.globalAlpha = 1;
+        g.clearRect(0, 0, lit.width, lit.height);
+        g.drawImage(src, 0, 0);
+        g.setTransform(scale, 0, 0, scale, 0, 0);
+        netLight.draw(g, state, T, now, netView, tool, shift);
+        // the light stays on the terrain's own shape (blend modes over transparent pixels would paint the board)
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.globalCompositeOperation = 'destination-in';
+        g.drawImage(src, 0, 0);
+        g.globalCompositeOperation = 'source-over';
+        litKey = key;
+      }
     }
-    if (steady) {
+    if (steady && litKey === key) {
       ctx.drawImage(lit, 0, 0, W, H);
       return;
     }
@@ -3471,7 +3473,7 @@ export function createRenderer(canvas) {
       const unused = new Set(TERRAIN_NAMES.filter((name) => terrainUnused(state, name)));
       const key = `${state.mapId}|${[...unused].join(',')}|${thawNow}|${clearNow}`;
       if (terrainMap !== key) {
-        terrain = {}; terrainMap = key; terrainUnusedSet = unused;
+        freeLayers(terrain); terrain = {}; terrainMap = key; terrainUnusedSet = unused;
         const fields = mapFields(map);
         terrainClearing = clearingOf(state.buildings, map.cols, (c, r) => map.terrainAt(c, r) === TERRAIN.forest,
           state.reserves, (i) => fields[i].tiles, (i) => fields[i].kind);
@@ -3486,17 +3488,17 @@ export function createRenderer(canvas) {
     cull.x1 = cam.x + cam.viewW / 2 / cam.zoom;
     cull.y0 = cam.y - cam.viewH / 2 / cam.zoom;
     cull.y1 = cam.y + cam.viewH / 2 / cam.zoom;
-    const scale = TERRAIN_SCALES.find((sc) => sc >= want - 0.05) ?? TERRAIN_SCALES[TERRAIN_SCALES.length - 1];
-    terrain[scale] ??= buildTerrainLayer(map, T, scale, terrainUnusedSet, terrainThaw === 3, terrainClearing, terrainHidden, terrainThaw % 3);
+    const wantScale = TERRAIN_SCALES.find((sc) => sc >= want - 0.05) ?? TERRAIN_SCALES[TERRAIN_SCALES.length - 1];
+    const [, scale] = layerAt(terrain, wantScale, (s) => buildTerrainLayer(map, T, s, terrainUnusedSet, terrainThaw === 3, terrainClearing, terrainHidden, terrainThaw % 3));
 
     // ART B5.4: the table, then the board (edge, shadow, brackets, chapter plate), then the map on it.
     const plate = plateText(state.mapId, state.rules);
-    if (boardKey !== state.mapId) { board = {}; boardKey = state.mapId; }
-    board[scale] ??= buildBoardLayer(map, T, scale);
+    if (boardKey !== state.mapId) { freeLayers(board); board = {}; boardKey = state.mapId; }
+    const [boardLayer] = layerAt(board, wantScale, (s) => buildBoardLayer(map, T, s));
     drawTable(ctx, cam, T, canvas.width, canvas.height, dpr, applyCamera);
     ctx.imageSmoothingEnabled = true;
     const bm = BOARD_MARGIN * T;
-    ctx.drawImage(board[scale], -bm, -bm, map.cols * T + 2 * bm, map.rows * T + 2 * bm);
+    if (boardLayer) ctx.drawImage(boardLayer, -bm, -bm, map.cols * T + 2 * bm, map.rows * T + 2 * bm);
     drawPlate(ctx, map, T, cam.zoom, plate); // POLISH 5: at least THEME.board.plate.minPx on screen
     shiftNow = shiftLight.look(state, now);
     drawLitTerrain(state, map, T, scale, now, !!view.showNet, !!view.tool, shiftNow.calm ? null : shiftNow);

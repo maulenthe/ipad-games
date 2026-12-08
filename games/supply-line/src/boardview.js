@@ -58,6 +58,7 @@ export function buildBoardLayer(map, T, scale) {
   c.width = Math.ceil((W + 2 * m) * scale);
   c.height = Math.ceil((H + 2 * m) * scale);
   const g = c.getContext('2d');
+  if (!g) return null; // Safari: no canvas memory left (canvasmem.js)
   g.scale(scale, scale);
   g.translate(m, m);
   const e = E.width * T;
