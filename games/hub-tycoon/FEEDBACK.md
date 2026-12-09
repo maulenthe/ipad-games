@@ -9,6 +9,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (Art, 2026-12-09) **Die Karte beim Start: Küsten wie mit dem Lineal (v0.55.0, 1180 × 820, erste Route).** Berlin, Paris und London füllen den Schirm; die Küsten sind wenige gerade Strecken mit spitzen Ecken (`mapdata.js` ist absichtlich grob, `render.js` zieht sie mit `lineTo`). Bei diesem Zoom wirkt das Land wie ein Entwurf, nicht wie eine Mini-Metro-Karte. Vorschlag (kein neues Datenpaket): Küsten als weiche Kurve zeichnen (`quadraticCurveTo` durch die Mittelpunkte der Strecken, wie schon bei den Flugbögen) und den Start-Zoom so wählen, dass Nordsee, Ärmelkanal und Alpenrand zu sehen sind (Städte ≥ 25 % vom Rand). Erwartung: Das erste Bild sieht aus wie eine ruhige, gezeichnete Europakarte. Großer Gewinn, kleine Änderung.
 
 > **Feature-Entscheidungen des Gesellschafters (07.12., 23:15) – gelten vor „Hub Tycoon 2.1“.** Volle Liste mit Kommentaren: `ENTSCHEIDUNGEN.md`. In der Nacht 07./08.12. baut eine interaktive Claude-Session (CEO, Auftrag von Mauritz) die Pakete A–C direkt auf `main`. Codex: danach `git pull`, dann weiter.
 

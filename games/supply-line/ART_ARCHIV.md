@@ -652,3 +652,29 @@ Befund v0.261.0 (Kohlental W8 Tag, Gletscher W12 Nacht, 1180 × 820): Am Wellene
 **Reihenfolge für den Lead:** R1 (Schritt 2 und 4 zuerst: größter Gewinn) → R2. Nach der Optik-Wahl, vor oder mit Q3.
 
 → gebaut in v0.267.0–v0.270.0 (ins Archiv 09.12., 07:37). Prüfung durch QA-Spaß 09.12.: 6/10, Verständlichkeit 6/10; Zähler „⌂ N“ und Schild „Neu bewohnt“ in v0.273.0 nachgebaut.
+
+### S. Die Weiche zeigt sich am Stück: Ausbaupfade auf der Platte (Art, 09.12., 07:37) – gilt bei Tag und bei Nacht
+Befund v0.275.0 (Rostfluss W2, 1180 × 820, Nacht): Die Weiche ist der Kern von Paket E (Mauritz: „Ausbaupfade für alle Gebäude, viele Stufen, klare Logik, Abzweigungen“), aber auf der Karte sieht man sie kaum. Nach der Wahl trägt das Stück nur 1–3 Kisten (0,24 Felder) oder zwei Messing-Pfeile (0,14–0,20) – HQ I, Leitstelle III und Zeughaus III haben dieselbe Silhouette. Die Vorschau „Neues Land“ zeigt 18 grüne **Quadrate** in Feldgröße: hart, kantig, wie Kacheln (gegen `style.txt`: „never square tiles“), und bei Tag grün auf grüner Wiese.
+**Leitsatz: „Weiter wächst nach außen, stärker wächst nach innen und oben.“** Jeder Ausbaupfad im Spiel folgt dieser einen Formregel – auch künftige Fabrik-Weichen. Der Spieler liest den Weg eines Stücks an seiner Silhouette, ohne das Fenster zu öffnen. Werte in `THEME.depotBranch` (wird `THEME.branch`).
+
+**S1 HQ (2 × 2 Felder) je Weg und Stufe** (Stufe = Ausbau nach der Wahl; Ebene 7, im Sockel-Vorrender, kein Bild pro Frame):
+- **Leitstelle (weiter):** II: Signalmast an der rechten oberen Ecke, 0,08 × 0,55 Felder, Messing `#d4a24c`, oben eine Lampe Ø 0,14 in der Biom-Lichtfarbe (B/Q1). III: zwei Signal-Arme am Mast, je 0,30 Felder schräg nach außen, 2 px Kupfer `#c8743c`. IV: um das HQ ein Schienen-Kranz (Ring r 1,25 Felder, 2 px Messing @ 0,55) mit 4 Weichenzungen nach außen (je 0,25 Felder, an den Diagonalen). **Bewegung:** Die Lampe kreist, solange Träger am HQ fahren: Lichtkegel 40°, Länge 0,8 Felder, `#ffd36b` @ 0,10, 4 s je Umlauf; Pause und leeres Netz = Lampe steht. Zählt 1 im Unruhe-Budget.
+- **Zeughaus (stärker):** II: links und rechts am Dachfuß je ein Kistenstapel (2 Kisten à 0,20 Felder, `#d09a5c`, Kante `#3a2716`, ein Messing-Band 1 px). III: die Dachkante bekommt 5 Zinnen (je 0,14 × 0,10 Felder, Sockelfarbe, Kantenlicht A2) – das HQ wird eine Festung. IV: über dem Tor ein Schild Ø 0,30 Felder, Kupfer, mit zwei gekreuzten Läufen 2 px `#f1ede4`. Keine Bewegung.
+- **Türme mit Zeughaus-Bonus:** je Stufe eine Kupfer-Kerbe (Winkel 0,10 Felder, 2 px `#c8743c`) vorn am Sockel, höchstens 3. Sie liegt unter den Stufen-Ringen (D), nie darüber.
+
+**S2 Depot (1 Feld) je Weg** (ersetzt Pfeile und Kisten aus v0.251.0):
+- **Umschlag (weiter):** I: 2 Weichenzungen gegenüber (Messing, 0,22 Felder lang, 3 px, vom Ring nach außen, Ende mit Prellbock 0,08 Felder). II: 4 Zungen (Kreuz). Der Lichtkreis (B) wächst wie bisher mit dem Radius.
+- **Arsenal (stärker):** I: im Ring 4 Kisten (je 0,16 Felder) in den vier Vierteln, die Lampe bleibt frei in der Mitte. II: 8 Kisten, je 2 übereinander (obere 0,03 Felder versetzt, Kantenlicht). Das Lager-Balken-Zeichen (v0.241.0) bleibt darunter.
+- **Grenze S1/S2:** Kein Teil ragt mehr als 0,30 Felder über den Fußabdruck (Nachbarfelder bleiben lesbar). Unter Zoom 0,6 nur Mast, Zinnen und Zungen (die Silhouette), keine Kisten und Kerben. Höchstens 1 bewegtes Teil je Stück. Farben nur aus Messing, Kupfer, Kisten-Holz und Biom-Licht – kein Grün, kein Rot (die bleiben Netz-Vorschau und Gefahr).
+
+**S3 Vorschau vor der Wahl: Land statt Kacheln** (ersetzt die grünen Feld-Quadrate aus v0.275.0):
+- **„Neues Land“ (weiter):** die neue Netzfläche als weiche Form, Rand weich über 0,5 Felder (gleiche Maske wie B „Netzlicht“), Nacht: Biom-Lichtfarbe @ 0,14, Tag: Dunst weicht dort auf 0,10 (Q1). Am neuen Rand eine gestrichelte Messing-Linie 2 px, Strich 6 / Lücke 6 px, @ 0,70, läuft langsam (12 px/s) im Uhrzeigersinn. Gewonnene Turmplätze: Messing-Punkt Ø 0,10 Felder je Feld, höchstens 10. Keine gefüllten Feld-Quadrate, keine geraden Kanten länger als 1 Feld.
+- **„Trifft härter“ (stärker):** goldener Ring um die betroffenen Türme bleibt (v0.275.0); dazu je Turm die Kupfer-Kerbe aus S1 als Geist @ 0,5.
+- **Wahl getroffen:** Die Vorschau des anderen Wegs blendet in 0,3 s aus; der gewählte Teil fällt wie P2 „Ausbau Sockel“ auf das Stück (0,22 s, 6 Funken, Ring-Puls).
+
+**S4 Formregel für jede künftige Weiche** (Fabriken, Förderer – Vorgabe, bevor sie gebaut werden): Weg „mehr/weiter“ = das Stück wird **breiter** (Fabrik: Halle +0,35 Felder nach rechts, Sägezahn-Dach 3 → 4 → 5 Zähne; Förderer: zweiter Rahmen daneben). Weg „besser/stärker“ = das Stück wird **höher und dichter** (Fabrik: Schornstein +0,15 Felder je Stufe, je Stufe ein Kupfer-Band; Förderer: Rahmen mit Zahnkranz). Die Dach-Steilseite behält immer die Kettenfarbe (I). Mehr als 2 Wege je Stück nie – sonst ist die Silhouette nicht mehr eindeutig.
+
+**Prüfung S:** Rostfluss W11 Zoom 1, zwei Spielstände (Leitstelle IV + Umschlag II; Zeughaus IV + Arsenal II), Tag und Nacht: Ein Tester nennt für HQ und Depot den Weg ohne Fenster (4 von 4). Zoom 0,6: Mast und Zinnen noch unterscheidbar. Vorschau-Bild: keine Kachel-Kante (Pixel-Test: kein gerader Farbsprung > 48 px in der Vorschau-Ebene). `perf-sl.mjs`: p95 steigt um höchstens 0,5 ms (alles außer der Lampe im Vorrender).
+**Reihenfolge für den Lead:** S3 (größter Gewinn, die Probe läuft jetzt) → S1 → S2. S4 gilt, sobald Paket E Fabriken anfasst. Kein Spielstand-Wechsel, keine Bilder.
+
+→ gebaut in v0.276.0 (ins Archiv 09.12., 13:37). Prüfung Art (Rostfluss W2, Zoom 1, Nacht): Zeughaus IV + Arsenal II bestanden – Kistenstapel, Zinnen und Schild machen das HQ zur Festung, die Kisten im Depot-Ring sind klar. Leitstelle, Zoom 0,6 und Tag: offen für QA. S4 gilt weiter für jede künftige Weiche.

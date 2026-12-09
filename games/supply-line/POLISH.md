@@ -6,6 +6,7 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (Art, 2026-12-09) Boss-Leiste mit zwei Bossen (Polarnacht W25, v0.282.0, 1180 × 820): zwei Zeilen à zwei Reihen, zusammen etwa 360 × 125 px oben in der Mitte – sie deckt den Nordteil des Netzes am HQ. Vorschlag: ab 2 Bossen eine Zeile je Boss (Name, Balken, „HQ in 2:02“ in einer Reihe), zusammen ≤ 80 px hoch.
 - [ ] (QA, 2026-12-09) Englisch, Turm-Fenster (Polarnacht W24, v0.280.1, 1180 × 820): Der Name „Steam mortar“ ist zu „Steam ...“ gekürzt, weil „Demolish“ daneben steht. Vorschlag: Name zweizeilig oder Abriss-Knopf nur als Symbol.
 - [ ] (QA, 2026-12-09) Stufe 3 gesperrt (Polarnacht, v0.280.1): Der Knopf zeigt „🔒 Forschung 320 Gold“ – welche Forschung, steht nicht da. Vorschlag: „🔒 Meisterstufe · 320 Gold“.
 - [ ] (QA, 2026-12-09) Forschung „Meisterstufe“ (v0.279.0): Der Text nennt nur Scharfschütze, Bolzenhagel, Großkaliber, Sperrfeuer. Die Flak-Linien (Großflak, Zwillingsrohr) fehlen, der CHANGELOG nennt sechs. Vorschlag: alle sechs oder „jeder Turm“.
