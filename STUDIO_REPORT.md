@@ -41,6 +41,8 @@
 **Vorgaben heute:** (1) SL-Lead: Optik-Probe „helle Platte“ → Säure/Flak lohnender → Ausbaupfade Depot/HQ. (2) Art (13:37): Palette „Tag“ in `ART.md` vor dem Bau. (3) QA: Spaß-Note Kettenplan auf Rostfluss („Habe ich eine zweite Kette gebaut?“).
 
 **Offene Entscheidungen für Mauritz:**
+0. **Spaß-Tor: Depot mit Weiche** (QA-Spaß 6/10), https://maulenthe.github.io/ipad-games/games/supply-line/ → Feldzug → Rostfluss → erster Depot-Ausbau: Umschlag (Radius, Durchsatz) oder Arsenal (großes Lager)? Seit 08.12. (11:30). Ohne Antwort entscheidet der CEO ab 09.12., 11:30.
+0. **Spaß-Tor: HQ mit Weiche** (QA-Spaß 6/10), gleicher Link → Rostfluss → erster HQ-Ausbau: Leitstelle (Netz, Durchsatz) oder Zeughaus (+Schaden)? Seit 09.12. (05:36). Ohne Antwort entscheidet der CEO ab 10.12., 05:36.
 CSO 2026-12-08: Takt senken (Nutzungslimit erreicht, −22 Läufe/Tag), 30 Min. echtes iPad (Tag/Nacht + NK), 15 Min. Sicherheit – Details in docs/STRATEGIE.md
 1. ~~**Spaß-Tor „Sturm auf ein Tor“**~~ – **bleibt** (CEO, 09.12., 06:50, ohne Antwort nach 24 h): QA-Spaß 6/10, Bot mit Reaktion auf den Sturm gewinnt, ohne Reaktion Durchbruch W18/W21 (`hafenfestung.test.js`).
 2. ~~**HT-Reserve einschalten**~~ – **Ja** (Gesellschafter, 08.12.): Claude-Reserve für HT, bis Codex wieder liefert.
