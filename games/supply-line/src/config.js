@@ -12,7 +12,7 @@ import { longer } from './latewaves.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.292.0',
+  version: '0.293.0',
 };
 
 export const CONFIG = {
@@ -48,7 +48,9 @@ export const CONFIG = {
     // one wave per 4 × 4 water tiles shows for `waveLife` s, never more than `waveMax` at once; the lighthouse beam
     // turns once in `beamPeriod` s.
     biome: { surfPeriod: 4, surfShift: 0.08, waveLife: 3, waveMax: 12, beamPeriod: 10 },
-    slopeFlash: { seconds: 1.6, alpha: 0.35 }, // short highlight when the slope lesson opens
+    // short highlight when the slope lesson opens: the glacier band at `alpha`; hachures light up (`hachureA`) in a band
+    // `band` deep (share of the slope) that runs down the slope (ART U2)
+    slopeFlash: { seconds: 1.6, alpha: 0.35, hachureA: 0.9, band: 0.3 },
     // ART M1 (Art 07.12.): the runner (and the body of the shield bearer) as a wind-up automaton. rim = width of the
     // red ring (× r), face = dark disc, eye = brass eye, key = the brass key on top (turns `keyTurns` per second,
     // its phase per enemy). minKeyPx: below this drawing radius the key is left out (icons in lists, where the body is a dot).

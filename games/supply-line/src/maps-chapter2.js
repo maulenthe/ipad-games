@@ -9,6 +9,7 @@ export const CHAPTER_2 = {
     // row 15, where the last lane runs. Towers between two bends cover both lanes, but their supply has to cross the
     // slope (40 % slower) or go round its foot (more depots – the star allows only 4).
     slopes: [[15, 0, 4, 16]],
+    slopeFall: [-1, 0], // ART U2: the plateau (top edge) is east, the slope falls to the HQ valley in the west
     blurb: 'Der Weg windet sich in vier Kehren über die Hochebene. Ein steiler Hang trennt sie vom Tal mit deinem HQ.',
     idea: 'Neu: Kehren im Bergpass',
     cols: 40, rows: 26,

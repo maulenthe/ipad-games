@@ -17,7 +17,10 @@ const over = (a, b, k) => a.map((v, i) => v * (1 - k) + b[i] * k);
 
 // Biomes used by campaign maps today (winter = chapter III comes with ART B3).
 const used = [...new Set(CONFIG.campaign.order.map((id) => CONFIG.maps[id].biome ?? 'coal'))];
-const cap = { coal: 18, coast: 20, mountain: 20, winter: 24 };
+const cap = { coal: 18, coast: 22, mountain: 22, winter: 24 };
+// ART U4 (Art 09.12.): the chapter II night is cool and clear, not black – its dusk may reach L* 16; the network light
+// still stands out (inside : outside ≥ 1.15 : 1, contrast ratio).
+const duskMax = { coast: 16, mountain: 16 };
 
 // Canvas blend 'color' (W3C compositing): hue and saturation of the source, luminosity of the backdrop.
 const lum = (c) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
@@ -45,7 +48,13 @@ test('every used biome: dusk 8–12, lit ground ≤ ground + 6 and ≤ chapter c
     const ground = rgb(b.ground);
     const dusk = lstar(over(ground, rgb(b.light.dusk), b.light.duskA));
     const lit = lstar(litGround(b));
-    assert.ok(dusk >= 8 && dusk <= 12, `${name} dusk ${dusk.toFixed(1)}`);
+    assert.ok(dusk >= 8 && dusk <= (duskMax[name] ?? 12), `${name} dusk ${dusk.toFixed(1)}`);
+    if (duskMax[name]) {
+      const Y = (c) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+      const out = over(ground, rgb(b.light.dusk), b.light.duskA);
+      const ratio = (Y(litGround(b)) + 0.05) / (Y(out) + 0.05);
+      assert.ok(ratio >= 1.15, `${name} inside : outside ${ratio.toFixed(2)}`);
+    }
     assert.ok(lit - lstar(ground) <= 6, `${name} light lift ${(lit - lstar(ground)).toFixed(1)}`);
     assert.ok(lit <= cap[name], `${name} lit ${lit.toFixed(1)}`);
   }

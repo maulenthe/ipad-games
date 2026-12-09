@@ -9,6 +9,7 @@ import { drawPines, drawWinterPathEdge, drawWinterTracks, drawWinterStatic } fro
 import { drawScenery } from './sceneryview.js';
 import { THEME, biomeOf, tint } from './theme.js';
 import { TERRAIN, TERRAIN_NAMES, gatesOf, gateSpot } from './sim/map.js';
+import { onLandmark } from './sim/landmark.js';
 
 const TAU = Math.PI * 2;
 
@@ -54,12 +55,13 @@ function drawGroundPatches(g, map, T, unused, biome) {
 
 /**
  * Biome feature (ART.md B, chapter II/III): decoration on a few empty ground tiles away from path and fields –
- * contours of a small hill (tight rings = steep, mountain) or soft snow drifts (winter). Chapter I has none.
+ * domes (chapter II, ART U1), soft snow drifts (winter) or heaps (chapter I).
  */
 function drawBiomeFeature(g, map, T, unused, biome) {
   const f = biome.feature;
   if (!f) return;
   if (f.kind === 'heaps') { drawHeaps(g, map, T, f, biome.shadow); return; }
+  if (f.kind === 'domes') { drawDomes(g, map, T, f); return; }
   const free = (col, r) => {
     const t = map.terrainAt(col, r);
     return t === TERRAIN.ground || (t !== undefined && t !== TERRAIN.path && t !== TERRAIN.water && t !== TERRAIN.bridge && unused.has(TERRAIN_NAMES[t]));
@@ -73,30 +75,20 @@ function drawBiomeFeature(g, map, T, unused, biome) {
       const cx = (col + 0.5) * T;
       const cy = (r + 0.5) * T;
       const rot = (tileHash(col, r, 42) - 0.5) * 0.8;
-      if (f.kind === 'contours') {
-        g.lineWidth = Math.max(1, T * 0.025);
-        for (let i = 0; i < f.rings; i++) {
-          const k = 1 - i * f.gap; // tight rings = steep (ART B)
-          g.beginPath();
-          g.ellipse(cx, cy, T * 1.35 * k, T * 0.8 * k, rot, 0, TAU);
-          g.stroke();
-        }
-      } else {
-        // ART B3.1 snow drift: a long flat arc (1.5–3 tiles), open to east-south-east (wind from west-north-west),
-        // with a 1 px lee shadow 2 px further into the lee.
-        const len = (1.5 + tileHash(col, r, 43) * 1.5) * T;
-        const R = T * 2.6;
-        const span = len / (2 * R);
-        const wind = 0.38 + rot * 0.2; // direction of the lee (≈ ESE)
-        const ox = cx + Math.cos(wind) * R * 0.85;
-        const oy = cy + Math.sin(wind) * R * 0.85;
-        g.strokeStyle = f.color;
-        g.lineWidth = 2;
-        g.beginPath(); g.arc(ox, oy, R, wind + Math.PI - span, wind + Math.PI + span); g.stroke();
-        g.strokeStyle = f.lee;
-        g.lineWidth = 1;
-        g.beginPath(); g.arc(ox, oy, R - 2, wind + Math.PI - span, wind + Math.PI + span); g.stroke();
-      }
+      // ART B3.1 snow drift: a long flat arc (1.5–3 tiles), open to east-south-east (wind from west-north-west),
+      // with a 1 px lee shadow 2 px further into the lee.
+      const len = (1.5 + tileHash(col, r, 43) * 1.5) * T;
+      const R = T * 2.6;
+      const span = len / (2 * R);
+      const wind = 0.38 + rot * 0.2; // direction of the lee (≈ ESE)
+      const ox = cx + Math.cos(wind) * R * 0.85;
+      const oy = cy + Math.sin(wind) * R * 0.85;
+      g.strokeStyle = f.color;
+      g.lineWidth = 2;
+      g.beginPath(); g.arc(ox, oy, R, wind + Math.PI - span, wind + Math.PI + span); g.stroke();
+      g.strokeStyle = f.lee;
+      g.lineWidth = 1;
+      g.beginPath(); g.arc(ox, oy, R - 2, wind + Math.PI - span, wind + Math.PI + span); g.stroke();
     }
   }
   g.lineCap = 'butt';
@@ -135,6 +127,82 @@ export function heapSpots(map, f) {
     out.push(c);
   }
   return out;
+}
+
+/**
+ * ART U1 domes (chapter II): centres of a free 3 × 3 ground area, ≥ 2 tiles from path, bridge, water, slope and the
+ * peak, at least `f.apart` tiles apart, at most `f.max`; the order comes from the tile hash (the same map always gets
+ * the same domes). The open pit (map.terraces) has its own relief: no domes.
+ */
+export function domeSpots(map, f) {
+  if (map.terraces) return [];
+  const slope = (c, r) => (map.slopes ?? []).some(([c0, r0, w, h]) => c >= c0 && r >= r0 && c < c0 + w && r < r0 + h);
+  const cand = [];
+  for (let r = 2; r < map.rows - 2; r++) {
+    for (let col = 2; col < map.cols - 2; col++) {
+      let ok = true;
+      for (let dr = -2; dr <= 2 && ok; dr++) {
+        for (let dc = -2; dc <= 2 && ok; dc++) {
+          const t = map.terrainAt(col + dc, r + dr);
+          if (t === TERRAIN.path || t === TERRAIN.bridge || t === TERRAIN.water || slope(col + dc, r + dr) || onLandmark(map, col + dc, r + dr)) ok = false;
+          else if (Math.abs(dc) <= 1 && Math.abs(dr) <= 1 && t !== TERRAIN.ground) ok = false;
+        }
+      }
+      if (ok) cand.push({ col, row: r, h: tileHash(col, r, 61) });
+    }
+  }
+  cand.sort((a, b) => a.h - b.h);
+  const out = [];
+  for (const c of cand) {
+    if (out.length >= f.max) break;
+    if (out.some((o) => Math.hypot(o.col - c.col, o.row - c.row) < f.apart)) continue;
+    out.push(c);
+  }
+  return out;
+}
+
+/** Closed wobbly ring around (cx, cy): radius R px, wobble w[k] at the knots, cosine-blended between them. */
+function domeRing(g, cx, cy, R, w) {
+  const n = w.length;
+  const steps = n * 8;
+  g.beginPath();
+  for (let i = 0; i <= steps; i++) {
+    const a = (i / steps) * TAU;
+    const u = (a / TAU) * n;
+    const k = Math.floor(u) % n;
+    const m = (1 - Math.cos((u - Math.floor(u)) * Math.PI)) / 2;
+    const rr = R * (1 + w[k] * (1 - m) + w[(k + 1) % n] * m);
+    if (i) g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); else g.moveTo(cx + rr, cy);
+  }
+  g.closePath();
+}
+
+function drawDomes(g, map, T, f) {
+  const [r0, r1] = f.radius;
+  for (const { col, row } of domeSpots(map, f)) {
+    const cx = (col + 0.5) * T;
+    const cy = (row + 0.5) * T;
+    const R = (r0 + tileHash(col, row, 62) * (r1 - r0)) * T;
+    const w = Array.from({ length: f.knots }, (_, k) => (tileHash(col, row, 63 + k) * 2 - 1) * f.wobble);
+    // slope light: 135° from top left (light) to bottom right (shade), a soft edge in 3 layers
+    const d = R * Math.SQRT1_2;
+    const grad = g.createLinearGradient(cx - d, cy - d, cx + d, cy + d);
+    grad.addColorStop(0, f.light);
+    grad.addColorStop(0.5, THEME.clear);
+    grad.addColorStop(1, f.shade);
+    g.fillStyle = grad;
+    g.globalAlpha = 1 / 3;
+    for (const s of [-0.5, 0, 0.5]) { domeRing(g, cx, cy, R + s * f.soft * T, w); g.fill(); }
+    g.globalAlpha = 1;
+    // closed rings, the inner ones brighter (the top of the dome)
+    g.lineWidth = 1;
+    for (let i = 0; i < f.rings; i++) {
+      const a = f.rings > 1 ? f.outer + ((f.inner - f.outer) * i) / (f.rings - 1) : f.outer;
+      g.strokeStyle = tint(f.line, a);
+      domeRing(g, cx, cy, R - i * f.gap * T, w);
+      g.stroke();
+    }
+  }
 }
 
 function drawHeaps(g, map, T, f, shadow) {
@@ -300,7 +368,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
     drawStumps(g, spots, T);
   }
   drawTerraces(g, map, T); // QA-Spaß 08.12.: map 8 „Ausgeschöpft“ – the steps of the open pit
-  if (!winter) drawSlopes(g, map.slopes ?? [], T); // winter: the slope is a glacier (ART B6.4, winterview.js)
+  if (!winter) drawSlopes(g, map, T); // winter: the slope is a glacier (ART B6.4, winterview.js)
   drawScenery(g, map, T, hidden); // ART P3: model scenery on free ground (pieces under a building left out)
 
   // Blueprint grid – ART B4.4: quiet outside the network; netlight.js raises it inside the light and while building.

@@ -115,6 +115,7 @@ function buildMap(def) {
     biome: CONFIG.dayPlate?.includes(def.id) ? 'day' : def.biome ?? 'coal', // view only: the day plate probe
     slopes: def.slopes ?? [],
     terraces: def.terraces ?? null, // QA-Spaß 08.12.: map 8 „Ausgeschöpft“ – steps of the open pit (view only)
+    slopeFall: def.slopeFall ?? null, // ART U2: downhill direction of the slopes (view only, slopeview.js)
     quays: def.quays ?? [], // ART B2: water rects whose land edges are a quay wall (coast), not a beach
     cols,
     rows,

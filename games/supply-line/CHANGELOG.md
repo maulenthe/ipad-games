@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.293.0 – 2026-12-09 · Das Gebirge hat Relief (ART U)
+- **Berge statt Kringel:** In Kapitel II liegen keine 40 kleinen Höhenringe mehr über der Karte. Jede Gebirgskarte hat jetzt 2–3 große Kuppen, jede Küstenkarte 1–2 sanfte Hügel – mit geschlossenen Ringen und Licht von oben links. Die Kuppen liegen nie auf dem Weg, am Wasser oder am Hang. Im Tagebau (Ausgeschöpft) bleiben die Stufen das Relief.
+- **Der Hang am Bergpass fällt sichtbar ab:** Statt Zäunen und Pfeilen zeigen kurze Bergstriche, wohin es bergab geht. Oben an der Hochebene sind sie hell und lang, unten im Tal kurz und blass. Eine helle Linie zeigt die Oberkante, drei Lawinenzäune stehen direkt darunter.
+- **Die Hang-Lektion:** Wenn der Hang erklärt wird, läuft ein Lichtband die Bergstriche hinunter.
+- **Kapitel II ist nachts klarer, nicht schwarz:** Der Boden außerhalb deines Netzes ist etwas heller. Das Netzlicht hebt sich weiter ab.
+
 ## v0.292.0 – 2026-12-09 · Flieger sind Segler (ART V)
 - **Die Flieger sehen nicht mehr aus wie dein Netz.** Bisher waren sie Messing-Rauten – fast die Farbe deiner Verbindungen und Güter-Kisten. Jetzt ist jeder Flieger ein heller Segler aus Segeltuch mit einer roten Vorderkante und einem dunklen Rumpf. Messing gehört nur noch dir.
 - **Getroffene Flieger erkennst du sofort:** Trifft die Flak einen Flieger (Probe „Sperrfeuer“, Eisgang), wird sein Tuch grau und die rote Kante blinkt. Das ist der Moment, in dem jeder Bolzen trifft.

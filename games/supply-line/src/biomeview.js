@@ -184,65 +184,8 @@ function drawCoastStatic(g, map, T) {
 
 function drawMountainStatic(g, map, T) {
   const M = THEME.mountainArt;
-  const flat = (c, r) => map.terrainAt(c, r) === TERRAIN.ground;
-  // 1. Ridge: flat teeth on the slope side of every slope edge that meets flat ground.
-  g.lineWidth = 1;
-  for (const rect of map.slopes ?? []) {
-    const [c0, r0, w, h] = rect;
-    for (let r = r0; r < r0 + h; r++) {
-      for (let c = c0; c < c0 + w; c++) {
-        if (map.terrainAt(c, r) === TERRAIN.path) continue;
-        for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
-          if (inRect(c + dx, r + dy, rect) || !flat(c + dx, r + dy)) continue;
-          const n = M.teeth[0] + Math.floor(hash(c, r, dx * 3 + dy + 7) * (M.teeth[1] - M.teeth[0] + 1));
-          // Edge from (ax, ay) along (ux, uy); teeth stand inward (-dx, -dy).
-          const ax = dx === 1 ? c + 1 : c;
-          const ay = dy === 1 ? r + 1 : r;
-          const ux = dx === 0 ? 1 : 0;
-          const uy = dy === 0 ? 1 : 0;
-          for (let i = 0; i < n; i++) {
-            const s0 = i / n;
-            const s1 = (i + 1) / n;
-            const tip = (s0 + s1) / 2 + (hash(c + i, r, 9) - 0.5) * 0.3 / n;
-            const hgt = M.ridgeH * (0.7 + hash(c, r + i, 10) * 0.6);
-            const p = (s, d) => [(ax + ux * s - dx * d) * T, (ay + uy * s - dy * d) * T];
-            const [x0, y0] = p(s0, 0);
-            const [x1, y1] = p(tip, hgt);
-            const [x2, y2] = p(s1, 0);
-            g.fillStyle = M.ridge;
-            g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.lineTo(x2, y2); g.closePath(); g.fill();
-            // Light side: the flank that faces the top left.
-            g.strokeStyle = M.ridgeLight;
-            g.beginPath();
-            if (x0 + y0 < x2 + y2) { g.moveTo(x0, y0); g.lineTo(x1, y1); } else { g.moveTo(x2, y2); g.lineTo(x1, y1); }
-            g.stroke();
-          }
-        }
-      }
-    }
-    // 2. Avalanche fences: at most one row per fenceBlock² tiles on free slope tiles, along the contour.
-    g.strokeStyle = M.fence;
-    g.lineWidth = M.fenceW;
-    g.lineCap = 'round';
-    g.beginPath();
-    for (let br = r0; br < r0 + h; br += M.fenceBlock) {
-      for (let bc = c0; bc < c0 + w; bc += M.fenceBlock) {
-        if (hash(bc, br, 21) >= M.fenceShare) continue;
-        const c = Math.min(c0 + w - 1, bc + Math.floor(hash(bc, br, 22) * M.fenceBlock));
-        const r = Math.min(r0 + h - 1, br + Math.floor(hash(bc, br, 23) * M.fenceBlock));
-        if (!flat(c, r)) continue;
-        for (let i = 0; i < 4; i++) {
-          const x = c + 0.14 + i * 0.19;
-          const y = r + 0.42 - i * 0.03; // the slope hatching leans the same way
-          g.moveTo(x * T, y * T);
-          g.lineTo((x + 0.12) * T, (y - 0.02) * T);
-        }
-      }
-    }
-    g.stroke();
-    g.lineCap = 'butt';
-  }
-  // 3. Peak: three rock faces (light from top left) and a snow cap on the top third.
+  // The slope (hachures, top edge, avalanche fences) is drawn by slopeview.js (ART U2).
+  // Peak: three rock faces (light from top left) and a snow cap on the top third.
   const mark = landmarkOf(map);
   if (mark?.kind !== 'peak') return;
   const s = mark.w * T;

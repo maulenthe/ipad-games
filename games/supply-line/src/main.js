@@ -2939,7 +2939,7 @@ const probeLayers = {
   },
   foes: (c) => drawNetFoes(c, state, T, cam.zoom, frameNow, threatAim(), threatDepot(), threatJam()), // SL-052
   marks: (c) => {
-    drawSlopeFlash(c, getMap(state.mapId).slopes, T, slopeFlashStrength(frameNow - slopeFlashAt));
+    drawSlopeFlash(c, getMap(state.mapId), T, slopeFlashStrength(frameNow - slopeFlashAt));
     if (jumpPop && state.phase === 'build') drawJumpPop(c, jumpPop, T, cam.zoom, frameNow); // Ernte 07.12.: „+5 ♥“
   },
 };

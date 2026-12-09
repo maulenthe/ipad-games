@@ -6,12 +6,20 @@
 // and HUD colours stay the same in every chapter. Every map names its biome (CONFIG.maps.<id>.biome, default coal).
 // coal = chapter I with the old ground and patches; since ART B4 (Art 05.12.) „im Abendlicht“: warm tint in the network,
 // lamp pools, a cool tone outside and coal heaps (limit per map: Kohlental, the first match, stays calm with 4).
-// feature: ground decoration on at most `share` of the empty tiles – contours (eng = steil), snow drifts or heaps.
+// feature: ground decoration – domes (chapter II, ART U1), snow drifts or heaps on at most `share` of the empty tiles.
 // light.cool (B4): a tint of the ground outside the network (blend, opacity), drawn under the dusk.
 // light: Netzlicht (ART B, layer 3) – glow inside the network (additive), dusk outside, both with their opacity.
 // A2 (Art 04.12.): path L* 23–27 in every biome, edge = path + 6; glowA keeps the lit ground ≤ ground + 6 L*.
 // plan: campaign map plan (drawMapPlan) – ground, forest, field, water in the biome, path/HQ/gates as everywhere.
 const BASE_PLAN = { ground: '#252d27', forest: '#2f4538', field: '#3a3d3c', water: '#2f6b80' };
+
+// ART U1 (Art 09.12.) „Ein Berg ist eine Form, kein Muster“: chapter II has at most `max` domes instead of scattered
+// rings – a free 3 × 3 ground area whose centre is ≥ 2 tiles from path, bridge and water (domeSpots in terrainview.js),
+// `apart` tiles between centres. Each dome: `rings` closed rings `gap` tiles apart, outer radius `radius` (tiles), one
+// shared wobble of ±`wobble` over `knots` points; ring stroke 1 px from `outer` to `inner` alpha. Slope light: a
+// 135° gradient up to the outer ring (light top left, shade bottom right = biome shadow at half), soft edge `soft` tiles.
+const DOMES = { kind: 'domes', apart: 4.5, radius: [1.4, 2.0], wobble: 0.12, knots: 6, line: '#e8efe9',
+  outer: 0.08, inner: 0.16, light: 'rgba(232,239,233,0.05)', shade: 'rgba(10,14,18,0.14)', soft: 0.3 };
 const BIOMES = {
   coal: {
     ground: '#1b211d', patch: ['rgba(127,191,154,0.015)', 'rgba(0,0,0,0.03)'], patchAlpha: 1, path: '#4a3a2a', pathEdge: '#5c4a36',
@@ -31,21 +39,21 @@ const BIOMES = {
       pool: { color: '#ffb870', alpha: 0.06, depot: 0.8, hq: 1.8, hqAlpha: 0.07, hqCore: 0.7, hqCoreA: 0.75 } },
     shadow: 'rgba(0,0,0,0.35)', smoke: '#f1ede4', plan: BASE_PLAN,
   },
-  // Chapter II, sea side: slate, grass patches, wide contours (gentle hills), cool light.
+  // Chapter II, sea side: slate, 1–2 wide domes with 2 rings (gentle hills), cool light. ART U4: night not black.
   coast: {
-    ground: '#1d2429', patch: ['#222b2a', '#2a3036'], patchAlpha: 0, path: '#433e36', pathEdge: '#55503f',
+    ground: '#232b31', patch: ['#222b2a', '#2a3036'], patchAlpha: 0, path: '#433e36', pathEdge: '#55503f',
     terrain: { forest: ['#263a35', '#35514a'], water: ['#132a33', 'rgba(241,237,228,0.28)'] },
-    feature: { kind: 'contours', color: 'rgba(232,239,233,0.07)', share: 0.05, rings: 2, gap: 0.34 },
-    light: { glow: '#e6f0ff', glowA: 0.03, dusk: '#0a0e12', duskA: 0.18 },
+    feature: { ...DOMES, max: 2, rings: 2, gap: 0.5 },
+    light: { glow: '#e6f0ff', glowA: 0.019, dusk: '#0a0e12', duskA: 0.12 }, // U4: glow 0.03 → 0.019 keeps the plate ≥ 8 L* above
     shadow: 'rgba(10,14,18,0.28)', smoke: '#f1ede4',
     plan: { ground: '#27313a', forest: '#2c4a44', field: '#3b4249', water: '#2b6f8c' },
   },
-  // Chapter II, mountain side: the same chapter palette, rockier ground and tight contours (steil).
+  // Chapter II, mountain side: the same chapter palette, rockier ground, up to 3 domes with 4 rings. ART U4.
   mountain: {
-    ground: '#1f2428', patch: ['#2a3036', '#262c31'], patchAlpha: 0, path: '#433e36', pathEdge: '#55503f',
+    ground: '#252c32', patch: ['#2a3036', '#262c31'], patchAlpha: 0, path: '#433e36', pathEdge: '#55503f',
     terrain: { forest: ['#263a35', '#35514a'], water: ['#132a33', 'rgba(241,237,228,0.28)'] },
-    feature: { kind: 'contours', color: 'rgba(232,239,233,0.08)', share: 0.06, rings: 4, gap: 0.2 },
-    light: { glow: '#e6f0ff', glowA: 0.03, dusk: '#0a0e12', duskA: 0.18 },
+    feature: { ...DOMES, max: 3, rings: 4, gap: 0.35 },
+    light: { glow: '#e6f0ff', glowA: 0.019, dusk: '#0a0e12', duskA: 0.12 }, // U4: glow 0.03 → 0.019 keeps the plate ≥ 8 L* above
     shadow: 'rgba(10,14,18,0.28)', smoke: '#f1ede4',
     plan: { ground: '#2d3238', forest: '#2c4a44', field: '#444a50', water: '#2b6f8c' },
   },
@@ -489,10 +497,18 @@ THEME.coastArt = {
   beam: { color: '#e6f0ff', alpha: 0.06, length: 4, angle: 40 },
 };
 THEME.mountainArt = {
-  ridge: '#2f3438', ridgeLight: '#3a4148', teeth: [3, 5], ridgeH: 0.22,
-  fence: '#5a5f66', fenceW: 1.5, fenceBlock: 3, fenceShare: 0.6,
   peak: ['#2a3036', '#323a41', '#3a4148'], snow: '#dfe6ee', snowA: 0.55,
 };
+// ART U2 „Der Hang als Bergstriche“ (slopeview.js, night values; chapter II has no day plate): hachures `len` tiles long
+// down the fall line (half as long at the bottom edge), `w` px, `every` tiles apart, a row every `step` tiles; the top
+// edge a line `edgeW` px; the band tilts from `lift` (top) to `sink` (bottom). Jitter (tiles across, share of the length)
+// breaks the grid; the strokes fade in `fadeSteps` bands to `fade` × alpha at the bottom edge. Avalanche fences: `n`
+// along the top edge, `len` tiles, `inset` tiles below it, `posts` posts `post` tiles long.
+THEME.slopeArt = { len: 0.35, w: 1.5, every: 0.25, step: 0.5, jitter: 0.07, jitterLen: 0.2, fadeSteps: 3, fade: 0.45,
+  color: 'rgba(232,239,233,0.18)', edge: 'rgba(232,239,233,0.25)',
+  edgeW: 2, lift: 'rgba(255,255,255,0.04)', sink: 'rgba(0,0,0,0.06)',
+  fence: { n: 3, len: 0.8, inset: 0.3, posts: 4, post: 0.1, color: '#5a5f66', w: 1.5 } };
+THEME.clear = 'rgba(0,0,0,0)'; // the transparent middle stop of a gradient (slope and dome light)
 // ART A2 Kantenlicht: light from top left – a hairline on the top and left contour of every body and socket.
 THEME.edgeLight = { color: 'rgba(241,237,228,0.14)', width: 0.5 }; // width × the outline width of the box
 // ART P3 Szenerie (sceneryview.js): dark model pieces (body L* 16–22, darker than any building), outline 1.5 px in the
