@@ -6,6 +6,8 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-09) Bewohnte Häuser bei Tag (Kohlental, v0.268.0, Zoom 1, 1180 × 820): Das Fenster ist ein Punkt von etwa 3 px in `#ffd36b` auf graubraunem Dach, das Beet 3 dünne Striche; bewohnt und leer sehen fast gleich aus – Fenster größer mit kleinem Schein, Beet in kräftigem Grün, bei Tag mit dunkler Kontur.
+- [ ] (QA, 2026-12-09) Vorschau zu vorsichtig bei Verlust (v0.270.0, 3×): Frostsee W9 Vorschau „−10 ♥“, Ergebnis −6 ♥; Hafenfestung W16 „−4 ♥“, Ergebnis −2 ♥; Kohlental W9 „−8 ♥“, Ergebnis −7 ♥ – Abweichung prüfen (Prognose am Rufzeitpunkt neu rechnen?), Richtung stimmt.
 - [ ] (QA, 2026-12-09) Polarnacht Start (v0.266.1, 1180 × 820): Die Tipp-Karte „Baue ein Sägewerk auf Wald … neben dem HQ und neben dem Vorposten“ (x 360–820, y 573–653) deckt genau den Vorposten und seinen Wald – Karte nach oben schieben oder den genannten Ort frei lassen.
 - [ ] (QA, 2026-12-09) Polarnacht (Zoom 0,6): Das Pfad-Schild „Ostfront“/„East front“ unten (x ≈ 790–840, y ≈ 660) stößt an den Reiter „Netz“, „Westfront“ oben (y ≈ 110) liegt unter dem Wellen-Banner „Welle 19 Läufer · …“ – Schilder aus dem Rand der HUD-Leisten rücken.
 - [ ] (QA, 2026-12-09) Front-Schild am Geist (v0.266.0, Polarnacht, Zoom 0,6): „Trifft West + Ost“ ist sehr klein und liegt unter den Nummern ①②⑤ des Kettenplans und dem Knopf „Bauen“ – Mindestgröße unabhängig vom Zoom, Nummern nicht auf das Schild.
