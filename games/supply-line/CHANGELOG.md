@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.272.0 – 2026-12-09 · Frostsee: das späte Gold hat einen Zweck
+- **Die späten Wellen am Frostsee sind härter** (ab Welle 17 bis zum Finale): Bisher hast du nach Welle 9 kein Leben mehr verloren und hattest am Ende über 3.000 Gold übrig. Jetzt brauchst du dein Gold: Baue weitere Türme und Ketten, dann hältst du (gemessen: 17 ♥ auf Normal, 7 ♥ auf Eisern).
+- **Ohne Flak reicht es nicht mehr:** Wer nur Armbrüste und Mörser baut, verliert spät deutlich mehr Leben (gemessen: 7 ♥ statt 17 ♥).
+- Wer nach dem Aufbau nichts mehr baut, verliert das Finale. Die ersten 16 Wellen bleiben wie bisher.
+
 ## v0.271.1 – 2026-12-09 · Aufgeräumt: das Forschungsfenster
 - Nichts Neues zum Sehen: Das Forschungsfenster hat jetzt eine eigene Datei. Es sieht aus und funktioniert wie vorher.
 

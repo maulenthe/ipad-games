@@ -46,13 +46,13 @@ test('balance: one main bot per chapter still wins with switches, one lab reache
   const runs = [
     ['kupferschlucht', TESLA_K, true],
     ['vorposten', LINK_V, 'mixed'],
-    ['frostsee', FLAK_F, true],
+    ['frostsee', FLAK_F, true, true], // 09.12.: the late waves need the gold spent (grow)
   ];
   const extra = ['hardCore', 'fastCarts', 'assembly', 'drillYard', 'bigHall'].map((n) => ['research', n]);
-  for (const [mapId, bot, spend] of runs) {
+  for (const [mapId, bot, spend, grow = false] of runs) {
     assert.equal(bot.filter((o) => o[0] === 'lab').length, 1, `${mapId}: main bot with one lab`);
-    const base = playBot(bot, { mapId, rules: 'campaign', spend });
-    const s = playBot([...bot, ...extra], { mapId, rules: 'campaign', spend });
+    const base = playBot(bot, { mapId, rules: 'campaign', spend, grow });
+    const s = playBot([...bot, ...extra], { mapId, rules: 'campaign', spend, grow });
     assert.equal(s.phase, 'won', mapId);
     assert.ok(s.lives >= base.lives - 1, `${mapId}: ${s.lives} ♥ with switches, ${base.lives} without`);
     const got = SWITCHES.filter((n) => s.tech[n]).length;

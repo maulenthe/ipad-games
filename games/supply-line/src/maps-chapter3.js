@@ -51,6 +51,9 @@ export const CHAPTER_3 = {
       hp: 0.97,
       // v0.237: the map brings its own air waves – its late waves are the plain skeleton (bots: tests/bots-frost.js)
       late: [null, null, null, null, null, null, null, null, null, null],
+      // Balance 09.12.: at 1.0 the main bot lost no ♥ after W9 and ended with 3.600 gold. 2.5 → with grow 17 ♥ (iron 7),
+      // crossbows with grow 7 ♥, the fixed bot without new towers loses W24 – the late gold has a purpose.
+      lateHp: 2.5,
       startTech: ['chainB', 'chainF'],
       // Air waves: flyers in tight flocks (one burst hits several), airships (armour 3) from wave 6.
       // Ernte 08.12. („Keine Welle ohne Wahl“, tests/choice-map.mjs): W8 the air (flak), W10 a beetle column instead of

@@ -24,7 +24,7 @@ export const SUPPLY_ROWS = [
   ['ausgeschoepft', MAIN_A, c('ausgeschoepft', { retire: true, cap: { sawmill: 4 } }), PASSIVE_A],
   ['vorposten', LINK_V, c('vorposten', { spend: 'mixed' }), PASSIVE_V],
   ['hafenfestung', ALL_H, c('hafenfestung'), PASSIVE_H],
-  ['frostsee', FLAK_F, c('frostsee'), PASSIVE_F],
+  ['frostsee', FLAK_F, c('frostsee', { grow: true }), PASSIVE_F], // late waves need the gold spent (09.12.)
   ['eisgang', BRIDGE_E, c('eisgang'), PASSIVE_E],
   ['gletscher', ICE_G, c('gletscher'), PASSIVE_G],
   ['nordlager', EAST_N, c('nordlager', { retire: true }), PASSIVE_N],

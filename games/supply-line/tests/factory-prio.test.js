@@ -13,7 +13,7 @@ import { prioAllowed } from '../src/sim/buildings.js';
 import { playBot } from './helpers.js';
 import { FLAK_F, FLAK_F_NOSTEER, FLAK2_F, CROSS_F, PASSIVE_F } from './bots-frost.js';
 
-const OPTS = { mapId: 'frostsee', rules: 'campaign', spend: true };
+const OPTS = { mapId: 'frostsee', rules: 'campaign', spend: true, grow: true }; // 09.12.: the late waves need the gold spent
 const of = (s, type) => s.buildings.find((b) => b.type === type);
 
 test('Frost: the smelter takes 2.5× as long on Frostsee only; Vorrang for factories only where the map allows it', () => {
@@ -111,7 +111,13 @@ test('defeat (QA 06.12., Frostsee W10): empty flak without ★ names the flak wo
   const { summarize, endTips } = await import('../src/sim/stats.js');
   // v0.256 (ring round the lake): without ★ the match falls in W8–W10 (flak empty in W8, the ground after it); lives are
   // kept through wave 8 so it runs until the late air waves starve the flak.
-  const s = playBot(FLAK_F_NOSTEER, { ...OPTS, each: (x) => { if (x.wave < 9) x.lives = 20; } });
+  // 09.12.: this checks the report, not the balance – it runs on the old late ramp (1.0, no grow), where the flak is
+  // the first tower to run dry; at 2.5 the bot that never spends its gold runs out of bolts first.
+  const ramp = CONFIG.maps.frostsee.campaign.hpRamp;
+  const hp = ramp[2];
+  ramp[2] = 1;
+  let s;
+  try { s = playBot(FLAK_F_NOSTEER, { ...OPTS, grow: false, each: (x) => { if (x.wave < 9) x.lives = 20; } }); } finally { ramp[2] = hp; }
   assert.equal(s.phase, 'lost');
   const r = breachReport(s);
   assert.equal(r.reason, 'ammo', r.text);

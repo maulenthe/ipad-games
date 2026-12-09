@@ -120,22 +120,27 @@ test('Frostsee is a ring: the path crosses itself once, the lake fills the middl
   assert.ok(31.5 - hq.x <= 5 && hq.y - 3.5 <= 3);
 });
 
-test('bots: passive loses; with flak the air holds (≥ 14 ♥, 30–46 min), without flak flyers cost ≥ 6 ♥ more', (t) => {
-  const opts = { mapId: ID, rules: 'campaign', spend: true };
+test('bots: passive loses; with flak the air holds (≥ 12 ♥, 30–46 min), without flak flyers cost ≥ 8 ♥ more', (t) => {
+  // Balance 09.12. (lateHp 2.5): the main bot spends its late gold on more towers (grow) like a player does. The bot that
+  // stops building once its list is done loses the late waves – the gold has a purpose.
+  const opts = { mapId: ID, rules: 'campaign', spend: true, grow: true };
   const passive = playBot(PASSIVE_F, opts);
   assert.equal(passive.phase, 'lost');
   const flak = playBot(FLAK_F, opts);
   assert.equal(flak.phase, 'won', `flak: wave ${flak.wave}`);
-  assert.ok(flak.lives >= 14, `${flak.lives} lives`);
+  assert.ok(flak.lives >= 12, `${flak.lives} lives`);
   assert.ok(flak.time >= 30 * 60 && flak.time <= 46 * 60, `${(flak.time / 60).toFixed(1)} min`);
   assert.ok((flak.stats.killsBy.flak ?? 0) >= 30, `flak kills ${flak.stats.killsBy.flak}`);
-  assert.ok(flak.buildings.filter((b) => b.type === 'crossbow').length <= 6, 'the main bot keeps the third star');
   const cross = playBot(CROSS_F, opts);
-  // v0.237 (25 waves): the late air waves end a match without flak – the second and third chain pay.
-  assert.ok(cross.phase === 'lost' || flak.lives - cross.lives >= 6, `flak ${flak.lives} ♥ vs crossbows ${cross.phase} ${cross.lives} ♥`);
+  assert.ok(cross.phase === 'lost' || flak.lives - cross.lives >= 8, `flak ${flak.lives} ♥ vs crossbows ${cross.phase} ${cross.lives} ♥`);
+  const fixed = playBot(FLAK_F, { ...opts, grow: false });
+  assert.equal(fixed.phase, 'lost', `no towers after the list: ${fixed.phase} W${fixed.wave}, ${Math.round(fixed.gold)} gold`);
+  assert.ok(!flak.challenge?.broken, 'the main bot keeps the third star (at most 6 crossbows)');
+  const iron = playBot(FLAK_F, { ...opts, difficulty: 'iron' });
+  assert.equal(iron.phase, 'won', `Eisern: wave ${iron.wave}`);
   const easy = playBot(FLAK_F, { ...opts, difficulty: 'easy' });
   assert.equal(easy.phase, 'won');
-  t.diagnostic(`Flak ${flak.lives} ♥ ${(flak.time / 60).toFixed(1)} Min. (${flak.stats.killsBy.flak} Abschüsse) · ohne Flak ${cross.lives} ♥ · Leicht ${easy.lives} ♥`);
+  t.diagnostic(`Flak ${flak.lives} ♥ ${(flak.time / 60).toFixed(1)} Min. (${flak.stats.killsBy.flak} Abschüsse) · ohne Flak ${cross.phase} ${cross.lives} ♥ · ohne Nachbau W${fixed.wave} · Eisern ${iron.lives} ♥ · Leicht ${easy.lives} ♥`);
 });
 
 /** Records fills and strokes with the path that was drawn: { kind, style, arcs, lines }. */
