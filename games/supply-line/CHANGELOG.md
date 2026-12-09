@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.293.7 – 2026-12-10 · Aufgeräumt: Menü, Einstellungen und Anleitung in eigener Datei
+- **Im Spiel ändert sich nichts.** Das Menü (☰), die Einstellungen und die Anleitung „So spielst du“ stehen jetzt in einer eigenen Datei. Die Datei der Oberfläche ist damit noch 90 Zeilen kürzer (2.458 → 2.371). So bleibt das Spiel leichter zu pflegen.
+
 ## v0.293.6 – 2026-12-10 · Aufgeräumt: Das Gebäude-Fenster hat eine eigene Datei
 - **Im Spiel ändert sich nichts.** Das Fenster eines Gebäudes (Kopf, Munition, Details, Ausbau-Karten, Depot- und Werk-Teile) steht jetzt in einer eigenen Datei. Die Datei der Oberfläche ist damit 400 Zeilen kürzer (2.857 → 2.458). So bleibt das Spiel leichter zu pflegen.
 

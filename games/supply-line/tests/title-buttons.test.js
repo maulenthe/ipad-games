@@ -48,7 +48,9 @@ test('U10: the main menu has no difficulty switch and no guide button; the guide
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
   const title = ui.slice(ui.indexOf('function renderTitle()'), ui.indexOf('function openTitle()'));
   assert.doesNotMatch(title, /title-diff|diffBtns|openHelp/);
-  const settings = ui.slice(ui.indexOf('function openSettings('), ui.indexOf('// --- Main menu'));
+  const menus = readFileSync(new URL('../src/menuwindow.js', import.meta.url), 'utf8');
+  const settings = menus.slice(menus.indexOf('function openSettings('), menus.indexOf('function chainRow('));
+  assert.ok(settings.length > 100, 'openSettings in menuwindow.js');
   assert.match(settings, /openHelp\(/);
 });
 
