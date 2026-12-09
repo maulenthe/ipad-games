@@ -156,6 +156,18 @@ textarea {
 .fleet-info { display: flex; align-items: center; gap: 10px; white-space: nowrap; font-size: 16px; }
 .fleet-icon { font-size: 20px; color: var(--c-accent); }
 
+/* --- Transatlantik lens (bottom right) --- */
+.lens-button {
+  position: absolute; right: calc(var(--safe-r) + 14px); bottom: calc(var(--safe-b) + 14px);
+  display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 6px 18px 6px 12px; text-align: left;
+}
+.lens-button[hidden] { display: none; }
+.lens-button .ico { color: var(--c-accent); }
+.lens-text { display: grid; gap: 1px; line-height: 1.2; }
+.lens-text b { font-size: 17px; }
+.lens-text small { font-size: 13px; font-weight: 500; color: var(--c-inkSoft); font-variant-numeric: tabular-nums; }
+.res-label { font-size: 13px; font-weight: 500; color: var(--c-inkSoft); }
+
 /* --- Hint bubble --- */
 .hint {
   position: absolute; left: 50%; top: calc(var(--safe-t) + 74px); transform: translateX(-50%);

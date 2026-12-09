@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.53.0 · 2026-12-09 · Lupe für Europa
+
+- Transatlantik: Unten rechts steht der neue Knopf „Europa“. Ein Tipp zeigt London, Paris und Amsterdam groß. Jetzt ziehst du deine Zubringer bequem mit dem Finger, statt auf einen kurzen Strich zu zielen. Ein zweiter Tipp auf „Atlantik“ zeigt wieder die ganze Karte.
+- Der Knopf nennt, wie viele Reisende gestern umgestiegen sind. So siehst du, ob deine Zubringer die Langstrecke füllen.
+- Oben in der Leiste stehen jetzt „Wert“ und „Kasse“ vor den Beträgen. Am Anfang sind beide gleich hoch – jetzt weißt du, welche Zahl welche ist.
+
 ## v0.52.1 · 2026-12-09 · Wachsen lohnt sich wieder
 
 - Die Netzkosten steigen ab der 4. Route nur noch halb so schnell: jede weitere Route +500 € pro Tag statt +1.000 €. Bisher kostete ab etwa der 13. Route jede neue Route mehr, als sie brachte – obwohl jede neue Stadt eine Route braucht.

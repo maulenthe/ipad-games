@@ -31,6 +31,8 @@ const ICONS = {
   development: '<path d="M6 18v-5m6 5V9m6 9V5M5 9l5-4 4 1 5-4"/>',
   plane: '<path d="M3 13.5l18-6-6 13-2.6-6.4z"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  zoomIn: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20M7.5 10.5h6M10.5 7.5v6"/>',
+  zoomOut: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20M7.5 10.5h6"/>',
 };
 
 export function icon(name, size = 20) {
@@ -94,7 +96,10 @@ export function createUI(root, handlers) {
   // --- Bottom bar (fleet) + hint -------------------------------------------
   const fleet = el('div', { class: 'fleet-bar card' });
   const hint = el('div', { class: 'hint hidden' });
-  root.append(fleet, hint);
+  // Transatlantik lens: one tap between Europe's feeders and the whole ocean.
+  const lens = el('button', { class: 'btn lens-button', hidden: '', onclick: () => handlers.onLens?.() });
+  root.append(fleet, hint, lens);
+  let lensKey = '';
 
   // --- Side panel ------------------------------------------------------------
   const side = el('div', { class: 'side card hidden' });
@@ -324,7 +329,9 @@ export function createUI(root, handlers) {
       if (key === lastResources) return;
       lastResources = key;
       resources.replaceChildren(...items.map(([ico, value, cls, detail]) => {
-        const content = [ico ? icon(ico) : null, el('b', {}, String(value))];
+        // Company value and cash can show the same amount: a small word tells them apart.
+        const label = { chart: 'Wert', cash: 'Kasse' }[ico];
+        const content = [ico ? icon(ico) : null, label ? el('small', { class: 'res-label' }, label) : null, el('b', {}, String(value))];
         const className = `res ${cls ?? ''}`;
         if (ico === 'chart') {
           return el('button', { class: className + ' resource-button', 'aria-label': 'Unternehmenswert ' + value,
@@ -346,6 +353,18 @@ export function createUI(root, handlers) {
         }
         return el('span', { class: className }, ...content);
       }));
+    },
+    /** Lens: null hides it, else { europe: true when a tap zooms to Europe, transfers: travellers who changed planes yesterday }. */
+    setLens(info) {
+      const key = JSON.stringify(info);
+      if (key === lensKey) return;
+      lensKey = key;
+      lens.hidden = !info;
+      if (!info) return;
+      lens.setAttribute('aria-label', info.europe ? 'Europa groß zeigen' : 'Ganzen Atlantik zeigen');
+      lens.replaceChildren(icon(info.europe ? 'zoomIn' : 'zoomOut', 24), el('span', { class: 'lens-text' },
+        el('b', {}, info.europe ? 'Europa' : 'Atlantik'),
+        info.transfers > 0 ? el('small', {}, int(info.transfers) + ' Umsteiger am Tag') : null));
     },
     setScenario(progress, city, rival) {
       if (arrivalCoveredByNotice(city, toastCityId)) {

@@ -3,7 +3,7 @@ import { CONFIG, GAME } from './config.js';
 import { createNewGame, step, isOver, routeById } from './sim/state.js';
 import { applyAction, routeOpeningCost, routeOpeningReason } from './sim/actions.js';
 import { featureUnlocked, nextMilestone } from './sim/progress.js';
-import { CITY, MAP_BOUNDS, ATLANTIC_BOUNDS, distanceKm, pairKey } from './sim/geo.js';
+import { CITY, MAP_BOUNDS, ATLANTIC_BOUNDS, crossesAtlantic, distanceKm, pairKey } from './sim/geo.js';
 import { money, int, clock } from './sim/format.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
@@ -187,6 +187,7 @@ const ui = createUI(document.getElementById('ui'), {
     unlockedScenario: meta.unlockedScenario }),
   debugEnabled: () => devOverlay,
   onDevelopment: openDevelopment,
+  onLens,
   onCityNotice(city) {
     const destination = city.open && state.airports[city.id]?.connection?.dest;
     if (destination) {
@@ -268,7 +269,28 @@ function dateText() {
   return `Tag ${day} · ${hour} Uhr`;
 }
 
+/** Transatlantik: Europe's feeders are small on the ocean map. The lens jumps between Europe and the whole map. */
+function europeCities() {
+  const gateway = scenarioFor(state.mode).cities[0];
+  return state.unlocked.filter(id => !crossesAtlantic(id, gateway));
+}
+
+function americaOnScreen() {
+  const europe = europeCities();
+  return state.unlocked.some((id) => {
+    if (europe.includes(id)) return false;
+    const at = worldToScreen(cam, CITY[id].x, CITY[id].y);
+    return at.x >= 0 && at.x <= cam.viewW && at.y >= 0 && at.y <= cam.viewH;
+  });
+}
+
+function onLens() {
+  if (americaOnScreen()) fitToCities(europeCities(), C.cityNoticeTop); // the goal card stays visible in this chapter
+  else fitToCities();
+}
+
 function updateHud(notice = cityNotice(state)) {
+  ui.setLens(state.mode === 'transatlantic' && started ? { europe: americaOnScreen(), transfers: state.lastWeek?.transfers ?? 0 } : null);
   const lw = state.lastWeek;
   const rep = Math.round(state.reputation);
   const warning = bankruptcyWarning(state);

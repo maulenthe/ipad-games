@@ -5,13 +5,11 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Ri
 
 ## Übergabenotiz (2026-12-09, Claude-HT-Reserve, Codex ohne Tokens)
 
-- **v0.52.1 Netzkosten halbiert:** `economy.networkSlotStep` 1.000 → 500 (Balance 09.12.). `playMinutes` liefert `profitByDay` (Gewinn je Sim-Woche = Spieler-Tag). Rundungs-Test erlaubt für die Netz-Stufe 500 €.
-- **v0.52.0 Jede Wahl zeigt vorher ihren Preis** (drei QA-Ideen): `nextConnectionNotice` liefert `left` (Sim-Tage bis `due`), die Leiste zeigt „noch N Tage“ (Kasten `with-city` jetzt 380 px).
-- `rivalChoice(state, route)` (`sim/route-forecast.js`) vergleicht Mitgehen (teuerster nicht teurere Preis) und Bleiben; `rivalChoiceCard` im Preis-Fenster.
-- `networkFeeRise(state)` (`sim/network-cost.js`): Netzkosten-Anstieg der nächsten Route; `drawRouteCost` in `render.js` beschriftet die Zieh-Vorschau.
-- **v0.51.0 Neue Städte ohne Frist (D3), v0.50.0 Transatlantik (D2), v0.49.0 Nordlicht Air (D1)**, v0.46–v0.48 siehe CHANGELOG. Kein neuer Spielstand seit v0.51.0.
+- **v0.53.0 Europa-Lupe** (QA 08.12.): `onLens`/`europeCities`/`americaOnScreen` in `main.js` (reine Kamera, kein State), `ui.setLens` + `.lens-button` unten rechts, nur im Transatlantik. Leiste: `.res-label` „Wert“/„Kasse“.
+- **v0.52.1 Netzkosten halbiert:** `economy.networkSlotStep` 1.000 → 500 (Balance 09.12.). `playMinutes` liefert `profitByDay`. Rundungs-Test erlaubt für die Netz-Stufe 500 €.
+- **v0.52.0:** Bonus-Restzeit in der Leiste, `rivalChoice` (Mitgehen/Bleiben) im Preis-Fenster, `networkFeeRise` in der Zieh-Vorschau. v0.46–v0.51 siehe CHANGELOG. Kein neuer Spielstand seit v0.51.0.
 - **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat. Umbenennen nur mit Migration.
-- **Nächster Auftrag:** Europa-Lupe im Transatlantik (QA 08.12.), dann `panels.js` teilen (jetzt ~830 Zeilen), Ziel-Symbole in Anthrazit (Art 06.12.).
+- **Nächster Auftrag:** `panels.js` teilen (827 Zeilen, CEO 08.12.), dann Ziel-Symbole in Anthrazit (Art 06.12.).
 - **Offen:** Passive Airline sammelt in 60 Min. etwa 3 Mio. € Wert. Prognose kennt volle Terminals nicht. Kauf/Leasing „Bringt pro Woche“ ohne Route (QA 05.12.).
 
 ## Jetzt
