@@ -168,7 +168,7 @@ export const THEME = {
   keep: { size: [3.6, 4.1, 4.7, 5.3], yard: [56, 68, 82, 96], torches: [2, 3, 4, 6],
     names: ['Holzturm', 'Steinturm', 'Steinburg', 'Festung'] },
   weakPoint: { color: '#6b4fa8', ink: '#fbf7ef', radius: 40 }, // the mage tower's mark on the weakest road
-  attackBadge: { reach: 300 }, // how far along the road the day badge of an attack sits
+  attackBadge: { reach: 300, wallGap: 0.3 }, // how far along the road the day badge of an attack sits; distance kept from a wall (× reach)
   attackCamp: { size: 112, setback: 48, roadside: 68, glow: 0.58 },
   attackEdge: { sidePadding: 104, bottomPadding: 98, margin: 14, stack: 34 },
   troopSpriteSize: 36,

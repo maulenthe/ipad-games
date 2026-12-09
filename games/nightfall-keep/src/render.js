@@ -11,7 +11,7 @@ import { applyCamera } from './engine/camera.js';
 import { attackEntrance, pointOnPath, mapBounds } from './sim/map.js';
 import { castleProjectLevel } from './sim/campaign.js';
 import { buildRadius, terrainOf } from './sim/terrain.js';
-import { walkersAround } from './sim/detour.js';
+import { detourCorner, walkersAround } from './sim/detour.js';
 import { paintLandscape, drawVillageGround, drawVillageAir, drawWallLine, drawFootprint } from './landscape.js';
 import { drawVillageProps, drawDamage } from './village-props.js';
 import { drillSpots, drillOffset, drawCarts } from './village-life.js';
@@ -248,8 +248,7 @@ export function createRenderer(canvas) {
         strokeDetour(wall.detour, alpha(A.preview, 0.85), z);
         // The badge sits beyond the far corner of the way, away from the road.
         const slot = state.slots[wall.slot];
-        let far = wall.detour.pts[0];
-        for (const p of wall.detour.pts) if (Math.hypot(p.x - slot.x, p.y - slot.y) > Math.hypot(far.x - slot.x, far.y - slot.y)) far = p;
+        const far = detourCorner(slot, wall.detour);
         const out = Math.hypot(far.x - slot.x, far.y - slot.y) || 1;
         const push = 34 / z;
         drawBadge(far.x + (far.x - slot.x) / out * push, far.y + (far.y - slot.y) / out * push, '↷ Umweg +' + wall.detour.extra, z, A.previewText, A.preview);
@@ -269,7 +268,10 @@ export function createRenderer(canvas) {
         n += atk.counts[k];
         if (CONFIG.enemies[k].boss) boss = k;
       }
-      const badge = pointOnPath(path, Math.min(path.length - R * 0.45, path.entryD + R * 0.15), tmp);
+      let at = Math.min(path.length - R * 0.45, path.entryD + R * 0.15);
+      // The badge steps out of the way of a wall on the road, so the wall and its crossing stay visible.
+      for (const wall of path.walls) if (Math.abs(wall.d - at) < R * THEME.attackBadge.wallGap) at = Math.max(R * 0.1, wall.d - R * THEME.attackBadge.wallGap);
+      const badge = pointOnPath(path, at, tmp);
       if (badge.y < hudEdge - R * 0.5) continue;
       const label = boss ? CONFIG.enemies[boss].name : attackLabel(atk.counts, n);
       const fill = !boss && atk.counts.shieldbearer ? A.shieldPreview : A.preview;
@@ -299,7 +301,7 @@ export function createRenderer(canvas) {
   }
 
   /** The mage tower's sight (or a road the warning shows): a slowly turning ring on the road, with a label. */
-  function drawWeakPoint(weak, now, z, label = null, color = THEME.weakPoint.color) {
+  function drawWeakPoint(weak, now, z, label = null, color = THEME.weakPoint.color, above = false) {
     const { ink, radius } = THEME.weakPoint;
     ctx.save();
     ctx.translate(weak.x, weak.y);
@@ -309,7 +311,7 @@ export function createRenderer(canvas) {
     ctx.fillStyle = alpha(color, 0.12 + 0.06 * Math.sin(now * 3));
     ctx.beginPath(); ctx.arc(0, 0, radius, 0, TAU); ctx.fill(); ctx.stroke();
     ctx.restore();
-    drawBadge(weak.x, weak.y + radius + 16 / z, label ?? '✦ Schwächste Stelle · ' + weak.threat + ' LP gegen ' + weak.dps + ' Schaden/s', z, ink, color);
+    drawBadge(weak.x, weak.y + (above ? -1 : 1) * (radius + 16 / z), label ?? '✦ Schwächste Stelle · ' + weak.threat + ' LP gegen ' + weak.dps + ' Schaden/s', z, ink, color);
   }
 
   function drawArrow(pos, ux, uy, size) {
@@ -936,6 +938,9 @@ export function createRenderer(canvas) {
     for (const { pathId, detour } of view.placement?.detours ?? []) {
       if (detour && walkersAround(state, pathId, detour).length) strokeDetour(detour, alpha(A.preview, 0.9), z);
     }
+    // Ring wall preview: the way that stays open, and a ring on the gap it slips through.
+    const gaps = view.placement?.wallLine?.ring ? view.placement.closes ?? [] : [];
+    for (const { slot, detour } of gaps) if (detour) strokeDetour(detour, alpha(THEME.ui.accentText, 0.9), z);
     const preview = view.placement?.preview;
     if (preview) {
       const { x, y, kind, ux, uy } = preview;
@@ -969,6 +974,9 @@ export function createRenderer(canvas) {
     // The ring goes first: road signs stay readable on top of it.
     if (view.weak && state.phase === 'day') drawWeakPoint(view.weak, now, z);
     if (view.roadFocus) drawWeakPoint(view.roadFocus, now, z, view.roadFocus.label, THEME.ui.danger);
+    for (const { slot, detour } of gaps) {
+      if (detour) drawWeakPoint(detourCorner(state.slots[slot], detour), now, z, '⚠ Hier ist der Ring noch offen', THEME.ui.accentText, true);
+    }
     drawPreviewBadges(state, z, hudEdge, view.attackEdges);
     primed = true;
   }

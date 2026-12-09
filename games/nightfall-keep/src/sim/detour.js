@@ -138,6 +138,17 @@ export function findDetour(terrain, segments, from, to) {
   return { pts, cum, length, extra: Math.round(length - direct) };
 }
 
+/** The far corner of a way around a wall: the point farthest from the wall, where the way slips past an open end. */
+export function detourCorner(at, detour) {
+  let far = detour.pts[0];
+  let best = -1;
+  for (const p of detour.pts) {
+    const d = (p.x - at.x) ** 2 + (p.y - at.y) ** 2;
+    if (d > best) { best = d; far = p; }
+  }
+  return far;
+}
+
 /** True when an enemy of this kind walks around the wall instead of breaking it. */
 export function goesAround(wall, def) {
   return !def.flying && !!wall?.detour && wall.detour.extra <= (def.detour ?? 0);

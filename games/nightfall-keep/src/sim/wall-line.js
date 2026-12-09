@@ -157,7 +157,7 @@ function regrow(state, touched, extra) {
   const slots = [...state.slots, { ...extra, id: state.slots.length }];
   const paths = buildPaths(terrainOf(state), slots, touched.map(t => t.slot));
   return touched.map(({ pathId, slot, before }) =>
-    ({ pathId, before, detour: paths[pathId].walls.find(w => w.slot === slot).detour }));
+    ({ pathId, slot, before, detour: paths[pathId].walls.find(w => w.slot === slot).detour }));
 }
 
 /** A wall line grows as one: upgrades and refits act on every part at the same stage (the slot alone outside a line). */

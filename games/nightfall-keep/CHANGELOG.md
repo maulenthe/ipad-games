@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.75.0 · 2026-12-09 · Die Lücke im Ring
+
+- Ziehst du eine **Ringmauer**, die den Weg noch nicht schließt, zeigt die Karte den Weg der Gegner jetzt als orange Spur. Ein Ring mit dem Schild **„⚠ Hier ist der Ring noch offen“** markiert die Lücke, durch die sie gehen.
+- Trifft die Ringmauer den Weg gar nicht, sagt das Fenster jetzt: „Der Weg führt weiter am anderen Ende herum. Ziehe die Ringmauer an die markierte Lücke.“ (Vorher stand dort fälschlich „Noch kein Weg herum“.)
+- Das rote Schild eines Angriffs („10 Plünderer“) rückt von einer Mauer auf der Straße weg. So siehst du, wo die Mauer die Straße kreuzt.
+- Die Warnung oben ist kürzer: „⚠ Bachfurt: kein Turm ›“.
+
 ## v0.74.0 · 2026-12-09 · Eine Mauer allein hält nicht
 
 - **„Nacht starten“ warnt jetzt selbst:** Greift der Feind über eine Straße an, auf der kein Turm, keine Truppe und keine Feuerfalle steht, zeigt der Knopf darunter rot „⚠ Nordsteig: 0 Türme · 26 Gegner“.

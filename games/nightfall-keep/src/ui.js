@@ -591,14 +591,17 @@ export function createUI(root, handlers) {
   const withArticle = (type) => ({ farm: 'einen ', house: 'ein ' }[type] ?? 'eine ') + CONFIG.buildings[type].name;
 
   /** A building in the way around a wall: who no longer walks around (green), or how much longer the way gets. */
-  function closeLines(state, closes) {
+  function closeLines(state, closes, ring = false) {
     return (closes ?? []).map(({ pathId, before, detour }) => {
       const road = state.paths[pathId].name;
       const left = walkersAround(state, pathId, detour);
       const stopped = walkersAround(state, pathId, before).filter(type => !left.includes(type)).map(type => CONFIG.enemies[type].plural);
       if (detour?.extra === before.extra) {
         // The same length: either the very same way, or now on the other side of the wall.
-        if (detour.pts.every((p, i) => p.x === before.pts[i]?.x && p.y === before.pts[i]?.y)) return null;
+        // A ring wall that misses the way says where the way still runs; for a building nothing changes.
+        if (detour.pts.every((p, i) => p.x === before.pts[i]?.x && p.y === before.pts[i]?.y)) {
+          return ring ? el('p', { class: 'opt-stat effect-warn' }, '⚠ ' + road + ': Der Weg führt weiter am anderen Ende herum (+' + detour.extra + '). Ziehe die Ringmauer an die markierte Lücke.') : null;
+        }
         return el('p', { class: 'opt-stat effect-warn' }, '⚠ ' + road + ': Der Weg führt jetzt am anderen Ende herum (+' + detour.extra + '). Schließe auch das andere Ende.');
       }
       if (!detour) return el('p', { class: 'opt-stat ground-on' }, '✓ ' + road + ': Kein Weg mehr um die Mauer. Gegner müssen sie brechen.');
@@ -644,7 +647,7 @@ export function createUI(root, handlers) {
       : need ? el('p', { class: 'opt-stat' }, 'Braucht einen Platz ' + need.label + '.') : null;
     // A wall line without a road is a ring wall: its effect on the ways around comes first and large (QA 09.12.).
     const ring = Boolean(wallLine?.ring);
-    const closes = preview ? closeLines(state, placement.closes) : [];
+    const closes = preview ? closeLines(state, placement.closes, ring) : [];
     if (ring) closes.forEach(line => line.classList.add('effect-lead'));
     buildSheet(ring ? 'Ringmauer bauen' : def.name + (slotId === null ? ' bauen' : ' versetzen'),
       ...(ring ? closes.length ? closes : [el('p', { class: 'opt-stat effect-lead' },
@@ -965,7 +968,7 @@ export function createUI(root, handlers) {
       warning.classList.toggle('hidden', !bare.length);
       if (bare.length) {
         warning.textContent = bare.length === 1
-          ? `⚠ ${bare[0].name} ${bare[0].walled ? 'hat eine Mauer, aber keinen Turm' : 'ohne Schutz'} ›`
+          ? `⚠ ${bare[0].name}${bare[0].walled ? ': kein Turm' : ' ohne Schutz'} ›`
           : `⚠ ${bare.length} Straßen ohne Turm ›`;
       }
     },

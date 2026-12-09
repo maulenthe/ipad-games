@@ -13,6 +13,7 @@ import { missingPartner, pairDots, pairSpots, placementLinks, synergyBonus } fro
 import { councilForecast } from '../src/sim/council-forecast.js';
 import { endlessPressure, planNight, waveDef, waveTotal } from '../src/sim/waves.js';
 import { buildingEffect, intersection, isRingWall, planWallLine } from '../src/sim/wall-line.js';
+import { detourCorner } from '../src/sim/detour.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
 import { random, randInt, pick } from '../src/engine/rng.js';
 import { troopCap, troopsMorning } from '../src/sim/troops.js';
@@ -230,6 +231,9 @@ test('a ring wall: a wall without a road closes the way around, joins the wall e
   assert.deepEqual(north.start, { x: 200, y: -120 });
   assert.equal(north.closes.length, 1);
   assert.ok(north.closes[0].detour, 'still a way around the south end');
+  // The preview rings the gap: the far corner of the open way lies past the south end of the road wall.
+  const gap = detourCorner(state.slots[north.closes[0].slot], north.closes[0].detour);
+  assert.ok(gap.y > 100, 'the gap is at the south end');
   const gold = state.gold;
   const { slots: [ringId] } = applyAction(state, { type: 'buildWallLine', start: north.start, end: north.end });
   assert.equal(state.gold, gold - north.cost);
