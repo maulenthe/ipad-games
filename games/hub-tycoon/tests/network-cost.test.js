@@ -40,3 +40,13 @@ test('the drag preview names the extra network costs of the next route', () => {
   assert.equal(after - before, e.slotFeePerWeek + networkFeeRise(state), 'own slot fee + rise = the whole new bill');
   assert.equal(networkFeeRise({ ...state, progress: null }), 0, 'campaigns keep their costs');
 });
+
+test('good growth keeps the daily profit, overstretching stays in the red', () => {
+  const recent = run => run.profitByDay.slice(-4).reduce((sum, p) => sum + p, 0) / 4;
+  const early = recent(playMinutes({ strategy: 'active', seconds: 600, seed: 1 }));
+  const grown = playMinutes({ strategy: 'active', seconds: 2400, seed: 1 });
+  assert.ok(grown.state.routes.length >= 20, 'the active airline grows wide');
+  assert.ok(recent(grown) >= 0.6 * early, `40 min ${Math.round(recent(grown))} € vs 10 min ${Math.round(early)} €`);
+  const reckless = playMinutes({ strategy: 'overstretched', seconds: 600, seed: 1 });
+  assert.ok(recent(reckless) < 0, 'opening every route at once loses money');
+});

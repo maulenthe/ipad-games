@@ -68,10 +68,11 @@ test('the ticket price is a lever: full aircraft reward a higher price, empty se
   assert.ok(plan.profit > scarce.find(row => row.price === CONFIG.pricing.normal).profit);
 });
 
-test('money comes in round numbers of one size: tickets in 5 €, weekly costs in 1,000 €', () => {
+test('money comes in round numbers of one size: tickets in 5 €, weekly costs in 1,000 €, the network step in 500 €', () => {
   const E = CONFIG.economy;
   for (const a of CITIES) for (const b of CITIES) if (a.id < b.id) assert.equal(fare(distanceKm(a.id, b.id)) % E.fareStep, 0);
-  const weekly = [E.overheadPerWeek, E.slotFeePerWeek, E.networkSlotStep, CONFIG.network.hubFeePerWeek];
+  const weekly = [E.overheadPerWeek, E.slotFeePerWeek, CONFIG.network.hubFeePerWeek];
+  assert.equal(E.networkSlotStep % 500, 0, 'network costs rise in half steps');
   for (const [type, model] of Object.entries(CONFIG.planes)) {
     weekly.push(model.maintenancePerWeek, weeklyLeaseFee(type));
     assert.equal(model.price % 50_000, 0, model.name);

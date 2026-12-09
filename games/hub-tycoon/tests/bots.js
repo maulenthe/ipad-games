@@ -131,6 +131,7 @@ export function playMinutes({ strategy = 'active', seconds = 600, seed = 1, mode
   const turn = TURNS[strategy];
   const log = [];
   const cashByMinute = [];
+  const profitByDay = [];
   const first = { landing: null, profitWeek: null, secondPlane: null, upgrade: null };
   const startCash = state.cash;
   let seen = 0;
@@ -151,9 +152,10 @@ export function playMinutes({ strategy = 'active', seconds = 600, seed = 1, mode
     step(state, DT);
     if (first.landing === null && state.week.revenue + (state.lastWeek?.revenue ?? 0) > 0) first.landing = t;
     if (first.profitWeek === null && state.lastWeek && state.lastWeek.profit > 0) first.profitWeek = t;
+    if (state.lastWeek && state.lastWeek !== profitByDay.at(-1)) profitByDay.push(state.lastWeek);
     if ((i + 1) % minute === 0) cashByMinute.push(Math.round(state.cash));
   }
-  return { state, log, cashByMinute, first, startCash };
+  return { state, log, cashByMinute, first, startCash, profitByDay: profitByDay.map(w => w.profit) };
 }
 
 export function terminalLoad(state) {

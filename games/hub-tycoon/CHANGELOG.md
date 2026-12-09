@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.52.1 · 2026-12-09 · Wachsen lohnt sich wieder
+
+- Die Netzkosten steigen ab der 4. Route nur noch halb so schnell: jede weitere Route +500 € pro Tag statt +1.000 €. Bisher kostete ab etwa der 13. Route jede neue Route mehr, als sie brachte – obwohl jede neue Stadt eine Route braucht.
+- Gutes Wachstum hält jetzt deinen Tagesgewinn: Mit 25 Routen nach 40 Minuten verdienst du etwa so viel wie mit 8 Routen nach 10 Minuten, dazu ist deine Airline viel mehr wert. Wer alles auf einmal öffnet und zu wenig Flugzeuge hat, bleibt im Minus.
+
 ## v0.52.0 · 2026-12-09 · Jede Wahl zeigt vorher ihren Preis
 
 - Die Leiste oben zeigt jetzt auch die Restzeit des Willkommensbonus: „Amsterdam verbinden · +14 Tsd. € · noch 2 Tage“. Das Flughafen-Fenster sagt, wann der Bonus weg ist.

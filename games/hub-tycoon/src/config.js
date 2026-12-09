@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.52.0',
+  version: '0.52.1',
 };
 
 const BERLIN_PARIS = {
@@ -190,7 +190,7 @@ export const CONFIG = {
     starterRouteStep: 8_000,
     slotFeePerWeek: 4_000, // per route
     networkFreeRoutes: 3, // the first routes do not carry network coordination costs
-    networkSlotStep: 1_000, // additional euros per route and week for every route above three
+    networkSlotStep: 500, // additional euros per route and week for every route above three (Balance 09.12.: 1_000 made route 13+ a loss)
     bankruptWeeks: 3, // consecutive week-ends with negative cash -> bankrupt
   },
   // Ticket price per route in percent of the normal price. One rule: 10 % dearer → 10 % fewer passengers.

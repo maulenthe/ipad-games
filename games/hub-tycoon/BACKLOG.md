@@ -5,6 +5,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Ri
 
 ## Übergabenotiz (2026-12-09, Claude-HT-Reserve, Codex ohne Tokens)
 
+- **v0.52.1 Netzkosten halbiert:** `economy.networkSlotStep` 1.000 → 500 (Balance 09.12.). `playMinutes` liefert `profitByDay` (Gewinn je Sim-Woche = Spieler-Tag). Rundungs-Test erlaubt für die Netz-Stufe 500 €.
 - **v0.52.0 Jede Wahl zeigt vorher ihren Preis** (drei QA-Ideen): `nextConnectionNotice` liefert `left` (Sim-Tage bis `due`), die Leiste zeigt „noch N Tage“ (Kasten `with-city` jetzt 380 px).
 - `rivalChoice(state, route)` (`sim/route-forecast.js`) vergleicht Mitgehen (teuerster nicht teurere Preis) und Bleiben; `rivalChoiceCard` im Preis-Fenster.
 - `networkFeeRise(state)` (`sim/network-cost.js`): Netzkosten-Anstieg der nächsten Route; `drawRouteCost` in `render.js` beschriftet die Zieh-Vorschau.
