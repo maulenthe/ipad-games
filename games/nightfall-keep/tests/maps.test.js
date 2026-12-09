@@ -159,14 +159,14 @@ test('QA 09.12.: Frostmark seed 11 – a village that rests on day 3 loses a lot
   assert.ok(low < state.castle.maxHp * 0.75 && low > 0, `keep low point ${low}`);
 });
 
-test('NK-099: Rabenhöhe – the start house stands off the roads, and night 5 no longer ends the siege village (seeds 5, 14)', () => {
+test('NK-099/NK-101: Rabenhöhe – the start house stands off the roads, and night 5 no longer ends the siege village (seeds 5, 10, 11, 14)', () => {
   const state = createState(1, 'normal', 'heath');
   const house = state.slots.find(s => s.building?.type === 'house');
   for (const path of state.paths) for (let d = 0; d < path.length; d += 10) {
     const p = pointOnPath(path, d);
     assert.ok(Math.hypot(p.x - house.x, p.y - house.y) > 100, `house next to ${path.name}`);
   }
-  for (const seed of [5, 14]) {
+  for (const seed of [5, 10, 11, 14]) {
     const village = createState(seed, 'normal', 'heath');
     playGame(village, siegeBot);
     assert.equal(village.phase, 'won', `seed ${seed} fell in night ${village.night}`);

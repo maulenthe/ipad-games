@@ -2,6 +2,12 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-10 – v0.81.0, NK-101 Rabenhöhe (NK-Lead), Normal, `siegeBot`, Seeds 1–40
+
+- v0.80.1: 2 Niederlagen in Seeds 1–20 (Seed 10, 11, Nacht 5, Hügelpfad). Der Bot-Turm auf dem Westhügel stand an der Mauer und brannte jede Nacht; Gold je Morgen nur 6–32.
+- Bot-Türme 60 px hinter die Mauer (alle Karten): Rabenhöhe 0, aber Furt 5 und Klippenwacht 7 statt 1 → verworfen.
+- Westhügel von (−190, 150) nach (−230, 130) (≈ 100 px vom Hügelpfad): Rabenhöhe 0 / 40 verloren; `villageBot` 1 / 10 (Nacht 15), passiv fällt in Nacht 1–3.
+
 ## 2026-12-09 – v0.80.1, NK-099 Rabenhöhe (NK-Lead), Normal, `siegeBot`, Seeds 1–20
 
 - v0.80.0: 4 Niederlagen (Seed 5, 10, 11 in Nacht 5; Seed 14 in Nacht 7). Das Start-Haus stand 66 px neben dem Hügelpfad und brannte ab Nacht 2 jede Nacht.
@@ -107,25 +113,3 @@ Befund: Keine Änderung seit 04:57. Kein neuer Auftrag, zwei Aufträge offen.
 | `turtleBot` mit / ohne Feuerfallen | 5/5 / 5/5 | 5/5 / 4/5 | – | Fallen nur bei Druck spürbar |
 | Nachtlänge (1×, Seed 7, Nacht 1/5/10) | 20 / 144 / 294 s | – | – | Nacht 7–10: 50–93 s nur 1 Gegner (QA-Auftrag offen) |
 | Steinkrone, alle Abwehr-Bots | Burg-LP min. 200–260 | – | – | wenig Abwehrdruck, Ziel ist der Burgbau |
-
-## 2026-11-30 – NK-032, Seeds 3/7/13/17/31
-
-| Kronland | Strategie | Siege | Partie am Stück bei 1× mit 12 s Tagesplanung |
-|---|---|---|---|
-| Normal | Steinmauern und Türme | 5/5 | 28,6–28,9 Min. |
-| Normal | Langbögen | 5/5 | 28,3–28,5 Min. |
-| Normal | Passiv | 0/5 | Niederlage in Nacht 2 |
-| 1,5-fache Gegnerzahl | Steinmauern und Türme / Langbögen | 5/5 und 5/5 | 28,8–29,5 Min. |
-| 1,5-fache Gegnerzahl | Gleicher Abwehr-Bot mit / ohne Feuerfallen | 5/5 und 4/5 | Fallen helfen besonders im letzten Angriff. |
-## 2026-11-30 04:58 – v0.21.0, Normal, Seeds 3/7/13/17/31 (Zeit inkl. 12 s Tagesplanung)
-
-| Kampagne | Bot | Sieg | Nacht | Min. | Burg-LP min. (von 260) | Gebäude verloren | Befund |
-|---|---|---|---|---|---|---|---|
-| Kronland | passiv / gierig | 0/5 | 2 | 2 | 0 | 0–3 | Niederlage Nacht 2 |
-| Kronland | turtle / wall | 5/5 | 10 | 25,8 | 88–170 | 11–23 | Burg nimmt ab Nacht 2–5 Schaden |
-| Kronland | archer (4 Bogentürme St. 3) | 5/5 | 10 | 25,4 | 194–252 | 0–2 | dominiert weiter (Auftrag offen) |
-| Steinkrone | alle Standard-Bots | 0/5 | 10 | 25–26 | 88–260 | 0–21 | Burgbau-Ziel verfehlt, wie bisher |
-| beide | alle | – | – | – | – | – | längste Nacht 180–210 s, davon 26–32 s mit ≤ 2 Gegnern |
-| Endlos | solid (bis Nacht 90) | – | 31/72/>90/60/6 | 63 | – | 7–317 | Steigerung endet ab Nacht 60 |
-| Endlos | archer / wall / turtle | – | 17–23 / 8–26 / 8–14 | 9–16 | – | – | – |
-| Endlos neu (2 / 0,25 / 40) | solid | – | 31/36/47/40/6 | 33 | – | – | jeder Lauf endet |

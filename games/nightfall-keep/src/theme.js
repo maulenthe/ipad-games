@@ -90,7 +90,7 @@ export const THEME = {
     lane: ['#dcc79c', '#414b5d'], laneEdge: ['#c2aa7c', '#363f50'],
     field: ['#dcc47c', '#4b5058'], furrow: ['#b39a56', '#3a3f49'], sprout: ['#8fb565', '#3d5060'],
     bridge: ['#a87b52', '#4b4249'], bridgeDark: ['#7a5538', '#2f2b33'],
-    stake: ['#a97848', '#564a4d'], stakeLight: ['#d9b07a', '#7d6b66'],
+    stake: ['#a97848', '#564a4d'], stakeLight: ['#d9b07a', '#7d6b66'], roof: ['#c8674e', '#5e434b'],
     smoke: ['#f6f2ea', '#8d97ab'], villager: ['#d98c6a', '#7a5a58'], villagerAlt: ['#7f9cc4', '#4c5c78'],
     lamp: '#ffd27a', ok: '#5aa35f', blocked: '#d9574b',
   },
@@ -204,7 +204,11 @@ export const THEME = {
   radius: { panel: 18, button: 14 },
   upgrade: { scale: [1, 1, 1.12, 1.24] },
   // Wooden wall line: upright pointed stakes (world px), drawn back to front.
-  wall: { gap: 5.5, width: 7, height: 18, jitter: 4, tip: 6, lean: 1.2, zigzag: 3.5, rails: [0.3, 0.68] },
+  wall: { gap: 5.5, width: 7, height: 18, jitter: 4, tip: 6, lean: 1.2, zigzag: 3.5, rails: [0.3, 0.68],
+    // NK-102: the bank of earth under a wall (width) and the gate where a road passes (half width, height, post, lintel).
+    bank: 18, walk: { offset: 11, lift: 9, width: 7, step: 9 }, // wall walk on the village side of a wooden wall
+    gate: { wood: { half: 23, height: 42, post: 11, lintel: 6, roof: 11 }, stone: { half: 25, height: 48, post: 14, lintel: 7 },
+      fort: { half: 28, height: 56, post: 16, lintel: 8 } } },
   dayNightSeconds: 2, // soft palette blend between day and night
 };
 

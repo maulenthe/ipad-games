@@ -49,19 +49,19 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
    ~~**NK-097 Vorhut auf jeder Straße (v0.79.0)**~~ – erledigt: erster Angriff je Straße ab Nacht 2 = Vorhut (`isVanguard`, `state.firstAttack`, Spielstand v26), Schild „Vorhut ·“, `siegeBot` baut in der Belagerung erst Türme. 200 Partien: 15 → 7 verloren, Frostmark nie mehr in Nacht 3.
    ~~**NK-100 Vorhut plündert nur (v0.80.0, QA 09.12.)**~~ – erledigt: Vorhut startet `CONFIG.nights.vanguardDelay` später, `raidHit` in `sim/night-report.js` (Burg nie unter `vanguardRaid`), Flucht in `combat.js` (`flee`). Passive Bots fallen eine Nacht später (Grenzen in `maps.test.js`).
    ~~**NK-099 Rabenhöhe früh (v0.80.1)**~~ – erledigt: Start-Haus weg vom Hügelpfad, Nacht 5 mit einem Schamanen je Straße; `siegeBot` 4 → 2 Niederlagen (Seeds 1–20).
-   **NK-101 Rabenhöhe Seed 10/11 (Bot):** fällt in Nacht 5 am Hügelpfad (Schildträger). Der Bot-Turm steht direkt an der Mauer und brennt jede Nacht ab; der Wiederaufbau frisst das Gold für den zweiten Magierturm. Prüfen: Türme hinter die Mauer (Bot) oder Hügel am Hügelpfad näher an die Straße.
+   ~~**NK-101 Rabenhöhe Seed 10/11 (v0.81.0)**~~ – erledigt: Westhügel 100 px vom Hügelpfad weg; `siegeBot` 0 / 40 verloren (`BALANCE.md`).
+   ~~**NK-102 Tore und Wall (v0.81.0)**~~ – erledigt: Tor an jeder Straße durch die Mauer (Holz, Stein, Wehrtor; Schaden sichtbar), Erdwall, Schatten, Wehrgang (`render-walls.js`, Test `walls.test.js`).
 27. **NK-086 Bäume weichen dem Bau prüfen** (Entscheidung F/Kommentar): Felder neben Bäumen – lohnt ein Waldrand-Bonus für den Hof, oder bleibt der Baum einfach stehen? Erst messen, dann vorschlagen (Ideen).
 
-### Übergabenotiz (2026-12-09, v0.80.1)
+### Übergabenotiz (2026-12-10, v0.81.0)
 
-- **Baugebiet (v0.72):** Immer `buildRadius(state)` aus `sim/terrain.js`, nie `terrain.buildRadius`. Stufe = `castleProjectLevel`.
-- **Lange Karten:** `nights` je Karte, `siege` = zweiter Akt (`siegeNight`, `siegeInfo` in `sim/waves.js`); neue Straße über `opens`.
-- **Vorhut (v0.79):** `isVanguard(state, pathId, n)` in `sim/waves.js`; `state.firstAttack[pathId]` = Nacht des ersten Angriffs (setzt `planNight`). Tests, die `planNight` direkt rufen, markieren alte Straßen vorher (`known` in `siege.test.js`).
-- **Vorhut plündert (v0.80):** Schaden an der Burg über `raidHit` (`nightReport.retreated`), fliehende Gegner haben `e.flee` (Sekunden).
+- **Mauern zeichnen:** `src/render-walls.js` (`drawWallLine`, `drawStakes`, `drawGate`; `wallGates(state, line)` = reine Lage, Test `walls.test.js`). Maße in `THEME.wall` (`bank`, `walk`, `gate`).
+- **Baugebiet:** Immer `buildRadius(state)` aus `sim/terrain.js`. Lange Karten: `nights`, `siege` (`sim/waves.js`), neue Straße über `opens`.
+- **Vorhut:** `isVanguard` in `sim/waves.js`, `state.firstAttack[pathId]`; Schaden an der Burg über `raidHit`.
 - 3.0-Modell: Gebäude über `place`, Mauerzug über `buildWallLine`; Ringmauer = Slot `kind: 'wall'`, `pathId: null`. Umweg: `sim/detour.js`.
-- **Module:** Morgenbilanz `ui-report.js` (`report.vanguard`), Ausbau-Baum `ui-upgrades.js`, Kartenschilder `render-signs.js` (über `drawBadge` → `freeRow`).
-- Balance-Messung: Skript außerhalb des Repos, `siegeBot` über Seeds 1–20 (`BALANCE.md`).
-- Nächstes: NK-101 (Rabenhöhe Seed 10/11), dann NK-086, dann Optik-Schliff (Auftrag 3.0, Punkt 6).
+- Balance-Messung: Skript außerhalb des Repos, `siegeBot` über Seeds 1–20 je Karte (Stand v0.81: 2 / 200 verloren, Furt 13, Klippenwacht 14).
+- Steile Mauerzüge (Nord–Süd) lesen sich noch als schmale Pfahlsäule. Idee: Sprite-Blatt für Mauerstücke in vier Richtungen.
+- Nächstes: NK-086, dann Optik-Schliff (Auftrag 3.0, Punkt 6): Burg größer im Bild (Art-Befund 05.12.), Wege breiter mit Nutzung.
 
 ## Frühere Prüfpunkte
 

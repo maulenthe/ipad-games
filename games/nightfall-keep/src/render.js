@@ -13,7 +13,8 @@ import { createSignPainter, isRoadBarrierSlot } from './render-signs.js';
 import { castleProjectLevel } from './sim/campaign.js';
 import { buildRadius, terrainOf } from './sim/terrain.js';
 import { detourCorner, walkersAround } from './sim/detour.js';
-import { paintLandscape, drawVillageGround, drawVillageAir, drawWallLine, drawFootprint } from './landscape.js';
+import { paintLandscape, drawVillageGround, drawVillageAir, drawFootprint } from './landscape.js';
+import { drawWallLine, wallGates } from './render-walls.js';
 import { drawVillageProps, drawDamage } from './village-props.js';
 import { drillSpots, drillOffset, drawCarts } from './village-life.js';
 
@@ -786,7 +787,7 @@ export function createRenderer(canvas) {
     for (const s of state.slots) {
       const line = s.wallLine;
       if (!line || line.parts.find(id => isRoadBarrierSlot(state, id)) !== s.id) continue;
-      drawWallLine(ctx, line, blend, glow, s.pathId == null ? strongest : s.building);
+      drawWallLine(ctx, line, blend, glow, s.pathId == null ? strongest : s.building, wallGates(state, line));
     }
     for (const s of state.slots) drawBuilding(s, now);
     drawVillageAir(ctx, state, now, blend, terrain);

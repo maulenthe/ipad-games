@@ -3,7 +3,7 @@ import { CONFIG } from './config.js';
 import { synergyText } from './drawing.js';
 import { THEME, alpha } from './theme.js';
 import { buildRadius, siteNeed, siteRule } from './sim/terrain.js';
-import { drawWallLine } from './landscape.js';
+import { drawWallLine } from './render-walls.js';
 
 const A = THEME.accent;
 const TAU = Math.PI * 2;

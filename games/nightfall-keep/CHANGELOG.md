@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.81.0 · 2026-12-10 · Tore in der Mauer
+
+- Wo eine Straße durch deine Mauer führt, steht jetzt ein **Tor**. Du siehst auf einen Blick, wo der Feind gegen die Mauer drückt.
+- Das Tor wächst mit der Mauer: **Holztor** mit Schindeldach → **Steintor** mit Türmen, Zinnen und Fallgitter → **Wehrtor** mit Spitzdächern und Wimpel. Nachts brennen zwei Fackeln daneben.
+- Das Tor zeigt den **Schaden**: Erst fehlen Bretter (Risse im Stein), dann ist es aufgebrochen und die Bretter liegen auf der Straße.
+- Jede Mauer steht auf einem **Erdwall** und wirft einen Schatten. Hinter Holzmauern liegt ein **Wehrgang** aus Brettern. Die Mauer liest sich als Festung, nicht mehr als Pfahlreihe.
+- **Rabenhöhe:** Der Hügel im Westen liegt weiter vom Hügelpfad weg. Ein Turm darauf steht jetzt hinter der Mauer und brennt nicht mehr jede Nacht ab. Gemessen über 40 Partien: Die gute Bot-Burg verliert dort keine Partie mehr (vorher 2 von 20).
+
 ## v0.80.1 · 2026-12-09 · Rabenhöhe: Das erste Haus steht sicher
 
 - Auf **Rabenhöhe** steht das Haus am Anfang nicht mehr direkt am Hügelpfad, sondern westlich vom Bergfried. Es brennt nicht mehr in den ersten Nächten ab.

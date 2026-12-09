@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.80.1',
+  version: '0.81.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -219,7 +219,8 @@ export const CONFIG = {
           { name: 'Krähenpass', opens: 10, pts: [[600, -1039], [380, -658], [190, -329], [0, 0]] },
         ],
         river: { width: 38, bridgeWidth: 58, pts: [[600, -1300], [520, -760], [560, -360], [470, 40], [600, 500], [520, 1300]] },
-        hills: [[150, -150, 80], [-190, 150, 85], [200, 200, 75], [-170, -260, 70], [40, -300, 60], [-330, 30, 70]],
+        // NK-101: the west hill keeps ~100 px off the Hügelpfad, so its tower stands behind the wall.
+        hills: [[150, -150, 80], [-230, 130, 85], [200, 200, 75], [-170, -260, 70], [40, -300, 60], [-330, 30, 70]],
         forests: [[-420, -460, 100], [380, -400, 100], [-520, 360, 110], [320, 440, 90], [-900, 100, 170], [880, -600, 160],
           [900, 700, 160], [-200, -880, 150], [150, 820, 150]],
         rocks: [[260, -40, 40], [80, 330, 38], [-380, -120, 40]],
