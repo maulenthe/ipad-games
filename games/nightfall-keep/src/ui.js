@@ -525,6 +525,14 @@ export function createUI(root, handlers) {
     return [hp];
   }
 
+  /** Der Ort zählt, already in the build menu: what the ground gives (hill, meadow) or where it must stand. */
+  function groundChip(state, type) {
+    const rule = siteRule(type);
+    if (rule) return [[rule.ground === 'hill' ? '▲' : '❀', rule.label + ': +' + rule.amount(terrainOf(state)) + ' ' + rule.unit]];
+    const need = siteNeed(type);
+    return need ? [['⌖', 'nur ' + need.label]] : [];
+  }
+
   function buildingCard(state, type, choose) {
     const def = CONFIG.buildings[type];
     const cost = buildCostOf(state, type);
@@ -532,7 +540,7 @@ export function createUI(root, handlers) {
     return el('button', attrs, buildingIcon(type, def),
       el('span', { class: 'opt-text' },
         el('span', { class: 'opt-name' }, def.name),
-        el('span', { class: 'building-chips' }, ...buildingChips(state, type, def).map(([icon, label]) =>
+        el('span', { class: 'building-chips' }, ...[...buildingChips(state, type, def), ...groundChip(state, type)].map(([icon, label]) =>
             el('span', {}, el('i', { 'aria-hidden': 'true' }, icon), label)))),
       el('span', { class: 'opt-cost' }, fmt(cost) + ' Gold'));
   }

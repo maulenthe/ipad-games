@@ -1,8 +1,8 @@
-// Build previews: hills for towers, green pair dots, wall ghosts. Draws only, never changes state.
+// Build previews: ground choices (hills, forest, rock, ore), green pair dots, wall ghosts. Draws only, never changes state.
 import { CONFIG } from './config.js';
 import { synergyText } from './drawing.js';
 import { THEME, alpha } from './theme.js';
-import { siteRule } from './sim/terrain.js';
+import { siteNeed, siteRule } from './sim/terrain.js';
 import { drawWallLine } from './landscape.js';
 
 const A = THEME.accent;
@@ -10,12 +10,16 @@ const TAU = Math.PI * 2;
 
 /** drawBadge(x, y, text, z, ink, fill) comes from the main renderer, so signs look the same everywhere. */
 export function createPreviewPainter(ctx, { glow, drawBadge }) {
-  /** While a tower waits for its spot: every hill in the build area shows its range bonus, so the hill is a choice. */
-  /** Hills the tower may still take: dashed ring and bonus sign. Taken hills stay quiet; signs keep clear of the build panel. */
-  function drawHillChoices(state, terrain, placement, z, now, sheetEdge) {
+  /** Der Ort zählt: while a building waits for its spot, the ground it wants shows a dashed ring and a sign.
+   * Towers: every free hill with its range bonus. Lumber camp, mason, mine: the forest, rock or ore edges in reach. */
+  function drawGroundChoices(state, terrain, placement, z, now, sheetEdge) {
     const rule = siteRule(placement.type);
-    if (rule?.ground !== 'hill' || !terrain.hills) return;
-    const text = '▲ +' + rule.amount(terrain) + ' ' + rule.unit;
+    const need = siteNeed(placement.type);
+    const hills = rule?.ground === 'hill';
+    const circles = hills ? terrain.hills : need ? terrain[need.circles] : null;
+    if (!circles?.length) return;
+    const text = hills ? '▲ +' + rule.amount(terrain) + ' ' + rule.unit : '✓ Baue ' + need.label;
+    const pad = hills ? 0 : terrain.nearRadius / 2; // needs: the ring runs through the band just outside the edge
     const p = placement.preview;
     ctx.save();
     ctx.setLineDash([12, 9]);
@@ -24,9 +28,11 @@ export function createPreviewPainter(ctx, { glow, drawBadge }) {
     ctx.lineWidth = 3 / z;
     ctx.font = `700 ${17 / z}px ${THEME.font}`;
     const half = ctx.measureText(text).width / 2 + 20 / z;
-    for (const [x, y, r] of terrain.hills) {
+    for (const [x, y, r0] of circles) {
+      const r = r0 + pad;
       if (Math.hypot(x, y) - r > terrain.buildRadius) continue;
-      if (state.slots.some(s => s.building && !s.building.ruined && s.kind !== 'wall' && Math.hypot(s.x - x, s.y - y) < r)) continue;
+      // Taken hills stay quiet (one tower per hill is enough to read).
+      if (hills && state.slots.some(s => s.building && !s.building.ruined && s.kind !== 'wall' && Math.hypot(s.x - x, s.y - y) < r)) continue;
       ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke();
       if (x < sheetEdge && (!p || Math.hypot(p.x - x, p.y - y) > r)) {
         drawBadge(Math.min(x, sheetEdge - half), y - r * 0.55, text, z, THEME.ui.text, alpha(THEME.ui.panel, 0.92));
@@ -82,5 +88,5 @@ export function createPreviewPainter(ctx, { glow, drawBadge }) {
     ctx.restore();
   }
 
-  return { drawHillChoices, drawPairSpots, drawWallGhost, drawWallLineGhost };
+  return { drawGroundChoices, drawPairSpots, drawWallGhost, drawWallLineGhost };
 }

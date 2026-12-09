@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.68.0 · 2026-12-09 · Der Ort zählt – schon im Bau-Menü
+
+- Jede Baukarte nennt ihren Ort: „▲ Hügel: +45 Reichweite“ bei Bogen- und Magierturm, „❀ Offene Wiese: +1 Nahrung“ beim Hof, „nur am Waldrand“ beim Holzfäller, „nur an den Felsen“ beim Steinmetz.
+- Wählst du Holzfäller, Steinmetz oder Mine, zeigen gestrichelte Ringe mit „✓ Baue am Waldrand“ (oder an den Felsen, an der Goldader), wo das Gebäude stehen kann. Bei Türmen leuchten wie bisher die freien Hügel.
+
 ## v0.67.0 · 2026-12-09 · Warnung mit Schutz und Preis
 
 - Tippe auf die rote Zeile „⚠ … ohne Schutz“: Die Ansicht springt zur Straße, und der billigste Schutz liegt schon als Vorschau da – ein Mauerzug quer über die Straße oder, solange die Palisade noch nicht offen ist, ein Bogenturm daneben.

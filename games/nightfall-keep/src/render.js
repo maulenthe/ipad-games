@@ -125,7 +125,7 @@ export function createRenderer(canvas) {
 
   const glow = lightTexture();
   const { drawEnemies, drawProjectiles, drawStrikes, drawFx } = createBattlePainter(ctx, { P, glow, shadow, hpBar });
-  const { drawHillChoices, drawPairSpots, drawWallGhost, drawWallLineGhost } = createPreviewPainter(ctx, { glow, drawBadge });
+  const { drawGroundChoices, drawPairSpots, drawWallGhost, drawWallLineGhost } = createPreviewPainter(ctx, { glow, drawBadge });
   function drawLights(state) {
     if (blend < 0.05) return;
     ctx.globalAlpha = A.lightAlpha * blend * 1.25;
@@ -910,7 +910,7 @@ export function createRenderer(canvas) {
     for (const s of state.slots) drawBuilding(s, now);
     drawVillageAir(ctx, state, now, blend, terrain);
     drawDetours(state, z);
-    if (view.placement) drawHillChoices(state, terrain, view.placement, z, now, view.sheetEdge ?? Infinity);
+    if (view.placement) drawGroundChoices(state, terrain, view.placement, z, now, view.sheetEdge ?? Infinity);
     if (view.placement) drawPairSpots(view.placement, z, now, view.sheetEdge ?? Infinity);
     const blocked = view.placement?.blocked;
     if (view.placement && (blocked || view.placement.preview) && !view.placement.wallLine
