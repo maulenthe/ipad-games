@@ -387,3 +387,17 @@ test('the ice cracks before the thaw: whole until wave 4, fine after 5, broad af
   assert.equal(crackStage(createState(1, 'frostsee', 'normal', 'campaign')), 0, 'other winter maps never crack');
   assert.equal(CONFIG.thaw.warn, THEME.winterArt.ice.stages.length, 'one look per warning phase');
 });
+
+test('thaw card model (thawcard.js): both ways with the numbers of this match; the way back starts at the cut-off maker', async () => {
+  const { thawCard } = await import('../src/thawcard.js');
+  assert.equal(thawCard(camp()), null, 'before the thaw: no card');
+  const { s, mine } = thawedAfterIce();
+  const { card, first } = thawCard(s);
+  const c = thawChoice(s);
+  assert.equal(card.title, 'Das Eis ist gebrochen');
+  assert.equal(card.way.name, 'Brücken-Weg');
+  assert.equal(card.give.lost, c.lost);
+  assert.match(card.give.plus, new RegExp(`^${c.refund} Gold zurück`));
+  assert.ok(card.give.defense.length > 0 && card.give.goods.some((g) => g.bad), 'giving up names the lost ore in red');
+  assert.equal(first, mine.id);
+});

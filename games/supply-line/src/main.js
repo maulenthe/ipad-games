@@ -2,7 +2,8 @@ import { endlessOffered } from './sim/endless.js';
 import { drawSlopeFlash, slopeFlashStrength } from './slopeview.js';
 // Wiring: state <-> loop <-> input <-> render <-> UI <-> save.
 import { ammoComing } from './marks.js';
-import { newlyEmpty } from './sim/reserves.js';
+import { tellNews } from './matchnews.js';
+import { thawCard } from './thawcard.js';
 import { milestoneDelta } from './sim/milestonedelta.js';
 import { CONFIG, GAME } from './config.js';
 import { harmless, crashText } from './crash.js';
@@ -15,7 +16,7 @@ import { supplyOffers, defaultSupply, deliveryLine, deliveryWhat, deliveryName, 
 import { checkPlacement, buildingAt, isUnlocked, isAvailable } from './sim/buildings.js';
 import { chainPlan } from './sim/chainplan.js';
 import { steerAhead, steerTrialStart, steerTrialStep, steerTrialResult } from './sim/steertrial.js';
-import { getNetwork, def, depotStats, centerOf, linkHit, linkMid } from './sim/network.js';
+import { getNetwork, def, centerOf, linkHit, linkMid } from './sim/network.js';
 import { sabotageThreat, worstCut } from './sim/sabotage.js';
 import { sapThreat, worstJam } from './sim/sapper.js';
 import { convoyOf, isConvoy, convoyPct } from './sim/convoy.js';
@@ -63,7 +64,7 @@ import { normalizeBest, enterResult, recordText, recordOf, pointsOf } from './re
 import { scoreOf } from './sim/score.js';
 import { scoreFactor } from './sim/modifiers.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
-import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterVictory, isGuided, menuDifficulty, nextDifficulty, menuStars, levelChange, starTotal, starsOf, marksOf, goalModel, endlessGoal, livesForStar, livesStarNotice, livesToSpare, openStars } from './campaign.js';
+import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterVictory, isGuided, menuDifficulty, nextDifficulty, menuStars, levelChange, starsOf, marksOf, goalModel, endlessGoal, livesForStar, livesStarNotice, livesToSpare, openStars } from './campaign.js';
 import { breachReport, frontBreak, coverageHint, forecastAmmoCause, armorWord, stormLine } from './sim/breach.js';
 import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, buildLimit, crossbowRoom } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
@@ -72,7 +73,7 @@ import { radioHole, jamZone } from './sim/jammer.js';
 import { techDelta, ladderText } from './techdelta.js';
 import { depotSuggestions, suggestionText, supplyStep, stepTarget, depotSpotFor, breachStep, breachFire, breachGold, breachSlow } from './netplan.js';
 import { createInfoModel, fmtNum, goodName } from './infomodel.js';
-import { netGaps, gapFor, gapAlert, thawChoice, gapCostsStar } from './netgap.js';
+import { netGaps, gapFor, gapAlert, gapCostsStar } from './netgap.js';
 import { drawNetAims } from './netaimview.js';
 import { createShowcase, stepShowcase, showcaseView } from './sim/showcase.js';
 import { fieldsOpenedBy } from './sim/fields.js';
@@ -187,14 +188,6 @@ function jumpSpotOf(action, result) {
   // POLISH 5 (QA 07.12., Kohlental W12): a tower upgrade raises „Stufe II“ over the tower – the pop goes one line higher.
   return action.type === 'upgradeTower' ? { x: c.x, y: c.y, stage: true } : c;
 }
-const emptySeen = new WeakMap(); // SL-055: state -> Set of worked-out fields already announced
-const regrowSeen = new WeakSet(); // Endlos II: states whose regrowing fields were announced (once per match view)
-const cutsSeen = new WeakMap(); // SL-052: saboteur cuts already told, per state object
-const jamsSeen = new WeakMap(); // SL-052 Sappeur: jammed depots already told, per state object
-const slowSeen = new WeakMap(); // SL-052 Störsender: slowed carriers already told, per state object
-const ranksSeen = new WeakMap(); // SL-053: rank-ups already told, per state object
-const thawSeen = new WeakMap(); // map 12 „Eisgang“: the break of the ice already told, per state object
-const convoySeen = new WeakMap(); // Probe Tross: wagons caught/through already told, per state object
 const WAVE_RUN = { show: t('Vordersten zeigen ›'), coming: t('Sie kommen gleich') };
 const SAVE_NOW = new Set(['build', 'demolish', 'startWave', 'upgradeTower', 'upgradeDepot', 'research', 'milestone']);
 
@@ -2540,67 +2533,7 @@ function updateUI() {
   watchLivesStar(ui.setGoal(hudGoal()));
   watchShift();
   if (challengeToast) { ui.showToast(challengeToast, 3200, true, true); challengeToast = null; } // U6: after the action's own reply
-  // SL-055 map 8: one toast when a field runs dry (per state object, so a new match starts fresh).
-  if (state.reserves) {
-    if (!emptySeen.has(state)) emptySeen.set(state, new Set());
-    for (const g of newlyEmpty(state, emptySeen.get(state))) {
-      const good = CONFIG.goods[g].name;
-      ui.showToast(state.endless
-        ? t('Ein Feld ist leer: {good}. Es wächst nach jeder Welle um {n} % nach. Mehr {good} bringt ein zweites Feld.', { good, n: Math.round(CONFIG.reserves.endlessRegrow * 100) })
-        : t('Ein Feld ist leer: {good}. Reiß die Werke dort ab und baue auf dem nächsten Feld.', { good }), 4200, false, true);
-    }
-    if (state.stats.regrow && !regrowSeen.has(state)) {
-      regrowSeen.add(state);
-      ui.showToast(t('Endlos: Die Felder wachsen nach. Nach jeder Welle +{n} % ihres Vorrats.', { n: Math.round(CONFIG.reserves.endlessRegrow * 100) }), 4200, false, true);
-    }
-  }
-  // SL-052: one toast when a saboteur cuts a link (per state object).
-  const cutsNow = state.stats.cuts ?? 0;
-  if (cutsNow > (cutsSeen.get(state) ?? cutsNow)) {
-    ui.showToast(t('Ein Saboteur hat eine Verbindung gekappt. Sie trägt {n} s lang nichts.', { n: CONFIG.enemies.saboteur.saboteur.cut }), 4200, false, true);
-  }
-  cutsSeen.set(state, cutsNow);
-  // SL-052 Sappeur: one toast when a sapper jams a depot (per state object).
-  const jamsNow = state.stats.jams ?? 0;
-  if (jamsNow > (jamsSeen.get(state) ?? jamsNow)) {
-    ui.showToast(t('Ein Sappeur hat ein Depot lahmgelegt. Es gibt {n} s lang nichts weiter.', { n: CONFIG.enemies.sapper.sapper.jam }), 4200, false, true);
-  }
-  jamsSeen.set(state, jamsNow);
-  // SL-052 Störsender: one toast when a jammer slows the first carrier of a match.
-  const slowNow = state.stats.jammed ?? 0;
-  if (slowNow > 0 && (slowSeen.get(state) ?? slowNow) === 0) {
-    ui.showToast(t('Ein Störsender hält deine Träger an. Im violetten Kreis stehen sie still, bis er weiterzieht oder fällt.'), 4200, false, true);
-  }
-  slowSeen.set(state, slowNow);
-  // SL-053 probe: one toast at the first rank-up of a match (the map shows every later one with ring and word).
-  const ranksNow = state.stats.rankUps ?? 0;
-  if (ranksNow > 0 && (ranksSeen.get(state) ?? ranksNow) === 0) {
-    ui.showToast(t('Rang I: Dieser Turm hat {n} Gegner besiegt und macht jetzt +{p} % Schaden. Reißt du ihn ab, ist der Rang verloren.',
-      { n: CONFIG.veterans.ranks[0], p: Math.round(CONFIG.veterans.damage * 100) }), 4200, false, true);
-  }
-  ranksSeen.set(state, ranksNow);
-  // Map 12 „Eisgang“: one toast when the ice breaks (the network view shows the gaps that it left).
-  const thawNow = !!state.thawed;
-  if (thawNow && thawSeen.get(state) === false && thawChoice(state) && !ui.isModalOpen()) {
-    openThaw(); // a bank lost its way: the card with both ways tells the break itself
-  } else if (thawNow && thawSeen.get(state) === false) {
-    const n = state.stats.thawLinks ?? 0;
-    ui.showToast(n > 1 ? t('Das Eis ist gebrochen: {n} Wege über den Fluss sind weg. Nur die Brücken führen hinüber.', { n })
-      : n ? t('Das Eis ist gebrochen: 1 Weg über den Fluss ist weg. Nur die Brücken führen hinüber.')
-        : t('Das Eis ist gebrochen. Nur die Brücken führen noch über den Fluss.'), 4800, n > 0, true);
-  }
-  thawSeen.set(state, thawNow);
-  // Probe Tross: one toast per wagon that fell or got through.
-  const cv = (state.stats.convoyCaught ?? 0) * 1000 + (state.stats.convoyPassed ?? 0);
-  const cvSeen = convoySeen.get(state) ?? cv;
-  if (cv !== cvSeen) {
-    const p = Math.round(CONFIG.enemies.convoy.convoy.shift * 100);
-    const caught = Math.floor(cv / 1000) > Math.floor(cvSeen / 1000);
-    ui.showToast(caught
-      ? t('Trosswagen gefallen: Beute ins HQ. Die nächste Welle hat −{p} % Lebenspunkte.', { p })
-      : t('Ein Trosswagen ist durchgekommen. Die nächste Welle hat +{p} % Lebenspunkte.', { p }), 4200, false, true);
-  }
-  convoySeen.set(state, cv);
+  tellNews(state, { toast: ui.showToast, modalOpen: ui.isModalOpen, openThaw }); // matchnews.js: one toast per event
   ui.setTool(tool, state.gold, unlockedSet(), availableCache, tool ? toolBalance(tool) : null, limitsView(), pricesOf(state));
   ui.setChainPlan(chainPlanView());
   ui.setInfo(info.infoModel());
@@ -2716,101 +2649,13 @@ function abandonBank() {
   if (r.ok) { ui.showToast(t('Ufer aufgegeben: {n} Gebäude, +{g} Gold', { n: r.n, g: fmt(r.refund) })); selectedId = null; }
 }
 
-/** One row per good of the cut-off bank: the only source (red) or how many makers are left. */
-function thawGoods(goods, give) {
-  return goods.map((g) => {
-    const name = CONFIG.goods[g.good].name;
-    const text = g.left === 0 ? (give ? t('{g} fehlt dann ganz', { g: name }) : t('{g}: deine einzige Quelle', { g: name }))
-      : g.left === 1 ? t('{g}: noch 1 Werk im Netz', { g: name }) : t('{g}: noch {n} Werke im Netz', { g: name, n: g.left });
-    return { good: g.good, text, bad: give && g.left === 0 };
-  });
-}
-
 /**
- * QA 06.12. (Eisgang card): the defence on each side – the towers the bank feeds (kept or dry), the free fields of the
- * lost raw good, and the next wave with the gold that is left for towers. Rows { text, lead, towers, bad }.
- */
-function thawDefence(c, give, goldAfter) {
-  const rows = [];
-  if (c.starve.length) {
-    const gone = c.goods.filter((g) => g.left === 0).map((g) => low(CONFIG.goods[g.good].name)).join(', ');
-    rows.push(give ? { lead: gone ? t('Ohne {g}:', { g: gone }) : '', towers: c.starve, text: t('laufen leer'), bad: true }
-      : { lead: '', towers: c.starve, text: t('bleiben versorgt'), bad: false });
-  }
-  if (give) {
-    for (const f of c.fields) {
-      const g = CONFIG.goods[f.good].name;
-      rows.push({ text: f.inNet ? (f.inNet === 1 ? t('{g} gibt es noch: 1 freies Feld im Netz', { g }) : t('{g} gibt es noch: {n} freie Felder im Netz', { g, n: f.inNet }))
-        : (f.out === 1 ? t('{g} gibt es noch: 1 Feld außerhalb – Depots nötig', { g }) : t('{g} gibt es noch: {n} Felder außerhalb – Depots nötig', { g, n: f.out })), bad: false });
-    }
-    for (const g of c.goods) {
-      if (g.left === 0 && !c.fields.some((f) => f.good === g.good) && rawGood(g.good)) rows.push({ text: t('Kein freies Feld mit {g} mehr', { g: low(CONFIG.goods[g.good].name) }), bad: true });
-    }
-  }
-  const piers = getMap(state.mapId).piers;
-  const next = wavePreview(state.wave + 1, piers ? piers.length : 1, state);
-  if (next.length) {
-    const n = next.reduce((a, p) => a + p.count, 0);
-    const boss = next.some((p) => CONFIG.enemies[p.type].boss);
-    const left = Math.max(0, goldAfter);
-    const v = { w: state.wave + 1, n, g: fmt(left) };
-    const cheapest = Math.min(...Object.keys(CONFIG.buildings).filter((k) => CONFIG.buildings[k].tower && isUnlocked(state, k)).map((k) => buildCost(state, k)));
-    rows.push({ text: boss ? t('Welle {w}: {n} Gegner mit Boss – dann {g} Gold für Türme', v) : t('Welle {w}: {n} Gegner – dann {g} Gold für Türme', v),
-      bad: left < cheapest });
-  }
-  return rows;
-}
-
-/** A good an extractor takes from a field (no inputs). */
-function rawGood(good) {
-  return Object.values(CONFIG.buildings).some((d) => d.recipe?.out?.[good] && !Object.keys(d.recipe.in).length);
-}
-
-/**
- * QA idea 05.12. (Eisgang-Entscheidungskarte): the ice broke and a bank lost its way to the HQ. Both ways with the
- * numbers of this match: the depots of the way back and their gold, or the refund of giving the bank up.
+ * QA idea 05.12. (Eisgang-Entscheidungskarte): the ice broke and a bank lost its way to the HQ – the card with both ways
+ * (thawcard.js) and its two actions.
  */
 function openThaw() {
-  const c = thawChoice(state);
-  if (!c) return;
-  const gold = state.gold;
-  const short = c.cost - gold;
-  const way = {
-    name: c.bridge ? t('Brücken-Weg') : t('Depot-Weg'),
-    plus: t('Das Ufer arbeitet weiter'),
-    goods: thawGoods(c.goods, false),
-    minus: c.depots === 1 ? t('1 Depot · {g} Gold', { g: fmt(c.cost) }) : t('{n} Depots · {g} Gold', { n: c.depots, g: fmt(c.cost) }),
-    minusNow: c.idle || !c.found ? [] : [short > 0 ? t('Gold {a} – dir fehlen {n}', { a: fmt(gold), n: fmt(short) })
-      : t('Gold {a} → {b}', { a: fmt(gold), b: fmt(gold - c.cost) })],
-    off: c.idle ? t('Die Depots dort versorgen nichts mehr.') : c.found ? null : t('Kein Depot-Weg gefunden.'),
-    short: short > 0,
-    act: t('Tippen: erstes Depot setzen ›'),
-    defense: c.idle || !c.found ? [] : thawDefence(c, false, gold - c.cost),
-  };
-  if (c.idle || !c.found) way.minus = t('kein Weg');
-  // QA 2026-12-08 (Eisgang): the way back over the depot limit costs the third star – the card says so on both ways.
-  const star = !c.idle && c.found && gapCostsStar(state) ? challengeText(challengeOf(state)) : null;
-  if (star) way.star = t('★ verfehlt: {text}', { text: star });
-  const give = {
-    name: t('Ufer aufgeben'),
-    plus: t('{g} Gold zurück', { g: fmt(c.refund) }),
-    plusNow: [t('Gold {a} → {b}', { a: fmt(gold), b: fmt(gold + c.refund) }), ...(star ? [t('★ bleibt: {text}', { text: star })] : [])],
-    minus: c.n === 1 ? t('1 Gebäude wird abgerissen') : t('{n} Gebäude werden abgerissen', { n: c.n }),
-    lost: c.lost,
-    goods: thawGoods(c.goods, true),
-    act: t('Tippen: aufgeben'),
-    confirm: t('Nochmal tippen: aufgeben'),
-    defense: thawDefence(c, true, gold + c.refund),
-  };
-  const first = state.buildings.find((b) => !depotStats(b) && gapFor(state, b)?.ashore) ?? null;
-  ui.openThaw({
-    title: t('Das Eis ist gebrochen'),
-    now: t('♥ {lives} · {gold} Gold', { lives: state.lives, gold: fmt(gold) }),
-    text: c.n === 1 ? t('1 Gebäude am anderen Ufer hat keinen Weg mehr zum HQ. Baue den Weg neu oder gib das Ufer auf.')
-      : t('{n} Gebäude am anderen Ufer haben keinen Weg mehr zum HQ. Baue den Weg neu oder gib das Ufer auf.', { n: c.n }),
-    later: t('Später entscheiden'),
-    way, give,
-  }, () => fixGap(first?.id ?? null), abandonBank);
+  const m = thawCard(state);
+  if (m) ui.openThaw(m.card, () => fixGap(m.first), abandonBank);
 }
 
 /** SLC-019: the milestone window – 3 bonuses with their price, the ones taken so far below. */

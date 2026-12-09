@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.276.1 – 2026-12-09 · Aufgeräumt: Meldungen und Eisgang-Karte
+- Nichts Neues zum Sehen: Die kurzen Meldungen einer Partie (Feld leer, Saboteur, Sappeur, Störsender, erster Rang, Eisbruch, Trosswagen) und die Karte „Das Eis ist gebrochen“ werden jetzt in eigenen Dateien berechnet. Sie sehen aus und erscheinen wie vorher.
+
 ## v0.276.0 – 2026-12-09 · Die Weiche zeigt sich am Stück (Rostfluss)
 - Den Weg von HQ und Depot siehst du jetzt am Gebäude, ohne das Fenster zu öffnen. Regel: **Weiter wächst nach außen, stärker nach innen und oben.**
 - **Leitstelle:** ein Signalmast mit Lampe (Stufe II), zwei Signal-Arme (III), ein Schienen-Kranz um das HQ (IV). Die Lampe kreist, solange Träger am HQ fahren. **Zeughaus:** Kistenstapel neben der Halle (II), Zinnen auf der Halle (III), ein Schild mit gekreuzten Läufen über dem Tor (IV). Jeder Turm mit Zeughaus-Bonus trägt eine Kupfer-Kerbe je Stufe.
