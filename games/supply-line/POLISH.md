@@ -6,6 +6,10 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-09) Englisch, Werk-Fenster (Ausgeschöpft W12, v0.293.1): „the works waits for Wood“, „+19 Bolts/min from the same Wood“ – Rohstoffe mitten im Satz groß (deutsche Regel). Vorschlag: im Satz klein („wood“, „bolts“), groß nur als Kopf oder Etikett.
+- [ ] (QA, 2026-12-09) Werk-Fenster Ausgeschöpft W7 (v0.293.1): Kopf sagt „Der Vorrat ist da, aber das HQ liefert zu langsam. Baue das HQ aus.“, die Tempo-Karte darunter „Hier: kaum mehr – das Werk wartet auf Holz“, Sparwerk „+24 Bolzen/min“. Zwei Ursachen, drei Ratschläge in einem Fenster. Vorschlag: eine Ursache je Werk, die Weg-Karte übernimmt sie.
+- [ ] (QA, 2026-12-09) Werk-Fenster (1180 × 820): Titel „Bolzenwe…“ abgeschnitten neben „Abriss“. Vorschlag: Titel darf zwei Zeilen haben, oder „Werkstatt“.
+- [ ] (QA, 2026-12-09) Eisgang W14 (v0.293.1, Kamera am Westrand): Das rote Schild „Kein Weg zum HQ – Depots bis zur Brücke · ko…“ ist links abgeschnitten und liegt unter dem Chip „♥ Tor“. Vorschlag: Schild in den sichtbaren Bereich klemmen (wie die Pfad-Schilder) und dem Tor-Chip ausweichen.
 - [ ] (Art, 2026-12-09) Kapitel-II-Titelbild zeigt noch die Seilbahn (Gondeln), die seit 08.12. raus ist: `config.js` lädt `chapter-2-kueste-gebirge.png` (v1). Vorschlag: `image` auf `chapter-2-kueste-gebirge-v2.png` und `-net`/`-menu`/`chapter-2-won.webp` aus den v2-Bildern neu erzeugen; danach nimmt Art v1 aus `requests-art.json` und löscht die PNGs.
 - [ ] (QA, 2026-12-09) Boss-Zeile doppelt (Polarnacht W18, v0.289.0): Scharfschütze zeigt „Schaden 14 → 30“ und darunter „Gegen Dampfkoloss (Panzerung 4): je Treffer 14 → 30“ – zweimal dieselben Zahlen (Großkaliber fast gleich: 70 → 211 / 68 → 209). Vorschlag: bei gleichem Wert „voller Schaden gegen Dampfkoloss“.
 - [ ] (QA, 2026-12-09) Frostsee W9, Depot-Weiche (v0.288.0): „Neues Land: +1 Felder“ – Einzahl fehlt (`gainLabel` in `netplan.js`). Vorschlag: „+1 Feld“, Englisch „+1 tile“.

@@ -10,6 +10,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 ## Offen
 
 
+- [ ] [NORMAL] (QA-Spaß, 2026-12-09) **Dein Flughafen als Bild (v0.58.0): Note 6/10, Verständlichkeit 7/10.** Kurz angespielt (1180 × 820, Touch): Start BER–PAR, Tag 2, Berlin → „Ausbau und Hub“. Keine Konsolenfehler. **Was trägt:** Das Bild ist ruhig, Terminal und gestrichelte Plätze („Hub“, „Werbung“, freie Startbahnen) zeigen auf einen Blick, was noch geht. **Was nicht trägt:** Am Anfang ist alles gestrichelt und gesperrt („Kommt bei 1.000 Passagieren“, „Hub: 12.000“) – das Bild zeigt Ziele, aber im Bild steht nicht, wann sie kommen. „Werbung“ füllt seinen Kasten bis zum Rand. **Idee:** In jeden gestrichelten Platz die Schwelle schreiben („Hub · ab 12.000“) und den nächsten Platz leicht hervorheben, dann wird das Bild zum Fortschrittsbalken.
+
 > **Feature-Entscheidungen des Gesellschafters (07.12., 23:15) – gelten vor „Hub Tycoon 2.1“.** Volle Liste mit Kommentaren: `ENTSCHEIDUNGEN.md`. In der Nacht 07./08.12. baut eine interaktive Claude-Session (CEO, Auftrag von Mauritz) die Pakete A–C direkt auf `main`. Codex: danach `git pull`, dann weiter.
 
 
