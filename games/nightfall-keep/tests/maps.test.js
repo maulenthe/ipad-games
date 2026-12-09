@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
-import { createState, SAVE_VERSION } from '../src/sim/state.js';
+import { createState, step, SAVE_VERSION } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 import { inspectSite } from '../src/sim/placement.js';
 import { groundAt, siteBonus, siteExists } from '../src/sim/terrain.js';
@@ -17,6 +17,7 @@ import { buildingNight, lessonFor } from '../src/sim/campaign.js';
 import { suggestWallLine } from '../src/sim/wall-line.js';
 import { offscreenAttacks } from '../src/attack-view.js';
 import { THEME } from '../src/theme.js';
+import { endlessHpFactor } from '../src/sim/waves.js';
 
 const MAPS = Object.keys(CONFIG.campaigns);
 const T = CONFIG.campaigns.graupass.terrain;
@@ -156,6 +157,25 @@ test('Endlos bot test: passive falls by night 3, the village holds past night 15
     return state.night;
   }).sort((a, b) => a - b);
   assert.ok(endings[0] > 15 && endings[2] < 45, `nights ${endings.join(', ')}`);
+});
+
+test('NK-092 Endlos: enemies get tougher from night 20, so even a full siege village falls before night 60', () => {
+  const { hpFromNight, hpPerNight } = CONFIG.nights.endless;
+  assert.equal(endlessHpFactor('endless', hpFromNight - 1), 1);
+  assert.equal(endlessHpFactor('endless', hpFromNight), 1 + hpPerNight);
+  assert.equal(endlessHpFactor('summit', 80), 1, 'campaign maps keep their own numbers');
+  // Spawned enemies carry the factor in hp and maxHp.
+  const state = createState(7, 'normal', 'endless');
+  state.night = hpFromNight + 9;
+  assert.equal(applyAction(state, { type: 'startNight' }).ok, true);
+  for (let i = 0; i < 40 && !state.enemies.length; i++) step(state, 0.1);
+  const [e] = state.enemies;
+  assert.equal(e.maxHp, Math.round(CONFIG.enemies[e.type].hp * (1 + 10 * hpPerNight)));
+  // Eight longbow towers per road held over 80 nights before (09.12.); now the village falls, but late.
+  const strong = createState(7, 'normal', 'endless');
+  playGame(strong, siegeBot, 60);
+  assert.equal(strong.phase, 'lost');
+  assert.ok(strong.night > 30, `fell in night ${strong.night}`);
 });
 
 test('clean start: a save from before NK 3.0 is refused as outdated and the game starts fresh', () => {

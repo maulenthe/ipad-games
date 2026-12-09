@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.72.0',
+  version: '0.73.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -656,7 +656,9 @@ export const CONFIG = {
     starCastleShare: 0.5,
     skipSafetySeconds: 900,
     endless: { bossEvery: 5, bosses: ['king', 'hydra', 'darkness'], firstRampNight: 8, rampPerNight: 0.12, maxPressure: 20,
-      reportNights: 6 },
+      reportNights: 6,
+      // NK-092: more towers alone must not hold forever: from this night every enemy gets this much more HP per night.
+      hpFromNight: 20, hpPerNight: 0.05 },
     approach: { steps: 4, maxEnemies: 2 },
     fastTailAfter: 42,
     fastTailSteps: 2,

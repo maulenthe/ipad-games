@@ -5,7 +5,7 @@ import { buildingSpriteName, drawBuildingSprite, enemySpriteName, spriteReady } 
 import { archerBow, synergyText } from './drawing.js';
 import { GAME, CONFIG } from './config.js';
 import { buildingNight, castleProjectLevel, defeatAdvice, lastNight } from './sim/campaign.js';
-import { endlessPressure, siegeInfo } from './sim/waves.js';
+import { endlessHpFactor, endlessPressure, siegeInfo } from './sim/waves.js';
 import { missingPartner, slotLinks, synergyBonus } from './sim/synergies.js';
 import { buildRadius, siteExists, siteNeed, siteRule, terrainOf } from './sim/terrain.js';
 import { castleArrowDamage, councilReason, hasDecree, trapCooldownFactor } from './sim/council.js';
@@ -907,7 +907,9 @@ export function createUI(root, handlers) {
         const survived = 'Endlos · Überstanden: ' + fmt(state.night - 1);
         const pressure = 100 * endlessPressure(state.night + 1);
         const firstRise = CONFIG.nights.endless.firstRampNight;
-        const forecast = pressure ? `Nacht ${state.night + 1} · +${fmt(pressure)} % Gegner` : `Mehr Gegner ab Nacht ${firstRise}`;
+        const tougher = Math.round(100 * (endlessHpFactor('endless', state.night + 1) - 1));
+        const forecast = (pressure ? `Nacht ${state.night + 1} · +${fmt(pressure)} % Gegner` : `Mehr Gegner ab Nacht ${firstRise}`)
+          + (tougher ? ` · +${fmt(tougher)} % LP` : '');
         objective.replaceChildren(survived, ...(day || night
           ? [el('b', { class: 'endless-pressure' }, forecast)] : []));
       }

@@ -10,7 +10,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 0. ~~**NK-089 Lange Belagerung (v0.70.0)**~~ – erledigt: 12–20 Nächte je Karte, zweiter Akt `siege` (Wachstum, neue Gegnerarten, Endgegner), HUD-Zeile, `siegeBot` hält überall (leicht, normal).
 1. ~~**NK-090 Neue Angriffsrichtung (v0.71.0)**~~ – erledigt: fünf Karten mit vierter Straße (`opens`), je Nacht drei von vier, Schild „Neuer Weg ab Nacht X“, Karte mit Mauerzug-Knopf. Graupass/Klippenwacht haben keinen freien Platz (Berge, Meer). Offen: Schilder zweier naher Straßen überlappen (Frostmark Ost/Nordost).
 2. ~~**NK-091 Burgstufen vergrößern das Baugebiet (v0.72.0)**~~ – erledigt: `buildRadius(state)` in `sim/terrain.js` (Basis + `CONFIG.castle.buildGrowth[Stufe]`), Ziel in der Kopfleiste ab Nacht 3, Meldung beim Wachsen, Radius im Bergfried-Fenster; `siegeBot` baut mit Gold übrig Steinmetz + Burgbau. Offen: Die Bots haben selten Gold übrig (nur Graupass erreicht Stufe 3) – Burgbau gegen Türme abwägen (Balance).
-3. **NK-092 Endlos wächst nur in der Zahl:** Ein Dorf mit 8 Langbogentürmen je Straße hält dort über 80 Nächte (Messung 09.12.). Gegner-LP ab Nacht 20 steigen lassen; Endlos-Test mit `siegeBot` (fällt vor Nacht 60).
+3. ~~**NK-092 Endlos wird härter (v0.73.0)**~~ – erledigt: `endlessHpFactor` in `sim/waves.js` (ab Nacht 20 +5 % LP je Nacht), Vorschau im HUD; Test: `villageBot` fällt in Nacht 25–27, `siegeBot` in Nacht 50–52 (vorher > 90).
 
 ### NK 3.0 „Vom Dorf zur Festung“ – Reihenfolge ab 07.12.
 
@@ -50,8 +50,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 - **Bots:** `siegeBot` baut ab Nacht 7 weiter (12 Häuser, bis 8 Türme je Straße, mit Gold übrig Burgbau). Endlos-Test bei `villageBot` (NK-092).
 - **Messung (Bot, normal):** Nächte 8,5–27 min, mit Bauzeit 33–67 min. Anspruchsvoll fällt oft in Nacht 5–10.
 - 3.0-Modell: Gebäude über `place`, Mauerzug über `buildWallLine`; Ringmauer = Slot `kind: 'wall'`, `pathId: null`. Umweg: `sim/detour.js`.
-- **Struktur:** `render.js` ~990, `ui.js` ~955 Zeilen – neue Panels als eigenes Modul. Testlauf NK ~52 s.
-- Nächstes: NK-092 (Endlos: Gegner-LP ab Nacht 20), dann Rest NK-088 (`ringBot`), QA-Befund Ringmauer-Fenster.
+- **Struktur:** `render.js` ~990, `ui.js` ~955 Zeilen – neue Panels als eigenes Modul. Testlauf NK ~60 s.
+- **Endlos (v0.73):** Gegner-LP × `endlessHpFactor` beim Erscheinen (`spawnEnemy`); `siegeBot` fällt in Nacht 50–52.
+- Nächstes: QA-Befund Ringmauer-Fenster (Titel „Ringmauer bauen“, Wirkung groß zuerst), dann Rest NK-088 (`ringBot`).
 
 ## Frühere Prüfpunkte
 

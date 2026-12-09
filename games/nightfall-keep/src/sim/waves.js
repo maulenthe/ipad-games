@@ -41,6 +41,13 @@ export function siegeInfo(campaign, n) {
   return { grow: Math.round(100 * (n - map.waves.length) * map.siege.ramp), boss };
 }
 
+/** Endlos: HP factor of every enemy in night n (1 elsewhere and before `hpFromNight`). */
+export function endlessHpFactor(campaign, night) {
+  if (campaign !== 'endless') return 1;
+  const { hpFromNight, hpPerNight } = CONFIG.nights.endless;
+  return 1 + Math.max(0, night - hpFromNight + 1) * hpPerNight;
+}
+
 /** Additional ordinary enemies per group in Endlos. */
 export function endlessPressure(night) {
   const { firstRampNight, rampPerNight, maxPressure } = CONFIG.nights.endless;

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.73.0 · 2026-12-09 · Endlos wird härter
+
+- Im Endlos-Modus werden die Gegner ab Nacht 20 jede Nacht **zäher**: +5 % Lebenspunkte je Nacht (Nacht 30: +55 %, Nacht 40: +105 %).
+- Bisher hielt ein Dorf mit vielen Langbogentürmen über 80 Nächte. Jetzt fällt auch die stärkste Burg irgendwann – eine gute Partie endet etwa zwischen Nacht 40 und 55. So zählt deine Bestleistung wieder.
+- Oben im Bild steht die Vorschau: „Nacht 25 · +216 % Gegner · +35 % LP“.
+
 ## v0.72.0 · 2026-12-09 · Die Burg wächst, das Dorf wächst mit
 
 - Jede Stufe des Bergfrieds macht jetzt auch dein **Baugebiet größer**: Steinturm +40, Steinburg +85, Festung +140. So hast du in der langen Belagerung Platz für neue Häuser, mehr Türme und einen **zweiten Mauerring** weiter draußen.
