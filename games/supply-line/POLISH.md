@@ -6,6 +6,9 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-09) Weiche auf Stufe II (Rostfluss, v0.276.0, Zoom 1, 1180 × 820): Leitstelle II zeigt nur einen dünnen Mast (etwa 10 px) links oben am HQ, Zeughaus II nur kleine Kisten an den Seiten – den Weg erkenne ich erst ab Stufe III. Vorschlag: das Weg-Zeichen (Lampe bzw. Schild) schon auf Stufe II zeigen.
+- [ ] (QA, 2026-12-09) Schild nach gehaltener Welle (Eisenkessel W11, v0.276.1, Englisch): „Wave 11 cleared · ⌂ 3 · next in 2 waves“ – bei „next“ fehlt das Wort (Deutsch „nächstes in 2 Wellen“). Vorschlag: „next home in 2 waves“ / „nächstes Haus in 2 Wellen“.
+- [ ] (QA, 2026-12-09) Neues Bedienfeld (Kohlental W6, v0.277.0): Die Wellen-Vorschau unten rechts hat noch das Großbuchstaben-Label „WELLE 7“, im Turm-Fenster sind die Großbuchstaben weg. Vorschlag: „Welle 7“ im Stil der Kopfleiste.
 - [ ] (QA, 2026-12-09) HQ mit Weiche (Rostfluss, v0.274.0): Nach dem Tipp auf einen Weg steht nur „Auf Stufe II ausgebaut“ / „Upgraded to level II“ – der Weg fehlt. Vorschlag: „Zeughaus · Stufe II“ bzw. „Leitstelle · Stufe II“.
 - [ ] (QA, 2026-12-09) HQ-Fenster Zeughaus (v0.274.0): Die Zeile heißt „Schwere Türme 0 → 15 % Schaden“, der Text darüber „Alle Türme außer der Armbrust“. Zwei Namen für eine Gruppe; „Schwere Türme“ steht nicht im `GLOSSAR.md`. Im Mörser-Fenster (Englisch) „Armoury +15% damage“ ohne Leerzeichen, darüber „+20 % damage“. Vorschlag: ein Begriff, Glossar-Eintrag, „+15 %“ überall.
 - [ ] (QA, 2026-12-09) Rostfluss W14 (v0.274.0, 1180 × 820): Das Schild „Welle 13 geschafft · ✓ 3 ohne Verlust · ⌂ 3 · nächstes …“ oben links läuft unter die Karte „Ankündigung: Welle 15: Dampfkoloss“ (x ≈ 360) und ist abgeschnitten. Vorschlag: Schild kürzen oder unter die Ankündigung rücken, solange sie steht.
