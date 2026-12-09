@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.76.0 · 2026-12-09 · Erst die Vorhut
+
+- Öffnet sich in der Belagerung ein **neuer Weg**, kommt in der ersten Nacht nur die **Vorhut**: etwa 70 % der Gegner und nie ein Endgegner. Ab der nächsten Nacht kommt die volle Stärke.
+- So beendet ein vergessener Turm an der neuen Straße nicht mehr nach zehn Nächten Aufbau die ganze Partie. Die Burg verliert Lebenspunkte, und du hast einen Tag, um die Straße zu sichern.
+- Die Karte „Neuer Weg“ sagt das: „Heute ist es nur die Vorhut (70 %), ab morgen kommt die volle Stärke.“
+
 ## v0.75.1 · 2026-12-09 · Die Lücke liegt nicht mehr unter dem Fenster
 
 - Ziehst du eine **Ringmauer**, die den Weg noch nicht schließt, schiebt die Karte die offene Lücke jetzt links neben das Bau-Fenster. Ring und Schild „⚠ Hier ist der Ring noch offen“ sind ganz zu sehen.

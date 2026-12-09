@@ -2,6 +2,20 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-09 – v0.76.0, NK-095 „Neuer Weg“ (NK-Lead), Normal, Seeds 1/3/7/11
+
+`siegeBot` bis zum Tag vor der neuen Straße, dann drei Spielweisen an der neuen Straße. Wert = niedrigste Burg-LP in der ersten Nacht der Straße (Mittel der Überlebenden).
+
+| Karte | voll (Mauer + Türme) | nur Mauer: vorher → jetzt | nichts: vorher → jetzt |
+|---|---|---|---|
+| Weidenfurt | 100 % | 58 % → 87 % | 1/4 fällt, 75 % → 0/4, 74 % |
+| Nebelmoor | 100 % | 78 % → 92 % | 78 % → 92 % |
+| Frostmark | 83–100 % | 83 % → 100 % | 2/3 fallen, 61 % → 1/3, 80 % |
+| Rabenhöhe | 100 % | 75 % → 98 % | 75 % → 98 % |
+| Dornwald | 100 % | 92 % → 100 % | 92 % → 100 % |
+
+Befund: Ohne Mauer endete die Partie an der neuen Straße oft in einer Nacht (nach 9–11 Nächten Bauzeit). Jetzt kommt in der ersten Nacht nur die Vorhut (`newRoadShare` 0,7, kein Endgegner); ab der zweiten Nacht die volle Stärke. Ein Fehler kostet Burg-LP, beendet aber selten die Partie.
+
 ## 2026-12-02 08:00 – v0.31.0 (unverändert)
 
 | Messung | Ergebnis | Befund |

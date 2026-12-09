@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.75.1',
+  version: '0.76.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -667,6 +667,7 @@ export const CONFIG = {
     bossDelay: 4, // seconds after the escort starts
     groupGap: 6, // seconds between consecutive groups on the same road
     nextActNight: 9,
+    newRoadShare: 0.7, // NK-095: on its first night a new road brings only this share of its groups (a vanguard, no boss)
     laterGroupGap: 8,
     waves: [
       { dirs: 1, groups: [{ type: 'raider', count: 4 }] },

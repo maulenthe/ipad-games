@@ -73,7 +73,8 @@ export function planNight(state, n) {
   const endlessScale = state.campaign === 'endless' ? endlessPressure(n) : 0;
   const difficulty = (CONFIG.difficulty[state.difficulty] ?? CONFIG.difficulty.normal).enemies;
   const groupGap = early ? N.groupGap : N.laterGroupGap;
-  const bossRoad = ids[0];
+  // The boss never comes over a road on its first night (only the vanguard does), unless there is no other road.
+  const bossRoad = ids.find(id => state.paths[id].opens !== n) ?? ids[0];
   const roads = ids.slice(0, Math.min(def.dirs, ids.length)).sort((a, b) => a - b);
 
   const attacks = roads.map((pathId) => ({ pathId, counts: {} }));
@@ -84,7 +85,9 @@ export function planNight(state, n) {
     carry += group.count * endlessScale * difficulty;
     const extra = Math.floor(carry);
     carry -= extra;
-    const count = Math.max(1, Math.round(group.count * difficulty)) + extra;
+    // A road on its first night sends a vanguard: a mistake there costs, but does not end the game (NK-095).
+    const share = state.paths[attack.pathId].opens === n && n > 1 ? N.newRoadShare : 1;
+    const count = Math.max(1, Math.round((Math.max(1, Math.round(group.count * difficulty)) + extra) * share));
     const spacing = group.spacing ?? N.spawnInterval;
     const { pathId, counts } = attack;
     counts[group.type] = (counts[group.type] ?? 0) + count;

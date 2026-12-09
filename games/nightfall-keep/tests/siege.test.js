@@ -84,3 +84,26 @@ test('save v24 -> v25: the roads learn their first night, and the new road comes
   assert.equal(loaded.paths.length, 4);
   assert.deepEqual(loaded.paths.map(p => p.opens), [1, 1, 1, CONFIG.campaigns.frost.terrain.roads[3].opens]);
 });
+
+test('NK-095: a new road sends only a vanguard on its first night and no boss, the full force from the next night', () => {
+  const size = (wave, id) => Object.values(wave.attacks.find(a => a.pathId === id)?.counts ?? {}).reduce((s, c) => s + c, 0);
+  for (const map of ['ford', 'moor', 'frost', 'heath', 'deepwood']) {
+    const state = createState(1, 'normal', map);
+    const road = state.paths.find(p => p.opens > 1);
+    const first = planNight(state, road.opens);
+    const old = first.attacks.find(a => a.pathId !== road.id).pathId;
+    assert.ok(size(first, road.id) <= Math.ceil(size(first, old) * CONFIG.nights.newRoadShare) + 2, `${map}: vanguard ${size(first, road.id)} vs ${size(first, old)}`);
+    assert.ok(size(first, road.id) < size(first, old), map);
+    const bossNight = Number(Object.keys(CONFIG.campaigns[map].siege.bosses ?? {})[0]);
+    if (bossNight) {
+      const s2 = createState(1, 'normal', map);
+      s2.paths.find(p => p.id === road.id).opens = bossNight; // a boss night that is also the first night of the road
+      const boss = waveDef(bossNight, map).boss;
+      assert.ok(planNight(s2, bossNight).queue.some(q => q.type === boss && q.pathId !== road.id), `${map}: boss comes over an old road`);
+    }
+    const next = planNight(state, road.opens + 1);
+    if (next.attacks.some(a => a.pathId === road.id)) assert.ok(size(next, road.id) >= size(first, road.id), map);
+    state.night = road.opens;
+    assert.match(lessonFor(state).text, /Vorhut/);
+  }
+});
