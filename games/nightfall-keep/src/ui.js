@@ -66,7 +66,13 @@ export function createUI(root, handlers) {
   );
   root.append(bar);
   let hudBottom = bar.getBoundingClientRect().bottom;
-  new ResizeObserver(() => { hudBottom = bar.getBoundingClientRect().bottom; }).observe(bar);
+  // The scout card sits below the gold and keep display, so it never hides them.
+  const measureHud = () => {
+    hudBottom = bar.getBoundingClientRect().bottom;
+    root.style.setProperty('--hud-res-bottom', resources.getBoundingClientRect().bottom + 'px');
+  };
+  measureHud();
+  new ResizeObserver(measureHud).observe(bar);
 
   // --- Toast ---------------------------------------------------------------
   const toast = el('div', { class: 'toast' });
@@ -297,12 +303,15 @@ export function createUI(root, handlers) {
   /** Kronland: the lesson of the day with its new buildings (same card as the scout). */
   // After the first building from the card stands, it folds to one line and frees the road signs.
   let lessonOpenFor = 0;
-  function setLesson(state, lesson) {
-    // A new road's card folds once that road has a wall; a Kronland card once one of its buildings stands.
-    const done = lesson.pathId != null ? state.paths[lesson.pathId].walls.length > 0
+  function setLesson(state, lesson, bare = []) {
+    // A new road's card folds once that road has a wall and something that damages; a Kronland card once one of
+    // its buildings stands. A wall without a tower turns the card's button into "tower beside the wall".
+    const road = lesson.pathId != null ? state.paths[lesson.pathId] : null;
+    const needsTower = Boolean(road?.walls.length) && bare.some(({ pathId }) => pathId === road.id);
+    const done = road ? road.walls.length > 0 && !needsTower
       : state.slots.some(({ building }) => building && lesson.buildings.includes(building.type));
     const folded = lessonOpenFor !== lesson.night && done;
-    const key = 'L' + lesson.night + state.gold + folded;
+    const key = 'L' + lesson.night + state.gold + folded + needsTower;
     if (key === scoutKey) return;
     scoutKey = key;
     scout.classList.remove('hidden');
@@ -322,6 +331,12 @@ export function createUI(root, handlers) {
         const def = CONFIG.buildings[type];
         const cost = buildCostOf(state, type);
         // The palisade button shows a ready wall line across tonight's road instead of an empty build sheet.
+        if (type === 'palisade' && needsTower) {
+          const tower = CONFIG.buildings.archer;
+          const price = buildCostOf(state, 'archer');
+          return el('button', { class: 'btn wide lesson-build' + (state.gold < price ? ' poor' : ''), onclick: () => handlers.onSuggestTower(lesson.pathId) },
+            buildingIcon('archer', tower), 'Bogenturm an die Mauer · ' + fmt(price) + ' Gold');
+        }
         if (type === 'palisade') {
           return el('button', { class: 'btn wide lesson-build', onclick: () => handlers.onSuggestWall(lesson.pathId) },
             buildingIcon(type, def), 'Mauerzug an der Straße zeigen');
@@ -932,7 +947,14 @@ export function createUI(root, handlers) {
         mainBtn.replaceChildren(el('span', {}, '⏩ Nacht überspringen'),
           el('small', {}, view.approach ? 'Zeitraffer · ' + remaining : remaining));
       } else {
-        mainBtn.textContent = day ? councilFirst ? 'Erst Kronrat öffnen' : `🌙 Nacht ${state.night} starten` : 'Ergebnis zeigen';
+        // An attacked road that nothing damages shows on the start button itself, in red.
+        const open = day && !councilFirst ? view.bare : [];
+        const label = day ? councilFirst ? 'Erst Kronrat öffnen' : `🌙 Nacht ${state.night} starten` : 'Ergebnis zeigen';
+        if (open.length) {
+          mainBtn.replaceChildren(el('span', {}, label), el('small', { class: 'danger' }, open.length === 1
+            ? `⚠ ${open[0].name}: 0 Türme · ${open[0].enemies} Gegner`
+            : `⚠ ${open.length} Straßen: 0 Türme · ${open.reduce((n, r) => n + r.enemies, 0)} Gegner`));
+        } else mainBtn.textContent = label;
       }
       mainBtn.classList.toggle('ended', !day && !night);
       mainBtn.classList.toggle('approach', Boolean(view.approach));
@@ -943,8 +965,8 @@ export function createUI(root, handlers) {
       warning.classList.toggle('hidden', !bare.length);
       if (bare.length) {
         warning.textContent = bare.length === 1
-          ? `⚠ ${bare[0].name} ohne Schutz ›`
-          : `⚠ ${bare.length} Straßen ohne Schutz ›`;
+          ? `⚠ ${bare[0].name} ${bare[0].walled ? 'hat eine Mauer, aber keinen Turm' : 'ohne Schutz'} ›`
+          : `⚠ ${bare.length} Straßen ohne Turm ›`;
       }
     },
     setSpeed(speed) {

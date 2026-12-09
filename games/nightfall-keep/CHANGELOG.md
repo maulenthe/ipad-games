@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.74.0 · 2026-12-09 · Eine Mauer allein hält nicht
+
+- **„Nacht starten“ warnt jetzt selbst:** Greift der Feind über eine Straße an, auf der kein Turm, keine Truppe und keine Feuerfalle steht, zeigt der Knopf darunter rot „⚠ Nordsteig: 0 Türme · 26 Gegner“.
+- Auch eine Straße mit Mauer, aber ohne Turm, steht jetzt in der Warnung: „Nordsteig hat eine Mauer, aber keinen Turm“. Die Mauer hält die Gegner nur auf – erst Türme und Truppen besiegen sie.
+- Tippst du auf diese Warnung, zeigt das Spiel einen Bogenturm direkt an der Mauer (Paar-Bonus: mehr Reichweite) mit Preis.
+- **Neuer Weg:** Steht die Mauer an der neuen Straße, wird der Knopf der Karte zu „Bogenturm an die Mauer · 25 Gold“. Die Karte klappt erst zu, wenn die Straße auch einen Turm hat.
+- Die Karte oben links liegt jetzt unter der Gold-Anzeige und verdeckt sie nicht mehr.
+
 ## v0.73.1 · 2026-12-09 · Die Ringmauer sagt, was sie tut
 
 - Ziehst du eine Mauer ohne Straße, heißt das Fenster jetzt **„Ringmauer bauen“**.

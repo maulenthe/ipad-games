@@ -210,7 +210,11 @@ const ui = createUI(document.getElementById('ui'), {
     const { bare } = dayIntel();
     if (!bare.length) return;
     const road = bare[roadShown++ % bare.length];
-    offerDefence(road.pathId, '⚠ ' + road.name + ' · kein Turm, keine Truppen, keine Mauer');
+    offerDefence(road.pathId, '⚠ ' + road.name + (road.walled ? ' · Mauer, aber kein Turm' : ' · kein Turm, keine Truppen, keine Mauer'), road.walled);
+  },
+  // The new road's card, once its wall stands: a tower beside that wall (pair bonus: more range).
+  onSuggestTower(pathId) {
+    offerDefence(pathId, '⚔ ' + state.paths[pathId].name + ' · Turm an die Mauer', true);
   },
   onPickBuilding: pickBuilding,
   // The lesson's ghost wall: a ready wall line across tonight's road, waiting for "Bestätigen".
@@ -305,9 +309,9 @@ function pickBuilding(type, slotId = null) {
   ui.openPlacement(state, placement);
 }
 
-/** Shows a road with its cheapest ready defence: a ghost wall line across it, or a tower beside it while
- * the wall is not open yet (Kronland night 1). The mark sits further out on the road the enemies take. */
-function offerDefence(pathId, label) {
+/** Shows a road with its cheapest ready defence: a ghost wall line across it, or a tower beside it when the
+ * wall already stands or is not open yet (Kronland night 1). The mark sits further out on the road the enemies take. */
+function offerDefence(pathId, label, tower = false) {
   const road = state.paths[pathId];
   const { frontDistance, wallLine } = CONFIG.placement;
   const front = pointOnPath(road, road.length - frontDistance);
@@ -315,7 +319,7 @@ function offerDefence(pathId, label) {
   cam.x = (front.x + out.x) / 2; cam.y = (front.y + out.y) / 2;
   clampCamera(cam);
   roadFocus = { x: out.x, y: out.y, label, until: performance.now() / 1000 + wallLine.markSeconds };
-  if (buildingNight(state, 'palisade') > state.night) {
+  if (tower || buildingNight(state, 'palisade') > state.night) {
     pickBuilding('archer');
     const site = findSite(state, 'archer', { x: front.x - front.uy * wallLine.towerSide, y: front.y + front.ux * wallLine.towerSide });
     if (site) previewAt(site);
@@ -511,7 +515,7 @@ const loop = createLoop({
     const guided = Boolean(currentGuide());
     const hidden = guided || state.phase !== 'day' || scoutClosed === state.campaign + state.night;
     const lesson = hidden ? null : lessonFor(state);
-    if (lesson) ui.setLesson(state, lesson);
+    if (lesson) ui.setLesson(state, lesson, bare);
     else ui.setScout(state, hidden ? null : scout.find(({ fresh, answer }) => fresh && answer) ?? null);
     ui.update(state, { hint: open ? `${open.count} ${open.count === 1 ? CONFIG.enemies[open.type].name : CONFIG.enemies[open.type].plural} · Baue ${CONFIG.buildings[open.answer.building].name}` : '',
       approach: speed > 0 && canAdvanceApproach(state),

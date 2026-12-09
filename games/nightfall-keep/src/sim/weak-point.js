@@ -73,20 +73,24 @@ export function weakPoint(state) {
 }
 
 /**
- * Attacked roads with no defence at all for the coming night: no tower or troop reaches them and no wall,
- * gate or trap stands on them. Returns [{ pathId, name, x, y }] (x, y = the road in front of the village).
+ * Attacked roads that nothing damages in the coming night: no tower or troop reaches them and no fire trap
+ * stands on them. A wall alone only holds the enemies up, so a road behind a bare wall counts too.
+ * Returns [{ pathId, name, x, y, walled, enemies }] (x, y = the road in front of the village).
  */
 export function unguardedRoads(state) {
   const attacks = state.wave?.attacks ?? [];
   if (!attacks.length) return [];
   const dps = roadDefence(state, attacks.map(({ pathId }) => roadSamples(state.paths[pathId])));
   const out = [];
-  attacks.forEach(({ pathId }, i) => {
+  attacks.forEach(({ pathId, counts }, i) => {
     if (dps[i] > 0) return;
-    if (state.slots.some((s) => s.kind === 'wall' && s.pathId === pathId && s.building && !s.building.ruined)) return;
+    const onRoad = state.slots.filter((s) => s.kind === 'wall' && s.pathId === pathId && s.building && !s.building.ruined);
+    if (onRoad.some((s) => s.building.type === 'fireTrap')) return;
     const path = state.paths[pathId];
     const { x, y } = pointOnPath(path, path.length - CONFIG.placement.frontDistance, tmp);
-    out.push({ pathId, name: path.name, x, y });
+    let enemies = 0;
+    for (const type in counts) enemies += counts[type];
+    out.push({ pathId, name: path.name, x, y, walled: onRoad.length > 0, enemies });
   });
   return out;
 }

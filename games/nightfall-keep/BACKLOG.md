@@ -12,7 +12,8 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 2. ~~**NK-091 Burgstufen vergrößern das Baugebiet (v0.72.0)**~~ – erledigt: `buildRadius(state)` in `sim/terrain.js` (Basis + `CONFIG.castle.buildGrowth[Stufe]`), Ziel in der Kopfleiste ab Nacht 3, Meldung beim Wachsen, Radius im Bergfried-Fenster; `siegeBot` baut mit Gold übrig Steinmetz + Burgbau. Offen: Die Bots haben selten Gold übrig (nur Graupass erreicht Stufe 3) – Burgbau gegen Türme abwägen (Balance).
 3. ~~**NK-092 Endlos wird härter (v0.73.0)**~~ – erledigt: `endlessHpFactor` in `sim/waves.js` (ab Nacht 20 +5 % LP je Nacht), Vorschau im HUD; Test: `villageBot` fällt in Nacht 25–27, `siegeBot` in Nacht 50–52 (vorher > 90).
 
-4. **NK-093 Ringmauer-Lücke zeigen (QA 09.12.):** ~~Fenster „Ringmauer bauen“, Wirkung zuerst (v0.73.1)~~. Offen: Pfeil auf die offene Lücke; Gegner-Schild nicht auf die Stelle legen, wo die Mauer die Straße kreuzt.
+4. ~~**NK-094 Mauer ohne Turm warnt (v0.74.0, QA 09.12. Weidenfurt 6/10)**~~ – erledigt: `unguardedRoads` zählt auch Straßen mit Mauer, aber ohne Schaden (`walled`, `enemies`); roter Zusatz am Knopf „Nacht starten“; Karte „Neuer Weg“ bietet nach der Mauer „Bogenturm an die Mauer“ (`onSuggestTower`); Kundschafter-Karte unter der Gold-Anzeige.
+5. **NK-093 Ringmauer-Lücke zeigen (QA 09.12.):** ~~Fenster „Ringmauer bauen“, Wirkung zuerst (v0.73.1)~~. Offen: Pfeil auf die offene Lücke; Gegner-Schild nicht auf die Stelle legen, wo die Mauer die Straße kreuzt.
 
 ### NK 3.0 „Vom Dorf zur Festung“ – Reihenfolge ab 07.12.
 
@@ -44,15 +45,14 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 26. **NK-088 Ring im Spiel finden:** ~~Kundschafter-Hinweis bei Wölfen und Text in der Umweg-Zeile (v0.69.1)~~. Offen: Bot `ringBot` im Bot-Test (Ring gegen Wölfe auf Frostmark/Heide messen), Ringmauer-Kosten prüfen.
 27. **NK-086 Bäume weichen dem Bau prüfen** (Entscheidung F/Kommentar): Felder neben Bäumen – lohnt ein Waldrand-Bonus für den Hof, oder bleibt der Baum einfach stehen? Erst messen, dann vorschlagen (Ideen).
 
-### Übergabenotiz (2026-12-09, v0.73.1)
+### Übergabenotiz (2026-12-09, v0.74.0)
 
 - **Baugebiet (v0.72):** Immer `buildRadius(state)` aus `sim/terrain.js` nutzen, nie `terrain.buildRadius` (Basis). Stufe = `castleProjectLevel` (Steinmetz = 1, Burgbau 2/3); Ruine gibt das Land zurück. Kamera rahmt weiter nur die Basis.
 - **Neue Straße (v0.71):** `opens` an `terrain.roads` → `path.opens`; `planNight` greift nur offene an. Spielstand v25.
-- **Lange Karten:** `nights` je Karte, `siege` = zweiter Akt (`siegeNight`, `siegeInfo` in `sim/waves.js`): `cycle`, `ramp`, `joins`, `bosses`.
-- **Bots:** `siegeBot` baut ab Nacht 7 weiter (12 Häuser, bis 8 Türme je Straße, mit Gold übrig Burgbau). Endlos-Test bei `villageBot` (NK-092).
-- **Messung (Bot, normal):** Nächte 8,5–27 min, mit Bauzeit 33–67 min. Anspruchsvoll fällt oft in Nacht 5–10.
+- **Lange Karten:** `nights` je Karte, `siege` = zweiter Akt (`siegeNight`, `siegeInfo` in `sim/waves.js`). `siegeBot` baut ab Nacht 7 weiter; Messung (normal): mit Bauzeit 33–67 min, Anspruchsvoll fällt oft in Nacht 5–10.
 - 3.0-Modell: Gebäude über `place`, Mauerzug über `buildWallLine`; Ringmauer = Slot `kind: 'wall'`, `pathId: null`. Umweg: `sim/detour.js`.
-- **Struktur:** `render.js` ~990, `ui.js` ~955 Zeilen – neue Panels als eigenes Modul. Testlauf NK ~60 s.
+- **Struktur:** `render.js` ~990, `ui.js` ~980 Zeilen – neue Panels als eigenes Modul. Testlauf NK ~60 s.
+- **Warnung (v0.74):** `unguardedRoads` = angegriffene Straßen ohne Schaden (Mauer allein zählt nicht, Feuerfalle schon); `walled`/`enemies` für Text und Knopf.
 - **Endlos (v0.73):** Gegner-LP × `endlessHpFactor` beim Erscheinen (`spawnEnemy`); `siegeBot` fällt in Nacht 50–52.
 - Nächstes: Rest NK-093 (Lücke zeigen, Schild verschieben), dann Rest NK-088 (`ringBot`).
 

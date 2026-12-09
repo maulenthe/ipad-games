@@ -49,18 +49,24 @@ test('a ruined mage tower shows nothing', () => {
   assert.equal(weakPoint(state), null);
 });
 
-test('before the night every attacked road without tower, troops or wall is named', () => {
+test('before the night every attacked road that nothing damages is named, a bare wall included', () => {
   const state = twoRoads();
   const [a, b] = state.wave.attacks.map(({ pathId }) => pathId);
   assert.deepEqual(unguardedRoads(state).map(({ pathId }) => pathId), [a, b]);
-  assert.equal(unguardedRoads(state)[0].name, state.paths[a].name);
+  const [first] = unguardedRoads(state);
+  assert.equal(first.name, state.paths[a].name);
+  assert.equal(first.walled, false);
+  assert.ok(first.enemies > 0);
   assert.ok(guard(state, 'archer', a));
   assert.deepEqual(unguardedRoads(state).map(({ pathId }) => pathId), [b]);
-  // A palisade on the road also counts; a ruined one does not.
+  // A palisade only holds the enemies up: the road stays on the list, now as walled.
   const path = state.paths[b];
   const wall = place(state, 'palisade', pointOnPath(path, path.length - 200));
   assert.equal(wall?.pathId, b);
-  assert.deepEqual(unguardedRoads(state), []);
+  assert.deepEqual(unguardedRoads(state).map(({ pathId, walled }) => [pathId, walled]), [[b, true]]);
   wall.building.ruined = true;
-  assert.deepEqual(unguardedRoads(state).map(({ pathId }) => pathId), [b]);
+  assert.equal(unguardedRoads(state)[0].walled, false);
+  // A fire trap damages the enemies on the road: it counts as defence.
+  assert.ok(place(state, 'fireTrap', pointOnPath(path, path.length - 260)));
+  assert.deepEqual(unguardedRoads(state), []);
 });
