@@ -8,6 +8,7 @@ import { milestoneDelta } from './sim/milestonedelta.js';
 import { CONFIG, GAME } from './config.js';
 import { harmless, crashText } from './crash.js';
 import { t, LANG, low, fill } from './i18n.js';
+import { mapName, titleModel, campaignCards } from './menumodel.js';
 import { THEME } from './theme.js';
 import { createState, step, isOver } from './sim/state.js';
 import { offeredDepth } from './techview.js';
@@ -60,11 +61,11 @@ import { trialStep, trialSteps, trialStart, trialStepJob, trialResult, trialBett
 import { foesUnder } from './signfit.js';
 import { TERRAIN, getMap, gateSpot, gatesOf, exitRoute, routeLen, routeBox, entriesOf, entrySpot } from './sim/map.js';
 import { gateSigns, gateName, entryName, signRoutes, signHalfW } from './gatesign.js';
-import { normalizeBest, enterResult, recordText, recordOf, pointsOf } from './records.js';
+import { normalizeBest, enterResult, recordOf, pointsOf } from './records.js';
 import { scoreOf } from './sim/score.js';
 import { scoreFactor } from './sim/modifiers.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
-import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterVictory, isGuided, menuDifficulty, nextDifficulty, menuStars, levelChange, starsOf, marksOf, goalModel, endlessGoal, livesForStar, livesStarNotice, livesToSpare, openStars } from './campaign.js';
+import { campaignOrder, normalizeStars, nextMap, mapAfter, enterVictory, isGuided, menuDifficulty, nextDifficulty, levelChange, goalModel, endlessGoal, livesForStar, livesStarNotice, livesToSpare, openStars } from './campaign.js';
 import { breachReport, frontBreak, coverageHint, forecastAmmoCause, armorWord, stormLine } from './sim/breach.js';
 import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, buildLimit, crossbowRoom } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
@@ -544,40 +545,6 @@ function showcaseFrame(t) {
   return showcase;
 }
 
-/** Map names for the campaign cards: who unlocks whom. */
-function mapName(id) { return CONFIG.maps[id]?.name ?? id; }
-
-/** Result word of a finished match for the main menu. */
-function lastResult() {
-  if (state.endless) return t('Endlos');
-  return state.phase === 'won' ? t('Sieg') : t('Niederlage');
-}
-
-function titleModel() {
-  const total = waveCount(state);
-  const l = level(menuDifficulty(meta));
-  const running = !isOver(state) && (state.wave > 0 || state.buildings.length > 1);
-  const wave = state.endless ? t('Welle {n}/∞', { n: state.wave }) : state.wave > 0 ? t('Welle {n}/{total}', { n: state.wave, total }) : t('vor Welle 1');
-  // QA 07.12.: one „next map“ everywhere – the newest open front (as the Sieg-Fahrt), on every level.
-  const next = nextMap(meta.stars, meta.best, l.id, meta.lastMap, true);
-  return {
-    cont: running ? `${mapName(state.mapId)} · ${wave} · ${level(state.difficulty).name}` : null,
-    contMap: running ? state.mapId : null, // ART H2.5: the plan of the running map in „Weiterspielen“
-    stageMap: running ? state.mapId : next, // ART H2.5: the menu shows the picture of this map's chapter
-    // QA 2026-11-30: a finished match waits behind this button, never as a window over the menu.
-    // POLISH 4: one short line – the difficulty only when it differs from the one of the main button.
-    last: isOver(state) ? `${lastResult()} · ${mapName(state.mapId)} · ${wave}${state.difficulty !== l.id ? ` · ${level(state.difficulty).name}` : ''}` : null,
-    next: { id: next, name: mapName(next) },
-    again: state.phase === 'lost' && next === state.mapId, // QA 2026-12-03: after a defeat the same map is no „next map“
-    first: !Object.keys(meta.stars ?? {}).length, // Erstspieler-Pass: „Spielen“ until the first victory – there is no „next“ map yet
-    difficulty: l.id,
-    diffName: l.name,
-    // Erstspieler-Pass 2026-12-03: a newcomer sees one button („Spielen“) – no campaign yet.
-    fresh: meta.tutorial !== 'done' && !Object.keys(meta.stars ?? {}).length && !Object.keys(meta.best ?? {}).length,
-    stars: menuStars(meta.stars, l.id), // QA 2026-12-04: a first victory on Leicht shows its stars („· Leicht“)
-  };
-}
-
 const ui = createUI(document.getElementById('ui'), {
   onSpeed(s) { speed = s; ui.setSpeed(speed); },
   // QA-Spaß 07.12.: „Rest 3×“ – the fastest tempo for the rest of this wave; the wave end gives back the tempo from before.
@@ -591,19 +558,7 @@ const ui = createUI(document.getElementById('ui'), {
   // SLC-022 Feldzug-Karte (probe): the deliveries before a start and the one a start takes without a pick.
   supplyOffers: (mapId) => supplyOffers(meta.stars, mapId).map((o) => ({ ...o, map: mapName(o.from), what: deliveryWhat(o), name: deliveryName(o), plan: deliveryPlan(o), worth: worthText(o) })),
   defaultSupply: (mapId) => defaultSupply(supplyOffers(meta.stars, mapId), meta.lastMap)?.from ?? null,
-  maps: () => campaignOrder().map((id, i, order) => ({
-    id, name: CONFIG.maps[id].name, blurb: CONFIG.maps[id].blurb,
-    unlocked: isMapUnlocked(meta.stars, meta.best, id),
-    lockedBy: i > 0 ? mapName(order[i - 1]) : '',
-    stars: Object.fromEntries(CONFIG.difficulty.order.map((d) => [d, starsOf(meta.stars, id, d)])),
-    marks: Object.fromEntries(CONFIG.difficulty.order.map((d) => [d, marksOf(meta.stars, id, d)])),
-    challenge: challengeText(mapChallenge(id)),
-    waves: waveCount({ rules: 'campaign', mapId: id }), // SLC-003: what a victory brings (ui.js scorePreview)
-    lives: Object.fromEntries(CONFIG.difficulty.order.map((d) => [d, livesForStar(level(d).lives)])),
-    // UX-Pass U11: no record line before the first match (null = empty line).
-    records: Object.fromEntries(CONFIG.difficulty.order.map((d) => { const r = recordOf(meta.best, id, d); return [d, r ? recordText(r) : null]; })),
-    points: Object.fromEntries(CONFIG.difficulty.order.map((d) => [d, pointsOf(recordOf(meta.best, id, d))])), // SLC-003.2: best points
-  })),
+  maps: () => campaignCards(meta),
   suggestMap: (difficulty) => nextMap(meta.stars, meta.best, difficulty, meta.lastMap, true),
   difficulties: () => CONFIG.difficulty.order.map((d) => level(d)),
   currentDifficulty: () => menuDifficulty(meta),
@@ -611,7 +566,7 @@ const ui = createUI(document.getElementById('ui'), {
   // ART H2.3 „Gleis wächst“: the tracks the campaign has shown per difficulty (null = never opened, nothing grows).
   campTracks: (d) => meta.campTracks?.[d] ?? null,
   onCampTracks(d, keys) { meta.campTracks = { ...(meta.campTracks ?? {}), [d]: keys }; saver.saveMeta(meta); },
-  titleModel,
+  titleModel: () => titleModel(state, meta),
   onContinue: () => closeTitle(),
   onLastMatch() {
     closeTitle();

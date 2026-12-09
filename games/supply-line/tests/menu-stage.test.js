@@ -27,7 +27,7 @@ test('the stage follows the chapter of the map (maps outside the campaign: chapt
   assert.match(ui, /const src = CONFIG\.campaign\.chapters\[k < 0 \? 0 : k\]\?\.menu \?\? null;/);
   assert.match(ui, /setStage\(m\.stageMap\);/);
   assert.doesNotMatch(ui, /chapter-\d-[a-z-]+\.png/, 'the menu never loads the big PNG');
-  const main = read('src/main.js');
+  const main = read('src/main.js') + read('src/menumodel.js'); // Code-Umbau Scheibe 5
   assert.match(main, /stageMap: running \? state\.mapId : next,/);
   assert.match(main, /if \(ui\.titleStageReady\(\)\) \{ ui\.tickTitle\(t0 \/ 1000\); return; \}/);
 });

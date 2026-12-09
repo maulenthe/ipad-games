@@ -34,7 +34,7 @@ test('guided changes no value of the match: same gold, lives and enemies as Norm
 });
 
 test('main.js: the guided match holds the countdown and turns the build advice on', () => {
-  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/menumodel.js', import.meta.url), 'utf8') /* Code-Umbau Scheibe 5 */;
   assert.match(main, /ui\.stagePending\(\) \|\| \(CONFIG\.tutorial\.guided\.hold && isGuided\(meta\.stars, state\)\)/);
   assert.match(main, /showsAdvice\(level\(state\.difficulty\)\.id\) \|\| \(CONFIG\.tutorial\.guided\.advice && isGuided\(meta\.stars, state\)\)/);
   assert.match(main, /fresh: meta\.tutorial !== 'done'/);
@@ -56,7 +56,7 @@ test('a new enemy names no counter while tower upgrades are locked (wave 4: „K
   const { enemyAdvise } = await import('../src/hints.js');
   assert.equal(enemyAdvise(false, true, null), true);
   assert.equal(enemyAdvise(false, true, null, true), false, 'upgrades locked: traits only');
-  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/menumodel.js', import.meta.url), 'utf8') /* Code-Umbau Scheibe 5 */;
   assert.match(main, /enemyAdvise\(tutorialActive\(\), forecastLoss\(state\), duelAdvice\(\), !!learnBlock\(state, 'upgrade'\), dry\)/);
 });
 
@@ -147,7 +147,7 @@ test('the one button of a newcomer names the level: „Kohlental · Leicht · mi
 });
 
 test('main.js: menu, campaign and the „Weiter“ button use the menu level', () => {
-  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/menumodel.js', import.meta.url), 'utf8') /* Code-Umbau Scheibe 5 */;
   assert.match(main, /meta\.diffChosen \?\?= Object\.keys\(meta\.stars\)\.length > 0/, 'players with a victory notice no change');
   assert.match(main, /currentDifficulty: \(\) => menuDifficulty\(meta\)/);
   assert.match(main, /meta\.diffChosen = true/);

@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.280.1 – 2026-12-09 · Aufgeräumt: Hauptmenü und Kampagnen-Karten
+- **Für dich ändert sich nichts.** Was das Hauptmenü und das Kampagnen-Fenster zeigen, rechnet jetzt eine eigene Datei mit eigenem Test. Das Spiel bleibt gleich; der Code ist leichter zu ändern.
+
 ## v0.280.0 – 2026-12-09 · Weiche: Die neuen Turmplätze bleiben sichtbar (Rostfluss)
 - **Nach der Leitstelle findest du das neue Land wieder:** Wählst du am HQ (oder am Depot) den Weg mit mehr Netz, bleiben die neuen Turmplätze als Messing-Punkte mit einem leisen Ring auf der Karte – bis dort ein Gebäude steht, höchstens 3 Wellen lang.
 - **Ein Tipp führt hin:** Unter der Wellen-Leiste steht „7 neue Turmplätze ›“. Ein Tipp schwenkt die Karte zu den Plätzen. So führt die Wahl direkt zum nächsten Bau, auch wenn du erst nach der nächsten Welle baust.
