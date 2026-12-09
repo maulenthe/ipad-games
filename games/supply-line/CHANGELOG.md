@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.274.1 – 2026-12-09 · Aufgeräumt: die Gegner-Figuren
+- Nichts Neues zum Sehen: Die Zeichnung der Gegner (Läufer, Käfer, Flieger, Bosse) hat jetzt eine eigene Datei. Sie sehen aus und bewegen sich wie vorher.
+
 ## v0.274.0 – 2026-12-09 · Probe: HQ mit Weiche (Rostfluss)
 - **Neu auf Rostfluss: Beim ersten HQ-Ausbau wählst du einen Weg.** Beide Wege kosten gleich viel (80, 140 und 320 Gold) und haben drei Stufen.
   - **⇄ Leitstelle:** Das Netz wächst weiter und schneller (Radius 5 → 6 → 7, Durchsatz 10 → 16 → 22). Du erreichst mehr Land ohne neues Depot.
