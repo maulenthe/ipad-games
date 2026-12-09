@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.53.2 · 2026-12-09 · Aufgeräumt unter der Haube
+
+- Für dich ändert sich nichts: Alle Fenster sehen gleich aus und rechnen gleich. Der Code der Fenster steht jetzt in vier kleinen Dateien statt in einer großen. So kommen neue Ansichten schneller und mit weniger Fehlern ins Spiel.
+
 ## v0.53.1 · 2026-12-09 · Vom Rand über den Atlantik
 
 - Transatlantik: Du ziehst in der Europa-Ansicht eine Route von London an den Bildrand? Dann zeigt die Karte von selbst den ganzen Atlantik. Die Linie hängt weiter an deinem Finger, und New York liegt jetzt in Reichweite. Du musst nicht mehr loslassen und erst auf „Atlantik“ tippen.

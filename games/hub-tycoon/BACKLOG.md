@@ -8,9 +8,10 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Ri
 - **v0.53.1 Rand-Wechsel** (QA 09.12.): Zieht man im Transatlantik eine Route an den Bildrand (`camera.lensEdgePx` 44), ruft `onDragMove` `fitToCities()` auf (`nearEdge` in `engine/camera.js`).
 - **v0.53.0 Europa-Lupe** (QA 08.12.): `onLens`/`europeCities`/`americaOnScreen` in `main.js` (reine Kamera, kein State), `ui.setLens` + `.lens-button` unten rechts, nur im Transatlantik. Leiste: `.res-label` „Wert“/„Kasse“.
 - **v0.52.1 Netzkosten halbiert:** `economy.networkSlotStep` 1.000 → 500 (Balance 09.12.). `playMinutes` liefert `profitByDay`. Rundungs-Test erlaubt für die Netz-Stufe 500 €.
-- **v0.52.0:** Bonus-Restzeit in der Leiste, `rivalChoice` (Mitgehen/Bleiben) im Preis-Fenster, `networkFeeRise` in der Zieh-Vorschau. v0.46–v0.51 siehe CHANGELOG. Kein neuer Spielstand seit v0.51.0.
+- **v0.52.0:** Bonus-Restzeit, `rivalChoice`, `networkFeeRise`. v0.46–v0.51 siehe CHANGELOG. Kein neuer Spielstand seit v0.51.0.
 - **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat. Umbenennen nur mit Migration.
-- **Nächster Auftrag:** `panels.js` teilen (827 Zeilen, CEO 08.12.), dann Ziel-Symbole in Anthrazit (Art 06.12.).
+- **v0.53.2 Panels geteilt:** `panels.js` (Route, Flughafen, Flotte), `report-panels.js` (Bilanzen, Finanzen, Kapitel-Ende), `price-panel.js` (Preis, Konkurrenz), `panel-kit.js` (row, exactPrice, routeName, planePreview, signed). Neue Ansicht = neue Datei.
+- **Nächster Auftrag:** Ziel-Symbole in Anthrazit (Art 06.12.), dann Kauf/Leasing „Bringt pro Woche“ mit bester Route (QA 05.12.).
 - **Offen:** Passive Airline sammelt in 60 Min. etwa 3 Mio. € Wert. Prognose kennt volle Terminals nicht. Kauf/Leasing „Bringt pro Woche“ ohne Route (QA 05.12.).
 
 ## Jetzt
