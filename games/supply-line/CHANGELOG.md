@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.293.1 – 2026-12-09 · Polarnacht: Jede Ausbau-Karte rechnet gegen den Dampfkoloss
+- **Probe „Meisterstufe im Finale“:** Auf der Polarnacht zeigt jetzt jede Ausbau-Karte eines Turms, was sie gegen den gepanzerten Dampfkoloss bringt – nicht erst die teure Stufe 3. Beispiel Armbrust: „Durchschlag“ (60 Gold) hebt den Treffer von 5,5 auf 14. Das ist der größte Schritt, und du siehst ihn jetzt schon ab Welle 1. „Kadenz“ sagt grau: „bleibt gleich“.
+
 ## v0.293.0 – 2026-12-09 · Das Gebirge hat Relief (ART U)
 - **Berge statt Kringel:** In Kapitel II liegen keine 40 kleinen Höhenringe mehr über der Karte. Jede Gebirgskarte hat jetzt 2–3 große Kuppen, jede Küstenkarte 1–2 sanfte Hügel – mit geschlossenen Ringen und Licht von oben links. Die Kuppen liegen nie auf dem Weg, am Wasser oder am Hang. Im Tagebau (Ausgeschöpft) bleiben die Stufen das Relief.
 - **Der Hang am Bergpass fällt sichtbar ab:** Statt Zäunen und Pfeilen zeigen kurze Bergstriche, wohin es bergab geht. Oben an der Hochebene sind sie hell und lang, unten im Tal kurz und blass. Eine helle Linie zeigt die Oberkante, drei Lawinenzäune stehen direkt darunter.

@@ -213,8 +213,9 @@ export function createInfoModel(host) {
       // QA 2026-12-03: the warning box follows the forecast of the next wave like the build hint (balanceLevel).
       const f = nextForecast();
       if (chain && f) chain.next = f.ok ? 'ok' : 'short';
-      // QA-Spaß 09.12. (Probe Meisterstufe, „die Wahl ist ein Quiz“): the tier-3 card counts against the armoured boss.
-      const boss = next.tier === U.maxTier ? bossLine(bossHit(state, b.type, ups, i)) : null;
+      // QA-Spaß 09.12. (Probe Meisterstufe, „die Wahl ist ein Quiz“): the cards count against the armoured boss – every tier
+      // where the match offers tier 3 (QA-Spaß 09.12., 6/10: Durchschlag II is the biggest step, 5,5 → 14, and showed nothing).
+      const boss = top === U.maxTier || next.tier === U.maxTier ? bossLine(bossHit(state, b.type, ups, i)) : null;
       // SLC-017: the Meisterstück card always names its price in ammo (the trade-off), also in the short view.
       return { name: p.name, level, cap, nodes, next: { name: next.name, cost: next.cost, desc: next.desc, effect: next.effect }, lock, delta, chain, state: st, boss,
         note: note || warn || (next.master ? next.desc : '') };
