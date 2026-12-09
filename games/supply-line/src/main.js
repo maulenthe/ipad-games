@@ -66,6 +66,7 @@ import { scoreOf } from './sim/score.js';
 import { scoreFactor } from './sim/modifiers.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
 import { campaignOrder, normalizeStars, nextMap, mapAfter, enterVictory, isGuided, menuDifficulty, nextDifficulty, levelChange, goalModel, endlessGoal, livesForStar, livesStarNotice, livesToSpare, openStars } from './campaign.js';
+import { arsenalFill } from './sim/logistics.js';
 import { breachReport, frontBreak, coverageHint, forecastAmmoCause, armorWord, stormLine, broodLine, broodAct } from './sim/breach.js';
 import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, buildLimit, crossbowRoom } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
@@ -2539,7 +2540,12 @@ function updateUI() {
     const news = ui.waitingTitle(); // QA 2026-12-01: the first tap shows the waiting card
     if (tutorialActive() && waveLocked(meta.tutorial, state.phase)) ui.setWave(call, lockText(meta.tutorial).sub, true, false);
     else if (news) ui.setWave(news, t('Zuerst lesen ›'), true, true);
-    else ui.setWave(call, t('+{gold} Gold · {when}', { gold: fmt(bonus), when }), true, !state.hold && state.countdown < 10, null, callCost(nextForecast()));
+    else {
+      // CEO 09.12. (Spaß-Tor „Depot mit Weiche“): an Arsenal that is not full yet says so before the early call.
+      const ars = arsenalFill(state);
+      const fill = ars && ars.have < ars.cap ? ` · ${t('Arsenal {have}/{cap}', { have: fmt(ars.have), cap: fmt(ars.cap) })}` : '';
+      ui.setWave(call, `${t('+{gold} Gold', { gold: fmt(bonus) })}${fill} · ${when}`, true, !state.hold && state.countdown < 10, null, callCost(nextForecast()));
+    }
     const piers = getMap(state.mapId).piers;
     noteFire();
     ui.setPreview(t('Welle {n}', { n: state.wave + 1 }), freshMarked(wavePreview(state.wave + 1, piers ? piers.length : 1, state)), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), advise() ? coverView() : plainCover(coverView()), countChange(state.wave + 1, state), withJump(supplyPreview(state)), steerPreview(state));

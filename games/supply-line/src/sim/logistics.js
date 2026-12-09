@@ -164,6 +164,22 @@ export function depotGoods(state, b) {
 }
 const NONE = [];
 
+/**
+ * Arsenal am Rufknopf (CEO 09.12., Spaß-Tor „Depot mit Weiche“: „wer früh ruft, hat im Arsenal 0–2 von 96 Granaten,
+ * und nichts sagt es“): the stock of all depots on the Arsenal way (branch 1) for the ammo of their towers.
+ * { have, cap } or null without such a depot.
+ */
+export function arsenalFill(state) {
+  let have = 0;
+  let cap = 0;
+  for (const b of state.buildings) {
+    if (b.type !== 'depot' || b.branch !== 1 || !b.storeOn) continue;
+    const c = depotCap(b);
+    for (const g of depotGoods(state, b)) { cap += c; have += Math.min(c, b.store?.[g] ?? 0); }
+  }
+  return cap > 0 ? { have: Math.floor(have), cap } : null;
+}
+
 /** The depot with the emptiest store for good g that building b can reach, or null. */
 function storeFor(state, net, b, g) {
   let best = null;

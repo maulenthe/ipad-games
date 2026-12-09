@@ -21,14 +21,14 @@ test('research points read RP in the top bar, the research button and the end wi
 
 test('the wave button speaks English in every phase', () => {
   const texts = [
-    t('Welle {n} rufen', { n: 2 }), t('+{gold} Gold · {when}', { gold: 34, when: t('wartet auf dich') }),
+    t('Welle {n} rufen', { n: 2 }), `${t('+{gold} Gold', { gold: 34 })} · ${t('Arsenal {have}/{cap}', { have: 3, cap: 48 })} · ${t('wartet auf dich')}`,
     t('sonst in {time}', { time: '0:20' }), t('Zuerst lesen ›'), t('{n} Gegner übrig', { n: 12 }),
     t('Vordersten zeigen ›'), t('Sie kommen gleich'), t('Endlos bis Welle {n}', { n: 30 }), t('Sieg'), t('Niederlage'),
     t('Statistik zeigen'), t('Welle {n}', { n: 2 }), t('Überspringen'),
   ];
   for (const s of texts) assert.doesNotMatch(s, GERMAN, s);
   assert.equal(texts[0], 'Call wave 2');
-  assert.equal(texts[1], '+34 gold · waits for you');
+  assert.equal(texts[1], '+34 gold · Arsenal 3/48 · waits for you');
   const main = src('main.js');
   assert.doesNotMatch(main, /`Welle \$\{state\.wave \+ 1\} rufen`|'wartet auf dich'[^)]|`\$\{p\.left\} Gegner übrig`/);
   assert.ok(src('ui.js').includes("t('Überspringen')"));

@@ -12,7 +12,7 @@ import { longer } from './latewaves.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.281.2',
+  version: '0.282.0',
 };
 
 export const CONFIG = {
@@ -669,7 +669,7 @@ export const CONFIG = {
         ] },
         { name: 'Arsenal', icon: '▦', desc: 'Großes Lager für die Türme hier. Das Netz bleibt klein.', tiers: [
           { radius: 3, throughput: 5, store: 48, cost: 50, tech: 'depot2' },
-          { radius: 3, throughput: 6, store: 96, cost: 90, tech: 'depot2' },
+          { radius: 3, throughput: 6, store: 64, cost: 90, tech: 'depot2' }, // CEO 09.12.: 96 filled too slowly for an early call
         ] },
       ],
       hint: 'Erweitert das Netz um 3 Felder',

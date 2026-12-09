@@ -52,6 +52,9 @@ try {
   await page.waitForTimeout(1500);
   console.log('after', await page.evaluate((id) => { const b = window.__game.state.buildings.find((x) => x.id === id); return `level ${b.level} branch ${b.branch}`; }, id),
     await page.evaluate(() => document.querySelector('.info .path-head')?.textContent));
+  // CEO 09.12.: the call button counts the Arsenal stock („+40 Gold · Arsenal 3/48 · sonst in 0:58“)
+  const wave = await page.evaluate(() => { const b = document.querySelector('.wave-btn'); const r = b.getBoundingClientRect(); const sub = b.querySelector('span'); return `${b.textContent} | ${Math.round(r.width)} px, sub ${sub.scrollWidth}/${sub.clientWidth}`; });
+  console.log('wave', wave);
   await page.screenshot({ path: `${prefix}-arsenal.png` });
   console.log(errors.length ? `errors: ${errors.join(' | ')}` : 'no console errors');
 } finally {

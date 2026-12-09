@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.282.0 – 2026-12-09 · Arsenal am Rufknopf (Rostfluss)
+- **Du siehst, wie voll dein Arsenal ist:** Hast du ein Depot auf den Weg „Arsenal“ gebracht und es ist noch nicht voll, steht unter „Welle rufen“ zum Beispiel „+60 Gold · Arsenal 12/48“. So entscheidest du selbst: früh rufen und Gold holen – oder warten, bis das Lager voll ist.
+- **Arsenal Stufe III füllt sich schneller:** Das Lager fasst jetzt 64 statt 96 je Munition. Es wird in einer normalen Bauphase voll.
+
 ## v0.281.2 – 2026-12-09 · Fix: Prognose und Niederlage nennen den Boss, der zu spät fällt
 - **Die richtige Ursache:** Fällt ein Dampfkoloss (oder der Leviathan) erst nah am Tor, laufen seine Schwärme durch. Bisher sagten Prognose und Endfenster dann „Mörser leer“ oder „zu wenig Bolzen“ – obwohl der Nachschub gleich war wie bei einem Sieg. Jetzt steht dort „✗ Dampfkoloss fällt zu spät · −9 ♥“ und in der Vorschau „Dampfkoloss fällt zu spät: 12 Schwärme laufen durch“.
 - **Der Schritt dazu:** „Schwere Treffer holen ihn früher vom Weg: „Großkaliber“, „Scharfschütze“.“ Ohne Meisterstufe nennt das Spiel „Splitter“ und „Durchschlag“.
