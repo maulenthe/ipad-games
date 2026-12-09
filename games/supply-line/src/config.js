@@ -12,7 +12,7 @@ import { longer } from './latewaves.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.266.2',
+  version: '0.267.0',
 };
 
 export const CONFIG = {
@@ -64,6 +64,17 @@ export const CONFIG = {
       dust: { at: 0.4, life: 0.45, puffs: 8, r: 0.1, fly: 0.45, alpha: 0.3, dustLast: 3, dustGap: 0.3 },
       link: { at: 0.45, speed: 8, max: 0.4, dot: 0.12, px: 2, fade: 0.3 },
       detail: { at: 0.85, path: 6 } }, // path: tiles a new tower looks for the nearest path tile to swing to
+    // ART R1 „Die Welle ist gehalten“ (Art 08.12., src/heldfx.js; real s after the last enemy is gone, also at 3×):
+    // light dots (Ø 2 × r tiles, at least minPx screen px; the link lights behind them `px` wide) from the HQ over every link at `speed` tiles/s, all arrived `run` s after `at`; each
+    // reached piece rings once (`life` s, ring r + `pad` tiles, `px` screen px). Flag from `low` to full height at
+    // `at` in `rise` s, waves `flutter`× faster until `total`; sinks in `sink` s when a wave starts. Coins: k =
+    // min(max, ⌈gold / per⌉) from the HQ to the gold counter, start at `at`, `fly` s each, `gap` s apart, `arc` px over
+    // the straight line, `px` wide; the counter counts in `count` s, „+N“ stays `plus` s. Report and chip after `total`.
+    held: { total: 1.6, minZoom: 0.6, count: 0.6, plus: 1.2,
+      dots: { at: 0.2, speed: 10, run: 1.0, r: 0.06, minPx: 3, px: 2, lineA: 0.7, fade: 0.3 }, // line behind the dot (P1.4)
+      piece: { life: 0.25, pad: 0.1, px: 1.5, alpha: 0.7, alphaDay: 0.5 },
+      flag: { at: 0.6, rise: 0.4, low: 2 / 3, sink: 0.4, flutter: 2 },
+      coins: { at: 0.8, max: 6, per: 10, fly: 0.5, gap: 0.06, arc: 60, px: 10 } },
     depotFlare: 2, // ART I3: a carrier leaves or passes a depot – its lamp glow stays brighter this long (s)
     upgradeSeconds: 1.1, // SL-026: "Stufe II" rises after a tower upgrade (flash, sparks, lamp: fx.upgrade)
     endlessToastSeconds: 4.5, // QA 2026-12-03: the endless toast with the record to beat (no other toast meanwhile)

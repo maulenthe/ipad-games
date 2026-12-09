@@ -383,6 +383,9 @@ export const THEME = {
   lineWidth: 2, // world px (ART.md)
   radius: 6, // world px
 
+  // ART R1 „Die Welle ist gehalten“ (heldfx.js): light dots and the ring on every reached piece; coins in the HUD.
+  held: { dot: '#ffd36b', ring: '#ffd36b', coin: '#d4a24c', coinRim: '#8a6a2c', plus: '#7fbf9a' },
+
   // --- DOM-only tints (CSS custom properties) -----------------------------------
   css: {
     // Design system „Supply Line“ (Gesellschafter 08.12., docs/design/supply-line.md): 7 type steps, the 8 grid, 3 radii.
@@ -416,6 +419,7 @@ export const THEME = {
     'net-text': '#c9b3e6', 'net-line': '#8e6bb8', 'net-tint': 'rgba(142,107,184,0.18)', 'net-text-on': '#e2d1f2',
     'research-tint': 'rgba(127,209,196,0.18)',
     'gold-ring': '#b8862e',
+    'coin-rim': '#8a6a2c', // ART R1.4: the coins of a held wave (fill --brass, text „+N“ --good)
     'title-shade': 'rgba(12,15,13,0.92)', // main menu: dark side behind the buttons
     'title-shade-end': 'rgba(12,15,13,0)',
     'title-shade-mid': 'rgba(12,15,13,0.80)', // ART H2.5: the gradient over the chapter picture (0.92 → 0.80 → 0 at 58 %)

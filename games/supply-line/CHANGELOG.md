@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.267.0 – 2026-12-09 · Die Welle ist gehalten
+- **Jede gehaltene Welle hat jetzt einen Moment auf der Karte.** Ist der letzte Gegner weg, läuft Licht vom HQ durch dein ganzes Netz: über jede Verbindung zu den Depots und weiter zu jedem Gebäude. Jedes Gebäude leuchtet kurz auf, wenn das Licht es erreicht.
+- **Die Flagge am HQ:** Während einer Welle hängt sie tiefer. Ist die Welle gehalten, steigt sie wieder ganz nach oben und weht kurz schneller.
+- **Das Gold kommt sichtbar an:** Der Lohn der Welle fliegt als Münzen vom HQ in deinen Gold-Zähler. Der Zähler zählt hoch, darunter steht kurz „+N“.
+- Der Wellenbericht erscheint erst danach (nach 1,6 Sekunden). Rufst du die nächste Welle früher, kommt er sofort.
+
 ## v0.266.2 – 2026-12-09 · Kein Absturz mehr bei vollem Grafikspeicher
 - **Fehler behoben: „Etwas ist schiefgelaufen“ auf dem iPad** (gemeldet auf Eisgang, Welle 7). Wahrscheinliche Ursache: Safari gibt den Speicher alter Kartenbilder spät frei. Nach vielen Bauten und Zoom-Wechseln war kein Platz für ein neues Kartenbild mehr, und das Spiel brach ab.
 - Das Spiel gibt alte Kartenbilder jetzt sofort frei. Ist der Speicher trotzdem voll, zeichnet es die Karte für einen Moment etwas weniger scharf und spielt weiter.

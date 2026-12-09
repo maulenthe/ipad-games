@@ -131,6 +131,8 @@ let skipBody = false; // ART I1: the next roundBox (old body of a raw site) is s
 let chainMap = null; // ART I2: map id whose chains count (set per frame in draw())
 let nodeNow = ICON_NODE; // ART I3: look of the ring node being drawn (set by drawBuildings)
 let snowEdge = null; // ART B3.3: winter snow edge on buildings (set only while the map's buildings are drawn)
+// ART R1.3: the HQ flag – lift 0..1 of the free pole (⅔ in a wave) and its wave phase (main.js, heldfx.flagPose).
+let hqFlag = null;
 
 /** Socket outline: a circle (sides 0) or a regular polygon with a corner at 3 o'clock (ART D3: 6 = tower E). */
 function socketPath(ctx, cx, cy, r, sides) {
@@ -409,16 +411,17 @@ function drawShape(ctx, type, x, y, s, b, time, aim) {
       gear(ctx, cx, y + s * 0.62, s * 0.17, 10, THEME.brass, time * 0.25);
       ctx.fillStyle = THEME.brassDark;
       ctx.beginPath(); ctx.arc(cx, y + s * 0.62, s * 0.06, 0, TAU); ctx.fill();
-      // flag on the right roof edge, waving slowly
+      // flag on the right roof edge, waving slowly; ART R1.3: it hangs at ⅔ in a wave and rises when the wave is held
       const px = x + s * 0.88;
       ctx.fillStyle = THEME.steelLight;
       ctx.fillRect(px, y - s * 0.08, s * 0.02, s * 0.46);
-      const wave = Math.sin(time * 2.2) * s * 0.025;
+      const wave = Math.sin((b && hqFlag ? hqFlag.flagPhase : time) * 2.2) * s * 0.025;
+      const fy = y - s * 0.08 + (b && hqFlag ? (1 - hqFlag.flag) * s * 0.3 : 0); // the flag is 0.14 high on a 0.46 pole
       ctx.fillStyle = THEME.gold;
       ctx.beginPath();
-      ctx.moveTo(px + s * 0.02, y - s * 0.08);
-      ctx.quadraticCurveTo(px + s * 0.1, y - s * 0.06 + wave, px + s * 0.18, y - s * 0.02 + wave);
-      ctx.quadraticCurveTo(px + s * 0.1, y + s * 0.02 + wave, px + s * 0.02, y + s * 0.06);
+      ctx.moveTo(px + s * 0.02, fy);
+      ctx.quadraticCurveTo(px + s * 0.1, fy + s * 0.02 + wave, px + s * 0.18, fy + s * 0.06 + wave);
+      ctx.quadraticCurveTo(px + s * 0.1, fy + s * 0.1 + wave, px + s * 0.02, fy + s * 0.14);
       ctx.closePath();
       ctx.fill();
       break;
@@ -3524,8 +3527,10 @@ export function createRenderer(canvas) {
     drawPierNames(map, view.signRoutes, T, cam);
     drawStormMarks(state, map, T, now);
     snowEdge = biomeOf(map.biome).snowEdge ?? null;
+    hqFlag = view.flag != null ? view : null;
     drawBuildings(state, view, T, time, now, dt);
     snowEdge = null;
+    hqFlag = null;
     towerKick = 0;
     const L = view.layers; // probe views of main.js, drawn in their ART layer (camera set): towers, carts, smoke, foes, marks
     probeLayer(L?.towers); // layer 7: Verbund brackets, veteran chevrons (on the towers, under carriers and enemies)

@@ -18,6 +18,7 @@ import { techNodeView, reqView } from './techview.js';
 import { titleButtons, titleLastLine } from './titleview.js';
 import { endStage } from './endstage.js';
 import { signShapes, shiftName } from './shiftview.js';
+import { coinPath } from './heldfx.js';
 import { t, LOCALE, low } from './i18n.js';
 import { modifierRows, activeModifiers, challengesAvailable } from './modifiers-ui.js';
 import { barMode, barTypes, freshTypes } from './buildbar.js';
@@ -3105,7 +3106,35 @@ export function createUI(root, handlers) {
     );
   }
 
+  /**
+   * ART R1.4 „Gold kommt an“: k coins fly in an arc from (x, y) (screen px, the HQ) into the gold counter, 60 ms apart;
+   * „+gold“ in patina stands next to the counter from the first landing. Web Animations, gone after the flight.
+   */
+  function flyCoins(x, y, k, gold) {
+    const target = resources.querySelector('.res.gold b');
+    if (!target || !k) return;
+    const C = CONFIG.anim.held.coins;
+    const r = target.getBoundingClientRect();
+    const half = C.px / 2;
+    const pts = coinPath(x, y, r.left + r.width / 2, r.top + r.height / 2, C.arc, 8);
+    const frames = pts.map((p) => ({ transform: `translate(${p.x - half}px, ${p.y - half}px)` }));
+    for (let i = 0; i < k; i++) {
+      const coin = el('span', { class: 'coin', 'aria-hidden': 'true' });
+      document.body.append(coin);
+      const a = coin.animate(frames, { duration: C.fly * 1000, delay: i * C.gap * 1000, easing: 'ease-in', fill: 'both' });
+      a.onfinish = () => coin.remove();
+    }
+    const plus = el('span', { class: 'coin-plus', 'aria-hidden': 'true' }, `+${fmt(gold)}`);
+    plus.style.left = `${r.left}px`; // under the number: beside it stands the ♥ chip
+    plus.style.top = `${r.bottom}px`;
+    document.body.append(plus);
+    const p = plus.animate([{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }],
+      { duration: CONFIG.anim.held.plus * 1000, delay: C.fly * 1000, fill: 'both' });
+    p.onfinish = () => plus.remove();
+  }
+
   return {
+    flyCoins,
     showToast,
     replaceToast,
     dropToasts,
