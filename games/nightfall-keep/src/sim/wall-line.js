@@ -3,7 +3,7 @@ import { CONFIG } from '../config.js';
 import { inspectSite } from './placement.js';
 import { buildCostOf } from './rules.js';
 import { buildPaths, pointOnPath } from './map.js';
-import { terrainOf } from './terrain.js';
+import { buildRadius, farReason, terrainOf } from './terrain.js';
 import { distToSegment } from './detour.js';
 
 function cross(a, b) { return a.x * b.y - a.y * b.x; }
@@ -80,8 +80,8 @@ function snapToWallEnd(state, p) {
 /** Why a ring wall cannot stand here, or null. */
 function ringReason(state, start, end) {
   if (state.phase !== 'day') return 'Baue am Tag.';
-  const radius = terrainOf(state).buildRadius;
-  if (Math.hypot(start.x, start.y) > radius || Math.hypot(end.x, end.y) > radius) return 'Baue näher am Dorf.';
+  const radius = buildRadius(state);
+  if (Math.hypot(start.x, start.y) > radius || Math.hypot(end.x, end.y) > radius) return farReason(state);
   const block = CONFIG.walls.buildingBlock;
   if (state.slots.some(s => s.building && s.kind !== 'wall' && distToSegment(start.x, start.y, end.x, end.y, s.x, s.y) < block)) {
     return 'Ein Gebäude steht im Weg.';

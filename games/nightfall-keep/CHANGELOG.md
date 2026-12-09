@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.72.0 · 2026-12-09 · Die Burg wächst, das Dorf wächst mit
+
+- Jede Stufe des Bergfrieds macht jetzt auch dein **Baugebiet größer**: Steinturm +40, Steinburg +85, Festung +140. So hast du in der langen Belagerung Platz für neue Häuser, mehr Türme und einen **zweiten Mauerring** weiter draußen.
+- Der Weg dahin: Baue einen Steinmetz an die Felsen (Steinturm) und wähle dort „Burgbau“ (Steinburg, Festung).
+- Ab Nacht 3 steht das Ziel oben im Bild: „Burg 1/3: Burgbau am Steinmetz → Baugebiet +45“.
+- Wächst der Bergfried, sagt eine Meldung, um wie viel das Baugebiet wächst. Tippe auf den Bergfried: Dort steht der Radius jetzt und mit der nächsten Stufe.
+- Baust du zu weit draußen, sagt das Spiel, wie du das Baugebiet vergrößerst.
+- Behoben: Die Zeile „Belagerung · +x % Gegner“ war nur zu sehen, wenn zugleich eine Warnung oben stand.
+
 ## v0.71.0 · 2026-12-09 · Ein neuer Weg in der Belagerung
 
 - Auf Weidenfurt, Nebelmoor, Frostmark, Rabenhöhe und Dornwald findet der Feind in der zweiten Hälfte einen **neuen Weg** zu deinem Dorf: Nordsteig, Schilfweg, Gletscherweg, Krähenpass und Hohlweg.

@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.71.0',
+  version: '0.72.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -593,7 +593,7 @@ export const CONFIG = {
         { cost: 30, hp: 135, wallHpFactor: 2.2 },
       ],
       keep: [
-        { name: 'Burgbau', cost: 45, hp: 105, castleHpFactor: 1.8, desc: 'Erhöht die LP der Burg.' },
+        { name: 'Burgbau', cost: 45, hp: 105, castleHpFactor: 1.8, desc: 'Erhöht die LP der Burg und vergrößert das Baugebiet.' },
         { cost: 70, hp: 135, castleHpFactor: 2.2 },
       ],
     },
@@ -601,6 +601,9 @@ export const CONFIG = {
 
   castle: {
     name: 'Burg', hp: 260,
+    // NK-091: each keep stage (Holzturm → Festung) widens the village ground: build radius + this, room for a second wall ring.
+    buildGrowth: [0, 40, 85, 140],
+    goalNight: 3, // from this night the HUD names the next keep stage as the build goal (first nights teach walls)
     // The keep has a small archer post of its own.
     range: 160, damage: 8, interval: 1.0, projectileSpeed: 520,
   },

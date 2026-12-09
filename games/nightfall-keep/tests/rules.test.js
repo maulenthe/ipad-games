@@ -6,7 +6,8 @@ import { createState, step, SAVE_VERSION } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 import { morningIncome, morningIncomeSources } from '../src/sim/day.js';
 import { buildCostOf, buildingDef, farmSupport, rebuildCostOf, upgradeOptions } from '../src/sim/rules.js';
-import { terrainBonus as terrainBonusOf } from '../src/sim/terrain.js';
+import { buildRadius, terrainBonus as terrainBonusOf, terrainOf } from '../src/sim/terrain.js';
+import { inspectSite } from '../src/sim/placement.js';
 import { compassOf, pointOnPath } from '../src/sim/map.js';
 import { missingPartner, pairDots, pairSpots, placementLinks, synergyBonus } from '../src/sim/synergies.js';
 import { councilForecast } from '../src/sim/council-forecast.js';
@@ -254,7 +255,43 @@ test('a ring wall: a wall without a road closes the way around, joins the wall e
   const other = village();
   const house = place(other, 'house', { x: -150, y: -150 });
   assert.equal(planWallLine(other, { x: house.x - 60, y: house.y }, { x: house.x + 60, y: house.y }).reason, 'Ein Gebäude steht im Weg.');
-  assert.equal(planWallLine(other, { x: -60, y: -2000 }, { x: -60, y: -1900 }).reason, 'Baue näher am Dorf.');
+  assert.match(planWallLine(other, { x: -60, y: -2000 }, { x: -60, y: -1900 }).reason, /^Baue näher am Dorf\./);
+});
+
+test('NK-091: each keep stage widens the village ground (room for a second ring)', () => {
+  const state = village();
+  const base = terrainOf(state).buildRadius;
+  const growth = CONFIG.castle.buildGrowth;
+  assert.equal(buildRadius(state), base);
+  // A meadow spot just outside the village: only the distance stops the house, and the reason names the way out.
+  // (`grown` has the mason already: the spot must be free ground there.)
+  const [rx, ry] = terrainOf(state).rocks[0];
+  const grown = village();
+  place(grown, 'mason', spot(grown, 'mason', { x: rx, y: ry }, 260));
+  let outside = null;
+  for (let a = 0; a < 72 && !outside; a++) {
+    const r = base + growth[1] / 2;
+    const at = { x: Math.cos(a / 72 * Math.PI * 2) * r, y: Math.sin(a / 72 * Math.PI * 2) * r };
+    if (/^Baue näher am Dorf/.test(inspectSite(state, 'house', at.x, at.y).reason ?? '') && inspectSite(grown, 'house', at.x, at.y).site) outside = at;
+  }
+  assert.ok(outside, 'Graupass has free meadow just outside the village');
+  assert.match(inspectSite(state, 'house', outside.x, outside.y).reason, /Burgbau am Steinmetz vergrößert das Baugebiet/);
+  // Stage 1: a mason at the rocks. The spot is now village ground.
+  const mason = place(state, 'mason', spot(state, 'mason', { x: rx, y: ry }, 260));
+  assert.ok(mason, 'a mason finds a site at the rocks');
+  assert.equal(buildRadius(state), base + growth[1]);
+  assert.ok(inspectSite(state, 'house', outside.x, outside.y).site, 'the house fits after the keep grew');
+  // Stages 2 and 3: Burgbau. A ruined mason gives the ground back until it is rebuilt.
+  upgrade(state, mason, 'keep');
+  upgrade(state, mason, 'keep');
+  assert.equal(buildRadius(state), base + growth[3]);
+  mason.building.ruined = true;
+  assert.equal(buildRadius(state), base);
+  mason.building.ruined = false;
+  // A ring wall may now run where the old village ended.
+  const r = base + growth[2];
+  assert.doesNotMatch(planWallLine(state, { x: -r, y: -60 }, { x: -r, y: 60 }).reason ?? '', /näher am Dorf/);
+  assert.match(planWallLine(state, { x: -r - 200, y: -60 }, { x: -r - 200, y: 60 }).reason, /^Baue näher am Dorf\.$/);
 });
 
 test('an archer tower shoots raiders in range; a shield dampens arrows; a hill adds range', () => {

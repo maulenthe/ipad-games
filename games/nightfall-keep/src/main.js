@@ -15,7 +15,7 @@ import { createUI, fmt } from './ui.js';
 import { applyCssTheme } from './theme.js';
 
 import { inspectSite } from './sim/placement.js';
-import { siteBonus, terrainOf } from './sim/terrain.js';
+import { buildRadius, siteBonus, terrainOf } from './sim/terrain.js';
 import { buildingEffect, planWallLine, suggestWallLine, wallEffect } from './sim/wall-line.js';
 import { pairDots, pairSpots, placementLinks } from './sim/synergies.js';
 import { buildingNight, lessonFor, nightLabel, registerResult } from './sim/campaign.js';
@@ -91,10 +91,15 @@ function dispatch(action) {
     ui.showToast(guide.text);
     return { ok: false };
   }
+  const radius = buildRadius(state);
   const result = applyAction(state, action);
   if (!result.ok && result.reason) ui.showToast(result.reason);
   if (result.ok) {
     progress(wanted);
+    // NK-091: a new keep stage widens the village ground; say so where the player looks.
+    const gain = Math.round(buildRadius(state) - radius);
+    if (gain > 0) ui.showToast('Der Bergfried wächst · Baugebiet +' + gain);
+    result.grown = gain > 0;
   }
   return result;
 }
@@ -268,9 +273,10 @@ const ui = createUI(document.getElementById('ui'), {
   onErrorContinue() { errorOpen = false; },
   onErrorReload() { errorOpen = false; setState(saver.load() ?? createState(undefined, 'normal', 'short')); },
   onUpgrade(slot, path) {
-    if (dispatch({ type: 'upgrade', slot, path }).ok) {
+    const result = dispatch({ type: 'upgrade', slot, path });
+    if (result.ok) {
       ui.openSlot(state, state.slots[slot]);
-      ui.showToast(`Stufe ${state.slots[slot].building.level} erreicht`);
+      if (!result.grown) ui.showToast(`Stufe ${state.slots[slot].building.level} erreicht`);
       save();
     }
   },
@@ -391,7 +397,7 @@ attachInput(canvas, {
     if (reach <= CONFIG.map.castle.radius && !guide) {
       selectSlot(null);
       ui.openKeep(state);
-    } else if (reach <= terrainOf(state).buildRadius && !ui.isSheetOpen() && (!guide || guide.building)) {
+    } else if (reach <= buildRadius(state) && !ui.isSheetOpen() && (!guide || guide.building)) {
       openConstruction();
     } else {
       selectSlot(null);

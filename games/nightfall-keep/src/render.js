@@ -10,7 +10,7 @@ import { THEME, alpha, mix, blendPalette } from './theme.js';
 import { applyCamera } from './engine/camera.js';
 import { attackEntrance, pointOnPath, mapBounds } from './sim/map.js';
 import { castleProjectLevel } from './sim/campaign.js';
-import { terrainOf } from './sim/terrain.js';
+import { buildRadius, terrainOf } from './sim/terrain.js';
 import { walkersAround } from './sim/detour.js';
 import { paintLandscape, drawVillageGround, drawVillageAir, drawWallLine, drawFootprint } from './landscape.js';
 import { drawVillageProps, drawDamage } from './village-props.js';
@@ -928,7 +928,7 @@ export function createRenderer(canvas) {
     if (view.placement && (blocked || view.placement.preview) && !view.placement.wallLine
       && CONFIG.buildings[view.placement.type].slot !== 'wall') {
       const at = blocked ?? view.placement.preview;
-      drawFootprint(ctx, terrain, at.x, at.y, !blocked, z);
+      drawFootprint(ctx, terrain, buildRadius(state), at.x, at.y, !blocked, z);
     }
     if (view.placement?.wallLine) {
       drawWallLineGhost(view.placement.wallLine, z, blend);

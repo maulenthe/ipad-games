@@ -1,6 +1,6 @@
 import { CONFIG } from '../config.js';
 import { roadNear } from './map.js';
-import { checkGround, terrainOf } from './terrain.js';
+import { buildRadius, checkGround, farReason, terrainOf } from './terrain.js';
 
 const P = CONFIG.placement;
 
@@ -18,7 +18,7 @@ export function inspectSite(state, type, x, y, ignoreId = null) {
   const point = road ?? { x, y };
   const reason = kind === 'wall' ? null : checkGround(state, terrain, type, x, y);
   if (reason) return { reason };
-  if (Math.hypot(point.x, point.y) > terrain.buildRadius) return { reason: 'Baue näher am Dorf.' };
+  if (Math.hypot(point.x, point.y) > buildRadius(state)) return { reason: farReason(state) };
   if (Math.hypot(point.x, point.y) < CONFIG.map.castle.radius + P.castleMargin) return { reason: 'Halte Abstand zur Burg.' };
   if (state.slots.some(s => s.id !== ignoreId && s.building && Math.hypot(point.x - s.x, point.y - s.y) < P.spacing)) {
     return { reason: 'Halte Abstand zu anderen Gebäuden.' };

@@ -2,7 +2,7 @@
 import { CONFIG } from './config.js';
 import { synergyText } from './drawing.js';
 import { THEME, alpha } from './theme.js';
-import { siteNeed, siteRule } from './sim/terrain.js';
+import { buildRadius, siteNeed, siteRule } from './sim/terrain.js';
 import { drawWallLine } from './landscape.js';
 
 const A = THEME.accent;
@@ -30,7 +30,7 @@ export function createPreviewPainter(ctx, { glow, drawBadge }) {
     const half = ctx.measureText(text).width / 2 + 20 / z;
     for (const [x, y, r0] of circles) {
       const r = r0 + pad;
-      if (Math.hypot(x, y) - r > terrain.buildRadius) continue;
+      if (Math.hypot(x, y) - r > buildRadius(state)) continue;
       // Taken hills stay quiet (one tower per hill is enough to read).
       if (hills && state.slots.some(s => s.building && !s.building.ruined && s.kind !== 'wall' && Math.hypot(s.x - x, s.y - y) < r)) continue;
       ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke();

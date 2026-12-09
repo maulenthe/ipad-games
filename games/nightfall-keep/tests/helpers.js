@@ -4,7 +4,7 @@ import { step } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 import { pointOnPath } from '../src/sim/map.js';
 import { inspectSite } from '../src/sim/placement.js';
-import { siteBonus, terrainOf } from '../src/sim/terrain.js';
+import { siteBonus, siteExists, terrainOf } from '../src/sim/terrain.js';
 import { buildCostOf } from '../src/sim/rules.js';
 
 export const DT = 1 / CONFIG.sim.tickRate;
@@ -140,8 +140,18 @@ export const siegeBot = {
     houses(state, Math.min(12, state.night));
     towers(state, Math.min(8, 1 + Math.floor(state.night / 3)));
     upgradeAll(state, 'archer', 'longbow', 60);
+    keep(state, 120);
   },
 };
+
+/** NK-091: with gold to spare the village raises its keep (mason at the rocks, then Burgbau): more castle HP, more ground. */
+function keep(state, reserve) {
+  if (!count(state, 'mason') && state.gold >= buildCostOf(state, 'mason') + reserve && siteExists(terrainOf(state), 'mason')) {
+    const [x, y] = terrainOf(state).rocks[0];
+    place(state, 'mason', spot(state, 'mason', { x, y }, 260));
+  }
+  upgradeAll(state, 'mason', 'keep', reserve);
+}
 
 /** Troops instead of towers: walls, barracks near the keep, and every day the rally points move to the attacked roads. */
 export const troopBot = {

@@ -2,9 +2,21 @@
 // Pure functions over config data; the terrain is never saved.
 import { CONFIG } from '../config.js';
 import { roadNear } from './map.js';
+import { castleProjectLevel } from './campaign.js';
 
 export function terrainOf(state) {
   return CONFIG.campaigns[state.campaign].terrain;
+}
+
+/** Build radius of the village: the map's base plus the growth of the keep stage (NK-091). */
+export function buildRadius(state) {
+  return terrainOf(state).buildRadius + CONFIG.castle.buildGrowth[castleProjectLevel(state)];
+}
+
+/** Reason for a site outside the village ground; names the way to grow it while the keep can still grow. */
+export function farReason(state) {
+  const grows = castleProjectLevel(state) < CONFIG.castle.buildGrowth.length - 1;
+  return grows ? 'Baue näher am Dorf. Burgbau am Steinmetz vergrößert das Baugebiet.' : 'Baue näher am Dorf.';
 }
 
 /** Distance from (x, y) to a polyline given as [[x, y], ...]. */
@@ -84,7 +96,7 @@ export function checkGround(state, terrain, type, x, y) {
   if (ground === 'rock') return 'Hier liegen Felsen.';
   if (ground === 'forest') return 'Hier steht Wald. Baue am Waldrand.';
   if (edgeDistance(terrain.ore ?? [], x, y) < 0) return 'Hier liegt eine Goldader. Baue eine Mine daneben.';
-  if (Math.hypot(x, y) > terrain.buildRadius) return 'Baue näher am Dorf.';
+  if (Math.hypot(x, y) > buildRadius(state)) return farReason(state);
   if (distToPolyline(terrain.river.pts, x, y) < terrain.river.width / 2 + terrain.footprint) return sea ? 'Zu nah am Meer.' : 'Zu nah am Bach.';
   if (roadNear(state.paths, x, y, terrain.roadClearance)) return 'Halte die Straße frei.';
   const need = NEEDS[type];

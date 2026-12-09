@@ -9,7 +9,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 0. ~~**NK-089 Lange Belagerung (v0.70.0)**~~ – erledigt: 12–20 Nächte je Karte, zweiter Akt `siege` (Wachstum, neue Gegnerarten, Endgegner), HUD-Zeile, `siegeBot` hält überall (leicht, normal).
 1. ~~**NK-090 Neue Angriffsrichtung (v0.71.0)**~~ – erledigt: fünf Karten mit vierter Straße (`opens`), je Nacht drei von vier, Schild „Neuer Weg ab Nacht X“, Karte mit Mauerzug-Knopf. Graupass/Klippenwacht haben keinen freien Platz (Berge, Meer). Offen: Schilder zweier naher Straßen überlappen (Frostmark Ost/Nordost).
-2. **NK-091 Bau-Ziele der Spätphase:** Burgstufen auf allen Karten (Steinmetz „Burgbau“) lassen das Baugebiet wachsen (`buildRadius` + je Stufe) – Platz für den zweiten Mauerring. Ziel in der Kopfleiste. Test + Bot.
+2. ~~**NK-091 Burgstufen vergrößern das Baugebiet (v0.72.0)**~~ – erledigt: `buildRadius(state)` in `sim/terrain.js` (Basis + `CONFIG.castle.buildGrowth[Stufe]`), Ziel in der Kopfleiste ab Nacht 3, Meldung beim Wachsen, Radius im Bergfried-Fenster; `siegeBot` baut mit Gold übrig Steinmetz + Burgbau. Offen: Die Bots haben selten Gold übrig (nur Graupass erreicht Stufe 3) – Burgbau gegen Türme abwägen (Balance).
 3. **NK-092 Endlos wächst nur in der Zahl:** Ein Dorf mit 8 Langbogentürmen je Straße hält dort über 80 Nächte (Messung 09.12.). Gegner-LP ab Nacht 20 steigen lassen; Endlos-Test mit `siegeBot` (fällt vor Nacht 60).
 
 ### NK 3.0 „Vom Dorf zur Festung“ – Reihenfolge ab 07.12.
@@ -42,15 +42,16 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 26. **NK-088 Ring im Spiel finden:** ~~Kundschafter-Hinweis bei Wölfen und Text in der Umweg-Zeile (v0.69.1)~~. Offen: Bot `ringBot` im Bot-Test (Ring gegen Wölfe auf Frostmark/Heide messen), Ringmauer-Kosten prüfen.
 27. **NK-086 Bäume weichen dem Bau prüfen** (Entscheidung F/Kommentar): Felder neben Bäumen – lohnt ein Waldrand-Bonus für den Hof, oder bleibt der Baum einfach stehen? Erst messen, dann vorschlagen (Ideen).
 
-### Übergabenotiz (2026-12-09, v0.70.0)
+### Übergabenotiz (2026-12-09, v0.72.0)
 
-- **Neue Straße (v0.71):** `opens` an `terrain.roads` → `path.opens`; `planNight` greift nur offene an, die Straße der Nacht zuerst; `lessonFor` baut die Karte (`pathId`). Spielstand v25.
-- **Lange Karten:** `nights` je Karte, `siege` = zweiter Akt (`siegeNight`, `siegeInfo` in `sim/waves.js`): `cycle` letzte Nächte kehren wieder, `ramp` je Nacht, `joins` (neue Art ab Nacht), `bosses` (Nacht → Endgegner). Kronland/Steinkrone: `campaignAssaults.rounds` (12/14 Einträge).
-- **Bots:** `villageBot` kauft jetzt den Kronrat; `siegeBot` baut ab Nacht 7 weiter (12 Häuser, bis 8 Türme je Straße). Bot-Test je Karte mit `siegeBot`; Endlos-Test bleibt bei `villageBot` (siehe NK-092).
-- **Messung (Bot, normal, Nächte ohne Tage):** Graupass ~8,5 min, Weidenfurt ~14, Frostmark ~16, Klippenwacht ~22, Nachtzinne ~27; mit 2 min Bauzeit je Tag 33–67 min. Anspruchsvoll fällt oft in Nacht 5–10.
-- 3.0-Modell: Gebäude über `place`, Mauerzug über `buildWallLine`; Ringmauer = Slot `kind: 'wall'`, `pathId: null` (`sim/wall-line.js`). Umweg: `sim/detour.js`.
-- **Struktur:** `render.js` ~980, `ui.js` ~940 Zeilen – neue Panels als eigenes Modul. Testlauf NK ~50 s.
-- Nächstes: NK-091 (Burgstufen, Baugebiet wächst, zweiter Mauerring), dann NK-092; danach Rest NK-088.
+- **Baugebiet (v0.72):** Immer `buildRadius(state)` aus `sim/terrain.js` nutzen, nie `terrain.buildRadius` (Basis). Stufe = `castleProjectLevel` (Steinmetz = 1, Burgbau 2/3); Ruine gibt das Land zurück. Kamera rahmt weiter nur die Basis.
+- **Neue Straße (v0.71):** `opens` an `terrain.roads` → `path.opens`; `planNight` greift nur offene an. Spielstand v25.
+- **Lange Karten:** `nights` je Karte, `siege` = zweiter Akt (`siegeNight`, `siegeInfo` in `sim/waves.js`): `cycle`, `ramp`, `joins`, `bosses`.
+- **Bots:** `siegeBot` baut ab Nacht 7 weiter (12 Häuser, bis 8 Türme je Straße, mit Gold übrig Burgbau). Endlos-Test bei `villageBot` (NK-092).
+- **Messung (Bot, normal):** Nächte 8,5–27 min, mit Bauzeit 33–67 min. Anspruchsvoll fällt oft in Nacht 5–10.
+- 3.0-Modell: Gebäude über `place`, Mauerzug über `buildWallLine`; Ringmauer = Slot `kind: 'wall'`, `pathId: null`. Umweg: `sim/detour.js`.
+- **Struktur:** `render.js` ~990, `ui.js` ~955 Zeilen – neue Panels als eigenes Modul. Testlauf NK ~52 s.
+- Nächstes: NK-092 (Endlos: Gegner-LP ab Nacht 20), dann Rest NK-088 (`ringBot`), QA-Befund Ringmauer-Fenster.
 
 ## Frühere Prüfpunkte
 

@@ -7,7 +7,7 @@ import { GAME, CONFIG } from './config.js';
 import { buildingNight, castleProjectLevel, defeatAdvice, lastNight } from './sim/campaign.js';
 import { endlessPressure, siegeInfo } from './sim/waves.js';
 import { missingPartner, slotLinks, synergyBonus } from './sim/synergies.js';
-import { siteExists, siteNeed, siteRule, terrainOf } from './sim/terrain.js';
+import { buildRadius, siteExists, siteNeed, siteRule, terrainOf } from './sim/terrain.js';
 import { castleArrowDamage, councilReason, hasDecree, trapCooldownFactor } from './sim/council.js';
 import { councilForecast } from './sim/council-forecast.js';
 import { walkersAround } from './sim/detour.js';
@@ -715,6 +715,7 @@ export function createUI(root, handlers) {
   function openKeep(state) {
     const stage = castleProjectLevel(state);
     const { names } = THEME.keep;
+    const growth = CONFIG.castle.buildGrowth;
     const mason = state.slots.some(s => s.building?.type === 'mason' && !s.building.ruined);
     const next = stage >= names.length - 1 ? 'Der Bergfried ist voll ausgebaut.'
       : !mason ? 'Nächste Stufe: ' + names[stage + 1] + '. Baue einen Steinmetz an die Felsen.'
@@ -724,7 +725,9 @@ export function createUI(root, handlers) {
         el('li', { class: i === stage ? 'now' : i < stage ? 'done' : '' }, name))),
       el('p', { class: 'opt-stat' }, fmt(Math.ceil(state.castle.hp)) + ' / ' + fmt(state.castle.maxHp) + ' LP · Burgpfeile: '
         + fmt(castleArrowDamage(state)) + ' Schaden · Reichweite ' + fmt(CONFIG.castle.range)),
-      el('p', { class: 'opt-desc' }, 'Fällt der Bergfried, ist die Partie verloren. Jede Stufe macht ihn größer und gibt ihm mehr LP.'),
+      el('p', { class: 'opt-stat' }, 'Baugebiet: Radius ' + fmt(buildRadius(state)) + (stage < names.length - 1
+        ? ' → ' + fmt(buildRadius(state) + growth[stage + 1] - growth[stage]) + ' mit ' + names[stage + 1] : '')),
+      el('p', { class: 'opt-desc' }, 'Fällt der Bergfried, ist die Partie verloren. Jede Stufe macht ihn größer, gibt ihm mehr LP und vergrößert das Baugebiet – Platz für einen zweiten Mauerring.'),
       el('p', {}, next));
   }
 
@@ -868,10 +871,15 @@ export function createUI(root, handlers) {
       const night = state.phase === 'night';
       const total = lastNight(state);
       const citadel = state.campaign === 'citadel';
-      const castleLevel = citadel ? castleProjectLevel(state) : 0;
+      const castleLevel = castleProjectLevel(state);
       const task = citadel && castleLevel === 0 ? 'Baue an den Felsen einen Steinmetz.' : '';
+      // NK-091: by day the keep's next stage is the build goal of the long maps (bigger ground, room for a second ring).
+      const growth = CONFIG.castle.buildGrowth;
+      const castleGoal = !citadel && total !== null && day && !view.guiding && castleLevel < growth.length - 1
+        && state.night >= CONFIG.castle.goalNight
+        && buildingNight(state, 'mason') <= state.night && siteExists(terrainOf(state), 'mason');
       const left = night ? state.enemies.length + state.wave.queue.length - state.wave.next : 0;
-      const key = `${state.campaign}|${total}|${castleLevel}|${task}|${view.guiding}|${view.guideEvent}|${state.council.points}|${state.phase}|${state.night}|${left}|${view.approach}|${view.hint}|${view.bare.map(({ pathId }) => pathId)}`;
+      const key = `${state.campaign}|${total}|${castleLevel}|${castleGoal}|${task}|${view.guiding}|${view.guideEvent}|${state.council.points}|${state.phase}|${state.night}|${left}|${view.approach}|${view.hint}|${view.bare.map(({ pathId }) => pathId)}`;
       if (key === lastHud) return;
       lastHud = key;
       progress.classList.toggle('hidden', total === null);
@@ -880,8 +888,11 @@ export function createUI(root, handlers) {
         progress.value = state.phase === 'won' || state.result?.objectiveMissed ? total : state.night - 1;
       }
       const siege = siegeInfo(state.campaign, state.night);
-      objective.classList.toggle('hidden', !citadel && total !== null && !siege);
-      strategy.classList.toggle('hidden', !citadel && total !== null && !view.hint && !view.bare.length);
+      const quiet = !citadel && total !== null && !siege && !castleGoal;
+      objective.classList.toggle('hidden', quiet);
+      strategy.classList.toggle('hidden', quiet && !view.hint && !view.bare.length);
+      const keepGoal = castleGoal ? [el('b', { class: 'endless-pressure' }, `Burg ${castleLevel}/${growth.length - 1}: `
+        + (castleLevel ? 'Burgbau am Steinmetz' : 'Steinmetz an den Felsen') + ` → Baugebiet +${growth[castleLevel + 1] - growth[castleLevel]}`)] : [];
       if (citadel) {
         const max = CONFIG.campaigns.citadel.targetLevel;
         const goal = castleLevel === 0 ? task
@@ -889,7 +900,9 @@ export function createUI(root, handlers) {
         objective.textContent = 'Burgbau ' + castleLevel + '/' + max + ' · ' + goal;
       } else if (siege) {
         const boss = siege.boss === state.night ? 'Heute Nacht: Endgegner' : siege.boss ? `Endgegner in Nacht ${siege.boss}` : '';
-        objective.replaceChildren(`Belagerung · +${fmt(siege.grow)} % Gegner`, ...(boss ? [el('b', { class: 'endless-pressure' }, boss)] : []));
+        objective.replaceChildren(`Belagerung · +${fmt(siege.grow)} % Gegner`, ...(boss ? [el('b', { class: 'endless-pressure' }, boss)] : []), ...keepGoal);
+      } else if (castleGoal) {
+        objective.replaceChildren('Baue dein Dorf zur Festung aus.', ...keepGoal);
       } else if (total === null) {
         const survived = 'Endlos · Überstanden: ' + fmt(state.night - 1);
         const pressure = 100 * endlessPressure(state.night + 1);
