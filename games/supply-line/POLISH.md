@@ -6,6 +6,7 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (Art, 2026-12-09) Kapitel-II-Titelbild zeigt noch die Seilbahn (Gondeln), die seit 08.12. raus ist: `config.js` lädt `chapter-2-kueste-gebirge.png` (v1). Vorschlag: `image` auf `chapter-2-kueste-gebirge-v2.png` und `-net`/`-menu`/`chapter-2-won.webp` aus den v2-Bildern neu erzeugen; danach nimmt Art v1 aus `requests-art.json` und löscht die PNGs.
 - [ ] (QA, 2026-12-09) Boss-Zeile doppelt (Polarnacht W18, v0.289.0): Scharfschütze zeigt „Schaden 14 → 30“ und darunter „Gegen Dampfkoloss (Panzerung 4): je Treffer 14 → 30“ – zweimal dieselben Zahlen (Großkaliber fast gleich: 70 → 211 / 68 → 209). Vorschlag: bei gleichem Wert „voller Schaden gegen Dampfkoloss“.
 - [ ] (QA, 2026-12-09) Frostsee W9, Depot-Weiche (v0.288.0): „Neues Land: +1 Felder“ – Einzahl fehlt (`gainLabel` in `netplan.js`). Vorschlag: „+1 Feld“, Englisch „+1 tile“.
 - [ ] (QA, 2026-12-09) Depot-Fenster, Lager aus (Frostsee W9, v0.288.0): Balken leer, Text „Das Lager nimmt nichts mehr an“, Knopf „Lager aus“. Das liest sich wie „Lager voll“, und der Knopf nennt den Zustand statt der Aktion. Vorschlag: Text „Lager ist aus“, Knopf „Lager einschalten“.

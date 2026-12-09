@@ -5,9 +5,9 @@ Altes Leitbild „Industrie-Blaupause bei Nacht“ bleibt die Grundlage für HUD
 
 ## Art Bible 2.0 – „Lebendiges Netz“ (Art-Director, ab 2026-12-03)
 
-Stand 09.12., 13:37: **Hier stehen nur die gültigen Regeln (A, B) und die offenen Kapitel (L, M2, P, Q, T).** Die gebauten Kapitel stehen in `ART_ARCHIV.md` (Liste unten; Ziel ≤ 300 Zeilen, CSO 06.12.).
+Stand 09.12., 19:37: **Hier stehen nur die gültigen Regeln (A, B) und die offenen Kapitel (L, M2, Q, U, V).** Die gebauten Kapitel stehen in `ART_ARCHIV.md` (Liste unten; Ziel ≤ 300 Zeilen, CSO 06.12.).
 **Wetter und Biome „raus“ (Gesellschafter 07.12.) – Auslegung Art:** Raus ist das Wetter (`weatherview.js`, Schalter „Wetter“, B „Wetter“) und jede Biom-*Regel*. Die Biom-*Farben* (B-Tabelle ohne Zeile „Wetter“) bleiben als Kartenfarben: kein System, kein Schalter, aber sie tragen „Jede Karte ein eigenes Gesicht“ (SL 1.1, Punkt 7). Fällt „Wetter Aus“ weg, gilt in M2 nur noch die Zoom-Grenze.
-Nächster Lauf: Nach der Optik-Wahl (Entscheid 09.12., 14:30): bei „Tag“ Prüfung Q auf Kohlental und Bergpass, A2/B auf Tag umschreiben, `style.txt` auf Tag, Kapitel-Titelbilder auf Tag prüfen; bei „heute“ Q nur als Kontrast-Regel für die Nacht übernehmen. Danach Prüfung P1; S ist geprüft (Zeughaus), T wartet auf den Bau.
+Nächster Lauf: Die Optik-Wahl (Tag oder Nacht) ist weiter offen (Mauritz, iPad-Test). U und V gelten bei beiden Antworten – zuerst prüfen, ob sie gebaut sind (Bergpass W10, Eisgang W12). Bei „Tag“: Prüfung Q auf Kohlental und Bergpass, A2/B auf Tag, `style.txt` auf Tag. Kapitel-II-Bilder: der Code zeigt noch v1 mit Seilbahn (POLISH).
 **Empfehlung Art zur Optik-Wahl (09.12., 07:37): Tag.** Gleicher Bau, Kohlental W9: Bei Tag liest man Wald, Pfad, Szenerie, Türme und Gegner sofort; bei Nacht sind rund zwei Drittel der Platte schwarz, die Szenerie (P3) und der Wald außerhalb des Netzes verschwinden. Bergpass W10 bei Nacht: Schiefer, Höhenlinien und Hang dunkel auf dunkel – genau Mauritz' „noch sehr hässlich“. Das Leitbild bleibt: Bei Tag bringt das Netz die Farbe (Q), Licht bleibt für Kapitel III und das Endlos (M2).
 Stimmungsreferenz: `assets/chapter-1-kohlerevier.png`, `chapter-2-kueste-gebirge.png`, `chapter-3-winterfront.png` (Kapitel-Titelbilder, 03.12.) – Licht nur am Netz, Dämmerung außerhalb. Die Karte bleibt flacher und ruhiger als diese Bilder; übernimm Licht und Farben, nicht die Detaildichte.
 Maße in Feldern (1 Feld = 48 Welt-px = `CONFIG.world.tile`), Linien in Welt-px. Alle Werte gehören in `THEME`/`CONFIG.anim`, nicht in den Code.
@@ -91,7 +91,7 @@ Netz-Ansicht an: Abdunkeln auf die Hälfte (die Ansicht hat ihre eigene Netzflä
 (Grenze 80 Flocken, 0,45); Sturm nur in Bosswellen: Schleier `#dfe6ee` @ 0,10 und 80 schnellere Flocken, endet mit der Welle.
 Wetter ist nur Optik. Hat eine Karte eine Wetter-Regel, zeigt das HUD sie zusätzlich. Einstellung „Wetter An | Aus“ (Standard An).
 ### Gebaute Kapitel (Text in `ART_ARCHIV.md`)
-B2 Küste und Gebirge · B3 Winterfront, Eis, Luftkampf · B4 Kohlerevier im Abendlicht · B5 Felder als Gelände, Modellplatte · B6 Wasser, Eis, Gletscher · C Wege, Träger, Fabriken · D Türme, Veteranen, Verbund · E1–E3 Gegner-Silhouetten, Boss-Auftritt · F Effekte und Treffer · H1–H4 Kapitel, Feldzug-Karte, Hauptmenü, Ende-Bühne, Tutorial · I Gebäude je Rolle und Kette · J Endlos und Meisterstück · K Werk-Vorrang und Frost (v0.221.0) · M1 Läufer als Aufzieh-Automat (v0.220.0) · N Detailstufen auf Abstand (v0.224.0) · O Erste Minute: Das Licht geht an (v0.231.0) · R Die Welle ist gehalten (v0.267.0–v0.270.0) · S Die Weiche zeigt sich am Stück (v0.276.0) · Audio und alter Tutorial-Ablauf.
+B2 Küste und Gebirge · B3 Winterfront, Eis, Luftkampf · B4 Kohlerevier im Abendlicht · B5 Felder als Gelände, Modellplatte · B6 Wasser, Eis, Gletscher · C Wege, Träger, Fabriken · D Türme, Veteranen, Verbund · E1–E3 Gegner-Silhouetten, Boss-Auftritt · F Effekte und Treffer · H1–H4 Kapitel, Feldzug-Karte, Hauptmenü, Ende-Bühne, Tutorial · I Gebäude je Rolle und Kette · J Endlos und Meisterstück · K Werk-Vorrang und Frost (v0.221.0) · M1 Läufer als Aufzieh-Automat (v0.220.0) · N Detailstufen auf Abstand (v0.224.0) · O Erste Minute: Das Licht geht an (v0.231.0) · R Die Welle ist gehalten (v0.267.0–v0.270.0) · S Die Weiche zeigt sich am Stück (v0.276.0) · P Bauen hat Wirkung (v0.246.0–v0.247.0, Prüfung P offen) · T Panzer spricht (v0.284.0, Prüfung T offen) · Audio und alter Tutorial-Ablauf.
 Ein gebautes Kapitel gilt weiter. Ändert ein neues Kapitel hier eine Regel von dort, steht das im neuen Kapitel („ersetzt B2 …“).
 
 ### L. App-Store-Bilder (Art, 06.12., 19:37) – Vorlage, bauen erst mit der App-Hülle
@@ -125,33 +125,6 @@ Befund v0.219.1 (Salzküste W13 Zoom 1,4; Eisenkessel Endlos W19 Zoom 0,8; Polar
 
 **Prüfung M:** Salzküste W13 Zoom 1 und Eisenkessel Endlos W18 Zoom 0,8: Ein Tester sagt zur Kolonne „Aufzieh-Figuren“, nicht „Kugeln“. Pixel: Anteil `#d9604c` im Läufer ≤ 55 %. Polarnacht W12 Zoom 0,9, Standbild nach 4 s: Jeder Front-Abschnitt mit Gefecht hat ≥ 1 Lichtfleck. `perf-sl.mjs`: p95 Eisenkessel W18 steigt um höchstens 1 ms.
 **Reihenfolge für den Lead:** M1 (in der Ernte möglich: nur Zeichnung, kein System) → M2 nach der Ernte.
-
-### P. Bauen hat Wirkung, das Land lebt im Licht (Art, 08.12., 06:37) – Antwort auf Optik D – gebaut in v0.246.0–v0.247.0, Prüfung offen
-Befund: Mauritz (07.12.): „Ich finde es noch sehr hässlich. Auch das Aufbauen hat kaum Effekt … viel schöner und liebevoller mit Details.“ v0.243.0, 1180 × 820: Ein neues Gebäude wächst 0,25 s von 85 auf 100 % (`anim.buildGrow`) – 15 Bilder, im Spiel kaum zu sehen; die neue Verbindung ist sofort da, ohne Moment. Ausbau: 8 % Wachsen und 4 Funken (`fx.upgrade`). Hafenfestung W18 Zoom 1: rund zwei Drittel der Platte sind leeres Dunkel ohne ein Detail; Licht und Leben nur im Kreis um das HQ.
-**Leitsatz: „Jeder Bau ist ein Modellstück, das du auf die Platte setzt – und das Land antwortet mit Licht.“** Werte in `CONFIG.anim.build` und `THEME.scenery`. Optik läuft in Echtzeit (auch bei Tempo 3× gleich lang).
-
-**P1 Aufsetzen** (ersetzt `buildGrow`; jedes Gebäude, jeder Turm, Zeit 0 = Bau bestätigt):
-1. 0–0,12 s **Bauplatz:** 4 Messing-Ecken `#d4a24c` (Schenkel 0,25 Felder, 2 px) ziehen sich von Fußabdruck + 0,3 Felder auf die Kante zusammen und bleiben bis 0,5 s.
-2. 0,05–0,40 s **Absenken:** Das Stück kommt mit y −0,35 Felder und Maßstab 1,10 herunter (ease-out-back, 4 % Überschwung). Der Schatten (Ebene 6) bleibt am Boden: Versatz ×2 → ×1, Deckkraft ×0,5 → ×1 – man sieht das Stück über seinem Platz schweben.
-3. 0,40 s **Aufsetzen:** Staubring aus 8 Wölkchen (r 0,10 Felder, Rauchfarbe des Bioms @ 0,30 → 0) läuft von der Kante 0,45 Felder nach außen, 0,45 s. Kantenlicht (A2) 0,55 → 0,14 in 0,3 s.
-4. 0,45–0,85 s **Anschluss:** Ein Lichtpunkt `#ffd36b` Ø 0,12 Felder läuft vom versorgenden Depot oder HQ die neue Verbindung entlang (8 Felder/s, höchstens 0,4 s); die Linie entsteht hinter dem Punkt. Am Ziel geht die Lampe oder das Status-Zeichen an.
-5. bis 1,2 s **ein Rollen-Detail:** Fabrik = erste Rauchwolke, Rad dreht ¼; Turm = Lauf schwenkt einmal zum nächsten Pfad-Feld; Förderer = Rahmen senkt sich einmal; Depot = Lichtkreis wächst (B, gebaut).
-- **Grenze:** ≤ 1,2 s, ≤ 10 Teilchen je Bau, kein Kamerawackeln, kein Text. Mehrere Bauten in 0,3 s: Staubring nur für die letzten 3. Unter Zoom 0,6 nur Schritt 2 und 4. Zählt nicht ins Unruhe-Budget (eigene Aktion = Information, A Regel 4).
-
-**P2 Ausbau und Abriss:**
-- **Ausbau Sockel (Stufe):** Der neue Sockel-Teil (D: Ring, Zahnkranz, Lampe) erscheint 0,3 Felder über dem Stück und fällt in 0,22 s (ease-in) auf den Sockel. Beim Aufsetzen 6 Funken `#ffd36b` (bisher 4) und ein Ring-Puls Messing r 0,6 → 1,0 Felder @ 0,40 → 0, 0,35 s. Ersetzt `fx.upgrade.from/grow`.
-- **Ausbau Pfad (Waffe):** Die Waffe dreht einmal 360° in 0,4 s (ease-in-out), dann zeigt sie wieder zum Ziel.
-- **Abriss:** Das Stück hebt sich 0,25 Felder und blendet in 0,3 s aus, danach Staubring wie P1.3. Die Verbindung verlischt vom Stück zum Depot (umgekehrt zu P1.4).
-- **Grenze:** wie P1. Die Drehung der Waffe nur in der Bauphase; in der Welle entfällt sie (der Lauf zeigt immer sein Ziel).
-
-**P3 Das Land lebt im Netzlicht** (Modellbahn-Szenerie gegen die leere Fläche):
-- **Stücke je Kapitel** (Canvas, Kontur 1,5 px in der Boden-Fleckenfarbe, Körper L* 16–22, also dunkler als jedes Gebäude): I = Arbeiterhaus (0,6 × 0,4 Felder, Satteldach, 1 Fenster), Lattenzaun (3 Pfosten, 1,2 Felder), Kohlelore auf Stumpfgleis; II = Fischerhütte (0,5 × 0,4, Pultdach, 1 Fenster), Trockenmauer (Bogen aus 5 Steinen), Boot am Ufer (nur an Wasser); III = Hütte mit Schneedach `#c9d3dc` @ 0,5 (1 Fenster), Holzstapel, Zaun halb im Schnee.
-- **Lage:** Gruppen aus 2–3 Stücken auf freien Feldern, ≥ 2 Felder vom Pfad und von jedem Tor, nicht auf Rohstoff-Feldern. 1 Gruppe je 40 freie Felder, höchstens 8 je Karte. Lage fest aus der Karten-ID (Ansicht, nicht `rng.js`). Ein Gebäude deckt ein Stück zu (Stück nicht zeichnen, solange etwas darauf steht). Ebene 1 (Terrain-Cache), Fenster in Ebene 3 (Netzlicht-Cache).
-- **Licht:** Außerhalb des Netzlichts ist das Fenster dunkel `#2a2f2c`. Im Netzlicht: Fenster 0,08 × 0,08 Felder in der Biom-Lichtfarbe (I `#ffd9a0`, II `#e6f0ff`, III `#ffc87a`) @ 0,9, Schein r 0,25 Felder @ 0,10. Wächst ein Lichtkreis (neues Depot), gehen die Fenster darin nacheinander an, 80 ms je Fenster, von innen nach außen – das Netz bringt das Licht auf die ganze Platte. Saboteur kappt (A, Grund 3): Fenster im verlorenen Kreis gehen aus.
-- **Grenze:** Szenerie nie in Messing, nie rund wie ein Depot (nie für Baubares gehalten). Körper L* ≤ 22 (Fenster ausgenommen), Abstand zum Pfad ≥ 2 Felder (Gegner bleiben lesbar). Kein Rauch, keine Bewegung (still = kostet kein Budget). Ab 10 Gruppen wirkt die Platte voll – darum höchstens 8.
-
-**Prüfung P:** Kohlental Normal, Zoom 1,4, Video 1,5 s nach dem Bau eines Sägewerks (Playwright, 15 Bilder à 100 ms): In ≥ 6 Bildern sieht das Stück anders aus als im Endzustand (heute 2–3). Ein Tester sagt „das Teil wird hingestellt“. Hafenfestung W18 Zoom 1: jede Kartenhälfte hat ≥ 2 Szenerie-Gruppen; im Netzlicht ≥ 4 Fenster an, außerhalb alle dunkel. Pixel: Szenerie-Körper L* ≤ 22. `perf-sl.mjs`: p95 Eisenkessel W18 steigt um höchstens 1 ms (P3 liegt im Cache).
-**Reihenfolge für den Lead:** P1 (größter Gewinn, nur Zeichnung) → P2 → P3. Kein Spielstand-Wechsel, keine Bilder.
 
 ### Q. Die Platte bei Tag: Das Netz bringt die Farbe (Art, 08.12., 13:37) – legt die Palette „Tag“ fest (ersetzt die vorläufigen Werte aus v0.248.0)
 Befund v0.248.0 Kohlental W3 (1180 × 820, Bot `SOLID`, Tag gegen Nacht): Tag ist auf einen Blick besser – Wald, Pfad, Gebäude und Szenerie trennt man sofort, Gegner auf dem Erdweg klar (QA 7/10). **Drei Fehler:** (1) Das Netzlicht wird bei Tag ein senfgelber Fleck: Boden am HQ `#b2b274` statt `#a9b57c` – das liest sich wie ein Fleck auf der Platte, nicht wie Licht. (2) Das Abdunkeln außen (`#3a4656` @ 0,14) macht die Wiese trüb (`#96a274`): Bei Tag wirkt Dunkel nicht wie Dämmerung, sondern wie Schmutz. (3) Graue Halden-Scheiben `#706d61` stehen allein auf der Wiese und lesen sich als Vorkommen (QA). Dazu Bergpass (v0.252.0, Nacht): Schiefer, Höhenlinien und Hang sind dunkel auf dunkel; die Höhenlinien stehen als einzelne Kringel verstreut, der Hang ist ein Band aus Pfeilen. Genau hier fehlt das Leitbild „Kapitel II = kühler Tag, klare Sicht“.
@@ -196,25 +169,47 @@ Befund v0.248.0 Kohlental W3 (1180 × 820, Bot `SOLID`, Tag gegen Nacht): Tag is
 **Prüfung Q:** `node tests/shot-day.mjs` je Biom (Kohlental, Salzküste, Bergpass, Frostsee; W3, gleicher Bau): Pixel-Test erweitert `day-plate.test.js` um alle Zeilen der Tabelle Q2. Bild: kein Fleck um das HQ (Boden 1 Feld neben dem HQ ≤ 3 % heller als Q3-Boden), außen heller als innen, keine graue Scheibe ohne Symbol. Ein Tester zeigt ohne Text auf „hier reicht mein Netz“ und „hier geht es bergab“.
 **Reihenfolge für den Lead:** Q1 + Q2 auf Kohlental (nur Werte in `theme.js`, kein System – vor dem Abendbericht, damit Mauritz die bessere Probe sieht) → bei „Tag“: Q3 je Biom, Kapitel I zuerst → Bergstriche. Bei „heute“: nur die Bergstriche (Nacht-Werte) und die Flieger-Kontur.
 
-### T. Panzer spricht: Abprall oder Durchschlag (Art, 09.12., 13:37) – erweitert F3, gilt bei Tag und bei Nacht
-Befund v0.282.0 (Polarnacht W25, Bot `BRIDGE_P`, 1180 × 820, Zoom 1,2): Zwei Dampfkolosse (Panzerung 4) laufen durch das Netz. Ein Bolzen mit 3 Schaden (es kommt 1 durch) und eine Granate mit 24 Schaden sehen **gleich** aus: F3 zeigt bei jedem Treffer auf Panzer dieselben 3 goldenen Funken. Die Lektion „harte Treffer schlagen durch, viele kleine prallen ab“ steht nur als Text: im Endfenster („Dampfkoloss fällt zu spät“) und als Ursache „Bolzen prallen ab“ – nach 40 Minuten (QA-Spaß 09.12., Punkte 2 und 3). Dasselbe gilt ab Kapitel I für Panzerkäfer gegen Armbrust und für Säure, die Panzer frisst: Die Wirkung sieht man nicht.
-**Leitsatz: „Was abprallt, sieht man abprallen.“** Der Spieler sieht in der ersten Panzer-Welle, welcher Turm beißt – ohne Fenster. Das macht auch Säure (ätzt Panzer) und Durchschlag-Linien auf der Karte wertvoll (Kurs SL Punkt 3).
+### U. Das Gebirge hat Relief (Art, 09.12., 19:37) – Kapitel II, gilt bei Tag und bei Nacht, ersetzt die Streu-Höhenlinien aus B2
+Befund v0.290.0 Bergpass W10 (Bot `FOOT_P`, 1180 × 820, Nacht): Klar ist nur der Serpentinen-Pfad. Die Höhenlinien stehen als rund 40 einzelne Kringel über der ganzen Platte (`feature.share` 0,06 je freies Feld) – sie lesen sich wie Wasserringe oder Fingerabdrücke, nicht wie Berge. Der Hang ist ein senkrechtes Band aus Zäunen und Pfeilen und sieht aus wie ein Strichcode. Außerhalb des Netzlichts ist der Boden fast schwarz (`#1f2428` unter Dämmerung 0,18). Ein Gipfel steht allein oben links. Niemand sagt hier „Gebirge“. Die Küsten-Karten haben dieselben Streu-Kringel (`coast.feature`). Q3 hat das für den Tag schon geregelt; U gilt unabhängig von der Optik-Wahl.
+**Leitsatz: „Ein Berg ist eine Form, kein Muster.“** Wenige große, geschlossene Formen mit Licht von oben links statt vieler kleiner Zeichen.
 
-**T1 Treffer-Grad** (reine Funktion `hitGrade(type, amount, pierce)` in `fxview.js` oder `sim/combat.js`, mit Test; keine Änderung am Spielstand, `fx` ist flüchtig): `r = 1 − hitDamage(type, amount, pierce + etch) / amount` (Rang-Bonus kürzt sich weg). Nur Gegner mit `armor` > 0. `damageEnemy` und der Splash-Treffer geben den Grad an ihr `pushFx({ kind: 'hit', … grade })`.
-| Grad | Bedingung | Bild am Treffpunkt (Rand des Gegners, zur Quelle hin) | Körper-Blitz (F3) |
-|---|---|---|---|
-| **Abprall** | r ≥ 0,5 | Querschläger: Strich 0,35 Felder, 1,5 px, im Winkel ±35° (Seite nach `seed`) von der Einschlag-Richtung weg, Nacht `#c9cdd2` / Tag `#4a5058`, @ 0,8 → 0 in 160 ms. Dazu Ping-Ring Ø 0,12 → 0,30 Felder, 1 px, gleiche Farbe, @ 0,6 → 0 in 180 ms. | **aus** – nichts kommt durch |
-| **Kratzer** | 0,2 ≤ r < 0,5 | wie heute F3: 3 Funken `#ffd36b` (Tag `#e07a2c`, Q2), 0,10 Felder, 200 ms | wie heute (80 ms) |
-| **Durchschlag** | r < 0,2 | 4 Funken `#f08a3c`, 0,14 Felder, fliegen auf der Einschlag-Richtung **durch** den Gegner weiter (hinten aus), 220 ms. Dazu 1 Plattensplitter: Dreieck 0,08 Felder `#5b6068`, fällt 0,20 Felder nach unten, dreht 90°, @ 1 → 0 in 400 ms. | wie heute, Bosse 120 ms |
-- **Säure:** Kippt ein Grad durch `etch` von Abprall auf Kratzer oder Durchschlag, zeigt der Treffer zusätzlich 2 Ätzblasen `#b5cf3c` (F3) am Treffpunkt. So sieht man: „Säure öffnet den Panzer.“
-- **Ebene:** über dem Gegner-Körper, unter Zustands-Zeichen (F3) und Boss-Leiste. Splitter fallen auf den Pfad, nicht auf Gebäude (unter Ebene Gebäude beschneiden ist nicht nötig: 400 ms).
+**U1 Kuppen statt Kringel** (`THEME.biomes.mountain/coast.feature`, im Gelände-Cache, `terrainview.js`):
+- Je Karte 2–3 Kuppen (Küste 1–2). Ort: freie Fläche ≥ 3 × 3 Felder, Mitte ≥ 2 Felder von Pfad, Bauplatz und Wasser; Ort aus dem Karten-Seed (gleich bei jedem Laden).
+- Je Kuppe 4 geschlossene Ringe (Küste 2), Abstand 0,35 Felder (Küste 0,5), äußerer Radius 1,4–2,0 Felder. Form: Kreis mit Radius-Rauschen ±12 % (6 Stützpunkte, weich verbunden), alle Ringe einer Kuppe gleich verformt. Strich 1 px; Nacht `#e8efe9` außen @ 0,08 → innen @ 0,16; Tag Q3 `#4a5a52` @ 0,22.
+- **Hanglicht:** je Kuppe eine weiche Fläche bis zum äußeren Ring, linearer Verlauf 135°: oben links Licht (Nacht `#e8efe9` @ 0,05, Tag `#ffffff` @ 0,10), unten rechts Biom-Schatten @ der Hälfte seines Werts. Rand weich 0,3 Felder.
+- Außerhalb der Kuppen kein Kringel mehr (`share` 0). Pfad, Gebäude und Turmplätze werden ausgespart.
+- **Grenze:** ≤ 3 Kuppen, ≤ 4 Ringe, Hanglicht ≤ 0,12. Darüber sieht die Platte wie eine Zielscheibe aus.
 
-**T2 Am Turm: „prallt ab“ ohne Text.** Ein Turm, dessen Treffer in den letzten 4 s zu ≥ 60 % Abprall waren (mindestens 5 Treffer), trägt rechts oben am Sockel das Abprall-Zeichen: zwei kurze Striche im Winkel (Querschläger-Form), 0,16 Felder, 2 px, Nacht `#c9cdd2` / Tag `#4a5058`, @ 0,85. Ein- und Ausblenden 0,3 s. Nur in der Kampfphase. Tippt man den Turm, steht im Fenster der vorhandene Satz „Bolzen prallen ab“ (`armorWord`) – Bild und Wort sind ein Paar.
+**U2 Der Hang als Bergstriche** (jede Karte mit `slope`; ersetzt Pfeile und Zaun-Raster auf dem Hang):
+- Bergstriche nach Q3 (0,35 Felder, 1,5 px, alle 0,25 Felder, zur Unterkante halb so lang); Nacht `#e8efe9` @ 0,18, Tag `#5e6a62` @ 0,45. Oberkante: Linie 2 px (Nacht `#e8efe9` @ 0,25, Tag `#4a5a52` @ 0,5).
+- Boden auf dem Hang: Verlauf von der Oberkante (Boden +4 % Helligkeit) zur Unterkante (−6 %). So kippt das Band sichtbar.
+- Lawinenzäune nur an der Oberkante, höchstens 3 je Karte, je 0,8 Felder. Keine Pfeile auf dem Hang (die Striche zeigen die Richtung).
+- `slopeFlash` (Lehrmoment) lässt die Striche 1,6 s heller laufen statt das ganze Band.
+- **Grenze:** Striche ≤ 25 % der Hang-Fläche; genau ein Zeichen-Typ je Hang.
 
-**T3 Grenze (Unruhe):** je Gegner höchstens 1 Abprall-Bild je 0,12 s (Bolzenhagel feuert sehr oft); auf der Karte gleichzeitig höchstens 12 Querschläger und 8 Splitter (älteste zuerst weg). Unter Zoom 0,6 (N): nur Ping-Ring und Abprall-Zeichen am Turm, keine Striche und Splitter. Kein Querschläger länger als 0,35 Felder, keiner in Rot oder Violett. Darüber flimmert der Pfad an jedem Boss wie Regen – dann zuerst die Zahl 12 senken, nicht die Dauer.
+**U3 Das Massiv:** Der Gipfel (`landmark`, B2) bekommt 2 Nachbarn aus derselben Zeichnung, 60 % und 45 % groß, links und rechts, 0,7 Felder nach oben versetzt (hinten). Eine Kette statt eines Kegels. Nur auf Feldern ohne Bauplatz. Kein neues Bild.
 
-**Prüfung T:** Polarnacht W25, zwei Spielstände mit Meisterstufe (harte Linie: Scharfschütze + Großkaliber; breite Linie: Bolzenhagel + Sperrfeuer), Zoom 1,2, je 3 s Kampf: Ein Tester sagt ohne Fenster, welche Linie den Koloss beißt (2 von 2). Dazu Kohlental, erste Panzerkäfer-Welle, Armbrust ohne Durchschlag: Abprall-Zeichen an der Armbrust sichtbar. Test: `hitGrade` für Läufer (immer kein Grad), Käfer mit Bolzen 3 (Abprall), Koloss mit 24 (Durchschlag), Käfer mit Säure (Grad kippt). `perf-sl.mjs` W25: p95 steigt um höchstens 0,3 ms.
-**Reihenfolge für den Lead:** T1 Abprall + Durchschlag (größter Gewinn, passt zur Probe „Meisterstufe im Finale“) → T2 → Säure-Blasen. Keine Bilder, kein Spielstand-Wechsel.
+**U4 Nacht in Kapitel II: kühl und klar, nicht schwarz** (nur solange Kapitel II nachts gezeichnet wird; bei „Tag“ gilt Q3): `mountain.ground` `#1f2428` → `#252c32`, `coast.ground` `#1d2429` → `#232b31`, `light.duskA` 0,18 → 0,12. Ziel: Höhenlinie : Boden außen ≥ 1,3 : 1; Boden innen : außen bleibt ≥ 1,15 : 1 (das Netz bringt weiter das Licht).
+
+**Prüfung U:** `node tests/shot-bergpass.mjs` W10 (Nacht; bei „Tag“ auch Tag): Ein Tester sagt ohne Kartennamen „Gebirge“ und zeigt auf „hier geht es bergab“. Pixel: höchstens 3 Ring-Zentren, kein Ring auf dem Pfad. Alles im Gelände-Cache: kein Aufwand je Bild.
+**Reihenfolge für den Lead:** U1 (größter Gewinn, auch Salz- und Messingküste) → U2 → U4 → U3. Keine Bilder, kein Spielstand-Wechsel.
+
+### V. Messing gehört dem Spieler: Flieger als Segler (Art, 09.12., 19:37) – ersetzt in E die Farbe des Fliegers, gilt bei Tag und bei Nacht
+Befund v0.290.0 Eisgang W12 (Probe „Sperrfeuer“, Nacht): Der Schwarm über dem Fluss ist eine Reihe Messing-Rauten `#c9a35a` mit dunklem Kreis – fast die Farbe meiner Verbindungen `#d4a24c`, der Rauten auf dem Luftweg und der Güter-Kisten. Er liest sich wie ein Förderband meines Netzes, nicht wie ein Angriff. Trudelnde Flieger erkennt man nur an der Neigung. Genau diese Probe fragt aber: „Wo trifft die Flak den Schwarm?“
+**Leitsatz: „Messing gehört dem Spieler.“** Kein Gegner trägt Messing oder Gold als Fläche (Ausnahme: das Zahnrad, das ein zerstörter Gegner fallen lässt, und der Metallrand der Bosse, E3.3).
+
+**V1 Der Flieger als Segler** (`THEME.enemies.flyer`; Form bleibt die Raute aus E, 0,54 × 0,40 Felder):
+| Teil | Wert |
+|---|---|
+| Bespannung (Fläche) | Segeltuch `#e6e0d2`, Tag und Nacht gleich |
+| Vorderkante (die 2 Rautenseiten in Flugrichtung) | Signalrot `#d9604c`, 2,5 px – wie beim Läufer: Rot ist der Rand (M) |
+| Rumpf | Strich 0,30 × 0,06 Felder `#3a2a22` längs der Flugrichtung (statt Messing-Kreis) |
+| Kontur, Schatten, Propeller | wie heute: `#1a1f1c` 1,5 px, Bodenschatten, Scheibe `#f1ede4` @ 0,3 |
+- **Trudeln (Sperrfeuer):** zur Neigung dazu wird das Tuch `#9a948a` (angesengt), die Vorderkante blinkt @ 1 ↔ 0,4 alle 0,25 s, Rauch wie heute. Trudelnde erkennt man in einem Blick am grauen Tuch.
+- **Luftweg** (Probe Luftweg, `theme.js`): Strichlinie und Rauten in `#d9604c` @ 0,45 statt Messing – der Weg der Gegner, nicht mein Weg.
+- **Grenze:** Segeltuch nur für Flieger. Je Flieger genau ein rotes Element (die Vorderkante). Auf Schnee (III) ist Tuch : Boden nur ≈ 1,2 : 1 – dort tragen Kontur 1,5 px und Schatten @ 0,35 die Form, beides Pflicht.
+**Prüfung V:** `node tests/shot-sperrfeuer.mjs` W12 und Frostsee W8: Ein Tester zeigt ohne Text auf „die Gegner in der Luft“ und „die getroffenen“ (2 von 2). Pixel: kein Flieger-Pixel mit Farbabstand < 40 zu `#d4a24c`.
+**Reihenfolge für den Lead:** V1 Farbe und Rumpf → Trudeln → Luftweg. Keine Bilder, kein Spielstand-Wechsel.
 
 ## Palette (`src/theme.js`)
 

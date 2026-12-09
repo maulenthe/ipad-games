@@ -678,3 +678,54 @@ Befund v0.275.0 (Rostfluss W2, 1180 × 820, Nacht): Die Weiche ist der Kern von 
 **Reihenfolge für den Lead:** S3 (größter Gewinn, die Probe läuft jetzt) → S1 → S2. S4 gilt, sobald Paket E Fabriken anfasst. Kein Spielstand-Wechsel, keine Bilder.
 
 → gebaut in v0.276.0 (ins Archiv 09.12., 13:37). Prüfung Art (Rostfluss W2, Zoom 1, Nacht): Zeughaus IV + Arsenal II bestanden – Kistenstapel, Zinnen und Schild machen das HQ zur Festung, die Kisten im Depot-Ring sind klar. Leitstelle, Zoom 0,6 und Tag: offen für QA. S4 gilt weiter für jede künftige Weiche.
+
+### P. Bauen hat Wirkung, das Land lebt im Licht (Art, 08.12., 06:37) – Antwort auf Optik D – gebaut in v0.246.0–v0.247.0, Prüfung offen
+Befund: Mauritz (07.12.): „Ich finde es noch sehr hässlich. Auch das Aufbauen hat kaum Effekt … viel schöner und liebevoller mit Details.“ v0.243.0, 1180 × 820: Ein neues Gebäude wächst 0,25 s von 85 auf 100 % (`anim.buildGrow`) – 15 Bilder, im Spiel kaum zu sehen; die neue Verbindung ist sofort da, ohne Moment. Ausbau: 8 % Wachsen und 4 Funken (`fx.upgrade`). Hafenfestung W18 Zoom 1: rund zwei Drittel der Platte sind leeres Dunkel ohne ein Detail; Licht und Leben nur im Kreis um das HQ.
+**Leitsatz: „Jeder Bau ist ein Modellstück, das du auf die Platte setzt – und das Land antwortet mit Licht.“** Werte in `CONFIG.anim.build` und `THEME.scenery`. Optik läuft in Echtzeit (auch bei Tempo 3× gleich lang).
+
+**P1 Aufsetzen** (ersetzt `buildGrow`; jedes Gebäude, jeder Turm, Zeit 0 = Bau bestätigt):
+1. 0–0,12 s **Bauplatz:** 4 Messing-Ecken `#d4a24c` (Schenkel 0,25 Felder, 2 px) ziehen sich von Fußabdruck + 0,3 Felder auf die Kante zusammen und bleiben bis 0,5 s.
+2. 0,05–0,40 s **Absenken:** Das Stück kommt mit y −0,35 Felder und Maßstab 1,10 herunter (ease-out-back, 4 % Überschwung). Der Schatten (Ebene 6) bleibt am Boden: Versatz ×2 → ×1, Deckkraft ×0,5 → ×1 – man sieht das Stück über seinem Platz schweben.
+3. 0,40 s **Aufsetzen:** Staubring aus 8 Wölkchen (r 0,10 Felder, Rauchfarbe des Bioms @ 0,30 → 0) läuft von der Kante 0,45 Felder nach außen, 0,45 s. Kantenlicht (A2) 0,55 → 0,14 in 0,3 s.
+4. 0,45–0,85 s **Anschluss:** Ein Lichtpunkt `#ffd36b` Ø 0,12 Felder läuft vom versorgenden Depot oder HQ die neue Verbindung entlang (8 Felder/s, höchstens 0,4 s); die Linie entsteht hinter dem Punkt. Am Ziel geht die Lampe oder das Status-Zeichen an.
+5. bis 1,2 s **ein Rollen-Detail:** Fabrik = erste Rauchwolke, Rad dreht ¼; Turm = Lauf schwenkt einmal zum nächsten Pfad-Feld; Förderer = Rahmen senkt sich einmal; Depot = Lichtkreis wächst (B, gebaut).
+- **Grenze:** ≤ 1,2 s, ≤ 10 Teilchen je Bau, kein Kamerawackeln, kein Text. Mehrere Bauten in 0,3 s: Staubring nur für die letzten 3. Unter Zoom 0,6 nur Schritt 2 und 4. Zählt nicht ins Unruhe-Budget (eigene Aktion = Information, A Regel 4).
+
+**P2 Ausbau und Abriss:**
+- **Ausbau Sockel (Stufe):** Der neue Sockel-Teil (D: Ring, Zahnkranz, Lampe) erscheint 0,3 Felder über dem Stück und fällt in 0,22 s (ease-in) auf den Sockel. Beim Aufsetzen 6 Funken `#ffd36b` (bisher 4) und ein Ring-Puls Messing r 0,6 → 1,0 Felder @ 0,40 → 0, 0,35 s. Ersetzt `fx.upgrade.from/grow`.
+- **Ausbau Pfad (Waffe):** Die Waffe dreht einmal 360° in 0,4 s (ease-in-out), dann zeigt sie wieder zum Ziel.
+- **Abriss:** Das Stück hebt sich 0,25 Felder und blendet in 0,3 s aus, danach Staubring wie P1.3. Die Verbindung verlischt vom Stück zum Depot (umgekehrt zu P1.4).
+- **Grenze:** wie P1. Die Drehung der Waffe nur in der Bauphase; in der Welle entfällt sie (der Lauf zeigt immer sein Ziel).
+
+**P3 Das Land lebt im Netzlicht** (Modellbahn-Szenerie gegen die leere Fläche):
+- **Stücke je Kapitel** (Canvas, Kontur 1,5 px in der Boden-Fleckenfarbe, Körper L* 16–22, also dunkler als jedes Gebäude): I = Arbeiterhaus (0,6 × 0,4 Felder, Satteldach, 1 Fenster), Lattenzaun (3 Pfosten, 1,2 Felder), Kohlelore auf Stumpfgleis; II = Fischerhütte (0,5 × 0,4, Pultdach, 1 Fenster), Trockenmauer (Bogen aus 5 Steinen), Boot am Ufer (nur an Wasser); III = Hütte mit Schneedach `#c9d3dc` @ 0,5 (1 Fenster), Holzstapel, Zaun halb im Schnee.
+- **Lage:** Gruppen aus 2–3 Stücken auf freien Feldern, ≥ 2 Felder vom Pfad und von jedem Tor, nicht auf Rohstoff-Feldern. 1 Gruppe je 40 freie Felder, höchstens 8 je Karte. Lage fest aus der Karten-ID (Ansicht, nicht `rng.js`). Ein Gebäude deckt ein Stück zu (Stück nicht zeichnen, solange etwas darauf steht). Ebene 1 (Terrain-Cache), Fenster in Ebene 3 (Netzlicht-Cache).
+- **Licht:** Außerhalb des Netzlichts ist das Fenster dunkel `#2a2f2c`. Im Netzlicht: Fenster 0,08 × 0,08 Felder in der Biom-Lichtfarbe (I `#ffd9a0`, II `#e6f0ff`, III `#ffc87a`) @ 0,9, Schein r 0,25 Felder @ 0,10. Wächst ein Lichtkreis (neues Depot), gehen die Fenster darin nacheinander an, 80 ms je Fenster, von innen nach außen – das Netz bringt das Licht auf die ganze Platte. Saboteur kappt (A, Grund 3): Fenster im verlorenen Kreis gehen aus.
+- **Grenze:** Szenerie nie in Messing, nie rund wie ein Depot (nie für Baubares gehalten). Körper L* ≤ 22 (Fenster ausgenommen), Abstand zum Pfad ≥ 2 Felder (Gegner bleiben lesbar). Kein Rauch, keine Bewegung (still = kostet kein Budget). Ab 10 Gruppen wirkt die Platte voll – darum höchstens 8.
+
+**Prüfung P:** Kohlental Normal, Zoom 1,4, Video 1,5 s nach dem Bau eines Sägewerks (Playwright, 15 Bilder à 100 ms): In ≥ 6 Bildern sieht das Stück anders aus als im Endzustand (heute 2–3). Ein Tester sagt „das Teil wird hingestellt“. Hafenfestung W18 Zoom 1: jede Kartenhälfte hat ≥ 2 Szenerie-Gruppen; im Netzlicht ≥ 4 Fenster an, außerhalb alle dunkel. Pixel: Szenerie-Körper L* ≤ 22. `perf-sl.mjs`: p95 Eisenkessel W18 steigt um höchstens 1 ms (P3 liegt im Cache).
+**Reihenfolge für den Lead:** P1 (größter Gewinn, nur Zeichnung) → P2 → P3. Kein Spielstand-Wechsel, keine Bilder.
+
+→ gebaut in v0.246.0–v0.247.0 (ins Archiv 09.12., 19:37). Prüfung P offen (QA).
+
+### T. Panzer spricht: Abprall oder Durchschlag (Art, 09.12., 13:37) – erweitert F3, gilt bei Tag und bei Nacht
+Befund v0.282.0 (Polarnacht W25, Bot `BRIDGE_P`, 1180 × 820, Zoom 1,2): Zwei Dampfkolosse (Panzerung 4) laufen durch das Netz. Ein Bolzen mit 3 Schaden (es kommt 1 durch) und eine Granate mit 24 Schaden sehen **gleich** aus: F3 zeigt bei jedem Treffer auf Panzer dieselben 3 goldenen Funken. Die Lektion „harte Treffer schlagen durch, viele kleine prallen ab“ steht nur als Text: im Endfenster („Dampfkoloss fällt zu spät“) und als Ursache „Bolzen prallen ab“ – nach 40 Minuten (QA-Spaß 09.12., Punkte 2 und 3). Dasselbe gilt ab Kapitel I für Panzerkäfer gegen Armbrust und für Säure, die Panzer frisst: Die Wirkung sieht man nicht.
+**Leitsatz: „Was abprallt, sieht man abprallen.“** Der Spieler sieht in der ersten Panzer-Welle, welcher Turm beißt – ohne Fenster. Das macht auch Säure (ätzt Panzer) und Durchschlag-Linien auf der Karte wertvoll (Kurs SL Punkt 3).
+
+**T1 Treffer-Grad** (reine Funktion `hitGrade(type, amount, pierce)` in `fxview.js` oder `sim/combat.js`, mit Test; keine Änderung am Spielstand, `fx` ist flüchtig): `r = 1 − hitDamage(type, amount, pierce + etch) / amount` (Rang-Bonus kürzt sich weg). Nur Gegner mit `armor` > 0. `damageEnemy` und der Splash-Treffer geben den Grad an ihr `pushFx({ kind: 'hit', … grade })`.
+| Grad | Bedingung | Bild am Treffpunkt (Rand des Gegners, zur Quelle hin) | Körper-Blitz (F3) |
+|---|---|---|---|
+| **Abprall** | r ≥ 0,5 | Querschläger: Strich 0,35 Felder, 1,5 px, im Winkel ±35° (Seite nach `seed`) von der Einschlag-Richtung weg, Nacht `#c9cdd2` / Tag `#4a5058`, @ 0,8 → 0 in 160 ms. Dazu Ping-Ring Ø 0,12 → 0,30 Felder, 1 px, gleiche Farbe, @ 0,6 → 0 in 180 ms. | **aus** – nichts kommt durch |
+| **Kratzer** | 0,2 ≤ r < 0,5 | wie heute F3: 3 Funken `#ffd36b` (Tag `#e07a2c`, Q2), 0,10 Felder, 200 ms | wie heute (80 ms) |
+| **Durchschlag** | r < 0,2 | 4 Funken `#f08a3c`, 0,14 Felder, fliegen auf der Einschlag-Richtung **durch** den Gegner weiter (hinten aus), 220 ms. Dazu 1 Plattensplitter: Dreieck 0,08 Felder `#5b6068`, fällt 0,20 Felder nach unten, dreht 90°, @ 1 → 0 in 400 ms. | wie heute, Bosse 120 ms |
+- **Säure:** Kippt ein Grad durch `etch` von Abprall auf Kratzer oder Durchschlag, zeigt der Treffer zusätzlich 2 Ätzblasen `#b5cf3c` (F3) am Treffpunkt. So sieht man: „Säure öffnet den Panzer.“
+- **Ebene:** über dem Gegner-Körper, unter Zustands-Zeichen (F3) und Boss-Leiste. Splitter fallen auf den Pfad, nicht auf Gebäude (unter Ebene Gebäude beschneiden ist nicht nötig: 400 ms).
+
+**T2 Am Turm: „prallt ab“ ohne Text.** Ein Turm, dessen Treffer in den letzten 4 s zu ≥ 60 % Abprall waren (mindestens 5 Treffer), trägt rechts oben am Sockel das Abprall-Zeichen: zwei kurze Striche im Winkel (Querschläger-Form), 0,16 Felder, 2 px, Nacht `#c9cdd2` / Tag `#4a5058`, @ 0,85. Ein- und Ausblenden 0,3 s. Nur in der Kampfphase. Tippt man den Turm, steht im Fenster der vorhandene Satz „Bolzen prallen ab“ (`armorWord`) – Bild und Wort sind ein Paar.
+
+**T3 Grenze (Unruhe):** je Gegner höchstens 1 Abprall-Bild je 0,12 s (Bolzenhagel feuert sehr oft); auf der Karte gleichzeitig höchstens 12 Querschläger und 8 Splitter (älteste zuerst weg). Unter Zoom 0,6 (N): nur Ping-Ring und Abprall-Zeichen am Turm, keine Striche und Splitter. Kein Querschläger länger als 0,35 Felder, keiner in Rot oder Violett. Darüber flimmert der Pfad an jedem Boss wie Regen – dann zuerst die Zahl 12 senken, nicht die Dauer.
+
+**Prüfung T:** Polarnacht W25, zwei Spielstände mit Meisterstufe (harte Linie: Scharfschütze + Großkaliber; breite Linie: Bolzenhagel + Sperrfeuer), Zoom 1,2, je 3 s Kampf: Ein Tester sagt ohne Fenster, welche Linie den Koloss beißt (2 von 2). Dazu Kohlental, erste Panzerkäfer-Welle, Armbrust ohne Durchschlag: Abprall-Zeichen an der Armbrust sichtbar. Test: `hitGrade` für Läufer (immer kein Grad), Käfer mit Bolzen 3 (Abprall), Koloss mit 24 (Durchschlag), Käfer mit Säure (Grad kippt). `perf-sl.mjs` W25: p95 steigt um höchstens 0,3 ms.
+**Reihenfolge für den Lead:** T1 Abprall + Durchschlag (größter Gewinn, passt zur Probe „Meisterstufe im Finale“) → T2 → Säure-Blasen. Keine Bilder, kein Spielstand-Wechsel.
+
+→ gebaut in v0.284.0 (ins Archiv 09.12., 19:37). Prüfung T offen (QA, Polarnacht W25).
