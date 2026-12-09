@@ -12,7 +12,7 @@ import { longer } from './latewaves.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.270.0',
+  version: '0.271.0',
 };
 
 export const CONFIG = {
@@ -345,6 +345,7 @@ export const CONFIG = {
   // art: icon of the card like the build bar (POLISH 4, QA 06.12.) – building:/enemy:/fx:/tech:<key>; icon: glyph for texts.
   milestones: {
     every: 10, offer: 3,
+    chip: 'Meilenstein {n} wählen', // „in den Hintergrund“ (Gesellschafter 07.12.): the offer waits as this button
     title: 'Meilenstein: Endlos-Welle {n}', text: 'Wähle einen Vorteil. Jeder hat seinen Preis.', taken: 'Bisher gewählt: {list}',
     pool: {
       fieldHospital: { name: 'Feldlazarett', icon: '♥', art: 'fx:heart', plus: '+1 Leben je 5 Endlos-Wellen', minus: 'Gegner 5 % schneller',

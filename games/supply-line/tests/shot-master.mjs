@@ -44,7 +44,7 @@ try {
   await page.goto(`http://127.0.0.1:${server.address().port}/games/supply-line/?lang=${lang}`);
   await page.waitForFunction(() => !!window.__game);
   await page.evaluate(() => [...document.querySelectorAll('button')].find((x) => /Weiterspielen|Continue/.test(x.textContent))?.click());
-  if (process.env.SHOT_MILESTONE) await page.waitForTimeout(600);
+  if (process.env.SHOT_MILESTONE) { await page.locator('.mile-chip:not(.hidden)').click({ timeout: 5000 }); await page.waitForTimeout(600); }
   await page.waitForTimeout(400);
   const T = CONFIG.world.tile;
   await page.evaluate(([id, x, y]) => { const g = window.__game; g.cam.zoom = 1.6; g.cam.x = x; g.cam.y = y; g.select(id); },

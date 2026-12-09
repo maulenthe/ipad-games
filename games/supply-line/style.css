@@ -1643,6 +1643,10 @@ textarea {
   padding: var(--space-2) var(--space-3); border-radius: var(--radius-m); background: var(--panel); border: 1px solid var(--line); color: var(--text); font-size: var(--fs-label);
   white-space: nowrap; opacity: 0; transition: opacity .4s, transform .4s; }
 .shift-chip.show { opacity: 1; transform: translate(-50%, 0); }
+/* „Meilensteine in den Hintergrund“: the waiting offer, a quiet brass button under the wave bar (44 px tap target). */
+.mile-chip { position: absolute; transform: translateX(-50%); min-height: 44px; padding: 0 var(--space-4); border-radius: var(--radius-m);
+  background: var(--panel); border: 1px solid var(--brass); color: var(--brass); font-size: var(--fs-label); font-weight: 600; white-space: nowrap; }
+.mile-chip.hidden { display: none; }
 .goal-shift-line { display: flex; align-items: center; gap: var(--space-2); color: var(--brass); }
 /* SLC-003: points on the end stage and the factor of each modifier */
 .stage-points { font-size: var(--fs-body); color: var(--stage-sub); font-variant-numeric: tabular-nums; }

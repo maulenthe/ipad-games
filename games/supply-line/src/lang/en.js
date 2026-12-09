@@ -278,7 +278,7 @@ export const EN = {
     buildTabs: [{ name: 'Resources' }, { name: 'Processing' }, { name: 'Towers' }, { name: 'Network' }],
     gateSign: { name: 'Gate', entryName: 'Approach' },
     // SLC-022 Scheibe 3: the kits of the campaign net
-    milestones: { title: 'Milestone: endless wave {n}', text: 'Pick one advantage. Each has its price.', taken: 'Picked so far: {list}',
+    milestones: { chip: 'Pick milestone {n}', title: 'Milestone: endless wave {n}', text: 'Pick one advantage. Each has its price.', taken: 'Picked so far: {list}',
       pool: {
         fieldHospital: { name: 'Field hospital', plus: '+1 life every 5 endless waves', minus: 'Enemies 5 % faster' },
         standardParts: { name: 'Standard parts', plus: 'Depots 40 % cheaper', minus: 'Build phase 20 % shorter' },

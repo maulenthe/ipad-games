@@ -106,3 +106,14 @@ test('QA 06.12.: a milestone never has the name of a research node (one word, on
   for (const [id, m] of Object.entries(M.pool)) assert.ok(!techNames.has(m.name), `${id} „${m.name}“ is also a research node`);
   assert.equal(M.pool.piecework.name, 'Raubbau');
 });
+
+test('Gesellschafter 07.12. „in den Hintergrund“: the offer waits as a button, no window opens by itself', async () => {
+  const { readFileSync } = await import('node:fs');
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const auto = main.split('\n').filter((l) => /milestoneOffer/.test(l) && /openMilestone\(\)/.test(l));
+  assert.ok(auto.every((l) => /onMilestone\(\)/.test(l)), 'openMilestone only behind the tap');
+  assert.match(main, /ui\.setMilestoneChip\(/);
+  assert.match(M.chip, /\{n\}/);
+  const { EN } = await import('../src/lang/en.js');
+  assert.match(JSON.stringify(EN), /Pick milestone \{n\}/);
+});

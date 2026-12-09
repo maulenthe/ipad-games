@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.271.0 (SL-Lead, 09.12.) – Meilensteine in den Hintergrund:** `ui.setMilestoneChip(label|null)` (`.mile-chip` unter `#hud-goal`), `handlers.onMilestone` öffnet `openMilestone()`; kein Auto-Öffnen mehr. Text `CONFIG.milestones.chip`. Bilder: `shot-milestone.mjs`, `shot-master.mjs`, `shot-shift.mjs` tippen zuerst den Knopf.
 > **Stand v0.270.0 (SL-Lead, 09.12.) – Wetter raus (Paket A):** `weatherview.js`, `THEME.weather`, `winterArt.snowfall`, Schicht `haze`/`snow`, Schalter „Wetter“ (`settings.js`, `meta.weatherOn` bleibt ungenutzt liegen) gelöscht; `drawBiomeLive`/`drawWinterLive` ohne `weather`. Test in `settings.test.js`.
 > **Stand v0.267–0.269 (SL-Lead, 09.12.) – ART R „Die Welle ist gehalten“ fertig:** `src/heldfx.js` (`heldPlan`, `drawHeld`, `flagPose`, `arrowLoud`, `coinCount`, `goldShown`, `homeCount`), Werte `CONFIG.anim.held`, Farben `THEME.held`/`THEME.pathArrow` (leise im Cache, laut je Bild über `drawPathArrows`). main.js: `held` je Partie, Bericht nach `total`, `flyFromHq` (Rufbonus `.coin.call`), `homesNow`; render.js „Gewehr ab“ über `pathAim`, Flagge `view.flag`, Fenster `view.homes`. Test `held-fx.test.js`, Bild `node tests/shot-held.mjs <präfix> [lang] [welle]`.
 > **Stand v0.269.1 (SL-Lead, 09.12.) – Code-Umbau Scheibe 2a:** Endfenster in `src/endwindow.js` (`host` = Modal des HUD: `openModal`, `closeModal`, `lock`, `openCampaign` …), `el` in `src/dom.js` für weitere Fenster. Quelltext-Tests lesen `ui.js` + `endwindow.js`.

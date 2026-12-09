@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.271.0 – 2026-12-09 · Meilensteine warten auf dich
+- **Meilensteine im Endlos-Spiel stehen jetzt im Hintergrund** (Entscheidung des Gesellschafters): Nach jeder 10. Endlos-Welle hält das Spiel nicht mehr an, und kein Fenster springt auf. Unter der Wellen-Leiste wartet der Knopf „Meilenstein 10 wählen“. Du tippst ihn, wenn du Zeit hast. Bis dahin läuft die Partie normal weiter.
+- Das Wahlfenster selbst ist gleich: 3 Vorteile mit ihrem Preis und der Wirkung auf deine Partie.
+
 ## v0.270.0 – 2026-12-09 · Klare Sicht: kein Wetter mehr
 - **Das Wetter ist raus** (Entscheidung des Gesellschafters): Kein Kohlestaub-Dunst, keine Nebelbänke, kein Schneefall und kein Sturm mehr über dem Bild. Du siehst Gegner, Türme und Wege immer klar.
 - **Einstellungen:** Der Schalter „Wetter“ ist weg. Es bleiben Sprache und Tipps.

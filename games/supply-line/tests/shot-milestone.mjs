@@ -22,6 +22,7 @@ try {
   await page.evaluate(() => window.__game.start('eisenkessel', 'normal'));
   await page.waitForTimeout(800);
   await page.evaluate((ids) => { window.__game.state.milestoneOffer = { wave: 10, ids }; }, list.split(','));
+  await page.locator('.mile-chip:not(.hidden)').click({ timeout: 5000 }); // the offer waits as a button
   await page.locator('.milestone-card').first().waitFor({ timeout: 5000 });
   await page.waitForTimeout(400);
   await page.screenshot({ path: out });

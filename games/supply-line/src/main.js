@@ -592,6 +592,7 @@ function titleModel() {
 const ui = createUI(document.getElementById('ui'), {
   onSpeed(s) { speed = s; ui.setSpeed(speed); },
   // QA-Spaß 07.12.: „Rest 3×“ – the fastest tempo for the rest of this wave; the wave end gives back the tempo from before.
+  onMilestone() { if (state.milestoneOffer && !isOver(state) && !ui.isModalOpen()) openMilestone(); },
   onRest() { rest.from = speed; speed = Math.max(...CONFIG.sim.speeds); ui.setSpeed(speed); ui.setRestOffer(false); },
   onModal(open) {
     if (open) { speedBeforeModal = speed; speed = 0; } else { speed = speedBeforeModal; }
@@ -2955,8 +2956,8 @@ function updateUI() {
     }
     prevPhase = state.phase;
   }
-  // SLC-019: an open milestone offer asks at once (also after loading a save); the match waits behind the window.
-  if (state.milestoneOffer && !isOver(state) && !ui.isModalOpen() && !ui.isTitleOpen()) openMilestone();
+  // Gesellschafter 07.12. „Meilensteine in den Hintergrund“: an open offer waits as a button, the match runs on.
+  ui.setMilestoneChip(state.milestoneOffer && !isOver(state) ? fill(CONFIG.milestones.chip, { n: state.milestoneOffer.wave }) : null);
   // QA 2026-11-30: never over the main menu (a lost save opens with the menu, "Letzte Partie ansehen" shows it).
   if (isOver(state) && !endShown && !ui.isModalOpen() && !ui.isTitleOpen()) {
     endShown = true;

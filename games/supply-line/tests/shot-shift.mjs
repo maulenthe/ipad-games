@@ -38,6 +38,7 @@ async function shot(save, chip) {
   await page.evaluate(() => [...document.querySelectorAll('button')].find((x) => /Weiterspielen|Continue/.test(x.textContent))?.click());
   await page.waitForTimeout(700);
   if (chip) {
+    await page.locator('.mile-chip:not(.hidden)').click({ timeout: 5000 });
     await page.evaluate(() => document.querySelector('.milestone-card')?.click());
     await page.waitForTimeout(1500);
   }
