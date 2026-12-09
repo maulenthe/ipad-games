@@ -9,7 +9,6 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [NORMAL] (QA-Spaß, 2026-12-09) **Kauf oder Leasing mit „Bringt pro Tag“ (v0.54.1): Note 7/10, Verständlichkeit 8/10.** Gespielt per Playwright (1180 × 820, Touch): Start mit Berlin – Paris, Tag 2, Flottenleiste → Turboprop. Keine Konsolenfehler. **Was trägt:** Vor dem Kauf sehe ich „Kaufen +2.963 € · Leasen −3.037 € pro Tag, auf Berlin – Paris“, grün und rot. Die Wahl ist jetzt eine Rechnung, kein Raten. **Was nicht trägt:** Der Kauf kostet 150.000 € von 158.690 € Kasse. Das Fenster sagt nicht, was danach bleibt und ob ich dann die Fixkosten noch zahle. Leasen ist hier nur Verlust, der Knopf ist trotzdem gleich blau wie „Kaufen“. **Idee:** Eine Zeile „Kasse danach: 8.690 €“ unter „Heute“; bei negativem Gewinn den Knopf „Leasen“ in der neutralen Farbe.
 
 > **Feature-Entscheidungen des Gesellschafters (07.12., 23:15) – gelten vor „Hub Tycoon 2.1“.** Volle Liste mit Kommentaren: `ENTSCHEIDUNGEN.md`. In der Nacht 07./08.12. baut eine interaktive Claude-Session (CEO, Auftrag von Mauritz) die Pakete A–C direkt auf `main`. Codex: danach `git pull`, dann weiter.
 
@@ -79,6 +78,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 
 ## Übernommen
+
+- [x] [NORMAL] (QA-Spaß, 2026-12-09) **Kauf oder Leasing mit „Bringt pro Tag“ (v0.54.1): Note 7/10, Verständlichkeit 8/10.** Gespielt per Playwright (1180 × 820, Touch): Start mit Berlin – Paris, Tag 2, Flottenleiste → Turboprop. Keine Konsolenfehler. **Was trägt:** Vor dem Kauf sehe ich „Kaufen +2.963 € · Leasen −3.037 € pro Tag, auf Berlin – Paris“, grün und rot. Die Wahl ist jetzt eine Rechnung, kein Raten. **Was nicht trägt:** Der Kauf kostet 150.000 € von 158.690 € Kasse. Das Fenster sagt nicht, was danach bleibt und ob ich dann die Fixkosten noch zahle. Leasen ist hier nur Verlust, der Knopf ist trotzdem gleich blau wie „Kaufen“. **Idee:** Eine Zeile „Kasse danach: 8.690 €“ unter „Heute“; bei negativem Gewinn den Knopf „Leasen“ in der neutralen Farbe. → erledigt in v0.55.0 („Kasse danach“, rote Zahl unter einem Tag Fixkosten, nur der empfohlene Knopf blau, Verlust wird nie empfohlen).
 
 - [x] [NORMAL] (QA-Spaß, 2026-12-05) **v0.45.0 „Kauf oder Leasing ab Spielbeginn“: Note 6/10.** Gespielt: Neues Spiel, Woche 1, 1180 × 820, Deutsch, keine Konsolenfehler. Trägt: Das Fenster stellt beide Wege nebeneinander: Kaufen „Heute 150.000 € · Pro Woche 5.000 €“ (zu wenig Geld), Leasen „Heute 15.000 € · Pro Woche 10.250 €“. Der Satz „Leasing schont deine Kasse und kostet dafür jede Woche mehr“ ist klar. Trägt nicht: Bei beiden steht „Bringt pro Woche: Erst auf einer Route“. Ich sehe nur Kosten, keinen Gewinn. Die Frage von Mauritz („lohnt sich das?“) bleibt offen. Idee: „Bringt pro Woche“ für die beste freie Route vom Hub schätzen (z. B. „Berlin–Paris: ~+14.000 €“) und darunter die Bilanz je Weg zeigen („Leasen: +3.750 €/Woche“, „Kaufen: +9.000 €/Woche“). → erledigt in v0.54.1 („Bringt pro Tag“ auf der besten Route, beide Wege mit eigenem Gewinn).
 

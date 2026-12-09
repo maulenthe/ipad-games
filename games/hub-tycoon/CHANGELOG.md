@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.55.0 · 2026-12-09 · Was bleibt in der Kasse?
+
+- Im Fenster „Kauf oder Leasing“ steht unter „Heute“ jetzt „Kasse danach“. So siehst du, was nach dem Kauf übrig bleibt.
+- Reicht der Rest nicht für die Fixkosten eines Tages, ist die Zahl rot. Darunter steht, wie hoch deine Fixkosten pro Tag sind.
+- Nur der empfohlene Weg hat einen blauen Knopf. Ein Weg, der auf der Route Verlust bringt, wird nie empfohlen. Bringt keiner von beiden ein Plus, sagt das Fenster: „Eröffne lieber eine neue Route.“
+- Lässt der Kauf zu wenig in der Kasse, empfiehlt das Fenster Leasing, wenn es Gewinn bringt.
+
 ## v0.54.1 · 2026-12-09 · Lohnt sich das Flugzeug?
 
 - Kaufst du ein Flugzeug unten in der Flottenleiste, steht bei Kaufen und Leasen jetzt „Bringt pro Tag“ mit einer Zahl: der Gewinn auf der Route, auf der das Flugzeug am meisten bringt. Darunter steht, welche Route das ist, z. B. „auf Berlin – Paris“.

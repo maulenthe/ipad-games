@@ -5,16 +5,13 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Ri
 
 ## Übergabenotiz (2026-12-09, Claude-HT-Reserve, Codex ohne Tokens)
 
-- **v0.53.1 Rand-Wechsel** (QA 09.12.): Zieht man im Transatlantik eine Route an den Bildrand (`camera.lensEdgePx` 44), ruft `onDragMove` `fitToCities()` auf (`nearEdge` in `engine/camera.js`).
-- **v0.53.0 Europa-Lupe** (QA 08.12.): `onLens`/`europeCities`/`americaOnScreen` in `main.js` (reine Kamera, kein State), `ui.setLens` + `.lens-button` unten rechts, nur im Transatlantik. Leiste: `.res-label` „Wert“/„Kasse“.
-- **v0.52.1 Netzkosten halbiert:** `economy.networkSlotStep` 1.000 → 500 (Balance 09.12.). `playMinutes` liefert `profitByDay`. Rundungs-Test erlaubt für die Netz-Stufe 500 €.
-- **v0.52.0:** Bonus-Restzeit, `rivalChoice`, `networkFeeRise`. v0.46–v0.51 siehe CHANGELOG. Kein neuer Spielstand seit v0.51.0.
+- **v0.55.0 Kasse danach** (QA-Spaß 09.12.): `acquisitionQuote` liefert je Wahl `cashAfter`, `tight` (Kasse < Fixkosten von gestern + Flugzeug), dazu `fixedPerDay` und `recommend` ('buy'|'lease'|null, ersetzt `recommendLease`). Nie Verlust empfehlen; sichere Wahl vor knapper. Nur der empfohlene Knopf ist blau.
+- **v0.54.x:** Ziel-Symbole in Anthrazit (`shapes.js`, `ui.queueDiscRadius`), Transatlantik-Ringe (`reachableAcross`, `ui.reachRingMs`); Kauf ohne Route schätzt auf der besten Route (`bestRouteFor`).
+- **v0.53.x:** Europa-Lupe (`onLens`, nur Kamera, kein State), Rand-Wechsel (`camera.lensEdgePx`). Panels geteilt: `panels.js`, `report-panels.js`, `price-panel.js`, `panel-kit.js`. Neue Ansicht = neue Datei.
+- **v0.52.x:** Bonus-Restzeit, `rivalChoice`, `networkFeeRise`, `economy.networkSlotStep` 500. Kein neuer Spielstand seit v0.51.0.
 - **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat. Umbenennen nur mit Migration.
-- **v0.53.2 Panels geteilt:** `panels.js` (Route, Flughafen, Flotte), `report-panels.js` (Bilanzen, Finanzen, Kapitel-Ende), `price-panel.js` (Preis, Konkurrenz), `panel-kit.js` (row, exactPrice, routeName, planePreview, signed). Neue Ansicht = neue Datei.
-- **v0.54.0 Ziele lesbar:** `destinationColor` ist weg, Symbole immer Anthrazit (`shapes.js`), Reihe mit weißer Scheibe (`ui.queueDiscRadius`, `queueCountPx`). Transatlantik: `reachableAcross` (sim/actions) + `view.drag.jumpedAt` → Ringe `ui.reachRingMs`.
-- **v0.54.1:** `acquisitionQuote` ohne Route schätzt auf der besten Route (`bestRouteFor`, gibt `route` zurück).
 - **Nächster Auftrag:** QA 02.12. Zielkarte verdeckt den Hub (Alpenkreuz), dann Art 02.12. Flughafen-Bild im Panel.
-- **Offen:** Passive Airline sammelt in 60 Min. etwa 3 Mio. € Wert. Prognose kennt volle Terminals nicht. Turboprop geleast auf Berlin–Paris bringt −3.037 €/Tag (Kauf +2.963 €): Leasing prüfen (Balance).
+- **Offen:** Passive Airline sammelt in 60 Min. etwa 3 Mio. € Wert. Prognose kennt volle Terminals nicht. Leasing geprüft (09.12.): erstes Flugzeug auf neuer Route geleast +33 Tsd. €/Tag, nur ein zweites auf Berlin–Paris verliert. Balance bleibt.
 
 ## Jetzt
 
@@ -135,6 +132,7 @@ _(vom CEO im Push vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- **v0.55.0 – Was bleibt in der Kasse?** Kauf/Leasing zeigt „Kasse danach“, Fixkosten-Warnung, empfiehlt nie einen Verlust (QA-Spaß 09.12.).
 - **v0.54.1 – Lohnt sich das Flugzeug?** Kauf/Leasing aus der Flottenleiste zeigt den Gewinn auf der besten Route (QA 05.12.).
 - **v0.54.0 – Ziele auf einen Blick:** Ziel-Symbole in Anthrazit auf weißer Scheibe (Art 06.12.), Ringe für erreichbare Städte nach dem Sprung über den Atlantik (QA 09.12.).
 - **v0.52.0 – Jede Wahl zeigt vorher ihren Preis:** Restzeit des Städte-Bonus, Mitgehen/Bleiben gegen Nordlicht Air, Netzkosten beim Ziehen der 4. Route.

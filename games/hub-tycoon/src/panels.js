@@ -102,27 +102,35 @@ function modelButton(option, action, ctx, plan = null) {
 export function acquisitionPanel(state, { planeType, routeId }, { choose, close }) {
   const model = CONFIG.planes[planeType];
   const route = routeById(state, routeId);
-  const { choices, recommendLease, weeks, route: target } = acquisitionQuote(state, planeType, route);
+  const { choices, recommend, weeks, route: target, fixedPerDay } = acquisitionQuote(state, planeType, route);
   const where = () => !route && target ? el('small', { class: 'muted' }, 'auf ' + routeName(target)) : null;
+  const advice = {
+    lease: 'Leasing schont deine Kasse und kostet dafür jeden Tag mehr.',
+    buy: `Kaufen ist über ${weeks} Tage günstiger und das Flugzeug gehört dir.`,
+    none: choices.some(c => c.affordable)
+      ? 'Hier bringt ein weiteres Flugzeug kein Plus. Eröffne lieber eine neue Route.'
+      : 'Für beide Wege fehlt dir Geld.',
+  }[recommend ?? 'none'];
   return [
     el('h2', {}, model.name + ' · Kauf oder Leasing'),
     el('div', { class: 'acquisition-model' }, planePreview(planeType, 136),
       el('div', {}, el('b', {}, `${int(model.seats)} Sitze · ${int(model.range)} km`),
         el('p', { class: 'muted' }, (route ? routeName(route) : 'Flugzeug für den Hangar') + ' · Kasse ' + exactPrice(state.cash)))),
-    el('div', { class: 'acquisition-choices' }, ...choices.map(({ leased, today, weekly, gain, affordable }) => {
+    el('div', { class: 'acquisition-choices' }, ...choices.map(({ leased, today, weekly, gain, cashAfter, tight, affordable }) => {
       const label = leased ? 'Leasen' : 'Kaufen';
+      const accent = recommend === (leased ? 'lease' : 'buy') ? ' accent' : '';
       return el('section', { class: 'acquisition-choice' },
         el('h3', {}, label),
         row('Heute', exactPrice(today)),
+        row('Kasse danach', exactPrice(cashAfter), tight || cashAfter < 0 ? 'bad' : null),
+        affordable && tight ? el('small', { class: 'muted' }, `Fixkosten ${exactPrice(fixedPerDay + weekly)} pro Tag`) : null,
         row('Pro Tag', exactPrice(weekly)),
         row('Bringt pro Tag', gain === null ? 'Erst auf einer Route' : signed(gain, money), gain < 0 ? 'bad' : 'good'),
         where(),
-        el('button', { class: 'btn wide accent', disabled: affordable ? null : '', onclick: () => choose(leased) },
+        el('button', { class: 'btn wide' + accent, disabled: affordable ? null : '', onclick: () => choose(leased) },
           affordable ? label : 'Zu wenig Geld'));
     })),
-    el('p', { class: 'muted' }, recommendLease
-      ? 'Leasing schont deine Kasse und kostet dafür jeden Tag mehr.'
-      : `Kaufen ist über ${weeks} Tage günstiger und das Flugzeug gehört dir.`),
+    el('p', { class: 'muted' }, advice),
     el('button', { class: 'btn wide', onclick: close }, 'Abbrechen'),
   ];
 }

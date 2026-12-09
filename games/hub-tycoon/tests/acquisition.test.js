@@ -7,6 +7,7 @@ import { createNewGame } from '../src/sim/state.js';
 import { serialize, deserialize } from '../src/sim/save-format.js';
 import { playMinutes } from './bots.js';
 import { companyValueBreakdown } from '../src/sim/finance.js';
+import { runDays } from './helpers.js';
 
 test('both choices quote actual costs and can lease before finance unlocks', () => {
   const state = createNewGame('free', 4);
@@ -16,14 +17,14 @@ test('both choices quote actual costs and can lease before finance unlocks', () 
   assert.equal(quote.choices[0].today, CONFIG.planes.turboprop.price);
   assert.equal(quote.choices[1].today, CONFIG.planes.turboprop.price * CONFIG.fleet.lease.signingRate);
   assert.ok(quote.choices[1].weekly > quote.choices[0].weekly);
-  assert.equal(quote.recommendLease, true);
+  assert.equal(quote.recommend, 'lease');
   const result = applyAction(state, { type: 'buyPlane', planeType: 'turboprop', leased: true });
   assert.ok(result.ok, result.reason);
   assert.equal(state.cash, before.cash - quote.choices[1].today);
   assert.equal(state.planes.at(-1).leased, true);
   assert.deepEqual(deserialize(serialize(state)), state);
   state.cash = CONFIG.planes.turboprop.price * 3;
-  assert.equal(acquisitionQuote(state, 'turboprop').recommendLease, false);
+  assert.equal(acquisitionQuote(state, 'turboprop').recommend, 'buy');
 });
 
 test('purchase and cautious leasing both operate through thirty weeks; inactivity falls behind', () => {
@@ -55,4 +56,46 @@ test('a plane for the hangar shows its gain on the route where it helps most', (
   assert.equal(quote.route, state.routes[gains.indexOf(Math.max(...gains))]);
   assert.equal(quote.choices[0].gain, Math.max(...gains));
   assert.ok(quote.choices[1].gain < quote.choices[0].gain, 'leasing costs more per day');
+});
+
+test('a way that loses money is never recommended; the cash after the deal is shown (QA 09.12.)', () => {
+  const state = createNewGame('free', 4);
+  const [a, , c] = state.unlocked;
+  const { routeId } = applyAction(state, { type: 'openRoute', a, b: c });
+  assert.ok(applyAction(state, { type: 'assignPlane', routeId, planeId: state.planes[0].id }).ok);
+  runDays(state, 2 * CONFIG.time.daysPerWeek);
+  const route = state.routes[0];
+  const quote = acquisitionQuote(state, 'turboprop', route);
+  const [buy, lease] = quote.choices;
+  for (const choice of quote.choices) assert.equal(choice.cashAfter, state.cash - choice.today);
+  assert.ok(buy.affordable && buy.gain > 0, 'a second plane pays on this route when bought');
+  assert.ok(lease.affordable && lease.gain < 0, 'leased it costs more than it brings');
+  assert.equal(quote.recommend, 'buy');
+  assert.ok(quote.fixedPerDay > 0);
+  assert.equal(buy.tight, buy.cashAfter < quote.fixedPerDay + buy.weekly);
+  // The same plane with a smaller cash: the purchase is out of reach and leasing still loses.
+  state.cash = buy.today - 1;
+  assert.equal(acquisitionQuote(state, 'turboprop', route).recommend, null);
+  // With enough cash for both, a profitable way keeps the fixed costs of one day in reserve.
+  state.cash = 10_000_000;
+  const rich = acquisitionQuote(state, 'turboprop', route);
+  assert.ok(rich.choices.every(choice => !choice.tight));
+  assert.equal(rich.recommend, 'buy');
+});
+
+test('a purchase that leaves less than one day of fixed costs gives way to a profitable lease', () => {
+  const state = createNewGame('free', 4);
+  const [a, , c] = state.unlocked;
+  state.cash = 10_000_000;
+  const { routeId } = applyAction(state, { type: 'openRoute', a, b: c });
+  assert.ok(applyAction(state, { type: 'assignPlane', routeId, planeId: state.planes[0].id }).ok);
+  runDays(state, CONFIG.time.daysPerWeek);
+  const fresh = applyAction(state, { type: 'openRoute', a: state.unlocked[1], b: c });
+  assert.ok(fresh.ok, fresh.reason);
+  const route = state.routes.find(r => r.id === fresh.routeId);
+  state.cash = CONFIG.planes.turboprop.price + 1_000;
+  const quote = acquisitionQuote(state, 'turboprop', route);
+  const [buy, lease] = quote.choices;
+  assert.ok(buy.tight && buy.gain > 0 && lease.gain > 0 && !lease.tight);
+  assert.equal(quote.recommend, 'lease');
 });
