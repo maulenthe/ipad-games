@@ -2,9 +2,12 @@
 // Time 0 = the wave is held (last enemy gone). Real seconds (also at 3×), values in CONFIG.anim.held.
 // - Feierabend-Welle: light dots run from the HQ over every link of the network (they split at the depots) and on to
 //   each building; every piece they reach lights up once.
+// - The road goes still: the path chevrons fade to their quiet part until the next wave (arrowLoud).
+// - Towers rest: between waves the barrels swing back towards the nearest path tile (render.js, pathAim).
 // - The HQ flag rises from ⅔ to full height and waves faster for a moment (it hangs lower during a wave).
-// - The wave gold flies as up to 6 coins from the HQ into the gold counter (ui.flyCoins); the counter counts up.
-// heldPlan, flagPose, coinCount and goldShown are pure (tests/held-fx.test.js); drawHeld takes the frame's ctx.
+// - The wave gold flies as up to 6 coins from the HQ into the gold counter (ui.flyCoins); the counter counts up. The
+//   gold of an early call flies as its own coin with a patina ring when the wave is called.
+// heldPlan, flagPose, arrowLoud, coinCount and goldShown are pure (tests/held-fx.test.js); drawHeld takes the frame's ctx.
 import { CONFIG } from './config.js';
 import { THEME } from './theme.js';
 import { centerOf, def } from './sim/network.js';
@@ -140,6 +143,16 @@ export function flagPose(phase, sinceHeld, sinceStart) {
   if (sinceHeld == null) return { lift: 1, flutter: 1 };
   const k = clamp01((sinceHeld - F.at) / F.rise);
   return { lift: F.low + (1 - F.low) * k, flutter: sinceHeld >= F.at && sinceHeld < H().total ? F.flutter : 1 };
+}
+
+/**
+ * ART R1.1 „Die Straße wird still“: how loud the path chevrons are (1 = as always, 0 = only their quiet part). After a
+ * held wave they go quiet in `fade` s and stay so; when the next wave starts they come back in `back` s.
+ */
+export function arrowLoud(phase, sinceHeld, sinceStart) {
+  const Q = H().quiet;
+  if (sinceHeld == null) return 1;
+  return phase === 'wave' ? clamp01(sinceStart / Q.back) : 1 - clamp01(sinceHeld / Q.fade);
 }
 
 /** k coins for the wave gold: min(6, ⌈gold / 10⌉), none without gold. */

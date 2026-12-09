@@ -200,7 +200,9 @@ export const THEME = {
   gridLight: { color: '#e8efe9', out: 0.02, lit: 0.05, build: 0.06 },
   path: '#4a3a2a', // ART A2: the enemy path is a quiet dark lane (L* 23–27), never the brightest surface
   pathEdge: '#5c4a36',
-  pathArrow: 'rgba(241,237,228,0.16)', // SL-028: quiet chevrons along the path (direction to the gate)
+  // SL-028: quiet chevrons along the path (direction to the gate), together 0.16. ART R1.1: after a held wave only the
+  // quiet part stays (the cache) until the next wave starts; the loud part lies over it (0.065 + 0.102 ≈ 0.16).
+  pathArrow: { quiet: 'rgba(241,237,228,0.065)', loud: 'rgba(241,237,228,0.102)', width: 0.07 },
   // Probe Luftweg (Frostsee): the air route off the lanes – dashed line in flyer brass, flowing to the exit (screen px),
   // flyer rhombs every `every` tiles (size in tiles). Stronger while air enemies are on the map.
   airway: { line: '#c9a35a', glyph: 'rgba(201,163,90,0.8)', alpha: 0.55, alphaWave: 0.8, width: 2.5, dash: 8, gap: 6, flow: 14,

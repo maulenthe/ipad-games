@@ -1676,5 +1676,6 @@ textarea {
 /* ART R1.4 „Gold kommt an“ (ui.flyCoins): coins fly from the HQ into the gold counter, „+N“ next to it in patina. */
 .coin { position: fixed; left: 0; top: 0; width: 10px; height: 10px; border-radius: var(--radius-round); background: var(--brass);
   box-shadow: 0 0 0 1px var(--coin-rim); pointer-events: none; z-index: 40; }
+.coin.call { box-shadow: 0 0 0 1px var(--coin-rim), 0 0 0 2px var(--good); } /* gold for the early call: patina ring */
 .coin-plus { position: fixed; font-size: var(--fs-label); font-weight: 700; color: var(--good); pointer-events: none; z-index: 40;
   font-variant-numeric: tabular-nums; }

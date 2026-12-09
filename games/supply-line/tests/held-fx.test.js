@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
-import { heldPlan, flagPose, coinCount, coinLanding, goldShown, homeCount } from '../src/heldfx.js';
+import { THEME } from '../src/theme.js';
+import { heldPlan, flagPose, arrowLoud, coinCount, coinLanding, goldShown, homeCount } from '../src/heldfx.js';
 import { homeGroups, sceneryOf } from '../src/sceneryview.js';
 import { getMap } from '../src/sim/map.js';
 import { getNetwork } from '../src/sim/network.js';
@@ -60,6 +61,24 @@ test('the flag hangs at ⅔ in a wave, rises to full height after the hold and w
   assert.equal(flagPose('build', 0.3, 0).flutter, 1);
   assert.equal(flagPose('build', 0.8, 0).flutter, H.flag.flutter);
   assert.equal(flagPose('build', H.total, 0).flutter, 1);
+});
+
+test('the road goes still after a hold and loud again when the next wave starts (R1.1)', () => {
+  const Q = H.quiet;
+  assert.equal(arrowLoud('build', null, 0), 1); // no wave held yet: as always
+  assert.equal(arrowLoud('wave', null, 0), 1); // first wave: no fade-in from quiet
+  assert.equal(arrowLoud('build', 0, 5), 1);
+  assert.ok(Math.abs(arrowLoud('build', Q.fade / 2, 5) - 0.5) < 1e-9);
+  assert.equal(arrowLoud('build', Q.fade + 10, 5), 0); // stays quiet through the whole build phase
+  assert.equal(arrowLoud('wave', 12, 0), 0); // the wave starts: back from quiet …
+  assert.equal(arrowLoud('wave', 12, Q.back), 1); // … in `back` s
+  assert.ok(Q.fade <= 0.3 && Q.back <= 0.3);
+  // quiet + loud chevrons together keep the old strength 0.16, the quiet part is ≈ 0.4 of it (ART 0.08 of 0.20)
+  const alpha = (c) => Number(c.match(/,([\d.]+)\)$/)[1]);
+  const q = alpha(THEME.pathArrow.quiet);
+  const both = 1 - (1 - q) * (1 - alpha(THEME.pathArrow.loud));
+  assert.ok(Math.abs(both - 0.16) < 0.002, `together ${both}`);
+  assert.ok(Math.abs(q / both - 0.4) < 0.03, `quiet share ${q / both}`);
 });
 
 test('coins: at most 6, one per 10 gold; the counter counts up from the first landing, spending counts at once', () => {

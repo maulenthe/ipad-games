@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.269.0 – 2026-12-09 · Die Schicht ist vorbei
+- **Die Straße wird still:** Ist eine Welle gehalten, werden die Pfeile auf dem Pfad leiser. Sie bleiben leise bis zur nächsten Welle. Rufst du die Welle, kommen sie wieder.
+- **Gewehr ab:** Zwischen den Wellen drehen die Türme ihren Lauf zurück zum nächsten Pfad. Die Flak schaut weiter in den Himmel.
+- **Gold fürs frühe Rufen:** Rufst du eine Welle früh, fliegt der Bonus als eigene Münze mit grünem Ring vom HQ in deinen Gold-Zähler.
+
 ## v0.268.0 – 2026-12-09 · Das Land atmet auf
 - **Die Karte zeigt, wie weit du die Front gehalten hast.** Alle 3 Wellen ohne verlorenes Leben zieht in ein Haus auf der Karte jemand ein: Das Fenster brennt, auch außerhalb deines Netzes, und vor dem Haus liegt ein kleines Beet. Das Haus nah am HQ kommt zuerst.
 - Verlierst du in einer Welle Leben, zieht in dieser Welle niemand ein. Weg geht aber auch niemand.

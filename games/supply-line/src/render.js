@@ -1631,44 +1631,16 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
   else for (const pts of map.lines) line(pts, T * 0.96, biome.pathEdge);
   for (const pts of map.lines) line(pts, T * 0.82, biome.path);
   if (winter) drawWinterTracks(g, map.lines, T, biome.path); // ART B3.1: frozen clay with two wheel tracks
-  // SL-028 (Mini Metro): instead of a centre dash, quiet chevrons every few tiles show where enemies walk.
+  // SL-028 (Mini Metro): instead of a centre dash, quiet chevrons every few tiles show where enemies walk. The cache
+  // holds them at their quiet strength (ART R1.1); drawPathArrows lays the rest over them while the road is not still.
   g.setLineDash([]);
-  g.strokeStyle = THEME.pathArrow;
-  g.lineWidth = T * 0.07;
+  g.strokeStyle = THEME.pathArrow.quiet;
+  g.lineWidth = T * THEME.pathArrow.width;
   g.lineCap = 'round';
   g.lineJoin = 'round';
-  const STEP = 2.5;
-  for (const pts of map.lines) {
-    let next = 1.25;
-    let run = 0;
-    for (let i = 1; i < pts.length; i++) {
-      const [x0, y0] = pts[i - 1];
-      const [x1, y1] = pts[i];
-      const l = Math.hypot(x1 - x0, y1 - y0);
-      if (!l) continue;
-      const ux = (x1 - x0) / l;
-      const uy = (y1 - y0) / l;
-      // Keep chevrons off the corners (a turn reads as a turn) and on the map.
-      for (; next <= run + l; next += STEP) {
-        const s = next - run;
-        if (s < 0.45 || l - s < 0.45) continue;
-        const x = x0 + ux * s;
-        const y = y0 + uy * s;
-        if (x < 0.3 || y < 0.3 || x > map.cols - 0.3 || y > map.rows - 0.3) continue;
-        // Chevron in pixels: tip ahead along (ux, uy), wings behind on both sides (perpendicular -uy, ux).
-        const px = x * T;
-        const py = y * T;
-        const fx = ux * T * 0.13;
-        const fy = uy * T * 0.13;
-        g.beginPath();
-        g.moveTo(px - fx - fy, py - fy + fx);
-        g.lineTo(px + fx, py + fy);
-        g.lineTo(px - fx + fy, py - fy - fx);
-        g.stroke();
-      }
-      run += l;
-    }
-  }
+  g.beginPath();
+  chevrons(g, map, T);
+  g.stroke();
   g.lineCap = 'butt';
   g.fillStyle = biome.pathEdge;
   for (let r = 0; r < map.rows; r++) {
@@ -1704,6 +1676,40 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
   // Pier names: drawn each frame (drawPierNames), so a name never doubles a sign at the screen edge.
   for (const gate of gatesOf(map)) drawGate(g, gate, T); // SL-032 map 5: one gate per front
   return c;
+}
+
+/** SL-028: the path chevrons of a map as subpaths of `g` (a context or a Path2D), world px at tile size T. */
+function chevrons(g, map, T) {
+  const STEP = 2.5;
+  for (const pts of map.lines) {
+    let next = 1.25;
+    let run = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1];
+      const [x1, y1] = pts[i];
+      const l = Math.hypot(x1 - x0, y1 - y0);
+      if (!l) continue;
+      const ux = (x1 - x0) / l;
+      const uy = (y1 - y0) / l;
+      // Keep chevrons off the corners (a turn reads as a turn) and on the map.
+      for (; next <= run + l; next += STEP) {
+        const s = next - run;
+        if (s < 0.45 || l - s < 0.45) continue;
+        const x = x0 + ux * s;
+        const y = y0 + uy * s;
+        if (x < 0.3 || y < 0.3 || x > map.cols - 0.3 || y > map.rows - 0.3) continue;
+        // Chevron in pixels: tip ahead along (ux, uy), wings behind on both sides (perpendicular -uy, ux).
+        const px = x * T;
+        const py = y * T;
+        const fx = ux * T * 0.13;
+        const fy = uy * T * 0.13;
+        g.moveTo(px - fx - fy, py - fy + fx);
+        g.lineTo(px + fx, py + fy);
+        g.lineTo(px - fx + fy, py - fy - fx);
+      }
+      run += l;
+    }
+  }
 }
 
 function heartPath(g, x, y, s) {
@@ -1893,7 +1899,7 @@ export function createRenderer(canvas) {
   const depotFlares = new Map(); // ART I3: depot id -> view time a carrier last left or passed it
   const sinking = []; // { b, t0 } – demolished buildings sink and fade (at most 6)
   const settling = []; // ART P1: { b, t0, dust } – buildings set down in the last 1.2 s (dust ring, link light)
-  const pathAim = new Map(); // ART P1.5: new tower id -> angle to the nearest path tile (one swing after it lands)
+  const pathAim = new Map(); // ART P1.5 + R1 „Gewehr ab“: tower id -> angle to the nearest path tile (its rest between waves)
   let frameNo = 0;
   let lastNow = 0;
   let zoomNow = 1; // camera zoom of the current frame (screen-size marks)
@@ -2384,7 +2390,6 @@ export function createRenderer(canvas) {
       const age = now - k.t0;
       if (age >= A.build.total || age < 0 || !seenB.has(k.b.id)) {
         settling.splice(i, 1);
-        if (age >= A.build.total) pathAim.delete(k.b.id);
         continue;
       }
       const pose = buildPose(age);
@@ -2420,6 +2425,23 @@ export function createRenderer(canvas) {
   let lit = null;
   let litKey = '';
   let litPrev = '';
+  /** SL-028 + ART R1.1: the loud part of the path chevrons over the quiet ones of the cache (loud 0 = the road is still). */
+  let arrowPath = null;
+  let arrowKey = '';
+  function drawPathArrows(map, T, loud) {
+    if (!(loud > 0)) return;
+    const key = `${terrainMapId}|${T}`;
+    if (key !== arrowKey) { arrowPath = new Path2D(); chevrons(arrowPath, map, T); arrowKey = key; }
+    ctx.save();
+    ctx.globalAlpha = loud;
+    ctx.strokeStyle = THEME.pathArrow.loud;
+    ctx.lineWidth = T * THEME.pathArrow.width;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke(arrowPath);
+    ctx.restore();
+  }
+
   function drawLitTerrain(state, map, T, scale, now, netView, tool, shift) {
     const W = map.cols * T;
     const H = map.rows * T;
@@ -2481,7 +2503,9 @@ export function createRenderer(canvas) {
       const age = now - appeared.get(b.id);
       const up = d.tower ? upgradeAnim(b, now) : null;
       const pose = up ? null : buildPose(age);
-      const swing = pose?.detail != null && !waveNow ? pathAim.get(b.id) : undefined; // P1.5: one look at the path
+      // P1.5: one look at the path after it lands; R1 „Gewehr ab“: between waves every tower rests towards the path
+      // (flak keeps watching the sky).
+      const swing = !waveNow && (pose ? pose.detail != null : b.type !== 'flak') ? pathAim.get(b.id) : undefined;
       let aim = d.tower ? towerAim(b, dt, swing ?? (b.type === 'flak' ? flakAim(state, b) : b.aim)) : null;
       const spin = A.fx.upgrade.spin;
       if (up && !waveNow && up.p * A.upgradeSeconds < spin) aim += TAU * easeInOut(up.p * A.upgradeSeconds / spin); // ART P2
@@ -3506,6 +3530,7 @@ export function createRenderer(canvas) {
     drawPlate(ctx, map, T, cam.zoom, plate); // POLISH 5: at least THEME.board.plate.minPx on screen
     shiftNow = shiftLight.look(state, now);
     drawLitTerrain(state, map, T, scale, now, !!view.showNet, !!view.tool, shiftNow.calm ? null : shiftNow);
+    drawPathArrows(map, T, view.arrows ?? 1);
     const netNow = getNetwork(state);
     drawWindows(ctx, map, T, now, (c, r) => { // ART P3: distance to the lighting depot, −1 = dark
       const d = netNow.depotAt(c + 0.5, r + 0.5);

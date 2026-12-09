@@ -3110,7 +3110,8 @@ export function createUI(root, handlers) {
    * ART R1.4 „Gold kommt an“: k coins fly in an arc from (x, y) (screen px, the HQ) into the gold counter, 60 ms apart;
    * „+gold“ in patina stands next to the counter from the first landing. Web Animations, gone after the flight.
    */
-  function flyCoins(x, y, k, gold) {
+  /** ART R1.4: k coins (call: one coin with the patina ring for the early-call gold) and „+N“ under the counter. */
+  function flyCoins(x, y, k, gold, call = false) {
     const target = resources.querySelector('.res.gold b');
     if (!target || !k) return;
     const C = CONFIG.anim.held.coins;
@@ -3119,7 +3120,7 @@ export function createUI(root, handlers) {
     const pts = coinPath(x, y, r.left + r.width / 2, r.top + r.height / 2, C.arc, 8);
     const frames = pts.map((p) => ({ transform: `translate(${p.x - half}px, ${p.y - half}px)` }));
     for (let i = 0; i < k; i++) {
-      const coin = el('span', { class: 'coin', 'aria-hidden': 'true' });
+      const coin = el('span', { class: call ? 'coin call' : 'coin', 'aria-hidden': 'true' });
       document.body.append(coin);
       const a = coin.animate(frames, { duration: C.fly * 1000, delay: i * C.gap * 1000, easing: 'ease-in', fill: 'both' });
       a.onfinish = () => coin.remove();

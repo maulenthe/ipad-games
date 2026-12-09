@@ -84,7 +84,7 @@ import { drawNetAims } from './netaimview.js';
 import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/service.js';
 import { createShowcase, stepShowcase, showcaseView } from './sim/showcase.js';
 import { fieldsOpenedBy } from './sim/fields.js';
-import { heldPlan, drawHeld, flagPose, coinCount, goldShown, homeCount } from './heldfx.js';
+import { heldPlan, drawHeld, flagPose, arrowLoud, coinCount, goldShown, homeCount } from './heldfx.js';
 
 applyTheme(document.documentElement);
 const canvas = document.getElementById('game');
@@ -805,7 +805,7 @@ const ui = createUI(document.getElementById('ui'), {
     if (!ui.waveTap()) return; // QA 2026-12-01: a waiting „Neu: …“ card opens first
     const r = dispatch({ type: 'startWave' });
     // QA 07.12. (Kohlental W1): the bonus stands in the wave banner (a toast at the same place hid the banner).
-    if (r.ok && r.bonus) callBonus = r.bonus;
+    if (r.ok && r.bonus) { callBonus = r.bonus; flyFromHq(1, r.bonus, true); } // ART R1.4: the call gold flies as its own coin
   },
 });
 ui.setSpeed(speed);
@@ -2779,6 +2779,14 @@ function heldReport() {
   if (held.of === state) r();
 }
 
+/** ART R1.4: k coins from the main HQ into the gold counter (call: the patina-ringed coin of the early call). */
+function flyFromHq(k, gold, call = false) {
+  const hq = state.buildings.find((b) => b.type === 'hq' && !b.outpost);
+  if (!hq || !k) return;
+  const p = worldToScreen(cam, (hq.col + 1) * T, (hq.row + 1) * T);
+  ui.flyCoins(p.x, p.y, k, gold, call);
+}
+
 /** ART R1 per frame: the coins leave the HQ at 0.8 s, the report comes at 1.6 s. Age of the moment or null. */
 function updateHeld(now) {
   if (!held || held.of !== state) return null;
@@ -2786,12 +2794,7 @@ function updateHeld(now) {
   const age = now - held.at;
   if (!held.coins && age >= H.coins.at) {
     held.coins = true;
-    const hq = state.buildings.find((b) => b.type === 'hq' && !b.outpost);
-    const k = state.phase === 'build' ? coinCount(held.gold) : 0;
-    if (hq && k) {
-      const p = worldToScreen(cam, (hq.col + 1) * T, (hq.row + 1) * T);
-      ui.flyCoins(p.x, p.y, k, held.gold);
-    }
+    if (state.phase === 'build') flyFromHq(coinCount(held.gold), held.gold);
   }
   if (age >= H.total) heldReport();
   return age;
@@ -3341,10 +3344,11 @@ const loop = createLoop({
       const now = performance.now() / 1000;
       frameNow = now;
       probeLayers.carts = waysDrawCarriers(state) ? drawCartsLayer : null;
-      const flag = flagPose(state.phase, held?.of === state ? now - held.at : null, now - waveStartAt);
+      const sinceHeld = held?.of === state ? now - held.at : null;
+      const flag = flagPose(state.phase, sinceHeld, now - waveStartAt);
       flagPhase += Math.min(0.1, Math.max(0, now - flagLast)) * flag.flutter * (speed ? 1 : 0); // stands still in a pause
       flagLast = now;
-      renderer.draw(state, cam, { flag: flag.lift, flagPhase, homes: homesNow(now), valid: validGrid, showNet: netShown, selectedId, tool, ghost, plan: shownPlan()?.steps ?? null, suggest, supply, breach: breachView(), breachPlate: !ui.isModalOpen(), front: front.shown, cover: cover.shown, dry: dryMarkView(now), gaps: netGaps(state), gapStar: gapCostsStar(state), labelBox: gapLabelBox(), soon, signRoutes: entrySigned, avoid: labelAvoid, speed, weather: meta.weatherOn !== false, time: state.time, now, layers: probeLayers });
+      renderer.draw(state, cam, { flag: flag.lift, flagPhase, arrows: arrowLoud(state.phase, sinceHeld, now - waveStartAt), homes: homesNow(now), valid: validGrid, showNet: netShown, selectedId, tool, ghost, plan: shownPlan()?.steps ?? null, suggest, supply, breach: breachView(), breachPlate: !ui.isModalOpen(), front: front.shown, cover: cover.shown, dry: dryMarkView(now), gaps: netGaps(state), gapStar: gapCostsStar(state), labelBox: gapLabelBox(), soon, signRoutes: entrySigned, avoid: labelAvoid, speed, weather: meta.weatherOn !== false, time: state.time, now, layers: probeLayers });
     }
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },
