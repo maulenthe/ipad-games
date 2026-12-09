@@ -99,25 +99,27 @@ export function wayGain(state, b, i) {
     const names = [...new Set(arms.map((a) => CONFIG.buildings[a.type].short))].join(', ');
     const text = !arms.length ? t('Noch kein Turm betroffen')
       : arms.length === 1 ? t('Trifft härter: 1 Turm ({names})', { names }) : t('Trifft härter: {n} Türme ({names})', { n: arms.length, names });
-    return { kind: 'arms', text, tiles: [], online: [], arms };
+    return { kind: 'arms', text, tiles: [], online: [], arms, spots: [], ring: null };
   }
-  if (tier.radius <= netRadius(state, b) - talentAdd(state, 'radius')) return { kind: null, text: '', tiles: [], online: [], arms: [] };
+  if (tier.radius <= netRadius(state, b) - talentAdd(state, 'radius')) return { kind: null, text: '', tiles: [], online: [], arms: [], spots: [], ring: null };
   const g = stageGain(state, b, i);
-  return { kind: 'land', text: g.count ? t('Neues Land: {gain}', { gain: gainLabel(g) }) : t('Kein neues Land in Reichweite'), tiles: g.tiles, online: g.online, arms: [] };
+  // ART S3: the map draws the new land as a soft shape with a brass edge on the new radius and a dot per tower spot.
+  const ring = { ...centerOf(b), r: tier.radius + talentAdd(state, 'radius') };
+  return { kind: 'land', text: g.count ? t('Neues Land: {gain}', { gain: gainLabel(g) }) : t('Kein neues Land in Reichweite'), tiles: g.tiles, online: g.online, arms: [], spots: g.spots, ring };
 }
 
 function gainBetween(state, before, after, connected) {
   const map = getMap(state.mapId);
   const near = pathNearGrid(state, map);
   const had = coveredResources(state, map, before);
-  const gain = { connected, tiles: [], count: 0, pathSpots: 0, resources: {}, newResources: [], online: [] };
+  const gain = { connected, tiles: [], count: 0, pathSpots: 0, spots: [], resources: {}, newResources: [], online: [] };
   for (let r = 0; r < map.rows; r++) {
     for (let c = 0; c < map.cols; c++) {
       const t = map.terrainAt(c, r);
       if (t === TERRAIN.path || t === TERRAIN.water || t === TERRAIN.bridge) continue;
       if (before.covered(c, r) || !after.covered(c, r)) continue;
       gain.tiles.push([c, r]);
-      if (near[r * map.cols + c]) gain.pathSpots++;
+      if (near[r * map.cols + c]) { gain.pathSpots++; gain.spots.push([c, r]); }
       const res = resourceOf(state, t);
       if (res) gain.resources[res] = (gain.resources[res] ?? 0) + 1;
     }

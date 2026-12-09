@@ -1,5 +1,8 @@
 # Supply Line – Backlog-Archiv
 
+> **Stand v0.273.0 (SL-Lead, 09.12.) – Häuser sichtbar (QA-Spaß R2):** `homeProgress(history, startLives, total)` → `{ n, next, every }` (heldfx.js), main.js gibt `home` (+ `fresh`) an `showWaveReport`; ui.js `homeChip()`, `.rp-home`. Schild: `createWindows()` gibt `[{ x, y, a }]` zurück, render.js stellt sie als Label (prio 3, `alpha`) in `labelQ`. Werte `CONFIG.anim.held.home.sign/signFade`. Bilder: `node tests/shot-held.mjs <präfix> de 5` (W6, 2.0 s zeigt den Chip).
+> **Stand v0.272.0 (SL-Lead, 09.12.) – Frostsee spät:** `campaign.lateHp` 2,5; Bot-Tests der Karte spielen mit `grow: true` (Helfer `tests/grow.js`, baut kein Sternen-Limit ein). Nordlager bleibt 1,0 (Befund in FEEDBACK: Stern ≤ 6 Depots und `grow` vertragen sich nicht).
+
 Ausgelagert am 04.12.2026 aus „Jetzt“ (CSO-Vorgabe Lese-Last). Ältere Stand-Notizen (Technik-Übergaben v0.37–v0.142) und erledigte v1.0-Items. Nur gezielt mit `grep` lesen.
 
 > **Stand v0.271.0 (SL-Lead, 09.12.) – Meilensteine in den Hintergrund:** `ui.setMilestoneChip(label|null)` (`.mile-chip` unter `#hud-goal`), `handlers.onMilestone` öffnet `openMilestone()`; kein Auto-Öffnen mehr. Text `CONFIG.milestones.chip`. Bilder: `shot-milestone.mjs`, `shot-master.mjs`, `shot-shift.mjs` tippen zuerst den Knopf.

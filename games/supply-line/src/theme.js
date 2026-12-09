@@ -612,6 +612,19 @@ export function mixHex(base, top, k) {
 
 // Depot store (v0.238): the small bar under a depot – dark track, brass fill; `w`/`h` in tiles, at least `minPx` high.
 THEME.depotStore = { track: 'rgba(16,20,22,0.85)', fill: THEME.brass, w: 0.7, h: 0.09, minPx: 3, gap: 0.04 };
-// Probe „Depot mit Weiche“ (Paket E): the way a depot took shows on the board. Lager = a stack of crates at the lower
-// right corner (one more per stage), Umschlag = two brass arrows left and right of the ring (longer at stage III).
-THEME.depotBranch = { crate: '#d09a5c', crateEdge: '#3a2716', crateSize: 0.24, arrow: THEME.brass, arrowW: 0.06, arrowLen: [0.14, 0.2], minZoom: 0.35 };
+// ART S (09.12.): a way shows on the piece – „weiter wächst nach außen, stärker nach innen und oben“. Sizes in tiles.
+// Leitstelle / Umschlag grow outwards (mast, arms, rail ring; switch tongues), Zeughaus / Arsenal inwards and up
+// (crates, merlons, shield; crates in the ring). Under `detailZoom` only the silhouette (mast, merlons, tongues).
+THEME.branch = {
+  minZoom: 0.35, detailZoom: 0.6,
+  crate: '#d09a5c', crateEdge: '#3a2716', band: THEME.brass,
+  mast: { w: 0.08, h: 0.55, lamp: 0.14, arm: 0.3, armW: 2, cone: 40, coneLen: 0.8, coneCol: '#ffd36b', coneA: 0.10, turn: 4, busy: 0.05 },
+  rail: { r: 1.25, w: 2, a: 0.55, tongue: 0.25 },
+  stack: 0.2, merlon: { n: 5, w: 0.14, h: 0.10 }, shield: { d: 0.3, cross: '#f1ede4' },
+  notch: { size: 0.10, w: 2, max: 3, gap: 0.06 },
+  tongue: { len: 0.22, w: 3, stop: 0.08 },
+  box: { size: 0.15, at: 0.145, lift: 0.03 },
+  // S3: the preview of the new land – soft shape (night: biome light, day: the haze lifts), brass edge, tower spots
+  preview: { a: 0.14, day: { color: '#5a6a3c', a: 0.10, blend: 'multiply' }, dash: [6, 6], speed: 12, edgeW: 2, edgeA: 0.7,
+    spot: 0.10, spots: 10, ghostA: 0.5, fade: 0.3 },
+};

@@ -12,7 +12,7 @@ import { longer } from './latewaves.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.275.1',
+  version: '0.276.0',
 };
 
 export const CONFIG = {

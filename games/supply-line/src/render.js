@@ -9,6 +9,7 @@ import { nodeLook, isRingNode } from './nodeview.js';
 import { noteFactoryStates, drawPrioState, drawPrioRide, drawFrost, frostOf } from './factorystate.js';
 import { hallKind, drawChainDot, CHAIN_OF_TOWER, HALL_SPOTS, rawKind, liftL } from './hallview.js';
 import { drawWayLines } from './wayview.js';
+import { drawBranch, drawArmsNotch, armsNotches, createWayPreview } from './branchview.js';
 import { drawIceLinks } from './thawview.js';
 import { crackStage } from './sim/thaw.js';
 import { drawAirway } from './airview.js';
@@ -212,6 +213,11 @@ export function createRenderer(canvas) {
   const pathAim = new Map(); // ART P1.5 + R1 „Gewehr ab“: tower id -> angle to the nearest path tile (its rest between waves)
   let frameNo = 0;
   let lastNow = 0;
+  const wayPreview = createWayPreview(); // ART S3
+  let wayLast = null; // { g, at }: the last way preview, fades out after the choice
+  let beamAngle = -Math.PI / 2; // ART S1: Leitstelle beam
+  let beamTime = -1;
+  const branchSeen = new Map(); // ART S3: depot/HQ id -> { level, at }
   let zoomNow = 1; // camera zoom of the current frame (screen-size marks)
   let edgeMap = null; // ART N3: map of the cached road edges
   let edgeLines = [];
@@ -799,6 +805,7 @@ export function createRenderer(canvas) {
     drawSinking(state, T, now, time);
     const net = getNetwork(state);
     noteFactoryStates(state, now); // ART K1: Vorrang switches, also of factories outside the view
+    const notch = armsNotches(state); // ART S1: Zeughaus notches on the towers it reaches
     for (const b of state.buildings) {
       const d = def(b.type);
       const s = d.size * T;
@@ -876,7 +883,14 @@ export function createRenderer(canvas) {
       }
       if (d.tower) drawChainDot(ctx, x + s / 2, y + s / 2, s, CHAIN_OF_TOWER[b.type]); // ART I2: chain dot on the socket
       if (b.type === 'depot') drawDepotStore(ctx, b, x, y, s, zoomNow);
-      if (b.branch != null) drawDepotBranch(ctx, b, x, y, s, zoomNow); // Probe „Depot/HQ mit Weiche“
+      if (notch.n && d.tower && zoomNow >= THEME.branch.detailZoom && !notch.skip.includes(b.type) && net.online(b)) drawArmsNotch(ctx, x, y, s, notch.n);
+      if (b.branch != null) { // ART S1/S2: the way shows on the piece; the Leitstelle beam turns while carriers run
+        if (b.type === 'hq' && b.branch === 0 && time !== beamTime && (b.load ?? 0) > THEME.branch.mast.busy) beamAngle += dt * TAU / THEME.branch.mast.turn;
+        if (b.type === 'hq') beamTime = time;
+        drawBranch(ctx, b, x, y, s, zoomNow, socketLamp, beamAngle);
+        const bu = branchUp(b, now); // ART S3 „Wahl getroffen“: the new part lands like P2 (drop, ring pulse, sparks)
+        if (bu) upgradeBurst(x + s / 2, y + s / 2, s, bu, T);
+      }
       if (up) upgradeBurst(x + s / 2, y + s / 2, s, up, T);
       if (pose?.detail != null && d.recipe && !d.tower) { // ART P1.5: the first smoke cloud of a new factory
         const p = pose.detail;
@@ -1193,21 +1207,33 @@ export function createRenderer(canvas) {
   }
 
   /**
-   * QA-Spaß 09.12. (Probe „HQ mit Weiche“): while both ways of the selected HQ/depot stand open, the land the wider way
-   * adds (green tiles, towers it brings online with a tick) and the towers the Zeughaus reaches (gold ring).
+   * QA-Spaß 09.12. (Probe „HQ mit Weiche“) and ART S3: while both ways of the selected HQ/depot stand open, the land the
+   * wider way adds (soft shape, brass edge, tower spots; towers it brings online with a tick) and the towers the Zeughaus
+   * reaches (gold ring, ghost notch). When the ways close (a choice, deselect) the preview fades out.
    */
-  function drawWayGain(g, T) {
-    if (!g) return;
-    ctx.fillStyle = THEME.netNew;
-    for (const [c, r] of g.tiles) ctx.fillRect(c * T + 2, r * T + 2, T - 4, T - 4);
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = THEME.ok;
+  function drawWayGain(view, map, T, now) {
+    const P = THEME.branch.preview;
+    let g = view.wayGain;
+    let a = 1;
+    if (g) wayLast = { g, at: now };
+    else if (wayLast && now - wayLast.at < P.fade) { g = wayLast.g; a = 1 - (now - wayLast.at) / P.fade; }
+    else { wayLast = null; return; }
+    wayPreview.draw(ctx, g, map, T, now, a, map.biome === 'day', socketLamp);
+    ctx.globalAlpha = a;
     for (const o of g.online) {
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = THEME.ok;
       ctx.beginPath(); ctx.arc(o.x * T, o.y * T, T * 0.5, 0, TAU); ctx.stroke();
       badge(o.x * T + T * 0.38, o.y * T - T * 0.38, THEME.ok, 'tick');
     }
-    ctx.strokeStyle = THEME.gold;
-    for (const a of g.arms) { ctx.beginPath(); ctx.arc(a.x * T, a.y * T, T * 0.56, 0, TAU); ctx.stroke(); }
+    for (const t of g.arms) {
+      ctx.globalAlpha = a;
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = THEME.gold;
+      ctx.beginPath(); ctx.arc(t.x * T, t.y * T, T * 0.56, 0, TAU); ctx.stroke();
+      drawArmsNotch(ctx, (t.x - 0.5) * T, (t.y - 0.5) * T, T, 1, a * P.ghostA);
+    }
+    ctx.globalAlpha = 1;
   }
 
   /** SL-023: supply route of the selected tower: moving dashes from the source over the depots, bottleneck in red. */
@@ -1444,6 +1470,16 @@ export function createRenderer(canvas) {
   }
 
   /** SL-026: { p (0..1), path, tier } while a tower's upgrade animation runs, else null. */
+  /** ART S3: a depot/HQ stage on its way just bought – { p, tier } for upgradeBurst, else null. */
+  function branchUp(b, now) {
+    let e = branchSeen.get(b.id);
+    if (!e) { e = { level: b.level, at: -1e9 }; branchSeen.set(b.id, e); }
+    if (b.level > e.level) e.at = now;
+    e.level = b.level;
+    const p = (now - e.at) / A.upgradeSeconds;
+    return p >= 0 && p < 1 ? { p, tier: 3 } : null;
+  }
+
   function upgradeAnim(b, now) {
     const ups = tiersOf(b);
     let e = upgraded.get(b.id);
@@ -1894,7 +1930,7 @@ export function createRenderer(canvas) {
     const L = view.layers; // probe views of main.js, drawn in their ART layer (camera set): towers, carts, smoke, foes, marks
     probeLayer(L?.towers); // layer 7: Verbund brackets, veteran chevrons (on the towers, under carriers and enemies)
     drawNetGaps(view.gaps, T, now, !view.tool, cam, view.labelBox, view.gapStar);
-    drawWayGain(view.wayGain, T);
+    drawWayGain(view, map, T, now);
     drawSupplyRoute(view.supply, T, now);
     drawSuggestions(view.suggest, T, now, view.ghost);
     drawPlan(state, view.plan, T, time, now);
@@ -2346,45 +2382,6 @@ export function createRenderer(canvas) {
   }
 
   return { resize, draw, labels };
-}
-
-/**
- * Probe „Depot/HQ mit Weiche“: crates (Arsenal, Zeughaus) or two arrows (Umschlag, Leitstelle) mark the way a depot
- * or the HQ took (THEME.depotBranch).
- */
-function drawDepotBranch(ctx, b, x, y, s, zoom) {
-  const B = THEME.depotBranch;
-  if (zoom < B.minZoom) return;
-  const tier = Math.max(1, (b.level ?? 1) - 1);
-  if (b.branch === 1) {
-    const c = s * B.crateSize;
-    ctx.lineWidth = s * 0.025;
-    ctx.strokeStyle = B.crateEdge;
-    ctx.fillStyle = B.crate;
-    const spots = [[0, 0], [-1, 0], [-0.5, -1]].slice(0, tier + 1); // stage II: two crates, III: a third on top
-    for (const [dx, dy] of spots) {
-      const cx = x + s - c * 1.05 + dx * c, cy = y + s - c * 1.05 + dy * c;
-      ctx.fillRect(cx, cy, c, c);
-      ctx.strokeRect(cx, cy, c, c);
-    }
-    return;
-  }
-  const len = s * B.arrowLen[Math.min(tier, B.arrowLen.length) - 1];
-  const my = y + s / 2;
-  ctx.strokeStyle = B.arrow;
-  ctx.lineWidth = s * B.arrowW;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  for (const side of [-1, 1]) {
-    const tip = x + s / 2 + side * (s / 2 + len * 0.6);
-    ctx.moveTo(tip - side * len, my);
-    ctx.lineTo(tip, my);
-    ctx.moveTo(tip - side * len * 0.45, my - len * 0.45);
-    ctx.lineTo(tip, my);
-    ctx.lineTo(tip - side * len * 0.45, my + len * 0.45);
-  }
-  ctx.stroke();
-  ctx.lineCap = 'butt';
 }
 
 /**

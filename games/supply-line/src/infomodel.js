@@ -74,7 +74,7 @@ export function createInfoModel(host) {
     const key = `${b.id}|${b.level ?? 1}|${state.netRev}|${state.buildings.length}`;
     if (wayCache.key !== key) {
       const ways = def(b.type).branches.map((_, i) => wayGain(state, b, i));
-      Object.assign(wayCache, { key, ways, view: { tiles: ways.flatMap((w) => w.tiles), online: ways.flatMap((w) => w.online), arms: ways.flatMap((w) => w.arms) } });
+      Object.assign(wayCache, { key, ways, view: { tiles: ways.flatMap((w) => w.tiles), online: ways.flatMap((w) => w.online), arms: ways.flatMap((w) => w.arms), spots: ways.flatMap((w) => w.spots ?? []), rings: ways.map((w) => w.ring).filter(Boolean) } });
     }
     return wayCache.ways;
   }

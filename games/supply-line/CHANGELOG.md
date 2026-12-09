@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.276.0 – 2026-12-09 · Die Weiche zeigt sich am Stück (Rostfluss)
+- Den Weg von HQ und Depot siehst du jetzt am Gebäude, ohne das Fenster zu öffnen. Regel: **Weiter wächst nach außen, stärker nach innen und oben.**
+- **Leitstelle:** ein Signalmast mit Lampe (Stufe II), zwei Signal-Arme (III), ein Schienen-Kranz um das HQ (IV). Die Lampe kreist, solange Träger am HQ fahren. **Zeughaus:** Kistenstapel neben der Halle (II), Zinnen auf der Halle (III), ein Schild mit gekreuzten Läufen über dem Tor (IV). Jeder Turm mit Zeughaus-Bonus trägt eine Kupfer-Kerbe je Stufe.
+- **Umschlag:** Weichenzungen am Depot-Ring (2, dann 4). **Arsenal:** Kisten im Ring (4, dann 8).
+- Vor der Wahl ist das neue Land der Leitstelle keine Fläche aus grünen Kacheln mehr, sondern eine weiche Form mit einem laufenden Messing-Rand und einem Punkt je neuem Turmplatz. Nach der Wahl blendet die Vorschau aus, und das neue Teil setzt mit Funken auf.
+
 ## v0.275.1 – 2026-12-09 · Aufgeräumt: das Gebäude-Fenster
 - Nichts Neues zum Sehen: Was das Fenster eines Gebäudes zeigt (Zustand, Werte, Ausbau-Karten von Türmen, Depots und HQ), wird jetzt in einer eigenen Datei berechnet. Das Fenster sieht aus wie vorher.
 

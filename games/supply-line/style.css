@@ -720,7 +720,7 @@ textarea {
 /* QA-Spaß 09.12. (Probe „HQ mit Weiche“): what a way brings here; the mark matches the map (land green, Zeughaus gold ring) */
 .way-gain { margin: 0; font-size: var(--fs-label); font-weight: 600; color: var(--text); }
 .way-gain::before { content: ''; display: inline-block; width: var(--space-3); height: var(--space-3); margin-right: var(--space-1); vertical-align: -1px; }
-.way-gain.land::before { background: var(--good); opacity: 0.6; border-radius: var(--radius-s); }
+.way-gain.land::before { border: 2px dashed var(--brass); border-radius: var(--radius-round); } /* ART S3: like the brass edge on the map */
 .way-gain.arms::before { border: 2px solid var(--gold); border-radius: var(--radius-round); }
 .way-gain.none::before { display: none; }
 .dmain.down .dval b { color: var(--warn); }
