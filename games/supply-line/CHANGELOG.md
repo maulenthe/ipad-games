@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.269.1 – 2026-12-09 · Aufgeräumt: das Endfenster
+- Nichts Neues zum Sehen: Das Endfenster (Sieg, Niederlage, Endlos) hat jetzt eine eigene Datei. Es sieht aus und funktioniert wie vorher. So bleibt der Code übersichtlich, und neue Inhalte gehen schneller.
+
 ## v0.269.0 – 2026-12-09 · Die Schicht ist vorbei
 - **Die Straße wird still:** Ist eine Welle gehalten, werden die Pfeile auf dem Pfad leiser. Sie bleiben leise bis zur nächsten Welle. Rufst du die Welle, kommen sie wieder.
 - **Gewehr ab:** Zwischen den Wellen drehen die Türme ihren Lauf zurück zum nächsten Pfad. Die Flak schaut weiter in den Himmel.

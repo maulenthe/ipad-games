@@ -36,7 +36,7 @@ test('works with the result of enterVictory (first win on Kohlental)', () => {
 });
 
 test('the end screen snaps its stars in one after another (ART H3.2, reduced motion respected)', () => {
-  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  const ui = (readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/endwindow.js', import.meta.url), 'utf8'));
   assert.match(ui, /endStage\(opts\.waves\.mapId/);
   assert.match(ui, /'star-new' \}, t\('neu'\)/);
   const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');

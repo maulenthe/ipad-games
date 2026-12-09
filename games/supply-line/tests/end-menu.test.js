@@ -21,7 +21,7 @@ test('every end window has „Zum Hauptmenü“', () => {
 });
 
 test('the button opens the main menu and the campaign no longer loops back into the end window', () => {
-  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
-  assert.match(ui, /menu: \(\) => el\('button', \{ class: `btn menu[^`]*`, onclick: \(\) => \{ modalLocked = false; closeModal\(\); handlers\.onMainMenu\(\); \} \}/);
+  const ui = (readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/endwindow.js', import.meta.url), 'utf8'));
+  assert.match(ui, /menu: \(\) => el\('button', \{ class: `btn menu[^`]*`, onclick: \(\) => \{ host\.lock\(false\); host\.closeModal\(\); host\.onMainMenu\(\); \} \}/);
   assert.doesNotMatch(ui, /openCampaign\(\(\) => openEnd\(m, opts\)\)/);
 });

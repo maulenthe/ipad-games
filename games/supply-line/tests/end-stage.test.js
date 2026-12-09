@@ -63,7 +63,7 @@ test('CSS: stage 150 px (chapter 240 px), defeat grey with a red line, ≤ 18 sp
   assert.match(css, /\.panel\.end\.skip, \.panel\.end\.skip \* \{ animation: none !important; \}/);
   assert.match(css, /\.panel\.end \{ max-height: 92vh;/);
   assert.ok(E.sparks * 3 <= 18);
-  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  const ui = (readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/endwindow.js', import.meta.url), 'utf8'));
   assert.match(ui, /panel\.addEventListener\('pointerdown', \(\) => panel\.classList\.add\('skip'\)/);
   assert.match(ui, /strokeStyle = won \? THEME\.brass : THEME\.ok/, 'H3.4: lives chart in brass after a victory');
 });

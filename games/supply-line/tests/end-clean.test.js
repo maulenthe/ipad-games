@@ -5,8 +5,8 @@ import { readFileSync } from 'node:fs';
 import { mergeIdle } from '../src/sim/stats.js';
 import { fixStep } from '../src/sim/breach.js';
 
-const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
-const end = ui.slice(ui.indexOf('function openEnd('), ui.indexOf('function livesChart('));
+const ui = readFileSync(new URL('../src/endwindow.js', import.meta.url), 'utf8');
+const end = ui.slice(ui.indexOf('function openEndWindow('), ui.indexOf('function livesChart('));
 
 test('the box title names the good, the text gives only the step', () => {
   assert.equal(fixStep('Zu wenig Bolzen: +6 Sägewerke, +3 Werkstätten (315 Gold).', 'Bolzen'), 'Baue +6 Sägewerke, +3 Werkstätten (315 Gold).');

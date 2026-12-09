@@ -33,7 +33,7 @@ test('with towers the tile keeps the share and the lost wave', () => {
 });
 
 test('the end screen greys the empty tile and fills an empty „Hergestellt“', () => {
-  const ui = read('src/ui.js');
+  const ui = (read('src/ui.js') + read('src/endwindow.js'));
   assert.match(ui, /readyTile\(m, opts\.breach\)/);
   assert.match(ui, /m\.goods\.length \? goods : .*noGoodsText/);
   assert.match(read('style.css'), /\.end-tile\.none b/);
@@ -46,5 +46,5 @@ test('„kein Turm“ stands alone: no second tip about towers, no kills line ab
   const br = breachReport(s);
   assert.equal(br.reason, 'none');
   assert.deepEqual(endTips(summarize(s), br), []);
-  assert.match(read('src/ui.js'), /m\.noTowers \? CONFIG\.stats\.noTowerKillsText/);
+  assert.match((read('src/ui.js') + read('src/endwindow.js')), /m\.noTowers \? CONFIG\.stats\.noTowerKillsText/);
 });

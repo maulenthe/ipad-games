@@ -41,7 +41,7 @@ test('main.js: the guided match holds the countdown and turns the build advice o
 });
 
 test('the tutorial card: praise as a title, ✓ as a spotlight target, a ring on places to tap', () => {
-  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  const ui = (readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/endwindow.js', import.meta.url), 'utf8'));
   assert.match(ui, /coachTitle\.textContent = model\.title/);
   assert.match(ui, /key === 'confirm'/);
   assert.match(ui, /spot\.classList\.toggle\('tap'/);
@@ -179,6 +179,6 @@ test('menu stars: a first victory on Leicht shows its stars with the level name'
 test('the end window names the step to Normal in numbers', () => {
   assert.equal(levelChange('easy', 'normal'), 'Ab jetzt Normal: 20 ♥ statt 30 · 260 Gold statt 320 · Gegner +33 % Lebenspunkte');
   assert.equal(levelChange('normal', 'normal'), null);
-  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  const ui = (readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/endwindow.js', import.meta.url), 'utf8'));
   assert.match(ui, /opts\.next\?\.change \? later\(el\('span', \{ class: 'level-change' \}, opts\.next\.change\)\)/);
 });
