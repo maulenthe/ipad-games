@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.54.1 · 2026-12-09 · Lohnt sich das Flugzeug?
+
+- Kaufst du ein Flugzeug unten in der Flottenleiste, steht bei Kaufen und Leasen jetzt „Bringt pro Tag“ mit einer Zahl: der Gewinn auf der Route, auf der das Flugzeug am meisten bringt. Darunter steht, welche Route das ist, z. B. „auf Berlin – Paris“.
+- So siehst du vor dem Kauf, ob sich die Maschine lohnt und welcher Weg mehr übrig lässt. Bisher stand dort nur „Erst auf einer Route“.
+
 ## v0.54.0 · 2026-12-09 · Ziele auf einen Blick
 
 - Die Ziel-Symbole an den Städten sind jetzt dunkelgrau auf einer weißen Scheibe. Die Form allein sagt, wohin die Reisenden wollen (■ Paris, ▲ Berlin …). Farbe tragen nur noch deine Linien. So liest du die Wartenden nicht mehr der falschen Route zu.

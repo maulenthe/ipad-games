@@ -41,3 +41,18 @@ test('purchase and cautious leasing both operate through thirty weeks; inactivit
   const value = ({ state }) => companyValueBreakdown(state).total;
   assert.ok(value(buy) > 1.5 * value(passive), `${value(buy)} against ${value(passive)}`);
 });
+
+test('a plane for the hangar shows its gain on the route where it helps most', () => {
+  const state = createNewGame('free', 4);
+  state.routes = [];
+  state.planes = [];
+  assert.equal(acquisitionQuote(state, 'turboprop').choices[0].gain, null, 'no route: nothing to estimate');
+  const [a, b, c] = state.unlocked;
+  state.cash = 10_000_000;
+  for (const [x, y] of [[a, b], [a, c]]) assert.ok(applyAction(state, { type: 'openRoute', a: x, b: y }).ok);
+  const quote = acquisitionQuote(state, 'turboprop');
+  const gains = state.routes.map(route => acquisitionQuote(state, 'turboprop', route).choices[0].gain);
+  assert.equal(quote.route, state.routes[gains.indexOf(Math.max(...gains))]);
+  assert.equal(quote.choices[0].gain, Math.max(...gains));
+  assert.ok(quote.choices[1].gain < quote.choices[0].gain, 'leasing costs more per day');
+});

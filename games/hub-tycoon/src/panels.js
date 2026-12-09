@@ -102,7 +102,8 @@ function modelButton(option, action, ctx, plan = null) {
 export function acquisitionPanel(state, { planeType, routeId }, { choose, close }) {
   const model = CONFIG.planes[planeType];
   const route = routeById(state, routeId);
-  const { choices, recommendLease, weeks } = acquisitionQuote(state, planeType, route);
+  const { choices, recommendLease, weeks, route: target } = acquisitionQuote(state, planeType, route);
+  const where = () => !route && target ? el('small', { class: 'muted' }, 'auf ' + routeName(target)) : null;
   return [
     el('h2', {}, model.name + ' · Kauf oder Leasing'),
     el('div', { class: 'acquisition-model' }, planePreview(planeType, 136),
@@ -115,6 +116,7 @@ export function acquisitionPanel(state, { planeType, routeId }, { choose, close 
         row('Heute', exactPrice(today)),
         row('Pro Tag', exactPrice(weekly)),
         row('Bringt pro Tag', gain === null ? 'Erst auf einer Route' : signed(gain, money), gain < 0 ? 'bad' : 'good'),
+        where(),
         el('button', { class: 'btn wide accent', disabled: affordable ? null : '', onclick: () => choose(leased) },
           affordable ? label : 'Zu wenig Geld'));
     })),
