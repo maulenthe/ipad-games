@@ -204,9 +204,14 @@ export function ammoUse(state, base) {
   return (hasTech(state, 'ammoEff') ? base * (1 - TECH.effects.ammoSaving) : base) * f;
 }
 
-/** Probe „Depot mit Weiche“: true if a depot on this map picks a way at its first upgrade (CONFIG.depotBranches). */
+/**
+ * Probe „Depot mit Weiche“ / „HQ mit Weiche“: true if this depot or HQ picks a way at its first upgrade
+ * (CONFIG.depotBranches / CONFIG.hqBranches). A Vorposten grows like a plain depot.
+ */
 export function depotBranching(state, b) {
-  return b.type === 'depot' && (b.branch != null || !!CONFIG.depotBranches?.includes(state?.mapId));
+  if (b.branch != null) return true;
+  const maps = b.type === 'depot' ? CONFIG.depotBranches : b.type === 'hq' && !b.outpost ? CONFIG.hqBranches : null;
+  return !!maps?.includes(state?.mapId);
 }
 
 /**
@@ -214,12 +219,12 @@ export function depotBranching(state, b) {
  * branch: the way a branching depot would take (its own once chosen, else this one, else 0).
  */
 export function nextDepotStage(b, state = null, branch = 0) {
-  if (state?.endless && (b.level ?? 1) >= 3) return endlessHqStage(b);
-  if (b.branch != null || depotBranching(state, b)) {
+  if (depotBranching(state, b)) { // the ways replace the plain stages (an HQ way also replaces endless HQ IV/V)
     const way = b.branch ?? branch;
-    const stage = def('depot').branches[way]?.tiers[(b.level ?? 1) - 1];
+    const stage = def(b.type).branches[way]?.tiers[(b.level ?? 1) - 1];
     return stage ? { level: (b.level ?? 1) + 1, branch: way, ...stage } : null;
   }
+  if (state?.endless && (b.level ?? 1) >= 3) return endlessHqStage(b);
   const ups = b.outpost ? def('depot').upgrades : def(b.type).upgrades; // SL-056: a Vorposten grows like a depot
   if (!ups) return null;
   const stage = ups[(b.level ?? 1) - 1];

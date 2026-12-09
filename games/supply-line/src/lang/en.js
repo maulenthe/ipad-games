@@ -107,11 +107,15 @@ export const EN = {
         storeLabel: 'Store', storeUnit: 'per ammo', storeNone: 'No tower at this depot. The store stays empty.',
         storeOn: 'Store on', storeOff: 'Store off', storeOffTip: 'The store takes nothing more. The rest goes to the towers.',
         storeTip: 'Fills in quiet time. Feeds the towers at this depot first.',
+        armsLabel: 'Heavy towers', armsUnit: '% damage',
       },
       factory: { details: { closed: 'Details: recipe and cycle ▾', open: 'Close details ▴' }, recipeLabel: 'Recipe' },
     },
     buildings: {
-      hq: { name: 'Headquarters', outpost: { name: 'Outpost', plate: 'O' } },
+      hq: { name: 'Headquarters', outpost: { name: 'Outpost', plate: 'O' }, branches: [
+        { name: 'Control post', desc: 'Wider and faster. More land without a depot.' },
+        { name: 'Armoury', desc: 'All towers but the crossbow hit harder. The network stays small.' },
+      ] },
       depot: { name: 'Depot', short: 'Depot', hint: 'Extends the network by 3 tiles', branches: [
         { name: 'Transfer', desc: 'Wider and faster. The store stays small.' },
         { name: 'Arsenal', desc: 'A big store for the towers here. The network stays small.' },
@@ -846,6 +850,8 @@ export const EN = {
     '{n}× Schaden': '{n}× damage',
     '{n} je {what}': '{n} per {what}',
     'Halle ohne Eisen': 'Hall without iron',
+    'Zeughaus': 'Armoury',
+    '+{n} % Schaden': '+{n}% damage',
     'Durchschlag {n}': 'Pierce {n}',
     '{n} Ziele pro Schuss': '{n} targets per shot',
     'Tsd.': 'k',

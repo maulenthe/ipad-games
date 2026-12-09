@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.274.0 – 2026-12-09 · Probe: HQ mit Weiche (Rostfluss)
+- **Neu auf Rostfluss: Beim ersten HQ-Ausbau wählst du einen Weg.** Beide Wege kosten gleich viel (80, 140 und 320 Gold) und haben drei Stufen.
+  - **⇄ Leitstelle:** Das Netz wächst weiter und schneller (Radius 5 → 6 → 7, Durchsatz 10 → 16 → 22). Du erreichst mehr Land ohne neues Depot.
+  - **✦ Zeughaus:** Das Netz bleibt bei Radius 4. Dafür treffen alle Türme außer der Armbrust härter: +15 %, +30 %, +45 % Schaden. Die Armbrust bekommt nichts – das Zeughaus lohnt sich für die zweite Kette.
+- **Du siehst die Wahl vorher:** Das HQ-Fenster zeigt beide Wege nebeneinander mit Vorher → Nachher. Ein Mörser im Netz zeigt im Kopf seines Fensters „Zeughaus +15 % Schaden“. Am HQ sieht man den Weg: Pfeile (Leitstelle) oder Kisten (Zeughaus).
+- **Die vierte Stufe ist für spätes Gold:** 320 Gold für viel Wirkung, wenn alle Türme stehen.
+- Nur das Westufer mit Armbrüsten verliert weiterhin, auch mit Zeughaus. Der Weg über die Brücke gewinnt mit beiden Wegen.
+
 ## v0.273.1 – 2026-12-09 · Aufgeräumt: das Kampagnen-Fenster
 - Nichts Neues zum Sehen: Das Kampagnen-Fenster (Feldzug-Karte) hat jetzt eine eigene Datei. Es sieht aus und funktioniert wie vorher.
 

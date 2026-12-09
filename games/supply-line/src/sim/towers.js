@@ -7,7 +7,7 @@ import { t } from '../i18n.js';
 import { hasTech, techAllowed } from './tech.js';
 import { learnBlock } from './learn.js';
 import { waveCount } from './waves.js';
-import { def, getNetwork, centerOf } from './network.js';
+import { def, getNetwork, centerOf, depotStats } from './network.js';
 import { recordSpend } from './stats.js';
 import { upgradeCost, talentAdd } from './talents.js';
 
@@ -88,6 +88,22 @@ export function signalFactor(state, b) {
     signalCache.set(state, c);
   }
   return c.boosted.has(b.id) ? 1 + c.bonus : 1;
+}
+
+const armsCache = new WeakMap(); // state -> { rev, n, mul }
+
+/**
+ * Probe „HQ mit Weiche“: damage factor of tower b from a Zeughaus (1 + arms of the HQ's tier for every online tower
+ * whose type the way does not skip; else 1). Counts after armour, like the veteran rank.
+ */
+export function armsMul(state, b) {
+  let c = armsCache.get(state);
+  if (!c || c.rev !== state.netRev || c.n !== state.buildings.length) {
+    const hq = state.buildings.find((h) => h.type === 'hq' && !h.outpost && h.branch != null);
+    c = { rev: state.netRev, n: state.buildings.length, mul: 1 + (hq ? depotStats(hq)?.arms ?? 0 : 0), skip: hq ? def('hq').branches[hq.branch].skip ?? [] : [] };
+    armsCache.set(state, c);
+  }
+  return c.mul > 1 && !c.skip.includes(b.type) && getNetwork(state).online(b) ? c.mul : 1;
 }
 
 /** Damage per minute of a tower at these stats, summed over all enemies one shot hits (burn counted per target). */

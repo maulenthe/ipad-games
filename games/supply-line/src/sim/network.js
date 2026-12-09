@@ -22,11 +22,11 @@ export function depotStats(b) {
   const level = b.level ?? 1;
   // SL-056: a Vorposten (second HQ) starts small and grows with the stages of a depot.
   if (b.outpost) return level > 1 ? def('depot').upgrades[level - 2] : d.outpost;
+  if (level > 1 && b.branch != null) return d.branches[b.branch].tiers[level - 2]; // Probe „Depot/HQ mit Weiche“
   if (b.type === 'hq' && level > 3) {
     const stage = CONFIG.endlessHQ.stages.find(s => s.level === level);
     return stage ? { ...stage, throughput: stage.throughput * stage.starts } : null;
   }
-  if (level > 1 && b.branch != null) return d.branches[b.branch].tiers[level - 2]; // Probe „Depot mit Weiche“
   return level > 1 ? d.upgrades[level - 2] : d.depot;
 }
 

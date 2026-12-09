@@ -394,7 +394,7 @@ function upChainRow(c) {
 }
 
 /** Clean-Pass 2026-12-03: lines of the tower panel that stay visible; the rest waits behind „Details“. */
-export const TOWER_HEAD_LINES = new Set([t('Munition'), t('Engpass'), t('Rang'), t('Verbund')]); // SL-053: veteran rank and Verbund stay in the head
+export const TOWER_HEAD_LINES = new Set([t('Munition'), t('Engpass'), t('Rang'), t('Verbund'), t('Zeughaus')]); // SL-053: veteran rank and Verbund stay in the head
 export const DETAILS_LABEL = { closed: t('Details: Nachschub, Werte, Ziel ▾'), open: t('Details schließen ▴') };
 // Clean-Pass (Art 2026-12-03): end buttons in one short line each; the plan on „Weiter“ fits the button height.
 /** ART J1.2: the phase sign of an endless shift (shiftview.js signShapes) as an SVG of `size` px. */

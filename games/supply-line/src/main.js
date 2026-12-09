@@ -54,7 +54,7 @@ import { applyTheme } from './theme.js';
 import { ammoBalance, upgradeBalance, missingLink, linkAdvice } from './sim/supply.js';
 import { createFlowSampler } from './flow.js';
 import { createSoonWatch, soonStep } from './ammosoon.js';
-import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor, towerRange, upgradeDelta, topTier, tier3NeedsTech } from './sim/towers.js';
+import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor, towerRange, upgradeDelta, topTier, tier3NeedsTech, armsMul } from './sim/towers.js';
 import { depotLoadLevel, depotCap, depotGoods } from './sim/logistics.js';
 import { learnBlock, learnStages, lockPrice } from './sim/learn.js';
 import { stepAt, stepCount, settle, rewind, initialProgress, focusOf, focusTaps, wantsHold, waveDimmed, waveLocked, lockText, stepText, autoEnds, stepSign } from './tutorial.js';
@@ -1169,14 +1169,16 @@ function anyResearchable() {
 
 /** Clean-Pass 2026-12-03 (Art): depot and HQ panel – load bar and one upgrade card like a tower path (depotview.js). */
 function depotModel(b, online) {
+  const pct = (share) => Math.round((share ?? 0) * 100); // Probe „HQ mit Weiche“: Zeughaus bonus in percent
   const ups = def(b.type).upgrades ?? [];
   // Balance 2026-12-02: stages that need research the map does not offer are not shown (campaign without „Depot III“).
   let stages = 1;
   while (stages <= ups.length && techAllowed(state, ups[stages - 1].tech)) stages++;
   if (state.endless && b.type === 'hq' && !b.outpost) stages = 5;
-  // Probe „Depot mit Weiche“: two ways from stage II on the maps in CONFIG.depotBranches (one card each until chosen).
+  // Probe „Depot/HQ mit Weiche“: two ways from stage II on the maps in CONFIG.depotBranches / hqBranches (one card each until chosen).
   const branching = depotBranching(state, b);
-  if (branching) stages = techAllowed(state, 'depot2') ? 1 + def('depot').branches[b.branch ?? 0].tiers.length : 1;
+  const ways = branching ? def(b.type).branches : null;
+  if (branching) stages = techAllowed(state, 'depot2') ? 1 + ways[b.branch ?? 0].tiers.length : 1;
   const next = nextDepotStage(b, state);
   const freeEndlessHq = state.endless && b.type === 'hq' && !b.outpost && next?.level === 3 && !techAllowed(state, next.tech);
   const offered = next && (next.afterWave != null || freeEndlessHq || techAllowed(state, next.tech));
@@ -1188,18 +1190,18 @@ function depotModel(b, online) {
     load: online ? b.load : null,
     loadLevel: depotLoadLevel(b),
     jam: b.jam ?? 0, // SL-052 Sappeur
-    now: { radius: netRadius(state, b), throughput: depotStats(b).throughput * talentMul(state, 'throughput'), store: depotCap(b) },
+    now: { radius: netRadius(state, b), throughput: depotStats(b).throughput * talentMul(state, 'throughput'), store: depotCap(b), arms: pct(depotStats(b).arms) },
     // Depot store: what the depot keeps for the towers at it, in numbers
     store: depotCap(b) ? { cap: depotCap(b), on: !!b.storeOn, goods: [...new Set([...depotGoods(state, b), ...Object.keys(b.store).filter((g) => b.store[g] >= 1)])].map((g) => [g, b.store[g] ?? 0]) } : null,
     next: offered ? stageModel(next) : null,
     // the way this depot took (its name heads the card) or, before the first upgrade, both ways side by side
-    branch: b.branch != null ? def('depot').branches[b.branch] : null,
-    ways: branching && b.branch == null && offered ? def('depot').branches.map((w, i) => ({ name: w.name, icon: w.icon, desc: w.desc, next: stageModel(nextDepotStage(b, state, i)) })) : null,
+    branch: b.branch != null ? ways[b.branch] : null,
+    ways: branching && b.branch == null && offered ? ways.map((w, i) => ({ name: w.name, icon: w.icon, desc: w.desc, next: stageModel(nextDepotStage(b, state, i)) })) : null,
     gold: state.gold,
   });
   function stageModel(st) {
     return {
-      level: st.level, cost: st.cost, store: b.type === 'depot' ? st.store : 0,
+      level: st.level, cost: st.cost, store: b.type === 'depot' ? st.store : 0, arms: pct(st.arms),
       radius: st.radius + talentAdd(state, 'radius'), throughput: st.throughput * (st.starts ?? 1) * talentMul(state, 'throughput'),
       tech: st.afterWave != null ? (endlessLocked ? t('Ab Endlos-Welle {n}', { n: st.afterWave }) : null) : freeEndlessHq || hasTech(state, st.tech) ? null : CONFIG.tech.nodes[st.tech].name,
       effect: st.level === 4 && st.afterWave != null ? t('Notreserve: leere Türme erhalten bis zu {n} Munition aus dem HQ.', { n: CONFIG.endlessHQ.reserveUnits }) : st.level === 5 && st.afterWave != null ? t('Zweiter Ausgang: doppelte Abfahrten am HQ.') : null,
@@ -1348,6 +1350,8 @@ function infoModel() {
       if (vet) lines.push([t('Rang'), rankLine(vet), null, 'rank', vet.progress]);
       // SL-053 probe Verbund (ART.md D5): partners and their fire-rate bonus, or the step to the first partner.
       if (bondOn(state)) lines.push([t('Verbund'), bondLine(state, b), ['rate']]);
+      const arms = armsMul(state, b); // Probe „HQ mit Weiche“: the Zeughaus bonus (not in the values under „Details“)
+      if (arms > 1) lines.push([t('Zeughaus'), t('+{n} % Schaden', { n: Math.round((arms - 1) * 100) }), ['damage']]);
       // SL-014: a Wartungshalle changes the fire rate (Schnellfeuer) or the ammo per shot (Sparbetrieb). SL-053: Verbund too.
       const fast = rateFactor(state, b) * bondMul(state, b);
       const thrift = ammoFactor(state, b);

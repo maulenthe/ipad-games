@@ -2563,7 +2563,8 @@ export function createRenderer(canvas) {
         stampsOn(false);
       }
       if (d.tower) drawChainDot(ctx, x + s / 2, y + s / 2, s, CHAIN_OF_TOWER[b.type]); // ART I2: chain dot on the socket
-      if (b.type === 'depot') { drawDepotStore(ctx, b, x, y, s, zoomNow); if (b.branch != null) drawDepotBranch(ctx, b, x, y, s, zoomNow); }
+      if (b.type === 'depot') drawDepotStore(ctx, b, x, y, s, zoomNow);
+      if (b.branch != null) drawDepotBranch(ctx, b, x, y, s, zoomNow); // Probe „Depot/HQ mit Weiche“
       if (up) upgradeBurst(x + s / 2, y + s / 2, s, up, T);
       if (pose?.detail != null && d.recipe && !d.tower) { // ART P1.5: the first smoke cloud of a new factory
         const p = pose.detail;
@@ -4013,7 +4014,10 @@ export function createRenderer(canvas) {
   return { resize, draw, labels };
 }
 
-/** Probe „Depot mit Weiche“: crates (Lager) or two arrows (Umschlag) mark the way a depot took (THEME.depotBranch). */
+/**
+ * Probe „Depot/HQ mit Weiche“: crates (Arsenal, Zeughaus) or two arrows (Umschlag, Leitstelle) mark the way a depot
+ * or the HQ took (THEME.depotBranch).
+ */
 function drawDepotBranch(ctx, b, x, y, s, zoom) {
   const B = THEME.depotBranch;
   if (zoom < B.minZoom) return;

@@ -52,6 +52,7 @@ export function depotView(d) {
       effect: n.effect ?? null,
       ok: !n.tech && d.gold >= n.cost,
       rows: [
+        ...(n.arms ? [{ key: 'damage', label: P.armsLabel, from: d.now.arms ?? 0, to: n.arms, unit: P.armsUnit }] : []), // Zeughaus first: its gain
         { key: 'range', label: P.radiusLabel, from: d.now.radius, to: n.radius, unit: P.radiusUnit },
         { key: 'rate', label: P.throughputLabel, from: d.now.throughput, to: n.throughput, unit: P.throughputUnit },
         ...(n.store ? [{ key: 'store', label: P.storeLabel, from: d.now.store, to: n.store, unit: P.storeUnit }] : []),
@@ -70,5 +71,6 @@ export function depotView(d) {
     rows: g.map(([good, n]) => ({ good, text: `${Math.floor(n)} / ${d.store.cap}` })),
     note: g.length || !d.store.on ? '' : P.storeNone,
   } : null;
-  return { load, nodes, next, ways, pathName, doneText: next || !d.now.store ? doneText : `${doneText} · ${P.storeLabel} ${d.now.store}`, store };
+  const done = next || !d.now.store ? doneText : `${doneText} · ${P.storeLabel} ${d.now.store}`;
+  return { load, nodes, next, ways, pathName, doneText: next || !d.now.arms ? done : `${done} · ${P.armsLabel} +${d.now.arms} ${P.armsUnit}`, store };
 }

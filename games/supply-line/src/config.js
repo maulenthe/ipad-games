@@ -12,7 +12,7 @@ import { longer } from './latewaves.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.273.1',
+  version: '0.274.0',
 };
 
 export const CONFIG = {
@@ -626,6 +626,24 @@ export const CONFIG = {
         { radius: 5, throughput: 10, cost: 80, tech: 'depot2' },
         { radius: 6, throughput: 16, cost: 140, tech: 'depot3' },
       ],
+      // Probe „HQ mit Weiche“ (Paket E Scheibe 2, SL 1.1 Punkt 4; only the maps in CONFIG.hqBranches): from stage II the
+      // player picks one way for the HQ, three tiers each (the last one is a late sink for spare gold).
+      // Leitstelle = a wider, faster network (more land without depots). Zeughaus = the network stays at radius 4; every
+      // online tower except the types in `skip` deals `arms` more damage (share, after armour like the veteran rank).
+      // Crossbows are skipped: the Zeughaus pays for a second chain, it must not carry a crossbow-only defence (Rostfluss
+      // west bank, measured 09.12.).
+      branches: [
+        { name: 'Leitstelle', icon: '⇄', desc: 'Weiter und schneller. Mehr Land ohne Depot.', tiers: [
+          { radius: 5, throughput: 10, cost: 80, tech: 'depot2' },
+          { radius: 6, throughput: 16, cost: 140, tech: 'depot2' },
+          { radius: 7, throughput: 22, cost: 320, tech: 'depot2' },
+        ] },
+        { name: 'Zeughaus', icon: '✦', desc: 'Alle Türme außer der Armbrust treffen härter. Das Netz bleibt klein.', skip: ['crossbow'], tiers: [
+          { radius: 4, throughput: 8, arms: 0.15, cost: 80, tech: 'depot2' },
+          { radius: 4, throughput: 10, arms: 0.3, cost: 140, tech: 'depot2' },
+          { radius: 4, throughput: 12, arms: 0.45, cost: 320, tech: 'depot2' },
+        ] },
+      ],
       storageCap: 200,
       storageCapTech: 400, // with research "Lagerhaus"
       startStock: { bolts: 30 },
@@ -1074,6 +1092,7 @@ export const CONFIG = {
       storeLabel: 'Lager', storeUnit: 'je Munition', storeNone: 'Kein Turm an diesem Depot. Das Lager bleibt leer.',
       storeOn: 'Lager an', storeOff: 'Lager aus', storeOffTip: 'Das Lager nimmt nichts mehr an. Der Rest geht an die Türme.',
       storeTip: 'Füllt sich in ruhiger Zeit. Versorgt die Türme an diesem Depot zuerst.',
+      armsLabel: 'Schwere Türme', armsUnit: '% Schaden', // Probe „HQ mit Weiche“: the Zeughaus bonus
     },
     // Clean-Pass 2026-12-03 (Art): factory panel – recipe as one picture row, amounts and time behind „Details“.
     factory: { details: { closed: 'Details: Rezept und Takt ▾', open: 'Details schließen ▴' }, recipeLabel: 'Rezept' },
@@ -1444,6 +1463,8 @@ export const CONFIG = {
   dayPlate: ['kohlental'],
   // Probe „Depot mit Weiche“ (Paket E, 08.12.): maps where a depot upgrade is a choice (buildings.depot.branches).
   depotBranches: ['rostfluss'],
+  // Probe „HQ mit Weiche“ (Paket E Scheibe 2, 09.12.): maps where the HQ upgrade is a choice (buildings.hq.branches).
+  hqBranches: ['rostfluss'],
   defaultMap: 'kohlental',
   tutorialMap: 'kohlental',
   maps: {

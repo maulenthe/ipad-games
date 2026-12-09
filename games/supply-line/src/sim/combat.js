@@ -3,7 +3,7 @@ import { CONFIG } from '../config.js';
 import { getMap, pointOnPath, routeLen, exitRoute } from './map.js';
 import { getNetwork, def, centerOf } from './network.js';
 import { capOf, ammoUse } from './tech.js';
-import { towerStats, towerRange } from './towers.js';
+import { towerStats, towerRange, armsMul } from './towers.js';
 import { rateFactor, ammoFactor } from './service.js';
 import { recordKill, recordEarn, recordLeak, recordArmor } from './stats.js';
 import { bossFp } from './milestones.js';
@@ -169,7 +169,7 @@ export function damageEnemy(state, e, amount, src = null, pierce = 0, shieldMul 
   if (src) amount *= talentMul(state, 'damage'); // Drill
   // SL-053 veteran rank: the bonus counts after armour (CEO 05.12. rollout), so „+10 % Schaden“ is +10 % on every
   // enemy. Before, +30 % on a crossbow bolt nearly doubled its damage against beetles (armour 4).
-  const vm = src ? vetMul(state, src) : 1;
+  const vm = src ? vetMul(state, src) * armsMul(state, src) : 1; // Probe „HQ mit Weiche“: Zeughaus
   if (e.shield > 0) {
     // The shield absorbs raw damage first (armour does not apply to it). Tesla hits it harder.
     const vsShield = amount * vm * shieldMul;

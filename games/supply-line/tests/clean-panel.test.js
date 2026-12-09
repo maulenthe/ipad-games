@@ -10,7 +10,7 @@ const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
 
 test('Turm-Panel: Kopf zeigt nur Munition, Engpass, Rang und Verbund, der Rest liegt hinter „Details“', () => {
   // SL-053: „Rang“ and „Verbund“ exist only on maps with veteran ranks / bonds.
-  assert.deepEqual([...TOWER_HEAD_LINES].sort(), ['Engpass', 'Munition', 'Rang', 'Verbund']);
+  assert.deepEqual([...TOWER_HEAD_LINES].sort(), ['Engpass', 'Munition', 'Rang', 'Verbund', 'Zeughaus']); // Zeughaus: Probe „HQ mit Weiche“
   for (const k of ['Verbrauch', 'Nachschub', 'Schaden', 'Feuerrate', 'Reichweite']) assert.ok(!TOWER_HEAD_LINES.has(k), k);
   assert.ok(DETAILS_LABEL.closed.length <= 36, DETAILS_LABEL.closed);
   assert.match(css, /\.pdetails\.hidden \{ display: none; \}/);

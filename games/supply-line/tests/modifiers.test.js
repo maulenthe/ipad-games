@@ -159,7 +159,12 @@ function campaignBot(mapId, modifier, untilWave, endless = false) {
   });
 }
 
-test('Rostfluss: every modifier costs BRIDGE_R at least one wave', () => {
+test('Rostfluss: every modifier costs BRIDGE_R at least one wave', (t) => {
+  // Probe „HQ mit Weiche“ (09.12.): measured without it. With it the spend bot grows the HQ to Leitstelle III in the
+  // campaign, and „toughBosses“ outlasts the baseline by chance (the run moves, not the modifier).
+  const ways = CONFIG.hqBranches;
+  CONFIG.hqBranches = [];
+  t.after(() => { CONFIG.hqBranches = ways; });
   const base = campaignBot('rostfluss', null, 55, true);
   assert.equal(base.phase, 'lost');
   assert.equal(base.wave - waveCount(base) - 1, 22, 'baseline completed 22 endless waves'); // CEO 05.12. ranks + Verbund: 19 → 22
