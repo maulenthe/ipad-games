@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.277.0 – 2026-12-09 · Neues Bedienfeld nach dem HUD-Entwurf
+- **Kopfleiste:** eine feste Leiste oben. Gold und Leben stehen links als zwei Chips, die Welle steht in der Mitte (Zahl, ein Kästchen je Welle, Sterne), rechts stehen Pause, Tempo und Menü als gleiche Knöpfe.
+- **Turm-Fenster in fester Reihenfolge:** Kopf mit großem Namen → Munition mit Balken und einem Wort („reicht“, „knapp“ unter der Hälfte, „leer“) → Details → Ausbau. Rang, Verbund und Zeughaus-Bonus stehen jetzt unter „Details“; ein Engpass bleibt unter der Munition.
+- **Ausbau-Karten:** Name mit Stufen-Punkten, darunter der Name der nächsten Stufe, dann Vorher → Nachher groß, „Wirkung +69 %“ mit Balken. Der Knopf zeigt nur noch den Preis (und die Sperre, z. B. „🔒 Welle 4“).
+- **Baubar:** gleiche Kacheln ohne Trennstriche, der Preis steht als Chip unter dem Namen.
+- **Netz-Ansicht, Forschung und Wellen-Knopf** haben denselben Rahmen wie alle anderen Knöpfe. Während der Welle steht „18 Gegner übrig“ groß im Knopf.
+
 ## v0.276.1 – 2026-12-09 · Aufgeräumt: Meldungen und Eisgang-Karte
 - Nichts Neues zum Sehen: Die kurzen Meldungen einer Partie (Feld leer, Saboteur, Sappeur, Störsender, erster Rang, Eisbruch, Trosswagen) und die Karte „Das Eis ist gebrochen“ werden jetzt in eigenen Dateien berechnet. Sie sehen aus und erscheinen wie vorher.
 

@@ -12,7 +12,7 @@ import { longer } from './latewaves.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.276.1',
+  version: '0.277.0',
 };
 
 export const CONFIG = {
@@ -1083,6 +1083,7 @@ export const CONFIG = {
   // QA 2026-12-02: doneNote – strip of an upgrade path at its top tier (one line next to the tree).
   panel: {
     demolishArmSeconds: 3, doneNote: 'Höchste Stufe',
+    ammoTight: 0.5, // HUD-Entwurf (CEO 09.12.): the tower panel says „knapp“ below half the ammo store
     // Clean-Pass 2026-12-03 (Art): depot and HQ panel – load as a bar with one word, upgrade card like a tower path.
     depot: {
       loadLabel: 'Auslastung', loadWords: { ok: 'frei', busy: 'knapp', full: 'voll' },

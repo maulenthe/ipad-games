@@ -47,6 +47,13 @@ const STATUS_TEXT = {
 
 export function goodName(g) { return CONFIG.goods[g].name; }
 
+/** HUD-Entwurf (CEO 09.12.): the ammo of a tower as one word and a tone – leer (0), knapp (below CONFIG.panel.ammoTight), reicht. */
+export function ammoWord(have, cap) {
+  if (have <= 0) return { word: t('leer'), tone: 'bad' };
+  if (have < cap * CONFIG.panel.ammoTight) return { word: t('knapp'), tone: 'warn' };
+  return { word: t('reicht'), tone: 'good' };
+}
+
 /** Decimal number in German format with up to 2 decimals (3,2). */
 export function fmtNum(n) {
   return (+n.toFixed(2)).toLocaleString(LOCALE);
@@ -262,7 +269,10 @@ export function createInfoModel(host) {
       if (kind === 'tower') {
         const ts = towerStats(b);
         const one = CONFIG.goods[ts.ammo].one;
-        lines.push([t('Munition'), `${b.input[ts.ammo]} / ${capOf(state, b, ts.ammo)} ${goodName(ts.ammo)}`, [ts.ammo]]);
+        // HUD-Entwurf (CEO 09.12.): number, bar (5th value: share) and one word (6th value, ui.js `.line.ammo`).
+        const have = b.input[ts.ammo];
+        const cap = capOf(state, b, ts.ammo);
+        lines.push([t('Munition'), `${have} / ${cap}`, [ts.ammo], 'ammo', cap > 0 ? Math.min(1, have / cap) : 0, ammoWord(have, cap)]);
         // SL-053 probe: veteran rank with the progress to the next one (5th value: bar share, ui.js `.line.rank`).
         const vet = rankInfo(state, b);
         if (vet) lines.push([t('Rang'), rankLine(vet), null, 'rank', vet.progress]);

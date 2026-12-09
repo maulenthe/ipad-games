@@ -71,11 +71,11 @@ test('Art 2026-12-01: the wave card stays fully opaque while dimmed or running',
   }
 });
 
-test('Art 2026-12-01: during the wave the card is one line (48 px), the start view sits in the free area', async () => {
+test('Art 2026-12-01: during the wave the card is one line (56 px, HUD-Entwurf 09.12.), the start view sits in the free area', async () => {
   const { readFileSync } = await import('node:fs');
   const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
   const run = css.split('\n').find((l) => /^\.wave-btn\.running \{/.test(l));
-  assert.match(run, /min-height: 48px/);
+  assert.match(run, /min-height: 56px/);
   assert.match(run, /flex-direction: row/);
   assert.match(css, /\.wave-btn\.running \.wave-bar \{ position: absolute;/);
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');

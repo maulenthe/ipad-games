@@ -579,6 +579,7 @@ export const EN = {
     'zu wenig': 'too little',
     'noch kein Bedarf': 'no need yet',
     'reicht': 'enough',
+    'leer': 'empty',
     'kein Zuwachs: {what} fehlt': 'no gain: {what} missing',
     'reicht noch nicht': 'not enough yet',
     'Prognose Welle {n}: Munition reicht. Auf Dauer zu wenig.': 'Forecast wave {n}: ammo holds. Too little in the long run.',

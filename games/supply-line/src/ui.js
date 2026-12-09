@@ -394,7 +394,9 @@ function upChainRow(c) {
 }
 
 /** Clean-Pass 2026-12-03: lines of the tower panel that stay visible; the rest waits behind „Details“. */
-export const TOWER_HEAD_LINES = new Set([t('Munition'), t('Engpass'), t('Rang'), t('Verbund'), t('Zeughaus')]); // SL-053: veteran rank and Verbund stay in the head
+// HUD-Entwurf (CEO 09.12.): fixed order head → ammo → details → upgrades. Rang, Verbund and Zeughaus wait in „Details“
+// (the map shows rank and Verbund); a bottleneck stays under the ammo.
+export const TOWER_HEAD_LINES = new Set([t('Munition'), t('Engpass')]);
 export const DETAILS_LABEL = { closed: t('Details: Nachschub, Werte, Ziel ▾'), open: t('Details schließen ▴') };
 // Clean-Pass (Art 2026-12-03): end buttons in one short line each; the plan on „Weiter“ fits the button height.
 /** ART J1.2: the phase sign of an endless shift (shiftview.js signShapes) as an SVG of `size` px. */
@@ -533,8 +535,9 @@ export function createUI(root, handlers) {
     onclick: () => (restOn && speedNow > 0 && handlers.onRest ? handlers.onRest() : handlers.onSpeed(speedNow === 0 ? tempo : nextTempo(tempo))) }, '1×');
   // UX-Pass U1: no title, no version (main menu and settings show it), no FP (the research button shows them).
   // Active modifiers sit in the goal button (one element less); its card lists them.
-  const bar = el('div', { class: 'hud-bar' },
-    el('div', { class: 'hud-mid' }, resources, goalBtn),
+  // HUD-Entwurf (CEO 09.12.): gold and lives as chips left, the wave block in the middle, three buttons right.
+  const bar = el('div', { class: 'hud-bar' }, resources,
+    el('div', { class: 'hud-mid' }, goalBtn),
     el('div', { class: 'hud-right' }, pauseBtn, tempoBtn,
       el('button', { class: 'btn', 'aria-label': t('Menü'), onclick: () => openMenu() }, '☰')),
   );
@@ -965,7 +968,7 @@ export function createUI(root, handlers) {
       const strip = el('i', { class: 'chain-strip hidden' }); // ART I2: chain colour under the icon
       // QA 2026-12-03: a building research opened during the match carries a green dot until the first tap.
       const btn = el('button', { class: 'build-btn', 'data-tab': tab.id, onclick: () => { btn.classList.remove('fresh'); handlers.onTool(type); } },
-        iconCanvas(type), strip, el('span', { class: 'name' }, d.short), cost, lim, el('i', { class: 'bdot' }));
+        iconCanvas(type, 32), strip, el('span', { class: 'name' }, d.short), cost, lim, el('i', { class: 'bdot' }));
       btn._strip = strip;
       btn._cost = cost;
       btn._lim = lim;
@@ -1298,11 +1301,16 @@ export function createUI(root, handlers) {
       const panelWarn = el('button', { class: 'btn pshow hidden', onclick: () => handlers.onShowCause?.() }, t('Ursache zeigen ›'));
       const detailLines = [];
       const detailTiles = [];
+      const words = [];
       model.lines.forEach(([k, , goods, kind], i) => {
         const icons = (goods ?? []).map((g) => goodIcon(g, kind === 'stat' ? 15 : 18));
+        // HUD-Entwurf (CEO 09.12.): „Munition · Bolzen“, „8 / 20 knapp“ and a bar under both (`.line.ammo`).
+        if (kind === 'ammo') words[i] = el('em', { class: 'aword' });
         const node = kind === 'stat'
           ? el('div', { class: 'stat' }, el('span', { class: 'lk' }, ...icons, k), values[i])
-          : el('div', { class: `line${kind ? ` ${kind}` : ''}` }, el('span', { class: 'lk' }, ...icons, k), values[i]);
+          : kind === 'ammo'
+            ? el('div', { class: 'line ammo' }, el('span', { class: 'lk' }, ...icons, `${k} · ${CONFIG.goods[goods[0]].name}`), el('span', { class: 'aval' }, values[i], words[i]))
+            : el('div', { class: `line${kind ? ` ${kind}` : ''}` }, el('span', { class: 'lk' }, ...icons, k), values[i]);
         if (kind === 'stat') tiles.push(node);
         else lineEls.push(node);
         // Clean-Pass 2026-12-03: a tower shows only „Munition“ and a bottleneck in the head part.
@@ -1399,13 +1407,12 @@ export function createUI(root, handlers) {
         parts.push(row);
         model.paths.forEach((p, i) => {
           // CEO 06.12.: a strip with the Meisterstück (4 nodes) has no room for „Höchste Stufe“ in one line (`deep`).
+          // HUD-Entwurf (CEO 09.12.): card = name with its tier → next tier name → before → after → Wirkung → button
+          // with the price only (the tier name is no longer on the button).
           const box = el('div', { class: `path${layout.done[i] ? ` done${p.nodes.length > 3 ? ' deep' : ''}` : layout.wide[i] ? ' wide' : ''}` },
-            el('div', { class: 'path-head' }, el('b', {}, p.name)), upgradeTree(p, i));
+            el('div', { class: 'path-head' }, el('b', {}, p.name), upgradeTree(p, i)));
           if (p.next) {
-            box.append(el('button', {
-              class: `btn wide upgrade${p.state === 'ok' ? '' : ' locked'}`,
-              onclick: () => handlers.onTowerUpgrade(id, i),
-            }, el('span', {}, p.next.name), costs[i] = el('span', { class: 'cost' })));
+            box.append(el('div', { class: 'psub' }, p.next.name));
             const chainEl = upChainRow(p.chain);
             // A known chain balance replaces the ammo chip – also when it suffices (Art 2026-12-02: no extra line).
             // Clean-Pass 2026-12-03: every slot exists in both paths (empty .dslot), so headline, bar, extra row,
@@ -1418,6 +1425,11 @@ export function createUI(root, handlers) {
             const textOnly = !p.delta || p.delta.rows.length === 0;
             const longText = textOnly && !(p.delta && p.next.effect);
             box.append((p.note || longText) ? el('div', { class: 'muted small' }, p.note || p.next.desc) : el('div', { class: 'dslot note' }));
+            box.append(el('button', {
+              class: `btn wide upgrade${p.state === 'ok' ? '' : ' locked'}`,
+              'aria-label': `${p.name}: ${p.next.name}`,
+              onclick: () => handlers.onTowerUpgrade(id, i),
+            }, costs[i] = el('span', { class: 'cost' })));
           } else {
             box.append(el('div', { class: 'muted small' }, layout.done[i] ? CONFIG.panel.doneNote : p.note));
           }
@@ -1467,7 +1479,7 @@ export function createUI(root, handlers) {
         parts.push(el('div', { class: 'ctl-label' }, t('Ausbau')), depot.card);
       }
       info.replaceChildren(...parts);
-      infoRefs = { status, values, costs, panelWarn, warnKey: '', depot, factory };
+      infoRefs = { status, values, words, costs, panelWarn, warnKey: '', depot, factory };
       if (info.classList.contains('hidden')) tuckReport(); // one card at a time
       info.classList.remove('hidden');
       syncMini();
@@ -1481,9 +1493,14 @@ export function createUI(root, handlers) {
     }
     if (infoRefs.status.textContent !== model.status) infoRefs.status.textContent = model.status;
     infoRefs.status.className = `status ${model.statusClass}`;
-    model.lines.forEach(([, v, , , bar], i) => {
+    model.lines.forEach(([, v, , , bar, word], i) => {
       if (infoRefs.values[i].textContent !== v) infoRefs.values[i].textContent = v;
-      if (bar !== undefined) infoRefs.values[i].parentNode.style.setProperty('--p', String(bar)); // SL-053 rank progress
+      const line = infoRefs.values[i].closest('.line, .stat');
+      if (bar !== undefined) line.style.setProperty('--p', String(bar)); // SL-053 rank progress, ammo share
+      if (word && infoRefs.words[i]) {
+        if (infoRefs.words[i].textContent !== word.word) infoRefs.words[i].textContent = word.word;
+        line.dataset.tone = word.tone;
+      }
     });
     if (infoRefs.depot) patchDepot(infoRefs.depot, model.upgrade);
     if (infoRefs.factory) patchFactory(infoRefs.factory, model.factory);
