@@ -3,8 +3,7 @@ import { CONFIG } from './config.js';
 import { el, icon } from './ui.js';
 import { symbolIcon } from './shapes.js';
 import { routeColor } from './render.js';
-import { drawAirportUpgradeSymbol } from './drawing.js';
-import { airportFacilitySpriteNames, spritePreview, terminalSpriteName } from './sprites.js';
+import { airportPicture } from './airport-view.js';
 import { CITY, distanceKm, pairKey } from './sim/geo.js';
 import { capacity, queueStatus } from './sim/demand.js';
 import { acquisitionQuote } from './sim/acquisition.js';
@@ -315,7 +314,6 @@ function hubComparison(state, city) {
 function airportUpgradeCard(state, city, upgrade, dispatch) {
   const { kind, name, price, max, available } = upgrade;
   const { level, next, before, after } = airportUpgradeEffect(state, city, kind);
-  const artwork = kind === 'terminal' ? terminalSpriteName(next) : airportFacilitySpriteNames[kind];
   const labels = { terminal: 'Warteplätze', runway: 'Flüge pro Tag', marketing: 'Reisende pro Tag' };
   const effect = next === level ? int(before)
     : kind === 'runway' && after === before ? `Abfertigung ${Math.round(CONFIG.airports.runwaySpeed * 100)} % schneller`
@@ -324,9 +322,10 @@ function airportUpgradeCard(state, city, upgrade, dispatch) {
     class: 'btn airport-upgrade' + (level ? ' built' : ''), disabled: available ? null : '', 'data-upgrade': kind,
     onclick: () => dispatch({ type: 'upgradeAirport', city, kind }),
   },
-  spritePreview(artwork, 112, (ctx, center) => drawAirportUpgradeSymbol(ctx, center, kind)),
   el('span', { class: 'airport-upgrade-copy' },
-    el('span', { class: 'airport-upgrade-title' }, el('b', {}, name), el('small', {}, 'Stufe ' + level + '/' + max)),
+    el('span', { class: 'airport-upgrade-title' }, el('b', {}, name),
+      el('span', { class: 'level-dots', role: 'img', 'aria-label': `Stufe ${level} von ${max}` },
+        ...Array.from({ length: max }, (_, i) => el('i', { class: i < level ? 'on' : '' })))),
     el('small', { class: 'airport-effect' }, labels[kind], el('strong', {}, effect))),
   el('span', { class: 'airport-upgrade-price' }, price === null ? 'Fertig' : money(price),
     price !== null && !available ? el('small', {}, 'Zu wenig Geld') : null));
@@ -404,6 +403,7 @@ export function airportPanel(state, id, ctx) {
     el('p', { class: 'muted' }, `${sizeName}: ${int(travellers)} Reisende pro Tag starten hier. Sie verteilen sich auf alle Ziele deines Netzes.`),
     CONFIG.cityQuips[id] ? el('p', { class: 'quip' }, '„' + CONFIG.cityQuips[id] + '“') : null,
     details('airport', 'Ausbau und Hub',
+      airportPicture(state, id),
       el('h4', {}, 'Ausbau'),
       airportLock ? el('p', { class: 'muted' }, airportLock)
         : el('p', { class: 'muted' }, 'Der Ausbau macht diese eine Stadt stärker: mehr Platz, mehr Flüge, mehr Reisende.'),

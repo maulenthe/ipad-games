@@ -39,7 +39,7 @@ Optionaler **Nachtmodus** später (dunkles Kartenpapier), nicht im ersten Releas
   Hubs bekommen einen doppelten Ring.
 - Routen: weiche Bögen (quadratische Kurven), Linienstärke 6 px, abgerundete Enden; mehrere Routen zwischen Gebieten nebeneinander versetzt.
 - Flugzeuge: Turboprop, Narrowbody und Widebody haben je ein Bild aus der Draufsicht. Auf der Karte dreht sich die Nase zur Flugrichtung. Ein kleiner Punkt am Heck zeigt die Routenfarbe. Der Flugzeugtyp bestimmt die Größe im Flug. Ein Schatten hebt jedes Flugzeug vom Kartenpapier ab. Die Flottenleiste zeigt größere Bilder.
-- Terminals: Das Flughafen-Panel zeigt die gebaute Stufe mit einem der drei Terminal-Sprites. Der Canvas-Ersatz zeigt Größe und Ausbau.
+- Flughafen-Bild (v0.58): Oben in „Ausbau und Hub“ steht der ganze Flughafen auf einer Platte (Grasrand `grass`, Beton `concrete`, gelber Rollweg `taxiway`). Feste Plätze: Terminal-Sprite der Stufe hinten links, Hub-Turm hinten rechts, Stadtwerbung rechts, Startbahnen vorn (Canvas, eine je Stufe). Ungebautes ist ein gestrichelter Umriss mit Namen. Neues blendet in 300 ms ein, bei reduzierter Bewegung sofort. Fehlt ein Terminal-Bild, zeichnet Canvas einen Block in Stufengröße.
 - Flugzeugkarten im Routen-Panel zeigen Typ, Sitze und Reichweite oben. Darunter stehen die drei Wochenwerte in einer Zeile.
 - Finanzierung: Kaufs- und Leasingkarte zeigen die Kosten nebeneinander. Der Balken vergleicht zwölf Wochen. Auf der Route markiert „Leasing“ das Flugzeug.
 - Passagiere: Ziel-Symbole stehen in einer Reihe neben der Stadt, in Anthrazit `#2b2d31` auf weißer Scheibe. Die Form allein steht für die Zielstadt. Farbe gibt es nur für Linien (Art, 06.12.).

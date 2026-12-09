@@ -5,14 +5,13 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Ri
 
 ## Übergabenotiz (2026-12-09, Claude-HT-Reserve, Codex ohne Tokens)
 
+- **v0.58.0 Flughafen-Bild:** `airport-view.js` (`airportPicture`, `airportScene`, `newPart`) baut ein Canvas oben in „Ausbau und Hub“; Zeichnung `drawAirportScene` in `drawing.js` (Platz-Koordinaten in `AIRPORT_SCENE`-Einheiten). Neues blendet `ui.airportBuildFadeMs` ein. Karten ohne Einzelbild, Stufe als `.level-dots`. `airport-runway-v2.png` ist ungenutzt (diagonal, passt nicht als parallele Bahnen).
 - **v0.57.0 Karte:** `polyPath` in `render.js` zieht Küsten und Seen als `quadraticCurveTo` durch die Mittelpunkte. `fitToCities` lässt vor der ersten Route `camera.startEdge` (25 %) Rand.
-- **v0.56.0 Kasse danach mit Antwort** (QA-Spaß 09.12.): `acquisitionQuote` liefert je Wahl `cashAfter`, `nextDay` (gestern: Gewinn − Tilgung, plus `gain` dieses Flugzeugs; null vor Tag 1) und `short` (Kasse danach + `nextDay` < 0). `tight`/`fixedPerDay` sind weg. `recommend` nur für Gewinn und nicht `short`, sonst null. Anzeige `cashVerdict` in `panels.js`.
-- **v0.54.x:** Ziel-Symbole in Anthrazit (`shapes.js`, `ui.queueDiscRadius`), Transatlantik-Ringe (`reachableAcross`, `ui.reachRingMs`); Kauf ohne Route schätzt auf der besten Route (`bestRouteFor`).
-- **v0.53.x:** Europa-Lupe (`onLens`, nur Kamera, kein State), Rand-Wechsel (`camera.lensEdgePx`). Panels geteilt: `panels.js`, `report-panels.js`, `price-panel.js`, `panel-kit.js`. Neue Ansicht = neue Datei.
-- **v0.52.x:** Bonus-Restzeit, `rivalChoice`, `networkFeeRise`, `economy.networkSlotStep` 500. Kein neuer Spielstand seit v0.51.0.
-- **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat. Umbenennen nur mit Migration.
-- **Nächster Auftrag:** QA 02.12. Zielkarte verdeckt den Hub (Alpenkreuz), dann Art 02.12. Flughafen-Bild im Panel.
-- **Offen:** Passive Airline sammelt in 60 Min. etwa 3 Mio. € Wert. Prognose kennt volle Terminals nicht. Leasing geprüft (09.12.): erstes Flugzeug auf neuer Route geleast +33 Tsd. €/Tag, nur ein zweites auf Berlin–Paris verliert. Balance bleibt.
+- **v0.56.0 Kasse danach mit Antwort:** `acquisitionQuote` liefert je Wahl `cashAfter`, `nextDay` und `short`. Anzeige `cashVerdict` in `panels.js`.
+- **v0.53.x:** Europa-Lupe (`onLens`), Panels geteilt: `panels.js`, `report-panels.js`, `price-panel.js`, `panel-kit.js`. Neue Ansicht = neue Datei.
+- **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat. Umbenennen nur mit Migration. Kein neuer Spielstand seit v0.51.0.
+- **Nächster Auftrag:** QA 29.11. Tutorial-Karte verdeckt Panels prüfen, dann Balance 30.11. (Europanetz-Sterne, Wachstum) gegen den Stand von heute messen.
+- **Offen:** Passive Airline sammelt in 60 Min. etwa 3 Mio. € Wert. Prognose kennt volle Terminals nicht.
 
 ## Jetzt
 
@@ -133,6 +132,7 @@ _(vom CEO im Push vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- **v0.58.0 – Dein Flughafen als Bild:** Bild mit festen Plätzen und Umrissen im Flughafen-Panel, Stufe als Punkte (Art 02.12.); QA 02.12. Zielkarte geprüft und geschlossen.
 - **v0.57.0 – Eine ruhige Europakarte:** weiche Küsten, Startansicht mit Nordsee und Ärmelkanal (Art 09.12.).
 - **v0.56.0 – Ist die rote Kasse gefährlich?** Kauf/Leasing sagt, ob das Netz die Fixkosten deckt oder morgen Geld fehlt; nie Empfehlung und Warnung zugleich (QA-Spaß 09.12.).
 - **v0.55.0 – Was bleibt in der Kasse?** Kauf/Leasing zeigt „Kasse danach“, Fixkosten-Warnung, empfiehlt nie einen Verlust (QA-Spaß 09.12.).

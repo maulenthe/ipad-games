@@ -1,4 +1,5 @@
 import { THEME } from './theme.js';
+import { drawSprite } from './sprites.js';
 
 const K = THEME.color;
 const TAU = Math.PI * 2;
@@ -36,19 +37,113 @@ export function drawPlaneSymbol(ctx, size, color, strokeWidth) {
   ctx.stroke();
 }
 
-export function drawAirportUpgradeSymbol(ctx, center, kind) {
-  const radius = center / 3.5;
+function roundedRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+}
+
+/** A part the player has not built yet: its dashed outline and, if it fits, its name. */
+function planned(ctx, x, y, w, h, r, label) {
   ctx.save();
-  if (kind === 'marketing') {
-    ctx.translate(center, center);
+  ctx.setLineDash(THEME.line.plannedDash);
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = K.preview;
+  roundedRect(ctx, x, y, w, h, r);
+  ctx.stroke();
+  if (label) {
+    ctx.fillStyle = K.inkSoft;
+    ctx.font = '600 14px ' + THEME.font;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, x + w / 2, y + h / 2);
+  }
+  ctx.restore();
+}
+
+function block(ctx, x, y, w, h, fill) {
+  roundedRect(ctx, x, y, w, h, 3);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = K.ink;
+  ctx.stroke();
+}
+
+/**
+ * The whole airport of one city on a plate (AIRPORT_SCENE units), every part at a fixed place:
+ * terminal and hub tower at the back, city advertising on the right, runways in front.
+ * `art.terminal` is the terminal image or null (then a block drawn to the level's size).
+ * `fade` names the part that was just built and its opacity (0–1).
+ */
+export const AIRPORT_SCENE = { width: 320, height: 184 };
+export function drawAirportScene(ctx, scene, art = {}, fade = { part: null, alpha: 1 }) {
+  const alphaOf = (part) => fade.part === part ? fade.alpha : 1;
+  ctx.save();
+  // Plate: grass rim, concrete, one yellow taxiway that joins the terminal to the runways.
+  roundedRect(ctx, 6, 6, 308, 172, 24);
+  ctx.fillStyle = K.grass;
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = K.ink;
+  ctx.stroke();
+  roundedRect(ctx, 16, 14, 288, 156, 18);
+  ctx.fillStyle = K.concrete;
+  ctx.fill();
+  ctx.strokeStyle = K.taxiway;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(30, 112);
+  ctx.lineTo(290, 112);
+  ctx.moveTo(118, 98);
+  ctx.lineTo(118, 112);
+  ctx.stroke();
+
+  // Terminal: always there, it grows with each level.
+  ctx.globalAlpha = alphaOf('terminal');
+  if (!(scene.terminal > 0 && art.terminal && drawSprite(ctx, art.terminal, 118, 58, 124))) {
+    const w = 46 + scene.terminal * 22;
+    block(ctx, 118 - w / 2, 62 - 14 - scene.terminal * 4, w, 28 + scene.terminal * 8, K.white);
     ctx.fillStyle = K.accent;
-    for (let i = 0; i < 3; i++) {
-      const height = radius * (i + 1) * .65;
-      ctx.fillRect((i - 1.4) * radius, radius - height, radius / 2, height);
-    }
-  } else {
-    drawAirportFacilities(ctx, center, center, radius, { runway: 0, [kind]: 1 }, center / 24);
-    disk(ctx, center, center, radius, K.paper, K.ink, center / 24);
+    ctx.fillRect(118 - w / 2 + 6, 70 - scene.terminal * 4, w - 12, 8);
+  }
+
+  // Hub tower: the sign that the whole network changes planes here.
+  ctx.globalAlpha = alphaOf('hub');
+  if (scene.hub) {
+    block(ctx, 208, 42, 12, 50, K.white);
+    block(ctx, 200, 28, 28, 16, K.ink);
+    ctx.fillStyle = K.accent;
+    ctx.fillRect(204, 33, 20, 5);
+    ctx.beginPath();
+    ctx.moveTo(214, 28);
+    ctx.lineTo(214, 14);
+    ctx.lineTo(228, 19);
+    ctx.lineTo(214, 23);
+    ctx.fill();
+  } else planned(ctx, 194, 28, 40, 64, 4, 'Hub');
+
+  // City advertising: a billboard with rising bars.
+  ctx.globalAlpha = alphaOf('marketing');
+  if (scene.marketing > 0) {
+    ctx.fillStyle = K.ink;
+    ctx.fillRect(254, 70, 3, 22);
+    ctx.fillRect(285, 70, 3, 22);
+    block(ctx, 242, 44, 58, 30, K.white);
+    ctx.fillStyle = K.accent;
+    for (let i = 0; i < 3; i++) ctx.fillRect(257 + i * 11, 66 - (i + 1) * 6, 7, (i + 1) * 6);
+  } else planned(ctx, 242, 44, 58, 48, 4, 'Werbung');
+
+  // Runways: one strip per level, the free places as outlines.
+  for (let i = 0; i < scene.runwayMax; i++) {
+    const y = 122 + i * 16;
+    if (i >= scene.runway) { planned(ctx, 34, y, 252, 11, 3); continue; }
+    ctx.globalAlpha = i === scene.runway - 1 ? alphaOf('runway') : 1;
+    roundedRect(ctx, 34, y, 252, 11, 3);
+    ctx.fillStyle = K.ink;
+    ctx.fill();
+    ctx.fillStyle = K.runwayMark;
+    for (let s = 0; s < 3; s++) ctx.fillRect(40, y + 2 + s * 3, 8, 1.5);
+    for (let x = 60; x < 272; x += 18) ctx.fillRect(x, y + 5, 9, 1.5);
   }
   ctx.restore();
 }

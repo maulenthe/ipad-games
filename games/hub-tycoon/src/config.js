@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.57.0',
+  version: '0.58.0',
 };
 
 const BERLIN_PARIS = {
@@ -370,6 +370,7 @@ export const CONFIG = {
   routeColorCount: 8, // route colours themselves live in theme.js
   ui: {
     airportHitPx: 34,
+    airportBuildFadeMs: 300, // a new airport part fades into the panel picture
     routeHitPx: 22,
     planeSpritePx: { turboprop: 34, narrow: 46, widebody: 50 },
     queueDestinations: 6,

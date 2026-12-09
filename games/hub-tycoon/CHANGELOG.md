@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.58.0 · 2026-12-09 · Dein Flughafen als Bild
+
+- Tippe auf eine Stadt und öffne „Ausbau und Hub“: Oben steht jetzt dein ganzer Flughafen als Bild. Terminal und Hub-Turm stehen hinten, die Stadtwerbung rechts, die Startbahnen vorn.
+- Jeder Ausbau ist im Bild zu sehen: Das Terminal wächst mit jeder Stufe, jede Startbahn ist eine neue Bahn, der Hub bekommt einen Turm mit Fahne. Was du gerade gebaut hast, blendet kurz ein.
+- Was du noch bauen kannst, steht als gestrichelter Umriss im Bild („Hub“, „Werbung“, freie Startbahnen). So siehst du, was in dieser Stadt noch geht.
+- Die Ausbau-Karten sind ruhiger: Punkte zeigen die Stufe (● gebaut, ○ frei), Preise sind größer.
+- Die Wartenden stehen weiter ganz oben im Fenster. Der Ausbau bleibt dahinter.
+
 ## v0.57.0 · 2026-12-09 · Eine ruhige Europakarte
 
 - Die Küsten sind jetzt weiche Linien statt gerader Striche mit spitzen Ecken. Die Karte sieht aus wie gezeichnet.

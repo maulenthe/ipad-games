@@ -15,6 +15,9 @@ export const THEME = {
     coastShelf: '#b9ced0',
     runway: '#6d7d88',
     runwayMark: '#fbf6e6',
+    concrete: '#d9dcdf', // airport plate in the airport panel
+    grass: '#cfdcb4',
+    taxiway: '#f2b632',
     airportShadow: 'rgba(66,85,86,0.23)',
     gate: '#3d627a',
     lounge: '#9b631d',
@@ -54,6 +57,7 @@ export const THEME = {
     coast: 1.5,
     coastShelf: 6,
     runwayDash: [3, 3],
+    plannedDash: [5, 4], // airport parts not built yet
     airportOutline: 2.5,
   },
   radius: { panel: 18, button: 12, terminalStep: 1.8 },
