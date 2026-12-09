@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.270.0 – 2026-12-09 · Klare Sicht: kein Wetter mehr
+- **Das Wetter ist raus** (Entscheidung des Gesellschafters): Kein Kohlestaub-Dunst, keine Nebelbänke, kein Schneefall und kein Sturm mehr über dem Bild. Du siehst Gegner, Türme und Wege immer klar.
+- **Einstellungen:** Der Schalter „Wetter“ ist weg. Es bleiben Sprache und Tipps.
+- **Die Karten behalten ihr Gesicht:** Farben je Kapitel, Brandung und Leuchtturm an der Küste, Eis und Schneezäune im Winter bleiben. Die Gasflamme am Eisloch brennt jetzt immer, wenn das Gasloch arbeitet.
+
 ## v0.269.1 – 2026-12-09 · Aufgeräumt: das Endfenster
 - Nichts Neues zum Sehen: Das Endfenster (Sieg, Niederlage, Endlos) hat jetzt eine eigene Datei. Es sieht aus und funktioniert wie vorher. So bleibt der Code übersichtlich, und neue Inhalte gehen schneller.
 

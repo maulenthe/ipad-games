@@ -2,7 +2,7 @@
 // (render.js buildTerrainLayer): pines with snow caps, a frozen-clay path with wheel tracks and a ragged snow edge,
 // ice with cracks, snow, a still gloss and a snow band at the shore. Live part (drawWinterLive, after the net light):
 // the ice hole at every gas well with a cold flame that flickers only while the well works. B3.4: the snowed-in
-// train at the map edge, snow fences beside the path, and snowfall in screen space (setting „Wetter“).
+// train at the map edge and snow fences beside the path.
 // Pure parts (iceHoleOf, crackOf) are tested without a DOM.
 import { THEME, mixHex } from './theme.js';
 import { TERRAIN } from './sim/map.js';
@@ -553,7 +553,7 @@ function drawLoco(g, map, T) {
 }
 
 /** Ice holes and cold flames at the gas wells (ART B3.2). World units, camera set; `now` in seconds. */
-export function drawWinterLive(ctx, state, map, T, now, sizeOf, weather = true) {
+export function drawWinterLive(ctx, state, map, T, now, sizeOf) {
   if (map.biome !== 'winter') return;
   const H = W.hole;
   for (const b of state.buildings) {
@@ -565,60 +565,11 @@ export function drawWinterLive(ctx, state, map, T, now, sizeOf, weather = true) 
     ctx.fillStyle = H.fill;
     ctx.beginPath(); ctx.arc(x, y, H.r * T, 0, TAU); ctx.fill();
     ctx.strokeStyle = H.rim; ctx.lineWidth = H.rimW; ctx.stroke();
-    if (!b.working || !weather) continue; // a still hole: the well stands (or „Wetter Aus“)
+    if (!b.working) continue; // a still hole: the well stands
     const f = 0.75 + 0.25 * Math.sin(now * TAU * H.flicker + b.id);
     ctx.globalAlpha = H.flameA * f;
     ctx.fillStyle = H.flame;
     ctx.beginPath(); ctx.arc(x, y, H.flameR * T * (0.8 + 0.4 * f), 0, TAU); ctx.fill();
     ctx.globalAlpha = 1;
   }
-}
-
-// ---------- snowfall (ART B3.4, screen space) ----------
-
-/**
- * Snowfall in screen px (ctx without camera, CSS px): layers falling `angle`° to the bottom right (calm: a far and a
- * near layer), each flake swaying ±6 px over 3 s. `clock` stands still while the game is paused (caller); speed 2×/3×
- * does not hurry it. `counts` draws only the first k flakes of each layer (the storm blend, weatherview.js); the flakes
- * keep their place when k changes. `fade` scales the opacity (effect budget).
- */
-export function drawSnowfall(ctx, w, h, clock, layers = W.snowfall.layers, counts = null, angle = W.snowfall.angle, fade = 1) {
-  const S = W.snowfall;
-  const slant = Math.tan((angle * Math.PI) / 180);
-  ctx.fillStyle = W.snow;
-  let n = 0;
-  layers.forEach((layer, li) => {
-    const k = Math.min(layer.n, counts ? counts[li] : layer.n);
-    if (k <= 0) return;
-    ctx.globalAlpha = layer.alpha * fade;
-    const streak = layer.streak ?? 0; // storm: short streaks along the fall line instead of dots
-    const sx = streak * Math.sin((angle * Math.PI) / 180);
-    const sy = streak * Math.cos((angle * Math.PI) / 180);
-    if (streak) {
-      ctx.strokeStyle = W.snow;
-      ctx.lineWidth = layer.size;
-      ctx.lineCap = 'round';
-    }
-    ctx.beginPath();
-    for (let i = 0; i < k && n < S.max; i++, n++) {
-      const x0 = tileNoise(i, layer.n, 71) * (w + 40);
-      const y0 = tileNoise(i, layer.n, 72) * (h + 20);
-      const ph = tileNoise(i, layer.n, 73) * Math.PI * 2;
-      const fall = clock * layer.speed;
-      const y = ((y0 + fall) % (h + 20)) - 10;
-      const x = ((((x0 + fall * slant + Math.sin((clock * Math.PI * 2) / S.sway + ph) * S.swayPx) % (w + 40)) + w + 40) % (w + 40)) - 20;
-      if (streak) {
-        ctx.moveTo(x - sx, y - sy);
-        ctx.lineTo(x, y);
-      } else {
-        ctx.moveTo(x + layer.size / 2, y);
-        ctx.arc(x, y, layer.size / 2, 0, Math.PI * 2);
-      }
-    }
-    if (streak) {
-      ctx.stroke();
-      ctx.lineCap = 'butt';
-    } else ctx.fill();
-  });
-  ctx.globalAlpha = 1;
 }

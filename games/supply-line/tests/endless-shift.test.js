@@ -82,16 +82,6 @@ test('shift: depot glows follow the light, deep night caps them at 0.34', () => 
   assert.equal(nodeLook(b, false, 0, undefined, blendLook(P[2], P[2], 1)).glowA, 0);
 });
 
-test('shift: weather stays inside the B limits and the snow under 80 flakes', () => {
-  const E = THEME.endlessShift;
-  const dawn = E.phases[3];
-  for (const [biome, max] of Object.entries(E.bandMax)) {
-    assert.ok(Math.min(max, THEME.weather[biome].alpha * dawn.haze) <= max);
-  }
-  const calm = THEME.winterArt.snowfall.layers.reduce((n, l) => n + l.n, 0);
-  assert.equal(calm + E.snowExtra.n, 70);
-});
-
 test('shift: a sign per phase, names and texts in English', () => {
   for (let i = 0; i < 4; i++) {
     assert.ok(signShapes(i).length >= 1);

@@ -11,11 +11,10 @@ export function devAllowed(search) {
  * the developer overlay only when allowed.
  * save: the two save-code buttons under their own head.
  */
-export function settingsModel({ tipsOn, weatherOn = true, devAllowed: dev = false, devOn = false, lang = 'de' }) {
+export function settingsModel({ tipsOn, devAllowed: dev = false, devOn = false, lang = 'de' }) {
   const S = CONFIG.settings;
-  // ART B/B3.4: „Wetter An | Aus“ – dust, fog banks, snowfall and storm (weatherview.js), surf and waves (coast), the
-  // gas flame (chapter III); ice, drifts and the lighthouse stay (ground and buildings).
-  const toggles = [{ id: 'tips', label: S.toggles.tips, on: !!tipsOn }, { id: 'weather', label: S.toggles.weather, on: !!weatherOn }];
+  // Gesellschafter 07.12.: weather is out (no switch „Wetter“ any more).
+  const toggles = [{ id: 'tips', label: S.toggles.tips, on: !!tipsOn }];
   // CEO 2026-12-03 (App Store): language switch; before the release (CONFIG.i18n.released) only with ?dev.
   // Its choices name each language in its own words.
   if (CONFIG.i18n.released || dev) {

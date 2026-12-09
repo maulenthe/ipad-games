@@ -12,7 +12,7 @@ import { longer } from './latewaves.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.269.1',
+  version: '0.270.0',
 };
 
 export const CONFIG = {
@@ -1379,7 +1379,7 @@ export const CONFIG = {
     title: 'Einstellungen',
     on: 'An',
     off: 'Aus',
-    toggles: { tips: 'Tipps', weather: 'Wetter', dev: 'Entwickler-Anzeige' }, // weather: dust, fog, snow, storm (weatherview.js)
+    toggles: { tips: 'Tipps', dev: 'Entwickler-Anzeige' },
     tutorial: 'Tutorial neu starten',
     back: 'Zurück',
     devParam: 'dev',

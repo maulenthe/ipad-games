@@ -637,12 +637,7 @@ const ui = createUI(document.getElementById('ui'), {
     meta.tipsOn = !meta.tipsOn;
     saver.saveMeta(meta);
   },
-  // ART B3.4: snowfall on/off (default on), stored with the other settings.
-  onToggleWeather() {
-    meta.weatherOn = meta.weatherOn === false;
-    saver.saveMeta(meta);
-  },
-  settingsModel: () => settingsModel({ tipsOn: meta.tipsOn, weatherOn: meta.weatherOn !== false, devAllowed: devAllowed(location.search), devOn, lang: LANG }),
+  settingsModel: () => settingsModel({ tipsOn: meta.tipsOn, devAllowed: devAllowed(location.search), devOn, lang: LANG }),
   // CEO 2026-12-03: the language is picked once at start (config.js) – save, store the choice, load the page again.
   onLang(lang) {
     meta.lang = lang;
@@ -3337,10 +3332,10 @@ const loop = createLoop({
     refreshGhost();
     ui.setConfirm(confirmSpot());
     toolFit();
-    if (show) renderer.draw(show, cam, { showNet: false, fields: false, weather: meta.weatherOn !== false, time: show.time, now: performance.now() / 1000 });
+    if (show) renderer.draw(show, cam, { showNet: false, fields: false, time: show.time, now: performance.now() / 1000 });
     else {
       const netShown = !!tool || netOverlay || performance.now() < netPeekUntil;
-      // Probe views draw inside renderer.draw in their ART layer (A „Ebenen“): under the weather and the warnings.
+      // Probe views draw inside renderer.draw in their ART layer (A „Ebenen“): under the warnings.
       const now = performance.now() / 1000;
       frameNow = now;
       probeLayers.carts = waysDrawCarriers(state) ? drawCartsLayer : null;
@@ -3348,7 +3343,7 @@ const loop = createLoop({
       const flag = flagPose(state.phase, sinceHeld, now - waveStartAt);
       flagPhase += Math.min(0.1, Math.max(0, now - flagLast)) * flag.flutter * (speed ? 1 : 0); // stands still in a pause
       flagLast = now;
-      renderer.draw(state, cam, { flag: flag.lift, flagPhase, arrows: arrowLoud(state.phase, sinceHeld, now - waveStartAt), homes: homesNow(now), valid: validGrid, showNet: netShown, selectedId, tool, ghost, plan: shownPlan()?.steps ?? null, suggest, supply, breach: breachView(), breachPlate: !ui.isModalOpen(), front: front.shown, cover: cover.shown, dry: dryMarkView(now), gaps: netGaps(state), gapStar: gapCostsStar(state), labelBox: gapLabelBox(), soon, signRoutes: entrySigned, avoid: labelAvoid, speed, weather: meta.weatherOn !== false, time: state.time, now, layers: probeLayers });
+      renderer.draw(state, cam, { flag: flag.lift, flagPhase, arrows: arrowLoud(state.phase, sinceHeld, now - waveStartAt), homes: homesNow(now), valid: validGrid, showNet: netShown, selectedId, tool, ghost, plan: shownPlan()?.steps ?? null, suggest, supply, breach: breachView(), breachPlate: !ui.isModalOpen(), front: front.shown, cover: cover.shown, dry: dryMarkView(now), gaps: netGaps(state), gapStar: gapCostsStar(state), labelBox: gapLabelBox(), soon, signRoutes: entrySigned, avoid: labelAvoid, speed, time: state.time, now, layers: probeLayers });
     }
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },

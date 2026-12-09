@@ -2,7 +2,7 @@
 // milestone, SLC-019) the light changes: Abend → Nacht → Tiefe Nacht → Morgengrauen, then again from Abend („Tag 2“).
 // The change starts once the milestone window closes and glides in CONFIG.anim.shift.glide s. Only looks: no rule reads
 // it. Enemies, goods, gate signs and warnings never get a factor (A1) – only the dusk outside, the network light inside,
-// the depot glows, weather and a screen vignette / dawn band (layer 11). Values in THEME.endlessShift.
+// the depot glows and a screen vignette / dawn band (layer 11). Values in THEME.endlessShift.
 // Pure parts (shiftOf, shiftName, shiftLabel, blendLook, signShapes) are tested; createShiftLight keeps the glide.
 import { CONFIG } from './config.js';
 import { THEME, tint } from './theme.js';
@@ -40,7 +40,7 @@ export function shiftLabel(s) {
   return s.day > 1 ? t('Tag {d} · {shift}', { d: s.day, shift: base }) : base;
 }
 
-const KEYS = ['dusk', 'light', 'vignette', 'dawn', 'haze', 'snow', 'nodeMax'];
+const KEYS = ['dusk', 'light', 'vignette', 'dawn', 'nodeMax'];
 
 /** Ease-in-out (quadratic) for k in 0..1. */
 export function easeInOut(k) {
@@ -55,8 +55,7 @@ export function easeInOut(k) {
 export function blendLook(from, to, k, out = {}) {
   for (const key of KEYS) out[key] = from[key] + (to[key] - from[key]) * k;
   out.vigPx = to.vigPx || from.vigPx;
-  out.calm = Math.abs(out.dusk - 1) < 1e-3 && Math.abs(out.light - 1) < 1e-3 && out.vignette < 1e-3 && out.dawn < 1e-3
-    && Math.abs(out.haze - 1) < 1e-3 && out.snow < 1e-3;
+  out.calm = Math.abs(out.dusk - 1) < 1e-3 && Math.abs(out.light - 1) < 1e-3 && out.vignette < 1e-3 && out.dawn < 1e-3;
   return out;
 }
 

@@ -292,12 +292,11 @@ const waveBuf = [];
 
 /**
  * Surf, waves and the lighthouse lamp with its turning beam (coast only). World units, camera set.
- * ART B2: with „Wetter Aus“ (`weather` false) surf and waves stay away; the lighthouse stays (a building).
  */
-export function drawBiomeLive(ctx, map, T, now, weather = true) {
+export function drawBiomeLive(ctx, map, T, now) {
   if (map.biome !== 'coast') return;
   const C = THEME.coastArt;
-  if (weather) drawSurf(ctx, map, T, now, C);
+  drawSurf(ctx, map, T, now, C);
   drawBeam(ctx, map, T, now, C);
 }
 

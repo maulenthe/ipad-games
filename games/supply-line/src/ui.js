@@ -2143,7 +2143,7 @@ export function createUI(root, handlers) {
    */
   function openSettings(back) {
     const m = handlers.settingsModel();
-    const set = { tips: handlers.onToggleTips, weather: handlers.onToggleWeather, dev: handlers.onToggleDev, lang: handlers.onLang };
+    const set = { tips: handlers.onToggleTips, dev: handlers.onToggleDev, lang: handlers.onLang };
     // CEO 2026-12-03: the language row has its own choices (Deutsch | English) and loads the page again.
     const toggle = (row) => el('div', { class: 'set-row' },
       el('span', { class: 'ctl-label' }, row.label),

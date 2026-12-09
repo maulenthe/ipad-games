@@ -118,11 +118,9 @@ const WINTER_ART = {
     moraine: { w: 0.18, n: 8, dia: [0.05, 0.09], stone: '#4a4640', rim: '#6a655c' } },
   thaw: { line: '#c9e2f2', alpha: 0.75, width: 2.5, dash: 5, mark: 7, crack: '#132a33', ring: '#8fc3e0' },
   hole: { fill: '#132a33', rim: 'rgba(223,230,238,0.5)', r: 0.25, rimW: 2, flame: '#8fc3e0', flameA: 0.6, flameR: 0.06, flicker: 3 },
-  // B3.4: snowed-in train (landmark), snow fences, snowfall (screen px; at most 80 flakes, opacity ≤ 0.45)
+  // B3.4: snowed-in train (landmark), snow fences
   loco: { body: '#3a3330', rail: '#5a5f66', snowA: 0.5, tilt: 15 },
   fence: { color: '#5a5f66', width: 1.5, post: 0.16, gap: 0.16, share: 0.5 },
-  snowfall: { angle: 20, sway: 3, swayPx: 6, max: 80,
-    layers: [{ n: 30, size: 1.5, alpha: 0.25, speed: 25 }, { n: 20, size: 2.5, alpha: 0.4, speed: 45 }] },
 };
 
 // ART B5 „Felder sind Gelände, die Karte ist eine Modellplatte“ (src/fieldart.js, src/boardview.js). Sizes in tiles.
@@ -166,29 +164,10 @@ const BOARD = {
   plate: { w: 3, h: 0.56, color: '#d4a24c', text: '#1a1f1c', font: 0.3, shadow: 'rgba(0,0,0,0.35)', minPx: 11 }, // B5.4 asks 2.4 × 0.5: too small at zoom 0.6; text ≥ minPx on screen (POLISH 5)
 };
 
-// Wetter (ART A layer 11, B „Wetter (Kurzform)“; src/weatherview.js). Screen space, only looks. bands: `n` soft bands
-// `tiles` high (scaled with the zoom), `width` of the screen wide, crossing it in `period` s. The storm (winter, boss
-// waves only) blends in over `fade` s: veil plus faster, steeper flakes; calm flakes thin out (≤ 80 in the picture).
-const WEATHER = {
-  coal: { kind: 'bands', color: '#e8efe9', alpha: 0.03, tiles: 3, period: 60, n: 2, width: 0.9 },
-  coast: { kind: 'bands', color: '#dfe8ee', alpha: 0.05, tiles: 4, period: 45, n: 2, width: 0.75 },
-  mountain: { kind: 'bands', color: '#dfe8ee', alpha: 0.05, tiles: 4, period: 45, n: 2, width: 0.75 },
-  winter: { kind: 'snow' },
-  // POLISH 5 (QA 04.–05.12.: the storm was only a grey veil over the fight): the veil is thinner (0.10 → 0.04), the
-  // wind shows as `gust` strokes – n gusts cross the screen in `period` s each (len = share of the screen width), a pair
-  // of bent strokes `pair` px apart, tilted `tilt`°, alpha fades in and out along the pass.
-  storm: { veil: '#dfe6ee', veilA: 0.04, fade: 1.5, angle: 35,
-    layers: [{ n: 40, size: 1.5, alpha: 0.3, speed: 90, streak: 6 }, { n: 40, size: 2, alpha: 0.45, speed: 150, streak: 11 }],
-    gust: { n: 4, period: 1.8, len: 0.26, alpha: 0.4, width: 2, bend: 9, tilt: 12, pair: 7 } },
-  bandStops: [[0, 1], [0.4, 0.75], [0.75, 0.25], [1, 0]],
-  budgetFade: 1, // s: weather fades out while the effect budget is full (ART A rule 4)
-};
-
 export const THEME = {
   biomes: BIOMES,
   winterArt: WINTER_ART,
   terrace: TERRACE,
-  weather: WEATHER,
   fieldArt: FIELD_ART,
   board: BOARD,
   // --- Palette (ART.md) ---------------------------------------------------
@@ -454,25 +433,23 @@ THEME.socket = { plate: '#3e4550', gearPlate: '#424955', rim: '#1a1f1c', lampA: 
     buy: { from: 0.3, to: 0.7, life: 0.5, alpha: 0.6, sparks: 8, spark: 0.18 } } };
 // ART J1 „Die lange Schicht“ (endless, src/shiftview.js): one light per shift of 10 endless waves. dusk/light = factors on
 // the biome dusk (outside, at most duskMax) and the network glow (inside); vignette = screen edge in vigColor (alpha, px);
-// dawn = band at the top (share of the height) in the chapter colour; haze = weather bands × (B limits stay, bandMax);
-// snow = extra flakes in deep night (chapter III: 50 + 20 = 70); nodeMax = cap of the depot glows (I3, 0.30 → 0.34).
+// dawn = band at the top (share of the height) in the chapter colour;
+// nodeMax = cap of the depot glows (I3, 0.30 → 0.34).
 // end = CSS filter of the endless end picture. sign = phase sign (J1.2) in brass.
 THEME.endlessShift = {
   phases: [
-    { id: 'dusk', dusk: 1, light: 1, vignette: 0, vigPx: 0, dawn: 0, haze: 1, snow: 0, nodeMax: 0.30, end: '' },
-    { id: 'night', dusk: 1.35, light: 1.25, vignette: 0.12, vigPx: 100, dawn: 0, haze: 1, snow: 0, nodeMax: 0.30,
+    { id: 'dusk', dusk: 1, light: 1, vignette: 0, vigPx: 0, dawn: 0, nodeMax: 0.30, end: '' },
+    { id: 'night', dusk: 1.35, light: 1.25, vignette: 0.12, vigPx: 100, dawn: 0, nodeMax: 0.30,
       end: 'brightness(0.75) saturate(0.85)' },
-    { id: 'deep', dusk: 1.6, light: 1.4, vignette: 0.18, vigPx: 120, dawn: 0, haze: 1, snow: 1, nodeMax: 0.34,
+    { id: 'deep', dusk: 1.6, light: 1.4, vignette: 0.18, vigPx: 120, dawn: 0, nodeMax: 0.34,
       end: 'brightness(0.6) saturate(0.7)' },
-    { id: 'dawn', dusk: 0.75, light: 0.85, vignette: 0, vigPx: 0, dawn: 1, haze: 1.5, snow: 0, nodeMax: 0.30,
+    { id: 'dawn', dusk: 0.75, light: 0.85, vignette: 0, vigPx: 0, dawn: 1, nodeMax: 0.30,
       end: 'brightness(0.95) sepia(0.15)' },
   ],
   duskMax: 0.6,
   vigColor: '#000000',
   dawnShare: 0.25,
   dawnColor: { coal: ['#e8a08a', 0.07], coast: ['#f4d9b0', 0.06], mountain: ['#f4d9b0', 0.06], winter: ['#e8a08a', 0.07] },
-  bandMax: { coal: 0.05, coast: 0.07, mountain: 0.07 },
-  snowExtra: { n: 20, size: 2, alpha: 0.32, speed: 35 },
   sign: '#d4a24c',
 };
 // ART B6.1 (Art 06.12.): soft shores – 3 land circles per edge water ↔ land (centre at `at` ±jitter along the edge,
