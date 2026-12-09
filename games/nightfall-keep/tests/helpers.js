@@ -6,6 +6,7 @@ import { pointOnPath } from '../src/sim/map.js';
 import { inspectSite } from '../src/sim/placement.js';
 import { siteBonus, siteExists, terrainOf } from '../src/sim/terrain.js';
 import { buildCostOf } from '../src/sim/rules.js';
+import { detourCorner } from '../src/sim/detour.js';
 
 export const DT = 1 / CONFIG.sim.tickRate;
 const MAX_NIGHT_SECONDS = 600;
@@ -190,3 +191,31 @@ export const citadelBot = {
     siegeBot.day(state);
   },
 };
+
+/** NK-088: the siege village that also closes its ring. Every way around a wall gets a ring wall
+ * from the nearest wall end out past the far corner of that way, until wolves find no way left. */
+export const ringBot = {
+  day(state) {
+    siegeBot.day(state);
+    if (state.night < 2) return;
+    for (let i = 0; i < 4 && closeRing(state); i++);
+  },
+};
+
+function closeRing(state) {
+  let built = false;
+  for (const path of state.paths) {
+    for (const wall of path.walls) {
+      if (!wall.detour || wall.detour.extra > CONFIG.enemies.wolf.detour) continue;
+      const corner = detourCorner(state.slots[wall.slot], wall.detour);
+      const ends = state.slots.flatMap(s => (s.building && s.wallLine ? [s.wallLine.start, s.wallLine.end] : []));
+      const end = ends.reduce((a, b) => (Math.hypot(b.x - corner.x, b.y - corner.y) < Math.hypot(a.x - corner.x, a.y - corner.y) ? b : a));
+      const dx = corner.x - end.x, dy = corner.y - end.y, gap = Math.hypot(dx, dy) || 1;
+      built = [2, 1.5, 1].some(k => {
+        const len = Math.min(CONFIG.placement.wallLine.maxLength - 20, gap * k);
+        return applyAction(state, { type: 'buildWallLine', start: end, end: { x: end.x + dx / gap * len, y: end.y + dy / gap * len } }).ok;
+      }) || built;
+    }
+  }
+  return built;
+}

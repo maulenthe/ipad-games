@@ -86,6 +86,13 @@ function ringReason(state, start, end) {
   if (state.slots.some(s => s.building && s.kind !== 'wall' && distToSegment(start.x, start.y, end.x, end.y, s.x, s.y) < block)) {
     return 'Ein Gebäude steht im Weg.';
   }
+  // A ring wall on top of a drawn wall would only cost gold twice.
+  const t = CONFIG.walls.thickness;
+  const mid = { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 };
+  if (state.slots.some(({ building, wallLine: l }) => building && l
+    && [start, mid, end].every(p => distToSegment(l.start.x, l.start.y, l.end.x, l.end.y, p.x, p.y) < t))) {
+    return 'Hier steht schon eine Mauer.';
+  }
   return null;
 }
 

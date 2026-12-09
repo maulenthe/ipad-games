@@ -44,20 +44,18 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 23. ~~**NK-085 Warnung mit Schutz und Preis (v0.67.0)**~~ – erledigt (QA 09.12.): Tippen auf die Warnung legt den billigsten Schutz als Vorschau (`offerDefence` in `main.js`).
 24. ~~**NK-084 „Der Ort zählt“ sichtbar (v0.68.0)**~~ – erledigt: Ort-Chip je Baukarte (`groundChip` in `ui.js`), Ringe für Wald, Felsen, Goldader (`drawGroundChoices`).
 25. ~~**NK-087 Ringmauer (v0.69.0)**~~ – erledigt: Mauerzug ohne Straße schließt Umwege (`ringEffect`, `isRingWall` in `sim/wall-line.js`), Enden rasten ein, Palisade als Pfahlreihe in jeder Richtung (`drawStakes`).
-26. **NK-088 Ring im Spiel finden:** ~~Kundschafter-Hinweis bei Wölfen und Text in der Umweg-Zeile (v0.69.1)~~. Offen: Bot `ringBot` im Bot-Test (Ring gegen Wölfe auf Frostmark/Heide messen), Ringmauer-Kosten prüfen.
+26. ~~**NK-088 Ring im Spiel finden (v0.69.1, v0.77.0)**~~ – erledigt: `ringBot` in `tests/helpers.js`, Messung in `BALANCE.md` (Kosten bleiben), doppelte Ringmauer verboten, Morgenbilanz nennt den Ring.
+   **NK-097 Bots gegen Oger:** Seed 11 fällt auf Frostmark in Nacht 3 (zwei Oger) und auf Rabenhöhe in Nacht 12. Prüfen, ob ein Mensch mit Wachtor hält; sonst Frostmark Nacht 3 entschärfen.
 27. **NK-086 Bäume weichen dem Bau prüfen** (Entscheidung F/Kommentar): Felder neben Bäumen – lohnt ein Waldrand-Bonus für den Hof, oder bleibt der Baum einfach stehen? Erst messen, dann vorschlagen (Ideen).
 
-### Übergabenotiz (2026-12-09, v0.76.0)
+### Übergabenotiz (2026-12-09, v0.77.0)
 
-- **Baugebiet (v0.72):** Immer `buildRadius(state)` aus `sim/terrain.js` nutzen, nie `terrain.buildRadius` (Basis). Stufe = `castleProjectLevel` (Steinmetz = 1, Burgbau 2/3); Ruine gibt das Land zurück. Kamera rahmt weiter nur die Basis.
-- **Neue Straße (v0.71):** `opens` an `terrain.roads` → `path.opens`; `planNight` greift nur offene an. Spielstand v25.
-- **Lange Karten:** `nights` je Karte, `siege` = zweiter Akt (`siegeNight`, `siegeInfo` in `sim/waves.js`). `siegeBot` baut ab Nacht 7 weiter; Messung (normal): mit Bauzeit 33–67 min, Anspruchsvoll fällt oft in Nacht 5–10.
+- **Baugebiet (v0.72):** Immer `buildRadius(state)` aus `sim/terrain.js`, nie `terrain.buildRadius`. Stufe = `castleProjectLevel`.
+- **Lange Karten:** `nights` je Karte, `siege` = zweiter Akt (`siegeNight`, `siegeInfo` in `sim/waves.js`); neue Straße über `opens`, erste Nacht = Vorhut (`newRoadShare`).
 - 3.0-Modell: Gebäude über `place`, Mauerzug über `buildWallLine`; Ringmauer = Slot `kind: 'wall'`, `pathId: null`. Umweg: `sim/detour.js`.
-- **Ring-Lücke (v0.75/v0.75.1):** `closes` trägt `slot`; `detourCorner(slot, detour)` = Lücke. Nach dem Ziehen schiebt `showGaps` (main.js) sie per `panToShow` neben das Fenster.
-- **Warnung (v0.74):** `unguardedRoads` = angegriffene Straßen ohne Schaden (Mauer allein zählt nicht, Feuerfalle schon); `walled`/`enemies` für Text und Knopf.
-- **Endlos (v0.73):** Gegner-LP × `endlessHpFactor` beim Erscheinen (`spawnEnemy`); `siegeBot` fällt in Nacht 50–52.
-- **Vorhut (v0.76):** `planNight` skaliert die Gruppen der Straße mit `opens === n` (n > 1) mit `newRoadShare`; Endgegner nimmt die erste alte Straße.
-- Nächstes: Rest NK-088 (`ringBot`). `ui.js` ~985 Zeilen: nächstes Panel als eigenes Modul.
+- **Ring (v0.77):** `ringReason` verbietet eine Ringmauer auf einer stehenden Mauer. `ringBot` (helpers) schließt Umwege; Test in `maps.test.js`.
+- **UI-Module:** Morgenbilanz in `ui-report.js` (`nightReportPanel`), Ausbau-Baum in `ui-upgrades.js`. `ui.js` 889, `render.js` 999 Zeilen: nächster Schnitt in `render.js`.
+- Nächstes: NK-097 (Oger, Seed 11), dann NK-086, dann Optik-Schliff (Auftrag 3.0, Punkt 6).
 
 ## Frühere Prüfpunkte
 

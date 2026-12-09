@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.77.0 · 2026-12-09 · Der Ring hält die Wölfe
+
+- **Eine Ringmauer kostet nur einmal:** Ziehst du eine Ringmauer genau auf eine Mauer, die schon steht, sagt das Spiel jetzt „Hier steht schon eine Mauer.“ Vorher konntest du dieselbe Mauer mehrfach bezahlen.
+- Die Morgenbilanz nennt bei Gegnern, die um deine Mauern laufen, jetzt auch den Ring: „Oder schließe den Ring: Ziehe eine Mauer ohne Straße vom Mauerende weg.“
+- Gemessen auf Frostmark: Ein Ring aus wenigen Mauern (30–50 Gold je Partie) senkt die Zahl der Gegner, die um die Mauern laufen, von 50–71 auf 3–23. Die Wölfe müssen die Mauer brechen.
+
 ## v0.76.0 · 2026-12-09 · Erst die Vorhut
 
 - Öffnet sich in der Belagerung ein **neuer Weg**, kommt in der ersten Nacht nur die **Vorhut**: etwa 70 % der Gegner und nie ein Endgegner. Ab der nächsten Nacht kommt die volle Stärke.

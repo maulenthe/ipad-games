@@ -12,7 +12,7 @@ import { attackEntrance, nightViewBounds, pointOnPath, villageBounds } from '../
 import { deserialize, serialize } from '../src/sim/save-format.js';
 import { createSaver } from '../src/engine/save.js';
 import { advance, buildTarget, campaignUnlocked, guideStep } from '../src/tutorial.js';
-import { citadelBot, front, openAll, passiveBot, place, playGame, siegeBot, spot, villageBot } from './helpers.js';
+import { citadelBot, front, openAll, passiveBot, place, playGame, ringBot, runNight, siegeBot, spot, villageBot } from './helpers.js';
 import { buildingNight, lessonFor } from '../src/sim/campaign.js';
 import { suggestWallLine } from '../src/sim/wall-line.js';
 import { offscreenAttacks } from '../src/attack-view.js';
@@ -137,6 +137,27 @@ test('bot test per map: passive falls in the first half, a walled village that k
       assert.equal(good.phase, 'won', `village ${map} ${difficulty} ${seed} fell in night ${good.night}`);
       assert.deepEqual(deserialize(serialize(good)), good);
     }
+  }
+});
+
+test('NK-088 ring bot: on Frostmark a few ring walls stop most walk-arounds, and the village holds', () => {
+  for (const seed of [1, 3]) {
+    const walks = {};
+    for (const [name, bot] of [['wall', siegeBot], ['ring', ringBot]]) {
+      const state = createState(seed, 'normal', 'frost');
+      walks[name] = 0;
+      while (state.phase === 'day') {
+        bot.day(state);
+        runNight(state);
+        walks[name] += state.nightReport.detours ?? 0;
+      }
+      assert.equal(state.phase, 'won', `${name} ${seed} fell in night ${state.night}`);
+      if (name === 'ring') {
+        const rings = state.slots.filter(s => s.kind === 'wall' && s.pathId == null && s.building);
+        assert.ok(rings.length >= 2 && rings.length <= 8, `${rings.length} ring walls`);
+      }
+    }
+    assert.ok(walks.ring * 3 < walks.wall, `seed ${seed}: walk-arounds ${walks.wall} -> ${walks.ring}`);
   }
 });
 

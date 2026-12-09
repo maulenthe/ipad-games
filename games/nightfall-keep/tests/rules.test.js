@@ -248,6 +248,8 @@ test('a ring wall: a wall without a road closes the way around, joins the wall e
   assert.match(applyAction(state, { type: 'upgrade', slot: ringId, path: 'stone' }).reason, /Ringmauer/);
   assert.deepEqual(deserialize(serialize(state)), state);
   assert.match(planWallLine(state, { x: 215, y: -60 }, { x: 215, y: 60 }).reason, /Ende der anderen Mauer/);
+  // The same ring twice costs nothing new: it is refused, also drawn the other way round.
+  assert.equal(planWallLine(state, south.end, south.start).reason, 'Hier steht schon eine Mauer.');
   // At night the wolf must break the road wall; nobody touches the ring.
   const path = fight(state);
   const wolf = enemy(state, path, wall().d - 60, 1000, 'wolf');
