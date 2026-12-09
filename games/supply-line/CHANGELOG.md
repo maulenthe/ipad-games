@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.286.1 – 2026-12-09 · Das Arsenal sagt, was voll wird – und was nicht
+- **Der Rufknopf zählt je Munition:** statt „Arsenal 73/128“ steht dort jetzt „Arsenal: Bolzen ✓ · Spulen 9/64“. Du siehst sofort, ob sich das Warten noch lohnt.
+- **Das Depot-Fenster sagt, warum ein Lager nicht voll wird:** Nach ein paar Sekunden Bauphase misst es, wie schnell sich jedes Lager füllt. Reicht das nicht bis zur Welle, steht dort z. B. „Spulen: nur +7 in dieser Bauphase. Das Lager wird nicht voll. Mehr Überschuss: +1 Kupfermine +1 Zeche +1 Wickelei“. Ein volles Lager zeigt „48 / 48 ✓“.
+- **Korrektur zu v0.282.0:** Dort stand, das Arsenal werde in einer normalen Bauphase voll. Das stimmt nur, wenn deine Kette genug Überschuss hat. Auf der Kupferschlucht machen drei Wickeleien rund 22 Spulen in 30 Sekunden, und die Türme und das Labor nehmen auch davon.
+
 ## v0.286.0 – 2026-12-09 · Depot mit Weiche auch an der Messingküste
 - **An der Messingküste wählt jedes Depot jetzt seinen Weg:** ⇄ Umschlag oder ▦ Arsenal. In der Kampagne ist dort bei Stufe II Schluss, im freien Spiel geht es bis Stufe III.
 - **Tipp für die Kreuzung:** Die Flammenwerfer am Hals der Mole verbrauchen viel. Ein Arsenal-Depot neben ihnen füllt sich in der Bauphase und trägt sie durch lange Wellen.

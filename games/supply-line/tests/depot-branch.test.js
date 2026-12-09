@@ -86,17 +86,19 @@ test('Arsenal: the store fills far beyond a plain depot and carries the tower th
 });
 
 // CEO 09.12. (Spaß-Tor bleibt: „wer früh ruft, hat im Arsenal 0–2 von 96 Granaten, und nichts sagt es“): the call
-// button counts the Arsenal stock; stage III is smaller so an Arsenal fills within a normal build phase.
+// button counts the Arsenal stock per ammo good (QA 09.12.); stage III is smaller (64 instead of 96).
 test('Arsenal am Rufknopf: the fill counts only Arsenal depots and grows in quiet time', () => {
   const { s, depot } = match();
   assert.equal(arsenalFill(s), null, 'a plain depot is no Arsenal');
   assert.ok(applyAction(s, { type: 'upgradeDepot', id: depot.id, branch: 1 }).ok);
-  assert.deepEqual(arsenalFill(s), { have: Math.floor(depot.store.bolts ?? 0), cap: AR.tiers[0].store });
+  const bolts = Math.floor(depot.store.bolts ?? 0);
+  assert.deepEqual(arsenalFill(s), { have: bolts, cap: AR.tiers[0].store, goods: [{ good: 'bolts', have: bolts, cap: AR.tiers[0].store }] });
   run(s, 30);
   const early = arsenalFill(s);
   assert.ok(early.have < early.cap, `early call: ${early.have}/${early.cap}`);
   run(s, 480);
-  assert.deepEqual(arsenalFill(s), { have: AR.tiers[0].store, cap: AR.tiers[0].store }, 'full after a quiet time');
+  const full = AR.tiers[0].store;
+  assert.deepEqual(arsenalFill(s), { have: full, cap: full, goods: [{ good: 'bolts', have: full, cap: full }] }, 'full after a quiet time');
   assert.ok(applyAction(s, { type: 'setStore', id: depot.id, on: false }).ok);
   assert.equal(arsenalFill(s), null, 'a store switched off is not counted');
   assert.equal(AR.tiers[1].store, 64, 'stage III fills sooner than the old 96');

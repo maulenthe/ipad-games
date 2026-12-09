@@ -167,17 +167,28 @@ const NONE = [];
 /**
  * Arsenal am Rufknopf (CEO 09.12., Spaß-Tor „Depot mit Weiche“: „wer früh ruft, hat im Arsenal 0–2 von 96 Granaten,
  * und nichts sagt es“): the stock of all depots on the Arsenal way (branch 1) for the ammo of their towers.
- * { have, cap } or null without such a depot.
+ * { have, cap, goods: [{ good, have, cap }] } or null without such a depot. QA 09.12. (Kupferschlucht W12: „Bolzen
+ * voll, Spulen 9/64 – die Summe sagt es nicht“): goods = the same per ammo good, in the order the towers ask.
  */
 export function arsenalFill(state) {
   let have = 0;
   let cap = 0;
+  const goods = [];
   for (const b of state.buildings) {
     if (b.type !== 'depot' || b.branch !== 1 || !b.storeOn) continue;
     const c = depotCap(b);
-    for (const g of depotGoods(state, b)) { cap += c; have += Math.min(c, b.store?.[g] ?? 0); }
+    for (const g of depotGoods(state, b)) {
+      const n = Math.min(c, b.store?.[g] ?? 0);
+      cap += c;
+      have += n;
+      let row = goods.find((x) => x.good === g);
+      if (!row) goods.push(row = { good: g, have: 0, cap: 0 });
+      row.have += n;
+      row.cap += c;
+    }
   }
-  return cap > 0 ? { have: Math.floor(have), cap } : null;
+  for (const row of goods) row.have = Math.floor(row.have);
+  return cap > 0 ? { have: Math.floor(have), cap, goods } : null;
 }
 
 /** The depot with the emptiest store for good g that building b can reach, or null. */

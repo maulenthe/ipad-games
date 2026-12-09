@@ -17,11 +17,12 @@ import { tiersOf, topTier, tier3NeedsTech, nextTier, checkTowerUpgrade, upgradeD
 import { level } from './sim/difficulty.js';
 import { lockPrice, learnBlock } from './sim/learn.js';
 import { wouldBreak, challengeText, challengeOf } from './sim/challenge.js';
-import { upgradeBalance } from './sim/supply.js';
+import { upgradeBalance, fixPart, fixFor, madeOf } from './sim/supply.js';
+import { storeTrend } from './storewatch.js';
 import { bondCount, bondBonus, bondLoad, bondOn, bondMul } from './sim/bonds.js';
 import { fmt } from './ui.js';
 import { rankName, rankInfo } from './sim/veterans.js';
-import { feedCause } from './feedcause.js';
+import { feedCause, makerOf } from './feedcause.js';
 import { modeOf, servedCount, rateFactor, ammoFactor, hallOf } from './sim/service.js';
 import { hitGrade, GRADE } from './sim/combat.js';
 import { armorWord } from './sim/breach.js';
@@ -48,6 +49,22 @@ const STATUS_TEXT = {
 };
 
 export function goodName(g) { return CONFIG.goods[g].name; }
+
+/**
+ * QA SOFORT 09.12. (Kupferschlucht W12): the first good of depot b whose store will not be full when the wave comes
+ * (storewatch.js), with the works that make the missing surplus: { good, gain, fix: '+1 Wickelei' } or null.
+ */
+export function slowStore(state, b) {
+  for (const g of depotGoods(state, b)) {
+    const tr = storeTrend(state, b, g);
+    if (!tr.slow) continue;
+    // the cheapest works that add any surplus at all (a lone sawmill behind a workshop: „+1 Sägewerk“; a chain
+    // without spare copper and coal: „+1 Kupfermine +1 Zeche +1 Wickelei“) – one honest step, not the whole gap
+    const fix = fixFor(state, g, [], madeOf(state, g), 1);
+    return { good: g, gain: Math.floor(tr.gain), fix: fix ? fix.types.map((x, i) => fixPart(x, fix.counts[i])).join(' ') : fixPart(makerOf(g), 1) };
+  }
+  return null;
+}
 
 /** HUD-Entwurf (CEO 09.12.): the ammo of a tower as one word and a tone – leer (0), knapp (below CONFIG.panel.ammoTight), reicht. */
 export function ammoWord(have, cap) {
@@ -119,7 +136,7 @@ export function createInfoModel(host) {
       jam: b.jam ?? 0, // SL-052 Sappeur
       now: { radius: netRadius(state, b), throughput: depotStats(b).throughput * talentMul(state, 'throughput'), store: depotCap(b), arms: pct(depotStats(b).arms) },
       // Depot store: what the depot keeps for the towers at it, in numbers
-      store: depotCap(b) ? { cap: depotCap(b), on: !!b.storeOn, goods: [...new Set([...depotGoods(state, b), ...Object.keys(b.store).filter((g) => b.store[g] >= 1)])].map((g) => [g, b.store[g] ?? 0]) } : null,
+      store: depotCap(b) ? { cap: depotCap(b), on: !!b.storeOn, goods: [...new Set([...depotGoods(state, b), ...Object.keys(b.store).filter((g) => b.store[g] >= 1)])].map((g) => [g, b.store[g] ?? 0]), slow: b.storeOn ? slowStore(state, b) : null } : null,
       next: offered ? stageModel(next) : null,
       // the way this depot took (its name heads the card) or, before the first upgrade, both ways side by side
       branch: b.branch != null ? ways[b.branch] : null,

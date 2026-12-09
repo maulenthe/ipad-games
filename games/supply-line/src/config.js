@@ -12,7 +12,7 @@ import { longer } from './latewaves.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.286.0',
+  version: '0.286.1',
 };
 
 export const CONFIG = {
@@ -604,6 +604,7 @@ export const CONFIG = {
     dispatchEveryTicks: 2, // delivery requests are handled every 2nd simulation tick
     lowAmmoAt: 0.2, // towers below 20 % ammo show a warning
     loadSmoothing: 3, // s – depot load is a moving average over roughly this time
+    storeWatchSeconds: 6, // QA 09.12.: a depot store is judged („fills in time?“) after this many seconds of build phase
     blockedHold: 2, // s – a depot stays marked as bottleneck this long after a refused delivery
     loadWarn: 0.5, // depot load colours: green below, yellow from here ...
     loadFull: 0.85, // ... red from here (or when deliveries were refused)

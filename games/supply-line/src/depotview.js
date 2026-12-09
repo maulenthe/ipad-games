@@ -14,7 +14,8 @@ const DEC = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
  *   load (0..1, null while the depot is outside the network), loadLevel ('ok' | 'busy' | 'full'),
  *   now: { radius, throughput }, next: null | { level, cost, radius, throughput, tech (name of the missing research or null) },
  *   gold, jam (seconds the depot stays jammed by a sapper, optional),
- *   store: null | { cap, on, goods: [[good, units]] } (depot store; now.store / next.store = cap per ammo good),
+ *   store: null | { cap, on, goods: [[good, units]], slow: null | { good, gain, fix } } (depot store; now.store / next.store =
+ *     cap per ammo good; slow: a good that will not be full when the wave comes, infomodel.js slowStore),
  *   branch: null | { name, icon } (the way this depot took), ways: null | [{ name, icon, desc, gain, next }] (both ways, before the choice;
  *     gain = netplan.js wayGain or null),
  * }
@@ -70,8 +71,10 @@ export function depotView(d) {
   const store = d.store ? {
     label: P.storeLabel, tip: d.store.on ? P.storeTip : P.storeOffTip, on: !!d.store.on, button: d.store.on ? P.storeOn : P.storeOff,
     share: g.length ? g.reduce((sum, [, n]) => sum + n, 0) / (d.store.cap * g.length) : 0,
-    rows: g.map(([good, n]) => ({ good, text: `${Math.floor(n)} / ${d.store.cap}` })),
-    note: g.length || !d.store.on ? '' : P.storeNone,
+    rows: g.map(([good, n]) => ({ good, text: n >= d.store.cap ? `${d.store.cap} / ${d.store.cap} ✓` : `${Math.floor(n)} / ${d.store.cap}` })),
+    // QA SOFORT 09.12.: a store that will not be full when the wave comes says why and what helps
+    note: d.store.slow ? t('{good}: nur +{gain} in dieser Bauphase. Das Lager wird nicht voll. Mehr Überschuss: {fix}', {
+      good: CONFIG.goods[d.store.slow.good].name, gain: d.store.slow.gain, fix: d.store.slow.fix }) : g.length || !d.store.on ? '' : P.storeNone,
   } : null;
   const done = next || !d.now.store ? doneText : `${doneText} · ${P.storeLabel} ${d.now.store}`;
   return { load, nodes, next, ways, pathName, doneText: next || !d.now.arms ? done : `${done} · ${P.armsLabel} +${d.now.arms} ${P.armsUnit}`, store };

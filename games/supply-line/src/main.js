@@ -67,6 +67,7 @@ import { scoreFactor } from './sim/modifiers.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
 import { campaignOrder, normalizeStars, nextMap, mapAfter, enterVictory, isGuided, menuDifficulty, nextDifficulty, levelChange, goalModel, endlessGoal, livesForStar, livesStarNotice, livesToSpare, openStars } from './campaign.js';
 import { arsenalFill } from './sim/logistics.js';
+import { watchStores } from './storewatch.js';
 import { breachReport, frontBreak, coverageHint, forecastAmmoCause, armorWord, stormLine, broodLine, broodAct } from './sim/breach.js';
 import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, buildLimit, crossbowRoom } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
@@ -2542,8 +2543,10 @@ function updateUI() {
     else if (news) ui.setWave(news, t('Zuerst lesen ›'), true, true);
     else {
       // CEO 09.12. (Spaß-Tor „Depot mit Weiche“): an Arsenal that is not full yet says so before the early call.
+      // QA SOFORT 09.12. (Kupferschlucht W12): per ammo – „Arsenal: Bolzen ✓ · Spulen 9/64“, not one sum.
+      watchStores(state);
       const ars = arsenalFill(state);
-      const fill = ars && ars.have < ars.cap ? ` · ${t('Arsenal {have}/{cap}', { have: fmt(ars.have), cap: fmt(ars.cap) })}` : '';
+      const fill = ars && ars.have < ars.cap ? ` · ${t('Arsenal: {goods}', { goods: ars.goods.map((x) => (x.have >= x.cap ? `${goodName(x.good)} ✓` : `${goodName(x.good)} ${fmt(x.have)}/${fmt(x.cap)}`)).join(' · ') })}` : '';
       ui.setWave(call, `${t('+{gold} Gold', { gold: fmt(bonus) })}${fill} · ${when}`, true, !state.hold && state.countdown < 10, null, callCost(nextForecast()));
     }
     const piers = getMap(state.mapId).piers;
