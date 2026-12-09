@@ -8,7 +8,7 @@ import { hasDecree } from './sim/council.js';
 import { mapBounds, nightViewBounds, pointOnPath, villageBounds } from './sim/map.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
-import { createCamera, setViewport, fitBounds, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera } from './engine/camera.js';
+import { createCamera, setViewport, fitBounds, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera, panToShow } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
 import { createUI, fmt } from './ui.js';
@@ -17,6 +17,7 @@ import { applyCssTheme } from './theme.js';
 import { inspectSite } from './sim/placement.js';
 import { buildRadius, siteBonus, terrainOf } from './sim/terrain.js';
 import { buildingEffect, planWallLine, suggestWallLine, wallEffect } from './sim/wall-line.js';
+import { detourCorner } from './sim/detour.js';
 import { pairDots, pairSpots, placementLinks } from './sim/synergies.js';
 import { buildingNight, lessonFor, nightLabel, registerResult } from './sim/campaign.js';
 import { scoutNight, waveDef } from './sim/waves.js';
@@ -332,6 +333,18 @@ function offerDefence(pathId, label, tower = false) {
   ui.openPlacement(state, placement);
 }
 
+/** Pan the open gaps of a ring wall out from under the build panel (QA 09.12.). */
+function showGaps(closes) {
+  const { side, top, bottom } = CONFIG.camera.gapView;
+  const rect = { left: side, top: Math.max(CONFIG.camera.hudTop, ui.hudBottom()) + top,
+    right: cam.viewW - CONFIG.camera.sheetRight - side, bottom: cam.viewH - bottom };
+  for (const { slot, detour } of closes) {
+    if (!detour) continue;
+    const corner = detourCorner(state.slots[slot], detour);
+    panToShow(cam, corner.x, corner.y, rect);
+  }
+}
+
 function previewPlacement(x, y) {
   previewAt(screenToWorld(cam, x, y));
 }
@@ -378,6 +391,7 @@ attachInput(canvas, {
     delete placement.lineStart;
     if (line.reason) ui.showToast(line.reason);
     ui.openPlacement(state, placement);
+    if (line.ring) showGaps(placement.closes);
   },
   onTap(x, y) {
     const w = screenToWorld(cam, x, y);

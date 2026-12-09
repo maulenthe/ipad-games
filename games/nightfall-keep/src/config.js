@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.75.0',
+  version: '0.75.1',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -353,6 +353,7 @@ export const CONFIG = {
     hudTop: 108, // includes the campaign objective below the top bar
     hudBottom: 90, // clears the action bar
     sheetRight: 388, // the side panel covers this many screen pixels from the right edge (style.css .sheet)
+    gapView: { side: 160, top: 70, bottom: 110 }, // screen px kept free around the gap of a ring wall (its label sits above the ring)
 
   },
   save: {

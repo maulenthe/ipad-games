@@ -50,6 +50,14 @@ export function zoomAt(cam, sx, sy, factor) {
   clampCamera(cam);
 }
 
+/** Pan the least amount so the world point lands inside a screen rectangle { left, top, right, bottom }. */
+export function panToShow(cam, wx, wy, rect) {
+  const s = worldToScreen(cam, wx, wy);
+  const dx = s.x < rect.left ? s.x - rect.left : s.x > rect.right ? s.x - rect.right : 0;
+  const dy = s.y < rect.top ? s.y - rect.top : s.y > rect.bottom ? s.y - rect.bottom : 0;
+  if (dx || dy) panBy(cam, -dx, -dy);
+}
+
 export function clampCamera(cam) {
   if (!cam.bounds) return;
   const { minX, minY, maxX, maxY } = cam.bounds;

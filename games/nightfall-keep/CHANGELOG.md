@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.75.1 · 2026-12-09 · Die Lücke liegt nicht mehr unter dem Fenster
+
+- Ziehst du eine **Ringmauer**, die den Weg noch nicht schließt, schiebt die Karte die offene Lücke jetzt links neben das Bau-Fenster. Ring und Schild „⚠ Hier ist der Ring noch offen“ sind ganz zu sehen.
+- Das Schild bleibt immer links vom Fenster und wird nicht mehr abgeschnitten. Das doppelte Schild „Umweg“ an derselben Stelle fällt in dieser Vorschau weg.
+- Der Knopf sagt jetzt richtig „Kronrat · 1 Punkt frei“.
+
 ## v0.75.0 · 2026-12-09 · Die Lücke im Ring
 
 - Ziehst du eine **Ringmauer**, die den Weg noch nicht schließt, zeigt die Karte den Weg der Gegner jetzt als orange Spur. Ein Ring mit dem Schild **„⚠ Hier ist der Ring noch offen“** markiert die Lücke, durch die sie gehen.

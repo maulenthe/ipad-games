@@ -943,7 +943,7 @@ export function createUI(root, handlers) {
       reportBtn.classList.toggle('hidden', !day || !state.report || view.guiding);
       // Unspent crown points make the council button stand out, so the council is easy to find.
       councilBtn.classList.toggle('has-points', state.council.points > 0);
-      councilBtn.textContent = state.council.points > 0 ? '👑 Kronrat · ' + fmt(state.council.points) + ' Punkte frei' : '👑 Kronrat';
+      councilBtn.textContent = state.council.points > 0 ? '👑 Kronrat · ' + fmt(state.council.points) + (state.council.points === 1 ? ' Punkt frei' : ' Punkte frei') : '👑 Kronrat';
       mainBtn.disabled = day && councilFirst;
       if (night) {
         const remaining = left === 1 ? 'Noch 1 Gegner' : `Noch ${left} Gegner`;

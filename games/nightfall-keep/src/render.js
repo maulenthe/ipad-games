@@ -240,13 +240,14 @@ export function createRenderer(canvas) {
   }
 
   /** By day: around which walls tonight's attackers will walk, and how far. */
-  function drawDetours(state, z) {
+  function drawDetours(state, z, gapSlots) {
     if (state.phase !== 'day') return;
     for (const { pathId } of state.wave.attacks) {
       for (const wall of state.paths[pathId].walls) {
         if (!wall.detour || !isRoadBarrierSlot(state, wall.slot) || !walkersAround(state, pathId, wall.detour).length) continue;
         strokeDetour(wall.detour, alpha(A.preview, 0.85), z);
         // The badge sits beyond the far corner of the way, away from the road.
+        if (gapSlots.has(wall.slot)) continue; // the ring wall preview marks this corner with its own sign
         const slot = state.slots[wall.slot];
         const far = detourCorner(slot, wall.detour);
         const out = Math.hypot(far.x - slot.x, far.y - slot.y) || 1;
@@ -301,7 +302,7 @@ export function createRenderer(canvas) {
   }
 
   /** The mage tower's sight (or a road the warning shows): a slowly turning ring on the road, with a label. */
-  function drawWeakPoint(weak, now, z, label = null, color = THEME.weakPoint.color, above = false) {
+  function drawWeakPoint(weak, now, z, label = null, color = THEME.weakPoint.color, above = false, maxX = Infinity) {
     const { ink, radius } = THEME.weakPoint;
     ctx.save();
     ctx.translate(weak.x, weak.y);
@@ -311,7 +312,10 @@ export function createRenderer(canvas) {
     ctx.fillStyle = alpha(color, 0.12 + 0.06 * Math.sin(now * 3));
     ctx.beginPath(); ctx.arc(0, 0, radius, 0, TAU); ctx.fill(); ctx.stroke();
     ctx.restore();
-    drawBadge(weak.x, weak.y + (above ? -1 : 1) * (radius + 16 / z), label ?? '✦ Schwächste Stelle · ' + weak.threat + ' LP gegen ' + weak.dps + ' Schaden/s', z, ink, color);
+    const text = label ?? '✦ Schwächste Stelle · ' + weak.threat + ' LP gegen ' + weak.dps + ' Schaden/s';
+    ctx.font = `700 ${17 / z}px ${THEME.font}`;
+    const half = ctx.measureText(text).width / 2 + 20 / z; // the badge stays left of the build panel
+    drawBadge(Math.min(weak.x, maxX - half), weak.y + (above ? -1 : 1) * (radius + 16 / z), text, z, ink, color);
   }
 
   function drawArrow(pos, ux, uy, size) {
@@ -923,7 +927,9 @@ export function createRenderer(canvas) {
     }
     for (const s of state.slots) drawBuilding(s, now);
     drawVillageAir(ctx, state, now, blend, terrain);
-    drawDetours(state, z);
+    // Ring wall preview: the way that stays open, and a ring on the gap it slips through.
+    const gaps = view.placement?.wallLine?.ring ? view.placement.closes ?? [] : [];
+    drawDetours(state, z, new Set(gaps.filter(g => g.detour).map(g => g.slot)));
     if (view.placement) drawGroundChoices(state, terrain, view.placement, z, now, view.sheetEdge ?? Infinity);
     if (view.placement) drawPairSpots(view.placement, z, now, view.sheetEdge ?? Infinity);
     const blocked = view.placement?.blocked;
@@ -938,8 +944,6 @@ export function createRenderer(canvas) {
     for (const { pathId, detour } of view.placement?.detours ?? []) {
       if (detour && walkersAround(state, pathId, detour).length) strokeDetour(detour, alpha(A.preview, 0.9), z);
     }
-    // Ring wall preview: the way that stays open, and a ring on the gap it slips through.
-    const gaps = view.placement?.wallLine?.ring ? view.placement.closes ?? [] : [];
     for (const { slot, detour } of gaps) if (detour) strokeDetour(detour, alpha(THEME.ui.accentText, 0.9), z);
     const preview = view.placement?.preview;
     if (preview) {
@@ -975,7 +979,7 @@ export function createRenderer(canvas) {
     if (view.weak && state.phase === 'day') drawWeakPoint(view.weak, now, z);
     if (view.roadFocus) drawWeakPoint(view.roadFocus, now, z, view.roadFocus.label, THEME.ui.danger);
     for (const { slot, detour } of gaps) {
-      if (detour) drawWeakPoint(detourCorner(state.slots[slot], detour), now, z, '⚠ Hier ist der Ring noch offen', THEME.ui.accentText, true);
+      if (detour) drawWeakPoint(detourCorner(state.slots[slot], detour), now, z, '⚠ Hier ist der Ring noch offen', THEME.ui.accentText, true, view.sheetEdge ?? Infinity);
     }
     drawPreviewBadges(state, z, hudEdge, view.attackEdges);
     primed = true;
