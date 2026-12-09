@@ -24,8 +24,8 @@ test('research window texts: English, RP instead of FP, same {marks}', () => {
   assert.equal(tr('en', 'Noch {n} FP', { n: 8 }), '8 RP to go');
   assert.equal(tr('en', '{done}/{total} erforscht', { done: 2, total: 12 }), '2/12 researched');
   assert.equal(tr('en', 'Erforsche zuerst: {list}.', { list: 'Depot II' }), 'Research first: Depot II.');
-  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
-  const start = ui.indexOf('function openTech');
+  const ui = readFileSync(new URL('../src/techwindow.js', import.meta.url), 'utf8');
+  const start = ui.indexOf('function openTechWindow');
   const body = ui.slice(start, ui.indexOf('panelClass(', start));
   // No bare German string literal is left as a child of an element in the research window.
   assert.doesNotMatch(body, /el\('[a-z0-9]+', \{[^}]*\}, '[A-ZÄÖÜ][a-zäöüß]/);

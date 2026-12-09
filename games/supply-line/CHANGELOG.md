@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.271.1 – 2026-12-09 · Aufgeräumt: das Forschungsfenster
+- Nichts Neues zum Sehen: Das Forschungsfenster hat jetzt eine eigene Datei. Es sieht aus und funktioniert wie vorher.
+
 ## v0.271.0 – 2026-12-09 · Meilensteine warten auf dich
 - **Meilensteine im Endlos-Spiel stehen jetzt im Hintergrund** (Entscheidung des Gesellschafters): Nach jeder 10. Endlos-Welle hält das Spiel nicht mehr an, und kein Fenster springt auf. Unter der Wellen-Leiste wartet der Knopf „Meilenstein 10 wählen“. Du tippst ihn, wenn du Zeit hast. Bis dahin läuft die Partie normal weiter.
 - Das Wahlfenster selbst ist gleich: 3 Vorteile mit ihrem Preis und der Wirkung auf deine Partie.
