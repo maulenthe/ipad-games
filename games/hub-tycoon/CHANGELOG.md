@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.56.0 · 2026-12-09 · Ist die rote Kasse gefährlich?
+
+- Im Fenster „Kauf oder Leasing“ steht unter „Kasse danach“ jetzt die Antwort auf die Frage „Reicht das?“. Grün: „Dein Netz bringt danach +40.613 € am Tag. Die Fixkosten sind gedeckt.“ Eine kleine Kasse ist dann kein Problem.
+- Verliert dein Netz Geld, steht dort, für wie viele Tage die Kasse noch reicht.
+- Fällt die Kasse morgen unter null, ist die Zahl rot: „Morgen fehlt Geld“. Dieser Weg hat dann keinen blauen Knopf mehr. Das Fenster empfiehlt und warnt nie zugleich.
+
 ## v0.55.0 · 2026-12-09 · Was bleibt in der Kasse?
 
 - Im Fenster „Kauf oder Leasing“ steht unter „Heute“ jetzt „Kasse danach“. So siehst du, was nach dem Kauf übrig bleibt.

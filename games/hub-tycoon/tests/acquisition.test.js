@@ -71,31 +71,38 @@ test('a way that loses money is never recommended; the cash after the deal is sh
   assert.ok(buy.affordable && buy.gain > 0, 'a second plane pays on this route when bought');
   assert.ok(lease.affordable && lease.gain < 0, 'leased it costs more than it brings');
   assert.equal(quote.recommend, 'buy');
-  assert.ok(quote.fixedPerDay > 0);
-  assert.equal(buy.tight, buy.cashAfter < quote.fixedPerDay + buy.weekly);
+  assert.equal(buy.nextDay, state.lastWeek.profit - state.lastWeek.loanPrincipal + buy.gain);
+  assert.equal(buy.short, buy.cashAfter + buy.nextDay < 0);
   // The same plane with a smaller cash: the purchase is out of reach and leasing still loses.
   state.cash = buy.today - 1;
   assert.equal(acquisitionQuote(state, 'turboprop', route).recommend, null);
   // With enough cash for both, a profitable way keeps the fixed costs of one day in reserve.
   state.cash = 10_000_000;
   const rich = acquisitionQuote(state, 'turboprop', route);
-  assert.ok(rich.choices.every(choice => !choice.tight));
+  assert.ok(rich.choices.every(choice => !choice.short));
   assert.equal(rich.recommend, 'buy');
 });
 
-test('a purchase that leaves less than one day of fixed costs gives way to a profitable lease', () => {
+test('a small cash is no danger while the network covers tomorrow; a deal that leaves it below zero is never recommended (QA-Spaß 09.12.)', () => {
+  // The QA case: Berlin side route, day 2, a purchase leaves little cash but the network earns well.
   const state = createNewGame('free', 4);
   const [a, , c] = state.unlocked;
-  state.cash = 10_000_000;
   const { routeId } = applyAction(state, { type: 'openRoute', a, b: c });
   assert.ok(applyAction(state, { type: 'assignPlane', routeId, planeId: state.planes[0].id }).ok);
-  runDays(state, CONFIG.time.daysPerWeek);
-  const fresh = applyAction(state, { type: 'openRoute', a: state.unlocked[1], b: c });
-  assert.ok(fresh.ok, fresh.reason);
-  const route = state.routes.find(r => r.id === fresh.routeId);
+  runDays(state, 2 * CONFIG.time.daysPerWeek);
+  const route = state.routes[0];
   state.cash = CONFIG.planes.turboprop.price + 1_000;
-  const quote = acquisitionQuote(state, 'turboprop', route);
-  const [buy, lease] = quote.choices;
-  assert.ok(buy.tight && buy.gain > 0 && lease.gain > 0 && !lease.tight);
-  assert.equal(quote.recommend, 'lease');
+  const covered = acquisitionQuote(state, 'turboprop', route);
+  const [buy] = covered.choices;
+  assert.ok(buy.affordable && buy.gain > 0 && buy.nextDay > 0 && !buy.short);
+  assert.equal(covered.recommend, 'buy');
+  // A losing day: the same purchase leaves the cash below zero tomorrow, so no blue button.
+  state.lastWeek = { ...state.lastWeek, profit: -60_000 };
+  const losing = acquisitionQuote(state, 'turboprop', route);
+  assert.ok(losing.choices[0].short && losing.choices[0].gain > 0);
+  assert.ok(!losing.choices[1].short, 'leasing keeps the cash above zero');
+  assert.equal(losing.recommend, null, 'the lease loses money and the purchase leaves no cash');
+  // Before the first day there is no result to repeat.
+  const fresh = acquisitionQuote(createNewGame('free', 4), 'turboprop');
+  assert.ok(fresh.choices.every(choice => choice.nextDay === null && !choice.short));
 });

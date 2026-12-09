@@ -5,7 +5,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Ri
 
 ## Übergabenotiz (2026-12-09, Claude-HT-Reserve, Codex ohne Tokens)
 
-- **v0.55.0 Kasse danach** (QA-Spaß 09.12.): `acquisitionQuote` liefert je Wahl `cashAfter`, `tight` (Kasse < Fixkosten von gestern + Flugzeug), dazu `fixedPerDay` und `recommend` ('buy'|'lease'|null, ersetzt `recommendLease`). Nie Verlust empfehlen; sichere Wahl vor knapper. Nur der empfohlene Knopf ist blau.
+- **v0.56.0 Kasse danach mit Antwort** (QA-Spaß 09.12.): `acquisitionQuote` liefert je Wahl `cashAfter`, `nextDay` (gestern: Gewinn − Tilgung, plus `gain` dieses Flugzeugs; null vor Tag 1) und `short` (Kasse danach + `nextDay` < 0). `tight`/`fixedPerDay` sind weg. `recommend` nur für Gewinn und nicht `short`, sonst null. Anzeige `cashVerdict` in `panels.js`.
 - **v0.54.x:** Ziel-Symbole in Anthrazit (`shapes.js`, `ui.queueDiscRadius`), Transatlantik-Ringe (`reachableAcross`, `ui.reachRingMs`); Kauf ohne Route schätzt auf der besten Route (`bestRouteFor`).
 - **v0.53.x:** Europa-Lupe (`onLens`, nur Kamera, kein State), Rand-Wechsel (`camera.lensEdgePx`). Panels geteilt: `panels.js`, `report-panels.js`, `price-panel.js`, `panel-kit.js`. Neue Ansicht = neue Datei.
 - **v0.52.x:** Bonus-Restzeit, `rivalChoice`, `networkFeeRise`, `economy.networkSlotStep` 500. Kein neuer Spielstand seit v0.51.0.
@@ -132,6 +132,7 @@ _(vom CEO im Push vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- **v0.56.0 – Ist die rote Kasse gefährlich?** Kauf/Leasing sagt, ob das Netz die Fixkosten deckt oder morgen Geld fehlt; nie Empfehlung und Warnung zugleich (QA-Spaß 09.12.).
 - **v0.55.0 – Was bleibt in der Kasse?** Kauf/Leasing zeigt „Kasse danach“, Fixkosten-Warnung, empfiehlt nie einen Verlust (QA-Spaß 09.12.).
 - **v0.54.1 – Lohnt sich das Flugzeug?** Kauf/Leasing aus der Flottenleiste zeigt den Gewinn auf der besten Route (QA 05.12.).
 - **v0.54.0 – Ziele auf einen Blick:** Ziel-Symbole in Anthrazit auf weißer Scheibe (Art 06.12.), Ringe für erreichbare Städte nach dem Sprung über den Atlantik (QA 09.12.).
