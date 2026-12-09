@@ -35,3 +35,22 @@ export function offscreenAttacks(state, camera, top, sheetWidth) {
   }
   return edges;
 }
+
+/** Signs on the map never cover each other: the first sign keeps its place, a later one steps up or down by its
+ * own height to the nearest free row (not above `minY`). `taken` is a flat list [x0, y0, x1, y1, …] that grows
+ * with each placed sign; clear it once per frame. Returns the sign's centre y. */
+export function freeRow(taken, x, y, w, h, gap, minY = -Infinity) {
+  const step = h + gap;
+  let best = y;
+  for (let i = 0; i <= 2 * THEME.signs.tries; i++) {
+    const cy = y + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * step;
+    if (cy - h / 2 < minY) continue;
+    let free = true;
+    for (let k = 0; k < taken.length && free; k += 4) {
+      free = x + w / 2 + gap <= taken[k] || x - w / 2 - gap >= taken[k + 2] || cy + h / 2 <= taken[k + 1] || cy - h / 2 >= taken[k + 3];
+    }
+    if (free) { best = cy; break; }
+  }
+  taken.push(x - w / 2, best - h / 2, x + w / 2, best + h / 2);
+  return best;
+}

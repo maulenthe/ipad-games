@@ -27,14 +27,6 @@ Befund: Der Ring wirkt gegen Wölfe (Frostmark −60 % bis −95 % Umwege) und i
 
 Befund: Ohne Mauer endete die Partie an der neuen Straße oft in einer Nacht (nach 9–11 Nächten Bauzeit). Jetzt kommt in der ersten Nacht nur die Vorhut (`newRoadShare` 0,7, kein Endgegner); ab der zweiten Nacht die volle Stärke. Ein Fehler kostet Burg-LP, beendet aber selten die Partie.
 
-## 2026-12-02 08:00 – v0.31.0 (unverändert)
-
-| Messung | Ergebnis | Befund |
-|---|---|---|
-| `kronland-balance`, `campaign`, `endless-balance`, `difficulty` | 19 von 19 grün | Stand wie 05:00 |
-
-Befund: Kein neuer Code seit 01.12. Kein neuer Auftrag, zwei Balance-Aufträge offen (Eroberung, Steinkrone).
-
 ## 2026-12-02 05:00 – v0.31.0 (unverändert), Kronland, Seeds 3/7/13/17/31
 
 | Messung (Burg-LP = niedrigster Wert, Median) | Normal | Anspruchsvoll |
@@ -44,16 +36,6 @@ Befund: Kein neuer Code seit 01.12. Kein neuer Auftrag, zwei Balance-Aufträge o
 | Mauer / Langbogen | 5/5, 156 / 212 LP | 5/5, 148 / 180 LP |
 
 Befund: Die Feuerfalle (10 Gold) lohnt sich auf Anspruchsvoll (+48 LP Median). Bot-Tests grün (17/17). Kein neuer Auftrag, zwei Balance-Aufträge offen.
-
-## 2026-12-02 02:02 – v0.31.0 (unverändert), Seeds 3/7/13/17/31
-
-| Messung | Ergebnis | Befund |
-|---|---|---|
-| Kronland Normal: passiv / gierig / turtle / solid / Mauer / Langbogen | 0/5 N2 / 0/5 N2 / 5/5 158 / 5/5 156 / 5/5 156 / 5/5 212 LP | unverändert |
-| Kronland Anspruchsvoll: turtle / solid / Mauer / Langbogen | 5/5 164 / 1/5 (N6) / 5/5 148 / 5/5 180 LP | Auftrag Eroberung offen |
-| Steinkrone Normal: alle Bauer-Bots | Ziel nie erreicht, Burg-LP ≥ 200 von 260 | Auftrag Burgbau offen |
-
-Befund: Kein neuer Code seit 01.12. Kein neuer Auftrag, zwei Aufträge offen.
 
 ## 2026-12-01 08:03 – v0.31.0 (unverändert), Seeds 3/7/13/17/31
 
@@ -66,16 +48,6 @@ Befund: Kein neuer Code seit 01.12. Kein neuer Auftrag, zwei Aufträge offen.
 | Nachtlänge Nacht 1 → 10 | 20 → 288–310 s | im Ziel |
 
 Befund: Keine Änderung seit 04:57. Kein neuer Auftrag, zwei Aufträge offen.
-
-## 2026-12-01 04:57 – v0.31.0 (unverändert), Kronland, Seeds 3/7/13/17/31
-
-| Messung | Ergebnis | Befund |
-|---|---|---|
-| Gebäude der Bots am Ende (solid / turtle / Langbogen / Mauer) | Haus, Bogenturm, Magierturm, Palisade, Feuerfalle | Hof, Wachtor, Holzfäller baut kein Bot |
-| Merkmal-Plätze (Mine, Wald, Steinbruch, Hain) in der Startregion | 0 von 12 | Mine, Holzfäller, Steinmetz nur nach Eroberung |
-| Kronland Normal / Anspruchsvoll | wie 01:57 (turtle 5/5, solid 5/5 / 1/5) | Eroberung lohnt nicht, Auftrag offen |
-
-Befund: Die ungenutzten Gebäude hängen am offenen Auftrag „Eroberung“. Kein neuer Auftrag.
 
 ## 2026-12-01 01:57 – v0.31.0, Seeds 3/7/13/17/31 (Burg-LP = Median der niedrigsten LP)
 

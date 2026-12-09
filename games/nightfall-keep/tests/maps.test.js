@@ -15,7 +15,7 @@ import { advance, buildTarget, campaignUnlocked, guideStep } from '../src/tutori
 import { citadelBot, front, openAll, passiveBot, place, playGame, ringBot, runNight, siegeBot, spot, villageBot } from './helpers.js';
 import { buildingNight, lessonFor } from '../src/sim/campaign.js';
 import { suggestWallLine } from '../src/sim/wall-line.js';
-import { offscreenAttacks } from '../src/attack-view.js';
+import { freeRow, offscreenAttacks } from '../src/attack-view.js';
 import { THEME } from '../src/theme.js';
 import { endlessHpFactor } from '../src/sim/waves.js';
 
@@ -261,6 +261,16 @@ test('an attack outside the view gets its label on the edge where its road comes
   assert.equal(below.arrow, '↓');
   assert.equal(below.top, camera.viewH - THEME.attackEdge.bottomPadding);
   assert.equal(below.alignY, 1);
+});
+
+test('map signs never cover each other: the first keeps its place, the next steps to the nearest free row', () => {
+  const taken = [];
+  assert.equal(freeRow(taken, 0, 0, 200, 30, 6), 0, 'the first sign stays');
+  assert.equal(freeRow(taken, 40, 10, 200, 30, 6), 46, 'an overlapping sign steps down one row');
+  assert.equal(freeRow(taken, 300, 0, 80, 30, 6), 0, 'a sign beside them stays');
+  assert.equal(freeRow(taken, 0, 0, 200, 30, 6), -36, 'the third steps up when down is taken');
+  assert.equal(freeRow(taken, 0, 30, 200, 30, 6, 20), 102, 'never above the HUD edge, past the taken rows');
+  assert.equal(taken.length, 5 * 4);
 });
 
 test('the day view frames the village, the night view adds every attack entrance', () => {

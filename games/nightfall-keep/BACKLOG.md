@@ -8,7 +8,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 ### SOFORT: Partien viel länger (Gesellschafter 09.12.)
 
 0. ~~**NK-089 Lange Belagerung (v0.70.0)**~~ – erledigt: 12–20 Nächte je Karte, zweiter Akt `siege` (Wachstum, neue Gegnerarten, Endgegner), HUD-Zeile, `siegeBot` hält überall (leicht, normal).
-1. ~~**NK-090 Neue Angriffsrichtung (v0.71.0)**~~ – erledigt: fünf Karten mit vierter Straße (`opens`), je Nacht drei von vier, Schild „Neuer Weg ab Nacht X“, Karte mit Mauerzug-Knopf. Graupass/Klippenwacht haben keinen freien Platz (Berge, Meer). Offen: Schilder zweier naher Straßen überlappen (Frostmark Ost/Nordost).
+1. ~~**NK-090 Neue Angriffsrichtung (v0.71.0)**~~ – erledigt: fünf Karten mit vierter Straße (`opens`), je Nacht drei von vier, Schild „Neuer Weg ab Nacht X“, Karte mit Mauerzug-Knopf. Graupass/Klippenwacht haben keinen freien Platz (Berge, Meer). Schilder überlappen nicht mehr (v0.77.1, `freeRow` in `attack-view.js`).
 2. ~~**NK-091 Burgstufen vergrößern das Baugebiet (v0.72.0)**~~ – erledigt: `buildRadius(state)` in `sim/terrain.js` (Basis + `CONFIG.castle.buildGrowth[Stufe]`), Ziel in der Kopfleiste ab Nacht 3, Meldung beim Wachsen, Radius im Bergfried-Fenster; `siegeBot` baut mit Gold übrig Steinmetz + Burgbau. Offen: Die Bots haben selten Gold übrig (nur Graupass erreicht Stufe 3) – Burgbau gegen Türme abwägen (Balance).
 3. ~~**NK-092 Endlos wird härter (v0.73.0)**~~ – erledigt: `endlessHpFactor` in `sim/waves.js` (ab Nacht 20 +5 % LP je Nacht), Vorschau im HUD; Test: `villageBot` fällt in Nacht 25–27, `siegeBot` in Nacht 50–52 (vorher > 90).
 
@@ -45,16 +45,16 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 24. ~~**NK-084 „Der Ort zählt“ sichtbar (v0.68.0)**~~ – erledigt: Ort-Chip je Baukarte (`groundChip` in `ui.js`), Ringe für Wald, Felsen, Goldader (`drawGroundChoices`).
 25. ~~**NK-087 Ringmauer (v0.69.0)**~~ – erledigt: Mauerzug ohne Straße schließt Umwege (`ringEffect`, `isRingWall` in `sim/wall-line.js`), Enden rasten ein, Palisade als Pfahlreihe in jeder Richtung (`drawStakes`).
 26. ~~**NK-088 Ring im Spiel finden (v0.69.1, v0.77.0)**~~ – erledigt: `ringBot` in `tests/helpers.js`, Messung in `BALANCE.md` (Kosten bleiben), doppelte Ringmauer verboten, Morgenbilanz nennt den Ring.
-   **NK-097 Bots gegen Oger:** Seed 11 fällt auf Frostmark in Nacht 3 (zwei Oger) und auf Rabenhöhe in Nacht 12. Prüfen, ob ein Mensch mit Wachtor hält; sonst Frostmark Nacht 3 entschärfen.
+   **NK-097 Bots gegen Oger und neue Straße:** Frostmark Seed 11 fällt in Nacht 3 (zwei Oger; mit Wachtor hält er bis Nacht 10), Seed 23 in Nacht 10 (neue Straße + Rammbock); Rabenhöhe Seed 11 in Nacht 12 (Schamanen). `siegeBot` baut kein Wachtor. Prüfen: Wachtor in den Bot, dann Frostmark Nacht 10 messen.
 27. **NK-086 Bäume weichen dem Bau prüfen** (Entscheidung F/Kommentar): Felder neben Bäumen – lohnt ein Waldrand-Bonus für den Hof, oder bleibt der Baum einfach stehen? Erst messen, dann vorschlagen (Ideen).
 
-### Übergabenotiz (2026-12-09, v0.77.0)
+### Übergabenotiz (2026-12-09, v0.77.1)
 
 - **Baugebiet (v0.72):** Immer `buildRadius(state)` aus `sim/terrain.js`, nie `terrain.buildRadius`. Stufe = `castleProjectLevel`.
 - **Lange Karten:** `nights` je Karte, `siege` = zweiter Akt (`siegeNight`, `siegeInfo` in `sim/waves.js`); neue Straße über `opens`, erste Nacht = Vorhut (`newRoadShare`).
 - 3.0-Modell: Gebäude über `place`, Mauerzug über `buildWallLine`; Ringmauer = Slot `kind: 'wall'`, `pathId: null`. Umweg: `sim/detour.js`.
 - **Ring (v0.77):** `ringReason` verbietet eine Ringmauer auf einer stehenden Mauer. `ringBot` (helpers) schließt Umwege; Test in `maps.test.js`.
-- **UI-Module:** Morgenbilanz in `ui-report.js` (`nightReportPanel`), Ausbau-Baum in `ui-upgrades.js`. `ui.js` 889, `render.js` 999 Zeilen: nächster Schnitt in `render.js`.
+- **Module:** Morgenbilanz `ui-report.js`, Ausbau-Baum `ui-upgrades.js`, Kartenschilder `render-signs.js` (jedes Schild über `drawBadge` → `freeRow`, Liste je Frame). `ui.js` 889, `render.js` 862 Zeilen.
 - Nächstes: NK-097 (Oger, Seed 11), dann NK-086, dann Optik-Schliff (Auftrag 3.0, Punkt 6).
 
 ## Frühere Prüfpunkte

@@ -1,0 +1,160 @@
+// Map signs by day: attack badges, new roads, ways around walls, the mage tower's weakest point.
+// Every sign goes through drawBadge, which keeps signs from covering each other (freeRow). Draws only.
+import { CONFIG } from './config.js';
+import { THEME, alpha } from './theme.js';
+import { pointOnPath } from './sim/map.js';
+import { detourCorner, walkersAround } from './sim/detour.js';
+import { freeRow } from './attack-view.js';
+
+const A = THEME.accent;
+const TAU = Math.PI * 2;
+const tmp = { x: 0, y: 0, ux: 0, uy: 0 };
+const signs = []; // signs placed this frame
+
+export const isRoadBarrierSlot = (state, id) => {
+  const b = state.slots[id]?.building;
+  return !!b && !b.ruined && CONFIG.buildings[b.type].blocksRoad !== false;
+};
+
+export function createSignPainter(ctx) {
+  /** Call once per frame before the first sign. */
+  function beginSigns() { signs.length = 0; }
+
+  /** The way enemies take around a wall: a dashed trail off the road. */
+  function strokeDetour(detour, color, z) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 5 / Math.min(1, z);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.setLineDash([12, 10]);
+    ctx.beginPath();
+    detour.pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const end = detour.pts[detour.pts.length - 1]; const before = detour.pts[detour.pts.length - 2];
+    const len = Math.hypot(end.x - before.x, end.y - before.y) || 1;
+    drawArrow(end, (end.x - before.x) / len, (end.y - before.y) / len, 16);
+  }
+
+  /** By day: around which walls tonight's attackers will walk, and how far. */
+  function drawDetours(state, z, gapSlots) {
+    if (state.phase !== 'day') return;
+    for (const { pathId } of state.wave.attacks) {
+      for (const wall of state.paths[pathId].walls) {
+        if (!wall.detour || !isRoadBarrierSlot(state, wall.slot) || !walkersAround(state, pathId, wall.detour).length) continue;
+        strokeDetour(wall.detour, alpha(A.preview, 0.85), z);
+        // The badge sits beyond the far corner of the way, away from the road.
+        if (gapSlots.has(wall.slot)) continue; // the ring wall preview marks this corner with its own sign
+        const slot = state.slots[wall.slot];
+        const far = detourCorner(slot, wall.detour);
+        const out = Math.hypot(far.x - slot.x, far.y - slot.y) || 1;
+        const push = 34 / z;
+        drawBadge(far.x + (far.x - slot.x) / out * push, far.y + (far.y - slot.y) / out * push, '↷ Umweg +' + wall.detour.extra, z, A.previewText, A.preview);
+      }
+    }
+  }
+
+  function drawPreviewBadges(state, z, hudEdge, attackEdges) {
+    if (state.phase !== 'day') return;
+    const R = THEME.attackBadge.reach;
+    for (const atk of state.wave.attacks) {
+      if (attackEdges.some(edge => edge.pathId === atk.pathId)) continue;
+      const path = state.paths[atk.pathId];
+      let n = 0;
+      let boss;
+      for (const k in atk.counts) {
+        n += atk.counts[k];
+        if (CONFIG.enemies[k].boss) boss = k;
+      }
+      let at = Math.min(path.length - R * 0.45, path.entryD + R * 0.15);
+      // The badge steps out of the way of a wall on the road, so the wall and its crossing stay visible.
+      for (const wall of path.walls) if (Math.abs(wall.d - at) < R * THEME.attackBadge.wallGap) at = Math.max(R * 0.1, wall.d - R * THEME.attackBadge.wallGap);
+      const badge = pointOnPath(path, at, tmp);
+      if (badge.y < hudEdge - R * 0.5) continue;
+      const label = boss ? CONFIG.enemies[boss].name : attackLabel(atk.counts, n);
+      const fill = !boss && atk.counts.shieldbearer ? A.shieldPreview : A.preview;
+      drawBadge(badge.x, badge.y, label, z, A.previewText, fill, badge, hudEdge);
+    }
+    // A road of the second act: quiet until its night, then the enemy comes this way too.
+    for (const path of state.paths) {
+      if (path.opens <= state.night) continue;
+      const badge = pointOnPath(path, path.entryD + R * 0.15, tmp);
+      if (badge.y >= hudEdge - R * 0.5) drawBadge(badge.x, badge.y, 'Neuer Weg ab Nacht ' + path.opens, z, A.previewText, A.ruin, badge, hudEdge);
+    }
+  }
+
+  /** "10 Plünderer" for one kind, else "14 Gegner · 4 Wölfe" naming the toughest other kind. */
+  function attackLabel(counts, n) {
+    let other = null;
+    for (const k in counts) {
+      if (counts[k] === n) return enemyCount(n, k);
+      if (k !== 'raider' && (!other || CONFIG.enemies[k].hp > CONFIG.enemies[other].hp)) other = k;
+    }
+    return other ? n + ' Gegner · ' + enemyCount(counts[other], other) : n + ' Gegner';
+  }
+
+  /** "1 Schamane", "3 Schamanen". */
+  function enemyCount(n, k) {
+    return n + ' ' + (n === 1 ? CONFIG.enemies[k].name : CONFIG.enemies[k].plural);
+  }
+
+  /** The mage tower's sight (or a road the warning shows): a slowly turning ring on the road, with a label. */
+  function drawWeakPoint(weak, now, z, label = null, color = THEME.weakPoint.color, above = false, maxX = Infinity) {
+    const { ink, radius } = THEME.weakPoint;
+    ctx.save();
+    ctx.translate(weak.x, weak.y);
+    ctx.rotate(now * 0.4);
+    ctx.setLineDash([10, 8]);
+    ctx.strokeStyle = color; ctx.lineWidth = 4;
+    ctx.fillStyle = alpha(color, 0.12 + 0.06 * Math.sin(now * 3));
+    ctx.beginPath(); ctx.arc(0, 0, radius, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    const text = label ?? '✦ Schwächste Stelle · ' + weak.threat + ' LP gegen ' + weak.dps + ' Schaden/s';
+    ctx.font = `700 ${17 / z}px ${THEME.font}`;
+    const half = ctx.measureText(text).width / 2 + 20 / z; // the badge stays left of the build panel
+    drawBadge(Math.min(weak.x, maxX - half), weak.y + (above ? -1 : 1) * (radius + 16 / z), text, z, ink, color);
+  }
+
+  function drawArrow(pos, ux, uy, size) {
+    const px = -uy; const py = ux;
+    ctx.fillStyle = A.preview;
+    ctx.beginPath();
+    ctx.moveTo(pos.x + ux * size, pos.y + uy * size);
+    ctx.lineTo(pos.x - ux * size * 0.4 + px * size * 0.7, pos.y - uy * size * 0.4 + py * size * 0.7);
+    ctx.lineTo(pos.x - ux * size * 0.4 - px * size * 0.7, pos.y - uy * size * 0.4 - py * size * 0.7);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawBadge(x, y, text, z, ink, fill, road = null, hudEdge = -Infinity) {
+    const fs = 17 / z;
+    ctx.font = `700 ${fs}px ${THEME.font}`;
+    const w = ctx.measureText(text).width + fs * 1.2;
+    const h = fs * 1.8;
+    const rx = x, ry = y;
+    if (road) {
+      // The two roads entering from the north tilt towards each other. Place their badges outside the pair.
+      const enteringFromNorth = road.uy > 0.5;
+      const side = (road.ux > 0) === enteringFromNorth ? 1 : -1;
+      const nx = -road.uy * side;
+      const ny = road.ux * side;
+      const gap = 23 / z;
+      const offset = Math.abs(nx) * w / 2 + Math.abs(ny) * h / 2 + gap;
+      x += nx * offset;
+      y = Math.max(y + ny * offset, hudEdge + h / 2);
+    }
+    y = freeRow(signs, x, y, w, h, THEME.signs.gap / z, road ? hudEdge : -Infinity);
+    if (road) {
+      ctx.strokeStyle = alpha(fill, 0.85);
+      ctx.lineWidth = 2 / z;
+      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(x, y); ctx.stroke();
+    }
+    ctx.fillStyle = fill;
+    ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, h / 2); ctx.fill();
+    ctx.fillStyle = ink;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, x, y + fs * 0.05);
+  }
+
+  return { beginSigns, strokeDetour, drawDetours, drawPreviewBadges, drawWeakPoint, drawArrow, drawBadge };
+}

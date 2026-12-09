@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.77.1 · 2026-12-09 · Schilder rücken auseinander
+
+- Die Schilder auf der Karte verdecken sich nicht mehr. Stehen „Schwächste Stelle“, ein Angriff („23 Gegner · 3 Schildträger“) und „Neuer Weg ab Nacht 10“ an derselben Stelle, rückt jedes spätere Schild eine Zeile nach unten oder oben. Die Linie zeigt weiter auf seine Straße.
+- Das gilt für alle Schilder: Angriffe, Umwege, neue Wege, Paar-Boni und Ort-Boni beim Bauen.
+
 ## v0.77.0 · 2026-12-09 · Der Ring hält die Wölfe
 
 - **Eine Ringmauer kostet nur einmal:** Ziehst du eine Ringmauer genau auf eine Mauer, die schon steht, sagt das Spiel jetzt „Hier steht schon eine Mauer.“ Vorher konntest du dieselbe Mauer mehrfach bezahlen.
