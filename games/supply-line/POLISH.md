@@ -6,6 +6,8 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-09) Chip über Toast (Kupferschlucht W12, v0.283.0, 1180 × 820): Nach „Umschlag“ liegt der Chip „4 neue Turmplätze ›“ genau auf dem Toast „Auf Stufe II ausgebaut“; beide Texte sind etwa 2 s übereinander zu sehen. Vorschlag: Chip erst nach dem Toast zeigen oder Toast darunter.
+- [ ] (QA, 2026-12-09) Bau-Leiste „Türme“ (v0.283.0, 1180 × 820): Der Farbstrich der Munition unter dem Symbol berührt die Beschriftung („Tesla“, „Mörser“ sehen durchgestrichen aus). Vorschlag: 4 px Abstand zwischen Strich und Name.
 - [ ] (Art, 2026-12-09) Boss-Leiste mit zwei Bossen (Polarnacht W25, v0.282.0, 1180 × 820): zwei Zeilen à zwei Reihen, zusammen etwa 360 × 125 px oben in der Mitte – sie deckt den Nordteil des Netzes am HQ. Vorschlag: ab 2 Bossen eine Zeile je Boss (Name, Balken, „HQ in 2:02“ in einer Reihe), zusammen ≤ 80 px hoch.
 - [ ] (QA, 2026-12-09) Englisch, Turm-Fenster (Polarnacht W24, v0.280.1, 1180 × 820): Der Name „Steam mortar“ ist zu „Steam ...“ gekürzt, weil „Demolish“ daneben steht. Vorschlag: Name zweizeilig oder Abriss-Knopf nur als Symbol.
 - [ ] (QA, 2026-12-09) Stufe 3 gesperrt (Polarnacht, v0.280.1): Der Knopf zeigt „🔒 Forschung 320 Gold“ – welche Forschung, steht nicht da. Vorschlag: „🔒 Meisterstufe · 320 Gold“.
