@@ -29,7 +29,7 @@ test('the strip says „Höchste Stufe“ in one line', () => {
 });
 
 test('„Ziel“ in the button row, „Verbrauch“ as a small line under „Munition“', () => {
-  const ui = read('src/ui.js');
+  const ui = read('src/ui.js') + read('src/infopanel.js');
   assert.match(ui, /class: `seg target\$\{[^}]*\}` \}, el\('span', \{ class: 'ctl-label' \}, t\('Ziel'\)\)/);
   const all = read('src/infomodel.js');
   const main = all.slice(all.indexOf('const ts = towerStats(b);'));

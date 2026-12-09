@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { CONFIG } from '../src/config.js';
 import { ammoWord } from '../src/infomodel.js';
 
-const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/infopanel.js', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
 const hud = css.slice(css.indexOf('=== HUD-Entwurf'));
 

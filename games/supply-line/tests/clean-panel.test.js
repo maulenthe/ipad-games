@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { TOWER_HEAD_LINES, DETAILS_LABEL } from '../src/ui.js';
 
 const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
-const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/infopanel.js', import.meta.url), 'utf8');
 
 test('Turm-Panel (HUD-Entwurf 09.12.): Kopf zeigt nur Munition und Engpass, der Rest liegt hinter „Details“', () => {
   // SL-053: „Rang“ and „Verbund“ exist only on maps with veteran ranks / bonds.

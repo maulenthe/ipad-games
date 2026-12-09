@@ -52,6 +52,6 @@ test('tier II counts too: Durchschlag is the big step against the colossus (QA-S
 test('the card: every card where the match offers tier 3 (and every tier-3 card) carries the boss line, in the note slot', () => {
   const model = readFileSync(new URL('../src/infomodel.js', import.meta.url), 'utf8');
   assert.match(model, /top === U\.maxTier \|\| next\.tier === U\.maxTier \? bossLine\(bossHit\(/);
-  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/infopanel.js', import.meta.url), 'utf8');
   assert.match(ui, /p\.boss \? el\('div', \{ class: `bosshit/);
 });

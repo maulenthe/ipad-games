@@ -23,7 +23,7 @@ test('a front warning means only the dry towers of the breach', () => {
 
 test('UX-Pass U3: the panel shows no warning box, only „Ursache zeigen ›“; the front line keeps „Zeigen“', () => {
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/infomodel.js', import.meta.url), 'utf8');
-  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/infopanel.js', import.meta.url), 'utf8');
   assert.doesNotMatch(main, /warnMeans/);
   assert.match(main, /show: tower \? showsCause\(b\)( \|\| feed\?\.kind === 'radio')? : false/); // QA 04.12.: radio hole too
   assert.match(ui, /t\('Ursache zeigen ›'\)/);

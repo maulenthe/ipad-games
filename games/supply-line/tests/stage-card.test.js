@@ -35,13 +35,13 @@ test('the tutorial card counts too, the highest card wins', () => {
 });
 
 test('ui: the stage card queues behind the report as its second page and the line is lifted', () => {
-  const ui = read('src/ui.js');
+  const ui = read('src/ui.js') + read('src/infopanel.js');
   assert.match(ui, /function queueUnlock\(stage, front = false\)/);
   assert.ok(!/class: 'rp-next' \}/.test(ui), 'Clean-Pass: no second entry in the report – only the wave button');
   assert.match(ui, /stagePending,/);
   assert.match(ui, /liftAlert\(\);/);
   assert.match(ui, /box\(unlockCard\), box\(coach\)/);
-  assert.match(ui, /if \(info\.classList\.contains\('hidden'\)\) tuckReport\(\);/);
+  assert.match(ui, /if \(info\.classList\.contains\('hidden'\)\) host\.tuckReport\(\);/);
 });
 
 test('main: the countdown stands while a stage card is open or waits', () => {
@@ -63,7 +63,7 @@ test('sim: a held countdown does not start the wave, released it does', () => {
 });
 
 test('Clean-Pass: the stage card does not repeat „Countdown steht“ of the wave button; an open card folds the preview', () => {
-  const ui = read('src/ui.js');
+  const ui = read('src/ui.js') + read('src/infopanel.js');
   assert.doesNotMatch(ui, /Der Countdown wartet auf dich\./);
   assert.doesNotMatch(read('style.css'), /unlock-hold/);
   assert.match(read('style.css'), /#ui\.card-open > \.preview \{ display: none; \}/);
@@ -72,7 +72,7 @@ test('Clean-Pass: the stage card does not repeat „Countdown steht“ of the wa
 
 // QA 2026-11-30 (Kohlental, Welle 8): a stage card never opens while a wave runs.
 test('ui: stage cards wait for the build phase, oldest first', () => {
-  const ui = read('src/ui.js');
+  const ui = read('src/ui.js') + read('src/infopanel.js');
   const main = read('src/main.js');
   assert.match(ui, /if \(waveRunning\) \{ addWaiting\(stage\); return; \}/);
   assert.match(ui, /function setWaveRunning\(on\)/);

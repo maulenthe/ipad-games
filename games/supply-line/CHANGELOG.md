@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.293.6 – 2026-12-10 · Aufgeräumt: Das Gebäude-Fenster hat eine eigene Datei
+- **Im Spiel ändert sich nichts.** Das Fenster eines Gebäudes (Kopf, Munition, Details, Ausbau-Karten, Depot- und Werk-Teile) steht jetzt in einer eigenen Datei. Die Datei der Oberfläche ist damit 400 Zeilen kürzer (2.857 → 2.458). So bleibt das Spiel leichter zu pflegen.
+
 ## v0.293.5 – 2026-12-09 · Aufgeräumt: Die Vorschau rechnet in eigener Datei
 - **Im Spiel ändert sich nichts.** Die Prognose der nächsten Welle, die Probe des Bau-Rats, der Vergleich „Nachschub oder Feuerkraft“ und der Gold-Plan stehen jetzt in einer eigenen Datei. Die Hauptdatei ist damit 230 Zeilen kürzer (3.076 → 2.845). So bleibt das Spiel leichter zu pflegen.
 
