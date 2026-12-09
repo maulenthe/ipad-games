@@ -6,6 +6,11 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-09) Englisch, Turm-Fenster (Polarnacht W24, v0.280.1, 1180 × 820): Der Name „Steam mortar“ ist zu „Steam ...“ gekürzt, weil „Demolish“ daneben steht. Vorschlag: Name zweizeilig oder Abriss-Knopf nur als Symbol.
+- [ ] (QA, 2026-12-09) Stufe 3 gesperrt (Polarnacht, v0.280.1): Der Knopf zeigt „🔒 Forschung 320 Gold“ – welche Forschung, steht nicht da. Vorschlag: „🔒 Meisterstufe · 320 Gold“.
+- [ ] (QA, 2026-12-09) Forschung „Meisterstufe“ (v0.279.0): Der Text nennt nur Scharfschütze, Bolzenhagel, Großkaliber, Sperrfeuer. Die Flak-Linien (Großflak, Zwillingsrohr) fehlen, der CHANGELOG nennt sechs. Vorschlag: alle sechs oder „jeder Turm“.
+- [ ] (QA, 2026-12-09) Grauer Pop nach der Leitstelle (Rostfluss W2, v0.280.1, Englisch): „Bolts 1 % less often empty“ steht zweimal – auf der Karte und quer über der Wellen-Vorschau (über „Forecast: 15 of 20“). Vorschlag: nur einmal auf der Karte, nie über einem Panel.
+- [ ] (QA, 2026-12-09) Stufe 3 erreicht (Polarnacht, v0.280.1, Englisch): Die Ausbau-Karte zeigt nur „Top level reached“, ohne den Namen der Stufe (z. B. Sperrfeuer) und ohne Wirkung. Vorschlag: „Sperrfeuer ✓“ mit der Wirkung in einer Zeile.
 - [ ] (QA, 2026-12-09) Weiche auf Stufe II (Rostfluss, v0.276.0, Zoom 1, 1180 × 820): Leitstelle II zeigt nur einen dünnen Mast (etwa 10 px) links oben am HQ, Zeughaus II nur kleine Kisten an den Seiten – den Weg erkenne ich erst ab Stufe III. Vorschlag: das Weg-Zeichen (Lampe bzw. Schild) schon auf Stufe II zeigen.
 - [ ] (QA, 2026-12-09) Schild nach gehaltener Welle (Eisenkessel W11, v0.276.1, Englisch): „Wave 11 cleared · ⌂ 3 · next in 2 waves“ – bei „next“ fehlt das Wort (Deutsch „nächstes in 2 Wellen“). Vorschlag: „next home in 2 waves“ / „nächstes Haus in 2 Wellen“.
 - [ ] (QA, 2026-12-09) Neues Bedienfeld (Kohlental W6, v0.277.0): Die Wellen-Vorschau unten rechts hat noch das Großbuchstaben-Label „WELLE 7“, im Turm-Fenster sind die Großbuchstaben weg. Vorschlag: „Welle 7“ im Stil der Kopfleiste.

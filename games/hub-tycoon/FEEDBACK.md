@@ -9,6 +9,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA-Spaß, 2026-12-09) **Kauf oder Leasing mit „Bringt pro Tag“ (v0.54.1): Note 7/10, Verständlichkeit 8/10.** Gespielt per Playwright (1180 × 820, Touch): Start mit Berlin – Paris, Tag 2, Flottenleiste → Turboprop. Keine Konsolenfehler. **Was trägt:** Vor dem Kauf sehe ich „Kaufen +2.963 € · Leasen −3.037 € pro Tag, auf Berlin – Paris“, grün und rot. Die Wahl ist jetzt eine Rechnung, kein Raten. **Was nicht trägt:** Der Kauf kostet 150.000 € von 158.690 € Kasse. Das Fenster sagt nicht, was danach bleibt und ob ich dann die Fixkosten noch zahle. Leasen ist hier nur Verlust, der Knopf ist trotzdem gleich blau wie „Kaufen“. **Idee:** Eine Zeile „Kasse danach: 8.690 €“ unter „Heute“; bei negativem Gewinn den Knopf „Leasen“ in der neutralen Farbe.
 
 > **Feature-Entscheidungen des Gesellschafters (07.12., 23:15) – gelten vor „Hub Tycoon 2.1“.** Volle Liste mit Kommentaren: `ENTSCHEIDUNGEN.md`. In der Nacht 07./08.12. baut eine interaktive Claude-Session (CEO, Auftrag von Mauritz) die Pakete A–C direkt auf `main`. Codex: danach `git pull`, dann weiter.
 
