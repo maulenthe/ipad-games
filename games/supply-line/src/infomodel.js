@@ -1,0 +1,343 @@
+// Info panel models (Code-Atlas, Scheibe 4a, 09.12.): what the panel of the selected building shows – status, values,
+// upgrade cards of towers (paths), depots and the HQ (ways), bonds and veteran ranks. Moved out of main.js, same
+// behaviour. Pure view data: reads the state, changes nothing (only „deselect“ when the building is gone).
+// host = { now() → { state, selectedId, tool }, deselect(), flow, forecastNeeds, nextForecast, soonOf, netHint,
+// steerModel, showsCause } – the parts that live in main.js.
+import { CONFIG } from './config.js';
+import { t, low, LOCALE } from './i18n.js';
+import { def, netRadius, depotStats, getNetwork } from './sim/network.js';
+import { wayGain } from './netplan.js';
+import { depotBranching, nextDepotStage, techAllowed, hasTech, hqCap, capOf, recipeTime, ammoUse } from './sim/tech.js';
+import { waveCount, planHasNetFoes } from './sim/waves.js';
+import { depotView } from './depotview.js';
+import { kindOf } from './sim/buildings.js';
+import { depotLoadLevel, depotCap, depotGoods } from './sim/logistics.js';
+import { talentMul, talentAdd } from './sim/talents.js';
+import { tiersOf, topTier, tier3NeedsTech, nextTier, checkTowerUpgrade, upgradeDelta, signalFactor, towerStats, armsMul, towerRange } from './sim/towers.js';
+import { level } from './sim/difficulty.js';
+import { lockPrice, learnBlock } from './sim/learn.js';
+import { wouldBreak, challengeText, challengeOf } from './sim/challenge.js';
+import { upgradeBalance } from './sim/supply.js';
+import { bondCount, bondBonus, bondLoad, bondOn, bondMul } from './sim/bonds.js';
+import { fmt } from './ui.js';
+import { rankName, rankInfo } from './sim/veterans.js';
+import { feedCause } from './feedcause.js';
+import { modeOf, servedCount, rateFactor, ammoFactor, hallOf } from './sim/service.js';
+import { reserveInfo, reserveText } from './sim/reserves.js';
+import { ammoComing } from './marks.js';
+import { coneEffect } from './sim/corrosion.js';
+import { factoryView } from './factoryview.js';
+import { steerOf } from './sim/steer.js';
+import { gapText, gapFor, gapCostsStar } from './netgap.js';
+import { abandonOffer, refundFor } from './sim/actions.js';
+import { chainsOf } from './hallview.js';
+
+// Netz verständlich (Gesellschafter 03.12.): one word for every building without a route to the HQ.
+const OFF_NET = t('Kein Weg zum HQ');
+const STATUS_TEXT = {
+  // QA 2026-12-02 (panel height): tower states fit in one line next to „Vorrang“, „Abriss“ and ✕ (113 px at 1180×820).
+  // The ammo name stands one row below („Munition 3 / 20 Bolzen“), the step in the rows „Engpass“ and ⚠.
+  tower: { ok: [t('Feuerbereit'), 'good'], lowAmmo: [t('Munition knapp'), 'warn'], noAmmo: [t('Keine Munition'), 'bad'], coming: [t('Munition kommt'), 'calm'], offline: [t('Kein Weg zum HQ'), 'bad'] },
+  producer: { working: [t('Produziert'), 'good'], outputFull: [t('Lager voll – wartet auf Abholung'), 'warn'], offline: [OFF_NET, 'bad'],
+    depleted: [t('Feld leer – reiß das Werk ab'), 'warn'] }, // SL-055 map 8: amber – no life is lost yet
+  lab: { working: [t('Forscht'), 'good'], noInput: [t('Wartet auf Nachschub (Türme haben Vorrang)'), 'warn'], paused: [t('Pausiert: nimmt keine Güter'), 'warn'], offline: [OFF_NET, 'bad'] },
+  hall: { working: [t('In Betrieb'), 'good'], noInput: [t('Wartet auf Eisen. Ohne Eisen wirkt die Wartung nicht.'), 'warn'], idle: [t('Kein Turm im Umkreis'), 'warn'], offline: [OFF_NET, 'bad'] },
+  processor: { working: [t('Produziert'), 'good'], outputFull: [t('Lager voll – wartet auf Abholung'), 'warn'], noInput: [t('Wartet auf Nachschub'), 'warn'], offline: [OFF_NET, 'bad'] },
+};
+
+export function goodName(g) { return CONFIG.goods[g].name; }
+
+/** Decimal number in German format with up to 2 decimals (3,2). */
+export function fmtNum(n) {
+  return (+n.toFixed(2)).toLocaleString(LOCALE);
+}
+
+export function createInfoModel(host) {
+  const { flow, forecastNeeds, nextForecast, soonOf, netHint, steerModel, showsCause } = host;
+  let state;
+  let selectedId;
+  let tool;
+  const sync = () => ({ state, selectedId, tool } = host.now());
+
+  /** Measured rate per minute; while the first seconds are measured, the nominal rate (≈). */
+  function rate(b, which, g, nominal) {
+    const r = flow.perMinute(state, b, which, g);
+    return r === null ? `≈ ${fmtNum(Math.round(nominal))}/min` : `${fmtNum(Math.round(r))}/min`;
+  }
+
+  /**
+   * QA-Spaß 09.12. (Probe „HQ mit Weiche“): what each way of the selected depot/HQ brings (netplan.js wayGain), once per
+   * network change. view = the map overlay while both ways stand open: new land green, Zeughaus towers in a gold ring.
+   */
+  const wayCache = { key: '', ways: null, view: null };
+  function wayGains(b) {
+    const key = `${b.id}|${b.level ?? 1}|${state.netRev}|${state.buildings.length}`;
+    if (wayCache.key !== key) {
+      const ways = def(b.type).branches.map((_, i) => wayGain(state, b, i));
+      Object.assign(wayCache, { key, ways, view: { tiles: ways.flatMap((w) => w.tiles), online: ways.flatMap((w) => w.online), arms: ways.flatMap((w) => w.arms) } });
+    }
+    return wayCache.ways;
+  }
+  function wayView() {
+    const b = selectedId === null || tool ? null : state.buildings.find((x) => x.id === selectedId);
+    if (!b || b.branch != null || !depotBranching(state, b) || !nextDepotStage(b, state)) return null;
+    wayGains(b);
+    return wayCache.view;
+  }
+
+  /** Clean-Pass 2026-12-03 (Art): depot and HQ panel – load bar and one upgrade card like a tower path (depotview.js). */
+  function depotModel(b, online) {
+    const pct = (share) => Math.round((share ?? 0) * 100); // Probe „HQ mit Weiche“: Zeughaus bonus in percent
+    const ups = def(b.type).upgrades ?? [];
+    // Balance 2026-12-02: stages that need research the map does not offer are not shown (campaign without „Depot III“).
+    let stages = 1;
+    while (stages <= ups.length && techAllowed(state, ups[stages - 1].tech)) stages++;
+    if (state.endless && b.type === 'hq' && !b.outpost) stages = 5;
+    // Probe „Depot/HQ mit Weiche“: two ways from stage II on the maps in CONFIG.depotBranches / hqBranches (one card each until chosen).
+    const branching = depotBranching(state, b);
+    const ways = branching ? def(b.type).branches : null;
+    if (branching) stages = techAllowed(state, 'depot2') ? 1 + ways[b.branch ?? 0].tiers.length : 1;
+    const next = nextDepotStage(b, state);
+    const freeEndlessHq = state.endless && b.type === 'hq' && !b.outpost && next?.level === 3 && !techAllowed(state, next.tech);
+    const offered = next && (next.afterWave != null || freeEndlessHq || techAllowed(state, next.tech));
+    const endlessLocked = next?.afterWave != null && state.wave - waveCount(state) < next.afterWave;
+    return depotView({
+      kind: b.outpost ? 'outpost' : kindOf(b.type) === 'hq' ? 'hq' : 'depot', // SL-056: own tip for the Vorposten
+      level: b.level ?? 1,
+      stages,
+      load: online ? b.load : null,
+      loadLevel: depotLoadLevel(b),
+      jam: b.jam ?? 0, // SL-052 Sappeur
+      now: { radius: netRadius(state, b), throughput: depotStats(b).throughput * talentMul(state, 'throughput'), store: depotCap(b), arms: pct(depotStats(b).arms) },
+      // Depot store: what the depot keeps for the towers at it, in numbers
+      store: depotCap(b) ? { cap: depotCap(b), on: !!b.storeOn, goods: [...new Set([...depotGoods(state, b), ...Object.keys(b.store).filter((g) => b.store[g] >= 1)])].map((g) => [g, b.store[g] ?? 0]) } : null,
+      next: offered ? stageModel(next) : null,
+      // the way this depot took (its name heads the card) or, before the first upgrade, both ways side by side
+      branch: b.branch != null ? ways[b.branch] : null,
+      ways: branching && b.branch == null && offered ? ways.map((w, i) => ({ name: w.name, icon: w.icon, desc: w.desc, gain: wayGains(b)[i], next: stageModel(nextDepotStage(b, state, i)) })) : null,
+      gold: state.gold,
+    });
+    function stageModel(st) {
+      return {
+        level: st.level, cost: st.cost, store: b.type === 'depot' ? st.store : 0, arms: pct(st.arms),
+        radius: st.radius + talentAdd(state, 'radius'), throughput: st.throughput * (st.starts ?? 1) * talentMul(state, 'throughput'),
+        tech: st.afterWave != null ? (endlessLocked ? t('Ab Endlos-Welle {n}', { n: st.afterWave }) : null) : freeEndlessHq || hasTech(state, st.tech) ? null : CONFIG.tech.nodes[st.tech].name,
+        effect: st.level === 4 && st.afterWave != null ? t('Notreserve: leere Türme erhalten bis zu {n} Munition aus dem HQ.', { n: CONFIG.endlessHQ.reserveUnits }) : st.level === 5 && st.afterWave != null ? t('Zweiter Ausgang: doppelte Abfahrten am HQ.') : null,
+      };
+    }
+  }
+
+  /** Upgrade paths of a tower for the info panel (VISION §6). */
+  function pathModel(b) {
+    const d = def(b.type);
+    if (!d.paths) return null;
+    const ups = tiersOf(b);
+    const U = CONFIG.upgrades;
+    return d.paths.map((p, i) => {
+      const level = ups[i];
+      const otherHigh = ups[1 - i] > U.otherMax;
+      const top = topTier(state); // Balance 2026-12-01: the campaign stops at tier 2 – its tree shows 2 nodes
+      const cap = otherHigh ? U.otherMax : top;
+      // Tree nodes (Design-Grundsatz 9): done, next, or locked (by the other path or by research).
+      const nodes = p.tiers.slice(0, top).map((t, k) => ({
+        name: t.name, cost: t.cost,
+        state: k < level ? 'done' : k >= cap ? 'locked' : k === level ? 'next' : 'later',
+        tech: k === U.maxTier - 1 && tier3NeedsTech(state), master: !!t.master, // SLC-017: the Meisterstück node is a star
+      }));
+      const next = nextTier(b, i, state);
+      if (!next || next.tier > top) return { name: p.name, level, cap, nodes, next: null, state: 'max', note: t('Höchste Stufe erreicht') };
+      if (next.tier > cap) return { name: p.name, level, cap, nodes, next: null, state: 'other', note: t('Gesperrt: Nur eine Ausbaulinie darf auf Stufe 3.') };
+      const check = checkTowerUpgrade(state, b, i);
+      const st = check.ok ? 'ok' : check.rule;
+      // QA 2026-11-30: the lock reason stands on the button itself (instead of the price), the tech name below it.
+      const note = st === 'tech' ? t('Erforsche zuerst „{name}“.', { name: CONFIG.tech.nodes[U.tier3Tech].name }) : st === 'wave' ? check.reason : '';
+      // Art 2026-12-02: the lock and the price, so the player can plan the upgrade („🔒 Welle 4 · 25 Gold“).
+      const lock = st === 'learn' ? lockPrice(learnBlock(state, 'upgrade'), fmtNum(next.cost)) : st === 'tech' ? lockPrice(t('Forschung'), fmtNum(next.cost))
+        : st === 'wave' ? lockPrice(t('Endlos-Welle {n}', { n: U.master.afterWave }), fmtNum(next.cost))
+        : st === 'gold' ? t('fehlen {n} Gold', { n: fmtNum(next.cost - state.gold) }) : '';
+      const delta = upgradeDelta(b.type, ups, i);
+      const warn = wouldBreak(state, { type: 'upgradeTower', tier: next.tier }) ? t('⚠ Damit verfehlst du die Herausforderung „{name}“.', { name: challengeText(challengeOf(state)) }) : '';
+      // QA 2026-12-02: the upgrade card shows the chain balance like the build hint (made vs. need with the upgrade).
+      const chain = upgradeBalance(state, b, i, forecastNeeds());
+      // QA 2026-12-03: the warning box follows the forecast of the next wave like the build hint (balanceLevel).
+      const f = nextForecast();
+      if (chain && f) chain.next = f.ok ? 'ok' : 'short';
+      // SLC-017: the Meisterstück card always names its price in ammo (the trade-off), also in the short view.
+      return { name: p.name, level, cap, nodes, next: { name: next.name, cost: next.cost, desc: next.desc, effect: next.effect }, lock, delta, chain, state: st,
+        note: note || warn || (next.master ? next.desc : '') };
+    });
+  }
+
+  // HQ store lines: [good, good, research needed].
+  const HQ_PAIRS = [['wood', 'bolts', null], ['ore', 'coal', 'chainB'], ['iron', 'grenades', 'chainB'], ['oil', 'fireoil', 'chainC'], ['copper', 'coils', 'chainD'], ['gas', 'flak', 'chainF']];
+
+
+  /** SL-053 probe Verbund: panel text in one row („+16 % Feuerrate“; without partner what one would give). The map shows the brackets. */
+  function bondLine(state, b) {
+    const n = bondCount(state, b);
+    if (!n) return t('je Nachbar +{p} % Feuerrate', { p: Math.round(bondBonus(1) * 100) });
+    // QA-Spaß 04.12.: the shared magazine – one carrier brings `load` units to the whole bond.
+    return t('+{n} % Feuerrate · {m} je Fahrt', { n: Math.round(bondBonus(n) * 100), m: bondLoad(state, b) });
+  }
+
+  /** SL-053: panel text of a veteran rank („II · +20 % Schaden · 34 / 60“). */
+  function rankLine(v) {
+    if (!v.rank) return t('{k} / {n} Gegner bis Rang {next}', { k: fmt(v.kills), n: fmt(v.next), next: rankName(1) });
+    const head = t('{r} · +{p} % Schaden', { r: rankName(v.rank), p: Math.round(v.bonus * 100) });
+    return v.next === null ? t('{head} · höchster Rang', { head }) : `${head} · ${fmt(v.kills)} / ${fmt(v.next)}`;
+  }
+
+  function infoModel() {
+    if (selectedId === null) return null;
+    const b = state.buildings.find((x) => x.id === selectedId);
+    if (!b) { host.deselect(); return null; }
+    const d = def(b.type);
+    const kind = kindOf(b.type);
+    const online = getNetwork(state).online(b);
+    // Netz verständlich Teil 2: one cause and one step for every building that takes goods (null for the others).
+    const feed = feedCause(state, b);
+    let status = ['', 'good'];
+    const lines = [];
+    let tower = null;
+    let upgrade = null;
+    let paths = null;
+    let lab = null;
+    let hall = null;
+    let factory = null;
+    let steer = null;
+    if (kind === 'hq') {
+      status = b.outpost ? [t('Zweites Lager, eigenes Netz'), 'good'] : [t('Lager und Mitte des Netzes'), 'good'];
+      // Goods in pairs per chain (only chains the player has), so the panel stays short.
+      lines.push([t('Lager je Gut'), t('max. {n}', { n: fmt(hqCap(state, b)) })]);
+      for (const [a, z, tech] of HQ_PAIRS) {
+        if (tech && !hasTech(state, tech)) continue;
+        lines.push([`${goodName(a)} · ${goodName(z)}`, `${fmt(b.store[a] ?? 0)} · ${fmt(b.store[z] ?? 0)}`, [a, z]]);
+      }
+      upgrade = depotModel(b, true);
+    } else if (d.service) {
+      // SL-014: Wartungshalle – mode, served towers, iron stock and how long the loaded iron lasts.
+      status = STATUS_TEXT.hall[b.status] ?? ['', 'good'];
+      const m = modeOf(b);
+      const S = d.service;
+      lines.push([t('Wirkung'), m.rate ? t('+{n} % Feuerrate', { n: Math.round((m.rate - 1) * 100) }) : t('−{n} % Munition', { n: Math.round((1 - m.ammo) * 100) })]);
+      lines.push([t('Gewartete Türme'), t('{n} · Umkreis {r} Felder', { n: servedCount(state, b), r: fmtNum(d.support.radius) })]);
+      lines.push([goodName('iron'), t('{have} / {cap} · Vorrat {s} s', { have: b.input.iron, cap: capOf(state, b, 'iron'), s: Math.ceil(b.charge ?? 0) }), ['iron']]);
+      lines.push([t('Verbrauch'), t('1 {good} pro {s} s Welle', { good: goodName('iron'), s: S.ironSeconds })]);
+      if (feed?.row && !feed.step) lines.push(feed.row); // with a step the sentence under the head names the cause once
+      hall = { mode: b.mode, modes: S.order.map((id) => ({ id, name: S.modes[id].name, desc: S.modes[id].desc })) };
+    } else if (kind === 'support') {
+      status = online ? [t('Sendet'), 'good'] : [OFF_NET, 'bad'];
+      const n = state.buildings.filter((t) => def(t.type).tower && signalFactor(state, t) > 1).length;
+      lines.push([t('Wirkung'), t('+{n} % Reichweite', { n: Math.round(d.support.rangeBonus * 100) })], [t('Umkreis'), t('{n} Felder', { n: fmtNum(d.support.radius) })], [t('Verstärkte Türme'), String(n)]);
+    } else if (kind === 'depot') {
+      // Clean-Pass 2026-12-03 (Art): the state says only „Verbunden“; the load bar below says how busy it is.
+      status = online ? [t('Verbunden'), 'good'] : [OFF_NET, 'bad'];
+      upgrade = depotModel(b, online);
+    } else if (kind === 'lab') {
+      status = STATUS_TEXT.lab[b.status] ?? ['', 'good'];
+      // One line per good: stock in the input and research points per unit (best first).
+      for (const g of Object.keys(d.lab.fp)) {
+        lines.push([goodName(g), t('{have} / {cap} · {n} FP je Stück', { have: b.input[g] ?? 0, cap: capOf(state, b, g), n: d.lab.fp[g] }), [g]]);
+      }
+      const cycle = recipeTime(state, b);
+      lines.push([t('Forschung'), rate(b, 'made', 'fp', 60 / cycle).replace('/min', ` ${t('FP')}/min`)]);
+      lines.push([t('Takt'), t('1 Gut pro {s} s', { s: fmtNum(cycle) })]);
+      if (feed?.row && feed.kind !== 'ok' && !feed.step) lines.push(feed.row);
+      lab = { paused: !!b.paused };
+    } else {
+      status = STATUS_TEXT[kind]?.[b.status] ?? ['', 'good'];
+      // QA 2026-12-06: in endless the field grows back after the wave – no advice to tear the work down.
+      if (b.status === 'depleted' && state.endless) {
+        const r = reserveInfo(state, b, recipeTime);
+        if (r) status = [reserveText(r), 'warn'];
+      }
+      // QA 2026-12-01: ammo on the way in the build phase is no alarm („Munition kommt“, neutral).
+      if (kind === 'tower' && ammoComing(state, b)) status = STATUS_TEXT.tower.coming;
+      if (feed?.kind === 'radio') status = [t('Funkloch'), 'warn']; // QA 2026-12-04: the ammo does not come, a jammer holds it
+      // Netz verständlich Teil 3: before the tower runs dry it says how long its ammo lasts.
+      const left = kind === 'tower' ? soonOf(b.id) : null;
+      if (left !== null && feed?.kind !== 'radio') status = [t('Reicht noch ~{n} s', { n: left }), 'warn']; // EN ≤ 14 characters (panel head)
+      // Clean-Pass 2026-12-03 (Art, Fabrik-Panel): the red bar names the missing input – the state says it once in short
+      // (STATUS_TEXT.processor.noInput „Wartet auf Nachschub“).
+      if (kind === 'tower') {
+        const ts = towerStats(b);
+        const one = CONFIG.goods[ts.ammo].one;
+        lines.push([t('Munition'), `${b.input[ts.ammo]} / ${capOf(state, b, ts.ammo)} ${goodName(ts.ammo)}`, [ts.ammo]]);
+        // SL-053 probe: veteran rank with the progress to the next one (5th value: bar share, ui.js `.line.rank`).
+        const vet = rankInfo(state, b);
+        if (vet) lines.push([t('Rang'), rankLine(vet), null, 'rank', vet.progress]);
+        // SL-053 probe Verbund (ART.md D5): partners and their fire-rate bonus, or the step to the first partner.
+        if (bondOn(state)) lines.push([t('Verbund'), bondLine(state, b), ['rate']]);
+        const arms = armsMul(state, b); // Probe „HQ mit Weiche“: the Zeughaus bonus (not in the values under „Details“)
+        if (arms > 1) lines.push([t('Zeughaus'), t('+{n} % Schaden', { n: Math.round((arms - 1) * 100) }), ['damage']]);
+        // SL-014: a Wartungshalle changes the fire rate (Schnellfeuer) or the ammo per shot (Sparbetrieb). SL-053: Verbund too.
+        const fast = rateFactor(state, b) * bondMul(state, b);
+        const thrift = ammoFactor(state, b);
+        const perShot = ammoUse(state, ts.ammoPerShot) * thrift;
+        // QA 2026-12-01: two numbers, two words – measured use („zuletzt“) and the use at full fire („höchstens“, as on the upgrade card).
+        const most = t('höchstens {n}/min', { n: fmtNum(Math.round((60 * fast / ts.interval) * perShot)) });
+        const used = flow.perMinute(state, b, 'used', ts.ammo);
+        // QA 2026-12-02 (panel height): the use is a small line right under „Munition“ – both words in one row.
+        lines.push([t('Verbrauch'), used === null ? most : t('zuletzt {n}/min · {most}', { n: fmtNum(Math.round(used)), most }), null, 'use']);
+        // SL-023: where the ammo comes from (the map shows the route) and which depot slows it down.
+        // Netz verständlich Teil 4: the row comes from the one model of all buildings that take goods (feedcause.js):
+        // a cut link, a missing link of the chain, a busy node („HQ ausgelastet“, amber), else the source and the way.
+        if (feed?.row) lines.push(feed.row);
+        // QA 2026-11-30 (panel too tall at 1180×820): combat values are compact tiles ('stat'), three per row.
+        if (ts.cone) { const effect = coneEffect(ts); lines.push([t('Schaden'), t('{n} je Stoß', { n: fmtNum(ts.damage) }), ['damage'], 'stat'], [effect.kind === 'acid' ? t('Ätzung') : t('Brand'), `${fmtNum(effect.damage)}/s · ${fmtNum(effect.duration)} s`, [effect.kind], 'stat']); }
+        else if (ts.chain) lines.push([t('Schaden'), t('{n} je Blitz', { n: fmtNum(ts.damage) }), ['damage'], 'stat'], [t('Sprünge'), `${ts.chain}`, ['chain'], 'stat'], [t('Schild'), t('{n}× Schaden', { n: fmtNum(ts.shieldMul) }), null, 'stat']);
+        else lines.push([t('Schaden'), t('{n} je {what}', { n: fmtNum(ts.damage), what: ts.ammoPerShot > 1 ? `${fmtNum(ts.ammoPerShot)} ${low(goodName(ts.ammo))}` : low(one) }), ['damage'], 'stat']);
+        lines.push([t('Feuerrate'), `${Math.round((60 * fast) / ts.interval)}/min`, ['rate'], 'stat']);
+        // Probe „Säure frisst Panzer“ (06.12.): the acid sprayer names what its etching opens for the other towers.
+        if (ts.acidDps) lines.push([t('Frisst Panzer'), t('Geätzte: −{n} Panzerung', { n: CONFIG.combat.etchArmor })]);
+        const h = hallOf(state, b);
+        // The values above already include the hall; this line names it (or why it does not work).
+        if (h) lines.push([t('Wartung'), h.charge > 0 ? modeOf(h).name : t('Halle ohne Eisen')]);
+        if (ts.pierce || ts.multi > 1) lines.push([t('Extra'), [ts.pierce ? t('Durchschlag {n}', { n: ts.pierce }) : '', ts.multi > 1 ? t('{n} Ziele pro Schuss', { n: ts.multi }) : ''].filter(Boolean).join(' · '), [ts.pierce ? 'pierce' : 'damage']]);
+        if (ts.splash) lines.push([t('Fläche'), t('{n} Felder', { n: fmtNum(ts.splash) }), ['splash'], 'stat']);
+        if (ts.burst) lines.push([t('Sprengradius'), t('{n} Felder', { n: fmtNum(ts.burst) }), ['splash'], 'stat'], [t('Ziele'), t('nur Flieger'), null, 'stat']); // chain F flak
+        const sig = signalFactor(state, b);
+        const reach = towerRange(state, b, ts);
+        lines.push([sig > 1 ? t('Reichweite (Signal)') : t('Reichweite'), t('{n} Felder', { n: `${ts.minRange ? `${fmtNum(ts.minRange)}–` : ''}${fmtNum(reach)}` }), ['range'], 'stat']);
+        // 05.12.: target mode „Netz“ only where net enemies come (or the tower already uses it).
+        const modes = CONFIG.targetModes.filter((m) => m !== 'net' || b.target === 'net' || planHasNetFoes(state));
+        tower = { target: b.target, prio: b.prio, rank: vet?.rank ?? 0, modes, netHint: modes.includes('net') ? netHint() : null };
+        paths = pathModel(b);
+      } else {
+        // Clean-Pass 2026-12-03 (Art, Fabrik-Panel): one recipe row as a picture, the rate once (factoryview.js).
+        const r = d.recipe;
+        const first = r && Object.keys(r.out)[0];
+        if (r) factory = factoryView({ recipe: r, time: recipeTime(state, b), input: b.input, inCap: d.inCap, output: b.output, outCap: d.outCap,
+          made: flow.perMinute(state, b, 'made', first), waiting: b.status === 'noInput' });
+        // Probe Werk-Vorrang (Frostsee): the frost slows this factory; the ★ toggle says who takes the shared goods first.
+        const slow = CONFIG.maps[state.mapId]?.slowRecipe?.[b.type];
+        if (slow) lines.push([t('Frost'), t('braucht {n}-mal so lange', { n: fmtNum(slow) }), null, 'warn']);
+        steer = steerModel(steerOf(state, b));
+        if (steer && feed?.kind === 'steer') steer.note = null; // the step under the head already says it (one cause, one step)
+        // SL-055 map 8: what the field still holds and how long it lasts at this pace.
+        const res = d.terrain ? reserveInfo(state, b, recipeTime) : null;
+        // An empty field is said once, by the state line („Feld leer – reiß das Werk ab“).
+        if (res && res.left > 0) lines.push([t('Vorrat'), reserveText(res), [res.good], (res.waves ?? Infinity) < 1.5 ? 'warn' : undefined]);
+        // Netz verständlich Teil 2: where the input comes from („unterwegs“ while it waits). The reason it does not
+        // come stands once, as the step under the head (no second row with the same words).
+        if (feed?.row && !feed.step) lines.push(feed.row);
+      }
+    }
+    // Netz verständlich: without a route to the HQ the panel names the one cause and the one step (src/netgap.js).
+    const gt = online ? null : gapText(gapFor(state, b), gapCostsStar(state));
+    if (gt) status = [gt.status, gt.act ? 'bad' : 'warn'];
+    // Netz verständlich Teil 2: a factory, the lab or the hall that waits names the one step under its head
+    // (towers keep „Ursache zeigen ›“ and their warning). The button leads to the place of the step (fixCause).
+    const fs = !gt && feed?.step && kind !== 'tower' ? { step: feed.step, act: feed.act } : null;
+    return {
+      id: b.id, type: b.type, name: b.outpost ? def('hq').outpost.name : d.name, status: status[0], statusClass: status[1], lines, tower, upgrade, paths, lab, hall, factory, steer, show: tower ? showsCause(b) || feed?.kind === 'radio' : false,
+      gap: gt ? { step: gt.step, act: gt.act, give: gapFor(state, b)?.ashore ? abandonOffer(state) : null } : fs,
+      refund: d.fixed ? null : refundFor(b),
+      chains: chainsOf(state.mapId, b.type), // ART I2: chain strip under the panel icon (Säule 4)
+    };
+  }
+  return {
+    infoModel() { sync(); return infoModel(); },
+    wayView() { sync(); return wayView(); },
+  };
+}

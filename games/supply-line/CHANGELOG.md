@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.275.1 – 2026-12-09 · Aufgeräumt: das Gebäude-Fenster
+- Nichts Neues zum Sehen: Was das Fenster eines Gebäudes zeigt (Zustand, Werte, Ausbau-Karten von Türmen, Depots und HQ), wird jetzt in einer eigenen Datei berechnet. Das Fenster sieht aus wie vorher.
+
 ## v0.275.0 – 2026-12-09 · Die Weiche zeigt, was sie hier bringt (Rostfluss)
 - Im Fenster des HQ (und eines Depots) sagt jeder Weg jetzt, was er **auf dieser Karte** bringt: Die Leitstelle nennt ihr neues Land („Neues Land: +18 Felder · 10 Turmplätze · 4 Wald“), das Zeughaus die Türme, die härter treffen („Trifft härter: 1 Turm (Mörser)“).
 - Solange beide Wege offen sind, leuchtet das neue Land auf der Karte grün, und die Türme des Zeughauses haben einen goldenen Ring. Ein Punkt vor jeder Zeile zeigt, welche Farbe zu welchem Weg gehört.

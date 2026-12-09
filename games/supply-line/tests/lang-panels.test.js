@@ -40,15 +40,15 @@ test('panel texts: English with the same values', () => {
 });
 
 test('every tower state fits in the panel head in English too (at most 14 characters)', () => {
-  const row = read('src/main.js').match(/^ {2}tower: \{(.+)\},$/m)[1];
+  const row = read('src/infomodel.js').match(/^ {2}tower: \{(.+)\},$/m)[1];
   const texts = [...row.matchAll(/\[t\('([^']+)'\), '\w+'\]/g)].map((m) => m[1]);
   assert.equal(texts.length, 5);
   for (const de of texts) assert.ok(tr('en', de).length <= 14, tr('en', de));
 });
 
 test('no bare German text is left in the panel code', () => {
-  const main = read('src/main.js');
-  const info = main.slice(main.indexOf('function infoModel()'), main.indexOf('// --- Tutorial + context tips'));
+  const model = read('src/infomodel.js'); // Code-Atlas 4a: the panel models left main.js
+  const info = model.slice(model.indexOf('function infoModel()'));
   // Every line label and every state goes through t().
   assert.doesNotMatch(info, /lines\.push\(\['[A-ZÄÖÜ]/);
   assert.doesNotMatch(info, /status = \['[A-ZÄÖÜ]/);

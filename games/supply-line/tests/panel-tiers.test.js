@@ -31,7 +31,7 @@ test('the strip says „Höchste Stufe“ in one line', () => {
 test('„Ziel“ in the button row, „Verbrauch“ as a small line under „Munition“', () => {
   const ui = read('src/ui.js');
   assert.match(ui, /class: `seg target\$\{[^}]*\}` \}, el\('span', \{ class: 'ctl-label' \}, t\('Ziel'\)\)/);
-  const all = read('src/main.js');
+  const all = read('src/infomodel.js');
   const main = all.slice(all.indexOf('const ts = towerStats(b);'));
   const mun = main.indexOf("lines.push([t('Munition')");
   const use = main.indexOf("lines.push([t('Verbrauch')");
@@ -51,7 +51,7 @@ test('a bottleneck replaces the route row with one short row „Engpass · HQ au
   assert.equal(supplyText({ src: hq, depots: [hq], bottleneck: hq, level: 'full' }).short, 'HQ ausbauen');
   assert.equal(supplyText({ src: hq, depots: [hq, depot], bottleneck: depot, level: 'busy' }).short, 'Depot ausbauen');
   assert.equal(supplyText({ src: hq, depots: [hq], bottleneck: null, level: 'ok' }).short, null);
-  const all = read('src/main.js');
+  const all = read('src/infomodel.js');
   const main = all.slice(all.indexOf('const ts = towerStats(b);'));
   assert.equal(supplyText({ src: hq, depots: [hq], bottleneck: hq, level: 'busy' }).state, 'HQ ausgelastet');
   assert.equal(supplyText({ src: hq, depots: [hq, depot], bottleneck: depot, level: 'full' }).state, 'Depot überlastet');
@@ -62,7 +62,7 @@ test('a bottleneck replaces the route row with one short row „Engpass · HQ au
 // Netz verständlich (04.12.): „Kein Weg zum HQ“ = 15. Since U5 „Vorrang“ stands in the details, the head has room
 // (screenshot 1180×820: name, state, „Abriss“ and ✕ in one row).
 test('every tower state fits in one line of the panel head (at most 15 characters)', () => {
-  const src = read('src/main.js');
+  const src = read('src/infomodel.js');
   const row = src.match(/^ {2}tower: \{(.+)\},$/m)[1];
   const texts = [...row.matchAll(/\[t\('([^']+)'\), '\w+'\]/g)].map((m) => m[1]);
   assert.equal(texts.length, 5);
