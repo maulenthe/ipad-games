@@ -584,7 +584,7 @@ export function createUI(root, handlers) {
       if (detour?.extra === before.extra) {
         // The same length: either the very same way, or now on the other side of the wall.
         if (detour.pts.every((p, i) => p.x === before.pts[i]?.x && p.y === before.pts[i]?.y)) return null;
-        return el('p', { class: 'opt-stat muted' }, road + ': Der Weg führt jetzt am anderen Ende herum (+' + detour.extra + ').');
+        return el('p', { class: 'opt-stat effect-warn' }, '⚠ ' + road + ': Der Weg führt jetzt am anderen Ende herum (+' + detour.extra + '). Schließe auch das andere Ende.');
       }
       if (!detour) return el('p', { class: 'opt-stat ground-on' }, '✓ ' + road + ': Kein Weg mehr um die Mauer. Gegner müssen sie brechen.');
       const longer = road + ': Weg um die Mauer +' + before.extra + ' → +' + detour.extra + '.';
@@ -627,17 +627,23 @@ export function createUI(root, handlers) {
     const groundLine = rule ? el('p', { class: 'opt-stat' + (ground?.active ? ' ground-on' : ' muted') },
       (ground?.active ? '✓ ' + rule.label + ' hier: +' : rule.label + ': +') + rule.amount(terrain) + ' ' + rule.unit)
       : need ? el('p', { class: 'opt-stat' }, 'Braucht einen Platz ' + need.label + '.') : null;
-    buildSheet(def.name + (slotId === null ? ' bauen' : ' versetzen'),
+    // A wall line without a road is a ring wall: its effect on the ways around comes first and large (QA 09.12.).
+    const ring = Boolean(wallLine?.ring);
+    const closes = preview ? closeLines(state, placement.closes) : [];
+    if (ring) closes.forEach(line => line.classList.add('effect-lead'));
+    buildSheet(ring ? 'Ringmauer bauen' : def.name + (slotId === null ? ' bauen' : ' versetzen'),
+      ...(ring ? closes.length ? closes : [el('p', { class: 'opt-stat effect-lead' },
+        'Noch kein Weg herum zu schließen. Die Ringmauer wirkt, wenn Gegner um eine Mauer an der Straße gehen.')] : []),
       el('p', {}, wallLine ? 'Prüfe den Mauerzug. Ziehe neu, um ihn zu ändern.'
         : preview ? 'Prüfe die Vorschau. Ziehe oder tippe, um sie zu ändern.' : instruction),
       ...(placement.blocked ? [el('p', { class: 'opt-blocked' }, '✕ ' + placement.blocked.reason)] : []),
       ...(preview ? detourLines(state, placement.detours) : []),
-      ...(preview ? closeLines(state, placement.closes) : []),
+      ...(ring ? [] : closes),
       ...(groundLine ? [groundLine] : []),
       ...(placement.dots?.length && !links.length ? [el('p', { class: 'opt-stat ground-on' }, '● Grüne Punkte: Hier wirkt ein Paar-Bonus.')] : []),
-      el('p', { class: 'opt-desc' }, def.desc),
+      el('p', { class: 'opt-desc' }, ring ? 'Eine Mauer ohne Straße. Sie schließt die Wege um deine Mauern an den Straßen. Gegner greifen sie nicht an.' : def.desc),
       el('p', { class: 'opt-stat' }, statLine(state, type)),
-      ...neighbourLines(state, type, synergy, links),
+      ...(ring ? [] : neighbourLines(state, type, synergy, links)),
       preview ? menuButton('Bestätigen · ' + cost + ' Gold', handlers.onConfirmPlacement, true) : el('p', {}, cost + ' Gold'));
   }
 

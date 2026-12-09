@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.73.1 · 2026-12-09 · Die Ringmauer sagt, was sie tut
+
+- Ziehst du eine Mauer ohne Straße, heißt das Fenster jetzt **„Ringmauer bauen“**.
+- Die Wirkung steht ganz oben und groß: ✓ grün „Kein Weg mehr um die Mauer“ oder ⚠ orange „Der Weg führt jetzt am anderen Ende herum. Schließe auch das andere Ende.“
+- Gibt es noch keinen Weg herum, sagt das Fenster das auch – und wann die Ringmauer wirkt.
+
 ## v0.73.0 · 2026-12-09 · Endlos wird härter
 
 - Im Endlos-Modus werden die Gegner ab Nacht 20 jede Nacht **zäher**: +5 % Lebenspunkte je Nacht (Nacht 30: +55 %, Nacht 40: +105 %).

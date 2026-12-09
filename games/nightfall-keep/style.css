@@ -220,6 +220,8 @@ textarea {
 .opt-stat { font-size: 13px; font-weight: 500; color: var(--muted); }
 .opt-stat.ground-on { color: var(--safe); font-weight: 700; }
 .opt-blocked { color: var(--danger); font-weight: 700; font-size: 15px; }
+.opt-stat.effect-warn { color: var(--accent-text); font-weight: 700; }
+.opt-stat.effect-lead { font-size: 16px; }
 .opt-cost { font-size: 17px; font-weight: 700; color: var(--accent-text); white-space: nowrap; }
 .info { padding: 6px 2px; display: flex; flex-direction: column; gap: 4px; }
 
