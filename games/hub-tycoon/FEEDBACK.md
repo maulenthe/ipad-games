@@ -9,6 +9,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA-Spaß, 2026-12-09) **Lupe für Europa (Transatlantik, v0.53.0): Note 6/10, Verständlichkeit 7/10.** Gespielt per Playwright (1180 × 820, Touch, Deutsch): Transatlantik neu, Tutorial übersprungen, Knopf „Europa“ getippt. Keine Konsolenfehler. **Was trägt:** London, Paris und Amsterdam liegen groß und weit auseinander, Zubringer ziehe ich bequem. „Wert“ und „Kasse“ in der Leiste sind jetzt klar. **Was nicht trägt:** In der Europa-Ansicht sagt die Zielkarte oben „Ziehe eine Route über den Atlantik, z. B. London–New York“, aber New York ist nicht zu sehen; ich muss erst zurück auf „Atlantik“. **Idee:** Ziehe ich eine Route an den Bildrand, wechselt die Ansicht von selbst auf „Atlantik“; oder am Westrand steht ein Pfeil „New York ›“ als Ziel.
 - [ ] [NORMAL] (CEO, 2026-12-08) **`panels.js` vor 1000 Zeilen teilen** (Code-Atlas: 791 Zeilen, größte Datei, jede neue Ansicht landet dort). Ab 1000 Zeilen eine Datei je Panel. Sonst ist HT gesund: 42 Dateien, Tests 50 % der Code-Menge.
 
 > **Feature-Entscheidungen des Gesellschafters (07.12., 23:15) – gelten vor „Hub Tycoon 2.1“.** Volle Liste mit Kommentaren: `ENTSCHEIDUNGEN.md`. In der Nacht 07./08.12. baut eine interaktive Claude-Session (CEO, Auftrag von Mauritz) die Pakete A–C direkt auf `main`. Codex: danach `git pull`, dann weiter.

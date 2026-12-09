@@ -6,6 +6,9 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-09) HQ mit Weiche (Rostfluss, v0.274.0): Nach dem Tipp auf einen Weg steht nur „Auf Stufe II ausgebaut“ / „Upgraded to level II“ – der Weg fehlt. Vorschlag: „Zeughaus · Stufe II“ bzw. „Leitstelle · Stufe II“.
+- [ ] (QA, 2026-12-09) HQ-Fenster Zeughaus (v0.274.0): Die Zeile heißt „Schwere Türme 0 → 15 % Schaden“, der Text darüber „Alle Türme außer der Armbrust“. Zwei Namen für eine Gruppe; „Schwere Türme“ steht nicht im `GLOSSAR.md`. Im Mörser-Fenster (Englisch) „Armoury +15% damage“ ohne Leerzeichen, darüber „+20 % damage“. Vorschlag: ein Begriff, Glossar-Eintrag, „+15 %“ überall.
+- [ ] (QA, 2026-12-09) Rostfluss W14 (v0.274.0, 1180 × 820): Das Schild „Welle 13 geschafft · ✓ 3 ohne Verlust · ⌂ 3 · nächstes …“ oben links läuft unter die Karte „Ankündigung: Welle 15: Dampfkoloss“ (x ≈ 360) und ist abgeschnitten. Vorschlag: Schild kürzen oder unter die Ankündigung rücken, solange sie steht.
 - [ ] (QA, 2026-12-09) Bewohnte Häuser bei Tag (Kohlental, v0.268.0, Zoom 1, 1180 × 820): Das Fenster ist ein Punkt von etwa 3 px in `#ffd36b` auf graubraunem Dach, das Beet 3 dünne Striche; bewohnt und leer sehen fast gleich aus – Fenster größer mit kleinem Schein, Beet in kräftigem Grün, bei Tag mit dunkler Kontur.
 - [ ] (QA, 2026-12-09) Vorschau zu vorsichtig bei Verlust (v0.270.0, 3×): Frostsee W9 Vorschau „−10 ♥“, Ergebnis −6 ♥; Hafenfestung W16 „−4 ♥“, Ergebnis −2 ♥; Kohlental W9 „−8 ♥“, Ergebnis −7 ♥ – Abweichung prüfen (Prognose am Rufzeitpunkt neu rechnen?), Richtung stimmt.
 - [ ] (QA, 2026-12-09) Polarnacht Start (v0.266.1, 1180 × 820): Die Tipp-Karte „Baue ein Sägewerk auf Wald … neben dem HQ und neben dem Vorposten“ (x 360–820, y 573–653) deckt genau den Vorposten und seinen Wald – Karte nach oben schieben oder den genannten Ort frei lassen.
