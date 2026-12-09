@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.288.0 – 2026-12-09 · Depot mit Weiche auch am Frostsee und in der Hafenfestung
+- **Zwölf von fünfzehn Karten haben jetzt die Depot-Weiche:** Auch am Frostsee und in der Hafenfestung wählst du beim ersten Depot-Ausbau ⇄ Umschlag (weiter und schneller) oder ▦ Arsenal (großes Lager für die Türme hier).
+- **Drei Karten bleiben bei den alten Stufen, mit Absicht:** In der Salzküste würde Umschlag allein die Armbrüste so gut versorgen, dass die Säure nicht mehr nötig ist. Im Nordlager versiegen die Wälder. Umschlag holt das Holz schneller heraus, und im Finale fehlen dann die Bolzen. In der Polarnacht läuft gerade die Probe „Meisterstufe im Finale“. Eine zweite Neuerung würde ihr Ergebnis verfälschen.
+
 ## v0.287.0 – 2026-12-09 · Die Arsenal-Karte zeigt vor dem Kauf, was sich füllt
 - **Ehrliche Wahl am Depot:** Bevor du ⇄ Umschlag oder ▦ Arsenal wählst, rechnet das Spiel eine Bauphase mit deinem Netz durch. Die Arsenal-Karte sagt dann z. B. „In einer Bauphase: Bolzen 48/48 ✓ · Spulen 16/48“. So siehst du vorher, ob deine Ketten genug Überschuss für ein großes Lager haben – oder ob Umschlag mit neuem Land hier besser ist.
 - Die Rechnung läuft in der Bauphase. Kurz steht dort „Füllung wird gemessen …“. Hat das Depot noch keinen Turm, steht dort „Noch kein Turm an diesem Depot“.

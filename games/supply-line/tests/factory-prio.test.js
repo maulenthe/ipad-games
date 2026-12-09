@@ -113,11 +113,14 @@ test('defeat (QA 06.12., Frostsee W10): empty flak without ★ names the flak wo
   // kept through wave 8 so it runs until the late air waves starve the flak.
   // 09.12.: this checks the report, not the balance – it runs on the old late ramp (1.0, no grow), where the flak is
   // the first tower to run dry; at 2.5 the bot that never spends its gold runs out of bolts first.
+  // v0.288 (Weiche on Frostsee): the scene keeps the plain depot stages – Umschlag (throughput 10) feeds the flak works.
   const ramp = CONFIG.maps.frostsee.campaign.hpRamp;
   const hp = ramp[2];
+  const ways = CONFIG.depotBranches;
   ramp[2] = 1;
+  CONFIG.depotBranches = [];
   let s;
-  try { s = playBot(FLAK_F_NOSTEER, { ...OPTS, grow: false, each: (x) => { if (x.wave < 9) x.lives = 20; } }); } finally { ramp[2] = hp; }
+  try { s = playBot(FLAK_F_NOSTEER, { ...OPTS, grow: false, each: (x) => { if (x.wave < 9) x.lives = 20; } }); } finally { ramp[2] = hp; CONFIG.depotBranches = ways; }
   assert.equal(s.phase, 'lost');
   const r = breachReport(s);
   assert.equal(r.reason, 'ammo', r.text);

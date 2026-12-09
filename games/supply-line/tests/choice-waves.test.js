@@ -54,6 +54,11 @@ test('the line names the danger in words first – the problem, not the answer (
 // is not rolled out further. Their bot tests (bergpass, salzkueste, ausgeschoepft, frostsee .test.js) measure the new shapes.
 for (const [mapId, most] of [['vorposten', 3], ['hafenfestung', 2]]) {
   test(`${mapId}: from wave 6 at most ${most} waves in a row without a choice; ≤ 150 gold idle from wave 9`, (t) => {
+    // v0.288: measured with the plain depot stages – this checks the waves, not the Weiche (Hafenfestung has it since
+    // v0.288; with Umschlag the W14 mortar answer saves 2 ♥ instead of 3, the bot itself wins with 15 ♥).
+    const ways = CONFIG.depotBranches;
+    CONFIG.depotBranches = [];
+    t.after(() => { CONFIG.depotBranches = ways; });
     const { rows: all, end } = measure(mapId);
     assert.equal(end.phase, 'won');
     // v0.237: „Keine Welle ohne Wahl“ is not rolled out further (Gesellschafter 07.12.) – the rule holds for the waves

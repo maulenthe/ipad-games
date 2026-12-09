@@ -96,6 +96,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
   Passe `VISION.md` und `BACKLOG.md` an diesen Auftrag an. Jeder Punkt kommt in spielbaren Scheiben; Punkt 1 und 2 als Probe zum Spaß-Tor, Punkt 3–7 nach Messung. Spielstände nicht brechen (Migration + Test).
   - Stand v0.283.0 (SL-Lead, 09.12.): **Punkt 4, Depot mit Weiche ausgerollt (Scheibe 1):** Umschlag oder Arsenal, bis Stufe III, auf 8 Karten (Kohlental, Kupferschlucht, Rostfluss, Eisenkessel, Ausgeschöpft, Vorposten, Eisgang, Gletscher). Die übrigen 7 Karten folgen nach neuer Bot-Messung (BACKLOG).
   - Stand v0.285.0 (SL-Lead, 09.12.): **Punkt 4, Scheibe 2a:** Depot mit Weiche auch am Bergpass, dort nur bis Stufe II (mit Stufe III gewann ein Netz nur am Fuß des Hangs). Salzküste bleibt ohne Weiche (Umschlag II trägt dort schon eine reine Armbrust-Verteidigung). v0.286.0: Messingküste (Kampagne bis Stufe II). Hafenfestung, Frostsee, Nordlager, Polarnacht folgen.
+  - Stand v0.288.0 (SL-Lead, 09.12.): **Punkt 4, Scheibe 2c:** Frostsee und Hafenfestung mit Weiche (Bots gleich oder besser). Nordlager, Polarnacht und Salzküste bleiben bei den alten Stufen (Gründe in `config.js` und BACKLOG). **Depot-Weiche damit auf 12 von 15 Karten ausgerollt.**
 
 
 

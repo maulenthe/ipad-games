@@ -28,7 +28,7 @@ export function run(state, seconds) {
  */
 // SL-055 (map 8, finite fields): retire – tear down worked-out extractors (once per second);
 // cap – { type: n }: a build order of that type waits while n of them stand (a player who keeps the challenge).
-export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend = false, mapId = 'kohlental', difficulty = 'normal', rules = 'classic', onWave = null, modifiers = [], endless = false, retire = false, cap = null, supply = null, tierCap = null, milestone = null, deep = null, grow = false, each = null, keepLab = false } = {}) {
+export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend = false, mapId = 'kohlental', difficulty = 'normal', rules = 'classic', onWave = null, modifiers = [], endless = false, retire = false, cap = null, supply = null, tierCap = null, milestone = null, deep = null, grow = false, each = null, keepLab = false, way = 0 } = {}) {
   const s = createState(seed, mapId, difficulty, rules, modifiers);
   // SLC-022: supply = [from, stars] – the start delivery of a won neighbour map (campaign only).
   if (supply && !applyAction(s, { type: 'supply', from: supply[0], stars: supply[1] }).ok) throw new Error(`Lieferung abgelehnt: ${supply}`);
@@ -90,10 +90,11 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
       if (building === 'upgradeDepot') {
         // ['upgradeDepot', col, row, branch?]: waits for gold and research.
         const b = buildingAt(s, col, row);
-        const check = checkDepotUpgrade(s, b, orders[next][3] ?? 0);
+        const branch = orders[next][3] ?? (typeof way === 'function' ? way(s, b) : way);
+        const check = checkDepotUpgrade(s, b, branch);
         if (!check.ok && noLab && (check.rule === 'max' || check.rule === 'tech')) { next++; continue; }
         if (!check.ok) break;
-        applyAction(s, { type: 'upgradeDepot', id: b.id, branch: orders[next][3] ?? 0 }); // [.., branch]: Depot mit Weiche
+        applyAction(s, { type: 'upgradeDepot', id: b.id, branch }); // [.., branch]: Depot mit Weiche
         next++;
         continue;
       }
@@ -131,7 +132,7 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
         const towerNext = o && CONFIG.buildings[o[0]]?.tower && tiers < MIXED_TIERS * towers;
         spendGold(s, !o || towerNext ? 0 : orderCost(s, o), towerNext ? 1 : 0);
       }
-      else if (spend && next >= orders.length) spendGold(s, 0, 0, tierCap);
+      else if (spend && next >= orders.length) spendGold(s, 0, 0, tierCap, way);
       // grow (Endlos II proof): after the list, surplus goes into more towers and chain (tests/grow.js)
       if (growing) growStep(s, typeof grow === 'number' ? grow : 0, cap);
     }
@@ -202,15 +203,17 @@ export function masterTier(path) {
 export const pickMilestone = (order) => (s) => order.find((id) => s.milestoneOffer.ids.includes(id)) ?? s.milestoneOffer.ids[0];
 export const CHAIN_FIRST = pickMilestone(['piecework', 'longShift', 'fieldHospital', 'standardParts', 'bounty', 'warBonds']);
 
-export function spendGold(s, reserve = 0, minPerGold = 0, tierCap = null) {
+// way: the Weiche way of an automatic depot upgrade – 0 Umschlag, 1 Arsenal, or (s, b) => 0 | 1.
+export function spendGold(s, reserve = 0, minPerGold = 0, tierCap = null, way = 0) {
   // First relieve bottlenecks: upgrade a busy depot (red in the network view).
   for (const b of s.buildings) {
     // Endless HQ IV/V are strategic choices, not automatic congestion maintenance.
     // Dedicated bots explicitly buy them and compare their opportunity cost.
     if (s.endless && b.type === 'hq' && !b.outpost && ((b.level ?? 1) >= 3
       || ((b.level ?? 1) === 2 && !techAllowed(s, 'depot3')))) continue;
-    if (CONFIG.buildings[b.type].depot && b.load >= CONFIG.logistics.loadFull && checkDepotUpgrade(s, b).ok) {
-      applyAction(s, { type: 'upgradeDepot', id: b.id });
+    const branch = typeof way === 'function' ? way(s, b) : way;
+    if (CONFIG.buildings[b.type].depot && b.load >= CONFIG.logistics.loadFull && checkDepotUpgrade(s, b, branch).ok) {
+      applyAction(s, { type: 'upgradeDepot', id: b.id, branch });
       return;
     }
   }

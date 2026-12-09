@@ -83,7 +83,8 @@ export function measure(map, { from = 6, difficulty = 'normal' } = {}) {
   const end = playBot(orders, {
     ...opts, difficulty,
     onWave: (s) => { snaps.set(s.wave + 1, clone(s)); livesAt.set(s.wave, s.lives); },
-    each: (s) => { if (s.phase === 'build') goldAt.set(s.wave + 1, Math.floor(s.gold)); },
+    // 09.12.: keep the row's own `each` (Hafenfestung: the bot reads the storm preview) – it was replaced before.
+    each: (s) => { opts.each?.(s); if (s.phase === 'build') goldAt.set(s.wave + 1, Math.floor(s.gold)); },
   });
   const rows = [];
   let prevLives = null;

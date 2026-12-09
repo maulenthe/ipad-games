@@ -12,7 +12,7 @@ import { longer } from './latewaves.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.287.0',
+  version: '0.288.0',
 };
 
 export const CONFIG = {
@@ -1480,8 +1480,10 @@ export const CONFIG = {
   dayPlate: ['kohlental'],
   // Depot mit Weiche (Paket E, 08.12.; bleibt, CEO 09.12.): maps where a depot upgrade is a choice
   // (buildings.depot.branches). Rollout v0.283.0: every map whose bots hold with the ways; the rest follows after a new
-  // bot measurement (BACKLOG). 'all' = every map.
-  depotBranches: ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel', 'bergpass', 'ausgeschoepft', 'vorposten', 'eisgang', 'gletscher'],
+  // bot measurement (BACKLOG). 'all' = every map. Without the ways (09.12., measured): Salzküste (Umschlag II carries a
+  // crossbow-only defence – the acid lesson falls), Nordlager (Umschlag drains the forests, the finale tips 20 → 0 ♥),
+  // Polarnacht (probe „Meisterstufe im Finale“ runs there; bridge bot 9 → 7 ♥).
+  depotBranches: ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel', 'bergpass', 'ausgeschoepft', 'vorposten', 'eisgang', 'gletscher', 'frostsee', 'hafenfestung'],
   // Probe „HQ mit Weiche“ (Paket E Scheibe 2, 09.12.): maps where the HQ upgrade is a choice (buildings.hq.branches).
   hqBranches: ['rostfluss'],
   // QA-Spaß 09.12. (Weiche 7/10: „nach der Wahl suche ich die neuen Turmplätze selbst“): the tower spots a land stage of

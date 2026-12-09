@@ -43,6 +43,9 @@ test('the Weiche runs on the rollout maps (Rostfluss first); each way trades the
   assert.ok(CONFIG.depotBranches.includes('rostfluss'));
   assert.ok(CONFIG.depotBranches.includes('bergpass'), 'Scheibe 2: Bergpass (ways up to stage II)');
   assert.ok(CONFIG.depotBranches.length >= 8);
+  // Scheibe 2c (v0.288): Frostsee and Hafenfestung too; Salzküste, Nordlager and Polarnacht stay plain (config.js says why)
+  for (const id of ['frostsee', 'hafenfestung']) assert.ok(CONFIG.depotBranches.includes(id), id);
+  for (const id of ['salzkueste', 'nordlager', 'polarnacht']) assert.ok(!CONFIG.depotBranches.includes(id), id);
   for (const id of CONFIG.depotBranches) assert.ok(CONFIG.maps[id], id);
   assert.equal(D.branches.length, 2);
   for (let i = 0; i < 2; i++) {
