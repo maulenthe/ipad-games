@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.80.0',
+  version: '0.80.1',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -199,13 +199,13 @@ export const CONFIG = {
       } },
     heath: { name: 'Rabenhöhe', objective: 'Halte sechzehn Nächte auf der Heide.', nights: 16, startingGoldBonus: 60,
       story: 'Auf der Heide stehen viele Hügel. Schamanen heilen die Plünderer – ein Turm auf dem Hügel sieht sie zuerst.',
-      start: [{ type: 'house', x: -100, y: 110 }, { type: 'archer', x: 150, y: -150 }],
+      start: [{ type: 'house', x: -140, y: 60 }, { type: 'archer', x: 150, y: -150 }], // NK-099: the house stands off the Hügelpfad
       waves: [
         { dirs: 1, groups: [{ type: 'raider', count: 9, spacing: 0.85 }, { type: 'shaman', count: 1 }] },
         { dirs: 2, groups: [{ type: 'raider', count: 8, spacing: 0.8 }, { type: 'shaman', count: 1 }] },
         { dirs: 2, groups: [{ type: 'raider', count: 9, spacing: 0.75 }, { type: 'shieldbearer', count: 2 }, { type: 'shaman', count: 1 }] },
         { dirs: 3, groups: [{ type: 'wolf', count: 4, spacing: 0.6 }, { type: 'raider', count: 10, spacing: 0.7 }, { type: 'shaman', count: 1 }] },
-        { dirs: 3, groups: [{ type: 'raider', count: 11, spacing: 0.7 }, { type: 'shieldbearer', count: 2 }, { type: 'shaman', count: 2 }] },
+        { dirs: 3, groups: [{ type: 'raider', count: 11, spacing: 0.7 }, { type: 'shieldbearer', count: 2 }, { type: 'shaman', count: 1 }] },
         { dirs: 3, groups: [{ type: 'raider', count: 12, spacing: 0.65 }, { type: 'bat', count: 4, spacing: 0.7 }, { type: 'shaman', count: 2 }] },
         { dirs: 3, groups: [{ type: 'raider', count: 12, spacing: 0.65 }, { type: 'shieldbearer', count: 3 }, { type: 'shaman', count: 2 }, { type: 'ogre', count: 1 }] },
       ],

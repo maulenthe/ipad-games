@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.80.1 · 2026-12-09 · Rabenhöhe: Das erste Haus steht sicher
+
+- Auf **Rabenhöhe** steht das Haus am Anfang nicht mehr direkt am Hügelpfad, sondern westlich vom Bergfried. Es brennt nicht mehr in den ersten Nächten ab.
+- Nacht 5 auf Rabenhöhe bringt je Straße **einen** Schamanen statt zwei. Ab Nacht 6 kommen wie bisher zwei.
+- Gemessen über 20 Partien: Die gute Bot-Burg verliert auf Rabenhöhe jetzt 2 statt 4 Partien, und keine mehr vor Nacht 5.
+
 ## v0.80.0 · 2026-12-09 · Die Vorhut plündert, sie erobert nicht
 
 - Die **Vorhut** kommt jetzt etwa 15 Sekunden **nach** den anderen Gegnern. Deine Türme können zuerst die bekannten Straßen halten und dann die Vorhut empfangen.
