@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.292.0 – 2026-12-09 · Flieger sind Segler (ART V)
+- **Die Flieger sehen nicht mehr aus wie dein Netz.** Bisher waren sie Messing-Rauten – fast die Farbe deiner Verbindungen und Güter-Kisten. Jetzt ist jeder Flieger ein heller Segler aus Segeltuch mit einer roten Vorderkante und einem dunklen Rumpf. Messing gehört nur noch dir.
+- **Getroffene Flieger erkennst du sofort:** Trifft die Flak einen Flieger (Probe „Sperrfeuer“, Eisgang), wird sein Tuch grau und die rote Kante blinkt. Das ist der Moment, in dem jeder Bolzen trifft.
+- **Der Luftweg ist rot:** Die Strichlinie und die Rauten auf dem Weg der Flieger sind jetzt signalrot statt Messing – es ist der Weg der Gegner.
+
 ## v0.291.0 – 2026-12-09 · Probe „Werk mit Weiche“ im Tagebau (Ausgeschöpft)
 - **Neu, nur auf Ausgeschöpft (Probe):** Werkstätten und Hütten haben zwei Ausbauwege. Beim ersten Ausbau wählst du einen Weg für dieses Werk, er gilt bis zum Abriss.
   - **» Tempo:** Das Werk arbeitet 1,5-mal (Stufe III: 2-mal) so schnell. Es braucht dann auch mehr Holz oder Erz.

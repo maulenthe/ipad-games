@@ -10,6 +10,8 @@ const TAU = Math.PI * 2;
 let shipDir = 1;
 // ART Q2: the day plate's flyer look (biome.air: contour and a ground shadow to the bottom right), set by drawEnemies.
 let dayAir = null;
+// ART V1: the next flyer tumbles (Probe „Sperrfeuer“) – grey cloth, blinking edge; set by drawEnemies per flyer.
+let singed = false;
 
 /**
  * ART E3.3 boss body (colossus, leviathan): heavy shadow, dark contour around a metal rim (copper / brass – only
@@ -158,15 +160,25 @@ export function drawEnemyShape(ctx, type, x, y, r, phase = 0, flash = 0, shadow 
       ctx.globalAlpha /= 0.3;
     }
     if (D) { ctx.strokeStyle = D.outline; ctx.lineWidth = D.outlineW; }
-    ctx.fillStyle = c.body;
+    // ART V1: canvas cloth (grey when singed), contour, then the red leading edge (the two sides at the nose)
+    ctx.fillStyle = singed ? c.singed : c.body;
     ctx.beginPath();
     ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r * 0.7); ctx.lineTo(x - r, y);
     ctx.closePath(); ctx.fill(); ctx.stroke();
+    const t = r / CONFIG.enemies.flyer.radius; // one tile in px
+    ctx.save();
+    ctx.lineWidth *= c.edgeW / 1.5;
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = c.edge;
+    if (singed && Math.floor(phase / c.blink) % 2) ctx.globalAlpha *= c.blinkLow;
+    ctx.beginPath(); ctx.moveTo(x - r, y); ctx.lineTo(x, y - r); ctx.lineTo(x + r, y); ctx.stroke();
+    ctx.restore();
+    ctx.strokeStyle = c.spine; // the spine along the flight, instead of a brass core
+    ctx.lineWidth = c.spineW * t;
+    ctx.beginPath(); ctx.moveTo(x, y - r * 0.05 - (c.spineL / 2) * t); ctx.lineTo(x, y - r * 0.05 + (c.spineL / 2) * t); ctx.stroke();
     const spin = Math.sin(phase * 25);
     ctx.fillStyle = c.wing;
     ctx.beginPath(); ctx.ellipse(x, y - r * 1.05, r * 1.1 * Math.abs(spin) + r * 0.15, r * 0.14, 0, 0, TAU); ctx.fill();
-    ctx.fillStyle = c.core;
-    ctx.beginPath(); ctx.arc(x, y - r * 0.05, r * 0.28, 0, TAU); ctx.fill();
   } else if (type === 'colossus' || type === 'leviathan') {
     drawBossBody(ctx, type, x, y, r, phase, shadow);
   } else if (type === 'airship') {
@@ -348,8 +360,12 @@ export function drawEnemyShape(ctx, type, x, y, r, phase = 0, flash = 0, shadow 
   }
 }
 
-/** Look of the next bodies: ship = heading of the air ship (1 east, -1 west), air = biome.air of the day plate or null. */
-export function setEnemyLook({ ship, air } = {}) {
+/**
+ * Look of the next bodies: ship = heading of the air ship (1 east, -1 west), air = biome.air of the day plate or null,
+ * tumble = the next flyer is singed (ART V1).
+ */
+export function setEnemyLook({ ship, air, tumble } = {}) {
   if (ship !== undefined) shipDir = ship;
   if (air !== undefined) dayAir = air;
+  if (tumble !== undefined) singed = tumble;
 }

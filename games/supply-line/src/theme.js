@@ -182,9 +182,10 @@ export const THEME = {
   // SL-028: quiet chevrons along the path (direction to the gate), together 0.16. ART R1.1: after a held wave only the
   // quiet part stays (the cache) until the next wave starts; the loud part lies over it (0.065 + 0.102 ≈ 0.16).
   pathArrow: { quiet: 'rgba(241,237,228,0.065)', loud: 'rgba(241,237,228,0.102)', width: 0.07 },
-  // Probe Luftweg (Frostsee): the air route off the lanes – dashed line in flyer brass, flowing to the exit (screen px),
-  // flyer rhombs every `every` tiles (size in tiles). Stronger while air enemies are on the map.
-  airway: { line: '#c9a35a', glyph: 'rgba(201,163,90,0.8)', alpha: 0.55, alphaWave: 0.8, width: 2.5, dash: 8, gap: 6, flow: 14,
+  // Probe Luftweg (Frostsee): the air route off the lanes – dashed line flowing to the exit (screen px), flyer rhombs
+  // every `every` tiles (size in tiles). ART V: signal red @ 0.45, the enemies' way, not brass (brass is the player's).
+  // Stronger while air enemies are on the map.
+  airway: { line: '#d9604c', glyph: '#d9604c', alpha: 0.45, alphaWave: 0.65, width: 2.5, dash: 8, gap: 6, flow: 14,
     every: 2.4, size: 0.42,
     // Luftweg-Abdeckung (QA-Spaß 05.12.): where a supplied flak reaches the air route it glows warm (halo + core, screen
     // px); a flak without shrapnel or network marks its stretch in red dashes; the build preview adds a pulsing light line.
@@ -298,7 +299,11 @@ export const THEME = {
     runner: { body: '#d9604c', core: '#f2a08f', face: '#7a2f27', eye: '#e3b55f', key: '#c99a46' },
     swarm: { body: '#e0a03c', core: '#f6d08a', wing: 'rgba(241,237,228,0.45)' },
     beetle: { body: '#a8604f', core: '#5f3229', plate: '#d9a08f' },
-    flyer: { body: '#c9a35a', core: '#6b5428', wing: 'rgba(241,237,228,0.55)' },
+    // ART V1 (Art 09.12.): „Messing gehört dem Spieler“ – the flyer is a sail: canvas cloth, one red element (the leading
+    // edge, edgeW px at the 1.5-px contour), a dark spine along the flight (tiles) instead of a brass core. singed = the
+    // cloth of a tumbling flyer (Sperrfeuer); its edge blinks 1 ↔ blinkLow every `blink` s.
+    flyer: { body: '#e6e0d2', edge: '#d9604c', edgeW: 2.5, spine: '#3a2a22', spineL: 0.30, spineW: 0.06,
+      singed: '#9a948a', blink: 0.25, blinkLow: 0.4, wing: 'rgba(241,237,228,0.55)' },
     shield: { body: '#b45f6e', core: '#f2b8c0', face: '#6d2b37', eye: '#e3b55f', key: '#c99a46' },
     healer: { body: '#d8d2c4', core: '#7fbf9a' },
     colossus: { body: '#8c4a3c', core: '#f2a08f', plate: '#c9cdd2' },

@@ -1411,8 +1411,10 @@ export function createRenderer(canvas) {
         ctx.rotate(Math.sin(time * A.fx.air.tumble.wobHz * TAU + e.id) * A.fx.air.tumble.tilt);
         ctx.translate(-x, -y);
       }
+      if (tumble) setEnemyLook({ tumble: true }); // ART V1: grey cloth, blinking edge
       drawEnemyShape(ctx, e.type, x, y, r, time + e.id, hitIds.get(e.id) ?? 0);
       if (tumble) {
+        setEnemyLook({ tumble: false });
         ctx.restore();
         // … and trails smoke over the flock: three puffs behind it on its flight line, the oldest the faintest
         const TB = A.fx.air.tumble;
