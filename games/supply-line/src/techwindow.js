@@ -65,7 +65,8 @@ export function openTechWindow(host, picked = techPick, fresh = null, reveal = f
       });
       // Weiche on every map (05.12.): a row with a switch pair and a third node narrows its nodes, „oder“ overlaps the gap.
       const tight = inRow.length >= 3 && inRow.some((x) => x.pair);
-      rowEls.push(el('div', { class: tight ? 'trow tight' : 'trow' }, ...cells));
+      // Probe Meisterstufe (Polarnacht 09.12.): four nodes in one row (Notreserve, Meisterstufe and a switch) – narrower still.
+      rowEls.push(el('div', { class: tight ? `trow tight${inRow.length >= 4 ? ' tight4' : ''}` : 'trow' }, ...cells));
     }
     return el('div', { class: `tbranch ${br.id}` }, el('h3', {}, br.name), ...rowEls);
   });

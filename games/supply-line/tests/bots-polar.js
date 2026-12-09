@@ -32,7 +32,8 @@ const FLAK_LANES = [['gaswell', 21, 11], ['flakworks', 16, 5], ['flak', 13, 4], 
 const MORE_B = [['boltshop', 12, 6], ['mine', 23, 7], ['smelter', 14, 3], ['gaswell', 18, 7], ['flakworks', 15, 7]];
 // Coal and bolts for the long match: a second colliery at the HQ, a third sawmill, a second bolt shop at the Vorposten.
 const ECON = [['colliery', 11, 6], ['sawmill', 13, 8], ['boltshop', 26, 20]];
-const LAB = [['lab', 13, 5], ['research', 'ammoEff'], ['research', 'depot2'], ['research', 'doubleShift'], ['research', 'reserve']];
+// Probe „Meisterstufe im Finale“ (09.12.): the master level right after ammo efficiency (it needs it).
+const LAB = [['lab', 13, 5], ['research', 'ammoEff'], ['research', 'masterwork'], ['research', 'depot2'], ['research', 'doubleShift'], ['research', 'reserve']];
 // A third flak at the bend of the air route (row 11), where the flyers leave the fjord for the west gate.
 const LATE = [['mortar', 21, 3], ['mortar', 21, 18], ['flak', 16, 10],
   ['upgrade', 18, 4, 1], ['upgrade', 21, 18, 1], ['upgrade', 16, 14, 1], ['crossbow', 23, 13]];

@@ -18,7 +18,7 @@ import { checkWaveEnd, wavePreview } from '../src/sim/waves.js';
 import { netGaps, gapAlert, gapText } from '../src/netgap.js';
 import { migrate } from '../src/sim/migrate.js';
 import { SAVE_VERSION } from '../src/sim/state.js';
-import { playBot } from './helpers.js';
+import { playBot, masterTier } from './helpers.js';
 import { PASSIVE_P, ICE_P, BRIDGE_P, CORNER_P, SINGLE_P } from './bots-polar.js';
 
 const ID = 'polarnacht';
@@ -49,7 +49,7 @@ test('Polarnacht is map 15, the finale of chapter III: winter, two fronts, a Vor
   assert.equal(hqs.length, 2, 'HQ and Vorposten');
   assert.ok(hqs.find((b) => !b.outpost).col < 19 && hqs.find((b) => b.outpost).col > 20, 'one camp on each bank');
   for (const type of ['gaswell', 'flakworks', 'flak']) assert.equal(learnBlock(s, type)?.id, 'flak', type);
-  assert.deepEqual(def.campaign.learn.map((c) => c.id), ['fjord', 'flak', 'saboteur']);
+  assert.deepEqual(def.campaign.learn.map((c) => c.id), ['fjord', 'flak', 'saboteur', 'master']);
   assert.equal(def.campaign.challenge.kind, 'maxGateLeak');
   const en = EN.config.maps[ID];
   assert.equal(en.name, 'Polar Night');
@@ -105,11 +105,11 @@ test('over the ice two depots reach the ore; the thaw breaks that link, the brid
 });
 
 test('bots: passive loses; the bridge wins (30–46 min); ice only loses after the thaw', (t) => {
-  const opts = { mapId: ID, rules: 'campaign', spend: true };
+  const opts = { mapId: ID, rules: 'campaign', spend: true, tierCap: 2, each: masterTier(0) }; // a player with the heavy tier 3
   assert.equal(playBot(PASSIVE_P, opts).phase, 'lost');
   const bridge = playBot(BRIDGE_P, opts);
   assert.equal(bridge.phase, 'won', `bridge: wave ${bridge.wave}`);
-  assert.ok(bridge.lives >= 10, `${bridge.lives} lives`);
+  assert.ok(bridge.lives >= 8, `${bridge.lives} lives`); // the finale of the campaign (probe Meisterstufe: lateHp 1.8)
   assert.ok(bridge.time >= 30 * 60 && bridge.time <= 46 * 60, `${(bridge.time / 60).toFixed(1)} min`);
   assert.ok(bridge.thawed && bridge.stats.thawLinks >= 1, 'the thaw took a link');
   const ice = playBot(ICE_P, opts);
@@ -154,7 +154,7 @@ test('Luftweg: flyers come down the fjord to the west gate; the flak belongs at 
   // The preview does not split the air over both fronts: all of it leaves at the west gate.
   const ship = wavePreview(12, 2, createState(1, ID, 'normal', 'campaign')).find((e) => e.type === 'airship');
   assert.deepEqual(ship.byRoute, [ship.count, 0]);
-  const opts = { mapId: ID, rules: 'campaign', spend: true };
+  const opts = { mapId: ID, rules: 'campaign', spend: true, tierCap: 2, each: masterTier(0) }; // a player with the heavy tier 3
   const shore = playBot(BRIDGE_P, opts);
   assert.equal(shore.phase, 'won');
   assert.ok((shore.stats.killsBy.flak ?? 0) >= 10, `flak kills ${shore.stats.killsBy.flak}`);
@@ -170,7 +170,7 @@ test('saboteurs from wave 9 cut the crossing at the HQ: one way bleeds, two ways
   const sab = waves.map((w, i) => (typeof w === 'object' ? w.add ?? [] : []).filter((g) => g[0] === 'saboteur').length && i + 1).filter(Boolean);
   assert.equal(sab[0], CONFIG.maps[ID].thaw + 1, 'the first saboteur comes right after the thaw');
   assert.ok(CONFIG.maps[ID].campaign.learn.some((c) => c.id === 'saboteur' && c.when.after === CONFIG.maps[ID].thaw), 'a card before wave 9');
-  const opts = { mapId: ID, rules: 'campaign', spend: true };
+  const opts = { mapId: ID, rules: 'campaign', spend: true, tierCap: 2, each: masterTier(0) }; // a player with the heavy tier 3
   const two = playBot(BRIDGE_P, opts);
   assert.equal(two.phase, 'won');
   assert.ok((two.stats.cuts ?? 0) >= 2, `${two.stats.cuts} cuts`);
@@ -178,6 +178,26 @@ test('saboteurs from wave 9 cut the crossing at the HQ: one way bleeds, two ways
   assert.ok(one.phase === 'lost' || two.lives - one.lives >= 6, `one way: ${one.phase} W${one.wave} ${one.lives} ♥`);
   assert.ok(one.wave > CONFIG.maps[ID].thaw + 1, 'one way holds until the saboteurs come');
   t.diagnostic(`Saboteure: zwei Wege ${two.lives} ♥ (${two.stats.cuts} Schnitte) · ein Weg ${one.phase} W${one.wave} ${one.lives} ♥`);
+});
+
+// Probe „Meisterstufe im Finale“ (09.12., Balance: „die Spätwellen fragen nichts, das Gold hat keinen Zweck“): tier 3
+// opens on this map only. The late waves are harder (lateHp 1.8); the gold that lay idle buys the finale – on the right line.
+test('Meisterstufe: without tier 3 the finale falls with idle gold; hard hits win it, many hits do not', (t) => {
+  const c = CONFIG.maps[ID].campaign;
+  assert.ok(c.tech.includes('masterwork'), 'tier 3 is open here');
+  assert.equal(c.lateHp, 1.8);
+  for (const id of CONFIG.campaign.order) if (id !== ID) assert.ok(!CONFIG.maps[id].campaign.tech?.includes('masterwork'), `${id}: probe on one map`);
+  const base = { mapId: ID, rules: 'campaign', spend: true, tierCap: 2 };
+  const hard = playBot(BRIDGE_P, { ...base, each: masterTier(0) });
+  const wide = playBot(BRIDGE_P, { ...base, each: masterTier(1) });
+  const idle = playBot(BRIDGE_P.filter((o) => o[1] !== 'masterwork'), base);
+  const t3 = (s, p) => s.buildings.filter((b) => b.ups?.[p] === 3).length;
+  assert.equal(hard.phase, 'won', `hard: W${hard.wave}`);
+  assert.ok(t3(hard, 0) >= 2, `${t3(hard, 0)} towers on tier 3`);
+  assert.equal(idle.phase, 'lost', `no tier 3: ${idle.lives} ♥`);
+  assert.ok(idle.wave >= hard.wave - 1 && idle.gold >= 800, `no tier 3 falls in the last two waves (W${idle.wave}) with idle gold (${Math.round(idle.gold)})`);
+  assert.ok(wide.phase === 'lost' || hard.lives - wide.lives >= 6, `many hits: ${wide.phase} ${wide.lives} ♥`);
+  t.diagnostic(`Meisterstufe: hart ${hard.lives} ♥ (${t3(hard, 0)} Türme St. 3) · breit ${wide.phase} W${wide.wave} · ohne ${idle.phase} W${idle.wave}, ${Math.round(idle.gold)} Gold übrig`);
 });
 
 test('loading a v46 Polarnacht match starts it again at the new fjord; other maps keep their match', () => {

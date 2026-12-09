@@ -507,6 +507,8 @@ textarea {
 .trow.tight { gap: var(--space-1); }
 .trow.tight .tnode { width: 84px; }
 .trow.tight .tor { position: relative; z-index: 1; margin: 0 -16px var(--space-6); }
+.trow.tight4 .tnode { width: 66px; }
+.trow.tight4 .tor { margin: 0 -20px var(--space-6); }
 .ttree { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .tnode.closed .disc { border-style: dashed; }
 .tnode.closed .disc canvas { opacity: .3; filter: grayscale(1); }

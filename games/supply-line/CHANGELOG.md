@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.279.0 – 2026-12-09 · Probe: Meisterstufe im Finale (Polarnacht)
+- **Neu nur auf Polarnacht (Probe):** Im Labor wartet die **Meisterstufe** (140 FP, nach Sparmunition). Dann darf jeder Turm eine Ausbaulinie auf Stufe 3 bringen: Scharfschütze, Bolzenhagel, Großkaliber, Sperrfeuer, Großflak, Zwillingsrohr. Eine Karte nach Welle 10 erklärt es.
+- **Die späten Wellen sind härter.** Dein Gold hat jetzt einen Zweck: Ohne Stufe 3 fällt das Finale (Welle 25), obwohl über 1.000 Gold übrig sind.
+- **Die Linie entscheidet:** In Welle 25 kommen zwei gepanzerte Dampfkolosse. Wer auf harte Treffer setzt (Scharfschütze, Großkaliber), gewinnt. Wer auf viele Treffer setzt (Bolzenhagel, Sperrfeuer), verliert.
+- **Forschung:** Eine Reihe mit vier Knoten ist schmaler gesetzt, damit nichts übereinander liegt.
+
 ## v0.278.0 – 2026-12-09 · Wellen-Vorschau im neuen Bedienfeld
 - **Wellen-Vorschau wie das Turm-Fenster:** gleiche Breite, gleicher Rahmen. Oben steht „Welle 9“ groß, daneben klein „34 Gegner“ – keine Großbuchstaben mehr. Auch die zugeklappte Zeile zeigt „Welle 9“ in normaler Schrift.
 - **Prognose mit Balken:** Unter „Prognose: 10 von 20 ♥ bleiben“ zeigt ein Balken, wie viele Leben bleiben (grün: hält, rot: Verlust, leer: Niederlage).

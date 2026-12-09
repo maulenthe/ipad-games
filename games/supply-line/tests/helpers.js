@@ -181,6 +181,24 @@ export function steerIron(s, want = airWave(s, s.wave + 1) ? 'flakworks' : 'foun
   }
 }
 
+/**
+ * Probe „Meisterstufe im Finale“ (Polarnacht): a player who opened tier 3 puts it on one line – path 0 (Präzision,
+ * Sprengkraft, Zünder: hard hits) or path 1 (Kadenz, Taktik, Lafette: many hits). Use as playBot `each` with tierCap 2,
+ * so `spend` keeps buying tiers 1–2 and the tier 3 follows the chosen line.
+ */
+export function masterTier(path) {
+  return (s) => {
+    if (!s.tech.masterwork) return;
+    for (const type of ['mortar', 'flak', 'crossbow']) {
+      for (const b of s.buildings) {
+        if (b.type !== type || tiersOf(b)[path] !== CONFIG.upgrades.otherMax || !checkTowerUpgrade(s, b, path).ok) continue;
+        applyAction(s, { type: 'upgradeTower', id: b.id, path });
+        return;
+      }
+    }
+  };
+}
+
 export const pickMilestone = (order) => (s) => order.find((id) => s.milestoneOffer.ids.includes(id)) ?? s.milestoneOffer.ids[0];
 export const CHAIN_FIRST = pickMilestone(['piecework', 'longShift', 'fieldHospital', 'standardParts', 'bounty', 'warBonds']);
 

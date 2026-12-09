@@ -404,7 +404,10 @@ export const CHAPTER_3 = {
       hp: 0.78,
       // Own face 08.12.: 1.3 costs the main bot nothing after W13; 1.5 → 11 ♥ (airships W18; with the Granat-Werk 9 ♥);
       // 1.6 with the Granat-Werk 6 ♥; 1.8 → 2 ♥, 2.0 loses the boss.
-      lateHp: 1.5,
+      // Probe „Meisterstufe im Finale“ (09.12., Balance „das Gold hat einen Zweck“): tier 3 opens here, late HP 1.5 → 1.8.
+      // Main bot (tests/polarnacht.test.js): tier 3 on the heavy line 9 ♥; no tier 3 loses W25 with ~1.150 gold idle;
+      // tier 3 on the wide line (Bolzenhagel, Sperrfeuer) loses W25 too – two armoured colossi need hard hits.
+      lateHp: 1.8,
       startTech: ['chainB', 'chainF'],
       // Ground groups split over both fronts (waves.js routeOf); the air takes the Luftweg over the fjord. Beetles need
       // mortars (iron), flyers and airships the flak (iron and gas). Luftweg 05.12.: the air takes the short way, so
@@ -423,7 +426,7 @@ export const CHAPTER_3 = {
         { wave: 14, add: [['airship', 3, 3, 10], ['beetle', 8, 2, 12]] },
         { wave: 15, add: [['colossus', 2, 10, 20], ['airship', 3, 3, 14], ['saboteur', 2, 2, 10]] },
       ],
-      tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve', ...SWITCHES],
+      tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve', 'masterwork', ...SWITCHES],
       // Third star: no front breaks – the bank the player leaves alone must hold too.
       challenge: { kind: 'maxGateLeak', n: 2 },
       learn: [
@@ -447,6 +450,13 @@ export const CHAPTER_3 = {
           text: 'Ab Welle 9 kommen Saboteure. Jede Kette über den Fjord kreuzt die Pfade an beiden Ufern. Ein Saboteur kappt die erste Verbindung über den Pfad für 50 s.',
           tipHead: 'So geht’s:',
           tip: 'Führe zwei Depot-Wege vom HQ über den Westpfad ans Ufer. Ist ein Weg gekappt, trägt der andere.',
+        },
+        {
+          id: 'master', opens: [], when: { after: 10 }, locked: 'Kommt nach Welle 10.',
+          title: 'Meisterstufe', icon: 'lab',
+          text: 'Nur hier im Finale: Erforsche im Labor die Meisterstufe. Dann darf jeder Turm eine Ausbaulinie auf Stufe 3 bringen. Das kostet viel Gold, aber dein Gold liegt sonst still.',
+          tipHead: 'So geht’s:',
+          tip: 'In Welle 25 kommen zwei gepanzerte Dampfkolosse. Wähle die Linie, die hart trifft (Scharfschütze, Großkaliber), nicht die Linie, die viele trifft.',
         },
       ],
     },
@@ -589,6 +599,10 @@ export const CHAPTER_3_EN = {
         locked: 'Comes after wave 8.', title: 'Saboteurs at the shore',
         text: 'From wave 9 saboteurs come. Every chain over the fjord crosses the paths on both shores. A saboteur cuts the first link over the path for 50 s.',
         tipHead: 'How to:', tip: 'Lead two depot ways from the HQ over the west path to the shore. When one way is cut, the other carries.',
+      }, {
+        locked: 'Comes after wave 10.', title: 'Master level',
+        text: 'Only here in the finale: research the master level in the lab. Then every tower can bring one upgrade line to level 3. It costs a lot of gold, but else your gold lies idle.',
+        tipHead: 'How to:', tip: 'In wave 25 two armoured steam colossi come. Choose the line that hits hard (Sharpshooter, Heavy calibre), not the line that hits many.',
       }],
     },
   },

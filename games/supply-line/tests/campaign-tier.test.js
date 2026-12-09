@@ -1,5 +1,5 @@
 // Balance 2026-12-01: in the campaign gold never pays for tier 3 in time, so „Meisterstufe“ was research
-// without a use. The campaign stops at tier 2; classic keeps tier 3.
+// without a use. The campaign stops at tier 2 (except the probe map Polarnacht, 09.12.); classic keeps tier 3.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
@@ -21,8 +21,17 @@ function withTower(rules, mapId = 'kohlental') {
   return { s, t };
 }
 
-test('campaign: no map offers „Meisterstufe“, research says no on every map', () => {
+// Probe „Meisterstufe im Finale“ (09.12.): Polarnacht, the last map, offers it (tests/polarnacht.test.js).
+const PROBE = 'polarnacht';
+
+test('campaign: only the probe map offers „Meisterstufe“, research says no on every other map', () => {
+  const p = createState(1, PROBE, 'normal', 'campaign');
+  p.fp = 9999;
+  p.tech.ammoEff = true;
+  assert.equal(applyAction(p, { type: 'research', node: U.tier3Tech }).ok, true, PROBE);
+  assert.equal(topTier(p), U.maxTier, PROBE);
   for (const id of CONFIG.campaign.order) {
+    if (id === PROBE) continue;
     assert.ok(!CONFIG.maps[id].campaign.tech.includes(U.tier3Tech), id);
     const s = createState(1, id, 'normal', 'campaign');
     s.fp = 9999;
