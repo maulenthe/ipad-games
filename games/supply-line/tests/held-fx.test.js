@@ -2,7 +2,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
-import { heldPlan, flagPose, coinCount, coinLanding, goldShown } from '../src/heldfx.js';
+import { heldPlan, flagPose, coinCount, coinLanding, goldShown, homeCount } from '../src/heldfx.js';
+import { homeGroups, sceneryOf } from '../src/sceneryview.js';
+import { getMap } from '../src/sim/map.js';
 import { getNetwork } from '../src/sim/network.js';
 import { playBot, SOLID } from './helpers.js';
 
@@ -69,4 +71,26 @@ test('coins: at most 6, one per 10 gold; the counter counts up from the first la
   assert.equal(goldShown(410, 40, 0), 370, 'spent 90 meanwhile: shown at once');
   assert.equal(goldShown(500, 40, null), 500);
   assert.equal(goldShown(500, 0, 0), 500);
+});
+
+// ART R2 „Das Land atmet auf“: every 3rd held wave without a lost life one scenery group is lived in.
+test('homes: one per 3 waves without loss, a wave with a loss adds nothing; endless one per 5', () => {
+  const h = (lives) => lives.map((l, i) => ({ wave: i + 1, lives: l }));
+  assert.equal(homeCount(h([20, 20]), 20, 15), 0);
+  assert.equal(homeCount(h([20, 20, 20]), 20, 15), 1);
+  assert.equal(homeCount(h([20, 18, 18, 18, 18]), 20, 15), 1, 'the loss wave does not count, nothing is taken');
+  assert.equal(homeCount(h(Array(15).fill(20)), 20, 15), 5, 'a clean match of 15 waves: 5 homes');
+  assert.equal(homeCount(h(Array(25).fill(20)), 20, 15), 5 + 2, 'endless after wave 15: one per 5');
+  assert.equal(homeCount(h([20, 21, 21]), 20, 15), 1, 'a life back (Feldlazarett) is no loss');
+});
+
+test('the nearest group to the HQ moves in first; Hafenfestung W15 has ≥ 4 groups to live in', () => {
+  const map = getMap('kohlental');
+  const heads = sceneryOf(map).filter((p) => p.window);
+  const d = (g) => { const p = heads.find((x) => x.group === g); return Math.hypot(p.col + 0.5 - (map.hq.col + 1), p.row + 0.5 - (map.hq.row + 1)); };
+  const one = [...homeGroups(map, 1)];
+  assert.equal(one.length, 1);
+  for (const p of heads) assert.ok(d(one[0]) <= d(p.group) + 1e-9, 'nearest first');
+  assert.equal(homeGroups(map, 99).size, heads.length, 'never more than the map has');
+  assert.ok(sceneryOf(getMap('hafenfestung')).filter((p) => p.window).length >= 4, 'Prüfung R: W15 against W3 ≥ 4 lived-in groups');
 });

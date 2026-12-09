@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.268.0 – 2026-12-09 · Das Land atmet auf
+- **Die Karte zeigt, wie weit du die Front gehalten hast.** Alle 3 Wellen ohne verlorenes Leben zieht in ein Haus auf der Karte jemand ein: Das Fenster brennt, auch außerhalb deines Netzes, und vor dem Haus liegt ein kleines Beet. Das Haus nah am HQ kommt zuerst.
+- Verlierst du in einer Welle Leben, zieht in dieser Welle niemand ein. Weg geht aber auch niemand.
+- Das neue Licht geht an, wenn die Münzen der Welle fliegen. Im Endlos zieht alle 5 Wellen jemand ein.
+
 ## v0.267.0 – 2026-12-09 · Die Welle ist gehalten
 - **Jede gehaltene Welle hat jetzt einen Moment auf der Karte.** Ist der letzte Gegner weg, läuft Licht vom HQ durch dein ganzes Netz: über jede Verbindung zu den Depots und weiter zu jedem Gebäude. Jedes Gebäude leuchtet kurz auf, wenn das Licht es erreicht.
 - **Die Flagge am HQ:** Während einer Welle hängt sie tiefer. Ist die Welle gehalten, steigt sie wieder ganz nach oben und weht kurz schneller.

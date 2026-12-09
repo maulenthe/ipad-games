@@ -16,7 +16,7 @@ import { drawIceLinks } from './thawview.js';
 import { crackStage } from './sim/thaw.js';
 import { drawAirway } from './airview.js';
 import { noteBosses, drawBossGround, drawBossSteam } from './bossview.js';
-import { drawScenery, sceneryCover, createWindows } from './sceneryview.js';
+import { drawScenery, sceneryCover, createWindows, homeGroups } from './sceneryview.js';
 import { buildPose, drawCorners, drawDust, drawLink, drawUnlink, easeInOut } from './buildfx.js';
 import { softPuff, noteFx, drawScorch, drawParticles, zigzag, drawFalls, airShadow, airLift } from './fxview.js';
 // Drawing only – never mutates game state. Look & motion follow ART.md, colours come from theme.js.
@@ -1864,6 +1864,7 @@ export function createRenderer(canvas) {
   let coverRev = -1;
   let coverState = null;
   const drawWindows = createWindows(); // ART P3: windows light up inside the net light
+  let homes = { key: '', set: null }; // ART R2: the lived-in scenery groups of view.homes
   let terrainUnusedSet = new Set();
   let board = {}; // scale -> canvas of the model board (ART B5.4, boardview.js)
   let boardKey = null;
@@ -3511,7 +3512,7 @@ export function createRenderer(canvas) {
       if (!d) return -1;
       const k = centerOf(d);
       return Math.hypot(k.x - c - 0.5, k.y - r - 0.5);
-    }, terrainHidden);
+    }, terrainHidden, homesOf(map, view.homes ?? 0));
     const weather = view.weather !== false;
     drawBiomeLive(ctx, map, T, now, weather); // ART B2: surf, waves (Wetter An), lighthouse beam (coast only)
     drawWinterLive(ctx, state, map, T, now, (b) => CONFIG.buildings[b.type]?.size ?? 1, weather); // ART B3.2: ice holes
@@ -3625,6 +3626,13 @@ export function createRenderer(canvas) {
   }
 
   /** One probe view of main.js in its layer; save/restore keeps alpha, dash and font of the next layer clean. */
+  /** ART R2: Set of the lived-in groups for n homes (cached per map and n). */
+  function homesOf(map, n) {
+    const key = `${map.id}|${n}`;
+    if (homes.key !== key) homes = { key, set: n > 0 ? homeGroups(map, n) : null };
+    return homes.set;
+  }
+
   function probeLayer(fn) {
     if (!fn) return;
     ctx.save();

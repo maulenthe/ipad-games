@@ -384,7 +384,7 @@ export const THEME = {
   radius: 6, // world px
 
   // ART R1 „Die Welle ist gehalten“ (heldfx.js): light dots and the ring on every reached piece; coins in the HUD.
-  held: { dot: '#ffd36b', ring: '#ffd36b', coin: '#d4a24c', coinRim: '#8a6a2c', plus: '#7fbf9a' },
+  held: { dot: '#ffd36b', ring: '#ffd36b', coin: '#d4a24c', coinRim: '#8a6a2c', plus: '#7fbf9a', bedDay: '#6a8a4a', bedNight: '#2b3f32' },
 
   // --- DOM-only tints (CSS custom properties) -----------------------------------
   css: {

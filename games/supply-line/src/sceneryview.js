@@ -225,15 +225,28 @@ const piece = {
 };
 
 /**
+ * ART R2 „Das Land atmet auf“: the groups that are lived in after `n` homes, nearest to the HQ first (Set of group
+ * indices). The distance is that of the group's first piece (the house).
+ */
+export function homeGroups(map, n) {
+  const hq = map.hq ? { x: map.hq.col + 1, y: map.hq.row + 1 } : { x: map.cols / 2, y: map.rows / 2 };
+  const heads = sceneryOf(map).filter((p) => p.window)
+    .map((p) => ({ g: p.group, d: Math.hypot(p.col + 0.5 - hq.x, p.row + 0.5 - hq.y) }))
+    .sort((a, b) => a.d - b.d || a.g - b.g);
+  return new Set(heads.slice(0, Math.max(0, n)).map((h) => h.g));
+}
+
+/**
  * Lit windows (every frame, world px; ≤ 8 windows). lit(col, row) = distance in tiles to the depot whose light covers
  * the tile, or −1 outside the light. Windows that come into the light switch on one after the other, `S.windowStep` s
  * apart, the one nearest its depot first (the light spreads from the inside out).
  */
 export function createWindows() {
   const on = new Map(); // piece index -> view time it switches on (Infinity = dark)
+  const homeOn = new Map(); // ART R2: group -> view time it was first lived in (the window fades in)
   let mapId = null;
-  return function drawWindows(ctx, map, T, now, lit, hidden) {
-    if (mapId !== map.id) { on.clear(); mapId = map.id; }
+  return function drawWindows(ctx, map, T, now, lit, hidden, homes) {
+    if (mapId !== map.id) { on.clear(); homeOn.clear(); mapId = map.id; }
     const pieces = sceneryOf(map);
     const C = THEME.scenery;
     const col = sceneryColours(map.biome).light;
@@ -258,6 +271,32 @@ export function createWindows() {
       ctx.beginPath(); ctx.arc(cx, cy, S.glow * T, 0, TAU); ctx.fill();
       ctx.globalAlpha = C.windowA;
       ctx.fillRect(cx - ws / 2, cy - ws / 2, ws, ws);
+    }
+    // ART R2: a lived-in group – its window burns also outside the net light, a bed of 3 lines lies in front of it.
+    if (homes?.size) {
+      const R = CONFIG.anim.held.home;
+      const bed = map.biome === 'day' ? THEME.held.bedDay : THEME.held.bedNight;
+      for (const g of homeOn.keys()) if (!homes.has(g)) homeOn.delete(g);
+      pieces.forEach((p, i) => {
+        if (!p.window || hidden?.has(i) || !homes.has(p.group)) return;
+        if (!homeOn.has(p.group)) homeOn.set(p.group, now);
+        const k = Math.min(1, (now - homeOn.get(p.group)) / R.fade);
+        const cx = p.col * T + T / 2;
+        const cy = p.row * T + T * 0.45 + 0.4 * T * 0.35 + ws / 2;
+        if (!on.has(i) || now < on.get(i)) {
+          ctx.globalAlpha = R.windowA * k;
+          ctx.fillStyle = THEME.held.dot;
+          ctx.fillRect(cx - ws / 2, cy - ws / 2, ws, ws);
+        }
+        ctx.globalAlpha = k;
+        ctx.strokeStyle = bed;
+        ctx.lineWidth = Math.max(1, T * R.bedW);
+        ctx.beginPath();
+        const w = R.bed * T;
+        const by = p.row * T + T * 0.92;
+        for (let j = 0; j < 3; j++) { const bx = cx - w / 2 + (j * w) / 2; ctx.moveTo(bx, by); ctx.lineTo(bx, by - T * R.bedH); }
+        ctx.stroke();
+      });
     }
     ctx.globalAlpha = 1;
   };

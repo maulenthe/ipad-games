@@ -84,7 +84,7 @@ import { drawNetAims } from './netaimview.js';
 import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/service.js';
 import { createShowcase, stepShowcase, showcaseView } from './sim/showcase.js';
 import { fieldsOpenedBy } from './sim/fields.js';
-import { heldPlan, drawHeld, flagPose, coinCount, goldShown } from './heldfx.js';
+import { heldPlan, drawHeld, flagPose, coinCount, goldShown, homeCount } from './heldfx.js';
 
 applyTheme(document.documentElement);
 const canvas = document.getElementById('game');
@@ -2762,6 +2762,15 @@ function updateGateSigns() {
 const sgRect = { left: 0, top: 0, right: 0, bottom: 0 };
 const bossPulse = { st: null, wave: -1, done: new Set() }; // gate signs that pulsed for the boss of this wave
 
+/** ART R2: scenery groups lived in (one per 3 held waves without loss); the newest one moves in with the coins of R1. */
+let homesMemo = { of: null, len: -1, n: 0 };
+function homesNow(now) {
+  const h = state.stats?.history ?? [];
+  if (homesMemo.of !== state || homesMemo.len !== h.length) homesMemo = { of: state, len: h.length, n: homeCount(h, startLives(state), waveCount(state)) };
+  if (held?.of === state && now - held.at < CONFIG.anim.held.coins.at) return Math.min(held.homesBefore, homesMemo.n);
+  return homesMemo.n;
+}
+
 /** ART R1: the deferred report of the held wave (once). */
 function heldReport() {
   if (!held?.report) return;
@@ -2939,7 +2948,9 @@ function updateUI() {
         else ui.showToast(t('Welle {n} geschafft · +{gold} Gold', { n: state.wave, gold: state.lastBonus }) + (rep && rep.clean >= CONFIG.stats.cleanStreak ? t(' · ✓ {n} ohne Verlust', { n: rep.clean }) : ''), 2600, false, true);
       };
       // ART R1: the map shows the held wave first (light, flag, coins); report and chip come after it, never over it.
-      held = { of: state, at: performance.now() / 1000, plan: heldPlan(state, getNetwork(state)), gold: state.lastBonus, coins: false, report };
+      const h = state.stats.history;
+      held = { of: state, at: performance.now() / 1000, plan: heldPlan(state, getNetwork(state)), gold: state.lastBonus, coins: false, report,
+        homesBefore: homeCount(h.slice(0, -1), startLives(state), waveCount(state)) }; // R2: the newest home comes with the coins
       if (state.endless) updateRecord(); // endless: every survived wave counts for the record
       announceBoss();
       ui.releaseUnlock();
@@ -3333,7 +3344,7 @@ const loop = createLoop({
       const flag = flagPose(state.phase, held?.of === state ? now - held.at : null, now - waveStartAt);
       flagPhase += Math.min(0.1, Math.max(0, now - flagLast)) * flag.flutter * (speed ? 1 : 0); // stands still in a pause
       flagLast = now;
-      renderer.draw(state, cam, { flag: flag.lift, flagPhase, valid: validGrid, showNet: netShown, selectedId, tool, ghost, plan: shownPlan()?.steps ?? null, suggest, supply, breach: breachView(), breachPlate: !ui.isModalOpen(), front: front.shown, cover: cover.shown, dry: dryMarkView(now), gaps: netGaps(state), gapStar: gapCostsStar(state), labelBox: gapLabelBox(), soon, signRoutes: entrySigned, avoid: labelAvoid, speed, weather: meta.weatherOn !== false, time: state.time, now, layers: probeLayers });
+      renderer.draw(state, cam, { flag: flag.lift, flagPhase, homes: homesNow(now), valid: validGrid, showNet: netShown, selectedId, tool, ghost, plan: shownPlan()?.steps ?? null, suggest, supply, breach: breachView(), breachPlate: !ui.isModalOpen(), front: front.shown, cover: cover.shown, dry: dryMarkView(now), gaps: netGaps(state), gapStar: gapCostsStar(state), labelBox: gapLabelBox(), soon, signRoutes: entrySigned, avoid: labelAvoid, speed, weather: meta.weatherOn !== false, time: state.time, now, layers: probeLayers });
     }
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },

@@ -180,3 +180,20 @@ export function coinPath(x0, y0, x1, y1, arc, n) {
   }
   return out;
 }
+
+/**
+ * ART R2: how many scenery groups are lived in after the waves of `history` (stats.history): one per `every` held waves
+ * without a lost life (a wave with a loss adds nothing, takes nothing), in endless (waves after `total`) one per
+ * `endless`. startLives = lives before the first wave.
+ */
+export function homeCount(history, startLives, total) {
+  const R = H().home;
+  let camp = 0;
+  let endless = 0;
+  let before = startLives;
+  for (const h of history) {
+    if (h.lives >= before) { if (h.wave > total) endless++; else camp++; }
+    before = h.lives;
+  }
+  return Math.floor(camp / R.every) + Math.floor(endless / R.endless);
+}

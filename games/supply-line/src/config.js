@@ -12,7 +12,7 @@ import { longer } from './latewaves.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.267.0',
+  version: '0.268.0',
 };
 
 export const CONFIG = {
@@ -74,7 +74,11 @@ export const CONFIG = {
       dots: { at: 0.2, speed: 10, run: 1.0, r: 0.06, minPx: 3, px: 2, lineA: 0.7, fade: 0.3 }, // line behind the dot (P1.4)
       piece: { life: 0.25, pad: 0.1, px: 1.5, alpha: 0.7, alphaDay: 0.5 },
       flag: { at: 0.6, rise: 0.4, low: 2 / 3, sink: 0.4, flutter: 2 },
-      coins: { at: 0.8, max: 6, per: 10, fly: 0.5, gap: 0.06, arc: 60, px: 10 } },
+      coins: { at: 0.8, max: 6, per: 10, fly: 0.5, gap: 0.06, arc: 60, px: 10 },
+      // ART R2 „Das Land atmet auf“: every `every` held waves without a lost life one scenery group is lived in (in
+      // endless every `endless`); its window burns @ windowA (fades in `fade` s at the coins), a bed of 3 lines
+      // `bed` tiles wide, `bedH` high, `bedW` thick in front of the house.
+      home: { every: 3, endless: 5, windowA: 0.6, fade: 0.3, bed: 0.4, bedH: 0.12, bedW: 0.04 } },
     depotFlare: 2, // ART I3: a carrier leaves or passes a depot – its lamp glow stays brighter this long (s)
     upgradeSeconds: 1.1, // SL-026: "Stufe II" rises after a tower upgrade (flash, sparks, lamp: fx.upgrade)
     endlessToastSeconds: 4.5, // QA 2026-12-03: the endless toast with the record to beat (no other toast meanwhile)
