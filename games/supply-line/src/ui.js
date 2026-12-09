@@ -1425,7 +1425,10 @@ export function createUI(root, handlers) {
             // U5: a short effect line (`effect`) replaces the long text; notes (locks, challenge) stay.
             const textOnly = !p.delta || p.delta.rows.length === 0;
             const longText = textOnly && !(p.delta && p.next.effect);
-            box.append((p.note || longText) ? el('div', { class: 'muted small' }, p.note || p.next.desc) : el('div', { class: 'dslot note' }));
+            const noteEl = (p.note || longText) ? el('div', { class: 'muted small' }, p.note || p.next.desc) : null;
+            // QA-Spaß 09.12.: the boss line shares the note slot (the subgrid has 8 rows).
+            const bossEl = p.boss ? el('div', { class: `bosshit ${p.boss.up ? 'up' : 'down'}` }, p.boss.text) : null;
+            box.append(bossEl ? el('div', {}, bossEl, ...(noteEl ? [noteEl] : [])) : noteEl ?? el('div', { class: 'dslot note' }));
             box.append(el('button', {
               class: `btn wide upgrade${p.state === 'ok' ? '' : ' locked'}`,
               'aria-label': `${p.name}: ${p.next.name}`,

@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.289.0 – 2026-12-09 · Die Meisterstufe rechnet gegen den Boss
+- **Polarnacht, Meisterstufe:** Die Karte für Stufe 3 sagt jetzt, was sie gegen den Dampfkoloss bringt. Beim Scharfschützen steht z. B. „Gegen Dampfkoloss (Panzerung 4): je Treffer 14 → 30“ in Grün. Beim Bolzenhagel steht „je Treffer 5,5 – bleibt gleich“, denn mehr Ziele helfen nicht gegen Panzerung. So entscheidet die Zahl im Turm-Fenster, nicht der Tipp aus der Karte nach Welle 10.
+
 ## v0.288.0 – 2026-12-09 · Depot mit Weiche auch am Frostsee und in der Hafenfestung
 - **Zwölf von fünfzehn Karten haben jetzt die Depot-Weiche:** Auch am Frostsee und in der Hafenfestung wählst du beim ersten Depot-Ausbau ⇄ Umschlag (weiter und schneller) oder ▦ Arsenal (großes Lager für die Türme hier).
 - **Drei Karten bleiben bei den alten Stufen, mit Absicht:** In der Salzküste würde Umschlag allein die Armbrüste so gut versorgen, dass die Säure nicht mehr nötig ist. Im Nordlager versiegen die Wälder. Umschlag holt das Holz schneller heraus, und im Finale fehlen dann die Bolzen. In der Polarnacht läuft gerade die Probe „Meisterstufe im Finale“. Eine zweite Neuerung würde ihr Ergebnis verfälschen.

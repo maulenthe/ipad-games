@@ -3,7 +3,7 @@ import { CONFIG } from '../config.js';
 import { getMap, pointOnPath, routeLen, exitRoute } from './map.js';
 import { getNetwork, def, centerOf } from './network.js';
 import { capOf, ammoUse } from './tech.js';
-import { towerStats, towerRange, armsMul } from './towers.js';
+import { towerStats, towerRange, armsMul, statsFor } from './towers.js';
 import { rateFactor, ammoFactor } from './service.js';
 import { recordKill, recordEarn, recordLeak, recordArmor } from './stats.js';
 import { bossFp } from './milestones.js';
@@ -162,6 +162,28 @@ export function findTarget(state, x, y, range, mode = 'first', minRange = 0, gro
 export function hitDamage(type, amount, pierce = 0) {
   const armor = Math.max(0, (CONFIG.enemies[type].armor ?? 0) - pierce);
   return Math.max(CONFIG.combat.minDamage, amount - armor);
+}
+
+/**
+ * QA-Spaß 09.12. (Probe „Meisterstufe im Finale“, „die Wahl ist ein Quiz“): damage per hit of a tower against the
+ * armoured boss of this campaign map, before and after the next tier of a path. { type, armor, from, to } or null
+ * (no armoured boss, a tower without hit damage, an air-only tower).
+ */
+export function bossHit(state, type, ups, path) {
+  if (state.rules !== 'campaign') return null;
+  let boss = null;
+  for (const w of CONFIG.maps[state.mapId]?.campaign?.waves ?? []) {
+    for (const [e] of w?.add ?? []) {
+      const armor = CONFIG.enemies[e]?.boss ? CONFIG.enemies[e].armor ?? 0 : 0;
+      if (armor > 0 && (!boss || armor > CONFIG.enemies[boss].armor)) boss = e;
+    }
+  }
+  const now = statsFor(type, ups[0], ups[1]);
+  // burn and acid hurt over time – their hit damage says nothing about the boss
+  if (!boss || !(now.damage > 0) || (now.air && !now.ground) || now.burnDps > 0 || now.acidDps > 0) return null;
+  const next = statsFor(type, ups[0] + (path === 0 ? 1 : 0), ups[1] + (path === 1 ? 1 : 0));
+  const per = (st) => { const d = hitDamage(boss, st.damage, st.pierce); return d >= 10 ? Math.round(d) : Math.round(d * 10) / 10; }; // like the card
+  return { type: boss, armor: CONFIG.enemies[boss].armor, from: per(now), to: per(next) };
 }
 
 /**

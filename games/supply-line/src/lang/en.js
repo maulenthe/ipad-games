@@ -837,6 +837,8 @@ export const EN = {
     'Höchste Stufe erreicht': 'Top level reached',
     'Gesperrt: Nur eine Ausbaulinie darf auf Stufe 3.': 'Locked: only one upgrade path may reach level 3.',
     'Erforsche zuerst „{name}“.': 'Research “{name}” first.',
+    'Gegen {name} (Panzerung {a}): je Treffer {from} → {to}': 'Against the {name} (armor {a}): {from} → {to} per hit',
+    'Gegen {name} (Panzerung {a}): je Treffer {from} – bleibt gleich': 'Against the {name} (armor {a}): {from} per hit – no gain',
     'Erforsche zuerst „{name}“': 'Research “{name}” first',
     '⚠ Damit verfehlst du die Herausforderung „{name}“.': '⚠ This fails the challenge “{name}”.',
     'max. {n}': 'max. {n}',

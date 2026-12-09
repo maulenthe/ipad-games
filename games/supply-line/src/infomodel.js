@@ -25,7 +25,7 @@ import { fmt } from './ui.js';
 import { rankName, rankInfo } from './sim/veterans.js';
 import { feedCause, makerOf } from './feedcause.js';
 import { modeOf, servedCount, rateFactor, ammoFactor, hallOf } from './sim/service.js';
-import { hitGrade, GRADE } from './sim/combat.js';
+import { hitGrade, GRADE, bossHit } from './sim/combat.js';
 import { armorWord } from './sim/breach.js';
 import { reserveInfo, reserveText } from './sim/reserves.js';
 import { ammoComing } from './marks.js';
@@ -77,6 +77,14 @@ export function ammoWord(have, cap) {
 /** Decimal number in German format with up to 2 decimals (3,2). */
 export function fmtNum(n) {
   return (+n.toFixed(2)).toLocaleString(LOCALE);
+}
+
+/** { text, up } for the tier-3 card from bossHit (sim/combat.js), or null. */
+export function bossLine(h) {
+  if (!h) return null;
+  const v = { name: low(CONFIG.enemies[h.type].name), a: h.armor, from: fmtNum(h.from), to: fmtNum(h.to) };
+  const up = h.to > h.from * CONFIG.panel.bossHitGain;
+  return { up, text: up ? t('Gegen {name} (Panzerung {a}): je Treffer {from} → {to}', v) : t('Gegen {name} (Panzerung {a}): je Treffer {from} – bleibt gleich', v) };
 }
 
 export function createInfoModel(host) {
@@ -204,8 +212,10 @@ export function createInfoModel(host) {
       // QA 2026-12-03: the warning box follows the forecast of the next wave like the build hint (balanceLevel).
       const f = nextForecast();
       if (chain && f) chain.next = f.ok ? 'ok' : 'short';
+      // QA-Spaß 09.12. (Probe Meisterstufe, „die Wahl ist ein Quiz“): the tier-3 card counts against the armoured boss.
+      const boss = next.tier === U.maxTier ? bossLine(bossHit(state, b.type, ups, i)) : null;
       // SLC-017: the Meisterstück card always names its price in ammo (the trade-off), also in the short view.
-      return { name: p.name, level, cap, nodes, next: { name: next.name, cost: next.cost, desc: next.desc, effect: next.effect }, lock, delta, chain, state: st,
+      return { name: p.name, level, cap, nodes, next: { name: next.name, cost: next.cost, desc: next.desc, effect: next.effect }, lock, delta, chain, state: st, boss,
         note: note || warn || (next.master ? next.desc : '') };
     });
   }
