@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createState } from '../src/sim/state.js';
 import { planNight } from '../src/sim/waves.js';
 import { pointOnPath } from '../src/sim/map.js';
-import { weakPoint } from '../src/sim/weak-point.js';
+import { weakPoint, unguardedRoads } from '../src/sim/weak-point.js';
 import { place } from './helpers.js';
 
 // Graupass night 4 attacks two roads.
@@ -47,4 +47,20 @@ test('a ruined mage tower shows nothing', () => {
   const mage = guard(state, 'mage', state.wave.attacks[0].pathId);
   mage.building.ruined = true;
   assert.equal(weakPoint(state), null);
+});
+
+test('before the night every attacked road without tower, troops or wall is named', () => {
+  const state = twoRoads();
+  const [a, b] = state.wave.attacks.map(({ pathId }) => pathId);
+  assert.deepEqual(unguardedRoads(state).map(({ pathId }) => pathId), [a, b]);
+  assert.equal(unguardedRoads(state)[0].name, state.paths[a].name);
+  assert.ok(guard(state, 'archer', a));
+  assert.deepEqual(unguardedRoads(state).map(({ pathId }) => pathId), [b]);
+  // A palisade on the road also counts; a ruined one does not.
+  const path = state.paths[b];
+  const wall = place(state, 'palisade', pointOnPath(path, path.length - 200));
+  assert.equal(wall?.pathId, b);
+  assert.deepEqual(unguardedRoads(state), []);
+  wall.building.ruined = true;
+  assert.deepEqual(unguardedRoads(state).map(({ pathId }) => pathId), [b]);
 });

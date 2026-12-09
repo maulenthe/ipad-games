@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.64.0 · 2026-12-09 · Warnung vor der Nacht
+
+- Greift der Feind heute eine Straße an, die kein Turm, keine Truppe und keine Mauer schützt, steht oben eine rote Zeile: „⚠ Bachfurt ohne Schutz“.
+- Tippe auf die Zeile: Die Ansicht springt zu dieser Straße und markiert die Stelle vor dem Dorf. Bei mehreren Straßen zeigt jedes Tippen die nächste.
+- Sobald ein Turm die Straße erreicht, eine Kaserne Truppen dorthin schickt oder eine Palisade darauf steht, verschwindet die Warnung.
+
 ## v0.63.0 · 2026-12-09 · Truppen leben im Dorf
 
 - Am Tag üben deine Truppen auf dem Übungsplatz neben ihrer Kaserne: Sie stehen in Reihen und stoßen mit dem Speer nach vorn.

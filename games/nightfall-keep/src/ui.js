@@ -52,7 +52,8 @@ export function createUI(root, handlers) {
   const resources = el('div', { class: 'hud-resources', id: 'hud-resources' }, resPill, progress);
   const objective = el('p', { class: 'campaign-objective hidden' });
   const hint = el('p', { class: 'hint hidden' });
-  const strategy = el('div', { class: 'hud-strategy pill hidden' }, objective, hint);
+  const warning = el('button', { class: 'road-warning hidden', onclick: () => handlers.onShowRoad() });
+  const strategy = el('div', { class: 'hud-strategy pill hidden' }, objective, hint, warning);
   const speedButtons = [0, 1, 2, 3].map((s) =>
     el('button', { class: 'btn speed', 'data-speed': s, onclick: () => handlers.onSpeed(s) },
       s === 0 ? '❚❚' : `${s}×`));
@@ -844,7 +845,7 @@ export function createUI(root, handlers) {
       const castleLevel = citadel ? castleProjectLevel(state) : 0;
       const task = citadel && castleLevel === 0 ? 'Baue an den Felsen einen Steinmetz.' : '';
       const left = night ? state.enemies.length + state.wave.queue.length - state.wave.next : 0;
-      const key = `${state.campaign}|${total}|${castleLevel}|${task}|${view.guiding}|${view.guideEvent}|${state.council.points}|${state.phase}|${state.night}|${left}|${view.approach}|${view.hint}`;
+      const key = `${state.campaign}|${total}|${castleLevel}|${task}|${view.guiding}|${view.guideEvent}|${state.council.points}|${state.phase}|${state.night}|${left}|${view.approach}|${view.hint}|${view.bare.map(({ pathId }) => pathId)}`;
       if (key === lastHud) return;
       lastHud = key;
       progress.classList.toggle('hidden', total === null);
@@ -853,7 +854,7 @@ export function createUI(root, handlers) {
         progress.value = state.phase === 'won' || state.result?.objectiveMissed ? total : state.night - 1;
       }
       objective.classList.toggle('hidden', !citadel && total !== null);
-      strategy.classList.toggle('hidden', !citadel && total !== null && !view.hint);
+      strategy.classList.toggle('hidden', !citadel && total !== null && !view.hint && !view.bare.length);
       if (citadel) {
         const max = CONFIG.campaigns.citadel.targetLevel;
         const goal = castleLevel === 0 ? task
@@ -886,6 +887,14 @@ export function createUI(root, handlers) {
       mainBtn.classList.toggle('approach', Boolean(view.approach));
       hint.textContent = view.hint || '';
       hint.classList.toggle('hidden', !view.hint);
+      // Before the night: name every attacked road that nothing defends. Tap shows it.
+      const bare = day ? view.bare : [];
+      warning.classList.toggle('hidden', !bare.length);
+      if (bare.length) {
+        warning.textContent = bare.length === 1
+          ? `⚠ ${bare[0].name} ohne Schutz ›`
+          : `⚠ ${bare.length} Straßen ohne Schutz ›`;
+      }
     },
     setSpeed(speed) {
       for (const b of speedButtons) b.classList.toggle('active', Number(b.dataset.speed) === speed);

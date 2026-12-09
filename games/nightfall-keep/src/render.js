@@ -292,9 +292,9 @@ export function createRenderer(canvas) {
     return n + ' ' + (n === 1 ? CONFIG.enemies[k].name : CONFIG.enemies[k].plural);
   }
 
-  /** The mage tower's sight: a slowly turning ring on the weakest road, with its numbers. */
-  function drawWeakPoint(weak, now, z) {
-    const { color, ink, radius } = THEME.weakPoint;
+  /** The mage tower's sight (or a road the warning shows): a slowly turning ring on the road, with a label. */
+  function drawWeakPoint(weak, now, z, label = null, color = THEME.weakPoint.color) {
+    const { ink, radius } = THEME.weakPoint;
     ctx.save();
     ctx.translate(weak.x, weak.y);
     ctx.rotate(now * 0.4);
@@ -303,7 +303,7 @@ export function createRenderer(canvas) {
     ctx.fillStyle = alpha(color, 0.12 + 0.06 * Math.sin(now * 3));
     ctx.beginPath(); ctx.arc(0, 0, radius, 0, TAU); ctx.fill(); ctx.stroke();
     ctx.restore();
-    drawBadge(weak.x, weak.y + radius + 16 / z, '✦ Schwächste Stelle · ' + weak.threat + ' LP gegen ' + weak.dps + ' Schaden/s', z, ink, color);
+    drawBadge(weak.x, weak.y + radius + 16 / z, label ?? '✦ Schwächste Stelle · ' + weak.threat + ' LP gegen ' + weak.dps + ' Schaden/s', z, ink, color);
   }
 
   function drawArrow(pos, ux, uy, size) {
@@ -956,6 +956,7 @@ export function createRenderer(canvas) {
     drawCoins(now);
     // The ring goes first: road signs stay readable on top of it.
     if (view.weak && state.phase === 'day') drawWeakPoint(view.weak, now, z);
+    if (view.roadFocus) drawWeakPoint(view.roadFocus, now, z, '⚠ ' + view.roadFocus.name + ' · kein Turm, keine Truppen, keine Mauer', THEME.ui.danger);
     drawPreviewBadges(state, z, hudEdge, view.attackEdges);
     primed = true;
   }

@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.63.0',
+  version: '0.64.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -25,6 +25,7 @@ export const CONFIG = {
   },
   // A standing mage tower shows the weakest attacked road by day: the most enemy LP per point of damage per second.
   weakPoint: { seer: 'mage', roadReach: 600, keepGap: 60, samples: 24 },
+  unguarded: { markSeconds: 3 }, // the warning before the night marks a road this long after a tap
   synergies: {
     distance: 132,
     dotStep: 28, // build preview: green dots on this world grid where a pair bonus works

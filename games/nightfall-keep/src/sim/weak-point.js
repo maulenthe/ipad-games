@@ -71,3 +71,22 @@ export function weakPoint(state) {
   });
   return worst;
 }
+
+/**
+ * Attacked roads with no defence at all for the coming night: no tower or troop reaches them and no wall,
+ * gate or trap stands on them. Returns [{ pathId, name, x, y }] (x, y = the road in front of the village).
+ */
+export function unguardedRoads(state) {
+  const attacks = state.wave?.attacks ?? [];
+  if (!attacks.length) return [];
+  const dps = roadDefence(state, attacks.map(({ pathId }) => roadSamples(state.paths[pathId])));
+  const out = [];
+  attacks.forEach(({ pathId }, i) => {
+    if (dps[i] > 0) return;
+    if (state.slots.some((s) => s.kind === 'wall' && s.pathId === pathId && s.building && !s.building.ruined)) return;
+    const path = state.paths[pathId];
+    const { x, y } = pointOnPath(path, path.length - CONFIG.placement.frontDistance, tmp);
+    out.push({ pathId, name: path.name, x, y });
+  });
+  return out;
+}

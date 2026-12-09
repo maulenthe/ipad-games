@@ -8,7 +8,7 @@ import { hasDecree } from './sim/council.js';
 import { mapBounds, nightViewBounds, villageBounds } from './sim/map.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
-import { createCamera, setViewport, fitBounds, screenToWorld, worldToScreen, panBy, zoomAt } from './engine/camera.js';
+import { createCamera, setViewport, fitBounds, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
 import { createUI, fmt } from './ui.js';
@@ -20,7 +20,7 @@ import { buildingEffect, planWallLine, wallEffect } from './sim/wall-line.js';
 import { pairDots, pairSpots, placementLinks } from './sim/synergies.js';
 import { lessonFor, nightLabel, registerResult } from './sim/campaign.js';
 import { scoutNight, waveDef } from './sim/waves.js';
-import { weakPoint } from './sim/weak-point.js';
+import { unguardedRoads, weakPoint } from './sim/weak-point.js';
 import { guideStep, advance, buildTarget, campaignUnlocked, findSite, firstTip, restartGuide, roadFront } from './tutorial.js';
 
 applyCssTheme();
@@ -193,6 +193,15 @@ const ui = createUI(document.getElementById('ui'), {
     if (dispatch({ type: 'setRally', slot }).ok) { selectSlot(slot); save(); }
   },
   onCloseScout() { scoutClosed = state.campaign + state.night; },
+  // Each tap on the warning shows the next unguarded road and marks it for a moment.
+  onShowRoad() {
+    const { bare } = dayIntel();
+    if (!bare.length) return;
+    const road = bare[roadShown++ % bare.length];
+    cam.x = road.x; cam.y = road.y;
+    clampCamera(cam);
+    roadFocus = { x: road.x, y: road.y, name: road.name, until: performance.now() / 1000 + CONFIG.unguarded.markSeconds };
+  },
   onPickBuilding(type, slotId = null) {
     const spots = pairSpots(state, type, slotId);
     placement = { type, slotId, preview: null, spots, dots: pairDots(state, type, spots, slotId) };
@@ -395,9 +404,11 @@ function onPhaseChange(prev) {
 
 // Day intel (scout list and weak point) changes only with the planned night, the buildings and the troops.
 let scoutClosed = '';
+let roadShown = 0;
+let roadFocus = null;
 let intelWave = null;
 let intelKey = '';
-const NO_INTEL = { scout: [], weak: null };
+const NO_INTEL = { scout: [], weak: null, bare: [] };
 let intel = NO_INTEL;
 function dayIntel() {
   let key = state.troops.length + ':';
@@ -407,7 +418,7 @@ function dayIntel() {
   }
   if (intelWave !== state.wave || intelKey !== key) {
     intelWave = state.wave; intelKey = key;
-    intel = { scout: scoutNight(state), weak: weakPoint(state) };
+    intel = { scout: scoutNight(state), weak: weakPoint(state), bare: unguardedRoads(state) };
   }
   return intel;
 }
@@ -450,7 +461,7 @@ const loop = createLoop({
     const castleHp = Math.ceil(state.castle.hp);
     items.push(['🏰', `${fmt(castleHp)}/${fmt(state.castle.maxHp)}`, [castleHp, state.castle.maxHp]]);
     ui.setResources(items);
-    const { scout, weak } = state.phase === 'day' ? dayIntel() : NO_INTEL;
+    const { scout, weak, bare } = state.phase === 'day' ? dayIntel() : NO_INTEL;
     const open = scout.find(({ answer, ready }) => answer && !ready);
     const guided = Boolean(currentGuide());
     const hidden = guided || state.phase !== 'day' || scoutClosed === state.campaign + state.night;
@@ -459,13 +470,15 @@ const loop = createLoop({
     else ui.setScout(state, hidden ? null : scout.find(({ fresh, answer }) => fresh && answer) ?? null);
     ui.update(state, { hint: open ? `${open.count} ${open.count === 1 ? CONFIG.enemies[open.type].name : CONFIG.enemies[open.type].plural} · Baue ${CONFIG.buildings[open.answer.building].name}` : '',
       approach: speed > 0 && canAdvanceApproach(state),
+      bare: guided ? [] : bare,
       guiding: Boolean(currentGuide()), guideEvent: currentGuide()?.event, guideBuilding: Boolean(currentGuide()?.building) });
     updateGuide();
     const guiding = Boolean(currentGuide());
     updateAttackEdges(guiding);
     const t0 = performance.now();
     const sheetEdge = placement ? cam.x + (cam.viewW / 2 - CONFIG.camera.sheetRight) / cam.zoom : Infinity; // world x where the build panel starts
-    renderer.draw(state, cam, { selectedSlot, now: t0 / 1000, placement, rally, attackEdges, hudBottom: ui.hudBottom(), weak, sheetEdge });
+    if (roadFocus && (roadFocus.until < t0 / 1000 || state.phase !== 'day')) roadFocus = null;
+    renderer.draw(state, cam, { selectedSlot, now: t0 / 1000, placement, rally, attackEdges, hudBottom: ui.hudBottom(), weak, roadFocus, sheetEdge });
     if (debugOn) {
       fpsFrames++;
       const t1 = performance.now();
