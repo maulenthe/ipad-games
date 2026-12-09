@@ -151,3 +151,15 @@ test('a save from before the landing rights keeps its ocean travellers', () => {
   delete europe.stats.atlantic;
   assert.equal(migrate(europe).stats.atlantic, 0);
 });
+
+test('a route dragged to the screen edge reaches the lens edge (Europe view opens the ocean)', async () => {
+  const { createCamera, setViewport, nearEdge } = await import('../src/engine/camera.js');
+  const cam = createCamera();
+  setViewport(cam, 1180, 820);
+  const px = CONFIG.camera.lensEdgePx;
+  assert.ok(px >= 44, 'the edge strip is at least one finger wide');
+  assert.equal(nearEdge(cam, 590, 410, px), false);
+  assert.equal(nearEdge(cam, px, 410, px), true); // west edge, towards New York
+  assert.equal(nearEdge(cam, 1180 - px, 410, px), true);
+  assert.equal(nearEdge(cam, 590, 820 - px + 1, px), true);
+});

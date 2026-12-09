@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.53.0',
+  version: '0.53.1',
 };
 
 const BERLIN_PARIS = {
@@ -138,6 +138,7 @@ export const CONFIG = {
     cityNoticeTop: 225,
     cityMargin: 48, // a new city closer than this to the HUD or the screen edge makes the camera show the whole network
     tutorialCityBottom: 230,
+    lensEdgePx: 44, // Transatlantik: a route dragged this close to the screen edge shows the whole ocean
   },
   save: {
     autosaveSeconds: 15,

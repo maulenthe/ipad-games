@@ -7,7 +7,7 @@ import { CITY, MAP_BOUNDS, ATLANTIC_BOUNDS, crossesAtlantic, distanceKm, pairKey
 import { money, int, clock } from './sim/format.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
-import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt } from './engine/camera.js';
+import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, nearEdge } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
 import { createUI, el } from './ui.js';
@@ -245,6 +245,8 @@ attachInput(canvas, {
   onDragMove(x, y) {
     const d = view.drag;
     if (!d) return;
+    // Transatlantik: dragging a feeder out of the Europe view shows the ocean, so the far city is in reach.
+    if (state.mode === 'transatlantic' && nearEdge(cam, x, y, C.lensEdgePx) && !americaOnScreen()) fitToCities();
     const w = screenToWorld(cam, x, y);
     d.wx = w.x; d.wy = w.y;
     const t = pickAirport(state, cam, x, y, CONFIG.ui.airportHitPx * 1.3);

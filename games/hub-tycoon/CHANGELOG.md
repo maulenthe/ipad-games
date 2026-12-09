@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.53.1 · 2026-12-09 · Vom Rand über den Atlantik
+
+- Transatlantik: Du ziehst in der Europa-Ansicht eine Route von London an den Bildrand? Dann zeigt die Karte von selbst den ganzen Atlantik. Die Linie hängt weiter an deinem Finger, und New York liegt jetzt in Reichweite. Du musst nicht mehr loslassen und erst auf „Atlantik“ tippen.
+
 ## v0.53.0 · 2026-12-09 · Lupe für Europa
 
 - Transatlantik: Unten rechts steht der neue Knopf „Europa“. Ein Tipp zeigt London, Paris und Amsterdam groß. Jetzt ziehst du deine Zubringer bequem mit dem Finger, statt auf einen kurzen Strich zu zielen. Ein zweiter Tipp auf „Atlantik“ zeigt wieder die ganze Karte.

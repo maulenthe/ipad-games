@@ -5,6 +5,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Ri
 
 ## Übergabenotiz (2026-12-09, Claude-HT-Reserve, Codex ohne Tokens)
 
+- **v0.53.1 Rand-Wechsel** (QA 09.12.): Zieht man im Transatlantik eine Route an den Bildrand (`camera.lensEdgePx` 44), ruft `onDragMove` `fitToCities()` auf (`nearEdge` in `engine/camera.js`).
 - **v0.53.0 Europa-Lupe** (QA 08.12.): `onLens`/`europeCities`/`americaOnScreen` in `main.js` (reine Kamera, kein State), `ui.setLens` + `.lens-button` unten rechts, nur im Transatlantik. Leiste: `.res-label` „Wert“/„Kasse“.
 - **v0.52.1 Netzkosten halbiert:** `economy.networkSlotStep` 1.000 → 500 (Balance 09.12.). `playMinutes` liefert `profitByDay`. Rundungs-Test erlaubt für die Netz-Stufe 500 €.
 - **v0.52.0:** Bonus-Restzeit in der Leiste, `rivalChoice` (Mitgehen/Bleiben) im Preis-Fenster, `networkFeeRise` in der Zieh-Vorschau. v0.46–v0.51 siehe CHANGELOG. Kein neuer Spielstand seit v0.51.0.

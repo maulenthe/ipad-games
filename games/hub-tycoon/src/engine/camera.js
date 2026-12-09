@@ -24,6 +24,11 @@ export function worldToScreen(cam, wx, wy) {
   };
 }
 
+/** True when the screen point lies within px of any screen edge. */
+export function nearEdge(cam, sx, sy, px) {
+  return sx <= px || sy <= px || sx >= cam.viewW - px || sy >= cam.viewH - px;
+}
+
 export function panBy(cam, dxScreen, dyScreen) {
   cam.x -= dxScreen / cam.zoom;
   cam.y -= dyScreen / cam.zoom;
