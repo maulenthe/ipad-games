@@ -27,6 +27,10 @@ export const CHAPTER_2 = {
     },
     wonTip: 'Der Bergpass hält. Deine Träger haben sich den Weg verdient.',
     campaign: {
+      // Depot-Weiche Scheibe 2 (09.12., tests/weiche-preload.mjs): the ways stop at stage II here. With Umschlag III
+      // (radius 5) a network only at the foot of the slope reached the upper bends and won (7 ♥) – the lesson of the
+      // map („über den Hang“) fell. Stage II keeps every bot test of the map as before.
+      depotTop: 2,
       hp: 1.245, // own shape 08.12. (tests/bots-berg.js): FOOT_P 18 ♥ (20 ♥ at 1.24, 16 ♥ at 1.25, 12 ♥ at 1.26)
       // Karten länger und tiefer (09.12., tests/late-c2.mjs): the late waves ask the questions of the map again –
       // swarm masses (more crossbows), beetle columns („Durchschlag“), flyer flocks (crossbows where they pass).

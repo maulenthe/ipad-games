@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.285.0 – 2026-12-09 · Depot mit Weiche auch am Bergpass
+- **Am Bergpass wählt jedes Depot jetzt seinen Weg:** ⇄ Umschlag (größeres Netz, mehr Durchsatz) oder ▦ Arsenal (großes Lager für die Türme dort).
+- **Am Bergpass ist bei Stufe II Schluss:** Mit Stufe III reichte ein Netz unten am Fuß des Hangs bis zu den oberen Kehren. Dann musste niemand mehr über den Hang bauen – und genau das ist die Aufgabe dieser Karte. Das Depot-Fenster sagt „Höchste Stufe auf dieser Karte“.
+
 ## v0.284.0 – 2026-12-09 · Panzer spricht: Abprall oder Durchschlag
 - **Du siehst, ob ein Treffer den Panzer durchschlägt:** Prallt ein Bolzen am Panzerkäfer oder am Dampfkoloss ab, fliegt ein grauer Querschläger zur Seite, ein kleiner Ring blitzt auf, und der Gegner leuchtet nicht auf – fast nichts kam durch. Schlägt ein harter Treffer durch, fliegen orange Funken hinten aus dem Gegner, und eine Panzerplatte fällt auf den Weg. Dazwischen (Kratzer) bleiben die goldenen Funken wie bisher.
 - **Säure öffnet den Panzer – sichtbar:** Kippt die Säure einen Abprall in einen echten Treffer, steigen am Treffpunkt zwei grüne Blasen auf.

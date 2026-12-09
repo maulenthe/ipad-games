@@ -12,7 +12,7 @@ import { longer } from './latewaves.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.284.0',
+  version: '0.285.0',
 };
 
 export const CONFIG = {
@@ -1480,7 +1480,7 @@ export const CONFIG = {
   // Depot mit Weiche (Paket E, 08.12.; bleibt, CEO 09.12.): maps where a depot upgrade is a choice
   // (buildings.depot.branches). Rollout v0.283.0: every map whose bots hold with the ways; the rest follows after a new
   // bot measurement (BACKLOG). 'all' = every map.
-  depotBranches: ['kohlental', 'kupferschlucht', 'rostfluss', 'eisenkessel', 'ausgeschoepft', 'vorposten', 'eisgang', 'gletscher'],
+  depotBranches: ['kohlental', 'kupferschlucht', 'rostfluss', 'eisenkessel', 'bergpass', 'ausgeschoepft', 'vorposten', 'eisgang', 'gletscher'],
   // Probe „HQ mit Weiche“ (Paket E Scheibe 2, 09.12.): maps where the HQ upgrade is a choice (buildings.hq.branches).
   hqBranches: ['rostfluss'],
   // QA-Spaß 09.12. (Weiche 7/10: „nach der Wahl suche ich die neuen Turmplätze selbst“): the tower spots a land stage of

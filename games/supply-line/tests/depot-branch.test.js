@@ -41,6 +41,7 @@ const run = (s, seconds) => { for (let i = 0; i < seconds / DT; i++) step(s, DT)
 test('the Weiche runs on the rollout maps (Rostfluss first); each way trades the network against the store', () => {
   // Rollout v0.283.0 (CEO 09.12.: the Weiche stays): every listed map exists; the rest keep the plain stages for now
   assert.ok(CONFIG.depotBranches.includes('rostfluss'));
+  assert.ok(CONFIG.depotBranches.includes('bergpass'), 'Scheibe 2: Bergpass (ways up to stage II)');
   assert.ok(CONFIG.depotBranches.length >= 8);
   for (const id of CONFIG.depotBranches) assert.ok(CONFIG.maps[id], id);
   assert.equal(D.branches.length, 2);
@@ -139,4 +140,29 @@ test('the depot panel shows both ways side by side before the choice, then the w
   const en = EN.config.buildings.depot.branches;
   assert.equal(en.length, 2);
   assert.ok(en.every((w) => w.name && w.desc));
+});
+
+// Scheibe 2 (09.12., tests/weiche-preload.mjs): Bergpass gets the Weiche, but the ways stop at stage II there
+// (campaign.depotTop) – Umschlag III let a network at the foot of the slope win. Other maps keep stage III.
+test('Bergpass: the depot picks its way, the ways stop at stage II on this map', () => {
+  const saved = CONFIG.depotBranches;
+  CONFIG.depotBranches = ['bergpass', 'kohlental'];
+  try {
+    for (const [mapId, top] of [['bergpass', 2], ['kohlental', 3]]) {
+      const s = createState(1, mapId, 'normal', 'campaign');
+      s.gold = 5000;
+      s.tech.depot2 = true;
+      const depot = { id: 900, type: 'depot', col: 0, row: 0, level: 1, store: {}, input: {} };
+      s.buildings.push(depot);
+      assert.ok(depotBranching(s, depot), mapId);
+      assert.ok(checkDepotUpgrade(s, depot, 0).ok, `${mapId}: stage II`);
+      depot.level = 2;
+      depot.branch = 0;
+      const c = checkDepotUpgrade(s, depot);
+      assert.equal(c.ok, top === 3, `${mapId}: stage III ${c.reason ?? 'ok'}`);
+      if (top === 2) assert.equal(c.rule, 'max');
+    }
+  } finally {
+    CONFIG.depotBranches = saved;
+  }
 });
