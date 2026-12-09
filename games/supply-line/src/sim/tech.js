@@ -211,7 +211,7 @@ export function ammoUse(state, base) {
 export function depotBranching(state, b) {
   if (b.branch != null) return true;
   const maps = b.type === 'depot' ? CONFIG.depotBranches : b.type === 'hq' && !b.outpost ? CONFIG.hqBranches : null;
-  return !!maps?.includes(state?.mapId);
+  return maps === 'all' || (Array.isArray(maps) && maps.includes(state?.mapId));
 }
 
 /**

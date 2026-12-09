@@ -54,7 +54,10 @@ test('research needs FP and predecessors, "soon" nodes are locked', () => {
   assert.equal(research(s, 'nope').ok, false);
 });
 
-test('depot stages: upgrade needs research and gold, grows radius and throughput', () => {
+test('depot stages: upgrade needs research and gold, grows radius and throughput', (t) => {
+  const ways = CONFIG.depotBranches; // the plain stages (maps without the Weiche; depot-branch.test.js has the ways)
+  CONFIG.depotBranches = [];
+  t.after(() => { CONFIG.depotBranches = ways; });
   const s = quiet();
   build(s, 'depot', 7, 11);
   const depot = s.buildings[1];

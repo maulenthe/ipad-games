@@ -38,8 +38,11 @@ function match(mapIds = ['kohlental']) {
 }
 const run = (s, seconds) => { for (let i = 0; i < seconds / DT; i++) step(s, DT); };
 
-test('the probe runs on Rostfluss only; each way trades the network against the store', () => {
-  assert.deepEqual(CONFIG.depotBranches, ['rostfluss']);
+test('the Weiche runs on the rollout maps (Rostfluss first); each way trades the network against the store', () => {
+  // Rollout v0.283.0 (CEO 09.12.: the Weiche stays): every listed map exists; the rest keep the plain stages for now
+  assert.ok(CONFIG.depotBranches.includes('rostfluss'));
+  assert.ok(CONFIG.depotBranches.length >= 8);
+  for (const id of CONFIG.depotBranches) assert.ok(CONFIG.maps[id], id);
   assert.equal(D.branches.length, 2);
   for (let i = 0; i < 2; i++) {
     // Umschlag beats Arsenal in radius and throughput, Arsenal beats Umschlag in the store – at every tier

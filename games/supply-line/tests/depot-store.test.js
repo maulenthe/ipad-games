@@ -34,7 +34,10 @@ function match(on = true) {
 }
 const run = (s, seconds) => { for (let i = 0; i < seconds / DT; i++) step(s, DT); };
 
-test('a depot stores the ammo of the towers at it, up to its cap; the stages raise the cap', () => {
+test('a depot stores the ammo of the towers at it, up to its cap; the stages raise the cap', (t) => {
+  const ways = CONFIG.depotBranches; // the plain stages (maps without the Weiche; depot-branch.test.js has the ways)
+  CONFIG.depotBranches = [];
+  t.after(() => { CONFIG.depotBranches = ways; });
   const { s, depot, tower } = match();
   assert.deepEqual(depotGoods(s, depot), ['bolts']);
   assert.equal(depotCap(depot), D.depot.store);

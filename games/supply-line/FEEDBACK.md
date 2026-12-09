@@ -93,6 +93,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
   6. **Mehr Wellen, längere Partien.** Befund: Die Partie ist zu kurz, um auszubauen. Heute haben die Kampagnenkarten 14–17 Wellen. Ziel: Kapitel I 15–18 Wellen (Einstieg bleibt kurz), Kapitel II 20–24, Kapitel III 25–30. Partiedauer bis 45 Minuten auf den späten Karten. Druck steigt gleichmäßig, die Wahl je Welle („Keine Welle ohne Wahl“) bleibt. Bot-Test je Karte neu: passiv verliert, Hauptbot gewinnt, Partiedauer im Ziel.
   7. **Jede Karte ein eigenes Gesicht.** Befund: Die Karten in den Kapiteln wiederholen sich zu oft, nur mit kleinen Unterschieden. Auftrag: Prüfe alle 15 Karten (Lage von HQ, Pfaden, Rohstoffen, Form des Geländes). Karten, die einer anderen zu ähnlich sind, bekommen eine neue Form (anderer Pfadverlauf, andere Lage der Rohstoffe, eigenes Hindernis). Ziel: Ein Spieler erkennt jede Karte am Vorschaubild.
   Passe `VISION.md` und `BACKLOG.md` an diesen Auftrag an. Jeder Punkt kommt in spielbaren Scheiben; Punkt 1 und 2 als Probe zum Spaß-Tor, Punkt 3–7 nach Messung. Spielstände nicht brechen (Migration + Test).
+  - Stand v0.283.0 (SL-Lead, 09.12.): **Punkt 4, Depot mit Weiche ausgerollt (Scheibe 1):** Umschlag oder Arsenal, bis Stufe III, auf 8 Karten (Kohlental, Kupferschlucht, Rostfluss, Eisenkessel, Ausgeschöpft, Vorposten, Eisgang, Gletscher). Die übrigen 7 Karten folgen nach neuer Bot-Messung (BACKLOG).
 
 
 

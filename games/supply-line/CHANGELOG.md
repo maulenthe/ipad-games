@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.283.0 – 2026-12-09 · Depot mit Weiche auf 8 Karten
+- **Jedes Depot wählt seinen Weg – jetzt auf 8 Karten:** Kohlental, Kupferschlucht, Rostfluss, Eisenkessel, Ausgeschöpft, Vorposten, Eisgang und Gletscher. Beim ersten Ausbau wählst du: **⇄ Umschlag** (größeres Netz, mehr Durchsatz, kleines Lager) oder **▦ Arsenal** (großes Lager für die Türme dort, das Netz bleibt klein).
+- **Eine Stufe mehr:** Auf diesen Karten wächst ein Depot jetzt bis Stufe III (90 Gold). Bisher war in der Kampagne bei Stufe II Schluss.
+- Auf den übrigen Karten (Messingküste, Bergpass, Salzküste, Hafenfestung, Frostsee, Nordlager, Polarnacht) bleiben die alten Stufen, bis die Weiche dort neu gemessen ist.
+
 ## v0.282.0 – 2026-12-09 · Arsenal am Rufknopf (Rostfluss)
 - **Du siehst, wie voll dein Arsenal ist:** Hast du ein Depot auf den Weg „Arsenal“ gebracht und es ist noch nicht voll, steht unter „Welle rufen“ zum Beispiel „+60 Gold · Arsenal 12/48“. So entscheidest du selbst: früh rufen und Gold holen – oder warten, bis das Lager voll ist.
 - **Arsenal Stufe III füllt sich schneller:** Das Lager fasst jetzt 64 statt 96 je Munition. Es wird in einer normalen Bauphase voll.
