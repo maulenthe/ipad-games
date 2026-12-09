@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.274.2 – 2026-12-09 · Aufgeräumt: das Gelände
+- Nichts Neues zum Sehen: Die Zeichnung des Geländes (Boden, Wald, Felder, Wasser, Brücken, Weg mit Pfeilen, Tore) hat jetzt eine eigene Datei. Die Karten sehen aus wie vorher.
+
 ## v0.274.1 – 2026-12-09 · Aufgeräumt: die Gegner-Figuren
 - Nichts Neues zum Sehen: Die Zeichnung der Gegner (Läufer, Käfer, Flieger, Bosse) hat jetzt eine eigene Datei. Sie sehen aus und bewegen sich wie vorher.
 
