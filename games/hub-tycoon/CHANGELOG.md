@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.59.0 · 2026-12-09 · Dein Flughafen zeigt den Weg
+
+- Jeder gestrichelte Platz im Flughafen-Bild sagt jetzt, was noch fehlt: „Hub · ab 12.000“ (Fluggäste), „Startbahn · ab 1.000“, „noch 2 Routen“ oder schon den Preis, sobald du bauen darfst.
+- Der Platz, der als Nächstes dran ist, ist blau hervorgehoben. So liest du das Bild wie einen Fortschrittsbalken.
+- „Werbung“ und „Hub“ haben mehr Luft: Der Name füllt den Kasten nicht mehr bis zum Rand.
+
 ## v0.58.0 · 2026-12-09 · Dein Flughafen als Bild
 
 - Tippe auf eine Stadt und öffne „Ausbau und Hub“: Oben steht jetzt dein ganzer Flughafen als Bild. Terminal und Hub-Turm stehen hinten, die Stadtwerbung rechts, die Startbahnen vorn.

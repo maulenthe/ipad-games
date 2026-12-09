@@ -26,15 +26,20 @@ function milestoneFor(feature) {
   return LADDER.findIndex(step => step.unlock === feature);
 }
 
+/** Passengers at which a gated tool of a new free game opens, or null if the ladder does not hold it back. */
+export function featureThreshold(state, feature) {
+  const progress = state.progress;
+  if (!progress?.gated) return null;
+  const index = milestoneFor(feature);
+  return index < 0 || progress.milestone > index ? null : LADDER[index].passengers;
+}
+
 /** German reason why a tool is not available yet, or null. */
 export function featureRestriction(state, feature) {
   const chapter = chapterRestriction(state, CHAPTER_FEATURE[feature] ?? feature);
   if (chapter) return chapter;
-  const progress = state.progress;
-  if (!progress?.gated) return null;
-  const index = milestoneFor(feature);
-  if (index < 0 || progress.milestone > index) return null;
-  return 'Kommt bei ' + int(LADDER[index].passengers) + ' Passagieren.';
+  const threshold = featureThreshold(state, feature);
+  return threshold === null ? null : 'Kommt bei ' + int(threshold) + ' Passagieren.';
 }
 
 export function featureUnlocked(state, feature) {

@@ -5,10 +5,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Ri
 
 ## Übergabenotiz (2026-12-09, Claude-HT-Reserve, Codex ohne Tokens)
 
-- **v0.58.0 Flughafen-Bild:** `airport-view.js` (`airportPicture`, `airportScene`, `newPart`) baut ein Canvas oben in „Ausbau und Hub“; Zeichnung `drawAirportScene` in `drawing.js` (Platz-Koordinaten in `AIRPORT_SCENE`-Einheiten). Neues blendet `ui.airportBuildFadeMs` ein. Karten ohne Einzelbild, Stufe als `.level-dots`. `airport-runway-v2.png` ist ungenutzt (diagonal, passt nicht als parallele Bahnen).
-- **v0.57.0 Karte:** `polyPath` in `render.js` zieht Küsten und Seen als `quadraticCurveTo` durch die Mittelpunkte. `fitToCities` lässt vor der ersten Route `camera.startEdge` (25 %) Rand.
-- **v0.56.0 Kasse danach mit Antwort:** `acquisitionQuote` liefert je Wahl `cashAfter`, `nextDay` und `short`. Anzeige `cashVerdict` in `panels.js`.
-- **v0.53.x:** Europa-Lupe (`onLens`), Panels geteilt: `panels.js`, `report-panels.js`, `price-panel.js`, `panel-kit.js`. Neue Ansicht = neue Datei.
+- **v0.59.0 Flughafen-Bild als Fortschritt:** `airportScene` liefert `notes` (je freiem Platz: „ab 12.000“, „noch 2 Routen“, Preis) und `next` (Rang: jetzt kaufbar < Geld/Routen fehlen < niedrigste Passagier-Schwelle). `planned()` in `drawing.js` zeichnet Name + Notiz, `next` blau (`hintBg`/`accent`). Schwelle aus `featureThreshold` in `sim/progress.js`.
+- **v0.58.0 Flughafen-Bild:** `airport-view.js` + `drawAirportScene` (`AIRPORT_SCENE`-Einheiten). `airport-runway-v2.png` ist ungenutzt.
+- **v0.53.x:** Panels geteilt: `panels.js`, `report-panels.js`, `price-panel.js`, `panel-kit.js`. Neue Ansicht = neue Datei.
 - **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat. Umbenennen nur mit Migration. Kein neuer Spielstand seit v0.51.0.
 - **Nächster Auftrag:** QA 29.11. Tutorial-Karte verdeckt Panels prüfen, dann Balance 30.11. (Europanetz-Sterne, Wachstum) gegen den Stand von heute messen.
 - **Offen:** Passive Airline sammelt in 60 Min. etwa 3 Mio. € Wert. Prognose kennt volle Terminals nicht.
@@ -132,6 +131,7 @@ _(vom CEO im Push vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- **v0.59.0 – Dein Flughafen zeigt den Weg:** Jeder freie Platz im Flughafen-Bild nennt Schwelle, fehlende Routen oder Preis; der nächste Platz ist blau (QA-Spaß 09.12.).
 - **v0.58.0 – Dein Flughafen als Bild:** Bild mit festen Plätzen und Umrissen im Flughafen-Panel, Stufe als Punkte (Art 02.12.); QA 02.12. Zielkarte geprüft und geschlossen.
 - **v0.57.0 – Eine ruhige Europakarte:** weiche Küsten, Startansicht mit Nordsee und Ärmelkanal (Art 09.12.).
 - **v0.56.0 – Ist die rote Kasse gefährlich?** Kauf/Leasing sagt, ob das Netz die Fixkosten deckt oder morgen Geld fehlt; nie Empfehlung und Warnung zugleich (QA-Spaß 09.12.).

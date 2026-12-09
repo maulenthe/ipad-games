@@ -42,20 +42,39 @@ function roundedRect(ctx, x, y, w, h, r) {
   ctx.roundRect(x, y, w, h, r);
 }
 
-/** A part the player has not built yet: its dashed outline and, if it fits, its name. */
-function planned(ctx, x, y, w, h, r, label) {
+/**
+ * A part the player has not built yet: its dashed outline, its name and what it still needs.
+ * The place that comes next is tinted blue, so the free places read like a progress bar.
+ */
+function planned(ctx, x, y, w, h, r, label, note, next) {
   ctx.save();
-  ctx.setLineDash(THEME.line.plannedDash);
-  ctx.lineWidth = 1.5;
-  ctx.strokeStyle = K.preview;
   roundedRect(ctx, x, y, w, h, r);
+  if (next) {
+    ctx.fillStyle = K.hintBg;
+    ctx.fill();
+  }
+  ctx.setLineDash(THEME.line.plannedDash);
+  ctx.lineWidth = next ? 2 : 1.5;
+  ctx.strokeStyle = next ? K.accent : K.preview;
   ctx.stroke();
-  if (label) {
-    ctx.fillStyle = K.inkSoft;
-    ctx.font = '600 14px ' + THEME.font;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(label, x + w / 2, y + h / 2);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const cx = x + w / 2;
+  const cy = y + h / 2;
+  const soft = next ? K.accent : K.inkSoft;
+  if (h < 20) { // a runway strip: one line
+    ctx.fillStyle = soft;
+    ctx.font = '600 10px ' + THEME.font;
+    if (label) ctx.fillText([label, note].filter(Boolean).join(' · '), cx, cy + 0.5, w - 4);
+  } else {
+    ctx.fillStyle = note ? K.ink : soft;
+    ctx.font = '700 12px ' + THEME.font;
+    ctx.fillText(label, cx, note ? cy - 8 : cy, w - 4);
+    if (note) {
+      ctx.fillStyle = soft;
+      ctx.font = '600 11px ' + THEME.font;
+      ctx.fillText(note, cx, cy + 8, w - 4);
+    }
   }
   ctx.restore();
 }
@@ -78,6 +97,7 @@ function block(ctx, x, y, w, h, fill) {
 export const AIRPORT_SCENE = { width: 320, height: 184 };
 export function drawAirportScene(ctx, scene, art = {}, fade = { part: null, alpha: 1 }) {
   const alphaOf = (part) => fade.part === part ? fade.alpha : 1;
+  const notes = scene.notes ?? {};
   ctx.save();
   // Plate: grass rim, concrete, one yellow taxiway that joins the terminal to the runways.
   roundedRect(ctx, 6, 6, 308, 172, 24);
@@ -120,7 +140,7 @@ export function drawAirportScene(ctx, scene, art = {}, fade = { part: null, alph
     ctx.lineTo(228, 19);
     ctx.lineTo(214, 23);
     ctx.fill();
-  } else planned(ctx, 194, 28, 40, 64, 4, 'Hub');
+  } else planned(ctx, 182, 28, 52, 64, 4, 'Hub', notes.hub, scene.next === 'hub');
 
   // City advertising: a billboard with rising bars.
   ctx.globalAlpha = alphaOf('marketing');
@@ -131,12 +151,13 @@ export function drawAirportScene(ctx, scene, art = {}, fade = { part: null, alph
     block(ctx, 242, 44, 58, 30, K.white);
     ctx.fillStyle = K.accent;
     for (let i = 0; i < 3; i++) ctx.fillRect(257 + i * 11, 66 - (i + 1) * 6, 7, (i + 1) * 6);
-  } else planned(ctx, 242, 44, 58, 48, 4, 'Werbung');
+  } else planned(ctx, 240, 44, 60, 48, 4, 'Werbung', notes.marketing, scene.next === 'marketing');
 
   // Runways: one strip per level, the free places as outlines.
   for (let i = 0; i < scene.runwayMax; i++) {
     const y = 122 + i * 16;
-    if (i >= scene.runway) { planned(ctx, 34, y, 252, 11, 3); continue; }
+    if (i > scene.runway) { planned(ctx, 34, y, 252, 11, 3); continue; }
+    if (i === scene.runway) { planned(ctx, 34, y, 252, 11, 3, 'Startbahn', notes.runway, scene.next === 'runway'); continue; }
     ctx.globalAlpha = i === scene.runway - 1 ? alphaOf('runway') : 1;
     roundedRect(ctx, 34, y, 252, 11, 3);
     ctx.fillStyle = K.ink;

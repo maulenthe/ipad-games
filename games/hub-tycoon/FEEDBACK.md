@@ -10,7 +10,6 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 ## Offen
 
 
-- [ ] [NORMAL] (QA-Spaß, 2026-12-09) **Dein Flughafen als Bild (v0.58.0): Note 6/10, Verständlichkeit 7/10.** Kurz angespielt (1180 × 820, Touch): Start BER–PAR, Tag 2, Berlin → „Ausbau und Hub“. Keine Konsolenfehler. **Was trägt:** Das Bild ist ruhig, Terminal und gestrichelte Plätze („Hub“, „Werbung“, freie Startbahnen) zeigen auf einen Blick, was noch geht. **Was nicht trägt:** Am Anfang ist alles gestrichelt und gesperrt („Kommt bei 1.000 Passagieren“, „Hub: 12.000“) – das Bild zeigt Ziele, aber im Bild steht nicht, wann sie kommen. „Werbung“ füllt seinen Kasten bis zum Rand. **Idee:** In jeden gestrichelten Platz die Schwelle schreiben („Hub · ab 12.000“) und den nächsten Platz leicht hervorheben, dann wird das Bild zum Fortschrittsbalken.
 
 > **Feature-Entscheidungen des Gesellschafters (07.12., 23:15) – gelten vor „Hub Tycoon 2.1“.** Volle Liste mit Kommentaren: `ENTSCHEIDUNGEN.md`. In der Nacht 07./08.12. baut eine interaktive Claude-Session (CEO, Auftrag von Mauritz) die Pakete A–C direkt auf `main`. Codex: danach `git pull`, dann weiter.
 
@@ -77,6 +76,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 
 ## Übernommen
+
+- [x] [NORMAL] (QA-Spaß, 2026-12-09) **Dein Flughafen als Bild (v0.58.0): Note 6/10, Verständlichkeit 7/10.** Kurz angespielt (1180 × 820, Touch): Start BER–PAR, Tag 2, Berlin → „Ausbau und Hub“. Keine Konsolenfehler. **Was trägt:** Das Bild ist ruhig, Terminal und gestrichelte Plätze („Hub“, „Werbung“, freie Startbahnen) zeigen auf einen Blick, was noch geht. **Was nicht trägt:** Am Anfang ist alles gestrichelt und gesperrt („Kommt bei 1.000 Passagieren“, „Hub: 12.000“) – das Bild zeigt Ziele, aber im Bild steht nicht, wann sie kommen. „Werbung“ füllt seinen Kasten bis zum Rand. **Idee:** In jeden gestrichelten Platz die Schwelle schreiben („Hub · ab 12.000“) und den nächsten Platz leicht hervorheben, dann wird das Bild zum Fortschrittsbalken. → erledigt in v0.59.0 (Schwelle oder Preis in jedem freien Platz, nächster Platz blau).
 
 - [x] [NORMAL] (QA, 2026-12-02) Alpenkreuz v0.34.1, 1180 × 820, nach dem Start und nach dem Neuladen: Die Zielkarte oben in der Mitte (ca. 310 × 180 px) verdeckt Berlin, meinen Startort. Alle drei Routen enden unter der Karte. Ich sehe weder die Stadt noch ihre Wartenden. Erwartung: Mein Hub ist immer sichtbar. Vorschlag: Die Startkamera lässt oben Platz für die Zielkarte (wie beim Bau-Panel). Oder die Zielkarte klappt nach dem Start auf eine Zeile zusammen (Name, Passagiere, Sterne) und öffnet sich beim Tippen. → überholt, geprüft in v0.58.0: Die Zielkarte ist seit v0.41 eine schmale Zeile (Name, Tage, Passagiere, Sterne). Berlin und alle Startstädte stehen beim Start frei (Alpenkreuz, 1180 × 820).
 

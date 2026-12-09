@@ -3,15 +3,48 @@ import { CONFIG } from './config.js';
 import { AIRPORT_SCENE, drawAirportScene } from './drawing.js';
 import { loadSprite, spriteReady, terminalSpriteName } from './sprites.js';
 import { CITY } from './sim/geo.js';
+import { upgradePrice } from './sim/airport.js';
+import { featureRestriction, featureThreshold } from './sim/progress.js';
+import { int, money } from './sim/format.js';
 
 const PARTS = ['terminal', 'runway', 'marketing', 'hub'];
 const shown = new Map(); // city -> scene last drawn, to fade in only what was just built
 
-/** What the picture shows for one city: built levels, free runway places and the hub. */
+/**
+ * What stands between the player and one free place: a short note for the picture and a rank
+ * (0 = buy now, 1 = open but short of money or routes, 2+ = passengers still missing, Infinity = later chapter).
+ */
+function gap(state, feature, price, missing) {
+  if (featureRestriction(state, feature) && featureThreshold(state, feature) === null) return { note: 'später', rank: Infinity };
+  const threshold = featureThreshold(state, feature);
+  if (threshold !== null) return { note: 'ab ' + int(threshold), rank: 2 + threshold / 1e9 };
+  if (missing) return { note: missing, rank: 1 };
+  return { note: money(price), rank: state.cash >= price ? 0 : 1 };
+}
+
+/**
+ * What the picture shows for one city: built levels, free places, what each free place still needs
+ * (`notes`) and the place that comes next (`next`), so the picture reads like a progress bar.
+ */
 export function airportScene(state, id) {
-  const { terminal, runway, marketing } = state.airports[id].upgrades;
+  const upgrades = state.airports[id].upgrades;
+  const { terminal, runway, marketing } = upgrades;
   const option = CONFIG.airports.upgrades.runway;
-  return { terminal, runway, marketing, runwayMax: option.maxLevel ?? CITY[id].size, hub: state.hubs.includes(id) };
+  const scene = { terminal, runway, marketing, runwayMax: option.maxLevel ?? CITY[id].size, hub: state.hubs.includes(id) };
+  const free = {};
+  if (runway < scene.runwayMax) free.runway = gap(state, 'airports', upgradePrice(id, upgrades, 'runway'));
+  if (!marketing) free.marketing = gap(state, 'airports', upgradePrice(id, upgrades, 'marketing'));
+  if (!scene.hub) {
+    const N = CONFIG.network;
+    const routes = state.routes.filter(r => r.a === id || r.b === id).length;
+    const missing = routes < N.hubMinRoutes ? `noch ${N.hubMinRoutes - routes} ${N.hubMinRoutes - routes === 1 ? 'Route' : 'Routen'}`
+      : terminal < CONFIG.airports.hubTerminalLevel ? `Terminal ${CONFIG.airports.hubTerminalLevel}` : null;
+    free.hub = gap(state, 'hubs', N.hubCost, missing);
+  }
+  scene.notes = Object.fromEntries(Object.entries(free).map(([part, g]) => [part, g.note]));
+  const best = Math.min(...Object.values(free).map(g => g.rank));
+  scene.next = Object.keys(free).find(part => free[part].rank === best && best < Infinity) ?? null;
+  return scene;
 }
 
 /** The part whose level rose since the last picture, or null. */
