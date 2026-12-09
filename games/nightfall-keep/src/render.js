@@ -14,6 +14,7 @@ import { terrainOf } from './sim/terrain.js';
 import { walkersAround } from './sim/detour.js';
 import { paintLandscape, drawVillageGround, drawVillageAir, drawWallLine, drawFootprint } from './landscape.js';
 import { drawVillageProps, drawDamage } from './village-props.js';
+import { drillSpots, drillOffset, drawCarts } from './village-life.js';
 
 const A = THEME.accent;
 const TAU = Math.PI * 2;
@@ -45,6 +46,7 @@ export function createRenderer(canvas) {
 
   // Render-only memory (not game state): build animations, morning coins.
   const builtAt = new Map(); // slot id -> { type, t0 }
+  const shown = new Map(); // troop id -> drawn position; troops walk between yard and post instead of jumping
   const coins = []; // { x, y, t0 }
   let lastPhase = null;
   let primed = false;
@@ -551,34 +553,54 @@ export function createRenderer(canvas) {
     ctx.beginPath(); ctx.roundRect(x - 21, y - 16, 42, 9, 4); ctx.fill();
   }
 
-  function drawTroopFallback(t) {
+  function drawTroopFallback(t, x, y) {
     ctx.fillStyle = t.hit > 0 ? A.flash : A.troop;
-    ctx.beginPath(); ctx.arc(t.x, t.y, 10, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, 10, 0, TAU); ctx.fill();
     ctx.strokeStyle = alpha(A.troopOutline, 0.8 * blend);
     ctx.lineWidth = 2.5; ctx.stroke();
     ctx.fillStyle = P.stone;
-    ctx.beginPath(); ctx.arc(t.x, t.y - 7, 5, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y - 7, 5, 0, TAU); ctx.fill();
     ctx.fillStyle = A.gold;
-    ctx.beginPath(); ctx.roundRect(t.x + 3, t.y - 3, 6, 9, 2); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(x + 3, y - 3, 6, 9, 2); ctx.fill();
   }
 
-  function drawTroops(state) {
+  /** Where a troop is drawn: on its yard by day (NK-080), at its sim position at night; it walks between both. */
+  function troopPlace(t, spots, now, dt) {
+    const spot = spots?.get(t.id);
+    let tx = t.x; let ty = t.y;
+    if (spot) { const [dx, dy] = drillOffset(t.id, now); tx = spot[0] + dx; ty = spot[1] + dy; }
+    let p = shown.get(t.id);
+    if (!p) { p = { x: tx, y: ty }; shown.set(t.id, p); }
+    const d = Math.hypot(tx - p.x, ty - p.y);
+    const reach = THEME.life.walk * dt;
+    if (d <= reach || d > THEME.life.snap) { p.x = tx; p.y = ty; } else { p.x += (tx - p.x) / d * reach; p.y += (ty - p.y) / d * reach; }
+    return p;
+  }
+
+  function drawTroops(state, terrain, now, dt) {
     const size = THEME.troopSpriteSize;
+    const spots = state.phase === 'day' ? drillSpots(state, terrain) : null;
     for (const t of state.troops) {
+      const { x, y } = troopPlace(t, spots, now, dt);
       ctx.globalAlpha = t.retreat ? 0.55 : 1;
-      shadow(t.x + 2, t.y + 8, 10, 4);
+      shadow(x + 2, y + 8, 10, 4);
       const path = state.slots[t.home]?.building?.path;
       const sprite = loadSprite(troopSpriteName(path));
-      const drawn = drawSprite(ctx, sprite, t.x, t.y + 8 - size / 2, size);
-      if (!drawn) drawTroopFallback(t);
-      if (drawn && t.hit > 0) strikeLines(ctx, t.x, t.y - 8, t.hit, CONFIG.fx.hitFlash, A.flash);
+      const drawn = drawSprite(ctx, sprite, x, y + 8 - size / 2, size);
+      if (!drawn) drawTroopFallback(t, x, y);
+      if (drawn && t.hit > 0) strikeLines(ctx, x, y - 8, t.hit, CONFIG.fx.hitFlash, A.flash);
       if (t.guard) {
         ctx.strokeStyle = A.gold;
         ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.ellipse(t.x, t.y + 8, 14, 5, 0, 0, TAU); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(x, y + 8, 14, 5, 0, 0, TAU); ctx.stroke();
       }
       ctx.globalAlpha = 1;
-      hpBar(t.x, t.y - size + 2, 18, t.hp / t.maxHp);
+      if (t.hp < t.maxHp) hpBar(x, y - size + 2, 18, t.hp / t.maxHp);
+    }
+    // Forget fallen troops.
+    if (shown.size > state.troops.length + 8) {
+      const alive = new Set(state.troops.map((t) => t.id));
+      for (const id of shown.keys()) if (!alive.has(id)) shown.delete(id);
     }
   }
 
@@ -873,6 +895,7 @@ export function createRenderer(canvas) {
     const terrain = terrainOf(state);
     drawVillageGround(ctx, state, terrain, now, blend, glow);
     drawVillageProps(ctx, state, terrain, now, blend, glow);
+    drawCarts(ctx, state, now, blend);
     drawPreviewPaths(state);
     drawAttackCamps(state, now);
     const sel = view.selectedSlot != null ? state.slots[view.selectedSlot] : null;
@@ -924,7 +947,7 @@ export function createRenderer(canvas) {
     drawRally(state, view.rally, sel, z);
     drawCastle(state, now);
     drawDamage(ctx, state, now, blend, -CONFIG.map.castle.radius * THEME.keep.size[castleProjectLevel(state)] * 0.3);
-    drawTroops(state);
+    drawTroops(state, terrain, now, dt);
     drawEnemies(state, blend);
     drawProjectiles(state, blend);
     drawStrikes(state, z);
@@ -941,6 +964,7 @@ export function createRenderer(canvas) {
   function reset() {
     primed = false;
     builtAt.clear();
+    shown.clear();
     coins.length = 0;
     lastPhase = null;
     statKey = '';

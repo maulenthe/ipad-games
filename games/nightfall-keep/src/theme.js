@@ -172,6 +172,10 @@ export const THEME = {
   attackCamp: { size: 112, setback: 48, roadside: 68, glow: 0.58 },
   attackEdge: { sidePadding: 104, bottomPadding: 98, margin: 14, stack: 34 },
   troopSpriteSize: 36,
+  // NK-080 village life: troops drill on their yard by day and walk (not jump) between yard and post;
+  // farms send a cart of food to the nearest barracks along the lanes.
+  life: { walk: 260, snap: 900, row: 4, spacing: 18, rowGap: 12, drill: 3.2, lunge: 2.5,
+    cartSpeed: 18, carts: 4, cartSteps: 10, doorClear: 30, keepClear: 16, ringFlat: 0.8 },
   // Approved enemy sprites. Sizes account for the transparent margins of each asset.
   enemySpriteSize: {
     raider: 45, wolf: 40, ram: 58, king: 112, shieldbearer: 64, ogre: 72, bat: 50, shaman: 50, hydra: 105, darkness: 112,

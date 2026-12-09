@@ -371,7 +371,7 @@ export function villageLanes(state) {
     const p = n.parent; const dx = n.x - p.x; const dy = n.y - p.y; const len = Math.hypot(dx, dy) || 1;
     const bend = (rnd(n.id, 4) - 0.5) * 0.35 * len;
     return { ax: p.x, ay: p.y, bx: n.x, by: n.y, cx: (p.x + n.x) / 2 - dy / len * bend, cy: (p.y + n.y) / 2 + dx / len * bend,
-      width: Math.min(16, 5 + 2.4 * Math.sqrt(n.load)), len, seed: n.id, load: n.load };
+      width: Math.min(16, 5 + 2.4 * Math.sqrt(n.load)), len, seed: n.id, parent: p.id, load: n.load };
   });
   return lanes;
 }
@@ -397,7 +397,7 @@ function linkStones(state) {
   return stones;
 }
 
-function lanePoint(l, k) {
+export function lanePoint(l, k) {
   const u = 1 - k;
   return [u * u * l.ax + 2 * u * k * l.cx + k * k * l.bx, u * u * l.ay + 2 * u * k * l.cy + k * k * l.by];
 }

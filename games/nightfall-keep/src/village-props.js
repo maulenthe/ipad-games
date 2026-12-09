@@ -80,7 +80,7 @@ function layout(state, T) {
     } else if (b.type === 'barracks') {
       const [yx, yy] = at(40, 0);
       if (free(state, T, yx, yy, 14, s)) {
-        out.push({ kind: 'yard', x: yx, y: yy, a: Math.atan2(uy, ux) });
+        out.push({ kind: 'yard', x: yx, y: yy, a: Math.atan2(uy, ux), slot: s.id });
         out.push({ kind: 'dummy', x: yx + vx * 9, y: yy + vy * 9 - 2, a: 0 });
         out.push({ kind: 'rack', x: yx - vx * 11, y: yy - vy * 11, a: 0 });
       }

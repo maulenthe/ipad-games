@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.63.0 · 2026-12-09 · Truppen leben im Dorf
+
+- Am Tag üben deine Truppen auf dem Übungsplatz neben ihrer Kaserne: Sie stehen in Reihen und stoßen mit dem Speer nach vorn.
+- Bei Nacht gehen sie zu Fuß an ihren Posten oder Sammelpunkt, am Morgen zurück auf den Übungsplatz. Sie springen nicht mehr.
+- Jeder Hof schickt einen Karren mit Kornsäcken über die Wege zur nächsten Kaserne und fährt leer zurück. So siehst du, dass Höfe deine Truppen versorgen.
+- Der LP-Balken über einer Truppe erscheint nur, wenn sie verletzt ist. Das Bild bleibt ruhiger.
+
 ## v0.62.0 · 2026-12-09 · Spuren der Nacht
 
 - Nachts siehst du auf einen Blick, welches Gebäude in Not ist: Unter zwei Dritteln seiner LP steigt grauer Rauch auf, unter einem Drittel brennt das Dach.
