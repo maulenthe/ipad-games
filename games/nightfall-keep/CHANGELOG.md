@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.69.0 · 2026-12-09 · Die Ringmauer: vom Dorf zur Festung
+
+- Ziehe eine Mauer auch ohne Straße: Sie wird zur **Ringmauer**. Zug um Zug legst du so einen Ring um dein Dorf. Wölfe und Plünderer finden dann keinen Weg mehr außen herum und müssen die Mauer an der Straße brechen.
+- Die Vorschau sagt vorher, was die Ringmauer bewirkt: „Kein Weg mehr um die Mauer“ oder „Der Weg führt jetzt am anderen Ende herum“.
+- Mauerenden rasten an andere Mauerenden an. Der Ring hat keine Lücke.
+- Gegner greifen die Ringmauer nicht an. Sie wächst mit: Baust du eine Mauer an der Straße zur Steinmauer oder Wehrmauer aus, zeigt der ganze Ring Stein, Zinnen und Ecktürme.
+- Palisaden stehen jetzt in jeder Richtung als spitze Pfähle da. Auch Mauern von Nord nach Süd sehen aus wie ein Zaun und nicht mehr wie ein Brett.
+- Kreuzt eine neue Mauer eine Straße, an der schon eine Mauer steht, sagt das Spiel klar, was zu tun ist.
+
 ## v0.68.0 · 2026-12-09 · Der Ort zählt – schon im Bau-Menü
 
 - Jede Baukarte nennt ihren Ort: „▲ Hügel: +45 Reichweite“ bei Bogen- und Magierturm, „❀ Offene Wiese: +1 Nahrung“ beim Hof, „nur am Waldrand“ beim Holzfäller, „nur an den Felsen“ beim Steinmetz.

@@ -13,6 +13,12 @@ import { finishBattle } from './state.js';
 import { buildingNight } from './campaign.js';
 
 const fail = (reason) => ({ ok: false, reason });
+// An emptied site keeps its id so saves and running reports stay valid; reuse it.
+const freeId = (state) => state.slots.find(s => !s.building)?.id ?? state.slots.length;
+function newBuilding(state, type) {
+  const hp = maxHpOf(state, type);
+  return { type, level: 1, path: null, hp, maxHp: hp, cd: 0, hit: 0, ruined: false };
+}
 /** Kronland opens buildings night by night; null when this one is open. */
 function closedReason(state, type) {
   const night = buildingNight(state, type);
@@ -57,11 +63,19 @@ export function applyAction(state, action) {
       const plan = planWallLine(state, action.start, action.end);
       if (plan.reason) return fail(plan.reason);
       const ids = [];
-      state.gold += plan.sites.length * buildCostOf(state, 'palisade'); // each part is paid below; the line costs plan.cost
-      for (const site of plan.sites) {
-        const result = applyAction(state, { type: 'place', building: 'palisade', x: site.x, y: site.y });
-        if (!result.ok) return result;
-        ids.push(result.slot);
+      if (plan.ring) {
+        // A ring wall stands off the roads: no road site, so it is put down here and not by 'place'.
+        const id = freeId(state);
+        state.slots[id] = { ...plan.sites[0], id, building: newBuilding(state, 'palisade') };
+        state.stats.built += 1;
+        ids.push(id);
+      } else {
+        state.gold += plan.sites.length * buildCostOf(state, 'palisade'); // each part is paid below; the line costs plan.cost
+        for (const site of plan.sites) {
+          const result = applyAction(state, { type: 'place', building: 'palisade', x: site.x, y: site.y });
+          if (!result.ok) return result;
+          ids.push(result.slot);
+        }
       }
       for (const id of ids) state.slots[id].wallLine = { start: plan.start, end: plan.end, parts: ids };
       state.gold -= plan.cost;
@@ -77,10 +91,8 @@ export function applyAction(state, action) {
       const cost = buildCostOf(state, type);
       if (state.gold < cost) return fail('Nicht genug Gold');
       state.gold -= cost;
-      const hp = maxHpOf(state, type);
-      // An emptied site keeps its id so saves and running reports stay valid; reuse it.
-      const id = state.slots.find(s => !s.building)?.id ?? state.slots.length;
-      const slot = { ...site, id, building: { type, level: 1, path: null, hp, maxHp: hp, cd: 0, hit: 0, ruined: false } };
+      const id = freeId(state);
+      const slot = { ...site, id, building: newBuilding(state, type) };
       state.slots[id] = slot;
       state.stats.built += 1;
       if (type === 'barracks') onBarracksBuilt(state, slot);

@@ -202,6 +202,8 @@ export const THEME = {
   font: '-apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Text", system-ui, sans-serif',
   radius: { panel: 18, button: 14 },
   upgrade: { scale: [1, 1, 1.12, 1.24] },
+  // Wooden wall line: upright pointed stakes (world px), drawn back to front.
+  wall: { gap: 5.5, width: 7, height: 18, jitter: 4, tip: 6, lean: 1.2, zigzag: 3.5, rails: [0.3, 0.68] },
   dayNightSeconds: 2, // soft palette blend between day and night
 };
 

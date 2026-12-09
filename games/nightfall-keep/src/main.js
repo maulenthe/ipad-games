@@ -354,6 +354,7 @@ attachInput(canvas, {
     placement.wallLine = line.reason ? null : line;
     placement.preview = line.sites?.[0] ?? null;
     placement.detours = line.detours ?? null;
+    placement.closes = line.closes ?? [];
     placement.links = [];
     ui.openPlacement(state, placement);
   },
@@ -363,6 +364,7 @@ attachInput(canvas, {
     placement.wallLine = line.reason ? null : line;
     placement.preview = line.sites?.[0] ?? null;
     placement.detours = line.detours ?? null;
+    placement.closes = line.closes ?? [];
     placement.links = [];
     delete placement.lineStart;
     if (line.reason) ui.showToast(line.reason);

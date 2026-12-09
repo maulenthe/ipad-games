@@ -11,7 +11,7 @@ import { compassOf, pointOnPath } from '../src/sim/map.js';
 import { missingPartner, pairDots, pairSpots, placementLinks, synergyBonus } from '../src/sim/synergies.js';
 import { councilForecast } from '../src/sim/council-forecast.js';
 import { endlessPressure, planNight, waveDef, waveTotal } from '../src/sim/waves.js';
-import { buildingEffect, intersection, planWallLine } from '../src/sim/wall-line.js';
+import { buildingEffect, intersection, isRingWall, planWallLine } from '../src/sim/wall-line.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
 import { random, randInt, pick } from '../src/engine/rng.js';
 import { troopCap, troopsMorning } from '../src/sim/troops.js';
@@ -217,6 +217,46 @@ test('raiders walk around a short wall, a long wall makes them break it, and a w
   assert.ok(planWallLine(village(), { x: 200, y: -40 }, { x: 200, y: 40 }).cost < plan.cost);
 });
 
+test('a ring wall: a wall without a road closes the way around, joins the wall end, is never attacked and grows with the road walls', () => {
+  const state = village();
+  assert.ok(applyAction(state, { type: 'buildWallLine', start: { x: 200, y: -120 }, end: { x: 200, y: 120 } }).ok);
+  const wall = () => state.paths[0].walls[0];
+  const open = wall().detour;
+  assert.ok(open.extra <= CONFIG.enemies.wolf.detour, 'wolves run around the road wall');
+  // North: the end snaps onto the wall end; the wolves now take the other end.
+  const north = planWallLine(state, { x: 210, y: -112 }, { x: 90, y: -210 });
+  assert.equal(north.ring, true);
+  assert.deepEqual(north.start, { x: 200, y: -120 });
+  assert.equal(north.closes.length, 1);
+  assert.ok(north.closes[0].detour, 'still a way around the south end');
+  const gold = state.gold;
+  const { slots: [ringId] } = applyAction(state, { type: 'buildWallLine', start: north.start, end: north.end });
+  assert.equal(state.gold, gold - north.cost);
+  assert.equal(isRingWall(state.slots[ringId]), true);
+  assert.equal(state.paths.some(p => p.walls.some(w => w.slot === ringId)), false, 'a ring wall is on no road');
+  // South: the ring is closed, the preview says so before building.
+  const south = planWallLine(state, { x: 200, y: 120 }, { x: 90, y: 210 });
+  assert.equal(south.closes[0].detour, null);
+  assert.ok(applyAction(state, { type: 'buildWallLine', start: south.start, end: south.end }).ok);
+  assert.equal(wall().detour, null);
+  // A ring wall does not grow on its own; demolish and saves work as for every wall.
+  assert.match(applyAction(state, { type: 'upgrade', slot: ringId, path: 'stone' }).reason, /Ringmauer/);
+  assert.deepEqual(deserialize(serialize(state)), state);
+  assert.match(planWallLine(state, { x: 215, y: -60 }, { x: 215, y: 60 }).reason, /Ende der anderen Mauer/);
+  // At night the wolf must break the road wall; nobody touches the ring.
+  const path = fight(state);
+  const wolf = enemy(state, path, wall().d - 60, 1000, 'wolf');
+  run(state, 8);
+  assert.ok(Math.abs(wolf.d - (wall().d - CONFIG.enemies.wolf.reach)) < 1, 'the wolf stops at the road wall');
+  assert.equal(state.slots[ringId].building.hp, state.slots[ringId].building.maxHp);
+  assert.equal(planWallLine(state, { x: -150, y: -200 }, { x: -50, y: -220 }).reason, 'Baue am Tag.');
+  // Where a ring wall cannot stand: over a road wall, on a house, far outside.
+  const other = village();
+  const house = place(other, 'house', { x: -150, y: -150 });
+  assert.equal(planWallLine(other, { x: house.x - 60, y: house.y }, { x: house.x + 60, y: house.y }).reason, 'Ein Gebäude steht im Weg.');
+  assert.equal(planWallLine(other, { x: -60, y: -2000 }, { x: -60, y: -1900 }).reason, 'Baue näher am Dorf.');
+});
+
 test('an archer tower shoots raiders in range; a shield dampens arrows; a hill adds range', () => {
   const state = village();
   const tower = place(state, 'archer', { x: 200, y: 60 });
@@ -372,7 +412,7 @@ test('a wall line: the preview is free, the line builds a palisade on every cros
   const plan = planWallLine(state, line.start, line.end);
   assert.equal(plan.sites.length, 1);
   assert.equal(serialize(state), before);
-  for (const bad of [{ start: { x: 0, y: 0 }, end: { x: 2, y: 2 } }, { start: { x: -60, y: -200 }, end: { x: -60, y: -100 } },
+  for (const bad of [{ start: { x: 0, y: 0 }, end: { x: 2, y: 2 } }, { start: { x: -60, y: -2000 }, end: { x: -60, y: -1900 } },
     { start: { x: -40, y: -60 }, end: { x: -40, y: 60 } }]) {
     assert.equal(applyAction(state, { type: 'buildWallLine', ...bad }).ok, false);
   }

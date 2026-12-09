@@ -18,11 +18,14 @@ export function intersection(a, b, c, d) {
 }
 
 const NO_ROAD = 'Die Mauer muss eine freie Straße in deinem Dorf kreuzen.';
+const SPACING = 'Halte Abstand zu anderen Gebäuden.';
+const ROAD_TAKEN = 'Hier steht schon etwas an der Straße. Ziehe die Mauer bis an das Ende der anderen Mauer.';
 
 /** Read-only preview, including all validated road intersections and their total cost. */
 export function planWallLine(state, start, end) {
   const limits = CONFIG.placement.wallLine;
   if (!start || !end || ![start.x, start.y, end.x, end.y].every(Number.isFinite)) return { reason: 'Ziehe eine Mauer über eine Straße.' };
+  start = snapToWallEnd(state, start); end = snapToWallEnd(state, end);
   const length = Math.hypot(end.x - start.x, end.y - start.y);
   if (length < limits.minLength || length > limits.maxLength) return { reason: 'Ziehe eine kürzere oder längere Mauer.' };
   const dx = end.x - start.x, dy = end.y - start.y;
@@ -32,23 +35,62 @@ export function planWallLine(state, start, end) {
   }
   const sites = [];
   const virtual = { ...state, slots: [...state.slots] };
+  let crossed = false, blocked = null;
   for (const { pts } of state.paths) {
     let point = null;
     for (let i = 1; i < pts.length && !point; i++) point = intersection(start, end, pts[i - 1], pts[i]);
     if (!point) continue;
-    const { site } = inspectSite(virtual, 'palisade', point.x, point.y);
-    if (!site) continue;
+    crossed = true;
+    const { site, reason } = inspectSite(virtual, 'palisade', point.x, point.y);
+    if (!site) { blocked = reason; continue; }
     sites.push(site);
     virtual.slots.push({ ...site, id: -sites.length, building: { type: 'palisade' } });
   }
-  if (!sites.length) return { reason: NO_ROAD };
+  // Over a road that already has a wall: join its end instead (the plan says why).
+  if (crossed && !sites.length) return { reason: blocked === SPACING ? ROAD_TAKEN : blocked ?? NO_ROAD, roadBlocked: true };
+  // Without a road the line is a ring wall: it only closes the ways around the walls on the roads.
+  const ring = !sites.length;
+  if (ring) {
+    const reason = ringReason(state, start, end);
+    if (reason) return { reason };
+    sites.push({ x: (start.x + end.x) / 2, y: (start.y + end.y) / 2, kind: 'wall', pathId: null, d: null, ux: dy / length, uy: -dx / length });
+  }
   // A drawn wall costs by its length, at least one palisade.
   const each = buildCostOf(state, 'palisade');
   const cost = Math.max(each, Math.ceil(each * length / limits.lengthPerPalisade));
   if (state.slots.filter(slot => slot.building).length + sites.length > CONFIG.placement.maxBuildings) return { reason: 'Dein Dorf hat die Baugrenze erreicht.' };
   if (state.gold < cost) return { reason: 'Nicht genug Gold für diesen Mauerzug.' };
+  if (ring) return { start, end, sites, cost, ring, detours: [], closes: ringEffect(state, sites[0], { start, end }) };
   return { start, end, sites, cost, detours: wallEffect(state, sites, { start, end }) };
 }
+
+/** A wall end close to the end of a drawn wall joins it, so a ring closes without a gap. */
+function snapToWallEnd(state, p) {
+  let best = p, reach = CONFIG.placement.wallLine.snap;
+  for (const slot of state.slots) {
+    if (!slot.building || !slot.wallLine) continue;
+    for (const q of [slot.wallLine.start, slot.wallLine.end]) {
+      const d = Math.hypot(q.x - p.x, q.y - p.y);
+      if (d < reach) { reach = d; best = { x: q.x, y: q.y }; }
+    }
+  }
+  return best;
+}
+
+/** Why a ring wall cannot stand here, or null. */
+function ringReason(state, start, end) {
+  if (state.phase !== 'day') return 'Baue am Tag.';
+  const radius = terrainOf(state).buildRadius;
+  if (Math.hypot(start.x, start.y) > radius || Math.hypot(end.x, end.y) > radius) return 'Baue näher am Dorf.';
+  const block = CONFIG.walls.buildingBlock;
+  if (state.slots.some(s => s.building && s.kind !== 'wall' && distToSegment(start.x, start.y, end.x, end.y, s.x, s.y) < block)) {
+    return 'Ein Gebäude steht im Weg.';
+  }
+  return null;
+}
+
+/** True for a ring wall: a drawn wall without a road. Enemies never attack it. */
+export const isRingWall = (slot) => slot?.kind === 'wall' && slot.pathId == null;
 
 /** A ready wall line across one road where it meets the village (the lesson's ghost wall).
  * Tries the front first, then a little further out and in; returns the first valid plan, else the most telling reason (gold before road). */
@@ -61,7 +103,7 @@ export function suggestWallLine(state, pathId) {
     const plan = planWallLine(state, { x: p.x - p.uy * suggestHalf, y: p.y + p.ux * suggestHalf },
       { x: p.x + p.uy * suggestHalf, y: p.y - p.ux * suggestHalf });
     if (!plan.reason) return plan;
-    if (!best || best.reason === NO_ROAD) best = plan;
+    if (!best || best.roadBlocked) best = plan;
   }
   return best;
 }
@@ -98,8 +140,21 @@ export function buildingEffect(state, type, site) {
       }
     }
   }
+  return regrow(state, touched, { ...site, building: { type } });
+}
+
+/** What a ring wall does to the ways around today's walls (same shape as buildingEffect). */
+export function ringEffect(state, site, line) {
+  const touched = state.paths.flatMap(path => path.walls.filter(wall => wall.detour)
+    .map(wall => ({ pathId: path.id, slot: wall.slot, before: wall.detour })));
+  const id = state.slots.length;
+  return regrow(state, touched, { ...site, building: { type: 'palisade' }, wallLine: { ...line, parts: [id] } });
+}
+
+/** The touched ways again with one more slot in the village. */
+function regrow(state, touched, extra) {
   if (!touched.length) return [];
-  const slots = [...state.slots, { ...site, id: state.slots.length, building: { type } }];
+  const slots = [...state.slots, { ...extra, id: state.slots.length }];
   const paths = buildPaths(terrainOf(state), slots, touched.map(t => t.slot));
   return touched.map(({ pathId, slot, before }) =>
     ({ pathId, before, detour: paths[pathId].walls.find(w => w.slot === slot).detour }));
@@ -114,6 +169,7 @@ export function lineMates(state, slot) {
 
 /** Why a wall line cannot grow now, or null: every part must stand. */
 export function lineReason(state, slot) {
+  if (isRingWall(slot)) return 'Die Ringmauer wächst mit deinen Mauern an den Straßen.';
   return (slot.wallLine?.parts ?? []).some(id => state.slots[id]?.building?.ruined)
     ? 'Baue zuerst die Ruinen in diesem Mauerzug wieder auf.' : null;
 }

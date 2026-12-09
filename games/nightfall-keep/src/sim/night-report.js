@@ -84,7 +84,7 @@ function finishNightReport(state, incomeSources) {
     castleDamage: Math.ceil(state.castle.maxHp - state.castle.hp),
     castleHp: state.castle.hp,
     castleMaxHp: state.castle.maxHp,
-    wallsHeld: state.slots.filter((slot) => slot.kind === 'wall' && isRoadBarrier(slot.building)).length,
+    wallsHeld: state.slots.filter((slot) => slot.kind === 'wall' && slot.pathId != null && isRoadBarrier(slot.building)).length,
     wallsLost: log.breaches.length,
     walkedAround: log.detours ?? 0,
     trapsPrepared: log.trapsPrepared, trapTriggers: log.trapTriggers, trapHits: log.trapHits, trapKills: log.trapKills,

@@ -712,8 +712,8 @@ export function createRenderer(canvas) {
         for (let i = -2; i <= 2; i++) ctx.fillRect(s.x + i * 9 - 2, s.y + 10, 4, 8);
       }
     } else if (b.type === 'palisade') {
-      // A stone wall line is drawn whole by drawWallLine; its road sections only flash when hit.
-      if (flash || !(s.wallLine && b.path === 'stone' && b.level >= 2)) drawPalisade(s, flash, b.path);
+      // A wall line is drawn whole by drawWallLine; its road sections only flash when hit.
+      if (flash || !s.wallLine) drawPalisade(s, flash, b.path);
     }
     else if (b.type === 'gate') drawGate(s, flash);
     else if (b.type === 'fireTrap') drawTrap(s);
@@ -902,10 +902,16 @@ export function createRenderer(canvas) {
     if (sel) drawRange(state, sel);
     if (sel) drawSelection(sel, z);
     // Draw each wall line once (it stands while one of its road sections stands).
+    // A ring wall looks like the strongest wall on the roads: the ring grows with them.
+    let strongest = null;
+    for (const s of state.slots) {
+      const b = s.building;
+      if (s.wallLine && s.pathId != null && b?.type === 'palisade' && !b.ruined && (!strongest || b.level > strongest.level)) strongest = b;
+    }
     for (const s of state.slots) {
       const line = s.wallLine;
       if (!line || line.parts.find(id => isRoadBarrierSlot(state, id)) !== s.id) continue;
-      drawWallLine(ctx, line, blend, glow, s.building);
+      drawWallLine(ctx, line, blend, glow, s.pathId == null ? strongest : s.building);
     }
     for (const s of state.slots) drawBuilding(s, now);
     drawVillageAir(ctx, state, now, blend, terrain);

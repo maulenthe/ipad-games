@@ -31,19 +31,19 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 22. ~~**NK-083 Lernkarte Mauerzug (v0.66.0)**~~ – erledigt: `suggestWallLine` in `sim/wall-line.js`, Knopf in der Lernkarte (auch Kronland Nacht 2).
 23. ~~**NK-085 Warnung mit Schutz und Preis (v0.67.0)**~~ – erledigt (QA 09.12.): Tippen auf die Warnung legt den billigsten Schutz als Vorschau (`offerDefence` in `main.js`).
 24. ~~**NK-084 „Der Ort zählt“ sichtbar (v0.68.0)**~~ – erledigt: Ort-Chip je Baukarte (`groundChip` in `ui.js`), Ringe für Wald, Felsen, Goldader (`drawGroundChoices`).
-25. **NK-086 Bäume weichen dem Bau prüfen** (Entscheidung F/Kommentar): Felder neben Bäumen – lohnt ein Waldrand-Bonus für den Hof, oder bleibt der Baum einfach stehen? Erst messen, dann vorschlagen (Ideen).
+25. ~~**NK-087 Ringmauer (v0.69.0)**~~ – erledigt: Mauerzug ohne Straße schließt Umwege (`ringEffect`, `isRingWall` in `sim/wall-line.js`), Enden rasten ein, Palisade als Pfahlreihe in jeder Richtung (`drawStakes`).
+26. **NK-088 Ring im Spiel finden:** Lernkarte oder Kundschafter-Hinweis bei Wölfen („Schließe den Ring“), Bot `ringBot` im Bot-Test (Ring gegen Wölfe auf Frostmark/Heide messen), Ringmauer-Kosten prüfen.
+27. **NK-086 Bäume weichen dem Bau prüfen** (Entscheidung F/Kommentar): Felder neben Bäumen – lohnt ein Waldrand-Bonus für den Hof, oder bleibt der Baum einfach stehen? Erst messen, dann vorschlagen (Ideen).
 
-### Übergabenotiz (2026-12-09, v0.68.0)
+### Übergabenotiz (2026-12-09, v0.69.0)
 
 - 3.0-Modell überall: Gebäude über `place`, Mauerzug über `buildWallLine`; Karte = `CONFIG.campaigns.<id>` (+ `campaignOrder`, `THEME.looks`, Zeile im Bot-Test).
-- **Umweg:** `sim/detour.js`; `state.paths` neu bei jedem `place`/`relocate`/`demolish`. **Paare:** `sim/synergies.js`. **Ausbaupfade:** `sim/upgrade-tree.js`, `ui-upgrades.js`.
-- **Dorf-Bild (nur Ansicht):** `village-props.js` (Felder, Zaun, Übungsplatz mit `slot`, Brunnen, Markt, Schaden), `village-life.js` (Truppen-Reihen am Tag, Kornkarren über `villageLanes` um den Bergfried herum). Werte in `THEME.village` und `THEME.life`.
-- Truppen-Bildposition: `render.js` `troopPlace` (Map `shown`, geht mit `THEME.life.walk` px/s, springt ab `snap`). Sim-Position bleibt unverändert.
-- **Struktur:** `render.js` ~960, `ui.js` ~900, `landscape.js` ~650 Zeilen – neue Panels und Zeichnungen als eigenes Modul.
+- **Ringmauer:** Mauerzug ohne Straße = Slot `kind: 'wall'`, `pathId: null`, mit `wallLine` (ein Teil). Liegt auf keiner Straße, sperrt nur Umwege (`wallSegments`), wird nie angegriffen, kein eigener Ausbau (`lineReason`). Bild: stärkste Straßenmauer (`render.js`).
+- **Umweg:** `sim/detour.js`; `state.paths` neu bei jedem Bau. Vorschau: `wallEffect` (Straßenmauer), `buildingEffect`/`ringEffect` → `placement.closes` → `closeLines` in `ui.js`.
+- **Dorf-Bild:** `village-props.js`, `village-life.js`, Palisade `drawStakes` in `landscape.js` (Werte `THEME.wall`).
+- **Struktur:** `render.js` ~980, `ui.js` ~935, `landscape.js` ~680 Zeilen – neue Panels und Zeichnungen als eigenes Modul.
 - Bot-Test: `villageBot` gewinnt leicht und normal auf allen Karten, passiv fällt bis Nacht 2–3. Debug: `__game.start('<karte>')`.
-- **Warnung:** `unguardedRoads` (`sim/weak-point.js`) über `dayIntel` in `main.js`; Knopf `.road-warning` im HUD, Marke `roadFocus` im Renderer.
-- **Lernkarte und Warnung:** `lessons` je Karte (optional `title`); Palisade-Knopf der Lernkarte und Tippen auf die Warnung → `offerDefence` (`main.js`): Geist-Mauerzug aus `suggestWallLine`, vor Nacht 2 in Kronland ein Turm.
-- Spielstand v24 (keine State-Änderung seit v0.60). Nächstes: NK-086 oder Art-Befund „Burg ist das kleinste Ding“ prüfen.
+- Spielstand v24 (Ringmauer braucht keine Migration). Nächstes: NK-088 (Ring im Spiel finden), dann NK-086.
 
 ## Frühere Prüfpunkte
 

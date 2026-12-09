@@ -597,24 +597,15 @@ export function drawWallLine(ctx, line, t, glow, building = null) {
       top = 50;
     }
   } else {
-    // Log stakes seen from above: a dark side face and a light cut top, readable in every direction.
-    for (let d = 0; d <= len; d += 7) {
-      for (const side of [-3.5, 3.5]) {
-        const x = start.x + ux * d - uy * side; const y = start.y + uy * d + ux * side;
-        const h = 9 + rnd(d + side, 2) * 3;
-        ctx.fillStyle = col('bridgeDark', t);
-        ctx.fillRect(x - 4.5, y - h, 9, h);
-        oval(ctx, x, y - h, 4.5, 3.6, col('stake', t));
-        oval(ctx, x - 1, y - h - 0.8, 2.2, 1.6, col('stakeLight', t, 0.9));
-      }
-    }
+    drawStakes(ctx, start, end, t);
+    top = THEME.wall.height + THEME.wall.tip + 4;
     if (building?.path === 'spikes') {
       // Sharpened poles lean out to both sides.
       ctx.strokeStyle = col('bridgeDark', t); ctx.lineWidth = 2.5; ctx.lineCap = 'round';
       const reach = 8 + building.level * 3;
       ctx.beginPath();
       for (let d = 4; d < len; d += 10) {
-        const x = start.x + ux * d; const y = start.y + uy * d - 5;
+        const x = start.x + ux * d; const y = start.y + uy * d - 7;
         for (const side of [-1, 1]) {
           ctx.moveTo(x - uy * side * 6, y + ux * side * 6);
           ctx.lineTo(x - uy * side * reach + ux * 3, y + ux * side * reach + uy * 3 - 4);
@@ -632,6 +623,42 @@ export function drawWallLine(ctx, line, t, glow, building = null) {
     }
   }
   ctx.restore();
+}
+
+/** Upright pointed stakes from a to b, back to front, lit from the upper left; rails bind them where the wall faces the viewer. */
+export function drawStakes(ctx, a, b, t) {
+  const { gap, width, height, jitter, tip, lean, zigzag, rails } = THEME.wall;
+  if (b.y < a.y) [a, b] = [b, a];
+  const dx = b.x - a.x; const dy = b.y - a.y; const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len; const uy = dy / len;
+  const n = Math.max(1, Math.round(len / gap));
+  const dark = col('bridgeDark', t); const wood = col('stake', t); const light = col('stakeLight', t, 0.9);
+  const w = width / 2; const face = Math.abs(ux);
+  for (let i = 0; i <= n; i++) {
+    // A wall running away from the viewer zigzags, so every stake shows its tip beside the one in front.
+    const d = (i / n) * len; const side = (rnd(i, 5) - 0.5) * 2 * lean + (i % 2 ? zigzag : -zigzag) * (1 - face);
+    const x = a.x + ux * d - uy * side; const y = a.y + uy * d + ux * side;
+    const h = height + rnd(i, 3) * jitter; const top = y - h;
+    // Outline, then lit and shaded halves of the log and its sharpened tip.
+    ctx.fillStyle = dark;
+    ctx.beginPath(); ctx.moveTo(x - w - 1, y); ctx.lineTo(x - w - 1, top); ctx.lineTo(x, top - tip - 1.5);
+    ctx.lineTo(x + w + 1, top); ctx.lineTo(x + w + 1, y); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = wood;
+    ctx.beginPath(); ctx.moveTo(x - w, y - 1); ctx.lineTo(x - w, top); ctx.lineTo(x, top - tip);
+    ctx.lineTo(x + w * 0.35, top - tip * 0.6); ctx.lineTo(x + w * 0.35, y - 1); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = light;
+    ctx.fillRect(x - w + 1, top + 1, 1.6, h - 3);
+  }
+  if (face < 0.2) return;
+  ctx.globalAlpha = face;
+  ctx.strokeStyle = dark; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+  ctx.beginPath();
+  for (const r of rails) {
+    const lift = height * r;
+    ctx.moveTo(a.x, a.y - lift); ctx.lineTo(b.x, b.y - lift);
+  }
+  ctx.stroke();
+  ctx.globalAlpha = 1;
 }
 
 /** Placement footprint: green on free ground, red where blocked; the village edge is a soft ring. */

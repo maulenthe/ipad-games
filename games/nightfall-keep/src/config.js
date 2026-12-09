@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.68.0',
+  version: '0.69.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -23,7 +23,8 @@ export const CONFIG = {
     wallLine: { minLength: 30, maxLength: 360, lengthPerPalisade: 160, // a drawn wall costs one palisade per this length
       suggestHalf: 100, suggestSteps: [0, 60, -40, 120], // the lesson's ghost wall: half length, road shifts tried in order
       markOut: 170, markSeconds: 6, // lesson and warning mark the road this far beyond the wall, this long
-      towerSide: 70 }, // before the wall opens, the warning offers a tower this far beside the road
+      towerSide: 70, // before the wall opens, the warning offers a tower this far beside the road
+      snap: 30 }, // a wall end this close to another wall's end joins it (rings close without a gap)
     frontDistance: 190, // road distance from the keep where the guide suggests the first defences
   },
   // A standing mage tower shows the weakest attacked road by day: the most enemy LP per point of damage per second.
@@ -434,7 +435,7 @@ export const CONFIG = {
     },
     palisade: {
       name: 'Palisade', icon: '▥', slot: 'wall', cost: 10, hp: 150,
-      desc: 'Sperrt die Straße. Gegner gehen außen herum oder schlagen sie ein. Ziehe sie bis an Wald, Felsen, Bach oder Gebäude.',
+      desc: 'Sperrt die Straße. Gegner gehen außen herum oder schlagen sie ein. Ziehe sie bis an Wald, Felsen, Bach oder Gebäude. Eine Mauer ohne Straße schließt als Ringmauer den Weg außen herum.',
     },
     gate: {
       name: 'Wachtor', icon: '▣', slot: 'wall', cost: 18, hp: 110,

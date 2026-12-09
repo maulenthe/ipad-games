@@ -14,7 +14,7 @@ import { walkersAround } from './sim/detour.js';
 import { buildCostOf, rebuildCostOf, maxHpOf, buildingDef } from './sim/rules.js';
 import { upgradeTreeView } from './ui-upgrades.js';
 import { councilIcon } from './council-icons.js';
-import { lineMates, lineReason } from './sim/wall-line.js';
+import { isRingWall, lineMates, lineReason } from './sim/wall-line.js';
 import { damageLabel } from './sim/night-report.js';
 
 /** German number format (1.250 / 0,6). */
@@ -578,7 +578,11 @@ export function createUI(root, handlers) {
       const road = state.paths[pathId].name;
       const left = walkersAround(state, pathId, detour);
       const stopped = walkersAround(state, pathId, before).filter(type => !left.includes(type)).map(type => CONFIG.enemies[type].plural);
-      if (detour?.extra === before.extra) return null; // the same way, now on the other side
+      if (detour?.extra === before.extra) {
+        // The same length: either the very same way, or now on the other side of the wall.
+        if (detour.pts.every((p, i) => p.x === before.pts[i]?.x && p.y === before.pts[i]?.y)) return null;
+        return el('p', { class: 'opt-stat muted' }, road + ': Der Weg führt jetzt am anderen Ende herum (+' + detour.extra + ').');
+      }
       if (!detour) return el('p', { class: 'opt-stat ground-on' }, '✓ ' + road + ': Kein Weg mehr um die Mauer. Gegner müssen sie brechen.');
       const longer = road + ': Weg um die Mauer +' + before.extra + ' → +' + detour.extra + '.';
       return stopped.length ? el('p', { class: 'opt-stat ground-on' }, '✓ ' + longer + ' ' + stopped.join(', ') + ' brechen jetzt die Mauer.')
@@ -612,7 +616,7 @@ export function createUI(root, handlers) {
     const cost = wallLine?.cost ?? (slotId === null ? base : Math.ceil(base * CONFIG.placement.moveFactor));
     const synergy = CONFIG.synergies.bonuses[type];
     const terrain = terrainOf(state);
-    const instruction = def.slot === 'wall' ? 'Ziehe eine Mauer über Straßen oder tippe auf eine Straße.'
+    const instruction = def.slot === 'wall' ? 'Ziehe eine Mauer über Straßen oder tippe auf eine Straße. Ohne Straße schließt sie den Ring.'
       : 'Tippe auf freien Boden im Dorf. Grün heißt frei, Rot heißt blockiert.';
     const rule = def.slot !== 'wall' ? siteRule(type) : null;
     const need = siteNeed(type);
@@ -646,7 +650,8 @@ export function createUI(root, handlers) {
   }
 
   function openSlot(state, slot) {
-    const title = slot.kind === 'wall' ? 'Straßensperre' : 'Gebäude';
+    const ring = isRingWall(slot);
+    const title = ring ? 'Ringmauer' : slot.kind === 'wall' ? 'Straßensperre' : 'Gebäude';
     const close = el('button', { class: 'btn sheet-close', onclick: () => handlers.onCloseSlot() }, '✕');
     const body = [];
     const b = slot.building;
@@ -662,6 +667,7 @@ export function createUI(root, handlers) {
         el('div', { class: 'opt-stat' }, statLine(state, b.type, b.level, b.path)),
         ...(supported ? [el('div', { class: 'opt-stat ground-on' }, '✓ ' + synergyText(rule) + ' durch ' + CONFIG.buildings[rule.neighbor].name)] : []),
         ...helpedLines(state, slot),
+        ...(ring ? [el('div', { class: 'opt-stat ground-on' }, '✓ Schließt Wege um deine Mauern. Gegner greifen die Ringmauer nicht an.')] : []),
         ...(slot.kind === 'wall' && !b.ruined && CONFIG.buildings[b.type].blocksRoad !== false
           ? detourLines(state, state.paths.flatMap(p => p.walls.filter(w => w.slot === slot.id).map(w => ({ pathId: p.id, detour: w.detour }))))
           : [])));
@@ -688,7 +694,7 @@ export function createUI(root, handlers) {
       if (slot.rally) body.push(menuButton('Sammelpunkt löschen', () => handlers.onClearRally(slot.id)));
     }
     if (b && state.phase === 'day' && !handlers.guiding()) {
-      if (!b.ruined) body.push(menuButton('Versetzen',
+      if (!b.ruined && !ring) body.push(menuButton('Versetzen',
         () => handlers.onPickBuilding(b.type, slot.id)));
       const refund = b.ruined ? 0 : Math.floor(CONFIG.buildings[b.type].cost * CONFIG.placement.refundFactor);
       body.push(menuButton('Abreißen', () => showMenuPanel(
