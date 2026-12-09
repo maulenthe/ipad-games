@@ -2,6 +2,24 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-09 – v0.271.1, alle 15 Karten × 3 Schwierigkeiten nach den neuen Kartenformen, Spätwellen und Gold
+
+Hauptbot je Karte (erste Zeile in `tests/lesson-margins.mjs`), Kampagne, `spend`, Seeds 1–5. **Die Seeds 1–5 liefern auf allen Karten dasselbe Ergebnis**: Die Kampagne ist deterministisch, eine Messung je Karte genügt.
+
+| Karte | ♥ L · N · E | Dauer N | 1. ♥-Verlust N | Gold am Ende N | Waffen (Abschüsse) |
+|---|---|---|---|---|---|
+| Kapitel I (1–5) | 30 · 16–20 · 6–10 | 22–24 Min. | W7–W10 (Kohlental, Messing: keiner) | 93–425 | Kohlental 100 % Armbrust |
+| Kapitel II (6–10) | 27–30 · 15–20 · 5–10 | 27–45 Min. | W8–W14 (Salzküste: keiner in 24 Wellen) | 163–1.620 | Bergpass 100 % Armbrust, Säure 5 % |
+| Frostsee | 30 · 19 · 9 | 33 Min. | W9, danach 16 Wellen keiner | **3.615** (ab W18) | Mörser 71, Armbrust 24, Flak 5 |
+| Eisgang · Gletscher | 30 · 12–13 · 2–3 | 38–39 Min. | W9 | 1.732–2.192 | Mörser 58–59, Flak 3–4 |
+| Nordlager | 30 · 20 · 10 | 35 Min. | **keiner in 25 Wellen** | **3.012** (ab W20) | Mörser 50, Flak 2 |
+| Polarnacht | 30 · 11 · 1 | 35 Min. | W12 | 1.324 | Armbrust 49, Mörser 44, Flak 7 |
+| Passiv (alle 15) | – | 4–7 Min. | W1–W2 | – | verliert W2–W4 ✓ |
+
+Das Gold bleibt erst liegen, wenn jeder Turm des Bots auf 2/2 steht (Stufe 3 gibt es in der Kampagne nicht). Danach baut der Bot nichts mehr. Bot mit `grow: true` (baut mit dem Überschuss Türme und Ketten nach): Frostsee bleibt bei 19 ♥, Gold am Ende 225.
+**Spätwellen-HP (`hpRamp[2]`), Bot fest / mit `grow`, Normal:** Frostsee 1,0: Flak 19/19 ♥, **ohne Flak L25 / 15 ♥**. 2,0: Flak L24/19, ohne Flak L22/9. **2,5: Flak L24/17, ohne Flak L21/7; Leicht 30/26, Eisern 7/L25.** 3,0: Flak L24/13, 3,5: L24/17 (`grow` streut). Nordlager 1,0: East 20/18, Ecke 20/20, **ohne Flak 10/5 ♥**. **1,2: East L25/16, Ecke 5/13, ohne Flak L25/L23; Eisern East 6, Ecke 3.** 1,3: East L25/12, Ecke L25/L25.
+Befund: Mit `grow` geben höhere Spät-HP einen gleichmäßigen Verlauf statt einer Klippe. Die Flak-Lektion auf Frostsee und Nordlager hält heute nur, weil der feste Bot 3.000–4.000 Gold liegen lässt. Auftrag in `FEEDBACK.md`. Nebenbefund: `MIDDLE_H` (Hafenfestung) verliert schon W3 – Bot nach der neuen Form veraltet?
+
 ## 2026-12-08 – v0.232.0–v0.235.0, „Keine Welle ohne Wahl“: Kapitel II komplett (Ernte Tag 2)
 
 Messskript `tests/choice-map.mjs` (Normal, Hauptbot): Zustand direkt nach der Welle davor, die Welle auf Kopien – ohne neuen Bau und je mit einem neuen Turm jeder Art, deren Munition das Netz schon macht, oder dem Gold-Plan. **Wahl** = die beste Antwort rettet ≥ 3 ♥. Gold = Gold des Bots beim Rufen.
@@ -87,31 +105,3 @@ Kampagne, Seeds 1–5 gleich, Bots aus `tests/bots-*.js` mit `spend`. ♥ = Leic
 | 15 Polarnacht `BRIDGE_P` · `ALONE_P` · `ICE_P` · 70 % | 30 · 14 · 4 / 14 · N W12 · N W12 / N W14 · N W12 · N W11 / N W13, 26–28 Min. | Finale hält; Leiter Eisern 4 · 7 · 8 · 10 · 4 ♥ (Auftakt so schwer wie Finale) |
 | Talente 15 TP (Knoten 1–3 je Ast), Eisern | 10 ♥ auf allen 5 Karten | stark, nicht nötig (wie Kapitel II) |
 | 10 Hafenfestung, Forschung: frühes Labor (Bau 12) + je 2 Weichen / `ALL_H` 1–2 Labore | 10–12 ♥, eine Variante N / 16 ♥, Weichen erst W13–15 | Weiche ändert ≤ 2 ♥; ab W10 kein Verlust, Forschung kann sich nicht auszahlen |
-
-## 2026-12-04 – v0.112.0, Kapitel II (Karten 6, 8, 9, 10) × Schwierigkeit, Saboteur
-
-Kampagne, Seeds 1–5 gleich. ♥ = Leicht · Normal · Eisern, „N W14“ = verloren in Welle 14. Ältere Messungen vor dem 03.12. sind entfernt (Git-Verlauf).
-
-| Karte · Bot | Ergebnis | Befund |
-|---|---|---|
-| alle 4 Karten: passiv / Wirtschaft zuerst / Türme zuerst | N W2–4 / N W2–3 / N W3–4 oder Bau scheitert (kein Netz) | Extreme verlieren |
-| 6 Bergpass · `LAB_K` (Kohlental-Bot) · `SOLID` · 70 % der Liste | 30 · 20 · 10 / 30 · N W14 · N W14 / 30 · N W14 · N W14, 20–22 Min. | Hauptbot ohne Verlust, Druck nur in Welle 10 und 14 → `CO_CEO.md` (hp 1,03 oder SLC-030b) |
-| 8 Ausgeschöpft · `MAIN_A` · `STAY_A` · 70 % | 30 · 13 · 3 / N W9 · N W8 · N W8 / 21 · N W13 · N W12, 22–26 Min. | Idee bindet (Bleiben verliert); schwerste Karte von Kapitel II; Verlust schon in Welle 4 (−3 ♥) |
-| 9 Vorposten · `LINK_V` · `LEAN_V` · `SPLIT_V` · 70 % | 30 · 19 · 9 / 30 · 10 · N W12 / 30 · N W15 · N W14 / 30 · 4 · N W15, 22–26 Min. | Verbinden dominiert; 4–5 Schnitte je Partie |
-| 9 Saboteur: ohne / Läufer statt Saboteur / Schnitt 45 · 50 · 60 s / Gold 3 | `LINK_V` Normal 13 / 19 / 19 · 12 · 4 / 15 ♥; `LEAN_V` 8 / 8 / 7 · 7 · 6 / N W13 | Schnitt 30–45 s wirkt nicht, Gold trägt → Auftrag Schnitt 50 s |
-| 10 Hafenfestung · `ALL_H` · `FORT_H` · `THIN_SOUTH_H` · 70 % | 30 · 18 · 8 / 30 · 20 · 10 / 18 · N W10 · N W9 / 30 · 17 · 7, 27–28 Min. | Finale auf Eisern leichter als Eisenkessel (3 ♥); 70 % mit 780–880 Gold Rest gewinnt |
-| 10 `hp` 0,85 → 0,9 / 0,95 / 1,0 | `FORT_H` Eisern 10 → N W10 / 10 / N W10; `ALL_H` Normal 18 → 16 / 5 / 8 | Koloss in Welle 10 (Mitte) entscheidet allein; `hp` ist kein sauberer Hebel, kein Auftrag |
-| Talente (9 oder 15 TP), alle 4 Karten Eisern | 10 · 10 · 10 · 10 ♥ (Ausgeschöpft ohne: 3 ♥) | Talente heben Eisern auf verlustfrei – stark, nicht nötig |
-
-## 2026-12-03 – SLC-001, Einzelmodifikatoren ab Welle 1
-
-Normal, Seed 1, Hauptbots mit Gold für Ausbauten. Zahlen sind die letzte erreichte Welle einschließlich der Verlustwelle. Bei „Ohne Forschung“ entfallen Aufträge, die neue Forschung brauchen, einschließlich zweier Rohstoffbetriebe außerhalb der Reichweite von Depots der Stufe I auf Eisenkessel.
-
-| Karte | Ohne Modifikator | Schnellere Gegner | Teurere Depots | Knappe Rohstoffe | Zähe Bosse | Ohne Forschung | Kurze Bauphase |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Rostfluss | 35 | 32 | 32 | 29 | 34 | 29 | 32 |
-| Minimum der übrigen vier Karten | 21 | 21 | 21 | 18 | 21 | 12 | 14 |
-
-Auf Rostfluss gewinnt `BRIDGE_R` ohne Modifikator die Kampagne und schließt 19 Endlos-Wellen ab. Alle Einzelregeln kosten dort 1–6 Wellen, alle Hauptbots erreichen Welle 12. +40 % Boss-LP kosteten `BRIDGE_R` keine Welle, +75 % kosteten eine.
-
-Ältere Messungen (bis 03.12., v0.78.16): Git-Historie von `BALANCE.md`.
