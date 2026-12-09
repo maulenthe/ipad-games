@@ -209,8 +209,7 @@ const ui = createUI(document.getElementById('ui'), {
   },
   onPickBuilding: pickBuilding,
   // The lesson's ghost wall: a ready wall line across tonight's road, waiting for "Bestätigen".
-  onSuggestWall() {
-    const pathId = state.wave.attacks[0].pathId;
+  onSuggestWall(pathId = state.wave.attacks[0].pathId) {
     offerDefence(pathId, '⚔ Angriff heute Nacht: ' + state.paths[pathId].name);
   },
   onConfirmPlacement() {

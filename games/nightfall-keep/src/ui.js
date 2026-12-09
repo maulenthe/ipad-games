@@ -298,8 +298,10 @@ export function createUI(root, handlers) {
   // After the first building from the card stands, it folds to one line and frees the road signs.
   let lessonOpenFor = 0;
   function setLesson(state, lesson) {
-    const folded = lessonOpenFor !== lesson.night
-      && state.slots.some(({ building }) => building && lesson.buildings.includes(building.type));
+    // A new road's card folds once that road has a wall; a Kronland card once one of its buildings stands.
+    const done = lesson.pathId != null ? state.paths[lesson.pathId].walls.length > 0
+      : state.slots.some(({ building }) => building && lesson.buildings.includes(building.type));
+    const folded = lessonOpenFor !== lesson.night && done;
     const key = 'L' + lesson.night + state.gold + folded;
     if (key === scoutKey) return;
     scoutKey = key;
@@ -321,7 +323,7 @@ export function createUI(root, handlers) {
         const cost = buildCostOf(state, type);
         // The palisade button shows a ready wall line across tonight's road instead of an empty build sheet.
         if (type === 'palisade') {
-          return el('button', { class: 'btn wide lesson-build', onclick: () => handlers.onSuggestWall() },
+          return el('button', { class: 'btn wide lesson-build', onclick: () => handlers.onSuggestWall(lesson.pathId) },
             buildingIcon(type, def), 'Mauerzug an der Straße zeigen');
         }
         return el('button', { class: 'btn wide lesson-build' + (state.gold < cost ? ' poor' : ''), onclick: () => handlers.onPickBuilding(type) },

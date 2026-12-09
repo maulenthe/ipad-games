@@ -17,7 +17,8 @@ export function buildPaths(terrain, slots, only = null) {
       if (slot.kind === 'wall' && slot.pathId === id && slot.building) walls.push({ slot: slot.id, d: slot.d });
     }
     walls.sort((a, b) => a.d - b.d);
-    const path = { id, name: road.name, pts, cum, length, walls, entryD: length - CONFIG.map.entryDistance };
+    // `opens`: first night enemies come over this road (a new way in the second act), 1 for most roads.
+    const path = { id, name: road.name, opens: road.opens ?? 1, pts, cum, length, walls, entryD: length - CONFIG.map.entryDistance };
     for (const wall of walls) {
       if (only && !only.includes(wall.slot)) { wall.detour = null; continue; }
       const from = pointOnPath(path, wall.d - gap, { x: 0, y: 0, ux: 0, uy: 0 });

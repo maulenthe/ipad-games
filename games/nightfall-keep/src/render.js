@@ -275,6 +275,12 @@ export function createRenderer(canvas) {
       const fill = !boss && atk.counts.shieldbearer ? A.shieldPreview : A.preview;
       drawBadge(badge.x, badge.y, label, z, A.previewText, fill, badge, hudEdge);
     }
+    // A road of the second act: quiet until its night, then the enemy comes this way too.
+    for (const path of state.paths) {
+      if (path.opens <= state.night) continue;
+      const badge = pointOnPath(path, path.entryD + R * 0.15, tmp);
+      if (badge.y >= hudEdge - R * 0.5) drawBadge(badge.x, badge.y, 'Neuer Weg ab Nacht ' + path.opens, z, A.previewText, A.ruin, badge, hudEdge);
+    }
   }
 
   /** "10 Plünderer" for one kind, else "14 Gegner · 4 Wölfe" naming the toughest other kind. */

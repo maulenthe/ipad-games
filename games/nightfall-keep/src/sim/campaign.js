@@ -8,7 +8,12 @@ export function lastNight(state) {
 
 /** The lesson that opens new buildings for the coming night (Kronland), or null. */
 export function lessonFor(state) {
-  return CONFIG.campaigns[state.campaign].lessons?.find(l => l.night === state.night) ?? null;
+  const lesson = CONFIG.campaigns[state.campaign].lessons?.find(l => l.night === state.night);
+  if (lesson) return lesson;
+  // A road that opens tonight gets its own card with the wall line for exactly that road.
+  const road = state.night > 1 && state.paths.find(p => p.opens === state.night);
+  return road ? { night: state.night, pathId: road.id, buildings: ['palisade'], title: 'Neuer Weg: ' + road.name,
+    text: `Der Feind hat einen neuen Weg gefunden. Ab heute Nacht kommt er auch über ${road.name}. Ziehe dort einen Mauerzug und stelle Türme dahinter.` } : null;
 }
 
 /** First night a building can be built for on this map (1 = from the start). */

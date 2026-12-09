@@ -55,7 +55,9 @@ export function place(state, type, at) {
 /** Where a village meets a road: a good place for the wall and its towers. */
 export const front = (path) => pointOnPath(path, path.length - 190);
 export const count = (state, type) => state.slots.filter(s => s.building?.type === type && !s.building.ruined).length;
-const attacked = (state) => state.wave.attacks.map(({ pathId }) => state.paths[pathId]);
+// Tonight's roads, and a new road of the second act one day before it opens (its sign says so).
+const attacked = (state) => [...state.wave.attacks.map(({ pathId }) => state.paths[pathId]),
+  ...state.paths.filter(p => p.opens === state.night + 1)];
 const near = (state, type, p, r) => state.slots.filter(s => s.building?.type === type && Math.hypot(s.x - p.x, s.y - p.y) < r).length;
 
 function rebuild(state) {
@@ -80,7 +82,7 @@ function towers(state, perRoad) {
       const onHill = spot(state, 'archer', p, 170, s => siteBonus(terrain, 'archer', s.x, s.y).active);
       if (!place(state, 'archer', onHill ?? spot(state, 'archer', p, 170))) break;
     }
-    const { shieldbearer, shaman } = state.wave.attacks.find(a => a.pathId === path.id).counts;
+    const { shieldbearer, shaman } = state.wave.attacks.find(a => a.pathId === path.id)?.counts ?? {};
     if ((shieldbearer || (shaman && state.night > 6)) && !near(state, 'mage', p, 170)) place(state, 'mage', spot(state, 'mage', p, 150));
   }
 }

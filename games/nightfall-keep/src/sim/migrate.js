@@ -19,6 +19,8 @@ const STEPS = {
   },
   // v24: buildings block the way around a wall; the roads look again.
   23: (s) => ({ ...s, paths: buildPaths(CONFIG.campaigns[s.campaign].terrain, s.slots) }),
+  // v25: five maps get a new road that opens in the second act; every road knows its first night.
+  24: (s) => ({ ...s, paths: buildPaths(CONFIG.campaigns[s.campaign].terrain, s.slots) }),
 };
 
 export function migrate(data) {

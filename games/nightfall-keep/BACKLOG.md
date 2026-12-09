@@ -8,7 +8,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 ### SOFORT: Partien viel länger (Gesellschafter 09.12.)
 
 0. ~~**NK-089 Lange Belagerung (v0.70.0)**~~ – erledigt: 12–20 Nächte je Karte, zweiter Akt `siege` (Wachstum, neue Gegnerarten, Endgegner), HUD-Zeile, `siegeBot` hält überall (leicht, normal).
-1. **NK-090 Neue Angriffsrichtung im zweiten Akt:** Je Karte eine Straße, die erst ab einer Nacht angreift (`opens` an der Straße, Filter in `planNight`). Vorher am Tag sichtbar als „Ab Nacht X“ und Lernkarte „Der Feind schlägt einen neuen Weg“. Gelände prüfen (Test „roads stay clear“).
+1. ~~**NK-090 Neue Angriffsrichtung (v0.71.0)**~~ – erledigt: fünf Karten mit vierter Straße (`opens`), je Nacht drei von vier, Schild „Neuer Weg ab Nacht X“, Karte mit Mauerzug-Knopf. Graupass/Klippenwacht haben keinen freien Platz (Berge, Meer). Offen: Schilder zweier naher Straßen überlappen (Frostmark Ost/Nordost).
 2. **NK-091 Bau-Ziele der Spätphase:** Burgstufen auf allen Karten (Steinmetz „Burgbau“) lassen das Baugebiet wachsen (`buildRadius` + je Stufe) – Platz für den zweiten Mauerring. Ziel in der Kopfleiste. Test + Bot.
 3. **NK-092 Endlos wächst nur in der Zahl:** Ein Dorf mit 8 Langbogentürmen je Straße hält dort über 80 Nächte (Messung 09.12.). Gegner-LP ab Nacht 20 steigen lassen; Endlos-Test mit `siegeBot` (fällt vor Nacht 60).
 
@@ -44,12 +44,13 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-12-09, v0.70.0)
 
+- **Neue Straße (v0.71):** `opens` an `terrain.roads` → `path.opens`; `planNight` greift nur offene an, die Straße der Nacht zuerst; `lessonFor` baut die Karte (`pathId`). Spielstand v25.
 - **Lange Karten:** `nights` je Karte, `siege` = zweiter Akt (`siegeNight`, `siegeInfo` in `sim/waves.js`): `cycle` letzte Nächte kehren wieder, `ramp` je Nacht, `joins` (neue Art ab Nacht), `bosses` (Nacht → Endgegner). Kronland/Steinkrone: `campaignAssaults.rounds` (12/14 Einträge).
 - **Bots:** `villageBot` kauft jetzt den Kronrat; `siegeBot` baut ab Nacht 7 weiter (12 Häuser, bis 8 Türme je Straße). Bot-Test je Karte mit `siegeBot`; Endlos-Test bleibt bei `villageBot` (siehe NK-092).
 - **Messung (Bot, normal, Nächte ohne Tage):** Graupass ~8,5 min, Weidenfurt ~14, Frostmark ~16, Klippenwacht ~22, Nachtzinne ~27; mit 2 min Bauzeit je Tag 33–67 min. Anspruchsvoll fällt oft in Nacht 5–10.
 - 3.0-Modell: Gebäude über `place`, Mauerzug über `buildWallLine`; Ringmauer = Slot `kind: 'wall'`, `pathId: null` (`sim/wall-line.js`). Umweg: `sim/detour.js`.
 - **Struktur:** `render.js` ~980, `ui.js` ~940 Zeilen – neue Panels als eigenes Modul. Testlauf NK ~50 s.
-- Spielstand v24 (keine Änderung). Nächstes: NK-090 (neue Straße im zweiten Akt), dann NK-091, NK-092; danach Rest NK-088.
+- Nächstes: NK-091 (Burgstufen, Baugebiet wächst, zweiter Mauerring), dann NK-092; danach Rest NK-088.
 
 ## Frühere Prüfpunkte
 
@@ -72,6 +73,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - Kamera springt nach einer Eroberung sanft so, dass das ganze Reich sichtbar ist.
 
 ## Erledigt
+
+- **NK-090 Neuer Weg in der Belagerung (v0.71.0):** vierte Straße auf fünf Karten ab Nacht 9–11, Schild vorher, Karte mit Mauerzug, Spielstand v25.
 
 - **NK-089 Lange Belagerung (v0.70.0):** 12–20 Nächte je Karte, zweiter Akt mit Wachstum, neuen Gegnerarten und Endgegnern; HUD „Belagerung“; Bot-Test je Karte bis zum Ende.
 

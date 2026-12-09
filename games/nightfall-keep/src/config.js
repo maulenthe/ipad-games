@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.70.0',
+  version: '0.71.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -126,12 +126,13 @@ export const CONFIG = {
         { dirs: 3, groups: [{ type: 'raider', count: 13, spacing: 0.65 }, { type: 'ram', count: 2 }, { type: 'ogre', count: 1 }] },
       ],
       // Second act: the siege grows night by night (waves.js siegeNight).
-      siege: { cycle: 3, ramp: 0.3, joins: [{ night: 8, type: 'bat', count: 3, grow: 0.5, spacing: 0.7 }, { night: 11, type: 'shaman', count: 1, grow: 0.25 }], bosses: { 14: 'king' } },
+      siege: { cycle: 3, ramp: 0.15, joins: [{ night: 8, type: 'bat', count: 3, grow: 0.5, spacing: 0.7 }, { night: 11, type: 'shaman', count: 1, grow: 0.25 }], bosses: { 14: 'king' } },
       terrain: { ...GROUND, buildRadius: 360,
         roads: [
           { name: 'Weidenweg', pts: [[-1200, -80], [-760, -40], [-360, 30], [0, 0]] },
           { name: 'Furtweg', pts: [[1200, 120], [780, 90], [420, 40], [0, 0]] },
           { name: 'Uferpfad', pts: [[-260, 1180], [-200, 760], [-90, 380], [0, 0]] },
+          { name: 'Nordsteig', opens: 9, pts: [[0, -1200], [91, -755], [90, -369], [0, 0]] },
         ],
         river: { width: 64, bridgeWidth: 84, pts: [[260, -1300], [200, -700], [150, -300], [170, 0], [130, 320], [220, 760], [160, 1300]] },
         hills: [[-180, -170, 90], [-210, 210, 80], [340, -160, 85], [310, 250, 70]],
@@ -152,12 +153,13 @@ export const CONFIG = {
         { dirs: 3, groups: [{ type: 'raider', count: 8, spacing: 0.65 }, { type: 'bat', count: 5, spacing: 0.6 }, { type: 'shaman', count: 1 }, { type: 'ogre', count: 1 }] },
       ],
       // Second act: the siege grows night by night (waves.js siegeNight).
-      siege: { cycle: 3, ramp: 0.12, joins: [{ night: 11, type: 'ram', count: 1, grow: 0.25 }, { night: 13, type: 'shieldbearer', count: 2, grow: 0.25 }], bosses: { 15: 'hydra' } },
+      siege: { cycle: 3, ramp: 0.08, joins: [{ night: 11, type: 'ram', count: 1, grow: 0.25 }, { night: 13, type: 'shieldbearer', count: 2, grow: 0.25 }], bosses: { 15: 'hydra' } },
       terrain: { ...GROUND, look: 'moor', buildRadius: 340,
         roads: [
           { name: 'Bohlenweg', pts: [[-120, -1180], [-60, -700], [40, -340], [0, 0]] },
           { name: 'Moorsteg', pts: [[1200, -160], [760, -140], [380, -40], [0, 0]] },
           { name: 'Weidenpfad', pts: [[-900, 880], [-560, 580], [-260, 280], [0, 0]] },
+          { name: 'Schilfweg', opens: 10, pts: [[771, 919], [489, 582], [244, 291], [0, 0]] },
         ],
         river: { width: 40, bridgeWidth: 60, pts: [[-1300, 300], [-800, 420], [-400, 250], [-50, 330], [300, 220], [700, 360], [1300, 260]] },
         hills: [[180, -180, 80], [-200, -160, 70]],
@@ -179,12 +181,13 @@ export const CONFIG = {
         { dirs: 3, groups: [{ type: 'raider', count: 10, spacing: 0.65 }, { type: 'wolf', count: 5, spacing: 0.6 }, { type: 'ogre', count: 1 }] },
       ],
       // Second act: the siege grows night by night (waves.js siegeNight).
-      siege: { cycle: 3, ramp: 0.3, joins: [{ night: 10, type: 'ram', count: 1, grow: 0.25 }, { night: 12, type: 'shaman', count: 1, grow: 0.25 }], bosses: { 16: 'king' } },
+      siege: { cycle: 3, ramp: 0.15, joins: [{ night: 10, type: 'ram', count: 1, grow: 0.25 }, { night: 12, type: 'shaman', count: 1, grow: 0.25 }], bosses: { 16: 'king' } },
       terrain: { ...GROUND, look: 'winter', buildRadius: 350,
         roads: [
           { name: 'Eisweg', pts: [[900, -900], [600, -560], [260, -220], [0, 0]] },
           { name: 'Schneefeld', pts: [[-1200, 60], [-760, 40], [-380, -10], [0, 0]] },
           { name: 'Wolfsklamm', pts: [[120, 1200], [80, 760], [-30, 380], [0, 0]] },
+          { name: 'Gletscherweg', opens: 10, pts: [[1182, 208], [748, 132], [374, 66], [0, 0]] },
         ],
         river: { width: 46, bridgeWidth: 64, pts: [[-1300, -700], [-700, -560], [-300, -430], [100, -420], [420, -330], [800, -60], [1300, 240]] },
         hills: [[-170, -170, 90], [200, 160, 85], [-220, 220, 80]],
@@ -207,12 +210,13 @@ export const CONFIG = {
         { dirs: 3, groups: [{ type: 'raider', count: 12, spacing: 0.65 }, { type: 'shieldbearer', count: 3 }, { type: 'shaman', count: 2 }, { type: 'ogre', count: 1 }] },
       ],
       // Second act: the siege grows night by night (waves.js siegeNight).
-      siege: { cycle: 3, ramp: 0.35, joins: [{ night: 9, type: 'ram', count: 1, grow: 0.25 }, { night: 12, type: 'ogre', count: 1, grow: 0.25 }], bosses: { 16: 'hydra' } },
+      siege: { cycle: 3, ramp: 0.18, joins: [{ night: 9, type: 'ram', count: 1, grow: 0.25 }, { night: 12, type: 'ogre', count: 1, grow: 0.25 }], bosses: { 16: 'hydra' } },
       terrain: { ...GROUND, look: 'heath', buildRadius: 350,
         roads: [
           { name: 'Rabensteig', pts: [[-1000, -760], [-620, -480], [-280, -200], [0, 0]] },
           { name: 'Heideweg', pts: [[1200, 220], [780, 160], [390, 60], [0, 0]] },
           { name: 'Hügelpfad', pts: [[-300, 1200], [-220, 760], [-110, 380], [0, 0]] },
+          { name: 'Krähenpass', opens: 10, pts: [[600, -1039], [380, -658], [190, -329], [0, 0]] },
         ],
         river: { width: 38, bridgeWidth: 58, pts: [[600, -1300], [520, -760], [560, -360], [470, 40], [600, 500], [520, 1300]] },
         hills: [[150, -150, 80], [-190, 150, 85], [200, 200, 75], [-170, -260, 70], [40, -300, 60], [-330, 30, 70]],
@@ -262,12 +266,13 @@ export const CONFIG = {
         { dirs: 3, groups: [{ type: 'wolf', count: 6, spacing: 0.6 }, { type: 'raider', count: 12, spacing: 0.65 }, { type: 'bat', count: 4, spacing: 0.6 }, { type: 'ogre', count: 1 }] },
       ],
       // Second act: the siege grows night by night (waves.js siegeNight).
-      siege: { cycle: 3, ramp: 0.5, joins: [{ night: 10, type: 'ram', count: 1, grow: 0.25 }, { night: 13, type: 'shieldbearer', count: 2, grow: 0.25 }], bosses: { 12: 'king', 18: 'hydra' } },
+      siege: { cycle: 3, ramp: 0.25, joins: [{ night: 10, type: 'ram', count: 1, grow: 0.25 }, { night: 13, type: 'shieldbearer', count: 2, grow: 0.25 }], bosses: { 12: 'king', 18: 'hydra' } },
       terrain: { ...GROUND, look: 'deepwood', buildRadius: 340,
         roads: [
           { name: 'Dornpfad', pts: [[-1100, -700], [-700, -460], [-330, -180], [0, 0]] },
           { name: 'Köhlerweg', pts: [[1200, -100], [780, -60], [390, 20], [0, 0]] },
           { name: 'Wolfsgrund', pts: [[60, 1200], [40, 760], [-40, 380], [0, 0]] },
+          { name: 'Hohlweg', opens: 11, pts: [[0, -1200], [0, -760], [0, -380], [0, 0]] },
         ],
         river: { width: 34, bridgeWidth: 54, pts: [[-1300, 520], [-800, 470], [-420, 300], [-120, 230], [260, 300], [700, 480], [1300, 420]] },
         hills: [[160, -170, 75], [-200, 90, 70]],

@@ -55,11 +55,13 @@ export function planNight(state, n) {
   const def = waveDef(n, state.campaign);
   const N = CONFIG.nights;
   // Pick `dirs` distinct roads (seeded shuffle).
-  const ids = state.paths.map((p) => p.id);
+  const ids = state.paths.filter((p) => p.opens <= n).map((p) => p.id);
   for (let i = ids.length - 1; i > 0; i--) {
     const j = Math.floor(random(state) * (i + 1));
     [ids[i], ids[j]] = [ids[j], ids[i]];
   }
+  // A road that opens tonight is always attacked: the card the day before promises it.
+  ids.sort((a, b) => (state.paths[b].opens === n) - (state.paths[a].opens === n));
   const early = n < N.nextActNight;
   const endlessScale = state.campaign === 'endless' ? endlessPressure(n) : 0;
   const difficulty = (CONFIG.difficulty[state.difficulty] ?? CONFIG.difficulty.normal).enemies;

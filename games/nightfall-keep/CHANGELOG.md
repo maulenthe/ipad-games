@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.71.0 · 2026-12-09 · Ein neuer Weg in der Belagerung
+
+- Auf Weidenfurt, Nebelmoor, Frostmark, Rabenhöhe und Dornwald findet der Feind in der zweiten Hälfte einen **neuen Weg** zu deinem Dorf: Nordsteig, Schilfweg, Gletscherweg, Krähenpass und Hohlweg.
+- Bis dahin ist die Straße ruhig. Ein graues Schild zeigt schon vorher: „Neuer Weg ab Nacht 10“. So kannst du rechtzeitig Mauer und Türme bauen.
+- Am Tag vor der ersten Nacht auf dem neuen Weg erklärt eine Karte, was passiert. Der Knopf „Mauerzug an der Straße zeigen“ legt einen fertigen Mauerzug genau an diese Straße.
+- Danach greift der Feind jede Nacht über drei der vier Straßen an. Der Kundschafter zeigt am Tag, welche es sind.
+- Ältere Spielstände laden weiter; die neue Straße kommt dazu.
+
 ## v0.70.0 · 2026-12-09 · Lange Belagerung: 12 bis 20 Nächte je Karte
 
 - Jede Karte dauert jetzt viel länger: Kronland und Graupass 12 Nächte, Steinkrone und Weidenfurt 14, Nebelmoor 15, Frostmark und Rabenhöhe 16, Klippenwacht und Dornwald 18, die Nachtzinne 20. Eine Partie dauert etwa 45 bis 90 Minuten.

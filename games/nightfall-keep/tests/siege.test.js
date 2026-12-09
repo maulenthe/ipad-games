@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { createState } from '../src/sim/state.js';
 import { planNight, siegeInfo, waveDef } from '../src/sim/waves.js';
-import { lastNight } from '../src/sim/campaign.js';
+import { buildingNight, lastNight, lessonFor } from '../src/sim/campaign.js';
+import { deserialize } from '../src/sim/save-format.js';
 
 const total = (def) => def.groups.reduce((sum, g) => sum + g.count, 0);
 
@@ -58,4 +59,28 @@ test('the HUD names the siege: growth in percent and the next boss night, nothin
   assert.equal(siegeInfo('frost', waves.length), null);
   assert.deepEqual(siegeInfo('frost', waves.length + 2), { grow: Math.round(200 * siege.ramp), boss: nights });
   assert.equal(siegeInfo('short', 5), null);
+});
+
+test('a new road of the second act: quiet before its night, attacked on its night, announced by its own card', () => {
+  const state = createState(3, 'normal', 'frost');
+  const road = state.paths.find(p => p.opens > 1);
+  assert.equal(road.name, 'Gletscherweg');
+  for (let n = 1; n < road.opens; n++) assert.ok(planNight(state, n).attacks.every(a => a.pathId !== road.id), `night ${n}`);
+  assert.ok(planNight(state, road.opens).attacks.some(a => a.pathId === road.id));
+  state.night = road.opens;
+  const card = lessonFor(state);
+  assert.equal(card.pathId, road.id);
+  assert.match(card.title, /Gletscherweg/);
+  // The card is not a Kronland lesson: the palisade stays open from night 1 on this map.
+  assert.equal(buildingNight(state, 'palisade'), 1);
+  state.night = road.opens - 1;
+  assert.equal(lessonFor(state), null);
+});
+
+test('save v24 -> v25: the roads learn their first night, and the new road comes in', () => {
+  const state = createState(3, 'normal', 'frost');
+  const old = { ...state, saveVersion: 24, paths: state.paths.slice(0, 3).map(({ opens, ...p }) => p) };
+  const loaded = deserialize(JSON.stringify(old));
+  assert.equal(loaded.paths.length, 4);
+  assert.deepEqual(loaded.paths.map(p => p.opens), [1, 1, 1, CONFIG.campaigns.frost.terrain.roads[3].opens]);
 });
