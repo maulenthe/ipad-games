@@ -38,7 +38,10 @@ export function nextCityAnnouncement(state) {
 export function nextConnectionNotice(state) {
   if (!state.rhythm || state.over) return null;
   const id = openConnection(state);
-  return id ? { id, bonus: connectionBonus(state, state.airports[id].connection), open: true } : null;
+  if (!id) return null;
+  const connection = state.airports[id].connection;
+  // `left`: simulation days until the bonus is gone.
+  return { id, bonus: connectionBonus(state, connection), left: Math.max(0, connection.due - state.lastDay), open: true };
 }
 
 export function cityNotice(state) {

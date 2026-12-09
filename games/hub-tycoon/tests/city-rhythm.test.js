@@ -51,7 +51,9 @@ test('the notice shows the open connection until it has a flight, then the next 
   assert.deepEqual(cityNotice(state), { id: 'AMS', days: 3 });
   runDays(state, rhythm.interval);
   assert.equal(nextCityAnnouncement(state), null);
-  assert.deepEqual(cityNotice(state), { id: 'AMS', bonus: connectionBonus(state, state.airports.AMS.connection), open: true });
+  const { connection } = state.airports.AMS;
+  assert.deepEqual(cityNotice(state), { id: 'AMS', bonus: connectionBonus(state, connection), left: connection.due - state.lastDay, open: true });
+  assert.ok(cityNotice(state).left > 0 && cityNotice(state).left <= rhythm.connectionDays, 'the notice says how long the bonus still runs');
   const { routeId } = act(state, { type: 'openRoute', a: 'AMS', b: state.airports.AMS.connection.dest });
   act(state, { type: 'addPlane', routeId, planeType: 'turboprop' });
   runDays(state, arrivalInterval);
@@ -86,7 +88,8 @@ test('city arrivals include the marker id and a version 23 save keeps every pend
   const restored = deserialize(serialize(state));
   assert.equal(restored.saveVersion, SAVE_VERSION);
   assert.deepEqual(restored, JSON.parse(previous));
-  assert.deepEqual(cityNotice(restored), { id: 'AMS', bonus: connectionBonus(restored, restored.airports.AMS.connection), open: true });
+  const { connection } = restored.airports.AMS;
+  assert.deepEqual(cityNotice(restored), { id: 'AMS', bonus: connectionBonus(restored, connection), left: connection.due - restored.lastDay, open: true });
 });
 
 test('the welcome bonus shrinks every day and a late city costs no reputation', () => {

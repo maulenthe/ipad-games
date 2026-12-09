@@ -47,7 +47,7 @@ function cityDot(cityId) {
 function cityNoticeButton(city, onSelect) {
   const label = CITY[city.id].name + (city.open ? ' verbinden' : ' öffnet');
   // An open city shows its shrinking welcome bonus; an announced city shows the days until it opens.
-  const pill = city.open ? (city.bonus > 0 ? '+' + money(city.bonus) : null) : 'in ' + span(city.days, true);
+  const pill = city.open ? (city.bonus > 0 ? `+${money(city.bonus)} · noch ${span(city.left)}` : null) : 'in ' + span(city.days, true);
   return el('button', { class: 'btn city-notice', onclick: () => onSelect(city), 'aria-label': pill ? `${label}, ${pill}` : label },
     cityDot(city.id), el('span', { class: 'city-notice-label' }, label),
     pill ? el('b', { class: 'city-countdown' }, city.open ? null : icon('clock', 14), pill) : null);

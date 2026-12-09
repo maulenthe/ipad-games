@@ -3,15 +3,15 @@
 Regeln: Oberstes Item in „Jetzt“ zuerst. Pro Session **ein** Item fertig und rund (Akzeptanzkriterien erfüllt, Tests grün).
 Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Richtung steht in `VISION.md` → „Richtung 2.0“. Sie ist verbindlich.
 
-## Übergabenotiz (2026-12-08, Claude-HT-Reserve, Codex ohne Tokens)
+## Übergabenotiz (2026-12-09, Claude-HT-Reserve, Codex ohne Tokens)
 
-- **v0.51.0 Neue Städte ohne starre Frist (D3):** `dailyUpdate` (`sim/demand.js`) schiebt `nextUnlockDay`, solange `openConnection(state)` eine Stadt ohne ersten Flug findet. Also wartet höchstens eine Stadt, Abstand mindestens `rhythm.interval`.
-- Keine Reputationsstrafe mehr. `connectionBonus(state, connection)` (`sim/city-rhythm.js`) sinkt linear von 25.000 € auf 0 bis `connection.due`. HUD-Leiste, Flughafen-Fenster und Karten-Marke zeigen ihn. `charged`/`nextCharge` in alten Spielständen sind ohne Wirkung, darum kein neuer Spielstand.
-- **Folge:** Eine passive Airline (eine Route) verliert im Freien Spiel nicht mehr durch Reputation. Sie bleibt klein (4 Städte) und erreicht in Kapiteln weniger Sterne. Bot-Tests sind angepasst. Leerlauf ohne Route verliert weiter.
-- **v0.50.0 Transatlantik (D2), v0.49.0 Nordlicht Air (D1)**, v0.46–v0.48 siehe CHANGELOG.
+- **v0.52.0 Jede Wahl zeigt vorher ihren Preis** (drei QA-Ideen): `nextConnectionNotice` liefert `left` (Sim-Tage bis `due`), die Leiste zeigt „noch N Tage“ (Kasten `with-city` jetzt 380 px).
+- `rivalChoice(state, route)` (`sim/route-forecast.js`) vergleicht Mitgehen (teuerster nicht teurere Preis) und Bleiben; `rivalChoiceCard` im Preis-Fenster.
+- `networkFeeRise(state)` (`sim/network-cost.js`): Netzkosten-Anstieg der nächsten Route; `drawRouteCost` in `render.js` beschriftet die Zieh-Vorschau.
+- **v0.51.0 Neue Städte ohne Frist (D3), v0.50.0 Transatlantik (D2), v0.49.0 Nordlicht Air (D1)**, v0.46–v0.48 siehe CHANGELOG. Kein neuer Spielstand seit v0.51.0.
 - **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat. Umbenennen nur mit Migration.
-- **Nächster Auftrag:** QA-Idee „Umsatz mitgehen/bleiben“ im Preis-Fenster, dann Europa-Lupe im Transatlantik (QA), `panels.js` teilen (791 Zeilen).
-- **Offen:** Eine passive Airline sammelt in 60 Minuten etwa 3 Mio. € Wert (Meilensteine + eine Route). Prognose kennt volle Terminals nicht. Netzkosten beim Ziehen der 4. Route zeigen.
+- **Nächster Auftrag:** Europa-Lupe im Transatlantik (QA 08.12.), dann `panels.js` teilen (jetzt ~830 Zeilen), Ziel-Symbole in Anthrazit (Art 06.12.).
+- **Offen:** Passive Airline sammelt in 60 Min. etwa 3 Mio. € Wert. Prognose kennt volle Terminals nicht. Kauf/Leasing „Bringt pro Woche“ ohne Route (QA 05.12.).
 
 ## Jetzt
 
@@ -132,6 +132,7 @@ _(vom CEO im Push vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- **v0.52.0 – Jede Wahl zeigt vorher ihren Preis:** Restzeit des Städte-Bonus, Mitgehen/Bleiben gegen Nordlicht Air, Netzkosten beim Ziehen der 4. Route.
 - **v0.51.0 – Neue Städte ohne starre Frist (D3):** neue Stadt erst nach dem ersten Flug der letzten, Willkommensbonus sinkt täglich, keine Strafe, Bot-Test Geldkurve Tag 1–30.
 - **v0.43.0 – Warteanzeige:** Ziel-Symbole und Kapazitätsring schaffen Platz auf der Karte.
 

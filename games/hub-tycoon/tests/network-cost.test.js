@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
-import { weeklySlotFee } from '../src/sim/network-cost.js';
+import { networkFeeRise, weeklySlotFee } from '../src/sim/network-cost.js';
 import { createNewGame, createState } from '../src/sim/state.js';
 import { routeOpeningCost } from '../src/sim/actions.js';
 import { playMinutes } from './bots.js';
@@ -26,4 +26,17 @@ test('thirty-minute cash curve: active grows, passive stays small, overstretchin
   assert.ok(active.state.planes.length >= 18 && active.state.planes.length <= 30);
   assert.ok(passive.state.routes.length === 1 && passive.state.unlocked.length < active.state.unlocked.length);
   assert.ok(reckless.state.over);
+});
+
+test('the drag preview names the extra network costs of the next route', () => {
+  const state = createNewGame('free', 1);
+  const { economy: e } = CONFIG;
+  state.routes = Array.from({ length: e.networkFreeRoutes - 1 }, () => ({}));
+  assert.equal(networkFeeRise(state), 0, 'the free routes add no network costs');
+  state.routes.push({});
+  assert.equal(networkFeeRise(state), (e.networkFreeRoutes + 1) * e.networkSlotStep, 'every route pays one step more');
+  const before = state.routes.length * weeklySlotFee(state);
+  const after = (state.routes.length + 1) * weeklySlotFee({ ...state, routes: [...state.routes, {}] });
+  assert.equal(after - before, e.slotFeePerWeek + networkFeeRise(state), 'own slot fee + rise = the whole new bill');
+  assert.equal(networkFeeRise({ ...state, progress: null }), 0, 'campaigns keep their costs');
 });

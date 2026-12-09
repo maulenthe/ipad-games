@@ -6,7 +6,7 @@ import { uncontestedDemand, weeklyDemand } from '../src/sim/demand.js';
 import { fare } from '../src/sim/flights.js';
 import { modelSeatsPerWeek } from '../src/sim/fleet.js';
 import { distanceKm } from '../src/sim/geo.js';
-import { priceForecast } from '../src/sim/route-forecast.js';
+import { priceForecast, rivalChoice } from '../src/sim/route-forecast.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
 import { SAVE_VERSION } from '../src/sim/state.js';
 import { weekSettlement } from './funded.js';
@@ -176,4 +176,20 @@ test('version 27 keeps an active rival and starts its count at zero', () => {
   assert.equal(migrated.saveVersion, SAVE_VERSION);
   assert.deepEqual(migrated.competition, { a: 'BER', b: 'ZRH', since: 168, cheapDays: 0 });
   assert.equal(migrated.rivalBackOn, 0);
+});
+
+test('the price window compares matching the rival with staying dearer', () => {
+  const state = withRoutes();
+  const route = state.routes[1];
+  assert.equal(rivalChoice(state, route), null, 'no rival, no choice');
+  state.competition = { a: route.a, b: route.b, since: 0, cheapDays: 0 };
+  act(state, { type: 'setPrice', routeId: route.id, price: C.price });
+  assert.equal(rivalChoice(state, route), null, 'already not dearer');
+  act(state, { type: 'setPrice', routeId: route.id, price: CONFIG.pricing.normal });
+  const { match, stay } = rivalChoice(state, route);
+  assert.equal(match.price, C.price, 'match = the dearest price that is not dearer');
+  assert.equal(stay.price, CONFIG.pricing.normal);
+  const rows = priceForecast(state, route);
+  assert.deepEqual([match.profit, stay.profit], [C.price, CONFIG.pricing.normal].map(p => rows.find(r => r.price === p).profit));
+  assert.ok(stay.diverted > match.diverted, 'staying dearer sends travellers to the rival');
 });

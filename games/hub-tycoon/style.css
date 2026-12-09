@@ -400,7 +400,7 @@ textarea {
   background: var(--c-panel); color: var(--c-ink); box-shadow: 0 4px 16px var(--c-shadow);
   font-size: 14px; pointer-events: none !important;
 }
-.scenario-objective.with-city { width: min(308px, 76vw); }
+.scenario-objective.with-city { width: min(380px, 76vw); }
 .scenario-objective.with-atlantic { width: min(310px, 44vw); }
 .scenario-objective.hidden { display: none; }
 .scenario-objective:not(.hidden) ~ .hint { top: calc(var(--safe-t) + 148px); }
@@ -542,6 +542,14 @@ textarea {
 .rival-beat span { width: 14px; height: 6px; border-radius: 3px; border: 1px solid var(--c-rival); }
 .rival-beat span.done { background: var(--c-rival); }
 .rival-hint { color: var(--c-rival); margin: 4px 0; }
+.rival-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.rival-option {
+  display: flex; flex-direction: column; gap: 2px; padding: 6px 9px;
+  border: 1px solid var(--c-rival); border-radius: 6px; color: var(--c-ink); font-size: 13px;
+}
+.rival-option strong { font-size: 16px; font-variant-numeric: tabular-nums; }
+.rival-option small { color: var(--c-inkSoft); font-size: 13px; }
+.rival-option.best { border-width: 2px; background: var(--c-rivalPaper); }
 
 /* --- Richtung 2.0: praise, slim panels --- */
 .toast.praise {

@@ -4,7 +4,7 @@ import { distanceKm } from './geo.js';
 import { legFuelCost, planeCosts, seatsPerWeek } from './fleet.js';
 import { fare } from './flights.js';
 import { capacity, transferFactor, uncontestedDemand, weeklyDemand } from './demand.js';
-import { rivalOnRoute } from './competition.js';
+import { dearerPercent, rivalOnRoute } from './competition.js';
 import { planesOnRoute } from './state.js';
 import { itineraries, nextHop, routeBetween } from './network.js';
 
@@ -90,6 +90,17 @@ export function priceForecast(state, route) {
   const rows = [];
   for (let price = min; price <= max; price += step) rows.push(routeWeek(state, route, planes, price));
   return rows;
+}
+
+/**
+ * With the rival on the route and a dearer ticket: profit per week when the player matches the rival
+ * (the dearest price that is not dearer) or stays at the current price. Null when there is nothing to decide.
+ */
+export function rivalChoice(state, route) {
+  if (!rivalOnRoute(state, route.a, route.b) || dearerPercent(state, route.a, route.b, route.price) === 0) return null;
+  const rows = priceForecast(state, route);
+  const match = rows.filter(row => dearerPercent(state, route.a, route.b, row.price) === 0).at(-1);
+  return match ? { match, stay: rows.find(row => row.price === route.price) } : null;
 }
 
 /** Project the same flight schedule the new aircraft would join. */

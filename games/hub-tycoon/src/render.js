@@ -12,6 +12,8 @@ import { capacity, queueStatus } from './sim/demand.js';
 import { connectionBonus, nextCityAnnouncement } from './sim/city-rhythm.js';
 import { destinationColor, drawCitySymbol } from './shapes.js';
 import { money } from './sim/format.js';
+import { networkFeeRise } from './sim/network-cost.js';
+import { routeOpeningCost } from './sim/actions.js';
 
 const K = THEME.color;
 const L = THEME.line;
@@ -20,6 +22,7 @@ const NEW_CITY_DAYS = 4; // pulse + fade-in duration of a new city
 const CHECK_DAYS = 0.3; // how long the income of a landing stays visible
 const QUEUE_WIDTH = CONFIG.ui.queueDestinations * CONFIG.ui.queueSymbolSpacing; // screen pixels
 const tmp = { x: 0, y: 0, angle: 0 };
+const previewPoint = { x: 0, y: 0, angle: 0 };
 
 const landPaths = LAND.map((poly) => poly.map(([lon, lat]) => project(lon, lat)));
 const atlanticPaths = ATLANTIC_LAND.map(poly => poly.map(([lon, lat]) => project(lon, lat)));
@@ -168,6 +171,26 @@ export function createRenderer(canvas) {
     }
     ctx.stroke();
     ctx.setLineDash([]);
+    if (d.target && d.valid !== false) drawRouteCost(state, arcPoint(d.from, d.target, 0.5, previewPoint), px);
+  }
+
+  /** Before the finger lifts: what the new route costs today and how much the network costs rise per day. */
+  function drawRouteCost(state, at, px) {
+    const rise = networkFeeRise(state);
+    const lines = ['Route ' + money(routeOpeningCost(state))];
+    if (rise > 0) lines.push('Netzkosten +' + money(rise) + ' pro Tag');
+    ctx.font = `700 ${14 * px}px ${THEME.font}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 4 * px;
+    ctx.lineJoin = 'round';
+    lines.forEach((text, i) => {
+      const y = at.y - (lines.length - i) * 18 * px;
+      ctx.strokeStyle = K.labelHalo;
+      ctx.strokeText(text, at.x, y);
+      ctx.fillStyle = i ? K.danger : K.ink;
+      ctx.fillText(text, at.x, y);
+    });
   }
 
   function nextColorIndex(state) {

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.52.0 · 2026-12-09 · Jede Wahl zeigt vorher ihren Preis
+
+- Die Leiste oben zeigt jetzt auch die Restzeit des Willkommensbonus: „Amsterdam verbinden · +14 Tsd. € · noch 2 Tage“. Das Flughafen-Fenster sagt, wann der Bonus weg ist.
+- Nordlicht Air: Das Preis-Fenster stellt beide Wege nebeneinander. „Mitgehen“ zeigt den Gewinn pro Tag mit dem Preis von Nordlicht Air, „Bleiben“ den Gewinn mit deinem Preis. Der bessere Weg ist markiert. Bei vollen Flugzeugen lohnt sich Bleiben oft.
+- Neue Route ziehen: Über der Linie steht, was sie heute kostet. Ab der 4. Route steht darunter rot, um wie viel die Netzkosten pro Tag steigen. So siehst du vor dem Loslassen, ob Ausbauen besser ist als Breitwerden.
+
 ## v0.51.0 · 2026-12-08 · Neue Städte ohne starre Frist
 
 - Eine neue Stadt kommt erst, wenn jede Stadt ihren ersten Flug hat. Du bestimmst das Tempo: Es wartet nie mehr als eine Stadt auf dich.

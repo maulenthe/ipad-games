@@ -18,7 +18,7 @@ import { upgradePrice } from './sim/airport.js';
 import { bankruptcyCause, companyValueBreakdown, loanPayment, routeProfit, weeklyLeasing, weeklyOverhead } from './sim/finance.js';
 import { chapterIncludes, chapterRestriction } from './sim/scenarios.js';
 import { featureRestriction, featureUnlocked } from './sim/progress.js';
-import { developmentImpacts, fleetForecast, hubForecast, priceForecast, routeForecast } from './sim/route-forecast.js';
+import { developmentImpacts, fleetForecast, hubForecast, priceForecast, rivalChoice, routeForecast } from './sim/route-forecast.js';
 import { dearerPercent, rivalDaysLeft, rivalNotice, rivalOnRoute, rivalPrice } from './sim/competition.js';
 import { fare } from './sim/flights.js';
 import { airportUpgradeEffect, weeklyTravellers } from './sim/investments.js';
@@ -386,7 +386,7 @@ export function airportPanel(state, id, ctx) {
     relief ? airportUpgradeCard(state, id, relief, ctx.dispatch) : null,
     connection ? el('div', { class: 'connection-note' },
       el('strong', {}, 'Anschluss fehlt'),
-      el('span', {}, bonus > 0 ? 'Der erste Flug bringt +' + money(bonus) + '. Der Bonus sinkt jeden Tag.'
+      el('span', {}, bonus > 0 ? `Der erste Flug bringt +${money(bonus)}. Der Bonus sinkt jeden Tag und ist in ${span(connection.due - state.lastDay, true)} weg.`
         : 'Kein Bonus mehr. Die Stadt wartet ohne Strafe.'),
       el('small', {}, 'Ziehe eine Route nach ' + CITY[connection.dest].name + ' und setze ein Flugzeug ein. Danach kommt die nächste Stadt.')) : null,
     groups.size === 0
@@ -661,6 +661,21 @@ function rivalCard(state, route, { diverted = null, weeks = null } = {}) {
     el('small', {}, counter));
 }
 
+/** Match the rival or stay dearer: both profits per day side by side, the better one marked. */
+function rivalChoiceCard(state, route) {
+  const choice = rivalChoice(state, route);
+  if (!choice) return null;
+  const { match, stay } = choice;
+  const C = CONFIG.competition;
+  const option = (label, estimate, note) => el('div', { class: 'rival-option' + (estimate.profit >= Math.max(match.profit, stay.profit) ? ' best' : '') },
+    el('span', {}, `${label} · ${exactPrice(estimate.ticket)}`),
+    el('strong', {}, signed(estimate.profit, money) + ' pro Tag'),
+    el('small', {}, note));
+  return el('div', { class: 'rival-choice', role: 'group', 'aria-label': 'Gewinn pro Tag: mitgehen oder bleiben' },
+    option('Mitgehen', match, `Nach ${days(C.beatDays, true)} gibt ${C.name} auf.`),
+    option('Bleiben', stay, `${C.name} bleibt.`));
+}
+
 export function pricePanel(state, route, { apply, close }) {
   const rival = rivalOnRoute(state, route.a, route.b);
   const estimates = priceForecast(state, route);
@@ -699,6 +714,7 @@ export function pricePanel(state, route, { apply, close }) {
     el('h2', {}, 'Ticketpreis · ' + routeName(route)),
     el('p', { class: 'muted' }, '10 % teurer: 10 % weniger Reisende. Die Kurve zeigt den Gewinn pro Tag.'),
     rival ? rivalCard(state, route) : null,
+    rivalChoiceCard(state, route),
     canvas,
     el('div', { class: 'price-control' }, el('label', { for: slider.id }, 'Ticketpreis'), priceText, slider),
     metrics,
