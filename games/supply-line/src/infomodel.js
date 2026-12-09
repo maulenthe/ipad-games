@@ -25,7 +25,7 @@ import { fmt } from './ui.js';
 import { rankName, rankInfo } from './sim/veterans.js';
 import { feedCause, makerOf } from './feedcause.js';
 import { modeOf, servedCount, rateFactor, ammoFactor, hallOf } from './sim/service.js';
-import { hitGrade, GRADE, bossHit } from './sim/combat.js';
+import { hitGrade, GRADE, bossHit, dodgeOn } from './sim/combat.js';
 import { armorWord } from './sim/breach.js';
 import { reserveInfo, reserveText } from './sim/reserves.js';
 import { ammoComing } from './marks.js';
@@ -353,6 +353,9 @@ export function createInfoModel(host) {
         if (ts.pierce || ts.multi > 1) lines.push([t('Extra'), [ts.pierce ? t('Durchschlag {n}', { n: ts.pierce }) : '', ts.multi > 1 ? t('{n} Ziele pro Schuss', { n: ts.multi }) : ''].filter(Boolean).join(' · '), [ts.pierce ? 'pierce' : 'damage']]);
         if (ts.splash) lines.push([t('Fläche'), t('{n} Felder', { n: fmtNum(ts.splash) }), ['splash'], 'stat']);
         if (ts.burst) lines.push([t('Sprengradius'), t('{n} Felder', { n: fmtNum(ts.burst) }), ['splash'], 'stat'], [t('Ziele'), t('nur Flieger'), null, 'stat']); // chain F flak
+        // Probe „Sperrfeuer“ (Eisgang): the flak names what it opens for the crossbows, the crossbow what flyers do to it.
+        if (dodgeOn(state) && ts.burst) lines.push([t('Sperrfeuer'), b.assist ? t('{n} Bolzen trafen trudelnde Flieger', { n: fmtNum(b.assist) }) : t('Getroffene Flieger trudeln {n} s', { n: fmtNum(CONFIG.combat.dodge.shaken) })]);
+        else if (dodgeOn(state) && ts.ammo === 'bolts') lines.push([t('Flieger'), t('weichen aus: jeder {n}. Bolzen fliegt vorbei', { n: CONFIG.combat.dodge.every })]);
         const sig = signalFactor(state, b);
         const reach = towerRange(state, b, ts);
         lines.push([sig > 1 ? t('Reichweite (Signal)') : t('Reichweite'), t('{n} Felder', { n: `${ts.minRange ? `${fmtNum(ts.minRange)}–` : ''}${fmtNum(reach)}` }), ['range'], 'stat']);

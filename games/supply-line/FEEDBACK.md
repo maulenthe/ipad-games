@@ -99,6 +99,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
   - Stand v0.283.0 (SL-Lead, 09.12.): **Punkt 4, Depot mit Weiche ausgerollt (Scheibe 1):** Umschlag oder Arsenal, bis Stufe III, auf 8 Karten (Kohlental, Kupferschlucht, Rostfluss, Eisenkessel, Ausgeschöpft, Vorposten, Eisgang, Gletscher). Die übrigen 7 Karten folgen nach neuer Bot-Messung (BACKLOG).
   - Stand v0.285.0 (SL-Lead, 09.12.): **Punkt 4, Scheibe 2a:** Depot mit Weiche auch am Bergpass, dort nur bis Stufe II (mit Stufe III gewann ein Netz nur am Fuß des Hangs). Salzküste bleibt ohne Weiche (Umschlag II trägt dort schon eine reine Armbrust-Verteidigung). v0.286.0: Messingküste (Kampagne bis Stufe II). Hafenfestung, Frostsee, Nordlager, Polarnacht folgen.
   - Stand v0.288.0 (SL-Lead, 09.12.): **Punkt 4, Scheibe 2c:** Frostsee und Hafenfestung mit Weiche (Bots gleich oder besser). Nordlager, Polarnacht und Salzküste bleiben bei den alten Stufen (Gründe in `config.js` und BACKLOG). **Depot-Weiche damit auf 12 von 15 Karten ausgerollt.**
+  - Stand v0.290.0 (SL-Lead, 09.12.): **Kurs (3) „Flak lohnender“ – Probe „Sperrfeuer“ (Eisgang):** Flieger weichen jedem zweiten Bolzen aus; ein Flak-Treffer lässt sie 3 s trudeln, dann trifft jeder Bolzen. Hauptbot 13 ♥, Flak 28 Schaden je Gold (vorher 24), 474 Bolzen-Treffer durch Sperrfeuer; ohne Flak verliert die Linie W16. Wartet aufs Spaß-Tor (CEO/Mauritz).
 
 
 

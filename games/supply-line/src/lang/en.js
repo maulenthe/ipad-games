@@ -1380,6 +1380,12 @@ export const EN = {
     'Dein Gold hätte die Welle gehalten: {note}.': 'Your gold would have held the wave: {note}.',
     // QA 08.12. (Vorposten W12): armour as the cause in preview and defeat (sim/breach.js armorCause).
     '{good} prallen ab': '{good} bounce off',
+    // Probe „Sperrfeuer“ (09.12., Eisgang)
+    'Sperrfeuer': 'Barrage',
+    'Flieger': 'Flyers',
+    '{n} Bolzen trafen trudelnde Flieger': '{n} bolts hit tumbling flyers',
+    'Getroffene Flieger trudeln {n} s': 'Hit flyers tumble for {n} s',
+    'weichen aus: jeder {n}. Bolzen fliegt vorbei': 'dodge: 1 in {n} bolts flies past',
     // Kettenplan mit einem Tipp (07.12.)
     'Kettenplan für {good}': 'Chain plan for {good}',
     'Geht noch nicht': 'Not yet',

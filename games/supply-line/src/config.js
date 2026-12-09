@@ -12,7 +12,7 @@ import { longer } from './latewaves.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.289.0',
+  version: '0.290.0',
 };
 
 export const CONFIG = {
@@ -212,7 +212,10 @@ export const CONFIG = {
         shipShadow: [0.4, 0.5], shipBar: 0.8, rock: 3, rockHz: 0.5, rest: -2.356,
         // POLISH 5 (QA Frostsee W8: flyers lay as a block on the runners): every air enemy is drawn `lift` tiles above
         // its place on the map, its shadow stays on the ground (view only: shots, bursts and falls follow, fxview airLift).
-        lift: 0.45 },
+        lift: 0.45,
+        // Probe „Sperrfeuer“ (Eisgang): a dodged bolt flies `past` × the way and `side` tiles beside the flyer; a tumbling
+        // flyer (flak hit) rocks `wob` tiles and tilts ±`tilt` rad at `wobHz`, and trails 3 rising smoke puffs `gap` × radius apart (`puff` × radius, `puffAlpha`).
+        miss: { past: 1.5, side: 0.35 }, tumble: { wob: 0.08, wobHz: 3, tilt: 0.6, puff: 0.7, puffAlpha: 0.7, gap: 0.9 } },
     },
     hqPulse: { period: 3.2, alpha: 0.35 }, // SL-020: ring from the HQ out to its network radius
   },
@@ -457,7 +460,7 @@ export const CONFIG = {
     runner: { name: 'Läufer', hp: 22, speed: 1.35, gold: 4, leak: 1, radius: 0.28, plural: 'Läufer', hint: 'Der Standardgegner.' },
     swarm: { name: 'Schwarm', hp: 6, speed: 2.2, gold: 1, leak: 1, radius: 0.17, plural: 'Schwärme', hint: 'Schnell und zahlreich. Fällt mit 1 Bolzen, braucht aber viel Munition.' },
     // armor: subtracted from every hit (VISION §7), at least combat.minDamage gets through.
-    flyer: { name: 'Flieger', hp: 16, speed: 1.6, gold: 4, leak: 1, radius: 0.27, air: true, plural: 'Flieger', hint: 'Fliegt und ist schneller als ein Läufer.' },
+    flyer: { name: 'Flieger', hp: 16, speed: 1.6, gold: 4, leak: 1, radius: 0.27, air: true, dodge: true, plural: 'Flieger', hint: 'Fliegt und ist schneller als ein Läufer.' },
     // Kapitel III (map 11, probe chain F): slow armoured air ship – crossbows need „Durchschlag“, the flak breaks it.
     airship: { name: 'Luftschiff', hp: 70, speed: 0.7, gold: 9, leak: 2, radius: 0.46, armor: 3, air: true, plural: 'Luftschiffe',
       hint: 'Fliegt langsam, Panzerung 3, kostet 2 Leben. Nur Armbrust und Flak treffen es.' },
@@ -539,6 +542,9 @@ export const CONFIG = {
     // „Säure frisst Panzer“ (Probe 06.12., CEO-Ja 07.12., Säule 3; every acid map since 08.12.): an etched enemy loses this much
     // armour against every hit (sim/corrosion.js etchPierce) – the acid sprayer opens beetles and bosses for the crossbows behind it.
     etchArmor: 3,
+    // Probe „Sperrfeuer“ (09.12., Frostsee, map flag `dodge`): a flyer dodges every `every`-th bolt (it flies past). A flak
+    // hit makes it tumble for `shaken` s – then every bolt hits. The flak opens the air for the crossbows.
+    dodge: { every: 2, shaken: 3 },
     mineTrigger: 0.45, // tiles – an enemy this close sets a mine off
     mineLife: 30, // s – unused mines vanish after this time
     mineArm: 1, // s – a fresh mine waits this long, so it catches the next group

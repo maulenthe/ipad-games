@@ -29,7 +29,7 @@ import { THEME, biomeOf, hexAlpha, tint } from './theme.js';
 import { t } from './i18n.js';
 import { applyCamera } from './engine/camera.js';
 import { beginStamps, stampsOn } from './stamp.js';
-import { getMap, TERRAIN, TERRAIN_NAMES, gateSpot, exitRoute } from './sim/map.js';
+import { getMap, TERRAIN, TERRAIN_NAMES, gateSpot, exitRoute, pointOnPath } from './sim/map.js';
 import { waveStorms } from './sim/waves.js';
 import { getNetwork, def, centerOf, netRadius, linkMid } from './sim/network.js';
 import { gapText } from './netgap.js';
@@ -65,6 +65,7 @@ const easeOut = (t) => 1 - (1 - t) * (1 - t) * (1 - t);
 /** ART F3: x offset of status sign k of n above an enemy of radius r (two signs sit side by side). */
 const slotX = (n, k, r) => (n === 2 ? (k === 0 ? -0.5 : 0.5) * r : 0);
 
+const trailPt = { x: 0, y: 0 }; // Probe „Sperrfeuer“: reused point of a tumble trail (no allocation per frame)
 let smokeCol = THEME.biomes.coal.smoke; // ART F1: smoke colour of the map's biome (also set in buildingview.js)
 let socketLamp = THEME.biomes.coal.light.glow; // ART D1: net light colour of the biome (also set in buildingview.js)
 let kickSize = 1; // shot move size at this zoom (kickGain), also set in buildingview.js
@@ -1355,7 +1356,7 @@ export function createRenderer(canvas) {
       if (CONFIG.enemies[e.type].boss) bossIds.add(e.id);
     }
     for (const f of state.fx) {
-      if ((f.kind === 'shot' || f.kind === 'hit') && f.id !== undefined && f.grade !== 1) { // ART T: a bounce never flashes
+      if ((f.kind === 'shot' || f.kind === 'hit') && f.id !== undefined && f.grade !== 1 && !f.miss) { // ART T: a bounce never flashes
         const age = f.max - f.ttl;
         const dur = f.grade === 3 && bossIds.has(f.id) ? A.hitFlashBoss : A.hitFlash;
         if (age < dur) hitIds.set(f.id, Math.max(hitIds.get(f.id) ?? 0, 1 - age / dur));
@@ -1384,8 +1385,13 @@ export function createRenderer(canvas) {
     for (const e of state.enemies) {
       if (e.hp <= 0 || !!CONFIG.enemies[e.type].armor !== armoured) continue;
       const r = CONFIG.enemies[e.type].radius * T;
-      const x = e.x * T;
-      const y = (e.y - airLift(e.type)) * T + Math.sin(time * 14 + e.id) * T * 0.03; // POLISH 5: air flies above its lane
+      let x = e.x * T;
+      let y = (e.y - airLift(e.type)) * T + Math.sin(time * 14 + e.id) * T * 0.03; // POLISH 5: air flies above its lane
+      const tumble = e.shakenT > 0 ? A.fx.air.tumble.wob * T * Math.min(1, e.shakenT) : 0;
+      if (tumble) { // Probe „Sperrfeuer“: a tumbling flyer rocks – now every bolt hits it
+        x += Math.sin(time * A.fx.air.tumble.wobHz * TAU + e.id) * tumble;
+        y += Math.cos(time * A.fx.air.tumble.wobHz * 1.7 * TAU + e.id) * tumble;
+      }
       const m = r * 2.2 + T * 0.5; // Leistung: smoke, shield and bars stay inside this margin
       if (x + m < cull.x0 || x - m > cull.x1 || y + m < cull.y0 || y - m > cull.y1) continue;
       if (e.shield > 0) { // energy shield bubble, fades as it weakens
@@ -1399,7 +1405,23 @@ export function createRenderer(canvas) {
       if (e.slowT > 0) softPuff(ctx, x, y, r * 2.2, 0.35, smokeCol); // smoke ("Rauch") around slowed enemies, soft (ART F1)
       const ship = e.type === 'airship';
       if (ship) setEnemyLook({ ship: headingOf(e) });
+      if (tumble) { // the body tilts to and fro (trudeln)
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(Math.sin(time * A.fx.air.tumble.wobHz * TAU + e.id) * A.fx.air.tumble.tilt);
+        ctx.translate(-x, -y);
+      }
       drawEnemyShape(ctx, e.type, x, y, r, time + e.id, hitIds.get(e.id) ?? 0);
+      if (tumble) {
+        ctx.restore();
+        // … and trails smoke over the flock: three puffs behind it on its flight line, the oldest the faintest
+        const TB = A.fx.air.tumble;
+        const map = getMap(state.mapId);
+        for (let k = 1; k <= 3; k++) {
+          pointOnPath(map, e.pos - (TB.gap * k * r) / T, trailPt, e.route);
+          softPuff(ctx, x + (trailPt.x - e.x) * T, y + (trailPt.y - e.y) * T - r * 0.3 * k, r * TB.puff * (0.6 + 0.2 * k), TB.puffAlpha * (1 - k / 4), smokeCol);
+        }
+      }
       drawStatus(e, x, y, r, T, time);
       if (e.hp < e.maxHp) {
         const w = ship ? (CONFIG.anim.fx.air.shipBar * T) / 2 : Math.max(r, 10); // ART B3.5: ship bar 0.8 tiles
@@ -1788,8 +1810,17 @@ export function createRenderer(canvas) {
         // ART F2 Armbrust: a golden bolt flies from the tower to the target, with a short tail
         const B = A.fx.bolt;
         const q = Math.min(1, (1 - a) / B.flight);
-        const dx = (f.x2 - f.x) * T;
-        const dy = (f.y2 - f.y - (airIds.has(f.id) ? A.fx.air.lift : 0)) * T; // a bolt at a flyer flies to its body
+        let dx = (f.x2 - f.x) * T;
+        let dy = (f.y2 - f.y - (airIds.has(f.id) ? A.fx.air.lift : 0)) * T; // a bolt at a flyer flies to its body
+        if (f.miss) { // Probe „Sperrfeuer“: the flyer dodged – the bolt flies on past it, a little to the side
+          const M = A.fx.air.miss;
+          const l = Math.hypot(dx, dy) || 1;
+          const side = ((f.id & 1) ? 1 : -1) * M.side * T;
+          const nx = -dy / l;
+          const ny = dx / l;
+          dx = dx * M.past + nx * side;
+          dy = dy * M.past + ny * side;
+        }
         const len = Math.hypot(dx, dy) || 1;
         const hx = f.x * T + dx * q;
         const hy = f.y * T + dy * q;

@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.290.0 – 2026-12-09 · Probe „Sperrfeuer“ am Eisgang: Flak und Armbrust gehören zusammen
+- **Neu, nur am Eisgang (Probe):** Flieger weichen Bolzen aus. Jeder zweite Bolzen fliegt an ihnen vorbei und kostet trotzdem Munition. Trifft die Flak einen Flieger, trudelt er 3 Sekunden lang. Dann trifft jeder Bolzen.
+- **Du siehst es:** Ein ausgewichener Bolzen fliegt am Flieger vorbei. Ein trudelnder Flieger kippt hin und her und zieht Rauch hinter sich her.
+- **Das Turm-Fenster sagt es (unter „Details“):** Die Armbrust zeigt „Flieger: weichen aus“. Die Flak zählt mit, wie viele Bolzen dank ihr trafen („Sperrfeuer: 120 Bolzen trafen trudelnde Flieger“).
+- **Die Wahl:** Stell die Armbrüste dorthin, wo die Flak die Schwärme trifft. Armbrüste weit weg von der Flak verschießen gegen Flieger die Hälfte ihrer Bolzen.
+- Die späten Wellen am Eisgang sind etwas zäher (die Flieger halten mehr aus), denn Flak und Armbrust zusammen sind stark.
+
 ## v0.289.0 – 2026-12-09 · Die Meisterstufe rechnet gegen den Boss
 - **Polarnacht, Meisterstufe:** Die Karte für Stufe 3 sagt jetzt, was sie gegen den Dampfkoloss bringt. Beim Scharfschützen steht z. B. „Gegen Dampfkoloss (Panzerung 4): je Treffer 14 → 30“ in Grün. Beim Bolzenhagel steht „je Treffer 5,5 – bleibt gleich“, denn mehr Ziele helfen nicht gegen Panzerung. So entscheidet die Zahl im Turm-Fenster, nicht der Tipp aus der Karte nach Welle 10.
 

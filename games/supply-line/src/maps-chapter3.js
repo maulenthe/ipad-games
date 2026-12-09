@@ -101,6 +101,9 @@ export const CHAPTER_3 = {
     cols: 40,
     rows: 26,
     thaw: 7, // the ice carries until this wave is over (sim/thaw.js)
+    // Probe „Sperrfeuer“ (09.12.): flyers dodge bolts until a flak hit makes them tumble (CONFIG.combat.dodge). Measured
+    // BRIDGE_E 12 → 15 ♥, without flak W20 → W16. Not on Frostsee: there the frost starves the flak until W10.
+    dodge: true,
     // SL 1.1 Punkt 7 (08.12.): its own face – a river knee. The river comes down from the north edge and turns west at
     // the knee; the HQ stands inside the knee. The road follows the far bank (Uferstraße: east bank down, south bank
     // west), turns south before the west bank and comes back east as a loop through the south land to the gate.
@@ -136,7 +139,9 @@ export const CHAPTER_3 = {
       // the late waves easily – so a low start and a steep late ramp. BRIDGE_E: hp 0.7 → 16 ♥, 0.75 → 13 ♥,
       // 0.8 → 10 ♥, 0.9 loses W12; lateHp 1.3 costs nothing late, 2.2 → 14 → 12 ♥ (flak 24 damage per gold), 3.5 loses.
       hp: 0.75,
-      lateHp: 2.2,
+      // Probe „Sperrfeuer“ (09.12.): flak and crossbows together hold the late flocks easily (2.2: 15 → 15 ♥ late), so the
+      // late ramp rises: 2.55 → 13 ♥ (late −2), with the Frostsee kit 13 ♥, Eisern 3 ♥; 2.6 → kit 9 ♥, 2.8 loses (cliff).
+      lateHp: 2.55,
       startTech: ['chainB', 'chainF'],
       // Ground waves with beetles (armour: mortars need iron from the far bank), flyers and airships for the flak.
       // Luftweg 05.12.: the air takes the short way down the river and passes only the towers on the bank, so there is
@@ -166,8 +171,9 @@ export const CHAPTER_3 = {
         },
         {
           id: 'flak', opens: ['gaswell', 'flakworks', 'flak'], when: { after: 3 }, locked: 'Kommt nach Welle 3.',
-          title: 'Kette F und Flak', icon: 'flak',
-          text: 'Die Gasbohrung steht nur am Eis. Das Flakwerk macht aus Gas und Eisen Schrapnell. Die Flak trifft nur Flieger.',
+          // Probe „Sperrfeuer“ (09.12.): the card names the rule before the first flyers (W4).
+          title: 'Kette F und Sperrfeuer', icon: 'flak',
+          text: 'Das Flakwerk macht aus Gas und Eisen Schrapnell. Die Flak trifft nur Flieger. Hier weichen Flieger aus: Jeder zweite Bolzen fliegt vorbei. Nach einem Flak-Treffer trudeln sie 3 s. Dann trifft jeder Bolzen.',
           tipHead: 'So geht’s:',
           tip: 'Flieger folgen dem Fluss (gestrichelte Linie). Stelle die Flak an das Ufer im Knie. Auch die Flak braucht Eisen: Ohne Weg über eine Brücke steht sie nach dem Eisgang still.',
         },
@@ -508,8 +514,8 @@ export const CHAPTER_3_EN = {
         text: 'The river is frozen: your network reaches over the ice. After wave 7 the ice breaks. Then only the two bridges lead to the far bank.',
         tipHead: 'How to:', tip: 'Fetch the ore over the ice first. Before the ice breaks, build a way over a bridge.',
       }, {
-        locked: 'Comes after wave 3.', title: 'Chain F and flak',
-        text: 'The gas well stands only by the ice. The flak works turns gas and iron into shrapnel. The flak hits only flyers.',
+        locked: 'Comes after wave 3.', title: 'Chain F and barrage',
+        text: 'The flak works turns gas and iron into shrapnel. The flak hits only flyers. Here flyers dodge: every second bolt flies past. After a flak hit they tumble for 3 s. Then every bolt hits.',
         tipHead: 'How to:', tip: 'Flyers follow the river (dashed line). Set the flak on the bank in the knee. The flak needs iron too: without a way over a bridge it stands still after the ice breaks.',
       }],
     },

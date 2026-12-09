@@ -102,6 +102,7 @@ export function stepEnemies(state, dt) {
     }
     let speed = d.speed * speedMul;
     if (e.stunT > 0) { e.stunT = Math.max(0, e.stunT - dt); speed = 0; }
+    if (e.shakenT > 0) e.shakenT = Math.max(0, e.shakenT - dt); // Probe „Sperrfeuer“: the tumble after a flak hit
     if (e.sab) speed = 0; // SL-052: a saboteur stands still while it cuts a link (sim/sabotage.js)
     if (e.sap) speed = 0; // SL-052: a sapper stands still while it drills (sim/sapper.js)
     if (e.slowT > 0) { speed *= e.slowF; e.slowT = Math.max(0, e.slowT - dt); }
@@ -332,10 +333,36 @@ export function stepTowers(state, dt) {
     b.aim = Math.atan2(target.y - c.y, target.x - c.x);
     for (const e of hitList) {
       const fx = { kind: 'shot', id: e.id, src: b.id, x: c.x, y: c.y, x2: e.x, y2: e.y, ttl: 0.12, max: 0.12 };
+      const how = boltOnFlyer(state, e, t);
+      if (how === 'miss') fx.miss = true;
       pushFx(state, fx);
-      damageEnemy(state, e, t.damage, b, t.pierce, 1, fx);
+      if (how !== 'miss') damageEnemy(state, e, t.damage, b, t.pierce, 1, fx);
     }
   }
+}
+
+/** Whether flyers dodge bolts on this map (Probe „Sperrfeuer“, map flag `dodge`). */
+export function dodgeOn(state) {
+  return !!CONFIG.maps[state.mapId]?.dodge;
+}
+
+/**
+ * Probe „Sperrfeuer“ (09.12., Frostsee): a bolt at a flyer. A steady flyer dodges every `dodge.every`-th bolt ('miss');
+ * a tumbling one (flak hit) takes every bolt ('shaken', the flak that shook it counts the hit). Else null.
+ */
+function boltOnFlyer(state, e, t) {
+  if (t.ammo !== 'bolts' || !CONFIG.enemies[e.type].dodge || !dodgeOn(state)) return null;
+  const st = (state.stats.dodge ??= { miss: 0, shaken: 0 });
+  if (e.shakenT > 0) {
+    st.shaken += 1;
+    const flak = state.buildings.find((x) => x.id === e.shakenBy);
+    if (flak) flak.assist = (flak.assist ?? 0) + 1;
+    return 'shaken';
+  }
+  e.dodgeN = ((e.dodgeN ?? 0) + 1) % CONFIG.combat.dodge.every;
+  if (e.dodgeN !== 0) return null;
+  st.miss += 1;
+  return 'miss';
 }
 
 /**
@@ -350,6 +377,7 @@ function fireBurst(state, b, t, c, target) {
   for (const e of state.enemies) {
     if (e.hp <= 0 || !isAir(e)) continue;
     if ((e.x - bx) ** 2 + (e.y - by) ** 2 > r2) continue;
+    if (CONFIG.enemies[e.type].dodge && dodgeOn(state)) { e.shakenT = CONFIG.combat.dodge.shaken; e.shakenBy = b.id; } // Sperrfeuer
     damageEnemy(state, e, t.damage, b, t.pierce);
   }
   pushFx(state, { kind: 'flak', x: c.x, y: c.y, x2: bx, y2: by, r: t.burst, ttl: 0.35, max: 0.35 });

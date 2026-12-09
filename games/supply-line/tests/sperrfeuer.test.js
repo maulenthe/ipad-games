@@ -1,0 +1,108 @@
+// Probe „Sperrfeuer“ (09.12., Eisgang): flyers dodge every second bolt; a flak hit makes them tumble for a few seconds,
+// then every bolt hits. The flak opens the air for the crossbows instead of competing with them.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { CONFIG } from '../src/config.js';
+import { CHAPTER_3_EN } from '../src/maps-chapter3.js';
+import { createState } from '../src/sim/state.js';
+import { applyAction } from '../src/sim/actions.js';
+import { buildingAt } from '../src/sim/buildings.js';
+import { spawnEnemy, stepTowers, stepEnemies, dodgeOn } from '../src/sim/combat.js';
+import { playBot } from './helpers.js';
+import { BRIDGE_E } from './bots-eis.js';
+
+const D = CONFIG.combat.dodge;
+
+/** Eisgang with one loaded tower of `type` at (col,row) and one enemy of `kind` right beside it. */
+function scene(type, kind = 'flyer', mapId = 'eisgang', col = 12, row = 11) {
+  const s = createState(1, mapId, 'normal', 'campaign');
+  s.learned.flak = true;
+  s.gold = 999;
+  assert.ok(applyAction(s, { type: 'build', building: type, col, row }).ok, type);
+  const b = buildingAt(s, col, row);
+  const ammo = CONFIG.buildings[type].tower.ammo;
+  b.input[ammo] = 8;
+  spawnEnemy(s, kind, 50, 0); // much HP: no bolt kills it
+  const e = s.enemies[0];
+  e.x = col + 1.5;
+  e.y = row + 1.5;
+  return { s, b, e };
+}
+
+function shoot(s, b) {
+  b.cooldown = 0;
+  stepTowers(s, 0.001);
+}
+
+test('Sperrfeuer is a probe on Eisgang only; only the flyer dodges', () => {
+  assert.equal(dodgeOn(createState(1, 'eisgang', 'normal', 'campaign')), true);
+  for (const id of ['frostsee', 'kohlental', 'gletscher', 'polarnacht']) assert.equal(dodgeOn(createState(1, id, 'normal', 'campaign')), false, id);
+  assert.equal(CONFIG.enemies.flyer.dodge, true);
+  assert.ok(!CONFIG.enemies.airship.dodge, 'the slow air ship does not dodge');
+});
+
+test('a steady flyer dodges every second bolt: the bolt flies past and still costs ammo', () => {
+  const { s, b, e } = scene('crossbow');
+  const hp = [];
+  for (let i = 0; i < 4; i++) { shoot(s, b); hp.push(e.hp); }
+  assert.equal(b.input.bolts, 4, 'four bolts used');
+  assert.ok(hp[0] < e.maxHp, 'first bolt hits');
+  assert.equal(hp[1], hp[0], 'second bolt flies past');
+  assert.ok(hp[2] < hp[1]);
+  assert.equal(hp[3], hp[2]);
+  assert.equal(s.stats.dodge.miss, 2);
+  assert.equal(s.fx.filter((f) => f.kind === 'shot' && f.miss).length, 2, 'the picture shows the miss');
+});
+
+test('a flak hit makes the flyer tumble: then every bolt hits, and the flak counts them', () => {
+  const { s, b: flak, e } = scene('flak');
+  shoot(s, flak);
+  assert.equal(e.shakenT, D.shaken);
+  assert.equal(e.shakenBy, flak.id);
+  assert.ok(applyAction(s, { type: 'build', building: 'crossbow', col: 14, row: 11 }).ok);
+  const bow = buildingAt(s, 14, 11);
+  bow.input.bolts = 8;
+  flak.input.flak = 0; // only the crossbow shoots now
+  let hp = e.hp;
+  for (let i = 0; i < 4; i++) { shoot(s, bow); assert.ok(e.hp < hp, `bolt ${i + 1} hits the tumbling flyer`); hp = e.hp; }
+  assert.equal(flak.assist, 4);
+  assert.equal(s.stats.dodge.shaken, 4);
+  stepEnemies(s, D.shaken + 0.1);
+  assert.equal(e.shakenT, 0, 'the tumble ends');
+});
+
+test('air ships and other maps: every bolt hits as before', () => {
+  const ship = scene('crossbow', 'airship');
+  shoot(ship.s, ship.b); const a = ship.e.hp; shoot(ship.s, ship.b);
+  assert.ok(ship.e.hp < a, 'the air ship does not dodge');
+  const other = scene('crossbow', 'flyer', 'frostsee', 29, 5);
+  shoot(other.s, other.b); const f = other.e.hp; shoot(other.s, other.b);
+  assert.ok(other.e.hp < f, 'no dodge on Frostsee');
+  assert.equal(other.s.stats.dodge, undefined);
+});
+
+test('the flak card names the rule with the values from CONFIG (Deutsch and English)', () => {
+  const de = CONFIG.maps.eisgang.campaign.learn.find((c) => c.id === 'flak');
+  const en = CHAPTER_3_EN.eisgang.campaign.learn[1];
+  assert.equal(D.every, 2, 'the cards say „jeder zweite“ / „every second“');
+  assert.match(de.text, new RegExp(`jeder zweite Bolzen.*trudeln sie ${D.shaken} s`, 'i'));
+  assert.match(en.text, new RegExp(`every second bolt.*tumble for ${D.shaken} s`));
+});
+
+test('bots: with the rule the flak pays – the flak bot holds, without flak the bolts fly past and the line falls', (t) => {
+  // Measured 09.12. (lateHp 2.55): flak bot 13 ♥ (rule off: 12 ♥), without flak W16 either way – but there 184 bolts miss.
+  const opts = { mapId: 'eisgang', rules: 'campaign', spend: true };
+  const noAir = new Set(['gaswell', 'flakworks', 'flak']);
+  const gone = new Set(BRIDGE_E.filter((o) => o[0] === 'flak').map((o) => `${o[1]},${o[2]}`));
+  const bare = BRIDGE_E.filter((o) => !noAir.has(o[0]) && !(o[0] === 'upgrade' && gone.has(`${o[1]},${o[2]}`)));
+  const flak = playBot(BRIDGE_E, opts);
+  assert.equal(flak.phase, 'won');
+  assert.ok(flak.lives >= 10, `${flak.lives} ♥`);
+  const opened = flak.buildings.filter((b) => b.type === 'flak').reduce((n, b) => n + (b.assist ?? 0), 0);
+  assert.ok(opened >= 200, `bolt hits on tumbling flyers: ${opened}`);
+  assert.ok(opened > flak.stats.dodge.miss, `more bolts opened (${opened}) than lost (${flak.stats.dodge.miss})`);
+  const without = playBot(bare, opts);
+  assert.equal(without.phase, 'lost');
+  assert.ok(without.stats.dodge.miss >= 100, `misses without flak: ${without.stats.dodge.miss}`);
+  t.diagnostic(`Flak ${flak.lives} ♥, ${opened} Bolzen auf trudelnde Flieger, ${flak.stats.dodge.miss} vorbei · ohne Flak W${without.wave}, ${without.stats.dodge.miss} vorbei`);
+});
