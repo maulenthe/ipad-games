@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.274.3 – 2026-12-09 · Aufgeräumt: die Gebäude
+- Nichts Neues zum Sehen: Die Zeichnung der Gebäude und Türme (Sockel, Ausbaustufen, Hallen, Depots, HQ) hat jetzt eine eigene Datei. Sie sehen aus und bewegen sich wie vorher.
+
 ## v0.274.2 – 2026-12-09 · Aufgeräumt: das Gelände
 - Nichts Neues zum Sehen: Die Zeichnung des Geländes (Boden, Wald, Felder, Wasser, Brücken, Weg mit Pfeilen, Tore) hat jetzt eine eigene Datei. Die Karten sehen aus wie vorher.
 
