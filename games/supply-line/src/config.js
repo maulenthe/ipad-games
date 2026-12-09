@@ -12,7 +12,7 @@ import { longer } from './latewaves.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.281.1',
+  version: '0.281.2',
 };
 
 export const CONFIG = {
@@ -277,6 +277,7 @@ export const CONFIG = {
   // idleGold (QA 2026-12-02): from this much unspent gold the defeat reason names it.
   // netShare (QA 2026-12-02): below this share of the red stretch reachable from the network, the advice is a depot first.
   breach: { step: 0.5, gapMin: 3, emptyShare: 0.35, supplyLow: 0.7, coverLowSeconds: 8, refEnemy: 'runner', idleGold: 100, netShare: 0.5,
+    broodShare: 0.5, broodTowers: ['mortar', 'crossbow'], // QA 09.12. (Polarnacht W25): a boss brood that cost this share of the lives is the cause
     armorShare: 0.4, // QA 08.12. (Vorposten W12): armour took this share of the tower damage → „Bolzen prallen ab“
     // QA 08.12. (Hafenfestung W18, Probe „Sturm auf ein Tor“): a group with a front and at least stormMin enemies is a
     // storm; it is the cause when its gate lost at least stormShare of the lives of the wave („✗ Sturm Nordtor · −15 ♥“).

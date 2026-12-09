@@ -66,7 +66,7 @@ import { scoreOf } from './sim/score.js';
 import { scoreFactor } from './sim/modifiers.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
 import { campaignOrder, normalizeStars, nextMap, mapAfter, enterVictory, isGuided, menuDifficulty, nextDifficulty, levelChange, goalModel, endlessGoal, livesForStar, livesStarNotice, livesToSpare, openStars } from './campaign.js';
-import { breachReport, frontBreak, coverageHint, forecastAmmoCause, armorWord, stormLine } from './sim/breach.js';
+import { breachReport, frontBreak, coverageHint, forecastAmmoCause, armorWord, stormLine, broodLine, broodAct } from './sim/breach.js';
 import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, buildLimit, crossbowRoom } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
 import { feedCause } from './feedcause.js';
@@ -2186,6 +2186,9 @@ function supplyPreview(st) {
       // QA 08.12. (Hafenfestung W18): a storm that costs the lives at its gate is the cause in front („Sturm am Nordtor: 36
       // Schildträger“); the supply cause moves behind „Details“.
       if (f.storm) Object.assign(out, { storm: f.storm, cause: stormLine(f.storm), detail: out.cause ?? out.detail });
+      // QA 09.12. (Polarnacht W25): a boss that falls near the gate and whose brood runs through is the cause in front
+      // („Dampfkoloss fällt zu spät: 12 Schwärme laufen durch“), with the heavy-hit tiers as the advice.
+      else if (f.brood) Object.assign(out, { brood: f.brood, short: false, armor: null, cause: broodLine(f.brood), detail: out.cause ?? out.detail, hint: out.gold ? null : broodAct(f.brood) });
       return out;
     }
     // QA 07.12. (Kohlental W10–W13, „Prognose: 4 % leer“ and a rat without effect): a wave that costs no life holds.

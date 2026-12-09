@@ -5,7 +5,7 @@ import { CONFIG } from '../config.js';
 import { t, low, LANG, int } from '../i18n.js';
 import { getMap, gateSpot, exitRoute, routeLen, pointOnPath } from './map.js';
 import { def, centerOf } from './network.js';
-import { towerStats, towerRange } from './towers.js';
+import { towerStats, towerRange, topTier } from './towers.js';
 import { isAir } from './combat.js';
 import { buildCost } from './talents.js';
 import { modMul } from './modifiers.js';
@@ -417,6 +417,46 @@ export function stormLine(st) {
 }
 
 /**
+ * QA 09.12. (Polarnacht W25, Probe Meisterstufe: „Prognose und Endfenster nennen die falsche Ursache“): the wave fell
+ * because a boss died near the gate and its brood (the swarms it releases) ran through – not the supply, not the
+ * armour (it took 2 % of the damage). The hard line holds because its heavy hits fell the boss half a map earlier.
+ * `state`: after the wave (history entry of state.wave) or while it runs (waveBrood); `lost`: lives the wave cost.
+ * { boss, n, brood, lives, hard } when the brood cost at least B.broodShare of them, else null.
+ * n/brood: count and type of the largest brood; hard: names of the heavy-hit tiers the player can buy.
+ */
+export function broodCause(state, lost) {
+  const s = ensureStats(state);
+  const e = s.history[s.history.length - 1];
+  const by = (e?.wave === state.wave ? e.brood : s.waveBrood) ?? {};
+  let boss = null;
+  for (const k of Object.keys(by)) if (!boss || by[k] > by[boss]) boss = k;
+  if (!boss || !(lost > 0) || by[boss] < B.broodShare * lost) return null;
+  const [brood, n] = (CONFIG.enemies[boss].spawnOnDeath ?? []).reduce((a, x) => (x[1] > a[1] ? x : a), [null, 0]);
+  return { boss, n, brood, lives: by[boss], hard: hardTiers(state) };
+}
+
+/** Names of the heavy-hit tiers (path 0, highest tier this match allows) of the towers in B.broodTowers. */
+function hardTiers(state) {
+  const top = topTier(state);
+  return B.broodTowers.map((type) => def(type).paths?.[0]?.tiers?.[Math.min(top, 3) - 1]?.name).filter(Boolean);
+}
+
+/** „Dampfkoloss fällt zu spät“ – the short cause of the folded preview (broodCause). */
+export function broodWord(b) {
+  return t('{boss} fällt zu spät', { boss: CONFIG.enemies[b.boss].name });
+}
+
+/** „Dampfkoloss fällt zu spät: 12 Schwärme laufen durch“ – the cause line of the open preview (broodCause). */
+export function broodLine(b) {
+  return t('{boss} fällt zu spät: {n} {enemies} laufen durch', { boss: CONFIG.enemies[b.boss].name, n: b.n, enemies: CONFIG.enemies[b.brood]?.plural ?? def(b.brood).name });
+}
+
+/** „Schwere Treffer holen ihn früher vom Weg: „Großkaliber“, „Scharfschütze“.“ – the step for a brood cause. */
+export function broodAct(b) {
+  return t('Schwere Treffer holen ihn früher vom Weg: {tiers}.', { tiers: b.hard.map((name) => t('„{name}“', { name })).join(', ') });
+}
+
+/**
  * The same rule on a forecast with empty towers (sim/forecast.js: lost = % of fire time without ammo, list = dry
  * towers, waveTime). Dry flak against flyers counts like airDry: at least B.emptyShare of the air towers. false for f.ok.
  */
@@ -447,10 +487,26 @@ export function breachReport(state, needs = null) {
   const r = causeReport(state, needs);
   const map = getMap(state.mapId);
   const st = waveStorms(state.wave, state).filter((x) => exitRoute(map, x.front) === r.gate.route).sort((a, b) => b.count - a.count)[0];
-  if (!st) return r;
+  if (!st) return broodReport(state, r);
   const gate = gateName(state.mapId, r.gate.route);
   const head = t('{n} {enemies} stürmten nur das {gate}. Sieh vor jeder Welle auf die Zahlen je Front.', { n: st.count, enemies: CONFIG.enemies[st.type]?.plural ?? def(st.type).name, gate });
   return { ...r, storm: { ...st, gate }, title: t('Durchbruch: Sturm am {gate}', { gate }), text: `${head} ${r.text}` };
+}
+
+/**
+ * QA 09.12. (Polarnacht W25): a boss fell near the gate and its brood broke through – the window names the boss and
+ * the heavy-hit tiers instead of „zu wenig Bolzen“ (the hard line had the same supply and held). r: causeReport.
+ */
+function broodReport(state, r) {
+  const prev = ensureStats(state).history.findLast((e) => e.wave < state.wave);
+  const lost = (prev?.lives ?? state.lives) - Math.max(0, state.lives);
+  const b = broodCause(state, lost);
+  if (!b) return r;
+  const boss = CONFIG.enemies[b.boss].name;
+  const cause = t('Der {boss} fiel nah am Tor. Seine {n} {enemies} kosteten {lives} ♥.', { boss, n: b.n, enemies: CONFIG.enemies[b.brood]?.plural ?? def(b.brood).name, lives: b.lives });
+  const act = broodAct(b);
+  const { fix, head, ...rest } = r;
+  return { ...rest, reason: 'brood', icon: b.boss, brood: b, title: t('Durchbruch: {boss} fiel zu spät', { boss }), text: `${cause} ${act}`, cause, act };
 }
 
 function causeReport(state, needs = null) {

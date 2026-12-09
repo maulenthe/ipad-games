@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.281.2 – 2026-12-09 · Fix: Prognose und Niederlage nennen den Boss, der zu spät fällt
+- **Die richtige Ursache:** Fällt ein Dampfkoloss (oder der Leviathan) erst nah am Tor, laufen seine Schwärme durch. Bisher sagten Prognose und Endfenster dann „Mörser leer“ oder „zu wenig Bolzen“ – obwohl der Nachschub gleich war wie bei einem Sieg. Jetzt steht dort „✗ Dampfkoloss fällt zu spät · −9 ♥“ und in der Vorschau „Dampfkoloss fällt zu spät: 12 Schwärme laufen durch“.
+- **Der Schritt dazu:** „Schwere Treffer holen ihn früher vom Weg: „Großkaliber“, „Scharfschütze“.“ Ohne Meisterstufe nennt das Spiel „Splitter“ und „Durchschlag“.
+- **Polarnacht, Welle 25:** Mit der breiten Linie (Bolzenhagel, Sperrfeuer) fällt der zweite Koloss erst kurz vor dem Tor; mit der harten Linie fällt er auf halbem Weg. Das Endfenster sagt jetzt genau das.
+
 ## v0.281.1 – 2026-12-09 · Fix: Die neuen Turmplätze bleiben auch nach dem Laden
 - **Nach dem Neuladen sind die Turmplätze noch da:** Wählst du am HQ oder am Depot die Leitstelle oder den Umschlag, merkt sich der Spielstand die neuen Turmplätze. Schließt Safari die App im Hintergrund, stehen Messing-Punkte und „N neue Turmplätze ›“ nach „Weiterspielen“ wieder auf der Karte (bis zum Bau, höchstens 3 Wellen).
 

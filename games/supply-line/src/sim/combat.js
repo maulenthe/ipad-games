@@ -31,6 +31,7 @@ export function spawnEnemy(state, type, hpMul, pos = 0, route = 0) {
     enemy.maxShield = enemy.shield;
   }
   state.enemies.push(enemy);
+  return enemy;
 }
 
 /** Whether a ground-only weapon can hit this enemy. */
@@ -110,7 +111,7 @@ export function stepEnemies(state, dt) {
       const before = state.lives;
       state.lives = Math.max(0, state.lives - d.leak);
       state.stats.leaked += 1;
-      recordLeak(state, e.type, before - state.lives);
+      recordLeak(state, e.type, before - state.lives, e.brood);
       recordGateLeak(state, exitRoute(map, e.route), before - state.lives);
       continue;
     }
@@ -199,7 +200,10 @@ export function damageEnemy(state, e, amount, src = null, pierce = 0, shieldMul 
     if (d.convoy) convoyCaught(state, e, pushFx); // Probe Tross: loot into the HQ, the next wave gets weaker
     // Bosses release their brood around the spot where they fell (slightly behind and ahead).
     for (const [type, count] of d.spawnOnDeath ?? []) {
-      for (let i = 0; i < count; i++) spawnEnemy(state, type, state.waveHp, Math.max(0, e.pos - 0.6 + (1.2 * i) / count), e.route);
+      for (let i = 0; i < count; i++) {
+        const b = spawnEnemy(state, type, state.waveHp, Math.max(0, e.pos - 0.6 + (1.2 * i) / count), e.route);
+        if (b) b.brood = e.type; // QA 09.12. (Polarnacht W25): its lives count for the boss that fell too late
+      }
     }
   }
 }

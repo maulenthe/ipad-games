@@ -52,6 +52,7 @@ export function newStats() {
     history: [], // per finished (or lost) wave: { wave, lives, gold, leaked, time, earned, delivered, kills, towerTime, readyTime, top }
     waveKills: {}, // tower id -> kills in the running wave (SL-024: best tower of the wave)
     waveDry: {}, // tower id -> seconds without ammo or network in the running wave (Engpass: which tower)
+    waveBrood: {}, // QA 09.12.: boss type -> lives its brood cost in the running wave
     waveArmor: {}, // QA 08.12.: tower type -> [damage on armoured enemies before armour, damage armour took] in the running wave
     etch: { foes: 0, dmg: 0, kills: 0 }, // probe „Säure frisst Panzer“: etched armour, extra damage of other towers, falls
   };
@@ -96,10 +97,12 @@ export function recordKill(state, src) {
 }
 
 /** An enemy of this type reached the end of the path and cost `lives` lives. */
-export function recordLeak(state, type, lives) {
+export function recordLeak(state, type, lives, brood = null) {
   if (lives <= 0) return;
   const by = (state.stats.livesBy ??= {});
   by[type] = (by[type] ?? 0) + lives;
+  // QA 09.12. (Polarnacht W25): lives of the brood a boss released when it fell, by boss type, in the running wave
+  if (brood) { const w = (state.stats.waveBrood ??= {}); w[brood] = (w[brood] ?? 0) + lives; }
 }
 
 /** The enemy type that cost the most lives: { type, name, lives } or null. Ties: config order. */
@@ -228,10 +231,13 @@ export function recordWave(state) {
   s.waveDry = {};
   const armor = armorCut(s.waveArmor);
   s.waveArmor = {};
+  const brood = Object.keys(s.waveBrood ?? {}).length ? s.waveBrood : null;
+  s.waveBrood = {};
   s.history.push({
     wave: state.wave, lives: state.lives, gold: state.gold, leaked: s.leaked, time: Math.round(state.time),
     earned: s.earned, delivered: s.delivered, kills: s.kills, towerTime: s.towerTime, readyTime: s.readyTime, top, dry,
     ...(armor ? { armor } : {}),
+    ...(brood ? { brood } : {}),
   });
 }
 
