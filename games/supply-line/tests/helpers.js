@@ -119,7 +119,7 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
       if (retire) for (const b of s.buildings.filter((o) => o.status === 'depleted')) applyAction(s, { type: 'demolish', id: b.id });
       const growing = grow && next >= orders.length; // campaign too (Paket B 08.12.: late waves of chapter III)
       // grow: a starving chain (worked-out fields, SL-055) is repaired before any tower tier
-      if (growing && starving(s) && growStep(s, typeof grow === 'number' ? grow : 0)) { /* built: no tier this second */ }
+      if (growing && starving(s) && growStep(s, typeof grow === 'number' ? grow : 0, cap)) { /* built: no tier this second */ }
       else if (spend === 'surplus') spendGold(s, next < orders.length ? orderCost(s, orders[next]) : 0);
       else if (spend === 'mixed') {
         // Before the next tower: upgrade first (SL-026: a tier is worth more per gold than a new tower).
@@ -133,7 +133,7 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
       }
       else if (spend && next >= orders.length) spendGold(s, 0, 0, tierCap);
       // grow (Endlos II proof): after the list, surplus goes into more towers and chain (tests/grow.js)
-      if (growing) growStep(s, typeof grow === 'number' ? grow : 0);
+      if (growing) growStep(s, typeof grow === 'number' ? grow : 0, cap);
     }
     // SLC-019: milestone = (state) => id picks from an open endless offer (null: the offer stays open, nothing changes)
     if (milestone && s.milestoneOffer) applyAction(s, { type: 'milestone', id: milestone(s) });

@@ -19,9 +19,9 @@ const c = (mapId, extra = {}) => ({ mapId, rules: 'campaign', spend: true, ...ex
 // [map, main orders, opts, passive orders]
 export const SUPPLY_ROWS = [
   ['eisenkessel', BOTH_E, c('eisenkessel'), PASSIVE_EK],
-  ['bergpass', FOOT_P, c('bergpass'), []],
-  ['salzkueste', ACID_S, c('salzkueste'), []],
-  ['ausgeschoepft', MAIN_A, c('ausgeschoepft', { retire: true, cap: { sawmill: 4 } }), PASSIVE_A],
+  ['bergpass', FOOT_P, c('bergpass', { grow: true, cap: { depot: 4 } }), []], // late waves need the gold spent (09.12.)
+  ['salzkueste', ACID_S, c('salzkueste', { grow: true }), []],
+  ['ausgeschoepft', MAIN_A, c('ausgeschoepft', { retire: true, cap: { sawmill: 4 }, spend: 'surplus' }), PASSIVE_A], // as the main bot (lesson-margins)
   ['vorposten', LINK_V, c('vorposten', { spend: 'mixed' }), PASSIVE_V],
   ['hafenfestung', ALL_H, c('hafenfestung'), PASSIVE_H],
   ['frostsee', FLAK_F, c('frostsee', { grow: true }), PASSIVE_F], // late waves need the gold spent (09.12.)

@@ -102,16 +102,18 @@ export function starving(s) {
  * One grow step (call once per simulated second after the order list; endless or campaign). Keeps `reserve` gold.
  * Returns what it built ({ type, col, row }) or null.
  */
-export function grow(s, reserve = 0) {
+export function grow(s, reserve = 0, cap = null) {
   if (s.phase === 'won' || s.phase === 'lost' || (idle.get(s) ?? 0) > s.time) return null;
-  const done = growOnce(s, reserve);
+  const done = growOnce(s, reserve, cap);
   if (!done) idle.set(s, s.time + REST);
   return done;
 }
 
-function growOnce(s, reserve) {
+// cap – { type: n } like playBot: a player who keeps the challenge builds no more of that type (09.12., Bergpass).
+function growOnce(s, reserve, cap) {
   const build = (type, tile) => {
     if (!tile || s.gold - buildCost(s, type) < reserve) return null;
+    if (cap?.[type] != null && s.buildings.filter((b) => b.type === type).length >= cap[type]) return null;
     return applyAction(s, { type: 'build', building: type, col: tile.col, row: tile.row }).ok ? { type, ...tile } : null;
   };
   const types = towerTypes(s);

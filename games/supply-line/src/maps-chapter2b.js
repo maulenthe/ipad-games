@@ -62,6 +62,9 @@ export const CHAPTER_2B = {
       tech: ['doubleShift', 'depot2', 'ammoEff', 'reserve', ...SWITCHES],
       // Third star: at most 4 sawmills at any time – tear down a worked-out sawmill before you build the next.
       challenge: { kind: 'maxBuilt', type: 'sawmill', n: 4, plural: 'Sägewerke' },
+      // Karten länger und tiefer (09.12., tests/late-c2.mjs): jammers with beetles (mortars), swarm masses, flyers.
+      lateHp: 0.7, late: [null, [['jammer', 4, 2, 4], ['beetle', 5, 1.4, 8]], null, [['swarm', 30, 0.12, 6]],
+        [['flyer', 10, 0.4, 6], ['jammer', 3, 2, 4]], null, [['beetle', 8, 1, 6], ['jammer', 5, 1.8, 4]]],
       learn: [
         {
           id: 'reserves', opens: [], when: { built: 'sawmill' }, locked: 'Kommt mit deinem ersten Sägewerk.',
@@ -131,6 +134,10 @@ export const CHAPTER_2B = {
       ],
       tech: ['doubleShift', 'depot2', 'ammoEff', 'reserve', ...SWITCHES],
       challenge: { kind: 'maxBuilt', type: 'depot', n: 4, plural: 'Depots' },
+      // Karten länger und tiefer (09.12., tests/late-c2.mjs): saboteurs and sappers on the crossings, with armour.
+      // The linked network keeps 16 ♥; two networks kept apart pay in the late waves (15 → 7 ♥).
+      lateHp: 0.7, late: [null, [['saboteur', 5, 2, 4], ['beetle', 4, 1.4, 8]], null, [['sapper', 3, 2.4, 6], ['shield', 6, 1.2, 8]],
+        [['saboteur', 6, 1.8, 4], ['swarm', 24, 0.12, 10]], null, [['sapper', 3, 2.2, 4], ['beetle', 6, 1.1, 6], ['saboteur', 5, 2, 10]]],
       learn: [
         {
           id: 'outpost', opens: [], when: { built: 'crossbow' }, locked: 'Kommt mit deiner ersten Armbrust.',

@@ -38,7 +38,7 @@ test('the pressure rises through the late waves: total enemy HP of the finale is
 });
 
 test('a second chain does at least as well as crossbows alone on the long maps (Salzküste, Vorposten)', (t) => {
-  const salt = { mapId: 'salzkueste', rules: 'campaign', spend: true };
+  const salt = { mapId: 'salzkueste', rules: 'campaign', spend: true, grow: true }; // 09.12.: late waves need the gold
   const acid = playBot(ACID_S, salt);
   const bows = playBot(BOWS_S, salt);
   assert.equal(acid.phase, 'won');

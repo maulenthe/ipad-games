@@ -2,6 +2,19 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-09 – v0.281.0, Kapitel II: späte Wellen mit eigener Frage (`tests/late-c2.mjs`)
+
+Vorher (v0.280.1): kein Hauptbot verliert nach W14 ein ♥, Gold am Ende Bergpass 1.539, Vorposten 1.620 (fest). Normal, Seed 1 (deterministisch).
+
+| Karte | lateHp | Hauptbot mit Nachbau (`grow`) | fester Bot ohne Nachbau | Lektion-Gegenprobe |
+|---|---|---|---|---|
+| Bergpass | 0,55 → 0,8 | `FOOT_P` 18 ♥ (L 30 · E 8), 40 Min., 4 Depots | verliert W20 (733 Gold) | Hang verliert W12 |
+| Salzküste | 0,55 → 0,7 | `ACID_S` 20 ♥ (L 30 · E 10), 45 Min. | verliert W23 | nur Armbrust mit Nachbau 8 ♥, fest L20 |
+| Ausgeschöpft | 0,7 | `MAIN_A` 18 ♥ (unverändert) | 18 ♥ | – |
+| Vorposten | 0,7 | `LINK_V` 16 ♥ | 16 ♥ (1.848 Gold) | getrennt 15 → 7 ♥ (fest und Nachbau) |
+
+Befund: Höhere lateHp wirken auch aufs Finale. Käfer-Kolonnen sind eine Klippe (2 ♥ je Käfer; Salzküste 0,8 → Säure verliert W23, 0,95 → W21). Vorposten `LINK_V` hält bis lateHp 1,8 alles; erst 2,0 kostet den festen Bot 11 ♥ im Finale, aber dann verliert getrennt mit Nachbau (L18). Darum bleibt Vorposten bei 0,7.
+
 ## 2026-12-09 – v0.271.1, alle 15 Karten × 3 Schwierigkeiten nach den neuen Kartenformen, Spätwellen und Gold
 
 Hauptbot je Karte (erste Zeile in `tests/lesson-margins.mjs`), Kampagne, `spend`, Seeds 1–5. **Die Seeds 1–5 liefern auf allen Karten dasselbe Ergebnis**: Die Kampagne ist deterministisch, eine Messung je Karte genügt.

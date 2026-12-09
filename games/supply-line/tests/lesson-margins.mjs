@@ -39,8 +39,9 @@ export const ROWS = [
   ['kupferschlucht', 'tesla', TESLA_K, c('kupferschlucht')], ['kupferschlucht', 'bows', CROSSBOWS_K, c('kupferschlucht')],
   ['rostfluss', 'bridge', BRIDGE_R, c('rostfluss')], ['rostfluss', 'west', WEST_R, c('rostfluss')],
   ['eisenkessel', 'both', BOTH_E, c('eisenkessel')], ['eisenkessel', 'north', NORTH_E, c('eisenkessel')], ['eisenkessel', 'lean', LEAN_E, c('eisenkessel')],
-  ['bergpass', 'fuß', FOOT_P, c('bergpass')], ['bergpass', 'hang', KEHREN_P, c('bergpass')],
-  ['salzkueste', 'acid', ACID_S, c('salzkueste')], ['salzkueste', 'bows', BOWS_S, c('salzkueste')],
+  // Karten länger und tiefer (09.12.): the late waves of maps 6 and 7 need the spare gold spent (grow, tests/late-c2.mjs).
+  ['bergpass', 'fuß', FOOT_P, c('bergpass', { grow: true, cap: { depot: 4 } })], ['bergpass', 'hang', KEHREN_P, c('bergpass', { grow: true, cap: { depot: 4 } })],
+  ['salzkueste', 'acid', ACID_S, c('salzkueste', { grow: true })], ['salzkueste', 'bows', BOWS_S, c('salzkueste', { grow: true })],
   ['vorposten', 'link', LINK_V, c('vorposten', { spend: 'mixed' })], ['vorposten', 'split', SPLIT_F, c('vorposten', { spend: 'mixed' })],
   ['hafenfestung', 'all', ALL_H, c('hafenfestung', { each: stormReact(waveGroups, applyAction) })], ['hafenfestung', 'middle', MIDDLE_H, c('hafenfestung')],
   ['frostsee', 'flak', FLAK_F, c('frostsee')], ['frostsee', 'bows', CROSS_F, c('frostsee')],

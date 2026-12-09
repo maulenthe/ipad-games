@@ -10,6 +10,7 @@ import { playBot } from './helpers.js';
 import { PASSIVE_P, FOOT_P, VALLEY_P, KEHREN_P } from './bots-berg.js';
 
 const ID = 'bergpass';
+const STAR = { depot: 4 }; // a player who keeps the third star builds no 5th depot (grow too)
 test('Bergpass follows Eisenkessel and opens after a victory', () => {
   assert.equal(CONFIG.campaign.order[5], ID);
   assert.equal(isMapUnlocked({}, {}, ID), false);
@@ -28,7 +29,7 @@ test('Bergpass: passive loses; the active bot wins on normal and easy in 30–46
   assert.equal(passive.phase, 'lost');
   t.diagnostic(`Passiv: Welle ${passive.wave}, ${passive.lives} Leben`);
   for (const difficulty of ['normal', 'easy']) {
-    const result = playBot(FOOT_P, { mapId: ID, rules: 'campaign', spend: true, difficulty });
+    const result = playBot(FOOT_P, { mapId: ID, rules: 'campaign', spend: true, difficulty, grow: true, cap: STAR });
     assert.equal(result.phase, 'won', `${difficulty}: wave ${result.wave}, lives ${result.lives}`);
     if (difficulty === 'normal') assert.ok(result.lives <= 18, `difficulty: ${result.lives} lives`);
     assert.ok(result.time / 60 >= 30 && result.time / 60 <= 46, `${difficulty}: ${result.time / 60} min`);
@@ -39,11 +40,21 @@ test('Bergpass: passive loses; the active bot wins on normal and easy in 30–46
 // Own shape 08.12. (SL 1.1 Punkt 7, tests/bots-berg.js): the lesson is the way round the foot of the slope and up the
 // flat plateau edge to the bends. Over the slope the links carry 40 % less; the foot alone leaves the bends empty.
 test('Bergpass: four depots round the foot win the star; over the slope or only at the foot loses', () => {
-  const result = playBot(FOOT_P, { mapId: ID, rules: 'campaign', spend: true });
+  const result = playBot(FOOT_P, { mapId: ID, rules: 'campaign', spend: true, grow: true, cap: STAR });
   assert.equal(result.phase, 'won');
   assert.equal(result.challenge.broken, false);
   assert.ok(result.lives >= 15, `Sternziel: ${result.lives} Leben`);
-  for (const plan of [KEHREN_P, VALLEY_P]) assert.equal(playBot(plan, { mapId: ID, rules: 'campaign', spend: true }).phase, 'lost');
+  for (const plan of [KEHREN_P, VALLEY_P]) assert.equal(playBot(plan, { mapId: ID, rules: 'campaign', spend: true, grow: true, cap: STAR }).phase, 'lost');
+});
+
+// Karten länger und tiefer (09.12., tests/late-c2.mjs): the late waves repeat the questions of the map (swarm masses,
+// beetle columns, a flyer flock). The same plan without more towers loses there with hundreds of gold left.
+test('Bergpass: the late waves ask for more towers – the bot that stops building loses late with gold left', () => {
+  const late = CONFIG.maps[ID].campaign.late;
+  for (const type of ['swarm', 'beetle', 'flyer']) assert.ok(late.flat().some((g) => g?.[0] === type), type);
+  const fixed = playBot(FOOT_P, { mapId: ID, rules: 'campaign', spend: true });
+  assert.equal(fixed.phase, 'lost');
+  assert.ok(fixed.wave > 14 && fixed.gold >= 300, `W${fixed.wave}, ${Math.round(fixed.gold)} gold`);
 });
 
 test('Bergpass has its own shape: five bends, the HQ behind the slope, no copy of Kohlental', () => {

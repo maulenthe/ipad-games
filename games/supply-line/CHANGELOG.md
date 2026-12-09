@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.281.0 – 2026-12-09 · Kapitel II: Die späten Wellen fragen wieder etwas
+- **Die Wellen vor dem Finale sind keine Füllwellen mehr.** Auf Bergpass, Salzküste, Ausgeschöpft und Vorposten bringt fast jede zweite späte Welle eine eigene Aufgabe – passend zur Karte:
+  - **Bergpass:** Schwärme in Massen, Panzerkäfer-Kolonnen und ein Fliegerschwarm. Wer nach dem ersten Plan nichts mehr baut, verliert in Welle 20 mit über 700 Gold in der Tasche. Mit mehr Armbrüsten hältst du 18 ♥.
+  - **Salzküste:** Käfer-Kolonnen für die Säure, ein Fliegerschwarm, den die Säure nicht trifft, zum Schluss Käfer mit Schildträgern. Ohne neue Türme fällt die Küste in Welle 23. Nur mit Armbrüsten bleiben dir 8 ♥ statt 20.
+  - **Ausgeschöpft:** Störsender mit Käfern, Schwärme und Flieger, während die Wälder leer werden.
+  - **Vorposten:** Saboteure und Sappeure an den Kreuzungen, dazu Käfer und Schildträger. Zwei getrennte Netze zahlen dafür (15 → 7 ♥), das verbundene Netz hält.
+- **Dein Gold hat einen Zweck:** Die späten Wellen auf Bergpass und Salzküste sind stärker. Weiterbauen lohnt sich bis zum Finale.
+
 ## v0.280.1 – 2026-12-09 · Aufgeräumt: Hauptmenü und Kampagnen-Karten
 - **Für dich ändert sich nichts.** Was das Hauptmenü und das Kampagnen-Fenster zeigen, rechnet jetzt eine eigene Datei mit eigenem Test. Das Spiel bleibt gleich; der Code ist leichter zu ändern.
 

@@ -28,7 +28,12 @@ export const CHAPTER_2 = {
     wonTip: 'Der Bergpass hält. Deine Träger haben sich den Weg verdient.',
     campaign: {
       hp: 1.245, // own shape 08.12. (tests/bots-berg.js): FOOT_P 18 ♥ (20 ♥ at 1.24, 16 ♥ at 1.25, 12 ♥ at 1.26)
-      lateHp: 0.55, // v0.237: the first map of the chapter stays a crossbow map – its late waves grow in number, not in HP
+      // Karten länger und tiefer (09.12., tests/late-c2.mjs): the late waves ask the questions of the map again –
+      // swarm masses (more crossbows), beetle columns („Durchschlag“), flyer flocks (crossbows where they pass).
+      // lateHp 0.55 → 0.8: a bot that stops building after its list loses W20 with 733 gold left; one that spends the
+      // gold on more crossbows keeps 18 ♥ (the gold has a purpose).
+      lateHp: 0.8, late: [null, [['swarm', 30, 0.12, 6]], null, [['beetle', 5, 1.4, 6]], [['flyer', 14, 0.35, 6]], null,
+        [['beetle', 6, 1.2, 6], ['swarm', 30, 0.12, 20]]],
       // Ernte 08.12. („Keine Welle ohne Wahl“, tests/choice-map.mjs): W6 a swarm mass (more crossbows), W9 a beetle column
       // (tiers: „Durchschlag“), W12 a flyer flock (crossbows where the flyers pass). Nothing new built costs 4–6 ♥.
       waves: [1, 2, 3, 4, 5, { wave: 6, add: [['swarm', 24, 0.15, 8]] }, 7, { wave: 8, add: [['beetle', 2, 2.4, 6]] },
@@ -79,6 +84,11 @@ CHAPTER_2.salzkueste = {
   wonTip: 'Die Salzküste hält. Der Wind bringt heute nur Salz, keine Gegner.',
   campaign: { ...CHAPTER_2.bergpass.campaign, hp: 1.1, // own shape 08.12. (tests/bots-salz.js): ACID_S 20 ♥ (plateau 1.0–1.11, cliff from 1.13); BOWS_S and WEST_S lose
     challenge: { kind: 'maxGateLeak', n: 1 },
+    // Karten länger und tiefer (09.12., tests/late-c2.mjs): beetle columns for the acid, flyer flocks it cannot hit.
+    // lateHp 0.55 → 0.7: acid bot that keeps building 20 ♥, the same bot without more towers loses W23, crossbows
+    // alone (keep building) 8 ♥.
+    lateHp: 0.7, late: [null, [['beetle', 5, 1.4, 6]], null, [['flyer', 16, 0.35, 6]], [['swarm', 30, 0.12, 6], ['beetle', 5, 1.4, 10]], null,
+      [['beetle', 8, 1.1, 6], ['shield', 8, 1.1, 10]]],
     tech: ['doubleShift', 'chainE', 'depot2', 'ammoEff', 'reserve', ...SWITCHES],
     // QA-Spaß 07.12. („Die Säure kam bei mir nie ins Spiel“, 82 FP in W11): chain B comes along from the earlier maps
     // like a delivery – only chain E (40 FP) stands between the player and the acid, around wave 5.

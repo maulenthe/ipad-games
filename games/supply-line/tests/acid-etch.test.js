@@ -43,14 +43,16 @@ test('the Salzküste learn card names the armour the acid eats (DE and EN)', () 
 // Own shape 08.12. (SL 1.1 Punkt 7): the main bot keeps every life with the acid; the same network with crossbows
 // only loses. The etching opens every armoured enemy that passes the sprayers (the lives gap of the old shape is
 // no longer measurable at 20 ♥ – Hafenfestung below keeps the with/without comparison).
-test('Salzküste rewards the acid sprayer in front of crossbows: all lives, every etched beetle falls, crossbows alone lose', async () => {
-  const opts = { mapId: 'salzkueste', rules: 'campaign', difficulty: 'normal', spend: true };
+test('Salzküste rewards the acid sprayer in front of crossbows: all lives, every etched beetle falls, crossbows alone bleed', async () => {
+  const opts = { mapId: 'salzkueste', rules: 'campaign', difficulty: 'normal', spend: true, grow: true };
   const withEtch = playBot(ACID_S, opts);
   assert.equal(withEtch.phase, 'won');
   assert.equal(withEtch.lives, (await import('../src/sim/difficulty.js')).level('normal').lives);
   assert.ok(withEtch.stats.etch.foes >= 50, `etched ${withEtch.stats.etch.foes}`);
   assert.ok(withEtch.stats.etch.kills >= withEtch.stats.etch.foes * 0.9, `kills ${withEtch.stats.etch.kills}`);
-  assert.equal(playBot(BOWS_S, opts).phase, 'lost');
+  // 09.12. (late waves): crossbows alone that keep building survive the late beetles with ≥ 10 ♥ less (or lose).
+  const bows = playBot(BOWS_S, opts);
+  assert.ok(bows.phase === 'lost' || bows.lives <= withEtch.lives - 10, `crossbows ${bows.phase} ${bows.lives} ♥`);
   assert.equal(playBot(PASSIVE_S, { mapId: 'salzkueste', rules: 'campaign', difficulty: 'easy' }).phase, 'lost');
 });
 

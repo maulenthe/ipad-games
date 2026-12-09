@@ -23,7 +23,7 @@ test('Salt Coast: passive loses; the acid bot wins on easy and normal in 30–46
   const passive = playBot(PASSIVE_S, { mapId: 'salzkueste', rules: 'campaign' });
   assert.equal(passive.phase, 'lost');
   for (const difficulty of ['easy', 'normal']) {
-    const s = playBot(ACID_S, { mapId: 'salzkueste', rules: 'campaign', difficulty, spend: true });
+    const s = playBot(ACID_S, { mapId: 'salzkueste', rules: 'campaign', difficulty, spend: true, grow: true });
     assert.equal(s.phase, 'won');
     assert.ok(s.time >= 1800 && s.time <= 2760, `${difficulty}: ${s.time} s`);
     assert.ok(s.lives >= (difficulty === 'easy' ? 23 : 15), `${difficulty}: ${s.lives} lives`);
@@ -37,6 +37,17 @@ test('Salt Coast: passive loses; the acid bot wins on easy and normal in 30–46
 // loses, and the acid alone on the west shore loses too: the network has to go round the lagoon to the east shore.
 test('Salt Coast: crossbows only lose; staying on the west shore loses', () => {
   for (const plan of [BOWS_S, WEST_S]) assert.equal(playBot(plan, { mapId: 'salzkueste', rules: 'campaign', spend: true }).phase, 'lost');
+});
+
+// Karten länger und tiefer (09.12., tests/late-c2.mjs): the late waves bring beetle columns and a flyer flock. Who stops
+// building after the first plan loses with gold in the pocket; who keeps building with the acid keeps every life.
+test('Salt Coast: the late waves ask for more towers – the acid bot without more towers loses late', () => {
+  const late = CONFIG.maps.salzkueste.campaign.late;
+  assert.ok(late.filter(Boolean).length >= 4, 'most late waves bring extra groups');
+  assert.ok(late.flat().some((g) => g?.[0] === 'beetle') && late.flat().some((g) => g?.[0] === 'flyer'));
+  const fixed = playBot(ACID_S, { mapId: 'salzkueste', rules: 'campaign', spend: true });
+  assert.equal(fixed.phase, 'lost');
+  assert.ok(fixed.wave > 16, `lost in the late waves, not before: W${fixed.wave}`);
 });
 
 test('Salt Coast has its own shape: a horseshoe round the lagoon, the HQ on the spit, no copy of another map', () => {
