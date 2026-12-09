@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.57.0 · 2026-12-09 · Eine ruhige Europakarte
+
+- Die Küsten sind jetzt weiche Linien statt gerader Striche mit spitzen Ecken. Die Karte sieht aus wie gezeichnet.
+- Beim Start ist die Karte weiter weg: Du siehst die Nordsee, den Ärmelkanal, Irland und Dänemark. Berlin, Paris und London stehen mit Abstand zum Rand in der Mitte.
+
 ## v0.56.0 · 2026-12-09 · Ist die rote Kasse gefährlich?
 
 - Im Fenster „Kauf oder Leasing“ steht unter „Kasse danach“ jetzt die Antwort auf die Frage „Reicht das?“. Grün: „Dein Netz bringt danach +40.613 € am Tag. Die Fixkosten sind gedeckt.“ Eine kleine Kasse ist dann kein Problem.

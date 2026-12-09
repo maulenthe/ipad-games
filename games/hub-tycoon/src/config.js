@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.56.0',
+  version: '0.57.0',
 };
 
 const BERLIN_PARIS = {
@@ -131,6 +131,7 @@ export const CONFIG = {
     atlanticMinZoom: 0.10,
     maxZoom: 1.6,
     fitPadding: 90, // screen px around the start cities
+    startEdge: 0.25, // before the first route: share of the screen between the start cities and its edge
     fitRight: 180, // keep room for the side panel next to the start cities
     panelFitRight: 390, // keep both route endpoints clear of the open panel
     hudTop: 64,

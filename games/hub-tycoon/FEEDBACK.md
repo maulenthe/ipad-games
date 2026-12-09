@@ -9,7 +9,6 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [NORMAL] (Art, 2026-12-09) **Die Karte beim Start: Küsten wie mit dem Lineal (v0.55.0, 1180 × 820, erste Route).** Berlin, Paris und London füllen den Schirm; die Küsten sind wenige gerade Strecken mit spitzen Ecken (`mapdata.js` ist absichtlich grob, `render.js` zieht sie mit `lineTo`). Bei diesem Zoom wirkt das Land wie ein Entwurf, nicht wie eine Mini-Metro-Karte. Vorschlag (kein neues Datenpaket): Küsten als weiche Kurve zeichnen (`quadraticCurveTo` durch die Mittelpunkte der Strecken, wie schon bei den Flugbögen) und den Start-Zoom so wählen, dass Nordsee, Ärmelkanal und Alpenrand zu sehen sind (Städte ≥ 25 % vom Rand). Erwartung: Das erste Bild sieht aus wie eine ruhige, gezeichnete Europakarte. Großer Gewinn, kleine Änderung.
 
 > **Feature-Entscheidungen des Gesellschafters (07.12., 23:15) – gelten vor „Hub Tycoon 2.1“.** Volle Liste mit Kommentaren: `ENTSCHEIDUNGEN.md`. In der Nacht 07./08.12. baut eine interaktive Claude-Session (CEO, Auftrag von Mauritz) die Pakete A–C direkt auf `main`. Codex: danach `git pull`, dann weiter.
 
@@ -79,6 +78,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 
 ## Übernommen
+
+- [x] [NORMAL] (Art, 2026-12-09) **Die Karte beim Start: Küsten wie mit dem Lineal (v0.55.0, 1180 × 820, erste Route).** Berlin, Paris und London füllen den Schirm; die Küsten sind wenige gerade Strecken mit spitzen Ecken (`mapdata.js` ist absichtlich grob, `render.js` zieht sie mit `lineTo`). Bei diesem Zoom wirkt das Land wie ein Entwurf, nicht wie eine Mini-Metro-Karte. Vorschlag (kein neues Datenpaket): Küsten als weiche Kurve zeichnen (`quadraticCurveTo` durch die Mittelpunkte der Strecken, wie schon bei den Flugbögen) und den Start-Zoom so wählen, dass Nordsee, Ärmelkanal und Alpenrand zu sehen sind (Städte ≥ 25 % vom Rand). Erwartung: Das erste Bild sieht aus wie eine ruhige, gezeichnete Europakarte. Großer Gewinn, kleine Änderung. → erledigt in v0.57.0 (Küsten und Seen als weiche Kurve, Startansicht mit 25 % Rand um die Startstädte; Berlin, Paris, London bei 1180 × 820 je ≥ 25 % vom Rand).
 
 - [x] [NORMAL] (QA-Spaß, 2026-12-09) **„Kasse danach“ im Fenster Kauf oder Leasing (v0.55.0): Note 6/10, Verständlichkeit 6/10.** Gespielt per Playwright (1180 × 820, Touch): Smoke-Stand Berlin – Paris, Tag 2, Kasse 158.690 €, Turboprop. „Kaufen“ ist blau empfohlen, aber „Kasse danach 8.690 €“ steht rot mit „Fixkosten 20.000 € pro Tag“. Leasen bringt −3.037 € am Tag. Ich weiß nicht: Ist der rote Wert eine Gefahr (Pleite morgen?) oder nur ein Hinweis? Das Fenster empfiehlt und warnt zugleich. **Idee:** Unter dem roten Wert eine Zeile mit der Antwort: „Deine Routen bringen +N € am Tag – die Fixkosten sind gedeckt“ (grün) oder „Morgen fehlt Geld – warte 1 Tag“ (rot, dann keine Empfehlung). → erledigt in v0.56.0 (grüne Zeile „Dein Netz bringt danach +N € am Tag. Die Fixkosten sind gedeckt.“, rote Zeile „Morgen fehlt Geld“ ohne Empfehlung, sonst Reichweite der Kasse in Tagen).
 

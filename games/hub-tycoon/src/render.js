@@ -64,9 +64,15 @@ export function createRenderer(canvas) {
     mapKey = '';
   }
 
+  // Soft coasts (Art 09.12.): the curve runs through the midpoints, the coarse data points steer it.
   function polyPath(c, pts) {
-    c.moveTo(pts[0].x, pts[0].y);
-    for (let i = 1; i < pts.length; i++) c.lineTo(pts[i].x, pts[i].y);
+    const n = pts.length;
+    c.moveTo((pts[n - 1].x + pts[0].x) / 2, (pts[n - 1].y + pts[0].y) / 2);
+    for (let i = 0; i < n; i++) {
+      const p = pts[i];
+      const q = pts[(i + 1) % n];
+      c.quadraticCurveTo(p.x, p.y, (p.x + q.x) / 2, (p.y + q.y) / 2);
+    }
     c.closePath();
   }
 
