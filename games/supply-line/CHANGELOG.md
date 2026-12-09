@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.293.5 – 2026-12-09 · Aufgeräumt: Die Vorschau rechnet in eigener Datei
+- **Im Spiel ändert sich nichts.** Die Prognose der nächsten Welle, die Probe des Bau-Rats, der Vergleich „Nachschub oder Feuerkraft“ und der Gold-Plan stehen jetzt in einer eigenen Datei. Die Hauptdatei ist damit 230 Zeilen kürzer (3.076 → 2.845). So bleibt das Spiel leichter zu pflegen.
+
 ## v0.293.4 – 2026-12-09 · Englisch: Das Ziel nach „Nochmal für den Stern“
 - **Behoben:** Nach einem Sieg mit offenem Stern startet „Nochmal“ die Karte mit dem Ziel als Meldung. Auf Englisch stand dort noch „Sieg mit mindestens 9 Leben“. Jetzt: „Goal of this match: ★ Win with at least 9 lives“.
 

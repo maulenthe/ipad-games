@@ -30,7 +30,7 @@ import { settingsModel, devAllowed } from './settings.js';
 import { attachInput } from './engine/input.js';
 import { pathTilesUnder, pickSlot } from './dodge.js';
 import { forecastJump, quietJump, jumpNoise, emptyJump, makeJumpPop, jumpBadgeOn, drawJumpPop } from './forecastjump.js';
-import { waveProgress, leadEnemy, forecastLine, forecastLevel, forecastHead, barLevel, needBar, livesCause, emptyLine, fireFirst, callCost, FORECAST_OK_HINT, holdsView, showsAdvice, plainCover, goldPlanView } from './wavebar.js';
+import { waveProgress, leadEnemy, forecastLine, forecastLevel, forecastHead, barLevel, needBar, livesCause, emptyLine, callCost, FORECAST_OK_HINT, holdsView, showsAdvice, plainCover } from './wavebar.js';
 import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera, fitRowsView, revealLeftOf, fitBoxView, clearView, zoomTries, belowBar, snapTop, startRows } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
@@ -56,8 +56,8 @@ import { bannerFor, mapAlert, trackLoss, lossFading, threatLine, enemyAdvise, ac
 import { createPanHint, panHintDue, panHintBottom, panHintYields, mapFits } from './panhint.js';
 import { idleTail, restOffer } from './sim/idletail.js';
 import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine } from './sim/stats.js';
-import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult, fireStep } from './sim/forecast.js';
-import { trialStep, trialSteps, trialStart, trialStepJob, trialResult, trialBetter, duelFireSteps, duelBetter, firePrice, goldPlanStart, goldPlanBetter } from './sim/trial.js';
+import { forecastable, forecastKey } from './sim/forecast.js';
+import { trialStep } from './sim/trial.js';
 import { foesUnder } from './signfit.js';
 import { TERRAIN, getMap, gateSpot, gatesOf, exitRoute, routeLen, routeBox, entriesOf, entrySpot } from './sim/map.js';
 import { gateSigns, gateName, entryName, signRoutes, signHalfW } from './gatesign.js';
@@ -76,6 +76,7 @@ import { radioHole, jamZone } from './sim/jammer.js';
 import { techDelta, ladderText } from './techdelta.js';
 import { depotSuggestions, suggestionText, supplyStep, stepTarget, depotSpotFor, breachStep, breachFire, breachGold, breachSlow, stageGain, freshSpots, spotsLabel } from './netplan.js';
 import { createInfoModel, fmtNum, goodName } from './infomodel.js';
+import { createForecastRun } from './forecastrun.js';
 import { netGaps, gapFor, gapAlert, gapCostsStar } from './netgap.js';
 import { drawNetAims } from './netaimview.js';
 import { createShowcase, stepShowcase, showcaseView } from './sim/showcase.js';
@@ -1104,6 +1105,17 @@ function anyResearchable() {
   return Object.keys(CONFIG.tech.nodes).some((id) => checkResearch(state, id).ok);
 }
 
+// Code-Umbau (Scheibe 6): the forecast run lives in forecastrun.js; the names stay the same here.
+const { fc, gp, duel, updateForecast, nextForecast, forecastNeeds, forecastLoss, ammoLoss, toolBalance, wantedStep, checkedNow, goldPreview, duelFix, duelAdvice, slowStep } = createForecastRun({
+  state: () => state,
+  titleOpen: () => ui.isTitleOpen(),
+  advise: () => advise(),
+  coverAdvice: () => cover.shown?.advice,
+  crossbowFix: () => crossbowFix(),
+  steerTrial: (ms) => updateSteerTrial(ms),
+  jump: forecastJumped,
+});
+
 // Code-Atlas Scheibe 4a: the info panel models live in infomodel.js; main.js lends them the running match.
 const info = createInfoModel({
   now: () => ({ state, selectedId, tool }),
@@ -1851,259 +1863,16 @@ function advise() {
   return showsAdvice(level(state.difficulty).id) || (CONFIG.tutorial.guided.advice && isGuided(meta.stars, state));
 }
 
-/**
- * CEO 2026-12-02: the build step the preview wants to advise before the next wave, or null (green forecast, or the
- * supply comes first). The reach advice of „In Reichweite“ first, else the firepower step of a forecast with lost
- * lives; a crossbow the bolts cannot feed becomes 'chain' (factories first).
- */
-function wantedStep() {
-  const f = nextForecast();
-  if (!f || !advise()) return null; // UX-Pass U4: Normal and Eisern get no build step (no trial needed)
-  if (f.ok && !(f.lives > 0)) return null; // green: no tower advice
-  if (!f.ok && (f.lives > 0 || f.level === 'low')) return null; // 'first': supply before towers
-  let st = trialStep(cover.shown?.advice) ? cover.shown.advice : f.lives > 0 ? fireStep(state) : null;
-  if (st === 'crossbow' && crossbowFix()) st = 'chain';
-  return st;
-}
-
-// CEO 2026-12-02: trial of the build advice – the next wave on a copy with the advised build (sim/trial.js), stepped in
-// slices after the forecast. steps: what is still to try; verdict: the first better step, null, or undefined (runs).
-const tr = { key: '', base: null, steps: [], job: null, verdict: undefined };
-function updateTrial(budgetMs) {
-  const f = nextForecast();
-  const want = f ? wantedStep() : null;
-  const key = want ? `${fc.key}|${want}|${crossbowFix()?.cost ?? ''}` : '';
-  if (key !== tr.key) Object.assign(tr, { key, base: null, steps: [], job: null, verdict: undefined });
-  if (!want) return;
-  if (tr.base !== f && !tr.job && !tr.steps.length) {
-    // a new forecast (stocks refreshed): try again; the old verdict stays shown until the new one is there
-    tr.base = f;
-    tr.steps = trialSteps(want);
-  }
-  const t0 = performance.now();
-  while (performance.now() - t0 < budgetMs) {
-    if (!tr.job) {
-      if (!tr.steps.length) return;
-      const st = tr.steps.shift();
-      tr.job = trialStart(state, st, st === 'chain' ? crossbowFix() : null);
-      if (!tr.job) { if (!tr.steps.length) tr.verdict = null; continue; }
-    }
-    if (!trialStepJob(tr.job, CONFIG.forecast.sliceTicks)) continue;
-    const ok = trialBetter(tr.base, trialResult(tr.job));
-    const st = tr.job.step;
-    tr.job = null;
-    if (ok) { tr.verdict = st; tr.steps = []; return; }
-    if (!tr.steps.length) tr.verdict = null;
-  }
-}
-
-/** CEO 2026-12-02: the checked build step (see tr), undefined while the trial runs. */
-function checkedNow() {
-  return wantedStep() ? tr.verdict : null;
-}
-
-/**
- * QA 2026-12-02 (Kohlental W4): the build hint and the wave preview say the same about the supply. The per-minute
- * balance is a long-term estimate; with a forecast of the next wave that shows no empty tower the hint is amber
- * „knapp“ (stocks carry the next wave), red „zu wenig“ only when the forecast shows empty towers.
- */
-function toolBalance(type) {
-  const f = fc.shown && fc.shown.wave === state.wave + 1 ? fc.shown : null;
-  const bal = ammoBalance(state, type, f?.needs);
-  if (!bal) return null;
-  bal.gold = Math.floor(state.gold); // the fix line says when its price is more than the gold
-  if (f) { bal.next = f.ok ? 'ok' : 'short'; bal.nextWave = f.wave; }
-  return bal;
-}
-
-/** SL-041: the forecast of the next wave, or null while it runs. */
-function nextForecast() {
-  return fc.shown && fc.shown.wave === state.wave + 1 ? fc.shown : null;
-}
-
-// QA 2026-12-02 (Kupferschlucht W3): the preview forecasts the next wave instead of only reporting the last one.
-// The job plays the wave on a copy of the state in slices (at most forecast.frameMs per frame); a change of
-// buildings, upgrades or research starts a new run, the stocks refresh every refreshSeconds.
-const fc = { job: null, key: '', of: null, check: 0, next: 0, shown: null, last: null, base: null, ref: null };
-function updateForecast(now) {
-  const F = CONFIG.forecast;
-  if (ui.isTitleOpen() || !forecastable(state)) { fc.job = null; fc.shown = null; fc.base = null; fc.of = state; fc.key = ''; return; }
-  if (now >= fc.check) {
-    fc.check = now + F.checkSeconds;
-    const key = forecastKey(state);
-    if (fc.of !== state || key !== fc.key || (!fc.job && now >= fc.next)) {
-      if (fc.of !== state) fc.shown = null;
-      // Ernte 07.12.: a change by the player is measured against the last forecast before it (chained builds: the first).
-      // QA 07.12.: after a noisy drop the next change is measured from the better forecast before it (fc.ref).
-      if (fc.of === state && key !== fc.key && fc.shown && !fc.base) fc.base = fc.ref?.wave === fc.shown.wave ? fc.ref : fc.shown;
-      if (fc.of !== state) { fc.base = null; fc.ref = null; }
-      fc.of = state; fc.key = key;
-      fc.job = forecastStart(state);
-      fc.next = now + F.refreshSeconds;
-    }
-  }
-  const t0 = performance.now();
-  if (fc.job) {
-    while (!forecastStep(fc.job, F.sliceTicks) && performance.now() - t0 < F.frameMs);
-    if (fc.job.done) {
-      fc.shown = forecastResult(state, fc.job); fc.job = null;
-      if (fc.base) {
-        const at = jumpAt?.of === state ? jumpAt : null;
-        // QA 07.12. (Salzküste vor W10): a build, upgrade or research never shows „−2 ♥“ from the noise of the simulation.
-        const noise = !!at?.gain && jumpNoise(fc.base, fc.shown);
-        fc.ref = noise ? fc.base : null;
-        const pop = makeJumpPop(emptyJump(fc.base, fc.shown, at?.id, at?.type) ?? (noise ? quietJump(fc.base, fc.shown) : forecastJump(fc.base, fc.shown)), at?.spot ?? null, now);
-        if (pop) jumpPop = Object.assign(pop, { of: state });
-        fc.base = null;
-      }
-      // QA 2026-12-02 (Kohlental W13): the demand stays for the defeat in that wave (fc.shown is cleared in the wave).
-      fc.last = { of: state, wave: fc.shown.wave, needs: fc.shown.needs ?? null };
-    }
-  }
-  // CEO 2026-12-02: the trial of the build advice gets what is left of the frame budget.
-  if (!fc.job) updateTrial(F.frameMs - (performance.now() - t0));
-  if (!fc.job) updateDuel(F.frameMs - (performance.now() - t0)); // SL-042
-  if (!fc.job) updateSteerTrial(F.frameMs - (performance.now() - t0)); // CEO 06.12.: ★ question (Frostsee)
-  if (!fc.job) updateGoldPlan(F.frameMs - (performance.now() - t0)); // POLISH 1.1: idle gold as upgrades
-}
-
-// POLISH 1.1 (CEO 03.12., Kohlental W10): a forecast with lost lives and idle gold – the next wave on copies with the
-// gold spent on upgrades (sim/trial.js, one copy per CONFIG.goldPlan.modes), stepped in slices after the other trials.
-// best: the better { plan, res } so far; shown: the result of the last finished round (stays while a new one runs).
-const gp = { key: '', base: null, modes: [], job: null, best: null, shown: null };
-function updateGoldPlan(budgetMs) {
-  const f = nextForecast();
-  const key = f && f.lives > 0 ? fc.key : '';
-  if (key !== gp.key) Object.assign(gp, { key, base: null, modes: [], job: null, best: null, shown: null });
-  if (!key) return;
-  if (gp.base !== f && !gp.job && !gp.modes.length) {
-    gp.base = f;
-    gp.best = null;
-    gp.modes = [...CONFIG.goldPlan.modes];
-  }
-  const t0 = performance.now();
-  while (performance.now() - t0 < budgetMs) {
-    if (!gp.job) {
-      if (!gp.modes.length) return;
-      gp.job = goldPlanStart(state, gp.modes.shift());
-      if (!gp.job) { if (!gp.modes.length) gp.shown = { base: f, g: gp.best }; continue; }
-    }
-    if (!trialStepJob(gp.job, CONFIG.forecast.sliceTicks)) continue;
-    const g = { plan: gp.job.plan, res: trialResult(gp.job) };
-    gp.job = null;
-    if (goldPlanBetter(gp.best, g)) gp.best = g;
-    if (!gp.modes.length) gp.shown = { base: f, g: gp.best };
-  }
-}
-
-/** POLISH 1.1: the gold plan chip of the preview ({ id, text, note }) or null. */
-function goldPreview(f, advice = advise()) {
-  if (!gp.shown || gp.shown.base.wave !== f.wave) return null;
-  return goldPlanView(f, gp.shown.g, advice);
-}
-
-/**
- * QA 2026-12-02 (Rostfluss W12): demand of the next wave with full supply ({ bolts: 281 }) from the forecast, or null
- * while it runs. Build hint, upgrade card and wave preview use this one number.
- */
-function forecastNeeds() {
-  return fc.shown && fc.shown.wave === state.wave + 1 ? fc.shown.needs ?? null : null;
-}
-
-/** Supply line of the wave preview: { ok, text } or null before the first wave. */
-/** QA 2026-12-03: does the forecast of the next wave cost lives? (false while it runs) */
-function forecastLoss(st) {
-  return !!(fc.shown && fc.shown.wave === st.wave + 1 && fc.shown.lives > 0);
-}
-/** QA 07.12.: the guided tip „Deinen Türmen fehlt Munition“ only when the forecast loses lives for lack of ammo. */
-function ammoLoss() {
-  const f = nextForecast();
-  return !!f && f.lives > 0 && forecastAmmoCause(state, f);
-}
-
-// SL-042 (QA 2026-12-03, Kupferschlucht W8–9): too little ammo and the wave costs lives. The trial runs the supply
-// step ('supply', the factories of the fix) and then the fire steps (duelFireSteps). verdict: the fire step that saves
-// more lives (undefined while it runs, null: the supply step stays the advice).
-const duel = { key: '', base: null, steps: [], job: null, supply: null, verdict: undefined, price: null };
-const duelMemo = { key: null, f: null, fix: null };
-function duelFix() {
-  const f = nextForecast();
-  if (!f || f.ok || !(f.lives > 0) || !advise()) return null; // UX-Pass U4: no duel without a build step
-  // supplyStep sizes the fix (fixFor); once per forecast and network, not every frame.
-  const key = `${fc.key}|${state.netRev}|${state.buildings.length}`;
-  if (duelMemo.key !== key || duelMemo.f !== f) {
-    const sstep = supplyStep(state, f);
-    Object.assign(duelMemo, { key, f, fix: sstep?.kind === 'chain' && sstep.fix ? sstep.fix : null });
-  }
-  return duelMemo.fix;
-}
-function updateDuel(budgetMs) {
-  const f = nextForecast();
-  const fix = duelFix();
-  const key = fix ? `${fc.key}|${fix.types.join()}|${fix.counts.join()}` : '';
-  if (key !== duel.key) Object.assign(duel, { key, base: null, steps: [], job: null, supply: null, verdict: undefined, price: null });
-  if (!fix) return;
-  if (duel.base !== f && !duel.job && !duel.steps.length) {
-    duel.base = f;
-    duel.supply = null;
-    duel.steps = ['supply', ...duelFireSteps(state, f.wave)];
-  }
-  const t0 = performance.now();
-  while (performance.now() - t0 < budgetMs) {
-    if (!duel.job) {
-      if (!duel.steps.length) return;
-      const st = duel.steps.shift();
-      duel.job = trialStart(state, st, st === 'supply' ? fix : null);
-      if (!duel.job) { if (st !== 'supply' && !duel.steps.length) duel.verdict = null; continue; }
-    }
-    if (!trialStepJob(duel.job, CONFIG.forecast.sliceTicks)) continue;
-    const res = trialResult(duel.job);
-    const st = duel.job.step;
-    const copy = duel.job.s;
-    duel.job = null;
-    if (st === 'supply') {
-      duel.supply = res;
-      const k = trialKey(fix);
-      // ammo: with the factories the towers still run dry (the way is slow); else the towers are too weak.
-      if (res) {
-        Object.assign(supplyTrial, { key: k, useless: !trialBetter(duel.base, res), ammo: forecastAmmoCause(copy, res),
-          step: supplyTrial.key === k ? supplyTrial.step : null });
-      }
-      continue;
-    }
-    if (duelBetter(duel.base, duel.supply, res)) { duel.verdict = st; duel.price = firePrice(state, st); duel.steps = []; return; }
-    if (!duel.steps.length) duel.verdict = null;
-  }
-}
-/** SL-042: the fire step to show before the supply step, with its price text, or null. */
-/**
- * QA 07.12. (Kohlental W14 Boss: „+2 Sägewerke, +1 Werkstatt“, built, still „Niederlage“, no new advice): the trial of
- * the supply step ran and saves no life. Then the preview names the next step (supplyStep without the production).
- */
-function slowStep(st, f) {
-  const fix = duelFix();
-  // The verdict holds while wave, network and fix stay the same – the forecast refreshes in the build phase, the
-  // advice does not flip back to the factories while the next trial runs.
-  if (!fix || supplyTrial.key !== trialKey(fix) || !supplyTrial.useless) return null;
-  if (!supplyTrial.step) {
-    const good = f.demand?.good ?? f.ammo;
-    const name = good && CONFIG.goods[good] ? low(CONFIG.goods[good].name) : t('Munition');
-    // With the factories the towers had their ammo and still lost lives: the towers are too weak (as the defeat says).
-    const s = supplyTrial.ammo ? supplyStep(st, f, { chain: false }) : { kind: 'power', text: t('Türme zu schwach') };
-    if (!s) return null;
-    supplyTrial.step = { ...s, text: t('Mehr {good} allein rettet kein ♥ · {step}', { good: name, step: s.text }) };
-  }
-  return supplyTrial.step;
-}
-const supplyTrial = { key: null, useless: false, ammo: false, step: null }; // QA 07.12.: the last verdict of the supply trial
-function trialKey(fix) {
-  return `${state.wave}|${state.netRev}|${state.buildings.length}|${fix.types.join()}|${fix.counts.join()}`;
+/** Ernte 07.12.: the pop „+5 ♥“ of a change by the player; true when the drop was noise (forecastrun.js keeps the base). */
+function forecastJumped(base, shown, now) {
+  const at = jumpAt?.of === state ? jumpAt : null;
+  // QA 07.12. (Salzküste vor W10): a build, upgrade or research never shows „−2 ♥“ from the noise of the simulation.
+  const noise = !!at?.gain && jumpNoise(base, shown);
+  const pop = makeJumpPop(emptyJump(base, shown, at?.id, at?.type) ?? (noise ? quietJump(base, shown) : forecastJump(base, shown)), at?.spot ?? null, now);
+  if (pop) jumpPop = Object.assign(pop, { of: state });
+  return noise;
 }
 let slowNote = null; // QA 07.12.: { of: state, wave, step } – the slow step the preview named, for the defeat window
-function duelAdvice() {
-  if (!duelFix() || !duel.verdict) return null;
-  return fireFirst(duel.verdict, duel.price);
-}
 // SL-042: the fire step the preview named in the build phase; the defeat window of that wave names the same step.
 let fireNote = null; // { of: state, wave, text, type }
 function noteFire() {

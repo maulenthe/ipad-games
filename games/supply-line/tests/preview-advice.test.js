@@ -22,7 +22,7 @@ test('with a forecast loss the counter stays', () => {
 });
 
 test('the preview asks for advice only outside the tutorial and with a forecast loss', () => {
-  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const main = ['main.js', 'forecastrun.js'].map((f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')).join('\n');
   // SL-042: the rule itself lives in enemyAdvise (hints.js, same-fire-step.test.js) and also drops the counter
   // when the preview names a proven fire step.
   // Erstspieler-Pass 2026-12-03: … and never an upgrade path while upgrades are locked (first-match.test.js).

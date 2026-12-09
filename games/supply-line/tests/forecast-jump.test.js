@@ -99,6 +99,6 @@ test('noise: a build that only adds never shows a red loss unless the supply get
   assert.equal(j.text, '−3 ♥');
   assert.match(j.sub, /mehr/, 'the real loss says why');
   assert.ok(!jumpNoise({ ...a, fatal: false }, { ...b, fatal: true }), 'a lost match is never noise');
-  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const main = ['main.js', 'forecastrun.js'].map((f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')).join('\n');
   assert.match(main, /fc\.ref = noise \? fc\.base : null/, 'the next change is measured from the better forecast');
 });

@@ -119,7 +119,7 @@ test('preview texts follow the trial: running, no step, proved step', () => {
   assert.equal(livesCause(f, undefined), 'Munition reicht · Türme zu schwach');
   assert.equal(livesCause(f, null), NO_STEP);
   assert.match(livesCause(f, 'upgrade'), /baue Türme am Pfad aus$/);
-  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const main = ['main.js', 'forecastrun.js'].map((f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')).join('\n');
   assert.match(main, /const step = gold \? undefined : tell \? checkedNow\(\) : undefined;/); // UX-Pass U4: no step on Normal/Eisern
   assert.match(main, /updateTrial\(F\.frameMs - \(performance\.now\(\) - t0\)\)/);
 });
