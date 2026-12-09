@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.293.3 – 2026-12-09 · Ausgeschöpft: Kein Sägewerk mehr auf leerem Wald
+- **Leere Felder sind gesperrt:** Auf einem ausgeschöpften Feld kannst du kein Rohstoffgebäude mehr bauen. Der Geist ist rot und sagt „Feld leer – 0 Holz“. So steckst du kein Gold mehr in tote Sägewerke.
+- **Der Hinweis passt zur Karte:** Bei „Bolzen zu wenig“ schlägt der Bau-Hinweis nie mehr Sägewerke vor, als die Herausforderung erlaubt („höchstens 4“) oder als Wälder mit Vorrat Platz haben. Hilft kein Bau, nennt er, was noch hilft: „◆ Sparwerk an 2 Werkstätten · 140 Gold“, solange Holz ankommt, sonst „Depot zum nächsten Feld: Wald“.
+
 ## v0.293.2 – 2026-12-09 · Aufgeräumt: Die Einstellungen liegen in kleineren Dateien
 - **Im Spiel ändert sich nichts.** Die Karten von Kapitel I, die Gebäude und die Animationswerte stehen jetzt in eigenen Dateien. Die große Einstellungsdatei ist damit um 40 % kürzer (1.883 → 1.087 Zeilen). So bleibt das Spiel leichter zu pflegen.
 

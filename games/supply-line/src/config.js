@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.293.2',
+  version: '0.293.3',
 };
 
 export const CONFIG = {

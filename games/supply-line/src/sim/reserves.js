@@ -23,6 +23,18 @@ export function fieldIndexAt(map, col, row) {
   return idx[row * map.cols + col];
 }
 
+/**
+ * QA 09.12. (Ausgeschöpft W12): the worked-out field under tile (col, row) as { good } – no extractor may be built
+ * there – or null (no field, an endless field or reserve left).
+ */
+export function emptyFieldAt(state, col, row) {
+  if (!state.reserves) return null;
+  const map = getMap(state.mapId);
+  const i = fieldIndexAt(map, col, row);
+  if (i < 0 || state.reserves[i] == null || state.reserves[i] > 0) return null;
+  return { good: mapFields(map)[i].good };
+}
+
 /** Units per tile and kind of a map (`deplete`), or null when its fields never run dry. */
 export function depleteOf(mapId) {
   return CONFIG.maps[mapId]?.deplete ?? null;

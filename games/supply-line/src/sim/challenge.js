@@ -108,10 +108,13 @@ export function stepChallenge(state) {
  * Infinity without a limit on crossbows or when the challenge is already broken.
  */
 export function crossbowRoom(state) {
-  const c = challengeOf(state);
-  if (!c || state.challenge?.broken) return Infinity;
-  if (c.kind === 'maxTowers' || (c.kind === 'maxBuilt' && c.type === 'crossbow')) return Math.max(0, c.n - challengeValue(state, c));
-  return Infinity;
+  return buildRoom(state, 'crossbow');
+}
+
+/** QA 09.12. (Ausgeschöpft): how many more buildings of `type` the challenge allows; Infinity without a limit. */
+export function buildRoom(state, type) {
+  const l = buildLimit(state, type);
+  return l ? Math.max(0, l.n - l.value) : Infinity;
 }
 
 /**

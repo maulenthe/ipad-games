@@ -1,6 +1,7 @@
 // Building creation and placement rules.
 import { CONFIG } from '../config.js';
-import { t } from '../i18n.js';
+import { t, low } from '../i18n.js';
+import { emptyFieldAt } from './reserves.js';
 import { getMap, TERRAIN, TERRAIN_NAMES } from './map.js';
 import { getNetwork, def } from './network.js';
 import { hasTech, techAllowed, terrainUnused } from './tech.js';
@@ -112,6 +113,8 @@ export function checkPlacement(state, type, col, row, net = true) {
   if (buildingAt(state, col, row)) return { ok: false, reason: t('Das Feld ist belegt') };
   if (d.terrain) {
     if (ter !== TERRAIN[d.terrain]) return { ok: false, reason: t('{name} nur auf {terrain}', { name: d.name, terrain: terrainLabel(d.terrain) }) };
+    const empty = emptyFieldAt(state, col, row); // QA 09.12.: no extractor on a worked-out field
+    if (empty) return { ok: false, reason: t('Feld leer – 0 {good}', { good: low(CONFIG.goods[empty.good].name) }) };
   } else if (ter !== TERRAIN.ground && !terrainUnused(state, TERRAIN_NAMES[ter])) {
     return { ok: false, reason: t('Rohstofffeld ({terrain}). Baue hier nur das passende Rohstoffgebäude.', { terrain: terrainLabel(TERRAIN_NAMES[ter]) }) };
   }

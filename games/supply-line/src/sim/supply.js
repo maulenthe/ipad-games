@@ -4,11 +4,13 @@
 import { CONFIG } from '../config.js';
 import { t, low, indef } from '../i18n.js';
 import { def, getNetwork } from './network.js';
-import { recipeTime, ammoUse } from './tech.js';
+import { recipeTime, ammoUse, factoryBranching } from './tech.js';
 import { towerStats, statsFor, tiersOf } from './towers.js';
 import { rateFactor, ammoFactor } from './service.js';
 import { bondMul } from './bonds.js';
-import { isUnlocked } from './buildings.js';
+import { isUnlocked, checkPlacement, terrainLabel } from './buildings.js';
+import { buildRoom } from './challenge.js';
+import { getMap } from './map.js';
 import { buildCost } from './talents.js';
 
 /** Ammo good a building type feeds: the tower ammo itself, or the ammo its output (in ≤ 2 steps) becomes. */
@@ -123,7 +125,29 @@ export function ammoBalance(state, type, needs = null) {
   const made2 = d.tower ? res.made : res.newMade;
   const need2 = d.tower ? res.withNew : res.need;
   if (need2 > made2) res.fix = fixFor(state, good, d.tower ? [] : [type], made2, need2 - made2);
+  if (need2 > made2 && !res.fix) res.alt = altFix(state, good, res.made);
   return res;
+}
+
+/**
+ * QA 09.12. (Ausgeschöpft W12): no new building closes the gap on a map whose fields run dry (challenge full, fields
+ * empty). Then the hint names what still helps: the Sparwerk way at the chain's factories while raw goods arrive,
+ * else a depot towards the next field. { text, cost? } or null (other maps).
+ */
+export function altFix(state, good, made) {
+  if (!state.reserves) return null;
+  const tower = Object.keys(CONFIG.buildings).find((t) => CONFIG.buildings[t].tower?.ammo === good);
+  const chain = tower ? chainStages(tower).flatMap((st) => st.b ?? []) : [];
+  const way = CONFIG.factoryWays.findIndex((w) => w.tiers[0].free);
+  const works = made > 0 && way >= 0 ? state.buildings.filter((b) => chain.includes(b.type) && b.branch == null && factoryBranching(state, b)) : [];
+  if (works.length) {
+    const w = CONFIG.factoryWays[way];
+    const types = chain.filter((t) => works.some((b) => b.type === t));
+    const parts = types.map((t) => fixPart(t, works.filter((b) => b.type === t).length).slice(1)).join(', ');
+    return { text: t('{icon} {way} an {parts}', { icon: w.icon, way: w.name, parts }), cost: works.length * w.tiers[0].cost };
+  }
+  const raw = chain.find((t) => CONFIG.buildings[t].terrain);
+  return raw ? { text: t('Depot zum nächsten Feld: {terrain}', { terrain: low(terrainLabel(CONFIG.buildings[raw].terrain)) }) } : null;
 }
 
 /**
@@ -163,6 +187,8 @@ export function fixFor(state, good, base, made, gap) {
   if (!tower) return null;
   const chain = chainStages(tower).flatMap((st) => st.b ?? []).filter((t) => t !== tower && isUnlocked(state, t));
   const cost = (set) => set.reduce((n, t) => n + buildCost(state, t), 0);
+  // QA 09.12. (Ausgeschöpft W12): never more than the challenge allows or than free tiles on fields with reserve left
+  const room = new Map(chain.map((t) => [t, Math.min(buildRoom(state, t), fieldRoom(state, t)) - base.filter((x) => x === t).length]));
   const picked = [];
   let gain = 0;
   for (let round = 0; round < CONFIG.supply.fixRounds && gain < gap; round++) {
@@ -170,6 +196,7 @@ export function fixFor(state, good, base, made, gap) {
     let best = null;
     for (let mask = 1; mask < 1 << chain.length; mask++) {
       const set = chain.filter((_, i) => mask & (1 << i));
+      if (set.some((t) => picked.filter((x) => x === t).length >= room.get(t))) continue;
       const g = Math.round(capacity(producers(state, [...base, ...picked, ...set]), good) - made) - gain;
       if (g <= 0) continue;
       const c = { set, g, cost: cost(set) };
@@ -184,6 +211,15 @@ export function fixFor(state, good, base, made, gap) {
   if (!picked.length) return null;
   const types = chain.filter((t) => picked.includes(t));
   return { types, counts: types.map((t) => picked.filter((x) => x === t).length), gain, cost: cost(picked) };
+}
+
+/** Free tiles for extractor `type` on fields that still hold a reserve (map 8 and 14), else Infinity. */
+function fieldRoom(state, type) {
+  if (!state.reserves || !CONFIG.buildings[type].terrain) return Infinity;
+  const map = getMap(state.mapId);
+  let n = 0;
+  for (let row = 0; row < map.rows; row++) for (let col = 0; col < map.cols; col++) if (checkPlacement(state, type, col, row, false).ok) n++;
+  return n;
 }
 
 /** „+3 Sägewerke“ / „+1 Werkstatt“ for type t (count n), with supply.plural. */

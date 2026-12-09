@@ -9,7 +9,6 @@ import { t } from '../i18n.js';
 import { missingLink } from './supply.js';
 import { applyAction } from './actions.js';
 import { getMap, supplyClear, riverOn } from './map.js';
-import { fieldIndexAt } from './reserves.js';
 
 const RICH = 1e9; // gold of the planning copy – the plan never fails for gold, the price is the gold it used
 
@@ -24,9 +23,6 @@ function spots(s, type) {
   for (let row = 0; row < map.rows; row++) {
     for (let col = 0; col < map.cols; col++) {
       if (!checkPlacement(s, type, col, row, false).ok) continue;
-      // SL-055: never a worked-out field
-      const fi = s.reserves ? fieldIndexAt(map, col, row) : -1;
-      if (fi >= 0 && s.reserves[fi] != null && s.reserves[fi] <= 0) continue;
       const x = col + 0.5;
       const y = row + 0.5;
       const gap = net.covered(col, row) ? 0 : Math.min(...nodes.map((n) => Math.hypot(n.c.x - x, n.c.y - y) - n.r));
