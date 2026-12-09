@@ -6,6 +6,10 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-09) Boss-Zeile doppelt (Polarnacht W18, v0.289.0): Scharfschütze zeigt „Schaden 14 → 30“ und darunter „Gegen Dampfkoloss (Panzerung 4): je Treffer 14 → 30“ – zweimal dieselben Zahlen (Großkaliber fast gleich: 70 → 211 / 68 → 209). Vorschlag: bei gleichem Wert „voller Schaden gegen Dampfkoloss“.
+- [ ] (QA, 2026-12-09) Frostsee W9, Depot-Weiche (v0.288.0): „Neues Land: +1 Felder“ – Einzahl fehlt (`gainLabel` in `netplan.js`). Vorschlag: „+1 Feld“, Englisch „+1 tile“.
+- [ ] (QA, 2026-12-09) Depot-Fenster, Lager aus (Frostsee W9, v0.288.0): Balken leer, Text „Das Lager nimmt nichts mehr an“, Knopf „Lager aus“. Das liest sich wie „Lager voll“, und der Knopf nennt den Zustand statt der Aktion. Vorschlag: Text „Lager ist aus“, Knopf „Lager einschalten“.
+- [ ] (QA, 2026-12-09) Endfenster Niederlage (Polarnacht W20, v0.289.0, 1180 × 820): Das Diagramm „Leben nach jeder Welle“ endet hinter der Knopfreihe; der Absturz auf 0 und „0 Leben“ sind halb verdeckt. Dazu stehen dort noch Großbuchstaben-Labels („BESIEGT VON“, „GOLD AUSGEGEBEN“, „HERGESTELLT“), im HUD sind sie weg. Vorschlag: Diagramm 40 px niedriger oder über der Knopfreihe enden lassen; Labels im Stil „Welle 7“.
 - [ ] (QA, 2026-12-09) Chip über Toast (Kupferschlucht W12, v0.283.0, 1180 × 820): Nach „Umschlag“ liegt der Chip „4 neue Turmplätze ›“ genau auf dem Toast „Auf Stufe II ausgebaut“; beide Texte sind etwa 2 s übereinander zu sehen. Vorschlag: Chip erst nach dem Toast zeigen oder Toast darunter.
 - [ ] (QA, 2026-12-09) Bau-Leiste „Türme“ (v0.283.0, 1180 × 820): Der Farbstrich der Munition unter dem Symbol berührt die Beschriftung („Tesla“, „Mörser“ sehen durchgestrichen aus). Vorschlag: 4 px Abstand zwischen Strich und Name.
 - [ ] (Art, 2026-12-09) Boss-Leiste mit zwei Bossen (Polarnacht W25, v0.282.0, 1180 × 820): zwei Zeilen à zwei Reihen, zusammen etwa 360 × 125 px oben in der Mitte – sie deckt den Nordteil des Netzes am HQ. Vorschlag: ab 2 Bossen eine Zeile je Boss (Name, Balken, „HQ in 2:02“ in einer Reihe), zusammen ≤ 80 px hoch.
