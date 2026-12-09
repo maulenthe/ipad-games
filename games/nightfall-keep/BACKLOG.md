@@ -15,6 +15,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 4. ~~**NK-094 Mauer ohne Turm warnt (v0.74.0, QA 09.12. Weidenfurt 6/10)**~~ – erledigt: `unguardedRoads` zählt auch Straßen mit Mauer, aber ohne Schaden (`walled`, `enemies`); roter Zusatz am Knopf „Nacht starten“; Karte „Neuer Weg“ bietet nach der Mauer „Bogenturm an die Mauer“ (`onSuggestTower`); Kundschafter-Karte unter der Gold-Anzeige.
 5. ~~**NK-093 Ringmauer-Lücke zeigen (v0.73.1, v0.75.0)**~~ – erledigt: Fenster „Ringmauer bauen“, Wirkung zuerst; Vorschau zeigt den offenen Weg und einen Ring an der Lücke (`detourCorner` in `sim/detour.js`); Angriffsschild hält Abstand zur Mauer (`THEME.attackBadge.wallGap`).
 6. ~~**NK-096 Lücke neben dem Fenster (v0.75.1, QA 09.12.)**~~ – erledigt: `panToShow` in `engine/camera.js` schiebt nach dem Ziehen einer Ringmauer die Lücke in den freien Teil (`CONFIG.camera.gapView`), Schild links vom Fenster, kein doppeltes „Umweg“-Schild.
+8. ~~**NK-098 Vorhut in der Morgenbilanz (v0.78.0, QA 09.12. 6/10)**~~ – erledigt: `vanguardReport` in `sim/night-report.js`, `tomorrow` in `morning` (`sim/day.js`), Zeile + Knopf in `ui-report.js` (`onSecureRoad` in `main.js`).
 7. ~~**NK-095 Bot-Test „Neuer Weg“ (v0.76.0)**~~ – erledigt: Messung in `BALANCE.md`; erste Nacht einer neuen Straße = Vorhut (`CONFIG.nights.newRoadShare`, kein Endgegner, `planNight` in `sim/waves.js`), Karte nennt es.
 
 ### NK 3.0 „Vom Dorf zur Festung“ – Reihenfolge ab 07.12.
@@ -48,13 +49,14 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
    **NK-097 Bots gegen Oger und neue Straße:** Frostmark Seed 11 fällt in Nacht 3 (zwei Oger; mit Wachtor hält er bis Nacht 10), Seed 23 in Nacht 10 (neue Straße + Rammbock); Rabenhöhe Seed 11 in Nacht 12 (Schamanen). `siegeBot` baut kein Wachtor. Prüfen: Wachtor in den Bot, dann Frostmark Nacht 10 messen.
 27. **NK-086 Bäume weichen dem Bau prüfen** (Entscheidung F/Kommentar): Felder neben Bäumen – lohnt ein Waldrand-Bonus für den Hof, oder bleibt der Baum einfach stehen? Erst messen, dann vorschlagen (Ideen).
 
-### Übergabenotiz (2026-12-09, v0.77.1)
+### Übergabenotiz (2026-12-09, v0.78.0)
 
 - **Baugebiet (v0.72):** Immer `buildRadius(state)` aus `sim/terrain.js`, nie `terrain.buildRadius`. Stufe = `castleProjectLevel`.
 - **Lange Karten:** `nights` je Karte, `siege` = zweiter Akt (`siegeNight`, `siegeInfo` in `sim/waves.js`); neue Straße über `opens`, erste Nacht = Vorhut (`newRoadShare`).
 - 3.0-Modell: Gebäude über `place`, Mauerzug über `buildWallLine`; Ringmauer = Slot `kind: 'wall'`, `pathId: null`. Umweg: `sim/detour.js`.
 - **Ring (v0.77):** `ringReason` verbietet eine Ringmauer auf einer stehenden Mauer. `ringBot` (helpers) schließt Umwege; Test in `maps.test.js`.
 - **Module:** Morgenbilanz `ui-report.js`, Ausbau-Baum `ui-upgrades.js`, Kartenschilder `render-signs.js` (jedes Schild über `drawBadge` → `freeRow`, Liste je Frame). `ui.js` 889, `render.js` 862 Zeilen.
+- **Vorhut (v0.78):** `report.vanguard` = { pathId, name, enemies, keep, buildings, tomorrow }; nur in der ersten Nacht einer neuen Straße.
 - Nächstes: NK-097 (Oger, Seed 11), dann NK-086, dann Optik-Schliff (Auftrag 3.0, Punkt 6).
 
 ## Frühere Prüfpunkte

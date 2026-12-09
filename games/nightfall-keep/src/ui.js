@@ -332,7 +332,7 @@ export function createUI(root, handlers) {
   }
 
   function showNightReport(report, opts) {
-    if (report) openModalPanel(nightReportPanel({ el, fmt, menuButton, closeModal, onShowSlot: handlers.onShowSlot }, report, opts));
+    if (report) openModalPanel(nightReportPanel({ el, fmt, menuButton, closeModal, onShowSlot: handlers.onShowSlot, onSecureRoad: handlers.onSecureRoad }, report, opts));
   }
 
   function showCouncil(state) {

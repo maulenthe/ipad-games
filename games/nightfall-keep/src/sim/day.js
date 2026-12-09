@@ -97,4 +97,7 @@ export function morning(state) {
   state.night = survived + 1;
   state.phase = 'day';
   state.wave = planNight(state, state.night);
+  const vanguard = state.report.vanguard;
+  const next = vanguard && state.wave.attacks.find(a => a.pathId === vanguard.pathId);
+  if (next) vanguard.tomorrow = Object.values(next.counts).reduce((a, b) => a + b, 0);
 }

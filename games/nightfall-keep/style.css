@@ -329,6 +329,8 @@ textarea {
 .report-expansion .building-icon { width: 36px; height: 36px; }
 .report-expansion button span, .report-expansion button small { color: var(--muted); font-size: 14px; }
 .report-safe { color: var(--safe); }
+.report-vanguard { margin: 0 0 10px; padding: 10px 12px; border-left: 4px solid var(--danger); border-radius: 8px; background: color-mix(in srgb, var(--danger) 8%, transparent); }
+.report-vanguard p { margin: 4px 0 8px; }
 .report-damage { margin: 10px 0; }
 .report-damage h3 { margin: 0 0 5px; font-size: 16px; }
 .report-damage ul { margin: 0; padding: 0; list-style: none; }

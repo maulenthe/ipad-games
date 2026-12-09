@@ -6,6 +6,7 @@ import { createState } from '../src/sim/state.js';
 import { planNight, siegeInfo, waveDef } from '../src/sim/waves.js';
 import { buildingNight, lastNight, lessonFor } from '../src/sim/campaign.js';
 import { deserialize } from '../src/sim/save-format.js';
+import { playGame, runNight, villageBot } from './helpers.js';
 
 const total = (def) => def.groups.reduce((sum, g) => sum + g.count, 0);
 
@@ -106,4 +107,24 @@ test('NK-095: a new road sends only a vanguard on its first night and no boss, t
     state.night = road.opens;
     assert.match(lessonFor(state).text, /Vorhut/);
   }
+});
+
+test('QA 09.12.: the morning after the vanguard names its road, what it did, and how many come tomorrow', () => {
+  const state = createState(1, 'normal', 'ford');
+  const road = state.paths.find(p => p.opens > 1);
+  playGame(state, villageBot, road.opens - 2);
+  assert.equal(state.phase, 'day');
+  assert.equal(state.report.vanguard, null, 'an ordinary night has no vanguard line');
+  villageBot.day(state);
+  runNight(state);
+  // The vanguard night: nothing built on the new road.
+  const sent = Object.values(state.wave.attacks.find(a => a.pathId === road.id).counts).reduce((a, b) => a + b, 0);
+  runNight(state);
+  const v = state.report.vanguard;
+  assert.equal(v.name, road.name);
+  assert.equal(v.enemies, sent);
+  assert.ok(v.keep >= 0 && v.buildings >= 0);
+  const next = state.wave.attacks.find(a => a.pathId === road.id);
+  assert.equal(v.tomorrow, next ? Object.values(next.counts).reduce((a, b) => a + b, 0) : 0);
+  assert.ok(!next || v.tomorrow > v.enemies, 'tomorrow comes the full force');
 });

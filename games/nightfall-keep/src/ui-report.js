@@ -58,7 +58,17 @@ function reportDamage(ui, report, state) {
       el('ul', {}, ...extra))] : []));
 }
 
-/** The morning (or night) report as a dialog panel. `ui` = { el, fmt, menuButton, closeModal, onShowSlot }. */
+/** QA 09.12.: what the vanguard did on the new road, and the full force tomorrow – with a tap to that road. */
+function vanguardLine({ el, fmt, closeModal, onSecureRoad }, v, state) {
+  const hits = [v.keep ? 'Burg −' + fmt(v.keep) + ' LP' : 'Burg unversehrt', ...(v.buildings ? ['Gebäude −' + fmt(v.buildings) + ' LP'] : [])];
+  return el('section', { class: 'report-vanguard' },
+    el('b', {}, '⚔ Vorhut über ' + v.name + ': ' + fmt(v.enemies) + ' Gegner · ' + hits.join(' · ')),
+    el('p', {}, v.tomorrow ? 'Morgen kommt die volle Stärke: ' + fmt(v.tomorrow) + ' Gegner. Sichere ' + v.name + ' mit Mauer und Turm.'
+      : 'Morgen bleibt ' + v.name + ' ruhig. Danach kommt hier die volle Stärke.'),
+    ...(state?.phase === 'day' ? [el('button', { class: 'btn wide', onclick: () => { closeModal(); onSecureRoad(v.pathId); } }, v.name + ' zeigen ›')] : []));
+}
+
+/** The morning (or night) report as a dialog panel. `ui` = { el, fmt, menuButton, closeModal, onShowSlot, onSecureRoad }. */
 export function nightReportPanel(ui, report, { advice = '', back = null, state = null } = {}) {
   const { el, fmt, menuButton, closeModal } = ui;
   const rows = [
@@ -79,6 +89,7 @@ export function nightReportPanel(ui, report, { advice = '', back = null, state =
   const history = castleHistoryChart(ui, state?.castleHistory);
   const title = (report.castleHp === 0 ? 'Nachtbilanz · Nacht ' : 'Morgenbilanz · Nacht ') + report.night;
   const body = el('div', { class: 'report-body' },
+    ...(report.vanguard ? [vanguardLine(ui, report.vanguard, state)] : []),
     ...(income ? [income] : []),
     ...(report.castleMaxHp ? [el('div', { class: 'report-castle' },
       castleIntact ? el('b', { class: 'report-safe' }, '✓ Burg unversehrt · ' + castlePoints + ' LP')

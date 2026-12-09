@@ -213,6 +213,11 @@ const ui = createUI(document.getElementById('ui'), {
     const road = bare[roadShown++ % bare.length];
     offerDefence(road.pathId, '⚠ ' + road.name + (road.walled ? ' · Mauer, aber kein Turm' : ' · kein Turm, keine Truppen, keine Mauer'), road.walled);
   },
+  // The morning after the vanguard: the new road, with a wall or (wall standing) a tower beside it.
+  onSecureRoad(pathId) {
+    const road = state.paths[pathId];
+    offerDefence(pathId, '⚔ ' + road.name + ' · morgen volle Stärke', road.walls.length > 0);
+  },
   // The new road's card, once its wall stands: a tower beside that wall (pair bonus: more range).
   onSuggestTower(pathId) {
     offerDefence(pathId, '⚔ ' + state.paths[pathId].name + ' · Turm an die Mauer', true);

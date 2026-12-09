@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.78.0 · 2026-12-09 · Was die Vorhut getan hat
+
+- Nach der Nacht der **Vorhut** hat die Morgenbilanz oben eine eigene Zeile: „⚔ Vorhut über Nordsteig: 18 Gegner · Burg unversehrt · Gebäude −210 LP“.
+- Darunter steht, wie viele Gegner morgen über diese Straße kommen, oder dass sie morgen ruhig bleibt.
+- Der Knopf „Nordsteig zeigen ›“ schließt die Bilanz und legt an der neuen Straße einen fertigen Mauerzug bereit. Steht dort schon eine Mauer, zeigt er einen Bogenturm daneben.
+
 ## v0.77.1 · 2026-12-09 · Schilder rücken auseinander
 
 - Die Schilder auf der Karte verdecken sich nicht mehr. Stehen „Schwächste Stelle“, ein Angriff („23 Gegner · 3 Schildträger“) und „Neuer Weg ab Nacht 10“ an derselben Stelle, rückt jedes spätere Schild eine Zeile nach unten oder oben. Die Linie zeigt weiter auf seine Straße.

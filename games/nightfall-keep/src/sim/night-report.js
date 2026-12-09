@@ -90,5 +90,19 @@ function finishNightReport(state, incomeSources) {
     trapsPrepared: log.trapsPrepared, trapTriggers: log.trapTriggers, trapHits: log.trapHits, trapKills: log.trapKills,
     strongest, damage: Math.round(damage),
     damagedBuildings: damagedBuildings(state), buildingHitsPartial: log.buildingHitsPartial,
+    vanguard: vanguardReport(state),
   };
+}
+
+/** QA 09.12.: the first night of a new road sends a vanguard. The report says what it did on that road
+ * (enemies, damage to keep and buildings); `tomorrow` (full strength) is added in the morning once the next night is planned. */
+function vanguardReport(state) {
+  const path = state.paths.find(p => p.opens > 1 && p.opens === state.night);
+  const attack = path && state.wave.attacks.find(a => a.pathId === path.id);
+  if (!attack) return null;
+  const { roads, buildingHits } = state.nightReport;
+  let buildings = 0;
+  for (const hits of Object.values(buildingHits)) buildings += hits[path.id] ?? 0;
+  return { pathId: path.id, name: path.name, enemies: Object.values(attack.counts).reduce((a, b) => a + b, 0),
+    keep: Math.round((roads[path.id] ?? 0) - buildings), buildings: Math.round(buildings), tomorrow: 0 };
 }
