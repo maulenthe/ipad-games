@@ -248,7 +248,10 @@ attachInput(canvas, {
     const d = view.drag;
     if (!d) return;
     // Transatlantik: dragging a feeder out of the Europe view shows the ocean, so the far city is in reach.
-    if (state.mode === 'transatlantic' && nearEdge(cam, x, y, C.lensEdgePx) && !americaOnScreen()) fitToCities();
+    if (state.mode === 'transatlantic' && nearEdge(cam, x, y, C.lensEdgePx) && !americaOnScreen()) {
+      fitToCities();
+      d.jumpedAt = performance.now();
+    }
     const w = screenToWorld(cam, x, y);
     d.wx = w.x; d.wy = w.y;
     const t = pickAirport(state, cam, x, y, CONFIG.ui.airportHitPx * 1.3);

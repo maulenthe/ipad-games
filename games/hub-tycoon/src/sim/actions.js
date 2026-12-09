@@ -40,6 +40,11 @@ export function routeOpeningReason(state, a, b) {
   return null;
 }
 
+/** Cities across the Atlantic that a route from `from` could open to right now (range, landing rights, cash). */
+export function reachableAcross(state, from) {
+  return state.unlocked.filter((id) => crossesAtlantic(from, id) && !routeOpeningReason(state, from, id));
+}
+
 function openRoute(state, { a, b }) {
   const reason = routeOpeningReason(state, a, b);
   if (reason) return fail(reason);

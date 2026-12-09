@@ -42,7 +42,7 @@ Optionaler **Nachtmodus** später (dunkles Kartenpapier), nicht im ersten Releas
 - Terminals: Das Flughafen-Panel zeigt die gebaute Stufe mit einem der drei Terminal-Sprites. Der Canvas-Ersatz zeigt Größe und Ausbau.
 - Flugzeugkarten im Routen-Panel zeigen Typ, Sitze und Reichweite oben. Darunter stehen die drei Wochenwerte in einer Zeile.
 - Finanzierung: Kaufs- und Leasingkarte zeigen die Kosten nebeneinander. Der Balken vergleicht zwölf Wochen. Auf der Route markiert „Leasing“ das Flugzeug.
-- Passagiere: Figuren stehen in Reihen nach Ziel. Die Farbe entspricht der Zielstadt. Ihr Symbol bleibt als zweites Merkmal sichtbar.
+- Passagiere: Ziel-Symbole stehen in einer Reihe neben der Stadt, in Anthrazit `#2b2d31` auf weißer Scheibe. Die Form allein steht für die Zielstadt. Farbe gibt es nur für Linien (Art, 06.12.).
 - Überfüllung: Der rote Rahmen pulsiert und trägt die Aufschrift „Voll“. Bei reduzierter Bewegung steht der Rahmen still. Das Flughafen-Panel nennt die verbleibenden Tage bis zum Rufverlust.
 
 ## Bewegung (dezent)

@@ -3,7 +3,7 @@ import { menuArt } from './menu-art.js';
 import { CONFIG, GAME } from './config.js';
 import { int, money, days, span } from './sim/format.js';
 import { CITY } from './sim/geo.js';
-import { destinationColor } from './shapes.js';
+import { symbolIcon } from './shapes.js';
 import { arrivalCoveredByNotice } from './sim/city-rhythm.js';
 
 export const el = (tag, attrs = {}, ...children) => {
@@ -43,7 +43,9 @@ export function icon(name, size = 20) {
 }
 
 function cityDot(cityId) {
-  return el('span', { class: 'city-dot', 'aria-hidden': 'true', style: `background:${destinationColor(cityId)}` });
+  const icon = symbolIcon(cityId, 14);
+  icon.setAttribute('aria-hidden', 'true');
+  return icon;
 }
 
 function cityNoticeButton(city, onSelect) {

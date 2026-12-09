@@ -10,10 +10,10 @@ import { LAND, ATLANTIC_LAND, WATER } from './mapdata.js';
 import { CITY, ATLANTIC_BOUNDS, MAP_BOUNDS, project, arcControl, arcPoint, distanceKm } from './sim/geo.js';
 import { capacity, queueStatus } from './sim/demand.js';
 import { connectionBonus, nextCityAnnouncement } from './sim/city-rhythm.js';
-import { destinationColor, drawCitySymbol } from './shapes.js';
+import { drawCitySymbol } from './shapes.js';
 import { money } from './sim/format.js';
 import { networkFeeRise } from './sim/network-cost.js';
-import { routeOpeningCost } from './sim/actions.js';
+import { routeOpeningCost, reachableAcross } from './sim/actions.js';
 
 const K = THEME.color;
 const L = THEME.line;
@@ -152,10 +152,11 @@ export function createRenderer(canvas) {
     }
   }
 
-  function drawPreview(state, view, px) {
+  function drawPreview(state, view, px, now) {
     const d = view.drag;
     if (!d) return;
     const A = CITY[d.from];
+    if (d.jumpedAt !== undefined) drawReachRings(state, d, px, now);
     ctx.setLineDash([10 * px, 9 * px]);
     ctx.lineCap = 'round';
     ctx.lineWidth = L.route * px;
@@ -172,6 +173,22 @@ export function createRenderer(canvas) {
     ctx.stroke();
     ctx.setLineDash([]);
     if (d.target && d.valid !== false) drawRouteCost(state, arcPoint(d.from, d.target, 0.5, previewPoint), px);
+  }
+
+  /** Transatlantik: after the jump to the ocean view the cities the finger can reach glow for a moment (QA 09.12.). */
+  function drawReachRings(state, d, px, now) {
+    const t = (now - d.jumpedAt) / CONFIG.ui.reachRingMs;
+    if (t < 0 || t >= 1) return;
+    ctx.strokeStyle = K.accent;
+    ctx.lineWidth = 3 * px;
+    ctx.globalAlpha = 1 - t;
+    for (const id of reachableAcross(state, d.from)) {
+      const c = CITY[id];
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, (airportRadius(id) + 8 + 14 * t) * px, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
   }
 
   /** Before the finger lifts: what the new route costs today and how much the network costs rise per day. */
@@ -328,7 +345,7 @@ export function createRenderer(canvas) {
     if (announcement) {
       const city = CITY[announcement.id];
       disk(ctx, city.x, city.y, airportRadius(city.id) * px, K.queuePaper, K.accent, 2 * px);
-      drawCitySymbol(ctx, city.id, city.x, city.y, 5 * px, destinationColor(city.id));
+      drawCitySymbol(ctx, city.id, city.x, city.y, 5 * px);
       ctx.setLineDash([]);
       ctx.textAlign = 'left';
       ctx.font = `700 ${14 * px}px ${THEME.font}`;
@@ -399,7 +416,7 @@ export function createRenderer(canvas) {
       const terminalSprite = terminalSprites[ap.upgrades.terminal - 1];
       if (terminalSprite) drawSprite(ctx, terminalSprite, c.x, c.y - rr * 0.95, rr * 2.6);
       disk(ctx, c.x, c.y, rr, K.white, K.ink, L.airportOutline * px);
-      drawCitySymbol(ctx, id, c.x, c.y, rr * 0.45, destinationColor(id));
+      drawCitySymbol(ctx, id, c.x, c.y, rr * 0.45);
       if (state.hubs.includes(id)) {
         // Hubs get a double ring (ART.md).
         ctx.strokeStyle = K.ink;
@@ -452,13 +469,15 @@ export function createRenderer(canvas) {
     const rowY = cityY + 22 * px <= bottomLimit ? cityY + 18 * px : cityY - 18 * px;
     view.symbols.forEach((dest, index) => {
       const x = x0 + index * u.queueSymbolSpacing * px + u.queueSymbolRadius * px;
-      drawCitySymbol(ctx, dest, x, rowY, u.queueSymbolRadius * px, destinationColor(dest));
-      ctx.font = `600 ${12 * px}px ${THEME.font}`;
+      disk(ctx, x, rowY, u.queueDiscRadius * px, K.white, K.inkFaint, px);
+      drawCitySymbol(ctx, dest, x, rowY, u.queueSymbolRadius * px);
+      ctx.font = `600 ${u.queueCountPx * px}px ${THEME.font}`;
       ctx.textAlign = 'left';
       ctx.lineWidth = 3 * px; ctx.strokeStyle = K.labelHalo;
       const count = String(view.counts[index]);
-      ctx.strokeText(count, x + 12 * px, rowY + 4 * px);
-      ctx.fillStyle = K.ink; ctx.fillText(count, x + 12 * px, rowY + 4 * px);
+      const tx = x + (u.queueDiscRadius + 2) * px;
+      ctx.strokeText(count, tx, rowY + 5 * px);
+      ctx.fillStyle = K.ink; ctx.fillText(count, tx, rowY + 5 * px);
     });
   }
 
@@ -470,7 +489,7 @@ export function createRenderer(canvas) {
     const px = 1 / cam.zoom;
     drawRoutes(state, view, px);
     drawRival(state, px);
-    drawPreview(state, view, px);
+    drawPreview(state, view, px, now);
     drawConnections(state, view, px, now);
     drawPlanes(state, px);
     drawAirports(state, cam, view, px, now);

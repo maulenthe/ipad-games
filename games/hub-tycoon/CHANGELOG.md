@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.54.0 · 2026-12-09 · Ziele auf einen Blick
+
+- Die Ziel-Symbole an den Städten sind jetzt dunkelgrau auf einer weißen Scheibe. Die Form allein sagt, wohin die Reisenden wollen (■ Paris, ▲ Berlin …). Farbe tragen nur noch deine Linien. So liest du die Wartenden nicht mehr der falschen Route zu.
+- Die Zahl neben jedem Symbol ist größer und leichter zu lesen.
+- Auch Meldungen, das Flughafen-Fenster und die Leiste oben zeigen die Stadt mit ihrer Form statt mit einem Farbpunkt.
+- Transatlantik: Ziehst du eine Route an den Bildrand und die Karte springt auf den Atlantik, leuchten drüben die Städte kurz mit einem Ring auf, die du jetzt erreichen kannst. Sind beide Landerechte vergeben, leuchtet keine.
+
 ## v0.53.2 · 2026-12-09 · Aufgeräumt unter der Haube
 
 - Für dich ändert sich nichts: Alle Fenster sehen gleich aus und rechnen gleich. Der Code der Fenster steht jetzt in vier kleinen Dateien statt in einer großen. So kommen neue Ansichten schneller und mit weniger Fehlern ins Spiel.

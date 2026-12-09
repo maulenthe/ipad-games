@@ -1,7 +1,7 @@
 // Side-panel and fleet-bar content (DOM only, reads state, dispatches actions).
 import { CONFIG } from './config.js';
 import { el, icon } from './ui.js';
-import { destinationColor, symbolIcon } from './shapes.js';
+import { symbolIcon } from './shapes.js';
 import { routeColor } from './render.js';
 import { drawAirportUpgradeSymbol } from './drawing.js';
 import { airportFacilitySpriteNames, spritePreview, terminalSpriteName } from './sprites.js';
@@ -376,7 +376,7 @@ export function airportPanel(state, id, ctx) {
               changing.has(k) ? el('small', { class: 'via' }, `${int(changing.get(k))} Umsteiger`) : null)),
             el('b', {}, int(n))),
           el('div', { class: 'meter', 'aria-hidden': 'true' }, el('div', { class: 'meter-fill',
-            style: `width:${Math.min(100, 100 * n / most)}%;background:${destinationColor(dest)}` })));
+            style: `width:${Math.min(100, 100 * n / most)}%` })));
       })),
     transfers > 0 ? el('p', { class: 'muted' }, `${int(transfers)} Umsteiger warten hier auf den nächsten Flug. Sie steigen um, bis sie am Ziel sind.`) : null,
     el('p', { class: 'muted' }, `${sizeName}: ${int(travellers)} Reisende pro Tag starten hier. Sie verteilen sich auf alle Ziele deines Netzes.`),

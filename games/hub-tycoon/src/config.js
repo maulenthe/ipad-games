@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.53.2',
+  version: '0.54.0',
 };
 
 const BERLIN_PARIS = {
@@ -372,8 +372,11 @@ export const CONFIG = {
     routeHitPx: 22,
     planeSpritePx: { turboprop: 34, narrow: 46, widebody: 50 },
     queueDestinations: 6,
-    queueSymbolSpacing: 48,
+    queueSymbolSpacing: 54, // room for the white disc and a three-digit count
     queueSymbolRadius: 10,
+    queueDiscRadius: 13, // white disc behind each anthracite destination symbol (Art 06.12.)
+    queueCountPx: 14,
+    reachRingMs: 1600, // Transatlantik: reachable cities glow this long after the edge jump
     queueRingOffset: 6,
     queueRingWidth: 3,
     queueImpatientShare: 0.7, // waiting figures start to hop when the terminal is this full

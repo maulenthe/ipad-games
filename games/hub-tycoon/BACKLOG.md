@@ -11,7 +11,8 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Ri
 - **v0.52.0:** Bonus-Restzeit, `rivalChoice`, `networkFeeRise`. v0.46–v0.51 siehe CHANGELOG. Kein neuer Spielstand seit v0.51.0.
 - **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat. Umbenennen nur mit Migration.
 - **v0.53.2 Panels geteilt:** `panels.js` (Route, Flughafen, Flotte), `report-panels.js` (Bilanzen, Finanzen, Kapitel-Ende), `price-panel.js` (Preis, Konkurrenz), `panel-kit.js` (row, exactPrice, routeName, planePreview, signed). Neue Ansicht = neue Datei.
-- **Nächster Auftrag:** Ziel-Symbole in Anthrazit (Art 06.12.), dann Kauf/Leasing „Bringt pro Woche“ mit bester Route (QA 05.12.).
+- **v0.54.0 Ziele lesbar:** `destinationColor` ist weg, Symbole immer Anthrazit (`shapes.js`), Reihe mit weißer Scheibe (`ui.queueDiscRadius`, `queueCountPx`). Transatlantik: `reachableAcross` (sim/actions) + `view.drag.jumpedAt` → Ringe `ui.reachRingMs`.
+- **Nächster Auftrag:** Kauf/Leasing „Bringt pro Woche“ mit bester Route (QA 05.12.).
 - **Offen:** Passive Airline sammelt in 60 Min. etwa 3 Mio. € Wert. Prognose kennt volle Terminals nicht. Kauf/Leasing „Bringt pro Woche“ ohne Route (QA 05.12.).
 
 ## Jetzt
@@ -133,6 +134,7 @@ _(vom CEO im Push vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- **v0.54.0 – Ziele auf einen Blick:** Ziel-Symbole in Anthrazit auf weißer Scheibe (Art 06.12.), Ringe für erreichbare Städte nach dem Sprung über den Atlantik (QA 09.12.).
 - **v0.52.0 – Jede Wahl zeigt vorher ihren Preis:** Restzeit des Städte-Bonus, Mitgehen/Bleiben gegen Nordlicht Air, Netzkosten beim Ziehen der 4. Route.
 - **v0.51.0 – Neue Städte ohne starre Frist (D3):** neue Stadt erst nach dem ersten Flug der letzten, Willkommensbonus sinkt täglich, keine Strafe, Bot-Test Geldkurve Tag 1–30.
 - **v0.43.0 – Warteanzeige:** Ziel-Symbole und Kapazitätsring schaffen Platz auf der Karte.

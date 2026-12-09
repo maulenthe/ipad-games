@@ -138,7 +138,6 @@ textarea {
   background: var(--c-panel); color: var(--c-ink); box-shadow: 0 4px 20px var(--c-shadow);
   border: 1px solid var(--c-panelLine);
 }
-.city-dot { display: inline-block; flex: none; width: 9px; height: 9px; border-radius: 50%; }
 .week-band {
   position: absolute; left: 50%; top: calc(var(--safe-t) + 72px); transform: translate(-50%, -8px);
   padding: 6px 16px; border-radius: 99px; background: var(--c-panel); box-shadow: 0 4px 14px var(--c-shadow);

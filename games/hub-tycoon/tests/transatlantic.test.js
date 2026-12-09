@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
-import { routeOpeningReason } from '../src/sim/actions.js';
+import { reachableAcross, routeOpeningReason } from '../src/sim/actions.js';
 import { nextCity } from '../src/sim/city-rhythm.js';
 import { developmentReason } from '../src/sim/development.js';
 import { canServe, planeUnlocked } from '../src/sim/fleet.js';
@@ -162,4 +162,14 @@ test('a route dragged to the screen edge reaches the lens edge (Europe view open
   assert.equal(nearEdge(cam, px, 410, px), true); // west edge, towards New York
   assert.equal(nearEdge(cam, 1180 - px, 410, px), true);
   assert.equal(nearEdge(cam, 590, 820 - px + 1, px), true);
+});
+
+test('after the edge jump only cities across the ocean with a free landing right glow', () => {
+  const state = createNewGame('transatlantic', 5, 'premium');
+  assert.deepEqual(reachableAcross(state, 'LON').sort(), ['BOS', 'JFK', 'ORD']);
+  assert.deepEqual(reachableAcross(state, 'JFK').sort(), ['AMS', 'LON', 'PAR']);
+  act(state, { type: 'openRoute', a: 'LON', b: 'JFK' });
+  assert.deepEqual(reachableAcross(state, 'LON').sort(), ['BOS', 'ORD']);
+  act(state, { type: 'openRoute', a: 'PAR', b: 'BOS' });
+  assert.deepEqual(reachableAcross(state, 'AMS'), [], 'both landing rights used: nothing glows');
 });
