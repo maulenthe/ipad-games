@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.65.0',
+  version: '0.66.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -20,7 +20,9 @@ export const CONFIG = {
   placement: {
     castleMargin: 62, spacing: 58, wallSnap: 36,
     refundFactor: 0.5, moveFactor: 0.25, refitFactor: 0.5, maxBuildings: 120,
-    wallLine: { minLength: 30, maxLength: 360, lengthPerPalisade: 160 }, // a drawn wall costs one palisade per this length
+    wallLine: { minLength: 30, maxLength: 360, lengthPerPalisade: 160, // a drawn wall costs one palisade per this length
+      suggestHalf: 100, suggestSteps: [0, 60, -40, 120], // the lesson's ghost wall: half length, road shifts tried in order
+      markOut: 170, markSeconds: 6 }, // the lesson marks tonight's road this far beyond the wall, this long
     frontDistance: 190, // road distance from the keep where the guide suggests the first defences
   },
   // A standing mage tower shows the weakest attacked road by day: the most enemy LP per point of damage per second.
@@ -70,6 +72,9 @@ export const CONFIG = {
       } },
     graupass: { name: 'Graupass', objective: 'Baue dein Dorf und halte fünf Nächte.', nights: 5, startingGoldBonus: 50,
       story: 'Zwischen zwei Bergen liegt ein Pass mit einem Bach. Wer ihn hält, schützt das Tal.',
+      // The first day shows the wall line: a ghost wall across tonight's road waits for "Bestätigen".
+      lessons: [{ night: 1, buildings: ['palisade'], title: 'Neu: Mauerzug',
+        text: 'Heute Nacht kommen die Plünderer über eine Straße. Ein Mauerzug quer über die Straße hält sie auf: Sie müssen ihn brechen oder um ihn herumgehen.' }],
       waves: [
         { dirs: 1, groups: [{ type: 'raider', count: 10, spacing: 0.9 }] },
         { dirs: 1, groups: [{ type: 'raider', count: 12, spacing: 0.8 }] },

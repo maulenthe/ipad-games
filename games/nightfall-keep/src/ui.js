@@ -308,16 +308,21 @@ export function createUI(root, handlers) {
     if (folded) {
       scout.replaceChildren(el('button', { class: 'btn wide lesson-unfold',
         onclick: () => { lessonOpenFor = lesson.night; setLesson(state, lesson); } },
-      'Neu: ' + lesson.buildings.length + ' Gebäude ›'));
+      (lesson.title ?? 'Neu: ' + lesson.buildings.length + ' Gebäude') + ' ›'));
       return;
     }
     scout.replaceChildren(
       el('button', { class: 'btn scout-close', 'aria-label': 'Schließen', onclick: () => handlers.onCloseScout() }, '✕'),
-      el('h3', {}, 'Neu zum Bauen vor Nacht ' + lesson.night),
+      el('h3', {}, lesson.title ?? 'Neu zum Bauen vor Nacht ' + lesson.night),
       el('p', {}, lesson.text),
       ...lesson.buildings.map((type) => {
         const def = CONFIG.buildings[type];
         const cost = buildCostOf(state, type);
+        // The palisade button shows a ready wall line across tonight's road instead of an empty build sheet.
+        if (type === 'palisade') {
+          return el('button', { class: 'btn wide lesson-build', onclick: () => handlers.onSuggestWall() },
+            buildingIcon(type, def), 'Mauerzug an der Straße zeigen');
+        }
         return el('button', { class: 'btn wide lesson-build' + (state.gold < cost ? ' poor' : ''), onclick: () => handlers.onPickBuilding(type) },
           buildingIcon(type, def), def.name + ' bauen · ' + fmt(cost) + ' Gold');
       }));

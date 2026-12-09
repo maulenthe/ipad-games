@@ -956,7 +956,7 @@ export function createRenderer(canvas) {
     drawCoins(now);
     // The ring goes first: road signs stay readable on top of it.
     if (view.weak && state.phase === 'day') drawWeakPoint(view.weak, now, z);
-    if (view.roadFocus) drawWeakPoint(view.roadFocus, now, z, '⚠ ' + view.roadFocus.name + ' · kein Turm, keine Truppen, keine Mauer', THEME.ui.danger);
+    if (view.roadFocus) drawWeakPoint(view.roadFocus, now, z, view.roadFocus.label, THEME.ui.danger);
     drawPreviewBadges(state, z, hudEdge, view.attackEdges);
     primed = true;
   }

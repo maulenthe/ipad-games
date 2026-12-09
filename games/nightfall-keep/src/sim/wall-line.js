@@ -2,7 +2,7 @@
 import { CONFIG } from '../config.js';
 import { inspectSite } from './placement.js';
 import { buildCostOf } from './rules.js';
-import { buildPaths } from './map.js';
+import { buildPaths, pointOnPath } from './map.js';
 import { terrainOf } from './terrain.js';
 import { distToSegment } from './detour.js';
 
@@ -16,6 +16,8 @@ export function intersection(a, b, c, d) {
   if (t < 0 || t > 1 || u < 0 || u > 1) return null;
   return { x: a.x + t * r.x, y: a.y + t * r.y };
 }
+
+const NO_ROAD = 'Die Mauer muss eine freie Straße in deinem Dorf kreuzen.';
 
 /** Read-only preview, including all validated road intersections and their total cost. */
 export function planWallLine(state, start, end) {
@@ -39,13 +41,29 @@ export function planWallLine(state, start, end) {
     sites.push(site);
     virtual.slots.push({ ...site, id: -sites.length, building: { type: 'palisade' } });
   }
-  if (!sites.length) return { reason: 'Die Mauer muss eine freie Straße in deinem Dorf kreuzen.' };
+  if (!sites.length) return { reason: NO_ROAD };
   // A drawn wall costs by its length, at least one palisade.
   const each = buildCostOf(state, 'palisade');
   const cost = Math.max(each, Math.ceil(each * length / limits.lengthPerPalisade));
   if (state.slots.filter(slot => slot.building).length + sites.length > CONFIG.placement.maxBuildings) return { reason: 'Dein Dorf hat die Baugrenze erreicht.' };
   if (state.gold < cost) return { reason: 'Nicht genug Gold für diesen Mauerzug.' };
   return { start, end, sites, cost, detours: wallEffect(state, sites, { start, end }) };
+}
+
+/** A ready wall line across one road where it meets the village (the lesson's ghost wall).
+ * Tries the front first, then a little further out and in; returns the first valid plan, else the most telling reason (gold before road). */
+export function suggestWallLine(state, pathId) {
+  const { suggestHalf, suggestSteps } = CONFIG.placement.wallLine;
+  const road = state.paths[pathId];
+  let best = null;
+  for (const shift of suggestSteps) {
+    const p = pointOnPath(road, road.length - CONFIG.placement.frontDistance - shift);
+    const plan = planWallLine(state, { x: p.x - p.uy * suggestHalf, y: p.y + p.ux * suggestHalf },
+      { x: p.x + p.uy * suggestHalf, y: p.y - p.ux * suggestHalf });
+    if (!plan.reason) return plan;
+    if (!best || best.reason === NO_ROAD) best = plan;
+  }
+  return best;
 }
 
 /** What planned road defences do to the attackers: the way around them per road ({ pathId, detour }).

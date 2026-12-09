@@ -14,6 +14,7 @@ import { createSaver } from '../src/engine/save.js';
 import { advance, buildTarget, campaignUnlocked, guideStep } from '../src/tutorial.js';
 import { citadelBot, front, openAll, passiveBot, place, playGame, spot, villageBot } from './helpers.js';
 import { buildingNight, lessonFor } from '../src/sim/campaign.js';
+import { suggestWallLine } from '../src/sim/wall-line.js';
 import { offscreenAttacks } from '../src/attack-view.js';
 import { THEME } from '../src/theme.js';
 
@@ -309,6 +310,35 @@ test('Kronland is the learning map: each lesson opens its buildings on the day b
   for (const id of MAPS.filter(id => id !== 'short')) {
     for (const type of Object.keys(CONFIG.buildings)) assert.equal(buildingNight(createState(1, 'normal', id), type), 1, id);
   }
+});
+
+test('Graupass night 1: the lesson shows a ready wall line across tonight\'s road that closes it', () => {
+  const state = createState(1, 'normal', 'graupass');
+  const lesson = lessonFor(state);
+  assert.equal(lesson.title, 'Neu: Mauerzug');
+  assert.equal(buildingNight(state, 'palisade'), 1, 'the lesson opens nothing: the wall is free from the start');
+  const pathId = state.wave.attacks[0].pathId;
+  const plan = suggestWallLine(state, pathId);
+  assert.equal(plan.reason, undefined);
+  assert.equal(plan.sites.length, 1, 'one road, one gate in the wall');
+  const gold = state.gold;
+  assert.ok(applyAction(state, { type: 'buildWallLine', start: plan.start, end: plan.end }).ok);
+  assert.equal(state.gold, gold - plan.cost);
+  assert.ok(state.paths[pathId].walls.length, 'tonight\'s road now has a wall');
+  state.night = 2;
+  assert.equal(lessonFor(state), null, 'the card shows on the first day only');
+});
+
+test('the suggested wall line moves along the road when the front is taken, and names why when it cannot be built', () => {
+  const state = createState(1, 'normal', 'graupass');
+  const pathId = state.wave.attacks[0].pathId;
+  const first = suggestWallLine(state, pathId);
+  assert.ok(place(state, 'archer', first.sites[0]), 'a tower on the front spot');
+  const moved = suggestWallLine(state, pathId);
+  assert.equal(moved.reason, undefined);
+  assert.notDeepEqual(moved.sites[0], first.sites[0]);
+  state.gold = 0;
+  assert.match(suggestWallLine(state, pathId).reason, /Gold/);
 });
 
 test('save v22 -> v23: a bought Schatzkammer becomes the Bauhütte', () => {

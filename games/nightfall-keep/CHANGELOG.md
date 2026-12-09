@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.66.0 · 2026-12-09 · Lernkarte Mauerzug
+
+- Graupass zeigt am ersten Tag die Karte „Neu: Mauerzug“: Sie erklärt, warum eine Mauer quer über die Straße hilft.
+- Tippe auf „Mauerzug an der Straße zeigen“: Die Ansicht springt zur Straße, über die heute Nacht der Angriff kommt, und markiert sie. Ein fertiger Mauerzug liegt als Vorschau quer darüber. Du tippst nur noch „Bestätigen“ – oder ziehst ihn neu.
+- Steht schon etwas an der Stelle, rückt der Vorschlag ein Stück die Straße entlang. Fehlt Gold, sagt die Karte das.
+- Auch in Kronland zeigt die Lernkarte vor Nacht 2 jetzt den fertigen Mauerzug statt eines leeren Bau-Panels.
+
 ## v0.65.0 · 2026-12-09 · Morgenbilanz zeigt, wo es brannte
 
 - In der Morgenbilanz steht bei jedem beschädigten Gebäude klar, wo es stand: „Palisade an der Straße nach Bachfurt“ oder „Bogenturm · Angriff aus Bachfurt“.

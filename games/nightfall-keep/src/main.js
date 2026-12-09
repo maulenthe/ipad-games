@@ -5,7 +5,7 @@ import { CONFIG, GAME } from './config.js';
 import { createState, step } from './sim/state.js';
 import { applyAction, rallyReason } from './sim/actions.js';
 import { hasDecree } from './sim/council.js';
-import { mapBounds, nightViewBounds, villageBounds } from './sim/map.js';
+import { mapBounds, nightViewBounds, pointOnPath, villageBounds } from './sim/map.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
 import { createCamera, setViewport, fitBounds, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera } from './engine/camera.js';
@@ -16,7 +16,7 @@ import { applyCssTheme } from './theme.js';
 
 import { inspectSite } from './sim/placement.js';
 import { siteBonus, terrainOf } from './sim/terrain.js';
-import { buildingEffect, planWallLine, wallEffect } from './sim/wall-line.js';
+import { buildingEffect, planWallLine, suggestWallLine, wallEffect } from './sim/wall-line.js';
 import { pairDots, pairSpots, placementLinks } from './sim/synergies.js';
 import { lessonFor, nightLabel, registerResult } from './sim/campaign.js';
 import { scoutNight, waveDef } from './sim/waves.js';
@@ -207,12 +207,28 @@ const ui = createUI(document.getElementById('ui'), {
     const road = bare[roadShown++ % bare.length];
     cam.x = road.x; cam.y = road.y;
     clampCamera(cam);
-    roadFocus = { x: road.x, y: road.y, name: road.name, until: performance.now() / 1000 + CONFIG.unguarded.markSeconds };
+    roadFocus = { x: road.x, y: road.y, label: '⚠ ' + road.name + ' · kein Turm, keine Truppen, keine Mauer', until: performance.now() / 1000 + CONFIG.unguarded.markSeconds };
   },
   onPickBuilding(type, slotId = null) {
     const spots = pairSpots(state, type, slotId);
     placement = { type, slotId, preview: null, spots, dots: pairDots(state, type, spots, slotId) };
     selectSlot(null);
+    ui.openPlacement(state, placement);
+  },
+  // The lesson's ghost wall: a ready wall line across tonight's road, waiting for "Bestätigen".
+  onSuggestWall() {
+    const pathId = state.wave.attacks[0].pathId;
+    const plan = suggestWallLine(state, pathId);
+    this.onPickBuilding('palisade');
+    const road = state.paths[pathId];
+    const front = roadFront(state);
+    // The camera shows the wall; the mark sits further out on the road the enemies take.
+    const out = pointOnPath(road, road.length - CONFIG.placement.frontDistance - CONFIG.placement.wallLine.markOut);
+    cam.x = (front.x + out.x) / 2; cam.y = (front.y + out.y) / 2;
+    clampCamera(cam);
+    roadFocus = { x: out.x, y: out.y, label: '⚔ Angriff heute Nacht: ' + road.name, until: performance.now() / 1000 + CONFIG.placement.wallLine.markSeconds };
+    if (plan.reason) { ui.showToast(plan.reason); return; }
+    Object.assign(placement, { wallLine: plan, preview: plan.sites[0], detours: plan.detours, links: [] });
     ui.openPlacement(state, placement);
   },
   onConfirmPlacement() {
