@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.281.1 – 2026-12-09 · Fix: Die neuen Turmplätze bleiben auch nach dem Laden
+- **Nach dem Neuladen sind die Turmplätze noch da:** Wählst du am HQ oder am Depot die Leitstelle oder den Umschlag, merkt sich der Spielstand die neuen Turmplätze. Schließt Safari die App im Hintergrund, stehen Messing-Punkte und „N neue Turmplätze ›“ nach „Weiterspielen“ wieder auf der Karte (bis zum Bau, höchstens 3 Wellen).
+
 ## v0.281.0 – 2026-12-09 · Kapitel II: Die späten Wellen fragen wieder etwas
 - **Die Wellen vor dem Finale sind keine Füllwellen mehr.** Auf Bergpass, Salzküste, Ausgeschöpft und Vorposten bringt fast jede zweite späte Welle eine eigene Aufgabe – passend zur Karte:
   - **Bergpass:** Schwärme in Massen, Panzerkäfer-Kolonnen und ein Fliegerschwarm. Wer nach dem ersten Plan nichts mehr baut, verliert in Welle 20 mit über 700 Gold in der Tasche. Mit mehr Armbrüsten hältst du 18 ♥.

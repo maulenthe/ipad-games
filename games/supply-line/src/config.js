@@ -12,7 +12,7 @@ import { longer } from './latewaves.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.281.0',
+  version: '0.281.1',
 };
 
 export const CONFIG = {
@@ -1469,6 +1469,7 @@ export const CONFIG = {
   // QA-Spaß 09.12. (Weiche 7/10: „nach der Wahl suche ich die neuen Turmplätze selbst“): the tower spots a land stage of
   // a way opened stay marked, with the chip „N neue Turmplätze ›“, until a building stands there – at most this many waves.
   landSpotWaves: 3,
+  landSpotMax: 64, // at most this many kept spots in the save (sim/actions.js upgradeDepot)
   defaultMap: 'kohlental',
   tutorialMap: 'kohlental',
   maps: {

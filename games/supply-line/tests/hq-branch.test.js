@@ -183,3 +183,24 @@ test('QA-Spaß 09.12. (Weiche 7/10): the tower spots of the Leitstelle stay mark
   const z = match();
   assert.equal(stageGain(z.s, z.hq, 1).spots.length, 0);
 });
+
+// QA 09.12. (SOFORT): „Seite neu laden, Weiterspielen: Chip und Punkte fehlen.“ The spots live in the state and the save.
+test('QA 09.12.: the kept tower spots of the Leitstelle survive save and load; an old save without them loads', async () => {
+  const { stageGain, freshSpots } = await import('../src/netplan.js');
+  const { serialize, deserialize } = await import('../src/sim/save-format.js');
+  const { s, hq } = match();
+  const gain = stageGain(s, hq, 0);
+  assert.ok(applyAction(s, { type: 'upgradeDepot', id: hq.id, branch: 0, spots: gain.spots }).ok);
+  assert.deepEqual(s.landKept, { spots: gain.spots, wave: s.wave });
+  const back = deserialize(serialize(s));
+  assert.deepEqual(freshSpots(back, back.landKept), gain.spots, 'same spots after a reload');
+  const old = JSON.parse(serialize(s));
+  delete old.landKept;
+  const loaded = deserialize(JSON.stringify(old));
+  assert.equal(loaded.landKept, undefined);
+  assert.deepEqual(freshSpots(loaded, loaded.landKept), []);
+  // the Zeughaus (no spots) keeps the last land stage as it was
+  const z = match();
+  assert.ok(applyAction(z.s, { type: 'upgradeDepot', id: z.hq.id, branch: 1, spots: [] }).ok);
+  assert.equal(z.s.landKept, undefined);
+});

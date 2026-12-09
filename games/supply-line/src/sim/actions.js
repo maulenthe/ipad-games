@@ -108,6 +108,11 @@ function runAction(state, action) {
       b.level = next.level;
       if (next.branch != null) b.branch = next.branch;
       state.netRev += 1; // radius changed
+      // QA 09.12.: the free tower spots this land stage opened (main.js computes them before the purchase, netplan.js
+      // stageGain) stay in the state – the save keeps them across a reload (netplan.js freshSpots).
+      if (Array.isArray(action.spots) && action.spots.length) {
+        state.landKept = { spots: action.spots.slice(0, CONFIG.landSpotMax).map(([c, r]) => [c | 0, r | 0]), wave: state.wave };
+      }
       return { ok: true, level: b.level };
     }
     case 'upgradeTower': {

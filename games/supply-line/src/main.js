@@ -93,9 +93,9 @@ let ghost = null; // placement preview (src/placement.js): follows the finger wh
 let selectedId = null;
 let validGrid = null;
 // QA-Spaß 09.12. (Weiche 7/10: „nach der Wahl suche ich die neuen Turmplätze selbst“): the tower spots of the last land
-// stage of a way (netplan.js freshSpots, onUpgrade, landSpots).
-let landKept = null; // { of: state, spots, wave }
-const landCache = { key: '', spots: [] };
+// stage of a way (netplan.js freshSpots, onUpgrade, landSpots). QA 09.12.: kept in the state (state.landKept), so a
+// reload keeps them too.
+const landCache = { kept: null, key: '', spots: [] };
 let validKey = '';
 let prevPhase = state.phase;
 // ART R1 „Die Welle ist gehalten“ (heldfx.js): { of: state, at (s), plan, gold, coins, report } of the last held wave.
@@ -733,10 +733,9 @@ const ui = createUI(document.getElementById('ui'), {
     const b = state.buildings.find((x) => x.id === id);
     const way = b && (b.branch != null || depotBranching(state, b)) ? b.branch ?? branch : null;
     const gain = way == null ? null : stageGain(state, b, way);
-    const r = dispatch({ type: 'upgradeDepot', id, branch });
+    const r = dispatch({ type: 'upgradeDepot', id, branch, spots: gain?.spots });
     if (!r.ok) return;
     ui.showToast(t('Auf Stufe {n} ausgebaut', { n: ROMAN[r.level] }));
-    if (gain?.spots.length) landKept = { of: state, spots: gain.spots, wave: state.wave };
   },
   onLandChip() {
     const spots = landSpots();
@@ -2701,9 +2700,10 @@ function breachView() {
 
 // QA-Spaß 09.12. (Weiche 7/10): the spots of the last land stage, cached while the buildings and the wave stay the same.
 function landSpots() {
-  if (landKept?.of !== state) return [];
+  const kept = state.landKept;
+  if (!kept) return [];
   const key = `${state.wave}|${state.buildings.length}|${state.buildings.at(-1)?.id}`;
-  if (landCache.key !== key) Object.assign(landCache, { key, spots: freshSpots(state, landKept) });
+  if (landCache.kept !== kept || landCache.key !== key) Object.assign(landCache, { kept, key, spots: freshSpots(state, kept) });
   return landCache.spots;
 }
 
