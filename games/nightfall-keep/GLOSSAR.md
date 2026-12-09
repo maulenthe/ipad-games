@@ -53,5 +53,6 @@ Feste Begriffe des Spiels. Verwende jeden Begriff immer gleich (STANDARDS §10).
 | **Burgsegen** | Beschluss im Kronrat. Heilt die Burg in der Nacht automatisch und verbraucht Mana. | Heilzauber |
 | **Mana** | Lädt in der Nacht. Der Burgsegen verbraucht Mana, um die Burg zu heilen. | Zauberenergie |
 | **Boss** | Starker Gegner in Nacht 10, 20 oder 30. Bringt beim Besiegen 3 Kronpunkte. | Endgegner |
+| **Vorhut** | Der erste Angriff über eine Straße (ab Nacht 2): nur etwa 70 % der Gegner, nie ein Endgegner. Ab dem nächsten Angriff kommt die volle Stärke. | Spähtrupp, Vortrupp |
 | **Rammbock** | Gegner, der Mauern besonders stark beschädigt. | Belagerungsramme |
 | **Schamane** | Gegner, der andere Gegner in seiner Nähe heilt. | Heiler |

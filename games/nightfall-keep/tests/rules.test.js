@@ -602,6 +602,7 @@ test('Endlos: pressure grows from the configured night and never multiplies the 
   assert.equal(endlessPressure(firstRampNight - 1), 0);
   assert.equal(endlessPressure(firstRampNight + 1), 2 * rampPerNight);
   const state = createState(7, 'normal', 'endless');
+  state.firstAttack.fill(1); // every road attacked before: no vanguard (NK-097)
   const night = firstRampNight + 3;
   const def = waveDef(night, 'endless');
   const base = Math.min(def.dirs, state.paths.length) * def.groups.reduce((n, g) => n + g.count, 0);

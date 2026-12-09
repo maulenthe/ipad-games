@@ -21,6 +21,9 @@ const STEPS = {
   23: (s) => ({ ...s, paths: buildPaths(CONFIG.campaigns[s.campaign].terrain, s.slots) }),
   // v25: five maps get a new road that opens in the second act; every road knows its first night.
   24: (s) => ({ ...s, paths: buildPaths(CONFIG.campaigns[s.campaign].terrain, s.slots) }),
+  // v26: every road remembers the night of its first attack (vanguard). Open roads count as known,
+  // except a road that opens tonight: its vanguard is already planned.
+  25: (s) => ({ ...s, firstAttack: s.paths.map(p => (p.opens < s.night ? 1 : p.opens === s.night ? s.night : null)) }),
 };
 
 export function migrate(data) {

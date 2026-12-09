@@ -46,18 +46,19 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 24. ~~**NK-084 „Der Ort zählt“ sichtbar (v0.68.0)**~~ – erledigt: Ort-Chip je Baukarte (`groundChip` in `ui.js`), Ringe für Wald, Felsen, Goldader (`drawGroundChoices`).
 25. ~~**NK-087 Ringmauer (v0.69.0)**~~ – erledigt: Mauerzug ohne Straße schließt Umwege (`ringEffect`, `isRingWall` in `sim/wall-line.js`), Enden rasten ein, Palisade als Pfahlreihe in jeder Richtung (`drawStakes`).
 26. ~~**NK-088 Ring im Spiel finden (v0.69.1, v0.77.0)**~~ – erledigt: `ringBot` in `tests/helpers.js`, Messung in `BALANCE.md` (Kosten bleiben), doppelte Ringmauer verboten, Morgenbilanz nennt den Ring.
-   **NK-097 Bots gegen Oger und neue Straße:** Frostmark Seed 11 fällt in Nacht 3 (zwei Oger; mit Wachtor hält er bis Nacht 10), Seed 23 in Nacht 10 (neue Straße + Rammbock); Rabenhöhe Seed 11 in Nacht 12 (Schamanen). `siegeBot` baut kein Wachtor. Prüfen: Wachtor in den Bot, dann Frostmark Nacht 10 messen.
+   ~~**NK-097 Vorhut auf jeder Straße (v0.79.0)**~~ – erledigt: erster Angriff je Straße ab Nacht 2 = Vorhut (`isVanguard`, `state.firstAttack`, Spielstand v26), Schild „Vorhut ·“, `siegeBot` baut in der Belagerung erst Türme. 200 Partien: 15 → 7 verloren, Frostmark nie mehr in Nacht 3.
+   **NK-099 Rabenhöhe früh (Bot):** Seed 10/11 fällt in Nacht 3 (Hügelpfad, Schamane), die Bot-Häuser stehen an den Straßen und brennen ab. Prüfen: Häuser hinter die Mauern (Bot), dann messen, ob die Karte selbst zu hart ist.
 27. **NK-086 Bäume weichen dem Bau prüfen** (Entscheidung F/Kommentar): Felder neben Bäumen – lohnt ein Waldrand-Bonus für den Hof, oder bleibt der Baum einfach stehen? Erst messen, dann vorschlagen (Ideen).
 
-### Übergabenotiz (2026-12-09, v0.78.0)
+### Übergabenotiz (2026-12-09, v0.79.0)
 
 - **Baugebiet (v0.72):** Immer `buildRadius(state)` aus `sim/terrain.js`, nie `terrain.buildRadius`. Stufe = `castleProjectLevel`.
-- **Lange Karten:** `nights` je Karte, `siege` = zweiter Akt (`siegeNight`, `siegeInfo` in `sim/waves.js`); neue Straße über `opens`, erste Nacht = Vorhut (`newRoadShare`).
+- **Lange Karten:** `nights` je Karte, `siege` = zweiter Akt (`siegeNight`, `siegeInfo` in `sim/waves.js`); neue Straße über `opens`.
+- **Vorhut (v0.79):** `isVanguard(state, pathId, n)` in `sim/waves.js`; `state.firstAttack[pathId]` = Nacht des ersten Angriffs (setzt `planNight`). Tests, die `planNight` direkt rufen, markieren alte Straßen vorher (`known` in `siege.test.js`).
 - 3.0-Modell: Gebäude über `place`, Mauerzug über `buildWallLine`; Ringmauer = Slot `kind: 'wall'`, `pathId: null`. Umweg: `sim/detour.js`.
-- **Ring (v0.77):** `ringReason` verbietet eine Ringmauer auf einer stehenden Mauer. `ringBot` (helpers) schließt Umwege; Test in `maps.test.js`.
-- **Module:** Morgenbilanz `ui-report.js`, Ausbau-Baum `ui-upgrades.js`, Kartenschilder `render-signs.js` (jedes Schild über `drawBadge` → `freeRow`, Liste je Frame). `ui.js` 889, `render.js` 862 Zeilen.
-- **Vorhut (v0.78):** `report.vanguard` = { pathId, name, enemies, keep, buildings, tomorrow }; nur in der ersten Nacht einer neuen Straße.
-- Nächstes: NK-097 (Oger, Seed 11), dann NK-086, dann Optik-Schliff (Auftrag 3.0, Punkt 6).
+- **Module:** Morgenbilanz `ui-report.js` (`report.vanguard`), Ausbau-Baum `ui-upgrades.js`, Kartenschilder `render-signs.js` (über `drawBadge` → `freeRow`).
+- Balance-Messung: Skript außerhalb des Repos, `siegeBot` über Seeds 1–20 (`BALANCE.md`).
+- Nächstes: NK-099 (Rabenhöhe früh), dann NK-086, dann Optik-Schliff (Auftrag 3.0, Punkt 6).
 
 ## Frühere Prüfpunkte
 

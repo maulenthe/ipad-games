@@ -201,6 +201,7 @@ export function createUI(root, handlers) {
     showMenuPanel(
       el('h2', {}, 'So spielst du'),
       el('p', {}, 'Baue tagsüber Häuser, Türme und Mauern. Die Pfeile zeigen die nächste Angriffsrichtung.'),
+      el('p', {}, `Greift der Feind über eine Straße zum ersten Mal an, kommt nur die Vorhut (${Math.round(CONFIG.nights.newRoadShare * 100)} %, kein Endgegner). Sichere die Straße bis zum nächsten Angriff.`),
       el('p', {}, 'Tippe auf „Nacht starten“. Türme und Truppen kämpfen selbst. Du kannst zusehen oder die Nacht überspringen. Feuerfallen baust du am Tag.'),
       el('p', {}, 'Jede Nacht bringt einen Kronpunkt. Tippe auf „👑 Kronrat“ unten rechts und beschließe, wie du dein Dorf stärkst.'),
       menuButton('Gegner anzeigen', showEnemies),

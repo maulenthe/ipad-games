@@ -8,7 +8,7 @@ import { openNightReport } from './night-report.js';
 import { createCouncil } from './council.js';
 import { applyAction } from './actions.js';
 
-export const SAVE_VERSION = 25; // NK 3.0 started fresh at 21 (see migrate.js)
+export const SAVE_VERSION = 26; // NK 3.0 started fresh at 21 (see migrate.js)
 
 export function createState(seed = Date.now(), difficulty = 'normal', campaign = 'short') {
   if (!Object.hasOwn(CONFIG.difficulty, difficulty)) difficulty = 'normal';
@@ -42,6 +42,7 @@ export function createState(seed = Date.now(), difficulty = 'normal', campaign =
     castleHistory: [], // completed Endlos nights, before repairs
     stats: { kills: 0, built: 0, lost: 0, goldEarned: 0, troopsLost: 0 },
   };
+  state.firstAttack = state.paths.map(() => null); // per road: the night of its first attack (NK-097 vanguard), see waves.js
   state.nightReport = openNightReport(state);
   // The map's starting village is a gift: it costs nothing and does not count as built.
   for (const { type, x, y } of profile.start ?? []) {

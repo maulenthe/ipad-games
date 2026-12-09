@@ -1,5 +1,6 @@
 import { buildingDef, isRoadBarrier } from './rules.js';
 import { CONFIG } from '../config.js';
+import { isVanguard } from './waves.js';
 
 export function openNightReport(state, elapsed = 0) {
   return { startKills: state.stats.kills, startLost: state.stats.lost,
@@ -94,13 +95,15 @@ function finishNightReport(state, incomeSources) {
   };
 }
 
-/** QA 09.12.: the first night of a new road sends a vanguard. The report says what it did on that road
- * (enemies, damage to keep and buildings); `tomorrow` (full strength) is added in the morning once the next night is planned. */
+/** QA 09.12.: the first night of a road sends a vanguard. The report says what it did on that road
+ * (enemies, damage to keep and buildings); `tomorrow` (full strength) is added in the morning once the next night is planned.
+ * With two vanguards in one night it names the one that hurt most. */
 function vanguardReport(state) {
-  const path = state.paths.find(p => p.opens > 1 && p.opens === state.night);
-  const attack = path && state.wave.attacks.find(a => a.pathId === path.id);
-  if (!attack) return null;
   const { roads, buildingHits } = state.nightReport;
+  const attack = state.wave.attacks.filter(a => isVanguard(state, a.pathId))
+    .sort((a, b) => (roads[b.pathId] ?? 0) - (roads[a.pathId] ?? 0))[0];
+  if (!attack) return null;
+  const path = state.paths[attack.pathId];
   let buildings = 0;
   for (const hits of Object.values(buildingHits)) buildings += hits[path.id] ?? 0;
   return { pathId: path.id, name: path.name, enemies: Object.values(attack.counts).reduce((a, b) => a + b, 0),

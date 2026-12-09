@@ -5,6 +5,7 @@ import { THEME, alpha } from './theme.js';
 import { pointOnPath } from './sim/map.js';
 import { detourCorner, walkersAround } from './sim/detour.js';
 import { freeRow } from './attack-view.js';
+import { isVanguard } from './sim/waves.js';
 
 const A = THEME.accent;
 const TAU = Math.PI * 2;
@@ -71,7 +72,8 @@ export function createSignPainter(ctx) {
       for (const wall of path.walls) if (Math.abs(wall.d - at) < R * THEME.attackBadge.wallGap) at = Math.max(R * 0.1, wall.d - R * THEME.attackBadge.wallGap);
       const badge = pointOnPath(path, at, tmp);
       if (badge.y < hudEdge - R * 0.5) continue;
-      const label = boss ? CONFIG.enemies[boss].name : attackLabel(atk.counts, n);
+      // NK-097: the first attack over a road is only its vanguard; the badge says so.
+      const label = boss ? CONFIG.enemies[boss].name : (isVanguard(state, atk.pathId) ? 'Vorhut · ' : '') + attackLabel(atk.counts, n);
       const fill = !boss && atk.counts.shieldbearer ? A.shieldPreview : A.preview;
       drawBadge(badge.x, badge.y, label, z, A.previewText, fill, badge, hudEdge);
     }

@@ -133,13 +133,13 @@ function council(state) {
   for (const id of COUNCIL_ORDER) if (applyAction(state, { type: 'buyDecree', id }).reason === 'Nicht genug Kronpunkte') break;
 }
 
-/** The village for a long map: in the second act (siege) it keeps building houses and up to eight towers per road. */
+/** The village for a long map: in the second act (siege) it adds towers (up to eight per road) before more houses. */
 export const siegeBot = {
   day(state) {
     villageBot.day(state);
     if (state.night <= 6) return;
-    houses(state, Math.min(12, state.night));
     towers(state, Math.min(8, 1 + Math.floor(state.night / 3)));
+    houses(state, Math.min(12, state.night));
     upgradeAll(state, 'archer', 'longbow', 60);
     keep(state, 120);
   },

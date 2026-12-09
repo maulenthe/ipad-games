@@ -58,7 +58,7 @@ function reportDamage(ui, report, state) {
       el('ul', {}, ...extra))] : []));
 }
 
-/** QA 09.12.: what the vanguard did on the new road, and the full force tomorrow – with a tap to that road. */
+/** QA 09.12.: what the vanguard did on its road (the first attack over a road, NK-097), and the full force tomorrow – with a tap to that road. */
 function vanguardLine({ el, fmt, closeModal, onSecureRoad }, v, state) {
   const hits = [v.keep ? 'Burg −' + fmt(v.keep) + ' LP' : 'Burg unversehrt', ...(v.buildings ? ['Gebäude −' + fmt(v.buildings) + ' LP'] : [])];
   return el('section', { class: 'report-vanguard' },

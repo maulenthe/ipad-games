@@ -54,6 +54,11 @@ export function endlessPressure(night) {
   return Math.min(maxPressure, Math.max(0, night - firstRampNight + 1) * rampPerNight);
 }
 
+/** NK-097: night n is the first attack over this road (not night 1): only a vanguard comes, never a boss. */
+export function isVanguard(state, pathId, n = state.night) {
+  return n > 1 && state.firstAttack?.[pathId] === n;
+}
+
 /**
  * Plans night n. Called at the start of each day so the wave preview can show it.
  * Returns { night, attacks: [{ pathId, counts: {type: n} }], queue: [{ t, pathId, type }], next }.
@@ -73,9 +78,13 @@ export function planNight(state, n) {
   const endlessScale = state.campaign === 'endless' ? endlessPressure(n) : 0;
   const difficulty = (CONFIG.difficulty[state.difficulty] ?? CONFIG.difficulty.normal).enemies;
   const groupGap = early ? N.groupGap : N.laterGroupGap;
-  // The boss never comes over a road on its first night (only the vanguard does), unless there is no other road.
-  const bossRoad = ids.find(id => state.paths[id].opens !== n) ?? ids[0];
-  const roads = ids.slice(0, Math.min(def.dirs, ids.length)).sort((a, b) => a - b);
+  const roads = ids.slice(0, Math.min(def.dirs, ids.length));
+  // NK-097: the first attack over any road (after night 1) is a vanguard. Remember the night of each road's first attack.
+  const first = state.firstAttack ??= state.paths.map(() => null);
+  for (const id of roads) first[id] ??= n;
+  // The boss never comes with a vanguard, unless every attacked road is new tonight.
+  const bossRoad = roads.find(id => !isVanguard(state, id, n)) ?? roads[0];
+  roads.sort((a, b) => a - b);
 
   const attacks = roads.map((pathId) => ({ pathId, counts: {} }));
   const queue = [];
@@ -85,8 +94,8 @@ export function planNight(state, n) {
     carry += group.count * endlessScale * difficulty;
     const extra = Math.floor(carry);
     carry -= extra;
-    // A road on its first night sends a vanguard: a mistake there costs, but does not end the game (NK-095).
-    const share = state.paths[attack.pathId].opens === n && n > 1 ? N.newRoadShare : 1;
+    // A road on its first night sends a vanguard: a mistake there costs, but does not end the game (NK-095, NK-097).
+    const share = isVanguard(state, attack.pathId, n) ? N.newRoadShare : 1;
     const count = Math.max(1, Math.round((Math.max(1, Math.round(group.count * difficulty)) + extra) * share));
     const spacing = group.spacing ?? N.spawnInterval;
     const { pathId, counts } = attack;

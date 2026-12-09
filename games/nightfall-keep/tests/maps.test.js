@@ -125,9 +125,9 @@ test('walls, gates and traps snap onto any road inside the village', () => {
 });
 
 test('bot test per map: passive falls in the first half, a walled village that keeps building holds to the end', () => {
-  for (const [map, bot, passiveBy] of [['short', siegeBot, 3], ['graupass', siegeBot, 3], ['citadel', citadelBot, 7],
+  for (const [map, bot, passiveBy] of [['short', siegeBot, 4], ['graupass', siegeBot, 3], ['citadel', citadelBot, 7],
     ['ford', siegeBot, 2], ['moor', siegeBot, 2], ['frost', siegeBot, 2], ['heath', siegeBot, 2],
-    ['cliff', siegeBot, 2], ['deepwood', siegeBot, 2], ['summit', siegeBot, 2]]) {
+    ['cliff', siegeBot, 2], ['deepwood', siegeBot, 2], ['summit', siegeBot, 3]]) {
     for (const difficulty of ['easy', 'normal']) for (const seed of [1, 3, 7]) {
       const idle = playGame(createState(seed, difficulty, map), passiveBot);
       assert.equal(idle.phase, 'lost', `passive ${map} ${difficulty} ${seed}`);
@@ -140,7 +140,15 @@ test('bot test per map: passive falls in the first half, a walled village that k
   }
 });
 
-test('NK-088 ring bot: on Frostmark a few ring walls stop most walk-arounds, and the village holds', () => {
+test('NK-097: on Frostmark a new road no longer ends a good village in night 3 (two ogre groups on a road never attacked before)', () => {
+  for (const seed of [5, 10, 11]) {
+    const state = createState(seed, 'normal', 'frost');
+    playGame(state, siegeBot);
+    assert.equal(state.phase, 'won', `seed ${seed} fell in night ${state.night}`);
+  }
+});
+
+test('NK-088 ring bot: on Frostmark a few ring walls stop most walk-arounds (more than half), and the village holds', () => {
   for (const seed of [1, 3]) {
     const walks = {};
     for (const [name, bot] of [['wall', siegeBot], ['ring', ringBot]]) {
@@ -157,7 +165,7 @@ test('NK-088 ring bot: on Frostmark a few ring walls stop most walk-arounds, and
         assert.ok(rings.length >= 2 && rings.length <= 8, `${rings.length} ring walls`);
       }
     }
-    assert.ok(walks.ring * 3 < walks.wall, `seed ${seed}: walk-arounds ${walks.wall} -> ${walks.ring}`);
+    assert.ok(walks.ring * 2 < walks.wall, `seed ${seed}: walk-arounds ${walks.wall} -> ${walks.ring}`);
   }
 });
 

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { createState } from '../src/sim/state.js';
-import { planNight, siegeInfo, waveDef } from '../src/sim/waves.js';
+import { isVanguard, planNight, siegeInfo, waveDef } from '../src/sim/waves.js';
 import { buildingNight, lastNight, lessonFor } from '../src/sim/campaign.js';
 import { deserialize } from '../src/sim/save-format.js';
 import { playGame, runNight, villageBot } from './helpers.js';
@@ -86,10 +86,44 @@ test('save v24 -> v25: the roads learn their first night, and the new road comes
   assert.deepEqual(loaded.paths.map(p => p.opens), [1, 1, 1, CONFIG.campaigns.frost.terrain.roads[3].opens]);
 });
 
+/** Every road that is open from the start has been attacked before (as after a few nights). */
+const known = (state) => { state.firstAttack = state.paths.map(p => (p.opens === 1 ? 1 : null)); return state; };
+const size = (wave, id) => Object.values(wave.attacks.find(a => a.pathId === id)?.counts ?? {}).reduce((s, c) => s + c, 0);
+
+test('NK-097: the first attack over any road after night 1 is a vanguard without a boss; the second attack is full', () => {
+  // Frostmark seed 11: night 3 is the first attack over Schneefeld (two ogre groups used to end the game here).
+  const state = createState(11, 'normal', 'frost');
+  let wave, full;
+  for (let n = 2; n <= 3; n++) wave = planNight(state, n);
+  const fresh = state.paths.find(p => p.opens === 1 && state.firstAttack[p.id] === 3);
+  assert.ok(fresh, `a road first attacked in night 3: ${state.firstAttack}`);
+  assert.ok(isVanguard(state, fresh.id, 3) && !isVanguard(state, fresh.id, 4));
+  const again = known(createState(11, 'normal', 'frost'));
+  for (let n = 2; n <= 3; n++) full = planNight(again, n);
+  assert.ok(size(wave, fresh.id) > 0 && size(wave, fresh.id) < size(full, fresh.id), `${size(wave, fresh.id)} vs ${size(full, fresh.id)}`);
+  // Night 1 is never a vanguard, and a boss never comes with one.
+  assert.ok(!isVanguard(createState(11, 'normal', 'frost'), 0, 1));
+  const boss = createState(5, 'normal', 'frost');
+  const bossNight = Number(Object.keys(CONFIG.campaigns.frost.siege.bosses)[0]);
+  const plan = planNight(boss, bossNight);
+  const bossAt = plan.queue.find(q => CONFIG.enemies[q.type].boss).pathId;
+  assert.ok(!isVanguard(boss, bossAt, bossNight) || plan.attacks.every(a => isVanguard(boss, a.pathId, bossNight)));
+});
+
+test('save v25 -> v26: roads open before tonight count as known, a road that opens tonight keeps its vanguard', () => {
+  const state = createState(3, 'normal', 'frost');
+  const road = state.paths.find(p => p.opens > 1);
+  const { firstAttack, ...rest } = state;
+  const loaded = deserialize(JSON.stringify({ ...rest, saveVersion: 25, night: road.opens }));
+  assert.deepEqual(loaded.firstAttack, state.paths.map(p => (p === road ? road.opens : 1)));
+  assert.ok(isVanguard(loaded, road.id) && !isVanguard(loaded, 0));
+  const early = deserialize(JSON.stringify({ ...rest, saveVersion: 25, night: 2 }));
+  assert.equal(early.firstAttack[road.id], null);
+});
+
 test('NK-095: a new road sends only a vanguard on its first night and no boss, the full force from the next night', () => {
-  const size = (wave, id) => Object.values(wave.attacks.find(a => a.pathId === id)?.counts ?? {}).reduce((s, c) => s + c, 0);
   for (const map of ['ford', 'moor', 'frost', 'heath', 'deepwood']) {
-    const state = createState(1, 'normal', map);
+    const state = known(createState(1, 'normal', map));
     const road = state.paths.find(p => p.opens > 1);
     const first = planNight(state, road.opens);
     const old = first.attacks.find(a => a.pathId !== road.id).pathId;
@@ -97,7 +131,7 @@ test('NK-095: a new road sends only a vanguard on its first night and no boss, t
     assert.ok(size(first, road.id) < size(first, old), map);
     const bossNight = Number(Object.keys(CONFIG.campaigns[map].siege.bosses ?? {})[0]);
     if (bossNight) {
-      const s2 = createState(1, 'normal', map);
+      const s2 = known(createState(1, 'normal', map));
       s2.paths.find(p => p.id === road.id).opens = bossNight; // a boss night that is also the first night of the road
       const boss = waveDef(bossNight, map).boss;
       assert.ok(planNight(s2, bossNight).queue.some(q => q.type === boss && q.pathId !== road.id), `${map}: boss comes over an old road`);

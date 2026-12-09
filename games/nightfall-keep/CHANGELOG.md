@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.79.0 · 2026-12-09 · Jede Straße schickt zuerst die Vorhut
+
+- Greift der Feind über eine Straße **zum ersten Mal** an (ab Nacht 2), kommt nur die **Vorhut**: etwa 70 % der Gegner und nie ein Endgegner. Ab dem nächsten Angriff über diese Straße kommt die volle Stärke.
+- Das Schild an der Straße sagt es vorher: „Vorhut · 9 Gegner · 1 Oger“. Die Morgenbilanz zeigt, was die Vorhut getan hat, und der Knopf darunter legt dort einen Mauerzug bereit.
+- Grund: Auf Frostmark endete eine gut gebaute Burg manchmal schon in Nacht 3, weil die ersten Oger über eine Straße kamen, an der noch kein Turm stand. Jetzt kostet so ein Fehler Lebenspunkte, aber nicht die Partie.
+- Die Anleitung erklärt die Vorhut.
+
 ## v0.78.0 · 2026-12-09 · Was die Vorhut getan hat
 
 - Nach der Nacht der **Vorhut** hat die Morgenbilanz oben eine eigene Zeile: „⚔ Vorhut über Nordsteig: 18 Gegner · Burg unversehrt · Gebäude −210 LP“.
