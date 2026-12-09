@@ -29,9 +29,10 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 20. ~~**NK-081 Warnung vor der Nacht (v0.64.0)**~~ – erledigt: `unguardedRoads` in `sim/weak-point.js`, rote Zeile im HUD, Tippen zeigt die Straße.
 21. ~~**NK-082 Straßenname eindeutig (v0.65.0)**~~ – erledigt: `damageLabel` in `sim/night-report.js`, Zeilen der Morgenbilanz zeigen das Gebäude.
 22. ~~**NK-083 Lernkarte Mauerzug (v0.66.0)**~~ – erledigt: `suggestWallLine` in `sim/wall-line.js`, Knopf in der Lernkarte (auch Kronland Nacht 2).
-23. **NK-084 „Der Ort zählt“ sichtbar** (Entscheidung E, „Sichtbarer“): Im Bau-Panel zeigt jede Baukarte ihren Ortsbonus; beim Wählen leuchten die passenden Orte (Wald, Felsen, Wiese, Hügel) auf der Karte.
+23. ~~**NK-085 Warnung mit Schutz und Preis (v0.67.0)**~~ – erledigt (QA 09.12.): Tippen auf die Warnung legt den billigsten Schutz als Vorschau (`offerDefence` in `main.js`).
+24. **NK-084 „Der Ort zählt“ sichtbar** (Entscheidung E, „Sichtbarer“): Im Bau-Panel zeigt jede Baukarte ihren Ortsbonus; beim Wählen leuchten die passenden Orte (Wald, Felsen, Wiese, Hügel) auf der Karte.
 
-### Übergabenotiz (2026-12-09, v0.66.0)
+### Übergabenotiz (2026-12-09, v0.67.0)
 
 - 3.0-Modell überall: Gebäude über `place`, Mauerzug über `buildWallLine`; Karte = `CONFIG.campaigns.<id>` (+ `campaignOrder`, `THEME.looks`, Zeile im Bot-Test).
 - **Umweg:** `sim/detour.js`; `state.paths` neu bei jedem `place`/`relocate`/`demolish`. **Paare:** `sim/synergies.js`. **Ausbaupfade:** `sim/upgrade-tree.js`, `ui-upgrades.js`.
@@ -40,7 +41,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 - **Struktur:** `render.js` ~960, `ui.js` ~900, `landscape.js` ~650 Zeilen – neue Panels und Zeichnungen als eigenes Modul.
 - Bot-Test: `villageBot` gewinnt leicht und normal auf allen Karten, passiv fällt bis Nacht 2–3. Debug: `__game.start('<karte>')`.
 - **Warnung:** `unguardedRoads` (`sim/weak-point.js`) über `dayIntel` in `main.js`; Knopf `.road-warning` im HUD, Marke `roadFocus` im Renderer.
-- **Lernkarte:** `lessons` je Karte in `config.js` (optional `title`); Palisade in einer Lernkarte → `onSuggestWall` (Geist-Mauerzug aus `suggestWallLine`).
+- **Lernkarte und Warnung:** `lessons` je Karte (optional `title`); Palisade-Knopf der Lernkarte und Tippen auf die Warnung → `offerDefence` (`main.js`): Geist-Mauerzug aus `suggestWallLine`, vor Nacht 2 in Kronland ein Turm.
 - Spielstand v24 (keine State-Änderung seit v0.60). Nächstes: NK-084.
 
 ## Frühere Prüfpunkte

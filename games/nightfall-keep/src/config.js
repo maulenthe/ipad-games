@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.66.0',
+  version: '0.67.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -22,12 +22,12 @@ export const CONFIG = {
     refundFactor: 0.5, moveFactor: 0.25, refitFactor: 0.5, maxBuildings: 120,
     wallLine: { minLength: 30, maxLength: 360, lengthPerPalisade: 160, // a drawn wall costs one palisade per this length
       suggestHalf: 100, suggestSteps: [0, 60, -40, 120], // the lesson's ghost wall: half length, road shifts tried in order
-      markOut: 170, markSeconds: 6 }, // the lesson marks tonight's road this far beyond the wall, this long
+      markOut: 170, markSeconds: 6, // lesson and warning mark the road this far beyond the wall, this long
+      towerSide: 70 }, // before the wall opens, the warning offers a tower this far beside the road
     frontDistance: 190, // road distance from the keep where the guide suggests the first defences
   },
   // A standing mage tower shows the weakest attacked road by day: the most enemy LP per point of damage per second.
   weakPoint: { seer: 'mage', roadReach: 600, keepGap: 60, samples: 24 },
-  unguarded: { markSeconds: 3 }, // the warning before the night marks a road this long after a tap
   synergies: {
     distance: 132,
     dotStep: 28, // build preview: green dots on this world grid where a pair bonus works

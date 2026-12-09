@@ -18,7 +18,7 @@ import { inspectSite } from './sim/placement.js';
 import { siteBonus, terrainOf } from './sim/terrain.js';
 import { buildingEffect, planWallLine, suggestWallLine, wallEffect } from './sim/wall-line.js';
 import { pairDots, pairSpots, placementLinks } from './sim/synergies.js';
-import { lessonFor, nightLabel, registerResult } from './sim/campaign.js';
+import { buildingNight, lessonFor, nightLabel, registerResult } from './sim/campaign.js';
 import { scoutNight, waveDef } from './sim/waves.js';
 import { unguardedRoads, weakPoint } from './sim/weak-point.js';
 import { guideStep, advance, buildTarget, campaignUnlocked, findSite, firstTip, restartGuide, roadFront } from './tutorial.js';
@@ -200,36 +200,18 @@ const ui = createUI(document.getElementById('ui'), {
     clampCamera(cam);
     selectSlot(id);
   },
-  // Each tap on the warning shows the next unguarded road and marks it for a moment.
+  // Each tap on the warning shows the next unguarded road with a ready defence and its price.
   onShowRoad() {
     const { bare } = dayIntel();
     if (!bare.length) return;
     const road = bare[roadShown++ % bare.length];
-    cam.x = road.x; cam.y = road.y;
-    clampCamera(cam);
-    roadFocus = { x: road.x, y: road.y, label: '⚠ ' + road.name + ' · kein Turm, keine Truppen, keine Mauer', until: performance.now() / 1000 + CONFIG.unguarded.markSeconds };
+    offerDefence(road.pathId, '⚠ ' + road.name + ' · kein Turm, keine Truppen, keine Mauer');
   },
-  onPickBuilding(type, slotId = null) {
-    const spots = pairSpots(state, type, slotId);
-    placement = { type, slotId, preview: null, spots, dots: pairDots(state, type, spots, slotId) };
-    selectSlot(null);
-    ui.openPlacement(state, placement);
-  },
+  onPickBuilding: pickBuilding,
   // The lesson's ghost wall: a ready wall line across tonight's road, waiting for "Bestätigen".
   onSuggestWall() {
     const pathId = state.wave.attacks[0].pathId;
-    const plan = suggestWallLine(state, pathId);
-    this.onPickBuilding('palisade');
-    const road = state.paths[pathId];
-    const front = roadFront(state);
-    // The camera shows the wall; the mark sits further out on the road the enemies take.
-    const out = pointOnPath(road, road.length - CONFIG.placement.frontDistance - CONFIG.placement.wallLine.markOut);
-    cam.x = (front.x + out.x) / 2; cam.y = (front.y + out.y) / 2;
-    clampCamera(cam);
-    roadFocus = { x: out.x, y: out.y, label: '⚔ Angriff heute Nacht: ' + road.name, until: performance.now() / 1000 + CONFIG.placement.wallLine.markSeconds };
-    if (plan.reason) { ui.showToast(plan.reason); return; }
-    Object.assign(placement, { wallLine: plan, preview: plan.sites[0], detours: plan.detours, links: [] });
-    ui.openPlacement(state, placement);
+    offerDefence(pathId, '⚔ Angriff heute Nacht: ' + state.paths[pathId].name);
   },
   onConfirmPlacement() {
     if (!placement?.preview) return;
@@ -311,8 +293,41 @@ function slotAt(wx, wy) {
   return best;
 }
 
+function pickBuilding(type, slotId = null) {
+  const spots = pairSpots(state, type, slotId);
+  placement = { type, slotId, preview: null, spots, dots: pairDots(state, type, spots, slotId) };
+  selectSlot(null);
+  ui.openPlacement(state, placement);
+}
+
+/** Shows a road with its cheapest ready defence: a ghost wall line across it, or a tower beside it while
+ * the wall is not open yet (Kronland night 1). The mark sits further out on the road the enemies take. */
+function offerDefence(pathId, label) {
+  const road = state.paths[pathId];
+  const { frontDistance, wallLine } = CONFIG.placement;
+  const front = pointOnPath(road, road.length - frontDistance);
+  const out = pointOnPath(road, road.length - frontDistance - wallLine.markOut);
+  cam.x = (front.x + out.x) / 2; cam.y = (front.y + out.y) / 2;
+  clampCamera(cam);
+  roadFocus = { x: out.x, y: out.y, label, until: performance.now() / 1000 + wallLine.markSeconds };
+  if (buildingNight(state, 'palisade') > state.night) {
+    pickBuilding('archer');
+    const site = findSite(state, 'archer', { x: front.x - front.uy * wallLine.towerSide, y: front.y + front.ux * wallLine.towerSide });
+    if (site) previewAt(site);
+    return;
+  }
+  const plan = suggestWallLine(state, pathId);
+  pickBuilding('palisade');
+  if (plan.reason) { ui.showToast(plan.reason); return; }
+  Object.assign(placement, { wallLine: plan, preview: plan.sites[0], detours: plan.detours, links: [] });
+  ui.openPlacement(state, placement);
+}
+
 function previewPlacement(x, y) {
-  const w = screenToWorld(cam, x, y);
+  previewAt(screenToWorld(cam, x, y));
+}
+
+function previewAt(w) {
   const check = inspectSite(state, placement.type, w.x, w.y, placement.slotId);
   placement.preview = check.site ?? null;
   // A red footprint shows where and why the ground is blocked.

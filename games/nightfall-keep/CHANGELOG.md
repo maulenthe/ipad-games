@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.67.0 · 2026-12-09 · Warnung mit Schutz und Preis
+
+- Tippe auf die rote Zeile „⚠ … ohne Schutz“: Die Ansicht springt zur Straße, und der billigste Schutz liegt schon als Vorschau da – ein Mauerzug quer über die Straße oder, solange die Palisade noch nicht offen ist, ein Bogenturm daneben.
+- Das Bau-Panel nennt sofort den Preis („Bestätigen · 13 Gold“). Du siehst also vor dem Tippen, ob dein Gold reicht.
+- Die Markierung der Straße liegt jetzt etwas weiter draußen, wo die Gegner kommen, und bleibt 6 Sekunden.
+
 ## v0.66.0 · 2026-12-09 · Lernkarte Mauerzug
 
 - Graupass zeigt am ersten Tag die Karte „Neu: Mauerzug“: Sie erklärt, warum eine Mauer quer über die Straße hilft.
