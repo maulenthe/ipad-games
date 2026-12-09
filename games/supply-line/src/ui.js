@@ -517,6 +517,8 @@ export function createUI(root, handlers) {
   // Gesellschafter 07.12. „Meilensteine in den Hintergrund“: an open offer waits as a button under the wave bar; the
   // match runs on, the window opens only on a tap.
   const mileChip = el('button', { class: 'mile-chip hidden', onclick: () => handlers.onMilestone() });
+  // QA-Spaß 09.12. (Weiche 7/10): „7 neue Turmplätze ›“ after a land stage – a tap shows them (same place as the milestone)
+  const landChip = el('button', { class: 'mile-chip land-chip hidden', onclick: () => handlers.onLandChip() });
   let goalKey = '';
   let goalLives = null; // last lives-star state (v0.49.0)
   let goal = null;
@@ -1802,7 +1804,7 @@ export function createUI(root, handlers) {
   // boss bar), where the tip and the wave banner stand. The queue (src/msgqueue.js) decides what shows: a reply to the
   // player's tap at once, information (soft) one after the other. While a toast shows, the tip waits.
   const toast = el('div', { class: 'toast' });
-  root.append(toast, shiftChip, mileChip);
+  root.append(toast, shiftChip, mileChip, landChip);
   const msgs = createMsgQueue();
   const nowS = () => performance.now() / 1000;
   let windowHeld = false; // a window took the toast's room: the queue waits until it is closed
@@ -2525,6 +2527,17 @@ export function createUI(root, handlers) {
       mileChip.style.left = `${Math.round(r.left + r.width / 2 - box.left)}px`;
       mileChip.style.top = `${Math.round(r.bottom - box.top + 8)}px`;
       mileChip.textContent = label;
+    },
+    /** QA-Spaß 09.12. (Weiche): the fresh tower spots of a land stage as a button under the wave bar (null hides it). */
+    setLandChip(label) {
+      if (!label === landChip.classList.contains('hidden') && (!label || landChip.textContent === label)) return;
+      landChip.classList.toggle('hidden', !label);
+      if (!label) return;
+      const r = goalBtn.getBoundingClientRect();
+      const box = root.getBoundingClientRect();
+      landChip.style.left = `${Math.round(r.left + r.width / 2 - box.left)}px`;
+      landChip.style.top = `${Math.round(r.bottom - box.top + 8)}px`;
+      landChip.textContent = label;
     },
     /** ART J1.1: chip under the wave bar for CONFIG.anim.shift.chip s (new endless shift). */
     showShiftChip(idx, label) {

@@ -12,7 +12,7 @@ import { longer } from './latewaves.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.279.0',
+  version: '0.280.0',
 };
 
 export const CONFIG = {
@@ -1466,6 +1466,9 @@ export const CONFIG = {
   depotBranches: ['rostfluss'],
   // Probe „HQ mit Weiche“ (Paket E Scheibe 2, 09.12.): maps where the HQ upgrade is a choice (buildings.hq.branches).
   hqBranches: ['rostfluss'],
+  // QA-Spaß 09.12. (Weiche 7/10: „nach der Wahl suche ich die neuen Turmplätze selbst“): the tower spots a land stage of
+  // a way opened stay marked, with the chip „N neue Turmplätze ›“, until a building stands there – at most this many waves.
+  landSpotWaves: 3,
   defaultMap: 'kohlental',
   tutorialMap: 'kohlental',
   maps: {

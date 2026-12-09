@@ -6,7 +6,7 @@ import { getMap, TERRAIN, TERRAIN_NAMES, supplyClear } from './sim/map.js';
 import { def, centerOf, getNetwork, networkWith, netRadius } from './sim/network.js';
 import { talentAdd, buildCost } from './sim/talents.js';
 import { buildLimit } from './sim/challenge.js';
-import { checkPlacement, isAvailable } from './sim/buildings.js';
+import { checkPlacement, isAvailable, buildingAt } from './sim/buildings.js';
 import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock } from './sim/learn.js';
 import { terrainUnused, checkDepotUpgrade, capOf } from './sim/tech.js';
@@ -106,6 +106,20 @@ export function wayGain(state, b, i) {
   // ART S3: the map draws the new land as a soft shape with a brass edge on the new radius and a dot per tower spot.
   const ring = { ...centerOf(b), r: tier.radius + talentAdd(state, 'radius') };
   return { kind: 'land', text: g.count ? t('Neues Land: {gain}', { gain: gainLabel(g) }) : t('Kein neues Land in Reichweite'), tiles: g.tiles, online: g.online, arms: [], spots: g.spots, ring };
+}
+
+/**
+ * QA-Spaß 09.12. (Weiche 7/10): the tower spots a land stage opened (kept = { spots, wave } at the purchase) that are
+ * still free, for CONFIG.landSpotWaves waves. [] when none is left.
+ */
+export function freshSpots(state, kept) {
+  if (!kept || state.wave - kept.wave >= CONFIG.landSpotWaves) return [];
+  return kept.spots.filter(([c, r]) => !buildingAt(state, c, r));
+}
+
+/** Chip text for n fresh tower spots („7 neue Turmplätze ›“). */
+export function spotsLabel(n) {
+  return n === 1 ? t('1 neuer Turmplatz ›') : t('{n} neue Turmplätze ›', { n });
 }
 
 function gainBetween(state, before, after, connected) {

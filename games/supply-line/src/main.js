@@ -22,7 +22,7 @@ import { sapThreat, worstJam } from './sim/sapper.js';
 import { convoyOf, isConvoy, convoyPct } from './sim/convoy.js';
 import { thawAhead, iceLinks } from './sim/thaw.js';
 import { buildCost } from './sim/talents.js';
-import { checkResearch, hasTech, techAllowed, closedBy, techCost, missingReqs, missingText, switchLadder, techLevel } from './sim/tech.js';
+import { depotBranching, checkResearch, hasTech, techAllowed, closedBy, techCost, missingReqs, missingText, switchLadder, techLevel } from './sim/tech.js';
 import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio, countChange, newEnemyTypes, surgeTypes, routeOf, nextNetWave } from './sim/waves.js';
 import { createLoop, simSpeed, resumeSpeed } from './engine/loop.js';
 import { settingsModel, devAllowed } from './settings.js';
@@ -71,7 +71,7 @@ import { placementPreview, confirmPlace, buildTap, coversBuildable } from './pla
 import { feedCause } from './feedcause.js';
 import { radioHole, jamZone } from './sim/jammer.js';
 import { techDelta, ladderText } from './techdelta.js';
-import { depotSuggestions, suggestionText, supplyStep, stepTarget, depotSpotFor, breachStep, breachFire, breachGold, breachSlow } from './netplan.js';
+import { depotSuggestions, suggestionText, supplyStep, stepTarget, depotSpotFor, breachStep, breachFire, breachGold, breachSlow, stageGain, freshSpots, spotsLabel } from './netplan.js';
 import { createInfoModel, fmtNum, goodName } from './infomodel.js';
 import { netGaps, gapFor, gapAlert, gapCostsStar } from './netgap.js';
 import { drawNetAims } from './netaimview.js';
@@ -91,6 +91,10 @@ let tool = null; // building type being placed
 let ghost = null; // placement preview (src/placement.js): follows the finger while dragging, pinned after a tap (SL-030)
 let selectedId = null;
 let validGrid = null;
+// QA-Spaß 09.12. (Weiche 7/10: „nach der Wahl suche ich die neuen Turmplätze selbst“): the tower spots of the last land
+// stage of a way (netplan.js freshSpots, onUpgrade, landSpots).
+let landKept = null; // { of: state, spots, wave }
+const landCache = { key: '', spots: [] };
 let validKey = '';
 let prevPhase = state.phase;
 // ART R1 „Die Welle ist gehalten“ (heldfx.js): { of: state, at (s), plan, gold, coins, report } of the last held wave.
@@ -770,8 +774,21 @@ const ui = createUI(document.getElementById('ui'), {
     dispatch({ type: 'upgradeTower', id, path });
   },
   onUpgrade(id, branch = 0) {
+    // QA-Spaß 09.12. (Weiche 7/10): the tower spots a land stage of a way opens stay marked after the purchase
+    const b = state.buildings.find((x) => x.id === id);
+    const way = b && (b.branch != null || depotBranching(state, b)) ? b.branch ?? branch : null;
+    const gain = way == null ? null : stageGain(state, b, way);
     const r = dispatch({ type: 'upgradeDepot', id, branch });
-    if (r.ok) ui.showToast(t('Auf Stufe {n} ausgebaut', { n: ROMAN[r.level] }));
+    if (!r.ok) return;
+    ui.showToast(t('Auf Stufe {n} ausgebaut', { n: ROMAN[r.level] }));
+    if (gain?.spots.length) landKept = { of: state, spots: gain.spots, wave: state.wave };
+  },
+  onLandChip() {
+    const spots = landSpots();
+    if (!spots.length) return;
+    const xs = spots.map(([c]) => c);
+    const ys = spots.map(([, r]) => r);
+    glideTo({ x: ((Math.min(...xs) + Math.max(...xs)) / 2 + 0.5) * T, y: ((Math.min(...ys) + Math.max(...ys)) / 2 + 0.5) * T, zoom: cam.zoom });
   },
   onStartWave() {
     if (isOver(state)) { openEndScreen(); return; } // after "Karte ansehen": the button reopens the statistics
@@ -2618,6 +2635,8 @@ function updateUI() {
   }
   // Gesellschafter 07.12. „Meilensteine in den Hintergrund“: an open offer waits as a button, the match runs on.
   ui.setMilestoneChip(state.milestoneOffer && !isOver(state) ? fill(CONFIG.milestones.chip, { n: state.milestoneOffer.wave }) : null);
+  const land = state.milestoneOffer || isOver(state) ? 0 : landSpots().length; // the milestone offer has the place first
+  ui.setLandChip(land ? spotsLabel(land) : null);
   // QA 2026-11-30: never over the main menu (a lost save opens with the menu, "Letzte Partie ansehen" shows it).
   if (isOver(state) && !endShown && !ui.isModalOpen() && !ui.isTitleOpen()) {
     endShown = true;
@@ -2723,6 +2742,14 @@ function breachView() {
     breach = { of: state, ...breachGold(breachFire(slow ? breachSlow(state, report, slow) : report, fire), gold) };
   }
   return breach;
+}
+
+// QA-Spaß 09.12. (Weiche 7/10): the spots of the last land stage, cached while the buildings and the wave stay the same.
+function landSpots() {
+  if (landKept?.of !== state) return [];
+  const key = `${state.wave}|${state.buildings.length}|${state.buildings.at(-1)?.id}`;
+  if (landCache.key !== key) Object.assign(landCache, { key, spots: freshSpots(state, landKept) });
+  return landCache.spots;
 }
 
 /** Camera to the gate where the front broke (end screen "Karte ansehen" after a defeat). */
@@ -2916,7 +2943,7 @@ const loop = createLoop({
       const flag = flagPose(state.phase, sinceHeld, now - waveStartAt);
       flagPhase += Math.min(0.1, Math.max(0, now - flagLast)) * flag.flutter * (speed ? 1 : 0); // stands still in a pause
       flagLast = now;
-      renderer.draw(state, cam, { flag: flag.lift, flagPhase, arrows: arrowLoud(state.phase, sinceHeld, now - waveStartAt), homes: homesNow(now), valid: validGrid, showNet: netShown, selectedId, tool, ghost, plan: shownPlan()?.steps ?? null, suggest, supply, wayGain: info.wayView(), breach: breachView(), breachPlate: !ui.isModalOpen(), front: front.shown, cover: cover.shown, dry: dryMarkView(now), gaps: netGaps(state), gapStar: gapCostsStar(state), labelBox: gapLabelBox(), soon, signRoutes: entrySigned, avoid: labelAvoid, speed, time: state.time, now, layers: probeLayers });
+      renderer.draw(state, cam, { flag: flag.lift, flagPhase, arrows: arrowLoud(state.phase, sinceHeld, now - waveStartAt), homes: homesNow(now), valid: validGrid, showNet: netShown, selectedId, tool, ghost, plan: shownPlan()?.steps ?? null, suggest, supply, wayGain: info.wayView(), landSpots: landSpots(), breach: breachView(), breachPlate: !ui.isModalOpen(), front: front.shown, cover: cover.shown, dry: dryMarkView(now), gaps: netGaps(state), gapStar: gapCostsStar(state), labelBox: gapLabelBox(), soon, signRoutes: entrySigned, avoid: labelAvoid, speed, time: state.time, now, layers: probeLayers });
     }
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },

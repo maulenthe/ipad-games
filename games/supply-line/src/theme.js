@@ -626,5 +626,5 @@ THEME.branch = {
   box: { size: 0.15, at: 0.145, lift: 0.03 },
   // S3: the preview of the new land – soft shape (night: biome light, day: the haze lifts), brass edge, tower spots
   preview: { a: 0.14, day: { color: '#5a6a3c', a: 0.10, blend: 'multiply' }, dash: [6, 6], speed: 12, edgeW: 2, edgeA: 0.7,
-    spot: 0.10, spots: 10, ghostA: 0.5, fade: 0.3 },
+    spot: 0.10, spots: 10, ghostA: 0.5, fade: 0.3, landPulse: 0.6 }, // landPulse: rings per second on fresh spots (main.js landSpots)
 };

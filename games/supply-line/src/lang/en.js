@@ -1394,5 +1394,7 @@ export const EN = {
     'Trifft härter: {n} Türme ({names})': 'Hits harder: {n} towers ({names})',
     'Neues Land: {gain}': 'New land: {gain}',
     'Kein neues Land in Reichweite': 'No new land in reach',
+    '1 neuer Turmplatz ›': '1 new tower spot ›',
+    '{n} neue Turmplätze ›': '{n} new tower spots ›',
   },
 };

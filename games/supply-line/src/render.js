@@ -1236,6 +1236,25 @@ export function createRenderer(canvas) {
     ctx.globalAlpha = 1;
   }
 
+  /** QA-Spaß 09.12. (Weiche 7/10): free tower spots of the last land stage – brass dot with a slow ring (main.js landSpots). */
+  function drawLandSpots(spots, T, now) {
+    if (!spots?.length) return;
+    const P = THEME.branch.preview;
+    const k = (now * P.landPulse) % 1;
+    ctx.fillStyle = THEME.brass;
+    ctx.strokeStyle = THEME.brass;
+    ctx.lineWidth = 2;
+    for (const [c, r] of spots) {
+      const x = (c + 0.5) * T;
+      const y = (r + 0.5) * T;
+      ctx.globalAlpha = 0.9;
+      ctx.beginPath(); ctx.arc(x, y, P.spot * T * 0.7, 0, TAU); ctx.fill();
+      ctx.globalAlpha = 0.6 * (1 - k);
+      ctx.beginPath(); ctx.arc(x, y, T * (0.12 + 0.28 * k), 0, TAU); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
   /** SL-023: supply route of the selected tower: moving dashes from the source over the depots, bottleneck in red. */
   function drawSupplyRoute(sr, T, now) {
     if (!sr || sr.pts.length < 4) return;
@@ -1931,6 +1950,7 @@ export function createRenderer(canvas) {
     probeLayer(L?.towers); // layer 7: Verbund brackets, veteran chevrons (on the towers, under carriers and enemies)
     drawNetGaps(view.gaps, T, now, !view.tool, cam, view.labelBox, view.gapStar);
     drawWayGain(view, map, T, now);
+    drawLandSpots(view.landSpots, T, now);
     drawSupplyRoute(view.supply, T, now);
     drawSuggestions(view.suggest, T, now, view.ghost);
     drawPlan(state, view.plan, T, time, now);

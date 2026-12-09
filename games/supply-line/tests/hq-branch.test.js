@@ -158,3 +158,28 @@ test('QA-Spaß 09.12.: each way names what it brings here – Leitstelle its new
   assert.deepEqual(v.ways.map((w) => w.gain?.kind ?? null), ['land', null]);
   for (const k of ['Noch kein Turm betroffen', 'Trifft härter: 1 Turm ({names})', 'Trifft härter: {n} Türme ({names})', 'Neues Land: {gain}', 'Kein neues Land in Reichweite']) assert.ok(EN.text[k], k);
 });
+
+test('QA-Spaß 09.12. (Weiche 7/10): the tower spots of the Leitstelle stay marked until towers stand there, 3 waves at most', async () => {
+  const { stageGain, freshSpots, spotsLabel } = await import('../src/netplan.js');
+  const { s, hq } = match();
+  const gain = stageGain(s, hq, 0);
+  assert.ok(gain.spots.length >= 2, `${gain.spots.length} new tower spots`);
+  assert.ok(applyAction(s, { type: 'upgradeDepot', id: hq.id, branch: 0 }).ok);
+  const kept = { spots: gain.spots, wave: s.wave };
+  assert.deepEqual(freshSpots(s, kept), gain.spots, 'all spots are free after the purchase');
+  const spot = gain.spots.find(([c, r]) => applyAction(s, { type: 'build', building: 'crossbow', col: c, row: r }).ok);
+  assert.ok(spot, 'a crossbow fits on a new spot');
+  assert.equal(freshSpots(s, kept).length, gain.spots.length - 1, 'a built spot is no longer marked');
+  assert.ok(!freshSpots(s, kept).some(([c, r]) => c === spot[0] && r === spot[1]));
+  s.wave = kept.wave + CONFIG.landSpotWaves - 1;
+  assert.ok(freshSpots(s, kept).length > 0, 'still marked in the last wave');
+  s.wave = kept.wave + CONFIG.landSpotWaves;
+  assert.deepEqual(freshSpots(s, kept), [], 'gone after CONFIG.landSpotWaves waves');
+  assert.deepEqual(freshSpots(s, null), []);
+  assert.equal(spotsLabel(7), '7 neue Turmplätze ›');
+  assert.equal(spotsLabel(1), '1 neuer Turmplatz ›');
+  for (const k of ['1 neuer Turmplatz ›', '{n} neue Turmplätze ›']) assert.ok(EN.text[k], k);
+  // the Zeughaus opens no land: nothing to mark
+  const z = match();
+  assert.equal(stageGain(z.s, z.hq, 1).spots.length, 0);
+});
