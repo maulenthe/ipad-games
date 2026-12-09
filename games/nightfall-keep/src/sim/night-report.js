@@ -20,7 +20,8 @@ export function noteDamage(state, pathId, damage, slotId = null) {
 function damagedBuildings(state) {
   const rows = [];
   for (const [slotId, hits] of Object.entries(state.nightReport.buildingHits)) {
-    const building = state.slots[slotId]?.building;
+    const slot = state.slots[slotId];
+    const building = slot?.building;
     if (!building) continue;
     let damage = 0;
     let mainSource = 0;
@@ -32,11 +33,20 @@ function damagedBuildings(state) {
       mainSource = amount;
       direction = state.paths[pathId]?.name ?? null;
     }
+    // A wall stands on one road: name that road, whoever hit it.
+    if (slot.kind === 'wall') direction = state.paths[slot.pathId]?.name ?? direction;
     const { type, level, path, ruined } = building;
     const { name } = buildingDef(type, level, path);
-    rows.push({ type, name, direction, damage, ruined, multipleDirections: sources.length > 1 });
+    rows.push({ slot: slot.id, kind: slot.kind, type, name, direction, damage, ruined, multipleDirections: sources.length > 1 });
   }
   return rows.sort((a, b) => b.damage - a.damage);
+}
+
+/** Where a damaged building stood, in words: a wall sits on a road, other buildings are hit from a road. */
+export function damageLabel({ name, kind, direction, multipleDirections }) {
+  if (!direction) return name;
+  if (kind === 'wall') return `${name} an der Straße nach ${direction}`;
+  return `${name} · ${multipleDirections ? 'vor allem' : 'Angriff'} aus ${direction}`;
 }
 
 export function castleReportEntry(report) {

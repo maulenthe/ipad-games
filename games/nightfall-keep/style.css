@@ -331,6 +331,12 @@ textarea {
 .report-damage ul { margin: 0; padding: 0; list-style: none; }
 .report-damage li { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--line); }
 .report-damage li b { flex: none; color: var(--danger); }
+.report-damage li:has(> .report-row) { padding: 0; }
+.report-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0;
+  border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.report-row span::after { content: ' ›'; color: var(--accent-text); }
 .report-damage summary {
   min-height: 44px; padding: 10px 0; cursor: pointer; font-weight: 600; color: var(--accent-text);
 }

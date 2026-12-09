@@ -15,6 +15,7 @@ import { buildCostOf, rebuildCostOf, maxHpOf, buildingDef } from './sim/rules.js
 import { upgradeTreeView } from './ui-upgrades.js';
 import { councilIcon } from './council-icons.js';
 import { lineMates, lineReason } from './sim/wall-line.js';
+import { damageLabel } from './sim/night-report.js';
 
 /** German number format (1.250 / 0,6). */
 export const fmt = (n) => n.toLocaleString('de-DE', { maximumFractionDigits: 1 });
@@ -210,7 +211,7 @@ export function createUI(root, handlers) {
       el('h2', {}, 'So spielst du'),
       el('p', {}, 'Baue tagsüber Häuser, Türme und Mauern. Die Pfeile zeigen die nächste Angriffsrichtung.'),
       el('p', {}, 'Tippe auf „Nacht starten“. Türme und Truppen kämpfen selbst. Du kannst zusehen oder die Nacht überspringen. Feuerfallen baust du am Tag.'),
-      el('p', {}, 'Jede Nacht bringt einen Kronpunkt. Tippe auf „👑 Kronrat“ unten links und beschließe, wie du dein Dorf stärkst.'),
+      el('p', {}, 'Jede Nacht bringt einen Kronpunkt. Tippe auf „👑 Kronrat“ unten rechts und beschließe, wie du dein Dorf stärkst.'),
       menuButton('Gegner anzeigen', showEnemies),
       menuButton('Zurück', openMenu),
     );
@@ -337,18 +338,21 @@ export function createUI(root, handlers) {
       ] : []));
   }
 
-  function reportDamage(report) {
+  function reportDamage(report, state) {
     const buildings = report.damagedBuildings;
     if (!buildings?.length) {
       return el('p', {}, report.strongest ? 'Meiste Schäden aus ' + report.strongest + ' · ' + fmt(report.damage) + ' LP'
         : report.seconds === undefined ? 'Die frühere Bilanz enthält Einkommen und Ruinen.'
           : report.troopsLost ? 'Burg und Gebäude blieben unbeschädigt.' : 'Keine Verluste.');
     }
-    const rows = buildings.map(({ type, name, direction, damage, ruined, multipleDirections }) => {
-      const label = multipleDirections && direction ? `${name} · vor allem aus ${direction}`
-        : direction ? `${direction} · ${name}` : name;
-      return el('li', {}, el('span', {}, CONFIG.buildings[type].icon + ' ' + label),
-        el('b', {}, ruined ? 'Zerstört' : '−' + fmt(Math.ceil(damage)) + ' LP'));
+    const rows = buildings.map((row) => {
+      const parts = [el('span', {}, CONFIG.buildings[row.type].icon + ' ' + damageLabel(row)),
+        el('b', {}, row.ruined ? 'Zerstört' : '−' + fmt(Math.ceil(row.damage)) + ' LP')];
+      // By day a tap closes the report and shows the building on the map.
+      const shown = state?.phase === 'day' && state.slots[row.slot]?.building?.type === row.type;
+      return el('li', {}, ...(shown
+        ? [el('button', { class: 'report-row', onclick: () => { closeModal(); handlers.onShowSlot(row.slot); } }, ...parts)]
+        : parts));
     });
     const extra = rows.slice(2);
     return el('section', { class: 'report-damage' },
@@ -391,7 +395,7 @@ export function createUI(root, handlers) {
           'aria-label': 'Intakte Straßensperren am Ende der Nacht' }))] : []),
       ...(rows.length ? [el('dl', { class: 'night-report' },
         ...rows.flatMap(([label, value]) => [el('dt', {}, label), el('dd', {}, fmt(value))]))] : []),
-      reportDamage(report),
+      reportDamage(report, state),
       ...(report.rebuilt?.count ? [el('p', { class: 'report-safe' }, '🔨 Die Bauhütte hat ' + (report.rebuilt.count === 1 ? 'eine Ruine' : fmt(report.rebuilt.count) + ' Ruinen')
         + ' wieder aufgebaut · ' + fmt(report.rebuilt.gold) + ' Gold.')] : []),
       ...(report.trapsPrepared && !report.trapTriggers ? [el('p', { class: 'muted' }, 'Keine Feuerfalle ausgelöst.')] : []),

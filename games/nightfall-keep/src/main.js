@@ -193,6 +193,13 @@ const ui = createUI(document.getElementById('ui'), {
     if (dispatch({ type: 'setRally', slot }).ok) { selectSlot(slot); save(); }
   },
   onCloseScout() { scoutClosed = state.campaign + state.night; },
+  onShowSlot(id) {
+    const slot = state.slots[id];
+    if (!slot?.building) return;
+    cam.x = slot.x; cam.y = slot.y;
+    clampCamera(cam);
+    selectSlot(id);
+  },
   // Each tap on the warning shows the next unguarded road and marks it for a moment.
   onShowRoad() {
     const { bare } = dayIntel();
@@ -379,7 +386,7 @@ function onPhaseChange(prev) {
     progress('watchNight');
     let advice = '';
     if (!wasGuided && firstTip(meta, 'council')) {
-      advice = 'Du hast einen Kronpunkt. Öffne unten links den Kronrat und wähle einen Beschluss.';
+      advice = 'Du hast einen Kronpunkt. Öffne unten rechts den Kronrat und wähle einen Beschluss.';
       saver.saveMeta(meta);
     } else if (!wasGuided) {
       const wave = waveDef(state.night, state.campaign);

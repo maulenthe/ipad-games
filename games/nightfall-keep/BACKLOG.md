@@ -27,9 +27,10 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 18. ~~**NK-079 Spuren der Nacht (v0.62.0)**~~ – erledigt: Rauch und Feuer bei Schaden (Gebäude und Bergfried), Brandstelle als Ruine (`damageLevel` in `village-props.js`).
 19. ~~**NK-080 Truppen leben im Dorf (v0.63.0)**~~ – erledigt: Übungsplatz am Tag, Gehen statt Springen, Kornkarren Hof → Kaserne (`village-life.js`).
 20. ~~**NK-081 Warnung vor der Nacht (v0.64.0)**~~ – erledigt: `unguardedRoads` in `sim/weak-point.js`, rote Zeile im HUD, Tippen zeigt die Straße.
-21. **NK-082 Straßenname eindeutig** (QA 30.11./05.12.): Morgenbilanz schreibt „Palisade an der Straße nach X“; Tippen auf eine Schadenszeile zeigt das Gebäude. Ein Name je Angriffsstraße in Karte, Panel und Endfenster.
+21. ~~**NK-082 Straßenname eindeutig (v0.65.0)**~~ – erledigt: `damageLabel` in `sim/night-report.js`, Zeilen der Morgenbilanz zeigen das Gebäude.
+22. **NK-083 Lernkarte Mauerzug** (QA-Spaß 05.12., Punkt 1): Beim ersten Tag auf Graupass zeigt eine Lernkarte den Mauerzug mit Pfeil auf die Angriffsstraße; ein Geist-Mauerzug wartet auf „Bestätigen“.
 
-### Übergabenotiz (2026-12-09, v0.64.0)
+### Übergabenotiz (2026-12-09, v0.65.0)
 
 - 3.0-Modell überall: Gebäude über `place`, Mauerzug über `buildWallLine`; Karte = `CONFIG.campaigns.<id>` (+ `campaignOrder`, `THEME.looks`, Zeile im Bot-Test).
 - **Umweg:** `sim/detour.js`; `state.paths` neu bei jedem `place`/`relocate`/`demolish`. **Paare:** `sim/synergies.js`. **Ausbaupfade:** `sim/upgrade-tree.js`, `ui-upgrades.js`.
@@ -38,7 +39,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 - **Struktur:** `render.js` ~960, `ui.js` ~900, `landscape.js` ~650 Zeilen – neue Panels und Zeichnungen als eigenes Modul.
 - Bot-Test: `villageBot` gewinnt leicht und normal auf allen Karten, passiv fällt bis Nacht 2–3. Debug: `__game.start('<karte>')`.
 - **Warnung:** `unguardedRoads` (`sim/weak-point.js`) über `dayIntel` in `main.js`; Knopf `.road-warning` im HUD, Marke `roadFocus` im Renderer.
-- Spielstand v24 (keine State-Änderung seit v0.60). Nächstes: NK-082.
+- Spielstand v24 (keine State-Änderung seit v0.60). Nächstes: NK-083.
 
 ## Frühere Prüfpunkte
 

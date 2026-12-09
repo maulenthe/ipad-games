@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.65.0 · 2026-12-09 · Morgenbilanz zeigt, wo es brannte
+
+- In der Morgenbilanz steht bei jedem beschädigten Gebäude klar, wo es stand: „Palisade an der Straße nach Bachfurt“ oder „Bogenturm · Angriff aus Bachfurt“.
+- Tippe auf eine Zeile: Die Bilanz schließt, die Ansicht springt zum Gebäude und öffnet sein Panel. So baust du eine Ruine schnell wieder auf.
+- Der Hinweis zum Kronrat nennt jetzt die richtige Ecke (unten rechts).
+
 ## v0.64.0 · 2026-12-09 · Warnung vor der Nacht
 
 - Greift der Feind heute eine Straße an, die kein Turm, keine Truppe und keine Mauer schützt, steht oben eine rote Zeile: „⚠ Bachfurt ohne Schutz“.
