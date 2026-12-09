@@ -1788,3 +1788,33 @@ textarea {
 /* Effect: „Wirkung +69 %“ in one line, the bar under it (fits the narrower card). */
 .info .path .dbar-top { flex-wrap: wrap; justify-content: space-between; row-gap: var(--space-1); }
 .info .path .dbar-top .dbar-track { order: 3; flex: 1 0 100%; height: 6px; }
+
+/* (6) Wave preview and its folded line: built like the tower panel – headline head, rows, one verdict with a bar,
+   advice in plain text (only the verdict carries the colour), details behind the dashed button. */
+.preview { width: 336px; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-l); background: var(--panel-solid); }
+.preview-label, .preview-mini b { text-transform: none; letter-spacing: 0; }
+.preview-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); color: var(--text); font-size: var(--fs-body); }
+.preview-label b { font-size: var(--fs-headline); font-weight: 600; }
+.preview-label small { color: var(--muted); font-size: var(--fs-label); }
+.preview-label em { margin-left: auto; font-style: normal; color: var(--muted); }
+.preview.split .chip.head .preview-label em { margin-left: 0; }
+.preview .chip > b { font-weight: 600; }
+.preview .chip.supply, .preview .chip.cover, .preview .chip.str, .preview .chip.sdetail { margin-top: var(--space-1); padding-top: var(--space-2); }
+.preview .chip.supply small.act, .chip.supply.low small.act, .chip.supply.fair small.act, .chip.cover.low small.act { color: var(--text); font-weight: 400; }
+.chip.cover.low span, .chip.cover.fair span { color: var(--text); }
+.preview .chip.supply .keep { flex: 0 0 100%; height: 8px; margin: var(--space-1) 0; border-radius: var(--radius-s);
+  background: linear-gradient(90deg, var(--kc, var(--good)) 0 calc(var(--p, 0) * 100%), var(--line) 0); }
+.preview .chip.supply.fair .keep { --kc: var(--warn); }
+.preview .chip.supply.low .keep { --kc: var(--danger); }
+.preview .btn.pmore { border-style: dashed; font-weight: 400; color: var(--text); margin: var(--space-1) 0 0; }
+.preview-mini { width: 336px; }
+.preview-mini b { color: var(--text); font-size: var(--fs-body); }
+/* Several fronts (Hafenfestung): fixed front columns (head and rows are separate grids), narrow gaps – name and
+   count never meet. */
+.preview.split .chip { column-gap: var(--space-1); grid-template-columns: 26px minmax(0, 1fr) auto 40px 40px; }
+.preview.split .chip.head { grid-template-columns: minmax(0, 1fr) 40px 40px; }
+.preview.split.fronts3 .chip { grid-template-columns: 26px minmax(0, 1fr) auto 40px 40px 40px; }
+.preview.split.fronts3 .chip.head { grid-template-columns: minmax(0, 1fr) 40px 40px 40px; }
+/* Build tabs: the open tab is part of the bar (same ground, brass frame), the others sit back like closed tiles. */
+.build-tabs .tab { background: var(--panel-solid); font-weight: 400; }
+.build-tabs .tab.active { border-color: var(--brass); color: var(--text); font-weight: 600; background: var(--panel); box-shadow: none; }

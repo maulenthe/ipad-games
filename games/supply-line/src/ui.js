@@ -431,10 +431,9 @@ export function endButtonIds({ onRetry = null, onEndless = null, replay = null, 
 // Clean-Pass 2026-12-03 (QA): details of the wave preview behind one button.
 export const PREVIEW_MORE = { closed: t('Details: Stärke, Reichweite ▾'), open: t('Details schließen ▴') };
 
-/** Clean-Pass 2026-12-03 (QA): head of the preview – „Welle 5 · 20 Läufer“ for one type, else „Welle 15 · 73 Gegner“. */
-export function previewTitle(label, items) {
-  if (!items?.length) return label;
-  return `${label} · ${previewCount(items)}`;
+/** HUD-Entwurf (CEO 09.12.): lives left after the forecast as a bar (keep 0..1 from main.js supplyPreview). */
+function keepBar(supply) {
+  return supply.keep == null ? [] : [el('i', { class: 'keep', style: `--p:${supply.keep}` })];
 }
 
 /** UX-Pass U4: size of the wave – „36 Läufer“ for one type, else „73 Gegner“ (head and folded line). */
@@ -2734,13 +2733,14 @@ export function createUI(root, handlers) {
       preview.classList.toggle('split', split);
       preview.classList.toggle('fronts3', split && piers.length === 3); // SL-057 Hafenfestung: a third count column
       // Clean-Pass 2026-12-03 (QA): the head names the wave and its size once („Welle 15 · 73 Gegner“).
-      const title = previewTitle(label, items);
+      // HUD-Entwurf (CEO 09.12.): „Welle 9“ as the headline, the size muted beside it – like the tower panel's head.
+      const title = [el('b', {}, label), el('small', {}, previewCount(items)), el('em', {}, '▾')];
       // UX-Pass U4: a tap on the head folds the preview back into its line.
       const fold = () => { previewOpen = false; syncMini(); };
       const head = split
         ? el('span', { class: 'chip head fold', role: 'button', 'aria-label': t('Vorschau zuklappen'), onclick: fold },
-          el('span', { class: 'preview-label' }, `${title} ▾`), ...piers.map((p) => el('i', {}, p)))
-        : el('span', { class: 'preview-label fold', role: 'button', 'aria-label': t('Vorschau zuklappen'), onclick: fold }, `${title} ▾`);
+          el('span', { class: 'preview-label' }, ...title), ...piers.map((p) => el('i', {}, p)))
+        : el('span', { class: 'preview-label fold', role: 'button', 'aria-label': t('Vorschau zuklappen'), onclick: fold }, ...title);
       // Clean-Pass 2026-12-03 (QA + Art): the preview shows what to do; „In Reichweite“ only when it asks for a step.
       // Strength, enemy growth and a good reach stand behind „Details“ (Studio rule: details on a tap).
       const coverAct = sec != null && previewCoverShown(cover, step);
@@ -2781,14 +2781,14 @@ export function createUI(root, handlers) {
         ...(supply ? [supply.show
           ? el('button', { class: `chip supply go ${supply.level ?? 'low'}`, 'aria-label': t('Leere Türme zeigen'), onclick: () => handlers.onSupplyTap?.() },
             // Erstspieler-Pass (CEO 03.12.): the word names where the tap leads („Labor ›“, „Forschung ›“, „HQ ›“).
-            el('b', {}, supply.text), ...jumpBadge(supply), el('span', { class: 'sgo' }, supply.go ?? t('Zeigen ›')),
+            el('b', {}, supply.text), ...jumpBadge(supply), el('span', { class: 'sgo' }, supply.go ?? t('Zeigen ›')), ...keepBar(supply),
             // QA 2026-12-02 (Kohlental W6/W7): a forecast with lost lives names the cause first.
             ...(supply.cause ? [el('small', { class: 'need' }, supply.cause)] : []),
             ...(supply.need ? [needBarEl(supply.need)] : []),
             // v0.108.0: on Normal the forecast has no step (hint null) – no empty line, no „null“.
             ...(supply.hint ? [el('small', { class: 'act' }, supply.hint)] : []))
           : el('span', { class: `chip supply ${supply.ok ? 'ok' : supply.level ?? 'low'}` },
-            el('b', {}, supply.text), ...jumpBadge(supply), ...(supply.cause ? [el('small', { class: 'act' }, supply.cause)] : []),
+            el('b', {}, supply.text), ...jumpBadge(supply), ...keepBar(supply), ...(supply.cause ? [el('small', { class: 'act' }, supply.cause)] : []),
             ...(supply.hint ? [el('small', {}, supply.hint)] : []))] : []),
         // POLISH 1.1 (CEO 03.12., Kohlental W10): idle gold as upgrades holds the wave – a tap shows the first tower.
         ...(supply?.gold ? [supply.gold.id != null ? el('button', { class: 'chip supply go ok goldplan', 'aria-label': supply.gold.text, onclick: () => handlers.onAlertTap?.(supply.gold.id) },

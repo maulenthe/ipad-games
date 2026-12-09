@@ -12,7 +12,7 @@ import { longer } from './latewaves.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.277.0',
+  version: '0.278.0',
 };
 
 export const CONFIG = {
@@ -1136,7 +1136,7 @@ export const CONFIG = {
     tightLives: 2,
     // Art 2026-12-03 (Rostfluss W12): a forecast with empty towers is amber below this share (%), red from it.
     forecastLowShare: 5,
-    maxWidth: 300, // Art 2026-12-03: the preview covers little of the map (css px)
+    maxWidth: 336, // Art 2026-12-03: the preview covers little of the map (css px); HUD-Entwurf 09.12.: as wide as the tower panel
     dryMarkSeconds: 7, // Spielgefühl: a tap on the supply line marks the towers that stood empty this long (s)
     // UX-Pass U4 (CEO 2026-12-03): the preview names a build step only on these difficulties. On Normal and Eisern it
     // names the problem and the place (Tap = Zeigen) – the supply puzzle is the player's decision (Grundsatz 2).

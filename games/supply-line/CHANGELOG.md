@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.278.0 – 2026-12-09 · Wellen-Vorschau im neuen Bedienfeld
+- **Wellen-Vorschau wie das Turm-Fenster:** gleiche Breite, gleicher Rahmen. Oben steht „Welle 9“ groß, daneben klein „34 Gegner“ – keine Großbuchstaben mehr. Auch die zugeklappte Zeile zeigt „Welle 9“ in normaler Schrift.
+- **Prognose mit Balken:** Unter „Prognose: 10 von 20 ♥ bleiben“ zeigt ein Balken, wie viele Leben bleiben (grün: hält, rot: Verlust, leer: Niederlage).
+- **Weniger Rot:** Nur die Prognose und die Sekunden „In Reichweite“ sind farbig. Der Rat darunter steht in normaler Schrift.
+- **Drei Fronten (Hafenfestung):** Name und Zahl eines Gegners stoßen nicht mehr zusammen.
+- **Bau-Reiter:** Der offene Reiter gehört sichtbar zur Baubar (Messing-Rahmen), die anderen treten zurück.
+
 ## v0.277.0 – 2026-12-09 · Neues Bedienfeld nach dem HUD-Entwurf
 - **Kopfleiste:** eine feste Leiste oben. Gold und Leben stehen links als zwei Chips, die Welle steht in der Mitte (Zahl, ein Kästchen je Welle, Sterne), rechts stehen Pause, Tempo und Menü als gleiche Knöpfe.
 - **Turm-Fenster in fester Reihenfolge:** Kopf mit großem Namen → Munition mit Balken und einem Wort („reicht“, „knapp“ unter der Hälfte, „leer“) → Details → Ausbau. Rang, Verbund und Zeughaus-Bonus stehen jetzt unter „Details“; ein Engpass bleibt unter der Munition.

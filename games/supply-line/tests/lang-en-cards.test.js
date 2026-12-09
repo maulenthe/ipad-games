@@ -50,11 +50,11 @@ test('the code builds no German card text by hand', () => {
 });
 
 test('the folded wave preview and the skip toast speak English', async () => {
-  const { previewTitle } = await import('../src/ui.js');
+  const { previewCount } = await import('../src/ui.js');
   const { previewVerdict } = await import('../src/wavebar.js');
   assert.equal(t('{n} Gegner', { n: 8 }), '8 enemies');
-  assert.equal(previewTitle('Wave 15', [{ type: 'runner', count: 40 }, { type: 'swarm', count: 33 }]), 'Wave 15 · 73 enemies');
-  assert.equal(previewTitle('Wave 5', [{ type: 'runner', count: 20 }]), 'Wave 5 · 20 runners');
+  assert.equal(previewCount([{ type: 'runner', count: 40 }, { type: 'swarm', count: 33 }]), '73 enemies');
+  assert.equal(previewCount([{ type: 'runner', count: 20 }]), '20 runners');
   assert.equal(previewVerdict(null, { ok: false, level: 'fair' }).text, '! Ammo low');
   assert.doesNotMatch(t('Tutorial übersprungen. Du startest es im Menü neu.'), GERMAN);
 });

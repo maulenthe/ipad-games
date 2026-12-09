@@ -10,12 +10,12 @@ import { signHalfW, gateSigns } from '../src/gatesign.js';
 const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
 // ui.js touches the DOM only inside createUI, so its pure helpers can be imported in node.
-const { previewTitle, previewCoverShown, PREVIEW_MORE } = await import('../src/ui.js');
+const { previewCount, previewCoverShown, PREVIEW_MORE } = await import('../src/ui.js');
 
 test('head names the wave and its size once', () => {
-  assert.equal(previewTitle('Welle 5', [{ type: 'runner', count: 20 }]), 'Welle 5 · 20 Läufer');
-  assert.equal(previewTitle('Welle 4', [{ type: 'swarm', count: 30 }]), 'Welle 4 · 30 Schwärme');
-  assert.equal(previewTitle('Welle 15', [{ type: 'swarm', count: 30 }, { type: 'colossus', count: 2 }]), 'Welle 15 · 32 Gegner');
+  assert.equal(previewCount([{ type: 'runner', count: 20 }]), '20 Läufer');
+  assert.equal(previewCount([{ type: 'swarm', count: 30 }]), '30 Schwärme');
+  assert.equal(previewCount([{ type: 'swarm', count: 30 }, { type: 'colossus', count: 2 }]), '32 Gegner');
   for (const [k, e] of Object.entries(CONFIG.enemies)) if (!e.boss) assert.ok(e.plural, `${k}: plural`);
 });
 
@@ -49,9 +49,9 @@ test('need bar: one number pair, „mit Bau“ as a legend without number and �
   assert.match(fn, /'mit Bau'/);
 });
 
-test('boss row: name in one cell, „Boss“ as a badge; preview at most 300 px', () => {
+test('boss row: name in one cell, „Boss“ as a badge; preview at most as wide as the tower panel (336 px, HUD-Entwurf)', () => {
   assert.equal(previewRow({ type: 'colossus', count: 2 }).name, CONFIG.enemies.colossus.name);
-  assert.equal(CONFIG.preview.maxWidth, 300);
+  assert.equal(CONFIG.preview.maxWidth, 336);
   assert.match(ui, /Math\.min\(room\.preview, CONFIG\.preview\.maxWidth\)/);
 });
 
@@ -69,4 +69,13 @@ test('gate signs: width from the text with 8 px padding (design system, 8 grid),
     { route: 1, name: 'Tor', s: { x: 1200, y: 110 }, halfW: 40 }], box);
   assert.equal(a.halfW, 70);
   assert.ok(Math.abs(a.y - b.y) >= 2 * CONFIG.gateSign.halfH || Math.abs(a.x - b.x) >= a.halfW + b.halfW);
+});
+
+test('HUD-Entwurf: the head is „Welle N“ plus the size, the forecast shows the lives left as a bar', () => {
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(ui, /el\('b', \{\}, label\), el\('small', \{\}, previewCount\(items\)\)/);
+  assert.match(main, /keep: st\.lives > 0 \? Math\.max\(0, st\.lives - f\.lives\) \/ st\.lives : 0/);
+  assert.match(main, /text: holds\.text, keep: 1,/);
+  assert.match(css, /\.preview \.chip\.supply \.keep \{[^}]*var\(--p, 0\)/);
+  assert.doesNotMatch(css.slice(css.indexOf('(6) Wave preview')), /text-transform: uppercase/);
 });
