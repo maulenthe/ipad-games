@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.293.2 – 2026-12-09 · Aufgeräumt: Die Einstellungen liegen in kleineren Dateien
+- **Im Spiel ändert sich nichts.** Die Karten von Kapitel I, die Gebäude und die Animationswerte stehen jetzt in eigenen Dateien. Die große Einstellungsdatei ist damit um 40 % kürzer (1.883 → 1.087 Zeilen). So bleibt das Spiel leichter zu pflegen.
+
 ## v0.293.1 – 2026-12-09 · Polarnacht: Jede Ausbau-Karte rechnet gegen den Dampfkoloss
 - **Probe „Meisterstufe im Finale“:** Auf der Polarnacht zeigt jetzt jede Ausbau-Karte eines Turms, was sie gegen den gepanzerten Dampfkoloss bringt – nicht erst die teure Stufe 3. Beispiel Armbrust: „Durchschlag“ (60 Gold) hebt den Treffer von 5,5 auf 14. Das ist der größte Schritt, und du siehst ihn jetzt schon ab Welle 1. „Kadenz“ sagt grau: „bleibt gleich“.
 

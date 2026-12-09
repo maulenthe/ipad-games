@@ -66,6 +66,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- Code-Umbau Scheibe 6: config.js 1.883 → 1.087 Zeilen (Kapitel I, Gebäude, Animation in eigene Dateien) – v0.293.2
 - Probe Meisterstufe: Boss-Zeile auf jeder Ausbau-Karte (auch Stufe I/II) auf Karten mit Stufe 3 – v0.293.1
 - Depot-Weiche ausgerollt: 12 von 15 Karten (Frostsee, Hafenfestung zuletzt); Nordlager, Polarnacht, Salzküste bewusst ohne – v0.283.0–v0.288.0
 - QA SOFORT Polarnacht W25: Prognose und Endfenster nennen den Boss, der zu spät fällt – v0.281.2
