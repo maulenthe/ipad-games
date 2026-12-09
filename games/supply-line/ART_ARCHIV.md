@@ -628,3 +628,27 @@ Befund v0.229.1, iPad 1366 × 1024, neuer Spieler (leerer Speicher, Touch): Das 
 **Reihenfolge für den Lead:** O1 (eine Zeile CSS + Theme, größter Gewinn) → O3 → O2. Kein System, keine Bilder – passt in die Ernte.
 
 → gebaut in v0.231.0 (ins Archiv 08.12., 13:37).
+
+
+### R. Die Welle ist gehalten: Schichtende auf der Platte (Art, 08.12., 19:37) – gilt bei Tag und bei Nacht
+Befund v0.261.0 (Kohlental W8 Tag, Gletscher W12 Nacht, 1180 × 820): Am Wellenende passiert auf der Karte nichts. Der letzte Gegner verschwindet, das Gold springt still nach oben, der Lohn steht nur im DOM (Bericht, Chip „Welle N geschafft ›“, Wellen-Knopf). Der wichtigste Moment jeder Runde – 25-mal je Partie – hat kein Bild. Mauritz (07.12.): „Das Aufbauen hat kaum Effekt“ gilt hier genauso für das Halten.
+**Leitsatz: „Die Schicht ist vorbei – das Netz meldet sich, das Land atmet auf.“** Zeit 0 = Welle als gehalten gewertet (letzter Gegner weg). Werte in `CONFIG.anim.held`. Echtzeit, auch bei Tempo 3×.
+
+**R1 Signal „gehalten“** (≤ 1,6 s):
+1. 0–0,3 s **Die Straße wird still:** Pfad-Pfeile @ 0,20 → 0,08 (bleiben so bis zum Start der nächsten Welle, dann in 0,3 s zurück). Rote Tor-Dreiecke bleiben (sie zeigen die nächste Welle).
+2. 0,2–1,2 s **Feierabend-Welle:** Vom HQ laufen Lichtpunkte `#ffd36b` Ø 0,12 Felder (wie P1.4) über **jede** Verbindung nach außen, 10 Felder/s; an Depots teilen sie sich. Weiter als 1,0 s Laufzeit: Tempo so erhöhen, dass alle bei 1,2 s ankommen. Jedes erreichte Stück: Kantenlicht 0,14 → 0,45 → 0,14 in 0,25 s (bei Tag: Ring `#ffd36b` @ 0,5, 1 px, r Fußabdruck + 0,1 Felder, 0,25 s). Türme: Lauf schwenkt in 0,3 s zurück in die Ruhe-Richtung (zum nächsten Pfad-Feld) – „Gewehr ab“.
+3. 0,6–1,0 s **Flagge am HQ** (heute in `render.js` am rechten Dachrand): steigt von ⅔ auf volle Höhe, weht 2-mal schneller, dann wieder ruhig. Bei Wellenstart sinkt sie in 0,4 s auf ⅔ (im Kampf hängt sie tiefer).
+4. 0,8–1,6 s **Gold kommt an:** Vom HQ fliegen k Münzen (k = min(6, ⌈Gold/10⌉)), Ø 10 px Bildschirm, `#d4a24c` mit Rand 1 px `#8a6a2c`, im Bogen (Scheitel 60 px über der Geraden) zum Gold-Zähler im HUD, 0,5 s je Münze, 60 ms versetzt. Der Zähler zählt beim Eintreffen der ersten Münze in 0,6 s hoch; daneben „+N“ in Patina `#7fbf9a`, 1,2 s. Lohn aus „Welle früh rufen“ fliegt als eigene Münze mit Ring `#7fbf9a`.
+- **Bericht und Chip** erscheinen erst nach Schritt 4 (1,6 s), nie über dem Moment. Ruft der Spieler die nächste Welle vor 1,6 s: R1 bricht ab, Zähler springt auf den Endwert, Pfeile zurück.
+
+**R2 Das Land atmet auf** (Fortschritt über die Partie, nutzt P3):
+- Nach jeder 3. gehaltenen Welle wird **eine** Szenerie-Gruppe „bewohnt“, Reihenfolge nach Abstand zum HQ (nah zuerst), auch außerhalb des Netzes: Fenster `#ffd36b` @ 0,6 (im Netz bleibt P3 bzw. Q1), dazu ein Beet aus 3 Linien `#6a8a4a` (Tag) / `#2b3f32` (Nacht), 0,4 Felder, vor dem Haus. Das Fenster geht im Moment R1.4 an (0,3 s Einblenden).
+- Wirkung: Nach 15 Wellen sieht die Platte anders aus als bei Welle 1 – der Spieler sieht, wie weit er die Front gehalten hat, ohne Zahl.
+- Verliert der Spieler Leben in einer Welle, wird in dieser Welle keine Gruppe bewohnt (kein Abzug, nur kein Zuwachs). Speichern: nur die Zahl `heldClean` im State (oder aus der Wellen-Historie gerechnet, dann kein `SAVE_VERSION`).
+- Im Endlos: alle 5 Wellen eine Gruppe, danach nichts mehr (höchstens 8, P3).
+
+- **Grenze R:** R1 ≤ 1,6 s, ≤ 6 Münzen, ≤ 1 Lichtpunkt je Verbindung, kein Kamerawackeln, kein Text auf der Karte (nur „+N“ am HUD). Zählt nicht ins Unruhe-Budget (Information, A Regel 4). Unter Zoom 0,6 nur Schritt 1, 3 und 4. R2 ist still (Cache neu einmal je Welle, kein Rauch).
+**Prüfung R:** Kohlental W3 (Bot `SOLID`, Tag und Nacht), Video 2 s ab Wellenende, 20 Bilder à 100 ms: in ≥ 12 Bildern ändert sich die Karte (heute 0). Ein Tester sagt ohne Lesen „Welle geschafft“. Hafenfestung W15 gegen W3: ≥ 4 bewohnte Gruppen. `perf-sl.mjs`: p95 im Wellenende-Bild steigt um höchstens 1 ms.
+**Reihenfolge für den Lead:** R1 (Schritt 2 und 4 zuerst: größter Gewinn) → R2. Nach der Optik-Wahl, vor oder mit Q3.
+
+→ gebaut in v0.267.0–v0.270.0 (ins Archiv 09.12., 07:37). Prüfung durch QA-Spaß 09.12.: 6/10, Verständlichkeit 6/10; Zähler „⌂ N“ und Schild „Neu bewohnt“ in v0.273.0 nachgebaut.
