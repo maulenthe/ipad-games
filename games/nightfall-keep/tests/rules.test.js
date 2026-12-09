@@ -16,7 +16,7 @@ import { deserialize, serialize } from '../src/sim/save-format.js';
 import { random, randInt, pick } from '../src/engine/rng.js';
 import { troopCap, troopsMorning } from '../src/sim/troops.js';
 import { defeatAdvice } from '../src/sim/campaign.js';
-import { DT, front, openAll, place, runNight, spot, villageBot, troopBot, playGame } from './helpers.js';
+import { DT, front, openAll, place, runNight, spot, villageBot, siegeBot, troopBot, playGame } from './helpers.js';
 
 /** A rich Graupass village by day. Its first road runs straight along y = 0 from x = 780 to the keep. */
 function village(campaign = 'graupass') {
@@ -674,7 +674,7 @@ test('troops: wounded soldiers rest at the barracks and return; upgrades add LP,
 
 test('bot test: a troop-heavy and a tower-heavy defence both hold Graupass and Frostmark on normal', () => {
   for (const map of ['graupass', 'frost']) for (const seed of [1, 3, 7]) {
-    for (const [name, bot] of [['troops', troopBot], ['towers', villageBot]]) {
+    for (const [name, bot] of [['troops', troopBot], ['towers', siegeBot]]) {
       const state = createState(seed, 'normal', map);
       playGame(state, bot);
       assert.equal(state.phase, 'won', `${name} ${map} ${seed} fell in night ${state.night}`);

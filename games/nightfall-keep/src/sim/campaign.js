@@ -3,7 +3,7 @@ import { buildCostOf } from './rules.js';
 
 export function lastNight(state) {
   if (state.campaign === 'endless') return null;
-  return CONFIG.campaigns[state.campaign].nights ?? CONFIG.nights.shortCampaign;
+  return CONFIG.campaigns[state.campaign].nights;
 }
 
 /** The lesson that opens new buildings for the coming night (Kronland), or null. */

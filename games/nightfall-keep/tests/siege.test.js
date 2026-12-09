@@ -1,0 +1,61 @@
+// Long maps: the second act (siege) after the hand-made nights.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { CONFIG } from '../src/config.js';
+import { createState } from '../src/sim/state.js';
+import { planNight, siegeInfo, waveDef } from '../src/sim/waves.js';
+import { lastNight } from '../src/sim/campaign.js';
+
+const total = (def) => def.groups.reduce((sum, g) => sum + g.count, 0);
+
+test('the maps are long: the first map has at least 10 nights, the later maps 14 to 20', () => {
+  const nights = CONFIG.campaignOrder.map(id => lastNight(createState(1, 'normal', id)));
+  assert.ok(nights[0] >= 10 && nights[1] >= 10, nights.join(','));
+  for (const n of nights.slice(2)) assert.ok(n >= 14 && n <= 20, nights.join(','));
+  assert.equal(nights.at(-1), 20);
+});
+
+test('every map with its own nights has a second act that reaches its last night', () => {
+  for (const id of CONFIG.campaignOrder) {
+    const map = CONFIG.campaigns[id];
+    if (!map.waves) continue;
+    assert.ok(map.siege, id);
+    for (let n = 1; n <= map.nights; n++) assert.ok(waveDef(n, id).groups.length > 0, `${id} ${n}`);
+  }
+});
+
+test('the siege grows: the same base night comes back with more enemies', () => {
+  const { waves, siege } = CONFIG.campaigns.cliff;
+  const first = waves.length + 1, again = first + siege.cycle;
+  assert.deepEqual(waveDef(first, 'cliff').groups[0].type, waveDef(again, 'cliff').groups[0].type);
+  assert.ok(total(waveDef(again, 'cliff')) > total(waveDef(first, 'cliff')));
+});
+
+test('new enemy types join the siege from their night, and the bosses come on their night', () => {
+  const { siege, nights } = CONFIG.campaigns.frost;
+  const ram = siege.joins.find(j => j.type === 'ram');
+  const types = (n) => waveDef(n, 'frost').groups.map(g => g.type);
+  assert.ok(!types(ram.night - 1).includes('ram'));
+  assert.ok(types(ram.night).includes('ram'));
+  for (let n = 1; n < nights; n++) assert.equal(waveDef(n, 'frost').boss, undefined, `night ${n}`);
+  assert.equal(waveDef(nights, 'frost').boss, 'king');
+  // The planned night sends the boss and the new type for real.
+  const state = createState(3, 'normal', 'frost');
+  state.night = nights;
+  const plan = planNight(state, nights);
+  assert.ok(plan.queue.some(e => e.type === 'king'));
+  assert.ok(plan.queue.some(e => e.type === 'ram'));
+});
+
+test('the finale attacks over all four roads in the siege', () => {
+  const state = createState(7, 'normal', 'summit');
+  const n = CONFIG.campaigns.summit.waves.length + 1;
+  assert.equal(planNight(state, n).attacks.length, 4);
+});
+
+test('the HUD names the siege: growth in percent and the next boss night, nothing before the siege', () => {
+  const { waves, siege, nights } = CONFIG.campaigns.frost;
+  assert.equal(siegeInfo('frost', waves.length), null);
+  assert.deepEqual(siegeInfo('frost', waves.length + 2), { grow: Math.round(200 * siege.ramp), boss: nights });
+  assert.equal(siegeInfo('short', 5), null);
+});

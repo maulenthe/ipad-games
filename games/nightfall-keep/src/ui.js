@@ -5,7 +5,7 @@ import { buildingSpriteName, drawBuildingSprite, enemySpriteName, spriteReady } 
 import { archerBow, synergyText } from './drawing.js';
 import { GAME, CONFIG } from './config.js';
 import { buildingNight, castleProjectLevel, defeatAdvice, lastNight } from './sim/campaign.js';
-import { endlessPressure } from './sim/waves.js';
+import { endlessPressure, siegeInfo } from './sim/waves.js';
 import { missingPartner, slotLinks, synergyBonus } from './sim/synergies.js';
 import { siteExists, siteNeed, siteRule, terrainOf } from './sim/terrain.js';
 import { castleArrowDamage, councilReason, hasDecree, trapCooldownFactor } from './sim/council.js';
@@ -755,8 +755,8 @@ export function createUI(root, handlers) {
       el('h2', {}, won ? 'Die Festung hält stand!' : result?.objectiveMissed ? 'Der Burgbau blieb unvollendet' : 'Die Burg ist gefallen'),
       art,
       el('p', {}, result?.objectiveMissed
-        ? 'Du hast zehn Nächte überstanden. Der Burgbau beim Steinmetz erreichte Stufe 3 nicht.'
-        : won ? (state.campaign === 'citadel' ? 'Deine Burg hat Stufe 3 erreicht und zehn Nächte standgehalten.'
+        ? `Du hast ${lastNight(state)} Nächte überstanden. Der Burgbau beim Steinmetz erreichte Stufe 3 nicht.`
+        : won ? (state.campaign === 'citadel' ? `Deine Burg hat Stufe 3 erreicht und ${lastNight(state)} Nächte standgehalten.`
           : `Du hast alle ${lastNight(state)} Nächte überstanden.`)
         : `Die Gegner haben die Burg in Nacht ${state.night} eingenommen.`),
       ...(endless ? [el('p', { class: 'campaign-card-stars' }, 'Überstandene Nächte: ' + fmt(state.night - 1)),
@@ -877,13 +877,17 @@ export function createUI(root, handlers) {
         progress.max = total;
         progress.value = state.phase === 'won' || state.result?.objectiveMissed ? total : state.night - 1;
       }
-      objective.classList.toggle('hidden', !citadel && total !== null);
+      const siege = siegeInfo(state.campaign, state.night);
+      objective.classList.toggle('hidden', !citadel && total !== null && !siege);
       strategy.classList.toggle('hidden', !citadel && total !== null && !view.hint && !view.bare.length);
       if (citadel) {
         const max = CONFIG.campaigns.citadel.targetLevel;
         const goal = castleLevel === 0 ? task
-          : castleLevel < max ? 'Wähle Burgbau am Steinmetz.' : 'Halte bis nach Nacht 10.';
+          : castleLevel < max ? 'Wähle Burgbau am Steinmetz.' : `Halte bis nach Nacht ${total}.`;
         objective.textContent = 'Burgbau ' + castleLevel + '/' + max + ' · ' + goal;
+      } else if (siege) {
+        const boss = siege.boss === state.night ? 'Heute Nacht: Endgegner' : siege.boss ? `Endgegner in Nacht ${siege.boss}` : '';
+        objective.replaceChildren(`Belagerung · +${fmt(siege.grow)} % Gegner`, ...(boss ? [el('b', { class: 'endless-pressure' }, boss)] : []));
       } else if (total === null) {
         const survived = 'Endlos · Überstanden: ' + fmt(state.night - 1);
         const pressure = 100 * endlessPressure(state.night + 1);

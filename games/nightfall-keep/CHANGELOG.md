@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.70.0 · 2026-12-09 · Lange Belagerung: 12 bis 20 Nächte je Karte
+
+- Jede Karte dauert jetzt viel länger: Kronland und Graupass 12 Nächte, Steinkrone und Weidenfurt 14, Nebelmoor 15, Frostmark und Rabenhöhe 16, Klippenwacht und Dornwald 18, die Nachtzinne 20. Eine Partie dauert etwa 45 bis 90 Minuten.
+- Nach den ersten Nächten beginnt die **Belagerung**: Jede Nacht kommen mehr Gegner. Neue Gegnerarten stoßen dazu, zum Beispiel Rammböcke im Winter oder Fledermäuse an der Furt. Der Kundschafter stellt sie am Tag davor vor.
+- Am Ende jeder Karte wartet ein Endgegner: der Nachtkönig, die Schattenhydra oder die Finsternis. Auf Klippenwacht, Dornwald und der Nachtzinne kommen zwei oder drei.
+- Die Kopfleiste zeigt in der Belagerung „Belagerung · +x % Gegner“ und in welcher Nacht der nächste Endgegner kommt.
+- Auf der Nachtzinne greifen in der Belagerung alle vier Straßen an.
+- Auf „Anspruchsvoll“ ist die Belagerung jetzt eine echte Prüfung: Baue weiter, sonst fällt die Burg in der zweiten Hälfte.
+
 ## v0.69.1 · 2026-12-09 · Hinweis auf den Ring
 
 - Kommen zum ersten Mal Wölfe, nennt die Kundschafter-Karte neben der Feuerfalle die zweite Antwort: Schließe den Ring, dann müssen Wölfe die Mauer brechen.

@@ -12,7 +12,7 @@ import { attackEntrance, nightViewBounds, pointOnPath, villageBounds } from '../
 import { deserialize, serialize } from '../src/sim/save-format.js';
 import { createSaver } from '../src/engine/save.js';
 import { advance, buildTarget, campaignUnlocked, guideStep } from '../src/tutorial.js';
-import { citadelBot, front, openAll, passiveBot, place, playGame, spot, villageBot } from './helpers.js';
+import { citadelBot, front, openAll, passiveBot, place, playGame, siegeBot, spot, villageBot } from './helpers.js';
 import { buildingNight, lessonFor } from '../src/sim/campaign.js';
 import { suggestWallLine } from '../src/sim/wall-line.js';
 import { offscreenAttacks } from '../src/attack-view.js';
@@ -123,10 +123,10 @@ test('walls, gates and traps snap onto any road inside the village', () => {
   assert.match(inspectSite(state, 'palisade', -100, 200).reason, /Straße/);
 });
 
-test('bot test per map: passive falls early, a walled village with towers holds', () => {
-  for (const [map, bot, passiveBy] of [['short', villageBot, 3], ['graupass', villageBot, 3], ['citadel', citadelBot, 7],
-    ['ford', villageBot, 2], ['moor', villageBot, 2], ['frost', villageBot, 2], ['heath', villageBot, 2],
-    ['cliff', villageBot, 2], ['deepwood', villageBot, 2], ['summit', villageBot, 2]]) {
+test('bot test per map: passive falls in the first half, a walled village that keeps building holds to the end', () => {
+  for (const [map, bot, passiveBy] of [['short', siegeBot, 3], ['graupass', siegeBot, 3], ['citadel', citadelBot, 7],
+    ['ford', siegeBot, 2], ['moor', siegeBot, 2], ['frost', siegeBot, 2], ['heath', siegeBot, 2],
+    ['cliff', siegeBot, 2], ['deepwood', siegeBot, 2], ['summit', siegeBot, 2]]) {
     for (const difficulty of ['easy', 'normal']) for (const seed of [1, 3, 7]) {
       const idle = playGame(createState(seed, difficulty, map), passiveBot);
       assert.equal(idle.phase, 'lost', `passive ${map} ${difficulty} ${seed}`);
@@ -282,11 +282,10 @@ test('every map has its own face: a story, and the later maps their own season a
   // The finale: four roads, two bosses, and an epilogue after the last map.
   const summit = CONFIG.campaigns.summit;
   assert.equal(summit.terrain.roads.length, 4);
-  assert.deepEqual(summit.waves.map(w => w.boss).filter(Boolean), ['hydra', 'darkness']);
-  assert.equal(summit.waves.length, summit.nights);
+  assert.deepEqual(Object.values(summit.siege.bosses), ['hydra', 'king', 'darkness']);
   assert.equal(CONFIG.campaignOrder.at(-1), 'summit');
   assert.ok(summit.epilogue.length > 20);
-  assert.equal(CONFIG.campaigns.frost.waves.at(-1).boss, 'king');
+  assert.equal(CONFIG.campaigns.frost.siege.bosses[CONFIG.campaigns.frost.nights], 'king');
 });
 
 test('Kronland is the learning map: each lesson opens its buildings on the day before its night', () => {

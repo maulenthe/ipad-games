@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.69.1',
+  version: '0.70.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -48,7 +48,7 @@ export const CONFIG = {
   },
   // Every map has its own grown terrain, roads and starting village. Roads run from outside to the keep.
   campaigns: {
-    short: { name: 'Kronland', objective: 'Überstehe zehn Nächte.',
+    short: { name: 'Kronland', objective: 'Überstehe zwölf Nächte.', nights: 12,
       story: 'Ein kleines Dorf am Fluss braucht eine Burg. Hier lernst du Bauen, Mauern und den Kronrat.',
       // The learning map: each lesson opens new buildings on the day before its night (others are open from the start).
       lessons: [
@@ -71,7 +71,7 @@ export const CONFIG = {
         rocks: [[180, -330, 38], [-270, 140, 38], [520, -250, 50]],
         mountains: [[-1000, -850, 240], [650, -1050, 230], [1100, -150, 200], [-1180, -380, 190]],
       } },
-    graupass: { name: 'Graupass', objective: 'Baue dein Dorf und halte fünf Nächte.', nights: 5, startingGoldBonus: 50,
+    graupass: { name: 'Graupass', objective: 'Baue dein Dorf und halte zwölf Nächte. Am Ende kommt der Nachtkönig.', nights: 12, startingGoldBonus: 50,
       story: 'Zwischen zwei Bergen liegt ein Pass mit einem Bach. Wer ihn hält, schützt das Tal.',
       // The first day shows the wall line: a ghost wall across tonight's road waits for "Bestätigen".
       lessons: [{ night: 1, buildings: ['palisade'], title: 'Neu: Mauerzug',
@@ -83,6 +83,8 @@ export const CONFIG = {
         { dirs: 2, groups: [{ type: 'raider', count: 12, spacing: 0.7 }, { type: 'shieldbearer', count: 2 }] },
         { dirs: 2, groups: [{ type: 'wolf', count: 6, spacing: 0.6 }, { type: 'raider', count: 14, spacing: 0.65 }, { type: 'ogre', count: 1 }] },
       ],
+      // Second act: the siege grows night by night (waves.js siegeNight).
+      siege: { cycle: 2, ramp: 0.25, dirs: 2, joins: [{ night: 7, type: 'ram', count: 1, grow: 0.25 }, { night: 9, type: 'shaman', count: 1, grow: 0.25 }], bosses: { 12: 'king' } },
       terrain: { ...GROUND, buildRadius: 330,
         roads: [
           { name: 'Bachfurt', pts: [[780, 0], [520, 0], [0, 0]] },
@@ -96,7 +98,7 @@ export const CONFIG = {
         mountains: [[-760, -760, 260], [-300, -900, 240], [700, -820, 280], [-820, 760, 260], [760, 780, 280], [250, 950, 220]],
       } },
     citadel: {
-      name: 'Steinkrone', objective: 'Baue die Burg bis zum Ende der zehnten Nacht auf Stufe 3 aus.',
+      name: 'Steinkrone', objective: 'Baue die Burg bis zum Ende der vierzehnten Nacht auf Stufe 3 aus.', nights: 14,
       targetLevel: 3, startingGoldBonus: 20,
       story: 'Im Herbst ziehen die Plünderer zur Schlucht. Auf dem Felsen soll eine Steinburg stehen.',
       start: [{ type: 'archer', x: 0, y: 235 }],
@@ -112,7 +114,7 @@ export const CONFIG = {
         ore: [[70, -325, 34]],
         mountains: [[-150, -860, 320], [450, -900, 300], [950, -450, 260], [-1050, -300, 230], [1050, 950, 220], [250, 1080, 220]],
       } },
-    ford: { name: 'Weidenfurt', objective: 'Halte die Furt sechs Nächte.', nights: 6, startingGoldBonus: 40,
+    ford: { name: 'Weidenfurt', objective: 'Halte die Furt vierzehn Nächte.', nights: 14, startingGoldBonus: 40,
       story: 'Ein breiter Fluss teilt das Tal. Rammböcke kommen schon in der zweiten Nacht über die Furt.',
       start: [{ type: 'house', x: -100, y: -110 }, { type: 'house', x: -110, y: 120 }],
       waves: [
@@ -123,6 +125,8 @@ export const CONFIG = {
         { dirs: 3, groups: [{ type: 'raider', count: 12, spacing: 0.7 }, { type: 'ram', count: 2 }, { type: 'shieldbearer', count: 2 }] },
         { dirs: 3, groups: [{ type: 'raider', count: 13, spacing: 0.65 }, { type: 'ram', count: 2 }, { type: 'ogre', count: 1 }] },
       ],
+      // Second act: the siege grows night by night (waves.js siegeNight).
+      siege: { cycle: 3, ramp: 0.3, joins: [{ night: 8, type: 'bat', count: 3, grow: 0.5, spacing: 0.7 }, { night: 11, type: 'shaman', count: 1, grow: 0.25 }], bosses: { 14: 'king' } },
       terrain: { ...GROUND, buildRadius: 360,
         roads: [
           { name: 'Weidenweg', pts: [[-1200, -80], [-760, -40], [-360, 30], [0, 0]] },
@@ -136,7 +140,7 @@ export const CONFIG = {
         rocks: [[-290, -150, 38], [390, 150, 45], [-40, -330, 40]],
         mountains: [[-1100, -1000, 260], [700, -1100, 260], [1150, -700, 220], [-1150, 1050, 240], [700, 1150, 240]],
       } },
-    moor: { name: 'Nebelmoor', objective: 'Halte sechs Nächte im Moor.', nights: 6, startingGoldBonus: 80,
+    moor: { name: 'Nebelmoor', objective: 'Halte fünfzehn Nächte im Moor.', nights: 15, startingGoldBonus: 80,
       story: 'Im Moor steigt jeden Abend Nebel. Fledermäuse fliegen über jede Mauer – hier zählen die Türme.',
       start: [{ type: 'house', x: -90, y: -100 }, { type: 'archer', x: 120, y: -130 }],
       waves: [
@@ -147,6 +151,8 @@ export const CONFIG = {
         { dirs: 3, groups: [{ type: 'raider', count: 9, spacing: 0.7 }, { type: 'bat', count: 4, spacing: 0.6 }, { type: 'shaman', count: 1 }] },
         { dirs: 3, groups: [{ type: 'raider', count: 8, spacing: 0.65 }, { type: 'bat', count: 5, spacing: 0.6 }, { type: 'shaman', count: 1 }, { type: 'ogre', count: 1 }] },
       ],
+      // Second act: the siege grows night by night (waves.js siegeNight).
+      siege: { cycle: 3, ramp: 0.12, joins: [{ night: 11, type: 'ram', count: 1, grow: 0.25 }, { night: 13, type: 'shieldbearer', count: 2, grow: 0.25 }], bosses: { 15: 'hydra' } },
       terrain: { ...GROUND, look: 'moor', buildRadius: 340,
         roads: [
           { name: 'Bohlenweg', pts: [[-120, -1180], [-60, -700], [40, -340], [0, 0]] },
@@ -160,7 +166,7 @@ export const CONFIG = {
         rocks: [[-330, 100, 40], [250, 110, 40]],
         mountains: [[-1100, -900, 250], [800, -1050, 260], [1150, 950, 240], [-1150, -250, 200]],
       } },
-    frost: { name: 'Frostmark', objective: 'Überstehe sieben Winternächte und den Nachtkönig.', nights: 7, startingGoldBonus: 60,
+    frost: { name: 'Frostmark', objective: 'Überstehe sechzehn Winternächte und den Nachtkönig.', nights: 16, startingGoldBonus: 60,
       story: 'Der Winter kommt früh. Wolfsrudel und Oger ziehen über den Schnee, in der letzten Nacht der Nachtkönig.',
       start: [{ type: 'house', x: -90, y: -100 }],
       waves: [
@@ -170,8 +176,10 @@ export const CONFIG = {
         { dirs: 3, groups: [{ type: 'wolf', count: 4, spacing: 0.6 }, { type: 'raider', count: 8, spacing: 0.7 }] },
         { dirs: 3, groups: [{ type: 'raider', count: 9, spacing: 0.7 }, { type: 'wolf', count: 4, spacing: 0.6 }, { type: 'ogre', count: 1 }] },
         { dirs: 3, groups: [{ type: 'wolf', count: 5, spacing: 0.6 }, { type: 'raider', count: 10, spacing: 0.65 }, { type: 'shieldbearer', count: 2 }] },
-        { dirs: 3, groups: [{ type: 'raider', count: 10, spacing: 0.65 }, { type: 'wolf', count: 5, spacing: 0.6 }, { type: 'ogre', count: 1 }], boss: 'king' },
+        { dirs: 3, groups: [{ type: 'raider', count: 10, spacing: 0.65 }, { type: 'wolf', count: 5, spacing: 0.6 }, { type: 'ogre', count: 1 }] },
       ],
+      // Second act: the siege grows night by night (waves.js siegeNight).
+      siege: { cycle: 3, ramp: 0.3, joins: [{ night: 10, type: 'ram', count: 1, grow: 0.25 }, { night: 12, type: 'shaman', count: 1, grow: 0.25 }], bosses: { 16: 'king' } },
       terrain: { ...GROUND, look: 'winter', buildRadius: 350,
         roads: [
           { name: 'Eisweg', pts: [[900, -900], [600, -560], [260, -220], [0, 0]] },
@@ -186,7 +194,7 @@ export const CONFIG = {
         ore: [[80, -300, 32]],
         mountains: [[-1000, -1050, 260], [1150, -500, 220], [-1150, 1000, 240], [700, 1150, 240], [1150, 600, 200]],
       } },
-    heath: { name: 'Rabenhöhe', objective: 'Halte sieben Nächte auf der Heide.', nights: 7, startingGoldBonus: 60,
+    heath: { name: 'Rabenhöhe', objective: 'Halte sechzehn Nächte auf der Heide.', nights: 16, startingGoldBonus: 60,
       story: 'Auf der Heide stehen viele Hügel. Schamanen heilen die Plünderer – ein Turm auf dem Hügel sieht sie zuerst.',
       start: [{ type: 'house', x: -100, y: 110 }, { type: 'archer', x: 150, y: -150 }],
       waves: [
@@ -198,6 +206,8 @@ export const CONFIG = {
         { dirs: 3, groups: [{ type: 'raider', count: 12, spacing: 0.65 }, { type: 'bat', count: 4, spacing: 0.7 }, { type: 'shaman', count: 2 }] },
         { dirs: 3, groups: [{ type: 'raider', count: 12, spacing: 0.65 }, { type: 'shieldbearer', count: 3 }, { type: 'shaman', count: 2 }, { type: 'ogre', count: 1 }] },
       ],
+      // Second act: the siege grows night by night (waves.js siegeNight).
+      siege: { cycle: 3, ramp: 0.35, joins: [{ night: 9, type: 'ram', count: 1, grow: 0.25 }, { night: 12, type: 'ogre', count: 1, grow: 0.25 }], bosses: { 16: 'hydra' } },
       terrain: { ...GROUND, look: 'heath', buildRadius: 350,
         roads: [
           { name: 'Rabensteig', pts: [[-1000, -760], [-620, -480], [-280, -200], [0, 0]] },
@@ -211,7 +221,7 @@ export const CONFIG = {
         rocks: [[260, -40, 40], [80, 330, 38], [-380, -120, 40]],
         mountains: [[-1150, -1050, 260], [300, -1150, 240], [1150, -200, 200], [-1150, 900, 240], [800, 1150, 240]],
       } },
-    cliff: { name: 'Klippenwacht', objective: 'Halte acht Nächte auf der Klippe.', nights: 8, startingGoldBonus: 70,
+    cliff: { name: 'Klippenwacht', objective: 'Halte achtzehn Nächte auf der Klippe.', nights: 18, startingGoldBonus: 70,
       story: 'Das Dorf steht auf einer Klippe am Meer. Viel Fels, wenig Platz – und schon in der zweiten Nacht kommt ein Oger.',
       start: [{ type: 'house', x: -110, y: 100 }, { type: 'archer', x: -150, y: -120 }],
       waves: [
@@ -224,6 +234,8 @@ export const CONFIG = {
         { dirs: 3, groups: [{ type: 'raider', count: 12, spacing: 0.65 }, { type: 'bat', count: 3, spacing: 0.7 }, { type: 'ogre', count: 2 }] },
         { dirs: 3, groups: [{ type: 'raider', count: 13, spacing: 0.65 }, { type: 'shieldbearer', count: 3 }, { type: 'ogre', count: 2 }] },
       ],
+      // Second act: the siege grows night by night (waves.js siegeNight).
+      siege: { cycle: 3, ramp: 0.5, joins: [{ night: 10, type: 'shaman', count: 1, grow: 0.25 }, { night: 13, type: 'wolf', count: 4, grow: 0.5, spacing: 0.6 }], bosses: { 12: 'king', 18: 'hydra' } },
       terrain: { ...GROUND, look: 'coast', buildRadius: 320,
         roads: [
           { name: 'Klippenweg', pts: [[-200, -1200], [-140, -760], [-60, -380], [0, 0]] },
@@ -236,7 +248,7 @@ export const CONFIG = {
         rocks: [[260, 20, 50], [120, -320, 45], [-300, -240, 40], [90, 330, 45], [-330, 250, 40], [330, -330, 40]],
         mountains: [[-1150, -1100, 240], [-1200, 1100, 240]],
       } },
-    deepwood: { name: 'Dornwald', objective: 'Halte acht Nächte im Wald.', nights: 8, startingGoldBonus: 80,
+    deepwood: { name: 'Dornwald', objective: 'Halte achtzehn Nächte im Wald.', nights: 18, startingGoldBonus: 80,
       story: 'Tief im Wald ist jede Wiese kostbar. Wolfsrudel kommen schnell zwischen den Bäumen, Fledermäuse von oben.',
       start: [{ type: 'house', x: -90, y: 110 }, { type: 'archer', x: 130, y: -120 }],
       waves: [
@@ -249,6 +261,8 @@ export const CONFIG = {
         { dirs: 3, groups: [{ type: 'raider', count: 11, spacing: 0.65 }, { type: 'bat', count: 5, spacing: 0.6 }, { type: 'shaman', count: 2 }] },
         { dirs: 3, groups: [{ type: 'wolf', count: 6, spacing: 0.6 }, { type: 'raider', count: 12, spacing: 0.65 }, { type: 'bat', count: 4, spacing: 0.6 }, { type: 'ogre', count: 1 }] },
       ],
+      // Second act: the siege grows night by night (waves.js siegeNight).
+      siege: { cycle: 3, ramp: 0.5, joins: [{ night: 10, type: 'ram', count: 1, grow: 0.25 }, { night: 13, type: 'shieldbearer', count: 2, grow: 0.25 }], bosses: { 12: 'king', 18: 'hydra' } },
       terrain: { ...GROUND, look: 'deepwood', buildRadius: 340,
         roads: [
           { name: 'Dornpfad', pts: [[-1100, -700], [-700, -460], [-330, -180], [0, 0]] },
@@ -263,8 +277,8 @@ export const CONFIG = {
         rocks: [[100, 300, 35], [-160, -280, 35]],
         mountains: [[-1150, -1150, 220], [1150, -1000, 220], [1150, 1100, 220]],
       } },
-    summit: { name: 'Nachtzinne', objective: 'Halte neun Nächte auf dem Berg. Am Ende kommt die Finsternis.', nights: 9, startingGoldBonus: 100,
-      story: 'Das Ende des Wegs: die Burg auf dem Pass. Vier Straßen führen herauf. In der sechsten Nacht kommt die Schattenhydra, in der letzten die Finsternis.',
+    summit: { name: 'Nachtzinne', objective: 'Halte zwanzig Nächte auf dem Berg. Am Ende kommt die Finsternis.', nights: 20, startingGoldBonus: 100,
+      story: 'Das Ende des Wegs: die Burg auf dem Pass. Vier Straßen führen herauf. In der zwölften Nacht kommt die Schattenhydra, in der sechzehnten der Nachtkönig, in der letzten die Finsternis.',
       epilogue: 'Die Finsternis ist fort. Auf allen zehn Karten brennen wieder die Lichter im Dorf.',
       start: [{ type: 'house', x: -110, y: 110 }, { type: 'archer', x: 150, y: -140 }, { type: 'farm', x: 120, y: 160 }],
       waves: [
@@ -273,11 +287,13 @@ export const CONFIG = {
         { dirs: 2, groups: [{ type: 'raider', count: 9, spacing: 0.75 }, { type: 'ram', count: 1 }, { type: 'shaman', count: 1 }] },
         { dirs: 3, groups: [{ type: 'raider', count: 10, spacing: 0.7 }, { type: 'bat', count: 3, spacing: 0.7 }, { type: 'shieldbearer', count: 2 }] },
         { dirs: 3, groups: [{ type: 'wolf', count: 4, spacing: 0.6 }, { type: 'raider', count: 10, spacing: 0.7 }, { type: 'ogre', count: 1 }] },
-        { dirs: 3, groups: [{ type: 'raider', count: 11, spacing: 0.7 }, { type: 'shaman', count: 1 }], boss: 'hydra' },
+        { dirs: 3, groups: [{ type: 'raider', count: 11, spacing: 0.7 }, { type: 'shaman', count: 1 }] },
         { dirs: 4, groups: [{ type: 'raider', count: 10, spacing: 0.7 }, { type: 'ram', count: 1 }, { type: 'bat', count: 3, spacing: 0.7 }] },
         { dirs: 4, groups: [{ type: 'raider', count: 11, spacing: 0.65 }, { type: 'shieldbearer', count: 2 }, { type: 'ogre', count: 1 }] },
-        { dirs: 3, groups: [{ type: 'raider', count: 10, spacing: 0.65 }, { type: 'wolf', count: 3, spacing: 0.6 }], boss: 'darkness' },
+        { dirs: 3, groups: [{ type: 'raider', count: 10, spacing: 0.65 }, { type: 'wolf', count: 3, spacing: 0.6 }] },
       ],
+      // Second act: the siege grows night by night (waves.js siegeNight).
+      siege: { cycle: 3, ramp: 0.45, dirs: 4, joins: [{ night: 11, type: 'wolf', count: 3, grow: 0.5, spacing: 0.6 }, { night: 14, type: 'shaman', count: 1, grow: 0.25 }], bosses: { 12: 'hydra', 16: 'king', 20: 'darkness' } },
       terrain: { ...GROUND, look: 'alpine', buildRadius: 380,
         roads: [
           { name: 'Nordgrat', pts: [[100, -1200], [60, -760], [-30, -380], [0, 0]] },
@@ -623,11 +639,10 @@ export const CONFIG = {
   // dirs: number of different roads attacked; groups are sent along every chosen road.
   nights: {
     victoryNight: 30,
-    shortCampaign: 10,
     campaignAssaults: {
-      short: { rounds: [1, 8, 8, 9, 10, 11, 13, 14, 17, 20], interval: 14,
+      short: { rounds: [1, 8, 8, 9, 10, 11, 13, 14, 17, 20, 21, 23], interval: 14,
         shieldFormation: { firstNight: 5, count: 3, spacing: 0.25 } },
-      citadel: { rounds: [1, 8, 8, 9, 9, 10, 10, 10, 11, 11], interval: 16, intervals: { 6: 6.5 } },
+      citadel: { rounds: [1, 8, 8, 9, 9, 10, 10, 10, 11, 11, 12, 12, 13, 14], interval: 16, intervals: { 6: 6.5 } },
     },
     shieldbearers: { firstNight: 4, lastNight: 8, count: 1 },
     starCastleShare: 0.5,

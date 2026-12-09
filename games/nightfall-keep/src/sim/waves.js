@@ -5,7 +5,7 @@ import { random } from '../engine/rng.js';
 /** Waves definition of night n (1-based). Nights past the table reuse the last entry. */
 export function waveDef(n, campaign) {
   const profile = CONFIG.campaigns[campaign];
-  if (profile?.waves) return profile.waves[Math.min(n, profile.waves.length) - 1];
+  if (profile?.waves) return n > profile.waves.length && profile.siege ? siegeNight(profile, n) : profile.waves[Math.min(n, profile.waves.length) - 1];
   const list = CONFIG.nights.waves;
   const base = list[Math.min(n, list.length) - 1];
   const shield = CONFIG.nights.shieldbearers;
@@ -16,6 +16,29 @@ export function waveDef(n, campaign) {
   const { bossEvery, bosses } = CONFIG.nights.endless;
   const boss = n % bossEvery === 0 ? bosses[(n / bossEvery - 1) % bosses.length] : null;
   return { ...base, boss };
+}
+
+/**
+ * Second act of a map (CONFIG siege): after the hand-made nights the last `cycle` nights come again,
+ * every group grows by `ramp` per night, new enemy types join from their night and bosses come on their night.
+ */
+function siegeNight({ waves, siege }, n) {
+  const late = n - waves.length;
+  const base = waves[waves.length - siege.cycle + (late - 1) % siege.cycle];
+  const grow = 1 + late * siege.ramp;
+  const groups = base.groups.map(g => ({ ...g, count: Math.round(g.count * grow) }));
+  for (const join of siege.joins) {
+    if (n >= join.night) groups.push({ type: join.type, count: join.count + Math.floor((n - join.night) * join.grow), spacing: join.spacing });
+  }
+  return { dirs: Math.max(base.dirs, siege.dirs ?? 0), groups, boss: siege.bosses?.[n] };
+}
+
+/** Second act for the HUD: how much the siege has grown in night n and the next boss night; null before the siege. */
+export function siegeInfo(campaign, n) {
+  const map = CONFIG.campaigns[campaign];
+  if (!map?.siege || n <= map.waves.length) return null;
+  const boss = Object.keys(map.siege.bosses ?? {}).map(Number).find(night => night >= n) ?? null;
+  return { grow: Math.round(100 * (n - map.waves.length) * map.siege.ramp), boss };
 }
 
 /** Additional ordinary enemies per group in Endlos. */

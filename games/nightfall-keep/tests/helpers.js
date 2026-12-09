@@ -80,8 +80,8 @@ function towers(state, perRoad) {
       const onHill = spot(state, 'archer', p, 170, s => siteBonus(terrain, 'archer', s.x, s.y).active);
       if (!place(state, 'archer', onHill ?? spot(state, 'archer', p, 170))) break;
     }
-    const { shieldbearer } = state.wave.attacks.find(a => a.pathId === path.id).counts;
-    if (shieldbearer && !near(state, 'mage', p, 170)) place(state, 'mage', spot(state, 'mage', p, 150));
+    const { shieldbearer, shaman } = state.wave.attacks.find(a => a.pathId === path.id).counts;
+    if ((shieldbearer || (shaman && state.night > 6)) && !near(state, 'mage', p, 170)) place(state, 'mage', spot(state, 'mage', p, 150));
   }
 }
 
@@ -115,6 +115,7 @@ export const greedyBot = { day(state) { houses(state, 40); } };
 export const villageBot = {
   day(state) {
     rebuild(state);
+    council(state);
     towers(state, 1);
     wallRoads(state);
     if (state.night <= 2) houses(state, 2);
@@ -124,11 +125,28 @@ export const villageBot = {
   },
 };
 
+const COUNCIL_ORDER = ['tax', 'armory', 'trade', 'blessing', 'builders', 'guard', 'spring', 'volleys', 'charter'];
+function council(state) {
+  for (const id of COUNCIL_ORDER) if (applyAction(state, { type: 'buyDecree', id }).reason === 'Nicht genug Kronpunkte') break;
+}
+
+/** The village for a long map: in the second act (siege) it keeps building houses and up to eight towers per road. */
+export const siegeBot = {
+  day(state) {
+    villageBot.day(state);
+    if (state.night <= 6) return;
+    houses(state, Math.min(12, state.night));
+    towers(state, Math.min(8, 1 + Math.floor(state.night / 3)));
+    upgradeAll(state, 'archer', 'longbow', 60);
+  },
+};
+
 /** Troops instead of towers: walls, barracks near the keep, and every day the rally points move to the attacked roads. */
 export const troopBot = {
   day(state) {
     rebuild(state);
-    const want = Math.min(6, state.night + 1);
+    council(state);
+    const want = Math.min(state.night > 6 ? 9 : 6, state.night + 1);
     while (count(state, 'barracks') < want && state.gold >= buildCostOf(state, 'barracks')) {
       if (!place(state, 'barracks', spot(state, 'barracks', { x: 60, y: 90 }, 160))) break;
     }
@@ -140,7 +158,7 @@ export const troopBot = {
       applyAction(state, { type: 'setRally', slot: slot.id, x: post.x, y: post.y });
     });
     if (state.night <= 2) houses(state, 2);
-    houses(state, Math.min(8, 2 * state.night));
+    houses(state, Math.min(state.night > 6 ? 12 : 8, 2 * state.night));
     if (state.night > 2) { upgradeAll(state, 'barracks', 'knights', 40); upgradeAll(state, 'palisade', 'stone', 40); }
     if (state.night > 3 && count(state, 'farm') < 3) place(state, 'farm', spot(state, 'farm', { x: 40, y: 140 }, 260));
   },
@@ -157,6 +175,6 @@ export const citadelBot = {
       place(state, 'mason', spot(state, 'mason', { x, y }, 260));
     }
     upgradeAll(state, 'mason', 'keep');
-    villageBot.day(state);
+    siegeBot.day(state);
   },
 };
