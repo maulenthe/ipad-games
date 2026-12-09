@@ -418,6 +418,7 @@ textarea {
   border-radius: var(--r-button); background: var(--field); }
 .scout-answer .building-icon { width: 44px; height: 44px; flex: none; }
 .scout-ready { color: var(--safe); font-weight: 700; margin-top: 10px !important; }
+.scout-also { color: var(--muted); font-size: 15px; margin-top: 8px !important; }
 .scout-close { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; padding: 0; box-shadow: none; }
 .scout.lesson { border-left-color: var(--accent); }
 .scout.folded { width: auto; padding: 6px; animation: none; }

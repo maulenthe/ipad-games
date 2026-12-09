@@ -32,10 +32,10 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 23. ~~**NK-085 Warnung mit Schutz und Preis (v0.67.0)**~~ – erledigt (QA 09.12.): Tippen auf die Warnung legt den billigsten Schutz als Vorschau (`offerDefence` in `main.js`).
 24. ~~**NK-084 „Der Ort zählt“ sichtbar (v0.68.0)**~~ – erledigt: Ort-Chip je Baukarte (`groundChip` in `ui.js`), Ringe für Wald, Felsen, Goldader (`drawGroundChoices`).
 25. ~~**NK-087 Ringmauer (v0.69.0)**~~ – erledigt: Mauerzug ohne Straße schließt Umwege (`ringEffect`, `isRingWall` in `sim/wall-line.js`), Enden rasten ein, Palisade als Pfahlreihe in jeder Richtung (`drawStakes`).
-26. **NK-088 Ring im Spiel finden:** Lernkarte oder Kundschafter-Hinweis bei Wölfen („Schließe den Ring“), Bot `ringBot` im Bot-Test (Ring gegen Wölfe auf Frostmark/Heide messen), Ringmauer-Kosten prüfen.
+26. **NK-088 Ring im Spiel finden:** ~~Kundschafter-Hinweis bei Wölfen und Text in der Umweg-Zeile (v0.69.1)~~. Offen: Bot `ringBot` im Bot-Test (Ring gegen Wölfe auf Frostmark/Heide messen), Ringmauer-Kosten prüfen.
 27. **NK-086 Bäume weichen dem Bau prüfen** (Entscheidung F/Kommentar): Felder neben Bäumen – lohnt ein Waldrand-Bonus für den Hof, oder bleibt der Baum einfach stehen? Erst messen, dann vorschlagen (Ideen).
 
-### Übergabenotiz (2026-12-09, v0.69.0)
+### Übergabenotiz (2026-12-09, v0.69.1)
 
 - 3.0-Modell überall: Gebäude über `place`, Mauerzug über `buildWallLine`; Karte = `CONFIG.campaigns.<id>` (+ `campaignOrder`, `THEME.looks`, Zeile im Bot-Test).
 - **Ringmauer:** Mauerzug ohne Straße = Slot `kind: 'wall'`, `pathId: null`, mit `wallLine` (ein Teil). Liegt auf keiner Straße, sperrt nur Umwege (`wallSegments`), wird nie angegriffen, kein eigener Ausbau (`lineReason`). Bild: stärkste Straßenmauer (`render.js`).
@@ -43,7 +43,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 - **Dorf-Bild:** `village-props.js`, `village-life.js`, Palisade `drawStakes` in `landscape.js` (Werte `THEME.wall`).
 - **Struktur:** `render.js` ~980, `ui.js` ~935, `landscape.js` ~680 Zeilen – neue Panels und Zeichnungen als eigenes Modul.
 - Bot-Test: `villageBot` gewinnt leicht und normal auf allen Karten, passiv fällt bis Nacht 2–3. Debug: `__game.start('<karte>')`.
-- Spielstand v24 (Ringmauer braucht keine Migration). Nächstes: NK-088 (Ring im Spiel finden), dann NK-086.
+- Spielstand v24 (Ringmauer braucht keine Migration). Nächstes: Rest NK-088 (`ringBot`, Kosten messen), dann NK-086.
 
 ## Frühere Prüfpunkte
 

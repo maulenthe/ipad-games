@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.69.0',
+  version: '0.69.1',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -596,7 +596,7 @@ export const CONFIG = {
     shieldbearer: { name: 'Schildträger', plural: 'Schildträger', answer: { building: 'mage', why: 'trifft Schilde mit 50 % mehr Schaden' }, desc: 'Schilde dämpfen Pfeile um 65 %. Magiertürme verursachen 50 % mehr Schaden.',
       hp: 48, speed: 38, damage: 8, interval: 1.05, reach: 30, aggroRadius: 34, laneSpread: 13,
       arrowDamageFactor: 0.35, magicDamageFactor: 1.5, detour: 90 },
-    wolf: { name: 'Wolf', plural: 'Wölfe', answer: { building: 'fireTrap', why: 'trifft das ganze Rudel auf einmal' }, desc: 'Läuft schnell und greift im Rudel an.', hp: 19, speed: 73,
+    wolf: { name: 'Wolf', plural: 'Wölfe', answer: { building: 'fireTrap', why: 'trifft das ganze Rudel auf einmal', also: 'Oder schließe den Ring: Ohne Weg außen herum müssen Wölfe die Mauer brechen.' }, desc: 'Läuft schnell und greift im Rudel an.', hp: 19, speed: 73,
       damage: 4, interval: 0.75, reach: 22, aggroRadius: 28, laneSpread: 18, detour: 280 },
     ram: { name: 'Rammbock', plural: 'Rammböcke', answer: { building: 'archer', why: 'trifft ihn, bevor er die Mauer erreicht' }, desc: 'Verursacht dreifachen Schaden an Mauern.', hp: 100, speed: 30,
       damage: 8, wallDamage: 3, interval: 1.25, reach: 30, aggroRadius: 0, laneSpread: 8 },

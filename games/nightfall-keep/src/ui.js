@@ -287,6 +287,7 @@ export function createUI(root, handlers) {
           el('p', {}, enemy.desc))),
       el('div', { class: 'scout-answer' }, buildingIcon(building, def),
         el('p', {}, el('b', {}, def.name), ' ' + why + '.')),
+      ...(entry.answer.also ? [el('p', { class: 'scout-also' }, entry.answer.also)] : []),
       entry.ready
         ? el('p', { class: 'scout-ready' }, '✓ ' + def.name + ' steht schon in deinem Dorf.')
         : el('button', { class: 'btn wide' + (state.gold < cost ? ' poor' : ''), onclick: () => handlers.onPickBuilding(building) },
@@ -565,7 +566,7 @@ export function createUI(root, handlers) {
       const names = walkersAround(state, pathId, detour).map(type => CONFIG.enemies[type].name);
       if (!names.length) return el('p', { class: 'opt-stat ground-on' }, '✓ ' + road + 'Der Weg herum ist zu weit (+' + detour.extra + '). Gegner brechen die Mauer.');
       return el('p', { class: 'opt-blocked' }, '↷ ' + road + names.join(', ') + ' gehen herum (+' + detour.extra
-        + '). Ziehe die Mauer bis an Wald, Felsen oder Bach, oder stelle Gebäude an ihre Enden.');
+        + '). Ziehe die Mauer bis an Wald, Felsen oder Bach, stelle Gebäude an ihre Enden oder schließe den Ring mit einer Mauer ohne Straße.');
     });
   }
 

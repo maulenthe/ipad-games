@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.69.1 · 2026-12-09 · Hinweis auf den Ring
+
+- Kommen zum ersten Mal Wölfe, nennt die Kundschafter-Karte neben der Feuerfalle die zweite Antwort: Schließe den Ring, dann müssen Wölfe die Mauer brechen.
+- Gehen Gegner um eine Mauer herum, nennt die Bauvorschau auch die Ringmauer als Lösung.
+
 ## v0.69.0 · 2026-12-09 · Die Ringmauer: vom Dorf zur Festung
 
 - Ziehe eine Mauer auch ohne Straße: Sie wird zur **Ringmauer**. Zug um Zug legst du so einen Ring um dein Dorf. Wölfe und Plünderer finden dann keinen Weg mehr außen herum und müssen die Mauer an der Straße brechen.
