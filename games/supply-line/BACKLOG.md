@@ -27,6 +27,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Ideen
 
+- **Säge-Weiche statt Werk-Weiche auf Ausgeschöpft** (SL-Lead 09.12., QA-Spaß „Werk mit Weiche“ 5/10: „Ablesen statt Wählen, die Weiche berührt die Umzugs-Frage nicht“): Die Weiche sitzt am Rohstoffgebäude. „Raubbau“ = schneller, leert das Feld schneller (dann umziehen); „Schonung“ = langsamer, jede 3. Ladung ohne Abbau (länger bleiben). Die Karte zeigt beide Pläne als Restzeit des Feldes („Wald hier: noch 2 Wellen · Raubbau 1 · Schonung 3“) – das ist dort ehrlich, weil die Säge den Vorrat zieht. Neue Regel = Probe, nur bei Nein zur Werk-Weiche.
 - **Frostsee: Flak vor der ersten Luftwelle versorgt** (SL-Lead 09.12., Messung Probe Sperrfeuer): Im Hauptbot `FLAK_F` haben beide Flaks vor W8 0–1 Schrapnell (Frost-Eisen geht in die Gießerei), die Armbrüste tragen die Luft. Darum zeigt die Flak dort 11 Schaden je Gold. Vorschlag: Flak-Batterie-Lieferung früher oder Flakwerk mit Vorrang im Start-Tipp. Erst danach lohnt Sperrfeuer am Frostsee.
 - **Häuser mit Wirkung** (QA-Spaß 09.12., R2 6/10: „Das Haus ist Schmuck, keine Wahl“): Jedes bewohnte Haus zahlt am Wellenende +2 Gold (oder 1 Träger mehr am HQ). Dann kostet frühes Rufen mit Risiko etwas, das man sieht, und eine Serie lohnt sich. Neue Regel = Probe auf einer Karte, CEO-Ja nötig.
 - **Westader Polarnacht** (QA-Spaß 09.12., 7/10: „ab W10 steht alles in einer Linie am Fjord, die äußeren Schleifen bleiben leer“). Gemessen, nicht gebaut: Eine kleine Erzader im äußeren Westbogen (8–9, 13; 3 Depots über Reihe 9) trägt nicht. Türme im Bogen haben im Hauptbot 0 Abschüsse – die Gegner sind dort schon tot. Als Ersatz für die Brücke verliert sie (W14, ohne zweite Querung; die Ostseite hat ohne Brücke keine Granaten), als Zusatz spät nur gleich viel wie 3 Mörser mehr am Ufer (13 ♥ gegen 13 ♥). Ein Bogen wird nur wichtig, wenn dort etwas ankommt (z. B. Flieger auf dem Luftweg, der über den Bogen führt) oder wenn er Gold spart.
@@ -66,6 +67,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- Englisch: Ziel-Meldung nach „Nochmal für den Stern“ übersetzt, ungenutztes `label` raus – v0.293.4
 - QA-Fix Ausgeschöpft: kein Rohstoffgebäude auf leerem Feld, Kettenhinweis hält Herausforderung und Feld-Vorrat ein, sonst Sparwerk/Depot – v0.293.3
 - Code-Umbau Scheibe 6: config.js 1.883 → 1.087 Zeilen (Kapitel I, Gebäude, Animation in eigene Dateien) – v0.293.2
 - Probe Meisterstufe: Boss-Zeile auf jeder Ausbau-Karte (auch Stufe I/II) auf Karten mit Stufe 3 – v0.293.1

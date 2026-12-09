@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.293.4 – 2026-12-09 · Englisch: Das Ziel nach „Nochmal für den Stern“
+- **Behoben:** Nach einem Sieg mit offenem Stern startet „Nochmal“ die Karte mit dem Ziel als Meldung. Auf Englisch stand dort noch „Sieg mit mindestens 9 Leben“. Jetzt: „Goal of this match: ★ Win with at least 9 lives“.
+
 ## v0.293.3 – 2026-12-09 · Ausgeschöpft: Kein Sägewerk mehr auf leerem Wald
 - **Leere Felder sind gesperrt:** Auf einem ausgeschöpften Feld kannst du kein Rohstoffgebäude mehr bauen. Der Geist ist rot und sagt „Feld leer – 0 Holz“. So steckst du kein Gold mehr in tote Sägewerke.
 - **Der Hinweis passt zur Karte:** Bei „Bolzen zu wenig“ schlägt der Bau-Hinweis nie mehr Sägewerke vor, als die Herausforderung erlaubt („höchstens 4“) oder als Wälder mit Vorrat Platz haben. Hilft kein Bau, nennt er, was noch hilft: „◆ Sparwerk an 2 Werkstätten · 140 Gold“, solange Holz ankommt, sonst „Depot zum nächsten Feld: Wald“.

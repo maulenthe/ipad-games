@@ -39,3 +39,10 @@ test('openEnd builds no German text by hand', () => {
   // the lives chart labels its axes in the page language
   assert.doesNotMatch(body.slice(0, end), /\} Leben`|`Welle \$\{w\}`|`Boss \$\{w\}`/);
 });
+
+test('the replay goal after a victory speaks English (no German literal in main.js)', () => {
+  assert.doesNotMatch(t('Gewinne mit mindestens {need} Leben', { need: 15 }), GERMAN);
+  const src = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const body = src.slice(src.indexOf('function replayView'), src.indexOf('function retryMap'));
+  assert.doesNotMatch(body.replace(/t\('[^']*'/g, ''), /`[^`]*(Sieg|Leben|Sterne)[^`]*`/);
+});
