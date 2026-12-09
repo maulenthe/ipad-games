@@ -79,7 +79,7 @@ export const CHAIN_B_M = [
 // enemy passes them. A third flamer in the corner of the north route (34,8).
 export const CHAIN_C_M = [
   ['research', 'chainC'],
-  ['upgradeDepot', 25, 13],
+  ['upgradeDepot', 25, 13, 1], // Depot mit Weiche (09.12.): Arsenal for the flamers at the junction (Umschlag: classic lost W40)
   ['upgradeDepot', 20, 14],
   ['depot', 32, 11],
   ['depot', 32, 8],

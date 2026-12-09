@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.286.0 – 2026-12-09 · Depot mit Weiche auch an der Messingküste
+- **An der Messingküste wählt jedes Depot jetzt seinen Weg:** ⇄ Umschlag oder ▦ Arsenal. In der Kampagne ist dort bei Stufe II Schluss, im freien Spiel geht es bis Stufe III.
+- **Tipp für die Kreuzung:** Die Flammenwerfer am Hals der Mole verbrauchen viel. Ein Arsenal-Depot neben ihnen füllt sich in der Bauphase und trägt sie durch lange Wellen.
+
 ## v0.285.0 – 2026-12-09 · Depot mit Weiche auch am Bergpass
 - **Am Bergpass wählt jedes Depot jetzt seinen Weg:** ⇄ Umschlag (größeres Netz, mehr Durchsatz) oder ▦ Arsenal (großes Lager für die Türme dort).
 - **Am Bergpass ist bei Stufe II Schluss:** Mit Stufe III reichte ein Netz unten am Fuß des Hangs bis zu den oberen Kehren. Dann musste niemand mehr über den Hang bauen – und genau das ist die Aufgabe dieser Karte. Das Depot-Fenster sagt „Höchste Stufe auf dieser Karte“.

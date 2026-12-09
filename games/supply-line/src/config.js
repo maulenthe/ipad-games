@@ -12,7 +12,7 @@ import { longer } from './latewaves.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.285.0',
+  version: '0.286.0',
 };
 
 export const CONFIG = {
@@ -1480,7 +1480,7 @@ export const CONFIG = {
   // Depot mit Weiche (Paket E, 08.12.; bleibt, CEO 09.12.): maps where a depot upgrade is a choice
   // (buildings.depot.branches). Rollout v0.283.0: every map whose bots hold with the ways; the rest follows after a new
   // bot measurement (BACKLOG). 'all' = every map.
-  depotBranches: ['kohlental', 'kupferschlucht', 'rostfluss', 'eisenkessel', 'bergpass', 'ausgeschoepft', 'vorposten', 'eisgang', 'gletscher'],
+  depotBranches: ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel', 'bergpass', 'ausgeschoepft', 'vorposten', 'eisgang', 'gletscher'],
   // Probe „HQ mit Weiche“ (Paket E Scheibe 2, 09.12.): maps where the HQ upgrade is a choice (buildings.hq.branches).
   hqBranches: ['rostfluss'],
   // QA-Spaß 09.12. (Weiche 7/10: „nach der Wahl suche ich die neuen Turmplätze selbst“): the tower spots a land stage of
@@ -1624,6 +1624,10 @@ export const CONFIG = {
       },
       wonTip: 'Die Messingküste hält. Beide Stege sind gesichert.',
       campaign: {
+        // Depot-Weiche Scheibe 2b (09.12., tests/weiche-preload.mjs): ways up to stage II here – with stage III the endless
+        // bot missed HQ V (v0.283.0 measurement); with stage II all 27 test files of the map stay green. Free play keeps
+        // stage III (SOLID_M takes the Arsenal at the junction: 20 ♥ as without the Weiche).
+        depotTop: 2,
         hp: 1.08, // SL-026; CEO 04.12.: 1.1 → 1.08, a 50-gold mistake no longer loses the map
         // CEO 05.12.: ranks + Verbund – the first waves stay, from wave 6 the enemies grow to × 1.3 by wave 13.
         hpRamp: [6, 13, 1.3],
