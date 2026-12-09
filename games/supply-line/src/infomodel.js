@@ -6,7 +6,8 @@
 import { CONFIG } from './config.js';
 import { t, low, LOCALE } from './i18n.js';
 import { def, netRadius, depotStats, getNetwork } from './sim/network.js';
-import { wayGain } from './netplan.js';
+import { wayGain, storeFillText } from './netplan.js';
+import { storeTrialStart, storeTrialStep, storeTrialResult } from './sim/storetrial.js';
 import { depotBranching, nextDepotStage, techAllowed, hasTech, hqCap, capOf, recipeTime, ammoUse } from './sim/tech.js';
 import { waveCount, planHasNetFoes } from './sim/waves.js';
 import { depotView } from './depotview.js';
@@ -95,12 +96,27 @@ export function createInfoModel(host) {
    * QA-Spaß 09.12. (Probe „HQ mit Weiche“): what each way of the selected depot/HQ brings (netplan.js wayGain), once per
    * network change. view = the map overlay while both ways stand open: new land green, Zeughaus towers in a gold ring.
    */
-  const wayCache = { key: '', ways: null, view: null };
+  const wayCache = { key: '', ways: null, view: null, trial: null };
   function wayGains(b) {
-    const key = `${b.id}|${b.level ?? 1}|${state.netRev}|${state.buildings.length}`;
+    const key = `${b.id}|${b.level ?? 1}|${state.netRev}|${state.buildings.length}|${state.phase}`;
     if (wayCache.key !== key) {
       const ways = def(b.type).branches.map((_, i) => wayGain(state, b, i));
-      Object.assign(wayCache, { key, ways, view: { tiles: ways.flatMap((w) => w.tiles), online: ways.flatMap((w) => w.online), arms: ways.flatMap((w) => w.arms), spots: ways.flatMap((w) => w.spots ?? []), rings: ways.map((w) => w.ring).filter(Boolean) } });
+      const i = ways.findIndex((w) => w.trial);
+      const job = i < 0 ? null : storeTrialStart(state, b.id, i);
+      if (i >= 0 && !job) Object.assign(ways[i], { kind: null, text: '' });
+      Object.assign(wayCache, { key, ways, trial: job && { i, job }, view: { tiles: ways.flatMap((w) => w.tiles), online: ways.flatMap((w) => w.online), arms: ways.flatMap((w) => w.arms), spots: ways.flatMap((w) => w.spots ?? []), rings: ways.map((w) => w.ring).filter(Boolean) } });
+    }
+    // QA-Spaß 09.12.: the Arsenal trial runs in slices like the forecast (one build phase, a few frames)
+    const tr = wayCache.trial;
+    if (tr) {
+      const F = CONFIG.forecast;
+      const t0 = performance.now();
+      let done = false;
+      while (!(done = storeTrialStep(tr.job, F.sliceTicks)) && performance.now() - t0 < F.frameMs);
+      if (done) {
+        wayCache.ways[tr.i].text = storeFillText(storeTrialResult(tr.job));
+        wayCache.trial = null;
+      }
     }
     return wayCache.ways;
   }

@@ -7,7 +7,7 @@ import { def, centerOf, getNetwork, networkWith, netRadius } from './sim/network
 import { talentAdd, buildCost } from './sim/talents.js';
 import { buildLimit } from './sim/challenge.js';
 import { checkPlacement, isAvailable, buildingAt } from './sim/buildings.js';
-import { depotLoadLevel } from './sim/logistics.js';
+import { depotLoadLevel, depotCap } from './sim/logistics.js';
 import { learnBlock } from './sim/learn.js';
 import { terrainUnused, checkDepotUpgrade, capOf } from './sim/tech.js';
 import { ammoBalance, fixAdvice, missingLink, linkAdvice } from './sim/supply.js';
@@ -89,7 +89,8 @@ export function armsTowers(state, skip = []) {
  * QA-Spaß 09.12. (Probe „HQ mit Weiche“, „die Leitstelle wirkt erst auf neuem Land, aber das Fenster sagt nicht, welches“):
  * what way i of depot/HQ b brings in this match, for its card and the map.
  * { kind: 'land' | 'arms' | null, text, tiles, online, arms } – land: the tiles and towers the next stage adds (green),
- * arms: the towers the Zeughaus bonus reaches (gold ring); null when the way does neither (Arsenal: its store).
+ * arms: the towers the Zeughaus bonus reaches (gold ring); store: the Arsenal in a build phase (trial: infomodel.js plays
+ * one build phase and replaces the text, storeFillText); null when the way does none of these.
  */
 export function wayGain(state, b, i) {
   const w = def(b.type).branches[i];
@@ -101,11 +102,22 @@ export function wayGain(state, b, i) {
       : arms.length === 1 ? t('Trifft härter: 1 Turm ({names})', { names }) : t('Trifft härter: {n} Türme ({names})', { n: arms.length, names });
     return { kind: 'arms', text, tiles: [], online: [], arms, spots: [], ring: null };
   }
-  if (tier.radius <= netRadius(state, b) - talentAdd(state, 'radius')) return { kind: null, text: '', tiles: [], online: [], arms: [], spots: [], ring: null };
+  // QA-Spaß 09.12. (Kupferschlucht): the Arsenal names what its store would hold after one build phase here –
+  // infomodel.js plays it (sim/storetrial.js) and fills the text via storeFillText; until then it is measured.
+  const keep = tier.radius <= netRadius(state, b) - talentAdd(state, 'radius');
+  if (keep && tier.store > depotCap(b) && state.phase === 'build') return { kind: 'store', text: t('Füllung wird gemessen …'), trial: true, tiles: [], online: [], arms: [], spots: [], ring: null };
+  if (keep) return { kind: null, text: '', tiles: [], online: [], arms: [], spots: [], ring: null };
   const g = stageGain(state, b, i);
   // ART S3: the map draws the new land as a soft shape with a brass edge on the new radius and a dot per tower spot.
   const ring = { ...centerOf(b), r: tier.radius + talentAdd(state, 'radius') };
   return { kind: 'land', text: g.count ? t('Neues Land: {gain}', { gain: gainLabel(g) }) : t('Kein neues Land in Reichweite'), tiles: g.tiles, online: g.online, arms: [], spots: g.spots, ring };
+}
+
+/** „In einer Bauphase: Bolzen 48/48 ✓ · Spulen 16/48“ for a storeTrialResult; a depot without towers says so. */
+export function storeFillText(goods) {
+  if (!goods.length) return t('Noch kein Turm an diesem Depot');
+  const one = (x) => `${CONFIG.goods[x.good].name} ${x.have}/${x.cap}${x.have >= x.cap ? ' ✓' : ''}`;
+  return t('In einer Bauphase: {goods}', { goods: goods.map(one).join(' · ') });
 }
 
 /**

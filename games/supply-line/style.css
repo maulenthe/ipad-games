@@ -724,6 +724,7 @@ textarea {
 .way-gain::before { content: ''; display: inline-block; width: var(--space-3); height: var(--space-3); margin-right: var(--space-1); vertical-align: -1px; }
 .way-gain.land::before { border: 2px dashed var(--brass); border-radius: var(--radius-round); } /* ART S3: like the brass edge on the map */
 .way-gain.arms::before { border: 2px solid var(--gold); border-radius: var(--radius-round); }
+.way-gain.store::before { border: 2px solid var(--brass); border-radius: var(--radius-s); } /* Arsenal: a crate */
 .way-gain.none::before { display: none; }
 .dmain.down .dval b { color: var(--warn); }
 .dmain.text .dval { white-space: normal; font-size: var(--fs-body); line-height: 1.25; } /* U5: effect without a number */

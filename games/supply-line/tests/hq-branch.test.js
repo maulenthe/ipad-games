@@ -144,18 +144,19 @@ test('QA-Spaß 09.12.: each way names what it brings here – Leitstelle its new
   assert.equal(arms.text, `Trifft härter: 1 Turm (${CONFIG.buildings.mortar.short})`);
   assert.equal(hq.level ?? 1, 1, 'the preview changes nothing');
   assert.equal(getNetwork(s).covered(land.tiles[0][0], land.tiles[0][1]), false);
-  // an Arsenal brings no land and no damage: no line, the store rows tell its gain
+  // an Arsenal brings no land and no damage: in the build phase its line is the store trial (storetrial.test.js)
   const put = applyAction(s, { type: 'build', building: 'depot', col: 15, row: 14 });
   assert.ok(put.ok, put.reason);
   const depot = s.buildings.find((b) => b.id === put.id);
   assert.ok(depot, 'depot built');
-  assert.equal(wayGain(s, depot, 1).kind, null);
+  assert.equal(wayGain(s, depot, 1).kind, 'store');
+  assert.ok(wayGain(s, depot, 1).trial);
   assert.equal(wayGain(s, depot, 0).kind, 'land');
   // the panel model carries the line to the card
   const v = depotView({ kind: 'hq', level: 1, stages: 4, load: 0, loadLevel: 'ok', now: { radius: 4, throughput: 6, arms: 0 }, gold: 500,
     ways: [{ name: 'L', icon: '⇄', desc: '', gain: land, next: { level: 2, cost: 80, radius: 5, throughput: 10 } },
       { name: 'Z', icon: '✦', desc: '', gain: wayGain(s, depot, 1), next: { level: 2, cost: 80, radius: 4, throughput: 8, arms: 15 } }] });
-  assert.deepEqual(v.ways.map((w) => w.gain?.kind ?? null), ['land', null]);
+  assert.deepEqual(v.ways.map((w) => w.gain?.kind ?? null), ['land', 'store']);
   for (const k of ['Noch kein Turm betroffen', 'Trifft härter: 1 Turm ({names})', 'Trifft härter: {n} Türme ({names})', 'Neues Land: {gain}', 'Kein neues Land in Reichweite']) assert.ok(EN.text[k], k);
 });
 

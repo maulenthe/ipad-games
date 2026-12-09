@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.287.0 – 2026-12-09 · Die Arsenal-Karte zeigt vor dem Kauf, was sich füllt
+- **Ehrliche Wahl am Depot:** Bevor du ⇄ Umschlag oder ▦ Arsenal wählst, rechnet das Spiel eine Bauphase mit deinem Netz durch. Die Arsenal-Karte sagt dann z. B. „In einer Bauphase: Bolzen 48/48 ✓ · Spulen 16/48“. So siehst du vorher, ob deine Ketten genug Überschuss für ein großes Lager haben – oder ob Umschlag mit neuem Land hier besser ist.
+- Die Rechnung läuft in der Bauphase. Kurz steht dort „Füllung wird gemessen …“. Hat das Depot noch keinen Turm, steht dort „Noch kein Turm an diesem Depot“.
+
 ## v0.286.1 – 2026-12-09 · Das Arsenal sagt, was voll wird – und was nicht
 - **Der Rufknopf zählt je Munition:** statt „Arsenal 73/128“ steht dort jetzt „Arsenal: Bolzen ✓ · Spulen 9/64“. Du siehst sofort, ob sich das Warten noch lohnt.
 - **Das Depot-Fenster sagt, warum ein Lager nicht voll wird:** Nach ein paar Sekunden Bauphase misst es, wie schnell sich jedes Lager füllt. Reicht das nicht bis zur Welle, steht dort z. B. „Spulen: nur +7 in dieser Bauphase. Das Lager wird nicht voll. Mehr Überschuss: +1 Kupfermine +1 Zeche +1 Wickelei“. Ein volles Lager zeigt „48 / 48 ✓“.
