@@ -9,6 +9,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA-Spaß, 2026-12-10) **Flughafen zeigt den Weg (Berlin, v0.59.0): Note 6/10, Verständlichkeit 7/10.** Gespielt per Playwright (1180 × 820, Touch): Start mit Route Berlin–Paris, 5 Spieltage, Stadt-Fenster Berlin → „Ausbau und Hub“. Keine Konsolenfehler. **Was trägt:** „Hub · ab 12.000“ und der blaue nächste Platz lesen sich wie ein Fortschrittsbalken. „Werbung“ passt jetzt in den Kasten. **Was nicht trägt:** (1) Die Schrift in den Plätzen ist sehr klein („Startbahn · 100 Tsd. €“, etwa 9 px bei 1180 × 820), blau auf blau gestrichelt. (2) Der blaue Platz sieht aus wie ein Knopf, aber ein Tipp darauf tut nichts. Die Ausbau-Karten stehen erst darunter, außerhalb des Bildschirms. **Idee:** Ein Tipp auf einen Platz scrollt zu seiner Ausbau-Karte und hebt sie hervor; die Schrift im Bild mindestens so groß wie der Fließtext.
+
 
 
 > **Feature-Entscheidungen des Gesellschafters (07.12., 23:15) – gelten vor „Hub Tycoon 2.1“.** Volle Liste mit Kommentaren: `ENTSCHEIDUNGEN.md`. In der Nacht 07./08.12. baut eine interaktive Claude-Session (CEO, Auftrag von Mauritz) die Pakete A–C direkt auf `main`. Codex: danach `git pull`, dann weiter.

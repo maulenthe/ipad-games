@@ -6,6 +6,8 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-10) Englisch, Warnung oben (Polarnacht W12, v0.293.7): „Steam mortar empty – 1 enemies past the first row“ – Einzahl fehlt („1 enemy“). Vorschlag: Plural-Regel wie bei „enemies left“.
+- [ ] (QA, 2026-12-10) Bergpass W6 (v0.293.0, Standard-Zoom): Die Bergstriche am Hang stehen als heller Streifen mit Querstrichen und sehen aus wie eine Leiter oder ein Gleis. Die Kuppen-Ringe unten rechts sind auf dem dunklen Grund kaum zu sehen. Vorschlag: Striche schräg zum Tal, Ringe etwas heller.
 - [ ] (QA, 2026-12-09) Englisch, Werk-Fenster (Ausgeschöpft W12, v0.293.1): „the works waits for Wood“, „+19 Bolts/min from the same Wood“ – Rohstoffe mitten im Satz groß (deutsche Regel). Vorschlag: im Satz klein („wood“, „bolts“), groß nur als Kopf oder Etikett.
 - [ ] (QA, 2026-12-09) Werk-Fenster Ausgeschöpft W7 (v0.293.1): Kopf sagt „Der Vorrat ist da, aber das HQ liefert zu langsam. Baue das HQ aus.“, die Tempo-Karte darunter „Hier: kaum mehr – das Werk wartet auf Holz“, Sparwerk „+24 Bolzen/min“. Zwei Ursachen, drei Ratschläge in einem Fenster. Vorschlag: eine Ursache je Werk, die Weg-Karte übernimmt sie.
 - [ ] (QA, 2026-12-09) Werk-Fenster (1180 × 820): Titel „Bolzenwe…“ abgeschnitten neben „Abriss“. Vorschlag: Titel darf zwei Zeilen haben, oder „Werkstatt“.
