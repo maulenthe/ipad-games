@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.79.0',
+  version: '0.80.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -668,6 +668,10 @@ export const CONFIG = {
     groupGap: 6, // seconds between consecutive groups on the same road
     nextActNight: 9,
     newRoadShare: 0.7, // NK-095: on its first night a new road brings only this share of its groups (a vanguard, no boss)
+    // QA 09.12.: a vanguard raids, it does not conquer. After it took this share of the keep's HP it flees for `vanguardFlee` seconds and is gone.
+    vanguardRaid: 0.5,
+    vanguardFlee: 1.6,
+    vanguardDelay: 15, // seconds: the vanguard scouts first and comes after the main force has struck
     laterGroupGap: 8,
     waves: [
       { dirs: 1, groups: [{ type: 'raider', count: 4 }] },

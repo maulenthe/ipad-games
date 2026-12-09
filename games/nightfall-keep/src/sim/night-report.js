@@ -6,7 +6,17 @@ export function openNightReport(state, elapsed = 0) {
   return { startKills: state.stats.kills, startLost: state.stats.lost,
     startTroopsLost: state.stats.troopsLost ?? 0, elapsed, roads: {}, buildingHits: {}, buildingHitsPartial: false, breaches: [],
     trapsPrepared: state.slots.filter(({ building }) => building?.type === 'fireTrap' && !building.ruined).length,
-    trapTriggers: 0, trapHits: 0, trapKills: 0, detours: 0 };
+    trapTriggers: 0, trapHits: 0, trapKills: 0, detours: 0, retreated: [] };
+}
+
+/** QA 09.12.: a vanguard raids, it does not conquer. It never takes the keep below `1 - CONFIG.nights.vanguardRaid`
+ * of its HP; the hit that reaches this mark makes the whole vanguard of that road flee (`retreated`). Returns the damage this hit may do. */
+export function raidHit(state, pathId, damage) {
+  if (!isVanguard(state, pathId)) return damage;
+  const left = Math.max(0, state.castle.hp - (1 - CONFIG.nights.vanguardRaid) * state.castle.maxHp);
+  const retreated = state.nightReport.retreated ??= [];
+  if (damage >= left && !retreated.includes(pathId)) retreated.push(pathId);
+  return Math.min(damage, left);
 }
 
 export function noteDamage(state, pathId, damage, slotId = null) {
@@ -107,5 +117,6 @@ function vanguardReport(state) {
   let buildings = 0;
   for (const hits of Object.values(buildingHits)) buildings += hits[path.id] ?? 0;
   return { pathId: path.id, name: path.name, enemies: Object.values(attack.counts).reduce((a, b) => a + b, 0),
-    keep: Math.round((roads[path.id] ?? 0) - buildings), buildings: Math.round(buildings), tomorrow: 0 };
+    keep: Math.round((roads[path.id] ?? 0) - buildings), buildings: Math.round(buildings), tomorrow: 0,
+    fled: state.nightReport.retreated?.includes(path.id) ?? false };
 }

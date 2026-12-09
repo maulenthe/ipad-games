@@ -100,8 +100,9 @@ export function planNight(state, n) {
     const spacing = group.spacing ?? N.spawnInterval;
     const { pathId, counts } = attack;
     counts[group.type] = (counts[group.type] ?? 0) + count;
+    const late = share < 1 ? N.vanguardDelay : 0;
     for (let i = 0; i < count; i++) {
-      queue.push({ t: start, pathId, type: group.type });
+      queue.push({ t: start + late, pathId, type: group.type });
       start += spacing;
     }
     return start;

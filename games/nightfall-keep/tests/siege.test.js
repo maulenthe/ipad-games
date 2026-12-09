@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { createState } from '../src/sim/state.js';
 import { isVanguard, planNight, siegeInfo, waveDef } from '../src/sim/waves.js';
+import { raidHit } from '../src/sim/night-report.js';
 import { buildingNight, lastNight, lessonFor } from '../src/sim/campaign.js';
 import { deserialize } from '../src/sim/save-format.js';
 import { playGame, runNight, villageBot } from './helpers.js';
@@ -161,4 +162,22 @@ test('QA 09.12.: the morning after the vanguard names its road, what it did, and
   const next = state.wave.attacks.find(a => a.pathId === road.id);
   assert.equal(v.tomorrow, next ? Object.values(next.counts).reduce((a, b) => a + b, 0) : 0);
   assert.ok(!next || v.tomorrow > v.enemies, 'tomorrow comes the full force');
+});
+
+test('QA 09.12.: the vanguard comes after the main force and never takes the keep below half; then it flees', () => {
+  const state = createState(11, 'normal', 'frost');
+  for (let n = 2; n <= 3; n++) state.wave = planNight(state, n);
+  const fresh = state.wave.attacks.find(a => isVanguard(state, a.pathId, 3)).pathId;
+  const first = (id) => Math.min(...state.wave.queue.filter(q => q.pathId === id).map(q => q.t));
+  const other = state.wave.attacks.find(a => a.pathId !== fresh).pathId;
+  assert.equal(first(fresh) - first(other), CONFIG.nights.vanguardDelay);
+  // The raid: hits up to half of the keep, the hit at the mark is cut and the vanguard flees.
+  state.night = 3;
+  const half = (1 - CONFIG.nights.vanguardRaid) * state.castle.maxHp;
+  state.castle.hp = half + 5;
+  assert.equal(raidHit(state, fresh, 14), 5);
+  assert.deepEqual(state.nightReport.retreated, [fresh]);
+  state.castle.hp = half;
+  assert.equal(raidHit(state, fresh, 14), 0);
+  assert.equal(raidHit(state, other, 14), 14, 'a road attacked before hits in full');
 });

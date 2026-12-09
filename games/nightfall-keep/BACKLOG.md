@@ -47,14 +47,16 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 25. ~~**NK-087 Ringmauer (v0.69.0)**~~ – erledigt: Mauerzug ohne Straße schließt Umwege (`ringEffect`, `isRingWall` in `sim/wall-line.js`), Enden rasten ein, Palisade als Pfahlreihe in jeder Richtung (`drawStakes`).
 26. ~~**NK-088 Ring im Spiel finden (v0.69.1, v0.77.0)**~~ – erledigt: `ringBot` in `tests/helpers.js`, Messung in `BALANCE.md` (Kosten bleiben), doppelte Ringmauer verboten, Morgenbilanz nennt den Ring.
    ~~**NK-097 Vorhut auf jeder Straße (v0.79.0)**~~ – erledigt: erster Angriff je Straße ab Nacht 2 = Vorhut (`isVanguard`, `state.firstAttack`, Spielstand v26), Schild „Vorhut ·“, `siegeBot` baut in der Belagerung erst Türme. 200 Partien: 15 → 7 verloren, Frostmark nie mehr in Nacht 3.
+   ~~**NK-100 Vorhut plündert nur (v0.80.0, QA 09.12.)**~~ – erledigt: Vorhut startet `CONFIG.nights.vanguardDelay` später, `raidHit` in `sim/night-report.js` (Burg nie unter `vanguardRaid`), Flucht in `combat.js` (`flee`). Passive Bots fallen eine Nacht später (Grenzen in `maps.test.js`).
    **NK-099 Rabenhöhe früh (Bot):** Seed 10/11 fällt in Nacht 3 (Hügelpfad, Schamane), die Bot-Häuser stehen an den Straßen und brennen ab. Prüfen: Häuser hinter die Mauern (Bot), dann messen, ob die Karte selbst zu hart ist.
 27. **NK-086 Bäume weichen dem Bau prüfen** (Entscheidung F/Kommentar): Felder neben Bäumen – lohnt ein Waldrand-Bonus für den Hof, oder bleibt der Baum einfach stehen? Erst messen, dann vorschlagen (Ideen).
 
-### Übergabenotiz (2026-12-09, v0.79.0)
+### Übergabenotiz (2026-12-09, v0.80.0)
 
 - **Baugebiet (v0.72):** Immer `buildRadius(state)` aus `sim/terrain.js`, nie `terrain.buildRadius`. Stufe = `castleProjectLevel`.
 - **Lange Karten:** `nights` je Karte, `siege` = zweiter Akt (`siegeNight`, `siegeInfo` in `sim/waves.js`); neue Straße über `opens`.
 - **Vorhut (v0.79):** `isVanguard(state, pathId, n)` in `sim/waves.js`; `state.firstAttack[pathId]` = Nacht des ersten Angriffs (setzt `planNight`). Tests, die `planNight` direkt rufen, markieren alte Straßen vorher (`known` in `siege.test.js`).
+- **Vorhut plündert (v0.80):** Schaden an der Burg über `raidHit` (`nightReport.retreated`), fliehende Gegner haben `e.flee` (Sekunden).
 - 3.0-Modell: Gebäude über `place`, Mauerzug über `buildWallLine`; Ringmauer = Slot `kind: 'wall'`, `pathId: null`. Umweg: `sim/detour.js`.
 - **Module:** Morgenbilanz `ui-report.js` (`report.vanguard`), Ausbau-Baum `ui-upgrades.js`, Kartenschilder `render-signs.js` (über `drawBadge` → `freeRow`).
 - Balance-Messung: Skript außerhalb des Repos, `siegeBot` über Seeds 1–20 (`BALANCE.md`).

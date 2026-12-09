@@ -16,6 +16,9 @@ export function createBattlePainter(ctx, { P, glow, shadow, hpBar }) {
   function drawEnemies(state, blend) {
     for (const e of state.enemies) {
       const def = CONFIG.enemies[e.type];
+      // A fleeing vanguard fades out as it runs (QA 09.12.).
+      const fade = e.flee != null ? Math.max(0, e.flee / CONFIG.nights.vanguardFlee) : 1;
+      ctx.globalAlpha = fade;
       const body = CONFIG.map.slotRadius * (def.boss ? 1.55 : e.type === 'ogre' || e.type === 'ram' ? 1.2
         : e.type === 'wolf' || e.type === 'bat' ? 0.7 : 1);
       if (def.boss) {
@@ -29,9 +32,9 @@ export function createBattlePainter(ctx, { P, glow, shadow, hpBar }) {
       const light = THEME.battleLight;
       const radius = (size ?? body * 2) * light.enemyRadius;
       if (blend) {
-        ctx.globalAlpha = light.enemyOpacity * blend;
+        ctx.globalAlpha = light.enemyOpacity * blend * fade;
         ctx.drawImage(glow, e.x - radius, e.y - radius + light.enemyOffset, radius * 2, radius * 2);
-        ctx.globalAlpha = 1;
+        ctx.globalAlpha = fade;
       }
       if (sprite?.complete && sprite.naturalWidth > 0) {
         ctx.save();
@@ -107,6 +110,7 @@ export function createBattlePainter(ctx, { P, glow, shadow, hpBar }) {
       if (def.arrowDamageFactor !== undefined) drawShield(e, body);
       hpBar(e.x, e.y - body * 1.75, body, e.hp / e.maxHp);
     }
+    ctx.globalAlpha = 1;
   }
 
   function drawHydraHeads(x, y, body) {

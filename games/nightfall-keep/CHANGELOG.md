@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.80.0 · 2026-12-09 · Die Vorhut plündert, sie erobert nicht
+
+- Die **Vorhut** kommt jetzt etwa 15 Sekunden **nach** den anderen Gegnern. Deine Türme können zuerst die bekannten Straßen halten und dann die Vorhut empfangen.
+- Hat die Burg nur noch die **Hälfte ihrer Lebenspunkte**, **zieht die Vorhut ab**: Ihre Gegner laufen vom Bergfried weg und verschwinden. Weitere Gegner dieser Vorhut kommen in dieser Nacht nicht mehr.
+- Die Morgenbilanz sagt es: „⚔ Vorhut über Schneefeld: … · zog bei halber Burg ab“.
+- Grund: Auf Frostmark fiel eine Burg mit vollen Lebenspunkten noch in Nacht 3, wenn an der neuen Straße nichts stand. Jetzt kostet eine offene Straße viele Lebenspunkte, aber nicht die Partie. Eine bekannte Straße ohne Mauer bleibt gefährlich.
+
 ## v0.79.0 · 2026-12-09 · Jede Straße schickt zuerst die Vorhut
 
 - Greift der Feind über eine Straße **zum ersten Mal** an (ab Nacht 2), kommt nur die **Vorhut**: etwa 70 % der Gegner und nie ein Endgegner. Ab dem nächsten Angriff über diese Straße kommt die volle Stärke.

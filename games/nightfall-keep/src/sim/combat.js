@@ -3,7 +3,7 @@ import { CONFIG } from '../config.js';
 import { random } from '../engine/rng.js';
 import { attackEntrance, compassOf, pointOnPath } from './map.js';
 import { buildingDef, isRoadBarrier } from './rules.js';
-import { noteDamage, recordNightReport } from './night-report.js';
+import { noteDamage, raidHit, recordNightReport } from './night-report.js';
 import { synergyBonus } from './synergies.js';
 import { morning } from './day.js';
 import { castleArrowDamage, councilManaCap, councilManaRate, hasDecree, trapCooldownFactor } from './council.js';
@@ -119,6 +119,23 @@ function healAlly(state, healer, support, dt) {
   }
 }
 
+/** QA 09.12.: once its raid share is taken, a vanguard runs away from the keep and is gone (no kill, no loot).
+ * Returns 0 (no flight), 1 (running away) or 2 (gone from the field). */
+function flee(state, e, def, dt) {
+  if (e.flee == null) {
+    if (!state.nightReport.retreated?.includes(e.pathId)) return 0;
+    e.flee = CONFIG.nights.vanguardFlee;
+    e.target = null; e.way = null;
+  }
+  const dist = Math.hypot(e.x, e.y) || 1;
+  e.ux = e.x / dist; e.uy = e.y / dist;
+  e.x += e.ux * def.speed * dt; e.y += e.uy * def.speed * dt;
+  e.flee -= dt;
+  if (e.flee > 0) return 1;
+  state.enemies.splice(state.enemies.indexOf(e), 1);
+  return 2;
+}
+
 function stepEnemies(state, dt) {
   for (let i = 0; i < state.enemies.length; i++) {
     const e = state.enemies[i];
@@ -130,6 +147,8 @@ function stepEnemies(state, dt) {
     const slowed = Math.min(dt, e.slowTime ?? 0);
     if (slowed) e.slowTime = Math.max(0, e.slowTime - dt);
     const def = CONFIG.enemies[e.type];
+    const fled = flee(state, e, def, dt);
+    if (fled) { if (fled === 2) i--; continue; }
     const path = state.paths[e.pathId];
     if (def.support) healAlly(state, e, def.support, dt);
     if (e.hit > 0) e.hit -= dt;
@@ -141,8 +160,9 @@ function stepEnemies(state, dt) {
       if (e.cd <= 0) {
         e.cd = def.interval;
         if (e.target.kind === 'castle') {
-          noteDamage(state, e.pathId, Math.min(state.castle.hp, def.damage));
-          state.castle.hp -= def.damage;
+          const damage = raidHit(state, e.pathId, def.damage);
+          noteDamage(state, e.pathId, Math.min(state.castle.hp, damage));
+          state.castle.hp -= damage;
           state.castle.hit = CONFIG.fx.hitFlash;
           if (state.castle.hp <= 0) {
             state.castle.hp = 0;
@@ -420,7 +440,8 @@ export function stepNight(state, dt) {
   }
   const w = state.wave;
   while (w.next < w.queue.length && w.queue[w.next].t <= state.nightTime && state.enemies.length < LIM.enemies) {
-    spawnEnemy(state, w.queue[w.next]);
+    // A vanguard that fled sends nobody else tonight.
+    if (!state.nightReport.retreated?.includes(w.queue[w.next].pathId)) spawnEnemy(state, w.queue[w.next]);
     w.next += 1;
   }
   stepEnemies(state, dt);

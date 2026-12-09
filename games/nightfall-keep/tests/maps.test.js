@@ -126,8 +126,9 @@ test('walls, gates and traps snap onto any road inside the village', () => {
 
 test('bot test per map: passive falls in the first half, a walled village that keeps building holds to the end', () => {
   for (const [map, bot, passiveBy] of [['short', siegeBot, 4], ['graupass', siegeBot, 3], ['citadel', citadelBot, 7],
-    ['ford', siegeBot, 2], ['moor', siegeBot, 2], ['frost', siegeBot, 2], ['heath', siegeBot, 2],
-    ['cliff', siegeBot, 2], ['deepwood', siegeBot, 2], ['summit', siegeBot, 3]]) {
+    // QA 09.12.: a vanguard never takes the keep from full HP, so a passive village now lasts until the first full attack.
+    ['ford', siegeBot, 2], ['moor', siegeBot, 3], ['frost', siegeBot, 2], ['heath', siegeBot, 3],
+    ['cliff', siegeBot, 3], ['deepwood', siegeBot, 3], ['summit', siegeBot, 4]]) {
     for (const difficulty of ['easy', 'normal']) for (const seed of [1, 3, 7]) {
       const idle = playGame(createState(seed, difficulty, map), passiveBot);
       assert.equal(idle.phase, 'lost', `passive ${map} ${difficulty} ${seed}`);
@@ -146,6 +147,16 @@ test('NK-097: on Frostmark a new road no longer ends a good village in night 3 (
     playGame(state, siegeBot);
     assert.equal(state.phase, 'won', `seed ${seed} fell in night ${state.night}`);
   }
+});
+
+test('QA 09.12.: Frostmark seed 11 – a village that rests on day 3 loses a lot of HP to the vanguard, but survives night 3', () => {
+  const state = createState(11, 'normal', 'frost');
+  playGame(state, villageBot, 2);
+  assert.ok(state.wave.attacks.some(a => state.firstAttack[a.pathId] === 3), 'night 3 brings a vanguard');
+  let low = state.castle.hp;
+  runNight(state, (s) => { low = Math.min(low, s.castle.hp); });
+  assert.equal(state.phase, 'day', `fell: ${JSON.stringify(state.result)}`);
+  assert.ok(low < state.castle.maxHp * 0.75 && low > 0, `keep low point ${low}`);
 });
 
 test('NK-088 ring bot: on Frostmark a few ring walls stop most walk-arounds (more than half), and the village holds', () => {
