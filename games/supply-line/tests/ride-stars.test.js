@@ -30,7 +30,7 @@ test('one next map: end window, Feldzug and menu all lead to the newest front', 
 });
 
 test('ui: opening the Feldzug is no level choice; nodes, cards and the net use shownMarks', () => {
-  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/campaignwindow.js', import.meta.url), 'utf8'); // the campaign window lives in campaignwindow.js
   assert.match(ui, /function setDiff\(id, chosen = true\) \{\n\s+diff = id;\n\s+if \(chosen\) handlers\.onDifficulty\(id\);/);
   assert.match(ui, /setDiff\(diff, false\);\n\s+select\(pick\);/);
   assert.equal((ui.match(/shownMarks\((n\.m|m|x)\.marks, (id|diff)\)/g) ?? []).length, 3);

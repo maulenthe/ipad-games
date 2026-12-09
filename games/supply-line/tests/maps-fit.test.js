@@ -18,7 +18,7 @@ test('the difficulty text for the campaign is one short line (no Endlos sentence
 });
 
 test('ui: difficulty text and the warning share one line, the picked map as a row with a plan picture', () => {
-  const ui = read('src/ui.js');
+  const ui = read('src/ui.js') + read('src/campaignwindow.js');
   assert.match(ui, /el\('div', \{ class: 'diff-line' \}, diffText,/);
   assert.match(ui, /diffText\.textContent = l\.campaignBlurb \?\? l\.blurb;/);
   const css = read('style.css');

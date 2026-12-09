@@ -64,7 +64,7 @@ test('a sign stands beside the middle of its line, not on the rails', () => {
 });
 
 test('ui: tap on a sign takes the delivery and restarts its train, tap again = none; the loco carries the kit icon', () => {
-  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/campaignwindow.js', import.meta.url), 'utf8'); // the campaign window lives in campaignwindow.js
   assert.match(ui, /supply = supplyNow\(\) === from \? null : from;/);
   assert.match(ui, /t0 = typeof performance/);
   assert.match(ui, /class: `net-supply\$\{g\.chosen \? ' chosen' : ''\}`/);

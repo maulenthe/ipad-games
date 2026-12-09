@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.273.1 (SL-Lead, 09.12.) – Code-Umbau Scheibe 2c:** Kampagnen-Fenster in `src/campaignwindow.js` (Quelltext-Tests lesen `ui.js` + `campaignwindow.js`). Nächste Scheibe: Zeichnen aus `render.js` in `*view.js`.
 > **Stand v0.273.0 (SL-Lead, 09.12.) – Häuser sichtbar (QA-Spaß R2):** `homeProgress(history, startLives, total)` → `{ n, next, every }` (heldfx.js), main.js gibt `home` (+ `fresh`) an `showWaveReport`; ui.js `homeChip()`, `.rp-home`. Schild: `createWindows()` gibt `[{ x, y, a }]` zurück, render.js stellt sie als Label (prio 3, `alpha`) in `labelQ`. Werte `CONFIG.anim.held.home.sign/signFade`. Bilder: `node tests/shot-held.mjs <präfix> de 5` (W6, 2.0 s zeigt den Chip).
 > **Stand v0.272.0 (SL-Lead, 09.12.) – Frostsee spät:** `campaign.lateHp` 2,5; Bot-Tests der Karte spielen mit `grow: true` (Helfer `tests/grow.js`, baut kein Sternen-Limit ein). Nordlager bleibt 1,0 (Befund in FEEDBACK: Stern ≤ 6 Depots und `grow` vertragen sich nicht).
 > **Stand v0.271.0 (SL-Lead, 09.12.) – Meilensteine in den Hintergrund:** `ui.setMilestoneChip(label|null)` (`.mile-chip` unter `#hud-goal`), `handlers.onMilestone` öffnet `openMilestone()`; kein Auto-Öffnen mehr. Text `CONFIG.milestones.chip`. Bilder: `shot-milestone.mjs`, `shot-master.mjs`, `shot-shift.mjs` tippen zuerst den Knopf.

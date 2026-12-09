@@ -13,8 +13,7 @@ test('three stars, three short chips in star order', () => {
 
 test('the head says once what a star brings – no „+1 TP“ on the cards', () => {
   assert.match(starHead(15), /^3 Sterne je Karte: Sieg · mindestens 15 ♥ · Herausforderung\.$/);
-  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
-  const camp = ui.slice(ui.indexOf('function openCampaign('), ui.indexOf('function chainRow('));
+  const camp = readFileSync(new URL('../src/campaignwindow.js', import.meta.url), 'utf8');
   assert.ok(!camp.includes('+1 TP'));
   assert.ok(!camp.includes('markStars'), 'no second star row (☆☆☆)');
   assert.match(camp, /cardStars\(k, m\.lives\[id\], m\.challenge\)/);
@@ -29,8 +28,7 @@ test('a card shows its star count and only its own challenge', () => {
   assert.equal(c.stars[1].title, 'Mindestens 15 Leben', 'the lives goal stays as the title of its star');
   const none = cardStars(undefined, 12, null);
   assert.deepEqual([none.challenge, none.got, none.max], [null, 0, 2]);
-  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
-  const camp = ui.slice(ui.indexOf('function openCampaign('), ui.indexOf('function chainRow('));
+  const camp = readFileSync(new URL('../src/campaignwindow.js', import.meta.url), 'utf8');
   assert.ok(!camp.includes('starRows('), 'no chip „Sieg“ or „15 ♥“ on the cards');
 });
 

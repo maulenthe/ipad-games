@@ -141,7 +141,7 @@ test('ART H2.2: no two names overlap and no name leaves the net (1180 × 820 and
 });
 
 test('ui: the campaign is a net of ring buttons; the small chapter pictures are in the repo', () => {
-  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/campaignwindow.js', import.meta.url), 'utf8'); // the campaign window lives in campaignwindow.js
   assert.match(ui, /el\('button', \{ class: 'net-node', 'data-map': m\.id/);
   assert.match(ui, /panelClass\('maps', 'camp-full'\)/, 'H2.1: a full screen');
   assert.doesNotMatch(ui, /nn-name/, 'H2.2: names on the canvas');

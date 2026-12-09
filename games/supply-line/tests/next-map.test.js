@@ -28,7 +28,7 @@ test('every campaign map names its new idea in one short line', () => {
 });
 
 test('the victory end screen has a main button „Weiter: <Karte> ›“ with preview in one line', () => {
-  const ui = (readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/endwindow.js', import.meta.url), 'utf8'));
+  const ui = (readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/endwindow.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/campaignwindow.js', import.meta.url), 'utf8'));
   assert.match(ui, /pic, el\('b', \{\}, t\('Weiter: \{name\} ›', \{ name: n\.name \}\)\)\);/); // Clean-Pass 2026-12-03
   assert.match(ui, /drawMapPlan\(pic, n\.id/); // QA 2026-12-01: the same plan as in the campaign
   assert.match(ui, /next: \(\) => nextButton\(opts\.next, host\)/); // Fehler 03.12.: buttons from endButtonIds
@@ -40,7 +40,7 @@ test('the victory end screen has a main button „Weiter: <Karte> ›“ with pr
 
 test('Sieg-Fahrt (CEO-Ja 07.12.): „Weiter“ always opens the Feldzug with the next map, its level and the won map', () => {
   assert.equal(CONFIG.campaign.victoryRide, undefined, 'no switch any more');
-  const ui = (readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/endwindow.js', import.meta.url), 'utf8'));
+  const ui = (readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/endwindow.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/campaignwindow.js', import.meta.url), 'utf8'));
   assert.match(ui, /\n\s+host\.openCampaign\(.*\{ pick: n\.id, diff: n\.difficulty, ride: true, from: n\.from \}\);\n\s+\};/);
   assert.doesNotMatch(ui, /n\.start\(\)/, 'no branch that starts the map directly');
   assert.match(ui, /t\('Neue Front: \{name\}'/);

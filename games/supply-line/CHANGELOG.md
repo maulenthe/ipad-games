@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.273.1 – 2026-12-09 · Aufgeräumt: das Kampagnen-Fenster
+- Nichts Neues zum Sehen: Das Kampagnen-Fenster (Feldzug-Karte) hat jetzt eine eigene Datei. Es sieht aus und funktioniert wie vorher.
+
 ## v0.273.0 – 2026-12-09 · Du siehst, wer eingezogen ist
 - **Neu bewohnt:** Hältst du 3 Wellen ohne Verlust, zieht eine Familie in ein Haus nahe dem HQ. Jetzt steht dann 3 Sekunden das Schild „Neu bewohnt“ über dem Haus, und die Meldung nach der Welle sagt „⌂ neu bewohnt“.
 - **Der Weg zum nächsten Haus:** Nach jeder gehaltenen Welle zeigt die Meldung, wie viele Häuser bewohnt sind und wann das nächste kommt, z. B. „⌂ 2 · nächstes in 1 Welle“. Die Regel steht im aufgeklappten Bericht.

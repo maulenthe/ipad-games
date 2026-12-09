@@ -51,6 +51,6 @@ test('the points line stands under the map text, the record grey and small', () 
   const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
   assert.match(css, /\.maps \.map-card \.rec \{ grid-column: 2 \/ 4; grid-row: 3;/);
   assert.match(css, /\.maps \.map-card \.rec-best \{ font-size: var\(--fs-label\); color: var\(--muted\); \}/);
-  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/campaignwindow.js', import.meta.url), 'utf8'); // the campaign window lives in campaignwindow.js
   assert.match(ui, /class: 'rec-best' \}, t\('Rekord: \{n\} Punkte \(\{rec\}\)'/);
 });
