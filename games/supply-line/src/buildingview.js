@@ -341,8 +341,9 @@ function drawShape(ctx, type, x, y, s, b, time, aim) {
     const glow = b && b.working ? 0.75 + Math.round(Math.sin(time * 3) * HALL_GLOW_STEPS) / HALL_GLOW_STEPS * 0.25 : 0.35;
     const chains = chainsOf(b ? chainMap : null, type);
     const pad = s * STAMP_OVER;
-    stamp(ctx, `h|${type}|${chains.join('')}|${lit ? 1 : 0}|${glow}|${s}`, x - pad, y - pad, s + 2 * pad, s + 2 * pad,
-      (g) => drawHall(g, x, y, s, chains, lit, THEME.edgeLight.color, hallFeature(type, glow)));
+    const way = b?.branch != null ? { branch: b.branch, tier: (b.level ?? 1) - 1 } : null; // Probe „Werk mit Weiche“ (S4)
+    stamp(ctx, `h|${type}|${chains.join('')}|${lit ? 1 : 0}|${glow}|${s}|${way ? `${way.branch}${way.tier}` : ''}`, x - pad, y - pad, s + 2 * pad, s + 2 * pad,
+      (g) => drawHall(g, x, y, s, chains, lit, THEME.edgeLight.color, hallFeature(type, glow), way));
     return;
   }
   switch (type) {

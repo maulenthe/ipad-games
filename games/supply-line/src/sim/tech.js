@@ -179,7 +179,39 @@ export function recipeTime(state, b) {
   const t = (d.recipe ?? d.lab).time * (CONFIG.maps[state.mapId]?.slowRecipe?.[b.type] ?? 1); // Frostsee: Frost
   const tools = d.recipe ? talentMul(state, 'speed') : 1; // research (Fließband, Akkord): factories, not the lab
   const extraction = d.terrain ? modMul(state, 'extraction') : 1;
-  return (hasTech(state, 'doubleShift') ? t / TECH.effects.doubleShiftSpeed : t) / tools / extraction;
+  return (hasTech(state, 'doubleShift') ? t / TECH.effects.doubleShiftSpeed : t) / tools / extraction / (factoryTier(b)?.speed ?? 1);
+}
+
+/**
+ * Probe „Werk mit Weiche“: true if factory b can take a way on this map (CONFIG.factoryBranches) – a processing
+ * factory only (a recipe with inputs; extractors and the lab stay plain).
+ */
+export function factoryBranching(state, b) {
+  if (b.branch != null) return true;
+  const r = def(b.type).recipe;
+  const maps = CONFIG.factoryBranches;
+  return !!r && Object.keys(r.in).length > 0 && (maps === 'all' || (Array.isArray(maps) && maps.includes(state?.mapId)));
+}
+
+/** The tier factory b stands on ({ speed } (Tempo) or { free } (Sparwerk)), or null at the base stage. */
+export function factoryTier(b) {
+  return b.branch == null || !def(b.type).recipe ? null : CONFIG.factoryWays[b.branch].tiers[(b.level ?? 1) - 2] ?? null;
+}
+
+/** Next stage of factory b on its way (or on `branch` before the choice): { level, branch, cost, speed | free } or null. */
+export function nextFactoryStage(b, branch = 0) {
+  const way = b.branch ?? branch;
+  const tier = CONFIG.factoryWays[way]?.tiers[(b.level ?? 1) - 1];
+  return tier ? { level: (b.level ?? 1) + 1, branch: way, ...tier } : null;
+}
+
+/** { ok } or { ok: false, reason } – whether factory b can take its next stage now (incl. gold). */
+export function checkFactoryUpgrade(state, b, branch = 0) {
+  if (!factoryBranching(state, b)) return { ok: false, reason: t('Auf dieser Karte nicht ausbaubar'), rule: 'max' };
+  const next = nextFactoryStage(b, branch);
+  if (!next) return { ok: false, reason: t('Höchste Stufe erreicht'), rule: 'max' };
+  if (state.gold < next.cost) return { ok: false, reason: t('Nicht genug Gold ({n} benötigt)', { n: next.cost }) };
+  return { ok: true };
 }
 
 /** Input capacity of building b for good g, including "Notreserve" for towers. */

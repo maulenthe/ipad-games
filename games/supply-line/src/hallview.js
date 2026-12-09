@@ -79,16 +79,23 @@ export const HALL_SPOTS = {
  * Draws a hall with its roof teeth in the chain colours (letters, see chainsOf), lit = the factory works (else the
  * colour sinks to idleA), edge = A2 edge light colour or null, feature(ctx, fx, fy, r) draws the front symbol.
  */
-export function drawHall(ctx, x, y, s, chains, lit, edge, feature) {
-  const bx = x + s * (1 - H.w) / 2;
-  const bw = s * H.w;
+export function drawHall(ctx, x, y, s, chains, lit, edge, feature, way = null) {
+  // Probe „Werk mit Weiche“ (ART S4): Tempo grows wider (more roof teeth), Sparwerk higher (chimney with copper bands).
+  const W = THEME.role.factoryWay;
+  const wide = way?.branch === 0 ? way.tier : 0;
+  const high = way?.branch === 1 ? way.tier : 0;
+  const hw = H.w + W.wider * wide;
+  const bx = x + s * (1 - hw) / 2;
+  const bw = s * hw;
   const top = y + s * (1 - H.h);
-  const tw = bw / 3;
+  const n = 3 + wide;
+  const tw = bw / n;
   const th = s * H.tooth;
   const a0 = ctx.globalAlpha;
   // roof teeth: slope rising to the right, steep side right (the glass faces), dark backing first
-  const teeth = toothChains(chains);
-  for (let i = 0; i < 3; i++) {
+  const three = toothChains(chains);
+  const teeth = Array.from({ length: n }, (_, i) => three[Math.min(2, Math.floor((i * 3) / n))]);
+  for (let i = 0; i < n; i++) {
     const x0 = bx + tw * i;
     ctx.beginPath();
     ctx.moveTo(x0, top);
@@ -120,10 +127,16 @@ export function drawHall(ctx, x, y, s, chains, lit, edge, feature) {
     ctx.strokeStyle = edge; ctx.lineWidth = 1; ctx.stroke();
   }
   // chimney at the right corner (top at the roof ridge, so the hall stays ≤ 0.76 high)
+  const ch = s * (H.chimneyH + W.higher * high);
+  const cy = top - th - s * W.higher * high;
   ctx.fillStyle = THEME.steelDark;
-  ctx.fillRect(bx + bw - s * H.chimneyW, top - th, s * H.chimneyW, s * H.chimneyH);
+  ctx.fillRect(bx + bw - s * H.chimneyW, cy, s * H.chimneyW, ch);
   ctx.strokeStyle = THEME.outline; ctx.lineWidth = 1;
-  ctx.strokeRect(bx + bw - s * H.chimneyW, top - th, s * H.chimneyW, s * H.chimneyH);
+  ctx.strokeRect(bx + bw - s * H.chimneyW, cy, s * H.chimneyW, ch);
+  for (let k = 0; k < high; k++) { // one copper band per Sparwerk stage
+    ctx.fillStyle = THEME.copper;
+    ctx.fillRect(bx + bw - s * H.chimneyW, cy + s * W.band * (1 + 2 * k), s * H.chimneyW, Math.max(1, s * W.band));
+  }
   // the feature on the front
   feature(ctx, x + s * HALL_SPOTS.light[0], y + s * HALL_SPOTS.light[1], s * H.feature / 2);
 }

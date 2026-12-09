@@ -176,7 +176,7 @@ function dispatch(action) {
 let challengeToast = null; // shown after the action's own toast
 // Ernte 07.12. (CEO: „Die Vorschau nimmt die Entscheidung ab“): the player builds, the forecast answers with a pop.
 const NO_JUMP = new Set(['startWave', 'hold', 'noop', 'endless', 'supply']);
-const GAIN = new Set(['build', 'upgradeTower', 'upgradeDepot', 'research']); // QA 07.12.: actions that only add (jumpNoise)
+const GAIN = new Set(['build', 'upgradeTower', 'upgradeDepot', 'upgradeFactory', 'research']); // QA 07.12.: actions that only add (jumpNoise)
 let jumpAt = null; // { of: state, spot: { x, y } | null } of the last action that may change the forecast
 let jumpPop = null; // the pop of forecastjump.js ({ text, sub, level, x, y, at }) or null
 /** QA 07.12. (Frostsee W8): the tower a build or upgrade touched – its pop says when it stays empty (emptyJump). */
@@ -196,7 +196,7 @@ function jumpSpotOf(action, result) {
   return action.type === 'upgradeTower' ? { x: c.x, y: c.y, stage: true } : c;
 }
 const WAVE_RUN = { show: t('Vordersten zeigen ›'), coming: t('Sie kommen gleich') };
-const SAVE_NOW = new Set(['build', 'demolish', 'startWave', 'upgradeTower', 'upgradeDepot', 'research', 'milestone']);
+const SAVE_NOW = new Set(['build', 'demolish', 'startWave', 'upgradeTower', 'upgradeDepot', 'upgradeFactory', 'research', 'milestone']);
 
 /** Puts the camera on the start view of the current map. */
 function resetCamera() {
@@ -733,6 +733,11 @@ const ui = createUI(document.getElementById('ui'), {
   onUpgrade(id, branch = 0) {
     // QA-Spaß 09.12. (Weiche 7/10): the tower spots a land stage of a way opens stay marked after the purchase
     const b = state.buildings.find((x) => x.id === id);
+    if (b && def(b.type).recipe) { // Probe „Werk mit Weiche“: Tempo or Sparwerk
+      const f = dispatch({ type: 'upgradeFactory', id, branch });
+      if (f.ok) ui.showToast(t('Auf Stufe {n} ausgebaut', { n: ROMAN[f.level] }));
+      return;
+    }
     const way = b && (b.branch != null || depotBranching(state, b)) ? b.branch ?? branch : null;
     const gain = way == null ? null : stageGain(state, b, way);
     const r = dispatch({ type: 'upgradeDepot', id, branch, spots: gain?.spots });

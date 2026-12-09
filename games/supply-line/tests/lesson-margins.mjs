@@ -17,7 +17,7 @@ import { applyAction } from '../src/sim/actions.js';
 import { BRIDGE_P, SINGLE_P, CORNER_P } from './bots-polar.js';
 import { SPLIT_F, LINK_V } from './bots-vor.js';
 import { EAST_N, LINK_N, CORNER_N } from './bots-nord.js';
-import { MAIN_A } from './bots-ausg.js';
+import { MAIN_A, worksFrom } from './bots-ausg.js';
 import { ACID_S, BOWS_S } from './bots-salz.js';
 import { FOOT_P, KEHREN_P } from './bots-berg.js';
 
@@ -47,7 +47,7 @@ export const ROWS = [
   ['frostsee', 'flak', FLAK_F, c('frostsee')], ['frostsee', 'bows', CROSS_F, c('frostsee')],
   ['eisgang', 'bridge', BRIDGE_E, c('eisgang')], ['eisgang', 'noflak', bare(BRIDGE_E), c('eisgang')], ['eisgang', 'ice', ICE_E, c('eisgang')], ['eisgang', 'corner', CORNER_E, c('eisgang')],
   ['gletscher', 'ice', ICE_G, c('gletscher')], ['gletscher', 'valley', VALLEY_G, c('gletscher')],
-  ['ausgeschoepft', 'main', MAIN_A, c('ausgeschoepft', { retire: true, cap: { sawmill: 4 }, spend: 'surplus' })],
+  ['ausgeschoepft', 'main', MAIN_A, c('ausgeschoepft', { retire: true, cap: { sawmill: 4 }, spend: 'surplus', each: worksFrom(12) })], ['ausgeschoepft', 'noway', MAIN_A, c('ausgeschoepft', { retire: true, cap: { sawmill: 4 }, spend: 'surplus' })],
   ['nordlager', 'east', EAST_N, c('nordlager', { retire: true })], ['nordlager', 'link', LINK_N, c('nordlager', { retire: true })], ['nordlager', 'noflak', bare(EAST_N), c('nordlager', { retire: true })], ['nordlager', 'corner', CORNER_N, c('nordlager', { retire: true })],
   ['polarnacht', 'bridge', BRIDGE_P, c('polarnacht')], ['polarnacht', 'single', SINGLE_P, c('polarnacht')], ['polarnacht', 'lanes', CORNER_P, c('polarnacht')],
 ];

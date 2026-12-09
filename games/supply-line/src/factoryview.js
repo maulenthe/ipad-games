@@ -38,3 +38,71 @@ export function factoryView(f) {
   const detail = t('{recipe} je {s} s', { recipe: `${ins.length ? `${part(f.recipe.in)} → ` : ''}${part(f.recipe.out)}`, s: DEC.format(f.time) });
   return { ins, outs, rate, detail };
 }
+
+const ROMAN = ['I', 'II', 'III'];
+
+/**
+ * Probe „Werk mit Weiche“: the upgrade card of a processing factory in the shape of depotView (ui.js depotParts).
+ * w: {
+ *   recipe, time (s per cycle now, with all bonuses), level (1 = base), branch (null before the choice), gold,
+ *   made: null | measured output per minute of the first output good, status (the factory's status),
+ * }
+ * Returns { load: null, store: null, nodes, next, ways, pathName, doneText }: before the choice both ways (Tempo,
+ * Sparwerk) side by side; each card shows the output and the raw goods per minute before → after (full pace), and a
+ * line what the way brings here: a factory that waits for input gains from Sparwerk, one that runs full from Tempo.
+ */
+export function factoryWayView(w) {
+  const W = CONFIG.factoryWays;
+  const P = CONFIG.panel.factory;
+  const name = (g) => CONFIG.goods[g]?.name ?? g;
+  const out = Object.keys(w.recipe.out)[0];
+  const ins = Object.keys(w.recipe.in);
+  const cur = w.branch == null || w.level < 2 ? {} : W[w.branch].tiers[w.level - 2];
+  const base = w.time * (cur.speed ?? 1); // the cycle without Tempo
+  const paid = (tier) => (tier.free ? (tier.free - 1) / tier.free : 1); // share of cycles that take input
+  const pace = (tier) => {
+    const time = base / (tier.speed ?? 1);
+    return { out: (w.recipe.out[out] * 60) / time, in: ins.map((g) => (w.recipe.in[g] * 60 * paid(tier)) / time) };
+  };
+  const now = pace(cur);
+  const round = (v) => Math.round(v * 10) / 10;
+  const card = (way, tier) => {
+    const next = pace(tier);
+    const gold = (v) => t('{n} Gold', { n: DEC.format(v) });
+    return {
+      name: t('Stufe {n}', { n: ROMAN[w.level] }),
+      price: w.gold < tier.cost ? t('fehlen {n} Gold', { n: DEC.format(tier.cost - w.gold) }) : gold(tier.cost),
+      ok: w.gold >= tier.cost,
+      effect: null,
+      rows: [
+        { key: out, label: name(out), from: round(now.out), to: round(next.out), unit: P.perMin },
+        // more raw goods per minute is a price, not a gain (worse: drawn as a warning)
+        ...ins.map((g, i) => ({ key: g, label: name(g), from: round(now.in[i]), to: round(next.in[i]), unit: P.perMin, worse: next.in[i] > now.in[i] + 1e-9 })),
+      ],
+    };
+  };
+  // What a way brings here: measured output against the full pace. Below `full` the factory waits for input.
+  const gain = (way, tier) => {
+    if (w.made === null) return { kind: 'none', text: P.measuring };
+    const next = pace(tier);
+    const full = w.made >= now.out * P.full;
+    const n = (v) => DEC.format(Math.max(0, Math.round(v)));
+    if (!full && w.status === 'outputFull') return { kind: 'none', text: P.outFull };
+    if (tier.speed) {
+      return full ? { kind: 'rate', text: t('Hier: bis +{n} {good}/min, braucht +{m} {raw}/min', { n: n(next.out - now.out), good: name(out), m: n(next.in[0] - now.in[0]), raw: name(ins[0]) }) }
+        : { kind: 'none', text: t('Hier: kaum mehr – das Werk wartet auf {raw}', { raw: name(ins[0]) }) };
+    }
+    return full ? { kind: 'none', text: t('Hier: spart {m} {raw}/min, gleich viel {good}', { m: n(now.in[0] - next.in[0]), raw: name(ins[0]), good: name(out) }) }
+      : { kind: 'rate', text: t('Hier: +{n} {good}/min aus demselben {raw}', { n: n(Math.min(next.out, (w.made * paid(cur)) / paid(tier)) - w.made), good: name(out), raw: name(ins[0]) }) };
+  };
+  const stages = 1 + W[w.branch ?? 0].tiers.length;
+  const tier = W[w.branch ?? 0].tiers[w.level - 1];
+  const nodes = Array.from({ length: stages }, (_, k) => ({ state: k < w.level ? 'done' : k === w.level ? 'next' : 'later', tech: false }));
+  const ways = w.branch == null ? W.map((way) => ({ name: way.name, icon: way.icon, desc: way.desc, gain: gain(way, way.tiers[0]), next: card(way, way.tiers[0]) })) : null;
+  const next = w.branch != null && tier ? card(W[w.branch], tier) : null;
+  return {
+    load: null, store: null, nodes, ways, next,
+    pathName: w.branch == null ? P.pathName : `${W[w.branch].icon} ${W[w.branch].name}`,
+    doneText: next || ways ? '' : t('{good} {n}/min', { good: name(out), n: DEC.format(round(now.out)) }),
+  };
+}

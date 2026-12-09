@@ -4,6 +4,7 @@ import { CONFIG } from '../src/config.js';
 import { playBot } from './helpers.js';
 import { ROWS } from './lesson-margins.mjs';
 
+if (process.env.LATE_HP) for (const m of ['bergpass', 'salzkueste', 'ausgeschoepft', 'vorposten', 'hafenfestung']) CONFIG.maps[m].campaign.hpRamp[2] = +process.env.LATE_HP;
 const only = (process.argv[2] ?? 'bergpass,salzkueste,ausgeschoepft,vorposten,hafenfestung').split(',');
 const grow = process.argv[3] === '1';
 for (const [map, label, orders, opts] of ROWS) {

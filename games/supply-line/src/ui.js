@@ -1158,7 +1158,7 @@ export function createUI(root, handlers) {
     const rowsOf = (next) => next.rows.map((r) => el('div', { class: 'dmain up' },
       el('span', { class: 'dlabel' }, ...(hasIcon(r.key) ? [goodIcon(r.key, 16)] : []), r.label),
       // a value that stays (Arsenal: radius) shows once, without arrow and green
-      el('span', { class: 'dval' }, ...(r.from === r.to ? [el('b', { class: 'same' }, DEC.format(r.to))] : [el('s', {}, DEC.format(r.from)), ' → ', el('b', {}, DEC.format(r.to))]), el('small', {}, ` ${r.unit}`))));
+      el('span', { class: 'dval' }, ...(r.from === r.to ? [el('b', { class: 'same' }, DEC.format(r.to))] : [el('s', {}, DEC.format(r.from)), ' → ', el('b', r.worse ? { class: 'worse' } : {}, DEC.format(r.to))]), el('small', {}, ` ${r.unit}`))));
     let card;
     if (v.ways) {
       // Probe „Depot mit Weiche“: two ways side by side like the two paths of a tower; the choice holds for good.

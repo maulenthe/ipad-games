@@ -109,8 +109,13 @@ export const EN = {
         storeTip: 'Fills in quiet time. Feeds the towers at this depot first.',
         armsLabel: 'Heavy towers', armsUnit: '% damage',
       },
-      factory: { details: { closed: 'Details: recipe and cycle ▾', open: 'Close details ▴' }, recipeLabel: 'Recipe' },
+      factory: { details: { closed: 'Details: recipe and cycle ▾', open: 'Close details ▴' }, recipeLabel: 'Recipe',
+        pathName: 'Works', measuring: 'Measuring …', outFull: 'Here: hardly more – the output is full' },
     },
+    factoryWays: [
+      { name: 'Speed', desc: 'Faster. Needs more raw goods.' },
+      { name: 'Saver', desc: 'Same pace. Needs fewer raw goods.' },
+    ],
     buildings: {
       hq: { name: 'Headquarters', outpost: { name: 'Outpost', plate: 'O' }, branches: [
         { name: 'Control post', desc: 'Wider and faster. More land without a depot.' },
@@ -1312,6 +1317,13 @@ export const EN = {
     'Rohstofffeld ({terrain}). Baue hier nur das passende Rohstoffgebäude.': 'Resource tile ({terrain}). Build only the matching extractor here.',
     'Außerhalb des Netzes. Baue zuerst ein Depot in der Nähe.': 'Outside the network. Build a depot nearby first.',
     'Höchste Stufe auf dieser Karte': 'Top level on this map',
+    'Hier: bis +{n} {good}/min, braucht +{m} {raw}/min': 'Here: up to +{n} {good}/min, needs +{m} {raw}/min',
+    'Hier: kaum mehr – das Werk wartet auf {raw}': 'Here: hardly more – the works waits for {raw}',
+    'Hier: spart {m} {raw}/min, gleich viel {good}': 'Here: saves {m} {raw}/min, same {good}',
+    'Hier: +{n} {good}/min aus demselben {raw}': 'Here: +{n} {good}/min from the same {raw}',
+    '{good} {n}/min': '{good} {n}/min',
+    'Nur für Fabriken': 'Factories only',
+    'Auf dieser Karte nicht ausbaubar': 'Cannot be upgraded on this map',
     'Wasser': 'water',
     'Brücke': 'bridge',
     'Erzader': 'ore vein',

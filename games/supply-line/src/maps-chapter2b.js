@@ -63,7 +63,10 @@ export const CHAPTER_2B = {
       // Third star: at most 4 sawmills at any time – tear down a worked-out sawmill before you build the next.
       challenge: { kind: 'maxBuilt', type: 'sawmill', n: 4, plural: 'Sägewerke' },
       // Karten länger und tiefer (09.12., tests/late-c2.mjs): jammers with beetles (mortars), swarm masses, flyers.
-      lateHp: 0.7, late: [null, [['jammer', 4, 2, 4], ['beetle', 5, 1.4, 8]], null, [['swarm', 30, 0.12, 6]],
+      // Probe „Werk mit Weiche“ (09.12., tests/factory-way.test.js): lateHp 0.7 → 0.85. The main bot that keeps wandering
+      // and never upgrades a factory bleeds in the late waves (18 → 3 ♥); with Sparwerk on its works from wave 12 it
+      // holds 17 ♥, with Tempo the fields run dry sooner and it loses W18.
+      lateHp: 0.85, late: [null, [['jammer', 4, 2, 4], ['beetle', 5, 1.4, 8]], null, [['swarm', 30, 0.12, 6]],
         [['flyer', 10, 0.4, 6], ['jammer', 3, 2, 4]], null, [['beetle', 8, 1, 6], ['jammer', 5, 1.8, 4]]],
       learn: [
         {
@@ -80,6 +83,14 @@ export const CHAPTER_2B = {
           text: 'Der Störsender läuft den Pfad entlang und macht ein Funkloch. Im violetten Kreis um ihn (3 Felder) stehen deine Träger still.',
           tipHead: 'So geht’s:',
           tip: 'Vor der Welle zeigt die Karte die Wege im Funkloch violett. Führe sie abseits vom Pfad, oder fülle die Magazine vorher: Ein voller Turm hält das Funkloch aus.',
+        },
+        {
+          // Probe „Werk mit Weiche“ (Paket E Scheibe 3): only on this map (CONFIG.factoryBranches).
+          id: 'factoryWay', opens: [], when: { after: 6 }, locked: 'Kommt nach Welle 6.',
+          title: 'Probe: Werk mit Weiche', icon: 'boltshop',
+          text: 'Werkstätten und Hütten haben hier zwei Ausbauwege. Tempo: Das Werk arbeitet schneller und braucht mehr Rohstoff. Sparwerk: Jeder 3. Durchlauf (Stufe III: jeder 2.) braucht keinen Rohstoff.',
+          tipHead: 'So geht’s:',
+          tip: 'Tippe auf ein Werk. Die Zeile „Hier“ sagt, was jeder Weg an diesem Werk bringt. Wartet das Werk auf Holz, hilft Sparwerk. Läuft es voll, hilft Tempo.',
         },
       ],
     },
@@ -298,6 +309,10 @@ export const CHAPTER_2B_EN = {
         locked: 'Comes after wave 9.', title: 'New: Jammer',
         text: 'The jammer walks along the path and makes a radio hole. Inside the violet circle around it (3 tiles) your carriers stand still.',
         tipHead: 'How to:', tip: 'Before the wave the map shows the ways in the radio hole in violet. Run them away from the path, or fill the magazines first: a full tower outlasts the radio hole.',
+      }, {
+        locked: 'Comes after wave 6.', title: 'Trial: Works with two ways',
+        text: 'Workshops and smelters have two upgrade ways here. Speed: the works runs faster and needs more raw goods. Saver: every 3rd run (stage III: every 2nd) needs no raw goods.',
+        tipHead: 'How to:', tip: 'Tap a works. The line “Here” says what each way brings at this works. If it waits for wood, Saver helps. If it runs full, Speed helps.',
       }],
     },
   },

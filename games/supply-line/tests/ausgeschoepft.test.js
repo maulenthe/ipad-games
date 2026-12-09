@@ -14,7 +14,7 @@ import { statusMark } from '../src/marks.js';
 import { missingLink, linkAdvice } from '../src/sim/supply.js';
 import { migrate } from '../src/sim/migrate.js';
 import { DT, run, playBot } from './helpers.js';
-import { PASSIVE_A, MAIN_A, STAY_A } from './bots-ausg.js';
+import { PASSIVE_A, MAIN_A, STAY_A, worksFrom } from './bots-ausg.js';
 
 const ID = 'ausgeschoepft';
 const camp = () => {
@@ -141,7 +141,8 @@ test('Ausgeschöpft: passive loses, staying put loses, wandering wins on normal 
   t.diagnostic(`Passiv: Welle ${passive.wave} · Bleiben: Welle ${stay.wave}`);
   let main = null;
   for (const difficulty of ['normal', 'easy']) {
-    const r = playBot(MAIN_A, { ...opts, difficulty });
+    // Probe „Werk mit Weiche“ (09.12.): the main bot puts its works on Sparwerk from wave 12 (factory-way.test.js)
+    const r = playBot(MAIN_A, { ...opts, difficulty, each: worksFrom(12) });
     assert.equal(r.phase, 'won', `${difficulty}: wave ${r.wave}, lives ${r.lives}`);
     const min = r.time / 60;
     assert.ok(min >= 24 && min <= 46, `${difficulty}: ${min.toFixed(1)} min`);

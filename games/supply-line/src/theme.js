@@ -520,6 +520,9 @@ THEME.role = {
   // (steep side right, teeth in the chain colour), chimney 0.10 × 0.22 at the right corner, feature Ø ≤ 0.34 on the front.
   hall: { body: '#2f353b', w: 0.84, h: 0.64, tooth: 0.12, chimneyW: 0.10, chimneyH: 0.22, feature: 0.34,
     chainA: 0.85, idleA: 0.45, roof: '#252a2f' },
+  // Probe „Werk mit Weiche“ (ART S4, tiles per stage): Tempo makes the hall wider (one more roof tooth each), Sparwerk
+  // raises the chimney and gives it a copper band.
+  factoryWay: { wider: 0.08, higher: 0.15, band: 0.035 },
   // I1 Rohstoff: a flat plate 0.80 × 0.80 (radius 0.08), the field pattern stays visible at the edge; chain band
   // 0.06 high at its lower edge.
   raw: { plate: 0.80, radius: 0.08, lift: 8, band: 0.06, bandA: 0.70, rim: '#1a1f1c', shadowOff: 0.04 },

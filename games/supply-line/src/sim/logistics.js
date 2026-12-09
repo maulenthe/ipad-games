@@ -2,7 +2,7 @@
 import { CONFIG } from '../config.js';
 import { jammerSpots, jamSpeed, noteJammed } from './jammer.js';
 import { getNetwork, def, centerOf, depotStats, linkKey } from './network.js';
-import { recipeTime, capOf, hqCap } from './tech.js';
+import { recipeTime, capOf, hqCap, factoryTier } from './tech.js';
 import { kindOf } from './buildings.js';
 import { recordMade } from './stats.js';
 import { talentMul } from './talents.js';
@@ -90,8 +90,11 @@ export function stepProduction(state, dt) {
     if (!r) continue;
     if (!net.online(b)) { b.status = 'offline'; continue; }
     if (!b.working) {
+      // Probe „Werk mit Weiche“, Sparwerk: every `free`-th cycle takes no input (b.spare counts the paid cycles).
+      const every = factoryTier(b)?.free;
+      const free = !!every && (b.spare ?? 0) >= every - 1;
       let hasInput = true;
-      for (const g in r.in) if ((b.input[g] ?? 0) < r.in[g]) hasInput = false;
+      if (!free) for (const g in r.in) if ((b.input[g] ?? 0) < r.in[g]) hasInput = false;
       let outAmount = 0;
       for (const g in r.out) outAmount += r.out[g];
       const room = outAmount === 0 || outTotal(b) + outAmount <= def(b.type).outCap;
@@ -101,7 +104,8 @@ export function stepProduction(state, dt) {
         continue;
       }
       if (hasInput && room) {
-        for (const g in r.in) { b.input[g] -= r.in[g]; count(b.used, g, r.in[g]); }
+        if (every) b.spare = free ? 0 : (b.spare ?? 0) + 1;
+        if (!free) for (const g in r.in) { b.input[g] -= r.in[g]; count(b.used, g, r.in[g]); }
         b.working = true;
         b.progress = 0;
       } else {

@@ -8,7 +8,7 @@ import { t, low, LOCALE } from './i18n.js';
 import { def, netRadius, depotStats, getNetwork } from './sim/network.js';
 import { wayGain, storeFillText } from './netplan.js';
 import { storeTrialStart, storeTrialStep, storeTrialResult } from './sim/storetrial.js';
-import { depotBranching, nextDepotStage, techAllowed, hasTech, hqCap, capOf, recipeTime, ammoUse } from './sim/tech.js';
+import { depotBranching, nextDepotStage, techAllowed, hasTech, hqCap, capOf, recipeTime, ammoUse, factoryBranching } from './sim/tech.js';
 import { waveCount, planHasNetFoes } from './sim/waves.js';
 import { depotView } from './depotview.js';
 import { kindOf } from './sim/buildings.js';
@@ -30,7 +30,7 @@ import { armorWord } from './sim/breach.js';
 import { reserveInfo, reserveText } from './sim/reserves.js';
 import { ammoComing } from './marks.js';
 import { coneEffect } from './sim/corrosion.js';
-import { factoryView } from './factoryview.js';
+import { factoryView, factoryWayView } from './factoryview.js';
 import { steerOf } from './sim/steer.js';
 import { gapText, gapFor, gapCostsStar } from './netgap.js';
 import { abandonOffer, refundFor } from './sim/actions.js';
@@ -105,6 +105,7 @@ export function createInfoModel(host) {
    * network change. view = the map overlay while both ways stand open: new land green, Zeughaus towers in a gold ring.
    */
   const wayCache = { key: '', ways: null, view: null, trial: null };
+  const madeCache = { key: '', made: null, status: '' }; // Probe „Werk mit Weiche“ (factoryWayView)
   function wayGains(b) {
     const key = `${b.id}|${b.level ?? 1}|${state.netRev}|${state.buildings.length}|${state.phase}`;
     if (wayCache.key !== key) {
@@ -369,6 +370,14 @@ export function createInfoModel(host) {
         const first = r && Object.keys(r.out)[0];
         if (r) factory = factoryView({ recipe: r, time: recipeTime(state, b), input: b.input, inCap: d.inCap, output: b.output, outCap: d.outCap,
           made: flow.perMinute(state, b, 'made', first), waiting: b.status === 'noInput' });
+        // Probe „Werk mit Weiche“ (Ausgeschöpft): Tempo or Sparwerk as an upgrade card like the depot ways.
+        if (r && factoryBranching(state, b)) {
+          // the measured pace is kept per factory, stage, wave and phase: a live number would rebuild the card (taps get lost)
+          const key = `${b.id}|${b.level ?? 1}|${state.wave}|${state.phase}`;
+          if (madeCache.key !== key || madeCache.made === null) Object.assign(madeCache, { key, made: flow.perMinute(state, b, 'made', first), status: b.status });
+          upgrade = factoryWayView({ recipe: r, time: recipeTime(state, b), level: b.level ?? 1, branch: b.branch ?? null, gold: state.gold,
+            made: madeCache.made, status: madeCache.status });
+        }
         // Probe Werk-Vorrang (Frostsee): the frost slows this factory; the ★ toggle says who takes the shared goods first.
         const slow = CONFIG.maps[state.mapId]?.slowRecipe?.[b.type];
         if (slow) lines.push([t('Frost'), t('braucht {n}-mal so lange', { n: fmtNum(slow) }), null, 'warn']);

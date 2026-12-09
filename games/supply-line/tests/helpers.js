@@ -5,7 +5,7 @@ import { applyAction } from '../src/sim/actions.js';
 import { waveCount, waveGroups } from '../src/sim/waves.js';
 import { buildingAt } from '../src/sim/buildings.js';
 import { checkTowerUpgrade, nextTier, upgradeValue, tiersOf } from '../src/sim/towers.js';
-import { checkDepotUpgrade, nextDepotStage, techAllowed, techCost } from '../src/sim/tech.js';
+import { checkDepotUpgrade, nextDepotStage, techAllowed, techCost, checkFactoryUpgrade } from '../src/sim/tech.js';
 import { learnBlock } from '../src/sim/learn.js';
 import { modMul } from '../src/sim/modifiers.js';
 import { buildCost } from '../src/sim/talents.js';
@@ -95,6 +95,16 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
         if (!check.ok && noLab && (check.rule === 'max' || check.rule === 'tech')) { next++; continue; }
         if (!check.ok) break;
         applyAction(s, { type: 'upgradeDepot', id: b.id, branch }); // [.., branch]: Depot mit Weiche
+        next++;
+        continue;
+      }
+      if (building === 'upgradeFactory') {
+        // ['upgradeFactory', col, row, branch]: Probe „Werk mit Weiche“ – waits for gold; a missing factory is skipped.
+        const b = buildingAt(s, col, row);
+        const check = b ? checkFactoryUpgrade(s, b, orders[next][3] ?? 0) : { ok: false, rule: 'max' };
+        if (!check.ok && check.rule === 'max') { next++; continue; }
+        if (!check.ok) break;
+        applyAction(s, { type: 'upgradeFactory', id: b.id, branch: orders[next][3] ?? 0 });
         next++;
         continue;
       }

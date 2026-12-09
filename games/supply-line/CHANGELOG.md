@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.291.0 – 2026-12-09 · Probe „Werk mit Weiche“ im Tagebau (Ausgeschöpft)
+- **Neu, nur auf Ausgeschöpft (Probe):** Werkstätten und Hütten haben zwei Ausbauwege. Beim ersten Ausbau wählst du einen Weg für dieses Werk, er gilt bis zum Abriss.
+  - **» Tempo:** Das Werk arbeitet 1,5-mal (Stufe III: 2-mal) so schnell. Es braucht dann auch mehr Holz oder Erz.
+  - **◆ Sparwerk:** Jeder 3. Durchlauf (Stufe III: jeder 2.) braucht keinen Rohstoff. Das Werk bleibt gleich schnell, aber aus demselben Holz werden mehr Bolzen.
+  - Je Stufe 70 und 160 Gold.
+- **Die Karte rechnet für dich:** Tippe auf ein Werk. Beide Wege stehen nebeneinander mit Vorher → Nachher, z. B. „Bolzen 90 → 135 /min · Holz 30 → 45 /min“. Die Zeile „Hier“ sagt, was der Weg an diesem Werk bringt: „Hier: +18 Bolzen/min aus demselben Holz“ oder „Hier: kaum mehr – das Werk wartet auf Holz“.
+- **Du siehst den Weg am Werk:** Tempo macht die Halle breiter (mehr Dachzähne), Sparwerk macht den Schornstein höher (mit Kupferring je Stufe).
+- **Die Wahl:** Wartet ein Werk auf Rohstoff, hilft Sparwerk. Läuft es voll und der Rohstoff reicht, hilft Tempo. Im Tagebau versiegen die Felder: Mit Tempo sind sie schneller leer.
+- **Die späten Wellen auf Ausgeschöpft sind härter.** Wer nur weiterwandert, verliert dort viele Leben. Mit Sparwerk an den Werkstätten hält das Netz bis zum Ende.
+- Eine Lernkarte nach Welle 6 erklärt die zwei Wege.
+
 ## v0.290.0 – 2026-12-09 · Probe „Sperrfeuer“ am Eisgang: Flak und Armbrust gehören zusammen
 - **Neu, nur am Eisgang (Probe):** Flieger weichen Bolzen aus. Jeder zweite Bolzen fliegt an ihnen vorbei und kostet trotzdem Munition. Trifft die Flak einen Flieger, trudelt er 3 Sekunden lang. Dann trifft jeder Bolzen.
 - **Du siehst es:** Ein ausgewichener Bolzen fliegt am Flieger vorbei. Ein trudelnder Flieger kippt hin und her und zieht Rauch hinter sich her.

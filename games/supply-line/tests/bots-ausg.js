@@ -59,3 +59,15 @@ export const MAIN_A = [...OPENING, ...RATE, ...WANDER, ...CHAIN_B.slice(0, 3), .
 
 // Never moves: the same defence and chain B, but every sawmill stays next to the HQ (wood runs dry in wave 5).
 export const STAY_A = MAIN_A.filter(([type, col]) => type !== 'sawmill' || (col >= 8 && col <= 14));
+
+// Probe „Werk mit Weiche“ (09.12.): a player who reads the works once the first fields run dry – from wave `from` on
+// every factory takes the next stage of `way` (1 Sparwerk, 0 Tempo) as soon as the gold is there.
+// Use as playBot({ each: worksFrom(12) }).
+import { applyAction } from '../src/sim/actions.js';
+import { checkFactoryUpgrade, factoryBranching } from '../src/sim/tech.js';
+export const worksFrom = (from, way = 1) => (s) => {
+  if (s.wave < from) return;
+  for (const b of s.buildings) {
+    if (factoryBranching(s, b) && checkFactoryUpgrade(s, b, way).ok) applyAction(s, { type: 'upgradeFactory', id: b.id, branch: way });
+  }
+};

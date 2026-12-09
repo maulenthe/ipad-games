@@ -12,7 +12,7 @@ import { longer } from './latewaves.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.290.0',
+  version: '0.291.0',
 };
 
 export const CONFIG = {
@@ -1119,7 +1119,10 @@ export const CONFIG = {
       armsLabel: 'Schwere Türme', armsUnit: '% Schaden', // Probe „HQ mit Weiche“: the Zeughaus bonus
     },
     // Clean-Pass 2026-12-03 (Art): factory panel – recipe as one picture row, amounts and time behind „Details“.
-    factory: { details: { closed: 'Details: Rezept und Takt ▾', open: 'Details schließen ▴' }, recipeLabel: 'Rezept' },
+    // Probe „Werk mit Weiche“: pathName heads the upgrade card; full = measured output share from which the factory
+    // counts as running full (Tempo pays), below it waits for input (Sparwerk pays).
+    factory: { details: { closed: 'Details: Rezept und Takt ▾', open: 'Details schließen ▴' }, recipeLabel: 'Rezept',
+      pathName: 'Werk', perMin: '/min', full: 0.85, measuring: 'Wird gemessen …', outFull: 'Hier: kaum mehr – der Ausgang ist voll' },
   },
   // UX U6 (03.12.): one toast at a time on one place – under the goal bar (or the boss bar), `below` px gap.
   // queue: max = info messages that wait at most (the oldest goes), rest = an info toast with at least this many
@@ -1493,6 +1496,17 @@ export const CONFIG = {
   depotBranches: ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel', 'bergpass', 'ausgeschoepft', 'vorposten', 'eisgang', 'gletscher', 'frostsee', 'hafenfestung'],
   // Probe „HQ mit Weiche“ (Paket E Scheibe 2, 09.12.): maps where the HQ upgrade is a choice (buildings.hq.branches).
   hqBranches: ['rostfluss'],
+  // Probe „Werk mit Weiche“ (Paket E Scheibe 3, SL 1.1 Punkt 4, 09.12.): maps where a processing factory (a recipe with
+  // inputs) can be upgraded, one way for good. Tempo = faster (more output, needs more raw goods); Sparwerk = every
+  // `free`-th cycle takes no input (same pace, less raw goods per piece). Which pays depends on the bottleneck: a
+  // factory that waits for input gains from Sparwerk, one that runs all the time from Tempo, unless its fields
+  // run dry. Probe on Ausgeschöpft (map 8, its fields run dry, the network wanders); Nordlager measured first and not
+  // taken: its finale breaks with full towers (no free tower spot), not for lack of supply (tests/factory-way-try.mjs).
+  factoryBranches: ['ausgeschoepft'],
+  factoryWays: [
+    { name: 'Tempo', icon: '»', desc: 'Schneller. Braucht mehr Rohstoff.', tiers: [{ speed: 1.5, cost: 70 }, { speed: 2, cost: 160 }] },
+    { name: 'Sparwerk', icon: '◆', desc: 'Gleich schnell. Braucht weniger Rohstoff.', tiers: [{ free: 3, cost: 70 }, { free: 2, cost: 160 }] },
+  ],
   // QA-Spaß 09.12. (Weiche 7/10: „nach der Wahl suche ich die neuen Turmplätze selbst“): the tower spots a land stage of
   // a way opened stay marked, with the chip „N neue Turmplätze ›“, until a building stands there – at most this many waves.
   landSpotWaves: 3,

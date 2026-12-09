@@ -5,7 +5,7 @@ import { t } from '../i18n.js';
 import { checkPlacement, makeBuilding, buildingAt, prioAllowed } from './buildings.js';
 import { def, getNetwork, linkKey } from './network.js';
 import { startWave, continueEndless } from './waves.js';
-import { research, checkDepotUpgrade, nextDepotStage } from './tech.js';
+import { research, checkDepotUpgrade, nextDepotStage, checkFactoryUpgrade, nextFactoryStage } from './tech.js';
 import { upgradeTower } from './towers.js';
 import { isOver } from './state.js';
 import { recordSpend } from './stats.js';
@@ -113,6 +113,21 @@ function runAction(state, action) {
       if (Array.isArray(action.spots) && action.spots.length) {
         state.landKept = { spots: action.spots.slice(0, CONFIG.landSpotMax).map(([c, r]) => [c | 0, r | 0]), wave: state.wave };
       }
+      return { ok: true, level: b.level };
+    }
+    case 'upgradeFactory': { // Probe „Werk mit Weiche“: 0 Tempo, 1 Sparwerk – the first stage picks the way for good
+      const b = state.buildings.find((x) => x.id === action.id);
+      if (!b || !def(b.type).recipe) return { ok: false, reason: t('Nur für Fabriken') };
+      const branch = action.branch ?? 0;
+      if (branch !== 0 && branch !== 1) return { ok: false, reason: t('Unbekannter Pfad') };
+      const check = checkFactoryUpgrade(state, b, branch);
+      if (!check.ok) return check;
+      const next = nextFactoryStage(b, branch);
+      state.gold -= next.cost;
+      recordSpend(state, b.type, next.cost);
+      b.invested = (b.invested ?? 0) + next.cost;
+      b.level = next.level;
+      b.branch = next.branch;
       return { ok: true, level: b.level };
     }
     case 'upgradeTower': {
