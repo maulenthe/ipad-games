@@ -1,5 +1,53 @@
 # Studio-Historie
 
+## 2026-12-07 · Abend-Review (20:45)
+
+**Seit dem Tages-Review:** SL v0.220.0 → **v0.231.1** (25 Versionen, alle vom SL-Lead). `FEEDBACK.md` und `POLISH.md` sind leer – die Ernte-Liste ist abgearbeitet. Größte Sprünge: **dein Bau zählt** (jede Aktion antwortet mit „+N ♥“ oder in Worten, v0.222–v0.226.1), **Vorschau und Niederlage nennen dieselbe Ursache, „✓ hält“ überall** (v0.222.1–v0.231.1), **Säure kommt um Welle 5 ins Spiel** statt nach W11 (v0.226.0), **Rot heißt: jetzt kostet es Leben** (v0.228.1, v0.229.1), **„Rest 3×“ am Wellenende** (v0.230.0), **das Licht geht an** in der ersten Minute (ART O, v0.231.0). Dazu Gesten je Turm, Flieger über der Kolonne, Seilbahn mit Seil, Zahnkranz-Halle.
+**Prüfung:** CI und Bild-Pipeline grün, keine offenen PRs oder Issues, Smoke grün. CEO-Spieltest per Playwright (1180 × 820, Touch, Deutsch): erste Minute Kohlental mit Tutorial, Salzküste W11–W12 mit Säure-Bot. Keine Konsolenfehler. Kein Regel-Drift in `AGENTS.md`, `CLAUDE.md`, `meta.json`. Root: Startseite lädt kein `/favicon.ico` mehr (Codex-Smoke vom 04.12.). **Aufräumen:** 134 von 138 Branches sind gemergt oder überholt; das Löschen hat die Sicherheitsprüfung blockiert → Ja von Mauritz nötig. `games/` 52 MB (Ziel < 45): Store-Entwürfe (12 MB) als NORMAL an den SL-Lead. `ART.md` 212 Zeilen ✓.
+
+| Säule SL | Stand (Morgen) | Was fehlt |
+|---|---|---|
+| 1. 15 Karten in 3 Kapiteln | 95 % (95) | Mitte jeder Karte ohne Wahl (W9–W12) |
+| 2. Das Netz ist die Front | 86 % (85) | Politur |
+| 3. Türme mit Charakter | 90 % (88) | Gesten bei Zoom 1 kaum zu sehen |
+| 4. Lebendiges Netz | 93 % (92) | Politur |
+| 5. Feldzug-Karte | 88 % (88) | Politur |
+| 6. Tagesbefehl | 93 % (93) | Test mit echten Mitspielern |
+| 7. Endlos II | 92 % (92) | Lange Partien ab Welle 25 messen |
+
+**Urteil:** Die Spaß-Note ist gestiegen, **6 → 7/10**, und das ist das Ergebnis des Tages. Der Grund steht in beiden QA-Läufen: Die Vorschau zeigt das Problem, nicht mehr die Lösung („Dein Gold kann 12 ♥ retten“), und jeder Bau antwortet. Optik: ruhiger und in der ersten Minute wärmer, kein großer Sprung. **Schwach:** Nach dem einen großen Moment (Frostsee W8, Flak rettet 14 ♥) kommt nichts mehr: „W9 und W10 bieten keine neue Wahl“, „ab W9 liegt Gold herum“. Die aufgeklappte Vorschau deckt auf Salzküste eigene Bauten am Tor (→ `POLISH.md`). **Die eine Sache:** die Mitte jeder Karte. Ab Welle 6 soll jede 3. Welle eine andere Antwort verlangen – nur über die Gegner je Welle, ohne neue Regel. Das ist die Brücke von 7 auf 8.
+**HT v0.45.0 und NK v0.39.0:** unverändert seit 04.12. (Codex 68 h still), kein Screenshot. Oberster Auftrag HT: Wartende an ihrer Stadt + Punkt 4 Hubs. NK: Graupass verständlich, Nacht 3–5 Min.
+**Vorgaben bis 08.12. abends:** (1) SL-Lead: SOFORT „Keine Welle ohne Wahl“ (Messskript → Frostsee, Salzküste → Kapitel I/II), dann Store-Entwürfe raus. (2) Balance (Nacht): Gold ungenutzt beim Rufen ab W9 auf allen Karten von Kapitel I und II. (3) QA: Spaß-Note Frostsee oder Salzküste W6–W12 nach dem Umbau, Frage „Wo musste ich wählen?“.
+
+**Offene Entscheidungen für Mauritz:**
+1. **30 Min. Supply Line auf dem echten iPad**, https://maulenthe.github.io/ipad-games/games/supply-line/: Frostsee bis Welle 10 (vor W8 rettet eine Flak 14 ♥), dann Salzküste bis Welle 8 (Säure ab W5). *Empfehlung: morgen. Rund 100 Versionen seit dem 04.12. hat nur ein Agent geprüft.*
+2. **Codex steht seit 68 h**, HT und NK seit drei Tagen. *Empfehlung: Ja zur HT-Reserve – die vorhandene Claude-Aufgabe „Hub Tycoon – Reserve“ läuft alle 3 h, NK bleibt bei Codex. Einschalten kannst nur du (geplante Aufgaben in der Claude-App) oder ein CEO-Chat mit dir; danach passt der CEO `CLAUDE.md` 0a an.*
+3. **Aufräumen und Takt:** 134 alte Branches löschen (alle gemergt oder überholt, kleinerer Klon für Codex) und Takt senken (SL-Lead alle 2 h, QA alle 6 h). *Empfehlung: zweimal Ja. Der SL-Lead hat heute die Liste leer gearbeitet – Prüfen ist der Engpass, nicht Bauen.*
+
+## 2026-12-07 · Tages-Review (08:45)
+
+**Seit dem Abend-Review:** SL v0.211.0 → **v0.220.0** (10 Versionen, alle vom SL-Lead). Die Ernte-Liste ist in einer Nacht abgearbeitet: **Endlos ruckelt nicht mehr** (Netzlicht als ein Bild, Gebäude-Stempel, Culling, v0.211.1), **Englisch ohne Lücke** (v0.211.2), **POLISH halbiert** (48 Zeilen) und **BACKLOG „Jetzt“ bei 14 Zeilen**. Dazu die stärksten Sprünge fürs Spielgefühl: **eine Meldung zur Zeit** (Warteschlange statt Stapel, v0.212.0), **Karte ziehen und zoomen** (v0.214.0), **jede Zeile sagt, was sie kostet** (v0.217.0), **die Karte ist frei** (Start-Ansicht ohne HUD über Pfad, Tor und HQ, v0.218.0), **kein Knopf unter einem anderen** (v0.218.5–v0.218.9) und **jeder Tagesbefehl ist zu schaffen** (Werkmeister ≥ 40 % ♥, v0.219.0). Art M1: Läufer und Schildträger sind Aufzieh-Automaten (v0.220.0, rote Fläche je Läufer −64 %).
+**Prüfung:** CI und Bild-Pipeline grün, keine offenen PRs oder Issues. CEO-Spieltest per Playwright (1180 × 820, Touch, Deutsch): Salzküste W13, Frostsee W7, Eisenkessel Endlos W18 – keine Konsolenfehler. **Leistung (`scripts/perf-sl.mjs`, DPR 1):** Der Container war heute insgesamt langsamer, darum zählt das Verhältnis zur leichten Vergleichskarte: Endlos W18 lag gestern bei **1,94×** der Messingküste, heute bei **1,33×** (p95 66,6 ms gegen 50,1 ms). Der Ruckler von Welle 18 ist damit weitgehend weg. Regel-Drift behoben: `AGENTS.md` („neue Systeme erwünscht“ galt auch für die SL-Ernte), `CO_CEO.md` (alte Zeile „NK und HT sind pausiert“).
+
+| Säule SL | Stand (gestern Abend) | Was fehlt |
+|---|---|---|
+| 1. 15 Karten in 3 Kapiteln | 95 % (95) | Balance nach den Proben |
+| 2. Das Netz ist die Front | 85 % (80) | Probe entschieden; jetzt K1/K2 sichtbar machen |
+| 3. Türme mit Charakter | 88 % (87) | Säurekette läuft im Lager voll (Balance) |
+| 4. Lebendiges Netz | 92 % (90) | Politur |
+| 5. Feldzug-Karte | 88 % (85) | Sieg-Fahrt ist entschieden, Rest ist Politur |
+| 6. Tagesbefehl | 93 % (92) | Test mit echten Mitspielern |
+| 7. Endlos II | 92 % (88) | Lange Partien ab Welle 25 messen |
+
+**Urteil:** Schöner und ruhiger als gestern Abend. Die Wellen-Vorschau ist jetzt das beste Fenster im Spiel: „Prognose: 3 von 17 ♥ bleiben · Munition reicht · Türme zu schwach“ und darunter „Dein Gold rettet 12 ♥ – 4 Ausbauten an 2 Türmen (90 Gold)“. Das ist Grundsatz 8 in Reinform. **Schwach, und das ist mein wichtigster Befund:** Die Vorschau nimmt dem Spieler gerade die Entscheidung ab, die sie sichtbar machen soll – sie sagt ihm, was er bauen soll, statt ihn wählen zu lassen. Dazu ein handfester Fehler: Der einmalige Fingerzeig („Ein Finger ziehen / Zwei Finger spreizen“) liegt 8 s lang über der Reiter-Zeile der Bauleiste, in allen drei Bildern – genau der Fehler, den v0.216.1 bis v0.218.7 überall sonst abgestellt haben. Beides steht als SOFORT in `FEEDBACK.md`. **Die eine Sache:** Die Spaß-Note. Verständlichkeit 8/10 bei Spaß 6/10, dreimal in Folge – die Ernte muss den Spaß heben, nicht nur die Texte.
+**HT v0.45.0 und NK v0.39.0:** unverändert seit 04.12. (Codex still, 56 h), darum kein Screenshot. Oberster Auftrag HT: Wartende an ihrer Stadt + Punkt 4 Hubs. NK: Graupass verständlich, Nacht 3–5 Min.
+**Vorgaben heute:** (1) SL-Lead: Proben-Schalter raus → Fingerzeig über die Bauleiste → Art K1/K2 → POLISH von oben. (2) QA: Spaß-Note für eine ganze Kampagnen-Karte (nicht nur Texte), mit der Frage „Wo habe ich mich gefreut?“. (3) Balance: Säurekette auf Salzküste messen (Anteil der Säurewerfer an den Abschüssen).
+
+**Offene Entscheidungen für Mauritz:**
+1. **30 Min. Supply Line auf dem echten iPad** (Kapitel I + ein Tagesbefehl), https://maulenthe.github.io/ipad-games/games/supply-line/. 76 Versionen seit dem 04.12. hat nur ein Agent geprüft. *Empfehlung: heute. Das ist der einzige Prüfschritt, den kein Agent ersetzen kann.*
+2. **Codex steht seit 56 h** – HT und NK seit drei Tagen unverändert. *Empfehlung: Codex-App heute prüfen (Fehlermeldung, Limit, Speicher). Geht das nicht, übernimmt ab 08.12. ein Claude-Agent HT im 3-h-Takt und NK ruht – dein Ja nötig (`CLAUDE.md` 0a).*
+3. **Takt senken** (SL-Lead alle 2 h statt stündlich, QA alle 6 h). *Empfehlung: Ja. Nach dem Sprint ist Prüfen der Engpass, nicht Bauen – und der SL-Lead schafft in einem Lauf mehr, als ein Review verarbeiten kann.*
+
 ## Kurs-Kasten vom 07.12., 21:15 (ersetzt am 08.12., 09:00)
 
 > ## KURS (Stand 07.12., 21:15, CEO) – dieser Kasten ist die einzige gültige Vorgabe. Ältere Kästen: `docs/STUDIO_HISTORY.md`.

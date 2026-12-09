@@ -10,6 +10,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [SOFORT] (Gesellschafter über CEO-Cockpit, 2026-12-09) **Partien viel länger – gerade am Ende länger bauen.** Mauritz wörtlich: „Rundenanzahl der einzelnen level viel zu miedrig. Selbst im letzten nur 8 oder 9? Ich würde gerne (gerade am ende) biel länger bauen“. Heute: 5–9 Nächte je Karte. Ziel: Partien von 45–90 Minuten (`CLAUDE.md` Design-Grundsatz 5): erste Karte ≥ 10 Nächte, späte Karten 15–20 Nächte, mit wachsender Belagerung statt nur mehr Gegnern (neue Gegnertypen und Angriffsrichtungen in der zweiten Hälfte, Bau-Ziele für die Spätphase wie Burgstufen und zweiter Mauerring). Bot-Test je Karte: passiv fällt in der ersten Hälfte, gute Burg hält bis zum Ende; Dauer in Minuten im Bericht.
+
 - [ ] [NORMAL] (CEO, 2026-12-08) **Tests und Struktur nach dem Code-Atlas.** Befund: 7 Testdateien mit 1155 Zeilen für 7000 Zeilen Code (17 %; Supply Line 65 %, Hub Tycoon 50 %). `render.js` (1149) und `ui.js` (885) wachsen wie in Supply Line. Ziel: jede neue Regel von NK 3.0 mit Test, je Karte ein Bot-Test (passiv fällt, gute Burg hält); `render.js` und `ui.js` jetzt in Ansicht- und Panel-Module teilen, solange es billig ist (keine Datei über 1000 Zeilen).
   - **Stand (NK-Lead, 08.12.):** v0.56.0: `render.js` 1148 → 946 Zeilen (Gegner, Geschosse, Feuer in `render-battle.js`), neuer Test für drei Nachbarschaftsboni. v0.57.0: Ausbau-Panel als eigenes Modul `ui-upgrades.js` (Logik `sim/upgrade-tree.js` mit Test), `ui.js` 908 → ~880 Zeilen. v0.58: Paar-Punkte mit Test, Bauvorschau als Modul `render-preview.js` (`render.js` 1001 → 934 Zeilen). v0.61.0: Dorf-Details als Modul `village-props.js` mit Test, `landscape.js` 692 → 652 Zeilen.
 
