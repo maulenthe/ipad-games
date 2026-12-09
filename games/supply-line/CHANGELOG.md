@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.275.0 – 2026-12-09 · Die Weiche zeigt, was sie hier bringt (Rostfluss)
+- Im Fenster des HQ (und eines Depots) sagt jeder Weg jetzt, was er **auf dieser Karte** bringt: Die Leitstelle nennt ihr neues Land („Neues Land: +18 Felder · 10 Turmplätze · 4 Wald“), das Zeughaus die Türme, die härter treffen („Trifft härter: 1 Turm (Mörser)“).
+- Solange beide Wege offen sind, leuchtet das neue Land auf der Karte grün, und die Türme des Zeughauses haben einen goldenen Ring. Ein Punkt vor jeder Zeile zeigt, welche Farbe zu welchem Weg gehört.
+- So vergleichst du „neues Land“ mit „+15 % Schaden“ und nicht „nichts“ mit „+15 %“.
+
 ## v0.274.3 – 2026-12-09 · Aufgeräumt: die Gebäude
 - Nichts Neues zum Sehen: Die Zeichnung der Gebäude und Türme (Sockel, Ausbaustufen, Hallen, Depots, HQ) hat jetzt eine eigene Datei. Sie sehen aus und bewegen sich wie vorher.
 

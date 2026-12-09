@@ -1165,6 +1165,8 @@ export function createUI(root, handlers) {
       });
       card = el('div', { class: 'paths depot-ways' }, ...v.ways.map((w, i) => el('div', { class: 'path depot' },
         el('div', { class: 'path-head' }, el('b', {}, `${w.icon} ${w.name}`)), el('p', { class: 'muted small' }, w.desc),
+        // QA-Spaß 09.12.: what this way brings here and now; the mark matches the map (new land green, Zeughaus gold ring)
+        el('p', { class: `way-gain ${w.gain?.kind ?? 'none'}` }, w.gain?.text ?? ''),
         refs.ways[i].btn, el('div', { class: 'deltas' }, ...rowsOf(w.next)))));
     } else if (v.next) {
       refs.cost = el('span', { class: 'cost' });
@@ -1279,7 +1281,7 @@ export function createUI(root, handlers) {
     // The lock text ("fehlen 12 Gold") changes with every kill: it is patched in place, not part of the structure.
     // Depot/HQ: load, price and „ok“ change all the time – they are patched in place like the lock text.
     const up = model.upgrade && { nodes: model.upgrade.nodes, next: model.upgrade.next && { name: model.upgrade.next.name, rows: model.upgrade.next.rows, effect: model.upgrade.next.effect },
-      done: model.upgrade.doneText, load: !!model.upgrade.load, head: model.upgrade.pathName, ways: model.upgrade.ways?.map((w) => [w.name, w.next.rows]), store: model.upgrade.store && [model.upgrade.store.note, model.upgrade.store.rows.length] };
+      done: model.upgrade.doneText, load: !!model.upgrade.load, head: model.upgrade.pathName, ways: model.upgrade.ways?.map((w) => [w.name, w.next.rows, w.gain?.text]), store: model.upgrade.store && [model.upgrade.store.note, model.upgrade.store.rows.length] };
     const struct = JSON.stringify([model.id, model.type, model.name, model.lines.map((l) => [l[0], l[2], l[3]]), model.refund, model.tower, up, model.paths, model.lab, model.hall, model.gap, model.steer,
       model.factory && [model.factory.ins.map((x) => x.good), model.factory.outs.map((x) => x.good)]],
       (k, v) => (k === 'lock' ? undefined : v));

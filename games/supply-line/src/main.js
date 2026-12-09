@@ -78,7 +78,7 @@ import { placementPreview, confirmPlace, buildTap, coversBuildable } from './pla
 import { feedCause } from './feedcause.js';
 import { radioHole, jamZone } from './sim/jammer.js';
 import { techDelta, ladderText } from './techdelta.js';
-import { depotSuggestions, suggestionText, supplyStep, stepTarget, depotSpotFor, breachStep, breachFire, breachGold, breachSlow } from './netplan.js';
+import { depotSuggestions, wayGain, suggestionText, supplyStep, stepTarget, depotSpotFor, breachStep, breachFire, breachGold, breachSlow } from './netplan.js';
 import { netGaps, gapFor, gapText, gapAlert, thawChoice, gapCostsStar } from './netgap.js';
 import { drawNetAims } from './netaimview.js';
 import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/service.js';
@@ -1167,6 +1167,26 @@ function anyResearchable() {
   return Object.keys(CONFIG.tech.nodes).some((id) => checkResearch(state, id).ok);
 }
 
+/**
+ * QA-Spaß 09.12. (Probe „HQ mit Weiche“): what each way of the selected depot/HQ brings (netplan.js wayGain), once per
+ * network change. view = the map overlay while both ways stand open: new land green, Zeughaus towers in a gold ring.
+ */
+const wayCache = { key: '', ways: null, view: null };
+function wayGains(b) {
+  const key = `${b.id}|${b.level ?? 1}|${state.netRev}|${state.buildings.length}`;
+  if (wayCache.key !== key) {
+    const ways = def(b.type).branches.map((_, i) => wayGain(state, b, i));
+    Object.assign(wayCache, { key, ways, view: { tiles: ways.flatMap((w) => w.tiles), online: ways.flatMap((w) => w.online), arms: ways.flatMap((w) => w.arms) } });
+  }
+  return wayCache.ways;
+}
+function wayView() {
+  const b = selectedId === null || tool ? null : state.buildings.find((x) => x.id === selectedId);
+  if (!b || b.branch != null || !depotBranching(state, b) || !nextDepotStage(b, state)) return null;
+  wayGains(b);
+  return wayCache.view;
+}
+
 /** Clean-Pass 2026-12-03 (Art): depot and HQ panel – load bar and one upgrade card like a tower path (depotview.js). */
 function depotModel(b, online) {
   const pct = (share) => Math.round((share ?? 0) * 100); // Probe „HQ mit Weiche“: Zeughaus bonus in percent
@@ -1196,7 +1216,7 @@ function depotModel(b, online) {
     next: offered ? stageModel(next) : null,
     // the way this depot took (its name heads the card) or, before the first upgrade, both ways side by side
     branch: b.branch != null ? ways[b.branch] : null,
-    ways: branching && b.branch == null && offered ? ways.map((w, i) => ({ name: w.name, icon: w.icon, desc: w.desc, next: stageModel(nextDepotStage(b, state, i)) })) : null,
+    ways: branching && b.branch == null && offered ? ways.map((w, i) => ({ name: w.name, icon: w.icon, desc: w.desc, gain: wayGains(b)[i], next: stageModel(nextDepotStage(b, state, i)) })) : null,
     gold: state.gold,
   });
   function stageModel(st) {
@@ -3349,7 +3369,7 @@ const loop = createLoop({
       const flag = flagPose(state.phase, sinceHeld, now - waveStartAt);
       flagPhase += Math.min(0.1, Math.max(0, now - flagLast)) * flag.flutter * (speed ? 1 : 0); // stands still in a pause
       flagLast = now;
-      renderer.draw(state, cam, { flag: flag.lift, flagPhase, arrows: arrowLoud(state.phase, sinceHeld, now - waveStartAt), homes: homesNow(now), valid: validGrid, showNet: netShown, selectedId, tool, ghost, plan: shownPlan()?.steps ?? null, suggest, supply, breach: breachView(), breachPlate: !ui.isModalOpen(), front: front.shown, cover: cover.shown, dry: dryMarkView(now), gaps: netGaps(state), gapStar: gapCostsStar(state), labelBox: gapLabelBox(), soon, signRoutes: entrySigned, avoid: labelAvoid, speed, time: state.time, now, layers: probeLayers });
+      renderer.draw(state, cam, { flag: flag.lift, flagPhase, arrows: arrowLoud(state.phase, sinceHeld, now - waveStartAt), homes: homesNow(now), valid: validGrid, showNet: netShown, selectedId, tool, ghost, plan: shownPlan()?.steps ?? null, suggest, supply, wayGain: wayView(), breach: breachView(), breachPlate: !ui.isModalOpen(), front: front.shown, cover: cover.shown, dry: dryMarkView(now), gaps: netGaps(state), gapStar: gapCostsStar(state), labelBox: gapLabelBox(), soon, signRoutes: entrySigned, avoid: labelAvoid, speed, time: state.time, now, layers: probeLayers });
     }
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },

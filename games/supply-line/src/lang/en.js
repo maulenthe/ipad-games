@@ -1387,5 +1387,11 @@ export const EN = {
     'Die Panzerung schluckte {p} % des Schadens deiner {towers}.': 'Armour took {p} % of the damage of your {towers}.',
     'Baue „{up}“ an deinen {towers} oder Türme mit schweren Treffern.': 'Build “{up}” on your {towers} or towers with heavy hits.',
     'Baue Türme mit schweren Treffern.': 'Build towers with heavy hits.',
+    // QA-Spaß 09.12. (Probe „HQ mit Weiche“): what each way brings here
+    'Noch kein Turm betroffen': 'No tower affected yet',
+    'Trifft härter: 1 Turm ({names})': 'Hits harder: 1 tower ({names})',
+    'Trifft härter: {n} Türme ({names})': 'Hits harder: {n} towers ({names})',
+    'Neues Land: {gain}': 'New land: {gain}',
+    'Kein neues Land in Reichweite': 'No new land in reach',
   },
 };

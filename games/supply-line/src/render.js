@@ -1192,6 +1192,24 @@ export function createRenderer(canvas) {
     });
   }
 
+  /**
+   * QA-Spaß 09.12. (Probe „HQ mit Weiche“): while both ways of the selected HQ/depot stand open, the land the wider way
+   * adds (green tiles, towers it brings online with a tick) and the towers the Zeughaus reaches (gold ring).
+   */
+  function drawWayGain(g, T) {
+    if (!g) return;
+    ctx.fillStyle = THEME.netNew;
+    for (const [c, r] of g.tiles) ctx.fillRect(c * T + 2, r * T + 2, T - 4, T - 4);
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = THEME.ok;
+    for (const o of g.online) {
+      ctx.beginPath(); ctx.arc(o.x * T, o.y * T, T * 0.5, 0, TAU); ctx.stroke();
+      badge(o.x * T + T * 0.38, o.y * T - T * 0.38, THEME.ok, 'tick');
+    }
+    ctx.strokeStyle = THEME.gold;
+    for (const a of g.arms) { ctx.beginPath(); ctx.arc(a.x * T, a.y * T, T * 0.56, 0, TAU); ctx.stroke(); }
+  }
+
   /** SL-023: supply route of the selected tower: moving dashes from the source over the depots, bottleneck in red. */
   function drawSupplyRoute(sr, T, now) {
     if (!sr || sr.pts.length < 4) return;
@@ -1761,7 +1779,7 @@ export function createRenderer(canvas) {
     ctx.lineCap = 'butt';
   }
 
-  /** view: { valid: Uint8Array|null, showNet: bool, selectedId, ghost (placement preview|null), suggest (SL-023), supply (SL-023), time (sim), now (real seconds) } */
+  /** view: { valid: Uint8Array|null, showNet: bool, selectedId, ghost (placement preview|null), suggest (SL-023), supply (SL-023), wayGain (main.js wayView), time (sim), now (real seconds) } */
   function draw(state, cam, view) {
     const T = CONFIG.world.tile;
     const map = getMap(state.mapId);
@@ -1876,6 +1894,7 @@ export function createRenderer(canvas) {
     const L = view.layers; // probe views of main.js, drawn in their ART layer (camera set): towers, carts, smoke, foes, marks
     probeLayer(L?.towers); // layer 7: Verbund brackets, veteran chevrons (on the towers, under carriers and enemies)
     drawNetGaps(view.gaps, T, now, !view.tool, cam, view.labelBox, view.gapStar);
+    drawWayGain(view.wayGain, T);
     drawSupplyRoute(view.supply, T, now);
     drawSuggestions(view.suggest, T, now, view.ghost);
     drawPlan(state, view.plan, T, time, now);

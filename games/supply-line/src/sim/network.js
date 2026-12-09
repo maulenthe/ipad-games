@@ -46,10 +46,10 @@ export function getNetwork(state) {
 
 /**
  * SL-023: network as it would be with one extra building (a placement preview, never stored).
- * `extra` = { id, type, col, row, level }.
+ * `extra` = { id, type, col, row, level }. An extra with the id of a building replaces it (a stage preview).
  */
 export function networkWith(state, extra) {
-  return buildNetwork({ buildings: [...state.buildings, extra], netRev: -1, mapId: state.mapId, locks: state.locks, cuts: state.cuts, thawed: state.thawed });
+  return buildNetwork({ buildings: [...state.buildings.filter((b) => b.id !== extra.id), extra], netRev: -1, mapId: state.mapId, locks: state.locks, cuts: state.cuts, thawed: state.thawed });
 }
 
 /** SL-050 (QA 03.12.): network as it would be with other locked links (lock preview, never stored). */

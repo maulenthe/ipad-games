@@ -127,3 +127,34 @@ test('bots: the Zeughaus does not carry the crossbow-only west bank; the bridge 
     assert.equal(bridge.buildings.find((b) => b.type === 'hq').level, 4, 'the bot reaches tier IV – gold has a use');
   }
 });
+
+test('QA-Spaß 09.12.: each way names what it brings here – Leitstelle its new land, Zeughaus the towers it reaches', async () => {
+  const { wayGain } = await import('../src/netplan.js');
+  const { getNetwork } = await import('../src/sim/network.js');
+  const { s, hq, mortar } = match();
+  const land = wayGain(s, hq, 0);
+  assert.equal(land.kind, 'land');
+  assert.ok(land.tiles.length > 0, 'radius 4 → 5 reaches new tiles');
+  const net = getNetwork(s);
+  assert.ok(land.tiles.every(([c, r]) => !net.covered(c, r)), 'only tiles the network does not cover yet');
+  assert.match(land.text, /^Neues Land: \+\d+ Felder/);
+  const arms = wayGain(s, hq, 1);
+  assert.equal(arms.kind, 'arms');
+  assert.deepEqual(arms.arms.map((a) => a.id), [mortar.id], 'the crossbow is skipped');
+  assert.equal(arms.text, `Trifft härter: 1 Turm (${CONFIG.buildings.mortar.short})`);
+  assert.equal(hq.level ?? 1, 1, 'the preview changes nothing');
+  assert.equal(getNetwork(s).covered(land.tiles[0][0], land.tiles[0][1]), false);
+  // an Arsenal brings no land and no damage: no line, the store rows tell its gain
+  const put = applyAction(s, { type: 'build', building: 'depot', col: 15, row: 14 });
+  assert.ok(put.ok, put.reason);
+  const depot = s.buildings.find((b) => b.id === put.id);
+  assert.ok(depot, 'depot built');
+  assert.equal(wayGain(s, depot, 1).kind, null);
+  assert.equal(wayGain(s, depot, 0).kind, 'land');
+  // the panel model carries the line to the card
+  const v = depotView({ kind: 'hq', level: 1, stages: 4, load: 0, loadLevel: 'ok', now: { radius: 4, throughput: 6, arms: 0 }, gold: 500,
+    ways: [{ name: 'L', icon: '⇄', desc: '', gain: land, next: { level: 2, cost: 80, radius: 5, throughput: 10 } },
+      { name: 'Z', icon: '✦', desc: '', gain: wayGain(s, depot, 1), next: { level: 2, cost: 80, radius: 4, throughput: 8, arms: 15 } }] });
+  assert.deepEqual(v.ways.map((w) => w.gain?.kind ?? null), ['land', null]);
+  for (const k of ['Noch kein Turm betroffen', 'Trifft härter: 1 Turm ({names})', 'Trifft härter: {n} Türme ({names})', 'Neues Land: {gain}', 'Kein neues Land in Reichweite']) assert.ok(EN.text[k], k);
+});

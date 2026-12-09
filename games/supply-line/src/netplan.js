@@ -66,12 +66,51 @@ function coveredResources(state, map, net) {
  * { connected, tiles: [[c, r]], count, pathSpots, resources: { name: n }, newResources: [name], online: [{ id, type, x, y, tower }] }
  */
 export function depotGain(state, type, col, row) {
-  const map = getMap(state.mapId);
-  const before = getNetwork(state);
   const after = networkWith(state, { id: -1, type, col, row, level: 1 });
+  return gainBetween(state, getNetwork(state), after, after.depotById.has(-1));
+}
+
+/**
+ * QA-Spaß 09.12. (Probe „HQ mit Weiche“): what the next stage of way `branch` adds to depot/HQ b, same shape as depotGain.
+ * The Leitstelle then names its new land („+14 Felder · 2 Erz neu“) instead of only „Netz 4 → 5“.
+ */
+export function stageGain(state, b, branch) {
+  return gainBetween(state, getNetwork(state), networkWith(state, { ...b, level: (b.level ?? 1) + 1, branch }), true);
+}
+
+/** QA-Spaß 09.12.: online towers a Zeughaus bonus reaches (every type except `skip`): [{ id, type, x, y }]. */
+export function armsTowers(state, skip = []) {
+  const net = getNetwork(state);
+  return state.buildings.filter((b) => def(b.type).tower && !skip.includes(b.type) && net.online(b))
+    .map((b) => ({ id: b.id, type: b.type, ...centerOf(b) }));
+}
+
+/**
+ * QA-Spaß 09.12. (Probe „HQ mit Weiche“, „die Leitstelle wirkt erst auf neuem Land, aber das Fenster sagt nicht, welches“):
+ * what way i of depot/HQ b brings in this match, for its card and the map.
+ * { kind: 'land' | 'arms' | null, text, tiles, online, arms } – land: the tiles and towers the next stage adds (green),
+ * arms: the towers the Zeughaus bonus reaches (gold ring); null when the way does neither (Arsenal: its store).
+ */
+export function wayGain(state, b, i) {
+  const w = def(b.type).branches[i];
+  const tier = w.tiers[0]; // the cards stand only before the first stage of a way
+  if (tier.arms) {
+    const arms = armsTowers(state, w.skip);
+    const names = [...new Set(arms.map((a) => CONFIG.buildings[a.type].short))].join(', ');
+    const text = !arms.length ? t('Noch kein Turm betroffen')
+      : arms.length === 1 ? t('Trifft härter: 1 Turm ({names})', { names }) : t('Trifft härter: {n} Türme ({names})', { n: arms.length, names });
+    return { kind: 'arms', text, tiles: [], online: [], arms };
+  }
+  if (tier.radius <= netRadius(state, b) - talentAdd(state, 'radius')) return { kind: null, text: '', tiles: [], online: [], arms: [] };
+  const g = stageGain(state, b, i);
+  return { kind: 'land', text: g.count ? t('Neues Land: {gain}', { gain: gainLabel(g) }) : t('Kein neues Land in Reichweite'), tiles: g.tiles, online: g.online, arms: [] };
+}
+
+function gainBetween(state, before, after, connected) {
+  const map = getMap(state.mapId);
   const near = pathNearGrid(state, map);
   const had = coveredResources(state, map, before);
-  const gain = { connected: after.depotById.has(-1), tiles: [], count: 0, pathSpots: 0, resources: {}, newResources: [], online: [] };
+  const gain = { connected, tiles: [], count: 0, pathSpots: 0, resources: {}, newResources: [], online: [] };
   for (let r = 0; r < map.rows; r++) {
     for (let c = 0; c < map.cols; c++) {
       const t = map.terrainAt(c, r);

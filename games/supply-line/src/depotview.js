@@ -15,10 +15,12 @@ const DEC = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
  *   now: { radius, throughput }, next: null | { level, cost, radius, throughput, tech (name of the missing research or null) },
  *   gold, jam (seconds the depot stays jammed by a sapper, optional),
  *   store: null | { cap, on, goods: [[good, units]] } (depot store; now.store / next.store = cap per ammo good),
- *   branch: null | { name, icon } (the way this depot took), ways: null | [{ name, icon, desc, next }] (both ways, before the choice),
+ *   branch: null | { name, icon } (the way this depot took), ways: null | [{ name, icon, desc, gain, next }] (both ways, before the choice;
+ *     gain = netplan.js wayGain or null),
  * }
  * Returns { load, nodes, next, ways, pathName, doneText, store }:
- *   ways: null | [{ name, icon, desc, next }] – one card per way (next as below); pathName: head of the card
+ *   ways: null | [{ name, icon, desc, gain: null | { kind: 'land' | 'arms', text }, next }] – one card per way (next as below);
+ *   pathName: head of the card
  *   store: null | { label, tip, share (0..1), rows: [{ good, text: '8 / 12' }], note ('' or why it stays empty) }
  *   load: null | { share (0..1), word, tone ('good' | 'warn' | 'bad'), tip ('' or what to do when full) }
  *   nodes: stages as upgrade-tree nodes ({ state: 'done' | 'next' | 'later', tech })
@@ -61,7 +63,7 @@ export function depotView(d) {
   };
   const next = d.next ? card(d.next) : null;
   // Probe „Depot mit Weiche“: before the first upgrade both ways side by side, each with its own card.
-  const ways = d.ways ? d.ways.map((w) => ({ name: w.name, icon: w.icon, desc: w.desc, next: card(w.next) })) : null;
+  const ways = d.ways ? d.ways.map((w) => ({ name: w.name, icon: w.icon, desc: w.desc, gain: w.gain?.kind ? { kind: w.gain.kind, text: w.gain.text } : null, next: card(w.next) })) : null;
   const pathName = d.branch ? `${d.branch.icon} ${d.branch.name}` : P.pathName;
   const doneText = next ? '' : `${P.radiusLabel} ${DEC.format(d.now.radius)} ${P.radiusUnit} · ${P.throughputLabel} ${DEC.format(d.now.throughput)} ${P.throughputUnit}`;
   const g = d.store?.goods ?? [];

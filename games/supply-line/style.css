@@ -717,6 +717,12 @@ textarea {
 .dmain .dval { font-size: var(--fs-headline); font-weight: 800; white-space: nowrap; letter-spacing: -.01em; }
 .dmain .dval s { text-decoration: none; color: var(--muted); font-weight: 600; }
 .dmain.up .dval b { color: var(--good); }
+/* QA-Spaß 09.12. (Probe „HQ mit Weiche“): what a way brings here; the mark matches the map (land green, Zeughaus gold ring) */
+.way-gain { margin: 0; font-size: var(--fs-label); font-weight: 600; color: var(--text); }
+.way-gain::before { content: ''; display: inline-block; width: var(--space-3); height: var(--space-3); margin-right: var(--space-1); vertical-align: -1px; }
+.way-gain.land::before { background: var(--good); opacity: 0.6; border-radius: var(--radius-s); }
+.way-gain.arms::before { border: 2px solid var(--gold); border-radius: var(--radius-round); }
+.way-gain.none::before { display: none; }
 .dmain.down .dval b { color: var(--warn); }
 .dmain.text .dval { white-space: normal; font-size: var(--fs-body); line-height: 1.25; } /* U5: effect without a number */
 .dbar { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); margin-bottom: var(--space-1); }
