@@ -164,8 +164,23 @@ export function hitDamage(type, amount, pierce = 0) {
   return Math.max(CONFIG.combat.minDamage, amount - armor);
 }
 
-/** Applies a hit; src (a tower, optional) gets the dealt damage credited for its info panel. */
-export function damageEnemy(state, e, amount, src = null, pierce = 0, shieldMul = 1) {
+/**
+ * ART T1 Treffer-Grad of a hit on armour: 0 = no armour, 1 = Abprall, 2 = Kratzer, 3 = Durchschlag.
+ * r = share of the hit the armour eats (a rank or Zeughaus bonus multiplies both sides and cancels out).
+ */
+export const GRADE = { NONE: 0, BOUNCE: 1, SCRATCH: 2, PIERCE: 3 };
+export function hitGrade(type, amount, pierce = 0) {
+  if (!(CONFIG.enemies[type]?.armor > 0) || !(amount > 0)) return GRADE.NONE;
+  const G = CONFIG.anim.fx.grade;
+  const r = 1 - hitDamage(type, amount, pierce) / amount;
+  return r >= G.bounce ? GRADE.BOUNCE : r >= G.scratch ? GRADE.SCRATCH : GRADE.PIERCE;
+}
+
+/**
+ * Applies a hit; src (a tower, optional) gets the dealt damage credited for its info panel.
+ * fx (optional, ART T1): the hit's effect entry gets `grade` (hitGrade) and `acid: true` if the acid turned a bounce.
+ */
+export function damageEnemy(state, e, amount, src = null, pierce = 0, shieldMul = 1, fx = null) {
   if (e.hp <= 0) return;
   if (src) amount *= talentMul(state, 'damage'); // Drill
   // SL-053 veteran rank: the bonus counts after armour (CEO 05.12. rollout), so „+10 % Schaden“ is +10 % on every
@@ -181,7 +196,11 @@ export function damageEnemy(state, e, amount, src = null, pierce = 0, shieldMul 
     if (amount <= 1e-9) return;
   }
   const etch = etchPierce(e); // acid eats armour
-  const dmg = Math.min(e.hp, hitDamage(e.type, amount, pierce + etch) * vm);
+  if (fx) {
+    fx.grade = hitGrade(e.type, amount, pierce + etch);
+    if (etch > 0 && fx.grade > GRADE.BOUNCE && hitGrade(e.type, amount, pierce) === GRADE.BOUNCE) fx.acid = true;
+  }
+  const dmg =Math.min(e.hp, hitDamage(e.type, amount, pierce + etch) * vm);
   if (etch > 0) recordEtch(state, e, dmg - Math.min(e.hp, hitDamage(e.type, amount, pierce) * vm), src);
   if (src && CONFIG.enemies[e.type].armor) recordArmor(state, src.type, Math.min(e.hp, amount * vm), dmg); // QA 08.12.: „Bolzen prallen ab“
   e.hp -= dmg;
@@ -290,8 +309,9 @@ export function stepTowers(state, dt) {
     consumeAmmo(state, b, t.ammo, t.ammoPerShot * hitList.length);
     b.aim = Math.atan2(target.y - c.y, target.x - c.x);
     for (const e of hitList) {
-      pushFx(state, { kind: 'shot', id: e.id, x: c.x, y: c.y, x2: e.x, y2: e.y, ttl: 0.12, max: 0.12 });
-      damageEnemy(state, e, t.damage, b, t.pierce);
+      const fx = { kind: 'shot', id: e.id, src: b.id, x: c.x, y: c.y, x2: e.x, y2: e.y, ttl: 0.12, max: 0.12 };
+      pushFx(state, fx);
+      damageEnemy(state, e, t.damage, b, t.pierce, 1, fx);
     }
   }
 }
@@ -433,9 +453,11 @@ function explode(state, src, t, x, y, r, dmg) {
     const dx = e.x - x;
     const dy = e.y - y;
     if (dx * dx + dy * dy > r2) continue;
-    damageEnemy(state, e, dmg, src, t.pierce);
+    const ttl = CONFIG.anim.hitFlashBoss; // ART T: long enough for the boss flash of a Durchschlag
+    const fx = { kind: 'hit', id: e.id, src: src?.id, x, y, ttl, max: ttl }; // x, y: blast centre (ART T)
+    damageEnemy(state, e, dmg, src, t.pierce, 1, fx);
     if (t.slow) { e.slowT = Math.max(e.slowT ?? 0, t.slowTime); e.slowF = t.slow; }
-    pushFx(state, { kind: 'hit', id: e.id, ttl: CONFIG.anim.hitFlash, max: CONFIG.anim.hitFlash });
+    pushFx(state, fx);
   }
   pushFx(state, { kind: 'blast', x, y, r, ttl: CONFIG.anim.blastTime, max: CONFIG.anim.blastTime });
 }

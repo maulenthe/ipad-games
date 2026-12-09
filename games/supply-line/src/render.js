@@ -16,7 +16,7 @@ import { drawAirway } from './airview.js';
 import { noteBosses, drawBossGround, drawBossSteam } from './bossview.js';
 import { sceneryCover, createWindows, homeGroups } from './sceneryview.js';
 import { buildPose, drawCorners, drawDust, drawLink, drawUnlink, easeInOut } from './buildfx.js';
-import { softPuff, noteFx, drawScorch, drawParticles, zigzag, drawFalls, airLift } from './fxview.js';
+import { softPuff, noteFx, drawScorch, drawParticles, zigzag, drawFalls, airLift, drawBounceMarks } from './fxview.js';
 // Drawing only – never mutates game state. Look & motion follow ART.md, colours come from theme.js.
 import { drawEnemyShape, setEnemyLook } from './enemyview.js';
 export { drawEnemyShape }; // ui.js and tests import it from here
@@ -203,6 +203,7 @@ export function createRenderer(canvas) {
   const shipSeen = new Map(); // ART B3.5: air ship id -> { x, dir } (heading of the bow)
   const hitIds = new Map(); // enemy id -> flash strength (reused every frame)
   const airIds = new Set(); // POLISH 5: ids of living air enemies this frame (their shots aim at the lifted body)
+  const bossIds = new Set(); // ART T: a Durchschlag on a boss flashes longer (reused every frame)
   // ART F4: ammo per tower last frame and when a delivery lit the bar tip; buildings seen last frame (demolish).
   const lastAmmo = new Map();
   const ammoLit = new Map();
@@ -1347,11 +1348,17 @@ export function createRenderer(canvas) {
   function drawEnemies(state, T, time) {
     hitIds.clear();
     airIds.clear();
-    for (const e of state.enemies) if (e.hp > 0 && CONFIG.enemies[e.type].air) airIds.add(e.id);
+    bossIds.clear();
+    for (const e of state.enemies) {
+      if (e.hp <= 0) continue;
+      if (CONFIG.enemies[e.type].air) airIds.add(e.id);
+      if (CONFIG.enemies[e.type].boss) bossIds.add(e.id);
+    }
     for (const f of state.fx) {
-      if ((f.kind === 'shot' || f.kind === 'hit') && f.id !== undefined) {
+      if ((f.kind === 'shot' || f.kind === 'hit') && f.id !== undefined && f.grade !== 1) { // ART T: a bounce never flashes
         const age = f.max - f.ttl;
-        if (age < A.hitFlash) hitIds.set(f.id, 1 - age / A.hitFlash);
+        const dur = f.grade === 3 && bossIds.has(f.id) ? A.hitFlashBoss : A.hitFlash;
+        if (age < dur) hitIds.set(f.id, Math.max(hitIds.get(f.id) ?? 0, 1 - age / dur));
       }
     }
     // QA 06.12. (Salzküste W12): armoured enemies (beetles, bosses) lie above the runners, so their armour reads;
@@ -1960,7 +1967,7 @@ export function createRenderer(canvas) {
     else drawCarriers(state, T);
     probeLayer(L?.smoke); // layer 9: factory lights and smoke
     if (view.showNet && !view.valid) drawLinkChips(getNetwork(state), T);
-    noteFx(state, T, now, cam.zoom, (view.speed ?? 1) >= 3, view.speed ?? 1); // ART F: new hits, deaths, impacts → particles
+    noteFx(state, T, now, cam.zoom, (view.speed ?? 1) >= 3, view.speed ?? 1, map.biome === 'day'); // ART F/T: new hits, deaths, impacts → particles
     drawPuddles(state, T, now);
     drawScorch(ctx, T, now);
     noteBosses(state, T, now, biomeOf(map.biome).path); // ART E3: dust ring on entry, prints and steam (bossview.js)
@@ -1974,6 +1981,7 @@ export function createRenderer(canvas) {
     drawShells(state, T);
     drawFx(state, T);
     drawParticles(ctx, T, now);
+    drawBounceMarks(ctx, state, T, now, map.biome === 'day'); // ART T2: „prallt ab“ at the tower
     if (!shiftNow.calm && !view.showNet) {
       // ART J1 layer 11: night vignette or dawn band in screen space, under the warnings (not in the network view).
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

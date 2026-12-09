@@ -798,6 +798,7 @@ export const EN = {
     'Brand': 'Burn',
     'Ätzung': 'Corrosion',
     'Frisst Panzer': 'Eats armour',
+    'Panzer': 'Armour',
     'Geätzte: −{n} Panzerung': 'Etched: −{n} armour',
     'Säure öffnete ': 'Acid opened ',
     'Meilensteine': 'Milestones',

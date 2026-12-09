@@ -23,6 +23,8 @@ import { fmt } from './ui.js';
 import { rankName, rankInfo } from './sim/veterans.js';
 import { feedCause } from './feedcause.js';
 import { modeOf, servedCount, rateFactor, ammoFactor, hallOf } from './sim/service.js';
+import { hitGrade, GRADE } from './sim/combat.js';
+import { armorWord } from './sim/breach.js';
 import { reserveInfo, reserveText } from './sim/reserves.js';
 import { ammoComing } from './marks.js';
 import { coneEffect } from './sim/corrosion.js';
@@ -300,6 +302,8 @@ export function createInfoModel(host) {
         lines.push([t('Feuerrate'), `${Math.round((60 * fast) / ts.interval)}/min`, ['rate'], 'stat']);
         // Probe „Säure frisst Panzer“ (06.12.): the acid sprayer names what its etching opens for the other towers.
         if (ts.acidDps) lines.push([t('Frisst Panzer'), t('Geätzte: −{n} Panzerung', { n: CONFIG.combat.etchArmor })]);
+        // ART T2: the word of the bounce mark – this tower's hits bounce off a Panzerkäfer (armour 4)
+        else if (!ts.cone && !ts.chain && !ts.air && hitGrade('beetle', ts.damage, ts.pierce ?? 0) === GRADE.BOUNCE) lines.push([t('Panzer'), armorWord({ good: ts.ammo })]);
         const h = hallOf(state, b);
         // The values above already include the hall; this line names it (or why it does not work).
         if (h) lines.push([t('Wartung'), h.charge > 0 ? modeOf(h).name : t('Halle ohne Eisen')]);

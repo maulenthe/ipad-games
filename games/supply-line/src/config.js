@@ -12,7 +12,7 @@ import { longer } from './latewaves.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.283.0',
+  version: '0.284.0',
 };
 
 export const CONFIG = {
@@ -130,6 +130,7 @@ export const CONFIG = {
     // and can fire again shows a green ring and „bereit“ for `seconds`.
     refill: { minDry: 2, seconds: 0.9 },
     hitFlash: 0.08,
+    hitFlashBoss: 0.12, // ART T: a Durchschlag on a boss flashes a little longer
     deathTime: 0.3,
     carrierTail: 0.35, // tiles
     carrierToken: 0.44, // tiles – diameter of the carrier token with the goods icon
@@ -164,6 +165,19 @@ export const CONFIG = {
     fx: {
       maxParts: 40, minZoom: 0.7, puffPx: 64, puffStops: [[0, 1], [0.3, 0.85], [0.6, 0.4], [1, 0]],
       spark: { n: 3, len: 0.1, fly: 0.25, life: 0.2 },
+      // ART T „Panzer spricht“ (tiles, s): share r of a hit the armour eats → Abprall (r ≥ bounce), Kratzer, Durchschlag
+      // (r < scratch). Abprall: a ricochet streak at ±`angle` rad off the impact direction plus a ping ring, no body
+      // flash. Durchschlag: `n` orange sparks fly on through the enemy and one armour plate falls. Säure kippt den Grad:
+      // 2 acid bubbles. T3: one bounce picture per enemy every `gap` s, at most `maxRico` streaks and `maxPlates`
+      // plates, under `minZoom` only the ring. T2: a tower with ≥ `markShare` bounces of ≥ `markMin` hits in the last
+      // `markWindow` s carries the bounce mark (fades in/out in `markFade` s, `mark` tiles, at `markAt` of the socket).
+      grade: { bounce: 0.5, scratch: 0.2, gap: 0.12, maxRico: 12, maxPlates: 8, minZoom: 0.6,
+        rico: { len: 0.35, angle: 0.61, fly: 0.3, life: 0.16, alpha: 0.8, width: 1.5 },
+        ping: { r: [0.06, 0.15], life: 0.18, alpha: 0.6, width: 1 },
+        pierce: { n: 4, len: 0.14, fly: 0.45, life: 0.22, spread: 0.5 },
+        plate: { size: 0.08, fall: 0.2, turn: 1.571, life: 0.4 },
+        bubble: { n: 2, r: [0.03, 0.07], life: 0.3, alpha: 0.9, width: 1.5 },
+        markShare: 0.6, markMin: 5, markWindow: 4, markFade: 0.3, mark: 0.16, markAt: 0.42, markAlpha: 0.85, markWidth: 2 },
       death: { shards: 6, shard: 0.08, fly: 0.3, life: 0.3, gear: 0.14, roll: 0.4, gearLife: 0.6, bossGears: 3,
         bossRing: [0.5, 2.0], bossRingLife: 0.5, zapLen: 0.3, zapLife: 0.12,
         // POLISH 5 (ART F3): the boss eye goes out last – it glows `eyeHold` s (after shards and gears) and fades in eyeFade s

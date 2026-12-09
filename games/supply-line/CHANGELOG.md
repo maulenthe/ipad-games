@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.284.0 – 2026-12-09 · Panzer spricht: Abprall oder Durchschlag
+- **Du siehst, ob ein Treffer den Panzer durchschlägt:** Prallt ein Bolzen am Panzerkäfer oder am Dampfkoloss ab, fliegt ein grauer Querschläger zur Seite, ein kleiner Ring blitzt auf, und der Gegner leuchtet nicht auf – fast nichts kam durch. Schlägt ein harter Treffer durch, fliegen orange Funken hinten aus dem Gegner, und eine Panzerplatte fällt auf den Weg. Dazwischen (Kratzer) bleiben die goldenen Funken wie bisher.
+- **Säure öffnet den Panzer – sichtbar:** Kippt die Säure einen Abprall in einen echten Treffer, steigen am Treffpunkt zwei grüne Blasen auf.
+- **Der Turm sagt es selbst:** Prallen die meisten Treffer eines Turms ab, trägt er rechts oben ein graues Abprall-Zeichen (nur in der Welle). Tippst du ihn an, steht im Fenster „Bolzen prallen ab“. Dann hilft „Durchschlag“, ein schwerer Turm oder Säure.
+- Weit herausgezoomt zeigt die Karte nur die Ringe und das Zeichen am Turm, damit das Bild ruhig bleibt.
+
 ## v0.283.0 – 2026-12-09 · Depot mit Weiche auf 8 Karten
 - **Jedes Depot wählt seinen Weg – jetzt auf 8 Karten:** Kohlental, Kupferschlucht, Rostfluss, Eisenkessel, Ausgeschöpft, Vorposten, Eisgang und Gletscher. Beim ersten Ausbau wählst du: **⇄ Umschlag** (größeres Netz, mehr Durchsatz, kleines Lager) oder **▦ Arsenal** (großes Lager für die Türme dort, das Netz bleibt klein).
 - **Eine Stufe mehr:** Auf diesen Karten wächst ein Depot jetzt bis Stufe III (90 Gold). Bisher war in der Kampagne bei Stufe II Schluss.

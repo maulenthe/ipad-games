@@ -51,7 +51,7 @@ export function softPuff(ctx, x, y, r, alpha, color) {
 
 // ---------- particle pool ----------
 
-export const KIND = { SPARK: 1, SHARD: 2, GEAR: 3, RING: 4, ZAP: 5, PUFF: 6, EYE: 7 };
+export const KIND = { SPARK: 1, SHARD: 2, GEAR: 3, RING: 4, ZAP: 5, PUFF: 6, EYE: 7, RICO: 8, PLATE: 9 };
 const POOL = 72;
 const parts = Array.from({ length: POOL }, () => ({
   live: false, kind: 0, x: 0, y: 0, dx: 0, dy: 0, t0: 0, life: 0, size: 0, size2: 0, rot: 0, color: '', alpha: 0, width: 0,
@@ -97,6 +97,8 @@ export function resetFx() {
   for (const s of scorch) s.live = false;
   for (const p of pools) p.live = false;
   for (const f of falls) f.live = false;
+  bounceSeen.clear();
+  towerHits.clear();
   alive = 0;
   gears = 0;
 }
@@ -104,7 +106,7 @@ export function resetFx() {
 // ---------- spawners (world px) ----------
 
 /** F3: 3 sparks fly away from the hit point (dir = angle of the incoming shot, or null = any). */
-export function spawnSparks(x, y, dir, T, now, zoom) {
+export function spawnSparks(x, y, dir, T, now, zoom, color = C().spark) {
   if (zoom < X().minZoom) return;
   const S = X().spark;
   for (let i = 0; i < S.n; i++) {
@@ -112,7 +114,7 @@ export function spawnSparks(x, y, dir, T, now, zoom) {
     const p = spawn(KIND.SPARK, x, y, now);
     if (!p) return;
     p.dx = Math.cos(a) * S.fly * T; p.dy = Math.sin(a) * S.fly * T;
-    p.size = S.len * T; p.life = S.life; p.color = C().spark; p.width = 1.5;
+    p.size = S.len * T; p.life = S.life; p.color = color; p.width = 1.5;
   }
 }
 
@@ -337,6 +339,136 @@ function armoured(type) {
   return !!d && ((d.armor ?? 0) > 0 || !!d.boss);
 }
 
+// ---------- ART T „Panzer spricht“: Abprall, Kratzer, Durchschlag ----------
+
+const G = () => X().grade;
+const bounceSeen = new Map(); // enemy id -> view time of its last bounce picture (T3: one per `gap` s)
+const towerHits = new Map(); // tower id -> { at: Float64Array, bounce: Uint8Array, i, vis, t } (T2, last 32 hits)
+const HITS = 32;
+
+/** T3: kills the oldest live part of `kind` if `max` of them are in the picture already. */
+function makeRoom(kind, max) {
+  let n = 0;
+  let oldest = null;
+  for (const p of parts) {
+    if (!p.live || p.kind !== kind) continue;
+    n++;
+    if (!oldest || p.t0 < oldest.t0) oldest = p;
+  }
+  if (n >= max && oldest) kill(oldest);
+}
+
+/**
+ * ART T1 picture of a graded hit on an enemy at (cx, cy) world px with radius r px; dir = angle from the enemy
+ * towards the source. The picture sits on the rim towards the source; a Durchschlag leaves at the back.
+ * Returns the parts started (tests).
+ */
+export function spawnGradeHit(grade, acid, cx, cy, r, dir, T, now, zoom, day) {
+  const g = G();
+  const x = cx + Math.cos(dir) * r;
+  const y = cy + Math.sin(dir) * r;
+  const before = alive + gears;
+  const near = zoom >= g.minZoom;
+  if (grade === 1) { // Abprall: ping ring always, a ricochet streak off the impact direction when near
+    const color = day ? C().ricoDay : C().rico;
+    const P = g.ping;
+    spawnRing(x, y, P.r[0] * T, P.r[1] * T, P.life, color, P.alpha, P.width, now);
+    if (near) {
+      makeRoom(KIND.RICO, g.maxRico);
+      const R = g.rico;
+      const a = dir + (Math.random() < 0.5 ? -R.angle : R.angle);
+      const p = spawn(KIND.RICO, x, y, now);
+      if (p) {
+        p.dx = Math.cos(a) * R.fly * T; p.dy = Math.sin(a) * R.fly * T;
+        p.size = R.len * T; p.life = R.life; p.color = color; p.alpha = R.alpha; p.width = R.width;
+      }
+    }
+  } else if (grade === 3) { // Durchschlag: orange sparks out of the back, one armour plate falls
+    if (near) {
+      const S = g.pierce;
+      for (let i = 0; i < S.n; i++) {
+        const a = dir + Math.PI + (Math.random() - 0.5) * S.spread;
+        const p = spawn(KIND.SPARK, cx - Math.cos(dir) * r, cy - Math.sin(dir) * r, now); // out of the back
+        if (!p) break;
+        p.dx = Math.cos(a) * S.fly * T; p.dy = Math.sin(a) * S.fly * T;
+        p.size = S.len * T; p.life = S.life; p.color = C().impact; p.width = 1.5;
+      }
+      makeRoom(KIND.PLATE, g.maxPlates);
+      const L = g.plate;
+      const p = spawn(KIND.PLATE, x, y, now);
+      if (p) { p.dy = L.fall * T; p.size = L.size * T; p.life = L.life; p.color = C().splinter; p.rot = Math.random() * TAU; }
+    }
+  } else { // Kratzer: as before (F3), by day in the darker orange
+    spawnSparks(x, y, dir, T, now, zoom, day ? C().sparkDay : C().spark);
+  }
+  if (acid && near) { // Säure kippt den Grad: two acid bubbles at the hit point
+    const B = g.bubble;
+    for (let i = 0; i < B.n; i++) {
+      const off = (i - (B.n - 1) / 2) * B.r[1] * 2 * T;
+      spawnRing(x + off, y - Math.abs(off), B.r[0] * T, B.r[1] * T, B.life, C().acid, B.alpha, B.width, now);
+    }
+  }
+  return alive + gears - before;
+}
+
+/** T2: notes a graded hit of tower `id` (view time `now`). */
+export function noteTowerHit(id, bounce, now) {
+  let h = towerHits.get(id);
+  if (!h) { h = { at: new Float64Array(HITS).fill(-1e9), bounce: new Uint8Array(HITS), i: 0, vis: 0, t: now }; towerHits.set(id, h); }
+  h.at[h.i] = now;
+  h.bounce[h.i] = bounce ? 1 : 0;
+  h.i = (h.i + 1) % HITS;
+}
+
+/** T2 (pure on the tracker): true if ≥ markShare of ≥ markMin hits in the last markWindow s bounced. */
+export function bouncing(id, now) {
+  const h = towerHits.get(id);
+  if (!h) return false;
+  const g = G();
+  let n = 0;
+  let b = 0;
+  for (let i = 0; i < HITS; i++) if (now - h.at[i] <= g.markWindow) { n++; b += h.bounce[i]; }
+  return n >= g.markMin && b >= n * g.markShare;
+}
+
+/**
+ * ART T2: the bounce mark at the top right of every tower whose hits mostly bounce (combat phase only; fades in and
+ * out in markFade s). Pair with the panel word „Bolzen prallen ab“.
+ */
+export function drawBounceMarks(ctx, state, T, now, day) {
+  if (!towerHits.size) return;
+  const g = G();
+  const wave = state.phase === 'wave';
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = day ? C().ricoDay : C().rico;
+  ctx.lineWidth = g.markWidth;
+  for (const [id, h] of towerHits) {
+    const dt = Math.max(0, now - h.t);
+    h.t = now;
+    const on = wave && bouncing(id, now);
+    h.vis = Math.min(1, Math.max(0, h.vis + (on ? 1 : -1) * dt / g.markFade));
+    if (h.vis <= 0) {
+      if (now - h.at[(h.i + HITS - 1) % HITS] > g.markWindow) towerHits.delete(id); // quiet tower: forget it
+      continue;
+    }
+    const b = state.buildings.find((x) => x.id === id);
+    if (!b) { towerHits.delete(id); continue; }
+    const size = CONFIG.buildings[b.type]?.size ?? 1;
+    const cx = (b.col + size / 2 + size * g.markAt) * T;
+    const cy = (b.row + size / 2 - size * g.markAt) * T;
+    const s = g.mark * T;
+    ctx.globalAlpha = g.markAlpha * h.vis;
+    ctx.beginPath(); // two short strokes in an angle: the ricochet shape
+    ctx.moveTo(cx - s * 0.45, cy - s * 0.4);
+    ctx.lineTo(cx - s * 0.05, cy + s * 0.4);
+    ctx.lineTo(cx + s * 0.55, cy - s * 0.5);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 function enemyById(state, id) {
   for (const e of state.enemies) if (e.id === id) return e;
   return null;
@@ -346,7 +478,7 @@ function enemyById(state, id) {
  * Starts particles for every new entry of state.fx (death, hits on armour, mortar impacts).
  * A new state (load, new match) marks its old entries as seen and clears the pool. Returns parts started.
  */
-export function noteFx(state, T, now, zoom, fast, speed = fast ? 3 : 1) {
+export function noteFx(state, T, now, zoom, fast, speed = fast ? 3 : 1, day = false) {
   const fresh = state !== seenState;
   if (fresh) { seenState = state; resetFx(); }
   const before = alive + gears;
@@ -371,8 +503,22 @@ export function noteFx(state, T, now, zoom, fast, speed = fast ? 3 : 1) {
     else if (f.kind === 'shot' || f.kind === 'hit') {
       const e = enemyById(state, f.id);
       if (!e || !armoured(e.type)) continue;
-      const dir = f.kind === 'shot' ? Math.atan2(f.y - f.y2, f.x - f.x2) : null; // back towards the shooter
-      spawnSparks(e.x * T, (e.y - airLift(e.type)) * T, dir, T, now, zoom);
+      const ex = e.x * T;
+      const ey = (e.y - airLift(e.type)) * T;
+      if (!f.grade) { // no armour grade (a boss without armour, a hit on a shield): sparks as before
+        spawnSparks(ex, ey, f.kind === 'shot' ? Math.atan2(f.y - f.y2, f.x - f.x2) : null, T, now, zoom);
+        continue;
+      }
+      // ART T1: the picture sits on the enemy rim towards the source (the tower, or the blast centre of a splash)
+      const dir = f.kind === 'shot' ? Math.atan2(f.y - f.y2, f.x - f.x2)
+        : f.x != null ? Math.atan2(f.y - e.y, f.x - e.x) : Math.random() * TAU;
+      if (f.src != null) noteTowerHit(f.src, f.grade === 1, now);
+      if (f.grade === 1) { // T3: one bounce picture per enemy every `gap` s (Bolzenhagel fires very often)
+        if (now - (bounceSeen.get(e.id) ?? -1e9) < G().gap) continue;
+        if (bounceSeen.size > 256) bounceSeen.clear();
+        bounceSeen.set(e.id, now);
+      }
+      spawnGradeHit(f.grade, f.acid, ex, ey, (CONFIG.enemies[e.type].radius ?? 0.3) * T, dir, T, now, zoom, day);
     }
   }
   return alive + gears - before;
@@ -432,14 +578,23 @@ export function drawParticles(ctx, T, now) {
     if (f >= 1) { kill(p); continue; }
     if (f < 0) continue; // delayed start (a flak burst waits for its shell, a shot flyer for its fall)
     const e = 1 - (1 - f) * (1 - f); // ease out
-    if (p.kind === KIND.SPARK) {
+    if (p.kind === KIND.SPARK || p.kind === KIND.RICO) {
       const x = p.x + p.dx * e;
       const y = p.y + p.dy * e;
       const k = p.size / Math.hypot(p.dx, p.dy || 1e-6);
-      ctx.globalAlpha = 1 - f;
+      ctx.globalAlpha = p.alpha * (1 - f);
       ctx.strokeStyle = p.color;
       ctx.lineWidth = p.width;
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - p.dx * k, y - p.dy * k); ctx.stroke();
+    } else if (p.kind === KIND.PLATE) { // ART T1: an armour plate falls onto the path and turns 90°
+      const s = p.size;
+      const a = p.rot + f * X().grade.plate.turn;
+      const y = p.y + p.dy * f * f;
+      ctx.globalAlpha = 1 - f;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      for (let i = 0; i < 3; i++) ctx.lineTo(p.x + Math.cos(a + (i / 3) * TAU) * s, y + Math.sin(a + (i / 3) * TAU) * s);
+      ctx.closePath(); ctx.fill();
     } else if (p.kind === KIND.SHARD) {
       const x = p.x + p.dx * e;
       const y = p.y + p.dy * e;

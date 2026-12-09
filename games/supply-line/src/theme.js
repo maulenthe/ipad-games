@@ -338,6 +338,8 @@ export const THEME = {
     flames: ['#ffd36b', '#f08a3c', '#e5604f'], acid: '#b5cf3c', acidInk: '#1f2a12', arc: '#e6f0ff', netZap: '#a27bc9',
     // ART B3.5 Luftkampf: olive burst ring (= blast radius), dark burst puff, gold tracer and muzzle flash
     flakRing: '#9aa35e', flakPuff: '#3a3a36', tracer: '#ffd36b', muzzle: '#ffd36b',
+    // ART T „Panzer spricht“: ricochet and bounce mark (night / day), the Kratzer sparks by day (Q2)
+    rico: '#c9cdd2', ricoDay: '#4a5058', sparkDay: '#e07a2c',
   },
   // ART E3.3 Boss-Auftritt: heavy shadow, metal rim (only bosses have one), leviathan crest, colossus plates, eye glow.
   // Sizes in tiles unless noted; rim/outline in world px.
