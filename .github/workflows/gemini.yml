@@ -2,6 +2,7 @@ name: Gemini (Review und Reserve)
 
 # Gemini as second reviewer and as reserve developer while Codex is out of tokens
 # (Gesellschafter, 2026-12-08). Needs the repo secret GEMINI_API_KEY (Google AI Studio).
+# Default model: the rolling Flash alias (the CLI default hit 503 "high demand" on 08./09.12., CEO).
 # Without the secret every job skips itself and stays green.
 # - review:  comments a short German review on new PRs of this repo (never blocks a merge).
 # - reserve: nightly, builds the next item of the Codex lane in games/supply-line/ and pushes
@@ -60,7 +61,7 @@ jobs:
           GEMINI_CLI_TRUST_WORKSPACE: 'true'
         with:
           gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
-          gemini_model: ${{ vars.GEMINI_MODEL }}
+          gemini_model: ${{ vars.GEMINI_MODEL || 'gemini-flash-latest' }}
           settings: '{"model":{"maxSessionTurns":25},"tools":{"core":["read_file","read_many_files","glob","search_file_content","list_directory"]}}'
           prompt: |
             Du prüfst einen Pull Request im Repo eines kleinen Spielestudios (iPad-Strategiespiele, reines HTML/CSS/ES-Module, keine Abhängigkeiten).
@@ -127,7 +128,7 @@ jobs:
           GEMINI_CLI_TRUST_WORKSPACE: 'true'
         with:
           gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
-          gemini_model: ${{ vars.GEMINI_MODEL }}
+          gemini_model: ${{ vars.GEMINI_MODEL || 'gemini-flash-latest' }}
           settings: '{"model":{"maxSessionTurns":120},"tools":{"exclude":["web_fetch","google_web_search"]}}'
           prompt: |
             Du bist Gemini, Reserve-Entwickler im Repo maulenthe/ipad-games (iPad-Spiel Supply Line), solange Codex keine Tokens hat.
