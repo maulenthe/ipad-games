@@ -240,13 +240,18 @@ export function homeGroups(map, n) {
  * Lit windows (every frame, world px; ≤ 8 windows). lit(col, row) = distance in tiles to the depot whose light covers
  * the tile, or −1 outside the light. Windows that come into the light switch on one after the other, `S.windowStep` s
  * apart, the one nearest its depot first (the light spreads from the inside out).
+ * Returns the signs „Neu bewohnt“ of this frame: [{ x, y, a }] (world px above the house, alpha), QA-Spaß 09.12.
  */
 export function createWindows() {
   const on = new Map(); // piece index -> view time it switches on (Infinity = dark)
   const homeOn = new Map(); // ART R2: group -> view time it was first lived in (the window fades in)
+  const signAt = new Map(); // QA-Spaß 09.12.: group -> view time its sign „Neu bewohnt“ appeared
+  const signs = [];
+  let homeSize = null; // homes of the last frame (null: first frame on this map – loaded homes get no sign)
   let mapId = null;
   return function drawWindows(ctx, map, T, now, lit, hidden, homes) {
-    if (mapId !== map.id) { on.clear(); homeOn.clear(); mapId = map.id; }
+    if (mapId !== map.id) { on.clear(); homeOn.clear(); signAt.clear(); homeSize = null; mapId = map.id; }
+    signs.length = 0;
     const pieces = sceneryOf(map);
     const C = THEME.scenery;
     const col = sceneryColours(map.biome).light;
@@ -277,9 +282,19 @@ export function createWindows() {
       const R = CONFIG.anim.held.home;
       const bed = map.biome === 'day' ? THEME.held.bedDay : THEME.held.bedNight;
       for (const g of homeOn.keys()) if (!homes.has(g)) homeOn.delete(g);
+      const grew = homeSize !== null && homes.size > homeSize;
       pieces.forEach((p, i) => {
         if (!p.window || hidden?.has(i) || !homes.has(p.group)) return;
-        if (!homeOn.has(p.group)) homeOn.set(p.group, now);
+        if (!homeOn.has(p.group)) {
+          homeOn.set(p.group, now);
+          if (grew) signAt.set(p.group, now);
+        }
+        const s0 = signAt.get(p.group);
+        if (s0 !== undefined) {
+          const left = R.sign - (now - s0);
+          if (left <= 0) signAt.delete(p.group);
+          else signs.push({ x: p.col * T + T / 2, y: p.row * T + T * 0.2, a: Math.min(1, left / R.signFade) });
+        }
         const k = Math.min(1, (now - homeOn.get(p.group)) / R.fade);
         const cx = p.col * T + T / 2;
         const cy = p.row * T + T * 0.45 + 0.4 * T * 0.35 + ws / 2;
@@ -298,6 +313,8 @@ export function createWindows() {
         ctx.stroke();
       });
     }
+    homeSize = homes?.size ?? 0;
     ctx.globalAlpha = 1;
+    return signs;
   };
 }

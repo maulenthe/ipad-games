@@ -84,7 +84,7 @@ import { drawNetAims } from './netaimview.js';
 import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/service.js';
 import { createShowcase, stepShowcase, showcaseView } from './sim/showcase.js';
 import { fieldsOpenedBy } from './sim/fields.js';
-import { heldPlan, drawHeld, flagPose, arrowLoud, coinCount, goldShown, homeCount } from './heldfx.js';
+import { heldPlan, drawHeld, flagPose, arrowLoud, coinCount, goldShown, homeCount, homeProgress } from './heldfx.js';
 
 applyTheme(document.documentElement);
 const canvas = document.getElementById('game');
@@ -2940,16 +2940,17 @@ function updateUI() {
       // SL-024: wave report instead of a short toast (not during the tutorial – it has its own cards).
       const rep = waveReport(state);
       const starLost = starWatch.lostWave === state.wave; // QA 2026-12-02: the report names the lost star
+      const h = state.stats.history;
+      const homesBefore = homeCount(h.slice(0, -1), startLives(state), waveCount(state)); // R2: the newest home comes with the coins
       const report = () => {
         if (rep && !tutorialActive()) {
-          ui.showWaveReport({ ...rep, starLost, total: state.endless ? rep.series.length : waveCount(state), topName: rep.top ? def(rep.top.type).name : '', dryText: dryText(rep.dry) });
+          const home = homeProgress(h, startLives(state), waveCount(state)); // QA-Spaß 09.12.: way to the next home
+          ui.showWaveReport({ ...rep, starLost, total: state.endless ? rep.series.length : waveCount(state), topName: rep.top ? def(rep.top.type).name : '', dryText: dryText(rep.dry), home: { ...home, fresh: home.n > homesBefore } });
         } else if (rep?.lost) ui.showToast(t('Welle {n} überstanden · −{lost} ♥', { n: state.wave, lost: rep.lost }) + (starLost ? t(' · ★ Leben-Stern verloren') : ''), 3200, true, true); // QA: losses never read like a success
         else ui.showToast(t('Welle {n} geschafft · +{gold} Gold', { n: state.wave, gold: state.lastBonus }) + (rep && rep.clean >= CONFIG.stats.cleanStreak ? t(' · ✓ {n} ohne Verlust', { n: rep.clean }) : ''), 2600, false, true);
       };
       // ART R1: the map shows the held wave first (light, flag, coins); report and chip come after it, never over it.
-      const h = state.stats.history;
-      held = { of: state, at: performance.now() / 1000, plan: heldPlan(state, getNetwork(state)), gold: state.lastBonus, coins: false, report,
-        homesBefore: homeCount(h.slice(0, -1), startLives(state), waveCount(state)) }; // R2: the newest home comes with the coins
+      held = { of: state, at: performance.now() / 1000, plan: heldPlan(state, getNetwork(state)), gold: state.lastBonus, coins: false, report, homesBefore };
       if (state.endless) updateRecord(); // endless: every survived wave counts for the record
       announceBoss();
       ui.releaseUnlock();

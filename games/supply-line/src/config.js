@@ -12,7 +12,7 @@ import { longer } from './latewaves.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.272.0',
+  version: '0.273.0',
 };
 
 export const CONFIG = {
@@ -79,7 +79,8 @@ export const CONFIG = {
       // ART R2 „Das Land atmet auf“: every `every` held waves without a lost life one scenery group is lived in (in
       // endless every `endless`); its window burns @ windowA (fades in `fade` s at the coins), a bed of 3 lines
       // `bed` tiles wide, `bedH` high, `bedW` thick in front of the house.
-      home: { every: 3, endless: 5, windowA: 0.6, fade: 0.3, bed: 0.4, bedH: 0.12, bedW: 0.04 } },
+      // QA-Spaß 09.12.: a new home shows the sign „Neu bewohnt“ for `sign` s (fades out in the last `signFade` s; it outlasts the chip's start at held.total).
+      home: { every: 3, endless: 5, windowA: 0.6, fade: 0.3, bed: 0.4, bedH: 0.12, bedW: 0.04, sign: 3, signFade: 0.3 } },
     depotFlare: 2, // ART I3: a carrier leaves or passes a depot – its lamp glow stays brighter this long (s)
     upgradeSeconds: 1.1, // SL-026: "Stufe II" rises after a tower upgrade (flash, sparks, lamp: fx.upgrade)
     endlessToastSeconds: 4.5, // QA 2026-12-03: the endless toast with the record to beat (no other toast meanwhile)

@@ -200,6 +200,14 @@ export function coinPath(x0, y0, x1, y1, arc, n) {
  * `endless`. startLives = lives before the first wave.
  */
 export function homeCount(history, startLives, total) {
+  return homeProgress(history, startLives, total).n;
+}
+
+/**
+ * QA-Spaß 09.12.: { n, next, every } – n homes, `next` held waves without loss until the next one, `every` the rule of
+ * the part the match is in (campaign or endless).
+ */
+export function homeProgress(history, startLives, total) {
   const R = H().home;
   let camp = 0;
   let endless = 0;
@@ -208,5 +216,7 @@ export function homeCount(history, startLives, total) {
     if (h.lives >= before) { if (h.wave > total) endless++; else camp++; }
     before = h.lives;
   }
-  return Math.floor(camp / R.every) + Math.floor(endless / R.endless);
+  const late = (history.at(-1)?.wave ?? 0) >= total; // the next wave is an endless one
+  const every = late ? R.endless : R.every;
+  return { n: Math.floor(camp / R.every) + Math.floor(endless / R.endless), next: every - ((late ? endless : camp) % every), every };
 }

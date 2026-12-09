@@ -979,6 +979,11 @@ export const EN = {
     // QA 2026-12-03: wave report, boss card and the idle gold lines.
     'Welle {n} geschafft': 'Wave {n} cleared',
     '✓ {n} ohne Verlust': '✓ {n} without loss',
+    ' · ⌂ neu bewohnt': ' · ⌂ new home',
+    ' · ⌂ {n} · nächstes in 1 Welle': ' · ⌂ {n} · next in 1 wave',
+    ' · ⌂ {n} · nächstes in {k} Wellen': ' · ⌂ {n} · next in {k} waves',
+    '⌂ Alle {k} Wellen ohne Verlust zieht eine Familie in ein Haus nahe dem HQ.': '⌂ Every {k} waves without loss a family moves into a house near the HQ.',
+    'Neu bewohnt': 'New home',
     '★ Leben-Stern verloren': '★ Lives star lost',
     'Bilanz': 'Report',
     'Bilanz zeigen': 'Show report',

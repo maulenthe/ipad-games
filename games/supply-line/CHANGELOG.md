@@ -1,9 +1,13 @@
 # Changelog
 
+## v0.273.0 – 2026-12-09 · Du siehst, wer eingezogen ist
+- **Neu bewohnt:** Hältst du 3 Wellen ohne Verlust, zieht eine Familie in ein Haus nahe dem HQ. Jetzt steht dann 3 Sekunden das Schild „Neu bewohnt“ über dem Haus, und die Meldung nach der Welle sagt „⌂ neu bewohnt“.
+- **Der Weg zum nächsten Haus:** Nach jeder gehaltenen Welle zeigt die Meldung, wie viele Häuser bewohnt sind und wann das nächste kommt, z. B. „⌂ 2 · nächstes in 1 Welle“. Die Regel steht im aufgeklappten Bericht.
+
 ## v0.272.0 – 2026-12-09 · Frostsee: das späte Gold hat einen Zweck
-- **Die späten Wellen am Frostsee sind härter** (ab Welle 17 bis zum Finale): Bisher hast du nach Welle 9 kein Leben mehr verloren und hattest am Ende über 3.000 Gold übrig. Jetzt brauchst du dein Gold: Baue weitere Türme und Ketten, dann hältst du (gemessen: 17 ♥ auf Normal, 7 ♥ auf Eisern).
+- **Die späten Wellen am Frostsee sind härter** (ab Welle 15 bis zum Finale): Bisher hast du nach Welle 9 kein Leben mehr verloren und hattest am Ende über 3.000 Gold übrig. Jetzt brauchst du dein Gold: Baue weitere Türme und Ketten, dann hältst du (gemessen: 17 ♥ auf Normal, 7 ♥ auf Eisern).
 - **Ohne Flak reicht es nicht mehr:** Wer nur Armbrüste und Mörser baut, verliert spät deutlich mehr Leben (gemessen: 7 ♥ statt 17 ♥).
-- Wer nach dem Aufbau nichts mehr baut, verliert das Finale. Die ersten 16 Wellen bleiben wie bisher.
+- Wer nach dem Aufbau nichts mehr baut, verliert das Finale. Die ersten 14 Wellen bleiben wie bisher.
 
 ## v0.271.1 – 2026-12-09 · Aufgeräumt: das Forschungsfenster
 - Nichts Neues zum Sehen: Das Forschungsfenster hat jetzt eine eigene Datei. Es sieht aus und funktioniert wie vorher.

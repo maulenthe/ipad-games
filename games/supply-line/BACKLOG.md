@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.273.0 (SL-Lead, 09.12.) – Häuser sichtbar (QA-Spaß R2):** `homeProgress(history, startLives, total)` → `{ n, next, every }` (heldfx.js), main.js gibt `home` (+ `fresh`) an `showWaveReport`; ui.js `homeChip()`, `.rp-home`. Schild: `createWindows()` gibt `[{ x, y, a }]` zurück, render.js stellt sie als Label (prio 3, `alpha`) in `labelQ`. Werte `CONFIG.anim.held.home.sign/signFade`. Bilder: `node tests/shot-held.mjs <präfix> de 5` (W6, 2.0 s zeigt den Chip).
 > **Stand v0.272.0 (SL-Lead, 09.12.) – Frostsee spät:** `campaign.lateHp` 2,5; Bot-Tests der Karte spielen mit `grow: true` (Helfer `tests/grow.js`, baut kein Sternen-Limit ein). Nordlager bleibt 1,0 (Befund in FEEDBACK: Stern ≤ 6 Depots und `grow` vertragen sich nicht).
 > **Stand v0.271.0 (SL-Lead, 09.12.) – Meilensteine in den Hintergrund:** `ui.setMilestoneChip(label|null)` (`.mile-chip` unter `#hud-goal`), `handlers.onMilestone` öffnet `openMilestone()`; kein Auto-Öffnen mehr. Text `CONFIG.milestones.chip`. Bilder: `shot-milestone.mjs`, `shot-master.mjs`, `shot-shift.mjs` tippen zuerst den Knopf.
 > **Stand v0.270.0 (SL-Lead, 09.12.) – Wetter raus (Paket A):** `weatherview.js`, `THEME.weather`, `winterArt.snowfall`, Schicht `haze`/`snow`, Schalter „Wetter“ (`settings.js`, `meta.weatherOn` bleibt ungenutzt liegen) gelöscht; `drawBiomeLive`/`drawWinterLive` ohne `weather`. Test in `settings.test.js`.
@@ -29,6 +30,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Ideen
 
+- **Häuser mit Wirkung** (QA-Spaß 09.12., R2 6/10: „Das Haus ist Schmuck, keine Wahl“): Jedes bewohnte Haus zahlt am Wellenende +2 Gold (oder 1 Träger mehr am HQ). Dann kostet frühes Rufen mit Risiko etwas, das man sieht, und eine Serie lohnt sich. Neue Regel = Probe auf einer Karte, CEO-Ja nötig.
 - **Westader Polarnacht** (QA-Spaß 09.12., 7/10: „ab W10 steht alles in einer Linie am Fjord, die äußeren Schleifen bleiben leer“). Gemessen, nicht gebaut: Eine kleine Erzader im äußeren Westbogen (8–9, 13; 3 Depots über Reihe 9) trägt nicht. Türme im Bogen haben im Hauptbot 0 Abschüsse – die Gegner sind dort schon tot. Als Ersatz für die Brücke verliert sie (W14, ohne zweite Querung; die Ostseite hat ohne Brücke keine Granaten), als Zusatz spät nur gleich viel wie 3 Mörser mehr am Ufer (13 ♥ gegen 13 ♥). Ein Bogen wird nur wichtig, wenn dort etwas ankommt (z. B. Flieger auf dem Luftweg, der über den Bogen führt) oder wenn er Gold spart.
 - **Start-Tipp Eisenkessel: erst Bolzen, dann Kette B** (QA-Spaß 08.12., 6/10): Der Tipp schickt zuerst zu Kette B; 2 Mörser holen 12 % der Kills, die Bolzen fehlen in W10 (650 Gold übrig). Prüfen: Tipp-Reihenfolge Kette A vor B, oder die Wand W8–W10 glätten (Bot-Messung `bots-eisen.js`).
 - **Aussicht im Tagebau (QA-Spaß 08.12., Ausgeschöpft):** Eine Ecke der Treppe sieht zwei Stufen, das Feld dort ist knapp oder teuer. Gibt der Treppe eine echte Wahl („wo baue ich zuerst?“). Erst als Probe auf Ausgeschöpft.

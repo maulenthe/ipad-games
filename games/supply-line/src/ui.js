@@ -1690,6 +1690,8 @@ export function createUI(root, handlers) {
         cell(iconCanvas('depot', 18), t('Lieferungen'), fmt(m.delivered)),
         cell(goodIcon('rate', 16), t('Versorgung'), `${m.supply}\u00a0%`, m.short ? 'bad' : 'good')),
     ];
+    // QA-Spaß 09.12.: the rule of the homes stands in the report (the chip shows the way to the next one).
+    if (m.home) parts.push(el('div', { class: 'rp-home' }, t('⌂ Alle {k} Wellen ohne Verlust zieht eine Familie in ein Haus nahe dem HQ.', { k: m.home.every })));
     if (m.top) parts.push(el('div', { class: 'rp-top' }, iconCanvas(m.top.type, 26), el('span', {}, t('Bester Turm: '), el('b', {}, m.topName), t(' · {n} besiegt', { n: m.top.kills }))));
     parts.push(reportChart(m.series, m.total));
     // Spielgefühl: the bottleneck has a place – „Zeigen ›“ selects the tower that stood empty longest.
@@ -1709,7 +1711,7 @@ export function createUI(root, handlers) {
     // Clean-Pass 2026-12-03 (QA Kupferschlucht W8): one layer at a time – the report starts folded, the chip
     // carries its head line and opens the numbers on tap. The wave preview stays the one card of the build phase.
     const head = reportHead(m);
-    reportChipLabel.textContent = `${head.text} ›`;
+    reportChipLabel.textContent = `${head.text}${m.lost ? '' : homeChip(m.home)} ›`;
     reportChip.classList.toggle('bad', head.tone === 'bad');
     reportChip.classList.toggle('good', head.tone === 'good');
     report.classList.add('hidden');
@@ -1717,6 +1719,13 @@ export function createUI(root, handlers) {
     reportChip.style.animation = 'none';
     void reportChip.offsetWidth;
     reportChip.style.animation = '';
+  }
+
+  /** QA-Spaß 09.12.: „ · ⌂ 2 · nächstes in 1 Welle“ (or „ · ⌂ neu bewohnt“) after a held wave; '' without homes. */
+  function homeChip(h) {
+    if (!h) return '';
+    if (h.fresh) return t(' · ⌂ neu bewohnt');
+    return h.next === 1 ? t(' · ⌂ {n} · nächstes in 1 Welle', { n: h.n }) : t(' · ⌂ {n} · nächstes in {k} Wellen', { n: h.n, k: h.next });
   }
 
   /** Bars: gold earned per wave (the last wave in gold), a red mark on waves that cost lives; empty slots for the waves to come. */

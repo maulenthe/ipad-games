@@ -3,8 +3,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { THEME } from '../src/theme.js';
-import { heldPlan, flagPose, arrowLoud, coinCount, coinLanding, goldShown, homeCount } from '../src/heldfx.js';
-import { homeGroups, sceneryOf } from '../src/sceneryview.js';
+import { heldPlan, flagPose, arrowLoud, coinCount, coinLanding, goldShown, homeCount, homeProgress } from '../src/heldfx.js';
+import { homeGroups, sceneryOf, createWindows } from '../src/sceneryview.js';
+import { readFileSync } from 'node:fs';
 import { getMap } from '../src/sim/map.js';
 import { getNetwork } from '../src/sim/network.js';
 import { playBot, SOLID } from './helpers.js';
@@ -101,6 +102,44 @@ test('homes: one per 3 waves without loss, a wave with a loss adds nothing; endl
   assert.equal(homeCount(h(Array(15).fill(20)), 20, 15), 5, 'a clean match of 15 waves: 5 homes');
   assert.equal(homeCount(h(Array(25).fill(20)), 20, 15), 5 + 2, 'endless after wave 15: one per 5');
   assert.equal(homeCount(h([20, 21, 21]), 20, 15), 1, 'a life back (Feldlazarett) is no loss');
+});
+
+// QA-Spaß 09.12. (Note 6/10: „Die bewohnten Häuser sehe ich nicht, die Regel kenne ich nicht“).
+test('homes: the chip counts the waves to the next home; campaign 3, endless 5', () => {
+  const h = (lives) => lives.map((l, i) => ({ wave: i + 1, lives: l }));
+  assert.deepEqual(homeProgress([], 20, 15), { n: 0, next: 3, every: 3 });
+  assert.deepEqual(homeProgress(h([20, 20]), 20, 15), { n: 0, next: 1, every: 3 });
+  assert.deepEqual(homeProgress(h([20, 20, 20]), 20, 15), { n: 1, next: 3, every: 3 });
+  assert.deepEqual(homeProgress(h([20, 18, 18]), 20, 15), { n: 0, next: 1, every: 3 }, 'a loss wave adds nothing, takes nothing');
+  assert.deepEqual(homeProgress(h(Array(15).fill(20)), 20, 15), { n: 5, next: 5, every: 5 }, 'after the last campaign wave: endless rule');
+  assert.deepEqual(homeProgress(h(Array(17).fill(20)), 20, 15), { n: 5, next: 3, every: 5 });
+});
+
+test('homes: a new home shows „Neu bewohnt“ for 3 s (past the chip); homes of a loaded match show no sign', () => {
+  const map = getMap('kohlental');
+  const ctx = new Proxy({}, { get: (o, k) => (k in o ? o[k] : () => {}), set: (o, k, v) => { o[k] = v; return true; } });
+  const draw = createWindows();
+  const dark = () => -1;
+  assert.deepEqual(draw(ctx, map, 48, 0, dark, null, homeGroups(map, 2)), [], 'first frame: loaded homes, no sign');
+  assert.deepEqual(draw(ctx, map, 48, 0.1, dark, null, homeGroups(map, 2)), []);
+  const signs = draw(ctx, map, 48, 1, dark, null, homeGroups(map, 3));
+  assert.equal(signs.length, 1, 'the third home moves in: one sign');
+  const [g] = [...homeGroups(map, 3)].filter((x) => !homeGroups(map, 2).has(x));
+  const house = sceneryOf(map).find((p) => p.window && p.group === g);
+  assert.ok(Math.abs(signs[0].x - (house.col + 0.5) * 48) < 1 && signs[0].y < (house.row + 0.5) * 48, 'over the new house');
+  assert.equal(signs[0].a, 1);
+  assert.ok(H.home.sign > H.total + 1, 'the sign still stands when the chip comes');
+  const H2 = H.home;
+  assert.ok(draw(ctx, map, 48, 1 + H2.sign - H2.signFade / 2, dark, null, homeGroups(map, 3))[0].a < 1, 'fades out');
+  assert.deepEqual(draw(ctx, map, 48, 1 + H2.sign + 0.01, dark, null, homeGroups(map, 3)), [], `gone after ${H2.sign} s`);
+  // the chip and the rule in the report (ui.js), both languages
+  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  const en = readFileSync(new URL('../src/lang/en.js', import.meta.url), 'utf8');
+  for (const de of [' · ⌂ neu bewohnt', ' · ⌂ {n} · nächstes in 1 Welle', ' · ⌂ {n} · nächstes in {k} Wellen', '⌂ Alle {k} Wellen ohne Verlust zieht eine Familie in ein Haus nahe dem HQ.']) {
+    assert.ok(ui.includes(`'${de}'`), de);
+    assert.ok(en.includes(`'${de}':`), `EN: ${de}`);
+  }
+  assert.ok(en.includes("'Neu bewohnt':"));
 });
 
 test('the nearest group to the HQ moves in first; Hafenfestung W15 has ≥ 4 groups to live in', () => {

@@ -3530,12 +3530,14 @@ export function createRenderer(canvas) {
     drawLitTerrain(state, map, T, scale, now, !!view.showNet, !!view.tool, shiftNow.calm ? null : shiftNow);
     drawPathArrows(map, T, view.arrows ?? 1);
     const netNow = getNetwork(state);
-    drawWindows(ctx, map, T, now, (c, r) => { // ART P3: distance to the lighting depot, −1 = dark
+    const homeSigns = drawWindows(ctx, map, T, now, (c, r) => { // ART P3: distance to the lighting depot, −1 = dark
       const d = netNow.depotAt(c + 0.5, r + 0.5);
       if (!d) return -1;
       const k = centerOf(d);
       return Math.hypot(k.x - c - 0.5, k.y - r - 0.5);
     }, terrainHidden, homesOf(map, view.homes ?? 0));
+    // QA-Spaß 09.12.: a new home shows „Neu bewohnt“ for CONFIG.anim.held.home.sign s (a label: it moves off cards and the HUD)
+    for (const s of homeSigns) labelQ.push({ gap: false, prio: 3, text: t('Neu bewohnt'), x: s.x, y: s.y, edge: THEME.held.dot, size: 0, alpha: s.a });
     drawBiomeLive(ctx, map, T, now); // ART B2: surf, waves, lighthouse beam (coast only)
     drawWinterLive(ctx, state, map, T, now, (b) => CONFIG.buildings[b.type]?.size ?? 1); // ART B3.2: ice holes
 
@@ -3631,8 +3633,10 @@ export function createRenderer(canvas) {
       const y = l.y + m.dy / z;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
+      ctx.globalAlpha = l.alpha ?? 1;
       if (l.gap) gapPill(l.text, x, y, l.edge, l.size);
       else pill(l.text, x, y, T, l.edge);
+      ctx.globalAlpha = 1;
       ctx.textBaseline = 'alphabetic';
       const q = { text: l.text, left: r.left + m.dx, top: r.top + m.dy, right: r.right + m.dx, bottom: r.bottom + m.dy };
       labels.push(q);

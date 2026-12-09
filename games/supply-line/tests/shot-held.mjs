@@ -1,6 +1,6 @@
 // ART R1 „Die Welle ist gehalten“: Kohlental (bot SOLID) – the next wave ends, pictures of the moment and Prüfung R
 // (20 pictures à 100 ms from the hold: how many differ from the one before, and when the report shows).
-// node games/supply-line/tests/shot-held.mjs [out-prefix] [lang] [wave]   → <prefix>-0.5s.png, <prefix>-1.2s.png
+// node games/supply-line/tests/shot-held.mjs [out-prefix] [lang] [wave]   → <prefix>-0.5s.png, <prefix>-1.2s.png, <prefix>-2.0s.png
 // (a picture takes ≈ 100 ms: the names say when it was asked for)
 import { startServer } from '../../../scripts/serve.mjs';
 import { serialize } from '../src/sim/save-format.js';
@@ -39,7 +39,7 @@ try {
   let prev = null;
   let changed = 0;
   let reportAt = null;
-  const shots = { 400: `${prefix}-0.5s.png`, 1100: `${prefix}-1.2s.png` };
+  const shots = { 400: `${prefix}-0.5s.png`, 1100: `${prefix}-1.2s.png`, 2000: `${prefix}-2.0s.png` }; // 2.0 s: chip (QA-Spaß 09.12.)
   for (let i = 1; i <= 20; i++) {
     await page.waitForTimeout(Math.max(0, t0 + i * 100 - Date.now()));
     const ms = i * 100;
