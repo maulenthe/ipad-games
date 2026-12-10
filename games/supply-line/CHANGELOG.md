@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.293.10 – 2026-12-10 · Aufgeräumt: Warnungen vor Saboteuren, Eisgang und Tross in eigener Datei
+- **Im Spiel ändert sich nichts.** Die Warn-Zeilen auf der Karte („Saboteure in Welle 7“, „Funkloch in Welle 9: 2 Wege“, „Eisgang nach Welle 8: 1 Weg“, „Tross in Welle 4“) und die Ringe um das bedrohte Depot oder die bedrohte Verbindung stehen jetzt in einer eigenen Datei. Die Hauptdatei ist damit 126 Zeilen kürzer (2.628 → 2.502).
+
 ## v0.293.9 – 2026-12-10 · Aufgeräumt: Die Kamera hat eine eigene Datei
 - **Im Spiel ändert sich nichts.** Startansicht, freie Fläche neben der Anzeige und die Kamerafahrten stehen jetzt in einer eigenen Datei. Die Hauptdatei ist damit 220 Zeilen kürzer (2.845 → 2.628). Geprüft: Auf allen 15 Karten zeigt die Startansicht dasselbe Bild wie vorher, kein Weg liegt unter der Anzeige.
 

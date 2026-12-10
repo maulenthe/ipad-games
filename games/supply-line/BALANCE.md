@@ -2,6 +2,17 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-10 – v0.293.9, Vorposten und Nordlager: Wo bleibt das Gold? (SL-Lead, Normal, Seed 1)
+
+| Karte · Versuch | Hauptbot fest / mit `grow` | Gegenprobe fest / mit `grow` | Befund |
+|---|---|---|---|
+| Vorposten heute (lateHp 0,7) | `LINK_V` 16 ♥ (1.848 Gold) / 16 ♥ | getrennt 7 ♥ / 7 ♥ | nach W14 kein ♥-Verlust |
+| Vorposten lateHp 1,2 · 1,5 · 2,0 · 3,0 | 16 · 16 · 16 · L22 / 16 · 16 · 16 · L22 | getrennt L18 (fest), mit `grow` 2 ♥ · L18 · L18 | Verbund hält alle Spätwellen, kippt erst im Finale; `grow` hilft nicht |
+| Vorposten Spätwellen +Flieger, +Luftschiffe, +40/60 Läufer, +Heiler/Schilde, +Saboteure ×2 | `LINK_V` immer 16 ♥ / 16 ♥ | getrennt L17–L21 bzw. 1–7 ♥ | Verbund ist unberührbar; jede Last trifft nur „getrennt“ |
+| Nordlager mit Depot-Weiche, ≤ 6 Depots, lateHp 1,0 · 1,2 | Umschlag L25 / L25 · Arsenal 20 ♥ / L25 | Eingang 20 ♥ / 13 ♥ (1,2) · ohne Flak 16 ♥ (Umschlag 1,0) | Finale 20 → 0 ♥ in einer Welle; der Eingangs-Plan bleibt besser als die Gasse |
+
+Befund: Beide Karten brauchen eine Gold-Senke ohne neuen Platz (Stufe 3 oder HQ-Stufe IV, beide Proben warten aufs Spaß-Tor). Wellen-Last allein macht Vorposten nicht tiefer, sie bestraft nur den getrennten Plan. Ohne Änderung gelassen.
+
 ## 2026-12-09 – v0.281.0, Kapitel II: späte Wellen mit eigener Frage (`tests/late-c2.mjs`)
 
 Vorher (v0.280.1): kein Hauptbot verliert nach W14 ein ♥, Gold am Ende Bergpass 1.539, Vorposten 1.620 (fest). Normal, Seed 1 (deterministisch).
@@ -103,18 +114,3 @@ Kampagne Seed 1 (Seeds 1–5 sind gleich), `spend`. ♥ = Leicht · Normal · Ei
 | 7 Salzküste Säure frisst Panzer, `etchArmor` aus · 2 · 3 · 4 | Säure-Bot Normal 16 · 16 · 20 · 20, Eisern 6 · 6 · 10 · 10; `LAB_K` 15 · 5 | Probe trägt (+4 ♥, keine Käfer-Verluste), nicht dominant; 3 ist richtig |
 | Endlos, Wachstums-Bot alt / Endlos II | Vorposten 55/65, Hafen 49/59, Eisenkessel 45/52, Bergpass 25/25, Ausgeschöpft 30/22, Salzküste 19/19 | Salzküste stirbt in Endlos-Welle 2 (Käfer 13 ♥, mit Säure W25): Endlos II greift dort nicht |
 | Endlos Eisenkessel, Meilenstein-Vorzug je 1 von 6 | immer N W48, ♥ vor dem Ende 15–22 | Wahl ändert ♥, nicht das Ende (−18 ♥ in W46–48) |
-
-## 2026-12-05 – v0.152.0, Kapitel III (Karten 11–15) × Schwierigkeit, Flak, Forschung Weiche II
-
-Kampagne, Seeds 1–5 gleich, Bots aus `tests/bots-*.js` mit `spend`. ♥ = Leicht · Normal · Eisern, „N W12“ = verloren in Welle 12.
-
-| Karte · Bot | Ergebnis | Befund |
-|---|---|---|
-| alle 5: passiv | N W2–4 | passiv verliert |
-| 11 Frostsee `FLAK_F` · `CROSS_F` (ohne Flak) · 70 % | 30 · 14 · 4 / 28 · 7 · N W8 / 14 ♥ mit 1.155 Gold Rest, 25–26 Min. | Verlust nur W5–6 (−4 Läufer, −2 Luftschiffe), ab W7 kein Verlust, auch mit 10 Luftschiffen W12 und 32 Fliegern W14; 1 Flak reicht |
-| 12 Eisgang `BRIDGE_E` · ohne Kette F · `ICE_E` | 30 · 17 · 7 / – · 20 · 10 / 29 · N W12 · N W12, 22–23 Min. | Kette F kostet 3 ♥: Flak hat keinen Moment → Auftrag |
-| 13 Gletscher `ICE_G` · `CABLE_G` · `VALLEY_G` | 30 · 18 · 8 / 30 · 11 · 1 / 30 · 16 · 6, 27 Min. | drei Wege gewinnen; ohne Flak 14 ♥ (Flak lohnt) |
-| 14 Nordlager `EAST_N` · `LINK_N` · `HOME_N` · 85 % | 30 · 20 · 10 / 28 · N W13 · N W13 / N W15 · N W12 · N W12 / 1 ♥, 20–23 Min. | Hauptbot ohne Verlust, aber Kippe: hp 0,7 → 0,75 = N W14 (−18 in einer Welle); hp ist kein sauberer Hebel |
-| 15 Polarnacht `BRIDGE_P` · `ALONE_P` · `ICE_P` · 70 % | 30 · 14 · 4 / 14 · N W12 · N W12 / N W14 · N W12 · N W11 / N W13, 26–28 Min. | Finale hält; Leiter Eisern 4 · 7 · 8 · 10 · 4 ♥ (Auftakt so schwer wie Finale) |
-| Talente 15 TP (Knoten 1–3 je Ast), Eisern | 10 ♥ auf allen 5 Karten | stark, nicht nötig (wie Kapitel II) |
-| 10 Hafenfestung, Forschung: frühes Labor (Bau 12) + je 2 Weichen / `ALL_H` 1–2 Labore | 10–12 ♥, eine Variante N / 16 ♥, Weichen erst W13–15 | Weiche ändert ≤ 2 ♥; ab W10 kein Verlust, Forschung kann sich nicht auszahlen |
