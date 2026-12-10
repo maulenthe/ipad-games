@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.60.1 · 2026-12-10 · Das Flughafen-Bild ist gleich da
+
+- Tippst du einen Flughafen zum ersten Mal an, ist „Ausbau und Hub“ schon offen. Du siehst sofort das Bild mit den freien Plätzen und was sie freischaltet. Klappst du den Abschnitt zu, bleibt er zu.
+
 ## v0.60.0 · 2026-12-10 · Tippe auf den Platz, den du bauen willst
 
 - Ein Tipp auf einen gestrichelten Platz im Flughafen-Bild bringt dich direkt zu seinem Ausbau: Das Fenster rollt zur passenden Karte und rahmt sie kurz blau ein. Ist der Ausbau noch gesperrt, zeigt es dir, ab wann er kommt.

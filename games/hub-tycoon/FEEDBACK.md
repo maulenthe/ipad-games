@@ -9,7 +9,6 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [NORMAL] (QA-Spaß, 2026-12-10) **Tipp auf den Platz im Flughafen-Bild (v0.60.0): Note 7/10, Verständlichkeit 8/10.** Gespielt per Playwright (1180 × 820, Touch): Smoke-Stand Tag 2, Berlin angetippt, „Ausbau und Hub“ geöffnet, Hub, Werbung und Bahn angetippt. Keine Konsolenfehler. **Was trägt:** Ein Tipp rahmt die passende Karte blau ein und nennt die Sperre („Kommt bei 12.000 Passagieren.“, „Kommt bei 1.000 Passagieren.“). **Was nicht trägt:** Der Abschnitt „Ausbau und Hub“ ist beim ersten Tipp auf den Flughafen zu. Das Bild mit den Plätzen sehe ich erst, wenn ich ihn öffne. **Idee:** Den Abschnitt beim ersten Besuch eines Flughafens offen zeigen.
 
 
 
@@ -79,6 +78,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 
 ## Übernommen
+
+- [x] [NORMAL] (QA-Spaß, 2026-12-10) **Tipp auf den Platz im Flughafen-Bild (v0.60.0): Note 7/10, Verständlichkeit 8/10.** Gespielt per Playwright (1180 × 820, Touch): Smoke-Stand Tag 2, Berlin angetippt, „Ausbau und Hub“ geöffnet, Hub, Werbung und Bahn angetippt. Keine Konsolenfehler. **Was trägt:** Ein Tipp rahmt die passende Karte blau ein und nennt die Sperre („Kommt bei 12.000 Passagieren.“, „Kommt bei 1.000 Passagieren.“). **Was nicht trägt:** Der Abschnitt „Ausbau und Hub“ ist beim ersten Tipp auf den Flughafen zu. Das Bild mit den Plätzen sehe ich erst, wenn ich ihn öffne. **Idee:** Den Abschnitt beim ersten Besuch eines Flughafens offen zeigen. → erledigt in v0.60.1 (Abschnitt beim ersten Besuch jedes Flughafens offen).
 
 - [x] [NORMAL] (QA-Spaß, 2026-12-10) **Flughafen zeigt den Weg (Berlin, v0.59.0): Note 6/10, Verständlichkeit 7/10.** Gespielt per Playwright (1180 × 820, Touch): Start mit Route Berlin–Paris, 5 Spieltage, Stadt-Fenster Berlin → „Ausbau und Hub“. Keine Konsolenfehler. **Was trägt:** „Hub · ab 12.000“ und der blaue nächste Platz lesen sich wie ein Fortschrittsbalken. „Werbung“ passt jetzt in den Kasten. **Was nicht trägt:** (1) Die Schrift in den Plätzen ist sehr klein („Startbahn · 100 Tsd. €“, etwa 9 px bei 1180 × 820), blau auf blau gestrichelt. (2) Der blaue Platz sieht aus wie ein Knopf, aber ein Tipp darauf tut nichts. Die Ausbau-Karten stehen erst darunter, außerhalb des Bildschirms. **Idee:** Ein Tipp auf einen Platz scrollt zu seiner Ausbau-Karte und hebt sie hervor; die Schrift im Bild mindestens so groß wie der Fließtext. → erledigt in v0.60.0 (Tipp auf Platz rollt zur Karte und rahmt sie ein; Schrift im Bild 15–16 px).
 - [x] [NORMAL] (QA-Spaß, 2026-12-09) **Dein Flughafen als Bild (v0.58.0): Note 6/10, Verständlichkeit 7/10.** Kurz angespielt (1180 × 820, Touch): Start BER–PAR, Tag 2, Berlin → „Ausbau und Hub“. Keine Konsolenfehler. **Was trägt:** Das Bild ist ruhig, Terminal und gestrichelte Plätze („Hub“, „Werbung“, freie Startbahnen) zeigen auf einen Blick, was noch geht. **Was nicht trägt:** Am Anfang ist alles gestrichelt und gesperrt („Kommt bei 1.000 Passagieren“, „Hub: 12.000“) – das Bild zeigt Ziele, aber im Bild steht nicht, wann sie kommen. „Werbung“ füllt seinen Kasten bis zum Rand. **Idee:** In jeden gestrichelten Platz die Schwelle schreiben („Hub · ab 12.000“) und den nächsten Platz leicht hervorheben, dann wird das Bild zum Fortschrittsbalken. → erledigt in v0.59.0 (Schwelle oder Preis in jedem freien Platz, nächster Platz blau).

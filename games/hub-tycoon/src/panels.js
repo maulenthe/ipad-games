@@ -36,6 +36,8 @@ const models = Object.entries(CONFIG.planes);
 
 // Open "Details" sections survive the rebuild of a panel.
 const openDetails = new Set();
+// The first visit of an airport shows "Ausbau und Hub" open, so the picture with the free places is in view.
+const seenAirports = new Set();
 
 function details(id, label, ...content) {
   const node = el('details', { class: 'more', open: openDetails.has(id) ? '' : null }, el('summary', {}, label), ...content);
@@ -334,6 +336,7 @@ function airportUpgradeCard(state, city, upgrade, dispatch) {
 export function airportPanel(state, id, ctx) {
   const ap = state.airports[id];
   if (!ap) return null;
+  if (!seenAirports.has(id)) { seenAirports.add(id); openDetails.add('airport'); }
   const c = CITY[id];
   const N = CONFIG.network;
   const cap = capacity(id, state);
