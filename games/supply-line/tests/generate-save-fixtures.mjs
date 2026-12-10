@@ -38,11 +38,22 @@ if (progressed.saveVersion === 1) {
   applyAction(progressed, { type: 'startWave' });
 }
 for (let i = 0; i < 120; i++) step(progressed, 0.05);
-process.stdout.write(JSON.stringify({ state, progressed }));
+const later = structuredClone(progressed);
+if (later.saveVersion > 1) {
+  later.lives = 100000;
+  for (let i = 0; i < 40000 && !(later.phase === 'wave' && later.wave >= 4); i++) {
+    if (later.phase === 'build') applyAction(later, { type: 'startWave' });
+    step(later, 0.05);
+  }
+  if (later.phase !== 'wave' || later.wave < 4) throw new Error('Could not reach wave 4 in save version ' + later.saveVersion);
+  for (let i = 0; i < 120; i++) step(later, 0.05);
+}
+process.stdout.write(JSON.stringify({ state, progressed, later }));
 `);
-    const { state, progressed } = JSON.parse(execFileSync(process.execPath, [runner], { encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 }));
+    const { state, progressed, later } = JSON.parse(execFileSync(process.execPath, [runner], { encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 }));
     if (state.saveVersion !== version || progressed.saveVersion !== version) throw new Error(`Unexpected save version for ${commit}`);
-    fixtures.push({ version, commit, state, progressed });
+    fixtures.push({ version, commit, state, progressed, later });
+    rmSync(dir, { recursive: true, force: true });
   }
   fixtures.sort((a, b) => a.version - b.version);
   writeFileSync('games/supply-line/tests/historical-saves.json', JSON.stringify(fixtures) + '\n');

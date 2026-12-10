@@ -124,7 +124,7 @@ test('every supported save version has a migration path and remains playable', (
 test('historical starting and built-network saves migrate and keep running', () => {
   const fixtures = JSON.parse(readFileSync(new URL('./historical-saves.json', import.meta.url), 'utf8'));
   assert.deepEqual(fixtures.map((f) => f.version), Array.from({ length: SAVE_VERSION }, (_, i) => i + 1));
-  for (const { version, state, progressed } of fixtures) {
+  for (const { version, state, progressed, later } of fixtures) {
     if (version > 1) {
       for (const type of ['depot', 'sawmill', 'boltshop', 'crossbow']) {
         assert.ok(progressed.buildings.some(b => b.type === type), `version ${version}: built ${type}`);
@@ -133,7 +133,8 @@ test('historical starting and built-network saves migrate and keep running', () 
       assert.ok(progressed.enemies.length > 0, `version ${version}: enemies in flight`);
       assert.ok(progressed.carriers.length > 0, `version ${version}: deliveries in flight`);
     }
-    for (const sample of [state, progressed]) {
+    if (version > 1) assert.ok(later.wave >= 4 && later.phase === 'wave', `version ${version}: later wave`);
+    for (const sample of [state, progressed, later]) {
       assert.equal(sample.saveVersion, version);
       const back = deserialize(JSON.stringify(sample));
       assert.equal(back.saveVersion, SAVE_VERSION, `version ${version}`);
