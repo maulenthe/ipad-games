@@ -69,7 +69,16 @@ function fuzz(seed, count, mapId = CONFIG.defaultMap) {
     if (!r.ok) assert.equal(typeof r.reason, 'string');
     const ticks = randInt(drv, 0, 12);
     for (let t = 0; t < ticks; t++) step(s, DT);
-    if (i % 250 === 0) checkInvariants(s, `action ${i}`);
+    if (i % 250 === 0) {
+      checkInvariants(s, `action ${i}`);
+      // A resumed game must respond to the same next action and simulation ticks.
+      const uninterrupted = structuredClone(s);
+      const resumed = deserialize(serialize(s));
+      const next = randomAction({ rng: drv.rng }, uninterrupted);
+      assert.deepEqual(applyAction(resumed, next), applyAction(uninterrupted, next), `${mapId}: action ${i} after loading`);
+      for (let tick = 0; tick < 20; tick++) { step(uninterrupted, DT); step(resumed, DT); }
+      assert.deepEqual(JSON.parse(serialize(resumed)), JSON.parse(serialize(uninterrupted)), `${mapId}: action ${i} continuation`);
+    }
   }
   checkInvariants(s, 'end');
   return s;
