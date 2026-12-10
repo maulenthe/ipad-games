@@ -94,6 +94,8 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Review Supply Line
 
+- 10.12. · Rostfluss, Bot auf Normal (Seeds 1/7/17): Passiv fällt W3, Westufer W14; Brücke gewinnt W15 mit 17 ♥, vier Depots mit 14 ♥ und erfüllter Herausforderung. Auf Leicht gewinnt auch das Westufer mit 30 ♥. Prüfen, ob der Brückenbedarf auf Normal früh genug erkennbar ist und ob die optionale Brücke auf Leicht gewollt ist; keine Balanceänderung aus Bot-Partien. Nachbau: `codex/sl-d6-rostfluss`, `node games/supply-line/tests/d6-rostfluss.mjs --summary`.
+
 - 10.12. · Kohlental, Leicht, Tutorial per Browser: Ein Waldfeld außerhalb des Netzes meldet „Baue zuerst ein Depot in der Nähe“, obwohl die Bauleiste auf Schritt 2 nur Sägewerk, Werkstatt und Armbrust anbietet. Ein näherer Waldplatz lässt sich bauen (320 → 290 Gold), Tutorial geht zu Schritt 3; keine Seitenfehler.
 - 04.12. · Salzküste per Bot vollständig gespielt: Normal 1.355 s, Sieg mit 20 Leben und drei Sternen; Leicht 1.277 s, 30 Leben. Prüfen, ob der Versorgungsengpass für Menschen auf Normal spürbar genug ist; keine Balanceänderung aus diesem Einzelversuch.
 
