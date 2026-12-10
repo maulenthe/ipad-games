@@ -14,7 +14,7 @@ SLC-030 Bergpass (#94, #97, #99: Steigung, Seilbahn, Steigungsband) und SLC-031 
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
-- 10.12. · D2: 15.000 Zufallsaktionen über 15 Karten mit Speicher-Rundlauf; echte, aus Git-Versionen 1–47 erzeugte Anfangsstände migrieren und laufen weiter. Fortgeschrittene historische Partien bleiben offen.
+- 10.12. · D2: 15.000 Zufallsaktionen über 15 Karten mit Speicher-Rundlauf; historische Anfangsstände 1–47 und gebaute Netze mit laufender Welle 2–47 migrieren und laufen weiter. Smoke mit System-Chromium grün.
 
 - 04.12. · SLC-016 auf `codex/sl-c016-main` direkt von main vorbereitet: HQ IV/V, Migration v30→v31. Kontroll-Bot W46, mit explizitem HQ-IV/V-Ausbau W48; alter Erschwernis-Test unverändert grün. „Je Gold“ kollidiert mit dem UX-Test und bleibt intern. Guard und 1.376 Tests grün; Smoke: Supply Line 1180×820 und 1366×1024 grün, Index 1180×820 meldet fehlendes `/favicon.ico` (zweifach); Gesamtprüfung rot, Sichtprüfung offen. Branch hinter main; kein Force-Push.
 

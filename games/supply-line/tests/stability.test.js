@@ -110,17 +110,26 @@ test('every supported save version has a migration path and remains playable', (
   }
 });
 
-test('historical saves migrate and keep running', () => {
+test('historical starting and built-network saves migrate and keep running', () => {
   const fixtures = JSON.parse(readFileSync(new URL('./historical-saves.json', import.meta.url), 'utf8'));
   assert.deepEqual(fixtures.map((f) => f.version), Array.from({ length: SAVE_VERSION }, (_, i) => i + 1));
-  for (const { version, state } of fixtures) {
-    assert.equal(state.saveVersion, version);
-    const back = deserialize(JSON.stringify(state));
-    assert.equal(back.saveVersion, SAVE_VERSION, `version ${version}`);
-    assert.equal(back.seed, 17, `version ${version}: seed`);
-    for (let tick = 0; tick < 100; tick++) step(back, DT);
-    checkInvariants(back, `historical version ${version}`);
-    assert.deepEqual(deserialize(serialize(back)), JSON.parse(serialize(back)), `version ${version}: round trip`);
+  for (const { version, state, progressed } of fixtures) {
+    if (version > 1) {
+      for (const type of ['depot', 'sawmill', 'boltshop', 'crossbow']) {
+        assert.ok(progressed.buildings.some(b => b.type === type), `version ${version}: built ${type}`);
+      }
+      assert.equal(progressed.phase, 'wave', `version ${version}: a running wave`);
+    }
+    for (const sample of [state, progressed]) {
+      assert.equal(sample.saveVersion, version);
+      const back = deserialize(JSON.stringify(sample));
+      assert.equal(back.saveVersion, SAVE_VERSION, `version ${version}`);
+      assert.equal(back.seed, 17, `version ${version}: seed`);
+      if (version > 1) assert.deepEqual(back.buildings.map(b => b.type), sample.buildings.map(b => b.type), `version ${version}: buildings`);
+      for (let tick = 0; tick < 100; tick++) step(back, DT);
+      checkInvariants(back, `historical version ${version}`);
+      assert.deepEqual(deserialize(serialize(back)), JSON.parse(serialize(back)), `version ${version}: round trip`);
+    }
   }
 });
 

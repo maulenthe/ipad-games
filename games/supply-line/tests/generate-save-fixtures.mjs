@@ -1,4 +1,4 @@
-// Regenerate historical starting saves using only this repository's own Git history.
+// Regenerate historical starting and built-network saves using this repository's own Git history.
 // Run from the repository root; the checked-in fixtures make tests independent of Git.
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -18,10 +18,31 @@ try {
     const archive = execFileSync('git', ['archive', commit, 'games/supply-line/src'], { maxBuffer: 20 * 1024 * 1024 });
     execFileSync('tar', ['-x', '-C', dir], { input: archive });
     const runner = join(dir, 'create.mjs');
-    writeFileSync(runner, "import { createState, step } from './games/supply-line/src/sim/state.js';\nconst s = createState(17);\nfor (let i = 0; i < 20; i++) step(s, 0.05);\nprocess.stdout.write(JSON.stringify(s));\n");
-    const state = JSON.parse(execFileSync(process.execPath, [runner], { encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 }));
-    if (state.saveVersion !== version) throw new Error(`Unexpected save version for ${commit}`);
-    fixtures.push({ version, commit, state });
+    writeFileSync(runner, `import { createState, step } from './games/supply-line/src/sim/state.js';
+import { applyAction } from './games/supply-line/src/sim/actions.js';
+const state = createState(17);
+for (let i = 0; i < 20; i++) step(state, 0.05);
+const progressed = createState(17);
+if (progressed.saveVersion === 1) {
+  applyAction(progressed, { type: 'toggleMarker', col: 1, row: 1 });
+} else {
+  progressed.gold = 1500;
+  for (const building of ['depot', 'sawmill', 'boltshop', 'crossbow']) {
+    let placed = false;
+    for (let row = 0; row < progressed.world.rows && !placed; row++) {
+      for (let col = 0; col < progressed.world.cols && !placed; col++) {
+        placed = applyAction(progressed, { type: 'build', building, col, row }).ok;
+      }
+    }
+  }
+  applyAction(progressed, { type: 'startWave' });
+}
+for (let i = 0; i < 120; i++) step(progressed, 0.05);
+process.stdout.write(JSON.stringify({ state, progressed }));
+`);
+    const { state, progressed } = JSON.parse(execFileSync(process.execPath, [runner], { encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 }));
+    if (state.saveVersion !== version || progressed.saveVersion !== version) throw new Error(`Unexpected save version for ${commit}`);
+    fixtures.push({ version, commit, state, progressed });
   }
   fixtures.sort((a, b) => a.version - b.version);
   writeFileSync('games/supply-line/tests/historical-saves.json', JSON.stringify(fixtures) + '\n');
