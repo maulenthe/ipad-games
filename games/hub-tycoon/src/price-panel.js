@@ -121,9 +121,9 @@ export function pricePanel(state, route, { apply, close }) {
       rival ? el('p', { class: 'rival-hint' }, dearerPercent(state, route.a, route.b, next.price) === 0
         ? `Nicht teurer als ${CONFIG.competition.name}: Nach ${days(CONFIG.competition.beatDays, true)} gibt sie auf.`
         : `Teurer als ${CONFIG.competition.name}: Sie bleibt und nimmt dir Reisende.`) : null,
-      next.fullTerminals.length ? null : el('p', { class: 'muted' }, next === best ? 'Dieser Preis bringt mit deinen Flugzeugen den höchsten Gewinn.'
-          : next.demand > next.seats ? 'Mehr Reisende als Sitze: Ein höherer Preis kostet dich keine Fluggäste.'
-            : 'Leere Sitze: Ein niedrigerer Preis füllt die Flugzeuge.')].filter(Boolean));
+      next.fullTerminals.length ? null : el('p', { class: 'muted' }, next === best ? 'Im Plan bringt dieser Preis mit deinen Flugzeugen den höchsten Gewinn.'
+          : next.demand > next.seats ? 'Im Plan bleiben bei höherem Preis genug Reisende für alle Sitze.'
+            : 'Im Plan kann ein niedrigerer Preis leere Sitze füllen.')].filter(Boolean));
     drawPriceCurve(canvas, estimates, next);
   }
   refresh();
@@ -131,7 +131,8 @@ export function pricePanel(state, route, { apply, close }) {
     el('h2', {}, 'Ticketpreis · ' + routeName(route)),
     el('p', { class: 'muted' }, '10 % teurer: 10 % weniger Reisende. Die Kurve zeigt den Gewinn pro Tag.'),
     current.fullTerminals.length ? el('p', { class: 'rival-hint' },
-      `${current.fullTerminals.length === 1 ? 'Terminal' : 'Terminals'} ${current.fullTerminals.map(id => CITY[id].name).join(' und ')} voll. Der Plan berücksichtigt die Warteschlange nicht; der Gewinn kann abweichen.`) : null,
+      `${current.fullTerminals.length === 1 ? 'Terminal' : 'Terminals'} ${current.fullTerminals.map(id => CITY[id].name).join(' und ')} voll. Der Plan berücksichtigt die Warteschlange nicht; der Gewinn kann abweichen.`)
+      : el('p', { class: 'muted' }, 'Der Plan berücksichtigt die Warteschlange nicht; der Gewinn kann abweichen.'),
     rival ? rivalCard(state, route) : null,
     rivalChoiceCard(state, route),
     canvas,

@@ -46,7 +46,13 @@ test('a price panel warns of the unreliable plan for a full terminal', () => {
     const text = collect(pricePanel(state, route, { apply() {}, close() {} }));
     assert.match(text, /Terminal Berlin voll/);
     assert.match(text, /Gewinn kann abweichen/);
-    assert.doesNotMatch(text, /Dieser Preis bringt mit deinen Flugzeugen den höchsten Gewinn/);
+    assert.doesNotMatch(text, /höchsten Gewinn/);
+    state.airports.BER.waiting = [];
+    addWaiting(state.airports.BER, 'PAR', 'PAR', Math.floor(capacity('BER', state) / 2), state.day);
+    const halfText = collect(pricePanel(state, route, { apply() {}, close() {} }));
+    assert.match(halfText, /Plan berücksichtigt die Warteschlange nicht/);
+    assert.doesNotMatch(halfText, /Terminal Berlin voll/);
+    assert.doesNotMatch(halfText, /Dieser Preis bringt mit deinen Flugzeugen den höchsten Gewinn/);
   } finally {
     if (original === undefined) delete globalThis.document;
     else globalThis.document = original;

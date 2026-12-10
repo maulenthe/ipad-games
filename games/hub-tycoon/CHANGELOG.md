@@ -2,7 +2,7 @@
 
 ## v0.60.4 · 2026-12-10 · Preisplan mit Engpass-Hinweis
 
-- Ist ein Terminal an einer Route voll, weist der Ticketpreis-Vergleich jetzt darauf hin, dass seine Gewinnrechnung die Warteschlange nicht einrechnet. Flugzeuge schaffen beim Abflug wieder Platz und nehmen bereits Wartende mit; der tatsächliche Gewinn kann vom Plan abweichen.
+- Der Ticketpreis-Vergleich erklärt jetzt, dass seine Gewinnrechnung die Warteschlange nicht einrechnet. Ein volles Terminal nennt er zusätzlich beim Namen. Flugzeuge schaffen beim Abflug wieder Platz und nehmen bereits Wartende mit; der tatsächliche Gewinn kann vom Plan abweichen.
 
 ## v0.60.3 · 2026-12-10 · Ein passender Tipp bei Verlust
 
