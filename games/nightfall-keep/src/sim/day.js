@@ -69,9 +69,10 @@ export function morning(state) {
   if (won) state.result = victoryResult(state);
   if (ended && !won) state.result = { objectiveMissed: true };
   recordNightReport(state, ended ? null : morningIncomeSources(state));
-  const { income } = state.report;
+  const { income, plunder } = state.report;
   if (!ended) {
-    state.gold += income;
+    // QA 10.12.: the vanguard's loot is missing from this morning's gold.
+    state.gold = Math.max(0, state.gold + income - (plunder?.gold ?? 0));
     state.stats.goldEarned += income;
     rebuildRuins(state);
   }

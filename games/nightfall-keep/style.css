@@ -433,3 +433,4 @@ textarea {
 .lesson-build .building-icon { width: 32px; height: 32px; flex: none; }
 .building-option.closed { opacity: .55; cursor: default; }
 .enemy-answer { color: var(--accent-text); font-weight: 600; }
+.report-loot { font-weight: 600; }

@@ -2,6 +2,12 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-10 – v0.82.0, NK-103 Vorhut plündert (NK-Lead), Normal, Seeds 1–20, alle zehn Karten
+
+- `siegeBot`: 1 / 200 verloren (Furt, Nacht 11; v0.81: 2). Beute je Partie 0–10 Gold (Tiefwald 9,8, Furt 6,8): Die gute Burg schützt ihre Häuser.
+- `villageBot` (kein Mauerbau an neuen Straßen): Beute bis 11 Gold je Partie (Tiefwald). Niederlagen wie vorher am Ende der Belagerung (Steinkrone, Klippenwacht, Nachtzinne).
+- Test: Frostmark Seed 11, drei Häuser an der neuen Straße → 3 Häuser geplündert, −21 Gold.
+
 ## 2026-12-10 – v0.81.0, NK-101 Rabenhöhe (NK-Lead), Normal, `siegeBot`, Seeds 1–40
 
 - v0.80.1: 2 Niederlagen in Seeds 1–20 (Seed 10, 11, Nacht 5, Hügelpfad). Der Bot-Turm auf dem Westhügel stand an der Mauer und brannte jede Nacht; Gold je Morgen nur 6–32.

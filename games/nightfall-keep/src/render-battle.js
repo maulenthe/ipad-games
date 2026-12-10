@@ -45,6 +45,7 @@ export function createBattlePainter(ctx, { P, glow, shadow, hpBar }) {
         ctx.restore();
         if (e.hit > 0) strikeLines(ctx, e.x, e.y, e.hit, CONFIG.fx.hitFlash, A.fire);
         hpBar(e.x, e.y - size / 2 - 8, body, e.hp / e.maxHp);
+        if (e.loot) drawSack(e.x + body * 0.6, e.y - body * 0.2, body * 0.45);
         continue;
       }
       ctx.fillStyle = e.hit > 0 ? A.flash : P.enemy;
@@ -109,8 +110,23 @@ export function createBattlePainter(ctx, { P, glow, shadow, hpBar }) {
       else if (e.type === 'darkness') softHalo(e.x, e.y - body * 0.45, body * 0.8);
       if (def.arrowDamageFactor !== undefined) drawShield(e, body);
       hpBar(e.x, e.y - body * 1.75, body, e.hp / e.maxHp);
+      if (e.loot) drawSack(e.x - body * 0.8, e.y - body * 0.1, body * 0.45);
     }
     ctx.globalAlpha = 1;
+  }
+
+  /** QA 10.12.: a plunderer runs off with a sack of gold. */
+  function drawSack(x, y, r) {
+    ctx.fillStyle = A.gold;
+    ctx.strokeStyle = A.woodDark;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x - r * 0.35, y - r * 0.8);
+    ctx.quadraticCurveTo(x - r * 1.1, y + r * 0.2, x - r * 0.6, y + r * 0.8);
+    ctx.lineTo(x + r * 0.6, y + r * 0.8);
+    ctx.quadraticCurveTo(x + r * 1.1, y + r * 0.2, x + r * 0.35, y - r * 0.8);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x - r * 0.45, y - r * 0.55); ctx.lineTo(x + r * 0.45, y - r * 0.55); ctx.stroke();
   }
 
   function drawHydraHeads(x, y, body) {
@@ -225,6 +241,17 @@ export function createBattlePainter(ctx, { P, glow, shadow, hpBar }) {
       } else if (f.kind === 'collapse') {
         ctx.fillStyle = alpha(THEME.day.fog, 0.6 * k);
         ctx.beginPath(); ctx.arc(f.x, f.y, 20 + (1 - k) * 30, 0, TAU); ctx.fill();
+      } else if (f.kind === 'loot') {
+        // "−5" in gold rises from the plundered building.
+        const y = f.y - CONFIG.map.slotRadius * 1.6 - (1 - k) * 34;
+        ctx.globalAlpha = Math.min(1, k * 2);
+        ctx.font = `800 20px ${THEME.font}`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.lineWidth = 4; ctx.strokeStyle = A.woodDark;
+        ctx.strokeText('−' + f.gold, f.x, y);
+        ctx.fillStyle = A.gold;
+        ctx.fillText('−' + f.gold, f.x, y);
+        ctx.globalAlpha = 1;
       }
     }
   }

@@ -6,11 +6,22 @@ import { pointOnPath } from './sim/map.js';
 import { detourCorner, walkersAround } from './sim/detour.js';
 import { freeRow } from './attack-view.js';
 import { isVanguard } from './sim/waves.js';
+import { lootCap, plunderTargets } from './sim/plunder.js';
 
 const A = THEME.accent;
 const TAU = Math.PI * 2;
 const tmp = { x: 0, y: 0, ux: 0, uy: 0 };
 const signs = []; // signs placed this frame
+const plunderCache = { paths: null, wave: null, slots: [] };
+
+/** QA 10.12.: the buildings tonight's vanguards can plunder. Recomputed when roads (every build) or the plan change. */
+function plunderedTonight(state) {
+  if (plunderCache.paths !== state.paths || plunderCache.wave !== state.wave) {
+    plunderCache.paths = state.paths; plunderCache.wave = state.wave;
+    plunderCache.slots = state.wave.attacks.flatMap(({ pathId }) => plunderTargets(state, pathId));
+  }
+  return plunderCache.slots;
+}
 
 export const isRoadBarrierSlot = (state, id) => {
   const b = state.slots[id]?.building;
@@ -58,6 +69,14 @@ export function createSignPainter(ctx) {
   function drawPreviewBadges(state, z, hudEdge, attackEdges) {
     if (state.phase !== 'day') return;
     const R = THEME.attackBadge.reach;
+    const plundered = plunderedTonight(state).filter(slot => slot.building && !slot.building.ruined);
+    ctx.strokeStyle = alpha(A.preview, 0.9);
+    ctx.lineWidth = 3 / Math.min(1, z);
+    ctx.setLineDash([8, 6]);
+    for (const slot of plundered) {
+      ctx.beginPath(); ctx.arc(slot.x, slot.y, CONFIG.map.slotRadius * 1.5, 0, TAU); ctx.stroke();
+    }
+    ctx.setLineDash([]);
     for (const atk of state.wave.attacks) {
       if (attackEdges.some(edge => edge.pathId === atk.pathId)) continue;
       const path = state.paths[atk.pathId];
@@ -76,6 +95,10 @@ export function createSignPainter(ctx) {
       const label = boss ? CONFIG.enemies[boss].name : (isVanguard(state, atk.pathId) ? 'Vorhut · ' : '') + attackLabel(atk.counts, n);
       const fill = !boss && atk.counts.shieldbearer ? A.shieldPreview : A.preview;
       drawBadge(badge.x, badge.y, label, z, A.previewText, fill, badge, hudEdge);
+    }
+    // The vanguard plunders: each house, farm or mine it can reach shows the gold it may lose (badges after the attack badges).
+    for (const slot of plundered) {
+      drawBadge(slot.x, slot.y - CONFIG.map.slotRadius * 2.2, '💰 −' + lootCap(slot), z, A.previewText, A.preview);
     }
     // A road of the second act: quiet until its night, then the enemy comes this way too.
     for (const path of state.paths) {

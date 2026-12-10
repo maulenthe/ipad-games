@@ -1,12 +1,13 @@
 import { buildingDef, isRoadBarrier } from './rules.js';
 import { CONFIG } from '../config.js';
 import { isVanguard } from './waves.js';
+import { plunderSummary } from './plunder.js';
 
 export function openNightReport(state, elapsed = 0) {
   return { startKills: state.stats.kills, startLost: state.stats.lost,
     startTroopsLost: state.stats.troopsLost ?? 0, elapsed, roads: {}, buildingHits: {}, buildingHitsPartial: false, breaches: [],
     trapsPrepared: state.slots.filter(({ building }) => building?.type === 'fireTrap' && !building.ruined).length,
-    trapTriggers: 0, trapHits: 0, trapKills: 0, detours: 0, retreated: [] };
+    trapTriggers: 0, trapHits: 0, trapKills: 0, detours: 0, retreated: [], plunder: [] };
 }
 
 /** QA 09.12.: a vanguard raids, it does not conquer. It never takes the keep below `1 - CONFIG.nights.vanguardRaid`
@@ -102,6 +103,7 @@ function finishNightReport(state, incomeSources) {
     strongest, damage: Math.round(damage),
     damagedBuildings: damagedBuildings(state), buildingHitsPartial: log.buildingHitsPartial,
     vanguard: vanguardReport(state),
+    plunder: plunderSummary(state),
   };
 }
 

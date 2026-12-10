@@ -10,6 +10,7 @@ import { castleArrowDamage, councilManaCap, councilManaRate, hasDecree, trapCool
 import { stepTroops, damageTroop, troopNear } from './troops.js';
 import { goesAround } from './detour.js';
 import { endlessHpFactor } from './waves.js';
+import { lootLeft, plunderTarget, plunders, takeLoot } from './plunder.js';
 
 const isAlive = (b) => b && !b.ruined;
 const LIM = CONFIG.limits;
@@ -70,6 +71,7 @@ function targetValid(state, t) {
   if (!t) return false;
   if (t.kind === 'castle') return true;
   if (t.kind === 'troop') return state.troops.some((x) => x.id === t.id && !x.retreat);
+  if (t.loot) return lootLeft(state, state.slots[t.id]) > 0;
   return isAlive(state.slots[t.id].building);
 }
 
@@ -78,6 +80,11 @@ function findTarget(state, e, def, path) {
   if (wall && !goesAround(wall, def) && e.d >= wall.d - def.reach - 1) return { kind: 'slot', id: wall.slot };
   const troop = def.flying ? null : troopNear(state, e, def.reach);
   if (troop) return { kind: 'troop', id: troop.id };
+  // QA 10.12.: a vanguard goes for the gold in houses, farms and mines near its road first.
+  if (!e.way && plunders(state, e, def)) {
+    const loot = plunderTarget(state, e.x, e.y);
+    if (loot) return { kind: 'slot', id: loot.id, loot: true };
+  }
   const aggro = def.aggroRadius > 0 ? def.aggroRadius + CONFIG.map.slotRadius : 0;
   for (const s of state.slots) {
     if (!aggro || s.kind === 'wall' || !isAlive(s.building)) continue;
@@ -119,13 +126,18 @@ function healAlly(state, healer, support, dt) {
   }
 }
 
-/** QA 09.12.: once its raid share is taken, a vanguard runs away from the keep and is gone (no kill, no loot).
+function startFlee(e) {
+  e.flee = CONFIG.nights.vanguardFlee;
+  e.target = null; e.way = null;
+}
+
+/** QA 09.12.: once its raid share is taken, a vanguard runs away from the keep and is gone (no kill).
+ * A raider with a sack of loot runs the same way (QA 10.12.).
  * Returns 0 (no flight), 1 (running away) or 2 (gone from the field). */
 function flee(state, e, def, dt) {
   if (e.flee == null) {
     if (!state.nightReport.retreated?.includes(e.pathId)) return 0;
-    e.flee = CONFIG.nights.vanguardFlee;
-    e.target = null; e.way = null;
+    startFlee(e);
   }
   const dist = Math.hypot(e.x, e.y) || 1;
   e.ux = e.x / dist; e.uy = e.y / dist;
@@ -134,6 +146,24 @@ function flee(state, e, def, dt) {
   if (e.flee > 0) return 1;
   state.enemies.splice(state.enemies.indexOf(e), 1);
   return 2;
+}
+
+function lootAgain(state, e) {
+  const slot = plunderTarget(state, e.x, e.y);
+  return slot ? { kind: 'slot', id: slot.id, loot: true } : null;
+}
+
+/** Off the road towards a building to plunder. True while still walking. */
+function walkToLoot(e, def, slot, dt) {
+  const dx = slot.x - e.x; const dy = slot.y - e.y;
+  const dist = Math.hypot(dx, dy) || 1;
+  const stop = def.reach + CONFIG.map.slotRadius * 0.5;
+  if (dist <= stop) return false;
+  e.offRoad = true;
+  e.ux = dx / dist; e.uy = dy / dist;
+  const step = Math.min(dist - stop, def.speed * dt);
+  e.x += e.ux * step; e.y += e.uy * step;
+  return true;
 }
 
 function stepEnemies(state, dt) {
@@ -153,7 +183,12 @@ function stepEnemies(state, dt) {
     if (def.support) healAlly(state, e, def.support, dt);
     if (e.hit > 0) e.hit -= dt;
     if (e.way) { walkAround(e, def, path, dt - slowed * (e.slow ?? 0)); continue; }
-    if (!targetValid(state, e.target)) e.target = findTarget(state, e, def, path);
+    if (!targetValid(state, e.target)) {
+      // Off the road, a raider only looks for more loot; with none left it runs.
+      e.target = e.offRoad ? lootAgain(state, e) : findTarget(state, e, def, path);
+      if (e.offRoad && !e.target) { startFlee(e); continue; }
+    }
+    if (e.target?.loot && walkToLoot(e, def, state.slots[e.target.id], dt - slowed * (e.slow ?? 0))) continue;
 
     if (e.target) {
       e.cd -= dt;
@@ -192,8 +227,14 @@ function stepEnemies(state, dt) {
           const mult = slot.kind === 'wall' ? def.wallDamage ?? 1 : 1;
           const damage = def.damage * mult * (1 - synergyBonus(state, slot, 'armor'));
           noteDamage(state, e.pathId, Math.min(b.hp, damage), slot.id);
+          // The raider grabs one sack before the building can fall, then runs with it.
+          if (e.target.loot) e.loot = takeLoot(state, e, slot);
           if (damageSlot(state, slot, damage) && slot.kind === 'wall') {
             state.nightReport.breaches.push(slot.id);
+          }
+          if (e.loot) {
+            pushFx(state, { kind: 'loot', x: slot.x, y: slot.y, gold: e.loot, t: CONFIG.fx.loot, max: CONFIG.fx.loot });
+            startFlee(e);
           }
           if (thorns) {
             damageEnemy(state, e, thorns);

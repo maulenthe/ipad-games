@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.82.0 · 2026-12-10 · Die Vorhut plündert
+
+- Die **Vorhut** einer neuen Straße geht jetzt auf dein **Gold**: Ihre Plünderer verlassen die Straße und laufen zu **Häusern, Höfen und Minen** in der Nähe. Jeder nimmt **einen Sack Gold** und flieht damit.
+- Ein Haus verliert höchstens seinen Ertrag für einen Morgen, ein Hof 6 Gold. Das geraubte Gold **fehlt am nächsten Morgen**.
+- **Am Tag vorher** siehst du es: Jedes Gebäude, das die Vorhut erreicht, hat einen roten Ring und das Schild „💰 −7“. Eine Mauer auf der Straße davor oder ein Turm daneben schützt es.
+- **In der Nacht** steigt „−5“ in Gold aus dem Haus, und der Plünderer trägt einen Goldsack.
+- Die **Morgenbilanz** sagt es: „💰 Die Vorhut plünderte 3 Häuser: −21 Gold“, beim Einkommen steht „−21 geplündert“.
+- Die Anleitung und die Karte „Neuer Weg“ erklären die Plünderung.
+
 ## v0.81.0 · 2026-12-10 · Tore in der Mauer
 
 - Wo eine Straße durch deine Mauer führt, steht jetzt ein **Tor**. Du siehst auf einen Blick, wo der Feind gegen die Mauer drückt.

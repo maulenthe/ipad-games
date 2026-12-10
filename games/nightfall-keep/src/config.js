@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.81.0',
+  version: '0.82.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -673,6 +673,9 @@ export const CONFIG = {
     vanguardRaid: 0.5,
     vanguardFlee: 1.6,
     vanguardDelay: 15, // seconds: the vanguard scouts first and comes after the main force has struck
+    // QA 10.12.: a vanguard plunders. Its raiders leave the road for these buildings within `radius`, each takes one sack
+    // (`gold`, at most what the building holds: its morning income, a farm `farmGold`) and runs. The loot comes off the next morning's gold.
+    vanguardLoot: { types: ['house', 'farm', 'mine'], radius: 130, gold: 5, farmGold: 6, step: 20 },
     laterGroupGap: 8,
     waves: [
       { dirs: 1, groups: [{ type: 'raider', count: 4 }] },
@@ -718,6 +721,7 @@ export const CONFIG = {
   fx: {
     hitFlash: 0.15,
     explosion: 0.5,
+    loot: 1.2, // seconds a "−5 Gold" rises from a plundered building
     death: 0.4,
   },
 };

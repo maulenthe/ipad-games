@@ -7,7 +7,9 @@ import { isVanguard, planNight, siegeInfo, waveDef } from '../src/sim/waves.js';
 import { raidHit } from '../src/sim/night-report.js';
 import { buildingNight, lastNight, lessonFor } from '../src/sim/campaign.js';
 import { deserialize } from '../src/sim/save-format.js';
-import { playGame, runNight, villageBot } from './helpers.js';
+import { place, playGame, runNight, villageBot } from './helpers.js';
+import { lootCap, lootLeft, plunderTarget, plunderTargets, takeLoot } from '../src/sim/plunder.js';
+import { pointOnPath } from '../src/sim/map.js';
 
 const total = (def) => def.groups.reduce((sum, g) => sum + g.count, 0);
 
@@ -180,4 +182,43 @@ test('QA 09.12.: the vanguard comes after the main force and never takes the kee
   state.castle.hp = half;
   assert.equal(raidHit(state, fresh, 14), 0);
   assert.equal(raidHit(state, other, 14), 14, 'a road attacked before hits in full');
+});
+
+test('QA 10.12.: the vanguard plunders houses near its road; each raider takes one sack, the loot is missing in the morning', () => {
+  const state = createState(11, 'normal', 'frost');
+  playGame(state, villageBot, 2);
+  const attack = state.wave.attacks.find(a => isVanguard(state, a.pathId));
+  const known = state.wave.attacks.find(a => !isVanguard(state, a.pathId));
+  assert.deepEqual(plunderTargets(state, known.pathId), [], 'a known road sends no plunderers');
+  const path = state.paths[attack.pathId];
+  const houses = [250, 330, 420].map(d => {
+    const p = pointOnPath(path, path.length - d);
+    return place(state, 'house', { x: p.x + 60, y: p.y });
+  });
+  const targets = plunderTargets(state, attack.pathId);
+  for (const h of houses) assert.ok(targets.includes(h), 'the day shows every house the vanguard can reach');
+  const before = state.gold;
+  runNight(state);
+  const { plunder, income, vanguard } = state.report;
+  assert.ok(plunder.gold > 0 && plunder.buildings >= 2, JSON.stringify(plunder));
+  assert.equal(state.gold, Math.max(0, before + income - plunder.gold));
+  assert.ok(vanguard, 'the morning report has the vanguard line for the plunder');
+});
+
+test('QA 10.12.: a building holds its morning income (a farm a fixed amount); a raider takes at most one sack of it', () => {
+  const state = createState(11, 'normal', 'frost');
+  const house = state.slots.find(s => s.building?.type === 'house');
+  assert.equal(lootCap(house), CONFIG.buildings.house.income);
+  const farm = place(state, 'farm', { x: house.x + 80, y: house.y });
+  assert.equal(lootCap(farm), CONFIG.nights.vanguardLoot.farmGold);
+  const raider = { pathId: 0 };
+  let taken = 0;
+  while (lootLeft(state, house) > 0) {
+    const gold = takeLoot(state, raider, house);
+    assert.ok(gold > 0 && gold <= CONFIG.nights.vanguardLoot.gold);
+    taken += gold;
+  }
+  assert.equal(taken, CONFIG.buildings.house.income, 'never more than the house holds');
+  assert.equal(takeLoot(state, raider, house), 0);
+  assert.equal(plunderTarget(state, house.x, house.y)?.id === house.id, false, 'an empty house is no target');
 });
