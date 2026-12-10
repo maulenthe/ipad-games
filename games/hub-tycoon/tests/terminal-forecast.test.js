@@ -93,9 +93,15 @@ test('a partially full queue can change which price earns most in the next day',
     const copyRoute = copy.routes.find(item => item.id === route.id);
     copyRoute.price = plan.price;
     runDays(copy, 7);
-    return { price: plan.price, planned: plan.profit, actual: routeProfit(copyRoute.lastWeek) };
+    const actual = routeProfit(copyRoute.lastWeek);
+    let eightDays = actual;
+    for (let day = 1; day < 8; day++) { runDays(copy, 7); eightDays += routeProfit(copyRoute.lastWeek); }
+    return { price: plan.price, planned: plan.profit, actual, eightDays };
   });
   const best = key => outcomes.reduce((top, item) => item[key] > top[key] ? item : top);
   assert.notEqual(best('planned').price, best('actual').price);
   assert.ok(best('actual').actual > best('planned').actual);
+  const firstDayWinner = best('actual');
+  const planWinner = best('planned');
+  assert.ok(planWinner.eightDays > firstDayWinner.eightDays, 'the first-day winner can lose over a longer period');
 });
