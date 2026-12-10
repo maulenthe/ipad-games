@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.60.3 · 2026-12-10 · Ein passender Tipp bei Verlust
+
+- Die Wochenbilanz hilft jetzt auch bei nur einer verlustreichen Route. Bei vollen Flugzeugen empfiehlt sie, Ticketpreis und Flugkosten zu prüfen; bei leeren Sitzen und mehreren Flugzeugen nennt sie auch eine kleinere Flotte.
+- Europanetz wurde mit ruhendem und wachsendem Netz erneut geprüft: Für den dritten Stern lohnt sich der weitere Ausbau.
+
 ## v0.60.2 · 2026-12-10 · Das Tutorial verdeckt nichts mehr
 
 - Nach deiner ersten Route steht die Tutorial-Karte unter dem Routen-Fenster, nicht mehr darauf. Das Fenster endet über der Karte, du kannst darin rollen. Auf dem kleinen iPad (1180 × 820) waren vorher die unteren Zeilen verdeckt.
