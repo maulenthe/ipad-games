@@ -19,7 +19,7 @@ test('endless goal: the record to beat, then the new record in gold', () => {
 
 test('top bar shows the record instead of the stars in endless mode', () => {
   assert.match(ui, /if \(m\.record\) goalStars\.replaceChildren\(el\('span', \{ class: `goal-rec/);
-  assert.match(main, /record: state\.endless \? endlessGoal\(/);
+  assert.match(readFileSync(new URL('../src/goalview.js', import.meta.url), 'utf8'), /record: s\.endless \? endlessGoal\(/); // Code-Umbau Scheibe 10
 });
 
 test('the endless toast names the record and holds the tempo note back', () => {

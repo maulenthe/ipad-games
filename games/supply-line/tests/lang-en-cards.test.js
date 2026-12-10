@@ -44,7 +44,7 @@ test('the goal card and the card button speak English', () => {
 
 test('the code builds no German card text by hand', () => {
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
-  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/goalview.js', import.meta.url), 'utf8');
   assert.doesNotMatch(ui, /\}, 'Verstanden'\)/);
   assert.doesNotMatch(main, /`Ziel: \$\{|`Herausforderung: \$\{|text: 'Sieg'/);
 });

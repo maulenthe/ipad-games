@@ -22,7 +22,7 @@ import { isConvoy } from './sim/convoy.js';
 import { threatAim, threatJam, threatDepot, sabotageAlert, thawAlert, convoyRoute, convoyAlert, netHint } from './threatalerts.js'; // Code-Umbau Scheibe 9
 import { buildCost } from './sim/talents.js';
 import { depotBranching, checkResearch, hasTech, techAllowed, closedBy, techCost, missingReqs, missingText, switchLadder, techLevel } from './sim/tech.js';
-import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio, countChange, newEnemyTypes, surgeTypes } from './sim/waves.js';
+import { waveCount, earlyBonus, wavePreview, strengthRatio, countChange, newEnemyTypes, surgeTypes } from './sim/waves.js';
 import { createLoop, simSpeed, resumeSpeed } from './engine/loop.js';
 import { settingsModel, devAllowed } from './settings.js';
 import { attachInput } from './engine/input.js';
@@ -44,6 +44,7 @@ import { createUI, formatTime, fmt } from './ui.js';
 import { bossFacts, nextBoss, bossBar } from './boss.js';
 import { bossRoutes, bossPointers, clearOfSigns } from './bossview.js';
 import { shiftOf, shiftLabel } from './shiftview.js';
+import { hudGoal, goalText } from './goalview.js'; // Code-Umbau Scheibe 10
 import { applyTheme } from './theme.js';
 import { ammoBalance, missingLink, linkAdvice } from './sim/supply.js';
 import { createFlowSampler } from './flow.js';
@@ -63,11 +64,11 @@ import { normalizeBest, enterResult, recordOf, pointsOf } from './records.js';
 import { scoreOf } from './sim/score.js';
 import { scoreFactor } from './sim/modifiers.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
-import { campaignOrder, normalizeStars, nextMap, mapAfter, enterVictory, isGuided, menuDifficulty, nextDifficulty, levelChange, goalModel, endlessGoal, livesForStar, livesStarNotice, livesToSpare, openStars } from './campaign.js';
+import { campaignOrder, normalizeStars, nextMap, mapAfter, enterVictory, isGuided, menuDifficulty, nextDifficulty, levelChange, endlessGoal, livesForStar, livesStarNotice, openStars } from './campaign.js';
 import { arsenalFill } from './sim/logistics.js';
 import { watchStores } from './storewatch.js';
 import { breachReport, frontBreak, coverageHint, forecastAmmoCause, armorWord, stormLine, broodLine, broodAct } from './sim/breach.js';
-import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, buildLimit, crossbowRoom } from './sim/challenge.js';
+import { challengeOf, challengeIntro, challengeText, mapChallenge, buildLimit, crossbowRoom } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
 import { feedCause } from './feedcause.js';
 import { radioHole } from './sim/jammer.js';
@@ -377,31 +378,7 @@ const ui = createUI(document.getElementById('ui'), {
     location.replace(url.href);
   },
   onTipClose(id) { markTipSeen(id); },
-  goalText(g) {
-    const start = level(state.difficulty).lives;
-    const st = challengeStatus(state);
-    const stars = [
-      { on: g.marks.win, text: t('Sieg') },
-      { on: g.marks.lives, text: g.livesState === 'risk'
-        ? t('Mindestens {min} von {start} Leben (jetzt {now}, noch {spare} ♥ Puffer)', { min: livesForStar(start), start, now: state.lives, spare: livesToSpare(state.lives, start) })
-        : t('Mindestens {min} von {start} Leben (jetzt {now})', { min: livesForStar(start), start, now: state.lives }), warn: g.livesState === 'risk' },
-      st ? { on: g.marks.challenge, text: t('Herausforderung: {text} · {progress}', { text: st.text, progress: challengeProgress(st) }), bad: st.broken } : { on: true, text: t('Keine Herausforderung auf dieser Karte') },
-    ];
-    // QA 2026-12-03: the endless goal is the record (the stars of the victory are final).
-    if (g.endless || g.done > g.total) {
-      const r = g.record;
-      const text = r?.beaten ? t('{rec}. Jede weitere Welle zählt.', { rec: r.text }) : t('Halte mehr als {n} Wellen, dann hast du einen neuen Rekord.', { n: r?.wave ?? g.total });
-      return { title: t('Endlos'), text, stars, shift: g.shift?.line ?? null, shiftIdx: g.shift?.idx ?? 0 };
-    }
-    const bosses = g.bossWaves.map((w) => t('Welle {n}: {boss}', { n: w, boss: bossNameOf(w) })).join(', ');
-    const left = g.total - g.done;
-    return {
-      title: t('Ziel: {n} Wellen überstehen', { n: g.total }),
-      text: [left === 1 ? t('Noch 1 Welle.') : t('Noch {n} Wellen.', { n: left }), bosses ? t('Boss in {list}.', { list: bosses }) : '',
-        t('Verlierst du alle Leben, ist die Karte verloren.')].filter(Boolean).join(' '),
-      stars,
-    };
-  },
+  goalText: (g) => goalText(state, g), // Code-Umbau Scheibe 10: goalview.js
   onCoachNext() {
     if (typeof meta.tutorial !== 'number' || !stepAt(meta.tutorial)?.next) return;
     setTutorial(meta.tutorial + 1);
@@ -1356,44 +1333,6 @@ function updateBossBar() {
   return m.first;
 }
 
-let bossCache = { key: '', waves: [] };
-function bossWaves(total) {
-  const key = `${state.mapId}|${total}`;
-  if (bossCache.key !== key) {
-    const waves = [];
-    for (let w = 1; w <= total; w++) if (waveGroups(w, state).some((g) => CONFIG.enemies[g.type].boss)) waves.push(w);
-    bossCache = { key, waves };
-  }
-  return bossCache.waves;
-}
-
-function bossNameOf(w) {
-  const g = waveGroups(w, state).find((x) => CONFIG.enemies[x.type].boss);
-  return g ? CONFIG.enemies[g.type].name : '';
-}
-
-/** HUD goal (Design-Grundsatz 8): wave track with boss marks and the stars the lives left are worth. */
-function hudGoal() {
-  const total = waveCount(state);
-  const running = state.phase === 'wave';
-  return goalModel({
-    done: running ? state.wave - 1 : state.wave, running, total, lives: state.lives,
-    startLives: level(state.difficulty).lives, bossWaves: bossWaves(total), endless: state.endless,
-    challenge: challengeStatus(state),
-    // QA 2026-12-03: in endless mode the record replaces the campaign stars as the goal.
-    record: state.endless ? endlessGoal(state.wave - (running ? 1 : 0), endlessBase()) : null,
-    shift: shiftView(),
-  });
-}
-
-/** ART J1.2: the shift for the wave bar and its card: { idx, label, line } or null outside endless. */
-function shiftView() {
-  const s = shiftOf(state);
-  if (!s) return null;
-  const label = shiftLabel(s);
-  return { idx: s.idx, label, line: t('{shift} · Wechsel nach Welle {n}', { shift: label, n: s.until }) };
-}
-
 // ART J1.1: a new shift (after the milestone window) shows one chip under the wave bar; a loaded save shows none.
 const shiftSeen = { of: null, step: -1 };
 function watchShift() {
@@ -1938,7 +1877,7 @@ function updateUI() {
     ['lives', '', state.lives],
   ]); // UX-Pass U1: FP stand on the research button only
   ui.setModifiers(state.modifiers ?? []);
-  watchLivesStar(ui.setGoal(hudGoal()));
+  watchLivesStar(ui.setGoal(hudGoal(state, endlessBase)));
   watchShift();
   if (challengeToast) { ui.showToast(challengeToast, 3200, true, true); challengeToast = null; } // U6: after the action's own reply
   tellNews(state, { toast: ui.showToast, modalOpen: ui.isModalOpen, openThaw }); // matchnews.js: one toast per event

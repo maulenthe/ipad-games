@@ -57,7 +57,7 @@ test('HUD: the risk star glows, a lost star falls, both calm with reduced motion
   assert.match(css, /\.goal-stars i\.life\.drop \{[^}]*animation: star-drop/);
   assert.match(css, /prefers-reduced-motion: reduce\) \{ \.goal-stars i\.life\.risk/);
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.match(main, /watchLivesStar\(ui\.setGoal\(hudGoal\(\)\)\)/);
+  assert.match(main, /watchLivesStar\(ui\.setGoal\(hudGoal\(state, endlessBase\)\)\)/);
 });
 
 // QA 2026-12-02 (Kohlental W4): the last enemies reach the gate in the frame the wave ends.
