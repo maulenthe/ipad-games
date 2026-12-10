@@ -2,7 +2,7 @@
 
 ## v0.85.1 · 2026-12-10 · Hofplätze geprüft
 
-- Die Hofplätze auf allen Karten wurden geprüft: Auf freier Wiese gibt es weiterhin den Nahrungsbonus; auch andere freie Plätze sind bebaubar.
+- Die Hofplätze auf allen Karten wurden geprüft: Auf freier Wiese gibt es weiterhin den Nahrungsbonus; auch andere freie Plätze sind bebaubar. Am Waldrand kann ein Hof noch über gezeichneten Bäumen stehen; ein Lösungsvorschlag ist notiert.
 
 ## v0.85.0 · 2026-12-10 · Wege wachsen mit dem Dorf
 

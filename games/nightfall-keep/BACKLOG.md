@@ -53,10 +53,11 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
    ~~**NK-102 Tore und Wall (v0.81.0)**~~ – erledigt: Tor an jeder Straße durch die Mauer (Holz, Stein, Wehrtor; Schaden sichtbar), Erdwall, Schatten, Wehrgang (`render-walls.js`, Test `walls.test.js`).
    ~~**NK-104 Burg größer im Bild (v0.82.1, Art 05.12.)**~~ – erledigt: `THEME.keep.size` und `yard` größer. Noch größer braucht mehr `castleMargin` (Balance prüfen).
    ~~**NK-103 Vorhut plündert (v0.82.0, QA 10.12. 6/10)**~~ – erledigt: `sim/plunder.js` (`plunderTargets`, `takeLoot`, `plunderSummary`), Plünderer verlassen die Straße (`walkToLoot` in `combat.js`), Beute fehlt am Morgen (`day.js`), Ring und „💰 −7“ am Tag (`render-signs.js`), Goldsack und „−5“ in der Nacht.
-27. **NK-086 Bäume weichen dem Bau prüfen:** Messung der Ausgangslage in v0.85.1; Vorschlag unten. Sichtprüfung der Bäume an gebauten Höfen und Entscheidung bleiben offen.
+27. **NK-086 Bäume weichen dem Bau prüfen:** In v0.85.1 gemessen und ein konkreter Hof am Waldrand sichtbar geprüft; Vorschlag unten. Die Korrektur selbst bleibt offen.
 
-### Übergabenotiz (2026-12-10, v0.85.0)
+### Übergabenotiz (2026-12-10, v0.85.1)
 
+- **NK-086:** Graupass `(94, 294)`: legaler Hof über Baumgruppe im gerenderten künstlichen Prüfstand. `tests/forest-overlap-measure.mjs` misst 215 von 3.803 legalen Rasterpunkten mit angenäherter Überlappung; kein Pixeltest.
 - **Belagerung:** `siege.hp` (Gegner-LP je Belagerungsnacht, `enemyHpFactor` in `sim/waves.js`). Graupass 0,15; Rabenhöhe und Kronland gemessen, bleiben (`BALANCE.md`). `troopBot` baut ab Nacht 6 zuerst Mauer und Ritter aus.
 - **Plünderung:** `sim/plunder.js`; ein gefallener Plünderer gibt sein Gold zurück (`dropLoot`, `nightReport.recovered`).
 - **Wege:** `villageLanes` in `landscape.js`; Alter über `building.since` (null = alt), Werte in `THEME.lane`.
@@ -81,7 +82,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
-- **NK-086 Hof am Waldrand:** Kein zusätzlicher Bonus vorgeschlagen, bevor das Verhalten im Spiel sichtbar geprüft ist. Auf Graupass liefern 351 von 597 legalen Hofpositionen im 20-Weltpixel-Raster den bestehenden Wiesenbonus; 246 nicht. Wald selbst sperrt den Bau. Die Messung prüft Platzierung, nicht die Überlappung einzelner gezeichneter Bäume.
+- **NK-086 Hof am Waldrand:** Kein zusätzlicher Bonus vorgeschlagen: Auf Graupass liefern 351 von 597 legalen Hofpositionen im 20-Weltpixel-Raster den bestehenden Wiesenbonus; 246 nicht. Ein legaler Hof bei `(94, 294)` überlappt sichtbar eine Baumgruppe. Vorschlag: Dekobäume unter Gebäuden beim Zeichnen aussparen und die statische Landschaft nach Bau, Versetzen und Abriss erneuern; zuerst Kosten des Neuzeichnens messen und alle drei Fälle testen. Die Geländeregel und der Spielstand bleiben gleich.
 - Gegner-Info beim Antippen in der Nacht (LP, Ziel).
 - Truppen-Sammelpunkt selbst wählen (Long-Press auf eine Straße), statt automatisch „nächste angegriffene Straße“.
 - Kamera springt nach einer Eroberung sanft so, dass das ganze Reich sichtbar ist.
