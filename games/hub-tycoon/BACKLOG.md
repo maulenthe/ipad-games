@@ -13,7 +13,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Ri
 - **v0.59.0 Bild als Fortschritt:** `airportScene` liefert `notes` (je freiem Platz: „ab 12.000“, „noch 2 Routen“, Preis) und `next` (Rang: jetzt kaufbar < Geld/Routen fehlen < niedrigste Passagier-Schwelle). `planned()` in `drawing.js` zeichnet Name + Notiz, `next` blau (`hintBg`/`accent`). Schwelle aus `featureThreshold` in `sim/progress.js`.
 - **v0.53.x:** Panels geteilt: `panels.js`, `report-panels.js`, `price-panel.js`, `panel-kit.js`. Neue Ansicht = neue Datei.
 - **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat. Umbenennen nur mit Migration. Kein neuer Spielstand seit v0.51.0.
-- **Nächster Auftrag:** QA 29.11. Routen-Prognose gegen die aktuelle Wirtschaft prüfen, insbesondere volle Terminals; danach den nächsten offenen Punkt aus `FEEDBACK.md`.
+- **Nächster Auftrag:** Routen-Prognose bei vollen Terminals prüfen: `terminal-pressure-measure.mjs` meldet für Berlin–Paris mit leeren Terminals und mit vollem Berlin je 349 Reisende und 35.323 € prognostizierten Gewinn; im vollen Fall werden binnen sieben Simulationstagen 35 Reisende abgewiesen. Eine Schätzung muss auch das Leeren durch Abflüge berücksichtigen; kein pauschaler Nullsatz. Als Nächstes Prognose und tatsächliche Bilanz mit mehreren Auslastungen und Seeds vergleichen, danach eine nachvollziehbare Korrektur mit Tests bauen.
 - **Offen:** Passive Airline sammelt in 60 Min. etwa 3 Mio. € Wert. Prognose kennt volle Terminals nicht.
 
 ## Jetzt
