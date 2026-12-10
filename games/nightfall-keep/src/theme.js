@@ -165,7 +165,7 @@ export const THEME = {
     // NK-079 damage: grey smoke below 66 % LP, flames below 33 %; ruins smoulder on ash.
     smokeBelow: 0.66, fireBelow: 0.33, smokeDark: ['#5a5054', '#8f8798'], ash: ['#7d7369', '#2b2a33'], char: '#3d332f' },
   // The keep per stage (0 wooden tower .. 3 fortress): sprite size and yard radius in keep radii / world units.
-  keep: { size: [3.6, 4.1, 4.7, 5.3], yard: [56, 68, 82, 96], torches: [2, 3, 4, 6],
+  keep: { size: [4.4, 4.8, 5.2, 5.6], yard: [64, 74, 86, 98], torches: [2, 3, 4, 6],
     names: ['Holzturm', 'Steinturm', 'Steinburg', 'Festung'] },
   weakPoint: { color: '#6b4fa8', ink: '#fbf7ef', radius: 40 }, // the mage tower's mark on the weakest road
   signs: { gap: 6, tries: 4 }, // map signs keep this many screen px apart; a sign tries this many rows up and down

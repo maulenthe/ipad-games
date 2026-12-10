@@ -51,10 +51,11 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
    ~~**NK-099 Rabenhöhe früh (v0.80.1)**~~ – erledigt: Start-Haus weg vom Hügelpfad, Nacht 5 mit einem Schamanen je Straße; `siegeBot` 4 → 2 Niederlagen (Seeds 1–20).
    ~~**NK-101 Rabenhöhe Seed 10/11 (v0.81.0)**~~ – erledigt: Westhügel 100 px vom Hügelpfad weg; `siegeBot` 0 / 40 verloren (`BALANCE.md`).
    ~~**NK-102 Tore und Wall (v0.81.0)**~~ – erledigt: Tor an jeder Straße durch die Mauer (Holz, Stein, Wehrtor; Schaden sichtbar), Erdwall, Schatten, Wehrgang (`render-walls.js`, Test `walls.test.js`).
+   ~~**NK-104 Burg größer im Bild (v0.82.1, Art 05.12.)**~~ – erledigt: `THEME.keep.size` und `yard` größer. Noch größer braucht mehr `castleMargin` (Balance prüfen).
    ~~**NK-103 Vorhut plündert (v0.82.0, QA 10.12. 6/10)**~~ – erledigt: `sim/plunder.js` (`plunderTargets`, `takeLoot`, `plunderSummary`), Plünderer verlassen die Straße (`walkToLoot` in `combat.js`), Beute fehlt am Morgen (`day.js`), Ring und „💰 −7“ am Tag (`render-signs.js`), Goldsack und „−5“ in der Nacht.
 27. **NK-086 Bäume weichen dem Bau prüfen** (Entscheidung F/Kommentar): Felder neben Bäumen – lohnt ein Waldrand-Bonus für den Hof, oder bleibt der Baum einfach stehen? Erst messen, dann vorschlagen (Ideen).
 
-### Übergabenotiz (2026-12-10, v0.82.0)
+### Übergabenotiz (2026-12-10, v0.82.1)
 
 - **Mauern zeichnen:** `src/render-walls.js` (`drawWallLine`, `drawStakes`, `drawGate`; `wallGates(state, line)` = reine Lage, Test `walls.test.js`). Maße in `THEME.wall` (`bank`, `walk`, `gate`).
 - **Baugebiet:** Immer `buildRadius(state)` aus `sim/terrain.js`. Lange Karten: `nights`, `siege` (`sim/waves.js`), neue Straße über `opens`.
@@ -62,7 +63,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 - 3.0-Modell: Gebäude über `place`, Mauerzug über `buildWallLine`; Ringmauer = Slot `kind: 'wall'`, `pathId: null`. Umweg: `sim/detour.js`.
 - Balance-Messung: Skript außerhalb des Repos, `siegeBot` über Seeds 1–20 je Karte (Stand v0.82: 1 / 200 verloren, Furt 11).
 - Steile Mauerzüge (Nord–Süd) lesen sich noch als schmale Pfahlsäule. Idee: Sprite-Blatt für Mauerstücke in vier Richtungen.
-- Nächstes: NK-086, dann Optik-Schliff (Auftrag 3.0, Punkt 6): Burg größer im Bild (Art-Befund 05.12.), Wege breiter mit Nutzung.
+- Nächstes: NK-086, dann Optik-Schliff (Auftrag 3.0, Punkt 6): Wege breiter mit Nutzung.
 
 ## Frühere Prüfpunkte
 
@@ -80,6 +81,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
+- Ein Plünderer, den ein Turm auf der Flucht besiegt, lässt seinen Goldsack fallen (Gold zurück).
 - Gegner-Info beim Antippen in der Nacht (LP, Ziel).
 - Truppen-Sammelpunkt selbst wählen (Long-Press auf eine Straße), statt automatisch „nächste angegriffene Straße“.
 - Kamera springt nach einer Eroberung sanft so, dass das ganze Reich sichtbar ist.

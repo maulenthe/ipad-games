@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.82.1 · 2026-12-10 · Die Burg ist größer
+
+- Der **Bergfried** ist größer im Bild, vor allem am Anfang: Der Holzturm ist etwa ein Fünftel größer, der Burghof breiter. Die Burg ist auf den ersten Blick die Mitte des Dorfs.
+- Die späteren Stufen (Steinturm, Steinburg, Festung) wachsen mit und bleiben deutlich größer als der Holzturm.
+
 ## v0.82.0 · 2026-12-10 · Die Vorhut plündert
 
 - Die **Vorhut** einer neuen Straße geht jetzt auf dein **Gold**: Ihre Plünderer verlassen die Straße und laufen zu **Häusern, Höfen und Minen** in der Nähe. Jeder nimmt **einen Sack Gold** und flieht damit.
