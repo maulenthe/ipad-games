@@ -163,6 +163,22 @@ test('historical starting and built-network saves migrate and keep running', () 
   }
 });
 
+test('a cableway built by the historical version 35 is removed when loading', () => {
+  const fixtures = JSON.parse(readFileSync(new URL('./historical-saves.json', import.meta.url), 'utf8'));
+  const old = fixtures.find(f => f.version === 35).special;
+  const cable = old.buildings.find(b => b.type === 'cableway');
+  assert.ok(cable, 'the original game built the cableway');
+  assert.equal(old.mapId, 'nordlager');
+  const back = deserialize(JSON.stringify(old));
+  assert.equal(back.mapId, old.mapId);
+  assert.equal(back.buildings.some(b => b.type === 'cableway'), false);
+  assert.equal(back.gold, old.gold + Math.floor(cable.invested * CONFIG.economy.refundRate));
+  assert.equal(back.saveVersion, SAVE_VERSION);
+  for (let tick = 0; tick < 100; tick++) step(back, DT);
+  checkInvariants(back, 'historical cableway');
+  assert.deepEqual(deserialize(serialize(back)), JSON.parse(serialize(back)));
+});
+
 test('determinism: same seed + same actions = same final state', () => {
   const a = fuzz(42, 600);
   const b = fuzz(42, 600);

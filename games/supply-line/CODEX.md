@@ -14,7 +14,7 @@ SLC-030 Bergpass (#94, #97, #99: Steigung, Seilbahn, Steigungsband) und SLC-031 
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
-- 10.12. · D2: 15.000 Zufallsaktionen über 15 Karten mit Speicher-Rundlauf; historische Anfangsstände 1–47 und gebaute Netze mit laufender Welle 2–47 migrieren; nach erneutem Laden laufen sie und Zufallsstände aller 15 Karten 100 Ticks identisch weiter. Während der Zufallsläufe prüfen Speicherpunkte auch die nächste Aktion und 20 Ticks; historische Wellen behalten Gegner und laufende Lieferungen. Versionsstände 2–47 prüfen zusätzlich Welle 4 (künstlich erhöhte Leben). Smoke mit System-Chromium grün.
+- 10.12. · D2: 15.000 Zufallsaktionen über 15 Karten mit Speicher-Rundlauf; historische Anfangsstände 1–47 und gebaute Netze mit laufender Welle 2–47 migrieren; nach erneutem Laden laufen sie und Zufallsstände aller 15 Karten 100 Ticks identisch weiter. Während der Zufallsläufe prüfen Speicherpunkte auch die nächste Aktion und 20 Ticks; historische Wellen behalten Gegner und laufende Lieferungen. Versionsstände 2–47 prüfen zusätzlich Welle 4 (künstlich erhöhte Leben); Version 35 baut eine kostenlose Seilbahn mit künstlich gesetztem Bausatz und lädt nach ihrer Entfernung weiter. Smoke mit System-Chromium grün.
 
 - 04.12. · SLC-016 auf `codex/sl-c016-main` direkt von main vorbereitet: HQ IV/V, Migration v30→v31. Kontroll-Bot W46, mit explizitem HQ-IV/V-Ausbau W48; alter Erschwernis-Test unverändert grün. „Je Gold“ kollidiert mit dem UX-Test und bleibt intern. Guard und 1.376 Tests grün; Smoke: Supply Line 1180×820 und 1366×1024 grün, Index 1180×820 meldet fehlendes `/favicon.ico` (zweifach); Gesamtprüfung rot, Sichtprüfung offen. Branch hinter main; kein Force-Push.
 

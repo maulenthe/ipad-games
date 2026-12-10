@@ -48,11 +48,24 @@ if (later.saveVersion > 1) {
   if (later.phase !== 'wave' || later.wave < 4) throw new Error('Could not reach wave 4 in save version ' + later.saveVersion);
   for (let i = 0; i < 120; i++) step(later, 0.05);
 }
-process.stdout.write(JSON.stringify({ state, progressed, later }));
+let special = null;
+if (state.saveVersion === 35) {
+  special = createState(17, 'nordlager');
+  special.gold = 1500;
+  special.kits = { cableway: 1 };
+  let built = false;
+  for (let row = 0; row < special.world.rows && !built; row++) {
+    for (let col = 0; col < special.world.cols && !built; col++) {
+      built = applyAction(special, { type: 'build', building: 'cableway', col, row }).ok;
+    }
+  }
+  if (!built) throw new Error('Could not build the historical cableway');
+}
+process.stdout.write(JSON.stringify({ state, progressed, later, special }));
 `);
-    const { state, progressed, later } = JSON.parse(execFileSync(process.execPath, [runner], { encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 }));
+    const { state, progressed, later, special } = JSON.parse(execFileSync(process.execPath, [runner], { encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 }));
     if (state.saveVersion !== version || progressed.saveVersion !== version) throw new Error(`Unexpected save version for ${commit}`);
-    fixtures.push({ version, commit, state, progressed, later });
+    fixtures.push({ version, commit, state, progressed, later, special });
     rmSync(dir, { recursive: true, force: true });
   }
   fixtures.sort((a, b) => a.version - b.version);
