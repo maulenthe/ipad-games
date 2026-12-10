@@ -257,7 +257,7 @@ export function routePanel(state, routeId, ctx) {
     const waiting = wAB + wBA;
     // One verdict for the route: do the seats fit the demand?
     const verdict = planes.length === 0 ? ['bad', 'Kein Flugzeug. Hier wartet man vergeblich.']
-      : fullAt ? ['warn', `Terminal ${CITY[fullAt].name} ist voll. Der Plan berücksichtigt den Engpass nicht; der Gewinn kann niedriger sein.`]
+      : fullAt ? ['warn', `Terminal ${CITY[fullAt].name} ist voll. Der Plan berücksichtigt die Warteschlange nicht; der Gewinn kann abweichen.`]
       : weeklySeats < demand * U.routeTightShare ? ['warn', 'Zu wenig Sitze. Setze ein Flugzeug ein oder erhöhe den Preis.']
         : weeklySeats > demand * U.routeEmptyShare ? ['', 'Viele leere Sitze. Senke den Preis oder ziehe ein Flugzeug ab.']
           : ['good', 'Sitze und Nachfrage passen zusammen.'];

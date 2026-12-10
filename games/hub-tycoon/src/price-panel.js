@@ -131,7 +131,7 @@ export function pricePanel(state, route, { apply, close }) {
     el('h2', {}, 'Ticketpreis · ' + routeName(route)),
     el('p', { class: 'muted' }, '10 % teurer: 10 % weniger Reisende. Die Kurve zeigt den Gewinn pro Tag.'),
     current.fullTerminals.length ? el('p', { class: 'rival-hint' },
-      `${current.fullTerminals.length === 1 ? 'Terminal' : 'Terminals'} ${current.fullTerminals.map(id => CITY[id].name).join(' und ')} voll. Der Plan berücksichtigt den Engpass nicht; der Gewinn kann niedriger sein.`) : null,
+      `${current.fullTerminals.length === 1 ? 'Terminal' : 'Terminals'} ${current.fullTerminals.map(id => CITY[id].name).join(' und ')} voll. Der Plan berücksichtigt die Warteschlange nicht; der Gewinn kann abweichen.`) : null,
     rival ? rivalCard(state, route) : null,
     rivalChoiceCard(state, route),
     canvas,

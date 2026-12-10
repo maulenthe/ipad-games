@@ -6,6 +6,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Ri
 ## Übergabenotiz (2026-12-10, Codex)
 
 - **v0.60.4:** `fullRouteTerminals` erkennt volle Warteschlangen und das verzögert zurückgesetzte Voll-Signal; Routen- und Preisansicht warnen vor dem nicht eingerechneten Engpass. Die Gewinnzahlen selbst bleiben eine Modellrechnung, keine Simulation der Warteschlangen.
+- **Gegenmessung:** Bei Berlin–Paris mit zwei Flugzeugen und vollem Berliner Terminal prognostiziert der Plan 403 Reisende/21.546 €; im ersten Spielertag transportiert die Flotte 537/45.560 €, weil sie Wartende abbaut. Bei einem Flugzeug: Plan 349/35.323 €, tatsächlich 328/31.490 €, 35 Abweisungen. Seeds 1/7/17 ergeben dieselben Werte (`terminal-pressure-measure.mjs`). Ein pauschaler Abschlag wäre falsch.
 - **v0.60.3:** `routeProfitAdvice` in `sim/report-advice.js`: Bilanz-Tipp nur bei Routenverlust, abhängig von Auslastung und vorhandener/ankommender Flotte; auch eine einzelne Route bekommt einen Tipp. Keine Spielstand-Änderung.
 - **Europanetz:** Seeds 1/3/7, Standardprofil: ruhendes Netz 3 Routen/4 Flugzeuge, 23.465 Reisende und 1 ★; aktiver Ausbau 12/17, 50.698 und 3 ★. Keine Sternwerte geändert. `europanetz-measure.mjs` gibt die Kassenkurven aus.
 - **v0.60.2:** Tutorial-Karte sichtbar → rechtes `.side` kürzer (`#ui:has(> .guide:not([hidden]))` in `style.css`).

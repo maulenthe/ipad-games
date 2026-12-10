@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { addWaiting, capacity } from '../src/sim/demand.js';
 import { fleetForecast, priceForecast, routeForecast } from '../src/sim/route-forecast.js';
+import { routeProfit } from '../src/sim/finance.js';
 import { pricePanel } from '../src/price-panel.js';
 import { createNewGame } from './funded.js';
 import { act, runDays } from './helpers.js';
@@ -44,7 +45,7 @@ test('a price panel warns of the unreliable plan for a full terminal', () => {
     const collect = nodes => nodes.flatMap(node => typeof node === 'string' ? [node] : node?.children ? collect(node.children) : []).join(' ');
     const text = collect(pricePanel(state, route, { apply() {}, close() {} }));
     assert.match(text, /Terminal Berlin voll/);
-    assert.match(text, /Gewinn kann niedriger sein/);
+    assert.match(text, /Gewinn kann abweichen/);
     assert.doesNotMatch(text, /Dieser Preis bringt mit deinen Flugzeugen den höchsten Gewinn/);
   } finally {
     if (original === undefined) delete globalThis.document;
@@ -61,4 +62,18 @@ test('the warning respects both ends, the full flag and terminal expansion', () 
   assert.deepEqual(routeForecast(state, route).fullTerminals, ['PAR']);
   state.airports.PAR.full = false;
   assert.deepEqual(routeForecast(state, route).fullTerminals, []);
+});
+
+test('a full queue can make actual profit higher or lower than the demand-only plan', () => {
+  const outcomes = [];
+  for (const planes of [1, 2]) {
+    const { state, route } = setup();
+    if (planes === 2) act(state, { type: 'addPlane', routeId: route.id, planeType: 'turboprop' });
+    addWaiting(state.airports.BER, 'PAR', 'PAR', capacity('BER', state), state.day);
+    const plan = routeForecast(state, route);
+    runDays(state, 7);
+    outcomes.push({ plan: plan.profit, actual: routeProfit(route.lastWeek) });
+  }
+  assert.ok(outcomes[0].actual < outcomes[0].plan, 'one plane earns less than the plan');
+  assert.ok(outcomes[1].actual > outcomes[1].plan, 'two planes clear the backlog and earn more');
 });
