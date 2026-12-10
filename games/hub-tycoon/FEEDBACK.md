@@ -9,6 +9,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA-Spaß, 2026-12-10) **Tipp auf den Platz im Flughafen-Bild (v0.60.0): Note 7/10, Verständlichkeit 8/10.** Gespielt per Playwright (1180 × 820, Touch): Smoke-Stand Tag 2, Berlin angetippt, „Ausbau und Hub“ geöffnet, Hub, Werbung und Bahn angetippt. Keine Konsolenfehler. **Was trägt:** Ein Tipp rahmt die passende Karte blau ein und nennt die Sperre („Kommt bei 12.000 Passagieren.“, „Kommt bei 1.000 Passagieren.“). **Was nicht trägt:** Der Abschnitt „Ausbau und Hub“ ist beim ersten Tipp auf den Flughafen zu. Das Bild mit den Plätzen sehe ich erst, wenn ich ihn öffne. **Idee:** Den Abschnitt beim ersten Besuch eines Flughafens offen zeigen.
+
 
 
 

@@ -6,6 +6,9 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-10) Präzision-Karte (Polarnacht W14, v0.293.11): Der Kopf zeigt nur „Schaden 7 → 9,5“, die Boss-Zeile sagt „1,3× so lange im Feuer“. Der Grund (Reichweite +0,8) steht nicht auf der Karte. Vorschlag: zweite Wertzeile „Reichweite +0,8“.
+- [ ] (QA, 2026-12-10) Ausbau-Karten Polarnacht W14 (1180 × 820): Die Boss-Zeile hat 4–5 Zeilen kleine grüne Schrift und ist länger als der Rest der Karte. Vorschlag: nur „Boss: 545 → 991 /min“, „je Treffer“ und „im Feuer“ unter „Details“.
+- [ ] (QA, 2026-12-10) Eisgang W12 (v0.293.11): Das rote Schild „Kein Weg zum HQ – Depots bis zur Brücke · kostet ★“ und die Karte „⚠ 2 Gebäude am anderen Ufer · Brücken-Weg kostet ★“ stehen übereinander und sagen dasselbe. Vorschlag: nur die Karte.
 - [ ] (QA, 2026-12-10) Englisch, Warnung oben (Polarnacht W12, v0.293.7): „Steam mortar empty – 1 enemies past the first row“ – Einzahl fehlt („1 enemy“). Vorschlag: Plural-Regel wie bei „enemies left“.
 - [ ] (QA, 2026-12-10) Bergpass W6 (v0.293.0, Standard-Zoom): Die Bergstriche am Hang stehen als heller Streifen mit Querstrichen und sehen aus wie eine Leiter oder ein Gleis. Die Kuppen-Ringe unten rechts sind auf dem dunklen Grund kaum zu sehen. Vorschlag: Striche schräg zum Tal, Ringe etwas heller.
 - [ ] (QA, 2026-12-09) Englisch, Werk-Fenster (Ausgeschöpft W12, v0.293.1): „the works waits for Wood“, „+19 Bolts/min from the same Wood“ – Rohstoffe mitten im Satz groß (deutsche Regel). Vorschlag: im Satz klein („wood“, „bolts“), groß nur als Kopf oder Etikett.
