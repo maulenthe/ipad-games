@@ -130,13 +130,28 @@ test('historical starting and built-network saves migrate and keep running', () 
         assert.ok(progressed.buildings.some(b => b.type === type), `version ${version}: built ${type}`);
       }
       assert.equal(progressed.phase, 'wave', `version ${version}: a running wave`);
+      assert.ok(progressed.enemies.length > 0, `version ${version}: enemies in flight`);
+      assert.ok(progressed.carriers.length > 0, `version ${version}: deliveries in flight`);
     }
     for (const sample of [state, progressed]) {
       assert.equal(sample.saveVersion, version);
       const back = deserialize(JSON.stringify(sample));
       assert.equal(back.saveVersion, SAVE_VERSION, `version ${version}`);
       assert.equal(back.seed, 17, `version ${version}: seed`);
-      if (version > 1) assert.deepEqual(back.buildings.map(b => b.type), sample.buildings.map(b => b.type), `version ${version}: buildings`);
+      if (version > 1) {
+        assert.deepEqual(back.buildings.map(b => b.type), sample.buildings.map(b => b.type), `version ${version}: buildings`);
+        // Save the live wave, not merely its phase and the static network.
+        for (const enemy of sample.enemies) {
+          const loaded = back.enemies.find(e => e.id === enemy.id);
+          assert.ok(loaded, `version ${version}: enemy ${enemy.id} survives migration`);
+          for (const key of ['type', 'hp', 'pos']) assert.equal(loaded[key], enemy[key], `version ${version}: enemy ${enemy.id} ${key}`);
+        }
+        for (const carrier of sample.carriers) {
+          const loaded = back.carriers.find(c => c.id === carrier.id);
+          assert.ok(loaded, `version ${version}: carrier ${carrier.id} survives migration`);
+          for (const key of ['good', 'to', 'd']) assert.equal(loaded[key], carrier[key], `version ${version}: carrier ${carrier.id} ${key}`);
+        }
+      }
       for (let tick = 0; tick < 100; tick++) step(back, DT);
       checkInvariants(back, `historical version ${version}`);
       const resumed = deserialize(serialize(back));
