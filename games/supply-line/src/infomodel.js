@@ -79,12 +79,19 @@ export function fmtNum(n) {
   return (+n.toFixed(2)).toLocaleString(LOCALE);
 }
 
-/** { text, up } for the tier-3 card from bossHit (sim/combat.js), or null. */
+/** { text, up } for the upgrade card from bossHit (sim/combat.js), or null: damage per minute, hit and time in the fire. */
 export function bossLine(h) {
   if (!h) return null;
-  const v = { name: low(CONFIG.enemies[h.type].name), a: h.armor, from: fmtNum(h.from), to: fmtNum(h.to) };
-  const up = h.to > h.from * CONFIG.panel.bossHitGain;
-  return { up, text: up ? t('Gegen {name} (Panzerung {a}): je Treffer {from} → {to}', v) : t('Gegen {name} (Panzerung {a}): je Treffer {from} – bleibt gleich', v) };
+  const G = CONFIG.panel.bossHitGain;
+  const v = { name: low(CONFIG.enemies[h.type].name), a: h.armor, from: fmtNum(h.from), to: fmtNum(h.to), hf: fmtNum(h.hitFrom), ht: fmtNum(h.hitTo), h: fmtNum(Math.round(h.hold * 10) / 10) };
+  const moved = (x) => x > G || x < 1 / G;
+  const rate = moved(h.to / h.from);
+  // Haftminen: the hit stays, the mines on the path are extra – no „bleibt gleich“, no promise
+  if (!rate && !moved(h.hold)) return { up: false, text: h.mine ? `${t('Gegen {name} (Panzerung {a}): {from} Schaden/min', v)} · ${t('dazu Minen auf dem Pfad')}` : t('Gegen {name} (Panzerung {a}): {from} Schaden/min – bleibt gleich', v) };
+  let text = rate ? t('Gegen {name} (Panzerung {a}): {from} → {to} Schaden/min', v) : t('Gegen {name} (Panzerung {a}): {from} Schaden/min', v);
+  if (rate && moved(h.hitTo / h.hitFrom)) text += ' ' + t('(je Treffer {hf} → {ht})', v);
+  if (moved(h.hold)) text += ' · ' + t('{h}× so lange im Feuer', v);
+  return { up: h.to / h.from * h.hold > G, text }; // up = more damage over the whole time in the fire
 }
 
 export function createInfoModel(host) {

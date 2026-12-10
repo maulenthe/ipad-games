@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.293.8 – 2026-12-10 · Boss-Zeile rechnet Schaden je Minute
+- **Behoben:** Die Zeile „Gegen Dampfkoloss“ auf den Ausbau-Karten nannte Kadenz und Rauch „bleibt gleich“. Sie zählte nur den Schaden je Treffer. Jetzt zählt sie, was gegen den Boss wirklich zählt: **Schaden je Minute** und **wie lange er im Feuer bleibt**. Beispiele (Polarnacht): Doppelmagazin „327 → 545 Schaden/min“, Rauch „780 Schaden/min · 1,7× so lange im Feuer“, Scharfschütze „2.602 → 2.308 Schaden/min (je Treffer 14 → 30) · 1,9× so lange im Feuer“.
+- Grün heißt: Über die ganze Zeit im Feuer trifft der Turm den Boss stärker. „Bleibt gleich“ steht nur noch, wenn sich nichts ändert (z. B. Bolzenhagel: drei Ziele, aber ein Boss). Bei Haftminen steht „dazu Minen auf dem Pfad“. Auch auf Englisch.
+
 ## v0.293.7 – 2026-12-10 · Aufgeräumt: Menü, Einstellungen und Anleitung in eigener Datei
 - **Im Spiel ändert sich nichts.** Das Menü (☰), die Einstellungen und die Anleitung „So spielst du“ stehen jetzt in einer eigenen Datei. Die Datei der Oberfläche ist damit noch 90 Zeilen kürzer (2.458 → 2.371). So bleibt das Spiel leichter zu pflegen.
 

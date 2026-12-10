@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.293.7',
+  version: '0.293.8',
 };
 
 export const CONFIG = {
@@ -641,7 +641,7 @@ export const CONFIG = {
   panel: {
     demolishArmSeconds: 3, doneNote: 'Höchste Stufe',
     ammoTight: 0.5, // HUD-Entwurf (CEO 09.12.): the tower panel says „knapp“ below half the ammo store
-    bossHitGain: 1.1, // QA-Spaß 09.12.: the tier-3 card calls a boss hit „bleibt gleich“ up to +10 %
+    bossHitGain: 1.1, // QA 10.12.: the boss line counts a change (damage/min, hit, time in the fire) only above ±10 %
     // Clean-Pass 2026-12-03 (Art): depot and HQ panel – load as a bar with one word, upgrade card like a tower path.
     depot: {
       loadLabel: 'Auslastung', loadWords: { ok: 'frei', busy: 'knapp', full: 'voll' },

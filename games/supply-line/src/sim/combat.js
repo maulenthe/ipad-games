@@ -184,7 +184,11 @@ export function bossHit(state, type, ups, path) {
   if (!boss || !(now.damage > 0) || (now.air && !now.ground) || now.burnDps > 0 || now.acidDps > 0) return null;
   const next = statsFor(type, ups[0] + (path === 0 ? 1 : 0), ups[1] + (path === 1 ? 1 : 0));
   const per = (st) => { const d = hitDamage(boss, st.damage, st.pierce); return d >= 10 ? Math.round(d) : Math.round(d * 10) / 10; }; // like the card
-  return { type: boss, armor: CONFIG.enemies[boss].armor, from: per(now), to: per(next) };
+  // QA 10.12. (Polarnacht W11): a faster tower hits the boss more often; more range or a slow keeps it longer in the
+  // fire – so the line compares damage per minute and the time in the fire, not only the hit.
+  const perMin = (st) => Math.round(hitDamage(boss, st.damage, st.pierce) * 60 / st.interval);
+  const hold = (st) => { const f = st.slow ? Math.min(1, st.slowTime / st.interval) : 0; return (st.range - st.minRange) / (1 - f * (1 - st.slow)); };
+  return { type: boss, armor: CONFIG.enemies[boss].armor, hitFrom: per(now), hitTo: per(next), from: perMin(now), to: perMin(next), hold: hold(next) / hold(now), mine: next.mine > now.mine };
 }
 
 /**
