@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.84.0 · 2026-12-10 · Gold zurückholen
+
+- Fällt ein **Plünderer mit seinem Goldsack**, kommt das Gold zurück: „+5“ fliegt in Gold zurück zum Haus. Ein Turm am Fluchtweg lohnt sich jetzt.
+- Die **Morgenbilanz** zeigt es: „💰 Die Vorhut plünderte 2 Häuser: −14 Gold · 5 Gold zurückgeholt“. Es fehlt nur das Gold, das wirklich weg ist.
+- Die Zeile zur Vorhut ist klarer: „erreichte die Burg nicht“ statt „Burg unversehrt“. Den Schaden an der Burg durch den Hauptangriff zeigt die Zeile darunter.
+
 ## v0.83.0 · 2026-12-10 · Graupass: Die Belagerung wird härter
 
 - Auf **Graupass** werden die Gegner in der **Belagerung (ab Nacht 6)** jede Nacht **zäher: +15 % Lebenspunkte** je Nacht. In Nacht 12 hat der Nachtkönig mit seinem Heer gut doppelt so viele Lebenspunkte wie am Anfang.

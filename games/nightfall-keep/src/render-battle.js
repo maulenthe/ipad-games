@@ -242,15 +242,17 @@ export function createBattlePainter(ctx, { P, glow, shadow, hpBar }) {
         ctx.fillStyle = alpha(THEME.day.fog, 0.6 * k);
         ctx.beginPath(); ctx.arc(f.x, f.y, 20 + (1 - k) * 30, 0, TAU); ctx.fill();
       } else if (f.kind === 'loot') {
-        // "−5" in gold rises from the plundered building.
-        const y = f.y - CONFIG.map.slotRadius * 1.6 - (1 - k) * 34;
+        // "−5" in gold rises from the plundered building; "+5" flies from a fallen raider back to it.
+        const x = f.back ? f.tx + (f.x - f.tx) * k : f.x;
+        const y = f.back ? f.ty + (f.y - f.ty) * k - CONFIG.map.slotRadius * 1.6 * (1 - k) : f.y - CONFIG.map.slotRadius * 1.6 - (1 - k) * 34;
+        const text = (f.back ? '+' : '−') + f.gold;
         ctx.globalAlpha = Math.min(1, k * 2);
         ctx.font = `800 20px ${THEME.font}`;
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.lineWidth = 4; ctx.strokeStyle = A.woodDark;
-        ctx.strokeText('−' + f.gold, f.x, y);
+        ctx.strokeText(text, x, y);
         ctx.fillStyle = A.gold;
-        ctx.fillText('−' + f.gold, f.x, y);
+        ctx.fillText(text, x, y);
         ctx.globalAlpha = 1;
       }
     }

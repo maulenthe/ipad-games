@@ -81,12 +81,13 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
-- Ein Plünderer, den ein Turm auf der Flucht besiegt, lässt seinen Goldsack fallen (Gold zurück).
 - Gegner-Info beim Antippen in der Nacht (LP, Ziel).
 - Truppen-Sammelpunkt selbst wählen (Long-Press auf eine Straße), statt automatisch „nächste angegriffene Straße“.
 - Kamera springt nach einer Eroberung sanft so, dass das ganze Reich sichtbar ist.
 
 ## Erledigt
+
+- **Gold zurückholen (v0.84.0, QA 10.12.):** `dropLoot` in `sim/plunder.js`, `recovered` in `nightReport`, „+5“ fliegt zurück (`render-battle.js`).
 
 - **Balance Graupass (v0.83.0):** `siege.hp` 0,15 – Gegner-LP wachsen in der Belagerung; Bot-Test „verliert in N6–12 Gebäude, gewinnt“.
 

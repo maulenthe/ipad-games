@@ -68,13 +68,15 @@ function lootedWhat(fmt, { buildings, type }) {
 
 /** QA 09.12.: what the vanguard did on its road (the first attack over a road, NK-097), and the full force tomorrow – with a tap to that road. */
 function vanguardLine({ el, fmt, closeModal, onSecureRoad }, v, state, report) {
-  const hits = [v.keep ? 'Burg −' + fmt(v.keep) + ' LP' : 'Burg unversehrt', ...(v.buildings ? ['Gebäude −' + fmt(v.buildings) + ' LP'] : []),
+  // QA 10.12.: about the vanguard only – the keep may still lose HP to the main attack on another road.
+  const hits = [v.keep ? 'traf die Burg: −' + fmt(v.keep) + ' LP' : 'erreichte die Burg nicht', ...(v.buildings ? ['Gebäude −' + fmt(v.buildings) + ' LP'] : []),
     ...(v.fled ? ['zog bei halber Burg ab'] : [])];
   const loot = report.plunder;
   return el('section', { class: 'report-vanguard' },
     el('b', {}, '⚔ Vorhut über ' + v.name + ': ' + fmt(v.enemies) + ' Gegner · ' + hits.join(' · ')),
     // QA 10.12.: the vanguard plunders houses, farms and mines near its road.
-    ...(loot ? [el('p', { class: 'report-loot' }, '💰 Die Vorhut plünderte ' + lootedWhat(fmt, loot) + ': −' + fmt(loot.gold) + ' Gold')] : []),
+    ...(loot ? [el('p', { class: 'report-loot' }, '💰 Die Vorhut plünderte ' + lootedWhat(fmt, loot) + ': −' + fmt(loot.taken ?? loot.gold) + ' Gold'
+      + (loot.recovered ? ' · ' + fmt(loot.recovered) + ' Gold zurückgeholt (Plünderer gefallen)' : ''))] : []),
     el('p', {}, v.tomorrow ? 'Morgen kommt die volle Stärke: ' + fmt(v.tomorrow) + ' Gegner. Sichere ' + v.name + ' mit Mauer und Turm.'
       : 'Morgen bleibt ' + v.name + ' ruhig. Danach kommt hier die volle Stärke.'),
     ...(state?.phase === 'day' ? [el('button', { class: 'btn wide', onclick: () => { closeModal(); onSecureRoad(v.pathId); } }, v.name + ' zeigen ›')] : []));

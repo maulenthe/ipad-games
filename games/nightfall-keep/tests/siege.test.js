@@ -8,7 +8,7 @@ import { raidHit } from '../src/sim/night-report.js';
 import { buildingNight, lastNight, lessonFor } from '../src/sim/campaign.js';
 import { deserialize } from '../src/sim/save-format.js';
 import { place, playGame, runNight, villageBot } from './helpers.js';
-import { lootCap, lootLeft, plunderTarget, plunderTargets, takeLoot } from '../src/sim/plunder.js';
+import { dropLoot, lootCap, lootLeft, plunderSummary, plunderTarget, plunderTargets, takeLoot } from '../src/sim/plunder.js';
 import { pointOnPath } from '../src/sim/map.js';
 
 const total = (def) => def.groups.reduce((sum, g) => sum + g.count, 0);
@@ -221,4 +221,34 @@ test('QA 10.12.: a building holds its morning income (a farm a fixed amount); a 
   assert.equal(taken, CONFIG.buildings.house.income, 'never more than the house holds');
   assert.equal(takeLoot(state, raider, house), 0);
   assert.equal(plunderTarget(state, house.x, house.y)?.id === house.id, false, 'an empty house is no target');
+});
+
+test('QA 10.12.: a raider who falls with his sack drops it – the gold flies back and is not missing in the morning', () => {
+  const state = createState(11, 'normal', 'frost');
+  const house = state.slots.find(s => s.building?.type === 'house');
+  const raider = { pathId: 0 };
+  raider.loot = takeLoot(state, raider, house);
+  dropLoot(state, raider);
+  assert.equal(raider.loot, 0);
+  assert.deepEqual(plunderSummary(state), { gold: 0, taken: CONFIG.nights.vanguardLoot.gold, recovered: CONFIG.nights.vanguardLoot.gold, buildings: 1, type: 'house' });
+
+  // A whole night: every raider who grabs a sack is hit at once (fire), as by a tower on his way out.
+  const night = createState(11, 'normal', 'frost');
+  playGame(night, villageBot, 2);
+  const path = night.paths[night.wave.attacks.find(a => isVanguard(night, a.pathId)).pathId];
+  for (const d of [250, 330, 420]) {
+    const p = pointOnPath(path, path.length - d);
+    place(night, 'house', { x: p.x + 60, y: p.y });
+  }
+  const before = night.gold;
+  let flewBack = false;
+  runNight(night, (s) => {
+    for (const e of s.enemies) if (e.loot && !e.burnTime) { e.burn = 1e6; e.burnTime = 1; }
+    flewBack ||= s.fx.some(f => f.kind === 'loot' && f.back);
+  });
+  const { plunder, income } = night.report;
+  assert.ok(plunder.recovered > 0 && plunder.recovered === plunder.taken, JSON.stringify(plunder));
+  assert.equal(plunder.gold, 0);
+  assert.equal(night.gold, before + income);
+  assert.ok(flewBack, 'a "+5" flies back to the house');
 });

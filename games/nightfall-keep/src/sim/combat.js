@@ -10,7 +10,7 @@ import { castleArrowDamage, councilManaCap, councilManaRate, hasDecree, trapCool
 import { stepTroops, damageTroop, troopNear } from './troops.js';
 import { goesAround } from './detour.js';
 import { enemyHpFactor } from './waves.js';
-import { lootLeft, plunderTarget, plunders, takeLoot } from './plunder.js';
+import { dropLoot, lootLeft, plunderTarget, plunders, takeLoot } from './plunder.js';
 
 const isAlive = (b) => b && !b.ruined;
 const LIM = CONFIG.limits;
@@ -228,7 +228,7 @@ function stepEnemies(state, dt) {
           const damage = def.damage * mult * (1 - synergyBonus(state, slot, 'armor'));
           noteDamage(state, e.pathId, Math.min(b.hp, damage), slot.id);
           // The raider grabs one sack before the building can fall, then runs with it.
-          if (e.target.loot) e.loot = takeLoot(state, e, slot);
+          if (e.target.loot) { e.loot = takeLoot(state, e, slot); e.lootFrom = slot.id; }
           if (damageSlot(state, slot, damage) && slot.kind === 'wall') {
             state.nightReport.breaches.push(slot.id);
           }
@@ -356,6 +356,12 @@ function killEnemy(state, i) {
   state.stats.kills += 1;
   if (CONFIG.enemies[e.type].boss) state.council.points += CONFIG.council.pointsPerBoss;
   pushFx(state, { kind: 'death', x: e.x, y: e.y, t: CONFIG.fx.death, max: CONFIG.fx.death });
+  // QA 10.12.: a raider caught with his sack drops it, and the gold flies back to its building.
+  if (e.loot) {
+    const home = state.slots[e.lootFrom];
+    pushFx(state, { kind: 'loot', back: true, x: e.x, y: e.y, tx: home?.x ?? e.x, ty: home?.y ?? e.y, gold: e.loot, t: CONFIG.fx.loot, max: CONFIG.fx.loot });
+    dropLoot(state, e);
+  }
 }
 
 function damageEnemy(state, e, dmg) {

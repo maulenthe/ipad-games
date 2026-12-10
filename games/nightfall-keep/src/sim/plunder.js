@@ -1,5 +1,6 @@
 // QA 10.12.: a vanguard plunders. Its raiders leave the road for houses, farms and mines close by,
-// each grabs one sack of gold and runs. The village pays the loot from the next morning's gold.
+// each grabs one sack of gold and runs. The village pays the loot from the next morning's gold,
+// unless the raider falls with his sack (dropLoot).
 // Pure and deterministic, no DOM.
 import { CONFIG } from '../config.js';
 import { buildingDef } from './rules.js';
@@ -80,11 +81,20 @@ export function takeLoot(state, e, slot) {
   return gold;
 }
 
-/** For the morning report: { gold, buildings, type } over all roads, or null. `type` is set when all are one kind. */
+/** A raider with a sack falls: his gold goes back to the village (it is not taken from the next morning). */
+export function dropLoot(state, e) {
+  state.nightReport.recovered = (state.nightReport.recovered ?? 0) + e.loot;
+  e.loot = 0;
+}
+
+/** For the morning report: { gold, taken, recovered, buildings, type } over all roads, or null.
+ * `gold` = what the village loses (taken − recovered); `type` is set when all buildings are one kind. */
 export function plunderSummary(state) {
   const list = state.nightReport?.plunder ?? [];
   if (!list.length) return null;
   const slots = new Set(list.map(p => p.slot));
   const types = new Set([...slots].map(id => state.slots[id]?.building?.type));
-  return { gold: list.reduce((sum, p) => sum + p.gold, 0), buildings: slots.size, type: types.size === 1 ? [...types][0] : null };
+  const taken = list.reduce((sum, p) => sum + p.gold, 0);
+  const recovered = Math.min(taken, state.nightReport.recovered ?? 0);
+  return { gold: taken - recovered, taken, recovered, buildings: slots.size, type: types.size === 1 ? [...types][0] : null };
 }
