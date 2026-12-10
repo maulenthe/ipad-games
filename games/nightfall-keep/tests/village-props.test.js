@@ -6,6 +6,10 @@ import { terrainOf, distToPolyline, groundAt } from '../src/sim/terrain.js';
 import { THEME } from '../src/theme.js';
 import { villageProps } from '../src/village-props.js';
 import { place } from './helpers.js';
+import { villageLanes, laneWear, laneWidth } from '../src/landscape.js';
+import { serialize, deserialize } from '../src/sim/save-format.js';
+import { applyAction } from '../src/sim/actions.js';
+import { SAVE_VERSION } from '../src/sim/state.js';
 
 const village = () => { const s = createState(7, 'normal', 'graupass'); s.gold = 9999; return s; };
 const kinds = (props) => props.map(p => p.kind);
@@ -81,4 +85,37 @@ test('a hit building smokes, a badly hit one burns, a ruin smoulders', async () 
   assert.equal(damageLevel(100 * smokeBelow - 1, 100, false), 'smoke');
   assert.equal(damageLevel(100 * fireBelow - 1, 100, false), 'fire');
   assert.equal(damageLevel(0, 100, true), 'ruin');
+});
+
+test('3.0: a lane starts as a thin track and wears in over the nights; the starting village is worn in', () => {
+  const { fresh, wearNights, max } = THEME.lane;
+  assert.equal(laneWear(0), fresh);
+  assert.equal(laneWear(wearNights), 1);
+  assert.equal(laneWear(99), 1);
+  assert.ok(laneWidth(1, fresh) < laneWidth(1, 1) && laneWidth(50, 1) === max);
+  const start = villageLanes(createState(7, 'normal', 'short'));
+  assert.ok(start.length && start.every(l => l.wear === 1), 'start buildings stand on worn lanes');
+  const s = village();
+  const house = place(s, 'house', { x: -150, y: -120 });
+  const lane = () => villageLanes(s).find(l => l.seed === house.id);
+  assert.equal(lane().wear, fresh);
+  const thin = lane().width;
+  s.night += wearNights;
+  assert.equal(lane().wear, 1);
+  assert.ok(lane().width > thin * 2, 'the lane grows with use');
+});
+
+test('save v26 -> v27: old buildings count as old (worn lanes); a moved building gets a new lane', () => {
+  const s = village();
+  const house = place(s, 'house', { x: -150, y: -120 });
+  assert.equal(house.building.since, s.night);
+  const old = JSON.parse(serialize(s));
+  old.saveVersion = 26;
+  for (const slot of old.slots) if (slot?.building) delete slot.building.since;
+  const loaded = deserialize(JSON.stringify(old));
+  assert.equal(loaded.saveVersion, SAVE_VERSION);
+  assert.ok(loaded.slots.filter(x => x?.building).every(x => x.building.since === null));
+  loaded.night = 5;
+  assert.equal(applyAction(loaded, { type: 'relocate', slot: house.id, x: -170, y: -60 }).ok, true);
+  assert.equal(loaded.slots[house.id].building.since, 5);
 });

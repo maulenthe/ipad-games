@@ -167,6 +167,9 @@ export const THEME = {
   // The keep per stage (0 wooden tower .. 3 fortress): sprite size and yard radius in keep radii / world units.
   keep: { size: [4.4, 4.8, 5.2, 5.6], yard: [64, 74, 86, 98], torches: [2, 3, 4, 6],
     names: ['Holzturm', 'Steinturm', 'Steinburg', 'Festung'] },
+  // 3.0: a lane starts as a thin trodden track and wears in over `wearNights` to its full width
+  // (base + perLoad × √traffic, at most max); from `rutsFrom` px it shows cart ruts and pebbles.
+  lane: { base: 5, perLoad: 2.4, max: 18, fresh: 0.4, wearNights: 4, rutsFrom: 11, pebbles: 0.05 },
   weakPoint: { color: '#6b4fa8', ink: '#fbf7ef', radius: 40 }, // the mage tower's mark on the weakest road
   signs: { gap: 6, tries: 4 }, // map signs keep this many screen px apart; a sign tries this many rows up and down
   attackBadge: { reach: 300, wallGap: 0.3 }, // how far along the road the day badge of an attack sits; distance kept from a wall (× reach)

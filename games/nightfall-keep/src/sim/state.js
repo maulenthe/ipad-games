@@ -8,7 +8,7 @@ import { openNightReport } from './night-report.js';
 import { createCouncil } from './council.js';
 import { applyAction } from './actions.js';
 
-export const SAVE_VERSION = 26; // NK 3.0 started fresh at 21 (see migrate.js)
+export const SAVE_VERSION = 27; // NK 3.0 started fresh at 21 (see migrate.js)
 
 export function createState(seed = Date.now(), difficulty = 'normal', campaign = 'short') {
   if (!Object.hasOwn(CONFIG.difficulty, difficulty)) difficulty = 'normal';
@@ -47,7 +47,9 @@ export function createState(seed = Date.now(), difficulty = 'normal', campaign =
   // The map's starting village is a gift: it costs nothing and does not count as built.
   for (const { type, x, y } of profile.start ?? []) {
     state.gold += CONFIG.buildings[type].cost;
-    if (!applyAction(state, { type: 'place', building: type, x, y }).ok) throw new Error('Startgebäude passt nicht: ' + type);
+    const placed = applyAction(state, { type: 'place', building: type, x, y });
+    if (!placed.ok) throw new Error('Startgebäude passt nicht: ' + type);
+    state.slots[placed.slot].building.since = null; // the starting village is old: its lanes are worn in
     state.stats.built -= 1;
   }
   state.wave = planNight(state, state.night);

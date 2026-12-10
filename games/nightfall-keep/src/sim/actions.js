@@ -17,7 +17,7 @@ const fail = (reason) => ({ ok: false, reason });
 const freeId = (state) => state.slots.find(s => !s.building)?.id ?? state.slots.length;
 function newBuilding(state, type) {
   const hp = maxHpOf(state, type);
-  return { type, level: 1, path: null, hp, maxHp: hp, cd: 0, hit: 0, ruined: false };
+  return { type, level: 1, path: null, hp, maxHp: hp, cd: 0, hit: 0, ruined: false, since: state.night }; // since: lanes wear in (landscape.js)
 }
 /** Kronland opens buildings night by night; null when this one is open. */
 function closedReason(state, type) {
@@ -111,6 +111,7 @@ export function applyAction(state, action) {
       state.gold -= cost;
       clearWallLine(state, slot);
       delete slot.rally;
+      building.since = state.night; // a new lane to the new place
       const dx = site.x - slot.x, dy = site.y - slot.y;
       Object.assign(slot, site);
       for (const troop of state.troops) if (troop.home === slot.id) {

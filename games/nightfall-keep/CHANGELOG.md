@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.85.0 · 2026-12-10 · Wege wachsen mit dem Dorf
+
+- Ein **neuer Weg** zu einem neuen Gebäude ist zuerst nur ein **schmaler Trampelpfad** im Gras. In **vier Nächten** wird er zum breiten Erdweg.
+- **Viel benutzte Wege** bekommen **Karrenspuren** und **Kiesel** am Rand. So siehst du, wo dein Dorf alt ist und wo es gerade wächst.
+- Versetzt du ein Gebäude, beginnt sein Weg wieder als Trampelpfad. Das Start-Dorf hat schon ausgetretene Wege.
+- Spielstand v27: Gebäude aus alten Spielständen gelten als alt (ausgetretene Wege).
+
 ## v0.84.0 · 2026-12-10 · Gold zurückholen
 
 - Fällt ein **Plünderer mit seinem Goldsack**, kommt das Gold zurück: „+5“ fliegt in Gold zurück zum Haus. Ein Turm am Fluchtweg lohnt sich jetzt.

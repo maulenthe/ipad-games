@@ -348,12 +348,12 @@ let lanes = [];
 
 /** Lanes grow from the keep to every building; each lane is as wide as the traffic it carries. */
 export function villageLanes(state) {
-  let key = '';
+  let key = state.night + '|';
   for (const s of state.slots) if (s.building && s.kind !== 'wall') key += s.id + ':' + s.x + ',' + s.y + ';';
   if (key === laneKey) return lanes;
   laneKey = key;
   const nodes = state.slots.filter((s) => s.building && s.kind !== 'wall')
-    .map((s) => ({ x: s.x, y: s.y, id: s.id, parent: null, load: 1 }))
+    .map((s) => ({ x: s.x, y: s.y, id: s.id, parent: null, load: 1, since: s.building.since ?? null }))
     .sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y));
   const keep = { x: 0, y: 0, id: -1, parent: null, load: 0 };
   const linked = [keep];
@@ -366,14 +366,45 @@ export function villageLanes(state) {
     n.parent = best;
     linked.push(n);
   }
-  for (let i = nodes.length - 1; i >= 0; i--) if (nodes[i].parent !== keep) nodes[i].parent.load += nodes[i].load;
+  for (let i = nodes.length - 1; i >= 0; i--) {
+    const n = nodes[i];
+    if (n.parent === keep) continue;
+    n.parent.load += n.load;
+    // A lane is as old as the oldest building it serves.
+    if (n.since === null || (n.parent.since !== null && n.since < n.parent.since)) n.parent.since = n.since;
+  }
   lanes = nodes.map((n) => {
     const p = n.parent; const dx = n.x - p.x; const dy = n.y - p.y; const len = Math.hypot(dx, dy) || 1;
     const bend = (rnd(n.id, 4) - 0.5) * 0.35 * len;
-    return { ax: p.x, ay: p.y, bx: n.x, by: n.y, cx: (p.x + n.x) / 2 - dy / len * bend, cy: (p.y + n.y) / 2 + dx / len * bend,
-      width: Math.min(16, 5 + 2.4 * Math.sqrt(n.load)), len, seed: n.id, parent: p.id, load: n.load };
+    const wear = laneWear(n.since === null ? Infinity : state.night - n.since);
+    const width = laneWidth(n.load, wear);
+    const lane = { ax: p.x, ay: p.y, bx: n.x, by: n.y, cx: (p.x + n.x) / 2 - dy / len * bend, cy: (p.y + n.y) / 2 + dx / len * bend,
+      width, wear, len, seed: n.id, parent: p.id, load: n.load, pebbles: [] };
+    if (width >= THEME.lane.rutsFrom) {
+      // Pebbles along both edges of a well-used lane (layout once per lane change, not per frame).
+      const count = Math.floor(len * THEME.lane.pebbles);
+      for (let i = 0; i < count; i++) {
+        const k = (i + 0.5) / count; const side = i % 2 ? 1 : -1;
+        const [x, y] = lanePoint(lane, k);
+        const off = side * (width / 2 + 1 + rnd(n.id * 13 + i, 7) * 3);
+        lane.pebbles.push([x - dy / len * off, y + dx / len * off, 2.2 + rnd(i, n.id * 5) * 2]);
+      }
+    }
+    return lane;
   });
   return lanes;
+}
+
+/** 3.0: how worn a lane is after `nights` of use: THEME.lane.fresh on its first day, 1 after wearNights. */
+export function laneWear(nights) {
+  const { fresh, wearNights } = THEME.lane;
+  return fresh + (1 - fresh) * Math.min(1, Math.max(0, nights) / wearNights);
+}
+
+/** Lane width in world px from its traffic (buildings served) and its wear. */
+export function laneWidth(load, wear) {
+  const { base, perLoad, max } = THEME.lane;
+  return Math.min(max, (base + perLoad * Math.sqrt(load)) * wear);
 }
 
 // Stepping stones between neighbours that help each other: the village visibly interlocks.
@@ -395,6 +426,12 @@ function linkStones(state) {
     }
   }
   return stones;
+}
+
+/** Strokes a lane's curve, shifted sideways by `off` px (ruts); ends stay at the buildings' centres. */
+function laneStroke(ctx, l, off) {
+  const nx = -(l.by - l.ay) / l.len * off; const ny = (l.bx - l.ax) / l.len * off;
+  ctx.beginPath(); ctx.moveTo(l.ax + nx, l.ay + ny); ctx.quadraticCurveTo(l.cx + nx, l.cy + ny, l.bx + nx, l.by + ny); ctx.stroke();
 }
 
 export function lanePoint(l, k) {
@@ -428,11 +465,27 @@ export function drawVillageGround(ctx, state, T, now, t, glow = null) {
   const green = 78 + Math.min(120, list.length * 9);
   oval(ctx, 0, 12, green, green * 0.72, col('lane', t, 0.2));
   oval(ctx, 0, 12, green * 0.6, green * 0.42, col('lane', t, 0.22));
+  // 3.0: a new lane is a faint track through the grass; over the nights it wears into a broad earthen lane.
   for (const [extra, key] of [[4, 'laneEdge'], [0, 'lane']]) {
-    ctx.strokeStyle = col(key, t, 0.95);
     for (const l of list) {
-      ctx.lineWidth = l.width + extra;
-      ctx.beginPath(); ctx.moveTo(l.ax, l.ay); ctx.quadraticCurveTo(l.cx, l.cy, l.bx, l.by); ctx.stroke();
+      ctx.strokeStyle = col(key, t, 0.95 * l.wear * l.wear);
+      ctx.lineWidth = l.width + extra * l.wear;
+      laneStroke(ctx, l, 0);
+    }
+  }
+  // Well-used lanes: two cart ruts and pebbles along the edges.
+  ctx.strokeStyle = col('laneEdge', t, 1);
+  ctx.lineWidth = 2.2;
+  for (const l of list) {
+    if (l.width < THEME.lane.rutsFrom) continue;
+    laneStroke(ctx, l, l.width * 0.22);
+    laneStroke(ctx, l, -l.width * 0.22);
+  }
+  for (const l of list) {
+    for (const [x, y, r] of l.pebbles) {
+      oval(ctx, x + 0.8, y + 1, r, r * 0.7, col('hillShade', t, 0.4));
+      oval(ctx, x, y, r, r * 0.7, col('rock', t, 1));
+      oval(ctx, x - r * 0.25, y - r * 0.25, r * 0.5, r * 0.32, col('rockLight', t, 0.9));
     }
   }
 

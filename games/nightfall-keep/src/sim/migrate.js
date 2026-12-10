@@ -24,6 +24,8 @@ const STEPS = {
   // v26: every road remembers the night of its first attack (vanguard). Open roads count as known,
   // except a road that opens tonight: its vanguard is already planned.
   25: (s) => ({ ...s, firstAttack: s.paths.map(p => (p.opens < s.night ? 1 : p.opens === s.night ? s.night : null)) }),
+  // v27: every building remembers its night of building (lanes wear in); null = old, its lane is worn in.
+  26: (s) => ({ ...s, slots: s.slots.map(slot => (slot?.building ? { ...slot, building: { since: null, ...slot.building } } : slot)) }),
 };
 
 export function migrate(data) {

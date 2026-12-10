@@ -55,15 +55,15 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
    ~~**NK-103 Vorhut plündert (v0.82.0, QA 10.12. 6/10)**~~ – erledigt: `sim/plunder.js` (`plunderTargets`, `takeLoot`, `plunderSummary`), Plünderer verlassen die Straße (`walkToLoot` in `combat.js`), Beute fehlt am Morgen (`day.js`), Ring und „💰 −7“ am Tag (`render-signs.js`), Goldsack und „−5“ in der Nacht.
 27. **NK-086 Bäume weichen dem Bau prüfen** (Entscheidung F/Kommentar): Felder neben Bäumen – lohnt ein Waldrand-Bonus für den Hof, oder bleibt der Baum einfach stehen? Erst messen, dann vorschlagen (Ideen).
 
-### Übergabenotiz (2026-12-10, v0.82.1)
+### Übergabenotiz (2026-12-10, v0.85.0)
 
-- **Mauern zeichnen:** `src/render-walls.js` (`drawWallLine`, `drawStakes`, `drawGate`; `wallGates(state, line)` = reine Lage, Test `walls.test.js`). Maße in `THEME.wall` (`bank`, `walk`, `gate`).
-- **Baugebiet:** Immer `buildRadius(state)` aus `sim/terrain.js`. Lange Karten: `nights`, `siege` (`sim/waves.js`), neue Straße über `opens`.
-- **Vorhut:** `isVanguard` in `sim/waves.js`, `state.firstAttack[pathId]`; Schaden an der Burg über `raidHit`. Plünderung: `sim/plunder.js` (`CONFIG.nights.vanguardLoot`), Liste `nightReport.plunder`.
-- 3.0-Modell: Gebäude über `place`, Mauerzug über `buildWallLine`; Ringmauer = Slot `kind: 'wall'`, `pathId: null`. Umweg: `sim/detour.js`.
-- Balance-Messung: Skript außerhalb des Repos, `siegeBot` über Seeds 1–20 je Karte (Stand v0.82: 1 / 200 verloren, Furt 11).
-- Steile Mauerzüge (Nord–Süd) lesen sich noch als schmale Pfahlsäule. Idee: Sprite-Blatt für Mauerstücke in vier Richtungen.
-- Nächstes: NK-086, dann Optik-Schliff (Auftrag 3.0, Punkt 6): Wege breiter mit Nutzung.
+- **Belagerung:** `siege.hp` (Gegner-LP je Belagerungsnacht, `enemyHpFactor` in `sim/waves.js`). Graupass 0,15; Rabenhöhe und Kronland gemessen, bleiben (`BALANCE.md`). `troopBot` baut ab Nacht 6 zuerst Mauer und Ritter aus.
+- **Plünderung:** `sim/plunder.js`; ein gefallener Plünderer gibt sein Gold zurück (`dropLoot`, `nightReport.recovered`).
+- **Wege:** `villageLanes` in `landscape.js`; Alter über `building.since` (null = alt), Werte in `THEME.lane`.
+- **Mauern:** `src/render-walls.js`, Maße in `THEME.wall`. Baugebiet immer über `buildRadius(state)`.
+- Balance-Messung: Skript außerhalb des Repos, `siegeBot`/`villageBot`/`troopBot` über Seeds je Karte.
+- Steile Mauerzüge (Nord–Süd) lesen sich noch als schmale Pfahlsäule. Idee: Sprite-Blatt für Mauerstücke.
+- Nächstes: NK-086 (Bäume weichen dem Bau), dann Optik 3.0 Punkt 6 (Bodenvariation, Bäume in Gruppen prüfen).
 
 ## Frühere Prüfpunkte
 
@@ -86,6 +86,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - Kamera springt nach einer Eroberung sanft so, dass das ganze Reich sichtbar ist.
 
 ## Erledigt
+
+- **Wege wachsen mit der Nutzung (v0.85.0, Auftrag 3.0 Punkt 3):** `building.since` (Spielstand v27), `laneWear`/`laneWidth` in `landscape.js`, Karrenspuren und Kiesel ab `THEME.lane.rutsFrom`.
 
 - **Gold zurückholen (v0.84.0, QA 10.12.):** `dropLoot` in `sim/plunder.js`, `recovered` in `nightReport`, „+5“ fliegt zurück (`render-battle.js`).
 
