@@ -30,7 +30,7 @@ export function iconCanvas(type, size = 40) {
  * build. Text only as a short label: „Bolzen/min 600 von 628 −28“.
  */
 /** Ernte 07.12.: the change of the forecast after the player's last build („+5 ♥“), beside the head of the supply line. */
-function jumpBadge(supply) {
+export function jumpBadge(supply) {
   return supply?.jump ? [el('em', { class: `fjump ${supply.jump.level}` }, supply.jump.text)] : [];
 }
 
@@ -422,7 +422,7 @@ export function endButtonIds({ onRetry = null, onEndless = null, replay = null, 
 export const PREVIEW_MORE = { closed: t('Details: Stärke, Reichweite ▾'), open: t('Details schließen ▴') };
 
 /** HUD-Entwurf (CEO 09.12.): lives left after the forecast as a bar (keep 0..1 from main.js supplyPreview). */
-function keepBar(supply) {
+export function keepBar(supply) {
   return supply.keep == null ? [] : [el('i', { class: 'keep', style: `--p:${supply.keep}` })];
 }
 

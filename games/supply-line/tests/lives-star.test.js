@@ -100,6 +100,6 @@ test('lives star notice: only in wave and build phase', () => {
 });
 
 test('wave report names the lost lives star', () => {
-  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/reportview.js', import.meta.url), 'utf8');
   assert.match(ui, /m\.starLost \? \[el\('span', \{ class: 'rp-starlost' \}, t\('★ Leben-Stern verloren'\)\)\]/);
 });

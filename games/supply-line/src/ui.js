@@ -4,7 +4,6 @@ import { toastFitsAbove, bottomRoom, waveMeetsBar, cancelFit } from './dodge.js'
 import { createMsgQueue, offerMsg, pumpMsg, holdMsg, clearMsgs, dropMsgs, replaceMsg, yieldMsg } from './msgqueue.js';
 import { drawMapPlan, drawEmblem } from './render.js';
 import { chainsOf, stripCss, TOWER_OF_CHAIN } from './hallview.js';
-import { THEME } from './theme.js';
 import { reportHead } from './sim/stats.js';
 import { chapterOf } from './campaignview.js';
 import { previewRow, previewVerdict, coverGoldText, coverStep, coverSeconds } from './wavebar.js';
@@ -20,7 +19,9 @@ import { openEndWindow } from './endwindow.js';
 import { createInfoPanel } from './infopanel.js';
 import { createMenuWindows } from './menuwindow.js';
 import { createCoach } from './coachview.js';
-import { iconCanvas, needBarEl, renderBalance, hintSlim, goodIcon, enemyIcon, artIcon, stageIcon, rectsMeet, waveTapAction, alertLift, fmt, COVER_ADVICE, shiftSign, PREVIEW_MORE, previewCount, previewCoverShown, moreWarn, nextTempo, speedButtonsModel, idleText } from './uiparts.js';
+import { createMapSigns } from './mapsigns.js';
+import { reportParts, homeChip } from './reportview.js';
+import { iconCanvas, jumpBadge, keepBar, needBarEl, renderBalance, hintSlim, goodIcon, enemyIcon, artIcon, stageIcon, rectsMeet, waveTapAction, alertLift, fmt, COVER_ADVICE, shiftSign, PREVIEW_MORE, previewCount, previewCoverShown, moreWarn, nextTempo, speedButtonsModel } from './uiparts.js';
 export * from './uiparts.js';
 
 export function createUI(root, handlers) {
@@ -284,80 +285,8 @@ export function createUI(root, handlers) {
     alarmArrow.style.transform = `rotate(${a.angle}rad)`;
     if (alarmText.textContent !== a.text) alarmText.textContent = a.text;
   }
-  // QA 2026-12-01 (Eisenkessel): gate signs at the screen edge (src/gatesign.js). Tap: the camera glides to the gate.
-  const gateEls = [];
-  let lastGates = '';
-  function setGateSigns(list) {
-    const key = list.map((g) => `${g.kind}|${g.route}|${Math.round(g.x)}|${Math.round(g.y)}|${Math.round(g.angle * 20)}|${g.name}|${g.halfW}|${g.boss}|${g.pulse}|${!!g.thin}`).join(';');
-    if (key === lastGates) return;
-    lastGates = key;
-    while (gateEls.length < list.length) {
-      const arr = el('i', { class: 'garr' });
-      const name = el('b', {});
-      const mark = el('span', { class: 'gheart' }, '♥');
-      const dome = el('span', { class: 'gboss hidden' }); // ART E3.2: dome icon of the boss on this route
-      const btn = el('button', { class: 'gate-sign hidden', onclick: () => handlers.onGateSign?.(btn.dataset.route | 0, btn.dataset.kind) },
-        arr, mark, name, dome);
-      gateEls.push({ btn, arr, name, mark, dome, boss: null });
-      root.insertBefore(btn, alarmBtn);
-    }
-    gateEls.forEach((g, i) => {
-      const s = list[i];
-      g.btn.classList.toggle('hidden', !s);
-      if (!s) return;
-      g.btn.dataset.route = String(s.route);
-      g.btn.dataset.kind = s.kind ?? 'gate';
-      // Art 2026-12-03: an entrance sign shows only the arrow (the » said the same); a gate keeps its ♥.
-      // The width follows the text (gatesign.js signHalfW), the sign is centred on its point.
-      const entry = s.kind === 'entry';
-      g.btn.classList.toggle('entry', entry);
-      g.btn.classList.toggle('thin', !!s.thin); // POLISH 2: see-through over enemies
-      g.mark.classList.toggle('hidden', entry);
-      g.btn.style.width = `${2 * s.halfW}px`;
-      g.btn.setAttribute('aria-label', entry ? t('Zum {name}: hier kommen die Gegner', { name: s.name }) : t('Zum {name}', { name: s.name }));
-      g.btn.style.transform = `translate(${Math.round(s.x - s.halfW)}px, ${Math.round(s.y)}px)`;
-      g.arr.style.transform = `rotate(${s.angle}rad)`;
-      if (g.name.textContent !== s.name) g.name.textContent = s.name;
-      if (g.boss !== s.boss) {
-        g.boss = s.boss;
-        g.dome.replaceChildren(...(s.boss ? [enemyIcon(s.boss, CONFIG.gateSign.size.boss)] : []));
-        g.dome.classList.toggle('hidden', !s.boss);
-        g.btn.classList.toggle('has-boss', !!s.boss);
-        if (!s.boss) g.btn.classList.remove('boss-in');
-      }
-      if (s.pulse) { // the first sight in a boss wave: the frame pulses 2× (style.css)
-        g.btn.classList.remove('boss-in');
-        void g.btn.offsetWidth;
-        g.btn.classList.add('boss-in');
-      }
-    });
-  }
-
-  // ART E3.2: pointers at the screen edge to bosses off screen – circle with the dome icon and a small arrow; tap = glide.
-  const ptrEls = [];
-  let lastPtrs = '';
-  function setBossPointers(list) {
-    const key = list.map((p) => `${p.id}|${Math.round(p.x)}|${Math.round(p.y)}|${Math.round(p.angle * 20)}`).join(';');
-    if (key === lastPtrs) return;
-    lastPtrs = key;
-    while (ptrEls.length < list.length) {
-      const arr = el('i', { class: 'bp-arr' });
-      const icon = el('span', { class: 'bp-icon' });
-      const btn = el('button', { class: 'boss-ptr hidden', 'aria-label': t('Zum Boss'), onclick: () => handlers.onBossTap?.(Number(btn.dataset.id)) },
-        el('span', { class: 'bp-ring' }, icon), arr);
-      ptrEls.push({ btn, arr, icon, type: null });
-      root.insertBefore(btn, alarmBtn);
-    }
-    ptrEls.forEach((p, i) => {
-      const s = list[i];
-      p.btn.classList.toggle('hidden', !s);
-      if (!s) return;
-      p.btn.dataset.id = String(s.id);
-      if (p.type !== s.type) { p.type = s.type; p.icon.replaceChildren(enemyIcon(s.type, 18)); }
-      p.btn.style.transform = `translate(${Math.round(s.x)}px, ${Math.round(s.y)}px)`;
-      p.arr.style.transform = `rotate(${s.angle}rad)`;
-    });
-  }
+  // Gate signs and boss pointers at the screen edge (mapsigns.js). Tap: the camera glides there.
+  const { setGateSigns, setBossPointers } = createMapSigns(root, handlers, alarmBtn);
 
   // ART E3.2: a red vignette on the screen edge when a boss enters (1.2 s in and out, once per wave – main.js).
   const bossVig = el('div', { class: 'boss-vig' });
@@ -820,37 +749,7 @@ export function createUI(root, handlers) {
     return waiting.length > 0 || (!!shownStage && !unlockCard.classList.contains('hidden'));
   }
   function showWaveReport(m) {
-    const cell = (icon, label, value, cls = '') => el('div', { class: `rp-cell ${cls}` }, icon, el('span', {}, label), el('b', {}, value));
-    const dot = (cls) => el('i', { class: `res-dot ${cls}` });
-    const parts = [
-      // QA: a wave that cost lives does not read like a success.
-      // QA 2026-12-01: the long title (lives lost) stands alone – no „Bilanz“ glued to it.
-      el('div', { class: `rp-head${m.lost ? ' bad' : ''}` }, el('b', {}, m.lost ? t('Welle {n} überstanden · −{lost} ♥', { n: m.wave, lost: m.lost }) : t('Welle {n} geschafft', { n: m.wave })),
-        // Spielgefühl: a streak of clean waves shows as a green chip (from CONFIG.stats.cleanStreak on), else „Bilanz“.
-        ...(m.lost ? (m.starLost ? [el('span', { class: 'rp-starlost' }, t('★ Leben-Stern verloren'))] : []) : m.clean >= CONFIG.stats.cleanStreak ? [el('span', { class: 'rp-streak' }, t('✓ {n} ohne Verlust', { n: m.clean }))] : [el('span', { class: 'muted' }, t('Bilanz'))])),
-      el('div', { class: 'rp-grid' },
-        cell(dot('gold'), t('Gold verdient'), `+${fmt(m.earned)}`, 'good'),
-        cell(dot('lives'), t('Leben verloren'), m.lost ? `−${m.lost}` : '0', m.lost ? 'bad' : 'good'),
-        cell(iconCanvas('depot', 18), t('Lieferungen'), fmt(m.delivered)),
-        cell(goodIcon('rate', 16), t('Versorgung'), `${m.supply}\u00a0%`, m.short ? 'bad' : 'good')),
-    ];
-    // QA-Spaß 09.12.: the rule of the homes stands in the report (the chip shows the way to the next one).
-    if (m.home) parts.push(el('div', { class: 'rp-home' }, t('⌂ Alle {k} Wellen ohne Verlust zieht eine Familie in ein Haus nahe dem HQ.', { k: m.home.every })));
-    if (m.top) parts.push(el('div', { class: 'rp-top' }, iconCanvas(m.top.type, 26), el('span', {}, t('Bester Turm: '), el('b', {}, m.topName), t(' · {n} besiegt', { n: m.top.kills }))));
-    parts.push(reportChart(m.series, m.total));
-    // Spielgefühl: the bottleneck has a place – „Zeigen ›“ selects the tower that stood empty longest.
-    // Clean-Pass 2026-12-03 (QA Kupferschlucht W8): the report names the cause only. The step for the next wave
-    // stands once, in the wave preview.
-    if (m.short && m.dryText && m.dry) {
-      parts.push(el('div', { class: 'rp-tip rp-dry' },
-        el('span', {}, t('Engpass: {what}.', { what: m.dryText })),
-        el('button', { class: 'rp-go', onclick: () => handlers.onAlertTap?.(m.dry.id) }, t('Zeigen ›'))));
-    } else if (m.short) {
-      parts.push(el('div', { class: 'rp-tip' }, t('Engpass: Deine Türme hatten nur {n} % der Zeit Munition.', { n: m.supply })));
-    }
-    else if (m.lost && m.idle) parts.push(el('div', { class: 'rp-tip idle' }, `${idleText(m.idle)} ${m.idle.limited ? t('So hältst du die Herausforderung.') : t('Baue Türme am Pfad oder baue Türme aus.')}`));
-    else if (m.lost) parts.push(el('div', { class: 'rp-tip' }, t('Türme zu schwach: Deine Türme hatten Munition, aber Gegner kamen durch. Baue einen weiteren Turm am Pfad oder baue einen Turm aus.')));
-    report.replaceChildren(...parts);
+    report.replaceChildren(...reportParts(m, (id) => handlers.onAlertTap?.(id)));
     reportWave = m.wave;
     // Clean-Pass 2026-12-03 (QA Kupferschlucht W8): one layer at a time – the report starts folded, the chip
     // carries its head line and opens the numbers on tap. The wave preview stays the one card of the build phase.
@@ -863,42 +762,6 @@ export function createUI(root, handlers) {
     reportChip.style.animation = 'none';
     void reportChip.offsetWidth;
     reportChip.style.animation = '';
-  }
-
-  /** QA-Spaß 09.12.: „ · ⌂ 2 · nächstes in 1 Welle“ (or „ · ⌂ neu bewohnt“) after a held wave; '' without homes. */
-  function homeChip(h) {
-    if (!h) return '';
-    if (h.fresh) return t(' · ⌂ neu bewohnt');
-    return h.next === 1 ? t(' · ⌂ {n} · nächstes in 1 Welle', { n: h.n }) : t(' · ⌂ {n} · nächstes in {k} Wellen', { n: h.n, k: h.next });
-  }
-
-  /** Bars: gold earned per wave (the last wave in gold), a red mark on waves that cost lives; empty slots for the waves to come. */
-  function reportChart(series, total = series.length) {
-    const W = 276;
-    const H = 46;
-    const c = el('canvas', { class: 'rp-chart', width: W * 2, height: H * 2 });
-    c.style.width = `${W}px`;
-    c.style.height = `${H}px`;
-    const ctx = c.getContext('2d');
-    ctx.scale(2, 2);
-    const n = Math.max(series.length, total, 1);
-    const slot = (W - 4) / n;
-    ctx.fillStyle = THEME.muted;
-    ctx.globalAlpha = 0.18;
-    for (let i = series.length; i < n; i++) { ctx.beginPath(); ctx.roundRect(2 + i * slot, H - 4, slot - 3, 2, 1); ctx.fill(); }
-    ctx.globalAlpha = 1;
-    const max = Math.max(1, ...series.map((s) => s.earned));
-    const bw = slot - 3;
-    series.forEach((s, i) => {
-      const h = Math.max(2, ((H - 12) * s.earned) / max);
-      const x = 2 + i * slot;
-      ctx.fillStyle = i === series.length - 1 ? THEME.gold : THEME.brass;
-      ctx.globalAlpha = i === series.length - 1 ? 1 : 0.55;
-      ctx.beginPath(); ctx.roundRect(x, H - 2 - h, bw, h, 2); ctx.fill();
-      ctx.globalAlpha = 1;
-      if (s.lost) { ctx.fillStyle = THEME.danger; ctx.beginPath(); ctx.arc(x + bw / 2, 5, 3, 0, Math.PI * 2); ctx.fill(); }
-    });
-    return el('div', { class: 'rp-chart-box' }, el('span', { class: 'muted small' }, t('Gold je Welle · rot: Leben verloren')), c);
   }
 
   /** Tap on the HUD goal: what wins the map and what the stars need (texts from handlers.goalText). */

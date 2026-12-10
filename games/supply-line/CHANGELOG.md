@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.293.14 – 2026-12-10 · Fix: Absturz in der Bauphase behoben
+- **Fehler behoben:** Seit v0.293.12 zeigte das Spiel in der Bauphase „Etwas ist schiefgelaufen“, sobald die Wellen-Vorschau die Nachschub-Zeile zeigte. Zwei Bausteine der Anzeige fehlten nach dem Aufräumen. Jetzt läuft die Bauphase wieder; ein Test prüft das für alle verschobenen Bausteine.
+- **Aufgeräumt (im Spiel ändert sich nichts):** Der Wellenbericht (Zahlen, Balken „Gold je Welle“, Haus-Zeile) und die Schilder am Bildschirmrand (Tore, Eingänge, Zeiger zum Boss) stehen in eigenen Dateien. Die Datei der Oberfläche ist damit 1.593 Zeilen lang (vorher 1.730).
+
 ## v0.293.13 – 2026-12-10 · Aufgeräumt: Die Anleitung der ersten Partie in eigener Datei
 - **Im Spiel ändert sich nichts.** Die Anleitungs-Karte der ersten Partie mit dem Messing-Rahmen, den Signal-Lampen und dem Rahmen um das Tor steht jetzt in einer eigenen Datei. Die Datei der Oberfläche ist damit 156 Zeilen kürzer (1.886 → 1.730).
 
