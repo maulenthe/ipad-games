@@ -9,7 +9,7 @@ import { morning } from './day.js';
 import { castleArrowDamage, councilManaCap, councilManaRate, hasDecree, trapCooldownFactor } from './council.js';
 import { stepTroops, damageTroop, troopNear } from './troops.js';
 import { goesAround } from './detour.js';
-import { endlessHpFactor } from './waves.js';
+import { enemyHpFactor } from './waves.js';
 import { lootLeft, plunderTarget, plunders, takeLoot } from './plunder.js';
 
 const isAlive = (b) => b && !b.ruined;
@@ -37,7 +37,7 @@ function spawnEnemy(state, entry) {
   const def = CONFIG.enemies[entry.type];
   const path = state.paths[entry.pathId];
   const off = (random(state) * 2 - 1) * def.laneSpread;
-  const hp = Math.round(def.hp * endlessHpFactor(state.campaign, state.night));
+  const hp = Math.round(def.hp * enemyHpFactor(state.campaign, state.night));
   const e = {
     id: state.nextId++, type: entry.type, pathId: entry.pathId,
     d: 0, off, x: 0, y: 0, ux: 0, uy: 0,

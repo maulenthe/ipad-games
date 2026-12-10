@@ -159,6 +159,8 @@ export const troopBot = {
   day(state) {
     rebuild(state);
     council(state);
+    // Balance 10.12.: in the siege enemies get tougher, so the wall and the knights come before more barracks.
+    if (state.night > 5) { upgradeAll(state, 'palisade', 'stone'); upgradeAll(state, 'barracks', 'knights'); }
     const want = Math.min(state.night > 6 ? 9 : 6, state.night + 1);
     while (count(state, 'barracks') < want && state.gold >= buildCostOf(state, 'barracks')) {
       if (!place(state, 'barracks', spot(state, 'barracks', { x: 60, y: 90 }, 160))) break;

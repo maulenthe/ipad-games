@@ -88,6 +88,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- **Balance Graupass (v0.83.0):** `siege.hp` 0,15 – Gegner-LP wachsen in der Belagerung; Bot-Test „verliert in N6–12 Gebäude, gewinnt“.
+
 - **NK-090 Neuer Weg in der Belagerung (v0.71.0):** vierte Straße auf fünf Karten ab Nacht 9–11, Schild vorher, Karte mit Mauerzug, Spielstand v25.
 
 - **NK-089 Lange Belagerung (v0.70.0):** 12–20 Nächte je Karte, zweiter Akt mit Wachstum, neuen Gegnerarten und Endgegnern; HUD „Belagerung“; Bot-Test je Karte bis zum Ende.

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.83.0 · 2026-12-10 · Graupass: Die Belagerung wird härter
+
+- Auf **Graupass** werden die Gegner in der **Belagerung (ab Nacht 6)** jede Nacht **zäher: +15 % Lebenspunkte** je Nacht. In Nacht 12 hat der Nachtkönig mit seinem Heer gut doppelt so viele Lebenspunkte wie am Anfang.
+- Die Kopfleiste zeigt es: „Belagerung · +50 % Gegner · +30 % LP“.
+- Eine gute Burg hält weiter, verliert aber in der Belagerung Gebäude. Ein Dorf ohne Mauern und Türme wird im Finale knapp.
+
 ## v0.82.1 · 2026-12-10 · Die Burg ist größer
 
 - Der **Bergfried** ist größer im Bild, vor allem am Anfang: Der Holzturm ist etwa ein Fünftel größer, der Burghof breiter. Die Burg ist auf den ersten Blick die Mitte des Dorfs.

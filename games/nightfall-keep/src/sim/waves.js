@@ -38,11 +38,14 @@ export function siegeInfo(campaign, n) {
   const map = CONFIG.campaigns[campaign];
   if (!map?.siege || n <= map.waves.length) return null;
   const boss = Object.keys(map.siege.bosses ?? {}).map(Number).find(night => night >= n) ?? null;
-  return { grow: Math.round(100 * (n - map.waves.length) * map.siege.ramp), boss };
+  const late = n - map.waves.length;
+  return { grow: Math.round(100 * late * map.siege.ramp), hp: Math.round(100 * late * (map.siege.hp ?? 0)), boss };
 }
 
-/** Endlos: HP factor of every enemy in night n (1 elsewhere and before `hpFromNight`). */
-export function endlessHpFactor(campaign, night) {
+/** HP factor of every enemy in night n: Endlos after `hpFromNight`, a map siege with `siege.hp` per siege night, else 1. */
+export function enemyHpFactor(campaign, night) {
+  const map = CONFIG.campaigns[campaign];
+  if (map?.siege?.hp) return 1 + Math.max(0, night - map.waves.length) * map.siege.hp;
   if (campaign !== 'endless') return 1;
   const { hpFromNight, hpPerNight } = CONFIG.nights.endless;
   return 1 + Math.max(0, night - hpFromNight + 1) * hpPerNight;

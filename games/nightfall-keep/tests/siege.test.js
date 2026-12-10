@@ -61,7 +61,7 @@ test('the finale attacks over all four roads in the siege', () => {
 test('the HUD names the siege: growth in percent and the next boss night, nothing before the siege', () => {
   const { waves, siege, nights } = CONFIG.campaigns.frost;
   assert.equal(siegeInfo('frost', waves.length), null);
-  assert.deepEqual(siegeInfo('frost', waves.length + 2), { grow: Math.round(200 * siege.ramp), boss: nights });
+  assert.deepEqual(siegeInfo('frost', waves.length + 2), { grow: Math.round(200 * siege.ramp), hp: Math.round(200 * (siege.hp ?? 0)), boss: nights });
   assert.equal(siegeInfo('short', 5), null);
 });
 

@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.82.1',
+  version: '0.83.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -84,7 +84,8 @@ export const CONFIG = {
         { dirs: 2, groups: [{ type: 'wolf', count: 6, spacing: 0.6 }, { type: 'raider', count: 14, spacing: 0.65 }, { type: 'ogre', count: 1 }] },
       ],
       // Second act: the siege grows night by night (waves.js siegeNight).
-      siege: { cycle: 2, ramp: 0.25, dirs: 2, joins: [{ night: 7, type: 'ram', count: 1, grow: 0.25 }, { night: 9, type: 'shaman', count: 1, grow: 0.25 }], bosses: { 12: 'king' } },
+      // Balance 10.12.: enemies also get +15 % HP per siege night, so nights 6–12 cost the walled village buildings.
+      siege: { cycle: 2, ramp: 0.25, hp: 0.15, dirs: 2, joins: [{ night: 7, type: 'ram', count: 1, grow: 0.25 }, { night: 9, type: 'shaman', count: 1, grow: 0.25 }], bosses: { 12: 'king' } },
       terrain: { ...GROUND, buildRadius: 330,
         roads: [
           { name: 'Bachfurt', pts: [[780, 0], [520, 0], [0, 0]] },

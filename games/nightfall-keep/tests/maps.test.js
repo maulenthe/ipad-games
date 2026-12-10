@@ -17,7 +17,7 @@ import { buildingNight, lessonFor } from '../src/sim/campaign.js';
 import { suggestWallLine } from '../src/sim/wall-line.js';
 import { freeRow, offscreenAttacks } from '../src/attack-view.js';
 import { THEME } from '../src/theme.js';
-import { endlessHpFactor } from '../src/sim/waves.js';
+import { enemyHpFactor } from '../src/sim/waves.js';
 
 const MAPS = Object.keys(CONFIG.campaigns);
 const T = CONFIG.campaigns.graupass.terrain;
@@ -215,9 +215,12 @@ test('Endlos bot test: passive falls by night 3, the village holds past night 15
 
 test('NK-092 Endlos: enemies get tougher from night 20, so even a full siege village falls before night 60', () => {
   const { hpFromNight, hpPerNight } = CONFIG.nights.endless;
-  assert.equal(endlessHpFactor('endless', hpFromNight - 1), 1);
-  assert.equal(endlessHpFactor('endless', hpFromNight), 1 + hpPerNight);
-  assert.equal(endlessHpFactor('summit', 80), 1, 'campaign maps keep their own numbers');
+  assert.equal(enemyHpFactor('endless', hpFromNight - 1), 1);
+  assert.equal(enemyHpFactor('endless', hpFromNight), 1 + hpPerNight);
+  assert.equal(enemyHpFactor('summit', 80), 1, 'campaign maps keep their own numbers');
+  const { waves, siege } = CONFIG.campaigns.graupass;
+  assert.equal(enemyHpFactor('graupass', waves.length), 1, 'hand-made nights keep their HP');
+  assert.equal(enemyHpFactor('graupass', waves.length + 2), 1 + 2 * siege.hp);
   // Spawned enemies carry the factor in hp and maxHp.
   const state = createState(7, 'normal', 'endless');
   state.night = hpFromNight + 9;
@@ -439,4 +442,16 @@ test('Klippenwacht: the sea blocks building and names itself', () => {
   assert.equal(groundAt(terrain, 700, 0), 'water');
   assert.match(inspectSite(state, 'house', 700, 0).reason, /Meer/);
   assert.equal(inspectSite(state, 'house', -120, -230).reason ?? null, null, 'the cliff top is free ground');
+});
+
+test('Balance 10.12.: on Graupass the second act asks something – the siege village wins, but loses buildings in nights 6–12', () => {
+  const firstSiege = CONFIG.campaigns.graupass.waves.length + 1;
+  for (const seed of [1, 3, 7]) {
+    const state = createState(seed, 'normal', 'graupass');
+    playGame(state, siegeBot, firstSiege - 1);
+    const before = state.stats.lost;
+    playGame(state, siegeBot);
+    assert.equal(state.phase, 'won', `seed ${seed} fell in night ${state.night}`);
+    assert.ok(state.stats.lost - before >= 1, `seed ${seed}: no building lost in the siege`);
+  }
 });
