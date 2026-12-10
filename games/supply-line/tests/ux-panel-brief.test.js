@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { CONFIG } from '../src/config.js';
 import { upgradeValue } from '../src/sim/towers.js';
 
-const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/infopanel.js', import.meta.url), 'utf8');
+const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/uiparts.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/infopanel.js', import.meta.url), 'utf8');
 const en = readFileSync(new URL('../src/lang/en.js', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
 

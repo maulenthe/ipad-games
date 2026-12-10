@@ -7,7 +7,7 @@ import { CONFIG } from '../src/config.js';
 import { forecastLevel, previewRow } from '../src/wavebar.js';
 import { signHalfW, gateSigns } from '../src/gatesign.js';
 
-const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/uiparts.js', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
 // ui.js touches the DOM only inside createUI, so its pure helpers can be imported in node.
 const { previewCount, previewCoverShown, PREVIEW_MORE } = await import('../src/ui.js');

@@ -90,7 +90,7 @@ test('QA 2026-12-01: when short, the balance names what closes the gap and how m
 
 test('QA 2026-12-01: build hint wiring – fix line and grey „noch kein Bedarf“', async () => {
   const { readFileSync } = await import('node:fs');
-  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/uiparts.js', import.meta.url), 'utf8');
   assert.match(ui, /'noch kein Bedarf'/);
   assert.match(ui, /class: `bal-fix/);
 });

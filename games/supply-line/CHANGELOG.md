@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.293.12 – 2026-12-10 · Aufgeräumt: Die Bausteine der Anzeigen in eigener Datei
+- **Im Spiel ändert sich nichts.** Die kleinen Bausteine der Anzeigen (Symbole, Zahlenformat, Ausbau-Karten mit Vorher → Nachher, Kettenzeilen, Bedarfsbalken, Tempo-Knöpfe, Text für ungenutztes Gold) stehen jetzt in einer eigenen Datei. Die Datei der Oberfläche ist damit 485 Zeilen kürzer (2.371 → 1.886).
+
 ## v0.293.11 – 2026-12-10 · Aufgeräumt: Das Ziel der Partie in eigener Datei
 - **Im Spiel ändert sich nichts.** Die Wellen-Leiste mit den Boss-Marken, die Sterne oben und die Ziel-Karte („Ziel: 22 Wellen überstehen · Boss in Welle 15: Dampfkoloss …“) stehen jetzt in einer eigenen Datei. Die Hauptdatei ist damit 61 Zeilen kürzer (2.502 → 2.441).
 

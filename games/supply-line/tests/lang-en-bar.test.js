@@ -27,7 +27,7 @@ test('build advice and prices in English', () => {
 });
 
 test('the texts of the build bar and the top bar go through t() and have English', () => {
-  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/uiparts.js', import.meta.url), 'utf8');
   for (const de of ['Welle', 'Auswahl aufheben', 'Bauen', 'Herstellung', 'Bedarf im Kampf', 'Tippe auf ein grünes Feld, dann baue mit ✓. Ein Finger verschiebt die Karte.']) {
     assert.ok(ui.includes(`t('${de}')`), de);
     assert.doesNotMatch(t(de), GERMAN, de);
