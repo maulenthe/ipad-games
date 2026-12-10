@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { CONFIG } from '../src/config.js';
-import { createState, step } from '../src/sim/state.js';
+import { createState, step, SAVE_VERSION } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 import { serialize, deserialize } from '../src/sim/save-format.js';
 import { random, randInt, pick } from '../src/engine/rng.js';
@@ -89,7 +89,24 @@ test('fuzz on every map: 1,000 random actions keep the invariants', () => {
     const s = fuzz(5, 1000, mapId);
     assert.equal(s.mapId, mapId);
     const back = deserialize(serialize(s));
+    assert.deepEqual(back, JSON.parse(serialize(s)), `${mapId}: save round trip`);
     for (let i = 0; i < 100; i++) step(back, DT);
+    checkInvariants(back, `${mapId}: after loading`);
+  }
+});
+
+test('every supported save version has a migration path and remains playable', () => {
+  // Version labels on a current-shaped state exercise every migration entry point.
+  // Historical schemas are covered by the dedicated migration tests, not simulated here.
+  for (let version = 1; version <= SAVE_VERSION; version++) {
+    const old = createState(17);
+    old.saveVersion = version;
+    const back = deserialize(JSON.stringify(old));
+    assert.equal(back.saveVersion, SAVE_VERSION, `version ${version}`);
+    assert.equal(back.seed, 17, `version ${version}: seed`);
+    for (let tick = 0; tick < 100; tick++) step(back, DT);
+    checkInvariants(back, `version ${version}`);
+    assert.deepEqual(deserialize(serialize(back)), JSON.parse(serialize(back)), `version ${version}: round trip`);
   }
 });
 
