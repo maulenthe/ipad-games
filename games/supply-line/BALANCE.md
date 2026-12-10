@@ -2,6 +2,23 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-10 – v0.293.14, Werk mit Weiche, Depot-Weiche, Sperrfeuer, früh rufen (Balance-Agent)
+
+Kampagne Normal, Seed 1 (Seeds 2–3 geprüft: gleich). Hauptbot je Karte = erste Zeile in `tests/lesson-margins.mjs`, Frostsee mit `grow` (die Zeile dort fehlt: `FLAK_F` ohne `grow` verliert W24).
+
+| Messung | Ergebnis | Befund |
+|---|---|---|
+| Ausgeschöpft `MAIN_A`: ohne Weg · Sparwerk ab W12 · Sparwerk 2 Werke ab W6 · alle Werke ab W6 / W9 | 3 ♥ · 17 ♥ · **20 ♥** · L14 / L14 | Sparwerk trägt; früh nur an wenigen Werken |
+| Ausgeschöpft Tempo: ab W6 · ab W12 · nur Eisenkette · 2 Werke ab W6 · gratis (0/0 Gold) | L14 · L18 · L21 · L22 · **L21** | Tempo schadet immer, auch gratis → FEEDBACK |
+| Ausgeschöpft nach Zeile „Hier“ (Tempo am laufenden Werk) ab W12 · Leicht Tempo ab W12 | 6 ♥ (Sparwerk 17) · 5 ♥ (ohne Weg 30) | Die grüne Zeile führt in die Falle |
+| Depot-Weiche, 12 Karten × 4 Spielweisen (alle ⇄/▦, nur am Turm-Haufen, je mit Rufen) | ▦ besser 2×, schlechter 8×, gleich 32× | Arsenal hat fast keinen Moment |
+| Bergpass `FOOT_P` ▦ (alle · Haufen · Haufen + Rufen) | 8 · 11 · 7 ♥ (⇄ 18 · 18 · 20) | ▦ Durchsatz 5/6 < alte Stufe 8/14 |
+| ▦ Durchsatz 5/6 → 8/10 (Haufen + Rufen) | Bergpass 7 → 20 (⇄ 20), Gletscher 14 → 16 (⇄ 14), Hafen 19 → 20, Eisgang alle ▦ L22 → 13 | ▦ bekommt einen Moment, dominiert nicht → FEEDBACK |
+| Eisgang `BRIDGE_E` · ohne Flak · Armbrust statt Flak; Sperrfeuer an / aus | 13 ♥ · L16 · L16 / 8 ♥ · L16 · L18 | Flak war schon nötig (W16: 24 Flieger); Flak 3 % der Abschüsse, 474 Bolzen-Treffer dank Flak |
+| Früh rufen (15 s vor Ablauf, ab W3), 15 Karten | besser 8× (+1 bis +5 ♥: Hafen 15 → 20, Polarnacht 7 → 12), gleich 3×, schlechter 4× (Messing L15, Frostsee −5, Eisgang L23, Ausgeschöpft L14) | Echte Wahl je Karte; Kapitel I dann 16–20 Min. |
+
+Befund: Tempo (Werk) und Arsenal (Depot) sind heute Wege ohne Moment. Gold am Ende weiter hoch (Vorposten 1.848, Eisgang 1.746, Gletscher 1.543, Nordlager 3.012). Nightfall Keep (v0.82.1): Graupass N6–12 ohne Verlust → `games/nightfall-keep/FEEDBACK.md`.
+
 ## 2026-12-10 – v0.293.9, Vorposten und Nordlager: Wo bleibt das Gold? (SL-Lead, Normal, Seed 1)
 
 | Karte · Versuch | Hauptbot fest / mit `grow` | Gegenprobe fest / mit `grow` | Befund |
@@ -91,26 +108,3 @@ Werkmeister = Hauptbot aus `sim/dailybench.js` (`--check`: 0 Abweichungen). Seed
 | + Ketten der Karte offen · + `waveGold` 1,25 / 1,5 | Messing 12, Salz 15 · Kohlental 2 / 6, Bergpass 1 / 2 ♥ | Gold ist kein Hebel |
 | Labor-FP × 0,5 statt ohne Forschung (Hauptbot, Normal) | Kohlental 20 → 20, Eisen 16 → 11, Bergpass 18 → 16, Vorposten 17 → 10, Messing 18 → N W13, Salz 20 → N W12 | Ketten-Karten brauchen die Kette früh |
 | Probe Frostsee (für 08:45): `FLAK_F` mit ★ · ohne ★ · `CROSS_F` | mit Frost 30·17·7 · 1·N W10·N W8 · 29·5·N W15 (742 Gold Rest); ohne Frost 30·17·7 · 30·17·7 · 29·11·1; 22–26 Min. | ★ hebt nur den Frost-Verlust auf; Armbrust-Weg bleibt Ausweg |
-
-## 2026-12-06 – v0.196.2, Leiter Kapitel I/II (SL-Lead)
-
-Hauptbot je Karte (`lesson-margins` erste Zeile), Normal. Reserve = hp-Faktor, bei dem der Hauptbot zuerst verliert (`ladder-reserve`, Schritt 0,05).
-
-| Karte | hp vorher → nachher | ♥ Normal vorher → nachher | Reserve vorher → nachher | Befund |
-|---|---|---|---|---|
-| Kapitel I: Kohlental · Messing · Kupfer · Rost · **Eisenkessel** | 1,05 → 1,08 (Kupfer), 1,03 → 1,04 (Eisen) | 20 · 18 · 19 · 17 · 19 → 20 · 18 · 18 · 17 · **16** | 1,15 · 1,20 · 1,15 · 1,20 · 1,25 → Kupfer 1,10, Eisen 1,20 | Eisenkessel an einer Klippe: 1,06 → 12, 1,10 → 6 ♥; Rampen und späte Gegner-Gruppen wirken nicht (Bot gibt Restgold für Stufen aus) |
-| Kapitel II: Bergpass · Salz · Ausgeschöpft · Vorposten · **Hafen** | 1,0 → 0,97 (Ausg.), 0,95 → 1,0 (Hafen) | 18 · 15 · 16 · 17 · 16 → 18 · 20 · 18 · 17 · **15** | 1,15 · 1,10 · 1,05 · 1,15 · > 1,5 → Ausg. 1,10, Hafen 1,45 | Salzküste: Hauptzeile jetzt Säure-Plan (20/10 ♥, ohne Säure 15/5); hp 0,92 nähme der Probe die Wirkung (beide 20 ♥). Hafen verliert feste ♥ an Boss-Lecks, mehr als 1,0 drückt Eisern unter 5 |
-
-## 2026-12-06 – v0.187.0, Eisgang-Entscheidung, Probe Säure frisst Panzer, Leiter, Endlos II
-
-Kampagne Seed 1 (Seeds 1–5 sind gleich), `spend`. ♥ = Leicht · Normal · Eisern, „N W14“ = verloren in Welle 14.
-
-| Karte · Bot | Ergebnis | Befund |
-|---|---|---|
-| Leiter 15 Karten, Hauptbot (`ladder-margins`) | Leicht 25–30, Normal 15–20, Eisern 5–10 ♥, 21–29 Min. | flach, alle im Zeitziel; Hafenfestung 29 Min. am Rand |
-| 12 Eisgang `ICE_E` nach Eisbruch: nichts · aufgeben · Brücken-Weg | 26 · 25 · 30 / N W14 · N W13 · N W14 / N W13 · N W13 · N W10; passiv N W3 | beide Wege der Karte verlieren auf Normal → Auftrag |
-| 12 Eisgang Klippe W10 (36 Läufer, 0,6 s) | `ICE_E` −20 Gold nach W7: −14 ♥ in W10; `BRIDGE_E` −120 Gold: 16 ♥ | 1 Armbrust entscheidet 14 ♥; 6 Bausätze N W14, 7 Bausätze 18 ♥ |
-| 12 Eisgang W10 = Skelett 8 + 3 Panzerkäfer | Brücken-Weg 23 · 5 · N; nichts/aufgeben N W14; `BRIDGE_E` 30 · 16 · 6; ohne Flak 3 | Vorschlag: Brücken-Weg trägt, Lehre bleibt |
-| 7 Salzküste Säure frisst Panzer, `etchArmor` aus · 2 · 3 · 4 | Säure-Bot Normal 16 · 16 · 20 · 20, Eisern 6 · 6 · 10 · 10; `LAB_K` 15 · 5 | Probe trägt (+4 ♥, keine Käfer-Verluste), nicht dominant; 3 ist richtig |
-| Endlos, Wachstums-Bot alt / Endlos II | Vorposten 55/65, Hafen 49/59, Eisenkessel 45/52, Bergpass 25/25, Ausgeschöpft 30/22, Salzküste 19/19 | Salzküste stirbt in Endlos-Welle 2 (Käfer 13 ♥, mit Säure W25): Endlos II greift dort nicht |
-| Endlos Eisenkessel, Meilenstein-Vorzug je 1 von 6 | immer N W48, ♥ vor dem Ende 15–22 | Wahl ändert ♥, nicht das Ende (−18 ♥ in W46–48) |
