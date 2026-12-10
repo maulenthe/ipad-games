@@ -28,8 +28,8 @@ test('mapFits compares the world in screen px with the view', () => {
 
 test('pan and zoom end the hint; texts in German and English', () => {
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.match(main, /onPan: \(dx, dy\) => \{ glide = null; panBy\(cam, dx, dy\); panFound\(\); \}/);
-  assert.match(main, /onZoom: \(x, y, f\) => \{ glide = null; zoomAt\(cam, x, y, f\); panFound\(\); \}/);
+  assert.match(main, /onPan: \(dx, dy\) => \{ camView\.stopGlide\(\); panBy\(cam, dx, dy\); panFound\(\); \}/);
+  assert.match(main, /onZoom: \(x, y, f\) => \{ camView\.stopGlide\(\); zoomAt\(cam, x, y, f\); panFound\(\); \}/);
   assert.equal(tr('en', 'Ein Finger ziehen: Karte verschieben'), 'Drag one finger: move the map');
   assert.equal(tr('en', 'Zwei Finger spreizen: zoomen'), 'Spread two fingers: zoom');
 });

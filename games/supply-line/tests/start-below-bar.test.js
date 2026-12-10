@@ -12,7 +12,7 @@ const T = CONFIG.world.tile;
 const SCREENS = [{ w: 1180, h: 820, bar: 708, btn: 730 }, { w: 1366, h: 1024, bar: 912, btn: 934 }];
 const TOP = 68;
 
-/** Same steps as resetCamera in main.js, without the DOM. */
+/** Same steps as resetCamera in camview.js, without the DOM. */
 function startView(mapId, s) {
   const map = getMap(mapId);
   const v = map.camera;
@@ -61,7 +61,8 @@ test('belowBar, snapTop und startRows', () => {
 });
 
 test('main.js nutzt die Regel im Start und in der Pfad-Ansicht des Tutorials', () => {
-  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  // Code-Umbau Scheibe 8: resetCamera lives in camview.js
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/camview.js', import.meta.url), 'utf8');
   assert.match(main, /const rows = startRows\(v, worldToScreen\(cam, 0, 0\)\.y < top, state\.world\.rows, CONFIG\.camera\);/);
   assert.match(main, /cam\.y = belowBar\(\{ x: cam\.x, y: cam\.y, zoom: cam\.zoom \}, cam\.viewH, top\)\.y;/);
   assert.match(main, /glideTo\(belowBar\(fitBoxView\(cam, box, free, CONFIG\.camera\.startZoom\), cam\.viewH, free\.top\)\);/);

@@ -31,7 +31,7 @@ import { attachInput } from './engine/input.js';
 import { pathTilesUnder, pickSlot } from './dodge.js';
 import { forecastJump, quietJump, jumpNoise, emptyJump, makeJumpPop, jumpBadgeOn, drawJumpPop } from './forecastjump.js';
 import { waveProgress, leadEnemy, forecastLine, forecastLevel, forecastHead, barLevel, needBar, livesCause, emptyLine, callCost, FORECAST_OK_HINT, holdsView, showsAdvice, plainCover } from './wavebar.js';
-import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera, fitRowsView, revealLeftOf, fitBoxView, clearView, zoomTries, belowBar, snapTop, startRows } from './engine/camera.js';
+import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera, fitBoxView, belowBar, snapTop } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
 import { lockEffect, linkLockText } from './sim/lockplan.js';
@@ -78,6 +78,7 @@ import { depotSuggestions, suggestionText, supplyStep, stepTarget, depotSpotFor,
 import { createInfoModel, fmtNum, goodName } from './infomodel.js';
 import { createForecastRun } from './forecastrun.js';
 import { netGaps, gapFor, gapAlert, gapCostsStar } from './netgap.js';
+import { createCamView } from './camview.js';
 import { drawNetAims } from './netaimview.js';
 import { createShowcase, stepShowcase, showcaseView } from './sim/showcase.js';
 import { fieldsOpenedBy } from './sim/fields.js';
@@ -148,6 +149,8 @@ const cam = createCamera({
 });
 
 const renderer = createRenderer(canvas);
+const camView = createCamView(cam, { now: () => ({ state, selectedId }) }); // Code-Umbau Scheibe 8
+const { view, rectOf, freeArea, resetCamera, hudCover, gapLabelBox, frameNet, revealSelection, glideTo, stepGlide, startIntro } = camView;
 
 function resize() {
   const w = window.innerWidth;
@@ -198,226 +201,6 @@ function jumpSpotOf(action, result) {
 }
 const WAVE_RUN = { show: t('Vordersten zeigen ›'), coming: t('Sie kommen gleich') };
 const SAVE_NOW = new Set(['build', 'demolish', 'startWave', 'upgradeTower', 'upgradeDepot', 'upgradeFactory', 'research', 'milestone']);
-
-/** Puts the camera on the start view of the current map. */
-function resetCamera() {
-  const v = startView();
-  cam.x = (v.col + 0.5) * T;
-  cam.y = (v.row + 0.5) * T;
-  cam.zoom = CONFIG.camera.startZoom;
-  // Art 2026-12-01: the start view is centred in the free area between the top bar and the build bar
-  // (and the wave card), not in the screen centre – fewer fields lie under the HUD.
-  const top = document.querySelector('.hud-bar')?.getBoundingClientRect().bottom || 0;
-  const barTop = document.querySelector('.build-tabs')?.getBoundingClientRect().top || document.querySelector('.build-bar')?.getBoundingClientRect().top || cam.viewH;
-  if (!v.rows) cam.y -= ((top + Math.min(barTop, cam.viewH)) / 2 - cam.viewH / 2) / cam.zoom;
-  // Clean-Pass 2026-12-03 (CEO, Eisenkessel W9): no map row lies under the top bar at the start. A plain view that
-  // would put the map top under the bar shows the rows from the map top to CONFIG.camera.focusBelow rows below its
-  // focus instead (startRows in camera.js).
-  const rows = startRows(v, worldToScreen(cam, 0, 0).y < top, state.world.rows, CONFIG.camera);
-  // QA 2026-12-01: a map may name rows that must be visible at the start (Eisenkessel: ore and coal
-  // behind both fronts). Zoom out just enough to show them between the top bar and the build bar.
-  if (rows) {
-    // QA 2026-12-01 (Messingküste): the rows also stay above the wave preview (bottom right, over the wave button),
-    // so the south pier is visible at the start. The preview may not be drawn yet: reserve its wave-1 height.
-    const btnTop = document.querySelector('.wave-btn')?.getBoundingClientRect().top || cam.viewH;
-    const bottom = Math.min(barTop, btnTop - CONFIG.camera.previewReserve, cam.viewH);
-    const width = v.cols ? (v.cols[1] - v.cols[0] + 1) * T : 0;
-    const fit = fitRowsView(cam, rows[0] * T, (rows[1] + 1) * T, top, bottom, CONFIG.camera.startZoom, width);
-    if (v.cols) cam.x = ((v.cols[0] + v.cols[1] + 1) / 2) * T;
-    cam.y = fit.y;
-    cam.zoom = fit.zoom;
-  }
-  // U9 „Karte frei“ (POLISH 2): no path tile and no HQ under the HUD – the view pans, then zooms out a little.
-  {
-    const C = CONFIG.camera;
-    const hq = getMap(state.mapId).hq;
-    const board = { w: state.world.cols * T, h: state.world.rows * T };
-    // A map with named rows (v.rows) keeps them: its view may only zoom out (down to the camera's own limit).
-    const lo = v.rows ? C.minZoom : Math.min(C.clearMinZoom, cam.zoom);
-    const zooms = zoomTries(cam.zoom, lo, v.rows ? cam.zoom : Math.max(cam.zoom, C.startZoom), C.clearZoomStep);
-    const o = { T, zooms, reach: C.clearReach, step: C.clearStep, top, edge: C.edgeTiles * T, bottom: Math.min(barTop, cam.viewH) };
-    const v2 = clearView(cam, view(), pathPoints(), hqBox(hq), hudRects(), board, o);
-    cam.x = v2.x; cam.y = v2.y; cam.zoom = v2.zoom;
-  }
-  // The last guard: the zoom limit may leave the band taller than the free area – the map top still wins.
-  cam.y = belowBar({ x: cam.x, y: cam.y, zoom: cam.zoom }, cam.viewH, top).y;
-  cam.bounds = { minX: 0, minY: 0, maxX: state.world.cols * T, maxY: state.world.rows * T };
-  // POLISH 2 „Kamera zeigt Schwarz“: panning and glides show at most edgeTiles of table beside the board.
-  cam.edge = CONFIG.camera.edgeTiles * T;
-  cam.top = top;
-  cam.bottom = Math.min(barTop, cam.viewH);
-  setViewport(cam, cam.viewW, cam.viewH);
-}
-
-// --- Free area (Art 2026-12-01): fields, signs and gates never lie under a HUD element -----------
-/** Visible rect of the first matching, shown element, or null. */
-function rectOf(sel) {
-  const e = document.querySelector(sel);
-  if (!e || e.classList.contains('hidden')) return null;
-  const r = e.getBoundingClientRect();
-  return r.width > 0 && r.height > 0 ? r : null;
-}
-
-/** Screen rect free of HUD: below the top bar, above build bar and wave card, left of an open panel. */
-function freeArea() {
-  const m = CONFIG.camera.freeMargin;
-  const bottoms = ['.build-tabs', '.build-bar', '.preview', '.wave-btn'].map((s) => rectOf(s)?.top ?? cam.viewH);
-  return {
-    left: m,
-    top: (rectOf('.hud-bar')?.bottom ?? 0) + m,
-    right: (rectOf('.info') ? rectOf('.info').left : cam.viewW) - m,
-    bottom: Math.min(cam.viewH, ...bottoms) - m,
-  };
-}
-
-/** U9 „Karte frei“ (POLISH 2): HUD elements that may cover the map – top bar, build bar, wave card, boss bar. */
-const HUD_COVER = ['.hud-bar', '.build-tabs', '.build-bar', '.preview', '.wave-btn', '.net-btn', '.boss'];
-
-/** U9: centres of all path tiles of the map (world px) – the start view keeps them out from under the HUD. */
-function pathPoints() {
-  const map = getMap(state.mapId);
-  const pts = [];
-  for (let r = 0; r < map.rows; r++) {
-    for (let c = 0; c < map.cols; c++) if (map.terrain[r * map.cols + c] === TERRAIN.path) pts.push([(c + 0.5) * T, (r + 0.5) * T]);
-  }
-  return pts;
-}
-
-/** U9: world box of the HQ plus CONFIG.camera.hqPad tiles – the start view shows the whole HQ, free of the HUD. */
-function hqBox(hq) {
-  const p = CONFIG.camera.hqPad;
-  const s = def('hq').size;
-  return { x0: (hq.col - p) * T, y0: (hq.row - p) * T, x1: (hq.col + s + p) * T, y1: (hq.row + s + p) * T };
-}
-
-/**
- * U9: screen rects of the HUD (HUD_COVER, freeMargin px larger), plus the wave preview over the wave button:
- * at the start it may not be drawn yet (QA 2026-12-01), so its wave-1 height is reserved.
- */
-function hudRects() {
-  const m = CONFIG.camera.freeMargin;
-  const out = [];
-  for (const sel of HUD_COVER) {
-    for (const e of document.querySelectorAll(sel)) {
-      if (e.classList.contains('hidden')) continue;
-      const r = e.getBoundingClientRect();
-      if (r.width > 0 && r.height > 0) out.push({ left: r.left - m, top: r.top - m, right: r.right + m, bottom: r.bottom + m });
-    }
-  }
-  const btn = rectOf('.wave-btn');
-  if (btn) out.push({ left: btn.left - m, top: btn.top - CONFIG.camera.previewReserve - m, right: btn.right + m, bottom: btn.top });
-  return out;
-}
-
-/** Path tiles in view and those whose centre lies under a HUD element ({ path, off, hidden, where, zoom }). */
-function hudCover() {
-  const map = getMap(state.mapId);
-  const rects = HUD_COVER.flatMap((sel) => [...document.querySelectorAll(sel)].filter((e) => !e.classList.contains('hidden'))
-    .map((e) => [sel, e.getBoundingClientRect()])).filter(([, r]) => r.width > 0 && r.height > 0);
-  let path = 0, off = 0, hidden = 0;
-  const where = {};
-  for (let r = 0; r < map.rows; r++) {
-    for (let c = 0; c < map.cols; c++) {
-      if (map.terrain[r * map.cols + c] !== TERRAIN.path) continue;
-      path++;
-      const p = worldToScreen(cam, (c + 0.5) * T, (r + 0.5) * T);
-      if (p.x < 0 || p.y < 0 || p.x > cam.viewW || p.y > cam.viewH) { off++; continue; }
-      const hit = rects.find(([, b]) => p.x >= b.left && p.x <= b.right && p.y >= b.top && p.y <= b.bottom);
-      if (hit) { hidden++; where[hit[0]] = (where[hit[0]] ?? 0) + 1; }
-    }
-  }
-  return { path, off, hidden, where: JSON.stringify(where), zoom: cam.zoom };
-}
-
-/** QA 2026-12-05 (Eisgang W8): screen band for the gap labels on the map – under the top bar, above the build bar. */
-function gapLabelBox() {
-  if (!netGaps(state).some((g) => g.spot)) return null;
-  const m = CONFIG.camera.freeMargin;
-  const bottoms = ['.build-tabs', '.build-bar'].map((sel) => rectOf(sel)?.top ?? cam.viewH);
-  return { top: (rectOf('.hud-bar')?.bottom ?? 0) + m, bottom: Math.min(cam.viewH, ...bottoms) - m };
-}
-
-/** „Netz-Ansicht“: the camera glides to show all buildings in the free area. */
-function frameNet() {
-  if (!state.buildings.length) return;
-  const pad = CONFIG.camera.netPad;
-  const box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
-  for (const b of state.buildings) {
-    const s = def(b.type).size;
-    box.x0 = Math.min(box.x0, (b.col - pad) * T);
-    box.y0 = Math.min(box.y0, (b.row - pad) * T);
-    box.x1 = Math.max(box.x1, (b.col + s + pad) * T);
-    box.y1 = Math.max(box.y1, (b.row + s + pad) * T);
-  }
-  glideTo(fitBoxView(cam, box, freeArea(), CONFIG.camera.startZoom));
-}
-
-let revealedId = null; // the selection the camera already moved for (once per selection: the player may pan back)
-/** Art 2026-12-01: a selected building under the open panel glides left of the panel. */
-function revealSelection() {
-  if (selectedId === revealedId) return;
-  revealedId = selectedId;
-  const b = selectedId === null ? null : state.buildings.find((x) => x.id === selectedId);
-  const panel = b && rectOf('.info');
-  if (!panel) return;
-  const at = { ...cam, ...(glide ? glide.to : view()) }; // where the camera is going
-  const s = def(b.type).size;
-  const top = worldToScreen(at, 0, b.row * T).y;
-  const bottom = worldToScreen(at, 0, (b.row + s) * T).y;
-  if (bottom < panel.top || top > panel.bottom) return;
-  const x = revealLeftOf(at, b.col * T, (b.col + s) * T, panel.left, CONFIG.camera.panelGap);
-  if (x !== at.x) glideTo({ x, y: at.y, zoom: at.zoom });
-}
-
-// --- Camera glide (QA): overview at the match start, tap on the alarm arrow ---------------
-let glide = null; // { from, to, t0, hold, dur } – camera views { x, y, zoom }; touch input cancels it
-const view = () => ({ x: cam.x, y: cam.y, zoom: cam.zoom });
-
-function glideTo(to, hold = 0, dur = CONFIG.camera.glideSeconds) {
-  glide = { from: view(), to, t0: performance.now() / 1000, hold, dur };
-}
-
-/**
- * U9 „Karte frei“: the start view of the map, measured against the HUD as it stands now (the camera stays). A glide
- * with `home` takes this view as its goal when the hold ends – then the build bar and the wave preview are laid out.
- */
-function homeView() {
-  const keep = view();
-  resetCamera();
-  const home = view();
-  Object.assign(cam, keep);
-  return home;
-}
-
-function stepGlide(now) {
-  if (!glide) return;
-  if (glide.home && now >= glide.t0 + glide.hold) {
-    glide.home = false;
-    glide.to = homeView();
-    glide.from = view();
-  }
-  const k = Math.max(0, Math.min(1, (now - glide.t0 - glide.hold) / glide.dur));
-  const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; // ease in-out
-  const { from: a, to: b } = glide;
-  cam.zoom = a.zoom + (b.zoom - a.zoom) * e;
-  cam.x = a.x + (b.x - a.x) * e;
-  cam.y = a.y + (b.y - a.y) * e;
-  clampCamera(cam);
-  if (k >= 1) glide = null;
-}
-
-/** New match: the camera shows the whole map (path, gate, HQ), then glides to the start view. */
-function startIntro() {
-  const start = view();
-  const mw = state.world.cols * T;
-  const mh = state.world.rows * T;
-  cam.zoom = Math.max(CONFIG.camera.minZoom, Math.min(cam.viewW / mw, cam.viewH / mh));
-  cam.x = mw / 2;
-  cam.y = mh / 2;
-  const I = CONFIG.camera.intro;
-  glideTo(start, I.holdSeconds, I.glideSeconds);
-  glide.home = true;
-}
 
 // v1.1: build prices of a match (kits and modifiers change some). One object per match, so the build bar updates only on a new match.
 let priceCache = { state: null, prices: null };
@@ -496,7 +279,7 @@ function openTitle() {
   tool = null;
   ghost = null;
   selectedId = null;
-  glide = null;
+  camView.stopGlide();
   camBeforeTitle = { x: cam.x, y: cam.y, zoom: cam.zoom };
   speed = 0;
   ui.setSpeed(speed);
@@ -511,7 +294,7 @@ function closeTitle() {
   camBeforeTitle = null;
   clampCamera(cam);
   // QA 07.12. (Frostsee W15 nach Laden): after a load the camera settles on the start view once the HUD is laid out.
-  if (camFresh) { camFresh = false; glideTo(view(), CONFIG.camera.loadSettle); glide.home = true; }
+  if (camFresh) { camFresh = false; glideTo(view(), CONFIG.camera.loadSettle, undefined, true); }
   speed = resumeSpeed(state.phase, CONFIG.sim.resumePausedPhases);
   ui.setSpeed(speed);
   if (speed === 0) ui.showToast(CONFIG.sim.pausedNote, 3500);
@@ -919,8 +702,8 @@ attachInput(canvas, {
     pinGhost(ghost.col, ghost.row);
   },
   onCancel() { if (ghost && !ghost.pinned) ghost = null; },
-  onPan: (dx, dy) => { glide = null; panBy(cam, dx, dy); panFound(); },
-  onZoom: (x, y, f) => { glide = null; zoomAt(cam, x, y, f); panFound(); },
+  onPan: (dx, dy) => { camView.stopGlide(); panBy(cam, dx, dy); panFound(); },
+  onZoom: (x, y, f) => { camView.stopGlide(); zoomAt(cam, x, y, f); panFound(); },
 });
 
 // POLISH 1.5 (CEO 03.12.): the one-time gesture hint from map 2 on. The first pan or zoom ends it for good.
@@ -942,7 +725,7 @@ function updatePanHint() {
     return;
   }
   const due = panHintDue({ seen: !!meta.tipsSeen.panZoom, tutorial: tutorialActive(), mapId: state.mapId, phase: state.phase,
-    busy: ui.isTitleOpen() || ui.isModalOpen() || ui.cardOpen(), working, calm: !glide && now >= quietUntil,
+    busy: ui.isTitleOpen() || ui.isModalOpen() || ui.cardOpen(), working, calm: !camView.gliding() && now >= quietUntil,
     fits: mapFits(state.world.cols, state.world.rows, T, 1, cam.viewW, cam.viewH) }); // at zoom 1: the start view zooms out to fit
   if (!due) { panDueAt = 0; return; }
   if (!panDueAt) panDueAt = now + CONFIG.panHint.delay * 1000;

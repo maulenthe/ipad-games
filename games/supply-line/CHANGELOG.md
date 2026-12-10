@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.293.9 – 2026-12-10 · Aufgeräumt: Die Kamera hat eine eigene Datei
+- **Im Spiel ändert sich nichts.** Startansicht, freie Fläche neben der Anzeige und die Kamerafahrten stehen jetzt in einer eigenen Datei. Die Hauptdatei ist damit 220 Zeilen kürzer (2.845 → 2.628). Geprüft: Auf allen 15 Karten zeigt die Startansicht dasselbe Bild wie vorher, kein Weg liegt unter der Anzeige.
+
 ## v0.293.8 – 2026-12-10 · Boss-Zeile rechnet Schaden je Minute
 - **Behoben:** Die Zeile „Gegen Dampfkoloss“ auf den Ausbau-Karten nannte Kadenz und Rauch „bleibt gleich“. Sie zählte nur den Schaden je Treffer. Jetzt zählt sie, was gegen den Boss wirklich zählt: **Schaden je Minute** und **wie lange er im Feuer bleibt**. Beispiele (Polarnacht): Doppelmagazin „327 → 545 Schaden/min“, Rauch „780 Schaden/min · 1,7× so lange im Feuer“, Scharfschütze „2.602 → 2.308 Schaden/min (je Treffer 14 → 30) · 1,9× so lange im Feuer“.
 - Grün heißt: Über die ganze Zeit im Feuer trifft der Turm den Boss stärker. „Bleibt gleich“ steht nur noch, wenn sich nichts ändert (z. B. Bolzenhagel: drei Ziele, aber ein Boss). Bei Haftminen steht „dazu Minen auf dem Pfad“. Auch auf Englisch.

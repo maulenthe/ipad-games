@@ -78,6 +78,6 @@ test('Art 2026-12-01: during the wave the card is one line (56 px, HUD-Entwurf 0
   assert.match(run, /min-height: 56px/);
   assert.match(run, /flex-direction: row/);
   assert.match(css, /\.wave-btn\.running \.wave-bar \{ position: absolute;/);
-  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const main = readFileSync(new URL('../src/camview.js', import.meta.url), 'utf8'); // Code-Umbau Scheibe 8
   assert.match(main, /if \(!v\.rows\) cam\.y -= \(\(top \+ Math\.min\(barTop, cam\.viewH\)\) \/ 2 - cam\.viewH \/ 2\) \/ cam\.zoom;/);
 });
