@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.85.1 · 2026-12-10 · Hofplätze geprüft
+
+- Die Hofplätze auf allen Karten wurden geprüft: Auf freier Wiese gibt es weiterhin den Nahrungsbonus; auch andere freie Plätze sind bebaubar.
+
 ## v0.85.0 · 2026-12-10 · Wege wachsen mit dem Dorf
 
 - Ein **neuer Weg** zu einem neuen Gebäude ist zuerst nur ein **schmaler Trampelpfad** im Gras. In **vier Nächten** wird er zum breiten Erdweg.
