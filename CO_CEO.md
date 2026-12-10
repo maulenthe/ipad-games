@@ -12,7 +12,7 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 - 10.12. · D2: 15.000 Zufallsaktionen über 15 Karten; historische Anfangsstände 1–47 und gebaute Netze in Welle 1 ab Version 2 migrieren und laufen weiter. Smoke mit vorhandenem System-Chromium grün.
-  Grund der Token-Pause nicht unabhängig bekannt. Nächster Schritt: spätere Wellen und Sondergebäude als historische Teststände ergänzen.
+  Grund der Token-Pause nicht unabhängig bekannt. Nach dem Laden laufen historische und Zufallsstände 100 Ticks identisch weiter. Nächster Schritt: spätere Wellen und Sondergebäude als historische Teststände ergänzen.
 - 04.12. · **Probe bereit: Graupass** (NK v0.39.0): Mauerzug, ein Angriff, Tor und Türme; Bot passiv verliert, drei Türme mit Mauer halten auf Leicht/Normal.
   Die eine Nacht dauert nur 27–34 Sekunden; die 20–40-Minuten-Kampagnenkarte ist ausdrücklich noch offen. 153 NK-Tests und 1.393 Gesamttests grün; Gesamt-Smoke rot wegen fehlendem `/favicon.ico` der Startseite.
 - 04.12. · SLC-016 wie gewünscht auf `codex/sl-c016-main` direkt von main vorbereitet; nur HQ-Änderungen, Migration v30→v31; 1.376 Tests und Guard grün.

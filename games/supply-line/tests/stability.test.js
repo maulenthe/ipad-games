@@ -90,8 +90,10 @@ test('fuzz on every map: 1,000 random actions keep the invariants', () => {
     assert.equal(s.mapId, mapId);
     const back = deserialize(serialize(s));
     assert.deepEqual(back, JSON.parse(serialize(s)), `${mapId}: save round trip`);
-    for (let i = 0; i < 100; i++) step(back, DT);
+    // Loading must preserve the subsequent simulation, not just the JSON shape.
+    for (let i = 0; i < 100; i++) { step(s, DT); step(back, DT); }
     checkInvariants(back, `${mapId}: after loading`);
+    assert.deepEqual(JSON.parse(serialize(back)), JSON.parse(serialize(s)), `${mapId}: continuation after loading`);
   }
 });
 
@@ -128,7 +130,10 @@ test('historical starting and built-network saves migrate and keep running', () 
       if (version > 1) assert.deepEqual(back.buildings.map(b => b.type), sample.buildings.map(b => b.type), `version ${version}: buildings`);
       for (let tick = 0; tick < 100; tick++) step(back, DT);
       checkInvariants(back, `historical version ${version}`);
-      assert.deepEqual(deserialize(serialize(back)), JSON.parse(serialize(back)), `version ${version}: round trip`);
+      const resumed = deserialize(serialize(back));
+      assert.deepEqual(resumed, JSON.parse(serialize(back)), `version ${version}: round trip`);
+      for (let tick = 0; tick < 100; tick++) { step(back, DT); step(resumed, DT); }
+      assert.deepEqual(JSON.parse(serialize(resumed)), JSON.parse(serialize(back)), `version ${version}: continuation after loading`);
     }
   }
 });
