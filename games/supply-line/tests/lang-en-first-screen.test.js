@@ -31,7 +31,7 @@ test('the wave button speaks English in every phase', () => {
   assert.equal(texts[1], '+34 gold · Arsenal: Bolts ✓ · Coils 3/48 · waits for you');
   const main = src('main.js');
   assert.doesNotMatch(main, /`Welle \$\{state\.wave \+ 1\} rufen`|'wartet auf dich'[^)]|`\$\{p\.left\} Gegner übrig`/);
-  assert.ok(src('ui.js').includes("t('Überspringen')"));
+  assert.ok(src('coachview.js').includes("t('Überspringen')"));
 });
 
 test('gate and approach signs carry English names on every map', () => {
@@ -47,7 +47,7 @@ test('gate and approach signs carry English names on every map', () => {
 });
 
 test('the tutorial gate spot uses the gate name of CONFIG', () => {
-  assert.ok(src('ui.js').includes("el('span', {}, `♥ ${CONFIG.gateSign.name}`)"));
+  assert.ok(src('coachview.js').includes("el('span', {}, `♥ ${CONFIG.gateSign.name}`)"));
   assert.doesNotMatch(src('ui.js'), /'♥ Tor'/);
 });
 

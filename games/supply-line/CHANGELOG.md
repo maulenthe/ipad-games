@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.293.13 – 2026-12-10 · Aufgeräumt: Die Anleitung der ersten Partie in eigener Datei
+- **Im Spiel ändert sich nichts.** Die Anleitungs-Karte der ersten Partie mit dem Messing-Rahmen, den Signal-Lampen und dem Rahmen um das Tor steht jetzt in einer eigenen Datei. Die Datei der Oberfläche ist damit 156 Zeilen kürzer (1.886 → 1.730).
+
 ## v0.293.12 – 2026-12-10 · Aufgeräumt: Die Bausteine der Anzeigen in eigener Datei
 - **Im Spiel ändert sich nichts.** Die kleinen Bausteine der Anzeigen (Symbole, Zahlenformat, Ausbau-Karten mit Vorher → Nachher, Kettenzeilen, Bedarfsbalken, Tempo-Knöpfe, Text für ungenutztes Gold) stehen jetzt in einer eigenen Datei. Die Datei der Oberfläche ist damit 485 Zeilen kürzer (2.371 → 1.886).
 

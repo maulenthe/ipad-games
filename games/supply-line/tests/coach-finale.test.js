@@ -12,7 +12,7 @@ test('the finale blinks 150 ms per phase and then closes the card', () => {
   const at = CONFIG.anim.tutorial;
   assert.equal(at.blink, 0.15);
   assert.ok(at.blinkHold > 0 && at.blinkHold <= 0.5);
-  const ui = read('src/ui.js');
+  const ui = read('src/coachview.js');
   assert.match(ui, /function finale\(\)/);
   assert.match(ui, /lampIndex === lampCount - 1/, 'only the last step blinks (a skip in the middle closes at once)');
   const css = read('style.css');

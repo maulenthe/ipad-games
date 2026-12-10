@@ -41,7 +41,7 @@ test('main.js: the guided match holds the countdown and turns the build advice o
 });
 
 test('the tutorial card: praise as a title, ✓ as a spotlight target, a ring on places to tap', () => {
-  const ui = (readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/endwindow.js', import.meta.url), 'utf8'));
+  const ui = (readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/endwindow.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/coachview.js', import.meta.url), 'utf8'));
   assert.match(ui, /coachTitle\.textContent = model\.title/);
   assert.match(ui, /key === 'confirm'/);
   assert.match(ui, /spot\.classList\.toggle\('tap'/);
