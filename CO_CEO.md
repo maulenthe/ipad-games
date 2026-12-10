@@ -11,8 +11,8 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 > Die Reihenfolge steht nur in `CODEX.md` bzw. `FEEDBACK.md`. Weicht ein anderer Text ab (auch das Ziel in der Codex-App), gelten diese Dateien.
 
 ## Lage (neueste oben)
-- 10.12. · D2: 15.000 Zufallsaktionen über 15 Karten mit Speicher-Rundlauf; Migrations-Einstieg 1–47 und Weiterspielen geprüft. Echte historische Spielstände je Version fehlen noch.
-  Grund der Token-Pause nicht unabhängig bekannt. Nächster Schritt: historische Speicherstände als Testdaten ergänzen; Smoke wurde mangels auflösbarem Playwright übersprungen.
+- 10.12. · D2: 15.000 Zufallsaktionen über 15 Karten mit Speicher-Rundlauf; echte historische Anfangsstände aller Versionen 1–47 migrieren und laufen weiter.
+  Grund der Token-Pause nicht unabhängig bekannt. Nächster Schritt: fortgeschrittene historische Spielstände prüfen; Smoke mangels Playwright übersprungen, Anspielen wegen nicht verfügbarer Browserlaufzeit gescheitert.
 - 04.12. · **Probe bereit: Graupass** (NK v0.39.0): Mauerzug, ein Angriff, Tor und Türme; Bot passiv verliert, drei Türme mit Mauer halten auf Leicht/Normal.
   Die eine Nacht dauert nur 27–34 Sekunden; die 20–40-Minuten-Kampagnenkarte ist ausdrücklich noch offen. 153 NK-Tests und 1.393 Gesamttests grün; Gesamt-Smoke rot wegen fehlendem `/favicon.ico` der Startseite.
 - 04.12. · SLC-016 wie gewünscht auf `codex/sl-c016-main` direkt von main vorbereitet; nur HQ-Änderungen, Migration v30→v31; 1.376 Tests und Guard grün.

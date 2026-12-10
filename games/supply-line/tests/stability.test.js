@@ -110,6 +110,20 @@ test('every supported save version has a migration path and remains playable', (
   }
 });
 
+test('historical saves migrate and keep running', () => {
+  const fixtures = JSON.parse(readFileSync(new URL('./historical-saves.json', import.meta.url), 'utf8'));
+  assert.deepEqual(fixtures.map((f) => f.version), Array.from({ length: SAVE_VERSION }, (_, i) => i + 1));
+  for (const { version, state } of fixtures) {
+    assert.equal(state.saveVersion, version);
+    const back = deserialize(JSON.stringify(state));
+    assert.equal(back.saveVersion, SAVE_VERSION, `version ${version}`);
+    assert.equal(back.seed, 17, `version ${version}: seed`);
+    for (let tick = 0; tick < 100; tick++) step(back, DT);
+    checkInvariants(back, `historical version ${version}`);
+    assert.deepEqual(deserialize(serialize(back)), JSON.parse(serialize(back)), `version ${version}: round trip`);
+  }
+});
+
 test('determinism: same seed + same actions = same final state', () => {
   const a = fuzz(42, 600);
   const b = fuzz(42, 600);
