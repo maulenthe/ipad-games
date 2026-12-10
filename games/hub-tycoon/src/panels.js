@@ -209,7 +209,7 @@ function routeCalc(plan, lw) {
   return el('div', { class: 'calc', role: 'table', 'aria-label': 'Rechnung der Route pro Tag' },
     el('span', {}), el('small', {}, 'Plan'), el('small', {}, 'Gestern'),
     el('span', {}, 'Fluggäste'), cell(int(plan.passengers)), last(() => int(lw.pax)),
-    note(`${int(plan.seats)} Sitze pro Tag · ${plan.load} % voll`),
+    note(`${int(plan.seats)} Sitze pro Tag · ${plan.load} % voll · Plan ohne Wartende`),
     el('span', {}, 'Umsatz'), cell(exactPrice(plan.revenue)), last(() => exactPrice(lw.revenue)),
     note(`Fluggäste × Ticket ${exactPrice(plan.ticket)}`),
     el('span', {}, 'Flugkosten'), cell(euro(-plan.flightCosts)), last(() => euro(-lw.fuel)),

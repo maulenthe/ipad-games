@@ -4,6 +4,7 @@ import { addWaiting, capacity } from '../src/sim/demand.js';
 import { fleetForecast, priceForecast, routeForecast } from '../src/sim/route-forecast.js';
 import { routeProfit } from '../src/sim/finance.js';
 import { pricePanel } from '../src/price-panel.js';
+import { routePanel } from '../src/panels.js';
 import { createNewGame } from './funded.js';
 import { act, runDays } from './helpers.js';
 
@@ -54,6 +55,31 @@ test('a price panel warns of the unreliable plan for a full terminal', () => {
     assert.doesNotMatch(halfText, /Terminal Berlin voll/);
     assert.doesNotMatch(halfText, /Dieser Preis bringt mit deinen Flugzeugen den höchsten Gewinn/);
   } finally {
+    if (original === undefined) delete globalThis.document;
+    else globalThis.document = original;
+  }
+});
+
+test('the route plan identifies that waiting passengers are excluded', () => {
+  const original = globalThis.document;
+  const originalImage = globalThis.Image;
+  const originalFetch = globalThis.fetch;
+  globalThis.Image = class { constructor() { this.complete = false; } };
+  globalThis.fetch = async () => ({ ok: false });
+  const ctx = new Proxy({}, { get: (obj, key) => obj[key] ?? (() => {}), set: (obj, key, value) => { obj[key] = value; return true; } });
+  globalThis.document = { createElement: () => ({ style: {}, children: [], setAttribute(key, value) { this[key] = value; },
+    addEventListener() {}, append(...children) { this.children.push(...children); },
+    replaceChildren(...children) { this.children = children; }, getContext() { return ctx; } }) };
+  try {
+    const { state, route } = setup();
+    addWaiting(state.airports.BER, 'PAR', 'PAR', Math.floor(capacity('BER', state) / 2), state.day);
+    const collect = nodes => nodes.flatMap(node => typeof node === 'string' ? [node] : node?.children ? collect(node.children) : []).join(' ');
+    const text = collect(routePanel(state, route.id, {})[1]());
+    assert.match(text, /Plan ohne Wartende/);
+    assert.doesNotMatch(text, /Terminal Berlin ist voll/);
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (originalImage === undefined) delete globalThis.Image; else globalThis.Image = originalImage;
     if (original === undefined) delete globalThis.document;
     else globalThis.document = original;
   }
