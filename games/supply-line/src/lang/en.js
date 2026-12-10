@@ -1327,6 +1327,7 @@ export const EN = {
     'Hier: bis +{n} {good}/min, braucht +{m} {raw}/min': 'Here: up to +{n} {good}/min, needs +{m} {raw}/min',
     'Hier: kaum mehr – das Werk wartet auf {raw}': 'Here: hardly more – the works waits for {raw}',
     'Hier: spart {m} {raw}/min, gleich viel {good}': 'Here: saves {m} {raw}/min, same {good}',
+    'Hier: gleich viel {good} aus dem Feld, nur früher – es versiegt': 'Here: the same {good} from the field, only sooner – it runs dry',
     'Hier: +{n} {good}/min aus demselben {raw}': 'Here: +{n} {good}/min from the same {raw}',
     '{good} {n}/min': '{good} {n}/min',
     'Nur für Fabriken': 'Factories only',

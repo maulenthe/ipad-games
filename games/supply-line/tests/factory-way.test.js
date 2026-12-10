@@ -8,6 +8,7 @@ import { applyAction } from '../src/sim/actions.js';
 import { stepProduction } from '../src/sim/logistics.js';
 import { recipeTime, factoryBranching, checkFactoryUpgrade } from '../src/sim/tech.js';
 import { factoryWayView } from '../src/factoryview.js';
+import { finiteGood } from '../src/sim/reserves.js';
 import { EN } from '../src/lang/en.js';
 import { playBot } from './helpers.js';
 import { MAIN_A, worksFrom } from './bots-ausg.js';
@@ -108,6 +109,11 @@ test('the card: both ways side by side with output and wood per minute before �
   assert.match(run.ways[0].gain.text, /\+45 Bolzen\/min, braucht \+15 Holz/);
   assert.match(run.ways[1].gain.text, /spart 10 Holz\/min/);
   assert.equal(factoryWayView({ ...base, made: null, status: 'working' }).ways[0].gain.text, CONFIG.panel.factory.measuring);
+  // Balance 10.12.: on fields that run dry Tempo makes the same bolts, only sooner – a red warning, not a green gain
+  const dry = factoryWayView({ ...base, made: full, status: 'working', finite: true });
+  assert.equal(dry.ways[0].gain.kind, 'warn');
+  assert.match(dry.ways[0].gain.text, /gleich viel Bolzen aus dem Feld, nur früher/);
+  assert.equal(dry.ways[1].gain.kind, 'none'); // Sparwerk on a full works: saves wood (unchanged)
   // after the choice: one card on the way, at the top stage none
   const two = factoryWayView({ ...base, level: 2, branch: 1, time: r.time, made: full, status: 'working' });
   assert.equal(two.ways, null);
@@ -120,7 +126,7 @@ test('the card: both ways side by side with output and wood per minute before �
 test('every new text of the probe has an English version', () => {
   for (const de of ['Hier: bis +{n} {good}/min, braucht +{m} {raw}/min', 'Hier: kaum mehr – das Werk wartet auf {raw}',
     'Hier: spart {m} {raw}/min, gleich viel {good}', 'Hier: +{n} {good}/min aus demselben {raw}', '{good} {n}/min', 'Nur für Fabriken',
-    'Auf dieser Karte nicht ausbaubar']) {
+    'Auf dieser Karte nicht ausbaubar', 'Hier: gleich viel {good} aus dem Feld, nur früher – es versiegt']) {
     assert.ok(EN.text[de], `English for „${de}“`);
   }
   assert.ok(EN.config.factoryWays?.[0]?.name && EN.config.panel?.factory?.measuring, 'ways and panel texts');
@@ -141,4 +147,21 @@ test('Ausgeschöpft: Sparwerk carries the late waves, Tempo loses, no way bleeds
   const min = spar.time / 60;
   assert.ok(min >= 24 && min <= 46, `${min.toFixed(1)} min`);
   t.diagnostic(`Sparwerk ${spar.lives} ♥ (${min.toFixed(1)} min) · ohne Weg ${plain.phase === 'won' ? `${plain.lives} ♥` : `L${plain.wave}`} · Tempo ${tempo.phase === 'won' ? `${tempo.lives} ♥` : `L${tempo.wave}`}`);
+});
+
+test('only goods from fields that run dry count as finite (Tempo warning)', () => {
+  assert.equal(finiteGood(ID, 'wood'), true);
+  assert.equal(finiteGood(ID, 'iron'), false); // made in a factory, not dug
+  assert.equal(finiteGood('kohlental', 'wood'), false);
+});
+
+// Balance 10.12. (Werk mit Weiche): how many works? Sparwerk on two works from wave 6 holds best; on every works from
+// wave 6 the gold misses the towers and the line falls.
+test('Ausgeschöpft: Sparwerk on 2 works from wave 6 holds, on all works from wave 6 it loses', () => {
+  const opts = { mapId: ID, rules: 'campaign', spend: 'surplus', retire: true, cap: { sawmill: 4 } };
+  const two = playBot(MAIN_A, { ...opts, each: worksFrom(6, 1, 2) });
+  const all = playBot(MAIN_A, { ...opts, each: worksFrom(6, 1) });
+  assert.equal(two.phase, 'won', `2 works: wave ${two.wave}`);
+  assert.ok(two.lives >= 18, `2 works keep ${two.lives} ♥`);
+  assert.equal(all.phase, 'lost', `all works: ${all.lives} ♥`);
 });

@@ -40,6 +40,12 @@ export function depleteOf(mapId) {
   return CONFIG.maps[mapId]?.deplete ?? null;
 }
 
+/** True when good comes from an extractor whose fields run dry on this map (Balance 10.12.: Tempo panel line). */
+export function finiteGood(mapId, good) {
+  const per = depleteOf(mapId);
+  return !!per && Object.values(CONFIG.buildings).some((d) => d.terrain && per[d.terrain] && d.recipe?.out?.[good]);
+}
+
 /** Start reserves of a map: units per field (null = endless), or null for a map without the rule. */
 export function initReserves(mapId) {
   const per = depleteOf(mapId);

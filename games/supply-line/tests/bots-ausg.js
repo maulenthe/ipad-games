@@ -65,9 +65,15 @@ export const STAY_A = MAIN_A.filter(([type, col]) => type !== 'sawmill' || (col 
 // Use as playBot({ each: worksFrom(12) }).
 import { applyAction } from '../src/sim/actions.js';
 import { checkFactoryUpgrade, factoryBranching } from '../src/sim/tech.js';
-export const worksFrom = (from, way = 1) => (s) => {
+// n (Balance 10.12.): the way on at most n works – the ones that took it first keep going up.
+export const worksFrom = (from, way = 1, n = Infinity) => (s) => {
   if (s.wave < from) return;
+  const on = s.buildings.filter((b) => b.branch === way && factoryBranching(s, b)).length;
+  let room = n - on;
   for (const b of s.buildings) {
-    if (factoryBranching(s, b) && checkFactoryUpgrade(s, b, way).ok) applyAction(s, { type: 'upgradeFactory', id: b.id, branch: way });
+    if (!factoryBranching(s, b) || !checkFactoryUpgrade(s, b, way).ok) continue;
+    if (b.branch == null && room <= 0) continue;
+    if (b.branch == null) room--;
+    applyAction(s, { type: 'upgradeFactory', id: b.id, branch: way });
   }
 };

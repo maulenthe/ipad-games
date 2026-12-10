@@ -27,7 +27,7 @@ import { feedCause, makerOf } from './feedcause.js';
 import { modeOf, servedCount, rateFactor, ammoFactor, hallOf } from './sim/service.js';
 import { hitGrade, GRADE, bossHit, dodgeOn } from './sim/combat.js';
 import { armorWord } from './sim/breach.js';
-import { reserveInfo, reserveText } from './sim/reserves.js';
+import { reserveInfo, reserveText, finiteGood } from './sim/reserves.js';
 import { ammoComing } from './marks.js';
 import { coneEffect } from './sim/corrosion.js';
 import { factoryView, factoryWayView } from './factoryview.js';
@@ -384,7 +384,7 @@ export function createInfoModel(host) {
           const key = `${b.id}|${b.level ?? 1}|${state.wave}|${state.phase}`;
           if (madeCache.key !== key || madeCache.made === null) Object.assign(madeCache, { key, made: flow.perMinute(state, b, 'made', first), status: b.status });
           upgrade = factoryWayView({ recipe: r, time: recipeTime(state, b), level: b.level ?? 1, branch: b.branch ?? null, gold: state.gold,
-            made: madeCache.made, status: madeCache.status });
+            made: madeCache.made, status: madeCache.status, finite: finiteGood(state.mapId, Object.keys(r.in)[0]) });
         }
         // Probe Werk-Vorrang (Frostsee): the frost slows this factory; the ★ toggle says who takes the shared goods first.
         const slow = CONFIG.maps[state.mapId]?.slowRecipe?.[b.type];

@@ -46,6 +46,7 @@ const ROMAN = ['I', 'II', 'III'];
  * w: {
  *   recipe, time (s per cycle now, with all bonuses), level (1 = base), branch (null before the choice), gold,
  *   made: null | measured output per minute of the first output good, status (the factory's status),
+ *   finite: its raw good comes from fields that run dry (Balance 10.12.: Tempo then only makes the same output sooner),
  * }
  * Returns { load: null, store: null, nodes, next, ways, pathName, doneText }: before the choice both ways (Tempo,
  * Sparwerk) side by side; each card shows the output and the raw goods per minute before → after (full pace), and a
@@ -89,6 +90,9 @@ export function factoryWayView(w) {
     const n = (v) => DEC.format(Math.max(0, Math.round(v)));
     if (!full && w.status === 'outputFull') return { kind: 'none', text: P.outFull };
     if (tier.speed) {
+      // Balance 10.12. (Ausgeschöpft): the field gives the same raw goods either way – Tempo moves output earlier, and the
+      // late waves miss it. A warning, not a gain.
+      if (full && w.finite) return { kind: 'warn', text: t('Hier: gleich viel {good} aus dem Feld, nur früher – es versiegt', { good: name(out) }) };
       return full ? { kind: 'rate', text: t('Hier: bis +{n} {good}/min, braucht +{m} {raw}/min', { n: n(next.out - now.out), good: name(out), m: n(next.in[0] - now.in[0]), raw: name(ins[0]) }) }
         : { kind: 'none', text: t('Hier: kaum mehr – das Werk wartet auf {raw}', { raw: name(ins[0]) }) };
     }

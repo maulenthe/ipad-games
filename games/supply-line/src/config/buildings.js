@@ -50,8 +50,10 @@ export const BUILDINGS = {
         { radius: 5, throughput: 16, store: 12, cost: 90, tech: 'depot2' },
       ] },
       { name: 'Arsenal', icon: '▦', desc: 'Großes Lager für die Türme hier. Das Netz bleibt klein.', tiers: [
-        { radius: 3, throughput: 5, store: 48, cost: 50, tech: 'depot2' },
-        { radius: 3, throughput: 6, store: 64, cost: 90, tech: 'depot2' }, // CEO 09.12.: 96 filled too slowly for an early call
+        // Balance 10.12. („Arsenal hat fast keinen Moment“): throughput 5/6 → 8/10 – below the old stages II/III the
+        // chain starved at a tower cluster in the wave (tests/arsenal-try.mjs). Now Arsenal carries the early call.
+        { radius: 3, throughput: 8, store: 48, cost: 50, tech: 'depot2' },
+        { radius: 3, throughput: 10, store: 64, cost: 90, tech: 'depot2' }, // CEO 09.12.: 96 filled too slowly for an early call
       ] },
     ],
     hint: 'Erweitert das Netz um 3 Felder',
