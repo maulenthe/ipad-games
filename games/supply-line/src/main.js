@@ -41,9 +41,9 @@ import { drawWayCarts, waysDrawCarriers } from './wayview.js';
 import { drawFactories, puffsAlive } from './factoryglow.js';
 import { fxAlive } from './fxview.js';
 import { createUI, formatTime, fmt } from './ui.js';
-import { bossFacts, nextBoss, bossBar } from './boss.js';
 import { bossRoutes, bossPointers, clearOfSigns } from './bossview.js';
-import { shiftOf, shiftLabel } from './shiftview.js';
+import { shiftOf } from './shiftview.js';
+import { createWatchers } from './watchers.js';
 import { hudGoal, goalText } from './goalview.js'; // Code-Umbau Scheibe 10
 import { applyTheme } from './theme.js';
 import { ammoBalance, missingLink, linkAdvice } from './sim/supply.js';
@@ -64,7 +64,7 @@ import { normalizeBest, enterResult, recordOf, pointsOf } from './records.js';
 import { scoreOf } from './sim/score.js';
 import { scoreFactor } from './sim/modifiers.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
-import { campaignOrder, normalizeStars, nextMap, mapAfter, enterVictory, isGuided, menuDifficulty, nextDifficulty, levelChange, endlessGoal, livesForStar, livesStarNotice, openStars } from './campaign.js';
+import { campaignOrder, normalizeStars, nextMap, mapAfter, enterVictory, isGuided, menuDifficulty, nextDifficulty, levelChange, endlessGoal, livesForStar, openStars } from './campaign.js';
 import { arsenalFill } from './sim/logistics.js';
 import { watchStores } from './storewatch.js';
 import { breachReport, frontBreak, coverageHint, forecastAmmoCause, armorWord, stormLine, broodLine, broodAct } from './sim/breach.js';
@@ -527,6 +527,7 @@ const ui = createUI(document.getElementById('ui'), {
   },
 });
 ui.setSpeed(speed);
+const watch = createWatchers(ui, () => state, () => tutorialActive()); // boss card and bar, shift chip, lives-star toast
 
 function tileAt(x, y) {
   const w = screenToWorld(cam, x, y);
@@ -1307,44 +1308,6 @@ function researchUrged() {
   return !tutorialActive() && learnStages(state).some((st) => state.learned?.[st.id] && stageMissing(st).length > 0);
 }
 
-// Boss waves of the current map (wave numbers), cached per map and plan length.
-// SL-025: boss announcement (build phase before the boss wave) and entrance (first frame the boss lives).
-// Keyed on the state object, so a new or loaded match starts fresh.
-let bossSeen = { st: null, ids: new Set() };
-function bossEntrance(boss) {
-  if (bossSeen.st !== state) bossSeen = { st: state, ids: new Set() };
-  if (bossSeen.ids.has(boss.id)) return;
-  bossSeen.ids.add(boss.id);
-  if (bossSeen.vig !== state.wave) { bossSeen.vig = state.wave; ui.bossVignette(); } // ART E3.2: once per wave
-  ui.showBossCard(boss.type, t('Boss'), t('{name} ist da!', { name: CONFIG.enemies[boss.type].name }), bossFacts(boss.type, boss.maxHp).map((f) => (typeof f === 'number' ? t('{n} LP', { n: fmt(f) }) : f)), CONFIG.anim.bossCardSeconds * 1000);
-}
-function announceBoss() {
-  const next = nextBoss(state);
-  if (!next) return;
-  ui.showBossCard(next.type, t('Ankündigung'), t('Welle {n}: {name}', { n: next.wave, name: CONFIG.enemies[next.type].name }), next.facts, CONFIG.anim.bossCardSeconds * 1000 * 1.5);
-}
-
-// ART E3.1: boss bar rows (boss.js bossBar); the ids shown last frame, per state. Returns the first living boss or null.
-const bossBarSeen = { st: null, ids: new Set() };
-function updateBossBar() {
-  if (bossBarSeen.st !== state) { bossBarSeen.st = state; bossBarSeen.ids.clear(); }
-  const m = bossBar(state, bossBarSeen.ids);
-  ui.setBoss(m.list, m.gone);
-  return m.first;
-}
-
-// ART J1.1: a new shift (after the milestone window) shows one chip under the wave bar; a loaded save shows none.
-const shiftSeen = { of: null, step: -1 };
-function watchShift() {
-  const s = shiftOf(state);
-  const step = s?.step ?? -1;
-  if (shiftSeen.of !== state) { shiftSeen.of = state; shiftSeen.step = step; return; }
-  if (step === shiftSeen.step) return;
-  const up = step > shiftSeen.step;
-  shiftSeen.step = step;
-  if (s && up) ui.showShiftChip(s.idx, shiftLabel(s));
-}
-
 // QA 2026-12-03: best wave of this map and difficulty when endless mode started (meta.best grows with every wave).
 let endlessFrom = null; // { of: state, wave }
 function endlessBase() {
@@ -1353,25 +1316,6 @@ function endlessBase() {
     endlessFrom = { of: state, wave: Math.max(waveCount(state), r?.wave ?? 0) };
   }
   return endlessFrom.wave;
-}
-
-// Spielgefühl (v0.49.0): the lives star in the goal bar glows orange when it is at risk; a toast tells
-// when it comes into risk or is lost during a wave (not in the tutorial, not after the victory).
-// QA 2026-12-02: the last enemies can reach the gate in the frame the wave ends – the phase is then
-// already 'build'. The change still shows (the new toast replaces an old risk toast at once), and
-// lostWave marks the wave for the wave report („★ Leben-Stern verloren“).
-const starWatch = { of: null, last: null, lostWave: 0 };
-function watchLivesStar(g) {
-  if (starWatch.of !== state) { starWatch.of = state; starWatch.last = g.livesState; starWatch.lostWave = 0; return; }
-  const from = starWatch.last;
-  if (g.livesState === from) return;
-  starWatch.last = g.livesState;
-  if (tutorialActive() || g.endless || g.done > g.total || isOver(state)) return; // QA 06.12.: the end window says it
-  const text = livesStarNotice(state.phase, from, g.livesState, state.lives, startLives(state));
-  if (!text) return;
-  // QA 07.12. (Salzküste W10): „verloren“ shows at once and removes the „in Gefahr“ warning (it is no longer true).
-  if (g.livesState === 'lost') { starWatch.lostWave = state.wave; ui.replaceToast(text, 3200, true, 'star'); }
-  else ui.showToast(text, 3200, false, true, 'star');
 }
 
 // --- Idle tail (QA-Spaß 07.12., Frostsee W8): no tower reaches the last enemies – offer „Rest 3×“ ------------
@@ -1877,16 +1821,16 @@ function updateUI() {
     ['lives', '', state.lives],
   ]); // UX-Pass U1: FP stand on the research button only
   ui.setModifiers(state.modifiers ?? []);
-  watchLivesStar(ui.setGoal(hudGoal(state, endlessBase)));
-  watchShift();
+  watch.watchLivesStar(ui.setGoal(hudGoal(state, endlessBase)));
+  watch.watchShift();
   if (challengeToast) { ui.showToast(challengeToast, 3200, true, true); challengeToast = null; } // U6: after the action's own reply
   tellNews(state, { toast: ui.showToast, modalOpen: ui.isModalOpen, openThaw }); // matchnews.js: one toast per event
   ui.setTool(tool, state.gold, unlockedSet(), availableCache, tool ? toolBalance(tool) : null, limitsView(), pricesOf(state));
   ui.setChainPlan(chainPlanView());
   ui.setInfo(info.infoModel());
   revealSelection();
-  const boss = updateBossBar();
-  if (boss) bossEntrance(boss);
+  const boss = watch.updateBossBar();
+  if (boss) watch.bossEntrance(boss);
   updateBanner(!!boss);
   updateTutorial();
 
@@ -1951,7 +1895,7 @@ function updateUI() {
     if (state.phase === 'build' && prevPhase === 'wave') {
       // SL-024: wave report instead of a short toast (not during the tutorial – it has its own cards).
       const rep = waveReport(state);
-      const starLost = starWatch.lostWave === state.wave; // QA 2026-12-02: the report names the lost star
+      const starLost = watch.starLostWave() === state.wave; // QA 2026-12-02: the report names the lost star
       const h = state.stats.history;
       const homesBefore = homeCount(h.slice(0, -1), startLives(state), waveCount(state)); // R2: the newest home comes with the coins
       const report = () => {
@@ -1964,7 +1908,7 @@ function updateUI() {
       // ART R1: the map shows the held wave first (light, flag, coins); report and chip come after it, never over it.
       held = { of: state, at: performance.now() / 1000, plan: heldPlan(state, getNetwork(state)), gold: state.lastBonus, coins: false, report, homesBefore };
       if (state.endless) updateRecord(); // endless: every survived wave counts for the record
-      announceBoss();
+      watch.announceBoss();
       ui.releaseUnlock();
     }
     prevPhase = state.phase;

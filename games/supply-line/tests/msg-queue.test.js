@@ -150,6 +150,6 @@ test('the lost star replaces the risk warning at once, also while a card blocks'
   assert.equal(q.cur.text, 'verloren', 'shows at once');
   assert.ok(!q.wait.some((m) => m.tag === 'star'), 'the warning never comes back');
   for (let s = 2; s < 20; s += 0.5) { pumpMsg(q, s, false); assert.notEqual(q.cur?.text, 'in Gefahr'); }
-  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.match(main, /ui\.replaceToast\(text, 3200, true, 'star'\)/);
+  const watch = readFileSync(new URL('../src/watchers.js', import.meta.url), 'utf8'); // Code-Atlas Scheibe 14
+  assert.match(watch, /ui\.replaceToast\(text, 3200, true, 'star'\)/);
 });

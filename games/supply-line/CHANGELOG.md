@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.293.16 – 2026-12-10 · Aufgeräumt: Boss-Karte, Boss-Leiste und Stern-Meldung in eigener Datei
+- **Im Spiel ändert sich nichts.** Die Boss-Karte (Ankündigung und Auftritt), die Boss-Leiste oben, die Schicht-Marke im Endlos-Modus und die Meldung „Leben-Stern in Gefahr / verloren“ stehen jetzt in einer eigenen Datei. Die Hauptdatei des Spiels ist damit 2.385 Zeilen lang (vorher 2.441).
+
 ## v0.293.15 – 2026-12-10 · Balance: Das Arsenal lohnt sich beim frühen Rufen
 - **Depot-Weiche, Arsenal:** Das Arsenal schlägt jetzt 8 statt 5 Güter je Sekunde um (Stufe III: 10 statt 6). Vorher verhungerte ein Turm-Haufen in der Welle am kleinen Durchsatz. Jetzt hat jeder Weg seinen Moment: **Wer früh ruft, braucht das Arsenal** (Eisgang mit frühem Rufen: Arsenal 11 ♥, Umschlag verliert in Welle 23; Bergpass 6 → 20 ♥; Hafenfestung 7 → 20 ♥). Ohne frühes Rufen und für ein weites Netz bleibt der Umschlag die Wahl (Bergpass 18 ♥ gegen 11 ♥).
 - **Werk mit Weiche (Ausgeschöpft):** Läuft eine Werkstatt voll und kommt ihr Holz aus Wäldern, die versiegen, zeigt Tempo die Zeile „Hier“ jetzt rot: „gleich viel Bolzen aus dem Feld, nur früher – es versiegt“. Vorher stand dort grün „+45 Bolzen/min“ – wer dem folgte, hatte am Ende 6 statt 17 ♥.
