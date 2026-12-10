@@ -95,6 +95,7 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 ## Review Supply Line
 
 - 10.12. · **Rostfluss, Normal, vollständige Bot-Partien:** Passiv fällt in Welle 3; das reine Westufer fällt in Welle 14. Der Brücken-Bot gewinnt Welle 15 mit 17 ♥ in 23:01, bricht aber mit fünf Depots die Herausforderung. Die Vier-Depot-Variante gewinnt mit 14 ♥ in 21:25 und hält sie ein. Befund: In diesen Baufolgen hat die Herausforderung einen messbaren Preis von drei Leben; für Menschen bleiben Lesbarkeit der Brückenregel und der knappen Route zu prüfen (`tests/d6-rostfluss.mjs`).
+- Die Vier-Depot-Variante verliert fünf Leben in Welle 9 und danach bis zum Sieg keines; das Westufer steht bis Welle 11 bei 20 ♥, fällt nach Verlusten in Welle 12 und 14. Bitte menschlich prüfen, ob die spätere Bedrohung und der Bedarf, die Brücke rechtzeitig auszubauen, früh genug erkennbar sind; keine Balance-Änderung aus den Botläufen abgeleitet.
 - 10.12. · Kohlental, Leicht, Tutorial per Browser: Ein Waldfeld außerhalb des Netzes meldet „Baue zuerst ein Depot in der Nähe“, obwohl die Bauleiste auf Schritt 2 nur Sägewerk, Werkstatt und Armbrust anbietet. Ein näherer Waldplatz lässt sich bauen (320 → 290 Gold), Tutorial geht zu Schritt 3; keine Seitenfehler.
 - 04.12. · Salzküste per Bot vollständig gespielt: Normal 1.355 s, Sieg mit 20 Leben und drei Sternen; Leicht 1.277 s, 30 Leben. Prüfen, ob der Versorgungsengpass für Menschen auf Normal spürbar genug ist; keine Balanceänderung aus diesem Einzelversuch.
 
