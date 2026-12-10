@@ -83,3 +83,19 @@ test('a full queue can make actual profit higher or lower than the demand-only p
   assert.ok(outcomes[0].actual < outcomes[0].plan, 'one plane earns less than the plan');
   assert.ok(outcomes[1].actual > outcomes[1].plan, 'two planes clear the backlog and earn more');
 });
+
+test('a partially full queue can change which price earns most in the next day', () => {
+  const { state, route } = setup();
+  act(state, { type: 'addPlane', routeId: route.id, planeType: 'turboprop' });
+  addWaiting(state.airports.BER, 'PAR', 'PAR', Math.floor(capacity('BER', state) / 2), state.day);
+  const outcomes = priceForecast(state, route).map(plan => {
+    const copy = structuredClone(state);
+    const copyRoute = copy.routes.find(item => item.id === route.id);
+    copyRoute.price = plan.price;
+    runDays(copy, 7);
+    return { price: plan.price, planned: plan.profit, actual: routeProfit(copyRoute.lastWeek) };
+  });
+  const best = key => outcomes.reduce((top, item) => item[key] > top[key] ? item : top);
+  assert.notEqual(best('planned').price, best('actual').price);
+  assert.ok(best('actual').actual > best('planned').actual);
+});
