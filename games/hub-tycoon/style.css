@@ -352,6 +352,8 @@ textarea {
 }
 #ui > .guide-marker { pointer-events: none; }
 .guide-focus { outline: 3px solid var(--c-accent); outline-offset: -3px; }
+/* The tutorial card sits below a right-hand panel, never on top of it. The panel scrolls. */
+#ui:has(> .guide:not([hidden])) > .side:not(.left) { max-height: calc(100% - var(--safe-t) - var(--safe-b) - 270px); }
 
 /* --- Airline development --- */
 .panel:has(.development-tree) { width: min(930px, 92vw); }

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.60.2 · 2026-12-10 · Das Tutorial verdeckt nichts mehr
+
+- Nach deiner ersten Route steht die Tutorial-Karte unter dem Routen-Fenster, nicht mehr darauf. Das Fenster endet über der Karte, du kannst darin rollen. Auf dem kleinen iPad (1180 × 820) waren vorher die unteren Zeilen verdeckt.
+
 ## v0.60.1 · 2026-12-10 · Das Flughafen-Bild ist gleich da
 
 - Tippst du einen Flughafen zum ersten Mal an, ist „Ausbau und Hub“ schon offen. Du siehst sofort das Bild mit den freien Plätzen und was sie freischaltet. Klappst du den Abschnitt zu, bleibt er zu.

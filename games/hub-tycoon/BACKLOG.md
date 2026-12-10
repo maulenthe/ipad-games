@@ -5,12 +5,13 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Ri
 
 ## Übergabenotiz (2026-12-10, Claude-HT-Reserve, Codex ohne Tokens)
 
+- **v0.60.2:** Tutorial-Karte sichtbar → rechtes `.side` kürzer (`#ui:has(> .guide:not([hidden]))` in `style.css`).
 - **v0.60.1:** Erster Besuch eines Flughafens öffnet „Ausbau und Hub“ (`seenAirports` in `panels.js`, nur UI, nicht gespeichert).
 - **v0.60.0 Tipp auf freien Platz:** `placeRect`/`placeAt` in `drawing.js` (Szene-Einheiten); Klick im Bild sucht `[data-upgrade~=platz]` im Panel (Ausbau-Karten, Hub-Abschnitt, Sperr-Hinweis) und rahmt es `CONFIG.ui.placeFlashMs` ein, auch über Panel-Neubau hinweg (`tapped` in `airport-view.js`). Schrift im Bild 15–16 Einheiten (`PLACE_TEXT`), Notiz bricht in zwei Zeilen (`fitLines`). Terminal bei `TERMINAL_X` = 92.
-- **v0.59.0 Flughafen-Bild als Fortschritt:** `airportScene` liefert `notes` (je freiem Platz: „ab 12.000“, „noch 2 Routen“, Preis) und `next` (Rang: jetzt kaufbar < Geld/Routen fehlen < niedrigste Passagier-Schwelle). `planned()` in `drawing.js` zeichnet Name + Notiz, `next` blau (`hintBg`/`accent`). Schwelle aus `featureThreshold` in `sim/progress.js`.
+- **v0.59.0 Bild als Fortschritt:** `airportScene` liefert `notes` (je freiem Platz: „ab 12.000“, „noch 2 Routen“, Preis) und `next` (Rang: jetzt kaufbar < Geld/Routen fehlen < niedrigste Passagier-Schwelle). `planned()` in `drawing.js` zeichnet Name + Notiz, `next` blau (`hintBg`/`accent`). Schwelle aus `featureThreshold` in `sim/progress.js`.
 - **v0.53.x:** Panels geteilt: `panels.js`, `report-panels.js`, `price-panel.js`, `panel-kit.js`. Neue Ansicht = neue Datei.
 - **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat. Umbenennen nur mit Migration. Kein neuer Spielstand seit v0.51.0.
-- **Nächster Auftrag:** QA 29.11. Tutorial-Karte verdeckt Panels prüfen, dann Balance 30.11. (Europanetz-Sterne, Wachstum) gegen den Stand von heute messen.
+- **Nächster Auftrag:** Balance 30.11. (Europanetz-Sterne, Wachstum) gegen den Stand von heute messen; danach QA 29.11. Bilanz-Tipp und Routen-Prognose prüfen (vermutlich durch v0.46.0 erledigt).
 - **Offen:** Passive Airline sammelt in 60 Min. etwa 3 Mio. € Wert. Prognose kennt volle Terminals nicht.
 
 ## Jetzt
