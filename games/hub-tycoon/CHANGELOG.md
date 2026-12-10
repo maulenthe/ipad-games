@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.60.4 · 2026-12-10 · Preisplan mit Engpass-Hinweis
+
+- Ist ein Terminal an einer Route voll, weist der Ticketpreis-Vergleich jetzt darauf hin, dass seine Gewinnrechnung den Engpass nicht einrechnet. Die Flugzeuge schaffen beim Abflug wieder Platz; der tatsächliche Gewinn kann daher vom Plan abweichen.
+
 ## v0.60.3 · 2026-12-10 · Ein passender Tipp bei Verlust
 
 - Die Wochenbilanz hilft jetzt auch bei nur einer verlustreichen Route. Bei vollen Flugzeugen empfiehlt sie, Ticketpreis und Flugkosten zu prüfen; bei leeren Sitzen und mehreren Flugzeugen nennt sie auch eine kleinere Flotte.

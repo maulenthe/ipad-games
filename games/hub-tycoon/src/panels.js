@@ -243,7 +243,7 @@ export function routePanel(state, routeId, ctx) {
   const monthNo = state.lastMonth?.no;
   const monthly = state.lastMonth?.routes?.find((route) => route.id === r.id);
   const plan = routeForecast(state, r);
-  const fullAt = [r.a, r.b].find(city => state.airports[city].full) ?? null;
+  const fullAt = plan.fullTerminals[0] ?? null;
   const { demand, diverted } = plan;
   const rival = rivalOnRoute(state, r.a, r.b);
   const upcoming = rivalNotice(state);
@@ -257,7 +257,7 @@ export function routePanel(state, routeId, ctx) {
     const waiting = wAB + wBA;
     // One verdict for the route: do the seats fit the demand?
     const verdict = planes.length === 0 ? ['bad', 'Kein Flugzeug. Hier wartet man vergeblich.']
-      : fullAt ? ['warn', `Terminal ${CITY[fullAt].name} ist voll. Reisende gehen verloren: Du verdienst weniger als geplant.`]
+      : fullAt ? ['warn', `Terminal ${CITY[fullAt].name} ist voll. Der Plan berücksichtigt den Engpass nicht; der Gewinn kann niedriger sein.`]
       : weeklySeats < demand * U.routeTightShare ? ['warn', 'Zu wenig Sitze. Setze ein Flugzeug ein oder erhöhe den Preis.']
         : weeklySeats > demand * U.routeEmptyShare ? ['', 'Viele leere Sitze. Senke den Preis oder ziehe ein Flugzeug ab.']
           : ['good', 'Sitze und Nachfrage passen zusammen.'];

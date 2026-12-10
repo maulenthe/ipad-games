@@ -5,7 +5,7 @@ import { legFuelCost, planeCosts, seatsPerWeek } from './fleet.js';
 import { fare } from './flights.js';
 import { capacity, transferFactor, uncontestedDemand, weeklyDemand } from './demand.js';
 import { dearerPercent, rivalOnRoute } from './competition.js';
-import { planesOnRoute } from './state.js';
+import { planesOnRoute, waitingTotal } from './state.js';
 import { itineraries, nextHop, routeBetween } from './network.js';
 
 /**
@@ -47,6 +47,14 @@ export function weeklyRouteMarket(state, route, price = route.price) {
   return { fromA, fromB, demand: Math.round(fromA + fromB), diverted };
 }
 
+/** Terminals with no room now or still flagged full by the overload hysteresis. */
+export function fullRouteTerminals(state, route) {
+  return [route.a, route.b].filter(id => {
+    const airport = state.airports[id];
+    return airport && (airport.full || waitingTotal(airport) >= capacity(id, state));
+  });
+}
+
 /**
  * The one calculation of a route's week. The route panel, the price window and the purchase preview show it;
  * the weekly ledger of the route (`route.lastWeek`) records the same lines as they happen.
@@ -74,6 +82,7 @@ function routeWeek(state, route, planes, price = route.price) {
   const revenue = passengers * ticket;
   const costs = flightCosts + fixed;
   return { price, ticket, demand, diverted, seats, load: seats ? Math.round(100 * passengers / seats) : 0, passengers,
+    fullTerminals: fullRouteTerminals(state, route),
     flights: Math.round(flights), flightCosts, fixed, revenue, costs, profit: revenue - costs };
 }
 

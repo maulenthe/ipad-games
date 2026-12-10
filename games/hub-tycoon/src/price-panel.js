@@ -3,7 +3,7 @@ import { CONFIG } from './config.js';
 import { el } from './ui.js';
 import { THEME } from './theme.js';
 import { rivalPlaneSpriteName } from './sprites.js';
-import { distanceKm } from './sim/geo.js';
+import { CITY, distanceKm } from './sim/geo.js';
 import { money, int, days, span } from './sim/format.js';
 import { priceForecast, rivalChoice } from './sim/route-forecast.js';
 import { dearerPercent, rivalDaysLeft, rivalOnRoute, rivalPrice } from './sim/competition.js';
@@ -83,7 +83,8 @@ function rivalChoiceCard(state, route) {
   if (!choice) return null;
   const { match, stay } = choice;
   const C = CONFIG.competition;
-  const option = (label, estimate, note) => el('div', { class: 'rival-option' + (estimate.profit >= Math.max(match.profit, stay.profit) ? ' best' : '') },
+  const option = (label, estimate, note) => el('div', { class: 'rival-option' + (!estimate.fullTerminals.length
+    && estimate.profit >= Math.max(match.profit, stay.profit) ? ' best' : '') },
     el('span', {}, `${label} · ${exactPrice(estimate.ticket)}`),
     el('strong', {}, signed(estimate.profit, money) + ' pro Tag'),
     el('small', {}, note));
@@ -120,15 +121,17 @@ export function pricePanel(state, route, { apply, close }) {
       rival ? el('p', { class: 'rival-hint' }, dearerPercent(state, route.a, route.b, next.price) === 0
         ? `Nicht teurer als ${CONFIG.competition.name}: Nach ${days(CONFIG.competition.beatDays, true)} gibt sie auf.`
         : `Teurer als ${CONFIG.competition.name}: Sie bleibt und nimmt dir Reisende.`) : null,
-      el('p', { class: 'muted' }, next === best ? 'Dieser Preis bringt mit deinen Flugzeugen den höchsten Gewinn.'
-        : next.demand > next.seats ? 'Mehr Reisende als Sitze: Ein höherer Preis kostet dich keine Fluggäste.'
-          : 'Leere Sitze: Ein niedrigerer Preis füllt die Flugzeuge.')].filter(Boolean));
+      next.fullTerminals.length ? null : el('p', { class: 'muted' }, next === best ? 'Dieser Preis bringt mit deinen Flugzeugen den höchsten Gewinn.'
+          : next.demand > next.seats ? 'Mehr Reisende als Sitze: Ein höherer Preis kostet dich keine Fluggäste.'
+            : 'Leere Sitze: Ein niedrigerer Preis füllt die Flugzeuge.')].filter(Boolean));
     drawPriceCurve(canvas, estimates, next);
   }
   refresh();
   return [
     el('h2', {}, 'Ticketpreis · ' + routeName(route)),
     el('p', { class: 'muted' }, '10 % teurer: 10 % weniger Reisende. Die Kurve zeigt den Gewinn pro Tag.'),
+    current.fullTerminals.length ? el('p', { class: 'rival-hint' },
+      `${current.fullTerminals.length === 1 ? 'Terminal' : 'Terminals'} ${current.fullTerminals.map(id => CITY[id].name).join(' und ')} voll. Der Plan berücksichtigt den Engpass nicht; der Gewinn kann niedriger sein.`) : null,
     rival ? rivalCard(state, route) : null,
     rivalChoiceCard(state, route),
     canvas,

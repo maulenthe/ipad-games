@@ -5,6 +5,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Ri
 
 ## Übergabenotiz (2026-12-10, Codex)
 
+- **v0.60.4:** `fullRouteTerminals` erkennt volle Warteschlangen und das verzögert zurückgesetzte Voll-Signal; Routen- und Preisansicht warnen vor dem nicht eingerechneten Engpass. Die Gewinnzahlen selbst bleiben eine Modellrechnung, keine Simulation der Warteschlangen.
 - **v0.60.3:** `routeProfitAdvice` in `sim/report-advice.js`: Bilanz-Tipp nur bei Routenverlust, abhängig von Auslastung und vorhandener/ankommender Flotte; auch eine einzelne Route bekommt einen Tipp. Keine Spielstand-Änderung.
 - **Europanetz:** Seeds 1/3/7, Standardprofil: ruhendes Netz 3 Routen/4 Flugzeuge, 23.465 Reisende und 1 ★; aktiver Ausbau 12/17, 50.698 und 3 ★. Keine Sternwerte geändert. `europanetz-measure.mjs` gibt die Kassenkurven aus.
 - **v0.60.2:** Tutorial-Karte sichtbar → rechtes `.side` kürzer (`#ui:has(> .guide:not([hidden]))` in `style.css`).
@@ -13,7 +14,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Ri
 - **v0.59.0 Bild als Fortschritt:** `airportScene` liefert `notes` (je freiem Platz: „ab 12.000“, „noch 2 Routen“, Preis) und `next` (Rang: jetzt kaufbar < Geld/Routen fehlen < niedrigste Passagier-Schwelle). `planned()` in `drawing.js` zeichnet Name + Notiz, `next` blau (`hintBg`/`accent`). Schwelle aus `featureThreshold` in `sim/progress.js`.
 - **v0.53.x:** Panels geteilt: `panels.js`, `report-panels.js`, `price-panel.js`, `panel-kit.js`. Neue Ansicht = neue Datei.
 - **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat. Umbenennen nur mit Migration. Kein neuer Spielstand seit v0.51.0.
-- **Nächster Auftrag:** Routen-Prognose bei vollen Terminals prüfen: `terminal-pressure-measure.mjs` meldet für Berlin–Paris mit leeren Terminals und mit vollem Berlin je 349 Reisende und 35.323 € prognostizierten Gewinn; im vollen Fall werden binnen sieben Simulationstagen 35 Reisende abgewiesen. Eine Schätzung muss auch das Leeren durch Abflüge berücksichtigen; kein pauschaler Nullsatz. Als Nächstes Prognose und tatsächliche Bilanz mit mehreren Auslastungen und Seeds vergleichen, danach eine nachvollziehbare Korrektur mit Tests bauen.
+- **Nächster Auftrag:** Routen-Prognose bei vollen Terminals genauer messen: `terminal-pressure-measure.mjs` meldet für Berlin–Paris mit leeren Terminals und mit vollem Berlin je 349 Reisende und 35.323 € prognostizierten Gewinn; nach sieben Simulationstagen wurden 0 bzw. 35 Reisende abgewiesen. Der neue Hinweis erklärt die Grenze; eine numerische Korrektur benötigt Vergleiche mit mehreren Auslastungen und Seeds und muss Abflüge berücksichtigen.
 - **Offen:** Passive Airline sammelt in 60 Min. etwa 3 Mio. € Wert. Prognose kennt volle Terminals nicht.
 
 ## Jetzt
