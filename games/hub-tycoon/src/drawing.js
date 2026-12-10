@@ -42,13 +42,29 @@ function roundedRect(ctx, x, y, w, h, r) {
   ctx.roundRect(x, y, w, h, r);
 }
 
+/** Text sizes of the free places in scene units (the picture shows at about 1:1, so as large as the panel text). */
+const PLACE_TEXT = { label: 16, note: 15, strip: 15 };
+
+/** `text` in one line, or split at the space that keeps both lines shortest. */
+function fitLines(ctx, text, width) {
+  if (ctx.measureText(text).width <= width) return [text];
+  let best = [text];
+  let bestWidth = Infinity;
+  for (let i = text.indexOf(' '); i > 0; i = text.indexOf(' ', i + 1)) {
+    const pair = [text.slice(0, i), text.slice(i + 1)];
+    const w = Math.max(...pair.map(line => ctx.measureText(line).width));
+    if (w < bestWidth) { best = pair; bestWidth = w; }
+  }
+  return best;
+}
+
 /**
  * A part the player has not built yet: its dashed outline, its name and what it still needs.
  * The place that comes next is tinted blue, so the free places read like a progress bar.
  */
-function planned(ctx, x, y, w, h, r, label, note, next) {
+function planned(ctx, [x, y, w, h], label, note, next) {
   ctx.save();
-  roundedRect(ctx, x, y, w, h, r);
+  roundedRect(ctx, x, y, w, h, 4);
   if (next) {
     ctx.fillStyle = K.hintBg;
     ctx.fill();
@@ -64,19 +80,37 @@ function planned(ctx, x, y, w, h, r, label, note, next) {
   const soft = next ? K.accent : K.inkSoft;
   if (h < 20) { // a runway strip: one line
     ctx.fillStyle = soft;
-    ctx.font = '600 10px ' + THEME.font;
+    ctx.font = `600 ${PLACE_TEXT.strip}px ${THEME.font}`;
     if (label) ctx.fillText([label, note].filter(Boolean).join(' · '), cx, cy + 0.5, w - 4);
   } else {
+    ctx.font = `600 ${PLACE_TEXT.note}px ${THEME.font}`;
+    const lines = note ? fitLines(ctx, note, w - 6) : [];
+    const step = PLACE_TEXT.note + 2;
+    let ty = cy - (lines.length * step) / 2;
     ctx.fillStyle = note ? K.ink : soft;
-    ctx.font = '700 12px ' + THEME.font;
-    ctx.fillText(label, cx, note ? cy - 8 : cy, w - 4);
-    if (note) {
-      ctx.fillStyle = soft;
-      ctx.font = '600 11px ' + THEME.font;
-      ctx.fillText(note, cx, cy + 8, w - 4);
-    }
+    ctx.font = `700 ${PLACE_TEXT.label}px ${THEME.font}`;
+    ctx.fillText(label, cx, ty, w - 6);
+    ctx.fillStyle = soft;
+    ctx.font = `600 ${PLACE_TEXT.note}px ${THEME.font}`;
+    for (const line of lines) ctx.fillText(line, cx, (ty += step), w - 6);
   }
   ctx.restore();
+}
+
+/** Where a free place stands in the picture ([x, y, w, h] in scene units), so a tap can find it. */
+export function placeRect(scene, part) {
+  if (part === 'hub') return [156, 28, 70, 64];
+  if (part === 'marketing') return [230, 28, 72, 64];
+  return [34, 120 + scene.runway * 16, 252, 15];
+}
+
+/** The free place under the scene point (x, y), or null. A runway strip takes a finger-wide margin. */
+export function placeAt(scene, x, y) {
+  return Object.keys(scene.notes ?? {}).find((part) => {
+    const [px, py, w, h] = placeRect(scene, part);
+    const margin = part === 'runway' ? 6 : 0;
+    return x >= px && x <= px + w && y >= py - margin && y <= py + h + margin;
+  }) ?? null;
 }
 
 function block(ctx, x, y, w, h, fill) {
@@ -95,6 +129,7 @@ function block(ctx, x, y, w, h, fill) {
  * `fade` names the part that was just built and its opacity (0–1).
  */
 export const AIRPORT_SCENE = { width: 320, height: 184 };
+const TERMINAL_X = 92; // left of centre, so hub and advertising places have room for readable text
 export function drawAirportScene(ctx, scene, art = {}, fade = { part: null, alpha: 1 }) {
   const alphaOf = (part) => fade.part === part ? fade.alpha : 1;
   const notes = scene.notes ?? {};
@@ -114,33 +149,33 @@ export function drawAirportScene(ctx, scene, art = {}, fade = { part: null, alph
   ctx.beginPath();
   ctx.moveTo(30, 112);
   ctx.lineTo(290, 112);
-  ctx.moveTo(118, 98);
-  ctx.lineTo(118, 112);
+  ctx.moveTo(TERMINAL_X, 98);
+  ctx.lineTo(TERMINAL_X, 112);
   ctx.stroke();
 
   // Terminal: always there, it grows with each level.
   ctx.globalAlpha = alphaOf('terminal');
-  if (!(scene.terminal > 0 && art.terminal && drawSprite(ctx, art.terminal, 118, 58, 124))) {
+  if (!(scene.terminal > 0 && art.terminal && drawSprite(ctx, art.terminal, TERMINAL_X, 58, 124))) {
     const w = 46 + scene.terminal * 22;
-    block(ctx, 118 - w / 2, 62 - 14 - scene.terminal * 4, w, 28 + scene.terminal * 8, K.white);
+    block(ctx, TERMINAL_X - w / 2, 62 - 14 - scene.terminal * 4, w, 28 + scene.terminal * 8, K.white);
     ctx.fillStyle = K.accent;
-    ctx.fillRect(118 - w / 2 + 6, 70 - scene.terminal * 4, w - 12, 8);
+    ctx.fillRect(TERMINAL_X - w / 2 + 6, 70 - scene.terminal * 4, w - 12, 8);
   }
 
   // Hub tower: the sign that the whole network changes planes here.
   ctx.globalAlpha = alphaOf('hub');
   if (scene.hub) {
-    block(ctx, 208, 42, 12, 50, K.white);
-    block(ctx, 200, 28, 28, 16, K.ink);
+    block(ctx, 188, 42, 12, 50, K.white);
+    block(ctx, 180, 28, 28, 16, K.ink);
     ctx.fillStyle = K.accent;
-    ctx.fillRect(204, 33, 20, 5);
+    ctx.fillRect(184, 33, 20, 5);
     ctx.beginPath();
-    ctx.moveTo(214, 28);
-    ctx.lineTo(214, 14);
-    ctx.lineTo(228, 19);
-    ctx.lineTo(214, 23);
+    ctx.moveTo(194, 28);
+    ctx.lineTo(194, 14);
+    ctx.lineTo(208, 19);
+    ctx.lineTo(194, 23);
     ctx.fill();
-  } else planned(ctx, 182, 28, 52, 64, 4, 'Hub', notes.hub, scene.next === 'hub');
+  } else planned(ctx, placeRect(scene, 'hub'), 'Hub', notes.hub, scene.next === 'hub');
 
   // City advertising: a billboard with rising bars.
   ctx.globalAlpha = alphaOf('marketing');
@@ -151,13 +186,13 @@ export function drawAirportScene(ctx, scene, art = {}, fade = { part: null, alph
     block(ctx, 242, 44, 58, 30, K.white);
     ctx.fillStyle = K.accent;
     for (let i = 0; i < 3; i++) ctx.fillRect(257 + i * 11, 66 - (i + 1) * 6, 7, (i + 1) * 6);
-  } else planned(ctx, 240, 44, 60, 48, 4, 'Werbung', notes.marketing, scene.next === 'marketing');
+  } else planned(ctx, placeRect(scene, 'marketing'), 'Werbung', notes.marketing, scene.next === 'marketing');
 
   // Runways: one strip per level, the free places as outlines.
   for (let i = 0; i < scene.runwayMax; i++) {
     const y = 122 + i * 16;
-    if (i > scene.runway) { planned(ctx, 34, y, 252, 11, 3); continue; }
-    if (i === scene.runway) { planned(ctx, 34, y, 252, 11, 3, 'Startbahn', notes.runway, scene.next === 'runway'); continue; }
+    if (i > scene.runway) { planned(ctx, [34, y - 2, 252, 15]); continue; }
+    if (i === scene.runway) { planned(ctx, placeRect(scene, 'runway'), 'Startbahn', notes.runway, scene.next === 'runway'); continue; }
     ctx.globalAlpha = i === scene.runway - 1 ? alphaOf('runway') : 1;
     roundedRect(ctx, 34, y, 252, 11, 3);
     ctx.fillStyle = K.ink;

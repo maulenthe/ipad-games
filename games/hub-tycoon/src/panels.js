@@ -405,13 +405,13 @@ export function airportPanel(state, id, ctx) {
     details('airport', 'Ausbau und Hub',
       airportPicture(state, id),
       el('h4', {}, 'Ausbau'),
-      airportLock ? el('p', { class: 'muted' }, airportLock)
+      airportLock ? el('p', { class: 'muted', 'data-upgrade': 'runway marketing' }, airportLock)
         : el('p', { class: 'muted' }, 'Der Ausbau macht diese eine Stadt stärker: mehr Platz, mehr Flüge, mehr Reisende.'),
       ...upgrades.filter(upgrade => upgrade !== relief).map(upgrade => airportUpgradeCard(state, id, upgrade, ctx.dispatch)),
       el('h4', {}, 'Hub'),
-      hubLock ? el('p', { class: 'muted' }, hubLock) : hub
+      hubLock ? el('p', { class: 'muted', 'data-upgrade': 'hub' }, hubLock) : hub
         ? el('p', {}, `${c.name} ist dein Umsteige-Knoten: doppelt so viele Umsteiger und +${Math.round(N.hubCapacityBonus * 100)} % Plätze. Gebühr: ${money(N.hubFeePerWeek)} pro Tag.`)
-        : el('div', {},
+        : el('div', { 'data-upgrade': 'hub' },
           el('p', { class: 'muted' }, 'Ein Hub macht die Stadt zum Umsteige-Knoten für das ganze Netz: Doppelt so viele Reisende steigen hier um. Jeder Umsteiger zahlt je Flug ein Ticket.'),
           canHub ? hubComparison(state, id)
             : el('p', { class: 'muted' }, `Ein Hub braucht ${N.hubMinRoutes} Routen und Terminal-Stufe ${A.hubTerminalLevel}.`),

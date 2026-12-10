@@ -1,6 +1,6 @@
 // The airport picture in the airport panel: the whole airport at a glance, every upgrade visible.
 import { CONFIG } from './config.js';
-import { AIRPORT_SCENE, drawAirportScene } from './drawing.js';
+import { AIRPORT_SCENE, drawAirportScene, placeAt } from './drawing.js';
 import { loadSprite, spriteReady, terminalSpriteName } from './sprites.js';
 import { CITY } from './sim/geo.js';
 import { upgradePrice } from './sim/airport.js';
@@ -9,6 +9,17 @@ import { int, money } from './sim/format.js';
 
 const PARTS = ['terminal', 'runway', 'marketing', 'hub'];
 const shown = new Map(); // city -> scene last drawn, to fade in only what was just built
+let tapped = null; // { id, place, at }: the free place tapped last, so its highlight survives a panel rebuild
+
+/** Highlight the card (or hub section) that builds `place`, `elapsed` ms into the highlight; returns it or null. */
+function highlightPlace(canvas, place, elapsed) {
+  const target = canvas.parentElement?.querySelector(`[data-upgrade~="${place}"]`);
+  if (!target) return null;
+  target.style.animation = 'none';
+  void target.offsetWidth; // restart the highlight on a second tap
+  target.style.animation = `place-flash ${CONFIG.ui.placeFlashMs}ms ease-out -${Math.round(elapsed)}ms`;
+  return target;
+}
 
 /**
  * What stands between the player and one free place: a short note for the picture and a rank
@@ -78,6 +89,18 @@ export function airportPicture(state, id) {
     drawAirportScene(ctx, scene, art, { part, alpha });
   };
   draw(part ? 0 : 1);
+  // A tap on a free place leads to what builds it: its upgrade card or the hub section, briefly highlighted.
+  canvas.addEventListener('click', (event) => {
+    const box = canvas.getBoundingClientRect();
+    const place = placeAt(scene, (event.clientX - box.left) * width / box.width, (event.clientY - box.top) * height / box.height);
+    const target = place && highlightPlace(canvas, place, 0);
+    if (!target) return;
+    tapped = { id, place, at: performance.now() };
+    target.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+  // The panel is rebuilt while the game runs: the highlight carries on in the new panel.
+  const since = tapped?.id === id ? performance.now() - tapped.at : Infinity;
+  if (since < CONFIG.ui.placeFlashMs) queueMicrotask(() => highlightPlace(canvas, tapped.place, since));
   if (name) spriteReady(name).then(() => { if (canvas.isConnected) draw(); });
   if (part) {
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;

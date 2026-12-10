@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { drawAirportScene } from '../src/drawing.js';
+import { drawAirportScene, placeAt, placeRect } from '../src/drawing.js';
 import { airportScene, newPart } from '../src/airport-view.js';
 import { createNewGame } from '../src/sim/state.js';
 import { CONFIG } from '../src/config.js';
@@ -14,6 +14,7 @@ function recorder() {
   const ctx = new Proxy({}, {
     get(target, key) {
       if (key in target) return target[key];
+      if (key === 'measureText') return (text) => ({ width: text.length * 8 }); // about 15 px bold text
       return (...args) => { ops.push(`${String(key)}(${args.map(a => typeof a === 'number' ? Math.round(a) : '').join(',')})`); };
     },
     set(target, key, value) {
@@ -89,4 +90,34 @@ test('free places name what they still need, and the next one is highlighted', (
   const accentStrokes = (s) => picture(s).split(';').filter(op => op === 'strokeStyle=' + THEME.color.accent).length;
   assert.equal(accentStrokes({ ...scene, next: null }), 0);
   assert.equal(accentStrokes(scene), 1);
+});
+
+test('the place text is as large as the panel text and wraps instead of squeezing', () => {
+  const scene = { terminal: 1, runway: 0, marketing: 0, runwayMax: 2, hub: false, next: 'hub',
+    notes: { hub: 'noch 2 Routen', marketing: '100 Tsd. €', runway: '60 Tsd. €' } };
+  const { ctx, ops } = recorder();
+  drawAirportScene(ctx, scene, { terminal: null });
+  const sizes = ops.filter(op => op.startsWith('font=')).map(op => Number(op.match(/ (\d+)px/)[1]));
+  assert.equal(Math.min(...sizes) >= 15, true, 'no text below the 15 px panel text');
+  // "noch 2 Routen" does not fit 70 units: it breaks into two lines, the shorter pair wins.
+  const texts = ops.filter(op => op.startsWith('fillText')).length;
+  assert.equal(texts, 3 + 3 + 1, 'hub: name + 2 lines, advertising: name + 2 lines, runway: 1 line');
+});
+
+test('a tap on a free place finds it, built parts and empty concrete find nothing', () => {
+  const scene = { terminal: 1, runway: 1, marketing: 0, runwayMax: 3, hub: false,
+    notes: { hub: 'ab 12.000', marketing: '100 Tsd. €', runway: '60 Tsd. €' } };
+  const centre = (part) => { const [x, y, w, h] = placeRect(scene, part); return [x + w / 2, y + h / 2]; };
+  for (const part of ['hub', 'marketing', 'runway']) assert.equal(placeAt(scene, ...centre(part)), part);
+  // The runway strip is thin, so a finger just above it still hits.
+  const [rx, ry] = placeRect(scene, 'runway');
+  assert.equal(placeAt(scene, rx + 10, ry - 4), 'runway');
+  assert.equal(placeAt(scene, 20, 20), null);
+  // A built hub is no free place: a tap there does nothing.
+  const built = { ...scene, hub: true, notes: { marketing: '100 Tsd. €' } };
+  assert.equal(placeAt(built, ...centre('hub')), null);
+  // Places never overlap each other or the plate edge.
+  const [hx, , hw] = placeRect(scene, 'hub');
+  const [mx, , mw] = placeRect(scene, 'marketing');
+  assert.equal(hx + hw < mx && mx + mw <= 304, true);
 });

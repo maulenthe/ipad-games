@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.60.0 · 2026-12-10 · Tippe auf den Platz, den du bauen willst
+
+- Ein Tipp auf einen gestrichelten Platz im Flughafen-Bild bringt dich direkt zu seinem Ausbau: Das Fenster rollt zur passenden Karte und rahmt sie kurz blau ein. Ist der Ausbau noch gesperrt, zeigt es dir, ab wann er kommt.
+- Die Schrift im Flughafen-Bild ist so groß wie der Text im Fenster. Lange Hinweise wie „noch 2 Routen“ stehen in zwei Zeilen statt gequetscht.
+- Das Terminal steht etwas weiter links. So haben „Hub“ und „Werbung“ mehr Platz.
+
 ## v0.59.0 · 2026-12-09 · Dein Flughafen zeigt den Weg
 
 - Jeder gestrichelte Platz im Flughafen-Bild sagt jetzt, was noch fehlt: „Hub · ab 12.000“ (Fluggäste), „Startbahn · ab 1.000“, „noch 2 Routen“ oder schon den Preis, sobald du bauen darfst.
