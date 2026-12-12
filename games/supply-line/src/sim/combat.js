@@ -182,6 +182,8 @@ export function bossHit(state, type, ups, path) {
   const now = statsFor(type, ups[0], ups[1]);
   // burn and acid hurt over time – their hit damage says nothing about the boss
   if (!boss || !(now.damage > 0) || (now.air && !now.ground) || now.burnDps > 0 || now.acidDps > 0) return null;
+  // QA-Spaß 12.12. (Polarnacht, „die Zeile steht ab W14, der Boss kommt später“): the next wave that brings it, null when past
+  const wave = CONFIG.maps[state.mapId].campaign.waves.find((w) => w?.wave > (state.wave ?? 0) && w.add?.some(([e]) => e === boss))?.wave ?? null;
   const next = statsFor(type, ups[0] + (path === 0 ? 1 : 0), ups[1] + (path === 1 ? 1 : 0));
   const per = (st) => { const d = hitDamage(boss, st.damage, st.pierce); return d >= 10 ? Math.round(d) : Math.round(d * 10) / 10; }; // like the card
   // QA 10.12. (Polarnacht W11): a faster tower hits the boss more often; more range or a slow keeps it longer in the
@@ -191,7 +193,7 @@ export function bossHit(state, type, ups, path) {
   // QA 12.12. (Nordlager W22): a slower tower with more range does less per minute but more per pass – the pass
   // counts the boss on a straight path through the ring (2 × hold tiles at its speed), so the green number rises
   const pass = (st) => Math.round(hitDamage(boss, st.damage, st.pierce) / st.interval * 2 * hold(st) / CONFIG.enemies[boss].speed);
-  return { type: boss, armor: CONFIG.enemies[boss].armor, hitFrom: per(now), hitTo: per(next), from: perMin(now), to: perMin(next), hold: hold(next) / hold(now), passFrom: pass(now), passTo: pass(next), mine: next.mine > now.mine };
+  return { type: boss, armor: CONFIG.enemies[boss].armor, hitFrom: per(now), hitTo: per(next), from: perMin(now), to: perMin(next), hold: hold(next) / hold(now), passFrom: pass(now), passTo: pass(next), mine: next.mine > now.mine, wave };
 }
 
 /**

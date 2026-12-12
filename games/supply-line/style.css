@@ -725,10 +725,10 @@ textarea {
 .bosshit.up { color: var(--good); }
 .bosshit.down { color: var(--muted); }
 /* QA-Spaß 10.12.: one line above both cards compares the paths against the boss; the better one is green */
-.bosscmp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--space-2); font-size: var(--fs-label); color: var(--muted); }
-.bosscmp b { font-size: var(--fs-body); font-weight: 600; color: var(--text); padding-left: var(--space-3); white-space: nowrap; }
+.bosscmp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(64px, auto) minmax(64px, auto); gap: 0 var(--space-3); align-items: baseline; font-size: var(--fs-label); color: var(--muted); }
+.bosscmp b { font-size: var(--fs-body); font-weight: 600; color: var(--text); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .bosscmp b.up { color: var(--good); }
-.bosscmp .cmp-head { grid-column: 1 / -1; }
+.bosscmp .cmp-name { text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* QA-Spaß 09.12. (Probe „HQ mit Weiche“): what a way brings here; the mark matches the map (land green, Zeughaus gold ring) */
 .way-gain { margin: 0; font-size: var(--fs-label); font-weight: 600; color: var(--text); }
 .way-gain::before { content: ''; display: inline-block; width: var(--space-3); height: var(--space-3); margin-right: var(--space-1); vertical-align: -1px; }

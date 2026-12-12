@@ -103,22 +103,30 @@ export function bossLine(h) {
     : rate ? t('Gegen {name} (Panzerung {a}): {from} → {to} Schaden/min', v) : t('Gegen {name} (Panzerung {a}): {from} Schaden/min', v);
   if (moved(h.hitTo / h.hitFrom)) text += ' ' + t('(je Treffer {hf} → {ht})', v);
   if (hold) text += ' · ' + t('{h}× so lange im Feuer', v);
-  return { up: (hold ? h.passTo / h.passFrom : h.to / h.from) > G, text, gain: h.passTo / h.passFrom, mine: !!h.mine, type: h.type }; // up = the number shown rises
+  return { up: (hold ? h.passTo / h.passFrom : h.to / h.from) > G, text, gain: h.passTo / h.passFrom, mine: !!h.mine, type: h.type, wave: h.wave }; // up = the number shown rises
 }
 
 /**
- * QA-Spaß 10.12. (Polarnacht, 6/10: „zwei grüne Absätze, ich kaufe beide“): one line above both upgrade cards – the
+ * QA-Spaß 10.12. (Polarnacht, 6/10: „zwei grüne Absätze, ich kaufe beide“): one table above both upgrade cards – the
  * gain of each path against the boss per pass (damage per minute × time in the fire), the better one marked.
- * { name, items: [{ name, pct, best }] } or null (fewer than two open paths, no boss line, mines on the path).
+ * QA-Spaß 12.12. (6/10: „zwei Prozentzahlen für dieselbe Wahl“): a second row names the Wirkung now (same number as
+ * the card), the boss row names its wave – when the two rows lead on different paths, that is the choice.
+ * { name, label, items: [{ name, pct, best, now, nowBest }] } or null (fewer than two open paths, no boss line, mines).
  */
 export function bossCompare(paths) {
   const open = paths?.filter((p) => p.next) ?? [];
   if (open.length !== 2 || open.some((p) => !p.boss?.gain || p.boss.mine)) return null;
-  const [a, b] = open.map((p) => p.boss.gain);
   const G = CONFIG.panel.bossHitGain;
-  const best = a > b * G ? 0 : b > a * G ? 1 : -1;
+  const lead = ([a, b]) => (a > b * G ? 0 : b > a * G ? 1 : -1);
   const pct = (g) => { const n = Math.round((g - 1) * 100); return `${n < 0 ? '−' : '+'}${fmtNum(Math.abs(n))} %`; };
-  return { name: low(CONFIG.enemies[open[0].boss.type].name), items: open.map((p, i) => ({ name: p.name, pct: pct(p.boss.gain), best: i === best })) };
+  const nowGain = (p) => (p.delta?.power?.[0] > 0 ? p.delta.power[1] / p.delta.power[0] : null);
+  const best = lead(open.map((p) => p.boss.gain));
+  const nows = open.map(nowGain);
+  const nowBest = nows.every((g) => g) ? lead(nows) : -1;
+  const { type, wave } = open[0].boss;
+  const name = CONFIG.enemies[type].name;
+  return { name: low(name), label: wave ? t('{name} (W{n})', { name, n: wave }) : name,
+    items: open.map((p, i) => ({ name: p.name, pct: pct(p.boss.gain), best: i === best, now: nows[i] ? pct(nows[i]) : '–', nowBest: i === nowBest })) };
 }
 
 export function createInfoModel(host) {

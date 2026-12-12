@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.308.0 – 2026-12-12 · Polarnacht und Nordlager: Jetzt oder für den Boss
+- **Zwei Zahlen, zwei Namen:** Über den Ausbau-Karten steht jetzt eine kleine Tabelle. Zeile 1 „Wirkung jetzt“ zeigt dieselbe Zahl wie die Karte darunter (z. B. „+65 %“). Zeile 2 zeigt die Wirkung gegen den Boss und nennt seine Welle: „Dampfkoloss (W25) +46 %“. Vorher sah man zwei Prozentzahlen für dieselbe Wahl und wusste nicht, welche gilt.
+- **Die echte Wahl wird sichtbar:** In jeder Zeile ist die bessere Zahl grün. Beim Dampfmörser führt „Sprengkraft“ jetzt (+65 % gegen +40 %), „Taktik“ führt gegen den Boss (+66 % gegen +46 %). Du entscheidest: jetzt stärker oder bereit für Welle 25.
+- Ist der Boss schon vorbei, steht in Zeile 2 nur sein Name.
+
 ## v0.307.0 – 2026-12-12 · Polarnacht und Nordlager: Eine Zeile vergleicht beide Ausbauten gegen den Boss
 - **Die Wahl steht jetzt in einer Zeile:** Über den beiden Ausbau-Karten steht „Gegen Dampfkoloss, je Durchgang:“ und darunter je Karte eine Zahl, z. B. „Präzision +163 %“ und „Kadenz +67 %“. Die bessere Zahl ist grün. Vorher stand auf jeder Karte ein eigener grüner Absatz, und beide sahen gleich gut aus.
 - Die Zahl zählt Schaden je Minute und die Zeit im Feuer zusammen (Schaden je Durchgang). Ein Unterschied unter 10 % zeigt keine grüne Zahl.

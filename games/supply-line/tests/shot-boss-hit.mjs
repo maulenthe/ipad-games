@@ -1,5 +1,5 @@
 // QA-Spaß 09.12. (Probe Meisterstufe): Polarnacht W17 (bot BRIDGE_P), a crossbow whose next tier is tier 3 – the card
-// counts against the colossus. node games/supply-line/tests/shot-boss-hit.mjs <out.png> [lang] [hard|wide|pierce]
+// counts against the colossus. node games/supply-line/tests/shot-boss-hit.mjs <out.png> [lang] [hard|wide|pierce|mortar]
 import { startServer } from '../../../scripts/serve.mjs';
 import { serialize } from '../src/sim/save-format.js';
 import { CONFIG } from '../src/config.js';
@@ -11,8 +11,9 @@ import { BRIDGE_P } from './bots-polar.js';
 const [out = 'boss-hit.png', lang = 'de', line = 'hard'] = process.argv.slice(2);
 const s = playBot(BRIDGE_P, { mapId: 'polarnacht', rules: 'campaign', spend: true, tierCap: 2, untilWave: 17 });
 if (!hasTech(s, 'masterwork')) { s.fp = 9999; applyAction(s, { type: 'research', node: 'masterwork' }); }
-const tower = s.buildings.find((b) => b.type === 'crossbow');
-tower.ups = line === 'hard' ? [2, 1] : line === 'pierce' ? [1, 0] : [1, 2]; // pierce: next is Durchschlag (tier II)
+const tower = s.buildings.find((b) => b.type === (line === 'mortar' ? 'mortar' : 'crossbow'));
+// pierce: next is Durchschlag (tier II); mortar (QA-Spaß 12.12.): Granate leads now, Splitter against the boss
+tower.ups = line === 'hard' ? [2, 1] : line === 'pierce' ? [1, 0] : line === 'mortar' ? [0, 0] : [1, 2];
 s.gold = 2000;
 const save = serialize(s);
 

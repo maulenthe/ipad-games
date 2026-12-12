@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createState } from '../src/sim/state.js';
 import { bossHit } from '../src/sim/combat.js';
+import { upgradeDelta } from '../src/sim/towers.js';
 import { bossLine, bossCompare } from '../src/infomodel.js';
 import { tr } from '../src/i18n.js';
 
@@ -123,7 +124,31 @@ test('QA-Spaß 10.12. (Polarnacht, „ich kaufe beide“): one line compares bot
   const mortar = (p) => ({ name: String(p), next: {}, boss: bossLine(bossHit(s, 'mortar', [1, 1], p)) });
   assert.equal(bossCompare([mortar(0), mortar(1)]), null, 'Haftminen');
   assert.equal(bossCompare(null), null);
-  assert.equal(tr('en', 'Gegen {name}, je Durchgang:', { name: 'steam colossus' }), 'Against the steam colossus, per pass:');
+  assert.equal(tr('en', '{name} (W{n})', { name: 'Steam colossus', n: 25 }), 'Steam colossus (W25)');
+  assert.equal(tr('en', 'Wirkung jetzt'), 'Effect now');
   const ui = readFileSync(new URL('../src/infopanel.js', import.meta.url), 'utf8');
   assert.match(ui, /class: 'bosscmp'/);
+});
+
+test('QA-Spaß 12.12. (Polarnacht, „zwei Prozentzahlen für dieselbe Wahl“): the table names Wirkung now and the boss wave', () => {
+  const s = polar();
+  s.wave = 14;
+  const card = (type, ups, p) => ({ name: String(p), next: {}, delta: upgradeDelta(type, ups, p), boss: bossLine(bossHit(s, type, ups, p)) });
+  const cmp = bossCompare([card('crossbow', [1, 0], 0), card('crossbow', [1, 0], 1)]);
+  // the boss row says when it comes (Polarnacht: Dampfkoloss in wave 25)
+  assert.equal(bossHit(s, 'crossbow', [1, 0], 0).wave, 25);
+  assert.equal(cmp.label, 'Dampfkoloss (W25)');
+  // the now row is the card's number (deltaList: Math.round((after / before − 1) × 100))
+  for (const [i, it] of cmp.items.entries()) {
+    const [a, b] = upgradeDelta('crossbow', [1, 0], i).power;
+    assert.equal(it.now, `+${Math.round((b / a - 1) * 100)} %`);
+  }
+  // Mörser: Granate leads now, Splitter leads against the boss – the two rows lead on different paths
+  const m = bossCompare([card('mortar', [0, 0], 0), card('mortar', [0, 0], 1)]);
+  assert.deepEqual(m.items.map((x) => [x.nowBest, x.best]), [[true, false], [false, true]]);
+  // after the boss wave the row has no wave
+  s.wave = 25;
+  assert.equal(bossCompare([card('crossbow', [1, 0], 0), card('crossbow', [1, 0], 1)]).label, 'Dampfkoloss');
+  const ui = readFileSync(new URL('../src/infopanel.js', import.meta.url), 'utf8');
+  assert.match(ui, /t\('Wirkung jetzt'\)/);
 });
