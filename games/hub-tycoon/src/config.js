@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.60.2',
+  version: '0.60.3',
 };
 
 const BERLIN_PARIS = {
@@ -225,6 +225,7 @@ export const CONFIG = {
   },
   report: {
     weeksPerMonth: 7, // the player's week: the report covers seven of his days
+    lowLoadAdvice: 0.8, // below this load, unused seats may justify a smaller fleet
   },
   fleet: {
     refitDays: 0.25, // a moved aircraft is back in the air after two seconds
