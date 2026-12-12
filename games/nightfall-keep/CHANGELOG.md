@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.97.0 · 2026-12-12 · Fenster leuchten
+
+- **Die Fenster der Häuser leuchten nachts:** Sind die Leute zu Hause, glühen die Fenster warm aus dem Mondlicht heraus, und das Licht fällt ein wenig auf die Wand daneben. Jedes der drei Haus-Gesichter hat seine eigenen Fenster: das Fachwerkhaus zwei hohe, das Strohdachhaus drei (eins im Dach), das Schindelhaus den Erker.
+- So siehst du nachts auf einen Blick, wo dein Dorf wohnt – und die Lichter gehen weiter eins nach dem anderen an, wenn die Bewohner heimkommen.
+
 ## v0.96.0 · 2026-12-12 · Warmes Licht in der Nacht
 
 - **Keine hellen Scheiben mehr unter den Gebäuden:** Nachts lag jedes Gebäude auf einem blassen, runden Teller. Jetzt fällt weiches, bernsteinfarbenes Licht aus Fenstern und Türen auf das Gras am Fuß des Hauses. Es hat keinen Rand, es wird nach außen einfach dunkler, und es flackert ein wenig.

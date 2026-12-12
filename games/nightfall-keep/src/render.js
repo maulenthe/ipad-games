@@ -147,6 +147,19 @@ export function createRenderer(canvas) {
     }
   }
 
+  /** NK-113: the windows of a house picture glow at night once its people are home (spill on the wall around them). */
+  function drawWindows(name, s, now, size) {
+    const L = THEME.nightLight;
+    const lit = homeLight(s.id, now) * blend;
+    if (lit <= 0) return;
+    const f = 1 + L.flicker * Math.sin(now * 4.3 + s.id * 3);
+    for (const [u, v, rx, ry] of L.windows[name] ?? []) {
+      const x = s.x + u * size; const y = s.y - 6 + v * size;
+      drawPool(ctx, x, y, rx * size * 2.2, ry * size * 1.8, L.windowOpacity * 0.5 * lit * f);
+      drawPool(ctx, x, y, rx * size, ry * size, L.windowOpacity * lit * f);
+    }
+  }
+
   function drawNightRoads(state) {
     if (state.phase !== 'night' || !blend) return;
     const light = THEME.battleLight;
@@ -576,6 +589,7 @@ export function createRenderer(canvas) {
       const look = !b.path && loadSprite(houseSpriteName(s.id));
       const drawn = !flash && ((look && drawSprite(ctx, look, s.x, s.y - 6, 61)) || drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 6, 61));
       if (!drawn) drawHouse(s.x, s.y, flash);
+      else if (look?.naturalWidth && blend > 0.05) drawWindows(houseSpriteName(s.id), s, now, 61);
     }
     else if (b.type === 'archer') {
       if (!drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 64)) {

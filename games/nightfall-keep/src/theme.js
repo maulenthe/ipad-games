@@ -232,6 +232,13 @@ export const THEME = {
   // NK-113: night light. A soft amber pool on the ground at each lit building (screen blend, no hard edge),
   // and a moonlit copy of each building sprite: moon blue over the roof, lighter at the foot where the pool lights it.
   nightLight: { color: '#ffa748', opacity: 0.95, rx: 74, ry: 44, drop: 12, keepRx: 190, keepRy: 120, keepDrop: 26,
+    // Lit windows of the house pictures: [x, y, rx, ry] as parts of the picture size, from its centre (looked up per picture).
+    windows: {
+      'village-house': [[0.117, 0.183, 0.045, 0.09], [0.25, 0.15, 0.045, 0.09]],
+      'village-house-thatch': [[-0.317, 0.133, 0.05, 0.06], [0.183, 0.15, 0.07, 0.06], [0.233, -0.067, 0.05, 0.04]],
+      'village-house-shingle': [[0.117, 0.033, 0.07, 0.07], [-0.133, 0.033, 0.04, 0.05]],
+    },
+    windowOpacity: 0.9,
     flicker: 0.06, stops: [[0, 1], [0.15, 0.82], [0.3, 0.55], [0.45, 0.32], [0.6, 0.16], [0.75, 0.06], [0.9, 0.015], [1, 0]] },
   nightSprite: { color: '#1b2550', top: 0.52, foot: 0.18, size: 256 },
   // Wooden wall line: upright pointed stakes (world px), drawn back to front.

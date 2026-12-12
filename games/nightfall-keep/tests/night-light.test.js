@@ -63,3 +63,14 @@ test('NK-113: the warm pool is a soft screen-blended ellipse and leaves the draw
     assert.equal(stops.at(-1)[1], 0);
   });
 });
+
+test('NK-113: every house look has lit windows inside its picture', async () => {
+  const { houseSpriteName } = await import('../src/sprites.js');
+  for (const name of new Set([0, 1, 2].map(houseSpriteName))) {
+    const windows = THEME.nightLight.windows[name];
+    assert.ok(windows?.length, name + ' has windows');
+    for (const [u, v, rx, ry] of windows) {
+      assert.ok(Math.abs(u) + rx < 0.5 && Math.abs(v) + ry < 0.5, name + ': the window lies inside the picture');
+    }
+  }
+});
