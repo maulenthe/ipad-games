@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.298.0 – 2026-12-12 · Sperrfeuer am Gletscher
+- **Am Gletscher weichen Flieger jetzt aus** (wie im Eisgang und im Nordlager): Jeder zweite Bolzen fliegt an einem Flieger vorbei. Nach einem Flak-Treffer trudelt er 3 s, dann trifft jeder Bolzen. Die Karte „Kette F und Sperrfeuer“ erklärt es nach Welle 2.
+- **Zwei Flak im Vorfeld vor Welle 12:** Dann kommen 12 Flieger über das Vorfeld unter dem Gletscher. Mit Flak kostet die Welle kein ♥. Ohne Flak fällt die Linie jetzt in Welle 16 (vorher erst in Welle 20). Eine Flak an der Weststraße hilft nicht – die Flieger fliegen dort nicht vorbei.
+- Gemessen (Bots, Normal): über das Eis 12 ♥ (40 Min.), am Rand 9 ♥, Leicht 30 ♥. Ohne Flak und mit Flak an der Weststraße verloren in Welle 16.
+
 ## v0.297.0 – 2026-12-12 · Sperrfeuer im Nordlager
 - **Im Nordlager weichen Flieger jetzt aus** (wie schon im Eisgang): Jeder zweite Bolzen fliegt an einem Flieger vorbei. Nach einem Flak-Treffer trudelt er 3 s, dann trifft jeder Bolzen. Die Karte „Kette F und Sperrfeuer“ erklärt es nach Welle 2, vor den ersten Fliegern.
 - **Die Flak an der Gasse beim Vorposten entscheidet:** Baue sie vor Welle 12 neben deine Armbrüste. Ohne Flak fällt die Linie jetzt (vorher hielt sie mit 10 ♥). Die Flak am Eingang hilft kaum (3 ♥ statt 20 ♥) – die Flieger biegen vorher ab.

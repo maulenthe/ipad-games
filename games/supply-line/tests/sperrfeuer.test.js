@@ -11,6 +11,7 @@ import { spawnEnemy, stepTowers, stepEnemies, dodgeOn } from '../src/sim/combat.
 import { playBot } from './helpers.js';
 import { BRIDGE_E } from './bots-eis.js';
 import { EAST_N, CORNER_N } from './bots-nord.js';
+import { ICE_G, CORNER_G } from './bots-glacier.js';
 
 const D = CONFIG.combat.dodge;
 
@@ -35,9 +36,9 @@ function shoot(s, b) {
   stepTowers(s, 0.001);
 }
 
-test('Sperrfeuer stands on Eisgang and Nordlager (rollout 12.12.); only the flyer dodges', () => {
-  for (const id of ['eisgang', 'nordlager']) assert.equal(dodgeOn(createState(1, id, 'normal', 'campaign')), true, id);
-  for (const id of ['frostsee', 'kohlental', 'gletscher', 'polarnacht']) assert.equal(dodgeOn(createState(1, id, 'normal', 'campaign')), false, id);
+test('Sperrfeuer stands on Eisgang, Nordlager and Gletscher (rollout 12.12.); only the flyer dodges', () => {
+  for (const id of ['eisgang', 'nordlager', 'gletscher']) assert.equal(dodgeOn(createState(1, id, 'normal', 'campaign')), true, id);
+  for (const id of ['frostsee', 'kohlental', 'polarnacht']) assert.equal(dodgeOn(createState(1, id, 'normal', 'campaign')), false, id);
   assert.equal(CONFIG.enemies.flyer.dodge, true);
   assert.ok(!CONFIG.enemies.airship.dodge, 'the slow air ship does not dodge');
 });
@@ -127,4 +128,21 @@ test('Nordlager (rollout 12.12.): the rule makes the flak at the lane decisive �
   const corner = playBot(CORNER_N, opts);
   assert.ok(corner.phase === 'lost' || corner.lives <= lane.lives - 8, `entry ${corner.phase} ${corner.lives} ♥`);
   t.diagnostic(`Gasse ${lane.lives} ♥ · ohne Flak W${without.wave} · Eingang ${corner.phase} ${corner.lives} ♥`);
+});
+
+test('Gletscher (rollout 12.12.): flak in the forefield before W12 holds, without it or by the west road the line falls', (t) => {
+  // Measured 12.12. (tests/dodge-try.mjs): rule off – main bot 13 ♥, without flak and by the west road both fall W20.
+  const opts = { mapId: 'gletscher', rules: 'campaign', spend: true };
+  const noAir = new Set(['gaswell', 'flakworks', 'flak']);
+  const field = playBot(ICE_G, opts);
+  assert.equal(field.phase, 'won');
+  assert.ok(field.lives >= 10, `forefield ${field.lives} ♥`);
+  const lives = (w) => field.stats.history.find((h) => h.wave === w).lives;
+  assert.equal(lives(12), lives(11), 'the twelve flyers of W12 cost nothing with the flak in place');
+  const without = playBot(ICE_G.filter((o) => !noAir.has(o[0])), opts);
+  assert.equal(without.phase, 'lost');
+  assert.ok(without.wave <= 17, `without flak falls W${without.wave}`);
+  const corner = playBot(CORNER_G, opts);
+  assert.equal(corner.phase, 'lost', `west road ${corner.lives} ♥`);
+  t.diagnostic(`Vorfeld ${field.lives} ♥ · ohne Flak W${without.wave} · Weststraße W${corner.wave}`);
 });

@@ -202,6 +202,10 @@ export const CHAPTER_3 = {
     // Luftweg: flyers and airships fly straight over the forefield below the snout – past the HQ, not round the ice.
     // (Two rows further south they miss the corner crossbows: the main bot lost W16, 08.12.)
     airway: [[40, 21], [-1, 21]],
+    // Sperrfeuer (Spaß-Tor bleibt, CEO 12.12.; third map after Eisgang and Nordlager): flyers dodge bolts until a flak
+    // hit. Measured (tests/dodge-try.mjs): without flak the line falls W16 (before W20), flak by the west road W16;
+    // the main bot needs its two flak before the twelve flyers of W12 (ICE_G 12 ♥, strip 9 ♥).
+    dodge: true,
     hq: { col: 17, row: 17 }, // nearer the west corner: the first towers reach the west road without a depot
     camera: { col: 20, row: 13 },
     resources: {
@@ -250,10 +254,11 @@ export const CHAPTER_3 = {
         },
         {
           id: 'flak', opens: ['gaswell', 'flakworks', 'flak'], when: { after: 2 }, locked: 'Kommt nach Welle 2.',
-          title: 'Kette F und Flak', icon: 'flak',
-          text: 'Die Gasbohrung steht nur am Eis. Das Flakwerk macht aus Gas und Eisen Schrapnell. Die Flak trifft nur Flieger.',
+          // Sperrfeuer (12.12.): the card names the rule before the twelve flyers of W12.
+          title: 'Kette F und Sperrfeuer', icon: 'flak',
+          text: 'Die Gasbohrung steht nur am Eis. Das Flakwerk macht aus Gas und Eisen Schrapnell. Die Flak trifft nur Flieger. Hier weichen Flieger aus: Jeder zweite Bolzen fliegt vorbei. Nach einem Flak-Treffer trudeln sie 3 s. Dann trifft jeder Bolzen.',
           tipHead: 'So geht’s:',
-          tip: 'Flieger fliegen gerade über das Vorfeld unter dem Gletscher (gestrichelte Linie). Stelle die Flak dorthin. Auch die Flak braucht Eisen aus der Tasche am Ostrand.',
+          tip: 'Flieger fliegen gerade über das Vorfeld unter dem Gletscher (gestrichelte Linie). Stelle zwei Flak vor Welle 12 dorthin. Auch die Flak braucht Eisen aus der Tasche am Ostrand.',
         },
         {
           id: 'saboteur', opens: [], when: { after: 6 }, locked: 'Kommt nach Welle 6.',
@@ -544,9 +549,9 @@ export const CHAPTER_3_EN = {
         text: 'On the glacier carriers move 40% slower; links carry 40% less. The ore lies high on the east side.',
         tipHead: 'How to:', tip: 'Two ways: over the ice (safe, slow) or along the edge beside the road (fast, but saboteurs).',
       }, {
-        locked: 'Comes after wave 2.', title: 'Chain F and flak',
-        text: 'The gas well stands only by the ice. The flak works turns gas and iron into shrapnel. The flak hits only flyers.',
-        tipHead: 'How to:', tip: 'Flyers fly straight over the forefield below the glacier (dashed line). Put the flak there. The flak needs iron from the pocket on the east side too.',
+        locked: 'Comes after wave 2.', title: 'Chain F and barrage',
+        text: 'The gas well stands only by the ice. The flak works turns gas and iron into shrapnel. The flak hits only flyers. Here flyers dodge: every second bolt flies past. After a flak hit they tumble for 3 s. Then every bolt hits.',
+        tipHead: 'How to:', tip: 'Flyers fly straight over the forefield below the glacier (dashed line). Put two flak there before wave 12. The flak needs iron from the pocket on the east side too.',
       }, {
         locked: 'Comes after wave 6.', title: 'Saboteurs on the east side',
         text: 'Saboteurs stop at the first depot link near the path and cut it for 50 s. If a link lies near the path, a violet ring shows which one first. Set towers at the crossing to target “Net”.',
