@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.293.18 – 2026-12-12 · Aufgeräumt: Alarm am Tor in eigener Datei
+- **Im Spiel ändert sich nichts.** Der Alarm-Pfeil („Gegner am Tor“, „Front bricht“, „−2 ♥“) rechnet jetzt in derselben Datei wie die Rand-Schilder. Die Hauptdatei des Spiels ist damit 2.229 Zeilen lang (vorher 2.299).
+
 ## v0.293.17 – 2026-12-12 · Aufgeräumt: Front-Warnung, Abdeckung und Rand-Schilder in eigener Datei
 - **Im Spiel ändert sich nichts.** Die Warnung „Front bricht“, die roten Striche ohne Turm-Abdeckung in der Bauphase und die Schilder am Bildschirmrand (Tore, Eingänge, Zeiger zum Boss) rechnet jetzt eine eigene Datei. Die Hauptdatei des Spiels ist damit 2.299 Zeilen lang (vorher 2.385).
 

@@ -50,14 +50,13 @@ import { createFlowSampler } from './flow.js';
 import { createSoonWatch, soonStep } from './ammosoon.js';
 import { learnBlock, learnStages } from './sim/learn.js';
 import { stepAt, stepCount, settle, rewind, initialProgress, focusOf, focusTaps, wantsHold, waveDimmed, waveLocked, lockText, stepText, autoEnds, stepSign } from './tutorial.js';
-import { bannerFor, mapAlert, trackLoss, lossFading, threatLine, enemyAdvise, actDry } from './hints.js';
+import { bannerFor, mapAlert, threatLine, enemyAdvise, actDry } from './hints.js';
 import { createPanHint, panHintDue, panHintBottom, panHintYields, mapFits } from './panhint.js';
 import { idleTail, restOffer } from './sim/idletail.js';
 import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine } from './sim/stats.js';
 import { forecastable, forecastKey } from './sim/forecast.js';
 import { trialStep } from './sim/trial.js';
-import { foesUnder } from './signfit.js';
-import { TERRAIN, getMap, gateSpot, exitRoute, routeLen, routeBox, entrySpot } from './sim/map.js';
+import { TERRAIN, getMap, gateSpot, routeBox, entrySpot } from './sim/map.js';
 import { normalizeBest, enterResult, recordOf, pointsOf } from './records.js';
 import { scoreOf } from './sim/score.js';
 import { scoreFactor } from './sim/modifiers.js';
@@ -1594,78 +1593,9 @@ function dryMarkView(now) {
   return { list: dryMark.list, spot: dryMark.spot, left: dryMark.until - now };
 }
 
-// --- Alarm (QA, SL-025): where do enemies break through, and what did it cost? ----------------
-const alarm = { lives: null, lost: 0, until: 0, map: null, gate: 0, spot: null, showing: null }; // gate: exit route the alarm points to; spot: front break (tiles)
-
-// POLISH 2 „Schilder“: live enemies on screen (screen px), filled once per UI update, reused (no allocation per frame).
-const foesOnScreen = [];
-const hqPt = [[0, 0]];
-// Code-Atlas Scheibe 15: front break, path coverage and edge signs (src/mapwatch.js).
-const mapWatch = createMapWatch(ui, cam, () => state, () => alarm.showing, foesOnScreen);
-const { front, cover } = mapWatch;
-function screenFoes() {
-  let n = 0;
-  for (const e of state.enemies) {
-    if (e.hp <= 0) continue;
-    const p = worldToScreen(cam, e.x * T, e.y * T);
-    if (p.x < 0 || p.y < 0 || p.x > cam.viewW || p.y > cam.viewH) continue;
-    if (n < foesOnScreen.length) { foesOnScreen[n][0] = p.x; foesOnScreen[n][1] = p.y; } else foesOnScreen.push([p.x, p.y]);
-    n++;
-  }
-  foesOnScreen.length = n;
-}
-
-function updateAlarm(now) {
-  alarm.showing = null; // exit route of the gate the alarm arrow points to (its gate sign hides)
-  if (alarm.map !== state.mapId || alarm.lives === null || state.lives > alarm.lives) { alarm.lives = state.lives; alarm.lost = 0; alarm.map = state.mapId; alarm.gate = 0; }
-  if (trackLoss(alarm, state.lives, state.phase, now)) ui.flashHurt();
-  const map = getMap(state.mapId);
-  const nearT = CONFIG.alarm.nearTiles;
-  // SL-032 map 5: the alarm points to the gate the most advanced enemy near an exit heads for.
-  let near = null;
-  if (state.phase === 'wave') {
-    for (const e of state.enemies) {
-      if (e.hp <= 0) continue;
-      const rest = routeLen(map, e.route) - e.pos;
-      if (rest <= nearT && (!near || rest < near.rest)) near = { rest, route: e.route };
-    }
-  }
-  if (near) alarm.gate = exitRoute(map, near.route);
-  // SL-025: no enemy at the gate yet, but the front breaks – the alarm points to the gap.
-  // QA 07.12.: a held front (second row, frontBreak held) costs no life – no red alarm at the edge.
-  alarm.spot = !alarm.lost && !near && front.shown && !front.shown.held ? { x: front.shown.x, y: front.shown.y } : null;
-  if ((!alarm.lost && !near && !alarm.spot) || ui.isTitleOpen()) { ui.setAlarm(null); return; }
-  const g = alarm.spot ?? gateSpot(map, alarm.gate ?? 0);
-  const s = worldToScreen(cam, g.x * T, g.y * T);
-  const A = CONFIG.alarm.inset;
-  const box = { l: A.side, r: cam.viewW - A.side, t: A.top, b: cam.viewH - A.bottom };
-  const onScreen = s.x >= box.l && s.x <= box.r && s.y >= box.t && s.y <= box.b;
-  // A visible front break shows itself on the map (red reach); the arrow only points to one off screen.
-  if (alarm.spot && onScreen) { ui.setAlarm(null); return; }
-  let { x, y } = s;
-  if (!onScreen) {
-    // Point on the inset box edge in the direction of the gate, seen from the box centre.
-    const cx = (box.l + box.r) / 2;
-    const cy = (box.t + box.b) / 2;
-    const dx = s.x - cx;
-    const dy = s.y - cy;
-    const f = Math.min(dx ? (dx > 0 ? box.r - cx : box.l - cx) / dx : Infinity, dy ? (dy > 0 ? box.b - cy : box.t - cy) / dy : Infinity);
-    x = cx + dx * f;
-    y = cy + dy * f;
-  }
-  if (!alarm.spot) alarm.showing = alarm.gate ?? 0;
-  // POLISH 2 „Schilder“ (QA 04.12. Hafenfestung, Art 05.12. Eisenkessel W15): over enemies or the HQ the marker is
-  // see-through, so the fight under it stays readable.
-  const lift = onScreen ? CONFIG.alarm.lift : 0;
-  const ar = { left: x - CONFIG.alarm.halfW, right: x + CONFIG.alarm.halfW, top: y - lift - CONFIG.alarm.halfH, bottom: y - lift + CONFIG.alarm.halfH };
-  const hq = map.hq ? worldToScreen(cam, (map.hq.col + 1) * T, (map.hq.row + 1) * T) : null;
-  hqPt[0][0] = hq?.x ?? -1e4; hqPt[0][1] = hq?.y ?? -1e4;
-  const thin = foesUnder(ar, foesOnScreen) > 0 || foesUnder(ar, hqPt, T * cam.zoom) > 0;
-  ui.setAlarm({
-    x, y, off: !onScreen, thin, angle: Math.atan2(s.y - y, s.x - x), fade: lossFading(alarm, now),
-    text: alarm.lost ? `−${alarm.lost} ♥` : alarm.spot ? t('Front bricht') : t('Gegner am Tor'),
-  });
-}
+// Code-Atlas Scheibe 15/16: front break, path coverage, edge signs and the alarm (src/mapwatch.js).
+const mapWatch = createMapWatch(ui, cam, () => state);
+const { front, cover, alarm } = mapWatch;
 
 /** Camera glides to the gate of exit route `route`; the view shows the last stretch of the path before it. */
 function glideToGate(route) {
@@ -1723,8 +1653,8 @@ function updateUI() {
   flow.sample(state);
   const heldAge = updateHeld(performance.now() / 1000);
   mapWatch.updateFront(performance.now() / 1000);
-  screenFoes();
-  updateAlarm(performance.now() / 1000);
+  mapWatch.screenFoes();
+  mapWatch.updateAlarm(performance.now() / 1000);
   mapWatch.updateGateSigns();
   updateLearn();
   ui.setNetOverlay(netOverlay);

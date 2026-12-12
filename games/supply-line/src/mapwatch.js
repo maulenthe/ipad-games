@@ -2,20 +2,29 @@
 // few times per second – the front break (SL-025), the red path coverage of the build phase (QA 2026-12-01) and the
 // gate and entrance signs at the screen edge with the boss pointers (QA 2026-12-01, ART E3.2, POLISH 2 „Schilder“).
 // Each remembers its state object, so a new or loaded match starts fresh.
-// createMapWatch(ui, cam, getState, alarmShowing, foesOnScreen) → { front, cover, view, updateFront, updateCover,
-//   updateGateSigns }. front.shown / cover.shown / view.signed / view.avoid go to the renderer.
+// Scheibe 16: the alarm at the gate or the front break (QA, SL-025) and the enemies on screen that both see through.
+// createMapWatch(ui, cam, getState) → { front, cover, alarm, view, updateFront, updateCover, updateGateSigns, screenFoes,
+//   updateAlarm }. front.shown / cover.shown / view.signed / view.avoid go to the renderer; alarm.spot / alarm.gate to the
+//   tap on the alarm marker.
 import { CONFIG } from './config.js';
+import { t } from './i18n.js';
 import { THEME } from './theme.js';
 import { isOver } from './sim/state.js';
-import { getMap, gatesOf, entriesOf } from './sim/map.js';
+import { getMap, gatesOf, entriesOf, gateSpot, exitRoute, routeLen } from './sim/map.js';
+import { trackLoss, lossFading } from './hints.js';
 import { frontBreak, coverageHint } from './sim/breach.js';
 import { worldToScreen } from './engine/camera.js';
 import { gateSigns, gateName, entryName, signRoutes, signHalfW } from './gatesign.js';
 import { bossRoutes, bossPointers, clearOfSigns } from './bossview.js';
 import { foesUnder } from './signfit.js';
 
-export function createMapWatch(ui, cam, getState, alarmShowing, foesOnScreen) {
+export function createMapWatch(ui, cam, getState) {
   const T = CONFIG.world.tile;
+  // --- Alarm (QA, SL-025): where do enemies break through, and what did it cost? ----------------
+  // gate: exit route the alarm points to; spot: front break (tiles); showing: the gate whose sign hides under the arrow.
+  const alarm = { lives: null, lost: 0, until: 0, map: null, gate: 0, spot: null, showing: null };
+  const foesOnScreen = [];
+  const hqPt = [[0, 0]];
 
   // --- Front breaks (SL-025): enemies pass towers without ammo, no armed tower reaches them ----------
   // frontBreak() is checked a few times per second; shown after holdSeconds, kept keepSeconds (no flicker).
@@ -75,7 +84,7 @@ export function createMapWatch(ui, cam, getState, alarmShowing, foesOnScreen) {
     if (ui.isTitleOpen() || ui.isModalOpen() || isOver(state)) { ui.setGateSigns([]); ui.setBossPointers([]); view.signed = []; return; }
     const map = getMap(state.mapId);
     const mapDef = CONFIG.maps[state.mapId];
-    const hidden = alarmShowing();
+    const hidden = alarm.showing;
     const gates = gatesOf(map)
       .map((g, i) => ({ route: g.route, name: gateName(mapDef, i), s: worldToScreen(cam, g.x * T, g.y * T) }))
       .filter((g) => g.route !== hidden);
@@ -110,5 +119,73 @@ export function createMapWatch(ui, cam, getState, alarmShowing, foesOnScreen) {
     ui.setBossPointers(clearOfSigns(bossPointers(state, box, (x, y) => worldToScreen(cam, x * T, y * T)), signs));
   }
 
-  return { front, cover, view, updateFront, updateCover, updateGateSigns };
+
+  /** POLISH 2 „Schilder“: live enemies on screen (screen px), filled once per UI update, reused (no allocation per frame). */
+  function screenFoes() {
+    const state = getState();
+    let n = 0;
+    for (const e of state.enemies) {
+      if (e.hp <= 0) continue;
+      const p = worldToScreen(cam, e.x * T, e.y * T);
+      if (p.x < 0 || p.y < 0 || p.x > cam.viewW || p.y > cam.viewH) continue;
+      if (n < foesOnScreen.length) { foesOnScreen[n][0] = p.x; foesOnScreen[n][1] = p.y; } else foesOnScreen.push([p.x, p.y]);
+      n++;
+    }
+    foesOnScreen.length = n;
+  }
+
+  function updateAlarm(now) {
+    const state = getState();
+    alarm.showing = null; // exit route of the gate the alarm arrow points to (its gate sign hides)
+    if (alarm.map !== state.mapId || alarm.lives === null || state.lives > alarm.lives) { alarm.lives = state.lives; alarm.lost = 0; alarm.map = state.mapId; alarm.gate = 0; }
+    if (trackLoss(alarm, state.lives, state.phase, now)) ui.flashHurt();
+    const map = getMap(state.mapId);
+    const nearT = CONFIG.alarm.nearTiles;
+    // SL-032 map 5: the alarm points to the gate the most advanced enemy near an exit heads for.
+    let near = null;
+    if (state.phase === 'wave') {
+      for (const e of state.enemies) {
+        if (e.hp <= 0) continue;
+        const rest = routeLen(map, e.route) - e.pos;
+        if (rest <= nearT && (!near || rest < near.rest)) near = { rest, route: e.route };
+      }
+    }
+    if (near) alarm.gate = exitRoute(map, near.route);
+    // SL-025: no enemy at the gate yet, but the front breaks – the alarm points to the gap.
+    // QA 07.12.: a held front (second row, frontBreak held) costs no life – no red alarm at the edge.
+    alarm.spot = !alarm.lost && !near && front.shown && !front.shown.held ? { x: front.shown.x, y: front.shown.y } : null;
+    if ((!alarm.lost && !near && !alarm.spot) || ui.isTitleOpen()) { ui.setAlarm(null); return; }
+    const g = alarm.spot ?? gateSpot(map, alarm.gate ?? 0);
+    const s = worldToScreen(cam, g.x * T, g.y * T);
+    const A = CONFIG.alarm.inset;
+    const box = { l: A.side, r: cam.viewW - A.side, t: A.top, b: cam.viewH - A.bottom };
+    const onScreen = s.x >= box.l && s.x <= box.r && s.y >= box.t && s.y <= box.b;
+    // A visible front break shows itself on the map (red reach); the arrow only points to one off screen.
+    if (alarm.spot && onScreen) { ui.setAlarm(null); return; }
+    let { x, y } = s;
+    if (!onScreen) {
+      // Point on the inset box edge in the direction of the gate, seen from the box centre.
+      const cx = (box.l + box.r) / 2;
+      const cy = (box.t + box.b) / 2;
+      const dx = s.x - cx;
+      const dy = s.y - cy;
+      const f = Math.min(dx ? (dx > 0 ? box.r - cx : box.l - cx) / dx : Infinity, dy ? (dy > 0 ? box.b - cy : box.t - cy) / dy : Infinity);
+      x = cx + dx * f;
+      y = cy + dy * f;
+    }
+    if (!alarm.spot) alarm.showing = alarm.gate ?? 0;
+    // POLISH 2 „Schilder“ (QA 04.12. Hafenfestung, Art 05.12. Eisenkessel W15): over enemies or the HQ the marker is
+    // see-through, so the fight under it stays readable.
+    const lift = onScreen ? CONFIG.alarm.lift : 0;
+    const ar = { left: x - CONFIG.alarm.halfW, right: x + CONFIG.alarm.halfW, top: y - lift - CONFIG.alarm.halfH, bottom: y - lift + CONFIG.alarm.halfH };
+    const hq = map.hq ? worldToScreen(cam, (map.hq.col + 1) * T, (map.hq.row + 1) * T) : null;
+    hqPt[0][0] = hq?.x ?? -1e4; hqPt[0][1] = hq?.y ?? -1e4;
+    const thin = foesUnder(ar, foesOnScreen) > 0 || foesUnder(ar, hqPt, T * cam.zoom) > 0;
+    ui.setAlarm({
+      x, y, off: !onScreen, thin, angle: Math.atan2(s.y - y, s.x - x), fade: lossFading(alarm, now),
+      text: alarm.lost ? `−${alarm.lost} ♥` : alarm.spot ? t('Front bricht') : t('Gegner am Tor'),
+    });
+  }
+
+  return { front, cover, alarm, view, updateFront, updateCover, updateGateSigns, screenFoes, updateAlarm };
 }
