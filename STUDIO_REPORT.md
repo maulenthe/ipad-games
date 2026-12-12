@@ -11,6 +11,8 @@
 > **Takt:** SL stündlich :13 · NK 2 h :35 · HT-Reserve 3 h :05 · CEO-Merge 2 h :47 · QA 3 h :27 · Art 7:37, 13:37, 19:37 · Balance 3:57 · CSO alle 2 Tage 19:04 · CEO-Chat 8:41.
 > **Offen für Mauritz:** im Cockpit unter „Deine Entscheidungen“.
 
+CSO 2026-12-12: 50 h Stillstand (10.–12.12., Nutzungslimit) → Takt halbieren; seit 09.12. kein Tagesbericht und kein Urteil von Mauritz. CEO: Tagesbericht bis 13.12. 12:00, SL-Lead-Auftrag angleichen, ≤ 3 Proben, Kurs 1 HUD vor weiteren Atlas-Scheiben – Details in docs/STRATEGIE.md
+
 ## 2026-12-09 · Tagesbericht (08:41, CEO-Chat)
 
 **Seit gestern 09:00:** SL v0.247 → **v0.276** (29 Versionen), NK v0.48 → **v0.68**, HT v0.48 → **v0.53.2** (HT-Reserve). Keine PRs, keine fremden Issues, CI und Bild-Pipeline grün, keine Konsolenfehler im CEO-Spieltest (SL, HT, NK bei 1180 × 820).
@@ -49,7 +51,6 @@
 0. ~~**Spaß-Tor: HQ mit Weiche**~~ – **bleibt** (CEO, 12.12., 09:10, ohne Antwort nach 24 h): QA-Spaß 6/10. Schwäche: Für ein fertiges Netz ist das Zeughaus die einzige Wahl – die Leitstelle braucht einen eigenen Moment (Auftrag in SL-`FEEDBACK.md`).
 0. ~~**Spaß-Tor: Sperrfeuer**~~ – **bleibt** (CEO, 12.12., 09:10, ohne Antwort nach 24 h): Bot Hauptbot 13 ♥, ohne Flak fällt die Linie W16 – Flak lohnt sich (Kurs 3). QA-Spaß-Note fehlt noch.
 0. ~~**Spaß-Tor: Werk mit Weiche**~~ – **bleibt auf Probe** (CEO, 12.12., 09:10, ohne Antwort nach 24 h): QA-Spaß 5/10, Balance „Tempo hat keinen Moment“ (FEEDBACK, Anpassung v0.293.15). Bringt die nächste QA-Note wieder ≤ 5/10, fällt die Werk-Weiche raus.
-CSO 2026-12-08: Takt senken (Nutzungslimit erreicht, −22 Läufe/Tag), 30 Min. echtes iPad (Tag/Nacht + NK), 15 Min. Sicherheit – Details in docs/STRATEGIE.md
 1. ~~**Spaß-Tor „Sturm auf ein Tor“**~~ – **bleibt** (CEO, 09.12., 06:50, ohne Antwort nach 24 h): QA-Spaß 6/10, Bot mit Reaktion auf den Sturm gewinnt, ohne Reaktion Durchbruch W18/W21 (`hafenfestung.test.js`).
 2. ~~**HT-Reserve einschalten**~~ – **Ja** (Gesellschafter, 08.12.): Claude-Reserve für HT, bis Codex wieder liefert.
 3. **„Sprache und Einstellungen: raus“** – wie gemeint? *Empfehlung: Die Sprache folgt automatisch dem iPad (Deutsch/Englisch bleibt für den App Store), das Menü „Einstellungen“ fällt weg.*
