@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.95.1 · 2026-12-12 · Ziel-Kasten lesbar
+
+- Der Kasten oben rechts trennt Zahl und Einheit nicht mehr: „+30 % LP“ und „+50 % Gegner“ stehen immer zusammen in einer Zeile (Belagerung und Endlos).
+
 ## v0.95.0 · 2026-12-12 · Der Morgen danach
 
 - **Das Dorf flickt, was die Nacht getroffen hat:** Hat ein Turm, eine Mauer oder ein Haus in der Nacht Schaden genommen, geht am Morgen ein Dorfbewohner mit dem Hammer hin und klopft ihn wieder heil. Über dem Gebäude hängt noch etwas Rauch. Er wird dünner, solange gearbeitet wird, und ist weg, wenn die Arbeit fertig ist. Danach geht der Bewohner zu seiner normalen Arbeit.

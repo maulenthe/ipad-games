@@ -16,6 +16,8 @@ import { councilPanel } from './ui-council.js';
 import { isRingWall, lineMates, lineReason } from './sim/wall-line.js';
 import { nightReportPanel } from './ui-report.js';
 
+const NB = '\u00a0'; // keeps "+30 % LP" on one line in the objective box
+
 /** German number format (1.250 / 0,6). */
 export const fmt = (n) => n.toLocaleString('de-DE', { maximumFractionDigits: 1 });
 
@@ -801,7 +803,7 @@ export function createUI(root, handlers) {
         objective.textContent = 'Burgbau ' + castleLevel + '/' + max + ' · ' + goal;
       } else if (siege) {
         const boss = siege.boss === state.night ? 'Heute Nacht: Endgegner' : siege.boss ? `Endgegner in Nacht ${siege.boss}` : '';
-        objective.replaceChildren(`Belagerung · +${fmt(siege.grow)} % Gegner` + (siege.hp ? ` · +${fmt(siege.hp)} % LP` : ''), ...(boss ? [el('b', { class: 'endless-pressure' }, boss)] : []), ...keepGoal);
+        objective.replaceChildren(`Belagerung · +${fmt(siege.grow)}${NB}%${NB}Gegner` + (siege.hp ? ` · +${fmt(siege.hp)}${NB}%${NB}LP` : ''), ...(boss ? [el('b', { class: 'endless-pressure' }, boss)] : []), ...keepGoal);
       } else if (castleGoal) {
         objective.replaceChildren('Baue dein Dorf zur Festung aus.', ...keepGoal);
       } else if (total === null) {
@@ -809,8 +811,8 @@ export function createUI(root, handlers) {
         const pressure = 100 * endlessPressure(state.night + 1);
         const firstRise = CONFIG.nights.endless.firstRampNight;
         const tougher = Math.round(100 * (enemyHpFactor('endless', state.night + 1) - 1));
-        const forecast = (pressure ? `Nacht ${state.night + 1} · +${fmt(pressure)} % Gegner` : `Mehr Gegner ab Nacht ${firstRise}`)
-          + (tougher ? ` · +${fmt(tougher)} % LP` : '');
+        const forecast = (pressure ? `Nacht${NB}${state.night + 1} · +${fmt(pressure)}${NB}%${NB}Gegner` : `Mehr Gegner ab Nacht${NB}${firstRise}`)
+          + (tougher ? ` · +${fmt(tougher)}${NB}%${NB}LP` : '');
         objective.replaceChildren(survived, ...(day || night
           ? [el('b', { class: 'endless-pressure' }, forecast)] : []));
       }
