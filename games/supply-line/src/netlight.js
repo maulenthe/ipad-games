@@ -246,7 +246,7 @@ export function createNetLight() {
       if (!any) { ctx.restore(); return; }
       ctx.clip();
     }
-    ctx.strokeStyle = tint(biomeOf(map.biome).grid ?? G.color, a);
+    ctx.strokeStyle = tint(biomeOf(map.look ?? map.biome).grid ?? G.color, a);
     ctx.lineWidth = 1;
     ctx.stroke(gridPath(map, T));
     ctx.restore();
@@ -293,12 +293,12 @@ export function createNetLight() {
     const { list, growing } = lightSources(state, born, now);
     const k = `${state.mapId}|${net.rev}|${list.length}`;
     if (growing || k !== key || !dusk) {
-      build(state, map, list, biomeOf(map.biome));
+      build(state, map, list, biomeOf(map.look ?? map.biome));
       key = growing ? '' : k;
     }
     const W = map.cols * T;
     const H = map.rows * T;
-    const light = biomeOf(map.biome).light;
+    const light = biomeOf(map.look ?? map.biome).light;
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     // ART B3.3: winter tints (blend 'color') instead of adding light; other biomes add it ('lighter').

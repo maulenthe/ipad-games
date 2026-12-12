@@ -1220,7 +1220,7 @@ export function createRenderer(canvas) {
     if (g) wayLast = { g, at: now };
     else if (wayLast && now - wayLast.at < P.fade) { g = wayLast.g; a = 1 - (now - wayLast.at) / P.fade; }
     else { wayLast = null; return; }
-    wayPreview.draw(ctx, g, map, T, now, a, map.biome === 'day', socketLamp);
+    wayPreview.draw(ctx, g, map, T, now, a, !!map.day, socketLamp);
     ctx.globalAlpha = a;
     for (const o of g.online) {
       ctx.lineWidth = 2.5;
@@ -1364,7 +1364,7 @@ export function createRenderer(canvas) {
     }
     // QA 06.12. (Salzküste W12): armoured enemies (beetles, bosses) lie above the runners, so their armour reads;
     // the etched ring is the last layer over all enemies (the core of the acid probe).
-    setEnemyLook({ air: biomeOf(getMap(state.mapId).biome).air ?? null });
+    setEnemyLook({ air: biomeOf(getMap(state.mapId).look).air ?? null });
     drawEnemyPass(state, T, time, false);
     drawEnemyPass(state, T, time, true);
     setEnemyLook({ air: null });
@@ -1880,12 +1880,12 @@ export function createRenderer(canvas) {
     const map = getMap(state.mapId);
     const time = view.time ?? 0;
     labelQ.length = 0;
-    smokeCol = biomeOf(map.biome).smoke;
-    socketLamp = biomeOf(map.biome).light.glow;
+    smokeCol = biomeOf(map.look ?? map.biome).smoke;
+    socketLamp = biomeOf(map.look ?? map.biome).light.glow;
     setBuildingLook({
       socketLamp,
       chainMap: state.mapId,
-      plateFill: biomeOf(map.biome).plate ?? liftL(biomeOf(map.biome).ground, THEME.role.raw.lift),
+      plateFill: biomeOf(map.look ?? map.biome).plate ?? liftL(biomeOf(map.look ?? map.biome).ground, THEME.role.raw.lift),
       smokeCol,
     });
     const now = view.now ?? 0;
@@ -1982,7 +1982,7 @@ export function createRenderer(canvas) {
     drawCover(view.cover, T);
     drawPierNames(map, view.signRoutes, T, cam);
     drawStormMarks(state, map, T, now);
-    setBuildingLook({ snowEdge: biomeOf(map.biome).snowEdge ?? null, hqFlag: view.flag != null ? view : null });
+    setBuildingLook({ snowEdge: biomeOf(map.look ?? map.biome).snowEdge ?? null, hqFlag: view.flag != null ? view : null });
     drawBuildings(state, view, T, time, now, dt);
     setBuildingLook({ snowEdge: null, hqFlag: null });
     setTowerKick(0);
@@ -2000,10 +2000,10 @@ export function createRenderer(canvas) {
     else drawCarriers(state, T);
     probeLayer(L?.smoke); // layer 9: factory lights and smoke
     if (view.showNet && !view.valid) drawLinkChips(getNetwork(state), T);
-    noteFx(state, T, now, cam.zoom, (view.speed ?? 1) >= 3, view.speed ?? 1, map.biome === 'day'); // ART F/T: new hits, deaths, impacts → particles
+    noteFx(state, T, now, cam.zoom, (view.speed ?? 1) >= 3, view.speed ?? 1, !!map.day); // ART F/T: new hits, deaths, impacts → particles
     drawPuddles(state, T, now);
     drawScorch(ctx, T, now);
-    noteBosses(state, T, now, biomeOf(map.biome).path); // ART E3: dust ring on entry, prints and steam (bossview.js)
+    noteBosses(state, T, now, biomeOf(map.look ?? map.biome).path); // ART E3: dust ring on entry, prints and steam (bossview.js)
     drawBossGround(ctx, T, now, cam.zoom); // layer 2½: boss footprints under the enemies
     drawMines(state, T, now);
     drawEnemies(state, T, time);
@@ -2014,7 +2014,7 @@ export function createRenderer(canvas) {
     drawShells(state, T);
     drawFx(state, T);
     drawParticles(ctx, T, now);
-    drawBounceMarks(ctx, state, T, now, map.biome === 'day'); // ART T2: „prallt ab“ at the tower
+    drawBounceMarks(ctx, state, T, now, !!map.day); // ART T2: „prallt ab“ at the tower
     if (!shiftNow.calm && !view.showNet) {
       // ART J1 layer 11: night vignette or dawn band in screen space, under the warnings (not in the network view).
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

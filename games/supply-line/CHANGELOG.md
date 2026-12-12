@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.294.0 – 2026-12-12 · Probe „Wintertag“ auf dem Frostsee
+- **Der Frostsee liegt jetzt im Tageslicht.** Heller Schnee, eine tiefe Wintersonne mit langen, bläulichen Schatten, Kiefern mit weißen Schneekappen, helles Eis mit dunklem Rand. Pfad, Gebäude, Türme und Gegner stehen dunkel auf dem Schnee und sind sofort zu erkennen.
+- **Spur im Schnee:** Deine Wege hinterlassen eine Spur, die mit dem Verkehr wächst – erst Fußspuren, dann eine Furche, zuletzt ein geräumtes Gleisbett mit Schneewällen. So siehst du ohne Text, wo viel fährt.
+- Außerhalb deines Netzes liegt ein heller, kühler Dunst; wo dein Netz reicht, ist der Schnee klar.
+- Die Polarnacht (Finale) bleibt Nacht. Das ist eine Probe: Zusammen mit dem Kohlental bei Tag entscheidet Mauritz, ob das Spiel bei Tag oder bei Nacht aussieht.
+
 ## v0.293.19 – 2026-12-12 · Kapitel III bei Nacht: kühl statt schwarz
 - **Die Winternacht ist blau, nicht schwarz.** Außerhalb deines Netzes liegt jetzt ein kühles Blau über dem Schnee statt fast Schwarz. Man sieht den Schnee, die Wälder und die Wege auch am Rand der Karte.
 - **Schneewehen im Mondlicht:** kurze, helle Bögen auf dem Schnee. **Die Kiefern tragen hellere Schneekappen.**

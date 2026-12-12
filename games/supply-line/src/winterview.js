@@ -4,14 +4,19 @@
 // the ice hole at every gas well with a cold flame that flickers only while the well works. B3.4: the snowed-in
 // train at the map edge and snow fences beside the path.
 // Pure parts (iceHoleOf, crackOf) are tested without a DOM.
-import { THEME, mixHex } from './theme.js';
+import { THEME, biomeOf, mixHex } from './theme.js';
 import { TERRAIN } from './sim/map.js';
 import { tileNoise } from './biomeview.js';
 import { landmarkOf } from './sim/landmark.js';
 import { drawShores } from './shoreview.js';
 
 const TAU = Math.PI * 2;
-const W = THEME.winterArt;
+let W = THEME.winterArt;
+
+/** Probe „Wintertag“ (ART W1): the winter parts by day (THEME.winterArtDay) or by night. terrainview.js sets it per map. */
+export function setWinterLook(day) {
+  W = day ? THEME.winterArtDay : THEME.winterArt;
+}
 const I_EDGE = () => W.ice.pale.fill; // light edge of a thaw crack (the pale ice)
 
 const isIce = (map, c, r) => map.terrainAt(c, r) === TERRAIN.water;
@@ -150,9 +155,10 @@ export function drawWinterStatic(g, map, T, ground, open = false, colours = null
   if (!open) drawIce(g, map, ice, T, I, cracks);
   // ART B6.1/B6.3: soft shore with a snow band; tips cut in the colour of the ice (pale on map 12, open after the thaw).
   // B6.2 after the thaw: a river with a dark middle (open water at the banks), the floes on top.
-  const iceColour = open ? W.open.water : map.thaw != null ? mixHex(THEME.biomes.winter.terrain.water[0], I.pale.fill, I.pale.alpha)
-    : THEME.biomes.winter.terrain.water[0];
-  drawShores(g, map, T, { ground, landColour: colours?.landColour ?? (() => ground), waterColour: () => iceColour, arc: THEME.shoreArt.snowArc,
+  const iceFill = biomeOf(map.look ?? map.biome).terrain.water[0];
+  const iceColour = open ? W.open.water : map.thaw != null ? mixHex(iceFill, I.pale.fill, I.pale.alpha) : iceFill;
+  drawShores(g, map, T, { ground, landColour: colours?.landColour ?? (() => ground), waterColour: () => iceColour,
+    arc: (!open && W.iceArc) || THEME.shoreArt.snowArc,
     rim: open ? W.open.water : null });
   if (open) drawFloes(g, ice, T); // map 12 „Eisgang“: the ice broke – open water with floes
 }
@@ -482,7 +488,7 @@ function drawFences(g, map, T) {
     const cx = (col + 0.5) * T;
     const cy = (row + 0.5) * T;
     // drift behind the fence (lee side)
-    g.strokeStyle = THEME.biomes.winter.feature.color;
+    g.strokeStyle = biomeOf(map.look ?? map.biome).feature.color;
     g.lineWidth = 2;
     g.beginPath();
     g.ellipse(cx + Math.cos(wind) * T * 0.2, cy + Math.sin(wind) * T * 0.2, T * 0.75, T * 0.18, wind + Math.PI / 2, Math.PI * 1.1, Math.PI * 1.9);
@@ -526,7 +532,7 @@ function drawLoco(g, map, T) {
   g.stroke();
   // shadow, then engine (bow to the east) and two wagons
   const parts = [[-0.2, 1.6, 0.6], [-0.85, 0.6, 0.5], [-1.5, 0.6, 0.5]]; // [left end, length, width] in tiles
-  g.fillStyle = THEME.biomes.winter.shadow;
+  g.fillStyle = biomeOf(map.look ?? map.biome).shadow;
   for (const [x0, len, w] of parts) g.fillRect((x0 + 0.08) * T, (-w / 2 + 0.08) * T, len * T, w * T);
   for (const [x0, len, w] of parts) {
     const x = x0 * T;
