@@ -53,15 +53,17 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
    ~~**NK-102 Tore und Wall (v0.81.0)**~~ – erledigt: Tor an jeder Straße durch die Mauer (Holz, Stein, Wehrtor; Schaden sichtbar), Erdwall, Schatten, Wehrgang (`render-walls.js`, Test `walls.test.js`).
    ~~**NK-104 Burg größer im Bild (v0.82.1, Art 05.12.)**~~ – erledigt: `THEME.keep.size` und `yard` größer. Noch größer braucht mehr `castleMargin` (Balance prüfen).
    ~~**NK-103 Vorhut plündert (v0.82.0, QA 10.12. 6/10)**~~ – erledigt: `sim/plunder.js` (`plunderTargets`, `takeLoot`, `plunderSummary`), Plünderer verlassen die Straße (`walkToLoot` in `combat.js`), Beute fehlt am Morgen (`day.js`), Ring und „💰 −7“ am Tag (`render-signs.js`), Goldsack und „−5“ in der Nacht.
-27. **NK-086 Bäume weichen dem Bau prüfen** (Entscheidung F/Kommentar): Felder neben Bäumen – lohnt ein Waldrand-Bonus für den Hof, oder bleibt der Baum einfach stehen? Erst messen, dann vorschlagen (Ideen).
+27. ~~**NK-086 Bäume weichen dem Bau prüfen**~~ – erledigt (gemessen 12.12.): Bäume stehen nur im Wald, und Wald ist kein Bauland (`groundAt` → `forest`). Kein Baum muss weichen. Der Hof will „offene Wiese“ (Abstand zum Wald); ein Waldrand-Bonus für den Hof widerspräche dem. Idee unter „Ideen“.
+28. ~~**NK-105 Häuser verschieden (v0.88.0)**~~ – erledigt: drei Haus-Gesichter je Bauplatz (`houseSpriteName` in `sprites.js`), zwei Bilder bestellt.
 
-### Übergabenotiz (2026-12-12, v0.87.0)
+### Übergabenotiz (2026-12-12, v0.88.0)
 
 - **Spuren im Gras (v0.87.0):** `sim/trails.js` – `treadGrass` (in `stepNight`, schreibt nur beim Zellwechsel, `e.cx/e.cy`), `fadeTrails` (in `morning`), `trailStrength`. Raster und Dauer in `CONFIG.trails`. Spielstand v28 (`state.trails`).
 - **Bild:** `render-trails.js` malt alle Spuren einmal je Morgen in eine eigene Leinwand (Schlüssel: Partie, Nacht, Tag/Nacht). Auf der Straße nur Fußabdrücke, im Wasser nichts. Farben `trodden`, `straw` in `THEME.landscape` (Winter eigene).
 - **Boden 3.0 (v0.86.0):** `landscape.js` – Grasbüschel nur über `tuft()` sammeln, `flushTufts()` malt gebündelt. Tag- und Nachtbild der Landschaft werden überblendet (`layers` in `render.js`).
 - **Belagerung:** `siege.hp` in `sim/waves.js`. **Plünderung:** `sim/plunder.js`. **Mauern:** `render-walls.js`, Maße in `THEME.wall`.
-- Nächstes: NK-086 (Bäume weichen dem Bau), dann Häuser mit mehr Details (Fachwerk, Strohdach).
+- **Häuser (v0.88.0):** `houseSpriteName(slot.id)` wählt das Gesicht; Bilder `village-house-thatch`, `-shingle` kommen nach dem Push über `assets.yml` (bis dahin Ziegeldach).
+- Nächstes: Häuser drehen sich zum Weg (Bild spiegeln, Tür zum Weg), dann CEO-Auftrag „Tests und Struktur“ (Bot-Test je Karte prüfen).
 
 ## Frühere Prüfpunkte
 
@@ -79,12 +81,14 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
+- Hof am Waldrand: Bienenstöcke oder Obstbäume als kleiner Nahrungsbonus – nur, wenn „offene Wiese“ dafür nicht verliert (NK-086).
 - Gegner-Info beim Antippen in der Nacht (LP, Ziel).
 - Truppen-Sammelpunkt selbst wählen (Long-Press auf eine Straße), statt automatisch „nächste angegriffene Straße“.
 - Kamera springt nach einer Eroberung sanft so, dass das ganze Reich sichtbar ist.
 
 ## Erledigt
 
+- **Häuser verschieden (v0.88.0):** Ziegel-, Stroh- und Schindeldach je Bauplatz. NK-086 gemessen: kein Baum steht auf Bauland.
 - **Spuren im Gras (v0.87.0, QA-Spaß 12.12., Auftrag D):** niedergetretenes Gras, wo Gegner liefen, Fußabdrücke auf der Straße, verblasst in zwei Tagen; Hinweis in der Morgenbilanz.
 - **Liebevoller Boden (v0.86.0, Auftrag 3.0 Punkt 6):** Grasbüschel, Klee, Erdflecken, Erdwege mit Spuren, Waldboden mit Büschen, Farnen und Pilzen, Laubkronen aus Bögen, Moos; Tag- und Nachtbild werden überblendet.
 

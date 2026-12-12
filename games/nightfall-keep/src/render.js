@@ -1,6 +1,6 @@
 import { buildingDef } from './sim/rules.js';
 import { slotLinks, synergyBonus } from './sim/synergies.js';
-import { loadSprite, drawSprite, drawBuildingSprite, buildingSpriteName, troopSpriteName } from './sprites.js';
+import { loadSprite, drawSprite, drawBuildingSprite, buildingSpriteName, houseSpriteName, troopSpriteName } from './sprites.js';
 import { createBattlePainter } from './render-battle.js';
 import { createPreviewPainter } from './render-preview.js';
 // Drawing only – never mutates game state. Colours come from theme.js (ART.md: pastel fairy-tale realm).
@@ -13,7 +13,7 @@ import { createSignPainter, isRoadBarrierSlot } from './render-signs.js';
 import { castleProjectLevel } from './sim/campaign.js';
 import { buildRadius, terrainOf } from './sim/terrain.js';
 import { detourCorner, walkersAround } from './sim/detour.js';
-import { paintLandscape, drawVillageGround, drawVillageAir, drawFootprint } from './landscape.js';
+import { paintLandscape, drawVillageGround, drawVillageAir, drawFootprint, villageLanes } from './landscape.js';
 import { drawWallLine, wallGates } from './render-walls.js';
 import { drawVillageProps, drawDamage } from './village-props.js';
 import { drillSpots, drillOffset, drawCarts } from './village-life.js';
@@ -538,7 +538,7 @@ export function createRenderer(canvas) {
     }
   }
 
-  function drawBuilding(s, now) {
+  function drawBuilding(state, s, now) {
     const b = s.building;
     if (!b) { builtAt.delete(s.id); return; }
     if (b.ruined) { builtAt.delete(s.id); drawRuin(s); return; }
@@ -568,7 +568,12 @@ export function createRenderer(canvas) {
       oval(ctx, s.x, s.y + 8, 30, 18, alpha(THEME.landscape.lamp, 0.26 * blend));
     }
     if (b.type === 'house') {
-      if (flash || !drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 6, 61)) drawHouse(s.x, s.y, flash);
+      // The picture's door looks to the lower left: a house whose lane leaves to the right is mirrored (door to the lane).
+      const lane = villageLanes(state).find(l => l.seed === s.id);
+      if (lane && lane.cx > s.x) { ctx.translate(s.x, 0); ctx.scale(-1, 1); ctx.translate(-s.x, 0); }
+      const look = !b.path && loadSprite(houseSpriteName(s.id));
+      const drawn = !flash && ((look && drawSprite(ctx, look, s.x, s.y - 6, 61)) || drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 6, 61));
+      if (!drawn) drawHouse(s.x, s.y, flash);
     }
     else if (b.type === 'archer') {
       if (!drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 64)) {
@@ -797,7 +802,7 @@ export function createRenderer(canvas) {
       if (!line || line.parts.find(id => isRoadBarrierSlot(state, id)) !== s.id) continue;
       drawWallLine(ctx, line, blend, glow, s.pathId == null ? strongest : s.building, wallGates(state, line));
     }
-    for (const s of state.slots) drawBuilding(s, now);
+    for (const s of state.slots) drawBuilding(state, s, now);
     drawVillageAir(ctx, state, now, blend, terrain);
     // Ring wall preview: the way that stays open, and a ring on the gap it slips through.
     const gaps = view.placement?.wallLine?.ring ? view.placement.closes ?? [] : [];

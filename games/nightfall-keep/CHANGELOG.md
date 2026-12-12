@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.88.0 · 2026-12-12 · Jedes Haus ein eigenes Gesicht
+
+- **Häuser sind nicht mehr alle gleich:** Neben dem Haus mit Ziegeldach gibt es jetzt ein Haus mit dickem **Strohdach** und Blumenkasten und ein schmales Haus mit **Schindeldach** und Erker. Jedes Haus behält sein Gesicht die ganze Partie. (Die zwei neuen Bilder kommen in den nächsten Stunden; bis dahin steht das Ziegeldach-Haus.)
+- **Häuser drehen sich zum Weg:** Die Tür zeigt jetzt immer zu dem Weg, der zum Bergfried führt. Häuser links der Burg schauen nach rechts, Häuser rechts nach links.
+
 ## v0.87.0 · 2026-12-12 · Spuren im Gras
 
 - Wo die Gegner in der Nacht gelaufen sind, ist am Morgen das **Gras niedergetreten**: eine gelbliche Spur mit flach liegenden Halmen. So siehst du sofort, wo sie **um deine Mauer herumgelaufen** sind oder quer über die Wiese zu einem Haus gingen.

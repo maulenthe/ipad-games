@@ -25,6 +25,14 @@ export function buildingSpriteName(type, path) {
   return paths[type]?.[path] ?? buildings[type];
 }
 
+// 3.0 „liebevoller“: plain houses differ by site (thatch, shingles, tiles); a missing picture falls back to the base house.
+const houseLooks = ['village-house', 'village-house-thatch', 'village-house-shingle'];
+
+/** Look of a plain house on the site with this id (stable for the whole game). */
+export function houseSpriteName(id) {
+  return houseLooks[id % houseLooks.length];
+}
+
 const enemyVariants = { shieldbearer: 'shieldbearer-v3', ogre: 'ogre-v3', bat: 'bat-v3', shaman: 'shaman-v4' };
 
 export function enemySpriteName(type) {
