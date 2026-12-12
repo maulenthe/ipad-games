@@ -6,6 +6,8 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-12) Finale-Zeile nach einem Kauf (Nordlager W20, v0.305.1, Deutsch): Etwa 4–5 s lang steht noch „Niederlage … Mit deinem Gold möglich … Ausbau: Sprengkraft“, obwohl ich den Ausbau schon gekauft habe und das Gold weg ist. Erst dann springt sie auf „hält · −2 ♥“. – Vorschlag: Während die Vorschau neu rechnet, Zeile grau mit „rechnet …“, oder die alte Plan-Zeile sofort ausblenden.
+- [ ] (QA, 2026-12-12) Nordlager nach dem Laden (W20, 1180 × 820): Die Kamera zeigt zur Hälfte leeres Wasser; die Linie im Osten liegt unter der offenen Vorschau. – Vorschlag: nach dem Laden auf HQ und Front zentrieren (wie `clearView` beim Start).
 - [ ] (QA, 2026-12-12) Kettenplan Säure (Salzküste W8, v0.303.0): Nach „Kette bauen ✓“ steht „Kette gebaut: Jetzt den Turm setzen.“, aber der Turm-Geist am gewählten Feld ist weg. Ich muss das Feld noch einmal antippen und ✓ drücken. – Vorschlag: Der Geist bleibt am Feld, „✓ Bauen“ ist sofort da.
 - [ ] (QA, 2026-12-12) Turm-Fenster Säurewerfer (1180 × 820): Titel abgeschnitten „Säurewer…“ / „Acid spr…“ neben „Abriss“ (gleiche Ursache wie „Bolzenwe…“ unten). – Vorschlag: Titel darf zwei Zeilen haben.
 - [ ] (QA, 2026-12-12) Warnkarte unten links abgeschnitten: „⚠ 2 Türme: Munition reicht no…“ (Salzküste W10, Deutsch), „⚠ 5× Crossbow empty – 8 enem…“ (W21, Englisch). – Vorschlag: zwei Zeilen oder kürzer, z. B. „⚠ 2 Türme bald leer“.
