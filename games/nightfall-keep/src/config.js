@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.90.0',
+  version: '0.91.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -410,9 +410,9 @@ export const CONFIG = {
     pointsPerNight: 1,
     pointsPerBoss: 3,
     branches: [
-      { name: 'Wirtschaft', nodes: ['tax', 'trade', 'builders', 'charter'] },
-      { name: 'Militär', nodes: ['armory', 'guard', 'volleys', 'drill'] },
-      { name: 'Magie', nodes: ['blessing', 'spring', 'embers', 'reservoir'] },
+      { id: 'economy', name: 'Wirtschaft', nodes: ['tax', 'trade', 'builders', 'charter'] },
+      { id: 'military', name: 'Militär', nodes: ['armory', 'guard', 'volleys', 'drill'] },
+      { id: 'magic', name: 'Magie', nodes: ['blessing', 'spring', 'embers', 'reservoir'] },
     ],
     nodes: {
       tax: { name: 'Steuern', cost: 1, gold: 12, desc: 'Die Burg bringt am Morgen 12 Gold mehr.' },
@@ -425,7 +425,7 @@ export const CONFIG = {
       volleys: { name: 'Salven', cost: 3, requires: 'guard', damage: 6, desc: 'Burgpfeile verursachen weitere 6 Schaden.' },
       drill: { name: 'Drill', cost: 8, requires: 'volleys', factor: 1.5, desc: 'Alle Truppen verursachen 50 % mehr Schaden.' },
       blessing: { name: 'Burgsegen', cost: 1, startMana: 30, manaCap: 40, regen: 1, manaCost: 30, heal: 80,
-        desc: 'Heilt die Burg automatisch um 80 LP, wenn ihr mindestens 80 LP fehlen. Kostet 30 Mana.' },
+        desc: 'Mana lädt nachts. Der Segen heilt die Burg automatisch um 80 LP, wenn ihr mindestens 80 LP fehlen. Kostet 30 Mana.' },
       spring: { name: 'Manaquelle', cost: 2, requires: 'blessing', regen: 1, desc: 'Gewinne nachts zusätzlich 1 Mana pro Sekunde.' },
       embers: { name: 'Glut', cost: 3, requires: 'spring', cooldownFactor: 0.7, desc: 'Feuerfallen laden zwischen Auslösungen 30 % schneller.' },
       reservoir: { name: 'Manaspeicher', cost: 8, requires: 'embers', extraMana: 40, desc: 'Dein Mana-Limit steigt um 40.' },

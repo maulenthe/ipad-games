@@ -44,3 +44,17 @@ export function councilGoldPerHouse(state) {
 export function trapCooldownFactor(state) {
   return hasDecree(state, 'embers') ? CONFIG.council.nodes.embers.cooldownFactor : 1;
 }
+
+/** Where a decree stands in the tree: 'bought', 'open' (can be decided now), 'poor' (next, too few points) or 'locked'. */
+export function councilStatus(state, id) {
+  if (hasDecree(state, id)) return 'bought';
+  const { requires, cost } = CONFIG.council.nodes[id];
+  if (requires && !hasDecree(state, requires)) return 'locked';
+  return state.council.points >= cost ? 'open' : 'poor';
+}
+
+/** The decree the council shows first: the first one to decide now, else the next one to save for. */
+export function councilFocus(state) {
+  const ids = CONFIG.council.branches.flatMap(b => b.nodes);
+  return ids.find(id => councilStatus(state, id) === 'open') ?? ids.find(id => councilStatus(state, id) === 'poor') ?? ids[0];
+}

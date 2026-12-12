@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.91.0 · 2026-12-12 · Der Kronrat als Baum
+
+- **Der Kronrat ist jetzt ein Baum:** Jeder Zweig hat eine Spalte mit runden Siegeln – Wirtschaft in Gold, Militär in Rot, Magie in Blau. Linien verbinden die Beschlüsse. Was du schon beschlossen hast, ist ganz gefüllt und hat einen Haken.
+- **Auf einen Blick, was jetzt geht:** Wählbare Beschlüsse haben einen vollen Ring, leuchten sanft und zeigen ihren Preis. Gesperrte sind grau mit Schloss. Fehlen dir nur Kronpunkte, ist der Ring gestrichelt.
+- **Eine Karte unten:** Tippe auf ein Siegel. Die Karte zeigt, was der Beschluss tut, die Zahl vorher → nachher und den Knopf „Beschließen“. Der ganze Baum passt ohne Scrollen auf den Bildschirm.
+
 ## v0.90.0 · 2026-12-12 · Wer kommt da?
 
 - **Tippe in der Nacht auf einen Gegner:** Eine Karte unten sagt dir, was er ist, wie viele LP er noch hat und was er gerade tut, z. B. „Oger · 100 / 155 LP · greift an: Palisade“ oder „Plünderer · plündert: Haus“, „geht um deine Mauer herum“, „flieht“.

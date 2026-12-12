@@ -615,9 +615,12 @@ window.__smoke = () => {
     ui.showCouncil(state);
     const cards = document.querySelectorAll('.council-node');
     const count = CONFIG.council.branches.reduce((total, branch) => total + branch.nodes.length, 0);
-    if (cards.length !== count || [...cards].some(card => !card.querySelector('.council-effects dd')?.textContent.includes('→'))) {
-      throw new Error('The council smoke run is missing a before-and-after value');
+    const panel = document.querySelector('.council-panel');
+    if (cards.length !== count || !document.querySelector('.council-node.open.selected')
+      || !document.querySelector('.council-card .council-effects dd')?.textContent.includes('→')) {
+      throw new Error('The council tree does not show a decree to choose with its before-and-after value');
     }
+    if (panel.scrollHeight > panel.clientHeight + 1) throw new Error('The council tree needs scrolling at 1180 × 820');
     return;
   }
   state.gold = Math.max(state.gold, CONFIG.buildings.barracks.cost);

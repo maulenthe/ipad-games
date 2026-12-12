@@ -209,6 +209,9 @@ export const THEME = {
     backdrop: 'rgba(15,22,36,0.35)',
     field: '#ffffff',
   },
+  // Council tree: one colour per branch (medallion) and a dark ink for outlines and text.
+  council: { economy: { color: '#e3a92f', ink: '#7a4f00' }, military: { color: '#d0604a', ink: '#7c2617' },
+    magic: { color: '#5d8fd0', ink: '#21446f' }, locked: '#e6e0d4' },
   report: { keep: '#b88631', houses: '#ce7857', workplaces: '#56814e', council: '#6c588e' },
   font: '-apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Text", system-ui, sans-serif',
   radius: { panel: 18, button: 14 },
@@ -283,5 +286,6 @@ export function applyCssTheme(root = document.documentElement) {
   set('--font', THEME.font);
   set('--r-panel', `${THEME.radius.panel}px`);
   set('--r-button', `${THEME.radius.button}px`);
+  set('--locked', THEME.council.locked);
   for (const [source, color] of Object.entries(THEME.report)) root.style.setProperty('--report-' + source, color);
 }
