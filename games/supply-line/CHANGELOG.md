@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.294.1 – 2026-12-12 · Spielstände noch sicherer (Codex #110)
+- Unter der Haube: Spielstände aller 47 Versionen laden jetzt geprüft – auch mitten in einer Welle mit Gegnern und Lieferungen unterwegs. Nach dem Laden läuft die Partie genau so weiter wie ohne Pause. Im Spiel ändert sich nichts.
+
 ## v0.294.0 – 2026-12-12 · Probe „Wintertag“ auf dem Frostsee
 - **Der Frostsee liegt jetzt im Tageslicht.** Heller Schnee, eine tiefe Wintersonne mit langen, bläulichen Schatten, Kiefern mit weißen Schneekappen, helles Eis mit dunklem Rand. Pfad, Gebäude, Türme und Gegner stehen dunkel auf dem Schnee und sind sofort zu erkennen.
 - **Spur im Schnee:** Deine Wege hinterlassen eine Spur, die mit dem Verkehr wächst – erst Fußspuren, dann eine Furche, zuletzt ein geräumtes Gleisbett mit Schneewällen. So siehst du ohne Text, wo viel fährt.

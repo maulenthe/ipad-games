@@ -68,6 +68,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- Spielstand-Robustheit D2: historische Stände 1–47 mitten in der Welle migrieren und laufen identisch weiter (Codex, #110) – v0.294.1
 - Englisch: Ziel-Meldung nach „Nochmal für den Stern“ übersetzt, ungenutztes `label` raus – v0.293.4
 - QA-Fix Ausgeschöpft: kein Rohstoffgebäude auf leerem Feld, Kettenhinweis hält Herausforderung und Feld-Vorrat ein, sonst Sparwerk/Depot – v0.293.3
 - Code-Umbau Scheibe 6: config.js 1.883 → 1.087 Zeilen (Kapitel I, Gebäude, Animation in eigene Dateien) – v0.293.2
