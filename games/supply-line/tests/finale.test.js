@@ -47,7 +47,8 @@ test('Finale Nordlager W22: waited out the bolts run out in wave 25 (forest dry)
   const v = finaleView(r, true);
   assert.equal(v.level, 'fair');
   assert.match(v.text, /^Finale \(Welle 25\): knapp$/);
-  assert.match(v.tempo, /^Wellen früh rufen: hält · −\d+ ♥ · abwarten: Niederlage$/);
+  assert.match(v.tempo, /^Ohne Bau: Wellen früh rufen hält · −\d+ ♥ · abwarten Niederlage$/);
+  assert.equal(v.sub, null, 'the tempo line replaces „wenn du nichts mehr baust“');
   assert.equal(v.cause, 'Armbrust leer – Feld mit Holz leer ab Welle 24, mehr Werke dort helfen nicht');
   assert.match(v.plan, /^Dein Gold jetzt: Sprengkraft ×2, Zünder ×2, Präzision \(/);
   assert.ok(v.id != null, 'with advice: a tap shows the first tower of the plan');
@@ -89,9 +90,10 @@ test('Finale view (QA-SOFORT 12.12.): lost without a dry field keeps „Niederla
   assert.equal(v.level, 'low');
   assert.match(v.text, /Niederlage$/);
   assert.equal(v.tempo, null);
+  assert.equal(v.sub, 'wenn du nichts mehr baust');
   assert.match(v.cause, /mit voller Munition: hält ohne Verlust/);
   const w = finaleView({ wave: 25, base: { won: true, wave: 25, lives: 4, empty: null }, early: { ...lost }, full: null, plan: null });
   assert.equal(w.level, 'fair');
   assert.match(w.text, /knapp$/);
-  assert.match(w.tempo, /^abwarten: hält · −4 ♥ · Wellen früh rufen: Niederlage$/);
+  assert.match(w.tempo, /^Ohne Bau: abwarten hält · −4 ♥ · Wellen früh rufen Niederlage$/);
 });

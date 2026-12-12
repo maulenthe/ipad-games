@@ -269,9 +269,11 @@ export function finaleView(r, advice = true) {
     text: t('Finale (Welle {n}): {end}', { n: r.wave, end: tight ? t('knapp') : end(b) }),
     sub: t('wenn du nichts mehr baust'), tempo: null, cause: null, plan: null, id: null };
   if (b.won && b.lives === 0) return out;
+  // QA-Spaß 12.12. („4–5 Zeilen kleine Schrift“): the tempo line takes the place of „wenn du nichts mehr baust“.
   if (tight) {
-    out.tempo = e.won ? t('Wellen früh rufen: {early} · abwarten: {wait}', { early: end(e), wait: end(b) })
-      : t('abwarten: {wait} · Wellen früh rufen: {early}', { early: end(e), wait: end(b) });
+    out.tempo = e.won ? t('Ohne Bau: Wellen früh rufen {early} · abwarten {wait}', { early: end(e), wait: end(b) })
+      : t('Ohne Bau: abwarten {wait} · Wellen früh rufen {early}', { early: end(e), wait: end(b) });
+    out.sub = null;
   }
   // Ammo is the cause when full ammo turns the march (won, or fewer ♥ lost); else the towers are too weak.
   // QA-SOFORT 12.12.: a field of the missing good ran dry in the march – more works there change nothing.

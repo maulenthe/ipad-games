@@ -432,7 +432,7 @@ export function keepBar(supply) {
  * plan (id) it is a button: a tap shows that tower (onAlertTap, like the gold plan chip).
  */
 export function finaleChip(f, handlers) {
-  const parts = [el('b', {}, f.text), ...(f.id != null ? [el('span', { class: 'sgo' }, t('Turm ›'))] : []), el('small', {}, f.sub),
+  const parts = [el('b', {}, f.text), ...(f.id != null ? [el('span', { class: 'sgo' }, t('Turm ›'))] : []), ...(f.sub ? [el('small', {}, f.sub)] : []),
     ...(f.tempo ? [el('small', { class: 'act' }, f.tempo)] : []), ...(f.cause ? [el('small', { class: 'need' }, f.cause)] : []), ...(f.plan ? [el('small', { class: 'act gold' }, f.plan)] : [])];
   const cls = `chip supply finale ${f.level}`;
   return f.id != null
