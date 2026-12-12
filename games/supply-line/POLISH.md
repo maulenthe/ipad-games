@@ -6,6 +6,7 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-13) Ecke der Spielfläche unter dem HUD (Bergpass W6 Zoom 1,3, x 200–237, y 20–55; Ausgeschöpft W12 Zoom 0,6, x 870–885, y 175; v0.310.0): Der Eck-Winkel der Platte steht halb unter der Kopfleiste und liest sich wie ein verirrtes Zeichen. – Vorschlag: Eck-Winkel nicht zeichnen, wenn er unter der Kopfleiste liegt, oder nur als Linie der Plattenkante.
 - [ ] (QA, 2026-12-12) Endfenster Polarnacht W18 (v0.307.0, Englisch): Die Vorschau derselben Welle sagt „✗ Grenades missing · −9 ♥“, das Endfenster „Breach: network too slow“. Zwei Namen für eine Ursache. – Vorschlag: Endfenster nennt dieselbe Ursache wie die Vorschau, der Grund folgt im Satz darunter.
 - [ ] (QA, 2026-12-12) Kauf „Präzision I“ (Polarnacht W14, v0.307.0): Über dem Turm steigt „Bolzen 1 % seltener leer“ auf. Der Schaden-Gewinn (+69 %) steht nirgends. – Vorschlag: Nach einem Ausbau zuerst den Gewinn des Ausbaus zeigen („Schaden 7 → 9,5“).
 - [ ] (QA, 2026-12-12) Karte „Präzision II“ (Polarnacht W14, v0.307.0): Unterzeile „Pierce“ und Wertzeile „Pierce 0 → 4“ – zweimal dasselbe Wort (Deutsch ebenso). – Vorschlag: Unterzeile weglassen, wenn sie gleich der Wertzeile ist.
