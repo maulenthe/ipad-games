@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.295.1',
+  version: '0.296.0',
 };
 
 export const CONFIG = {
@@ -1031,8 +1031,15 @@ export const CONFIG = {
   // crossbow-only defence – the acid lesson falls), Nordlager (Umschlag drains the forests, the finale tips 20 → 0 ♥),
   // Polarnacht (probe „Meisterstufe im Finale“ runs there; bridge bot 9 → 7 ♥).
   depotBranches: ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel', 'bergpass', 'ausgeschoepft', 'vorposten', 'eisgang', 'gletscher', 'frostsee', 'hafenfestung'],
-  // Probe „HQ mit Weiche“ (Paket E Scheibe 2, 09.12.): maps where the HQ upgrade is a choice (buildings.hq.branches).
-  hqBranches: ['rostfluss'],
+  // HQ mit Weiche (Paket E Scheibe 2; Probe Rostfluss 09.12., bleibt, CEO 12.12.): maps where the HQ upgrade is a choice
+  // (buildings.hq.branches). Rollout 12.12. (tests/hq-rollout-try.mjs, tests/hq-weiche-preload.mjs): every map whose
+  // lessons hold with both ways. Without the ways: Kohlental and Messingküste (the first maps stay simple; Messingküste
+  // also carries the endless HQ IV/V test), Bergpass (the slope bot wins), Ausgeschöpft (the wandering bot falls W21),
+  // Vorposten (saboteurs no longer cost lives), Hafenfestung (with the Zeughaus a blind bot holds the storm as well as
+  // a reading one), Frostsee (the flak lesson shrinks below 8 ♥), Polarnacht (probe „Meisterstufe im Finale“),
+  // Salzküste (HQ II without research: crossbows alone 8 → 12 ♥), Eisgang (bridge bot with the flak kit and the
+  // Leitstelle falls W23 – the steep late waves punish the spare gold in the HQ).
+  hqBranches: ['kupferschlucht', 'rostfluss', 'eisenkessel', 'gletscher', 'nordlager'],
   // Probe „Werk mit Weiche“ (Paket E Scheibe 3, SL 1.1 Punkt 4, 09.12.): maps where a processing factory (a recipe with
   // inputs) can be upgraded, one way for good. Tempo = faster (more output, needs more raw goods); Sparwerk = every
   // `free`-th cycle takes no input (same pace, less raw goods per piece). Which pays depends on the bottleneck: a

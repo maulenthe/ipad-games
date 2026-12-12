@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.296.0 – 2026-12-12 · HQ mit Weiche auf 5 Karten
+- **Das HQ hat jetzt auf 5 Karten einen Ausbaupfad mit Wahl:** Kupferschlucht, Rostfluss, Eisenkessel, Gletscher und Nordlager. Beim ersten HQ-Ausbau wählst du **⇄ Leitstelle** (größeres, schnelleres Netz, jedes Depot reicht weiter) oder **✦ Zeughaus** (das Netz bleibt klein, alle Türme außer der Armbrust treffen härter). Je Weg 3 Stufen: 80, 140 und 320 Gold.
+- **Mehr Ausbau auf diesen Karten:** Dort endete das HQ bisher auf Stufe II. Jetzt gibt es 3 Stufen nach der Wahl. Die erste braucht keine Forschung, die zwei weiteren brauchen „Depot II“. Die letzte Stufe (320 Gold) lohnt sich für Gold, das spät übrig bleibt.
+- Gemessen (Bots, Normal, alt → Leitstelle / Zeughaus): Gletscher über das Eis 11 → 13 / 13 ♥, Kupferschlucht 18 / 18 ♥, Eisenkessel 16 / 16 ♥, Nordlager 20 / 20 ♥. Die Lektionen der Karten bleiben: Nur Armbrüste (Kupferschlucht), nur der Norden (Eisenkessel) und die lange Kette (Nordlager) verlieren weiter, auch mit dem Zeughaus.
+- Die anderen Karten bleiben ohne HQ-Wahl, weil dort sonst eine Lektion kippt (Gründe im BACKLOG). Kohlental und Messingküste bleiben als Einstieg einfach.
+- Läuft bei dir schon eine Partie auf einer dieser Karten und ist dein HQ schon ausgebaut, bleibt es bei den alten Stufen. Ein neues Spiel bietet die Wahl.
+
 ## v0.295.1 – 2026-12-12 · Tutorial: richtige Meldung außerhalb des Netzes
 - Tippst du im Tutorial auf ein Feld außerhalb des Netzes, heißt es jetzt „Wähle ein Feld im hellen Bereich“. Vorher stand dort „Baue zuerst ein Depot“, obwohl die Bauleiste in diesem Schritt kein Depot anbietet. Im Depot-Schritt bleibt der Depot-Hinweis.
 

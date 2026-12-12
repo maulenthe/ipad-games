@@ -1,4 +1,4 @@
-// Probe „HQ mit Weiche“ (Paket E Scheibe 2, SL 1.1 Punkt 4, 09.12.): on the maps in CONFIG.hqBranches the first HQ
+// HQ mit Weiche (Paket E Scheibe 2, SL 1.1 Punkt 4; probe 09.12., rollout 12.12.): on the maps in CONFIG.hqBranches the first HQ
 // upgrade is a choice, three tiers each. Leitstelle = wider and faster network. Zeughaus = the network stays small,
 // every heavy tower (all but the crossbow) deals more damage. Other maps and the Vorposten keep the plain stages.
 import { test } from 'node:test';
@@ -14,6 +14,7 @@ import { depotView } from '../src/depotview.js';
 import { EN } from '../src/lang/en.js';
 import { playBot } from './helpers.js';
 import { BRIDGE_R, WEST_R } from './bots-rost.js';
+import { ROWS } from './lesson-margins.mjs';
 
 const H = CONFIG.buildings.hq;
 const [LS, ZH] = H.branches;
@@ -33,8 +34,9 @@ function match(mapId = 'rostfluss') {
   return { s, hq, bow: mapId === 'rostfluss' ? build('crossbow', 12, 10) : null, mortar: mapId === 'rostfluss' ? build('mortar', 16, 10) : null };
 }
 
-test('the probe runs on Rostfluss only; the ways trade the network against heavy damage at the same price', () => {
-  assert.deepEqual(CONFIG.hqBranches, ['rostfluss']);
+test('the ways stand on 5 maps from map 3 on; they trade the network against heavy damage at the same price', () => {
+  assert.deepEqual(CONFIG.hqBranches, ['kupferschlucht', 'rostfluss', 'eisenkessel', 'gletscher', 'nordlager']);
+  for (const id of CONFIG.hqBranches) assert.ok(CONFIG.maps[id]?.campaign, `${id} is a campaign map`);
   assert.equal(LS.tiers.length, 3);
   assert.equal(ZH.tiers.length, 3);
   for (let i = 0; i < 3; i++) {
@@ -68,9 +70,9 @@ test('the first HQ upgrade picks the way, tiers III and IV follow it; the Vorpos
   assert.equal(checkDepotUpgrade(s, hq).rule, 'max');
   s.endless = true; // endless HQ IV/V do not stack on a way
   assert.equal(nextDepotStage(hq, s), null);
-  // Vorposten (Nordlager) and an HQ on another map: plain stages, no way
+  // Vorposten (Nordlager) and an HQ on another map: plain stages, no way; the main HQ of Nordlager picks a way
   const nord = createState(1, 'nordlager', 'normal', 'campaign');
-  for (const b of nord.buildings.filter((x) => x.type === 'hq')) assert.equal(depotBranching(nord, b), false);
+  for (const b of nord.buildings.filter((x) => x.type === 'hq')) assert.equal(depotBranching(nord, b), !b.outpost);
   const { s: k, hq: kh } = match('kohlental');
   assert.equal(depotBranching(k, kh), false);
   assert.ok(applyAction(k, { type: 'upgradeDepot', id: kh.id }).ok);
@@ -261,4 +263,34 @@ test('bots: each way has its moment – Leitstelle early carries 4 depots and th
   };
   const [l, z] = [lives(0), lives(1)];
   assert.ok(z >= l + 8, `finished network: Zeughaus ${z} ♥, Leitstelle ${l} ♥`);
+});
+
+test('rollout 12.12.: an HQ an old save already raised on the plain stages keeps them; a fresh HQ picks a way', () => {
+  const { s, hq } = match('eisenkessel');
+  assert.ok(depotBranching(s, hq), 'a fresh HQ on Eisenkessel picks a way');
+  hq.level = 2; // a save from before the rollout: HQ II without a way
+  assert.equal(depotBranching(s, hq), false);
+  assert.deepEqual(nextDepotStage(hq, s), { level: 3, ...H.upgrades[1] });
+  assert.equal(checkDepotUpgrade(s, hq, 1).rule, 'max', 'no „Depot III“ on Eisenkessel: the old HQ stays at stage II');
+  assert.equal(applyAction(s, { type: 'upgradeDepot', id: hq.id, branch: 1 }).ok, false);
+  assert.equal(hq.branch, undefined);
+  assert.deepEqual(depotStats(hq), H.upgrades[0]);
+});
+
+test('rollout 12.12.: with the HQ on the Zeughaus the lesson bots still lose, the main bots still win', () => {
+  const zh = (s, b) => (b?.type === 'hq' ? 1 : 0);
+  for (const [mapId, label, orders, opts] of ROWS) {
+    if (!CONFIG.hqBranches.includes(mapId) || mapId === 'rostfluss') continue; // Rostfluss: own test above
+    const main = ROWS.find((r) => r[0] === mapId)[1] === label; // the first row of a map is its main bot
+    const s = playBot(orders, { ...opts, way: zh });
+    if (main) assert.equal(s.phase, 'won', `${mapId} ${label}: main bot wins with the Zeughaus`);
+    else {
+      const old = CONFIG.hqBranches;
+      CONFIG.hqBranches = [];
+      let plain;
+      try { plain = playBot(orders, opts); } finally { CONFIG.hqBranches = old; }
+      if (plain.phase === 'lost') assert.equal(s.phase, 'lost', `${mapId} ${label}: the lesson still loses with the Zeughaus`);
+      else assert.ok(s.lives <= plain.lives + 4, `${mapId} ${label}: ${s.lives} ♥ with the Zeughaus, ${plain.lives} ♥ without ways`);
+    }
+  }
 });

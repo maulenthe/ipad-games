@@ -242,6 +242,8 @@ export function ammoUse(state, base) {
  */
 export function depotBranching(state, b) {
   if (b.branch != null) return true;
+  // HQ rollout 12.12.: an HQ a running match already raised on the plain stages keeps them (saves from before the rollout)
+  if (b.type === 'hq' && (b.level ?? 1) > 1) return false;
   const maps = b.type === 'depot' ? CONFIG.depotBranches : b.type === 'hq' && !b.outpost ? CONFIG.hqBranches : null;
   return maps === 'all' || (Array.isArray(maps) && maps.includes(state?.mapId));
 }
