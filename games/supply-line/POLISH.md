@@ -6,6 +6,7 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (Art, 2026-12-12) Kohlental bei Tag W9 (v0.293.16, 1180 × 820): Die Boden-Flecken stehen noch als große, weiche Ovale (bis ≈ 1 Feld) über der leeren Wiese oben und lesen sich wie Tarnmuster – Q2 verlangt 0,3–0,6 Felder und ±2 % Helligkeit (`THEME.biomes.day.patch`).
 - [ ] (QA, 2026-12-10) Präzision-Karte (Polarnacht W14, v0.293.11): Der Kopf zeigt nur „Schaden 7 → 9,5“, die Boss-Zeile sagt „1,3× so lange im Feuer“. Der Grund (Reichweite +0,8) steht nicht auf der Karte. Vorschlag: zweite Wertzeile „Reichweite +0,8“.
 - [ ] (QA, 2026-12-10) Ausbau-Karten Polarnacht W14 (1180 × 820): Die Boss-Zeile hat 4–5 Zeilen kleine grüne Schrift und ist länger als der Rest der Karte. Vorschlag: nur „Boss: 545 → 991 /min“, „je Treffer“ und „im Feuer“ unter „Details“.
 - [ ] (QA, 2026-12-10) Eisgang W12 (v0.293.11): Das rote Schild „Kein Weg zum HQ – Depots bis zur Brücke · kostet ★“ und die Karte „⚠ 2 Gebäude am anderen Ufer · Brücken-Weg kostet ★“ stehen übereinander und sagen dasselbe. Vorschlag: nur die Karte.
