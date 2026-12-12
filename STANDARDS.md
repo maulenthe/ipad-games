@@ -113,6 +113,14 @@ Nicht für: Story-, Flavor- und Stimmungstexte (dort darf die Sprache lebendig s
 7. **Warnungen zuerst.** Sicherheits- oder Datenverlust-Hinweise stehen vor der Handlung, nicht danach.
 8. **Listen für Abläufe.** Schritte nummerieren, ein Schritt pro Zeile.
 9. **Im Spiel:** Tutorial-Texte ≤ 2 Sätze, ≤ 20 Wörter je Satz, Du-Form, aktive Verben. Buttons = Verb oder Verb + Objekt („Welle starten“).
+10. **Keine KI-Spuren** (nach dem Skill „humanizer“ von blader, MIT; gilt auch für Berichte an Mauritz und Story-Texte). Jeder Satz bringt dem Leser etwas Neues. Prüfe vor dem Absenden und streiche:
+    - Inszenierung statt Aussage: „nicht X, sondern Y“ ohne echten Gegensatz, Schluss-Satz, der den Punkt wiederholt, Anlauf vor dem Punkt („Die eine Sache:“, „Das Entscheidende:“).
+    - Rhythmus nach Regel: Dreier-Aufzählungen ohne Grund, Gedankenstrich als Bindewort in jedem Satz, gleiche Satzanfänge.
+    - Aufblähen: „entscheidend“, „wegweisend“, „nahtlos“, „robust“, „spürbar“ ohne Zahl; Werbesprache.
+    - Fett als Schmuck: Fett nur für das eine Wort, das der Leser nicht übersehen darf.
+    - Chat-Reste: „Gerne!“, „Hier ist …“, „Ich hoffe, das hilft“, Hinweise auf das eigene Dokument („Dieser Bericht zeigt …“).
+    - Bekanntes neu erklären: Mauritz kennt das Studio; die Entscheidung steht zuerst.
+    Deutsche Anführungszeichen „…“ bleiben.
 
 **Glossar:** Jedes Spiel führt `GLOSSAR.md` mit den festen Begriffen (z. B. Depot, Netz, Durchsatz, Welle, Bauphase).
 Neue Begriffe ergänzt der Agent dort, bevor er sie verwendet.
