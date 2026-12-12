@@ -164,7 +164,9 @@ export const BUILDINGS = {
     name: 'Flammenwerfer', short: 'Flamme', size: 1, cost: 75, category: 'tuerme', tech: 'chainC',
     // Cone of fire: hits every ground enemy in the cone and sets it on fire (damage over time).
     tower: {
-      range: 2.3, interval: 0.3, damage: 2, cone: 1.05, burnDps: 8, burnTime: 2,
+      // burnDps 8 → 12 (SL-Lead 12.12., Mauritz 07.12.: „nie Flammenwerfer“; tests/flamer-try.mjs): Vorposten kept
+      // apart with flamers 7 → 14 ♥ (linked 16 ♥), flamer 35 → 41 damage per gold (crossbow 53).
+      range: 2.3, interval: 0.3, damage: 2, cone: 1.05, burnDps: 12, burnTime: 2,
       ammo: 'fireoil', ammoPerShot: 0.25, ground: true,
     },
     inCap: { fireoil: 12 },

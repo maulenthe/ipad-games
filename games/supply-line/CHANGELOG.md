@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.309.0 – 2026-12-12 · Der Flammenwerfer brennt heißer
+- **Brand +50 %:** Ein Gegner im Feuer verliert jetzt 12 statt 8 Leben pro Sekunde. Der Flammenwerfer lohnt sich damit gegen Gruppen und Panzer: Er trifft alle Gegner im Kegel und setzt jeden in Brand.
+- **Vorposten: Beide Wege tragen jetzt.** Hältst du die zwei Netze getrennt und baust Flammenwerfer mit dem Öl am HQ, endest du mit 14 Leben (vorher 7). Das verbundene Netz mit Granaten endet mit 16 Leben. Vorher war „getrennt“ nur die schwächere Wahl.
+- Die übrigen Karten ändern sich nicht: Ihre Standard-Pläne bauen keine Flammenwerfer.
+
 ## v0.308.0 – 2026-12-12 · Polarnacht und Nordlager: Jetzt oder für den Boss
 - **Zwei Zahlen, zwei Namen:** Über den Ausbau-Karten steht jetzt eine kleine Tabelle. Zeile 1 „Wirkung jetzt“ zeigt dieselbe Zahl wie die Karte darunter (z. B. „+65 %“). Zeile 2 zeigt die Wirkung gegen den Boss und nennt seine Welle: „Dampfkoloss (W25) +46 %“. Vorher sah man zwei Prozentzahlen für dieselbe Wahl und wusste nicht, welche gilt.
 - **Die echte Wahl wird sichtbar:** In jeder Zeile ist die bessere Zahl grün. Beim Dampfmörser führt „Sprengkraft“ jetzt (+65 % gegen +40 %), „Taktik“ führt gegen den Boss (+66 % gegen +46 %). Du entscheidest: jetzt stärker oder bereit für Welle 25.

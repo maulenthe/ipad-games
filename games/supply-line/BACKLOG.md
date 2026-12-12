@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.309.0 (SL-Lead, 12.12.) – Flammenwerfer lohnender (SL 1.1 Punkt 3, Mauritz „nie Flammenwerfer“):** `burnDps` 8 → 12 in `config/buildings.js`. Vorposten getrennt mit Flammen 7 → 14 ♥ (verbunden 16 ♥), Schaden je Gold 35 → 41 (Armbrust 53). Messung `tests/flamer-try.mjs [key=value]`, Tabelle in `BALANCE.md`. Kein Hauptbot baut Flammenwerfer, sonst keine Karte betroffen. HUD (Kurs 1) mit `tests/shot-hud.mjs` gegen `Main.dc.html` verglichen: Kopfleiste, Panel, Baubar wie im Entwurf. Keine neue Probe (3 warten). Nächstes: Spaß-Tor 13.12. abwarten, dann Y oder Y4.
 > **Stand v0.308.0 (SL-Lead, 12.12.) – QA-Spaß „Vergleichszeile gegen den Boss“ (6/10):** `.bosscmp` ist jetzt eine Tabelle (Pfadnamen · „Wirkung jetzt“ = `delta.power` wie `deltaList` · „{Boss} (W{n})“ = Schaden je Durchgang). `bossHit` liefert `wave` (nächste Welle mit dem Boss, sonst null). Messung: Armbrust führt in beiden Zeilen auf Präzision (keine echte Wahl), Mörser und Tesla führen je Zeile auf verschiedenen Pfaden. Bild `tests/shot-boss-hit.mjs <png> de mortar`. Idee „Armbrust: Kadenz mit Boss-Moment“ unter „Ideen“. Nächstes wie unten.
 > **Stand v0.307.0 (SL-Lead, 12.12.) – QA-Idee „Boss-Vergleich“ (Polarnacht, Nordlager):** `bossCompare(paths)` in `infomodel.js` vergleicht beide offenen Pfade über `passTo/passFrom` (Schaden je Durchgang), Zeile `.bosscmp` über den Karten in `infopanel.js` (Raster wie `.paths`), Karten-Zeilen fallen dann weg; Minen oder ein Pfad → alte Zeile. Kurs 1 (HUD) erneut geprüft (`tests/shot-hud.mjs`): Kopfleiste, Panel, Baubar wie im Entwurf. Keine neue Probe (3 warten). Nächstes: Spaß-Tor-Ergebnisse 13.12. abwarten, dann Y oder Y4 (Art), sonst `main.js`-Scheibe.
 > **Stand v0.306.2 (SL-Lead, 12.12.) – Code-Atlas Scheibe 21:** Aufsetzen und Abriss aus `render.js` in `src/settleview.js` (`createSettle(ctx)`: `reset`, `begin` → Bildnummer, `see` → Alter, `restAim`, `sweep`, `prune`, `drawSinking`, `drawSettling`). `render.js` 2030 → 1915 Zeilen. Prüfung `tests/shot-build.mjs` (9/15 Bilder, Abriss ok). HUD (Kurs 1) heute erneut mit `tests/shot-hud.mjs` gegen den Entwurf geprüft: entspricht ihm. Nächste Scheibe: `main.js` (2229).
@@ -70,6 +71,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- Flammenwerfer brennt heißer (Brand 8 → 12): Vorposten „getrennt“ 7 → 14 ♥ – v0.309.0
 - Sperrfeuer auf Nordlager: ohne Flak verliert man, die Flak am Eingang trägt nicht mehr – v0.297.0
 - HQ mit Weiche ausgerollt: 5 von 15 Karten (Kupferschlucht, Rostfluss, Eisenkessel, Gletscher, Nordlager), 3 Stufen nach der Wahl statt Ende bei HQ II – v0.296.0
 - Spielstand-Robustheit D2: historische Stände 1–47 mitten in der Welle migrieren und laufen identisch weiter (Codex, #110) – v0.294.1

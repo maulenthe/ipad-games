@@ -2,6 +2,16 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-12 – v0.309.0, Flammenwerfer: Brand 8 → 12 (SL-Lead)
+Mauritz 07.12.: „nie Flammenwerfer, Brandöl nie gebaut“. Messung `tests/flamer-try.mjs [key=value]`, Vorposten `SPLIT_F` (getrennt, Flammenwerfer am HQ), Kampagne Normal, `spend: 'mixed'`.
+
+| `burnDps` | 8 (alt) | 10 | **12** | 14 |
+|---|---|---|---|---|
+| `SPLIT_F` | 7 ♥ | 11 ♥ | **14 ♥** | 16 ♥ |
+| Flammenwerfer, Schaden je Gold | 35 | 37 | **41** | 43 |
+
+Gegenwerte: Armbrust 53 Schaden je Gold, `LINK_V` (verbunden, keine Flammenwerfer) 16 ♥. Billiger (75 → 55 Gold): 8 ♥; Reichweite 2,3 → 2,7: 9 ♥. Befund: Der Brand ist der Hebel. Bei 12 sind „getrennt“ und „verbunden“ fast gleich gut (14 gegen 16 ♥). Kein Hauptbot der Kampagne baut Flammenwerfer, darum ändert sich sonst keine Karte.
+
 ## 2026-12-10 – v0.293.14, Werk mit Weiche, Depot-Weiche, Sperrfeuer, früh rufen (Balance-Agent)
 
 Kampagne Normal, Seed 1 (Seeds 2–3 geprüft: gleich). Hauptbot je Karte = erste Zeile in `tests/lesson-margins.mjs`, Frostsee mit `grow` (die Zeile dort fehlt: `FLAK_F` ohne `grow` verliert W24).
