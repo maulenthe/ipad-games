@@ -89,7 +89,7 @@ test('the tree shows before → after in this match', () => {
   assert.deepEqual(hard.map((r) => r.label), ['Schaden Armbrust', 'Bolzen je Schuss']);
   assert.equal(techDelta(s, 'farSight')[0].label, 'Reichweite Armbrust');
   assert.equal(techDelta(s, 'labWing')[0].after, '1,5');
-  assert.deepEqual(techDelta(s, 'doubleShift'), [], 'old nodes keep their text only');
+  assert.equal(techDelta(s, 'doubleShift')[0].label, 'Takt Werkstatt', 'QA 12.12.: Doppelschicht shows its cycle (and on finite fields the field that runs dry first)');
 });
 
 test('balance: one lab reaches the switches of the longer match (22 waves); the main bot still wins', async () => {

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.300.2 – 2026-12-12 · Nordlager: Stufe 3 entscheidet das Finale wirklich · Boss-Zeile ohne grüne Minus-Zahl
+- **Nordlager:** Die Karte „Meisterstufe“ sagt: „Ohne Stufe 3 fällt die Linie in Welle 25.“ Das stimmte nicht – mit erforschter Meisterstufe, aber ohne Kauf hielt die Linie mit viel Gold. Jetzt sind die späten Wellen stärker (Lebenspunkte ab Welle 15 bis ×1,7 statt ×1,3). Mit Stufe 3 auf der harten Linie hältst du ohne Verlust, ohne Stufe 3 fällt die Linie in Welle 25. Die Karte rät jetzt auch: „Wähle die Linie, die hart trifft (Scharfschütze, Großkaliber).“
+- **Keine Doppelschicht mehr im Nordlager:** Sie leert den Wald am Vorposten früher. Mit ihr ging das Finale verloren, auch mit Stufe 3 – eine Falle ohne Wahl.
+- **Doppelschicht zeigt ihren Preis** (Karten mit endlichen Feldern): Im Forschungsbaum steht jetzt vor dem Tipp „Takt Werkstatt 2 → 1,6 s“ und „Holz-Feld leer in ~9 → ~7 Wellen“.
+- **Boss-Zeile auf der Ausbau-Karte:** Bringt ein Ausbau mehr Reichweite oder bremst er den Boss, zeigt die Zeile jetzt den **Schaden je Durchgang** („≈ 631 → 1.049 Schaden je Durchgang (je Treffer 14 → 30) · 1,9× so lange im Feuer“). Bisher stand dort eine sinkende Zahl je Minute in Grün. Grün heißt jetzt immer: die Zahl steigt.
+
 ## v0.300.1 – 2026-12-12 · Ein Name für jede Sache: Trudeln
 - **Die Kartenregel der Flieger heißt jetzt „Trudeln“** (Eisgang, Gletscher, Nordlager): Flieger weichen jedem zweiten Bolzen aus, nach einem Flak-Treffer trudeln sie 3 s. Bisher hieß die Regel „Sperrfeuer“ – so heißt aber auch die Stufe 3 des Mörsers. Im Nordlager gibt es beides. Lernkarte („Kette F und Trudeln“) und Turmfenster der Flak sagen jetzt „Trudeln“. Englisch: “Tumbling”.
 

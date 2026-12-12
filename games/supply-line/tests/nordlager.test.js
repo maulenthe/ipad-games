@@ -79,7 +79,9 @@ test('bots: passive and „stay at home“ lose; moving the camp wins (30–46 m
   assert.equal(home.phase, 'lost', `home: wave ${home.wave}`);
   const n = CONFIG.maps[ID].campaign.challenge.n;
   const depots = (s) => s.buildings.filter((b) => b.type === 'depot').length;
-  const east = playBot(EAST_N, opts);
+  // QA 12.12. (lateHp 1.5): the main bot brings the lane to tier 3 (hard line), as the card after W10 says
+  const main = { ...opts, tierCap: 2, each: masterTier(0) };
+  const east = playBot(EAST_N, main);
   assert.equal(east.phase, 'won', `east: wave ${east.wave}`);
   assert.ok(east.lives >= 10, `${east.lives} lives`);
   assert.ok(east.time >= 30 * 60 && east.time <= 46 * 60, `${(east.time / 60).toFixed(1)} min`);
@@ -88,7 +90,7 @@ test('bots: passive and „stay at home“ lose; moving the camp wins (30–46 m
   assert.equal(link.phase, 'lost', `chain: wave ${link.wave}`);
   assert.ok(link.stats.cuts >= 2, `${link.stats.cuts ?? 0} cuts`);
   assert.ok(depots(link) > n, 'the long chain costs the third star');
-  const easy = playBot(EAST_N, { ...opts, difficulty: 'easy' });
+  const easy = playBot(EAST_N, { ...main, difficulty: 'easy' });
   assert.equal(easy.phase, 'won');
   t.diagnostic(`Umzug ${east.lives} ♥ ${(east.time / 60).toFixed(1)} Min. · Kette W${link.wave}, ${link.stats.cuts} Schnitte · Daheim W${home.wave} · Leicht ${easy.lives} ♥`);
 });
@@ -101,7 +103,7 @@ test('Luftweg: flyers pass the Vorposten on column 25 and skip the HQ loop; the 
   assert.deepEqual(pts.slice(0, 5), path.slice(0, 5), 'the same way as the ground down to the end of column 25');
   assert.deepEqual(pts.at(-1), path.at(-1), 'it ends at the west gate');
   assert.ok(map.air.len < map.routes[0].len * 0.8, `short cut: ${map.air.len.toFixed(0)} vs ${map.routes[0].len.toFixed(0)} tiles`);
-  const opts = { mapId: ID, rules: 'campaign', spend: true, retire: true };
+  const opts = { mapId: ID, rules: 'campaign', spend: true, retire: true, tierCap: 2, each: masterTier(0) }; // main bot (lateHp 1.5)
   const lane = playBot(EAST_N, opts);
   assert.equal(lane.phase, 'won');
   assert.ok((lane.stats.killsBy.flak ?? 0) >= 5, `flak kills ${lane.stats.killsBy.flak}`);
@@ -121,7 +123,8 @@ test('Luftweg: flyers pass the Vorposten on column 25 and skip the HQ loop; the 
 test('Meisterstufe: tier 3 is the gold sink – with it the lane holds, without it the line falls with idle gold', (t) => {
   const c = CONFIG.maps[ID].campaign;
   assert.ok(c.tech.includes('masterwork'));
-  assert.equal(c.lateHp, 1.3);
+  assert.equal(c.lateHp, 1.7);
+  assert.ok(!c.tech.includes('doubleShift'), 'QA 12.12.: no Doppelschicht trap before the finale');
   const card = c.learn.find((x) => x.id === 'master');
   assert.equal(card.when.after, 10, 'the card comes before the ramp');
   assert.ok(c.hpRamp[0] > card.when.after, `ramp from W${c.hpRamp[0]}`);
@@ -130,10 +133,16 @@ test('Meisterstufe: tier 3 is the gold sink – with it the lane holds, without 
   assert.equal(hard.phase, 'won', `tier 3: W${hard.wave}`);
   assert.ok(hard.lives >= 10, `tier 3: ${hard.lives} ♥`);
   assert.ok(hard.gold < 800, `tier 3 spends the gold (${Math.round(hard.gold)} left)`);
-  const idle = playBot(EAST_N.filter((o) => o[1] !== 'masterwork'), base);
+  // QA SOFORT 12.12.: „no tier 3“ is the same bot with the same research – it only never buys tier 3. (Before, the row
+  // left out the research, so Doppelschicht came earlier and lost W25 – not the missing tier 3.)
+  const idle = playBot(EAST_N, base);
+  assert.ok(idle.tech.masterwork, 'the research is done');
   assert.equal(idle.phase, 'lost', `no tier 3: ${idle.lives} ♥`);
   assert.ok(idle.wave >= 24 && idle.gold >= 800, `no tier 3 falls late (W${idle.wave}) with idle gold (${Math.round(idle.gold)})`);
+  const wide = playBot(EAST_N, { ...base, each: masterTier(1) }); // the card: „die Linie, die hart trifft“
+  assert.ok(wide.phase === 'lost' || wide.lives < hard.lives, `wide line: ${wide.phase} ${wide.lives} ♥`);
   const iron = playBot(EAST_N, { ...base, each: masterTier(0), difficulty: 'iron' });
   assert.equal(iron.phase, 'won', 'Eisern');
-  t.diagnostic(`Meisterstufe: ${hard.lives} ♥, ${Math.round(hard.gold)} Gold übrig · ohne Stufe 3 W${idle.wave}, ${Math.round(idle.gold)} Gold still · Eisern ${iron.lives} ♥`);
+  t.diagnostic(`Meisterstufe: ${hard.lives} ♥, ${Math.round(hard.gold)} Gold übrig · ohne Stufe 3 W${idle.wave}, ${Math.round(idle.gold)} Gold still · breit ${wide.phase} W${wide.wave} · Eisern ${iron.lives} ♥`);
 });
+

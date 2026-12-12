@@ -3,7 +3,7 @@
 // Usage: node tests/lesson-margins.mjs [seeds=1,2,3] [map,map…]
 // Overrides for experiments via env: BOND_PER=0.04 RANKS=20,50,100 VET_DMG=0.1
 import { CONFIG } from '../src/config.js';
-import { playBot, SOLID, LAB_K } from './helpers.js';
+import { playBot, SOLID, LAB_K, masterTier } from './helpers.js';
 import { OPEN_M, CHAIN_B_M } from './bots-messing.js';
 import { CROSSBOWS_K, TESLA_K } from './bots-kupfer.js';
 import { WEST_R, BRIDGE_R } from './bots-rost.js';
@@ -32,6 +32,7 @@ const bare = (orders) => {
   return orders.filter((o) => !noAir.has(o[0]) && !(o[0] === 'upgrade' && gone.has(`${o[1]},${o[2]}`)));
 };
 const c = (mapId, extra = {}) => ({ mapId, rules: 'campaign', spend: true, ...extra });
+const NORD_T3 = { retire: true, tierCap: 2, each: masterTier(0) };
 // [map, label, orders, opts] – the first row of a map is its main bot, the others are the lesson alternatives.
 export const ROWS = [
   ['kohlental', 'lab', LAB_K, c('kohlental')], ['kohlental', 'solid', SOLID, c('kohlental')],
@@ -48,7 +49,8 @@ export const ROWS = [
   ['eisgang', 'bridge', BRIDGE_E, c('eisgang')], ['eisgang', 'noflak', bare(BRIDGE_E), c('eisgang')], ['eisgang', 'ice', ICE_E, c('eisgang')], ['eisgang', 'corner', CORNER_E, c('eisgang')],
   ['gletscher', 'ice', ICE_G, c('gletscher')], ['gletscher', 'valley', VALLEY_G, c('gletscher')],
   ['ausgeschoepft', 'main', MAIN_A, c('ausgeschoepft', { retire: true, cap: { sawmill: 4 }, spend: 'surplus', each: worksFrom(12) })], ['ausgeschoepft', 'noway', MAIN_A, c('ausgeschoepft', { retire: true, cap: { sawmill: 4 }, spend: 'surplus' })],
-  ['nordlager', 'east', EAST_N, c('nordlager', { retire: true })], ['nordlager', 'link', LINK_N, c('nordlager', { retire: true })], ['nordlager', 'noflak', bare(EAST_N), c('nordlager', { retire: true })], ['nordlager', 'corner', CORNER_N, c('nordlager', { retire: true })],
+  // Nordlager (QA 12.12., lateHp 1.5): every row brings the lane to tier 3 on the hard line, as the card after W10 says.
+  ['nordlager', 'east', EAST_N, c('nordlager', NORD_T3)], ['nordlager', 'link', LINK_N, c('nordlager', NORD_T3)], ['nordlager', 'noflak', bare(EAST_N), c('nordlager', NORD_T3)], ['nordlager', 'corner', CORNER_N, c('nordlager', NORD_T3)],
   ['polarnacht', 'bridge', BRIDGE_P, c('polarnacht')], ['polarnacht', 'single', SINGLE_P, c('polarnacht')], ['polarnacht', 'lanes', CORNER_P, c('polarnacht')],
 ];
 

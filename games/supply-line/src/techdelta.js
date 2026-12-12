@@ -6,11 +6,13 @@ import { t, LOCALE } from './i18n.js';
 import { talentMul, talentAdd, upgradeCost } from './sim/talents.js';
 import { recipeTime, ammoUse, techLevel } from './sim/tech.js';
 import { statsFor } from './sim/towers.js';
+import { fieldReserve } from './sim/reserves.js';
 
 const num = (n) => (+n.toFixed(2)).toLocaleString(LOCALE);
 
 /** Rows { label, before, after } (texts) for the `fx` keys of node id; [] for nodes without `fx`. */
 export function techDelta(state, id) {
+  if (id === 'doubleShift') return shiftDelta(state);
   const fx = CONFIG.tech.nodes[id]?.fx;
   if (!fx) return [];
   const rows = [];
@@ -70,6 +72,26 @@ export function techDelta(state, id) {
   if (fx.range) {
     const r = bow.range + talentAdd(state, 'range');
     row(t('Reichweite Armbrust'), r, r + fx.range, ` ${t('Felder')}`);
+  }
+  return rows;
+}
+
+/**
+ * QA SOFORT 12.12. (Nordlager: an early Doppelschicht lost W25 without a hint): faster works also empty a finite field
+ * faster. Shows the workshop cycle and, on maps with finite fields, the field that runs dry first: „noch ~6 → ~5 Wellen“.
+ */
+function shiftDelta(state) {
+  const k = CONFIG.tech.effects.doubleShiftSpeed;
+  const now = recipeTime(state, { type: 'boltshop' });
+  const rows = [{ label: t('Takt Werkstatt'), before: `${num(now)} s`, after: `${num(now / k)} s` }];
+  let first = null;
+  state.reserves?.forEach((left, i) => {
+    const info = left > 0 ? fieldReserve(state, i, recipeTime) : null;
+    if (info?.waves != null && (!first || info.waves < first.waves)) first = info;
+  });
+  if (first) {
+    const w = (x) => { const n = Math.max(1, Math.round(x)); return n === 1 ? t('~1 Welle') : t('~{w} Wellen', { w: n }); };
+    rows.push({ label: t('{good}-Feld leer in', { good: CONFIG.goods[first.good].name }), before: w(first.waves), after: w(first.waves / k) });
   }
   return rows;
 }

@@ -16,7 +16,7 @@ const WEST_5 = [['depot', 7, 11], ['crossbow', 6, 10], ['crossbow', 6, 12]];
 const EAST = [['sawmill', 29, 8], ['boltshop', 28, 10], ['depot', 27, 11], ['crossbow', 26, 10], ['crossbow', 26, 12], ['sawmill', 28, 8], ['boltshop', 27, 9]];
 const FAST = [['upgrade', 13, 10, 1], ['upgrade', 12, 10, 1], ['upgrade', 26, 10, 1], ['upgrade', 13, 13, 1], ['upgrade', 6, 10, 1]];
 // Meisterstufe (12.12.): researched right after ammo efficiency (it needs it) – the late waves (lateHp 1.3) need tier 3.
-const LAB = [['lab', 29, 9], ['research', 'ammoEff'], ['research', 'masterwork'], ['research', 'doubleShift'], ['research', 'depot2'], ['research', 'reserve']];
+const LAB = [['lab', 29, 9], ['research', 'ammoEff'], ['research', 'masterwork'], ['research', 'depot2'], ['research', 'reserve']]; // no Doppelschicht on Nordlager (12.12.)
 // Every tower spot at the Vorposten: column 26, a depot north for row 4, a depot south for the end of column 25.
 const NORTH = [['depot', 31, 8], ['crossbow', 31, 6], ['crossbow', 32, 6], ['upgrade', 31, 6, 1]];
 const SOUTH = [['depot', 27, 15], ['crossbow', 26, 15], ['crossbow', 26, 16], ['upgrade', 26, 15, 1]];

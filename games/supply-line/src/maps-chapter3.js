@@ -321,9 +321,13 @@ export const CHAPTER_3 = {
       hp: 0.76, // CEO 05.12.: ranks + Verbund everywhere, 0.7 × 1.086 (bots: from 0.78 the camp bot bleeds)
       // Meisterstufe (Spaß-Tor bleibt, CEO 12.12.; second map after Polarnacht): the gold sink without new land. Balance
       // 09.12.: from W12 the late waves cost nothing, ~2.500 gold lay idle. Measured 12.12. with Sperrfeuer: lateHp 1.3 –
-      // tier 3 (hard or wide line) 14 ♥, no tier 3 loses W25 with idle gold, entry flak L25, no flak L20, Eisern 4 ♥;
+      // tier 3 (hard or wide line) 14 ♥, „no tier 3“ L25 (see below), entry flak L25, no flak L20, Eisern 4 ♥;
       // 1.6 the main bot loses W25. (Before Sperrfeuer the entry plan won at 1.2 – the Luftweg lesson did not carry.)
-      lateHp: 1.3,
+      // QA SOFORT 12.12.: at 1.3 the bot WITH the research but without buying tier 3 won (14 ♥, 2.528 gold idle) – the
+      // old „no tier 3“ row only lost through the earlier Doppelschicht (now out of the list). tests/nord-master-try.mjs:
+      // 1.7 – hard line 14 ♥ (up to 1.9), Eisern 4 ♥, with the Gletscher delivery 12 ♥; no tier 3 and wide line L25.
+      // 1.6: no tier 3 still won (5 ♥).
+      lateHp: 1.7,
       // v0.237: the late waves bring airships over the camp lane (crossbows scratch them – the flak pays)
       late: [null, [['airship', 5, 2.5, 8]], null, [['airship', 7, 2.2, 8]], null, [['airship', 9, 2, 8]], null, [['airship', 10, 1.8, 8]], null, null],
       startTech: ['chainB', 'chainF'],
@@ -336,7 +340,9 @@ export const CHAPTER_3 = {
         { wave: 14, add: [['airship', 4, 3, 10], ['beetle', 5, 2, 12]] },
         { wave: 15, add: [['colossus', 1, 1, 20], ['saboteur', 4, 2, 10], ['airship', 3, 3, 16]] },
       ],
-      tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve', 'masterwork', ...SWITCHES],
+      // QA SOFORT 12.12.: no Doppelschicht here – it empties the camp forest earlier, and with lateHp 1.7 every bot with
+      // it lost W25, with or without tier 3 (tests/nord-master-try.mjs). A trap, not a choice: the finale asks for tier 3.
+      tech: ['depot2', 'service', 'ammoEff', 'reserve', 'masterwork', ...SWITCHES],
       // Third star: few depots – move the camp instead of a long chain between both.
       challenge: { kind: 'maxBuilt', type: 'depot', n: 6, plural: 'Depots' },
       learn: [
@@ -368,7 +374,7 @@ export const CHAPTER_3 = {
           title: 'Meisterstufe', icon: 'lab',
           text: 'Neu im Nordlager: Erforsche im Labor die Meisterstufe. Dann darf jeder Turm eine Ausbaulinie auf Stufe 3 bringen. Das kostet viel Gold, aber dein Gold liegt sonst still.',
           tipHead: 'So geht’s:',
-          tip: 'Ab Welle 15 haben die Gegner mehr Lebenspunkte. Ohne Stufe 3 fällt die Linie in Welle 25, auch mit viel Gold. Bring zuerst die Türme an der Gasse auf Stufe 3.',
+          tip: 'Ab Welle 15 haben die Gegner mehr Lebenspunkte. Ohne Stufe 3 fällt die Linie in Welle 25, auch mit viel Gold. Bring zuerst die Türme an der Gasse auf Stufe 3. Wähle die Linie, die hart trifft (Scharfschütze, Großkaliber).',
         },
       ],
     },
@@ -604,7 +610,7 @@ export const CHAPTER_3_EN = {
       }, {
         locked: 'Comes after wave 10.', title: 'Master level',
         text: 'New in North Camp: research the master level in the lab. Then every tower can bring one upgrade line to level 3. It costs a lot of gold, but else your gold lies idle.',
-        tipHead: 'How to:', tip: 'From wave 15 the enemies have more hit points. Without level 3 the line falls in wave 25, even with much gold. Bring the towers at the lane to level 3 first.',
+        tipHead: 'How to:', tip: 'From wave 15 the enemies have more hit points. Without level 3 the line falls in wave 25, even with much gold. Bring the towers at the lane to level 3 first. Choose the line that hits hard (Sharpshooter, Heavy calibre).',
       }],
     },
   },

@@ -188,7 +188,10 @@ export function bossHit(state, type, ups, path) {
   // fire – so the line compares damage per minute and the time in the fire, not only the hit.
   const perMin = (st) => Math.round(hitDamage(boss, st.damage, st.pierce) * 60 / st.interval);
   const hold = (st) => { const f = st.slow ? Math.min(1, st.slowTime / st.interval) : 0; return (st.range - st.minRange) / (1 - f * (1 - st.slow)); };
-  return { type: boss, armor: CONFIG.enemies[boss].armor, hitFrom: per(now), hitTo: per(next), from: perMin(now), to: perMin(next), hold: hold(next) / hold(now), mine: next.mine > now.mine };
+  // QA 12.12. (Nordlager W22): a slower tower with more range does less per minute but more per pass – the pass
+  // counts the boss on a straight path through the ring (2 × hold tiles at its speed), so the green number rises
+  const pass = (st) => Math.round(hitDamage(boss, st.damage, st.pierce) / st.interval * 2 * hold(st) / CONFIG.enemies[boss].speed);
+  return { type: boss, armor: CONFIG.enemies[boss].armor, hitFrom: per(now), hitTo: per(next), from: perMin(now), to: perMin(next), hold: hold(next) / hold(now), passFrom: pass(now), passTo: pass(next), mine: next.mine > now.mine };
 }
 
 /**

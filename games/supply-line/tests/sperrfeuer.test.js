@@ -8,7 +8,7 @@ import { createState } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 import { buildingAt } from '../src/sim/buildings.js';
 import { spawnEnemy, stepTowers, stepEnemies, dodgeOn } from '../src/sim/combat.js';
-import { playBot } from './helpers.js';
+import { playBot, masterTier } from './helpers.js';
 import { BRIDGE_E } from './bots-eis.js';
 import { EAST_N, CORNER_N } from './bots-nord.js';
 import { ICE_G, CORNER_G } from './bots-glacier.js';
@@ -117,7 +117,7 @@ test('bots: with the rule the flak pays – the flak bot holds, without flak the
 
 test('Nordlager (rollout 12.12.): the rule makes the flak at the lane decisive – without it or at the entry the line bleeds', (t) => {
   // Measured 12.12. (tests/dodge-try.mjs): rule off – without flak 10 ♥, entry plan 20 ♥ (the Luftweg lesson had tipped).
-  const opts = { mapId: 'nordlager', rules: 'campaign', spend: true, retire: true };
+  const opts = { mapId: 'nordlager', rules: 'campaign', spend: true, retire: true, tierCap: 2, each: masterTier(0) }; // lateHp 1.5: tier 3
   const noAir = new Set(['gaswell', 'flakworks', 'flak']);
   const gone = new Set(EAST_N.filter((o) => o[0] === 'flak').map((o) => `${o[1]},${o[2]}`));
   const bare = EAST_N.filter((o) => !noAir.has(o[0]) && !(o[0] === 'upgrade' && gone.has(`${o[1]},${o[2]}`)));

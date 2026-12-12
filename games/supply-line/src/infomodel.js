@@ -88,10 +88,13 @@ export function bossLine(h) {
   const rate = moved(h.to / h.from);
   // Haftminen: the hit stays, the mines on the path are extra – no „bleibt gleich“, no promise
   if (!rate && !moved(h.hold)) return { up: false, text: h.mine ? `${t('Gegen {name} (Panzerung {a}): {from} Schaden/min', v)} · ${t('dazu Minen auf dem Pfad')}` : t('Gegen {name} (Panzerung {a}): {from} Schaden/min – bleibt gleich', v) };
-  let text = rate ? t('Gegen {name} (Panzerung {a}): {from} → {to} Schaden/min', v) : t('Gegen {name} (Panzerung {a}): {from} Schaden/min', v);
-  if (rate && moved(h.hitTo / h.hitFrom)) text += ' ' + t('(je Treffer {hf} → {ht})', v);
-  if (moved(h.hold)) text += ' · ' + t('{h}× so lange im Feuer', v);
-  return { up: h.to / h.from * h.hold > G, text }; // up = more damage over the whole time in the fire
+  // QA 12.12.: when the time in the fire changes, the line shows the damage per pass – one number that rises when green
+  const hold = moved(h.hold);
+  let text = hold ? t('Gegen {name} (Panzerung {a}): ≈ {pf} → {pt} Schaden je Durchgang', { ...v, pf: fmtNum(h.passFrom), pt: fmtNum(h.passTo) })
+    : rate ? t('Gegen {name} (Panzerung {a}): {from} → {to} Schaden/min', v) : t('Gegen {name} (Panzerung {a}): {from} Schaden/min', v);
+  if (moved(h.hitTo / h.hitFrom)) text += ' ' + t('(je Treffer {hf} → {ht})', v);
+  if (hold) text += ' · ' + t('{h}× so lange im Feuer', v);
+  return { up: (hold ? h.passTo / h.passFrom : h.to / h.from) > G, text }; // up = the number shown rises
 }
 
 export function createInfoModel(host) {
