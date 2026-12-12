@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.295.1 – 2026-12-12 · Tutorial: richtige Meldung außerhalb des Netzes
+- Tippst du im Tutorial auf ein Feld außerhalb des Netzes, heißt es jetzt „Wähle ein Feld im hellen Bereich“. Vorher stand dort „Baue zuerst ein Depot“, obwohl die Bauleiste in diesem Schritt kein Depot anbietet. Im Depot-Schritt bleibt der Depot-Hinweis.
+
 ## v0.295.0 – 2026-12-12 · Die Leitstelle hat ihren Moment (Rostfluss)
 - **Die Leitstelle macht jedes Depot größer:** Wählst du am HQ die Leitstelle, reicht jedes Depot 1 Feld weiter (auf der höchsten Stufe 2 Felder). Die Ausbau-Karte zeigt es als „Jedes Depot 0 → 1 Felder“.
 - **Die HQ-Wahl kommt früh:** Die erste Stufe (Leitstelle oder Zeughaus, je 80 Gold) braucht keine Forschung mehr. Die Stufen danach brauchen weiter „Depot II“.

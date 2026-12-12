@@ -1324,6 +1324,7 @@ export const EN = {
     '{name} nur auf {terrain}': '{name} only on {terrain}',
     'Rohstofffeld ({terrain}). Baue hier nur das passende Rohstoffgebäude.': 'Resource tile ({terrain}). Build only the matching extractor here.',
     'Außerhalb des Netzes. Baue zuerst ein Depot in der Nähe.': 'Outside the network. Build a depot nearby first.',
+    'Außerhalb des Netzes. Wähle ein Feld im hellen Bereich.': 'Outside the network. Pick a tile in the bright area.',
     'Höchste Stufe auf dieser Karte': 'Top level on this map',
     'Hier: bis +{n} {good}/min, braucht +{m} {raw}/min': 'Here: up to +{n} {good}/min, needs +{m} {raw}/min',
     'Hier: kaum mehr – das Werk wartet auf {raw}': 'Here: hardly more – the works waits for {raw}',

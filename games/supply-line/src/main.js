@@ -49,7 +49,7 @@ import { ammoBalance, missingLink, linkAdvice } from './sim/supply.js';
 import { createFlowSampler } from './flow.js';
 import { createSoonWatch, soonStep } from './ammosoon.js';
 import { learnBlock, learnStages } from './sim/learn.js';
-import { stepAt, stepCount, settle, rewind, initialProgress, focusOf, focusTaps, wantsHold, waveDimmed, waveLocked, lockText, stepText, autoEnds, stepSign } from './tutorial.js';
+import { stepAt, stepCount, settle, rewind, initialProgress, focusOf, focusTaps, wantsHold, waveDimmed, waveLocked, lockText, stepText, autoEnds, stepSign, placeReason } from './tutorial.js';
 import { bannerFor, mapAlert, threatLine, enemyAdvise, actDry } from './hints.js';
 import { createPanHint, panHintDue, panHintBottom, panHintYields, mapFits } from './panhint.js';
 import { idleTail, restOffer } from './sim/idletail.js';
@@ -615,7 +615,7 @@ function setGhost(x, y) {
 /** SL-030: pins the preview on a tile. Nothing is built until the player taps ✓. */
 function pinGhost(col, row) {
   ghost = { ...placementPreview(state, tool, col, row), off: false, rev: state.netRev, n: state.buildings.length, pinned: true };
-  if (!ghost.ok && ghost.reason) ui.showToast(ghost.reason);
+  if (!ghost.ok && ghost.reason) ui.showToast(tutorialActive() ? placeReason(meta.tutorial, ghost.reason) : ghost.reason);
 }
 
 /** Keeps a pinned preview up to date (gold, network and buildings change while it waits). */
@@ -630,7 +630,7 @@ function refreshGhost() {
 /** SL-030: the ✓ button builds the pinned preview. The tool stays chosen for the next building. */
 function confirmBuild() {
   if (!tool || !ghost?.pinned) return;
-  if (!ghost.ok) { if (ghost.reason) ui.showToast(ghost.reason); return; }
+  if (!ghost.ok) { if (ghost.reason) ui.showToast(tutorialActive() ? placeReason(meta.tutorial, ghost.reason) : ghost.reason); return; }
   const { col, row } = ghost;
   const type = tool;
   const was = ghost;

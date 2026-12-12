@@ -9,6 +9,16 @@ export function stepCount() {
   return STEPS().length;
 }
 
+/**
+ * Codex-Review 10.12. (CEO 12.12.): in a build step the out-of-network message must not send the player to a depot
+ * the build bar does not offer – it names the bright network area instead. Other reasons stay.
+ */
+export function placeReason(index, reason) {
+  const step = stepAt(index);
+  return step?.build && step.build !== 'depot' && reason === t('Außerhalb des Netzes. Baue zuerst ein Depot in der Nähe.')
+    ? t('Außerhalb des Netzes. Wähle ein Feld im hellen Bereich.') : reason;
+}
+
 /** The step at index, or null when the tutorial is over. */
 export function stepAt(index) {
   return typeof index === 'number' ? STEPS()[index] ?? null : null;
