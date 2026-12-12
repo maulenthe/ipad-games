@@ -6,6 +6,9 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-12) Endfenster Niederlage auf Frostsee bei Tag (W12, v0.294.1, 1180 × 820, Englisch): Das Kopfbild zeigt eine Nachtszene (dunkler Zug, Laterne), die Karte dahinter ist heller Schnee. – Vorschlag: Auf Karten in `dayPlate` ein Tagbild oder das Kopfbild heller.
+- [ ] (QA, 2026-12-12) Toast über Bericht-Chip (Frostsee W3, v0.294.1, 1180 × 820): Der Toast „★ Leben-Stern verloren“ liegt oben auf dem Chip „Welle 3 überstanden · −7 ♥ ›“; dazu fliegen Gold-Münzen über beide. Etwa 1 s lang steht im Chip noch „Welle 2 geschafft · ✓ 2 ohne Verlust“. – Vorschlag: Toast unter den Chip setzen oder den Chip erst nach dem Toast zeigen.
+
 - [ ] (Art, 2026-12-12) Kohlental bei Tag W9 (v0.293.16, 1180 × 820): Die Boden-Flecken stehen noch als große, weiche Ovale (bis ≈ 1 Feld) über der leeren Wiese oben und lesen sich wie Tarnmuster – Q2 verlangt 0,3–0,6 Felder und ±2 % Helligkeit (`THEME.biomes.day.patch`).
 - [ ] (QA, 2026-12-10) Präzision-Karte (Polarnacht W14, v0.293.11): Der Kopf zeigt nur „Schaden 7 → 9,5“, die Boss-Zeile sagt „1,3× so lange im Feuer“. Der Grund (Reichweite +0,8) steht nicht auf der Karte. Vorschlag: zweite Wertzeile „Reichweite +0,8“.
 - [ ] (QA, 2026-12-10) Ausbau-Karten Polarnacht W14 (1180 × 820): Die Boss-Zeile hat 4–5 Zeilen kleine grüne Schrift und ist länger als der Rest der Karte. Vorschlag: nur „Boss: 545 → 991 /min“, „je Treffer“ und „im Feuer“ unter „Details“.
