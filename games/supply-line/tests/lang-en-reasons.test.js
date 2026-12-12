@@ -57,7 +57,7 @@ test('the depot upgrade says „top level“ in English and keeps its rule', () 
 });
 
 test('texts on the map go through t()', () => {
-  const src = readFileSync(new URL('../src/render.js', import.meta.url), 'utf8');
+  const src = ['render.js', 'shotview.js'].map((f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')).join('\n');
   assert.equal(t('bereit'), 'ready');
   assert.equal(t('{n} s leer', { n: 14 }), '14 s empty');
   assert.equal(t('Stufe {n}', { n: 'II' }), 'Level II');

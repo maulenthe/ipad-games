@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.303.1 – 2026-12-12 · Aufräumen im Code (keine sichtbare Änderung)
+- Schüsse, Pfützen, Minen und Granaten zeichnet jetzt eine eigene Datei. Im Spiel ändert sich nichts.
+
 ## v0.303.0 – 2026-12-12 · Bei Tag stehen kleine Häuser auf der Karte
 - **Auf Kohlental und Frostsee haben deine Gebäude jetzt ein Dach und eine Wand.** Bisher waren alle Gebäude gleich dunkle Kacheln mit einem Symbol. Jetzt siehst du die Rolle am Material: Werkhallen haben ein **Ziegeldach**, das Labor ein **Patina-Dach**, HQ und Vorposten ein **Schieferdach**. Unten an jedem Haus liegt ein dunkler Wandstreifen, oben und links eine helle Dachkante (auf Frostsee: Schnee).
 - **Rohstoff-Plätze liegen flach:** Sie bekommen nur eine dunkle Unterkante.
