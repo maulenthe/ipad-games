@@ -209,7 +209,7 @@ function routeCalc(plan, lw) {
   return el('div', { class: 'calc', role: 'table', 'aria-label': 'Rechnung der Route pro Tag' },
     el('span', {}), el('small', {}, 'Plan'), el('small', {}, 'Gestern'),
     el('span', {}, 'Fluggäste'), cell(int(plan.passengers)), last(() => int(lw.pax)),
-    note(`${int(plan.seats)} Sitze pro Tag · ${plan.load} % voll`),
+    note(`${int(plan.seats)} Sitze pro Tag · ${plan.load} % voll · Plan ohne Wartende`),
     el('span', {}, 'Umsatz'), cell(exactPrice(plan.revenue)), last(() => exactPrice(lw.revenue)),
     note(`Fluggäste × Ticket ${exactPrice(plan.ticket)}`),
     el('span', {}, 'Flugkosten'), cell(euro(-plan.flightCosts)), last(() => euro(-lw.fuel)),
@@ -243,7 +243,7 @@ export function routePanel(state, routeId, ctx) {
   const monthNo = state.lastMonth?.no;
   const monthly = state.lastMonth?.routes?.find((route) => route.id === r.id);
   const plan = routeForecast(state, r);
-  const fullAt = [r.a, r.b].find(city => state.airports[city].full) ?? null;
+  const fullAt = plan.fullTerminals[0] ?? null;
   const { demand, diverted } = plan;
   const rival = rivalOnRoute(state, r.a, r.b);
   const upcoming = rivalNotice(state);
@@ -257,7 +257,7 @@ export function routePanel(state, routeId, ctx) {
     const waiting = wAB + wBA;
     // One verdict for the route: do the seats fit the demand?
     const verdict = planes.length === 0 ? ['bad', 'Kein Flugzeug. Hier wartet man vergeblich.']
-      : fullAt ? ['warn', `Terminal ${CITY[fullAt].name} ist voll. Reisende gehen verloren: Du verdienst weniger als geplant.`]
+      : fullAt ? ['warn', `Terminal ${CITY[fullAt].name} ist voll. Der Plan berücksichtigt die Warteschlange nicht; der Gewinn kann abweichen.`]
       : weeklySeats < demand * U.routeTightShare ? ['warn', 'Zu wenig Sitze. Setze ein Flugzeug ein oder erhöhe den Preis.']
         : weeklySeats > demand * U.routeEmptyShare ? ['', 'Viele leere Sitze. Senke den Preis oder ziehe ein Flugzeug ab.']
           : ['good', 'Sitze und Nachfrage passen zusammen.'];

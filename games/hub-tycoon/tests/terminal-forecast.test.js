@@ -1,0 +1,133 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { addWaiting, capacity } from '../src/sim/demand.js';
+import { fleetForecast, priceForecast, routeForecast } from '../src/sim/route-forecast.js';
+import { routeProfit } from '../src/sim/finance.js';
+import { pricePanel } from '../src/price-panel.js';
+import { routePanel } from '../src/panels.js';
+import { createNewGame } from './funded.js';
+import { act, runDays } from './helpers.js';
+
+function setup() {
+  const state = createNewGame('free', 1);
+  const { routeId } = act(state, { type: 'openRoute', a: 'BER', b: 'PAR' });
+  act(state, { type: 'addPlane', routeId, planeType: 'turboprop' });
+  state.airports.BER.waiting = [];
+  state.airports.PAR.waiting = [];
+  return { state, route: state.routes.find(item => item.id === routeId) };
+}
+
+test('full terminals are marked in route, price and fleet plans without inventing lost revenue', () => {
+  const { state, route } = setup();
+  const empty = routeForecast(state, route);
+  assert.deepEqual(empty.fullTerminals, []);
+  const emptyRun = structuredClone(state);
+  runDays(emptyRun, 7);
+  addWaiting(state.airports.BER, 'PAR', 'PAR', capacity('BER', state), state.day);
+  assert.equal(state.airports.BER.full, false, 'the warning catches a full queue before the debounced full flag');
+  const full = routeForecast(state, route);
+  assert.deepEqual(full.fullTerminals, ['BER']);
+  assert.equal(full.profit, empty.profit, 'the estimate stays a plan rather than a fabricated loss');
+  assert.ok(priceForecast(state, route).every(row => row.fullTerminals.includes('BER')));
+  assert.deepEqual(fleetForecast(state, route, 'turboprop').after.fullTerminals, ['BER']);
+  runDays(state, 7);
+  assert.ok(state.stats.rejected > emptyRun.stats.rejected, 'the full terminal really rejects more travellers');
+});
+
+test('a price panel warns of the unreliable plan for a full terminal', () => {
+  const original = globalThis.document;
+  const ctx = new Proxy({}, { get: (obj, key) => obj[key] ?? (() => {}), set: (obj, key, value) => { obj[key] = value; return true; } });
+  globalThis.document = { createElement: () => ({ style: {}, children: [], setAttribute(key, value) { this[key] = value; },
+    addEventListener() {}, append(...children) { this.children.push(...children); },
+    replaceChildren(...children) { this.children = children; }, getContext() { return ctx; } }) };
+  try {
+    const { state, route } = setup();
+    addWaiting(state.airports.BER, 'PAR', 'PAR', capacity('BER', state), state.day);
+    const collect = nodes => nodes.flatMap(node => typeof node === 'string' ? [node] : node?.children ? collect(node.children) : []).join(' ');
+    const text = collect(pricePanel(state, route, { apply() {}, close() {} }));
+    assert.match(text, /Terminal Berlin voll/);
+    assert.match(text, /Gewinn kann abweichen/);
+    assert.doesNotMatch(text, /höchsten Gewinn/);
+    state.airports.BER.waiting = [];
+    addWaiting(state.airports.BER, 'PAR', 'PAR', Math.floor(capacity('BER', state) / 2), state.day);
+    const halfText = collect(pricePanel(state, route, { apply() {}, close() {} }));
+    assert.match(halfText, /Plan berücksichtigt die Warteschlange nicht/);
+    assert.doesNotMatch(halfText, /Terminal Berlin voll/);
+    assert.doesNotMatch(halfText, /Dieser Preis bringt mit deinen Flugzeugen den höchsten Gewinn/);
+  } finally {
+    if (original === undefined) delete globalThis.document;
+    else globalThis.document = original;
+  }
+});
+
+test('the route plan identifies that waiting passengers are excluded', () => {
+  const original = globalThis.document;
+  const originalImage = globalThis.Image;
+  const originalFetch = globalThis.fetch;
+  globalThis.Image = class { constructor() { this.complete = false; } };
+  globalThis.fetch = async () => ({ ok: false });
+  const ctx = new Proxy({}, { get: (obj, key) => obj[key] ?? (() => {}), set: (obj, key, value) => { obj[key] = value; return true; } });
+  globalThis.document = { createElement: () => ({ style: {}, children: [], setAttribute(key, value) { this[key] = value; },
+    addEventListener() {}, append(...children) { this.children.push(...children); },
+    replaceChildren(...children) { this.children = children; }, getContext() { return ctx; } }) };
+  try {
+    const { state, route } = setup();
+    addWaiting(state.airports.BER, 'PAR', 'PAR', Math.floor(capacity('BER', state) / 2), state.day);
+    const collect = nodes => nodes.flatMap(node => typeof node === 'string' ? [node] : node?.children ? collect(node.children) : []).join(' ');
+    const text = collect(routePanel(state, route.id, {})[1]());
+    assert.match(text, /Plan ohne Wartende/);
+    assert.doesNotMatch(text, /Terminal Berlin ist voll/);
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (originalImage === undefined) delete globalThis.Image; else globalThis.Image = originalImage;
+    if (original === undefined) delete globalThis.document;
+    else globalThis.document = original;
+  }
+});
+
+test('the warning respects both ends, the full flag and terminal expansion', () => {
+  const { state, route } = setup();
+  addWaiting(state.airports.BER, 'PAR', 'PAR', capacity('BER', state), state.day);
+  state.airports.PAR.full = true;
+  assert.deepEqual(routeForecast(state, route).fullTerminals, ['BER', 'PAR']);
+  state.airports.BER.upgrades.terminal = 1;
+  assert.deepEqual(routeForecast(state, route).fullTerminals, ['PAR']);
+  state.airports.PAR.full = false;
+  assert.deepEqual(routeForecast(state, route).fullTerminals, []);
+});
+
+test('a full queue can make actual profit higher or lower than the demand-only plan', () => {
+  const outcomes = [];
+  for (const planes of [1, 2]) {
+    const { state, route } = setup();
+    if (planes === 2) act(state, { type: 'addPlane', routeId: route.id, planeType: 'turboprop' });
+    addWaiting(state.airports.BER, 'PAR', 'PAR', capacity('BER', state), state.day);
+    const plan = routeForecast(state, route);
+    runDays(state, 7);
+    outcomes.push({ plan: plan.profit, actual: routeProfit(route.lastWeek) });
+  }
+  assert.ok(outcomes[0].actual < outcomes[0].plan, 'one plane earns less than the plan');
+  assert.ok(outcomes[1].actual > outcomes[1].plan, 'two planes clear the backlog and earn more');
+});
+
+test('a partially full queue can change which price earns most in the next day', () => {
+  const { state, route } = setup();
+  act(state, { type: 'addPlane', routeId: route.id, planeType: 'turboprop' });
+  addWaiting(state.airports.BER, 'PAR', 'PAR', Math.floor(capacity('BER', state) / 2), state.day);
+  const outcomes = priceForecast(state, route).map(plan => {
+    const copy = structuredClone(state);
+    const copyRoute = copy.routes.find(item => item.id === route.id);
+    copyRoute.price = plan.price;
+    runDays(copy, 7);
+    const actual = routeProfit(copyRoute.lastWeek);
+    let eightDays = actual;
+    for (let day = 1; day < 8; day++) { runDays(copy, 7); eightDays += routeProfit(copyRoute.lastWeek); }
+    return { price: plan.price, planned: plan.profit, actual, eightDays };
+  });
+  const best = key => outcomes.reduce((top, item) => item[key] > top[key] ? item : top);
+  assert.notEqual(best('planned').price, best('actual').price);
+  assert.ok(best('actual').actual > best('planned').actual);
+  const firstDayWinner = best('actual');
+  const planWinner = best('planned');
+  assert.ok(planWinner.eightDays > firstDayWinner.eightDays, 'the first-day winner can lose over a longer period');
+});

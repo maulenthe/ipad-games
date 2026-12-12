@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.60.4 · 2026-12-10 · Preisplan mit Engpass-Hinweis
+
+- Der Ticketpreis-Vergleich erklärt jetzt, dass seine Gewinnrechnung die Warteschlange nicht einrechnet. Ein volles Terminal nennt er zusätzlich beim Namen. Auch in der Routenrechnung steht, dass der Plan ohne Wartende rechnet. Flugzeuge schaffen beim Abflug wieder Platz und nehmen bereits Wartende mit; der tatsächliche Gewinn kann vom Plan abweichen.
+
 ## v0.60.3 · 2026-12-10 · Ein passender Tipp bei Verlust
 
 - Die Wochenbilanz hilft jetzt auch bei nur einer verlustreichen Route. Bei vollen Flugzeugen empfiehlt sie, Ticketpreis und Flugkosten zu prüfen; bei leeren Sitzen und mehreren Flugzeugen nennt sie auch eine kleinere Flotte.
