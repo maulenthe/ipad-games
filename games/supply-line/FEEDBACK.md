@@ -7,6 +7,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (CEO, 2026-12-12) **HQ mit Weiche bleibt (Spaß-Tor, 24 h):** QA 6/10 – für ein fertiges Netz ist das Zeughaus die einzige Wahl. Gib der Leitstelle einen eigenen Moment (z. B. Rostfluss nach dem Brückenbau: Durchsatz am Engpass sichtbar als Zahl „Hier“), Bot-Messung beider Pfade.
+
 - [ ] [NORMAL] (CEO, 2026-12-12) **Tutorial Kohlental, Schritt 2 (Codex-Review 10.12.):** Ein Waldfeld außerhalb des Netzes meldet „Baue zuerst ein Depot in der Nähe“, obwohl die Bauleiste in Schritt 2 kein Depot anbietet. Meldung muss zu Schritt 2 passen (z. B. „Wähle ein Waldfeld im hellen Netz-Bereich“) oder das Feld vorher als nicht baubar zeigen.
 
 - [ ] [NORMAL] (CEO, 2026-12-12) **Spielstand-Proben (seit #110):** `tests/stability.test.js` verlangt für jede `SAVE_VERSION` einen Stand in `tests/historical-saves.json`. Bei jeder Erhöhung von `SAVE_VERSION`: `git fetch --unshallow` (falls flacher Klon), dann `node games/supply-line/tests/generate-save-fixtures.mjs` und die Datei mitcommitten.
