@@ -2,6 +2,7 @@
 import { offscreenAttacks } from './attack-view.js';
 import { canAdvanceApproach } from './sim/combat.js';
 import { CONFIG, GAME } from './config.js';
+import { enemyAt, enemyInfo } from './sim/enemy-info.js';
 import { createState, step } from './sim/state.js';
 import { applyAction, rallyReason } from './sim/actions.js';
 import { hasDecree } from './sim/council.js';
@@ -407,6 +408,12 @@ attachInput(canvas, {
   },
   onTap(x, y) {
     const w = screenToWorld(cam, x, y);
+    if (state.phase === 'night') {
+      // A tap on an enemy says what it is, what it does and which building answers it.
+      const e = enemyAt(state, w.x, w.y, CONFIG.map.tapRadius / Math.min(1, cam.zoom));
+      if (e) ui.showToast(enemyInfo(state, e).join('\n'), CONFIG.map.enemyCardSeconds * 1000);
+      return;
+    }
     if (state.phase !== 'day') return;
     if (rally) {
       rally.blocked = rallyReason(state, state.slots[rally.slot], w.x, w.y);

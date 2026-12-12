@@ -63,11 +63,11 @@ export function createUI(root, handlers) {
   const toast = el('div', { class: 'toast' });
   root.append(toast);
   let toastTimer = 0;
-  function showToast(text) {
+  function showToast(text, ms = 1800) {
     toast.textContent = text;
     toast.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), ms);
   }
 
   // --- Modal ---------------------------------------------------------------

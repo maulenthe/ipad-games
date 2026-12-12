@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.90.0 · 2026-12-12 · Wer kommt da?
+
+- **Tippe in der Nacht auf einen Gegner:** Eine Karte unten sagt dir, was er ist, wie viele LP er noch hat und was er gerade tut, z. B. „Oger · 100 / 155 LP · greift an: Palisade“ oder „Plünderer · plündert: Haus“, „geht um deine Mauer herum“, „flieht“.
+- Darunter steht die **Antwort**: welches Gebäude gegen ihn hilft und warum, z. B. „Antwort: Wachtor – Truppen am Wachtor treffen ihn härter“. So weißt du schon in der Nacht, was du am nächsten Morgen baust.
+
 ## v0.89.0 · 2026-12-12 · Die Spur der Nacht in einem Blick
 
 - **„Spur zeigen“ in der Morgenbilanz:** Sind Gegner um deine Mauer herumgelaufen, hat die Morgenbilanz jetzt einen Knopf „↷ Spur bei … zeigen“. Ein Tipp schwenkt die Karte zu der Stelle, an der die meisten Gegner um die Mauer gingen. Ein Ring und das Schild „Hier liefen sie um deine Mauer“ markieren sie, und die Spur im Gras leuchtet drei Sekunden lang kräftiger.

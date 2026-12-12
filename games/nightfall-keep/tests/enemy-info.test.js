@@ -1,0 +1,49 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createState } from '../src/sim/state.js';
+import { applyAction } from '../src/sim/actions.js';
+import { pointOnPath } from '../src/sim/map.js';
+import { enemyAt, enemyInfo } from '../src/sim/enemy-info.js';
+import { place } from './helpers.js';
+
+function night() {
+  const state = createState(42, 'normal', 'graupass');
+  state.gold = 500;
+  assert.ok(place(state, 'house', { x: -120, y: 120 }), 'a house to plunder');
+  state.wave.queue = [];
+  assert.equal(applyAction(state, { type: 'startNight' }).ok, true);
+  return state;
+}
+function enemy(state, d, type, hp) {
+  const path = state.paths[0];
+  const p = pointOnPath(path, d);
+  const e = { id: state.nextId++, type, pathId: path.id, d, off: 0, x: p.x, y: p.y, ux: p.ux, uy: p.uy, hp, maxHp: 155, cd: 0, target: null, hit: 0 };
+  state.enemies.push(e);
+  return e;
+}
+
+test('a tap at night finds the nearest living enemy within reach', () => {
+  const state = night();
+  const near = enemy(state, 200, 'ogre', 100);
+  const dead = enemy(state, 205, 'raider', 0);
+  assert.equal(enemyAt(state, near.x + 10, near.y, 30), near);
+  assert.equal(enemyAt(state, dead.x, dead.y, 1), null, 'a dead enemy is not found');
+  assert.equal(enemyAt(state, near.x + 100, near.y + 100, 30), null);
+});
+
+test('the enemy card says kind, HP, what it does and which building answers it', () => {
+  const state = night();
+  const ogre = enemy(state, 200, 'ogre', 99.2);
+  assert.deepEqual(enemyInfo(state, ogre), ['Oger · 100 / 155 LP · zieht zum Bergfried', 'Antwort: Wachtor – Truppen am Wachtor treffen ihn härter']);
+  ogre.target = { kind: 'castle' };
+  assert.match(enemyInfo(state, ogre)[0], /greift den Bergfried an$/);
+  const house = state.slots.find((s) => s.building?.type === 'house');
+  ogre.target = { kind: 'slot', id: house.id, loot: true };
+  assert.match(enemyInfo(state, ogre)[0], /plündert: Haus$/);
+  ogre.way = { slot: 0, t: 0 };
+  assert.match(enemyInfo(state, ogre)[0], /um deine Mauer herum$/);
+  ogre.flee = 3;
+  assert.match(enemyInfo(state, ogre)[0], /flieht$/);
+  const raider = enemy(state, 220, 'raider', 10);
+  assert.equal(enemyInfo(state, raider).length, 1, 'no answer line for a plain raider');
+});

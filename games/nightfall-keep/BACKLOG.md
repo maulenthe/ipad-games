@@ -56,9 +56,11 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 27. ~~**NK-086 Bäume weichen dem Bau prüfen**~~ – erledigt (gemessen 12.12.): Bäume stehen nur im Wald, und Wald ist kein Bauland (`groundAt` → `forest`). Kein Baum muss weichen. Der Hof will „offene Wiese“ (Abstand zum Wald); ein Waldrand-Bonus für den Hof widerspräche dem. Idee unter „Ideen“.
 28. ~~**NK-105 Häuser verschieden (v0.88.0)**~~ – erledigt: drei Haus-Gesichter je Bauplatz (`houseSpriteName` in `sprites.js`), zwei Bilder bestellt.
 29. ~~**NK-106 Spur zeigen (v0.89.0, QA 12.12. 6/10)**~~ – erledigt: `detourWalls` im Nachtlog, `detourAt` in der Morgenbilanz (`sim/night-report.js`), Knopf → `onShowTrail` in `main.js` (`roadFocus.trail`), Spur pulsiert (`flash` in `render-trails.js`).
+30. ~~**NK-107 Gegner antippen (v0.90.0, Idee)**~~ – erledigt: `sim/enemy-info.js` (`enemyAt`, `enemyInfo`, Test), Nacht-Tipp in `main.js` → Karte (`showToast(text, ms)`, `CONFIG.map.enemyCardSeconds`).
 
-### Übergabenotiz (2026-12-12, v0.89.0)
+### Übergabenotiz (2026-12-12, v0.90.0)
 
+- **Gegner antippen (v0.90.0):** `sim/enemy-info.js`; in der Nacht öffnet `onTap` in `main.js` die Karte (Toast mit zwei Zeilen, `white-space: pre-line`).
 - **Spur zeigen (v0.89.0):** `combat.js` zählt Umwege je Mauer (`nightReport.detourWalls`, Schlüssel `pfad:slot`), `detourSpot` in `sim/night-report.js` gibt `report.detourAt` (Ecke des häufigsten Umwegs). Knopf in `ui-report.js` → `onShowTrail` in `main.js` (`roadFocus` mit `trail: true`, `CONFIG.trails.showSeconds`).
 - **Spuren im Gras (v0.87.0):** `sim/trails.js` (`treadGrass`, `fadeTrails`, `trailStrength`), Bild in `render-trails.js` (eine Leinwand je Morgen, `flash` malt sie ein zweites Mal). Spielstand v28.
 - **Boden 3.0 (v0.86.0):** `landscape.js` – Grasbüschel nur über `tuft()`, `flushTufts()`; Tag- und Nachtbild überblendet (`layers` in `render.js`).
@@ -83,7 +85,6 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 - Hof am Waldrand: Bienenstöcke oder Obstbäume als kleiner Nahrungsbonus – nur, wenn „offene Wiese“ dafür nicht verliert (NK-086).
-- Gegner-Info beim Antippen in der Nacht (LP, Ziel).
 - Truppen-Sammelpunkt selbst wählen (Long-Press auf eine Straße), statt automatisch „nächste angegriffene Straße“.
 - Kamera springt nach einer Eroberung sanft so, dass das ganze Reich sichtbar ist.
 

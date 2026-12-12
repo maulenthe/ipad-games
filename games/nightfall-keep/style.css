@@ -86,6 +86,7 @@ textarea {
   position: absolute; left: 50%; bottom: calc(var(--safe-b) + 104px); transform: translate(-50%, 16px);
   padding: 12px 18px; border-radius: 14px; background: var(--panel-solid); border: 1px solid var(--line);
   box-shadow: 0 4px 14px var(--shadow); font-size: 16px; font-weight: 600;
+  white-space: pre-line; text-align: center; max-width: min(640px, calc(100vw - 32px));
   opacity: 0; transition: opacity .2s ease-out, transform .2s ease-out; pointer-events: none;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
