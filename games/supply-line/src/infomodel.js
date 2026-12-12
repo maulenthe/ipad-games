@@ -363,7 +363,7 @@ export function createInfoModel(host) {
         if (ts.splash) lines.push([t('Fläche'), t('{n} Felder', { n: fmtNum(ts.splash) }), ['splash'], 'stat']);
         if (ts.burst) lines.push([t('Sprengradius'), t('{n} Felder', { n: fmtNum(ts.burst) }), ['splash'], 'stat'], [t('Ziele'), t('nur Flieger'), null, 'stat']); // chain F flak
         // Probe „Sperrfeuer“ (Eisgang): the flak names what it opens for the crossbows, the crossbow what flyers do to it.
-        if (dodgeOn(state) && ts.burst) lines.push([t('Sperrfeuer'), b.assist ? t('{n} Bolzen trafen trudelnde Flieger', { n: fmtNum(b.assist) }) : t('Getroffene Flieger trudeln {n} s', { n: fmtNum(CONFIG.combat.dodge.shaken) })]);
+        if (dodgeOn(state) && ts.burst) lines.push([t('Trudeln'), b.assist ? t('{n} Bolzen trafen trudelnde Flieger', { n: fmtNum(b.assist) }) : t('Getroffene Flieger trudeln {n} s', { n: fmtNum(CONFIG.combat.dodge.shaken) })]);
         else if (dodgeOn(state) && ts.ammo === 'bolts') lines.push([t('Flieger'), t('weichen aus: jeder {n}. Bolzen fliegt vorbei', { n: CONFIG.combat.dodge.every })]);
         const sig = signalFactor(state, b);
         const reach = towerRange(state, b, ts);

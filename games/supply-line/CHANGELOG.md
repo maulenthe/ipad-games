@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.300.1 – 2026-12-12 · Ein Name für jede Sache: Trudeln
+- **Die Kartenregel der Flieger heißt jetzt „Trudeln“** (Eisgang, Gletscher, Nordlager): Flieger weichen jedem zweiten Bolzen aus, nach einem Flak-Treffer trudeln sie 3 s. Bisher hieß die Regel „Sperrfeuer“ – so heißt aber auch die Stufe 3 des Mörsers. Im Nordlager gibt es beides. Lernkarte („Kette F und Trudeln“) und Turmfenster der Flak sagen jetzt „Trudeln“. Englisch: “Tumbling”.
+
 ## v0.300.0 – 2026-12-12 · Wintertag: Schneestangen zeigen, wo dein Netz endet
 - **Probe Wintertag (Frostsee) nachgeschärft:** Bisher war dein Netz am HQ ein grauer, weicher Fleck auf hellerem Schnee. Jetzt ist es umgekehrt: Wo dein Netz reicht, liegt sauberer, heller Schnee. Draußen liegt ein kühler, bläulicher Schleier.
 - **Schneestangen am Netz-Rand:** Kleine dunkle Stangen mit Messing-Kappe stehen am Rand deines Netzes, etwa alle 1,5 Felder. So siehst du ohne Netz-Ansicht, wo du bauen kannst. Ein neues Depot schiebt die Stangen mit seinem Licht nach außen. Auf dem Pfad der Gegner steht keine Stange.

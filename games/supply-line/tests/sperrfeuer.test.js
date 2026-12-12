@@ -89,8 +89,9 @@ test('every flak card on a map with the rule names it with the values from CONFI
     const i = CONFIG.maps[id].campaign.learn.findIndex((c) => c.id === 'flak');
     const de = CONFIG.maps[id].campaign.learn[i];
     const en = CHAPTER_3_EN[id].campaign.learn[i];
-    assert.match(de.title, /Sperrfeuer/, id);
-    assert.match(en.title, /barrage/, id);
+    // 12.12.: the rule is „Trudeln“ – „Sperrfeuer“ stays the name of the mortar tier 3 (Nordlager has both)
+    assert.match(de.title, /Trudeln/, id);
+    assert.match(en.title, /tumbling/, id);
     assert.match(de.text, new RegExp(`jeder zweite Bolzen.*trudeln sie ${D.shaken} s`, 'i'), id);
     assert.match(en.text, new RegExp(`every second bolt.*tumble for ${D.shaken} s`), id);
   }

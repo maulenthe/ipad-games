@@ -1403,7 +1403,7 @@ export const EN = {
     // QA 08.12. (Vorposten W12): armour as the cause in preview and defeat (sim/breach.js armorCause).
     '{good} prallen ab': '{good} bounce off',
     // Probe „Sperrfeuer“ (09.12., Eisgang)
-    'Sperrfeuer': 'Barrage',
+    'Trudeln': 'Tumbling',
     'Flieger': 'Flyers',
     '{n} Bolzen trafen trudelnde Flieger': '{n} bolts hit tumbling flyers',
     'Getroffene Flieger trudeln {n} s': 'Hit flyers tumble for {n} s',

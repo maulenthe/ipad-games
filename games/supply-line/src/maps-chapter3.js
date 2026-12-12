@@ -172,7 +172,7 @@ export const CHAPTER_3 = {
         {
           id: 'flak', opens: ['gaswell', 'flakworks', 'flak'], when: { after: 3 }, locked: 'Kommt nach Welle 3.',
           // Probe „Sperrfeuer“ (09.12.): the card names the rule before the first flyers (W4).
-          title: 'Kette F und Sperrfeuer', icon: 'flak',
+          title: 'Kette F und Trudeln', icon: 'flak',
           text: 'Das Flakwerk macht aus Gas und Eisen Schrapnell. Die Flak trifft nur Flieger. Hier weichen Flieger aus: Jeder zweite Bolzen fliegt vorbei. Nach einem Flak-Treffer trudeln sie 3 s. Dann trifft jeder Bolzen.',
           tipHead: 'So geht’s:',
           tip: 'Flieger folgen dem Fluss (gestrichelte Linie). Stelle die Flak an das Ufer im Knie. Auch die Flak braucht Eisen: Ohne Weg über eine Brücke steht sie nach dem Eisgang still.',
@@ -255,7 +255,7 @@ export const CHAPTER_3 = {
         {
           id: 'flak', opens: ['gaswell', 'flakworks', 'flak'], when: { after: 2 }, locked: 'Kommt nach Welle 2.',
           // Sperrfeuer (12.12.): the card names the rule before the twelve flyers of W12.
-          title: 'Kette F und Sperrfeuer', icon: 'flak',
+          title: 'Kette F und Trudeln', icon: 'flak',
           text: 'Die Gasbohrung steht nur am Eis. Das Flakwerk macht aus Gas und Eisen Schrapnell. Die Flak trifft nur Flieger. Hier weichen Flieger aus: Jeder zweite Bolzen fliegt vorbei. Nach einem Flak-Treffer trudeln sie 3 s. Dann trifft jeder Bolzen.',
           tipHead: 'So geht’s:',
           tip: 'Flieger fliegen gerade über das Vorfeld unter dem Gletscher (gestrichelte Linie). Stelle zwei Flak vor Welle 12 dorthin. Auch die Flak braucht Eisen aus der Tasche am Ostrand.',
@@ -350,7 +350,7 @@ export const CHAPTER_3 = {
         {
           id: 'flak', opens: ['gaswell', 'flakworks', 'flak'], when: { after: 2 }, locked: 'Kommt nach Welle 2.',
           // Sperrfeuer (12.12.): the card names the rule before the first flyers (W4).
-          title: 'Kette F und Sperrfeuer', icon: 'flak',
+          title: 'Kette F und Trudeln', icon: 'flak',
           text: 'Die Gasbohrung steht nur am Eis. Das Flakwerk macht aus Gas und Eisen Schrapnell. Die Flak trifft nur Flieger. Hier weichen Flieger aus: Jeder zweite Bolzen fliegt vorbei. Nach einem Flak-Treffer trudeln sie 3 s. Dann trifft jeder Bolzen.',
           tipHead: 'So geht’s:',
           tip: 'Flieger fliegen nicht um das HQ (gestrichelte Linie). Stelle die Flak vor Welle 12 an die Gasse beim Vorposten, neben deine Armbrüste: Dort liegt das Eisen, und Gas versiegt nicht.',
@@ -540,7 +540,7 @@ export const CHAPTER_3_EN = {
         text: 'The river is frozen: your network reaches over the ice. After wave 7 the ice breaks. Then only the two bridges lead to the far bank.',
         tipHead: 'How to:', tip: 'Fetch the ore over the ice first. Before the ice breaks, build a way over a bridge.',
       }, {
-        locked: 'Comes after wave 3.', title: 'Chain F and barrage',
+        locked: 'Comes after wave 3.', title: 'Chain F and tumbling',
         text: 'The flak works turns gas and iron into shrapnel. The flak hits only flyers. Here flyers dodge: every second bolt flies past. After a flak hit they tumble for 3 s. Then every bolt hits.',
         tipHead: 'How to:', tip: 'Flyers follow the river (dashed line). Set the flak on the bank in the knee. The flak needs iron too: without a way over a bridge it stands still after the ice breaks.',
       }],
@@ -565,7 +565,7 @@ export const CHAPTER_3_EN = {
         text: 'On the glacier carriers move 40% slower; links carry 40% less. The ore lies high on the east side.',
         tipHead: 'How to:', tip: 'Two ways: over the ice (safe, slow) or along the edge beside the road (fast, but saboteurs).',
       }, {
-        locked: 'Comes after wave 2.', title: 'Chain F and barrage',
+        locked: 'Comes after wave 2.', title: 'Chain F and tumbling',
         text: 'The gas well stands only by the ice. The flak works turns gas and iron into shrapnel. The flak hits only flyers. Here flyers dodge: every second bolt flies past. After a flak hit they tumble for 3 s. Then every bolt hits.',
         tipHead: 'How to:', tip: 'Flyers fly straight over the forefield below the glacier (dashed line). Put two flak there before wave 12. The flak needs iron from the pocket on the east side too.',
       }, {
@@ -594,7 +594,7 @@ export const CHAPTER_3_EN = {
         text: 'The fields at the HQ are small and soon empty. The big fields lie at the outpost. The enemies pass it first.',
         tipHead: 'How to:', tip: 'Move your defence to the outpost. A depot chain to the HQ is long, and from wave 9 saboteurs cut it.',
       }, {
-        locked: 'Comes after wave 2.', title: 'Chain F and barrage',
+        locked: 'Comes after wave 2.', title: 'Chain F and tumbling',
         text: 'The gas well stands only by the ice. The flak works turns gas and iron into shrapnel. The flak hits only flyers. Here flyers dodge: every second bolt flies past. After a flak hit they tumble for 3 s. Then every bolt hits.',
         tipHead: 'How to:', tip: 'Flyers do not fly around the HQ (dashed line). Before wave 12, set the flak at the lane by the outpost, next to your crossbows: the iron lies there, and gas never runs dry.',
       }, {
