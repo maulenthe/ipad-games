@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.306.2 – 2026-12-12 · Aufräumen im Code (keine sichtbare Änderung)
+- Wie ein neues Gebäude aufsetzt und wie ein abgerissenes verschwindet, steuert jetzt eine eigene Datei. Im Spiel ändert sich nichts.
+
 ## v0.306.1 – 2026-12-12 · Nordlager: Die Finale-Zeile ist eine Zeile kürzer
 - Steht dort „knapp“, ersetzt die Zeile „Ohne Bau: Wellen früh rufen hält · −9 ♥ · abwarten Niederlage“ jetzt die Zeile „wenn du nichts mehr baust“. So liest du vier statt fünf Zeilen.
 

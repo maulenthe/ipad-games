@@ -12,7 +12,8 @@ import { drawIceLinks } from './thawview.js';
 import { drawAirway } from './airview.js';
 import { noteBosses, drawBossGround, drawBossSteam } from './bossview.js';
 import { createWindows, homeGroups } from './sceneryview.js';
-import { buildPose, drawCorners, drawDust, drawLink, drawUnlink, easeInOut } from './buildfx.js';
+import { buildPose, drawCorners, easeInOut } from './buildfx.js';
+import { createSettle } from './settleview.js';
 import { softPuff, noteFx, drawScorch, drawParticles, drawFalls, airLift, drawBounceMarks } from './fxview.js';
 import { drawPuddles, drawMines, drawShells, drawFx } from './shotview.js';
 import { drawShadow, drawHqPlate, drawSelection, ROMAN_TIER } from './sitemarks.js';
@@ -169,9 +170,8 @@ export function createRenderer(canvas) {
   const terrainCache = createTerrainCache(); // terrain and board bitmaps (terraincache.js)
   const drawWindows = createWindows(); // ART P3: windows light up inside the net light
   let homes = { key: '', set: null }; // ART R2: the lived-in scenery groups of view.homes
-  // Render-side memory (never saved): when a building appeared, displayed tower angles.
+  // Render-side memory (never saved): displayed tower angles; new and demolished pieces in settleview.js.
   let knownState = null;
-  const appeared = new Map();
   const signSeen = new Map(); // field -> last sign state (feel: locked -> open pops)
   const signOpened = new Map(); // field -> time its sign opened
   const upgraded = new Map(); // SL-026: tower id -> { ups: [p0, p1], at, path, tier } – the upgrade "wow" plays once
@@ -188,12 +188,9 @@ export function createRenderer(canvas) {
   const bossIds = new Set(); // ART T: a Durchschlag on a boss flashes longer (reused every frame)
   // Buildings seen last frame (demolish). Ammo gauges and warning badges: gaugeview.js.
   const gauges = createGauges(ctx);
-  const seenB = new Map(); // id -> { b, f }
+  const settle = createSettle(ctx); // ART P1/P2: pieces set down and demolished
+  let frameNo = 0; // frames with buildings drawn (seeds the Tesla zigzag)
   const depotFlares = new Map(); // ART I3: depot id -> view time a carrier last left or passed it
-  const sinking = []; // { b, t0 } – demolished buildings sink and fade (at most 6)
-  const settling = []; // ART P1: { b, t0, dust } – buildings set down in the last 1.2 s (dust ring, link light)
-  const pathAim = new Map(); // ART P1.5 + R1 „Gewehr ab“: tower id -> angle to the nearest path tile (its rest between waves)
-  let frameNo = 0;
   let lastNow = 0;
   const wayPreview = createWayPreview(); // ART S3
   let wayLast = null; // { g, at }: the last way preview, fades out after the choice
@@ -535,98 +532,6 @@ export function createRenderer(canvas) {
   }
 
   /**
-   * ART P2 „Abriss“: a demolished piece lifts 0.25 tiles and fades, its link goes out from the piece back to the depot,
-   * then the dust ring of P1.3 (only above minZoom).
-   */
-  function drawSinking(state, T, now, time) {
-    const D = A.fx.demolish;
-    const dust = A.build.dust;
-    for (let i = sinking.length - 1; i >= 0; i--) {
-      const k = sinking[i];
-      const f = (now - k.t0) / D.life;
-      if (f < 0 || f >= 1 + dust.life / D.life) { sinking.splice(i, 1); continue; }
-      const s = def(k.b.type).size * T;
-      const x = k.b.col * T;
-      const y = k.b.row * T;
-      if (f >= 1) {
-        if (zoomNow >= A.build.minZoom) drawDust(ctx, x, y, s, T, (f - 1) * D.life / dust.life, smokeCol);
-        continue;
-      }
-      const home = k.home !== undefined ? state.buildings.find((h) => h.id === k.home) : null;
-      if (home) {
-        const a = centerOf(home);
-        drawUnlink(ctx, a.x * T, a.y * T, x + s / 2, y + s / 2, f, zoomNow);
-      }
-      ctx.save();
-      ctx.globalAlpha = 1 - f;
-      ctx.translate(0, -D.rise * T * easeOut(f));
-      setNodeLook({ on: false, glowA: 0, level: k.b.level ?? 1 }); // ART I3: a demolished depot goes dark
-      drawBuildingShape(ctx, k.b.type, x, y, s, k.b, time, null);
-      ctx.restore();
-    }
-  }
-
-  /**
-   * ART P1: note a building that was just set down – its dust ring (only the last `dustLast` of a quick row of builds)
-   * and, for a tower, the angle to the nearest path tile (it looks there once after it lands).
-   */
-  function noteSettle(state, b, now) {
-    const D = A.build.dust;
-    let quick = 0;
-    for (let i = settling.length - 1; i >= 0; i--) {
-      if (now - settling[i].t0 > D.dustGap) break;
-      quick++;
-      if (quick >= D.dustLast) settling[i].dust = false;
-    }
-    settling.push({ b, t0: now, dust: true });
-    if (!def(b.type).tower) return;
-    const map = getMap(state.mapId);
-    const c = centerOf(b);
-    const R = A.build.detail.path;
-    let best = Infinity;
-    for (let r = Math.floor(c.y - R); r <= c.y + R; r++) {
-      for (let col = Math.floor(c.x - R); col <= c.x + R; col++) {
-        if (col < 0 || r < 0 || col >= map.cols || r >= map.rows || map.terrainAt(col, r) !== TERRAIN.path) continue;
-        const dd = (col + 0.5 - c.x) ** 2 + (r + 0.5 - c.y) ** 2;
-        if (dd < best) { best = dd; pathAim.set(b.id, Math.atan2(r + 0.5 - c.y, col + 0.5 - c.x)); }
-      }
-    }
-  }
-
-  /** ART P1.3/P1.4: dust ring when a piece lands, light dot along the link from its home depot (over the buildings). */
-  function drawSettling(net, T, now) {
-    for (let i = settling.length - 1; i >= 0; i--) {
-      const k = settling[i];
-      const age = now - k.t0;
-      if (age >= A.build.total || age < 0 || !seenB.has(k.b.id)) {
-        settling.splice(i, 1);
-        continue;
-      }
-      const pose = buildPose(age);
-      const b = k.b;
-      const s = def(b.type).size * T;
-      if (pose.dust != null && k.dust && zoomNow >= A.build.minZoom) drawDust(ctx, b.col * T, b.row * T, s, T, pose.dust, smokeCol);
-      if (pose.link == null) continue;
-      const home = linkHome(net, b);
-      if (!home) continue;
-      const a = centerOf(home);
-      const c = centerOf(b);
-      drawLink(ctx, a.x * T, a.y * T, c.x * T, c.y * T, T, pose.link, Math.hypot(c.x - a.x, c.y - a.y), zoomNow);
-    }
-  }
-
-  /** The node a new building gets its goods from: its home depot, for a depot or HQ the first linked node. */
-  function linkHome(net, b) {
-    const id = net.homeOf.get(b.id);
-    if (id !== undefined && id !== b.id) return net.depotById.get(id) ?? null;
-    for (const l of net.links) {
-      if (l.a.id === b.id) return l.b;
-      if (l.b.id === b.id) return l.a;
-    }
-    return null;
-  }
-
-  /**
    * Leistung (CEO 06.12., Endlos W18): terrain and net light (layer 3: glow, pools, cool tone, grid, dusk – up to 7
    * full-screen layers) as one cached bitmap at the terrain scale. It is built when the light has looked the same for
    * two frames and drawn with one drawImage; while something changes (lamp grows in, shift glides, zoom bucket) the
@@ -695,8 +600,8 @@ export function createRenderer(canvas) {
   function drawBuildings(state, view, T, time, now, dt) {
     waveNow = state.phase === 'wave';
     gauges.begin(zoomNow, lodNow, waveNow);
-    frameNo++;
-    drawSinking(state, T, now, time);
+    frameNo = settle.begin();
+    settle.drawSinking(state, T, now, time, zoomNow, smokeCol);
     const net = getNetwork(state);
     noteFactoryStates(state, now); // ART K1: Vorrang switches, also of factories outside the view
     const notch = armsNotches(state); // ART S1: Zeughaus notches on the towers it reaches
@@ -705,18 +610,14 @@ export function createRenderer(canvas) {
       const s = d.size * T;
       const x = b.col * T;
       const y = b.row * T;
-      let seen = seenB.get(b.id);
-      if (!seen) { seen = { b, f: 0 }; seenB.set(b.id, seen); }
-      seen.b = b; seen.f = frameNo; seen.home = net.homeOf.get(b.id); // ART P2: the link goes out with a demolition
-
       // ART P1 „Aufsetzen“: a new piece comes down over its spot (buildfx.js); dust and link light after the loop.
-      if (!appeared.has(b.id)) { appeared.set(b.id, now); noteSettle(state, b, now); }
-      const age = now - appeared.get(b.id);
+      // Its home goes along: with a demolition (P2) the link goes out.
+      const age = settle.see(state, b, net.homeOf.get(b.id), now);
       const up = d.tower ? upgradeAnim(b, now) : null;
       const pose = up ? null : buildPose(age);
       // P1.5: one look at the path after it lands; R1 „Gewehr ab“: between waves every tower rests towards the path
       // (flak keeps watching the sky).
-      const swing = !waveNow && (pose ? pose.detail != null : b.type !== 'flak') ? pathAim.get(b.id) : undefined;
+      const swing = !waveNow && (pose ? pose.detail != null : b.type !== 'flak') ? settle.restAim(b.id) : undefined;
       let aim = d.tower ? towerAim(b, dt, swing ?? (b.type === 'flak' ? flakAim(state, b) : b.aim)) : null;
       const spin = A.fx.upgrade.spin;
       if (up && !waveNow && up.p * A.upgradeSeconds < spin) aim += TAU * easeInOut(up.p * A.upgradeSeconds / spin); // ART P2
@@ -802,17 +703,9 @@ export function createRenderer(canvas) {
 
       if (view.selectedId === b.id) drawSelection(ctx, state, b, x, y, s, T); // sitemarks.js
     }
-    drawSettling(net, T, now);
-    // ART P2 „Abriss“: a building gone since the last frame lifts and fades, then a dust ring (drawSinking).
-    if (seenB.size > state.buildings.length) {
-      for (const [id, k] of seenB) {
-        if (k.f === frameNo) continue;
-        seenB.delete(id);
-        depotFlares.delete(id);
-        gauges.forget(id);
-        if (sinking.length < 6) sinking.push({ b: k.b, t0: now, home: k.home });
-      }
-    }
+    settle.drawSettling(net, T, now, zoomNow, smokeCol);
+    // ART P2 „Abriss“: a building gone since the last frame lifts and fades, then a dust ring (settle.drawSinking).
+    settle.sweep(state, now, (id) => { depotFlares.delete(id); gauges.forget(id); });
     drawPrioRide(ctx, T, now); // ART K1: the light dot of the last Vorrang switch
     gauges.drawBadges();
   }
@@ -1482,21 +1375,13 @@ export function createRenderer(canvas) {
     // New game / loaded save: existing buildings appear without animation.
     if (state !== knownState) {
       knownState = state;
-      appeared.clear();
-      seenB.clear();
-      sinking.length = 0;
-      settling.length = 0;
-      pathAim.clear();
+      settle.reset(state);
       gauges.clear();
       shownAim.clear();
       signSeen.clear();
       signOpened.clear();
-      for (const b of state.buildings) appeared.set(b.id, -1e9);
     }
-    if (appeared.size > state.buildings.length * 2 + 16) {
-      const alive = new Set(state.buildings.map((b) => b.id));
-      for (const id of appeared.keys()) if (!alive.has(id)) { appeared.delete(id); shownAim.delete(id); }
-    }
+    settle.prune(state, (id) => shownAim.delete(id));
     terrainCache.update(state, map);
     zoomNow = cam.zoom;
     lodNow = lodOf(T, cam.zoom);
