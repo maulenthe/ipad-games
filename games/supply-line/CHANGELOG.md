@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.305.1 – 2026-12-12 · Aufräumen im Code (keine sichtbare Änderung)
+- Munitionsbalken der Türme, Lagerbalken der Werke und die Warnzeichen hungriger Türme zeichnet jetzt eine eigene Datei. Im Spiel ändert sich nichts.
+
 ## v0.305.0 – 2026-12-12 · Nordlager: Die Vorschau rechnet das Finale vor (Probe)
 - **Ab Welle 20 zeigt die Wellen-Vorschau eine Zeile „Finale (Welle 25)“.** Das Spiel spielt dafür alle Wellen bis zum Ende im Voraus – so, als ob du nichts mehr baust und jede Pause abwartest. Die Vorschau der nächsten Welle sagt dir, ob du *diese* Welle hältst; die neue Zeile sagt dir, ob deine Linie auch das Finale hält, wenn die Lager über mehrere Wellen leer laufen.
 - **Der Grund steht darunter:** „Armbrust leer – Bolzenwerkstatt bekommt zu wenig Holz · mit voller Munition: hält ohne Verlust“ heißt: Nicht die Türme sind zu schwach, der Nachschub geht aus. Sonst steht dort „Türme zu schwach“.
