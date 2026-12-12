@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { CONFIG } from '../src/config.js';
-import { createState, step } from '../src/sim/state.js';
+import { createState, step, SAVE_VERSION } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 import { serialize, deserialize } from '../src/sim/save-format.js';
 import { random, randInt, pick } from '../src/engine/rng.js';
@@ -69,7 +69,16 @@ function fuzz(seed, count, mapId = CONFIG.defaultMap) {
     if (!r.ok) assert.equal(typeof r.reason, 'string');
     const ticks = randInt(drv, 0, 12);
     for (let t = 0; t < ticks; t++) step(s, DT);
-    if (i % 250 === 0) checkInvariants(s, `action ${i}`);
+    if (i % 250 === 0) {
+      checkInvariants(s, `action ${i}`);
+      // A resumed game must respond to the same next action and simulation ticks.
+      const uninterrupted = structuredClone(s);
+      const resumed = deserialize(serialize(s));
+      const next = randomAction({ rng: drv.rng }, uninterrupted);
+      assert.deepEqual(applyAction(resumed, next), applyAction(uninterrupted, next), `${mapId}: action ${i} after loading`);
+      for (let tick = 0; tick < 20; tick++) { step(uninterrupted, DT); step(resumed, DT); }
+      assert.deepEqual(JSON.parse(serialize(resumed)), JSON.parse(serialize(uninterrupted)), `${mapId}: action ${i} continuation`);
+    }
   }
   checkInvariants(s, 'end');
   return s;
@@ -89,8 +98,85 @@ test('fuzz on every map: 1,000 random actions keep the invariants', () => {
     const s = fuzz(5, 1000, mapId);
     assert.equal(s.mapId, mapId);
     const back = deserialize(serialize(s));
-    for (let i = 0; i < 100; i++) step(back, DT);
+    assert.deepEqual(back, JSON.parse(serialize(s)), `${mapId}: save round trip`);
+    // Loading must preserve the subsequent simulation, not just the JSON shape.
+    for (let i = 0; i < 100; i++) { step(s, DT); step(back, DT); }
+    checkInvariants(back, `${mapId}: after loading`);
+    assert.deepEqual(JSON.parse(serialize(back)), JSON.parse(serialize(s)), `${mapId}: continuation after loading`);
   }
+});
+
+test('every supported save version has a migration path and remains playable', () => {
+  // Version labels on a current-shaped state exercise every migration entry point.
+  // Historical schemas are covered by the dedicated migration tests, not simulated here.
+  for (let version = 1; version <= SAVE_VERSION; version++) {
+    const old = createState(17);
+    old.saveVersion = version;
+    const back = deserialize(JSON.stringify(old));
+    assert.equal(back.saveVersion, SAVE_VERSION, `version ${version}`);
+    assert.equal(back.seed, 17, `version ${version}: seed`);
+    for (let tick = 0; tick < 100; tick++) step(back, DT);
+    checkInvariants(back, `version ${version}`);
+    assert.deepEqual(deserialize(serialize(back)), JSON.parse(serialize(back)), `version ${version}: round trip`);
+  }
+});
+
+test('historical starting and built-network saves migrate and keep running', () => {
+  const fixtures = JSON.parse(readFileSync(new URL('./historical-saves.json', import.meta.url), 'utf8'));
+  assert.deepEqual(fixtures.map((f) => f.version), Array.from({ length: SAVE_VERSION }, (_, i) => i + 1));
+  for (const { version, state, progressed, later } of fixtures) {
+    if (version > 1) {
+      for (const type of ['depot', 'sawmill', 'boltshop', 'crossbow']) {
+        assert.ok(progressed.buildings.some(b => b.type === type), `version ${version}: built ${type}`);
+      }
+      assert.equal(progressed.phase, 'wave', `version ${version}: a running wave`);
+      assert.ok(progressed.enemies.length > 0, `version ${version}: enemies in flight`);
+      assert.ok(progressed.carriers.length > 0, `version ${version}: deliveries in flight`);
+    }
+    if (version > 1) assert.ok(later.wave >= 4 && later.phase === 'wave', `version ${version}: later wave`);
+    for (const sample of [state, progressed, later]) {
+      assert.equal(sample.saveVersion, version);
+      const back = deserialize(JSON.stringify(sample));
+      assert.equal(back.saveVersion, SAVE_VERSION, `version ${version}`);
+      assert.equal(back.seed, 17, `version ${version}: seed`);
+      if (version > 1) {
+        assert.deepEqual(back.buildings.map(b => b.type), sample.buildings.map(b => b.type), `version ${version}: buildings`);
+        // Save the live wave, not merely its phase and the static network.
+        for (const enemy of sample.enemies) {
+          const loaded = back.enemies.find(e => e.id === enemy.id);
+          assert.ok(loaded, `version ${version}: enemy ${enemy.id} survives migration`);
+          for (const key of ['type', 'hp', 'pos']) assert.equal(loaded[key], enemy[key], `version ${version}: enemy ${enemy.id} ${key}`);
+        }
+        for (const carrier of sample.carriers) {
+          const loaded = back.carriers.find(c => c.id === carrier.id);
+          assert.ok(loaded, `version ${version}: carrier ${carrier.id} survives migration`);
+          for (const key of ['good', 'to', 'd']) assert.equal(loaded[key], carrier[key], `version ${version}: carrier ${carrier.id} ${key}`);
+        }
+      }
+      for (let tick = 0; tick < 100; tick++) step(back, DT);
+      checkInvariants(back, `historical version ${version}`);
+      const resumed = deserialize(serialize(back));
+      assert.deepEqual(resumed, JSON.parse(serialize(back)), `version ${version}: round trip`);
+      for (let tick = 0; tick < 100; tick++) { step(back, DT); step(resumed, DT); }
+      assert.deepEqual(JSON.parse(serialize(resumed)), JSON.parse(serialize(back)), `version ${version}: continuation after loading`);
+    }
+  }
+});
+
+test('a cableway built by the historical version 35 is removed when loading', () => {
+  const fixtures = JSON.parse(readFileSync(new URL('./historical-saves.json', import.meta.url), 'utf8'));
+  const old = fixtures.find(f => f.version === 35).special;
+  const cable = old.buildings.find(b => b.type === 'cableway');
+  assert.ok(cable, 'the original game built the cableway');
+  assert.equal(old.mapId, 'nordlager');
+  const back = deserialize(JSON.stringify(old));
+  assert.equal(back.mapId, old.mapId);
+  assert.equal(back.buildings.some(b => b.type === 'cableway'), false);
+  assert.equal(back.gold, old.gold + Math.floor(cable.invested * CONFIG.economy.refundRate));
+  assert.equal(back.saveVersion, SAVE_VERSION);
+  for (let tick = 0; tick < 100; tick++) step(back, DT);
+  checkInvariants(back, 'historical cableway');
+  assert.deepEqual(deserialize(serialize(back)), JSON.parse(serialize(back)));
 });
 
 test('determinism: same seed + same actions = same final state', () => {
