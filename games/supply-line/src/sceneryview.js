@@ -13,7 +13,7 @@ const TAU = Math.PI * 2;
 /** Chapter look of a biome: I (coal), II (coast, mountain), III (winter). */
 /** Colours of the pieces: the chapter look, the day plate its own (CONFIG.dayPlate). */
 export function sceneryColours(biome) {
-  return (biome === 'day' && THEME.scenery.day) || THEME.scenery[sceneryLook(biome)];
+  return ((biome === 'day' || biome === 'winterDay') && THEME.scenery[biome]) || THEME.scenery[sceneryLook(biome)];
 }
 
 export function sceneryLook(biome) {
@@ -120,7 +120,7 @@ function coveredBy(p, buildings) {
 /** The piece bodies (terrain cache, world px). hidden = Set of piece indices under a building. */
 export function drawScenery(g, map, T, hidden) {
   const C = THEME.scenery;
-  const L = sceneryColours(map.biome);
+  const L = sceneryColours(map.look ?? map.biome);
   g.save();
   if (L.shadow) { // day plate: the same pieces once in the shadow colour, offset to the bottom right
     const sh = { body: L.shadow, roof: L.shadow, line: L.shadow };
@@ -254,7 +254,7 @@ export function createWindows() {
     signs.length = 0;
     const pieces = sceneryOf(map);
     const C = THEME.scenery;
-    const col = sceneryColours(map.biome).light;
+    const col = sceneryColours(map.look ?? map.biome).light;
     const fresh = [];
     pieces.forEach((p, i) => {
       if (!p.window || hidden?.has(i)) return;
@@ -280,7 +280,7 @@ export function createWindows() {
     // ART R2: a lived-in group – its window burns also outside the net light, a bed of 3 lines lies in front of it.
     if (homes?.size) {
       const R = CONFIG.anim.held.home;
-      const bed = map.biome === 'day' ? THEME.held.bedDay : THEME.held.bedNight;
+      const bed = map.day ? THEME.held.bedDay : THEME.held.bedNight;
       for (const g of homeOn.keys()) if (!homes.has(g)) homeOn.delete(g);
       const grew = homeSize !== null && homes.size > homeSize;
       pieces.forEach((p, i) => {

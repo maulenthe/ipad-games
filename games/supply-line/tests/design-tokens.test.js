@@ -49,7 +49,7 @@ test('the boot screen uses the scale before the theme exists', () => {
 });
 
 test('the gate sign measures its name in the font size it shows (fs-body)', () => {
-  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const main = readFileSync(new URL('../src/mapwatch.js', import.meta.url), 'utf8'); // Code-Atlas Scheibe 15
   assert.match(css, /\.gate-sign \{[^}]*font: 800 var\(--fs-body\)/);
   assert.match(main, /signCtx\.font = `800 \$\{THEME\.css\['fs-body'\]\}/);
 });

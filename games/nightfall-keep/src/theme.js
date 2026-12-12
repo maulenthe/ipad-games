@@ -93,6 +93,9 @@ export const THEME = {
     stake: ['#a97848', '#564a4d'], stakeLight: ['#d9b07a', '#7d6b66'], roof: ['#c8674e', '#5e434b'],
     smoke: ['#f6f2ea', '#8d97ab'], villager: ['#d98c6a', '#7a5a58'], villagerAlt: ['#7f9cc4', '#4c5c78'],
     lamp: '#ffd27a', ok: '#5aa35f', blocked: '#d9574b',
+    // Ground details (landscape.js): bare earth, wheel ruts, moss on stones, mushroom caps.
+    dirt: ['#bfa274', '#363f51'], dirtLight: ['#d8c196', '#414a5c'], rut: ['#b39468', '#323b4c'],
+    moss: ['#7f9c58', '#33465a'], cap: ['#d0584a', '#5e4152'],
   },
   // A map's own face (CONFIG terrain `look`): these keys replace the landscape colours above.
   looks: {
@@ -152,6 +155,7 @@ export const THEME = {
       leaf: ['#e4ece9', '#7d8fae'], leafDark: ['#7d9a8a', '#3a4c62'], pine: ['#4a6c62', '#2c4054'],
       flower: ['#ffffff', '#8597b8'], blossom: ['#cf8a80', '#7a6a8c'], tuft: ['#b1bfc6', '#3e4c64'],
       lane: ['#cbbca2', '#56607a'], laneEdge: ['#b2a389', '#4a5470'],
+      dirt: ['#c9c2b4', '#4a5670'], dirtLight: ['#dcd8cf', '#55627c'], rut: ['#b7ad9b', '#46526a'], moss: ['#f4f7f8', '#6b7d9c'],
       field: ['#ece8de', '#5a6278'], furrow: ['#c5bca9', '#4a5268'], sprout: ['#d4dcd6', '#55657c'],
     },
   },

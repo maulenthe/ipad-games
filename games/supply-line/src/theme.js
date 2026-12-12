@@ -63,10 +63,12 @@ const BIOMES = {
   winter: {
     ground: '#262d36', patch: ['#303845', '#2a313b'], patchAlpha: 0, path: '#403b38', pathEdge: 'rgba(138,150,163,0.35)',
     terrain: { forest: ['#2a3436', '#2c3a3a'], water: ['#2f3c48', 'rgba(138,150,163,0.4)'] },
-    feature: { kind: 'drifts', color: 'rgba(70,80,94,0.6)', lee: 'rgba(30,36,44,0.5)', share: 0.06 },
+    // ART W4 (Art 12.12.): drifts as moon edges – arcs 1.0–1.5 tiles (len: [min, spread]), light top edge 1.5 px.
+    feature: { kind: 'drifts', color: 'rgba(201,211,220,0.18)', lee: 'rgba(30,36,44,0.5)', share: 0.06, len: [1, 0.5], width: 1.5 },
     // blend 'color' (B3.3 asks soft-light @ 0.20; measured that leaves the snow grey, R − B −7): hue of the lamp,
     // brightness of the snow – warm R − B ≥ +6 with a lift of ≈ 1 L*, one even tint inside the network.
-    light: { glow: '#ffc87a', glowA: 0.3, blend: 'color', dusk: '#06080c', duskA: 0.45,
+    // ART W4: dusk cool blue, not black (#06080c @ 0.45 left two thirds of Polarnacht at #181c23).
+    light: { glow: '#ffc87a', glowA: 0.3, blend: 'color', dusk: '#0b1424', duskA: 0.30,
       pool: { color: '#ffc87a', alpha: 0.06, depot: 0.8, hq: 1.2 } },
     factory: { light: '#ffc87a', glowMul: 1.25, smoke: '#dfe6ee', lifeMul: 1.3 },
     snowEdge: { color: 'rgba(223,230,238,0.45)', width: 2 },
@@ -91,6 +93,22 @@ const BIOMES = {
     grid: '#2c3320', plate: '#8f9a66', // plate: raw site plate (ART I1) a step darker than the meadow, not lighter
     shadow: 'rgba(40,48,20,0.30)', smoke: '#6a6660', plan: BASE_PLAN,
   },
+  // Probe „Wintertag“ (ART W1, Q3 Spalte III; only winter maps in CONFIG.dayPlate): snow by day, low sun from the top
+  // left. The map keeps its biome `winter` (ice, pines, train), only the palette changes (map.look). Dark pieces stand
+  // on light snow; haze lightens outside (Q1), never darkens. Drifts: white 2 px arcs (Q3), longer than at night.
+  winterDay: {
+    ground: '#c3ccd6', patch: ['#c3ccd6', '#c3ccd6'], patchAlpha: 0, path: '#4a413b', pathEdge: 'rgba(241,244,246,0.6)',
+    terrain: { forest: ['#6f8580', '#4d6660'], water: ['#a9c3d6', 'rgba(93,116,135,0.5)'] },
+    feature: { kind: 'drifts', color: 'rgba(255,255,255,0.35)', lee: null, share: 0.06, len: [1.5, 1.5], width: 2 }, // Q3: no lee line
+    light: { glow: '#ffc06a', glowA: 0, blend: 'color', dusk: '#e6ecf2', duskA: 0.30, pathShare: 0.5,
+      pool: { color: '#ffe2a8', alpha: 0.10, depot: 0.6, hq: 1.2, blend: 'soft-light' } },
+    air: { outline: '#2a2f2c', outlineW: 1.5, shadow: [0.25, 0.25], shadowA: 0.30 },
+    factory: { light: '#ffc87a', glowMul: 1, smoke: '#6a6660', lifeMul: 1.3 },
+    snowEdge: { color: 'rgba(255,255,255,0.75)', width: 2 },
+    grid: '#2f3a48', plate: '#a7b1bd', // raw site plate a step darker than the snow
+    shadow: 'rgba(40,55,90,0.28)', smoke: '#6a6660',
+    plan: { ground: '#3a4350', forest: '#3a4f50', field: '#4a525e', water: '#5a7086' },
+  },
 };
 
 // ART B3.1/B3.2 (winter details, drawn by winterview.js). Sizes in tiles, line widths in px at zoom 1.
@@ -102,7 +120,7 @@ const WINTER_ART = {
   snow: '#dfe6ee',
   band: { color: '#8a96a3', alpha: 0.35, path: 0.1, wobble: 0.03 },
   tracks: { color: '#2f2b29', alpha: 0.6, width: 1.5, off: 0.18 },
-  pine: { size: 0.34, color: '#2c3a3a', cap: 0.55, shadow: 'rgba(0,0,0,0.35)' },
+  pine: { size: 0.34, color: '#2c3a3a', cap: 0.6, capColor: '#c9d3dc', shadow: 'rgba(0,0,0,0.35)' }, // cap: ART W4
   oreRim: 0.3,
   ice: { crack: 'rgba(138,150,163,0.4)', crackLight: 'rgba(223,230,238,0.15)', snow: 'rgba(58,68,82,0.5)', snowShare: 0.1,
     gloss: 'rgba(223,230,238,0.06)', glossW: 0.3,
@@ -129,6 +147,27 @@ const WINTER_ART = {
   // B3.4: snowed-in train (landmark), snow fences
   loco: { body: '#3a3330', rail: '#5a5f66', snowA: 0.5, tilt: 15 },
   fence: { color: '#5a5f66', width: 1.5, post: 0.16, gap: 0.16, share: 0.5 },
+};
+
+// Probe „Wintertag“ (ART W1): the winter parts by day – pines with a white cap, light ice with a slate rim and cracks,
+// white snow on the ice and the train, the path edge a white snow wall, shadows blue on the snow (Q3).
+const WINTER_DAY_ART = {
+  ...WINTER_ART,
+  band: { ...WINTER_ART.band, color: '#f1f4f6', alpha: 0.6 },
+  pine: { ...WINTER_ART.pine, color: '#4d6660', cap: 0.8, capColor: '#f1f4f6', shadow: 'rgba(40,55,90,0.28)' },
+  ice: { ...WINTER_ART.ice, crack: 'rgba(93,116,135,0.5)', crackLight: 'rgba(255,255,255,0.35)', snow: 'rgba(241,244,246,0.55)',
+    gloss: 'rgba(255,255,255,0.25)' },
+  iceArc: { color: '#5d7487', alpha: 0.9 }, // the ice rim at the shore (Q3: rim #5d7487, 2 px)
+  loco: { ...WINTER_ART.loco, body: '#4a413b', snowA: 0.7 },
+  snow: '#ffffff',
+  // ART W2 „Spur im Schnee“ (wayview.js): under every way a track per stage – sizes in tiles, a = opacity.
+  // 0 Fußspur: dot pairs every `step` (no dashed line), 1 Furche with a soft edge (px), 2 geräumtes Bett with a white
+  // snow wall each side (px). Limit: ≤ 0.34 tiles, @ ≤ 0.6, never darker than the enemy path.
+  track: {
+    foot: { dia: 0.06, apart: 0.07, step: 0.2, color: '#8e9cab', a: 0.55 },
+    furrow: { w: 0.22, soft: 2, color: '#9aa6b3', a: 0.5 },
+    bed: { w: 0.34, color: '#7e8a98', a: 0.55, wall: '#ffffff', wallA: 0.6, wallW: 1.5 },
+  },
 };
 
 // ART B5 „Felder sind Gelände, die Karte ist eine Modellplatte“ (src/fieldart.js, src/boardview.js). Sizes in tiles.
@@ -175,6 +214,7 @@ const BOARD = {
 export const THEME = {
   biomes: BIOMES,
   winterArt: WINTER_ART,
+  winterArtDay: WINTER_DAY_ART, // Probe „Wintertag“ (ART W1), winterview.js setWinterLook
   terrace: TERRACE,
   fieldArt: FIELD_ART,
   board: BOARD,
@@ -522,6 +562,9 @@ THEME.scenery = {
   // ART Q3/Q1: body and roof of chapter I by day, lit windows #ffd36b, dark ones #4a4232 (not black on the meadow).
   day: { body: '#85735a', roof: '#6a5a48', line: '#4a4232', light: '#ffd36b', windowDark: '#4a4232',
     shadow: 'rgba(40,48,20,0.30)', drop: [0.08, 0.10] },
+  // ART W1/Q3 Spalte III: chapter III by day – grey-brown wood, snow roofs, long blue shadows (low winter sun).
+  winterDay: { body: '#948c80', roof: '#7a7268', line: '#4a4232', light: '#ffd36b', windowDark: '#4a4232',
+    snow: '#f1f4f6', snowA: 0.85, shadow: 'rgba(40,55,90,0.28)', drop: [0.14, 0.10] },
 };
 THEME.mask = '#000000'; // Netzlicht: ink that erases the dusk (destination-out)
 // ART I1/I3 (Art 05.12.): network nodes are stops on a line plan – a brass ring without a tile. Sizes in tiles

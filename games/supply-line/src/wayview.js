@@ -127,6 +127,7 @@ export function drawWayLines(ctx, state, T, zoom, now, netView) {
     if (!fresh) noteGrowth(state, now);
   }
   const px = 1 / zoom;
+  snow = getMap(state.mapId).look === 'winterDay' ? THEME.winterArtDay.track : null; // ART W2
   ctx.save();
   ctx.lineCap = 'round';
   if (!netView) {
@@ -153,6 +154,8 @@ export function drawWayLines(ctx, state, T, zoom, now, netView) {
   ctx.restore();
 }
 
+let snow = null; // ART W2: the track values on the winter day plate, else null
+
 /** One way in `stage`, only the part between lo and hi (tiles from a). */
 function stroke(ctx, w, stage, T, px, dim, lo, hi) {
   const iv = w.iv;
@@ -163,6 +166,11 @@ function stroke(ctx, w, stage, T, px, dim, lo, hi) {
     ctx.globalAlpha = dim * iv[i + 2];
     const x0 = (w.ax + w.ux * s) * T, y0 = (w.ay + w.uy * s) * T;
     const x1 = (w.ax + w.ux * e) * T, y1 = (w.ay + w.uy * e) * T;
+    if (snow) {
+      snowTrack(ctx, w, stage, s, e, T, px);
+      ctx.globalAlpha = dim * iv[i + 2];
+      if (stage === 0) continue; // W2: the footprints are the path – a white dashed line vanishes on snow
+    }
     if (stage === 0) {
       ctx.setLineDash([5 * px, 7 * px]);
       ctx.strokeStyle = WAY_COLORS.path;
@@ -181,6 +189,54 @@ function stroke(ctx, w, stage, T, px, dim, lo, hi) {
     }
   }
   ctx.globalAlpha = 1;
+}
+
+/** ART W2 „Spur im Schnee“: the track under a way of `stage` between s and e (tiles from a), at the current alpha. */
+function snowTrack(ctx, w, stage, s, e, T, px) {
+  const a = ctx.globalAlpha;
+  const nx = -w.uy, ny = w.ux;
+  const x0 = (w.ax + w.ux * s) * T, y0 = (w.ay + w.uy * s) * T;
+  const x1 = (w.ax + w.ux * e) * T, y1 = (w.ay + w.uy * e) * T;
+  if (stage === 0) {
+    const F = snow.foot;
+    ctx.globalAlpha = a * F.a;
+    ctx.fillStyle = F.color;
+    const r = (F.dia / 2) * T;
+    const o = (F.apart / 2) * T;
+    ctx.beginPath();
+    for (let d = Math.ceil(s / F.step) * F.step; d <= e; d += F.step) {
+      const x = (w.ax + w.ux * d) * T, y = (w.ay + w.uy * d) * T;
+      ctx.moveTo(x + nx * o + r, y + ny * o); ctx.arc(x + nx * o, y + ny * o, r, 0, TAU);
+      ctx.moveTo(x - nx * o + r, y - ny * o); ctx.arc(x - nx * o, y - ny * o, r, 0, TAU);
+    }
+    ctx.fill();
+  } else if (stage === 1) {
+    const F = snow.furrow;
+    ctx.strokeStyle = F.color;
+    ctx.globalAlpha = a * F.a * 0.5; // soft edge
+    ctx.lineWidth = F.w * T + 2 * F.soft * px;
+    line(ctx, x0, y0, x1, y1);
+    ctx.globalAlpha = a * F.a;
+    ctx.lineWidth = F.w * T;
+    line(ctx, x0, y0, x1, y1);
+  } else {
+    const B = snow.bed;
+    ctx.lineCap = 'butt';
+    ctx.globalAlpha = a * B.a;
+    ctx.strokeStyle = B.color;
+    ctx.lineWidth = B.w * T;
+    line(ctx, x0, y0, x1, y1);
+    ctx.globalAlpha = a * B.wallA;
+    ctx.strokeStyle = B.wall;
+    ctx.lineWidth = B.wallW * px;
+    const o = (B.w / 2) * T + (B.wallW / 2) * px;
+    ctx.beginPath();
+    ctx.moveTo(x0 + nx * o, y0 + ny * o); ctx.lineTo(x1 + nx * o, y1 + ny * o);
+    ctx.moveTo(x0 - nx * o, y0 - ny * o); ctx.lineTo(x1 - nx * o, y1 - ny * o);
+    ctx.stroke();
+    ctx.lineCap = 'round';
+  }
+  ctx.globalAlpha = a;
 }
 
 function line(ctx, x0, y0, x1, y1) {

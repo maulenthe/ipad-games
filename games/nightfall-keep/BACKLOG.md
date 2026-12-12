@@ -55,15 +55,14 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
    ~~**NK-103 Vorhut plündert (v0.82.0, QA 10.12. 6/10)**~~ – erledigt: `sim/plunder.js` (`plunderTargets`, `takeLoot`, `plunderSummary`), Plünderer verlassen die Straße (`walkToLoot` in `combat.js`), Beute fehlt am Morgen (`day.js`), Ring und „💰 −7“ am Tag (`render-signs.js`), Goldsack und „−5“ in der Nacht.
 27. **NK-086 Bäume weichen dem Bau prüfen** (Entscheidung F/Kommentar): Felder neben Bäumen – lohnt ein Waldrand-Bonus für den Hof, oder bleibt der Baum einfach stehen? Erst messen, dann vorschlagen (Ideen).
 
-### Übergabenotiz (2026-12-10, v0.85.0)
+### Übergabenotiz (2026-12-12, v0.86.0)
 
-- **Belagerung:** `siege.hp` (Gegner-LP je Belagerungsnacht, `enemyHpFactor` in `sim/waves.js`). Graupass 0,15; Rabenhöhe und Kronland gemessen, bleiben (`BALANCE.md`). `troopBot` baut ab Nacht 6 zuerst Mauer und Ritter aus.
-- **Plünderung:** `sim/plunder.js`; ein gefallener Plünderer gibt sein Gold zurück (`dropLoot`, `nightReport.recovered`).
-- **Wege:** `villageLanes` in `landscape.js`; Alter über `building.since` (null = alt), Werte in `THEME.lane`.
-- **Mauern:** `src/render-walls.js`, Maße in `THEME.wall`. Baugebiet immer über `buildRadius(state)`.
-- Balance-Messung: Skript außerhalb des Repos, `siegeBot`/`villageBot`/`troopBot` über Seeds je Karte.
-- Steile Mauerzüge (Nord–Süd) lesen sich noch als schmale Pfahlsäule. Idee: Sprite-Blatt für Mauerstücke.
-- Nächstes: NK-086 (Bäume weichen dem Bau), dann Optik 3.0 Punkt 6 (Bodenvariation, Bäume in Gruppen prüfen).
+- **Boden 3.0 (v0.86.0):** `landscape.js` – `meadowGrain`, `dirtPatch`, `earthRoad` (Spuren, Rand), `bush`, `mushroom`, Kronen aus Bögen. Grasbüschel nur über `tuft()` sammeln, `flushTufts()` malt gebündelt.
+- **Tag/Nacht:** `render.js` malt die Landschaft je Karte einmal bei Tag und einmal bei Nacht (`layers`) und blendet über (kein Neumalen mehr in der Dämmerung). Neue Partie → `reset()` erhöht `generation`.
+- Farben neu in `THEME.landscape`: `dirt`, `dirtLight`, `rut`, `moss`, `cap` (Winter eigene Werte).
+- **Belagerung:** `siege.hp` in `sim/waves.js`; Werte gemessen in `BALANCE.md`. **Plünderung:** `sim/plunder.js`. **Wege:** `villageLanes`, Alter über `building.since`.
+- **Mauern:** `render-walls.js`, Maße in `THEME.wall`. Steile Mauerzüge lesen sich noch als schmale Pfahlsäule (Idee: Sprite-Blatt).
+- Nächstes: NK-086 (Bäume weichen dem Bau), dann Häuser mit mehr Details (Fachwerk, Strohdach).
 
 ## Frühere Prüfpunkte
 
@@ -86,6 +85,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - Kamera springt nach einer Eroberung sanft so, dass das ganze Reich sichtbar ist.
 
 ## Erledigt
+
+- **Liebevoller Boden (v0.86.0, Auftrag 3.0 Punkt 6):** Grasbüschel, Klee, Erdflecken, Erdwege mit Spuren, Waldboden mit Büschen, Farnen und Pilzen, Laubkronen aus Bögen, Moos; Tag- und Nachtbild werden überblendet.
 
 - **Wege wachsen mit der Nutzung (v0.85.0, Auftrag 3.0 Punkt 3):** `building.since` (Spielstand v27), `laneWear`/`laneWidth` in `landscape.js`, Karrenspuren und Kiesel ab `THEME.lane.rutsFrom`.
 

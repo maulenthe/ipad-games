@@ -24,7 +24,6 @@ const firstPaths = Object.fromEntries(Object.entries(CONFIG.upgrades).map(([type
 const BUILD_ANIM = 0.4; // seconds: scaffold -> finished building
 const COIN_ANIM = 1.4;
 const STATIC_SCALE = 1; // offscreen pixels per world unit
-const BLEND_STEPS = 24; // static layer is redrawn when the blend crosses a step
 const FIREFLIES = 26;
 const CLOUDS = 4;
 const easeOut = (t) => 1 - (1 - t) * (1 - t);
@@ -48,10 +47,10 @@ export function createRenderer(canvas) {
   let lastPhase = null;
   let primed = false;
 
-  // Offscreen static layer: the grown terrain and the roads (STANDARDS §3).
-  const stat = document.createElement('canvas');
-  const sctx = stat.getContext('2d');
-  let statKey = '';
+  // Offscreen static layers: the grown terrain and the roads, painted once by day and once by night (STANDARDS §3).
+  // Dusk and dawn cross-fade the two layers instead of repainting the terrain.
+  const layers = [0, 1].map(() => { const cv = document.createElement('canvas'); return { cv, c: cv.getContext('2d'), key: '' }; });
+  let generation = 0; // bumped by reset(): a new game repaints both terrain layers
   let statBounds = null;
 
   function resize(w, h) {
@@ -64,13 +63,13 @@ export function createRenderer(canvas) {
 
   // --- Static layer ---------------------------------------------------------
 
-  function drawStatic(state, t) {
+  function drawStatic(state, layer, t) {
     const b = mapBounds();
     const pad = 200;
     statBounds = { x: b.minX - pad, y: b.minY - pad, w: b.maxX - b.minX + 2 * pad, h: b.maxY - b.minY + 2 * pad };
-    stat.width = Math.ceil(statBounds.w * STATIC_SCALE);
-    stat.height = Math.ceil(statBounds.h * STATIC_SCALE);
-    const c = sctx;
+    layer.cv.width = Math.ceil(statBounds.w * STATIC_SCALE);
+    layer.cv.height = Math.ceil(statBounds.h * STATIC_SCALE);
+    const c = layer.c;
     const pal = blendPalette(t);
     c.setTransform(STATIC_SCALE, 0, 0, STATIC_SCALE, -statBounds.x * STATIC_SCALE, -statBounds.y * STATIC_SCALE);
     c.fillStyle = pal.bg;
@@ -79,10 +78,15 @@ export function createRenderer(canvas) {
   }
 
   function ensureStatic(state) {
-    const step = Math.round(blend * BLEND_STEPS);
-    const key = `${step}|${state.campaign}`;
-    if (key !== statKey) { statKey = key; drawStatic(state, step / BLEND_STEPS); }
-    ctx.drawImage(stat, statBounds.x, statBounds.y, statBounds.w, statBounds.h);
+    const key = `${generation}|${state.campaign}`;
+    layers.forEach((layer, t) => {
+      const needed = t ? blend > 0 : blend < 1;
+      if (!needed) return;
+      if (layer.key !== key) { layer.key = key; drawStatic(state, layer, t); }
+      ctx.globalAlpha = t ? blend : 1;
+      ctx.drawImage(layer.cv, statBounds.x, statBounds.y, statBounds.w, statBounds.h);
+    });
+    ctx.globalAlpha = 1;
   }
 
   // --- Ambient life -------------------------------------------------------------
@@ -856,7 +860,7 @@ export function createRenderer(canvas) {
     shown.clear();
     coins.length = 0;
     lastPhase = null;
-    statKey = '';
+    generation++;
   }
 
   return { resize, draw, reset };

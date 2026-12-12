@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.293.16',
+  version: '0.294.0',
 };
 
 export const CONFIG = {
@@ -1022,7 +1022,8 @@ export const CONFIG = {
   // branches: further routes; each ends on a waypoint of the main path (the junction).
   // where: places for the context tips. camera: start view (tile). The tutorial runs on tutorialMap.
   // Optik-Probe „helle Platte“ (CEO 08.12.): maps drawn with the day palette (THEME.biomes.day). Empty list = all at night.
-  dayPlate: ['kohlental'],
+  // Probe „Wintertag“ (ART W1, 12.12.): Frostsee by day (THEME.biomes.winterDay); Polarnacht stays night.
+  dayPlate: ['kohlental', 'frostsee'],
   // Depot mit Weiche (Paket E, 08.12.; bleibt, CEO 09.12.): maps where a depot upgrade is a choice
   // (buildings.depot.branches). Rollout v0.283.0: every map whose bots hold with the ways; the rest follows after a new
   // bot measurement (BACKLOG). 'all' = every map. Without the ways (09.12., measured): Salzküste (Umschlag II carries a

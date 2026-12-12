@@ -95,8 +95,7 @@ function hill(c, [x, y, r], t, i) {
     const a = rnd(i * 31 + k, 1) * TAU; const d = r * (0.25 + rnd(i * 31 + k, 2) * 0.6);
     const fx = x + Math.cos(a) * d; const fy = y + Math.sin(a) * d * 0.85;
     if (k % 2) {
-      c.strokeStyle = col('tuft', t, 0.7); c.lineWidth = 1.6;
-      c.beginPath(); c.moveTo(fx - 4, fy - 5); c.lineTo(fx, fy + 2); c.lineTo(fx + 4, fy - 6); c.stroke();
+      tuft(c, fx, fy, 6);
     } else {
       for (let f = 0; f < 3; f++) oval(c, fx + (f - 1) * 5, fy + (f % 2) * 3, 2.3, 1.8, col(k % 4 ? 'flower' : 'blossom', t, 0.9));
     }
@@ -208,28 +207,86 @@ function riverBanks(c, river, t) {
 
 function boulder(c, x, y, s, t) {
   oval(c, x + s * 0.25, y + s * 0.45, s * 1.05, s * 0.45, col('rockShade', t, 0.45));
-  oval(c, x, y, s, s * 0.78, col('rock', t), 0.2);
-  oval(c, x + s * 0.28, y + s * 0.22, s * 0.62, s * 0.42, col('rockShade', t, 0.55), 0.2);
+  oval(c, x, y, s, s * 0.78, col('rockShade', t), 0.2);
+  oval(c, x - s * 0.05, y - s * 0.06, s * 0.92, s * 0.68, col('rock', t), 0.2);
+  oval(c, x + s * 0.28, y + s * 0.22, s * 0.6, s * 0.38, col('rockShade', t, 0.45), 0.2);
   oval(c, x - s * 0.3, y - s * 0.3, s * 0.42, s * 0.26, col('rockLight', t), -0.3);
+  // Moss on the shady top of every other stone.
+  if (rnd(x, y) < 0.45 && s > 5) oval(c, x + s * 0.15, y - s * 0.45, s * 0.45, s * 0.2, col('moss', t, 0.8), 0.3);
 }
 
+/** Grass clumps are collected and drawn in three batched passes (root, blades, light blade): cheap to repaint. */
+const clumps = [];
+function tuft(c, x, y, s) { clumps.push(x, y, s); }
+/** Five curved blades over a dark root, one light blade towards the sun, for every collected clump. */
+function flushTufts(c, t, key = 'tuft') {
+  const n = clumps.length;
+  c.lineCap = 'round';
+  c.fillStyle = col('meadowDark', t, 0.55); c.beginPath();
+  for (let i = 0; i < n; i += 3) {
+    const x = clumps[i] + clumps[i + 2] * 0.2; const y = clumps[i + 1] + clumps[i + 2] * 0.25; const s = clumps[i + 2];
+    c.moveTo(x + s * 0.9, y); c.ellipse(x, y, s * 0.9, s * 0.3, 0, 0, TAU);
+  }
+  c.fill();
+  c.strokeStyle = col(key, t, 0.9); c.lineWidth = 1.7; c.beginPath();
+  for (let i = 0; i < n; i += 3) {
+    const x = clumps[i]; const y = clumps[i + 1]; const s = clumps[i + 2];
+    for (let k = -2; k <= 2; k++) {
+      c.moveTo(x + k * s * 0.22, y + s * 0.2);
+      c.quadraticCurveTo(x + k * s * 0.3, y - s * 0.5, x + k * s * 0.62, y - s * (1.35 - Math.abs(k) * 0.28));
+    }
+  }
+  c.stroke();
+  c.strokeStyle = col('hillLight', t, 0.75); c.lineWidth = 1.1; c.beginPath();
+  for (let i = 0; i < n; i += 3) {
+    const x = clumps[i]; const y = clumps[i + 1]; const s = clumps[i + 2];
+    c.moveTo(x - s * 0.1, y + s * 0.1); c.quadraticCurveTo(x - s * 0.2, y - s * 0.5, x - s * 0.5, y - s * 1.05);
+  }
+  c.stroke();
+  clumps.length = 0;
+}
+
+/** A round bush of three leafy lobes, light from the top left. */
+function bush(c, x, y, s, t) {
+  oval(c, x + s * 0.3, y + s * 0.4, s * 1.1, s * 0.4, col('hillShade', t, 0.5));
+  for (const [dx, dy, k] of [[-0.55, 0, 0.6], [0.5, 0.05, 0.62], [0, -0.3, 0.75]]) oval(c, x + dx * s, y + dy * s, s * k, s * k * 0.85, col('leafDark', t));
+  oval(c, x - s * 0.3, y - s * 0.35, s * 0.42, s * 0.32, col('leaf', t), -0.3);
+  oval(c, x + s * 0.2, y - s * 0.5, s * 0.3, s * 0.22, col('leaf', t, 0.8));
+}
+
+/** A tiny red-capped mushroom with white dots (picture-book forest floor). */
+function mushroom(c, x, y, t) {
+  c.fillStyle = col('smoke', t); c.fillRect(x - 1, y - 3, 2, 4);
+  c.fillStyle = col('cap', t);
+  c.beginPath(); c.ellipse(x, y - 3, 3.6, 2.6, 0, Math.PI, TAU); c.fill();
+  oval(c, x - 1.3, y - 4.3, 0.7, 0.6, col('smoke', t)); oval(c, x + 1.2, y - 3.9, 0.6, 0.5, col('smoke', t));
+}
+
+/** A tree. Leafy crowns are lobed clouds (dark body, light lobes top left); pines are three tiers with a sunny side. */
 function tree(c, x, y, s, t, pine) {
   oval(c, x + s * 0.35, y + s * 0.55, s * 0.95, s * 0.38, col('hillShade', t, 0.5));
   c.fillStyle = col('trunk', t);
   c.fillRect(x - s * 0.1, y, s * 0.2, s * 0.55);
   if (pine) {
-    c.fillStyle = col('pine', t);
     for (let k = 0; k < 3; k++) {
       const w = s * (0.85 - k * 0.2); const top = y - s * (0.6 + k * 0.55);
-      c.beginPath(); c.moveTo(x, top - s * 0.55); c.lineTo(x + w, top + s * 0.55); c.lineTo(x - w, top + s * 0.55); c.closePath(); c.fill();
+      c.fillStyle = col('pine', t);
+      c.beginPath(); c.moveTo(x, top - s * 0.55); c.lineTo(x + w, top + s * 0.55); c.quadraticCurveTo(x, top + s * 0.75, x - w, top + s * 0.55); c.closePath(); c.fill();
+      c.fillStyle = col('leaf', t, 0.3);
+      c.beginPath(); c.moveTo(x, top - s * 0.55); c.lineTo(x - w, top + s * 0.55); c.lineTo(x - w * 0.2, top + s * 0.5); c.closePath(); c.fill();
     }
-    c.fillStyle = col('leaf', t, 0.35);
-    c.beginPath(); c.moveTo(x, y - s * 2.25); c.lineTo(x - s * 0.5, y - s * 0.9); c.lineTo(x - s * 0.1, y - s * 1.1); c.closePath(); c.fill();
     return;
   }
-  oval(c, x, y - s * 0.45, s * 0.9, s * 0.85, col('leafDark', t));
-  oval(c, x - s * 0.22, y - s * 0.7, s * 0.58, s * 0.52, col('leaf', t), -0.3);
-  oval(c, x - s * 0.36, y - s * 0.86, s * 0.2, s * 0.15, col('hillLight', t, 0.8), -0.3);
+  const v = rnd(x, y);
+  for (const [dx, dy, k] of [[-0.5, -0.3, 0.6], [0.5, -0.3, 0.6], [0, -0.85, 0.65], [0, -0.35, 0.8]]) {
+    oval(c, x + dx * s, y + dy * s, s * k, s * k * 0.9, col('leafDark', t));
+  }
+  oval(c, x - s * 0.3, y - s * 0.75, s * 0.45, s * 0.38, col('leaf', t), -0.3);
+  oval(c, x + s * 0.1, y - s * 1.05, s * 0.32, s * 0.26, col('leaf', t, 0.9));
+  oval(c, x - s * 0.55, y - s * 0.4, s * 0.28, s * 0.24, col('leaf', t, 0.7));
+  oval(c, x - s * 0.4, y - s * 0.9, s * 0.16, s * 0.12, col('hillLight', t, 0.8), -0.3);
+  // Some trees carry blossoms or fruit (the map's flower colour).
+  if (v < 0.18) for (let k = 0; k < 4; k++) oval(c, x + (rnd(v, k) - 0.5) * s, y - s * (0.4 + rnd(v, k + 4) * 0.6), 1.4, 1.2, col('blossom', t));
 }
 
 function bridge(c, x, y, ux, uy, length, t) {
@@ -248,6 +305,72 @@ function bridge(c, x, y, ux, uy, length, t) {
   c.restore();
 }
 
+/** Fine grain on the meadow: tiny light and dark specks, so the ground reads as grass, not as a flat colour. */
+function meadowGrain(c, b, t) {
+  for (const [key, k] of [['meadowLight', 0.55], ['meadowDark', 0.45], ['tuft', 0.35]]) {
+    c.fillStyle = col(key, t, k);
+    for (let i = 0; i < 1400; i++) {
+      const x = b.x + rnd(i, k * 40) * b.w; const y = b.y + rnd(i, k * 40 + 1) * b.h;
+      c.fillRect(x, y, 2 + (i % 3), 1.5);
+    }
+  }
+  // Clover: small clusters of darker leaves.
+  c.fillStyle = col('meadowDark', t, 0.55); c.beginPath();
+  for (let i = 0; i < 160; i++) {
+    const x = b.x + rnd(i, 61) * b.w; const y = b.y + rnd(i, 62) * b.h;
+    for (let k = 0; k < 5; k++) {
+      const cx = x + (rnd(i, k + 63) - 0.5) * 16; const cy = y + (rnd(i, k + 69) - 0.5) * 10;
+      c.moveTo(cx + 2.4, cy); c.arc(cx, cy, 2.4, 0, TAU);
+    }
+  }
+  c.fill();
+}
+
+/** A bare patch of earth with a few pebbles and a clump at its edge. */
+function dirtPatch(c, x, y, t, i) {
+  oval(c, x, y, 16 + rnd(i, 31) * 10, 7 + rnd(i, 32) * 4, col('dirt', t, 0.6), rnd(i, 33) - 0.5);
+  oval(c, x - 3, y - 1, 9, 3.5, col('dirtLight', t, 0.5));
+  for (let k = 0; k < 3; k++) oval(c, x + (rnd(i, k + 34) - 0.5) * 22, y + (rnd(i, k + 37) - 0.5) * 8, 1.8, 1.3, col('rock', t));
+  tuft(c, x + 14, y + 4, 5);
+}
+
+/** Points shifted sideways from a polyline [[x, y], ...] (positive = left of the direction). */
+function offsetLine(pts, off) {
+  return pts.map(([x, y], i) => {
+    const [ax, ay] = pts[Math.max(0, i - 1)]; const [bx, by] = pts[Math.min(pts.length - 1, i + 1)];
+    const l = Math.hypot(bx - ax, by - ay) || 1;
+    return [x + (by - ay) / l * off, y - (bx - ax) / l * off];
+  });
+}
+
+/** Wheel ruts and a ragged edge (earth bulges, grass reaching in, pebbles) along one road. */
+function earthRoad(c, road, T, t, pal) {
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  let j = 0;
+  for (let i = 1; i < road.length; i++) {
+    const [ax, ay] = road[i - 1]; const [bx, by] = road[i];
+    const len = Math.hypot(bx - ax, by - ay); const ux = (bx - ax) / len; const uy = (by - ay) / len;
+    const rot = Math.atan2(uy, ux);
+    for (let d = 4; d < len; d += 9, j++) {
+      const side = rnd(j, 41) < 0.5 ? -1 : 1;
+      const x = ax + ux * d; const y = ay + uy * d;
+      const ex = x - uy * 15 * side; const ey = y + ux * 15 * side;
+      if (groundAt(T, ex, ey) === 'water') continue;
+      const roll = rnd(j, 42);
+      // The edge wanders: earth bulges out, grass bites in.
+      if (roll < 0.22) oval(c, ex - uy * 1.5 * side, ey + ux * 1.5 * side, 12 + rnd(j, 43) * 14, 3 + rnd(j, 45) * 2.5, pal.roadEdge, rot);
+      else if (roll < 0.36) oval(c, ex - uy * side, ey + ux * side, 9 + rnd(j, 43) * 8, 3, col('meadow', t), rot);
+      else if (roll < 0.5) tuft(c, ex + uy * 2 * side, ey - ux * 2 * side, 4 + rnd(j, 44) * 3);
+      else if (roll < 0.62) oval(c, x - uy * (4 + rnd(j, 46) * 6) * side, y + ux * (4 + rnd(j, 46) * 6) * side, 1.8, 1.3, col('rock', t));
+    }
+  }
+  // Two broken wheel ruts.
+  c.strokeStyle = col('rut', t, 0.32); c.lineWidth = 3.5;
+  c.setLineDash([140, 10, 70, 16]);
+  for (const side of [-7, 7]) { smoothPath(c, offsetLine(road, side)); c.stroke(); }
+  c.setLineDash([]);
+}
+
 /** Paints the static terrain of a terrain map into the offscreen layer. */
 export function paintLandscape(c, state, T, b, t, pal) {
   useLook(T);
@@ -259,6 +382,7 @@ export function paintLandscape(c, state, T, b, t, pal) {
     const x = b.x + rnd(i, 1) * b.w; const y = b.y + rnd(i, 2) * b.h;
     oval(c, x, y, 60 + rnd(i, 3) * 150, 30 + rnd(i, 4) * 70, col(i % 3 ? 'meadowLight' : 'meadowDark', t, 0.32), rnd(i, 5) * 3);
   }
+  meadowGrain(c, b, t);
   if (alpine) for (let i = 0; i < 60; i++) scree(c, b.x + rnd(i, 21) * b.w, b.y + rnd(i, 22) * b.h, 26 + rnd(i, 23) * 34, t, i);
   T.mountains.forEach((m, i) => mountain(c, m, t, i));
   const highest = Math.max(...T.hills.map((h) => h[2]));
@@ -284,12 +408,13 @@ export function paintLandscape(c, state, T, b, t, pal) {
     else riverBanks(c, river, t);
   }
 
-  // Roads: soft earth tracks along the enemy paths, with a bridge where they cross the river.
+  // Roads: earth tracks with ragged grass edges, two wheel ruts and a green hump in the middle.
   const roads = state.paths.map((p) => p.pts.map((q) => [q.x, q.y]));
-  for (const [width, color] of [[34, pal.roadEdge], [26, pal.road], [9, alpha(THEME.painted.pathDay, 0.5 * (1 - t))]]) {
+  for (const [width, color] of [[34, pal.roadEdge], [28, pal.road]]) {
     c.strokeStyle = color; c.lineWidth = width;
     for (const road of roads) { smoothPath(c, road); c.stroke(); }
   }
+  for (const road of roads) earthRoad(c, road, T, t, pal);
   if (alpine) for (const road of roads) passKerbs(c, road, t);
   for (const road of roads) {
     for (let i = 1; i < road.length; i++) {
@@ -304,18 +429,21 @@ export function paintLandscape(c, state, T, b, t, pal) {
 
   // Flowers and tufts on the open meadow.
   const reach = T.buildRadius * 2.4;
-  for (let i = 0; i < 700; i++) {
+  for (let i = 0; i < 900; i++) {
     const x = (rnd(i, 7) * 2 - 1) * reach; const y = (rnd(i, 8) * 2 - 1) * reach;
     if (groundAt(T, x, y) !== 'meadow' && groundAt(T, x, y) !== 'hill') continue;
     if (roads.some((road) => distToPolyline(road, x, y) < 24)) continue;
     if (i % 3 === 0) {
-      c.strokeStyle = col('tuft', t, 0.8); c.lineWidth = 1.6;
-      c.beginPath(); c.moveTo(x - 4, y - 5); c.lineTo(x, y + 2); c.lineTo(x + 4, y - 6); c.stroke();
+      tuft(c, x, y, 5 + rnd(i, 9) * 3);
+    } else if (i % 29 === 1) {
+      dirtPatch(c, x, y, t, i);
     } else {
       const color = col(i % 2 ? 'flower' : 'blossom', t, 0.9);
       for (let k = 0; k < 3; k++) oval(c, x + (rnd(i, k) - 0.5) * 14, y + (rnd(i, k + 3) - 0.5) * 9, 2.4, 1.8, color);
     }
   }
+
+  flushTufts(c, t);
 
   T.rocks.forEach(([x, y, r], i) => {
     for (let k = 0; k < 6; k++) {
@@ -324,9 +452,21 @@ export function paintLandscape(c, state, T, b, t, pal) {
     }
   });
 
-  // Forests: trees in natural clumps, back to front.
+  // Forests: a shady floor, trees in natural clumps and a rim of bushes, ferns and mushrooms, back to front.
   const trees = [];
   T.forests.forEach(([fx, fy, r], i) => {
+    c.fillStyle = col('hillShade', t, 0.38);
+    blob(c, fx + r * 0.04, fy + r * 0.08, r * 1.04, i + 50);
+    c.fill();
+    if (!alpine) {
+      for (let a = 0; a < TAU; a += 26 / r) {
+        const j = i * 997 + Math.round(a * 100);
+        const d = r + 4 + rnd(j, 1) * 14; const x = fx + Math.cos(a) * d; const y = fy + Math.sin(a) * d * 0.95;
+        const roll = rnd(j, 2);
+        if (roads.some((road) => distToPolyline(road, x, y) < 22) || groundAt(T, x, y) === 'water') continue;
+        trees.push([x, y, roll < 0.45 ? 7 + rnd(j, 3) * 4 : 5 + rnd(j, 3) * 2, roll < 0.45 ? 'bush' : roll < 0.85 ? 'fern' : 'mushroom']);
+      }
+    }
     for (let gx = -r; gx <= r; gx += 27) {
       for (let gy = -r; gy <= r; gy += 24) {
         const j = i * 1000 + (gx + r) * 7 + gy;
@@ -338,7 +478,12 @@ export function paintLandscape(c, state, T, b, t, pal) {
     }
   });
   trees.sort((a, b2) => a[1] - b2[1]);
-  for (const [x, y, s, pine] of trees) tree(c, x, y, s, t, pine);
+  for (const [x, y, s, kind] of trees) {
+    if (kind === 'bush') bush(c, x, y, s, t);
+    else if (kind === 'fern') { tuft(c, x, y, s); flushTufts(c, t, 'pine'); }
+    else if (kind === 'mushroom') { mushroom(c, x, y, t); mushroom(c, x + 5, y + 2, t); }
+    else tree(c, x, y, s, t, kind);
+  }
 }
 
 // --- The living village (per frame, cheap) --------------------------------------------------

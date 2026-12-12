@@ -8,7 +8,7 @@ const FIELDS = new Set(['forest', 'ore', 'coal', 'oil', 'copper']);
 
 /** Forest look of a biome: 'leaf' (chapter I), 'pine' (chapter II), null (winter keeps the pines of B3.1). */
 export function forestLook(biomeName) {
-  if (biomeName === 'winter') return null;
+  if (biomeName === 'winter' || biomeName === 'winterDay') return null;
   if (biomeName === 'day') return THEME.fieldArt.day.forest; // Optik-Probe „helle Platte“
   return biomeName === 'coast' || biomeName === 'mountain' ? THEME.fieldArt.forest.coast : THEME.fieldArt.forest.coal;
 }
@@ -22,7 +22,7 @@ export function fieldSurface(kind, biomeName, fallback) {
 
 /** B5.3 values of a field kind in a biome (the day plate has its own, CONFIG.dayPlate). */
 export function partsOf(kind, biomeName) {
-  return (biomeName === 'day' && THEME.fieldArt.day[kind]) || THEME.fieldArt[kind];
+  return ((biomeName === 'day' || biomeName === 'winterDay') && THEME.fieldArt.day[kind]) || THEME.fieldArt[kind]; // W1: ore and coal as by day in I
 }
 
 /**

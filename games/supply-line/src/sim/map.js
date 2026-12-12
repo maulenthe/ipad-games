@@ -109,10 +109,15 @@ function buildMap(def) {
     }
   }
 
+  const day = !!CONFIG.dayPlate?.includes(def.id);
   return {
     id: def.id,
     name: def.name,
-    biome: CONFIG.dayPlate?.includes(def.id) ? 'day' : def.biome ?? 'coal', // view only: the day plate probe
+    // View only – the day plate probes: chapter I by day is the biome 'day'; a winter map by day keeps its biome
+    // 'winter' (ice, pines, train) and only draws with the palette 'winterDay' (ART W1). look = palette key.
+    biome: day && def.biome !== 'winter' ? 'day' : def.biome ?? 'coal',
+    look: day ? (def.biome === 'winter' ? 'winterDay' : 'day') : def.biome ?? 'coal',
+    day,
     slopes: def.slopes ?? [],
     terraces: def.terraces ?? null, // QA-Spaß 08.12.: map 8 „Ausgeschöpft“ – steps of the open pit (view only)
     slopeFall: def.slopeFall ?? null, // ART U2: downhill direction of the slopes (view only, slopeview.js)

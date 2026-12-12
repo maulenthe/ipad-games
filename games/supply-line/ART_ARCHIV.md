@@ -729,3 +729,20 @@ Befund v0.282.0 (Polarnacht W25, Bot `BRIDGE_P`, 1180 × 820, Zoom 1,2): Zwei Da
 **Reihenfolge für den Lead:** T1 Abprall + Durchschlag (größter Gewinn, passt zur Probe „Meisterstufe im Finale“) → T2 → Säure-Blasen. Keine Bilder, kein Spielstand-Wechsel.
 
 → gebaut in v0.284.0 (ins Archiv 09.12., 19:37). Prüfung T offen (QA, Polarnacht W25).
+
+### V. Messing gehört dem Spieler: Flieger als Segler (Art, 09.12., 19:37) – gebaut (Flieger-Werte in `theme.js`), ersetzt in E die Farbe des Fliegers, gilt bei Tag und bei Nacht
+Befund v0.290.0 Eisgang W12 (Probe „Sperrfeuer“, Nacht): Der Schwarm über dem Fluss ist eine Reihe Messing-Rauten `#c9a35a` mit dunklem Kreis – fast die Farbe meiner Verbindungen `#d4a24c`, der Rauten auf dem Luftweg und der Güter-Kisten. Er liest sich wie ein Förderband meines Netzes, nicht wie ein Angriff. Trudelnde Flieger erkennt man nur an der Neigung. Genau diese Probe fragt aber: „Wo trifft die Flak den Schwarm?“
+**Leitsatz: „Messing gehört dem Spieler.“** Kein Gegner trägt Messing oder Gold als Fläche (Ausnahme: das Zahnrad, das ein zerstörter Gegner fallen lässt, und der Metallrand der Bosse, E3.3).
+
+**V1 Der Flieger als Segler** (`THEME.enemies.flyer`; Form bleibt die Raute aus E, 0,54 × 0,40 Felder):
+| Teil | Wert |
+|---|---|
+| Bespannung (Fläche) | Segeltuch `#e6e0d2`, Tag und Nacht gleich |
+| Vorderkante (die 2 Rautenseiten in Flugrichtung) | Signalrot `#d9604c`, 2,5 px – wie beim Läufer: Rot ist der Rand (M) |
+| Rumpf | Strich 0,30 × 0,06 Felder `#3a2a22` längs der Flugrichtung (statt Messing-Kreis) |
+| Kontur, Schatten, Propeller | wie heute: `#1a1f1c` 1,5 px, Bodenschatten, Scheibe `#f1ede4` @ 0,3 |
+- **Trudeln (Sperrfeuer):** zur Neigung dazu wird das Tuch `#9a948a` (angesengt), die Vorderkante blinkt @ 1 ↔ 0,4 alle 0,25 s, Rauch wie heute. Trudelnde erkennt man in einem Blick am grauen Tuch.
+- **Luftweg** (Probe Luftweg, `theme.js`): Strichlinie und Rauten in `#d9604c` @ 0,45 statt Messing – der Weg der Gegner, nicht mein Weg.
+- **Grenze:** Segeltuch nur für Flieger. Je Flieger genau ein rotes Element (die Vorderkante). Auf Schnee (III) ist Tuch : Boden nur ≈ 1,2 : 1 – dort tragen Kontur 1,5 px und Schatten @ 0,35 die Form, beides Pflicht.
+**Prüfung V:** `node tests/shot-sperrfeuer.mjs` W12 und Frostsee W8: Ein Tester zeigt ohne Text auf „die Gegner in der Luft“ und „die getroffenen“ (2 von 2). Pixel: kein Flieger-Pixel mit Farbabstand < 40 zu `#d4a24c`.
+**Reihenfolge für den Lead:** V1 Farbe und Rumpf → Trudeln → Luftweg. Keine Bilder, kein Spielstand-Wechsel.

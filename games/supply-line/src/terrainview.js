@@ -5,7 +5,7 @@ import { drawSlopes, drawTerraces } from './slopeview.js';
 import { drawShores, riverStroke } from './shoreview.js';
 import { drawFieldFills, fieldSurface, forestLook, drawCanopy, drawGroundParts, stumpSpots, drawStumps } from './fieldart.js';
 import { drawBiomeStatic, waterDepth, tileNoise } from './biomeview.js';
-import { drawPines, drawWinterPathEdge, drawWinterTracks, drawWinterStatic } from './winterview.js';
+import { drawPines, drawWinterPathEdge, drawWinterTracks, drawWinterStatic, setWinterLook } from './winterview.js';
 import { drawScenery } from './sceneryview.js';
 import { THEME, biomeOf, tint } from './theme.js';
 import { TERRAIN, TERRAIN_NAMES, gatesOf, gateSpot } from './sim/map.js';
@@ -75,17 +75,18 @@ function drawBiomeFeature(g, map, T, unused, biome) {
       const cx = (col + 0.5) * T;
       const cy = (r + 0.5) * T;
       const rot = (tileHash(col, r, 42) - 0.5) * 0.8;
-      // ART B3.1 snow drift: a long flat arc (1.5–3 tiles), open to east-south-east (wind from west-north-west),
+      // ART B3.1/W4 snow drift: a long flat arc (f.len tiles), open to east-south-east (wind from west-north-west),
       // with a 1 px lee shadow 2 px further into the lee.
-      const len = (1.5 + tileHash(col, r, 43) * 1.5) * T;
+      const len = (f.len[0] + tileHash(col, r, 43) * f.len[1]) * T;
       const R = T * 2.6;
       const span = len / (2 * R);
       const wind = 0.38 + rot * 0.2; // direction of the lee (≈ ESE)
       const ox = cx + Math.cos(wind) * R * 0.85;
       const oy = cy + Math.sin(wind) * R * 0.85;
       g.strokeStyle = f.color;
-      g.lineWidth = 2;
+      g.lineWidth = f.width;
       g.beginPath(); g.arc(ox, oy, R, wind + Math.PI - span, wind + Math.PI + span); g.stroke();
+      if (!f.lee) continue;
       g.strokeStyle = f.lee;
       g.lineWidth = 1;
       g.beginPath(); g.arc(ox, oy, R - 2, wind + Math.PI - span, wind + Math.PI + span); g.stroke();
@@ -269,9 +270,10 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
   const g = c.getContext('2d');
   if (!g) return null; // Safari: no canvas memory left (canvasmem.js)
   g.scale(TERRAIN_SCALE, TERRAIN_SCALE);
-  const biome = biomeOf(map.biome);
+  const biome = biomeOf(map.look ?? map.biome);
   const depth = map.biome === 'coast' ? waterDepth(map) : null; // coast: shallow to open sea (biomeview.js)
   const winter = map.biome === 'winter';
+  if (winter) setWinterLook(map.day); // Probe „Wintertag“ (ART W1): pines, ice and train by day
   const ice = winter && !open; // map 12 „Eisgang“: open = the ice broke (sim/thaw.js)
   const river = !depth && !ice; // ART B6.2: rivers, lakes and the open water after the thaw (not coast, not ice)
   const cleared = clear && (clear.cut.size || clear.bare.size) ? new Set([...clear.cut, ...clear.bare]) : null;
@@ -286,7 +288,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
   // Fields: a soft fill first (ART B5.1, fieldart.js), then water and bridges flat, then the marks in a second pass,
   // so a mark may reach into the next tile.
   const kindAt = (c, rr) => { const k = pattern[map.terrainAt(c, rr)]; return k && !unused.has(k) ? k : null; };
-  drawFieldFills(g, map, T, kindAt, (kind) => fieldSurface(kind, map.biome, (biome.terrain[kind] ?? THEME.terrain[kind])[0]));
+  drawFieldFills(g, map, T, kindAt, (kind) => fieldSurface(kind, map.look ?? map.biome, (biome.terrain[kind] ?? THEME.terrain[kind])[0]));
   for (let r = 0; r < map.rows; r++) {
     for (let col = 0; col < map.cols; col++) {
       const kind = pattern[map.terrainAt(col, r)];
@@ -351,11 +353,11 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
         continue;
       }
       if (kind === 'forest') continue; // ART B5.2: one canopy for the whole map after this loop (fieldart.js)
-      if (THEME.fieldArt[kind]) { drawGroundParts(g, kind, col, r, T, winter, map.biome); continue; } // ART B5.3
+      if (THEME.fieldArt[kind]) { drawGroundParts(g, kind, col, r, T, winter, map.look ?? map.biome); continue; } // ART B5.3
     }
   }
 
-  const look = forestLook(map.biome);
+  const look = forestLook(map.look ?? map.biome);
   const isWood = (c, rr) => kindAt(c, rr) === 'forest';
   if (look) drawCanopy(g, map, T, look, isWood, biome.shadow, cleared);
   if (cleared) { // ART B5.2 (POLISH 5): stumps where the trees went
