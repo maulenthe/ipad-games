@@ -81,3 +81,17 @@ test('the lesson runs the light down the hachures instead of filling the band', 
   assert.ok(lit(1).length > 0 && lit(1).every((a) => a <= CONFIG.anim.slopeFlash.hachureA));
   assert.equal(lit(0).length, 0);
 });
+
+// ART Y2/Y4 (Art 12.12.): strokes only in the top `depth` tiles under the top edge, rows in brick bond – a full field of
+// equal strokes read like rain or a ruler. Below the band the slope is only the ground tilt.
+test('hachures stand in the top two tiles in brick bond, the lower slope stays free', () => {
+  const list = [];
+  eachHachure(map, map.slopes[0], T, (x0, y0, x1, y1, u) => list.push({ x0, y0, x1, y1, u }));
+  const top = 19 * T; // plateau east: the top edge is the east side
+  for (const h of list) assert.ok(top - h.x1 <= H.depth * T + 1e-6, `stroke ends ${(top - h.x1) / T} tiles below the edge`);
+  // brick bond: the second row starts half a gap further along the edge than the first
+  const rows = [...new Set(list.map((h) => h.x0))].sort((a, b) => b - a);
+  const first = (x) => Math.min(...list.filter((h) => h.x0 === x).map((h) => h.y0)) / T;
+  const shift = Math.abs(first(rows[1]) - first(rows[0]));
+  assert.ok(Math.abs(shift - H.every / 2) <= 2 * H.jitter + 1e-6, `row shift ${shift.toFixed(2)} tiles`);
+});

@@ -183,17 +183,30 @@ function drawCoastStatic(g, map, T) {
 }
 
 function drawMountainStatic(g, map, T) {
-  const M = THEME.mountainArt;
   // The slope (hachures, top edge, avalanche fences) is drawn by slopeview.js (ART U2).
-  // Peak: three rock faces (light from top left) and a snow cap on the top third.
+  // ART U3 „Das Massiv“: the peak gets two neighbours from the same drawing (left and right, smaller, raised = behind).
+  // The whole chain stays on the peak's tiles (no build field), so the main peak shrinks to `main` of the block.
   const mark = landmarkOf(map);
   if (mark?.kind !== 'peak') return;
-  const s = mark.w * T;
-  const P = (u, v) => [mark.col * T + u * s, mark.row * T + v * s];
+  const A = THEME.mountainArt.massif;
+  const B = mark.w * T;
+  const x0 = mark.col * T;
+  const y1 = (mark.row + mark.h) * T; // bottom edge of the block
+  const m = B * A.main;
+  const [nl, nr] = A.near.map((k) => k * m);
+  drawPeak(g, x0, y1 - A.up * T - nl, nl, false);
+  drawPeak(g, x0 + B - nr, y1 - A.up * T - nr, nr, false);
+  drawPeak(g, x0 + (B - m) / 2, y1 - m, m, true);
+}
+
+/** One peak of size s px, top left (x, y): three rock faces (light from top left), a snow cap on the top third. */
+function drawPeak(g, x, y, s, shadow) {
+  const M = THEME.mountainArt;
+  const P = (u, v) => [x + u * s, y + v * s];
   const poly = (pts, fill) => {
     g.fillStyle = fill;
     g.beginPath();
-    pts.forEach(([u, v], i) => { const [x, y] = P(u, v); if (i) g.lineTo(x, y); else g.moveTo(x, y); });
+    pts.forEach(([u, v], i) => { const [px, py] = P(u, v); if (i) g.lineTo(px, py); else g.moveTo(px, py); });
     g.closePath(); g.fill();
   };
   const S = [0.55, 0.1];
@@ -203,10 +216,12 @@ function drawMountainStatic(g, map, T) {
   const BR = [0.97, 0.92];
   const M2 = [0.5, 0.97];
   const I = [0.52, 0.62];
-  g.fillStyle = THEME.shadow;
-  g.beginPath();
-  { const [x, y] = P(0.5, 0.95); g.ellipse(x + s * 0.04, y, s * 0.48, s * 0.06, 0, 0, TAU); }
-  g.fill();
+  if (shadow) {
+    g.fillStyle = THEME.shadow;
+    g.beginPath();
+    { const [px, py] = P(0.5, 0.95); g.ellipse(px + s * 0.04, py, s * 0.48, s * 0.06, 0, 0, TAU); }
+    g.fill();
+  }
   poly([BL, L, S, R, BR, M2], M.peak[1]);
   poly([BL, L, S, I, M2], M.peak[2]);
   poly([S, R, BR, [0.74, 0.66]], M.peak[0]);
@@ -219,7 +234,7 @@ function drawMountainStatic(g, map, T) {
   g.strokeStyle = THEME.edgeLight.color;
   g.lineWidth = 1;
   g.beginPath();
-  { const [x0, y0] = P(...L); const [x1, y1] = P(...S); g.moveTo(x0, y0); g.lineTo(x1, y1); }
+  { const [ax, ay] = P(...L); const [bx, by] = P(...S); g.moveTo(ax, ay); g.lineTo(bx, by); }
   g.stroke();
 }
 

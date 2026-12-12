@@ -9,14 +9,15 @@ export function slopeFall(map) {
 
 /**
  * ART U2 hachures („Bergstriche“) of one slope rect: short strokes down the fall line, `every` tiles apart across it,
- * a row every `step` tiles down, `len` long at the top edge and half as long at the bottom edge. Calls
- * fn(x0, y0, x1, y1, u) in px with u = 0 at the top edge … 1 at the bottom edge. Path tiles stay free.
+ * a row every `step` tiles down (every other row shifted half a gap, brick bond), only in the top `depth` tiles
+ * (ART Y2/Y4), `len` long at the top edge and half as long at the lowest row. Calls
+ * fn(x0, y0, x1, y1, u) in px with u = 0 at the top edge … 1 at the end of the stroke band. Path tiles stay free.
  */
 export function eachHachure(map, rect, T, fn) {
   const H = THEME.slopeArt;
   const [c0, r0, w, h] = rect;
   const [fx, fy] = slopeFall(map);
-  const D = fx ? w : h; // depth along the fall
+  const D = Math.min(fx ? w : h, H.depth); // depth of the stroke band along the fall
   const B = fx ? h : w; // breadth along the top edge
   // tile point of (u down from the top edge, v along it)
   const at = (u, v) => [fx > 0 ? c0 + u : fx < 0 ? c0 + w - u : c0 + v, fy > 0 ? r0 + u : fy < 0 ? r0 + h - u : r0 + v];

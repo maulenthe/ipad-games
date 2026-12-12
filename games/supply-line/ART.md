@@ -195,7 +195,7 @@ Befund Bergpass W10 bei Nacht (Bot `FOOT_P`, v0.306.0, 1180 × 820): Boden auße
 
 **Y3 Tagebau bei Tag (Ausgeschöpft):** Stufen nicht mit Schwarz abdunkeln (`TERRACE.shade` `#05070a` macht bei Tag Schmutz, Q1). Bei Tag: jede Stufe tiefer = Boden −5 L* und 4 % kühler (Richtung `#8a9296`); Kante oben Sand `#e2d6b8` 2,5 px, Schatten darunter `rgba(30,40,45,0.28)` 0,16 Felder (Biom-Schatten Q3). Grenze: tiefste Stufe ≥ L* 50, sonst kippt der Kontrast Pfad : Boden unter 3,5 : 1.
 
-**Y4 Bei „Nacht“:** nur U3 (Massiv: 2 Nachbar-Gipfel 60 % und 45 %, 0,7 Felder nach oben versetzt) und die Bergstrich-Reihen aus Y2 mit Nacht-Werten (`#e8efe9` @ 0,18).
+**Y4 Bei „Nacht“** (gebaut in v0.310.0; U3 und die Strich-Reihen gelten auch bei Tag, dort nur mit den Tag-Werten aus Y2): nur U3 (Massiv: 2 Nachbar-Gipfel 60 % und 45 %, 0,7 Felder nach oben versetzt) und die Bergstrich-Reihen aus Y2 mit Nacht-Werten (`#e8efe9` @ 0,18).
 **Grenze Y:** Je Karte höchstens 6 Bodenfarben (Q3). Kein Schritt ändert Messing, Kupfer, Güter- oder Gegnerfarben.
 **Prüfung Y:** `shot-day.mjs` je Karte W3: Boden : Pfad ≥ 3,5 : 1, Körper : Boden ≥ 4 : 1 (`day-plate.test.js` je Karte in `dayPlate`). Die 14 Tag-Karten nebeneinander bei 300 px Breite: Jedes Kapitel hat ein eigenes Grundlicht (I warm-grün, II kühl-grau, III weiß-blau).
 **Bilder:** Fällt die Wahl auf „Tag“, prüft Art im Lauf 13:37, ob Menü und Endbilder neben der hellen Platte bestehen. Erst dann wird bestellt.

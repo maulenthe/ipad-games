@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.310.0 – 2026-12-13 · Bergpass und Ausgeschöpft: Ein Gebirge statt eines Kegels
+- **Das Massiv:** Der Gipfel in der Ecke hat jetzt zwei kleinere Nachbarn links und rechts. Sie stehen etwas höher, also weiter hinten. Aus einem einzelnen Kegel wird eine Bergkette. Das Massiv bleibt auf den Feldern des Gipfels: Kein Bauplatz geht verloren.
+- **Der Hang ist ruhiger:** Die Bergstriche stehen nur noch in den oberen 2 Feldern unter der Hangkante, in versetzten Reihen. Darunter zeigt nur der Farbverlauf, dass es bergab geht. Vorher bedeckten gleich lange Striche den ganzen Hang und sahen aus wie Regen.
+- Gilt bei Nacht und bei Tag. Die Regeln am Hang ändern sich nicht.
+
 ## v0.309.0 – 2026-12-12 · Der Flammenwerfer brennt heißer
 - **Brand +50 %:** Ein Gegner im Feuer verliert jetzt 12 statt 8 Leben pro Sekunde. Der Flammenwerfer lohnt sich damit gegen Gruppen und Panzer: Er trifft alle Gegner im Kegel und setzt jeden in Brand.
 - **Vorposten: Beide Wege tragen jetzt.** Hältst du die zwei Netze getrennt und baust Flammenwerfer mit dem Öl am HQ, endest du mit 14 Leben (vorher 7). Das verbundene Netz mit Granaten endet mit 16 Leben. Vorher war „getrennt“ nur die schwächere Wahl.

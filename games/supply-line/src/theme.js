@@ -546,13 +546,16 @@ THEME.coastArt = {
 };
 THEME.mountainArt = {
   peak: ['#2a3036', '#323a41', '#3a4148'], snow: '#dfe6ee', snowA: 0.55,
+  // ART U3 „Das Massiv“: main peak `main` × the block, neighbours `near` × the main peak (left, right), `up` tiles higher.
+  massif: { main: 0.78, near: [0.6, 0.45], up: 0.7 },
 };
 // ART U2 „Der Hang als Bergstriche“ (slopeview.js, night values; chapter II has no day plate): hachures `len` tiles long
 // down the fall line (half as long at the bottom edge), `w` px, `every` tiles apart, a row every `step` tiles; the top
 // edge a line `edgeW` px; the band tilts from `lift` (top) to `sink` (bottom). Jitter (tiles across, share of the length)
 // breaks the grid; the strokes fade in `fadeSteps` bands to `fade` × alpha at the bottom edge. Avalanche fences: `n`
 // along the top edge, `len` tiles, `inset` tiles below it, `posts` posts `post` tiles long.
-THEME.slopeArt = { len: 0.35, w: 1.5, every: 0.25, step: 0.5, jitter: 0.07, jitterLen: 0.2, fadeSteps: 3, fade: 0.45,
+// ART Y2/Y4: hachures only in the top `depth` tiles under the top edge (rows in brick bond), below only the tilt.
+THEME.slopeArt = { len: 0.35, w: 1.5, every: 0.25, step: 0.5, depth: 2, jitter: 0.07, jitterLen: 0.2, fadeSteps: 3, fade: 0.45,
   color: 'rgba(232,239,233,0.18)', edge: 'rgba(232,239,233,0.25)',
   edgeW: 2, lift: 'rgba(255,255,255,0.04)', sink: 'rgba(0,0,0,0.06)',
   fence: { n: 3, len: 0.8, inset: 0.3, posts: 4, post: 0.1, color: '#5a5f66', w: 1.5 } };
