@@ -6,6 +6,10 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-12) Kettenplan Säure (Salzküste W8, v0.303.0): Nach „Kette bauen ✓“ steht „Kette gebaut: Jetzt den Turm setzen.“, aber der Turm-Geist am gewählten Feld ist weg. Ich muss das Feld noch einmal antippen und ✓ drücken. – Vorschlag: Der Geist bleibt am Feld, „✓ Bauen“ ist sofort da.
+- [ ] (QA, 2026-12-12) Turm-Fenster Säurewerfer (1180 × 820): Titel abgeschnitten „Säurewer…“ / „Acid spr…“ neben „Abriss“ (gleiche Ursache wie „Bolzenwe…“ unten). – Vorschlag: Titel darf zwei Zeilen haben.
+- [ ] (QA, 2026-12-12) Warnkarte unten links abgeschnitten: „⚠ 2 Türme: Munition reicht no…“ (Salzküste W10, Deutsch), „⚠ 5× Crossbow empty – 8 enem…“ (W21, Englisch). – Vorschlag: zwei Zeilen oder kürzer, z. B. „⚠ 2 Türme bald leer“.
+
 - [ ] (Art, 2026-12-12) Frostsee bei Tag: dunkle S-Kritzel auf dem freien Schnee lesen sich wie Kratzer, die weißen Ovale auf dem Eis wie Fische – Kritzel bei Tag weg (oder als Schneewehe nach Q3), Eis-Glanz als 2–3 lange schräge Streifen @ ≤ 0,25 statt Ovale.
 - [ ] (QA, 2026-12-12) HQ-Fenster mit Weiche (Kupferschlucht W8, v0.299.0, 1180 × 820, Deutsch): Unter den Knöpfen „Stufe II · 80 Gold“ stehen halb abgeschnittene Zeilen („II → … Felder“, „… % Schaden“), „▾ mehr“ liegt darüber. – Vorschlag: Vorher → Nachher über den Knopf setzen wie im Turm-Fenster.
 - [ ] (QA, 2026-12-12) Wellen-Vorschau Nordlager W12 (v0.299.0): „Flieger MEHR ×14“ – ein Großbuchstaben-Wort mitten in der Liste (HUD-Entwurf: keine Großbuchstaben). – Vorschlag: „Flieger ×14 · mehr als zuvor“ in normaler Schrift.
