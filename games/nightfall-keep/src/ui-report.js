@@ -82,7 +82,7 @@ function vanguardLine({ el, fmt, closeModal, onSecureRoad }, v, state, report) {
     ...(state?.phase === 'day' ? [el('button', { class: 'btn wide', onclick: () => { closeModal(); onSecureRoad(v.pathId); } }, v.name + ' zeigen ›')] : []));
 }
 
-/** The morning (or night) report as a dialog panel. `ui` = { el, fmt, menuButton, closeModal, onShowSlot, onSecureRoad }. */
+/** The morning (or night) report as a dialog panel. `ui` = { el, fmt, menuButton, closeModal, onShowSlot, onSecureRoad, onShowTrail }. */
 export function nightReportPanel(ui, report, { advice = '', back = null, state = null } = {}) {
   const { el, fmt, menuButton, closeModal } = ui;
   const rows = [
@@ -122,6 +122,9 @@ export function nightReportPanel(ui, report, { advice = '', back = null, state =
     ...(report.trapsPrepared && !report.trapTriggers ? [el('p', { class: 'muted' }, 'Keine Feuerfalle ausgelöst.')] : []),
     ...(report.walkedAround ? [el('p', { class: 'muted' },
       '↷ Gegner fanden einen Weg um deine Mauern. Die niedergetretene Spur im Gras zeigt ihn. Ziehe sie bis an Wald, Felsen oder Bach. Oder schließe den Ring: Ziehe eine Mauer ohne Straße vom Mauerende weg. Auch Gebäude an den Enden versperren den Weg.')] : []),
+    // QA 12.12.: one tap shows the lesson of the night – the camera goes to the trail and it shows stronger.
+    ...(report.walkedAround && report.detourAt && state?.phase === 'day' ? [el('button', { class: 'btn wide',
+      onclick: () => { closeModal(); ui.onShowTrail(report.detourAt); } }, '↷ Spur bei ' + report.detourAt.name + ' zeigen ›')] : []),
     ...(advice ? [el('p', { class: 'muted' }, advice)] : []),
   );
   return el('div', {

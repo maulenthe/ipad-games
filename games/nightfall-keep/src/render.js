@@ -777,7 +777,9 @@ export function createRenderer(canvas) {
 
     ensureStatic(state);
     const dark = blend > 0.5 ? 1 : 0;
-    drawTrails(ctx, state, `${generation}|${state.night}|${dark}`, dark);
+    // QA 12.12.: shown from the morning report, the trail pulses stronger for a moment.
+    const flash = view.roadFocus?.trail ? 0.5 + 0.5 * Math.sin(now * 6) : 0;
+    drawTrails(ctx, state, `${generation}|${state.night}|${dark}`, dark, flash);
     drawClouds(now);
     drawNightRoads(state);
     drawLights(state);

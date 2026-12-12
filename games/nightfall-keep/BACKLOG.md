@@ -55,15 +55,16 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
    ~~**NK-103 Vorhut plündert (v0.82.0, QA 10.12. 6/10)**~~ – erledigt: `sim/plunder.js` (`plunderTargets`, `takeLoot`, `plunderSummary`), Plünderer verlassen die Straße (`walkToLoot` in `combat.js`), Beute fehlt am Morgen (`day.js`), Ring und „💰 −7“ am Tag (`render-signs.js`), Goldsack und „−5“ in der Nacht.
 27. ~~**NK-086 Bäume weichen dem Bau prüfen**~~ – erledigt (gemessen 12.12.): Bäume stehen nur im Wald, und Wald ist kein Bauland (`groundAt` → `forest`). Kein Baum muss weichen. Der Hof will „offene Wiese“ (Abstand zum Wald); ein Waldrand-Bonus für den Hof widerspräche dem. Idee unter „Ideen“.
 28. ~~**NK-105 Häuser verschieden (v0.88.0)**~~ – erledigt: drei Haus-Gesichter je Bauplatz (`houseSpriteName` in `sprites.js`), zwei Bilder bestellt.
+29. ~~**NK-106 Spur zeigen (v0.89.0, QA 12.12. 6/10)**~~ – erledigt: `detourWalls` im Nachtlog, `detourAt` in der Morgenbilanz (`sim/night-report.js`), Knopf → `onShowTrail` in `main.js` (`roadFocus.trail`), Spur pulsiert (`flash` in `render-trails.js`).
 
-### Übergabenotiz (2026-12-12, v0.88.0)
+### Übergabenotiz (2026-12-12, v0.89.0)
 
-- **Spuren im Gras (v0.87.0):** `sim/trails.js` – `treadGrass` (in `stepNight`, schreibt nur beim Zellwechsel, `e.cx/e.cy`), `fadeTrails` (in `morning`), `trailStrength`. Raster und Dauer in `CONFIG.trails`. Spielstand v28 (`state.trails`).
-- **Bild:** `render-trails.js` malt alle Spuren einmal je Morgen in eine eigene Leinwand (Schlüssel: Partie, Nacht, Tag/Nacht). Auf der Straße nur Fußabdrücke, im Wasser nichts. Farben `trodden`, `straw` in `THEME.landscape` (Winter eigene).
-- **Boden 3.0 (v0.86.0):** `landscape.js` – Grasbüschel nur über `tuft()` sammeln, `flushTufts()` malt gebündelt. Tag- und Nachtbild der Landschaft werden überblendet (`layers` in `render.js`).
-- **Belagerung:** `siege.hp` in `sim/waves.js`. **Plünderung:** `sim/plunder.js`. **Mauern:** `render-walls.js`, Maße in `THEME.wall`.
-- **Häuser (v0.88.0):** `houseSpriteName(slot.id)` wählt das Gesicht; Bilder `village-house-thatch`, `-shingle` kommen nach dem Push über `assets.yml` (bis dahin Ziegeldach).
-- Nächstes: Häuser drehen sich zum Weg (Bild spiegeln, Tür zum Weg), dann CEO-Auftrag „Tests und Struktur“ (Bot-Test je Karte prüfen).
+- **Spur zeigen (v0.89.0):** `combat.js` zählt Umwege je Mauer (`nightReport.detourWalls`, Schlüssel `pfad:slot`), `detourSpot` in `sim/night-report.js` gibt `report.detourAt` (Ecke des häufigsten Umwegs). Knopf in `ui-report.js` → `onShowTrail` in `main.js` (`roadFocus` mit `trail: true`, `CONFIG.trails.showSeconds`).
+- **Spuren im Gras (v0.87.0):** `sim/trails.js` (`treadGrass`, `fadeTrails`, `trailStrength`), Bild in `render-trails.js` (eine Leinwand je Morgen, `flash` malt sie ein zweites Mal). Spielstand v28.
+- **Boden 3.0 (v0.86.0):** `landscape.js` – Grasbüschel nur über `tuft()`, `flushTufts()`; Tag- und Nachtbild überblendet (`layers` in `render.js`).
+- **Häuser (v0.88.0):** `houseSpriteName(slot.id)`; die Bilder `village-house-thatch`, `-shingle` sind da (Art 12.12.).
+- **Belagerung:** `siege.hp` in `sim/waves.js`. **Plünderung:** `sim/plunder.js`. **Mauern:** `render-walls.js`.
+- Nächstes: CEO-Auftrag „Tests und Struktur“ (`ui.js` 890 und `render.js` 880 Zeilen nahe 1000 – Panels teilen; Bot-Test je Karte prüfen).
 
 ## Frühere Prüfpunkte
 

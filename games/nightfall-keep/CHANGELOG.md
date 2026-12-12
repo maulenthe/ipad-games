@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.89.0 · 2026-12-12 · Die Spur der Nacht in einem Blick
+
+- **„Spur zeigen“ in der Morgenbilanz:** Sind Gegner um deine Mauer herumgelaufen, hat die Morgenbilanz jetzt einen Knopf „↷ Spur bei … zeigen“. Ein Tipp schwenkt die Karte zu der Stelle, an der die meisten Gegner um die Mauer gingen. Ein Ring und das Schild „Hier liefen sie um deine Mauer“ markieren sie, und die Spur im Gras leuchtet drei Sekunden lang kräftiger.
+- **Die Spur ist ein Band, kein Fleck:** Das niedergetretene Gras liegt jetzt länger in Laufrichtung und etwas kräftiger. Die Flecken gehen ineinander über, so kannst du den Weg der Gegner mit dem Auge verfolgen.
+
 ## v0.88.0 · 2026-12-12 · Jedes Haus ein eigenes Gesicht
 
 - **Häuser sind nicht mehr alle gleich:** Neben dem Haus mit Ziegeldach gibt es jetzt ein Haus mit dickem **Strohdach** und Blumenkasten und ein schmales Haus mit **Schindeldach** und Erker. Jedes Haus behält sein Gesicht die ganze Partie. (Die zwei neuen Bilder kommen in den nächsten Stunden; bis dahin steht das Ziegeldach-Haus.)

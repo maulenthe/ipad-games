@@ -254,6 +254,9 @@ function stepEnemies(state, dt) {
       e.way = { slot: wall.slot, t: 0 };
       e.target = null;
       state.nightReport.detours = (state.nightReport.detours ?? 0) + 1;
+      const walls = state.nightReport.detourWalls ??= {};
+      const key = path.id + ':' + wall.slot;
+      walls[key] = (walls[key] ?? 0) + 1;
       continue;
     }
     if (wall) nd = Math.min(nd, wall.d - (goesAround(wall, def) ? CONFIG.walls.gap : def.reach));

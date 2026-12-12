@@ -7,7 +7,7 @@ import { trailStrength } from './sim/trails.js';
 import { distToPolyline, groundAt, terrainOf } from './sim/terrain.js';
 
 const C = CONFIG.trails.cell;
-const PAD = C;
+const PAD = C * 1.5; // patches reach up to 1.35 cells past their centre
 const ROAD_HALF = 17; // the earth road painted by landscape.js is 34 wide
 
 export function createTrailPainter() {
@@ -38,8 +38,8 @@ export function createTrailPainter() {
       const cx = marks[i], cy = marks[i + 1], s = marks[i + 2];
       const a = marks[i + 3] / CONFIG.trails.dirs * Math.PI;
       const ux = Math.cos(a), uy = Math.sin(a);
-      const x = (cx + 0.5) * C + (rnd(cx, cy) - 0.5) * C * 0.7;
-      const y = (cy + 0.5) * C + (rnd(cy, cx) - 0.5) * C * 0.7;
+      const x = (cx + 0.5) * C + (rnd(cx, cy) - 0.5) * C * 0.35;
+      const y = (cy + 0.5) * C + (rnd(cy, cx) - 0.5) * C * 0.35;
       if (groundAt(T, x, y) === 'water') continue;
       if (roads.some((r) => distToPolyline(r, x, y) < ROAD_HALF)) {
         // On the earth road: only footprints in the dust.
@@ -47,8 +47,9 @@ export function createTrailPainter() {
         continue;
       }
       // Pressed, yellowed grass: a soft patch along the walk.
-      const r = C * (0.75 + rnd(cx, cy + 7) * 0.35);
-      oval(c, x, y, r, r * 0.5, col('trodden', t, 0.3 + 0.35 * s), a);
+      // QA 12.12.: long along the walk, so neighbouring cells join into one band you can follow by eye.
+      const r = C * (1.05 + rnd(cx, cy + 7) * 0.3);
+      oval(c, x, y, r, C * 0.6, col('trodden', t, 0.4 + 0.4 * s), a);
       // Flattened blades lying in the walking direction.
       c.strokeStyle = col('straw', t, 0.3 + 0.5 * s); c.lineWidth = 1.4; c.beginPath();
       for (let k = -1; k <= 1; k++) {
@@ -70,9 +71,15 @@ export function createTrailPainter() {
   }
 
   /** `stamp` changes when the picture must be painted again (new game, new morning, day ↔ night). */
-  return function drawTrails(ctx, state, stamp, t) {
+  return function drawTrails(ctx, state, stamp, t, flash = 0) {
     if (!state.trails) return;
     if (stamp !== key) { key = stamp; paint(state, t); }
-    if (box) ctx.drawImage(cv, box.x, box.y, box.w, box.h);
+    if (!box) return;
+    ctx.drawImage(cv, box.x, box.y, box.w, box.h);
+    if (!flash) return;
+    // Drawn a second time it shows stronger (shown from the morning report).
+    ctx.globalAlpha = flash;
+    ctx.drawImage(cv, box.x, box.y, box.w, box.h);
+    ctx.globalAlpha = 1;
   };
 }

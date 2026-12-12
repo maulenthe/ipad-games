@@ -218,6 +218,13 @@ const ui = createUI(document.getElementById('ui'), {
     const road = state.paths[pathId];
     offerDefence(pathId, '⚔ ' + road.name + ' · morgen volle Stärke', road.walls.length > 0);
   },
+  // QA 12.12.: the morning report's trail line – the camera goes to the way around the wall, the trail shows stronger.
+  onShowTrail(at) {
+    cam.x = at.x; cam.y = at.y;
+    clampCamera(cam);
+    roadFocus = { x: at.x, y: at.y, label: '↷ Hier liefen sie um deine Mauer', trail: true,
+      until: performance.now() / 1000 + CONFIG.trails.showSeconds };
+  },
   // The new road's card, once its wall stands: a tower beside that wall (pair bonus: more range).
   onSuggestTower(pathId) {
     offerDefence(pathId, '⚔ ' + state.paths[pathId].name + ' · Turm an die Mauer', true);
