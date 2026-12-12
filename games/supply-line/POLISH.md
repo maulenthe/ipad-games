@@ -6,6 +6,7 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (Art, 2026-12-12) Frostsee bei Tag: dunkle S-Kritzel auf dem freien Schnee lesen sich wie Kratzer, die weißen Ovale auf dem Eis wie Fische – Kritzel bei Tag weg (oder als Schneewehe nach Q3), Eis-Glanz als 2–3 lange schräge Streifen @ ≤ 0,25 statt Ovale.
 - [ ] (QA, 2026-12-12) HQ-Fenster mit Weiche (Kupferschlucht W8, v0.299.0, 1180 × 820, Deutsch): Unter den Knöpfen „Stufe II · 80 Gold“ stehen halb abgeschnittene Zeilen („II → … Felder“, „… % Schaden“), „▾ mehr“ liegt darüber. – Vorschlag: Vorher → Nachher über den Knopf setzen wie im Turm-Fenster.
 - [ ] (QA, 2026-12-12) Wellen-Vorschau Nordlager W12 (v0.299.0): „Flieger MEHR ×14“ – ein Großbuchstaben-Wort mitten in der Liste (HUD-Entwurf: keine Großbuchstaben). – Vorschlag: „Flieger ×14 · mehr als zuvor“ in normaler Schrift.
 - [ ] (QA, 2026-12-12) Karte „Meisterstufe“ (Nordlager nach W10, v0.299.0): „Bring zuerst die Türme an der Gasse auf Stufe 3“ ohne Ort und ohne Knopf. – Vorschlag: „Zeigen ›“ wie bei den Munitions-Warnungen, schwenkt zur Gasse beim Vorposten.

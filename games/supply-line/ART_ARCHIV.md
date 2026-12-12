@@ -746,3 +746,21 @@ Befund v0.290.0 Eisgang W12 (Probe „Sperrfeuer“, Nacht): Der Schwarm über d
 - **Grenze:** Segeltuch nur für Flieger. Je Flieger genau ein rotes Element (die Vorderkante). Auf Schnee (III) ist Tuch : Boden nur ≈ 1,2 : 1 – dort tragen Kontur 1,5 px und Schatten @ 0,35 die Form, beides Pflicht.
 **Prüfung V:** `node tests/shot-sperrfeuer.mjs` W12 und Frostsee W8: Ein Tester zeigt ohne Text auf „die Gegner in der Luft“ und „die getroffenen“ (2 von 2). Pixel: kein Flieger-Pixel mit Farbabstand < 40 zu `#d4a24c`.
 **Reihenfolge für den Lead:** V1 Farbe und Rumpf → Trudeln → Luftweg. Keine Bilder, kein Spielstand-Wechsel.
+
+### W. Winterfront: Wintertag, nur die Polarnacht ist Nacht (Art, 12.12., 07:37) – Kapitel III, ergänzt Q3 Spalte III und B3, Probe vor der Optik-Wahl
+Befund v0.293.16 Polarnacht W12 (Bot, 1180 × 820, Nacht): Rund zwei Drittel der Platte sind fast schwarz (außen `#181c23`), Schnee sieht man nicht, die Wälder sind kleine dunkle Dreiecke, das Ganze liest sich wie ein Meer bei Nacht. Nur das Netzlicht um den Fluss ist schön. Kohlental W9 bei Tag (gleicher Lauf): Wiese, Pfad, Gebäude und Gegner trennt man sofort.
+**Messung (WCAG, warum Aufhellen bei Nacht nicht reicht):** Boden heute `#262d36`: Pfad 1,26 : 1, Turmsockel `#3a4049` 1,33 : 1. Boden heller (`#343e4b`): Pfad 1,02, Sockel 1,04 – die Gebäude verschwinden. Ein mittelheller Boden ist eine Falle. Bei Tag (Q3, Schnee `#c3ccd6`): Pfad 6,1, Sockel 6,4. **Darum: Kapitel III bei Tag – Schnee ist hell, das Dunkle (Pfad, Gebäude, Gegner) steht darauf.**
+**Schärfung des Leitbilds:** „Eine Modellbahn im Wintertag. Die Nacht ist ein Ort, kein Grundbild: nur die Polarnacht (Finale) bleibt Nacht.“ So bekommt das Finale ein eigenes Gesicht, und das Netzlicht wirkt dort stärker, weil man es vorher nicht sah.
+
+**W1 Wintertag** (Biom `winterDay`, Werte Q3 Spalte III, Q1 und Q2 gelten): tiefe Sonne von oben links, Schlagschatten `rgba(40,55,90,0.28)` mit Versatz (+0,14 | +0,10) Felder (länger als in I, weich 4 px). Wald: Krone `#4d6660` mit Schneekappe `#f1f4f6` @ 0,8 oben links (0,5 der Krone). Eis `#a9c3d6`, Rand `#5d7487` 2 px. Die eingeschneite Lok (B3.4): Körper `#4a413b`, Schnee `#ffffff` @ 0,7.
+**W2 Spur im Schnee – die Wege wachsen sichtbar** (nur `winterDay`, unter der Linie aus C, Ebene 2):
+| Stufe (C) | Spur im Schnee (unter der Linie) | Linie |
+|---|---|---|
+| 0 Pfad | Fußspur: Punkte Ø 0,06 Felder `#8e9cab` @ 0,55, paarweise, alle 0,2 Felder | keine Strichlinie (weiß auf Schnee verschwindet) |
+| 1 Karrenweg | Furche 0,22 Felder `#9aa6b3` @ 0,5, weicher Rand 2 px | Kupfer wie C |
+| 2 Gleis | geräumtes Bett 0,34 Felder `#7e8a98` @ 0,55, Rand Schneewall `#ffffff` @ 0,6, 1,5 px je Seite | Gleis wie C |
+- Ein Stufen-Wechsel räumt die Spur mit der Linie (C „Wachsen“, 1,2 s). **Grenze:** Spur ≤ 0,34 Felder breit und @ ≤ 0,6; die Spur ist nie dunkler als der Pfad der Gegner (`#4a413b`), sonst liest man sie als Weg der Gegner.
+**W3 Gegner und Effekte auf Schnee:** Läufer, Panzerkäfer und Netz-Gegner (Violett) bleiben gleich (Kontrast ≥ 3 : 1). Flieger nach V mit Kontur 1,5 px und Schatten @ 0,35 (Pflicht). Treffer: statt goldener Funken ein Schnee-Hauch `#ffffff` @ 0,6 → 0 in 0,25 s, Ø ≤ 0,4 Felder; Rauch `#6a6660` @ 0,45 (Q2). **Grenze:** höchstens 12 Schnee-Hauche gleichzeitig, sonst flimmert die Platte.
+**W4 Polarnacht bleibt Nacht, aber kühl statt schwarz** (gilt für jede Winter-Karte, die nachts gezeichnet wird): Abdunkeln `#06080c` @ 0,45 → `#0b1424` @ 0,30 (blau, nicht schwarz). Schneewehen als Mondkanten: Bogen 1,0–1,5 Felder, Oberkante `#c9d3dc` @ 0,18, 1,5 px, höchstens 6 % der freien Felder. Waldkappen `#c9d3dc` @ 0,6 (heute 0,5). Ziel: Boden außen ≥ `#1f2733` (heute `#181c23`), innen : außen bleibt ≥ 1,15 : 1. **Grenze:** Mondkante ≤ 0,22, sonst sieht der Schnee wie Wellen aus.
+**Prüfung W:** `node tests/shot-frostsee.mjs` W8 bei Tag neben Nacht, `node tests/shot-polarnacht.mjs` W12. Pixel nach Q2 (Spalte III) und W4. Ein Tester sagt ohne Kartennamen „Winter“ und zeigt ohne Text auf „hier fährt viel“ (Gleisbett). Alles Werte in `THEME`, Gelände im Cache: kein Aufwand je Bild.
+**Reihenfolge für den Lead:** W4 (nur Werte, gilt sofort) → W1 als Probe auf Frostsee (`CONFIG.dayPlate` + `winterDay`) → W2 → W3. Keine Bilder, kein Spielstand-Wechsel.

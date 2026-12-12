@@ -5,9 +5,9 @@ Altes Leitbild „Industrie-Blaupause bei Nacht“ bleibt die Grundlage für HUD
 
 ## Art Bible 2.0 – „Lebendiges Netz“ (Art-Director, ab 2026-12-03)
 
-Stand 12.12., 07:37: **Hier stehen nur die gültigen Regeln (A, B) und die offenen Kapitel (L, M2, Q, U, W).** Die gebauten Kapitel stehen in `ART_ARCHIV.md` (Liste unten; Ziel ≤ 300 Zeilen, CSO 06.12.).
+Stand 12.12., 13:37: **Hier stehen nur die gültigen Regeln (A, B) und die offenen Kapitel (L, M2, Q, U, W3, X).** Die gebauten Kapitel stehen in `ART_ARCHIV.md` (Liste unten; Ziel ≤ 300 Zeilen, CSO 06.12.).
 **Wetter und Biome „raus“ (Gesellschafter 07.12.) – Auslegung Art:** Raus ist das Wetter (`weatherview.js`, Schalter „Wetter“, B „Wetter“) und jede Biom-*Regel*. Die Biom-*Farben* (B-Tabelle ohne Zeile „Wetter“) bleiben als Kartenfarben: kein System, kein Schalter, aber sie tragen „Jede Karte ein eigenes Gesicht“ (SL 1.1, Punkt 7). Fällt „Wetter Aus“ weg, gilt in M2 nur noch die Zoom-Grenze.
-Nächster Lauf: Die Optik-Wahl (Tag oder Nacht) ist seit 08.12. offen. U1, U2, U4 und V sind gebaut (U3 Massiv fehlt, Bergpass zeigt einen Gipfel). W ist die Probe für Kapitel III – prüfen, ob W4 und die Frostsee-Probe gebaut sind. Kapitel-II-Bilder: der Code zeigt noch v1 mit Seilbahn (POLISH).
+Nächster Lauf: Die Optik-Wahl (Tag oder Nacht) entscheidet der CEO ab 13.12., 08:36. Prüfen, ob X2 (Flak-Sperre bei Tag) gebaut ist; danach X1. U3 Massiv fehlt (Bergpass zeigt einen Gipfel). Kapitel-II-Bilder: der Code zeigt noch v1 mit Seilbahn (POLISH).
 **Empfehlung Art zur Optik-Wahl (09.12., 07:37): Tag.** Gleicher Bau, Kohlental W9: Bei Tag liest man Wald, Pfad, Szenerie, Türme und Gegner sofort; bei Nacht sind rund zwei Drittel der Platte schwarz, die Szenerie (P3) und der Wald außerhalb des Netzes verschwinden. Bergpass W10 bei Nacht: Schiefer, Höhenlinien und Hang dunkel auf dunkel – genau Mauritz' „noch sehr hässlich“. Das Leitbild bleibt: Bei Tag bringt das Netz die Farbe (Q), Licht bleibt für Kapitel III und das Endlos (M2).
 Stimmungsreferenz: `assets/chapter-1-kohlerevier.png`, `chapter-2-kueste-gebirge.png`, `chapter-3-winterfront.png` (Kapitel-Titelbilder, 03.12.) – Licht nur am Netz, Dämmerung außerhalb. Die Karte bleibt flacher und ruhiger als diese Bilder; übernimm Licht und Farben, nicht die Detaildichte.
 Maße in Feldern (1 Feld = 48 Welt-px = `CONFIG.world.tile`), Linien in Welt-px. Alle Werte gehören in `THEME`/`CONFIG.anim`, nicht in den Code.
@@ -91,7 +91,7 @@ Netz-Ansicht an: Abdunkeln auf die Hälfte (die Ansicht hat ihre eigene Netzflä
 (Grenze 80 Flocken, 0,45); Sturm nur in Bosswellen: Schleier `#dfe6ee` @ 0,10 und 80 schnellere Flocken, endet mit der Welle.
 Wetter ist nur Optik. Hat eine Karte eine Wetter-Regel, zeigt das HUD sie zusätzlich. Einstellung „Wetter An | Aus“ (Standard An).
 ### Gebaute Kapitel (Text in `ART_ARCHIV.md`)
-B2 Küste und Gebirge · B3 Winterfront, Eis, Luftkampf · B4 Kohlerevier im Abendlicht · B5 Felder als Gelände, Modellplatte · B6 Wasser, Eis, Gletscher · C Wege, Träger, Fabriken · D Türme, Veteranen, Verbund · E1–E3 Gegner-Silhouetten, Boss-Auftritt · F Effekte und Treffer · H1–H4 Kapitel, Feldzug-Karte, Hauptmenü, Ende-Bühne, Tutorial · I Gebäude je Rolle und Kette · J Endlos und Meisterstück · K Werk-Vorrang und Frost (v0.221.0) · M1 Läufer als Aufzieh-Automat (v0.220.0) · N Detailstufen auf Abstand (v0.224.0) · O Erste Minute: Das Licht geht an (v0.231.0) · R Die Welle ist gehalten (v0.267.0–v0.270.0) · S Die Weiche zeigt sich am Stück (v0.276.0) · P Bauen hat Wirkung (v0.246.0–v0.247.0, Prüfung P offen) · T Panzer spricht (v0.284.0, Prüfung T offen) · V Flieger als Segler (v0.292.0) · Audio und alter Tutorial-Ablauf.
+B2 Küste und Gebirge · B3 Winterfront, Eis, Luftkampf · B4 Kohlerevier im Abendlicht · B5 Felder als Gelände, Modellplatte · B6 Wasser, Eis, Gletscher · C Wege, Träger, Fabriken · D Türme, Veteranen, Verbund · E1–E3 Gegner-Silhouetten, Boss-Auftritt · F Effekte und Treffer · H1–H4 Kapitel, Feldzug-Karte, Hauptmenü, Ende-Bühne, Tutorial · I Gebäude je Rolle und Kette · J Endlos und Meisterstück · K Werk-Vorrang und Frost (v0.221.0) · M1 Läufer als Aufzieh-Automat (v0.220.0) · N Detailstufen auf Abstand (v0.224.0) · O Erste Minute: Das Licht geht an (v0.231.0) · R Die Welle ist gehalten (v0.267.0–v0.270.0) · S Die Weiche zeigt sich am Stück (v0.276.0) · P Bauen hat Wirkung (v0.246.0–v0.247.0, Prüfung P offen) · T Panzer spricht (v0.284.0, Prüfung T offen) · V Flieger als Segler (v0.292.0) · W1, W2, W4 Wintertag (v0.293.19–v0.300.0) · Audio und alter Tutorial-Ablauf.
 Ein gebautes Kapitel gilt weiter. Ändert ein neues Kapitel hier eine Regel von dort, steht das im neuen Kapitel („ersetzt B2 …“).
 
 ### L. App-Store-Bilder (Art, 06.12., 19:37) – Vorlage, bauen erst mit der App-Hülle
@@ -194,23 +194,35 @@ Befund v0.290.0 Bergpass W10 (Bot `FOOT_P`, 1180 × 820, Nacht): Klar ist nur de
 **Prüfung U:** `node tests/shot-bergpass.mjs` W10 (Nacht; bei „Tag“ auch Tag): Ein Tester sagt ohne Kartennamen „Gebirge“ und zeigt auf „hier geht es bergab“. Pixel: höchstens 3 Ring-Zentren, kein Ring auf dem Pfad. Alles im Gelände-Cache: kein Aufwand je Bild.
 **Reihenfolge für den Lead:** U1 (größter Gewinn, auch Salz- und Messingküste) → U2 → U4 → U3. Keine Bilder, kein Spielstand-Wechsel.
 
-### W. Winterfront: Wintertag, nur die Polarnacht ist Nacht (Art, 12.12., 07:37) – Kapitel III, ergänzt Q3 Spalte III und B3, Probe vor der Optik-Wahl
-Befund v0.293.16 Polarnacht W12 (Bot, 1180 × 820, Nacht): Rund zwei Drittel der Platte sind fast schwarz (außen `#181c23`), Schnee sieht man nicht, die Wälder sind kleine dunkle Dreiecke, das Ganze liest sich wie ein Meer bei Nacht. Nur das Netzlicht um den Fluss ist schön. Kohlental W9 bei Tag (gleicher Lauf): Wiese, Pfad, Gebäude und Gegner trennt man sofort.
-**Messung (WCAG, warum Aufhellen bei Nacht nicht reicht):** Boden heute `#262d36`: Pfad 1,26 : 1, Turmsockel `#3a4049` 1,33 : 1. Boden heller (`#343e4b`): Pfad 1,02, Sockel 1,04 – die Gebäude verschwinden. Ein mittelheller Boden ist eine Falle. Bei Tag (Q3, Schnee `#c3ccd6`): Pfad 6,1, Sockel 6,4. **Darum: Kapitel III bei Tag – Schnee ist hell, das Dunkle (Pfad, Gebäude, Gegner) steht darauf.**
-**Schärfung des Leitbilds:** „Eine Modellbahn im Wintertag. Die Nacht ist ein Ort, kein Grundbild: nur die Polarnacht (Finale) bleibt Nacht.“ So bekommt das Finale ein eigenes Gesicht, und das Netzlicht wirkt dort stärker, weil man es vorher nicht sah.
+### W. Winterfront: Wintertag, nur die Polarnacht ist Nacht (Art, 12.12., 07:37) – W1, W2, W4 gebaut (v0.293.19, v0.294.0, v0.300.0), Text in `ART_ARCHIV.md`
+**Offen bleibt W3** (Gegner und Effekte auf Schnee): Flieger mit Kontur 1,5 px und Schatten @ 0,35; Treffer als Schnee-Hauch `#ffffff` @ 0,6 → 0 in 0,25 s, Ø ≤ 0,4 Felder, höchstens 12 gleichzeitig; Rauch `#6a6660` @ 0,45. Prüfung W wie im Archiv.
+**Prüfung 12.12., 13:37 (Frostsee W10 bei Tag, Zoom 0,8 und 1,7):** Schnee, Pfad, Eis und Wald trennt man sofort; die Schneestangen zeigen den Netz-Rand. Schwach: Das Netz selbst (→ X).
 
-**W1 Wintertag** (Biom `winterDay`, Werte Q3 Spalte III, Q1 und Q2 gelten): tiefe Sonne von oben links, Schlagschatten `rgba(40,55,90,0.28)` mit Versatz (+0,14 | +0,10) Felder (länger als in I, weich 4 px). Wald: Krone `#4d6660` mit Schneekappe `#f1f4f6` @ 0,8 oben links (0,5 der Krone). Eis `#a9c3d6`, Rand `#5d7487` 2 px. Die eingeschneite Lok (B3.4): Körper `#4a413b`, Schnee `#ffffff` @ 0,7.
-**W2 Spur im Schnee – die Wege wachsen sichtbar** (nur `winterDay`, unter der Linie aus C, Ebene 2):
-| Stufe (C) | Spur im Schnee (unter der Linie) | Linie |
-|---|---|---|
-| 0 Pfad | Fußspur: Punkte Ø 0,06 Felder `#8e9cab` @ 0,55, paarweise, alle 0,2 Felder | keine Strichlinie (weiß auf Schnee verschwindet) |
-| 1 Karrenweg | Furche 0,22 Felder `#9aa6b3` @ 0,5, weicher Rand 2 px | Kupfer wie C |
-| 2 Gleis | geräumtes Bett 0,34 Felder `#7e8a98` @ 0,55, Rand Schneewall `#ffffff` @ 0,6, 1,5 px je Seite | Gleis wie C |
-- Ein Stufen-Wechsel räumt die Spur mit der Linie (C „Wachsen“, 1,2 s). **Grenze:** Spur ≤ 0,34 Felder breit und @ ≤ 0,6; die Spur ist nie dunkler als der Pfad der Gegner (`#4a413b`), sonst liest man sie als Weg der Gegner.
-**W3 Gegner und Effekte auf Schnee:** Läufer, Panzerkäfer und Netz-Gegner (Violett) bleiben gleich (Kontrast ≥ 3 : 1). Flieger nach V mit Kontur 1,5 px und Schatten @ 0,35 (Pflicht). Treffer: statt goldener Funken ein Schnee-Hauch `#ffffff` @ 0,6 → 0 in 0,25 s, Ø ≤ 0,4 Felder; Rauch `#6a6660` @ 0,45 (Q2). **Grenze:** höchstens 12 Schnee-Hauche gleichzeitig, sonst flimmert die Platte.
-**W4 Polarnacht bleibt Nacht, aber kühl statt schwarz** (gilt für jede Winter-Karte, die nachts gezeichnet wird): Abdunkeln `#06080c` @ 0,45 → `#0b1424` @ 0,30 (blau, nicht schwarz). Schneewehen als Mondkanten: Bogen 1,0–1,5 Felder, Oberkante `#c9d3dc` @ 0,18, 1,5 px, höchstens 6 % der freien Felder. Waldkappen `#c9d3dc` @ 0,6 (heute 0,5). Ziel: Boden außen ≥ `#1f2733` (heute `#181c23`), innen : außen bleibt ≥ 1,15 : 1. **Grenze:** Mondkante ≤ 0,22, sonst sieht der Schnee wie Wellen aus.
-**Prüfung W:** `node tests/shot-frostsee.mjs` W8 bei Tag neben Nacht, `node tests/shot-polarnacht.mjs` W12. Pixel nach Q2 (Spalte III) und W4. Ein Tester sagt ohne Kartennamen „Winter“ und zeigt ohne Text auf „hier fährt viel“ (Gleisbett). Alles Werte in `THEME`, Gelände im Cache: kein Aufwand je Bild.
-**Reihenfolge für den Lead:** W4 (nur Werte, gilt sofort) → W1 als Probe auf Frostsee (`CONFIG.dayPlate` + `winterDay`) → W2 → W3. Keine Bilder, kein Spielstand-Wechsel.
+### X. Die Anlage bei Tag: Modellhäuser statt Kacheln (Art, 12.12., 13:37) – nur Tag-Karten (`CONFIG.dayPlate`), ergänzt I1 und Q2
+Befund v0.300.1 Frostsee W10 bei Tag (Bot `FLAK_F`, 1180 × 820): Auf dem Schnee ist das Netz ein Haufen schwarzer Stempel. HQ, Labor, Rohstoff-Platten und Werkhallen sind gleich dunkle Flächen mit hellem Icon – flach wie App-Symbole. Bei Nacht verdeckt das Dunkel das; bei Tag sieht jeder: Hier steht keine Modellbahn-Anlage, hier liegen Kacheln. Dazu: Die Flak-Abdeckung des Luftwegs ist ein goldenes Band (`airway.cover.core` `#ffd27a`, Halo 11 px) quer über die Karte, mitten durch das HQ. Bei Tag liest es sich wie eine Messing-Strecke (bricht A, Regel 2: Gold ist das Netz des Spielers).
+**Leitsatz: „Ein Haus hat ein Dach und eine Wand.“** Bei Tag kommt die Tiefe aus zwei Flächen und dem Schlagschatten (Q2), nicht aus Licht. Der Körper bleibt dunkel genug für Q2 (≥ 4 : 1 zum Boden).
+
+**X1 Dach und Südwand** (Werkhalle, Labor, HQ, Vorposten; Werte in `THEME.role.day`, Zeichnung im Gebäude-Cache, nicht je Bild):
+- Unten an jedem Körper ein **Wandstreifen 0,10 Felder** hoch, das Dach darüber um 0,10 nach oben versetzt. Gesamthöhe bleibt ≤ 0,76 Felder (I1), also wird das Dach 0,10 kürzer. Wand = Dachfarbe −12 L*.
+- **Dachkante** oben und links 1 px, Dachfarbe +14 L* (Sonne oben links wie W1 und Q2). Kein Kantenlicht A2 bei Tag.
+- **Material je Rolle** (Dach / Wand); Kontrast zu Wiese und Schnee gemessen ≥ 4,3 : 1:
+  | Rolle | Dach | Wand | Merkmal bleibt |
+  |---|---|---|---|
+  | Werkhalle | Ziegel `#5a3a2e` | `#432a21` | Sheddach-Zähne in Kettenfarbe (I2), Schornstein |
+  | Labor | Patina `#284c4c` | `#1c3636` | Kolben-Symbol |
+  | HQ, Vorposten | Schiefer `#33302c` | `#24221f` | Messing-Feld und Zahnrad wie heute, Flagge |
+- **Rohstoff-Platte** bleibt Biom-Boden +8 L* (I1), dazu nur eine Unterkante 0,05 Felder `#1a1f1c` @ 0,5: Sie liegt flach, sie steht nicht.
+- Netz-Knoten (Messing-Ringe) und Türme bleiben wie sie sind: Ringe liegen flach, Türme haben ihren runden Sockel.
+- **Grenze:** Wand ≤ 0,12 Felder, sonst kippt die Draufsicht in eine Schrägsicht, und Status-Chip und Munitionsbalken (I1) rutschen. Keine Fenster, keine Ziegel-Textur (unter 3 px bei Zoom 1 ist es Rauschen).
+
+**X2 Flak-Sperre bei Tag: Kreuzstiche statt Gold** (`airway.cover.day`; bei Nacht bleibt das Gold – dort ist es Licht):
+- Wo eine versorgte Flak den Luftweg erreicht: die rote Strichlinie wird durchgezogen (`#d9604c` @ 0,55, 2,5 px) und trägt alle 0,6 Felder ein **Kreuz** Ø 0,22 Felder, 2 px, `#2a2f2c` @ 0,75 (Splitter-Sperre). Kein Halo.
+- Flak ohne Schrapnell oder Netz: wie heute rote kurze Striche (`dry`), ohne Kreuz.
+- Bau-Vorschau (`gain`): die Kreuze der neuen Strecke pulsieren 2,2 s zwischen @ 0,4 und @ 0,9 – kein heller Streifen.
+- **Grenze:** Kreuze nur auf gedeckten Stücken, ≥ 0,6 Felder Abstand, nie heller als der Boden. Kein Gold, kein Messing, kein Patina-Grün auf dem Luftweg bei Tag.
+
+**Prüfung X:** `node tests/shot-frostsee.mjs` W10 (Zoom 0,8 und 1,7) und `node tests/shot-day.mjs` Kohlental W3. Ein Tester sagt zur Anlage „kleine Häuser“, nicht „Symbole“, und folgt ohne Text dem Messing nur über Wege und Gleise. Pixel: auf dem Luftweg kein Pixel mit Farbton 35–50° und Sättigung > 40 % (Gold); Kontrast Dach : Boden ≥ 4 : 1 je Rolle (`day-plate.test.js`).
+**Reihenfolge für den Lead:** X2 (Werte und ein Zweig in `airview.js`, größter Lesbarkeits-Gewinn) → X1 Werkhalle und HQ → Labor und Platte. Keine Bilder, kein Spielstand-Wechsel. Fällt die Optik-Wahl auf „Nacht“, gilt X nur auf Frostsee und Kohlental.
 
 ## Palette (`src/theme.js`)
 
