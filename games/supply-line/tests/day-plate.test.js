@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { THEME, biomeOf } from '../src/theme.js';
-import { getMap } from '../src/sim/map.js';
+import { getMap, TERRAIN } from '../src/sim/map.js';
+import { edgePoints } from '../src/netlight.js';
 import { partsOf, forestLook } from '../src/fieldart.js';
 import { sceneryColours } from '../src/sceneryview.js';
 
@@ -101,11 +102,14 @@ test('Wintertag contrast ladder (ART Q1, Q2 Spalte III)', () => {
   assert.ok(contrast(THEME.winterArtDay.iceArc.color, D.ground) >= 1.8, 'ice reads by its rim');
   assert.ok(contrast(THEME.winterArtDay.pine.color, D.ground) >= 1.8, 'pines on the snow');
   assert.ok(contrast(D.air.outline, D.ground) >= 4, 'flyer contour on the snow');
-  // haze lightens outside, never darkens (Q1), contrast inside : outside 1.10–1.20
+  // QA-Spaß 12.12.: on snow the network is the clean snow and a cool veil lies outside (a lightening haze made the
+  // network a grey spot). Contrast inside : outside 1.10–1.20, the veil stays light (no night by day).
   assert.equal(D.light.glowA, 0);
-  assert.ok(lum(D.light.dusk) > lum(D.ground) && D.light.duskA <= 0.35);
-  const k = contrast(mix(D.ground, D.light.dusk, D.light.duskA), D.ground);
-  assert.ok(k >= 1.10 && k <= 1.20, `outside : inside ${k.toFixed(2)}`);
+  const out = mix(D.ground, D.light.dusk, D.light.duskA);
+  assert.ok(lum(D.ground) > lum(out) && D.light.duskA <= 0.35, 'inside lighter than outside');
+  const k = contrast(D.ground, out);
+  assert.ok(k >= 1.10 && k <= 1.20, `inside : outside ${k.toFixed(2)}`);
+  assert.ok(contrast(out, D.path) >= 3, 'the path still reads outside');
   // W2 limit: the snow track is never darker than the enemy path
   assert.ok(lum(THEME.winterArtDay.band.color) > lum(D.path));
 });
@@ -120,4 +124,27 @@ test('W2 Spur im Schnee: one track per way stage, ≤ 0.34 tiles, @ ≤ 0.6, nev
   }
   assert.ok(K.bed.wallA <= 0.6);
   assert.ok(K.foot.dia < K.furrow.w && K.furrow.w < K.bed.w, 'the track grows with the way');
+});
+
+// QA-Spaß 12.12. (Probe Wintertag): snow poles mark the edge of the network – on the border of the lamp union only.
+test('Wintertag: snow poles stand on the network edge, never on the path or inside another lamp', () => {
+  const S = biomeOf('winterDay').light.stakes;
+  assert.ok(S && S.h <= 0.4 && S.w <= 0.08, 'small poles');
+  assert.ok(contrast(S.color, biomeOf('winterDay').ground) >= 4, 'dark pole on the snow');
+  assert.equal(biomeOf('winter').light.stakes, undefined, 'night keeps its lamp light');
+  const map = getMap('frostsee');
+  const a = { x: 26.5, y: 5.5, r: 5 };
+  const b = { x: 31.5, y: 5.5, r: 3 };
+  const inset = CONFIG.netLight.edge / 2;
+  const pts = edgePoints([a, b], map, S.step, inset);
+  assert.ok(pts.length >= 20, `${pts.length / 2} poles`);
+  for (let i = 0; i < pts.length; i += 2) {
+    const [x, y] = [pts[i], pts[i + 1]];
+    assert.notEqual(map.terrainAt(Math.floor(x), Math.floor(y)), TERRAIN.path, `pole on the path at ${x},${y}`);
+    const inA = Math.hypot(x - a.x, y - a.y) < a.r - inset - 0.05;
+    const inB = Math.hypot(x - b.x, y - b.y) < b.r - inset - 0.05;
+    assert.ok(!(inA || inB), `pole inside the network at ${x.toFixed(1)},${y.toFixed(1)}`);
+  }
+  const alone = edgePoints([a], map, S.step, inset).length;
+  assert.ok(pts.length < alone + edgePoints([b], map, S.step, inset).length, 'no poles where the lamps overlap');
 });

@@ -95,13 +95,17 @@ const BIOMES = {
   },
   // Probe „Wintertag“ (ART W1, Q3 Spalte III; only winter maps in CONFIG.dayPlate): snow by day, low sun from the top
   // left. The map keeps its biome `winter` (ice, pines, train), only the palette changes (map.look). Dark pieces stand
-  // on light snow; haze lightens outside (Q1), never darkens. Drifts: white 2 px arcs (Q3), longer than at night.
+  // on light snow. Drifts: white 2 px arcs (Q3), longer than at night.
+  // QA-Spaß 12.12. (7/10): a lightening haze made the network a grey spot on whiter snow („Schmutz“), its edge unseen.
+  // On snow the network is the clean snow (ground one step lighter than Q3), outside lies a cool blue veil (dusk), and
+  // snow poles with a brass cap mark the edge (stakes, tiles: every `step` – calm, not a fence –, height h, width w, ground shadow shadowLen).
   winterDay: {
-    ground: '#c3ccd6', patch: ['#c3ccd6', '#c3ccd6'], patchAlpha: 0, path: '#4a413b', pathEdge: 'rgba(241,244,246,0.6)',
+    ground: '#cdd5de', patch: ['#cdd5de', '#cdd5de'], patchAlpha: 0, path: '#4a413b', pathEdge: 'rgba(241,244,246,0.6)',
     terrain: { forest: ['#6f8580', '#4d6660'], water: ['#a9c3d6', 'rgba(93,116,135,0.5)'] },
     feature: { kind: 'drifts', color: 'rgba(255,255,255,0.35)', lee: null, share: 0.06, len: [1.5, 1.5], width: 2 }, // Q3: no lee line
-    light: { glow: '#ffc06a', glowA: 0, blend: 'color', dusk: '#e6ecf2', duskA: 0.30, pathShare: 0.5,
-      pool: { color: '#ffe2a8', alpha: 0.10, depot: 0.6, hq: 1.2, blend: 'soft-light' } },
+    light: { glow: '#ffc06a', glowA: 0, blend: 'color', dusk: '#a9b5c3', duskA: 0.30, pathShare: 0.5,
+      pool: { color: '#ffe2a8', alpha: 0.10, depot: 0.6, hq: 1.2, blend: 'soft-light' },
+      stakes: { step: 1.5, h: 0.36, w: 0.06, tipH: 0.1, color: '#3a4049', tip: '#d4a24c', shadow: 'rgba(40,55,90,0.28)', shadowLen: [0.18, 0.1] } },
     air: { outline: '#2a2f2c', outlineW: 1.5, shadow: [0.25, 0.25], shadowA: 0.30 },
     factory: { light: '#ffc87a', glowMul: 1, smoke: '#6a6660', lifeMul: 1.3 },
     snowEdge: { color: 'rgba(255,255,255,0.75)', width: 2 },

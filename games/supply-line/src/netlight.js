@@ -42,6 +42,53 @@ export function lightSources(state, born = null, now = 0) {
   return { list, growing };
 }
 
+/**
+ * QA-Spaß 12.12. (Probe Wintertag): snow poles along the edge of the network. Points (flat [x, y, …], tiles) every
+ * `step` tiles on the border of the union of the lamp circles, `inset` inside each circle (the middle of its soft
+ * edge). No pole on the enemy path, off the map or inside another lamp.
+ */
+export function edgePoints(sources, map, step, inset) {
+  const pts = [];
+  for (const s of sources) {
+    const R = s.r - inset;
+    if (R <= 0) continue;
+    const n = Math.max(6, Math.round((TAU * R) / step));
+    for (let i = 0; i < n; i++) {
+      const x = s.x + Math.cos((i / n) * TAU) * R;
+      const y = s.y + Math.sin((i / n) * TAU) * R;
+      if (x < 0 || y < 0 || x >= map.cols || y >= map.rows) continue;
+      if (map.terrainAt(Math.floor(x), Math.floor(y)) === TERRAIN.path) continue;
+      if (sources.some((o) => o !== s && Math.hypot(x - o.x, y - o.y) < o.r - inset - 0.05)) continue;
+      pts.push(x, y);
+    }
+  }
+  return pts;
+}
+
+/** Draws the poles of edgePoints in world units (T px per tile): ground shadow to the bottom right, pole, brass cap. */
+function drawStakes(ctx, T, pts, S) {
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineWidth = S.w * T;
+  ctx.strokeStyle = S.shadow;
+  ctx.beginPath();
+  for (let i = 0; i < pts.length; i += 2) {
+    ctx.moveTo(pts[i] * T, pts[i + 1] * T);
+    ctx.lineTo((pts[i] + S.shadowLen[0]) * T, (pts[i + 1] + S.shadowLen[1]) * T);
+  }
+  ctx.stroke();
+  for (const [color, from, to] of [[S.color, S.tipH, S.h], [S.tip, 0, S.tipH]]) {
+    ctx.strokeStyle = color;
+    ctx.beginPath();
+    for (let i = 0; i < pts.length; i += 2) {
+      ctx.moveTo(pts[i] * T, (pts[i + 1] - S.h + from) * T);
+      ctx.lineTo(pts[i] * T, (pts[i + 1] - S.h + to) * T);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 /** ART O2: a fresh match – no wave yet, the HQ is the only building. Its lamp switches on with the first picture. */
 export function lightsOn(state) {
   return state.wave === 0 && state.buildings.length === 1 && state.buildings[0].type === 'hq';
@@ -77,6 +124,7 @@ export function createNetLight() {
   let cool = null; // ART B4.3: cool tone outside the network (chapter I), the dusk shape filled with light.cool
   let gridKey = '';
   let grid = null; // ART B4.4: Path2D of the grid lines, without edges at the enemy path
+  let stakes = null; // QA-Spaß 12.12.: snow poles on the network edge (edgePoints), rebuilt with the light
 
   function build(state, map, sources, biome) {
     const px = L.px;
@@ -292,8 +340,10 @@ export function createNetLight() {
     const net = noteLamps(state, now);
     const { list, growing } = lightSources(state, born, now);
     const k = `${state.mapId}|${net.rev}|${list.length}`;
+    const S = biomeOf(map.look ?? map.biome).light.stakes;
     if (growing || k !== key || !dusk) {
       build(state, map, list, biomeOf(map.look ?? map.biome));
+      stakes = S ? edgePoints(list, map, S.step, L.edge / 2) : null;
       key = growing ? '' : k;
     }
     const W = map.cols * T;
@@ -329,6 +379,8 @@ export function createNetLight() {
       ctx.globalAlpha = (fOut - 1) / (1 - light.duskA);
       ctx.drawImage(dusk, 0, 0, W, H);
     }
+    ctx.globalAlpha = 1;
+    if (S && stakes?.length) drawStakes(ctx, T, stakes, S);
     ctx.restore();
   }
 

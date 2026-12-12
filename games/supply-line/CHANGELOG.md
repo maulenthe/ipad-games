@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.300.0 – 2026-12-12 · Wintertag: Schneestangen zeigen, wo dein Netz endet
+- **Probe Wintertag (Frostsee) nachgeschärft:** Bisher war dein Netz am HQ ein grauer, weicher Fleck auf hellerem Schnee. Jetzt ist es umgekehrt: Wo dein Netz reicht, liegt sauberer, heller Schnee. Draußen liegt ein kühler, bläulicher Schleier.
+- **Schneestangen am Netz-Rand:** Kleine dunkle Stangen mit Messing-Kappe stehen am Rand deines Netzes, etwa alle 1,5 Felder. So siehst du ohne Netz-Ansicht, wo du bauen kannst. Ein neues Depot schiebt die Stangen mit seinem Licht nach außen. Auf dem Pfad der Gegner steht keine Stange.
+- Nur bei Tag auf Frostsee (die Probe). Die Polarnacht bleibt Nacht mit ihrem Lampenlicht.
+
 ## v0.299.0 – 2026-12-12 · Meisterstufe im Nordlager
 - **Im Nordlager gibt es jetzt die Meisterstufe** (wie im Finale Polarnacht): Erforsche sie im Labor, dann darf jeder Turm eine Ausbaulinie auf Stufe 3 bringen. Die Karte „Meisterstufe“ erklärt es nach Welle 10.
 - **Die späten Wellen fragen wieder etwas:** Ab Welle 15 haben die Gegner mehr Lebenspunkte. Bisher lagen am Ende rund 2.500 Gold still. Jetzt kauft das Gold die Stufe 3 – ohne sie fällt die Linie in Welle 25, auch mit 2.000 Gold in der Kasse.
