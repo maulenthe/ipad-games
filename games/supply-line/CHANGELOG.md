@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.307.0 – 2026-12-12 · Polarnacht und Nordlager: Eine Zeile vergleicht beide Ausbauten gegen den Boss
+- **Die Wahl steht jetzt in einer Zeile:** Über den beiden Ausbau-Karten steht „Gegen Dampfkoloss, je Durchgang:“ und darunter je Karte eine Zahl, z. B. „Präzision +163 %“ und „Kadenz +67 %“. Die bessere Zahl ist grün. Vorher stand auf jeder Karte ein eigener grüner Absatz, und beide sahen gleich gut aus.
+- Die Zahl zählt Schaden je Minute und die Zeit im Feuer zusammen (Schaden je Durchgang). Ein Unterschied unter 10 % zeigt keine grüne Zahl.
+- Haftminen und Karten mit nur einem offenen Pfad zeigen weiter die Zeile auf der Karte.
+
 ## v0.306.2 – 2026-12-12 · Aufräumen im Code (keine sichtbare Änderung)
 - Wie ein neues Gebäude aufsetzt und wie ein abgerissenes verschwindet, steuert jetzt eine eigene Datei. Im Spiel ändert sich nichts.
 

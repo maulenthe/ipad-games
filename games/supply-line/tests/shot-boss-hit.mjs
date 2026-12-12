@@ -39,7 +39,7 @@ try {
   await page.evaluate(([id, x, y]) => { const g = window.__game; g.cam.zoom = 1.4; g.cam.x = x; g.cam.y = y; g.select(id); },
     [tower.id, (tower.col + 0.5) * T, (tower.row + 0.5) * T]);
   await page.waitForTimeout(800);
-  const lines = await page.evaluate(() => [...document.querySelectorAll('.bosshit')].map((x) => `${x.className}: ${x.textContent}`));
+  const lines = await page.evaluate(() => [...document.querySelectorAll('.bosshit, .bosscmp')].map((x) => `${x.className}: ${x.textContent}`));
   await page.screenshot({ path: out });
   console.log(`wave ${s.wave}, ${s.phase}, crossbow ${tower.ups} @${tower.col},${tower.row}, boss lines: ${JSON.stringify(lines)}, errors: ${errors.length ? errors.join(' | ') : 'none'}`);
 } finally {

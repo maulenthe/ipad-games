@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createState } from '../src/sim/state.js';
 import { bossHit } from '../src/sim/combat.js';
-import { bossLine } from '../src/infomodel.js';
+import { bossLine, bossCompare } from '../src/infomodel.js';
 import { tr } from '../src/i18n.js';
 
 const polar = () => createState(1, 'polarnacht', 'normal', 'campaign');
@@ -104,4 +104,26 @@ test('QA 12.12. (Nordlager W22): a green boss line never shows a falling number'
     }
   }
   assert.ok(green > 5, `${green} green lines`);
+});
+
+test('QA-Spaß 10.12. (Polarnacht, „ich kaufe beide“): one line compares both paths against the boss, per pass', () => {
+  const s = polar();
+  const card = (name, ups, p) => ({ name, next: {}, boss: bossLine(bossHit(s, 'crossbow', ups, p)) });
+  const cmp = bossCompare([card('Präzision', [1, 0], 0), card('Kadenz', [1, 0], 1)]);
+  assert.equal(cmp.name, 'Dampfkoloss');
+  assert.deepEqual(cmp.items.map((x) => x.name), ['Präzision', 'Kadenz']);
+  for (const it of cmp.items) assert.match(it.pct, /^[+−][\d.]+ %$/);
+  // Durchschlag (5,5 → 14 per hit) beats a faster bolt that bounces off the armour
+  assert.equal(cmp.items[0].best, true);
+  assert.equal(cmp.items[1].best, false);
+  const gain = (p) => { const h = bossHit(s, 'crossbow', [1, 0], p); return Math.round((h.passTo / h.passFrom - 1) * 100); };
+  assert.equal(cmp.items[0].pct, `+${gain(0)} %`);
+  // only with two open paths, both with a boss line, and no mines (the mines are no number per pass)
+  assert.equal(bossCompare([card('Präzision', [1, 0], 0), { name: 'Kadenz', next: null, boss: null }]), null);
+  const mortar = (p) => ({ name: String(p), next: {}, boss: bossLine(bossHit(s, 'mortar', [1, 1], p)) });
+  assert.equal(bossCompare([mortar(0), mortar(1)]), null, 'Haftminen');
+  assert.equal(bossCompare(null), null);
+  assert.equal(tr('en', 'Gegen {name}, je Durchgang:', { name: 'steam colossus' }), 'Against the steam colossus, per pass:');
+  const ui = readFileSync(new URL('../src/infopanel.js', import.meta.url), 'utf8');
+  assert.match(ui, /class: 'bosscmp'/);
 });

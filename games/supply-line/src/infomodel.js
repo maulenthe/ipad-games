@@ -103,7 +103,22 @@ export function bossLine(h) {
     : rate ? t('Gegen {name} (Panzerung {a}): {from} → {to} Schaden/min', v) : t('Gegen {name} (Panzerung {a}): {from} Schaden/min', v);
   if (moved(h.hitTo / h.hitFrom)) text += ' ' + t('(je Treffer {hf} → {ht})', v);
   if (hold) text += ' · ' + t('{h}× so lange im Feuer', v);
-  return { up: (hold ? h.passTo / h.passFrom : h.to / h.from) > G, text }; // up = the number shown rises
+  return { up: (hold ? h.passTo / h.passFrom : h.to / h.from) > G, text, gain: h.passTo / h.passFrom, mine: !!h.mine, type: h.type }; // up = the number shown rises
+}
+
+/**
+ * QA-Spaß 10.12. (Polarnacht, 6/10: „zwei grüne Absätze, ich kaufe beide“): one line above both upgrade cards – the
+ * gain of each path against the boss per pass (damage per minute × time in the fire), the better one marked.
+ * { name, items: [{ name, pct, best }] } or null (fewer than two open paths, no boss line, mines on the path).
+ */
+export function bossCompare(paths) {
+  const open = paths?.filter((p) => p.next) ?? [];
+  if (open.length !== 2 || open.some((p) => !p.boss?.gain || p.boss.mine)) return null;
+  const [a, b] = open.map((p) => p.boss.gain);
+  const G = CONFIG.panel.bossHitGain;
+  const best = a > b * G ? 0 : b > a * G ? 1 : -1;
+  const pct = (g) => { const n = Math.round((g - 1) * 100); return `${n < 0 ? '−' : '+'}${fmtNum(Math.abs(n))} %`; };
+  return { name: low(CONFIG.enemies[open[0].boss.type].name), items: open.map((p, i) => ({ name: p.name, pct: pct(p.boss.gain), best: i === best })) };
 }
 
 export function createInfoModel(host) {
@@ -274,6 +289,7 @@ export function createInfoModel(host) {
     let tower = null;
     let upgrade = null;
     let paths = null;
+    let bossCmp = null;
     let lab = null;
     let hall = null;
     let factory = null;
@@ -389,6 +405,8 @@ export function createInfoModel(host) {
         const modes = CONFIG.targetModes.filter((m) => m !== 'net' || b.target === 'net' || planHasNetFoes(state));
         tower = { target: b.target, prio: b.prio, rank: vet?.rank ?? 0, modes, netHint: modes.includes('net') ? netHint() : null };
         paths = pathModel(b);
+        bossCmp = bossCompare(paths);
+        if (bossCmp) for (const p of paths) p.boss = null; // the line above the cards replaces the line on each card
       } else {
         // Clean-Pass 2026-12-03 (Art, Fabrik-Panel): one recipe row as a picture, the rate once (factoryview.js).
         const r = d.recipe;
@@ -424,7 +442,7 @@ export function createInfoModel(host) {
     // (towers keep „Ursache zeigen ›“ and their warning). The button leads to the place of the step (fixCause).
     const fs = !gt && feed?.step && kind !== 'tower' ? { step: feed.step, act: feed.act } : null;
     return {
-      id: b.id, type: b.type, name: b.outpost ? def('hq').outpost.name : d.name, status: status[0], statusClass: status[1], lines, tower, upgrade, paths, lab, hall, factory, steer, show: tower ? showsCause(b) || feed?.kind === 'radio' : false,
+      id: b.id, type: b.type, name: b.outpost ? def('hq').outpost.name : d.name, status: status[0], statusClass: status[1], lines, tower, upgrade, paths, bossCmp, lab, hall, factory, steer, show: tower ? showsCause(b) || feed?.kind === 'radio' : false,
       gap: gt ? { step: gt.step, act: gt.act, give: gapFor(state, b)?.ashore ? abandonOffer(state) : null } : fs,
       refund: d.fixed ? null : refundFor(b),
       chains: chainsOf(state.mapId, b.type), // ART I2: chain strip under the panel icon (Säule 4)

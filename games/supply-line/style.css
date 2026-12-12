@@ -724,6 +724,11 @@ textarea {
 .bosshit { font-size: var(--fs-label); font-weight: 600; }
 .bosshit.up { color: var(--good); }
 .bosshit.down { color: var(--muted); }
+/* QA-Spaß 10.12.: one line above both cards compares the paths against the boss; the better one is green */
+.bosscmp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--space-2); font-size: var(--fs-label); color: var(--muted); }
+.bosscmp b { font-size: var(--fs-body); font-weight: 600; color: var(--text); padding-left: var(--space-3); white-space: nowrap; }
+.bosscmp b.up { color: var(--good); }
+.bosscmp .cmp-head { grid-column: 1 / -1; }
 /* QA-Spaß 09.12. (Probe „HQ mit Weiche“): what a way brings here; the mark matches the map (land green, Zeughaus gold ring) */
 .way-gain { margin: 0; font-size: var(--fs-label); font-weight: 600; color: var(--text); }
 .way-gain::before { content: ''; display: inline-block; width: var(--space-3); height: var(--space-3); margin-right: var(--space-1); vertical-align: -1px; }

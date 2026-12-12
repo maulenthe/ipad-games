@@ -294,6 +294,11 @@ export function createInfoPanel(info, host) {
         const id = model.id;
         costs = [];
         parts.push(el('div', { class: 'ctl-label' }, t('Ausbau')));
+        // QA-Spaß 10.12.: one line compares both paths against the boss (bossCompare in infomodel.js).
+        const cmp = model.bossCmp;
+        // The label spans both columns, each path's gain stands above its card (same grid as .paths).
+        if (cmp) parts.push(el('div', { class: 'bosscmp' }, el('span', { class: 'cmp-head' }, t('Gegen {name}, je Durchgang:', { name: cmp.name })),
+          ...cmp.items.map((it) => el('b', { class: it.best ? 'up' : '' }, `${it.name} ${it.pct}`))));
         // QA 2026-12-02: one path at its top tier shrinks to a strip, the open path takes the full width
         // (button and chain left, effect right), so price and chain demand fit at 1180×820 in every tier.
         const layout = pathLayout(model.paths);

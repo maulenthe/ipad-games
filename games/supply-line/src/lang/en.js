@@ -860,6 +860,7 @@ export const EN = {
     'Gegen {name} (Panzerung {a}): {from} Schaden/min': 'Against the {name} (armor {a}): {from} damage/min',
     'Gegen {name} (Panzerung {a}): {from} Schaden/min – bleibt gleich': 'Against the {name} (armor {a}): {from} damage/min – no gain',
     '(je Treffer {hf} → {ht})': '({hf} → {ht} per hit)',
+    'Gegen {name}, je Durchgang:': 'Against the {name}, per pass:',
     'Gegen {name} (Panzerung {a}): ≈ {pf} → {pt} Schaden je Durchgang': 'Against the {name} (armor {a}): ≈ {pf} → {pt} damage per pass',
     '{h}× so lange im Feuer': '{h}× as long under fire',
     'dazu Minen auf dem Pfad': 'plus mines on the path',
