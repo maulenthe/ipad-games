@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.310.1 – 2026-12-13 · Aufräumen im Code (keine sichtbare Änderung)
+- Was das Forschungsfenster zeigt (Knoten, Kosten, Sperren, FP je Minute), rechnet jetzt eine eigene Datei. Im Spiel ändert sich nichts.
+
 ## v0.310.0 – 2026-12-13 · Bergpass und Ausgeschöpft: Ein Gebirge statt eines Kegels
 - **Das Massiv:** Der Gipfel in der Ecke hat jetzt zwei kleinere Nachbarn links und rechts. Sie stehen etwas höher, also weiter hinten. Aus einem einzelnen Kegel wird eine Bergkette. Das Massiv bleibt auf den Feldern des Gipfels: Kein Bauplatz geht verloren.
 - **Der Hang ist ruhiger:** Die Bergstriche stehen nur noch in den oberen 2 Feldern unter der Hangkante, in versetzten Reihen. Darunter zeigt nur der Farbverlauf, dass es bergab geht. Vorher bedeckten gleich lange Striche den ganzen Hang und sahen aus wie Regen.

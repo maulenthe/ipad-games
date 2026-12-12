@@ -10,7 +10,7 @@ import { harmless, crashText } from './crash.js';
 import { t, LANG, low, fill } from './i18n.js';
 import { mapName, titleModel, campaignCards } from './menumodel.js';
 import { createState, step, isOver } from './sim/state.js';
-import { offeredDepth } from './techview.js';
+import { techModel, labRate, anyResearchable } from './techmodel.js';
 import { applyAction } from './sim/actions.js';
 import { supplyOffers, defaultSupply, deliveryLine, deliveryWhat, deliveryName, deliveryPlan, worthText } from './sim/front.js';
 import { checkPlacement, buildingAt, isUnlocked, isAvailable } from './sim/buildings.js';
@@ -20,7 +20,7 @@ import { getNetwork, def, centerOf, linkHit, linkMid } from './sim/network.js';
 import { isConvoy } from './sim/convoy.js';
 import { threatAim, threatJam, threatDepot, sabotageAlert, thawAlert, convoyRoute, convoyAlert, netHint } from './threatalerts.js'; // Code-Umbau Scheibe 9
 import { buildCost } from './sim/talents.js';
-import { depotBranching, checkResearch, hasTech, techAllowed, closedBy, techCost, missingReqs, missingText, switchLadder, techLevel } from './sim/tech.js';
+import { depotBranching, hasTech, techCost } from './sim/tech.js';
 import { waveCount, earlyBonus, wavePreview, strengthRatio, countChange, newEnemyTypes, surgeTypes } from './sim/waves.js';
 import { createLoop, simSpeed, resumeSpeed } from './engine/loop.js';
 import { settingsModel, devAllowed } from './settings.js';
@@ -69,7 +69,6 @@ import { challengeOf, challengeIntro, challengeText, mapChallenge, buildLimit, c
 import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
 import { feedCause } from './feedcause.js';
 import { radioHole } from './sim/jammer.js';
-import { techDelta, ladderText } from './techdelta.js';
 import { depotSuggestions, suggestionText, supplyStep, stepTarget, depotSpotFor, breachStep, breachFire, breachGold, breachSlow, stageGain, freshSpots, spotsLabel } from './netplan.js';
 import { createInfoModel, fmtNum, goodName, acidVulnNote } from './infomodel.js';
 import { createForecastRun } from './forecastrun.js';
@@ -473,7 +472,7 @@ const ui = createUI(document.getElementById('ui'), {
   onShowCause() { showCause(); },
   onFixGap() { fixCause(selectedId); },
   onToggleDev() { devOn = !devOn; if (!devOn) ui.setDev(null); },
-  getTechModel: techModel,
+  getTechModel: () => techModel(state, labRate(state, flow)),
   onResearch(node) {
     const r = applyAction(state, { type: 'research', node });
     if (!r.ok) return r.reason;
@@ -790,76 +789,6 @@ function updateValidGrid() {
 }
 
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
-
-/** FP per minute from all labs, measured (null while measuring or without a lab). */
-function labRate() {
-  let sum = 0;
-  let any = false;
-  for (const b of state.buildings) {
-    if (b.type !== 'lab') continue;
-    const r = flow.perMinute(state, b, 'made', 'fp');
-    if (r === null) return null;
-    sum += r;
-    any = true;
-  }
-  return any ? Math.round(sum) : null;
-}
-
-function techModel() {
-  const T = CONFIG.tech;
-  const ids = Object.keys(T.nodes).filter((id) => techAllowed(state, id));
-  const offered = new Set(ids);
-  // SLC-018: repeatable nodes sit one row below the deepest node of the tree and never count as „erforscht“
-  const once = ids.filter((id) => !T.nodes[id].repeat);
-  const deepest = Math.max(0, ...once.map((id) => offeredDepth(id, T.nodes, offered)));
-  return {
-    fp: Math.floor(state.fp),
-    labs: state.buildings.filter((b) => b.type === 'lab').length, // SL-031: no lab → the panel shows the next step
-    freeSwitch: state.kits?.switch ?? 0, // QA 05.12.: Forschungsakte – the head says how many switches are free
-    fpRate: labRate(), // „Forschung vertiefen“ (05.12.): FP per minute of all labs – a second lab shows its worth
-    // QA-Spaß 05.12.: the price ladder with time – plan „deep or wide“ before the first switch
-    ladder: ladderText(switchLadder(state), Math.floor(state.fp), labRate()),
-    done: once.filter((id) => hasTech(state, id)).length,
-    total: once.length,
-    branches: T.branches.map((br) => ({
-      id: br.id,
-      name: br.name,
-      nodes: ids.filter((id) => T.nodes[id].branch === br.id).map((id) => {
-        const n = T.nodes[id];
-        const cost = techCost(state, id); // Probe „Forschung mit Weiche“: each further switch costs more
-        const c = checkResearch(state, id);
-        let st = 'ok';
-        const closed = closedBy(state, id); // Probe „Forschung mit Weiche“: the other side was chosen
-        if (hasTech(state, id)) st = 'done';
-        else if (n.soon) st = 'soon';
-        else if (closed) st = 'closed';
-        else if (!c.ok && missingReqs(state, id).length) st = 'locked'; // Weiche II: `anyOf` needs one side only
-        else if (!c.ok) st = 'poor';
-        let reason = '';
-        if (st === 'locked') reason = t('Erforsche zuerst: {list}.', { list: missingText(state, id) });
-        else if (st === 'poor') reason = state.fp < cost ? t('Dir fehlen {n} FP.', { n: Math.ceil(cost - state.fp) }) : c.reason;
-        else if (st === 'soon') reason = t('Kommt mit {v}.', { v: n.soon });
-        else if (st === 'closed') reason = `${c.reason}.`;
-        return {
-          id, name: n.name, desc: id === 'chainE' && acidVulnNote(state.mapId) ? `${n.desc} ${acidVulnNote(state.mapId)}` : n.desc, cost, state: st, reason,
-          // Clean-Pass 2026-12-03 (Art): depth from the offered prerequisites – a node never floats below a gap without a line.
-          depth: n.repeat ? deepest + 1 : offeredDepth(id, T.nodes, offered), requires: n.requires.filter((r) => ids.includes(r)),
-          repeat: !!n.repeat, level: n.repeat ? techLevel(state, id) : 0, // SLC-018 Wiederholbare Forschung
-          // FP still missing (poor) – shown as "noch 40 FP" on the node
-          missing: st === 'poor' ? Math.max(0, Math.ceil(cost - state.fp)) : 0,
-          // Probe „Forschung mit Weiche“: the other side of the switch and the effect before → after (techdelta.js).
-          pair: n.pair && ids.includes(n.pair) ? n.pair : null,
-          anyOf: !!n.anyOf, // Weiche II: „Braucht: A oder B“
-          delta: st === 'done' || st === 'closed' ? [] : techDelta(state, id),
-        };
-      }),
-    })).filter((br) => br.nodes.length),
-  };
-}
-
-function anyResearchable() {
-  return Object.keys(CONFIG.tech.nodes).some((id) => checkResearch(state, id).ok);
-}
 
 // Code-Umbau (Scheibe 6): the forecast run lives in forecastrun.js; the names stay the same here.
 const { fc, gp, duel, updateForecast, nextForecast, forecastNeeds, forecastLoss, ammoLoss, toolBalance, wantedStep, checkedNow, goldPreview, finalePreview, duelFix, duelAdvice, slowStep } = createForecastRun({
@@ -1658,7 +1587,7 @@ function updateUI() {
   mapWatch.updateGateSigns();
   updateLearn();
   ui.setNetOverlay(netOverlay);
-  ui.setFp(Math.floor(state.fp), anyResearchable(), researchUrged());
+  ui.setFp(Math.floor(state.fp), anyResearchable(state), researchUrged());
   ui.setResources([
     // QA 2026-11-30: gold turns orange while lives are missing and it would buy 3 crossbows.
     [idleGold(state.gold, state.lives, startLives(state)) ? 'gold idle' : 'gold', '', state.phase !== 'build' ? state.gold : prevPhase === 'wave' ? state.gold - state.lastBonus : goldShown(state.gold, held?.gold, heldAge)], // R1: the wave gold comes with the coins

@@ -97,7 +97,7 @@ test('Salt Coast: chain B comes along, the card names chain E first and the rese
   assert.ok(CONFIG.tech.nodes.chainE.cost <= 40, 'chain E is in reach around wave 5');
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.match(main, /ui\.showUnlock\(stage, researchFirst\(stage\)\)/);
-  assert.match(main, /ui\.setFp\(Math\.floor\(state\.fp\), anyResearchable\(\), researchUrged\(\)\)/);
+  assert.match(main, /ui\.setFp\(Math\.floor\(state\.fp\), anyResearchable\(state\), researchUrged\(\)\)/);
   const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
   assert.match(css, /\.tech-btn\.urge \{/);
 });
