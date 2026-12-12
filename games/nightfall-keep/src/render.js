@@ -791,7 +791,7 @@ export function createRenderer(canvas) {
     drawVillageGround(ctx, state, terrain, now, blend, glow);
     drawVillageProps(ctx, state, terrain, now, blend, glow);
     drawCarts(ctx, state, now, blend);
-    drawVillagers(ctx, state, terrain, now, blend);
+    drawVillagers(ctx, state, terrain, now, blend, z);
     drawPreviewPaths(state);
     drawAttackCamps(state, now);
     const sel = view.selectedSlot != null ? state.slots[view.selectedSlot] : null;

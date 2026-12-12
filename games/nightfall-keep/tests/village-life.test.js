@@ -8,6 +8,7 @@ import { drillSpots, foodCarts, villagers, villagerPose, homeRun, homeArrivals }
 import { place } from './helpers.js';
 import { THEME } from '../src/theme.js';
 import { castleProjectLevel } from '../src/sim/campaign.js';
+import { CONFIG } from '../src/config.js';
 
 const village = () => { const s = createState(7, 'normal', 'graupass'); s.gold = 9999; return s; };
 const near = (a, b, r) => Math.hypot(a[0] - b.x, a[1] - b.y) < r;
@@ -136,4 +137,32 @@ test('NK-110: a house lights up when its last person is back in', () => {
   for (const v of folk) {
     assert.equal(homeRun(v, at + 0.01, dusk).act, 'home', 'everyone is in when the light comes on');
   }
+});
+
+test('NK-111: a carrier from a paired workplace shows the pair gold at the door when he gets home', () => {
+  const s = village();
+  const farm = place(s, 'farm', { x: 220, y: -60 });
+  const near = place(s, 'house', { x: 150, y: 40 }); // beside the farm: house + farm pair
+  assert.ok(farm && near);
+  const T = terrainOf(s);
+  const mine = villagers(s, T).filter((v) => v.home === near.id);
+  assert.ok(mine.length && mine.every((v) => v.work === farm.id));
+  const amount = CONFIG.synergies.bonuses.house.amount;
+  assert.ok(mine.every((v) => v.pair === amount), 'the house earns the pair gold');
+  const v = mine[0];
+  const L = THEME.life;
+  const walk = v.len / L.walkSpeed;
+  const t0 = (1 - v.offset) * (2 * walk + L.workTime + L.homeTime);
+  const home = villagerPose(v, t0 + 2 * walk + L.workTime + 0.5);
+  assert.equal(home.act, 'home');
+  assert.ok(Math.abs(home.since - 0.5) < 1e-6, 'the tag clock starts at the door');
+});
+
+test('NK-111: people from a house without a pair partner show no pair gold', () => {
+  const s = village();
+  const far = place(s, 'house', { x: -200, y: 120 });
+  const lumber = place(s, 'lumber', { x: -260, y: -120 });
+  assert.ok(far && lumber);
+  const folk = villagers(s, terrainOf(s)).filter((v) => v.home === far.id);
+  assert.ok(folk.length && folk.every((v) => v.pair === 0));
 });

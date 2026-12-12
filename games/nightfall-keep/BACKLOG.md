@@ -60,10 +60,12 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 32. ~~**NK-109 Das Dorf arbeitet (v0.92.0)**~~ – erledigt: `villagers`/`villagerPose`/`drawVillagers` in `village-life.js` (je Haus zwei, zur nächsten Arbeit und zurück, Test), Erzkarren an der Mine, Kronrat-Texte (QA 12.12.).
 30. ~~**NK-107 Gegner antippen (v0.90.0, Idee)**~~ – erledigt: `sim/enemy-info.js` (`enemyAt`, `enemyInfo`, Test), Nacht-Tipp in `main.js` → Karte (`showToast(text, ms)`, `CONFIG.map.enemyCardSeconds`).
 33. ~~**NK-110 Fließendes Wasser, Abend im Dorf (v0.93.0)**~~ – erledigt: `src/water.js` (`riverCurve`, `flowMarks`, `markAt`, Brandung; Test `water.test.js`), `homeRun`/`homeArrivals`/`homeLight` in `village-life.js` (Laterne, Haus leuchtet erst mit seinen Leuten; Test).
+34. ~~**NK-111 Was das Dorf heimträgt (v0.94.0, QA 12.12. 6/10)**~~ – erledigt: `pair` je Bewohner aus `linkedPairs` (nur `income`-Regeln), `villagerPose` gibt `since` für „home“, Schild „+N 🪙“ an der Tür (`pairTag`, bildschirmfest über `z`); Bewohner größer (`folkScale` 1,9). Test in `village-life.test.js`.
 
-### Übergabenotiz (2026-12-12, v0.93.0)
+### Übergabenotiz (2026-12-12, v0.94.0)
 
 - **Wasser (v0.93.0):** `src/water.js` zeichnet je Frame Wellen auf der gemalten Flusskurve (`riverCurve` = dieselbe Quadratkurve wie `smoothPath`), Brandung am Meer; Werte `THEME.water`. Achtung: `groundAt` prüft Wasser an der Rohlinie, nicht an der Kurve.
+- **Paar-Gold (v0.94.0):** `v.pair` in `villagers()`, Schild in `drawVillagers(…, z)`.
 - **Abend (v0.93.0):** `drawVillagers` merkt sich den Beginn der Nacht (`duskAt`), `homeRun` lässt jeden heimlaufen, `homeLight(slot, now)` schaltet das Licht der Häuser in `render.js` (`drawBuilding`).
 - **Das Dorf arbeitet (v0.92.0):** `villagers(state, T)` in `village-life.js`, Ziel = Prop mit `slot`. **Kronrat (v0.91.0):** `ui-council.js`, `sim/council.js`.
 - **Belagerung:** `siege.hp` in `sim/waves.js`. **Plünderung:** `sim/plunder.js`. **Mauern:** `render-walls.js`. **Gegner antippen:** `sim/enemy-info.js`.

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.94.0 · 2026-12-12 · Was das Dorf heimträgt
+
+- **Paare sieht man jetzt im Dorf:** Steht ein Haus neben einem Hof, bringt es am Morgen 3 Gold mehr. Kommt jetzt ein Bauer von diesem Hof mit seiner Garbe nach Hause, steigt an der Haustür kurz „+3 🪙“ auf. Arbeitet jemand in einer Mine neben seinem Haus, steigt „+5 🪙“ auf. Häuser ohne Partner zeigen nichts – so siehst du, wo ein Paar fehlt.
+- **Die Dorfbewohner sind größer:** Du siehst sie jetzt auch ohne Heranzoomen auf den Wegen.
+
 ## v0.93.0 · 2026-12-12 · Fließendes Wasser und Abend im Dorf
 
 - **Das Wasser fließt:** Auf Bach und Fluss treiben kleine helle Wellen flussabwärts. Sie tauchen sanft auf und vergehen wieder, nie unter einer Brücke. Nachts schimmern sie in Mondblau.

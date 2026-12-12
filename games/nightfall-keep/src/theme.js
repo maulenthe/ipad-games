@@ -192,9 +192,11 @@ export const THEME = {
   life: { walk: 260, snap: 900, row: 4, spacing: 18, rowGap: 12, drill: 3.2, lunge: 2.5,
     cartSpeed: 18, carts: 4, cartSteps: 10, doorClear: 30, keepClear: 16, ringFlat: 0.8,
     // Villagers: each house sends perHouse people to the nearest workplaces (farm, woodcutter, mine, mason) and back.
-    perHouse: 2, villagers: 24, walkSpeed: 20, workTime: 7, homeTime: 4, step: 9, swing: 5, folkScale: 1.45,
+    perHouse: 2, villagers: 24, walkSpeed: 20, workTime: 7, homeTime: 4, step: 9, swing: 5, folkScale: 1.9,
     // NK-110 dusk: run home (px/s, at most runMax s), faster steps; the house light fades in over lightFade s.
-    runSpeed: 55, runMax: 7, runStep: 1.7, lightFade: 0.6, lampGlow: 17 },
+    runSpeed: 55, runMax: 7, runStep: 1.7, lightFade: 0.6, lampGlow: 17,
+    // NK-111: the pair bonus rises at the door for tagTime s when a paired carrier gets home.
+    tagTime: 2.4, tagRise: 26, tagSize: 18 },
   // Approved enemy sprites. Sizes account for the transparent margins of each asset.
   enemySpriteSize: {
     raider: 45, wolf: 40, ram: 58, king: 112, shieldbearer: 64, ogre: 72, bat: 50, shaman: 50, hydra: 105, darkness: 112,

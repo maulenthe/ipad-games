@@ -7,6 +7,8 @@ import { oval } from './drawing.js';
 import { col, rnd, villageLanes, lanePoint } from './landscape.js';
 import { villageProps } from './village-props.js';
 import { castleProjectLevel } from './sim/campaign.js';
+import { linkedPairs } from './sim/synergies.js';
+import { CONFIG } from './config.js';
 
 const L = THEME.life;
 
@@ -170,6 +172,15 @@ export function villagers(state, T) {
   folk = [];
   const props = villageProps(state, T);
   const work = standing.filter((s) => SPOT[s.building.type]);
+  // NK-111: a pair bonus between home and workplace (house beside farm, mine beside house) shows when the carrier gets home.
+  const pairs = linkedPairs(state);
+  const pairGold = (h, w) => {
+    for (const [a, b] of pairs) {
+      const rule = CONFIG.synergies.bonuses[a.building.type];
+      if (rule.effect === 'income' && ((a.id === h.id && b.id === w.id) || (a.id === w.id && b.id === h.id))) return rule.amount;
+    }
+    return 0;
+  };
   for (const h of standing.filter((s) => s.building.type === 'house')) {
     const near = [...work].sort((a, b) => Math.hypot(a.x - h.x, a.y - h.y) - Math.hypot(b.x - h.x, b.y - h.y));
     for (let k = 0; k < L.perHouse && folk.length < L.villagers; k++) {
@@ -195,7 +206,8 @@ export function villagers(state, T) {
         route.pts.push(end);
         route.len += Math.hypot(end[0] - lx, end[1] - ly);
       }
-      folk.push({ id: folk.length, home: h.id, work: w ? w.id : -1, job: w ? w.building.type : 'keep',
+      const pair = w ? pairGold(h, w) : 0;
+      folk.push({ id: folk.length, home: h.id, work: w ? w.id : -1, job: w ? w.building.type : 'keep', pair,
         look: (h.id + k) % TUNIC.length, offset: rnd(h.id, 50 + k), ...route });
     }
   }
@@ -217,7 +229,7 @@ export function villagerPose(v, now) {
     const [x, y, a] = along(v, d);
     return { act: 'back', x, y, d, face: Math.cos(a) < 0 ? 1 : -1 };
   }
-  return { act: 'home' };
+  return { act: 'home', since: p - 2 * walk - L.workTime };
 }
 
 // NK-110 dusk: when the night starts, everyone out hurries home with a lantern; a house lights up when its people are in.
@@ -258,7 +270,7 @@ export function homeLight(slotId, now) {
 }
 
 /** Villagers by day: little people with a tool on the way out, working at the spot, carrying goods home. At dusk they run home. */
-export function drawVillagers(ctx, state, T, now, t) {
+export function drawVillagers(ctx, state, T, now, t, z = 1) {
   if (state.phase === 'night' && seenPhase === 'day') { duskAt = now; arrivals = homeArrivals(villagers(state, T), now); }
   if (state.phase !== 'night') arrivals.clear();
   seenPhase = state.phase;
@@ -271,11 +283,32 @@ export function drawVillagers(ctx, state, T, now, t) {
   }
   if (t >= 0.6) return;
   ctx.globalAlpha = 1 - t / 0.6;
-  for (const v of villagers(state, T)) {
+  const folk = villagers(state, T);
+  for (const v of folk) {
     const pose = villagerPose(v, now);
     if (pose.act !== 'home') drawFolk(ctx, v, pose, now, t);
   }
+  const fade = 1 - t / 0.6;
+  for (const v of folk) {
+    if (!v.pair) continue;
+    const pose = villagerPose(v, now);
+    if (pose.act === 'home' && pose.since < L.tagTime) pairTag(ctx, v, pose.since / L.tagTime, fade, z);
+  }
   ctx.globalAlpha = 1;
+}
+
+/** NK-111: "+3 🪙" rises at the door when a carrier from a paired workplace gets home (the pair's extra gold each morning). */
+function pairTag(ctx, v, k, fade, z) {
+  const [x, y] = v.pts[0];
+  ctx.globalAlpha = fade * Math.min(1, (1 - k) * 2);
+  ctx.font = `800 ${L.tagSize / z}px ${THEME.font}`; // same size on screen at every zoom
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const text = '+' + v.pair + ' 🪙';
+  const ty = y - 26 - k * L.tagRise / z;
+  ctx.lineWidth = 4 / z; ctx.strokeStyle = THEME.ui.text; ctx.lineJoin = 'round';
+  ctx.strokeText(text, x, ty);
+  ctx.fillStyle = THEME.landscape.lamp;
+  ctx.fillText(text, x, ty);
 }
 
 function drawFolk(ctx, v, { act, x: wx, y: wy, face }, now, t) {
