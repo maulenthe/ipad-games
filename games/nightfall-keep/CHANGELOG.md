@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.86.0 · 2026-12-12 · Liebevoller Boden
+
+- Die **Wiese** ist kein flaches Grün mehr: Grasbüschel mit hellen Halmen, Klee, kleine Stellen mit nackter Erde und Kieseln.
+- **Straßen** sind jetzt Erdwege mit zwei Karrenspuren. Der Rand ist nicht mehr gerade: Erde läuft ins Gras, Gras wächst auf den Weg, Kiesel liegen am Rand.
+- **Wälder** stehen auf schattigem Waldboden. Am Waldrand wachsen Büsche, Farne und kleine rote Pilze. Laubbäume haben runde, gewölbte Kronen, manche tragen Blüten.
+- **Felsen** haben Moos auf der Schattenseite.
+- **Abend und Morgen** gehen jetzt flüssig ineinander über: Das Spiel blendet zwischen Tag- und Nachtbild, statt die Landschaft immer neu zu malen.
+
 ## v0.85.0 · 2026-12-10 · Wege wachsen mit dem Dorf
 
 - Ein **neuer Weg** zu einem neuen Gebäude ist zuerst nur ein **schmaler Trampelpfad** im Gras. In **vier Nächten** wird er zum breiten Erdweg.
