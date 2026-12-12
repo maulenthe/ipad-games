@@ -16,7 +16,7 @@ import { detourCorner, walkersAround } from './sim/detour.js';
 import { paintLandscape, drawVillageGround, drawVillageAir, drawFootprint, villageLanes } from './landscape.js';
 import { drawWallLine, wallGates } from './render-walls.js';
 import { drawVillageProps, drawDamage } from './village-props.js';
-import { drillSpots, drillOffset, drawCarts } from './village-life.js';
+import { drillSpots, drillOffset, drawCarts, drawVillagers } from './village-life.js';
 import { createTrailPainter } from './render-trails.js';
 
 const A = THEME.accent;
@@ -787,6 +787,7 @@ export function createRenderer(canvas) {
     drawVillageGround(ctx, state, terrain, now, blend, glow);
     drawVillageProps(ctx, state, terrain, now, blend, glow);
     drawCarts(ctx, state, now, blend);
+    drawVillagers(ctx, state, terrain, now, blend);
     drawPreviewPaths(state);
     drawAttackCamps(state, now);
     const sel = view.selectedSlot != null ? state.slots[view.selectedSlot] : null;

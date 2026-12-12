@@ -183,7 +183,8 @@ textarea {
 .council-text h4 small { font-size: 13px; font-weight: 600; color: var(--muted); }
 .council-text p { margin: 2px 0; font-size: 14px; }
 .council-text .council-effects { max-width: 400px; margin: 4px 0 0; }
-.council-buy { width: 100%; min-height: 56px; box-shadow: none; }
+.council-buy { width: 100%; min-height: 56px; box-shadow: none; white-space: nowrap; }
+.council-buy small { white-space: normal; }
 .council-buy small { display: block; font-size: 13px; color: var(--muted); font-weight: 500; }
 .council-buy:disabled { background: var(--panel); color: var(--muted); opacity: 1; }
 

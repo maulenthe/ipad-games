@@ -26,7 +26,7 @@ function free(state, T, x, y, r, own) {
 function layout(state, T) {
   const list = villageLanes(state);
   const out = [];
-  const add = (kind, x, y, a = 0, own = null, r = 8) => { if (free(state, T, x, y, r, own)) out.push({ kind, x, y, a }); };
+  const add = (kind, x, y, a = 0, own = null, r = 8) => { if (free(state, T, x, y, r, own)) out.push({ kind, x, y, a, slot: own?.id }); };
   const houses = state.slots.filter(s => s.building?.type === 'house' && !s.building.ruined).length;
   let built = 0;
   for (const l of list) {
@@ -43,7 +43,7 @@ function layout(state, T) {
       const away = Math.atan2(s.y, s.x);
       for (let k = -1; k <= 1; k++) {
         const a = away + k * 0.9;
-        out.push({ kind: k ? 'field' : 'sprouts', x: s.x + Math.cos(a) * 40, y: s.y + Math.sin(a) * 34, a });
+        out.push({ kind: k ? 'field' : 'sprouts', x: s.x + Math.cos(a) * 40, y: s.y + Math.sin(a) * 34, a, slot: s.id });
       }
       // A rail fence round the fields; a post that would stand in a lane or a road is left out (a gap is a gate).
       const pts = [];
@@ -87,6 +87,8 @@ function layout(state, T) {
       add('logs', ...at(-6, 32), 0, s, 6);
     } else if (b.type === 'mason') {
       add('stones', ...at(-6, 32), 0, s, 7);
+    } else if (b.type === 'mine') {
+      add('ore', ...at(-6, 30), 0, s, 6);
     } else if (b.type === 'archer' || b.type === 'mage' || b.type === 'gate') {
       for (const dx of [-1, 1]) out.push({ kind: 'torch', x: s.x + dx * P.torchSpread, y: s.y + P.torchDrop, a: 0, phase: s.id * 1.7 + dx });
     }
@@ -230,6 +232,17 @@ export function drawVillageProps(ctx, state, T, now, t, glow) {
           ctx.fillStyle = col('rockShade', t); ctx.fillRect(x + dx, y + dy, w, 6);
           ctx.fillStyle = col('rockLight', t); ctx.fillRect(x + dx, y + dy, w, 2.2);
         }
+        break;
+      case 'ore':
+        // A mine cart full of rock with gold glints.
+        oval(ctx, x + 2, y + 4, 11, 3, shade);
+        oval(ctx, x - 6, y + 2, 2.4, 2.4, col('trunk', t));
+        oval(ctx, x + 6, y + 2, 2.4, 2.4, col('trunk', t));
+        ctx.fillStyle = col('stake', t); ctx.fillRect(x - 9, y - 5, 18, 7);
+        oval(ctx, x - 3, y - 6, 4.5, 3, col('rockShade', t));
+        oval(ctx, x + 3, y - 6.5, 4.5, 3.2, col('rock', t));
+        oval(ctx, x + 1, y - 8, 1.6, 1.3, P.oreGlint);
+        oval(ctx, x - 4, y - 6.5, 1.2, 1, P.oreGlint);
         break;
       case 'torch': {
         // A torch post at the tower foot: dark by day, a flickering flame with warm light at night.

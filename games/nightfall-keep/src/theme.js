@@ -92,6 +92,7 @@ export const THEME = {
     bridge: ['#a87b52', '#4b4249'], bridgeDark: ['#7a5538', '#2f2b33'],
     stake: ['#a97848', '#564a4d'], stakeLight: ['#d9b07a', '#7d6b66'], roof: ['#c8674e', '#5e434b'],
     smoke: ['#f6f2ea', '#8d97ab'], villager: ['#d98c6a', '#7a5a58'], villagerAlt: ['#7f9cc4', '#4c5c78'],
+    villagerMoss: ['#8fa86a', '#4f5f55'], skin: ['#f1c9a3', '#8a7470'], hood: ['#8a5a44', '#4a3c42'],
     lamp: '#ffd27a', ok: '#5aa35f', blocked: '#d9574b',
     // Ground details (landscape.js): bare earth, wheel ruts, moss on stones, mushroom caps.
     dirt: ['#bfa274', '#363f51'], dirtLight: ['#d8c196', '#414a5c'], rut: ['#b39468', '#323b4c'],
@@ -167,7 +168,7 @@ export const THEME = {
     fireflies: 40, firefly: '#f3f7a0' },
   // NK-078 village props (village-props.js): fences, woodpiles, stumps, training yard, tower torches, well and market.
   village: { fenceStep: 0.24, stumps: 3, stumpReach: 150, clearBuilding: 30, clearRoad: 16, torchSpread: 25, torchDrop: 14,
-    wellHouses: 3, marketBuildings: 8, flameOuter: '#ffb347', flameInner: '#fff1b8',
+    wellHouses: 3, marketBuildings: 8, flameOuter: '#ffb347', flameInner: '#fff1b8', oreGlint: '#f2c46b',
     roof: ['#d98c6a', '#6b4f55'], awning: ['#c9604f', '#5e3f4c'],
     // NK-079 damage: grey smoke below 66 % LP, flames below 33 %; ruins smoulder on ash.
     smokeBelow: 0.66, fireBelow: 0.33, smokeDark: ['#5a5054', '#8f8798'], ash: ['#7d7369', '#2b2a33'], char: '#3d332f' },
@@ -186,7 +187,9 @@ export const THEME = {
   // NK-080 village life: troops drill on their yard by day and walk (not jump) between yard and post;
   // farms send a cart of food to the nearest barracks along the lanes.
   life: { walk: 260, snap: 900, row: 4, spacing: 18, rowGap: 12, drill: 3.2, lunge: 2.5,
-    cartSpeed: 18, carts: 4, cartSteps: 10, doorClear: 30, keepClear: 16, ringFlat: 0.8 },
+    cartSpeed: 18, carts: 4, cartSteps: 10, doorClear: 30, keepClear: 16, ringFlat: 0.8,
+    // Villagers: each house sends perHouse people to the nearest workplaces (farm, woodcutter, mine, mason) and back.
+    perHouse: 2, villagers: 24, walkSpeed: 20, workTime: 7, homeTime: 4, step: 9, swing: 5, folkScale: 1.45 },
   // Approved enemy sprites. Sizes account for the transparent margins of each asset.
   enemySpriteSize: {
     raider: 45, wolf: 40, ram: 58, king: 112, shieldbearer: 64, ogre: 72, bat: 50, shaman: 50, hydra: 105, darkness: 112,

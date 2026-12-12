@@ -42,7 +42,7 @@ export function councilPanel({ el, fmt }, { state, selected, onSelect, onBuy, on
   const bought = status === 'bought';
   const effects = councilForecast(state, selected);
   const action = el('button', { class: 'btn council-buy' + (reason ? '' : ' accent'), onclick: () => onBuy(selected) },
-    bought ? 'Beschlossen' : 'Beschließen · ' + points(node.cost), ...(reason && !bought ? [el('small', {}, reason)] : []));
+    bought ? 'Beschlossen' : `Beschließen · ${node.cost} 👑`, ...(reason && !bought ? [el('small', {}, reason)] : []));
   action.disabled = Boolean(reason);
   const { color, ink } = THEME.council[branch];
   const card = el('div', { class: `council-card ${status}`, style: `--branch:${color};--branch-ink:${ink}` },

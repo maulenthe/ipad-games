@@ -57,16 +57,16 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 28. ~~**NK-105 Häuser verschieden (v0.88.0)**~~ – erledigt: drei Haus-Gesichter je Bauplatz (`houseSpriteName` in `sprites.js`), zwei Bilder bestellt.
 29. ~~**NK-106 Spur zeigen (v0.89.0, QA 12.12. 6/10)**~~ – erledigt: `detourWalls` im Nachtlog, `detourAt` in der Morgenbilanz (`sim/night-report.js`), Knopf → `onShowTrail` in `main.js` (`roadFocus.trail`), Spur pulsiert (`flash` in `render-trails.js`).
 31. ~~**NK-108 Kronrat als Baum (v0.91.0, Art 12.12.)**~~ – erledigt: `ui-council.js` (Siegel je Zweig, eine Karte unten), `councilStatus`/`councilFocus` in `sim/council.js` (Test `council-tree.test.js`), Zweigfarben in `THEME.council`.
+32. ~~**NK-109 Das Dorf arbeitet (v0.92.0)**~~ – erledigt: `villagers`/`villagerPose`/`drawVillagers` in `village-life.js` (je Haus zwei, zur nächsten Arbeit und zurück, Test), Erzkarren an der Mine, Kronrat-Texte (QA 12.12.).
 30. ~~**NK-107 Gegner antippen (v0.90.0, Idee)**~~ – erledigt: `sim/enemy-info.js` (`enemyAt`, `enemyInfo`, Test), Nacht-Tipp in `main.js` → Karte (`showToast(text, ms)`, `CONFIG.map.enemyCardSeconds`).
 
-### Übergabenotiz (2026-12-12, v0.91.0)
+### Übergabenotiz (2026-12-12, v0.92.0)
 
-- **Kronrat als Baum (v0.91.0):** Panel in `ui-council.js` (`councilPanel`); `showCouncil(state, selected)` in `ui.js` zeichnet neu ohne Pop-in. Status je Beschluss: `councilStatus` (bought/open/poor/locked), Startauswahl `councilFocus` in `sim/council.js`. Farben `THEME.council`, Zweig-`id` in `CONFIG.council.branches`. Smoke prüft 12 Siegel, „→“ in der Karte und kein Scrollen bei 1180 × 820.
-- **Gegner antippen (v0.90.0):** `sim/enemy-info.js`; Nacht-Tipp in `main.js` → Toast.
-- **Spur zeigen (v0.89.0):** `detourWalls`, `detourAt` in `sim/night-report.js`, `onShowTrail` in `main.js`.
-- **Spuren im Gras (v0.87.0):** `sim/trails.js`, `render-trails.js`. Spielstand v28.
+- **Das Dorf arbeitet (v0.92.0):** `villagers(state, T)` in `village-life.js` (Cache je Dorf, `THEME.life.perHouse`, Obergrenze `villagers`), Ziel = Prop mit `slot` (Feld, Stumpf, Erzkarren `ore`, Steine); `villagerPose` (out/work/back/home); alte Weg-Läufer in `landscape.js` entfernt. Props aus `add()` tragen jetzt `slot`.
+- **Kronrat als Baum (v0.91.0):** `ui-council.js`, `councilStatus`/`councilFocus` in `sim/council.js`; Knopf „Beschließen · N 👑“.
+- **Gegner antippen (v0.90.0):** `sim/enemy-info.js`. **Spur zeigen (v0.89.0):** `detourAt` in `sim/night-report.js`.
 - **Belagerung:** `siege.hp` in `sim/waves.js`. **Plünderung:** `sim/plunder.js`. **Mauern:** `render-walls.js`.
-- Nächstes: CEO-Auftrag „Tests und Struktur“ (`ui.js` 870, `render.js` 880 Zeilen – Panels und Ansichten weiter teilen; Bot-Test je Karte prüfen).
+- Nächstes: Bewohner gehen bei Angriff in die Burg (Dämmerung), Bewohner zur Burg nutzen Brunnen/Markt; CEO-Auftrag „Tests und Struktur“ (`ui.js` 865, `render.js` 879).
 
 ## Frühere Prüfpunkte
 

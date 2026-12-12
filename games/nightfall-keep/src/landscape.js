@@ -584,7 +584,7 @@ export function lanePoint(l, k) {
   return [u * u * l.ax + 2 * u * k * l.cx + k * k * l.bx, u * u * l.ay + 2 * u * k * l.cy + k * k * l.by];
 }
 
-/** Ground-level life under the buildings: lanes, fields, flowing water, walking villagers. */
+/** Ground-level life under the buildings: lanes, fields, flowing water (villagers: village-life.js). */
 export function drawVillageGround(ctx, state, T, now, t, glow = null) {
   useLook(T);
   ctx.save();
@@ -662,20 +662,6 @@ export function drawVillageGround(ctx, state, T, now, t, glow = null) {
     oval(ctx, x, y - 16, 3.2, 3.4, t > 0.05 ? mix(L.trunk[0], L.lamp, t) : col('trunk', t));
   }
 
-  if (t < 0.6) {
-    // Villagers walk to and fro on the lanes by day.
-    const fade = 1 - t / 0.6;
-    let walkers = 0;
-    for (const l of list) {
-      for (let w = 0; w < Math.min(2, l.load) && walkers < 18; w++, walkers++) {
-        const phase = (now * 22 / (l.len + 40) + rnd(l.seed, 6 + w)) % 2;
-        const [x, y] = lanePoint(l, phase < 1 ? phase : 2 - phase);
-        oval(ctx, x + 1.5, y + 3, 3.4, 1.6, col('hillShade', t, 0.4 * fade));
-        oval(ctx, x, y - 1, 2.6, 3.6, col(w ? 'villagerAlt' : 'villager', t, fade));
-        oval(ctx, x, y - 6, 1.9, 1.9, col('rockLight', t, fade));
-      }
-    }
-  }
   ctx.restore();
 }
 

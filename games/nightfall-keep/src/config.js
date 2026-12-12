@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.91.0',
+  version: '0.92.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -420,7 +420,7 @@ export const CONFIG = {
       builders: { name: 'Bauhütte', cost: 3, requires: 'trade', rebuildFactor: 0.25,
         desc: 'Ruinen kosten nur ein Viertel. Am Morgen baut die Bauhütte sie von selbst wieder auf, solange das Gold reicht.' },
       charter: { name: 'Handelsrecht', cost: 8, requires: 'builders', gold: 3, desc: 'Jedes Haus bringt am Morgen weitere 3 Gold.' },
-      armory: { name: 'Waffenkammer', cost: 1, factor: 0.7, damage: 4, desc: 'Der Ausbau auf Stufe 3 kostet bei allen Gebäuden 30 % weniger.' },
+      armory: { name: 'Waffenkammer', cost: 1, factor: 0.7, damage: 4, desc: 'Der Ausbau auf Stufe 3 kostet bei allen Gebäuden 30 % weniger, und Burgpfeile treffen mit +4 Schaden.' },
       guard: { name: 'Kronwache', cost: 2, requires: 'armory', hp: 105, damage: 14, desc: 'Jede intakte Kaserne stellt eine starke Kronwache.' },
       volleys: { name: 'Salven', cost: 3, requires: 'guard', damage: 6, desc: 'Burgpfeile verursachen weitere 6 Schaden.' },
       drill: { name: 'Drill', cost: 8, requires: 'volleys', factor: 1.5, desc: 'Alle Truppen verursachen 50 % mehr Schaden.' },

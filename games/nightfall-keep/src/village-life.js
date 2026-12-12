@@ -1,9 +1,10 @@
 // NK-080 render-only village life: by day the troops drill on the training yard of their barracks,
 // and every farm sends a cart of food along the lanes to the nearest barracks (and back empty).
+// NK-109: the people of each house walk to the nearest workplaces, work there, and carry their goods home.
 // Draws only, never changes state.
 import { THEME } from './theme.js';
 import { oval } from './drawing.js';
-import { col, villageLanes, lanePoint } from './landscape.js';
+import { col, rnd, villageLanes, lanePoint } from './landscape.js';
 import { villageProps } from './village-props.js';
 import { castleProjectLevel } from './sim/campaign.js';
 
@@ -58,7 +59,7 @@ export function laneRoute(state, fromId, toId) {
   for (const l of up) for (let i = 0; i <= L.cartSteps; i++) raw.push(lanePoint(l, 1 - i / L.cartSteps));
   for (const l of down.reverse()) for (let i = 0; i <= L.cartSteps; i++) raw.push(lanePoint(l, i / L.cartSteps));
   // The cart stays in sight: it starts and stops beside the buildings and drives round the keep's yard, not through it.
-  const from = state.slots[fromId]; const to = state.slots[toId];
+  const from = state.slots[fromId]; const to = state.slots[toId] ?? { x: 0, y: 0 }; // toId -1: the keep
   const ring = THEME.keep.yard[castleProjectLevel(state)] + L.keepClear;
   const pts = [];
   let lastAngle = null;
@@ -147,4 +148,132 @@ export function drawCarts(ctx, state, now, t) {
       oval(ctx, x, y - 10, 3.4, 2.8, col('field', t, fade));
     }
   }
+}
+
+// --- NK-109 villagers ---------------------------------------------------------------------------------------------
+
+/** Workplaces and the prop their people work at (a field, the stumps towards the forest, the ore cart, the stones). */
+const SPOT = { farm: 'field', lumber: 'stump', mine: 'ore', mason: 'stones' };
+const TUNIC = ['villager', 'villagerAlt', 'villagerMoss'];
+let folkKey = '';
+let folk = [];
+
+/**
+ * The people of the village: L.perHouse per standing house (at most L.villagers). Each goes to one of the
+ * nearest standing workplaces (or to the keep when there is none) along the lanes. Cached until the village changes.
+ */
+export function villagers(state, T) {
+  const standing = state.slots.filter((s) => s.building && !s.building.ruined && s.kind !== 'wall');
+  const key = castleProjectLevel(state) + '|' + standing.map((s) => s.id + s.building.type + s.x + ',' + s.y).join(';');
+  if (key === folkKey) return folk;
+  folkKey = key;
+  folk = [];
+  const props = villageProps(state, T);
+  const work = standing.filter((s) => SPOT[s.building.type]);
+  for (const h of standing.filter((s) => s.building.type === 'house')) {
+    const near = [...work].sort((a, b) => Math.hypot(a.x - h.x, a.y - h.y) - Math.hypot(b.x - h.x, b.y - h.y));
+    for (let k = 0; k < L.perHouse && folk.length < L.villagers; k++) {
+      const w = near.length ? near[k % near.length] : null;
+      const route = laneRoute(state, h.id, w ? w.id : -1);
+      if (route.pts.length < 2) {
+        // Close neighbours (or a house beside the keep yard): the lanes are too short, so walk straight across.
+        const to = w ?? { x: 0, y: 0 };
+        const d = Math.hypot(to.x - h.x, to.y - h.y) || 1;
+        const stop = Math.max(L.doorClear + 10, d - (w ? L.doorClear : THEME.keep.yard[castleProjectLevel(state)] + L.keepClear));
+        const at = (k) => [h.x + (to.x - h.x) / d * k, h.y + (to.y - h.y) / d * k];
+        route.pts = [at(L.doorClear), at(stop)];
+        route.len = stop - L.doorClear;
+      }
+      const spots = w ? props.filter((p) => p.slot === w.id && p.kind === SPOT[w.building.type]) : [];
+      if (spots.length) {
+        // Walk off the lane onto the field or to the forest edge; the farthest stump is where he cuts now.
+        const p = w.building.type === 'lumber'
+          ? spots.reduce((a, b) => (Math.hypot(b.x - w.x, b.y - w.y) > Math.hypot(a.x - w.x, a.y - w.y) ? b : a))
+          : spots[(h.id + k) % spots.length];
+        const [lx, ly] = route.pts[route.pts.length - 1];
+        const end = [p.x + (rnd(h.id, 40 + k) - 0.5) * 10, p.y + 6];
+        route.pts.push(end);
+        route.len += Math.hypot(end[0] - lx, end[1] - ly);
+      }
+      folk.push({ id: folk.length, home: h.id, work: w ? w.id : -1, job: w ? w.building.type : 'keep',
+        look: (h.id + k) % TUNIC.length, offset: rnd(h.id, 50 + k), ...route });
+    }
+  }
+  return folk;
+}
+
+/** Where a villager is at time `now`: 'out' to work, 'work' at the spot, 'back' home with goods, or 'home' (unseen). */
+export function villagerPose(v, now) {
+  const walk = v.len / L.walkSpeed;
+  const period = 2 * walk + L.workTime + L.homeTime;
+  const p = (now + v.offset * period) % period;
+  if (p < walk) { const [x, y, a] = along(v, p * L.walkSpeed); return { act: 'out', x, y, face: Math.cos(a) < 0 ? -1 : 1 }; }
+  if (p < walk + L.workTime) { const [x, y] = v.pts[v.pts.length - 1]; return { act: 'work', x, y, face: v.id % 2 ? 1 : -1 }; }
+  if (p < 2 * walk + L.workTime) {
+    const [x, y, a] = along(v, v.len - (p - walk - L.workTime) * L.walkSpeed);
+    return { act: 'back', x, y, face: Math.cos(a) < 0 ? 1 : -1 };
+  }
+  return { act: 'home' };
+}
+
+/** Villagers by day: little people with a tool on the way out, working at the spot, carrying goods home. */
+export function drawVillagers(ctx, state, T, now, t) {
+  if (t >= 0.6) return;
+  ctx.globalAlpha = 1 - t / 0.6;
+  for (const v of villagers(state, T)) {
+    const pose = villagerPose(v, now);
+    if (pose.act !== 'home') drawFolk(ctx, v, pose, now, t);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawFolk(ctx, v, { act, x: wx, y: wy, face }, now, t) {
+  // Drawn at origin and scaled, so the people read beside the large building pictures.
+  ctx.save(); ctx.translate(wx, wy); ctx.scale(L.folkScale, L.folkScale);
+  figure(ctx, v, act, face, now, t);
+  ctx.restore();
+}
+
+function figure(ctx, v, act, face, now, t) {
+  const x = 0; const y = 0;
+  const walking = act !== 'work';
+  const step = walking ? Math.sin(now * L.step + v.id) : 0;
+  const swing = act === 'work' ? 0.5 + 0.5 * Math.sin(now * L.swing + v.id) : 0; // 1 = tool raised, 0 = struck
+  const stoop = act === 'work' ? (1 - swing) * 1.4 : 0;
+  const by = y - 2 - Math.abs(step) * 0.6;
+  oval(ctx, x + 1.5, y + 3.2, 3.8, 1.6, col('hillShade', t, 0.4));
+  oval(ctx, x - 1.2 + step * 1.2, y + 1.4, 1, 1.7, col('hood', t));
+  oval(ctx, x + 1.2 - step * 1.2, y + 1.4, 1, 1.7, col('hood', t));
+  oval(ctx, x, by, 2.8, 3.8, col(TUNIC[v.look], t));
+  const hx = x + face * stoop; const hy = by - 5.2 + stoop;
+  oval(ctx, hx, hy, 2.1, 2.1, col('skin', t));
+  if (v.job === 'farm') oval(ctx, hx, hy - 1.3, 3.6, 1.2, col('field', t)); // straw hat
+  else oval(ctx, hx - face * 0.4, hy - 1, 2.3, 1.4, col('hood', t)); // cap
+  if (act === 'back') { carry(ctx, v.job, x, by, face, t); return; }
+  if (v.job === 'keep') return;
+  // Tool: on the shoulder while walking, swung at work (hoe, axe or pick).
+  const a = act === 'work' ? face * (-0.6 + (1 - swing) * 2.8) : -face * 0.7;
+  const hand = [x + face * 2.2, by - 1];
+  const tip = [hand[0] + Math.sin(a) * 8, hand[1] - Math.cos(a) * 8];
+  ctx.strokeStyle = col('trunk', t); ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.moveTo(hand[0], hand[1]); ctx.lineTo(tip[0], tip[1]); ctx.stroke();
+  ctx.strokeStyle = col(v.job === 'farm' ? 'rockShade' : 'rock', t); ctx.lineWidth = v.job === 'lumber' ? 2.6 : 1.6;
+  const ux = Math.cos(a) * 2.4; const uy = Math.sin(a) * 2.4;
+  ctx.beginPath(); ctx.moveTo(tip[0] - (v.job === 'lumber' ? 0 : ux), tip[1] - (v.job === 'lumber' ? 0 : uy)); ctx.lineTo(tip[0] + ux, tip[1] + uy); ctx.stroke();
+  if (act === 'work' && swing < 0.15) {
+    // A puff of earth, chips or stone dust where the tool strikes.
+    oval(ctx, tip[0] + face * 2, tip[1] + 1, 2.2, 1.4, col(v.job === 'farm' ? 'dirtLight' : v.job === 'lumber' ? 'stakeLight' : 'rockLight', t, 0.8));
+  }
+}
+
+/** What a villager carries home: a sheaf, a log, a sack of ore, a stone block, or a basket from the keep. */
+function carry(ctx, job, x, by, face, t) {
+  const sx = x - face * 1.5; const sy = by - 5;
+  if (job === 'farm') { oval(ctx, sx, sy - 2, 2.4, 4, col('field', t)); oval(ctx, sx, sy - 1, 2.8, 0.8, col('furrow', t)); }
+  else if (job === 'lumber') {
+    ctx.fillStyle = col('trunk', t); ctx.fillRect(sx - 6, sy - 1.2, 12, 2.6);
+    oval(ctx, sx + 6 * face, sy + 0.1, 1.2, 1.4, col('stakeLight', t));
+  } else if (job === 'mine') { oval(ctx, sx, sy, 2.8, 2.6, col('stake', t)); oval(ctx, sx, sy - 1.6, 0.9, 0.8, THEME.village.oreGlint); }
+  else if (job === 'mason') { ctx.fillStyle = col('rock', t); ctx.fillRect(x - 2.6, by - 11, 5.2, 3.6); ctx.fillStyle = col('rockLight', t); ctx.fillRect(x - 2.6, by - 11, 5.2, 1.2); }
+  else oval(ctx, x + face * 3, by + 0.5, 2.2, 1.8, col('stake', t)); // basket
 }

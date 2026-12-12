@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.92.0 · 2026-12-12 · Das Dorf arbeitet
+
+- **Die Leute aus deinen Häusern gehen zur Arbeit:** Aus jedem Haus kommen zwei Dorfbewohner. Sie gehen auf den Wegen zur nächsten Arbeitsstelle: zum Feld des Hofs, zum Waldrand des Holzfällers, zur Mine oder zum Steinmetz. Gibt es noch keine Arbeit, gehen sie zur Burg.
+- **Man sieht, was sie tun:** Bauern mit Strohhut hacken auf dem Feld, der Holzfäller schwingt die Axt am letzten Baumstumpf, an Mine und Steinbruch klopft die Spitzhacke – mit einer kleinen Staubwolke bei jedem Schlag.
+- **Sie bringen etwas mit nach Hause:** eine Garbe, einen Baumstamm, einen Sack Erz oder einen Steinblock. Je mehr Häuser du baust, desto mehr Leben ist im Dorf. Nachts sind alle zu Hause.
+- Die Mine hat jetzt einen kleinen Erzkarren mit Goldglanz.
+- **Kronrat:** Die Waffenkammer sagt jetzt auch, dass Burgpfeile +4 Schaden machen. Der Knopf heißt kurz „Beschließen · 1 👑“ und passt in eine Zeile.
+
 ## v0.91.0 · 2026-12-12 · Der Kronrat als Baum
 
 - **Der Kronrat ist jetzt ein Baum:** Jeder Zweig hat eine Spalte mit runden Siegeln – Wirtschaft in Gold, Militär in Rot, Magie in Blau. Linien verbinden die Beschlüsse. Was du schon beschlossen hast, ist ganz gefüllt und hat einen Haken.
