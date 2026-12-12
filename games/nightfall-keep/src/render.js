@@ -16,7 +16,8 @@ import { detourCorner, walkersAround } from './sim/detour.js';
 import { paintLandscape, drawVillageGround, drawVillageAir, drawFootprint, villageLanes } from './landscape.js';
 import { drawWallLine, wallGates } from './render-walls.js';
 import { drawVillageProps, drawDamage } from './village-props.js';
-import { drillSpots, drillOffset, drawCarts, drawVillagers } from './village-life.js';
+import { drillSpots, drillOffset, drawCarts, drawVillagers, homeLight } from './village-life.js';
+import { drawWater } from './water.js';
 import { createTrailPainter } from './render-trails.js';
 
 const A = THEME.accent;
@@ -565,7 +566,9 @@ export function createRenderer(canvas) {
     ctx.translate(s.x, s.y); ctx.scale(scale, scale); ctx.translate(-s.x, -s.y);
     if (blend > 0.05) {
       // At night each building stands in the warm light of its windows (no plot ring).
-      oval(ctx, s.x, s.y + 8, 30, 18, alpha(THEME.landscape.lamp, 0.26 * blend));
+      // NK-110: a house lights up only when its people are home from the fields.
+      const lit = b.type === 'house' ? homeLight(s.id, now) : 1;
+      if (lit > 0) oval(ctx, s.x, s.y + 8, 30, 18, alpha(THEME.landscape.lamp, 0.26 * blend * lit));
     }
     if (b.type === 'house') {
       // The picture's door looks to the lower left: a house whose lane leaves to the right is mirrored (door to the lane).
@@ -776,6 +779,8 @@ export function createRenderer(canvas) {
     applyCamera(ctx, cam, dpr);
 
     ensureStatic(state);
+    const terrain = terrainOf(state);
+    drawWater(ctx, terrain, state.paths, now, blend);
     const dark = blend > 0.5 ? 1 : 0;
     // QA 12.12.: shown from the morning report, the trail pulses stronger for a moment.
     const flash = view.roadFocus?.trail ? 0.5 + 0.5 * Math.sin(now * 6) : 0;
@@ -783,7 +788,6 @@ export function createRenderer(canvas) {
     drawClouds(now);
     drawNightRoads(state);
     drawLights(state);
-    const terrain = terrainOf(state);
     drawVillageGround(ctx, state, terrain, now, blend, glow);
     drawVillageProps(ctx, state, terrain, now, blend, glow);
     drawCarts(ctx, state, now, blend);

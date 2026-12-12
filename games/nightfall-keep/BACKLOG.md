@@ -59,14 +59,15 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 31. ~~**NK-108 Kronrat als Baum (v0.91.0, Art 12.12.)**~~ – erledigt: `ui-council.js` (Siegel je Zweig, eine Karte unten), `councilStatus`/`councilFocus` in `sim/council.js` (Test `council-tree.test.js`), Zweigfarben in `THEME.council`.
 32. ~~**NK-109 Das Dorf arbeitet (v0.92.0)**~~ – erledigt: `villagers`/`villagerPose`/`drawVillagers` in `village-life.js` (je Haus zwei, zur nächsten Arbeit und zurück, Test), Erzkarren an der Mine, Kronrat-Texte (QA 12.12.).
 30. ~~**NK-107 Gegner antippen (v0.90.0, Idee)**~~ – erledigt: `sim/enemy-info.js` (`enemyAt`, `enemyInfo`, Test), Nacht-Tipp in `main.js` → Karte (`showToast(text, ms)`, `CONFIG.map.enemyCardSeconds`).
+33. ~~**NK-110 Fließendes Wasser, Abend im Dorf (v0.93.0)**~~ – erledigt: `src/water.js` (`riverCurve`, `flowMarks`, `markAt`, Brandung; Test `water.test.js`), `homeRun`/`homeArrivals`/`homeLight` in `village-life.js` (Laterne, Haus leuchtet erst mit seinen Leuten; Test).
 
-### Übergabenotiz (2026-12-12, v0.92.0)
+### Übergabenotiz (2026-12-12, v0.93.0)
 
-- **Das Dorf arbeitet (v0.92.0):** `villagers(state, T)` in `village-life.js` (Cache je Dorf, `THEME.life.perHouse`, Obergrenze `villagers`), Ziel = Prop mit `slot` (Feld, Stumpf, Erzkarren `ore`, Steine); `villagerPose` (out/work/back/home); alte Weg-Läufer in `landscape.js` entfernt. Props aus `add()` tragen jetzt `slot`.
-- **Kronrat als Baum (v0.91.0):** `ui-council.js`, `councilStatus`/`councilFocus` in `sim/council.js`; Knopf „Beschließen · N 👑“.
-- **Gegner antippen (v0.90.0):** `sim/enemy-info.js`. **Spur zeigen (v0.89.0):** `detourAt` in `sim/night-report.js`.
-- **Belagerung:** `siege.hp` in `sim/waves.js`. **Plünderung:** `sim/plunder.js`. **Mauern:** `render-walls.js`.
-- Nächstes: Bewohner gehen bei Angriff in die Burg (Dämmerung), Bewohner zur Burg nutzen Brunnen/Markt; CEO-Auftrag „Tests und Struktur“ (`ui.js` 865, `render.js` 879).
+- **Wasser (v0.93.0):** `src/water.js` zeichnet je Frame Wellen auf der gemalten Flusskurve (`riverCurve` = dieselbe Quadratkurve wie `smoothPath`), Brandung am Meer; Werte `THEME.water`. Achtung: `groundAt` prüft Wasser an der Rohlinie, nicht an der Kurve.
+- **Abend (v0.93.0):** `drawVillagers` merkt sich den Beginn der Nacht (`duskAt`), `homeRun` lässt jeden heimlaufen, `homeLight(slot, now)` schaltet das Licht der Häuser in `render.js` (`drawBuilding`).
+- **Das Dorf arbeitet (v0.92.0):** `villagers(state, T)` in `village-life.js`, Ziel = Prop mit `slot`. **Kronrat (v0.91.0):** `ui-council.js`, `sim/council.js`.
+- **Belagerung:** `siege.hp` in `sim/waves.js`. **Plünderung:** `sim/plunder.js`. **Mauern:** `render-walls.js`. **Gegner antippen:** `sim/enemy-info.js`.
+- Nächstes: Bewohner ohne Arbeit gehen zu Brunnen/Markt; Morgen: Bewohner kommen aus den Häusern statt mitten auf dem Weg; CEO-Auftrag „Tests und Struktur“ (`ui.js` 865, `render.js` ~880).
 
 ## Frühere Prüfpunkte
 

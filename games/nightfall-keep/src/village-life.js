@@ -2,7 +2,7 @@
 // and every farm sends a cart of food along the lanes to the nearest barracks (and back empty).
 // NK-109: the people of each house walk to the nearest workplaces, work there, and carry their goods home.
 // Draws only, never changes state.
-import { THEME } from './theme.js';
+import { THEME, alpha } from './theme.js';
 import { oval } from './drawing.js';
 import { col, rnd, villageLanes, lanePoint } from './landscape.js';
 import { villageProps } from './village-props.js';
@@ -202,22 +202,73 @@ export function villagers(state, T) {
   return folk;
 }
 
-/** Where a villager is at time `now`: 'out' to work, 'work' at the spot, 'back' home with goods, or 'home' (unseen). */
+/**
+ * Where a villager is at time `now`: 'out' to work, 'work' at the spot, 'back' home with goods, or 'home' (unseen).
+ * `d` is the distance from the door along the route.
+ */
 export function villagerPose(v, now) {
   const walk = v.len / L.walkSpeed;
   const period = 2 * walk + L.workTime + L.homeTime;
   const p = (now + v.offset * period) % period;
-  if (p < walk) { const [x, y, a] = along(v, p * L.walkSpeed); return { act: 'out', x, y, face: Math.cos(a) < 0 ? -1 : 1 }; }
-  if (p < walk + L.workTime) { const [x, y] = v.pts[v.pts.length - 1]; return { act: 'work', x, y, face: v.id % 2 ? 1 : -1 }; }
+  if (p < walk) { const d = p * L.walkSpeed; const [x, y, a] = along(v, d); return { act: 'out', x, y, d, face: Math.cos(a) < 0 ? -1 : 1 }; }
+  if (p < walk + L.workTime) { const [x, y] = v.pts[v.pts.length - 1]; return { act: 'work', x, y, d: v.len, face: v.id % 2 ? 1 : -1 }; }
   if (p < 2 * walk + L.workTime) {
-    const [x, y, a] = along(v, v.len - (p - walk - L.workTime) * L.walkSpeed);
-    return { act: 'back', x, y, face: Math.cos(a) < 0 ? 1 : -1 };
+    const d = v.len - (p - walk - L.workTime) * L.walkSpeed;
+    const [x, y, a] = along(v, d);
+    return { act: 'back', x, y, d, face: Math.cos(a) < 0 ? 1 : -1 };
   }
   return { act: 'home' };
 }
 
-/** Villagers by day: little people with a tool on the way out, working at the spot, carrying goods home. */
+// NK-110 dusk: when the night starts, everyone out hurries home with a lantern; a house lights up when its people are in.
+
+/** Run speed home from `d` px out: never slower than L.runSpeed, and home within L.runMax seconds. */
+const runSpeed = (d) => Math.max(L.runSpeed, d / L.runMax);
+
+/** A villager after dusk (`duskAt`): runs home along the route from where the night found him, then stays in. */
+export function homeRun(v, now, duskAt) {
+  if (!Number.isFinite(duskAt)) return { act: 'home' };
+  const start = villagerPose(v, duskAt);
+  if (start.act === 'home') return start;
+  const d = start.d - (now - duskAt) * runSpeed(start.d);
+  if (d <= 0) return { act: 'home' };
+  const [x, y, a] = along(v, d);
+  return { act: 'run', x, y, d, face: Math.cos(a) < 0 ? 1 : -1 };
+}
+
+/** When the last person of each house is back in after dusk: Map house slot id -> time. */
+export function homeArrivals(folk, duskAt) {
+  const out = new Map();
+  for (const v of folk) {
+    const start = villagerPose(v, duskAt);
+    const at = start.act === 'home' ? duskAt : duskAt + start.d / runSpeed(start.d);
+    out.set(v.home, Math.max(out.get(v.home) ?? -Infinity, at));
+  }
+  return out;
+}
+
+let seenPhase = null;
+let duskAt = -Infinity;
+let arrivals = new Map();
+
+/** How much a house's night light is on (0..1): it comes on when its people are home. Lit outside a dusk. */
+export function homeLight(slotId, now) {
+  const at = arrivals.get(slotId);
+  return at === undefined ? 1 : Math.max(0, Math.min(1, (now - at) / L.lightFade));
+}
+
+/** Villagers by day: little people with a tool on the way out, working at the spot, carrying goods home. At dusk they run home. */
 export function drawVillagers(ctx, state, T, now, t) {
+  if (state.phase === 'night' && seenPhase === 'day') { duskAt = now; arrivals = homeArrivals(villagers(state, T), now); }
+  if (state.phase !== 'night') arrivals.clear();
+  seenPhase = state.phase;
+  if (state.phase === 'night') {
+    for (const v of villagers(state, T)) {
+      const pose = homeRun(v, now, duskAt);
+      if (pose.act === 'run') drawFolk(ctx, v, pose, now, t);
+    }
+    return;
+  }
   if (t >= 0.6) return;
   ctx.globalAlpha = 1 - t / 0.6;
   for (const v of villagers(state, T)) {
@@ -237,7 +288,7 @@ function drawFolk(ctx, v, { act, x: wx, y: wy, face }, now, t) {
 function figure(ctx, v, act, face, now, t) {
   const x = 0; const y = 0;
   const walking = act !== 'work';
-  const step = walking ? Math.sin(now * L.step + v.id) : 0;
+  const step = walking ? Math.sin(now * L.step * (act === 'run' ? L.runStep : 1) + v.id) : 0;
   const swing = act === 'work' ? 0.5 + 0.5 * Math.sin(now * L.swing + v.id) : 0; // 1 = tool raised, 0 = struck
   const stoop = act === 'work' ? (1 - swing) * 1.4 : 0;
   const by = y - 2 - Math.abs(step) * 0.6;
@@ -250,6 +301,7 @@ function figure(ctx, v, act, face, now, t) {
   if (v.job === 'farm') oval(ctx, hx, hy - 1.3, 3.6, 1.2, col('field', t)); // straw hat
   else oval(ctx, hx - face * 0.4, hy - 1, 2.3, 1.4, col('hood', t)); // cap
   if (act === 'back') { carry(ctx, v.job, x, by, face, t); return; }
+  if (act === 'run') { lantern(ctx, x + face * 3.4, by + 0.5, now, v.id, t); return; }
   if (v.job === 'keep') return;
   // Tool: on the shoulder while walking, swung at work (hoe, axe or pick).
   const a = act === 'work' ? face * (-0.6 + (1 - swing) * 2.8) : -face * 0.7;
@@ -264,6 +316,16 @@ function figure(ctx, v, act, face, now, t) {
     // A puff of earth, chips or stone dust where the tool strikes.
     oval(ctx, tip[0] + face * 2, tip[1] + 1, 2.2, 1.4, col(v.job === 'farm' ? 'dirtLight' : v.job === 'lumber' ? 'stakeLight' : 'rockLight', t, 0.8));
   }
+}
+
+/** A lantern held out in front: warm light on the ground around the running villager. */
+function lantern(ctx, x, y, now, id, t) {
+  const flicker = 0.85 + 0.15 * Math.sin(now * 13 + id * 2.3);
+  oval(ctx, x, y + 4, L.lampGlow, L.lampGlow * 0.55, alpha(THEME.landscape.lamp, 0.42 * flicker * t));
+  oval(ctx, x, y + 0.4, 3.6, 3.6, alpha(THEME.landscape.lamp, 0.5 * flicker));
+  ctx.strokeStyle = col('hood', t); ctx.lineWidth = 0.8;
+  ctx.beginPath(); ctx.moveTo(x, y - 2.6); ctx.lineTo(x, y - 0.8); ctx.stroke();
+  oval(ctx, x, y + 0.4, 1.5, 1.8, THEME.landscape.lamp);
 }
 
 /** What a villager carries home: a sheaf, a log, a sack of ore, a stone block, or a basket from the keep. */

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createState } from '../src/sim/state.js';
 import { terrainOf } from '../src/sim/terrain.js';
 import { villageProps } from '../src/village-props.js';
-import { drillSpots, foodCarts, villagers, villagerPose } from '../src/village-life.js';
+import { drillSpots, foodCarts, villagers, villagerPose, homeRun, homeArrivals } from '../src/village-life.js';
 import { place } from './helpers.js';
 import { THEME } from '../src/theme.js';
 import { castleProjectLevel } from '../src/sim/campaign.js';
@@ -102,4 +102,38 @@ test('NK-109: a house right beside the keep still sends its people out', () => {
   const folk = villagers(s, terrainOf(s));
   assert.equal(folk.length, THEME.life.perHouse);
   for (const v of folk) assert.ok(v.pts.length >= 2 && v.len > 0, 'a walk with a length');
+});
+
+test('NK-110: at dusk everyone out runs home along the route, within runMax seconds; nobody walks out again', () => {
+  const s = village();
+  assert.ok(place(s, 'house', { x: -120, y: -40 }) && place(s, 'lumber', { x: -200, y: -80 }));
+  const [v] = villagers(s, terrainOf(s));
+  const L = THEME.life;
+  const walk = v.len / L.walkSpeed;
+  const t0 = (1 - v.offset) * (2 * walk + L.workTime + L.homeTime);
+  const dusk = t0 + walk + L.workTime / 2; // the night finds him at work
+  const first = homeRun(v, dusk + 0.01, dusk);
+  assert.equal(first.act, 'run');
+  assert.ok(first.d < v.len && first.d > v.len - 5, 'starts from the work spot');
+  const later = homeRun(v, dusk + 1, dusk);
+  assert.ok(later.act === 'home' || later.d < first.d, 'gets closer to the door');
+  assert.equal(homeRun(v, dusk + L.runMax + 0.01, dusk).act, 'home', 'home within runMax');
+  assert.equal(homeRun(v, dusk + 500, dusk).act, 'home', 'stays in all night');
+  assert.equal(homeRun(v, 5, -Infinity).act, 'home', 'a game loaded at night has everyone in');
+  // Somebody already home at dusk stays home.
+  assert.equal(homeRun(v, t0 + 2 * walk + L.workTime + L.homeTime / 2 + 1, t0 + 2 * walk + L.workTime + L.homeTime / 2).act, 'home');
+});
+
+test('NK-110: a house lights up when its last person is back in', () => {
+  const s = village();
+  const house = place(s, 'house', { x: -120, y: -40 });
+  assert.ok(house && place(s, 'lumber', { x: -200, y: -80 }));
+  const folk = villagers(s, terrainOf(s)).filter((v) => v.home === house.id);
+  const L = THEME.life;
+  const dusk = 1000;
+  const at = homeArrivals(folk, dusk).get(house.id);
+  assert.ok(at >= dusk && at <= dusk + L.runMax + 1e-9, 'light on within runMax');
+  for (const v of folk) {
+    assert.equal(homeRun(v, at + 0.01, dusk).act, 'home', 'everyone is in when the light comes on');
+  }
 });

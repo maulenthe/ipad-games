@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.93.0 · 2026-12-12 · Fließendes Wasser und Abend im Dorf
+
+- **Das Wasser fließt:** Auf Bach und Fluss treiben kleine helle Wellen flussabwärts. Sie tauchen sanft auf und vergehen wieder, nie unter einer Brücke. Nachts schimmern sie in Mondblau.
+- **Brandung an der Küste:** In Klippenwacht läuft das Meer in zwei hellen Schaumlinien den Strand hinauf und wieder zurück.
+- **Abend im Dorf:** Startest du die Nacht, lassen die Dorfbewohner ihre Arbeit liegen und laufen mit einer Laterne nach Hause. Nach wenigen Sekunden sind alle drin.
+- **Licht an, wenn alle daheim sind:** Ein Haus leuchtet nachts erst, wenn seine Leute zu Hause sind. So gehen die Lichter im Dorf eins nach dem anderen an.
+
 ## v0.92.0 · 2026-12-12 · Das Dorf arbeitet
 
 - **Die Leute aus deinen Häusern gehen zur Arbeit:** Aus jedem Haus kommen zwei Dorfbewohner. Sie gehen auf den Wegen zur nächsten Arbeitsstelle: zum Feld des Hofs, zum Waldrand des Holzfällers, zur Mine oder zum Steinmetz. Gibt es noch keine Arbeit, gehen sie zur Burg.

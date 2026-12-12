@@ -164,6 +164,9 @@ export const THEME = {
     },
   },
   // Snow on winter (and a little on alpine) maps, mist on the moor, gulls on the coast, fireflies in the deep wood.
+  // NK-110 moving water: light streaks drift downstream (px, per second); surf washes the beach on the coast.
+  water: { step: 8, spacing: 18, seaSpacing: 12, lateral: 0.78, middle: 0.3, travel: 56, rate: 0.3, dash: 15, bend: 2.2, width: 1.7, seaWidth: 2.6,
+    alpha: 0.65, nightAlpha: 0.15, bridgeClear: 14, seaBeach: 70, surf: 0.8, foam: 3.4, surfIn: 12, surfReach: 24 },
   weather: { flakes: 70, flakeSpeed: 26, flakeShade: '#7f93a8', mist: 6, area: 700, gulls: 7, gull: '#3d4550',
     fireflies: 40, firefly: '#f3f7a0' },
   // NK-078 village props (village-props.js): fences, woodpiles, stumps, training yard, tower torches, well and market.
@@ -189,7 +192,9 @@ export const THEME = {
   life: { walk: 260, snap: 900, row: 4, spacing: 18, rowGap: 12, drill: 3.2, lunge: 2.5,
     cartSpeed: 18, carts: 4, cartSteps: 10, doorClear: 30, keepClear: 16, ringFlat: 0.8,
     // Villagers: each house sends perHouse people to the nearest workplaces (farm, woodcutter, mine, mason) and back.
-    perHouse: 2, villagers: 24, walkSpeed: 20, workTime: 7, homeTime: 4, step: 9, swing: 5, folkScale: 1.45 },
+    perHouse: 2, villagers: 24, walkSpeed: 20, workTime: 7, homeTime: 4, step: 9, swing: 5, folkScale: 1.45,
+    // NK-110 dusk: run home (px/s, at most runMax s), faster steps; the house light fades in over lightFade s.
+    runSpeed: 55, runMax: 7, runStep: 1.7, lightFade: 0.6, lampGlow: 17 },
   // Approved enemy sprites. Sizes account for the transparent margins of each asset.
   enemySpriteSize: {
     raider: 45, wolf: 40, ram: 58, king: 112, shieldbearer: 64, ogre: 72, bat: 50, shaman: 50, hydra: 105, darkness: 112,
