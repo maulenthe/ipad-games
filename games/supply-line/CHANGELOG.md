@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.297.0 – 2026-12-12 · Sperrfeuer im Nordlager
+- **Im Nordlager weichen Flieger jetzt aus** (wie schon im Eisgang): Jeder zweite Bolzen fliegt an einem Flieger vorbei. Nach einem Flak-Treffer trudelt er 3 s, dann trifft jeder Bolzen. Die Karte „Kette F und Sperrfeuer“ erklärt es nach Welle 2, vor den ersten Fliegern.
+- **Die Flak an der Gasse beim Vorposten entscheidet:** Baue sie vor Welle 12 neben deine Armbrüste. Ohne Flak fällt die Linie jetzt (vorher hielt sie mit 10 ♥). Die Flak am Eingang hilft kaum (3 ♥ statt 20 ♥) – die Flieger biegen vorher ab.
+- Gemessen (Bots, Normal): Flak früh an der Gasse 14 ♥ (35 Min.), Leicht 27 ♥. Ohne Flak verloren in Welle 23. Flak am Eingang 3 ♥.
+
 ## v0.296.0 – 2026-12-12 · HQ mit Weiche auf 5 Karten
 - **Das HQ hat jetzt auf 5 Karten einen Ausbaupfad mit Wahl:** Kupferschlucht, Rostfluss, Eisenkessel, Gletscher und Nordlager. Beim ersten HQ-Ausbau wählst du **⇄ Leitstelle** (größeres, schnelleres Netz, jedes Depot reicht weiter) oder **✦ Zeughaus** (das Netz bleibt klein, alle Türme außer der Armbrust treffen härter). Je Weg 3 Stufen: 80, 140 und 320 Gold.
 - **Mehr Ausbau auf diesen Karten:** Dort endete das HQ bisher auf Stufe II. Jetzt gibt es 3 Stufen nach der Wahl. Die erste braucht keine Forschung, die zwei weiteren brauchen „Depot II“. Die letzte Stufe (320 Gold) lohnt sich für Gold, das spät übrig bleibt.

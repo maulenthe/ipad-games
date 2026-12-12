@@ -286,6 +286,10 @@ export const CHAPTER_3 = {
     // to the west gate – the long loop around the HQ never sees them. The flak moves with the camp: on column 25
     // (bots: flak at the Vorposten lane 18 ♥, at the entry 10 ♥, no flak 10 ♥).
     airway: [[41, 1], [36, 1], [36, 4], [25, 4], [25, 18], [-1, 22]],
+    // Sperrfeuer (Spaß-Tor bleibt, CEO 12.12.; second map after Eisgang): flyers dodge bolts until a flak hit. Measured
+    // (tests/dodge-try.mjs): without the flak the line falls W22 (before 10 ♥), the entry plan CORNER_N 20 → 3 ♥ – the
+    // Luftweg lesson holds again; the main bot needs its first flak before W12 (EAST_N 20 → 14 ♥).
+    dodge: true,
     hq: { col: 10, row: 11 },
     outpost: { col: 29, row: 10 },
     camera: { col: 18, row: 12 },
@@ -335,10 +339,11 @@ export const CHAPTER_3 = {
         },
         {
           id: 'flak', opens: ['gaswell', 'flakworks', 'flak'], when: { after: 2 }, locked: 'Kommt nach Welle 2.',
-          title: 'Kette F und Flak', icon: 'flak',
-          text: 'Die Gasbohrung steht nur am Eis. Das Flakwerk macht aus Gas und Eisen Schrapnell. Die Flak trifft nur Flieger.',
+          // Sperrfeuer (12.12.): the card names the rule before the first flyers (W4).
+          title: 'Kette F und Sperrfeuer', icon: 'flak',
+          text: 'Die Gasbohrung steht nur am Eis. Das Flakwerk macht aus Gas und Eisen Schrapnell. Die Flak trifft nur Flieger. Hier weichen Flieger aus: Jeder zweite Bolzen fliegt vorbei. Nach einem Flak-Treffer trudeln sie 3 s. Dann trifft jeder Bolzen.',
           tipHead: 'So geht’s:',
-          tip: 'Flieger fliegen nicht um das HQ (gestrichelte Linie). Stelle die Flak an die Gasse beim Vorposten: Dort liegt das Eisen, und Gas versiegt nicht.',
+          tip: 'Flieger fliegen nicht um das HQ (gestrichelte Linie). Stelle die Flak vor Welle 12 an die Gasse beim Vorposten, neben deine Armbrüste: Dort liegt das Eisen, und Gas versiegt nicht.',
         },
         {
           id: 'saboteur', opens: [], when: { after: 8 }, locked: 'Kommt nach Welle 8.',
@@ -568,9 +573,9 @@ export const CHAPTER_3_EN = {
         text: 'The fields at the HQ are small and soon empty. The big fields lie at the outpost. The enemies pass it first.',
         tipHead: 'How to:', tip: 'Move your defence to the outpost. A depot chain to the HQ is long, and from wave 9 saboteurs cut it.',
       }, {
-        locked: 'Comes after wave 2.', title: 'Chain F and flak',
-        text: 'The gas well stands only by the ice. The flak works turns gas and iron into shrapnel. The flak hits only flyers.',
-        tipHead: 'How to:', tip: 'Flyers do not fly around the HQ (dashed line). Set the flak at the lane by the outpost: the iron lies there, and gas never runs dry.',
+        locked: 'Comes after wave 2.', title: 'Chain F and barrage',
+        text: 'The gas well stands only by the ice. The flak works turns gas and iron into shrapnel. The flak hits only flyers. Here flyers dodge: every second bolt flies past. After a flak hit they tumble for 3 s. Then every bolt hits.',
+        tipHead: 'How to:', tip: 'Flyers do not fly around the HQ (dashed line). Before wave 12, set the flak at the lane by the outpost, next to your crossbows: the iron lies there, and gas never runs dry.',
       }, {
         locked: 'Comes after wave 8.', title: 'Saboteurs',
         text: 'Saboteurs stop at the first depot link near the path and cut it for 50 s. If a link lies near the path, a violet ring shows which one first. Set towers at the crossing to target “Net”.',

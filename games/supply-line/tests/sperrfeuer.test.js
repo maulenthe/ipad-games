@@ -10,6 +10,7 @@ import { buildingAt } from '../src/sim/buildings.js';
 import { spawnEnemy, stepTowers, stepEnemies, dodgeOn } from '../src/sim/combat.js';
 import { playBot } from './helpers.js';
 import { BRIDGE_E } from './bots-eis.js';
+import { EAST_N, CORNER_N } from './bots-nord.js';
 
 const D = CONFIG.combat.dodge;
 
@@ -34,8 +35,8 @@ function shoot(s, b) {
   stepTowers(s, 0.001);
 }
 
-test('Sperrfeuer is a probe on Eisgang only; only the flyer dodges', () => {
-  assert.equal(dodgeOn(createState(1, 'eisgang', 'normal', 'campaign')), true);
+test('Sperrfeuer stands on Eisgang and Nordlager (rollout 12.12.); only the flyer dodges', () => {
+  for (const id of ['eisgang', 'nordlager']) assert.equal(dodgeOn(createState(1, id, 'normal', 'campaign')), true, id);
   for (const id of ['frostsee', 'kohlental', 'gletscher', 'polarnacht']) assert.equal(dodgeOn(createState(1, id, 'normal', 'campaign')), false, id);
   assert.equal(CONFIG.enemies.flyer.dodge, true);
   assert.ok(!CONFIG.enemies.airship.dodge, 'the slow air ship does not dodge');
@@ -81,12 +82,17 @@ test('air ships and other maps: every bolt hits as before', () => {
   assert.equal(other.s.stats.dodge, undefined);
 });
 
-test('the flak card names the rule with the values from CONFIG (Deutsch and English)', () => {
-  const de = CONFIG.maps.eisgang.campaign.learn.find((c) => c.id === 'flak');
-  const en = CHAPTER_3_EN.eisgang.campaign.learn[1];
+test('every flak card on a map with the rule names it with the values from CONFIG (Deutsch and English)', () => {
   assert.equal(D.every, 2, 'the cards say „jeder zweite“ / „every second“');
-  assert.match(de.text, new RegExp(`jeder zweite Bolzen.*trudeln sie ${D.shaken} s`, 'i'));
-  assert.match(en.text, new RegExp(`every second bolt.*tumble for ${D.shaken} s`));
+  for (const id of Object.keys(CONFIG.maps).filter((m) => CONFIG.maps[m].dodge)) {
+    const i = CONFIG.maps[id].campaign.learn.findIndex((c) => c.id === 'flak');
+    const de = CONFIG.maps[id].campaign.learn[i];
+    const en = CHAPTER_3_EN[id].campaign.learn[i];
+    assert.match(de.title, /Sperrfeuer/, id);
+    assert.match(en.title, /barrage/, id);
+    assert.match(de.text, new RegExp(`jeder zweite Bolzen.*trudeln sie ${D.shaken} s`, 'i'), id);
+    assert.match(en.text, new RegExp(`every second bolt.*tumble for ${D.shaken} s`), id);
+  }
 });
 
 test('bots: with the rule the flak pays – the flak bot holds, without flak the bolts fly past and the line falls', (t) => {
@@ -105,4 +111,20 @@ test('bots: with the rule the flak pays – the flak bot holds, without flak the
   assert.equal(without.phase, 'lost');
   assert.ok(without.stats.dodge.miss >= 100, `misses without flak: ${without.stats.dodge.miss}`);
   t.diagnostic(`Flak ${flak.lives} ♥, ${opened} Bolzen auf trudelnde Flieger, ${flak.stats.dodge.miss} vorbei · ohne Flak W${without.wave}, ${without.stats.dodge.miss} vorbei`);
+});
+
+test('Nordlager (rollout 12.12.): the rule makes the flak at the lane decisive – without it or at the entry the line bleeds', (t) => {
+  // Measured 12.12. (tests/dodge-try.mjs): rule off – without flak 10 ♥, entry plan 20 ♥ (the Luftweg lesson had tipped).
+  const opts = { mapId: 'nordlager', rules: 'campaign', spend: true, retire: true };
+  const noAir = new Set(['gaswell', 'flakworks', 'flak']);
+  const gone = new Set(EAST_N.filter((o) => o[0] === 'flak').map((o) => `${o[1]},${o[2]}`));
+  const bare = EAST_N.filter((o) => !noAir.has(o[0]) && !(o[0] === 'upgrade' && gone.has(`${o[1]},${o[2]}`)));
+  const lane = playBot(EAST_N, opts);
+  assert.equal(lane.phase, 'won');
+  assert.ok(lane.lives >= 12, `lane ${lane.lives} ♥`);
+  const without = playBot(bare, opts);
+  assert.equal(without.phase, 'lost', `without flak ${without.lives} ♥`);
+  const corner = playBot(CORNER_N, opts);
+  assert.ok(corner.phase === 'lost' || corner.lives <= lane.lives - 8, `entry ${corner.phase} ${corner.lives} ♥`);
+  t.diagnostic(`Gasse ${lane.lives} ♥ · ohne Flak W${without.wave} · Eingang ${corner.phase} ${corner.lives} ♥`);
 });

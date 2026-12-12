@@ -37,8 +37,11 @@ export const LINK_N = [...WEST, ...EAST, ...WEST_5, ...FAST, ...NORTH, ['boltsho
 // lane: north of the mortar and west of it, south of the HQ pond, both with Zeitzünder.
 const flakMore = (a, b) => [['crossbow', 26, 9], ['mortar', 26, 11], ['upgrade', 26, 9, 1], ['upgrade', 26, 11, 1], ['gaswell', 29, 13],
   ['flakworks', 28, 12], ['flak', ...a], ['boltshop', 28, 9], ['flak', ...b], ['mortar', 33, 7], ['upgrade', 32, 6, 1], ['upgrade', 26, 16, 1]];
-const EAST_MORE = flakMore([27, 10], [24, 15]);
-export const EAST_N = [...WEST, ...EAST, ...WEST_5, ...FAST, ...LAB, ...CHAIN_B, ...NORTH, ...WANDER, ...SOUTH, ...EAST_MORE, ['upgrade', 26, 12, 1],
+// Sperrfeuer (12.12.): flyers dodge every second bolt until a flak hit – the first flak stands before the flyers of W12
+// (ore and the smelter first for its iron, then gas, flak works and the flak at the lane); the rest of chain B after it.
+const AIR_FIRST = [['mine', 27, 13], ['smelter', 30, 12], ['gaswell', 29, 13], ['flakworks', 28, 12], ['flak', 27, 10], ['colliery', 31, 13], ['foundry', 31, 12]];
+const EAST_MORE = flakMore([27, 10], [24, 15]).filter((o) => !AIR_FIRST.some((a) => a.join() === o.join()));
+export const EAST_N = [...WEST, ...EAST, ...WEST_5, ...FAST, ...LAB, ...AIR_FIRST, ...NORTH, ...WANDER, ...SOUTH, ...EAST_MORE, ['upgrade', 26, 12, 1],
   ['upgrade', 27, 10, 0], ['upgrade', 24, 15, 0]];
 // The flak plan from before the Luftweg: both flak at the entry (row 4) – the air leaves it behind on column 25.
 export const CORNER_N = [...WEST, ...EAST, ...WEST_5, ...FAST, ...LAB, ...CHAIN_B, ...NORTH, ...WANDER, ...SOUTH, ...flakMore([33, 6], [30, 6]),
