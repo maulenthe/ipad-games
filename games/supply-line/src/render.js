@@ -1,6 +1,4 @@
-import { freeLayers, layerAt } from './canvasmem.js';
-import { drawTable, buildBoardLayer, drawPlate, plateText, BOARD_MARGIN } from './boardview.js';
-import { clearingOf, clearingKey } from './fieldart.js';
+import { drawTable, drawPlate, plateText, BOARD_MARGIN } from './boardview.js';
 import { drawBiomeLive } from './biomeview.js';
 import { drawWinterLive } from './winterview.js';
 import { createNetLight } from './netlight.js';
@@ -11,19 +9,19 @@ import { hallKind, drawChainDot, CHAIN_OF_TOWER, HALL_SPOTS, liftL } from './hal
 import { drawWayLines } from './wayview.js';
 import { drawBranch, drawArmsNotch, armsNotches, createWayPreview } from './branchview.js';
 import { drawIceLinks } from './thawview.js';
-import { crackStage } from './sim/thaw.js';
 import { drawAirway } from './airview.js';
 import { noteBosses, drawBossGround, drawBossSteam } from './bossview.js';
-import { sceneryCover, createWindows, homeGroups } from './sceneryview.js';
+import { createWindows, homeGroups } from './sceneryview.js';
 import { buildPose, drawCorners, drawDust, drawLink, drawUnlink, easeInOut } from './buildfx.js';
 import { softPuff, noteFx, drawScorch, drawParticles, drawFalls, airLift, drawBounceMarks } from './fxview.js';
 import { drawPuddles, drawMines, drawShells, drawFx } from './shotview.js';
 import { drawShadow, drawHqPlate, drawSelection, ROMAN_TIER } from './sitemarks.js';
+import { createTerrainCache } from './terraincache.js';
 import { createGauges, bar, warnIcon } from './gaugeview.js';
 // Drawing only – never mutates game state. Look & motion follow ART.md, colours come from theme.js.
 import { drawEnemyShape, setEnemyLook } from './enemyview.js';
 export { drawEnemyShape }; // ui.js and tests import it from here
-import { TERRAIN_SCALES, buildTerrainLayer, chevrons, heapSpots } from './terrainview.js';
+import { chevrons, heapSpots } from './terrainview.js';
 export { heapSpots }; // tests import it from here
 import { drawBuildingShape, drawTowerShot, gear, setBuildingLook, setTowerKick, setNodeLook } from './buildingview.js';
 export { drawBuildingShape, drawTowerShot }; // ui.js and tests import them from here
@@ -32,12 +30,11 @@ import { THEME, biomeOf, tint } from './theme.js';
 import { t } from './i18n.js';
 import { applyCamera } from './engine/camera.js';
 import { beginStamps, stampsOn } from './stamp.js';
-import { getMap, TERRAIN, TERRAIN_NAMES, gateSpot, exitRoute, pointOnPath } from './sim/map.js';
+import { getMap, TERRAIN, gateSpot, exitRoute, pointOnPath } from './sim/map.js';
 import { waveStorms } from './sim/waves.js';
 import { getNetwork, def, centerOf, netRadius, linkMid } from './sim/network.js';
 import { gapText } from './netgap.js';
 import { carrierPos, depotLoadLevel, linkFlowing, depotCap } from './sim/logistics.js';
-import { terrainUnused } from './sim/tech.js';
 import { towerStats, tiersOf, towerRange } from './sim/towers.js';
 import { goodToken, drawGoodIcon } from './icons.js';
 import { statusMark, chipShown, mergeTokens, offsetLine } from './marks.js';
@@ -169,22 +166,9 @@ export function createRenderer(canvas) {
   const shiftLight = createShiftLight(); // ART J1: endless light per shift (dusk, lamps, layer 11)
   let shiftNow = null; // this frame's shift look
   let dpr = 1;
-  let terrain = {}; // scale -> canvas
-  let terrainMap = null; // map id + unused fields of the cached terrain layer
-  let terrainState = null;
-  let terrainMapId = null;
-  let terrainThaw = 0;
-  let terrainClear = 0;
-  let terrainClearing = null;
-  let terrainHidden = null; // ART P3: scenery pieces under a building (indices)
-  let coverKey = '';
-  let coverRev = -1;
-  let coverState = null;
+  const terrainCache = createTerrainCache(); // terrain and board bitmaps (terraincache.js)
   const drawWindows = createWindows(); // ART P3: windows light up inside the net light
   let homes = { key: '', set: null }; // ART R2: the lived-in scenery groups of view.homes
-  let terrainUnusedSet = new Set();
-  let board = {}; // scale -> canvas of the model board (ART B5.4, boardview.js)
-  let boardKey = null;
   // Render-side memory (never saved): when a building appeared, displayed tower angles.
   let knownState = null;
   const appeared = new Map();
@@ -656,7 +640,7 @@ export function createRenderer(canvas) {
   let arrowKey = '';
   function drawPathArrows(map, T, loud) {
     if (!(loud > 0)) return;
-    const key = `${terrainMapId}|${T}`;
+    const key = `${terrainCache.mapId}|${T}`;
     if (key !== arrowKey) { arrowPath = new Path2D(); chevrons(arrowPath, map, T); arrowKey = key; }
     ctx.save();
     ctx.globalAlpha = loud;
@@ -671,10 +655,10 @@ export function createRenderer(canvas) {
   function drawLitTerrain(state, map, T, scale, now, netView, tool, shift) {
     const W = map.cols * T;
     const H = map.rows * T;
-    const src = terrain[scale];
+    const src = terrainCache.canvas(scale);
     if (!src) return;
     const sk = CONFIG.perf.litTerrain ? netLight.steadyKey(state, now) : null;
-    const key = sk === null ? '' : `${sk}|${terrainMap}|${scale}|${netView}|${tool}|${shift ? `${shift.light}|${shift.dusk}` : ''}`;
+    const key = sk === null ? '' : `${sk}|${terrainCache.key}|${scale}|${netView}|${tool}|${shift ? `${shift.light}|${shift.dusk}` : ''}`;
     const steady = key !== '' && key === litPrev;
     litPrev = key;
     if (steady && litKey !== key) {
@@ -1513,29 +1497,7 @@ export function createRenderer(canvas) {
       const alive = new Set(state.buildings.map((b) => b.id));
       for (const id of appeared.keys()) if (!alive.has(id)) { appeared.delete(id); shownAim.delete(id); }
     }
-    // Unused fields depend on map and rules only (fixed per match): check again for a new state or map.
-    if (coverRev !== state.netRev || coverState !== state) { // ART P3: which scenery pieces stand under a building
-      coverRev = state.netRev; coverState = state;
-      coverKey = sceneryCover(map, state.buildings);
-    }
-    const clearNow = `${clearingKey(state.buildings, state.reserves)}|${coverKey}`; // POLISH 5: stumps under sawmills, empty woods
-    // Map 12 „Eisgang“: 0–2 the ice cracks before the thaw (crackStage), 3 the ice broke – open water.
-    const thawNow = state.thawed ? 3 : crackStage(state);
-    if (terrainState !== state || terrainMapId !== state.mapId || terrainThaw !== thawNow || terrainClear !== clearNow) {
-      terrainState = state;
-      terrainMapId = state.mapId;
-      terrainThaw = thawNow;
-      terrainClear = clearNow;
-      terrainHidden = new Set(coverKey.split(',').filter(Boolean).map(Number));
-      const unused = new Set(TERRAIN_NAMES.filter((name) => terrainUnused(state, name)));
-      const key = `${state.mapId}|${[...unused].join(',')}|${thawNow}|${clearNow}`;
-      if (terrainMap !== key) {
-        freeLayers(terrain); terrain = {}; terrainMap = key; terrainUnusedSet = unused;
-        const fields = mapFields(map);
-        terrainClearing = clearingOf(state.buildings, map.cols, (c, r) => map.terrainAt(c, r) === TERRAIN.forest,
-          state.reserves, (i) => fields[i].tiles, (i) => fields[i].kind);
-      }
-    }
+    terrainCache.update(state, map);
     zoomNow = cam.zoom;
     lodNow = lodOf(T, cam.zoom);
     kickSize = kickGain(cam.zoom);
@@ -1546,13 +1508,12 @@ export function createRenderer(canvas) {
     cull.x1 = cam.x + cam.viewW / 2 / cam.zoom;
     cull.y0 = cam.y - cam.viewH / 2 / cam.zoom;
     cull.y1 = cam.y + cam.viewH / 2 / cam.zoom;
-    const wantScale = TERRAIN_SCALES.find((sc) => sc >= want - 0.05) ?? TERRAIN_SCALES[TERRAIN_SCALES.length - 1];
-    const [, scale] = layerAt(terrain, wantScale, (s) => buildTerrainLayer(map, T, s, terrainUnusedSet, terrainThaw === 3, terrainClearing, terrainHidden, terrainThaw % 3));
+    const wantScale = terrainCache.scaleFor(want);
+    const [, scale] = terrainCache.terrainAt(map, T, wantScale);
 
     // ART B5.4: the table, then the board (edge, shadow, brackets, chapter plate), then the map on it.
     const plate = plateText(state.mapId, state.rules);
-    if (boardKey !== state.mapId) { freeLayers(board); board = {}; boardKey = state.mapId; }
-    const [boardLayer] = layerAt(board, wantScale, (s) => buildBoardLayer(map, T, s));
+    const [boardLayer] = terrainCache.boardAt(map, state.mapId, T, wantScale);
     drawTable(ctx, cam, T, canvas.width, canvas.height, dpr, applyCamera);
     ctx.imageSmoothingEnabled = true;
     const bm = BOARD_MARGIN * T;
@@ -1567,7 +1528,7 @@ export function createRenderer(canvas) {
       if (!d) return -1;
       const k = centerOf(d);
       return Math.hypot(k.x - c - 0.5, k.y - r - 0.5);
-    }, terrainHidden, homesOf(map, view.homes ?? 0));
+    }, terrainCache.hidden, homesOf(map, view.homes ?? 0));
     // QA-Spaß 09.12.: a new home shows „Neu bewohnt“ for CONFIG.anim.held.home.sign s (a label: it moves off cards and the HUD)
     for (const s of homeSigns) labelQ.push({ gap: false, prio: 3, text: t('Neu bewohnt'), x: s.x, y: s.y, edge: THEME.held.dot, size: 0, alpha: s.a });
     drawBiomeLive(ctx, map, T, now); // ART B2: surf, waves, lighthouse beam (coast only)

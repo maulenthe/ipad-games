@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.305.2 – 2026-12-12 · Aufräumen im Code (keine sichtbare Änderung)
+- Den Speicher für das Gelände-Bild und die Spielplatte verwaltet jetzt eine eigene Datei. Im Spiel ändert sich nichts.
+
 ## v0.305.1 – 2026-12-12 · Aufräumen im Code (keine sichtbare Änderung)
 - Munitionsbalken der Türme, Lagerbalken der Werke und die Warnzeichen hungriger Türme zeichnet jetzt eine eigene Datei. Im Spiel ändert sich nichts.
 
