@@ -814,6 +814,8 @@ export const EN = {
     'Brand': 'Burn',
     'Ätzung': 'Corrosion',
     'Frisst Panzer': 'Eats armour',
+    'Geätzte Gegner nehmen +{n} % Schaden von allen Türmen – stelle die Säure vor deine Linie.': 'Etched enemies take +{n} % damage from all towers – place the acid in front of your line.',
+    'Geätzt: +{n} % Schaden': 'Etched: +{n} % damage',
     'Panzer': 'Armour',
     'Geätzte: −{n} Panzerung': 'Etched: −{n} armour',
     'Zersetzt': 'Corrodes',

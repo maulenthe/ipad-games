@@ -218,6 +218,7 @@ export function createRenderer(canvas) {
   let beamAngle = -Math.PI / 2; // ART S1: Leitstelle beam
   let beamTime = -1;
   const branchSeen = new Map(); // ART S3: depot/HQ id -> { level, at }
+  let vulnOn = false; // Probe „Säure zersetzt“: this map gives etched enemies +40 % damage (drawEnemies)
   let zoomNow = 1; // camera zoom of the current frame (screen-size marks)
   let edgeMap = null; // ART N3: map of the cached road edges
   let edgeLines = [];
@@ -248,9 +249,10 @@ export function createRenderer(canvas) {
     };
   }
 
-  function bar(x, y, w, h, frac, color) {
-    ctx.fillStyle = THEME.shade;
-    ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
+  function bar(x, y, w, h, frac, color, rim = 0) {
+    ctx.fillStyle = rim ? THEME.fx.acid : THEME.shade; // rim: QA 12.12., an etched enemy takes +40 % (Probe „Säure zersetzt“)
+    ctx.fillRect(x - 1 - rim, y - 1 - rim, w + 2 + 2 * rim, h + 2 + 2 * rim);
+    if (rim) { ctx.fillStyle = THEME.shade; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); }
     ctx.fillStyle = color;
     ctx.fillRect(x, y, w * Math.max(0, Math.min(1, frac)), h);
   }
@@ -1345,6 +1347,7 @@ export function createRenderer(canvas) {
   }
 
   function drawEnemies(state, T, time) {
+    vulnOn = !!CONFIG.maps[state.mapId]?.acidVuln;
     hitIds.clear();
     airIds.clear();
     bossIds.clear();
@@ -1376,6 +1379,23 @@ export function createRenderer(canvas) {
         etchTag(e.x * T, (e.y - airLift(e.type)) * T + Math.sin(time * 14 + e.id) * T * 0.03, CONFIG.enemies[e.type].radius * T, T);
       }
     }
+    if (vulnOn) vulnSign(state, T, time);
+  }
+
+  // QA 12.12. (Probe „Säure zersetzt“): the first etched enemy of a match (per state object) carries the sign once.
+  const vulnSeen = { st: null, id: -1, until: 0 };
+  function vulnSign(state, T, time) {
+    const V = A.fx.status.etch.vuln;
+    if (vulnSeen.st !== state) { vulnSeen.st = state; vulnSeen.id = -1; }
+    let e = null;
+    if (vulnSeen.id < 0) {
+      e = state.enemies.find((f) => f.hp > 0 && f.corrosion?.remaining > 0);
+      if (!e) return;
+      vulnSeen.id = e.id; vulnSeen.until = time + V.sign;
+    } else if (time < vulnSeen.until) e = state.enemies.find((f) => f.id === vulnSeen.id && f.hp > 0);
+    if (!e) return;
+    const r = CONFIG.enemies[e.type].radius * T;
+    pill(t('Geätzt: +{n} % Schaden', { n: Math.round(CONFIG.combat.acidVuln * 100) }), e.x * T, (e.y - airLift(e.type)) * T - r - 10 - V.lift * T, T, THEME.fx.acid);
   }
 
   /** One pass of drawEnemies: armoured = only enemies with armour (drawn on top), else only the others. */
@@ -1425,7 +1445,7 @@ export function createRenderer(canvas) {
       drawStatus(e, x, y, r, T, time);
       if (e.hp < e.maxHp) {
         const w = ship ? (CONFIG.anim.fx.air.shipBar * T) / 2 : Math.max(r, 10); // ART B3.5: ship bar 0.8 tiles
-        bar(x - w, y - r - 8, w * 2, 4, e.hp / e.maxHp, THEME.hp);
+        bar(x - w, y - r - 8, w * 2, 4, e.hp / e.maxHp, THEME.hp, vulnOn && e.corrosion?.remaining > 0 ? A.fx.status.etch.vuln.rim : 0);
       }
       if (e.shield > 0 && e.shield < e.maxShield) {
         const w = Math.max(r, 10);

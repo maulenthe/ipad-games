@@ -1365,7 +1365,7 @@ export function createUI(root, handlers) {
       toolInfo.classList.toggle('slim', slim);
     },
     /** limits: QA 2026-12-01, challenge limits per build card { type: { value, n, full } } (buildLimit) or null. */
-    setTool(tool, gold, unlocked, available = null, balance = null, limits = null, prices = null) {
+    setTool(tool, gold, unlocked, available = null, balance = null, limits = null, prices = null, note = '') {
       // v1.1: kits and modifiers may change prices for this match – the bar shows the match's price.
       if (prices !== lastPrices) {
         lastPrices = prices;
@@ -1428,7 +1428,7 @@ export function createUI(root, handlers) {
       if (cancelBtn.classList.toggle('hidden', !tool) !== lastCancelHidden) { lastCancelHidden = !tool; fitCancel(); }
       if (tool) {
         const d = CONFIG.buildings[tool];
-        toolName.textContent = `${d.name}: ${d.hint}`;
+        toolName.textContent = `${d.name}: ${note ? `${note} ` : ''}${d.hint}`; // note: map rule first (acidVulnNote)
         renderBalance(toolBal, balance);
         // QA 2026-12-02: a new tool shows the whole hint first; setToolFit shrinks it when it covers free tiles.
         if (tool !== fitTool) { fitTool = tool; fitRect = null; toolInfo.classList.remove('slim'); }

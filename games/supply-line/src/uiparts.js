@@ -386,7 +386,8 @@ export function upChainRow(c) {
 /** Clean-Pass 2026-12-03: lines of the tower panel that stay visible; the rest waits behind „Details“. */
 // HUD-Entwurf (CEO 09.12.): fixed order head → ammo → details → upgrades. Rang, Verbund and Zeughaus wait in „Details“
 // (the map shows rank and Verbund); a bottleneck stays under the ammo.
-export const TOWER_HEAD_LINES = new Set([t('Munition'), t('Engpass')]);
+// QA 12.12. (Probe „Säure zersetzt“): „Zersetzt“ (+40 % and what it brought) stays visible – it is the reason to build the acid.
+export const TOWER_HEAD_LINES = new Set([t('Munition'), t('Engpass'), t('Zersetzt')]);
 export const DETAILS_LABEL = { closed: t('Details: Nachschub, Werte, Ziel ▾'), open: t('Details schließen ▴') };
 // Clean-Pass (Art 2026-12-03): end buttons in one short line each; the plan on „Weiter“ fits the button height.
 /** ART J1.2: the phase sign of an endless shift (shiftview.js signShapes) as an SVG of `size` px. */

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.304.0 – 2026-12-12 · Salzküste: Du siehst, was die Säure für alle Türme tut
+- **Die Regel steht jetzt dort, wo du dich entscheidest:** Auf der Forschungskarte „Kette E: Säure“ und im Bau-Hinweis des Säurewerfers steht: „Geätzte Gegner nehmen +40 % Schaden von allen Türmen – stelle die Säure vor deine Linie.“
+- **Im Fenster des Säurewerfers steht die Zeile „Zersetzt“ jetzt oben** unter der Munition, nicht mehr unter „Details“. Sie zählt, wie viel Schaden deine Türme durch die Säure schon mehr gemacht haben.
+- **Auf der Karte:** Geätzte Gegner haben einen grünen Rand am Lebensbalken. Der erste geätzte Gegner der Partie trägt 4 Sekunden lang das Schild „Geätzt: +40 % Schaden“.
+- Nur auf der Salzküste (Probe „Säure zersetzt“). Auf allen anderen Karten ändert sich nichts.
+
 ## v0.303.1 – 2026-12-12 · Aufräumen im Code (keine sichtbare Änderung)
 - Schüsse, Pfützen, Minen und Granaten zeichnet jetzt eine eigene Datei. Im Spiel ändert sich nichts.
 

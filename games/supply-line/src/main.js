@@ -71,7 +71,7 @@ import { feedCause } from './feedcause.js';
 import { radioHole } from './sim/jammer.js';
 import { techDelta, ladderText } from './techdelta.js';
 import { depotSuggestions, suggestionText, supplyStep, stepTarget, depotSpotFor, breachStep, breachFire, breachGold, breachSlow, stageGain, freshSpots, spotsLabel } from './netplan.js';
-import { createInfoModel, fmtNum, goodName } from './infomodel.js';
+import { createInfoModel, fmtNum, goodName, acidVulnNote } from './infomodel.js';
 import { createForecastRun } from './forecastrun.js';
 import { netGaps, gapFor, gapAlert, gapCostsStar } from './netgap.js';
 import { createCamView } from './camview.js';
@@ -841,7 +841,7 @@ function techModel() {
         else if (st === 'soon') reason = t('Kommt mit {v}.', { v: n.soon });
         else if (st === 'closed') reason = `${c.reason}.`;
         return {
-          id, name: n.name, desc: n.desc, cost, state: st, reason,
+          id, name: n.name, desc: id === 'chainE' && acidVulnNote(state.mapId) ? `${n.desc} ${acidVulnNote(state.mapId)}` : n.desc, cost, state: st, reason,
           // Clean-Pass 2026-12-03 (Art): depth from the offered prerequisites – a node never floats below a gap without a line.
           depth: n.repeat ? deepest + 1 : offeredDepth(id, T.nodes, offered), requires: n.requires.filter((r) => ids.includes(r)),
           repeat: !!n.repeat, level: n.repeat ? techLevel(state, id) : 0, // SLC-018 Wiederholbare Forschung
@@ -1669,7 +1669,7 @@ function updateUI() {
   watch.watchShift();
   if (challengeToast) { ui.showToast(challengeToast, 3200, true, true); challengeToast = null; } // U6: after the action's own reply
   tellNews(state, { toast: ui.showToast, modalOpen: ui.isModalOpen, openThaw }); // matchnews.js: one toast per event
-  ui.setTool(tool, state.gold, unlockedSet(), availableCache, tool ? toolBalance(tool) : null, limitsView(), pricesOf(state));
+  ui.setTool(tool, state.gold, unlockedSet(), availableCache, tool ? toolBalance(tool) : null, limitsView(), pricesOf(state), tool === 'acidSprayer' ? acidVulnNote(state.mapId) : '');
   ui.setChainPlan(chainPlanView());
   ui.setInfo(info.infoModel());
   revealSelection();

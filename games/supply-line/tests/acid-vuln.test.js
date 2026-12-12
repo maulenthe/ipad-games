@@ -54,3 +54,14 @@ test('Salzküste: with „Säure zersetzt“ the acid line holds the late waves,
     assert.equal(off.phase, 'lost', `without the vulnerability: ${off.phase} ${off.lives} ♥`);
   } finally { CONFIG.maps.salzkueste.acidVuln = true; }
 });
+
+// QA SOFORT 12.12.: the rule stands where the player decides (research card of chain E, build hint, panel head, map).
+test('„Säure zersetzt“ is visible where the player decides', async () => {
+  const { acidVulnNote } = await import('../src/infomodel.js');
+  const { TOWER_HEAD_LINES } = await import('../src/ui.js');
+  const p = Math.round(CONFIG.combat.acidVuln * 100);
+  assert.match(acidVulnNote('salzkueste'), new RegExp(`\\+${p} % Schaden von allen Türmen`));
+  assert.equal(acidVulnNote('hafenfestung'), '', 'only on the probe map');
+  assert.ok(TOWER_HEAD_LINES.has('Zersetzt'), 'the line with „bisher +N“ stays above „Details“');
+  assert.ok(CONFIG.anim.fx.status.etch.vuln.sign > 0, 'the first etched enemy carries the sign on the map');
+});

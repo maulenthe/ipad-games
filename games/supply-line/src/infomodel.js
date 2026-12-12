@@ -5,6 +5,15 @@
 // steerModel, showsCause } – the parts that live in main.js.
 import { CONFIG } from './config.js';
 import { t, low, LOCALE } from './i18n.js';
+
+/**
+ * QA SOFORT 12.12. (Probe „Säure zersetzt“): the rule stands where the player decides – on the research card of
+ * chain E and on the build hint of the acid sprayer. '' on maps without `acidVuln`.
+ */
+export function acidVulnNote(mapId) {
+  return CONFIG.maps[mapId]?.acidVuln
+    ? t('Geätzte Gegner nehmen +{n} % Schaden von allen Türmen – stelle die Säure vor deine Linie.', { n: Math.round(CONFIG.combat.acidVuln * 100) }) : '';
+}
 import { def, netRadius, radiusAdd, depotStats, getNetwork } from './sim/network.js';
 import { wayGain, storeFillText } from './netplan.js';
 import { storeTrialStart, storeTrialStep, storeTrialResult } from './sim/storetrial.js';
