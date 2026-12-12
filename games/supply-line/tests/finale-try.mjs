@@ -16,5 +16,5 @@ for (const w of waves) {
   const r = snaps[w] && finaleRun(snaps[w]);
   if (!r) { console.log(`W${w}: no outlook`); continue; }
   const p = r.plan ? `path ${r.plan.path} ×${r.plan.plan.ups.length} (${r.plan.plan.cost} gold) ${end(r.plan.res)}` : 'no plan';
-  console.log(`W${w} gold ${Math.round(snaps[w].gold)}: base ${end(r.base)} (${r.base.empty?.type ?? '-'}/${r.base.empty?.good ?? '-'}) · full ${end(r.full)} · ${p} · ${Math.round(performance.now() - t0)} ms`);
+  console.log(`W${w} gold ${Math.round(snaps[w].gold)}: base ${end(r.base)} (${r.base.empty?.type ?? "-"}/${r.base.empty?.good ?? "-"} dry ${r.base.empty?.dry ?? "-"}) · early ${end(r.early)} · full ${end(r.full)} · ${p} · ${Math.round(performance.now() - t0)} ms`);
 }

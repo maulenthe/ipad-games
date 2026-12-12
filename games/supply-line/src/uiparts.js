@@ -433,7 +433,7 @@ export function keepBar(supply) {
  */
 export function finaleChip(f, handlers) {
   const parts = [el('b', {}, f.text), ...(f.id != null ? [el('span', { class: 'sgo' }, t('Turm ›'))] : []), el('small', {}, f.sub),
-    ...(f.cause ? [el('small', { class: 'need' }, f.cause)] : []), ...(f.plan ? [el('small', { class: 'act gold' }, f.plan)] : [])];
+    ...(f.tempo ? [el('small', { class: 'act' }, f.tempo)] : []), ...(f.cause ? [el('small', { class: 'need' }, f.cause)] : []), ...(f.plan ? [el('small', { class: 'act gold' }, f.plan)] : [])];
   const cls = `chip supply finale ${f.level}`;
   return f.id != null
     ? el('button', { class: `${cls} go`, 'aria-label': f.text, onclick: () => handlers.onAlertTap?.(f.id) }, ...parts)

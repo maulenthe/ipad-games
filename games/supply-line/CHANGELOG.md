@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.306.0 – 2026-12-12 · Nordlager: Der Ausblick aufs Finale sagt „knapp“ und nennt den leeren Wald
+- **Neues Urteil „knapp“:** Das Spiel rechnet das Finale jetzt zweimal: einmal mit abgewarteten Pausen, einmal mit früh gerufenen Wellen. Geht das eine gut und das andere nicht, steht dort „Finale (Welle 25): knapp“ und darunter z. B. „Wellen früh rufen: hält · −9 ♥ · abwarten: Niederlage“. Vorher stand dort „Niederlage“, obwohl du mit früh gerufenen Wellen gewinnen konntest.
+- **Der Grund nennt jetzt den leeren Wald:** Geht das Holz aus, weil der Wald am Netz leer ist, steht dort „Armbrust leer – Feld mit Holz leer ab Welle 24, mehr Werke dort helfen nicht“. Vorher stand dort „mit voller Munition: hält“ – das hat dich zu einem Sägewerk verleitet, das nichts ändert.
+- „Knapp“ klappt die Vorschau nicht von selbst auf. Nur ein sicher verlorenes Finale tut das.
+
 ## v0.305.2 – 2026-12-12 · Aufräumen im Code (keine sichtbare Änderung)
 - Den Speicher für das Gelände-Bild und die Spielplatte verwaltet jetzt eine eigene Datei. Im Spiel ändert sich nichts.
 

@@ -253,7 +253,7 @@ export function emptyLine(e) {
 
 /**
  * SL-Lead 12.12. (QA-Spaß Nordlager): the chip „Ausblick aufs Finale“ from finaleRun-shaped data { wave, base, full,
- * plan } (sim/finale.js). { level, text, sub, cause, plan, id } – id: first tower of the gold plan (only with advice,
+ * plan, early } (sim/finale.js). { level, text, sub, tempo, cause, plan, id } – id: first tower of the gold plan (only with advice,
  * Ernte 07.12.: on Normal and Eisern the gold names what it can do, not where). null without a base result.
  */
 export function finaleView(r, advice = true) {
@@ -261,12 +261,25 @@ export function finaleView(r, advice = true) {
   if (!b) return null;
   const end = (x) => (x.won ? (x.lives > 0 ? t('hält · −{n} ♥', { n: x.lives }) : t('hält ohne Verlust'))
     : x.wave >= r.wave ? t('Niederlage') : t('Niederlage schon in Welle {n}', { n: x.wave }));
-  const out = { level: b.won ? (b.lives > 0 ? 'fair' : 'ok') : 'low', text: t('Finale (Welle {n}): {end}', { n: r.wave, end: end(b) }),
-    sub: t('wenn du nichts mehr baust'), cause: null, plan: null, id: null };
+  // QA-SOFORT 12.12. (Nordlager W20: „Niederlage“, played without builds: won with 3 ♥): when the tempo alone turns
+  // the finale (waves waited out against called early), the verdict is „knapp“ and one line names both ways.
+  const e = r.early;
+  const tight = !!e && e.won !== b.won;
+  const out = { level: tight ? 'fair' : b.won ? (b.lives > 0 ? 'fair' : 'ok') : 'low',
+    text: t('Finale (Welle {n}): {end}', { n: r.wave, end: tight ? t('knapp') : end(b) }),
+    sub: t('wenn du nichts mehr baust'), tempo: null, cause: null, plan: null, id: null };
   if (b.won && b.lives === 0) return out;
+  if (tight) {
+    out.tempo = e.won ? t('Wellen früh rufen: {early} · abwarten: {wait}', { early: end(e), wait: end(b) })
+      : t('abwarten: {wait} · Wellen früh rufen: {early}', { early: end(e), wait: end(b) });
+  }
   // Ammo is the cause when full ammo turns the march (won, or fewer ♥ lost); else the towers are too weak.
+  // QA-SOFORT 12.12.: a field of the missing good ran dry in the march – more works there change nothing.
   const ammo = r.full && (r.full.won ? !b.won || r.full.lives < b.lives : r.full.wave > b.wave);
-  out.cause = ammo ? `${emptyLine(b.empty) ?? t('Türme ohne Munition')} · ${t('mit voller Munition: {end}', { end: end(r.full) })}` : t('Türme zu schwach');
+  const dry = b.empty?.dry != null && b.empty.good;
+  out.cause = ammo && dry ? t('{tower} leer – Feld mit {good} leer ab Welle {n}, mehr Werke dort helfen nicht', {
+    tower: CONFIG.buildings[b.empty.type]?.name ?? b.empty.type, good: CONFIG.goods[dry]?.name ?? dry, n: b.empty.dry })
+    : ammo ? `${emptyLine(b.empty) ?? t('Türme ohne Munition')} · ${t('mit voller Munition: {end}', { end: end(r.full) })}` : t('Türme zu schwach');
   const p = r.plan;
   if (!p?.plan?.ups?.length || !p.res) return out;
   // The upgrades by tower type, most first, with the path's name at that type: „Sprengkraft ×2, Zünder ×2, Präzision“.

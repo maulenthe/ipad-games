@@ -130,7 +130,7 @@ export function createForecastRun(host) {
     if (!fc.job) updateFinale(F.frameMs - (performance.now() - t0)); // SL-Lead 12.12.: Ausblick aufs Finale
   }
 
-  // SL-Lead 12.12. (QA-Spaß Nordlager): the marches of sim/finale.js – base, then (with lost ♥) full ammo and one gold plan
+  // SL-Lead 12.12. (QA-Spaß Nordlager): the marches of sim/finale.js – base, then (with lost ♥) every wave called early, full ammo and one gold plan
   // per CONFIG.finale.paths – stepped in slices after all other trials. shown: the last finished outlook of this wave
   // (stays while a new one runs after a build).
   const fin = { key: '', of: null, todo: [], job: null, cur: null, shown: null };
@@ -140,7 +140,7 @@ export function createForecastRun(host) {
     const key = wave ? `${forecastKey(state)}|${Math.floor(state.gold / CONFIG.finale.goldStep)}` : '';
     if (fin.of !== state || (fin.shown && fin.shown.at !== state.wave)) fin.shown = null;
     if (key !== fin.key || fin.of !== state) {
-      Object.assign(fin, { key, of: state, todo: key ? ['base'] : [], job: null, cur: key ? { at: state.wave, wave, base: null, full: null, plan: null } : null });
+      Object.assign(fin, { key, of: state, todo: key ? ['base'] : [], job: null, cur: key ? { at: state.wave, wave, base: null, early: null, full: null, plan: null } : null });
     }
     if (!key) return;
     const t0 = performance.now();
@@ -149,6 +149,7 @@ export function createForecastRun(host) {
         const what = fin.todo.shift();
         if (what === undefined) return;
         if (what === 'base') fin.job = { what, job: marchStart(state) };
+        else if (what === 'early') fin.job = { what, job: marchStart(state, state, false, true) };
         else if (what === 'full') fin.job = { what, job: marchStart(state, state, true) };
         else {
           const plan = finalePlan(state, what);
@@ -162,8 +163,9 @@ export function createForecastRun(host) {
       fin.job = null;
       if (what === 'base') {
         fin.cur.base = res;
-        if (res && !(res.won && res.lives === 0)) fin.todo.push('full', ...CONFIG.finale.paths);
-      } else if (what === 'full') fin.cur.full = res;
+        if (res && !(res.won && res.lives === 0)) fin.todo.push('early', 'full', ...CONFIG.finale.paths);
+      } else if (what === 'early') fin.cur.early = res;
+      else if (what === 'full') fin.cur.full = res;
       else if (res && marchBetter(fin.cur.plan?.res ?? fin.cur.base, res)) fin.cur.plan = { plan, path: what, res };
       if (!fin.todo.length) fin.shown = fin.cur;
     }

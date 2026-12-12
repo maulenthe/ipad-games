@@ -29,7 +29,7 @@ test('Finale: the outlook shows only on probe maps, from `ahead` waves before th
   assert.equal(finaleWave({ ...k, wave: waveCount(k) - 3, phase: 'build' }), null, 'Kohlental is no probe map');
 });
 
-test('Finale Nordlager W22: without more builds the bolts run out in wave 25; today\'s gold as Sprengkraft and Zünder holds', () => {
+test('Finale Nordlager W22: waited out the bolts run out in wave 25 (forest dry), called early it holds; today\'s gold as Sprengkraft and Zünder holds', () => {
   const s = nordAt(22);
   assert.ok(s.tech.masterwork, 'Meisterstufe researched');
   const r = finaleRun(s);
@@ -41,11 +41,14 @@ test('Finale Nordlager W22: without more builds the bolts run out in wave 25; to
   // The plan that holds is path 0 (heavy mortars and flak take the load off the bolts); Kadenz burns more bolts.
   assert.equal(r.plan?.path, 0);
   assert.equal(r.plan.res.won, true);
+  // QA-SOFORT 12.12.: waves called early hold the same finale – the verdict is „knapp“, not „Niederlage“.
+  assert.equal(r.early.won, true, 'every wave called early: the finale holds');
+  assert.equal(r.base.empty.dry, 24, 'the forest at the outpost runs dry before wave 24');
   const v = finaleView(r, true);
-  assert.equal(v.level, 'low');
-  assert.match(v.text, /^Finale \(Welle 25\): Niederlage$/);
-  assert.match(v.cause, /Armbrust leer/);
-  assert.match(v.cause, /mit voller Munition: hält/);
+  assert.equal(v.level, 'fair');
+  assert.match(v.text, /^Finale \(Welle 25\): knapp$/);
+  assert.match(v.tempo, /^Wellen früh rufen: hält · −\d+ ♥ · abwarten: Niederlage$/);
+  assert.equal(v.cause, 'Armbrust leer – Feld mit Holz leer ab Welle 24, mehr Werke dort helfen nicht');
   assert.match(v.plan, /^Dein Gold jetzt: Sprengkraft ×2, Zünder ×2, Präzision \(/);
   assert.ok(v.id != null, 'with advice: a tap shows the first tower of the plan');
   const plain = finaleView(r, false);
@@ -78,4 +81,17 @@ test('Gold plan on one path: every upgrade takes that path', () => {
     assert.ok(p?.ups.length > 0, `path ${path}`);
     assert.ok(p.ups.every((u) => u.path === path), `path ${path}`);
   }
+});
+
+test('Finale view (QA-SOFORT 12.12.): lost without a dry field keeps „Niederlage“ and the full-ammo line; no tempo line when both ways agree', () => {
+  const lost = { won: false, wave: 25, lives: 20, empty: { type: 'crossbow', n: 3, maker: 'boltshop', good: 'wood' } };
+  const v = finaleView({ wave: 25, base: lost, early: { ...lost, wave: 24 }, full: { won: true, wave: 25, lives: 0 }, plan: null });
+  assert.equal(v.level, 'low');
+  assert.match(v.text, /Niederlage$/);
+  assert.equal(v.tempo, null);
+  assert.match(v.cause, /mit voller Munition: hält ohne Verlust/);
+  const w = finaleView({ wave: 25, base: { won: true, wave: 25, lives: 4, empty: null }, early: { ...lost }, full: null, plan: null });
+  assert.equal(w.level, 'fair');
+  assert.match(w.text, /knapp$/);
+  assert.match(w.tempo, /^abwarten: hält · −4 ♥ · Wellen früh rufen: Niederlage$/);
 });
