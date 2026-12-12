@@ -5,9 +5,9 @@ Altes Leitbild „Industrie-Blaupause bei Nacht“ bleibt die Grundlage für HUD
 
 ## Art Bible 2.0 – „Lebendiges Netz“ (Art-Director, ab 2026-12-03)
 
-Stand 12.12., 13:37: **Hier stehen nur die gültigen Regeln (A, B) und die offenen Kapitel (L, M2, Q, U, W3, X).** Die gebauten Kapitel stehen in `ART_ARCHIV.md` (Liste unten; Ziel ≤ 300 Zeilen, CSO 06.12.).
+Stand 12.12., 19:37: **Hier stehen nur die gültigen Regeln (A, B) und die offenen Kapitel (L, M2, Q, W3, Y).** Die gebauten Kapitel stehen in `ART_ARCHIV.md` (Liste unten; Ziel ≤ 300 Zeilen, CSO 06.12.).
 **Wetter und Biome „raus“ (Gesellschafter 07.12.) – Auslegung Art:** Raus ist das Wetter (`weatherview.js`, Schalter „Wetter“, B „Wetter“) und jede Biom-*Regel*. Die Biom-*Farben* (B-Tabelle ohne Zeile „Wetter“) bleiben als Kartenfarben: kein System, kein Schalter, aber sie tragen „Jede Karte ein eigenes Gesicht“ (SL 1.1, Punkt 7). Fällt „Wetter Aus“ weg, gilt in M2 nur noch die Zoom-Grenze.
-Nächster Lauf: Die Optik-Wahl (Tag oder Nacht) entscheidet der CEO ab 13.12., 08:36. Prüfen, ob X2 (Flak-Sperre bei Tag) gebaut ist; danach X1. U3 Massiv fehlt (Bergpass zeigt einen Gipfel). Kapitel-II-Bilder: der Code zeigt noch v1 mit Seilbahn (POLISH).
+Nächster Lauf: Die Optik-Wahl (Tag oder Nacht) entscheidet der CEO ab 13.12., 08:36. Danach Y (Tag auf allen Karten) oder Y4 (Nacht) als Auftrag bestätigen; Lauf 07:37 ändert nichts an Y. Kapitel-II-Bilder: Der Code zeigt noch v1 mit Seilbahn (POLISH).
 **Empfehlung Art zur Optik-Wahl (09.12., 07:37): Tag.** Gleicher Bau, Kohlental W9: Bei Tag liest man Wald, Pfad, Szenerie, Türme und Gegner sofort; bei Nacht sind rund zwei Drittel der Platte schwarz, die Szenerie (P3) und der Wald außerhalb des Netzes verschwinden. Bergpass W10 bei Nacht: Schiefer, Höhenlinien und Hang dunkel auf dunkel – genau Mauritz' „noch sehr hässlich“. Das Leitbild bleibt: Bei Tag bringt das Netz die Farbe (Q), Licht bleibt für Kapitel III und das Endlos (M2).
 Stimmungsreferenz: `assets/chapter-1-kohlerevier.png`, `chapter-2-kueste-gebirge.png`, `chapter-3-winterfront.png` (Kapitel-Titelbilder, 03.12.) – Licht nur am Netz, Dämmerung außerhalb. Die Karte bleibt flacher und ruhiger als diese Bilder; übernimm Licht und Farben, nicht die Detaildichte.
 Maße in Feldern (1 Feld = 48 Welt-px = `CONFIG.world.tile`), Linien in Welt-px. Alle Werte gehören in `THEME`/`CONFIG.anim`, nicht in den Code.
@@ -91,7 +91,7 @@ Netz-Ansicht an: Abdunkeln auf die Hälfte (die Ansicht hat ihre eigene Netzflä
 (Grenze 80 Flocken, 0,45); Sturm nur in Bosswellen: Schleier `#dfe6ee` @ 0,10 und 80 schnellere Flocken, endet mit der Welle.
 Wetter ist nur Optik. Hat eine Karte eine Wetter-Regel, zeigt das HUD sie zusätzlich. Einstellung „Wetter An | Aus“ (Standard An).
 ### Gebaute Kapitel (Text in `ART_ARCHIV.md`)
-B2 Küste und Gebirge · B3 Winterfront, Eis, Luftkampf · B4 Kohlerevier im Abendlicht · B5 Felder als Gelände, Modellplatte · B6 Wasser, Eis, Gletscher · C Wege, Träger, Fabriken · D Türme, Veteranen, Verbund · E1–E3 Gegner-Silhouetten, Boss-Auftritt · F Effekte und Treffer · H1–H4 Kapitel, Feldzug-Karte, Hauptmenü, Ende-Bühne, Tutorial · I Gebäude je Rolle und Kette · J Endlos und Meisterstück · K Werk-Vorrang und Frost (v0.221.0) · M1 Läufer als Aufzieh-Automat (v0.220.0) · N Detailstufen auf Abstand (v0.224.0) · O Erste Minute: Das Licht geht an (v0.231.0) · R Die Welle ist gehalten (v0.267.0–v0.270.0) · S Die Weiche zeigt sich am Stück (v0.276.0) · P Bauen hat Wirkung (v0.246.0–v0.247.0, Prüfung P offen) · T Panzer spricht (v0.284.0, Prüfung T offen) · V Flieger als Segler (v0.292.0) · W1, W2, W4 Wintertag (v0.293.19–v0.300.0) · Audio und alter Tutorial-Ablauf.
+B2 Küste und Gebirge · B3 Winterfront, Eis, Luftkampf · B4 Kohlerevier im Abendlicht · B5 Felder als Gelände, Modellplatte · B6 Wasser, Eis, Gletscher · C Wege, Träger, Fabriken · D Türme, Veteranen, Verbund · E1–E3 Gegner-Silhouetten, Boss-Auftritt · F Effekte und Treffer · H1–H4 Kapitel, Feldzug-Karte, Hauptmenü, Ende-Bühne, Tutorial · I Gebäude je Rolle und Kette · J Endlos und Meisterstück · K Werk-Vorrang und Frost (v0.221.0) · M1 Läufer als Aufzieh-Automat (v0.220.0) · N Detailstufen auf Abstand (v0.224.0) · O Erste Minute: Das Licht geht an (v0.231.0) · R Die Welle ist gehalten (v0.267.0–v0.270.0) · S Die Weiche zeigt sich am Stück (v0.276.0) · P Bauen hat Wirkung (v0.246.0–v0.247.0, Prüfung P offen) · T Panzer spricht (v0.284.0, Prüfung T offen) · V Flieger als Segler (v0.292.0) · U1, U2, U4 Gebirge mit Relief (v0.293.0) · W1, W2, W4 Wintertag (v0.293.19–v0.300.0) · X Modellhäuser und Flak-Sperre bei Tag (v0.302.0–v0.303.0) · Audio und alter Tutorial-Ablauf.
 Ein gebautes Kapitel gilt weiter. Ändert ein neues Kapitel hier eine Regel von dort, steht das im neuen Kapitel („ersetzt B2 …“).
 
 ### L. App-Store-Bilder (Art, 06.12., 19:37) – Vorlage, bauen erst mit der App-Hülle
@@ -169,60 +169,36 @@ Befund v0.248.0 Kohlental W3 (1180 × 820, Bot `SOLID`, Tag gegen Nacht): Tag is
 **Prüfung Q:** `node tests/shot-day.mjs` je Biom (Kohlental, Salzküste, Bergpass, Frostsee; W3, gleicher Bau): Pixel-Test erweitert `day-plate.test.js` um alle Zeilen der Tabelle Q2. Bild: kein Fleck um das HQ (Boden 1 Feld neben dem HQ ≤ 3 % heller als Q3-Boden), außen heller als innen, keine graue Scheibe ohne Symbol. Ein Tester zeigt ohne Text auf „hier reicht mein Netz“ und „hier geht es bergab“.
 **Reihenfolge für den Lead:** Q1 + Q2 auf Kohlental (nur Werte in `theme.js`, kein System – vor dem Abendbericht, damit Mauritz die bessere Probe sieht) → bei „Tag“: Q3 je Biom, Kapitel I zuerst → Bergstriche. Bei „heute“: nur die Bergstriche (Nacht-Werte) und die Flieger-Kontur.
 
-### U. Das Gebirge hat Relief (Art, 09.12., 19:37) – Kapitel II, gilt bei Tag und bei Nacht, ersetzt die Streu-Höhenlinien aus B2
-Befund v0.290.0 Bergpass W10 (Bot `FOOT_P`, 1180 × 820, Nacht): Klar ist nur der Serpentinen-Pfad. Die Höhenlinien stehen als rund 40 einzelne Kringel über der ganzen Platte (`feature.share` 0,06 je freies Feld) – sie lesen sich wie Wasserringe oder Fingerabdrücke, nicht wie Berge. Der Hang ist ein senkrechtes Band aus Zäunen und Pfeilen und sieht aus wie ein Strichcode. Außerhalb des Netzlichts ist der Boden fast schwarz (`#1f2428` unter Dämmerung 0,18). Ein Gipfel steht allein oben links. Niemand sagt hier „Gebirge“. Die Küsten-Karten haben dieselben Streu-Kringel (`coast.feature`). Q3 hat das für den Tag schon geregelt; U gilt unabhängig von der Optik-Wahl.
-**Leitsatz: „Ein Berg ist eine Form, kein Muster.“** Wenige große, geschlossene Formen mit Licht von oben links statt vieler kleiner Zeichen.
-
-**U1 Kuppen statt Kringel** (`THEME.biomes.mountain/coast.feature`, im Gelände-Cache, `terrainview.js`):
-- Je Karte 2–3 Kuppen (Küste 1–2). Ort: freie Fläche ≥ 3 × 3 Felder, Mitte ≥ 2 Felder von Pfad, Bauplatz und Wasser; Ort aus dem Karten-Seed (gleich bei jedem Laden).
-- Je Kuppe 4 geschlossene Ringe (Küste 2), Abstand 0,35 Felder (Küste 0,5), äußerer Radius 1,4–2,0 Felder. Form: Kreis mit Radius-Rauschen ±12 % (6 Stützpunkte, weich verbunden), alle Ringe einer Kuppe gleich verformt. Strich 1 px; Nacht `#e8efe9` außen @ 0,08 → innen @ 0,16; Tag Q3 `#4a5a52` @ 0,22.
-- **Hanglicht:** je Kuppe eine weiche Fläche bis zum äußeren Ring, linearer Verlauf 135°: oben links Licht (Nacht `#e8efe9` @ 0,05, Tag `#ffffff` @ 0,10), unten rechts Biom-Schatten @ der Hälfte seines Werts. Rand weich 0,3 Felder.
-- Außerhalb der Kuppen kein Kringel mehr (`share` 0). Pfad, Gebäude und Turmplätze werden ausgespart.
-- **Grenze:** ≤ 3 Kuppen, ≤ 4 Ringe, Hanglicht ≤ 0,12. Darüber sieht die Platte wie eine Zielscheibe aus.
-
-**U2 Der Hang als Bergstriche** (jede Karte mit `slope`; ersetzt Pfeile und Zaun-Raster auf dem Hang):
-- Bergstriche nach Q3 (0,35 Felder, 1,5 px, alle 0,25 Felder, zur Unterkante halb so lang); Nacht `#e8efe9` @ 0,18, Tag `#5e6a62` @ 0,45. Oberkante: Linie 2 px (Nacht `#e8efe9` @ 0,25, Tag `#4a5a52` @ 0,5).
-- Boden auf dem Hang: Verlauf von der Oberkante (Boden +4 % Helligkeit) zur Unterkante (−6 %). So kippt das Band sichtbar.
-- Lawinenzäune nur an der Oberkante, höchstens 3 je Karte, je 0,8 Felder. Keine Pfeile auf dem Hang (die Striche zeigen die Richtung).
-- `slopeFlash` (Lehrmoment) lässt die Striche 1,6 s heller laufen statt das ganze Band.
-- **Grenze:** Striche ≤ 25 % der Hang-Fläche; genau ein Zeichen-Typ je Hang.
-
-**U3 Das Massiv:** Der Gipfel (`landmark`, B2) bekommt 2 Nachbarn aus derselben Zeichnung, 60 % und 45 % groß, links und rechts, 0,7 Felder nach oben versetzt (hinten). Eine Kette statt eines Kegels. Nur auf Feldern ohne Bauplatz. Kein neues Bild.
-
-**U4 Nacht in Kapitel II: kühl und klar, nicht schwarz** (nur solange Kapitel II nachts gezeichnet wird; bei „Tag“ gilt Q3): `mountain.ground` `#1f2428` → `#252c32`, `coast.ground` `#1d2429` → `#232b31`, `light.duskA` 0,18 → 0,12. Ziel: Höhenlinie : Boden außen ≥ 1,3 : 1; Boden innen : außen bleibt ≥ 1,15 : 1 (das Netz bringt weiter das Licht).
-
-**Prüfung U:** `node tests/shot-bergpass.mjs` W10 (Nacht; bei „Tag“ auch Tag): Ein Tester sagt ohne Kartennamen „Gebirge“ und zeigt auf „hier geht es bergab“. Pixel: höchstens 3 Ring-Zentren, kein Ring auf dem Pfad. Alles im Gelände-Cache: kein Aufwand je Bild.
-**Reihenfolge für den Lead:** U1 (größter Gewinn, auch Salz- und Messingküste) → U2 → U4 → U3. Keine Bilder, kein Spielstand-Wechsel.
-
 ### W. Winterfront: Wintertag, nur die Polarnacht ist Nacht (Art, 12.12., 07:37) – W1, W2, W4 gebaut (v0.293.19, v0.294.0, v0.300.0), Text in `ART_ARCHIV.md`
 **Offen bleibt W3** (Gegner und Effekte auf Schnee): Flieger mit Kontur 1,5 px und Schatten @ 0,35; Treffer als Schnee-Hauch `#ffffff` @ 0,6 → 0 in 0,25 s, Ø ≤ 0,4 Felder, höchstens 12 gleichzeitig; Rauch `#6a6660` @ 0,45. Prüfung W wie im Archiv.
 **Prüfung 12.12., 13:37 (Frostsee W10 bei Tag, Zoom 0,8 und 1,7):** Schnee, Pfad, Eis und Wald trennt man sofort; die Schneestangen zeigen den Netz-Rand. Schwach: Das Netz selbst (→ X).
+**Prüfung X, 12.12., 19:37 (Frostsee W10 bei Tag, Zoom 1, v0.306.0): bestanden.** Luftweg rot mit Kreuzen, kein Gold; Werkhallen lesen sich als Ziegel-Häuser mit Sheddach. Rest: Förderer-Platten (Sägewerk, Mine, Gasbohrung) sind helle Karten (L* 82 auf Schnee L* 81) → POLISH.
 
-### X. Die Anlage bei Tag: Modellhäuser statt Kacheln (Art, 12.12., 13:37) – nur Tag-Karten (`CONFIG.dayPlate`), ergänzt I1 und Q2
-Befund v0.300.1 Frostsee W10 bei Tag (Bot `FLAK_F`, 1180 × 820): Auf dem Schnee ist das Netz ein Haufen schwarzer Stempel. HQ, Labor, Rohstoff-Platten und Werkhallen sind gleich dunkle Flächen mit hellem Icon – flach wie App-Symbole. Bei Nacht verdeckt das Dunkel das; bei Tag sieht jeder: Hier steht keine Modellbahn-Anlage, hier liegen Kacheln. Dazu: Die Flak-Abdeckung des Luftwegs ist ein goldenes Band (`airway.cover.core` `#ffd27a`, Halo 11 px) quer über die Karte, mitten durch das HQ. Bei Tag liest es sich wie eine Messing-Strecke (bricht A, Regel 2: Gold ist das Netz des Spielers).
-**Leitsatz: „Ein Haus hat ein Dach und eine Wand.“** Bei Tag kommt die Tiefe aus zwei Flächen und dem Schlagschatten (Q2), nicht aus Licht. Der Körper bleibt dunkel genug für Q2 (≥ 4 : 1 zum Boden).
+### Y. Tag auf allen Karten: der Rollout (Art, 12.12., 19:37) – nur wenn die Optik-Wahl (CEO, 13.12.) auf „Tag“ fällt; sonst gilt nur Y4
+Befund Bergpass W10 bei Nacht (Bot `FOOT_P`, v0.306.0, 1180 × 820): Boden außen L* 16, im Netz L* 22, Pfad L* 27 – die Leiter A2 stimmt, aber alles außer den Gebäuden liegt unter L* 27. Kuppen (U1) und Bergstriche (U2) sind gebaut, man sieht sie kaum. Zum Vergleich Frostsee bei Tag: Schnee L* 81, jedes Teil liest sich sofort. Heute zeigen nur 2 von 15 Karten den Tag (`CONFIG.dayPlate`: Kohlental, Frostsee). Spielt Mauritz Kapitel II, sieht er wieder die dunkle Platte, die er „hässlich“ nannte.
+**Leitsatz: „Eine Anlage, ein Licht.“** Alle Karten außer der Polarnacht liegen bei Tag. Die Nacht ist ein Ereignis (Polarnacht, Endlos-Nacht J1), kein Grundzustand.
 
-**X1 Dach und Südwand** (Werkhalle, Labor, HQ, Vorposten; Werte in `THEME.role.day`, Zeichnung im Gebäude-Cache, nicht je Bild):
-- Unten an jedem Körper ein **Wandstreifen 0,10 Felder** hoch, das Dach darüber um 0,10 nach oben versetzt. Gesamthöhe bleibt ≤ 0,76 Felder (I1), also wird das Dach 0,10 kürzer. Wand = Dachfarbe −12 L*.
-- **Dachkante** oben und links 1 px, Dachfarbe +14 L* (Sonne oben links wie W1 und Q2). Kein Kantenlicht A2 bei Tag.
-- **Material je Rolle** (Dach / Wand); Kontrast zu Wiese und Schnee gemessen ≥ 4,3 : 1:
-  | Rolle | Dach | Wand | Merkmal bleibt |
-  |---|---|---|---|
-  | Werkhalle | Ziegel `#5a3a2e` | `#432a21` | Sheddach-Zähne in Kettenfarbe (I2), Schornstein |
-  | Labor | Patina `#284c4c` | `#1c3636` | Kolben-Symbol |
-  | HQ, Vorposten | Schiefer `#33302c` | `#24221f` | Messing-Feld und Zahnrad wie heute, Flagge |
-- **Rohstoff-Platte** bleibt Biom-Boden +8 L* (I1), dazu nur eine Unterkante 0,05 Felder `#1a1f1c` @ 0,5: Sie liegt flach, sie steht nicht.
-- Netz-Knoten (Messing-Ringe) und Türme bleiben wie sie sind: Ringe liegen flach, Türme haben ihren runden Sockel.
-- **Grenze:** Wand ≤ 0,12 Felder, sonst kippt die Draufsicht in eine Schrägsicht, und Status-Chip und Munitionsbalken (I1) rutschen. Keine Fenster, keine Ziegel-Textur (unter 3 px bei Zoom 1 ist es Rauschen).
+**Y1 Reihenfolge und Palette je Karte** (je Schritt ein Paket; nach jedem Schritt `shot-day.mjs` der Karte, W3, gleicher Bau):
+| Schritt | Karten | Palette | Neu zu zeichnen |
+|---|---|---|---|
+| 1 | Messingküste, Kupferschlucht, Rostfluss, Eisenkessel | `day` (Q3 I) – nur in `dayPlate` eintragen | Brücke Rostfluss: Deck `#8a6a48`, Fugen `#5e4630`, Geländer Messing; Deck : Wasser ≥ 2 : 1 |
+| 2 | Bergpass, Ausgeschöpft | neu `mountainDay` = Q3 II mit Höhenlinien | Hang Y2, Tagebau Y3 |
+| 3 | Salzküste, Vorposten, Hafenfestung | neu `coastDay` = Q3 II ohne Höhenlinien, Kuppen U1 mit Tag-Werten | Brandung Y2 |
+| 4 | Eisgang, Gletscher, Nordlager | `winterDay` (W, gebaut) | Eisbruch und Gletscher-Zunge prüfen: Risse `#5d7487` @ 0,5 auf Eis `#a9c3d6` |
+| – | Polarnacht | bleibt Nacht (W4) | – |
+- Feldzug-Pläne (`THEME.plan`) und HUD ändern sich nicht. Die Kapitel-Titelbilder bleiben Dämmerung: Sie sind der Blick „von der Front zurück“, die Karte ist die Anlage auf dem Tisch.
 
-**X2 Flak-Sperre bei Tag: Kreuzstiche statt Gold** (`airway.cover.day`; bei Nacht bleibt das Gold – dort ist es Licht):
-- Wo eine versorgte Flak den Luftweg erreicht: die rote Strichlinie wird durchgezogen (`#d9604c` @ 0,55, 2,5 px) und trägt alle 0,6 Felder ein **Kreuz** Ø 0,22 Felder, 2 px, `#2a2f2c` @ 0,75 (Splitter-Sperre). Kein Halo.
-- Flak ohne Schrapnell oder Netz: wie heute rote kurze Striche (`dry`), ohne Kreuz.
-- Bau-Vorschau (`gain`): die Kreuze der neuen Strecke pulsieren 2,2 s zwischen @ 0,4 und @ 0,9 – kein heller Streifen.
-- **Grenze:** Kreuze nur auf gedeckten Stücken, ≥ 0,6 Felder Abstand, nie heller als der Boden. Kein Gold, kein Messing, kein Patina-Grün auf dem Luftweg bei Tag.
+**Y2 Kapitel II bei Tag – was Q3 noch nicht festlegt:**
+- **Hang (Bergpass, ersetzt die Strich-Fläche aus U2 und Q3):** Bergstriche Tag `#5e6a62` @ 0,45 nur in den **oberen 2 Feldern** unter der Oberkante, darunter nur der Boden-Verlauf (+4 % → −6 %, U2). Die Striche stehen in Reihen versetzt (Ziegelverband), nicht im Raster. Grund: Das heutige Feld aus gleich langen Strichen über die ganze Breite liest sich wie Regen oder ein Lineal.
+- **Brandung (Küsten):** am Ufer ein Streifen Sand `#cbbf9a` 0,15 Felder, davor Gischt `#f4f1e8` @ 0,5, 2 px, folgt der Uferlinie mit 0,1 Feldern Abstand. Gischt bewegt sich nicht (Unruhe-Budget gehört den Gegnern).
+- **Salz:** Feld `#e4e1d6`, Rand `#8a8578` 1,5 px (Q3) – Salz ist heller als der Boden, darum immer mit Rand.
 
-**Prüfung X:** `node tests/shot-frostsee.mjs` W10 (Zoom 0,8 und 1,7) und `node tests/shot-day.mjs` Kohlental W3. Ein Tester sagt zur Anlage „kleine Häuser“, nicht „Symbole“, und folgt ohne Text dem Messing nur über Wege und Gleise. Pixel: auf dem Luftweg kein Pixel mit Farbton 35–50° und Sättigung > 40 % (Gold); Kontrast Dach : Boden ≥ 4 : 1 je Rolle (`day-plate.test.js`).
-**Reihenfolge für den Lead:** X2 (Werte und ein Zweig in `airview.js`, größter Lesbarkeits-Gewinn) → X1 Werkhalle und HQ → Labor und Platte. Keine Bilder, kein Spielstand-Wechsel. Fällt die Optik-Wahl auf „Nacht“, gilt X nur auf Frostsee und Kohlental.
+**Y3 Tagebau bei Tag (Ausgeschöpft):** Stufen nicht mit Schwarz abdunkeln (`TERRACE.shade` `#05070a` macht bei Tag Schmutz, Q1). Bei Tag: jede Stufe tiefer = Boden −5 L* und 4 % kühler (Richtung `#8a9296`); Kante oben Sand `#e2d6b8` 2,5 px, Schatten darunter `rgba(30,40,45,0.28)` 0,16 Felder (Biom-Schatten Q3). Grenze: tiefste Stufe ≥ L* 50, sonst kippt der Kontrast Pfad : Boden unter 3,5 : 1.
+
+**Y4 Bei „Nacht“:** nur U3 (Massiv: 2 Nachbar-Gipfel 60 % und 45 %, 0,7 Felder nach oben versetzt) und die Bergstrich-Reihen aus Y2 mit Nacht-Werten (`#e8efe9` @ 0,18).
+**Grenze Y:** Je Karte höchstens 6 Bodenfarben (Q3). Kein Schritt ändert Messing, Kupfer, Güter- oder Gegnerfarben.
+**Prüfung Y:** `shot-day.mjs` je Karte W3: Boden : Pfad ≥ 3,5 : 1, Körper : Boden ≥ 4 : 1 (`day-plate.test.js` je Karte in `dayPlate`). Die 14 Tag-Karten nebeneinander bei 300 px Breite: Jedes Kapitel hat ein eigenes Grundlicht (I warm-grün, II kühl-grau, III weiß-blau).
+**Bilder:** Fällt die Wahl auf „Tag“, prüft Art im Lauf 13:37, ob Menü und Endbilder neben der hellen Platte bestehen. Erst dann wird bestellt.
 
 ## Palette (`src/theme.js`)
 
