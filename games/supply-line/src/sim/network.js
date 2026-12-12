@@ -33,7 +33,17 @@ export function depotStats(b) {
 /** Network radius of depot/HQ b in this match (stage + talent „Weites Netz“), or 0 for other buildings. */
 export function netRadius(state, b) {
   const d = depotStats(b);
-  return d ? d.radius + talentAdd(state, 'radius') : 0;
+  return d ? d.radius + radiusAdd(state, b) : 0;
+}
+
+/**
+ * Tiles a depot or HQ b reaches beyond its stage: talent „Weites Netz“ and, for a depot, the `reach` of a Leitstelle
+ * (Probe „HQ mit Weiche“, CEO 12.12. „Leitstelle mit eigenem Moment“: the Leitstelle widens every depot).
+ */
+export function radiusAdd(state, b) {
+  let reach = 0;
+  if (b.type === 'depot') for (const h of state.buildings ?? []) if (h.type === 'hq' && !h.outpost && h.branch != null) reach = depotStats(h)?.reach ?? 0;
+  return talentAdd(state, 'radius') + reach;
 }
 
 export function getNetwork(state) {

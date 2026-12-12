@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.295.0 – 2026-12-12 · Die Leitstelle hat ihren Moment (Rostfluss)
+- **Die Leitstelle macht jedes Depot größer:** Wählst du am HQ die Leitstelle, reicht jedes Depot 1 Feld weiter (auf der höchsten Stufe 2 Felder). Die Ausbau-Karte zeigt es als „Jedes Depot 0 → 1 Felder“.
+- **Die HQ-Wahl kommt früh:** Die erste Stufe (Leitstelle oder Zeughaus, je 80 Gold) braucht keine Forschung mehr. Die Stufen danach brauchen weiter „Depot II“.
+- **Eine echte Wahl:** Früh lohnt die Leitstelle – mit ihr reicht ein Depot am anderen Ufer bei (23,14) für Erz, Kohle und die Mörser im Südosten. So holst du den dritten Stern mit 4 Depots. Spät, wenn die schweren Türme stehen, lohnt das Zeughaus.
+- Gemessen (Bots, Normal): Leitstelle früh, 4 Depots: gewonnen, 19 ♥, Stern ✓. Brücke mit 5 Depots und Zeughaus: 17 ♥, kein Stern. Fertiges Netz ab Welle 11 ohne weiteren Bau: Zeughaus 16 ♥, Leitstelle 3 ♥.
+
 ## v0.294.1 – 2026-12-12 · Spielstände noch sicherer (Codex #110)
 - Unter der Haube: Spielstände aller 47 Versionen laden jetzt geprüft – auch mitten in einer Welle mit Gegnern und Lieferungen unterwegs. Nach dem Laden läuft die Partie genau so weiter wie ohne Pause. Im Spiel ändert sich nichts.
 

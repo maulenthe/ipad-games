@@ -30,3 +30,11 @@ export const BRIDGE_R = [...OPENING,
   ['mine', 25, 12], ['colliery', 25, 15], ['smelter', 25, 13], ['foundry', 24, 15],
   ['crossbow', 14, 17], ['mortar', 18, 11], ['crossbow', 24, 17], ['mortar', 26, 16],
   ['sawmill', 10, 11], ['boltshop', 11, 14]];
+
+// CEO 12.12. („Leitstelle mit eigenem Moment“): the HQ takes the Leitstelle before the crossing (tier I needs no
+// research). Every depot reaches one tile further, so the far-bank depot one row lower (23,14) carries chain B and
+// the south-east mortars at once: the bridge layout with 4 depots – the third star – without the south-east depot.
+const swap = (o) => (o[0] === 'depot' && o[1] === 23 && o[2] === 13 ? ['depot', 23, 14] : o);
+const LEAN_BRIDGE = BRIDGE_R.filter((o) => !(o[0] === 'depot' && o[1] === 23 && o[2] === 16)).map(swap);
+const CROSS = LEAN_BRIDGE.findIndex((o) => o[0] === 'depot' && o[1] === 17 && o[2] === 13);
+export const LEIT_R = [...LEAN_BRIDGE.slice(0, CROSS), ['upgradeDepot', 13, 12, 0], ...LEAN_BRIDGE.slice(CROSS)];

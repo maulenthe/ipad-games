@@ -3,8 +3,8 @@
 import { CONFIG } from './config.js';
 import { t } from './i18n.js';
 import { getMap, TERRAIN, TERRAIN_NAMES, supplyClear } from './sim/map.js';
-import { def, centerOf, getNetwork, networkWith, netRadius } from './sim/network.js';
-import { talentAdd, buildCost } from './sim/talents.js';
+import { def, centerOf, getNetwork, networkWith, netRadius, radiusAdd } from './sim/network.js';
+import { buildCost } from './sim/talents.js';
 import { buildLimit } from './sim/challenge.js';
 import { checkPlacement, isAvailable, buildingAt } from './sim/buildings.js';
 import { depotLoadLevel, depotCap } from './sim/logistics.js';
@@ -104,12 +104,12 @@ export function wayGain(state, b, i) {
   }
   // QA-Spaß 09.12. (Kupferschlucht): the Arsenal names what its store would hold after one build phase here –
   // infomodel.js plays it (sim/storetrial.js) and fills the text via storeFillText; until then it is measured.
-  const keep = tier.radius <= netRadius(state, b) - talentAdd(state, 'radius');
+  const keep = tier.radius <= netRadius(state, b) - radiusAdd(state, b);
   if (keep && tier.store > depotCap(b) && state.phase === 'build') return { kind: 'store', text: t('Füllung wird gemessen …'), trial: true, tiles: [], online: [], arms: [], spots: [], ring: null };
   if (keep) return { kind: null, text: '', tiles: [], online: [], arms: [], spots: [], ring: null };
   const g = stageGain(state, b, i);
   // ART S3: the map draws the new land as a soft shape with a brass edge on the new radius and a dot per tower spot.
-  const ring = { ...centerOf(b), r: tier.radius + talentAdd(state, 'radius') };
+  const ring = { ...centerOf(b), r: tier.radius + radiusAdd(state, b) };
   return { kind: 'land', text: g.count ? t('Neues Land: {gain}', { gain: gainLabel(g) }) : t('Kein neues Land in Reichweite'), tiles: g.tiles, online: g.online, arms: [], spots: g.spots, ring };
 }
 
@@ -191,7 +191,7 @@ export function depotSuggestions(state, type = 'depot') {
   const covered = new Uint8Array(cols * map.rows);
   for (let r = 0; r < map.rows; r++) for (let c = 0; c < cols; c++) covered[r * cols + c] = net.covered(c, r) ? 1 : 0;
   const offline = state.buildings.filter((b) => b.type !== 'hq' && !net.online(b)).map(centerOf);
-  const rad = d.depot.radius + talentAdd(state, 'radius');
+  const rad = netRadius(state, { type: 'depot' });
   const R = Math.ceil(rad);
   const W = P.weight;
   const cand = [];

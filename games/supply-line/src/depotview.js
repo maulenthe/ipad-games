@@ -12,7 +12,8 @@ const DEC = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
  * d: {
  *   kind: 'hq' | 'outpost' | 'depot', level (1 = base stage), stages (stages this map offers, ≥ level),
  *   load (0..1, null while the depot is outside the network), loadLevel ('ok' | 'busy' | 'full'),
- *   now: { radius, throughput }, next: null | { level, cost, radius, throughput, tech (name of the missing research or null) },
+ *   now: { radius, throughput, arms?, reach? }, next: null | { level, cost, radius, throughput, arms?, reach? (Leitstelle: tiles every
+ *     depot reaches further), tech (name of the missing research or null) },
  *   gold, jam (seconds the depot stays jammed by a sapper, optional),
  *   store: null | { cap, on, goods: [[good, units]], slow: null | { good, gain, fix } } (depot store; now.store / next.store =
  *     cap per ammo good; slow: a good that will not be full when the wave comes, infomodel.js slowStore),
@@ -56,6 +57,7 @@ export function depotView(d) {
       ok: !n.tech && d.gold >= n.cost,
       rows: [
         ...(n.arms ? [{ key: 'damage', label: P.armsLabel, from: d.now.arms ?? 0, to: n.arms, unit: P.armsUnit }] : []), // Zeughaus first: its gain
+        ...(n.reach && n.reach !== (d.now.reach ?? 0) ? [{ key: 'reach', label: P.reachLabel, from: d.now.reach ?? 0, to: n.reach, unit: P.radiusUnit }] : []), // Leitstelle: every depot
         { key: 'range', label: P.radiusLabel, from: d.now.radius, to: n.radius, unit: P.radiusUnit },
         { key: 'rate', label: P.throughputLabel, from: d.now.throughput, to: n.throughput, unit: P.throughputUnit },
         ...(n.store ? [{ key: 'store', label: P.storeLabel, from: d.now.store, to: n.store, unit: P.storeUnit }] : []),
@@ -77,5 +79,6 @@ export function depotView(d) {
       good: CONFIG.goods[d.store.slow.good].name, gain: d.store.slow.gain, fix: d.store.slow.fix }) : g.length || !d.store.on ? '' : P.storeNone,
   } : null;
   const done = next || !d.now.store ? doneText : `${doneText} · ${P.storeLabel} ${d.now.store}`;
-  return { load, nodes, next, ways, pathName, doneText: next || !d.now.arms ? done : `${done} · ${P.armsLabel} +${d.now.arms} ${P.armsUnit}`, store };
+  const top = !d.now.arms ? done : `${done} · ${P.armsLabel} +${d.now.arms} ${P.armsUnit}`;
+  return { load, nodes, next, ways, pathName, doneText: next || !d.now.reach ? top : `${top} · ${P.reachLabel} +${d.now.reach} ${P.radiusUnit}`, store };
 }

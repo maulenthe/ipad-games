@@ -5,7 +5,7 @@
 // steerModel, showsCause } – the parts that live in main.js.
 import { CONFIG } from './config.js';
 import { t, low, LOCALE } from './i18n.js';
-import { def, netRadius, depotStats, getNetwork } from './sim/network.js';
+import { def, netRadius, radiusAdd, depotStats, getNetwork } from './sim/network.js';
 import { wayGain, storeFillText } from './netplan.js';
 import { storeTrialStart, storeTrialStep, storeTrialResult } from './sim/storetrial.js';
 import { depotBranching, nextDepotStage, techAllowed, hasTech, hqCap, capOf, recipeTime, ammoUse, factoryBranching } from './sim/tech.js';
@@ -13,7 +13,7 @@ import { waveCount, planHasNetFoes } from './sim/waves.js';
 import { depotView } from './depotview.js';
 import { kindOf } from './sim/buildings.js';
 import { depotLoadLevel, depotCap, depotGoods } from './sim/logistics.js';
-import { talentMul, talentAdd } from './sim/talents.js';
+import { talentMul } from './sim/talents.js';
 import { tiersOf, topTier, tier3NeedsTech, nextTier, checkTowerUpgrade, upgradeDelta, signalFactor, towerStats, armsMul, towerRange } from './sim/towers.js';
 import { level } from './sim/difficulty.js';
 import { lockPrice, learnBlock } from './sim/learn.js';
@@ -157,7 +157,7 @@ export function createInfoModel(host) {
     if (branching) stages = techAllowed(state, 'depot2') ? 1 + ways[b.branch ?? 0].tiers.length : 1;
     const next = nextDepotStage(b, state);
     const freeEndlessHq = state.endless && b.type === 'hq' && !b.outpost && next?.level === 3 && !techAllowed(state, next.tech);
-    const offered = next && (next.afterWave != null || freeEndlessHq || techAllowed(state, next.tech));
+    const offered = next && (next.afterWave != null || freeEndlessHq || !next.tech || techAllowed(state, next.tech));
     const endlessLocked = next?.afterWave != null && state.wave - waveCount(state) < next.afterWave;
     return depotView({
       kind: b.outpost ? 'outpost' : kindOf(b.type) === 'hq' ? 'hq' : 'depot', // SL-056: own tip for the Vorposten
@@ -166,7 +166,7 @@ export function createInfoModel(host) {
       load: online ? b.load : null,
       loadLevel: depotLoadLevel(b),
       jam: b.jam ?? 0, // SL-052 Sappeur
-      now: { radius: netRadius(state, b), throughput: depotStats(b).throughput * talentMul(state, 'throughput'), store: depotCap(b), arms: pct(depotStats(b).arms) },
+      now: { radius: netRadius(state, b), throughput: depotStats(b).throughput * talentMul(state, 'throughput'), store: depotCap(b), arms: pct(depotStats(b).arms), reach: depotStats(b).reach ?? 0 },
       // Depot store: what the depot keeps for the towers at it, in numbers
       store: depotCap(b) ? { cap: depotCap(b), on: !!b.storeOn, goods: [...new Set([...depotGoods(state, b), ...Object.keys(b.store).filter((g) => b.store[g] >= 1)])].map((g) => [g, b.store[g] ?? 0]), slow: b.storeOn ? slowStore(state, b) : null } : null,
       next: offered ? stageModel(next) : null,
@@ -177,9 +177,9 @@ export function createInfoModel(host) {
     });
     function stageModel(st) {
       return {
-        level: st.level, cost: st.cost, store: b.type === 'depot' ? st.store : 0, arms: pct(st.arms),
-        radius: st.radius + talentAdd(state, 'radius'), throughput: st.throughput * (st.starts ?? 1) * talentMul(state, 'throughput'),
-        tech: st.afterWave != null ? (endlessLocked ? t('Ab Endlos-Welle {n}', { n: st.afterWave }) : null) : freeEndlessHq || hasTech(state, st.tech) ? null : CONFIG.tech.nodes[st.tech].name,
+        level: st.level, cost: st.cost, store: b.type === 'depot' ? st.store : 0, arms: pct(st.arms), reach: st.reach ?? 0,
+        radius: st.radius + radiusAdd(state, b), throughput: st.throughput * (st.starts ?? 1) * talentMul(state, 'throughput'),
+        tech: st.afterWave != null ? (endlessLocked ? t('Ab Endlos-Welle {n}', { n: st.afterWave }) : null) : freeEndlessHq || !st.tech || hasTech(state, st.tech) ? null : CONFIG.tech.nodes[st.tech].name,
         effect: st.level === 4 && st.afterWave != null ? t('Notreserve: leere Türme erhalten bis zu {n} Munition aus dem HQ.', { n: CONFIG.endlessHQ.reserveUnits }) : st.level === 5 && st.afterWave != null ? t('Zweiter Ausgang: doppelte Abfahrten am HQ.') : null,
       };
     }

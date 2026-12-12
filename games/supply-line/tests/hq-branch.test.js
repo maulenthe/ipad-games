@@ -205,3 +205,60 @@ test('QA 09.12.: the kept tower spots of the Leitstelle survive save and load; a
   assert.ok(applyAction(z.s, { type: 'upgradeDepot', id: z.hq.id, branch: 1, spots: [] }).ok);
   assert.equal(z.s.landKept, undefined);
 });
+
+// CEO 12.12. („HQ mit Weiche bleibt“, QA 6/10: „für ein fertiges Netz ist das Zeughaus die einzige Wahl“): the
+// Leitstelle widens every depot and comes without research – early it carries a leaner network, late the Zeughaus pays.
+test('Leitstelle: every depot reaches further (not the HQ itself, not on the Zeughaus); tier I needs no research', async () => {
+  const { s, hq } = match();
+  s.tech.depot2 = false;
+  const put = applyAction(s, { type: 'build', building: 'depot', col: 15, row: 14 });
+  assert.ok(put.ok, put.reason);
+  const depot = s.buildings.find((b) => b.id === put.id);
+  const base = CONFIG.buildings.depot.depot.radius;
+  assert.equal(netRadius(s, depot), base);
+  assert.ok(applyAction(s, { type: 'upgradeDepot', id: hq.id, branch: 0 }).ok, 'tier I without „Depot II“');
+  assert.equal(netRadius(s, depot), base + LS.tiers[0].reach, 'the depot reaches further');
+  assert.equal(netRadius(s, hq), LS.tiers[0].radius, 'the HQ grows by its own tier only');
+  assert.equal(checkDepotUpgrade(s, hq).rule, 'tech', 'tier II still needs „Depot II“');
+  assert.ok(LS.tiers.every((st) => st.reach >= 1) && LS.tiers[2].reach > LS.tiers[1].reach, 'tier IV reaches further still');
+  const z = match();
+  z.s.tech.depot2 = false;
+  assert.ok(applyAction(z.s, { type: 'upgradeDepot', id: z.hq.id, branch: 1 }).ok, 'the Zeughaus too: the choice comes early');
+  const d2 = applyAction(z.s, { type: 'build', building: 'depot', col: 15, row: 14 });
+  assert.equal(netRadius(z.s, z.s.buildings.find((b) => b.id === d2.id)), base, 'no reach on the Zeughaus');
+  // the card shows the reach before → after; at the top it stands in the summary
+  const v = depotView({ kind: 'hq', level: 1, stages: 4, load: 0, loadLevel: 'ok', now: { radius: 4, throughput: 6, arms: 0, reach: 0 }, gold: 500,
+    next: { level: 2, cost: 80, radius: 5, throughput: 10, reach: 1, tech: null } });
+  const row = v.next.rows.find((r) => r.key === 'reach');
+  assert.deepEqual([row.from, row.to, row.label], [0, 1, CONFIG.panel.depot.reachLabel]);
+  assert.equal(v.next.price, '80 Gold', 'no lock on tier I');
+  const top = depotView({ kind: 'hq', level: 4, stages: 4, load: 0, loadLevel: 'ok', now: { radius: 7, throughput: 22, reach: 2 }, next: null, gold: 0 });
+  assert.match(top.doneText, /Jedes Depot \+2/);
+  assert.ok(EN.config.panel.depot.reachLabel);
+});
+
+test('bots: each way has its moment – Leitstelle early carries 4 depots and the star, Zeughaus carries a finished network', async () => {
+  const { LEIT_R } = await import('./bots-rost.js');
+  const { run } = await import('./helpers.js');
+  const { isOver } = await import('../src/sim/state.js');
+  const opts = { mapId: 'rostfluss', rules: 'campaign', spend: true };
+  const depots = (s) => s.buildings.filter((b) => b.type === 'depot').length;
+  const leit = playBot(LEIT_R, opts);
+  assert.equal(leit.phase, 'won');
+  assert.equal(depots(leit), 4);
+  assert.equal(leit.challenge.broken, false, 'the third star with the south-east mortars');
+  assert.ok(leit.lives >= 17, `Leitstelle early: ${leit.lives} ♥`);
+  // the same layout on the Zeughaus: the far-bank depot cannot link over the bridge
+  assert.throws(() => playBot(LEIT_R.map((o) => (o[0] === 'upgradeDepot' ? [...o.slice(0, 3), 1] : o)), opts), /23,14/);
+  // a finished network (bridge bot at W11), then only the HQ way, no more building: the Zeughaus holds
+  const base = playBot(BRIDGE_R, { ...opts, untilWave: 11 });
+  const lives = (way) => {
+    const s = structuredClone(base);
+    const h = s.buildings.find((b) => b.type === 'hq');
+    while (applyAction(s, { type: 'upgradeDepot', id: h.id, branch: way }).ok);
+    while (!isOver(s)) run(s, 5);
+    return s.lives;
+  };
+  const [l, z] = [lives(0), lives(1)];
+  assert.ok(z >= l + 8, `finished network: Zeughaus ${z} ♥, Leitstelle ${l} ♥`);
+});

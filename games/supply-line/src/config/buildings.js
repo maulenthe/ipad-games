@@ -11,18 +11,21 @@ export const BUILDINGS = {
     ],
     // Probe „HQ mit Weiche“ (Paket E Scheibe 2, SL 1.1 Punkt 4; only the maps in CONFIG.hqBranches): from stage II the
     // player picks one way for the HQ, three tiers each (the last one is a late sink for spare gold).
-    // Leitstelle = a wider, faster network (more land without depots). Zeughaus = the network stays at radius 4; every
+    // Leitstelle = a wider, faster network (more land without depots); `reach` = tiles every depot reaches further
+    // (CEO 12.12. „Leitstelle mit eigenem Moment“: before, the Leitstelle gave a finished network nothing). Tier I needs
+    // no research (QA 09.12.: the choice came at W11 of 15) – early the network still grows, so the Leitstelle pays;
+    // late the heavy towers stand, so the Zeughaus pays. Zeughaus = the network stays at radius 4; every
     // online tower except the types in `skip` deals `arms` more damage (share, after armour like the veteran rank).
     // Crossbows are skipped: the Zeughaus pays for a second chain, it must not carry a crossbow-only defence (Rostfluss
     // west bank, measured 09.12.).
     branches: [
-      { name: 'Leitstelle', icon: '⇄', desc: 'Weiter und schneller. Mehr Land ohne Depot.', tiers: [
-        { radius: 5, throughput: 10, cost: 80, tech: 'depot2' },
-        { radius: 6, throughput: 16, cost: 140, tech: 'depot2' },
-        { radius: 7, throughput: 22, cost: 320, tech: 'depot2' },
+      { name: 'Leitstelle', icon: '⇄', desc: 'Weiter und schneller. Jedes Depot reicht weiter.', tiers: [
+        { radius: 5, throughput: 10, reach: 1, cost: 80, tech: null },
+        { radius: 6, throughput: 16, reach: 1, cost: 140, tech: 'depot2' },
+        { radius: 7, throughput: 22, reach: 2, cost: 320, tech: 'depot2' },
       ] },
       { name: 'Zeughaus', icon: '✦', desc: 'Alle Türme außer der Armbrust treffen härter. Das Netz bleibt klein.', skip: ['crossbow'], tiers: [
-        { radius: 4, throughput: 8, arms: 0.15, cost: 80, tech: 'depot2' },
+        { radius: 4, throughput: 8, arms: 0.15, cost: 80, tech: null },
         { radius: 4, throughput: 10, arms: 0.3, cost: 140, tech: 'depot2' },
         { radius: 4, throughput: 12, arms: 0.45, cost: 320, tech: 'depot2' },
       ] },

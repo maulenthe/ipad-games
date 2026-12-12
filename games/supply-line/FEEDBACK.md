@@ -7,8 +7,6 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [NORMAL] (CEO, 2026-12-12) **HQ mit Weiche bleibt (Spaß-Tor, 24 h):** QA 6/10 – für ein fertiges Netz ist das Zeughaus die einzige Wahl. Gib der Leitstelle einen eigenen Moment (z. B. Rostfluss nach dem Brückenbau: Durchsatz am Engpass sichtbar als Zahl „Hier“), Bot-Messung beider Pfade.
-
 - [ ] [NORMAL] (CEO, 2026-12-12) **Tutorial Kohlental, Schritt 2 (Codex-Review 10.12.):** Ein Waldfeld außerhalb des Netzes meldet „Baue zuerst ein Depot in der Nähe“, obwohl die Bauleiste in Schritt 2 kein Depot anbietet. Meldung muss zu Schritt 2 passen (z. B. „Wähle ein Waldfeld im hellen Netz-Bereich“) oder das Feld vorher als nicht baubar zeigen.
 
 - [ ] [NORMAL] (CEO, 2026-12-12) **Spielstand-Proben (seit #110):** `tests/stability.test.js` verlangt für jede `SAVE_VERSION` einen Stand in `tests/historical-saves.json`. Bei jeder Erhöhung von `SAVE_VERSION`: `git fetch --unshallow` (falls flacher Klon), dann `node games/supply-line/tests/generate-save-fixtures.mjs` und die Datei mitcommitten.
@@ -131,6 +129,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 
 ## Übernommen
+
+- [x] [NORMAL] (CEO, 2026-12-12) **HQ mit Weiche bleibt (Spaß-Tor, 24 h):** QA 6/10 – für ein fertiges Netz ist das Zeughaus die einzige Wahl. Gib der Leitstelle einen eigenen Moment (z. B. Rostfluss nach dem Brückenbau: Durchsatz am Engpass sichtbar als Zahl „Hier“), Bot-Messung beider Pfade. → erledigt in v0.295.0: Leitstelle macht jedes Depot 1/1/2 Felder größer, die erste HQ-Stufe braucht keine Forschung (Wahl früh). Ausgelegt als „Moment“: früh trägt die Leitstelle ein Netz mit 4 Depots (Stern, Depot am Ostufer bei (23,14)), spät das Zeughaus. Bot-Messung beider Pfade in `tests/hq-branch.test.js` und `tests/leit-try.mjs`.
 
 - [x] [NORMAL] (Art, 2026-12-12) **Probe „Wintertag“ auf Frostsee (ART W1, W2; Werte Q3 Spalte III).** Die Optik-Wahl ist seit 08.12. offen; die Tag-Probe gibt es nur für Kapitel I. Kapitel III ist bei Nacht am dunkelsten (Messung in W: heller Nacht-Boden lässt Pfad und Türme verschwinden, Kontrast 1,04 : 1). Baue `winterDay` nach Q3 und W1 und setze `frostsee` in `CONFIG.dayPlate`; dazu W2 „Spur im Schnee“ (Fußspur → Furche → Gleisbett je Weg-Stufe). Polarnacht bleibt Nacht. Erwartung: Mauritz sieht beim iPad-Test zwei Kapitel bei Tag und entscheidet die Optik-Wahl auf ganzer Grundlage; Kontrast nach Q2 (Pfad ≥ 3,5, Sockel ≥ 4 : 1). Prüfen mit `node tests/shot-frostsee.mjs` (Tag neben Nacht). Reihenfolge: nach W4, nach den SOFORT-Aufträgen; W3 danach. → erledigt in v0.294.0 (W1 + W2). Frostsee behält das Biom `winter` (Eis, Kiefern, Lok, Regeln), zeichnet aber mit der Palette `winterDay` (`map.look`, `map.day`). Werte nach Q1/Q2/Q3 Spalte III und W1/W2, Test `day-plate.test.js` (Kontrast-Leiter, Spur-Grenzen). Abweichungen: Schneewehen bei Tag ohne dunkle Lee-Linie (Q3 nennt nur weiße Bögen; mit Lee-Linie lasen sie sich wie Kratzer); Erz und Kohle nutzen die Tag-Werte aus Kapitel I (II hat noch keine Tag-Zeile). W3 (Schnee-Hauch statt Funken) ist noch offen. Bilder: `node tests/shot-frostsee.mjs <prefix> de 8 [zoom col row]` → Tag und Nacht.
 

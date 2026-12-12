@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.294.1',
+  version: '0.295.0',
 };
 
 export const CONFIG = {
@@ -652,6 +652,7 @@ export const CONFIG = {
       storeOn: 'Lager an', storeOff: 'Lager aus', storeOffTip: 'Das Lager nimmt nichts mehr an. Der Rest geht an die Türme.',
       storeTip: 'Füllt sich in ruhiger Zeit. Versorgt die Türme an diesem Depot zuerst.',
       armsLabel: 'Schwere Türme', armsUnit: '% Schaden', // Probe „HQ mit Weiche“: the Zeughaus bonus
+      reachLabel: 'Jedes Depot', // Leitstelle (CEO 12.12.): tiles every depot reaches further
     },
     // Clean-Pass 2026-12-03 (Art): factory panel – recipe as one picture row, amounts and time behind „Details“.
     // Probe „Werk mit Weiche“: pathName heads the upgrade card; full = measured output share from which the factory

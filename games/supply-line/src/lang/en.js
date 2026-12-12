@@ -108,6 +108,7 @@ export const EN = {
         storeOn: 'Store on', storeOff: 'Store off', storeOffTip: 'The store takes nothing more. The rest goes to the towers.',
         storeTip: 'Fills in quiet time. Feeds the towers at this depot first.',
         armsLabel: 'Heavy towers', armsUnit: '% damage',
+        reachLabel: 'Every depot',
       },
       factory: { details: { closed: 'Details: recipe and cycle ▾', open: 'Close details ▴' }, recipeLabel: 'Recipe',
         pathName: 'Works', measuring: 'Measuring …', outFull: 'Here: hardly more – the output is full' },
@@ -118,7 +119,7 @@ export const EN = {
     ],
     buildings: {
       hq: { name: 'Headquarters', outpost: { name: 'Outpost', plate: 'O' }, branches: [
-        { name: 'Control post', desc: 'Wider and faster. More land without a depot.' },
+        { name: 'Control post', desc: 'Wider and faster. Every depot reaches further.' },
         { name: 'Armoury', desc: 'All towers but the crossbow hit harder. The network stays small.' },
       ] },
       depot: { name: 'Depot', short: 'Depot', hint: 'Extends the network by 3 tiles', branches: [
