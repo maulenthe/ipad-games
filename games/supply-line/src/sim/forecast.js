@@ -49,7 +49,7 @@ function usedNow(s) {
  * what the towers fire when they never stand empty. Production does not change this copy (the RNG drives only
  * the enemies), so build hint, upgrade card and wave preview show one demand from one source.
  */
-function topUp(s) {
+export function topUp(s) {
   const net = getNetwork(s);
   for (const b of s.buildings) {
     const g = def(b.type).tower?.ammo;

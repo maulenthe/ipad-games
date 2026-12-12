@@ -862,7 +862,7 @@ function anyResearchable() {
 }
 
 // Code-Umbau (Scheibe 6): the forecast run lives in forecastrun.js; the names stay the same here.
-const { fc, gp, duel, updateForecast, nextForecast, forecastNeeds, forecastLoss, ammoLoss, toolBalance, wantedStep, checkedNow, goldPreview, duelFix, duelAdvice, slowStep } = createForecastRun({
+const { fc, gp, duel, updateForecast, nextForecast, forecastNeeds, forecastLoss, ammoLoss, toolBalance, wantedStep, checkedNow, goldPreview, finalePreview, duelFix, duelAdvice, slowStep } = createForecastRun({
   state: () => state,
   titleOpen: () => ui.isTitleOpen(),
   advise: () => advise(),
@@ -1709,7 +1709,7 @@ function updateUI() {
     }
     const piers = getMap(state.mapId).piers;
     noteFire();
-    ui.setPreview(t('Welle {n}', { n: state.wave + 1 }), freshMarked(wavePreview(state.wave + 1, piers ? piers.length : 1, state)), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), advise() ? coverView() : plainCover(coverView()), countChange(state.wave + 1, state), withJump(supplyPreview(state)), steerPreview(state));
+    ui.setPreview(t('Welle {n}', { n: state.wave + 1 }), freshMarked(wavePreview(state.wave + 1, piers ? piers.length : 1, state)), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), advise() ? coverView() : plainCover(coverView()), countChange(state.wave + 1, state), withJump(supplyPreview(state)), steerPreview(state), finalePreview());
   } else if (state.phase === 'wave') {
     // Spielgefühl (v0.46.0): the bar fills as the wave melts; a tap shows the enemy closest to the gate.
     const p = waveProgress(state);

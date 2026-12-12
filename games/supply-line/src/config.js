@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.304.1',
+  version: '0.305.0',
 };
 
 export const CONFIG = {
@@ -738,6 +738,10 @@ export const CONFIG = {
   // gap: px between the hint and the top of the build bar's tab row (CEO 07.12.: it covered the tabs).
   panHint: { seconds: 8, delay: 1.5, gap: 16 },
   goldPlan: { maxUps: 30, modes: ['focus', 'spread'], minSaved: 0.5, idleShare: 0.5 },
+  // SL-Lead 12.12. (QA-Spaß Nordlager): Ausblick aufs Finale (sim/finale.js) – probe on `maps`. From `ahead` waves before
+  // the last one the preview plays every wave up to the end on copies: without more builds, with full ammo, and with
+  // today's gold on each of `paths`. maxTicks caps one march (40 min of match time); goldStep: gold bucket of the key.
+  finale: { maps: ['nordlager'], ahead: 5, paths: [0, 1], maxTicks: 48000, goldStep: 50 },
   // Ernte 07.12. (CEO: „Die Vorschau nimmt die Entscheidung ab“): a build in the build phase that changes the forecast
   // of the same wave pops „+5 ♥“ at the building (forecastjump.js). seconds: life of the pop, popIn: grow time,
   // lift/rise: tiles above the building centre at the start / risen by the end, fontPx/subPx/outlinePx: screen px,

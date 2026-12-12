@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.305.0 – 2026-12-12 · Nordlager: Die Vorschau rechnet das Finale vor (Probe)
+- **Ab Welle 20 zeigt die Wellen-Vorschau eine Zeile „Finale (Welle 25)“.** Das Spiel spielt dafür alle Wellen bis zum Ende im Voraus – so, als ob du nichts mehr baust und jede Pause abwartest. Die Vorschau der nächsten Welle sagt dir, ob du *diese* Welle hältst; die neue Zeile sagt dir, ob deine Linie auch das Finale hält, wenn die Lager über mehrere Wellen leer laufen.
+- **Der Grund steht darunter:** „Armbrust leer – Bolzenwerkstatt bekommt zu wenig Holz · mit voller Munition: hält ohne Verlust“ heißt: Nicht die Türme sind zu schwach, der Nachschub geht aus. Sonst steht dort „Türme zu schwach“.
+- **Was dein Gold heute kann:** Das Spiel probiert dein Gold als Ausbauten auf jedem der beiden Pfade aus und nennt den besseren, z. B. „Mit deinem Gold möglich: hält ohne Verlust · Ausbau: Sprengkraft ×2, Zünder ×2, Präzision“. Auf „Leicht“ führt ein Tipp zum ersten Turm des Plans. So siehst du, wofür das Gold auf dem Konto gut ist – und dass „Kadenz“ im Finale nur mehr Bolzen frisst.
+- Verliert das Finale, öffnet sich die Vorschau einmal je Welle von selbst, auch wenn die nächste Welle „✓ hält“.
+- Nur auf dem Nordlager (Probe). Auf allen anderen Karten ändert sich nichts.
+
 ## v0.304.1 – 2026-12-12 · Aufräumen im Code (keine sichtbare Änderung)
 - Schatten, HQ-Schild und die Ringe des gewählten Gebäudes zeichnet jetzt eine eigene Datei. Im Spiel ändert sich nichts.
 

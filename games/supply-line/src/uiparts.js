@@ -427,6 +427,19 @@ export function keepBar(supply) {
   return supply.keep == null ? [] : [el('i', { class: 'keep', style: `--p:${supply.keep}` })];
 }
 
+/**
+ * SL-Lead 12.12. (QA-Spaß Nordlager): the chip „Finale (Welle 25): …“ (wavebar.js finaleView). With a tower of the gold
+ * plan (id) it is a button: a tap shows that tower (onAlertTap, like the gold plan chip).
+ */
+export function finaleChip(f, handlers) {
+  const parts = [el('b', {}, f.text), ...(f.id != null ? [el('span', { class: 'sgo' }, t('Turm ›'))] : []), el('small', {}, f.sub),
+    ...(f.cause ? [el('small', { class: 'need' }, f.cause)] : []), ...(f.plan ? [el('small', { class: 'act gold' }, f.plan)] : [])];
+  const cls = `chip supply finale ${f.level}`;
+  return f.id != null
+    ? el('button', { class: `${cls} go`, 'aria-label': f.text, onclick: () => handlers.onAlertTap?.(f.id) }, ...parts)
+    : el('span', { class: cls }, ...parts);
+}
+
 /** UX-Pass U4: size of the wave – „36 Läufer“ for one type, else „73 Gegner“ (head and folded line). */
 export function previewCount(items) {
   const n = items.reduce((a, it) => a + it.count, 0);

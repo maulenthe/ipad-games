@@ -251,6 +251,38 @@ export function emptyLine(e) {
   return t('{tower} leer – Nachschub kommt nicht an', { tower });
 }
 
+/**
+ * SL-Lead 12.12. (QA-Spaß Nordlager): the chip „Ausblick aufs Finale“ from finaleRun-shaped data { wave, base, full,
+ * plan } (sim/finale.js). { level, text, sub, cause, plan, id } – id: first tower of the gold plan (only with advice,
+ * Ernte 07.12.: on Normal and Eisern the gold names what it can do, not where). null without a base result.
+ */
+export function finaleView(r, advice = true) {
+  const b = r?.base;
+  if (!b) return null;
+  const end = (x) => (x.won ? (x.lives > 0 ? t('hält · −{n} ♥', { n: x.lives }) : t('hält ohne Verlust'))
+    : x.wave >= r.wave ? t('Niederlage') : t('Niederlage schon in Welle {n}', { n: x.wave }));
+  const out = { level: b.won ? (b.lives > 0 ? 'fair' : 'ok') : 'low', text: t('Finale (Welle {n}): {end}', { n: r.wave, end: end(b) }),
+    sub: t('wenn du nichts mehr baust'), cause: null, plan: null, id: null };
+  if (b.won && b.lives === 0) return out;
+  // Ammo is the cause when full ammo turns the march (won, or fewer ♥ lost); else the towers are too weak.
+  const ammo = r.full && (r.full.won ? !b.won || r.full.lives < b.lives : r.full.wave > b.wave);
+  out.cause = ammo ? `${emptyLine(b.empty) ?? t('Türme ohne Munition')} · ${t('mit voller Munition: {end}', { end: end(r.full) })}` : t('Türme zu schwach');
+  const p = r.plan;
+  if (!p?.plan?.ups?.length || !p.res) return out;
+  // The upgrades by tower type, most first, with the path's name at that type: „Sprengkraft ×2, Zünder ×2, Präzision“.
+  const count = {};
+  for (const u of p.plan.ups) { const ty = p.plan.s.buildings.find((x) => x.id === u.id)?.type; if (ty) count[ty] = (count[ty] ?? 0) + 1; }
+  const paths = Object.keys(count).sort((a, c) => count[c] - count[a])
+    .map((ty) => `${CONFIG.buildings[ty]?.paths?.[p.path]?.name ?? ty}${count[ty] > 1 ? ` ×${count[ty]}` : ''}`).join(', ');
+  if (!advice) {
+    out.plan = t('Mit deinem Gold möglich: {end} · Ausbau: {paths}', { end: end(p.res), paths });
+    return out;
+  }
+  out.plan = t('Dein Gold jetzt: {paths} ({gold} Gold) · dann {end}', { paths, gold: int(p.plan.cost), end: end(p.res) });
+  out.id = p.plan.ups[0].id;
+  return out;
+}
+
 /** CEO 2026-12-02: no single build makes the forecast better (sim/trial.js). */
 export const NO_STEP = t('Munition reicht · ein Bau allein rettet laut Prognose kein ♥');
 

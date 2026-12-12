@@ -632,6 +632,7 @@ textarea {
 .chip.cover small.act { font-weight: 700; }
 /* QA 2026-12-02: idle gold before the wave – same orange as the idle gold in the HUD, with a gold dot. */
 .chip.cover small.act.gold { color: var(--idle); font-weight: 600; }
+.chip.supply.finale small.act.gold::before,
 .chip.cover small.act.gold::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: var(--space-1); border-radius: var(--radius-round); background: var(--gold); vertical-align: 0; }
 .preview .chip.supply, .preview.split .chip.supply { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); margin-top: var(--space-1); padding-top: var(--space-1); border-top: 1px solid var(--line); }
 .chip.supply small { flex-basis: 100%; color: var(--muted); font-size: var(--fs-label); line-height: 1.3; } /* QA 2026-12-02: demand and advice ≥ 13 px */

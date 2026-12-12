@@ -21,7 +21,7 @@ import { createMenuWindows } from './menuwindow.js';
 import { createCoach } from './coachview.js';
 import { createMapSigns } from './mapsigns.js';
 import { reportParts, homeChip } from './reportview.js';
-import { iconCanvas, jumpBadge, keepBar, needBarEl, renderBalance, hintSlim, goodIcon, enemyIcon, artIcon, stageIcon, rectsMeet, waveTapAction, alertLift, fmt, COVER_ADVICE, shiftSign, PREVIEW_MORE, previewCount, previewCoverShown, moreWarn, nextTempo, speedButtonsModel } from './uiparts.js';
+import { iconCanvas, jumpBadge, keepBar, needBarEl, renderBalance, hintSlim, goodIcon, enemyIcon, artIcon, stageIcon, rectsMeet, waveTapAction, alertLift, fmt, COVER_ADVICE, shiftSign, PREVIEW_MORE, previewCount, previewCoverShown, moreWarn, nextTempo, speedButtonsModel, finaleChip } from './uiparts.js';
 export * from './uiparts.js';
 
 export function createUI(root, handlers) {
@@ -517,6 +517,7 @@ export function createUI(root, handlers) {
   let previewOpen = false;
   let openFor = null; // label of the wave the open state belongs to
   let autoFor = null; // label of the wave whose ✗ opened the preview by itself
+  let finaleFor = null; // SL-Lead 12.12.: label of the wave whose lost finale opened the preview
   let steerFor = null; // QA-Spaß 06.12.: label of the wave whose ★ question opened the preview
   // QA 2026-12-01: only one panel on the right. While a building panel is open, the preview is one line
   // above the wave button; a tap closes the panel and shows the whole preview again.
@@ -1469,10 +1470,10 @@ export function createUI(root, handlers) {
     /** cover: { seconds, low, route } from coverageHint (QA 2026-12-01: "In Reichweite 12 s je Gegner") or null. */
     /** more: { count, diff, ratio } from countChange (QA 2026-12-01: „Gegner 34 (+6)“, more enemies need more ammo) or null. */
     /** supply: { ok, text } from supplyCheck/supplyLine (QA 2026-12-01: the preview warns about the supply, too) or null. */
-    setPreview(label, items, piers = null, ratio = null, cover = null, more = null, supply = null, steer = null) {
-      previewArgs = [label, items, piers, ratio, cover, more, supply, steer];
+    setPreview(label, items, piers = null, ratio = null, cover = null, more = null, supply = null, steer = null, finale = null) {
+      previewArgs = [label, items, piers, ratio, cover, more, supply, steer, finale];
       const sec = coverSeconds(cover);
-      const key = JSON.stringify([label, items, piers, ratio, sec, cover?.low, cover?.level, cover?.advice, cover?.route, cover?.gold, cover?.ammoFix, cover && String(cover.checked), more, supply, steer, previewMore]);
+      const key = JSON.stringify([label, items, piers, ratio, sec, cover?.low, cover?.level, cover?.advice, cover?.route, cover?.gold, cover?.ammoFix, cover && String(cover.checked), more, supply, steer, finale, previewMore]);
       if (key === lastPreview) return;
       lastPreview = key;
       const step = coverStep(cover, supply); // SL-041
@@ -1482,6 +1483,8 @@ export function createUI(root, handlers) {
       if (verdict?.level === 'low' && autoFor !== label) { autoFor = label; previewOpen = true; }
       // QA-Spaß 06.12. (Frostsee): the ★ question opens the preview once per wave – no search for the works.
       if (steer && steerFor !== label) { steerFor = label; previewOpen = true; }
+      // SL-Lead 12.12. (QA-Spaß Nordlager: „Die Vorschau sagt ✓ hält – ich glaube ihr“): a lost finale opens it once, too.
+      if (finale?.level === 'low' && finaleFor !== label) { finaleFor = label; previewOpen = true; }
       miniData = items?.length ? { label, count: previewCount(items), boss: items.some((it) => CONFIG.enemies[it.type]?.boss), verdict } : null;
       syncMini();
       if (!items || !items.length) { preview.classList.add('hidden'); return; }
@@ -1551,6 +1554,8 @@ export function createUI(root, handlers) {
           el('b', {}, supply.gold.text), el('span', { class: 'sgo' }, t('Turm ›')), el('small', { class: 'act' }, supply.gold.note))
           // Ernte 07.12.: on Normal and Eisern no tower to tap – the gold's potential and the player's choice.
           : el('span', { class: 'chip supply ok goldplan' }, el('b', {}, supply.gold.text), el('small', { class: 'act' }, supply.gold.note))] : []),
+        // SL-Lead 12.12. (QA-Spaß Nordlager): Ausblick aufs Finale – the march to the last wave; a tap shows the plan's tower.
+        ...(finale ? [finaleChip(finale, handlers)] : []),
         ...(coverAct ? [coverChip] : []),
         ...(extra.length ? [el('button', { class: 'btn pmore', 'aria-expanded': String(previewMore),
           onclick: () => { previewMore = !previewMore; lastPreview = ''; this.setPreview(...previewArgs); } },

@@ -1,0 +1,81 @@
+// SL-Lead 12.12. (QA-Spaß Nordlager 5/10): Ausblick aufs Finale – the preview plays every wave up to the last one.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { CONFIG } from '../src/config.js';
+import { createState } from '../src/sim/state.js';
+import { finaleWave, finaleRun, marchBetter } from '../src/sim/finale.js';
+import { goldPlanState } from '../src/sim/trial.js';
+import { waveCount } from '../src/sim/waves.js';
+import { finaleView } from '../src/wavebar.js';
+import { playBot } from './helpers.js';
+import { EAST_N } from './bots-nord.js';
+
+// The research line of the Nordlager lesson: Meisterstufe researched, never bought (tierCap 2), state after wave 22.
+function nordAt(wave) {
+  let snap = null;
+  playBot(EAST_N, { mapId: 'nordlager', rules: 'campaign', spend: true, retire: true, tierCap: 2, seed: 1, untilWave: wave,
+    onWave: (s) => { if (s.wave === wave) snap = JSON.parse(JSON.stringify(s)); } });
+  return snap;
+}
+
+test('Finale: the outlook shows only on probe maps, from `ahead` waves before the end until the last wave is next', () => {
+  const s = nordAt(CONFIG.finale.ahead); // any build-phase state of Nordlager
+  const last = waveCount(s);
+  for (const [wave, want] of [[last - CONFIG.finale.ahead - 1, null], [last - CONFIG.finale.ahead, last], [last - 2, last], [last - 1, null]]) {
+    assert.equal(finaleWave({ ...s, wave }), want, `wave ${wave}`);
+  }
+  assert.equal(finaleWave({ ...s, wave: last - 3, phase: 'wave' }), null, 'not during a wave');
+  const k = createState(1, 'kohlental', 'normal', 'campaign');
+  assert.equal(finaleWave({ ...k, wave: waveCount(k) - 3, phase: 'build' }), null, 'Kohlental is no probe map');
+});
+
+test('Finale Nordlager W22: without more builds the bolts run out in wave 25; today\'s gold as Sprengkraft and Zünder holds', () => {
+  const s = nordAt(22);
+  assert.ok(s.tech.masterwork, 'Meisterstufe researched');
+  const r = finaleRun(s);
+  assert.equal(r.wave, 25);
+  assert.equal(r.base.won, false, 'build nothing more: the finale is lost');
+  assert.equal(r.base.wave, 25);
+  assert.equal(r.base.empty?.type, 'crossbow', 'the crossbows stand empty');
+  assert.equal(r.full.won, true, 'full ammo holds: ammo is the cause');
+  // The plan that holds is path 0 (heavy mortars and flak take the load off the bolts); Kadenz burns more bolts.
+  assert.equal(r.plan?.path, 0);
+  assert.equal(r.plan.res.won, true);
+  const v = finaleView(r, true);
+  assert.equal(v.level, 'low');
+  assert.match(v.text, /^Finale \(Welle 25\): Niederlage$/);
+  assert.match(v.cause, /Armbrust leer/);
+  assert.match(v.cause, /mit voller Munition: hält/);
+  assert.match(v.plan, /^Dein Gold jetzt: Sprengkraft ×2, Zünder ×2, Präzision \(/);
+  assert.ok(v.id != null, 'with advice: a tap shows the first tower of the plan');
+  const plain = finaleView(r, false);
+  assert.equal(plain.id, null, 'Normal/Eisern: no tower to tap');
+  assert.match(plain.plan, /Mit deinem Gold möglich: hält ohne Verlust · Ausbau: Sprengkraft ×2/);
+});
+
+test('Finale view: a finale that holds without loss is one green line', () => {
+  const v = finaleView({ wave: 25, base: { won: true, wave: 25, lives: 0, empty: null }, full: null, plan: null });
+  assert.equal(v.level, 'ok');
+  assert.equal(v.cause, null);
+  assert.equal(v.plan, null);
+  assert.match(v.text, /hält ohne Verlust/);
+});
+
+test('Finale: march order – won beats lost, a later defeat beats an earlier one, then fewer ♥', () => {
+  const lost = (wave) => ({ won: false, wave, lives: 20 });
+  const won = (lives) => ({ won: true, wave: 25, lives });
+  assert.ok(marchBetter(lost(25), won(9)));
+  assert.ok(marchBetter(lost(23), lost(25)));
+  assert.ok(marchBetter(won(5), won(2)));
+  assert.ok(!marchBetter(won(2), won(5)));
+  assert.ok(!marchBetter(won(2), null));
+});
+
+test('Gold plan on one path: every upgrade takes that path', () => {
+  const s = nordAt(22);
+  for (const path of [0, 1]) {
+    const p = goldPlanState(s, 'focus', path);
+    assert.ok(p?.ups.length > 0, `path ${path}`);
+    assert.ok(p.ups.every((u) => u.path === path), `path ${path}`);
+  }
+});
