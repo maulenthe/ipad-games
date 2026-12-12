@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.304.1 – 2026-12-12 · Aufräumen im Code (keine sichtbare Änderung)
+- Schatten, HQ-Schild und die Ringe des gewählten Gebäudes zeichnet jetzt eine eigene Datei. Im Spiel ändert sich nichts.
+
 ## v0.304.0 – 2026-12-12 · Salzküste: Du siehst, was die Säure für alle Türme tut
 - **Die Regel steht jetzt dort, wo du dich entscheidest:** Auf der Forschungskarte „Kette E: Säure“ und im Bau-Hinweis des Säurewerfers steht: „Geätzte Gegner nehmen +40 % Schaden von allen Türmen – stelle die Säure vor deine Linie.“
 - **Im Fenster des Säurewerfers steht die Zeile „Zersetzt“ jetzt oben** unter der Munition, nicht mehr unter „Details“. Sie zählt, wie viel Schaden deine Türme durch die Säure schon mehr gemacht haben.
