@@ -75,16 +75,16 @@ function drawBiomeFeature(g, map, T, unused, biome) {
       const cx = (col + 0.5) * T;
       const cy = (r + 0.5) * T;
       const rot = (tileHash(col, r, 42) - 0.5) * 0.8;
-      // ART B3.1 snow drift: a long flat arc (1.5–3 tiles), open to east-south-east (wind from west-north-west),
+      // ART B3.1/W4 snow drift: a long flat arc (f.len tiles), open to east-south-east (wind from west-north-west),
       // with a 1 px lee shadow 2 px further into the lee.
-      const len = (1.5 + tileHash(col, r, 43) * 1.5) * T;
+      const len = (f.len[0] + tileHash(col, r, 43) * f.len[1]) * T;
       const R = T * 2.6;
       const span = len / (2 * R);
       const wind = 0.38 + rot * 0.2; // direction of the lee (≈ ESE)
       const ox = cx + Math.cos(wind) * R * 0.85;
       const oy = cy + Math.sin(wind) * R * 0.85;
       g.strokeStyle = f.color;
-      g.lineWidth = 2;
+      g.lineWidth = f.width;
       g.beginPath(); g.arc(ox, oy, R, wind + Math.PI - span, wind + Math.PI + span); g.stroke();
       g.strokeStyle = f.lee;
       g.lineWidth = 1;

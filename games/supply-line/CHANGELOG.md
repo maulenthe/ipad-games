@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.293.19 – 2026-12-12 · Kapitel III bei Nacht: kühl statt schwarz
+- **Die Winternacht ist blau, nicht schwarz.** Außerhalb deines Netzes liegt jetzt ein kühles Blau über dem Schnee statt fast Schwarz. Man sieht den Schnee, die Wälder und die Wege auch am Rand der Karte.
+- **Schneewehen im Mondlicht:** kurze, helle Bögen auf dem Schnee. **Die Kiefern tragen hellere Schneekappen.**
+- Dein Netz erkennst du weiter an der warmen Farbe des Lampenlichts.
+
 ## v0.293.18 – 2026-12-12 · Aufgeräumt: Alarm am Tor in eigener Datei
 - **Im Spiel ändert sich nichts.** Der Alarm-Pfeil („Gegner am Tor“, „Front bricht“, „−2 ♥“) rechnet jetzt in derselben Datei wie die Rand-Schilder. Die Hauptdatei des Spiels ist damit 2.229 Zeilen lang (vorher 2.299).
 

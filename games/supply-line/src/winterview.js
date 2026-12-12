@@ -76,7 +76,7 @@ export function drawPines(g, col, r, T) {
     g.beginPath(); g.moveTo(x, top); g.lineTo(x + s * 0.5, foot); g.lineTo(x - s * 0.5, foot); g.closePath(); g.fill();
     // snow cap: the top third of the triangle
     g.globalAlpha = P.cap;
-    g.fillStyle = W.snow;
+    g.fillStyle = P.capColor;
     const k = 1 / 3;
     const cy = top + (foot - top) * k;
     g.beginPath(); g.moveTo(x, top); g.lineTo(x + s * 0.5 * k, cy); g.lineTo(x - s * 0.5 * k, cy); g.closePath(); g.fill();

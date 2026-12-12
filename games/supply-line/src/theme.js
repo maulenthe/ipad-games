@@ -63,10 +63,12 @@ const BIOMES = {
   winter: {
     ground: '#262d36', patch: ['#303845', '#2a313b'], patchAlpha: 0, path: '#403b38', pathEdge: 'rgba(138,150,163,0.35)',
     terrain: { forest: ['#2a3436', '#2c3a3a'], water: ['#2f3c48', 'rgba(138,150,163,0.4)'] },
-    feature: { kind: 'drifts', color: 'rgba(70,80,94,0.6)', lee: 'rgba(30,36,44,0.5)', share: 0.06 },
+    // ART W4 (Art 12.12.): drifts as moon edges – arcs 1.0–1.5 tiles (len: [min, spread]), light top edge 1.5 px.
+    feature: { kind: 'drifts', color: 'rgba(201,211,220,0.18)', lee: 'rgba(30,36,44,0.5)', share: 0.06, len: [1, 0.5], width: 1.5 },
     // blend 'color' (B3.3 asks soft-light @ 0.20; measured that leaves the snow grey, R − B −7): hue of the lamp,
     // brightness of the snow – warm R − B ≥ +6 with a lift of ≈ 1 L*, one even tint inside the network.
-    light: { glow: '#ffc87a', glowA: 0.3, blend: 'color', dusk: '#06080c', duskA: 0.45,
+    // ART W4: dusk cool blue, not black (#06080c @ 0.45 left two thirds of Polarnacht at #181c23).
+    light: { glow: '#ffc87a', glowA: 0.3, blend: 'color', dusk: '#0b1424', duskA: 0.30,
       pool: { color: '#ffc87a', alpha: 0.06, depot: 0.8, hq: 1.2 } },
     factory: { light: '#ffc87a', glowMul: 1.25, smoke: '#dfe6ee', lifeMul: 1.3 },
     snowEdge: { color: 'rgba(223,230,238,0.45)', width: 2 },
@@ -102,7 +104,7 @@ const WINTER_ART = {
   snow: '#dfe6ee',
   band: { color: '#8a96a3', alpha: 0.35, path: 0.1, wobble: 0.03 },
   tracks: { color: '#2f2b29', alpha: 0.6, width: 1.5, off: 0.18 },
-  pine: { size: 0.34, color: '#2c3a3a', cap: 0.55, shadow: 'rgba(0,0,0,0.35)' },
+  pine: { size: 0.34, color: '#2c3a3a', cap: 0.6, capColor: '#c9d3dc', shadow: 'rgba(0,0,0,0.35)' }, // cap: ART W4
   oreRim: 0.3,
   ice: { crack: 'rgba(138,150,163,0.4)', crackLight: 'rgba(223,230,238,0.15)', snow: 'rgba(58,68,82,0.5)', snowShare: 0.1,
     gloss: 'rgba(223,230,238,0.06)', glossW: 0.3,
