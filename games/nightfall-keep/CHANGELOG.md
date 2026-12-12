@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.95.0 · 2026-12-12 · Der Morgen danach
+
+- **Das Dorf flickt, was die Nacht getroffen hat:** Hat ein Turm, eine Mauer oder ein Haus in der Nacht Schaden genommen, geht am Morgen ein Dorfbewohner mit dem Hammer hin und klopft ihn wieder heil. Über dem Gebäude hängt noch etwas Rauch. Er wird dünner, solange gearbeitet wird, und ist weg, wenn die Arbeit fertig ist. Danach geht der Bewohner zu seiner normalen Arbeit.
+- **Der Morgen beginnt, wenn du die Morgenbilanz schließt:** Erst dann kommen die Leute aus ihren Häusern, einer nach dem anderen. So siehst du, wer wohin geht. Niemand steht mehr plötzlich mitten auf dem Weg.
+- **Treffpunkt am Brunnen:** Gibt es im Dorf noch keine Arbeit (Hof, Holzfäller, Mine, Steinmetz), gehen die Leute zum Brunnen oder zum Markt und holen Wasser, statt zur Burg zu laufen.
+
 ## v0.94.0 · 2026-12-12 · Was das Dorf heimträgt
 
 - **Paare sieht man jetzt im Dorf:** Steht ein Haus neben einem Hof, bringt es am Morgen 3 Gold mehr. Kommt jetzt ein Bauer von diesem Hof mit seiner Garbe nach Hause, steigt an der Haustür kurz „+3 🪙“ auf. Arbeitet jemand in einer Mine neben seinem Haus, steigt „+5 🪙“ auf. Häuser ohne Partner zeigen nichts – so siehst du, wo ein Paar fehlt.

@@ -16,7 +16,7 @@ import { detourCorner, walkersAround } from './sim/detour.js';
 import { paintLandscape, drawVillageGround, drawVillageAir, drawFootprint, villageLanes } from './landscape.js';
 import { drawWallLine, wallGates } from './render-walls.js';
 import { drawVillageProps, drawDamage } from './village-props.js';
-import { drillSpots, drillOffset, drawCarts, drawVillagers, homeLight } from './village-life.js';
+import { drillSpots, drillOffset, drawCarts, drawVillagers, homeLight, morningSmoke } from './village-life.js';
 import { drawWater } from './water.js';
 import { createTrailPainter } from './render-trails.js';
 
@@ -791,7 +791,7 @@ export function createRenderer(canvas) {
     drawVillageGround(ctx, state, terrain, now, blend, glow);
     drawVillageProps(ctx, state, terrain, now, blend, glow);
     drawCarts(ctx, state, now, blend);
-    drawVillagers(ctx, state, terrain, now, blend, z);
+    drawVillagers(ctx, state, terrain, now, blend, z, view.modal);
     drawPreviewPaths(state);
     drawAttackCamps(state, now);
     const sel = view.selectedSlot != null ? state.slots[view.selectedSlot] : null;
@@ -851,7 +851,8 @@ export function createRenderer(canvas) {
     }
     drawRally(state, view.rally, sel, z);
     drawCastle(state, now);
-    drawDamage(ctx, state, now, blend, -CONFIG.map.castle.radius * THEME.keep.size[castleProjectLevel(state)] * 0.3);
+    drawDamage(ctx, state, now, blend, -CONFIG.map.castle.radius * THEME.keep.size[castleProjectLevel(state)] * 0.3,
+      (id) => morningSmoke(state, id, now));
     drawTroops(state, terrain, now, dt);
     drawEnemies(state, blend);
     drawProjectiles(state, blend);

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createState } from '../src/sim/state.js';
 import { terrainOf } from '../src/sim/terrain.js';
 import { villageProps } from '../src/village-props.js';
-import { drillSpots, foodCarts, villagers, villagerPose, homeRun, homeArrivals } from '../src/village-life.js';
+import { drillSpots, foodCarts, villagers, villagerPose, homeRun, homeArrivals, startDawn, mendSmoke } from '../src/village-life.js';
 import { place } from './helpers.js';
 import { THEME } from '../src/theme.js';
 import { castleProjectLevel } from '../src/sim/campaign.js';
@@ -165,4 +165,83 @@ test('NK-111: people from a house without a pair partner show no pair gold', () 
   assert.ok(far && lumber);
   const folk = villagers(s, terrainOf(s)).filter((v) => v.home === far.id);
   assert.ok(folk.length && folk.every((v) => v.pair === 0));
+});
+
+// NK-112: the morning after a night.
+const L = THEME.life;
+const outAt = (dawn, v) => dawn.at + L.dawnDelay + v.offset * L.dawnStagger; // when he steps out of the door
+
+test('NK-112: without work the people meet at the well on the village green', () => {
+  const s = village();
+  for (const at of [{ x: 150, y: 40 }, { x: 170, y: 130 }, { x: 60, y: 160 }]) assert.ok(place(s, 'house', at));
+  const T = terrainOf(s);
+  const well = villageProps(s, T).find((p) => p.kind === 'well');
+  assert.ok(well, 'three houses dig a well');
+  const folk = villagers(s, T);
+  assert.ok(folk.length && folk.every((v) => v.job === 'green'));
+  for (const v of folk) assert.ok(near(v.pts[v.pts.length - 1], well, L.greenClear + 2), 'stops beside the well');
+});
+
+test('NK-112: at dawn everyone is at home and steps out of the door, one after another', () => {
+  const s = village();
+  assert.ok(place(s, 'house', { x: -120, y: -40 }) && place(s, 'house', { x: 120, y: 60 }) && place(s, 'lumber', { x: -200, y: -80 }));
+  s.report = { damagedBuildings: [] };
+  const folk = villagers(s, terrainOf(s));
+  const dawn = startDawn(s, folk, 100);
+  for (const v of folk) {
+    assert.equal(villagerPose(v, 100, dawn).act, 'home', 'nobody is out at first light');
+    assert.equal(villagerPose(v, 500, { ...dawn, at: Infinity }).act, 'home', 'all stay in while the morning report is open');
+    const first = villagerPose(v, outAt(dawn, v) + 0.2, dawn);
+    assert.equal(first.act, 'out');
+    assert.ok(first.d < 10, 'starts at the door, not halfway');
+  }
+  assert.ok(new Set(folk.map((v) => outAt(dawn, v).toFixed(2))).size > 1, 'they do not all step out at once');
+});
+
+test('NK-112: the nearest villager mends a building hit in the night, its smoke thins, then he goes to work', () => {
+  const s = village();
+  const house = place(s, 'house', { x: -120, y: -40 });
+  assert.ok(house && place(s, 'lumber', { x: -200, y: -80 }));
+  const tower = place(s, 'archer', { x: 140, y: 60 });
+  assert.ok(tower);
+  s.report = { damagedBuildings: [{ slot: tower.id }] };
+  const folk = villagers(s, terrainOf(s));
+  const dawn = startDawn(s, folk, 50);
+  assert.equal(dawn.mends.size, 1, 'one mender for one building');
+  const v = folk.find((f) => dawn.mends.has(f.key));
+  const m = dawn.mends.get(v.key);
+  assert.equal(m.slot, tower.id);
+  const walk = m.len / L.walkSpeed;
+  const t0 = outAt(dawn, v);
+  const going = villagerPose(v, t0 + walk / 2, dawn);
+  assert.equal(going.act, 'out'); assert.equal(going.job, 'mend');
+  const work = villagerPose(v, t0 + walk + L.mendTime / 2, dawn);
+  assert.equal(work.act, 'work'); assert.equal(work.job, 'mend');
+  assert.ok(near([work.x, work.y], tower, L.mendReach + L.doorClear), 'hammers at the tower');
+  assert.equal(mendSmoke(dawn, tower.id, t0), 1, 'smoke until he arrives');
+  assert.ok(Math.abs(mendSmoke(dawn, tower.id, t0 + walk + L.mendTime / 2) - 0.5) < 0.01, 'thins while he works');
+  assert.equal(mendSmoke(dawn, tower.id, t0 + walk + L.mendTime + 0.1), 0, 'gone when he is done');
+  assert.equal(mendSmoke(dawn, house.id, t0 + walk), 0, 'buildings not hit do not smoke');
+  const after = villagerPose(v, t0 + 2 * walk + L.mendTime + 0.5, dawn);
+  assert.equal(after.act, 'out'); assert.equal(after.job, undefined, 'then off to his own work');
+  // Dusk on the way to the tower: he runs home along that way, not along his way to work.
+  const dusk = t0 + walk / 2;
+  const run = homeRun(v, dusk + 0.05, dusk, dawn);
+  assert.equal(run.act, 'run');
+  assert.ok(Math.hypot(run.x - going.x, run.y - going.y) < 10, 'runs from where the night found him');
+});
+
+test('NK-112: no mender for ruins; a hit house is mended by its own people at the door', () => {
+  const s = village();
+  const house = place(s, 'house', { x: -120, y: -40 });
+  const tower = place(s, 'archer', { x: 140, y: 60 });
+  assert.ok(house && tower);
+  tower.building.ruined = true;
+  s.report = { damagedBuildings: [{ slot: tower.id }, { slot: house.id }] };
+  const dawn = startDawn(s, villagers(s, terrainOf(s)), 0);
+  assert.equal(dawn.mends.size, 1);
+  const [m] = dawn.mends.values();
+  assert.equal(m.slot, house.id);
+  assert.ok(near(m.pts[m.pts.length - 1], house, L.doorClear * 2), 'stays at his own door');
+  assert.ok(m.len > 0);
 });

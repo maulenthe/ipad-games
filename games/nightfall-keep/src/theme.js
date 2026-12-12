@@ -196,7 +196,10 @@ export const THEME = {
     // NK-110 dusk: run home (px/s, at most runMax s), faster steps; the house light fades in over lightFade s.
     runSpeed: 55, runMax: 7, runStep: 1.7, lightFade: 0.6, lampGlow: 17,
     // NK-111: the pair bonus rises at the door for tagTime s when a paired carrier gets home.
-    tagTime: 2.4, tagRise: 26, tagSize: 18 },
+    tagTime: 2.4, tagRise: 26, tagSize: 18,
+    // NK-112 morning: people step out after dawnDelay s, spread over dawnStagger s; up to `menders` walk to the buildings
+    // hit in the night and hammer for mendTime s (lane end within mendReach px, else straight); idle people stop greenClear px from the well.
+    dawnDelay: 1.2, dawnStagger: 8, menders: 6, mendTime: 9, mendReach: 50, greenClear: 16 },
   // Approved enemy sprites. Sizes account for the transparent margins of each asset.
   enemySpriteSize: {
     raider: 45, wolf: 40, ram: 58, king: 112, shieldbearer: 64, ogre: 72, bat: 50, shaman: 50, hydra: 105, darkness: 112,

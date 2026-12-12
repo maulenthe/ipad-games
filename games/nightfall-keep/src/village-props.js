@@ -322,13 +322,19 @@ function plume(ctx, x, y, now, seed, level, t) {
   }
 }
 
-/** Smoke and flames over hit buildings and the keep; ruins smoulder. Drawn above the buildings, below troops and enemies. */
-export function drawDamage(ctx, state, now, t, keepTop) {
+/** Smoke and flames over hit buildings and the keep; ruins smoulder; mended buildings (`smokeOf` > 0) smoke a little. Drawn above the buildings, below troops and enemies. */
+export function drawDamage(ctx, state, now, t, keepTop, smokeOf = () => 0) {
   for (const s of state.slots) {
     const b = s.building;
     if (!b || s.kind === 'wall') continue;
     const level = damageLevel(b.hp, b.maxHp, b.ruined);
-    if (level) plume(ctx, s.x + 4, s.y - (level === 'ruin' ? 4 : 22), now, s.id, level, t);
+    if (level) { plume(ctx, s.x + 4, s.y - (level === 'ruin' ? 4 : 22), now, s.id, level, t); continue; }
+    // NK-112: in the morning the smoke of the night thins while a villager mends the building.
+    const left = smokeOf(s.id);
+    if (left <= 0) continue;
+    ctx.globalAlpha = left;
+    plume(ctx, s.x + 4, s.y - 22, now, s.id, 'smoke', t);
+    ctx.globalAlpha = 1;
   }
   const level = damageLevel(state.castle.hp, state.castle.maxHp, false);
   if (level) {
