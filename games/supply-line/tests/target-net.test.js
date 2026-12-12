@@ -9,7 +9,7 @@ import { buildingAt } from '../src/sim/buildings.js';
 import { findTarget, isNetFoe, spawnEnemy } from '../src/sim/combat.js';
 import { planHasNetFoes } from '../src/sim/waves.js';
 import { EN } from '../src/lang/en.js';
-import { playBot } from './helpers.js';
+import { playBot, masterTier } from './helpers.js';
 import { LINK_V, SPLIT_V } from './bots-vor.js';
 import { EAST_N } from './bots-nord.js';
 
@@ -70,7 +70,8 @@ test('bots: „Netz“ is a trade-off – it saves the links on Vorposten, but c
   assert.ok(splitNet.phase === 'lost' || splitNet.lives <= split.lives, `split: ${split.lives} → ${splitNet.phase} ${splitNet.lives} ♥`);
   // Nordlager (Luftweg 05.12., v0.171.0): with the flak on column 25 the camp bot no longer pays for „Netz“ (measured
   // 18 → 20 ♥, the old entry-flak plan 10 → 14 ♥). Here it only must not break the match; Vorposten above shows the cost.
-  const nord = { mapId: 'nordlager', rules: 'campaign', spend: true, retire: true };
+  // Meisterstufe (12.12., lateHp 1.3): a player with tier 3 on the hard line – the late waves need it.
+  const nord = { mapId: 'nordlager', rules: 'campaign', spend: true, retire: true, tierCap: 2, each: masterTier(0) };
   const east = playBot(EAST_N, nord);
   const eastNet = playBot(allNet(EAST_N), nord);
   assert.equal(eastNet.phase, 'won', `Nordlager: ${east.lives} → ${eastNet.phase} ${eastNet.lives} ♥`);

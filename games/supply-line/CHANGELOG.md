@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.299.0 – 2026-12-12 · Meisterstufe im Nordlager
+- **Im Nordlager gibt es jetzt die Meisterstufe** (wie im Finale Polarnacht): Erforsche sie im Labor, dann darf jeder Turm eine Ausbaulinie auf Stufe 3 bringen. Die Karte „Meisterstufe“ erklärt es nach Welle 10.
+- **Die späten Wellen fragen wieder etwas:** Ab Welle 15 haben die Gegner mehr Lebenspunkte. Bisher lagen am Ende rund 2.500 Gold still. Jetzt kauft das Gold die Stufe 3 – ohne sie fällt die Linie in Welle 25, auch mit 2.000 Gold in der Kasse.
+- Gemessen (Bots, Normal): Flak an der Gasse und Stufe 3 14 ♥ (35 Min., 168 Gold übrig), Eisern 4 ♥, Leicht 27 ♥. Ohne Stufe 3 verloren in Welle 25. Ohne Flak verloren in Welle 20, Flak am Eingang verloren in Welle 25.
+- Polarnacht bleibt ohne Sperrfeuer: Dort trifft das Ausweichen nur die ersten Flieger (Welle 3 und 7), bevor eine Flak stehen kann.
+
 ## v0.298.0 – 2026-12-12 · Sperrfeuer am Gletscher
 - **Am Gletscher weichen Flieger jetzt aus** (wie im Eisgang und im Nordlager): Jeder zweite Bolzen fliegt an einem Flieger vorbei. Nach einem Flak-Treffer trudelt er 3 s, dann trifft jeder Bolzen. Die Karte „Kette F und Sperrfeuer“ erklärt es nach Welle 2.
 - **Zwei Flak im Vorfeld vor Welle 12:** Dann kommen 12 Flieger über das Vorfeld unter dem Gletscher. Mit Flak kostet die Welle kein ♥. Ohne Flak fällt die Linie jetzt in Welle 16 (vorher erst in Welle 20). Eine Flak an der Weststraße hilft nicht – die Flieger fliegen dort nicht vorbei.

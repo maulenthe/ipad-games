@@ -1,7 +1,7 @@
 // Balance tool (Lieferungen Kapitel II/III, 05.12.): main bot per map without a delivery and with each neighbour's
 // delivery at 3 stars, plus the passive bot with the strongest one. Prints ♥ (L = lost at wave).
 // Usage: node tests/supply-margins.mjs [map,map…]
-import { playBot, SOLID, LAB_K } from './helpers.js';
+import { playBot, SOLID, LAB_K, masterTier } from './helpers.js';
 import { BOTH_E, PASSIVE_E as PASSIVE_EK } from './bots-eisen.js';
 import { FLAK_F, PASSIVE_F } from './bots-frost.js';
 import { BRIDGE_E, PASSIVE_E } from './bots-eis.js';
@@ -27,7 +27,8 @@ export const SUPPLY_ROWS = [
   ['frostsee', FLAK_F, c('frostsee', { grow: true }), PASSIVE_F], // late waves need the gold spent (09.12.)
   ['eisgang', BRIDGE_E, c('eisgang'), PASSIVE_E],
   ['gletscher', ICE_G, c('gletscher'), PASSIVE_G],
-  ['nordlager', EAST_N, c('nordlager', { retire: true }), PASSIVE_N],
+  // Meisterstufe (12.12.): a player with tier 3 on the hard line (lateHp 1.3).
+  ['nordlager', EAST_N, c('nordlager', { retire: true, tierCap: 2, each: masterTier(0) }), PASSIVE_N],
   ['polarnacht', BRIDGE_P, c('polarnacht'), PASSIVE_P],
 ];
 

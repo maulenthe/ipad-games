@@ -186,7 +186,8 @@ test('Meisterstufe: without tier 3 the finale falls with idle gold; hard hits wi
   const c = CONFIG.maps[ID].campaign;
   assert.ok(c.tech.includes('masterwork'), 'tier 3 is open here');
   assert.equal(c.lateHp, 1.8);
-  for (const id of CONFIG.campaign.order) if (id !== ID) assert.ok(!CONFIG.maps[id].campaign.tech?.includes('masterwork'), `${id}: probe on one map`);
+  // Rollout 12.12.: Nordlager (map 14) too – see nordlager.test.js.
+  for (const id of CONFIG.campaign.order) if (id !== ID && id !== 'nordlager') assert.ok(!CONFIG.maps[id].campaign.tech?.includes('masterwork'), `${id}: not open here`);
   const base = { mapId: ID, rules: 'campaign', spend: true, tierCap: 2 };
   const hard = playBot(BRIDGE_P, { ...base, each: masterTier(0) });
   const wide = playBot(BRIDGE_P, { ...base, each: masterTier(1) });

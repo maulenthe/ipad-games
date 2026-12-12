@@ -13,7 +13,7 @@ import { getMap } from '../src/sim/map.js';
 import { mapFields } from '../src/sim/fields.js';
 import { waveGroups } from '../src/sim/waves.js';
 import { EN } from '../src/lang/en.js';
-import { playBot } from './helpers.js';
+import { playBot, masterTier } from './helpers.js';
 import { PASSIVE_N, EAST_N, LINK_N, HOME_N, CORNER_N } from './bots-nord.js';
 
 const ID = 'nordlager';
@@ -47,7 +47,7 @@ test('Nordlager is map 14: chapter III, winter, finite fields and a Vorposten; c
   assert.ok(Array.isArray(s.reserves), 'the fields hold a reserve');
   for (const type of ['gaswell', 'flakworks', 'flak']) assert.equal(learnBlock(s, type)?.id, 'flak', type);
   const cards = def.campaign.learn;
-  assert.deepEqual(cards.map((c) => c.id), ['camp', 'flak', 'saboteur']);
+  assert.deepEqual(cards.map((c) => c.id), ['camp', 'flak', 'saboteur', 'master']);
   const sab = (w) => waveGroups(w, { mapId: ID, rules: 'campaign' }).some((g) => g.type === 'saboteur');
   assert.ok(!sab(8) && sab(9), 'saboteurs from wave 9');
   const en = EN.config.maps[ID];
@@ -114,4 +114,26 @@ test('Luftweg: flyers pass the Vorposten on column 25 and skip the HQ loop; the 
   // v0.237 (25 waves, fields hold longer): the entry plan no longer breaks – it must not beat the lane plan.
   assert.ok(corner.phase === 'lost' || corner.lives <= lane.lives, `entry: ${corner.phase} W${corner.wave} ${corner.lives} ♥`);
   t.diagnostic(`Luftweg: Flak an der Gasse ${lane.lives} ♥ (${lane.stats.killsBy.flak} Abschüsse) · ohne Flak ${bare.phase} ${bare.lives} ♥ · Flak am Eingang ${corner.phase} ${corner.lives} ♥`);
+});
+
+// Meisterstufe (Spaß-Tor bleibt, CEO 12.12.; Balance 09.12. „Spätwellen fragen nichts, ~2.500 Gold liegen still“):
+// tier 3 opens here too, the late waves are harder (lateHp 1.3). The idle gold buys the finale.
+test('Meisterstufe: tier 3 is the gold sink – with it the lane holds, without it the line falls with idle gold', (t) => {
+  const c = CONFIG.maps[ID].campaign;
+  assert.ok(c.tech.includes('masterwork'));
+  assert.equal(c.lateHp, 1.3);
+  const card = c.learn.find((x) => x.id === 'master');
+  assert.equal(card.when.after, 10, 'the card comes before the ramp');
+  assert.ok(c.hpRamp[0] > card.when.after, `ramp from W${c.hpRamp[0]}`);
+  const base = { mapId: ID, rules: 'campaign', spend: true, retire: true, tierCap: 2 };
+  const hard = playBot(EAST_N, { ...base, each: masterTier(0) });
+  assert.equal(hard.phase, 'won', `tier 3: W${hard.wave}`);
+  assert.ok(hard.lives >= 10, `tier 3: ${hard.lives} ♥`);
+  assert.ok(hard.gold < 800, `tier 3 spends the gold (${Math.round(hard.gold)} left)`);
+  const idle = playBot(EAST_N.filter((o) => o[1] !== 'masterwork'), base);
+  assert.equal(idle.phase, 'lost', `no tier 3: ${idle.lives} ♥`);
+  assert.ok(idle.wave >= 24 && idle.gold >= 800, `no tier 3 falls late (W${idle.wave}) with idle gold (${Math.round(idle.gold)})`);
+  const iron = playBot(EAST_N, { ...base, each: masterTier(0), difficulty: 'iron' });
+  assert.equal(iron.phase, 'won', 'Eisern');
+  t.diagnostic(`Meisterstufe: ${hard.lives} ♥, ${Math.round(hard.gold)} Gold übrig · ohne Stufe 3 W${idle.wave}, ${Math.round(idle.gold)} Gold still · Eisern ${iron.lives} ♥`);
 });

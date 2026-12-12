@@ -319,6 +319,11 @@ export const CHAPTER_3 = {
     campaign: {
       // Low: the economy is split in two camps, and the HQ fields run dry (bots: tests/bots-nord.js).
       hp: 0.76, // CEO 05.12.: ranks + Verbund everywhere, 0.7 × 1.086 (bots: from 0.78 the camp bot bleeds)
+      // Meisterstufe (Spaß-Tor bleibt, CEO 12.12.; second map after Polarnacht): the gold sink without new land. Balance
+      // 09.12.: from W12 the late waves cost nothing, ~2.500 gold lay idle. Measured 12.12. with Sperrfeuer: lateHp 1.3 –
+      // tier 3 (hard or wide line) 14 ♥, no tier 3 loses W25 with idle gold, entry flak L25, no flak L20, Eisern 4 ♥;
+      // 1.6 the main bot loses W25. (Before Sperrfeuer the entry plan won at 1.2 – the Luftweg lesson did not carry.)
+      lateHp: 1.3,
       // v0.237: the late waves bring airships over the camp lane (crossbows scratch them – the flak pays)
       late: [null, [['airship', 5, 2.5, 8]], null, [['airship', 7, 2.2, 8]], null, [['airship', 9, 2, 8]], null, [['airship', 10, 1.8, 8]], null, null],
       startTech: ['chainB', 'chainF'],
@@ -331,7 +336,7 @@ export const CHAPTER_3 = {
         { wave: 14, add: [['airship', 4, 3, 10], ['beetle', 5, 2, 12]] },
         { wave: 15, add: [['colossus', 1, 1, 20], ['saboteur', 4, 2, 10], ['airship', 3, 3, 16]] },
       ],
-      tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve', ...SWITCHES],
+      tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve', 'masterwork', ...SWITCHES],
       // Third star: few depots – move the camp instead of a long chain between both.
       challenge: { kind: 'maxBuilt', type: 'depot', n: 6, plural: 'Depots' },
       learn: [
@@ -356,6 +361,14 @@ export const CHAPTER_3 = {
           text: 'Saboteure bleiben an der ersten Depot-Verbindung nahe am Pfad stehen und kappen sie für 50 s. Liegt eine Verbindung nahe am Pfad, zeigt ein violetter Ring vorher, welche. Stelle Türme an der Kreuzung auf Ziel „Netz“.',
           tipHead: 'So geht’s:',
           tip: 'Eine Kette zwischen den Lagern braucht Türme an den Kreuzungen. Volle Magazine überbrücken den Schnitt.',
+        },
+        {
+          // Meisterstufe (12.12.): the late waves need tier 3 – the card comes before the ramp (W14).
+          id: 'master', opens: [], when: { after: 10 }, locked: 'Kommt nach Welle 10.',
+          title: 'Meisterstufe', icon: 'lab',
+          text: 'Neu im Nordlager: Erforsche im Labor die Meisterstufe. Dann darf jeder Turm eine Ausbaulinie auf Stufe 3 bringen. Das kostet viel Gold, aber dein Gold liegt sonst still.',
+          tipHead: 'So geht’s:',
+          tip: 'Ab Welle 15 haben die Gegner mehr Lebenspunkte. Ohne Stufe 3 fällt die Linie in Welle 25, auch mit viel Gold. Bring zuerst die Türme an der Gasse auf Stufe 3.',
         },
       ],
     },
@@ -423,6 +436,9 @@ export const CHAPTER_3 = {
       // Probe „Meisterstufe im Finale“ (09.12., Balance „das Gold hat einen Zweck“): tier 3 opens here, late HP 1.5 → 1.8.
       // Main bot (tests/polarnacht.test.js): tier 3 on the heavy line 9 ♥; no tier 3 loses W25 with ~1.150 gold idle;
       // tier 3 on the wide line (Bolzenhagel, Sperrfeuer) loses W25 too – two armoured colossi need hard hits.
+      // No map rule Sperrfeuer here (measured 12.12., tests/dodge-try.mjs): the flak is already decisive (flak by the
+      // camps L13), and the dodging only bites the few flyers of W3/W7 before a flak can stand – main bot 9 → 6 ♥,
+      // flak earlier in the plan L22. It would punish without a choice.
       lateHp: 1.8,
       startTech: ['chainB', 'chainF'],
       // Ground groups split over both fronts (waves.js routeOf); the air takes the Luftweg over the fjord. Beetles need
@@ -470,7 +486,7 @@ export const CHAPTER_3 = {
         {
           id: 'master', opens: [], when: { after: 10 }, locked: 'Kommt nach Welle 10.',
           title: 'Meisterstufe', icon: 'lab',
-          text: 'Nur hier im Finale: Erforsche im Labor die Meisterstufe. Dann darf jeder Turm eine Ausbaulinie auf Stufe 3 bringen. Das kostet viel Gold, aber dein Gold liegt sonst still.',
+          text: 'Wie im Nordlager: Erforsche im Labor die Meisterstufe. Dann darf jeder Turm eine Ausbaulinie auf Stufe 3 bringen. Das kostet viel Gold, aber dein Gold liegt sonst still.',
           tipHead: 'So geht’s:',
           tip: 'In Welle 25 kommen zwei gepanzerte Dampfkolosse. Wähle die Linie, die hart trifft (Scharfschütze, Großkaliber), nicht die Linie, die viele trifft.',
         },
@@ -585,6 +601,10 @@ export const CHAPTER_3_EN = {
         locked: 'Comes after wave 8.', title: 'Saboteurs',
         text: 'Saboteurs stop at the first depot link near the path and cut it for 50 s. If a link lies near the path, a violet ring shows which one first. Set towers at the crossing to target “Net”.',
         tipHead: 'How to:', tip: 'A chain between the camps needs towers at the crossings. Full magazines bridge the cut.',
+      }, {
+        locked: 'Comes after wave 10.', title: 'Master level',
+        text: 'New in North Camp: research the master level in the lab. Then every tower can bring one upgrade line to level 3. It costs a lot of gold, but else your gold lies idle.',
+        tipHead: 'How to:', tip: 'From wave 15 the enemies have more hit points. Without level 3 the line falls in wave 25, even with much gold. Bring the towers at the lane to level 3 first.',
       }],
     },
   },
@@ -617,7 +637,7 @@ export const CHAPTER_3_EN = {
         tipHead: 'How to:', tip: 'Lead two depot ways from the HQ over the west path to the shore. When one way is cut, the other carries.',
       }, {
         locked: 'Comes after wave 10.', title: 'Master level',
-        text: 'Only here in the finale: research the master level in the lab. Then every tower can bring one upgrade line to level 3. It costs a lot of gold, but else your gold lies idle.',
+        text: 'As in North Camp: research the master level in the lab. Then every tower can bring one upgrade line to level 3. It costs a lot of gold, but else your gold lies idle.',
         tipHead: 'How to:', tip: 'In wave 25 two armoured steam colossi come. Choose the line that hits hard (Sharpshooter, Heavy calibre), not the line that hits many.',
       }],
     },
