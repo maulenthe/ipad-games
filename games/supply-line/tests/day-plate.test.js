@@ -148,3 +148,52 @@ test('Wintertag: snow poles stand on the network edge, never on the path or insi
   const alone = edgePoints([a], map, S.step, inset).length;
   assert.ok(pts.length < alone + edgePoints([b], map, S.step, inset).length, 'no poles where the lamps overlap');
 });
+
+// ART X1 (12.12.): by day a building is a small house – a roof over a wall strip, material per role.
+test('X1: day roofs and walls per role, readable on meadow and snow', () => {
+  const D = THEME.role.day;
+  assert.ok(D.wall > 0 && D.wall <= 0.12, 'wall ≤ 0.12 tiles, else the top view tips over');
+  for (const role of ['hall', 'lab', 'hq']) {
+    const { roof, wall } = D[role];
+    assert.ok(lum(wall) < lum(roof), `${role}: the wall is darker than the roof`);
+    for (const g of [biomeOf('day').ground, biomeOf('winterDay').ground]) {
+      assert.ok(contrast(roof, g) >= 4, `${role} roof : ground ${g} ≥ 4:1`);
+    }
+  }
+});
+
+test('X1: halls, lab and HQ paint roof and wall by day only; the raw plate gets a lip', async () => {
+  const { drawHall, drawRawPlate } = await import('../src/hallview.js');
+  const { drawBuildingShape, setBuildingLook } = await import('../src/buildingview.js');
+  const fills = () => {
+    const seen = new Set();
+    const ctx = new Proxy({ globalAlpha: 1 }, {
+      get(o, k) { if (k in o) return o[k]; return () => {}; },
+      set(o, k, v) { if (k === 'fillStyle') seen.add(v); o[k] = v; return true; },
+    });
+    return { ctx, seen };
+  };
+  const D = THEME.role.day;
+  const day = fills();
+  drawHall(day.ctx, 0, 0, 48, ['A'], true, '#fff', () => {}, null, D.hall);
+  assert.ok(day.seen.has(D.hall.roof) && day.seen.has(D.hall.wall) && !day.seen.has(THEME.role.hall.body));
+  const night = fills();
+  drawHall(night.ctx, 0, 0, 48, ['A'], true, '#fff', () => {});
+  assert.ok(night.seen.has(THEME.role.hall.body) && !night.seen.has(D.hall.wall));
+  setBuildingLook({ dayRole: D });
+  for (const [type, mat] of [['lab', D.lab], ['hq', D.hq]]) {
+    const f = fills();
+    drawBuildingShape(f.ctx, type, 0, 0, 48, { type, working: false });
+    assert.ok(f.seen.has(mat.roof) && f.seen.has(mat.wall), `${type} by day`);
+    const icon = fills();
+    drawBuildingShape(icon.ctx, type, 0, 0, 48); // build-bar icon: no house
+    assert.ok(!icon.seen.has(mat.wall), `${type} icon stays as it is`);
+  }
+  setBuildingLook({ dayRole: null });
+  const f = fills();
+  drawBuildingShape(f.ctx, 'lab', 0, 0, 48, { type: 'lab' });
+  assert.ok(!f.seen.has(D.lab.wall), 'no day role → no wall');
+  const lip = fills();
+  drawRawPlate(lip.ctx, 0, 0, 48, '#888888', [], true, true);
+  assert.ok(lip.seen.has(THEME.role.raw.rim), 'the plate has its lower lip');
+});

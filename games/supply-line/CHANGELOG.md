@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.303.0 – 2026-12-12 · Bei Tag stehen kleine Häuser auf der Karte
+- **Auf Kohlental und Frostsee haben deine Gebäude jetzt ein Dach und eine Wand.** Bisher waren alle Gebäude gleich dunkle Kacheln mit einem Symbol. Jetzt siehst du die Rolle am Material: Werkhallen haben ein **Ziegeldach**, das Labor ein **Patina-Dach**, HQ und Vorposten ein **Schieferdach**. Unten an jedem Haus liegt ein dunkler Wandstreifen, oben und links eine helle Dachkante (auf Frostsee: Schnee).
+- **Rohstoff-Plätze liegen flach:** Sie bekommen nur eine dunkle Unterkante.
+- Das Messing-Feld, das Zahnrad und die Flagge des HQ bleiben, wie sie sind. Bei Nacht und auf allen anderen Karten ändert sich nichts.
+
 ## v0.302.0 – 2026-12-12 · Frostsee bei Tag: Die Flak-Sperre trägt Kreuze statt Gold
 - **Wo deine Flak den Luftweg deckt, siehst du jetzt eine rote Linie mit dunklen Kreuzen** (alle 0,6 Felder) – wie eine Splitter-Sperre. Bisher lag dort bei Tag ein goldenes Band quer über dem HQ. Es sah aus wie eine Messing-Strecke deines Netzes.
 - Beim Bau einer Flak pulsieren die Kreuze der Strecke, die sie neu deckt.

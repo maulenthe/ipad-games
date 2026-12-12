@@ -1982,9 +1982,10 @@ export function createRenderer(canvas) {
     drawCover(view.cover, T);
     drawPierNames(map, view.signRoutes, T, cam);
     drawStormMarks(state, map, T, now);
-    setBuildingLook({ snowEdge: biomeOf(map.look ?? map.biome).snowEdge ?? null, hqFlag: view.flag != null ? view : null });
+    setBuildingLook({ snowEdge: biomeOf(map.look ?? map.biome).snowEdge ?? null, hqFlag: view.flag != null ? view : null,
+      dayRole: CONFIG.dayPlate.includes(state.mapId) ? THEME.role.day : null }); // ART X1: houses with roof and wall
     drawBuildings(state, view, T, time, now, dt);
-    setBuildingLook({ snowEdge: null, hqFlag: null });
+    setBuildingLook({ snowEdge: null, hqFlag: null, dayRole: null });
     setTowerKick(0);
     const L = view.layers; // probe views of main.js, drawn in their ART layer (camera set): towers, carts, smoke, foes, marks
     probeLayer(L?.towers); // layer 7: Verbund brackets, veteran chevrons (on the towers, under carriers and enemies)

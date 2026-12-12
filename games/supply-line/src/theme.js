@@ -600,6 +600,13 @@ THEME.role = {
   raw: { plate: 0.80, radius: 0.08, lift: 8, band: 0.06, bandA: 0.70, rim: '#1a1f1c', shadowOff: 0.04 },
   // I2 chain dot on the tower socket (bottom left), Ø 0.12, 1 px outline.
   dot: { r: 0.06, rim: '#1a1f1c', at: 0.36 },
+  // ART X1 (12.12., only maps in CONFIG.dayPlate): „Ein Haus hat ein Dach und eine Wand.“ A wall strip `wall` tiles
+  // high at the bottom of the body (the roof above it is that much shorter), a roof edge top and left at roof +edge L*.
+  // Material per role (roof / wall); the raw plate only gets a lower lip (`lip` tiles, rim @ lipA): it lies flat.
+  day: { wall: 0.10, edge: 14, lip: 0.05, lipA: 0.5,
+    hall: { roof: '#5a3a2e', wall: '#432a21' }, // Werkhalle: brick
+    lab: { roof: '#284c4c', wall: '#1c3636' }, // Labor: patina
+    hq: { roof: '#33302c', wall: '#24221f' } }, // HQ and Vorposten: slate
 };
 // ART I2 Kettenfarbe (Art 05.12.): one chain = one colour, from its good (A, B and D use a substitute).
 // Measured CIELAB ΔE ≥ 20 to each other and to brass. Never on ways, carriers, nodes or the HQ.
