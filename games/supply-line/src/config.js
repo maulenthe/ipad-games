@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.300.2',
+  version: '0.301.0',
 };
 
 export const CONFIG = {
@@ -369,6 +369,9 @@ export const CONFIG = {
     // „Säure frisst Panzer“ (Probe 06.12., CEO-Ja 07.12., Säule 3; every acid map since 08.12.): an etched enemy loses this much
     // armour against every hit (sim/corrosion.js etchPierce) – the acid sprayer opens beetles and bosses for the crossbows behind it.
     etchArmor: 3,
+    // Probe „Säure zersetzt“ (12.12., Salzküste, map flag `acidVuln`): an etched enemy takes this much more damage (+40 %).
+    // Measured (tests/acid-vuln-try.mjs, Salzküste lateHp 0.85): 0.3 → acid bot 14 ♥, 0.4 and 0.5 → 20 ♥, 0 → L23.
+    acidVuln: 0.4,
     // Probe „Sperrfeuer“ (09.12., Frostsee, map flag `dodge`): a flyer dodges every `every`-th bolt (it flies past). A flak
     // hit makes it tumble for `shaken` s – then every bolt hits. The flak opens the air for the crossbows.
     dodge: { every: 2, shaken: 3 },

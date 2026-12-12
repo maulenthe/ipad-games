@@ -13,7 +13,7 @@ import { recordGateLeak } from './challenge.js';
 import { vetMul, checkRankUp } from './veterans.js';
 import { bondMul } from './bonds.js';
 import { convoyEscaped, convoyCaught } from './convoy.js';
-import { applyCorrosion, stepCorrosion, etchPierce, recordEtch } from './corrosion.js';
+import { applyCorrosion, stepCorrosion, etchPierce, recordEtch, etchMul } from './corrosion.js';
 
 const tmp = { x: 0, y: 0 };
 const NET_FIRST = 1e6; // score bonus of a net enemy in target mode 'net' (more than any route length)
@@ -230,7 +230,7 @@ export function damageEnemy(state, e, amount, src = null, pierce = 0, shieldMul 
     fx.grade = hitGrade(e.type, amount, pierce + etch);
     if (etch > 0 && fx.grade > GRADE.BOUNCE && hitGrade(e.type, amount, pierce) === GRADE.BOUNCE) fx.acid = true;
   }
-  const dmg =Math.min(e.hp, hitDamage(e.type, amount, pierce + etch) * vm);
+  const dmg = Math.min(e.hp, hitDamage(e.type, amount, pierce + etch) * vm * etchMul(state, e));
   if (etch > 0) recordEtch(state, e, dmg - Math.min(e.hp, hitDamage(e.type, amount, pierce) * vm), src);
   if (src && CONFIG.enemies[e.type].armor) recordArmor(state, src.type, Math.min(e.hp, amount * vm), dmg); // QA 08.12.: „Bolzen prallen ab“
   e.hp -= dmg;

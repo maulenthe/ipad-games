@@ -60,8 +60,9 @@ export function openEndWindow(m, opts, host) {
       ups ? el('span', {}, ` (${ups})`) : '');
   }
   // QA 06.12. (Probe „Säure frisst Panzer“): the acid's work for the other towers – it never shows in the kills.
-  const etchLine = m.etch ? el('p', { class: 'end-best end-etch' }, el('span', {}, t('Säure öffnete ')),
-    el('b', {}, t('{n} Panzer (−{a})', { n: fmt(m.etch.foes), a: m.etch.armor })),
+  // Probe „Säure zersetzt“ (12.12.): there every etched enemy counts, not only the armoured ones.
+  const etchLine = m.etch ? el('p', { class: 'end-best end-etch' }, el('span', {}, m.etch.vuln ? t('Säure zersetzte ') : t('Säure öffnete ')),
+    el('b', {}, m.etch.vuln ? t('{n} Gegner (+{v} %)', { n: fmt(m.etch.foes), v: m.etch.vuln }) : t('{n} Panzer (−{a})', { n: fmt(m.etch.foes), a: m.etch.armor })),
     el('span', {}, t(' · +{d} Schaden der anderen Türme · {k} davon besiegt', { d: fmt(m.etch.dmg), k: fmt(m.etch.kills) }))) : '';
   const spendBar = el('div', { class: 'stack' }, ...m.spent.filter((x) => x.share > 0)
     .map((x) => el('i', { class: x.key, style: `width:${x.share}%` })));

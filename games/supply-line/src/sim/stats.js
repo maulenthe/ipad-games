@@ -444,7 +444,8 @@ export function summarize(state) {
     endlessRun: state.endless ? endlessRun(state) : null,
     // QA 06.12.: the end screen names what the acid opened (null without an etched enemy).
     etch: s.etch.foes > 0
-      ? { foes: s.etch.foes, dmg: Math.round(s.etch.dmg), kills: s.etch.kills, armor: CONFIG.combat.etchArmor } : null,
+      ? { foes: s.etch.foes, dmg: Math.round(s.etch.dmg), kills: s.etch.kills, armor: CONFIG.combat.etchArmor,
+        vuln: CONFIG.maps[state.mapId]?.acidVuln ? Math.round(CONFIG.combat.acidVuln * 100) : 0 } : null, // Probe „Säure zersetzt“
   };
 }
 

@@ -357,6 +357,11 @@ export function createInfoModel(host) {
         lines.push([t('Feuerrate'), `${Math.round((60 * fast) / ts.interval)}/min`, ['rate'], 'stat']);
         // Probe „Säure frisst Panzer“ (06.12.): the acid sprayer names what its etching opens for the other towers.
         if (ts.acidDps) lines.push([t('Frisst Panzer'), t('Geätzte: −{n} Panzerung', { n: CONFIG.combat.etchArmor })]);
+        // Probe „Säure zersetzt“ (12.12., Salzküste): the vulnerability and what it brought the other towers so far.
+        if (ts.acidDps && CONFIG.maps[state.mapId]?.acidVuln) {
+          const v = Math.round(CONFIG.combat.acidVuln * 100), d = Math.round(state.stats?.etch?.dmg ?? 0);
+          lines.push([t('Zersetzt'), d > 0 ? t('Geätzte nehmen +{v} % Schaden · bisher +{d} für deine Türme', { v, d: fmtNum(d) }) : t('Geätzte nehmen +{v} % Schaden von jedem Turm', { v })]);
+        }
         // ART T2: the word of the bounce mark – this tower's hits bounce off a Panzerkäfer (armour 4)
         else if (!ts.cone && !ts.chain && !ts.air && hitGrade('beetle', ts.damage, ts.pierce ?? 0) === GRADE.BOUNCE) lines.push([t('Panzer'), armorWord({ good: ts.ammo })]);
         const h = hallOf(state, b);

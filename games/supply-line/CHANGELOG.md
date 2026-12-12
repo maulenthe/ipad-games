@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.301.0 – 2026-12-12 · Probe: Säure zersetzt (Salzküste)
+- **Probe auf der Salzküste – die Säure macht jeden Turm stärker:** Ein geätzter Gegner nimmt jetzt **40 % mehr Schaden von jedem Turm**, auch ohne Panzer. Bisher half die Säure nur gegen Panzerkäfer und Bosse. Jetzt lohnt sich der Säurewerfer vor jeder Armbrust-Linie: Stelle ihn vor deine Türme, dann trifft jeder Bolzen härter.
+- **Die späten Wellen der Salzküste sind stärker** (Lebenspunkte ab Welle 15 bis ×0,85 statt ×0,7). Mit Säure und Nachbau hältst du ohne Verlust. Nur mit Armbrüsten fällt die Linie jetzt in Welle 23 (vorher hielt sie mit 8 ♥).
+- **Du siehst, was die Säure bringt:** Das Turmfenster des Säurewerfers zeigt unter „Details“ die Zeile „Zersetzt: Geätzte nehmen +40 % Schaden · bisher +… für deine Türme“. Das Endfenster sagt „Säure zersetzte … Gegner (+40 %)“. Die Lernkarte „Neu: Salz und Säure“ erklärt es.
+- Gemessen (Bots, Normal, Seeds 1–3): Säure mit Nachbau 20 ♥ (ohne die neue Regel verloren in Welle 23), ohne Nachbau verloren in Welle 24, nur Armbrüste verloren in Welle 23. Hafenfestung bleibt unverändert.
+
 ## v0.300.2 – 2026-12-12 · Nordlager: Stufe 3 entscheidet das Finale wirklich · Boss-Zeile ohne grüne Minus-Zahl
 - **Nordlager:** Die Karte „Meisterstufe“ sagt: „Ohne Stufe 3 fällt die Linie in Welle 25.“ Das stimmte nicht – mit erforschter Meisterstufe, aber ohne Kauf hielt die Linie mit viel Gold. Jetzt sind die späten Wellen stärker (Lebenspunkte ab Welle 15 bis ×1,7 statt ×1,3). Mit Stufe 3 auf der harten Linie hältst du ohne Verlust, ohne Stufe 3 fällt die Linie in Welle 25. Die Karte rät jetzt auch: „Wähle die Linie, die hart trifft (Scharfschütze, Großkaliber).“
 - **Keine Doppelschicht mehr im Nordlager:** Sie leert den Wald am Vorposten früher. Mit ihr ging das Finale verloren, auch mit Stufe 3 – eine Falle ohne Wahl.
