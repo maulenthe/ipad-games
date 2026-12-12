@@ -242,7 +242,11 @@ export const THEME = {
     // Luftweg-Abdeckung (QA-Spaß 05.12.): where a supplied flak reaches the air route it glows warm (halo + core, screen
     // px); a flak without shrapnel or network marks its stretch in red dashes; the build preview adds a pulsing light line.
     cover: { core: '#ffd27a', halo: 'rgba(255,190,90,0.28)', coreW: 3.5, haloW: 11, dry: '#e5604f', dryW: 3, dryDash: 4, dryGap: 5,
-      gain: '#fff3d6', gainW: 5, pulse: 2.2 } },
+      gain: '#fff3d6', gainW: 5, pulse: 2.2,
+      // ART X2 (12.12.): by day (CONFIG.dayPlate) gold reads as a brass line of the player's network. A supplied stretch is
+      // a solid red line with dark crosses every `every` tiles (size = cross Ø in tiles, screen px widths); the preview
+      // pulses its crosses between lo and hi. No gold, brass or patina on the air route by day. By night the gold stays.
+      day: { line: 'rgba(217,96,76,0.55)', lineW: 2.5, cross: 'rgba(42,47,44,0.75)', crossW: 2, every: 0.6, size: 0.22, lo: 0.4, hi: 0.9 } } },
   brass: '#d4a24c',
   brassDark: '#8a6a2e',
   copper: '#c8743c',

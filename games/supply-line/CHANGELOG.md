@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.302.0 – 2026-12-12 · Frostsee bei Tag: Die Flak-Sperre trägt Kreuze statt Gold
+- **Wo deine Flak den Luftweg deckt, siehst du jetzt eine rote Linie mit dunklen Kreuzen** (alle 0,6 Felder) – wie eine Splitter-Sperre. Bisher lag dort bei Tag ein goldenes Band quer über dem HQ. Es sah aus wie eine Messing-Strecke deines Netzes.
+- Beim Bau einer Flak pulsieren die Kreuze der Strecke, die sie neu deckt.
+- Eine Flak ohne Schrapnell oder ohne Netz zeigt wie bisher rote kurze Striche. Bei Nacht bleibt das goldene Licht.
+
 ## v0.301.0 – 2026-12-12 · Probe: Säure zersetzt (Salzküste)
 - **Probe auf der Salzküste – die Säure macht jeden Turm stärker:** Ein geätzter Gegner nimmt jetzt **40 % mehr Schaden von jedem Turm**, auch ohne Panzer. Bisher half die Säure nur gegen Panzerkäfer und Bosse. Jetzt lohnt sich der Säurewerfer vor jeder Armbrust-Linie: Stelle ihn vor deine Türme, dann trifft jeder Bolzen härter.
 - **Die späten Wellen der Salzküste sind stärker** (Lebenspunkte ab Welle 15 bis ×0,85 statt ×0,7). Mit Säure und Nachbau hältst du ohne Verlust. Nur mit Armbrüsten fällt die Linie jetzt in Welle 23 (vorher hielt sie mit 8 ♥).

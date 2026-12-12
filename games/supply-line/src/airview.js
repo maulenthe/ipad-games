@@ -119,6 +119,31 @@ function strokeRuns(ctx, s, n, T, pick) {
   ctx.stroke();
 }
 
+/**
+ * ART X2 (12.12.): crosses (×) on the runs of samples where pick(i) is true, one every `every` tiles along the route
+ * (between the samples too). Each run starts with a cross, so a short covered stretch still shows one. Returns the count.
+ */
+export function strokeCrosses(ctx, s, n, T, pick, every, size) {
+  const h = (size * T) / 2 / Math.SQRT2;
+  const cross = (x, y) => {
+    ctx.moveTo((x * T) - h, (y * T) - h); ctx.lineTo((x * T) + h, (y * T) + h);
+    ctx.moveTo((x * T) - h, (y * T) + h); ctx.lineTo((x * T) + h, (y * T) - h);
+  };
+  let count = 0;
+  let next = 0; // distance from the previous sample to the next cross
+  ctx.beginPath();
+  for (let i = 0; i < n; i++) {
+    if (!pick(i)) continue;
+    if (i === 0 || !pick(i - 1)) { cross(s[i * 2], s[i * 2 + 1]); count++; next = every; continue; } // a run starts
+    const x0 = s[i * 2 - 2], y0 = s[i * 2 - 1], x1 = s[i * 2], y1 = s[i * 2 + 1];
+    const len = Math.hypot(x1 - x0, y1 - y0);
+    for (; next <= len + 1e-6; next += every) { const k = next / len; cross(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k); count++; }
+    next -= len;
+  }
+  ctx.stroke();
+  return count;
+}
+
 /** Cover glow on the air route and the stretch a flak preview adds (ghost from placement.js). */
 function drawCover(ctx, state, map, T, zoom, now, ghost) {
   const hasFlak = state.buildings.some((b) => def(b.type).tower?.air);
@@ -128,17 +153,28 @@ function drawCover(ctx, state, map, T, zoom, now, ghost) {
   const n = s.length / 2;
   const cover = drawnCover(state, map, now);
   const C = THEME.airway.cover;
+  const D = CONFIG.dayPlate.includes(state.mapId) ? C.day : null; // ART X2: by day crosses instead of gold
   const px = 1 / zoom;
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   if (hasFlak) {
-    ctx.strokeStyle = C.halo;
-    ctx.lineWidth = C.haloW * px;
-    strokeRuns(ctx, s, n, T, (i) => cover[i] === 2);
-    ctx.strokeStyle = C.core;
-    ctx.lineWidth = C.coreW * px;
-    strokeRuns(ctx, s, n, T, (i) => cover[i] === 2);
+    const ready = (i) => cover[i] === 2;
+    if (D) {
+      ctx.strokeStyle = D.line;
+      ctx.lineWidth = D.lineW * px;
+      strokeRuns(ctx, s, n, T, ready);
+      ctx.strokeStyle = D.cross;
+      ctx.lineWidth = D.crossW * px;
+      strokeCrosses(ctx, s, n, T, ready, D.every, D.size);
+    } else {
+      ctx.strokeStyle = C.halo;
+      ctx.lineWidth = C.haloW * px;
+      strokeRuns(ctx, s, n, T, ready);
+      ctx.strokeStyle = C.core;
+      ctx.lineWidth = C.coreW * px;
+      strokeRuns(ctx, s, n, T, ready);
+    }
     ctx.strokeStyle = C.dry;
     ctx.lineWidth = C.dryW * px;
     ctx.setLineDash([C.dryDash * px, C.dryGap * px]);
@@ -147,10 +183,19 @@ function drawCover(ctx, state, map, T, zoom, now, ghost) {
   }
   if (g) {
     const r2 = g.airRange * g.airRange + 1e-9;
-    ctx.globalAlpha = g.ok ? 0.6 + 0.4 * Math.sin(now * C.pulse * Math.PI) ** 2 : 0.35;
-    ctx.strokeStyle = C.gain;
-    ctx.lineWidth = C.gainW * px;
-    strokeRuns(ctx, s, n, T, (i) => cover[i] !== 2 && (s[i * 2] - g.cx) ** 2 + (s[i * 2 + 1] - g.cy) ** 2 <= r2);
+    const wave = Math.sin(now * C.pulse * Math.PI) ** 2;
+    const gain = (i) => cover[i] !== 2 && (s[i * 2] - g.cx) ** 2 + (s[i * 2 + 1] - g.cy) ** 2 <= r2;
+    if (D) { // ART X2: the crosses of the new stretch pulse, no light stripe
+      ctx.globalAlpha = g.ok ? D.lo + (D.hi - D.lo) * wave : D.lo;
+      ctx.strokeStyle = D.cross;
+      ctx.lineWidth = D.crossW * px;
+      strokeCrosses(ctx, s, n, T, gain, D.every, D.size);
+    } else {
+      ctx.globalAlpha = g.ok ? 0.6 + 0.4 * wave : 0.35;
+      ctx.strokeStyle = C.gain;
+      ctx.lineWidth = C.gainW * px;
+      strokeRuns(ctx, s, n, T, gain);
+    }
   }
   ctx.restore();
 }

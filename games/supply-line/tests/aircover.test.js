@@ -74,3 +74,28 @@ test('build preview: a flak names the air route it adds; covered stretches count
   assert.equal(tr('en', 'Trifft keinen neuen Luftweg'), 'Covers no new air route');
   assert.equal(tr('en', 'Luftweg +1 Feld'), 'Air route +1 tile');
 });
+
+// ART X2 (12.12.): by day the flak cover is a red line with dark crosses, never gold (gold reads as the player's brass).
+test('ART X2: by day the cover draws a cross every 0.6 tiles on covered runs only, and no gold colour', async () => {
+  const { strokeCrosses } = await import('../src/airview.js');
+  const { THEME } = await import('../src/theme.js');
+  const D = THEME.airway.cover.day;
+  const moves = [];
+  const ctx = { beginPath() {}, stroke() {}, lineTo() {}, moveTo(x, y) { moves.push([x, y]); } };
+  const s = Float32Array.from(Array.from({ length: 21 }, (_, i) => [i * 0.5, 0]).flat()); // 10 tiles, step 0.5
+  const all = strokeCrosses(ctx, s, 21, 1, () => true, D.every, D.size);
+  assert.equal(all, Math.floor(10 / D.every) + 1, 'a cross at 0, 0.6, 1.2 … tiles');
+  assert.ok(Math.abs(moves[2][0] - moves[0][0] - D.every) < 1e-6, 'spacing: every tiles, between the samples too');
+  assert.equal(moves.length, all * 2, 'two strokes per cross');
+  assert.equal(strokeCrosses(ctx, s, 21, 1, (i) => i >= 4 && i <= 5, D.every, D.size), 1, 'a short run still shows one cross');
+  assert.equal(strokeCrosses(ctx, s, 21, 1, () => false, D.every, D.size), 0);
+  // hue 35–50° with saturation > 40 % is gold (ART X check): none of the day colours
+  for (const c of [D.line, D.cross]) {
+    const [r, g, b] = c.match(/\d+/g).slice(0, 3).map((x) => +x / 255);
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+    const hue = d === 0 ? 0 : max === r ? (60 * ((g - b) / d) + 360) % 360 : max === g ? 60 * ((b - r) / d) + 120 : 60 * ((r - g) / d) + 240;
+    const sat = max === 0 ? 0 : d / max;
+    assert.ok(!(hue >= 35 && hue <= 50 && sat > 0.4), `${c}: hue ${hue.toFixed(0)}, sat ${sat.toFixed(2)}`);
+  }
+  assert.deepEqual(CONFIG.dayPlate.includes('frostsee'), true, 'Frostsee has an air route and draws by day');
+});
