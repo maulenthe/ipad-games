@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.293.17 – 2026-12-12 · Aufgeräumt: Front-Warnung, Abdeckung und Rand-Schilder in eigener Datei
+- **Im Spiel ändert sich nichts.** Die Warnung „Front bricht“, die roten Striche ohne Turm-Abdeckung in der Bauphase und die Schilder am Bildschirmrand (Tore, Eingänge, Zeiger zum Boss) rechnet jetzt eine eigene Datei. Die Hauptdatei des Spiels ist damit 2.299 Zeilen lang (vorher 2.385).
+
 ## v0.293.16 – 2026-12-10 · Aufgeräumt: Boss-Karte, Boss-Leiste und Stern-Meldung in eigener Datei
 - **Im Spiel ändert sich nichts.** Die Boss-Karte (Ankündigung und Auftritt), die Boss-Leiste oben, die Schicht-Marke im Endlos-Modus und die Meldung „Leben-Stern in Gefahr / verloren“ stehen jetzt in einer eigenen Datei. Die Hauptdatei des Spiels ist damit 2.385 Zeilen lang (vorher 2.441).
 

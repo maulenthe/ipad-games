@@ -9,7 +9,6 @@ import { CONFIG, GAME } from './config.js';
 import { harmless, crashText } from './crash.js';
 import { t, LANG, low, fill } from './i18n.js';
 import { mapName, titleModel, campaignCards } from './menumodel.js';
-import { THEME } from './theme.js';
 import { createState, step, isOver } from './sim/state.js';
 import { offeredDepth } from './techview.js';
 import { applyAction } from './sim/actions.js';
@@ -41,9 +40,9 @@ import { drawWayCarts, waysDrawCarriers } from './wayview.js';
 import { drawFactories, puffsAlive } from './factoryglow.js';
 import { fxAlive } from './fxview.js';
 import { createUI, formatTime, fmt } from './ui.js';
-import { bossRoutes, bossPointers, clearOfSigns } from './bossview.js';
 import { shiftOf } from './shiftview.js';
 import { createWatchers } from './watchers.js';
+import { createMapWatch } from './mapwatch.js';
 import { hudGoal, goalText } from './goalview.js'; // Code-Umbau Scheibe 10
 import { applyTheme } from './theme.js';
 import { ammoBalance, missingLink, linkAdvice } from './sim/supply.js';
@@ -58,8 +57,7 @@ import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine } fro
 import { forecastable, forecastKey } from './sim/forecast.js';
 import { trialStep } from './sim/trial.js';
 import { foesUnder } from './signfit.js';
-import { TERRAIN, getMap, gateSpot, gatesOf, exitRoute, routeLen, routeBox, entriesOf, entrySpot } from './sim/map.js';
-import { gateSigns, gateName, entryName, signRoutes, signHalfW } from './gatesign.js';
+import { TERRAIN, getMap, gateSpot, exitRoute, routeLen, routeBox, entrySpot } from './sim/map.js';
 import { normalizeBest, enterResult, recordOf, pointsOf } from './records.js';
 import { scoreOf } from './sim/score.js';
 import { scoreFactor } from './sim/modifiers.js';
@@ -67,7 +65,7 @@ import { level, difficultyId, startLives } from './sim/difficulty.js';
 import { campaignOrder, normalizeStars, nextMap, mapAfter, enterVictory, isGuided, menuDifficulty, nextDifficulty, levelChange, endlessGoal, livesForStar, openStars } from './campaign.js';
 import { arsenalFill } from './sim/logistics.js';
 import { watchStores } from './storewatch.js';
-import { breachReport, frontBreak, coverageHint, forecastAmmoCause, armorWord, stormLine, broodLine, broodAct } from './sim/breach.js';
+import { breachReport, forecastAmmoCause, armorWord, stormLine, broodLine, broodAct } from './sim/breach.js';
 import { challengeOf, challengeIntro, challengeText, mapChallenge, buildLimit, crossbowRoom } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
 import { feedCause } from './feedcause.js';
@@ -1343,33 +1341,6 @@ function updateRest(now) {
   ui.setRestOffer(restOffer({ idle: rest.idle, since: rest.since, now, speed, boosted: rest.from != null }));
 }
 
-// --- Front breaks (SL-025): enemies pass towers without ammo, no armed tower reaches them ----------
-// frontBreak() is checked a few times per second; shown after holdSeconds, kept keepSeconds (no flicker).
-const front = { shown: null, since: 0, last: 0, next: 0, of: null };
-function updateFront(now) {
-  if (front.of !== state || state.phase !== 'wave') { front.shown = null; front.since = 0; front.of = state; if (state.phase !== 'wave') return; }
-  if (now < front.next) return;
-  front.next = now + CONFIG.front.checkSeconds;
-  const f = frontBreak(state);
-  if (f) {
-    front.since ||= now;
-    front.last = now;
-    if (now - front.since >= CONFIG.front.holdSeconds) front.shown = f;
-  } else {
-    front.since = 0;
-    if (front.shown && now - front.last > CONFIG.front.keepSeconds) front.shown = null;
-  }
-}
-
-// --- Path coverage in the build phase (QA 2026-12-01): red dashes where no tower reaches the path ----
-const cover = { shown: null, next: 0, of: null, key: '' };
-function updateCover(now) {
-  const key = `${state.phase}|${state.buildings.length}|${state.buildings.reduce((n, b) => n + (b.ups ? b.ups[0] + b.ups[1] : 0), 0)}`;
-  if (cover.of === state && cover.key === key && now < cover.next) return;
-  cover.of = state; cover.key = key; cover.next = now + CONFIG.cover.refreshSeconds;
-  cover.shown = coverageHint(state);
-}
-
 /**
  * QA 2026-12-02 (Kohlental W8): what a new crossbow needs that the chain does not make (fixFor), or null. The wave
  * preview checks it before it advises a tower, so its advice never makes the forecast worse.
@@ -1629,6 +1600,9 @@ const alarm = { lives: null, lost: 0, until: 0, map: null, gate: 0, spot: null, 
 // POLISH 2 „Schilder“: live enemies on screen (screen px), filled once per UI update, reused (no allocation per frame).
 const foesOnScreen = [];
 const hqPt = [[0, 0]];
+// Code-Atlas Scheibe 15: front break, path coverage and edge signs (src/mapwatch.js).
+const mapWatch = createMapWatch(ui, cam, () => state, () => alarm.showing, foesOnScreen);
+const { front, cover } = mapWatch;
 function screenFoes() {
   let n = 0;
   for (const e of state.enemies) {
@@ -1707,66 +1681,6 @@ function glideToEntry(route) {
   glideTo({ x: e.x * T + e.dx * k * cam.viewW / cam.zoom, y: e.y * T + e.dy * k * cam.viewH / cam.zoom, zoom: cam.zoom });
 }
 
-let entrySigned = []; // routes whose entrance has an edge sign (updateGateSigns)
-let labelAvoid = []; // screen rects of cards and HUD (updateGateSigns) – map labels stay off them
-// Art 2026-12-03 (Rostfluss W12): text width of a gate sign (bold 14 px like .gate-sign), cached per name.
-const signWidths = new Map();
-let signCtx = null;
-function signTextW(name) {
-  let w = signWidths.get(name);
-  if (w == null) {
-    signCtx ??= document.createElement('canvas').getContext('2d');
-    signCtx.font = `800 ${THEME.css['fs-body']} ${THEME.font}`; // = style.css .gate-sign b
-    w = Math.ceil(signCtx.measureText(name).width);
-    signWidths.set(name, w);
-  }
-  return w;
-}
-/** QA 2026-12-01 (Eisenkessel): a sign at the screen edge for every gate off screen (src/gatesign.js). */
-function updateGateSigns() {
-  // POLISH 2 „Schilder“: the cards and the HUD also keep the map labels of the renderer free (view.avoid).
-  const cards = ui.isTitleOpen() ? [] : ui.cardRects();
-  const hud = ui.isTitleOpen() ? [] : ui.hudRects();
-  labelAvoid = cards.concat(hud);
-  if (ui.isTitleOpen() || ui.isModalOpen() || isOver(state)) { ui.setGateSigns([]); ui.setBossPointers([]); entrySigned = []; return; }
-  const map = getMap(state.mapId);
-  const mapDef = CONFIG.maps[state.mapId];
-  const gates = gatesOf(map)
-    .map((g, i) => ({ route: g.route, name: gateName(mapDef, i), s: worldToScreen(cam, g.x * T, g.y * T) }))
-    .filter((g) => g.route !== alarm.showing);
-  // QA 2026-12-01 (Kupferschlucht): the entrance gets a sign, too, so the player sees where the enemies come from.
-  // ART E3.2: the signs of a route with a boss this wave carry its dome icon and pulse 2× the first time they show.
-  const routes = bossRoutes(state);
-  // POLISH 2 „Schilder“ (QA 04.12. Hafenfestung: 6 signs at once): after the first waves the player knows where the
-  // enemies come from – an entrance sign stays only on a route with a boss this wave.
-  const early = state.wave <= CONFIG.gateSign.entryWaves;
-  for (const e of entriesOf(map)) {
-    if (early || routes.has(e.route)) gates.push({ route: e.route, name: entryName(map, e.route), kind: 'entry', s: worldToScreen(cam, e.x * T, e.y * T) });
-  }
-  if (bossPulse.st !== state || bossPulse.wave !== state.wave) { bossPulse.st = state; bossPulse.wave = state.wave; bossPulse.done.clear(); }
-  for (const g of gates) {
-    g.boss = routes.get(g.route) ?? null;
-    g.halfW = signHalfW(signTextW(g.name), g.kind) + (g.boss ? CONFIG.gateSign.size.boss / 2 + CONFIG.gateSign.size.gap / 2 : 0);
-  }
-  const A = CONFIG.alarm.inset;
-  const box = { l: A.side, r: cam.viewW - A.side, t: A.top, b: cam.viewH - A.bottom };
-  const signs = gateSigns(gates, box, cards, { l: 0, r: cam.viewW, t: 0, b: cam.viewH }, hud);
-  for (const sg of signs) {
-    // POLISH 2 „Schilder“ (QA 06.12. Salzküste W12: „Anmarsch“ on the first enemies): over enemies a sign is see-through.
-    sgRect.left = sg.x - sg.halfW; sgRect.right = sg.x + sg.halfW;
-    sgRect.top = sg.y - CONFIG.gateSign.halfH; sgRect.bottom = sg.y + CONFIG.gateSign.halfH;
-    sg.thin = foesUnder(sgRect, foesOnScreen) > 0;
-    const key = `${sg.kind}|${sg.route}`;
-    if (sg.boss && state.phase === 'wave' && !bossPulse.done.has(key)) { bossPulse.done.add(key); sg.pulse = true; }
-  }
-  entrySigned = signRoutes(signs); // QA 2026-12-02: a front with an edge sign shows no name on the map
-  ui.setGateSigns(signs);
-  // ART E3.2: a pointer at the edge for every boss off screen (tap: the camera glides to it)
-  ui.setBossPointers(clearOfSigns(bossPointers(state, box, (x, y) => worldToScreen(cam, x * T, y * T)), signs));
-}
-const sgRect = { left: 0, top: 0, right: 0, bottom: 0 };
-const bossPulse = { st: null, wave: -1, done: new Set() }; // gate signs that pulsed for the boss of this wave
-
 /** ART R2: scenery groups lived in (one per 3 held waves without loss); the newest one moves in with the coins of R1. */
 let homesMemo = { of: null, len: -1, n: 0 };
 function homesNow(now) {
@@ -1808,10 +1722,10 @@ function updateHeld(now) {
 function updateUI() {
   flow.sample(state);
   const heldAge = updateHeld(performance.now() / 1000);
-  updateFront(performance.now() / 1000);
+  mapWatch.updateFront(performance.now() / 1000);
   screenFoes();
   updateAlarm(performance.now() / 1000);
-  updateGateSigns();
+  mapWatch.updateGateSigns();
   updateLearn();
   ui.setNetOverlay(netOverlay);
   ui.setFp(Math.floor(state.fp), anyResearchable(), researchUrged());
@@ -2204,7 +2118,7 @@ const loop = createLoop({
     updateSuggestions();
     updateSupply(t0 / 1000);
     updateSoon(t0 / 1000);
-    updateCover(t0 / 1000);
+    mapWatch.updateCover(t0 / 1000);
     updateForecast(t0 / 1000);
     updateUI();
     refreshGhost();
@@ -2221,7 +2135,7 @@ const loop = createLoop({
       const flag = flagPose(state.phase, sinceHeld, now - waveStartAt);
       flagPhase += Math.min(0.1, Math.max(0, now - flagLast)) * flag.flutter * (speed ? 1 : 0); // stands still in a pause
       flagLast = now;
-      renderer.draw(state, cam, { flag: flag.lift, flagPhase, arrows: arrowLoud(state.phase, sinceHeld, now - waveStartAt), homes: homesNow(now), valid: validGrid, showNet: netShown, selectedId, tool, ghost, plan: shownPlan()?.steps ?? null, suggest, supply, wayGain: info.wayView(), landSpots: landSpots(), breach: breachView(), breachPlate: !ui.isModalOpen(), front: front.shown, cover: cover.shown, dry: dryMarkView(now), gaps: netGaps(state), gapStar: gapCostsStar(state), labelBox: gapLabelBox(), soon, signRoutes: entrySigned, avoid: labelAvoid, speed, time: state.time, now, layers: probeLayers });
+      renderer.draw(state, cam, { flag: flag.lift, flagPhase, arrows: arrowLoud(state.phase, sinceHeld, now - waveStartAt), homes: homesNow(now), valid: validGrid, showNet: netShown, selectedId, tool, ghost, plan: shownPlan()?.steps ?? null, suggest, supply, wayGain: info.wayView(), landSpots: landSpots(), breach: breachView(), breachPlate: !ui.isModalOpen(), front: front.shown, cover: cover.shown, dry: dryMarkView(now), gaps: netGaps(state), gapStar: gapCostsStar(state), labelBox: gapLabelBox(), soon, signRoutes: mapWatch.view.signed, avoid: mapWatch.view.avoid, speed, time: state.time, now, layers: probeLayers });
     }
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },

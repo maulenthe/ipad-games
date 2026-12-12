@@ -32,6 +32,7 @@ test('render draws the pier names each frame with the sign routes from main', ()
   assert.match(render, /drawPierNames\(map, view\.signRoutes, T, cam\);/);
   assert.doesNotMatch(render, /for \(const p of map\.piers\) g\.fillText/);
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.match(main, /entrySigned = signRoutes\(signs\);/);
-  assert.match(main, /signRoutes: entrySigned/);
+  const watch = readFileSync(new URL('../src/mapwatch.js', import.meta.url), 'utf8'); // Code-Atlas Scheibe 15
+  assert.match(watch, /view\.signed = signRoutes\(signs\);/);
+  assert.match(main, /signRoutes: mapWatch\.view\.signed/);
 });
