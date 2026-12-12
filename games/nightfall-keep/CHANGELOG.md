@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.87.0 · 2026-12-12 · Spuren im Gras
+
+- Wo die Gegner in der Nacht gelaufen sind, ist am Morgen das **Gras niedergetreten**: eine gelbliche Spur mit flach liegenden Halmen. So siehst du sofort, wo sie **um deine Mauer herumgelaufen** sind oder quer über die Wiese zu einem Haus gingen.
+- Auf den Erdwegen bleiben **Fußabdrücke** im Staub. So siehst du, welche Straßen letzte Nacht benutzt wurden.
+- Die Spur **verblasst in zwei Tagen**: am ersten Morgen kräftig, am zweiten halb, dann wächst das Gras nach. Fledermäuse fliegen und hinterlassen keine Spur. Im Winter sind es Spuren im Schnee.
+- Die Morgenbilanz sagt es: „Die niedergetretene Spur im Gras zeigt“ den Weg um deine Mauer.
+- Spielstand v28: Alte Spielstände starten mit unberührter Wiese.
+
 ## v0.86.0 · 2026-12-12 · Liebevoller Boden
 
 - Die **Wiese** ist kein flaches Grün mehr: Grasbüschel mit hellen Halmen, Klee, kleine Stellen mit nackter Erde und Kieseln.

@@ -121,7 +121,7 @@ export function nightReportPanel(ui, report, { advice = '', back = null, state =
       + ' wieder aufgebaut · ' + fmt(report.rebuilt.gold) + ' Gold.')] : []),
     ...(report.trapsPrepared && !report.trapTriggers ? [el('p', { class: 'muted' }, 'Keine Feuerfalle ausgelöst.')] : []),
     ...(report.walkedAround ? [el('p', { class: 'muted' },
-      '↷ Gegner fanden einen Weg um deine Mauern. Ziehe sie bis an Wald, Felsen oder Bach. Oder schließe den Ring: Ziehe eine Mauer ohne Straße vom Mauerende weg. Auch Gebäude an den Enden versperren den Weg.')] : []),
+      '↷ Gegner fanden einen Weg um deine Mauern. Die niedergetretene Spur im Gras zeigt ihn. Ziehe sie bis an Wald, Felsen oder Bach. Oder schließe den Ring: Ziehe eine Mauer ohne Straße vom Mauerende weg. Auch Gebäude an den Enden versperren den Weg.')] : []),
     ...(advice ? [el('p', { class: 'muted' }, advice)] : []),
   );
   return el('div', {

@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.86.0',
+  version: '0.87.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -717,6 +717,14 @@ export const CONFIG = {
     enemies: 250,
     projectiles: 300,
     fx: 120,
+  },
+
+  // QA 12.12.: enemies press the grass down where they walk; the trail shows for `days` mornings.
+  trails: {
+    cell: 20, // world units per grid cell
+    dirs: 8, // blade directions over half a turn
+    full: 6, // walkers for a fully trodden cell
+    days: 2,
   },
 
   fx: {

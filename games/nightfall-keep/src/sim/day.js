@@ -7,6 +7,7 @@ import { planNight } from './waves.js';
 import { castleMaxHp, maxHpOf, buildingDef, rebuildCostOf } from './rules.js';
 import { troopsMorning, assignPosts } from './troops.js';
 import { councilGoldPerHouse, hasDecree } from './council.js';
+import { fadeTrails } from './trails.js';
 
 /** Gold the realm earns at the next morning, separated by source for the night report. */
 export function morningIncomeSources(state) {
@@ -90,6 +91,7 @@ export function morning(state) {
   state.projectiles.length = 0;
   state.strikes.length = 0;
   state.fx.length = 0;
+  fadeTrails(state);
 
   if (ended) {
     state.phase = won ? 'won' : 'lost';

@@ -8,7 +8,7 @@ import { openNightReport } from './night-report.js';
 import { createCouncil } from './council.js';
 import { applyAction } from './actions.js';
 
-export const SAVE_VERSION = 27; // NK 3.0 started fresh at 21 (see migrate.js)
+export const SAVE_VERSION = 28; // NK 3.0 started fresh at 21 (see migrate.js)
 
 export function createState(seed = Date.now(), difficulty = 'normal', campaign = 'short') {
   if (!Object.hasOwn(CONFIG.difficulty, difficulty)) difficulty = 'normal';
@@ -37,6 +37,7 @@ export function createState(seed = Date.now(), difficulty = 'normal', campaign =
     projectiles: [],
     strikes: [], // pending impacts inherited from legacy saves
     fx: [],
+    trails: {}, // trampled grass, see trails.js
     nextId: 1,
     report: null, // summary of the last morning
     castleHistory: [], // completed Endlos nights, before repairs

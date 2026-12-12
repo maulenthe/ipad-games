@@ -17,6 +17,7 @@ import { paintLandscape, drawVillageGround, drawVillageAir, drawFootprint } from
 import { drawWallLine, wallGates } from './render-walls.js';
 import { drawVillageProps, drawDamage } from './village-props.js';
 import { drillSpots, drillOffset, drawCarts } from './village-life.js';
+import { createTrailPainter } from './render-trails.js';
 
 const A = THEME.accent;
 const TAU = Math.PI * 2;
@@ -52,6 +53,7 @@ export function createRenderer(canvas) {
   const layers = [0, 1].map(() => { const cv = document.createElement('canvas'); return { cv, c: cv.getContext('2d'), key: '' }; });
   let generation = 0; // bumped by reset(): a new game repaints both terrain layers
   let statBounds = null;
+  const drawTrails = createTrailPainter();
 
   function resize(w, h) {
     dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(CONFIG.render.maxPixels / (w * h)));
@@ -769,6 +771,8 @@ export function createRenderer(canvas) {
     applyCamera(ctx, cam, dpr);
 
     ensureStatic(state);
+    const dark = blend > 0.5 ? 1 : 0;
+    drawTrails(ctx, state, `${generation}|${state.night}|${dark}`, dark);
     drawClouds(now);
     drawNightRoads(state);
     drawLights(state);

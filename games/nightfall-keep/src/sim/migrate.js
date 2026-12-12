@@ -26,6 +26,8 @@ const STEPS = {
   25: (s) => ({ ...s, firstAttack: s.paths.map(p => (p.opens < s.night ? 1 : p.opens === s.night ? s.night : null)) }),
   // v27: every building remembers its night of building (lanes wear in); null = old, its lane is worn in.
   26: (s) => ({ ...s, slots: s.slots.map(slot => (slot?.building ? { ...slot, building: { since: null, ...slot.building } } : slot)) }),
+  // v28: enemies leave trampled grass (trails.js); old saves start with a fresh meadow.
+  27: (s) => ({ ...s, trails: {} }),
 };
 
 export function migrate(data) {

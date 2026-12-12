@@ -96,6 +96,8 @@ export const THEME = {
     // Ground details (landscape.js): bare earth, wheel ruts, moss on stones, mushroom caps.
     dirt: ['#bfa274', '#363f51'], dirtLight: ['#d8c196', '#414a5c'], rut: ['#b39468', '#323b4c'],
     moss: ['#7f9c58', '#33465a'], cap: ['#d0584a', '#5e4152'],
+    // Trampled grass where enemies walked (render-trails.js).
+    trodden: ['#b2a764', '#252f42'], straw: ['#e8dca0', '#4a556c'],
   },
   // A map's own face (CONFIG terrain `look`): these keys replace the landscape colours above.
   looks: {
@@ -157,6 +159,7 @@ export const THEME = {
       lane: ['#cbbca2', '#56607a'], laneEdge: ['#b2a389', '#4a5470'],
       dirt: ['#c9c2b4', '#4a5670'], dirtLight: ['#dcd8cf', '#55627c'], rut: ['#b7ad9b', '#46526a'], moss: ['#f4f7f8', '#6b7d9c'],
       field: ['#ece8de', '#5a6278'], furrow: ['#c5bca9', '#4a5268'], sprout: ['#d4dcd6', '#55657c'],
+      trodden: ['#b3c2cc', '#36435c'], straw: ['#97a9b6', '#2f3b52'],
     },
   },
   // Snow on winter (and a little on alpine) maps, mist on the moor, gulls on the coast, fireflies in the deep wood.

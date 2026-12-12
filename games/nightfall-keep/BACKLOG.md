@@ -55,13 +55,12 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
    ~~**NK-103 Vorhut plündert (v0.82.0, QA 10.12. 6/10)**~~ – erledigt: `sim/plunder.js` (`plunderTargets`, `takeLoot`, `plunderSummary`), Plünderer verlassen die Straße (`walkToLoot` in `combat.js`), Beute fehlt am Morgen (`day.js`), Ring und „💰 −7“ am Tag (`render-signs.js`), Goldsack und „−5“ in der Nacht.
 27. **NK-086 Bäume weichen dem Bau prüfen** (Entscheidung F/Kommentar): Felder neben Bäumen – lohnt ein Waldrand-Bonus für den Hof, oder bleibt der Baum einfach stehen? Erst messen, dann vorschlagen (Ideen).
 
-### Übergabenotiz (2026-12-12, v0.86.0)
+### Übergabenotiz (2026-12-12, v0.87.0)
 
-- **Boden 3.0 (v0.86.0):** `landscape.js` – `meadowGrain`, `dirtPatch`, `earthRoad` (Spuren, Rand), `bush`, `mushroom`, Kronen aus Bögen. Grasbüschel nur über `tuft()` sammeln, `flushTufts()` malt gebündelt.
-- **Tag/Nacht:** `render.js` malt die Landschaft je Karte einmal bei Tag und einmal bei Nacht (`layers`) und blendet über (kein Neumalen mehr in der Dämmerung). Neue Partie → `reset()` erhöht `generation`.
-- Farben neu in `THEME.landscape`: `dirt`, `dirtLight`, `rut`, `moss`, `cap` (Winter eigene Werte).
-- **Belagerung:** `siege.hp` in `sim/waves.js`; Werte gemessen in `BALANCE.md`. **Plünderung:** `sim/plunder.js`. **Wege:** `villageLanes`, Alter über `building.since`.
-- **Mauern:** `render-walls.js`, Maße in `THEME.wall`. Steile Mauerzüge lesen sich noch als schmale Pfahlsäule (Idee: Sprite-Blatt).
+- **Spuren im Gras (v0.87.0):** `sim/trails.js` – `treadGrass` (in `stepNight`, schreibt nur beim Zellwechsel, `e.cx/e.cy`), `fadeTrails` (in `morning`), `trailStrength`. Raster und Dauer in `CONFIG.trails`. Spielstand v28 (`state.trails`).
+- **Bild:** `render-trails.js` malt alle Spuren einmal je Morgen in eine eigene Leinwand (Schlüssel: Partie, Nacht, Tag/Nacht). Auf der Straße nur Fußabdrücke, im Wasser nichts. Farben `trodden`, `straw` in `THEME.landscape` (Winter eigene).
+- **Boden 3.0 (v0.86.0):** `landscape.js` – Grasbüschel nur über `tuft()` sammeln, `flushTufts()` malt gebündelt. Tag- und Nachtbild der Landschaft werden überblendet (`layers` in `render.js`).
+- **Belagerung:** `siege.hp` in `sim/waves.js`. **Plünderung:** `sim/plunder.js`. **Mauern:** `render-walls.js`, Maße in `THEME.wall`.
 - Nächstes: NK-086 (Bäume weichen dem Bau), dann Häuser mit mehr Details (Fachwerk, Strohdach).
 
 ## Frühere Prüfpunkte
@@ -86,6 +85,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- **Spuren im Gras (v0.87.0, QA-Spaß 12.12., Auftrag D):** niedergetretenes Gras, wo Gegner liefen, Fußabdrücke auf der Straße, verblasst in zwei Tagen; Hinweis in der Morgenbilanz.
 - **Liebevoller Boden (v0.86.0, Auftrag 3.0 Punkt 6):** Grasbüschel, Klee, Erdflecken, Erdwege mit Spuren, Waldboden mit Büschen, Farnen und Pilzen, Laubkronen aus Bögen, Moos; Tag- und Nachtbild werden überblendet.
 
 - **Wege wachsen mit der Nutzung (v0.85.0, Auftrag 3.0 Punkt 3):** `building.since` (Spielstand v27), `laneWear`/`laneWidth` in `landscape.js`, Karrenspuren und Kiesel ab `THEME.lane.rutsFrom`.

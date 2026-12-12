@@ -11,6 +11,7 @@ import { stepTroops, damageTroop, troopNear } from './troops.js';
 import { goesAround } from './detour.js';
 import { enemyHpFactor } from './waves.js';
 import { dropLoot, lootLeft, plunderTarget, plunders, takeLoot } from './plunder.js';
+import { treadGrass } from './trails.js';
 
 const isAlive = (b) => b && !b.ruined;
 const LIM = CONFIG.limits;
@@ -492,6 +493,7 @@ export function stepNight(state, dt) {
     w.next += 1;
   }
   stepEnemies(state, dt);
+  treadGrass(state);
   if (state.phase !== 'night') return;
   stepTraps(state, dt);
   stepTroops(state, dt, damageEnemy);
