@@ -6,6 +6,11 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-12) Endfenster Polarnacht W18 (v0.307.0, Englisch): Die Vorschau derselben Welle sagt „✗ Grenades missing · −9 ♥“, das Endfenster „Breach: network too slow“. Zwei Namen für eine Ursache. – Vorschlag: Endfenster nennt dieselbe Ursache wie die Vorschau, der Grund folgt im Satz darunter.
+- [ ] (QA, 2026-12-12) Kauf „Präzision I“ (Polarnacht W14, v0.307.0): Über dem Turm steigt „Bolzen 1 % seltener leer“ auf. Der Schaden-Gewinn (+69 %) steht nirgends. – Vorschlag: Nach einem Ausbau zuerst den Gewinn des Ausbaus zeigen („Schaden 7 → 9,5“).
+- [ ] (QA, 2026-12-12) Karte „Präzision II“ (Polarnacht W14, v0.307.0): Unterzeile „Pierce“ und Wertzeile „Pierce 0 → 4“ – zweimal dasselbe Wort (Deutsch ebenso). – Vorschlag: Unterzeile weglassen, wenn sie gleich der Wertzeile ist.
+- [ ] (QA, 2026-12-12) Englisch, Vergleichszeile (Polarnacht, v0.307.0): „Against the steam colossus, per pass:“ – „per pass“ ist unklar. – Vorschlag: „vs. steam colossus, damage per pass by the tower:“ oder „each time it passes:“.
+
 - [ ] (Art, 2026-12-12) Förderer bei Tag sind helle Karten (Frostsee W10: Sägewerk-Platte L* 82 auf Schnee L* 81, weißer Balken, dunkles Icon) und lesen sich wie App-Symbole – Vorschlag: Platte nach X1 dunkler als der Boden (`plate` `#a7b1bd` auf Schnee, `#8f9a66` auf Wiese) und darüber nur das offene Gerüst (`style.txt`: „low flat plate with an open frame“), kein heller Körper.
 - [ ] (QA, 2026-12-12) Finale-Zeile nach einem Kauf (Nordlager W20, v0.305.1, Deutsch): Etwa 4–5 s lang steht noch „Niederlage … Mit deinem Gold möglich … Ausbau: Sprengkraft“, obwohl ich den Ausbau schon gekauft habe und das Gold weg ist. Erst dann springt sie auf „hält · −2 ♥“. – Vorschlag: Während die Vorschau neu rechnet, Zeile grau mit „rechnet …“, oder die alte Plan-Zeile sofort ausblenden.
 - [ ] (QA, 2026-12-12) Nordlager nach dem Laden (W20, 1180 × 820): Die Kamera zeigt zur Hälfte leeres Wasser; die Linie im Osten liegt unter der offenen Vorschau. – Vorschlag: nach dem Laden auf HQ und Front zentrieren (wie `clearView` beim Start).
