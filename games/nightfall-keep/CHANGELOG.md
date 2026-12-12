@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.96.0 · 2026-12-12 · Warmes Licht in der Nacht
+
+- **Keine hellen Scheiben mehr unter den Gebäuden:** Nachts lag jedes Gebäude auf einem blassen, runden Teller. Jetzt fällt weiches, bernsteinfarbenes Licht aus Fenstern und Türen auf das Gras am Fuß des Hauses. Es hat keinen Rand, es wird nach außen einfach dunkler, und es flackert ein wenig.
+- **Mondlicht auf dem Dorf:** Nachts liegt ein kühles Mondblau auf Dächern und Mauern. Unten am Haus, wo das Licht hinfällt, bleibt es wärmer. So sieht das Dorf aus wie in einer echten Nacht, und das warme Licht leuchtet heraus.
+- **Gegner und Truppen bleiben hell:** Nur Gebäude und Burg liegen im Mondlicht. Wer kämpft, ist nachts besser zu sehen als vorher.
+- **Laternen leuchten weich:** Auch die Laterne der Bewohner, die am Abend heimlaufen, wirft jetzt einen weichen Lichtfleck statt einer hellen Scheibe.
+
 ## v0.95.1 · 2026-12-12 · Ziel-Kasten lesbar
 
 - Der Kasten oben rechts trennt Zahl und Einheit nicht mehr: „+30 % LP“ und „+50 % Gegner“ stehen immer zusammen in einer Zeile (Belagerung und Endlos).

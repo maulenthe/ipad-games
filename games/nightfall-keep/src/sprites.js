@@ -1,3 +1,5 @@
+import { THEME, alpha } from './theme.js';
+
 const assets = new URL('../assets/', import.meta.url);
 const sprites = new Map();
 let manifest;
@@ -70,9 +72,43 @@ export function spriteReady(name) {
   return sprite(name).ready;
 }
 
+let night = 0;
+const moonlit = new WeakMap();
+
+/** NK-113: how far buildings drawn from now on are in moonlight (0 by day; the renderer sets it around the buildings). */
+export function setSpriteNight(amount) {
+  night = amount;
+}
+
+/** A moonlit copy of a sprite, made once: moon blue over the roof, lighter at the foot. */
+function moonlitCopy(image) {
+  let copy = moonlit.get(image);
+  if (copy) return copy;
+  const { color, top, foot, size } = THEME.nightSprite;
+  const n = Math.min(size, image.naturalWidth);
+  copy = document.createElement('canvas');
+  copy.width = copy.height = n;
+  const c = copy.getContext('2d');
+  c.drawImage(image, 0, 0, n, n);
+  c.globalCompositeOperation = 'source-atop';
+  const moon = c.createLinearGradient(0, 0, 0, n);
+  moon.addColorStop(0, alpha(color, top));
+  moon.addColorStop(1, alpha(color, foot));
+  c.fillStyle = moon;
+  c.fillRect(0, 0, n, n);
+  moonlit.set(image, copy);
+  return copy;
+}
+
 export function drawSprite(ctx, image, x, y, size) {
   if (!image.complete || image.naturalWidth === 0) return false;
   ctx.drawImage(image, x - size / 2, y - size / 2, size, size);
+  if (night > 0.01) {
+    const opacity = ctx.globalAlpha;
+    ctx.globalAlpha = opacity * night;
+    ctx.drawImage(moonlitCopy(image), x - size / 2, y - size / 2, size, size);
+    ctx.globalAlpha = opacity;
+  }
   return true;
 }
 

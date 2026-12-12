@@ -1,0 +1,65 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { drawSprite, setSpriteNight } from '../src/sprites.js';
+import { drawPool } from '../src/drawing.js';
+import { THEME } from '../src/theme.js';
+
+// A canvas stand-in that records what is drawn and keeps the drawing state like a real 2D context.
+function recorder() {
+  const calls = [];
+  const ctx = {
+    globalAlpha: 1, globalCompositeOperation: 'source-over', fillStyle: null,
+    drawImage(image, x, y, w, h) { calls.push({ image, x, y, w, h, alpha: this.globalAlpha, op: this.globalCompositeOperation }); },
+    fillRect() {}, createLinearGradient: () => ({ addColorStop() {} }), createRadialGradient: () => ({ addColorStop() {} }),
+  };
+  return { ctx, calls };
+}
+
+function withCanvas(fn) {
+  const made = [];
+  const original = globalThis.document;
+  globalThis.document = { createElement: () => { const c = { getContext: () => recorder().ctx }; made.push(c); return c; } };
+  try { return fn(made); } finally {
+    if (original === undefined) delete globalThis.document;
+    else globalThis.document = original;
+  }
+}
+
+test('NK-113: by night a building sprite gets a moonlit copy on top; by day it is drawn once', () => {
+  withCanvas(made => {
+    const image = { complete: true, naturalWidth: 1024 };
+    const { ctx, calls } = recorder();
+    drawSprite(ctx, image, 0, 0, 64);
+    assert.equal(calls.length, 1, 'by day only the picture');
+    setSpriteNight(0.6);
+    try {
+      drawSprite(ctx, image, 0, 0, 64);
+      drawSprite(ctx, image, 10, 0, 64);
+    } finally { setSpriteNight(0); }
+    assert.equal(calls.length, 5);
+    assert.notEqual(calls[2].image, image, 'the second picture is the moonlit copy');
+    assert.equal(calls[2].image, calls[4].image, 'the copy is made once and reused');
+    assert.equal(made.length, 1);
+    assert.equal(made[0].width, THEME.nightSprite.size, 'the copy is small (not the full 1024 px)');
+    assert.equal(calls[2].alpha, 0.6);
+    assert.equal(ctx.globalAlpha, 1, 'the opacity is restored');
+    drawSprite(ctx, image, 0, 0, 64);
+    assert.equal(calls.length, 6, 'enemies and troops drawn after the buildings stay in full colour');
+  });
+});
+
+test('NK-113: the warm pool is a soft screen-blended ellipse and leaves the drawing state as it was', () => {
+  withCanvas(() => {
+    const { ctx, calls } = recorder();
+    ctx.globalAlpha = 0.7;
+    drawPool(ctx, 100, 50, 74, 44, 0.5);
+    assert.deepEqual([calls[0].x, calls[0].y, calls[0].w, calls[0].h], [26, 6, 148, 88]);
+    assert.equal(calls[0].op, 'screen');
+    assert.equal(calls[0].alpha, 0.5);
+    assert.equal(ctx.globalCompositeOperation, 'source-over');
+    assert.equal(ctx.globalAlpha, 0.7);
+    const stops = THEME.nightLight.stops;
+    for (let i = 1; i < stops.length; i++) assert.ok(stops[i][1] < stops[i - 1][1], 'the light fades without a hard edge');
+    assert.equal(stops.at(-1)[1], 0);
+  });
+});

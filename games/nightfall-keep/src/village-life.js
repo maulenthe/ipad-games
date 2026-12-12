@@ -4,7 +4,7 @@
 // NK-112: in the morning they step out of their doors; the nearest mend what the night hit; idle people meet at the well.
 // Draws only, never changes state.
 import { THEME, alpha } from './theme.js';
-import { oval } from './drawing.js';
+import { oval, drawPool } from './drawing.js';
 import { col, rnd, villageLanes, lanePoint } from './landscape.js';
 import { villageProps } from './village-props.js';
 import { castleProjectLevel } from './sim/campaign.js';
@@ -444,7 +444,7 @@ function figure(ctx, v, act, face, now, t, job) {
 /** A lantern held out in front: warm light on the ground around the running villager. */
 function lantern(ctx, x, y, now, id, t) {
   const flicker = 0.85 + 0.15 * Math.sin(now * 13 + id * 2.3);
-  oval(ctx, x, y + 4, L.lampGlow, L.lampGlow * 0.55, alpha(THEME.landscape.lamp, 0.42 * flicker * t));
+  drawPool(ctx, x, y + 4, L.lampGlow, L.lampGlow * 0.6, 0.8 * flicker * t);
   oval(ctx, x, y + 0.4, 3.6, 3.6, alpha(THEME.landscape.lamp, 0.5 * flicker));
   ctx.strokeStyle = col('hood', t); ctx.lineWidth = 0.8;
   ctx.beginPath(); ctx.moveTo(x, y - 2.6); ctx.lineTo(x, y - 0.8); ctx.stroke();

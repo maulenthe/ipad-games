@@ -229,6 +229,11 @@ export const THEME = {
   font: '-apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Text", system-ui, sans-serif',
   radius: { panel: 18, button: 14 },
   upgrade: { scale: [1, 1, 1.12, 1.24] },
+  // NK-113: night light. A soft amber pool on the ground at each lit building (screen blend, no hard edge),
+  // and a moonlit copy of each building sprite: moon blue over the roof, lighter at the foot where the pool lights it.
+  nightLight: { color: '#ffa748', opacity: 0.95, rx: 74, ry: 44, drop: 12, keepRx: 190, keepRy: 120, keepDrop: 26,
+    flicker: 0.06, stops: [[0, 1], [0.15, 0.82], [0.3, 0.55], [0.45, 0.32], [0.6, 0.16], [0.75, 0.06], [0.9, 0.015], [1, 0]] },
+  nightSprite: { color: '#1b2550', top: 0.52, foot: 0.18, size: 256 },
   // Wooden wall line: upright pointed stakes (world px), drawn back to front.
   wall: { gap: 5.5, width: 7, height: 18, jitter: 4, tip: 6, lean: 1.2, zigzag: 3.5, rails: [0.3, 0.68],
     // NK-102: the bank of earth under a wall (width) and the gate where a road passes (half width, height, post, lintel).
