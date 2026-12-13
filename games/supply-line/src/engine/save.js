@@ -9,6 +9,8 @@ export function createSaver(slug, storage = persistentStorage) {
   const key = `${slug}:save`;
   const backupKey = `${slug}:save-backup`; // previous autosave (STANDARDS §2)
   const metaKey = `${slug}:meta`;
+  // Never rotate a known-broken main save over the backup that recovered it.
+  let mainIsBroken = false;
 
   function read(k) {
     const raw = storage.getItem(k);
@@ -21,16 +23,19 @@ export function createSaver(slug, storage = persistentStorage) {
       try {
         const json = serialize(state);
         const prev = storage.getItem(key);
-        if (prev && prev !== json && !storage.setItem(backupKey, prev)) return false;
-        return storage.setItem(key, json);
+        if (prev && prev !== json && !mainIsBroken && !storage.setItem(backupKey, prev)) return false;
+        const saved = storage.setItem(key, json);
+        if (saved) mainIsBroken = false;
+        return saved;
       } catch { return false; }
     },
     /** Main save, or the backup if the main one is missing or broken. */
     load() {
       try {
         const main = read(key);
-        if (main) return main;
+        if (main) { mainIsBroken = false; return main; }
       } catch (e) {
+        mainIsBroken = true;
         console.warn('Spielstand defekt, versuche Backup', e);
       }
       try { return read(backupKey); } catch { return null; }
