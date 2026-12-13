@@ -815,3 +815,31 @@ Befund v0.300.1 Frostsee W10 bei Tag (Bot `FLAK_F`, 1180 × 820): Auf dem Schnee
 
 **Prüfung X:** `node tests/shot-frostsee.mjs` W10 (Zoom 0,8 und 1,7) und `node tests/shot-day.mjs` Kohlental W3. Ein Tester sagt zur Anlage „kleine Häuser“, nicht „Symbole“, und folgt ohne Text dem Messing nur über Wege und Gleise. Pixel: auf dem Luftweg kein Pixel mit Farbton 35–50° und Sättigung > 40 % (Gold); Kontrast Dach : Boden ≥ 4 : 1 je Rolle (`day-plate.test.js`).
 **Reihenfolge für den Lead:** X2 (Werte und ein Zweig in `airview.js`, größter Lesbarkeits-Gewinn) → X1 Werkhalle und HQ → Labor und Platte. Keine Bilder, kein Spielstand-Wechsel. Fällt die Optik-Wahl auf „Nacht“, gilt X nur auf Frostsee und Kohlental.
+
+### Y. Tag auf allen Karten: der Rollout (Art, 12.12., 19:37) – gebaut (v0.316.0–v0.321.0), archiviert 13.12., 19:37
+Befund Bergpass W10 bei Nacht (Bot `FOOT_P`, v0.306.0, 1180 × 820): Boden außen L* 16, im Netz L* 22, Pfad L* 27 – die Leiter A2 stimmt, aber alles außer den Gebäuden liegt unter L* 27. Kuppen (U1) und Bergstriche (U2) sind gebaut, man sieht sie kaum. Zum Vergleich Frostsee bei Tag: Schnee L* 81, jedes Teil liest sich sofort. Heute zeigen nur 2 von 15 Karten den Tag (`CONFIG.dayPlate`: Kohlental, Frostsee). Spielt Mauritz Kapitel II, sieht er wieder die dunkle Platte, die er „hässlich“ nannte.
+**Leitsatz: „Eine Anlage, ein Licht.“** Alle Karten außer der Polarnacht liegen bei Tag. Die Nacht ist ein Ereignis (Polarnacht, Endlos-Nacht J1), kein Grundzustand.
+
+**Y1 Reihenfolge und Palette je Karte** (je Schritt ein Paket; nach jedem Schritt `shot-day.mjs` der Karte, W3, gleicher Bau):
+| Schritt | Karten | Palette | Neu zu zeichnen |
+|---|---|---|---|
+| 1 | Messingküste, Kupferschlucht, Rostfluss, Eisenkessel | `day` (Q3 I) – nur in `dayPlate` eintragen | Brücke Rostfluss: Deck `#8a6a48`, Fugen `#5e4630`, Geländer Messing; Deck : Wasser ≥ 2 : 1 |
+| 2 | Bergpass, Ausgeschöpft | neu `mountainDay` = Q3 II mit Höhenlinien | Hang Y2, Tagebau Y3 |
+| 3 | Salzküste, Vorposten, Hafenfestung | neu `coastDay` = Q3 II ohne Höhenlinien, Kuppen U1 mit Tag-Werten | Brandung Y2 |
+| 4 | Eisgang, Gletscher, Nordlager | `winterDay` (W, gebaut) | Eisbruch und Gletscher-Zunge prüfen: Risse `#5d7487` @ 0,5 auf Eis `#a9c3d6` |
+| – | Polarnacht | bleibt Nacht (W4) | – |
+- Feldzug-Pläne (`THEME.plan`) und HUD ändern sich nicht. Die Kapitel-Titelbilder bleiben Dämmerung: Sie sind der Blick „von der Front zurück“, die Karte ist die Anlage auf dem Tisch.
+
+**Y2 Kapitel II bei Tag – was Q3 noch nicht festlegt:**
+- **Hang (Bergpass, ersetzt die Strich-Fläche aus U2 und Q3):** Bergstriche Tag `#5e6a62` @ 0,45 nur in den **oberen 2 Feldern** unter der Oberkante, darunter nur der Boden-Verlauf (+4 % → −6 %, U2). Die Striche stehen in Reihen versetzt (Ziegelverband), nicht im Raster. Grund: Das heutige Feld aus gleich langen Strichen über die ganze Breite liest sich wie Regen oder ein Lineal.
+- **Brandung (Küsten):** am Ufer ein Streifen Sand `#cbbf9a` 0,15 Felder, davor Gischt `#f4f1e8` @ 0,5, 2 px, folgt der Uferlinie mit 0,1 Feldern Abstand. Gischt bewegt sich nicht (Unruhe-Budget gehört den Gegnern).
+- **Salz:** Feld `#e4e1d6`, Rand `#8a8578` 1,5 px (Q3) – Salz ist heller als der Boden, darum immer mit Rand.
+
+**Y3 Tagebau bei Tag (Ausgeschöpft):** Stufen nicht mit Schwarz abdunkeln (`TERRACE.shade` `#05070a` macht bei Tag Schmutz, Q1). Bei Tag: jede Stufe tiefer = Boden −5 L* und 4 % kühler (Richtung `#8a9296`); Kante oben Sand `#e2d6b8` 2,5 px, Schatten darunter `rgba(30,40,45,0.28)` 0,16 Felder (Biom-Schatten Q3). Grenze: tiefste Stufe ≥ L* 50, sonst kippt der Kontrast Pfad : Boden unter 3,5 : 1.
+
+**Y4 Bei „Nacht“** (gebaut in v0.310.0; U3 und die Strich-Reihen gelten auch bei Tag, dort nur mit den Tag-Werten aus Y2): nur U3 (Massiv: 2 Nachbar-Gipfel 60 % und 45 %, 0,7 Felder nach oben versetzt) und die Bergstrich-Reihen aus Y2 mit Nacht-Werten (`#e8efe9` @ 0,18).
+**Grenze Y:** Je Karte höchstens 6 Bodenfarben (Q3). Kein Schritt ändert Messing, Kupfer, Güter- oder Gegnerfarben.
+**Prüfung Y:** `shot-day.mjs` je Karte W3: Boden : Pfad ≥ 3,5 : 1, Körper : Boden ≥ 4 : 1 (`day-plate.test.js` je Karte in `dayPlate`). Die 14 Tag-Karten nebeneinander bei 300 px Breite: Jedes Kapitel hat ein eigenes Grundlicht (I warm-grün, II kühl-grau, III weiß-blau).
+**Bilder – Prüfung 13.12., 13:37 (Feldzug 1180 × 820, Ende Kapitel I nach Eisenkessel): bestanden, keine Bestellung.** Feldzug und Endfenster sind dunkle Rahmen in der Sprache des HUD (Kopfleiste `#1a1f1c`); das Bild liegt dort @ 0,55 unter einem Schleier @ 0,55 (H2). Ein Tag-Bild würde darunter grau und flach – Dämmerung trägt den Rahmen besser. Regel bleibt (Y1): Titel- und Endbilder = Dämmerung, „Blick von der Front zurück“. Rest: Das Kapitel-III-Titelbild zeigt Nacht mit Schneefall; das passt zum Finale (Polarnacht), nicht zu Frostsee – bleibt, kein Geld dafür.
+**Vorab-Prüfung Y1 Schritt 1 (13.12., 07:37, Rostfluss W8, Bot `BRIDGE_R`, `dayPlate` nur im Test um `rostfluss` ergänzt):** Ohne neuen Code liest sich die Karte bei Tag sofort (Wiese, Pfad, Türme, Wald, Häuser). **Ein Fehler:** Der Fluss bleibt Nacht-Wasser (`shoreArt.river.deep` `#101f24`, oben grau `#4a5654` mit dunklen Strichen) und nur sein Rand nimmt das Tag-Wasser `#5f9cb2`. Er liest sich als schwarze Schlucht oder Straße. → Y5.
+**Y5 Fluss bei Tag** (alle `river`-Felder auf Tag-Karten, gilt mit Schritt 1): Mitte `#3f7a92` (Q3 Meer; Wiese : Fluss 2,5 : 1), Rand `#5f9cb2` wie heute, Strömungs-Striche `#ffffff` @ 0,35, 1 px (statt `#2b4a52`). Ufer: Kies `#a89f86` 0,08 Felder. Brücke: Deck `#c9a878` (Deck : Fluss 2,1 : 1, ersetzt `#8a6a48` aus Y1), Fugen `#8a6a48`, Geländer Messing, darunter Schatten auf dem Wasser `rgba(20,40,50,0.35)` 0,08 Felder. Grenze: Fluss nie dunkler als `#3f7a92` (sonst wieder Schlucht), Striche ≤ 1 je Feld.
