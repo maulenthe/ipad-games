@@ -202,6 +202,28 @@ test('endless headquarters upgrades survive historical save migrations and conti
   }
 });
 
+test('HQ IV and V actually built by save-v31 game code survive migration', () => {
+  const { stages } = JSON.parse(readFileSync(new URL('./historical-hq.json', import.meta.url), 'utf8'));
+  assert.equal(stages.length, 2);
+  for (const [index, old] of stages.entries()) {
+    const hq = old.buildings.find(b => b.type === 'hq');
+    assert.equal(old.saveVersion, 31);
+    assert.equal(hq.level, index + 4);
+    const back = deserialize(JSON.stringify(old));
+    const loaded = back.buildings.find(b => b.id === hq.id);
+    assert.equal(back.saveVersion, SAVE_VERSION);
+    assert.equal(loaded.level, hq.level);
+    assert.equal(loaded.invested, hq.invested);
+    assert.equal(loaded.store.bolts, hq.store.bolts);
+    assert.equal(back.gold, old.gold);
+    for (let tick = 0; tick < 100; tick++) step(back, DT);
+    checkInvariants(back, `historical HQ ${hq.level}`);
+    const resumed = deserialize(serialize(back));
+    for (let tick = 0; tick < 100; tick++) { step(back, DT); step(resumed, DT); }
+    assert.deepEqual(JSON.parse(serialize(resumed)), JSON.parse(serialize(back)));
+  }
+});
+
 test('determinism: same seed + same actions = same final state', () => {
   const a = fuzz(42, 600);
   const b = fuzz(42, 600);
