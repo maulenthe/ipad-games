@@ -59,12 +59,11 @@ import { level, difficultyId, startLives } from './sim/difficulty.js';
 import { normalizeStars, nextMap, isGuided, menuDifficulty, endlessGoal } from './campaign.js';
 import { arsenalFill } from './sim/logistics.js';
 import { watchStores } from './storewatch.js';
-import { breachReport } from './sim/breach.js';
 import { challengeOf, challengeText, buildLimit } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
 import { feedCause } from './feedcause.js';
 import { radioHole } from './sim/jammer.js';
-import { depotSuggestions, suggestionText, supplyStep, stepTarget, depotSpotFor, breachStep, breachFire, breachGold, breachSlow, stageGain, freshSpots, spotsLabel } from './netplan.js';
+import { depotSuggestions, suggestionText, supplyStep, stepTarget, depotSpotFor, stageGain, freshSpots, spotsLabel } from './netplan.js';
 import { createInfoModel, fmtNum, goodName, toolNote } from './infomodel.js';
 import { createForecastRun } from './forecastrun.js';
 import { netGaps, gapFor, gapAlert, gapCostsStar } from './netgap.js';
@@ -73,6 +72,7 @@ import { createCoachFlow } from './coachflow.js';
 import { createSupplyPreview } from './supplypreview.js';
 import { createSteerView } from './steerview.js';
 import { createEndFlow } from './endflow.js';
+import { createDefeatNotes } from './defeatnotes.js';
 import { createHeldMoment } from './heldmoment.js';
 import { installDevHooks } from './devhooks.js';
 import { drawNetAims } from './netaimview.js';
@@ -1147,21 +1147,9 @@ function forecastJumped(base, shown, now) {
   if (pop) jumpPop = Object.assign(pop, { of: state });
   return noise;
 }
-let slowNote = null; // QA 07.12.: { of: state, wave, step } – the slow step the preview named, for the defeat window
-// SL-042: the fire step the preview named in the build phase; the defeat window of that wave names the same step.
-let fireNote = null; // { of: state, wave, text, type }
-function noteFire() {
-  const text = duelAdvice();
-  fireNote = text ? { of: state, wave: state.wave + 1, text, type: duel.price?.type ?? null } : null;
-  const nf = nextForecast();
-  const slow = !text && nf && !nf.ok && nf.lives > 0 ? slowStep(state, nf) : null;
-  slowNote = slow ? { of: state, wave: state.wave + 1, step: slow } : null;
-  // POLISH 1.1: the gold plan the preview showed; the defeat window of that wave repeats it while the gold is idle.
-  const f = nextForecast();
-  const g = f && f.lives > 0 ? goldPreview(f, true) : null; // the defeat window names the plan on every difficulty
-  goldNote = g ? { of: state, wave: state.wave + 1, note: g.note, cost: gp.shown.g.plan.cost } : null;
-}
-let goldNote = null; // POLISH 1.1: { of: state, wave, note, cost }
+// Code-Atlas Scheibe 37: the steps the preview named and the breach report after a defeat (defeatnotes.js).
+const defeat = createDefeatNotes({ state: () => state, duelAdvice, duelType: () => duel.price?.type ?? null, nextForecast, slowStep, goldPreview,
+  goldPlanCost: () => gp.shown.g.plan.cost, lastForecast: () => fc.last });
 let callBonus = 0; // QA 07.12.: gold of the early call, shown in the wave banner
 
 /** Ernte 07.12.: the supply line of the preview carries the last change of the forecast („+5 ♥“) for a few seconds. */
@@ -1303,7 +1291,7 @@ function updateWaveButton() {
       ui.setWave(call, `${t('+{gold} Gold', { gold: fmt(bonus) })}${fill} · ${when}`, true, !state.hold && state.countdown < 10, null, callCost(nextForecast()));
     }
     const piers = getMap(state.mapId).piers;
-    noteFire();
+    defeat.note();
     ui.setPreview(t('Welle {n}', { n: state.wave + 1 }), freshMarked(wavePreview(state.wave + 1, piers ? piers.length : 1, state)), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), advise() ? coverView() : plainCover(coverView()), countChange(state.wave + 1, state), withJump(supplyPreview(state)), steer.steerPreview(state), finalePreview());
   } else if (state.phase === 'wave') {
     // Spielgefühl (v0.46.0): the bar fills as the wave melts; a tap shows the enemy closest to the gate.
@@ -1471,25 +1459,9 @@ function freshMarked(items) {
   return items;
 }
 
-// SL-024 part 2: after a defeat the map shows where the front broke and why (src/sim/breach.js).
-let breach = null; // { of: state, ...breachReport }
-/** QA 2026-12-02 (Kohlental W13): measured demand of the lost wave (last forecast of this wave), or null. */
-function lostWaveNeeds() {
-  return fc.last?.of === state && fc.last.wave === state.wave ? fc.last.needs : null;
-}
-
+/** SL-024 part 2: where the front broke after a defeat (defeatnotes.js); hoisted for the end flow. */
 function breachView() {
-  if (state.phase !== 'lost') return null;
-  if (breach?.of !== state) {
-    const fire = fireNote?.of === state && fireNote.wave === state.wave ? fireNote : null;
-    // POLISH 1.1: the gold plan of the preview, when that gold was still idle at the defeat.
-    const gold = goldNote?.of === state && goldNote.wave === state.wave && state.gold >= goldNote.cost * CONFIG.goldPlan.idleShare ? goldNote : null;
-    // QA 07.12. (Kohlental W14): the slow step of the preview (more factories saved no life) comes back here.
-    const slow = !fire && slowNote?.of === state && slowNote.wave === state.wave ? slowNote.step : null;
-    const report = breachStep(state, breachReport(state, lostWaveNeeds()));
-    breach = { of: state, ...breachGold(breachFire(slow ? breachSlow(state, report, slow) : report, fire), gold) };
-  }
-  return breach;
+  return defeat.breachView();
 }
 
 // QA-Spaß 09.12. (Weiche 7/10): the spots of the last land stage, cached while the buildings and the wave stay the same.

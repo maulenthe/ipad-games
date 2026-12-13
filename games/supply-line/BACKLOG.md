@@ -14,7 +14,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 > **Probe „Feuer am Osttor“ (v0.323.0):** Kette C von Anfang an, Ölfeld (24–25, 13–14), Karte nach W19. **Bei Ja:** Kette C (mit gefrorenem Öl) auf Nordlager/Gletscher prüfen; offen: ohne Stufe 3 bleiben 876 Gold liegen. **Bei Nein:** `startTech`, Ölfeld und `coldOil` zurück, `broodAct` behält `fire`.
 > **Wartet aufs Spaß-Tor:** Ausblick aufs Finale (Nordlager), Feuer am Osttor (Polarnacht, jetzt Stufe 2). Säure zersetzt: bleibt → v0.325.0.
 > **Bei Ja Finale:** `CONFIG.finale.maps` + Salzküste, Ausgeschöpft (Balance 13.12., Bot-Test in `finale.test.js`); Frostsee erst, wenn der Plan neue Türme nennt.
-> **Sonst:** Atlas-Scheiben 35–36 fertig (v0.326.3–4: Ende der Partie in `endflow.js`, gehaltene Welle in `heldmoment.js`, `main.js` 1.861 → 1.679; Test `code-size.test.js`). Offen über 1.500 nur `main.js`. Nächste Scheibe: Vorschau-Notizen (`slowNote`/`fireNote`/`goldNote`, `breachView`) oder Meilenstein/Endlos-Start aus `main.js`, `drawBuildings` (72) oder `drawBreach` (50), oder Ideen „Armbrust: Kadenz mit eigenem Moment“ / „Brand-Regel“ als Probe, sobald ein Platz frei ist.
+> **Sonst:** Atlas-Scheiben 35–37 fertig (v0.326.3–4, v0.327.1: `endflow.js`, `heldmoment.js`, `defeatnotes.js`; `main.js` 1.861 → 1.651; Test `code-size.test.js`). Offen über 1.500 nur `main.js`. Nächste Scheibe: Meilenstein/Endlos-Start aus `main.js`, `drawBuildings` (72) oder `drawBreach` (50), oder Idee „Brand-Regel“ als Probe, sobald ein Platz frei ist.
 > **Gemessen, nicht gebaut:** Gletscher – Meisterstufe ist dort keine Wahl: Der Bot gibt bis W22 alles aus (100–200 Gold je Welle), das Gold von 1.200 kommt erst in W23–W25; ohne Stufe 3 gleich viel ♥ wie mit (`tests/glacier-master-try.mjs`). Vorposten – Spätwellen-HP ist kein Hebel (`tests/vor-master-try.mjs`); Nordlager-Finale bricht am Holz (Idee „letzter Wald als Wahl“).
 > Ältere Stand-Notizen: Git-Historie von `BACKLOG.md` und `BACKLOG_ARCHIV.md`.
 
@@ -72,6 +72,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- Code-Atlas Scheibe 37: Vorschau-Notizen und Bruch-Bericht nach der Niederlage in `defeatnotes.js` (`main.js` 1.678 → 1.651) – v0.327.1
 - Jetzt oder Finale: Ausbau-Wirkung gegen die nächste Welle (Panzer, verschenkter Rest), Tabelle „Jetzt / Finale“ auf allen Karten (QA-Spaß 12.12. „immer Grün“) – v0.327.0
 - Spielstand-Robustheit D2: HQ IV/V mit echten Ausbauaktionen des Spielcodes v31 als Teststand, lädt und läuft identisch weiter (Codex, #114) – v0.326.2
 - Spielstand-Robustheit D2: Endlos-HQ IV/V in historischen Ständen v31–v47 laden und laufen identisch weiter (Codex, #113) – v0.326.1

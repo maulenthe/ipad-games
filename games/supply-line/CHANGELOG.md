@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.327.1 – 2026-12-13 · Aufräumen im Code (keine sichtbare Änderung)
+- Was die Wellen-Vorschau in der Bauphase rät (Feuer-Schritt, langsamer Schritt, Gold-Plan) und der Bruch-Bericht nach einer Niederlage haben eine eigene Datei. Das Niederlage-Fenster nennt denselben Schritt wie vorher. Im Spiel ändert sich nichts.
+
 ## v0.327.0 – 2026-12-13 · Jetzt oder Finale: Jeder Ausbau rechnet mit der echten Welle
 - **Die Ausbau-Karten rechnen mit den Gegnern der nächsten Welle.** Ein harter Bolzen auf einen Schwarm mit 6 Leben verschenkt den Rest, Panzer schlucken einen Teil jedes Treffers. Die Zahl bei „Wirkung“ zählt jetzt nur, was ein Treffer dort wirklich abzieht.
 - **Über den Karten steht auf jeder Karte die Tabelle „Jetzt“ und „Finale“:** z. B. „Jetzt (W1): Präzision +25 % · Kadenz +67 %“ und „Finale (W22): Präzision +100 % · Kadenz +67 %“. Grün ist der bessere Weg je Zeile. So wählst du: schnell schießen gegen die Schwärme von heute oder hart treffen für die zähen Wellen am Ende. Auf Polarnacht und Nordlager bleibt die Zeile gegen den Dampfkoloss.
