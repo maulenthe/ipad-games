@@ -19,6 +19,7 @@ import { drawPuddles, drawMines, drawShells, drawFx } from './shotview.js';
 import { drawShadow, drawHqPlate, drawSelection } from './sitemarks.js';
 import { createUpgradeFx } from './upgradefx.js';
 import { createGhostView } from './ghostview.js';
+import { drawDryMarks } from './drymarks.js';
 import { createTerrainCache } from './terraincache.js';
 import { createGauges, bar, warnIcon } from './gaugeview.js';
 // Drawing only – never mutates game state. Look & motion follow ART.md, colours come from theme.js.
@@ -1260,7 +1261,7 @@ export function createRenderer(canvas) {
     }
     probeLayer(L?.marks); // layer 12: slope flash of the learning card
     drawBreach(state, view.breach, T, now, view.breachPlate !== false);
-    drawDryMarks(state, view.dry, T, now);
+    drawDryMarks(ctx, state, view.dry, T, now);
     drawSoonMarks(state, view.soon, T);
     drawLabels(T, cam, view.avoid);
   }
@@ -1462,68 +1463,6 @@ export function createRenderer(canvas) {
       const y = (g.y - g.dy * S.inset) * T - (g.dy === 0 ? T * 1.25 : 0);
       ctx.globalAlpha = 0.8 + 0.2 * pulse;
       gapPill(`${st.count} ▶`, x, y, THEME.danger, size);
-    }
-    ctx.restore();
-  }
-
-  /**
-   * Spielgefühl (v0.65.0, QA 2026-12-01): after a tap on the supply line of the preview, every tower that stood
-   * empty in the last wave gets a pulsing dashed ring and its empty time („14 s leer“). Longest first: red, else orange.
-   */
-  function drawDryMarks(state, dry, T, now) {
-    if (!dry) return;
-    const fade = Math.min(1, dry.left / 0.6);
-    const pulse = 0.5 + 0.5 * Math.sin(now * 4);
-    const top = dry.list[0]?.secs ?? 0;
-    ctx.save();
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = `700 ${Math.round(T * 0.28)}px ${THEME.font}`;
-    for (const { id, secs } of dry.list) {
-      const b = state.buildings.find((x) => x.id === id);
-      if (!b) continue;
-      const c = centerOf(b);
-      const col = secs >= top ? THEME.danger : THEME.warn;
-      const x = c.x * T;
-      const y = c.y * T;
-      ctx.globalAlpha = fade * (0.65 + 0.35 * pulse);
-      ctx.strokeStyle = col;
-      ctx.lineWidth = T * 0.09;
-      ctx.setLineDash([T * 0.2, T * 0.14]);
-      ctx.beginPath(); ctx.arc(x, y, T * (0.62 + 0.06 * pulse), 0, Math.PI * 2); ctx.stroke();
-      ctx.setLineDash([]);
-      const text = t('{n} s leer', { n: secs });
-      const w = ctx.measureText(text).width + T * 0.3;
-      const ly = y - T * 1.05;
-      ctx.globalAlpha = fade;
-      ctx.fillStyle = THEME.panel;
-      ctx.beginPath(); ctx.roundRect(x - w / 2, ly - T * 0.21, w, T * 0.42, T * 0.21); ctx.fill();
-      ctx.fillStyle = col;
-      ctx.fillText(text, x, ly + T * 0.01);
-    }
-    // QA 2026-12-02 (Rostfluss W5): the free tile for the advised depot – dashed square in the network colour, „+ Depot“.
-    if (dry.spot) {
-      const size = CONFIG.buildings.depot.size * T;
-      const x = dry.spot.col * T;
-      const y = dry.spot.row * T;
-      ctx.globalAlpha = fade * (0.7 + 0.3 * pulse);
-      ctx.fillStyle = THEME.ok;
-      ctx.globalAlpha *= 0.18;
-      ctx.fillRect(x, y, size, size);
-      ctx.globalAlpha = fade * (0.7 + 0.3 * pulse);
-      ctx.strokeStyle = THEME.ok;
-      ctx.lineWidth = T * 0.08;
-      ctx.setLineDash([T * 0.18, T * 0.12]);
-      ctx.strokeRect(x + T * 0.04, y + T * 0.04, size - T * 0.08, size - T * 0.08);
-      ctx.setLineDash([]);
-      const text = '+ Depot';
-      const w = ctx.measureText(text).width + T * 0.3;
-      const ly = y - T * 0.32;
-      ctx.globalAlpha = fade;
-      ctx.fillStyle = THEME.panel;
-      ctx.beginPath(); ctx.roundRect(x + size / 2 - w / 2, ly - T * 0.21, w, T * 0.42, T * 0.21); ctx.fill();
-      ctx.fillStyle = THEME.ok;
-      ctx.fillText(text, x + size / 2, ly + T * 0.01);
     }
     ctx.restore();
   }

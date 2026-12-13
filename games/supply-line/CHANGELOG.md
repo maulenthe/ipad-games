@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.314.3 – 2026-12-13 · Aufräumen im Code (keine sichtbare Änderung)
+- Die Ringe an leeren Türmen („14 s leer“) und das Feld „+ Depot“ nach einem Tipp auf die Nachschub-Zeile stehen jetzt in einer eigenen Datei. Im Spiel ändert sich nichts.
+
 ## v0.314.2 – 2026-12-13 · Aufräumen im Code (keine sichtbare Änderung)
 - Die Nachschub-Zeile der Wellen-Vorschau (Prognose, Ursache, Rat, Bedarfsbalken) und das Bau-Geisterbild am Finger (Reichweite, neues Netz-Land, Lücke zum Netz) stehen jetzt in eigenen Dateien. Im Spiel ändert sich nichts.
 

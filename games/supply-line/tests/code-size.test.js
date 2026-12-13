@@ -12,12 +12,13 @@ test('Code-Atlas: ui.js stays at 1500 lines or less; the wave preview and the ch
   assert.match(ui, /import \{ createChoiceWindows \} from '\.\/choicewindow\.js';/);
 });
 
-test('Code-Atlas: render.js shrinks – the upgrade moments live in upgradefx.js, the build ghost in ghostview.js', () => {
-  assert.ok(lines('render.js') <= 1710, `render.js ${lines('render.js')} lines`);
+test('Code-Atlas: render.js shrinks – the upgrade moments live in upgradefx.js, the build ghost in ghostview.js, the dry marks in drymarks.js', () => {
+  assert.ok(lines('render.js') <= 1650, `render.js ${lines('render.js')} lines`);
   const render = readFileSync(new URL('../src/render.js', import.meta.url), 'utf8');
   assert.match(render, /createUpgradeFx\(ctx, \{ zoom: \(\) => zoomNow, lamp: \(\) => socketLamp \}\)/);
   assert.match(render, /createGhostView\(ctx, \{ zoom: \(\) => zoomNow, badge, labels: labelQ \}\)/);
-  assert.doesNotMatch(render, /function drawGhost/);
+  assert.match(render, /import \{ drawDryMarks \} from '\.\/drymarks\.js';/);
+  assert.doesNotMatch(render, /function drawGhost|function drawDryMarks/);
 });
 
 test('Code-Atlas: main.js shrinks – tutorial flow in coachflow.js, debug hooks in devhooks.js, supply line in supplypreview.js', () => {

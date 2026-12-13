@@ -9,10 +9,10 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
-> **Stand v0.314.2 (SL-Lead, 13.12.) – Code-Atlas Scheiben 27–28:** `src/supplypreview.js` (`createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice, slowStep, goldPreview, checkedNow })` → `supplyPreview(st)`; `brokenChain`, `dryNote`, `goLabel` leben dort), `src/ghostview.js` (`createGhostView(ctx, { zoom, badge, labels })` → `drawGhost`). `main.js` 1926, `render.js` 1707, Wächter `tests/code-size.test.js`. Quelltext-Tests der Vorschau lesen `main.js` + `supplypreview.js`.
+> **Stand v0.314.3 (SL-Lead, 13.12.) – Code-Atlas Scheiben 27–29:** `src/supplypreview.js` (`createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice, slowStep, goldPreview, checkedNow })` → `supplyPreview(st)`; `brokenChain`, `dryNote`, `goLabel` leben dort), `src/ghostview.js` (`createGhostView(ctx, { zoom, badge, labels })` → `drawGhost`), `src/drymarks.js` (`drawDryMarks(ctx, state, dry, T, now)`). `main.js` 1926, `render.js` 1646, Wächter `tests/code-size.test.js`. Quelltext-Tests der Vorschau lesen `main.js` + `supplypreview.js`.
 > **Wartet aufs Spaß-Tor 13.12.:** Wintertag (Frostsee, 08:36), Säure zersetzt (Salzküste, 14:35), Ausblick aufs Finale (Nordlager, 17:45). 3 Proben offen → keine neue Probe.
 > **Bei Ja:** Wintertag → FEEDBACK Art Y (Tag auf allen Karten, Schritt 1 zuerst). Säure → Hafenfestung nachmessen (`acid-flak-try.mjs`, `GROW=1`). Finale → `CONFIG.finale.maps` + Salzküste, Ausgeschöpft (Balance 13.12., Bot-Test in `finale.test.js`); Frostsee erst, wenn der Plan neue Türme nennt; Rechenzeit iPad prüfen.
-> **Sonst:** Atlas `main.js` (`updateUI` 122 Zeilen: Phasenwechsel-Block Welle → Bau), `render.js` (`drawBuildings` 117, `drawDryMarks`), oder Ideen „Armbrust: Kadenz mit eigenem Moment“ / „Brand-Regel“ als Probe, sobald ein Platz frei ist.
+> **Sonst:** Atlas `main.js` (`updateUI` 122 Zeilen: Phasenwechsel-Block Welle → Bau), `render.js` (`drawBuildings` 117, `drawFront` mit `roadEdges`), oder Ideen „Armbrust: Kadenz mit eigenem Moment“ / „Brand-Regel“ als Probe, sobald ein Platz frei ist.
 > **Gemessen, nicht gebaut:** Vorposten – Spätwellen-HP ist kein Hebel (`tests/vor-master-try.mjs`); Nordlager-Finale bricht am Holz (Idee „letzter Wald als Wahl“).
 > Ältere Stand-Notizen: Git-Historie von `BACKLOG.md` und `BACKLOG_ARCHIV.md`.
 
