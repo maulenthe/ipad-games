@@ -196,6 +196,7 @@ export function createInfoPanel(info, host) {
       infoStruct = struct;
       const status = el('div', { class: 'status' });
       let costs = null;
+      let allCosts = null;
       const values = model.lines.map(() => el('b', {}));
       // QA 2026-11-30: status under the name, combat values as tiles – so „Abreißen“ fits at 1180×820.
       const lineEls = [];
@@ -350,6 +351,14 @@ export function createInfoPanel(info, host) {
           }
           row.append(box);
         });
+        // QA-Spaß 13.12. („Präzision ×24 – Klickorgie“): one tap upgrades every tower of this type at the same stage.
+        // Each button stands under its card; the price refreshes with the gold (allCosts).
+        allCosts = model.paths.map(() => null);
+        if (model.paths.some((p) => p.all)) {
+          parts.push(el('div', { class: `paths-all${layout.one ? ' one' : ''}` }, ...model.paths.map((p, i) => (p.all
+            ? el('button', { class: 'btn upall', onclick: () => handlers.onTowerUpgrade(id, i, true) }, allCosts[i] = el('span', {}))
+            : layout.done[i] ? null : el('span', {}))).filter(Boolean)));
+        }
       }
       if (model.steer) {
         // Probe Werk-Vorrang (Frostsee): the same ★ toggle as a tower's, with one line who gets the short goods first.
@@ -394,7 +403,7 @@ export function createInfoPanel(info, host) {
         parts.push(el('div', { class: 'ctl-label' }, t('Ausbau')), depot.card);
       }
       info.replaceChildren(...parts);
-      infoRefs = { status, values, words, costs, panelWarn, warnKey: '', depot, factory };
+      infoRefs = { status, values, words, costs, allCosts, panelWarn, warnKey: '', depot, factory };
       if (info.classList.contains('hidden')) host.tuckReport(); // one card at a time
       info.classList.remove('hidden');
       host.syncMini();
@@ -419,6 +428,12 @@ export function createInfoPanel(info, host) {
     });
     if (infoRefs.depot) patchDepot(infoRefs.depot, model.upgrade);
     if (infoRefs.factory) patchFactory(infoRefs.factory, model.factory);
+    infoRefs.allCosts?.forEach((c, i) => {
+      const a = model.paths[i]?.all;
+      const txt = a ? t('{path} für alle {n} · {gold} Gold', { path: model.paths[i].name, n: a.n, gold: fmt(a.cost) }) : '';
+      if (c && c.dataset.t !== txt) { c.dataset.t = txt; c.textContent = txt; }
+      c?.parentElement.classList.toggle('short', !!a?.short);
+    });
     infoRefs.costs?.forEach((c, i) => {
       const n = model.paths[i]?.next;
       const txt = n ? model.paths[i].lock || t('{n} Gold', { n: fmt(n.cost) }) : '';

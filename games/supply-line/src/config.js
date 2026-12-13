@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.331.0',
+  version: '0.332.0',
 };
 
 export const CONFIG = {
@@ -647,6 +647,7 @@ export const CONFIG = {
   // QA 2026-12-02: doneNote – strip of an upgrade path at its top tier (one line next to the tree).
   panel: {
     demolishArmSeconds: 3, doneNote: 'Höchste Stufe',
+    allFrom: 3, // QA-Spaß 13.12.: „Präzision für alle n“ under the card from this many towers at the same stage
     ammoTight: 0.5, // HUD-Entwurf (CEO 09.12.): the tower panel says „knapp“ below half the ammo store
     bossHitGain: 1.1, // QA 10.12.: the boss line counts a change (damage/min, hit, time in the fire) only above ±10 %
     // Clean-Pass 2026-12-03 (Art): depot and HQ panel – load as a bar with one word, upgrade card like a tower path.

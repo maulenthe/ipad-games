@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.332.0 – 2026-12-13 · Ausbau für alle gleichen Türme mit einem Tipp
+- **Schluss mit 24 Einzel-Ausbauten:** Unter den Ausbau-Karten eines Turms steht jetzt „Präzision für alle 12 · 660 Gold“. Ein Tipp baut alle Türme dieser Art aus, die auf derselben Stufe stehen – den gewählten Turm eingeschlossen.
+- Der Knopf erscheint ab 3 gleichen Türmen. Türme, die schon eine Stufe weiter sind, bleiben, wie sie sind.
+- Reicht dein Gold nicht für alle, passiert nichts, und eine Meldung nennt den Preis. Der Knopf ist dann blass.
+- So passt der Plan der Finale-Zeile („Ausbau: Präzision ×24 an 12 Türmen“) zu zwei Tipps statt zu 24.
+
 ## v0.331.0 – 2026-12-13 · Finale: zwei Wege, ein Urteil je Zeile
 - **Zwei Wege zur Wahl:** Die Zeile „Finale“ nennt jetzt beide Wege nebeneinander, jeder mit Preis und Ergebnis: „Nachschub: +6 Sägewerke, +3 Werkstätten (315 Gold) → Niederlage“ und „Ausbau: Präzision ×24 an 12 Türmen (1.300 Gold) → hält · −6 ♥“. Der bessere Weg, der das Finale hält, ist grün mit ✓. Du wählst.
 - **Ausgeschöpft sagt, was hilft:** Wird ein Feld leer, heißt der Nachschub-Weg „Werke auf ein volles Feld mit Holz umziehen · volle Munition: hält“ – nicht mehr nur „mehr Werke dort helfen nicht“.

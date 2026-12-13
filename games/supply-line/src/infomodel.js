@@ -38,7 +38,7 @@ import { depotView } from './depotview.js';
 import { kindOf, hqGoods, AMMO_GOODS } from './sim/buildings.js';
 import { depotLoadLevel, depotCap, depotGoods } from './sim/logistics.js';
 import { talentMul } from './sim/talents.js';
-import { tiersOf, topTier, tier3NeedsTech, nextTier, checkTowerUpgrade, upgradeDelta, signalFactor, towerStats, armsMul, towerRange } from './sim/towers.js';
+import { tiersOf, topTier, tier3NeedsTech, nextTier, checkTowerUpgrade, sameStage, upgradeDelta, signalFactor, towerStats, armsMul, towerRange } from './sim/towers.js';
 import { level } from './sim/difficulty.js';
 import { lockPrice, learnBlock } from './sim/learn.js';
 import { wouldBreak, challengeText, challengeOf } from './sim/challenge.js';
@@ -320,8 +320,10 @@ export function createInfoModel(host) {
       // where the match offers tier 3 (QA-Spaß 09.12., 6/10: Durchschlag II is the biggest step, 5,5 → 14, and showed nothing).
       const boss = top === U.maxTier || next.tier === U.maxTier ? bossLine(bossHit(state, b.type, ups, i)) : null;
       // SLC-017: the Meisterstück card always names its price in ammo (the trade-off), also in the short view.
+      // QA-Spaß 13.12. (Klickorgie): the same upgrade for every tower of this type at this stage, one tap.
+      const same = st === 'ok' || st === 'gold' ? sameStage(state, b, i) : null;
       return { name: p.name, level, cap, nodes, next: { name: next.name, cost: next.cost, desc: next.desc, effect: next.effect }, lock, delta, chain, state: st, boss, end: vs.end,
-        note: note || warn || (next.master ? next.desc : '') };
+        note: note || warn || (next.master ? next.desc : ''), all: same?.ids.length >= CONFIG.panel.allFrom ? { n: same.ids.length, cost: same.cost, short: state.gold < same.cost } : null };
     });
   }
 

@@ -243,6 +243,24 @@ export function checkTowerUpgrade(state, b, path) {
   return { ok: true };
 }
 
+/**
+ * QA-Spaß 13.12. (Salzküste: „Präzision ×24 – 24 einzelne Ausbauten, eine Klickorgie“): the towers of b's type whose next
+ * tier on `path` is the same as b's and that may take it now (gold aside), b first. { ids, cost } – cost: all of them.
+ */
+export function sameStage(state, b, path) {
+  const next = nextTier(b, path, state);
+  if (!next) return { ids: [], cost: 0 };
+  const ids = [];
+  let cost = 0;
+  for (const x of [b, ...state.buildings.filter((y) => y !== b && y.type === b.type)]) {
+    const c = checkTowerUpgrade(state, x, path);
+    if (nextTier(x, path, state)?.tier !== next.tier || !(c.ok || c.rule === 'gold')) continue;
+    ids.push(x.id);
+    cost += next.cost;
+  }
+  return { ids, cost };
+}
+
 export function upgradeTower(state, b, path) {
   const check = checkTowerUpgrade(state, b, path);
   if (!check.ok) return check;
