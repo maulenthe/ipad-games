@@ -73,6 +73,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- Spielstand-Robustheit D2: Nach dem Laden der Sicherung überschreibt ein weiterer fehlgeschlagener Speicherversuch die Sicherung nicht mehr mit dem defekten Hauptstand (Codex, #122) – v0.333.1
 - Nordlager „Der letzte Wald“: Vorposten-Wälder werden spät leer, der große Wald südlich der Biegung trägt das Finale (Idee 12.12., Kurs 2) – v0.333.0
 - Spielstand-Robustheit D2: echter v40-Stand auf Ausgeschöpft (Welle 4) startet nach dem Kartenumbau bewusst bei Welle 0 neu, Einstellungen bleiben (Codex, #121) – v0.330.2
 - Spielstand-Robustheit D2: teilweise und ganz erschöpfte Rohstofffelder aus Spielcode v41 behalten beim Laden ihren Vorrat und laufen identisch weiter (Codex, #120) – v0.329.1

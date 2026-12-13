@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.333.1 – 2026-12-14 · Sicherung bleibt nach Wiederherstellung erhalten
+- Deine letzte lesbare Sicherung bleibt erhalten, wenn nach der Wiederherstellung erneut ein Speicherfehler auftritt.
+
 ## v0.333.0 – 2026-12-14 · Nordlager: Der letzte Wald
 - **Das Lager zieht zweimal um:** Im Nordlager werden jetzt auch die Wälder am Vorposten leer – der nördliche um Welle 15, der südliche um Welle 21. Ohne neues Holz fehlen in den letzten Wellen die Bolzen, und die Linie fällt im Finale.
 - **Der letzte Wald:** Südlich der Biegung liegt ein großer Wald, den bisher niemand brauchte. Drei Depots an der Ecke des Pfads vorbei und zwei Sägewerke holen sein Holz. Mit ihm hält die Gasse das Finale.
