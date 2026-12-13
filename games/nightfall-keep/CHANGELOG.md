@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.100.0 · 2026-12-13 · Fackeln an der Mauer
+
+- **Die Mauer brennt in der Nacht:** Entlang jeder Mauer stehen jetzt Fackeln auf der Dorfseite. Ihr Licht fällt warm auf den Boden und auf die Mauer. Eine Steinmauer hat mehr Fackeln als eine Palisade, die Wehrmauer die meisten; auf den Ecktürmen brennt je eine Fackel oben.
+- **Du siehst nachts, wo die Mauer schwach ist:** Ist ein Tor beschädigt, brennt nur noch jede zweite Fackel daneben. Ist es aufgebrochen, gehen die Fackeln um das Tor aus. Eine dunkle Stelle in der Mauer heißt: Hier kommt der Feind durch.
+- **Die einzelne Palisade steht aufrecht:** Eine Palisade auf der Straße ist jetzt eine kurze Wand aus spitzen Pfählen mit Wehrgang quer über den Weg – kein liegender Holzstapel mehr. Nachts hat sie zwei Fackeln.
+- **Der Burghof leuchtet nicht mehr grell:** Nachts liegt das Pflaster im Mondlicht wie die Wiese. Nur das Licht der Fackeln und der Burg wärmt den Hof.
+
 ## v0.99.0 · 2026-12-13 · Kein leerer Anfang der Nacht
 
 - **Die Nacht beginnt mit dem Feind im Bild:** Bisher liefen die Gegner zu Beginn jeder Nacht 12 bis 30 Sekunden vom Kartenrand heran, und auf dem Bildschirm passierte nichts. Jetzt läuft dieser Anmarsch im Zeitraffer: Nach 1 bis 3 Sekunden steht der erste Gegner an seinem Lager, und ab dann läuft die Nacht normal.

@@ -176,7 +176,7 @@ export const THEME = {
     // NK-079 damage: grey smoke below 66 % LP, flames below 33 %; ruins smoulder on ash.
     smokeBelow: 0.66, fireBelow: 0.33, smokeDark: ['#5a5054', '#8f8798'], ash: ['#7d7369', '#2b2a33'], char: '#3d332f' },
   // The keep per stage (0 wooden tower .. 3 fortress): sprite size and yard radius in keep radii / world units.
-  keep: { size: [4.4, 4.8, 5.2, 5.6], yard: [64, 74, 86, 98], torches: [2, 3, 4, 6],
+  keep: { size: [4.4, 4.8, 5.2, 5.6], yard: [64, 74, 86, 98], torches: [2, 3, 4, 6], yardNight: 0.6, yardLight: 0.55,
     names: ['Holzturm', 'Steinturm', 'Steinburg', 'Festung'] },
   // 3.0: a lane starts as a thin trodden track and wears in over `wearNights` to its full width
   // (base + perLoad × √traffic, at most max); from `rutsFrom` px it shows cart ruts and pebbles.
@@ -261,7 +261,12 @@ export const THEME = {
     // NK-102: the bank of earth under a wall (width) and the gate where a road passes (half width, height, post, lintel).
     bank: 18, walk: { offset: 11, lift: 9, width: 7, step: 9 }, // wall walk on the village side of a wooden wall
     gate: { wood: { half: 23, height: 42, post: 11, lintel: 6, roof: 11 }, stone: { half: 25, height: 48, post: 14, lintel: 7 },
-      fort: { half: 28, height: 56, post: 16, lintel: 8 } } },
+      fort: { half: 28, height: 56, post: 16, lintel: 8 } },
+    // NK-116: torches along the wall (village side): distance by stage, none within gateClear of a gate;
+    // within reach of a hurt gate they burn low (smoke: every second one, at `low`) or go out (broken).
+    single: 36, // NK-116: half length of a single palisade across a road (drawn as a short wall)
+    torch: { step: { wood: 84, stone: 68, fort: 56 }, inset: 12, gateClear: 40, reach: 110, low: 0.55,
+      height: 24, drop: 6, poolRx: 58, poolRy: 34, halo: 14, pool: 0.75, flicker: 0.12 } },
   dayNightSeconds: 2, // soft palette blend between day and night
 };
 

@@ -3,7 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createState } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
-import { wallGates } from '../src/render-walls.js';
+import { wallGates, wallTorches } from '../src/render-walls.js';
+import { THEME } from '../src/theme.js';
 import { openAll } from './helpers.js';
 
 const village = () => { const s = openAll(createState(1, 'normal', 'graupass')); s.gold = 9999; return s; };
@@ -40,4 +41,41 @@ test('a ring wall (no road) has no gate', () => {
   const { slots: [ring] } = applyAction(state, { type: 'buildWallLine', start: { x: 200, y: -120 }, end: { x: 90, y: -210 } });
   assert.equal(state.slots[ring].pathId, null);
   assert.deepEqual(wallGates(state, state.slots[ring].wallLine), []);
+});
+
+// NK-116: torches along the wall, on the village side, none on the gate; a hurt wall goes dark near its gate.
+test('torches stand along the wall on the village side, more for stone, none on the gate', () => {
+  const state = village();
+  const { slots } = applyAction(state, { type: 'buildWallLine', start: { x: 200, y: -120 }, end: { x: 200, y: 120 } });
+  const road = state.slots.find(s => slots.includes(s.id) && s.pathId != null);
+  const line = road.wallLine; const gates = wallGates(state, line);
+  const wood = wallTorches(line, 'wood', gates);
+  assert.ok(wood.length >= 2, 'a wall carries torches');
+  assert.ok(wood.every(p => p.x < 200), 'the torches stand on the side of the keep');
+  assert.ok(wood.every(p => Math.hypot(p.x - gates[0].x, p.y - gates[0].y) >= THEME.wall.torch.gateClear), 'no torch in the gate');
+  assert.ok(wood.every(p => p.lit === 1), 'an unhurt wall burns all its torches');
+  const long = { start: { x: 200, y: -170 }, end: { x: 200, y: 170 } };
+  assert.ok(wallTorches(long, 'fort').length > wallTorches(long, 'wood').length, 'a stronger wall has more torches');
+});
+
+test('a hurt gate dims the torches near it; a broken gate puts them out', () => {
+  const state = village();
+  const { slots } = applyAction(state, { type: 'buildWallLine', start: { x: 200, y: -170 }, end: { x: 200, y: 170 } });
+  const road = state.slots.find(s => slots.includes(s.id) && s.pathId != null);
+  const torches = () => wallTorches(road.wallLine, 'wood', wallGates(state, road.wallLine));
+  const near = (p) => Math.hypot(p.x - road.x, p.y - road.y) < THEME.wall.torch.reach + THEME.wall.torch.inset;
+  road.building.hp = road.building.maxHp * 0.2;
+  assert.ok(torches().filter(near).every(p => p.lit === 0), 'broken: dark around the gate');
+  assert.ok(torches().some(p => !near(p) && p.lit === 1), 'far along the wall the torches still burn');
+  road.building.hp = road.building.maxHp * 0.5;
+  const lits = torches().filter(near).map(p => p.lit);
+  assert.ok(lits.some(l => l === 0) || lits.every(l => l < 1), 'hurt: the torches by the gate burn low');
+});
+
+test('a ring wall without a gate burns all its torches', () => {
+  const state = village();
+  applyAction(state, { type: 'buildWallLine', start: { x: 200, y: -120 }, end: { x: 200, y: 120 } });
+  const { slots: [ring] } = applyAction(state, { type: 'buildWallLine', start: { x: 200, y: -120 }, end: { x: 90, y: -210 } });
+  const torches = wallTorches(state.slots[ring].wallLine, 'wood', []);
+  assert.ok(torches.length >= 2 && torches.every(p => p.lit === 1));
 });

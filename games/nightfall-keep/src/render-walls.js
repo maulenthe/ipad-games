@@ -1,7 +1,7 @@
 // NK-102 walls: the wall line by stage on a bank of earth, and a gate wherever a road passes through it.
 // Draws only; `wallGates` is the pure layout (tested). Lit from the upper left like the rest of the village.
 import { THEME } from './theme.js';
-import { oval } from './drawing.js';
+import { oval, drawPool } from './drawing.js';
 import { col, rnd } from './landscape.js';
 import { damageLevel } from './village-props.js';
 
@@ -25,10 +25,52 @@ export function wallGates(state, line) {
   return gates;
 }
 
+/** NK-116: torches along a wall line, on its village side, at a distance set by the wall's stage; none on a gate (its posts carry
+ * their own). A torch near a hurt gate burns low or goes out: at night the dark stretch shows where the wall is weak.
+ * Returns [{ x, y, lit }] with `lit` 0..1 (render-only layout, tested). */
+export function wallTorches(line, stage, gates = []) {
+  const T = THEME.wall.torch;
+  const { start, end } = line;
+  const dx = end.x - start.x; const dy = end.y - start.y; const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len; const uy = dy / len;
+  // The normal that points to the keep (the village side).
+  const mx = (start.x + end.x) / 2; const my = (start.y + end.y) / 2;
+  const inward = (-uy * -mx + ux * -my) > 0 ? 1 : -1;
+  const nx = -uy * inward * T.inset; const ny = ux * inward * T.inset;
+  const n = Math.max(1, Math.round(len / T.step[stage]));
+  const out = [];
+  for (let i = 0; i <= n; i++) {
+    const x = start.x + ux * len * i / n; const y = start.y + uy * len * i / n;
+    let near = null; let best = Infinity;
+    for (const g of gates) {
+      const d = Math.hypot(g.x - x, g.y - y);
+      if (d < best) { best = d; near = g; }
+    }
+    if (best < T.gateClear) continue;
+    const damage = best < T.reach ? near.damage : null;
+    const lit = damage === 'fire' || damage === 'ruin' ? 0 : damage === 'smoke' ? (i % 2 ? 0 : T.low) : 1;
+    out.push({ x: x + nx, y: y + ny, lit });
+  }
+  return out;
+}
+
+/** A torch on a pole: a warm pool on the ground and the wall, a small halo and a flickering flame. Out = a dark stub. */
+function drawTorch(ctx, x, y, top, lit, t, now, seed) {
+  const T = THEME.wall.torch;
+  ctx.fillStyle = col('bridgeDark', t); ctx.fillRect(x - 1.5, y - top, 3, top);
+  if (lit <= 0) return;
+  const f = 1 + T.flicker * Math.sin(now * 9 + seed * 2.1) * Math.sin(now * 5.3 + seed);
+  drawPool(ctx, x, y + T.drop, T.poolRx, T.poolRy, T.pool * t * lit * f);
+  drawPool(ctx, x, y - top - 3, T.halo, T.halo, T.pool * t * lit * f);
+  ctx.globalAlpha = t * lit;
+  oval(ctx, x, y - top - 3, 2.6 * f, 4.6 * f, THEME.accent.fire);
+  ctx.globalAlpha = 1;
+}
+
 /** A drawn wall line by stage: wooden stakes (level 1 and the spike path, with spikes), a stone wall
  * with battlements (stone 2) and a fortified wall with corner towers at both ends (stone 3).
  * NK-102: a bank of trodden earth carries the wall, and every road through it gets a gate. */
-export function drawWallLine(ctx, line, t, glow, building = null, gates = []) {
+export function drawWallLine(ctx, line, t, glow, building = null, gates = [], now = 0) {
   const { start, end } = line;
   const dx = end.x - start.x; const dy = end.y - start.y; const len = Math.hypot(dx, dy) || 1;
   const ux = dx / len; const uy = dy / len;
@@ -121,13 +163,13 @@ export function drawWallLine(ctx, line, t, glow, building = null, gates = []) {
       ctx.stroke();
     }
   }
-  for (const gate of gates) drawGate(ctx, gate, t, glow);
+  for (const gate of gates) drawGate(ctx, gate, t, glow, now);
   if (t > 0.05) {
-    for (const p of [start, end]) {
-      ctx.globalAlpha = t * 0.6;
-      ctx.drawImage(glow, p.x - 34, p.y - top - 26, 68, 68);
-      ctx.globalAlpha = 1;
-      oval(ctx, p.x, p.y - top, 3, 5, THEME.accent.fire);
+    // NK-116: torches along the wall; the corner towers of a fortified wall carry theirs on top.
+    const torches = wallTorches(line, towers ? 'fort' : stone ? 'stone' : 'wood', gates);
+    for (let i = 0; i < torches.length; i++) {
+      const p = torches[i];
+      drawTorch(ctx, p.x, p.y, towers && (i === 0 || i === torches.length - 1) ? top : THEME.wall.torch.height, p.lit, t, now, i + start.x);
     }
   }
   ctx.restore();
@@ -172,7 +214,7 @@ export function drawStakes(ctx, a, b, t, gates = []) {
 
 /** A gate seen from the front: two posts or towers astride the road, a door (or portcullis) between them.
  * Damage shows on the door: planks missing with smoke, broken open with fire; it flashes when hit. */
-export function drawGate(ctx, { x, y, stage, damage, hit }, t, glow) {
+export function drawGate(ctx, { x, y, stage, damage, hit }, t, glow, now = 0) {
   const G = THEME.wall.gate[stage];
   const { half, height, post } = G;
   const dark = col('bridgeDark', t); const wood = col('stake', t); const light = col('stakeLight', t);
@@ -277,14 +319,15 @@ export function drawGate(ctx, { x, y, stage, damage, hit }, t, glow) {
     ctx.fillRect(x - half - post / 2, y - height, half * 2 + post, height + 2);
     ctx.globalAlpha = 1;
   }
-  // Torches on both posts: warm light at night.
-  if (t > 0.05) {
+  // Torches on both posts: warm light at night. A gate broken open has lost its torches (NK-116).
+  if (t > 0.05 && damage !== 'fire' && damage !== 'ruin') {
+    const T = THEME.wall.torch;
     for (const side of [-1, 1]) {
       const px = x + side * (half + post / 2 + 2); const py = y - height * 0.7;
-      ctx.globalAlpha = t * 0.7;
-      ctx.drawImage(glow, px - 30, py - 30, 60, 60);
-      ctx.globalAlpha = 1;
-      oval(ctx, px, py, 2.5, 4.5, THEME.accent.fire);
+      const f = 1 + T.flicker * Math.sin(now * 9 + side * 3 + x);
+      drawPool(ctx, px, y + T.drop, T.poolRx, T.poolRy, T.pool * t * f);
+      drawPool(ctx, px, py, T.halo, T.halo, T.pool * t * f);
+      oval(ctx, px, py, 2.5 * f, 4.5 * f, THEME.accent.fire);
     }
   }
 }

@@ -313,18 +313,15 @@ export function createRenderer(canvas) {
     ctx.beginPath(); ctx.arc(x, y, 4, 0, TAU); ctx.fill();
   }
 
-  function drawPalisade(s, flash, path) {
+  function drawPalisade(s, flash, path, now) {
     const p = s;
     const px = -p.uy; const py = p.ux;
     if (!flash) {
-      const angle = Math.atan2(py, px);
-      ctx.save();
-      ctx.translate(s.x, s.y);
-      ctx.rotate(Math.cos(angle) < 0 ? angle + Math.PI : angle);
-      const sprite = loadSprite(buildingSpriteName('palisade', path));
-      const drawn = drawSprite(ctx, sprite, 0, -5, path === 'stone' ? 76 : 68);
-      ctx.restore();
-      if (drawn) return;
+      // NK-116: a single palisade is a short wall across the road – upright stakes (or masonry), no gate, torches at night.
+      const half = THEME.wall.single;
+      drawWallLine(ctx, { start: { x: s.x - px * half, y: s.y - py * half }, end: { x: s.x + px * half, y: s.y + py * half } },
+        blend, glow, s.building, [], now);
+      return;
     }
     ctx.lineCap = 'round';
     ctx.lineWidth = 9;
@@ -619,7 +616,7 @@ export function createRenderer(canvas) {
       }
     } else if (b.type === 'palisade') {
       // A wall line is drawn whole by drawWallLine; its road sections only flash when hit.
-      if (flash || !s.wallLine) drawPalisade(s, flash, b.path);
+      if (flash || !s.wallLine) drawPalisade(s, flash, b.path, now);
     }
     else if (b.type === 'gate') drawGate(s, flash);
     else if (b.type === 'fireTrap') drawTrap(s);
@@ -694,6 +691,13 @@ export function createRenderer(canvas) {
       ctx.strokeStyle = stage < 2 ? P.stone : P.roadEdge; ctx.lineWidth = stage + 2;
       ctx.beginPath(); ctx.ellipse(0, yardY, yard, yard * 0.6, 0, 0, TAU); ctx.stroke();
     }
+    // NK-116: at night the yard lies in moonlight like the meadow; only the torchlight warms it.
+    if (blend > 0.05) {
+      ctx.globalAlpha = blend * K.yardNight;
+      oval(ctx, 0, yardY, yard + 2, yard * 0.6 + 2, THEME.nightSprite.color);
+      ctx.globalAlpha = 1;
+      drawPool(ctx, 0, yardY, yard, yard * 0.6, blend * K.yardLight);
+    }
     const size = R * K.size[stage];
     const spriteY = -size * 0.105;
     const barY = yardY + yard * 0.6 + 8;
@@ -724,8 +728,7 @@ export function createRenderer(canvas) {
         const a = Math.PI * (0.12 + 0.76 * (n === 1 ? 0.5 : i / (n - 1)));
         const x = Math.cos(a) * yard; const y = yardY + Math.sin(a) * yard * 0.6;
         const flicker = 0.85 + 0.15 * Math.sin(now * 9 + i * 2.1);
-        ctx.globalAlpha = blend * 0.55 * flicker;
-        ctx.drawImage(glow, x - 30, y - 42, 60, 60);
+        drawPool(ctx, x, y - 15, 16, 16, blend * 0.7 * flicker);
         ctx.globalAlpha = blend;
         ctx.fillStyle = A.woodDark; ctx.fillRect(x - 1.5, y - 12, 3, 14);
         oval(ctx, x, y - 15, 3 * flicker, 5 * flicker, A.fire);
@@ -828,7 +831,7 @@ export function createRenderer(canvas) {
     for (const s of state.slots) {
       const line = s.wallLine;
       if (!line || line.parts.find(id => isRoadBarrierSlot(state, id)) !== s.id) continue;
-      drawWallLine(ctx, line, blend, glow, s.pathId == null ? strongest : s.building, wallGates(state, line));
+      drawWallLine(ctx, line, blend, glow, s.pathId == null ? strongest : s.building, wallGates(state, line), now);
     }
     setSpriteNight(blend);
     for (const s of state.slots) drawBuilding(state, s, now);
