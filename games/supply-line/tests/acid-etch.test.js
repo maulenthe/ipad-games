@@ -29,7 +29,8 @@ test('an etched beetle loses armour on both acid maps', () => {
   // Probe „Säure zersetzt“ (12.12.): on Salzküste the etched hit is +acidVuln on top (tests/acid-vuln.test.js).
   assert.equal(crossbowHit('salzkueste', etched), (bolt - armor + CONFIG.combat.etchArmor) * (1 + CONFIG.combat.acidVuln), 'etched: armour minus etchArmor');
   assert.equal(crossbowHit('salzkueste', { ...etched, remaining: 0 }), bolt - armor, 'worn off: armour is back');
-  assert.equal(crossbowHit('hafenfestung', etched), bolt - armor + CONFIG.combat.etchArmor, 'Hafenfestung too (08.12.)');
+  // „Säure zersetzt“ rolled out to Hafenfestung (CEO-Ja 13.12.): the same hit as on Salzküste.
+  assert.equal(crossbowHit('hafenfestung', etched), crossbowHit('salzkueste', etched), 'Hafenfestung too (08.12., 13.12.)');
   assert.equal(etchPierce({ corrosion: etched }), CONFIG.combat.etchArmor);
   assert.equal(etchPierce({ corrosion: null }), 0);
 });
@@ -67,9 +68,12 @@ test('QA 06.12.: armoured enemies lie above the runners, the etched ring above a
   assert.ok(plain > 0 && armoured > plain && ring > armoured);
 });
 
-test('QA 06.12.: the stats count etched armour, the extra damage of other towers and the falls', async () => {
+test('QA 06.12.: the stats count etched armour, the extra damage of other towers and the falls', async (t) => {
   const { summarize } = await import('../src/sim/stats.js');
-  const s = createState(1, 'hafenfestung', 'normal', 'campaign'); // without „Säure zersetzt“ (Salzküste: acid-vuln.test.js)
+  // Armour accounting alone: „Säure zersetzt“ off for this test (its own count: acid-vuln.test.js).
+  CONFIG.maps.hafenfestung.acidVuln = false;
+  t.after(() => { CONFIG.maps.hafenfestung.acidVuln = true; });
+  const s = createState(1, 'hafenfestung', 'normal', 'campaign');
   spawnEnemy(s, 'beetle', 1, 3);
   spawnEnemy(s, 'runner', 1, 3);
   const [beetle, runner] = s.enemies;
@@ -96,13 +100,16 @@ test('Paket B 08.12. („Turm nicht stark für Aufwand“): acid eats armour on 
   const { ACID_H } = await import('./bots-hafen.js');
   const { chainPlan } = await import('../src/sim/chainplan.js');
   const opts = { mapId: 'hafenfestung', rules: 'campaign', difficulty: 'normal', spend: true };
+  // Since 13.12. („Säure zersetzt“ on both acid maps) the acid opens enemies twice: armour and +acidVuln damage.
+  // Without both the same acid line loses more lives; with both it wins.
   const armor = CONFIG.combat.etchArmor;
   CONFIG.combat.etchArmor = 0;
+  CONFIG.maps.hafenfestung.acidVuln = false;
   let without;
-  try { without = playBot(ACID_H, opts); } finally { CONFIG.combat.etchArmor = armor; }
+  try { without = playBot(ACID_H, opts); } finally { CONFIG.combat.etchArmor = armor; CONFIG.maps.hafenfestung.acidVuln = true; }
   const withEtch = playBot(ACID_H, opts);
   assert.equal(withEtch.phase, 'won');
-  assert.ok(withEtch.lives >= without.lives + 2, `with ${withEtch.lives} ♥, without ${without.lives} ♥`);
+  assert.ok(without.phase === 'lost' || withEtch.lives >= without.lives + 2, `with ${withEtch.lives} ♥, without ${without.phase} ${without.lives} ♥`);
   // the plan of one tap: no coal any more
   for (const mapId of ['salzkueste', 'hafenfestung']) {
     const s = createState(1, mapId, 'normal', 'campaign');

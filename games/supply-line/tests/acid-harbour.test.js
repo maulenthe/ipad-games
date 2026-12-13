@@ -112,3 +112,16 @@ test('chain E buildings have their own look: salt heaps on the pans, acid in the
   assert.ok(record('acidworks', [0, 0]).some((p) => p.style === THEME.goods.acid));
   assert.ok(THEME.goods.salt && THEME.goods.acid, 'carriers and ammo bars have a colour for salt and acid');
 });
+
+// „Säure zersetzt“ rolled out (CEO-Ja 13.12.): the rule helps the acid line that does not read every storm.
+test('Hafenfestung: with „Säure zersetzt“ the acid line without a look at the preview loses fewer lives', (t) => {
+  const opts = { mapId: ID, rules: 'campaign', spend: true };
+  const on = playBot(ACID_H, opts);
+  assert.equal(on.phase, 'won');
+  assert.ok(on.stats.etch.dmg > 5000, `extra damage ${Math.round(on.stats.etch.dmg)}`);
+  CONFIG.maps[ID].acidVuln = false;
+  let off;
+  try { off = playBot(ACID_H, opts); } finally { CONFIG.maps[ID].acidVuln = true; }
+  assert.ok(off.phase === 'lost' || on.lives >= off.lives + 2, `with ${on.lives} ♥, without ${off.phase} ${off.lives} ♥`);
+  t.diagnostic(`Säure ohne Blick auf die Vorschau: mit Regel ${on.lives} ♥ · ohne ${off.phase === 'lost' ? `L${off.wave}` : `${off.lives} ♥`} · Zusatzschaden ${Math.round(on.stats.etch.dmg)}`);
+});

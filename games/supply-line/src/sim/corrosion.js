@@ -54,7 +54,7 @@ export function recordEtch(state, e, extra, src) {
 }
 
 /**
- * Probe „Säure zersetzt“ (12.12., Salzküste, map flag `acidVuln`; Mauritz 07.12. zu Kette E: „Turm nicht stark für Aufwand“):
+ * „Säure zersetzt“ (Probe 12.12. Salzküste, CEO-Ja 13.12.: Salzküste and Hafenfestung, map flag `acidVuln`; Mauritz 07.12. zu Kette E: „Turm nicht stark für Aufwand“):
  * an etched enemy takes `combat.acidVuln` more damage from every hit, armoured or not. The sprayer makes every tower
  * behind it stronger. Measured (tests/acid-vuln-try.mjs): a chain-of-acid spread on death was tried too – 150 jumps a
  * match, no change in lives; the vulnerability turns a lost acid line (late HP 0.85: L23) into 20 ♥.

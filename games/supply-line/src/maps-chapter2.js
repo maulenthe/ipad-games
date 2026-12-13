@@ -80,7 +80,7 @@ CHAPTER_2.salzkueste = {
   quays: [[10, 6, 18, 9]], // ART B2: the lagoon is a harbour basin with a quay wall, the open sea has a beach
   blurb: 'Der Küstenweg umrundet die Lagune. Dein HQ steht auf der Nehrung, die Südseite liegt jenseits des Wassers.',
   idea: 'Neu: Salz und Säure',
-  // Probe „Säure zersetzt“ (12.12., CONFIG.combat.acidVuln): etched enemies take +40 % damage from every tower.
+  // „Säure zersetzt“ (Probe 12.12., Spaß-Tor bleibt 13.12., CONFIG.combat.acidVuln): etched enemies take +40 % damage.
   acidVuln: true,
   path: [[41, 1], [31, 1], [31, 18], [24, 18], [24, 21], [14, 21], [14, 18], [6, 18], [6, 3], [-1, 3]],
   resources: { forest: [[14, 0, 2, 3], [21, 1, 3, 2], [1, 8, 3, 3], [33, 5, 2, 3], [9, 20, 3, 2], [25, 20, 3, 2]],

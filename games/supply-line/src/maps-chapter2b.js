@@ -187,6 +187,8 @@ export const CHAPTER_2B = {
     name: 'Hafenfestung',
     blurb: 'Das Finale von Kapitel II: Gegner landen an 3 Stegen, jede Front hat ihr eigenes Tor. Keine Front darf brechen.',
     idea: 'Neu: Drei Fronten und Säure',
+    // „Säure zersetzt“ (Spaß-Tor bleibt, CEO 13.12.; rolled out from Salzküste): etched enemies take +40 % damage.
+    acidVuln: true,
     biome: 'coast',
     cols: 40,
     rows: 27,
@@ -244,6 +246,9 @@ export const CHAPTER_2B = {
       // The preview counts it per front (0 | 0 | 12): the free gold gets a place – which gate do I build up?
       // QA-Spaß 08.12. („der erste Sturm hält ohne Bau, er lehrt nichts“): the first storm hits the north gate and costs
       // 4 ♥ without an answer (Bot ALL_H to W15, then no build); two towers there hold it.
+      // „Säure zersetzt“ rolled out (13.12., tests/acid-harbour.test.js): lateHp stays 1.3. ACID_H blind 13 → 15 ♥,
+      // every other bot unchanged. 1.4–1.6 would make the rule decide the acid line (with 15 ♥, without 4 ♥ at 1.6),
+      // but then one lab costs the main bot the finale (research-switch.test.js: 8–14 ♥) – the map has no reserve.
       lateHp: 1.3, late: [
         null, [['beetle', 34, 0.5, 6, 0]], null, [['shield', 34, 0.4, 6, 0]], [['beetle', 34, 0.45, 6, 1]], null,
         [['beetle', 30, 0.45, 4, 0], ['shield', 30, 0.4, 8, 2]],
@@ -272,7 +277,7 @@ export const CHAPTER_2B = {
           title: 'Neu: Säure am Hafenkanal', icon: 'acidSprayer',
           text: 'Kette E ist frei. Die Saline steht nur am Wasser: am Hafenkanal links unter dem HQ oder am Hafen. Das Säurewerk macht aus Salz Säure.',
           tipHead: 'So geht’s:',
-          tip: 'Der Säurewerfer ätzt eine ganze Gruppe, und Säure frisst Panzer: Ein geätzter Gegner hat 3 Panzerung weniger. Stelle ihn zwischen die zwei Pfade einer Front, dann trifft er beide.',
+          tip: 'Der Säurewerfer ätzt eine ganze Gruppe. Säure zersetzt: Ein geätzter Gegner hat 3 Panzerung weniger und nimmt 40 % mehr Schaden von jedem Turm. Stelle ihn zwischen die zwei Pfade einer Front, dann trifft er beide.',
         },
         {
           // Probe „Sturm auf ein Tor“ (QA-Spaß 08.12.): the card comes before the first storm (wave 16).
@@ -370,7 +375,7 @@ export const CHAPTER_2B_EN = {
       }, {
         locked: 'Comes after wave 2.', title: 'New: Acid at the harbour canal',
         text: 'Chain E is open. The saltworks stands only by the water: at the harbour canal below left of the HQ or at the harbour. The acid works turns salt into acid.',
-        tipHead: 'How to:', tip: 'The acid sprayer corrodes a whole group, and acid eats armour: an etched enemy has 3 less armour. Place it between the two paths of one front, then it hits both.',
+        tipHead: 'How to:', tip: 'The acid sprayer corrodes a whole group. Acid corrodes: an etched enemy has 3 less armour and takes 40 % more damage from every tower. Place it between the two paths of one front, then it hits both.',
       }, {
         locked: 'Comes after wave 15.', title: 'Trial: Storm on one gate',
         text: 'From now on, in some waves a big group storms one gate only. The wave preview counts the enemies per front, for example “2 | 2 | 32”.',

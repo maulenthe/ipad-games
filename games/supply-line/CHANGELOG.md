@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.325.0 – 2026-12-13 · Säure zersetzt jetzt auch in der Hafenfestung
+- **Die Regel aus der Salzküste gilt jetzt auf beiden Säure-Karten:** Ein geätzter Gegner hat 3 Panzerung weniger und nimmt 40 % mehr Schaden von jedem Turm – auch im Finale von Kapitel II. Stelle den Säurewerfer zwischen die zwei Pfade einer Front, dann trifft jeder Turm dahinter härter.
+- Die Lernkarte „Neu: Säure am Hafenkanal“, die Forschungskarte von Kette E und der Bau-Hinweis des Säurewerfers nennen die +40 %. Am ersten geätzten Gegner steht „🧪 Geätzt: +40 % Schaden“.
+- Gemessen: Die Säure-Linie, die nicht jeden Sturm abliest, hält jetzt 15 ♥ statt 13 ♥. Alle anderen Baupläne bleiben gleich – die Hafenfestung wird nicht leichter.
+
 ## v0.324.0 – 2026-12-13 · Das Netz bei Tag sichtbar (ART AA)
 - **Jeder Weg ist bei Tag klar zu sehen** (Kapitel I und II): Der Pfad ist ein durchgehender, erdbrauner Trampelpfad statt einer fast unsichtbaren weißen Strichlinie. Der Karrenweg liegt als dunkler Damm im Gras, darauf das Kupfer. Das Gleis hat ein Schotterbett mit Rand und Schatten, Schwellen und zwei Messing-Schienen. So erkennst du auf einen Blick, welcher Weg am meisten trägt.
 - **Keine grauen Schmutz-Bänder mehr** unter Karrenweg und Gleis: Das Messing liegt nie direkt auf dem Gras, immer auf einem dunklen Bett.

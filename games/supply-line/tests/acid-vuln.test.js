@@ -1,5 +1,6 @@
 // Probe „Säure zersetzt“ (SL-Lead 12.12., Kurs 3 „Säure lohnender“; Mauritz 07.12. zu Kette E: „Turm nicht stark für
 // Aufwand“): on Salzküste an etched enemy takes CONFIG.combat.acidVuln more damage from every hit, armoured or not.
+// Spaß-Tor „bleibt“ (CEO 13.12.): rolled out to the other acid map, Hafenfestung.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
@@ -8,6 +9,7 @@ import { spawnEnemy, damageEnemy } from '../src/sim/combat.js';
 import { etchMul } from '../src/sim/corrosion.js';
 import { summarize } from '../src/sim/stats.js';
 import { CHAPTER_2_EN } from '../src/maps-chapter2.js';
+import { CHAPTER_2B_EN } from '../src/maps-chapter2b.js';
 import { playBot } from './helpers.js';
 import { ACID_S } from './bots-salz.js';
 
@@ -22,23 +24,28 @@ const hit = (mapId, corrosion) => {
   return { s, dmg: hp - e.hp };
 };
 
-test('Salzküste: an etched runner (no armour) takes +acidVuln damage; elsewhere and when worn off it does not', () => {
+test('acid maps: an etched runner (no armour) takes +acidVuln damage; elsewhere and when worn off it does not', () => {
   const v = 1 + CONFIG.combat.acidVuln;
-  assert.ok(CONFIG.maps.salzkueste.acidVuln && !CONFIG.maps.hafenfestung.acidVuln, 'probe on one map only');
+  const acidMaps = Object.keys(CONFIG.maps).filter((id) => CONFIG.maps[id].acidVuln);
+  assert.deepEqual(acidMaps.sort(), [...CONFIG.buildings.acidSprayer.maps].sort(), 'on every map with chain E');
   assert.equal(hit('salzkueste', null).dmg, 4);
   assert.ok(Math.abs(hit('salzkueste', etched).dmg - 4 * v) < 1e-9);
   assert.equal(hit('salzkueste', { ...etched, remaining: 0 }).dmg, 4);
-  assert.equal(hit('hafenfestung', etched).dmg, 4);
+  assert.ok(Math.abs(hit('hafenfestung', etched).dmg - 4 * v) < 1e-9);
+  assert.equal(hit('kohlental', etched).dmg, 4);
   const { s } = hit('salzkueste', etched);
   assert.equal(etchMul(s, { corrosion: null }), 1);
   assert.equal(s.stats.etch.foes, 1, 'every etched enemy counts for the end screen, armoured or not');
   assert.equal(summarize(s).etch.vuln, Math.round(CONFIG.combat.acidVuln * 100));
 });
 
-test('the Salzküste learn card names the vulnerability (DE and EN)', () => {
+test('the acid learn cards name the vulnerability (DE and EN)', () => {
   const p = String(Math.round(CONFIG.combat.acidVuln * 100));
   assert.match(CONFIG.maps.salzkueste.campaign.learn[0].tip, new RegExp(`${p} % mehr Schaden`));
   assert.match(CHAPTER_2_EN.salzkueste.campaign.learn[0].tip, new RegExp(`${p} % more damage`));
+  const i = CONFIG.maps.hafenfestung.campaign.learn.findIndex((c) => c.id === 'acid');
+  assert.match(CONFIG.maps.hafenfestung.campaign.learn[i].tip, new RegExp(`${p} % mehr Schaden`));
+  assert.match(CHAPTER_2B_EN.hafenfestung.campaign.learn[i].tip, new RegExp(`${p} % more damage`));
 });
 
 // Measurement 12.12. (tests/acid-vuln-try.mjs, lateHp 0.8): the acid bot that keeps building keeps every life; the same
@@ -61,7 +68,8 @@ test('„Säure zersetzt“ is visible where the player decides', async () => {
   const { TOWER_HEAD_LINES } = await import('../src/ui.js');
   const p = Math.round(CONFIG.combat.acidVuln * 100);
   assert.match(acidVulnNote('salzkueste'), new RegExp(`\\+${p} % Schaden von allen Türmen`));
-  assert.equal(acidVulnNote('hafenfestung'), '', 'only on the probe map');
+  assert.match(acidVulnNote('hafenfestung'), new RegExp(`\\+${p} % Schaden von allen Türmen`));
+  assert.equal(acidVulnNote('kohlental'), '', 'only on acid maps');
   assert.ok(TOWER_HEAD_LINES.has('Zersetzt'), 'the line with „bisher +N“ stays above „Details“');
   assert.ok(CONFIG.anim.fx.status.etch.vuln.sign > 0, 'the first etched enemy carries the sign on the map');
 });
