@@ -14,6 +14,7 @@ SLC-030 Bergpass (#94, #97, #99: Steigung, Seilbahn, Steigungsband) und SLC-031 
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
+- 13.12. · D2 Vorposten: Der historische v22-Code erzeugt zwei echte Stände mit Sägewerk und Armbrust: einen mit laufender Lieferung und einen mit 9 Holz im Vorposten. Laden erhält beide HQ-Lager und die Lieferung; nach erneutem Laden 100 Ticks gleicher Weiterlauf. Startgold wurde für den Nachbau erhöht.
 - 13.12. · D2 Folge: Version 31 baut HQ II–V mit damaligen Aktionen; die gespeicherten Stufen IV/V laden samt investiertem Gold und Vorrat und laufen nach erneutem Laden identisch weiter. Endlos-Welle, Forschung und Startgold sind für den Nachbau gesetzt, kein natürlich gespielter Fortschritt.
 - 13.12. · D2: Historische Stände v31–v47 mit künstlich gesetztem Endlos-HQ IV/V geprüft: Stufe und 37 Bolzen bleiben beim Laden erhalten, nach erneutem Laden laufen beide Stände 100 Ticks gleich weiter. Echte historische Ausbau-Aktionen sind damit noch nicht geprüft.
 - 10.12. · D6 vorbereitet: Rostfluss-Vergleich mit vier Baufolgen, drei Seeds und drei Schwierigkeitsgraden in `tests/d6-rostfluss.mjs`; Befunde in `CO_CEO.md`. Auf Leicht gewinnt das Westufer ohne Brücke; Lesbarkeit und Absicht menschlich prüfen.
