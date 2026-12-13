@@ -171,7 +171,15 @@ export const THEME = {
   weather: { flakes: 70, flakeSpeed: 26, flakeShade: '#7f93a8', mist: 6, area: 700, gulls: 7, gull: '#3d4550',
     fireflies: 40, firefly: '#f3f7a0' },
   // NK-078 village props (village-props.js): fences, woodpiles, stumps, training yard, tower torches, well and market.
-  village: { fenceStep: 0.24, stumps: 3, stumpReach: 150, clearBuilding: 30, clearRoad: 16, torchSpread: 25, torchDrop: 14,
+  // Farm plots: a fan between `inner` and `outer` world px on the fence ellipse (`squash`), `gap` rad of headland,
+  // an earth edge, furrows every `row` px, a crop mark every `mark` px along a furrow, poppies on grain.
+  // Hills: a shaded flank (copy shifted `shift` × r to the top left) and a sunlit rim (`rim` × r to the bottom right).
+  // Forest clumps: `wave` = frequency of the clump wave (1/world px); above `glade` a tree gives way to a glade;
+  // trees grow up to `grow` larger in the dense part of the wave.
+  forest: { wave: 0.03, glade: 0.62, grow: 0.22 },
+  hillRelief: { shift: 0.09, rim: 0.05, shade: 0.3, light: 0.55 },
+  village: { field: { inner: 27, outer: 57, squash: 0.84, gap: 0.05, edge: 2.5, row: 5.5, mark: 7, poppies: 5 },
+    fenceStep: 0.24, stumps: 3, stumpReach: 150, clearBuilding: 30, clearRoad: 16, torchSpread: 25, torchDrop: 14,
     wellHouses: 3, marketBuildings: 8, flameOuter: '#ffb347', flameInner: '#fff1b8', oreGlint: '#f2c46b',
     roof: ['#d98c6a', '#6b4f55'], awning: ['#c9604f', '#5e3f4c'],
     // NK-079 damage: grey smoke below 66 % LP, flames below 33 %; ruins smoulder on ash.

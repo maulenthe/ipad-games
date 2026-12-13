@@ -21,8 +21,33 @@ test('a farm fences its fields and a house keeps a garden', () => {
   const props = villageProps(s, terrainOf(s));
   const fence = props.find(p => p.kind === 'fence');
   assert.ok(fence && fence.pts.filter(Boolean).length >= 6, 'fence has posts');
-  assert.equal(props.filter(p => p.kind === 'field' || p.kind === 'sprouts').length, 3);
+  assert.ok(props.filter(p => p.kind === 'field' || p.kind === 'sprouts').length >= 2);
   assert.ok(kinds(props).includes('garden'));
+});
+
+test('farm plots fill the fence as a fan and leave roads and lanes as meadow', () => {
+  const s = village();
+  const T = terrainOf(s);
+  const farms = [place(s, 'farm', { x: 200, y: -40 }), place(s, 'farm', { x: -200, y: 190 }), place(s, 'farm', { x: 60, y: 220 })];
+  const props = villageProps(s, T);
+  const F = THEME.village.field;
+  let total = 0;
+  for (const farm of farms.filter(Boolean)) {
+    const plots = props.filter(p => (p.kind === 'field' || p.kind === 'sprouts') && p.slot === farm.id);
+    total += plots.length;
+    for (const p of plots) {
+      assert.ok(p.a1 - p.a0 > 0.6 && p.a1 - p.a0 < 0.9, 'a plot spans about a third of the fan');
+      // Corners and middle of the plot: inside the fence, never on a road.
+      for (const a of [p.a0, (p.a0 + p.a1) / 2, p.a1]) {
+        for (const r of [F.inner, F.outer]) {
+          const x = p.cx + Math.cos(a) * r; const y = p.cy + Math.sin(a) * r * F.squash;
+          assert.ok(Math.hypot((x - farm.x) / 64, (y - farm.y) / 54) < 1, 'plot inside the fence');
+          for (const road of T.roads) assert.ok(distToPolyline(road.pts, x, y) > 8, 'plot clear of the road');
+        }
+      }
+    }
+  }
+  assert.ok(total >= 6, `most plots fit (${total})`);
 });
 
 test('towers carry two torches at their foot', () => {

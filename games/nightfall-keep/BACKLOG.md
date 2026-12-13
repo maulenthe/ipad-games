@@ -76,7 +76,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 46. ~~**NK-123 Tiefe beim Zeichnen (v0.103.1)**~~ – erledigt: `depthOrder(slots, splitY, out)` in `drawing.js` (Test `depth.test.js`): Gebäude nach y, Burg zwischen hinten und vorn (`THEME.keep.front`); Rauch/Feuer (`drawDamage`) nach allen Gebäuden; Vorschau und Sammelpunkt liegen über der Burg.
 47. ~~**NK-124 Wachen, die man sieht (v0.104.0, QA 13.12. 7/10)**~~ – erledigt: Wachen größer und heller (`THEME.wall.guard.scale`, Nachtfarben `guard`/`helm`), kürzere `span` (zwei auf kurzer Mauer); `wallAlarms(state, line)` in `render-walls.js` (angegriffene Gebäude bis `watch` px neben der Mauer), `wallGuards(…, alarms)` gibt `look`, `drawBeam` = Lichtkegel. Test in `walls.test.js`.
 
-### Übergabenotiz (2026-12-13, v0.104.0)
+48. ~~**NK-125 Felder, Hügel und Wald (v0.105.0, 3.0 Punkt 3/6)**~~ – erledigt: Äcker als Fächer im Zaun (`drawPlot`/`plotPath` in `village-props.js`, `THEME.village.field`; Acker fällt weg, wenn Straße oder Nachbar ihn schneidet; Test in `village-props.test.js`), Hügel mit Schattenseite und Sonnenrand (`crescent` in `landscape.js`, `THEME.hillRelief`), Wald versetzt mit Gruppen und Lichtungen (`THEME.forest`).
+
+### Übergabenotiz (2026-12-13, v0.105.0)
 
 - **Nachtlicht:** `drawLights` (Flecken am Boden), `drawWindows` (Fenster je Bild, `THEME.nightLight.windows`), Mondlicht `moonlitCopy` in `sprites.js` (multiply, `THEME.nightSprite.top/foot`). Fackeln: `wallTorches`/`drawTorch` in `render-walls.js`; alle Lichter nutzen `drawPool`.
 - **Mauern:** `render-walls.js` zeichnet Mauerzüge **und** einzelne Palisaden (`drawPalisade` → `drawWallLine` ohne Tor). Wachen: `wallGuards`/`guardAt`, Alarm an Gebäuden neben der Mauer: `wallAlarms` → `look` → `drawBeam`. Tor-LP: `gatesUnderAttack`.
@@ -84,7 +86,8 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 - **Belagerung:** `siege.hp` in `sim/waves.js`. **Plünderung:** `sim/plunder.js`. **Zeitraffer:** `approachSteps(state)` in `sim/combat.js`.
 - Burg größer (Art 05.12.): Bild wächst nur mit `castleMargin` **und** `castle.radius` (Gegner halten heute bei `radius + reach`) – beides ändert die Balance, darum offen.
 - Gebäude nach Tiefe: `depthOrder` in `drawing.js`, Burg dazwischen (`THEME.keep.front`). Mauerzüge liegen weiter unter allen Gebäuden.
-- Nächstes: 3.0 Punkt 6 weiter (Optik bei Tag, Feldkanten, Bäume in Gruppen prüfen); Spaß-Tor-Antwort von Mauritz abwarten.
+- **Gelände bei Tag:** Äcker `drawPlot` (`THEME.village.field`), Hügel-Relief `crescent` (`THEME.hillRelief`), Waldgruppen `THEME.forest`.
+- Nächstes: 3.0 Punkt 6 weiter (Felder wachsen mit Hof-Ausbau? Wind über dem Korn mit `game-feel`; Wiese ohne runde Flecken); Spaß-Tor-Antwort abwarten.
 
 ## Frühere Prüfpunkte
 

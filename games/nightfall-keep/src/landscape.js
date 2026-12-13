@@ -56,7 +56,7 @@ function mountain(c, [x, y, r], t, i) {
 }
 
 /** A soft, lumpy closed outline around (x, y) at radius r (stays within ±8 % of r, like the hill rule). */
-function blob(c, x, y, r, seed) {
+function blob(c, x, y, r, seed, fresh = true) {
   const n = 14;
   const pts = [];
   for (let i = 0; i < n; i++) {
@@ -64,13 +64,26 @@ function blob(c, x, y, r, seed) {
     const w = 1 + (rnd(seed, i) - 0.5) * 0.12 + Math.sin(a * 2 + seed) * 0.02;
     pts.push([x + Math.cos(a) * r * w, y + Math.sin(a) * r * w * 0.9]);
   }
-  c.beginPath();
+  if (fresh) c.beginPath();
   c.moveTo((pts[n - 1][0] + pts[0][0]) / 2, (pts[n - 1][1] + pts[0][1]) / 2);
   for (let i = 0; i < n; i++) {
     const [px, py] = pts[i]; const [qx, qy] = pts[(i + 1) % n];
     c.quadraticCurveTo(px, py, (px + qx) / 2, (py + qy) / 2);
   }
   c.closePath();
+}
+
+/** Fills the part of the hill blob that a copy shifted by k × r (towards the top left for k < 0) leaves uncovered. */
+function crescent(c, x, y, r, i, k, color) {
+  c.save();
+  blob(c, x, y, r, i);
+  c.clip();
+  c.beginPath();
+  c.rect(x - r * 2, y - r * 2, r * 4, r * 4);
+  blob(c, x + r * k, y + r * k * 1.3, r, i, false);
+  c.fillStyle = color;
+  c.fill('evenodd');
+  c.restore();
 }
 
 /** A picture-book hill: lumpy rim, light from the top left, terraces like contour lines, flowers on top. */
@@ -91,6 +104,10 @@ function hill(c, [x, y, r], t, i) {
     blob(c, x - r * (1 - k) * 0.18, y - r * (1 - k) * 0.28, r * k, i + k * 7);
     c.fill();
   }
+  // Relief: a shaded flank away from the light (bottom right) and a sunlit rim towards it (top left).
+  const H = THEME.hillRelief;
+  crescent(c, x, y, r, i, -H.shift, col('hillShade', t, H.shade));
+  crescent(c, x, y, r, i, H.rim, col('hillLight', t, H.light));
   for (let k = 0; k < 10; k++) {
     const a = rnd(i * 31 + k, 1) * TAU; const d = r * (0.25 + rnd(i * 31 + k, 2) * 0.6);
     const fx = x + Math.cos(a) * d; const fy = y + Math.sin(a) * d * 0.85;
@@ -467,13 +484,21 @@ export function paintLandscape(c, state, T, b, t, pal) {
         trees.push([x, y, roll < 0.45 ? 7 + rnd(j, 3) * 4 : 5 + rnd(j, 3) * 2, roll < 0.45 ? 'bush' : roll < 0.85 ? 'fern' : 'mushroom']);
       }
     }
-    for (let gx = -r; gx <= r; gx += 27) {
-      for (let gy = -r; gy <= r; gy += 24) {
+    // Trees on a staggered grid (no rows), in clumps: a slow wave makes big trees grow together
+    // and leaves small glades where the shady floor shows with a fern or a mushroom.
+    const G = THEME.forest;
+    for (let gy = -r, row = 0; gy <= r; gy += 24, row++) {
+      for (let gx = -r + (row % 2) * 13.5; gx <= r; gx += 27) {
         const j = i * 1000 + (gx + r) * 7 + gy;
         const x = fx + gx + (rnd(j, 1) - 0.5) * 18; const y = fy + gy + (rnd(j, 2) - 0.5) * 16;
         if (Math.hypot(x - fx, y - fy) > r - 6 + rnd(j, 3) * 14) continue;
         if (alpine && rnd(j, 6) < 0.4) continue; // few, dark pines on the mountain
-        trees.push([x, y, 13 + rnd(j, 4) * 7, alpine || rnd(j, 5) < 0.35]);
+        const clump = Math.sin(x * G.wave + i * 1.7) * Math.cos(y * G.wave * 0.9 + i * 2.3);
+        if (!alpine && clump > G.glade && Math.hypot(x - fx, y - fy) < r * 0.8) {
+          if (rnd(j, 7) < 0.5) trees.push([x, y, 6, rnd(j, 8) < 0.7 ? 'fern' : 'mushroom']);
+          continue;
+        }
+        trees.push([x, y, (13 + rnd(j, 4) * 7) * (1 - clump * G.grow), alpine || rnd(j, 5) < 0.35]);
       }
     }
   });

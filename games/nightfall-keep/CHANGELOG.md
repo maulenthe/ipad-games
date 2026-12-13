@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.105.0 · 2026-12-13 · Felder, Hügel und Wald
+
+- **Höfe haben richtige Felder:** Drei geschwungene Äcker füllen jetzt den Zaun wie ein Fächer. Jeder Acker hat eine dunkle Erdkante, Furchen folgen der Rundung. Auf dem Korn stehen Ähren und am Rand blüht Mohn, das mittlere Feld trägt Reihen aus Gemüse. Schmale Grasstreifen trennen die Äcker. Führt eine Straße oder ein Weg durch den Hof, bleibt dort Wiese.
+- **Hügel sieht man als Hügel:** Jeder Hügel hat jetzt eine Schattenseite unten rechts und einen sonnigen Rand oben links. So erkennst du schneller, wo ein Turm mehr Reichweite bekommt.
+- **Der Wald wächst in Gruppen:** Die Bäume stehen nicht mehr in Reihen. Große Bäume wachsen dicht beieinander, dazwischen liegen kleine Lichtungen mit Farn und Pilzen.
+
 ## v0.104.0 · 2026-12-13 · Wachen, die man sieht
 
 - **Die Wachen auf der Mauer sind jetzt gut zu sehen:** Sie sind größer und tragen nachts einen hellen Waffenrock und einen hellen Helm. Ihre Laternen leuchten weiter. Schon eine kurze Mauer hat zwei Wachen.

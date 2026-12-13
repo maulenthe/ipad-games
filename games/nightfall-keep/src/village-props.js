@@ -41,9 +41,16 @@ function layout(state, T) {
     const at = (back, across) => [s.x + ux * back + vx * across * side, s.y + uy * back + vy * across * side];
     if (b.type === 'farm') {
       const away = Math.atan2(s.y, s.x);
+      // Three plots fill the fence as a fan away from the keep; a grass strip (the headland) parts them.
+      // A plot that a road or a neighbour would cut is left as meadow.
+      const { inner, outer, squash, gap } = P.field;
       for (let k = -1; k <= 1; k++) {
         const a = away + k * 0.9;
-        out.push({ kind: k ? 'field' : 'sprouts', x: s.x + Math.cos(a) * 40, y: s.y + Math.sin(a) * 34, a, slot: s.id });
+        const r = (inner + outer) / 2;
+        const x = s.x + Math.cos(a) * r; const y = s.y + Math.sin(a) * r * squash;
+        const rim = (d) => [s.x + Math.cos(a + d) * outer, s.y + Math.sin(a + d) * outer * squash, 3, s];
+        if (!free(state, T, x, y, 10, s) || [-0.4, 0, 0.4].some((d) => !free(state, T, ...rim(d)))) continue;
+        out.push({ kind: k ? 'field' : 'sprouts', x, y, a, cx: s.x, cy: s.y, a0: a - 0.45 + gap, a1: a + 0.45 - gap, slot: s.id });
       }
       // A rail fence round the fields; a post that would stand in a lane or a road is left out (a gap is a gate).
       const pts = [];
@@ -117,6 +124,52 @@ function layout(state, T) {
   return out;
 }
 
+/** One curved plot of a farm (ring sector on the fence ellipse) between radii r0 and r1. */
+function plotPath(ctx, p, r0, r1, a0, a1) {
+  const q = P.field.squash;
+  ctx.beginPath();
+  ctx.ellipse(p.cx, p.cy, r1, r1 * q, 0, a0, a1);
+  ctx.ellipse(p.cx, p.cy, r0, r0 * q, 0, a1, a0, true);
+  ctx.closePath();
+}
+
+/** A farm plot: a dark earth edge, the crop inset, furrows that follow the curve.
+ *  Grain carries ears along the furrows and poppies on the outer edge; the middle plot shows rows of greens. */
+function drawPlot(ctx, p, t) {
+  const F = P.field;
+  const q = F.squash;
+  const grain = p.kind === 'field';
+  plotPath(ctx, p, F.inner, F.outer, p.a0, p.a1);
+  ctx.fillStyle = col('furrow', t); ctx.fill();
+  const r0 = F.inner + F.edge; const r1 = F.outer - F.edge;
+  const da = F.edge / F.outer;
+  plotPath(ctx, p, r0, r1, p.a0 + da, p.a1 - da);
+  ctx.fillStyle = col(grain ? 'field' : 'sprout', t); ctx.fill();
+  ctx.strokeStyle = col('furrow', t, 0.75); ctx.lineWidth = 1.3;
+  for (let r = r0 + F.row; r < r1 - 1; r += F.row) {
+    ctx.beginPath(); ctx.ellipse(p.cx, p.cy, r, r * q, 0, p.a0 + da, p.a1 - da); ctx.stroke();
+  }
+  // Ears on grain, leafy dots on greens: a few marks on every furrow, the same every frame.
+  ctx.fillStyle = grain ? col('flower', t, 0.95) : col('tuft', t, 0.9);
+  for (let r = r0 + F.row * 0.5, row = 0; r < r1; r += F.row, row++) {
+    const steps = Math.floor((p.a1 - p.a0) * r / F.mark);
+    for (let k = 1; k < steps; k++) {
+      const a = p.a0 + da + (p.a1 - p.a0 - 2 * da) * (k + rnd(p.slot * 31 + row, k) * 0.3) / steps;
+      const mx = p.cx + Math.cos(a) * r; const my = p.cy + Math.sin(a) * r * q;
+      if (grain) ctx.fillRect(mx - 0.8, my - 3, 1.6, 3.4);
+      else oval(ctx, mx, my, 2.2, 1.8, ctx.fillStyle);
+    }
+  }
+  if (!grain) return;
+  // Poppies along the outer edge of the grain.
+  const red = col('blossom', t, 0.95);
+  for (let k = 0; k < F.poppies; k++) {
+    const a = p.a0 + (p.a1 - p.a0) * rnd(p.slot * 7 + k, 4);
+    const r = F.outer - F.edge * rnd(p.slot * 7 + k, 5);
+    oval(ctx, p.cx + Math.cos(a) * r, p.cy + Math.sin(a) * r * q, 1.8, 1.5, red);
+  }
+}
+
 /** The current layout (exported for tests); rebuilt only when buildings change. */
 export function villageProps(state, T) {
   let k = state.campaign + '|';
@@ -133,12 +186,7 @@ export function drawVillageProps(ctx, state, T, now, t, glow) {
     const { x, y } = p;
     switch (p.kind) {
       case 'field': case 'sprouts':
-        ctx.save(); ctx.translate(x, y); ctx.rotate(p.a);
-        ctx.fillStyle = col(p.kind === 'field' ? 'field' : 'sprout', t);
-        ctx.beginPath(); ctx.roundRect(-15, -12, 30, 24, 4); ctx.fill();
-        ctx.strokeStyle = col('furrow', t, 0.8); ctx.lineWidth = 1.4;
-        for (let f = -9; f <= 9; f += 4.5) { ctx.beginPath(); ctx.moveTo(-13, f); ctx.lineTo(13, f); ctx.stroke(); }
-        ctx.restore();
+        drawPlot(ctx, p, t);
         break;
       case 'fence': {
         // Two rails between neighbouring posts, then the posts on top.
