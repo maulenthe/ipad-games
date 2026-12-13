@@ -80,10 +80,12 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 49. ~~**NK-126 Vom Dorf zur Festung: Burgstufen lohnen sich (v0.106.0)**~~ – erledigt: `CONFIG.castle.stageIncome/stageDamage/stageRange`; `castleRange` in `sim/council.js`, Gold in `morningIncomeSources` (`sim/day.js`); `keepForecast`/`keepStep` in `sim/keep.js` → Bergfried-Fenster mit Vorher → Nachher und Knopf (`onKeepUpgrade` in `main.js`). Bot `keepBot` + Test je Karte (`maps.test.js`), Regel-Test in `rules.test.js`.
 
-### Übergabenotiz (2026-12-13, v0.106.0)
+50. ~~**NK-127 Steinmetz oder Turm (v0.106.1, QA 13.12. 6/10)**~~ – erledigt: `CONFIG.castle.stageIncome` = [0, 4, 12, 22] (Stufe 1 zahlt sich nach 7,5 Nächten zurück), Gold-Chip auf der Baukarte (`buildingChips`) und Burg-Gold im `statLine` (`ui.js`). Test in `rules.test.js`.
+
+### Übergabenotiz (2026-12-13, v0.106.1)
 
 - **Bergfried (NK-126):** Stufe = `castleProjectLevel` (Steinmetz, Pfad `keep`). Werte je Stufe in `CONFIG.castle` (`buildGrowth`, `stageIncome`, `stageDamage`, `stageRange`). Fenster: `openKeep` in `ui.js` mit `keepForecast`/`keepStep` (`sim/keep.js`).
-- **Balance:** `keepBot` gewinnt 29/30 (Festung Nacht 4–8), zu früher Burgbau kann fallen. Messung in `BALANCE.md`.
+- **Balance:** `keepBot` gewinnt 29/30 (Festung Nacht 4–8), zu früher Burgbau kann fallen. Messung in `BALANCE.md`. Stufe 1 seit v0.106.1 nur +4 Gold (NK-127), Tests grün.
 - **Mauern:** `render-walls.js` (Mauerzüge, Palisaden, Wachen `wallGuards`, Alarm `wallAlarms`, Tor-LP `gatesUnderAttack`). Ringmauer: `sim/wall-line.js`.
 - **Licht/Gelände:** `drawLights`, `drawWindows`, `moonlitCopy` (`sprites.js`); Äcker `drawPlot`, Hügel `crescent`, Wald `THEME.forest`.
 - **Dorf/Morgen:** `villagers`, `startDawn`/`mendRoutes` (`village-life.js`). Tiefe: `depthOrder` (`drawing.js`).

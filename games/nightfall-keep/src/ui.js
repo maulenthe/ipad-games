@@ -356,6 +356,7 @@ export function createUI(root, handlers) {
     const def = buildingDef(type, level, path);
     const parts = [];
     if (def.income) parts.push(`+${fmt(def.income)} Gold/Morgen`);
+    if (def.castleHpFactor) parts.push(`Burg: +${fmt(CONFIG.castle.stageIncome[path === 'keep' ? level : 1])} Gold/Morgen`);
     if (type === 'barracks') {
       const { capPerBarracks, perMorning, hp, damage } = CONFIG.troops;
       parts.push(`bis ${fmt(def.troopCap ?? capPerBarracks)} Truppen · +${perMorning} pro Morgen`);
@@ -420,6 +421,7 @@ export function createUI(root, handlers) {
     if (def.income) return [['🪙', '+' + fmt(def.income) + ' Gold/Morgen'], hp];
     if (def.food) return [['♧', '+' + fmt(def.food) + ' Truppenplatz'], hp];
     if (def.guardDamage) return [['⚔', '+' + fmt(def.guardDamage) + ' je Treffer'], hp];
+    if (def.castleHpFactor && !castleProjectLevel(state)) return [['🪙', '+' + fmt(CONFIG.castle.stageIncome[1]) + ' Gold am Morgen'], hp];
     return [hp];
   }
 
