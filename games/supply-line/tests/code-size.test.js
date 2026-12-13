@@ -24,8 +24,8 @@ test('Code-Atlas: render.js stays at 1400 lines or less – upgrade moments, bui
   assert.doesNotMatch(render, /function drawGhost|function drawDryMarks|function drawEnemyPass|function drawStatus|function drawLabels|function drawPlateSigns|function pill\(/);
 });
 
-test('Code-Atlas: main.js shrinks – tutorial flow in coachflow.js, debug hooks in devhooks.js, supply line in supplypreview.js, ★ question in steerview.js, end screen in endflow.js', () => {
-  assert.ok(lines('main.js') <= 1726, `main.js ${lines('main.js')} lines`);
+test('Code-Atlas: main.js shrinks – tutorial flow in coachflow.js, debug hooks in devhooks.js, supply line in supplypreview.js, ★ question in steerview.js, end screen in endflow.js, held wave in heldmoment.js', () => {
+  assert.ok(lines('main.js') <= 1679, `main.js ${lines('main.js')} lines`);
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.match(main, /import \{ createCoachFlow \} from '\.\/coachflow\.js';/);
   assert.match(main, /import \{ installDevHooks \} from '\.\/devhooks\.js';/);
@@ -33,7 +33,8 @@ test('Code-Atlas: main.js shrinks – tutorial flow in coachflow.js, debug hooks
   assert.match(main, /import \{ milestoneLine \} from '\.\/milestoneline\.js';/);
   assert.match(main, /const steer = createSteerView\(\{ state: \(\) => state, fc \}\);/);
   assert.match(main, /import \{ createEndFlow \} from '\.\/endflow\.js';/);
-  assert.doesNotMatch(main, /function updateTutorial|window\.__game = |function supplyPreview|function steerPreview|function updateSteerTrial|function openEndScreen|function updateRecord|function replayView|let endStars/);
+  assert.match(main, /const held = createHeldMoment\(\{ state: \(\) => state, cam, ui: \(\) => ui \}\);/);
+  assert.doesNotMatch(main, /function updateTutorial|window\.__game = |function supplyPreview|function steerPreview|function updateSteerTrial|function openEndScreen|function updateRecord|function replayView|let endStars|function updateHeld|function homesNow|let held = /);
 });
 
 // Code-Atlas Scheibe 33 (13.12.): the two longest functions of the frame split in parts that say what they do.

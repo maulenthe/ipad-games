@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.326.4 – 2026-12-13 · Aufräumen im Code (keine sichtbare Änderung)
+- Der Moment „Die Welle ist gehalten“ hat eine eigene Datei: Licht durchs Netz, Münzen vom HQ in den Gold-Zähler, danach der Wellenbericht, neue Häuser und das Feuer-Schild über dem Flammenwerfer. Im Spiel ändert sich nichts.
+
 ## v0.326.3 – 2026-12-13 · Aufräumen im Code (keine sichtbare Änderung)
 - Das Ende einer Partie hat eine eigene Datei: Rekord und Sterne, das Endfenster und seine Knöpfe („Karte ansehen“, „Nochmal“, „Endlos“, „Weiter: …“, die Partie um den offenen Stern). Im Spiel ändert sich nichts.
 

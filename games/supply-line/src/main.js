@@ -73,11 +73,12 @@ import { createCoachFlow } from './coachflow.js';
 import { createSupplyPreview } from './supplypreview.js';
 import { createSteerView } from './steerview.js';
 import { createEndFlow } from './endflow.js';
+import { createHeldMoment } from './heldmoment.js';
 import { installDevHooks } from './devhooks.js';
 import { drawNetAims } from './netaimview.js';
 import { createShowcase, stepShowcase, showcaseView } from './sim/showcase.js';
 import { fieldsOpenedBy } from './sim/fields.js';
-import { heldPlan, drawHeld, flagPose, arrowLoud, coinCount, goldShown, homeCount, homeProgress, fireTag } from './heldfx.js';
+import { flagPose, arrowLoud, goldShown, homeCount, homeProgress } from './heldfx.js';
 
 applyTheme(document.documentElement);
 const canvas = document.getElementById('game');
@@ -97,8 +98,6 @@ let validGrid = null;
 const landCache = { kept: null, key: '', spots: [] };
 let validKey = '';
 let prevPhase = state.phase;
-// ART R1 „Die Welle ist gehalten“ (heldfx.js): { of: state, at (s), plan, gold, coins, report } of the last held wave.
-let held = null;
 let waveStartAt = 0; // s: the running wave started (the HQ flag sinks)
 let flagPhase = 0; // the flag's wave phase (it waves faster for a moment without jumping)
 let flagLast = 0;
@@ -148,6 +147,8 @@ const { view, rectOf, freeArea, resetCamera, hudCover, gapLabelBox, frameNet, re
 const coach = createCoachFlow({ now: () => ({ state, meta, tool, speed, ghost }), ui: () => ui, cam, camView, dispatch: (a) => dispatch(a),
   saveMeta: () => saver.saveMeta(meta), dropTool: () => { tool = null; }, playedBefore: () => playedBefore() });
 const { active: tutorialActive, set: setTutorial, markTipSeen, update: updateTutorial } = coach;
+// Code-Atlas Scheibe 36: the moment of a held wave (light, coins, report, homes) lives in heldmoment.js.
+const held = createHeldMoment({ state: () => state, cam, ui: () => ui });
 // Code-Atlas Scheibe 35: record, stars and the end screen with its buttons live in endflow.js.
 const endFlow = createEndFlow({ state: () => state, meta, saver, ui: () => ui, cam, glideTo, breachView, newGame, startEndless,
   look: () => { closeTitle(); tool = null; ghost = null; selectedId = null; netOverlay = false; } });
@@ -522,7 +523,7 @@ const ui = createUI(document.getElementById('ui'), {
     if (!ui.waveTap()) return; // QA 2026-12-01: a waiting „Neu: …“ card opens first
     const r = dispatch({ type: 'startWave' });
     // QA 07.12. (Kohlental W1): the bonus stands in the wave banner (a toast at the same place hid the banner).
-    if (r.ok && r.bonus) { callBonus = r.bonus; flyFromHq(1, r.bonus, true); } // ART R1.4: the call gold flies as its own coin
+    if (r.ok && r.bonus) { callBonus = r.bonus; held.flyFromHq(1, r.bonus, true); } // ART R1.4: the call gold flies as its own coin
   },
 });
 ui.setSpeed(speed);
@@ -1283,51 +1284,6 @@ function glideToEntry(route) {
   glideTo({ x: e.x * T + e.dx * k * cam.viewW / cam.zoom, y: e.y * T + e.dy * k * cam.viewH / cam.zoom, zoom: cam.zoom });
 }
 
-/** ART R2: scenery groups lived in (one per 3 held waves without loss); the newest one moves in with the coins of R1. */
-let homesMemo = { of: null, len: -1, n: 0 };
-function homesNow(now) {
-  const h = state.stats?.history ?? [];
-  if (homesMemo.of !== state || homesMemo.len !== h.length) homesMemo = { of: state, len: h.length, n: homeCount(h, startLives(state), waveCount(state)) };
-  if (held?.of === state && now - held.at < CONFIG.anim.held.coins.at) return Math.min(held.homesBefore, homesMemo.n);
-  return homesMemo.n;
-}
-
-/** QA-Spaß 13.12.: „🔥 9 Gegner zugleich · 1.240 Schaden“ over the flamer of the held wave (heldfx.js fireTag), or null. */
-function fireTagView(now) {
-  if (held?.of !== state || state.phase !== 'build') return null;
-  const f = state.stats?.history.at(-1)?.fire;
-  return f ? fireTag(f, state.buildings.find((b) => b.id === f.id), now - held.at, T) : null;
-}
-
-/** ART R1: the deferred report of the held wave (once). */
-function heldReport() {
-  if (!held?.report) return;
-  const r = held.report;
-  held.report = null;
-  if (held.of === state) r();
-}
-
-/** ART R1.4: k coins from the main HQ into the gold counter (call: the patina-ringed coin of the early call). */
-function flyFromHq(k, gold, call = false) {
-  const hq = state.buildings.find((b) => b.type === 'hq' && !b.outpost);
-  if (!hq || !k) return;
-  const p = worldToScreen(cam, (hq.col + 1) * T, (hq.row + 1) * T);
-  ui.flyCoins(p.x, p.y, k, gold, call);
-}
-
-/** ART R1 per frame: the coins leave the HQ at 0.8 s, the report comes at 1.6 s. Age of the moment or null. */
-function updateHeld(now) {
-  if (!held || held.of !== state) return null;
-  const H = CONFIG.anim.held;
-  const age = now - held.at;
-  if (!held.coins && age >= H.coins.at) {
-    held.coins = true;
-    if (state.phase === 'build') flyFromHq(coinCount(held.gold), held.gold);
-  }
-  if (age >= H.total) heldReport();
-  return age;
-}
-
 /** The wave button and the wave preview for the current phase (Atlas: out of updateUI). */
 function updateWaveButton() {
   if (state.phase === 'build') {
@@ -1368,8 +1324,7 @@ function onPhaseChange() {
     const names = wavePreview(state.wave, 1, state).map((p) => CONFIG.enemies[p.type].name).join(' · ');
     ui.foldReport(); // QA: the path entrance is free when the wave starts
     waveStartAt = performance.now() / 1000;
-    heldReport(); // R1: called before the moment was over – the report comes now (folded, as always)
-    if (held) held.gold = 0; // the counter jumps to its value
+    held.waveStarts(); // R1: called before the moment was over – the report comes now (folded), the counter jumps
     // QA 07.12.: a build-phase message (tempo note) no longer holds; the call bonus is the banner's second part.
     ui.dropToasts('build');
     const bonus = callBonus ? ` · ${t('+{n} Gold fürs frühe Rufen', { n: fmt(callBonus) })}` : '';
@@ -1389,8 +1344,7 @@ function onPhaseChange() {
       } else if (rep?.lost) ui.showToast(t('Welle {n} überstanden · −{lost} ♥', { n: state.wave, lost: rep.lost }) + (starLost ? t(' · ★ Leben-Stern verloren') : ''), 3200, true, true); // QA: losses never read like a success
       else ui.showToast(t('Welle {n} geschafft · +{gold} Gold', { n: state.wave, gold: state.lastBonus }) + (rep && rep.clean >= CONFIG.stats.cleanStreak ? t(' · ✓ {n} ohne Verlust', { n: rep.clean }) : ''), 2600, false, true);
     };
-    // ART R1: the map shows the held wave first (light, flag, coins); report and chip come after it, never over it.
-    held = { of: state, at: performance.now() / 1000, plan: heldPlan(state, getNetwork(state)), gold: state.lastBonus, coins: false, report, homesBefore };
+    held.begin(report, homesBefore); // ART R1: the map shows the held wave first; report and chip come after it
     if (state.endless) endFlow.record(); // endless: every survived wave counts for the record
     watch.announceBoss();
     ui.releaseUnlock();
@@ -1400,7 +1354,7 @@ function onPhaseChange() {
 
 function updateUI() {
   flow.sample(state);
-  const heldAge = updateHeld(performance.now() / 1000);
+  const heldAge = held.update(performance.now() / 1000);
   mapWatch.updateFront(performance.now() / 1000);
   mapWatch.screenFoes();
   mapWatch.updateAlarm(performance.now() / 1000);
@@ -1410,7 +1364,7 @@ function updateUI() {
   ui.setFp(Math.floor(state.fp), anyResearchable(state), researchUrged());
   ui.setResources([
     // QA 2026-11-30: gold turns orange while lives are missing and it would buy 3 crossbows.
-    [idleGold(state.gold, state.lives, startLives(state)) ? 'gold idle' : 'gold', '', state.phase !== 'build' ? state.gold : prevPhase === 'wave' ? state.gold - state.lastBonus : goldShown(state.gold, held?.gold, heldAge)], // R1: the wave gold comes with the coins
+    [idleGold(state.gold, state.lives, startLives(state)) ? 'gold idle' : 'gold', '', state.phase !== 'build' ? state.gold : prevPhase === 'wave' ? state.gold - state.lastBonus : goldShown(state.gold, held.gold(), heldAge)], // R1: the wave gold comes with the coins
     ['lives', '', state.lives],
   ]); // UX-Pass U1: FP stand on the research button only
   ui.setModifiers(state.modifiers ?? []);
@@ -1596,11 +1550,11 @@ const loop = createLoop({
       const now = performance.now() / 1000;
       frameNow = now;
       probeLayers.carts = waysDrawCarriers(state) ? drawCartsLayer : null;
-      const sinceHeld = held?.of === state ? now - held.at : null;
+      const sinceHeld = held.since(now);
       const flag = flagPose(state.phase, sinceHeld, now - waveStartAt);
       flagPhase += Math.min(0.1, Math.max(0, now - flagLast)) * flag.flutter * (speed ? 1 : 0); // stands still in a pause
       flagLast = now;
-      renderer.draw(state, cam, { flag: flag.lift, flagPhase, arrows: arrowLoud(state.phase, sinceHeld, now - waveStartAt), homes: homesNow(now), fireTag: fireTagView(now), valid: validGrid, showNet: netShown, selectedId, tool, ghost, plan: shownPlan()?.steps ?? null, suggest, supply, wayGain: info.wayView(), landSpots: landSpots(), breach: breachView(), breachPlate: !ui.isModalOpen(), front: front.shown, cover: cover.shown, touching: touch.working(), dry: dryMarkView(now), gaps: netGaps(state), gapStar: gapCostsStar(state), labelBox: gapLabelBox(), soon, signRoutes: mapWatch.view.signed, avoid: mapWatch.view.avoid, speed, time: state.time, now, layers: probeLayers });
+      renderer.draw(state, cam, { flag: flag.lift, flagPhase, arrows: arrowLoud(state.phase, sinceHeld, now - waveStartAt), homes: held.homes(now), fireTag: held.fireTag(now), valid: validGrid, showNet: netShown, selectedId, tool, ghost, plan: shownPlan()?.steps ?? null, suggest, supply, wayGain: info.wayView(), landSpots: landSpots(), breach: breachView(), breachPlate: !ui.isModalOpen(), front: front.shown, cover: cover.shown, touching: touch.working(), dry: dryMarkView(now), gaps: netGaps(state), gapStar: gapCostsStar(state), labelBox: gapLabelBox(), soon, signRoutes: mapWatch.view.signed, avoid: mapWatch.view.avoid, speed, time: state.time, now, layers: probeLayers });
     }
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },
@@ -1619,8 +1573,7 @@ const probeLayers = {
   carts: null,
   smoke: (c) => {
     drawFactories(c, state, T, cam.zoom, frameNow); // SL-054 slice 2: factory lights and smoke
-    // ART R1: the Feierabend-Welle over the network (only in the build phase right after the hold)
-    if (held?.plan && held.of === state && state.phase === 'build' && !drawHeld(c, held.plan, frameNow - held.at, T, cam.zoom, CONFIG.dayPlate.includes(state.mapId))) held.plan = null;
+    held.drawNet(c, frameNow); // ART R1: the Feierabend-Welle over the network (build phase right after the hold)
   },
   foes: (c) => drawNetFoes(c, state, T, cam.zoom, frameNow, threatAim(state), threatDepot(state), threatJam(state)), // SL-052
   marks: (c) => {
