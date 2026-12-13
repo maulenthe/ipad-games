@@ -61,7 +61,8 @@ export function marchStep(job, n) {
 /**
  * Result of a finished march: { won, wave (where it ended), lives (♥ lost), empty } – empty: emptyCause of the towers
  * without ammo at the end (forecast.js: { type, n, maker, good }) plus dry: the first wave in which a field of that
- * good ran dry during the march (or none), or null. null when the tick cap was reached.
+ * good ran dry during the march (or none) and move: true when such a field was dry before and a full one is left,
+ * or null. null when the tick cap was reached.
  */
 export function marchResult(state, job) {
   const c = job.s;
@@ -72,6 +73,10 @@ export function marchResult(state, job) {
     const fields = mapFields(getMap(c.mapId));
     const dry = job.dry.reduce((m, w, k) => (w != null && fields[k]?.good === empty.good && (m == null || w < m) ? w : m), null);
     if (dry != null) empty.dry = dry;
+    // Der letzte Wald (14.12., Nordlager): a field of the good was worked out before the march and a full one waits –
+    // when no supply fix turns the march, the way is the move (wavebar.js), not „volle Munition“.
+    const left = (job.r0 ?? []).filter((r, k) => r != null && fields[k]?.good === empty.good);
+    if (dry == null && left.includes(0) && left.some((r) => r > 0)) empty.move = true;
   }
   return { won: c.phase === 'won', wave: c.wave, lives: Math.max(0, job.lives0 - Math.max(0, c.lives)), empty };
 }

@@ -74,6 +74,19 @@ test('Finale Nordlager W22: waited out the bolts run out in wave 25 (forest dry)
   assert.match(plain.ways[1].text, /^Ausbau: Sprengkraft ×2/);
 });
 
+// Der letzte Wald (14.12.): the camp forests were worked out before the outlook; no supply fix turns the march, but the
+// big forest south of the bend is full – the supply way says „umziehen“ instead of only „volle Munition“.
+test('Finale Nordlager W20 without the last forest: a worked-out field and a full one – the supply way is the move', () => {
+  const s = nordAt(20, STAY_N);
+  const r = finaleRun(s);
+  assert.equal(r.base.won, false);
+  assert.equal(r.base.empty?.good, 'wood');
+  assert.equal(r.base.empty.move, true, 'a forest field is empty, another one is full');
+  assert.equal(r.full.won, true);
+  const v = finaleView(r, true);
+  assert.match(v.ways[0].text, /^Nachschub: Werke auf ein volles Feld mit Holz umziehen · volle Munition: hält/);
+});
+
 test('Finale view: a finale that holds without loss is one green line', () => {
   const v = finaleView({ wave: 25, base: { won: true, wave: 25, lives: 0, empty: null }, full: null, plan: null });
   assert.equal(v.level, 'ok');

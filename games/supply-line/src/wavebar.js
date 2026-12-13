@@ -291,7 +291,8 @@ export function finaleView(r, advice = true) {
   const sup = ammo && !dry ? r.supply : null;
   if (ammo) {
     const res = sup?.res ?? r.full;
-    const text = dry ? t('Nachschub: Werke auf ein volles Feld mit {good} umziehen · volle Munition: {end}', { good: CONFIG.goods[dry]?.name ?? dry, end: end(r.full) })
+    const move = dry || (!sup?.res && b.empty?.move ? b.empty.good : null); // Der letzte Wald (14.12.): a full field waits
+    const text = move ? t('Nachschub: Werke auf ein volles Feld mit {good} umziehen · volle Munition: {end}', { good: CONFIG.goods[move]?.name ?? move, end: end(r.full) })
       : sup?.res ? t('Nachschub: {parts} ({gold} Gold) → {end}', { parts: sup.fix.types.map((ty, i) => fixPart(ty, sup.fix.counts[i])).join(', '), gold: int(sup.fix.cost), end: end(sup.res) })
         : t('Nachschub: volle Munition → {end}', { end: end(r.full) });
     if (res) ways.push({ kind: 'supply', text, res, best: false });

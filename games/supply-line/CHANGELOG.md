@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.333.3 – 2026-12-14 · Finale zeigt den Umzug zum vollen Feld
+- **Die Finale-Zeile sagt jetzt, was hilft:** Ist ein Feld schon leer, aber ein anderes Feld mit demselben Rohstoff noch voll, heißt der Nachschub-Weg „Werke auf ein volles Feld mit Holz umziehen · volle Munition: hält“. Vorher stand dort nur „volle Munition → hält“, ohne zu sagen, wie.
+- Im Nordlager zeigt die Zeile damit ab Welle 20 auf den letzten Wald, wenn du ihn noch nicht nutzt.
+
 ## v0.333.2 – 2026-12-14 · Vorposten mit und ohne Saboteure geprüft (Codex #123)
 - Keine sichtbare Änderung. Codex hat Vorposten auf Normal mit dem Verbund-Plan fünfmal ganz durchgespielt (Bot): Mit Saboteuren gewinnt er in Welle 22 mit 16 Leben, obwohl sie das Netz zweimal schneiden; ohne Saboteure mit 14 Leben.
 
