@@ -96,6 +96,8 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Review Supply Line
 
+- 13.12. · Salzküste, Normal: Bot-Vergleich auf älterem Stand (`weiche-try.mjs`): BOWS_S gewinnt mit Weiche mit 12 statt 8 Herzen, ACID_S jeweils mit 20. Partien dauern etwa 45 Minuten. Nutzen und Dauer im aktuellen Spielstand manuell gegenprüfen; kein menschlicher Spieltest.
+
 - 12.12. · Bergpass, Normal, Bot-Vergleich (`weiche-try.mjs`): FOOT_P gewinnt mit und ohne Weiche mit 18 Herzen (38,9 bzw. 40,0 Minuten); VALLEY_P verliert mit Weiche in Welle 21 statt 18. KEHREN_P fällt jeweils in Welle 12. Die Wirkung hängt stark vom Aufbau ab; eine menschliche Partie und eine verständliche Anzeige des Nutzens der Weiche bleiben zu prüfen. Kein manueller Spieltest.
 
 - 11.12. · Bergpass, Bot-Partien: Passiv verliert W3; der wachsende Vier-Depot-Bot gewinnt W21 auf Normal mit 18 ♥ in 38:57 und auf Leicht mit 30 ♥ in 37:19. Ohne weiteren Ausbau fällt die Grundstrategie W20 mit 733 Gold. Prüfen, ob ein Spieler vor den späten Wellen einen Hinweis auf sinnvolle Investitionen braucht; keine Balanceänderung aus dem Botlauf.
