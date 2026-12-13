@@ -86,7 +86,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 52. ~~**NK-129 Rauch aus dem Kamin, Obstbäume (v0.108.0, 3.0 Punkt 3/6)**~~ – erledigt: `THEME.village.chimney.tops` je Bild (dritter Wert 1 = Ziegelkamin `drawChimneyStack`), `chimneyTop`/`smokePuff`/`drawChimneySmoke` in `village-props.js` (Rauch neigt sich mit `windGust`, abends stärker mit `homeLight`); Obstbaum `fruit` hinter jedem einfachen Haus (`THEME.village.orchard`). Tests in `village-props.test.js`.
 
-### Übergabenotiz (2026-12-13, v0.108.0)
+53. ~~**NK-130 Hof zeigt die nächste Stufe (v0.109.0, QA 13.12. 7/10)**~~ – erledigt: `farmPlots`/`nextFields` in `village-props.js` (gleiche Rechnung wie der Ausbau, gemerkt je Dorf-Schlüssel), `drawNextFields` (gestrichelter Zaun, helle Äcker, `THEME.village.nextFields`) bei gewähltem Hof am Tag. Test in `village-props.test.js`.
+
+### Übergabenotiz (2026-12-13, v0.109.0)
 
 - **Bergfried (NK-126):** Stufe = `castleProjectLevel` (Steinmetz, Pfad `keep`). Werte je Stufe in `CONFIG.castle` (`buildGrowth`, `stageIncome`, `stageDamage`, `stageRange`). Fenster: `openKeep` in `ui.js` mit `keepForecast`/`keepStep` (`sim/keep.js`).
 - **Balance:** `keepBot` gewinnt 29/30 (Festung Nacht 4–8), zu früher Burgbau kann fallen. Messung in `BALANCE.md`. Stufe 1 seit v0.106.1 nur +4 Gold (NK-127), Tests grün.
@@ -94,7 +96,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 - **Licht/Gelände:** `drawLights`, `drawWindows`, `moonlitCopy` (`sprites.js`); Äcker `drawPlot`, Hügel `crescent`, Wald `THEME.forest`.
 - **Dorf/Morgen:** `villagers`, `startDawn`/`mendRoutes` (`village-life.js`). Tiefe: `depthOrder` (`drawing.js`).
 - Burg-Bild größer (Art 05.12.) bleibt offen: braucht `castleMargin` **und** `castle.radius` (Balance).
-- **Felder/Wind:** `drawPlot` nutzt `p.outer`; `windGust` treibt Korn, Kaminrauch (`drawChimneySmoke`, Kamine in `render.js` `noteChimney`) und Obstbäume.
+- **Felder/Wind:** `farmPlots(state, T, s, level)` = Äcker je Stufe (Layout und Vorschau `nextFields`); `drawPlot` nutzt `p.outer`; `windGust` treibt Korn, Kaminrauch (`drawChimneySmoke`, Kamine in `render.js` `noteChimney`) und Obstbäume.
 - Nächstes: 3.0 Punkt 3/6 weiter – Häuser drehen sich schon zum Weg (Spiegeln, v0.88.0). Offen: Kamin für Vorratslager/Speer-Kaserne fehlt (kein Rauch), Bäume im Wald wiegen sich nicht (Landschaft ist ein festes Bild).
 
 ## Frühere Prüfpunkte

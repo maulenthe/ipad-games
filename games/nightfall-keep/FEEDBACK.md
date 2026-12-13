@@ -10,7 +10,6 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [NORMAL] (QA-Spaß, 2026-12-13) **Felder wachsen mit dem Hof (v0.107.0): Note 7/10, Verständlichkeit 8/10.** Graupass, Hof gebaut und im Fenster zweimal „Ausbauen“ getippt (1180 × 820, Touch), keine Konsolenfehler. **Was trägt:** Stufe 3 ist auf einen Blick zu erkennen: größere Äcker, Zaun weiter außen, Silo, zwei Heuhaufen. Das Dorf sieht gewachsen aus. **Was nicht trägt:** Den Wind sehe ich im Standbild nicht (nicht geprüft). Ob neben dem Hof Platz für größere Äcker ist, sehe ich erst nach dem Kauf. **Idee:** Beim Antippen von „Ausbauen“ zeigt ein gestrichelter Zaun die neue Fläche vorher.
 
 
 
@@ -83,6 +82,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
   9. **Balance** per Bot-Simulation für die kürzere Partie.
 
 ## Übernommen
+
+- [x] [NORMAL] (QA-Spaß, 2026-12-13) **Felder wachsen mit dem Hof (v0.107.0): Note 7/10, Verständlichkeit 8/10.** Graupass, Hof gebaut und im Fenster zweimal „Ausbauen“ getippt (1180 × 820, Touch), keine Konsolenfehler. **Was trägt:** Stufe 3 ist auf einen Blick zu erkennen: größere Äcker, Zaun weiter außen, Silo, zwei Heuhaufen. Das Dorf sieht gewachsen aus. **Was nicht trägt:** Den Wind sehe ich im Standbild nicht (nicht geprüft). Ob neben dem Hof Platz für größere Äcker ist, sehe ich erst nach dem Kauf. **Idee:** Beim Antippen von „Ausbauen“ zeigt ein gestrichelter Zaun die neue Fläche vorher. → erledigt in v0.109.0 (Hof antippen zeigt gestrichelten Zaun und helle Äcker der nächsten Stufe).
 
 - [x] [NORMAL] (QA-Spaß, 2026-12-13) **Vom Dorf zur Festung (Graupass, v0.106.0): Note 6/10.** Gespielt per Playwright (1180 × 820, Touch): Nacht 1, Tipp auf den Bergfried, „Steinmetz an die Felsen · 30 Gold“, Platz an den Felsen oben rechts, zwei Bogentürme, Nacht übersprungen. Keine Konsolenfehler. **Was trägt:** Das Burg-Fenster zeigt Vorher → Nachher (Gold am Morgen 30 → 36, Burgpfeil 8 → 11, LP 260 → 390). Der Knopf führt direkt zum Bau, die Felsen sind mit „✓ Baue an den Felsen“ markiert. Die Morgenbilanz zeigt „36 Gold erhalten“. **Was nicht trägt:** Die erste Stufe kostet 30 Gold und bringt +6 Gold jeden Morgen (nach 5 von 12 Nächten bezahlt), dazu +50 % LP. Das ist ein Pflichtkauf in Nacht 1, keine Wahl. Die Baukarte des Steinmetz nennt nur LP, nicht das Gold. **Idee:** Stufe so teuer, dass sie in derselben Nacht mit einem Turm konkurriert (Rückzahlung ≈ 8 Nächte), und die Baukarte nennt „+6 Gold am Morgen“ wie das Burg-Fenster. → erledigt in v0.106.1 (Steinturm +4 statt +6 Gold, Rückzahlung 7,5 Nächte; Baukarte und Gebäude-Fenster nennen das Gold; Test in `rules.test.js`)
 

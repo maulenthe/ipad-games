@@ -5,7 +5,7 @@ import { createState } from '../src/sim/state.js';
 import { terrainOf, distToPolyline, groundAt } from '../src/sim/terrain.js';
 import { THEME } from '../src/theme.js';
 import { CONFIG } from '../src/config.js';
-import { villageProps, windGust, chimneyTop, smokePuff } from '../src/village-props.js';
+import { villageProps, windGust, chimneyTop, smokePuff, nextFields } from '../src/village-props.js';
 import { place } from './helpers.js';
 import { villageLanes, laneWear, laneWidth } from '../src/landscape.js';
 import { serialize, deserialize } from '../src/sim/save-format.js';
@@ -219,4 +219,21 @@ test('NK-129: a plain house has a fruit tree behind it, a market none', () => {
   s.gold = 999;
   assert.ok(applyAction(s, { type: 'upgrade', slot: house.id, path: 'market' }).ok);
   assert.equal(trees().length, 0, 'the market square has no orchard');
+});
+
+test('NK-130: a selected farm shows its next level before the upgrade – the same fence and plots it gets', () => {
+  const s = village();
+  const T = terrainOf(s);
+  const farm = place(s, 'farm', { x: 200, y: -40 });
+  const F = THEME.village.field;
+  const next = nextFields(s, T, farm);
+  assert.equal(next.fence, THEME.village.fenceRadius + F.grow);
+  assert.ok(next.plots.length > 0 && next.plots.every(p => p.outer === F.outer + F.grow));
+  applyAction(s, { type: 'upgrade', slot: farm.id, path: Object.keys(CONFIG.upgrades.farm)[0] });
+  const after = villageProps(s, T).filter(p => p.slot === farm.id && (p.kind === 'field' || p.kind === 'sprouts') && p.outer === F.outer + F.grow);
+  assert.equal(after.length, next.plots.length, 'the preview promised exactly the plots that grew');
+  // Not for other buildings, and not at the top level.
+  assert.equal(nextFields(s, T, place(s, 'house', { x: -130, y: 70 })), null);
+  s.slots[farm.id].building.level = 3;
+  assert.equal(nextFields(s, T, s.slots[farm.id]), null);
 });

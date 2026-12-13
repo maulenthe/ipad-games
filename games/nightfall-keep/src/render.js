@@ -16,7 +16,7 @@ import { gatesUnderAttack } from './sim/weak-point.js';
 import { detourCorner, walkersAround } from './sim/detour.js';
 import { paintLandscape, drawVillageGround, drawVillageAir, drawFootprint, villageLanes } from './landscape.js';
 import { drawWallLine, wallGates, wallAlarms } from './render-walls.js';
-import { drawVillageProps, drawDamage, chimneyTop, drawChimneyStack, drawChimneySmoke } from './village-props.js';
+import { drawVillageProps, drawDamage, nextFields, drawNextFields, chimneyTop, drawChimneyStack, drawChimneySmoke } from './village-props.js';
 import { drillSpots, drillOffset, drawCarts, drawVillagers, homeLight, morningSmoke } from './village-life.js';
 import { drawWater } from './water.js';
 import { createTrailPainter } from './render-trails.js';
@@ -830,6 +830,8 @@ export function createRenderer(canvas) {
     drawAttackCamps(state, now);
     const sel = view.selectedSlot != null ? state.slots[view.selectedSlot] : null;
     if (sel) drawRange(state, sel);
+    const next = sel && state.phase === 'day' && nextFields(state, terrain, sel);
+    if (next) drawNextFields(ctx, next, z);
     if (sel) drawSelection(sel, z);
     // Draw each wall line once (it stands while one of its road sections stands).
     // A ring wall looks like the strongest wall on the roads: the ring grows with them.

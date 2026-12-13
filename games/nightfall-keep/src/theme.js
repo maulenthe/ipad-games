@@ -193,6 +193,8 @@ export const THEME = {
       } },
     // NK-129: spots tried for the fruit tree of a plain house, [back, across] from the lane; kept this far from other things.
     orchard: [[20, -32], [46, -22], [42, 34]], orchardClear: 10,
+    // NK-130: preview of the next farm level while the farm is selected (dash and width in screen px).
+    nextFields: { color: '#fbf7ef', fill: 0.3, line: 0.95, dash: 7, width: 2.5 },
     fenceRadius: 64, fenceStep: 0.24, stumps: 3, stumpReach: 150, clearBuilding: 30, clearRoad: 16, torchSpread: 25, torchDrop: 14,
     wellHouses: 3, marketBuildings: 8, flameOuter: '#ffb347', flameInner: '#fff1b8', oreGlint: '#f2c46b',
     roof: ['#d98c6a', '#6b4f55'], awning: ['#c9604f', '#5e3f4c'],

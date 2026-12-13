@@ -2,7 +2,7 @@
 // Farms fence their fields, the woodcutter stacks logs and leaves stumps towards the forest,
 // the barracks keeps a training yard, towers carry torches, and the village green gains a well and a market.
 // Draws only, never changes state. The layout is cached and rebuilt only when the village changes.
-import { THEME, mix } from './theme.js';
+import { THEME, mix, alpha } from './theme.js';
 import { oval } from './drawing.js';
 import { groundAt, distToPolyline } from './sim/terrain.js';
 import { col, rnd, villageLanes } from './landscape.js';
@@ -20,6 +20,45 @@ function free(state, T, x, y, r, own) {
   for (const road of T.roads) if (distToPolyline(road.pts, x, y) < P.clearRoad + r) return false;
   const ground = groundAt(T, x, y);
   return ground !== 'water' && ground !== 'rock';
+}
+
+/** The plots of farm `s` at `level`: three plots fill the fence as a fan away from the keep; a grass strip (the headland) parts them.
+ *  A plot that a road or a neighbour would cut is left as meadow. NK-128: each level widens plots and fence; a plot that no longer
+ *  fits keeps its old size (`grown` false). */
+function farmPlots(state, T, s, level) {
+  const away = Math.atan2(s.y, s.x);
+  const { inner, squash, gap } = P.field;
+  const grow = P.field.grow * (level - 1);
+  const plots = [];
+  for (let k = -1; k <= 1; k++) {
+    const a = away + k * 0.9;
+    for (const outer of grow ? [P.field.outer + grow, P.field.outer] : [P.field.outer]) {
+      const r = (inner + outer) / 2;
+      const x = s.x + Math.cos(a) * r; const y = s.y + Math.sin(a) * r * squash;
+      const rim = (d) => [s.x + Math.cos(a + d) * outer, s.y + Math.sin(a + d) * outer * squash, 3, s];
+      if (!free(state, T, x, y, 10, s) || [-0.4, 0, 0.4].some((d) => !free(state, T, ...rim(d)))) continue;
+      plots.push({ kind: k ? 'field' : 'sprouts', x, y, a, cx: s.x, cy: s.y, a0: a - 0.45 + gap, a1: a + 0.45 - gap, outer, slot: s.id,
+        grown: !grow || outer > P.field.outer });
+      break;
+    }
+  }
+  return { away, grow, plots };
+}
+
+/** NK-130 (QA 13.12.): what the next farm level adds, shown before the player taps „Ausbauen“: the new fence radius and its
+ *  arc, and the plots that grow (the rest has no room and keeps its size). Null for other buildings and a farm at the top level. */
+let nextKey = '';
+let next = null;
+export function nextFields(state, T, s) {
+  const b = s?.building;
+  if (b?.type !== 'farm' || b.ruined || b.level >= 3) return null;
+  villageProps(state, T); // refreshes `key` when the village changed
+  if (nextKey !== key + '#' + s.id) {
+    nextKey = key + '#' + s.id;
+    const { away, grow, plots } = farmPlots(state, T, s, b.level + 1);
+    next = { cx: s.x, cy: s.y, fence: P.fenceRadius + grow, a0: away - 1.45, a1: away + 1.45, plots: plots.filter(p => p.grown) };
+  }
+  return next;
 }
 
 /** Rebuilds the prop layout from the buildings and their lanes. */
@@ -40,25 +79,11 @@ function layout(state, T) {
     const side = rnd(s.id, 3) < 0.5 ? 1 : -1;
     const at = (back, across) => [s.x + ux * back + vx * across * side, s.y + uy * back + vy * across * side];
     if (b.type === 'farm') {
-      const away = Math.atan2(s.y, s.x);
-      // Three plots fill the fence as a fan away from the keep; a grass strip (the headland) parts them.
-      // A plot that a road or a neighbour would cut is left as meadow.
-      const { inner, squash, gap } = P.field;
-      // NK-128: the fields grow with the farm – each level widens plots and fence; a plot that no longer fits keeps its old size.
-      const grow = P.field.grow * (b.level - 1);
-      for (let k = -1; k <= 1; k++) {
-        const a = away + k * 0.9;
-        for (const outer of grow ? [P.field.outer + grow, P.field.outer] : [P.field.outer]) {
-          const r = (inner + outer) / 2;
-          const x = s.x + Math.cos(a) * r; const y = s.y + Math.sin(a) * r * squash;
-          const rim = (d) => [s.x + Math.cos(a + d) * outer, s.y + Math.sin(a + d) * outer * squash, 3, s];
-          if (!free(state, T, x, y, 10, s) || [-0.4, 0, 0.4].some((d) => !free(state, T, ...rim(d)))) continue;
-          out.push({ kind: k ? 'field' : 'sprouts', x, y, a, cx: s.x, cy: s.y, a0: a - 0.45 + gap, a1: a + 0.45 - gap, outer, slot: s.id });
-          break;
-        }
-      }
+      const { away, grow, plots } = farmPlots(state, T, s, b.level);
+      out.push(...plots);
       // A rail fence round the fields; a post that would stand in a lane or a road is left out (a gap is a gate).
       const pts = [];
+      const { squash } = P.field;
       const fence = P.fenceRadius + grow;
       for (let a = away - 1.45; a <= away + 1.46; a += P.fenceStep) {
         const x = s.x + Math.cos(a) * fence; const y = s.y + Math.sin(a) * fence * squash;
@@ -251,6 +276,20 @@ export function villageProps(state, T) {
   for (const s of state.slots) if (s.building && s.kind !== 'wall') k += s.id + s.building.type + s.building.level + (s.building.path ?? '') + (s.building.ruined ? 'r' : '') + s.x + ',' + s.y + ';';
   if (k !== key) { key = k; props = layout(state, T); }
   return props;
+}
+
+/** NK-130: the next farm level as a preview while the farm is selected – the plots that grow, light, and a dashed fence. */
+export function drawNextFields(ctx, next, z) {
+  const N = P.nextFields;
+  const q = P.field.squash;
+  ctx.fillStyle = alpha(N.color, N.fill);
+  for (const p of next.plots) { plotPath(ctx, p, P.field.inner, p.outer, p.a0, p.a1); ctx.fill(); }
+  ctx.save();
+  ctx.setLineDash([N.dash / z, N.dash / z]);
+  ctx.lineWidth = N.width / z;
+  ctx.strokeStyle = alpha(N.color, N.line);
+  ctx.beginPath(); ctx.ellipse(next.cx, next.cy, next.fence, next.fence * q, 0, next.a0, next.a1); ctx.stroke();
+  ctx.restore();
 }
 
 /** Ground props under the buildings, drawn every frame from the cached layout. */

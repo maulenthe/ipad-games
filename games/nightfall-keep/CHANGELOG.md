@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.109.0 · 2026-12-13 · Der Hof zeigt seine nächste Stufe
+
+- **Vorher sehen, was der Ausbau bringt:** Tippst du einen Hof an, zeigt ein gestrichelter Zaun, wie weit die Felder nach dem Ausbau reichen. Die Äcker, die größer werden, sind hell markiert. Fehlt neben dem Hof der Platz, bleibt dieser Acker ohne Markierung – du siehst es also vor dem Kauf.
+
 ## v0.108.0 · 2026-12-13 · Rauch aus dem Kamin
 
 - **Rauch kommt aus dem Kamin:** Häuser, Höfe und Kasernen rauchen jetzt genau aus ihrem Schornstein. Hat ein Bild keinen Schornstein, sitzt ein kleiner Ziegelkamin auf dem Dach. Der Rauch neigt sich mit demselben Wind, der das Korn biegt: In einer Böe zieht er weiter und flacher. Am Abend, wenn die Leute daheim sind, raucht das Haus stärker.
