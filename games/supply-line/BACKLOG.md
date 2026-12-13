@@ -74,6 +74,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- Spielstand-Robustheit D2: echter v40-Stand auf Ausgeschöpft (Welle 4) startet nach dem Kartenumbau bewusst bei Welle 0 neu, Einstellungen bleiben (Codex, #121) – v0.330.2
 - Spielstand-Robustheit D2: teilweise und ganz erschöpfte Rohstofffelder aus Spielcode v41 behalten beim Laden ihren Vorrat und laufen identisch weiter (Codex, #120) – v0.329.1
 - QA SOFORT Polarnacht: Pumpe nach W23 sagt „⚠ Zu spät“ vor dem Bau, Fenster „Gefroren bis nach dem Finale“ – v0.327.4
 - Spielstand-Robustheit D2: verbundenes Vorposten-Netz aus Spielcode v22 mit laufender Kohlelieferung lädt und läuft identisch weiter (Codex, #117) – v0.327.3

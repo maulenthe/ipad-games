@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.330.2 – 2026-12-13 · Alter Ausgeschöpft-Stand startet sauber neu (Codex #121)
+- Ein alter Spielstand auf Ausgeschöpft (vor dem Kartenumbau) wird zusätzlich geprüft: Er beginnt auf der neuen Karte wieder bei Welle 0 und behält Seed, Schwierigkeit, Regeln und Erschwernisse. Im Spiel ändert sich nichts.
+
 ## v0.330.1 – 2026-12-13 · Finale: Holz nur, wenn Holz das Finale hält
 - **Kein Grund mehr ins Leere:** Sagt die Zeile „Finale“, dass die Armbrust leer ist, rechnet das Spiel jetzt auch den Nachschub-Schritt aus dem Niederlage-Fenster vor (zum Beispiel „+6 Sägewerke, +3 Werkstätten“). Nur wenn dieser Schritt das Finale hält, nennt die Zeile ihn – mit Preis und Ergebnis: „… · +5 Sägewerke, +5 Werkstätten (375 Gold): hält ohne Verlust“.
 - **Hält mehr Holz nicht, sagt die Zeile das:** „Mehr Holz allein hält nicht (+6 Sägewerke, +3 Werkstätten: Niederlage schon in Welle 24) · Türme zu schwach für Welle 23“. Rettet dein Gold das Finale mit Ausbau, steht dort „Ausbau hilft mehr“ – Grund und Gold-Plan zeigen dann auf denselben Weg (Salzküste ab Welle 19).
