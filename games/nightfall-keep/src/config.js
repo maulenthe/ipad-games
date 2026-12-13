@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.100.0',
+  version: '0.100.1',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -370,6 +370,7 @@ export const CONFIG = {
     attackEntranceOffset: 30, // marker in front of the road entrance
     campBack: 48, // NK-115: the enemy camp stands this far down the road behind the marker; the night starts when the first enemy reaches it
     slotRadius: 26, // drawn radius
+    arriveEpsilon: 0.5, // px: a raider this close to its stop point has arrived (float safety)
     tapRadius: 40, // touch tolerance, world units
     enemyCardSeconds: 4, // a tapped enemy's card stays this long (night)
   },

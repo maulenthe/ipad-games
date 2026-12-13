@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.100.1 · 2026-12-13 · Jede Nacht endet
+
+- **Keine Nacht hängt mehr fest:** Plünderer blieben manchmal kurz vor einem Haus stehen und schlugen nie zu. Die Nacht endete dann nie, und das Spiel ging nicht weiter. Das kam vor allem vor, wenn du am Anfang nur Häuser baust. Jetzt erreicht jeder Plünderer sein Haus, nimmt seine Beute und flieht.
+
 ## v0.100.0 · 2026-12-13 · Fackeln an der Mauer
 
 - **Die Mauer brennt in der Nacht:** Entlang jeder Mauer stehen jetzt Fackeln auf der Dorfseite. Ihr Licht fällt warm auf den Boden und auf die Mauer. Eine Steinmauer hat mehr Fackeln als eine Palisade, die Wehrmauer die meisten; auf den Ecktürmen brennt je eine Fackel oben.

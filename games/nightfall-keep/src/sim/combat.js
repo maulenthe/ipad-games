@@ -159,7 +159,8 @@ function walkToLoot(e, def, slot, dt) {
   const dx = slot.x - e.x; const dy = slot.y - e.y;
   const dist = Math.hypot(dx, dy) || 1;
   const stop = def.reach + CONFIG.map.slotRadius * 0.5;
-  if (dist <= stop) return false;
+  // Balance 13.12.: a float hair above `stop` gave a zero step forever – the night never ended.
+  if (dist - stop < CONFIG.map.arriveEpsilon) return false;
   e.offRoad = true;
   e.ux = dx / dist; e.uy = dy / dist;
   const step = Math.min(dist - stop, def.speed * dt);
