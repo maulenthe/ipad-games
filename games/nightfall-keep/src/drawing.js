@@ -103,3 +103,10 @@ export function archerBow(ctx, x, y, size) {
   ctx.stroke();
   ctx.restore();
 }
+
+/** NK-120: a building that is hit shakes sideways instead of turning white. `left` is the hit timer (seconds, counts down from
+ * `duration`); returns the x offset in world px: zero at the start and the end, largest early, a few swings (THEME.hit). */
+export function hitShake(left, duration) {
+  const life = Math.min(1, Math.max(0, left / duration));
+  return THEME.hit.shake * life * Math.sin(life * Math.PI * THEME.hit.swings);
+}

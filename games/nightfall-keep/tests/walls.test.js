@@ -79,3 +79,19 @@ test('a ring wall without a gate burns all its torches', () => {
   const torches = wallTorches(state.slots[ring].wallLine, 'wood', []);
   assert.ok(torches.length >= 2 && torches.every(p => p.lit === 1));
 });
+
+test('NK-120: a hit gate carries its hit timer and shakes instead of turning white', async () => {
+  const { hitShake } = await import('../src/drawing.js');
+  const { CONFIG } = await import('../src/config.js');
+  const state = village();
+  applyAction(state, { type: 'buildWallLine', start: { x: 200, y: -120 }, end: { x: 200, y: 120 } });
+  const road = state.slots.find(s => s.wallLine && s.pathId != null);
+  road.building.hit = CONFIG.fx.hitFlash / 2;
+  assert.equal(wallGates(state, road.wallLine)[0].hit, CONFIG.fx.hitFlash / 2);
+  const D = CONFIG.fx.hitFlash;
+  assert.ok(Math.abs(hitShake(D, D)) < 1e-9, 'a fresh hit starts at rest');
+  assert.equal(hitShake(0, D), 0, 'the shake ends at rest');
+  let most = 0;
+  for (let k = 1; k < 20; k++) most = Math.max(most, Math.abs(hitShake(D * k / 20, D)));
+  assert.ok(most > 0.5 && most <= THEME.hit.shake, `visible but small: ${most}`);
+});

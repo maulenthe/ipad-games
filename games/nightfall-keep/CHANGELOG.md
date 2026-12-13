@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.101.2 · 2026-12-13 · Treffer ohne weißen Block
+
+- **Ein getroffenes Tor bleibt ein Tor:** Schlugen viele Gegner zugleich auf ein Tor oder eine Palisade, wurde es fast die ganze Zeit zu einem weißen Kasten. Jetzt wackelt das Tor bei jedem Schlag kurz, und seine Tür glüht rot. Stufe, Schaden und Fackeln bleiben dabei sichtbar.
+- **Auch Häuser, Höfe, Minen und die Burg** werden bei einem Treffer nicht mehr weiß: Sie wackeln kurz, und rote Striche zeigen den Schlag.
+
 ## v0.101.1 · 2026-12-13 · Fackeln, die man sieht
 
 - **Die Fackeln an der Mauer sind größer:** Flamme und Pfahl sind fast doppelt so groß, die Flamme hat einen hellen Kern und einen weiteren Schein. So siehst du auch ohne Heranzoomen, wo an einem schwachen Tor die Fackeln ausgehen.

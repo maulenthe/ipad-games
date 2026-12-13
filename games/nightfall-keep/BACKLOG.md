@@ -70,9 +70,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 40. ~~**NK-117 Jede Nacht endet (v0.100.1, Balance 13.12.)**~~ – erledigt: `walkToLoot` in `sim/combat.js` hält mit `CONFIG.map.arriveEpsilon` (Rundung gab Schritt 0), Test `greedyBot` Kronland/Dornwald Seeds 1–3 in `siege.test.js`.
 41. ~~**NK-118 Tor nennt seine LP (v0.101.0, QA 13.12. 7/10)**~~ – erledigt: `gatesUnderAttack(state)` in `sim/weak-point.js` (Test), rotes Schild „🛡 Tor N LP“ nachts in `render.js` (`THEME.wall.hpLift`).
 42. ~~**NK-119 Fackeln bei Startzoom lesbar (v0.101.1, QA 13.12.)**~~ – erledigt: Flamme, Kern und Pfahl größer (`THEME.wall.torch.flame/core/pole/halo`).
-43. **NK-120 Tor-Treffer ohne weißen Block** – Schlagen viele Gegner zugleich auf ein Tor, blinkt die Palisade fast immer weiß (`drawPalisade(s, flash)` in `render.js`); das Tor ist dann ein weißer Kasten. Lieber kurz rot tönen oder nur die Pfähle wackeln lassen (Skill `game-feel`).
+43. ~~**NK-120 Tor-Treffer ohne weißen Block (v0.101.2)**~~ – erledigt: `hitShake(left, duration)` in `drawing.js` (`THEME.hit`), Tor-Tür rot (`drawGate` in `render-walls.js`, `wallGates` gibt `hit` in Sekunden), weiße Ersatz-Bilder für Gebäude und Burg raus; Test in `walls.test.js`.
 
-### Übergabenotiz (2026-12-13, v0.101.1)
+### Übergabenotiz (2026-12-13, v0.101.2)
 
 - **Nachtlicht:** `drawLights` (Flecken am Boden), `drawWindows` (Fenster je Bild, `THEME.nightLight.windows`), `setSpriteNight` (Mondblau). Fackeln: `wallTorches`/`drawTorch` in `render-walls.js`, Werte in `THEME.wall.torch`; alle Lichter nutzen `drawPool` (kein `glow`-Bild mehr an Mauer, Tor und Burghof).
 - **Mauern:** `render-walls.js` zeichnet Mauerzüge **und** einzelne Palisaden (`drawPalisade` → `drawWallLine` ohne Tor). Die Palisaden-Bilder dienen nur noch als Baukarten-Symbol.
@@ -80,7 +80,8 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 - **Belagerung:** `siege.hp` in `sim/waves.js`. **Plünderung:** `sim/plunder.js`. **Zeitraffer:** `approachSteps(state)` in `sim/combat.js`.
 - Der Bergfried wirkt nachts heller als die Häuser (Mondblau schwach auf hellem Bild) – prüfen, ob `THEME.nightSprite.top` für die Burg höher soll.
 - Tor-LP: `gatesUnderAttack` (Nacht, nur beschädigt und angegriffen). Jede Nacht endet: `CONFIG.map.arriveEpsilon` in `walkToLoot`.
-- Nächstes: NK-120, dann Dorf-Optik weiter nach 3.0 Punkt 6 (z. B. Wachen mit Laterne auf dem Wehrgang, Spaß-Tor-Antwort von Mauritz abwarten).
+- Treffer: `hitShake` (Wackeln) statt Weiß; nur Gegner und Truppen blinken noch weiß.
+- Nächstes: Dorf-Optik weiter nach 3.0 Punkt 6 (z. B. Wachen mit Laterne auf dem Wehrgang, Spaß-Tor-Antwort von Mauritz abwarten).
 
 ## Frühere Prüfpunkte
 

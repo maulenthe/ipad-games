@@ -1,7 +1,8 @@
 // NK-102 walls: the wall line by stage on a bank of earth, and a gate wherever a road passes through it.
 // Draws only; `wallGates` is the pure layout (tested). Lit from the upper left like the rest of the village.
 import { THEME } from './theme.js';
-import { oval, drawPool } from './drawing.js';
+import { oval, drawPool, hitShake } from './drawing.js';
+import { CONFIG } from './config.js';
 import { col, rnd } from './landscape.js';
 import { damageLevel } from './village-props.js';
 
@@ -20,7 +21,7 @@ export function wallGates(state, line) {
     const s = state.slots[id];
     const b = s?.building;
     if (!b || s.pathId == null) continue;
-    gates.push({ x: s.x, y: s.y, stage: gateStage(b), damage: damageLevel(b.hp, b.maxHp, b.ruined), hit: b.hit > 0 });
+    gates.push({ x: s.x, y: s.y, stage: gateStage(b), damage: damageLevel(b.hp, b.maxHp, b.ruined), hit: Math.max(0, b.hit || 0) });
   }
   return gates;
 }
@@ -215,8 +216,10 @@ export function drawStakes(ctx, a, b, t, gates = []) {
 }
 
 /** A gate seen from the front: two posts or towers astride the road, a door (or portcullis) between them.
- * Damage shows on the door: planks missing with smoke, broken open with fire; it flashes when hit. */
-export function drawGate(ctx, { x, y, stage, damage, hit }, t, glow, now = 0) {
+ * Damage shows on the door: planks missing with smoke, broken open with fire. When hit (`hit` = seconds left) the gate shakes and
+ * its door glows red – no white block, so the stage and the damage stay readable (NK-120). */
+export function drawGate(ctx, { x: x0, y, stage, damage, hit }, t, glow, now = 0) {
+  const x = hit > 0 ? x0 + hitShake(hit, CONFIG.fx.hitFlash) : x0;
   const G = THEME.wall.gate[stage];
   const { half, height, post } = G;
   const dark = col('bridgeDark', t); const wood = col('stake', t); const light = col('stakeLight', t);
@@ -316,9 +319,10 @@ export function drawGate(ctx, { x, y, stage, damage, hit }, t, glow, now = 0) {
     }
     ctx.stroke();
   }
-  if (hit) {
-    ctx.globalAlpha = 0.55; ctx.fillStyle = THEME.accent.flash;
-    ctx.fillRect(x - half - post / 2, y - height, half * 2 + post, height + 2);
+  if (hit > 0) {
+    ctx.globalAlpha = THEME.hit.doorAlpha * Math.min(1, hit / CONFIG.fx.hitFlash); ctx.fillStyle = THEME.hit.door;
+    ctx.beginPath(); ctx.moveTo(x - dw, y + 2); ctx.lineTo(x - dw, doorTop + dw * 0.5);
+    ctx.quadraticCurveTo(x, doorTop - dw * 0.4, x + dw, doorTop + dw * 0.5); ctx.lineTo(x + dw, y + 2); ctx.closePath(); ctx.fill();
     ctx.globalAlpha = 1;
   }
   // Torches on both posts: warm light at night. A gate broken open has lost its torches (NK-116).

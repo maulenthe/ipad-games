@@ -5,7 +5,7 @@ import { createBattlePainter } from './render-battle.js';
 import { createPreviewPainter } from './render-preview.js';
 // Drawing only – never mutates game state. Colours come from theme.js (ART.md: pastel fairy-tale realm).
 import { CONFIG } from './config.js';
-import { oval, softLight, strikeLines, synergyText, archerBow, drawPool } from './drawing.js';
+import { oval, softLight, strikeLines, synergyText, archerBow, drawPool, hitShake } from './drawing.js';
 import { THEME, alpha, mix, blendPalette } from './theme.js';
 import { applyCamera } from './engine/camera.js';
 import { attackEntrance, pointOnPath, mapBounds } from './sim/map.js';
@@ -290,19 +290,19 @@ export function createRenderer(canvas) {
 
   function windowColor() { return blend > 0.5 ? A.window : alpha(THEME.ui.text, 0.35); }
 
-  function drawHouse(x, y, flash) {
+  function drawHouse(x, y) {
     shadow(x + 3, y + 14, 24, 8);
-    ctx.fillStyle = flash ? A.flash : P.stone;
+    ctx.fillStyle = P.stone;
     ctx.beginPath(); ctx.roundRect(x - 18, y - 6, 36, 22, 5); ctx.fill();
-    ctx.fillStyle = flash ? A.flash : P.roof;
+    ctx.fillStyle = P.roof;
     ctx.beginPath(); ctx.moveTo(x - 24, y - 3); ctx.quadraticCurveTo(x, y - 34, x + 24, y - 3); ctx.closePath(); ctx.fill();
     ctx.fillStyle = windowColor(); // windows glow warm at night
     ctx.beginPath(); ctx.roundRect(x - 11, y + 2, 7, 7, 2); ctx.roundRect(x + 4, y + 2, 7, 7, 2); ctx.fill();
   }
 
-  function drawTower(x, y, flash, top = A.towerTop) {
+  function drawTower(x, y, top = A.towerTop) {
     shadow(x + 3, y + 16, 25, 9);
-    ctx.fillStyle = flash ? A.flash : P.stone;
+    ctx.fillStyle = P.stone;
     ctx.beginPath(); ctx.arc(x, y, 21, 0, TAU); ctx.fill();
     for (let i = 0; i < 6; i++) {
       const a = (i * Math.PI) / 3;
@@ -314,34 +314,15 @@ export function createRenderer(canvas) {
     ctx.beginPath(); ctx.arc(x, y, 4, 0, TAU); ctx.fill();
   }
 
-  function drawPalisade(s, flash, path, now) {
-    const p = s;
-    const px = -p.uy; const py = p.ux;
-    if (!flash) {
-      // NK-116: a single palisade is a short wall across the road – upright stakes (or masonry), no gate, torches at night.
-      const half = THEME.wall.single;
-      drawWallLine(ctx, { start: { x: s.x - px * half, y: s.y - py * half }, end: { x: s.x + px * half, y: s.y + py * half } },
-        blend, glow, s.building, [], now);
-      return;
-    }
-    ctx.lineCap = 'round';
-    ctx.lineWidth = 9;
-    for (let i = -3; i <= 3; i++) {
-      ctx.strokeStyle = flash ? A.flash : (i % 2 ? A.wood : A.woodDark);
-      if (path === 'stone') ctx.strokeStyle = flash ? A.flash : P.stone;
-      const cx = s.x + px * i * 8; const cy = s.y + py * i * 8;
-      ctx.beginPath(); ctx.moveTo(cx - p.ux * 6, cy - p.uy * 6); ctx.lineTo(cx + p.ux * 6, cy + p.uy * 6); ctx.stroke();
-      if (path === 'spikes') {
-        ctx.fillStyle = P.stone;
-        ctx.beginPath(); ctx.moveTo(cx - p.ux * 15, cy - p.uy * 15);
-        ctx.lineTo(cx - p.ux * 5 + px * 3, cy - p.uy * 5 + py * 3);
-        ctx.lineTo(cx - p.ux * 5 - px * 3, cy - p.uy * 5 - py * 3);
-        ctx.closePath(); ctx.fill();
-      }
-    }
+  function drawPalisade(s, now) {
+    // NK-116: a single palisade is a short wall across the road – upright stakes (or masonry), no gate, torches at night.
+    const px = -s.uy; const py = s.ux;
+    const half = THEME.wall.single;
+    drawWallLine(ctx, { start: { x: s.x - px * half, y: s.y - py * half }, end: { x: s.x + px * half, y: s.y + py * half } },
+      blend, glow, s.building, [], now);
   }
 
-  function drawGate(slot, flash) {
+  function drawGate(slot) {
     const angle = Math.atan2(slot.ux, -slot.uy);
     ctx.save();
     ctx.translate(slot.x, slot.y);
@@ -356,9 +337,9 @@ export function createRenderer(canvas) {
     ctx.stroke();
     ctx.restore();
     ctx.rotate(Math.sin(2 * angle) * 0.22);
-    if (flash || !drawBuildingSprite(ctx, 'gate', slot.building.path, 0, -7, 90)) {
+    if (!drawBuildingSprite(ctx, 'gate', slot.building.path, 0, -7, 90)) {
       shadow(2, 9, 35, 10);
-      ctx.fillStyle = flash ? A.flash : P.stone;
+      ctx.fillStyle = P.stone;
       ctx.beginPath();
       ctx.roundRect(-29, -15, 58, 29, 5);
       ctx.fill();
@@ -406,11 +387,11 @@ export function createRenderer(canvas) {
     }
   }
 
-  function drawBarracks(x, y, flash) {
+  function drawBarracks(x, y) {
     shadow(x + 3, y + 15, 26, 8);
-    ctx.fillStyle = flash ? A.flash : P.stone;
+    ctx.fillStyle = P.stone;
     ctx.beginPath(); ctx.roundRect(x - 22, y - 8, 44, 24, 6); ctx.fill();
-    ctx.fillStyle = flash ? A.flash : A.towerTop;
+    ctx.fillStyle = A.towerTop;
     ctx.beginPath(); ctx.roundRect(x - 24, y - 14, 48, 9, 4); ctx.fill();
     // Banner on a pole.
     ctx.fillStyle = A.woodDark; ctx.fillRect(x + 12, y - 40, 3, 28);
@@ -420,9 +401,9 @@ export function createRenderer(canvas) {
     ctx.beginPath(); ctx.roundRect(x - 6, y + 2, 12, 14, [6, 6, 0, 0]); ctx.fill();
   }
 
-  function drawMine(x, y, flash) {
+  function drawMine(x, y) {
     shadow(x + 3, y + 14, 24, 8);
-    ctx.fillStyle = flash ? A.flash : P.stone;
+    ctx.fillStyle = P.stone;
     ctx.beginPath(); ctx.moveTo(x - 24, y + 14); ctx.quadraticCurveTo(x, y - 34, x + 24, y + 14); ctx.closePath(); ctx.fill();
     ctx.fillStyle = A.hpBg;
     ctx.beginPath(); ctx.roundRect(x - 9, y - 2, 18, 16, [9, 9, 0, 0]); ctx.fill();
@@ -430,26 +411,26 @@ export function createRenderer(canvas) {
     ctx.beginPath(); ctx.arc(x - 16, y + 14, 5, 0, TAU); ctx.arc(x + 15, y + 15, 4, 0, TAU); ctx.fill();
   }
 
-  function drawLumber(x, y, flash) {
+  function drawLumber(x, y) {
     shadow(x + 3, y + 14, 24, 8);
-    ctx.fillStyle = flash ? A.flash : A.wood;
+    ctx.fillStyle = A.wood;
     ctx.beginPath(); ctx.roundRect(x - 18, y - 4, 36, 20, 5); ctx.fill();
-    ctx.fillStyle = flash ? A.flash : A.forest;
+    ctx.fillStyle = A.forest;
     ctx.beginPath(); ctx.moveTo(x - 22, y - 2); ctx.lineTo(x, y - 26); ctx.lineTo(x + 22, y - 2); ctx.closePath(); ctx.fill();
     ctx.fillStyle = A.woodDark;
     for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(x - 26 + i * 7, y + 16, 4, 0, TAU); ctx.fill(); }
   }
 
-  function drawMason(x, y, flash) {
+  function drawMason(x, y) {
     shadow(x + 3, y + 14, 24, 8);
-    ctx.fillStyle = flash ? A.flash : P.stone;
+    ctx.fillStyle = P.stone;
     ctx.beginPath(); ctx.roundRect(x - 18, y - 8, 36, 24, 4); ctx.fill();
     ctx.strokeStyle = alpha(THEME.ui.text, 0.25); ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(x - 18, y); ctx.lineTo(x + 18, y); ctx.moveTo(x - 18, y + 8); ctx.lineTo(x + 18, y + 8);
     ctx.moveTo(x - 6, y - 8); ctx.lineTo(x - 6, y); ctx.moveTo(x + 6, y); ctx.lineTo(x + 6, y + 8);
     ctx.stroke();
-    ctx.fillStyle = flash ? A.flash : P.roof;
+    ctx.fillStyle = P.roof;
     ctx.beginPath(); ctx.roundRect(x - 21, y - 16, 42, 9, 4); ctx.fill();
   }
 
@@ -569,6 +550,7 @@ export function createRenderer(canvas) {
     const k = Math.min(1, (now - rec.t0) / BUILD_ANIM);
     const flash = b.hit > 0;
     ctx.save();
+    if (flash) ctx.translate(hitShake(b.hit, CONFIG.fx.hitFlash), 0);
     if (k < 1) {
       // Scaffold first, then the building grows in; a small dust cloud.
       const e = easeOut(k);
@@ -587,13 +569,13 @@ export function createRenderer(canvas) {
       const lane = villageLanes(state).find(l => l.seed === s.id);
       if (lane && lane.cx > s.x) { ctx.translate(s.x, 0); ctx.scale(-1, 1); ctx.translate(-s.x, 0); }
       const look = !b.path && houseSpriteName(s.id);
-      const drawn = !flash && ((look && drawSprite(ctx, loadSprite(look), s.x, s.y - 6, 61) && look) || drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 6, 61));
-      if (!drawn) drawHouse(s.x, s.y, flash);
+      const drawn = ((look && drawSprite(ctx, loadSprite(look), s.x, s.y - 6, 61) && look) || drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 6, 61));
+      if (!drawn) drawHouse(s.x, s.y);
       else drawWindows(drawn, s.x, s.y - 6, 61, homeLight(s.id, now), s.id, now);
     }
     else if (b.type === 'archer') {
       if (!drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 64)) {
-        drawTower(s.x, s.y, flash);
+        drawTower(s.x, s.y);
         oval(ctx, s.x, s.y - 6, 11, 9, P.stone);
         archerBow(ctx, s.x, s.y - 6, 10);
       }
@@ -602,38 +584,38 @@ export function createRenderer(canvas) {
       const drawn = drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 64);
       if (drawn) drawWindows(drawn, s.x, s.y - 5, 64, 1, s.id, now);
       else {
-        drawTower(s.x, s.y, flash, b.path === 'fire' ? A.fire : b.path === 'frost' ? A.towerTop : A.grove);
+        drawTower(s.x, s.y, b.path === 'fire' ? A.fire : b.path === 'frost' ? A.towerTop : A.grove);
         ctx.fillStyle = A.grove;
         ctx.beginPath(); ctx.moveTo(s.x, s.y - 23); ctx.lineTo(s.x + 9, s.y - 8);
         ctx.lineTo(s.x, s.y + 1); ctx.lineTo(s.x - 9, s.y - 8); ctx.closePath(); ctx.fill();
       }
     } else if (b.type === 'farm') {
-      if (flash || !drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 64)) {
+      if (!drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 64)) {
         ctx.fillStyle = A.forest;
         ctx.beginPath(); ctx.roundRect(s.x - 25, s.y + 4, 50, 17, 6); ctx.fill();
-        drawHouse(s.x, s.y - 9, flash);
+        drawHouse(s.x, s.y - 9);
         ctx.fillStyle = A.gold;
         for (let i = -2; i <= 2; i++) ctx.fillRect(s.x + i * 9 - 2, s.y + 10, 4, 8);
       }
     } else if (b.type === 'palisade') {
-      // A wall line is drawn whole by drawWallLine; its road sections only flash when hit.
-      if (flash || !s.wallLine) drawPalisade(s, flash, b.path, now);
+      // A wall line is drawn whole by drawWallLine (its gates shake when hit); a single palisade is drawn here.
+      if (!s.wallLine) drawPalisade(s, now);
     }
-    else if (b.type === 'gate') drawGate(s, flash);
+    else if (b.type === 'gate') drawGate(s);
     else if (b.type === 'fireTrap') drawTrap(s);
     else if (b.type === 'barracks') {
       const drawn = drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 3, 66);
       if (drawn) drawWindows(drawn, s.x, s.y - 3, 66, 1, s.id, now);
-      else drawBarracks(s.x, s.y, flash);
+      else drawBarracks(s.x, s.y);
     }
     else if (b.type === 'mine') {
-      if (flash || !drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 64)) drawMine(s.x, s.y, flash);
+      if (!drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 64)) drawMine(s.x, s.y);
     }
     else if (b.type === 'lumber') {
-      if (flash || !drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 61)) drawLumber(s.x, s.y, flash);
+      if (!drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 61)) drawLumber(s.x, s.y);
     }
-    else if (b.type === 'mason' && (flash || !drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 4, 64))) {
-      drawMason(s.x, s.y, flash);
+    else if (b.type === 'mason' && (!drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 4, 64))) {
+      drawMason(s.x, s.y);
     }
     if (b.level > 1) {
       const first = firstPaths[b.type] === b.path;
@@ -703,15 +685,16 @@ export function createRenderer(canvas) {
     const spriteY = -size * 0.105;
     const barY = yardY + yard * 0.6 + 8;
     const sprite = keepSprites[stage];
-    const drawn = (drawSprite(ctx, sprite, 0, spriteY, size) && keepSpriteNames[stage])
-      || (drawSprite(ctx, castleSprite, 0, spriteY, size) && 'keep-castle');
-    if (drawn) drawWindows(drawn, 0, spriteY, size, 1, 0, now);
+    const sx = flash ? hitShake(state.castle.hit, CONFIG.fx.hitFlash) : 0;
+    const drawn = (drawSprite(ctx, sprite, sx, spriteY, size) && keepSpriteNames[stage])
+      || (drawSprite(ctx, castleSprite, sx, spriteY, size) && 'keep-castle');
+    if (drawn) drawWindows(drawn, sx, spriteY, size, 1, 0, now);
     if (!drawn) {
       // Canvas keep: the same stone tower, scaled with the stage.
       const k = K.size[stage] / K.size[1];
       ctx.save(); ctx.scale(k, k);
       const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
-      ctx.fillStyle = flash ? A.flash : stage === 0 ? A.wood : P.stone;
+      ctx.fillStyle = stage === 0 ? A.wood : P.stone;
       ctx.beginPath(); ctx.roundRect(-R * 0.8, -R * 0.8, R * 1.6, R * 1.6, 8); ctx.fill();
       for (const [dx, dy] of corners) { ctx.beginPath(); ctx.arc(dx * R * 0.8, dy * R * 0.8, R * 0.34, 0, TAU); ctx.fill(); }
       ctx.fillStyle = P.roof;
@@ -721,7 +704,8 @@ export function createRenderer(canvas) {
       ctx.fillStyle = windowColor();
       ctx.beginPath(); ctx.roundRect(-R * 0.12, R * 0.08, R * 0.24, R * 0.32, [R * 0.12, R * 0.12, 0, 0]); ctx.fill();
       ctx.restore();
-    } else if (flash) strikeLines(ctx, 0, 0, state.castle.hit, CONFIG.fx.hitFlash, A.fire);
+    }
+    if (flash) strikeLines(ctx, 0, 0, state.castle.hit, CONFIG.fx.hitFlash, A.fire);
     // Torches along the front of the yard burn at night; every stage adds some.
     if (blend > 0.05) {
       const n = K.torches[stage];

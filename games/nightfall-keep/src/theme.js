@@ -270,6 +270,7 @@ export const THEME = {
       height: 24, drop: 6, poolRx: 58, poolRy: 34, halo: 22, pool: 0.75, flicker: 0.12,
       // NK-119 (QA 13.12.): flame and pole large enough to count the torches at start zoom.
       pole: 4, flame: [4.4, 7.6], core: 0.45 } },
+  hit: { shake: 2.5, swings: 3, door: '#d8452f', doorAlpha: 0.35 }, // NK-120: hit buildings shake, a hit gate's door glows red
   dayNightSeconds: 2, // soft palette blend between day and night
 };
 
