@@ -11,3 +11,9 @@ test('Code-Atlas: ui.js stays at 1500 lines or less; the wave preview and the ch
   assert.match(ui, /import \{ previewNodes \} from '\.\/previewview\.js';/);
   assert.match(ui, /import \{ createChoiceWindows \} from '\.\/choicewindow\.js';/);
 });
+
+test('Code-Atlas: render.js shrinks – the upgrade moments live in upgradefx.js', () => {
+  assert.ok(lines('render.js') <= 1800, `render.js ${lines('render.js')} lines`);
+  const render = readFileSync(new URL('../src/render.js', import.meta.url), 'utf8');
+  assert.match(render, /createUpgradeFx\(ctx, \{ zoom: \(\) => zoomNow, lamp: \(\) => socketLamp \}\)/);
+});

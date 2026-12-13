@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.311.2 – 2026-12-13 · Aufräumen im Code (keine sichtbare Änderung)
+- Die Ausbau-Momente auf der Karte (Ring, Funken und „Stufe II“ über einem Turm, die neue Stufe am Depot und am HQ, das Leuchten unter einem Meisterstück) zeichnet jetzt eine eigene Datei. Im Spiel ändert sich nichts.
+
 ## v0.311.1 – 2026-12-13 · Aufräumen im Code (keine sichtbare Änderung)
 - Die Wellen-Vorschau und die zwei Wahl-Fenster (Meilenstein, Eisgang-Karte nach dem Tauwetter) baut jetzt je eine eigene Datei. Im Spiel ändert sich nichts. Damit hat die Datei für die Oberfläche weniger als 1.500 Zeilen.
 
