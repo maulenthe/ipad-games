@@ -9,7 +9,6 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [NORMAL] (QA-Spaß, 2026-12-12) **Preisplan mit Engpass-Hinweis (v0.60.4): Note 6/10, Verständlichkeit 6/10.** Gespielt per Playwright (1180 × 820, Touch): Smoke-Stand Berlin–Paris, Tag 2, Routen-Fenster und Ticketpreis-Fenster. Keine Konsolenfehler. **Was trägt:** „Plan ohne Wartende“ steht direkt unter den Fluggästen, der Satz im Preis-Fenster ist kurz. **Was nicht trägt:** Der Hinweis sagt nur, dass der Plan falsch sein kann, nicht wie viel und in welche Richtung. Bei 220 Wartenden und 100 % Auslastung zeigt die Kurve 180 € → 235 €, aber ich weiß nicht, ob die Wartenden mehr Gewinn bringen oder ob ich mehr Sitze brauche. Ein Vorbehalt ist keine Entscheidung. Klein: Die Zeile „FLUGZEUG EINSETZEN · VORSCHAU PRO TAG“ bricht um, „TAG“ steht allein unter dem Toast; das Ziel-Chip oben zeigt „Amsterdam verbind…“ abgeschnitten. **Idee:** Die Wartenden als eigene Planzeile rechnen: „+220 warten → morgen voll auch bei 235 €“ oder eine Spanne „Gewinn 35–41 Tsd. €“. Dann zeigt der Hinweis eine Wahl (Preis hoch oder Flugzeug dazu).
 
 
 
@@ -76,6 +75,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 
 ## Übernommen
+
+- [x] [NORMAL] (QA-Spaß, 2026-12-12) **Preisplan mit Engpass-Hinweis (v0.60.4): Note 6/10, Verständlichkeit 6/10.** Gespielt per Playwright (1180 × 820, Touch): Smoke-Stand Berlin–Paris, Tag 2, Routen-Fenster und Ticketpreis-Fenster. Keine Konsolenfehler. **Was trägt:** „Plan ohne Wartende“ steht direkt unter den Fluggästen, der Satz im Preis-Fenster ist kurz. **Was nicht trägt:** Der Hinweis sagt nur, dass der Plan falsch sein kann, nicht wie viel und in welche Richtung. Bei 220 Wartenden und 100 % Auslastung zeigt die Kurve 180 € → 235 €, aber ich weiß nicht, ob die Wartenden mehr Gewinn bringen oder ob ich mehr Sitze brauche. Ein Vorbehalt ist keine Entscheidung. Klein: Die Zeile „FLUGZEUG EINSETZEN · VORSCHAU PRO TAG“ bricht um, „TAG“ steht allein unter dem Toast; das Ziel-Chip oben zeigt „Amsterdam verbind…“ abgeschnitten. **Idee:** Die Wartenden als eigene Planzeile rechnen: „+220 warten → morgen voll auch bei 235 €“ oder eine Spanne „Gewinn 35–41 Tsd. €“. Dann zeigt der Hinweis eine Wahl (Preis hoch oder Flugzeug dazu). → erledigt in v0.61.0 (Wartende als gestrichelte Linie und eigene Zeile, Wahl Flugzeug oder Preis mit Zahlen; Chip und Überschrift passen).
 
 - [x] [NORMAL] (QA, 2026-11-29) Preis- und Flugzeugwahl ohne Nachfrage- und Gewinnprognose → Prognosen seit v0.46.0; v0.60.4 weist im Preisvergleich auf volle Terminals und die dadurch unsichere Rechnung hin. Die numerische Berücksichtigung bleibt im Backlog offen.
 - [x] [NORMAL] (Balance, 2026-11-30) Europanetz: drei Sterne ohne Wachstum → Gegenmessung v0.60.3: Netz mit drei Routen und vier Flugzeugen, nach Minute 2 unverändert, 23.465 Reisende und 1 ★; aktiver Bot 50.698 und 3 ★ (Seeds 1/3/7, Standardprofil). Sternziele bleiben; Bot-Test sichert den Unterschied. Andere Profile sind nicht gemessen.

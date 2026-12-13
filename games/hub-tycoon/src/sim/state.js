@@ -128,6 +128,13 @@ export function waitingTotal(airport) {
   return n;
 }
 
+/** Passengers at `at` whose next flight goes to `next` (final destination or transfer). */
+export function waitingFor(state, at, next) {
+  let n = 0;
+  for (const b of state.airports[at]?.waiting ?? []) if (b.next === next) n += b.n;
+  return n;
+}
+
 /** One day's share of a weekly amount. Seven shares add up to the exact weekly amount. */
 export function dailyShare(weekly, day) {
   const { daysPerWeek } = CONFIG.time;

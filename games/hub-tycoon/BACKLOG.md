@@ -3,20 +3,14 @@
 Regeln: Oberstes Item in „Jetzt“ zuerst. Pro Session **ein** Item fertig und rund (Akzeptanzkriterien erfüllt, Tests grün).
 Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Richtung steht in `VISION.md` → „Richtung 2.0“. Sie ist verbindlich.
 
-## Übergabenotiz (2026-12-10, Codex)
+## Übergabenotiz (2026-12-13, HT-Reserve)
 
-- **v0.60.4:** `fullRouteTerminals` erkennt volle Warteschlangen und das verzögert zurückgesetzte Voll-Signal; Die Routenrechnung nennt den Plan ohne Wartende und warnt bei vollem Terminal; die Preisansicht nennt den nicht eingerechneten Wartestand immer und ordnet ihre Empfehlung dem Plan zu. Die Gewinnzahlen selbst bleiben eine Modellrechnung, keine Simulation der Warteschlangen. Isolierte Sichtprüfung 1180 × 820 mit 140 Wartenden: Planhinweis passt in die Routenrechnung, keine Seitenfehler; kein menschlicher Zehnminutentest.
-- **Gegenmessung:** Bei Berlin–Paris mit zwei Flugzeugen und vollem Berliner Terminal prognostiziert der Plan 403 Reisende/21.546 €; im ersten Spielertag transportiert die Flotte 537/45.560 €, weil sie Wartende abbaut. Bei einem Flugzeug: Plan 349/35.323 €, tatsächlich 328/31.490 €, 35 Abweisungen. Seeds 1/7/17 ergeben dieselben Werte (`terminal-pressure-measure.mjs`). Ein pauschaler Abschlag wäre falsch. Bei halbvollem Terminal wählt der Plan Preisstufe 90 (tatsächlich 33.380 €); Stufe 120 bringt im selben Folgetag 36.460 €. Über acht Spieltage kehrt sich der Vergleich um: 363.070 € bei Stufe 90 und 345.360 € bei Stufe 120 (`terminal-forecast.test.js`).
-- **v0.60.3:** `routeProfitAdvice` in `sim/report-advice.js`: Bilanz-Tipp nur bei Routenverlust, abhängig von Auslastung und vorhandener/ankommender Flotte; auch eine einzelne Route bekommt einen Tipp. Keine Spielstand-Änderung.
-- **Europanetz:** Seeds 1/3/7, Standardprofil: ruhendes Netz 3 Routen/4 Flugzeuge, 23.465 Reisende und 1 ★; aktiver Ausbau 12/17, 50.698 und 3 ★. Keine Sternwerte geändert. `europanetz-measure.mjs` gibt die Kassenkurven aus.
-- **v0.60.2:** Tutorial-Karte sichtbar → rechtes `.side` kürzer (`#ui:has(> .guide:not([hidden]))` in `style.css`).
-- **v0.60.1:** Erster Besuch eines Flughafens öffnet „Ausbau und Hub“ (`seenAirports` in `panels.js`, nur UI, nicht gespeichert).
-- **v0.60.0 Tipp auf freien Platz:** `placeRect`/`placeAt` in `drawing.js` (Szene-Einheiten); Klick im Bild sucht `[data-upgrade~=platz]` im Panel (Ausbau-Karten, Hub-Abschnitt, Sperr-Hinweis) und rahmt es `CONFIG.ui.placeFlashMs` ein, auch über Panel-Neubau hinweg (`tapped` in `airport-view.js`). Schrift im Bild 15–16 Einheiten (`PLACE_TEXT`), Notiz bricht in zwei Zeilen (`fitLines`). Terminal bei `TERMINAL_X` = 92.
-- **v0.59.0 Bild als Fortschritt:** `airportScene` liefert `notes` (je freiem Platz: „ab 12.000“, „noch 2 Routen“, Preis) und `next` (Rang: jetzt kaufbar < Geld/Routen fehlen < niedrigste Passagier-Schwelle). `planned()` in `drawing.js` zeichnet Name + Notiz, `next` blau (`hintBg`/`accent`). Schwelle aus `featureThreshold` in `sim/progress.js`.
-- **v0.53.x:** Panels geteilt: `panels.js`, `report-panels.js`, `price-panel.js`, `panel-kit.js`. Neue Ansicht = neue Datei.
+- **v0.61.0 Wartende in der Rechnung:** `routeWeek` (`sim/route-forecast.js`) liefert `waiting`, `queued` (Wartende in freien Plan-Sitzen, je Richtung), `unseated` und `todayProfit = profit + queued × ticket`. Wartende zahlen einmal; `profit` bleibt der normale Tag. `waitingFor` steht jetzt einmal in `sim/state.js` (vorher doppelt in `panels.js` und `fleet.js`).
+- **Preisfenster:** gestrichelte Linie = heute mit Wartenden; `queueHint` nennt die Wahl (Flugzeug mehr oder höherer Preis, der ihnen Platz lässt, plus „Danach bringt X mehr“). Routen-Urteil: `unseated` vor „Terminal voll“.
+- **Messung** (Berlin–Paris, Turboprops, Test `waiting passengers fill only the free seats`): 2 Flugzeuge, volles Terminal: Plan 21.546 €, heute bis 48.006 €, tatsächlich 45.560 €; halb voll: bis 39.546 €, tatsächlich 34.220 €. `todayProfit` ist eine Obergrenze (Anlauf, Abweisungen).
 - **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat. Umbenennen nur mit Migration. Kein neuer Spielstand seit v0.51.0.
-- **Nächster Auftrag:** Routen-Prognose mit tatsächlichen Abflügen und Warteschlangen vergleichen. Bei zwei Flugzeugen sagt das Modell für Berlin–Paris unabhängig vom Anfangsbestand 403 Reisende und 21.546 € voraus; im ersten Spielertag sind es mit leerem Terminal 368/15.140 €, bei halbvollem 474/34.220 € und bei vollem 537/45.560 € (`terminal-pressure-measure.mjs`, Seeds 1/7/17). Schon halbvolle Terminals verändern das Ergebnis; die Preisansicht erklärt daher die Grenze auch dann. Eine numerische Korrektur muss Anfangsbestand, Abflüge und den betrachteten Zeitraum berücksichtigen.
-- **Offen:** Passive Airline sammelt in 60 Min. etwa 3 Mio. € Wert. Prognose kennt volle Terminals nicht.
+- **Panels:** `panels.js`, `report-panels.js`, `price-panel.js`, `panel-kit.js`. Neue Ansicht = neue Datei.
+- **Offen:** Passive Airline sammelt in 60 Min. etwa 3 Mio. € Wert (HT-101 ff.). Nächstes: oberster offener Auftrag in `FEEDBACK.md`, sonst „Jetzt“.
 
 ## Jetzt
 
@@ -137,6 +131,7 @@ _(vom CEO im Push vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- **v0.61.0 – Die Wartenden rechnen mit:** Preisfenster mit gestrichelter Linie „heute mit Wartenden“, Wahl Flugzeug oder Preis mit Zahlen, Routenrechnung nennt Wartende (QA-Spaß 12.12.).
 - **v0.60.0 – Tippe auf den Platz, den du bauen willst:** Tipp auf freien Platz rollt zur Ausbau-Karte und hebt sie hervor; Schrift im Bild so groß wie der Panel-Text (QA-Spaß 10.12.).
 - **v0.59.0 – Dein Flughafen zeigt den Weg:** Jeder freie Platz im Flughafen-Bild nennt Schwelle, fehlende Routen oder Preis; der nächste Platz ist blau (QA-Spaß 09.12.).
 - **v0.58.0 – Dein Flughafen als Bild:** Bild mit festen Plätzen und Umrissen im Flughafen-Panel, Stufe als Punkte (Art 02.12.); QA 02.12. Zielkarte geprüft und geschlossen.

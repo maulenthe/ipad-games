@@ -34,7 +34,7 @@ test('full terminals are marked in route, price and fleet plans without inventin
   assert.ok(state.stats.rejected > emptyRun.stats.rejected, 'the full terminal really rejects more travellers');
 });
 
-test('a price panel warns of the unreliable plan for a full terminal', () => {
+test('the price panel turns the queue into a choice: seats for those without one or a price they still fill', () => {
   const original = globalThis.document;
   const ctx = new Proxy({}, { get: (obj, key) => obj[key] ?? (() => {}), set: (obj, key, value) => { obj[key] = value; return true; } });
   globalThis.document = { createElement: () => ({ style: {}, children: [], setAttribute(key, value) { this[key] = value; },
@@ -45,22 +45,27 @@ test('a price panel warns of the unreliable plan for a full terminal', () => {
     addWaiting(state.airports.BER, 'PAR', 'PAR', capacity('BER', state), state.day);
     const collect = nodes => nodes.flatMap(node => typeof node === 'string' ? [node] : node?.children ? collect(node.children) : []).join(' ');
     const text = collect(pricePanel(state, route, { apply() {}, close() {} }));
-    assert.match(text, /Terminal Berlin voll/);
-    assert.match(text, /Gewinn kann abweichen/);
-    assert.doesNotMatch(text, /höchsten Gewinn/);
+    assert.match(text, /Terminal Berlin voll: Neue Reisende gehen verloren/);
+    assert.match(text, /\d+ Wartende finden heute keinen Sitz\. Ein Flugzeug mehr nimmt sie mit/);
+    assert.match(text, /Gestrichelt: heute mit den \d+ Wartenden/);
+    act(state, { type: 'addPlane', routeId: route.id, planeType: 'turboprop' });
     state.airports.BER.waiting = [];
     addWaiting(state.airports.BER, 'PAR', 'PAR', Math.floor(capacity('BER', state) / 2), state.day);
     const halfText = collect(pricePanel(state, route, { apply() {}, close() {} }));
-    assert.match(halfText, /Plan berücksichtigt die Warteschlange nicht/);
+    assert.match(halfText, /Alle \d+ Wartenden fliegen heute mit/);
+    assert.match(halfText, /Heute mit Wartenden/);
     assert.doesNotMatch(halfText, /Terminal Berlin voll/);
-    assert.doesNotMatch(halfText, /Dieser Preis bringt mit deinen Flugzeugen den höchsten Gewinn/);
+    state.airports.BER.waiting = [];
+    const emptyText = collect(pricePanel(state, route, { apply() {}, close() {} }));
+    assert.doesNotMatch(emptyText, /Wartende/);
+    assert.match(emptyText, /An einem normalen Tag/);
   } finally {
     if (original === undefined) delete globalThis.document;
     else globalThis.document = original;
   }
 });
 
-test('the route plan identifies that waiting passengers are excluded', () => {
+test('the route plan adds the waiting passengers for today and names those without a seat', () => {
   const original = globalThis.document;
   const originalImage = globalThis.Image;
   const originalFetch = globalThis.fetch;
@@ -72,11 +77,14 @@ test('the route plan identifies that waiting passengers are excluded', () => {
     replaceChildren(...children) { this.children = children; }, getContext() { return ctx; } }) };
   try {
     const { state, route } = setup();
+    act(state, { type: 'addPlane', routeId: route.id, planeType: 'turboprop' });
     addWaiting(state.airports.BER, 'PAR', 'PAR', Math.floor(capacity('BER', state) / 2), state.day);
     const collect = nodes => nodes.flatMap(node => typeof node === 'string' ? [node] : node?.children ? collect(node.children) : []).join(' ');
     const text = collect(routePanel(state, route.id, {})[1]());
-    assert.match(text, /Plan ohne Wartende/);
+    assert.match(text, /heute \+\d+ Wartende, Gewinn bis/);
     assert.doesNotMatch(text, /Terminal Berlin ist voll/);
+    addWaiting(state.airports.BER, 'PAR', 'PAR', capacity('BER', state), state.day);
+    assert.match(collect(routePanel(state, route.id, {})[1]()), /Wartende finden heute keinen Sitz/);
   } finally {
     globalThis.fetch = originalFetch;
     if (originalImage === undefined) delete globalThis.Image; else globalThis.Image = originalImage;
@@ -130,4 +138,25 @@ test('a partially full queue can change which price earns most in the next day',
   const firstDayWinner = best('actual');
   const planWinner = best('planned');
   assert.ok(planWinner.eightDays > firstDayWinner.eightDays, 'the first-day winner can lose over a longer period');
+});
+
+test('waiting passengers fill only the free seats of the plan and pay once', () => {
+  for (const [planes, share] of [[1, 1], [2, 0.5], [2, 1]]) {
+    const { state, route } = setup();
+    if (planes === 2) act(state, { type: 'addPlane', routeId: route.id, planeType: 'turboprop' });
+    const waiting = Math.floor(capacity('BER', state) * share);
+    addWaiting(state.airports.BER, 'PAR', 'PAR', waiting, state.day);
+    const plan = routeForecast(state, route);
+    assert.equal(plan.waiting, waiting);
+    assert.ok(plan.queued <= plan.seats - plan.passengers, 'no more passengers than free seats');
+    assert.equal(plan.queued + plan.unseated, waiting);
+    assert.equal(plan.todayProfit, plan.profit + plan.queued * plan.ticket);
+    runDays(state, 7);
+    const actual = routeProfit(route.lastWeek);
+    // An upper bound for today: the real day stays below it and closer to it than to the ordinary day.
+    assert.ok(actual <= plan.todayProfit, `${planes} planes: ${actual} ≤ ${plan.todayProfit}`);
+    if (plan.queued) assert.ok(plan.todayProfit - actual < actual - plan.profit, `${planes} planes: today line beats the plan`);
+  }
+  const { state, route } = setup();
+  assert.deepEqual([routeForecast(state, route).waiting, routeForecast(state, route).queued], [0, 0]);
 });

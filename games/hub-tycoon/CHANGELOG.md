@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.61.0 · 2026-12-13 · Die Wartenden rechnen mit
+
+- Der Ticketpreis zeigt jetzt zwei Linien: die volle Linie für einen normalen Tag, die gestrichelte für heute mit den Wartenden. Wartende zahlen nur einmal, sie füllen die freien Sitze.
+- Unter dem Preis steht deine Wahl mit Zahlen: „270 Wartende finden heute keinen Sitz. Ein Flugzeug mehr nimmt sie mit, oder ein Ticket für 270 € lässt ihnen Platz: heute bis 67 Tsd. €. Danach bringt 235 € mehr.“
+- Die Rechnung der Route nennt die Wartenden mit Zahl: „heute +100 Wartende, Gewinn bis 39.546 €“. Finden Wartende keinen Sitz, sagt die Route das oben statt „Terminal voll“.
+- Klein: „Amsterdam verbinden“ oben wird nicht mehr abgeschnitten, und „Flugzeug einsetzen · pro Tag“ passt in eine Zeile.
+
 ## v0.60.4 · 2026-12-10 · Preisplan mit Engpass-Hinweis
 
 - Der Ticketpreis-Vergleich erklärt jetzt, dass seine Gewinnrechnung die Warteschlange nicht einrechnet. Ein volles Terminal nennt er zusätzlich beim Namen. Auch in der Routenrechnung steht, dass der Plan ohne Wartende rechnet. Flugzeuge schaffen beim Abflug wieder Platz und nehmen bereits Wartende mit; der tatsächliche Gewinn kann vom Plan abweichen.
