@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.330.1 – 2026-12-13 · Finale: Holz nur, wenn Holz das Finale hält
+- **Kein Grund mehr ins Leere:** Sagt die Zeile „Finale“, dass die Armbrust leer ist, rechnet das Spiel jetzt auch den Nachschub-Schritt aus dem Niederlage-Fenster vor (zum Beispiel „+6 Sägewerke, +3 Werkstätten“). Nur wenn dieser Schritt das Finale hält, nennt die Zeile ihn – mit Preis und Ergebnis: „… · +5 Sägewerke, +5 Werkstätten (375 Gold): hält ohne Verlust“.
+- **Hält mehr Holz nicht, sagt die Zeile das:** „Mehr Holz allein hält nicht (+6 Sägewerke, +3 Werkstätten: Niederlage schon in Welle 24) · Türme zu schwach für Welle 23“. Rettet dein Gold das Finale mit Ausbau, steht dort „Ausbau hilft mehr“ – Grund und Gold-Plan zeigen dann auf denselben Weg (Salzküste ab Welle 19).
+
 ## v0.330.0 – 2026-12-13 · Ausblick aufs Finale auch auf Salzküste und Ausgeschöpft
 - **Kein Finale kippt mehr ohne Warnung:** Auf der Salzküste und auf Ausgeschöpft zeigt die Wellen-Vorschau jetzt ab 5 Wellen vor dem Ende die Zeile „Finale (Welle n)“ – wie im Nordlager. Sie rechnet alle Wellen bis zum Schluss durch: Was passiert, wenn du nichts mehr baust? Liegt es an der Munition? Rettet dein Gold das Finale?
 - **Salzküste:** Nach Welle 19 sagt die Zeile zum Beispiel „Niederlage schon in Welle 23 · Armbrust leer – Bolzenwerkstatt bekommt zu wenig Holz · mit voller Munition: hält ohne Verlust“. Die Käfer-Kolonnen am Ende kommen nicht mehr aus heiterem Himmel.

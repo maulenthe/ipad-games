@@ -5,6 +5,9 @@
 //   base: what happens if the player builds nothing more?
 //   full: the same with towers that never stand empty – is ammo the cause or firepower?
 //   plan: today's gold as upgrades on one path (sim/trial.js goldPlanState) – does it save the finale?
+//   supply: QA-SOFORT 13.12. (Salzküste W19: „zu wenig Holz“, built +5 sawmills +7 workshops, same defeat): when full
+//     ammo turns the march, the supply fix of the defeat window (ammoBalance fix) built on the copy – does more
+//     production really turn it? Only then the outlook names the wood.
 //   early: QA-SOFORT 12.12. („Niederlage zu schwarz“): every wave called at once instead of waited out – on Nordlager
 //     the tempo alone turns the finale (seed 2, W20: waited L25, called early 5 ♥ left), so the outlook says „knapp“.
 // Pure and deterministic (the copy carries the seeded RNG); forecastrun.js steps the jobs in slices across frames.
@@ -15,7 +18,8 @@ import { def } from './network.js';
 import { getMap } from './map.js';
 import { mapFields } from './fields.js';
 import { topUp, emptyCause } from './forecast.js';
-import { goldPlanState } from './trial.js';
+import { goldPlanState, trialState } from './trial.js';
+import { ammoBalance } from './supply.js';
 
 const DT = 1 / CONFIG.sim.tickRate;
 
@@ -81,25 +85,54 @@ export function marchBetter(a, b) {
   return b.lives < a.lives;
 }
 
+/** Full ammo turns the march (won, fewer ♥ lost or a later defeat): ammo is the cause, not firepower. */
+export function finaleAmmo(base, full) {
+  if (!base || !full) return false;
+  return full.won ? !base.won || full.lives < base.lives : full.wave > base.wave;
+}
+
+/**
+ * QA-SOFORT 13.12.: the copy with the supply fix of the empty towers built ({ s, fix, good }: fixFor shape), or null
+ * when a field ran dry (more works there do not help), nothing is short by the balance or the fix cannot be built.
+ * No empty tower at the end of the march (lost mid-wave): the most common tower with ammo. good: what is short.
+ */
+export function finaleSupply(state, empty) {
+  if (empty?.dry != null) return null;
+  let type = empty?.type;
+  if (!type) {
+    const n = {};
+    for (const b of state.buildings) if (def(b.type).tower?.ammo) n[b.type] = (n[b.type] ?? 0) + 1;
+    type = Object.keys(n).sort((a, c) => n[c] - n[a])[0];
+  }
+  const fix = type ? ammoBalance(state, type)?.fix : null;
+  const s = fix?.types.length ? trialState(state, 'supply', fix) : null;
+  return s ? { s, fix, good: empty?.good ?? def(type).tower.ammo } : null;
+}
+
 /** Today's gold as upgrades on one path (CONFIG.finale.paths), or null when the gold buys none. */
 export function finalePlan(state, path) {
   return goldPlanState(state, 'focus', path);
 }
 
-/** The whole outlook in one go (tests, tools): { wave, base, early, full, plan: { plan, path, res } | null }, or null. */
+/**
+ * The whole outlook in one go (tests, tools): { wave, base, early, full, supply: { fix, good, res } | null,
+ * plan: { plan, path, res } | null }, or null.
+ */
 export function finaleRun(state) {
   const wave = finaleWave(state);
   if (!wave) return null;
   const run = (s, full = false, early = false) => { const j = marchStart(s, state, full, early); while (!marchStep(j, 1000)); return marchResult(state, j); };
   const base = run(state);
-  if (!base || (base.won && base.lives === 0)) return { wave, base, early: null, full: null, plan: null };
+  if (!base || (base.won && base.lives === 0)) return { wave, base, early: null, full: null, supply: null, plan: null };
   const early = run(state, false, true);
   const full = run(state, true);
+  const sup = finaleAmmo(base, full) ? finaleSupply(state, base.empty) : null;
+  const supply = sup ? { fix: sup.fix, good: sup.good, res: run(sup.s) } : null;
   let plan = null;
   for (const path of CONFIG.finale.paths) {
     const p = finalePlan(state, path);
     const res = p ? run(p.s) : null;
     if (res && marchBetter(plan?.res ?? base, res)) plan = { plan: p, path, res };
   }
-  return { wave, base, early, full, plan };
+  return { wave, base, early, full, supply, plan };
 }

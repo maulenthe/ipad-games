@@ -1402,6 +1402,11 @@ export const EN = {
     'Ohne Bau: Wellen früh rufen {early} · abwarten {wait}': 'No more builds: call waves early {early} · wait {wait}',
     'Ohne Bau: abwarten {wait} · Wellen früh rufen {early}': 'No more builds: wait {wait} · call waves early {early}',
     '{tower} leer – Feld mit {good} leer ab Welle {n}, mehr Werke dort helfen nicht': '{tower} empty – {good} field runs dry in wave {n}, more works there do not help',
+    // QA-SOFORT 13.12.: the supply fix tried in the march (Salzküste W19)
+    '{parts} ({gold} Gold): {end}': '{parts} ({gold} gold): {end}',
+    'Mehr {good} allein hält nicht ({parts}: {end}) · {why}': 'More {good} alone does not hold ({parts}: {end}) · {why}',
+    'Ausbau hilft mehr': 'upgrades help more',
+    'Türme zu schwach für Welle {n}': 'towers too weak for wave {n}',
     'Mit deinem Gold möglich: {end} · Ausbau: {paths}': 'Possible with your gold: {end} · upgrade: {paths}',
     'Dein Gold jetzt: {paths} ({gold} Gold) · dann {end}': 'Your gold now: {paths} ({gold} gold) · then {end}',
     'Dein Gold kann die Welle halten': 'Your gold can hold the wave',

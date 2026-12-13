@@ -4,8 +4,9 @@ import { waveGroups } from './sim/waves.js';
 import { getMap, routeLen } from './sim/map.js';
 import { CONFIG } from './config.js';
 import { fixPart } from './sim/supply.js';
+import { finaleAmmo, marchBetter } from './sim/finale.js';
 import { stormWord, broodWord } from './sim/breach.js';
-import { t, int } from './i18n.js';
+import { t, int, low } from './i18n.js';
 
 /**
  * Progress of the running wave: { total, left, done, share } – left = enemies alive plus enemies still to come,
@@ -253,7 +254,7 @@ export function emptyLine(e) {
 
 /**
  * SL-Lead 12.12. (QA-Spaß Nordlager): the chip „Ausblick aufs Finale“ from finaleRun-shaped data { wave, base, full,
- * plan, early } (sim/finale.js). { level, text, sub, tempo, cause, plan, id } – id: first tower of the gold plan (only with advice,
+ * plan, early, supply } (sim/finale.js). { level, text, sub, tempo, cause, plan, id } – id: first tower of the gold plan (only with advice,
  * Ernte 07.12.: on Normal and Eisern the gold names what it can do, not where). null without a base result.
  */
 export function finaleView(r, advice = true) {
@@ -277,12 +278,21 @@ export function finaleView(r, advice = true) {
   }
   // Ammo is the cause when full ammo turns the march (won, or fewer ♥ lost); else the towers are too weak.
   // QA-SOFORT 12.12.: a field of the missing good ran dry in the march – more works there change nothing.
-  const ammo = r.full && (r.full.won ? !b.won || r.full.lives < b.lives : r.full.wave > b.wave);
+  const ammo = finaleAmmo(b, r.full);
   const dry = b.empty?.dry != null && b.empty.good;
+  const p = r.plan;
+  // QA-SOFORT 13.12. (Salzküste W19: „zu wenig Holz“ → +5 sawmills, same defeat): the supply fix ran on the copy. The
+  // wood is the step only when it holds the finale; else the line says what the fix gives and that it is not enough.
+  const sup = ammo && !dry ? r.supply : null;
+  const supParts = sup ? sup.fix.types.map((ty, i) => fixPart(ty, sup.fix.counts[i])).join(', ') : '';
+  const helps = !!sup?.res && sup.res.won && marchBetter(b, sup.res);
+  const weakAt = b.won ? r.wave : b.wave;
   out.cause = ammo && dry ? t('{tower} leer – Feld mit {good} leer ab Welle {n}, mehr Werke dort helfen nicht', {
     tower: CONFIG.buildings[b.empty.type]?.name ?? b.empty.type, good: CONFIG.goods[dry]?.name ?? dry, n: b.empty.dry })
+    : helps ? `${emptyLine(b.empty) ?? t('Türme ohne Munition')} · ${t('{parts} ({gold} Gold): {end}', { parts: supParts, gold: int(sup.fix.cost), end: end(sup.res) })}`
+    : sup?.res ? t('Mehr {good} allein hält nicht ({parts}: {end}) · {why}', { good: low(CONFIG.goods[sup.good]?.name ?? sup.good), parts: supParts,
+      end: end(sup.res), why: p?.res && marchBetter(b, p.res) ? t('Ausbau hilft mehr') : t('Türme zu schwach für Welle {n}', { n: weakAt }) })
     : ammo ? `${emptyLine(b.empty) ?? t('Türme ohne Munition')} · ${t('mit voller Munition: {end}', { end: end(r.full) })}` : t('Türme zu schwach');
-  const p = r.plan;
   if (!p?.plan?.ups?.length || !p.res) return out;
   // The upgrades by tower type, most first, with the path's name at that type: „Sprengkraft ×2, Zünder ×2, Präzision“.
   const count = {};

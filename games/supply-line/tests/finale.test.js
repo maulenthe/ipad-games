@@ -115,9 +115,28 @@ test('Finale Salzküste: after W19 building nothing more loses to the late beetl
   assert.equal(early.wave, 24);
   assert.equal(early.base.won, false, 'W19: the finale is lost without more builds');
   assert.equal(early.full.won, true, 'full ammo holds: supply is the cause');
-  assert.match(finaleView(early, false).cause, /^Armbrust leer/);
+  // QA-SOFORT 13.12.: the supply fix of the defeat window was tried – it does not hold, so the line does not send the
+  // player to the sawmills (it says what the fix gives and that it is not enough).
+  assert.ok(early.supply?.fix.types.includes('sawmill'), 'W19: the supply fix was tried');
+  assert.equal(early.supply.res.won, false, 'W19: more wood alone loses');
+  assert.match(finaleView(early, false).cause, /^Mehr Holz allein hält nicht \(\+\d+ Sägewerke.*: Niederlage.*\) · Türme zu schwach für Welle 23$/);
   const late = finaleRun(s[21]);
   assert.equal(late.base.won, true, 'W21: the network carries the finale');
+  // W21: the same kind of fix holds the finale – then the line names it with its price and result.
+  assert.equal(late.supply?.res.won, true);
+  assert.ok(late.supply.res.lives < late.base.lives);
+  assert.match(finaleView(late, false).cause, /· \+\d+ Sägewerke, \+\d+ Werkstätten \(\d+ Gold\): hält/);
+});
+
+test('Finale view (QA-SOFORT 13.12.): wood that does not hold vs. upgrades that help – the line points to the upgrades', () => {
+  const lost = { won: false, wave: 23, lives: 20, empty: { type: 'crossbow', n: 9, maker: 'boltshop', good: 'wood' } };
+  const fix = { types: ['sawmill', 'boltshop'], counts: [6, 3], cost: 315, gain: 450 };
+  const plan = { plan: { ups: [{ id: 1, path: 0 }], cost: 90, s: { buildings: [{ id: 1, type: 'crossbow' }] } }, path: 0, res: { won: true, wave: 24, lives: 6 } };
+  const r = { wave: 24, base: lost, early: lost, full: { won: true, wave: 24, lives: 0 }, supply: { fix, good: 'wood', res: { won: false, wave: 24, lives: 20 } }, plan };
+  assert.equal(finaleView(r, false).cause, 'Mehr Holz allein hält nicht (+6 Sägewerke, +3 Werkstätten: Niederlage) · Ausbau hilft mehr');
+  assert.match(finaleView({ ...r, plan: null }).cause, /· Türme zu schwach für Welle 23$/);
+  const holds = finaleView({ ...r, supply: { fix, good: 'wood', res: { won: true, wave: 24, lives: 2 } } }).cause;
+  assert.equal(holds, 'Armbrust leer – Bolzenwerkstatt bekommt zu wenig Holz · +6 Sägewerke, +3 Werkstätten (315 Gold): hält · −2 ♥');
 });
 
 test('Finale Ausgeschöpft: after W17 the forest runs dry and the finale falls; full ammo holds', () => {
