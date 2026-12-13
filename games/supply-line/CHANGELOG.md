@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.315.0 – 2026-12-13 · Das Brand-Schild nennt die leere Armbrust
+- **Schild über dem Flammenwerfer:** Standen die Armbrüste (oder die Turmart, mit der das Schild vergleicht) in der Welle mindestens 20 % der Zeit ohne Munition, rät das Schild nicht mehr „lohnt 1,8× so viel wie Armbrust“. Es sagt jetzt den Grund: „🔥 7 zugleich · Armbrust war 40 % leer – erst Bolzen“. So vergleicht das Schild nie mehr gegen leere Türme.
+- **Endfenster „Besiegt von“:** Balken und Prozent zeigen jetzt den Anteil am **Schaden**, nicht am letzten Treffer: „Armbrust 970 · 80 % Schaden, Flamme 135 · 20 % Schaden“. Die Zahl davor bleibt die Zahl der besiegten Gegner. Der Brand des Flammenwerfers zählt damit voll – Schild und Bilanz meinen dieselbe Sache.
+- Alte Spielstände zeigen den Anteil der Treffer, bis die nächste Welle Schaden zählt.
+
 ## v0.314.5 – 2026-12-13 · Aufräumen im Code (keine sichtbare Änderung)
 - Die ★-Frage der Wellen-Vorschau („Luft-Welle: ★ Flakwerk?“, mit ihrer Probe auf Kopien) und der ★-Text im Fenster eines Werks stehen jetzt in einer eigenen Datei. Im Spiel ändert sich nichts.
 

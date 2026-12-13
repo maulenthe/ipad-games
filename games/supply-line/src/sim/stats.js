@@ -41,6 +41,7 @@ export function newStats() {
   return {
     kills: 0, leaked: 0, shots: 0, delivered: 0, built: 0, earlyGold: 0,
     killsBy: {}, // tower type -> kills
+    dealtBy: {}, // QA-Spaß 13.12. (Brand-Schild): tower type -> damage over the match (the end screen share)
     livesBy: {}, // enemy type -> lives it cost (SL-018: tip after a defeat)
     best: null, // { id, type, kills, ups } – the tower with the most kills
     earned: 0, // gold from kills, wave bonus and early calls
@@ -103,6 +104,8 @@ export function recordKill(state, src) {
 export function recordDealt(state, src, dmg) {
   const w = (state.stats.waveDealt ??= {});
   w[src.id] = (w[src.id] ?? 0) + dmg;
+  const by = (state.stats.dealtBy ??= {});
+  by[src.type] = (by[src.type] ?? 0) + dmg;
 }
 
 const burning = new Map(); // reused: tower id -> enemies burning from it this tick
@@ -150,14 +153,19 @@ export function dealtPerGold(state) {
 /**
  * QA-Spaß 13.12. (Brand-Schild 6/10, „Lob statt Rat“): how far the fire tower led per gold in this wave – fire.vs = the best
  * other tower type, fire.lead = own / other per gold (0.1 steps). Both stay unset when there is nothing to compare.
+ * QA-Spaß 13.12. (6/10, „vergleicht gegen leere Armbrüste“): fire.vsDry = % of the wave the vs towers stood without ammo
+ * or network (dry = waveDry of the wave, secs = wave length), set from CONFIG.stats.fireTag.dry – then supply is the cause.
  */
-function fireLead(state, fire) {
+function fireLead(state, fire, dry, secs) {
   const per = dealtPerGold(state);
   const type = state.buildings.find((b) => b.id === fire.id)?.type;
   const other = Object.keys(per).filter((k) => k !== type).sort((x, y) => per[y] - per[x])[0];
   if (!(type in per) || !other || !(per[other] > 0)) return;
   fire.vs = other;
   fire.lead = Math.round((per[type] / per[other]) * 10) / 10;
+  const vs = state.buildings.filter((b) => b.type === other);
+  const off = vs.reduce((n, b) => n + (dry?.[b.id] ?? 0), 0) / (vs.length * secs);
+  if (secs > 0 && off >= CONFIG.stats.fireTag.dry) fire.vsDry = Math.min(100, Math.round(100 * off));
 }
 
 /** An enemy of this type reached the end of the path and cost `lives` lives. */
@@ -276,6 +284,7 @@ export function recordWave(state) {
   // QA 2026-12-01: count – how many towers stood empty, of towers – all towers; ammo – their shared ammo (else null).
   let dry = null;
   let count = 0;
+  const waveDry = s.waveDry ?? {};
   const ammo = new Set();
   const list = []; // Spielgefühl (v0.65.0): every tower that stood empty, so the preview can show them on the map
   for (const [id, secs] of Object.entries(s.waveDry ?? {})) {
@@ -300,7 +309,8 @@ export function recordWave(state) {
   const fire = waveFireOf(state);
   s.lastDealt = {};
   for (const b of state.buildings) if (def(b.type)?.tower) s.lastDealt[b.id] = Math.round(s.waveDealt?.[b.id] ?? 0);
-  if (fire) fireLead(state, fire);
+  const towers = state.buildings.filter((b) => def(b.type)?.tower).length;
+  if (fire) fireLead(state, fire, waveDry, towers ? (s.towerTime - (last?.towerTime ?? 0)) / towers : 0);
   s.waveDealt = {};
   s.waveFire = {};
   s.history.push({
@@ -441,9 +451,12 @@ export function summarize(state) {
   const s = ensureStats(state);
   const C = CONFIG.stats;
   const won = state.phase === 'won' || !!state.endless; // endless mode starts after the victory
-  const towers = Object.entries(s.killsBy)
-    .map(([type, kills]) => ({ type, name: def(type).short, kills, share: pct(kills, s.kills) }))
-    .sort((a, b) => b.kills - a.kills);
+  // QA-Spaß 13.12. (Brand-Schild): the share is the damage share (the same measure as the label), kills for old saves.
+  const dealt = s.dealtBy ?? {};
+  const dealtSum = Object.values(dealt).reduce((a, b) => a + b, 0);
+  const towers = [...new Set([...Object.keys(s.killsBy), ...(dealtSum > 0 ? Object.keys(dealt) : [])])]
+    .map((type) => { const kills = s.killsBy[type] ?? 0; return { type, name: def(type).short, kills, share: dealtSum > 0 ? pct(dealt[type] ?? 0, dealtSum) : pct(kills, s.kills) }; })
+    .sort((a, b) => b.share - a.share || b.kills - a.kills);
   const spentTotal = s.spent.industry + s.spent.towers + s.spent.network;
   const spent = ['industry', 'towers', 'network'].map((key) => ({ key, label: C.bucketNames[key], gold: s.spent[key], share: pct(s.spent[key], spentTotal) }));
   const goods = Object.entries(s.made)

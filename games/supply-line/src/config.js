@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.314.5',
+  version: '0.315.0',
 };
 
 export const CONFIG = {
@@ -764,7 +764,8 @@ export const CONFIG = {
     // QA-Spaß 13.12. (Vorposten, „Zeig, was der Brand tut“): after a held wave the flamer with the most enemies burning at
     // once (at least fireMin) shows „🔥 9 Gegner zugleich · 1.240 Schaden“ from `at` s for `seconds` s (fades `fade` s).
     // QA-Spaß 13.12. (6/10): the label shows only when the flamer led the best other tower per gold by `lead` (×) or more.
-    fireMin: 3, fireTag: { at: 1.2, seconds: 9, fade: 0.6, lead: 1.1 },
+    // QA-Spaß 13.12. (6/10): stood those towers `dry` (share of the wave) or more without ammo, it names that cause instead.
+    fireMin: 3, fireTag: { at: 1.2, seconds: 9, fade: 0.6, lead: 1.1, dry: 0.2 },
     readyWarn: 0.85, // below this share of wave time with ammo, the tip (and the wave report) blames the supply
     cleanStreak: 2, // Spielgefühl: from this many waves in a row without a lost life the report shows „✓ N ohne Verlust“
     // QA 2026-11-30: gold that buys this many crossbows while lives are missing counts as "nicht genutzt"

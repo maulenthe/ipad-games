@@ -46,11 +46,12 @@ export function openEndWindow(m, opts, host) {
   host.dropToast();
   const tile = (label, value, sub = '', none = false) => el('div', { class: `end-tile${none ? ' none' : ''}` }, el('b', {}, value), el('span', {}, label),
     sub ? el('span', { class: 'sub' }, sub) : '');
-  const maxKills = Math.max(1, ...m.towers.map((t) => t.kills));
+  // QA-Spaß 13.12. (Brand-Schild): bar and % = share of the damage (m.towers sorted by it), the number = enemies defeated
+  const maxShare = Math.max(1, ...m.towers.map((x) => x.share));
   const towerRows = m.towers.length
-    ? m.towers.map((t) => el('div', { class: 'end-row' }, iconCanvas(t.type, 28), el('span', { class: 'name' }, t.name),
-      el('div', { class: 'bar' }, el('i', { style: `width:${Math.max(3, Math.round((100 * t.kills) / maxKills))}%` })),
-      el('b', {}, `${fmt(t.kills)} · ${t.share} %`)))
+    ? m.towers.map((x) => el('div', { class: 'end-row' }, iconCanvas(x.type, 28), el('span', { class: 'name' }, x.name),
+      el('div', { class: 'bar' }, el('i', { style: `width:${Math.max(3, Math.round((100 * x.share) / maxShare))}%` })),
+      el('b', {}, t('{n} · {p} % Schaden', { n: fmt(x.kills), p: x.share }))))
     : [el('p', { class: 'muted' }, m.noTowers ? CONFIG.stats.noTowerKillsText : CONFIG.stats.noKillsText)];
   let bestLine = null;
   if (m.best) {

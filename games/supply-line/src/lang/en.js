@@ -1029,6 +1029,8 @@ export const EN = {
     '{n} Gegner zugleich': '{n} enemies at once',
     '🔥 {n} Gegner zugleich · {dmg}': '🔥 {n} enemies at once · {dmg}',
     '🔥 {n} zugleich · lohnt {x}× so viel wie {tower}': '🔥 {n} at once · pays {x}× as much as the {tower}',
+    '🔥 {n} zugleich · {tower} war {p} % leer – erst {ammo}': '🔥 {n} at once · the {tower} was {p} % empty – {ammo} first',
+    '{n} · {p} % Schaden': '{n} · {p} % damage',
     '★ Leben-Stern verloren': '★ Lives star lost',
     'Bilanz': 'Report',
     'Bilanz zeigen': 'Show report',

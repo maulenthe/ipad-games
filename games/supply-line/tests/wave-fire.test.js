@@ -113,3 +113,42 @@ test('QA-Spaß 13.12. (6/10): the wave keeps how far the fire led per gold; the 
   assert.equal(f2.lead, undefined);
   assert.match(fireTag(f2, lone.buildings[0], C.at + 1, 48).text, /4 .* 500/);
 });
+
+test('QA-Spaß 13.12. (6/10, „gegen leere Armbrüste“): stood the compared towers empty, the label names the ammo', () => {
+  const s = mini();
+  s.stats.waveFire = { 1: 7 };
+  s.stats.towerTime = 300; // 3 towers, 100 s wave
+  s.stats.waveDry = { 2: 50, 3: 30 }; // crossbows 80 of 200 s empty
+  recordDealt(s, s.buildings[0], 1240);
+  recordDealt(s, s.buildings[1], 700);
+  recordWave(s);
+  const fire = s.stats.history.at(-1).fire;
+  assert.equal(fire.vsDry, 40);
+  const C = CONFIG.stats.fireTag;
+  const text = fireTag(fire, s.buildings[0], C.at + 1, 48).text;
+  assert.match(text, /7 .*40 % .*(Bolzen|bolts)/);
+  assert.doesNotMatch(text, /×/, 'no factor against empty towers');
+  assert.equal(fireTag({ ...fire, lead: 0.8 }, s.buildings[0], C.at + 1, 48), null, 'no lead: still no label');
+  const ok = mini(); // a short gap is no cause
+  ok.stats.waveFire = { 1: 7 };
+  ok.stats.towerTime = 300;
+  ok.stats.waveDry = { 2: 10 };
+  recordDealt(ok, ok.buildings[0], 1240);
+  recordDealt(ok, ok.buildings[1], 700);
+  recordWave(ok);
+  assert.equal(ok.stats.history.at(-1).fire.vsDry, undefined);
+});
+
+test('QA-Spaß 13.12.: the end screen share is the damage share, the same measure as the label', async () => {
+  const { summarize } = await import('../src/sim/stats.js');
+  const s = mini();
+  s.phase = 'lost';
+  s.stats.killsBy = { crossbow: 90, flamer: 10 };
+  s.stats.kills = 100;
+  recordDealt(s, s.buildings[0], 600); // flamer: few kills, much burn
+  recordDealt(s, s.buildings[1], 400);
+  const towers = summarize(s).towers;
+  assert.deepEqual(towers.map((x) => [x.type, x.kills, x.share]), [['flamer', 10, 60], ['crossbow', 90, 40]]);
+  s.stats.dealtBy = {}; // old save without damage: kill share
+  assert.deepEqual(summarize(s).towers.map((x) => [x.type, x.share]), [['crossbow', 90], ['flamer', 10]]);
+});
