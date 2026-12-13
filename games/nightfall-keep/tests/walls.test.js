@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createState } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
-import { wallGates, wallTorches, wallGuards } from '../src/render-walls.js';
+import { wallGates, wallTorches, wallGuards, wallAlarms } from '../src/render-walls.js';
 import { THEME } from '../src/theme.js';
 import { openAll } from './helpers.js';
 
@@ -130,4 +130,30 @@ test('NK-121: a gate knows how many enemies strike it at night', () => {
   assert.equal(wallGates(state, road.wallLine)[0].attackers, 0, 'by day nobody attacks');
   state.phase = 'night';
   assert.equal(wallGates(state, road.wallLine)[0].attackers, 2);
+});
+
+test('NK-124: an attack on a building beside the wall calls the guards there; they shine their lanterns at it', () => {
+  const G = THEME.wall.guard;
+  const state = village();
+  const { slots } = applyAction(state, { type: 'buildWallLine', start: { x: 190, y: -100 }, end: { x: 190, y: 100 } });
+  const line = state.slots[slots[0]].wallLine;
+  assert.ok(wallGuards(line, 'wood').length >= 2, 'a short wall has two guards');
+  const house = applyAction(state, { type: 'place', building: 'house', x: 225, y: 60 });
+  assert.ok(house.ok, house.reason);
+  const far = applyAction(state, { type: 'place', building: 'house', x: -200, y: -60 });
+  assert.ok(far.ok, far.reason);
+  const strike = id => ({ x: 0, y: 0, target: { kind: 'slot', id } });
+  state.enemies = [strike(house.slot), strike(house.slot), strike(far.slot), strike(slots[0])];
+  assert.deepEqual(wallAlarms(state, line), [], 'only at night');
+  state.phase = 'night';
+  const alarms = wallAlarms(state, line);
+  assert.equal(alarms.length, 1, 'the house beside the wall, not the far one, not the wall itself');
+  assert.equal(alarms[0].attackers, 2);
+  const called = wallGuards(line, 'wood', [], 5, alarms).filter(g => g.alarm);
+  assert.ok(called.length >= 1);
+  const h = state.slots[house.slot];
+  assert.ok(called.every(g => g.look.x === h.x && g.look.y === h.y), 'they look at the house');
+  assert.ok(called.every(g => Math.abs(g.d - (100 + h.y)) <= G.flank * called.length), 'they stand where the wall is nearest');
+  state.slots[house.slot].building.ruined = true;
+  assert.deepEqual(wallAlarms(state, line), [], 'a ruin calls nobody');
 });

@@ -15,7 +15,7 @@ import { buildRadius, terrainOf } from './sim/terrain.js';
 import { gatesUnderAttack } from './sim/weak-point.js';
 import { detourCorner, walkersAround } from './sim/detour.js';
 import { paintLandscape, drawVillageGround, drawVillageAir, drawFootprint, villageLanes } from './landscape.js';
-import { drawWallLine, wallGates } from './render-walls.js';
+import { drawWallLine, wallGates, wallAlarms } from './render-walls.js';
 import { drawVillageProps, drawDamage } from './village-props.js';
 import { drillSpots, drillOffset, drawCarts, drawVillagers, homeLight, morningSmoke } from './village-life.js';
 import { drawWater } from './water.js';
@@ -817,7 +817,7 @@ export function createRenderer(canvas) {
     for (const s of state.slots) {
       const line = s.wallLine;
       if (!line || line.parts.find(id => isRoadBarrierSlot(state, id)) !== s.id) continue;
-      drawWallLine(ctx, line, blend, glow, s.pathId == null ? strongest : s.building, wallGates(state, line), now);
+      drawWallLine(ctx, line, blend, glow, s.pathId == null ? strongest : s.building, wallGates(state, line), now, wallAlarms(state, line));
     }
     // NK-123: back to front – buildings behind the keep, the keep, then the buildings in front of it.
     const front = depthOrder(state.slots, CONFIG.map.castle.radius * THEME.keep.front, depthSlots);

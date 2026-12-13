@@ -27,9 +27,34 @@ export function wallGates(state, line) {
   return gates;
 }
 
+/** NK-124: buildings under attack near a wall line (not the wall itself) as alarm points [{ x, y, attackers }]: the guards
+ * on the wall turn their lanterns there, so the wall shows where the enemy strikes even off the road. Night only. */
+export function wallAlarms(state, line) {
+  const out = [];
+  if (state.phase !== 'night') return out;
+  const { watch } = THEME.wall.guard;
+  for (const e of state.enemies) {
+    const s = e.target?.kind === 'slot' ? state.slots[e.target.id] : null;
+    if (!s?.building || s.building.ruined || s.building.type === 'palisade') continue;
+    const hit = out.find(a => a.id === s.id);
+    if (hit) { hit.attackers++; continue; }
+    if (offLine(line, s.x, s.y).off <= watch) out.push({ id: s.id, x: s.x, y: s.y, attackers: 1 });
+  }
+  return out;
+}
+
+/** Where a point lies against a wall line: `d` along it (clamped to the line) and `off` its distance from it. */
+function offLine({ start, end }, x, y) {
+  const dx = end.x - start.x; const dy = end.y - start.y; const len = Math.hypot(dx, dy) || 1;
+  const d = Math.max(0, Math.min(len, ((x - start.x) * dx + (y - start.y) * dy) / len));
+  return { d, off: Math.hypot(start.x + dx / len * d - x, start.y + dy / len * d - y) };
+}
+
 /** NK-121: the guards of a wall line as distances along it (render-only layout, tested). Each guard walks its own stretch back
- * and forth; enemies at a gate within reach call the nearest guards to its sides (`alarm`). Returns [{ d, alarm }]. */
-export function wallGuards(line, stage, gates = [], now = 0) {
+ * and forth; enemies at a gate within reach call the nearest guards to its sides (`alarm`). NK-124: an alarm point off the
+ * wall (a building under attack, see `wallAlarms`) calls them to the nearest place on the wall; `look` is where they shine.
+ * Returns [{ d, alarm, look }]. */
+export function wallGuards(line, stage, gates = [], now = 0, alarms = []) {
   const G = THEME.wall.guard;
   const { start, end } = line;
   const dx = end.x - start.x; const dy = end.y - start.y; const len = Math.hypot(dx, dy) || 1;
@@ -39,22 +64,36 @@ export function wallGuards(line, stage, gates = [], now = 0) {
   for (let i = 0; i < n; i++) {
     // Patrol: a triangle wave over the stretch, each guard at its own phase.
     const p = ((now * G.walk / Math.max(room, 1) + i * 0.37) % 2 + 2) % 2;
-    out.push({ d: i * seg + G.margin + room * (p < 1 ? p : 2 - p), alarm: false, home: (i + 0.5) * seg });
+    out.push({ d: i * seg + G.margin + room * (p < 1 ? p : 2 - p), alarm: false, home: (i + 0.5) * seg, look: null });
   }
-  for (const g of gates) {
+  for (const g of gates.concat(alarms)) {
     if (!g.attackers) continue;
-    const dg = ((g.x - start.x) * dx + (g.y - start.y) * dy) / len;
+    const { d: dg } = offLine(line, g.x, g.y);
     const near = out.filter(o => !o.alarm && Math.abs(o.home - dg) <= G.reach).sort((a, b) => Math.abs(a.home - dg) - Math.abs(b.home - dg));
     near.forEach((o, k) => {
       const side = k % 2 ? 1 : -1; const rank = Math.floor(k / 2) + 1;
       o.d = Math.max(G.margin, Math.min(len - G.margin, dg + side * rank * G.flank));
-      o.alarm = true;
+      o.alarm = true; o.look = { x: g.x, y: g.y };
     });
   }
-  return out.map(({ d, alarm }) => ({ d, alarm }));
+  return out.map(({ d, alarm, look }) => ({ d, alarm, look }));
 }
 
 const guardAt = new Map(); // render-only: where each guard is now, so a call to the gate is a run, not a jump
+
+/** NK-124: a lantern held toward an attack: a short cone of warm light from the guard to the target, a spot where it lands. */
+function drawBeam(ctx, x, y, look, t, now, seed) {
+  const B = THEME.wall.guard.beam;
+  const dx = look.x - x; const dy = look.y - y; const dist = Math.hypot(dx, dy);
+  if (dist < B.min) return;
+  const len = Math.min(dist, B.length);
+  const flicker = 0.85 + 0.15 * Math.sin(now * 9 + seed * 2.3);
+  ctx.save();
+  ctx.translate(x, y); ctx.rotate(Math.atan2(dy, dx));
+  drawPool(ctx, len / 2, 0, len / 2, len * B.width, B.light * flicker * t);
+  drawPool(ctx, len, 0, B.spot, B.spot * 0.7, B.light * flicker * t);
+  ctx.restore();
+}
 
 /** A guard on the wall: helmet, blue tabard, spear; a lantern at night. `step` swings the legs while walking. */
 function drawGuard(ctx, x, y, face, step, t, now, seed) {
@@ -130,7 +169,7 @@ function drawTorch(ctx, x, y, top, lit, t, now, seed) {
 /** A drawn wall line by stage: wooden stakes (level 1 and the spike path, with spikes), a stone wall
  * with battlements (stone 2) and a fortified wall with corner towers at both ends (stone 3).
  * NK-102: a bank of trodden earth carries the wall, and every road through it gets a gate. */
-export function drawWallLine(ctx, line, t, glow, building = null, gates = [], now = 0) {
+export function drawWallLine(ctx, line, t, glow, building = null, gates = [], now = 0, alarms = []) {
   const { start, end } = line;
   const dx = end.x - start.x; const dy = end.y - start.y; const len = Math.hypot(dx, dy) || 1;
   const ux = dx / len; const uy = dy / len;
@@ -231,7 +270,7 @@ export function drawWallLine(ctx, line, t, glow, building = null, gates = [], no
     const inward = (-uy * -mx + ux * -my) > 0 ? 1 : -1;
     const { walk } = THEME.wall;
     const gx = stone ? 0 : -uy * inward * walk.offset; const gy = stone ? -(towers ? 16 : 12) : ux * inward * walk.offset - walk.lift;
-    const guards = wallGuards(line, towers ? 'fort' : stone ? 'stone' : 'wood', gates, now);
+    const guards = wallGuards(line, towers ? 'fort' : stone ? 'stone' : 'wood', gates, now, alarms);
     for (let i = 0; i < guards.length; i++) {
       const key = (start.x | 0) + ',' + (start.y | 0) + ',' + i;
       let g = guardAt.get(key);
@@ -243,7 +282,11 @@ export function drawWallLine(ctx, line, t, glow, building = null, gates = [], no
       if (g.moving) g.face = Math.sign(move * (ux || 1)) || g.face;
       guardAt.set(key, g);
       const step = g.moving ? Math.sin(now * (Math.abs(want) > max ? 15 : 9) + i) : 0;
-      drawGuard(ctx, start.x + ux * g.d + gx, start.y + uy * g.d + gy, g.face, step, t, now, i + start.x);
+      const x = start.x + ux * g.d + gx; const y = start.y + uy * g.d + gy;
+      const look = guards[i].look;
+      if (look && !g.moving) g.face = Math.sign(look.x - x) || g.face;
+      if (look && t > 0.05 && !g.moving) drawBeam(ctx, x - g.face * 2.8 * G.scale, y - 1.5 * G.scale, look, t, now, i);
+      drawGuard(ctx, x, y, g.face, step, t, now, i + start.x);
     }
   }
   if (t > 0.05) {

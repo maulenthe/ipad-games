@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.104.0 · 2026-12-13 · Wachen, die man sieht
+
+- **Die Wachen auf der Mauer sind jetzt gut zu sehen:** Sie sind größer und tragen nachts einen hellen Waffenrock und einen hellen Helm. Ihre Laternen leuchten weiter. Schon eine kurze Mauer hat zwei Wachen.
+- **Die Laterne zeigt, wo der Feind zuschlägt:** Greifen Gegner ein Haus oder einen Turm neben der Mauer an (auch außerhalb), laufen die nächsten Wachen auf der Mauer dorthin und richten ihre Laterne auf das Gebäude. Ein warmer Lichtkegel zeigt dir den Angriff, auch wenn er nicht am Tor ist.
+
 ## v0.103.1 · 2026-12-13 · Alles steht richtig hintereinander
 
 - **Was vorn steht, verdeckt, was dahinter steht:** Bisher wurden die Gebäude in der Reihenfolge gezeichnet, in der du sie gebaut hast. Ein später gebautes Haus hinter einem anderen schob sich dann davor, und die Burg deckte Häuser vor ihrem Tor zu. Jetzt steht alles in der richtigen Tiefe: Was weiter unten im Bild steht, ist vorn. Häuser vor der Burg sind ganz zu sehen, ein Turm hinter der Burg steht hinter ihr.
