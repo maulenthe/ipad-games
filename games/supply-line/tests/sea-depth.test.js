@@ -96,3 +96,25 @@ test('AB3: the quay basin of Salzküste has four round corners, Hafenfestung non
   const Q = THEME.coastArt.quayShade;
   assert.ok(Q.lineAt > Q.w, 'the water line lies in front of the shadow');
 });
+
+test('AB4: barges – one per 8 quay edges, at most 3, on water, a tile clear of path and bridge, parallel to the quay', async () => {
+  const { bargeSpots } = await import('../src/seaview.js');
+  const { shoreEdges } = await import('../src/biomeview.js');
+  const B = THEME.coastArt.barge;
+  for (const id of COAST) {
+    const map = getMap(id);
+    const list = bargeSpots(map);
+    assert.ok(list.length <= Math.min(B.max, Math.floor(shoreEdges(map).quay.length / B.per)), id);
+    for (const b of list) {
+      const c = Math.floor(b.x);
+      const r = Math.floor(b.y);
+      assert.equal(map.terrainAt(c, r), TERRAIN.water, `${id}: barge on water`);
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+        const t = map.terrainAt(c + dc, r + dr);
+        assert.ok(t !== TERRAIN.path && t !== TERRAIN.bridge, `${id}: barge next to path or bridge`);
+      }
+      assert.ok(b.tx * b.nx + b.ty * b.ny === 0, 'parallel to the quay');
+    }
+  }
+  assert.equal(bargeSpots(getMap('salzkueste')).length, 3);
+});

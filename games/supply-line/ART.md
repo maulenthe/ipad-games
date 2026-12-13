@@ -206,7 +206,7 @@ Befund v0.248.0 Kohlental W3 (1180 × 820, Bot `SOLID`, Tag gegen Nacht): Tag is
 
 **Prüfung AA, 13.12., 19:37 (Kohlental W5 Bot `SOLID`, Salzküste W14 Bot `ACID_S`, v0.327.4, 1180 × 820): bestanden.** Der Trampelpfad liest sich als erdbraune Linie, Kupfer liegt auf dem Damm, das Gleis an der Salzküste ist eine Modellbahn (Schotter, Schwellen, zwei Messing-Schienen, Loren darauf). Das Netz ist jetzt das klarste Liniensystem der Platte. AA3 bleibt Regel.
 
-### AB. Wasser bei Tag: Tiefe ohne Stufen (Art, 13.12., 19:37) – ersetzt die Tiefen-Kacheln und das Wellen-Raster aus B2 auf Küsten-Karten (Salzküste, Vorposten, Hafenfestung) – AB1, AB2, AB3 gebaut (v0.328.0, `src/seaview.js`)
+### AB. Wasser bei Tag: Tiefe ohne Stufen (Art, 13.12., 19:37) – ersetzt die Tiefen-Kacheln und das Wellen-Raster aus B2 auf Küsten-Karten (Salzküste, Vorposten, Hafenfestung) – AB1–AB4 gebaut (v0.328.0, v0.329.0, `src/seaview.js`)
 **Befund (Salzküste W14 bei Tag, Zoom 1):** Das Hafenbecken (≈ 22 × 12 Felder) ist die größte Fläche im Bild (≈ 40 %). Es liest sich als **Schwimmbad**: (1) 4 Tiefen als ineinander liegende Rechtecke mit harten Stufen je 1 Feld (`waterDepth` zählt Schachbrett-Abstand, `terrainview.js` füllt je Feld eine Farbe aus `coastArt.depthDay`). (2) Rund 220 gleiche Wellenbögen im Raster (2 je Feld, jede zweite Reihe versetzt) – eine Tapete. (3) Die Kaimauer hat keine Höhe: kein Schatten auf dem Wasser. Kaimauer und Farben (Q3) stimmen; die Form des Wassers stimmt nicht. Kapitel II ist „Küste“ – das Wasser ist sein Gesicht.
 **Leitsatz: „Wasser hat Tiefe, keine Stufen.“** Tiefe ist ein weicher Verlauf vom Ufer zur Mitte; Zeichen auf dem Wasser sind selten und ungleich wie Lichtreflexe, nie ein Muster.
 

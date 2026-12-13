@@ -5,7 +5,7 @@ import { drawSlopes, drawTerraces } from './slopeview.js';
 import { drawShores, riverStroke } from './shoreview.js';
 import { drawFieldFills, fieldSurface, forestLook, drawCanopy, drawGroundParts, stumpSpots, drawStumps } from './fieldart.js';
 import { drawBiomeStatic } from './biomeview.js';
-import { drawSeaDepth, drawGlints, drawQuayShade } from './seaview.js';
+import { drawSeaDepth, drawGlints, drawQuayShade, drawBarges } from './seaview.js';
 import { drawPines, drawWinterPathEdge, drawWinterTracks, drawWinterStatic, setWinterLook } from './winterview.js';
 import { drawScenery } from './sceneryview.js';
 import { THEME, biomeOf, tint } from './theme.js';
@@ -380,7 +380,10 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
   for (let r = 0; r <= map.rows; r++) { g.moveTo(0, r * T); g.lineTo(W, r * T); }
   g.stroke();
   drawBiomeStatic(g, map, T); // ART B2: beach, quay, lighthouse / ridge, fences, peak
-  if (coast) drawQuayShade(g, map, T); // ART AB3: the quay wall has height
+  if (coast) {
+    drawQuayShade(g, map, T); // ART AB3: the quay wall has height
+    drawBarges(g, map, T); // ART AB4: barges at the quay
+  }
   if (winter) drawWinterStatic(g, map, T, biome.ground, open, { landColour, waterColour }, cracks); // ART B3.2 + B6.1: ice, soft snow shore
 
   // Paths: every drawn polyline once (a branch ends at its junction), piers over water get posts.

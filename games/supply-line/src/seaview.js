@@ -2,13 +2,15 @@
 // AB1 depth as a soft gradient – the Euclidean distance to the nearest land tile, sampled on a small helper canvas
 // (depthPx cells per tile) and drawn up with smoothing, so the corners of the depth are round; AB2 a few rare glints
 // instead of a grid of wave arcs; AB3 the quay wall has height – a shadow and a water line on the water side, round
-// in the corners of the basin. Pure parts (shoreDistance, depthField, depthColour, glintSpots) are tested without a DOM.
+// in the corners of the basin; AB4 a few barges moored at the quay. Pure parts (shoreDistance, depthField, depthColour, glintSpots) are tested without a DOM.
 import { THEME, tint } from './theme.js';
 import { TERRAIN } from './sim/map.js';
+import { onLandmark } from './sim/landmark.js';
 import { tileNoise, shoreEdges } from './biomeview.js';
 
 const fieldCache = new WeakMap();
 const glintCache = new WeakMap();
+const bargeCache = new WeakMap();
 
 // Off-map counts as open sea; path, pier and bridge tiles do not count as land (as the old depth steps).
 function isLand(map, c, r) {
@@ -214,4 +216,81 @@ export function drawQuayShade(g, map, T) {
     g.quadraticCurveTo(...at(o, d, d), ...at(o, d, d + rho));
   }
   g.stroke();
+}
+
+/**
+ * AB4: barges at the quay – one per `per` quay edges, at most `max`: { x, y, tx, ty, nx, ny } (centre in tiles, the
+ * direction of the bow along the wall, the direction into the water). Only where no path or bridge lies within one
+ * tile and not on the landmark; never in a corner of the basin; `space` tiles apart. Cached.
+ */
+export function bargeSpots(map) {
+  let list = bargeCache.get(map);
+  if (list) return list;
+  const B = THEME.coastArt.barge;
+  const { quay } = shoreEdges(map);
+  const corner = new Set(quayCorners(map).map((o) => `${o.px},${o.py}`));
+  const busy = (c, r) => { const t = map.terrainAt(c, r); return t === TERRAIN.path || t === TERRAIN.bridge; };
+  const free = (e) => {
+    if (corner.has(`${e.x0},${e.y0}`) || corner.has(`${e.x1},${e.y1}`) || onLandmark(map, e.col, e.row)) return false;
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (busy(e.col + dc, e.row + dr)) return false;
+    return true;
+  };
+  const want = Math.min(B.max, Math.floor(quay.length / B.per));
+  const order = quay.filter(free).sort((a, b) => tileNoise(a.col, a.row, 17) - tileNoise(b.col, b.row, 17));
+  list = [];
+  for (const e of order) {
+    if (list.length >= want) break;
+    const off = THEME.coastArt.quayW + B.gap + B.wide / 2;
+    const x = (e.x0 + e.x1) / 2 + e.nx * off;
+    const y = (e.y0 + e.y1) / 2 + e.ny * off;
+    if (list.some((o) => Math.hypot(o.x - x, o.y - y) < B.space)) continue;
+    const flip = tileNoise(e.col, e.row, 18) < 0.5 ? 1 : -1; // which way the bow points
+    list.push({ x, y, tx: e.ny ? flip : 0, ty: e.nx ? flip : 0, nx: e.nx, ny: e.ny });
+  }
+  bargeCache.set(map, list);
+  return list;
+}
+
+/** AB4: a barge from above – shadow, hull with a round bow, deck, two beams. No light, no motion. */
+export function drawBarges(g, map, T) {
+  const B = THEME.coastArt.barge;
+  const L = B.len * T;
+  const h = B.wide * T;
+  const hull = (inset) => {
+    const r = h / 2 - inset;
+    g.beginPath();
+    g.moveTo(-L / 2 + inset, -r);
+    g.lineTo(L / 2 - h / 2, -r);
+    g.arc(L / 2 - h / 2, 0, r, -Math.PI / 2, Math.PI / 2);
+    g.lineTo(-L / 2 + inset, r);
+    g.closePath();
+  };
+  for (const b of bargeSpots(map)) {
+    for (const shade of [true, false]) {
+      g.save();
+      g.translate((b.x + (shade ? B.drop : 0)) * T, (b.y + (shade ? B.drop : 0)) * T);
+      g.rotate(Math.atan2(b.ty, b.tx));
+      hull(0);
+      if (shade) {
+        g.fillStyle = B.shadow;
+        g.fill();
+        g.restore();
+        continue;
+      }
+      g.fillStyle = B.hull;
+      g.fill();
+      g.strokeStyle = B.outline;
+      g.lineWidth = B.outlineW;
+      g.stroke();
+      hull(B.inset * T);
+      g.fillStyle = B.deck;
+      g.fill();
+      g.strokeStyle = B.beam;
+      g.lineWidth = B.beamW;
+      g.beginPath();
+      for (const k of B.beams) { g.moveTo(k * L, -h / 2 + B.inset * T); g.lineTo(k * L, h / 2 - B.inset * T); }
+      g.stroke();
+      g.restore();
+    }
+  }
 }

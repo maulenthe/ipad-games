@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.329.0 – 2026-12-13 · Küste: Kähne am Kai
+- **Leben im Hafen:** Am Kai liegen jetzt Kähne – auf der Salzküste drei, in der Hafenfestung einer. Sie liegen längs der Mauer, mit Deck und zwei Querbalken, und werfen einen kleinen Schatten aufs Wasser. So siehst du die Größe des Beckens.
+- Die Kähne liegen nur im Wasser, nie neben einem Pfad oder einer Brücke und nie auf einem Baufeld. Sie bewegen sich nicht.
+
 ## v0.328.0 – 2026-12-13 · Küste: Das Hafenbecken hat Tiefe
 - **Wasser ohne Stufen:** Das Meer auf Salzküste und Hafenfestung wird vom Ufer zur Mitte weich dunkler. Die Ecken der Tiefe sind rund. Die harten Rechteck-Stufen je Feld sind weg.
 - **Glitzer statt Wellen-Tapete:** Statt rund 220 gleicher Wellenbögen liegen nur noch einzelne Lichtreflexe auf dem Wasser, am Ufer etwas mehr als im offenen Meer. Im Becken bewegt sich nichts mehr – die Unruhe gehört den Gegnern.

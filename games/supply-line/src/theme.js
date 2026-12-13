@@ -609,6 +609,10 @@ THEME.coastArt = {
   // ART AB3: the quay wall has height – a shadow `w` tiles wide on the water, a water line `lineAt` tiles in front of
   // the stone (lineW px), both round in the corners of the basin (radius `round` tiles).
   quayShade: { shadow: 'rgba(20,40,50,0.30)', w: 0.10, line: '#ffffff', lineA: 0.18, lineAt: 0.12, lineW: 1, round: 0.12 },
+  // ART AB4: a barge at the quay per `per` quay edges (≤ max), len × wide tiles, `gap` tiles off the stone, deck
+  // `inset` tiles inside the hull, beams at these shares of the length, shadow `drop` tiles to the bottom right.
+  barge: { per: 8, max: 3, space: 3, len: 0.9, wide: 0.34, gap: 0.06, inset: 0.05, beams: [-0.18, 0.08],
+    hull: '#5a4632', deck: '#c9a878', beam: '#8a6a48', beamW: 1.5, outline: '#2a2f2c', outlineW: 1, shadow: 'rgba(20,40,50,0.30)', drop: 0.04 },
   // ART Y step 3: the sea by day – Q3 Meer `#3f7a92` in the middle of the ladder, shallow lighter, open sea a step deeper
   depthDay: ['#5f9cb2', '#4d8aa2', '#3f7a92', '#37708a'], foam: '#f1ede4', foamA: [0.28, 0.14], foamGap: 0.12, foamW: 0.035,
   quay: '#5a5f66', quayW: 0.14, joint: '#1a1f1c', jointStep: 0.5, bollard: '#1a1f1c', bollardR: 0.04, bollardStep: 2,
