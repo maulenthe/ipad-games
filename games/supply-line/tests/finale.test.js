@@ -8,15 +8,23 @@ import { goldPlanState } from '../src/sim/trial.js';
 import { waveCount } from '../src/sim/waves.js';
 import { finaleView, scopedHead } from '../src/wavebar.js';
 import { playBot } from './helpers.js';
-import { EAST_N } from './bots-nord.js';
+import { EAST_N, STAY_N } from './bots-nord.js';
 import { ACID_S } from './bots-salz.js';
 import { MAIN_A } from './bots-ausg.js';
 
 // The research line of the Nordlager lesson: Meisterstufe researched, never bought (tierCap 2), state after wave 22.
-function nordAt(wave) {
+// Der letzte Wald (14.12.): the view tests below keep the forest of 12.12. (40 per tile; now 30), where the camp forest
+// runs dry during the march – the rule „Feld leer → umziehen“ needs that moment. `forest` sets it for one state.
+const FOREST = CONFIG.maps.nordlager.deplete;
+const OLD_WOOD = Math.round((FOREST.forest * 40) / 30);
+function nordAt(wave, plan = EAST_N, wood = FOREST.forest) {
+  const now = FOREST.forest;
+  FOREST.forest = wood;
   let snap = null;
-  playBot(EAST_N, { mapId: 'nordlager', rules: 'campaign', spend: true, retire: true, tierCap: 2, seed: 1, untilWave: wave,
-    onWave: (s) => { if (s.wave === wave) snap = JSON.parse(JSON.stringify(s)); } });
+  try {
+    playBot(plan, { mapId: 'nordlager', rules: 'campaign', spend: true, retire: true, tierCap: 2, seed: 1, untilWave: wave,
+      onWave: (s) => { if (s.wave === wave) snap = JSON.parse(JSON.stringify(s)); } });
+  } finally { FOREST.forest = now; }
   return snap;
 }
 
@@ -31,8 +39,11 @@ test('Finale: the outlook shows only on probe maps, from `ahead` waves before th
   assert.equal(finaleWave({ ...k, wave: waveCount(k) - 3, phase: 'build' }), null, 'Kohlental is no probe map');
 });
 
-test('Finale Nordlager W22: waited out the bolts run out in wave 25 (forest dry), called early it holds; today\'s gold as Sprengkraft and Zünder holds', () => {
-  const s = nordAt(22);
+test('Finale Nordlager W22: waited out the bolts run out in wave 25 (forest dry), called early it holds; today\'s gold as Sprengkraft and Zünder holds', (t) => {
+  const now = FOREST.forest;
+  FOREST.forest = OLD_WOOD; // the march below runs on the forest of 12.12. as well
+  t.after(() => { FOREST.forest = now; });
+  const s = nordAt(22, STAY_N, OLD_WOOD);
   assert.ok(s.tech.masterwork, 'Meisterstufe researched');
   const r = finaleRun(s);
   assert.equal(r.wave, 25);

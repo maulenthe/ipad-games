@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.333.0 – 2026-12-14 · Nordlager: Der letzte Wald
+- **Das Lager zieht zweimal um:** Im Nordlager werden jetzt auch die Wälder am Vorposten leer – der nördliche um Welle 15, der südliche um Welle 21. Ohne neues Holz fehlen in den letzten Wellen die Bolzen, und die Linie fällt im Finale.
+- **Der letzte Wald:** Südlich der Biegung liegt ein großer Wald, den bisher niemand brauchte. Drei Depots an der Ecke des Pfads vorbei und zwei Sägewerke holen sein Holz. Mit ihm hält die Gasse das Finale.
+- **Neue Lernkarte nach Welle 12:** „Der letzte Wald“ sagt, wo das Holz liegt und bis wann du den Weg bauen solltest. Die Zahl am Feld zeigt, wie viel Holz noch liegt.
+- **Dritter Stern:** höchstens 9 Depots statt 6 – der Umzug zum letzten Wald braucht drei. Eine lange Kette zwischen beiden Lagern kostet den Stern weiter.
+
 ## v0.332.0 – 2026-12-13 · Ausbau für alle gleichen Türme mit einem Tipp
 - **Schluss mit 24 Einzel-Ausbauten:** Unter den Ausbau-Karten eines Turms steht jetzt „Präzision für alle 12 · 660 Gold“. Ein Tipp baut alle Türme dieser Art aus, die auf derselben Stufe stehen – den gewählten Turm eingeschlossen.
 - Der Knopf erscheint ab 3 gleichen Türmen. Türme, die schon eine Stufe weiter sind, bleiben, wie sie sind.

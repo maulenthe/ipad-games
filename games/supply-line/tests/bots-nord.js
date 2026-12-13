@@ -42,8 +42,13 @@ const flakMore = (a, b) => [['crossbow', 26, 9], ['mortar', 26, 11], ['upgrade',
 // (ore and the smelter first for its iron, then gas, flak works and the flak at the lane); the rest of chain B after it.
 const AIR_FIRST = [['mine', 27, 13], ['smelter', 30, 12], ['gaswell', 29, 13], ['flakworks', 28, 12], ['flak', 27, 10], ['colliery', 31, 13], ['foundry', 31, 12]];
 const EAST_MORE = flakMore([27, 10], [24, 15]).filter((o) => !AIR_FIRST.some((a) => a.join() === o.join()));
+// Der letzte Wald (14.12., Kurs „Karten länger und tiefer“): the camp forests run dry in the late waves (W13 and W22).
+// The big forest south of the bend (18–21, 20–22) is the third camp: three depots past the corner of the path at (25,18).
+export const LAST_WOOD = [['depot', 27, 18], ['depot', 25, 20], ['depot', 22, 20], ['sawmill', 21, 20], ['sawmill', 21, 21]];
 export const EAST_N = [...WEST, ...EAST, ...WEST_5, ...FAST, ...LAB, ...AIR_FIRST, ...NORTH, ...WANDER, ...SOUTH, ...EAST_MORE, ['upgrade', 26, 12, 1],
-  ['upgrade', 27, 10, 0], ['upgrade', 24, 15, 0]];
+  ['upgrade', 27, 10, 0], ['upgrade', 24, 15, 0], ...LAST_WOOD];
+// The same camp without the last forest (the plan before 14.12.): the late waves run out of bolts.
+export const STAY_N = EAST_N.slice(0, -LAST_WOOD.length);
 // The flak plan from before the Luftweg: both flak at the entry (row 4) – the air leaves it behind on column 25.
 export const CORNER_N = [...WEST, ...EAST, ...WEST_5, ...FAST, ...LAB, ...CHAIN_B, ...NORTH, ...WANDER, ...SOUTH, ...flakMore([33, 6], [30, 6]),
   ['upgrade', 26, 12, 1], ['upgrade', 33, 6, 0], ['upgrade', 30, 6, 0]];
