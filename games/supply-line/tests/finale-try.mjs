@@ -1,28 +1,26 @@
-// SL-Lead 13.12.: measures the finale outlook (sim/finale.js) on Salzküste and Ausgeschöpft. node tests/finale-try.mjs
-import { CONFIG } from '../src/config.js';
-import { finaleRun } from '../src/sim/finale.js';
-import { waveCount } from '../src/sim/waves.js';
+// Measurement (SL-Lead 12.12., Ausblick aufs Finale): the outlook of sim/finale.js on Nordlager bot states (EAST_N,
+// Meisterstufe researched, nothing on tier 3). Usage: node tests/finale-try.mjs [waves, e.g. 20,22,24] [difficulty] [seed] [map]
+// 13.12.: map salzkueste (ACID_S with grow) or ausgeschoepft (MAIN_A, surplus) – the bots of the finale rollout v0.330.0.
 import { playBot } from './helpers.js';
-import { ACID_S, BOWS_S } from './bots-salz.js';
+import { EAST_N } from './bots-nord.js';
+import { ACID_S } from './bots-salz.js';
 import { MAIN_A } from './bots-ausg.js';
+import { finaleRun } from '../src/sim/finale.js';
 
-CONFIG.finale.maps.push('salzkueste', 'ausgeschoepft');
-const runs = [
-  ['salzkueste', 'ACID_S', ACID_S, { grow: true }], ['salzkueste', 'BOWS_S', BOWS_S, { grow: true }],
-  ['ausgeschoepft', 'MAIN_A', MAIN_A, { spend: 'surplus', retire: true }],
-];
-const only = process.argv[2];
-for (const [mapId, name, bot, extra] of runs) {
-  if (only && only !== name) continue;
-  const full = playBot(bot, { mapId, rules: 'campaign', spend: true, ...extra });
-  console.log(mapId, name, 'full match:', full.phase, full.lives, '♥ gold', Math.round(full.gold));
-  const snaps = {};
-  playBot(bot, { mapId, rules: 'campaign', spend: true, ...extra, onWave: (s) => { if (s.phase === 'build') snaps[s.wave] = JSON.parse(JSON.stringify(s)); } });
-  const last = Math.max(...Object.keys(snaps).map(Number)) + 1;
-  for (let w = last - CONFIG.finale.ahead; w < last - 1; w++) {
-    const s = snaps[w]; if (!s) continue;
-    const t = Date.now(); const r = finaleRun(s); if (!r) { console.log(` nach W${w}: kein Ausblick`); continue; }
-    const f = (m) => m ? (m.won ? `hält −${m.lives}` : `L${m.wave}`) : '–';
-    console.log(` nach W${w} (${s.lives} ♥, ${Math.round(s.gold)} G, last ${waveCount(s)}): base ${f(r.base)} early ${f(r.early)} full ${f(r.full)} plan ${r.plan ? `P${r.plan.path} ${f(r.plan.res)}` : '–'} (${((Date.now() - t) / 1000).toFixed(1)} s)`);
-  }
+const waves = (process.argv[2] ?? '20,22,24').split(',').map(Number);
+const difficulty = process.argv[3] ?? 'normal';
+const seed = +(process.argv[4] ?? 1);
+const mapId = process.argv[5] ?? 'nordlager';
+const [bot, extra] = { nordlager: [EAST_N, { retire: true, tierCap: 2 }], salzkueste: [ACID_S, { grow: true }],
+  ausgeschoepft: [MAIN_A, { spend: 'surplus', retire: true }] }[mapId];
+const snaps = {};
+playBot(bot, { mapId, rules: 'campaign', spend: true, difficulty, seed, ...extra,
+  onWave: (s) => { if (waves.includes(s.wave) && s.phase === 'build') snaps[s.wave] = JSON.parse(JSON.stringify(s)); } });
+const end = (x) => (!x ? '-' : x.won ? `${x.lives}♥lost` : `L${x.wave}`);
+for (const w of waves) {
+  const t0 = performance.now();
+  const r = snaps[w] && finaleRun(snaps[w]);
+  if (!r) { console.log(`W${w}: no outlook`); continue; }
+  const p = r.plan ? `path ${r.plan.path} ×${r.plan.plan.ups.length} (${r.plan.plan.cost} gold) ${end(r.plan.res)}` : 'no plan';
+  console.log(`W${w} gold ${Math.round(snaps[w].gold)}: base ${end(r.base)} (${r.base.empty?.type ?? "-"}/${r.base.empty?.good ?? "-"} dry ${r.base.empty?.dry ?? "-"}) · early ${end(r.early)} · full ${end(r.full)} · ${p} · ${Math.round(performance.now() - t0)} ms`);
 }
