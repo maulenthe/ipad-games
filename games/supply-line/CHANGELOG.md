@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.314.0 – 2026-12-13 · Das Brand-Schild ist ein Rat, kein Lob
+- **Schild über dem Flammenwerfer:** Es kommt jetzt nur noch nach Wellen, in denen der Flammenwerfer für sein Gold mehr gebracht hat als die beste andere Turmart, und es sagt wie viel: „🔥 5 zugleich · lohnt 1,6× so viel wie Armbrust“. War die Armbrust besser, kommt kein Schild. So heißt das Schild: Hier lohnt ein zweiter Flammenwerfer.
+- Auf Vorposten (getrennte Netze) kommt das Schild nur noch in 3 von 13 Wellen mit Brand: bei den großen Gruppen in Welle 14, 18 und 21.
+- Steht kein anderer Turm zum Vergleich, zeigt das Schild wie bisher den Schaden.
+
 ## v0.313.0 – 2026-12-13 · Der Kettenplan sagt, ob der Turm danach noch drin ist
 - **Kettenplan:** Wählst du einen Turm ohne fertige Kette, steht unter „Kette bauen ✓“ jetzt eine Zeile mit dem Gold danach: „Danach 290 Gold · genug für Dampfmörser (90 Gold)“. Reicht es nicht mehr für den Turm, ist die Zeile gelb: „Danach 40 Gold · für Dampfmörser fehlen 50 Gold“. So weißt du vor dem Tipp, ob du die Kette und den Turm in derselben Bauphase schaffst.
 - **Balance geprüft:** Alle Karten mit Depot-Lager nachgemessen (so, wie du spielst). Kein Weg, der verlieren soll, wird mit dem Lager stark: Die schwachen Wege gewinnen höchstens knapp (1–3 ♥ gegen 12–20 ♥). Es ändert sich nichts an den Karten.

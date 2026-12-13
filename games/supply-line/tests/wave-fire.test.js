@@ -35,7 +35,7 @@ test('recordWave keeps the fire and the damage of every standing tower, then sta
   recordDealt(s, s.buildings[1], 700);
   recordWave(s);
   const h = s.stats.history.at(-1);
-  assert.deepEqual(h.fire, { id: 1, foes: 5, dmg: 1240 });
+  assert.deepEqual(h.fire, { id: 1, foes: 5, dmg: 1240, vs: 'crossbow', lead: 1.8 });
   assert.deepEqual(s.stats.lastDealt, { 1: 1240, 2: 700, 3: 0 });
   assert.deepEqual(s.stats.waveDealt, {});
   assert.deepEqual(s.stats.waveFire, {});
@@ -88,4 +88,28 @@ test('Vorposten (SPLIT_F): the flamers make fires in the late waves and are name
   }
   const per = dealtPerGold(s);
   assert.ok(per.flamer > 0 && per.crossbow > 0, JSON.stringify(per));
+});
+
+test('QA-Spaß 13.12. (6/10): the wave keeps how far the fire led per gold; the label shows only when it led', () => {
+  const s = mini();
+  s.stats.waveFire = { 1: 9 };
+  recordDealt(s, s.buildings[0], 1240); // flamer 6.2 per gold
+  recordDealt(s, s.buildings[1], 700); // crossbows 3.5 per gold
+  recordWave(s);
+  const fire = s.stats.history.at(-1).fire;
+  assert.equal(fire.vs, 'crossbow');
+  assert.equal(fire.lead, 1.8);
+  const C = CONFIG.stats.fireTag;
+  const b = s.buildings[0];
+  assert.match(fireTag(fire, b, C.at + 1, 48).text, /9 .* 1[,.]8× .*Armbrust|crossbow/);
+  assert.equal(fireTag({ ...fire, lead: 0.8 }, b, C.at + 1, 48), null, 'the crossbow was better per gold: no label');
+  assert.equal(fireTag({ ...fire, lead: C.lead - 0.05 }, b, C.at + 1, 48), null, 'a tie is no tip');
+  const lone = mini(); // only the flamer stands: nothing to compare, the label names the damage
+  lone.buildings.length = 1;
+  lone.stats.waveFire = { 1: 4 };
+  recordDealt(lone, lone.buildings[0], 500);
+  recordWave(lone);
+  const f2 = lone.stats.history.at(-1).fire;
+  assert.equal(f2.lead, undefined);
+  assert.match(fireTag(f2, lone.buildings[0], C.at + 1, 48).text, /4 .* 500/);
 });

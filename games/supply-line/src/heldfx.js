@@ -11,7 +11,9 @@
 import { CONFIG } from './config.js';
 import { THEME } from './theme.js';
 import { centerOf, def } from './sim/network.js';
-import { t, int } from './i18n.js';
+import { t, int, low, LOCALE } from './i18n.js';
+
+const DEC1 = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 const TAU = Math.PI * 2;
 const H = () => CONFIG.anim.held;
@@ -231,8 +233,11 @@ export function fireTag(fire, b, age, T) {
   const C = CONFIG.stats.fireTag;
   const a = age - C.at;
   if (!fire || !b || a < 0 || a > C.seconds) return null;
+  // QA-Spaß 13.12. (6/10): a tip, not praise – only when the flamer led per gold (fire.lead from sim/stats.js), with the factor
+  if (fire.lead != null && fire.lead < C.lead) return null;
   return {
-    text: t('🔥 {n} Gegner zugleich · {dmg}', { n: fire.foes, dmg: t('{n} Schaden', { n: int(fire.dmg) }) }),
+    text: fire.lead != null ? t('🔥 {n} zugleich · lohnt {x}× so viel wie {tower}', { n: fire.foes, x: DEC1.format(fire.lead), tower: low(def(fire.vs).name) })
+      : t('🔥 {n} Gegner zugleich · {dmg}', { n: fire.foes, dmg: t('{n} Schaden', { n: int(fire.dmg) }) }),
     x: centerOf(b).x * T, y: b.row * T, alpha: clamp01(Math.min(a, C.seconds - a) / C.fade),
   };
 }

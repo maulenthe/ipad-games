@@ -147,6 +147,19 @@ export function dealtPerGold(state) {
   return out;
 }
 
+/**
+ * QA-Spaß 13.12. (Brand-Schild 6/10, „Lob statt Rat“): how far the fire tower led per gold in this wave – fire.vs = the best
+ * other tower type, fire.lead = own / other per gold (0.1 steps). Both stay unset when there is nothing to compare.
+ */
+function fireLead(state, fire) {
+  const per = dealtPerGold(state);
+  const type = state.buildings.find((b) => b.id === fire.id)?.type;
+  const other = Object.keys(per).filter((k) => k !== type).sort((x, y) => per[y] - per[x])[0];
+  if (!(type in per) || !other || !(per[other] > 0)) return;
+  fire.vs = other;
+  fire.lead = Math.round((per[type] / per[other]) * 10) / 10;
+}
+
 /** An enemy of this type reached the end of the path and cost `lives` lives. */
 export function recordLeak(state, type, lives, brood = null) {
   if (lives <= 0) return;
@@ -287,6 +300,7 @@ export function recordWave(state) {
   const fire = waveFireOf(state);
   s.lastDealt = {};
   for (const b of state.buildings) if (def(b.type)?.tower) s.lastDealt[b.id] = Math.round(s.waveDealt?.[b.id] ?? 0);
+  if (fire) fireLead(state, fire);
   s.waveDealt = {};
   s.waveFire = {};
   s.history.push({
