@@ -68,15 +68,18 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 38. ~~**NK-115 Anmarsch im Zeitraffer (v0.99.0, QA 13.12. 7/10)**~~ – erledigt: `inPrelude`/`approachSteps` in `sim/combat.js` (`CONFIG.nights.approach.preludeSteps`, bis ein Gegner an `spawnDistance` = Lager steht), Test `prelude.test.js` (≤ 3 s, Nacht Tick für Tick gleich). Startpunkt am Lager verworfen: 7 Balance-Tests rot.
 39. ~~**NK-116 Fackeln an der Mauer (v0.100.0, 3.0 Punkt 6)**~~ – erledigt: `wallTorches(line, stage, gates)` in `render-walls.js` (Dorfseite, Abstand je Stufe, dunkel am kaputten Tor; Test `walls.test.js`), Licht als `drawPool`, einzelne Palisade als kurze Mauer (`THEME.wall.single`), Burghof nachts im Mondlicht (`THEME.keep.yardNight`).
 40. ~~**NK-117 Jede Nacht endet (v0.100.1, Balance 13.12.)**~~ – erledigt: `walkToLoot` in `sim/combat.js` hält mit `CONFIG.map.arriveEpsilon` (Rundung gab Schritt 0), Test `greedyBot` Kronland/Dornwald Seeds 1–3 in `siege.test.js`.
+41. ~~**NK-118 Tor nennt seine LP (v0.101.0, QA 13.12. 7/10)**~~ – erledigt: `gatesUnderAttack(state)` in `sim/weak-point.js` (Test), rotes Schild „🛡 Tor N LP“ nachts in `render.js` (`THEME.wall.hpLift`).
+42. **NK-119 Fackeln bei Startzoom lesbar (QA 13.12.)** – Die Fackel-Lücke am schwachen Tor ist bei Startzoom nur wenige Pixel groß. Fackeln und ihr Licht größer (`THEME.wall.torch`), Prüfung per Screenshot Nacht 2 bei Startzoom.
 
-### Übergabenotiz (2026-12-13, v0.100.1)
+### Übergabenotiz (2026-12-13, v0.101.0)
 
 - **Nachtlicht:** `drawLights` (Flecken am Boden), `drawWindows` (Fenster je Bild, `THEME.nightLight.windows`), `setSpriteNight` (Mondblau). Fackeln: `wallTorches`/`drawTorch` in `render-walls.js`, Werte in `THEME.wall.torch`; alle Lichter nutzen `drawPool` (kein `glow`-Bild mehr an Mauer, Tor und Burghof).
 - **Mauern:** `render-walls.js` zeichnet Mauerzüge **und** einzelne Palisaden (`drawPalisade` → `drawWallLine` ohne Tor). Die Palisaden-Bilder dienen nur noch als Baukarten-Symbol.
 - **Morgen:** `startDawn`/`mendRoutes` in `village-life.js`. **Wasser:** `src/water.js`. **Dorf:** `villagers(state, T)`. **Kronrat:** `ui-council.js`.
 - **Belagerung:** `siege.hp` in `sim/waves.js`. **Plünderung:** `sim/plunder.js`. **Zeitraffer:** `approachSteps(state)` in `sim/combat.js`.
 - Der Bergfried wirkt nachts heller als die Häuser (Mondblau schwach auf hellem Bild) – prüfen, ob `THEME.nightSprite.top` für die Burg höher soll.
-- Nächstes: Dorf-Optik weiter nach 3.0 Punkt 6 (z. B. Wachen mit Laterne auf dem Wehrgang, Spaß-Tor-Antwort von Mauritz abwarten).
+- Tor-LP: `gatesUnderAttack` (Nacht, nur beschädigt und angegriffen). Jede Nacht endet: `CONFIG.map.arriveEpsilon` in `walkToLoot`.
+- Nächstes: NK-119, dann Dorf-Optik weiter nach 3.0 Punkt 6 (z. B. Wachen mit Laterne auf dem Wehrgang, Spaß-Tor-Antwort von Mauritz abwarten).
 
 ## Frühere Prüfpunkte
 

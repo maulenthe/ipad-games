@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.101.0 · 2026-12-13 · Das Tor nennt seine LP
+
+- **Du siehst den Schaden an der Mauer, bevor ein Haus fällt:** Schlagen Gegner nachts auf ein beschädigtes Tor oder eine Palisade, steht darüber ein rotes Schild mit den LP, zum Beispiel „🛡 Tor 48 LP“. Die Zahl sinkt mit jedem Schlag. Ist das Tor heil oder steht niemand davor, bleibt das Schild weg.
+
 ## v0.100.1 · 2026-12-13 · Jede Nacht endet
 
 - **Keine Nacht hängt mehr fest:** Plünderer blieben manchmal kurz vor einem Haus stehen und schlugen nie zu. Die Nacht endete dann nie, und das Spiel ging nicht weiter. Das kam vor allem vor, wenn du am Anfang nur Häuser baust. Jetzt erreicht jeder Plünderer sein Haus, nimmt seine Beute und flieht.

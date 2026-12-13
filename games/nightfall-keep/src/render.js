@@ -12,6 +12,7 @@ import { attackEntrance, pointOnPath, mapBounds } from './sim/map.js';
 import { createSignPainter, isRoadBarrierSlot } from './render-signs.js';
 import { castleProjectLevel } from './sim/campaign.js';
 import { buildRadius, terrainOf } from './sim/terrain.js';
+import { gatesUnderAttack } from './sim/weak-point.js';
 import { detourCorner, walkersAround } from './sim/detour.js';
 import { paintLandscape, drawVillageGround, drawVillageAir, drawFootprint, villageLanes } from './landscape.js';
 import { drawWallLine, wallGates } from './render-walls.js';
@@ -886,6 +887,10 @@ export function createRenderer(canvas) {
     drawProjectiles(state, blend);
     drawStrikes(state, z);
     drawFx(state);
+    // QA 13.12.: a hurt gate under attack names its LP – the damage shows at the wall, before a house falls.
+    if (state.phase === 'night') {
+      for (const g of gatesUnderAttack(state)) drawBadge(g.x, g.y - THEME.wall.hpLift, '🛡 Tor ' + g.hp + ' LP', z, THEME.ui.nightText, THEME.ui.danger);
+    }
     drawFireflies(now);
     drawCoins(now);
     // The ring goes first: road signs stay readable on top of it.
