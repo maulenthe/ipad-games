@@ -5,6 +5,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Ri
 
 ## Übergabenotiz (2026-12-13, HT-Reserve)
 
+- **v0.61.1 Ticketpreis:** Die Knopfzeile bleibt beim Rollen am unteren Rand des Preisfensters; die Preisrechnung selbst ist unverändert.
 - **v0.61.0 Wartende in der Rechnung:** `routeWeek` (`sim/route-forecast.js`) liefert `waiting`, `queued` (Wartende in freien Plan-Sitzen, je Richtung), `unseated` und `todayProfit = profit + queued × ticket`. Wartende zahlen einmal; `profit` bleibt der normale Tag. `waitingFor` steht jetzt einmal in `sim/state.js` (vorher doppelt in `panels.js` und `fleet.js`).
 - **Preisfenster:** gestrichelte Linie = heute mit Wartenden; `queueHint` nennt die Wahl (Flugzeug mehr oder höherer Preis, der ihnen Platz lässt, plus „Danach bringt X mehr“). Routen-Urteil: `unseated` vor „Terminal voll“.
 - **Messung** (Berlin–Paris, Turboprops, Test `waiting passengers fill only the free seats`): 2 Flugzeuge, volles Terminal: Plan 21.546 €, heute bis 48.006 €, tatsächlich 45.560 €; halb voll: bis 39.546 €, tatsächlich 34.220 €. `todayProfit` ist eine Obergrenze (Anlauf, Abweisungen).

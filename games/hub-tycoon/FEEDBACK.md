@@ -9,7 +9,6 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [SOFORT] (QA, 2026-12-13) Fenster „Ticketpreis“ (Berlin – Paris, Tag 2, v0.61.0, 1180 × 820): Die Knöpfe „Abbrechen“ und „Preis übernehmen“ stehen bei y 757–805, das Fenster endet bei etwa y 763 (Inhalt 772 px, sichtbar 705 px). Ohne Scrollen sehe ich nur einen 6 px hohen blauen Streifen. Ich weiß nicht, wie ich den Preis bestätige. Erwartung: Beide Knöpfe sind immer sichtbar. Vorschlag: Knopfzeile unten im Fenster fest (sticky), nur der Inhalt darüber scrollt; oder der Text unter dem Gewinn wird kürzer.
 
 
 
@@ -77,6 +76,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 
 ## Übernommen
+
+- [x] [SOFORT] (QA, 2026-12-13) Ticketpreis-Knöpfe bei langem Fenster abgeschnitten → v0.61.1: Beide Knöpfe bleiben am unteren Fensterrand sichtbar (1180 × 820: je 48 statt 5,5 px sichtbar).
 
 - [x] [NORMAL] (QA-Spaß, 2026-12-12) **Preisplan mit Engpass-Hinweis (v0.60.4): Note 6/10, Verständlichkeit 6/10.** Gespielt per Playwright (1180 × 820, Touch): Smoke-Stand Berlin–Paris, Tag 2, Routen-Fenster und Ticketpreis-Fenster. Keine Konsolenfehler. **Was trägt:** „Plan ohne Wartende“ steht direkt unter den Fluggästen, der Satz im Preis-Fenster ist kurz. **Was nicht trägt:** Der Hinweis sagt nur, dass der Plan falsch sein kann, nicht wie viel und in welche Richtung. Bei 220 Wartenden und 100 % Auslastung zeigt die Kurve 180 € → 235 €, aber ich weiß nicht, ob die Wartenden mehr Gewinn bringen oder ob ich mehr Sitze brauche. Ein Vorbehalt ist keine Entscheidung. Klein: Die Zeile „FLUGZEUG EINSETZEN · VORSCHAU PRO TAG“ bricht um, „TAG“ steht allein unter dem Toast; das Ziel-Chip oben zeigt „Amsterdam verbind…“ abgeschnitten. **Idee:** Die Wartenden als eigene Planzeile rechnen: „+220 warten → morgen voll auch bei 235 €“ oder eine Spanne „Gewinn 35–41 Tsd. €“. Dann zeigt der Hinweis eine Wahl (Preis hoch oder Flugzeug dazu). → erledigt in v0.61.0 (Wartende als gestrichelte Linie und eigene Zeile, Wahl Flugzeug oder Preis mit Zahlen; Chip und Überschrift passen).
 
