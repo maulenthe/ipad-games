@@ -6,6 +6,8 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-13) Englisch, Endfenster Niederlage (Vorposten W18, v0.314.3): „20 upgrades on 15 towers (1,120 Gold) · then no loss – you had 1,381 gold left“ – „Gold“ und „gold“ im selben Satz. – Vorschlag: „1,120 gold“.
+- [ ] (QA, 2026-12-13) Wellen-Knopf vor Salzküste W14 (v0.314.3, `ACID_S`): „jetzt ✗ Niederlage“, Ergebnis −15 ♥ und 1 ♥ bleibt. Vor Vorposten W14 sagte derselbe Stand je nach Zeitpunkt „−13 ♥“ oder „−19 ♥“, Ergebnis −15 ♥. – Vorschlag: bei 0–2 ♥ Rest „knapp, Niederlage möglich“ statt „Niederlage“.
 - [ ] (QA, 2026-12-13) Brand-Schild (Vorposten W18, v0.311.0, 1180 × 820): „🔥 9 Gegner zugleich · 2.375 Schaden“ liegt etwa 9 s quer über dem HQ-Zeichen und zwei Türmen. – Vorschlag: Schild über den obersten Gebäuden der Gruppe oder neben dem HQ setzen.
 - [ ] (QA, 2026-12-13) Turm-Fenster „Details“ (Vorposten W18, v0.311.0): „Je Gold · 10,7 Schaden · Armbrust 4,4“ nennt die eigene Turmart nicht. Ich lese es zuerst als Wert dieses einen Turms (darüber steht „Welle 18 · 2.375 Schaden“ für den Turm). – Vorschlag: „Je Gold · Flammenwerfer 10,7 · Armbrust 4,4“.
 - [ ] (QA, 2026-12-13) Nach „Zeigen ›“ in der Vorschau (Vorposten W16, v0.311.0, Zoom weit): Die Schilder „44 s leer“, „95 s leer“ an den Türmen sind etwa 8 px hoch und liegen übereinander (Osten: zwei „95 s leer“ auf einem Turm). – Vorschlag: Schilder bei weitem Zoom zusammenfassen („5 Türme leer“) oder Kamera weniger weit zoomen.
