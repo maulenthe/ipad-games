@@ -1,6 +1,7 @@
 // Ten real minutes at 1× using touch input. No game actions are dispatched directly.
 // Set HT_PLAYWRIGHT to an existing Playwright module and HT_CHROMIUM to a browser if needed.
 import { startServer } from '../../../scripts/serve.mjs';
+import { decisionGaps } from './decision-gaps.js';
 const pw = await import(process.env.HT_PLAYWRIGHT || 'playwright');
 const browser = await pw.chromium.launch(process.env.HT_CHROMIUM ? { executablePath: process.env.HT_CHROMIUM } : {});
 const server = await startServer(0);
@@ -105,7 +106,14 @@ try {
     if (slot * interval % 60 === 0) console.log(JSON.stringify({ seconds: slot * interval, state: await observe(), errors }));
   }
   if (errors.length) throw new Error(errors.join('\n'));
-  console.log(JSON.stringify({ actions, limitations: 'Only the opening is automated; later meaningful decisions and iPad play remain unverified.' }));
+  const duration = slots * interval;
+  const longestGapSeconds = Math.max(...decisionGaps(actions, duration));
+  console.log(JSON.stringify({ actions, durationSeconds: duration, longestGapSeconds,
+    targetMet: duration === 600 && longestGapSeconds <= 45,
+    limitations: 'Only the opening is automated; later meaningful decisions and iPad play remain unverified.' }));
+  if (process.env.HT_REQUIRE_ACTIVE === '1' && (duration !== 600 || longestGapSeconds > 45)) {
+    throw new Error(`Active ten-minute target not met: ${duration} seconds, longest decision gap ${longestGapSeconds} seconds`);
+  }
 } finally {
   await browser.close();
   server.close();
