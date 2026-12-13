@@ -237,7 +237,9 @@ export const THEME = {
   // the camp burns in the same colour. Sizes for a picture of 50 px (`base`), flame and pole grow with the picture.
   enemyTorch: { color: '#a46cff', core: '#f4ecff', every: 3, max: 24, carry: ['raider', 'shieldbearer', 'ram', 'shaman', 'ogre', 'king'],
     base: 50, rx: 72, ry: 40, drop: 10, pool: 1, hand: 0.3, grip: 0.08, pole: 28, flame: 8, flicker: 0.14, stick: '#4a3524',
-    camp: { rx: 130, ry: 76, drop: 18, opacity: 0.95 } },
+    camp: { rx: 130, ry: 76, drop: 18, opacity: 0.95, day: 0.5 } },
+  // QA 13.12.: smoke over each camp by day; puffs and rise (px) go from the lightest to the heaviest attack.
+  campSmoke: { puffs: [3, 7], rise: [70, 190], speed: 0.16, r0: 7, grow: 22, wobble: 6, lean: 26, alpha: 0.72, color: ['#6a46a8', '#9580bd'] },
   // DOM panels (light paper look, also at night).
   ui: {
     panel: '#fbf7ef',

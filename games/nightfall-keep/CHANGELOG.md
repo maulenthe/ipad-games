@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.111.0 · 2026-12-13 · Rauch über den Lagern
+
+- **Die Gefahr zeigt sich schon am Tag:** Jedes Lager, aus dem heute Nacht ein Angriff kommt, schickt am Tag violetten Rauch in den Himmel, und sein Feuer glimmt schon violett. Je stärker der Angriff, desto höher und dichter der Rauch. So siehst du beim Bauen, auf welche Seite die nächste Palisade gehört.
+- **Hauptmacht:** Ist ein Angriff deutlich stärker als die anderen, steht auf seinem Schild „Hauptmacht“. Eine Vorhut zählt nur halb, denn sie plündert und flieht.
+
 ## v0.110.1 · 2026-12-13 · Jeder Hof und jede Kaserne raucht
 
 - **Kamin für Vorratslager und Speer-Kaserne:** Der Hof mit Vorratslager und die Kaserne mit Speerträgern haben jetzt einen kleinen Ziegelkamin auf dem Dach. Aus ihm steigt Rauch wie bei den anderen Höfen und Kasernen.
