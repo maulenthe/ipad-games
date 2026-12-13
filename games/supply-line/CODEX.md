@@ -14,6 +14,7 @@ SLC-030 Bergpass (#94, #97, #99: Steigung, Seilbahn, Steigungsband) und SLC-031 
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
+- 13.12. · D2 Backup: Nach Laden aus der Sicherung überschreibt ein fehlgeschlagenes Speichern das intakte Backup nicht mehr mit dem defekten Hauptstand; nach erfolgreichem Speichern läuft die normale Sicherungsfolge weiter. `tests/storage.test.js` prüft beide Fälle.
 - 13.12. · D2: Ein historisch mit v40 bis Welle 4 gespielter Ausgeschöpft-Stand startet beim Laden wegen des Kartenumbaus bewusst neu; Karte, Seed, Schwierigkeit, Regeln und Erschwernisse bleiben erhalten. Vorräte und Bauten beginnen neu. Für den Nachbau sind Gold und Leben erhöht.
 - 13.12. · D2 vorbereitet: Historischer v41-Code baut ein Netz auf Ausgeschöpft und leert ein Waldvorkommen von 100 auf 0. Beide Zwischenstände laden mit unverändertem Vorrat und laufen 200 Ticks identisch weiter; das letzte bereits begonnene Holzstück darf fertig werden. Startgold und Leben sind für den Nachbau erhöht.
 - 13.12. · D2 Folge: Ein mit v22 gebautes, durch fünf Depots verbundenes Vorposten-Netz lädt samt Kohlelieferung zur Schmelze; die Lieferung kommt nach dem Laden an und die Fortsetzung bleibt über 400 Ticks identisch. Für den Nachbau sind Gold und Leben erhöht; die Vier-Depot-Herausforderung ist nicht erfüllt.

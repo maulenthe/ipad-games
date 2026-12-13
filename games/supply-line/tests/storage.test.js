@@ -63,3 +63,31 @@ test('a failed backup write leaves the previous main save intact', () => {
   assert.equal(saver.save(next), false);
   assert.equal(saver.load().gold, first.gold);
 });
+
+test('a failed save after backup recovery keeps the recoverable backup', () => {
+  const device = memory();
+  const saver = createSaver('supply-line', createStorage(() => device));
+  const first = createState(3);
+  const second = createState(3);
+  second.gold += 20;
+  assert.equal(saver.save(first), true);
+  assert.equal(saver.save(second), true);
+  device.setItem('supply-line:save', '{broken');
+  const recovered = saver.load();
+  assert.equal(recovered.gold, first.gold);
+  const originalSet = device.setItem;
+  device.setItem = (key, value) => {
+    if (key === 'supply-line:save') throw new Error('quota');
+    originalSet(key, value);
+  };
+  recovered.gold += 10;
+  assert.equal(saver.save(recovered), false);
+  assert.equal(saver.load().gold, first.gold, 'the last good backup remains loadable');
+  device.setItem = originalSet;
+  assert.equal(saver.save(recovered), true);
+  assert.equal(saver.load().gold, recovered.gold);
+  recovered.gold += 10;
+  assert.equal(saver.save(recovered), true);
+  device.setItem('supply-line:save', '{broken again');
+  assert.equal(saver.load().gold, first.gold + 10, 'normal backup rotation resumes');
+});
