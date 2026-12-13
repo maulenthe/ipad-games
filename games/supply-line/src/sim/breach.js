@@ -15,6 +15,7 @@ import { waveStorms } from './waves.js';
 import { missingLink, linkAdvice, ammoBalance, fixAdvice } from './supply.js';
 import { checkPlacement } from './buildings.js';
 import { steerOf } from './steer.js';
+import { coldOil, frozenFor } from './coldoil.js';
 
 const B = CONFIG.breach;
 
@@ -434,7 +435,9 @@ export function broodCause(state, lost) {
   const [brood, n] = (CONFIG.enemies[boss].spawnOnDeath ?? []).reduce((a, x) => (x[1] > a[1] ? x : a), [null, 0]);
   // Probe „Feuer am Osttor“ (13.12., Polarnacht): with chain C open the flamer is the second answer – its cone
   // burns the whole brood at the gate (fire: true).
-  return { boss, n, brood, lives: by[boss], hard: hardTiers(state), fire: !!state.tech?.chainC };
+  // Stufe 2 (QA 13.12.): on frozen oil (sim/coldoil.js) the step names the lead time until a pump runs (cold: waves).
+  const cold = coldOil(state) && !state.buildings.some((x) => def(x.type).terrain === 'oil' && frozenFor(state, x) === 0) ? coldOil(state) : 0;
+  return { boss, n, brood, lives: by[boss], hard: hardTiers(state), fire: !!state.tech?.chainC, cold };
 }
 
 /** Names of the heavy-hit tiers (path 0, highest tier this match allows) of the towers in B.broodTowers. */
@@ -459,7 +462,9 @@ export function broodLine(b) {
  */
 export function broodAct(b) {
   const hard = t('Schwere Treffer holen ihn früher vom Weg: {tiers}.', { tiers: b.hard.map((name) => t('„{name}“', { name })).join(', ') });
-  return b.fire ? `${hard} ${t('Oder ein Flammenwerfer am Tor verbrennt die Brut.')}` : hard;
+  if (!b.fire) return hard;
+  if (b.cold) return `${hard} ${t('Ein Flammenwerfer am Tor verbrennt die Brut, aber das Öl taut erst {n} Wellen nach dem Bau der Pumpe.', { n: b.cold })}`;
+  return `${hard} ${t('Oder ein Flammenwerfer am Tor verbrennt die Brut.')}`;
 }
 
 /**

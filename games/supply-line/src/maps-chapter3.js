@@ -396,6 +396,7 @@ export const CHAPTER_3 = {
     cols: 40,
     rows: 26,
     thaw: 8, // the ice carries until this wave is over (sim/thaw.js)
+    coldOil: 2, // Probe „Feuer am Osttor“, Stufe 2 (QA 13.12.): a new pump runs after 2 whole waves (sim/coldoil.js)
     // West front: down from the north, east along row 2, down the west shore (column 17), west along row 23, a hook
     // through the west (column 3, row 15, column 13) and out along row 9 to the west gate. East front = the same turned
     // by 180° ((x, y) → (39 − x, 25 − y)): up the east shore (column 22), out along row 16 to the east gate.
@@ -505,9 +506,9 @@ export const CHAPTER_3 = {
           // Probe „Feuer am Osttor“ (13.12.): the first colossus comes in W20 – the card names the second answer.
           id: 'brood', opens: [], when: { after: 19 }, locked: 'Kommt nach Welle 19.',
           title: 'Feuer fängt die Brut', icon: 'flamer',
-          text: 'Fällt ein Dampfkoloss, laufen seine 12 Schwärme weiter. Fällt er nah am Tor, kommen sie durch. Am Osttor liegt Öl. Ein Flammenwerfer trifft mit einem Stoß alle Schwärme in seinem Kegel.',
+          text: 'Fällt ein Dampfkoloss, laufen seine 12 Schwärme weiter. Fällt er nah am Tor, kommen sie durch. Ein Flammenwerfer trifft mit einem Stoß alle Schwärme in seinem Kegel. Das Öl am Osttor ist gefroren: Eine Pumpe läuft erst 2 Wellen nach dem Bau.',
           tipHead: 'So geht’s:',
-          tip: 'Zwei Wege für Welle 25: Meisterstufe auf der harten Linie (der Koloss fällt früher) oder Kette C am Osttor (Pumpe, Raffinerie, Flammenwerfer an der Kurve).',
+          tip: 'Zwei Wege für Welle 25: Kette C am Osttor bis Welle 22 (Pumpe, Raffinerie, Flammenwerfer an der Kurve) – billig, aber nur mit Plan. Oder die Meisterstufe auf der harten Linie – teurer, geht auch spät.',
         },
       ],
     },
@@ -660,8 +661,8 @@ export const CHAPTER_3_EN = {
         tipHead: 'How to:', tip: 'In wave 25 two armoured steam colossi come. Choose the line that hits hard (Sharpshooter, Heavy calibre), not the line that hits many.',
       }, {
         locked: 'Comes after wave 19.', title: 'Fire catches the brood',
-        text: 'When a steam colossus falls, its 12 swarms run on. If it falls near the gate, they get through. Oil lies at the east gate. A flamer hits every swarm in its cone with one blast.',
-        tipHead: 'How to:', tip: 'Two ways for wave 25: master level on the hard line (the colossus falls sooner) or chain C at the east gate (pump, refinery, flamer at the bend).',
+        text: 'When a steam colossus falls, its 12 swarms run on. If it falls near the gate, they get through. A flamer hits every swarm in its cone with one blast. The oil at the east gate is frozen: a pump runs only 2 waves after you build it.',
+        tipHead: 'How to:', tip: 'Two ways for wave 25: chain C at the east gate by wave 22 (pump, refinery, flamer at the bend) – cheap, but only with a plan. Or the master level on the hard line – dearer, works late too.',
       }],
     },
   },

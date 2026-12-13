@@ -7,6 +7,7 @@ import { kindOf } from './buildings.js';
 import { recordMade } from './stats.js';
 import { talentMul } from './talents.js';
 import { takeReserve } from './reserves.js';
+import { frozenFor } from './coldoil.js';
 import { getMap } from './map.js';
 import { advanceOnSlopes, slopeRouteCosts } from './slope.js';
 import { waysOn, noteWays } from './ways.js';
@@ -89,6 +90,7 @@ export function stepProduction(state, dt) {
     const r = d.recipe;
     if (!r) continue;
     if (!net.online(b)) { b.status = 'offline'; continue; }
+    if (b.thawAt != null && frozenFor(state, b) > 0) { b.status = 'frozen'; continue; } // Probe „Feuer am Osttor“
     if (!b.working) {
       // Probe „Werk mit Weiche“, Sparwerk: every `free`-th cycle takes no input (b.spare counts the paid cycles).
       const every = factoryTier(b)?.free;

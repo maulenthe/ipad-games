@@ -818,6 +818,8 @@ test('NK-126: every keep stage pays gold each morning and arms the keep (Holztur
     assert.equal(castleRange(state), castle.range + castle.stageRange[stage]);
     assert.ok(castle.stageIncome[stage] > castle.stageIncome[stage - 1], 'each stage is worth more than the one before');
   }
+  // NK-127 (QA 13.12.): the first stage is a choice, not a must-buy – its gold alone pays back in no less than 7 nights.
+  assert.ok(CONFIG.buildings.mason.cost / castle.stageIncome[1] >= 7, 'Steinmetz pays back in ≥ 7 nights');
   assert.equal(keepForecast(state), null);
   assert.equal(keepStep(state).kind, 'done');
   // A ruined mason takes the stage away until it is rebuilt.

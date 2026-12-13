@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.106.0',
+  version: '0.106.1',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -610,7 +610,8 @@ export const CONFIG = {
     // NK-091: each keep stage (Holzturm → Festung) widens the village ground: build radius + this, room for a second wall ring.
     buildGrowth: [0, 40, 85, 140],
     // NK-126: each keep stage pays every morning and arms the keep: gold, arrow damage, arrow range (Holzturm → Festung).
-    stageIncome: [0, 6, 14, 24], stageDamage: [0, 3, 7, 12], stageRange: [0, 15, 30, 50],
+    // NK-127: stage 1 pays back in about 8 nights, so the mason competes with a tower instead of being a must-buy.
+    stageIncome: [0, 4, 12, 22], stageDamage: [0, 3, 7, 12], stageRange: [0, 15, 30, 50],
     goalNight: 3, // from this night the HUD names the next keep stage as the build goal (first nights teach walls)
     // The keep has a small archer post of its own.
     range: 160, damage: 8, interval: 1.0, projectileSpeed: 520,

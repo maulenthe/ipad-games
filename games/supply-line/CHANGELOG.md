@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.326.0 – 2026-12-13 · Feuer am Osttor braucht einen Plan (Probe, Stufe 2)
+- **Das Öl in der Polarnacht ist gefroren:** Eine neue Ölpumpe läuft erst 2 Wellen nach dem Bau. Wer das Finale mit Feuer halten will, baut Kette C am Osttor bis Welle 22. Wer erst vor Welle 25 reagiert, braucht die Meisterstufe – sie ist teurer, geht aber auch spät. So ist das Feuer kein Notknopf mehr, sondern eine Wahl: billig mit Plan oder teuer ohne Plan.
+- Die Pumpe zeigt es: Ein Schneeflocken-Zeichen am Gebäude, im Fenster „Gefroren · läuft nach Welle 24“. Der Bau-Hinweis der Pumpe und die Lernkarte „Feuer fängt die Brut“ nennen die 2 Wellen. Ist es zu spät, sagt die Vorschau: „das Öl taut erst 2 Wellen nach dem Bau der Pumpe“.
+- **Der Moment des Feuers:** Über dem Flammenwerfer zählt „🔥 7 Brut verbrannt“ mit jedem Schwarm hoch, den das Feuer fängt. Im Endfenster steht ganz oben „🔥 12 Brut verbrannt · bis zu 12 ♥ gerettet“ – nicht mehr „Flamme 2 %“ ganz unten.
+- Gemessen: Feuer nach Welle 22 gebaut hält 7 ♥ (12 Brut verbrannt), nach Welle 23 gebaut verliert Welle 25 wie ohne Feuer. Meisterstufe und alle anderen Karten bleiben gleich.
+
 ## v0.325.1 – 2026-12-13 · Aufräumen im Code (keine sichtbare Änderung)
 - Der Bildaufbau einer Szene ist jetzt eine kurze Liste seiner Schichten: Boden, Netz, Gebäude, Bau-Hilfen, Gefecht und Warnungen stehen je für sich. Die Namen der Stege und das Sturm-Zeichen am Tor („36 ▶“) stehen in einer eigenen Datei. Im Spiel ändert sich nichts.
 

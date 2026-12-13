@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.106.1 · 2026-12-13 · Steinmetz oder Turm?
+
+- **Der Steinmetz ist kein Pflichtkauf mehr:** Der Steinturm bringt jetzt +4 Gold am Morgen (vorher +6). Sein Gold zahlt den Steinmetz erst nach etwa acht Nächten zurück. In der ersten Nacht wählst du also wirklich: Steinmetz für mehr LP und Gold auf lange Sicht oder ein Turm für die Nacht. Steinburg (+12) und Festung (+22) lohnen sich wie bisher.
+- **Die Baukarte nennt das Gold:** Der Steinmetz zeigt im Bau-Menü „+4 Gold am Morgen“, und das Gebäude-Fenster nennt das Gold der Burg je Stufe.
+
 ## v0.106.0 · 2026-12-13 · Vom Dorf zur Festung
 
 - **Der Bergfried lohnt sich jetzt:** Jede Burgstufe bringt jeden Morgen mehr Gold (Steinturm +6, Steinburg +14, Festung +24), stärkere Burgpfeile und mehr Reichweite. Bisher brachte der Ausbau nur LP und Platz. Viele Partien endeten darum mit einem Holzturm in der Mitte.

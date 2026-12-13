@@ -5,7 +5,7 @@ import { getNetwork, def, centerOf } from './network.js';
 import { capOf, ammoUse } from './tech.js';
 import { towerStats, towerRange, armsMul, statsFor } from './towers.js';
 import { rateFactor, ammoFactor } from './service.js';
-import { recordKill, recordEarn, recordLeak, recordArmor, recordDealt, recordFire } from './stats.js';
+import { recordKill, recordEarn, recordLeak, recordArmor, recordDealt, recordFire, recordBroodBurn } from './stats.js';
 import { bossFp } from './milestones.js';
 import { talentMul } from './talents.js';
 import { modMul } from './modifiers.js';
@@ -246,6 +246,8 @@ export function damageEnemy(state, e, amount, src = null, pierce = 0, shieldMul 
     recordKill(state, src);
     if (e.etched) state.stats.etch.kills += 1; // probe „Säure frisst Panzer“: an opened armour fell
     if (src) { const sc = centerOf(src); checkRankUp(state, src, pushFx, sc.x, sc.y); } // SL-053
+    // Probe „Feuer am Osttor“: a brood swarm the fire caught (set alight, whoever dealt the last hit) counts for its flamer
+    if (e.brood && e.burnSrc != null) { const fl = state.buildings.find((b) => b.id === e.burnSrc); if (fl) broodBurnFx(state, fl, e); }
     const A = CONFIG.anim;
     pushFx(state, { kind: 'death', type: e.type, x: e.x, y: e.y, seed: e.id, ttl: A.deathTime, max: A.deathTime });
     pushFx(state, { kind: 'gold', x: e.x, y: e.y, text: `+${d.gold}`, ttl: 0.9, max: 0.9 });
@@ -587,6 +589,16 @@ function trackRefill(state, b, dt) {
     pushFx(state, { kind: 'refill', x: c.x, y: c.y, ttl: s, max: s });
   }
   b.dry = 0;
+}
+
+/** Probe „Feuer am Osttor“: one counter over the flamer – „🔥 7 Brut verbrannt“ grows with every burnt swarm. */
+function broodBurnFx(state, src, e) {
+  recordBroodBurn(state, src, e);
+  const F = CONFIG.anim.broodBurn;
+  const fx = state.fx.find((f) => f.kind === 'broodBurn' && f.id === src.id);
+  if (fx) { fx.n = src.broodBurn; fx.ttl = F.ttl; return; }
+  const c = centerOf(src);
+  pushFx(state, { kind: 'broodBurn', id: src.id, n: src.broodBurn, x: c.x, y: c.y, ttl: F.ttl, max: F.ttl });
 }
 
 export function pushFx(state, fx) {

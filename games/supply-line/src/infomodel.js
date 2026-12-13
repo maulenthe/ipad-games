@@ -14,6 +14,13 @@ export function acidVulnNote(mapId) {
   return CONFIG.maps[mapId]?.acidVuln
     ? t('Geätzte Gegner nehmen +{n} % Schaden von allen Türmen – stelle die Säure vor deine Linie.', { n: Math.round(CONFIG.combat.acidVuln * 100) }) : '';
 }
+
+/** The map rule a build tool names first: „Säure zersetzt“ for the sprayer, frozen oil for the pump (sim/coldoil.js). */
+export function toolNote(mapId, tool) {
+  if (tool === 'acidSprayer') return acidVulnNote(mapId);
+  const n = CONFIG.maps[mapId]?.coldOil;
+  return tool === 'pump' && n ? t('Das Öl ist gefroren: Die Pumpe läuft erst {n} Wellen nach dem Bau.', { n }) : '';
+}
 import { def, netRadius, radiusAdd, depotStats, getNetwork } from './sim/network.js';
 import { wayGain, storeFillText } from './netplan.js';
 import { storeTrialStart, storeTrialStep, storeTrialResult } from './sim/storetrial.js';
@@ -377,6 +384,8 @@ export function createInfoModel(host) {
         const r = reserveInfo(state, b, recipeTime);
         if (r) status = [reserveText(r), 'warn'];
       }
+      // Probe „Feuer am Osttor“: the oil under this pump is frozen until wave b.thawAt is over (sim/coldoil.js)
+      if (b.status === 'frozen') status = [t('Gefroren · läuft nach Welle {n}', { n: b.thawAt }), 'calm'];
       // QA 2026-12-01: ammo on the way in the build phase is no alarm („Munition kommt“, neutral).
       if (kind === 'tower' && ammoComing(state, b)) status = STATUS_TEXT.tower.coming;
       if (feed?.kind === 'radio') status = [t('Funkloch'), 'warn']; // QA 2026-12-04: the ammo does not come, a jammer holds it
