@@ -55,3 +55,15 @@ test('ART Z2/Z3: a chip in a packed base goes up to chipSteps out and still lies
   assert.ok(p.chip);
   assert.ok(boxes.every((b) => (b.left <= 600 && b.right >= 600 && b.top <= 392 && b.bottom >= 392) || !hit(p.rect, b)), JSON.stringify(p.rect));
 });
+
+test('ART Z (Art 13.12.): the ghost sign at the finger stands above the ghost, comes first and is never a chip', () => {
+  const ghost = { ...sign(600, 500, 'good', 'ghost'), text: '✓ Trifft Nord + Süd', mark: '✓', hold: true, up: true };
+  const many = [sign(300, 300, 'loss', 'a'), sign(500, 200, 'loss', 'b'), sign(800, 300, 'loss', 'c'), ghost];
+  for (const zoom of [1, CONFIG.mapSigns.chipZoom - 0.1]) {
+    const out = placeSigns(many, opts({ zoom, home: { x: 600, y: 200 } }));
+    const p = out.find((q) => q.sign.key === 'ghost');
+    assert.equal(out[0], p, 'placed first');
+    assert.ok(!p.chip, `text at zoom ${zoom}`);
+    assert.ok(p.rect.bottom <= 500 - 24, 'above the ghost although the HQ is above it');
+  }
+});

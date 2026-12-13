@@ -17,9 +17,9 @@ test('Code-Atlas: render.js stays at 1500 lines or less – upgrade moments, bui
   assert.ok(lines('render.js') <= 1500, `render.js ${lines('render.js')} lines`);
   const render = readFileSync(new URL('../src/render.js', import.meta.url), 'utf8');
   assert.match(render, /createUpgradeFx\(ctx, \{ zoom: \(\) => zoomNow, lamp: \(\) => socketLamp \}\)/);
-  assert.match(render, /createGhostView\(ctx, \{ zoom: \(\) => zoomNow, badge, labels: labelQ \}\)/);
+  assert.match(render, /createGhostView\(ctx, \{ zoom: \(\) => zoomNow, badge, signs: signQ \}\)/);
   assert.match(render, /import \{ drawDryMarks \} from '\.\/drymarks\.js';/);
-  assert.match(render, /createEnemyPass\(ctx, \{ zoom: \(\) => zoomNow, cull, pill, smoke: \(\) => smokeCol \}\)/);
+  assert.match(render, /createEnemyPass\(ctx, \{ zoom: \(\) => zoomNow, cull, signs: signQ, smoke: \(\) => smokeCol \}\)/);
   assert.doesNotMatch(render, /function drawGhost|function drawDryMarks|function drawEnemyPass|function drawStatus/);
 });
 

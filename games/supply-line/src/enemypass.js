@@ -1,6 +1,6 @@
 // Code-Atlas (Scheibe 30, 13.12.): the enemies on the map – two passes (armoured on top), status signs (stunned,
 // burning, etched), the acid ring and tag, the first-etched sign. From render.js; createEnemyPass(ctx, host) keeps
-// the per-frame sets. host: { zoom() → camera zoom, cull (visible world rect), pill(text, x, y, T, edge),
+// the per-frame sets. host: { zoom() → camera zoom, cull (visible world rect), signs (render.js's plate sign queue, ART Z),
 // smoke() → biome smoke colour }. Returns { drawEnemies(state, T, time), airIds } (airIds: living air enemies this
 // frame, their shots aim at the lifted body – drawFx).
 import { CONFIG } from './config.js';
@@ -17,7 +17,7 @@ const TAU = Math.PI * 2;
 const slotX = (n, k, r) => (n === 2 ? (k === 0 ? -0.5 : 0.5) * r : 0);
 const trailPt = { x: 0, y: 0 }; // Probe „Sperrfeuer“: reused point of a tumble trail (no allocation per frame)
 
-export function createEnemyPass(ctx, { zoom, cull, pill, smoke }) {
+export function createEnemyPass(ctx, { zoom, cull, signs, smoke }) {
   const shipSeen = new Map(); // ART B3.5: air ship id -> { x, dir } (heading of the bow)
   const hitIds = new Map(); // enemy id -> flash strength (reused every frame)
   const airIds = new Set(); // POLISH 5: ids of living air enemies this frame (their shots aim at the lifted body)
@@ -81,8 +81,9 @@ export function createEnemyPass(ctx, { zoom, cull, pill, smoke }) {
       vulnSeen.id = e.id; vulnSeen.until = time + V.sign;
     } else if (time < vulnSeen.until) e = state.enemies.find((f) => f.id === vulnSeen.id && f.hp > 0);
     if (!e) return;
-    const r = CONFIG.enemies[e.type].radius * T;
-    pill(t('Geätzt: +{n} % Schaden', { n: Math.round(CONFIG.combat.acidVuln * 100) }), e.x * T, (e.y - airLift(e.type)) * T - r - 10 - V.lift * T, T, THEME.fx.acid);
+    // ART Z (Art 13.12.): a plate sign above the enemy with a line to it, 13 px at every zoom
+    signs.push({ text: `🧪 ${t('Geätzt: +{n} % Schaden', { n: Math.round(CONFIG.combat.acidVuln * 100) })}`, mark: '🧪', kind: 'good',
+      x: e.x * T, y: (e.y - airLift(e.type)) * T, r: CONFIG.enemies[e.type].radius * T + V.lift * T, up: true, key: 'etched' });
   }
 
   /** One pass of drawEnemies: armoured = only enemies with armour (drawn on top), else only the others. */

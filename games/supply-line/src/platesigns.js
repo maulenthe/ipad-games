@@ -11,7 +11,8 @@ const hit = (r, a) => !(r.right <= a.left || r.left >= a.right || r.bottom <= a.
 const inView = (r, v) => r.left >= v.left && r.right <= v.right && r.top >= v.top && r.bottom <= v.bottom;
 
 /**
- * Places the signs. `signs`: [{ text, mark, kind, x, y (screen centre of the thing), r (screen half size), key }].
+ * Places the signs. `signs`: [{ text, mark, kind, x, y (screen centre of the thing), r (screen half size), key, hold?, up? }].
+ * hold: placed first and never a chip (the ghost at the finger); up: tries above the thing first instead of away from the HQ.
  * `o`: { boxes (screen rects of buildings and gates), avoid (cards, HUD, labels already placed), view, home (screen
  * point of the HQ), tile (screen px of one tile), zoom, measure(text) → px, open (key of a tapped chip or null) }.
  * Returns [{ sign, chip, rect, line: { x1, y1, x2, y2 } | null }] for the things on screen – every rect is also pushed to
@@ -19,12 +20,13 @@ const inView = (r, v) => r.left >= v.left && r.right <= v.right && r.top >= v.to
  */
 export function placeSigns(signs, o) {
   const C = CONFIG.mapSigns;
-  const list = signs.map((s, i) => ({ s, i })).sort((a, b) => (RANK[a.s.kind] ?? 3) - (RANK[b.s.kind] ?? 3) || a.i - b.i);
+  const rank = (s) => (s.hold ? -1 : RANK[s.kind] ?? 3); // hold: the sign of what the finger places – first, never a chip
+  const list = signs.map((s, i) => ({ s, i })).sort((a, b) => rank(a.s) - rank(b.s) || a.i - b.i);
   const out = [];
   let texts = 0;
   for (const { s } of list) {
     if (s.x < o.view.left || s.x > o.view.right || s.y < o.view.top || s.y > o.view.bottom) continue; // thing off screen
-    const chip = s.key !== o.open && (o.zoom < C.chipZoom || texts >= C.budget);
+    const chip = !s.hold && s.key !== o.open && (o.zoom < C.chipZoom || texts >= C.budget);
     if (!chip) texts++;
     const h = chip ? C.chip : C.font + 2 * C.padY + 2;
     const w = chip ? C.chip : o.measure(s.text) + 2 * C.padX;
@@ -45,7 +47,7 @@ function spot(s, w, h, o, steps) {
   let ux = s.x - o.home.x;
   let uy = s.y - o.home.y;
   const len = Math.hypot(ux, uy);
-  if (len < 1) { ux = 0; uy = -1; } else { ux /= len; uy /= len; }
+  if (len < 1 || s.up) { ux = 0; uy = -1; } else { ux /= len; uy /= len; } // up: above the thing (a finger is below)
   const own = (b) => s.x >= b.left && s.x <= b.right && s.y >= b.top && s.y <= b.bottom;
   const clear = (r) => inView(r, o.view) && !o.avoid.some((a) => a && hit(r, a));
   const cover = (r) => {

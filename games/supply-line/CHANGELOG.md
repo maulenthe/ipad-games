@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.322.0 – 2026-12-13 · Jedes Schild auf der Karte spricht dieselbe Sprache
+- **Der Bau-Geist sagt es lesbar:** Ziehst du einen Turm oder ein Gebäude über die Karte, steht sein Text („✓ Trifft Nord + Süd“, „⚠ Feld leer – 0 Holz“) jetzt im gleichen Schild wie alle anderen: dunkle Pille, grüner Rand für gut, oranger Rand für Vorsicht. Das Schild steht über dem Geist, nicht unter deinem Finger, und ist bei jedem Zoom gleich groß. Weit herausgezoomt wird es nie zu einem Punkt.
+- **„Geätzt: +40 % Schaden“ steht neben dem Gegner, nicht auf ihm:** Das Schild am ersten geätzten Gegner (Salzküste) hat jetzt die gleiche Form, eine Linie zum Gegner und weicht Türmen und Karten aus.
+
 ## v0.321.1 – 2026-12-13 · Der Hang fällt sichtbar ab
 - **Bergstriche als Keile:** Am Bergpass stehen unter der Kante jetzt breite Keile, die nach unten spitz werden – wie auf einer alten Landkarte. Du siehst ohne Text: Hier fällt der Hang ab, Träger sind dort langsamer.
 - Die Linie an der Oberkante und die kleinen Lawinenzäune sind weg. Zusammen sahen sie aus wie ein Lineal mit Klammern.

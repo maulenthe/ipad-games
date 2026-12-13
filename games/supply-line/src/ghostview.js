@@ -6,8 +6,8 @@ import { drawBuildingShape } from './buildingview.js';
 
 const TAU = Math.PI * 2;
 
-/** look = { zoom() → camera zoom of this frame, badge(x, y, color, glyph), labels – render.js's label queue }. */
-export function createGhostView(ctx, { zoom, badge, labels }) {
+/** look = { zoom() → camera zoom of this frame, badge(x, y, color, glyph), signs – render.js's plate sign queue (ART Z) }. */
+export function createGhostView(ctx, { zoom, badge, signs }) {
   /** Placement preview at the finger (SL-018): building silhouette, range, minimum range, network radius. */
   function drawGhost(g, T, time) {
     if (!g || g.off) return;
@@ -82,7 +82,11 @@ export function createGhostView(ctx, { zoom, badge, labels }) {
       ctx.moveTo(x + s * 0.75, y + s * 0.25); ctx.lineTo(x + s * 0.25, y + s * 0.75);
       ctx.stroke();
     }
-    if (g.label) labels.push({ gap: false, prio: 0, text: g.label, x: cx, y: y - T * 0.35, edge: !g.breaks && ((g.gain && g.gain.count) || g.air > 0 || g.fronts?.length) ? THEME.ok : THEME.warn, size: 0 });
+    // ART Z (Art 13.12.): the ghost's text is a plate sign – above the ghost (the finger is below), never a chip.
+    if (g.label) {
+      const good = !g.breaks && ((g.gain && g.gain.count) || g.air > 0 || g.fronts?.length);
+      signs.push({ text: `${good ? '✓' : '⚠'} ${g.label}`, mark: good ? '✓' : '⚠', kind: good ? 'good' : 'lack', x: cx, y: cy, r: s / 2, hold: true, up: true, key: 'ghost' });
+    }
   }
 
   return drawGhost;

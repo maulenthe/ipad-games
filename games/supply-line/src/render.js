@@ -936,10 +936,10 @@ export function createRenderer(canvas) {
   }
 
   /** ART B3.5: which way an air ship flies (bow ahead), from its last drawn position; keeps the last heading. */
-  const { drawEnemies, airIds } = createEnemyPass(ctx, { zoom: () => zoomNow, cull, pill, smoke: () => smokeCol });
+  const { drawEnemies, airIds } = createEnemyPass(ctx, { zoom: () => zoomNow, cull, signs: signQ, smoke: () => smokeCol });
 
   const { branchUp, upgradeAnim, masterGlow, upgradeBurst } = createUpgradeFx(ctx, { zoom: () => zoomNow, lamp: () => socketLamp });
-  const drawGhost = createGhostView(ctx, { zoom: () => zoomNow, badge, labels: labelQ });
+  const drawGhost = createGhostView(ctx, { zoom: () => zoomNow, badge, signs: signQ });
 
   /** view: { valid: Uint8Array|null, showNet: bool, selectedId, ghost (placement preview|null), suggest (SL-023), supply (SL-023), wayGain (main.js wayView), time (sim), now (real seconds) } */
   function draw(state, cam, view) {
