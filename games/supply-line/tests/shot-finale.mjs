@@ -1,15 +1,23 @@
 // SL-Lead 12.12. (Ausblick aufs Finale, Probe Nordlager): bot state after wave <wave> (EAST_N, Meisterstufe researched,
 // nothing on tier 3), preview open, screenshot when the finale chip is there.
-// node games/supply-line/tests/shot-finale.mjs <out.png> [wave] [lang] [difficulty]
+// node games/supply-line/tests/shot-finale.mjs <out.png> [wave] [lang] [difficulty] [nordlager|salzkueste|ausgeschoepft]
 import { startServer } from '../../../scripts/serve.mjs';
 import { serialize } from '../src/sim/save-format.js';
 import { playBot } from './helpers.js';
 import { EAST_N } from './bots-nord.js';
+import { ACID_S } from './bots-salz.js';
+import { MAIN_A } from './bots-ausg.js';
 
-const [out, wave = '22', lang = 'de', difficulty = 'normal'] = process.argv.slice(2);
+const [out, wave = '22', lang = 'de', difficulty = 'normal', mapId = 'nordlager'] = process.argv.slice(2);
+const BOTS = {
+  nordlager: [EAST_N, { retire: true, tierCap: 2 }],
+  salzkueste: [ACID_S, { grow: true }],
+  ausgeschoepft: [MAIN_A, { spend: 'surplus', retire: true }],
+};
+const [bot, extra] = BOTS[mapId];
 let snap = null;
-playBot(EAST_N, { mapId: 'nordlager', rules: 'campaign', spend: true, retire: true, tierCap: 2, seed: 1, difficulty, untilWave: Number(wave),
-  onWave: (s) => { if (s.wave === Number(wave)) snap = JSON.parse(JSON.stringify(s)); } });
+playBot(bot, { mapId, rules: 'campaign', spend: true, seed: 1, difficulty, untilWave: Number(wave), ...extra,
+  onWave: (s) => { if (s.wave === Number(wave) && s.phase === 'build') snap = JSON.parse(JSON.stringify(s)); } });
 const save = serialize(snap);
 let pw;
 for (const name of ['playwright', '/opt/npm-tools/node_modules/playwright/index.mjs']) {

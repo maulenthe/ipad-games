@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.330.0 – 2026-12-13 · Ausblick aufs Finale auch auf Salzküste und Ausgeschöpft
+- **Kein Finale kippt mehr ohne Warnung:** Auf der Salzküste und auf Ausgeschöpft zeigt die Wellen-Vorschau jetzt ab 5 Wellen vor dem Ende die Zeile „Finale (Welle n)“ – wie im Nordlager. Sie rechnet alle Wellen bis zum Schluss durch: Was passiert, wenn du nichts mehr baust? Liegt es an der Munition? Rettet dein Gold das Finale?
+- **Salzküste:** Nach Welle 19 sagt die Zeile zum Beispiel „Niederlage schon in Welle 23 · Armbrust leer – Bolzenwerkstatt bekommt zu wenig Holz · mit voller Munition: hält ohne Verlust“. Die Käfer-Kolonnen am Ende kommen nicht mehr aus heiterem Himmel.
+- **Ausgeschöpft:** Die Zeile nennt das Feld, das leer wird („Feld mit Holz leer ab Welle 19, mehr Werke dort helfen nicht“). So weißt du rechtzeitig: umziehen, nicht nachbauen.
+
 ## v0.329.1 – 2026-12-13 · Alte Spielstände mit leeren Rohstofffeldern laden sicher (Codex #120)
 - Alte Spielstände auf Ausgeschöpft werden zusätzlich geprüft: Ein halb oder ganz leeres Waldvorkommen behält nach dem Laden genau seinen Vorrat, und ein leeres Feld liefert kein Holz mehr. Im Spiel ändert sich nichts.
 

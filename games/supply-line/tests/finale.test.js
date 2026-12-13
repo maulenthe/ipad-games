@@ -9,6 +9,8 @@ import { waveCount } from '../src/sim/waves.js';
 import { finaleView } from '../src/wavebar.js';
 import { playBot } from './helpers.js';
 import { EAST_N } from './bots-nord.js';
+import { ACID_S } from './bots-salz.js';
+import { MAIN_A } from './bots-ausg.js';
 
 // The research line of the Nordlager lesson: Meisterstufe researched, never bought (tierCap 2), state after wave 22.
 function nordAt(wave) {
@@ -96,4 +98,33 @@ test('Finale view (QA-SOFORT 12.12.): lost without a dry field keeps „Niederla
   assert.equal(w.level, 'fair');
   assert.match(w.text, /knapp$/);
   assert.match(w.tempo, /^Ohne Bau: abwarten hält · −4 ♥ · Wellen früh rufen Niederlage$/);
+});
+
+// Balance 13.12. („Karten mit Klippe zuerst“): no finale tips without a warning. The main bots keep building and win;
+// the outlook answers „what if I stop now?“ – on both maps the towers run dry, full ammo holds.
+function snapsOf(bot, opts, waves) {
+  const out = {};
+  playBot(bot, { rules: 'campaign', spend: true, seed: 1, untilWave: Math.max(...waves), ...opts,
+    onWave: (s) => { if (waves.includes(s.wave) && s.phase === 'build') out[s.wave] = JSON.parse(JSON.stringify(s)); } });
+  return out;
+}
+
+test('Finale Salzküste: after W19 building nothing more loses to the late beetles, after W21 it holds', () => {
+  const s = snapsOf(ACID_S, { mapId: 'salzkueste', grow: true }, [19, 21]);
+  const early = finaleRun(s[19]);
+  assert.equal(early.wave, 24);
+  assert.equal(early.base.won, false, 'W19: the finale is lost without more builds');
+  assert.equal(early.full.won, true, 'full ammo holds: supply is the cause');
+  assert.match(finaleView(early, false).cause, /^Armbrust leer/);
+  const late = finaleRun(s[21]);
+  assert.equal(late.base.won, true, 'W21: the network carries the finale');
+});
+
+test('Finale Ausgeschöpft: after W17 the forest runs dry and the finale falls; full ammo holds', () => {
+  const s = snapsOf(MAIN_A, { mapId: 'ausgeschoepft', spend: 'surplus', retire: true }, [17]);
+  const r = finaleRun(s[17]);
+  assert.equal(r.wave, 22);
+  assert.equal(r.base.won, false);
+  assert.equal(r.full.won, true);
+  assert.match(finaleView(r, false).cause, /Feld mit Holz leer ab Welle \d+, mehr Werke dort helfen nicht/);
 });
