@@ -20,6 +20,7 @@ Reihenfolge: Spaß der ersten 15 Minuten → Mittelspiel → Inhalte → Politur
 ### HT-101 Gegenprobe am iPad und Feinschliff der ersten 10 Minuten (M)
 **Nutzen:** Die ersten 10 Minuten fühlen sich auf dem echten Gerät so an, wie die Bots es messen.
 - **Bot-Befund 13.12., v0.61.1:** `node games/hub-tycoon/tests/ten-minute-measure.mjs` (Seeds 1/7/23, je gleich): Aktiver Bot setzt das zweite Flugzeug nach 78 s ein; Ziel sind 90–180 s. Nach 10 Min. aktiv 25.638 Reisende, 13 Flugzeuge, 82.349 €; passiv 7.290 Reisende, 1 Flugzeug, 621.900 €. Geldkurven stehen im Skript-Ausgang. Das ist kein menschlicher Spieltest und belegt keine Entscheidungslücken.
+- **Entscheidungsabstand:** Im selben aktiven Botlauf beträgt die längste Pause zwischen protokollierten Entscheidungen 78 s (Ziel höchstens 45 s). Das beschreibt das Botverhalten, nicht die Verfügbarkeit anderer sinnvoller Aktionen.
 - **Touch-Probe 13.12., v0.61.1, 1180 × 820:** Zehn Minuten bei 1×, Berlin–Paris per Touch gezogen, zweites Flugzeug nach zwei Minuten geleast, danach keine weiteren Aktionen. Ende: 5.900 Reisende, 676.906 € Kasse, keine Seitenfehler. Diese wenig aktive Einzelpartie belegt weder den 45-Sekunden-Rhythmus noch die iPad-Gegenprobe durch Mauritz; beides bleibt offen.
 - Mauritz spielt 10 Minuten „Neues Spiel“. Jeder Punkt aus seinem Feedback steht als Auftrag in `FEEDBACK.md`.
 - Ein Playwright-Lauf spielt 10 Minuten bei 1× mit Tippen und Ziehen (nicht mit `dispatch`) und endet ohne Fehler.
