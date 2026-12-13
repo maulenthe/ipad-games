@@ -30,7 +30,7 @@ test('a wave start folds the report; a new match clears it', () => {
   const start = main.indexOf('function onPhaseChange() {'); // Code-Atlas: out of updateUI
   assert.ok(start > 0);
   assert.ok(main.slice(start, start + 400).includes('ui.foldReport()'));
-  assert.ok((main.match(/ui\.clearReport\(\)/g) ?? []).length >= 3);
+  assert.ok(((main + read('src/endflow.js')).match(/ui\.clearReport\(\)/g) ?? []).length >= 3); // Code-Atlas Scheibe 35: the end screen in endflow.js
   const ui = read('src/ui.js');
   assert.match(ui, /foldReport,/);
   assert.match(ui, /banner\.classList\.contains\('show'\)/, 'tips wait while the banner shows');

@@ -147,7 +147,7 @@ test('the one button of a newcomer names the level: „Kohlental · Leicht · mi
 });
 
 test('main.js: menu, campaign and the „Weiter“ button use the menu level', () => {
-  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/menumodel.js', import.meta.url), 'utf8') /* Code-Umbau Scheibe 5 */;
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/menumodel.js', import.meta.url), 'utf8') /* Code-Umbau Scheibe 5 */ + readFileSync(new URL('../src/endflow.js', import.meta.url), 'utf8') /* Code-Atlas Scheibe 35 */;
   assert.match(main, /meta\.diffChosen \?\?= Object\.keys\(meta\.stars\)\.length > 0/, 'players with a victory notice no change');
   assert.match(main, /currentDifficulty: \(\) => menuDifficulty\(meta\)/);
   assert.match(main, /meta\.diffChosen = true/);

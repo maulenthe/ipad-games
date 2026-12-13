@@ -32,7 +32,7 @@ test('the victory end screen has a main button „Weiter: <Karte> ›“ with pr
   assert.match(ui, /pic, el\('b', \{\}, t\('Weiter: \{name\} ›', \{ name: n\.name \}\)\)\);/); // Clean-Pass 2026-12-03
   assert.match(ui, /drawMapPlan\(pic, n\.id/); // QA 2026-12-01: the same plan as in the campaign
   assert.match(ui, /next: \(\) => nextButton\(opts\.next, host\)/); // Fehler 03.12.: buttons from endButtonIds
-  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/endflow.js', import.meta.url), 'utf8'); // Code-Atlas Scheibe 35
   assert.match(main, /next: nextView\(\)/);
   // A won save opens behind the main menu: endless mode closes the menu (no toast over the menu).
   assert.match(main, /if \(!r\.ok\) return;\n\s+closeTitle\(\);/);
@@ -44,7 +44,7 @@ test('Sieg-Fahrt (CEO-Ja 07.12.): „Weiter“ always opens the Feldzug with the
   assert.match(ui, /\n\s+host\.openCampaign\(.*\{ pick: n\.id, diff: n\.difficulty, ride: true, from: n\.from \}\);\n\s+\};/);
   assert.doesNotMatch(ui, /n\.start\(\)/, 'no branch that starts the map directly');
   assert.match(ui, /t\('Neue Front: \{name\}'/);
-  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/endflow.js', import.meta.url), 'utf8'); // Code-Atlas Scheibe 35
   assert.doesNotMatch(main, /victoryRide/);
   assert.match(main, /from: state\.mapId, \/\/ the won map/);
 });

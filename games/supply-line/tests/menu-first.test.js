@@ -18,5 +18,5 @@ test('the main menu offers the finished match (POLISH 4: as a small line under t
   assert.equal(titleLastLine(m).sub, 'Sieg · Kohlental');
   assert.match(ui, /class: 'title-last', onclick: titleAction\.last/);
   assert.match(ui, /last: \(\) => handlers\.onLastMatch\(\)/);
-  assert.match(main, /onLastMatch\(\) \{\s*closeTitle\(\);\s*if \(endShown\) openEndScreen\(\);/);
+  assert.match(main, /onLastMatch\(\) \{\s*closeTitle\(\);\s*if \(endShown\) endFlow\.open\(\);/);
 });

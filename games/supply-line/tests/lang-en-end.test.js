@@ -40,9 +40,9 @@ test('openEnd builds no German text by hand', () => {
   assert.doesNotMatch(body.slice(0, end), /\} Leben`|`Welle \$\{w\}`|`Boss \$\{w\}`/);
 });
 
-test('the replay goal after a victory speaks English (no German literal in main.js)', () => {
+test('the replay goal after a victory speaks English (no German literal in endflow.js)', () => {
   assert.doesNotMatch(t('Gewinne mit mindestens {need} Leben', { need: 15 }), GERMAN);
-  const src = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const src = readFileSync(new URL('../src/endflow.js', import.meta.url), 'utf8'); // Code-Atlas Scheibe 35
   const body = src.slice(src.indexOf('function replayView'), src.indexOf('function retryMap'));
   assert.doesNotMatch(body.replace(/t\('[^']*'/g, ''), /`[^`]*(Sieg|Leben|Sterne)[^`]*`/);
 });

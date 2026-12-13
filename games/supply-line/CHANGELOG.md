@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.326.3 – 2026-12-13 · Aufräumen im Code (keine sichtbare Änderung)
+- Das Ende einer Partie hat eine eigene Datei: Rekord und Sterne, das Endfenster und seine Knöpfe („Karte ansehen“, „Nochmal“, „Endlos“, „Weiter: …“, die Partie um den offenen Stern). Im Spiel ändert sich nichts.
+
 ## v0.326.2 – 2026-12-13 · Im alten Spielcode ausgebautes HQ lädt sicher (Codex #114)
 - Ältere Endlos-Spielstände mit einem im alten Spielcode ausgebauten Hauptquartier (Stufe IV und V) werden auf sicheres Laden und Weiterspielen geprüft.
 

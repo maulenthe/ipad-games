@@ -1,4 +1,3 @@
-import { endlessOffered } from './sim/endless.js';
 import { drawSlopeFlash, slopeFlashStrength } from './slopeview.js';
 // Wiring: state <-> loop <-> input <-> render <-> UI <-> save.
 import { ammoComing } from './marks.js';
@@ -40,7 +39,6 @@ import { drawWayCarts, waysDrawCarriers } from './wayview.js';
 import { drawFactories, puffsAlive } from './factoryglow.js';
 import { fxAlive } from './fxview.js';
 import { createUI, formatTime, fmt } from './ui.js';
-import { shiftOf } from './shiftview.js';
 import { createWatchers } from './watchers.js';
 import { createMapWatch } from './mapwatch.js';
 import { hudGoal, goalText } from './goalview.js'; // Code-Umbau Scheibe 10
@@ -53,18 +51,16 @@ import { stepAt, rewind, initialProgress, waveDimmed, waveLocked, lockText, plac
 import { bannerFor, mapAlert, threatLine, enemyAdvise, actDry } from './hints.js';
 import { createPanHint, panHintDue, panHintBottom, panHintYields, mapFits } from './panhint.js';
 import { idleTail, restOffer } from './sim/idletail.js';
-import { summarize, waveReport, idleGold, dryText, supplyCheck } from './sim/stats.js';
+import { waveReport, idleGold, dryText, supplyCheck } from './sim/stats.js';
 import { trialStep } from './sim/trial.js';
 import { getMap, gateSpot, entrySpot } from './sim/map.js';
-import { normalizeBest, enterResult, recordOf, pointsOf } from './records.js';
-import { scoreOf } from './sim/score.js';
-import { scoreFactor } from './sim/modifiers.js';
+import { normalizeBest, recordOf } from './records.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
-import { campaignOrder, normalizeStars, nextMap, mapAfter, enterVictory, isGuided, menuDifficulty, nextDifficulty, levelChange, endlessGoal, livesForStar, openStars } from './campaign.js';
+import { normalizeStars, nextMap, isGuided, menuDifficulty, endlessGoal } from './campaign.js';
 import { arsenalFill } from './sim/logistics.js';
 import { watchStores } from './storewatch.js';
 import { breachReport } from './sim/breach.js';
-import { challengeOf, challengeText, mapChallenge, buildLimit, crossbowRoom } from './sim/challenge.js';
+import { challengeOf, challengeText, buildLimit } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
 import { feedCause } from './feedcause.js';
 import { radioHole } from './sim/jammer.js';
@@ -76,6 +72,7 @@ import { createCamView } from './camview.js';
 import { createCoachFlow } from './coachflow.js';
 import { createSupplyPreview } from './supplypreview.js';
 import { createSteerView } from './steerview.js';
+import { createEndFlow } from './endflow.js';
 import { installDevHooks } from './devhooks.js';
 import { drawNetAims } from './netaimview.js';
 import { createShowcase, stepShowcase, showcaseView } from './sim/showcase.js';
@@ -130,7 +127,6 @@ delete meta.talents; // Gesellschafter 07.12.: the Kommandant is gone
 delete meta.dailyHistory; delete meta.dailyRivals; // … and the Tagesbefehl
 saver.saveMeta(meta);
 let tip = { id: null, since: 0 }; // tip on screen and since when (ms)
-let endStars = null; // stars of the finished match for the end screen (SL-020)
 let camBeforeTitle = null; // camera of the match while the main menu shows
 let camFresh = false; // the loaded match has not been shown yet: its first view settles on the start view (U9)
 
@@ -152,6 +148,9 @@ const { view, rectOf, freeArea, resetCamera, hudCover, gapLabelBox, frameNet, re
 const coach = createCoachFlow({ now: () => ({ state, meta, tool, speed, ghost }), ui: () => ui, cam, camView, dispatch: (a) => dispatch(a),
   saveMeta: () => saver.saveMeta(meta), dropTool: () => { tool = null; }, playedBefore: () => playedBefore() });
 const { active: tutorialActive, set: setTutorial, markTipSeen, update: updateTutorial } = coach;
+// Code-Atlas Scheibe 35: record, stars and the end screen with its buttons live in endflow.js.
+const endFlow = createEndFlow({ state: () => state, meta, saver, ui: () => ui, cam, glideTo, breachView, newGame, startEndless,
+  look: () => { closeTitle(); tool = null; ghost = null; selectedId = null; netOverlay = false; } });
 
 function resize() {
   const w = window.innerWidth;
@@ -245,7 +244,7 @@ function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.d
   tool = null;
   selectedId = null;
   endShown = false;
-  endStars = null;
+  endFlow.reset();
   prevPhase = state.phase;
   saver.save(state);
   const c = challengeOf(state);
@@ -355,7 +354,7 @@ const ui = createUI(document.getElementById('ui'), {
   onContinue: () => closeTitle(),
   onLastMatch() {
     closeTitle();
-    if (endShown) openEndScreen(); // else updateUI opens it in the next frame (first time after a load)
+    if (endShown) endFlow.open(); // else updateUI opens it in the next frame (first time after a load)
   },
   onMainMenu: () => openTitle(),
   devOn: () => devOn,
@@ -511,7 +510,7 @@ const ui = createUI(document.getElementById('ui'), {
     glideTo({ x: ((Math.min(...xs) + Math.max(...xs)) / 2 + 0.5) * T, y: ((Math.min(...ys) + Math.max(...ys)) / 2 + 0.5) * T, zoom: cam.zoom });
   },
   onStartWave() {
-    if (isOver(state)) { openEndScreen(); return; } // after "Karte ansehen": the button reopens the statistics
+    if (isOver(state)) { endFlow.open(); return; } // after "Karte ansehen": the button reopens the statistics
     if (state.phase === 'wave') { // Spielgefühl (v0.46.0): the camera shows the front of the wave
       const lead = leadEnemy(state);
       if (lead) glideTo({ x: lead.x * T, y: lead.y * T, zoom: cam.zoom });
@@ -1392,7 +1391,7 @@ function onPhaseChange() {
     };
     // ART R1: the map shows the held wave first (light, flag, coins); report and chip come after it, never over it.
     held = { of: state, at: performance.now() / 1000, plan: heldPlan(state, getNetwork(state)), gold: state.lastBonus, coins: false, report, homesBefore };
-    if (state.endless) updateRecord(); // endless: every survived wave counts for the record
+    if (state.endless) endFlow.record(); // endless: every survived wave counts for the record
     watch.announceBoss();
     ui.releaseUnlock();
   }
@@ -1453,8 +1452,8 @@ function updateUI() {
   if (isOver(state) && !endShown && !ui.isModalOpen() && !ui.isTitleOpen()) {
     endShown = true;
     saver.save(state);
-    updateRecord();
-    openEndScreen();
+    endFlow.record();
+    endFlow.open();
   }
 }
 
@@ -1546,141 +1545,6 @@ function landSpots() {
   const key = `${state.wave}|${state.buildings.length}|${state.buildings.at(-1)?.id}`;
   if (landCache.kept !== kept || landCache.key !== key) Object.assign(landCache, { kept, key, spots: freshSpots(state, kept) });
   return landCache.spots;
-}
-
-/** Camera to the gate where the front broke (end screen "Karte ansehen" after a defeat). */
-function lookAtBreach() {
-  const b = breachView();
-  if (!b) return;
-  const g = b.gate; // SL-032 map 5: the gate of the front that broke
-  const k = CONFIG.alarm.gateView;
-  glideTo({ x: b.gate.x * T - g.dx * k * cam.viewW / cam.zoom, y: b.gate.y * T - g.dy * k * cam.viewH / cam.zoom, zoom: cam.zoom });
-}
-
-// SLC-003.2: best points of this map and difficulty before the match (endless writes the record every wave).
-let pointsFrom = null; // { of: state, points }
-function pointsBefore() {
-  if (pointsFrom?.of !== state) pointsFrom = { of: state, points: pointsOf(recordOf(meta.best, state.mapId, level(state.difficulty).id)) };
-  return pointsFrom.points;
-}
-
-/** End-stage points: { points, factor, best (before the match, null = first match), isNew }. */
-function scoreView() {
-  const points = scoreOf(state);
-  const best = pointsBefore();
-  return { points, factor: scoreFactor(state.modifiers), best, isNew: best !== null && points > best };
-}
-
-/** Best result on this map so far (src/records.js); the end stage shows the points record (scoreView). */
-function updateRecord() {
-  const won = state.phase === 'won' || state.endless; // endless mode starts after the victory
-  const diff = level(state.difficulty);
-  pointsBefore();
-  const r = enterResult(meta.best, state.mapId, { wave: state.wave, won, lives: state.lives, total: waveCount(state), points: scoreOf(state) }, diff.id);
-  meta.best = r.best;
-  endStars = null;
-  if (state.phase === 'won' && !state.endless) {
-    // SL-020: stars for the victory; the endless mode afterwards never changes them.
-    const v = enterVictory(meta.stars, meta.best, state.mapId, diff.id, state.lives, diff.lives, !state.challenge?.broken);
-    meta.stars = v.stars;
-    const c = challengeOf(state);
-    endStars = {
-      gained: v.gained, prev: v.prev, total: v.total, marks: v.marks, before: v.before,
-      need: livesForStar(diff.lives), challenge: c ? challengeText(c) : null, unlocked: v.unlocked.map(mapName),
-    };
-  }
-  saver.saveMeta(meta);
-  return r.badge;
-}
-
-/** End screen model; QA 2026-12-02: with the red stretch outside the network the gold line keeps one depot back. */
-function endSummary() {
-  const m = summarize(state);
-  const b = breachView();
-  if (m.idle && b?.offNet) m.idle = idleGold(state.gold, state.lives, m.startLives, crossbowRoom(state), true);
-  // QA 2026-12-02 (Kohlental W13): too little ammo → the gold line names the factories of the reason, not crossbows.
-  if (m.idle && b?.reason === 'ammo' && b.fix) m.idle = { ...m.idle, fix: b.fix };
-  return m;
-}
-
-function openEndScreen() {
-  ui.setEndMap(false);
-  ui.clearReport();
-  ui.openEnd(endSummary(), {
-    total: waveCount(state),
-    waves: { mapId: state.mapId, rules: state.rules },
-    mapName: getMap(state.mapId).name,
-    stars: endStars,
-    shift: shiftOf(state), // ART J1.2: the endless end picture darkens to the shift reached
-    slots: lostSlots(), // ART H3.1: after a defeat the empty star slots show which stars the map has
-    score: scoreView(), // SLC-003: points and the record of the points
-    unlocked: endStars?.unlocked ?? [],
-    breach: breachView(),
-    onLook: () => {
-      closeTitle();
-      tool = null;
-      ghost = null;
-      selectedId = null;
-      netOverlay = false;
-      ui.setEndMap(true);
-      if (state.phase === 'lost') lookAtBreach();
-    },
-    onEndless: endlessOffered(state) ? startEndless : null,
-    onRetry: state.phase === 'lost' && !state.endless ? retryMap : null,
-    replay: replayView(),
-    next: nextView(),
-  });
-}
-
-/** ART H3.1: stars of the map after a defeat ({ challenge, need }), null for endless and victories. */
-function lostSlots() {
-  if (state.phase !== 'lost' || state.endless) return null;
-  const c = challengeOf(state);
-  return { challenge: c ? challengeText(c) : null, need: livesForStar(level(state.difficulty).lives) };
-}
-
-/** After a victory: the next campaign map as a button with preview, idea and challenge (null if none). */
-function nextView() {
-  if (state.phase !== 'won' && !state.endless) return null;
-  const id = mapAfter(meta.stars, meta.best, state.mapId);
-  if (!id) return null;
-  // CEO 2026-12-03: after the first victory on Leicht (no level chosen) the button offers Normal (a line „Ab jetzt Normal: …“ above the buttons).
-  const { id: difficulty, up } = nextDifficulty(meta, state.difficulty);
-  return {
-    id, name: mapName(id), no: campaignOrder().indexOf(id) + 1, idea: CONFIG.maps[id].idea ?? '',
-    challenge: challengeText(mapChallenge(id)),
-    change: up ? levelChange(state.difficulty, difficulty) : null, // QA-Spaß 04.12.: what the new level means
-    difficulty,
-    from: state.mapId, // the won map: its new tracks grow in the Feldzug (Sieg-Fahrt, ui.js nextButton)
-  };
-}
-
-/**
- * Spielgefühl: after a victory with stars still open on this map – the same map again with the open star as its goal.
- * { start } or null (all stars, endless or no victory); the goal shows in the toast of the new match.
- */
-function replayView() {
-  if (state.phase !== 'won' || state.endless || !endStars) return null;
-  const open = openStars(endStars.marks, !!endStars.challenge);
-  if (!open.length) return null;
-  const { need, challenge } = endStars; // copied: newGame() clears endStars
-  const goals = open.map((k) => (k === 'lives' ? t('Gewinne mit mindestens {need} Leben', { need }) : challenge));
-  const mapId = state.mapId;
-  const difficulty = state.difficulty;
-  return {
-    start: () => {
-      newGame(false, mapId, difficulty);
-      ui.showToast(t('Ziel dieser Partie: {list}', { list: goals.map((g) => `★ ${g}`).join(' · ') }), CONFIG.stats.retryTipSeconds * 1000);
-    },
-  };
-}
-
-/** QA 2026-11-30: "Nochmal" after a defeat – same map, same difficulty, with the advice of the lost match. */
-function retryMap() {
-  const b = breachView();
-  const advice = b ? t('Letzte Partie · {title}. {text}', { title: b.title, text: b.text }) : summarize(state).tip;
-  newGame(false, state.mapId, state.difficulty);
-  if (advice) ui.showToast(advice, CONFIG.stats.retryTipSeconds * 1000);
 }
 
 /** "Weiterspielen (Endlos)" after the victory (SL-013): the waves go on until the lives run out. */
