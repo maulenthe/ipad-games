@@ -178,8 +178,10 @@ export const THEME = {
   // trees grow up to `grow` larger in the dense part of the wave.
   forest: { wave: 0.03, glade: 0.62, grow: 0.22 },
   hillRelief: { shift: 0.09, rim: 0.05, shade: 0.3, light: 0.55 },
-  village: { field: { inner: 27, outer: 57, squash: 0.84, gap: 0.05, edge: 2.5, row: 5.5, mark: 7, poppies: 5 },
-    fenceStep: 0.24, stumps: 3, stumpReach: 150, clearBuilding: 30, clearRoad: 16, torchSpread: 25, torchDrop: 14,
+  village: { field: { inner: 27, outer: 57, squash: 0.84, gap: 0.05, edge: 2.5, row: 5.5, mark: 7, poppies: 5, grow: 12 },
+    // NK-128: ears bend with a wave (px, rad/s, rad/px); gusts swell and fade every ~2π/gustSpeed seconds.
+    wind: { bend: 1.6, speed: 2.2, wave: 0.045, gustSpeed: 0.35 },
+    fenceRadius: 64, fenceStep: 0.24, stumps: 3, stumpReach: 150, clearBuilding: 30, clearRoad: 16, torchSpread: 25, torchDrop: 14,
     wellHouses: 3, marketBuildings: 8, flameOuter: '#ffb347', flameInner: '#fff1b8', oreGlint: '#f2c46b',
     roof: ['#d98c6a', '#6b4f55'], awning: ['#c9604f', '#5e3f4c'],
     // NK-079 damage: grey smoke below 66 % LP, flames below 33 %; ruins smoulder on ash.

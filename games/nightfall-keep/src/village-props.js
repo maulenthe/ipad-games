@@ -43,24 +43,32 @@ function layout(state, T) {
       const away = Math.atan2(s.y, s.x);
       // Three plots fill the fence as a fan away from the keep; a grass strip (the headland) parts them.
       // A plot that a road or a neighbour would cut is left as meadow.
-      const { inner, outer, squash, gap } = P.field;
+      const { inner, squash, gap } = P.field;
+      // NK-128: the fields grow with the farm – each level widens plots and fence; a plot that no longer fits keeps its old size.
+      const grow = P.field.grow * (b.level - 1);
       for (let k = -1; k <= 1; k++) {
         const a = away + k * 0.9;
-        const r = (inner + outer) / 2;
-        const x = s.x + Math.cos(a) * r; const y = s.y + Math.sin(a) * r * squash;
-        const rim = (d) => [s.x + Math.cos(a + d) * outer, s.y + Math.sin(a + d) * outer * squash, 3, s];
-        if (!free(state, T, x, y, 10, s) || [-0.4, 0, 0.4].some((d) => !free(state, T, ...rim(d)))) continue;
-        out.push({ kind: k ? 'field' : 'sprouts', x, y, a, cx: s.x, cy: s.y, a0: a - 0.45 + gap, a1: a + 0.45 - gap, slot: s.id });
+        for (const outer of grow ? [P.field.outer + grow, P.field.outer] : [P.field.outer]) {
+          const r = (inner + outer) / 2;
+          const x = s.x + Math.cos(a) * r; const y = s.y + Math.sin(a) * r * squash;
+          const rim = (d) => [s.x + Math.cos(a + d) * outer, s.y + Math.sin(a + d) * outer * squash, 3, s];
+          if (!free(state, T, x, y, 10, s) || [-0.4, 0, 0.4].some((d) => !free(state, T, ...rim(d)))) continue;
+          out.push({ kind: k ? 'field' : 'sprouts', x, y, a, cx: s.x, cy: s.y, a0: a - 0.45 + gap, a1: a + 0.45 - gap, outer, slot: s.id });
+          break;
+        }
       }
       // A rail fence round the fields; a post that would stand in a lane or a road is left out (a gap is a gate).
       const pts = [];
+      const fence = P.fenceRadius + grow;
       for (let a = away - 1.45; a <= away + 1.46; a += P.fenceStep) {
-        const x = s.x + Math.cos(a) * 64; const y = s.y + Math.sin(a) * 54;
+        const x = s.x + Math.cos(a) * fence; const y = s.y + Math.sin(a) * fence * squash;
         pts.push(free(state, T, x, y, 2, s) ? [x, y] : null);
       }
       out.push({ kind: 'fence', x: s.x, y: s.y, pts });
-      for (let k = 0; k < 2; k++) {
-        const x = l.bx - ux * 30 + uy * (k ? 14 : -16); const y = l.by - uy * 26 - ux * (k ? 14 : -16);
+      // One hay stack more per level: the harvest piles up at the lane.
+      for (let k = 0; k < 1 + b.level; k++) {
+        const across = [-16, 14, -1][k]; const back = k === 2 ? 46 : 30;
+        const x = l.bx - ux * back + uy * across; const y = l.by - uy * back * 0.87 - ux * across;
         out.push({ kind: 'hay', x, y, a: 0 });
       }
     } else if (b.type === 'house') {
@@ -124,6 +132,16 @@ function layout(state, T) {
   return out;
 }
 
+const W = THEME.village.wind;
+const calm = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
+/** NK-128 wind in the grain: how far an ear bends now (px). Gusts come and go; no wind under reduced motion. */
+export function windGust(now) {
+  if (calm) return 0;
+  const g = 0.5 + 0.5 * Math.sin(now * W.gustSpeed);
+  return W.bend * g * g;
+}
+
 /** One curved plot of a farm (ring sector on the fence ellipse) between radii r0 and r1. */
 function plotPath(ctx, p, r0, r1, a0, a1) {
   const q = P.field.squash;
@@ -135,14 +153,15 @@ function plotPath(ctx, p, r0, r1, a0, a1) {
 
 /** A farm plot: a dark earth edge, the crop inset, furrows that follow the curve.
  *  Grain carries ears along the furrows and poppies on the outer edge; the middle plot shows rows of greens. */
-function drawPlot(ctx, p, t) {
+function drawPlot(ctx, p, t, now) {
   const F = P.field;
   const q = F.squash;
   const grain = p.kind === 'field';
-  plotPath(ctx, p, F.inner, F.outer, p.a0, p.a1);
+  plotPath(ctx, p, F.inner, p.outer, p.a0, p.a1);
   ctx.fillStyle = col('furrow', t); ctx.fill();
-  const r0 = F.inner + F.edge; const r1 = F.outer - F.edge;
-  const da = F.edge / F.outer;
+  const r0 = F.inner + F.edge; const r1 = p.outer - F.edge;
+  const da = F.edge / p.outer;
+  const gust = grain ? windGust(now) : 0;
   plotPath(ctx, p, r0, r1, p.a0 + da, p.a1 - da);
   ctx.fillStyle = col(grain ? 'field' : 'sprout', t); ctx.fill();
   ctx.strokeStyle = col('furrow', t, 0.75); ctx.lineWidth = 1.3;
@@ -156,7 +175,11 @@ function drawPlot(ctx, p, t) {
     for (let k = 1; k < steps; k++) {
       const a = p.a0 + da + (p.a1 - p.a0 - 2 * da) * (k + rnd(p.slot * 31 + row, k) * 0.3) / steps;
       const mx = p.cx + Math.cos(a) * r; const my = p.cy + Math.sin(a) * r * q;
-      if (grain) ctx.fillRect(mx - 0.8, my - 3, 1.6, 3.4);
+      if (grain) {
+        // Stalk stays, the ear bends with the wind wave that runs across the field.
+        ctx.fillRect(mx - 0.8, my - 1.2, 1.6, 1.6);
+        ctx.fillRect(mx - 0.8 + gust * Math.sin(now * W.speed - (mx + my * 0.6) * W.wave), my - 3, 1.6, 2);
+      }
       else oval(ctx, mx, my, 2.2, 1.8, ctx.fillStyle);
     }
   }
@@ -165,7 +188,7 @@ function drawPlot(ctx, p, t) {
   const red = col('blossom', t, 0.95);
   for (let k = 0; k < F.poppies; k++) {
     const a = p.a0 + (p.a1 - p.a0) * rnd(p.slot * 7 + k, 4);
-    const r = F.outer - F.edge * rnd(p.slot * 7 + k, 5);
+    const r = p.outer - F.edge * rnd(p.slot * 7 + k, 5);
     oval(ctx, p.cx + Math.cos(a) * r, p.cy + Math.sin(a) * r * q, 1.8, 1.5, red);
   }
 }
@@ -173,7 +196,7 @@ function drawPlot(ctx, p, t) {
 /** The current layout (exported for tests); rebuilt only when buildings change. */
 export function villageProps(state, T) {
   let k = state.campaign + '|';
-  for (const s of state.slots) if (s.building && s.kind !== 'wall') k += s.id + s.building.type + (s.building.ruined ? 'r' : '') + s.x + ',' + s.y + ';';
+  for (const s of state.slots) if (s.building && s.kind !== 'wall') k += s.id + s.building.type + s.building.level + (s.building.path ?? '') + (s.building.ruined ? 'r' : '') + s.x + ',' + s.y + ';';
   if (k !== key) { key = k; props = layout(state, T); }
   return props;
 }
@@ -186,7 +209,7 @@ export function drawVillageProps(ctx, state, T, now, t, glow) {
     const { x, y } = p;
     switch (p.kind) {
       case 'field': case 'sprouts':
-        drawPlot(ctx, p, t);
+        drawPlot(ctx, p, t, now);
         break;
       case 'fence': {
         // Two rails between neighbouring posts, then the posts on top.

@@ -75,6 +75,7 @@ Der Tag/Nacht-Wechsel ist ein **weicher Farbübergang über 2 s** (Interpolation
 ## Bewegung (dezent)
 
 - Bäume wiegen leicht, Wolkenschatten ziehen langsam über die Karte (Tag), Glühwürmchen (Nacht).
+- Korn: Windwellen laufen in Böen über die Kornfelder (Ähre biegt sich höchstens 1,6 px). Bei „Bewegung reduzieren“ steht das Korn still. Äcker und Zaun wachsen mit jeder Hof-Stufe.
 - Nacht: Angriffswege leuchten dezent in Fackelgold. Ruhige Straßen bleiben matt. Ein schwacher Bodenschein hebt die Silhouette jedes Gegners ab.
 - Bauen: Gerüst → fertiges Gebäude in 400 ms, kleine Staubwolke.
 - Feuerfalle: ein niedriger Steinring trägt Glut. Leuchtende Punkte zeigen die verfügbaren Ladungen. Bei Auslösung leuchtet der Wirkungsbereich kurz auf.

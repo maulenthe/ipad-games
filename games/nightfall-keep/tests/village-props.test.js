@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { createState } from '../src/sim/state.js';
 import { terrainOf, distToPolyline, groundAt } from '../src/sim/terrain.js';
 import { THEME } from '../src/theme.js';
-import { villageProps } from '../src/village-props.js';
+import { CONFIG } from '../src/config.js';
+import { villageProps, windGust } from '../src/village-props.js';
 import { place } from './helpers.js';
 import { villageLanes, laneWear, laneWidth } from '../src/landscape.js';
 import { serialize, deserialize } from '../src/sim/save-format.js';
@@ -39,7 +40,7 @@ test('farm plots fill the fence as a fan and leave roads and lanes as meadow', (
       assert.ok(p.a1 - p.a0 > 0.6 && p.a1 - p.a0 < 0.9, 'a plot spans about a third of the fan');
       // Corners and middle of the plot: inside the fence, never on a road.
       for (const a of [p.a0, (p.a0 + p.a1) / 2, p.a1]) {
-        for (const r of [F.inner, F.outer]) {
+        for (const r of [F.inner, p.outer]) {
           const x = p.cx + Math.cos(a) * r; const y = p.cy + Math.sin(a) * r * F.squash;
           assert.ok(Math.hypot((x - farm.x) / 64, (y - farm.y) / 54) < 1, 'plot inside the fence');
           for (const road of T.roads) assert.ok(distToPolyline(road.pts, x, y) > 8, 'plot clear of the road');
@@ -48,6 +49,42 @@ test('farm plots fill the fence as a fan and leave roads and lanes as meadow', (
     }
   }
   assert.ok(total >= 6, `most plots fit (${total})`);
+});
+
+test('NK-128: fields and fence grow with the farm, one more hay stack per level', () => {
+  const s = village();
+  const T = terrainOf(s);
+  const farm = place(s, 'farm', { x: 200, y: -40 });
+  const F = THEME.village.field;
+  const look = () => {
+    const props = villageProps(s, T);
+    const fence = props.find(p => p.kind === 'fence' && p.x === farm.x && p.y === farm.y);
+    const posts = fence.pts.filter(Boolean);
+    return {
+      outer: Math.max(...props.filter(p => p.slot === farm.id && (p.kind === 'field' || p.kind === 'sprouts')).map(p => p.outer)),
+      fence: Math.max(...posts.map(([x, y]) => Math.hypot(x - farm.x, y - farm.y))),
+      hay: props.filter(p => p.kind === 'hay').length,
+    };
+  };
+  const before = look();
+  assert.equal(before.outer, F.outer);
+  applyAction(s, { type: 'upgrade', slot: farm.id, path: Object.keys(CONFIG.upgrades.farm)[0] });
+  assert.equal(s.slots[farm.id].building.level, 2);
+  const after = look();
+  assert.equal(after.outer, F.outer + F.grow, 'plots reach further');
+  assert.ok(after.fence > before.fence + F.grow / 2, 'fence moves out');
+  assert.equal(after.hay, before.hay + 1);
+});
+
+test('NK-128: wind in the grain comes in gusts and stays small', () => {
+  const W = THEME.village.wind;
+  let low = Infinity; let high = 0;
+  for (let now = 0; now < 2 * Math.PI / W.gustSpeed; now += 0.1) {
+    const g = windGust(now);
+    low = Math.min(low, g); high = Math.max(high, g);
+  }
+  assert.ok(low < 0.05, 'calm between gusts');
+  assert.ok(high > W.bend * 0.9 && high <= W.bend, 'a gust bends the ears by at most W.bend px');
 });
 
 test('towers carry two torches at their foot', () => {

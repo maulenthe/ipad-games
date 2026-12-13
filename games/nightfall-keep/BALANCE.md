@@ -6,8 +6,8 @@ Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neues
 
 - **Vorher (v0.105.1):** `siegeBot` und `ringBot` gewinnen 8 von 10 Karten mit dem Holzturm (Stufe 0). Nur Steinkrone und Nachtzinne zwingen den Burgbau.
 - **Neu:** `CONFIG.castle.stageIncome/stageDamage/stageRange` je Stufe. `keepBot` (Steinmetz ab Nacht 3, Burgbau mit 40 Gold Rest): 29 von 30 Partien gewonnen, Festung in Nacht 4–8. Einzige Niederlage: Frostmark Seed 3, Nacht 5 (zu früh zu viel in die Burg).
-- **v0.106.1 (NK-127):** `stageIncome` [0, 6, 14, 24] → [0, 4, 12, 22]. Der Steinmetz (30 Gold) zahlt sich über sein Gold erst nach 7,5 Nächten zurück (vorher 5). `keepBot`-Tests in `maps.test.js` und alle Bot-Tests bleiben grün.
 - Mit Steinmetz ab Nacht 2 und 30 Gold Rest: 18 von 20 gewonnen (Furt und Heide Seed 2 fallen in Nacht 4–5). Der frühe Burgbau ist ein Risiko, kein Automatismus.
+- **v0.106.1 (NK-127):** `stageIncome` [0, 6, 14, 24] → [0, 4, 12, 22]. Der Steinmetz (30 Gold) zahlt sich über sein Gold erst nach 7,5 Nächten zurück (vorher 5). `keepBot`-Tests in `maps.test.js` und alle Bot-Tests bleiben grün.
 - `siegeBot` unverändert (alle Karten gewonnen), passiv fällt unverändert. Endlos: `keepBot` fällt in Nacht 52–55, `siegeBot` in Nacht 51–52.
 
 ## 2026-12-10 – v0.83.0, Belagerung fragt wieder (NK-Lead), Normal, Bot-Test Seeds 1–10

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.107.0 · 2026-12-13 · Wind im Korn
+
+- **Die Felder wachsen mit dem Hof:** Baust du einen Hof aus (Großhof oder Vorratslager), werden seine Äcker größer und der Zaun rückt nach außen. Jede Stufe legt einen Heuhaufen mehr an den Weg. So siehst du schon von weitem, welcher Hof ausgebaut ist. Ist neben dem Hof kein Platz, bleibt ein Acker so groß wie vorher.
+- **Wind im Korn:** Über die Kornfelder laufen sanfte Windwellen. Sie kommen in Böen und legen sich wieder. Wer auf seinem Gerät „Bewegung reduzieren“ eingestellt hat, sieht das Korn still.
+
 ## v0.106.1 · 2026-12-13 · Steinmetz oder Turm?
 
 - **Der Steinmetz ist kein Pflichtkauf mehr:** Der Steinturm bringt jetzt +4 Gold am Morgen (vorher +6). Sein Gold zahlt den Steinmetz erst nach etwa acht Nächten zurück. In der ersten Nacht wählst du also wirklich: Steinmetz für mehr LP und Gold auf lange Sicht oder ein Turm für die Nacht. Steinburg (+12) und Festung (+22) lohnen sich wie bisher.
