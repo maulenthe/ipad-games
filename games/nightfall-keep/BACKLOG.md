@@ -78,16 +78,17 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 48. ~~**NK-125 Felder, Hügel und Wald (v0.105.0, 3.0 Punkt 3/6)**~~ – erledigt: Äcker als Fächer im Zaun (`drawPlot`/`plotPath` in `village-props.js`, `THEME.village.field`; Acker fällt weg, wenn Straße oder Nachbar ihn schneidet; Test in `village-props.test.js`), Hügel mit Schattenseite und Sonnenrand (`crescent` in `landscape.js`, `THEME.hillRelief`), Wald versetzt mit Gruppen und Lichtungen (`THEME.forest`). v0.105.1: Wiesenflecken laufen weich aus (Verlauf statt Scheibe, `paintLandscape`).
 
-### Übergabenotiz (2026-12-13, v0.105.0)
+49. ~~**NK-126 Vom Dorf zur Festung: Burgstufen lohnen sich (v0.106.0)**~~ – erledigt: `CONFIG.castle.stageIncome/stageDamage/stageRange`; `castleRange` in `sim/council.js`, Gold in `morningIncomeSources` (`sim/day.js`); `keepForecast`/`keepStep` in `sim/keep.js` → Bergfried-Fenster mit Vorher → Nachher und Knopf (`onKeepUpgrade` in `main.js`). Bot `keepBot` + Test je Karte (`maps.test.js`), Regel-Test in `rules.test.js`.
 
-- **Nachtlicht:** `drawLights` (Flecken am Boden), `drawWindows` (Fenster je Bild, `THEME.nightLight.windows`), Mondlicht `moonlitCopy` in `sprites.js` (multiply, `THEME.nightSprite.top/foot`). Fackeln: `wallTorches`/`drawTorch` in `render-walls.js`; alle Lichter nutzen `drawPool`.
-- **Mauern:** `render-walls.js` zeichnet Mauerzüge **und** einzelne Palisaden (`drawPalisade` → `drawWallLine` ohne Tor). Wachen: `wallGuards`/`guardAt`, Alarm an Gebäuden neben der Mauer: `wallAlarms` → `look` → `drawBeam`. Tor-LP: `gatesUnderAttack`.
-- **Morgen:** `startDawn`/`mendRoutes` in `village-life.js`. **Wasser:** `src/water.js`. **Dorf:** `villagers(state, T)`. **Kronrat:** `ui-council.js`.
-- **Belagerung:** `siege.hp` in `sim/waves.js`. **Plünderung:** `sim/plunder.js`. **Zeitraffer:** `approachSteps(state)` in `sim/combat.js`.
-- Burg größer (Art 05.12.): Bild wächst nur mit `castleMargin` **und** `castle.radius` (Gegner halten heute bei `radius + reach`) – beides ändert die Balance, darum offen.
-- Gebäude nach Tiefe: `depthOrder` in `drawing.js`, Burg dazwischen (`THEME.keep.front`). Mauerzüge liegen weiter unter allen Gebäuden.
-- **Gelände bei Tag:** Äcker `drawPlot` (`THEME.village.field`), Hügel-Relief `crescent` (`THEME.hillRelief`), Waldgruppen `THEME.forest`.
-- Nächstes: 3.0 Punkt 6 weiter (Felder wachsen mit Hof-Ausbau? Wind über dem Korn mit `game-feel`); Spaß-Tor-Antwort abwarten.
+### Übergabenotiz (2026-12-13, v0.106.0)
+
+- **Bergfried (NK-126):** Stufe = `castleProjectLevel` (Steinmetz, Pfad `keep`). Werte je Stufe in `CONFIG.castle` (`buildGrowth`, `stageIncome`, `stageDamage`, `stageRange`). Fenster: `openKeep` in `ui.js` mit `keepForecast`/`keepStep` (`sim/keep.js`).
+- **Balance:** `keepBot` gewinnt 29/30 (Festung Nacht 4–8), zu früher Burgbau kann fallen. Messung in `BALANCE.md`.
+- **Mauern:** `render-walls.js` (Mauerzüge, Palisaden, Wachen `wallGuards`, Alarm `wallAlarms`, Tor-LP `gatesUnderAttack`). Ringmauer: `sim/wall-line.js`.
+- **Licht/Gelände:** `drawLights`, `drawWindows`, `moonlitCopy` (`sprites.js`); Äcker `drawPlot`, Hügel `crescent`, Wald `THEME.forest`.
+- **Dorf/Morgen:** `villagers`, `startDawn`/`mendRoutes` (`village-life.js`). Tiefe: `depthOrder` (`drawing.js`).
+- Burg-Bild größer (Art 05.12.) bleibt offen: braucht `castleMargin` **und** `castle.radius` (Balance).
+- Nächstes: QA-Spieltest zum Burgbau abwarten; dann 3.0 Punkt 6 (Felder wachsen mit Hof-Ausbau, Wind im Korn mit `game-feel`).
 
 ## Frühere Prüfpunkte
 

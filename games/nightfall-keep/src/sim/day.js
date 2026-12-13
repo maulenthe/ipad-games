@@ -1,6 +1,6 @@
 // Day-side rules: morning income, repairs, night transitions.
 import { CONFIG } from '../config.js';
-import { campaignGoalMet, lastNight, victoryResult } from './campaign.js';
+import { campaignGoalMet, castleProjectLevel, lastNight, victoryResult } from './campaign.js';
 import { synergyBonus } from './synergies.js';
 import { openNightReport, recordNightReport } from './night-report.js';
 import { planNight } from './waves.js';
@@ -11,7 +11,7 @@ import { fadeTrails } from './trails.js';
 
 /** Gold the realm earns at the next morning, separated by source for the night report. */
 export function morningIncomeSources(state) {
-  const sources = { keep: CONFIG.economy.castleIncome, houses: 0, workplaces: 0, council: 0 };
+  const sources = { keep: CONFIG.economy.castleIncome + CONFIG.castle.stageIncome[castleProjectLevel(state)], houses: 0, workplaces: 0, council: 0 };
   for (const slot of state.slots) {
     const building = slot.building;
     if (!building || building.ruined) continue;

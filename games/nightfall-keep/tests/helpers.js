@@ -221,3 +221,11 @@ function closeRing(state) {
   }
   return built;
 }
+
+/** NK-126 "Vom Dorf zur Festung": the siege village that grows its keep early – mason at the rocks from night 3, Burgbau as soon as the gold is there. */
+export const keepBot = {
+  day(state) {
+    if (state.night >= 3) keep(state, 40);
+    siegeBot.day(state);
+  },
+};

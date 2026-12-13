@@ -17,7 +17,9 @@ import { detourCorner } from '../src/sim/detour.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
 import { random, randInt, pick } from '../src/engine/rng.js';
 import { troopCap, troopsMorning } from '../src/sim/troops.js';
-import { defeatAdvice } from '../src/sim/campaign.js';
+import { castleProjectLevel, defeatAdvice } from '../src/sim/campaign.js';
+import { castleArrowDamage, castleRange } from '../src/sim/council.js';
+import { keepForecast, keepStep } from '../src/sim/keep.js';
 import { recordNightReport } from '../src/sim/night-report.js';
 import { DT, front, openAll, place, runNight, spot, villageBot, siegeBot, troopBot, playGame } from './helpers.js';
 
@@ -785,4 +787,52 @@ test('Bauhütte: ruins cost a quarter and rise again at dawn while the gold last
   runNight(state);
   assert.equal(tower.building.ruined, true);
   assert.equal(state.report.rebuilt, undefined);
+});
+
+test('NK-126: every keep stage pays gold each morning and arms the keep (Holzturm → Festung)', () => {
+  const state = village();
+  const { castle } = CONFIG;
+  const income = () => morningIncomeSources(state).keep;
+  assert.deepEqual([income(), castleArrowDamage(state), castleRange(state)], [CONFIG.economy.castleIncome, castle.damage, castle.range]);
+  // The keep window names the way and shows before → after of the next stage.
+  assert.equal(keepStep(state).kind, 'build');
+  const row = (label) => keepForecast(state).find(r => r.label === label);
+  assert.deepEqual([row('Gold am Morgen').from, row('Gold am Morgen').to], [castle.stageIncome[0], castle.stageIncome[1]].map(g => g + CONFIG.economy.castleIncome));
+  const hpAfter = row('Burg-LP').to;
+  const [rx, ry] = terrainOf(state).rocks[0];
+  const mason = place(state, 'mason', spot(state, 'mason', { x: rx, y: ry }, 260));
+  assert.equal(state.castle.maxHp, hpAfter, 'the forecast names the castle HP the stage brings');
+  for (let stage = 1; stage <= 3; stage++) {
+    if (stage > 1) {
+      const next = keepStep(state);
+      assert.deepEqual([next.kind, next.slot], ['upgrade', mason.id]);
+      const gold = state.gold;
+      const { to } = row('Burg-LP');
+      act(state, { type: 'upgrade', slot: next.slot, path: 'keep' });
+      assert.equal(gold - state.gold, next.cost);
+      assert.equal(state.castle.maxHp, to);
+    }
+    assert.equal(castleProjectLevel(state), stage);
+    assert.equal(income(), CONFIG.economy.castleIncome + castle.stageIncome[stage]);
+    assert.equal(castleArrowDamage(state), castle.damage + castle.stageDamage[stage]);
+    assert.equal(castleRange(state), castle.range + castle.stageRange[stage]);
+    assert.ok(castle.stageIncome[stage] > castle.stageIncome[stage - 1], 'each stage is worth more than the one before');
+  }
+  assert.equal(keepForecast(state), null);
+  assert.equal(keepStep(state).kind, 'done');
+  // A ruined mason takes the stage away until it is rebuilt.
+  mason.building.ruined = true;
+  assert.equal(income(), CONFIG.economy.castleIncome);
+  assert.deepEqual(keepStep(state), { kind: 'rebuild', slot: mason.id });
+  // The Festung shoots an enemy beyond the Holzturm range (the road runs straight to the keep along y = 0).
+  mason.building.ruined = false;
+  const path = fight(state);
+  state.castle.cd = 0;
+  const r = castle.range + castle.stageRange[3] / 2;
+  const e = enemy(state, path, path.length - r, 1000);
+  assert.ok(Math.abs(Math.hypot(e.x, e.y) - r) < 2, 'the enemy stands between both ranges');
+  state.enemies.forEach(x => { x.speed = 0; });
+  e.d = path.length - r; // keep it standing in place for the check
+  for (let i = 0; i < 1.5 / DT && e.hp === 1000; i++) { e.d = path.length - r; step(state, DT); }
+  assert.ok(e.hp < 1000, 'the Festung hits an enemy beyond the Holzturm range');
 });

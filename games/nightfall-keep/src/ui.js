@@ -8,7 +8,8 @@ import { buildingNight, castleProjectLevel, defeatAdvice, lastNight } from './si
 import { enemyHpFactor, endlessPressure, siegeInfo } from './sim/waves.js';
 import { missingPartner, slotLinks, synergyBonus } from './sim/synergies.js';
 import { buildRadius, siteExists, siteNeed, siteRule, terrainOf } from './sim/terrain.js';
-import { castleArrowDamage, councilFocus, trapCooldownFactor } from './sim/council.js';
+import { castleArrowDamage, castleRange, councilFocus, trapCooldownFactor } from './sim/council.js';
+import { keepForecast, keepStep } from './sim/keep.js';
 import { walkersAround } from './sim/detour.js';
 import { buildCostOf, rebuildCostOf, maxHpOf, buildingDef } from './sim/rules.js';
 import { upgradeTreeView } from './ui-upgrades.js';
@@ -618,20 +619,31 @@ export function createUI(root, handlers) {
   function openKeep(state) {
     const stage = castleProjectLevel(state);
     const { names } = THEME.keep;
-    const growth = CONFIG.castle.buildGrowth;
-    const mason = state.slots.some(s => s.building?.type === 'mason' && !s.building.ruined);
-    const next = stage >= names.length - 1 ? 'Der Bergfried ist voll ausgebaut.'
-      : !mason ? 'Nächste Stufe: ' + names[stage + 1] + '. Baue einen Steinmetz an die Felsen.'
-        : 'Nächste Stufe: ' + names[stage + 1] + '. Tippe auf den Steinmetz und wähle „Burgbau“.';
+    const forecast = keepForecast(state);
+    const next = keepStep(state);
+    // NK-126: the next stage with its before → after, and one button that builds it.
+    const button = (label, cost, onclick) => el('button', { class: 'btn wide accent' + (state.gold < cost ? ' poor' : ''), onclick }, `${label} · ${fmt(cost)} Gold`);
+    const ruin = state.slots[next.slot]?.building;
+    const action = {
+      build: () => button('Steinmetz an die Felsen', next.cost, () => handlers.onPickBuilding('mason')),
+      rebuild: () => button('Steinmetz wieder aufbauen', rebuildCostOf(state, 'mason', ruin.level, ruin.path), () => handlers.onRebuild(next.slot)),
+      upgrade: () => button('Ausbauen zur ' + names[stage + 1], next.cost, () => handlers.onKeepUpgrade(next.slot)),
+      blocked: () => el('p', { class: 'opt-blocked' }, '✕ Dein Steinmetz baut Mauerwerk. Baue einen zweiten Steinmetz für den Burgbau.'),
+      done: () => el('p', { class: 'opt-stat ground-on' }, '✓ Der Bergfried ist voll ausgebaut.'),
+    }[next.kind]();
+    const stepNote = next.kind === 'build' ? 'Der Steinmetz liefert den Stein. Er braucht Felsen in der Nähe.' : null;
     buildSheet('Bergfried · ' + names[stage],
       el('ol', { class: 'keep-stages', 'aria-label': 'Ausbaustufen des Bergfrieds' }, ...names.map((name, i) =>
         el('li', { class: i === stage ? 'now' : i < stage ? 'done' : '' }, name))),
-      el('p', { class: 'opt-stat' }, fmt(Math.ceil(state.castle.hp)) + ' / ' + fmt(state.castle.maxHp) + ' LP · Burgpfeile: '
-        + fmt(castleArrowDamage(state)) + ' Schaden · Reichweite ' + fmt(CONFIG.castle.range)),
-      el('p', { class: 'opt-stat' }, 'Baugebiet: Radius ' + fmt(buildRadius(state)) + (stage < names.length - 1
-        ? ' → ' + fmt(buildRadius(state) + growth[stage + 1] - growth[stage]) + ' mit ' + names[stage + 1] : '')),
-      el('p', { class: 'opt-desc' }, 'Fällt der Bergfried, ist die Partie verloren. Jede Stufe macht ihn größer, gibt ihm mehr LP und vergrößert das Baugebiet – Platz für einen zweiten Mauerring.'),
-      el('p', {}, next));
+      ...(forecast ? [
+        el('p', { class: 'opt-stat effect-lead' }, 'Mit der ' + names[stage + 1] + ':'),
+        el('dl', { class: 'council-effects keep-forecast' }, ...forecast.map(({ label, from, to }) =>
+          el('div', {}, el('dt', {}, label), el('dd', {}, fmt(from) + ' → ' + fmt(to))))),
+      ] : [el('p', { class: 'opt-stat' }, fmt(Math.ceil(state.castle.hp)) + ' / ' + fmt(state.castle.maxHp) + ' LP · Burgpfeile: '
+        + fmt(castleArrowDamage(state)) + ' Schaden · Reichweite ' + fmt(castleRange(state)))]),
+      ...(stepNote ? [el('p', { class: 'opt-desc' }, stepNote)] : []),
+      el('p', { class: 'opt-desc' }, 'Fällt der Bergfried, ist die Partie verloren. Jede Stufe bringt mehr Gold am Morgen, stärkere Burgpfeile und Platz für einen zweiten Mauerring.'),
+      action);
   }
 
   function closeSlot() { sheet.classList.add('hidden'); }
@@ -795,7 +807,8 @@ export function createUI(root, handlers) {
       objective.classList.toggle('hidden', quiet);
       strategy.classList.toggle('hidden', quiet && !view.hint && !view.bare.length);
       const keepGoal = castleGoal ? [el('b', { class: 'endless-pressure' }, `Burg ${castleLevel}/${growth.length - 1}: `
-        + (castleLevel ? 'Burgbau am Steinmetz' : 'Steinmetz an den Felsen') + ` → Baugebiet +${growth[castleLevel + 1] - growth[castleLevel]}`)] : [];
+        + (castleLevel ? 'Burgbau am Steinmetz' : 'Steinmetz an den Felsen')
+        + ` → +${CONFIG.castle.stageIncome[castleLevel + 1] - CONFIG.castle.stageIncome[castleLevel]} Gold am Morgen · Baugebiet +${growth[castleLevel + 1] - growth[castleLevel]}`)] : [];
       if (citadel) {
         const max = CONFIG.campaigns.citadel.targetLevel;
         const goal = castleLevel === 0 ? task

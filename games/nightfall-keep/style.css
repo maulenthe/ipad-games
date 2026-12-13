@@ -260,7 +260,7 @@ textarea {
 .building-chips { display: flex; flex-wrap: wrap; gap: 3px 5px; font-size: 12px; }
 .building-chips span { display: inline-flex; gap: 3px; padding: 1px 5px; border-radius: 6px; background: var(--panel-solid); white-space: nowrap; }
 .building-chips i { font-style: normal; }
-.option.poor { opacity: .6; }
+.option.poor, .sheet .btn.poor { opacity: .6; }
 .option.poor .opt-cost { color: var(--danger); }
 .opt-icon { font-size: 28px; width: 34px; text-align: center; }
 .opt-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
@@ -336,7 +336,7 @@ textarea {
   .home-intro { border-right: 0; padding-right: 0; }
 }
 .home-panel { border-top: 4px solid var(--accent); }
-.home-panel .btn.accent, .panel .btn.accent {
+.home-panel .btn.accent, .panel .btn.accent, .sheet .btn.accent {
   background: var(--accent); color: var(--accent-text); border-color: var(--accent);
 }
 

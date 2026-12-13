@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.106.0 · 2026-12-13 · Vom Dorf zur Festung
+
+- **Der Bergfried lohnt sich jetzt:** Jede Burgstufe bringt jeden Morgen mehr Gold (Steinturm +6, Steinburg +14, Festung +24), stärkere Burgpfeile und mehr Reichweite. Bisher brachte der Ausbau nur LP und Platz. Viele Partien endeten darum mit einem Holzturm in der Mitte.
+- **Ausbauen direkt am Bergfried:** Tippe auf die Burg. Das Fenster zeigt die nächste Stufe mit Vorher → Nachher (Gold am Morgen, Burgpfeile, Reichweite, LP, Baugebiet) und einen Knopf: „Steinmetz an die Felsen“ oder „Ausbauen zur Steinburg“. Du musst den Steinmetz nicht mehr suchen.
+- **Die Wahl:** Früh in die Burg investieren zahlt sich über viele Nächte aus, aber in den ersten Nächten fehlen dir dann Türme. Wer zu früh alles in die Burg steckt, kann fallen.
+- Die Meldung beim Wachsen nennt das neue Gold, die Kopfleiste zeigt den Gewinn der nächsten Stufe.
+
 ## v0.105.1 · 2026-12-13 · Weiche Wiese
 
 - **Die Wiese hat keine runden Flecken mehr:** Helle und dunkle Grasflächen laufen jetzt weich aus. Vorher sahen sie wie flache Scheiben aus und waren leicht mit Hügeln zu verwechseln. Jetzt erkennst du die Hügel sofort.

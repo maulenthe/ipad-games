@@ -6,7 +6,7 @@ import { buildingDef, isRoadBarrier } from './rules.js';
 import { noteDamage, raidHit, recordNightReport } from './night-report.js';
 import { synergyBonus } from './synergies.js';
 import { morning } from './day.js';
-import { castleArrowDamage, councilManaCap, councilManaRate, hasDecree, trapCooldownFactor } from './council.js';
+import { castleArrowDamage, castleRange, councilManaCap, councilManaRate, hasDecree, trapCooldownFactor } from './council.js';
 import { stepTroops, damageTroop, troopNear } from './troops.js';
 import { goesAround } from './detour.js';
 import { enemyHpFactor } from './waves.js';
@@ -310,7 +310,7 @@ function canAdvanceCitadel(state) {
     if (CONFIG.enemies[queue[i].type].boss) return false;
   }
   if (!state.enemies.length) return true;
-  if (pickTarget(state, 0, 0, CONFIG.castle.range)) return false;
+  if (pickTarget(state, 0, 0, castleRange(state))) return false;
   for (const enemy of state.enemies) {
     const def = CONFIG.enemies[enemy.type];
     if (def.boss || targetValid(state, enemy.target) || findTarget(state, enemy, def, state.paths[enemy.pathId])) return false;
@@ -367,7 +367,7 @@ function stepShooters(state, dt) {
   if (c.hit > 0) c.hit -= dt;
   c.cd -= dt;
   if (c.cd <= 0) {
-    const t = pickTarget(state, 0, 0, cd.range);
+    const t = pickTarget(state, 0, 0, castleRange(state));
     if (t) {
       c.cd = cd.interval;
       shoot(state, 0, 0, t, cd, castleArrowDamage(state));

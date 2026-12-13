@@ -12,8 +12,8 @@ import { attackEntrance, nightViewBounds, pointOnPath, villageBounds } from '../
 import { deserialize, serialize } from '../src/sim/save-format.js';
 import { createSaver } from '../src/engine/save.js';
 import { advance, buildTarget, campaignUnlocked, guideStep } from '../src/tutorial.js';
-import { citadelBot, front, openAll, passiveBot, place, playGame, ringBot, runNight, siegeBot, spot, villageBot } from './helpers.js';
-import { buildingNight, lessonFor } from '../src/sim/campaign.js';
+import { citadelBot, front, keepBot, openAll, passiveBot, place, playGame, ringBot, runNight, siegeBot, spot, villageBot } from './helpers.js';
+import { buildingNight, castleProjectLevel, lessonFor } from '../src/sim/campaign.js';
 import { suggestWallLine } from '../src/sim/wall-line.js';
 import { freeRow, offscreenAttacks } from '../src/attack-view.js';
 import { THEME } from '../src/theme.js';
@@ -137,6 +137,22 @@ test('bot test per map: passive falls in the first half, a walled village that k
       playGame(good, bot);
       assert.equal(good.phase, 'won', `village ${map} ${difficulty} ${seed} fell in night ${good.night}`);
       assert.deepEqual(deserialize(serialize(good)), good);
+    }
+  }
+});
+
+test('NK-126 "Vom Dorf zur Festung": a village that grows its keep early wins every campaign map with the Festung', () => {
+  for (const map of CONFIG.campaignOrder) {
+    for (const seed of [1, 2]) {
+      const state = createState(seed, 'normal', map);
+      let festung = null;
+      while (state.phase === 'day') {
+        keepBot.day(state);
+        if (festung === null && castleProjectLevel(state) === CONFIG.castle.buildGrowth.length - 1) festung = state.night;
+        runNight(state);
+      }
+      assert.equal(state.phase, 'won', `keep village ${map} ${seed} fell in night ${state.night}`);
+      assert.ok(festung !== null && festung <= 8, `${map} ${seed}: Festung by night 8 (night ${festung})`);
     }
   }
 });

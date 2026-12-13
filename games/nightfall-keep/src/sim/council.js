@@ -1,4 +1,5 @@
 import { CONFIG } from '../config.js';
+import { castleProjectLevel } from './campaign.js';
 
 export function createCouncil(points = 0) {
   return { points, decrees: {}, mana: 0 };
@@ -20,8 +21,13 @@ export function councilReason(state, id) {
 
 export function castleArrowDamage(state) {
   const { armory, volleys } = CONFIG.council.nodes;
-  return CONFIG.castle.damage + (hasDecree(state, 'armory') ? armory.damage : 0) +
-    (hasDecree(state, 'volleys') ? volleys.damage : 0);
+  return CONFIG.castle.damage + CONFIG.castle.stageDamage[castleProjectLevel(state)] +
+    (hasDecree(state, 'armory') ? armory.damage : 0) + (hasDecree(state, 'volleys') ? volleys.damage : 0);
+}
+
+/** NK-126: the keep shoots further with every stage. */
+export function castleRange(state) {
+  return CONFIG.castle.range + CONFIG.castle.stageRange[castleProjectLevel(state)];
 }
 
 export function councilManaCap(state) {

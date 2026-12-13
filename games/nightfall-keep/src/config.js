@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.105.1',
+  version: '0.106.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -487,7 +487,7 @@ export const CONFIG = {
     mason: {
       name: 'Steinmetz', icon: '⚒', slot: 'build', cost: 30, hp: 80,
       wallHpFactor: 1.5, castleHpFactor: 1.5,
-      desc: 'Palisaden, Wachtore und Burg haben 50 % mehr LP.',
+      desc: 'Palisaden, Wachtore und Burg haben 50 % mehr LP. Der Bergfried wird zum Steinturm.',
     },
   },
 
@@ -599,7 +599,7 @@ export const CONFIG = {
         { cost: 30, hp: 135, wallHpFactor: 2.2 },
       ],
       keep: [
-        { name: 'Burgbau', cost: 45, hp: 105, castleHpFactor: 1.8, desc: 'Erhöht die LP der Burg und vergrößert das Baugebiet.' },
+        { name: 'Burgbau', cost: 45, hp: 105, castleHpFactor: 1.8, desc: 'Der Bergfried wächst: mehr Gold am Morgen, stärkere Burgpfeile, mehr LP und Baugebiet.' },
         { cost: 70, hp: 135, castleHpFactor: 2.2 },
       ],
     },
@@ -609,6 +609,8 @@ export const CONFIG = {
     name: 'Burg', hp: 260,
     // NK-091: each keep stage (Holzturm → Festung) widens the village ground: build radius + this, room for a second wall ring.
     buildGrowth: [0, 40, 85, 140],
+    // NK-126: each keep stage pays every morning and arms the keep: gold, arrow damage, arrow range (Holzturm → Festung).
+    stageIncome: [0, 6, 14, 24], stageDamage: [0, 3, 7, 12], stageRange: [0, 15, 30, 50],
     goalNight: 3, // from this night the HUD names the next keep stage as the build goal (first nights teach walls)
     // The keep has a small archer post of its own.
     range: 160, damage: 8, interval: 1.0, projectileSpeed: 520,

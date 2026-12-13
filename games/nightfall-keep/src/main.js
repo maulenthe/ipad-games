@@ -13,14 +13,14 @@ import { createCamera, setViewport, fitBounds, screenToWorld, worldToScreen, pan
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
 import { createUI, fmt } from './ui.js';
-import { applyCssTheme } from './theme.js';
+import { applyCssTheme, THEME } from './theme.js';
 
 import { inspectSite } from './sim/placement.js';
 import { buildRadius, siteBonus, terrainOf } from './sim/terrain.js';
 import { buildingEffect, planWallLine, suggestWallLine, wallEffect } from './sim/wall-line.js';
 import { detourCorner } from './sim/detour.js';
 import { pairDots, pairSpots, placementLinks } from './sim/synergies.js';
-import { buildingNight, lessonFor, nightLabel, registerResult } from './sim/campaign.js';
+import { buildingNight, castleProjectLevel, lessonFor, nightLabel, registerResult } from './sim/campaign.js';
 import { scoutNight, waveDef } from './sim/waves.js';
 import { unguardedRoads, weakPoint } from './sim/weak-point.js';
 import { guideStep, advance, buildTarget, campaignUnlocked, findSite, firstTip, restartGuide, roadFront } from './tutorial.js';
@@ -94,13 +94,15 @@ function dispatch(action) {
     return { ok: false };
   }
   const radius = buildRadius(state);
+  const stageBefore = castleProjectLevel(state);
   const result = applyAction(state, action);
   if (!result.ok && result.reason) ui.showToast(result.reason);
   if (result.ok) {
     progress(wanted);
     // NK-091: a new keep stage widens the village ground; say so where the player looks.
     const gain = Math.round(buildRadius(state) - radius);
-    if (gain > 0) ui.showToast('Der Bergfried wächst · Baugebiet +' + gain);
+    const stage = castleProjectLevel(state);
+    if (gain > 0) ui.showToast(`Der Bergfried wächst: ${THEME.keep.names[stage]} · +${CONFIG.castle.stageIncome[stage] - CONFIG.castle.stageIncome[stageBefore]} Gold am Morgen · Baugebiet +${gain}`);
     result.grown = gain > 0;
   }
   return result;
@@ -297,6 +299,12 @@ const ui = createUI(document.getElementById('ui'), {
       if (!result.grown) ui.showToast(`Stufe ${state.slots[slot].building.level} erreicht`);
       save();
     }
+  },
+  // NK-126: Burgbau straight from the keep window (the mason holds the stage).
+  onKeepUpgrade(slot) {
+    if (!dispatch({ type: 'upgrade', slot, path: 'keep' }).ok) return;
+    ui.openKeep(state);
+    save();
   },
   onRebuild(slot) {
     if (dispatch({ type: 'rebuild', slot }).ok) { ui.openSlot(state, state.slots[slot]); save(); }
