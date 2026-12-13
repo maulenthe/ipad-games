@@ -213,7 +213,7 @@ Befund Bergpass W10 bei Nacht (Bot `FOOT_P`, v0.306.0, 1180 × 820): Boden auße
 **Grenze Z:** Text-Schilder decken zusammen ≤ 6 % der Karten-Fläche im Bild. Ein Schild länger als 9 s ohne Tipp ist ein Fehler (Ausnahme Tor-Schilder).
 **Prüfung Z:** `node tests/shot-fire.mjs` (Vorposten W19): Das Brand-Schild liegt neben dem Flammenwerfer, HQ-Zeichen und alle Türme sind frei. Vorposten W16 nach „Zeigen ›“, Zoom weit: Leer-Schilder als Chips, keine zwei übereinander. Ein Tester zeigt zu jedem Schild ohne Zögern das Ding.
 
-### AA. Das Netz bei Tag: Pfad, Damm, Gleis (Art, 13.12., 13:37) – ersetzt C1-Werte auf `coalDay`, `mountainDay`, `coastDay`
+### AA. Das Netz bei Tag: Pfad, Damm, Gleis (Art, 13.12., 13:37) – ersetzt C1-Werte auf `coalDay`, `mountainDay`, `coastDay` – AA1, AA2 gebaut (v0.324.0; `coalDay` = Biom `day`)
 **Befund (Bergpass W10 bei Tag, Bot `FOOT_P`, v0.323.2, 1180 × 820):** Gelände, Pfad, Gebäude und Türme liest man sofort – aber **das Netz ist das schwächste Teil im Bild.** Die Wege tragen noch die Nacht-Werte aus C1: Stufe 0 ist `#f1ede4` @ 0,20 gestrichelt auf Salbei `#b4bba6` (Kontrast ≈ 1,05 : 1, man sieht sie nicht), die schwarze Kante @ 0,25–0,35 unter Karrenweg und Gleis macht bei Tag graue Schmutz-Bänder (Q1: „nie abdunkeln“). Messing `#d4a24c` direkt auf der Wiese `#a9b57c` hat **1,06 : 1** – bei Tag verschwindet genau das Material des Leitbilds. Nur der Winter hat eigene Spuren (W2).
 **Leitsatz: „Messing liegt nie auf Gras.“** Bei Tag steht jedes Metall des Netzes (Kupfer, Messing) auf einem dunklen Bett. Das Netz wird damit das klarste Liniensystem der Platte – eine Modellbahn, die man von oben erkennt.
 

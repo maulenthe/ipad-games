@@ -9,7 +9,7 @@ import { getMap, TERRAIN } from './sim/map.js';
 import { waysOn, waysRev, wayFrom } from './sim/ways.js';
 import { goodToken, drawGoodIcon } from './icons.js';
 import { mergeTokens } from './marks.js';
-import { THEME } from './theme.js';
+import { THEME, biomeOf } from './theme.js';
 import { WAY_COLORS } from './way-theme.js';
 import { softPuff } from './fxview.js';
 import { ringGap } from './nodeview.js';
@@ -127,12 +127,17 @@ export function drawWayLines(ctx, state, T, zoom, now, netView) {
     if (!fresh) noteGrowth(state, now);
   }
   const px = 1 / zoom;
-  snow = getMap(state.mapId).look === 'winterDay' ? THEME.winterArtDay.track : null; // ART W2
+  const look = getMap(state.mapId).look;
+  snow = look === 'winterDay' ? THEME.winterArtDay.track : null; // ART W2
+  day = biomeOf(look).way ?? null; // ART AA1
+  dayShadow = biomeOf(look).shadow;
   ctx.save();
   ctx.lineCap = 'round';
   if (!netView) {
     for (const w of geo.list) {
-      const dim = state.locks?.includes(w.key) || (state.cuts?.[w.key] ?? 0) > 0 ? DIM : 1;
+      const cut = (state.cuts?.[w.key] ?? 0) > 0;
+      const dim = cut || state.locks?.includes(w.key) ? DIM : 1;
+      gap = cut && day ? day.cutGap / 2 : 0; // AA1: the bed is open over a cut
       const g = grows.get(w.key);
       if (g) {
         const f = Math.min(1, (now - g.t0) / W.grow);
@@ -145,7 +150,7 @@ export function drawWayLines(ctx, state, T, zoom, now, netView) {
         stroke(ctx, w, w.stage, T, px, dim, lo, hi);
         if (f < 1) {
           const d = g.rev ? lo : hi;
-          ctx.fillStyle = WAY_COLORS.spark;
+          ctx.fillStyle = day ? day.spark : WAY_COLORS.spark;
           ctx.beginPath(); ctx.arc((w.ax + w.ux * d) * T, (w.ay + w.uy * d) * T, Math.max(0.08 * T, 3 * px), 0, TAU); ctx.fill();
         }
       } else stroke(ctx, w, w.stage, T, px, dim, 0, w.len);
@@ -155,40 +160,112 @@ export function drawWayLines(ctx, state, T, zoom, now, netView) {
 }
 
 let snow = null; // ART W2: the track values on the winter day plate, else null
+let day = null; // ART AA1: the way values by day (THEME.biomes.<look>.way), else null
+let dayShadow = '';
+let gap = 0; // half the open bed over a cut (tiles), 0 = none
 
 /** One way in `stage`, only the part between lo and hi (tiles from a). */
 function stroke(ctx, w, stage, T, px, dim, lo, hi) {
   const iv = w.iv;
+  const g0 = w.len / 2 - gap, g1 = w.len / 2 + gap;
   for (let i = 0; i < iv.length; i += 3) {
     const s = Math.max(iv[i], lo);
     const e = Math.min(iv[i + 1], hi);
     if (e - s < 0.05) continue;
-    ctx.globalAlpha = dim * iv[i + 2];
-    const x0 = (w.ax + w.ux * s) * T, y0 = (w.ay + w.uy * s) * T;
-    const x1 = (w.ax + w.ux * e) * T, y1 = (w.ay + w.uy * e) * T;
-    if (snow) {
-      snowTrack(ctx, w, stage, s, e, T, px);
-      ctx.globalAlpha = dim * iv[i + 2];
-      if (stage === 0) continue; // W2: the footprints are the path – a white dashed line vanishes on snow
-    }
-    if (stage === 0) {
-      ctx.setLineDash([5 * px, 7 * px]);
-      ctx.strokeStyle = WAY_COLORS.path;
-      ctx.lineWidth = 1.5 * px;
-      line(ctx, x0, y0, x1, y1);
-      ctx.setLineDash([]);
-    } else if (stage === 1) {
-      ctx.strokeStyle = WAY_COLORS.roadEdge;
-      ctx.lineWidth = 5 * px;
-      line(ctx, x0, y0, x1, y1);
-      ctx.strokeStyle = WAY_COLORS.road;
-      ctx.lineWidth = 3 * px;
-      line(ctx, x0, y0, x1, y1);
-    } else {
-      rails(ctx, w, s, e, T, px);
-    }
+    const a = dim * iv[i + 2];
+    if (gap > 0 && s < g1 && e > g0) {
+      if (g0 - s >= 0.05) piece(ctx, w, stage, T, px, a, s, g0);
+      if (e - g1 >= 0.05) piece(ctx, w, stage, T, px, a, g1, e);
+    } else piece(ctx, w, stage, T, px, a, s, e);
   }
   ctx.globalAlpha = 1;
+}
+
+function piece(ctx, w, stage, T, px, a, s, e) {
+  ctx.globalAlpha = a;
+  const x0 = (w.ax + w.ux * s) * T, y0 = (w.ay + w.uy * s) * T;
+  const x1 = (w.ax + w.ux * e) * T, y1 = (w.ay + w.uy * e) * T;
+  if (snow) {
+    snowTrack(ctx, w, stage, s, e, T, px);
+    ctx.globalAlpha = a;
+    if (stage === 0) return; // W2: the footprints are the path – a white dashed line vanishes on snow
+  }
+  if (day) dayWay(ctx, w, stage, s, e, T, px, a, x0, y0, x1, y1);
+  else if (stage === 0) {
+    ctx.setLineDash([5 * px, 7 * px]);
+    ctx.strokeStyle = WAY_COLORS.path;
+    ctx.lineWidth = 1.5 * px;
+    line(ctx, x0, y0, x1, y1);
+    ctx.setLineDash([]);
+  } else if (stage === 1) {
+    ctx.strokeStyle = WAY_COLORS.roadEdge;
+    ctx.lineWidth = 5 * px;
+    line(ctx, x0, y0, x1, y1);
+    ctx.strokeStyle = WAY_COLORS.road;
+    ctx.lineWidth = 3 * px;
+    line(ctx, x0, y0, x1, y1);
+  } else {
+    rails(ctx, w, s, e, T, px);
+  }
+}
+
+/** ART AA1 by day: trodden path, dark dam with copper, gravel bed with brass rails – metal never on grass. */
+function dayWay(ctx, w, stage, s, e, T, px, a, x0, y0, x1, y1) {
+  if (stage === 0) {
+    const P = day.path;
+    ctx.globalAlpha = a * P.a;
+    ctx.strokeStyle = P.color;
+    ctx.lineWidth = P.w * T;
+    line(ctx, x0, y0, x1, y1);
+  } else if (stage === 1) {
+    const D = day.dam;
+    ctx.globalAlpha = a * D.a;
+    ctx.strokeStyle = D.color;
+    ctx.lineWidth = D.w * T;
+    line(ctx, x0, y0, x1, y1);
+    ctx.globalAlpha = a;
+    ctx.strokeStyle = D.metal;
+    ctx.lineWidth = D.metalPx * px;
+    line(ctx, x0, y0, x1, y1);
+  } else {
+    const B = day.bed;
+    const nx = -w.uy, ny = w.ux;
+    const d = B.drop * T;
+    ctx.lineCap = 'butt';
+    ctx.strokeStyle = dayShadow; // Q3 drop shadow to the bottom right
+    ctx.lineWidth = B.w * T;
+    line(ctx, x0 + d, y0 + d, x1 + d, y1 + d);
+    ctx.strokeStyle = B.color;
+    line(ctx, x0, y0, x1, y1);
+    ctx.globalAlpha = a * B.edgeA;
+    ctx.strokeStyle = B.edge;
+    ctx.lineWidth = B.edgePx * px;
+    const o = (B.w / 2) * T;
+    ctx.beginPath();
+    ctx.moveTo(x0 + nx * o, y0 + ny * o); ctx.lineTo(x1 + nx * o, y1 + ny * o);
+    ctx.moveTo(x0 - nx * o, y0 - ny * o); ctx.lineTo(x1 - nx * o, y1 - ny * o);
+    ctx.stroke();
+    ctx.globalAlpha = a;
+    ctx.strokeStyle = B.sleeper;
+    ctx.lineWidth = B.sleeperPx * px;
+    const half = (B.sleeperLen / 2) * T;
+    ctx.beginPath();
+    for (let t = Math.ceil(s / B.every) * B.every; t <= e; t += B.every) {
+      const x = (w.ax + w.ux * t) * T, y = (w.ay + w.uy * t) * T;
+      ctx.moveTo(x - nx * half, y - ny * half);
+      ctx.lineTo(x + nx * half, y + ny * half);
+    }
+    ctx.stroke();
+    ctx.strokeStyle = B.rail;
+    ctx.lineWidth = B.railPx * px;
+    const r = (B.apart / 2) * T;
+    ctx.beginPath();
+    ctx.moveTo(x0 + nx * r, y0 + ny * r); ctx.lineTo(x1 + nx * r, y1 + ny * r);
+    ctx.moveTo(x0 - nx * r, y0 - ny * r); ctx.lineTo(x1 - nx * r, y1 - ny * r);
+    ctx.stroke();
+    ctx.lineCap = 'round';
+  }
+  ctx.globalAlpha = a;
 }
 
 /** ART W2 „Spur im Schnee“: the track under a way of `stage` between s and e (tiles from a), at the current alpha. */
@@ -349,8 +426,15 @@ function drawCarts(ctx, state, T, zoom, now) {
   for (let i = 0; i < n; i++) {
     if (!CNT[i]) continue;
     const k = list[i];
-    if (ST[i] === 0) ctx.drawImage(goodToken(k.good), X[i] - size / 2, Y[i] - size / 2, size, size);
-    else {
+    if (ST[i] === 0) {
+      ctx.drawImage(goodToken(k.good), X[i] - size / 2, Y[i] - size / 2, size, size);
+      if (day) {
+        // ART AA2: a dark contour around a basket by day (light goods vanish on sage otherwise)
+        ctx.strokeStyle = day.outline;
+        ctx.lineWidth = px;
+        ctx.beginPath(); ctx.arc(X[i], Y[i], size * 0.47, 0, TAU); ctx.stroke();
+      }
+    } else {
       if (ST[i] === 2 && LEAD[i]) loco(ctx, X[i], Y[i], UX[i], UY[i], LEFT[i], k.id, T, px, now);
       cart(ctx, k.good, X[i], Y[i], UX[i], UY[i], T, px, zoom);
     }

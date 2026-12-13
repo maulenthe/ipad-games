@@ -647,6 +647,19 @@ THEME.scenery = {
     shadow: 'rgba(30,40,45,0.28)', drop: [0.08, 0.10] },
 };
 THEME.scenery.coastDay = THEME.scenery.mountainDay; // ART Y step 3: one chapter, one morning
+// ART AA1 (Art 13.12.) „Messing liegt nie auf Gras“: the ways by day (wayview.js), chapters I and II the same.
+// Sizes in tiles unless `px`. 0 path: a solid trodden line; 1 cart road: dark dam, copper on top; 2 track: gravel bed
+// with an edge and a drop shadow, sleepers, two brass rails. cutGap: the bed is open over a cut (saboteur).
+const DAY_WAY = {
+  path: { color: '#7a6646', a: 0.7, w: 0.08 },
+  dam: { color: '#4a3826', a: 0.9, w: 0.13, metal: '#c8743c', metalPx: 3 },
+  bed: { color: '#6f675c', w: 0.30, edge: '#4c453c', edgeA: 0.5, edgePx: 1, drop: 0.04,
+    sleeper: '#3a2d20', sleeperPx: 2, sleeperLen: 0.24, every: 0.25, rail: '#d4a24c', railPx: 1.5, apart: 0.14 },
+  spark: '#e07a2c', // C1 grow spark by day (Q2)
+  cutGap: 0.4,
+  outline: '#2a2f2c', // AA2: contour of a basket (light goods on light ground)
+};
+for (const k of ['day', 'mountainDay', 'coastDay']) THEME.biomes[k].way = DAY_WAY;
 THEME.mask = '#000000'; // Netzlicht: ink that erases the dusk (destination-out)
 // ART I1/I3 (Art 05.12.): network nodes are stops on a line plan – a brass ring without a tile. Sizes in tiles
 // (radius = half the diameter of ART), line widths in tiles (× 48 = px at zoom 1). The depot lamp has the net light

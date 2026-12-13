@@ -303,3 +303,21 @@ test('Y step 3: Salzküste, Vorposten and Hafenfestung draw coastDay and keep th
   assert.ok(lum(B.band) > lum(sea[0]) && B.bandW <= 0.15, 'a light sand beach');
   assert.ok(B.foamA <= 0.5 && B.foamW <= 2);
 });
+
+// ART AA (Art 13.12.) „Messing liegt nie auf Gras“: the ways by day, as the pixels on the plate (alpha blended).
+test('AA1: path, dam and track read on every day ground; metal always on a dark bed', () => {
+  for (const look of ['day', 'mountainDay', 'coastDay']) {
+    const B = biomeOf(look);
+    const W = B.way;
+    assert.ok(W, `${look} has day ways`);
+    const g = B.ground;
+    assert.ok(contrast(mix(g, W.path.color, W.path.a), g) >= 1.8, `${look}: path : ground ≥ 1.8`);
+    const dam = mix(g, W.dam.color, W.dam.a);
+    assert.ok(contrast(dam, g) >= 3, `${look}: dam : ground ≥ 3`);
+    assert.ok(contrast(W.dam.metal, W.dam.color) >= 3.1, `${look}: copper : dam ≈ 3.2`);
+    assert.ok(contrast(W.bed.rail, W.bed.color) >= 2.4, `${look}: brass : bed ≥ 2.4`);
+    assert.ok(W.bed.w <= 0.3 && W.dam.w <= 0.3, 'a way is never wider than 0.30 tiles (enemy band ≥ 0.8)');
+  }
+  assert.equal(biomeOf('winterDay').way, undefined, 'the winter day keeps its W2 tracks');
+  assert.equal(biomeOf('coal').way, undefined, 'night keeps C1');
+});

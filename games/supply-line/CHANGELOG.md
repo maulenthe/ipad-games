@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.324.0 – 2026-12-13 · Das Netz bei Tag sichtbar (ART AA)
+- **Jeder Weg ist bei Tag klar zu sehen** (Kapitel I und II): Der Pfad ist ein durchgehender, erdbrauner Trampelpfad statt einer fast unsichtbaren weißen Strichlinie. Der Karrenweg liegt als dunkler Damm im Gras, darauf das Kupfer. Das Gleis hat ein Schotterbett mit Rand und Schatten, Schwellen und zwei Messing-Schienen. So erkennst du auf einen Blick, welcher Weg am meisten trägt.
+- **Keine grauen Schmutz-Bänder mehr** unter Karrenweg und Gleis: Das Messing liegt nie direkt auf dem Gras, immer auf einem dunklen Bett.
+- Ein gekappter Weg (Saboteur) zeigt bei Tag eine Lücke im Bett: Hier ist der Weg weg. Der Funke beim Wachsen eines Wegs ist bei Tag orange.
+- Die Kiepen der Träger haben bei Tag einen dunklen Rand – helle Güter wie Bolzen verschwinden nicht mehr auf dem hellen Boden.
+- Bei Nacht und im Winter ändert sich nichts.
+
 ## v0.323.2 – 2026-12-13 · Aufräumen im Code (keine sichtbare Änderung)
 - Die zwei längsten Teile des Bildaufbaus sind geteilt: der Wellen-Knopf und der Wechsel Welle ↔ Bauphase (Banner, Bilanz) stehen jetzt je für sich, ebenso das Zeichnen eines Gebäudes, seines Wegs und seines Rauchs. Die Meilenstein-Zeilen („Gold 685 → 1.085“) stehen in einer eigenen Datei. Im Spiel ändert sich nichts.
 
