@@ -1460,6 +1460,8 @@ export const EN = {
     'Schwere Treffer holen ihn früher vom Weg: {tiers}.': 'Heavy hits take it off the path sooner: {tiers}.',
     'Oder ein Flammenwerfer am Tor verbrennt die Brut.': 'Or a flamer at the gate burns the brood.',
     'Gefroren · läuft nach Welle {n}': 'Frozen · runs after wave {n}',
+    'Gefroren bis nach dem Finale': 'Frozen until after the finale',
+    '⚠ Zu spät: Die Pumpe taut erst nach dem Finale.': '⚠ Too late: the pump thaws only after the finale.',
     '🔥 {n} Brut verbrannt': '🔥 {n} brood burnt',
     ' · bis zu {l} ♥ gerettet': ' · up to {l} ♥ saved',
     'Das Öl ist gefroren: Die Pumpe läuft erst {n} Wellen nach dem Bau.': 'The oil is frozen: the pump runs only {n} waves after you build it.',

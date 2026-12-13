@@ -1360,7 +1360,7 @@ function updateUI() {
   watch.watchShift();
   if (challengeToast) { ui.showToast(challengeToast, 3200, true, true); challengeToast = null; } // U6: after the action's own reply
   tellNews(state, { toast: ui.showToast, modalOpen: ui.isModalOpen, openThaw }); // matchnews.js: one toast per event
-  ui.setTool(tool, state.gold, unlockedSet(), availableCache, tool ? toolBalance(tool) : null, limitsView(), pricesOf(state), toolNote(state.mapId, tool));
+  ui.setTool(tool, state.gold, unlockedSet(), availableCache, tool ? toolBalance(tool) : null, limitsView(), pricesOf(state), toolNote(state.mapId, tool, state));
   ui.setChainPlan(chainPlanView());
   ui.setInfo(info.infoModel());
   revealSelection();

@@ -16,10 +16,18 @@ export function acidVulnNote(mapId) {
 }
 
 /** The map rule a build tool names first: „Säure zersetzt“ for the sprayer, frozen oil for the pump (sim/coldoil.js). */
-export function toolNote(mapId, tool) {
+export function toolNote(mapId, tool, state = null) {
   if (tool === 'acidSprayer') return acidVulnNote(mapId);
   const n = CONFIG.maps[mapId]?.coldOil;
-  return tool === 'pump' && n ? t('Das Öl ist gefroren: Die Pumpe läuft erst {n} Wellen nach dem Bau.', { n }) : '';
+  if (tool !== 'pump' || !n) return '';
+  // QA 13.12. (SOFORT, Polarnacht nach W23): a pump built now would thaw only after the last wave – say so before the build
+  if (thawsTooLate(state, wavesDone(state ?? { wave: 0 }) + n)) return t('⚠ Zu spät: Die Pumpe taut erst nach dem Finale.');
+  return t('Das Öl ist gefroren: Die Pumpe läuft erst {n} Wellen nach dem Bau.', { n });
+}
+
+/** A pump that runs after wave thawAt never runs in this match (campaign or classic, not endless). */
+function thawsTooLate(state, thawAt) {
+  return !!state && !state.endless && thawAt >= waveCount(state);
 }
 import { def, netRadius, radiusAdd, depotStats, getNetwork } from './sim/network.js';
 import { wayGain, storeFillText } from './netplan.js';
@@ -43,6 +51,7 @@ import { feedCause, makerOf } from './feedcause.js';
 import { modeOf, servedCount, rateFactor, ammoFactor, hallOf } from './sim/service.js';
 import { hitGrade, GRADE, bossHit, dodgeOn } from './sim/combat.js';
 import { upgradeWavePower, compareWaves } from './sim/wavepower.js';
+import { wavesDone } from './sim/coldoil.js';
 import { armorWord } from './sim/breach.js';
 import { reserveInfo, reserveText, finiteGood } from './sim/reserves.js';
 import { ammoComing } from './marks.js';
@@ -405,7 +414,7 @@ export function createInfoModel(host) {
         if (r) status = [reserveText(r), 'warn'];
       }
       // Probe „Feuer am Osttor“: the oil under this pump is frozen until wave b.thawAt is over (sim/coldoil.js)
-      if (b.status === 'frozen') status = [t('Gefroren · läuft nach Welle {n}', { n: b.thawAt }), 'calm'];
+      if (b.status === 'frozen') status = thawsTooLate(state, b.thawAt) ? [t('Gefroren bis nach dem Finale'), 'warn'] : [t('Gefroren · läuft nach Welle {n}', { n: b.thawAt }), 'calm'];
       // QA 2026-12-01: ammo on the way in the build phase is no alarm („Munition kommt“, neutral).
       if (kind === 'tower' && ammoComing(state, b)) status = STATUS_TEXT.tower.coming;
       if (feed?.kind === 'radio') status = [t('Funkloch'), 'warn']; // QA 2026-12-04: the ammo does not come, a jammer holds it

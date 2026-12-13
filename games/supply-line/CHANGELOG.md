@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.327.4 – 2026-12-13 · Polarnacht: Die Pumpe sagt, wenn sie zu spät kommt
+- **Keine Falle mehr am Osttor:** Ab der Bauphase nach Welle 23 taut eine neue Pumpe erst nach dem Finale. Wählst du sie, steht im Bau-Hinweis rot „⚠ Zu spät: Die Pumpe taut erst nach dem Finale.“ – du siehst es, bevor du 180 Gold für Pumpe, Raffinerie und Flammenwerfer ausgibst.
+- Eine solche Pumpe zeigt im Fenster „Gefroren bis nach dem Finale“ statt „läuft nach Welle 25“.
+
 ## v0.327.3 – 2026-12-13 · Alter Vorposten mit verbundenem Netz lädt sicher (Codex #117)
 - Alte Vorposten-Spielstände mit verbundenen Netzen werden zusätzlich auf laufende Lieferungen geprüft: Eine Kohlelieferung über fünf Depots kommt nach dem Laden an der Schmelze an. Im Spiel ändert sich nichts.
 

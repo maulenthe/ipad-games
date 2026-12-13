@@ -1380,6 +1380,7 @@ export function createUI(root, handlers) {
       if (tool) {
         const d = CONFIG.buildings[tool];
         toolName.textContent = `${d.name}: ${note ? `${note} ` : ''}${d.hint}`; // note: map rule first (acidVulnNote)
+        toolName.classList.toggle('late', note.startsWith('⚠')); // QA 13.12.: „Zu spät“ stands red
         renderBalance(toolBal, balance);
         // QA 2026-12-02: a new tool shows the whole hint first; setToolFit shrinks it when it covers free tiles.
         if (tool !== fitTool) { fitTool = tool; fitRect = null; toolInfo.classList.remove('slim'); }

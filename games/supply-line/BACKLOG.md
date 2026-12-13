@@ -10,7 +10,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 ## Jetzt
 
 > **v0.327.0 – Jetzt oder Finale** (QA-Spaß 12.12., „ich tippe immer auf Grün“): Karte und Zeile „Jetzt (W n)“ rechnen gegen die nächste Welle (`sim/wavepower.js`: Panzer + verschenkter Rest), Tabelle auf allen Karten, zweite Zeile Boss oder „Finale (W n)“. Nur Anzeige. Test `wave-power.test.js`, Bild `tests/shot-hud.mjs`.
-> **v0.326.0 – Feuer am Osttor, Stufe 2:** Öl gefroren (`coldOil: 2`, `sim/coldoil.js`), Zähler „🔥 N Brut verbrannt“. Bild: `tests/shot-brood-fire.mjs <png> frozen`.
+> **v0.326.0 – Feuer am Osttor, Stufe 2:** Öl gefroren (`coldOil: 2`, `sim/coldoil.js`), Zähler „🔥 N Brut verbrannt“. Bild: `tests/shot-brood-fire.mjs <png> frozen`. QA-Spaß Stufe 2: 6/10 („eine Frist, keine Wahl“, Idee: Vorschau rechnet ab W20 Feuer gegen Meisterstufe mit Preis – erst nach dem Spaß-Tor). Zu-spät-Hinweis nach W23: v0.327.4.
 > **Probe „Feuer am Osttor“ (v0.323.0):** Kette C von Anfang an, Ölfeld (24–25, 13–14), Karte nach W19. **Bei Ja:** Kette C (mit gefrorenem Öl) auf Nordlager/Gletscher prüfen; offen: ohne Stufe 3 bleiben 876 Gold liegen. **Bei Nein:** `startTech`, Ölfeld und `coldOil` zurück, `broodAct` behält `fire`.
 > **Wartet aufs Spaß-Tor:** Ausblick aufs Finale (Nordlager), Feuer am Osttor (Polarnacht, jetzt Stufe 2). Säure zersetzt: bleibt → v0.325.0.
 > **Bei Ja Finale:** `CONFIG.finale.maps` + Salzküste, Ausgeschöpft (Balance 13.12., Bot-Test in `finale.test.js`); Frostsee erst, wenn der Plan neue Türme nennt.
@@ -72,6 +72,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- QA SOFORT Polarnacht: Pumpe nach W23 sagt „⚠ Zu spät“ vor dem Bau, Fenster „Gefroren bis nach dem Finale“ – v0.327.4
 - Spielstand-Robustheit D2: verbundenes Vorposten-Netz aus Spielcode v22 mit laufender Kohlelieferung lädt und läuft identisch weiter (Codex, #117) – v0.327.3
 - Spielstand-Robustheit D2: Vorposten-Lager und laufende Lieferungen aus Spielcode v22 bleiben beim Laden erhalten (Codex, #116) – v0.327.2
 - Code-Atlas Scheibe 37: Vorschau-Notizen und Bruch-Bericht nach der Niederlage in `defeatnotes.js` (`main.js` 1.678 → 1.651) – v0.327.1

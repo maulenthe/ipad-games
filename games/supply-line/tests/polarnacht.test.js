@@ -4,6 +4,7 @@
 // middle. From wave 9 saboteurs (map 9) cut the crossing from the HQ to the shore.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { CONFIG } from '../src/config.js';
 import { createState } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
@@ -268,6 +269,14 @@ test('Feuer am Osttor, Stufe 2: the oil is frozen – a pump runs after 2 whole 
   if (col != null) { k.tech.chainC = true; const r = applyAction(k, { type: 'build', building: 'pump', col, row }); if (r.ok) assert.equal(buildingAt(k, col, row).thawAt, undefined); }
   assert.match(toolNote(ID, 'pump'), /gefroren.*2 Wellen/);
   assert.equal(toolNote('kohlental', 'pump'), '');
+  // QA 13.12. (SOFORT): after W23 a new pump thaws only after the finale (W25) – the tool says so before the build
+  const at = (wave, phase) => Object.assign(camp(), { wave, phase });
+  assert.match(toolNote(ID, 'pump', at(22, 'build')), /gefroren.*2 Wellen/, 'after W22 it still runs in W25');
+  assert.match(toolNote(ID, 'pump', at(23, 'build')), /^⚠ Zu spät/);
+  assert.match(toolNote(ID, 'pump', at(23, 'wave')), /gefroren.*2 Wellen/, 'built during W23 it thaws after W24');
+  assert.match(toolNote(ID, 'pump', at(24, 'wave')), /^⚠ Zu spät/);
+  assert.ok(EN.text['⚠ Zu spät: Die Pumpe taut erst nach dem Finale.'].startsWith('⚠') && EN.text['Gefroren bis nach dem Finale']);
+  assert.match(readFileSync(new URL('../src/infomodel.js', import.meta.url), 'utf8'), /thawsTooLate\(state, b\.thawAt\) \? \[t\('Gefroren bis nach dem Finale'\)/);
   assert.ok(EN.text['Das Öl ist gefroren: Die Pumpe läuft erst {n} Wellen nach dem Bau.'] && EN.text['Gefroren · läuft nach Welle {n}'] && EN.text['🔥 {n} Brut verbrannt']);
   // the advice: without a running pump it names the lead time, with one the plain second way
   const b = { boss: 'colossus', brood: 'swarm', n: 12, hard: ['Großkaliber'], fire: true };

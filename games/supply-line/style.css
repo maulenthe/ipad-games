@@ -369,6 +369,7 @@ textarea {
 }
 .tool-info b, .tool-info span { display: block; text-align: center; }
 .tool-info b { font-weight: 600; }
+.tool-info b.late { color: var(--danger); } /* QA 13.12.: „Zu spät“ before a pump that never thaws */
 .tool-info span { color: var(--muted); font-size: var(--fs-label); margin-top: var(--space-1); }
 .tool-info.hidden, #ui.coaching .tool-info { display: none; }
 /* QA 2026-12-02 (Kohlental): one line when the whole hint would cover free tiles, or once a tile is pinned. */
