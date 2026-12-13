@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.103.1 · 2026-12-13 · Alles steht richtig hintereinander
+
+- **Was vorn steht, verdeckt, was dahinter steht:** Bisher wurden die Gebäude in der Reihenfolge gezeichnet, in der du sie gebaut hast. Ein später gebautes Haus hinter einem anderen schob sich dann davor, und die Burg deckte Häuser vor ihrem Tor zu. Jetzt steht alles in der richtigen Tiefe: Was weiter unten im Bild steht, ist vorn. Häuser vor der Burg sind ganz zu sehen, ein Turm hinter der Burg steht hinter ihr.
+- Bauvorschau, Sammelpunkt und Angriffswege liegen jetzt auch über der Burg und werden von ihr nicht mehr verdeckt.
+
 ## v0.103.0 · 2026-12-13 · Mondnacht im Dorf
 
 - **Die Burg steht nachts im Mondlicht:** Bisher leuchtete der Bergfried in der Nacht fast so hell wie am Tag. Jetzt liegen Burg, Häuser, Türme und Werkstätten in kühlem Mondblau. Dächer sind dunkler als die Mauern am Boden, Fugen und Schatten bleiben sichtbar.

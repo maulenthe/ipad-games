@@ -11,6 +11,17 @@ const TAU = Math.PI * 2;
 let poolCanvas = null;
 
 /** NK-113: a warm pool of light with a soft, bell-shaped edge (no disc). Draw it with `screen`, so grass turns amber, not grey. */
+/** NK-123: buildings drawn back to front (lower on screen = in front). Fills `out` with the slots sorted by y and
+ * returns the index of the first one at or below `splitY` – the keep is drawn between the two groups. */
+export function depthOrder(slots, splitY, out) {
+  out.length = 0;
+  for (const s of slots) out.push(s);
+  out.sort((a, b) => a.y - b.y || a.id - b.id);
+  let front = 0;
+  while (front < out.length && out[front].y < splitY) front++;
+  return front;
+}
+
 export function warmPool() {
   if (poolCanvas) return poolCanvas;
   poolCanvas = document.createElement('canvas');

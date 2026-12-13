@@ -177,7 +177,8 @@ export const THEME = {
     // NK-079 damage: grey smoke below 66 % LP, flames below 33 %; ruins smoulder on ash.
     smokeBelow: 0.66, fireBelow: 0.33, smokeDark: ['#5a5054', '#8f8798'], ash: ['#7d7369', '#2b2a33'], char: '#3d332f' },
   // The keep per stage (0 wooden tower .. 3 fortress): sprite size and yard radius in keep radii / world units.
-  keep: { size: [4.4, 4.8, 5.2, 5.6], yard: [64, 74, 86, 98], torches: [2, 3, 4, 6], yardNight: 0.6, yardLight: 0.55,
+  // NK-123: buildings at or below `front` keep radii (the yard centre) stand in front of the keep and are drawn after it.
+  keep: { front: 0.42, size: [4.4, 4.8, 5.2, 5.6], yard: [64, 74, 86, 98], torches: [2, 3, 4, 6], yardNight: 0.6, yardLight: 0.55,
     names: ['Holzturm', 'Steinturm', 'Steinburg', 'Festung'] },
   // 3.0: a lane starts as a thin trodden track and wears in over `wearNights` to its full width
   // (base + perLoad × √traffic, at most max); from `rutsFrom` px it shows cart ruts and pebbles.

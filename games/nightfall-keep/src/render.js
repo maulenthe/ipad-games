@@ -5,7 +5,7 @@ import { createBattlePainter } from './render-battle.js';
 import { createPreviewPainter } from './render-preview.js';
 // Drawing only – never mutates game state. Colours come from theme.js (ART.md: pastel fairy-tale realm).
 import { CONFIG } from './config.js';
-import { oval, softLight, strikeLines, synergyText, archerBow, drawPool, hitShake } from './drawing.js';
+import { oval, softLight, strikeLines, synergyText, archerBow, drawPool, hitShake, depthOrder } from './drawing.js';
 import { THEME, alpha, mix, blendPalette } from './theme.js';
 import { applyCamera } from './engine/camera.js';
 import { attackEntrance, pointOnPath, mapBounds } from './sim/map.js';
@@ -41,6 +41,7 @@ export function createRenderer(canvas) {
   const ctx = canvas.getContext('2d', { alpha: false });
   let dpr = 1;
   let blend = 0; // 0 = day palette, 1 = night palette
+  const depthSlots = []; // NK-123: reused every frame (no allocation)
   let lastNow = 0;
   const P = blendPalette(0);
 
@@ -818,9 +819,15 @@ export function createRenderer(canvas) {
       if (!line || line.parts.find(id => isRoadBarrierSlot(state, id)) !== s.id) continue;
       drawWallLine(ctx, line, blend, glow, s.pathId == null ? strongest : s.building, wallGates(state, line), now);
     }
+    // NK-123: back to front – buildings behind the keep, the keep, then the buildings in front of it.
+    const front = depthOrder(state.slots, CONFIG.map.castle.radius * THEME.keep.front, depthSlots);
     setSpriteNight(blend);
-    for (const s of state.slots) drawBuilding(state, s, now);
+    for (let i = 0; i < front; i++) drawBuilding(state, depthSlots[i], now);
+    drawCastle(state, now);
+    for (let i = front; i < depthSlots.length; i++) drawBuilding(state, depthSlots[i], now);
     setSpriteNight(0);
+    drawDamage(ctx, state, now, blend, -CONFIG.map.castle.radius * THEME.keep.size[castleProjectLevel(state)] * 0.3,
+      (id) => morningSmoke(state, id, now));
     drawVillageAir(ctx, state, now, blend, terrain);
     // Ring wall preview: the way that stays open, and a ring on the gap it slips through.
     const gaps = view.placement?.wallLine?.ring ? view.placement.closes ?? [] : [];
@@ -861,11 +868,6 @@ export function createRenderer(canvas) {
       drawLinks(sel.x, sel.y, slotLinks(state, sel), z, sel.building?.type);
     }
     drawRally(state, view.rally, sel, z);
-    setSpriteNight(blend);
-    drawCastle(state, now);
-    setSpriteNight(0);
-    drawDamage(ctx, state, now, blend, -CONFIG.map.castle.radius * THEME.keep.size[castleProjectLevel(state)] * 0.3,
-      (id) => morningSmoke(state, id, now));
     drawTroops(state, terrain, now, dt);
     drawEnemies(state, blend);
     drawProjectiles(state, blend);
