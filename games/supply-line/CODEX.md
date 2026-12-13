@@ -14,6 +14,7 @@ SLC-030 Bergpass (#94, #97, #99: Steigung, Seilbahn, Steigungsband) und SLC-031 
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
+- 13.12. · D2 vorbereitet: Historischer v41-Code baut ein Netz auf Ausgeschöpft und leert ein Waldvorkommen von 100 auf 0. Beide Zwischenstände laden mit unverändertem Vorrat und laufen 200 Ticks identisch weiter; das letzte bereits begonnene Holzstück darf fertig werden. Startgold und Leben sind für den Nachbau erhöht.
 - 13.12. · D2 Folge: Ein mit v22 gebautes, durch fünf Depots verbundenes Vorposten-Netz lädt samt Kohlelieferung zur Schmelze; die Lieferung kommt nach dem Laden an und die Fortsetzung bleibt über 400 Ticks identisch. Für den Nachbau sind Gold und Leben erhöht; die Vier-Depot-Herausforderung ist nicht erfüllt.
 - 13.12. · D2 Vorposten: Der historische v22-Code erzeugt zwei echte Stände mit Sägewerk und Armbrust: einen mit laufender Lieferung und einen mit 9 Holz im Vorposten. Laden erhält beide HQ-Lager und die Lieferung; nach erneutem Laden 100 Ticks gleicher Weiterlauf. Startgold wurde für den Nachbau erhöht.
 - 13.12. · D2 Folge: Version 31 baut HQ II–V mit damaligen Aktionen; die gespeicherten Stufen IV/V laden samt investiertem Gold und Vorrat und laufen nach erneutem Laden identisch weiter. Endlos-Welle, Forschung und Startgold sind für den Nachbau gesetzt, kein natürlich gespielter Fortschritt.
