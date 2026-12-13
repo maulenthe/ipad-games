@@ -618,12 +618,13 @@ THEME.mountainArt = {
 // breaks the grid; the strokes fade in `fadeSteps` bands to `fade` × alpha at the bottom edge. Avalanche fences: `n`
 // along the top edge, `len` tiles, `inset` tiles below it, `posts` posts `post` tiles long.
 // ART Y2/Y4: hachures only in the top `depth` tiles under the top edge (rows in brick bond), below only the tilt.
-THEME.slopeArt = { len: 0.35, w: 1.5, every: 0.25, step: 0.5, depth: 2, jitter: 0.07, jitterLen: 0.2, fadeSteps: 3, fade: 0.45,
-  color: 'rgba(232,239,233,0.18)', edge: 'rgba(232,239,233,0.25)',
-  edgeW: 2, lift: 'rgba(255,255,255,0.04)', sink: 'rgba(0,0,0,0.06)',
-  fence: { n: 3, len: 0.8, inset: 0.3, posts: 4, post: 0.1, color: '#5a5f66', w: 1.5 } };
-// ART Y2 / Q3 by day: dark hachures #5e6a62 @ 0.45, the top edge #4a5a52 @ 0.5 (the rest as at night).
-THEME.slopeArtDay = { ...THEME.slopeArt, color: 'rgba(94,106,98,0.45)', edge: 'rgba(74,90,82,0.5)' };
+// QA-Spaß 13.12. (Bergpass: „wie ein Lineal“): each hachure is a wedge `wedge` tiles wide at the top, a point downhill;
+// no line on the top edge. w = width of the lesson's light strokes (px).
+// Fewer, larger wedges (0.8 × 0.2 tiles, 3 rows in the top 2 tiles) – they still read at start zoom; no fences.
+THEME.slopeArt = { len: 0.8, w: 1.5, wedge: 0.2, every: 0.45, step: 0.8, depth: 2, jitter: 0.07, jitterLen: 0.2, fadeSteps: 3,
+  fade: 0.45, color: 'rgba(232,239,233,0.18)', lift: 'rgba(255,255,255,0.04)', sink: 'rgba(0,0,0,0.06)' };
+// ART Y2 / Q3 by day: dark hachures #5e6a62 @ 0.45 (the rest as at night).
+THEME.slopeArtDay = { ...THEME.slopeArt, color: 'rgba(94,106,98,0.45)' };
 THEME.clear = 'rgba(0,0,0,0)'; // the transparent middle stop of a gradient (slope and dome light)
 // ART A2 Kantenlicht: light from top left – a hairline on the top and left contour of every body and socket.
 THEME.edgeLight = { color: 'rgba(241,237,228,0.14)', width: 0.5 }; // width × the outline width of the box

@@ -51,7 +51,7 @@ function topEdge(map, [c0, r0, w, h], T) {
 
 /**
  * ART U2 „Der Hang als Bergstriche“ (terrain cache): the ground tilts (lighter at the top edge, darker at the bottom),
- * hachures down the fall line, a line on the top edge and at most `fence.n` avalanche fences just below it.
+ * wedge hachures down the fall line – no line on the top edge, no fences (QA-Spaß 13.12.: they read as a ruler with "]").
  */
 export function drawSlopes(g, map, T) {
   const H = map.day ? THEME.slopeArtDay : THEME.slopeArt; // ART Y2: dark hachures on the light rock
@@ -59,7 +59,7 @@ export function drawSlopes(g, map, T) {
   g.save();
   for (const rect of map.slopes ?? []) {
     const [c0, r0, w, h] = rect;
-    const [ex0, ey0, ex1, ey1] = topEdge(map, rect, T);
+    const [ex0, ey0] = topEdge(map, rect, T);
     const D = (fx ? w : h) * T;
     const grad = g.createLinearGradient(ex0, ey0, ex0 + fx * D, ey0 + fy * D);
     grad.addColorStop(0, H.lift);
@@ -67,45 +67,23 @@ export function drawSlopes(g, map, T) {
     grad.addColorStop(1, H.sink);
     g.fillStyle = grad;
     g.fillRect(c0 * T, r0 * T, w * T, h * T);
-    // hachures in `fadeSteps` bands: full at the top edge, `fade` × the alpha at the bottom edge
-    g.strokeStyle = H.color;
-    g.lineWidth = H.w;
+    // hachures as wedges in `fadeSteps` bands: `wedge` tiles wide at their top, a point downhill (QA-Spaß 13.12.: thin
+    // strokes under a line on the top edge read as a ruler); full at the top edge, `fade` × the alpha at the bottom edge
+    const half = (H.wedge / 2) * T;
+    g.fillStyle = H.color;
     for (let b = 0; b < H.fadeSteps; b++) {
       g.globalAlpha = 1 - ((1 - H.fade) * b) / (H.fadeSteps - 1);
       g.beginPath();
       eachHachure(map, rect, T, (x0, y0, x1, y1, u) => {
         if (Math.min(H.fadeSteps - 1, Math.floor(u * H.fadeSteps)) !== b) return;
-        g.moveTo(x0, y0); g.lineTo(x1, y1);
+        const l = Math.hypot(x1 - x0, y1 - y0) || 1;
+        const nx = ((y0 - y1) / l) * half;
+        const ny = ((x1 - x0) / l) * half;
+        g.moveTo(x0 + nx, y0 + ny); g.lineTo(x0 - nx, y0 - ny); g.lineTo(x1, y1); g.closePath();
       });
-      g.stroke();
+      g.fill();
     }
     g.globalAlpha = 1;
-    g.strokeStyle = H.edge;
-    g.lineWidth = H.edgeW;
-    g.beginPath(); g.moveTo(ex0, ey0); g.lineTo(ex1, ey1); g.stroke();
-    // avalanche fences along the contour, spread over the top edge
-    const F = H.fence;
-    const B = (fx ? h : w) * T;
-    const ax = (ex1 - ex0) / B; // unit along the edge
-    const ay = (ey1 - ey0) / B;
-    g.strokeStyle = F.color;
-    g.lineWidth = F.w;
-    g.lineCap = 'round';
-    g.beginPath();
-    for (let k = 0; k < F.n; k++) {
-      const m = ((k + 0.5) / F.n) * B;
-      const cx = ex0 + ax * m + fx * F.inset * T;
-      const cy = ey0 + ay * m + fy * F.inset * T;
-      if (map.terrainAt(Math.floor(cx / T), Math.floor(cy / T)) === TERRAIN.path) continue;
-      const half = (F.len / 2) * T;
-      g.moveTo(cx - ax * half, cy - ay * half); g.lineTo(cx + ax * half, cy + ay * half);
-      for (let i = 0; i < F.posts; i++) { // posts stand downhill
-        const s = -half + (i * 2 * half) / (F.posts - 1);
-        g.moveTo(cx + ax * s, cy + ay * s); g.lineTo(cx + ax * s + fx * F.post * T, cy + ay * s + fy * F.post * T);
-      }
-    }
-    g.stroke();
-    g.lineCap = 'butt';
   }
   g.restore();
 }

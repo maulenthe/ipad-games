@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.321.1 – 2026-12-13 · Der Hang fällt sichtbar ab
+- **Bergstriche als Keile:** Am Bergpass stehen unter der Kante jetzt breite Keile, die nach unten spitz werden – wie auf einer alten Landkarte. Du siehst ohne Text: Hier fällt der Hang ab, Träger sind dort langsamer.
+- Die Linie an der Oberkante und die kleinen Lawinenzäune sind weg. Zusammen sahen sie aus wie ein Lineal mit Klammern.
+
 ## v0.321.0 – 2026-12-13 · Die Winterfront bei Tag – 14 von 15 Karten im Licht
 - **Eisgang, Gletscher und Nordlager bei Tag:** Weißer Schnee, ein dunkler Pfad, Kiefern mit Schneekappe – wie am Frostsee. Damit liegt das ganze Spiel bei Tag. Nur die Polarnacht bleibt Nacht: Sie ist das Finale.
 - **Nach dem Eisbruch ist der Fluss blau:** Am Eisgang wird das offene Wasser kein schwarzer Graben mehr. Du siehst einen blauen Fluss mit weißen Schollen.

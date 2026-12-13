@@ -9,7 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
-> **Stand v0.321.0 (SL-Lead, 13.12.) – ART Y fertig (CEO: Optik „Tag“):** Schritte 1–4 gebaut (v0.318–v0.321), 14 von 15 Karten bei Tag, Polarnacht bleibt Nacht. Schritt 4: Eisgang (offenes Wasser = Fluss bei Tag), Gletscher (helle Zunge), Nordlager. Offen aus Y2: „Salz mit Rand“ (prüft Art). Nächstes: QA-Befund Hang am Bergpass (Keile statt Lineal, FEEDBACK 13.12.) oder Atlas-Scheibe (siehe „Sonst“).
+> **Stand v0.321.0 (SL-Lead, 13.12.) – ART Y fertig (CEO: Optik „Tag“):** Schritte 1–4 gebaut (v0.318–v0.321), 14 von 15 Karten bei Tag, Polarnacht bleibt Nacht. Schritt 4: Eisgang (offenes Wasser = Fluss bei Tag), Gletscher (helle Zunge), Nordlager. Offen aus Y2: „Salz mit Rand“ (prüft Art). Hang am Bergpass als Keile ohne Kante und Zäune (v0.321.1, QA 13.12.). Nächstes: Atlas-Scheibe (siehe „Sonst“) oder Art-Abnahme Winter bei Tag.
 > **Wartet aufs Spaß-Tor 13.12.:** Säure zersetzt (Salzküste, 14:35), Ausblick aufs Finale (Nordlager, 17:45). Wintertag: Ja (CEO 13.12.) → ART Y.
 > **Bei Ja:** Säure → Hafenfestung nachmessen (`acid-flak-try.mjs`, `GROW=1`). Finale → `CONFIG.finale.maps` + Salzküste, Ausgeschöpft (Balance 13.12., Bot-Test in `finale.test.js`); Frostsee erst, wenn der Plan neue Türme nennt; Rechenzeit iPad prüfen.
 > **Sonst:** Atlas `main.js` (`updateUI` 122 Zeilen: Phasenwechsel-Block Welle → Bau), `render.js` (`drawBuildings` 117, `drawFront` mit `roadEdges`), oder Ideen „Armbrust: Kadenz mit eigenem Moment“ / „Brand-Regel“ als Probe, sobald ein Platz frei ist.
@@ -68,6 +68,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- Hang am Bergpass als Keile statt Lineal (QA-Spaß 13.12.) – v0.321.1
 - Tag auf allen Karten (ART Y): 14 von 15 Karten bei Tag, Polarnacht bleibt Nacht – v0.318.0–v0.321.0
 - Schilder auf der Platte (ART Z1–Z5): neben dem Ding, nie darauf, 13 px, Chip bei weitem Zoom – v0.316.0, Bewegung v0.317.0
 - Flammenwerfer brennt heißer (Brand 8 → 12): Vorposten „getrennt“ 7 → 14 ♥ – v0.309.0
