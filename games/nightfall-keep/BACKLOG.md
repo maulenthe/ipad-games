@@ -64,15 +64,15 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 34. ~~**NK-111 Was das Dorf heimträgt (v0.94.0, QA 12.12. 6/10)**~~ – erledigt: `pair` je Bewohner aus `linkedPairs` (nur `income`-Regeln), `villagerPose` gibt `since` für „home“, Schild „+N 🪙“ an der Tür (`pairTag`, bildschirmfest über `z`); Bewohner größer (`folkScale` 1,9). Test in `village-life.test.js`.
 
 36. ~~**NK-113 Warmes Nachtlicht (v0.96.0)**~~ – erledigt: weicher Lichtfleck je Gebäude (`drawPool`/`warmPool` in `drawing.js`, `screen`), Mondblau auf Gebäudebildern (`setSpriteNight` in `sprites.js`, Kopie je Bild einmal), Test `night-light.test.js`. Fenster leuchten (v0.97.0, `THEME.nightLight.windows` je Haus-Bild, `drawWindows` in `render.js`).
+37. ~~**NK-114 Das ganze Dorf leuchtet (v0.98.0)**~~ – erledigt: Fenster für Bergfried (alle 4 Stufen), Kaserne (3 Bilder), Markt, Gilde, Magierturm; `drawBuildingSprite` gibt den Namen des Bildes zurück, `drawWindows(name, x, y, size, lit, seed, now)`. Test in `night-light.test.js`.
 
-### Übergabenotiz (2026-12-12, v0.97.0)
+### Übergabenotiz (2026-12-13, v0.98.0)
 
-- **Nachtlicht (v0.96.0):** `drawLights(state, now)` in `render.js` zeichnet nach den Dorf-Details die Lichtflecken (`THEME.nightLight`); `setSpriteNight(blend)` nur um Gebäude-Schleife und `drawCastle`. Laterne der Bewohner: `drawPool` in `village-life.js`.
-- **Morgen (v0.95.0):** `startDawn`/`mendRoutes` in `village-life.js`; `at = Infinity`, solange ein Panel offen ist. **Wasser:** `src/water.js`. **Abend:** `homeRun`/`homeLight`.
-- **Dorf:** `villagers(state, T)`, Paar-Gold `v.pair`. **Kronrat:** `ui-council.js`, `sim/council.js`.
+- **Nachtlicht:** `drawLights` (Flecken am Boden), `drawWindows(name, x, y, size, lit, seed, now)` (Fenster je Bild aus `THEME.nightLight.windows`, Lage von Hand gemessen), `setSpriteNight` (Mondblau). Häuser: `lit = homeLight`; Burg, Kaserne, Markt, Gilde, Magierturm: immer.
+- **Morgen:** `startDawn`/`mendRoutes` in `village-life.js`. **Wasser:** `src/water.js`. **Dorf:** `villagers(state, T)`, Paar-Gold `v.pair`. **Kronrat:** `ui-council.js`.
 - **Belagerung:** `siege.hp` in `sim/waves.js`. **Plünderung:** `sim/plunder.js`. **Mauern:** `render-walls.js`. **Gegner antippen:** `sim/enemy-info.js`.
-- Fenster: Lage je Bild von Hand in `THEME.nightLight.windows` (Häuser; Markt, Gilde und Burg noch ohne).
-- Nächstes: Fenster auch für Burg, Kaserne, Markt; CEO-Auftrag „Tests und Struktur“ (`ui.js` 867, `render.js` ~880).
+- Noch ohne Fenster: Bogenturm-Pfade, Magierturm Feuer/Frost, Mine, Steinmetz, Holzfäller (Arbeitsplätze, nachts leer – Absicht).
+- Nächstes: Burghof nachts als helle Scheibe (Pflaster `P.stone`) dämpfen; Dorf-Optik weiter nach 3.0 Punkt 6.
 
 ## Frühere Prüfpunkte
 

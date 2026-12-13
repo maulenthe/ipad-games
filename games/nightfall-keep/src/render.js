@@ -35,7 +35,8 @@ export function createRenderer(canvas) {
   const castleSprite = loadSprite('keep-castle');
   const campSprite = loadSprite('enemy-camp');
   // The keep by stage: wooden tower, stone tower, stone castle, fortress.
-  const keepSprites = [loadSprite('keep-wood'), castleSprite, loadSprite('keep-castle-2-v2'), loadSprite('keep-castle-3')];
+  const keepSpriteNames = ['keep-wood', 'keep-castle', 'keep-castle-2-v2', 'keep-castle-3'];
+  const keepSprites = keepSpriteNames.map(loadSprite);
   const ctx = canvas.getContext('2d', { alpha: false });
   let dpr = 1;
   let blend = 0; // 0 = day palette, 1 = night palette
@@ -147,16 +148,16 @@ export function createRenderer(canvas) {
     }
   }
 
-  /** NK-113: the windows of a house picture glow at night once its people are home (spill on the wall around them). */
-  function drawWindows(name, s, now, size) {
+  /** NK-113/NK-114: the windows of a building picture glow at night (spill on the wall around them). `lit` dims a house until its people are home. */
+  function drawWindows(name, x, y, size, lit, seed, now) {
     const L = THEME.nightLight;
-    const lit = homeLight(s.id, now) * blend;
-    if (lit <= 0) return;
-    const f = 1 + L.flicker * Math.sin(now * 4.3 + s.id * 3);
+    const k = lit * blend;
+    if (k <= 0.05) return;
+    const f = 1 + L.flicker * Math.sin(now * 4.3 + seed * 3);
     for (const [u, v, rx, ry] of L.windows[name] ?? []) {
-      const x = s.x + u * size; const y = s.y - 6 + v * size;
-      drawPool(ctx, x, y, rx * size * 2.2, ry * size * 1.8, L.windowOpacity * 0.5 * lit * f);
-      drawPool(ctx, x, y, rx * size, ry * size, L.windowOpacity * lit * f);
+      const wx = x + u * size; const wy = y + v * size;
+      drawPool(ctx, wx, wy, rx * size * 2.2, ry * size * 1.8, L.windowOpacity * 0.5 * k * f);
+      drawPool(ctx, wx, wy, rx * size, ry * size, L.windowOpacity * k * f);
     }
   }
 
@@ -586,10 +587,10 @@ export function createRenderer(canvas) {
       // The picture's door looks to the lower left: a house whose lane leaves to the right is mirrored (door to the lane).
       const lane = villageLanes(state).find(l => l.seed === s.id);
       if (lane && lane.cx > s.x) { ctx.translate(s.x, 0); ctx.scale(-1, 1); ctx.translate(-s.x, 0); }
-      const look = !b.path && loadSprite(houseSpriteName(s.id));
-      const drawn = !flash && ((look && drawSprite(ctx, look, s.x, s.y - 6, 61)) || drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 6, 61));
+      const look = !b.path && houseSpriteName(s.id);
+      const drawn = !flash && ((look && drawSprite(ctx, loadSprite(look), s.x, s.y - 6, 61) && look) || drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 6, 61));
       if (!drawn) drawHouse(s.x, s.y, flash);
-      else if (look?.naturalWidth && blend > 0.05) drawWindows(houseSpriteName(s.id), s, now, 61);
+      else drawWindows(drawn, s.x, s.y - 6, 61, homeLight(s.id, now), s.id, now);
     }
     else if (b.type === 'archer') {
       if (!drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 64)) {
@@ -599,7 +600,9 @@ export function createRenderer(canvas) {
       }
     }
     else if (b.type === 'mage') {
-      if (!drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 64)) {
+      const drawn = drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 64);
+      if (drawn) drawWindows(drawn, s.x, s.y - 5, 64, 1, s.id, now);
+      else {
         drawTower(s.x, s.y, flash, b.path === 'fire' ? A.fire : b.path === 'frost' ? A.towerTop : A.grove);
         ctx.fillStyle = A.grove;
         ctx.beginPath(); ctx.moveTo(s.x, s.y - 23); ctx.lineTo(s.x + 9, s.y - 8);
@@ -620,7 +623,9 @@ export function createRenderer(canvas) {
     else if (b.type === 'gate') drawGate(s, flash);
     else if (b.type === 'fireTrap') drawTrap(s);
     else if (b.type === 'barracks') {
-      if (!drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 3, 66)) drawBarracks(s.x, s.y, flash);
+      const drawn = drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 3, 66);
+      if (drawn) drawWindows(drawn, s.x, s.y - 3, 66, 1, s.id, now);
+      else drawBarracks(s.x, s.y, flash);
     }
     else if (b.type === 'mine') {
       if (flash || !drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 64)) drawMine(s.x, s.y, flash);
@@ -692,7 +697,9 @@ export function createRenderer(canvas) {
     const spriteY = -size * 0.105;
     const barY = yardY + yard * 0.6 + 8;
     const sprite = keepSprites[stage];
-    const drawn = drawSprite(ctx, sprite, 0, spriteY, size) || drawSprite(ctx, castleSprite, 0, spriteY, size);
+    const drawn = (drawSprite(ctx, sprite, 0, spriteY, size) && keepSpriteNames[stage])
+      || (drawSprite(ctx, castleSprite, 0, spriteY, size) && 'keep-castle');
+    if (drawn) drawWindows(drawn, 0, spriteY, size, 1, 0, now);
     if (!drawn) {
       // Canvas keep: the same stone tower, scaled with the stage.
       const k = K.size[stage] / K.size[1];

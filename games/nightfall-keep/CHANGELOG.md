@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.98.0 · 2026-12-13 · Das ganze Dorf leuchtet
+
+- **Die Burg hat Licht in den Fenstern:** Nachts glühen die Fenster des Bergfrieds warm aus dem Mondlicht – beim Holzturm das eine Fenster unter dem Dach, bei der Steinburg und der Festung die Fenster in Türmen und Mauern. Je größer die Burg wird, desto mehr Fenster leuchten.
+- **Kaserne, Markt, Gilde und Magierturm leuchten auch:** In der Kaserne brennt Licht über der Tür, der Markt hat eine helle Ladentür, die Gilde viele kleine Fenster bis in den Turm, der Magierturm zwei helle Bogenfenster. Sie leuchten die ganze Nacht.
+- So siehst du nachts auf einen Blick, wo dein Dorf lebt und wo die Burg steht.
+
 ## v0.97.0 · 2026-12-12 · Fenster leuchten
 
 - **Die Fenster der Häuser leuchten nachts:** Sind die Leute zu Hause, glühen die Fenster warm aus dem Mondlicht heraus, und das Licht fällt ein wenig auf die Wand daneben. Jedes der drei Haus-Gesichter hat seine eigenen Fenster: das Fachwerkhaus zwei hohe, das Strohdachhaus drei (eins im Dach), das Schindelhaus den Erker.

@@ -74,3 +74,17 @@ test('NK-113: every house look has lit windows inside its picture', async () => 
     }
   }
 });
+
+test('NK-114: the keep in every stage, every barracks, market, guild and mage tower have lit windows; each names a picture in the game', async () => {
+  const { buildingSpriteName } = await import('../src/sprites.js');
+  const { readFileSync } = await import('node:fs');
+  const listed = readFileSync(new URL('../assets/ASSETS.md', import.meta.url), 'utf8');
+  const lit = ['keep-wood', 'keep-castle', 'keep-castle-2-v2', 'keep-castle-3', buildingSpriteName('barracks'),
+    buildingSpriteName('barracks', 'knights'), buildingSpriteName('barracks', 'spears'), buildingSpriteName('house', 'market'),
+    buildingSpriteName('house', 'guild'), buildingSpriteName('mage')];
+  for (const name of lit) assert.ok(THEME.nightLight.windows[name]?.length, name + ' has windows');
+  for (const [name, windows] of Object.entries(THEME.nightLight.windows)) {
+    assert.ok(listed.includes('`' + name + '.png`'), name + ' is a picture the game loads');
+    for (const [u, v, rx, ry] of windows) assert.ok(Math.abs(u) + rx < 0.5 && Math.abs(v) + ry < 0.5, name + ': inside the picture');
+  }
+});

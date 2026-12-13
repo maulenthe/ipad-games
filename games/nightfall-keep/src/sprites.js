@@ -112,10 +112,10 @@ export function drawSprite(ctx, image, x, y, size) {
   return true;
 }
 
-/** A missing specialization falls back to its base sprite, then to the caller's drawing. */
+/** A missing specialization falls back to its base sprite, then to the caller's drawing. Returns the drawn picture's name ('' if none). */
 export function drawBuildingSprite(ctx, type, path, x, y, size) {
   const name = buildingSpriteName(type, path);
-  if (name && drawSprite(ctx, loadSprite(name), x, y, size)) return true;
+  if (name && drawSprite(ctx, loadSprite(name), x, y, size)) return name;
   const base = buildingSpriteName(type);
-  return Boolean(base && base !== name && drawSprite(ctx, loadSprite(base), x, y, size));
+  return base && base !== name && drawSprite(ctx, loadSprite(base), x, y, size) ? base : '';
 }

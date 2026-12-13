@@ -61,11 +61,11 @@ test('a missing upgrade image uses the base sprite and shared callers reuse a lo
     assert.equal(loadSprite('tower-archer'), loadSprite('tower-archer'));
     const drawn = [];
     const ctx = { drawImage(image) { drawn.push(image.src); } };
-    assert.equal(drawBuildingSprite(ctx, 'archer', 'longbow', 0, 0, 64), true);
+    assert.equal(drawBuildingSprite(ctx, 'archer', 'longbow', 0, 0, 64), 'tower-archer-longbow');
     assert.match(drawn.pop(), /tower-archer-longbow\.png$/);
-    assert.equal(drawBuildingSprite(ctx, 'archer', 'ballista', 0, 0, 64), true);
+    assert.equal(drawBuildingSprite(ctx, 'archer', 'ballista', 0, 0, 64), 'tower-archer', 'the name of the picture drawn (base, for its windows)');
     assert.match(drawn.pop(), /tower-archer\.png$/);
-    assert.equal(drawBuildingSprite(ctx, 'mason', null, 0, 0, 64), false);
+    assert.equal(drawBuildingSprite(ctx, 'mason', null, 0, 0, 64), '');
   } finally {
     globalThis.fetch = originalFetch;
     if (originalImage === undefined) delete globalThis.Image;
