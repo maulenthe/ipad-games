@@ -1,0 +1,57 @@
+// Debug and smoke hooks (moved out of main.js, Code-Atlas Scheibe 26): window.__game for the QA, art and smoke scripts
+// (scripts/smoke.mjs, tests/*.mjs), window.__smoke for the scripted smoke run. Side-effect free for players.
+// installDevHooks(host) – host: { now: () => state, dispatch, cam, renderer, ui, start(mapId, difficulty),
+//   pick(type), select(id), hudCover(), closeTitle(), selectFirst(type) }
+import { CONFIG } from './config.js';
+import { step } from './sim/state.js';
+import { TERRAIN, getMap } from './sim/map.js';
+import { screenToWorld, worldToScreen } from './engine/camera.js';
+
+export function installDevHooks(host) {
+  const T = CONFIG.world.tile;
+  const { cam, dispatch, ui, renderer } = host;
+  window.__game = {
+    get state() { return host.now(); }, dispatch, cam,
+    // QA scripts: start a map without the tutorial and pick a build tool as a player would.
+    start: host.start,
+    pick: host.pick,
+    // Art checks: open the panel of a building (panel height at 1180×820).
+    select: host.select,
+    // U9 „Karte frei“ (tests/hud-cover.mjs): path tiles of the map in the current view under a HUD element.
+    hudCover: () => host.hudCover(),
+    // POLISH 2 (tests/tap-cover.mjs): the screen point of a tile centre (CSS px) and a toast as the game shows it.
+    tileAt: (c, r) => { const p = worldToScreen(cam, (c + 0.5) * T, (r + 0.5) * T); return [p.x, p.y]; },
+    toast: (text, soft = false) => ui.showToast(text, 2500, false, soft),
+    // POLISH 2 „Schilder“ (tests/sign-cover.mjs): canvas labels of the last frame (screen rects), live enemies on screen,
+    // and whether a screen rect covers the centre of a path tile.
+    labels: () => renderer.labels,
+    foes: () => host.now().enemies.filter((e) => e.hp > 0).map((e) => { const p = worldToScreen(cam, e.x * T, e.y * T); return [p.x, p.y]; }),
+    pathUnder: (r) => {
+      const map = getMap(host.now().mapId);
+      const a = screenToWorld(cam, r.left, r.top);
+      const b = screenToWorld(cam, r.right, r.bottom);
+      for (let row = Math.max(0, Math.floor(a.y / T)); row <= Math.min(map.rows - 1, Math.floor(b.y / T)); row++) {
+        for (let c = Math.max(0, Math.floor(a.x / T)); c <= Math.min(map.cols - 1, Math.floor(b.x / T)); c++) {
+          const x = (c + 0.5) * T;
+          const y = (row + 0.5) * T;
+          if (x > a.x && x < b.x && y > a.y && y < b.y && map.terrain[row * map.cols + c] === TERRAIN.path) return true;
+        }
+      }
+      return false;
+    },
+  };
+  // Scripted smoke run: a small working defence, then fast-forward into wave 1.
+  window.__smoke = () => {
+    host.closeTitle(); // the scripted run plays the match behind the main menu
+    const state = host.now();
+    if (state.buildings.length === 1 && state.wave === 0) {
+      for (const [building, col, row] of [['sawmill', 11, 7], ['boltshop', 10, 9], ['crossbow', 9, 5], ['crossbow', 8, 10], ['crossbow', 7, 6]]) {
+        dispatch({ type: 'build', building, col, row });
+      }
+      dispatch({ type: 'startWave' });
+      const dt = 1 / CONFIG.sim.tickRate;
+      for (let i = 0; i < 22 * CONFIG.sim.tickRate; i++) step(state, dt);
+      host.select(state.buildings.find((b) => b.type === 'crossbow')?.id ?? null);
+    }
+  };
+}

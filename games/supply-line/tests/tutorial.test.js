@@ -276,3 +276,24 @@ test('the watched wave: first no task and no spotlight, after 3 kills the tempo 
   const depot = CONFIG.tutorial.steps.find((st) => st.id === 'depot');
   assert.match(depot.title, /Welle 1 geschafft/, 'the praise comes right after the first wave');
 });
+
+// Codex-Review 10.12. (CEO 12.12.): step 2 offers no depot – a forest tile outside the network must not ask for one.
+test('tutorial: an out-of-network tile in a build step names the bright area, not a depot', async () => {
+  const { placeReason } = await import('../src/tutorial.js');
+  const { EN } = await import('../src/lang/en.js');
+  const s = createState(1, CONFIG.tutorialMap, 'normal');
+  const i = CONFIG.tutorial.steps.findIndex((st) => st.id === 'sawmill');
+  const map = (await import('../src/sim/map.js')).getMap(s.mapId);
+  let far = null;
+  for (let r = 0; r < map.rows && !far; r++) for (let c = 0; c < map.cols && !far; c++) {
+    const res = checkPlacement(s, 'sawmill', c, r);
+    if (!res.ok && /Netzes/.test(res.reason)) far = res.reason;
+  }
+  assert.ok(far, 'a forest tile outside the network exists');
+  assert.equal(placeReason(i, far), 'Außerhalb des Netzes. Wähle ein Feld im hellen Bereich.');
+  const depotStep = CONFIG.tutorial.steps.findIndex((st) => st.build === 'depot');
+  assert.equal(placeReason(depotStep, far), far, 'the depot step keeps the depot advice');
+  assert.equal(placeReason(i, 'Das Feld ist belegt'), 'Das Feld ist belegt', 'other reasons stay');
+  assert.equal(placeReason('done', far), far);
+  assert.ok(EN.text['Außerhalb des Netzes. Wähle ein Feld im hellen Bereich.']);
+});

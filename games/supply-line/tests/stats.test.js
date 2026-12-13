@@ -46,7 +46,8 @@ test('a solid match records kills per tower type, best tower, goods, supply rate
   assert.ok(st.towerTime > 0 && st.readyTime <= st.towerTime + 1e-9);
   const sum = summarize(s);
   assert.ok(sum.ready > 50 && sum.ready <= 100, `supply rate ${sum.ready} %`);
-  assert.equal(sum.towers[0].kills, Math.max(...sum.towers.map((t) => t.kills)), 'towers sorted by kills');
+  assert.equal(sum.towers[0].share, Math.max(...sum.towers.map((t) => t.share)), 'towers sorted by damage share');
+  assert.ok(Math.abs(sum.towers.reduce((a, t) => a + t.share, 0) - 100) <= sum.towers.length, 'damage shares add up to 100 %');
   assert.ok(sum.goods.length >= 2 && sum.goods[0].n >= sum.goods[1].n);
 });
 

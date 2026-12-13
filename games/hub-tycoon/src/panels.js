@@ -8,7 +8,7 @@ import { CITY, distanceKm, pairKey } from './sim/geo.js';
 import { capacity, queueStatus } from './sim/demand.js';
 import { acquisitionQuote } from './sim/acquisition.js';
 import { canServe, planeCosts, planeName, planeResale, planeUnlocked, seatsPerWeek } from './sim/fleet.js';
-import { planesOnRoute, routeById } from './sim/state.js';
+import { planesOnRoute, routeById, waitingFor } from './sim/state.js';
 import { money, int, span } from './sim/format.js';
 import { upgradePrice } from './sim/airport.js';
 import { routeProfit } from './sim/finance.js';
@@ -23,13 +23,6 @@ import { rivalCard } from './price-panel.js';
 
 function symbol(cityId) {
   return symbolIcon(cityId);
-}
-
-/** Passengers at `at` whose next flight goes to `next` (final destination or transfer). */
-function waitingFor(state, at, next) {
-  let n = 0;
-  for (const b of state.airports[at]?.waiting ?? []) if (b.next === next) n += b.n;
-  return n;
 }
 
 const models = Object.entries(CONFIG.planes);
@@ -209,7 +202,8 @@ function routeCalc(plan, lw) {
   return el('div', { class: 'calc', role: 'table', 'aria-label': 'Rechnung der Route pro Tag' },
     el('span', {}), el('small', {}, 'Plan'), el('small', {}, 'Gestern'),
     el('span', {}, 'Fluggäste'), cell(int(plan.passengers)), last(() => int(lw.pax)),
-    note(`${int(plan.seats)} Sitze pro Tag · ${plan.load} % voll`),
+    note(`${int(plan.seats)} Sitze pro Tag · ${plan.load} % voll`
+      + (plan.queued ? ` · heute +${int(plan.queued)} Wartende, Gewinn bis ${exactPrice(plan.todayProfit)}` : '')),
     el('span', {}, 'Umsatz'), cell(exactPrice(plan.revenue)), last(() => exactPrice(lw.revenue)),
     note(`Fluggäste × Ticket ${exactPrice(plan.ticket)}`),
     el('span', {}, 'Flugkosten'), cell(euro(-plan.flightCosts)), last(() => euro(-lw.fuel)),
@@ -243,7 +237,7 @@ export function routePanel(state, routeId, ctx) {
   const monthNo = state.lastMonth?.no;
   const monthly = state.lastMonth?.routes?.find((route) => route.id === r.id);
   const plan = routeForecast(state, r);
-  const fullAt = [r.a, r.b].find(city => state.airports[city].full) ?? null;
+  const fullAt = plan.fullTerminals[0] ?? null;
   const { demand, diverted } = plan;
   const rival = rivalOnRoute(state, r.a, r.b);
   const upcoming = rivalNotice(state);
@@ -257,7 +251,8 @@ export function routePanel(state, routeId, ctx) {
     const waiting = wAB + wBA;
     // One verdict for the route: do the seats fit the demand?
     const verdict = planes.length === 0 ? ['bad', 'Kein Flugzeug. Hier wartet man vergeblich.']
-      : fullAt ? ['warn', `Terminal ${CITY[fullAt].name} ist voll. Reisende gehen verloren: Du verdienst weniger als geplant.`]
+      : plan.unseated ? ['warn', `${int(plan.unseated)} Wartende finden heute keinen Sitz. Setze ein Flugzeug ein oder erhöhe den Preis.`]
+      : fullAt ? ['warn', `Terminal ${CITY[fullAt].name} ist voll: Neue Reisende gehen verloren. Auf dieser Route hat jeder Wartende einen Sitz.`]
       : weeklySeats < demand * U.routeTightShare ? ['warn', 'Zu wenig Sitze. Setze ein Flugzeug ein oder erhöhe den Preis.']
         : weeklySeats > demand * U.routeEmptyShare ? ['', 'Viele leere Sitze. Senke den Preis oder ziehe ein Flugzeug ab.']
           : ['good', 'Sitze und Nachfrage passen zusammen.'];
@@ -285,7 +280,7 @@ export function routePanel(state, routeId, ctx) {
             : p.refit ? el('div', { class: 'muted' }, 'In Umrüstung') : null),
         p.canMove ? el('button', { class: 'btn', 'aria-label': `${p.name} verschieben`,
           onclick: () => ctx.openMove(p.id) }, 'Verschieben') : null)),
-      el('h4', { id: 'route-forecast-title' }, 'Flugzeug einsetzen · Vorschau pro Tag'),
+      el('h4', { id: 'route-forecast-title' }, 'Flugzeug einsetzen · pro Tag'),
       el('div', { class: 'fleet-choices route-models' }, ...options.map(option => {
         const idle = option.idle ? state.planes.find(plane => plane.route === null && plane.type === option.type) : null;
         const plan = option.enabled ? fleetForecast(state, r, option.type, { idle, leased: option.quoteLease }) : null;

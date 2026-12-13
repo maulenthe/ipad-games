@@ -83,7 +83,7 @@ export const THEME = {
     meadow: ['#93b77d', '#2c3a4f'], meadowLight: ['#b9d398', '#36485f'], meadowDark: ['#7aa266', '#26334a'],
     hillLight: ['#c3da9c', '#40546f'], hillShade: ['#6a9160', '#1f2a3d'],
     water: ['#86bfd4', '#24405c'], waterLight: ['#e0f5f7', '#5d7fa0'], bank: ['#b9a27a', '#2f3a4d'],
-    rock: ['#b7b2a7', '#5f6779'], rockLight: ['#ebe6da', '#8d96a9'], rockShade: ['#86817a', '#363d4e'],
+    rock: ['#b7b2a7', '#535b6e'], rockLight: ['#ebe6da', '#737c91'], rockShade: ['#86817a', '#363d4e'],
     mountain: ['#a9b2ab', '#2b364a'], mountainShade: ['#848f8c', '#1d2638'], snow: ['#f6f3ec', '#9aa6bd'],
     trunk: ['#86603f', '#3a3640'], pine: ['#4f7a55', '#2a3d50'], leaf: ['#9aba65', '#4f6684'], leafDark: ['#5e8a56', '#2c3e52'],
     flower: ['#f9d996', '#697dad'], blossom: ['#f2a7a0', '#6c6f9c'], tuft: ['#6d9a5c', '#26344a'],
@@ -92,7 +92,14 @@ export const THEME = {
     bridge: ['#a87b52', '#4b4249'], bridgeDark: ['#7a5538', '#2f2b33'],
     stake: ['#a97848', '#564a4d'], stakeLight: ['#d9b07a', '#7d6b66'], roof: ['#c8674e', '#5e434b'],
     smoke: ['#f6f2ea', '#8d97ab'], villager: ['#d98c6a', '#7a5a58'], villagerAlt: ['#7f9cc4', '#4c5c78'],
+    guard: ['#5b79a8', '#7088bb'], helm: ['#c9cdd2', '#b4bccb'],
+    villagerMoss: ['#8fa86a', '#4f5f55'], skin: ['#f1c9a3', '#8a7470'], hood: ['#8a5a44', '#4a3c42'],
     lamp: '#ffd27a', ok: '#5aa35f', blocked: '#d9574b',
+    // Ground details (landscape.js): bare earth, wheel ruts, moss on stones, mushroom caps.
+    dirt: ['#bfa274', '#363f51'], dirtLight: ['#d8c196', '#414a5c'], rut: ['#b39468', '#323b4c'],
+    moss: ['#7f9c58', '#33465a'], cap: ['#d0584a', '#5e4152'],
+    // Trampled grass where enemies walked (render-trails.js).
+    trodden: ['#b2a764', '#252f42'], straw: ['#e8dca0', '#4a556c'],
   },
   // A map's own face (CONFIG terrain `look`): these keys replace the landscape colours above.
   looks: {
@@ -121,7 +128,7 @@ export const THEME = {
       meadow: ['#9fb88a', '#2c3b50'], meadowLight: ['#c2d3a6', '#36485f'], meadowDark: ['#83a074', '#25334a'],
       hillLight: ['#c8d6ae', '#42566f'], hillShade: ['#7a9170', '#1f2b3e'],
       water: ['#5f9fbf', '#1c3552'], waterLight: ['#d6eff3', '#5a7c9c'], bank: ['#e6d7a8', '#4a4e5c'],
-      rock: ['#c2bdb2', '#646c7e'], rockLight: ['#f2eee4', '#929bae'], rockShade: ['#8c877f', '#383f50'],
+      rock: ['#c2bdb2', '#575f72'], rockLight: ['#f2eee4', '#777f95'], rockShade: ['#8c877f', '#383f50'],
       leaf: ['#8fae6a', '#4d6582'], leafDark: ['#587f56', '#2b3d51'],
       flower: ['#f6f1e2', '#7b8bb0'], blossom: ['#e9a6b8', '#706f9c'], tuft: ['#93a874', '#2a384c'],
     },
@@ -138,7 +145,7 @@ export const THEME = {
       meadow: ['#b9bfae', '#323e54'], meadowLight: ['#cfd3c3', '#3c4a62'], meadowDark: ['#a2aa95', '#2a354b'],
       hillLight: ['#e4e6dc', '#55647e'], hillShade: ['#7f8379', '#252f44'],
       water: ['#8fc4da', '#2f4d6c'], waterLight: ['#effafc', '#7f9fbd'], bank: ['#9c988e', '#3c4558'],
-      rock: ['#bcb8b0', '#666e82'], rockLight: ['#f1efea', '#959eb2'], rockShade: ['#86837d', '#363d50'],
+      rock: ['#bcb8b0', '#596176'], rockLight: ['#f1efea', '#79829a'], rockShade: ['#86837d', '#363d50'],
       mountain: ['#b4b6b2', '#2f3a50'], mountainShade: ['#868a88', '#1f283a'],
       crag: ['#b3b3a8', '#4a556b'], cragLight: ['#dcdcd2', '#6f7c96'], cragShade: ['#85857c', '#273044'],
       scree: ['#a3a297', '#3a4458'], foam: ['#ffffff', '#a6bdd4'],
@@ -152,20 +159,34 @@ export const THEME = {
       leaf: ['#e4ece9', '#7d8fae'], leafDark: ['#7d9a8a', '#3a4c62'], pine: ['#4a6c62', '#2c4054'],
       flower: ['#ffffff', '#8597b8'], blossom: ['#cf8a80', '#7a6a8c'], tuft: ['#b1bfc6', '#3e4c64'],
       lane: ['#cbbca2', '#56607a'], laneEdge: ['#b2a389', '#4a5470'],
+      dirt: ['#c9c2b4', '#4a5670'], dirtLight: ['#dcd8cf', '#55627c'], rut: ['#b7ad9b', '#46526a'], moss: ['#f4f7f8', '#6b7d9c'],
       field: ['#ece8de', '#5a6278'], furrow: ['#c5bca9', '#4a5268'], sprout: ['#d4dcd6', '#55657c'],
+      trodden: ['#b3c2cc', '#36435c'], straw: ['#97a9b6', '#2f3b52'],
     },
   },
   // Snow on winter (and a little on alpine) maps, mist on the moor, gulls on the coast, fireflies in the deep wood.
+  // NK-110 moving water: light streaks drift downstream (px, per second); surf washes the beach on the coast.
+  water: { step: 8, spacing: 18, seaSpacing: 12, lateral: 0.78, middle: 0.3, travel: 56, rate: 0.3, dash: 15, bend: 2.2, width: 1.7, seaWidth: 2.6,
+    alpha: 0.65, nightAlpha: 0.15, bridgeClear: 14, seaBeach: 70, surf: 0.8, foam: 3.4, surfIn: 12, surfReach: 24 },
   weather: { flakes: 70, flakeSpeed: 26, flakeShade: '#7f93a8', mist: 6, area: 700, gulls: 7, gull: '#3d4550',
     fireflies: 40, firefly: '#f3f7a0' },
   // NK-078 village props (village-props.js): fences, woodpiles, stumps, training yard, tower torches, well and market.
-  village: { fenceStep: 0.24, stumps: 3, stumpReach: 150, clearBuilding: 30, clearRoad: 16, torchSpread: 25, torchDrop: 14,
-    wellHouses: 3, marketBuildings: 8, flameOuter: '#ffb347', flameInner: '#fff1b8',
+  // Farm plots: a fan between `inner` and `outer` world px on the fence ellipse (`squash`), `gap` rad of headland,
+  // an earth edge, furrows every `row` px, a crop mark every `mark` px along a furrow, poppies on grain.
+  // Hills: a shaded flank (copy shifted `shift` × r to the top left) and a sunlit rim (`rim` × r to the bottom right).
+  // Forest clumps: `wave` = frequency of the clump wave (1/world px); above `glade` a tree gives way to a glade;
+  // trees grow up to `grow` larger in the dense part of the wave.
+  forest: { wave: 0.03, glade: 0.62, grow: 0.22 },
+  hillRelief: { shift: 0.09, rim: 0.05, shade: 0.3, light: 0.55 },
+  village: { field: { inner: 27, outer: 57, squash: 0.84, gap: 0.05, edge: 2.5, row: 5.5, mark: 7, poppies: 5 },
+    fenceStep: 0.24, stumps: 3, stumpReach: 150, clearBuilding: 30, clearRoad: 16, torchSpread: 25, torchDrop: 14,
+    wellHouses: 3, marketBuildings: 8, flameOuter: '#ffb347', flameInner: '#fff1b8', oreGlint: '#f2c46b',
     roof: ['#d98c6a', '#6b4f55'], awning: ['#c9604f', '#5e3f4c'],
     // NK-079 damage: grey smoke below 66 % LP, flames below 33 %; ruins smoulder on ash.
     smokeBelow: 0.66, fireBelow: 0.33, smokeDark: ['#5a5054', '#8f8798'], ash: ['#7d7369', '#2b2a33'], char: '#3d332f' },
   // The keep per stage (0 wooden tower .. 3 fortress): sprite size and yard radius in keep radii / world units.
-  keep: { size: [4.4, 4.8, 5.2, 5.6], yard: [64, 74, 86, 98], torches: [2, 3, 4, 6],
+  // NK-123: buildings at or below `front` keep radii (the yard centre) stand in front of the keep and are drawn after it.
+  keep: { front: 0.42, size: [4.4, 4.8, 5.2, 5.6], yard: [64, 74, 86, 98], torches: [2, 3, 4, 6], yardNight: 0.6, yardLight: 0.55,
     names: ['Holzturm', 'Steinturm', 'Steinburg', 'Festung'] },
   // 3.0: a lane starts as a thin trodden track and wears in over `wearNights` to its full width
   // (base + perLoad × √traffic, at most max); from `rutsFrom` px it shows cart ruts and pebbles.
@@ -173,13 +194,22 @@ export const THEME = {
   weakPoint: { color: '#6b4fa8', ink: '#fbf7ef', radius: 40 }, // the mage tower's mark on the weakest road
   signs: { gap: 6, tries: 4 }, // map signs keep this many screen px apart; a sign tries this many rows up and down
   attackBadge: { reach: 300, wallGap: 0.3 }, // how far along the road the day badge of an attack sits; distance kept from a wall (× reach)
-  attackCamp: { size: 112, setback: 48, roadside: 68, glow: 0.58 },
+  attackCamp: { size: 112, roadside: 68, glow: 0.58 }, // the camp stands CONFIG.map.campBack behind the attack marker
   attackEdge: { sidePadding: 104, bottomPadding: 98, margin: 14, stack: 34 },
   troopSpriteSize: 36,
   // NK-080 village life: troops drill on their yard by day and walk (not jump) between yard and post;
   // farms send a cart of food to the nearest barracks along the lanes.
   life: { walk: 260, snap: 900, row: 4, spacing: 18, rowGap: 12, drill: 3.2, lunge: 2.5,
-    cartSpeed: 18, carts: 4, cartSteps: 10, doorClear: 30, keepClear: 16, ringFlat: 0.8 },
+    cartSpeed: 18, carts: 4, cartSteps: 10, doorClear: 30, keepClear: 16, ringFlat: 0.8,
+    // Villagers: each house sends perHouse people to the nearest workplaces (farm, woodcutter, mine, mason) and back.
+    perHouse: 2, villagers: 24, walkSpeed: 20, workTime: 7, homeTime: 4, step: 9, swing: 5, folkScale: 1.9,
+    // NK-110 dusk: run home (px/s, at most runMax s), faster steps; the house light fades in over lightFade s.
+    runSpeed: 55, runMax: 7, runStep: 1.7, lightFade: 0.6, lampGlow: 17,
+    // NK-111: the pair bonus rises at the door for tagTime s when a paired carrier gets home.
+    tagTime: 2.4, tagRise: 26, tagSize: 18,
+    // NK-112 morning: people step out after dawnDelay s, spread over dawnStagger s; up to `menders` walk to the buildings
+    // hit in the night and hammer for mendTime s (lane end within mendReach px, else straight); idle people stop greenClear px from the well.
+    dawnDelay: 1.2, dawnStagger: 8, menders: 6, mendTime: 9, mendReach: 50, greenClear: 16 },
   // Approved enemy sprites. Sizes account for the transparent margins of each asset.
   enemySpriteSize: {
     raider: 45, wolf: 40, ram: 58, king: 112, shieldbearer: 64, ogre: 72, bat: 50, shaman: 50, hydra: 105, darkness: 112,
@@ -202,16 +232,63 @@ export const THEME = {
     backdrop: 'rgba(15,22,36,0.35)',
     field: '#ffffff',
   },
+  // Council tree: one colour per branch (medallion) and a dark ink for outlines and text.
+  council: { economy: { color: '#e3a92f', ink: '#7a4f00' }, military: { color: '#d0604a', ink: '#7c2617' },
+    magic: { color: '#5d8fd0', ink: '#21446f' }, locked: '#e6e0d4' },
   report: { keep: '#b88631', houses: '#ce7857', workplaces: '#56814e', council: '#6c588e' },
   font: '-apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Text", system-ui, sans-serif',
   radius: { panel: 18, button: 14 },
   upgrade: { scale: [1, 1, 1.12, 1.24] },
+  // NK-113: night light. A soft amber pool on the ground at each lit building (screen blend, no hard edge),
+  // and a moonlit copy of each building sprite: moon blue over the roof, lighter at the foot where the pool lights it.
+  nightLight: { color: '#ffa748', opacity: 0.95, rx: 74, ry: 44, drop: 12, keepRx: 190, keepRy: 120, keepDrop: 26,
+    // Lit windows of the house pictures: [x, y, rx, ry] as parts of the picture size, from its centre (looked up per picture).
+    windows: {
+      'village-house': [[0.117, 0.183, 0.045, 0.09], [0.25, 0.15, 0.045, 0.09]],
+      'village-house-thatch': [[-0.317, 0.133, 0.05, 0.06], [0.183, 0.15, 0.07, 0.06], [0.233, -0.067, 0.05, 0.04]],
+      'village-house-shingle': [[0.117, 0.033, 0.07, 0.07], [-0.133, 0.033, 0.04, 0.05]],
+      // NK-114: the keep in every stage, barracks, market, guild and mage tower (lit all night, no one walks home to them).
+      'keep-wood': [[-0.065, -0.038, 0.022, 0.035]],
+      'keep-castle': [[-0.088, -0.081, 0.01, 0.024], [0.061, -0.081, 0.01, 0.024], [-0.285, -0.025, 0.01, 0.022], [0.25, -0.025, 0.01, 0.022],
+        [-0.159, 0.025, 0.01, 0.022], [0.116, 0.172, 0.01, 0.024]],
+      'keep-castle-2-v2': [[-0.038, -0.075, 0.02, 0.04], [0.09, -0.112, 0.01, 0.022], [-0.279, 0.056, 0.01, 0.022], [0.296, 0.056, 0.01, 0.022],
+        [0.038, 0.212, 0.01, 0.022]],
+      'keep-castle-3': [[-0.048, -0.119, 0.011, 0.025], [0.056, -0.119, 0.011, 0.025], [-0.302, 0.119, 0.01, 0.022], [0.3, 0.119, 0.01, 0.022],
+        [-0.079, 0.112, 0.011, 0.024], [0.002, 0.006, 0.01, 0.022], [0.112, 0.138, 0.01, 0.022]],
+      'barracks-v2': [[0.02, 0.075, 0.02, 0.015], [-0.25, 0.11, 0.03, 0.05]],
+      'barracks-knights': [[0.066, -0.18, 0.012, 0.03], [0.3, 0.07, 0.012, 0.025]],
+      'barracks-spears': [[-0.28, 0.19, 0.015, 0.035], [0.274, 0.22, 0.015, 0.035]],
+      'village-market': [[0.18, -0.14, 0.02, 0.03], [-0.15, -0.11, 0.015, 0.03], [0.22, 0.23, 0.035, 0.07]],
+      'village-guild': [[-0.06, -0.27, 0.012, 0.02], [0.01, -0.27, 0.012, 0.02], [0.14, 0.064, 0.012, 0.025], [0.22, 0.05, 0.012, 0.025],
+        [0.286, 0.06, 0.012, 0.025], [0.13, 0.23, 0.012, 0.03], [0.24, 0.21, 0.012, 0.03], [-0.13, 0.03, 0.012, 0.025]],
+      'tower-mage': [[-0.08, 0.1, 0.02, 0.04], [0.07, 0.1, 0.02, 0.04]],
+    },
+    windowOpacity: 0.9,
+    flicker: 0.06, stops: [[0, 1], [0.15, 0.82], [0.3, 0.55], [0.45, 0.32], [0.6, 0.16], [0.75, 0.06], [0.9, 0.015], [1, 0]] },
+  // Moonlight on building pictures: the picture is multiplied with a blue that is darker at the roof than at the foot,
+  // so roofs and walls go blue-grey but keep their shading (not a flat blue veil). `color` tints the keep yard.
+  nightSprite: { color: '#1b2550', top: '#45549a', foot: '#7279ad', size: 256 },
   // Wooden wall line: upright pointed stakes (world px), drawn back to front.
   wall: { gap: 5.5, width: 7, height: 18, jitter: 4, tip: 6, lean: 1.2, zigzag: 3.5, rails: [0.3, 0.68],
     // NK-102: the bank of earth under a wall (width) and the gate where a road passes (half width, height, post, lintel).
+    hpLift: 66, // QA 13.12.: the red LP badge over a hurt gate under attack, this far above the road
     bank: 18, walk: { offset: 11, lift: 9, width: 7, step: 9 }, // wall walk on the village side of a wooden wall
     gate: { wood: { half: 23, height: 42, post: 11, lintel: 6, roof: 11 }, stone: { half: 25, height: 48, post: 14, lintel: 7 },
-      fort: { half: 28, height: 56, post: 16, lintel: 8 } } },
+      fort: { half: 28, height: 56, post: 16, lintel: 8 } },
+    // NK-116: torches along the wall (village side): distance by stage, none within gateClear of a gate;
+    // within reach of a hurt gate they burn low (smoke: every second one, at `low`) or go out (broken).
+    single: 36, // NK-116: half length of a single palisade across a road (drawn as a short wall)
+    torch: { step: { wood: 84, stone: 68, fort: 56 }, inset: 12, gateClear: 40, reach: 110, low: 0.55,
+      height: 24, drop: 6, poolRx: 58, poolRy: 34, halo: 22, pool: 0.75, flicker: 0.12,
+      // NK-119 (QA 13.12.): flame and pole large enough to count the torches at start zoom.
+      pole: 4, flame: [4.4, 7.6], core: 0.45 },
+    // NK-121: guards walk the wall (one per `span` px by stage, at most `max`), `walk` px/s on patrol; when enemies strike a gate
+    // within `reach`, they run (`run` px/s) to its sides, `flank` px apart. Drawn `scale` times the figure size, with a lantern at night.
+    // NK-124 (QA 13.12.): larger and lighter, so they read at start zoom; two on a short wall. An attack on a building within
+    // `watch` px of the wall calls them too: the lantern turns there as a `beam` (cone up to `length` px, `width` of it wide).
+    guard: { span: { wood: 100, stone: 85, fort: 70 }, max: 9, margin: 14, walk: 9, run: 70, reach: 260, flank: 40,
+      scale: 3.2, lamp: 26, watch: 180, beam: { min: 24, length: 120, width: 0.36, spot: 28, light: 1 } } },
+  hit: { shake: 2.5, swings: 3, door: '#d8452f', doorAlpha: 0.35 }, // NK-120: hit buildings shake, a hit gate's door glows red
   dayNightSeconds: 2, // soft palette blend between day and night
 };
 
@@ -276,5 +353,6 @@ export function applyCssTheme(root = document.documentElement) {
   set('--font', THEME.font);
   set('--r-panel', `${THEME.radius.panel}px`);
   set('--r-button', `${THEME.radius.button}px`);
+  set('--locked', THEME.council.locked);
   for (const [source, color] of Object.entries(THEME.report)) root.style.setProperty('--report-' + source, color);
 }

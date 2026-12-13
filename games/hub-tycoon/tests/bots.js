@@ -108,6 +108,20 @@ function passiveTurn(state, log) {
   activeTurn(state, log);
 }
 
+/** Build a small four-aircraft network, then leave it alone for the rest of the chapter. */
+function settledTurn(state, log) {
+  if (state.routes.length >= 3) return;
+  if (state.planes.length < 4) return activeTurn(state, log);
+  const candidate = bestNewRoute(state);
+  const spare = state.planes.find(plane => plane.route !== null
+    && state.planes.filter(other => other.route === plane.route).length > 1);
+  if (!candidate || !spare || state.cash < routeOpeningCost(state)) return;
+  const opened = applyAction(state, { type: 'openRoute', a: candidate.a, b: candidate.b });
+  if (!opened.ok) return;
+  log.push({ type: 'openRoute' });
+  if (applyAction(state, { type: 'movePlane', routeId: opened.routeId, planeId: spare.id }).ok) log.push({ type: 'movePlane' });
+}
+
 /** A greedy player opens every possible route at once and spreads too few aircraft. */
 function overstretchedTurn(state, log) {
   for (;;) {
@@ -120,7 +134,7 @@ function overstretchedTurn(state, log) {
   if (idle && state.routes.length) applyAction(state, { type: 'assignPlane', routeId: state.routes[0].id, planeId: idle.id });
 }
 
-const TURNS = { active: activeTurn, passive: passiveTurn, overstretched: overstretchedTurn, idle: () => {} };
+const TURNS = { active: activeTurn, passive: passiveTurn, settled: settledTurn, overstretched: overstretchedTurn, idle: () => {} };
 
 /**
  * Play `seconds` of real time at 1×. Returns the state, the cash at the end of every minute,

@@ -109,7 +109,7 @@ function otherTower(state) {
  * The upgrade the step 'upgrade' means: the tower that reaches the most path, its path with the most effect.
  * afford (gold plan): only upgrades the real gold pays, rated by effect per gold.
  */
-function bestUpgrade(state, afford = false, mode = 'focus') {
+function bestUpgrade(state, afford = false, mode = 'focus', only = null) {
   const map = getMap(state.mapId);
   const pts = routePoints(map);
   let best = null;
@@ -120,7 +120,7 @@ function bestUpgrade(state, afford = false, mode = 'focus') {
     const c = centerOf(b);
     const reach = { x: c.x, y: c.y, r: towerRange(state, b, t), min: t.minRange ?? 0 };
     const score = pts.reduce((n, [x, y]) => n + (inReach(reach, x, y) ? 1 : 0), 0);
-    for (const path of [0, 1]) {
+    for (const path of only == null ? [0, 1] : [only]) {
       const check = checkTowerUpgrade(state, b, path);
       if (!check.ok && (afford || check.rule !== 'gold')) continue;
       const v = upgradeValue(b.type, tiersOf(b), path);
@@ -263,12 +263,12 @@ export function duelStep(state, base, fix, wave) {
  * with the lowest tier first.
  * Returns { s, ups: [{ id, path }], cost, towers } (towers: how many towers get an upgrade) or null.
  */
-export function goldPlanState(state, mode = 'focus') {
+export function goldPlanState(state, mode = 'focus', only = null) {
   const s = JSON.parse(JSON.stringify(state));
   const gold = s.gold;
   const ups = [];
   for (let n = 0; n < CONFIG.goldPlan.maxUps; n++) {
-    const up = bestUpgrade(s, true, mode);
+    const up = bestUpgrade(s, true, mode, only); // only: one path (SL-Lead 12.12., Ausblick aufs Finale)
     if (!up || !applyAction(s, { type: 'upgradeTower', id: up.id, path: up.path }).ok) break;
     ups.push({ id: up.id, path: up.path });
   }

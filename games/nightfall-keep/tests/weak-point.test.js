@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import { createState } from '../src/sim/state.js';
 import { planNight } from '../src/sim/waves.js';
 import { pointOnPath } from '../src/sim/map.js';
-import { weakPoint, unguardedRoads } from '../src/sim/weak-point.js';
+import { weakPoint, unguardedRoads, gatesUnderAttack } from '../src/sim/weak-point.js';
+import { applyAction } from '../src/sim/actions.js';
+import { openAll } from './helpers.js';
 import { place } from './helpers.js';
 
 // Graupass night 4 attacks two roads.
@@ -69,4 +71,22 @@ test('before the night every attacked road that nothing damages is named, a bare
   // A fire trap damages the enemies on the road: it counts as defence.
   assert.ok(place(state, 'fireTrap', pointOnPath(path, path.length - 260)));
   assert.deepEqual(unguardedRoads(state), []);
+});
+
+test('QA 13.12.: a hurt gate under attack shows its LP; a whole gate or one nobody hits shows nothing', () => {
+  const state = openAll(createState(1, 'normal', 'graupass'));
+  state.gold = 9999;
+  const { slots } = applyAction(state, { type: 'buildWallLine', start: { x: 200, y: -120 }, end: { x: 200, y: 120 } });
+  const gate = state.slots.find(s => slots.includes(s.id) && s.pathId != null);
+  const b = gate.building;
+  const enemy = { type: 'raider', target: { kind: 'slot', id: gate.id } };
+  state.enemies.push(enemy);
+  assert.deepEqual(gatesUnderAttack(state), [], 'a whole gate needs no number');
+  b.hp = b.maxHp * 0.4 + 0.3;
+  assert.deepEqual(gatesUnderAttack(state), [{ id: gate.id, x: gate.x, y: gate.y, hp: Math.ceil(b.hp), attackers: 1 }]);
+  enemy.target = { kind: 'castle' };
+  assert.deepEqual(gatesUnderAttack(state), [], 'nobody at the gate: no number');
+  enemy.target = { kind: 'slot', id: gate.id };
+  b.ruined = true;
+  assert.deepEqual(gatesUnderAttack(state), [], 'a broken gate shows its ruin, not a number');
 });

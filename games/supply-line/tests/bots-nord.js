@@ -15,7 +15,8 @@ const WEST_5 = [['depot', 7, 11], ['crossbow', 6, 10], ['crossbow', 6, 12]];
 // Chain A at the Vorposten (big forest), a depot for the towers at column 26.
 const EAST = [['sawmill', 29, 8], ['boltshop', 28, 10], ['depot', 27, 11], ['crossbow', 26, 10], ['crossbow', 26, 12], ['sawmill', 28, 8], ['boltshop', 27, 9]];
 const FAST = [['upgrade', 13, 10, 1], ['upgrade', 12, 10, 1], ['upgrade', 26, 10, 1], ['upgrade', 13, 13, 1], ['upgrade', 6, 10, 1]];
-const LAB = [['lab', 29, 9], ['research', 'ammoEff'], ['research', 'doubleShift'], ['research', 'depot2'], ['research', 'reserve']];
+// Meisterstufe (12.12.): researched right after ammo efficiency (it needs it) – the late waves (lateHp 1.3) need tier 3.
+const LAB = [['lab', 29, 9], ['research', 'ammoEff'], ['research', 'masterwork'], ['research', 'depot2'], ['research', 'reserve']]; // no Doppelschicht on Nordlager (12.12.)
 // Every tower spot at the Vorposten: column 26, a depot north for row 4, a depot south for the end of column 25.
 const NORTH = [['depot', 31, 8], ['crossbow', 31, 6], ['crossbow', 32, 6], ['upgrade', 31, 6, 1]];
 const SOUTH = [['depot', 27, 15], ['crossbow', 26, 15], ['crossbow', 26, 16], ['upgrade', 26, 15, 1]];
@@ -37,8 +38,11 @@ export const LINK_N = [...WEST, ...EAST, ...WEST_5, ...FAST, ...NORTH, ['boltsho
 // lane: north of the mortar and west of it, south of the HQ pond, both with Zeitzünder.
 const flakMore = (a, b) => [['crossbow', 26, 9], ['mortar', 26, 11], ['upgrade', 26, 9, 1], ['upgrade', 26, 11, 1], ['gaswell', 29, 13],
   ['flakworks', 28, 12], ['flak', ...a], ['boltshop', 28, 9], ['flak', ...b], ['mortar', 33, 7], ['upgrade', 32, 6, 1], ['upgrade', 26, 16, 1]];
-const EAST_MORE = flakMore([27, 10], [24, 15]);
-export const EAST_N = [...WEST, ...EAST, ...WEST_5, ...FAST, ...LAB, ...CHAIN_B, ...NORTH, ...WANDER, ...SOUTH, ...EAST_MORE, ['upgrade', 26, 12, 1],
+// Sperrfeuer (12.12.): flyers dodge every second bolt until a flak hit – the first flak stands before the flyers of W12
+// (ore and the smelter first for its iron, then gas, flak works and the flak at the lane); the rest of chain B after it.
+const AIR_FIRST = [['mine', 27, 13], ['smelter', 30, 12], ['gaswell', 29, 13], ['flakworks', 28, 12], ['flak', 27, 10], ['colliery', 31, 13], ['foundry', 31, 12]];
+const EAST_MORE = flakMore([27, 10], [24, 15]).filter((o) => !AIR_FIRST.some((a) => a.join() === o.join()));
+export const EAST_N = [...WEST, ...EAST, ...WEST_5, ...FAST, ...LAB, ...AIR_FIRST, ...NORTH, ...WANDER, ...SOUTH, ...EAST_MORE, ['upgrade', 26, 12, 1],
   ['upgrade', 27, 10, 0], ['upgrade', 24, 15, 0]];
 // The flak plan from before the Luftweg: both flak at the entry (row 4) – the air leaves it behind on column 25.
 export const CORNER_N = [...WEST, ...EAST, ...WEST_5, ...FAST, ...LAB, ...CHAIN_B, ...NORTH, ...WANDER, ...SOUTH, ...flakMore([33, 6], [30, 6]),

@@ -1,5 +1,243 @@
 # Changelog
 
+## v0.323.0 – 2026-12-13 · Probe: Feuer am Osttor (Polarnacht)
+- **Zweiter Weg durchs Finale:** In der Polarnacht ist Kette C (Brandöl) jetzt von Anfang an offen, und am Osttor liegt ein kleines Ölfeld, direkt an der Kurve vor dem Tor. Fällt der zweite Dampfkoloss in Welle 25 dort, laufen seine 12 Schwärme durch – bisher half nur die Meisterstufe auf der harten Linie. Jetzt hilft auch ein Flammenwerfer an der Kurve: Er trifft mit einem Stoß alle Schwärme in seinem Kegel.
+- **Die Karte sagt es:** Nach Welle 19 kommt die Karte „Feuer fängt die Brut“ mit beiden Wegen. Die Prognose nennt bei „Dampfkoloss fällt zu spät“ jetzt auch den Flammenwerfer: „… Oder ein Flammenwerfer am Tor verbrennt die Brut.“ (auf jeder Karte, auf der Kette C offen ist).
+- Gemessen (ohne Meisterstufe, Kette am Osttor ab Welle 21, ≈ 220 Gold): Niederlage in Welle 25 → Sieg mit 7 ♥. Die breite Linie gewinnt damit auch (7 ♥), die harte Linie bleibt bei 9 ♥.
+
+## v0.322.1 – 2026-12-13 · Aufräumen im Code (keine sichtbare Änderung)
+- Alle Texte auf der Karte (Bau-Geist, Brand, „leer“, „+ Depot“, „Geätzt“, Lücken im Netz, Depot-Vorschläge) stehen jetzt in einer eigenen Datei. Die Zeichen-Datei der Karte hat damit unter 1.400 Zeilen. Im Spiel ändert sich nichts.
+
+## v0.322.0 – 2026-12-13 · Jedes Schild auf der Karte spricht dieselbe Sprache
+- **Der Bau-Geist sagt es lesbar:** Ziehst du einen Turm oder ein Gebäude über die Karte, steht sein Text („✓ Trifft Nord + Süd“, „⚠ Feld leer – 0 Holz“) jetzt im gleichen Schild wie alle anderen: dunkle Pille, grüner Rand für gut, oranger Rand für Vorsicht. Das Schild steht über dem Geist, nicht unter deinem Finger, und ist bei jedem Zoom gleich groß. Weit herausgezoomt wird es nie zu einem Punkt.
+- **„Geätzt: +40 % Schaden“ steht neben dem Gegner, nicht auf ihm:** Das Schild am ersten geätzten Gegner (Salzküste) hat jetzt die gleiche Form, eine Linie zum Gegner und weicht Türmen und Karten aus.
+
+## v0.321.1 – 2026-12-13 · Der Hang fällt sichtbar ab
+- **Bergstriche als Keile:** Am Bergpass stehen unter der Kante jetzt breite Keile, die nach unten spitz werden – wie auf einer alten Landkarte. Du siehst ohne Text: Hier fällt der Hang ab, Träger sind dort langsamer.
+- Die Linie an der Oberkante und die kleinen Lawinenzäune sind weg. Zusammen sahen sie aus wie ein Lineal mit Klammern.
+
+## v0.321.0 – 2026-12-13 · Die Winterfront bei Tag – 14 von 15 Karten im Licht
+- **Eisgang, Gletscher und Nordlager bei Tag:** Weißer Schnee, ein dunkler Pfad, Kiefern mit Schneekappe – wie am Frostsee. Damit liegt das ganze Spiel bei Tag. Nur die Polarnacht bleibt Nacht: Sie ist das Finale.
+- **Nach dem Eisbruch ist der Fluss blau:** Am Eisgang wird das offene Wasser kein schwarzer Graben mehr. Du siehst einen blauen Fluss mit weißen Schollen.
+- **Der Gletscher ist Eis:** Die Zunge ist hellblau statt dunkelblau, mit weißen Bögen, grauen Spalten am Rand und Geröll an den Seiten. Der Pfad liegt klar dunkel darauf.
+- Wege über das Eis zeigt die Karte bei Tag mit einer blauen gestrichelten Linie und einem weißen Riss-Zeichen.
+
+## v0.320.0 – 2026-12-13 · Die Küste bei Tag – ganz Kapitel II im Morgenlicht
+- **Salzküste, Vorposten und Hafenfestung bei Tag:** Heller Fels, dunkler Schotter-Pfad, Kiefern – wie Bergpass und Ausgeschöpft. Damit liegen die Kapitel I und II ganz bei Tag.
+- **Das Meer ist blau:** Flaches Wasser ist hell, offenes Meer etwas dunkler, aber nie mehr schwarz. Die Lagune der Salzküste zeigt ihre Tiefe in Stufen.
+- **Strand mit Gischt:** Am Ufer liegt ein heller Sandstreifen, davor eine feine weiße Linie Gischt. Bei Tag steht die Gischt still – auf der Karte bewegen sich nur die Gegner.
+- Die Kuppen an der Küste haben nur ihr weiches Licht, keine Höhenlinien. Höhenlinien gehören dem Gebirge.
+
+## v0.319.0 – 2026-12-13 · Bergpass und Ausgeschöpft bei Tag
+- **Kapitel II beginnt bei Tag:** Bergpass und Ausgeschöpft liegen jetzt im klaren Morgenlicht: heller Salbei-Fels, ein dunkler Schotter-Pfad, Kiefern-Wald. Das war das dunkelste Bild des Spiels – jetzt siehst du Kuppen, Hang und Türme sofort.
+- **Hang mit Bergstrichen:** Am Bergpass stehen dunkle Bergstriche unter der Kante wie auf einer alten Karte. Du siehst ohne Text: Hier geht es bergab, Träger sind langsamer.
+- **Kuppen mit Höhenlinien:** Bis zu drei Kuppen je Karte haben feine, geschlossene Höhenlinien.
+- **Tagebau ohne Schwarz:** Die Stufen im Ausgeschöpft sind jeweils etwas kühler und tiefer, mit heller Sandkante und weichem Schatten. Der Pfad bleibt auf jeder Stufe klar zu sehen.
+- Der See im Ausgeschöpft ist blau mit Kies-Ufer wie der Rostfluss.
+
+## v0.318.0 – 2026-12-13 · Kapitel I liegt bei Tag
+- **Alle fünf Karten von Kapitel I bei Tag:** Messingküste, Kupferschlucht, Rostfluss und Eisenkessel haben jetzt die helle Wiese wie das Kohlental. Pfad, Türme, Wald und Häuser lesen sich auf einen Blick.
+- **Fluss und Hafen bei Tag:** Das Wasser ist blau, nicht mehr eine schwarze Schlucht. In der Mitte liegen feine weiße Strömungs-Striche, am Ufer ein schmaler Kies-Streifen.
+- **Brücken am Rostfluss:** helle Holz-Planken mit Messing-Geländer und einem Schatten auf dem Wasser. Du siehst sofort, wo dein Netz den Fluss quert.
+- Die Namen der Fronten (z. B. „Südfront“ im Eisenkessel) haben bei Tag einen dunklen Rand und bleiben auf der Wiese lesbar.
+
+## v0.317.0 – 2026-12-13 · Schilder kommen sanft und weichen dem Finger
+- **Erscheinen:** Ein Schild auf der Karte blendet in 0,18 s ein und wächst dabei leicht auf seine Größe. Es springt nicht mehr hart ins Bild.
+- **Finger auf der Karte:** Schiebst oder zoomst du die Karte oder ziehst du einen Bau-Geist, werden die Rat-Schilder (🔥 Brand, + Depot) fast durchsichtig. Lässt du los, sind sie sofort wieder da. Die Schilder „leer“ bleiben voll sichtbar.
+- In einer dichten Basis findet ein rundes Zeichen (⚠) jetzt weiter außen einen freien Platz und liegt nicht mehr halb auf einem Turm.
+
+## v0.316.0 – 2026-12-13 · Schilder stehen neben dem Ding, nie darauf
+- **Brand-Schild, „leer“-Schilder, „+ Depot“ und „Neu bewohnt“** haben jetzt eine Form: eine dunkle Pille mit hellem Text in 13 px und einem Rand in der Farbe der Bedeutung (Orange = Mangel oder Rat, Grün = gut). Vorn steht ein Zeichen: 🔥, ⚠, +, ⌂.
+- **Neben dem Ding:** Das Schild steht außen am Turm, auf der Seite weg vom HQ, mit einer dünnen Linie zum Turm. Es liegt nie mehr über HQ, Türmen oder Werken und nie über einem anderen Schild. Ist die Seite besetzt, dreht es zur nächsten freien Seite.
+- **Gleich groß bei jedem Zoom.** Bei weitem Zoom (unter 0,7) und ab dem vierten Schild wird ein Schild zum runden Zeichen (⚠, 🔥). Tippe auf das Zeichen: Der Text steht 3 s da. Die wichtigsten Schilder bleiben Text: zuerst „leer“, dann der Rat.
+- Fix: Nach „Leere Türme zeigen“ lagen die Schilder „95 s leer“ nicht mehr übereinander und nicht mehr 8 px klein.
+
+## v0.315.0 – 2026-12-13 · Das Brand-Schild nennt die leere Armbrust
+- **Schild über dem Flammenwerfer:** Standen die Armbrüste (oder die Turmart, mit der das Schild vergleicht) in der Welle mindestens 20 % der Zeit ohne Munition, rät das Schild nicht mehr „lohnt 1,8× so viel wie Armbrust“. Es sagt jetzt den Grund: „🔥 7 zugleich · Armbrust war 40 % leer – erst Bolzen“. So vergleicht das Schild nie mehr gegen leere Türme.
+- **Endfenster „Besiegt von“:** Balken und Prozent zeigen jetzt den Anteil am **Schaden**, nicht am letzten Treffer: „Armbrust 970 · 80 % Schaden, Flamme 135 · 20 % Schaden“. Die Zahl davor bleibt die Zahl der besiegten Gegner. Der Brand des Flammenwerfers zählt damit voll – Schild und Bilanz meinen dieselbe Sache.
+- Alte Spielstände zeigen den Anteil der Treffer, bis die nächste Welle Schaden zählt.
+
+## v0.314.5 – 2026-12-13 · Aufräumen im Code (keine sichtbare Änderung)
+- Die ★-Frage der Wellen-Vorschau („Luft-Welle: ★ Flakwerk?“, mit ihrer Probe auf Kopien) und der ★-Text im Fenster eines Werks stehen jetzt in einer eigenen Datei. Im Spiel ändert sich nichts.
+
+## v0.314.4 – 2026-12-13 · Aufräumen im Code (keine sichtbare Änderung)
+- Die Gegner auf der Karte (Körper, Schild, Lebensbalken, Zeichen für betäubt, brennend und geätzt, der Ätz-Ring mit „−3“, das Schild „Geätzt: +40 % Schaden“, trudelnde Flieger mit Rauch) stehen jetzt in einer eigenen Datei. Die Zeichen-Datei der Karte ist damit unter 1.500 Zeilen. Im Spiel ändert sich nichts.
+
+## v0.314.3 – 2026-12-13 · Aufräumen im Code (keine sichtbare Änderung)
+- Die Ringe an leeren Türmen („14 s leer“) und das Feld „+ Depot“ nach einem Tipp auf die Nachschub-Zeile stehen jetzt in einer eigenen Datei. Im Spiel ändert sich nichts.
+
+## v0.314.2 – 2026-12-13 · Aufräumen im Code (keine sichtbare Änderung)
+- Die Nachschub-Zeile der Wellen-Vorschau (Prognose, Ursache, Rat, Bedarfsbalken) und das Bau-Geisterbild am Finger (Reichweite, neues Netz-Land, Lücke zum Netz) stehen jetzt in eigenen Dateien. Im Spiel ändert sich nichts.
+
+## v0.314.1 – 2026-12-13 · Aufräumen im Code (keine sichtbare Änderung)
+- Die geführte erste Partie (Tutorial-Schritte, Tutorial-Karte, Blick auf den ganzen Weg der Gegner in Schritt 1) und die Merkliste der gelesenen Tipps stehen jetzt in einer eigenen Datei. Die Prüf-Schnittstelle für die Test-Skripte auch. Im Spiel ändert sich nichts.
+
+## v0.314.0 – 2026-12-13 · Das Brand-Schild ist ein Rat, kein Lob
+- **Schild über dem Flammenwerfer:** Es kommt jetzt nur noch nach Wellen, in denen der Flammenwerfer für sein Gold mehr gebracht hat als die beste andere Turmart, und es sagt wie viel: „🔥 5 zugleich · lohnt 1,6× so viel wie Armbrust“. War die Armbrust besser, kommt kein Schild. So heißt das Schild: Hier lohnt ein zweiter Flammenwerfer.
+- Auf Vorposten (getrennte Netze) kommt das Schild nur noch in 3 von 13 Wellen mit Brand: bei den großen Gruppen in Welle 14, 18 und 21.
+- Steht kein anderer Turm zum Vergleich, zeigt das Schild wie bisher den Schaden.
+
+## v0.313.0 – 2026-12-13 · Der Kettenplan sagt, ob der Turm danach noch drin ist
+- **Kettenplan:** Wählst du einen Turm ohne fertige Kette, steht unter „Kette bauen ✓“ jetzt eine Zeile mit dem Gold danach: „Danach 290 Gold · genug für Dampfmörser (90 Gold)“. Reicht es nicht mehr für den Turm, ist die Zeile gelb: „Danach 40 Gold · für Dampfmörser fehlen 50 Gold“. So weißt du vor dem Tipp, ob du die Kette und den Turm in derselben Bauphase schaffst.
+- **Balance geprüft:** Alle Karten mit Depot-Lager nachgemessen (so, wie du spielst). Kein Weg, der verlieren soll, wird mit dem Lager stark: Die schwachen Wege gewinnen höchstens knapp (1–3 ♥ gegen 12–20 ♥). Es ändert sich nichts an den Karten.
+
+## v0.312.0 – 2026-12-13 · Das HQ zeigt sein Lager wie ein Depot
+- **HQ-Fenster:** Das Lager des HQ sieht jetzt aus wie das Lager eines Depots. Ein Balken zeigt, wie voll die Munition ist, darunter steht je Munition ihr Bild und „19 / 200“. Darunter folgen die Rohstoffe (Holz, Erz, Kohle …) als kleine Zahlen. Ein Satz sagt, was das Lager tut: „Überschuss aller Werke. Depots und Türme holen hier nach.“
+- Das Fenster zeigt nur die Güter der Ketten, die du hast. Leere Zeilen für fremde Ketten („Öl · Brandöl 0 · 0“) sind weg. Die Säure-Kette erscheint jetzt auch im HQ (vorher fehlte sie).
+- **Auf der Karte:** Unter dem Schild „HQ I“ steht derselbe kleine Messing-Balken wie unter jedem Depot. So siehst du auf einen Blick, ob im HQ Munition liegt.
+
+## v0.311.2 – 2026-12-13 · Aufräumen im Code (keine sichtbare Änderung)
+- Die Ausbau-Momente auf der Karte (Ring, Funken und „Stufe II“ über einem Turm, die neue Stufe am Depot und am HQ, das Leuchten unter einem Meisterstück) zeichnet jetzt eine eigene Datei. Im Spiel ändert sich nichts.
+
+## v0.311.1 – 2026-12-13 · Aufräumen im Code (keine sichtbare Änderung)
+- Die Wellen-Vorschau und die zwei Wahl-Fenster (Meilenstein, Eisgang-Karte nach dem Tauwetter) baut jetzt je eine eigene Datei. Im Spiel ändert sich nichts. Damit hat die Datei für die Oberfläche weniger als 1.500 Zeilen.
+
+## v0.311.0 – 2026-12-13 · Du siehst, was der Flammenwerfer tut
+- **Nach jeder Welle über dem Flammenwerfer:** Hat ein Flammenwerfer mindestens 3 Gegner zugleich in Brand gesetzt, steht nach der Welle ein Schild über ihm: „🔥 9 Gegner zugleich · 1.240 Schaden“. Es zeigt den Flammenwerfer mit dem größten Brand der Welle und bleibt etwa 9 Sekunden.
+- **Im Turm-Fenster unter „Details“, für jeden Turm:** „Welle 20 · 2.091 Schaden“ (was dieser Turm in der letzten Welle getan hat) und „Je Gold · 6,1 Schaden · Armbrust 3,8“ (Schaden der letzten Welle je Gold, das in diese Turmart geflossen ist, neben der besten anderen Turmart). Beim Flammenwerfer mit dem größten Brand steht zusätzlich „Brand · 5 Gegner zugleich“.
+- So erkennst du die Rolle jeder Waffe: Auf Vorposten liegt der Flammenwerfer bei kleinen Wellen unter der Armbrust und bei großen Gruppen weit darüber (Welle 21: 9,7 gegen 4,9 je Gold).
+
+## v0.310.1 – 2026-12-13 · Aufräumen im Code (keine sichtbare Änderung)
+- Was das Forschungsfenster zeigt (Knoten, Kosten, Sperren, FP je Minute), rechnet jetzt eine eigene Datei. Im Spiel ändert sich nichts.
+
+## v0.310.0 – 2026-12-13 · Bergpass und Ausgeschöpft: Ein Gebirge statt eines Kegels
+- **Das Massiv:** Der Gipfel in der Ecke hat jetzt zwei kleinere Nachbarn links und rechts. Sie stehen etwas höher, also weiter hinten. Aus einem einzelnen Kegel wird eine Bergkette. Das Massiv bleibt auf den Feldern des Gipfels: Kein Bauplatz geht verloren.
+- **Der Hang ist ruhiger:** Die Bergstriche stehen nur noch in den oberen 2 Feldern unter der Hangkante, in versetzten Reihen. Darunter zeigt nur der Farbverlauf, dass es bergab geht. Vorher bedeckten gleich lange Striche den ganzen Hang und sahen aus wie Regen.
+- Gilt bei Nacht und bei Tag. Die Regeln am Hang ändern sich nicht.
+
+## v0.309.0 – 2026-12-12 · Der Flammenwerfer brennt heißer
+- **Brand +50 %:** Ein Gegner im Feuer verliert jetzt 12 statt 8 Leben pro Sekunde. Der Flammenwerfer lohnt sich damit gegen Gruppen und Panzer: Er trifft alle Gegner im Kegel und setzt jeden in Brand.
+- **Vorposten: Beide Wege tragen jetzt.** Hältst du die zwei Netze getrennt und baust Flammenwerfer mit dem Öl am HQ, endest du mit 14 Leben (vorher 7). Das verbundene Netz mit Granaten endet mit 16 Leben. Vorher war „getrennt“ nur die schwächere Wahl.
+- Die übrigen Karten ändern sich nicht: Ihre Standard-Pläne bauen keine Flammenwerfer.
+
+## v0.308.0 – 2026-12-12 · Polarnacht und Nordlager: Jetzt oder für den Boss
+- **Zwei Zahlen, zwei Namen:** Über den Ausbau-Karten steht jetzt eine kleine Tabelle. Zeile 1 „Wirkung jetzt“ zeigt dieselbe Zahl wie die Karte darunter (z. B. „+65 %“). Zeile 2 zeigt die Wirkung gegen den Boss und nennt seine Welle: „Dampfkoloss (W25) +46 %“. Vorher sah man zwei Prozentzahlen für dieselbe Wahl und wusste nicht, welche gilt.
+- **Die echte Wahl wird sichtbar:** In jeder Zeile ist die bessere Zahl grün. Beim Dampfmörser führt „Sprengkraft“ jetzt (+65 % gegen +40 %), „Taktik“ führt gegen den Boss (+66 % gegen +46 %). Du entscheidest: jetzt stärker oder bereit für Welle 25.
+- Ist der Boss schon vorbei, steht in Zeile 2 nur sein Name.
+
+## v0.307.0 – 2026-12-12 · Polarnacht und Nordlager: Eine Zeile vergleicht beide Ausbauten gegen den Boss
+- **Die Wahl steht jetzt in einer Zeile:** Über den beiden Ausbau-Karten steht „Gegen Dampfkoloss, je Durchgang:“ und darunter je Karte eine Zahl, z. B. „Präzision +163 %“ und „Kadenz +67 %“. Die bessere Zahl ist grün. Vorher stand auf jeder Karte ein eigener grüner Absatz, und beide sahen gleich gut aus.
+- Die Zahl zählt Schaden je Minute und die Zeit im Feuer zusammen (Schaden je Durchgang). Ein Unterschied unter 10 % zeigt keine grüne Zahl.
+- Haftminen und Karten mit nur einem offenen Pfad zeigen weiter die Zeile auf der Karte.
+
+## v0.306.2 – 2026-12-12 · Aufräumen im Code (keine sichtbare Änderung)
+- Wie ein neues Gebäude aufsetzt und wie ein abgerissenes verschwindet, steuert jetzt eine eigene Datei. Im Spiel ändert sich nichts.
+
+## v0.306.1 – 2026-12-12 · Nordlager: Die Finale-Zeile ist eine Zeile kürzer
+- Steht dort „knapp“, ersetzt die Zeile „Ohne Bau: Wellen früh rufen hält · −9 ♥ · abwarten Niederlage“ jetzt die Zeile „wenn du nichts mehr baust“. So liest du vier statt fünf Zeilen.
+
+## v0.306.0 – 2026-12-12 · Nordlager: Der Ausblick aufs Finale sagt „knapp“ und nennt den leeren Wald
+- **Neues Urteil „knapp“:** Das Spiel rechnet das Finale jetzt zweimal: einmal mit abgewarteten Pausen, einmal mit früh gerufenen Wellen. Geht das eine gut und das andere nicht, steht dort „Finale (Welle 25): knapp“ und darunter z. B. „Wellen früh rufen: hält · −9 ♥ · abwarten: Niederlage“. Vorher stand dort „Niederlage“, obwohl du mit früh gerufenen Wellen gewinnen konntest.
+- **Der Grund nennt jetzt den leeren Wald:** Geht das Holz aus, weil der Wald am Netz leer ist, steht dort „Armbrust leer – Feld mit Holz leer ab Welle 24, mehr Werke dort helfen nicht“. Vorher stand dort „mit voller Munition: hält“ – das hat dich zu einem Sägewerk verleitet, das nichts ändert.
+- „Knapp“ klappt die Vorschau nicht von selbst auf. Nur ein sicher verlorenes Finale tut das.
+
+## v0.305.2 – 2026-12-12 · Aufräumen im Code (keine sichtbare Änderung)
+- Den Speicher für das Gelände-Bild und die Spielplatte verwaltet jetzt eine eigene Datei. Im Spiel ändert sich nichts.
+
+## v0.305.1 – 2026-12-12 · Aufräumen im Code (keine sichtbare Änderung)
+- Munitionsbalken der Türme, Lagerbalken der Werke und die Warnzeichen hungriger Türme zeichnet jetzt eine eigene Datei. Im Spiel ändert sich nichts.
+
+## v0.305.0 – 2026-12-12 · Nordlager: Die Vorschau rechnet das Finale vor (Probe)
+- **Ab Welle 20 zeigt die Wellen-Vorschau eine Zeile „Finale (Welle 25)“.** Das Spiel spielt dafür alle Wellen bis zum Ende im Voraus – so, als ob du nichts mehr baust und jede Pause abwartest. Die Vorschau der nächsten Welle sagt dir, ob du *diese* Welle hältst; die neue Zeile sagt dir, ob deine Linie auch das Finale hält, wenn die Lager über mehrere Wellen leer laufen.
+- **Der Grund steht darunter:** „Armbrust leer – Bolzenwerkstatt bekommt zu wenig Holz · mit voller Munition: hält ohne Verlust“ heißt: Nicht die Türme sind zu schwach, der Nachschub geht aus. Sonst steht dort „Türme zu schwach“.
+- **Was dein Gold heute kann:** Das Spiel probiert dein Gold als Ausbauten auf jedem der beiden Pfade aus und nennt den besseren, z. B. „Mit deinem Gold möglich: hält ohne Verlust · Ausbau: Sprengkraft ×2, Zünder ×2, Präzision“. Auf „Leicht“ führt ein Tipp zum ersten Turm des Plans. So siehst du, wofür das Gold auf dem Konto gut ist – und dass „Kadenz“ im Finale nur mehr Bolzen frisst.
+- Verliert das Finale, öffnet sich die Vorschau einmal je Welle von selbst, auch wenn die nächste Welle „✓ hält“.
+- Nur auf dem Nordlager (Probe). Auf allen anderen Karten ändert sich nichts.
+
+## v0.304.1 – 2026-12-12 · Aufräumen im Code (keine sichtbare Änderung)
+- Schatten, HQ-Schild und die Ringe des gewählten Gebäudes zeichnet jetzt eine eigene Datei. Im Spiel ändert sich nichts.
+
+## v0.304.0 – 2026-12-12 · Salzküste: Du siehst, was die Säure für alle Türme tut
+- **Die Regel steht jetzt dort, wo du dich entscheidest:** Auf der Forschungskarte „Kette E: Säure“ und im Bau-Hinweis des Säurewerfers steht: „Geätzte Gegner nehmen +40 % Schaden von allen Türmen – stelle die Säure vor deine Linie.“
+- **Im Fenster des Säurewerfers steht die Zeile „Zersetzt“ jetzt oben** unter der Munition, nicht mehr unter „Details“. Sie zählt, wie viel Schaden deine Türme durch die Säure schon mehr gemacht haben.
+- **Auf der Karte:** Geätzte Gegner haben einen grünen Rand am Lebensbalken. Der erste geätzte Gegner der Partie trägt 4 Sekunden lang das Schild „Geätzt: +40 % Schaden“.
+- Nur auf der Salzküste (Probe „Säure zersetzt“). Auf allen anderen Karten ändert sich nichts.
+
+## v0.303.1 – 2026-12-12 · Aufräumen im Code (keine sichtbare Änderung)
+- Schüsse, Pfützen, Minen und Granaten zeichnet jetzt eine eigene Datei. Im Spiel ändert sich nichts.
+
+## v0.303.0 – 2026-12-12 · Bei Tag stehen kleine Häuser auf der Karte
+- **Auf Kohlental und Frostsee haben deine Gebäude jetzt ein Dach und eine Wand.** Bisher waren alle Gebäude gleich dunkle Kacheln mit einem Symbol. Jetzt siehst du die Rolle am Material: Werkhallen haben ein **Ziegeldach**, das Labor ein **Patina-Dach**, HQ und Vorposten ein **Schieferdach**. Unten an jedem Haus liegt ein dunkler Wandstreifen, oben und links eine helle Dachkante (auf Frostsee: Schnee).
+- **Rohstoff-Plätze liegen flach:** Sie bekommen nur eine dunkle Unterkante.
+- Das Messing-Feld, das Zahnrad und die Flagge des HQ bleiben, wie sie sind. Bei Nacht und auf allen anderen Karten ändert sich nichts.
+
+## v0.302.0 – 2026-12-12 · Frostsee bei Tag: Die Flak-Sperre trägt Kreuze statt Gold
+- **Wo deine Flak den Luftweg deckt, siehst du jetzt eine rote Linie mit dunklen Kreuzen** (alle 0,6 Felder) – wie eine Splitter-Sperre. Bisher lag dort bei Tag ein goldenes Band quer über dem HQ. Es sah aus wie eine Messing-Strecke deines Netzes.
+- Beim Bau einer Flak pulsieren die Kreuze der Strecke, die sie neu deckt.
+- Eine Flak ohne Schrapnell oder ohne Netz zeigt wie bisher rote kurze Striche. Bei Nacht bleibt das goldene Licht.
+
+## v0.301.0 – 2026-12-12 · Probe: Säure zersetzt (Salzküste)
+- **Probe auf der Salzküste – die Säure macht jeden Turm stärker:** Ein geätzter Gegner nimmt jetzt **40 % mehr Schaden von jedem Turm**, auch ohne Panzer. Bisher half die Säure nur gegen Panzerkäfer und Bosse. Jetzt lohnt sich der Säurewerfer vor jeder Armbrust-Linie: Stelle ihn vor deine Türme, dann trifft jeder Bolzen härter.
+- **Die späten Wellen der Salzküste sind stärker** (Lebenspunkte ab Welle 15 bis ×0,85 statt ×0,7). Mit Säure und Nachbau hältst du ohne Verlust. Nur mit Armbrüsten fällt die Linie jetzt in Welle 23 (vorher hielt sie mit 8 ♥).
+- **Du siehst, was die Säure bringt:** Das Turmfenster des Säurewerfers zeigt unter „Details“ die Zeile „Zersetzt: Geätzte nehmen +40 % Schaden · bisher +… für deine Türme“. Das Endfenster sagt „Säure zersetzte … Gegner (+40 %)“. Die Lernkarte „Neu: Salz und Säure“ erklärt es.
+- Gemessen (Bots, Normal, Seeds 1–3): Säure mit Nachbau 20 ♥ (ohne die neue Regel verloren in Welle 23), ohne Nachbau verloren in Welle 24, nur Armbrüste verloren in Welle 23. Hafenfestung bleibt unverändert.
+
+## v0.300.2 – 2026-12-12 · Nordlager: Stufe 3 entscheidet das Finale wirklich · Boss-Zeile ohne grüne Minus-Zahl
+- **Nordlager:** Die Karte „Meisterstufe“ sagt: „Ohne Stufe 3 fällt die Linie in Welle 25.“ Das stimmte nicht – mit erforschter Meisterstufe, aber ohne Kauf hielt die Linie mit viel Gold. Jetzt sind die späten Wellen stärker (Lebenspunkte ab Welle 15 bis ×1,7 statt ×1,3). Mit Stufe 3 auf der harten Linie hältst du ohne Verlust, ohne Stufe 3 fällt die Linie in Welle 25. Die Karte rät jetzt auch: „Wähle die Linie, die hart trifft (Scharfschütze, Großkaliber).“
+- **Keine Doppelschicht mehr im Nordlager:** Sie leert den Wald am Vorposten früher. Mit ihr ging das Finale verloren, auch mit Stufe 3 – eine Falle ohne Wahl.
+- **Doppelschicht zeigt ihren Preis** (Karten mit endlichen Feldern): Im Forschungsbaum steht jetzt vor dem Tipp „Takt Werkstatt 2 → 1,6 s“ und „Holz-Feld leer in ~9 → ~7 Wellen“.
+- **Boss-Zeile auf der Ausbau-Karte:** Bringt ein Ausbau mehr Reichweite oder bremst er den Boss, zeigt die Zeile jetzt den **Schaden je Durchgang** („≈ 631 → 1.049 Schaden je Durchgang (je Treffer 14 → 30) · 1,9× so lange im Feuer“). Bisher stand dort eine sinkende Zahl je Minute in Grün. Grün heißt jetzt immer: die Zahl steigt.
+
+## v0.300.1 – 2026-12-12 · Ein Name für jede Sache: Trudeln
+- **Die Kartenregel der Flieger heißt jetzt „Trudeln“** (Eisgang, Gletscher, Nordlager): Flieger weichen jedem zweiten Bolzen aus, nach einem Flak-Treffer trudeln sie 3 s. Bisher hieß die Regel „Sperrfeuer“ – so heißt aber auch die Stufe 3 des Mörsers. Im Nordlager gibt es beides. Lernkarte („Kette F und Trudeln“) und Turmfenster der Flak sagen jetzt „Trudeln“. Englisch: “Tumbling”.
+
+## v0.300.0 – 2026-12-12 · Wintertag: Schneestangen zeigen, wo dein Netz endet
+- **Probe Wintertag (Frostsee) nachgeschärft:** Bisher war dein Netz am HQ ein grauer, weicher Fleck auf hellerem Schnee. Jetzt ist es umgekehrt: Wo dein Netz reicht, liegt sauberer, heller Schnee. Draußen liegt ein kühler, bläulicher Schleier.
+- **Schneestangen am Netz-Rand:** Kleine dunkle Stangen mit Messing-Kappe stehen am Rand deines Netzes, etwa alle 1,5 Felder. So siehst du ohne Netz-Ansicht, wo du bauen kannst. Ein neues Depot schiebt die Stangen mit seinem Licht nach außen. Auf dem Pfad der Gegner steht keine Stange.
+- Nur bei Tag auf Frostsee (die Probe). Die Polarnacht bleibt Nacht mit ihrem Lampenlicht.
+
+## v0.299.0 – 2026-12-12 · Meisterstufe im Nordlager
+- **Im Nordlager gibt es jetzt die Meisterstufe** (wie im Finale Polarnacht): Erforsche sie im Labor, dann darf jeder Turm eine Ausbaulinie auf Stufe 3 bringen. Die Karte „Meisterstufe“ erklärt es nach Welle 10.
+- **Die späten Wellen fragen wieder etwas:** Ab Welle 15 haben die Gegner mehr Lebenspunkte. Bisher lagen am Ende rund 2.500 Gold still. Jetzt kauft das Gold die Stufe 3 – ohne sie fällt die Linie in Welle 25, auch mit 2.000 Gold in der Kasse.
+- Gemessen (Bots, Normal): Flak an der Gasse und Stufe 3 14 ♥ (35 Min., 168 Gold übrig), Eisern 4 ♥, Leicht 27 ♥. Ohne Stufe 3 verloren in Welle 25. Ohne Flak verloren in Welle 20, Flak am Eingang verloren in Welle 25.
+- Polarnacht bleibt ohne Sperrfeuer: Dort trifft das Ausweichen nur die ersten Flieger (Welle 3 und 7), bevor eine Flak stehen kann.
+
+## v0.298.0 – 2026-12-12 · Sperrfeuer am Gletscher
+- **Am Gletscher weichen Flieger jetzt aus** (wie im Eisgang und im Nordlager): Jeder zweite Bolzen fliegt an einem Flieger vorbei. Nach einem Flak-Treffer trudelt er 3 s, dann trifft jeder Bolzen. Die Karte „Kette F und Sperrfeuer“ erklärt es nach Welle 2.
+- **Zwei Flak im Vorfeld vor Welle 12:** Dann kommen 12 Flieger über das Vorfeld unter dem Gletscher. Mit Flak kostet die Welle kein ♥. Ohne Flak fällt die Linie jetzt in Welle 16 (vorher erst in Welle 20). Eine Flak an der Weststraße hilft nicht – die Flieger fliegen dort nicht vorbei.
+- Gemessen (Bots, Normal): über das Eis 12 ♥ (40 Min.), am Rand 9 ♥, Leicht 30 ♥. Ohne Flak und mit Flak an der Weststraße verloren in Welle 16.
+
+## v0.297.0 – 2026-12-12 · Sperrfeuer im Nordlager
+- **Im Nordlager weichen Flieger jetzt aus** (wie schon im Eisgang): Jeder zweite Bolzen fliegt an einem Flieger vorbei. Nach einem Flak-Treffer trudelt er 3 s, dann trifft jeder Bolzen. Die Karte „Kette F und Sperrfeuer“ erklärt es nach Welle 2, vor den ersten Fliegern.
+- **Die Flak an der Gasse beim Vorposten entscheidet:** Baue sie vor Welle 12 neben deine Armbrüste. Ohne Flak fällt die Linie jetzt (vorher hielt sie mit 10 ♥). Die Flak am Eingang hilft kaum (3 ♥ statt 20 ♥) – die Flieger biegen vorher ab.
+- Gemessen (Bots, Normal): Flak früh an der Gasse 14 ♥ (35 Min.), Leicht 27 ♥. Ohne Flak verloren in Welle 23. Flak am Eingang 3 ♥.
+
+## v0.296.0 – 2026-12-12 · HQ mit Weiche auf 5 Karten
+- **Das HQ hat jetzt auf 5 Karten einen Ausbaupfad mit Wahl:** Kupferschlucht, Rostfluss, Eisenkessel, Gletscher und Nordlager. Beim ersten HQ-Ausbau wählst du **⇄ Leitstelle** (größeres, schnelleres Netz, jedes Depot reicht weiter) oder **✦ Zeughaus** (das Netz bleibt klein, alle Türme außer der Armbrust treffen härter). Je Weg 3 Stufen: 80, 140 und 320 Gold.
+- **Mehr Ausbau auf diesen Karten:** Dort endete das HQ bisher auf Stufe II. Jetzt gibt es 3 Stufen nach der Wahl. Die erste braucht keine Forschung, die zwei weiteren brauchen „Depot II“. Die letzte Stufe (320 Gold) lohnt sich für Gold, das spät übrig bleibt.
+- Gemessen (Bots, Normal, alt → Leitstelle / Zeughaus): Gletscher über das Eis 11 → 13 / 13 ♥, Kupferschlucht 18 / 18 ♥, Eisenkessel 16 / 16 ♥, Nordlager 20 / 20 ♥. Die Lektionen der Karten bleiben: Nur Armbrüste (Kupferschlucht), nur der Norden (Eisenkessel) und die lange Kette (Nordlager) verlieren weiter, auch mit dem Zeughaus.
+- Die anderen Karten bleiben ohne HQ-Wahl, weil dort sonst eine Lektion kippt (Gründe im BACKLOG). Kohlental und Messingküste bleiben als Einstieg einfach.
+- Läuft bei dir schon eine Partie auf einer dieser Karten und ist dein HQ schon ausgebaut, bleibt es bei den alten Stufen. Ein neues Spiel bietet die Wahl.
+
+## v0.295.1 – 2026-12-12 · Tutorial: richtige Meldung außerhalb des Netzes
+- Tippst du im Tutorial auf ein Feld außerhalb des Netzes, heißt es jetzt „Wähle ein Feld im hellen Bereich“. Vorher stand dort „Baue zuerst ein Depot“, obwohl die Bauleiste in diesem Schritt kein Depot anbietet. Im Depot-Schritt bleibt der Depot-Hinweis.
+
+## v0.295.0 – 2026-12-12 · Die Leitstelle hat ihren Moment (Rostfluss)
+- **Die Leitstelle macht jedes Depot größer:** Wählst du am HQ die Leitstelle, reicht jedes Depot 1 Feld weiter (auf der höchsten Stufe 2 Felder). Die Ausbau-Karte zeigt es als „Jedes Depot 0 → 1 Felder“.
+- **Die HQ-Wahl kommt früh:** Die erste Stufe (Leitstelle oder Zeughaus, je 80 Gold) braucht keine Forschung mehr. Die Stufen danach brauchen weiter „Depot II“.
+- **Eine echte Wahl:** Früh lohnt die Leitstelle – mit ihr reicht ein Depot am anderen Ufer bei (23,14) für Erz, Kohle und die Mörser im Südosten. So holst du den dritten Stern mit 4 Depots. Spät, wenn die schweren Türme stehen, lohnt das Zeughaus.
+- Gemessen (Bots, Normal): Leitstelle früh, 4 Depots: gewonnen, 19 ♥, Stern ✓. Brücke mit 5 Depots und Zeughaus: 17 ♥, kein Stern. Fertiges Netz ab Welle 11 ohne weiteren Bau: Zeughaus 16 ♥, Leitstelle 3 ♥.
+
+## v0.294.1 – 2026-12-12 · Spielstände noch sicherer (Codex #110)
+- Unter der Haube: Spielstände aller 47 Versionen laden jetzt geprüft – auch mitten in einer Welle mit Gegnern und Lieferungen unterwegs. Nach dem Laden läuft die Partie genau so weiter wie ohne Pause. Im Spiel ändert sich nichts.
+
+## v0.294.0 – 2026-12-12 · Probe „Wintertag“ auf dem Frostsee
+- **Der Frostsee liegt jetzt im Tageslicht.** Heller Schnee, eine tiefe Wintersonne mit langen, bläulichen Schatten, Kiefern mit weißen Schneekappen, helles Eis mit dunklem Rand. Pfad, Gebäude, Türme und Gegner stehen dunkel auf dem Schnee und sind sofort zu erkennen.
+- **Spur im Schnee:** Deine Wege hinterlassen eine Spur, die mit dem Verkehr wächst – erst Fußspuren, dann eine Furche, zuletzt ein geräumtes Gleisbett mit Schneewällen. So siehst du ohne Text, wo viel fährt.
+- Außerhalb deines Netzes liegt ein heller, kühler Dunst; wo dein Netz reicht, ist der Schnee klar.
+- Die Polarnacht (Finale) bleibt Nacht. Das ist eine Probe: Zusammen mit dem Kohlental bei Tag entscheidet Mauritz, ob das Spiel bei Tag oder bei Nacht aussieht.
+
+## v0.293.19 – 2026-12-12 · Kapitel III bei Nacht: kühl statt schwarz
+- **Die Winternacht ist blau, nicht schwarz.** Außerhalb deines Netzes liegt jetzt ein kühles Blau über dem Schnee statt fast Schwarz. Man sieht den Schnee, die Wälder und die Wege auch am Rand der Karte.
+- **Schneewehen im Mondlicht:** kurze, helle Bögen auf dem Schnee. **Die Kiefern tragen hellere Schneekappen.**
+- Dein Netz erkennst du weiter an der warmen Farbe des Lampenlichts.
+
+## v0.293.18 – 2026-12-12 · Aufgeräumt: Alarm am Tor in eigener Datei
+- **Im Spiel ändert sich nichts.** Der Alarm-Pfeil („Gegner am Tor“, „Front bricht“, „−2 ♥“) rechnet jetzt in derselben Datei wie die Rand-Schilder. Die Hauptdatei des Spiels ist damit 2.229 Zeilen lang (vorher 2.299).
+
+## v0.293.17 – 2026-12-12 · Aufgeräumt: Front-Warnung, Abdeckung und Rand-Schilder in eigener Datei
+- **Im Spiel ändert sich nichts.** Die Warnung „Front bricht“, die roten Striche ohne Turm-Abdeckung in der Bauphase und die Schilder am Bildschirmrand (Tore, Eingänge, Zeiger zum Boss) rechnet jetzt eine eigene Datei. Die Hauptdatei des Spiels ist damit 2.299 Zeilen lang (vorher 2.385).
+
 ## v0.293.16 – 2026-12-10 · Aufgeräumt: Boss-Karte, Boss-Leiste und Stern-Meldung in eigener Datei
 - **Im Spiel ändert sich nichts.** Die Boss-Karte (Ankündigung und Auftritt), die Boss-Leiste oben, die Schicht-Marke im Endlos-Modus und die Meldung „Leben-Stern in Gefahr / verloren“ stehen jetzt in einer eigenen Datei. Die Hauptdatei des Spiels ist damit 2.385 Zeilen lang (vorher 2.441).
 

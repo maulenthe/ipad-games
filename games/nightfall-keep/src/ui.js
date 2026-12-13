@@ -8,14 +8,15 @@ import { buildingNight, castleProjectLevel, defeatAdvice, lastNight } from './si
 import { enemyHpFactor, endlessPressure, siegeInfo } from './sim/waves.js';
 import { missingPartner, slotLinks, synergyBonus } from './sim/synergies.js';
 import { buildRadius, siteExists, siteNeed, siteRule, terrainOf } from './sim/terrain.js';
-import { castleArrowDamage, councilReason, hasDecree, trapCooldownFactor } from './sim/council.js';
-import { councilForecast } from './sim/council-forecast.js';
+import { castleArrowDamage, councilFocus, trapCooldownFactor } from './sim/council.js';
 import { walkersAround } from './sim/detour.js';
 import { buildCostOf, rebuildCostOf, maxHpOf, buildingDef } from './sim/rules.js';
 import { upgradeTreeView } from './ui-upgrades.js';
-import { councilIcon } from './council-icons.js';
+import { councilPanel } from './ui-council.js';
 import { isRingWall, lineMates, lineReason } from './sim/wall-line.js';
 import { nightReportPanel } from './ui-report.js';
+
+const NB = '\u00a0'; // keeps "+30 % LP" on one line in the objective box
 
 /** German number format (1.250 / 0,6). */
 export const fmt = (n) => n.toLocaleString('de-DE', { maximumFractionDigits: 1 });
@@ -63,11 +64,11 @@ export function createUI(root, handlers) {
   const toast = el('div', { class: 'toast' });
   root.append(toast);
   let toastTimer = 0;
-  function showToast(text) {
+  function showToast(text, ms = 1800) {
     toast.textContent = text;
     toast.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), ms);
   }
 
   // --- Modal ---------------------------------------------------------------
@@ -333,39 +334,15 @@ export function createUI(root, handlers) {
   }
 
   function showNightReport(report, opts) {
-    if (report) openModalPanel(nightReportPanel({ el, fmt, menuButton, closeModal, onShowSlot: handlers.onShowSlot, onSecureRoad: handlers.onSecureRoad }, report, opts));
+    if (report) openModalPanel(nightReportPanel({ el, fmt, menuButton, closeModal, onShowSlot: handlers.onShowSlot, onSecureRoad: handlers.onSecureRoad, onShowTrail: handlers.onShowTrail }, report, opts));
   }
 
-  function showCouncil(state) {
-    const branches = CONFIG.council.branches.map(({ name, nodes }) =>
-      el('section', { class: 'council-branch' }, el('h3', {}, name),
-        ...nodes.map((id) => {
-          const { name: title, cost, desc, requires } = CONFIG.council.nodes[id];
-          const bought = hasDecree(state, id);
-          const locked = requires && !hasDecree(state, requires);
-          const reason = councilReason(state, id);
-          const price = cost + ' ' + (cost === 1 ? 'Kronpunkt' : 'Kronpunkte');
-          const label = bought ? 'Beschlossen' : reason ? price : 'Beschließen · ' + price;
-          const action = el('button', { class: 'btn wide', 'aria-label': title + ' · ' + label,
-            onclick: () => handlers.onBuyDecree(id) }, label, ...(reason && !bought ? [el('small', {}, reason)] : []));
-          action.disabled = Boolean(reason);
-          const effects = councilForecast(state, id);
-          return el('article', { class: 'council-node' + (bought ? ' bought' : locked ? ' locked' : '') },
-            el('h4', {}, councilIcon(id), title,
-              ...(locked ? [el('span', { class: 'council-lock', 'aria-hidden': 'true' }, '🔒')] : [])),
-            el('dl', { class: 'council-effects' }, ...effects.map(({ label, before, after, unit }) =>
-              el('div', {}, el('dt', {}, label), el('dd', {}, `${bought ? '' : fmt(before) + ' → '}${fmt(after)}${unit ? ' ' + unit : ''}`)))),
-            ...(['blessing', 'guard', 'armory', 'builders'].includes(id) ? [el('p', {}, desc)] : []),
-            action);
-        })));
-    openModal(
-      el('h2', {}, 'Kronrat'),
-      el('div', { class: 'council-intro' }, el('b', {}, 'Kronpunkte verfügbar · ' + fmt(state.council.points)),
-        el('p', {}, 'Mana lädt nachts. Der Burgsegen heilt damit automatisch.')),
-      el('div', { class: 'council-tree' }, ...branches),
-      el('button', { class: 'btn wide', onclick: closeModal }, 'Schließen'),
-    );
-    modal.firstElementChild.classList.add('council-panel');
+  function showCouncil(state, selected = councilFocus(state)) {
+    const again = !modal.classList.contains('hidden') && modal.querySelector('.council-panel');
+    const panel = councilPanel({ el, fmt }, { state, selected, onClose: closeModal,
+      onSelect: id => showCouncil(state, id), onBuy: handlers.onBuyDecree });
+    if (again) panel.style.animation = 'none'; // a tap in the tree only swaps the card, the panel does not pop in again
+    openModalPanel(panel);
   }
 
   // --- Hint banner -------------------------------------------------------------
@@ -826,7 +803,7 @@ export function createUI(root, handlers) {
         objective.textContent = 'Burgbau ' + castleLevel + '/' + max + ' · ' + goal;
       } else if (siege) {
         const boss = siege.boss === state.night ? 'Heute Nacht: Endgegner' : siege.boss ? `Endgegner in Nacht ${siege.boss}` : '';
-        objective.replaceChildren(`Belagerung · +${fmt(siege.grow)} % Gegner` + (siege.hp ? ` · +${fmt(siege.hp)} % LP` : ''), ...(boss ? [el('b', { class: 'endless-pressure' }, boss)] : []), ...keepGoal);
+        objective.replaceChildren(`Belagerung · +${fmt(siege.grow)}${NB}%${NB}Gegner` + (siege.hp ? ` · +${fmt(siege.hp)}${NB}%${NB}LP` : ''), ...(boss ? [el('b', { class: 'endless-pressure' }, boss)] : []), ...keepGoal);
       } else if (castleGoal) {
         objective.replaceChildren('Baue dein Dorf zur Festung aus.', ...keepGoal);
       } else if (total === null) {
@@ -834,8 +811,8 @@ export function createUI(root, handlers) {
         const pressure = 100 * endlessPressure(state.night + 1);
         const firstRise = CONFIG.nights.endless.firstRampNight;
         const tougher = Math.round(100 * (enemyHpFactor('endless', state.night + 1) - 1));
-        const forecast = (pressure ? `Nacht ${state.night + 1} · +${fmt(pressure)} % Gegner` : `Mehr Gegner ab Nacht ${firstRise}`)
-          + (tougher ? ` · +${fmt(tougher)} % LP` : '');
+        const forecast = (pressure ? `Nacht${NB}${state.night + 1} · +${fmt(pressure)}${NB}%${NB}Gegner` : `Mehr Gegner ab Nacht${NB}${firstRise}`)
+          + (tougher ? ` · +${fmt(tougher)}${NB}%${NB}LP` : '');
         objective.replaceChildren(survived, ...(day || night
           ? [el('b', { class: 'endless-pressure' }, forecast)] : []));
       }

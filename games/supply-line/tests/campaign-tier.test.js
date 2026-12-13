@@ -23,15 +23,18 @@ function withTower(rules, mapId = 'kohlental') {
 
 // Probe „Meisterstufe im Finale“ (09.12.): Polarnacht, the last map, offers it (tests/polarnacht.test.js).
 const PROBE = 'polarnacht';
+const MASTER = [PROBE, 'nordlager']; // rollout 12.12. (Spaß-Tor bleibt)
 
-test('campaign: only the probe map offers „Meisterstufe“, research says no on every other map', () => {
-  const p = createState(1, PROBE, 'normal', 'campaign');
-  p.fp = 9999;
-  p.tech.ammoEff = true;
-  assert.equal(applyAction(p, { type: 'research', node: U.tier3Tech }).ok, true, PROBE);
-  assert.equal(topTier(p), U.maxTier, PROBE);
+test('campaign: only the maps with „Meisterstufe“ (Polarnacht, Nordlager since 12.12.) offer it, research says no elsewhere', () => {
+  for (const id of MASTER) {
+    const p = createState(1, id, 'normal', 'campaign');
+    p.fp = 9999;
+    p.tech.ammoEff = true;
+    assert.equal(applyAction(p, { type: 'research', node: U.tier3Tech }).ok, true, id);
+    assert.equal(topTier(p), U.maxTier, id);
+  }
   for (const id of CONFIG.campaign.order) {
-    if (id === PROBE) continue;
+    if (MASTER.includes(id)) continue;
     assert.ok(!CONFIG.maps[id].campaign.tech.includes(U.tier3Tech), id);
     const s = createState(1, id, 'normal', 'campaign');
     s.fp = 9999;

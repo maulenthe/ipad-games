@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { EN } from '../src/lang/en.js';
 
-const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+// Code-Atlas Scheibe 16: the alarm moved to mapwatch.js.
+const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/mapwatch.js', import.meta.url), 'utf8');
 
 test('Alarm am Tor und „Herausforderung verfehlt“ laufen über t() und haben Englisch', () => {
   assert.ok(!/\? 'Front bricht' : 'Gegner am Tor'/.test(main));

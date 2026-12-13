@@ -11,6 +11,9 @@
 import { CONFIG } from './config.js';
 import { THEME } from './theme.js';
 import { centerOf, def } from './sim/network.js';
+import { t, int, low, LOCALE } from './i18n.js';
+
+const DEC1 = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 const TAU = Math.PI * 2;
 const H = () => CONFIG.anim.held;
@@ -219,4 +222,24 @@ export function homeProgress(history, startLives, total) {
   const late = (history.at(-1)?.wave ?? 0) >= total; // the next wave is an endless one
   const every = late ? R.endless : R.every;
   return { n: Math.floor(camp / R.every) + Math.floor(endless / R.endless), next: every - ((late ? endless : camp) % every), every };
+}
+
+/**
+ * QA-Spaß 13.12. (Vorposten, „Zeig, was der Brand tut“): the label over the flamer of the held wave (history entry
+ * `fire` of sim/stats.js recordWave) – { text, x, y (world px, centre of the flamer), r (half its size), alpha } from CONFIG.stats.fireTag.at
+ * s after the hold for `seconds` s, or null.
+ */
+export function fireTag(fire, b, age, T) {
+  const C = CONFIG.stats.fireTag;
+  const a = age - C.at;
+  if (!fire || !b || a < 0 || a > C.seconds) return null;
+  // QA-Spaß 13.12. (6/10): a tip, not praise – only when the flamer led per gold (fire.lead from sim/stats.js), with the factor;
+  // when the other towers stood empty (fire.vsDry), the tip names the ammo instead of a factor against empty towers
+  if (fire.lead != null && fire.lead < C.lead) return null;
+  return {
+    text: fire.vsDry ? t('🔥 {n} zugleich · {tower} war {p} % leer – erst {ammo}', { n: fire.foes, p: fire.vsDry, tower: low(def(fire.vs).name), ammo: low(CONFIG.goods[def(fire.vs).tower.ammo].name) })
+      : fire.lead != null ? t('🔥 {n} zugleich · lohnt {x}× so viel wie {tower}', { n: fire.foes, x: DEC1.format(fire.lead), tower: low(def(fire.vs).name) })
+      : t('🔥 {n} Gegner zugleich · {dmg}', { n: fire.foes, dmg: t('{n} Schaden', { n: int(fire.dmg) }) }),
+    x: centerOf(b).x * T, y: centerOf(b).y * T, r: (def(b.type).size / 2) * T, alpha: clamp01(Math.min(a, C.seconds - a) / C.fade),
+  };
 }

@@ -36,20 +36,26 @@ const RESEARCH = [['lab', 16, 19], ['research', 'depot2'], ['research', 'ammoEff
 const POCKET = [['mortar', 26, 7], ['mortar', 27, 8], ['upgrade', 26, 7, 0], ['upgrade', 27, 8, 0]];
 
 // Durchschlag at both corners: beetles (armour 4) come from wave 5.
-const PIERCE = [['upgrade', 14, 19, 0], ['upgrade', 14, 19, 0], ['upgrade', 26, 18, 0], ['upgrade', 26, 18, 0],
-  ['upgrade', 15, 20, 0], ['upgrade', 15, 20, 0]];
+const PIERCE_A = [['upgrade', 14, 19, 0], ['upgrade', 14, 19, 0]];
+const PIERCE_BC = [['upgrade', 26, 18, 0], ['upgrade', 26, 18, 0], ['upgrade', 15, 20, 0], ['upgrade', 15, 20, 0]];
+const PIERCE = [...PIERCE_A, ...PIERCE_BC];
 
 // Depot stage II on the way to the ore (the ice carries 40 % less), a second mine and a second smelter for the flak.
 const WIDEN = (way) => [...way.filter(([t]) => t === 'depot').map(([, c, r]) => ['upgradeDepot', c, r]), ['mine', 27, 5],
   ['colliery', 22, 16], ['smelter', 22, 15]];
 
 const LATE = [['mortar', 24, 16], ['crossbow', 25, 20], ['mortar', 14, 15], ['sawmill', 17, 21], ['boltshop', 19, 19],
-  ['mortar', 26, 16], ['crossbow', 14, 13], ['upgrade', 25, 20, 1], ['mortar', 28, 6],
-  // Late air (Staffeln from wave 16): a third flak under the air route (a second flak works only splits the iron).
-  ['flak', 22, 20]];
+  ['mortar', 26, 16], ['crossbow', 14, 13], ['upgrade', 25, 20, 1], ['mortar', 28, 6]];
 
-const plan = (way) => [...OPENING, ...WEST, ...FAST, ...EAST, ...way, ...CHAIN_B, ...POCKET, ...PIERCE, ...CHAIN_F, ...RESEARCH,
-  ...WIDEN(way), ...LATE];
+// Late air (Staffeln from wave 16): a third flak under the air route (a second flak works only splits the iron).
+// Sperrfeuer (12.12.): it stands before the Staffeln, right after the Durchschlag of the west corner (at the end of
+// the list 10 ♥, here 12 ♥ with and without the Eisgang delivery; tests/glacier-dodge-try.mjs sweeps the spot).
+const AIR_3 = [['flak', 22, 20]];
+
+// Sperrfeuer (12.12.): flyers dodge every second bolt until a flak hit – chain F follows chain B at once, so the two
+// flak stand before the twelve flyers of W12 (later: W12 costs 4 ♥, the main bot ends with 6 ♥).
+const plan = (way) => [...OPENING, ...WEST, ...FAST, ...EAST, ...way, ...CHAIN_B, ...CHAIN_F, ...POCKET, ...PIERCE_A, ...AIR_3, ...PIERCE_BC,
+  ...RESEARCH, ...WIDEN(way), ...LATE];
 
 // Main bot: four depots over the ice – slow, but no saboteur reaches the links.
 export const ICE_G = plan(OVER_ICE);
@@ -58,4 +64,4 @@ export const VALLEY_G = plan(STRIP);
 
 // Luftweg: the flak by the west road, far from the air route (row 21). The air passes it by.
 export const CORNER_G = [...OPENING, ...WEST, ...FAST, ...EAST, ...OVER_ICE, ...CHAIN_B, ...POCKET, ...PIERCE, ['gaswell', 16, 13],
-  ['flakworks', 21, 18], ['flak', 15, 14], ['flak', 16, 15], ['steerIron'], ...RESEARCH, ...WIDEN(OVER_ICE), ...LATE];
+  ['flakworks', 21, 18], ['flak', 15, 14], ['flak', 16, 15], ['steerIron'], ...RESEARCH, ...WIDEN(OVER_ICE), ...LATE, ...AIR_3];

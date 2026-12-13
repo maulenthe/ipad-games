@@ -63,10 +63,12 @@ const BIOMES = {
   winter: {
     ground: '#262d36', patch: ['#303845', '#2a313b'], patchAlpha: 0, path: '#403b38', pathEdge: 'rgba(138,150,163,0.35)',
     terrain: { forest: ['#2a3436', '#2c3a3a'], water: ['#2f3c48', 'rgba(138,150,163,0.4)'] },
-    feature: { kind: 'drifts', color: 'rgba(70,80,94,0.6)', lee: 'rgba(30,36,44,0.5)', share: 0.06 },
+    // ART W4 (Art 12.12.): drifts as moon edges – arcs 1.0–1.5 tiles (len: [min, spread]), light top edge 1.5 px.
+    feature: { kind: 'drifts', color: 'rgba(201,211,220,0.18)', lee: 'rgba(30,36,44,0.5)', share: 0.06, len: [1, 0.5], width: 1.5 },
     // blend 'color' (B3.3 asks soft-light @ 0.20; measured that leaves the snow grey, R − B −7): hue of the lamp,
     // brightness of the snow – warm R − B ≥ +6 with a lift of ≈ 1 L*, one even tint inside the network.
-    light: { glow: '#ffc87a', glowA: 0.3, blend: 'color', dusk: '#06080c', duskA: 0.45,
+    // ART W4: dusk cool blue, not black (#06080c @ 0.45 left two thirds of Polarnacht at #181c23).
+    light: { glow: '#ffc87a', glowA: 0.3, blend: 'color', dusk: '#0b1424', duskA: 0.30,
       pool: { color: '#ffc87a', alpha: 0.06, depot: 0.8, hq: 1.2 } },
     factory: { light: '#ffc87a', glowMul: 1.25, smoke: '#dfe6ee', lifeMul: 1.3 },
     snowEdge: { color: 'rgba(223,230,238,0.45)', width: 2 },
@@ -79,7 +81,8 @@ const BIOMES = {
   // fixes the „Tag“ palette. grid: dark lines (the light grid vanishes on light ground).
   day: {
     ground: '#a9b57c', patch: ['rgba(255,246,210,0.04)', 'rgba(70,84,40,0.03)'], patchAlpha: 1, path: '#54402b', pathEdge: '#6e5638',
-    terrain: { forest: ['#7f9a58', '#6a8a4a'], water: ['#5f9cb2', 'rgba(255,255,255,0.4)'] },
+    // ART Y5: the bridge deck by day – light planks (deck : river ≥ 2:1), plank gaps, brass rails
+    terrain: { forest: ['#7f9a58', '#6a8a4a'], water: ['#5f9cb2', 'rgba(255,255,255,0.4)'], bridge: ['#c9a878', '#8a6a48', '#d4a24c'] },
     patchSize: { rx: [0.3, 0.9], ry: [0.2, 0.6] },
     // ART Q2: no heaps by day (a grey disc without a symbol reads as a deposit). ART Q1 „Das Netz bringt die Farbe“:
     // no glow (it turned into a mustard spot), a light haze outside instead of dusk (never darken by day), the path
@@ -91,18 +94,69 @@ const BIOMES = {
     grid: '#2c3320', plate: '#8f9a66', // plate: raw site plate (ART I1) a step darker than the meadow, not lighter
     shadow: 'rgba(40,48,20,0.30)', smoke: '#6a6660', plan: BASE_PLAN,
   },
+  // ART Y step 2 (Q3 Spalte II „klarer Morgen“, only mountain maps in CONFIG.dayPlate): sage rock, gravel path, pines,
+  // contour rings around the domes (#4a5a52 @ 0.22, 1 px). The map keeps its biome `mountain` (slopes, domes, peak).
+  mountainDay: {
+    ground: '#b4bba6', patch: ['#b4bba6', '#b4bba6'], patchAlpha: 0, path: '#4c453c', pathEdge: '#6b6255',
+    terrain: { forest: ['#6f8a72', '#5f7a64'], water: ['#5f9cb2', 'rgba(255,255,255,0.4)'], bridge: ['#c9a878', '#8a6a48', '#d4a24c'] },
+    feature: { ...DOMES, max: 3, rings: 4, gap: 0.35, line: '#4a5a52', outer: 0.22, inner: 0.22,
+      light: 'rgba(255,255,255,0.12)', shade: 'rgba(30,40,45,0.10)' },
+    light: { glow: '#ffc06a', glowA: 0, blend: 'color', dusk: '#dde3e6', duskA: 0.30, pathShare: 0.5,
+      pool: { color: '#ffe2a8', alpha: 0.10, depot: 0.6, hq: 1.2, blend: 'soft-light' } },
+    air: { outline: '#2a2f2c', outlineW: 1.5, shadow: [0.25, 0.25], shadowA: 0.30 },
+    grid: '#27302c', plate: '#9ea592', // raw site plate a step darker than the rock
+    shadow: 'rgba(30,40,45,0.28)', smoke: '#6a6660',
+    plan: { ground: '#2d3238', forest: '#2c4a44', field: '#444a50', water: '#2b6f8c' },
+  },
+  // ART Y step 3 (Q3 Spalte II without contour lines, only coast maps in CONFIG.dayPlate): the mountain morning, the
+  // domes keep only their soft light (no rings); sea by depth in coastArt.depthDay, a sand beach with still foam (Y2).
+  coastDay: {
+    ground: '#b4bba6', patch: ['#b4bba6', '#b4bba6'], patchAlpha: 0, path: '#4c453c', pathEdge: '#6b6255',
+    terrain: { forest: ['#6f8a72', '#5f7a64'], water: ['#3f7a92', 'rgba(244,241,232,0.5)'], bridge: ['#c9a878', '#8a6a48', '#d4a24c'] },
+    feature: { ...DOMES, max: 2, rings: 0, gap: 0.5, light: 'rgba(255,255,255,0.12)', shade: 'rgba(30,40,45,0.10)' },
+    light: { glow: '#ffc06a', glowA: 0, blend: 'color', dusk: '#dde3e6', duskA: 0.30, pathShare: 0.5,
+      pool: { color: '#ffe2a8', alpha: 0.10, depot: 0.6, hq: 1.2, blend: 'soft-light' } },
+    air: { outline: '#2a2f2c', outlineW: 1.5, shadow: [0.25, 0.25], shadowA: 0.30 },
+    grid: '#27302c', plate: '#9ea592',
+    shadow: 'rgba(30,40,45,0.28)', smoke: '#6a6660',
+    plan: { ground: '#27313a', forest: '#2c4a44', field: '#3b4249', water: '#2b6f8c' },
+  },
+  // Probe „Wintertag“ (ART W1, Q3 Spalte III; only winter maps in CONFIG.dayPlate): snow by day, low sun from the top
+  // left. The map keeps its biome `winter` (ice, pines, train), only the palette changes (map.look). Dark pieces stand
+  // on light snow. Drifts: white 2 px arcs (Q3), longer than at night.
+  // QA-Spaß 12.12. (7/10): a lightening haze made the network a grey spot on whiter snow („Schmutz“), its edge unseen.
+  // On snow the network is the clean snow (ground one step lighter than Q3), outside lies a cool blue veil (dusk), and
+  // snow poles with a brass cap mark the edge (stakes, tiles: every `step` – calm, not a fence –, height h, width w, ground shadow shadowLen).
+  winterDay: {
+    ground: '#cdd5de', patch: ['#cdd5de', '#cdd5de'], patchAlpha: 0, path: '#4a413b', pathEdge: 'rgba(241,244,246,0.6)',
+    terrain: { forest: ['#6f8580', '#4d6660'], water: ['#a9c3d6', 'rgba(93,116,135,0.5)'] },
+    feature: { kind: 'drifts', color: 'rgba(255,255,255,0.35)', lee: null, share: 0.06, len: [1.5, 1.5], width: 2 }, // Q3: no lee line
+    light: { glow: '#ffc06a', glowA: 0, blend: 'color', dusk: '#a9b5c3', duskA: 0.30, pathShare: 0.5,
+      pool: { color: '#ffe2a8', alpha: 0.10, depot: 0.6, hq: 1.2, blend: 'soft-light' },
+      stakes: { step: 1.5, h: 0.36, w: 0.06, tipH: 0.1, color: '#3a4049', tip: '#d4a24c', shadow: 'rgba(40,55,90,0.28)', shadowLen: [0.18, 0.1] } },
+    air: { outline: '#2a2f2c', outlineW: 1.5, shadow: [0.25, 0.25], shadowA: 0.30 },
+    factory: { light: '#ffc87a', glowMul: 1, smoke: '#6a6660', lifeMul: 1.3 },
+    snowEdge: { color: 'rgba(255,255,255,0.75)', width: 2 },
+    grid: '#2f3a48', plate: '#a7b1bd', // raw site plate a step darker than the snow
+    shadow: 'rgba(40,55,90,0.28)', smoke: '#6a6660',
+    plan: { ground: '#3a4350', forest: '#3a4f50', field: '#4a525e', water: '#5a7086' },
+  },
 };
 
 // ART B3.1/B3.2 (winter details, drawn by winterview.js). Sizes in tiles, line widths in px at zoom 1.
 // QA-Spaß 08.12. (map 8 „Ausgeschöpft“): terraces of the open pit (slopeview.js drawTerraces). shade × step per
 // level (alpha, deeper = darker), a light lip at the upper edge of each step, a shadow band (tiles) just below it.
 const TERRACE = { shade: '#05070a', step: 0.11, lip: 'rgba(222,206,178,0.5)', lipW: 2.5, shadow: 'rgba(0,0,0,0.32)', shadowW: 0.16 };
+// ART Y3 (Ausgeschöpft by day): no black – each bench a cool grey-blue veil `step` deeper (toward #8a9296), a sand lip,
+// the biome shadow under it. The deepest bench keeps ground : path ≥ 3.5:1 (day-plate.test.js), so the lips and
+// shadows carry the steps, not the darkness.
+const TERRACE_DAY = { shade: '#6c787e', step: 0.06, lip: '#e2d6b8', lipW: 2.5, shadow: 'rgba(30,40,45,0.28)', shadowW: 0.16 };
 
 const WINTER_ART = {
   snow: '#dfe6ee',
   band: { color: '#8a96a3', alpha: 0.35, path: 0.1, wobble: 0.03 },
   tracks: { color: '#2f2b29', alpha: 0.6, width: 1.5, off: 0.18 },
-  pine: { size: 0.34, color: '#2c3a3a', cap: 0.55, shadow: 'rgba(0,0,0,0.35)' },
+  pine: { size: 0.34, color: '#2c3a3a', cap: 0.6, capColor: '#c9d3dc', shadow: 'rgba(0,0,0,0.35)' }, // cap: ART W4
   oreRim: 0.3,
   ice: { crack: 'rgba(138,150,163,0.4)', crackLight: 'rgba(223,230,238,0.15)', snow: 'rgba(58,68,82,0.5)', snowShare: 0.1,
     gloss: 'rgba(223,230,238,0.06)', glossW: 0.3,
@@ -131,6 +185,38 @@ const WINTER_ART = {
   fence: { color: '#5a5f66', width: 1.5, post: 0.16, gap: 0.16, share: 0.5 },
 };
 
+// Probe „Wintertag“ (ART W1): the winter parts by day – pines with a white cap, light ice with a slate rim and cracks,
+// white snow on the ice and the train, the path edge a white snow wall, shadows blue on the snow (Q3).
+const WINTER_DAY_ART = {
+  ...WINTER_ART,
+  band: { ...WINTER_ART.band, color: '#f1f4f6', alpha: 0.6 },
+  pine: { ...WINTER_ART.pine, color: '#4d6660', cap: 0.8, capColor: '#f1f4f6', shadow: 'rgba(40,55,90,0.28)' },
+  ice: { ...WINTER_ART.ice, crack: 'rgba(93,116,135,0.5)', crackLight: 'rgba(255,255,255,0.35)', snow: 'rgba(241,244,246,0.55)',
+    gloss: 'rgba(255,255,255,0.25)' },
+  iceArc: { color: '#5d7487', alpha: 0.9 }, // the ice rim at the shore (Q3: rim #5d7487, 2 px)
+  // ART Y step 4 (Eisgang, Gletscher): by night open water and the glacier are dark (L* 15–25) – by day a black gorge
+  // and a navy block on the snow. By day: open water blue as a river by day (shoreArt.riverDay.deep #3f7a92), white
+  // floes; the ice hole one step deeper; the glacier light blue ice (fill : path ≥ 3.5:1, a step darker
+  // than the snow), white flow arcs with a slate shade, slate crevasses, moraine as the mountain scree by day.
+  open: { ...WINTER_ART.open, water: '#3f7a92', floe: '#f1f4f6', floeA: 0.85 },
+  hole: { ...WINTER_ART.hole, fill: '#37708a', rim: 'rgba(255,255,255,0.7)' },
+  glacier: { ...WINTER_ART.glacier, fill: '#8fb0c8', crack: 'rgba(61,84,104,0.75)', crackLight: 'rgba(255,255,255,0.5)',
+    ogive: { ...WINTER_ART.glacier.ogive, color: '#f1f4f6', alpha: 0.5, shade: '#5d7487', shadeA: 0.4 },
+    moraine: { ...WINTER_ART.glacier.moraine, stone: '#7e7a6e', rim: '#cfcabb' } },
+  // Links over the ice by day: a slate-blue dashed line (the colour of the water to come), a white disc with a ring.
+  thaw: { ...WINTER_ART.thaw, line: '#2f5f75', alpha: 0.8, disc: '#f1f4f6', ring: '#2f5f75', crack: '#2f5f75' },
+  loco: { ...WINTER_ART.loco, body: '#4a413b', snowA: 0.7 },
+  snow: '#ffffff',
+  // ART W2 „Spur im Schnee“ (wayview.js): under every way a track per stage – sizes in tiles, a = opacity.
+  // 0 Fußspur: dot pairs every `step` (no dashed line), 1 Furche with a soft edge (px), 2 geräumtes Bett with a white
+  // snow wall each side (px). Limit: ≤ 0.34 tiles, @ ≤ 0.6, never darker than the enemy path.
+  track: {
+    foot: { dia: 0.06, apart: 0.07, step: 0.2, color: '#8e9cab', a: 0.55 },
+    furrow: { w: 0.22, soft: 2, color: '#9aa6b3', a: 0.5 },
+    bed: { w: 0.34, color: '#7e8a98', a: 0.55, wall: '#ffffff', wallA: 0.6, wallW: 1.5 },
+  },
+};
+
 // ART B5 „Felder sind Gelände, die Karte ist eine Modellplatte“ (src/fieldart.js, src/boardview.js). Sizes in tiles.
 const FIELD_ART = {
   // B5.1: 3 circles per field tile instead of a square, a soft seam (surface colour @ seamA, Ø + 2 × seam).
@@ -154,6 +240,12 @@ const FIELD_ART = {
   oil: { ground: '#191b1c', pool: '#0e0f10', gloss: '#5a6a7a', glossA: 0.4, size: [0.3, 0.16], n: 2 },
 };
 // Optik-Probe „helle Platte“: the same parts by day (biome `day`) – wood deep green, scree and coal clearly apart.
+// ART Y step 2 (Q3 Spalte II): pines and ore of the mountains by day; coal, oil and copper as in chapter I by day.
+FIELD_ART.mountainDay = {
+  forest: { ...FIELD_ART.forest.coast, ground: '#6f8a72', crown: '#5f7a64', light: '#86a08a' },
+  ore: { ...FIELD_ART.ore, ground: '#a7a294', stone: '#7e7a6e', rim: '#cfcabb' },
+};
+FIELD_ART.coastDay = FIELD_ART.mountainDay; // ART Y step 3: chapter II shares its day fields
 FIELD_ART.day = {
   forest: { ...FIELD_ART.forest.coal, ground: '#6f8c4c', crown: '#4f7438', light: '#6e9a4c' },
   ore: { ...FIELD_ART.ore, ground: '#b3a184', stone: '#8a7a62', rim: '#d6c6a6' },
@@ -175,7 +267,9 @@ const BOARD = {
 export const THEME = {
   biomes: BIOMES,
   winterArt: WINTER_ART,
+  winterArtDay: WINTER_DAY_ART, // Probe „Wintertag“ (ART W1), winterview.js setWinterLook
   terrace: TERRACE,
+  terraceDay: TERRACE_DAY,
   fieldArt: FIELD_ART,
   board: BOARD,
   // --- Palette (ART.md) ---------------------------------------------------
@@ -198,7 +292,11 @@ export const THEME = {
     // Luftweg-Abdeckung (QA-Spaß 05.12.): where a supplied flak reaches the air route it glows warm (halo + core, screen
     // px); a flak without shrapnel or network marks its stretch in red dashes; the build preview adds a pulsing light line.
     cover: { core: '#ffd27a', halo: 'rgba(255,190,90,0.28)', coreW: 3.5, haloW: 11, dry: '#e5604f', dryW: 3, dryDash: 4, dryGap: 5,
-      gain: '#fff3d6', gainW: 5, pulse: 2.2 } },
+      gain: '#fff3d6', gainW: 5, pulse: 2.2,
+      // ART X2 (12.12.): by day (CONFIG.dayPlate) gold reads as a brass line of the player's network. A supplied stretch is
+      // a solid red line with dark crosses every `every` tiles (size = cross Ø in tiles, screen px widths); the preview
+      // pulses its crosses between lo and hi. No gold, brass or patina on the air route by day. By night the gold stays.
+      day: { line: 'rgba(217,96,76,0.55)', lineW: 2.5, cross: 'rgba(42,47,44,0.75)', crossW: 2, every: 0.6, size: 0.22, lo: 0.4, hi: 0.9 } } },
   brass: '#d4a24c',
   brassDark: '#8a6a2e',
   copper: '#c8743c',
@@ -334,6 +432,8 @@ export const THEME = {
   shieldRing: '#7fc4e8',
   shieldFill: 'rgba(127,196,232,0.18)',
   fire: '#f08a3c',
+  // ART Z1: map text signs – one pill form, the edge tells the meaning (♥/gate, lack and tips, good, info)
+  sign: { fill: '#1a1f1c', fillAlpha: 0.9, text: '#f1ede4', loss: '#e5604f', lack: '#f08a3c', tip: '#f08a3c', good: '#7fbf9a', info: '#d4a24c' },
   fireCore: '#ffd36b',
   puddle: 'rgba(240,138,60,0.35)',
   shell: '#2a2d31',
@@ -482,7 +582,16 @@ THEME.shoreArt = {
   // B6.2 river (all water except coast and ice): dark middle, the old water colour `rim` tiles beyond the land circles,
   // 1 current stroke per tile (len, 1 px), at least `gap` from a bridge or path and `bank` from a bank across.
   river: { deep: '#101f24', openDeep: '#0d1e25', rim: 0.3, stroke: '#2b4a52', len: 0.35, gap: 0.15, bank: 0.4 },
+  // ART Y5 (13.12.): a river by day (biome 'day') – blue middle (never darker, else a gorge), white current strokes,
+  // a gravel bank `bandW` tiles, a shadow `shadowW` tiles under the bridge on the water (bottom and right, sun top left).
+  riverDay: { deep: '#3f7a92', stroke: '#ffffff', strokeA: 0.35, band: '#a89f86', bandW: 0.08,
+    shadow: 'rgba(20,40,50,0.35)', shadowW: 0.08 },
+  // ART Y2 „Brandung“ (coast by day): a sand beach `bandW` tiles, still foam `foamW` px @ foamA `foamGap` tiles off it
+  // (the foam does not move by day: the unrest budget belongs to the enemies).
+  coastDay: { band: '#cbbf9a', bandW: 0.15, foam: '#f4f1e8', foamA: 0.5, foamW: 2, foamGap: 0.1 },
 };
+// ART Y (13.12.): pier names by day – a dark halo (screen px) under the light text, on meadow and on water.
+THEME.pierHalo = { color: 'rgba(26,31,28,0.85)', w: 3.5 };
 // ART D2: crossbow parts – magazine box of path B.
 THEME.magazine = '#5b6068';
 // ART B2 (Art 04.12.): three features per biome at the edge of the field – coast: beach and surf, quay wall,
@@ -490,7 +599,9 @@ THEME.magazine = '#5b6068';
 THEME.coastArt = {
   // QA-Spaß 04.12.: water by depth (shallow L* 26 → open sea L* 12), fewer wave marks on deep water – the coast line
   // reads at zoom 0.45. The beach is a soft shore since ART B6.1 (THEME.shoreArt).
-  depth: ['#1d424b', '#18363f', '#132a33', '#0f222a'], deepMarks: 0.35, foam: '#f1ede4', foamA: [0.28, 0.14], foamGap: 0.12, foamW: 0.035,
+  depth: ['#1d424b', '#18363f', '#132a33', '#0f222a'], deepMarks: 0.35,
+  // ART Y step 3: the sea by day – Q3 Meer `#3f7a92` in the middle of the ladder, shallow lighter, open sea a step deeper
+  depthDay: ['#5f9cb2', '#4d8aa2', '#3f7a92', '#37708a'], foam: '#f1ede4', foamA: [0.28, 0.14], foamGap: 0.12, foamW: 0.035,
   quay: '#5a5f66', quayW: 0.14, joint: '#1a1f1c', jointStep: 0.5, bollard: '#1a1f1c', bollardR: 0.04, bollardStep: 2,
   waveA: 0.10, waveW: 0.3,
   tower: { r: 0.35, red: '#e5604f', white: 'rgba(241,237,228,0.8)', lantern: 0.11, rim: '#1a1f1c' },
@@ -498,16 +609,22 @@ THEME.coastArt = {
 };
 THEME.mountainArt = {
   peak: ['#2a3036', '#323a41', '#3a4148'], snow: '#dfe6ee', snowA: 0.55,
+  // ART U3 „Das Massiv“: main peak `main` × the block, neighbours `near` × the main peak (left, right), `up` tiles higher.
+  massif: { main: 0.78, near: [0.6, 0.45], up: 0.7 },
 };
 // ART U2 „Der Hang als Bergstriche“ (slopeview.js, night values; chapter II has no day plate): hachures `len` tiles long
 // down the fall line (half as long at the bottom edge), `w` px, `every` tiles apart, a row every `step` tiles; the top
 // edge a line `edgeW` px; the band tilts from `lift` (top) to `sink` (bottom). Jitter (tiles across, share of the length)
 // breaks the grid; the strokes fade in `fadeSteps` bands to `fade` × alpha at the bottom edge. Avalanche fences: `n`
 // along the top edge, `len` tiles, `inset` tiles below it, `posts` posts `post` tiles long.
-THEME.slopeArt = { len: 0.35, w: 1.5, every: 0.25, step: 0.5, jitter: 0.07, jitterLen: 0.2, fadeSteps: 3, fade: 0.45,
-  color: 'rgba(232,239,233,0.18)', edge: 'rgba(232,239,233,0.25)',
-  edgeW: 2, lift: 'rgba(255,255,255,0.04)', sink: 'rgba(0,0,0,0.06)',
-  fence: { n: 3, len: 0.8, inset: 0.3, posts: 4, post: 0.1, color: '#5a5f66', w: 1.5 } };
+// ART Y2/Y4: hachures only in the top `depth` tiles under the top edge (rows in brick bond), below only the tilt.
+// QA-Spaß 13.12. (Bergpass: „wie ein Lineal“): each hachure is a wedge `wedge` tiles wide at the top, a point downhill;
+// no line on the top edge. w = width of the lesson's light strokes (px).
+// Fewer, larger wedges (0.8 × 0.2 tiles, 3 rows in the top 2 tiles) – they still read at start zoom; no fences.
+THEME.slopeArt = { len: 0.8, w: 1.5, wedge: 0.2, every: 0.45, step: 0.8, depth: 2, jitter: 0.07, jitterLen: 0.2, fadeSteps: 3,
+  fade: 0.45, color: 'rgba(232,239,233,0.18)', lift: 'rgba(255,255,255,0.04)', sink: 'rgba(0,0,0,0.06)' };
+// ART Y2 / Q3 by day: dark hachures #5e6a62 @ 0.45 (the rest as at night).
+THEME.slopeArtDay = { ...THEME.slopeArt, color: 'rgba(94,106,98,0.45)' };
 THEME.clear = 'rgba(0,0,0,0)'; // the transparent middle stop of a gradient (slope and dome light)
 // ART A2 Kantenlicht: light from top left – a hairline on the top and left contour of every body and socket.
 THEME.edgeLight = { color: 'rgba(241,237,228,0.14)', width: 0.5 }; // width × the outline width of the box
@@ -522,7 +639,14 @@ THEME.scenery = {
   // ART Q3/Q1: body and roof of chapter I by day, lit windows #ffd36b, dark ones #4a4232 (not black on the meadow).
   day: { body: '#85735a', roof: '#6a5a48', line: '#4a4232', light: '#ffd36b', windowDark: '#4a4232',
     shadow: 'rgba(40,48,20,0.30)', drop: [0.08, 0.10] },
+  // ART W1/Q3 Spalte III: chapter III by day – grey-brown wood, snow roofs, long blue shadows (low winter sun).
+  winterDay: { body: '#948c80', roof: '#7a7268', line: '#4a4232', light: '#ffd36b', windowDark: '#4a4232',
+    snow: '#f1f4f6', snowA: 0.85, shadow: 'rgba(40,55,90,0.28)', drop: [0.14, 0.10] },
+  // ART Y step 2 (Q3 Spalte II): chapter II by day – stone body, slate roof, the clear morning shadow.
+  mountainDay: { body: '#8a8072', roof: '#5e6a70', line: '#4a4232', light: '#ffd36b', windowDark: '#4a4232',
+    shadow: 'rgba(30,40,45,0.28)', drop: [0.08, 0.10] },
 };
+THEME.scenery.coastDay = THEME.scenery.mountainDay; // ART Y step 3: one chapter, one morning
 THEME.mask = '#000000'; // Netzlicht: ink that erases the dusk (destination-out)
 // ART I1/I3 (Art 05.12.): network nodes are stops on a line plan – a brass ring without a tile. Sizes in tiles
 // (radius = half the diameter of ART), line widths in tiles (× 48 = px at zoom 1). The depot lamp has the net light
@@ -549,6 +673,13 @@ THEME.role = {
   raw: { plate: 0.80, radius: 0.08, lift: 8, band: 0.06, bandA: 0.70, rim: '#1a1f1c', shadowOff: 0.04 },
   // I2 chain dot on the tower socket (bottom left), Ø 0.12, 1 px outline.
   dot: { r: 0.06, rim: '#1a1f1c', at: 0.36 },
+  // ART X1 (12.12., only maps in CONFIG.dayPlate): „Ein Haus hat ein Dach und eine Wand.“ A wall strip `wall` tiles
+  // high at the bottom of the body (the roof above it is that much shorter), a roof edge top and left at roof +edge L*.
+  // Material per role (roof / wall); the raw plate only gets a lower lip (`lip` tiles, rim @ lipA): it lies flat.
+  day: { wall: 0.10, edge: 14, lip: 0.05, lipA: 0.5,
+    hall: { roof: '#5a3a2e', wall: '#432a21' }, // Werkhalle: brick
+    lab: { roof: '#284c4c', wall: '#1c3636' }, // Labor: patina
+    hq: { roof: '#33302c', wall: '#24221f' } }, // HQ and Vorposten: slate
 };
 // ART I2 Kettenfarbe (Art 05.12.): one chain = one colour, from its good (A, B and D use a substitute).
 // Measured CIELAB ΔE ≥ 20 to each other and to brass. Never on ways, carriers, nodes or the HQ.
@@ -637,7 +768,8 @@ export function mixHex(base, top, k) {
 }
 
 // Depot store (v0.238): the small bar under a depot – dark track, brass fill; `w`/`h` in tiles, at least `minPx` high.
-THEME.depotStore = { track: 'rgba(16,20,22,0.85)', fill: THEME.brass, w: 0.7, h: 0.09, minPx: 3, gap: 0.04 };
+// hqTop: the HQ bar starts under its plate („HQ II“ ends at 1.06 of the piece).
+THEME.depotStore = { track: 'rgba(16,20,22,0.85)', fill: THEME.brass, w: 0.7, h: 0.09, minPx: 3, gap: 0.04, hqTop: 1.1 };
 // ART S (09.12.): a way shows on the piece – „weiter wächst nach außen, stärker nach innen und oben“. Sizes in tiles.
 // Leitstelle / Umschlag grow outwards (mast, arms, rail ring; switch tongues), Zeughaus / Arsenal inwards and up
 // (crates, merlons, shield; crates in the ring). Under `detailZoom` only the silhouette (mast, merlons, tongues).

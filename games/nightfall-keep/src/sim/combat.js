@@ -1,7 +1,7 @@
 // Night simulation: spawning, movement, automatic defences, and projectiles.
 import { CONFIG } from '../config.js';
 import { random } from '../engine/rng.js';
-import { attackEntrance, compassOf, pointOnPath } from './map.js';
+import { attackEntrance, compassOf, pointOnPath, spawnDistance } from './map.js';
 import { buildingDef, isRoadBarrier } from './rules.js';
 import { noteDamage, raidHit, recordNightReport } from './night-report.js';
 import { synergyBonus } from './synergies.js';
@@ -11,6 +11,7 @@ import { stepTroops, damageTroop, troopNear } from './troops.js';
 import { goesAround } from './detour.js';
 import { enemyHpFactor } from './waves.js';
 import { dropLoot, lootLeft, plunderTarget, plunders, takeLoot } from './plunder.js';
+import { treadGrass } from './trails.js';
 
 const isAlive = (b) => b && !b.ruined;
 const LIM = CONFIG.limits;
@@ -158,7 +159,8 @@ function walkToLoot(e, def, slot, dt) {
   const dx = slot.x - e.x; const dy = slot.y - e.y;
   const dist = Math.hypot(dx, dy) || 1;
   const stop = def.reach + CONFIG.map.slotRadius * 0.5;
-  if (dist <= stop) return false;
+  // Balance 13.12.: a float hair above `stop` gave a zero step forever – the night never ended.
+  if (dist - stop < CONFIG.map.arriveEpsilon) return false;
   e.offRoad = true;
   e.ux = dx / dist; e.uy = dy / dist;
   const step = Math.min(dist - stop, def.speed * dt);
@@ -253,6 +255,9 @@ function stepEnemies(state, dt) {
       e.way = { slot: wall.slot, t: 0 };
       e.target = null;
       state.nightReport.detours = (state.nightReport.detours ?? 0) + 1;
+      const walls = state.nightReport.detourWalls ??= {};
+      const key = path.id + ':' + wall.slot;
+      walls[key] = (walls[key] ?? 0) + 1;
       continue;
     }
     if (wall) nd = Math.min(nd, wall.d - (goesAround(wall, def) ? CONFIG.walls.gap : def.reach));
@@ -274,10 +279,30 @@ function pickTarget(state, x, y, range) {
   return best;
 }
 
-/** In Steinkrone, advance short marches between fights at a faster pace. */
+/** NK-115 (QA 13.12.): nobody has reached a camp yet and nothing fights – the march from the map edge, off screen. */
+export function inPrelude(state) {
+  const { queue, next } = state.wave;
+  if (!state.enemies.length && next >= queue.length) return false;
+  for (const e of state.enemies) {
+    if (e.d >= spawnDistance(state.paths[e.pathId]) || e.flee != null || e.offRoad) return false;
+  }
+  return true;
+}
+
+/** Sim ticks per frame while nothing happens on screen: the march to the camps (every map), short marches between fights in Steinkrone. 1 = normal. */
+export function approachSteps(state) {
+  if (state.phase !== 'night' || state.projectiles.length || state.strikes.length || state.fx.length) return 1;
+  if (inPrelude(state)) return CONFIG.nights.approach.preludeSteps;
+  return canAdvanceCitadel(state) ? CONFIG.nights.approach.steps : 1;
+}
+
 export function canAdvanceApproach(state) {
-  if (state.phase !== 'night' || state.campaign !== 'citadel' || !state.wave.next
-    || state.projectiles.length || state.strikes.length || state.fx.length) return false;
+  return approachSteps(state) > 1;
+}
+
+/** In Steinkrone, advance short marches between fights at a faster pace. */
+function canAdvanceCitadel(state) {
+  if (state.campaign !== 'citadel' || !state.wave.next) return false;
   const { queue, next } = state.wave;
   const left = state.enemies.length + queue.length - next;
   if (!left || left > CONFIG.nights.approach.maxEnemies) return false;
@@ -492,6 +517,7 @@ export function stepNight(state, dt) {
     w.next += 1;
   }
   stepEnemies(state, dt);
+  treadGrass(state);
   if (state.phase !== 'night') return;
   stepTraps(state, dt);
   stepTroops(state, dt, damageEnemy);

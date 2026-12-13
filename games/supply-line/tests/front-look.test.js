@@ -7,7 +7,8 @@ import { CONFIG } from '../src/config.js';
 
 const src = readFileSync(new URL('../src/render.js', import.meta.url), 'utf8');
 const body = src.slice(src.indexOf('function drawFront('), src.indexOf('function drawCover('));
-const gauge = src.slice(src.indexOf('function ammoGauge('), src.indexOf('function drawBadges('));
+const gaugeSrc = readFileSync(new URL('../src/gaugeview.js', import.meta.url), 'utf8'); // Code-Atlas Scheibe 19
+const gauge = gaugeSrc.slice(gaugeSrc.indexOf('function ammoGauge('), gaugeSrc.indexOf('function tower('));
 
 test('the broken front paints only the path inside the silent reach', () => {
   assert.match(body, /ctx\.clip\(\)/, 'clipped to the union of all reaches');

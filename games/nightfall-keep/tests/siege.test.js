@@ -7,7 +7,7 @@ import { isVanguard, planNight, siegeInfo, waveDef } from '../src/sim/waves.js';
 import { raidHit } from '../src/sim/night-report.js';
 import { buildingNight, lastNight, lessonFor } from '../src/sim/campaign.js';
 import { deserialize } from '../src/sim/save-format.js';
-import { place, playGame, runNight, villageBot } from './helpers.js';
+import { greedyBot, place, playGame, runNight, villageBot } from './helpers.js';
 import { dropLoot, lootCap, lootLeft, plunderSummary, plunderTarget, plunderTargets, takeLoot } from '../src/sim/plunder.js';
 import { pointOnPath } from '../src/sim/map.js';
 
@@ -251,4 +251,13 @@ test('QA 10.12.: a raider who falls with his sack drops it – the gold flies ba
   assert.equal(plunder.gold, 0);
   assert.equal(night.gold, before + income);
   assert.ok(flewBack, 'a "+5" flies back to the house');
+});
+
+test('Balance 13.12.: every night ends – a raider a float hair from its stop point still strikes (houses only, 12 nights)', () => {
+  for (const map of ['short', 'deepwood']) {
+    for (const seed of [1, 2, 3]) {
+      const state = createState(seed, 'normal', map);
+      assert.doesNotThrow(() => playGame(state, greedyBot, 12), `${map} seed ${seed}`);
+    }
+  }
 });

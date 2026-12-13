@@ -18,9 +18,10 @@ test('the wave button names the price of calling now when the forecast costs liv
   assert.equal(callCost({ ok: false, lives: 18, fatal: true }), 'jetzt ✗ Niederlage');
 });
 
-test('main.js: the preview waits for the forecast, the button gets the price; English texts exist', () => {
+test('main.js + supplypreview.js: the preview waits for the forecast, the button gets the price; English texts exist', () => {
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  const body = main.slice(main.indexOf('function supplyPreview('), main.indexOf('const c = supplyCheck(st);', main.indexOf('function supplyPreview(')));
+  const sp = readFileSync(new URL('../src/supplypreview.js', import.meta.url), 'utf8');
+  const body = sp.slice(sp.indexOf('function supplyPreview('), sp.indexOf('const c = supplyCheck(st);', sp.indexOf('function supplyPreview(')));
   assert.match(body, /if \(forecastable\(st\)\) return \{ pending: true/, 'pending before the fallback of the last wave');
   assert.match(main, /callCost\(nextForecast\(\)\)\);/);
   for (const k of ['Prognose rechnet', 'Prognose rechnet …', 'jetzt ✗ Niederlage', 'jetzt ✗ −{n} ♥']) assert.ok(EN.text[k], k);

@@ -1,7 +1,8 @@
 // NK-102 walls: the wall line by stage on a bank of earth, and a gate wherever a road passes through it.
 // Draws only; `wallGates` is the pure layout (tested). Lit from the upper left like the rest of the village.
 import { THEME } from './theme.js';
-import { oval } from './drawing.js';
+import { oval, drawPool, hitShake } from './drawing.js';
+import { CONFIG } from './config.js';
 import { col, rnd } from './landscape.js';
 import { damageLevel } from './village-props.js';
 
@@ -20,15 +21,155 @@ export function wallGates(state, line) {
     const s = state.slots[id];
     const b = s?.building;
     if (!b || s.pathId == null) continue;
-    gates.push({ x: s.x, y: s.y, stage: gateStage(b), damage: damageLevel(b.hp, b.maxHp, b.ruined), hit: b.hit > 0 });
+    gates.push({ x: s.x, y: s.y, stage: gateStage(b), damage: damageLevel(b.hp, b.maxHp, b.ruined), hit: Math.max(0, b.hit || 0),
+      attackers: state.phase === 'night' ? state.enemies.filter(e => e.target?.kind === 'slot' && e.target.id === id).length : 0 });
   }
   return gates;
+}
+
+/** NK-124: buildings under attack near a wall line (not the wall itself) as alarm points [{ x, y, attackers }]: the guards
+ * on the wall turn their lanterns there, so the wall shows where the enemy strikes even off the road. Night only. */
+export function wallAlarms(state, line) {
+  const out = [];
+  if (state.phase !== 'night') return out;
+  const { watch } = THEME.wall.guard;
+  for (const e of state.enemies) {
+    const s = e.target?.kind === 'slot' ? state.slots[e.target.id] : null;
+    if (!s?.building || s.building.ruined || s.building.type === 'palisade') continue;
+    const hit = out.find(a => a.id === s.id);
+    if (hit) { hit.attackers++; continue; }
+    if (offLine(line, s.x, s.y).off <= watch) out.push({ id: s.id, x: s.x, y: s.y, attackers: 1 });
+  }
+  return out;
+}
+
+/** Where a point lies against a wall line: `d` along it (clamped to the line) and `off` its distance from it. */
+function offLine({ start, end }, x, y) {
+  const dx = end.x - start.x; const dy = end.y - start.y; const len = Math.hypot(dx, dy) || 1;
+  const d = Math.max(0, Math.min(len, ((x - start.x) * dx + (y - start.y) * dy) / len));
+  return { d, off: Math.hypot(start.x + dx / len * d - x, start.y + dy / len * d - y) };
+}
+
+/** NK-121: the guards of a wall line as distances along it (render-only layout, tested). Each guard walks its own stretch back
+ * and forth; enemies at a gate within reach call the nearest guards to its sides (`alarm`). NK-124: an alarm point off the
+ * wall (a building under attack, see `wallAlarms`) calls them to the nearest place on the wall; `look` is where they shine.
+ * Returns [{ d, alarm, look }]. */
+export function wallGuards(line, stage, gates = [], now = 0, alarms = []) {
+  const G = THEME.wall.guard;
+  const { start, end } = line;
+  const dx = end.x - start.x; const dy = end.y - start.y; const len = Math.hypot(dx, dy) || 1;
+  const n = Math.max(1, Math.min(G.max, Math.round(len / G.span[stage])));
+  const seg = len / n; const room = Math.max(0, seg - 2 * G.margin);
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    // Patrol: a triangle wave over the stretch, each guard at its own phase.
+    const p = ((now * G.walk / Math.max(room, 1) + i * 0.37) % 2 + 2) % 2;
+    out.push({ d: i * seg + G.margin + room * (p < 1 ? p : 2 - p), alarm: false, home: (i + 0.5) * seg, look: null });
+  }
+  for (const g of gates.concat(alarms)) {
+    if (!g.attackers) continue;
+    const { d: dg } = offLine(line, g.x, g.y);
+    const near = out.filter(o => !o.alarm && Math.abs(o.home - dg) <= G.reach).sort((a, b) => Math.abs(a.home - dg) - Math.abs(b.home - dg));
+    near.forEach((o, k) => {
+      const side = k % 2 ? 1 : -1; const rank = Math.floor(k / 2) + 1;
+      o.d = Math.max(G.margin, Math.min(len - G.margin, dg + side * rank * G.flank));
+      o.alarm = true; o.look = { x: g.x, y: g.y };
+    });
+  }
+  return out.map(({ d, alarm, look }) => ({ d, alarm, look }));
+}
+
+const guardAt = new Map(); // render-only: where each guard is now, so a call to the gate is a run, not a jump
+
+/** NK-124: a lantern held toward an attack: a short cone of warm light from the guard to the target, a spot where it lands. */
+function drawBeam(ctx, x, y, look, t, now, seed) {
+  const B = THEME.wall.guard.beam;
+  const dx = look.x - x; const dy = look.y - y; const dist = Math.hypot(dx, dy);
+  if (dist < B.min) return;
+  const len = Math.min(dist, B.length);
+  const flicker = 0.85 + 0.15 * Math.sin(now * 9 + seed * 2.3);
+  ctx.save();
+  ctx.translate(x, y); ctx.rotate(Math.atan2(dy, dx));
+  drawPool(ctx, len / 2, 0, len / 2, len * B.width, B.light * flicker * t);
+  drawPool(ctx, len, 0, B.spot, B.spot * 0.7, B.light * flicker * t);
+  ctx.restore();
+}
+
+/** A guard on the wall: helmet, blue tabard, spear; a lantern at night. `step` swings the legs while walking. */
+function drawGuard(ctx, x, y, face, step, t, now, seed) {
+  const G = THEME.wall.guard;
+  ctx.save(); ctx.translate(x, y); ctx.scale(G.scale, G.scale);
+  const by = -2 - Math.abs(step) * 0.6;
+  oval(ctx, 1.5, 3.2, 3.8, 1.6, col('hillShade', t, 0.4));
+  oval(ctx, -1.2 + step * 1.2, 1.4, 1, 1.7, col('hood', t));
+  oval(ctx, 1.2 - step * 1.2, 1.4, 1, 1.7, col('hood', t));
+  oval(ctx, 0, by, 2.9, 3.9, col('guard', t));
+  oval(ctx, 0, by - 5.2, 2.1, 2.1, col('skin', t));
+  oval(ctx, 0, by - 6.2, 2.5, 1.7, col('helm', t)); // helmet
+  // Spear upright in the front hand.
+  const hx = face * 2.6;
+  ctx.strokeStyle = col('trunk', t); ctx.lineWidth = 0.9;
+  ctx.beginPath(); ctx.moveTo(hx, by + 3); ctx.lineTo(hx, by - 12); ctx.stroke();
+  ctx.fillStyle = col('helm', t);
+  ctx.beginPath(); ctx.moveTo(hx, by - 15); ctx.lineTo(hx + 1.1, by - 11.5); ctx.lineTo(hx - 1.1, by - 11.5); ctx.closePath(); ctx.fill();
+  if (t > 0.05) {
+    // Lantern in the back hand: the guards' lights gather where the enemy strikes.
+    const lx = -face * 2.8; const ly = by + 0.5;
+    const flicker = 0.85 + 0.15 * Math.sin(now * 11 + seed * 1.7);
+    drawPool(ctx, lx, ly + 3, G.lamp / G.scale, G.lamp * 0.6 / G.scale, 0.8 * flicker * t);
+    oval(ctx, lx, ly, 1.5, 1.8, THEME.landscape.lamp);
+  }
+  ctx.restore();
+}
+
+/** NK-116: torches along a wall line, on its village side, at a distance set by the wall's stage; none on a gate (its posts carry
+ * their own). A torch near a hurt gate burns low or goes out: at night the dark stretch shows where the wall is weak.
+ * Returns [{ x, y, lit }] with `lit` 0..1 (render-only layout, tested). */
+export function wallTorches(line, stage, gates = []) {
+  const T = THEME.wall.torch;
+  const { start, end } = line;
+  const dx = end.x - start.x; const dy = end.y - start.y; const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len; const uy = dy / len;
+  // The normal that points to the keep (the village side).
+  const mx = (start.x + end.x) / 2; const my = (start.y + end.y) / 2;
+  const inward = (-uy * -mx + ux * -my) > 0 ? 1 : -1;
+  const nx = -uy * inward * T.inset; const ny = ux * inward * T.inset;
+  const n = Math.max(1, Math.round(len / T.step[stage]));
+  const out = [];
+  for (let i = 0; i <= n; i++) {
+    const x = start.x + ux * len * i / n; const y = start.y + uy * len * i / n;
+    let near = null; let best = Infinity;
+    for (const g of gates) {
+      const d = Math.hypot(g.x - x, g.y - y);
+      if (d < best) { best = d; near = g; }
+    }
+    if (best < T.gateClear) continue;
+    const damage = best < T.reach ? near.damage : null;
+    const lit = damage === 'fire' || damage === 'ruin' ? 0 : damage === 'smoke' ? (i % 2 ? 0 : T.low) : 1;
+    out.push({ x: x + nx, y: y + ny, lit });
+  }
+  return out;
+}
+
+/** A torch on a pole: a warm pool on the ground and the wall, a small halo and a flickering flame. Out = a dark stub. */
+function drawTorch(ctx, x, y, top, lit, t, now, seed) {
+  const T = THEME.wall.torch;
+  ctx.fillStyle = col('bridgeDark', t); ctx.fillRect(x - T.pole / 2, y - top, T.pole, top);
+  if (lit <= 0) return;
+  const f = 1 + T.flicker * Math.sin(now * 9 + seed * 2.1) * Math.sin(now * 5.3 + seed);
+  drawPool(ctx, x, y + T.drop, T.poolRx, T.poolRy, T.pool * t * lit * f);
+  drawPool(ctx, x, y - top - 3, T.halo, T.halo, T.pool * t * lit * f);
+  ctx.globalAlpha = t * lit;
+  const [rx, ry] = T.flame;
+  oval(ctx, x, y - top - ry * 0.6, rx * f, ry * f, THEME.accent.fire);
+  oval(ctx, x, y - top - ry * 0.45, rx * T.core * f, ry * T.core * f, THEME.accent.light);
+  ctx.globalAlpha = 1;
 }
 
 /** A drawn wall line by stage: wooden stakes (level 1 and the spike path, with spikes), a stone wall
  * with battlements (stone 2) and a fortified wall with corner towers at both ends (stone 3).
  * NK-102: a bank of trodden earth carries the wall, and every road through it gets a gate. */
-export function drawWallLine(ctx, line, t, glow, building = null, gates = []) {
+export function drawWallLine(ctx, line, t, glow, building = null, gates = [], now = 0, alarms = []) {
   const { start, end } = line;
   const dx = end.x - start.x; const dy = end.y - start.y; const len = Math.hypot(dx, dy) || 1;
   const ux = dx / len; const uy = dy / len;
@@ -121,13 +262,39 @@ export function drawWallLine(ctx, line, t, glow, building = null, gates = []) {
       ctx.stroke();
     }
   }
-  for (const gate of gates) drawGate(ctx, gate, t, glow);
+  for (const gate of gates) drawGate(ctx, gate, t, glow, now);
+  // NK-121: guards on the wall walk (wood) or on top of the masonry (stone), lantern in hand at night.
+  {
+    const G = THEME.wall.guard;
+    const mx = (start.x + end.x) / 2; const my = (start.y + end.y) / 2;
+    const inward = (-uy * -mx + ux * -my) > 0 ? 1 : -1;
+    const { walk } = THEME.wall;
+    const gx = stone ? 0 : -uy * inward * walk.offset; const gy = stone ? -(towers ? 16 : 12) : ux * inward * walk.offset - walk.lift;
+    const guards = wallGuards(line, towers ? 'fort' : stone ? 'stone' : 'wood', gates, now, alarms);
+    for (let i = 0; i < guards.length; i++) {
+      const key = (start.x | 0) + ',' + (start.y | 0) + ',' + i;
+      let g = guardAt.get(key);
+      if (!g || now - g.last > 1) g = { d: guards[i].d, last: now, face: 1, moving: 0 };
+      const dt = Math.min(0.1, Math.max(0, now - g.last));
+      const want = guards[i].d - g.d; const max = G.run * dt;
+      const move = Math.max(-max, Math.min(max, want));
+      g.d += move; g.last = now; g.moving = Math.abs(move) > 1e-3;
+      if (g.moving) g.face = Math.sign(move * (ux || 1)) || g.face;
+      guardAt.set(key, g);
+      const step = g.moving ? Math.sin(now * (Math.abs(want) > max ? 15 : 9) + i) : 0;
+      const x = start.x + ux * g.d + gx; const y = start.y + uy * g.d + gy;
+      const look = guards[i].look;
+      if (look && !g.moving) g.face = Math.sign(look.x - x) || g.face;
+      if (look && t > 0.05 && !g.moving) drawBeam(ctx, x - g.face * 2.8 * G.scale, y - 1.5 * G.scale, look, t, now, i);
+      drawGuard(ctx, x, y, g.face, step, t, now, i + start.x);
+    }
+  }
   if (t > 0.05) {
-    for (const p of [start, end]) {
-      ctx.globalAlpha = t * 0.6;
-      ctx.drawImage(glow, p.x - 34, p.y - top - 26, 68, 68);
-      ctx.globalAlpha = 1;
-      oval(ctx, p.x, p.y - top, 3, 5, THEME.accent.fire);
+    // NK-116: torches along the wall; the corner towers of a fortified wall carry theirs on top.
+    const torches = wallTorches(line, towers ? 'fort' : stone ? 'stone' : 'wood', gates);
+    for (let i = 0; i < torches.length; i++) {
+      const p = torches[i];
+      drawTorch(ctx, p.x, p.y, towers && (i === 0 || i === torches.length - 1) ? top : THEME.wall.torch.height, p.lit, t, now, i + start.x);
     }
   }
   ctx.restore();
@@ -171,8 +338,10 @@ export function drawStakes(ctx, a, b, t, gates = []) {
 }
 
 /** A gate seen from the front: two posts or towers astride the road, a door (or portcullis) between them.
- * Damage shows on the door: planks missing with smoke, broken open with fire; it flashes when hit. */
-export function drawGate(ctx, { x, y, stage, damage, hit }, t, glow) {
+ * Damage shows on the door: planks missing with smoke, broken open with fire. When hit (`hit` = seconds left) the gate shakes and
+ * its door glows red – no white block, so the stage and the damage stay readable (NK-120). */
+export function drawGate(ctx, { x: x0, y, stage, damage, hit }, t, glow, now = 0) {
+  const x = hit > 0 ? x0 + hitShake(hit, CONFIG.fx.hitFlash) : x0;
   const G = THEME.wall.gate[stage];
   const { half, height, post } = G;
   const dark = col('bridgeDark', t); const wood = col('stake', t); const light = col('stakeLight', t);
@@ -272,19 +441,21 @@ export function drawGate(ctx, { x, y, stage, damage, hit }, t, glow) {
     }
     ctx.stroke();
   }
-  if (hit) {
-    ctx.globalAlpha = 0.55; ctx.fillStyle = THEME.accent.flash;
-    ctx.fillRect(x - half - post / 2, y - height, half * 2 + post, height + 2);
+  if (hit > 0) {
+    ctx.globalAlpha = THEME.hit.doorAlpha * Math.min(1, hit / CONFIG.fx.hitFlash); ctx.fillStyle = THEME.hit.door;
+    ctx.beginPath(); ctx.moveTo(x - dw, y + 2); ctx.lineTo(x - dw, doorTop + dw * 0.5);
+    ctx.quadraticCurveTo(x, doorTop - dw * 0.4, x + dw, doorTop + dw * 0.5); ctx.lineTo(x + dw, y + 2); ctx.closePath(); ctx.fill();
     ctx.globalAlpha = 1;
   }
-  // Torches on both posts: warm light at night.
-  if (t > 0.05) {
+  // Torches on both posts: warm light at night. A gate broken open has lost its torches (NK-116).
+  if (t > 0.05 && damage !== 'fire' && damage !== 'ruin') {
+    const T = THEME.wall.torch;
     for (const side of [-1, 1]) {
       const px = x + side * (half + post / 2 + 2); const py = y - height * 0.7;
-      ctx.globalAlpha = t * 0.7;
-      ctx.drawImage(glow, px - 30, py - 30, 60, 60);
-      ctx.globalAlpha = 1;
-      oval(ctx, px, py, 2.5, 4.5, THEME.accent.fire);
+      const f = 1 + T.flicker * Math.sin(now * 9 + side * 3 + x);
+      drawPool(ctx, px, y + T.drop, T.poolRx, T.poolRy, T.pool * t * f);
+      drawPool(ctx, px, py, T.halo, T.halo, T.pool * t * f);
+      oval(ctx, px, py, 2.5 * f, 4.5 * f, THEME.accent.fire);
     }
   }
 }

@@ -20,7 +20,11 @@ const used = [...new Set(CONFIG.campaign.order.map((id) => CONFIG.maps[id].biome
 const cap = { coal: 18, coast: 22, mountain: 22, winter: 24 };
 // ART U4 (Art 09.12.): the chapter II night is cool and clear, not black – its dusk may reach L* 16; the network light
 // still stands out (inside : outside ≥ 1.15 : 1, contrast ratio).
-const duskMax = { coast: 16, mountain: 16 };
+// ART W4 (Art 12.12.): chapter III by night is cool blue, not black – dusk up to L* 16 as well. The winter network
+// stands out by hue (warm inside, cold outside, test B3.3 below), not by brightness: the blue dusk @ 0.30 gives a
+// luminance ratio of only 1.10, so the 1.15 rule stays for chapter II (light near white there).
+const duskMax = { coast: 16, mountain: 16, winter: 16 };
+const ratioRule = { coast: true, mountain: true };
 
 // Canvas blend 'color' (W3C compositing): hue and saturation of the source, luminosity of the backdrop.
 const lum = (c) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
@@ -49,7 +53,7 @@ test('every used biome: dusk 8–12, lit ground ≤ ground + 6 and ≤ chapter c
     const dusk = lstar(over(ground, rgb(b.light.dusk), b.light.duskA));
     const lit = lstar(litGround(b));
     assert.ok(dusk >= 8 && dusk <= (duskMax[name] ?? 12), `${name} dusk ${dusk.toFixed(1)}`);
-    if (duskMax[name]) {
+    if (ratioRule[name]) {
       const Y = (c) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
       const out = over(ground, rgb(b.light.dusk), b.light.duskA);
       const ratio = (Y(litGround(b)) + 0.05) / (Y(out) + 0.05);
@@ -102,4 +106,15 @@ test('ART B3.3 winter: snow in the network is warm (R − B ≥ +6), outside col
 test('Kantenlicht is a faint warm hairline', () => {
   assert.match(THEME.edgeLight.color, /^rgba\(241,237,228,0\.1\d\)$/);
   assert.ok(THEME.edgeLight.width > 0 && THEME.edgeLight.width <= 1);
+});
+
+test('ART W4 winter night: cool, not black – outside ground ≥ L* 14, moon edges ≤ 0.22, pine caps @ 0.6', () => {
+  const b = THEME.biomes.winter;
+  const out = over(rgb(b.ground), rgb(b.light.dusk), b.light.duskA);
+  assert.ok(lstar(out) >= 14, `outside L* ${lstar(out).toFixed(1)}`);
+  assert.ok(out[2] > out[1] && out[1] > out[0], 'blue, not grey');
+  const a = Number(b.feature.color.match(/[\d.]+\)$/)[0].slice(0, -1));
+  assert.ok(a <= 0.22, `moon edge @ ${a} reads as waves`);
+  assert.ok(b.feature.len[0] >= 1 && b.feature.len[0] + b.feature.len[1] <= 1.5, 'arcs 1.0–1.5 tiles');
+  assert.equal(THEME.winterArt.pine.cap, 0.6);
 });

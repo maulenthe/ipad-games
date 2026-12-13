@@ -18,6 +18,7 @@ import { deserialize, serialize } from '../src/sim/save-format.js';
 import { random, randInt, pick } from '../src/engine/rng.js';
 import { troopCap, troopsMorning } from '../src/sim/troops.js';
 import { defeatAdvice } from '../src/sim/campaign.js';
+import { recordNightReport } from '../src/sim/night-report.js';
 import { DT, front, openAll, place, runNight, spot, villageBot, siegeBot, troopBot, playGame } from './helpers.js';
 
 /** A rich Graupass village by day. Its first road runs straight along y = 0 from x = 780 to the keep. */
@@ -194,6 +195,10 @@ test('raiders walk around a short wall, a long wall makes them break it, and a w
   assert.ok(raider.d > wall.d, 'the raider is past the palisade');
   assert.equal(post.building.hp < post.building.maxHp, true, 'the ogre strikes the palisade');
   assert.equal(state.nightReport.detours, 1);
+  // QA 12.12.: the morning report knows where they walked around, so a tap can show the trodden trail there.
+  recordNightReport(state);
+  const corner = detourCorner(post, wall.detour);
+  assert.deepEqual(state.report.detourAt, { x: corner.x, y: corner.y, name: state.paths[0].name });
   assert.ok(Math.abs(ogre.d - (wall.d - CONFIG.enemies.ogre.reach)) < 1);
   // A long drawn wall: the way around is too long for raiders, so they break it.
   const long = village();

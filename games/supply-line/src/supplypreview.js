@@ -1,0 +1,113 @@
+// Code-Atlas (Scheibe 27, 13.12.): the supply line of the wave preview (forecast head, cause, advice, need bar) moved
+// out of main.js. main.js hands in the forecast run and the map watch; the texts and rules stay as they were.
+import { CONFIG } from './config.js';
+import { t } from './i18n.js';
+import { forecastLine, forecastLevel, forecastHead, barLevel, needBar, livesCause, emptyLine, FORECAST_OK_HINT, holdsView } from './wavebar.js';
+import { missingLink, linkAdvice } from './sim/supply.js';
+import { supplyCheck, supplyLine } from './sim/stats.js';
+import { forecastable } from './sim/forecast.js';
+import { forecastAmmoCause, armorWord, stormLine, broodLine, broodAct } from './sim/breach.js';
+import { supplyStep, stepTarget } from './netplan.js';
+
+/**
+ * deps: fc (forecast run state, `fc.shown`), cover (map watch, `cover.shown`), advise() (build steps on this
+ * difficulty), crossbowFix(), duelAdvice(), slowStep(st, f), goldPreview(f), checkedNow().
+ * Returns supplyPreview(st) – the preview's supply line for the next wave, or null.
+ */
+export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice, slowStep, goldPreview, checkedNow }) {
+  /** QA 04.12.: the cause text when the chain of `good` has a worked-out or unlinked maker, else null. */
+  const brokenMemo = { key: '', text: null };
+  function brokenChain(st, good) {
+    let empty = 0;
+    for (const b of st.buildings) if (b.status === 'depleted') empty++;
+    const key = `${st.mapId}|${good}|${st.netRev}|${st.buildings.length}|${empty}`;
+    if (brokenMemo.key !== key) {
+      const link = missingLink(st, good);
+      brokenMemo.key = key;
+      brokenMemo.text = link && (link.depleted || link.offline) ? linkAdvice(link).text : null;
+    }
+    return brokenMemo.text;
+  }
+
+  /** POLISH 1: „Bolzen fehlen nur 10 % der Zeit“ – the dry share of a forecast whose cause is the firepower. */
+  function dryNote(f) {
+    const good = f.demand?.good ?? f.ammo;
+    const name = good && CONFIG.goods[good] ? CONFIG.goods[good].name : t('Munition');
+    return t('{good}: nur {n} % der Zeit leer', { good: name, n: f.lost ?? 1 });
+  }
+
+  function supplyPreview(st) {
+    // QA 2026-12-02: the forecast of the next wave comes first; the last wave is the fallback while it runs.
+    const f = fc.shown && fc.shown.wave === st.wave + 1 ? fc.shown : null;
+    // UX-Pass U4 (CEO 2026-12-03): on Normal and Eisern the preview names problem and place, no build step.
+    const tell = advise();
+    if (f) {
+      let sstep = f.ok || !tell ? null : supplyStep(st, f);
+      // QA 07.12. (Kohlental W14): a production step the trial proved useless gives way to the next step.
+      if (sstep?.kind === 'chain' && sstep.fix) sstep = slowStep(st, f) ?? sstep;
+      // SL-042: a fire step that saves more lives than more ammo comes first; the supply step moves behind „Details“.
+      const fire = f.ok || !tell ? null : duelAdvice();
+      // QA 04.12. (Ausgeschöpft W8): a broken chain (field worked out, maker outside the network) is named on every
+      // difficulty – it is the cause, not a build advice („Holz fehlt: Das Feld ist leer. …“).
+      const broken = f.ok || tell || !f.demand ? null : brokenChain(st, f.demand.good);
+      const hint = f.ok ? FORECAST_OK_HINT : fire ?? sstep?.text ?? broken ?? null;
+      // QA 2026-12-02 (Eisenkessel W10): demand against production as a bar, the build advice as a light part.
+      // POLISH 1.1: idle gold that holds the wave as upgrades is the one advice (goldPreview).
+      const gold = f.lives > 0 ? goldPreview(f) : null;
+      const need = needBar(f.demand, sstep?.kind === 'chain' && !fire && !gold ? sstep.gain : 0);
+      if (need) need.level = barLevel(f);
+      // QA 2026-12-02 (Kohlental W6/W7): green only when the wave costs no life; else red with cause and step.
+      if (f.lives > 0) {
+        // CEO 2026-12-02: only a step the trial proved better (undefined while it runs, null: no single build helps).
+        // POLISH 1.1 (CEO 03.12., Kohlental W10): with the gold plan the build step moves behind „Details“.
+        const step = gold ? undefined : tell ? checkedNow() : undefined;
+        // POLISH 1 „Was fehlt?“: the defeat window's rule (sim/breach.js ammoIsCause) – a little dry time with
+        // strong enemies is „Türme zu schwach“ here as there, with the dry share as a note.
+        const ammo = forecastAmmoCause(st, f);
+        // QA 07.12. (Frostsee W8): towers that stand the whole wave empty are the cause in front, at their maker
+        // („Flak leer – Flakwerk bekommt zu wenig Eisen“), whatever the share of the other towers.
+        const empty = f.ok ? null : emptyLine(f.empty);
+        const powerFirst = !f.ok && !ammo && !empty;
+        // QA 08.12. (Vorposten W12): hits that bounce off name the armour, as the defeat window does (armorCause).
+        const weak = f.armor && !cover.shown?.low ? armorWord(f.armor) : cover.shown?.low ? t('Reichweite fehlt') : t('Türme zu schwach');
+        const cause = powerFirst ? `${weak} · ${dryNote(f)}`
+          : livesCause(f, step, !!cover.shown?.low, step === 'chain' ? crossbowFix() : null);
+        // Clean-Pass 2026-12-03 (Art, Kohlental W12): head, bar and one advice. With an ammo shortage the advice is the
+        // supply step; the empty share („Türme 16 % der Zeit leer“) moves behind „Details“.
+        const step2 = gold && !f.ok && hint ? ` · ${hint}` : '';
+        // HUD-Entwurf (CEO 09.12.): the lives left as a bar under the head (share 0..1), like the ammo bar of a tower.
+        const out = { ok: false, short: ammo, armor: powerFirst && !cover.shown?.low ? weak : null, lives: f.lives, level: 'low', text: forecastHead(f, st.lives), keep: st.lives > 0 ? Math.max(0, st.lives - f.lives) / st.lives : 0,
+          cause: f.ok || powerFirst || empty ? cause : null, detail: powerFirst || empty ? null : f.ok ? null : fire && !gold ? `${cause} · ${sstep.text}` : `${cause}${step2}`, hint: f.ok || gold ? null : hint,
+          need, show: !f.ok && !!f.list?.length, forecast: true, fire: !!fire && !gold, go: goLabel(st, fire || gold ? null : sstep), gold };
+        // QA 08.12. (Hafenfestung W18): a storm that costs the lives at its gate is the cause in front („Sturm am Nordtor: 36
+        // Schildträger“); the supply cause moves behind „Details“.
+        if (f.storm) Object.assign(out, { storm: f.storm, cause: stormLine(f.storm), detail: out.cause ?? out.detail });
+        // QA 09.12. (Polarnacht W25): a boss that falls near the gate and whose brood runs through is the cause in front
+        // („Dampfkoloss fällt zu spät: 12 Schwärme laufen durch“), with the heavy-hit tiers as the advice.
+        else if (f.brood) Object.assign(out, { brood: f.brood, short: false, armor: null, cause: broodLine(f.brood), detail: out.cause ?? out.detail, hint: out.gold ? null : broodAct(f.brood) });
+        return out;
+      }
+      // QA 07.12. (Kohlental W10–W13, „Prognose: 4 % leer“ and a rat without effect): a wave that costs no life holds.
+      // The head says so in ♥ terms; the dry share is the one small line, and no build step is offered.
+      const holds = holdsView(f);
+      if (holds) return { ok: true, short: false, level: null, text: holds.text, keep: 1, cause: holds.cause, hint: null, need: null, show: false, forecast: true, go: null };
+      // Art 2026-12-03 (Rostfluss W12): „1 % leer“ is amber, red only from CONFIG.preview.forecastLowShare.
+      return { ok: f.ok, short: !f.ok, level: forecastLevel(f), text: forecastLine(f), hint, need, show: !f.ok && !!f.list?.length, forecast: true, go: goLabel(st, fire ? null : sstep) };
+    }
+    // QA 08.12. (Eisenkessel W14): the forecast of the new build phase still runs – say so, not the last wave's line.
+    if (forecastable(st)) return { pending: true, ok: false, short: false, level: 'wait', text: t('Prognose rechnet …'), hint: null, show: false };
+    const c = supplyCheck(st);
+    if (!c) return null;
+    // QA 2026-12-01: severity (share of fire time, red/orange) and the one measured best step, not three options.
+    const step = c.ok || !tell ? null : supplyStep(st, c);
+    const hint = c.ok ? t('kein Turm stand leer') : step?.text ?? null;
+    return { ok: c.ok, level: c.level ?? null, text: supplyLine(c), hint, show: !c.ok && !!c.list?.length, go: goLabel(st, step) };
+  }
+
+  /** Erstspieler-Pass (CEO 2026-12-03): the button word of the preview advice – where a tap leads (stepTarget). */
+  function goLabel(st, step) {
+    return step ? stepTarget(st, step).label : null;
+  }
+
+  return supplyPreview;
+}

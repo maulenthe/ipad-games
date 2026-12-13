@@ -19,7 +19,7 @@ import { netGaps, gapAlert, gapText } from '../src/netgap.js';
 import { migrate } from '../src/sim/migrate.js';
 import { SAVE_VERSION } from '../src/sim/state.js';
 import { playBot, masterTier } from './helpers.js';
-import { PASSIVE_P, ICE_P, BRIDGE_P, CORNER_P, SINGLE_P } from './bots-polar.js';
+import { PASSIVE_P, ICE_P, BRIDGE_P, CORNER_P, SINGLE_P, FIRE_E, fireAt } from './bots-polar.js';
 
 const ID = 'polarnacht';
 const camp = () => {
@@ -49,7 +49,7 @@ test('Polarnacht is map 15, the finale of chapter III: winter, two fronts, a Vor
   assert.equal(hqs.length, 2, 'HQ and Vorposten');
   assert.ok(hqs.find((b) => !b.outpost).col < 19 && hqs.find((b) => b.outpost).col > 20, 'one camp on each bank');
   for (const type of ['gaswell', 'flakworks', 'flak']) assert.equal(learnBlock(s, type)?.id, 'flak', type);
-  assert.deepEqual(def.campaign.learn.map((c) => c.id), ['fjord', 'flak', 'saboteur', 'master']);
+  assert.deepEqual(def.campaign.learn.map((c) => c.id), ['fjord', 'flak', 'saboteur', 'master', 'brood']); // brood: Probe „Feuer am Osttor“
   assert.equal(def.campaign.challenge.kind, 'maxGateLeak');
   const en = EN.config.maps[ID];
   assert.equal(en.name, 'Polar Night');
@@ -186,7 +186,8 @@ test('Meisterstufe: without tier 3 the finale falls with idle gold; hard hits wi
   const c = CONFIG.maps[ID].campaign;
   assert.ok(c.tech.includes('masterwork'), 'tier 3 is open here');
   assert.equal(c.lateHp, 1.8);
-  for (const id of CONFIG.campaign.order) if (id !== ID) assert.ok(!CONFIG.maps[id].campaign.tech?.includes('masterwork'), `${id}: probe on one map`);
+  // Rollout 12.12.: Nordlager (map 14) too – see nordlager.test.js.
+  for (const id of CONFIG.campaign.order) if (id !== ID && id !== 'nordlager') assert.ok(!CONFIG.maps[id].campaign.tech?.includes('masterwork'), `${id}: not open here`);
   const base = { mapId: ID, rules: 'campaign', spend: true, tierCap: 2 };
   const hard = playBot(BRIDGE_P, { ...base, each: masterTier(0) });
   const wide = playBot(BRIDGE_P, { ...base, each: masterTier(1) });
@@ -198,6 +199,30 @@ test('Meisterstufe: without tier 3 the finale falls with idle gold; hard hits wi
   assert.ok(idle.wave >= hard.wave - 1 && idle.gold >= 800, `no tier 3 falls in the last two waves (W${idle.wave}) with idle gold (${Math.round(idle.gold)})`);
   assert.ok(wide.phase === 'lost' || hard.lives - wide.lives >= 6, `many hits: ${wide.phase} ${wide.lives} ♥`);
   t.diagnostic(`Meisterstufe: hart ${hard.lives} ♥ (${t3(hard, 0)} Türme St. 3) · breit ${wide.phase} W${wide.wave} · ohne ${idle.phase} W${idle.wave}, ${Math.round(idle.gold)} Gold übrig`);
+});
+
+test('Probe „Feuer am Osttor“: one flamer at the east gate catches the W25 brood – a second answer next to tier 3', (t) => {
+  const c = CONFIG.maps[ID].campaign;
+  assert.ok(c.startTech.includes('chainC'), 'chain C is open from the start');
+  assert.ok(CONFIG.maps[ID].resources.oil.some(([col, row]) => col === 24 && row === 13), 'oil at the east gate');
+  assert.ok(c.learn.some((l) => l.id === 'brood' && l.icon === 'flamer'), 'the card names the second way');
+  const base = { mapId: ID, rules: 'campaign', spend: true, tierCap: 2 };
+  const idle = BRIDGE_P.filter((o) => o[1] !== 'masterwork');
+  const fire = playBot(idle, { ...base, each: fireAt(21, FIRE_E) });
+  const flamer = fire.buildings.find((b) => b.type === 'flamer');
+  assert.equal(fire.phase, 'won', `no tier 3, fire from W21: W${fire.wave}`);
+  assert.ok(fire.lives >= 5, `${fire.lives} ♥`);
+  assert.ok(flamer?.dealt > 1000, `the flamer works (${Math.round(flamer?.dealt ?? 0)} damage)`);
+  assert.equal(fire.stats.history.at(-1).brood ?? null, null, 'no brood got through in W25');
+  // Gegenprobe: a crossbow on the same spot (no oil chain) catches only part of the brood – the fire is not decoration
+  const bow = playBot(idle, { ...base, each: fireAt(21, [['depot', 24, 15], ['crossbow', 25, 15]]) });
+  assert.ok(fire.lives - bow.lives >= 4, `crossbow at the gate: ${bow.phase} ${bow.lives} ♥, brood ${JSON.stringify(bow.stats.history.at(-1).brood)}`);
+  const wide = playBot(BRIDGE_P, { ...base, each: fireAt(21, FIRE_E, masterTier(1)) });
+  assert.equal(wide.phase, 'won', `wide line with fire: W${wide.wave}`);
+  // the hard line needs no fire (Meisterstufe test: 9 ♥) – and loses nothing with it
+  const hard = playBot(BRIDGE_P, { ...base, each: fireAt(21, FIRE_E, masterTier(0)) });
+  assert.equal(hard.phase, 'won');
+  t.diagnostic(`Feuer am Osttor: ohne Stufe 3 ${fire.lives} ♥ (${Math.round(fire.gold)} Gold übrig) · Armbrust statt Feuer ${bow.lives} ♥ · breit ${wide.lives} ♥ · hart ${hard.lives} ♥`);
 });
 
 test('loading a v46 Polarnacht match starts it again at the new fjord; other maps keep their match', () => {

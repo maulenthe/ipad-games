@@ -58,6 +58,29 @@ function roundBox(ctx, x, y, w, h, r, fill, stroke) {
   ctx.strokeStyle = e.color; ctx.lineWidth = lw * e.width; ctx.stroke();
 }
 
+// ART X1: by day a body is a roof over a wall strip (THEME.role.day.wall tiles of the box size s), with a roof edge
+// top and left at roof +14 L* (in winter the snow edge on top) instead of the A2 edge light.
+function dayBox(ctx, x, y, w, h, r, mat, s) {
+  const D = THEME.role.day;
+  const wh = s * D.wall;
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+  ctx.fillStyle = mat.wall; ctx.fill();
+  ctx.beginPath(); ctx.roundRect(x, y, w, h - wh, [r, r, 0, 0]);
+  ctx.fillStyle = mat.roof; ctx.fill();
+  const lw = THEME.lineWidth * (w / 40);
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+  ctx.strokeStyle = THEME.outline; ctx.lineWidth = lw; ctx.stroke();
+  const k = lw * 0.5 + 0.5;
+  const rr = Math.max(0, Math.min(r, w / 2) - k);
+  ctx.beginPath();
+  if (snowEdge) ctx.moveTo(x + k + rr, y + k);
+  else { ctx.moveTo(x + k, y + h - wh); ctx.lineTo(x + k, y + k + rr); ctx.arcTo(x + k, y + k, x + k + rr, y + k, rr); }
+  ctx.lineTo(x + w - k - rr, y + k);
+  ctx.strokeStyle = snowEdge ? snowEdge.color : liftL(mat.roof, D.edge);
+  ctx.lineWidth = snowEdge ? snowEdge.width : 1;
+  ctx.stroke();
+}
+
 function chimney(ctx, x, y, s) {
   ctx.fillStyle = THEME.steelDark;
   ctx.fillRect(x, y, s * 0.12, s * 0.22);
@@ -84,6 +107,7 @@ let nodeNow = ICON_NODE; // ART I3: look of the ring node being drawn (set by dr
 let snowEdge = null; // ART B3.3: winter snow edge on buildings (set only while the map's buildings are drawn)
 // ART R1.3: the HQ flag – lift 0..1 of the free pole (⅔ in a wave) and its wave phase (main.js, heldfx.flagPose).
 let hqFlag = null;
+let dayRole = null; // ART X1: THEME.role.day on day maps (CONFIG.dayPlate, set only while the map's buildings are drawn)
 
 /** render.js sets the look of the frame (biome, zoom, the map's buildings) before it draws buildings. */
 export function setBuildingLook(o) {
@@ -94,6 +118,7 @@ export function setBuildingLook(o) {
   if ('kickSize' in o) kickSize = o.kickSize;
   if ('snowEdge' in o) snowEdge = o.snowEdge;
   if ('hqFlag' in o) hqFlag = o.hqFlag;
+  if ('dayRole' in o) dayRole = o.dayRole;
 }
 /** Per building (no allocation): shot move of the tower and look of the ring node being drawn. */
 export function setTowerKick(k) { towerKick = k; }
@@ -331,7 +356,8 @@ function drawShape(ctx, type, x, y, s, b, time, aim) {
     const fill = b ? plateFill : PLATE_ICON;
     const chains = chainsOf(b ? chainMap : null, type);
     const lit = !b || !!b.working;
-    stamp(ctx, `r|${fill}|${chains.join('')}|${lit ? 1 : 0}|${s}`, x, y, s, s, (g) => drawRawPlate(g, x, y, s, fill, chains, lit));
+    const lip = !!(b && dayRole);
+    stamp(ctx, `r|${fill}|${chains.join('')}|${lit ? 1 : 0}|${s}|${lip ? 1 : 0}`, x, y, s, s, (g) => drawRawPlate(g, x, y, s, fill, chains, lit, lip));
     skipBody = true;
   }
   if (hallKind(type)) {
@@ -342,15 +368,21 @@ function drawShape(ctx, type, x, y, s, b, time, aim) {
     const chains = chainsOf(b ? chainMap : null, type);
     const pad = s * STAMP_OVER;
     const way = b?.branch != null ? { branch: b.branch, tier: (b.level ?? 1) - 1 } : null; // Probe „Werk mit Weiche“ (S4)
-    stamp(ctx, `h|${type}|${chains.join('')}|${lit ? 1 : 0}|${glow}|${s}|${way ? `${way.branch}${way.tier}` : ''}`, x - pad, y - pad, s + 2 * pad, s + 2 * pad,
-      (g) => drawHall(g, x, y, s, chains, lit, THEME.edgeLight.color, hallFeature(type, glow), way));
+    const mat = b && dayRole ? dayRole.hall : null; // ART X1: brick roof and wall by day
+    stamp(ctx, `h|${type}|${chains.join('')}|${lit ? 1 : 0}|${glow}|${s}|${way ? `${way.branch}${way.tier}` : ''}|${mat ? 1 : 0}`, x - pad, y - pad, s + 2 * pad, s + 2 * pad,
+      (g) => drawHall(g, x, y, s, chains, lit, THEME.edgeLight.color, hallFeature(type, glow), way, mat));
     return;
   }
   switch (type) {
     case 'hq': {
       // SL-020: the HQ reads as the centre – a factory hall with a saw-tooth roof, two chimneys,
       // lit windows, a big gear over the gate and a flag.
-      roundBox(ctx, x + m * 0.4, y + m * 0.4, s - m * 0.8, s - m * 0.8, R * 2, THEME.steelDark, THEME.outline);
+      // ART X1: by day a slate roof over a wall strip; the brass field, gear and flag move up by `lift` with the roof
+      const lift = b && dayRole ? s * THEME.role.day.wall * 0.4 : 0;
+      if (lift) {
+        dayBox(ctx, x + m * 0.4, y + m * 0.4, s - m * 0.8, s - m * 0.8, R * 2, dayRole.hq, s);
+        ctx.save(); ctx.translate(0, -lift);
+      } else roundBox(ctx, x + m * 0.4, y + m * 0.4, s - m * 0.8, s - m * 0.8, R * 2, THEME.steelDark, THEME.outline);
       chimney(ctx, x + s * 0.2, y + s * 0.02, s * 0.9);
       chimney(ctx, x + s * 0.68, y + s * 0.06, s * 0.8);
       // saw-tooth roof (3 teeth) above the hall
@@ -389,6 +421,7 @@ function drawShape(ctx, type, x, y, s, b, time, aim) {
       ctx.quadraticCurveTo(px + s * 0.1, fy + s * 0.1 + wave, px + s * 0.02, fy + s * 0.14);
       ctx.closePath();
       ctx.fill();
+      if (lift) ctx.restore();
       break;
     }
     case 'depot': {
@@ -492,7 +525,8 @@ function drawShape(ctx, type, x, y, s, b, time, aim) {
       break;
     }
     case 'lab': {
-      roundBox(ctx, x + m, y + m * 2, s - 2 * m, s - 3 * m, R * 1.2, THEME.buildings.lab, THEME.outline);
+      if (b && dayRole) dayBox(ctx, x + m, y + m * 2, s - 2 * m, s - 3 * m, R * 1.2, dayRole.lab, s); // ART X1: patina
+      else roundBox(ctx, x + m, y + m * 2, s - 2 * m, s - 3 * m, R * 1.2, THEME.buildings.lab, THEME.outline);
       ctx.fillStyle = THEME.buildings.glass;
       ctx.beginPath();
       ctx.moveTo(cx - s * 0.06, y + s * 0.26);

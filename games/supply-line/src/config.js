@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.293.16',
+  version: '0.323.0',
 };
 
 export const CONFIG = {
@@ -93,6 +93,10 @@ export const CONFIG = {
   // POLISH 2 „Schilder“ (QA 04.–06.12.): a map label moves at most maxMove px (dx + dy) off a card or another label, else it is left out; an edge
   // sign over live enemies (foePad px around it) is see-through (style.css .gate-sign.thin).
   signFit: { gap: 6, maxMove: 140, foePad: 6 },
+  // ART Z (Art 13.12.): text signs on the map (platesigns.js) – font and padding in screen px, chip Ø below chipZoom or past
+  // budget text signs; place: gap tiles outside the thing, then `steps` steps of `step` tiles, turned by `turns` (radians).
+  mapSigns: { font: 13, padX: 8, padY: 4, edge: 1.5, chip: 28, chipZoom: 0.7, budget: 3, gap: 0.25, step: 0.5, steps: 3, chipSteps: 5, turns: [0, 0.785, -0.785, 1.571, -1.571, 3.142], lineAlpha: 0.6, tapSeconds: 3,
+    appear: 0.18, grow: 0.92, dim: 0.25, dimEase: 0.12 }, // ART Z5: fade and grow in (s, start scale); tips dim under a working finger
   // Kettenplan mit einem Tipp (Gesellschafter 07.12., sim/chainplan.js): at most maxSteps buildings per plan, at most
   // maxDepots depots to reach one field; the texts when the plan cannot be made.
   chainPlan: { maxSteps: 12, maxDepots: 10, tries: 12, noField: 'Kein freies Feld für diese Kette', tooFar: 'Das nächste Feld liegt zu weit weg – baue zuerst Depots dorthin' },
@@ -369,6 +373,9 @@ export const CONFIG = {
     // „Säure frisst Panzer“ (Probe 06.12., CEO-Ja 07.12., Säule 3; every acid map since 08.12.): an etched enemy loses this much
     // armour against every hit (sim/corrosion.js etchPierce) – the acid sprayer opens beetles and bosses for the crossbows behind it.
     etchArmor: 3,
+    // Probe „Säure zersetzt“ (12.12., Salzküste, map flag `acidVuln`): an etched enemy takes this much more damage (+40 %).
+    // Measured (tests/acid-vuln-try.mjs, Salzküste lateHp 0.85): 0.3 → acid bot 14 ♥, 0.4 and 0.5 → 20 ♥, 0 → L23.
+    acidVuln: 0.4,
     // Probe „Sperrfeuer“ (09.12., Frostsee, map flag `dodge`): a flyer dodges every `every`-th bolt (it flies past). A flak
     // hit makes it tumble for `shaken` s – then every bolt hits. The flak opens the air for the crossbows.
     dodge: { every: 2, shaken: 3 },
@@ -651,7 +658,9 @@ export const CONFIG = {
       storeLabel: 'Lager', storeUnit: 'je Munition', storeNone: 'Kein Turm an diesem Depot. Das Lager bleibt leer.',
       storeOn: 'Lager an', storeOff: 'Lager aus', storeOffTip: 'Das Lager nimmt nichts mehr an. Der Rest geht an die Türme.',
       storeTip: 'Füllt sich in ruhiger Zeit. Versorgt die Türme an diesem Depot zuerst.',
+      hqStoreTip: 'Überschuss aller Werke. Depots und Türme holen hier nach.', // HQ-Lager im gleichen Bild (Paket C)
       armsLabel: 'Schwere Türme', armsUnit: '% Schaden', // Probe „HQ mit Weiche“: the Zeughaus bonus
+      reachLabel: 'Jedes Depot', // Leitstelle (CEO 12.12.): tiles every depot reaches further
     },
     // Clean-Pass 2026-12-03 (Art): factory panel – recipe as one picture row, amounts and time behind „Details“.
     // Probe „Werk mit Weiche“: pathName heads the upgrade card; full = measured output share from which the factory
@@ -734,6 +743,10 @@ export const CONFIG = {
   // gap: px between the hint and the top of the build bar's tab row (CEO 07.12.: it covered the tabs).
   panHint: { seconds: 8, delay: 1.5, gap: 16 },
   goldPlan: { maxUps: 30, modes: ['focus', 'spread'], minSaved: 0.5, idleShare: 0.5 },
+  // SL-Lead 12.12. (QA-Spaß Nordlager): Ausblick aufs Finale (sim/finale.js) – probe on `maps`. From `ahead` waves before
+  // the last one the preview plays every wave up to the end on copies: without more builds, with full ammo, and with
+  // today's gold on each of `paths`. maxTicks caps one march (40 min of match time); goldStep: gold bucket of the key.
+  finale: { maps: ['nordlager'], ahead: 5, paths: [0, 1], maxTicks: 48000, goldStep: 50 },
   // Ernte 07.12. (CEO: „Die Vorschau nimmt die Entscheidung ab“): a build in the build phase that changes the forecast
   // of the same wave pops „+5 ♥“ at the building (forecastjump.js). seconds: life of the pop, popIn: grow time,
   // lift/rise: tiles above the building centre at the start / risen by the end, fontPx/subPx/outlinePx: screen px,
@@ -752,6 +765,11 @@ export const CONFIG = {
     // Build categories -> spending bucket (everything else counts as "Netz und Labor").
     buckets: { rohstoffe: 'industry', verarbeitung: 'industry', tuerme: 'towers', logistik: 'network' },
     bucketNames: { industry: 'Industrie', towers: 'Türme', network: 'Netz und Labor' },
+    // QA-Spaß 13.12. (Vorposten, „Zeig, was der Brand tut“): after a held wave the flamer with the most enemies burning at
+    // once (at least fireMin) shows „🔥 9 Gegner zugleich · 1.240 Schaden“ from `at` s for `seconds` s (fades `fade` s).
+    // QA-Spaß 13.12. (6/10): the label shows only when the flamer led the best other tower per gold by `lead` (×) or more.
+    // QA-Spaß 13.12. (6/10): stood those towers `dry` (share of the wave) or more without ammo, it names that cause instead.
+    fireMin: 3, fireTag: { at: 1.2, seconds: 9, fade: 0.6, lead: 1.1, dry: 0.2 },
     readyWarn: 0.85, // below this share of wave time with ammo, the tip (and the wave report) blames the supply
     cleanStreak: 2, // Spielgefühl: from this many waves in a row without a lost life the report shows „✓ N ohne Verlust“
     // QA 2026-11-30: gold that buys this many crossbows while lives are missing counts as "nicht genutzt"
@@ -1022,15 +1040,26 @@ export const CONFIG = {
   // branches: further routes; each ends on a waypoint of the main path (the junction).
   // where: places for the context tips. camera: start view (tile). The tutorial runs on tutorialMap.
   // Optik-Probe „helle Platte“ (CEO 08.12.): maps drawn with the day palette (THEME.biomes.day). Empty list = all at night.
-  dayPlate: ['kohlental'],
+  // Probe „Wintertag“ (ART W1, 12.12.): Frostsee by day (THEME.biomes.winterDay); Polarnacht stays night.
+  // ART Y (Optik-Wahl „Tag“, CEO 13.12.): step 1 – all of chapter I by day; step 2 – the mountain maps (mountainDay);
+  // step 3 – the coast maps (coastDay); step 4 – the rest of chapter III (winterDay). Only Polarnacht stays night.
+  dayPlate: ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel',
+    'bergpass', 'salzkueste', 'ausgeschoepft', 'vorposten', 'hafenfestung', 'frostsee', 'eisgang', 'gletscher', 'nordlager'],
   // Depot mit Weiche (Paket E, 08.12.; bleibt, CEO 09.12.): maps where a depot upgrade is a choice
   // (buildings.depot.branches). Rollout v0.283.0: every map whose bots hold with the ways; the rest follows after a new
   // bot measurement (BACKLOG). 'all' = every map. Without the ways (09.12., measured): Salzküste (Umschlag II carries a
   // crossbow-only defence – the acid lesson falls), Nordlager (Umschlag drains the forests, the finale tips 20 → 0 ♥),
   // Polarnacht (probe „Meisterstufe im Finale“ runs there; bridge bot 9 → 7 ♥).
   depotBranches: ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel', 'bergpass', 'ausgeschoepft', 'vorposten', 'eisgang', 'gletscher', 'frostsee', 'hafenfestung'],
-  // Probe „HQ mit Weiche“ (Paket E Scheibe 2, 09.12.): maps where the HQ upgrade is a choice (buildings.hq.branches).
-  hqBranches: ['rostfluss'],
+  // HQ mit Weiche (Paket E Scheibe 2; Probe Rostfluss 09.12., bleibt, CEO 12.12.): maps where the HQ upgrade is a choice
+  // (buildings.hq.branches). Rollout 12.12. (tests/hq-rollout-try.mjs, tests/hq-weiche-preload.mjs): every map whose
+  // lessons hold with both ways. Without the ways: Kohlental and Messingküste (the first maps stay simple; Messingküste
+  // also carries the endless HQ IV/V test), Bergpass (the slope bot wins), Ausgeschöpft (the wandering bot falls W21),
+  // Vorposten (saboteurs no longer cost lives), Hafenfestung (with the Zeughaus a blind bot holds the storm as well as
+  // a reading one), Frostsee (the flak lesson shrinks below 8 ♥), Polarnacht (probe „Meisterstufe im Finale“),
+  // Salzküste (HQ II without research: crossbows alone 8 → 12 ♥), Eisgang (bridge bot with the flak kit and the
+  // Leitstelle falls W23 – the steep late waves punish the spare gold in the HQ).
+  hqBranches: ['kupferschlucht', 'rostfluss', 'eisenkessel', 'gletscher', 'nordlager'],
   // Probe „Werk mit Weiche“ (Paket E Scheibe 3, SL 1.1 Punkt 4, 09.12.): maps where a processing factory (a recipe with
   // inputs) can be upgraded, one way for good. Tempo = faster (more output, needs more raw goods); Sparwerk = every
   // `free`-th cycle takes no input (same pace, less raw goods per piece). Which pays depends on the bottleneck: a

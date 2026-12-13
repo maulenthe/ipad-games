@@ -10,7 +10,7 @@ import { wavePreview, newEnemyTypes, waveCount } from '../src/sim/waves.js';
 import { previewRow } from '../src/wavebar.js';
 
 const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
-const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+const ui = (readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/previewview.js', import.meta.url), 'utf8'));
 const columns = (sel) => {
   const m = css.match(new RegExp(`${sel.replace(/\./g, '\\.')} \\{[^}]*grid-template-columns:([^;]+);`));
   assert.ok(m, `grid rule ${sel}`);

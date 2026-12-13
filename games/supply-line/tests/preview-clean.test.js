@@ -7,7 +7,7 @@ import { CONFIG } from '../src/config.js';
 import { forecastLevel, previewRow } from '../src/wavebar.js';
 import { signHalfW, gateSigns } from '../src/gatesign.js';
 
-const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/uiparts.js', import.meta.url), 'utf8');
+const ui = (readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/previewview.js', import.meta.url), 'utf8')) + readFileSync(new URL('../src/uiparts.js', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
 // ui.js touches the DOM only inside createUI, so its pure helpers can be imported in node.
 const { previewCount, previewCoverShown, PREVIEW_MORE } = await import('../src/ui.js');
@@ -72,7 +72,7 @@ test('gate signs: width from the text with 8 px padding (design system, 8 grid),
 });
 
 test('HUD-Entwurf: the head is „Welle N“ plus the size, the forecast shows the lives left as a bar', () => {
-  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/supplypreview.js', import.meta.url), 'utf8');
   assert.match(ui, /el\('b', \{\}, label\), el\('small', \{\}, previewCount\(items\)\)/);
   assert.match(main, /keep: st\.lives > 0 \? Math\.max\(0, st\.lives - f\.lives\) \/ st\.lives : 0/);
   assert.match(main, /text: holds\.text, keep: 1,/);

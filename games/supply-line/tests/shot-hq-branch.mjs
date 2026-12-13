@@ -9,7 +9,7 @@ import { CONFIG } from '../src/config.js';
 const [prefix = 'hq-branch', lang = 'de'] = process.argv.slice(2);
 const s = createState(1, 'rostfluss', 'normal', 'campaign');
 for (const c of CONFIG.maps.rostfluss.campaign.learn ?? []) s.learned[c.id] = true;
-s.tech.depot2 = true;
+s.tech.depot2 = !process.env.NOTECH; // NOTECH=1: tier I needs no research (CEO 12.12.)
 s.tech.chainB = true;
 s.gold = 900;
 for (const [b, c, r] of [['sawmill', 10, 12], ['boltshop', 12, 12], ['depot', 12, 16], ['crossbow', 10, 17], ['crossbow', 13, 17], ['mortar', 16, 10]]) {

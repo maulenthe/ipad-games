@@ -18,8 +18,8 @@ test('the lesson highlight fades and stops without changing the canvas state', (
 });
 
 // ART U2 (Art 09.12.): the Bergpass slope is hachures down the fall line (west), not a fence-and-arrow barcode.
-const H = THEME.slopeArt;
 const map = getMap('bergpass');
+const H = map.day ? THEME.slopeArtDay : THEME.slopeArt; // ART Y2: the Bergpass lies by day (dark hachures)
 const T = 40;
 
 test('hachures run down the fall line, half as long at the bottom edge, never on the path', () => {
@@ -39,28 +39,30 @@ test('hachures run down the fall line, half as long at the bottom edge, never on
   assert.ok(top[0].x0 === 19 * T, 'the top edge is the east side of the slope');
 });
 
-test('hachures cover at most 25 % of the slope, one line on the top edge, at most 3 fences', () => {
+// QA-Spaß 13.12. (Bergpass: „wie ein Lineal … mit Klammern ]“): wedges that narrow downhill, no top-edge line, no fences.
+test('hachures are wedges over at most 25 % of the slope; no top-edge line, no fences', () => {
   let ink = 0;
-  eachHachure(map, map.slopes[0], T, (x0, y0, x1, y1) => { ink += Math.hypot(x1 - x0, y1 - y0) * H.w; });
+  eachHachure(map, map.slopes[0], T, (x0, y0, x1, y1) => { ink += (Math.hypot(x1 - x0, y1 - y0) * H.wedge * T) / 2; });
   const [, , w, h] = map.slopes[0];
   assert.ok(ink / (w * h * T * T) <= 0.25, `share ${(ink / (w * h * T * T)).toFixed(2)}`);
-  const strokes = [];
+  assert.ok(H.wedge * 40 >= 6 && H.len >= 0.6, 'large enough to read at start zoom');
+  const ops = [];
   const ctx = new Proxy({}, {
     get(o, k) {
       if (k in o) return o[k];
       if (k === 'createLinearGradient') return () => ({ addColorStop() {} });
-      if (k === 'stroke') return () => strokes.push({ color: o.strokeStyle, moves: o.moves ?? 0 });
-      if (k === 'beginPath') return () => { o.moves = 0; };
-      if (k === 'moveTo') return () => { o.moves = (o.moves ?? 0) + 1; };
+      if (k === 'stroke') return () => ops.push('stroke');
+      if (k === 'fill') return () => ops.push(`fill ${o.fillStyle}`);
+      if (k === 'closePath') return () => { o.wedges = (o.wedges ?? 0) + 1; };
       return () => {};
     },
     set(o, k, v) { o[k] = v; return true; },
   });
   drawSlopes(ctx, map, T);
-  const n = H.fadeSteps;
-  assert.deepEqual(strokes.map((s) => s.color), [...Array(n).fill(H.color), H.edge, H.fence.color], 'one sign type: hachures');
-  assert.equal(strokes[n].moves, 1, 'one top-edge line');
-  assert.ok(strokes[n + 1].moves <= H.fence.n * (1 + H.fence.posts));
+  assert.deepEqual(ops, Array(H.fadeSteps).fill(`fill ${H.color}`), 'one sign type: wedges, no lines');
+  let n = 0;
+  eachHachure(map, map.slopes[0], T, () => { n++; });
+  assert.equal(ctx.wedges, n, 'one closed wedge per hachure');
 });
 
 test('the lesson runs the light down the hachures instead of filling the band', () => {
@@ -80,4 +82,18 @@ test('the lesson runs the light down the hachures instead of filling the band', 
   };
   assert.ok(lit(1).length > 0 && lit(1).every((a) => a <= CONFIG.anim.slopeFlash.hachureA));
   assert.equal(lit(0).length, 0);
+});
+
+// ART Y2/Y4 (Art 12.12.): strokes only in the top `depth` tiles under the top edge, rows in brick bond – a full field of
+// equal strokes read like rain or a ruler. Below the band the slope is only the ground tilt.
+test('hachures stand in the top two tiles in brick bond, the lower slope stays free', () => {
+  const list = [];
+  eachHachure(map, map.slopes[0], T, (x0, y0, x1, y1, u) => list.push({ x0, y0, x1, y1, u }));
+  const top = 19 * T; // plateau east: the top edge is the east side
+  for (const h of list) assert.ok(top - h.x1 <= H.depth * T + 1e-6, `stroke ends ${(top - h.x1) / T} tiles below the edge`);
+  // brick bond: the second row starts half a gap further along the edge than the first
+  const rows = [...new Set(list.map((h) => h.x0))].sort((a, b) => b - a);
+  const first = (x) => Math.min(...list.filter((h) => h.x0 === x).map((h) => h.y0)) / T;
+  const shift = Math.abs(first(rows[1]) - first(rows[0]));
+  assert.ok(Math.abs(shift - H.every / 2) <= 2 * H.jitter + 1e-6, `row shift ${shift.toFixed(2)} tiles`);
 });

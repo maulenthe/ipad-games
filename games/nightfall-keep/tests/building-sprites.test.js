@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { buildingSpriteName, drawBuildingSprite, loadSprite, spriteReady, troopSpriteName } from '../src/sprites.js';
+import { buildingSpriteName, houseSpriteName, drawBuildingSprite, loadSprite, spriteReady, troopSpriteName } from '../src/sprites.js';
 
 const assets = new URL('../assets/', import.meta.url);
 
@@ -61,11 +61,11 @@ test('a missing upgrade image uses the base sprite and shared callers reuse a lo
     assert.equal(loadSprite('tower-archer'), loadSprite('tower-archer'));
     const drawn = [];
     const ctx = { drawImage(image) { drawn.push(image.src); } };
-    assert.equal(drawBuildingSprite(ctx, 'archer', 'longbow', 0, 0, 64), true);
+    assert.equal(drawBuildingSprite(ctx, 'archer', 'longbow', 0, 0, 64), 'tower-archer-longbow');
     assert.match(drawn.pop(), /tower-archer-longbow\.png$/);
-    assert.equal(drawBuildingSprite(ctx, 'archer', 'ballista', 0, 0, 64), true);
+    assert.equal(drawBuildingSprite(ctx, 'archer', 'ballista', 0, 0, 64), 'tower-archer', 'the name of the picture drawn (base, for its windows)');
     assert.match(drawn.pop(), /tower-archer\.png$/);
-    assert.equal(drawBuildingSprite(ctx, 'mason', null, 0, 0, 64), false);
+    assert.equal(drawBuildingSprite(ctx, 'mason', null, 0, 0, 64), '');
   } finally {
     globalThis.fetch = originalFetch;
     if (originalImage === undefined) delete globalThis.Image;
@@ -81,4 +81,13 @@ test('each barracks path uses its approved troop artwork', async () => {
     assert.ok(manifest.includes('`' + name + '.png`'), name);
     assert.equal((await readFile(new URL(name + '.png', assets))).subarray(1, 4).toString(), 'PNG', name);
   }
+});
+
+test('plain houses take turns between three looks by site; the first look is the base house', async () => {
+  const requested = JSON.parse(await readFile(new URL('requests.json', assets), 'utf8')).map(r => r.name);
+  const looks = [0, 1, 2, 3].map(houseSpriteName);
+  assert.equal(looks[0], buildingSpriteName('house'));
+  assert.equal(new Set(looks).size, 3);
+  assert.equal(looks[3], looks[0], 'the looks repeat');
+  for (const look of looks.slice(1, 3)) assert.ok(requested.includes(look), look + ' is ordered from the picture pipeline');
 });

@@ -8,7 +8,8 @@ import { trialStep, trialSteps, trialStart, trialStepJob, trialResult, trialBett
 import { ammoBalance } from './sim/supply.js';
 import { forecastAmmoCause } from './sim/breach.js';
 import { supplyStep } from './netplan.js';
-import { fireFirst, goldPlanView } from './wavebar.js';
+import { fireFirst, goldPlanView, finaleView } from './wavebar.js';
+import { finaleWave, marchStart, marchStep, marchResult, marchBetter, finalePlan } from './sim/finale.js';
 
 export function createForecastRun(host) {
   /**
@@ -126,6 +127,54 @@ export function createForecastRun(host) {
     if (!fc.job) updateDuel(F.frameMs - (performance.now() - t0)); // SL-042
     if (!fc.job) host.steerTrial(F.frameMs - (performance.now() - t0)); // CEO 06.12.: ★ question (Frostsee)
     if (!fc.job) updateGoldPlan(F.frameMs - (performance.now() - t0)); // POLISH 1.1: idle gold as upgrades
+    if (!fc.job) updateFinale(F.frameMs - (performance.now() - t0)); // SL-Lead 12.12.: Ausblick aufs Finale
+  }
+
+  // SL-Lead 12.12. (QA-Spaß Nordlager): the marches of sim/finale.js – base, then (with lost ♥) every wave called early, full ammo and one gold plan
+  // per CONFIG.finale.paths – stepped in slices after all other trials. shown: the last finished outlook of this wave
+  // (stays while a new one runs after a build).
+  const fin = { key: '', of: null, todo: [], job: null, cur: null, shown: null };
+  function updateFinale(budgetMs) {
+    const state = host.state();
+    const wave = finaleWave(state);
+    const key = wave ? `${forecastKey(state)}|${Math.floor(state.gold / CONFIG.finale.goldStep)}` : '';
+    if (fin.of !== state || (fin.shown && fin.shown.at !== state.wave)) fin.shown = null;
+    if (key !== fin.key || fin.of !== state) {
+      Object.assign(fin, { key, of: state, todo: key ? ['base'] : [], job: null, cur: key ? { at: state.wave, wave, base: null, early: null, full: null, plan: null } : null });
+    }
+    if (!key) return;
+    const t0 = performance.now();
+    while (performance.now() - t0 < budgetMs) {
+      if (!fin.job) {
+        const what = fin.todo.shift();
+        if (what === undefined) return;
+        if (what === 'base') fin.job = { what, job: marchStart(state) };
+        else if (what === 'early') fin.job = { what, job: marchStart(state, state, false, true) };
+        else if (what === 'full') fin.job = { what, job: marchStart(state, state, true) };
+        else {
+          const plan = finalePlan(state, what);
+          if (!plan) { if (!fin.todo.length) fin.shown = fin.cur; continue; }
+          fin.job = { what, plan, job: marchStart(plan.s, state) };
+        }
+      }
+      if (!marchStep(fin.job.job, CONFIG.forecast.sliceTicks)) continue;
+      const res = marchResult(state, fin.job.job);
+      const { what, plan } = fin.job;
+      fin.job = null;
+      if (what === 'base') {
+        fin.cur.base = res;
+        if (res && !(res.won && res.lives === 0)) fin.todo.push('early', 'full', ...CONFIG.finale.paths);
+      } else if (what === 'early') fin.cur.early = res;
+      else if (what === 'full') fin.cur.full = res;
+      else if (res && marchBetter(fin.cur.plan?.res ?? fin.cur.base, res)) fin.cur.plan = { plan, path: what, res };
+      if (!fin.todo.length) fin.shown = fin.cur;
+    }
+  }
+
+  /** SL-Lead 12.12.: the chip „Finale (Welle 25): …“ of the preview (wavebar.js finaleView) or null. */
+  function finalePreview(advice = host.advise()) {
+    const state = host.state();
+    return fin.shown && fin.of === state && fin.shown.at === state.wave ? finaleView(fin.shown, advice) : null;
   }
 
   // POLISH 1.1 (CEO 03.12., Kohlental W10): a forecast with lost lives and idle gold – the next wave on copies with the
@@ -271,5 +320,5 @@ export function createForecastRun(host) {
     return fireFirst(duel.verdict, duel.price);
   }
 
-  return { fc, gp, duel, updateForecast, nextForecast, forecastNeeds, forecastLoss, ammoLoss, toolBalance, wantedStep, checkedNow, goldPreview, duelFix, duelAdvice, slowStep };
+  return { fc, gp, duel, updateForecast, nextForecast, forecastNeeds, forecastLoss, ammoLoss, toolBalance, wantedStep, checkedNow, goldPreview, finalePreview, duelFix, duelAdvice, slowStep };
 }

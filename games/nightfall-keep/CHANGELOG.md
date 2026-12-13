@@ -1,5 +1,149 @@
 # Changelog
 
+## v0.105.0 · 2026-12-13 · Felder, Hügel und Wald
+
+- **Höfe haben richtige Felder:** Drei geschwungene Äcker füllen jetzt den Zaun wie ein Fächer. Jeder Acker hat eine dunkle Erdkante, Furchen folgen der Rundung. Auf dem Korn stehen Ähren und am Rand blüht Mohn, das mittlere Feld trägt Reihen aus Gemüse. Schmale Grasstreifen trennen die Äcker. Führt eine Straße oder ein Weg durch den Hof, bleibt dort Wiese.
+- **Hügel sieht man als Hügel:** Jeder Hügel hat jetzt eine Schattenseite unten rechts und einen sonnigen Rand oben links. So erkennst du schneller, wo ein Turm mehr Reichweite bekommt.
+- **Der Wald wächst in Gruppen:** Die Bäume stehen nicht mehr in Reihen. Große Bäume wachsen dicht beieinander, dazwischen liegen kleine Lichtungen mit Farn und Pilzen.
+
+## v0.104.0 · 2026-12-13 · Wachen, die man sieht
+
+- **Die Wachen auf der Mauer sind jetzt gut zu sehen:** Sie sind größer und tragen nachts einen hellen Waffenrock und einen hellen Helm. Ihre Laternen leuchten weiter. Schon eine kurze Mauer hat zwei Wachen.
+- **Die Laterne zeigt, wo der Feind zuschlägt:** Greifen Gegner ein Haus oder einen Turm neben der Mauer an (auch außerhalb), laufen die nächsten Wachen auf der Mauer dorthin und richten ihre Laterne auf das Gebäude. Ein warmer Lichtkegel zeigt dir den Angriff, auch wenn er nicht am Tor ist.
+
+## v0.103.1 · 2026-12-13 · Alles steht richtig hintereinander
+
+- **Was vorn steht, verdeckt, was dahinter steht:** Bisher wurden die Gebäude in der Reihenfolge gezeichnet, in der du sie gebaut hast. Ein später gebautes Haus hinter einem anderen schob sich dann davor, und die Burg deckte Häuser vor ihrem Tor zu. Jetzt steht alles in der richtigen Tiefe: Was weiter unten im Bild steht, ist vorn. Häuser vor der Burg sind ganz zu sehen, ein Turm hinter der Burg steht hinter ihr.
+- Bauvorschau, Sammelpunkt und Angriffswege liegen jetzt auch über der Burg und werden von ihr nicht mehr verdeckt.
+
+## v0.103.0 · 2026-12-13 · Mondnacht im Dorf
+
+- **Die Burg steht nachts im Mondlicht:** Bisher leuchtete der Bergfried in der Nacht fast so hell wie am Tag. Jetzt liegen Burg, Häuser, Türme und Werkstätten in kühlem Mondblau. Dächer sind dunkler als die Mauern am Boden, Fugen und Schatten bleiben sichtbar.
+- **Die Fenster leuchten deutlicher:** Weil die Mauern dunkler sind, siehst du die warmen Fenster und die Fackeln jetzt klar. So erkennst du nachts auf einen Blick, wo dein Dorf wohnt.
+- **Felsen glänzen nicht mehr:** Felsen und Steine sind nachts dunkler und lenken nicht mehr von Gegnern und Mauern ab.
+- Gegner, Truppen und Wachen bleiben hell. Du siehst die Gefahr so gut wie vorher.
+
+## v0.102.0 · 2026-12-13 · Wachen auf der Mauer
+
+- **Auf jeder Mauer gehen Wachen:** Wachen mit Helm, blauem Rock und Speer gehen auf dem Wehrgang auf und ab, jede auf ihrem Stück Mauer. Eine Steinmauer hat mehr Wachen als eine Palisade, die Wehrmauer die meisten.
+- **Nachts tragen die Wachen Laternen.** Schlagen Gegner auf ein Tor, laufen die Wachen in der Nähe zum Tor und stellen sich links und rechts daneben. So siehst du am Licht der Laternen, wo der Feind angreift. Ist der Angriff vorbei, gehen sie wieder ihre Runde.
+- Die Wachen sind nur Bild: Die Mauer hält genau so viel wie vorher.
+
+## v0.101.2 · 2026-12-13 · Treffer ohne weißen Block
+
+- **Ein getroffenes Tor bleibt ein Tor:** Schlugen viele Gegner zugleich auf ein Tor oder eine Palisade, wurde es fast die ganze Zeit zu einem weißen Kasten. Jetzt wackelt das Tor bei jedem Schlag kurz, und seine Tür glüht rot. Stufe, Schaden und Fackeln bleiben dabei sichtbar.
+- **Auch Häuser, Höfe, Minen und die Burg** werden bei einem Treffer nicht mehr weiß: Sie wackeln kurz, und rote Striche zeigen den Schlag.
+
+## v0.101.1 · 2026-12-13 · Fackeln, die man sieht
+
+- **Die Fackeln an der Mauer sind größer:** Flamme und Pfahl sind fast doppelt so groß, die Flamme hat einen hellen Kern und einen weiteren Schein. So siehst du auch ohne Heranzoomen, wo an einem schwachen Tor die Fackeln ausgehen.
+
+## v0.101.0 · 2026-12-13 · Das Tor nennt seine LP
+
+- **Du siehst den Schaden an der Mauer, bevor ein Haus fällt:** Schlagen Gegner nachts auf ein beschädigtes Tor oder eine Palisade, steht darüber ein rotes Schild mit den LP, zum Beispiel „🛡 Tor 48 LP“. Die Zahl sinkt mit jedem Schlag. Ist das Tor heil oder steht niemand davor, bleibt das Schild weg.
+
+## v0.100.1 · 2026-12-13 · Jede Nacht endet
+
+- **Keine Nacht hängt mehr fest:** Plünderer blieben manchmal kurz vor einem Haus stehen und schlugen nie zu. Die Nacht endete dann nie, und das Spiel ging nicht weiter. Das kam vor allem vor, wenn du am Anfang nur Häuser baust. Jetzt erreicht jeder Plünderer sein Haus, nimmt seine Beute und flieht.
+
+## v0.100.0 · 2026-12-13 · Fackeln an der Mauer
+
+- **Die Mauer brennt in der Nacht:** Entlang jeder Mauer stehen jetzt Fackeln auf der Dorfseite. Ihr Licht fällt warm auf den Boden und auf die Mauer. Eine Steinmauer hat mehr Fackeln als eine Palisade, die Wehrmauer die meisten; auf den Ecktürmen brennt je eine Fackel oben.
+- **Du siehst nachts, wo die Mauer schwach ist:** Ist ein Tor beschädigt, brennt nur noch jede zweite Fackel daneben. Ist es aufgebrochen, gehen die Fackeln um das Tor aus. Eine dunkle Stelle in der Mauer heißt: Hier kommt der Feind durch.
+- **Die einzelne Palisade steht aufrecht:** Eine Palisade auf der Straße ist jetzt eine kurze Wand aus spitzen Pfählen mit Wehrgang quer über den Weg – kein liegender Holzstapel mehr. Nachts hat sie zwei Fackeln.
+- **Der Burghof leuchtet nicht mehr grell:** Nachts liegt das Pflaster im Mondlicht wie die Wiese. Nur das Licht der Fackeln und der Burg wärmt den Hof.
+
+## v0.99.0 · 2026-12-13 · Kein leerer Anfang der Nacht
+
+- **Die Nacht beginnt mit dem Feind im Bild:** Bisher liefen die Gegner zu Beginn jeder Nacht 12 bis 30 Sekunden vom Kartenrand heran, und auf dem Bildschirm passierte nichts. Jetzt läuft dieser Anmarsch im Zeitraffer: Nach 1 bis 3 Sekunden steht der erste Gegner an seinem Lager, und ab dann läuft die Nacht normal.
+- **Auch zwischen zwei Angriffen** läuft die Zeit schneller, solange kein Gegner in der Nähe ist und niemand kämpft. Der Knopf unten zeigt dann „Zeitraffer“.
+- **Nichts wird leichter oder schwerer:** Es ist genau dieselbe Nacht, nur ohne Warten. Türme, Truppen und Gegner tun dasselbe wie vorher.
+
+## v0.98.0 · 2026-12-13 · Das ganze Dorf leuchtet
+
+- **Die Burg hat Licht in den Fenstern:** Nachts glühen die Fenster des Bergfrieds warm aus dem Mondlicht – beim Holzturm das eine Fenster unter dem Dach, bei der Steinburg und der Festung die Fenster in Türmen und Mauern. Je größer die Burg wird, desto mehr Fenster leuchten.
+- **Kaserne, Markt, Gilde und Magierturm leuchten auch:** In der Kaserne brennt Licht über der Tür, der Markt hat eine helle Ladentür, die Gilde viele kleine Fenster bis in den Turm, der Magierturm zwei helle Bogenfenster. Sie leuchten die ganze Nacht.
+- So siehst du nachts auf einen Blick, wo dein Dorf lebt und wo die Burg steht.
+
+## v0.97.0 · 2026-12-12 · Fenster leuchten
+
+- **Die Fenster der Häuser leuchten nachts:** Sind die Leute zu Hause, glühen die Fenster warm aus dem Mondlicht heraus, und das Licht fällt ein wenig auf die Wand daneben. Jedes der drei Haus-Gesichter hat seine eigenen Fenster: das Fachwerkhaus zwei hohe, das Strohdachhaus drei (eins im Dach), das Schindelhaus den Erker.
+- So siehst du nachts auf einen Blick, wo dein Dorf wohnt – und die Lichter gehen weiter eins nach dem anderen an, wenn die Bewohner heimkommen.
+
+## v0.96.0 · 2026-12-12 · Warmes Licht in der Nacht
+
+- **Keine hellen Scheiben mehr unter den Gebäuden:** Nachts lag jedes Gebäude auf einem blassen, runden Teller. Jetzt fällt weiches, bernsteinfarbenes Licht aus Fenstern und Türen auf das Gras am Fuß des Hauses. Es hat keinen Rand, es wird nach außen einfach dunkler, und es flackert ein wenig.
+- **Mondlicht auf dem Dorf:** Nachts liegt ein kühles Mondblau auf Dächern und Mauern. Unten am Haus, wo das Licht hinfällt, bleibt es wärmer. So sieht das Dorf aus wie in einer echten Nacht, und das warme Licht leuchtet heraus.
+- **Gegner und Truppen bleiben hell:** Nur Gebäude und Burg liegen im Mondlicht. Wer kämpft, ist nachts besser zu sehen als vorher.
+- **Laternen leuchten weich:** Auch die Laterne der Bewohner, die am Abend heimlaufen, wirft jetzt einen weichen Lichtfleck statt einer hellen Scheibe.
+
+## v0.95.1 · 2026-12-12 · Ziel-Kasten lesbar
+
+- Der Kasten oben rechts trennt Zahl und Einheit nicht mehr: „+30 % LP“ und „+50 % Gegner“ stehen immer zusammen in einer Zeile (Belagerung und Endlos).
+
+## v0.95.0 · 2026-12-12 · Der Morgen danach
+
+- **Das Dorf flickt, was die Nacht getroffen hat:** Hat ein Turm, eine Mauer oder ein Haus in der Nacht Schaden genommen, geht am Morgen ein Dorfbewohner mit dem Hammer hin und klopft ihn wieder heil. Über dem Gebäude hängt noch etwas Rauch. Er wird dünner, solange gearbeitet wird, und ist weg, wenn die Arbeit fertig ist. Danach geht der Bewohner zu seiner normalen Arbeit.
+- **Der Morgen beginnt, wenn du die Morgenbilanz schließt:** Erst dann kommen die Leute aus ihren Häusern, einer nach dem anderen. So siehst du, wer wohin geht. Niemand steht mehr plötzlich mitten auf dem Weg.
+- **Treffpunkt am Brunnen:** Gibt es im Dorf noch keine Arbeit (Hof, Holzfäller, Mine, Steinmetz), gehen die Leute zum Brunnen oder zum Markt und holen Wasser, statt zur Burg zu laufen.
+
+## v0.94.0 · 2026-12-12 · Was das Dorf heimträgt
+
+- **Paare sieht man jetzt im Dorf:** Steht ein Haus neben einem Hof, bringt es am Morgen 3 Gold mehr. Kommt jetzt ein Bauer von diesem Hof mit seiner Garbe nach Hause, steigt an der Haustür kurz „+3 🪙“ auf. Arbeitet jemand in einer Mine neben seinem Haus, steigt „+5 🪙“ auf. Häuser ohne Partner zeigen nichts – so siehst du, wo ein Paar fehlt.
+- **Die Dorfbewohner sind größer:** Du siehst sie jetzt auch ohne Heranzoomen auf den Wegen.
+
+## v0.93.0 · 2026-12-12 · Fließendes Wasser und Abend im Dorf
+
+- **Das Wasser fließt:** Auf Bach und Fluss treiben kleine helle Wellen flussabwärts. Sie tauchen sanft auf und vergehen wieder, nie unter einer Brücke. Nachts schimmern sie in Mondblau.
+- **Brandung an der Küste:** In Klippenwacht läuft das Meer in zwei hellen Schaumlinien den Strand hinauf und wieder zurück.
+- **Abend im Dorf:** Startest du die Nacht, lassen die Dorfbewohner ihre Arbeit liegen und laufen mit einer Laterne nach Hause. Nach wenigen Sekunden sind alle drin.
+- **Licht an, wenn alle daheim sind:** Ein Haus leuchtet nachts erst, wenn seine Leute zu Hause sind. So gehen die Lichter im Dorf eins nach dem anderen an.
+
+## v0.92.0 · 2026-12-12 · Das Dorf arbeitet
+
+- **Die Leute aus deinen Häusern gehen zur Arbeit:** Aus jedem Haus kommen zwei Dorfbewohner. Sie gehen auf den Wegen zur nächsten Arbeitsstelle: zum Feld des Hofs, zum Waldrand des Holzfällers, zur Mine oder zum Steinmetz. Gibt es noch keine Arbeit, gehen sie zur Burg.
+- **Man sieht, was sie tun:** Bauern mit Strohhut hacken auf dem Feld, der Holzfäller schwingt die Axt am letzten Baumstumpf, an Mine und Steinbruch klopft die Spitzhacke – mit einer kleinen Staubwolke bei jedem Schlag.
+- **Sie bringen etwas mit nach Hause:** eine Garbe, einen Baumstamm, einen Sack Erz oder einen Steinblock. Je mehr Häuser du baust, desto mehr Leben ist im Dorf. Nachts sind alle zu Hause.
+- Die Mine hat jetzt einen kleinen Erzkarren mit Goldglanz.
+- **Kronrat:** Die Waffenkammer sagt jetzt auch, dass Burgpfeile +4 Schaden machen. Der Knopf heißt kurz „Beschließen · 1 👑“ und passt in eine Zeile.
+
+## v0.91.0 · 2026-12-12 · Der Kronrat als Baum
+
+- **Der Kronrat ist jetzt ein Baum:** Jeder Zweig hat eine Spalte mit runden Siegeln – Wirtschaft in Gold, Militär in Rot, Magie in Blau. Linien verbinden die Beschlüsse. Was du schon beschlossen hast, ist ganz gefüllt und hat einen Haken.
+- **Auf einen Blick, was jetzt geht:** Wählbare Beschlüsse haben einen vollen Ring, leuchten sanft und zeigen ihren Preis. Gesperrte sind grau mit Schloss. Fehlen dir nur Kronpunkte, ist der Ring gestrichelt.
+- **Eine Karte unten:** Tippe auf ein Siegel. Die Karte zeigt, was der Beschluss tut, die Zahl vorher → nachher und den Knopf „Beschließen“. Der ganze Baum passt ohne Scrollen auf den Bildschirm.
+
+## v0.90.0 · 2026-12-12 · Wer kommt da?
+
+- **Tippe in der Nacht auf einen Gegner:** Eine Karte unten sagt dir, was er ist, wie viele LP er noch hat und was er gerade tut, z. B. „Oger · 100 / 155 LP · greift an: Palisade“ oder „Plünderer · plündert: Haus“, „geht um deine Mauer herum“, „flieht“.
+- Darunter steht die **Antwort**: welches Gebäude gegen ihn hilft und warum, z. B. „Antwort: Wachtor – Truppen am Wachtor treffen ihn härter“. So weißt du schon in der Nacht, was du am nächsten Morgen baust.
+
+## v0.89.0 · 2026-12-12 · Die Spur der Nacht in einem Blick
+
+- **„Spur zeigen“ in der Morgenbilanz:** Sind Gegner um deine Mauer herumgelaufen, hat die Morgenbilanz jetzt einen Knopf „↷ Spur bei … zeigen“. Ein Tipp schwenkt die Karte zu der Stelle, an der die meisten Gegner um die Mauer gingen. Ein Ring und das Schild „Hier liefen sie um deine Mauer“ markieren sie, und die Spur im Gras leuchtet drei Sekunden lang kräftiger.
+- **Die Spur ist ein Band, kein Fleck:** Das niedergetretene Gras liegt jetzt länger in Laufrichtung und etwas kräftiger. Die Flecken gehen ineinander über, so kannst du den Weg der Gegner mit dem Auge verfolgen.
+
+## v0.88.0 · 2026-12-12 · Jedes Haus ein eigenes Gesicht
+
+- **Häuser sind nicht mehr alle gleich:** Neben dem Haus mit Ziegeldach gibt es jetzt ein Haus mit dickem **Strohdach** und Blumenkasten und ein schmales Haus mit **Schindeldach** und Erker. Jedes Haus behält sein Gesicht die ganze Partie. (Die zwei neuen Bilder kommen in den nächsten Stunden; bis dahin steht das Ziegeldach-Haus.)
+- **Häuser drehen sich zum Weg:** Die Tür zeigt jetzt immer zu dem Weg, der zum Bergfried führt. Häuser links der Burg schauen nach rechts, Häuser rechts nach links.
+
+## v0.87.0 · 2026-12-12 · Spuren im Gras
+
+- Wo die Gegner in der Nacht gelaufen sind, ist am Morgen das **Gras niedergetreten**: eine gelbliche Spur mit flach liegenden Halmen. So siehst du sofort, wo sie **um deine Mauer herumgelaufen** sind oder quer über die Wiese zu einem Haus gingen.
+- Auf den Erdwegen bleiben **Fußabdrücke** im Staub. So siehst du, welche Straßen letzte Nacht benutzt wurden.
+- Die Spur **verblasst in zwei Tagen**: am ersten Morgen kräftig, am zweiten halb, dann wächst das Gras nach. Fledermäuse fliegen und hinterlassen keine Spur. Im Winter sind es Spuren im Schnee.
+- Die Morgenbilanz sagt es: „Die niedergetretene Spur im Gras zeigt“ den Weg um deine Mauer.
+- Spielstand v28: Alte Spielstände starten mit unberührter Wiese.
+
+## v0.86.0 · 2026-12-12 · Liebevoller Boden
+
+- Die **Wiese** ist kein flaches Grün mehr: Grasbüschel mit hellen Halmen, Klee, kleine Stellen mit nackter Erde und Kieseln.
+- **Straßen** sind jetzt Erdwege mit zwei Karrenspuren. Der Rand ist nicht mehr gerade: Erde läuft ins Gras, Gras wächst auf den Weg, Kiesel liegen am Rand.
+- **Wälder** stehen auf schattigem Waldboden. Am Waldrand wachsen Büsche, Farne und kleine rote Pilze. Laubbäume haben runde, gewölbte Kronen, manche tragen Blüten.
+- **Felsen** haben Moos auf der Schattenseite.
+- **Abend und Morgen** gehen jetzt flüssig ineinander über: Das Spiel blendet zwischen Tag- und Nachtbild, statt die Landschaft immer neu zu malen.
+
 ## v0.85.0 · 2026-12-10 · Wege wachsen mit dem Dorf
 
 - Ein **neuer Weg** zu einem neuen Gebäude ist zuerst nur ein **schmaler Trampelpfad** im Gras. In **vier Nächten** wird er zum breiten Erdweg.

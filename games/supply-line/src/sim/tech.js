@@ -242,6 +242,8 @@ export function ammoUse(state, base) {
  */
 export function depotBranching(state, b) {
   if (b.branch != null) return true;
+  // HQ rollout 12.12.: an HQ a running match already raised on the plain stages keeps them (saves from before the rollout)
+  if (b.type === 'hq' && (b.level ?? 1) > 1) return false;
   const maps = b.type === 'depot' ? CONFIG.depotBranches : b.type === 'hq' && !b.outpost ? CONFIG.hqBranches : null;
   return maps === 'all' || (Array.isArray(maps) && maps.includes(state?.mapId));
 }
@@ -281,9 +283,9 @@ export function checkDepotUpgrade(state, b, branch = 0) {
   const top = state.rules === 'campaign' && b.type === 'depot' ? CONFIG.maps[state.mapId]?.campaign?.depotTop : null;
   if (top && next.branch != null && next.level > top) return { ok: false, reason: t('Höchste Stufe auf dieser Karte'), rule: 'max' };
   // Balance 2026-12-02: a campaign map without „Depot III“ stops depots at stage II.
-  if (!techAllowed(state, next.tech)) return { ok: false, reason: t('Höchste Stufe auf dieser Karte'), rule: 'max' };
+  if (next.tech && !techAllowed(state, next.tech)) return { ok: false, reason: t('Höchste Stufe auf dieser Karte'), rule: 'max' };
   // rule 'tech' + tech (Erstspieler-Pass 2026-12-03): an advice „… ausbauen“ names the research it still needs.
-  if (!hasTech(state, next.tech)) return { ok: false, reason: t('Erforsche zuerst „{name}“', { name: TECH.nodes[next.tech].name }), rule: 'tech', tech: next.tech };
+  if (next.tech && !hasTech(state, next.tech)) return { ok: false, reason: t('Erforsche zuerst „{name}“', { name: TECH.nodes[next.tech].name }), rule: 'tech', tech: next.tech };
   if (state.gold < next.cost) return { ok: false, reason: t('Nicht genug Gold ({n} benötigt)', { n: next.cost }) };
   return { ok: true };
 }

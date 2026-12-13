@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.61.0 · 2026-12-13 · Die Wartenden rechnen mit
+
+- Der Ticketpreis zeigt jetzt zwei Linien: die volle Linie für einen normalen Tag, die gestrichelte für heute mit den Wartenden. Wartende zahlen nur einmal, sie füllen die freien Sitze.
+- Unter dem Preis steht deine Wahl mit Zahlen: „270 Wartende finden heute keinen Sitz. Ein Flugzeug mehr nimmt sie mit, oder ein Ticket für 270 € lässt ihnen Platz: heute bis 67 Tsd. €. Danach bringt 235 € mehr.“
+- Die Rechnung der Route nennt die Wartenden mit Zahl: „heute +100 Wartende, Gewinn bis 39.546 €“. Finden Wartende keinen Sitz, sagt die Route das oben statt „Terminal voll“.
+- Klein: „Amsterdam verbinden“ oben wird nicht mehr abgeschnitten, und „Flugzeug einsetzen · pro Tag“ passt in eine Zeile.
+
+## v0.60.4 · 2026-12-10 · Preisplan mit Engpass-Hinweis
+
+- Der Ticketpreis-Vergleich erklärt jetzt, dass seine Gewinnrechnung die Warteschlange nicht einrechnet. Ein volles Terminal nennt er zusätzlich beim Namen. Auch in der Routenrechnung steht, dass der Plan ohne Wartende rechnet. Flugzeuge schaffen beim Abflug wieder Platz und nehmen bereits Wartende mit; der tatsächliche Gewinn kann vom Plan abweichen.
+
+## v0.60.3 · 2026-12-10 · Ein passender Tipp bei Verlust
+
+- Die Wochenbilanz hilft jetzt auch bei nur einer verlustreichen Route. Bei vollen Flugzeugen empfiehlt sie, Ticketpreis und Flugkosten zu prüfen; bei leeren Sitzen und mehreren Flugzeugen nennt sie auch eine kleinere Flotte.
+- Europanetz wurde mit ruhendem und wachsendem Netz erneut geprüft: Für den dritten Stern lohnt sich der weitere Ausbau.
+
 ## v0.60.2 · 2026-12-10 · Das Tutorial verdeckt nichts mehr
 
 - Nach deiner ersten Route steht die Tutorial-Karte unter dem Routen-Fenster, nicht mehr darauf. Das Fenster endet über der Karte, du kannst darin rollen. Auf dem kleinen iPad (1180 × 820) waren vorher die unteren Zeilen verdeckt.

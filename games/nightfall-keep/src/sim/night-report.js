@@ -2,12 +2,13 @@ import { buildingDef, isRoadBarrier } from './rules.js';
 import { CONFIG } from '../config.js';
 import { isVanguard } from './waves.js';
 import { plunderSummary } from './plunder.js';
+import { detourCorner } from './detour.js';
 
 export function openNightReport(state, elapsed = 0) {
   return { startKills: state.stats.kills, startLost: state.stats.lost,
     startTroopsLost: state.stats.troopsLost ?? 0, elapsed, roads: {}, buildingHits: {}, buildingHitsPartial: false, breaches: [],
     trapsPrepared: state.slots.filter(({ building }) => building?.type === 'fireTrap' && !building.ruined).length,
-    trapTriggers: 0, trapHits: 0, trapKills: 0, detours: 0, retreated: [], plunder: [], recovered: 0 };
+    trapTriggers: 0, trapHits: 0, trapKills: 0, detours: 0, detourWalls: {}, retreated: [], plunder: [], recovered: 0 };
 }
 
 /** QA 09.12.: a vanguard raids, it does not conquer. It never takes the keep below `1 - CONFIG.nights.vanguardRaid`
@@ -75,6 +76,19 @@ export function recordNightReport(state, incomeSources = null) {
   }
 }
 
+/** QA 12.12.: the far corner of the way most enemies took around a wall (where the trodden trail shows), or null. */
+function detourSpot(state, walls = {}) {
+  let best = null;
+  for (const key in walls) if (!best || walls[key] > walls[best]) best = key;
+  if (!best) return null;
+  const [pathId, slotId] = best.split(':').map(Number);
+  const path = state.paths[pathId];
+  const wall = path?.walls.find((w) => w.slot === slotId);
+  if (!wall?.detour) return null;
+  const { x, y } = detourCorner(state.slots[slotId], wall.detour);
+  return { x, y, name: path.name };
+}
+
 function finishNightReport(state, incomeSources) {
   const log = state.nightReport;
   let strongest = null;
@@ -99,6 +113,7 @@ function finishNightReport(state, incomeSources) {
     wallsHeld: state.slots.filter((slot) => slot.kind === 'wall' && slot.pathId != null && isRoadBarrier(slot.building)).length,
     wallsLost: log.breaches.length,
     walkedAround: log.detours ?? 0,
+    detourAt: detourSpot(state, log.detourWalls),
     trapsPrepared: log.trapsPrepared, trapTriggers: log.trapTriggers, trapHits: log.trapHits, trapKills: log.trapKills,
     strongest, damage: Math.round(damage),
     damagedBuildings: damagedBuildings(state), buildingHitsPartial: log.buildingHitsPartial,

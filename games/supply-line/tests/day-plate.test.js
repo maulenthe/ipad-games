@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { THEME, biomeOf } from '../src/theme.js';
-import { getMap } from '../src/sim/map.js';
+import { getMap, TERRAIN } from '../src/sim/map.js';
+import { edgePoints } from '../src/netlight.js';
 import { partsOf, forestLook } from '../src/fieldart.js';
 import { sceneryColours } from '../src/sceneryview.js';
 
@@ -15,11 +16,34 @@ const lum = (hex) => {
 };
 const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
-test('only Kohlental draws the day plate', () => {
-  assert.deepEqual(CONFIG.dayPlate, ['kohlental']);
-  assert.equal(getMap('kohlental').biome, 'day');
-  assert.equal(getMap('messingkueste').biome, 'coal');
+test('Chapter I and Frostsee draw the day plate (ART Y step 1)', () => {
+  assert.deepEqual(CONFIG.dayPlate.slice(0, 5), ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel']);
+  for (const id of ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel']) {
+    assert.equal(getMap(id).biome, 'day', id);
+    assert.equal(getMap(id).look, 'day', id);
+  }
   assert.equal(getMap('salzkueste').biome, CONFIG.maps.salzkueste.biome);
+});
+
+// ART Y Prüfung: every day map – ground : path ≥ 3.5:1, a building body : ground ≥ 4:1.
+test('ART Y: every map in dayPlate passes the contrast check', () => {
+  for (const id of CONFIG.dayPlate) {
+    const D = biomeOf(getMap(id).look);
+    assert.ok(contrast(D.ground, D.path) >= 3.5, `${id}: ground : path`);
+    assert.ok(contrast('#3a4049', D.ground) >= 4, `${id}: body : ground`);
+  }
+});
+
+// ART Y5: a river by day is blue water, not a black gorge; the bridge deck is clearly lighter than the river.
+test('Y5: river and bridge by day', () => {
+  const R = THEME.shoreArt.riverDay;
+  const D = biomeOf('day');
+  assert.ok(lum(R.deep) >= lum('#3f7a92'), 'the river is never darker than #3f7a92');
+  const k = contrast(D.ground, R.deep);
+  assert.ok(k >= 2 && k <= 3, `meadow : river ${k.toFixed(2)} ≈ 2.5:1`);
+  assert.ok(contrast(D.terrain.bridge[0], R.deep) >= 2, 'deck : river ≥ 2:1');
+  assert.equal(D.terrain.bridge[2], THEME.terrain.bridge[2], 'brass rails as at night');
+  assert.ok(R.strokeA <= 0.35 && R.bandW <= 0.08);
 });
 
 test('day palette: light ground, path ≥ 3:1, pieces and walkers readable', () => {
@@ -72,4 +96,210 @@ test('day contrast ladder (ART Q2)', () => {
   assert.ok(s >= 1.8 && s <= 2.4, `scenery : ground ${s.toFixed(2)} in 1.8–2.4`);
   assert.ok(s < contrast('#3a4049', D.ground), 'scenery weaker than any building');
   assert.ok(contrast(D.air.outline, D.ground) >= 4 && D.air.outlineW >= 1.5, 'flyer contour reads on the meadow');
+});
+
+// Probe „Wintertag“ (ART W1, W4, Q2/Q3 Spalte III): Frostsee by day, Polarnacht stays night.
+test('Wintertag: Frostsee keeps its winter rules and draws the winterDay palette; Polarnacht stays night', () => {
+  const f = getMap('frostsee');
+  assert.equal(f.biome, 'winter', 'ice, pines and the train stay');
+  assert.equal(f.look, 'winterDay');
+  assert.equal(f.day, true);
+  const p = getMap('polarnacht');
+  assert.equal(p.look, 'winter');
+  assert.equal(p.day, false);
+  assert.equal(forestLook('winterDay'), null, 'pines, not a canopy');
+  assert.equal(partsOf('ore', 'winterDay'), THEME.fieldArt.day.ore);
+  assert.equal(sceneryColours('winterDay'), THEME.scenery.winterDay);
+});
+
+// ART Y step 4: the rest of chapter III by day – 14 of 15 maps; Eisgang's open water and the glacier are no dark
+// holes in the snow.
+test('ART Y step 4: Eisgang, Gletscher, Nordlager by day; only Polarnacht stays night', () => {
+  for (const id of ['eisgang', 'gletscher', 'nordlager']) {
+    assert.equal(getMap(id).look, 'winterDay', id);
+    assert.equal(getMap(id).biome, 'winter', `${id} keeps its winter rules`);
+  }
+  assert.deepEqual([...CONFIG.dayPlate].sort(), Object.keys(CONFIG.maps).filter((id) => id !== 'polarnacht').sort(), 'every map but Polarnacht');
+  const D = biomeOf('winterDay');
+  const A = THEME.winterArtDay;
+  const G = A.glacier;
+  assert.ok(contrast(G.fill, D.path) >= 3.5, `glacier : path ${contrast(G.fill, D.path).toFixed(2)}`);
+  assert.ok(lum(G.fill) < lum(D.ground) && contrast(G.fill, D.ground) >= 1.4, 'the glacier a step darker than the snow');
+  assert.ok(lum(G.fill) > lum(THEME.winterArt.glacier.fill) * 4, 'no navy block by day');
+  assert.ok(contrast(G.moraine.stone, G.fill) >= 1.5, 'moraine on the ice');
+  assert.equal(A.open.water, THEME.shoreArt.riverDay.deep, 'open water by day = a river by day');
+  assert.ok(contrast(A.open.floe, A.open.water) >= 3, 'white floes on the water');
+  assert.ok(lum(A.hole.fill) <= lum(A.open.water) && lum(A.hole.fill) >= lum('#37708a'), 'the hole a step deeper, still blue');
+  const ice = D.terrain.water[0];
+  assert.ok(contrast(A.thaw.line, ice) >= 3, `thaw line on the ice ${contrast(A.thaw.line, ice).toFixed(2)}`);
+  assert.ok(contrast(A.thaw.crack, A.thaw.disc) >= 4, 'crack mark on its disc');
+  assert.equal(THEME.winterArt.thaw.disc, undefined, 'by night the disc keeps the line colour');
+});
+
+test('Wintertag contrast ladder (ART Q1, Q2 Spalte III)', () => {
+  const D = biomeOf('winterDay');
+  assert.ok(contrast(D.ground, D.path) >= 3.5, `ground : path ${contrast(D.ground, D.path).toFixed(2)}`);
+  assert.ok(contrast(THEME.enemies.runner.body, D.path) >= 2.5, 'runner : path ≥ 2.5');
+  assert.ok(contrast('#3a4049', D.ground) >= 4, 'socket : ground ≥ 4');
+  const s = contrast(THEME.scenery.winterDay.body, D.ground);
+  assert.ok(s >= 1.8 && s <= 2.4, `scenery : ground ${s.toFixed(2)} in 1.8–2.4`);
+  assert.ok(contrast(D.terrain.forest[1], D.ground) >= 1.8, 'pine crowns on the snow');
+  assert.ok(contrast(THEME.winterArtDay.iceArc.color, D.ground) >= 1.8, 'ice reads by its rim');
+  assert.ok(contrast(THEME.winterArtDay.pine.color, D.ground) >= 1.8, 'pines on the snow');
+  assert.ok(contrast(D.air.outline, D.ground) >= 4, 'flyer contour on the snow');
+  // QA-Spaß 12.12.: on snow the network is the clean snow and a cool veil lies outside (a lightening haze made the
+  // network a grey spot). Contrast inside : outside 1.10–1.20, the veil stays light (no night by day).
+  assert.equal(D.light.glowA, 0);
+  const out = mix(D.ground, D.light.dusk, D.light.duskA);
+  assert.ok(lum(D.ground) > lum(out) && D.light.duskA <= 0.35, 'inside lighter than outside');
+  const k = contrast(D.ground, out);
+  assert.ok(k >= 1.10 && k <= 1.20, `inside : outside ${k.toFixed(2)}`);
+  assert.ok(contrast(out, D.path) >= 3, 'the path still reads outside');
+  // W2 limit: the snow track is never darker than the enemy path
+  assert.ok(lum(THEME.winterArtDay.band.color) > lum(D.path));
+});
+
+test('W2 Spur im Schnee: one track per way stage, ≤ 0.34 tiles, @ ≤ 0.6, never darker than the enemy path', () => {
+  const K = THEME.winterArtDay.track;
+  const path = biomeOf('winterDay').path;
+  assert.ok(K.foot.dia <= 0.34 && K.furrow.w <= 0.34 && K.bed.w <= 0.34);
+  for (const x of [K.foot, K.furrow, K.bed]) {
+    assert.ok(x.a <= 0.6, 'track @ ≤ 0.6');
+    assert.ok(lum(x.color) > lum(path), `${x.color} lighter than the enemy path`);
+  }
+  assert.ok(K.bed.wallA <= 0.6);
+  assert.ok(K.foot.dia < K.furrow.w && K.furrow.w < K.bed.w, 'the track grows with the way');
+});
+
+// QA-Spaß 12.12. (Probe Wintertag): snow poles mark the edge of the network – on the border of the lamp union only.
+test('Wintertag: snow poles stand on the network edge, never on the path or inside another lamp', () => {
+  const S = biomeOf('winterDay').light.stakes;
+  assert.ok(S && S.h <= 0.4 && S.w <= 0.08, 'small poles');
+  assert.ok(contrast(S.color, biomeOf('winterDay').ground) >= 4, 'dark pole on the snow');
+  assert.equal(biomeOf('winter').light.stakes, undefined, 'night keeps its lamp light');
+  const map = getMap('frostsee');
+  const a = { x: 26.5, y: 5.5, r: 5 };
+  const b = { x: 31.5, y: 5.5, r: 3 };
+  const inset = CONFIG.netLight.edge / 2;
+  const pts = edgePoints([a, b], map, S.step, inset);
+  assert.ok(pts.length >= 20, `${pts.length / 2} poles`);
+  for (let i = 0; i < pts.length; i += 2) {
+    const [x, y] = [pts[i], pts[i + 1]];
+    assert.notEqual(map.terrainAt(Math.floor(x), Math.floor(y)), TERRAIN.path, `pole on the path at ${x},${y}`);
+    const inA = Math.hypot(x - a.x, y - a.y) < a.r - inset - 0.05;
+    const inB = Math.hypot(x - b.x, y - b.y) < b.r - inset - 0.05;
+    assert.ok(!(inA || inB), `pole inside the network at ${x.toFixed(1)},${y.toFixed(1)}`);
+  }
+  const alone = edgePoints([a], map, S.step, inset).length;
+  assert.ok(pts.length < alone + edgePoints([b], map, S.step, inset).length, 'no poles where the lamps overlap');
+});
+
+// ART X1 (12.12.): by day a building is a small house – a roof over a wall strip, material per role.
+test('X1: day roofs and walls per role, readable on meadow and snow', () => {
+  const D = THEME.role.day;
+  assert.ok(D.wall > 0 && D.wall <= 0.12, 'wall ≤ 0.12 tiles, else the top view tips over');
+  for (const role of ['hall', 'lab', 'hq']) {
+    const { roof, wall } = D[role];
+    assert.ok(lum(wall) < lum(roof), `${role}: the wall is darker than the roof`);
+    for (const g of [biomeOf('day').ground, biomeOf('winterDay').ground]) {
+      assert.ok(contrast(roof, g) >= 4, `${role} roof : ground ${g} ≥ 4:1`);
+    }
+  }
+});
+
+test('X1: halls, lab and HQ paint roof and wall by day only; the raw plate gets a lip', async () => {
+  const { drawHall, drawRawPlate } = await import('../src/hallview.js');
+  const { drawBuildingShape, setBuildingLook } = await import('../src/buildingview.js');
+  const fills = () => {
+    const seen = new Set();
+    const ctx = new Proxy({ globalAlpha: 1 }, {
+      get(o, k) { if (k in o) return o[k]; return () => {}; },
+      set(o, k, v) { if (k === 'fillStyle') seen.add(v); o[k] = v; return true; },
+    });
+    return { ctx, seen };
+  };
+  const D = THEME.role.day;
+  const day = fills();
+  drawHall(day.ctx, 0, 0, 48, ['A'], true, '#fff', () => {}, null, D.hall);
+  assert.ok(day.seen.has(D.hall.roof) && day.seen.has(D.hall.wall) && !day.seen.has(THEME.role.hall.body));
+  const night = fills();
+  drawHall(night.ctx, 0, 0, 48, ['A'], true, '#fff', () => {});
+  assert.ok(night.seen.has(THEME.role.hall.body) && !night.seen.has(D.hall.wall));
+  setBuildingLook({ dayRole: D });
+  for (const [type, mat] of [['lab', D.lab], ['hq', D.hq]]) {
+    const f = fills();
+    drawBuildingShape(f.ctx, type, 0, 0, 48, { type, working: false });
+    assert.ok(f.seen.has(mat.roof) && f.seen.has(mat.wall), `${type} by day`);
+    const icon = fills();
+    drawBuildingShape(icon.ctx, type, 0, 0, 48); // build-bar icon: no house
+    assert.ok(!icon.seen.has(mat.wall), `${type} icon stays as it is`);
+  }
+  setBuildingLook({ dayRole: null });
+  const f = fills();
+  drawBuildingShape(f.ctx, 'lab', 0, 0, 48, { type: 'lab' });
+  assert.ok(!f.seen.has(D.lab.wall), 'no day role → no wall');
+  const lip = fills();
+  drawRawPlate(lip.ctx, 0, 0, 48, '#888888', [], true, true);
+  assert.ok(lip.seen.has(THEME.role.raw.rim), 'the plate has its lower lip');
+});
+
+// ART Y step 2 (Q3 Spalte II): Bergpass and Ausgeschöpft by day keep their mountain (slopes, domes, peak, open pit).
+test('Y step 2: the mountain maps draw mountainDay and keep the biome', async () => {
+  const { forestLook: fl } = await import('../src/fieldart.js');
+  for (const id of ['bergpass', 'ausgeschoepft']) {
+    const m = getMap(id);
+    assert.equal(m.biome, 'mountain', id);
+    assert.equal(m.look, 'mountainDay', id);
+    assert.equal(m.day, true, id);
+  }
+  const D = biomeOf('mountainDay');
+  assert.equal(fl('mountainDay').kind, 'pine', 'pines, not the leaf canopy');
+  assert.equal(partsOf('ore', 'mountainDay').ground, '#a7a294');
+  assert.equal(partsOf('coal', 'mountainDay'), THEME.fieldArt.day.coal);
+  assert.equal(sceneryColours('mountainDay'), THEME.scenery.mountainDay);
+  assert.ok(contrast(THEME.enemies.runner.body, D.path) >= 2.5, 'runner : path ≥ 2.5');
+  const s = contrast(THEME.scenery.mountainDay.body, D.ground);
+  assert.ok(s >= 1.6 && s <= 2.4, `scenery : ground ${s.toFixed(2)}`);
+  assert.ok(contrast(D.air.outline, D.ground) >= 4, 'flyer contour on the rock');
+  assert.equal(D.light.glowA, 0, 'no glow by day');
+  const out = mix(D.ground, D.light.dusk, D.light.duskA);
+  const k = contrast(out, D.ground);
+  assert.ok(k >= 1.05 && k <= 1.20, `haze outside : inside ${k.toFixed(2)}`);
+  assert.equal(D.feature.kind, 'domes');
+  assert.ok(D.feature.rings >= 3 && D.feature.rings <= 4 && D.feature.max <= 3, 'Q3: 3–4 rings, ≤ 3 domes');
+  assert.ok(contrast(D.feature.line, D.ground) >= 3, 'contour line colour reads on the rock');
+});
+
+test('Y2/Y3: dark hachures by day, the open pit without black and with ground : path ≥ 3.5 on every bench', () => {
+  assert.equal(THEME.slopeArtDay.color, 'rgba(94,106,98,0.45)');
+  assert.equal(THEME.slopeArtDay.depth, THEME.slopeArt.depth, 'same rows as at night');
+  const S = THEME.terraceDay;
+  assert.notEqual(S.shade, THEME.terrace.shade, 'no black by day');
+  const D = biomeOf('mountainDay');
+  const benches = getMap('ausgeschoepft').terraces.length;
+  for (let L = 1; L <= benches; L++) {
+    const g = mix(D.ground, S.shade, Math.min(1, L * S.step));
+    assert.ok(contrast(g, D.path) >= 3.5, `bench ${L}: ground : path ${contrast(g, D.path).toFixed(2)}`);
+    assert.ok(lum(g) < lum(D.ground), `bench ${L} is deeper than the rim`);
+  }
+});
+
+// ART Y step 3: the coast by day – chapter II's morning without contour rings, a blue sea by depth, a sand beach.
+test('Y step 3: Salzküste, Vorposten and Hafenfestung draw coastDay and keep the coast', () => {
+  for (const id of ['salzkueste', 'vorposten', 'hafenfestung']) {
+    const m = getMap(id);
+    assert.equal(m.biome, 'coast', id);
+    assert.equal(m.look, 'coastDay', id);
+  }
+  const D = biomeOf('coastDay');
+  assert.equal(D.feature.rings, 0, 'Q3: only mountainDay has contour lines');
+  assert.equal(partsOf('ore', 'coastDay'), partsOf('ore', 'mountainDay'));
+  assert.equal(sceneryColours('coastDay'), THEME.scenery.mountainDay);
+  const sea = THEME.coastArt.depthDay;
+  assert.equal(sea.length, THEME.coastArt.depth.length, 'same depth ladder');
+  for (let i = 1; i < sea.length; i++) assert.ok(lum(sea[i]) < lum(sea[i - 1]), 'deeper is darker');
+  assert.ok(contrast(D.ground, sea.at(-1)) <= 3.5, 'the open sea stays blue, never a black hole');
+  const B = THEME.shoreArt.coastDay;
+  assert.ok(lum(B.band) > lum(sea[0]) && B.bandW <= 0.15, 'a light sand beach');
+  assert.ok(B.foamA <= 0.5 && B.foamW <= 2);
 });

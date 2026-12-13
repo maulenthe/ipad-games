@@ -5,15 +5,24 @@
 // steerModel, showsCause } – the parts that live in main.js.
 import { CONFIG } from './config.js';
 import { t, low, LOCALE } from './i18n.js';
-import { def, netRadius, depotStats, getNetwork } from './sim/network.js';
+
+/**
+ * QA SOFORT 12.12. (Probe „Säure zersetzt“): the rule stands where the player decides – on the research card of
+ * chain E and on the build hint of the acid sprayer. '' on maps without `acidVuln`.
+ */
+export function acidVulnNote(mapId) {
+  return CONFIG.maps[mapId]?.acidVuln
+    ? t('Geätzte Gegner nehmen +{n} % Schaden von allen Türmen – stelle die Säure vor deine Linie.', { n: Math.round(CONFIG.combat.acidVuln * 100) }) : '';
+}
+import { def, netRadius, radiusAdd, depotStats, getNetwork } from './sim/network.js';
 import { wayGain, storeFillText } from './netplan.js';
 import { storeTrialStart, storeTrialStep, storeTrialResult } from './sim/storetrial.js';
 import { depotBranching, nextDepotStage, techAllowed, hasTech, hqCap, capOf, recipeTime, ammoUse, factoryBranching } from './sim/tech.js';
 import { waveCount, planHasNetFoes } from './sim/waves.js';
 import { depotView } from './depotview.js';
-import { kindOf } from './sim/buildings.js';
+import { kindOf, hqGoods, AMMO_GOODS } from './sim/buildings.js';
 import { depotLoadLevel, depotCap, depotGoods } from './sim/logistics.js';
-import { talentMul, talentAdd } from './sim/talents.js';
+import { talentMul } from './sim/talents.js';
 import { tiersOf, topTier, tier3NeedsTech, nextTier, checkTowerUpgrade, upgradeDelta, signalFactor, towerStats, armsMul, towerRange } from './sim/towers.js';
 import { level } from './sim/difficulty.js';
 import { lockPrice, learnBlock } from './sim/learn.js';
@@ -29,6 +38,31 @@ import { hitGrade, GRADE, bossHit, dodgeOn } from './sim/combat.js';
 import { armorWord } from './sim/breach.js';
 import { reserveInfo, reserveText, finiteGood } from './sim/reserves.js';
 import { ammoComing } from './marks.js';
+import { dealtPerGold } from './sim/stats.js';
+
+/**
+ * QA-Spaß 13.12. (Vorposten, „Zeig, was der Brand tut“): what tower b did in the last finished wave, as lines under
+ * „Details“ (the head keeps ammo and Engpass, HUD-Entwurf): „Welle 20“ – its damage; „Brand“ – for the fire tower of the
+ * wave the most enemies burning at once; „Je Gold“ – damage per gold of its type, with a second type the best other one.
+ * Short labels: the label column holds about 11 characters at 1180 × 820. [] before the first wave or for a tower
+ * built after it.
+ */
+export function waveGainLines(state, b) {
+  const s = state.stats;
+  if (!(b.id in (s?.lastDealt ?? {}))) return [];
+  const out = [];
+  const per = dealtPerGold(state);
+  const other = Object.keys(per).filter((k) => k !== b.type).sort((x, y) => per[y] - per[x])[0];
+  const fire = s.history.at(-1)?.fire;
+  const dmg = t('{n} Schaden', { n: fmtNum(s.lastDealt[b.id]) });
+  out.push([t('Welle {n}', { n: s.history.at(-1).wave }), dmg, ['damage']]);
+  if (fire?.id === b.id) out.push([t('Brand'), t('{n} Gegner zugleich', { n: fire.foes }), ['burn']]);
+  if (b.type in per) {
+    const own = t('{n} Schaden', { n: fmtNum(per[b.type]) });
+    out.push([t('Je Gold'), other ? `${own} · ${def(other).name} ${fmtNum(per[other])}` : own, ['damage']]);
+  }
+  return out;
+}
 import { coneEffect } from './sim/corrosion.js';
 import { factoryView, factoryWayView } from './factoryview.js';
 import { steerOf } from './sim/steer.js';
@@ -88,10 +122,36 @@ export function bossLine(h) {
   const rate = moved(h.to / h.from);
   // Haftminen: the hit stays, the mines on the path are extra – no „bleibt gleich“, no promise
   if (!rate && !moved(h.hold)) return { up: false, text: h.mine ? `${t('Gegen {name} (Panzerung {a}): {from} Schaden/min', v)} · ${t('dazu Minen auf dem Pfad')}` : t('Gegen {name} (Panzerung {a}): {from} Schaden/min – bleibt gleich', v) };
-  let text = rate ? t('Gegen {name} (Panzerung {a}): {from} → {to} Schaden/min', v) : t('Gegen {name} (Panzerung {a}): {from} Schaden/min', v);
-  if (rate && moved(h.hitTo / h.hitFrom)) text += ' ' + t('(je Treffer {hf} → {ht})', v);
-  if (moved(h.hold)) text += ' · ' + t('{h}× so lange im Feuer', v);
-  return { up: h.to / h.from * h.hold > G, text }; // up = more damage over the whole time in the fire
+  // QA 12.12.: when the time in the fire changes, the line shows the damage per pass – one number that rises when green
+  const hold = moved(h.hold);
+  let text = hold ? t('Gegen {name} (Panzerung {a}): ≈ {pf} → {pt} Schaden je Durchgang', { ...v, pf: fmtNum(h.passFrom), pt: fmtNum(h.passTo) })
+    : rate ? t('Gegen {name} (Panzerung {a}): {from} → {to} Schaden/min', v) : t('Gegen {name} (Panzerung {a}): {from} Schaden/min', v);
+  if (moved(h.hitTo / h.hitFrom)) text += ' ' + t('(je Treffer {hf} → {ht})', v);
+  if (hold) text += ' · ' + t('{h}× so lange im Feuer', v);
+  return { up: (hold ? h.passTo / h.passFrom : h.to / h.from) > G, text, gain: h.passTo / h.passFrom, mine: !!h.mine, type: h.type, wave: h.wave }; // up = the number shown rises
+}
+
+/**
+ * QA-Spaß 10.12. (Polarnacht, 6/10: „zwei grüne Absätze, ich kaufe beide“): one table above both upgrade cards – the
+ * gain of each path against the boss per pass (damage per minute × time in the fire), the better one marked.
+ * QA-Spaß 12.12. (6/10: „zwei Prozentzahlen für dieselbe Wahl“): a second row names the Wirkung now (same number as
+ * the card), the boss row names its wave – when the two rows lead on different paths, that is the choice.
+ * { name, label, items: [{ name, pct, best, now, nowBest }] } or null (fewer than two open paths, no boss line, mines).
+ */
+export function bossCompare(paths) {
+  const open = paths?.filter((p) => p.next) ?? [];
+  if (open.length !== 2 || open.some((p) => !p.boss?.gain || p.boss.mine)) return null;
+  const G = CONFIG.panel.bossHitGain;
+  const lead = ([a, b]) => (a > b * G ? 0 : b > a * G ? 1 : -1);
+  const pct = (g) => { const n = Math.round((g - 1) * 100); return `${n < 0 ? '−' : '+'}${fmtNum(Math.abs(n))} %`; };
+  const nowGain = (p) => (p.delta?.power?.[0] > 0 ? p.delta.power[1] / p.delta.power[0] : null);
+  const best = lead(open.map((p) => p.boss.gain));
+  const nows = open.map(nowGain);
+  const nowBest = nows.every((g) => g) ? lead(nows) : -1;
+  const { type, wave } = open[0].boss;
+  const name = CONFIG.enemies[type].name;
+  return { name: low(name), label: wave ? t('{name} (W{n})', { name, n: wave }) : name,
+    items: open.map((p, i) => ({ name: p.name, pct: pct(p.boss.gain), best: i === best, now: nows[i] ? pct(nows[i]) : '–', nowBest: i === nowBest })) };
 }
 
 export function createInfoModel(host) {
@@ -157,7 +217,7 @@ export function createInfoModel(host) {
     if (branching) stages = techAllowed(state, 'depot2') ? 1 + ways[b.branch ?? 0].tiers.length : 1;
     const next = nextDepotStage(b, state);
     const freeEndlessHq = state.endless && b.type === 'hq' && !b.outpost && next?.level === 3 && !techAllowed(state, next.tech);
-    const offered = next && (next.afterWave != null || freeEndlessHq || techAllowed(state, next.tech));
+    const offered = next && (next.afterWave != null || freeEndlessHq || !next.tech || techAllowed(state, next.tech));
     const endlessLocked = next?.afterWave != null && state.wave - waveCount(state) < next.afterWave;
     return depotView({
       kind: b.outpost ? 'outpost' : kindOf(b.type) === 'hq' ? 'hq' : 'depot', // SL-056: own tip for the Vorposten
@@ -166,9 +226,9 @@ export function createInfoModel(host) {
       load: online ? b.load : null,
       loadLevel: depotLoadLevel(b),
       jam: b.jam ?? 0, // SL-052 Sappeur
-      now: { radius: netRadius(state, b), throughput: depotStats(b).throughput * talentMul(state, 'throughput'), store: depotCap(b), arms: pct(depotStats(b).arms) },
+      now: { radius: netRadius(state, b), throughput: depotStats(b).throughput * talentMul(state, 'throughput'), store: depotCap(b), arms: pct(depotStats(b).arms), reach: depotStats(b).reach ?? 0 },
       // Depot store: what the depot keeps for the towers at it, in numbers
-      store: depotCap(b) ? { cap: depotCap(b), on: !!b.storeOn, goods: [...new Set([...depotGoods(state, b), ...Object.keys(b.store).filter((g) => b.store[g] >= 1)])].map((g) => [g, b.store[g] ?? 0]), slow: b.storeOn ? slowStore(state, b) : null } : null,
+      store: kindOf(b.type) === 'hq' ? hqStore(b) : depotCap(b) ? { cap: depotCap(b), on: !!b.storeOn, goods: [...new Set([...depotGoods(state, b), ...Object.keys(b.store).filter((g) => b.store[g] >= 1)])].map((g) => [g, b.store[g] ?? 0]), slow: b.storeOn ? slowStore(state, b) : null } : null,
       next: offered ? stageModel(next) : null,
       // the way this depot took (its name heads the card) or, before the first upgrade, both ways side by side
       branch: b.branch != null ? ways[b.branch] : null,
@@ -177,9 +237,9 @@ export function createInfoModel(host) {
     });
     function stageModel(st) {
       return {
-        level: st.level, cost: st.cost, store: b.type === 'depot' ? st.store : 0, arms: pct(st.arms),
-        radius: st.radius + talentAdd(state, 'radius'), throughput: st.throughput * (st.starts ?? 1) * talentMul(state, 'throughput'),
-        tech: st.afterWave != null ? (endlessLocked ? t('Ab Endlos-Welle {n}', { n: st.afterWave }) : null) : freeEndlessHq || hasTech(state, st.tech) ? null : CONFIG.tech.nodes[st.tech].name,
+        level: st.level, cost: st.cost, store: b.type === 'depot' ? st.store : 0, arms: pct(st.arms), reach: st.reach ?? 0,
+        radius: st.radius + radiusAdd(state, b), throughput: st.throughput * (st.starts ?? 1) * talentMul(state, 'throughput'),
+        tech: st.afterWave != null ? (endlessLocked ? t('Ab Endlos-Welle {n}', { n: st.afterWave }) : null) : freeEndlessHq || !st.tech || hasTech(state, st.tech) ? null : CONFIG.tech.nodes[st.tech].name,
         effect: st.level === 4 && st.afterWave != null ? t('Notreserve: leere Türme erhalten bis zu {n} Munition aus dem HQ.', { n: CONFIG.endlessHQ.reserveUnits }) : st.level === 5 && st.afterWave != null ? t('Zweiter Ausgang: doppelte Abfahrten am HQ.') : null,
       };
     }
@@ -229,8 +289,17 @@ export function createInfoModel(host) {
     });
   }
 
-  // HQ store lines: [good, good, research needed].
-  const HQ_PAIRS = [['wood', 'bolts', null], ['ore', 'coal', 'chainB'], ['iron', 'grenades', 'chainB'], ['oil', 'fireoil', 'chainC'], ['copper', 'coils', 'chainD'], ['gas', 'flak', 'chainF']];
+  /**
+   * HQ-Lager im gleichen Bild (Gesellschafter 07.12., Paket C): the HQ store as the depot store – ammo with bar and
+   * „23 / 200“, raw goods as numbers. Goods of the unlocked chains, plus any good that lies in the store.
+   */
+  function hqStore(b) {
+    const { ammo, raw } = hqGoods(state);
+    const extra = Object.keys(b.store).filter((g) => b.store[g] >= 1 && !ammo.includes(g) && !raw.includes(g)); // e.g. from a convoy
+    const row = (g) => [g, b.store[g] ?? 0];
+    return { cap: hqCap(state, b), on: true, hq: true, slow: null,
+      goods: [...ammo, ...extra.filter((g) => AMMO_GOODS.has(g))].map(row), raw: [...raw, ...extra.filter((g) => !AMMO_GOODS.has(g))].map(row) };
+  }
 
 
   /** SL-053 probe Verbund: panel text in one row („+16 % Feuerrate“; without partner what one would give). The map shows the brackets. */
@@ -262,18 +331,14 @@ export function createInfoModel(host) {
     let tower = null;
     let upgrade = null;
     let paths = null;
+    let bossCmp = null;
     let lab = null;
     let hall = null;
     let factory = null;
     let steer = null;
     if (kind === 'hq') {
       status = b.outpost ? [t('Zweites Lager, eigenes Netz'), 'good'] : [t('Lager und Mitte des Netzes'), 'good'];
-      // Goods in pairs per chain (only chains the player has), so the panel stays short.
-      lines.push([t('Lager je Gut'), t('max. {n}', { n: fmt(hqCap(state, b)) })]);
-      for (const [a, z, tech] of HQ_PAIRS) {
-        if (tech && !hasTech(state, tech)) continue;
-        lines.push([`${goodName(a)} · ${goodName(z)}`, `${fmt(b.store[a] ?? 0)} · ${fmt(b.store[z] ?? 0)}`, [a, z]]);
-      }
+      // HQ-Lager im gleichen Bild (Gesellschafter 07.12., Paket C): the store block of the depot (depotModel) shows the goods.
       upgrade = depotModel(b, true);
     } else if (d.service) {
       // SL-014: Wartungshalle – mode, served towers, iron stock and how long the loaded iron lasts.
@@ -327,6 +392,7 @@ export function createInfoModel(host) {
         const have = b.input[ts.ammo];
         const cap = capOf(state, b, ts.ammo);
         lines.push([t('Munition'), `${have} / ${cap}`, [ts.ammo], 'ammo', cap > 0 ? Math.min(1, have / cap) : 0, ammoWord(have, cap)]);
+        lines.push(...waveGainLines(state, b)); // QA-Spaß 13.12.: what this tower did in the last wave, per gold
         // SL-053 probe: veteran rank with the progress to the next one (5th value: bar share, ui.js `.line.rank`).
         const vet = rankInfo(state, b);
         if (vet) lines.push([t('Rang'), rankLine(vet), null, 'rank', vet.progress]);
@@ -354,6 +420,11 @@ export function createInfoModel(host) {
         lines.push([t('Feuerrate'), `${Math.round((60 * fast) / ts.interval)}/min`, ['rate'], 'stat']);
         // Probe „Säure frisst Panzer“ (06.12.): the acid sprayer names what its etching opens for the other towers.
         if (ts.acidDps) lines.push([t('Frisst Panzer'), t('Geätzte: −{n} Panzerung', { n: CONFIG.combat.etchArmor })]);
+        // Probe „Säure zersetzt“ (12.12., Salzküste): the vulnerability and what it brought the other towers so far.
+        if (ts.acidDps && CONFIG.maps[state.mapId]?.acidVuln) {
+          const v = Math.round(CONFIG.combat.acidVuln * 100), d = Math.round(state.stats?.etch?.dmg ?? 0);
+          lines.push([t('Zersetzt'), d > 0 ? t('Geätzte nehmen +{v} % Schaden · bisher +{d} für deine Türme', { v, d: fmtNum(d) }) : t('Geätzte nehmen +{v} % Schaden von jedem Turm', { v })]);
+        }
         // ART T2: the word of the bounce mark – this tower's hits bounce off a Panzerkäfer (armour 4)
         else if (!ts.cone && !ts.chain && !ts.air && hitGrade('beetle', ts.damage, ts.pierce ?? 0) === GRADE.BOUNCE) lines.push([t('Panzer'), armorWord({ good: ts.ammo })]);
         const h = hallOf(state, b);
@@ -363,7 +434,7 @@ export function createInfoModel(host) {
         if (ts.splash) lines.push([t('Fläche'), t('{n} Felder', { n: fmtNum(ts.splash) }), ['splash'], 'stat']);
         if (ts.burst) lines.push([t('Sprengradius'), t('{n} Felder', { n: fmtNum(ts.burst) }), ['splash'], 'stat'], [t('Ziele'), t('nur Flieger'), null, 'stat']); // chain F flak
         // Probe „Sperrfeuer“ (Eisgang): the flak names what it opens for the crossbows, the crossbow what flyers do to it.
-        if (dodgeOn(state) && ts.burst) lines.push([t('Sperrfeuer'), b.assist ? t('{n} Bolzen trafen trudelnde Flieger', { n: fmtNum(b.assist) }) : t('Getroffene Flieger trudeln {n} s', { n: fmtNum(CONFIG.combat.dodge.shaken) })]);
+        if (dodgeOn(state) && ts.burst) lines.push([t('Trudeln'), b.assist ? t('{n} Bolzen trafen trudelnde Flieger', { n: fmtNum(b.assist) }) : t('Getroffene Flieger trudeln {n} s', { n: fmtNum(CONFIG.combat.dodge.shaken) })]);
         else if (dodgeOn(state) && ts.ammo === 'bolts') lines.push([t('Flieger'), t('weichen aus: jeder {n}. Bolzen fliegt vorbei', { n: CONFIG.combat.dodge.every })]);
         const sig = signalFactor(state, b);
         const reach = towerRange(state, b, ts);
@@ -372,6 +443,8 @@ export function createInfoModel(host) {
         const modes = CONFIG.targetModes.filter((m) => m !== 'net' || b.target === 'net' || planHasNetFoes(state));
         tower = { target: b.target, prio: b.prio, rank: vet?.rank ?? 0, modes, netHint: modes.includes('net') ? netHint() : null };
         paths = pathModel(b);
+        bossCmp = bossCompare(paths);
+        if (bossCmp) for (const p of paths) p.boss = null; // the line above the cards replaces the line on each card
       } else {
         // Clean-Pass 2026-12-03 (Art, Fabrik-Panel): one recipe row as a picture, the rate once (factoryview.js).
         const r = d.recipe;
@@ -407,7 +480,7 @@ export function createInfoModel(host) {
     // (towers keep „Ursache zeigen ›“ and their warning). The button leads to the place of the step (fixCause).
     const fs = !gt && feed?.step && kind !== 'tower' ? { step: feed.step, act: feed.act } : null;
     return {
-      id: b.id, type: b.type, name: b.outpost ? def('hq').outpost.name : d.name, status: status[0], statusClass: status[1], lines, tower, upgrade, paths, lab, hall, factory, steer, show: tower ? showsCause(b) || feed?.kind === 'radio' : false,
+      id: b.id, type: b.type, name: b.outpost ? def('hq').outpost.name : d.name, status: status[0], statusClass: status[1], lines, tower, upgrade, paths, bossCmp, lab, hall, factory, steer, show: tower ? showsCause(b) || feed?.kind === 'radio' : false,
       gap: gt ? { step: gt.step, act: gt.act, give: gapFor(state, b)?.ashore ? abandonOffer(state) : null } : fs,
       refund: d.fixed ? null : refundFor(b),
       chains: chainsOf(state.mapId, b.type), // ART I2: chain strip under the panel icon (Säule 4)

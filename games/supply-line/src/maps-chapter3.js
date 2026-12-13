@@ -172,7 +172,7 @@ export const CHAPTER_3 = {
         {
           id: 'flak', opens: ['gaswell', 'flakworks', 'flak'], when: { after: 3 }, locked: 'Kommt nach Welle 3.',
           // Probe „Sperrfeuer“ (09.12.): the card names the rule before the first flyers (W4).
-          title: 'Kette F und Sperrfeuer', icon: 'flak',
+          title: 'Kette F und Trudeln', icon: 'flak',
           text: 'Das Flakwerk macht aus Gas und Eisen Schrapnell. Die Flak trifft nur Flieger. Hier weichen Flieger aus: Jeder zweite Bolzen fliegt vorbei. Nach einem Flak-Treffer trudeln sie 3 s. Dann trifft jeder Bolzen.',
           tipHead: 'So geht’s:',
           tip: 'Flieger folgen dem Fluss (gestrichelte Linie). Stelle die Flak an das Ufer im Knie. Auch die Flak braucht Eisen: Ohne Weg über eine Brücke steht sie nach dem Eisgang still.',
@@ -202,6 +202,10 @@ export const CHAPTER_3 = {
     // Luftweg: flyers and airships fly straight over the forefield below the snout – past the HQ, not round the ice.
     // (Two rows further south they miss the corner crossbows: the main bot lost W16, 08.12.)
     airway: [[40, 21], [-1, 21]],
+    // Sperrfeuer (Spaß-Tor bleibt, CEO 12.12.; third map after Eisgang and Nordlager): flyers dodge bolts until a flak
+    // hit. Measured (tests/dodge-try.mjs): without flak the line falls W16 (before W20), flak by the west road W16;
+    // the main bot needs its two flak before the twelve flyers of W12 (ICE_G 12 ♥, strip 9 ♥).
+    dodge: true,
     hq: { col: 17, row: 17 }, // nearer the west corner: the first towers reach the west road without a depot
     camera: { col: 20, row: 13 },
     resources: {
@@ -250,10 +254,11 @@ export const CHAPTER_3 = {
         },
         {
           id: 'flak', opens: ['gaswell', 'flakworks', 'flak'], when: { after: 2 }, locked: 'Kommt nach Welle 2.',
-          title: 'Kette F und Flak', icon: 'flak',
-          text: 'Die Gasbohrung steht nur am Eis. Das Flakwerk macht aus Gas und Eisen Schrapnell. Die Flak trifft nur Flieger.',
+          // Sperrfeuer (12.12.): the card names the rule before the twelve flyers of W12.
+          title: 'Kette F und Trudeln', icon: 'flak',
+          text: 'Die Gasbohrung steht nur am Eis. Das Flakwerk macht aus Gas und Eisen Schrapnell. Die Flak trifft nur Flieger. Hier weichen Flieger aus: Jeder zweite Bolzen fliegt vorbei. Nach einem Flak-Treffer trudeln sie 3 s. Dann trifft jeder Bolzen.',
           tipHead: 'So geht’s:',
-          tip: 'Flieger fliegen gerade über das Vorfeld unter dem Gletscher (gestrichelte Linie). Stelle die Flak dorthin. Auch die Flak braucht Eisen aus der Tasche am Ostrand.',
+          tip: 'Flieger fliegen gerade über das Vorfeld unter dem Gletscher (gestrichelte Linie). Stelle zwei Flak vor Welle 12 dorthin. Auch die Flak braucht Eisen aus der Tasche am Ostrand.',
         },
         {
           id: 'saboteur', opens: [], when: { after: 6 }, locked: 'Kommt nach Welle 6.',
@@ -286,6 +291,10 @@ export const CHAPTER_3 = {
     // to the west gate – the long loop around the HQ never sees them. The flak moves with the camp: on column 25
     // (bots: flak at the Vorposten lane 18 ♥, at the entry 10 ♥, no flak 10 ♥).
     airway: [[41, 1], [36, 1], [36, 4], [25, 4], [25, 18], [-1, 22]],
+    // Sperrfeuer (Spaß-Tor bleibt, CEO 12.12.; second map after Eisgang): flyers dodge bolts until a flak hit. Measured
+    // (tests/dodge-try.mjs): without the flak the line falls W22 (before 10 ♥), the entry plan CORNER_N 20 → 3 ♥ – the
+    // Luftweg lesson holds again; the main bot needs its first flak before W12 (EAST_N 20 → 14 ♥).
+    dodge: true,
     hq: { col: 10, row: 11 },
     outpost: { col: 29, row: 10 },
     camera: { col: 18, row: 12 },
@@ -310,6 +319,15 @@ export const CHAPTER_3 = {
     campaign: {
       // Low: the economy is split in two camps, and the HQ fields run dry (bots: tests/bots-nord.js).
       hp: 0.76, // CEO 05.12.: ranks + Verbund everywhere, 0.7 × 1.086 (bots: from 0.78 the camp bot bleeds)
+      // Meisterstufe (Spaß-Tor bleibt, CEO 12.12.; second map after Polarnacht): the gold sink without new land. Balance
+      // 09.12.: from W12 the late waves cost nothing, ~2.500 gold lay idle. Measured 12.12. with Sperrfeuer: lateHp 1.3 –
+      // tier 3 (hard or wide line) 14 ♥, „no tier 3“ L25 (see below), entry flak L25, no flak L20, Eisern 4 ♥;
+      // 1.6 the main bot loses W25. (Before Sperrfeuer the entry plan won at 1.2 – the Luftweg lesson did not carry.)
+      // QA SOFORT 12.12.: at 1.3 the bot WITH the research but without buying tier 3 won (14 ♥, 2.528 gold idle) – the
+      // old „no tier 3“ row only lost through the earlier Doppelschicht (now out of the list). tests/nord-master-try.mjs:
+      // 1.7 – hard line 14 ♥ (up to 1.9), Eisern 4 ♥, with the Gletscher delivery 12 ♥; no tier 3 and wide line L25.
+      // 1.6: no tier 3 still won (5 ♥).
+      lateHp: 1.7,
       // v0.237: the late waves bring airships over the camp lane (crossbows scratch them – the flak pays)
       late: [null, [['airship', 5, 2.5, 8]], null, [['airship', 7, 2.2, 8]], null, [['airship', 9, 2, 8]], null, [['airship', 10, 1.8, 8]], null, null],
       startTech: ['chainB', 'chainF'],
@@ -322,7 +340,9 @@ export const CHAPTER_3 = {
         { wave: 14, add: [['airship', 4, 3, 10], ['beetle', 5, 2, 12]] },
         { wave: 15, add: [['colossus', 1, 1, 20], ['saboteur', 4, 2, 10], ['airship', 3, 3, 16]] },
       ],
-      tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve', ...SWITCHES],
+      // QA SOFORT 12.12.: no Doppelschicht here – it empties the camp forest earlier, and with lateHp 1.7 every bot with
+      // it lost W25, with or without tier 3 (tests/nord-master-try.mjs). A trap, not a choice: the finale asks for tier 3.
+      tech: ['depot2', 'service', 'ammoEff', 'reserve', 'masterwork', ...SWITCHES],
       // Third star: few depots – move the camp instead of a long chain between both.
       challenge: { kind: 'maxBuilt', type: 'depot', n: 6, plural: 'Depots' },
       learn: [
@@ -335,10 +355,11 @@ export const CHAPTER_3 = {
         },
         {
           id: 'flak', opens: ['gaswell', 'flakworks', 'flak'], when: { after: 2 }, locked: 'Kommt nach Welle 2.',
-          title: 'Kette F und Flak', icon: 'flak',
-          text: 'Die Gasbohrung steht nur am Eis. Das Flakwerk macht aus Gas und Eisen Schrapnell. Die Flak trifft nur Flieger.',
+          // Sperrfeuer (12.12.): the card names the rule before the first flyers (W4).
+          title: 'Kette F und Trudeln', icon: 'flak',
+          text: 'Die Gasbohrung steht nur am Eis. Das Flakwerk macht aus Gas und Eisen Schrapnell. Die Flak trifft nur Flieger. Hier weichen Flieger aus: Jeder zweite Bolzen fliegt vorbei. Nach einem Flak-Treffer trudeln sie 3 s. Dann trifft jeder Bolzen.',
           tipHead: 'So geht’s:',
-          tip: 'Flieger fliegen nicht um das HQ (gestrichelte Linie). Stelle die Flak an die Gasse beim Vorposten: Dort liegt das Eisen, und Gas versiegt nicht.',
+          tip: 'Flieger fliegen nicht um das HQ (gestrichelte Linie). Stelle die Flak vor Welle 12 an die Gasse beim Vorposten, neben deine Armbrüste: Dort liegt das Eisen, und Gas versiegt nicht.',
         },
         {
           id: 'saboteur', opens: [], when: { after: 8 }, locked: 'Kommt nach Welle 8.',
@@ -346,6 +367,14 @@ export const CHAPTER_3 = {
           text: 'Saboteure bleiben an der ersten Depot-Verbindung nahe am Pfad stehen und kappen sie für 50 s. Liegt eine Verbindung nahe am Pfad, zeigt ein violetter Ring vorher, welche. Stelle Türme an der Kreuzung auf Ziel „Netz“.',
           tipHead: 'So geht’s:',
           tip: 'Eine Kette zwischen den Lagern braucht Türme an den Kreuzungen. Volle Magazine überbrücken den Schnitt.',
+        },
+        {
+          // Meisterstufe (12.12.): the late waves need tier 3 – the card comes before the ramp (W14).
+          id: 'master', opens: [], when: { after: 10 }, locked: 'Kommt nach Welle 10.',
+          title: 'Meisterstufe', icon: 'lab',
+          text: 'Neu im Nordlager: Erforsche im Labor die Meisterstufe. Dann darf jeder Turm eine Ausbaulinie auf Stufe 3 bringen. Das kostet viel Gold, aber dein Gold liegt sonst still.',
+          tipHead: 'So geht’s:',
+          tip: 'Ab Welle 15 haben die Gegner mehr Lebenspunkte. Ohne Stufe 3 fällt die Linie in Welle 25, auch mit viel Gold. Bring zuerst die Türme an der Gasse auf Stufe 3. Wähle die Linie, die hart trifft (Scharfschütze, Großkaliber).',
         },
       ],
     },
@@ -393,14 +422,15 @@ export const CHAPTER_3 = {
       forest: [[13, 7, 2, 2], [2, 4, 3, 2], [8, 18, 3, 2], [30, 6, 2, 2], [27, 18, 2, 2], [33, 20, 3, 2]],
       coal: [[10, 5, 2, 2], [36, 12, 2, 2]],
       ore: [[23, 6, 2, 2]], // one depot from the ice depot (21,6)
-      // Chains C and D only outside the campaign.
-      oil: [[8, 11, 2, 2]],
+      // Chain D only outside the campaign. Probe „Feuer am Osttor“ (13.12.): chain C is open in the campaign, a small
+      // oil field lies at the east gate (24–25, 13–14), next to the bend where the late colossus falls.
+      oil: [[8, 11, 2, 2], [24, 13, 2, 2]],
       copper: [[29, 12, 2, 2]],
     },
     where: {
       forest: 'neben dem HQ und neben dem Vorposten',
       chainB: 'Erz liegt nur am Ostufer, gegenüber vom HQ. Kohle liegt am HQ und klein rechts im Osten. Nach dem Eisgang braucht das HQ die Brücke.',
-      chainC: 'Die Ölquelle liegt links im Westen, zwischen den Pfaden.',
+      chainC: 'Öl liegt am Osttor, neben dem Pfad, und links im Westen zwischen den Pfaden.',
       chainD: 'Kupfer liegt rechts im Osten, zwischen den Pfaden. Die Wickelei braucht auch Kohle.',
       chainF: 'Gas gibt es am Fjord, an beiden Ufern. Das Flakwerk braucht auch Eisen.',
     },
@@ -413,8 +443,15 @@ export const CHAPTER_3 = {
       // Probe „Meisterstufe im Finale“ (09.12., Balance „das Gold hat einen Zweck“): tier 3 opens here, late HP 1.5 → 1.8.
       // Main bot (tests/polarnacht.test.js): tier 3 on the heavy line 9 ♥; no tier 3 loses W25 with ~1.150 gold idle;
       // tier 3 on the wide line (Bolzenhagel, Sperrfeuer) loses W25 too – two armoured colossi need hard hits.
+      // No map rule Sperrfeuer here (measured 12.12., tests/dodge-try.mjs): the flak is already decisive (flak by the
+      // camps L13), and the dodging only bites the few flyers of W3/W7 before a flak can stand – main bot 9 → 6 ♥,
+      // flak earlier in the plan L22. It would punish without a choice.
       lateHp: 1.8,
-      startTech: ['chainB', 'chainF'],
+      // Probe „Feuer am Osttor“ (13.12., Mauritz 07.12.: „nie Flammenwerfer“, Kapitel III „wirklich volle lange Ketten“):
+      // without tier 3 the second colossus of W25 falls at the east gate and its 12 swarms run through (all lost lives
+      // of W25). One fire chain there (depot, pump, refinery, flamer ≈ 220 gold, built from W21) catches the brood:
+      // no tier 3 L25 → 7 ♥, wide line L25 → 7 ♥, hard line 9 ♥ (tests/polarnacht.test.js, bots-polar.js fireAt).
+      startTech: ['chainB', 'chainF', 'chainC'],
       // Ground groups split over both fronts (waves.js routeOf); the air takes the Luftweg over the fjord. Beetles need
       // mortars (iron), flyers and airships the flak (iron and gas). Luftweg 05.12.: the air takes the short way, so
       // fewer flyers and airships (W3 6 → 2, W7 10 → 3, W11 16 → 8, W12 6 → 3, W13 16 → 8, W14 5 → 3, W15 6 → 3), and
@@ -460,9 +497,17 @@ export const CHAPTER_3 = {
         {
           id: 'master', opens: [], when: { after: 10 }, locked: 'Kommt nach Welle 10.',
           title: 'Meisterstufe', icon: 'lab',
-          text: 'Nur hier im Finale: Erforsche im Labor die Meisterstufe. Dann darf jeder Turm eine Ausbaulinie auf Stufe 3 bringen. Das kostet viel Gold, aber dein Gold liegt sonst still.',
+          text: 'Wie im Nordlager: Erforsche im Labor die Meisterstufe. Dann darf jeder Turm eine Ausbaulinie auf Stufe 3 bringen. Das kostet viel Gold, aber dein Gold liegt sonst still.',
           tipHead: 'So geht’s:',
           tip: 'In Welle 25 kommen zwei gepanzerte Dampfkolosse. Wähle die Linie, die hart trifft (Scharfschütze, Großkaliber), nicht die Linie, die viele trifft.',
+        },
+        {
+          // Probe „Feuer am Osttor“ (13.12.): the first colossus comes in W20 – the card names the second answer.
+          id: 'brood', opens: [], when: { after: 19 }, locked: 'Kommt nach Welle 19.',
+          title: 'Feuer fängt die Brut', icon: 'flamer',
+          text: 'Fällt ein Dampfkoloss, laufen seine 12 Schwärme weiter. Fällt er nah am Tor, kommen sie durch. Am Osttor liegt Öl. Ein Flammenwerfer trifft mit einem Stoß alle Schwärme in seinem Kegel.',
+          tipHead: 'So geht’s:',
+          tip: 'Zwei Wege für Welle 25: Meisterstufe auf der harten Linie (der Koloss fällt früher) oder Kette C am Osttor (Pumpe, Raffinerie, Flammenwerfer an der Kurve).',
         },
       ],
     },
@@ -514,7 +559,7 @@ export const CHAPTER_3_EN = {
         text: 'The river is frozen: your network reaches over the ice. After wave 7 the ice breaks. Then only the two bridges lead to the far bank.',
         tipHead: 'How to:', tip: 'Fetch the ore over the ice first. Before the ice breaks, build a way over a bridge.',
       }, {
-        locked: 'Comes after wave 3.', title: 'Chain F and barrage',
+        locked: 'Comes after wave 3.', title: 'Chain F and tumbling',
         text: 'The flak works turns gas and iron into shrapnel. The flak hits only flyers. Here flyers dodge: every second bolt flies past. After a flak hit they tumble for 3 s. Then every bolt hits.',
         tipHead: 'How to:', tip: 'Flyers follow the river (dashed line). Set the flak on the bank in the knee. The flak needs iron too: without a way over a bridge it stands still after the ice breaks.',
       }],
@@ -539,9 +584,9 @@ export const CHAPTER_3_EN = {
         text: 'On the glacier carriers move 40% slower; links carry 40% less. The ore lies high on the east side.',
         tipHead: 'How to:', tip: 'Two ways: over the ice (safe, slow) or along the edge beside the road (fast, but saboteurs).',
       }, {
-        locked: 'Comes after wave 2.', title: 'Chain F and flak',
-        text: 'The gas well stands only by the ice. The flak works turns gas and iron into shrapnel. The flak hits only flyers.',
-        tipHead: 'How to:', tip: 'Flyers fly straight over the forefield below the glacier (dashed line). Put the flak there. The flak needs iron from the pocket on the east side too.',
+        locked: 'Comes after wave 2.', title: 'Chain F and tumbling',
+        text: 'The gas well stands only by the ice. The flak works turns gas and iron into shrapnel. The flak hits only flyers. Here flyers dodge: every second bolt flies past. After a flak hit they tumble for 3 s. Then every bolt hits.',
+        tipHead: 'How to:', tip: 'Flyers fly straight over the forefield below the glacier (dashed line). Put two flak there before wave 12. The flak needs iron from the pocket on the east side too.',
       }, {
         locked: 'Comes after wave 6.', title: 'Saboteurs on the east side',
         text: 'Saboteurs stop at the first depot link near the path and cut it for 50 s. If a link lies near the path, a violet ring shows which one first. Set towers at the crossing to target “Net”.',
@@ -568,13 +613,17 @@ export const CHAPTER_3_EN = {
         text: 'The fields at the HQ are small and soon empty. The big fields lie at the outpost. The enemies pass it first.',
         tipHead: 'How to:', tip: 'Move your defence to the outpost. A depot chain to the HQ is long, and from wave 9 saboteurs cut it.',
       }, {
-        locked: 'Comes after wave 2.', title: 'Chain F and flak',
-        text: 'The gas well stands only by the ice. The flak works turns gas and iron into shrapnel. The flak hits only flyers.',
-        tipHead: 'How to:', tip: 'Flyers do not fly around the HQ (dashed line). Set the flak at the lane by the outpost: the iron lies there, and gas never runs dry.',
+        locked: 'Comes after wave 2.', title: 'Chain F and tumbling',
+        text: 'The gas well stands only by the ice. The flak works turns gas and iron into shrapnel. The flak hits only flyers. Here flyers dodge: every second bolt flies past. After a flak hit they tumble for 3 s. Then every bolt hits.',
+        tipHead: 'How to:', tip: 'Flyers do not fly around the HQ (dashed line). Before wave 12, set the flak at the lane by the outpost, next to your crossbows: the iron lies there, and gas never runs dry.',
       }, {
         locked: 'Comes after wave 8.', title: 'Saboteurs',
         text: 'Saboteurs stop at the first depot link near the path and cut it for 50 s. If a link lies near the path, a violet ring shows which one first. Set towers at the crossing to target “Net”.',
         tipHead: 'How to:', tip: 'A chain between the camps needs towers at the crossings. Full magazines bridge the cut.',
+      }, {
+        locked: 'Comes after wave 10.', title: 'Master level',
+        text: 'New in North Camp: research the master level in the lab. Then every tower can bring one upgrade line to level 3. It costs a lot of gold, but else your gold lies idle.',
+        tipHead: 'How to:', tip: 'From wave 15 the enemies have more hit points. Without level 3 the line falls in wave 25, even with much gold. Bring the towers at the lane to level 3 first. Choose the line that hits hard (Sharpshooter, Heavy calibre).',
       }],
     },
   },
@@ -587,7 +636,7 @@ export const CHAPTER_3_EN = {
     where: {
       forest: 'next to the HQ and next to the outpost',
       chainB: 'Ore lies only on the east shore, opposite the HQ. Coal lies at the HQ and a little in the far east. After the ice breaks the HQ needs the bridge.',
-      chainC: 'The oil well lies on the left in the west, between the paths.',
+      chainC: 'Oil lies at the east gate, next to the path, and on the left in the west between the paths.',
       chainD: 'Copper lies on the right in the east, between the paths. The coil works also needs coal.',
       chainF: 'Gas comes from the fjord, on both banks. The flak works also needs iron.',
     },
@@ -607,8 +656,12 @@ export const CHAPTER_3_EN = {
         tipHead: 'How to:', tip: 'Lead two depot ways from the HQ over the west path to the shore. When one way is cut, the other carries.',
       }, {
         locked: 'Comes after wave 10.', title: 'Master level',
-        text: 'Only here in the finale: research the master level in the lab. Then every tower can bring one upgrade line to level 3. It costs a lot of gold, but else your gold lies idle.',
+        text: 'As in North Camp: research the master level in the lab. Then every tower can bring one upgrade line to level 3. It costs a lot of gold, but else your gold lies idle.',
         tipHead: 'How to:', tip: 'In wave 25 two armoured steam colossi come. Choose the line that hits hard (Sharpshooter, Heavy calibre), not the line that hits many.',
+      }, {
+        locked: 'Comes after wave 19.', title: 'Fire catches the brood',
+        text: 'When a steam colossus falls, its 12 swarms run on. If it falls near the gate, they get through. Oil lies at the east gate. A flamer hits every swarm in its cone with one blast.',
+        tipHead: 'How to:', tip: 'Two ways for wave 25: master level on the hard line (the colossus falls sooner) or chain C at the east gate (pump, refinery, flamer at the bend).',
       }],
     },
   },

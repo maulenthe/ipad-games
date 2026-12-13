@@ -5,7 +5,7 @@ import { getNetwork, def, centerOf } from './network.js';
 import { capOf, ammoUse } from './tech.js';
 import { towerStats, towerRange, armsMul, statsFor } from './towers.js';
 import { rateFactor, ammoFactor } from './service.js';
-import { recordKill, recordEarn, recordLeak, recordArmor } from './stats.js';
+import { recordKill, recordEarn, recordLeak, recordArmor, recordDealt, recordFire } from './stats.js';
 import { bossFp } from './milestones.js';
 import { talentMul } from './talents.js';
 import { modMul } from './modifiers.js';
@@ -13,7 +13,7 @@ import { recordGateLeak } from './challenge.js';
 import { vetMul, checkRankUp } from './veterans.js';
 import { bondMul } from './bonds.js';
 import { convoyEscaped, convoyCaught } from './convoy.js';
-import { applyCorrosion, stepCorrosion, etchPierce, recordEtch } from './corrosion.js';
+import { applyCorrosion, stepCorrosion, etchPierce, recordEtch, etchMul } from './corrosion.js';
 
 const tmp = { x: 0, y: 0 };
 const NET_FIRST = 1e6; // score bonus of a net enemy in target mode 'net' (more than any route length)
@@ -82,6 +82,7 @@ function stepHealers(state, dt) {
 
 export function stepEnemies(state, dt) {
   stepHealers(state, dt);
+  recordFire(state); // QA-Spaß 13.12.: most enemies burning at once per tower
   const map = getMap(state.mapId);
   const list = state.enemies;
   const speedMul = modMul(state, 'enemySpeed');
@@ -182,13 +183,18 @@ export function bossHit(state, type, ups, path) {
   const now = statsFor(type, ups[0], ups[1]);
   // burn and acid hurt over time – their hit damage says nothing about the boss
   if (!boss || !(now.damage > 0) || (now.air && !now.ground) || now.burnDps > 0 || now.acidDps > 0) return null;
+  // QA-Spaß 12.12. (Polarnacht, „die Zeile steht ab W14, der Boss kommt später“): the next wave that brings it, null when past
+  const wave = CONFIG.maps[state.mapId].campaign.waves.find((w) => w?.wave > (state.wave ?? 0) && w.add?.some(([e]) => e === boss))?.wave ?? null;
   const next = statsFor(type, ups[0] + (path === 0 ? 1 : 0), ups[1] + (path === 1 ? 1 : 0));
   const per = (st) => { const d = hitDamage(boss, st.damage, st.pierce); return d >= 10 ? Math.round(d) : Math.round(d * 10) / 10; }; // like the card
   // QA 10.12. (Polarnacht W11): a faster tower hits the boss more often; more range or a slow keeps it longer in the
   // fire – so the line compares damage per minute and the time in the fire, not only the hit.
   const perMin = (st) => Math.round(hitDamage(boss, st.damage, st.pierce) * 60 / st.interval);
   const hold = (st) => { const f = st.slow ? Math.min(1, st.slowTime / st.interval) : 0; return (st.range - st.minRange) / (1 - f * (1 - st.slow)); };
-  return { type: boss, armor: CONFIG.enemies[boss].armor, hitFrom: per(now), hitTo: per(next), from: perMin(now), to: perMin(next), hold: hold(next) / hold(now), mine: next.mine > now.mine };
+  // QA 12.12. (Nordlager W22): a slower tower with more range does less per minute but more per pass – the pass
+  // counts the boss on a straight path through the ring (2 × hold tiles at its speed), so the green number rises
+  const pass = (st) => Math.round(hitDamage(boss, st.damage, st.pierce) / st.interval * 2 * hold(st) / CONFIG.enemies[boss].speed);
+  return { type: boss, armor: CONFIG.enemies[boss].armor, hitFrom: per(now), hitTo: per(next), from: perMin(now), to: perMin(next), hold: hold(next) / hold(now), passFrom: pass(now), passTo: pass(next), mine: next.mine > now.mine, wave };
 }
 
 /**
@@ -218,7 +224,7 @@ export function damageEnemy(state, e, amount, src = null, pierce = 0, shieldMul 
     const vsShield = amount * vm * shieldMul;
     const absorbed = Math.min(e.shield, vsShield);
     e.shield -= absorbed;
-    if (src) src.dealt = (src.dealt ?? 0) + absorbed;
+    if (src) { src.dealt = (src.dealt ?? 0) + absorbed; recordDealt(state, src, absorbed); }
     amount = (vsShield - absorbed) / (shieldMul * vm);
     if (amount <= 1e-9) return;
   }
@@ -227,11 +233,11 @@ export function damageEnemy(state, e, amount, src = null, pierce = 0, shieldMul 
     fx.grade = hitGrade(e.type, amount, pierce + etch);
     if (etch > 0 && fx.grade > GRADE.BOUNCE && hitGrade(e.type, amount, pierce) === GRADE.BOUNCE) fx.acid = true;
   }
-  const dmg =Math.min(e.hp, hitDamage(e.type, amount, pierce + etch) * vm);
+  const dmg = Math.min(e.hp, hitDamage(e.type, amount, pierce + etch) * vm * etchMul(state, e));
   if (etch > 0) recordEtch(state, e, dmg - Math.min(e.hp, hitDamage(e.type, amount, pierce) * vm), src);
   if (src && CONFIG.enemies[e.type].armor) recordArmor(state, src.type, Math.min(e.hp, amount * vm), dmg); // QA 08.12.: „Bolzen prallen ab“
   e.hp -= dmg;
-  if (src) src.dealt = (src.dealt ?? 0) + dmg;
+  if (src) { src.dealt = (src.dealt ?? 0) + dmg; recordDealt(state, src, dmg); }
   if (e.hp <= 0) {
     const d = CONFIG.enemies[e.type];
     state.gold += d.gold;

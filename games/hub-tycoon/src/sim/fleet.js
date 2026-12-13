@@ -2,6 +2,7 @@
 import { CONFIG } from '../config.js';
 import { hasDevelopment } from './development.js';
 import { distanceKm } from './geo.js';
+import { waitingFor } from './state.js';
 import { featureUnlocked } from './progress.js';
 
 import { turnaroundFactor } from './airport.js';
@@ -114,12 +115,6 @@ function spacedStart(state, route, plane, minWait) {
     if (!best || wait < best.wait) best = { from, wait };
   }
   return best;
-}
-
-function waitingFor(state, at, next) {
-  let count = 0;
-  for (const group of state.airports[at].waiting) if (group.next === next) count += group.n;
-  return count;
 }
 
 export function placePlane(state, plane, route, refit = false) {

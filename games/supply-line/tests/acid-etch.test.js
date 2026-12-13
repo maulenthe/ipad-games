@@ -26,7 +26,8 @@ test('an etched beetle loses armour on both acid maps', () => {
   const bolt = CONFIG.buildings.crossbow.tower.damage;
   const armor = CONFIG.enemies.beetle.armor;
   assert.equal(crossbowHit('salzkueste', null), bolt - armor, 'unetched: full armour');
-  assert.equal(crossbowHit('salzkueste', etched), bolt - armor + CONFIG.combat.etchArmor, 'etched: armour minus etchArmor');
+  // Probe „Säure zersetzt“ (12.12.): on Salzküste the etched hit is +acidVuln on top (tests/acid-vuln.test.js).
+  assert.equal(crossbowHit('salzkueste', etched), (bolt - armor + CONFIG.combat.etchArmor) * (1 + CONFIG.combat.acidVuln), 'etched: armour minus etchArmor');
   assert.equal(crossbowHit('salzkueste', { ...etched, remaining: 0 }), bolt - armor, 'worn off: armour is back');
   assert.equal(crossbowHit('hafenfestung', etched), bolt - armor + CONFIG.combat.etchArmor, 'Hafenfestung too (08.12.)');
   assert.equal(etchPierce({ corrosion: etched }), CONFIG.combat.etchArmor);
@@ -58,7 +59,7 @@ test('Salzküste rewards the acid sprayer in front of crossbows: all lives, ever
 
 test('QA 06.12.: armoured enemies lie above the runners, the etched ring above all enemies', async () => {
   const { readFileSync } = await import('node:fs');
-  const src = readFileSync(new URL('../src/render.js', import.meta.url), 'utf8');
+  const src = readFileSync(new URL('../src/enemypass.js', import.meta.url), 'utf8'); // Code-Atlas Scheibe 30
   const body = src.slice(src.indexOf('function drawEnemies('), src.indexOf('function drawEnemyPass('));
   const plain = body.indexOf('drawEnemyPass(state, T, time, false)');
   const armoured = body.indexOf('drawEnemyPass(state, T, time, true)');
@@ -68,7 +69,7 @@ test('QA 06.12.: armoured enemies lie above the runners, the etched ring above a
 
 test('QA 06.12.: the stats count etched armour, the extra damage of other towers and the falls', async () => {
   const { summarize } = await import('../src/sim/stats.js');
-  const s = createState(1, 'salzkueste', 'normal', 'campaign');
+  const s = createState(1, 'hafenfestung', 'normal', 'campaign'); // without „Säure zersetzt“ (Salzküste: acid-vuln.test.js)
   spawnEnemy(s, 'beetle', 1, 3);
   spawnEnemy(s, 'runner', 1, 3);
   const [beetle, runner] = s.enemies;

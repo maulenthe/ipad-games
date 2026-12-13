@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createState } from '../src/sim/state.js';
 import { bossHit } from '../src/sim/combat.js';
-import { bossLine } from '../src/infomodel.js';
+import { upgradeDelta } from '../src/sim/towers.js';
+import { bossLine, bossCompare } from '../src/infomodel.js';
 import { tr } from '../src/i18n.js';
 
 const polar = () => createState(1, 'polarnacht', 'normal', 'campaign');
@@ -19,7 +20,11 @@ test('bossHit: the hard line hits the colossus harder, the wide line does not', 
   assert.ok(sharp.to < sharp.from, 'slower: less damage per minute …');
   assert.ok(sharp.hold > 1.8, '… but range 7,5 keeps the boss nearly twice as long in the fire');
   assert.equal(bossLine(sharp).up, true);
-  assert.match(bossLine(sharp).text, /→ [\d.]+ Schaden\/min \(je Treffer 14 → 30\) · 1,9× so lange im Feuer$/);
+  // QA 12.12. (Nordlager W22): less per minute, but the green number is the damage per pass – and it rises
+  assert.ok(sharp.passTo > sharp.passFrom * 1.5, `${sharp.passFrom} → ${sharp.passTo} per pass`);
+  assert.match(bossLine(sharp).text, /^Gegen Dampfkoloss \(Panzerung 4\): ≈ [\d.]+ → [\d.]+ Schaden je Durchgang \(je Treffer 14 → 30\) · 1,9× so lange im Feuer$/);
+  assert.equal(tr('en', 'Gegen {name} (Panzerung {a}): ≈ {pf} → {pt} Schaden je Durchgang', { name: 'steam colossus', a: 4, pf: '631', pt: '1,049' }),
+    'Against the steam colossus (armor 4): ≈ 631 → 1,049 damage per pass');
   const hail = bossHit(s, 'crossbow', [1, 2], 1); // Bolzenhagel: more targets, the same bolt
   assert.equal(hail.hitTo, hail.hitFrom);
   const big = bossHit(s, 'mortar', [2, 1], 0); // Großkaliber
@@ -39,7 +44,7 @@ test('QA 10.12.: rate and smoke count against the boss – damage per minute and
   assert.ok(Math.abs(smoke.hold - 1 / 0.6) < 0.01, `hold ${smoke.hold}`);
   const line = bossLine(smoke);
   assert.equal(line.up, true);
-  assert.match(line.text, /^Gegen Dampfkoloss \(Panzerung 4\): [\d.]+ Schaden\/min · 1,7× so lange im Feuer$/);
+  assert.match(line.text, /^Gegen Dampfkoloss \(Panzerung 4\): ≈ [\d.]+ → [\d.]+ Schaden je Durchgang · 1,7× so lange im Feuer$/);
   const mines = bossLine(bossHit(s, 'mortar', [1, 1], 1)); // Haftminen: the shell stays, mines lie on the path
   assert.equal(mines.up, false);
   assert.match(mines.text, /Schaden\/min · dazu Minen auf dem Pfad$/);
@@ -83,4 +88,67 @@ test('the card: every card where the match offers tier 3 (and every tier-3 card)
   assert.match(model, /top === U\.maxTier \|\| next\.tier === U\.maxTier \? bossLine\(bossHit\(/);
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/infopanel.js', import.meta.url), 'utf8');
   assert.match(ui, /p\.boss \? el\('div', \{ class: `bosshit/);
+});
+
+test('QA 12.12. (Nordlager W22): a green boss line never shows a falling number', () => {
+  const s = createState(1, 'nordlager', 'normal', 'campaign');
+  const num = (x) => +x.replace(/\./g, '').replace(',', '.');
+  let green = 0;
+  for (const type of ['crossbow', 'mortar', 'flamer', 'acidSprayer', 'flak', 'tesla']) {
+    for (const ups of [[0, 0], [1, 0], [0, 1], [1, 1], [2, 1], [1, 2], [2, 0], [0, 2]]) {
+      for (const p of [0, 1]) {
+        const l = bossLine(bossHit(s, type, ups, p));
+        if (!l?.up) continue;
+        green++;
+        for (const [, a, b] of l.text.matchAll(/([\d.,]+) → ([\d.,]+)/g)) assert.ok(num(b) > num(a), l.text);
+      }
+    }
+  }
+  assert.ok(green > 5, `${green} green lines`);
+});
+
+test('QA-Spaß 10.12. (Polarnacht, „ich kaufe beide“): one line compares both paths against the boss, per pass', () => {
+  const s = polar();
+  const card = (name, ups, p) => ({ name, next: {}, boss: bossLine(bossHit(s, 'crossbow', ups, p)) });
+  const cmp = bossCompare([card('Präzision', [1, 0], 0), card('Kadenz', [1, 0], 1)]);
+  assert.equal(cmp.name, 'Dampfkoloss');
+  assert.deepEqual(cmp.items.map((x) => x.name), ['Präzision', 'Kadenz']);
+  for (const it of cmp.items) assert.match(it.pct, /^[+−][\d.]+ %$/);
+  // Durchschlag (5,5 → 14 per hit) beats a faster bolt that bounces off the armour
+  assert.equal(cmp.items[0].best, true);
+  assert.equal(cmp.items[1].best, false);
+  const gain = (p) => { const h = bossHit(s, 'crossbow', [1, 0], p); return Math.round((h.passTo / h.passFrom - 1) * 100); };
+  assert.equal(cmp.items[0].pct, `+${gain(0)} %`);
+  // only with two open paths, both with a boss line, and no mines (the mines are no number per pass)
+  assert.equal(bossCompare([card('Präzision', [1, 0], 0), { name: 'Kadenz', next: null, boss: null }]), null);
+  const mortar = (p) => ({ name: String(p), next: {}, boss: bossLine(bossHit(s, 'mortar', [1, 1], p)) });
+  assert.equal(bossCompare([mortar(0), mortar(1)]), null, 'Haftminen');
+  assert.equal(bossCompare(null), null);
+  assert.equal(tr('en', '{name} (W{n})', { name: 'Steam colossus', n: 25 }), 'Steam colossus (W25)');
+  assert.equal(tr('en', 'Wirkung jetzt'), 'Effect now');
+  const ui = readFileSync(new URL('../src/infopanel.js', import.meta.url), 'utf8');
+  assert.match(ui, /class: 'bosscmp'/);
+});
+
+test('QA-Spaß 12.12. (Polarnacht, „zwei Prozentzahlen für dieselbe Wahl“): the table names Wirkung now and the boss wave', () => {
+  const s = polar();
+  s.wave = 14;
+  const card = (type, ups, p) => ({ name: String(p), next: {}, delta: upgradeDelta(type, ups, p), boss: bossLine(bossHit(s, type, ups, p)) });
+  const cmp = bossCompare([card('crossbow', [1, 0], 0), card('crossbow', [1, 0], 1)]);
+  // the boss row says when it comes (Polarnacht: Dampfkoloss in wave 25)
+  assert.equal(bossHit(s, 'crossbow', [1, 0], 0).wave, 25);
+  assert.equal(cmp.label, 'Dampfkoloss (W25)');
+  // the now row is the card's number (deltaList: Math.round((after / before − 1) × 100))
+  for (const [i, it] of cmp.items.entries()) {
+    const [a, b] = upgradeDelta('crossbow', [1, 0], i).power;
+    assert.equal(it.now, `+${Math.round((b / a - 1) * 100)} %`);
+  }
+  // Mörser: Granate leads now, Splitter leads against the boss – the two rows lead on different paths
+  const m = bossCompare([card('mortar', [0, 0], 0), card('mortar', [0, 0], 1)]);
+  assert.deepEqual(m.items.map((x) => [x.nowBest, x.best]), [[true, false], [false, true]]);
+  // after the boss wave the row has no wave
+  s.wave = 25;
+  assert.equal(bossCompare([card('crossbow', [1, 0], 0), card('crossbow', [1, 0], 1)]).label, 'Dampfkoloss');
+  const ui = readFileSync(new URL('../src/infopanel.js', import.meta.url), 'utf8');
+  assert.match(ui, /t\('Wirkung jetzt'\)/);
 });

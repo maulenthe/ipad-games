@@ -53,17 +53,41 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
    ~~**NK-102 Tore und Wall (v0.81.0)**~~ – erledigt: Tor an jeder Straße durch die Mauer (Holz, Stein, Wehrtor; Schaden sichtbar), Erdwall, Schatten, Wehrgang (`render-walls.js`, Test `walls.test.js`).
    ~~**NK-104 Burg größer im Bild (v0.82.1, Art 05.12.)**~~ – erledigt: `THEME.keep.size` und `yard` größer. Noch größer braucht mehr `castleMargin` (Balance prüfen).
    ~~**NK-103 Vorhut plündert (v0.82.0, QA 10.12. 6/10)**~~ – erledigt: `sim/plunder.js` (`plunderTargets`, `takeLoot`, `plunderSummary`), Plünderer verlassen die Straße (`walkToLoot` in `combat.js`), Beute fehlt am Morgen (`day.js`), Ring und „💰 −7“ am Tag (`render-signs.js`), Goldsack und „−5“ in der Nacht.
-27. **NK-086 Bäume weichen dem Bau prüfen** (Entscheidung F/Kommentar): Felder neben Bäumen – lohnt ein Waldrand-Bonus für den Hof, oder bleibt der Baum einfach stehen? Erst messen, dann vorschlagen (Ideen).
+27. ~~**NK-086 Bäume weichen dem Bau prüfen**~~ – erledigt (gemessen 12.12.): Bäume stehen nur im Wald, und Wald ist kein Bauland (`groundAt` → `forest`). Kein Baum muss weichen. Der Hof will „offene Wiese“ (Abstand zum Wald); ein Waldrand-Bonus für den Hof widerspräche dem. Idee unter „Ideen“.
+28. ~~**NK-105 Häuser verschieden (v0.88.0)**~~ – erledigt: drei Haus-Gesichter je Bauplatz (`houseSpriteName` in `sprites.js`), zwei Bilder bestellt.
+29. ~~**NK-106 Spur zeigen (v0.89.0, QA 12.12. 6/10)**~~ – erledigt: `detourWalls` im Nachtlog, `detourAt` in der Morgenbilanz (`sim/night-report.js`), Knopf → `onShowTrail` in `main.js` (`roadFocus.trail`), Spur pulsiert (`flash` in `render-trails.js`).
+31. ~~**NK-108 Kronrat als Baum (v0.91.0, Art 12.12.)**~~ – erledigt: `ui-council.js` (Siegel je Zweig, eine Karte unten), `councilStatus`/`councilFocus` in `sim/council.js` (Test `council-tree.test.js`), Zweigfarben in `THEME.council`.
+32. ~~**NK-109 Das Dorf arbeitet (v0.92.0)**~~ – erledigt: `villagers`/`villagerPose`/`drawVillagers` in `village-life.js` (je Haus zwei, zur nächsten Arbeit und zurück, Test), Erzkarren an der Mine, Kronrat-Texte (QA 12.12.).
+30. ~~**NK-107 Gegner antippen (v0.90.0, Idee)**~~ – erledigt: `sim/enemy-info.js` (`enemyAt`, `enemyInfo`, Test), Nacht-Tipp in `main.js` → Karte (`showToast(text, ms)`, `CONFIG.map.enemyCardSeconds`).
+33. ~~**NK-110 Fließendes Wasser, Abend im Dorf (v0.93.0)**~~ – erledigt: `src/water.js` (`riverCurve`, `flowMarks`, `markAt`, Brandung; Test `water.test.js`), `homeRun`/`homeArrivals`/`homeLight` in `village-life.js` (Laterne, Haus leuchtet erst mit seinen Leuten; Test).
+35. ~~**NK-112 Der Morgen danach (v0.95.0)**~~ – erledigt: `startDawn`/`mendRoutes`/`mendSmoke` in `village-life.js` (Bewohner flicken getroffene Gebäude, Rauch wird dünner; Morgen erst nach der Morgenbilanz, `view.modal`), Leute ohne Arbeit am Brunnen (`job: 'green'`). Tests in `village-life.test.js`.
+34. ~~**NK-111 Was das Dorf heimträgt (v0.94.0, QA 12.12. 6/10)**~~ – erledigt: `pair` je Bewohner aus `linkedPairs` (nur `income`-Regeln), `villagerPose` gibt `since` für „home“, Schild „+N 🪙“ an der Tür (`pairTag`, bildschirmfest über `z`); Bewohner größer (`folkScale` 1,9). Test in `village-life.test.js`.
 
-### Übergabenotiz (2026-12-10, v0.85.0)
+36. ~~**NK-113 Warmes Nachtlicht (v0.96.0)**~~ – erledigt: weicher Lichtfleck je Gebäude (`drawPool`/`warmPool` in `drawing.js`, `screen`), Mondblau auf Gebäudebildern (`setSpriteNight` in `sprites.js`, Kopie je Bild einmal), Test `night-light.test.js`. Fenster leuchten (v0.97.0, `THEME.nightLight.windows` je Haus-Bild, `drawWindows` in `render.js`).
+37. ~~**NK-114 Das ganze Dorf leuchtet (v0.98.0)**~~ – erledigt: Fenster für Bergfried (alle 4 Stufen), Kaserne (3 Bilder), Markt, Gilde, Magierturm; `drawBuildingSprite` gibt den Namen des Bildes zurück, `drawWindows(name, x, y, size, lit, seed, now)`. Test in `night-light.test.js`.
+38. ~~**NK-115 Anmarsch im Zeitraffer (v0.99.0, QA 13.12. 7/10)**~~ – erledigt: `inPrelude`/`approachSteps` in `sim/combat.js` (`CONFIG.nights.approach.preludeSteps`, bis ein Gegner an `spawnDistance` = Lager steht), Test `prelude.test.js` (≤ 3 s, Nacht Tick für Tick gleich). Startpunkt am Lager verworfen: 7 Balance-Tests rot.
+39. ~~**NK-116 Fackeln an der Mauer (v0.100.0, 3.0 Punkt 6)**~~ – erledigt: `wallTorches(line, stage, gates)` in `render-walls.js` (Dorfseite, Abstand je Stufe, dunkel am kaputten Tor; Test `walls.test.js`), Licht als `drawPool`, einzelne Palisade als kurze Mauer (`THEME.wall.single`), Burghof nachts im Mondlicht (`THEME.keep.yardNight`).
+40. ~~**NK-117 Jede Nacht endet (v0.100.1, Balance 13.12.)**~~ – erledigt: `walkToLoot` in `sim/combat.js` hält mit `CONFIG.map.arriveEpsilon` (Rundung gab Schritt 0), Test `greedyBot` Kronland/Dornwald Seeds 1–3 in `siege.test.js`.
+41. ~~**NK-118 Tor nennt seine LP (v0.101.0, QA 13.12. 7/10)**~~ – erledigt: `gatesUnderAttack(state)` in `sim/weak-point.js` (Test), rotes Schild „🛡 Tor N LP“ nachts in `render.js` (`THEME.wall.hpLift`).
+42. ~~**NK-119 Fackeln bei Startzoom lesbar (v0.101.1, QA 13.12.)**~~ – erledigt: Flamme, Kern und Pfahl größer (`THEME.wall.torch.flame/core/pole/halo`).
+43. ~~**NK-120 Tor-Treffer ohne weißen Block (v0.101.2)**~~ – erledigt: `hitShake(left, duration)` in `drawing.js` (`THEME.hit`), Tor-Tür rot (`drawGate` in `render-walls.js`, `wallGates` gibt `hit` in Sekunden), weiße Ersatz-Bilder für Gebäude und Burg raus; Test in `walls.test.js`.
+44. ~~**NK-121 Wachen auf der Mauer (v0.102.0, 3.0 Punkt 3/6)**~~ – erledigt: `wallGuards(line, stage, gates, now)` in `render-walls.js` (Strecke je Wache, Alarm am Tor; Test), `drawGuard` mit Laterne, `wallGates` zählt `attackers` (nachts), Werte in `THEME.wall.guard`.
+45. ~~**NK-122 Mondnacht (v0.103.0, 3.0 Punkt 6, Übergabe 13.12.)**~~ – erledigt: Mondlicht auf Gebäudebildern als `multiply` mit Verlauf (`THEME.nightSprite.top/foot` als Farben, Kopie danach `destination-in` auf den Umriss; `moonlitCopy` in `sprites.js`, Test in `night-light.test.js`). Burg nachts nicht mehr taghell; Felsen nachts dunkler (`rock`/`rockLight` in `theme.js`).
+46. ~~**NK-123 Tiefe beim Zeichnen (v0.103.1)**~~ – erledigt: `depthOrder(slots, splitY, out)` in `drawing.js` (Test `depth.test.js`): Gebäude nach y, Burg zwischen hinten und vorn (`THEME.keep.front`); Rauch/Feuer (`drawDamage`) nach allen Gebäuden; Vorschau und Sammelpunkt liegen über der Burg.
+47. ~~**NK-124 Wachen, die man sieht (v0.104.0, QA 13.12. 7/10)**~~ – erledigt: Wachen größer und heller (`THEME.wall.guard.scale`, Nachtfarben `guard`/`helm`), kürzere `span` (zwei auf kurzer Mauer); `wallAlarms(state, line)` in `render-walls.js` (angegriffene Gebäude bis `watch` px neben der Mauer), `wallGuards(…, alarms)` gibt `look`, `drawBeam` = Lichtkegel. Test in `walls.test.js`.
 
-- **Belagerung:** `siege.hp` (Gegner-LP je Belagerungsnacht, `enemyHpFactor` in `sim/waves.js`). Graupass 0,15; Rabenhöhe und Kronland gemessen, bleiben (`BALANCE.md`). `troopBot` baut ab Nacht 6 zuerst Mauer und Ritter aus.
-- **Plünderung:** `sim/plunder.js`; ein gefallener Plünderer gibt sein Gold zurück (`dropLoot`, `nightReport.recovered`).
-- **Wege:** `villageLanes` in `landscape.js`; Alter über `building.since` (null = alt), Werte in `THEME.lane`.
-- **Mauern:** `src/render-walls.js`, Maße in `THEME.wall`. Baugebiet immer über `buildRadius(state)`.
-- Balance-Messung: Skript außerhalb des Repos, `siegeBot`/`villageBot`/`troopBot` über Seeds je Karte.
-- Steile Mauerzüge (Nord–Süd) lesen sich noch als schmale Pfahlsäule. Idee: Sprite-Blatt für Mauerstücke.
-- Nächstes: NK-086 (Bäume weichen dem Bau), dann Optik 3.0 Punkt 6 (Bodenvariation, Bäume in Gruppen prüfen).
+48. ~~**NK-125 Felder, Hügel und Wald (v0.105.0, 3.0 Punkt 3/6)**~~ – erledigt: Äcker als Fächer im Zaun (`drawPlot`/`plotPath` in `village-props.js`, `THEME.village.field`; Acker fällt weg, wenn Straße oder Nachbar ihn schneidet; Test in `village-props.test.js`), Hügel mit Schattenseite und Sonnenrand (`crescent` in `landscape.js`, `THEME.hillRelief`), Wald versetzt mit Gruppen und Lichtungen (`THEME.forest`).
+
+### Übergabenotiz (2026-12-13, v0.105.0)
+
+- **Nachtlicht:** `drawLights` (Flecken am Boden), `drawWindows` (Fenster je Bild, `THEME.nightLight.windows`), Mondlicht `moonlitCopy` in `sprites.js` (multiply, `THEME.nightSprite.top/foot`). Fackeln: `wallTorches`/`drawTorch` in `render-walls.js`; alle Lichter nutzen `drawPool`.
+- **Mauern:** `render-walls.js` zeichnet Mauerzüge **und** einzelne Palisaden (`drawPalisade` → `drawWallLine` ohne Tor). Wachen: `wallGuards`/`guardAt`, Alarm an Gebäuden neben der Mauer: `wallAlarms` → `look` → `drawBeam`. Tor-LP: `gatesUnderAttack`.
+- **Morgen:** `startDawn`/`mendRoutes` in `village-life.js`. **Wasser:** `src/water.js`. **Dorf:** `villagers(state, T)`. **Kronrat:** `ui-council.js`.
+- **Belagerung:** `siege.hp` in `sim/waves.js`. **Plünderung:** `sim/plunder.js`. **Zeitraffer:** `approachSteps(state)` in `sim/combat.js`.
+- Burg größer (Art 05.12.): Bild wächst nur mit `castleMargin` **und** `castle.radius` (Gegner halten heute bei `radius + reach`) – beides ändert die Balance, darum offen.
+- Gebäude nach Tiefe: `depthOrder` in `drawing.js`, Burg dazwischen (`THEME.keep.front`). Mauerzüge liegen weiter unter allen Gebäuden.
+- **Gelände bei Tag:** Äcker `drawPlot` (`THEME.village.field`), Hügel-Relief `crescent` (`THEME.hillRelief`), Waldgruppen `THEME.forest`.
+- Nächstes: 3.0 Punkt 6 weiter (Felder wachsen mit Hof-Ausbau? Wind über dem Korn mit `game-feel`; Wiese ohne runde Flecken); Spaß-Tor-Antwort abwarten.
 
 ## Frühere Prüfpunkte
 
@@ -81,11 +105,16 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
-- Gegner-Info beim Antippen in der Nacht (LP, Ziel).
+- Hof am Waldrand: Bienenstöcke oder Obstbäume als kleiner Nahrungsbonus – nur, wenn „offene Wiese“ dafür nicht verliert (NK-086).
 - Truppen-Sammelpunkt selbst wählen (Long-Press auf eine Straße), statt automatisch „nächste angegriffene Straße“.
+- Kaltes Gegenlicht der Angreifer (QA 13.12.): Fackeln am Lager, die mit dem Trupp näher kommen – Licht zeigt auch die Gefahr.
 - Kamera springt nach einer Eroberung sanft so, dass das ganze Reich sichtbar ist.
 
 ## Erledigt
+
+- **Häuser verschieden (v0.88.0):** Ziegel-, Stroh- und Schindeldach je Bauplatz. NK-086 gemessen: kein Baum steht auf Bauland.
+- **Spuren im Gras (v0.87.0, QA-Spaß 12.12., Auftrag D):** niedergetretenes Gras, wo Gegner liefen, Fußabdrücke auf der Straße, verblasst in zwei Tagen; Hinweis in der Morgenbilanz.
+- **Liebevoller Boden (v0.86.0, Auftrag 3.0 Punkt 6):** Grasbüschel, Klee, Erdflecken, Erdwege mit Spuren, Waldboden mit Büschen, Farnen und Pilzen, Laubkronen aus Bögen, Moos; Tag- und Nachtbild werden überblendet.
 
 - **Wege wachsen mit der Nutzung (v0.85.0, Auftrag 3.0 Punkt 3):** `building.since` (Spielstand v27), `laneWear`/`laneWidth` in `landscape.js`, Karrenspuren und Kiesel ab `THEME.lane.rutsFrom`.
 

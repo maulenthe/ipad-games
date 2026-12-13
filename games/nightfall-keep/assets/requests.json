@@ -34,5 +34,17 @@
     "prompt": "Ein kleiner hölzerner Bergfried als Herz eines jungen Dorfes: ein quadratischer Holzturm mit spitzem Schindeldach, einem goldgelben Fenster und einer roten Fahne, darum ein kurzer runder Palisadenring aus angespitzten Pfählen mit einem offenen Tor. Gleiche schräge Draufsicht, gleiches Licht von oben links und gleiche Größe wie keep-castle. Ohne Boden und ohne Bäume.",
     "size": "1024x1024",
     "background": "transparent"
+  },
+  {
+    "name": "village-house-thatch",
+    "prompt": "Variante des kleinen Dorfhauses (gleiche Ansicht, gleiches Licht und gleiche Größe wie village-house): ein niedriges Fachwerkhaus mit dickem, weich gerundetem goldbraunem Strohdach, weißen Lehmwänden zwischen dunklen Holzbalken, einer runden Holztür, einem kleinen Steinkamin und einem Blumenkasten mit roten Blüten unter einem goldgelben Fenster. Genau ein Haus, sonst nichts: kein Boden, keine Bäume, keine Figuren.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "village-house-shingle",
+    "prompt": "Variante des kleinen Dorfhauses (gleiche Ansicht, gleiches Licht und gleiche Größe wie village-house): ein schmales, etwas höheres Fachwerkhaus mit steilem graublauem Holzschindeldach, einem Erker mit goldgelbem Fenster, einem Holzstapel an der Seitenwand und einem kleinen Vordach über der Tür. Genau ein Haus, sonst nichts: kein Boden, keine Bäume, keine Figuren.",
+    "size": "1024x1024",
+    "background": "transparent"
   }
 ]

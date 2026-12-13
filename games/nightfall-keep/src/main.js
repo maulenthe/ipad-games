@@ -2,6 +2,7 @@
 import { offscreenAttacks } from './attack-view.js';
 import { canAdvanceApproach } from './sim/combat.js';
 import { CONFIG, GAME } from './config.js';
+import { enemyAt, enemyInfo } from './sim/enemy-info.js';
 import { createState, step } from './sim/state.js';
 import { applyAction, rallyReason } from './sim/actions.js';
 import { hasDecree } from './sim/council.js';
@@ -218,6 +219,13 @@ const ui = createUI(document.getElementById('ui'), {
     const road = state.paths[pathId];
     offerDefence(pathId, '⚔ ' + road.name + ' · morgen volle Stärke', road.walls.length > 0);
   },
+  // QA 12.12.: the morning report's trail line – the camera goes to the way around the wall, the trail shows stronger.
+  onShowTrail(at) {
+    cam.x = at.x; cam.y = at.y;
+    clampCamera(cam);
+    roadFocus = { x: at.x, y: at.y, label: '↷ Hier liefen sie um deine Mauer', trail: true,
+      until: performance.now() / 1000 + CONFIG.trails.showSeconds };
+  },
   // The new road's card, once its wall stands: a tower beside that wall (pair bonus: more range).
   onSuggestTower(pathId) {
     offerDefence(pathId, '⚔ ' + state.paths[pathId].name + ' · Turm an die Mauer', true);
@@ -400,6 +408,12 @@ attachInput(canvas, {
   },
   onTap(x, y) {
     const w = screenToWorld(cam, x, y);
+    if (state.phase === 'night') {
+      // A tap on an enemy says what it is, what it does and which building answers it.
+      const e = enemyAt(state, w.x, w.y, CONFIG.map.tapRadius / Math.min(1, cam.zoom));
+      if (e) ui.showToast(enemyInfo(state, e).join('\n'), CONFIG.map.enemyCardSeconds * 1000);
+      return;
+    }
     if (state.phase !== 'day') return;
     if (rally) {
       rally.blocked = rallyReason(state, state.slots[rally.slot], w.x, w.y);
@@ -546,7 +560,7 @@ const loop = createLoop({
     const t0 = performance.now();
     const sheetEdge = placement ? cam.x + (cam.viewW / 2 - CONFIG.camera.sheetRight) / cam.zoom : Infinity; // world x where the build panel starts
     if (roadFocus && (roadFocus.until < t0 / 1000 || state.phase !== 'day')) roadFocus = null;
-    renderer.draw(state, cam, { selectedSlot, now: t0 / 1000, placement, rally, attackEdges, hudBottom: ui.hudBottom(), weak, roadFocus, sheetEdge });
+    renderer.draw(state, cam, { selectedSlot, now: t0 / 1000, placement, rally, attackEdges, hudBottom: ui.hudBottom(), weak, roadFocus, sheetEdge, modal: ui.isModalOpen() });
     if (debugOn) {
       fpsFrames++;
       const t1 = performance.now();
@@ -601,9 +615,12 @@ window.__smoke = () => {
     ui.showCouncil(state);
     const cards = document.querySelectorAll('.council-node');
     const count = CONFIG.council.branches.reduce((total, branch) => total + branch.nodes.length, 0);
-    if (cards.length !== count || [...cards].some(card => !card.querySelector('.council-effects dd')?.textContent.includes('→'))) {
-      throw new Error('The council smoke run is missing a before-and-after value');
+    const panel = document.querySelector('.council-panel');
+    if (cards.length !== count || !document.querySelector('.council-node.open.selected')
+      || !document.querySelector('.council-card .council-effects dd')?.textContent.includes('→')) {
+      throw new Error('The council tree does not show a decree to choose with its before-and-after value');
     }
+    if (panel.scrollHeight > panel.clientHeight + 1) throw new Error('The council tree needs scrolling at 1180 × 820');
     return;
   }
   state.gold = Math.max(state.gold, CONFIG.buildings.barracks.cost);

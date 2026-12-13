@@ -23,6 +23,7 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | Flakwerk, Schrapnell (Munition der Flak) | Flak works, shrapnel |
 | Flak (Turm F: trifft nur Flieger, alle im Sprengradius) | Flak |
 | Sprengradius (Flak) | Burst radius |
+| Trudeln (Kartenregel: Flieger weichen jedem zweiten Bolzen aus, nach einem Flak-Treffer trudeln sie und jeder Bolzen trifft; nicht verwechseln mit Sperrfeuer, Mörser-Stufe 3) | Tumbling |
 | Luftweg (Abkürzung der Flieger über den See, Frostsee) | Air route |
 | Luftschiff (gepanzerter Flieger, Karte 11) | Airship |
 | Leicht / Normal / Eisern | Easy / Normal / Iron |

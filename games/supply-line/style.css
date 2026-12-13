@@ -632,6 +632,7 @@ textarea {
 .chip.cover small.act { font-weight: 700; }
 /* QA 2026-12-02: idle gold before the wave – same orange as the idle gold in the HUD, with a gold dot. */
 .chip.cover small.act.gold { color: var(--idle); font-weight: 600; }
+.chip.supply.finale small.act.gold::before,
 .chip.cover small.act.gold::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: var(--space-1); border-radius: var(--radius-round); background: var(--gold); vertical-align: 0; }
 .preview .chip.supply, .preview.split .chip.supply { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); margin-top: var(--space-1); padding-top: var(--space-1); border-top: 1px solid var(--line); }
 .chip.supply small { flex-basis: 100%; color: var(--muted); font-size: var(--fs-label); line-height: 1.3; } /* QA 2026-12-02: demand and advice ≥ 13 px */
@@ -723,6 +724,11 @@ textarea {
 .bosshit { font-size: var(--fs-label); font-weight: 600; }
 .bosshit.up { color: var(--good); }
 .bosshit.down { color: var(--muted); }
+/* QA-Spaß 10.12.: one line above both cards compares the paths against the boss; the better one is green */
+.bosscmp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(64px, auto) minmax(64px, auto); gap: 0 var(--space-3); align-items: baseline; font-size: var(--fs-label); color: var(--muted); }
+.bosscmp b { font-size: var(--fs-body); font-weight: 600; color: var(--text); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bosscmp b.up { color: var(--good); }
+.bosscmp .cmp-name { text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* QA-Spaß 09.12. (Probe „HQ mit Weiche“): what a way brings here; the mark matches the map (land green, Zeughaus gold ring) */
 .way-gain { margin: 0; font-size: var(--fs-label); font-weight: 600; color: var(--text); }
 .way-gain::before { content: ''; display: inline-block; width: var(--space-3); height: var(--space-3); margin-right: var(--space-1); vertical-align: -1px; }
@@ -1371,6 +1377,8 @@ textarea {
 .tool-plan .plan-go { margin-left: auto; min-height: 44px; padding: 0 var(--space-4); pointer-events: auto; white-space: nowrap; }
 .tool-plan .plan-go.off { opacity: .55; }
 .tool-plan .plan-why { display: block; font-size: var(--fs-micro); color: var(--warn); margin-top: var(--space-1); }
+.tool-plan .plan-rest { display: block; font-size: var(--fs-micro); color: var(--muted); margin-top: var(--space-1); font-variant-numeric: tabular-nums; }
+.tool-plan .plan-rest.warn { color: var(--warn); }
 /* QA 2026-12-01: grey while no tower needs this ammo; the fix line names what closes the gap. */
 .tool-bal.idle .bal-head em { color: var(--muted); font-weight: 500; }
 .tool-bal.tight .bal-head em { color: var(--warn); }
@@ -1530,6 +1538,11 @@ textarea {
 .depot-store .store-rows { display: inline-flex; gap: var(--space-2); }
 .depot-store .load-top b { display: inline-flex; align-items: center; gap: var(--space-1); min-width: 0; color: var(--text); font-variant-numeric: tabular-nums; }
 .depot-store .load-tip { color: var(--muted); }
+/* HQ-Lager im gleichen Bild (Paket C): ammo rows under the bar, raw goods below them in muted numbers */
+.depot-store.hq .load-top { grid-template-columns: auto minmax(0, 1fr); }
+.depot-store.hq .store-rows { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font-size: var(--fs-body); }
+.depot-store.hq .store-rows b { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--text); font-variant-numeric: tabular-nums; }
+.depot-store.hq .store-rows.raw b { color: var(--muted); font-weight: 500; }
 .depot-store .store-btn { min-height: 44px; justify-self: start; padding: 0 var(--space-4); }
 .depot-store .store-btn.active { border-color: var(--brass); color: var(--brass); }
 .path.depot .deltas { display: grid; gap: var(--space-2); }

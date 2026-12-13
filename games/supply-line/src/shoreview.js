@@ -128,14 +128,15 @@ function byColour(list, colourOf) {
 
 /**
  * Draws the soft shores into the terrain cache. opts: { ground, landColour(col, row), waterColour(col, row),
- * arc: { color, alpha } (foam or snow), pebble: colour (coast), rim: colour (river: the lighter water at the bank) }.
+ * arc: { color, alpha, w (px), gap (tiles off the band) } (foam or snow), pebble: colour (coast), rim: colour (river: the
+ * lighter water at the bank), band: colour and bandW: tiles of the bank (by day, ART Y2/Y5; default: the biome band) }.
  * Path, bridge and quay stay straight.
  */
 export function drawShores(g, map, T, opts) {
   const geo = shoreGeometry(map);
   if (!geo.land.length) return;
   const S = THEME.shoreArt;
-  const band = S.band.w / 2;
+  const band = (opts.bandW ?? S.band.w) / 2;
   g.save();
   g.beginPath();
   for (const [c, r] of geo.wet) g.rect(c * T, r * T, T, T);
@@ -149,19 +150,20 @@ export function drawShores(g, map, T, opts) {
   const arc = opts.arc ?? { color: S.foam, alpha: S.foamA };
   g.strokeStyle = arc.color;
   g.globalAlpha = arc.alpha;
-  g.lineWidth = S.foamW;
+  const foamW = arc.w ?? S.foamW;
+  g.lineWidth = foamW;
   g.lineCap = 'round';
   g.beginPath();
   for (const o of geo.land) {
     const a = Math.atan2(o.ny, o.nx);
-    const rad = (o.r + band) * T + S.foamW / 2;
+    const rad = (o.r + band + (arc.gap ?? 0)) * T + foamW / 2;
     g.moveTo(o.x * T + Math.cos(a - S.spread) * rad, o.y * T + Math.sin(a - S.spread) * rad);
     g.arc(o.x * T, o.y * T, rad, a - S.spread, a + S.spread);
   }
   g.stroke();
   g.globalAlpha = 1;
   g.lineCap = 'butt';
-  g.fillStyle = shoreBand(map.biome, opts.ground);
+  g.fillStyle = opts.band ?? shoreBand(map.biome, opts.ground);
   circles(g, geo.land, T, band);
   if (opts.pebble) {
     // Coast: a few pebbles in the band, on the water side of the land circle.

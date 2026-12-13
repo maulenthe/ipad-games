@@ -41,6 +41,7 @@ export function newStats() {
   return {
     kills: 0, leaked: 0, shots: 0, delivered: 0, built: 0, earlyGold: 0,
     killsBy: {}, // tower type -> kills
+    dealtBy: {}, // QA-Spaß 13.12. (Brand-Schild): tower type -> damage over the match (the end screen share)
     livesBy: {}, // enemy type -> lives it cost (SL-018: tip after a defeat)
     best: null, // { id, type, kills, ups } – the tower with the most kills
     earned: 0, // gold from kills, wave bonus and early calls
@@ -55,6 +56,9 @@ export function newStats() {
     waveBrood: {}, // QA 09.12.: boss type -> lives its brood cost in the running wave
     waveArmor: {}, // QA 08.12.: tower type -> [damage on armoured enemies before armour, damage armour took] in the running wave
     etch: { foes: 0, dmg: 0, kills: 0 }, // probe „Säure frisst Panzer“: etched armour, extra damage of other towers, falls
+    waveDealt: {}, // QA-Spaß 13.12. („Zeig, was der Brand tut“): tower id -> damage in the running wave
+    waveFire: {}, // ... tower id -> most enemies burning from it at the same time in the running wave
+    lastDealt: {}, // ... tower id -> damage in the last finished wave (every tower standing at its end, 0 included)
   };
 }
 
@@ -94,6 +98,74 @@ export function recordKill(state, src) {
     if (s.best && s.best.id === src.id) { s.best.kills = src.kills; s.best.ups[0] = ups[0]; s.best.ups[1] = ups[1]; }
     else s.best = { id: src.id, type: src.type, kills: src.kills, ups: [ups[0], ups[1]] };
   }
+}
+
+/** QA-Spaß 13.12.: damage `dmg` of tower src in the running wave (src.dealt counts the whole match). */
+export function recordDealt(state, src, dmg) {
+  const w = (state.stats.waveDealt ??= {});
+  w[src.id] = (w[src.id] ?? 0) + dmg;
+  const by = (state.stats.dealtBy ??= {});
+  by[src.type] = (by[src.type] ?? 0) + dmg;
+}
+
+const burning = new Map(); // reused: tower id -> enemies burning from it this tick
+/** QA-Spaß 13.12.: the peak of enemies burning at once per tower in the running wave (once per enemy step). */
+export function recordFire(state) {
+  burning.clear();
+  for (const e of state.enemies) if (e.burnT > 0 && e.hp > 0) burning.set(e.burnSrc, (burning.get(e.burnSrc) ?? 0) + 1);
+  if (!burning.size) return;
+  const w = (state.stats.waveFire ??= {});
+  for (const [id, n] of burning) if (n > (w[id] ?? 0)) w[id] = n;
+}
+
+/**
+ * QA-Spaß 13.12. (Vorposten, „den Flammenwerfer bemerke ich nicht“): the fire of the wave – the tower with the most
+ * enemies burning at once (ties: more damage), { id, foes, dmg }, or null below CONFIG.stats.fireMin enemies.
+ */
+export function waveFireOf(state) {
+  const s = state.stats;
+  let best = null;
+  for (const [id, foes] of Object.entries(s.waveFire ?? {})) {
+    const dmg = Math.round(s.waveDealt?.[id] ?? 0);
+    if (foes < CONFIG.stats.fireMin || !state.buildings.some((b) => b.id === Number(id))) continue;
+    if (!best || foes > best.foes || (foes === best.foes && dmg > best.dmg)) best = { id: Number(id), foes, dmg };
+  }
+  return best;
+}
+
+/**
+ * QA-Spaß 13.12.: damage per gold in the last wave by tower type (towers standing at its end): { type: n } (0.1 steps).
+ * Gold = everything invested in them (build and upgrades); kit towers (0 gold) do not count.
+ */
+export function dealtPerGold(state) {
+  const last = state.stats?.lastDealt ?? {};
+  const dmg = {}, gold = {};
+  for (const b of state.buildings) {
+    if (!(b.id in last) || !(b.invested > 0)) continue;
+    dmg[b.type] = (dmg[b.type] ?? 0) + last[b.id];
+    gold[b.type] = (gold[b.type] ?? 0) + b.invested;
+  }
+  const out = {};
+  for (const k of Object.keys(gold)) out[k] = Math.round((dmg[k] / gold[k]) * 10) / 10;
+  return out;
+}
+
+/**
+ * QA-Spaß 13.12. (Brand-Schild 6/10, „Lob statt Rat“): how far the fire tower led per gold in this wave – fire.vs = the best
+ * other tower type, fire.lead = own / other per gold (0.1 steps). Both stay unset when there is nothing to compare.
+ * QA-Spaß 13.12. (6/10, „vergleicht gegen leere Armbrüste“): fire.vsDry = % of the wave the vs towers stood without ammo
+ * or network (dry = waveDry of the wave, secs = wave length), set from CONFIG.stats.fireTag.dry – then supply is the cause.
+ */
+function fireLead(state, fire, dry, secs) {
+  const per = dealtPerGold(state);
+  const type = state.buildings.find((b) => b.id === fire.id)?.type;
+  const other = Object.keys(per).filter((k) => k !== type).sort((x, y) => per[y] - per[x])[0];
+  if (!(type in per) || !other || !(per[other] > 0)) return;
+  fire.vs = other;
+  fire.lead = Math.round((per[type] / per[other]) * 10) / 10;
+  const vs = state.buildings.filter((b) => b.type === other);
+  const off = vs.reduce((n, b) => n + (dry?.[b.id] ?? 0), 0) / (vs.length * secs);
+  if (secs > 0 && off >= CONFIG.stats.fireTag.dry) fire.vsDry = Math.min(100, Math.round(100 * off));
 }
 
 /** An enemy of this type reached the end of the path and cost `lives` lives. */
@@ -212,6 +284,7 @@ export function recordWave(state) {
   // QA 2026-12-01: count – how many towers stood empty, of towers – all towers; ammo – their shared ammo (else null).
   let dry = null;
   let count = 0;
+  const waveDry = s.waveDry ?? {};
   const ammo = new Set();
   const list = []; // Spielgefühl (v0.65.0): every tower that stood empty, so the preview can show them on the map
   for (const [id, secs] of Object.entries(s.waveDry ?? {})) {
@@ -233,11 +306,19 @@ export function recordWave(state) {
   s.waveArmor = {};
   const brood = Object.keys(s.waveBrood ?? {}).length ? s.waveBrood : null;
   s.waveBrood = {};
+  const fire = waveFireOf(state);
+  s.lastDealt = {};
+  for (const b of state.buildings) if (def(b.type)?.tower) s.lastDealt[b.id] = Math.round(s.waveDealt?.[b.id] ?? 0);
+  const towers = state.buildings.filter((b) => def(b.type)?.tower).length;
+  if (fire) fireLead(state, fire, waveDry, towers ? (s.towerTime - (last?.towerTime ?? 0)) / towers : 0);
+  s.waveDealt = {};
+  s.waveFire = {};
   s.history.push({
     wave: state.wave, lives: state.lives, gold: state.gold, leaked: s.leaked, time: Math.round(state.time),
     earned: s.earned, delivered: s.delivered, kills: s.kills, towerTime: s.towerTime, readyTime: s.readyTime, top, dry,
     ...(armor ? { armor } : {}),
     ...(brood ? { brood } : {}),
+    ...(fire ? { fire } : {}),
   });
 }
 
@@ -370,9 +451,12 @@ export function summarize(state) {
   const s = ensureStats(state);
   const C = CONFIG.stats;
   const won = state.phase === 'won' || !!state.endless; // endless mode starts after the victory
-  const towers = Object.entries(s.killsBy)
-    .map(([type, kills]) => ({ type, name: def(type).short, kills, share: pct(kills, s.kills) }))
-    .sort((a, b) => b.kills - a.kills);
+  // QA-Spaß 13.12. (Brand-Schild): the share is the damage share (the same measure as the label), kills for old saves.
+  const dealt = s.dealtBy ?? {};
+  const dealtSum = Object.values(dealt).reduce((a, b) => a + b, 0);
+  const towers = [...new Set([...Object.keys(s.killsBy), ...(dealtSum > 0 ? Object.keys(dealt) : [])])]
+    .map((type) => { const kills = s.killsBy[type] ?? 0; return { type, name: def(type).short, kills, share: dealtSum > 0 ? pct(dealt[type] ?? 0, dealtSum) : pct(kills, s.kills) }; })
+    .sort((a, b) => b.share - a.share || b.kills - a.kills);
   const spentTotal = s.spent.industry + s.spent.towers + s.spent.network;
   const spent = ['industry', 'towers', 'network'].map((key) => ({ key, label: C.bucketNames[key], gold: s.spent[key], share: pct(s.spent[key], spentTotal) }));
   const goods = Object.entries(s.made)
@@ -444,7 +528,8 @@ export function summarize(state) {
     endlessRun: state.endless ? endlessRun(state) : null,
     // QA 06.12.: the end screen names what the acid opened (null without an etched enemy).
     etch: s.etch.foes > 0
-      ? { foes: s.etch.foes, dmg: Math.round(s.etch.dmg), kills: s.etch.kills, armor: CONFIG.combat.etchArmor } : null,
+      ? { foes: s.etch.foes, dmg: Math.round(s.etch.dmg), kills: s.etch.kills, armor: CONFIG.combat.etchArmor,
+        vuln: CONFIG.maps[state.mapId]?.acidVuln ? Math.round(CONFIG.combat.acidVuln * 100) : 0 } : null, // Probe „Säure zersetzt“
   };
 }
 

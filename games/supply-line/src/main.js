@@ -9,27 +9,25 @@ import { CONFIG, GAME } from './config.js';
 import { harmless, crashText } from './crash.js';
 import { t, LANG, low, fill } from './i18n.js';
 import { mapName, titleModel, campaignCards } from './menumodel.js';
-import { THEME } from './theme.js';
 import { createState, step, isOver } from './sim/state.js';
-import { offeredDepth } from './techview.js';
+import { techModel, labRate, anyResearchable } from './techmodel.js';
 import { applyAction } from './sim/actions.js';
 import { supplyOffers, defaultSupply, deliveryLine, deliveryWhat, deliveryName, deliveryPlan, worthText } from './sim/front.js';
 import { checkPlacement, buildingAt, isUnlocked, isAvailable } from './sim/buildings.js';
 import { chainPlan } from './sim/chainplan.js';
-import { steerAhead, steerTrialStart, steerTrialStep, steerTrialResult } from './sim/steertrial.js';
 import { getNetwork, def, centerOf, linkHit, linkMid } from './sim/network.js';
 import { isConvoy } from './sim/convoy.js';
 import { threatAim, threatJam, threatDepot, sabotageAlert, thawAlert, convoyRoute, convoyAlert, netHint } from './threatalerts.js'; // Code-Umbau Scheibe 9
 import { buildCost } from './sim/talents.js';
-import { depotBranching, checkResearch, hasTech, techAllowed, closedBy, techCost, missingReqs, missingText, switchLadder, techLevel } from './sim/tech.js';
+import { depotBranching, hasTech, techCost } from './sim/tech.js';
 import { waveCount, earlyBonus, wavePreview, strengthRatio, countChange, newEnemyTypes, surgeTypes } from './sim/waves.js';
 import { createLoop, simSpeed, resumeSpeed } from './engine/loop.js';
 import { settingsModel, devAllowed } from './settings.js';
 import { attachInput } from './engine/input.js';
 import { pathTilesUnder, pickSlot } from './dodge.js';
 import { forecastJump, quietJump, jumpNoise, emptyJump, makeJumpPop, jumpBadgeOn, drawJumpPop } from './forecastjump.js';
-import { waveProgress, leadEnemy, forecastLine, forecastLevel, forecastHead, barLevel, needBar, livesCause, emptyLine, callCost, FORECAST_OK_HINT, holdsView, showsAdvice, plainCover } from './wavebar.js';
-import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera, fitBoxView, belowBar, snapTop } from './engine/camera.js';
+import { waveProgress, leadEnemy, callCost, showsAdvice, plainCover } from './wavebar.js';
+import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera, fitBoxView } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
 import { lockEffect, linkLockText } from './sim/lockplan.js';
@@ -41,25 +39,22 @@ import { drawWayCarts, waysDrawCarriers } from './wayview.js';
 import { drawFactories, puffsAlive } from './factoryglow.js';
 import { fxAlive } from './fxview.js';
 import { createUI, formatTime, fmt } from './ui.js';
-import { bossRoutes, bossPointers, clearOfSigns } from './bossview.js';
 import { shiftOf } from './shiftview.js';
 import { createWatchers } from './watchers.js';
+import { createMapWatch } from './mapwatch.js';
 import { hudGoal, goalText } from './goalview.js'; // Code-Umbau Scheibe 10
 import { applyTheme } from './theme.js';
-import { ammoBalance, missingLink, linkAdvice } from './sim/supply.js';
+import { ammoBalance } from './sim/supply.js';
 import { createFlowSampler } from './flow.js';
 import { createSoonWatch, soonStep } from './ammosoon.js';
 import { learnBlock, learnStages } from './sim/learn.js';
-import { stepAt, stepCount, settle, rewind, initialProgress, focusOf, focusTaps, wantsHold, waveDimmed, waveLocked, lockText, stepText, autoEnds, stepSign } from './tutorial.js';
-import { bannerFor, mapAlert, trackLoss, lossFading, threatLine, enemyAdvise, actDry } from './hints.js';
+import { stepAt, rewind, initialProgress, waveDimmed, waveLocked, lockText, placeReason } from './tutorial.js';
+import { bannerFor, mapAlert, threatLine, enemyAdvise, actDry } from './hints.js';
 import { createPanHint, panHintDue, panHintBottom, panHintYields, mapFits } from './panhint.js';
 import { idleTail, restOffer } from './sim/idletail.js';
-import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine } from './sim/stats.js';
-import { forecastable, forecastKey } from './sim/forecast.js';
+import { summarize, waveReport, idleGold, dryText, supplyCheck } from './sim/stats.js';
 import { trialStep } from './sim/trial.js';
-import { foesUnder } from './signfit.js';
-import { TERRAIN, getMap, gateSpot, gatesOf, exitRoute, routeLen, routeBox, entriesOf, entrySpot } from './sim/map.js';
-import { gateSigns, gateName, entryName, signRoutes, signHalfW } from './gatesign.js';
+import { getMap, gateSpot, entrySpot } from './sim/map.js';
 import { normalizeBest, enterResult, recordOf, pointsOf } from './records.js';
 import { scoreOf } from './sim/score.js';
 import { scoreFactor } from './sim/modifiers.js';
@@ -67,21 +62,24 @@ import { level, difficultyId, startLives } from './sim/difficulty.js';
 import { campaignOrder, normalizeStars, nextMap, mapAfter, enterVictory, isGuided, menuDifficulty, nextDifficulty, levelChange, endlessGoal, livesForStar, openStars } from './campaign.js';
 import { arsenalFill } from './sim/logistics.js';
 import { watchStores } from './storewatch.js';
-import { breachReport, frontBreak, coverageHint, forecastAmmoCause, armorWord, stormLine, broodLine, broodAct } from './sim/breach.js';
-import { challengeOf, challengeIntro, challengeText, mapChallenge, buildLimit, crossbowRoom } from './sim/challenge.js';
+import { breachReport } from './sim/breach.js';
+import { challengeOf, challengeText, mapChallenge, buildLimit, crossbowRoom } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
 import { feedCause } from './feedcause.js';
 import { radioHole } from './sim/jammer.js';
-import { techDelta, ladderText } from './techdelta.js';
 import { depotSuggestions, suggestionText, supplyStep, stepTarget, depotSpotFor, breachStep, breachFire, breachGold, breachSlow, stageGain, freshSpots, spotsLabel } from './netplan.js';
-import { createInfoModel, fmtNum, goodName } from './infomodel.js';
+import { createInfoModel, fmtNum, goodName, acidVulnNote } from './infomodel.js';
 import { createForecastRun } from './forecastrun.js';
 import { netGaps, gapFor, gapAlert, gapCostsStar } from './netgap.js';
 import { createCamView } from './camview.js';
+import { createCoachFlow } from './coachflow.js';
+import { createSupplyPreview } from './supplypreview.js';
+import { createSteerView } from './steerview.js';
+import { installDevHooks } from './devhooks.js';
 import { drawNetAims } from './netaimview.js';
 import { createShowcase, stepShowcase, showcaseView } from './sim/showcase.js';
 import { fieldsOpenedBy } from './sim/fields.js';
-import { heldPlan, drawHeld, flagPose, arrowLoud, coinCount, goldShown, homeCount, homeProgress } from './heldfx.js';
+import { heldPlan, drawHeld, flagPose, arrowLoud, coinCount, goldShown, homeCount, homeProgress, fireTag } from './heldfx.js';
 
 applyTheme(document.documentElement);
 const canvas = document.getElementById('game');
@@ -136,7 +134,6 @@ let camBeforeTitle = null; // camera of the match while the main menu shows
 let camFresh = false; // the loaded match has not been shown yet: its first view settles on the start view (U9)
 
 const T = CONFIG.world.tile;
-let routeView = null; // Art 2026-12-01: tutorial step whose route view is on screen (null = none)
 const startView = () => getMap(state.mapId).camera;
 const cam = createCamera({
   x: (startView().col + 0.5) * T,
@@ -150,6 +147,10 @@ const cam = createCamera({
 const renderer = createRenderer(canvas);
 const camView = createCamView(cam, { now: () => ({ state, selectedId }) }); // Code-Umbau Scheibe 8
 const { view, rectOf, freeArea, resetCamera, hudCover, gapLabelBox, frameNet, revealSelection, glideTo, stepGlide, startIntro } = camView;
+// Code-Atlas Scheibe 25: tutorial steps, coach card, route view and the seen tips live in coachflow.js.
+const coach = createCoachFlow({ now: () => ({ state, meta, tool, speed, ghost }), ui: () => ui, cam, camView, dispatch: (a) => dispatch(a),
+  saveMeta: () => saver.saveMeta(meta), dropTool: () => { tool = null; }, playedBefore: () => playedBefore() });
+const { active: tutorialActive, set: setTutorial, markTipSeen, update: updateTutorial } = coach;
 
 function resize() {
   const w = window.innerWidth;
@@ -220,7 +221,6 @@ function pricesOf(s) {
  * Starts a new match. The tutorial always runs on CONFIG.tutorialMap and the default difficulty – before the first
  * victory on the menu level (CEO 2026-12-03: Leicht, menuDifficulty).
  */
-let lightOnAt = -1e9; // ART O2: performance.now() of the last new match – the tutorial finder waits for the HQ lamp
 function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.difficulty, modifiers = [], supply = 'auto') {
   ui.setEndMap(false);
   const id = withTutorial ? CONFIG.tutorialMap : (CONFIG.maps[mapId] ? mapId : CONFIG.defaultMap);
@@ -238,8 +238,7 @@ function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.d
   closeTitle();
   resetCamera();
   startIntro();
-  lightOnAt = performance.now();
-  routeView = null;
+  coach.fresh(); // ART O2 lamp first, the route view of step 1 ends
   flow.reset();
   ui.clearReport();
   tool = null;
@@ -467,16 +466,16 @@ const ui = createUI(document.getElementById('ui'), {
   onSteer(id, rivals) {
     for (const r of rivals ?? []) dispatch({ type: 'setPriority', id: r, high: false });
     // POLISH (QA 06.12.): the confirmation names the ♥ of the question (its trial), not only the rule.
-    const trial = sq.of === state && sq.shown?.id === id && sq.shown.gain > 0 ? sq.shown : null;
+    const trial = steer.shownTrial(id);
     const r = dispatch({ type: 'setPriority', id, high: true });
     const name = low(def(state.buildings.find((b) => b.id === id)?.type ?? 'hq').name);
-    if (r.ok) ui.showToast(trial ? t('★ Vorrang: {name} zuerst · {gain}', { name, gain: steerGainText(trial) })
+    if (r.ok) ui.showToast(trial ? t('★ Vorrang: {name} zuerst · {gain}', { name, gain: steer.steerGainText(trial) })
       : t('★ Vorrang: {name} bekommt jetzt zuerst Nachschub', { name }), trial ? CONFIG.steerTrial.toastMs : undefined);
   },
   onShowCause() { showCause(); },
   onFixGap() { fixCause(selectedId); },
   onToggleDev() { devOn = !devOn; if (!devOn) ui.setDev(null); },
-  getTechModel: techModel,
+  getTechModel: () => techModel(state, labRate(state, flow)),
   onResearch(node) {
     const r = applyAction(state, { type: 'research', node });
     if (!r.ok) return r.reason;
@@ -585,7 +584,8 @@ function chainPlanView() {
   if (!p) return null;
   const count = {};
   for (const st of p.steps) count[st.type] = (count[st.type] ?? 0) + 1;
-  return { types: Object.keys(count), count, steps: p.steps.length, cost: p.cost, gold: state.gold, reason: p.reason, good: p.good };
+  return { types: Object.keys(count), count, steps: p.steps.length, cost: p.cost, gold: state.gold, reason: p.reason, good: p.good,
+    tower: tool, towerCost: buildCost(state, tool) }; // QA-Spaß 08.12.: the rest after the chain – is the tower still in?
 }
 function buildChainPlan() {
   const p = shownPlan();
@@ -618,7 +618,7 @@ function setGhost(x, y) {
 /** SL-030: pins the preview on a tile. Nothing is built until the player taps ✓. */
 function pinGhost(col, row) {
   ghost = { ...placementPreview(state, tool, col, row), off: false, rev: state.netRev, n: state.buildings.length, pinned: true };
-  if (!ghost.ok && ghost.reason) ui.showToast(ghost.reason);
+  if (!ghost.ok && ghost.reason) ui.showToast(tutorialActive() ? placeReason(meta.tutorial, ghost.reason) : ghost.reason);
 }
 
 /** Keeps a pinned preview up to date (gold, network and buildings change while it waits). */
@@ -633,7 +633,7 @@ function refreshGhost() {
 /** SL-030: the ✓ button builds the pinned preview. The tool stays chosen for the next building. */
 function confirmBuild() {
   if (!tool || !ghost?.pinned) return;
-  if (!ghost.ok) { if (ghost.reason) ui.showToast(ghost.reason); return; }
+  if (!ghost.ok) { if (ghost.reason) ui.showToast(tutorialActive() ? placeReason(meta.tutorial, ghost.reason) : ghost.reason); return; }
   const { col, row } = ghost;
   const type = tool;
   const was = ghost;
@@ -650,9 +650,10 @@ function confirmBuild() {
 
 // SL-030 build mode: a tap pins the preview, ✓ builds. One finger always moves the map;
 // hold a finger still to pick up the preview and drag it. Two fingers move and zoom.
-attachInput(canvas, {
+const touch = attachInput(canvas, {
   onTap(x, y) {
     if (isOver(state)) return;
+    if (renderer.tapSign(x, y, performance.now() / 1000)) return; // ART Z3: a sign chip shows its text
     if (!tool && netOverlay && tapLink(x, y)) return;
     if (tool) {
       const { col, row } = tileAt(x, y);
@@ -794,266 +795,26 @@ function updateValidGrid() {
 
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
 
-/** FP per minute from all labs, measured (null while measuring or without a lab). */
-function labRate() {
-  let sum = 0;
-  let any = false;
-  for (const b of state.buildings) {
-    if (b.type !== 'lab') continue;
-    const r = flow.perMinute(state, b, 'made', 'fp');
-    if (r === null) return null;
-    sum += r;
-    any = true;
-  }
-  return any ? Math.round(sum) : null;
-}
-
-function techModel() {
-  const T = CONFIG.tech;
-  const ids = Object.keys(T.nodes).filter((id) => techAllowed(state, id));
-  const offered = new Set(ids);
-  // SLC-018: repeatable nodes sit one row below the deepest node of the tree and never count as „erforscht“
-  const once = ids.filter((id) => !T.nodes[id].repeat);
-  const deepest = Math.max(0, ...once.map((id) => offeredDepth(id, T.nodes, offered)));
-  return {
-    fp: Math.floor(state.fp),
-    labs: state.buildings.filter((b) => b.type === 'lab').length, // SL-031: no lab → the panel shows the next step
-    freeSwitch: state.kits?.switch ?? 0, // QA 05.12.: Forschungsakte – the head says how many switches are free
-    fpRate: labRate(), // „Forschung vertiefen“ (05.12.): FP per minute of all labs – a second lab shows its worth
-    // QA-Spaß 05.12.: the price ladder with time – plan „deep or wide“ before the first switch
-    ladder: ladderText(switchLadder(state), Math.floor(state.fp), labRate()),
-    done: once.filter((id) => hasTech(state, id)).length,
-    total: once.length,
-    branches: T.branches.map((br) => ({
-      id: br.id,
-      name: br.name,
-      nodes: ids.filter((id) => T.nodes[id].branch === br.id).map((id) => {
-        const n = T.nodes[id];
-        const cost = techCost(state, id); // Probe „Forschung mit Weiche“: each further switch costs more
-        const c = checkResearch(state, id);
-        let st = 'ok';
-        const closed = closedBy(state, id); // Probe „Forschung mit Weiche“: the other side was chosen
-        if (hasTech(state, id)) st = 'done';
-        else if (n.soon) st = 'soon';
-        else if (closed) st = 'closed';
-        else if (!c.ok && missingReqs(state, id).length) st = 'locked'; // Weiche II: `anyOf` needs one side only
-        else if (!c.ok) st = 'poor';
-        let reason = '';
-        if (st === 'locked') reason = t('Erforsche zuerst: {list}.', { list: missingText(state, id) });
-        else if (st === 'poor') reason = state.fp < cost ? t('Dir fehlen {n} FP.', { n: Math.ceil(cost - state.fp) }) : c.reason;
-        else if (st === 'soon') reason = t('Kommt mit {v}.', { v: n.soon });
-        else if (st === 'closed') reason = `${c.reason}.`;
-        return {
-          id, name: n.name, desc: n.desc, cost, state: st, reason,
-          // Clean-Pass 2026-12-03 (Art): depth from the offered prerequisites – a node never floats below a gap without a line.
-          depth: n.repeat ? deepest + 1 : offeredDepth(id, T.nodes, offered), requires: n.requires.filter((r) => ids.includes(r)),
-          repeat: !!n.repeat, level: n.repeat ? techLevel(state, id) : 0, // SLC-018 Wiederholbare Forschung
-          // FP still missing (poor) – shown as "noch 40 FP" on the node
-          missing: st === 'poor' ? Math.max(0, Math.ceil(cost - state.fp)) : 0,
-          // Probe „Forschung mit Weiche“: the other side of the switch and the effect before → after (techdelta.js).
-          pair: n.pair && ids.includes(n.pair) ? n.pair : null,
-          anyOf: !!n.anyOf, // Weiche II: „Braucht: A oder B“
-          delta: st === 'done' || st === 'closed' ? [] : techDelta(state, id),
-        };
-      }),
-    })).filter((br) => br.nodes.length),
-  };
-}
-
-function anyResearchable() {
-  return Object.keys(CONFIG.tech.nodes).some((id) => checkResearch(state, id).ok);
-}
-
 // Code-Umbau (Scheibe 6): the forecast run lives in forecastrun.js; the names stay the same here.
-const { fc, gp, duel, updateForecast, nextForecast, forecastNeeds, forecastLoss, ammoLoss, toolBalance, wantedStep, checkedNow, goldPreview, duelFix, duelAdvice, slowStep } = createForecastRun({
+const { fc, gp, duel, updateForecast, nextForecast, forecastNeeds, forecastLoss, ammoLoss, toolBalance, wantedStep, checkedNow, goldPreview, finalePreview, duelFix, duelAdvice, slowStep } = createForecastRun({
   state: () => state,
   titleOpen: () => ui.isTitleOpen(),
   advise: () => advise(),
   coverAdvice: () => cover.shown?.advice,
   crossbowFix: () => crossbowFix(),
-  steerTrial: (ms) => updateSteerTrial(ms),
+  steerTrial: (ms) => steer.updateSteerTrial(ms),
   jump: forecastJumped,
 });
+// Code-Atlas Scheibe 31: the ★ question of the preview and the ★ text of a factory live in steerview.js.
+const steer = createSteerView({ state: () => state, fc });
 
 // Code-Atlas Scheibe 4a: the info panel models live in infomodel.js; main.js lends them the running match.
 const info = createInfoModel({
   now: () => ({ state, selectedId, tool }),
   deselect() { selectedId = null; },
-  flow, forecastNeeds, nextForecast, soonOf, netHint: () => netHint(state), steerModel, showsCause,
+  flow, forecastNeeds, nextForecast, soonOf, netHint: () => netHint(state), steerModel: steer.steerModel, showsCause,
 });
 
-/**
- * QA-Spaß 06.12. (Frostsee): the preview line „Luft-Welle: ★ Flakwerk?“ with one tap, when the next wave wants the
- * other works first (sim/steer.js steerHint). CEO 06.12. („3 von 17 ♥ sagt nicht, wie viel ★ ändert“): the question
- * looks one wave further (a ground wave before an air wave) and shows only after both choices were played on copies
- * (sim/steertrial.js) and ★ saves lives; the note gives both numbers. { id, rivals, text, note } or null.
- */
-function steerPreview(st) {
-  const h = steerAhead(st);
-  const r = h && sq.of === st && sq.key === steerKey(h) ? sq.shown : null;
-  if (!r || r.gain <= 0) return null;
-  const name = def(h.type).name;
-  const n = h.wave;
-  let text;
-  if (n === st.wave + 1) text = h.air ? t('Luft-Welle: ★ {name}?', { name }) : t('Boden-Welle: ★ {name}?', { name });
-  else text = h.air ? t('Welle {n} ist eine Luft-Welle: ★ {name} schon jetzt?', { n, name }) : t('Welle {n} ist eine Boden-Welle: ★ {name} schon jetzt?', { n, name });
-  // POLISH (QA 06.12., Frostsee W8): one number for „ohne ★“ – the forecast above. The ★ line gives only what ★ saves.
-  return { id: h.id, rivals: h.rivals, text, note: steerGainText(r), ...steerCostLine(r) };
-}
-
-/** POLISH (QA 06.12.): what ★ saves up to the trial's last wave – „★ rettet bis Welle 9: +14 ♥“. */
-function steerGainText(r) {
-  return t('★ rettet bis Welle {n}: +{g} ♥', { n: r.until, g: r.gain });
-}
-
-/**
- * QA-Spaß 06.12. (Frostsee, „die Zeile nennt auch den Preis von ★“): which towers ★ fills and which it leaves empty,
- * from the trial (steertrial.js steerCost). { cost: „Mit ★: Flak leer 1 → 0 · Mörser leer 0 → 2“, price: bool }.
- */
-function steerCostLine(r) {
-  const row = (x) => t('{name} leer {a} → {b}', { name: def(x.type).name, a: x.from, b: x.to });
-  const parts = [...r.relief.map(row), ...r.price.map(row)];
-  if (!r.price.length) parts.push(t('Preis: keiner'));
-  return { cost: t('Mit ★: {list}', { list: parts.join(' · ') }), price: r.price.length > 0 };
-}
-
-// CEO 06.12. (Frostsee W8): trial of the ★ question – both choices on copies up to steerHorizon, stepped in slices
-// after the forecast like the build trial. Runs again when buildings, ★ or the wave change (forecastKey).
-const sq = { of: null, key: '', job: null, shown: null };
-const steerKey = (h) => `${fc.key}|${h.id}|${h.wave}|${h.rivals.join(',')}`;
-function updateSteerTrial(budgetMs) {
-  const h = forecastable(state) ? steerAhead(state) : null;
-  const key = h ? steerKey(h) : '';
-  if (sq.of !== state || key !== sq.key) Object.assign(sq, { of: state, key, job: h ? steerTrialStart(state, h) : null, shown: null });
-  if (!sq.job) return;
-  const t0 = performance.now();
-  while (!steerTrialStep(sq.job, CONFIG.forecast.sliceTicks) && performance.now() - t0 < budgetMs);
-  if (sq.job.done) { sq.shown = steerTrialResult(sq.job); sq.job = null; }
-}
-
-/** Probe Werk-Vorrang: panel text of the ★ toggle of a factory (sim/steer.js steerOf), or null. */
-function steerModel(st) {
-  if (!st) return null;
-  const goods = st.goods.map((g) => low(goodName(g))).join(' + ');
-  let note;
-  if (st.prio) note = goods ? t('Bekommt {goods} vor allen anderen Werken.', { goods }) : t('Bekommt seine Güter vor allen anderen Werken.');
-  else if (st.taker) note = t('{good} geht zuerst an: {name}. ★ Vorrang holt es hierher.', { good: goodName(st.taker.good), name: def(st.taker.type).name });
-  else note = t('★ Vorrang: Dieses Werk bekommt seine Güter vor den anderen Werken.');
-  return { prio: st.prio, note, warn: !st.prio && !!st.taker };
-}
-
-// --- Tutorial + context tips ---------------------------------------------------------
-
-function setTutorial(progress) {
-  const wasOn = tutorialActive();
-  meta.tutorial = typeof progress === 'number' && progress >= stepCount() ? 'done' : progress;
-  saver.saveMeta(meta);
-  // QA: the challenge waits until the tutorial is over, then shows once (also after skipping).
-  // U6 (03.12.): the first match has no challenge toast (the goal bar shows the star); it comes from the second match on.
-  const intro = wasOn && meta.tutorial === 'done' && !isOver(state) && playedBefore() ? challengeIntro(state) : null;
-  if (intro) ui.showToast(intro, 6000, false, true);
-  if (meta.tutorial === 'done' && state.hold) dispatch({ type: 'hold', on: false });
-}
-
-function markTipSeen(id) {
-  if (!id || meta.tipsSeen[id]) return;
-  meta.tipsSeen[id] = true;
-  saver.saveMeta(meta);
-}
-
-/** Screen rectangle of a tile block [col, row, w, h]. */
-function tileRect([c, r, w, h]) {
-  const a = worldToScreen(cam, c * T, r * T);
-  return { x: a.x, y: a.y, w: w * T * cam.zoom, h: h * T * cam.zoom };
-}
-
-/** The tutorial runs only on its own map; on other maps it waits (and tips show). */
-function tutorialActive() {
-  return meta.tutorial !== 'done' && state.mapId === CONFIG.tutorialMap;
-}
-
-const autoStep = { index: null, at: 0, wave: 0 }; // when the current `auto` step came on screen
-/** Advances finished steps, keeps the countdown hold in sync, feeds the coach card. */
-function updateTutorial() {
-  if (!tutorialActive()) {
-    if (routeView !== null) leaveRouteView(); // „Überspringen“ in step 1
-    ui.setCoach(null);
-    // QA 2026-11-30: a new stage card is read in the build phase – the countdown stands until „Verstanden“.
-    // Erstspieler-Pass 2026-12-03: in the guided first match the countdown always waits for the player.
-    const hold = state.phase === 'build' && (ui.stagePending() || (CONFIG.tutorial.guided.hold && isGuided(meta.stars, state)));
-    if (hold !== !!state.hold) dispatch({ type: 'hold', on: hold });
-    return;
-  }
-  if (isOver(state)) { setTutorial('done'); ui.setCoach(null); return; }
-  const i = settle(meta.tutorial, state);
-  if (i !== meta.tutorial) {
-    // Asked building placed: leave build mode, so the next spotlight is easy to follow.
-    const prev = stepAt(meta.tutorial);
-    if (prev?.build && tool === prev.build) tool = null;
-    setTutorial(i);
-  }
-  const step = stepAt(meta.tutorial);
-  if (routeView !== null && routeView !== meta.tutorial) leaveRouteView();
-  if (!step) { ui.setCoach(null); return; }
-  if (step.auto) {
-    // QA 2026-12-01: the last card does not block the tips – it closes after a few seconds or with the next wave.
-    const now = performance.now() / 1000;
-    if (autoStep.index !== meta.tutorial) Object.assign(autoStep, { index: meta.tutorial, at: now, wave: state.wave });
-    if (autoEnds(step, now - autoStep.at, state.wave - autoStep.wave)) { setTutorial(meta.tutorial + 1); ui.setCoach(null); return; }
-  }
-  const hold = wantsHold(step, state);
-  if (hold !== !!state.hold) dispatch({ type: 'hold', on: hold });
-  // ART O2: the first picture of the match belongs to the HQ lamp – the finder and its dim come after it.
-  if (performance.now() - lightOnAt < CONFIG.tutorial.lightOnSeconds * 1000) { ui.setCoach(null); return; }
-  const focus = focusOf(step, tool, state, speed, !!(ghost?.pinned && ghost.ok && ghost.type === step.build));
-  let rect = null;
-  if (focus?.tile) rect = tileRect(focus.tile);
-  else if (focus?.ui) rect = ui.uiRect(focus.ui);
-  const modal = ui.isModalOpen();
-  ui.setCoach({
-    step: `Tutorial ${meta.tutorial + 1}/${stepCount()}`,
-    index: meta.tutorial,
-    count: stepCount(),
-    sign: stepSign(step),
-    title: step.title ?? null,
-    text: stepText(step, state, ui.openTab(), tool, speed),
-    tap: !!rect && focusTaps(step),
-    next: step.next ?? null,
-    last: meta.tutorial === stepCount() - 1,
-    rect: modal ? null : rect,
-    gate: modal || !step.gate ? null : gateRect(),
-  });
-  if (step.view === 'route' && routeView === null && !modal) showRoute();
-}
-
-// --- Art 2026-12-01: tutorial step 1 shows the whole way of the enemies, entrance to gate ------------
-/** Screen rect of the frame around the exit gate (route 0). */
-function gateRect() {
-  const g = gateSpot(getMap(state.mapId), 0);
-  const s = CONFIG.tutorial.gateFrame;
-  return tileRect([g.x - s / 2, g.y - s / 2, s, s]);
-}
-/** Camera fits the whole path into the free area above the coach card (the card never covers the path). */
-function showRoute() {
-  const card = rectOf('.coach');
-  if (!card || document.querySelector('.coach.up')) return; // the card is not laid out yet: next frame
-  routeView = meta.tutorial;
-  const b = routeBox(getMap(state.mapId), CONFIG.tutorial.routePad);
-  const free = freeArea();
-  free.bottom = Math.min(free.bottom, card.top - CONFIG.camera.freeMargin);
-  // Clean-Pass 2026-12-03 (CEO): a path near the map top takes the map top along – no row under the top bar.
-  const box = { x0: b.x0 * T, y0: snapTop(b.y0 * T, CONFIG.camera.topSnap * T), x1: b.x1 * T, y1: b.y1 * T };
-  glideTo(belowBar(fitBoxView(cam, box, free, CONFIG.camera.startZoom), cam.viewH, free.top));
-}
-/** The step is over: the camera glides back to the start view of the map. */
-function leaveRouteView() {
-  routeView = null;
-  const keep = { x: cam.x, y: cam.y, zoom: cam.zoom };
-  resetCamera();
-  const home = view();
-  Object.assign(cam, keep);
-  glideTo(home);
-}
 
 /**
  * Banner: warnings always (one line at the bottom left, also while a boss lives), else one unseen tip
@@ -1343,33 +1104,6 @@ function updateRest(now) {
   ui.setRestOffer(restOffer({ idle: rest.idle, since: rest.since, now, speed, boosted: rest.from != null }));
 }
 
-// --- Front breaks (SL-025): enemies pass towers without ammo, no armed tower reaches them ----------
-// frontBreak() is checked a few times per second; shown after holdSeconds, kept keepSeconds (no flicker).
-const front = { shown: null, since: 0, last: 0, next: 0, of: null };
-function updateFront(now) {
-  if (front.of !== state || state.phase !== 'wave') { front.shown = null; front.since = 0; front.of = state; if (state.phase !== 'wave') return; }
-  if (now < front.next) return;
-  front.next = now + CONFIG.front.checkSeconds;
-  const f = frontBreak(state);
-  if (f) {
-    front.since ||= now;
-    front.last = now;
-    if (now - front.since >= CONFIG.front.holdSeconds) front.shown = f;
-  } else {
-    front.since = 0;
-    if (front.shown && now - front.last > CONFIG.front.keepSeconds) front.shown = null;
-  }
-}
-
-// --- Path coverage in the build phase (QA 2026-12-01): red dashes where no tower reaches the path ----
-const cover = { shown: null, next: 0, of: null, key: '' };
-function updateCover(now) {
-  const key = `${state.phase}|${state.buildings.length}|${state.buildings.reduce((n, b) => n + (b.ups ? b.ups[0] + b.ups[1] : 0), 0)}`;
-  if (cover.of === state && cover.key === key && now < cover.next) return;
-  cover.of = state; cover.key = key; cover.next = now + CONFIG.cover.refreshSeconds;
-  cover.shown = coverageHint(state);
-}
-
 /**
  * QA 2026-12-02 (Kohlental W8): what a new crossbow needs that the chain does not make (fixFor), or null. The wave
  * preview checks it before it advises a tower, so its advice never makes the forecast worse.
@@ -1429,108 +1163,15 @@ function noteFire() {
 let goldNote = null; // POLISH 1.1: { of: state, wave, note, cost }
 let callBonus = 0; // QA 07.12.: gold of the early call, shown in the wave banner
 
-/** QA 04.12.: the cause text when the chain of `good` has a worked-out or unlinked maker, else null. */
-const brokenMemo = { key: '', text: null };
-function brokenChain(st, good) {
-  let empty = 0;
-  for (const b of st.buildings) if (b.status === 'depleted') empty++;
-  const key = `${st.mapId}|${good}|${st.netRev}|${st.buildings.length}|${empty}`;
-  if (brokenMemo.key !== key) {
-    const link = missingLink(st, good);
-    brokenMemo.key = key;
-    brokenMemo.text = link && (link.depleted || link.offline) ? linkAdvice(link).text : null;
-  }
-  return brokenMemo.text;
-}
-
-/** POLISH 1: „Bolzen fehlen nur 10 % der Zeit“ – the dry share of a forecast whose cause is the firepower. */
-function dryNote(f) {
-  const good = f.demand?.good ?? f.ammo;
-  const name = good && CONFIG.goods[good] ? CONFIG.goods[good].name : t('Munition');
-  return t('{good}: nur {n} % der Zeit leer', { good: name, n: f.lost ?? 1 });
-}
-
 /** Ernte 07.12.: the supply line of the preview carries the last change of the forecast („+5 ♥“) for a few seconds. */
 function withJump(sp) {
   if (!sp?.forecast || jumpPop?.of !== state || !jumpBadgeOn(jumpPop, performance.now() / 1000)) return sp;
   return { ...sp, jump: { text: jumpPop.badge ?? jumpPop.text, level: jumpPop.level } };
 }
 
-function supplyPreview(st) {
-  // QA 2026-12-02: the forecast of the next wave comes first; the last wave is the fallback while it runs.
-  const f = fc.shown && fc.shown.wave === st.wave + 1 ? fc.shown : null;
-  // UX-Pass U4 (CEO 2026-12-03): on Normal and Eisern the preview names problem and place, no build step.
-  const tell = advise();
-  if (f) {
-    let sstep = f.ok || !tell ? null : supplyStep(st, f);
-    // QA 07.12. (Kohlental W14): a production step the trial proved useless gives way to the next step.
-    if (sstep?.kind === 'chain' && sstep.fix) sstep = slowStep(st, f) ?? sstep;
-    // SL-042: a fire step that saves more lives than more ammo comes first; the supply step moves behind „Details“.
-    const fire = f.ok || !tell ? null : duelAdvice();
-    // QA 04.12. (Ausgeschöpft W8): a broken chain (field worked out, maker outside the network) is named on every
-    // difficulty – it is the cause, not a build advice („Holz fehlt: Das Feld ist leer. …“).
-    const broken = f.ok || tell || !f.demand ? null : brokenChain(st, f.demand.good);
-    const hint = f.ok ? FORECAST_OK_HINT : fire ?? sstep?.text ?? broken ?? null;
-    // QA 2026-12-02 (Eisenkessel W10): demand against production as a bar, the build advice as a light part.
-    // POLISH 1.1: idle gold that holds the wave as upgrades is the one advice (goldPreview).
-    const gold = f.lives > 0 ? goldPreview(f) : null;
-    const need = needBar(f.demand, sstep?.kind === 'chain' && !fire && !gold ? sstep.gain : 0);
-    if (need) need.level = barLevel(f);
-    // QA 2026-12-02 (Kohlental W6/W7): green only when the wave costs no life; else red with cause and step.
-    if (f.lives > 0) {
-      // CEO 2026-12-02: only a step the trial proved better (undefined while it runs, null: no single build helps).
-      // POLISH 1.1 (CEO 03.12., Kohlental W10): with the gold plan the build step moves behind „Details“.
-      const step = gold ? undefined : tell ? checkedNow() : undefined;
-      // POLISH 1 „Was fehlt?“: the defeat window's rule (sim/breach.js ammoIsCause) – a little dry time with
-      // strong enemies is „Türme zu schwach“ here as there, with the dry share as a note.
-      const ammo = forecastAmmoCause(st, f);
-      // QA 07.12. (Frostsee W8): towers that stand the whole wave empty are the cause in front, at their maker
-      // („Flak leer – Flakwerk bekommt zu wenig Eisen“), whatever the share of the other towers.
-      const empty = f.ok ? null : emptyLine(f.empty);
-      const powerFirst = !f.ok && !ammo && !empty;
-      // QA 08.12. (Vorposten W12): hits that bounce off name the armour, as the defeat window does (armorCause).
-      const weak = f.armor && !cover.shown?.low ? armorWord(f.armor) : cover.shown?.low ? t('Reichweite fehlt') : t('Türme zu schwach');
-      const cause = powerFirst ? `${weak} · ${dryNote(f)}`
-        : livesCause(f, step, !!cover.shown?.low, step === 'chain' ? crossbowFix() : null);
-      // Clean-Pass 2026-12-03 (Art, Kohlental W12): head, bar and one advice. With an ammo shortage the advice is the
-      // supply step; the empty share („Türme 16 % der Zeit leer“) moves behind „Details“.
-      const step2 = gold && !f.ok && hint ? ` · ${hint}` : '';
-      // HUD-Entwurf (CEO 09.12.): the lives left as a bar under the head (share 0..1), like the ammo bar of a tower.
-      const out = { ok: false, short: ammo, armor: powerFirst && !cover.shown?.low ? weak : null, lives: f.lives, level: 'low', text: forecastHead(f, st.lives), keep: st.lives > 0 ? Math.max(0, st.lives - f.lives) / st.lives : 0,
-        cause: f.ok || powerFirst || empty ? cause : null, detail: powerFirst || empty ? null : f.ok ? null : fire && !gold ? `${cause} · ${sstep.text}` : `${cause}${step2}`, hint: f.ok || gold ? null : hint,
-        need, show: !f.ok && !!f.list?.length, forecast: true, fire: !!fire && !gold, go: goLabel(st, fire || gold ? null : sstep), gold };
-      // QA 08.12. (Hafenfestung W18): a storm that costs the lives at its gate is the cause in front („Sturm am Nordtor: 36
-      // Schildträger“); the supply cause moves behind „Details“.
-      if (f.storm) Object.assign(out, { storm: f.storm, cause: stormLine(f.storm), detail: out.cause ?? out.detail });
-      // QA 09.12. (Polarnacht W25): a boss that falls near the gate and whose brood runs through is the cause in front
-      // („Dampfkoloss fällt zu spät: 12 Schwärme laufen durch“), with the heavy-hit tiers as the advice.
-      else if (f.brood) Object.assign(out, { brood: f.brood, short: false, armor: null, cause: broodLine(f.brood), detail: out.cause ?? out.detail, hint: out.gold ? null : broodAct(f.brood) });
-      return out;
-    }
-    // QA 07.12. (Kohlental W10–W13, „Prognose: 4 % leer“ and a rat without effect): a wave that costs no life holds.
-    // The head says so in ♥ terms; the dry share is the one small line, and no build step is offered.
-    const holds = holdsView(f);
-    if (holds) return { ok: true, short: false, level: null, text: holds.text, keep: 1, cause: holds.cause, hint: null, need: null, show: false, forecast: true, go: null };
-    // Art 2026-12-03 (Rostfluss W12): „1 % leer“ is amber, red only from CONFIG.preview.forecastLowShare.
-    return { ok: f.ok, short: !f.ok, level: forecastLevel(f), text: forecastLine(f), hint, need, show: !f.ok && !!f.list?.length, forecast: true, go: goLabel(st, fire ? null : sstep) };
-  }
-  // QA 08.12. (Eisenkessel W14): the forecast of the new build phase still runs – say so, not the last wave's line.
-  if (forecastable(st)) return { pending: true, ok: false, short: false, level: 'wait', text: t('Prognose rechnet …'), hint: null, show: false };
-  const c = supplyCheck(st);
-  if (!c) return null;
-  // QA 2026-12-01: severity (share of fire time, red/orange) and the one measured best step, not three options.
-  const step = c.ok || !tell ? null : supplyStep(st, c);
-  const hint = c.ok ? t('kein Turm stand leer') : step?.text ?? null;
-  return { ok: c.ok, level: c.level ?? null, text: supplyLine(c), hint, show: !c.ok && !!c.list?.length, go: goLabel(st, step) };
-}
-
 // Spielgefühl (v0.65.0, QA 2026-12-01): a tap on the supply line of the preview shows where the ammo was missing –
 // the towers that stood empty in the last wave get a ring with their empty time, the camera frames them.
 let dryMark = null; // { list: [{ id, secs }], until } (real seconds)
-/** Erstspieler-Pass (CEO 2026-12-03): the button word of the preview advice – where a tap leads (stepTarget). */
-function goLabel(st, step) {
-  return step ? stepTarget(st, step).label : null;
-}
 
 function showDryTowers() {
   // QA 2026-12-02: with a forecast the button shows the towers that would stand empty in the next wave.
@@ -1623,75 +1264,10 @@ function dryMarkView(now) {
   return { list: dryMark.list, spot: dryMark.spot, left: dryMark.until - now };
 }
 
-// --- Alarm (QA, SL-025): where do enemies break through, and what did it cost? ----------------
-const alarm = { lives: null, lost: 0, until: 0, map: null, gate: 0, spot: null, showing: null }; // gate: exit route the alarm points to; spot: front break (tiles)
-
-// POLISH 2 „Schilder“: live enemies on screen (screen px), filled once per UI update, reused (no allocation per frame).
-const foesOnScreen = [];
-const hqPt = [[0, 0]];
-function screenFoes() {
-  let n = 0;
-  for (const e of state.enemies) {
-    if (e.hp <= 0) continue;
-    const p = worldToScreen(cam, e.x * T, e.y * T);
-    if (p.x < 0 || p.y < 0 || p.x > cam.viewW || p.y > cam.viewH) continue;
-    if (n < foesOnScreen.length) { foesOnScreen[n][0] = p.x; foesOnScreen[n][1] = p.y; } else foesOnScreen.push([p.x, p.y]);
-    n++;
-  }
-  foesOnScreen.length = n;
-}
-
-function updateAlarm(now) {
-  alarm.showing = null; // exit route of the gate the alarm arrow points to (its gate sign hides)
-  if (alarm.map !== state.mapId || alarm.lives === null || state.lives > alarm.lives) { alarm.lives = state.lives; alarm.lost = 0; alarm.map = state.mapId; alarm.gate = 0; }
-  if (trackLoss(alarm, state.lives, state.phase, now)) ui.flashHurt();
-  const map = getMap(state.mapId);
-  const nearT = CONFIG.alarm.nearTiles;
-  // SL-032 map 5: the alarm points to the gate the most advanced enemy near an exit heads for.
-  let near = null;
-  if (state.phase === 'wave') {
-    for (const e of state.enemies) {
-      if (e.hp <= 0) continue;
-      const rest = routeLen(map, e.route) - e.pos;
-      if (rest <= nearT && (!near || rest < near.rest)) near = { rest, route: e.route };
-    }
-  }
-  if (near) alarm.gate = exitRoute(map, near.route);
-  // SL-025: no enemy at the gate yet, but the front breaks – the alarm points to the gap.
-  // QA 07.12.: a held front (second row, frontBreak held) costs no life – no red alarm at the edge.
-  alarm.spot = !alarm.lost && !near && front.shown && !front.shown.held ? { x: front.shown.x, y: front.shown.y } : null;
-  if ((!alarm.lost && !near && !alarm.spot) || ui.isTitleOpen()) { ui.setAlarm(null); return; }
-  const g = alarm.spot ?? gateSpot(map, alarm.gate ?? 0);
-  const s = worldToScreen(cam, g.x * T, g.y * T);
-  const A = CONFIG.alarm.inset;
-  const box = { l: A.side, r: cam.viewW - A.side, t: A.top, b: cam.viewH - A.bottom };
-  const onScreen = s.x >= box.l && s.x <= box.r && s.y >= box.t && s.y <= box.b;
-  // A visible front break shows itself on the map (red reach); the arrow only points to one off screen.
-  if (alarm.spot && onScreen) { ui.setAlarm(null); return; }
-  let { x, y } = s;
-  if (!onScreen) {
-    // Point on the inset box edge in the direction of the gate, seen from the box centre.
-    const cx = (box.l + box.r) / 2;
-    const cy = (box.t + box.b) / 2;
-    const dx = s.x - cx;
-    const dy = s.y - cy;
-    const f = Math.min(dx ? (dx > 0 ? box.r - cx : box.l - cx) / dx : Infinity, dy ? (dy > 0 ? box.b - cy : box.t - cy) / dy : Infinity);
-    x = cx + dx * f;
-    y = cy + dy * f;
-  }
-  if (!alarm.spot) alarm.showing = alarm.gate ?? 0;
-  // POLISH 2 „Schilder“ (QA 04.12. Hafenfestung, Art 05.12. Eisenkessel W15): over enemies or the HQ the marker is
-  // see-through, so the fight under it stays readable.
-  const lift = onScreen ? CONFIG.alarm.lift : 0;
-  const ar = { left: x - CONFIG.alarm.halfW, right: x + CONFIG.alarm.halfW, top: y - lift - CONFIG.alarm.halfH, bottom: y - lift + CONFIG.alarm.halfH };
-  const hq = map.hq ? worldToScreen(cam, (map.hq.col + 1) * T, (map.hq.row + 1) * T) : null;
-  hqPt[0][0] = hq?.x ?? -1e4; hqPt[0][1] = hq?.y ?? -1e4;
-  const thin = foesUnder(ar, foesOnScreen) > 0 || foesUnder(ar, hqPt, T * cam.zoom) > 0;
-  ui.setAlarm({
-    x, y, off: !onScreen, thin, angle: Math.atan2(s.y - y, s.x - x), fade: lossFading(alarm, now),
-    text: alarm.lost ? `−${alarm.lost} ♥` : alarm.spot ? t('Front bricht') : t('Gegner am Tor'),
-  });
-}
+// Code-Atlas Scheibe 15/16: front break, path coverage, edge signs and the alarm (src/mapwatch.js).
+const mapWatch = createMapWatch(ui, cam, () => state);
+const { front, cover, alarm } = mapWatch;
+const supplyPreview = createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice, slowStep, goldPreview, checkedNow });
 
 /** Camera glides to the gate of exit route `route`; the view shows the last stretch of the path before it. */
 function glideToGate(route) {
@@ -1707,66 +1283,6 @@ function glideToEntry(route) {
   glideTo({ x: e.x * T + e.dx * k * cam.viewW / cam.zoom, y: e.y * T + e.dy * k * cam.viewH / cam.zoom, zoom: cam.zoom });
 }
 
-let entrySigned = []; // routes whose entrance has an edge sign (updateGateSigns)
-let labelAvoid = []; // screen rects of cards and HUD (updateGateSigns) – map labels stay off them
-// Art 2026-12-03 (Rostfluss W12): text width of a gate sign (bold 14 px like .gate-sign), cached per name.
-const signWidths = new Map();
-let signCtx = null;
-function signTextW(name) {
-  let w = signWidths.get(name);
-  if (w == null) {
-    signCtx ??= document.createElement('canvas').getContext('2d');
-    signCtx.font = `800 ${THEME.css['fs-body']} ${THEME.font}`; // = style.css .gate-sign b
-    w = Math.ceil(signCtx.measureText(name).width);
-    signWidths.set(name, w);
-  }
-  return w;
-}
-/** QA 2026-12-01 (Eisenkessel): a sign at the screen edge for every gate off screen (src/gatesign.js). */
-function updateGateSigns() {
-  // POLISH 2 „Schilder“: the cards and the HUD also keep the map labels of the renderer free (view.avoid).
-  const cards = ui.isTitleOpen() ? [] : ui.cardRects();
-  const hud = ui.isTitleOpen() ? [] : ui.hudRects();
-  labelAvoid = cards.concat(hud);
-  if (ui.isTitleOpen() || ui.isModalOpen() || isOver(state)) { ui.setGateSigns([]); ui.setBossPointers([]); entrySigned = []; return; }
-  const map = getMap(state.mapId);
-  const mapDef = CONFIG.maps[state.mapId];
-  const gates = gatesOf(map)
-    .map((g, i) => ({ route: g.route, name: gateName(mapDef, i), s: worldToScreen(cam, g.x * T, g.y * T) }))
-    .filter((g) => g.route !== alarm.showing);
-  // QA 2026-12-01 (Kupferschlucht): the entrance gets a sign, too, so the player sees where the enemies come from.
-  // ART E3.2: the signs of a route with a boss this wave carry its dome icon and pulse 2× the first time they show.
-  const routes = bossRoutes(state);
-  // POLISH 2 „Schilder“ (QA 04.12. Hafenfestung: 6 signs at once): after the first waves the player knows where the
-  // enemies come from – an entrance sign stays only on a route with a boss this wave.
-  const early = state.wave <= CONFIG.gateSign.entryWaves;
-  for (const e of entriesOf(map)) {
-    if (early || routes.has(e.route)) gates.push({ route: e.route, name: entryName(map, e.route), kind: 'entry', s: worldToScreen(cam, e.x * T, e.y * T) });
-  }
-  if (bossPulse.st !== state || bossPulse.wave !== state.wave) { bossPulse.st = state; bossPulse.wave = state.wave; bossPulse.done.clear(); }
-  for (const g of gates) {
-    g.boss = routes.get(g.route) ?? null;
-    g.halfW = signHalfW(signTextW(g.name), g.kind) + (g.boss ? CONFIG.gateSign.size.boss / 2 + CONFIG.gateSign.size.gap / 2 : 0);
-  }
-  const A = CONFIG.alarm.inset;
-  const box = { l: A.side, r: cam.viewW - A.side, t: A.top, b: cam.viewH - A.bottom };
-  const signs = gateSigns(gates, box, cards, { l: 0, r: cam.viewW, t: 0, b: cam.viewH }, hud);
-  for (const sg of signs) {
-    // POLISH 2 „Schilder“ (QA 06.12. Salzküste W12: „Anmarsch“ on the first enemies): over enemies a sign is see-through.
-    sgRect.left = sg.x - sg.halfW; sgRect.right = sg.x + sg.halfW;
-    sgRect.top = sg.y - CONFIG.gateSign.halfH; sgRect.bottom = sg.y + CONFIG.gateSign.halfH;
-    sg.thin = foesUnder(sgRect, foesOnScreen) > 0;
-    const key = `${sg.kind}|${sg.route}`;
-    if (sg.boss && state.phase === 'wave' && !bossPulse.done.has(key)) { bossPulse.done.add(key); sg.pulse = true; }
-  }
-  entrySigned = signRoutes(signs); // QA 2026-12-02: a front with an edge sign shows no name on the map
-  ui.setGateSigns(signs);
-  // ART E3.2: a pointer at the edge for every boss off screen (tap: the camera glides to it)
-  ui.setBossPointers(clearOfSigns(bossPointers(state, box, (x, y) => worldToScreen(cam, x * T, y * T)), signs));
-}
-const sgRect = { left: 0, top: 0, right: 0, bottom: 0 };
-const bossPulse = { st: null, wave: -1, done: new Set() }; // gate signs that pulsed for the boss of this wave
-
 /** ART R2: scenery groups lived in (one per 3 held waves without loss); the newest one moves in with the coins of R1. */
 let homesMemo = { of: null, len: -1, n: 0 };
 function homesNow(now) {
@@ -1774,6 +1290,13 @@ function homesNow(now) {
   if (homesMemo.of !== state || homesMemo.len !== h.length) homesMemo = { of: state, len: h.length, n: homeCount(h, startLives(state), waveCount(state)) };
   if (held?.of === state && now - held.at < CONFIG.anim.held.coins.at) return Math.min(held.homesBefore, homesMemo.n);
   return homesMemo.n;
+}
+
+/** QA-Spaß 13.12.: „🔥 9 Gegner zugleich · 1.240 Schaden“ over the flamer of the held wave (heldfx.js fireTag), or null. */
+function fireTagView(now) {
+  if (held?.of !== state || state.phase !== 'build') return null;
+  const f = state.stats?.history.at(-1)?.fire;
+  return f ? fireTag(f, state.buildings.find((b) => b.id === f.id), now - held.at, T) : null;
 }
 
 /** ART R1: the deferred report of the held wave (once). */
@@ -1808,13 +1331,13 @@ function updateHeld(now) {
 function updateUI() {
   flow.sample(state);
   const heldAge = updateHeld(performance.now() / 1000);
-  updateFront(performance.now() / 1000);
-  screenFoes();
-  updateAlarm(performance.now() / 1000);
-  updateGateSigns();
+  mapWatch.updateFront(performance.now() / 1000);
+  mapWatch.screenFoes();
+  mapWatch.updateAlarm(performance.now() / 1000);
+  mapWatch.updateGateSigns();
   updateLearn();
   ui.setNetOverlay(netOverlay);
-  ui.setFp(Math.floor(state.fp), anyResearchable(), researchUrged());
+  ui.setFp(Math.floor(state.fp), anyResearchable(state), researchUrged());
   ui.setResources([
     // QA 2026-11-30: gold turns orange while lives are missing and it would buy 3 crossbows.
     [idleGold(state.gold, state.lives, startLives(state)) ? 'gold idle' : 'gold', '', state.phase !== 'build' ? state.gold : prevPhase === 'wave' ? state.gold - state.lastBonus : goldShown(state.gold, held?.gold, heldAge)], // R1: the wave gold comes with the coins
@@ -1825,7 +1348,7 @@ function updateUI() {
   watch.watchShift();
   if (challengeToast) { ui.showToast(challengeToast, 3200, true, true); challengeToast = null; } // U6: after the action's own reply
   tellNews(state, { toast: ui.showToast, modalOpen: ui.isModalOpen, openThaw }); // matchnews.js: one toast per event
-  ui.setTool(tool, state.gold, unlockedSet(), availableCache, tool ? toolBalance(tool) : null, limitsView(), pricesOf(state));
+  ui.setTool(tool, state.gold, unlockedSet(), availableCache, tool ? toolBalance(tool) : null, limitsView(), pricesOf(state), tool === 'acidSprayer' ? acidVulnNote(state.mapId) : '');
   ui.setChainPlan(chainPlanView());
   ui.setInfo(info.infoModel());
   revealSelection();
@@ -1865,7 +1388,7 @@ function updateUI() {
     }
     const piers = getMap(state.mapId).piers;
     noteFire();
-    ui.setPreview(t('Welle {n}', { n: state.wave + 1 }), freshMarked(wavePreview(state.wave + 1, piers ? piers.length : 1, state)), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), advise() ? coverView() : plainCover(coverView()), countChange(state.wave + 1, state), withJump(supplyPreview(state)), steerPreview(state));
+    ui.setPreview(t('Welle {n}', { n: state.wave + 1 }), freshMarked(wavePreview(state.wave + 1, piers ? piers.length : 1, state)), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), advise() ? coverView() : plainCover(coverView()), countChange(state.wave + 1, state), withJump(supplyPreview(state)), steer.steerPreview(state), finalePreview());
   } else if (state.phase === 'wave') {
     // Spielgefühl (v0.46.0): the bar fills as the wave melts; a tap shows the enemy closest to the gate.
     const p = waveProgress(state);
@@ -2204,7 +1727,7 @@ const loop = createLoop({
     updateSuggestions();
     updateSupply(t0 / 1000);
     updateSoon(t0 / 1000);
-    updateCover(t0 / 1000);
+    mapWatch.updateCover(t0 / 1000);
     updateForecast(t0 / 1000);
     updateUI();
     refreshGhost();
@@ -2221,7 +1744,7 @@ const loop = createLoop({
       const flag = flagPose(state.phase, sinceHeld, now - waveStartAt);
       flagPhase += Math.min(0.1, Math.max(0, now - flagLast)) * flag.flutter * (speed ? 1 : 0); // stands still in a pause
       flagLast = now;
-      renderer.draw(state, cam, { flag: flag.lift, flagPhase, arrows: arrowLoud(state.phase, sinceHeld, now - waveStartAt), homes: homesNow(now), valid: validGrid, showNet: netShown, selectedId, tool, ghost, plan: shownPlan()?.steps ?? null, suggest, supply, wayGain: info.wayView(), landSpots: landSpots(), breach: breachView(), breachPlate: !ui.isModalOpen(), front: front.shown, cover: cover.shown, dry: dryMarkView(now), gaps: netGaps(state), gapStar: gapCostsStar(state), labelBox: gapLabelBox(), soon, signRoutes: entrySigned, avoid: labelAvoid, speed, time: state.time, now, layers: probeLayers });
+      renderer.draw(state, cam, { flag: flag.lift, flagPhase, arrows: arrowLoud(state.phase, sinceHeld, now - waveStartAt), homes: homesNow(now), fireTag: fireTagView(now), valid: validGrid, showNet: netShown, selectedId, tool, ghost, plan: shownPlan()?.steps ?? null, suggest, supply, wayGain: info.wayView(), landSpots: landSpots(), breach: breachView(), breachPlate: !ui.isModalOpen(), front: front.shown, cover: cover.shown, touching: touch.working(), dry: dryMarkView(now), gaps: netGaps(state), gapStar: gapCostsStar(state), labelBox: gapLabelBox(), soon, signRoutes: mapWatch.view.signed, avoid: mapWatch.view.avoid, speed, time: state.time, now, layers: probeLayers });
     }
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },
@@ -2339,47 +1862,8 @@ function handleCrash(err) {
 window.addEventListener('error', (e) => handleCrash(e.error ?? e.message));
 window.addEventListener('unhandledrejection', (e) => handleCrash(e.reason));
 
-// Debug/smoke hook (used by scripts/smoke.mjs). Keep side-effect free for players.
-window.__game = {
-  get state() { return state; }, dispatch, cam,
-  // QA scripts: start a map without the tutorial and pick a build tool as a player would.
+// Debug/smoke hooks (scripts/smoke.mjs, QA and art scripts) – Code-Atlas Scheibe 26: devhooks.js.
+installDevHooks({ now: () => state, dispatch, cam, renderer, ui, hudCover, closeTitle,
   start: (mapId, difficulty) => newGame(false, mapId, difficulty),
   pick: (type) => { tool = type; ghost = null; selectedId = null; },
-  // Art checks: open the panel of a building (panel height at 1180×820).
-  select: (id) => { tool = null; ghost = null; selectedId = id; },
-  // U9 „Karte frei“ (tests/hud-cover.mjs): path tiles of the map in the current view under a HUD element.
-  hudCover: () => hudCover(),
-  // POLISH 2 (tests/tap-cover.mjs): the screen point of a tile centre (CSS px) and a toast as the game shows it.
-  tileAt: (c, r) => { const p = worldToScreen(cam, (c + 0.5) * T, (r + 0.5) * T); return [p.x, p.y]; },
-  toast: (text, soft = false) => ui.showToast(text, 2500, false, soft),
-  // POLISH 2 „Schilder“ (tests/sign-cover.mjs): canvas labels of the last frame (screen rects), live enemies on screen,
-  // and whether a screen rect covers the centre of a path tile.
-  labels: () => renderer.labels,
-  foes: () => state.enemies.filter((e) => e.hp > 0).map((e) => { const p = worldToScreen(cam, e.x * T, e.y * T); return [p.x, p.y]; }),
-  pathUnder: (r) => {
-    const map = getMap(state.mapId);
-    const a = screenToWorld(cam, r.left, r.top);
-    const b = screenToWorld(cam, r.right, r.bottom);
-    for (let row = Math.max(0, Math.floor(a.y / T)); row <= Math.min(map.rows - 1, Math.floor(b.y / T)); row++) {
-      for (let c = Math.max(0, Math.floor(a.x / T)); c <= Math.min(map.cols - 1, Math.floor(b.x / T)); c++) {
-        const x = (c + 0.5) * T;
-        const y = (row + 0.5) * T;
-        if (x > a.x && x < b.x && y > a.y && y < b.y && map.terrain[row * map.cols + c] === TERRAIN.path) return true;
-      }
-    }
-    return false;
-  },
-};
-// Scripted smoke run: a small working defence, then fast-forward into wave 1.
-window.__smoke = () => {
-  closeTitle(); // the scripted run plays the match behind the main menu
-  if (state.buildings.length === 1 && state.wave === 0) {
-    for (const [building, col, row] of [['sawmill', 11, 7], ['boltshop', 10, 9], ['crossbow', 9, 5], ['crossbow', 8, 10], ['crossbow', 7, 6]]) {
-      dispatch({ type: 'build', building, col, row });
-    }
-    dispatch({ type: 'startWave' });
-    const dt = 1 / CONFIG.sim.tickRate;
-    for (let i = 0; i < 22 * CONFIG.sim.tickRate; i++) step(state, dt);
-    selectedId = state.buildings.find((b) => b.type === 'crossbow')?.id ?? null;
-  }
-};
+  select: (id) => { tool = null; ghost = null; selectedId = id; } });

@@ -386,7 +386,8 @@ export function upChainRow(c) {
 /** Clean-Pass 2026-12-03: lines of the tower panel that stay visible; the rest waits behind „Details“. */
 // HUD-Entwurf (CEO 09.12.): fixed order head → ammo → details → upgrades. Rang, Verbund and Zeughaus wait in „Details“
 // (the map shows rank and Verbund); a bottleneck stays under the ammo.
-export const TOWER_HEAD_LINES = new Set([t('Munition'), t('Engpass')]);
+// QA 12.12. (Probe „Säure zersetzt“): „Zersetzt“ (+40 % and what it brought) stays visible – it is the reason to build the acid.
+export const TOWER_HEAD_LINES = new Set([t('Munition'), t('Engpass'), t('Zersetzt')]);
 export const DETAILS_LABEL = { closed: t('Details: Nachschub, Werte, Ziel ▾'), open: t('Details schließen ▴') };
 // Clean-Pass (Art 2026-12-03): end buttons in one short line each; the plan on „Weiter“ fits the button height.
 /** ART J1.2: the phase sign of an endless shift (shiftview.js signShapes) as an SVG of `size` px. */
@@ -424,6 +425,19 @@ export const PREVIEW_MORE = { closed: t('Details: Stärke, Reichweite ▾'), ope
 /** HUD-Entwurf (CEO 09.12.): lives left after the forecast as a bar (keep 0..1 from main.js supplyPreview). */
 export function keepBar(supply) {
   return supply.keep == null ? [] : [el('i', { class: 'keep', style: `--p:${supply.keep}` })];
+}
+
+/**
+ * SL-Lead 12.12. (QA-Spaß Nordlager): the chip „Finale (Welle 25): …“ (wavebar.js finaleView). With a tower of the gold
+ * plan (id) it is a button: a tap shows that tower (onAlertTap, like the gold plan chip).
+ */
+export function finaleChip(f, handlers) {
+  const parts = [el('b', {}, f.text), ...(f.id != null ? [el('span', { class: 'sgo' }, t('Turm ›'))] : []), ...(f.sub ? [el('small', {}, f.sub)] : []),
+    ...(f.tempo ? [el('small', { class: 'act' }, f.tempo)] : []), ...(f.cause ? [el('small', { class: 'need' }, f.cause)] : []), ...(f.plan ? [el('small', { class: 'act gold' }, f.plan)] : [])];
+  const cls = `chip supply finale ${f.level}`;
+  return f.id != null
+    ? el('button', { class: `${cls} go`, 'aria-label': f.text, onclick: () => handlers.onAlertTap?.(f.id) }, ...parts)
+    : el('span', { class: cls }, ...parts);
 }
 
 /** UX-Pass U4: size of the wave – „36 Läufer“ for one type, else „73 Gegner“ (head and folded line). */

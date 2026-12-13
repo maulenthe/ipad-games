@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.85.0',
+  version: '0.105.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -368,8 +368,11 @@ export const CONFIG = {
     castle: { radius: 44 },
     entryDistance: 260, // road distance from the keep where the day preview marks the attack
     attackEntranceOffset: 30, // marker in front of the road entrance
+    campBack: 48, // NK-115: the enemy camp stands this far down the road behind the marker; the night starts when the first enemy reaches it
     slotRadius: 26, // drawn radius
+    arriveEpsilon: 0.5, // px: a raider this close to its stop point has arrived (float safety)
     tapRadius: 40, // touch tolerance, world units
+    enemyCardSeconds: 4, // a tapped enemy's card stays this long (night)
   },
 
   // Ways around a wall: enemies on foot walk around a wall end if the extra way fits their patience (enemy `detour`).
@@ -409,9 +412,9 @@ export const CONFIG = {
     pointsPerNight: 1,
     pointsPerBoss: 3,
     branches: [
-      { name: 'Wirtschaft', nodes: ['tax', 'trade', 'builders', 'charter'] },
-      { name: 'Militär', nodes: ['armory', 'guard', 'volleys', 'drill'] },
-      { name: 'Magie', nodes: ['blessing', 'spring', 'embers', 'reservoir'] },
+      { id: 'economy', name: 'Wirtschaft', nodes: ['tax', 'trade', 'builders', 'charter'] },
+      { id: 'military', name: 'Militär', nodes: ['armory', 'guard', 'volleys', 'drill'] },
+      { id: 'magic', name: 'Magie', nodes: ['blessing', 'spring', 'embers', 'reservoir'] },
     ],
     nodes: {
       tax: { name: 'Steuern', cost: 1, gold: 12, desc: 'Die Burg bringt am Morgen 12 Gold mehr.' },
@@ -419,12 +422,12 @@ export const CONFIG = {
       builders: { name: 'Bauhütte', cost: 3, requires: 'trade', rebuildFactor: 0.25,
         desc: 'Ruinen kosten nur ein Viertel. Am Morgen baut die Bauhütte sie von selbst wieder auf, solange das Gold reicht.' },
       charter: { name: 'Handelsrecht', cost: 8, requires: 'builders', gold: 3, desc: 'Jedes Haus bringt am Morgen weitere 3 Gold.' },
-      armory: { name: 'Waffenkammer', cost: 1, factor: 0.7, damage: 4, desc: 'Der Ausbau auf Stufe 3 kostet bei allen Gebäuden 30 % weniger.' },
+      armory: { name: 'Waffenkammer', cost: 1, factor: 0.7, damage: 4, desc: 'Der Ausbau auf Stufe 3 kostet bei allen Gebäuden 30 % weniger, und Burgpfeile treffen mit +4 Schaden.' },
       guard: { name: 'Kronwache', cost: 2, requires: 'armory', hp: 105, damage: 14, desc: 'Jede intakte Kaserne stellt eine starke Kronwache.' },
       volleys: { name: 'Salven', cost: 3, requires: 'guard', damage: 6, desc: 'Burgpfeile verursachen weitere 6 Schaden.' },
       drill: { name: 'Drill', cost: 8, requires: 'volleys', factor: 1.5, desc: 'Alle Truppen verursachen 50 % mehr Schaden.' },
       blessing: { name: 'Burgsegen', cost: 1, startMana: 30, manaCap: 40, regen: 1, manaCost: 30, heal: 80,
-        desc: 'Heilt die Burg automatisch um 80 LP, wenn ihr mindestens 80 LP fehlen. Kostet 30 Mana.' },
+        desc: 'Mana lädt nachts. Der Segen heilt die Burg automatisch um 80 LP, wenn ihr mindestens 80 LP fehlen. Kostet 30 Mana.' },
       spring: { name: 'Manaquelle', cost: 2, requires: 'blessing', regen: 1, desc: 'Gewinne nachts zusätzlich 1 Mana pro Sekunde.' },
       embers: { name: 'Glut', cost: 3, requires: 'spring', cooldownFactor: 0.7, desc: 'Feuerfallen laden zwischen Auslösungen 30 % schneller.' },
       reservoir: { name: 'Manaspeicher', cost: 8, requires: 'embers', extraMana: 40, desc: 'Dein Mana-Limit steigt um 40.' },
@@ -662,7 +665,7 @@ export const CONFIG = {
       reportNights: 6,
       // NK-092: more towers alone must not hold forever: from this night every enemy gets this much more HP per night.
       hpFromNight: 20, hpPerNight: 0.05 },
-    approach: { steps: 4, maxEnemies: 2 },
+    approach: { steps: 4, maxEnemies: 2, preludeSteps: 8 }, // preludeSteps (NK-115): time lapse until the first enemy reaches its camp
     fastTailAfter: 42,
     fastTailSteps: 2,
     spawnInterval: 1.4, // seconds between enemies of a group
@@ -717,6 +720,15 @@ export const CONFIG = {
     enemies: 250,
     projectiles: 300,
     fx: 120,
+  },
+
+  // QA 12.12.: enemies press the grass down where they walk; the trail shows for `days` mornings.
+  trails: {
+    cell: 20, // world units per grid cell
+    dirs: 8, // blade directions over half a turn
+    full: 6, // walkers for a fully trodden cell
+    days: 2,
+    showSeconds: 3, // a tap on the report's trail line shows the trail stronger this long
   },
 
   fx: {

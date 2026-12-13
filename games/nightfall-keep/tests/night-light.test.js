@@ -1,0 +1,113 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { drawSprite, setSpriteNight } from '../src/sprites.js';
+import { drawPool } from '../src/drawing.js';
+import { THEME } from '../src/theme.js';
+
+// A canvas stand-in that records what is drawn and keeps the drawing state like a real 2D context.
+function recorder() {
+  const calls = [];
+  const ctx = {
+    globalAlpha: 1, globalCompositeOperation: 'source-over', fillStyle: null,
+    drawImage(image, x, y, w, h) { calls.push({ image, x, y, w, h, alpha: this.globalAlpha, op: this.globalCompositeOperation }); },
+    fillRect() {}, createLinearGradient: () => ({ addColorStop() {} }), createRadialGradient: () => ({ addColorStop() {} }),
+  };
+  return { ctx, calls };
+}
+
+function withCanvas(fn) {
+  const made = [];
+  const original = globalThis.document;
+  globalThis.document = { createElement: () => { const c = { getContext: () => recorder().ctx }; made.push(c); return c; } };
+  try { return fn(made); } finally {
+    if (original === undefined) delete globalThis.document;
+    else globalThis.document = original;
+  }
+}
+
+test('NK-113: by night a building sprite gets a moonlit copy on top; by day it is drawn once', () => {
+  withCanvas(made => {
+    const image = { complete: true, naturalWidth: 1024 };
+    const { ctx, calls } = recorder();
+    drawSprite(ctx, image, 0, 0, 64);
+    assert.equal(calls.length, 1, 'by day only the picture');
+    setSpriteNight(0.6);
+    try {
+      drawSprite(ctx, image, 0, 0, 64);
+      drawSprite(ctx, image, 10, 0, 64);
+    } finally { setSpriteNight(0); }
+    assert.equal(calls.length, 5);
+    assert.notEqual(calls[2].image, image, 'the second picture is the moonlit copy');
+    assert.equal(calls[2].image, calls[4].image, 'the copy is made once and reused');
+    assert.equal(made.length, 1);
+    assert.equal(made[0].width, THEME.nightSprite.size, 'the copy is small (not the full 1024 px)');
+    assert.equal(calls[2].alpha, 0.6);
+    assert.equal(ctx.globalAlpha, 1, 'the opacity is restored');
+    drawSprite(ctx, image, 0, 0, 64);
+    assert.equal(calls.length, 6, 'enemies and troops drawn after the buildings stay in full colour');
+  });
+});
+
+test('NK-113: the warm pool is a soft screen-blended ellipse and leaves the drawing state as it was', () => {
+  withCanvas(() => {
+    const { ctx, calls } = recorder();
+    ctx.globalAlpha = 0.7;
+    drawPool(ctx, 100, 50, 74, 44, 0.5);
+    assert.deepEqual([calls[0].x, calls[0].y, calls[0].w, calls[0].h], [26, 6, 148, 88]);
+    assert.equal(calls[0].op, 'screen');
+    assert.equal(calls[0].alpha, 0.5);
+    assert.equal(ctx.globalCompositeOperation, 'source-over');
+    assert.equal(ctx.globalAlpha, 0.7);
+    const stops = THEME.nightLight.stops;
+    for (let i = 1; i < stops.length; i++) assert.ok(stops[i][1] < stops[i - 1][1], 'the light fades without a hard edge');
+    assert.equal(stops.at(-1)[1], 0);
+  });
+});
+
+test('NK-113: every house look has lit windows inside its picture', async () => {
+  const { houseSpriteName } = await import('../src/sprites.js');
+  for (const name of new Set([0, 1, 2].map(houseSpriteName))) {
+    const windows = THEME.nightLight.windows[name];
+    assert.ok(windows?.length, name + ' has windows');
+    for (const [u, v, rx, ry] of windows) {
+      assert.ok(Math.abs(u) + rx < 0.5 && Math.abs(v) + ry < 0.5, name + ': the window lies inside the picture');
+    }
+  }
+});
+
+test('NK-114: the keep in every stage, every barracks, market, guild and mage tower have lit windows; each names a picture in the game', async () => {
+  const { buildingSpriteName } = await import('../src/sprites.js');
+  const { readFileSync } = await import('node:fs');
+  const listed = readFileSync(new URL('../assets/ASSETS.md', import.meta.url), 'utf8');
+  const lit = ['keep-wood', 'keep-castle', 'keep-castle-2-v2', 'keep-castle-3', buildingSpriteName('barracks'),
+    buildingSpriteName('barracks', 'knights'), buildingSpriteName('barracks', 'spears'), buildingSpriteName('house', 'market'),
+    buildingSpriteName('house', 'guild'), buildingSpriteName('mage')];
+  for (const name of lit) assert.ok(THEME.nightLight.windows[name]?.length, name + ' has windows');
+  for (const [name, windows] of Object.entries(THEME.nightLight.windows)) {
+    assert.ok(listed.includes('`' + name + '.png`'), name + ' is a picture the game loads');
+    for (const [u, v, rx, ry] of windows) assert.ok(Math.abs(u) + rx < 0.5 && Math.abs(v) + ry < 0.5, name + ': inside the picture');
+  }
+});
+
+test('NK-122: the moonlit copy multiplies the picture with moon blue and is cut back to the picture outline', () => {
+  const ops = [];
+  const original = globalThis.document;
+  globalThis.document = { createElement: () => ({ getContext: () => ({
+    globalAlpha: 1, globalCompositeOperation: 'source-over', fillStyle: null,
+    drawImage() { ops.push(['image', this.globalCompositeOperation]); },
+    fillRect() { ops.push(['fill', this.globalCompositeOperation]); },
+    createLinearGradient: () => ({ addColorStop() {} }),
+  }) }) };
+  try {
+    const { ctx } = recorder();
+    setSpriteNight(1);
+    drawSprite(ctx, { complete: true, naturalWidth: 512 }, 0, 0, 64);
+  } finally {
+    setSpriteNight(0);
+    if (original === undefined) delete globalThis.document;
+    else globalThis.document = original;
+  }
+  assert.deepEqual(ops, [['image', 'source-over'], ['fill', 'multiply'], ['image', 'destination-in']],
+    'no flat blue veil and no blue square around the picture');
+  for (const key of ['top', 'foot']) assert.match(THEME.nightSprite[key], /^#[0-9a-f]{6}$/, 'moon blue as a colour, not an opacity');
+});

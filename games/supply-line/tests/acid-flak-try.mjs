@@ -10,7 +10,7 @@ for (const kv of sets) {
   keys.reduce((o, x) => o[x], CONFIG)[last] = JSON.parse(v);
 }
 const bots = await import(`./${file}`);
-const s = playBot(bots[name], { mapId, rules: 'campaign', difficulty: 'normal', spend: true });
+const s = playBot(bots[name], { mapId, rules: 'campaign', difficulty: 'normal', spend: true, grow: !!process.env.GROW });
 const gold = {}, dealt = {};
 for (const b of s.buildings) {
   const def = CONFIG.buildings[b.type];
@@ -22,3 +22,5 @@ for (const b of s.buildings) {
 }
 const per = Object.keys(gold).map((k) => `${k} ${(dealt[k] / gold[k]).toFixed(0)}/G (${s.stats.killsBy[k] ?? 0})`).join(' · ');
 console.log(`${mapId} ${name} ${sets.join(' ')}: ${s.phase} W${s.wave} ${s.lives} ♥ ${Math.round(s.time / 60)} min, Gold ${Math.round(s.gold)} | ${per}`);
+const et = s.stats.etch;
+if (et) console.log(`  Säure öffnet: ${et.foes} Gegner, +${Math.round(et.dmg)} Schaden für andere Türme, ${et.kills} Kills`);

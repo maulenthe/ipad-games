@@ -25,8 +25,8 @@ test('ART H4.1: the tutorial finder is 4 brass corners with a light pool, it bre
 });
 
 test('the selection frame on the map stays solid gold', () => {
-  const src = read('src/render.js');
-  const i = src.indexOf('view.selectedId === b.id');
+  const src = read('src/sitemarks.js'); // Code-Atlas Scheibe 18: drawSelection moved out of render.js
+  const i = src.indexOf('export function drawSelection');
   const block = src.slice(i, i + 300);
   assert.match(block, /strokeStyle = THEME\.gold/);
   assert.doesNotMatch(block, /setLineDash/, 'no dashes on the selection');

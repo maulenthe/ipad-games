@@ -9,6 +9,7 @@ import { developmentReason, hasDevelopment } from './sim/development.js';
 import { bankruptcyCause, companyValueBreakdown, loanPayment, weeklyLeasing, weeklyOverhead } from './sim/finance.js';
 import { chapterRestriction } from './sim/scenarios.js';
 import { developmentImpacts } from './sim/route-forecast.js';
+import { routeProfitAdvice } from './sim/report-advice.js';
 import { row, exactPrice, routeName, signed } from './panel-kit.js';
 
 function reportTabs(active, show) {
@@ -76,6 +77,10 @@ export function monthReport(state, ctx) {
   const fixed = fixedParts.reduce((sum, [, n]) => sum + n, 0);
   const routes = [...m.routes].sort((a, b) => b.profit - a.profit);
   const weakest = routes.length > 1 ? routes[routes.length - 1].id : null;
+  const last = routes.at(-1);
+  const advice = last && routeById(state, last.id)
+    ? routeProfitAdvice(last, state.planes.filter(plane => plane.pendingRoute === last.id
+      || (plane.route === last.id && plane.pendingRoute === null)).length) : null;
   const scale = Math.max(1, ...routes.map(({ profit }) => Math.abs(profit)));
   return [
     el('h2', {}, `Wochenbilanz ${m.no}`),
@@ -101,9 +106,7 @@ export function monthReport(state, ctx) {
         el('b', { class: r.profit < 0 ? 'neg' : '' }, money(r.profit),
           el('meter', { class: 'profit-meter' + (r.profit < 0 ? ' neg' : ''), min: 0, max: scale,
             value: Math.abs(r.profit), 'aria-hidden': 'true' }))))),
-    weakest !== null
-      ? el('p', { class: 'muted' }, 'Tipp: Setze bei der schwächsten Route weniger Flugzeuge ein oder ändere den Ticketpreis.')
-      : null,
+    advice ? el('p', { class: 'muted' }, advice) : null,
     el('button', { class: 'btn wide accent', onclick: ctx.closeModal }, 'Weiterspielen'),
   ];
 }

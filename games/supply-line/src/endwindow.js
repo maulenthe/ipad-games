@@ -46,11 +46,12 @@ export function openEndWindow(m, opts, host) {
   host.dropToast();
   const tile = (label, value, sub = '', none = false) => el('div', { class: `end-tile${none ? ' none' : ''}` }, el('b', {}, value), el('span', {}, label),
     sub ? el('span', { class: 'sub' }, sub) : '');
-  const maxKills = Math.max(1, ...m.towers.map((t) => t.kills));
+  // QA-Spaß 13.12. (Brand-Schild): bar and % = share of the damage (m.towers sorted by it), the number = enemies defeated
+  const maxShare = Math.max(1, ...m.towers.map((x) => x.share));
   const towerRows = m.towers.length
-    ? m.towers.map((t) => el('div', { class: 'end-row' }, iconCanvas(t.type, 28), el('span', { class: 'name' }, t.name),
-      el('div', { class: 'bar' }, el('i', { style: `width:${Math.max(3, Math.round((100 * t.kills) / maxKills))}%` })),
-      el('b', {}, `${fmt(t.kills)} · ${t.share} %`)))
+    ? m.towers.map((x) => el('div', { class: 'end-row' }, iconCanvas(x.type, 28), el('span', { class: 'name' }, x.name),
+      el('div', { class: 'bar' }, el('i', { style: `width:${Math.max(3, Math.round((100 * x.share) / maxShare))}%` })),
+      el('b', {}, t('{n} · {p} % Schaden', { n: fmt(x.kills), p: x.share }))))
     : [el('p', { class: 'muted' }, m.noTowers ? CONFIG.stats.noTowerKillsText : CONFIG.stats.noKillsText)];
   let bestLine = null;
   if (m.best) {
@@ -60,8 +61,9 @@ export function openEndWindow(m, opts, host) {
       ups ? el('span', {}, ` (${ups})`) : '');
   }
   // QA 06.12. (Probe „Säure frisst Panzer“): the acid's work for the other towers – it never shows in the kills.
-  const etchLine = m.etch ? el('p', { class: 'end-best end-etch' }, el('span', {}, t('Säure öffnete ')),
-    el('b', {}, t('{n} Panzer (−{a})', { n: fmt(m.etch.foes), a: m.etch.armor })),
+  // Probe „Säure zersetzt“ (12.12.): there every etched enemy counts, not only the armoured ones.
+  const etchLine = m.etch ? el('p', { class: 'end-best end-etch' }, el('span', {}, m.etch.vuln ? t('Säure zersetzte ') : t('Säure öffnete ')),
+    el('b', {}, m.etch.vuln ? t('{n} Gegner (+{v} %)', { n: fmt(m.etch.foes), v: m.etch.vuln }) : t('{n} Panzer (−{a})', { n: fmt(m.etch.foes), a: m.etch.armor })),
     el('span', {}, t(' · +{d} Schaden der anderen Türme · {k} davon besiegt', { d: fmt(m.etch.dmg), k: fmt(m.etch.kills) }))) : '';
   const spendBar = el('div', { class: 'stack' }, ...m.spent.filter((x) => x.share > 0)
     .map((x) => el('i', { class: x.key, style: `width:${x.share}%` })));

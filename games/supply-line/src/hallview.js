@@ -79,7 +79,7 @@ export const HALL_SPOTS = {
  * Draws a hall with its roof teeth in the chain colours (letters, see chainsOf), lit = the factory works (else the
  * colour sinks to idleA), edge = A2 edge light colour or null, feature(ctx, fx, fy, r) draws the front symbol.
  */
-export function drawHall(ctx, x, y, s, chains, lit, edge, feature, way = null) {
+export function drawHall(ctx, x, y, s, chains, lit, edge, feature, way = null, mat = null) {
   // Probe „Werk mit Weiche“ (ART S4): Tempo grows wider (more roof teeth), Sparwerk higher (chimney with copper bands).
   const W = THEME.role.factoryWay;
   const wide = way?.branch === 0 ? way.tier : 0;
@@ -115,16 +115,24 @@ export function drawHall(ctx, x, y, s, chains, lit, edge, feature, way = null) {
   }
   // body
   ctx.beginPath();
-  ctx.roundRect(bx, top, bw, s * H.h, Math.max(1, s * 0.04));
-  ctx.fillStyle = H.body;
+  const br = Math.max(1, s * 0.04);
+  ctx.roundRect(bx, top, bw, s * H.h, br);
+  ctx.fillStyle = mat ? mat.roof : H.body;
   ctx.fill();
+  // ART X1: by day (mat = THEME.role.day.hall) a brick wall strip at the bottom and a roof edge at roof +14 L*
+  const wh = mat ? s * THEME.role.day.wall : 0;
+  if (mat) {
+    ctx.beginPath(); ctx.roundRect(bx, y + s - wh, bw, wh, [0, 0, br, br]);
+    ctx.fillStyle = mat.wall; ctx.fill();
+    ctx.beginPath(); ctx.roundRect(bx, top, bw, s * H.h, br);
+  }
   ctx.strokeStyle = THEME.outline;
   ctx.lineWidth = Math.max(1, THEME.lineWidth * (bw / 40));
   ctx.stroke();
   if (edge) {
     ctx.beginPath();
-    ctx.moveTo(bx + 1, y + s - 2); ctx.lineTo(bx + 1, top + 1); ctx.lineTo(bx + bw - 2, top + 1);
-    ctx.strokeStyle = edge; ctx.lineWidth = 1; ctx.stroke();
+    ctx.moveTo(bx + 1, y + s - 2 - wh); ctx.lineTo(bx + 1, top + 1); ctx.lineTo(bx + bw - 2, top + 1);
+    ctx.strokeStyle = mat ? liftL(mat.roof, THEME.role.day.edge) : edge; ctx.lineWidth = 1; ctx.stroke();
   }
   // chimney at the right corner (top at the roof ridge, so the hall stays ≤ 0.76 high)
   const ch = s * (H.chimneyH + W.higher * high);
@@ -290,11 +298,17 @@ function liftLab(hex, dL) {
 }
 
 /** Draws the plate (fill = biome ground + lift) with the chain band at its lower edge (lit = the site works). */
-export function drawRawPlate(ctx, x, y, s, fill, chains, lit) {
+export function drawRawPlate(ctx, x, y, s, fill, chains, lit, lip = false) {
   const R = THEME.role.raw;
   const p = s * R.plate;
   const px = x + (s - p) / 2;
   const py = y + (s - p) / 2;
+  if (lip) { // ART X1: by day a lower lip under the plate – it lies flat, it does not stand
+    const D = THEME.role.day;
+    ctx.beginPath();
+    ctx.roundRect(px, py + s * D.lip, p, p, s * R.radius);
+    ctx.globalAlpha *= D.lipA; ctx.fillStyle = R.rim; ctx.fill(); ctx.globalAlpha /= D.lipA;
+  }
   ctx.beginPath();
   ctx.roundRect(px, py, p, p, s * R.radius);
   ctx.fillStyle = fill;

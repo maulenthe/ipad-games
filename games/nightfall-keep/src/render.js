@@ -1,22 +1,25 @@
 import { buildingDef } from './sim/rules.js';
 import { slotLinks, synergyBonus } from './sim/synergies.js';
-import { loadSprite, drawSprite, drawBuildingSprite, buildingSpriteName, troopSpriteName } from './sprites.js';
+import { loadSprite, drawSprite, drawBuildingSprite, buildingSpriteName, houseSpriteName, troopSpriteName, setSpriteNight } from './sprites.js';
 import { createBattlePainter } from './render-battle.js';
 import { createPreviewPainter } from './render-preview.js';
 // Drawing only – never mutates game state. Colours come from theme.js (ART.md: pastel fairy-tale realm).
 import { CONFIG } from './config.js';
-import { oval, softLight, strikeLines, synergyText, archerBow } from './drawing.js';
+import { oval, softLight, strikeLines, synergyText, archerBow, drawPool, hitShake, depthOrder } from './drawing.js';
 import { THEME, alpha, mix, blendPalette } from './theme.js';
 import { applyCamera } from './engine/camera.js';
 import { attackEntrance, pointOnPath, mapBounds } from './sim/map.js';
 import { createSignPainter, isRoadBarrierSlot } from './render-signs.js';
 import { castleProjectLevel } from './sim/campaign.js';
 import { buildRadius, terrainOf } from './sim/terrain.js';
+import { gatesUnderAttack } from './sim/weak-point.js';
 import { detourCorner, walkersAround } from './sim/detour.js';
-import { paintLandscape, drawVillageGround, drawVillageAir, drawFootprint } from './landscape.js';
-import { drawWallLine, wallGates } from './render-walls.js';
+import { paintLandscape, drawVillageGround, drawVillageAir, drawFootprint, villageLanes } from './landscape.js';
+import { drawWallLine, wallGates, wallAlarms } from './render-walls.js';
 import { drawVillageProps, drawDamage } from './village-props.js';
-import { drillSpots, drillOffset, drawCarts } from './village-life.js';
+import { drillSpots, drillOffset, drawCarts, drawVillagers, homeLight, morningSmoke } from './village-life.js';
+import { drawWater } from './water.js';
+import { createTrailPainter } from './render-trails.js';
 
 const A = THEME.accent;
 const TAU = Math.PI * 2;
@@ -24,7 +27,6 @@ const firstPaths = Object.fromEntries(Object.entries(CONFIG.upgrades).map(([type
 const BUILD_ANIM = 0.4; // seconds: scaffold -> finished building
 const COIN_ANIM = 1.4;
 const STATIC_SCALE = 1; // offscreen pixels per world unit
-const BLEND_STEPS = 24; // static layer is redrawn when the blend crosses a step
 const FIREFLIES = 26;
 const CLOUDS = 4;
 const easeOut = (t) => 1 - (1 - t) * (1 - t);
@@ -34,10 +36,12 @@ export function createRenderer(canvas) {
   const castleSprite = loadSprite('keep-castle');
   const campSprite = loadSprite('enemy-camp');
   // The keep by stage: wooden tower, stone tower, stone castle, fortress.
-  const keepSprites = [loadSprite('keep-wood'), castleSprite, loadSprite('keep-castle-2-v2'), loadSprite('keep-castle-3')];
+  const keepSpriteNames = ['keep-wood', 'keep-castle', 'keep-castle-2-v2', 'keep-castle-3'];
+  const keepSprites = keepSpriteNames.map(loadSprite);
   const ctx = canvas.getContext('2d', { alpha: false });
   let dpr = 1;
   let blend = 0; // 0 = day palette, 1 = night palette
+  const depthSlots = []; // NK-123: reused every frame (no allocation)
   let lastNow = 0;
   const P = blendPalette(0);
 
@@ -48,11 +52,12 @@ export function createRenderer(canvas) {
   let lastPhase = null;
   let primed = false;
 
-  // Offscreen static layer: the grown terrain and the roads (STANDARDS §3).
-  const stat = document.createElement('canvas');
-  const sctx = stat.getContext('2d');
-  let statKey = '';
+  // Offscreen static layers: the grown terrain and the roads, painted once by day and once by night (STANDARDS §3).
+  // Dusk and dawn cross-fade the two layers instead of repainting the terrain.
+  const layers = [0, 1].map(() => { const cv = document.createElement('canvas'); return { cv, c: cv.getContext('2d'), key: '' }; });
+  let generation = 0; // bumped by reset(): a new game repaints both terrain layers
   let statBounds = null;
+  const drawTrails = createTrailPainter();
 
   function resize(w, h) {
     dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(CONFIG.render.maxPixels / (w * h)));
@@ -64,13 +69,13 @@ export function createRenderer(canvas) {
 
   // --- Static layer ---------------------------------------------------------
 
-  function drawStatic(state, t) {
+  function drawStatic(state, layer, t) {
     const b = mapBounds();
     const pad = 200;
     statBounds = { x: b.minX - pad, y: b.minY - pad, w: b.maxX - b.minX + 2 * pad, h: b.maxY - b.minY + 2 * pad };
-    stat.width = Math.ceil(statBounds.w * STATIC_SCALE);
-    stat.height = Math.ceil(statBounds.h * STATIC_SCALE);
-    const c = sctx;
+    layer.cv.width = Math.ceil(statBounds.w * STATIC_SCALE);
+    layer.cv.height = Math.ceil(statBounds.h * STATIC_SCALE);
+    const c = layer.c;
     const pal = blendPalette(t);
     c.setTransform(STATIC_SCALE, 0, 0, STATIC_SCALE, -statBounds.x * STATIC_SCALE, -statBounds.y * STATIC_SCALE);
     c.fillStyle = pal.bg;
@@ -79,10 +84,15 @@ export function createRenderer(canvas) {
   }
 
   function ensureStatic(state) {
-    const step = Math.round(blend * BLEND_STEPS);
-    const key = `${step}|${state.campaign}`;
-    if (key !== statKey) { statKey = key; drawStatic(state, step / BLEND_STEPS); }
-    ctx.drawImage(stat, statBounds.x, statBounds.y, statBounds.w, statBounds.h);
+    const key = `${generation}|${state.campaign}`;
+    layers.forEach((layer, t) => {
+      const needed = t ? blend > 0 : blend < 1;
+      if (!needed) return;
+      if (layer.key !== key) { layer.key = key; drawStatic(state, layer, t); }
+      ctx.globalAlpha = t ? blend : 1;
+      ctx.drawImage(layer.cv, statBounds.x, statBounds.y, statBounds.w, statBounds.h);
+    });
+    ctx.globalAlpha = 1;
   }
 
   // --- Ambient life -------------------------------------------------------------
@@ -124,15 +134,33 @@ export function createRenderer(canvas) {
   const { beginSigns, strokeDetour, drawDetours, drawPreviewBadges, drawWeakPoint, drawArrow, drawBadge } = createSignPainter(ctx);
   const { drawEnemies, drawProjectiles, drawStrikes, drawFx } = createBattlePainter(ctx, { P, glow, shadow, hpBar });
   const { drawGroundChoices, drawPairSpots, drawWallGhost, drawWallLineGhost } = createPreviewPainter(ctx, { glow, drawBadge });
-  function drawLights(state) {
+  /** NK-113: warm light falls from the keep and every lit building onto the ground around its foot. Houses light up when their people are home. */
+  function drawLights(state, now) {
     if (blend < 0.05) return;
-    ctx.globalAlpha = A.lightAlpha * blend * 1.25;
-    ctx.drawImage(glow, -160, -160, 320, 320);
-    ctx.globalAlpha = A.lightAlpha * blend * 0.85;
+    const L = THEME.nightLight;
+    drawPool(ctx, 0, L.keepDrop, L.keepRx, L.keepRy, L.opacity * blend);
     for (const s of state.slots) {
-      if (s.building && !s.building.ruined) ctx.drawImage(glow, s.x - 66, s.y - 66, 132, 132);
+      const b = s.building;
+      if (!b || b.ruined || s.kind === 'wall' || b.type === 'fireTrap') continue;
+      const lit = b.type === 'house' ? homeLight(s.id, now) : 1;
+      if (lit <= 0) continue;
+      const f = 1 + L.flicker * Math.sin(now * 3.1 + s.id) * Math.sin(now * 1.7 + s.id * 2);
+      const scale = THEME.upgrade.scale[b.level];
+      drawPool(ctx, s.x, s.y + L.drop, L.rx * scale, L.ry * scale, L.opacity * blend * lit * f);
     }
-    ctx.globalAlpha = 1;
+  }
+
+  /** NK-113/NK-114: the windows of a building picture glow at night (spill on the wall around them). `lit` dims a house until its people are home. */
+  function drawWindows(name, x, y, size, lit, seed, now) {
+    const L = THEME.nightLight;
+    const k = lit * blend;
+    if (k <= 0.05) return;
+    const f = 1 + L.flicker * Math.sin(now * 4.3 + seed * 3);
+    for (const [u, v, rx, ry] of L.windows[name] ?? []) {
+      const wx = x + u * size; const wy = y + v * size;
+      drawPool(ctx, wx, wy, rx * size * 2.2, ry * size * 1.8, L.windowOpacity * 0.5 * k * f);
+      drawPool(ctx, wx, wy, rx * size, ry * size, L.windowOpacity * k * f);
+    }
   }
 
   function drawNightRoads(state) {
@@ -152,7 +180,8 @@ export function createRenderer(canvas) {
 
   function drawAttackCamps(state, now) {
     if (state.phase !== 'day' && state.phase !== 'night') return;
-    const { size, setback, roadside, glow: glowAlpha } = THEME.attackCamp;
+    const { size, roadside, glow: glowAlpha } = THEME.attackCamp;
+    const setback = CONFIG.map.campBack;
     for (const { pathId } of state.wave.attacks) {
       const { x, y, ux, uy } = attackEntrance(state.paths[pathId], tmp);
       const cx = x - ux * setback - uy * roadside;
@@ -262,19 +291,19 @@ export function createRenderer(canvas) {
 
   function windowColor() { return blend > 0.5 ? A.window : alpha(THEME.ui.text, 0.35); }
 
-  function drawHouse(x, y, flash) {
+  function drawHouse(x, y) {
     shadow(x + 3, y + 14, 24, 8);
-    ctx.fillStyle = flash ? A.flash : P.stone;
+    ctx.fillStyle = P.stone;
     ctx.beginPath(); ctx.roundRect(x - 18, y - 6, 36, 22, 5); ctx.fill();
-    ctx.fillStyle = flash ? A.flash : P.roof;
+    ctx.fillStyle = P.roof;
     ctx.beginPath(); ctx.moveTo(x - 24, y - 3); ctx.quadraticCurveTo(x, y - 34, x + 24, y - 3); ctx.closePath(); ctx.fill();
     ctx.fillStyle = windowColor(); // windows glow warm at night
     ctx.beginPath(); ctx.roundRect(x - 11, y + 2, 7, 7, 2); ctx.roundRect(x + 4, y + 2, 7, 7, 2); ctx.fill();
   }
 
-  function drawTower(x, y, flash, top = A.towerTop) {
+  function drawTower(x, y, top = A.towerTop) {
     shadow(x + 3, y + 16, 25, 9);
-    ctx.fillStyle = flash ? A.flash : P.stone;
+    ctx.fillStyle = P.stone;
     ctx.beginPath(); ctx.arc(x, y, 21, 0, TAU); ctx.fill();
     for (let i = 0; i < 6; i++) {
       const a = (i * Math.PI) / 3;
@@ -286,37 +315,15 @@ export function createRenderer(canvas) {
     ctx.beginPath(); ctx.arc(x, y, 4, 0, TAU); ctx.fill();
   }
 
-  function drawPalisade(s, flash, path) {
-    const p = s;
-    const px = -p.uy; const py = p.ux;
-    if (!flash) {
-      const angle = Math.atan2(py, px);
-      ctx.save();
-      ctx.translate(s.x, s.y);
-      ctx.rotate(Math.cos(angle) < 0 ? angle + Math.PI : angle);
-      const sprite = loadSprite(buildingSpriteName('palisade', path));
-      const drawn = drawSprite(ctx, sprite, 0, -5, path === 'stone' ? 76 : 68);
-      ctx.restore();
-      if (drawn) return;
-    }
-    ctx.lineCap = 'round';
-    ctx.lineWidth = 9;
-    for (let i = -3; i <= 3; i++) {
-      ctx.strokeStyle = flash ? A.flash : (i % 2 ? A.wood : A.woodDark);
-      if (path === 'stone') ctx.strokeStyle = flash ? A.flash : P.stone;
-      const cx = s.x + px * i * 8; const cy = s.y + py * i * 8;
-      ctx.beginPath(); ctx.moveTo(cx - p.ux * 6, cy - p.uy * 6); ctx.lineTo(cx + p.ux * 6, cy + p.uy * 6); ctx.stroke();
-      if (path === 'spikes') {
-        ctx.fillStyle = P.stone;
-        ctx.beginPath(); ctx.moveTo(cx - p.ux * 15, cy - p.uy * 15);
-        ctx.lineTo(cx - p.ux * 5 + px * 3, cy - p.uy * 5 + py * 3);
-        ctx.lineTo(cx - p.ux * 5 - px * 3, cy - p.uy * 5 - py * 3);
-        ctx.closePath(); ctx.fill();
-      }
-    }
+  function drawPalisade(s, now) {
+    // NK-116: a single palisade is a short wall across the road – upright stakes (or masonry), no gate, torches at night.
+    const px = -s.uy; const py = s.ux;
+    const half = THEME.wall.single;
+    drawWallLine(ctx, { start: { x: s.x - px * half, y: s.y - py * half }, end: { x: s.x + px * half, y: s.y + py * half } },
+      blend, glow, s.building, [], now);
   }
 
-  function drawGate(slot, flash) {
+  function drawGate(slot) {
     const angle = Math.atan2(slot.ux, -slot.uy);
     ctx.save();
     ctx.translate(slot.x, slot.y);
@@ -331,9 +338,9 @@ export function createRenderer(canvas) {
     ctx.stroke();
     ctx.restore();
     ctx.rotate(Math.sin(2 * angle) * 0.22);
-    if (flash || !drawBuildingSprite(ctx, 'gate', slot.building.path, 0, -7, 90)) {
+    if (!drawBuildingSprite(ctx, 'gate', slot.building.path, 0, -7, 90)) {
       shadow(2, 9, 35, 10);
-      ctx.fillStyle = flash ? A.flash : P.stone;
+      ctx.fillStyle = P.stone;
       ctx.beginPath();
       ctx.roundRect(-29, -15, 58, 29, 5);
       ctx.fill();
@@ -381,11 +388,11 @@ export function createRenderer(canvas) {
     }
   }
 
-  function drawBarracks(x, y, flash) {
+  function drawBarracks(x, y) {
     shadow(x + 3, y + 15, 26, 8);
-    ctx.fillStyle = flash ? A.flash : P.stone;
+    ctx.fillStyle = P.stone;
     ctx.beginPath(); ctx.roundRect(x - 22, y - 8, 44, 24, 6); ctx.fill();
-    ctx.fillStyle = flash ? A.flash : A.towerTop;
+    ctx.fillStyle = A.towerTop;
     ctx.beginPath(); ctx.roundRect(x - 24, y - 14, 48, 9, 4); ctx.fill();
     // Banner on a pole.
     ctx.fillStyle = A.woodDark; ctx.fillRect(x + 12, y - 40, 3, 28);
@@ -395,9 +402,9 @@ export function createRenderer(canvas) {
     ctx.beginPath(); ctx.roundRect(x - 6, y + 2, 12, 14, [6, 6, 0, 0]); ctx.fill();
   }
 
-  function drawMine(x, y, flash) {
+  function drawMine(x, y) {
     shadow(x + 3, y + 14, 24, 8);
-    ctx.fillStyle = flash ? A.flash : P.stone;
+    ctx.fillStyle = P.stone;
     ctx.beginPath(); ctx.moveTo(x - 24, y + 14); ctx.quadraticCurveTo(x, y - 34, x + 24, y + 14); ctx.closePath(); ctx.fill();
     ctx.fillStyle = A.hpBg;
     ctx.beginPath(); ctx.roundRect(x - 9, y - 2, 18, 16, [9, 9, 0, 0]); ctx.fill();
@@ -405,26 +412,26 @@ export function createRenderer(canvas) {
     ctx.beginPath(); ctx.arc(x - 16, y + 14, 5, 0, TAU); ctx.arc(x + 15, y + 15, 4, 0, TAU); ctx.fill();
   }
 
-  function drawLumber(x, y, flash) {
+  function drawLumber(x, y) {
     shadow(x + 3, y + 14, 24, 8);
-    ctx.fillStyle = flash ? A.flash : A.wood;
+    ctx.fillStyle = A.wood;
     ctx.beginPath(); ctx.roundRect(x - 18, y - 4, 36, 20, 5); ctx.fill();
-    ctx.fillStyle = flash ? A.flash : A.forest;
+    ctx.fillStyle = A.forest;
     ctx.beginPath(); ctx.moveTo(x - 22, y - 2); ctx.lineTo(x, y - 26); ctx.lineTo(x + 22, y - 2); ctx.closePath(); ctx.fill();
     ctx.fillStyle = A.woodDark;
     for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(x - 26 + i * 7, y + 16, 4, 0, TAU); ctx.fill(); }
   }
 
-  function drawMason(x, y, flash) {
+  function drawMason(x, y) {
     shadow(x + 3, y + 14, 24, 8);
-    ctx.fillStyle = flash ? A.flash : P.stone;
+    ctx.fillStyle = P.stone;
     ctx.beginPath(); ctx.roundRect(x - 18, y - 8, 36, 24, 4); ctx.fill();
     ctx.strokeStyle = alpha(THEME.ui.text, 0.25); ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(x - 18, y); ctx.lineTo(x + 18, y); ctx.moveTo(x - 18, y + 8); ctx.lineTo(x + 18, y + 8);
     ctx.moveTo(x - 6, y - 8); ctx.lineTo(x - 6, y); ctx.moveTo(x + 6, y); ctx.lineTo(x + 6, y + 8);
     ctx.stroke();
-    ctx.fillStyle = flash ? A.flash : P.roof;
+    ctx.fillStyle = P.roof;
     ctx.beginPath(); ctx.roundRect(x - 21, y - 16, 42, 9, 4); ctx.fill();
   }
 
@@ -532,7 +539,7 @@ export function createRenderer(canvas) {
     }
   }
 
-  function drawBuilding(s, now) {
+  function drawBuilding(state, s, now) {
     const b = s.building;
     if (!b) { builtAt.delete(s.id); return; }
     if (b.ruined) { builtAt.delete(s.id); drawRuin(s); return; }
@@ -544,6 +551,7 @@ export function createRenderer(canvas) {
     const k = Math.min(1, (now - rec.t0) / BUILD_ANIM);
     const flash = b.hit > 0;
     ctx.save();
+    if (flash) ctx.translate(hitShake(b.hit, CONFIG.fx.hitFlash), 0);
     if (k < 1) {
       // Scaffold first, then the building grows in; a small dust cloud.
       const e = easeOut(k);
@@ -557,52 +565,58 @@ export function createRenderer(canvas) {
     const baseScale = s.kind === 'wall' ? 1 : 1.12;
     const scale = baseScale * THEME.upgrade.scale[b.level];
     ctx.translate(s.x, s.y); ctx.scale(scale, scale); ctx.translate(-s.x, -s.y);
-    if (blend > 0.05) {
-      // At night each building stands in the warm light of its windows (no plot ring).
-      oval(ctx, s.x, s.y + 8, 30, 18, alpha(THEME.landscape.lamp, 0.26 * blend));
-    }
     if (b.type === 'house') {
-      if (flash || !drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 6, 61)) drawHouse(s.x, s.y, flash);
+      // The picture's door looks to the lower left: a house whose lane leaves to the right is mirrored (door to the lane).
+      const lane = villageLanes(state).find(l => l.seed === s.id);
+      if (lane && lane.cx > s.x) { ctx.translate(s.x, 0); ctx.scale(-1, 1); ctx.translate(-s.x, 0); }
+      const look = !b.path && houseSpriteName(s.id);
+      const drawn = ((look && drawSprite(ctx, loadSprite(look), s.x, s.y - 6, 61) && look) || drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 6, 61));
+      if (!drawn) drawHouse(s.x, s.y);
+      else drawWindows(drawn, s.x, s.y - 6, 61, homeLight(s.id, now), s.id, now);
     }
     else if (b.type === 'archer') {
       if (!drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 64)) {
-        drawTower(s.x, s.y, flash);
+        drawTower(s.x, s.y);
         oval(ctx, s.x, s.y - 6, 11, 9, P.stone);
         archerBow(ctx, s.x, s.y - 6, 10);
       }
     }
     else if (b.type === 'mage') {
-      if (!drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 64)) {
-        drawTower(s.x, s.y, flash, b.path === 'fire' ? A.fire : b.path === 'frost' ? A.towerTop : A.grove);
+      const drawn = drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 64);
+      if (drawn) drawWindows(drawn, s.x, s.y - 5, 64, 1, s.id, now);
+      else {
+        drawTower(s.x, s.y, b.path === 'fire' ? A.fire : b.path === 'frost' ? A.towerTop : A.grove);
         ctx.fillStyle = A.grove;
         ctx.beginPath(); ctx.moveTo(s.x, s.y - 23); ctx.lineTo(s.x + 9, s.y - 8);
         ctx.lineTo(s.x, s.y + 1); ctx.lineTo(s.x - 9, s.y - 8); ctx.closePath(); ctx.fill();
       }
     } else if (b.type === 'farm') {
-      if (flash || !drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 64)) {
+      if (!drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 64)) {
         ctx.fillStyle = A.forest;
         ctx.beginPath(); ctx.roundRect(s.x - 25, s.y + 4, 50, 17, 6); ctx.fill();
-        drawHouse(s.x, s.y - 9, flash);
+        drawHouse(s.x, s.y - 9);
         ctx.fillStyle = A.gold;
         for (let i = -2; i <= 2; i++) ctx.fillRect(s.x + i * 9 - 2, s.y + 10, 4, 8);
       }
     } else if (b.type === 'palisade') {
-      // A wall line is drawn whole by drawWallLine; its road sections only flash when hit.
-      if (flash || !s.wallLine) drawPalisade(s, flash, b.path);
+      // A wall line is drawn whole by drawWallLine (its gates shake when hit); a single palisade is drawn here.
+      if (!s.wallLine) drawPalisade(s, now);
     }
-    else if (b.type === 'gate') drawGate(s, flash);
+    else if (b.type === 'gate') drawGate(s);
     else if (b.type === 'fireTrap') drawTrap(s);
     else if (b.type === 'barracks') {
-      if (!drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 3, 66)) drawBarracks(s.x, s.y, flash);
+      const drawn = drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 3, 66);
+      if (drawn) drawWindows(drawn, s.x, s.y - 3, 66, 1, s.id, now);
+      else drawBarracks(s.x, s.y);
     }
     else if (b.type === 'mine') {
-      if (flash || !drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 64)) drawMine(s.x, s.y, flash);
+      if (!drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 64)) drawMine(s.x, s.y);
     }
     else if (b.type === 'lumber') {
-      if (flash || !drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 61)) drawLumber(s.x, s.y, flash);
+      if (!drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 61)) drawLumber(s.x, s.y);
     }
-    else if (b.type === 'mason' && (flash || !drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 4, 64))) {
-      drawMason(s.x, s.y, flash);
+    else if (b.type === 'mason' && (!drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 4, 64))) {
+      drawMason(s.x, s.y);
     }
     if (b.level > 1) {
       const first = firstPaths[b.type] === b.path;
@@ -661,17 +675,27 @@ export function createRenderer(canvas) {
       ctx.strokeStyle = stage < 2 ? P.stone : P.roadEdge; ctx.lineWidth = stage + 2;
       ctx.beginPath(); ctx.ellipse(0, yardY, yard, yard * 0.6, 0, 0, TAU); ctx.stroke();
     }
+    // NK-116: at night the yard lies in moonlight like the meadow; only the torchlight warms it.
+    if (blend > 0.05) {
+      ctx.globalAlpha = blend * K.yardNight;
+      oval(ctx, 0, yardY, yard + 2, yard * 0.6 + 2, THEME.nightSprite.color);
+      ctx.globalAlpha = 1;
+      drawPool(ctx, 0, yardY, yard, yard * 0.6, blend * K.yardLight);
+    }
     const size = R * K.size[stage];
     const spriteY = -size * 0.105;
     const barY = yardY + yard * 0.6 + 8;
     const sprite = keepSprites[stage];
-    const drawn = drawSprite(ctx, sprite, 0, spriteY, size) || drawSprite(ctx, castleSprite, 0, spriteY, size);
+    const sx = flash ? hitShake(state.castle.hit, CONFIG.fx.hitFlash) : 0;
+    const drawn = (drawSprite(ctx, sprite, sx, spriteY, size) && keepSpriteNames[stage])
+      || (drawSprite(ctx, castleSprite, sx, spriteY, size) && 'keep-castle');
+    if (drawn) drawWindows(drawn, sx, spriteY, size, 1, 0, now);
     if (!drawn) {
       // Canvas keep: the same stone tower, scaled with the stage.
       const k = K.size[stage] / K.size[1];
       ctx.save(); ctx.scale(k, k);
       const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
-      ctx.fillStyle = flash ? A.flash : stage === 0 ? A.wood : P.stone;
+      ctx.fillStyle = stage === 0 ? A.wood : P.stone;
       ctx.beginPath(); ctx.roundRect(-R * 0.8, -R * 0.8, R * 1.6, R * 1.6, 8); ctx.fill();
       for (const [dx, dy] of corners) { ctx.beginPath(); ctx.arc(dx * R * 0.8, dy * R * 0.8, R * 0.34, 0, TAU); ctx.fill(); }
       ctx.fillStyle = P.roof;
@@ -681,7 +705,8 @@ export function createRenderer(canvas) {
       ctx.fillStyle = windowColor();
       ctx.beginPath(); ctx.roundRect(-R * 0.12, R * 0.08, R * 0.24, R * 0.32, [R * 0.12, R * 0.12, 0, 0]); ctx.fill();
       ctx.restore();
-    } else if (flash) strikeLines(ctx, 0, 0, state.castle.hit, CONFIG.fx.hitFlash, A.fire);
+    }
+    if (flash) strikeLines(ctx, 0, 0, state.castle.hit, CONFIG.fx.hitFlash, A.fire);
     // Torches along the front of the yard burn at night; every stage adds some.
     if (blend > 0.05) {
       const n = K.torches[stage];
@@ -689,8 +714,7 @@ export function createRenderer(canvas) {
         const a = Math.PI * (0.12 + 0.76 * (n === 1 ? 0.5 : i / (n - 1)));
         const x = Math.cos(a) * yard; const y = yardY + Math.sin(a) * yard * 0.6;
         const flicker = 0.85 + 0.15 * Math.sin(now * 9 + i * 2.1);
-        ctx.globalAlpha = blend * 0.55 * flicker;
-        ctx.drawImage(glow, x - 30, y - 42, 60, 60);
+        drawPool(ctx, x, y - 15, 16, 16, blend * 0.7 * flicker);
         ctx.globalAlpha = blend;
         ctx.fillStyle = A.woodDark; ctx.fillRect(x - 1.5, y - 12, 3, 14);
         oval(ctx, x, y - 15, 3 * flicker, 5 * flicker, A.fire);
@@ -765,13 +789,19 @@ export function createRenderer(canvas) {
     applyCamera(ctx, cam, dpr);
 
     ensureStatic(state);
+    const terrain = terrainOf(state);
+    drawWater(ctx, terrain, state.paths, now, blend);
+    const dark = blend > 0.5 ? 1 : 0;
+    // QA 12.12.: shown from the morning report, the trail pulses stronger for a moment.
+    const flash = view.roadFocus?.trail ? 0.5 + 0.5 * Math.sin(now * 6) : 0;
+    drawTrails(ctx, state, `${generation}|${state.night}|${dark}`, dark, flash);
     drawClouds(now);
     drawNightRoads(state);
-    drawLights(state);
-    const terrain = terrainOf(state);
     drawVillageGround(ctx, state, terrain, now, blend, glow);
     drawVillageProps(ctx, state, terrain, now, blend, glow);
+    drawLights(state, now);
     drawCarts(ctx, state, now, blend);
+    drawVillagers(ctx, state, terrain, now, blend, z, view.modal);
     drawPreviewPaths(state);
     drawAttackCamps(state, now);
     const sel = view.selectedSlot != null ? state.slots[view.selectedSlot] : null;
@@ -787,9 +817,17 @@ export function createRenderer(canvas) {
     for (const s of state.slots) {
       const line = s.wallLine;
       if (!line || line.parts.find(id => isRoadBarrierSlot(state, id)) !== s.id) continue;
-      drawWallLine(ctx, line, blend, glow, s.pathId == null ? strongest : s.building, wallGates(state, line));
+      drawWallLine(ctx, line, blend, glow, s.pathId == null ? strongest : s.building, wallGates(state, line), now, wallAlarms(state, line));
     }
-    for (const s of state.slots) drawBuilding(s, now);
+    // NK-123: back to front – buildings behind the keep, the keep, then the buildings in front of it.
+    const front = depthOrder(state.slots, CONFIG.map.castle.radius * THEME.keep.front, depthSlots);
+    setSpriteNight(blend);
+    for (let i = 0; i < front; i++) drawBuilding(state, depthSlots[i], now);
+    drawCastle(state, now);
+    for (let i = front; i < depthSlots.length; i++) drawBuilding(state, depthSlots[i], now);
+    setSpriteNight(0);
+    drawDamage(ctx, state, now, blend, -CONFIG.map.castle.radius * THEME.keep.size[castleProjectLevel(state)] * 0.3,
+      (id) => morningSmoke(state, id, now));
     drawVillageAir(ctx, state, now, blend, terrain);
     // Ring wall preview: the way that stays open, and a ring on the gap it slips through.
     const gaps = view.placement?.wallLine?.ring ? view.placement.closes ?? [] : [];
@@ -830,13 +868,15 @@ export function createRenderer(canvas) {
       drawLinks(sel.x, sel.y, slotLinks(state, sel), z, sel.building?.type);
     }
     drawRally(state, view.rally, sel, z);
-    drawCastle(state, now);
-    drawDamage(ctx, state, now, blend, -CONFIG.map.castle.radius * THEME.keep.size[castleProjectLevel(state)] * 0.3);
     drawTroops(state, terrain, now, dt);
     drawEnemies(state, blend);
     drawProjectiles(state, blend);
     drawStrikes(state, z);
     drawFx(state);
+    // QA 13.12.: a hurt gate under attack names its LP – the damage shows at the wall, before a house falls.
+    if (state.phase === 'night') {
+      for (const g of gatesUnderAttack(state)) drawBadge(g.x, g.y - THEME.wall.hpLift, '🛡 Tor ' + g.hp + ' LP', z, THEME.ui.nightText, THEME.ui.danger);
+    }
     drawFireflies(now);
     drawCoins(now);
     // The ring goes first: road signs stay readable on top of it.
@@ -856,7 +896,7 @@ export function createRenderer(canvas) {
     shown.clear();
     coins.length = 0;
     lastPhase = null;
-    statKey = '';
+    generation++;
   }
 
   return { resize, draw, reset };

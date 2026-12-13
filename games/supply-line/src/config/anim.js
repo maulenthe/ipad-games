@@ -161,7 +161,10 @@ export const ANIM = {
     tesla: { segs: 5, jitter: 0.08, width: 2, glow: 5, glowAlpha: 0.2, orb: 0.1, orbTime: 0.08, hop: 0.04 },
     status: { flame: 0.1, flicker: 6, bubble: 0.025, rise: 0.8, stunR: 0.25, stunTurn: 0.6, max: 2,
       etch: { parts: 3, gap: 0.42, ring: 1.3, width: 0.045, turn: 0.6, // „Säure frisst Panzer“: broken acid ring
-        tag: { font: 0.24, minPx: 11, dx: 1.05, dy: 1.3, pad: 0.35 } } }, // QA 06.12.: „−3“ tag (font × tile, min screen px, offset × radius)
+        tag: { font: 0.24, minPx: 11, dx: 1.05, dy: 1.3, pad: 0.35 },  // QA 06.12.: „−3“ tag (font × tile, min screen px, offset × radius)
+        // QA 12.12. (Probe „Säure zersetzt“): the first etched enemy of a match carries the sign „Geätzt: +40 % Schaden“
+        // for `sign` s, `lift` tiles over its bar; every etched enemy's life bar gets an acid rim `rim` px wide.
+        vuln: { sign: 4, lift: 0.35, rim: 2 } } },
     // ART B3.5 Luftkampf (tiles, s): the flak shell flies `flight` of the shot time with a tracer; the burst shows a
     // ring of the blast radius, a dark puff (at most maxPuffs, none from `crowd` flyers on) and 4 sparks.
     // Shot flyers fall onto their shadow (shrink to 0.6) before they die; the air ship turns 90° and sinks.

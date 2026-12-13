@@ -9,7 +9,7 @@ import { depotView } from '../src/depotview.js';
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
 test('the HQ plate on the map shows the stage, the Vorposten keeps „V“', () => {
-  const r = read('src/render.js');
+  const r = read('src/sitemarks.js'); // Code-Atlas Scheibe 18: the plate moved out of render.js
   assert.match(r, /const plate = b\.outpost \? CONFIG\.buildings\.hq\.outpost\.plate : `HQ \$\{ROMAN_TIER\[b\.level \?\? 1\] \?\? ''\}`\.trim\(\);/);
   assert.match(r, /ctx\.fillText\(plate, x \+ s \/ 2, y \+ s \* 0\.965\);/);
 });

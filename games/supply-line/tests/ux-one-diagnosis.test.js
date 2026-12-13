@@ -35,7 +35,7 @@ test('U3: a bolt shortage gives no line on the map – the advice stands only in
 
 test('U3: the tower panel has no advice box – own state, „Engpass“ as a state, „Ursache zeigen ›“', () => {
   const main = read('src/main.js');
-  const ui = read('src/ui.js') + read('src/infopanel.js');
+  const ui = read('src/ui.js') + read('src/infopanel.js') + read('src/previewview.js');
   assert.doesNotMatch(main, /panelWarn/);
   assert.match(main, /model = mapAlert\(model\);/);
   assert.match(read('src/feedcause.js'), /out\.row = \[t\('Engpass'\), src\.state, icons, 'warn'\];/);
@@ -61,14 +61,15 @@ test('U4: build steps only on Leicht; Normal and Eisern get problem and place', 
 });
 
 test('U4: the preview starts folded, ✗ opens it once per wave, a tap on the head folds it', () => {
-  const ui = read('src/ui.js') + read('src/infopanel.js');
+  const ui = read('src/ui.js') + read('src/infopanel.js') + read('src/previewview.js');
   const css = read('style.css');
   assert.match(css, /#ui\.preview-folded > \.preview \{ display: none; \}/);
   assert.match(ui, /if \(label !== openFor\) \{ openFor = label; previewOpen = false; \}/);
   assert.match(ui, /if \(verdict\?\.level === 'low' && autoFor !== label\) \{ autoFor = label; previewOpen = true; \}/);
-  assert.match(ui, /'aria-label': t\('Vorschau zuklappen'\), onclick: fold/);
+  assert.match(ui, /'aria-label': t\('Vorschau zuklappen'\), onclick: onFold/);
+  assert.match(ui, /onFold: \(\) => \{ previewOpen = false; syncMini\(\); \}/);
   // The main sim side: no build step on Normal and Eisern, no trial or duel for it.
-  const main = read('src/main.js') + read('src/forecastrun.js');
+  const main = read('src/main.js') + read('src/supplypreview.js') + read('src/forecastrun.js');
   assert.match(main, /if \(!f \|\| !host\.advise\(\)\) return null;/);
   assert.match(main, /(?:const|let) sstep = f\.ok \|\| !tell \? null : supplyStep\(st, f\);/);
 });

@@ -94,3 +94,16 @@ export function unguardedRoads(state) {
   });
   return out;
 }
+
+/** QA 13.12.: at night, every hurt road barrier (palisade, gate) that enemies are hitting right now, with its LP –
+ * the HUD shows the number before the wall falls. */
+export function gatesUnderAttack(state) {
+  const out = [];
+  for (const s of state.slots) {
+    const b = s.building;
+    if (s.kind !== 'wall' || !b || b.ruined || b.hp <= 0 || b.hp >= b.maxHp || CONFIG.buildings[b.type].blocksRoad === false) continue;
+    const attackers = state.enemies.filter(e => e.target?.kind === 'slot' && e.target.id === s.id).length;
+    if (attackers) out.push({ id: s.id, x: s.x, y: s.y, hp: Math.ceil(b.hp), attackers });
+  }
+  return out;
+}

@@ -97,3 +97,36 @@ test('features take at most 8 % of the tiles (peak, lighthouse)', () => {
     assert.ok((m.w * m.h) / (map.cols * map.rows) <= 0.08, id);
   }
 });
+
+// ART U3 „Das Massiv“ (Art 09.12.): the peak has two smaller neighbours, raised (behind); all of it on the peak's tiles.
+test('the massif draws three peaks, the neighbours smaller and higher, all on the peak tiles', async () => {
+  const { drawBiomeStatic } = await import('../src/biomeview.js');
+  const { landmarkOf } = await import('../src/sim/landmark.js');
+  const { getMap } = await import('../src/sim/map.js');
+  const map = getMap('bergpass');
+  const m = landmarkOf(map);
+  const T = 40;
+  const pts = [];
+  const shapes = [];
+  const ctx = new Proxy({}, {
+    get(o, k) {
+      if (k in o) return o[k];
+      if (k === 'beginPath') return () => shapes.push([]);
+      if (k === 'moveTo' || k === 'lineTo') return (x, y) => { shapes.at(-1).push([x, y]); pts.push([x, y]); };
+      return () => {};
+    },
+    set(o, k, v) { o[k] = v; return true; },
+  });
+  drawBiomeStatic(ctx, map, T);
+  for (const [x, y] of pts) {
+    assert.ok(x >= m.col * T - 1e-6 && x <= (m.col + m.w) * T + 1e-6, `x ${x / T}`);
+    assert.ok(y >= m.row * T - 1e-6 && y <= (m.row + m.h) * T + 1e-6, `y ${y / T}`);
+  }
+  // the first rock face of each peak is its outline (6 points): left neighbour, right neighbour, main peak
+  const outlines = shapes.filter((s) => s.length === 6);
+  assert.equal(outlines.length, 3);
+  const box = (s) => ({ w: Math.max(...s.map((p) => p[0])) - Math.min(...s.map((p) => p[0])), top: Math.min(...s.map((p) => p[1])), bottom: Math.max(...s.map((p) => p[1])) });
+  const [left, right, main] = outlines.map(box);
+  assert.ok(left.w < main.w && right.w < left.w, 'neighbours 60 % and 45 %');
+  assert.ok(left.bottom < main.bottom && right.bottom < main.bottom, 'neighbours stand behind (higher)');
+});

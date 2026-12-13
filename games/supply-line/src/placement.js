@@ -3,7 +3,7 @@
 import { CONFIG } from './config.js';
 import { t } from './i18n.js';
 import { checkPlacement, buildingAt } from './sim/buildings.js';
-import { def, centerOf, getNetwork } from './sim/network.js';
+import { def, centerOf, getNetwork, netRadius } from './sim/network.js';
 import { talentAdd } from './sim/talents.js';
 import { statsFor } from './sim/towers.js';
 import { depotGain, gainLabel } from './netplan.js';
@@ -92,7 +92,7 @@ export function placementPreview(state, type, col, row) {
     }
   }
   if (d.depot) {
-    p.net = d.depot.radius + talentAdd(state, 'radius');
+    p.net = netRadius(state, { type: 'depot' });
     // SL-023: new tiles and buildings that come online, plus a short label at the finger.
     if (check.ok) { p.gain = depotGain(state, type, col, row); p.label = gainLabel(p.gain); }
     // Netz verständlich: an unlinked depot shows the gap to the network (dashed line) and how far it is.

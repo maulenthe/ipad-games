@@ -11,18 +11,21 @@ export const BUILDINGS = {
     ],
     // Probe „HQ mit Weiche“ (Paket E Scheibe 2, SL 1.1 Punkt 4; only the maps in CONFIG.hqBranches): from stage II the
     // player picks one way for the HQ, three tiers each (the last one is a late sink for spare gold).
-    // Leitstelle = a wider, faster network (more land without depots). Zeughaus = the network stays at radius 4; every
+    // Leitstelle = a wider, faster network (more land without depots); `reach` = tiles every depot reaches further
+    // (CEO 12.12. „Leitstelle mit eigenem Moment“: before, the Leitstelle gave a finished network nothing). Tier I needs
+    // no research (QA 09.12.: the choice came at W11 of 15) – early the network still grows, so the Leitstelle pays;
+    // late the heavy towers stand, so the Zeughaus pays. Zeughaus = the network stays at radius 4; every
     // online tower except the types in `skip` deals `arms` more damage (share, after armour like the veteran rank).
     // Crossbows are skipped: the Zeughaus pays for a second chain, it must not carry a crossbow-only defence (Rostfluss
     // west bank, measured 09.12.).
     branches: [
-      { name: 'Leitstelle', icon: '⇄', desc: 'Weiter und schneller. Mehr Land ohne Depot.', tiers: [
-        { radius: 5, throughput: 10, cost: 80, tech: 'depot2' },
-        { radius: 6, throughput: 16, cost: 140, tech: 'depot2' },
-        { radius: 7, throughput: 22, cost: 320, tech: 'depot2' },
+      { name: 'Leitstelle', icon: '⇄', desc: 'Weiter und schneller. Jedes Depot reicht weiter.', tiers: [
+        { radius: 5, throughput: 10, reach: 1, cost: 80, tech: null },
+        { radius: 6, throughput: 16, reach: 1, cost: 140, tech: 'depot2' },
+        { radius: 7, throughput: 22, reach: 2, cost: 320, tech: 'depot2' },
       ] },
       { name: 'Zeughaus', icon: '✦', desc: 'Alle Türme außer der Armbrust treffen härter. Das Netz bleibt klein.', skip: ['crossbow'], tiers: [
-        { radius: 4, throughput: 8, arms: 0.15, cost: 80, tech: 'depot2' },
+        { radius: 4, throughput: 8, arms: 0.15, cost: 80, tech: null },
         { radius: 4, throughput: 10, arms: 0.3, cost: 140, tech: 'depot2' },
         { radius: 4, throughput: 12, arms: 0.45, cost: 320, tech: 'depot2' },
       ] },
@@ -161,7 +164,9 @@ export const BUILDINGS = {
     name: 'Flammenwerfer', short: 'Flamme', size: 1, cost: 75, category: 'tuerme', tech: 'chainC',
     // Cone of fire: hits every ground enemy in the cone and sets it on fire (damage over time).
     tower: {
-      range: 2.3, interval: 0.3, damage: 2, cone: 1.05, burnDps: 8, burnTime: 2,
+      // burnDps 8 → 12 (SL-Lead 12.12., Mauritz 07.12.: „nie Flammenwerfer“; tests/flamer-try.mjs): Vorposten kept
+      // apart with flamers 7 → 14 ♥ (linked 16 ♥), flamer 35 → 41 damage per gold (crossbow 53).
+      range: 2.3, interval: 0.3, damage: 2, cone: 1.05, burnDps: 12, burnTime: 2,
       ammo: 'fireoil', ammoPerShot: 0.25, ground: true,
     },
     inCap: { fireoil: 12 },

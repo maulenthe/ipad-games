@@ -80,6 +80,8 @@ CHAPTER_2.salzkueste = {
   quays: [[10, 6, 18, 9]], // ART B2: the lagoon is a harbour basin with a quay wall, the open sea has a beach
   blurb: 'Der Küstenweg umrundet die Lagune. Dein HQ steht auf der Nehrung, die Südseite liegt jenseits des Wassers.',
   idea: 'Neu: Salz und Säure',
+  // Probe „Säure zersetzt“ (12.12., CONFIG.combat.acidVuln): etched enemies take +40 % damage from every tower.
+  acidVuln: true,
   path: [[41, 1], [31, 1], [31, 18], [24, 18], [24, 21], [14, 21], [14, 18], [6, 18], [6, 3], [-1, 3]],
   resources: { forest: [[14, 0, 2, 3], [21, 1, 3, 2], [1, 8, 3, 3], [33, 5, 2, 3], [9, 20, 3, 2], [25, 20, 3, 2]],
     ore: [[17, 19, 3, 2]], copper: [[1, 19, 3, 2]], coal: [[2, 13, 2, 2], [33, 12, 2, 2]], oil: [[33, 19, 2, 2]],
@@ -91,8 +93,10 @@ CHAPTER_2.salzkueste = {
     challenge: { kind: 'maxGateLeak', n: 1 },
     // Karten länger und tiefer (09.12., tests/late-c2.mjs): beetle columns for the acid, flyer flocks it cannot hit.
     // lateHp 0.55 → 0.7: acid bot that keeps building 20 ♥, the same bot without more towers loses W23, crossbows
-    // alone (keep building) 8 ♥.
-    lateHp: 0.7, late: [null, [['beetle', 5, 1.4, 6]], null, [['flyer', 16, 0.35, 6]], [['swarm', 30, 0.12, 6], ['beetle', 5, 1.4, 10]], null,
+    // alone (keep building) 8 ♥. Probe „Säure zersetzt“ (12.12., tests/acid-vuln-try.mjs, seeds 1–3): 0.7 → 0.85 – acid
+    // bot that keeps building 20 ♥ (without the vulnerability L23), without more towers L24, crossbows only that keep
+    // building L23 (was 8 ♥): the acid is the answer to the late beetle columns now.
+    lateHp: 0.85, late: [null, [['beetle', 5, 1.4, 6]], null, [['flyer', 16, 0.35, 6]], [['swarm', 30, 0.12, 6], ['beetle', 5, 1.4, 10]], null,
       [['beetle', 8, 1.1, 6], ['shield', 8, 1.1, 10]]],
     tech: ['doubleShift', 'chainE', 'depot2', 'ammoEff', 'reserve', ...SWITCHES],
     // QA-Spaß 07.12. („Die Säure kam bei mir nie ins Spiel“, 82 FP in W11): chain B comes along from the earlier maps
@@ -110,7 +114,7 @@ CHAPTER_2.salzkueste = {
     learn: [{ id: 'coast', opens: [], needs: ['chainE'], when: { built: 'crossbow' },
       locked: 'Kommt mit deiner ersten Armbrust.', title: 'Neu: Salz und Säure', icon: 'depot',
       text: 'Saline am Wasser: Salz wird im Säurewerk zu Munition.',
-      tipHead: 'So geht’s:', tip: 'Säure frisst Panzer: Ein geätzter Gegner hat 3 Panzerung weniger. Stelle Armbrüste hinter den Säurewerfer, dann treffen sie Panzerkäfer voll.' }] },
+      tipHead: 'So geht’s:', tip: 'Säure zersetzt: Ein geätzter Gegner hat 3 Panzerung weniger und nimmt 40 % mehr Schaden von jedem Turm. Stelle den Säurewerfer vor deine Armbrüste, dann trifft jeder Bolzen härter.' }] },
 };
 CHAPTER_2_EN.salzkueste = {
   name: 'Salt Coast', blurb: 'The coastal road runs round the lagoon. Your HQ stands on the spit; the south side lies beyond the water.',
@@ -120,5 +124,5 @@ CHAPTER_2_EN.salzkueste = {
   wonTip: 'Salt Coast holds. Today the wind brings only salt, no enemies.',
   campaign: { learn: [{ locked: 'Comes with your first crossbow.',
     title: 'New: Salt and acid', text: 'Build a saltworks by the water. The acid works turns salt into ammunition.',
-    tipHead: 'How to:', tip: 'Acid eats armour: an etched enemy has 3 less armour. Put crossbows behind the acid sprayer, then they hit armoured beetles in full.' }] },
+    tipHead: 'How to:', tip: 'Acid corrodes: an etched enemy has 3 less armour and takes 40 % more damage from every tower. Put the acid sprayer in front of your crossbows, then every bolt hits harder.' }] },
 };

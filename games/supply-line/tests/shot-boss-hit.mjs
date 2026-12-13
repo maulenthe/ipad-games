@@ -1,5 +1,5 @@
 // QA-Spaß 09.12. (Probe Meisterstufe): Polarnacht W17 (bot BRIDGE_P), a crossbow whose next tier is tier 3 – the card
-// counts against the colossus. node games/supply-line/tests/shot-boss-hit.mjs <out.png> [lang] [hard|wide|pierce]
+// counts against the colossus. node games/supply-line/tests/shot-boss-hit.mjs <out.png> [lang] [hard|wide|pierce|mortar]
 import { startServer } from '../../../scripts/serve.mjs';
 import { serialize } from '../src/sim/save-format.js';
 import { CONFIG } from '../src/config.js';
@@ -11,8 +11,9 @@ import { BRIDGE_P } from './bots-polar.js';
 const [out = 'boss-hit.png', lang = 'de', line = 'hard'] = process.argv.slice(2);
 const s = playBot(BRIDGE_P, { mapId: 'polarnacht', rules: 'campaign', spend: true, tierCap: 2, untilWave: 17 });
 if (!hasTech(s, 'masterwork')) { s.fp = 9999; applyAction(s, { type: 'research', node: 'masterwork' }); }
-const tower = s.buildings.find((b) => b.type === 'crossbow');
-tower.ups = line === 'hard' ? [2, 1] : line === 'pierce' ? [1, 0] : [1, 2]; // pierce: next is Durchschlag (tier II)
+const tower = s.buildings.find((b) => b.type === (line === 'mortar' ? 'mortar' : 'crossbow'));
+// pierce: next is Durchschlag (tier II); mortar (QA-Spaß 12.12.): Granate leads now, Splitter against the boss
+tower.ups = line === 'hard' ? [2, 1] : line === 'pierce' ? [1, 0] : line === 'mortar' ? [0, 0] : [1, 2];
 s.gold = 2000;
 const save = serialize(s);
 
@@ -39,7 +40,7 @@ try {
   await page.evaluate(([id, x, y]) => { const g = window.__game; g.cam.zoom = 1.4; g.cam.x = x; g.cam.y = y; g.select(id); },
     [tower.id, (tower.col + 0.5) * T, (tower.row + 0.5) * T]);
   await page.waitForTimeout(800);
-  const lines = await page.evaluate(() => [...document.querySelectorAll('.bosshit')].map((x) => `${x.className}: ${x.textContent}`));
+  const lines = await page.evaluate(() => [...document.querySelectorAll('.bosshit, .bosscmp')].map((x) => `${x.className}: ${x.textContent}`));
   await page.screenshot({ path: out });
   console.log(`wave ${s.wave}, ${s.phase}, crossbow ${tower.ups} @${tower.col},${tower.row}, boss lines: ${JSON.stringify(lines)}, errors: ${errors.length ? errors.join(' | ') : 'none'}`);
 } finally {

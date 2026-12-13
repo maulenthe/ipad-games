@@ -52,3 +52,14 @@ export function recordEtch(state, e, extra, src) {
   if (!e.etched) { e.etched = true; s.foes += 1; }
   if (src && !CONFIG.buildings[src.type]?.tower?.acidDps) s.dmg += extra;
 }
+
+/**
+ * Probe „Säure zersetzt“ (12.12., Salzküste, map flag `acidVuln`; Mauritz 07.12. zu Kette E: „Turm nicht stark für Aufwand“):
+ * an etched enemy takes `combat.acidVuln` more damage from every hit, armoured or not. The sprayer makes every tower
+ * behind it stronger. Measured (tests/acid-vuln-try.mjs): a chain-of-acid spread on death was tried too – 150 jumps a
+ * match, no change in lives; the vulnerability turns a lost acid line (late HP 0.85: L23) into 20 ♥.
+ */
+export function etchMul(state, e) {
+  return e.corrosion?.remaining > 0 && CONFIG.maps[state.mapId]?.acidVuln ? 1 + CONFIG.combat.acidVuln : 1;
+}
+

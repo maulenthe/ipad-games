@@ -5,7 +5,7 @@ import { legFuelCost, planeCosts, seatsPerWeek } from './fleet.js';
 import { fare } from './flights.js';
 import { capacity, transferFactor, uncontestedDemand, weeklyDemand } from './demand.js';
 import { dearerPercent, rivalOnRoute } from './competition.js';
-import { planesOnRoute } from './state.js';
+import { planesOnRoute, waitingFor, waitingTotal } from './state.js';
 import { itineraries, nextHop, routeBetween } from './network.js';
 
 /**
@@ -47,10 +47,19 @@ export function weeklyRouteMarket(state, route, price = route.price) {
   return { fromA, fromB, demand: Math.round(fromA + fromB), diverted };
 }
 
+/** Terminals with no room now or still flagged full by the overload hysteresis. */
+export function fullRouteTerminals(state, route) {
+  return [route.a, route.b].filter(id => {
+    const airport = state.airports[id];
+    return airport && (airport.full || waitingTotal(airport) >= capacity(id, state));
+  });
+}
+
 /**
  * The one calculation of a route's week. The route panel, the price window and the purchase preview show it;
  * the weekly ledger of the route (`route.lastWeek`) records the same lines as they happen.
  * passengers × ticket = revenue · flights × cost per flight = flight costs · aircraft + route = fixed costs.
+ * `profit` is an ordinary day; `todayProfit` adds the passengers already waiting who fit into free seats.
  */
 function routeWeek(state, route, planes, price = route.price) {
   const distance = distanceKm(route.a, route.b);
@@ -73,8 +82,14 @@ function routeWeek(state, route, planes, price = route.price) {
   const ticket = fare(distance, price, state.profile);
   const revenue = passengers * ticket;
   const costs = flightCosts + fixed;
+  // Passengers already waiting pay once: they fill the seats the plan leaves free, today only.
+  const waitA = waitingFor(state, route.a, route.b);
+  const waitB = waitingFor(state, route.b, route.a);
+  const queued = Math.floor(Math.min(waitA, Math.max(0, seats / 2 - boardedA)) + Math.min(waitB, Math.max(0, seats / 2 - boardedB)));
   return { price, ticket, demand, diverted, seats, load: seats ? Math.round(100 * passengers / seats) : 0, passengers,
-    flights: Math.round(flights), flightCosts, fixed, revenue, costs, profit: revenue - costs };
+    fullTerminals: fullRouteTerminals(state, route), waiting: waitA + waitB, queued, unseated: waitA + waitB - queued,
+    flights: Math.round(flights), flightCosts, fixed, revenue, costs, profit: revenue - costs,
+    todayProfit: revenue + queued * ticket - costs };
 }
 
 /** Forecast for the route as it flies now. */

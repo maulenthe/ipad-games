@@ -3,12 +3,12 @@ import { CONFIG } from '../config.js';
 import { seedRng } from '../engine/rng.js';
 import { buildPaths } from './map.js';
 import { planNight } from './waves.js';
-import { canAdvanceApproach, stepNight } from './combat.js';
+import { approachSteps, stepNight } from './combat.js';
 import { openNightReport } from './night-report.js';
 import { createCouncil } from './council.js';
 import { applyAction } from './actions.js';
 
-export const SAVE_VERSION = 27; // NK 3.0 started fresh at 21 (see migrate.js)
+export const SAVE_VERSION = 28; // NK 3.0 started fresh at 21 (see migrate.js)
 
 export function createState(seed = Date.now(), difficulty = 'normal', campaign = 'short') {
   if (!Object.hasOwn(CONFIG.difficulty, difficulty)) difficulty = 'normal';
@@ -37,6 +37,7 @@ export function createState(seed = Date.now(), difficulty = 'normal', campaign =
     projectiles: [],
     strikes: [], // pending impacts inherited from legacy saves
     fx: [],
+    trails: {}, // trampled grass, see trails.js
     nextId: 1,
     report: null, // summary of the last morning
     castleHistory: [], // completed Endlos nights, before repairs
@@ -63,11 +64,11 @@ export function step(state, dt) {
   state.time += dt;
   state.nightReport.elapsed += dt;
   const fastTail = state.campaign === 'endless' && state.nightReport.elapsed >= CONFIG.nights.fastTailAfter;
-  const approach = canAdvanceApproach(state);
-  const ticks = fastTail ? CONFIG.nights.fastTailSteps : approach ? CONFIG.nights.approach.steps : 1;
+  const approach = approachSteps(state);
+  const ticks = Math.max(approach, fastTail ? CONFIG.nights.fastTailSteps : 1);
   stepNight(state, dt);
   for (let i = 1; i < ticks && state.phase === 'night'; i++) {
-    if (approach && !canAdvanceApproach(state)) break;
+    if (approach > 1 && approachSteps(state) !== approach) break;
     stepNight(state, dt);
   }
 }
