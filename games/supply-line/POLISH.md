@@ -6,6 +6,9 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-13) Polarnacht W24 (v0.326.4): Das Fenster einer gefrorenen Ölpumpe zeigt „≈ 25/min“ als Leistung, obwohl sie nichts fördert. – Vorschlag: Solange gefroren „0/min · taut nach Welle N“.
+- [ ] (QA, 2026-12-13) Englisch, Vorschau Polarnacht W24 (v0.326.4): „Steam colossus falls too late: 12 Swarms get through“ – „Swarms“ groß mitten im Satz. – Vorschlag: Mehrzahl-Namen der Gegner im englischen Fließtext klein.
+
 - [ ] (QA, 2026-12-13) Polarnacht W19 (v0.324.0, 1180 × 820): Nach dem Bau von Ölpumpe und Raffinerie steigt „Bolzen 3 % seltener leer“ auf – passt nicht zu Öl. Eine zweite Kopie liegt als graue Pille über der offenen Wellen-Vorschau (Zeile „Flieger“). – Vorschlag: Nach dem Bau eines Förderers den eigenen Gewinn nennen („Brandöl +25/min“), Schild nie über Panels.
 - [ ] (QA, 2026-12-13) Vorschau Polarnacht W24 ohne Feuer (v0.324.0, Deutsch und Englisch): „Oder ein Flammenwerfer am Tor verbrennt die Brut“ – W25 hat zwei Kolosse (West und Ost), die Karte sagt „Osttor“. Welches Tor? – Vorschlag: „am Osttor“ und „Zeigen ›“ auf das Öl.
 
