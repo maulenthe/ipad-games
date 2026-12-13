@@ -181,12 +181,12 @@ function dispatch(action) {
 let challengeToast = null; // shown after the action's own toast
 // Ernte 07.12. (CEO: „Die Vorschau nimmt die Entscheidung ab“): the player builds, the forecast answers with a pop.
 const NO_JUMP = new Set(['startWave', 'hold', 'noop', 'endless', 'supply']);
-const GAIN = new Set(['build', 'upgradeTower', 'upgradeDepot', 'upgradeFactory', 'research']); // QA 07.12.: actions that only add (jumpNoise)
+const GAIN = new Set(['build', 'upgradeTower', 'upgradeSame', 'upgradeDepot', 'upgradeFactory', 'research']); // QA 07.12.: actions that only add (jumpNoise)
 let jumpAt = null; // { of: state, spot: { x, y } | null } of the last action that may change the forecast
 let jumpPop = null; // the pop of forecastjump.js ({ text, sub, level, x, y, at }) or null
 /** QA 07.12. (Frostsee W8): the tower a build or upgrade touched – its pop says when it stays empty (emptyJump). */
 function towerOf(action, result) {
-  if (action.type !== 'build' && action.type !== 'upgradeTower') return {};
+  if (action.type !== 'build' && action.type !== 'upgradeTower' && action.type !== 'upgradeSame') return {};
   const b = state.buildings.find((x) => x.id === (action.id ?? result?.id));
   return b && def(b.type).tower ? { id: b.id, type: b.type } : {};
 }
@@ -198,10 +198,10 @@ function jumpSpotOf(action, result) {
   if (!b) return null;
   const c = centerOf(b);
   // POLISH 5 (QA 07.12., Kohlental W12): a tower upgrade raises „Stufe II“ over the tower – the pop goes one line higher.
-  return action.type === 'upgradeTower' ? { x: c.x, y: c.y, stage: true } : c;
+  return action.type === 'upgradeTower' || action.type === 'upgradeSame' ? { x: c.x, y: c.y, stage: true } : c;
 }
 const WAVE_RUN = { show: t('Vordersten zeigen ›'), coming: t('Sie kommen gleich') };
-const SAVE_NOW = new Set(['build', 'demolish', 'startWave', 'upgradeTower', 'upgradeDepot', 'upgradeFactory', 'research', 'milestone']);
+const SAVE_NOW = new Set(['build', 'demolish', 'startWave', 'upgradeTower', 'upgradeSame', 'upgradeDepot', 'upgradeFactory', 'research', 'milestone']);
 
 // v1.1: build prices of a match (kits and modifiers change some). One object per match, so the build bar updates only on a new match.
 let priceCache = { state: null, prices: null };
@@ -485,9 +485,9 @@ const ui = createUI(document.getElementById('ui'), {
     ui.showToast(t('Erforscht: {name}', { name: CONFIG.tech.nodes[node].name }) + (opened.length ? t(' · Neue Felder: {list}', { list: opened.join(', ') }) : ''));
     return null;
   },
-  onTowerUpgrade(id, path) {
-    // POLISH 5 (QA 07.12.): no „Ausgebaut“ toast – „Stufe II“ rises over the tower and the forecast pop answers.
-    dispatch({ type: 'upgradeTower', id, path });
+  onTowerUpgrade(id, path, all = false) {
+    // POLISH 5 (QA 07.12.): no „Ausgebaut“ toast – „Stufe II“ rises over the tower and the forecast pop answers. all: QA-Spaß 13.12.
+    dispatch({ type: all ? 'upgradeSame' : 'upgradeTower', id, path });
   },
   onUpgrade(id, branch = 0) {
     // QA-Spaß 09.12. (Weiche 7/10): the tower spots a land stage of a way opens stay marked after the purchase

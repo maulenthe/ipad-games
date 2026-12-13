@@ -3,6 +3,7 @@ import { CONFIG } from '../config.js';
 import { buildingDef } from './rules.js';
 import { synergyBonus } from './synergies.js';
 import { pointOnPath } from './map.js';
+import { isVanguard } from './waves.js';
 
 const W = CONFIG.weakPoint;
 const tmp = { x: 0, y: 0, ux: 0, uy: 0 };
@@ -49,6 +50,26 @@ function roadDefence(state, roads) {
   return dps;
 }
 
+/** Enemy LP of one attack (`counts` = { type: n }). */
+function enemyLp(counts) {
+  let lp = 0;
+  for (const type in counts) lp += counts[type] * CONFIG.enemies[type].hp;
+  return lp;
+}
+
+/**
+ * QA 13.12.: the smoke over each camp by day. Each attack of the coming night with `share` = its enemy LP against the
+ * heaviest attack (0..1; a vanguard counts `W.vanguardThreat`, it only plunders and flees). `main` marks the main force:
+ * the heaviest of two or more attacks, when the next one is at most `W.mainShare` of it.
+ * Returns [{ pathId, share, main }] in the order of `state.wave.attacks`.
+ */
+export function campThreat(state) {
+  const lp = state.wave.attacks.map(({ pathId, counts }) => enemyLp(counts) * (isVanguard(state, pathId) ? W.vanguardThreat : 1));
+  const top = Math.max(1, ...lp);
+  const second = lp.length > 1 ? [...lp].sort((a, b) => b - a)[1] : top;
+  return state.wave.attacks.map(({ pathId }, i) => ({ pathId, share: lp[i] / top, main: lp[i] === top && second <= top * W.mainShare }));
+}
+
 /**
  * The weakest attacked road for the coming night, or null without a standing mage tower.
  * Returns { pathId, x, y, threat (enemy LP), dps (damage per second), seconds (threat / dps) }.
@@ -61,8 +82,7 @@ export function weakPoint(state) {
   const dps = roadDefence(state, roads);
   let worst = null;
   attacks.forEach(({ pathId, counts }, i) => {
-    let threat = 0;
-    for (const type in counts) threat += counts[type] * CONFIG.enemies[type].hp;
+    const threat = enemyLp(counts);
     const seconds = threat / Math.max(1, dps[i]);
     if (!worst || seconds > worst.seconds) {
       const { x, y } = pointOnPath(state.paths[pathId], state.paths[pathId].length - CONFIG.placement.frontDistance, tmp);

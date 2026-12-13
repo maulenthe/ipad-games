@@ -2,6 +2,18 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-14 – v0.333.0, Nordlager „Der letzte Wald“ (SL-Lead)
+Messung `node tests/nord-mid-try.mjs`, Kampagne, Stufe 3 harte Linie wie `nordlager.test.js`. Wald 40 → 30 je Feld: Die Vorposten-Wälder sind nach W15 (Nord) und W21 (Süd) leer, der große Wald südlich der Biegung (18–21, 20–22) war nie genutzt.
+
+| Zeile | vorher (Wald 40) | jetzt (Wald 30) |
+|---|---|---|
+| Hauptbot mit dem letzten Wald (`EAST_N`, +3 Depots, +2 Sägewerke) | – | **12 ♥** (W16 −2), 37 Min., 9 Depots |
+| Gleicher Bot ohne den letzten Wald (`STAY_N`) | 14 ♥, ab W7 kein Verlust | **L25** (W16 −2, W22 −6, W25 −6) |
+| ohne Stufe 3 · ohne Flak · Flak am Eingang · Kette | L25 · L20 · L25 · L12 | L25 · L18 · L16 · L12 |
+| Eisern mit / ohne Wald · Leicht | 4 ♥ · 27 ♥ | 2 ♥ / L22 · 27 ♥ |
+
+Wald 0,7 des alten Werts: beide Wege verlieren W25. 0,8: mit Wald 10 ♥, ohne L25. 0,85: beide gewinnen. Andere Hebel gemessen, nicht gebaut: mehr Saboteure, Käfer oder Flieger in W15–W24 kosten den Hauptbot kein ♥ (die Gasse tötet alles); eine frühere HP-Rampe (ab W8) bricht die Linie in einer Welle statt allmählich.
+
 ## 2026-12-13 – v0.314.0, alle 15 Karten × 3 Schwierigkeiten, HP-Reserve, Klippen (Balance-Agent)
 Hauptbot je Karte (erste Zeile in `lesson-margins.mjs`, Frostsee mit `grow`), Kampagne, Seeds 1–2 gleich. Reserve = erster HP-Faktor (Schritt 0,1), bei dem der Hauptbot auf Normal verliert. Passiv (nichts bauen) verliert auf allen 15 Karten W1–W3 ✓.
 

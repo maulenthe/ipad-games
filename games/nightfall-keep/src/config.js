@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.110.1',
+  version: '0.112.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -28,7 +28,9 @@ export const CONFIG = {
     frontDistance: 190, // road distance from the keep where the guide suggests the first defences
   },
   // A standing mage tower shows the weakest attacked road by day: the most enemy LP per point of damage per second.
-  weakPoint: { seer: 'mage', roadReach: 600, keepGap: 60, samples: 24 },
+  weakPoint: { seer: 'mage', roadReach: 600, keepGap: 60, samples: 24,
+    // QA 13.12.: camp smoke by day – a vanguard weighs this much; the heaviest attack is the main force when the next is at most mainShare of it.
+    vanguardThreat: 0.5, mainShare: 0.75 },
   synergies: {
     distance: 132,
     dotStep: 28, // build preview: green dots on this world grid where a pair bonus works

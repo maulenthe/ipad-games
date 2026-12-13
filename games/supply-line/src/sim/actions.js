@@ -6,7 +6,7 @@ import { checkPlacement, makeBuilding, buildingAt, prioAllowed } from './buildin
 import { def, getNetwork, linkKey } from './network.js';
 import { startWave, continueEndless } from './waves.js';
 import { research, checkDepotUpgrade, nextDepotStage, checkFactoryUpgrade, nextFactoryStage } from './tech.js';
-import { upgradeTower } from './towers.js';
+import { upgradeTower, sameStage } from './towers.js';
 import { isOver } from './state.js';
 import { recordSpend } from './stats.js';
 import { setMode } from './service.js';
@@ -137,6 +137,15 @@ function runAction(state, action) {
       if (!b || !def(b.type).tower) return { ok: false, reason: t('Nur für Türme') };
       if (action.path !== 0 && action.path !== 1) return { ok: false, reason: t('Unbekannter Pfad') };
       return upgradeTower(state, b, action.path);
+    }
+    case 'upgradeSame': { // QA-Spaß 13.12. (Klickorgie): every tower of the type at the same stage, all or none
+      const b = state.buildings.find((x) => x.id === action.id);
+      if (!b || !def(b.type).tower) return { ok: false, reason: t('Nur für Türme') };
+      const same = sameStage(state, b, action.path);
+      if (!same.ids.length) return upgradeTower(state, b, action.path); // the lock reason of the single upgrade
+      if (state.gold < same.cost) return { ok: false, reason: t('Nicht genug Gold ({n} benötigt)', { n: same.cost }) };
+      for (const id of same.ids) upgradeTower(state, state.buildings.find((x) => x.id === id), action.path);
+      return { ok: true, ids: same.ids };
     }
     case 'setTarget': {
       const b = state.buildings.find((x) => x.id === action.id);

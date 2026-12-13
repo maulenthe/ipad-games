@@ -12,12 +12,13 @@ import { attackEntrance, pointOnPath, mapBounds } from './sim/map.js';
 import { createSignPainter, isRoadBarrierSlot } from './render-signs.js';
 import { castleProjectLevel } from './sim/campaign.js';
 import { buildRadius, terrainOf } from './sim/terrain.js';
-import { gatesUnderAttack } from './sim/weak-point.js';
+import { gatesUnderAttack, campThreat } from './sim/weak-point.js';
 import { detourCorner, walkersAround } from './sim/detour.js';
 import { paintLandscape, drawVillageGround, drawVillageAir, drawFootprint, villageLanes } from './landscape.js';
 import { drawWallLine, wallGates, wallAlarms } from './render-walls.js';
-import { drawVillageProps, drawDamage, nextFields, drawNextFields, chimneyTop, drawChimneyStack, drawChimneySmoke } from './village-props.js';
+import { drawVillageProps, drawDamage, nextFields, drawNextFields, chimneyTop, drawChimneyStack, drawChimneySmoke, windGust } from './village-props.js';
 import { drillSpots, drillOffset, drawCarts, drawVillagers, homeLight, morningSmoke } from './village-life.js';
+import { drawAnimals } from './village-animals.js';
 import { drawWater } from './water.js';
 import { createTrailPainter } from './render-trails.js';
 
@@ -35,6 +36,8 @@ const tmp = { x: 0, y: 0, ux: 0, uy: 0 };
 export function createRenderer(canvas) {
   const castleSprite = loadSprite('keep-castle');
   const campSprite = loadSprite('enemy-camp');
+  let threatWave = null;
+  let threats = [];
   // The keep by stage: wooden tower, stone tower, stone castle, fortress.
   const keepSpriteNames = ['keep-wood', 'keep-castle', 'keep-castle-2-v2', 'keep-castle-3'];
   const keepSprites = keepSpriteNames.map(loadSprite);
@@ -193,7 +196,12 @@ export function createRenderer(canvas) {
     if (state.phase !== 'day' && state.phase !== 'night') return;
     const { size, roadside, glow: glowAlpha } = THEME.attackCamp;
     const setback = CONFIG.map.campBack;
-    for (const { pathId } of state.wave.attacks) {
+    // QA 13.12.: by day each camp sends up violet smoke, the heavier its attack the taller (`campThreat`, once per wave).
+    if (threatWave !== state.wave) { threatWave = state.wave; threats = campThreat(state); }
+    const day = 1 - blend;
+    const gust = windGust(now);
+    for (let a = 0; a < state.wave.attacks.length; a++) {
+      const { pathId } = state.wave.attacks[a];
       const { x, y, ux, uy } = attackEntrance(state.paths[pathId], tmp);
       const cx = x - ux * setback - uy * roadside;
       const cy = y - uy * setback + ux * roadside;
@@ -217,16 +225,35 @@ export function createRenderer(canvas) {
         ctx.fillRect(cx + r * 0.57, cy - r * 0.55, r * 0.42, r * 0.25);
         oval(ctx, cx + r * 0.38, cy + r * 0.45, r * 0.12, r * 0.09, A.fire);
       }
+      if (day > 0.05) drawCampSmoke(cx, cy - size * 0.1, threats[a].share, day, gust, now, pathId);
       // NK-131: the camp fire burns in the enemy's cold violet – the danger shows by its light before the first figure walks.
-      if (blend > 0.05) {
-        const C = THEME.enemyTorch.camp;
+      // QA 13.12.: by day the fire already glimmers violet, a little stronger for a heavier attack.
+      const C = THEME.enemyTorch.camp;
+      const glimmer = C.opacity * blend + C.day * (0.5 + 0.5 * threats[a].share) * day;
+      if (glimmer > 0.05) {
         const f = 1 + 0.08 * Math.sin(now * 5 + pathId);
-        drawPool(ctx, cx, cy + C.drop, C.rx * f, C.ry * f, C.opacity * blend, lightPool(THEME.enemyTorch.color));
+        drawPool(ctx, cx, cy + C.drop, C.rx * f, C.ry * f, glimmer, lightPool(THEME.enemyTorch.color));
+      }
+      if (blend > 0.05) {
         const radius = size * (0.27 + 0.025 * Math.sin(now * 5 + pathId));
         ctx.globalAlpha = blend * glowAlpha;
         ctx.drawImage(glow, cx - radius, cy + size * 0.18 - radius, radius * 2, radius * 2);
         ctx.globalAlpha = 1;
       }
+    }
+  }
+
+  /** QA 13.12.: a column of violet smoke over a camp; `share` (0..1) of the heaviest attack sets its height and puffs. */
+  function drawCampSmoke(x, y, share, day, gust, now, seed) {
+    const S = THEME.campSmoke;
+    const puffs = Math.round(S.puffs[0] + (S.puffs[1] - S.puffs[0]) * share);
+    const rise = S.rise[0] + (S.rise[1] - S.rise[0]) * share;
+    const lean = S.lean * gust / THEME.village.wind.bend;
+    for (let i = 0; i < puffs; i++) {
+      const k = (now * S.speed + i / puffs + seed * 0.37) % 1;
+      const r = S.r0 + k * S.grow * (0.6 + 0.4 * share);
+      const px = x + Math.sin(now * 0.8 + i * 2.1 + seed) * S.wobble * k + k * k * lean;
+      oval(ctx, px, y - k * rise, r, r * 0.86, alpha(k < 0.5 ? S.color[0] : S.color[1], S.alpha * day * (1 - k) * Math.min(1, k * 6)));
     }
   }
 
@@ -828,6 +855,7 @@ export function createRenderer(canvas) {
     drawVillageGround(ctx, state, terrain, now, blend, glow);
     drawVillageProps(ctx, state, terrain, now, blend, glow);
     drawLights(state, now);
+    drawAnimals(ctx, state, terrain, now, blend);
     drawCarts(ctx, state, now, blend);
     drawVillagers(ctx, state, terrain, now, blend, z, view.modal);
     drawPreviewPaths(state);

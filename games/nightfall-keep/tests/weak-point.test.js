@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createState } from '../src/sim/state.js';
 import { planNight } from '../src/sim/waves.js';
 import { pointOnPath } from '../src/sim/map.js';
-import { weakPoint, unguardedRoads, gatesUnderAttack } from '../src/sim/weak-point.js';
+import { weakPoint, unguardedRoads, gatesUnderAttack, campThreat } from '../src/sim/weak-point.js';
 import { applyAction } from '../src/sim/actions.js';
 import { openAll } from './helpers.js';
 import { place } from './helpers.js';
@@ -89,4 +89,40 @@ test('QA 13.12.: a hurt gate under attack shows its LP; a whole gate or one nobo
   enemy.target = { kind: 'slot', id: gate.id };
   b.ruined = true;
   assert.deepEqual(gatesUnderAttack(state), [], 'a broken gate shows its ruin, not a number');
+});
+
+// QA 13.12.: the camps smoke by day, the heaviest attack the most.
+test('camp smoke: the heaviest attack has share 1 and is the main force', () => {
+  const state = twoRoads();
+  const [a, b] = state.wave.attacks.map(({ pathId }) => pathId);
+  state.firstAttack = {};
+  state.wave.attacks = [{ pathId: a, counts: { raider: 4 } }, { pathId: b, counts: { raider: 2, ogre: 1 } }];
+  const [ta, tb] = campThreat(state);
+  assert.equal(tb.share, 1);
+  assert.ok(tb.main && !ta.main);
+  assert.ok(ta.share > 0 && ta.share < 1);
+  assert.equal(ta.pathId, a);
+});
+
+test('camp smoke: no main force when two attacks are about as strong, or only one comes', () => {
+  const state = twoRoads();
+  const [a, b] = state.wave.attacks.map(({ pathId }) => pathId);
+  state.firstAttack = {};
+  state.wave.attacks = [{ pathId: a, counts: { raider: 5 } }, { pathId: b, counts: { raider: 4 } }];
+  assert.ok(campThreat(state).every(t => !t.main));
+  state.wave.attacks = [{ pathId: a, counts: { raider: 5 } }];
+  assert.deepEqual(campThreat(state), [{ pathId: a, share: 1, main: false }]);
+});
+
+test('camp smoke: a vanguard weighs less, it only plunders', () => {
+  const state = twoRoads();
+  const [a, b] = state.wave.attacks.map(({ pathId }) => pathId);
+  state.wave.attacks = [{ pathId: a, counts: { raider: 4 } }, { pathId: b, counts: { raider: 4 } }];
+  state.firstAttack = { [a]: 1 };
+  const before = campThreat(state);
+  state.firstAttack = { [a]: 1, [b]: state.night };
+  const vanguardOn = (id) => campThreat(state).find(t => t.pathId === id);
+  assert.equal(before.every(t => t.share === 1), true);
+  assert.equal(vanguardOn(b).share, 0.5);
+  assert.equal(vanguardOn(a).share, 1);
 });

@@ -6,17 +6,25 @@ import { createState } from '../src/sim/state.js';
 import { finaleWave, finaleRun, marchBetter } from '../src/sim/finale.js';
 import { goldPlanState } from '../src/sim/trial.js';
 import { waveCount } from '../src/sim/waves.js';
-import { finaleView } from '../src/wavebar.js';
+import { finaleView, scopedHead } from '../src/wavebar.js';
 import { playBot } from './helpers.js';
-import { EAST_N } from './bots-nord.js';
+import { EAST_N, STAY_N } from './bots-nord.js';
 import { ACID_S } from './bots-salz.js';
 import { MAIN_A } from './bots-ausg.js';
 
 // The research line of the Nordlager lesson: Meisterstufe researched, never bought (tierCap 2), state after wave 22.
-function nordAt(wave) {
+// Der letzte Wald (14.12.): the view tests below keep the forest of 12.12. (40 per tile; now 30), where the camp forest
+// runs dry during the march – the rule „Feld leer → umziehen“ needs that moment. `forest` sets it for one state.
+const FOREST = CONFIG.maps.nordlager.deplete;
+const OLD_WOOD = Math.round((FOREST.forest * 40) / 30);
+function nordAt(wave, plan = EAST_N, wood = FOREST.forest) {
+  const now = FOREST.forest;
+  FOREST.forest = wood;
   let snap = null;
-  playBot(EAST_N, { mapId: 'nordlager', rules: 'campaign', spend: true, retire: true, tierCap: 2, seed: 1, untilWave: wave,
-    onWave: (s) => { if (s.wave === wave) snap = JSON.parse(JSON.stringify(s)); } });
+  try {
+    playBot(plan, { mapId: 'nordlager', rules: 'campaign', spend: true, retire: true, tierCap: 2, seed: 1, untilWave: wave,
+      onWave: (s) => { if (s.wave === wave) snap = JSON.parse(JSON.stringify(s)); } });
+  } finally { FOREST.forest = now; }
   return snap;
 }
 
@@ -31,8 +39,11 @@ test('Finale: the outlook shows only on probe maps, from `ahead` waves before th
   assert.equal(finaleWave({ ...k, wave: waveCount(k) - 3, phase: 'build' }), null, 'Kohlental is no probe map');
 });
 
-test('Finale Nordlager W22: waited out the bolts run out in wave 25 (forest dry), called early it holds; today\'s gold as Sprengkraft and Zünder holds', () => {
-  const s = nordAt(22);
+test('Finale Nordlager W22: waited out the bolts run out in wave 25 (forest dry), called early it holds; today\'s gold as Sprengkraft and Zünder holds', (t) => {
+  const now = FOREST.forest;
+  FOREST.forest = OLD_WOOD; // the march below runs on the forest of 12.12. as well
+  t.after(() => { FOREST.forest = now; });
+  const s = nordAt(22, STAY_N, OLD_WOOD);
   assert.ok(s.tech.masterwork, 'Meisterstufe researched');
   const r = finaleRun(s);
   assert.equal(r.wave, 25);
@@ -51,19 +62,23 @@ test('Finale Nordlager W22: waited out the bolts run out in wave 25 (forest dry)
   assert.match(v.text, /^Finale \(Welle 25\): knapp$/);
   assert.match(v.tempo, /^Ohne Bau: Wellen früh rufen hält · −\d+ ♥ · abwarten Niederlage$/);
   assert.equal(v.sub, null, 'the tempo line replaces „wenn du nichts mehr baust“');
-  assert.equal(v.cause, 'Armbrust leer – Feld mit Holz leer ab Welle 24, mehr Werke dort helfen nicht');
-  assert.match(v.plan, /^Dein Gold jetzt: Sprengkraft ×2, Zünder ×2, Präzision \(/);
+  assert.equal(v.cause, 'Armbrust leer – Feld mit Holz leer ab Welle 24');
+  // QA-Spaß 13.12.: two ways with price and result – the dry field says „umziehen“, the gold plan names its towers.
+  assert.equal(v.ways[0].kind, 'supply');
+  assert.match(v.ways[0].text, /^Nachschub: Werke auf ein volles Feld mit Holz umziehen · volle Munition: hält/);
+  assert.equal(v.ways[1].kind, 'plan');
+  assert.match(v.ways[1].text, /^Ausbau: Sprengkraft ×2(?: an \d+ Türmen)?, Zünder ×2(?: an \d+ Türmen)?, Präzision.* \([\d.]+ Gold\) → hält ohne Verlust$/);
   assert.ok(v.id != null, 'with advice: a tap shows the first tower of the plan');
   const plain = finaleView(r, false);
   assert.equal(plain.id, null, 'Normal/Eisern: no tower to tap');
-  assert.match(plain.plan, /Mit deinem Gold möglich: hält ohne Verlust · Ausbau: Sprengkraft ×2/);
+  assert.match(plain.ways[1].text, /^Ausbau: Sprengkraft ×2/);
 });
 
 test('Finale view: a finale that holds without loss is one green line', () => {
   const v = finaleView({ wave: 25, base: { won: true, wave: 25, lives: 0, empty: null }, full: null, plan: null });
   assert.equal(v.level, 'ok');
   assert.equal(v.cause, null);
-  assert.equal(v.plan, null);
+  assert.deepEqual(v.ways, []);
   assert.match(v.text, /hält ohne Verlust/);
 });
 
@@ -93,7 +108,8 @@ test('Finale view (QA-SOFORT 12.12.): lost without a dry field keeps „Niederla
   assert.match(v.text, /Niederlage$/);
   assert.equal(v.tempo, null);
   assert.equal(v.sub, 'wenn du nichts mehr baust');
-  assert.match(v.cause, /mit voller Munition: hält ohne Verlust/);
+  assert.equal(v.cause, 'Armbrust leer – Bolzenwerkstatt bekommt zu wenig Holz');
+  assert.deepEqual(v.ways, [{ kind: 'supply', text: 'Nachschub: volle Munition → hält ohne Verlust', best: true }]);
   const w = finaleView({ wave: 25, base: { won: true, wave: 25, lives: 4, empty: null }, early: { ...lost }, full: null, plan: null });
   assert.equal(w.level, 'fair');
   assert.match(w.text, /knapp$/);
@@ -115,9 +131,47 @@ test('Finale Salzküste: after W19 building nothing more loses to the late beetl
   assert.equal(early.wave, 24);
   assert.equal(early.base.won, false, 'W19: the finale is lost without more builds');
   assert.equal(early.full.won, true, 'full ammo holds: supply is the cause');
-  assert.match(finaleView(early, false).cause, /^Armbrust leer/);
+  // QA-SOFORT 13.12.: the supply fix of the defeat window was tried – it does not hold, so the line does not send the
+  // player to the sawmills (it says what the fix gives and that it is not enough).
+  assert.ok(early.supply?.fix.types.includes('sawmill'), 'W19: the supply fix was tried');
+  assert.equal(early.supply.res.won, false, 'W19: more wood alone loses');
+  const ev = finaleView(early, false);
+  assert.match(ev.ways[0].text, /^Nachschub: \+\d+ Sägewerke.* \(\d+ Gold\) → Niederlage/);
+  assert.ok(!ev.ways[0].best || ev.ways.length === 1, 'wood that does not hold is not the marked way when upgrades exist');
   const late = finaleRun(s[21]);
   assert.equal(late.base.won, true, 'W21: the network carries the finale');
+  // W21: the same kind of fix holds the finale – then the line names it with its price and result.
+  assert.equal(late.supply?.res.won, true);
+  assert.ok(late.supply.res.lives < late.base.lives);
+  assert.match(finaleView(late, false).ways[0].text, /^Nachschub: \+\d+ Sägewerke, \+\d+ Werkstätten \(\d+ Gold\) → hält/);
+});
+
+test('Finale view (QA-Spaß 13.12.): wood that does not hold vs. upgrades that help – both ways with price, the upgrades marked', () => {
+  const lost = { won: false, wave: 23, lives: 20, empty: { type: 'crossbow', n: 9, maker: 'boltshop', good: 'wood' } };
+  const fix = { types: ['sawmill', 'boltshop'], counts: [6, 3], cost: 315, gain: 450 };
+  const plan = { plan: { ups: [{ id: 1, path: 0 }], cost: 90, s: { buildings: [{ id: 1, type: 'crossbow' }] } }, path: 0, res: { won: true, wave: 24, lives: 6 } };
+  const r = { wave: 24, base: lost, early: lost, full: { won: true, wave: 24, lives: 0 }, supply: { fix, good: 'wood', res: { won: false, wave: 24, lives: 20 } }, plan };
+  const v = finaleView(r, false);
+  assert.equal(v.cause, 'Armbrust leer – Bolzenwerkstatt bekommt zu wenig Holz');
+  assert.deepEqual(v.ways, [
+    { kind: 'supply', text: 'Nachschub: +6 Sägewerke, +3 Werkstätten (315 Gold) → Niederlage', best: false },
+    { kind: 'plan', text: 'Ausbau: Präzision (90 Gold) → hält · −6 ♥', best: true }]);
+  // Without a plan no way holds: no mark, and the cause adds that the towers are too weak.
+  const alone = finaleView({ ...r, plan: null });
+  assert.equal(alone.ways[0].best, false);
+  assert.equal(alone.cause, 'Armbrust leer – Bolzenwerkstatt bekommt zu wenig Holz · Türme zu schwach für Welle 23');
+  const holds = finaleView({ ...r, supply: { fix, good: 'wood', res: { won: true, wave: 24, lives: 2 } } });
+  assert.deepEqual(holds.ways.map((w) => w.best), [true, false], 'wood −2 ♥ beats upgrades −6 ♥');
+  // Many upgrades on many towers: „Präzision ×24 an 12 Türmen“ (QA: „24 Ausbauten an Türmen, die mir niemand nennt“).
+  const many = { ups: [], cost: 1300, s: { buildings: [] } };
+  for (let i = 0; i < 12; i++) { many.s.buildings.push({ id: i, type: 'crossbow' }); many.ups.push({ id: i, path: 0 }, { id: i, path: 0 }); }
+  assert.match(finaleView({ ...r, plan: { ...plan, plan: many } }).ways[1].text, /^Ausbau: Präzision ×24 an 12 Türmen \(1\.300 Gold\)/);
+});
+
+test('Finale view (QA-Spaß 13.12.): beside a finale line the forecast head names its scope', () => {
+  assert.equal(scopedHead('Prognose: ✓ hält'), 'Diese Welle: ✓ hält');
+  assert.equal(scopedHead('Prognose: −3 ♥'), 'Diese Welle: −3 ♥');
+  assert.equal(scopedHead('Welle 9'), 'Welle 9');
 });
 
 test('Finale Ausgeschöpft: after W17 the forest runs dry and the finale falls; full ammo holds', () => {
@@ -126,5 +180,7 @@ test('Finale Ausgeschöpft: after W17 the forest runs dry and the finale falls; 
   assert.equal(r.wave, 22);
   assert.equal(r.base.won, false);
   assert.equal(r.full.won, true);
-  assert.match(finaleView(r, false).cause, /Feld mit Holz leer ab Welle \d+, mehr Werke dort helfen nicht/);
+  const v = finaleView(r, false);
+  assert.match(v.cause, /Feld mit Holz leer ab Welle \d+$/);
+  assert.match(v.ways[0].text, /^Nachschub: Werke auf ein volles Feld mit Holz umziehen · volle Munition: hält/);
 });

@@ -9,7 +9,7 @@ import { ammoBalance } from './sim/supply.js';
 import { forecastAmmoCause } from './sim/breach.js';
 import { supplyStep } from './netplan.js';
 import { fireFirst, goldPlanView, finaleView } from './wavebar.js';
-import { finaleWave, marchStart, marchStep, marchResult, marchBetter, finalePlan } from './sim/finale.js';
+import { finaleWave, marchStart, marchStep, marchResult, marchBetter, finalePlan, finaleAmmo, finaleSupply } from './sim/finale.js';
 
 export function createForecastRun(host) {
   /**
@@ -130,8 +130,8 @@ export function createForecastRun(host) {
     if (!fc.job) updateFinale(F.frameMs - (performance.now() - t0)); // SL-Lead 12.12.: Ausblick aufs Finale
   }
 
-  // SL-Lead 12.12. (QA-Spaß Nordlager): the marches of sim/finale.js – base, then (with lost ♥) every wave called early, full ammo and one gold plan
-  // per CONFIG.finale.paths – stepped in slices after all other trials. shown: the last finished outlook of this wave
+  // SL-Lead 12.12. (QA-Spaß Nordlager): the marches of sim/finale.js – base, then (with lost ♥) every wave called early, full ammo (then the supply fix, when full
+  // ammo turns it) and one gold plan per CONFIG.finale.paths – stepped in slices after all other trials. shown: the last finished outlook of this wave
   // (stays while a new one runs after a build).
   const fin = { key: '', of: null, todo: [], job: null, cur: null, shown: null };
   function updateFinale(budgetMs) {
@@ -140,7 +140,7 @@ export function createForecastRun(host) {
     const key = wave ? `${forecastKey(state)}|${Math.floor(state.gold / CONFIG.finale.goldStep)}` : '';
     if (fin.of !== state || (fin.shown && fin.shown.at !== state.wave)) fin.shown = null;
     if (key !== fin.key || fin.of !== state) {
-      Object.assign(fin, { key, of: state, todo: key ? ['base'] : [], job: null, cur: key ? { at: state.wave, wave, base: null, early: null, full: null, plan: null } : null });
+      Object.assign(fin, { key, of: state, todo: key ? ['base'] : [], job: null, cur: key ? { at: state.wave, wave, base: null, early: null, full: null, supply: null, plan: null } : null });
     }
     if (!key) return;
     const t0 = performance.now();
@@ -151,7 +151,12 @@ export function createForecastRun(host) {
         if (what === 'base') fin.job = { what, job: marchStart(state) };
         else if (what === 'early') fin.job = { what, job: marchStart(state, state, false, true) };
         else if (what === 'full') fin.job = { what, job: marchStart(state, state, true) };
-        else {
+        else if (what === 'supply') {
+          // QA-SOFORT 13.12.: full ammo turned the march – does the supply fix of the defeat window turn it, too?
+          const sup = finaleSupply(state, fin.cur.base?.empty);
+          if (!sup) { if (!fin.todo.length) fin.shown = fin.cur; continue; }
+          fin.job = { what, plan: sup, job: marchStart(sup.s, state) };
+        } else {
           const plan = finalePlan(state, what);
           if (!plan) { if (!fin.todo.length) fin.shown = fin.cur; continue; }
           fin.job = { what, plan, job: marchStart(plan.s, state) };
@@ -165,7 +170,10 @@ export function createForecastRun(host) {
         fin.cur.base = res;
         if (res && !(res.won && res.lives === 0)) fin.todo.push('early', 'full', ...CONFIG.finale.paths);
       } else if (what === 'early') fin.cur.early = res;
-      else if (what === 'full') fin.cur.full = res;
+      else if (what === 'full') {
+        fin.cur.full = res;
+        if (finaleAmmo(fin.cur.base, res)) fin.todo.unshift('supply');
+      } else if (what === 'supply') fin.cur.supply = res ? { fix: plan.fix, good: plan.good, res } : null;
       else if (res && marchBetter(fin.cur.plan?.res ?? fin.cur.base, res)) fin.cur.plan = { plan, path: what, res };
       if (!fin.todo.length) fin.shown = fin.cur;
     }

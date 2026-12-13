@@ -1,5 +1,33 @@
 # Changelog
 
+## v0.333.1 – 2026-12-14 · Sicherung bleibt nach Wiederherstellung erhalten
+- Deine letzte lesbare Sicherung bleibt erhalten, wenn nach der Wiederherstellung erneut ein Speicherfehler auftritt.
+
+## v0.333.0 – 2026-12-14 · Nordlager: Der letzte Wald
+- **Das Lager zieht zweimal um:** Im Nordlager werden jetzt auch die Wälder am Vorposten leer – der nördliche um Welle 15, der südliche um Welle 21. Ohne neues Holz fehlen in den letzten Wellen die Bolzen, und die Linie fällt im Finale.
+- **Der letzte Wald:** Südlich der Biegung liegt ein großer Wald, den bisher niemand brauchte. Drei Depots an der Ecke des Pfads vorbei und zwei Sägewerke holen sein Holz. Mit ihm hält die Gasse das Finale.
+- **Neue Lernkarte nach Welle 12:** „Der letzte Wald“ sagt, wo das Holz liegt und bis wann du den Weg bauen solltest. Die Zahl am Feld zeigt, wie viel Holz noch liegt.
+- **Dritter Stern:** höchstens 9 Depots statt 6 – der Umzug zum letzten Wald braucht drei. Eine lange Kette zwischen beiden Lagern kostet den Stern weiter.
+
+## v0.332.0 – 2026-12-13 · Ausbau für alle gleichen Türme mit einem Tipp
+- **Schluss mit 24 Einzel-Ausbauten:** Unter den Ausbau-Karten eines Turms steht jetzt „Präzision für alle 12 · 660 Gold“. Ein Tipp baut alle Türme dieser Art aus, die auf derselben Stufe stehen – den gewählten Turm eingeschlossen.
+- Der Knopf erscheint ab 3 gleichen Türmen. Türme, die schon eine Stufe weiter sind, bleiben, wie sie sind.
+- Reicht dein Gold nicht für alle, passiert nichts, und eine Meldung nennt den Preis. Der Knopf ist dann blass.
+- So passt der Plan der Finale-Zeile („Ausbau: Präzision ×24 an 12 Türmen“) zu zwei Tipps statt zu 24.
+
+## v0.331.0 – 2026-12-13 · Finale: zwei Wege, ein Urteil je Zeile
+- **Zwei Wege zur Wahl:** Die Zeile „Finale“ nennt jetzt beide Wege nebeneinander, jeder mit Preis und Ergebnis: „Nachschub: +6 Sägewerke, +3 Werkstätten (315 Gold) → Niederlage“ und „Ausbau: Präzision ×24 an 12 Türmen (1.300 Gold) → hält · −6 ♥“. Der bessere Weg, der das Finale hält, ist grün mit ✓. Du wählst.
+- **Ausgeschöpft sagt, was hilft:** Wird ein Feld leer, heißt der Nachschub-Weg „Werke auf ein volles Feld mit Holz umziehen · volle Munition: hält“ – nicht mehr nur „mehr Werke dort helfen nicht“.
+- **Hält kein Weg,** steht beim Grund zusätzlich „Türme zu schwach für Welle 23“.
+- **Kein Widerspruch mehr:** Steht unter der Vorschau eine Finale-Zeile, sagt die Prognose darüber „Diese Welle: ✓ hält“ statt „Prognose: ✓ hält“. So ist klar: Grün gilt für die nächste Welle, Rot für das Finale.
+
+## v0.330.2 – 2026-12-13 · Alter Ausgeschöpft-Stand startet sauber neu (Codex #121)
+- Ein alter Spielstand auf Ausgeschöpft (vor dem Kartenumbau) wird zusätzlich geprüft: Er beginnt auf der neuen Karte wieder bei Welle 0 und behält Seed, Schwierigkeit, Regeln und Erschwernisse. Im Spiel ändert sich nichts.
+
+## v0.330.1 – 2026-12-13 · Finale: Holz nur, wenn Holz das Finale hält
+- **Kein Grund mehr ins Leere:** Sagt die Zeile „Finale“, dass die Armbrust leer ist, rechnet das Spiel jetzt auch den Nachschub-Schritt aus dem Niederlage-Fenster vor (zum Beispiel „+6 Sägewerke, +3 Werkstätten“). Nur wenn dieser Schritt das Finale hält, nennt die Zeile ihn – mit Preis und Ergebnis: „… · +5 Sägewerke, +5 Werkstätten (375 Gold): hält ohne Verlust“.
+- **Hält mehr Holz nicht, sagt die Zeile das:** „Mehr Holz allein hält nicht (+6 Sägewerke, +3 Werkstätten: Niederlage schon in Welle 24) · Türme zu schwach für Welle 23“. Rettet dein Gold das Finale mit Ausbau, steht dort „Ausbau hilft mehr“ – Grund und Gold-Plan zeigen dann auf denselben Weg (Salzküste ab Welle 19).
+
 ## v0.330.0 – 2026-12-13 · Ausblick aufs Finale auch auf Salzküste und Ausgeschöpft
 - **Kein Finale kippt mehr ohne Warnung:** Auf der Salzküste und auf Ausgeschöpft zeigt die Wellen-Vorschau jetzt ab 5 Wellen vor dem Ende die Zeile „Finale (Welle n)“ – wie im Nordlager. Sie rechnet alle Wellen bis zum Schluss durch: Was passiert, wenn du nichts mehr baust? Liegt es an der Munition? Rettet dein Gold das Finale?
 - **Salzküste:** Nach Welle 19 sagt die Zeile zum Beispiel „Niederlage schon in Welle 23 · Armbrust leer – Bolzenwerkstatt bekommt zu wenig Holz · mit voller Munition: hält ohne Verlust“. Die Käfer-Kolonnen am Ende kommen nicht mehr aus heiterem Himmel.

@@ -283,7 +283,9 @@ export const CHAPTER_3 = {
     cols: 40,
     rows: 26,
     // Units per tile of a field (sim/reserves.js); gas from the ice never runs dry.
-    deplete: { forest: 40, ore: 45, coal: 45 },
+    // Der letzte Wald (14.12.): forest 40 → 30 – the camp forests run dry in the late waves (W13 north, W22 south), the
+    // big forest south of the bend is the third camp (tests/nord-mid-try.mjs: 0.75 of 40 – with it 12 ♥, without L25).
+    deplete: { forest: 30, ore: 45, coal: 45 },
     // Enemies enter in the north-east, pass the Vorposten on one lane (column 25), then wind around the HQ (row 18,
     // column 14, row 9, column 5): the long part of the path lies at the HQ, the big fields at the Vorposten.
     path: [[41, 1], [36, 1], [36, 4], [25, 4], [25, 18], [14, 18], [14, 9], [5, 9], [5, 22], [-1, 22]],
@@ -309,7 +311,7 @@ export const CHAPTER_3 = {
       copper: [[1, 1, 2, 2]],
     },
     where: {
-      forest: 'klein am HQ, groß beim Vorposten',
+      forest: 'klein am HQ, groß beim Vorposten, der letzte große Wald südlich der Biegung',
       chainB: 'Wenig Erz und Kohle am HQ. Die großen Felder liegen beim Vorposten.',
       chainC: 'Die Ölquelle liegt rechts außen am Eingang.',
       chainD: 'Kupfer liegt links oben. Die Wickelei braucht auch Kohle.',
@@ -343,8 +345,9 @@ export const CHAPTER_3 = {
       // QA SOFORT 12.12.: no Doppelschicht here – it empties the camp forest earlier, and with lateHp 1.7 every bot with
       // it lost W25, with or without tier 3 (tests/nord-master-try.mjs). A trap, not a choice: the finale asks for tier 3.
       tech: ['depot2', 'service', 'ammoEff', 'reserve', 'masterwork', ...SWITCHES],
-      // Third star: few depots – move the camp instead of a long chain between both.
-      challenge: { kind: 'maxBuilt', type: 'depot', n: 6, plural: 'Depots' },
+      // Third star: few depots – move the camp instead of a long chain between both. 14.12.: 9 (the move to the last
+      // forest takes three depots past the bend; the chain between both camps takes 11).
+      challenge: { kind: 'maxBuilt', type: 'depot', n: 9, plural: 'Depots' },
       learn: [
         {
           id: 'camp', opens: [], when: { built: 'sawmill' }, locked: 'Kommt mit deinem ersten Sägewerk.',
@@ -375,6 +378,15 @@ export const CHAPTER_3 = {
           text: 'Neu im Nordlager: Erforsche im Labor die Meisterstufe. Dann darf jeder Turm eine Ausbaulinie auf Stufe 3 bringen. Das kostet viel Gold, aber dein Gold liegt sonst still.',
           tipHead: 'So geht’s:',
           tip: 'Ab Welle 15 haben die Gegner mehr Lebenspunkte. Ohne Stufe 3 fällt die Linie in Welle 25, auch mit viel Gold. Bring zuerst die Türme an der Gasse auf Stufe 3. Wähle die Linie, die hart trifft (Scharfschütze, Großkaliber).',
+        },
+        {
+          // Der letzte Wald (14.12., Kurs „Karten länger und tiefer“): forest 30 – the camp forests run dry (bot: W15 north,
+          // W21 south). The big forest south of the bend is the third camp. Without it the main bot loses W25.
+          id: 'wood', opens: [], when: { after: 12 }, locked: 'Kommt nach Welle 12.',
+          title: 'Der letzte Wald', icon: 'sawmill',
+          text: 'Auch die Wälder am Vorposten werden leer. Südlich der Biegung liegt der letzte große Wald. Ohne sein Holz fehlen dir in den letzten Wellen die Bolzen.',
+          tipHead: 'So geht’s:',
+          tip: 'Bau vor Welle 20 drei Depots an der Ecke des Pfads vorbei und zwei Sägewerke an den Wald. Die Zahl am Feld zeigt, wie viel Holz noch liegt.',
         },
       ],
     },
@@ -600,7 +612,7 @@ export const CHAPTER_3_EN = {
     blurb: 'At the HQ the fields are small and soon empty. The big fields lie at the outpost in the north-east.',
     idea: 'The camp moves',
     where: {
-      forest: 'small at the HQ, big at the outpost',
+      forest: 'small at the HQ, big at the outpost, the last big forest south of the bend',
       chainB: 'Little ore and coal at the HQ. The big fields lie at the outpost.',
       chainC: 'The oil well lies far right at the entrance.',
       chainD: 'Copper lies top left. The coil works also needs coal.',
@@ -625,6 +637,10 @@ export const CHAPTER_3_EN = {
         locked: 'Comes after wave 10.', title: 'Master level',
         text: 'New in North Camp: research the master level in the lab. Then every tower can bring one upgrade line to level 3. It costs a lot of gold, but else your gold lies idle.',
         tipHead: 'How to:', tip: 'From wave 15 the enemies have more hit points. Without level 3 the line falls in wave 25, even with much gold. Bring the towers at the lane to level 3 first. Choose the line that hits hard (Sharpshooter, Heavy calibre).',
+      }, {
+        locked: 'Comes after wave 12.', title: 'The last forest',
+        text: 'The forests at the outpost run dry too. South of the bend lies the last big forest. Without its wood your bolts run short in the last waves.',
+        tipHead: 'How to:', tip: 'Before wave 20, build three depots past the corner of the path and two sawmills at the forest. The number on the field shows how much wood is left.',
       }],
     },
   },

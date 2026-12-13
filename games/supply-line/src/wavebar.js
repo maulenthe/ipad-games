@@ -4,8 +4,9 @@ import { waveGroups } from './sim/waves.js';
 import { getMap, routeLen } from './sim/map.js';
 import { CONFIG } from './config.js';
 import { fixPart } from './sim/supply.js';
+import { finaleAmmo, marchBetter } from './sim/finale.js';
 import { stormWord, broodWord } from './sim/breach.js';
-import { t, int } from './i18n.js';
+import { t, int, low } from './i18n.js';
 
 /**
  * Progress of the running wave: { total, left, done, share } – left = enemies alive plus enemies still to come,
@@ -253,7 +254,7 @@ export function emptyLine(e) {
 
 /**
  * SL-Lead 12.12. (QA-Spaß Nordlager): the chip „Ausblick aufs Finale“ from finaleRun-shaped data { wave, base, full,
- * plan, early } (sim/finale.js). { level, text, sub, tempo, cause, plan, id } – id: first tower of the gold plan (only with advice,
+ * plan, early, supply } (sim/finale.js). { level, text, sub, tempo, cause, ways: [{ kind, text, best }], id } – id: first tower of the gold plan (only with advice,
  * Ernte 07.12.: on Normal and Eisern the gold names what it can do, not where). null without a base result.
  */
 export function finaleView(r, advice = true) {
@@ -267,7 +268,7 @@ export function finaleView(r, advice = true) {
   const tight = !!e && e.won !== b.won;
   const out = { level: tight ? 'fair' : b.won ? (b.lives > 0 ? 'fair' : 'ok') : 'low',
     text: t('Finale (Welle {n}): {end}', { n: r.wave, end: tight ? t('knapp') : end(b) }),
-    sub: t('wenn du nichts mehr baust'), tempo: null, cause: null, plan: null, id: null };
+    sub: t('wenn du nichts mehr baust'), tempo: null, cause: null, ways: [], id: null };
   if (b.won && b.lives === 0) return out;
   // QA-Spaß 12.12. („4–5 Zeilen kleine Schrift“): the tempo line takes the place of „wenn du nichts mehr baust“.
   if (tight) {
@@ -277,25 +278,61 @@ export function finaleView(r, advice = true) {
   }
   // Ammo is the cause when full ammo turns the march (won, or fewer ♥ lost); else the towers are too weak.
   // QA-SOFORT 12.12.: a field of the missing good ran dry in the march – more works there change nothing.
-  const ammo = r.full && (r.full.won ? !b.won || r.full.lives < b.lives : r.full.wave > b.wave);
+  const ammo = finaleAmmo(b, r.full);
   const dry = b.empty?.dry != null && b.empty.good;
-  out.cause = ammo && dry ? t('{tower} leer – Feld mit {good} leer ab Welle {n}, mehr Werke dort helfen nicht', {
+  const weakAt = b.won ? r.wave : b.wave;
+  out.cause = ammo && dry ? t('{tower} leer – Feld mit {good} leer ab Welle {n}', {
     tower: CONFIG.buildings[b.empty.type]?.name ?? b.empty.type, good: CONFIG.goods[dry]?.name ?? dry, n: b.empty.dry })
-    : ammo ? `${emptyLine(b.empty) ?? t('Türme ohne Munition')} · ${t('mit voller Munition: {end}', { end: end(r.full) })}` : t('Türme zu schwach');
-  const p = r.plan;
-  if (!p?.plan?.ups?.length || !p.res) return out;
-  // The upgrades by tower type, most first, with the path's name at that type: „Sprengkraft ×2, Zünder ×2, Präzision“.
-  const count = {};
-  for (const u of p.plan.ups) { const ty = p.plan.s.buildings.find((x) => x.id === u.id)?.type; if (ty) count[ty] = (count[ty] ?? 0) + 1; }
-  const paths = Object.keys(count).sort((a, c) => count[c] - count[a])
-    .map((ty) => `${CONFIG.buildings[ty]?.paths?.[p.path]?.name ?? ty}${count[ty] > 1 ? ` ×${count[ty]}` : ''}`).join(', ');
-  if (!advice) {
-    out.plan = t('Mit deinem Gold möglich: {end} · Ausbau: {paths}', { end: end(p.res), paths });
-    return out;
+    : ammo ? emptyLine(b.empty) ?? t('Türme ohne Munition') : t('Türme zu schwach für Welle {n}', { n: weakAt });
+  // QA-Spaß 13.12. (Salzküste 5/10: „zwei Urteile in einem Fenster“, „Präzision ×24 – Klickorgie ohne Ziel“): the line
+  // sets two ways side by side, each with price and result – supply (the fix of the defeat window, or the move to a full
+  // field when one ran dry) and upgrades (today's gold on one path). The better way is marked; the player chooses.
+  const ways = [];
+  const sup = ammo && !dry ? r.supply : null;
+  if (ammo) {
+    const res = sup?.res ?? r.full;
+    const text = dry ? t('Nachschub: Werke auf ein volles Feld mit {good} umziehen · volle Munition: {end}', { good: CONFIG.goods[dry]?.name ?? dry, end: end(r.full) })
+      : sup?.res ? t('Nachschub: {parts} ({gold} Gold) → {end}', { parts: sup.fix.types.map((ty, i) => fixPart(ty, sup.fix.counts[i])).join(', '), gold: int(sup.fix.cost), end: end(sup.res) })
+        : t('Nachschub: volle Munition → {end}', { end: end(r.full) });
+    if (res) ways.push({ kind: 'supply', text, res, best: false });
   }
-  out.plan = t('Dein Gold jetzt: {paths} ({gold} Gold) · dann {end}', { paths, gold: int(p.plan.cost), end: end(p.res) });
-  out.id = p.plan.ups[0].id;
+  const p = r.plan;
+  if (p?.plan?.ups?.length && p.res) {
+    // The upgrades by tower type, most first: „Präzision ×24 an 12 Türmen“ – the player sees how many towers it takes.
+    const ups = {};
+    const towers = {};
+    for (const u of p.plan.ups) {
+      const ty = p.plan.s.buildings.find((x) => x.id === u.id)?.type;
+      if (!ty) continue;
+      ups[ty] = (ups[ty] ?? 0) + 1;
+      (towers[ty] ??= new Set()).add(u.id);
+    }
+    const paths = Object.keys(ups).sort((a, c) => ups[c] - ups[a]).map((ty) => {
+      const name = CONFIG.buildings[ty]?.paths?.[p.path]?.name ?? ty;
+      const k = towers[ty].size;
+      const n = ups[ty] > 1 ? `${name} ×${ups[ty]}` : name;
+      return k > 1 ? t('{n} an {k} Türmen', { n, k }) : n;
+    }).join(', ');
+    ways.push({ kind: 'plan', text: t('Ausbau: {paths} ({gold} Gold) → {end}', { paths, gold: int(p.plan.cost), end: end(p.res) }), res: p.res, best: false });
+    // Ernte 07.12.: on Normal and Eisern the gold names what it can do, not where – only Leicht taps to the tower.
+    if (advice) out.id = p.plan.ups[0].id;
+  }
+  // The better way is marked when it holds the finale (a later defeat gets no green ✓); a tie marks none.
+  const top = ways.reduce((m, w) => (marchBetter(m?.res ?? b, w.res) ? w : m), null);
+  if (top?.res.won && !ways.some((w) => w !== top && !marchBetter(w.res, top.res))) top.best = true;
+  // No way holds: the ammo is not the whole story – the towers are too weak for the wave that breaks the line.
+  if (ammo && !ways.some((w) => w.res.won)) out.cause = `${out.cause} · ${t('Türme zu schwach für Welle {n}', { n: weakAt })}`;
+  out.ways = ways.map(({ kind, text, best }) => ({ kind, text, best }));
   return out;
+}
+
+/**
+ * QA-Spaß 13.12. (Salzküste: „Prognose ✓ hält“ green above a red finale – two verdicts in one window): with a finale
+ * line beside it, the forecast head names its scope – „Diese Welle: ✓ hält“ – so the two verdicts do not collide.
+ */
+export function scopedHead(text) {
+  const pre = t('Prognose: {text}', { text: '' });
+  return typeof text === 'string' && text.startsWith(pre) ? t('Diese Welle: {text}', { text: text.slice(pre.length) }) : text;
 }
 
 /** CEO 2026-12-02: no single build makes the forecast better (sim/trial.js). */

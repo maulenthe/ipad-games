@@ -93,6 +93,7 @@ export const THEME = {
     stake: ['#a97848', '#564a4d'], stakeLight: ['#d9b07a', '#7d6b66'], roof: ['#c8674e', '#5e434b'],
     smoke: ['#f6f2ea', '#8d97ab'], villager: ['#d98c6a', '#7a5a58'], villagerAlt: ['#7f9cc4', '#4c5c78'],
     guard: ['#5b79a8', '#7088bb'], helm: ['#c9cdd2', '#b4bccb'],
+    wool: ['#f6f1e6', '#8e97ab'], woolShade: ['#d8cebd', '#687288'], muzzle: ['#4b3d3b', '#2a2631'],
     villagerMoss: ['#8fa86a', '#4f5f55'], skin: ['#f1c9a3', '#8a7470'], hood: ['#8a5a44', '#4a3c42'],
     lamp: '#ffd27a', ok: '#5aa35f', blocked: '#d9574b',
     // Ground details (landscape.js): bare earth, wheel ruts, moss on stones, mushroom caps.
@@ -226,7 +227,13 @@ export const THEME = {
     tagTime: 2.4, tagRise: 26, tagSize: 18,
     // NK-112 morning: people step out after dawnDelay s, spread over dawnStagger s; up to `menders` walk to the buildings
     // hit in the night and hammer for mendTime s (lane end within mendReach px, else straight); idle people stop greenClear px from the well.
-    dawnDelay: 1.2, dawnStagger: 8, menders: 6, mendTime: 9, mendReach: 50, greenClear: 16 },
+    dawnDelay: 1.2, dawnStagger: 8, menders: 6, mendTime: 9, mendReach: 50, greenClear: 16,
+    // NK-134 animals: sheep per farm level graze on open ground beside the fields (first free pasture of [angle from
+    // "away from the keep", distance]); at dusk they trot to the lee of the farmhouse (`fold` px) and lie down; each starts
+    // up to `lag` of the dusk blend later. Hens peck beside each house garden and go in at dusk.
+    animals: { perFarm: [2, 3, 4], pastures: [[0, 88], [0.9, 88], [-0.9, 88], [2.1, 56], [-2.1, 56], [2.7, 56], [-2.7, 56]],
+      fieldArc: 1.75, spread: 14, amp: 7, amble: 0.35, fold: 30, huddle: 7, lag: 0.35, scale: 2.2, step: 10,
+      hens: 2, henFront: 4, henSide: 36, henWander: 4, peck: 3.1, henScale: 1.7 } },
   // Approved enemy sprites. Sizes account for the transparent margins of each asset.
   enemySpriteSize: {
     raider: 45, wolf: 40, ram: 58, king: 112, shieldbearer: 64, ogre: 72, bat: 50, shaman: 50, hydra: 105, darkness: 112,
@@ -237,7 +244,9 @@ export const THEME = {
   // the camp burns in the same colour. Sizes for a picture of 50 px (`base`), flame and pole grow with the picture.
   enemyTorch: { color: '#a46cff', core: '#f4ecff', every: 3, max: 24, carry: ['raider', 'shieldbearer', 'ram', 'shaman', 'ogre', 'king'],
     base: 50, rx: 72, ry: 40, drop: 10, pool: 1, hand: 0.3, grip: 0.08, pole: 28, flame: 8, flicker: 0.14, stick: '#4a3524',
-    camp: { rx: 130, ry: 76, drop: 18, opacity: 0.95 } },
+    camp: { rx: 130, ry: 76, drop: 18, opacity: 0.95, day: 0.5 } },
+  // QA 13.12.: smoke over each camp by day; puffs and rise (px) go from the lightest to the heaviest attack.
+  campSmoke: { puffs: [3, 7], rise: [70, 190], speed: 0.16, r0: 7, grow: 22, wobble: 6, lean: 26, alpha: 0.72, color: ['#6a46a8', '#9580bd'] },
   // DOM panels (light paper look, also at night).
   ui: {
     panel: '#fbf7ef',

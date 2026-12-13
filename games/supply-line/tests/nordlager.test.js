@@ -14,7 +14,7 @@ import { mapFields } from '../src/sim/fields.js';
 import { waveGroups } from '../src/sim/waves.js';
 import { EN } from '../src/lang/en.js';
 import { playBot, masterTier } from './helpers.js';
-import { PASSIVE_N, EAST_N, LINK_N, HOME_N, CORNER_N } from './bots-nord.js';
+import { PASSIVE_N, EAST_N, STAY_N, LINK_N, HOME_N, CORNER_N } from './bots-nord.js';
 
 const ID = 'nordlager';
 const camp = () => {
@@ -47,7 +47,7 @@ test('Nordlager is map 14: chapter III, winter, finite fields and a Vorposten; c
   assert.ok(Array.isArray(s.reserves), 'the fields hold a reserve');
   for (const type of ['gaswell', 'flakworks', 'flak']) assert.equal(learnBlock(s, type)?.id, 'flak', type);
   const cards = def.campaign.learn;
-  assert.deepEqual(cards.map((c) => c.id), ['camp', 'flak', 'saboteur', 'master']);
+  assert.deepEqual(cards.map((c) => c.id), ['camp', 'flak', 'saboteur', 'master', 'wood']);
   const sab = (w) => waveGroups(w, { mapId: ID, rules: 'campaign' }).some((g) => g.type === 'saboteur');
   assert.ok(!sab(8) && sab(9), 'saboteurs from wave 9');
   const en = EN.config.maps[ID];
@@ -146,3 +146,27 @@ test('Meisterstufe: tier 3 is the gold sink – with it the lane holds, without 
   t.diagnostic(`Meisterstufe: ${hard.lives} ♥, ${Math.round(hard.gold)} Gold übrig · ohne Stufe 3 W${idle.wave}, ${Math.round(idle.gold)} Gold still · breit ${wide.phase} W${wide.wave} · Eisern ${iron.lives} ♥`);
 });
 
+
+// Der letzte Wald (14.12., Kurs „Karten länger und tiefer“; Balance 09.12.: after W7 the main bot lost no ♥ more).
+// Forest 40 → 30 per tile: the camp forests at the Vorposten run dry in the late waves. The big forest south of the
+// bend (never used before) is the third camp – three depots past the corner of the path (tests/nord-mid-try.mjs).
+test('Der letzte Wald: the camp forests run dry late; without the last forest the bolts fail the finale, with it the lane holds', (t) => {
+  const map = getMap(ID);
+  const big = mapFields(map).find((f) => f.kind === 'forest' && f.tiles.has(20 * map.cols + 18));
+  assert.ok(big && big.size >= 12, 'the last forest: 12 tiles south of the bend');
+  const card = CONFIG.maps[ID].campaign.learn.find((c) => c.id === 'wood');
+  assert.equal(card.when.after, 12, 'the card comes before the camp forests run dry');
+  const opts = { mapId: ID, rules: 'campaign', spend: true, retire: true, tierCap: 2, each: masterTier(0) };
+  const forests = mapFields(map).map((f, i) => (f.kind === 'forest' && centre(f) > 25 && !f.tiles.has(20 * map.cols + 18) ? i : -1)).filter((i) => i >= 0);
+  let dry = null;
+  const trace = [];
+  const stay = playBot(STAY_N, { ...opts, onWave: (s) => { trace.push(s.lives); if (dry == null && forests.every((i) => s.reserves[i] === 0)) dry = s.wave; } });
+  assert.ok(dry != null && dry >= 15 && dry <= 23, `camp forests dry in W${dry}`);
+  assert.equal(stay.phase, 'lost', `without the last forest: ${stay.lives} ♥`);
+  assert.ok(stay.wave >= 22, `it falls late (W${stay.wave}), not in the middle`);
+  assert.ok(trace[14] - trace[22] >= 4, `the late waves cost lives: W15 ${trace[14]} ♥ → W23 ${trace[22]} ♥`);
+  const wood = playBot(EAST_N, opts);
+  assert.equal(wood.phase, 'won', `with the last forest: W${wood.wave}`);
+  assert.ok(wood.lives >= 10, `${wood.lives} ♥`);
+  t.diagnostic(`Der letzte Wald: mit ${wood.lives} ♥ · ohne W${stay.wave} (W15 ${trace[14]} → W23 ${trace[22]} ♥) · Vorposten-Wälder leer nach W${dry}`);
+});

@@ -92,16 +92,21 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 55. ~~**NK-132 Kamin für Vorratslager und Speer-Kaserne (v0.110.1)**~~ – erledigt: Einträge in `THEME.village.chimney.tops`, Test „jeder Hof und jede Kaserne raucht“ in `village-props.test.js`.
 
-### Übergabenotiz (2026-12-13, v0.110.1)
+56. ~~**NK-133 Rauch über den Lagern (v0.111.0, QA 13.12. 7/10)**~~ – erledigt: `campThreat(state)` in `sim/weak-point.js` (Anteil am stärksten Angriff, Vorhut × `CONFIG.weakPoint.vanguardThreat`, `main` ab `mainShare`; Test in `weak-point.test.js`), violetter Rauch `drawCampSmoke` (`THEME.campSmoke`) und Tag-Glimmen (`THEME.enemyTorch.camp.day`) in `render.js`, Schild „Hauptmacht ·“ in `render-signs.js`. Der Tag hat keine Uhr: Statt „letzte 20 s“ zeigt das Lager den Rauch den ganzen Tag.
+
+57. ~~**NK-134 Tiere im Dorf (v0.112.0, 3.0 Punkt 3/6, Entscheidung C „reagieren“)**~~ – erledigt: `src/village-animals.js` (`pasture`, `sheep`/`sheepPose`/`foldShare`, `henHouse`/`henPose`, `drawAnimals`), Werte in `THEME.life.animals`, `free` aus `village-props.js` exportiert. Test `village-animals.test.js`. Weide nur auf Wiese/Hügel, nicht auf fremden Feldern; dicht gebaute Höfe haben keine Weide.
+
+### Übergabenotiz (2026-12-14, v0.112.0)
 
 - **Bergfried (NK-126):** Stufe = `castleProjectLevel` (Steinmetz, Pfad `keep`). Werte je Stufe in `CONFIG.castle` (`buildGrowth`, `stageIncome`, `stageDamage`, `stageRange`). Fenster: `openKeep` in `ui.js` mit `keepForecast`/`keepStep` (`sim/keep.js`).
 - **Balance:** `keepBot` gewinnt 29/30 (Festung Nacht 4–8), zu früher Burgbau kann fallen. Messung in `BALANCE.md`. Stufe 1 seit v0.106.1 nur +4 Gold (NK-127), Tests grün.
 - **Mauern:** `render-walls.js` (Mauerzüge, Palisaden, Wachen `wallGuards`, Alarm `wallAlarms`, Tor-LP `gatesUnderAttack`). Ringmauer: `sim/wall-line.js`.
 - **Licht/Gelände:** `drawLights`, `drawWindows`, `moonlitCopy` (`sprites.js`); Feind-Licht violett (`THEME.enemyTorch`, `lightPool`); Äcker `drawPlot`, Hügel `crescent`, Wald `THEME.forest`.
 - **Dorf/Morgen:** `villagers`, `startDawn`/`mendRoutes` (`village-life.js`). Tiefe: `depthOrder` (`drawing.js`).
-- Burg-Bild größer (Art 05.12.) bleibt offen: braucht `castleMargin` **und** `castle.radius` (Balance).
 - **Felder/Wind:** `farmPlots(state, T, s, level)` = Äcker je Stufe (Layout und Vorschau `nextFields`); `drawPlot` nutzt `p.outer`; `windGust` treibt Korn, Kaminrauch (`drawChimneySmoke`, Kamine in `render.js` `noteChimney`) und Obstbäume.
-- Nächstes: 3.0 Punkt 3/6 weiter – Häuser drehen sich schon zum Weg (Spiegeln, v0.88.0). Offen: Bäume im Wald wiegen sich nicht (Landschaft ist ein festes Bild).
+- **Lager am Tag (NK-133):** `campThreat` = Gewicht je Angriff; Wellen teilen sich gleich auf die Straßen auf, darum unterscheidet sich der Rauch vor allem bei Vorhut und Endgegner.
+- **Tiere (NK-134):** Schafe je Hof-Stufe, Lage nur aus dem Tag-Nacht-`blend` (unterbrechbar); Hühner neben der Haustür (`henFront`/`henSide`).
+- Nächstes: 3.0 Punkt 3/6 weiter. Offen: Bäume im Wald wiegen sich nicht (Landschaft ist ein festes Bild); Burg-Bild größer (Art 05.12., braucht `castleMargin` und `castle.radius`, Balance).
 
 ## Frühere Prüfpunkte
 

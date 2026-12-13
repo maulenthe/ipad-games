@@ -191,3 +191,32 @@ test('balance: upgrades are worth it – the same bot with upgrades gets further
   assert.ok(withUps.wave >= 20);
   assert.ok(withUps.buildings.some((b) => (b.ups?.[0] ?? 0) + (b.ups?.[1] ?? 0) >= 3));
 });
+
+// QA-Spaß 13.12. (Salzküste: „Präzision ×24 – 24 einzelne Ausbauten, eine Klickorgie“): one tap for all towers of a type
+// at the same stage – all or none, only towers at the same next tier.
+test('upgradeSame: every crossbow at the same stage takes the upgrade in one action, all or none', () => {
+  const s = rich();
+  const ids = [];
+  for (const [c, r] of [[9, 5], [11, 5], [13, 5], [9, 9]]) {
+    const r0 = build(s, 'crossbow', c, r);
+    if (r0.ok) ids.push(r0.id);
+  }
+  assert.ok(ids.length >= 3, 'three or more crossbows stand');
+  const [a, b, ...rest] = ids;
+  assert.equal(up(s, b, 0).ok, true, 'one crossbow is a stage ahead');
+  const cost = XB.paths[0].tiers[0].cost;
+  const n = ids.length - 1;
+  // Too little gold for all: nothing happens.
+  s.gold = cost * n - 1;
+  const short = applyAction(s, { type: 'upgradeSame', id: a, path: 0 });
+  assert.equal(short.ok, false);
+  assert.match(short.reason, /Nicht genug Gold/);
+  assert.equal(s.buildings.find((x) => x.id === a).ups?.[0] ?? 0, 0);
+  s.gold = cost * n;
+  const r = applyAction(s, { type: 'upgradeSame', id: a, path: 0 });
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.ids, [a, ...rest], 'the crossbow a stage ahead is left out');
+  assert.equal(s.gold, 0);
+  for (const id of [a, ...rest]) assert.equal(s.buildings.find((x) => x.id === id).ups[0], 1);
+  assert.equal(s.buildings.find((x) => x.id === b).ups[0], 1, 'the one ahead stays at stage 1');
+});
