@@ -72,6 +72,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- Spielstand-Robustheit D2: verbundenes Vorposten-Netz aus Spielcode v22 mit laufender Kohlelieferung lädt und läuft identisch weiter (Codex, #117) – v0.327.3
+- Spielstand-Robustheit D2: Vorposten-Lager und laufende Lieferungen aus Spielcode v22 bleiben beim Laden erhalten (Codex, #116) – v0.327.2
 - Code-Atlas Scheibe 37: Vorschau-Notizen und Bruch-Bericht nach der Niederlage in `defeatnotes.js` (`main.js` 1.678 → 1.651) – v0.327.1
 - Jetzt oder Finale: Ausbau-Wirkung gegen die nächste Welle (Panzer, verschenkter Rest), Tabelle „Jetzt / Finale“ auf allen Karten (QA-Spaß 12.12. „immer Grün“) – v0.327.0
 - Spielstand-Robustheit D2: HQ IV/V mit echten Ausbauaktionen des Spielcodes v31 als Teststand, lädt und läuft identisch weiter (Codex, #114) – v0.326.2

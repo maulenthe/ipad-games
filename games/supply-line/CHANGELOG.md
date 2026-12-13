@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.327.3 – 2026-12-13 · Alter Vorposten mit verbundenem Netz lädt sicher (Codex #117)
+- Alte Vorposten-Spielstände mit verbundenen Netzen werden zusätzlich auf laufende Lieferungen geprüft: Eine Kohlelieferung über fünf Depots kommt nach dem Laden an der Schmelze an. Im Spiel ändert sich nichts.
+
+## v0.327.2 – 2026-12-13 · Alte Vorposten-Lager laden sicher (Codex #116)
+- Alte Vorposten-Spielstände werden zusätzlich auf erhaltene Lager und laufende Lieferungen geprüft. Im Spiel ändert sich nichts.
+
 ## v0.327.1 – 2026-12-13 · Aufräumen im Code (keine sichtbare Änderung)
 - Was die Wellen-Vorschau in der Bauphase rät (Feuer-Schritt, langsamer Schritt, Gold-Plan) und der Bruch-Bericht nach einer Niederlage haben eine eigene Datei. Das Niederlage-Fenster nennt denselben Schritt wie vorher. Im Spiel ändert sich nichts.
 
