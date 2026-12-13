@@ -88,12 +88,14 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 53. ~~**NK-130 Hof zeigt die nächste Stufe (v0.109.0, QA 13.12. 7/10)**~~ – erledigt: `farmPlots`/`nextFields` in `village-props.js` (gleiche Rechnung wie der Ausbau, gemerkt je Dorf-Schlüssel), `drawNextFields` (gestrichelter Zaun, helle Äcker, `THEME.village.nextFields`) bei gewähltem Hof am Tag. Test in `village-props.test.js`.
 
-### Übergabenotiz (2026-12-13, v0.109.0)
+54. ~~**NK-131 Fackeln der Angreifer (v0.110.0, Idee QA 13.12., 3.0 Punkt 6)**~~ – erledigt: kaltes Gegenlicht `THEME.enemyTorch` (Violett gegen Bernstein); `torchBearers(enemies, T, out)` in `render-battle.js` (jeder `every`-te nach id, Endgegner immer, höchstens `max`), Fackel `drawTorch`, Lichtfleck je Gegner und Lager violett (`lightPool(color)` in `drawing.js`). Tests in `night-light.test.js`.
+
+### Übergabenotiz (2026-12-13, v0.110.0)
 
 - **Bergfried (NK-126):** Stufe = `castleProjectLevel` (Steinmetz, Pfad `keep`). Werte je Stufe in `CONFIG.castle` (`buildGrowth`, `stageIncome`, `stageDamage`, `stageRange`). Fenster: `openKeep` in `ui.js` mit `keepForecast`/`keepStep` (`sim/keep.js`).
 - **Balance:** `keepBot` gewinnt 29/30 (Festung Nacht 4–8), zu früher Burgbau kann fallen. Messung in `BALANCE.md`. Stufe 1 seit v0.106.1 nur +4 Gold (NK-127), Tests grün.
 - **Mauern:** `render-walls.js` (Mauerzüge, Palisaden, Wachen `wallGuards`, Alarm `wallAlarms`, Tor-LP `gatesUnderAttack`). Ringmauer: `sim/wall-line.js`.
-- **Licht/Gelände:** `drawLights`, `drawWindows`, `moonlitCopy` (`sprites.js`); Äcker `drawPlot`, Hügel `crescent`, Wald `THEME.forest`.
+- **Licht/Gelände:** `drawLights`, `drawWindows`, `moonlitCopy` (`sprites.js`); Feind-Licht violett (`THEME.enemyTorch`, `lightPool`); Äcker `drawPlot`, Hügel `crescent`, Wald `THEME.forest`.
 - **Dorf/Morgen:** `villagers`, `startDawn`/`mendRoutes` (`village-life.js`). Tiefe: `depthOrder` (`drawing.js`).
 - Burg-Bild größer (Art 05.12.) bleibt offen: braucht `castleMargin` **und** `castle.radius` (Balance).
 - **Felder/Wind:** `farmPlots(state, T, s, level)` = Äcker je Stufe (Layout und Vorschau `nextFields`); `drawPlot` nutzt `p.outer`; `windGust` treibt Korn, Kaminrauch (`drawChimneySmoke`, Kamine in `render.js` `noteChimney`) und Obstbäume.
@@ -117,7 +119,6 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 - Hof am Waldrand: Bienenstöcke oder Obstbäume als kleiner Nahrungsbonus – nur, wenn „offene Wiese“ dafür nicht verliert (NK-086).
 - Truppen-Sammelpunkt selbst wählen (Long-Press auf eine Straße), statt automatisch „nächste angegriffene Straße“.
-- Kaltes Gegenlicht der Angreifer (QA 13.12.): Fackeln am Lager, die mit dem Trupp näher kommen – Licht zeigt auch die Gefahr.
 - Kamera springt nach einer Eroberung sanft so, dass das ganze Reich sichtbar ist.
 
 ## Erledigt

@@ -231,6 +231,12 @@ export const THEME = {
     raider: 45, wolf: 40, ram: 58, king: 112, shieldbearer: 64, ogre: 72, bat: 50, shaman: 50, hydra: 105, darkness: 112,
   },
   battleLight: { roadOpacity: 0.3, roadWidth: 9, enemyOpacity: 0.2, enemyRadius: 0.6, enemyOffset: 9 },
+  // NK-131: cold counter-light. Home light is amber, the enemy's light is violet: every `every`-th walker (by id) of the
+  // kinds in `carry` and every boss holds a torch (at most `max` on screen). Its pool lights the road around the troop;
+  // the camp burns in the same colour. Sizes for a picture of 50 px (`base`), flame and pole grow with the picture.
+  enemyTorch: { color: '#a46cff', core: '#f4ecff', every: 3, max: 24, carry: ['raider', 'shieldbearer', 'ram', 'shaman', 'ogre', 'king'],
+    base: 50, rx: 72, ry: 40, drop: 10, pool: 1, hand: 0.3, grip: 0.08, pole: 28, flame: 8, flicker: 0.14, stick: '#4a3524',
+    camp: { rx: 130, ry: 76, drop: 18, opacity: 0.95 } },
   // DOM panels (light paper look, also at night).
   ui: {
     panel: '#fbf7ef',

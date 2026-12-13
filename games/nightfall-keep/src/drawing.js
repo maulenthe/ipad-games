@@ -8,9 +8,8 @@ export function synergyText({ effect, amount }, compact = false) {
 }
 
 const TAU = Math.PI * 2;
-let poolCanvas = null;
+const pools = new Map();
 
-/** NK-113: a warm pool of light with a soft, bell-shaped edge (no disc). Draw it with `screen`, so grass turns amber, not grey. */
 /** NK-123: buildings drawn back to front (lower on screen = in front). Fills `out` with the slots sorted by y and
  * returns the index of the first one at or below `splitY` – the keep is drawn between the two groups. */
 export function depthOrder(slots, splitY, out) {
@@ -22,25 +21,32 @@ export function depthOrder(slots, splitY, out) {
   return front;
 }
 
+/** NK-113: a warm pool of light with a soft, bell-shaped edge (no disc). Draw it with `screen`, so grass turns amber, not grey. */
 export function warmPool() {
-  if (poolCanvas) return poolCanvas;
-  poolCanvas = document.createElement('canvas');
-  poolCanvas.width = poolCanvas.height = 256;
-  const paint = poolCanvas.getContext('2d');
-  const { color, stops } = THEME.nightLight;
-  const wash = paint.createRadialGradient(128, 128, 0, 128, 128, 128);
-  for (const [at, a] of stops) wash.addColorStop(at, alpha(color, a));
-  paint.fillStyle = wash;
-  paint.fillRect(0, 0, 256, 256);
-  return poolCanvas;
+  return lightPool(THEME.nightLight.color);
 }
 
-/** Draws the warm pool as an ellipse around (x, y) on the ground. */
-export function drawPool(ctx, x, y, rx, ry, opacity) {
+/** NK-131: the same soft pool in another colour (made once per colour), e.g. the cold violet light of enemy torches. */
+export function lightPool(color) {
+  let pool = pools.get(color);
+  if (pool) return pool;
+  pool = document.createElement('canvas');
+  pool.width = pool.height = 256;
+  const paint = pool.getContext('2d');
+  const wash = paint.createRadialGradient(128, 128, 0, 128, 128, 128);
+  for (const [at, a] of THEME.nightLight.stops) wash.addColorStop(at, alpha(color, a));
+  paint.fillStyle = wash;
+  paint.fillRect(0, 0, 256, 256);
+  pools.set(color, pool);
+  return pool;
+}
+
+/** Draws the warm pool (or another `pool` texture) as an ellipse around (x, y) on the ground. */
+export function drawPool(ctx, x, y, rx, ry, opacity, pool = warmPool()) {
   const before = ctx.globalAlpha;
   ctx.globalCompositeOperation = 'screen';
   ctx.globalAlpha = opacity;
-  ctx.drawImage(warmPool(), x - rx, y - ry, 2 * rx, 2 * ry);
+  ctx.drawImage(pool, x - rx, y - ry, 2 * rx, 2 * ry);
   ctx.globalAlpha = before;
   ctx.globalCompositeOperation = 'source-over';
 }

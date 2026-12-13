@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.110.0 · 2026-12-13 · Fackeln der Angreifer
+
+- **Das Licht zeigt die Gefahr:** Dein Dorf leuchtet warm in Bernstein, der Feind leuchtet kalt in Violett. Das Lager am Weg brennt nachts in violettem Licht, schon bevor der erste Gegner losgeht. So siehst du auf einen Blick, wo heute Nacht der Angriff kommt.
+- **Fackeln im Trupp:** Jeder dritte Gegner zu Fuß und jeder Endgegner trägt eine Fackel mit violetter Flamme. Das Licht fällt auf die Straße und kommt mit dem Trupp näher. Wölfe, Fledermäuse und fliegende Gegner tragen keine Fackel.
+
 ## v0.109.0 · 2026-12-13 · Der Hof zeigt seine nächste Stufe
 
 - **Vorher sehen, was der Ausbau bringt:** Tippst du einen Hof an, zeigt ein gestrichelter Zaun, wie weit die Felder nach dem Ausbau reichen. Die Äcker, die größer werden, sind hell markiert. Fehlt neben dem Hof der Platz, bleibt dieser Acker ohne Markierung – du siehst es also vor dem Kauf.

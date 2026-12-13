@@ -2,22 +2,40 @@
 // Draws only, never changes state.
 import { CONFIG } from './config.js';
 import { drawSprite, loadSprite, enemySpriteName } from './sprites.js';
-import { oval, softLight, strikeLines } from './drawing.js';
+import { oval, softLight, strikeLines, drawPool, lightPool } from './drawing.js';
 import { THEME, alpha } from './theme.js';
 
 const A = THEME.accent;
 const TAU = Math.PI * 2;
+const calm = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+const bearers = [];
 
-/** look: { P (live palette), glow (light texture), shadow(x, y, rx, ry), hpBar(x, y, w, frac) }. */
-export function createBattlePainter(ctx, { P, glow, shadow, hpBar }) {
+/** NK-131: the enemies that carry a torch – every `T.every`-th by id of the kinds in `T.carry`, every boss of those kinds;
+ * at most `T.max`, fleeing ones too (their light fades with them). Fills and returns `out`. */
+export function torchBearers(enemies, T, out) {
+  out.length = 0;
+  for (const e of enemies) {
+    if (out.length >= T.max) break;
+    if (T.carry.includes(e.type) && (e.id % T.every === 0 || CONFIG.enemies[e.type].boss)) out.push(e);
+  }
+  return out;
+}
+
+/** look: { P (live palette), shadow(x, y, rx, ry), hpBar(x, y, w, frac) }. */
+export function createBattlePainter(ctx, { P, shadow, hpBar }) {
   const enemySprites = Object.fromEntries(Object.keys(THEME.enemySpriteSize).map(type =>
     [type, loadSprite(enemySpriteName(type))]));
 
-  function drawEnemies(state, blend) {
+  function drawEnemies(state, blend, now) {
+    const T = THEME.enemyTorch;
+    const cold = blend > 0.05 ? lightPool(T.color) : null;
+    if (cold) torchBearers(state.enemies, T, bearers);
+    // NK-131: the torch light falls on the road first, so the figures stand in it.
+    if (cold) for (const e of bearers) drawPool(ctx, e.x, e.y + T.drop, T.rx * torchScale(e), T.ry * torchScale(e), T.pool * blend * fadeOf(e) * torchFlicker(e, now), cold);
     for (const e of state.enemies) {
       const def = CONFIG.enemies[e.type];
       // A fleeing vanguard fades out as it runs (QA 09.12.).
-      const fade = e.flee != null ? Math.max(0, e.flee / CONFIG.nights.vanguardFlee) : 1;
+      const fade = fadeOf(e);
       ctx.globalAlpha = fade;
       const body = CONFIG.map.slotRadius * (def.boss ? 1.55 : e.type === 'ogre' || e.type === 'ram' ? 1.2
         : e.type === 'wolf' || e.type === 'bat' ? 0.7 : 1);
@@ -31,11 +49,8 @@ export function createBattlePainter(ctx, { P, glow, shadow, hpBar }) {
       const size = THEME.enemySpriteSize[e.type];
       const light = THEME.battleLight;
       const radius = (size ?? body * 2) * light.enemyRadius;
-      if (blend) {
-        ctx.globalAlpha = light.enemyOpacity * blend * fade;
-        ctx.drawImage(glow, e.x - radius, e.y - radius + light.enemyOffset, radius * 2, radius * 2);
-        ctx.globalAlpha = fade;
-      }
+      // NK-131: the soft light under each enemy is cold violet (amber belongs to the village).
+      if (cold) drawPool(ctx, e.x, e.y + light.enemyOffset, radius, radius * 0.7, light.enemyOpacity * blend * fade, cold);
       if (sprite?.complete && sprite.naturalWidth > 0) {
         ctx.save();
         ctx.translate(e.x, e.y);
@@ -113,6 +128,51 @@ export function createBattlePainter(ctx, { P, glow, shadow, hpBar }) {
       if (e.loot) drawSack(e.x - body * 0.8, e.y - body * 0.1, body * 0.45);
     }
     ctx.globalAlpha = 1;
+    if (cold) for (const e of bearers) drawTorch(e, blend, now);
+  }
+
+  function fadeOf(e) {
+    return e.flee != null ? Math.max(0, e.flee / CONFIG.nights.vanguardFlee) : 1;
+  }
+
+  function torchScale(e) {
+    return (THEME.enemySpriteSize[e.type] ?? THEME.enemyTorch.base) / THEME.enemyTorch.base;
+  }
+
+  function torchFlicker(e, now) {
+    return calm ? 1 : 1 + THEME.enemyTorch.flicker * Math.sin(now * 9 + e.id * 1.7) * Math.sin(now * 5.3 + e.id);
+  }
+
+  /** NK-131: a torch held up in the trailing hand – dark stick, violet flame with a pale core. */
+  function drawTorch(e, blend, now) {
+    const T = THEME.enemyTorch;
+    const k = torchScale(e);
+    const size = T.base * k;
+    const side = e.ux > 0 ? -1 : 1; // the pictures look left; the torch stays in the hand away from the way
+    const hx = e.x + side * size * T.hand;
+    const hy = e.y - 6 + size * T.grip;
+    const tx = hx + side * 3 * k;
+    const ty = hy - T.pole * k;
+    const f = torchFlicker(e, now);
+    const r = T.flame * k * f;
+    ctx.globalAlpha = blend * fadeOf(e);
+    ctx.strokeStyle = T.stick;
+    ctx.lineWidth = 2.5 * k;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty); ctx.stroke();
+    drawPool(ctx, tx, ty - r, r * 3.2, r * 3.2, 0.9 * blend * fadeOf(e), lightPool(T.color));
+    flame(tx, ty, r, T.color);
+    flame(tx, ty, r * 0.5, T.core);
+    ctx.globalAlpha = 1;
+  }
+
+  function flame(x, y, r, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x, y - r * 2.2);
+    ctx.quadraticCurveTo(x + r * 1.1, y - r * 0.6, x, y);
+    ctx.quadraticCurveTo(x - r * 1.1, y - r * 0.6, x, y - r * 2.2);
+    ctx.fill();
   }
 
   /** QA 10.12.: a plunderer runs off with a sack of gold. */

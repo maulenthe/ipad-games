@@ -5,7 +5,7 @@ import { createBattlePainter } from './render-battle.js';
 import { createPreviewPainter } from './render-preview.js';
 // Drawing only – never mutates game state. Colours come from theme.js (ART.md: pastel fairy-tale realm).
 import { CONFIG } from './config.js';
-import { oval, softLight, strikeLines, synergyText, archerBow, drawPool, hitShake, depthOrder } from './drawing.js';
+import { oval, softLight, strikeLines, synergyText, archerBow, drawPool, lightPool, hitShake, depthOrder } from './drawing.js';
 import { THEME, alpha, mix, blendPalette } from './theme.js';
 import { applyCamera } from './engine/camera.js';
 import { attackEntrance, pointOnPath, mapBounds } from './sim/map.js';
@@ -143,7 +143,7 @@ export function createRenderer(canvas) {
 
   const glow = lightTexture();
   const { beginSigns, strokeDetour, drawDetours, drawPreviewBadges, drawWeakPoint, drawArrow, drawBadge } = createSignPainter(ctx);
-  const { drawEnemies, drawProjectiles, drawStrikes, drawFx } = createBattlePainter(ctx, { P, glow, shadow, hpBar });
+  const { drawEnemies, drawProjectiles, drawStrikes, drawFx } = createBattlePainter(ctx, { P, shadow, hpBar });
   const { drawGroundChoices, drawPairSpots, drawWallGhost, drawWallLineGhost } = createPreviewPainter(ctx, { glow, drawBadge });
   /** NK-113: warm light falls from the keep and every lit building onto the ground around its foot. Houses light up when their people are home. */
   function drawLights(state, now) {
@@ -217,7 +217,11 @@ export function createRenderer(canvas) {
         ctx.fillRect(cx + r * 0.57, cy - r * 0.55, r * 0.42, r * 0.25);
         oval(ctx, cx + r * 0.38, cy + r * 0.45, r * 0.12, r * 0.09, A.fire);
       }
+      // NK-131: the camp fire burns in the enemy's cold violet – the danger shows by its light before the first figure walks.
       if (blend > 0.05) {
+        const C = THEME.enemyTorch.camp;
+        const f = 1 + 0.08 * Math.sin(now * 5 + pathId);
+        drawPool(ctx, cx, cy + C.drop, C.rx * f, C.ry * f, C.opacity * blend, lightPool(THEME.enemyTorch.color));
         const radius = size * (0.27 + 0.025 * Math.sin(now * 5 + pathId));
         ctx.globalAlpha = blend * glowAlpha;
         ctx.drawImage(glow, cx - radius, cy + size * 0.18 - radius, radius * 2, radius * 2);
@@ -897,7 +901,7 @@ export function createRenderer(canvas) {
     }
     drawRally(state, view.rally, sel, z);
     drawTroops(state, terrain, now, dt);
-    drawEnemies(state, blend);
+    drawEnemies(state, blend, now);
     drawProjectiles(state, blend);
     drawStrikes(state, z);
     drawFx(state);

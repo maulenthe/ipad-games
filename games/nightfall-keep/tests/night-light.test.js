@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { drawSprite, setSpriteNight } from '../src/sprites.js';
-import { drawPool } from '../src/drawing.js';
+import { drawPool, lightPool, warmPool } from '../src/drawing.js';
+import { torchBearers } from '../src/render-battle.js';
 import { THEME } from '../src/theme.js';
 
 // A canvas stand-in that records what is drawn and keeps the drawing state like a real 2D context.
@@ -110,4 +111,34 @@ test('NK-122: the moonlit copy multiplies the picture with moon blue and is cut 
   assert.deepEqual(ops, [['image', 'source-over'], ['fill', 'multiply'], ['image', 'destination-in']],
     'no flat blue veil and no blue square around the picture');
   for (const key of ['top', 'foot']) assert.match(THEME.nightSprite[key], /^#[0-9a-f]{6}$/, 'moon blue as a colour, not an opacity');
+});
+
+test('NK-131: every third walker and every boss carries a torch; wolves, bats and flying bosses do not; at most max', () => {
+  const T = THEME.enemyTorch;
+  const types = ['raider', 'wolf', 'shieldbearer', 'bat', 'ogre', 'raider', 'king', 'darkness', 'hydra'];
+  const enemies = Array.from({ length: 36 }, (_, i) => ({ id: i + 1, type: types[i % types.length] }));
+  const out = torchBearers(enemies, T, []);
+  assert.ok(out.length > 0);
+  for (const e of out) {
+    assert.ok(T.carry.includes(e.type), e.type + ' carries no torch');
+    assert.ok(e.id % T.every === 0 || e.type === 'king');
+  }
+  assert.ok(enemies.filter(e => e.type === 'king').every(e => out.includes(e)), 'the king always carries a torch');
+  const crowd = Array.from({ length: 200 }, (_, i) => ({ id: i, type: 'raider' }));
+  assert.equal(torchBearers(crowd, T, out).length, T.max, 'a big night stays cheap');
+  assert.deepEqual(torchBearers(crowd, T, []), torchBearers(crowd, T, []), 'the same enemies carry the torch every frame');
+});
+
+test('NK-131: the enemy light is its own violet pool, made once; the village keeps its amber pool', () => {
+  withCanvas((made) => {
+    const cold = lightPool(THEME.enemyTorch.color);
+    assert.equal(lightPool(THEME.enemyTorch.color), cold);
+    assert.notEqual(cold, warmPool());
+    assert.notEqual(THEME.enemyTorch.color, THEME.nightLight.color);
+    const { ctx, calls } = recorder();
+    drawPool(ctx, 0, 0, 10, 10, 0.5, cold);
+    assert.equal(calls[0].image, cold);
+    assert.equal(calls[0].op, 'screen');
+    assert.ok(made.length <= 2);
+  });
 });
