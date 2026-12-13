@@ -69,7 +69,7 @@ test('U4: the preview starts folded, ✗ opens it once per wave, a tap on the he
   assert.match(ui, /'aria-label': t\('Vorschau zuklappen'\), onclick: onFold/);
   assert.match(ui, /onFold: \(\) => \{ previewOpen = false; syncMini\(\); \}/);
   // The main sim side: no build step on Normal and Eisern, no trial or duel for it.
-  const main = read('src/main.js') + read('src/forecastrun.js');
+  const main = read('src/main.js') + read('src/supplypreview.js') + read('src/forecastrun.js');
   assert.match(main, /if \(!f \|\| !host\.advise\(\)\) return null;/);
   assert.match(main, /(?:const|let) sstep = f\.ok \|\| !tell \? null : supplyStep\(st, f\);/);
 });

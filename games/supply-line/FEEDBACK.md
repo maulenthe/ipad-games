@@ -84,6 +84,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
   - Stand v0.280.1 (SL-Lead, 09.12.): **Scheibe 5:** Hauptmenü und Kampagnen-Karten als reine Modelle in `src/menumodel.js` (+ Test). `main.js` 3107 → 3062 Zeilen.
   - Stand v0.293.16 (SL-Lead, 10.12.): Scheibe 14 – Boss-Karte, Boss-Leiste, Schicht-Marke und Stern-Meldung in `src/watchers.js`; `main.js` 2441 → 2385.
   - Stand v0.314.1 (SL-Lead, 13.12.): Scheiben 25–26 – Tutorial-Ablauf nach `src/coachflow.js`, Prüf-Schnittstelle nach `src/devhooks.js`; `main.js` 2166 → 2017 Zeilen (Wächter `code-size.test.js`). Offen über 1500: `main.js` 2017, `render.js` 1782.
+  - Stand v0.314.2 (SL-Lead, 13.12.): Scheiben 27–28 – Nachschub-Zeile der Wellen-Vorschau nach `src/supplypreview.js` (`createSupplyPreview`), Bau-Geist nach `src/ghostview.js` (`createGhostView`); `main.js` 2017 → 1926, `render.js` 1782 → 1707. Wächter `code-size.test.js`.
 
 - [ ] [NORMAL] (Art, 2026-12-08) **Nur bei „Tag“ in der Optik-Wahl: Tag für alle Kapitel (ART Q3) und Bergstriche am Hang.** Je Biom eine Tag-Zeile (`coalDay`, `coastDay`, `mountainDay`, `winterDay`) mit den Hex-Werten aus Q3; Höhenlinien nur als geschlossene Ringe um höchstens 3 Kuppen; der Hang im Bergpass zeigt Bergstriche statt Pfeil-Band. Erwartung: Kein Bruch mehr zwischen Karte 1 und 2 (QA: „wirkt wie ein Bruch, nicht wie Absicht“); jedes Kapitel hat bei Tag eigenes Licht (Nachmittag, Morgen, Wintertag). Prüfung Q je Biom. Reihenfolge: Kapitel I → II (Bergpass zuerst) → III. Bei „heute“: nur die Bergstriche in Nacht-Werten.
 

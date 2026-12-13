@@ -24,7 +24,7 @@ test('Clean-Pass (Art, Kohlental W12): der Kopf nennt den Rest in einer Zeile, k
   assert.equal(forecastHead({ lives: 20, fatal: true }, 20), 'Prognose: Niederlage');
   const ui = (readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/previewview.js', import.meta.url), 'utf8'));
   assert.doesNotMatch(ui, /restEl/);
-  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/supplypreview.js', import.meta.url), 'utf8');
   assert.match(main, /text: forecastHead\(f, st\.lives\)/);
 });
 
@@ -39,7 +39,7 @@ test('Clean-Pass (Art): der Balken nimmt die Farbe der Prognose, bei Verlust imm
 });
 
 test('Clean-Pass (Art): bei Munitionsmangel steht „Türme N % leer“ nur hinter „Details“', () => {
-  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/supplypreview.js', import.meta.url), 'utf8');
   // SL-042: with a fire step first, the supply step joins the cause behind „Details“.
   // POLISH 1 „Was fehlt?“: with little dry time (powerFirst) the cause „Türme zu schwach · Bolzen: nur N % leer“ stays visible.
   // QA 07.12. (Frostsee W8): a tower empty the whole wave („Flak leer – Flakwerk bekommt zu wenig Eisen“) stays visible too.

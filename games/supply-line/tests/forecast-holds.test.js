@@ -21,6 +21,6 @@ test('holdsView stays out of green and losing forecasts', () => {
 });
 
 test('the folded preview line of a holding wave is „✓ hält“', () => {
-  // supplyPreview (main.js) hands a holding forecast over as ok: true, forecast: true
+  // supplyPreview (supplypreview.js) hands a holding forecast over as ok: true, forecast: true
   assert.deepEqual(previewVerdict(null, { ok: true, forecast: true, lives: 0 }), { level: 'ok', text: '✓ hält' });
 });

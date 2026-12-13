@@ -21,7 +21,7 @@ test('enemyAdvise: kein Turm-Rat, wenn die Munition laut Prognose nicht reicht',
 test('Leere Felder: die Vorschau nennt die Ursache auf jeder Schwierigkeit', () => {
   // missingLink → depleted is covered in ausgeschoepft.test.js; here: the preview uses it without a build advice.
   assert.match(linkAdvice({ good: 'wood', maker: 'sawmill', offline: false, depleted: true }).text, /Feld ist leer/);
-  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/supplypreview.js', import.meta.url), 'utf8');
   assert.match(main, /fire \?\? sstep\?\.text \?\? broken \?\? null/);
   assert.match(main, /link && \(link\.depleted \|\| link\.offline\)/);
 });

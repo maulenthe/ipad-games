@@ -72,7 +72,7 @@ test('gate signs: width from the text with 8 px padding (design system, 8 grid),
 });
 
 test('HUD-Entwurf: the head is „Welle N“ plus the size, the forecast shows the lives left as a bar', () => {
-  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/supplypreview.js', import.meta.url), 'utf8');
   assert.match(ui, /el\('b', \{\}, label\), el\('small', \{\}, previewCount\(items\)\)/);
   assert.match(main, /keep: st\.lives > 0 \? Math\.max\(0, st\.lives - f\.lives\) \/ st\.lives : 0/);
   assert.match(main, /text: holds\.text, keep: 1,/);

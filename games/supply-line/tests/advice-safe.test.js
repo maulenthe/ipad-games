@@ -43,7 +43,7 @@ test('real chain: one sawmill and one bolt shop cannot feed another crossbow nex
 });
 
 test('main and ui use the checked advice', () => {
-  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/supplypreview.js', import.meta.url), 'utf8');
   // UX-Pass U4: Normal and Eisern get the reach hint without a build step (plainCover).
   assert.match(main, /advise\(\) \? coverView\(\) : plainCover\(coverView\(\)\), countChange/);
   // CEO 2026-12-02: the step is the one the trial proved (advice-trial.test.js); 'chain' carries the factory fix.

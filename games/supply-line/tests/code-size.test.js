@@ -12,16 +12,19 @@ test('Code-Atlas: ui.js stays at 1500 lines or less; the wave preview and the ch
   assert.match(ui, /import \{ createChoiceWindows \} from '\.\/choicewindow\.js';/);
 });
 
-test('Code-Atlas: render.js shrinks – the upgrade moments live in upgradefx.js', () => {
-  assert.ok(lines('render.js') <= 1800, `render.js ${lines('render.js')} lines`);
+test('Code-Atlas: render.js shrinks – the upgrade moments live in upgradefx.js, the build ghost in ghostview.js', () => {
+  assert.ok(lines('render.js') <= 1710, `render.js ${lines('render.js')} lines`);
   const render = readFileSync(new URL('../src/render.js', import.meta.url), 'utf8');
   assert.match(render, /createUpgradeFx\(ctx, \{ zoom: \(\) => zoomNow, lamp: \(\) => socketLamp \}\)/);
+  assert.match(render, /createGhostView\(ctx, \{ zoom: \(\) => zoomNow, badge, labels: labelQ \}\)/);
+  assert.doesNotMatch(render, /function drawGhost/);
 });
 
-test('Code-Atlas: main.js shrinks – tutorial flow in coachflow.js, debug hooks in devhooks.js', () => {
-  assert.ok(lines('main.js') <= 2020, `main.js ${lines('main.js')} lines`);
+test('Code-Atlas: main.js shrinks – tutorial flow in coachflow.js, debug hooks in devhooks.js, supply line in supplypreview.js', () => {
+  assert.ok(lines('main.js') <= 1930, `main.js ${lines('main.js')} lines`);
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.match(main, /import \{ createCoachFlow \} from '\.\/coachflow\.js';/);
   assert.match(main, /import \{ installDevHooks \} from '\.\/devhooks\.js';/);
-  assert.doesNotMatch(main, /function updateTutorial|window\.__game = /);
+  assert.match(main, /import \{ createSupplyPreview \} from '\.\/supplypreview\.js';/);
+  assert.doesNotMatch(main, /function updateTutorial|window\.__game = |function supplyPreview/);
 });

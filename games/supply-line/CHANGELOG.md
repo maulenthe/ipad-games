@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.314.2 – 2026-12-13 · Aufräumen im Code (keine sichtbare Änderung)
+- Die Nachschub-Zeile der Wellen-Vorschau (Prognose, Ursache, Rat, Bedarfsbalken) und das Bau-Geisterbild am Finger (Reichweite, neues Netz-Land, Lücke zum Netz) stehen jetzt in eigenen Dateien. Im Spiel ändert sich nichts.
+
 ## v0.314.1 – 2026-12-13 · Aufräumen im Code (keine sichtbare Änderung)
 - Die geführte erste Partie (Tutorial-Schritte, Tutorial-Karte, Blick auf den ganzen Weg der Gegner in Schritt 1) und die Merkliste der gelesenen Tipps stehen jetzt in einer eigenen Datei. Die Prüf-Schnittstelle für die Test-Skripte auch. Im Spiel ändert sich nichts.
 
