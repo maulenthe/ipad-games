@@ -282,6 +282,32 @@ test('a historical connected outpost continues a cross-network coal delivery', (
   assert.ok((back.buildings.find(b => b.id === smelter.id).used.coal ?? 0) > (smelter.used.coal ?? 0), 'coal reaches and feeds the smelter');
 });
 
+test('historically depleted resource fields stay depleted after migration and reload', () => {
+  const { index, initial, partial, empty } = JSON.parse(readFileSync(new URL('./historical-reserve.json', import.meta.url), 'utf8'));
+  assert.equal(initial, 100);
+  assert.ok(partial.reserves[index] > 0 && partial.reserves[index] < initial);
+  assert.equal(empty.reserves[index], 0, 'the historical game exhausted the field');
+  for (const old of [partial, empty]) {
+    assert.equal(old.saveVersion, 41);
+    assert.equal(old.mapId, 'ausgeschoepft');
+    const back = deserialize(JSON.stringify(old));
+    assert.equal(back.saveVersion, SAVE_VERSION);
+    assert.deepEqual(back.reserves, old.reserves, 'all field reserves are preserved');
+    const saw = back.buildings.find(b => b.type === 'sawmill' && b.col === 13 && b.row === 8);
+    assert.ok(saw, 'the historical extractor remains');
+    const resumed = deserialize(serialize(back));
+    for (let tick = 0; tick < 200; tick++) { step(back, DT); step(resumed, DT); }
+    checkInvariants(back, 'historical reserve');
+    assert.deepEqual(JSON.parse(serialize(resumed)), JSON.parse(serialize(back)));
+    if (old === empty) {
+      assert.equal(back.reserves[index], 0);
+      const made = saw.made.wood ?? 0; // The final unit may already be in production when the reserve hits zero.
+      for (let tick = 0; tick < 200; tick++) step(back, DT);
+      assert.equal(saw.made.wood ?? 0, made, 'an exhausted field produces no more wood');
+    }
+  }
+});
+
 test('determinism: same seed + same actions = same final state', () => {
   const a = fuzz(42, 600);
   const b = fuzz(42, 600);

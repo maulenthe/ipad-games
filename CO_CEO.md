@@ -11,6 +11,7 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 > Die Reihenfolge steht nur in `CODEX.md` bzw. `FEEDBACK.md`. Weicht ein anderer Text ab (auch das Ziel in der Codex-App), gelten diese Dateien.
 
 ## Lage (neueste oben)
+- 13.12. · D2 vorbereitet: Historischer v41-Code erschöpft auf Ausgeschöpft ein Waldvorkommen von 100 auf 0; Teil- und Leerstand behalten ihre Vorräte beim Laden und laufen identisch weiter. Die letzte laufende Produktion endet noch regulär. Gold und Leben sind für den Nachbau erhöht.
 - 13.12. · D2 Folge: Historisches v22-Vorposten-Netz mit fünf Depots und einer laufenden Kohlelieferung zur Schmelze migriert und läuft 400 Ticks identisch weiter; die Schmelze erhält Kohle. Für den Nachbau wurden Gold und Leben erhöht, die Vier-Depot-Herausforderung ist gebrochen.
 - 13.12. · D2 Vorposten: Der historische v22-Code erzeugt zwei Stände mit laufender Lieferung bzw. 9 Holz im eigenen Vorposten-Lager; die Migration erhält beide Lager und liefert nach erneutem Laden 100 identische Ticks. Der Nachbau setzt das Startgold künstlich auf 1.500; keine komplette menschliche Partie.
 - 13.12. · D2 Folge: HQ IV und V mit tatsächlichen Ausbauaktionen des historischen v31-Codes erzeugt; beide Stände laden und laufen nach erneuter Sicherung 100 Ticks identisch weiter. Endlos-Welle, Forschung und Geld sind künstlich gesetzt; eine natürlich bis dahin gespielte Partie ist nicht belegt.
