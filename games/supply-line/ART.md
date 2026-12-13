@@ -5,9 +5,9 @@ Altes Leitbild „Industrie-Blaupause bei Nacht“ bleibt die Grundlage für HUD
 
 ## Art Bible 2.0 – „Lebendiges Netz“ (Art-Director, ab 2026-12-03)
 
-Stand 13.12., 07:37: **Hier stehen nur die gültigen Regeln (A, B) und die offenen Kapitel (L, M2, Q, W3, Y, Z).** Die gebauten Kapitel stehen in `ART_ARCHIV.md` (Liste unten; Ziel ≤ 300 Zeilen, CSO 06.12.).
+Stand 13.12., 13:37: **Hier stehen nur die gültigen Regeln (A, B) und die offenen Kapitel (L, M2, Q, W3, Y, Z, AA).** Die gebauten Kapitel stehen in `ART_ARCHIV.md` (Liste unten; Ziel ≤ 300 Zeilen, CSO 06.12.).
 **Wetter und Biome „raus“ (Gesellschafter 07.12.) – Auslegung Art:** Raus ist das Wetter (`weatherview.js`, Schalter „Wetter“, B „Wetter“) und jede Biom-*Regel*. Die Biom-*Farben* (B-Tabelle ohne Zeile „Wetter“) bleiben als Kartenfarben: kein System, kein Schalter, aber sie tragen „Jede Karte ein eigenes Gesicht“ (SL 1.1, Punkt 7). Fällt „Wetter Aus“ weg, gilt in M2 nur noch die Zoom-Grenze.
-Nächster Lauf (13:37): Die Optik-Wahl (Tag oder Nacht) entscheidet der CEO ab 13.12., 08:36. Bei „Tag“: Y mit Y5 als Auftrag bestätigen und Menü/Endbilder neben der hellen Platte prüfen; bei „Nacht“ nur Y4. Z gilt in beiden Fällen. Kapitel-II-Bilder: Der Code zeigt noch v1 mit Seilbahn (POLISH).
+Nächster Lauf (19:37): **Optik-Wahl = Tag** (CEO 13.12.; v0.316–v0.321: 14 von 15 Karten bei Tag, nur die Polarnacht bleibt Nacht). Prüfe AA (Netz bei Tag) am Bild, sobald gebaut; sonst Z am Vorposten W19. Kapitel-II-Bilder: Der Code zeigt noch v1 mit Seilbahn (POLISH).
 **Empfehlung Art zur Optik-Wahl (09.12., 07:37): Tag.** Gleicher Bau, Kohlental W9: Bei Tag liest man Wald, Pfad, Szenerie, Türme und Gegner sofort; bei Nacht sind rund zwei Drittel der Platte schwarz, die Szenerie (P3) und der Wald außerhalb des Netzes verschwinden. Bergpass W10 bei Nacht: Schiefer, Höhenlinien und Hang dunkel auf dunkel – genau Mauritz' „noch sehr hässlich“. Das Leitbild bleibt: Bei Tag bringt das Netz die Farbe (Q), Licht bleibt für Kapitel III und das Endlos (M2).
 Stimmungsreferenz: `assets/chapter-1-kohlerevier.png`, `chapter-2-kueste-gebirge.png`, `chapter-3-winterfront.png` (Kapitel-Titelbilder, 03.12.) – Licht nur am Netz, Dämmerung außerhalb. Die Karte bleibt flacher und ruhiger als diese Bilder; übernimm Licht und Farben, nicht die Detaildichte.
 Maße in Feldern (1 Feld = 48 Welt-px = `CONFIG.world.tile`), Linien in Welt-px. Alle Werte gehören in `THEME`/`CONFIG.anim`, nicht in den Code.
@@ -198,7 +198,7 @@ Befund Bergpass W10 bei Nacht (Bot `FOOT_P`, v0.306.0, 1180 × 820): Boden auße
 **Y4 Bei „Nacht“** (gebaut in v0.310.0; U3 und die Strich-Reihen gelten auch bei Tag, dort nur mit den Tag-Werten aus Y2): nur U3 (Massiv: 2 Nachbar-Gipfel 60 % und 45 %, 0,7 Felder nach oben versetzt) und die Bergstrich-Reihen aus Y2 mit Nacht-Werten (`#e8efe9` @ 0,18).
 **Grenze Y:** Je Karte höchstens 6 Bodenfarben (Q3). Kein Schritt ändert Messing, Kupfer, Güter- oder Gegnerfarben.
 **Prüfung Y:** `shot-day.mjs` je Karte W3: Boden : Pfad ≥ 3,5 : 1, Körper : Boden ≥ 4 : 1 (`day-plate.test.js` je Karte in `dayPlate`). Die 14 Tag-Karten nebeneinander bei 300 px Breite: Jedes Kapitel hat ein eigenes Grundlicht (I warm-grün, II kühl-grau, III weiß-blau).
-**Bilder:** Fällt die Wahl auf „Tag“, prüft Art im Lauf 13:37, ob Menü und Endbilder neben der hellen Platte bestehen. Erst dann wird bestellt.
+**Bilder – Prüfung 13.12., 13:37 (Feldzug 1180 × 820, Ende Kapitel I nach Eisenkessel): bestanden, keine Bestellung.** Feldzug und Endfenster sind dunkle Rahmen in der Sprache des HUD (Kopfleiste `#1a1f1c`); das Bild liegt dort @ 0,55 unter einem Schleier @ 0,55 (H2). Ein Tag-Bild würde darunter grau und flach – Dämmerung trägt den Rahmen besser. Regel bleibt (Y1): Titel- und Endbilder = Dämmerung, „Blick von der Front zurück“. Rest: Das Kapitel-III-Titelbild zeigt Nacht mit Schneefall; das passt zum Finale (Polarnacht), nicht zu Frostsee – bleibt, kein Geld dafür.
 **Vorab-Prüfung Y1 Schritt 1 (13.12., 07:37, Rostfluss W8, Bot `BRIDGE_R`, `dayPlate` nur im Test um `rostfluss` ergänzt):** Ohne neuen Code liest sich die Karte bei Tag sofort (Wiese, Pfad, Türme, Wald, Häuser). **Ein Fehler:** Der Fluss bleibt Nacht-Wasser (`shoreArt.river.deep` `#101f24`, oben grau `#4a5654` mit dunklen Strichen) und nur sein Rand nimmt das Tag-Wasser `#5f9cb2`. Er liest sich als schwarze Schlucht oder Straße. → Y5.
 **Y5 Fluss bei Tag** (alle `river`-Felder auf Tag-Karten, gilt mit Schritt 1): Mitte `#3f7a92` (Q3 Meer; Wiese : Fluss 2,5 : 1), Rand `#5f9cb2` wie heute, Strömungs-Striche `#ffffff` @ 0,35, 1 px (statt `#2b4a52`). Ufer: Kies `#a89f86` 0,08 Felder. Brücke: Deck `#c9a878` (Deck : Fluss 2,1 : 1, ersetzt `#8a6a48` aus Y1), Fugen `#8a6a48`, Geländer Messing, darunter Schatten auf dem Wasser `rgba(20,40,50,0.35)` 0,08 Felder. Grenze: Fluss nie dunkler als `#3f7a92` (sonst wieder Schlucht), Striche ≤ 1 je Feld.
 
@@ -212,6 +212,25 @@ Befund Bergpass W10 bei Nacht (Bot `FOOT_P`, v0.306.0, 1180 × 820): Boden auße
 **Z5 Bewegung** (Skill `game-feel`): Erscheinen 180 ms, `opacity` 0 → 1 und `scale` 0,92 → 1, ease-out; Gehen 600 ms `opacity` → 0 (`fireTag.fade` bleibt). Ein Finger auf der Karte (Pan, Bau-Geist) blendet alle Rat-Schilder auf @ 0,25 – bis der Finger loslässt. Kein Pulsieren an Text-Schildern (Pulsieren gehört den leeren Türmen, `drymarks.js`).
 **Grenze Z:** Text-Schilder decken zusammen ≤ 6 % der Karten-Fläche im Bild. Ein Schild länger als 9 s ohne Tipp ist ein Fehler (Ausnahme Tor-Schilder).
 **Prüfung Z:** `node tests/shot-fire.mjs` (Vorposten W19): Das Brand-Schild liegt neben dem Flammenwerfer, HQ-Zeichen und alle Türme sind frei. Vorposten W16 nach „Zeigen ›“, Zoom weit: Leer-Schilder als Chips, keine zwei übereinander. Ein Tester zeigt zu jedem Schild ohne Zögern das Ding.
+
+### AA. Das Netz bei Tag: Pfad, Damm, Gleis (Art, 13.12., 13:37) – ersetzt C1-Werte auf `coalDay`, `mountainDay`, `coastDay`
+**Befund (Bergpass W10 bei Tag, Bot `FOOT_P`, v0.323.2, 1180 × 820):** Gelände, Pfad, Gebäude und Türme liest man sofort – aber **das Netz ist das schwächste Teil im Bild.** Die Wege tragen noch die Nacht-Werte aus C1: Stufe 0 ist `#f1ede4` @ 0,20 gestrichelt auf Salbei `#b4bba6` (Kontrast ≈ 1,05 : 1, man sieht sie nicht), die schwarze Kante @ 0,25–0,35 unter Karrenweg und Gleis macht bei Tag graue Schmutz-Bänder (Q1: „nie abdunkeln“). Messing `#d4a24c` direkt auf der Wiese `#a9b57c` hat **1,06 : 1** – bei Tag verschwindet genau das Material des Leitbilds. Nur der Winter hat eigene Spuren (W2).
+**Leitsatz: „Messing liegt nie auf Gras.“** Bei Tag steht jedes Metall des Netzes (Kupfer, Messing) auf einem dunklen Bett. Das Netz wird damit das klarste Liniensystem der Platte – eine Modellbahn, die man von oben erkennt.
+
+**AA1 Wege je Stufe bei Tag** (Werte in `THEME.biomes.<b>Day.way`, Kapitel I und II gleich; Winter behält W2 darunter und nimmt nur Metall und Bett von hier):
+| Stufe | Unten → oben | Kontrast-Ziel |
+|---|---|---|
+| 0 Pfad | durchgehende Linie (keine Striche) `#7a6646` @ 0,7, 0,08 Felder, runde Enden – ein Trampelpfad im Gras | Pfad : Boden ≥ 1,8 : 1 |
+| 1 Karrenweg | Damm `#4a3826` @ 0,9, 0,13 Felder, runde Enden; darauf Kupfer `#c8743c` 3 px | Damm : Boden ≥ 3 : 1 · Kupfer : Damm 3,2 : 1 |
+| 2 Gleis | Schotterbett `#6f675c`, 0,30 Felder, Rand `#4c453c` @ 0,5 1 px, Schlagschatten Q3 (+0,04 Felder); Schwellen `#3a2d20` 2 px, 0,24 Felder lang, alle 0,25 Felder; zwei Schienen Messing `#d4a24c` 1,5 px, Abstand 0,14 Felder | Messing : Bett ≥ 2,4 : 1 |
+- **Wachsen (C1) bei Tag:** Funke `#e07a2c` statt `#ffd36b` (Q2). Gesperrt (C1): Stufe bleibt, Deckkraft 0,35 – auch das Bett.
+- **Gekappt (Saboteur):** rote Striche `#e5604f` @ 0,8 wie C1, dazu wird das Bett in der Lücke 0,4 Felder ausgespart (Gras sichtbar) – „hier ist der Weg weg“.
+- **Pfad ≠ Weg (A2) bei Tag:** Das Gegner-Band ist ≥ 0,8 Felder breit und hat nie Metall. Ein Weg ist ≤ 0,30 Felder breit und hat ab Stufe 1 immer Metall. Darum darf der Damm dunkel sein.
+
+**AA2 Träger bei Tag:** Kiepe (Gut-Marke) bekommt eine Kontur 1 px `#2a2f2c` (helle Güter wie Bolzen sonst 1,3 : 1 auf Salbei). Lore und Zug bleiben (Körper `#3e434b` / `#3a3330`, auf hellem Boden ≥ 5 : 1). Unter Zoom 0,7 bleiben alle Träger Kiepen (C2).
+**AA3 Messing an Knoten:** Depot-Ring und HQ-Rand stehen schon auf dunklem Teller – so bleibt es. Neue Messing-Teile auf der Karte (Schilder, Ringe, Marken) brauchen bei Tag immer einen dunklen Grund ≥ 2,4 : 1; sonst ist Messing dort falsch.
+**Grenze AA:** Dunkle Betten (Damm + Schotter) decken ≤ 8 % der sichtbaren Kartenfläche bei Zoom 1; darüber wird das Netz ein dunkles Gekritzel – dann zeigen parallele Wege nur den mit der höchsten Stufe (C1, Abstand < 0,3 Felder). Kein Weg ist breiter als ein Drittel des Gegner-Bands. Keine Bewegung auf den Betten (Unruhe-Budget A4 bleibt bei Trägern und Gegnern).
+**Prüfung AA:** `node tests/shot-day.mjs berg de 10 bergpass` und `kohl de 5 kohlental` (Kohlental W5 zeigt alle drei Stufen, C1): Stufe 0 : Boden ≥ 1,8, Damm : Boden ≥ 3, Messing : Bett ≥ 2,4 (Pixel-Test in `day-plate.test.js`). Ein Tester zeigt in 3 s auf jeden Weg und sagt, welcher am meisten trägt (Gleis).
 
 ## Palette (`src/theme.js`)
 

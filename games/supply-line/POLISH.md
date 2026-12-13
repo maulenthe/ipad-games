@@ -6,6 +6,7 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (Art, 2026-12-13) Bergpass bei Tag W10 (v0.323.2, 1180 × 820): Die Hang-Keile stehen dicht in 3 Spalten über die ganze Höhe des Hangs (≈ 40 % der Fläche) und lesen sich wie ein Kamm oder Sägeblatt. – Vorschlag: eine Reihe Keile direkt unter der Kante, Abstand 0,5 Felder, Grenze Q3 ≤ 25 % der Hang-Fläche.
 - [ ] (QA, 2026-12-13) Eisgang W10 → W11 (v0.322.1, 1180 × 820): Die Netz-Pille „Bolzen zu wenig → +2 Sägewerke +1 Werkstatt 105 Gold“ ist zu schmal; das „d“ von „Gold“ steht über dem rechten Rand der Pille. – Vorschlag: Pille misst ihre Breite mit dem Preis.
 - [ ] (QA, 2026-12-13) Eisgang W10 nach dem Laden (v0.322.1, 1180 × 820): Das rote Schild „♥ Tor“ unten rechts liegt halb hinter der offenen Wellen-Vorschau; ich sehe nur „♥ To“. – Vorschlag: Tor-Schild weicht Fenstern aus wie die Schilder nach ART Z (verwandt: Bergpass W10, Rostfluss W2).
 - [ ] (QA, 2026-12-13) Salzküste bei Tag (v0.320.0): Die Lagune ist ein Rechteck mit drei Stufen aus geraden Rechtecken. Sie sieht aus wie ein Schwimmbecken, nicht wie eine Bucht. – Vorschlag: Stufen mit weichem, unregelmäßigem Rand wie das Ufer.
