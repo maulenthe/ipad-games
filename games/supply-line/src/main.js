@@ -653,6 +653,7 @@ function confirmBuild() {
 attachInput(canvas, {
   onTap(x, y) {
     if (isOver(state)) return;
+    if (renderer.tapSign(x, y, performance.now() / 1000)) return; // ART Z3: a sign chip shows its text
     if (!tool && netOverlay && tapLink(x, y)) return;
     if (tool) {
       const { col, row } = tileAt(x, y);

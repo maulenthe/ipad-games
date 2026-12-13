@@ -9,7 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
-> **Stand v0.315.0 (SL-Lead, 13.12.) – Brand-Schild ehrlich:** Stand die verglichene Turmart ≥ 20 % der Welle leer (`CONFIG.stats.fireTag.dry`, `fire.vsDry` in `sim/stats.js`), nennt das Schild „Armbrust war 40 % leer – erst Bolzen“ statt des Faktors. „Besiegt von“ zählt den Anteil am Schaden (`stats.dealtBy`). Vorposten `SPLIT_F` mixed: die Armbrust steht ab W13 27–43 % leer – alle Lead-Schilde werden „erst Bolzen“. Code-Atlas Scheiben 30–31 (v0.314.5): `render.js` 1448, `main.js` 1868, Wächter `tests/code-size.test.js`.
+> **Stand v0.316.0 (SL-Lead, 13.12.) – Schilder nach ART Z:** Brand, „leer“, „+ Depot“, „Neu bewohnt“ laufen über `src/platesigns.js` (Platz außen am Ding, Pille 13 px, Chip unter Zoom 0,7 und ab Schild 4, Tipp öffnet 3 s; `renderer.tapSign` in `main.js` onTap). Prüfung: `node games/supply-line/tests/shot-fire.mjs <prefix>` druckt „Z …“ je Schild mit den Gebäuden darunter. Nächste Scheibe ART Z: Z5 Bewegung (Skill `game-feel`), „Geätzt“ und Turm-Geist-Text auf dieselbe Form. Vorher (v0.315.0): Brand-Schild nennt die leere Armbrust, „Besiegt von“ zählt Schaden.
 > **Wartet aufs Spaß-Tor 13.12.:** Wintertag (Frostsee, 08:36), Säure zersetzt (Salzküste, 14:35), Ausblick aufs Finale (Nordlager, 17:45). 3 Proben offen → keine neue Probe.
 > **Bei Ja:** Wintertag → FEEDBACK Art Y (Tag auf allen Karten, Schritt 1 zuerst). Säure → Hafenfestung nachmessen (`acid-flak-try.mjs`, `GROW=1`). Finale → `CONFIG.finale.maps` + Salzküste, Ausgeschöpft (Balance 13.12., Bot-Test in `finale.test.js`); Frostsee erst, wenn der Plan neue Türme nennt; Rechenzeit iPad prüfen.
 > **Sonst:** Atlas `main.js` (`updateUI` 122 Zeilen: Phasenwechsel-Block Welle → Bau), `render.js` (`drawBuildings` 117, `drawFront` mit `roadEdges`), oder Ideen „Armbrust: Kadenz mit eigenem Moment“ / „Brand-Regel“ als Probe, sobald ein Platz frei ist.
@@ -68,6 +68,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- Schilder auf der Platte (ART Z1–Z4): neben dem Ding, nie darauf, 13 px, Chip bei weitem Zoom – v0.316.0
 - Flammenwerfer brennt heißer (Brand 8 → 12): Vorposten „getrennt“ 7 → 14 ♥ – v0.309.0
 - Sperrfeuer auf Nordlager: ohne Flak verliert man, die Flak am Eingang trägt nicht mehr – v0.297.0
 - HQ mit Weiche ausgerollt: 5 von 15 Karten (Kupferschlucht, Rostfluss, Eisenkessel, Gletscher, Nordlager), 3 Stufen nach der Wahl statt Ende bei HQ II – v0.296.0

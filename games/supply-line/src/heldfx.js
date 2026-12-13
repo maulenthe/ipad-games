@@ -226,7 +226,7 @@ export function homeProgress(history, startLives, total) {
 
 /**
  * QA-Spaß 13.12. (Vorposten, „Zeig, was der Brand tut“): the label over the flamer of the held wave (history entry
- * `fire` of sim/stats.js recordWave) – { text, x, y (world px, bottom of the pill), alpha } from CONFIG.stats.fireTag.at
+ * `fire` of sim/stats.js recordWave) – { text, x, y (world px, centre of the flamer), r (half its size), alpha } from CONFIG.stats.fireTag.at
  * s after the hold for `seconds` s, or null.
  */
 export function fireTag(fire, b, age, T) {
@@ -240,6 +240,6 @@ export function fireTag(fire, b, age, T) {
     text: fire.vsDry ? t('🔥 {n} zugleich · {tower} war {p} % leer – erst {ammo}', { n: fire.foes, p: fire.vsDry, tower: low(def(fire.vs).name), ammo: low(CONFIG.goods[def(fire.vs).tower.ammo].name) })
       : fire.lead != null ? t('🔥 {n} zugleich · lohnt {x}× so viel wie {tower}', { n: fire.foes, x: DEC1.format(fire.lead), tower: low(def(fire.vs).name) })
       : t('🔥 {n} Gegner zugleich · {dmg}', { n: fire.foes, dmg: t('{n} Schaden', { n: int(fire.dmg) }) }),
-    x: centerOf(b).x * T, y: b.row * T, alpha: clamp01(Math.min(a, C.seconds - a) / C.fade),
+    x: centerOf(b).x * T, y: centerOf(b).y * T, r: (def(b.type).size / 2) * T, alpha: clamp01(Math.min(a, C.seconds - a) / C.fade),
   };
 }

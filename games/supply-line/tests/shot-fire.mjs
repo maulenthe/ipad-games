@@ -38,11 +38,33 @@ try {
   await page.waitForTimeout(1200);
   for (let i = 0; i < 3; i++) await page.evaluate(() => document.querySelector('.card .btn.primary, .modal .btn.primary')?.click());
   const id = Number(peak[0]);
-  await page.evaluate((id) => { const g = window.__game; const b = g.state.buildings.find((x) => x.id === id); g.cam.x = (b.col + 0.5) * 48; g.cam.y = (b.row + 0.5) * 48; g.state.spawnQueue.length = 0; g.state.enemies.length = 0; }, id);
+  await page.evaluate((id) => { const g = window.__game; const b = g.state.buildings.find((x) => x.id === id); g.cam.x = (b.col + 0.5) * 48; g.cam.y = (b.row + 0.5) * 48; g.cam.zoom = 1; g.state.spawnQueue.length = 0; g.state.enemies.length = 0; }, id);
   await page.evaluate(() => { const b = document.querySelector('.btn.speed.pause'); if (b.classList.contains('active')) b.click(); }); // a loaded wave starts paused
   await page.waitForTimeout(CONFIG.stats.fireTag.at * 1000 + 2500);
   console.log('tag', await page.evaluate(() => window.__game.labels().map((l) => l.text).filter((x) => x.includes('🔥')).join(' | ') || '–'));
+  // Prüfung Z (ART Z2): no map sign covers a building (screen boxes from tileAt), each with its size in px
+  const zCheck = () => page.evaluate(() => {
+    const g = window.__game;
+    const T = 48 * g.cam.zoom;
+    const boxes = g.state.buildings.map((b) => { const n = (b.type === 'hq' ? 2 : 1); const [x, y] = g.tileAt(b.col, b.row); return { type: b.type, left: x - T / 2, top: y - T / 2, right: x - T / 2 + n * T, bottom: y - T / 2 + n * T }; });
+    return g.labels().map((l) => { const on = boxes.filter((b) => !(l.right <= b.left || l.left >= b.right || l.bottom <= b.top || l.top >= b.bottom)).map((b) => b.type);
+      return `${l.text.slice(0, 14)}… ${Math.round(l.bottom - l.top)} px${l.chip ? ' chip' : ''} on [${on.join(',') || 'frei'}]`; }).join(' | ') || '–';
+  });
+  console.log('Z zoom 1:', await zCheck());
   await page.screenshot({ path: `${prefix}-tag.png` });
+  await page.evaluate(() => { window.__game.cam.zoom = 0.6; });
+  await page.waitForTimeout(300);
+  console.log('Z zoom 0.6:', await zCheck()); // ART Z3: chips
+  // Prüfung Z, second part: the supply line of the preview marks the empty towers – texts outside, at most 3, chips when far
+  await page.evaluate(() => document.querySelector('.chip.supply.go')?.click());
+  await page.waitForTimeout(1200); // the camera glides to the empty towers
+  await page.evaluate(() => { window.__game.cam.zoom = 1; });
+  await page.waitForTimeout(300);
+  console.log('Z leer zoom 1:', await zCheck());
+  await page.evaluate(() => { window.__game.cam.zoom = 0.6; });
+  await page.waitForTimeout(300);
+  console.log('Z leer zoom 0.6:', await zCheck());
+  await page.evaluate(() => { window.__game.cam.zoom = 1; });
   await page.evaluate((id) => window.__game.select(id), id);
   await page.waitForTimeout(500);
   await page.evaluate(() => document.querySelector('.info .btn.pmore')?.click());

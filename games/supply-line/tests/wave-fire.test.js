@@ -72,7 +72,7 @@ test('the map label shows after the hold, fades in and out, and is gone after it
   const mid = fireTag(fire, b, C.at + C.seconds / 2, 48);
   assert.equal(mid.alpha, 1);
   assert.match(mid.text, /9 .* 1\D?240/);
-  assert.equal(mid.y, b.row * 48);
+  assert.equal(mid.y, (b.row + 0.5) * 48, 'ART Z2: the sign is placed from the centre of the flamer');
   assert.ok(fireTag(fire, b, C.at + C.fade / 2, 48).alpha < 1);
   assert.equal(fireTag(fire, b, C.at + C.seconds + 0.1, 48), null);
   assert.equal(fireTag(fire, null, C.at + 1, 48), null, 'the flamer was torn down');

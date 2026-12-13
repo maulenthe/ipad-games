@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.316.0 – 2026-12-13 · Schilder stehen neben dem Ding, nie darauf
+- **Brand-Schild, „leer“-Schilder, „+ Depot“ und „Neu bewohnt“** haben jetzt eine Form: eine dunkle Pille mit hellem Text in 13 px und einem Rand in der Farbe der Bedeutung (Orange = Mangel oder Rat, Grün = gut). Vorn steht ein Zeichen: 🔥, ⚠, +, ⌂.
+- **Neben dem Ding:** Das Schild steht außen am Turm, auf der Seite weg vom HQ, mit einer dünnen Linie zum Turm. Es liegt nie mehr über HQ, Türmen oder Werken und nie über einem anderen Schild. Ist die Seite besetzt, dreht es zur nächsten freien Seite.
+- **Gleich groß bei jedem Zoom.** Bei weitem Zoom (unter 0,7) und ab dem vierten Schild wird ein Schild zum runden Zeichen (⚠, 🔥). Tippe auf das Zeichen: Der Text steht 3 s da. Die wichtigsten Schilder bleiben Text: zuerst „leer“, dann der Rat.
+- Fix: Nach „Leere Türme zeigen“ lagen die Schilder „95 s leer“ nicht mehr übereinander und nicht mehr 8 px klein.
+
 ## v0.315.0 – 2026-12-13 · Das Brand-Schild nennt die leere Armbrust
 - **Schild über dem Flammenwerfer:** Standen die Armbrüste (oder die Turmart, mit der das Schild vergleicht) in der Welle mindestens 20 % der Zeit ohne Munition, rät das Schild nicht mehr „lohnt 1,8× so viel wie Armbrust“. Es sagt jetzt den Grund: „🔥 7 zugleich · Armbrust war 40 % leer – erst Bolzen“. So vergleicht das Schild nie mehr gegen leere Türme.
 - **Endfenster „Besiegt von“:** Balken und Prozent zeigen jetzt den Anteil am **Schaden**, nicht am letzten Treffer: „Armbrust 970 · 80 % Schaden, Flamme 135 · 20 % Schaden“. Die Zahl davor bleibt die Zahl der besiegten Gegner. Der Brand des Flammenwerfers zählt damit voll – Schild und Bilanz meinen dieselbe Sache.

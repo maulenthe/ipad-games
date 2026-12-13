@@ -382,6 +382,8 @@ export const THEME = {
   shieldRing: '#7fc4e8',
   shieldFill: 'rgba(127,196,232,0.18)',
   fire: '#f08a3c',
+  // ART Z1: map text signs – one pill form, the edge tells the meaning (♥/gate, lack and tips, good, info)
+  sign: { fill: '#1a1f1c', fillAlpha: 0.9, text: '#f1ede4', loss: '#e5604f', lack: '#f08a3c', tip: '#f08a3c', good: '#7fbf9a', info: '#d4a24c' },
   fireCore: '#ffd36b',
   puddle: 'rgba(240,138,60,0.35)',
   shell: '#2a2d31',

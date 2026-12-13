@@ -49,6 +49,7 @@ import { lodOf, kickGain } from './lod.js';
 import { mapPlan, PLAN } from './mapplan.js';
 import { pierLabelX } from './gatesign.js';
 import { fitRect } from './signfit.js';
+import { placeSigns, drawSigns, chipAt } from './platesigns.js';
 import { mapFields, fieldSignState, fieldSignQuiet } from './sim/fields.js';
 import { fieldsLeft } from './sim/reserves.js';
 
@@ -183,6 +184,9 @@ export function createRenderer(canvas) {
   const labelQ = []; // this frame's labels: { gap, prio, text, x, y, edge, size } (world px; pill: y = bottom, gap: y = centre)
   const placed = []; // avoid rects of this frame: cards and HUD, then every label already placed
   const labels = []; // screen rects { text, left, top, right, bottom } of the labels drawn (tests/sign-cover.mjs)
+  const signQ = []; // ART Z: this frame's text signs { text, mark, kind, x, y, r (world px of the thing), alpha, key }
+  let signsShown = []; // ART Z3: the placed signs of the last frame (a tap on a chip opens it)
+  const signOpen = { key: null, until: 0 }; // ART Z3: the chip opened by a tap, for CONFIG.mapSigns.tapSeconds
   const kicks = new Map(); // ART B3.5 / F2: tower id -> { shots, at } (recoil, snap, jet)
   // Buildings seen last frame (demolish). Ammo gauges and warning badges: gaugeview.js.
   const gauges = createGauges(ctx);
@@ -940,6 +944,7 @@ export function createRenderer(canvas) {
     const map = getMap(state.mapId);
     const time = view.time ?? 0;
     labelQ.length = 0;
+    signQ.length = 0;
     smokeCol = biomeOf(map.look ?? map.biome).smoke;
     socketLamp = biomeOf(map.look ?? map.biome).light.glow;
     setBuildingLook({
@@ -995,12 +1000,9 @@ export function createRenderer(canvas) {
       return Math.hypot(k.x - c - 0.5, k.y - r - 0.5);
     }, terrainCache.hidden, homesOf(map, view.homes ?? 0));
     // QA-Spaß 09.12.: a new home shows „Neu bewohnt“ for CONFIG.anim.held.home.sign s (a label: it moves off cards and the HUD)
-    for (const s of homeSigns) labelQ.push({ gap: false, prio: 3, text: t('Neu bewohnt'), x: s.x, y: s.y, edge: THEME.held.dot, size: 0, alpha: s.a });
-    const ft = view.fireTag; // QA-Spaß 13.12.: the fire of the held wave over its flamer (heldfx.js fireTag)
-    if (ft) { // a gap pill: ≥ 15 screen px like body text (a tile pill is ~8 px at the usual zoom)
-      const size = Math.max(T * 0.3, 15 / cam.zoom);
-      labelQ.push({ gap: true, prio: 3, text: ft.text, x: ft.x, y: ft.y - size * 0.9, edge: THEME.fire, size, alpha: ft.alpha });
-    }
+    for (const s of homeSigns) signQ.push({ text: `⌂ ${t('Neu bewohnt')}`, mark: '⌂', kind: 'good', x: s.x, y: s.y, r: T * 0.4, alpha: s.a, key: `home${s.x}|${s.y}` });
+    const ft = view.fireTag; // QA-Spaß 13.12.: the fire of the held wave next to its flamer (heldfx.js fireTag, ART Z)
+    if (ft) signQ.push({ text: ft.text, mark: '🔥', kind: 'tip', x: ft.x, y: ft.y, r: ft.r, alpha: ft.alpha, key: 'fire' });
     drawBiomeLive(ctx, map, T, now); // ART B2: surf, waves, lighthouse beam (coast only)
     drawWinterLive(ctx, state, map, T, now, (b) => CONFIG.buildings[b.type]?.size ?? 1); // ART B3.2: ice holes
 
@@ -1056,9 +1058,10 @@ export function createRenderer(canvas) {
     }
     probeLayer(L?.marks); // layer 12: slope flash of the learning card
     drawBreach(state, view.breach, T, now, view.breachPlate !== false);
-    drawDryMarks(ctx, state, view.dry, T, now);
+    drawDryMarks(ctx, state, view.dry, T, now, signQ);
     drawSoonMarks(state, view.soon, T);
     drawLabels(T, cam, view.avoid);
+    drawPlateSigns(state, T, cam, now);
   }
 
   /**
@@ -1067,6 +1070,8 @@ export function createRenderer(canvas) {
    */
   function drawLabels(T, cam, avoid) {
     labels.length = 0;
+    placed.length = 0;
+    if (avoid) for (const a of avoid) placed.push(a);
     if (!labelQ.length) return;
     ctx.globalAlpha = 1;
     ctx.setLineDash([]);
@@ -1074,8 +1079,6 @@ export function createRenderer(canvas) {
     const view = { left: 0, top: 0, right: cam.viewW, bottom: cam.viewH };
     // The preview label first, then gaps, then suggestions: a later label moves off the earlier ones, too.
     labelQ.sort((a, b) => a.prio - b.prio);
-    placed.length = 0;
-    if (avoid) for (const a of avoid) placed.push(a);
     for (const l of labelQ) {
       let w, h, top;
       if (l.gap) {
@@ -1107,6 +1110,42 @@ export function createRenderer(canvas) {
       labels.push(q);
       placed.push(q);
     }
+  }
+
+  /**
+   * ART Z „Schilder auf der Platte“: the text signs of this frame (signQ) outside their thing, never on a building,
+   * after the labels (they move off them); chips when zoomed far out, past CONFIG.mapSigns.budget, until a tap.
+   */
+  function drawPlateSigns(state, T, cam, now) {
+    signsShown = [];
+    if (!signQ.length) return;
+    const z = cam.zoom;
+    const sx = (x) => (x - cam.x) * z + cam.viewW / 2;
+    const sy = (y) => (y - cam.y) * z + cam.viewH / 2;
+    const boxes = [];
+    let home = null;
+    for (const b of state.buildings) {
+      const n = (CONFIG.buildings[b.type]?.size ?? 1) * T * z;
+      const r = { left: sx(b.col * T), top: sy(b.row * T), right: sx(b.col * T) + n, bottom: sy(b.row * T) + n };
+      boxes.push(r);
+      if (b.type === 'hq') home = { x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2 };
+    }
+    ctx.font = `700 ${CONFIG.mapSigns.font}px ${THEME.font}`;
+    const signs = signQ.map((s) => ({ ...s, x: sx(s.x), y: sy(s.y), r: s.r * z }));
+    signsShown = placeSigns(signs, { boxes, avoid: placed, view: { left: 0, top: 0, right: cam.viewW, bottom: cam.viewH },
+      home: home ?? { x: cam.viewW / 2, y: cam.viewH / 2 }, tile: T * z, zoom: z, measure: (s) => ctx.measureText(s).width,
+      open: now < signOpen.until ? signOpen.key : null });
+    drawSigns(ctx, signsShown, (x, y) => ({ x: cam.x + (x - cam.viewW / 2) / z, y: cam.y + (y - cam.viewH / 2) / z }), z);
+    for (const p of signsShown) labels.push({ text: p.sign.text, chip: p.chip, ...p.rect });
+  }
+
+  /** ART Z3: a tap on a sign chip shows its text for CONFIG.mapSigns.tapSeconds; true when a chip was hit. */
+  function tapSign(x, y, now) {
+    const key = chipAt(signsShown, x, y);
+    if (key == null) return false;
+    signOpen.key = key;
+    signOpen.until = now + CONFIG.mapSigns.tapSeconds;
+    return true;
   }
 
   /** One probe view of main.js in its layer; save/restore keeps alpha, dash and font of the next layer clean. */
@@ -1413,7 +1452,7 @@ export function createRenderer(canvas) {
     ctx.textBaseline = 'alphabetic';
   }
 
-  return { resize, draw, labels };
+  return { resize, draw, labels, tapSign };
 }
 
 /**
