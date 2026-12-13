@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.326.1 – 2026-12-13 · Alte Endlos-Spielstände mit ausgebautem HQ (Codex #113)
+- Ältere Endlos-Spielstände mit ausgebautem Hauptquartier werden zusätzlich auf sicheres Laden und Weiterspielen geprüft.
+
 ## v0.326.0 – 2026-12-13 · Feuer am Osttor braucht einen Plan (Probe, Stufe 2)
 - **Das Öl in der Polarnacht ist gefroren:** Eine neue Ölpumpe läuft erst 2 Wellen nach dem Bau. Wer das Finale mit Feuer halten will, baut Kette C am Osttor bis Welle 22. Wer erst vor Welle 25 reagiert, braucht die Meisterstufe – sie ist teurer, geht aber auch spät. So ist das Feuer kein Notknopf mehr, sondern eine Wahl: billig mit Plan oder teuer ohne Plan.
 - Die Pumpe zeigt es: Ein Schneeflocken-Zeichen am Gebäude, im Fenster „Gefroren · läuft nach Welle 24“. Der Bau-Hinweis der Pumpe und die Lernkarte „Feuer fängt die Brut“ nennen die 2 Wellen. Ist es zu spät, sagt die Vorschau: „das Öl taut erst 2 Wellen nach dem Bau der Pumpe“.

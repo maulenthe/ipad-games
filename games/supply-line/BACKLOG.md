@@ -70,6 +70,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- Spielstand-Robustheit D2: Endlos-HQ IV/V in historischen Ständen v31–v47 laden und laufen identisch weiter (Codex, #113) – v0.326.1
 - Probe „Feuer am Osttor“ Stufe 2: gefrorenes Öl (Pumpe läuft 2 Wellen nach dem Bau), Zähler „🔥 N Brut verbrannt“, Endfenster-Zeile – v0.326.0
 - Code-Atlas Scheibe 33: `updateUI` und `drawBuildings` geteilt, Meilenstein-Zeile in `milestoneline.js` – v0.323.2
 - Review von außen D6: Rostfluss-Botvergleich (4 Baupläne × 3 Schwierigkeiten), Salzküste-Weiche (Codex, #112) – v0.323.1
