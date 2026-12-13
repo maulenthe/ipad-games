@@ -12,7 +12,7 @@ let key = '';
 let props = [];
 
 /** True when a prop of radius r at (x, y) stays clear of other buildings, roads and water. */
-function free(state, T, x, y, r, own) {
+export function free(state, T, x, y, r, own) {
   for (const s of state.slots) {
     if (s.building && s !== own && s.kind !== 'wall' && Math.hypot(s.x - x, s.y - y) < P.clearBuilding + r) return false;
   }

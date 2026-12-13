@@ -18,6 +18,7 @@ import { paintLandscape, drawVillageGround, drawVillageAir, drawFootprint, villa
 import { drawWallLine, wallGates, wallAlarms } from './render-walls.js';
 import { drawVillageProps, drawDamage, nextFields, drawNextFields, chimneyTop, drawChimneyStack, drawChimneySmoke, windGust } from './village-props.js';
 import { drillSpots, drillOffset, drawCarts, drawVillagers, homeLight, morningSmoke } from './village-life.js';
+import { drawAnimals } from './village-animals.js';
 import { drawWater } from './water.js';
 import { createTrailPainter } from './render-trails.js';
 
@@ -854,6 +855,7 @@ export function createRenderer(canvas) {
     drawVillageGround(ctx, state, terrain, now, blend, glow);
     drawVillageProps(ctx, state, terrain, now, blend, glow);
     drawLights(state, now);
+    drawAnimals(ctx, state, terrain, now, blend);
     drawCarts(ctx, state, now, blend);
     drawVillagers(ctx, state, terrain, now, blend, z, view.modal);
     drawPreviewPaths(state);

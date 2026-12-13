@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.112.0 · 2026-12-14 · Schafe auf der Weide, Hühner an der Tür
+
+- **Jeder Hof hat Schafe:** Neben den Feldern weidet eine kleine Herde auf offener Wiese. Die Schafe gehen langsam hin und her und senken den Kopf zum Grasen. Mit jedem Ausbau des Hofs kommt ein Schaf dazu (2, 3, 4).
+- **Die Nacht kommt, die Herde geht heim:** In der Dämmerung traben die Schafe zum Hof und legen sich an die Hauswand. Am Morgen gehen sie wieder auf die Weide. Brennt der Hof, ist die Herde fort.
+- **Hühner an jedem Haus:** Neben der Haustür picken zwei weiße Hühner im Gras. Am Abend laufen sie ins Haus.
+
 ## v0.111.0 · 2026-12-13 · Rauch über den Lagern
 
 - **Die Gefahr zeigt sich schon am Tag:** Jedes Lager, aus dem heute Nacht ein Angriff kommt, schickt am Tag violetten Rauch in den Himmel, und sein Feuer glimmt schon violett. Je stärker der Angriff, desto höher und dichter der Rauch. So siehst du beim Bauen, auf welche Seite die nächste Palisade gehört.
