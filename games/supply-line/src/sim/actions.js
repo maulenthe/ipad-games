@@ -17,6 +17,7 @@ import { dropWays } from './ways.js';
 import { strandedIds } from './thaw.js';
 import { applySupply, useKit } from './front.js';
 import { takeMilestone } from './milestones.js';
+import { freezeNew } from './coldoil.js';
 
 /** Refund for demolishing building b (70 % of everything invested, incl. upgrades). */
 export function refundFor(b) {
@@ -54,6 +55,7 @@ function runAction(state, action) {
       recordSpend(state, building, cost);
       const b = makeBuilding(state, building, col, row);
       b.invested = cost; // a kit building refunds nothing
+      freezeNew(state, b); // Probe „Feuer am Osttor“: a pump on frozen oil runs after some waves
       const tw = def(building).tower;
       if (tw && kit) b.input[tw.ammo] = capOf(state, b, tw.ammo); // kit towers come loaded
       state.buildings.push(b);

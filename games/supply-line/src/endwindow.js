@@ -65,6 +65,9 @@ export function openEndWindow(m, opts, host) {
   const etchLine = m.etch ? el('p', { class: 'end-best end-etch' }, el('span', {}, m.etch.vuln ? t('Säure zersetzte ') : t('Säure öffnete ')),
     el('b', {}, m.etch.vuln ? t('{n} Gegner (+{v} %)', { n: fmt(m.etch.foes), v: m.etch.vuln }) : t('{n} Panzer (−{a})', { n: fmt(m.etch.foes), a: m.etch.armor })),
     el('span', {}, t(' · +{d} Schaden der anderen Türme · {k} davon besiegt', { d: fmt(m.etch.dmg), k: fmt(m.etch.kills) }))) : '';
+  // Probe „Feuer am Osttor“: the fire that caught the boss brood – the first line of the column, not „Flamme 2 %“.
+  const broodLine = m.broodBurn ? el('p', { class: 'end-best end-etch' }, el('b', {}, t('🔥 {n} Brut verbrannt', { n: fmt(m.broodBurn.n) })),
+    el('span', {}, t(' · bis zu {l} ♥ gerettet', { l: fmt(m.broodBurn.lives) }))) : '';
   const spendBar = el('div', { class: 'stack' }, ...m.spent.filter((x) => x.share > 0)
     .map((x) => el('i', { class: x.key, style: `width:${x.share}%` })));
   const spendLegend = el('div', { class: 'legend' }, ...m.spent.map((x) =>
@@ -156,7 +159,7 @@ export function openEndWindow(m, opts, host) {
     el('div', { class: 'end-cols' },
       // QA 2026-11-30: the lives chart sits in the left column, so the buttons never cover it.
       // Clean-Pass (QA 2026-12-03): one tower type – its row repeats the tile „Besiegte Gegner“; „Bester Turm“ stays.
-      el('section', {}, ...(m.towers.length === 1 ? [] : [el('h3', {}, t('Besiegt von')), ...towerRows]), bestLine ?? '', etchLine,
+      el('section', {}, broodLine, ...(m.towers.length === 1 ? [] : [el('h3', {}, t('Besiegt von')), ...towerRows]), bestLine ?? '', etchLine,
         el('h3', {}, t('Leben nach jeder Welle')),
         livesChart(m.history, Math.max(opts.total, m.wave), m.startLives, opts.waves, m.won)),
       el('section', {},

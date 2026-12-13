@@ -12,6 +12,7 @@ const easeOut = (x) => 1 - (1 - x) * (1 - x) * (1 - x);
 const READY_TEXT = t('bereit');
 const CONVOY_THROUGH = t('Tross durch');
 const CONVOY_DOWN = t('Tross gefallen');
+const BROOD_FADE = A.broodBurn.fade;
 
 export function drawPuddles(ctx, state, T, now) {
   const r = CONFIG.combat.puddleRadius * T;
@@ -208,6 +209,13 @@ export function drawFx(ctx, state, T, zoomNow, frameNo, airIds) {
       ctx.font = `700 ${Math.round(T * 0.3)}px ${THEME.font}`;
       ctx.textAlign = 'center';
       ctx.fillText(f.text, f.x * T, (f.y - 0.4 - (1 - a) * 0.5) * T);
+    } else if (f.kind === 'broodBurn') {
+      // Probe „Feuer am Osttor“: the count stands still while it grows, then fades (no rise: it is refreshed per kill).
+      ctx.globalAlpha = Math.min(1, f.ttl / BROOD_FADE);
+      ctx.fillStyle = THEME.warn;
+      ctx.font = `700 ${Math.round(T * 0.34)}px ${THEME.font}`;
+      ctx.textAlign = 'center';
+      ctx.fillText(t('🔥 {n} Brut verbrannt', { n: f.n }), f.x * T, (f.y - 0.9) * T);
     } else if (f.kind === 'convoy') {
       // Probe Tross: a wagon fell (green ring, „+15 Bolzen“) or got through (warm ring at the gate, „Tross durch“).
       const p = 1 - a;

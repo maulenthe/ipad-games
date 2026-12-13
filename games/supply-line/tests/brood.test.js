@@ -50,7 +50,7 @@ test('Polarnacht W25 wide line: preview and defeat window name the late colossus
   assert.equal(r.reason, 'brood', r.title);
   assert.equal(r.title, 'Durchbruch: Dampfkoloss fiel zu spät');
   // Probe „Feuer am Osttor“: chain C is open here, so the flamer follows as the second way
-  assert.match(r.text, /^Der Dampfkoloss fiel nah am Tor\. Seine 12 Schwärme kosteten \d+ ♥\. Schwere Treffer holen ihn früher vom Weg: „Großkaliber“, „Scharfschütze“\. Oder ein Flammenwerfer am Tor verbrennt die Brut\.$/);
+  assert.match(r.text, /^Der Dampfkoloss fiel nah am Tor\. Seine 12 Schwärme kosteten \d+ ♥\. Schwere Treffer holen ihn früher vom Weg: „Großkaliber“, „Scharfschütze“\. Ein Flammenwerfer am Tor verbrennt die Brut, aber das Öl taut erst 2 Wellen nach dem Bau der Pumpe\.$/); // frozen oil, no pump (Stufe 2)
   // The hard line has the same supply and holds: its forecast names no brood.
   const hard = forecastRun(playBot(BRIDGE_P, { ...base, each: masterTier(0), untilWave: 24 }));
   assert.equal(hard.brood ?? null, null, `hard line: −${hard.lives} ♥`);

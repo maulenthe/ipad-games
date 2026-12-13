@@ -100,6 +100,18 @@ export function recordKill(state, src) {
   }
 }
 
+/**
+ * Probe „Feuer am Osttor“, Stufe 2 (QA-Spaß 13.12.: „Der Moment fehlt“): a boss brood that a burning tower killed.
+ * stats.broodBurn { n, lives } counts the match (lives: what the brood would have cost at the gate), src.broodBurn the
+ * tower. Optional fields (absent = 0), so old saves need no migration.
+ */
+export function recordBroodBurn(state, src, e) {
+  const b = (state.stats.broodBurn ??= { n: 0, lives: 0 });
+  b.n += 1;
+  b.lives += CONFIG.enemies[e.type]?.leak ?? 1;
+  src.broodBurn = (src.broodBurn ?? 0) + 1;
+}
+
 /** QA-Spaß 13.12.: damage `dmg` of tower src in the running wave (src.dealt counts the whole match). */
 export function recordDealt(state, src, dmg) {
   const w = (state.stats.waveDealt ??= {});
@@ -530,6 +542,8 @@ export function summarize(state) {
     etch: s.etch.foes > 0
       ? { foes: s.etch.foes, dmg: Math.round(s.etch.dmg), kills: s.etch.kills, armor: CONFIG.combat.etchArmor,
         vuln: CONFIG.maps[state.mapId]?.acidVuln ? Math.round(CONFIG.combat.acidVuln * 100) : 0 } : null, // Probe „Säure zersetzt“
+    // Probe „Feuer am Osttor“, Stufe 2 (QA 13.12.): the brood the fire caught stands first, not as „Flamme 2 %“ at the bottom.
+    broodBurn: s.broodBurn?.n > 0 ? { n: s.broodBurn.n, lives: s.broodBurn.lives } : null,
   };
 }
 

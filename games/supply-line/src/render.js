@@ -250,7 +250,7 @@ export function createRenderer(canvas) {
     const halo = (M.edgePx - 1) * px;
     const cx = side === 'left' ? x + r - px : x + s - r + px;
     const cy = y + r - px;
-    const fill = mark.kind === 'offline' ? THEME.danger : mark.kind === 'noInput' ? THEME.warn : mark.kind === 'paused' || mark.kind === 'depleted' ? THEME.muted : THEME.panel;
+    const fill = mark.kind === 'offline' ? THEME.danger : mark.kind === 'noInput' ? THEME.warn : mark.kind === 'paused' || mark.kind === 'depleted' || mark.kind === 'frozen' ? THEME.muted : THEME.panel;
     if (mark.kind === 'noInput') {
       // Soft halo: the building asks for something.
       const p = 0.5 + 0.5 * Math.sin((now / M.pulse) * TAU);
@@ -273,6 +273,12 @@ export function createRenderer(canvas) {
       ctx.fillStyle = THEME.ink;
       ctx.fillRect(cx - 4 * k, cy - 4.5 * k, 2.8 * k, 9 * k);
       ctx.fillRect(cx + 1.2 * k, cy - 4.5 * k, 2.8 * k, 9 * k);
+    } else if (mark.kind === 'frozen') {
+      ctx.strokeStyle = THEME.ink; ctx.lineWidth = 1.8 * k; ctx.lineCap = 'round'; // ❄: three crossing strokes
+      ctx.beginPath();
+      for (let i = 0; i < 3; i++) { const a = (i * Math.PI) / 3 + Math.PI / 2; ctx.moveTo(cx - 5 * k * Math.cos(a), cy - 5 * k * Math.sin(a)); ctx.lineTo(cx + 5 * k * Math.cos(a), cy + 5 * k * Math.sin(a)); }
+      ctx.stroke();
+      ctx.lineCap = 'butt';
     } else if (mark.good) {
       drawGoodIcon(ctx, mark.good, cx, cy - (mark.kind === 'outputFull' ? 1.5 * k : 0), 14 * k);
       if (mark.kind === 'depleted') {

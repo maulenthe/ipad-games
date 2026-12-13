@@ -19,6 +19,12 @@ import { netGaps, gapAlert, gapText } from '../src/netgap.js';
 import { migrate } from '../src/sim/migrate.js';
 import { SAVE_VERSION } from '../src/sim/state.js';
 import { playBot, masterTier } from './helpers.js';
+import { frozenFor, pumpInTime } from '../src/sim/coldoil.js';
+import { stepProduction } from '../src/sim/logistics.js';
+import { statusMark } from '../src/marks.js';
+import { toolNote } from '../src/infomodel.js';
+import { broodAct } from '../src/sim/breach.js';
+import { summarize } from '../src/sim/stats.js';
 import { PASSIVE_P, ICE_P, BRIDGE_P, CORNER_P, SINGLE_P, FIRE_E, fireAt } from './bots-polar.js';
 
 const ID = 'polarnacht';
@@ -208,12 +214,19 @@ test('Probe „Feuer am Osttor“: one flamer at the east gate catches the W25 b
   assert.ok(c.learn.some((l) => l.id === 'brood' && l.icon === 'flamer'), 'the card names the second way');
   const base = { mapId: ID, rules: 'campaign', spend: true, tierCap: 2 };
   const idle = BRIDGE_P.filter((o) => o[1] !== 'masterwork');
-  const fire = playBot(idle, { ...base, each: fireAt(21, FIRE_E) });
+  const fire = playBot(idle, { ...base, each: fireAt(22, FIRE_E) }); // Stufe 2: the last build phase in time (after W22)
   const flamer = fire.buildings.find((b) => b.type === 'flamer');
   assert.equal(fire.phase, 'won', `no tier 3, fire from W21: W${fire.wave}`);
   assert.ok(fire.lives >= 5, `${fire.lives} ♥`);
   assert.ok(flamer?.dealt > 1000, `the flamer works (${Math.round(flamer?.dealt ?? 0)} damage)`);
   assert.equal(fire.stats.history.at(-1).brood ?? null, null, 'no brood got through in W25');
+  assert.ok(fire.stats.broodBurn?.n >= 8 && flamer.broodBurn === fire.stats.broodBurn.n, `the fire caught the brood (${JSON.stringify(fire.stats.broodBurn)})`);
+  assert.deepEqual(summarize(fire).broodBurn, fire.stats.broodBurn, 'the end window names it first');
+  // Stufe 2 (QA 13.12., „keine Wahl, ein billiger Notknopf“): the oil is frozen – built one phase later, the pump is still
+  // frozen in W25 and the finale falls like without fire. The fire answer needs a plan, tier 3 stays the late answer.
+  const late = playBot(idle, { ...base, each: fireAt(23, FIRE_E) });
+  assert.equal(late.phase, 'lost', `fire after W23: ${late.phase} ${late.lives} ♥`);
+  assert.equal(late.buildings.find((b) => b.type === 'pump')?.status, 'frozen');
   // Gegenprobe: a crossbow on the same spot (no oil chain) catches only part of the brood – the fire is not decoration
   const bow = playBot(idle, { ...base, each: fireAt(21, [['depot', 24, 15], ['crossbow', 25, 15]]) });
   assert.ok(fire.lives - bow.lives >= 4, `crossbow at the gate: ${bow.phase} ${bow.lives} ♥, brood ${JSON.stringify(bow.stats.history.at(-1).brood)}`);
@@ -222,7 +235,47 @@ test('Probe „Feuer am Osttor“: one flamer at the east gate catches the W25 b
   // the hard line needs no fire (Meisterstufe test: 9 ♥) – and loses nothing with it
   const hard = playBot(BRIDGE_P, { ...base, each: fireAt(21, FIRE_E, masterTier(0)) });
   assert.equal(hard.phase, 'won');
-  t.diagnostic(`Feuer am Osttor: ohne Stufe 3 ${fire.lives} ♥ (${Math.round(fire.gold)} Gold übrig) · Armbrust statt Feuer ${bow.lives} ♥ · breit ${wide.lives} ♥ · hart ${hard.lives} ♥`);
+  t.diagnostic(`Feuer am Osttor: ohne Stufe 3 ${fire.lives} ♥ (${Math.round(fire.gold)} Gold übrig, ${fire.stats.broodBurn?.n} Brut verbrannt) · zu spät ${late.phase} · Armbrust statt Feuer ${bow.lives} ♥ · breit ${wide.lives} ♥ · hart ${hard.lives} ♥`);
+});
+
+test('Feuer am Osttor, Stufe 2: the oil is frozen – a pump runs after 2 whole waves, the panel, the tool and the advice say so', () => {
+  assert.equal(CONFIG.maps[ID].coldOil, 2);
+  const s = camp();
+  s.wave = 20; s.phase = 'build';
+  build(s, 'depot', 23, 17); // at the Vorposten
+  build(s, 'depot', 24, 15);
+  const pump = build(s, 'pump', 24, 13);
+  assert.equal(pump.thawAt, 22, 'built after W20: frozen in W21 and W22');
+  assert.equal(frozenFor(s, pump), 2);
+  stepProduction(s, 1);
+  assert.equal(pump.status, 'frozen');
+  assert.equal(pump.made.oil ?? 0, 0);
+  assert.equal(statusMark(pump).kind, 'frozen');
+  s.wave = 22; s.phase = 'wave'; // W22 runs: one whole wave still to go
+  assert.equal(frozenFor(s, pump), 1);
+  s.phase = 'build'; // W22 is over
+  assert.equal(frozenFor(s, pump), 0);
+  for (let i = 0; i < 8; i++) stepProduction(s, 1);
+  assert.ok(pump.made.oil > 0, 'the thawed pump runs');
+  assert.ok(pumpInTime({ ...s, wave: 22, phase: 'build' }, 25) && !pumpInTime({ ...s, wave: 23, phase: 'build' }, 25));
+  // mid-wave the running wave does not count
+  s.wave = 23; s.phase = 'wave';
+  assert.equal(build(s, 'pump', 25, 14).thawAt, 24);
+  // other maps: no frozen oil
+  const k = createState(1, 'kohlental', 'normal', 'campaign');
+  k.gold = 9999;
+  const [col, row] = CONFIG.maps.kohlental.resources.oil?.[0] ?? [];
+  if (col != null) { k.tech.chainC = true; const r = applyAction(k, { type: 'build', building: 'pump', col, row }); if (r.ok) assert.equal(buildingAt(k, col, row).thawAt, undefined); }
+  assert.match(toolNote(ID, 'pump'), /gefroren.*2 Wellen/);
+  assert.equal(toolNote('kohlental', 'pump'), '');
+  assert.ok(EN.text['Das Öl ist gefroren: Die Pumpe läuft erst {n} Wellen nach dem Bau.'] && EN.text['Gefroren · läuft nach Welle {n}'] && EN.text['🔥 {n} Brut verbrannt']);
+  // the advice: without a running pump it names the lead time, with one the plain second way
+  const b = { boss: 'colossus', brood: 'swarm', n: 12, hard: ['Großkaliber'], fire: true };
+  assert.match(broodAct({ ...b, cold: 2 }), /taut erst 2 Wellen/);
+  assert.match(broodAct({ ...b, cold: 0 }), /Oder ein Flammenwerfer/);
+  const card = CONFIG.maps[ID].campaign.learn.find((l) => l.id === 'brood');
+  assert.match(card.text, /gefroren/);
+  assert.match(card.tip, /bis Welle 22/);
 });
 
 test('loading a v46 Polarnacht match starts it again at the new fjord; other maps keep their match', () => {

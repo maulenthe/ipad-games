@@ -69,7 +69,7 @@ import { placementPreview, confirmPlace, buildTap, coversBuildable } from './pla
 import { feedCause } from './feedcause.js';
 import { radioHole } from './sim/jammer.js';
 import { depotSuggestions, suggestionText, supplyStep, stepTarget, depotSpotFor, breachStep, breachFire, breachGold, breachSlow, stageGain, freshSpots, spotsLabel } from './netplan.js';
-import { createInfoModel, fmtNum, goodName, acidVulnNote } from './infomodel.js';
+import { createInfoModel, fmtNum, goodName, toolNote } from './infomodel.js';
 import { createForecastRun } from './forecastrun.js';
 import { netGaps, gapFor, gapAlert, gapCostsStar } from './netgap.js';
 import { createCamView } from './camview.js';
@@ -1419,7 +1419,7 @@ function updateUI() {
   watch.watchShift();
   if (challengeToast) { ui.showToast(challengeToast, 3200, true, true); challengeToast = null; } // U6: after the action's own reply
   tellNews(state, { toast: ui.showToast, modalOpen: ui.isModalOpen, openThaw }); // matchnews.js: one toast per event
-  ui.setTool(tool, state.gold, unlockedSet(), availableCache, tool ? toolBalance(tool) : null, limitsView(), pricesOf(state), tool === 'acidSprayer' ? acidVulnNote(state.mapId) : '');
+  ui.setTool(tool, state.gold, unlockedSet(), availableCache, tool ? toolBalance(tool) : null, limitsView(), pricesOf(state), toolNote(state.mapId, tool));
   ui.setChainPlan(chainPlanView());
   ui.setInfo(info.infoModel());
   revealSelection();

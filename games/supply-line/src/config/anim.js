@@ -91,6 +91,8 @@ export const ANIM = {
   hitFlash: 0.08,
   hitFlashBoss: 0.12, // ART T: a Durchschlag on a boss flashes a little longer
   deathTime: 0.3,
+  // Probe „Feuer am Osttor“: „🔥 N Brut verbrannt“ over the flamer stands `ttl` s after its last burnt swarm, fades the last `fade` s.
+  broodBurn: { ttl: 3, fade: 0.4 },
   carrierTail: 0.35, // tiles
   carrierToken: 0.44, // tiles – diameter of the carrier token with the goods icon
   // Art 2026-12-02: carrier tokens closer than `tokenMerge` × token size draw as one token with a count –

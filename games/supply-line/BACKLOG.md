@@ -9,11 +9,10 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
-> **v0.325.0 – Säure zersetzt ausgerollt** (Spaß-Tor „bleibt“, CEO 13.12., 14:50): `acidVuln` auch auf Hafenfestung (beide Karten mit Kette E), Lernkarte DE/EN, Tests `acid-vuln`, `acid-harbour`, `acid-etch`. `lateHp` bleibt 1,3: Bei 1,4–1,6 entscheidet die Regel die Säure-Linie (1,6: mit 15 ♥, ohne 4 ♥), aber ein Labor kostet den Hauptbot das Finale (`research-switch.test.js` 8–14 ♥) – die Karte hat keine Reserve. Messung: `ACID_H` ohne Vorschau 13 → 15 ♥, sonst alles gleich. Damit 2 Proben offen (Finale, Feuer) – ein Probe-Platz frei.
-> **Stand v0.323.0 (SL-Lead, 13.12.):** **Probe „Feuer am Osttor“ (Polarnacht)** gebaut: Kette C von Anfang an, Ölfeld am Osttor (24–25, 13–14), Karte „Feuer fängt die Brut“ nach W19, Prognose-Rat nennt den Flammenwerfer. Messung (`polarnacht.test.js`, `bots-polar.js` `fireAt`/`FIRE_E`): ohne Stufe 3 L25 → 7 ♥, Armbrust statt Feuer 1 ♥, breit 7 ♥, hart 9 ♥. Bild: `tests/shot-brood-fire.mjs`. **Bei Ja:** Kette C auf weitere Boss-Karten von Kapitel III prüfen (Nordlager, Gletscher); offen: ohne Stufe 3 bleiben 876 Gold liegen. **Bei Nein:** `startTech` und Ölfeld zurück, `broodAct` behält `fire` (nur wo Kette C offen ist). Brand-Regeln auf Vorposten gemessen, nicht gebaut (siehe Ideen). `main.js` 1869/1870 – vor dem nächsten Bau dort `updateUI` (Phasenwechsel-Block) auslagern.
-> **v0.324.0 – ART AA (Netz bei Tag):** Pfad, Damm mit Kupfer, Schotterbett mit Messing auf `day`/`mountainDay`/`coastDay` (`THEME.biomes.<b>.way`, `wayview.js` `dayWay`), Kiepen-Kontur, Lücke bei gekappt. Winter bleibt W2 (Art prüft). ART Y fertig (14 von 15 Karten bei Tag, v0.318–v0.321). Bild: `tests/shot-day.mjs kohl de 5 kohlental`.
-> **Wartet aufs Spaß-Tor 13.12.:** Ausblick aufs Finale (Nordlager, 17:45), Feuer am Osttor (Polarnacht, v0.323.0). Säure zersetzt: bleibt → v0.325.0. Wintertag: Ja (CEO 13.12.) → ART Y.
-> **Bei Ja:** Finale → `CONFIG.finale.maps` + Salzküste, Ausgeschöpft (Balance 13.12., Bot-Test in `finale.test.js`); Frostsee erst, wenn der Plan neue Türme nennt; Rechenzeit iPad prüfen.
+> **v0.326.0 – Feuer am Osttor, Stufe 2** (QA-Spaß 13.12., 6/10 „billiger Notknopf“, „der Moment fehlt“): Öl in der Polarnacht gefroren (`coldOil: 2`, `sim/coldoil.js`, `b.thawAt` optional, keine Migration): Pumpe läuft 2 ganze Wellen nach dem Bau. Feuer nach W22 7 ♥, nach W23 L25. Zähler „🔥 N Brut verbrannt“ über dem Flammenwerfer (`stats.broodBurn`, Fx `broodBurn`), Endfenster-Zeile oben. Bild: `tests/shot-brood-fire.mjs <png> frozen`.
+> **Probe „Feuer am Osttor“ (v0.323.0):** Kette C von Anfang an, Ölfeld (24–25, 13–14), Karte nach W19. **Bei Ja:** Kette C (mit gefrorenem Öl) auf Nordlager/Gletscher prüfen; offen: ohne Stufe 3 bleiben 876 Gold liegen. **Bei Nein:** `startTech`, Ölfeld und `coldOil` zurück, `broodAct` behält `fire`.
+> **Wartet aufs Spaß-Tor:** Ausblick aufs Finale (Nordlager), Feuer am Osttor (Polarnacht, jetzt Stufe 2). Säure zersetzt: bleibt → v0.325.0.
+> **Bei Ja Finale:** `CONFIG.finale.maps` + Salzküste, Ausgeschöpft (Balance 13.12., Bot-Test in `finale.test.js`); Frostsee erst, wenn der Plan neue Türme nennt.
 > **Sonst:** Atlas-Scheibe 34 fertig (v0.325.1: `draw()` 123 → 14 Zeilen in 6 Schicht-Gruppen, `frontmarks.js`, `render.js` 1.375 → 1.353; Test `code-size.test.js`). Nächste Scheibe: `drawBuildings` (72) oder `drawBreach` (50), oder Ideen „Armbrust: Kadenz mit eigenem Moment“ / „Brand-Regel“ als Probe, sobald ein Platz frei ist.
 > **Gemessen, nicht gebaut:** Gletscher – Meisterstufe ist dort keine Wahl: Der Bot gibt bis W22 alles aus (100–200 Gold je Welle), das Gold von 1.200 kommt erst in W23–W25; ohne Stufe 3 gleich viel ♥ wie mit (`tests/glacier-master-try.mjs`). Vorposten – Spätwellen-HP ist kein Hebel (`tests/vor-master-try.mjs`); Nordlager-Finale bricht am Holz (Idee „letzter Wald als Wahl“).
 > Ältere Stand-Notizen: Git-Historie von `BACKLOG.md` und `BACKLOG_ARCHIV.md`.
@@ -71,6 +70,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- Probe „Feuer am Osttor“ Stufe 2: gefrorenes Öl (Pumpe läuft 2 Wellen nach dem Bau), Zähler „🔥 N Brut verbrannt“, Endfenster-Zeile – v0.326.0
 - Code-Atlas Scheibe 33: `updateUI` und `drawBuildings` geteilt, Meilenstein-Zeile in `milestoneline.js` – v0.323.2
 - Review von außen D6: Rostfluss-Botvergleich (4 Baupläne × 3 Schwierigkeiten), Salzküste-Weiche (Codex, #112) – v0.323.1
 - Probe „Feuer am Osttor“ (Polarnacht): Kette C offen, Ölfeld am Osttor, Karte „Feuer fängt die Brut“, Prognose-Rat mit Flammenwerfer – v0.323.0
