@@ -6,6 +6,7 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (Art, 2026-12-13) Vorposten W20 nach dem Laden (v0.315.0, 1180 × 820): Die linken 25 % der Ansicht zeigen nur den Tisch, das Netz sitzt klein links unten neben der Vorschau – Vorschlag: Kamera nach dem Laden auf das HQ-Netz mitten in die freie Fläche (wie Nordlager-Zeile unten), Tischrand höchstens 0,5 Felder im Bild.
 - [ ] (QA, 2026-12-13) Englisch, Endfenster Niederlage (Vorposten W18, v0.314.3): „20 upgrades on 15 towers (1,120 Gold) · then no loss – you had 1,381 gold left“ – „Gold“ und „gold“ im selben Satz. – Vorschlag: „1,120 gold“.
 - [ ] (QA, 2026-12-13) Wellen-Knopf vor Salzküste W14 (v0.314.3, `ACID_S`): „jetzt ✗ Niederlage“, Ergebnis −15 ♥ und 1 ♥ bleibt. Vor Vorposten W14 sagte derselbe Stand je nach Zeitpunkt „−13 ♥“ oder „−19 ♥“, Ergebnis −15 ♥. – Vorschlag: bei 0–2 ♥ Rest „knapp, Niederlage möglich“ statt „Niederlage“.
 - [ ] (QA, 2026-12-13) Brand-Schild (Vorposten W18, v0.311.0, 1180 × 820): „🔥 9 Gegner zugleich · 2.375 Schaden“ liegt etwa 9 s quer über dem HQ-Zeichen und zwei Türmen. – Vorschlag: Schild über den obersten Gebäuden der Gruppe oder neben dem HQ setzen.
