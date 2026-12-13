@@ -4,6 +4,7 @@ import { addWaiting, capacity } from '../src/sim/demand.js';
 import { fleetForecast, priceForecast, routeForecast } from '../src/sim/route-forecast.js';
 import { routeProfit } from '../src/sim/finance.js';
 import { pricePanel } from '../src/price-panel.js';
+import { queueHint } from '../src/sim/price-advice.js';
 import { routePanel } from '../src/panels.js';
 import { createNewGame } from './funded.js';
 import { act, runDays } from './helpers.js';
@@ -16,6 +17,30 @@ function setup() {
   state.airports.PAR.waiting = [];
   return { state, route: state.routes.find(item => item.id === routeId) };
 }
+
+test('price advice names the seats actually free for a queue, including the people still waiting', () => {
+  const { state, route } = setup();
+  addWaiting(state.airports.BER, 'PAR', 'PAR', 220, state.day);
+  const rows = priceForecast(state, route);
+  const current = rows.find(row => row.price === route.price);
+  const today = rows.reduce((top, row) => row.todayProfit > top.todayProfit ? row : top);
+  const normal = rows.reduce((top, row) => row.profit > top.profit ? row : top);
+  assert.ok(today.price > current.price && today.unseated > 0, 'the best price still leaves some passengers behind');
+  const hint = queueHint(current, today, normal);
+  assert.match(hint, new RegExp(`bis zu ${today.queued} von 220 Wartenden Platz`));
+  assert.match(hint, new RegExp(`${today.unseated} warten weiter`));
+  assert.doesNotMatch(hint, /lässt ihnen Platz|nimmt sie mit/);
+  if (today !== normal) assert.match(hint, /Ab morgen zeigt der Plan bei .* den höchsten Gewinn/);
+});
+
+test('price advice never promises a larger aircraft carries every waiting passenger', () => {
+  const current = { price: 100, ticket: 180, waiting: 220, queued: 0, unseated: 220, todayProfit: 1000 };
+  const best = { price: 150, ticket: 270, waiting: 220, queued: 220, unseated: 0, todayProfit: 2000 };
+  const allFit = queueHint(current, best, best);
+  assert.match(allFit, /bis zu 220 von 220 Wartenden Platz/);
+  assert.doesNotMatch(allFit, /warten weiter|Ab morgen zeigt/);
+  assert.match(queueHint(best, best, best), /Laut Plan finden heute alle 220 Wartenden einen Sitz/);
+});
 
 test('full terminals are marked in route, price and fleet plans without inventing lost revenue', () => {
   const { state, route } = setup();
@@ -46,13 +71,13 @@ test('the price panel turns the queue into a choice: seats for those without one
     const collect = nodes => nodes.flatMap(node => typeof node === 'string' ? [node] : node?.children ? collect(node.children) : []).join(' ');
     const text = collect(pricePanel(state, route, { apply() {}, close() {} }));
     assert.match(text, /Terminal Berlin voll: Neue Reisende gehen verloren/);
-    assert.match(text, /\d+ Wartende finden heute keinen Sitz\. Ein Flugzeug mehr nimmt sie mit/);
+    assert.match(text, /\d+ Wartende finden heute laut Plan keinen Sitz\. Ein weiteres Flugzeug kann helfen/);
     assert.match(text, /Gestrichelt: heute mit den \d+ Wartenden/);
     act(state, { type: 'addPlane', routeId: route.id, planeType: 'turboprop' });
     state.airports.BER.waiting = [];
     addWaiting(state.airports.BER, 'PAR', 'PAR', Math.floor(capacity('BER', state) / 2), state.day);
     const halfText = collect(pricePanel(state, route, { apply() {}, close() {} }));
-    assert.match(halfText, /Alle \d+ Wartenden fliegen heute mit/);
+    assert.match(halfText, /Laut Plan finden heute alle \d+ Wartenden einen Sitz/);
     assert.match(halfText, /Heute mit Wartenden/);
     assert.doesNotMatch(halfText, /Terminal Berlin voll/);
     state.airports.BER.waiting = [];

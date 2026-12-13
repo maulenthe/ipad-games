@@ -5,6 +5,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Ri
 
 ## Übergabenotiz (2026-12-13, HT-Reserve)
 
+- **v0.61.2 Preis und Wartende:** `sim/price-advice.js` formuliert die bestehende Prognose mit Zahl der bedienten und verbleibenden Wartenden; sie ist eine Obergrenze. Keine neue Spielstands- oder Wirtschaftsregel. Repro `node games/hub-tycoon/tests/price-queue-measure.mjs`.
 - **v0.61.1 Ticketpreis:** Die Knopfzeile bleibt beim Rollen am unteren Rand des Preisfensters; die Preisrechnung selbst ist unverändert.
 - **v0.61.0 Wartende in der Rechnung:** `routeWeek` (`sim/route-forecast.js`) liefert `waiting`, `queued` (Wartende in freien Plan-Sitzen, je Richtung), `unseated` und `todayProfit = profit + queued × ticket`. Wartende zahlen einmal; `profit` bleibt der normale Tag. `waitingFor` steht jetzt einmal in `sim/state.js` (vorher doppelt in `panels.js` und `fleet.js`).
 - **Preisfenster:** gestrichelte Linie = heute mit Wartenden; `queueHint` nennt die Wahl (Flugzeug mehr oder höherer Preis, der ihnen Platz lässt, plus „Danach bringt X mehr“). Routen-Urteil: `unseated` vor „Terminal voll“.

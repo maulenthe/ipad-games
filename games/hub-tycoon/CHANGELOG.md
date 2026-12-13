@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.61.2 · 2026-12-13 · Wartende richtig einschätzen
+
+- Beim Ticketpreis siehst du, wie viele Wartende laut Plan beim vorgeschlagenen Preis höchstens einen Sitz finden und wie viele bleiben. Für den folgenden Tag nennt das Fenster den besten Preis im Plan.
+- Ein weiteres Flugzeug wird als mögliche Hilfe beschrieben, ohne zu versprechen, dass es alle Wartenden mitnimmt.
+
 ## v0.61.1 · 2026-12-13 · Ticketpreis bestätigen
 
 - Beim Vergleichen der Ticketpreise bleiben „Abbrechen“ und „Preis übernehmen“ unten im Fenster sichtbar, auch wenn die Rechnung länger ist.

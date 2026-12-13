@@ -9,7 +9,6 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [SOFORT] (QA, 2026-12-13) **Ticketpreis verspricht Platz für alle Wartenden, der Preis hält es nicht (v0.61.1).** Berlin – Paris, Tag 12, 220 Wartende, 1180 × 820: Bei 180 € sagt das Fenster „ein Ticket für 270 € lässt ihnen Platz“. Bei 270 € sagt dasselbe Fenster „119 Wartende finden heute keinen Sitz“ (248 wollen fliegen, 349 Sitze: nur 101 Plätze frei). Dazu ist „Danach bringt 235 € mehr.“ unklar (was bringt mehr?). **Erwartung:** Der genannte Preis tut, was der Satz sagt. **Vorschlag:** „Ein Ticket für 270 € macht 101 Sitze für sie frei“ oder den Preis nennen, bei dem wirklich alle sitzen; den letzten Satz als „Ab morgen ist 235 € der beste Preis.“
 
 
 
@@ -78,6 +77,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 
 ## Übernommen
+
+- [x] [SOFORT] (QA, 2026-12-13) Ticketpreis versprach Platz für alle Wartenden → v0.61.2 nennt die Plätze für Wartende und die Zahl, die laut Prognose weiter wartet. Der Preis für den höchsten geplanten Gewinn ab morgen wird ausdrücklich benannt.
 
 - [x] [SOFORT] (QA, 2026-12-13) Ticketpreis-Knöpfe bei langem Fenster abgeschnitten → v0.61.1: Beide Knöpfe bleiben am unteren Fensterrand sichtbar (1180 × 820: je 48 statt 5,5 px sichtbar).
 

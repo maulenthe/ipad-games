@@ -6,6 +6,7 @@ import { rivalPlaneSpriteName } from './sprites.js';
 import { CITY, distanceKm } from './sim/geo.js';
 import { money, int, days, span } from './sim/format.js';
 import { priceForecast, rivalChoice } from './sim/route-forecast.js';
+import { queueHint } from './sim/price-advice.js';
 import { dearerPercent, rivalDaysLeft, rivalOnRoute, rivalPrice } from './sim/competition.js';
 import { fare } from './sim/flights.js';
 import { row, exactPrice, routeName, planePreview, signed } from './panel-kit.js';
@@ -99,18 +100,6 @@ function rivalChoiceCard(state, route) {
   return el('div', { class: 'rival-choice', role: 'group', 'aria-label': 'Gewinn pro Tag: mitgehen oder bleiben' },
     option('Mitgehen', match, `Nach ${days(C.beatDays, true)} gibt ${C.name} auf.`),
     option('Bleiben', stay, `${C.name} bleibt.`));
-}
-
-/** The choice the queue opens today: more seats for those without one, or a price that the waiting still fill. */
-function queueHint(estimate, bestToday, best) {
-  const dearer = bestToday.price > estimate.price;
-  const later = bestToday === best ? '' : ` Danach bringt ${exactPrice(best.ticket)} mehr.`;
-  if (estimate.unseated) return `${int(estimate.unseated)} Wartende finden heute keinen Sitz. Ein Flugzeug mehr nimmt sie mit`
-    + (dearer ? `, oder ein Ticket für ${exactPrice(bestToday.ticket)} lässt ihnen Platz: heute bis ${money(bestToday.todayProfit)}.${later}` : '.');
-  const all = `Alle ${int(estimate.waiting)} Wartenden fliegen heute mit.`;
-  return dearer && !bestToday.unseated
-    ? `${all} Bei ${exactPrice(bestToday.ticket)} füllen sie die Sitze auch: heute bis ${money(bestToday.todayProfit)}.${later}`
-    : `${all} Ab morgen gilt der normale Tag.`;
 }
 
 export function pricePanel(state, route, { apply, close }) {
