@@ -475,6 +475,15 @@ export function createUI(root, handlers) {
   const toolInfo = el('div', { class: 'tool-info hidden' }, toolName, toolBal, toolPlan, toolHow);
   root.append(toolInfo);
   let lastPlanKey = '';
+  let planRest = null; // „Danach … Gold“ under the Kettenplan row
+  function patchPlanRest(v) {
+    if (!v || !planRest) return;
+    const rest = v.gold - v.cost;
+    const tower = low(CONFIG.buildings[v.tower]?.name ?? '');
+    const text = rest >= v.towerCost ? t('Danach {rest} Gold · genug für {tower} ({n} Gold)', { rest, tower, n: v.towerCost })
+      : t('Danach {rest} Gold · für {tower} fehlen {n} Gold', { rest, tower, n: v.towerCost - rest });
+    if (planRest.textContent !== text) { planRest.textContent = text; planRest.classList.toggle('warn', rest < v.towerCost); }
+  }
   let fitTool = null; // QA 2026-12-02: tool of the last fit check, and the rect of its whole hint (setToolFit)
   let fitRect = null;
   // QA 2026-12-01: the wave preview starts right of the build tabs, the build hint stays inside their span.
@@ -1379,13 +1388,15 @@ export function createUI(root, handlers) {
       } else toolInfo.classList.add('hidden');
     },
     /**
-     * Kettenplan (main.js chainPlanView): { types, count, steps, cost, gold, reason, good } or null. One row: the
-     * missing buildings as icons, the price and „Kette bauen“; or the reason the chain cannot be planned.
+     * Kettenplan (main.js chainPlanView): { types, count, steps, cost, gold, reason, good, tower, towerCost } or null. One row:
+     * the missing buildings as icons, the price and „Kette bauen“; or the reason the chain cannot be planned. QA-Spaß 08.12.
+     * (Rostfluss): under the row the gold left after the chain and whether the tower still fits (patched in place).
      */
     setChainPlan(v) {
-      const key = v ? JSON.stringify([v.types, v.count, v.cost, v.reason, v.gold >= v.cost]) : '';
-      if (key === lastPlanKey) return;
+      const key = v ? JSON.stringify([v.types, v.count, v.cost, v.reason, v.gold >= v.cost, v.tower]) : '';
+      if (key === lastPlanKey) { patchPlanRest(v); return; }
       lastPlanKey = key;
+      planRest = null;
       if (!v) { toolPlan.classList.add('hidden'); toolPlan.replaceChildren(); return; }
       const good = CONFIG.goods[v.good]?.name ?? '';
       const head = el('span', { class: 'plan-head' }, goodIcon(v.good, 16), t('Kettenplan für {good}', { good }));
@@ -1396,9 +1407,11 @@ export function createUI(root, handlers) {
         const can = !v.reason && v.gold >= v.cost;
         const btn = el('button', { class: `btn plan-go${can ? '' : ' off'}`, onclick: () => handlers.onChainPlan?.() },
           v.reason ? t('Geht noch nicht') : can ? t('Kette bauen ✓') : t('Noch {n} Gold', { n: v.cost - v.gold }));
+        planRest = can ? el('small', { class: 'plan-rest' }) : null;
         toolPlan.replaceChildren(head, el('span', { class: 'plan-row' }, icons,
           el('b', {}, t('{n} Bauten · {cost} Gold', { n: v.steps, cost: v.cost })), btn),
-        v.reason ? el('small', { class: 'plan-why' }, v.reason) : '');
+        v.reason ? el('small', { class: 'plan-why' }, v.reason) : planRest ?? '');
+        patchPlanRest(v);
       }
       toolPlan.classList.remove('hidden');
       layoutBottom();

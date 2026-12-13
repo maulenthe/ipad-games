@@ -2,6 +2,22 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-13 – v0.312.0, Depot-Lager an: halten die Lektionen? (SL-Lead, Normal, Seed 1, `tests/store-margins.mjs`)
+Alle Zeilen aus `lesson-margins.mjs`, Depot-Lager aus (wie die Bot-Tests) und an (wie beim Spieler: ein gebautes Depot startet mit Lager an). ♥ am Ende, L = verloren in Welle.
+
+| Karte | Zeile | aus | an | | Karte | Zeile | aus | an |
+|---|---|---|---|---|---|---|---|---|
+| Kohlental | lab / solid | 20 / 8 | 20 / 5 | | Hafenfestung | all / middle | 15 / L3 | 15 / L3 |
+| Messingküste | B / bows | 20 / L14 | 20 / L14 | | Frostsee (ohne grow) | flak / bows | L24 / L23 | L24 / L23 |
+| Kupferschlucht | tesla / bows | 18 / L14 | 19 / L14 | | Eisgang | bridge / noflak / ice / corner | 13 / L16 / L13 / L12 | 11 / L16 / L13 / L12 |
+| Rostfluss | bridge / west | 17 / L14 | 19 / L14 | | Gletscher | ice / valley | 12 / 9 | 12 / 9 |
+| Eisenkessel | both / north / lean | 16 / L15 / 18 | 16 / L15 / 18 | | Ausgeschöpft | main / noway | 17 / 3 | 16 / L22 |
+| Bergpass | fuß / hang | 18 / L12 | 19 / L12 | | Nordlager | east / link / noflak / corner | 14 / L12 / L20 / L25 | 14 / L14 / L20 / 3 |
+| Salzküste | acid / bows | 20 / L23 | 20 / **1** | | Polarnacht | bridge / single / lanes | 7 / L18 / L14 | **12** / **1** / L14 |
+| Vorposten | link / split | 16 / 14 | 17 / 14 | | | | | |
+
+**Ergebnis:** Kein Hauptbot verliert mit Lager, die Abstände bleiben groß. Drei schwache Zeilen kippen von „verliert“ auf „knapp gewonnen“: Salzküste nur Armbrust (1 ♥ gegen 20 ♥ mit Säure), Polarnacht nur ein Weg ans Ufer (1 ♥ gegen 12 ♥), Nordlager Ecke (3 ♥ gegen 14 ♥). Das Lager glättet Lücken in der Kette, es ersetzt keine Kette. Ausgeschöpft ohne Weiche verliert mit Lager (das Lager bindet Bolzen, der Wald versiegt). **Keine Änderung**: Die Lektion bleibt sichtbar (1–3 ♥ gegen 12–20 ♥), der dritte Stern fällt auf diesen Wegen.
+
 ## 2026-12-12 – v0.309.0, Flammenwerfer: Brand 8 → 12 (SL-Lead)
 Mauritz 07.12.: „nie Flammenwerfer, Brandöl nie gebaut“. Messung `tests/flamer-try.mjs [key=value]`, Vorposten `SPLIT_F` (getrennt, Flammenwerfer am HQ), Kampagne Normal, `spend: 'mixed'`.
 

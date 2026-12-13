@@ -1442,6 +1442,8 @@ export const EN = {
     'Kette bauen ✓': 'Build chain ✓',
     'Noch {n} Gold': '{n} gold short',
     '{n} Bauten · {cost} Gold': '{n} buildings · {cost} gold',
+    'Danach {rest} Gold · genug für {tower} ({n} Gold)': 'Then {rest} gold · enough for the {tower} ({n} gold)',
+    'Danach {rest} Gold · für {tower} fehlen {n} Gold': 'Then {rest} gold · {n} gold short for the {tower}',
     'Kette gebaut: Jetzt den Turm setzen.': 'Chain built: now place the tower.',
     // QA 08.12. (Hafenfestung W18): the storm as cause in preview and defeat
     'Sturm {gate}': 'Storm: {gate}',

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.313.0 – 2026-12-13 · Der Kettenplan sagt, ob der Turm danach noch drin ist
+- **Kettenplan:** Wählst du einen Turm ohne fertige Kette, steht unter „Kette bauen ✓“ jetzt eine Zeile mit dem Gold danach: „Danach 290 Gold · genug für Dampfmörser (90 Gold)“. Reicht es nicht mehr für den Turm, ist die Zeile gelb: „Danach 40 Gold · für Dampfmörser fehlen 50 Gold“. So weißt du vor dem Tipp, ob du die Kette und den Turm in derselben Bauphase schaffst.
+- **Balance geprüft:** Alle Karten mit Depot-Lager nachgemessen (so, wie du spielst). Kein Weg, der verlieren soll, wird mit dem Lager stark: Die schwachen Wege gewinnen höchstens knapp (1–3 ♥ gegen 12–20 ♥). Es ändert sich nichts an den Karten.
+
 ## v0.312.0 – 2026-12-13 · Das HQ zeigt sein Lager wie ein Depot
 - **HQ-Fenster:** Das Lager des HQ sieht jetzt aus wie das Lager eines Depots. Ein Balken zeigt, wie voll die Munition ist, darunter steht je Munition ihr Bild und „19 / 200“. Darunter folgen die Rohstoffe (Holz, Erz, Kohle …) als kleine Zahlen. Ein Satz sagt, was das Lager tut: „Überschuss aller Werke. Depots und Türme holen hier nach.“
 - Das Fenster zeigt nur die Güter der Ketten, die du hast. Leere Zeilen für fremde Ketten („Öl · Brandöl 0 · 0“) sind weg. Die Säure-Kette erscheint jetzt auch im HQ (vorher fehlte sie).

@@ -581,7 +581,8 @@ function chainPlanView() {
   if (!p) return null;
   const count = {};
   for (const st of p.steps) count[st.type] = (count[st.type] ?? 0) + 1;
-  return { types: Object.keys(count), count, steps: p.steps.length, cost: p.cost, gold: state.gold, reason: p.reason, good: p.good };
+  return { types: Object.keys(count), count, steps: p.steps.length, cost: p.cost, gold: state.gold, reason: p.reason, good: p.good,
+    tower: tool, towerCost: buildCost(state, tool) }; // QA-Spaß 08.12.: the rest after the chain – is the tower still in?
 }
 function buildChainPlan() {
   const p = shownPlan();

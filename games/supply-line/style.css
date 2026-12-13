@@ -1377,6 +1377,8 @@ textarea {
 .tool-plan .plan-go { margin-left: auto; min-height: 44px; padding: 0 var(--space-4); pointer-events: auto; white-space: nowrap; }
 .tool-plan .plan-go.off { opacity: .55; }
 .tool-plan .plan-why { display: block; font-size: var(--fs-micro); color: var(--warn); margin-top: var(--space-1); }
+.tool-plan .plan-rest { display: block; font-size: var(--fs-micro); color: var(--muted); margin-top: var(--space-1); font-variant-numeric: tabular-nums; }
+.tool-plan .plan-rest.warn { color: var(--warn); }
 /* QA 2026-12-01: grey while no tower needs this ammo; the fix line names what closes the gap. */
 .tool-bal.idle .bal-head em { color: var(--muted); font-weight: 500; }
 .tool-bal.tight .bal-head em { color: var(--warn); }
