@@ -179,6 +179,29 @@ test('a cableway built by the historical version 35 is removed when loading', ()
   assert.deepEqual(deserialize(serialize(back)), JSON.parse(serialize(back)));
 });
 
+test('endless headquarters upgrades survive historical save migrations and continued play', () => {
+  const fixtures = JSON.parse(readFileSync(new URL('./historical-saves.json', import.meta.url), 'utf8'));
+  // These are synthetic upgraded HQs in real historical saves: the generic fixtures only build level I.
+  for (const { version, later } of fixtures.filter(f => f.version >= 31)) {
+    for (const level of [4, 5]) {
+      const old = structuredClone(later);
+      old.endless = true;
+      const hq = old.buildings.find(b => b.type === 'hq');
+      hq.level = level;
+      hq.store.bolts = 37;
+      const back = deserialize(JSON.stringify(old));
+      const loaded = back.buildings.find(b => b.id === hq.id);
+      assert.equal(loaded.level, level, `v${version}: HQ level`);
+      assert.equal(loaded.store.bolts, 37, `v${version}: stored ammunition`);
+      for (let tick = 0; tick < 100; tick++) step(back, DT);
+      checkInvariants(back, `v${version}: HQ ${level}`);
+      const resumed = deserialize(serialize(back));
+      for (let tick = 0; tick < 100; tick++) { step(back, DT); step(resumed, DT); }
+      assert.deepEqual(JSON.parse(serialize(resumed)), JSON.parse(serialize(back)), `v${version}: HQ ${level} continuation`);
+    }
+  }
+});
+
 test('determinism: same seed + same actions = same final state', () => {
   const a = fuzz(42, 600);
   const b = fuzz(42, 600);

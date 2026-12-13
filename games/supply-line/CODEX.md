@@ -14,6 +14,7 @@ SLC-030 Bergpass (#94, #97, #99: Steigung, Seilbahn, Steigungsband) und SLC-031 
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
+- 13.12. · D2: Historische Stände v31–v47 mit künstlich gesetztem Endlos-HQ IV/V geprüft: Stufe und 37 Bolzen bleiben beim Laden erhalten, nach erneutem Laden laufen beide Stände 100 Ticks gleich weiter. Echte historische Ausbau-Aktionen sind damit noch nicht geprüft.
 - 10.12. · D6 vorbereitet: Rostfluss-Vergleich mit vier Baufolgen, drei Seeds und drei Schwierigkeitsgraden in `tests/d6-rostfluss.mjs`; Befunde in `CO_CEO.md`. Auf Leicht gewinnt das Westufer ohne Brücke; Lesbarkeit und Absicht menschlich prüfen.
 - 10.12. · D2: 15.000 Zufallsaktionen über 15 Karten mit Speicher-Rundlauf; historische Anfangsstände 1–47 und gebaute Netze mit laufender Welle 2–47 migrieren; nach erneutem Laden laufen sie und Zufallsstände aller 15 Karten 100 Ticks identisch weiter. Während der Zufallsläufe prüfen Speicherpunkte auch die nächste Aktion und 20 Ticks; historische Wellen behalten Gegner und laufende Lieferungen. Versionsstände 2–47 prüfen zusätzlich Welle 4 (künstlich erhöhte Leben); Version 35 baut eine kostenlose Seilbahn mit künstlich gesetztem Bausatz und lädt nach ihrer Entfernung weiter. D6-Bot-Reviews: Rostfluss Normal Westufer verliert W14, Brücke gewinnt W15; Bergpass gewinnt W21 mit Ausbau, ohne weiteren Ausbau Verlust W20 bei 733 Gold. Details in CO_CEO. Smoke mit System-Chromium grün.
 
