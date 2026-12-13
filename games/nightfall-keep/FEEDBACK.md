@@ -10,6 +10,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA-Spaß, 2026-12-14) **Rauch über den Lagern (Graupass, Tag 2, v0.111.0): Note 7/10, Verständlichkeit 8/10.** Gespielt per Playwright (1180 × 820, Touch, Deutsch), Smoke-Stand bis Morgen 2, keine Konsolenfehler. Was trägt: Der violette Rauch über dem Lager im Westen und das Schild „Vorhut · 8 Plünderer“ zeigen am Tag sofort, wo die Palisade hingehört. Was nicht trägt: In Nacht 2 gibt es nur ein Lager – „Hauptmacht“ und die Rauch-Höhe als Vergleich sehe ich erst später, hier noch keine Wahl. Idee: Die erste Nacht mit zwei Angriffen nennt im Schild den Unterschied („Hauptmacht · 3× stärker als Osten“), damit die Rauch-Höhe eine Zahl bekommt.
+
 
 
 
