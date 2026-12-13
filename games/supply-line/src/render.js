@@ -35,8 +35,7 @@ import { THEME, biomeOf } from './theme.js';
 import { t } from './i18n.js';
 import { applyCamera } from './engine/camera.js';
 import { beginStamps, stampsOn } from './stamp.js';
-import { getMap, TERRAIN, gateSpot, exitRoute } from './sim/map.js';
-import { waveStorms } from './sim/waves.js';
+import { getMap, TERRAIN } from './sim/map.js';
 import { getNetwork, def, centerOf, netRadius, linkMid } from './sim/network.js';
 import { gapText } from './netgap.js';
 import { carrierPos, depotLoadLevel, linkFlowing, depotCap } from './sim/logistics.js';
@@ -47,7 +46,7 @@ import { goodToken, drawGoodIcon } from './icons.js';
 import { statusMark, chipShown, mergeTokens, offsetLine } from './marks.js';
 import { lodOf, kickGain } from './lod.js';
 import { mapPlan, PLAN } from './mapplan.js';
-import { pierLabelX } from './gatesign.js';
+import { createFrontMarks } from './frontmarks.js';
 import { createSignLayer } from './signlayer.js';
 import { mapFields, fieldSignState, fieldSignQuiet } from './sim/fields.js';
 import { fieldsLeft } from './sim/reserves.js';
@@ -180,6 +179,7 @@ export function createRenderer(canvas) {
   const shownAim = new Map();
   // POLISH 2 / ART Z: labels and plate signs of this frame (signlayer.js)
   const { labelQ, signQ, labels, drawLabels, drawPlateSigns, tapSign, gapPill } = createSignLayer(ctx);
+  const { drawPierNames, drawStormMarks } = createFrontMarks(ctx, { zoom: () => zoomNow, gapPill });
   const kicks = new Map(); // ART B3.5 / F2: tower id -> { shots, at } (recoil, snap, jet)
   // Buildings seen last frame (demolish). Ammo gauges and warning badges: gaugeview.js.
   const gauges = createGauges(ctx);
@@ -927,6 +927,22 @@ export function createRenderer(canvas) {
 
   /** view: { valid: Uint8Array|null, showNet: bool, selectedId, ghost (placement preview|null), suggest (SL-023), supply (SL-023), wayGain (main.js wayView), time (sim), now (real seconds) } */
   function draw(state, cam, view) {
+    const f = beginFrame(state, cam, view);
+    const { T, map, time, now, dt } = f;
+    drawGround(state, cam, view, f); // layers 0–4: table, board, terrain, houses, field signs
+    drawNetLayer(state, cam, view, T, map, now); // layers 5–6: ways, links, airway, network view, storm marks
+    setBuildingLook({ snowEdge: biomeOf(map.look ?? map.biome).snowEdge ?? null, hqFlag: view.flag != null ? view : null,
+      dayRole: CONFIG.dayPlate.includes(state.mapId) ? THEME.role.day : null }); // ART X1: houses with roof and wall
+    drawBuildings(state, view, T, time, now, dt);
+    setBuildingLook({ snowEdge: null, hqFlag: null, dayRole: null });
+    setTowerKick(0);
+    drawGuides(state, cam, view, T, map, time, now); // layer 7: probe towers, gaps, plans, ghost, front
+    drawBattle(state, cam, view, T, map, time, now); // layers 8–10: carriers, fx, enemies, shells
+    drawWarnings(state, cam, view, T, map, now); // layers 11–12: night band, breach, dry marks, labels, signs
+  }
+
+  /** Frame setup: look of the map, new-state reset, zoom, cull box and terrain scale. */
+  function beginFrame(state, cam, view) {
     const T = CONFIG.world.tile;
     const map = getMap(state.mapId);
     const time = view.time ?? 0;
@@ -967,8 +983,11 @@ export function createRenderer(canvas) {
     cull.y1 = cam.y + cam.viewH / 2 / cam.zoom;
     const wantScale = terrainCache.scaleFor(want);
     const [, scale] = terrainCache.terrainAt(map, T, wantScale);
+    return { T, map, time, now, dt, scale, wantScale };
+  }
 
-    // ART B5.4: the table, then the board (edge, shadow, brackets, chapter plate), then the map on it.
+  /** ART B5.4: the table, then the board (edge, shadow, brackets, chapter plate), then the map on it. */
+  function drawGround(state, cam, view, { T, map, now, scale, wantScale }) {
     const plate = plateText(state.mapId, state.rules);
     const [boardLayer] = terrainCache.boardAt(map, state.mapId, T, wantScale);
     drawTable(ctx, cam, T, canvas.width, canvas.height, dpr, applyCamera);
@@ -992,7 +1011,10 @@ export function createRenderer(canvas) {
     if (ft) signQ.push({ text: ft.text, mark: '🔥', kind: 'tip', x: ft.x, y: ft.y, r: ft.r, alpha: ft.alpha, key: 'fire' });
     drawBiomeLive(ctx, map, T, now); // ART B2: surf, waves, lighthouse beam (coast only)
     drawWinterLive(ctx, state, map, T, now, (b) => CONFIG.buildings[b.type]?.size ?? 1); // ART B3.2: ice holes
+  }
 
+  /** Ways, links over the ice, airway, the network view and what marks a front (piers, storms). */
+  function drawNetLayer(state, cam, view, T, map, now) {
     const vr = visibleRange(cam, map, T);
     if (view.fields !== false) drawFieldSigns(state, map, T, now, view.tool);
     if (state.reserves) drawReserves(state, map, T);
@@ -1003,11 +1025,10 @@ export function createRenderer(canvas) {
     drawCover(view.cover, T);
     drawPierNames(map, view.signRoutes, T, cam);
     drawStormMarks(state, map, T, now);
-    setBuildingLook({ snowEdge: biomeOf(map.look ?? map.biome).snowEdge ?? null, hqFlag: view.flag != null ? view : null,
-      dayRole: CONFIG.dayPlate.includes(state.mapId) ? THEME.role.day : null }); // ART X1: houses with roof and wall
-    drawBuildings(state, view, T, time, now, dt);
-    setBuildingLook({ snowEdge: null, hqFlag: null, dayRole: null });
-    setTowerKick(0);
+  }
+
+  /** Probe views on the towers and everything that guides a build: gaps, gains, routes, suggestions, plan, ghost, front. */
+  function drawGuides(state, cam, view, T, map, time, now) {
     const L = view.layers; // probe views of main.js, drawn in their ART layer (camera set): towers, carts, smoke, foes, marks
     probeLayer(L?.towers); // layer 7: Verbund brackets, veteran chevrons (on the towers, under carriers and enemies)
     drawNetGaps(view.gaps, T, now, !view.tool, cam, view.labelBox, view.gapStar);
@@ -1018,6 +1039,11 @@ export function createRenderer(canvas) {
     drawPlan(state, view.plan, T, time, now);
     drawGhost(view.ghost, T, time);
     drawFront(state, view.front, T, now, map);
+  }
+
+  /** Carriers, impacts, bosses, enemies, shells and particles. */
+  function drawBattle(state, cam, view, T, map, time, now) {
+    const L = view.layers;
     if (L?.carts) probeLayer(L.carts); // layer 8: carts and trains on living ways (wayview.js) replace the plain carriers
     else drawCarriers(state, T);
     probeLayer(L?.smoke); // layer 9: factory lights and smoke
@@ -1037,6 +1063,11 @@ export function createRenderer(canvas) {
     drawFx(ctx, state, T, zoomNow, frameNo, airIds);
     drawParticles(ctx, T, now);
     drawBounceMarks(ctx, state, T, now, !!map.day); // ART T2: „prallt ab“ at the tower
+  }
+
+  /** Night vignette, breach, dry and soon marks, labels and the plate signs over everything. */
+  function drawWarnings(state, cam, view, T, map, now) {
+    const L = view.layers;
     if (!shiftNow.calm && !view.showNet) {
       // ART J1 layer 11: night vignette or dawn band in screen space, under the warnings (not in the network view).
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1051,7 +1082,6 @@ export function createRenderer(canvas) {
     drawPlateSigns(state, T, cam, now, !!view.touching);
   }
 
-  /** One probe view of main.js in its layer; save/restore keeps alpha, dash and font of the next layer clean. */
   /** ART R2: Set of the lived-in groups for n homes (cached per map and n). */
   function homesOf(map, n) {
     const key = `${map.id}|${n}`;
@@ -1059,6 +1089,7 @@ export function createRenderer(canvas) {
     return homes.set;
   }
 
+  /** One probe view of main.js in its layer; save/restore keeps alpha, dash and font of the next layer clean. */
   function probeLayer(fn) {
     if (!fn) return;
     ctx.save();
@@ -1139,59 +1170,6 @@ export function createRenderer(canvas) {
       if (!b) continue;
       const c = centerOf(b);
       gapPill(t('~{n} s', { n: secs }), c.x * T, (c.y - def(b.type).size / 2) * T - size * 0.9, THEME.warn, size);
-    }
-    ctx.restore();
-  }
-
-  /**
-   * Pier names (maps with several routes; the wave preview counts the enemies per pier). QA 2026-12-02 (Eisenkessel):
-   * every front has one readable name. A route whose entrance has a sign at the screen edge (signRoutes) shows no
-   * name on the map; else the name stands whole inside the view (pierLabelX).
-   */
-  function drawPierNames(map, signRoutes, T, cam) {
-    if (!map.piers) return;
-    const half = cam.viewW / 2 / cam.zoom;
-    const margin = CONFIG.gateSign.labelMargin / cam.zoom;
-    ctx.fillStyle = THEME.text;
-    // POLISH 5 (Art 07.12.): on the overview the name never drops under labelPx screen px (≈ 9 px before).
-    ctx.font = `700 ${Math.round(Math.max(T * 0.36, CONFIG.gateSign.labelPx / cam.zoom))}px ${THEME.font}`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    // ART Y (13.12.): by day the light name gets a dark halo – it stands on meadow and on water.
-    const halo = map.day ? THEME.pierHalo : null;
-    if (halo) { ctx.strokeStyle = halo.color; ctx.lineWidth = halo.w / cam.zoom; ctx.lineJoin = 'round'; }
-    map.piers.forEach((p, route) => {
-      if (signRoutes?.includes(route)) return;
-      const halfW = ctx.measureText(p.name).width / 2;
-      const x = pierLabelX(p.label[0] * T, halfW, cam.x - half + margin, cam.x + half - margin);
-      if (halo) ctx.strokeText(p.name, x, p.label[1] * T);
-      ctx.fillText(p.name, x, p.label[1] * T);
-    });
-    ctx.textBaseline = 'alphabetic';
-  }
-
-  /**
-   * QA-Spaß 08.12. (Probe „Sturm auf ein Tor“: „die Front-Zahlen sieht man nur aufgeklappt“): in the build phase before a
-   * storm the stormed gate shows the size of the storm on the map, a red pill „36 ▶“ inside the gate (waveStorms).
-   */
-  let stormMemo = { of: null, wave: -1, list: [] };
-  function drawStormMarks(state, map, T, now) {
-    if (state.phase !== 'build') return;
-    if (stormMemo.of !== state || stormMemo.wave !== state.wave) stormMemo = { of: state, wave: state.wave, list: waveStorms(state.wave + 1, state) };
-    if (!stormMemo.list.length) return;
-    const S = CONFIG.stormMark;
-    const size = Math.max(T * S.size, S.minPx / zoomNow);
-    const pulse = 0.5 + 0.5 * Math.sin(now * S.pulse);
-    ctx.save();
-    ctx.font = `800 ${Math.round(size)}px ${THEME.font}`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    for (const st of stormMemo.list) {
-      const g = gateSpot(map, exitRoute(map, st.front));
-      const x = (g.x - g.dx * S.inset) * T + (g.dy !== 0 ? T * 0.9 : 0);
-      const y = (g.y - g.dy * S.inset) * T - (g.dy === 0 ? T * 1.25 : 0);
-      ctx.globalAlpha = 0.8 + 0.2 * pulse;
-      gapPill(`${st.count} ▶`, x, y, THEME.danger, size);
     }
     ctx.restore();
   }

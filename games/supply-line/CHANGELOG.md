@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.325.1 – 2026-12-13 · Aufräumen im Code (keine sichtbare Änderung)
+- Der Bildaufbau einer Szene ist jetzt eine kurze Liste seiner Schichten: Boden, Netz, Gebäude, Bau-Hilfen, Gefecht und Warnungen stehen je für sich. Die Namen der Stege und das Sturm-Zeichen am Tor („36 ▶“) stehen in einer eigenen Datei. Im Spiel ändert sich nichts.
+
 ## v0.325.0 – 2026-12-13 · Säure zersetzt jetzt auch in der Hafenfestung
 - **Die Regel aus der Salzküste gilt jetzt auf beiden Säure-Karten:** Ein geätzter Gegner hat 3 Panzerung weniger und nimmt 40 % mehr Schaden von jedem Turm – auch im Finale von Kapitel II. Stelle den Säurewerfer zwischen die zwei Pfade einer Front, dann trifft jeder Turm dahinter härter.
 - Die Lernkarte „Neu: Säure am Hafenkanal“, die Forschungskarte von Kette E und der Bau-Hinweis des Säurewerfers nennen die +40 %. Am ersten geätzten Gegner steht „🧪 Geätzt: +40 % Schaden“.

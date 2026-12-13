@@ -49,3 +49,12 @@ test('Code-Atlas: updateUI and drawBuildings stay under 80 lines – wave button
   for (const head of ['function updateWaveButton() {', 'function onPhaseChange() {']) assert.ok(bodyLines('main.js', head) > 0, head);
   for (const head of ['  function drawPiece(', '  function drawWay(', '  function drawSmoke(']) assert.ok(bodyLines('render.js', head) > 0, head);
 });
+
+// Code-Atlas Scheibe 34 (13.12.): the frame of a picture is a list of its layers; each layer group is its own function.
+test('Code-Atlas: draw() stays under 25 lines – frame setup, ground, net, guides, battle and warnings apart', () => {
+  assert.ok(bodyLines('render.js', '  function draw(state, cam, view) {') <= 25, `draw ${bodyLines('render.js', '  function draw(state, cam, view) {')} lines`);
+  for (const head of ['  function beginFrame(', '  function drawGround(', '  function drawNetLayer(', '  function drawGuides(', '  function drawBattle(', '  function drawWarnings(']) {
+    const n = bodyLines('render.js', head);
+    assert.ok(n > 0 && n <= 45, `${head.trim()} ${n} lines`);
+  }
+});
