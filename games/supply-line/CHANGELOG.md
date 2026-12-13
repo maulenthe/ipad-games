@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.329.1 – 2026-12-13 · Alte Spielstände mit leeren Rohstofffeldern laden sicher (Codex #120)
+- Alte Spielstände auf Ausgeschöpft werden zusätzlich geprüft: Ein halb oder ganz leeres Waldvorkommen behält nach dem Laden genau seinen Vorrat, und ein leeres Feld liefert kein Holz mehr. Im Spiel ändert sich nichts.
+
 ## v0.329.0 – 2026-12-13 · Küste: Kähne am Kai
 - **Leben im Hafen:** Am Kai liegen jetzt Kähne – auf der Salzküste drei, in der Hafenfestung einer. Sie liegen längs der Mauer, mit Deck und zwei Querbalken, und werfen einen kleinen Schatten aufs Wasser. So siehst du die Größe des Beckens.
 - Die Kähne liegen nur im Wasser, nie neben einem Pfad oder einer Brücke und nie auf einem Baufeld. Sie bewegen sich nicht.
