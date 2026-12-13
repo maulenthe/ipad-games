@@ -194,6 +194,17 @@ const WINTER_DAY_ART = {
   ice: { ...WINTER_ART.ice, crack: 'rgba(93,116,135,0.5)', crackLight: 'rgba(255,255,255,0.35)', snow: 'rgba(241,244,246,0.55)',
     gloss: 'rgba(255,255,255,0.25)' },
   iceArc: { color: '#5d7487', alpha: 0.9 }, // the ice rim at the shore (Q3: rim #5d7487, 2 px)
+  // ART Y step 4 (Eisgang, Gletscher): by night open water and the glacier are dark (L* 15–25) – by day a black gorge
+  // and a navy block on the snow. By day: open water blue as a river by day (shoreArt.riverDay.deep #3f7a92), white
+  // floes; the ice hole one step deeper; the glacier light blue ice (fill : path ≥ 3.5:1, a step darker
+  // than the snow), white flow arcs with a slate shade, slate crevasses, moraine as the mountain scree by day.
+  open: { ...WINTER_ART.open, water: '#3f7a92', floe: '#f1f4f6', floeA: 0.85 },
+  hole: { ...WINTER_ART.hole, fill: '#37708a', rim: 'rgba(255,255,255,0.7)' },
+  glacier: { ...WINTER_ART.glacier, fill: '#8fb0c8', crack: 'rgba(61,84,104,0.75)', crackLight: 'rgba(255,255,255,0.5)',
+    ogive: { ...WINTER_ART.glacier.ogive, color: '#f1f4f6', alpha: 0.5, shade: '#5d7487', shadeA: 0.4 },
+    moraine: { ...WINTER_ART.glacier.moraine, stone: '#7e7a6e', rim: '#cfcabb' } },
+  // Links over the ice by day: a slate-blue dashed line (the colour of the water to come), a white disc with a ring.
+  thaw: { ...WINTER_ART.thaw, line: '#2f5f75', alpha: 0.8, disc: '#f1f4f6', ring: '#2f5f75', crack: '#2f5f75' },
   loco: { ...WINTER_ART.loco, body: '#4a413b', snowA: 0.7 },
   snow: '#ffffff',
   // ART W2 „Spur im Schnee“ (wayview.js): under every way a track per stage – sizes in tiles, a = opacity.

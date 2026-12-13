@@ -282,7 +282,8 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
   if (winter) setWinterLook(map.day); // Probe „Wintertag“ (ART W1): pines, ice and train by day
   const ice = winter && !open; // map 12 „Eisgang“: open = the ice broke (sim/thaw.js)
   const river = !depth && !ice; // ART B6.2: rivers, lakes and the open water after the thaw (not coast, not ice)
-  const dayWater = map.day && !winter && !depth; // ART Y5: rivers and lakes by day (coast and ice have their own)
+  // ART Y5: rivers and lakes by day (coast and ice have their own); ART Y step 4: Eisgang's open water after the thaw
+  const dayWater = map.day && !depth && (!winter || open);
   const R = dayWater ? { ...THEME.shoreArt.river, ...THEME.shoreArt.riverDay } : THEME.shoreArt.river;
   const sea = map.day ? THEME.coastArt.depthDay : THEME.coastArt.depth; // ART Y step 3: the sea by day
   const cleared = clear && (clear.cut.size || clear.bare.size) ? new Set([...clear.cut, ...clear.bare]) : null;
@@ -303,7 +304,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
       const kind = pattern[map.terrainAt(col, r)];
       if (!kind || unused.has(kind) || (kind !== 'water' && kind !== 'bridge')) continue;
       g.fillStyle = kind === 'water' && depth ? sea[depth[r * map.cols + col] - 1]
-        : kind === 'water' && river ? (winter ? R.openDeep : R.deep) // ART B6.2
+        : kind === 'water' && river ? (winter && !dayWater ? R.openDeep : R.deep) // ART B6.2
           : (biome.terrain[kind] ?? THEME.terrain[kind])[0];
       g.fillRect(col * T, r * T, T, T);
     }

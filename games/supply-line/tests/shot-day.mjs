@@ -14,9 +14,14 @@ import { MAIN_A } from './bots-ausg.js';
 import { ACID_S } from './bots-salz.js';
 import { SPLIT_V } from './bots-vor.js';
 import { ALL_H } from './bots-hafen.js';
+import { BRIDGE_E } from './bots-eis.js';
+import { CORNER_G } from './bots-glacier.js';
+import { EAST_N } from './bots-nord.js';
+import { FLAK_F } from './bots-frost.js';
 
 const BOTS = { kohlental: SOLID, messingkueste: SOLID_M, kupferschlucht: TESLA_K, rostfluss: BRIDGE_R, eisenkessel: BOTH_E,
-  bergpass: FOOT_P, ausgeschoepft: MAIN_A, salzkueste: ACID_S, vorposten: SPLIT_V, hafenfestung: ALL_H };
+  bergpass: FOOT_P, ausgeschoepft: MAIN_A, salzkueste: ACID_S, vorposten: SPLIT_V, hafenfestung: ALL_H,
+  frostsee: FLAK_F, eisgang: BRIDGE_E, gletscher: CORNER_G, nordlager: EAST_N };
 const [prefix = 'kohlental', lang = 'de', wave = '3', mapId = 'kohlental'] = process.argv.slice(2);
 const s = playBot(BOTS[mapId], { untilWave: Number(wave), mapId, rules: 'campaign', spend: true });
 s.mode = 'campaign';

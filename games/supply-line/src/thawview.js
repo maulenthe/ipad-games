@@ -13,7 +13,7 @@ export function drawIceLinks(ctx, state, T, zoom, now) {
   if (at == null) return;
   const list = iceLinks(state);
   if (!list.length) return;
-  const C = THEME.winterArt.thaw;
+  const C = (CONFIG.dayPlate.includes(state.mapId) ? THEME.winterArtDay : THEME.winterArt).thaw; // ART Y step 4
   const px = 1 / zoom;
   const soon = state.wave >= at - CONFIG.thaw.warn;
   const pulse = soon ? 0.6 + 0.4 * Math.sin(now * TAU / 1.4) : 1;
@@ -38,7 +38,7 @@ export function drawIceLinks(ctx, state, T, zoom, now) {
     const m = linkMid(l);
     const x = m.x * T;
     const y = m.y * T;
-    ctx.fillStyle = C.line;
+    ctx.fillStyle = C.disc ?? C.line;
     ctx.strokeStyle = C.ring;
     ctx.lineWidth = 1.5 * px;
     ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.stroke();

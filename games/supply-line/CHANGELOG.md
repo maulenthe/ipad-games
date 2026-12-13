@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.321.0 – 2026-12-13 · Die Winterfront bei Tag – 14 von 15 Karten im Licht
+- **Eisgang, Gletscher und Nordlager bei Tag:** Weißer Schnee, ein dunkler Pfad, Kiefern mit Schneekappe – wie am Frostsee. Damit liegt das ganze Spiel bei Tag. Nur die Polarnacht bleibt Nacht: Sie ist das Finale.
+- **Nach dem Eisbruch ist der Fluss blau:** Am Eisgang wird das offene Wasser kein schwarzer Graben mehr. Du siehst einen blauen Fluss mit weißen Schollen.
+- **Der Gletscher ist Eis:** Die Zunge ist hellblau statt dunkelblau, mit weißen Bögen, grauen Spalten am Rand und Geröll an den Seiten. Der Pfad liegt klar dunkel darauf.
+- Wege über das Eis zeigt die Karte bei Tag mit einer blauen gestrichelten Linie und einem weißen Riss-Zeichen.
+
 ## v0.320.0 – 2026-12-13 · Die Küste bei Tag – ganz Kapitel II im Morgenlicht
 - **Salzküste, Vorposten und Hafenfestung bei Tag:** Heller Fels, dunkler Schotter-Pfad, Kiefern – wie Bergpass und Ausgeschöpft. Damit liegen die Kapitel I und II ganz bei Tag.
 - **Das Meer ist blau:** Flaches Wasser ist hell, offenes Meer etwas dunkler, aber nie mehr schwarz. Die Lagune der Salzküste zeigt ihre Tiefe in Stufen.

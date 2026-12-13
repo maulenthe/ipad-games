@@ -22,7 +22,6 @@ test('Chapter I and Frostsee draw the day plate (ART Y step 1)', () => {
     assert.equal(getMap(id).biome, 'day', id);
     assert.equal(getMap(id).look, 'day', id);
   }
-  assert.equal(getMap('eisgang').day, false, 'the winter maps follow in step 4');
   assert.equal(getMap('salzkueste').biome, CONFIG.maps.salzkueste.biome);
 });
 
@@ -111,6 +110,30 @@ test('Wintertag: Frostsee keeps its winter rules and draws the winterDay palette
   assert.equal(forestLook('winterDay'), null, 'pines, not a canopy');
   assert.equal(partsOf('ore', 'winterDay'), THEME.fieldArt.day.ore);
   assert.equal(sceneryColours('winterDay'), THEME.scenery.winterDay);
+});
+
+// ART Y step 4: the rest of chapter III by day – 14 of 15 maps; Eisgang's open water and the glacier are no dark
+// holes in the snow.
+test('ART Y step 4: Eisgang, Gletscher, Nordlager by day; only Polarnacht stays night', () => {
+  for (const id of ['eisgang', 'gletscher', 'nordlager']) {
+    assert.equal(getMap(id).look, 'winterDay', id);
+    assert.equal(getMap(id).biome, 'winter', `${id} keeps its winter rules`);
+  }
+  assert.deepEqual([...CONFIG.dayPlate].sort(), Object.keys(CONFIG.maps).filter((id) => id !== 'polarnacht').sort(), 'every map but Polarnacht');
+  const D = biomeOf('winterDay');
+  const A = THEME.winterArtDay;
+  const G = A.glacier;
+  assert.ok(contrast(G.fill, D.path) >= 3.5, `glacier : path ${contrast(G.fill, D.path).toFixed(2)}`);
+  assert.ok(lum(G.fill) < lum(D.ground) && contrast(G.fill, D.ground) >= 1.4, 'the glacier a step darker than the snow');
+  assert.ok(lum(G.fill) > lum(THEME.winterArt.glacier.fill) * 4, 'no navy block by day');
+  assert.ok(contrast(G.moraine.stone, G.fill) >= 1.5, 'moraine on the ice');
+  assert.equal(A.open.water, THEME.shoreArt.riverDay.deep, 'open water by day = a river by day');
+  assert.ok(contrast(A.open.floe, A.open.water) >= 3, 'white floes on the water');
+  assert.ok(lum(A.hole.fill) <= lum(A.open.water) && lum(A.hole.fill) >= lum('#37708a'), 'the hole a step deeper, still blue');
+  const ice = D.terrain.water[0];
+  assert.ok(contrast(A.thaw.line, ice) >= 3, `thaw line on the ice ${contrast(A.thaw.line, ice).toFixed(2)}`);
+  assert.ok(contrast(A.thaw.crack, A.thaw.disc) >= 4, 'crack mark on its disc');
+  assert.equal(THEME.winterArt.thaw.disc, undefined, 'by night the disc keeps the line colour');
 });
 
 test('Wintertag contrast ladder (ART Q1, Q2 Spalte III)', () => {
