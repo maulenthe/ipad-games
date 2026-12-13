@@ -22,7 +22,7 @@ test('Chapter I and Frostsee draw the day plate (ART Y step 1)', () => {
     assert.equal(getMap(id).biome, 'day', id);
     assert.equal(getMap(id).look, 'day', id);
   }
-  assert.equal(getMap('salzkueste').day, false, 'the coast follows in step 3');
+  assert.equal(getMap('eisgang').day, false, 'the winter maps follow in step 4');
   assert.equal(getMap('salzkueste').biome, CONFIG.maps.salzkueste.biome);
 });
 
@@ -259,4 +259,24 @@ test('Y2/Y3: dark hachures by day, the open pit without black and with ground : 
     assert.ok(contrast(g, D.path) >= 3.5, `bench ${L}: ground : path ${contrast(g, D.path).toFixed(2)}`);
     assert.ok(lum(g) < lum(D.ground), `bench ${L} is deeper than the rim`);
   }
+});
+
+// ART Y step 3: the coast by day – chapter II's morning without contour rings, a blue sea by depth, a sand beach.
+test('Y step 3: Salzküste, Vorposten and Hafenfestung draw coastDay and keep the coast', () => {
+  for (const id of ['salzkueste', 'vorposten', 'hafenfestung']) {
+    const m = getMap(id);
+    assert.equal(m.biome, 'coast', id);
+    assert.equal(m.look, 'coastDay', id);
+  }
+  const D = biomeOf('coastDay');
+  assert.equal(D.feature.rings, 0, 'Q3: only mountainDay has contour lines');
+  assert.equal(partsOf('ore', 'coastDay'), partsOf('ore', 'mountainDay'));
+  assert.equal(sceneryColours('coastDay'), THEME.scenery.mountainDay);
+  const sea = THEME.coastArt.depthDay;
+  assert.equal(sea.length, THEME.coastArt.depth.length, 'same depth ladder');
+  for (let i = 1; i < sea.length; i++) assert.ok(lum(sea[i]) < lum(sea[i - 1]), 'deeper is darker');
+  assert.ok(contrast(D.ground, sea.at(-1)) <= 3.5, 'the open sea stays blue, never a black hole');
+  const B = THEME.shoreArt.coastDay;
+  assert.ok(lum(B.band) > lum(sea[0]) && B.bandW <= 0.15, 'a light sand beach');
+  assert.ok(B.foamA <= 0.5 && B.foamW <= 2);
 });

@@ -254,7 +254,7 @@ const waveBuf = [];
 export function drawBiomeLive(ctx, map, T, now) {
   if (map.biome !== 'coast') return;
   const C = THEME.coastArt;
-  drawSurf(ctx, map, T, now, C);
+  if (!map.day) drawSurf(ctx, map, T, now, C); // ART Y2: by day the foam is still (drawn once, shoreview.js)
   drawBeam(ctx, map, T, now, C);
 }
 

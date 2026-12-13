@@ -284,6 +284,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
   const river = !depth && !ice; // ART B6.2: rivers, lakes and the open water after the thaw (not coast, not ice)
   const dayWater = map.day && !winter && !depth; // ART Y5: rivers and lakes by day (coast and ice have their own)
   const R = dayWater ? { ...THEME.shoreArt.river, ...THEME.shoreArt.riverDay } : THEME.shoreArt.river;
+  const sea = map.day ? THEME.coastArt.depthDay : THEME.coastArt.depth; // ART Y step 3: the sea by day
   const cleared = clear && (clear.cut.size || clear.bare.size) ? new Set([...clear.cut, ...clear.bare]) : null;
   g.fillStyle = biome.ground;
   g.fillRect(0, 0, W, H);
@@ -301,7 +302,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
     for (let col = 0; col < map.cols; col++) {
       const kind = pattern[map.terrainAt(col, r)];
       if (!kind || unused.has(kind) || (kind !== 'water' && kind !== 'bridge')) continue;
-      g.fillStyle = kind === 'water' && depth ? THEME.coastArt.depth[depth[r * map.cols + col] - 1]
+      g.fillStyle = kind === 'water' && depth ? sea[depth[r * map.cols + col] - 1]
         : kind === 'water' && river ? (winter ? R.openDeep : R.deep) // ART B6.2
           : (biome.terrain[kind] ?? THEME.terrain[kind])[0];
       g.fillRect(col * T, r * T, T, T);
@@ -345,10 +346,13 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
   // ART B6.1: soft shores over the wave marks, under bridges, scree and the canopy (winter: after the ice).
   // Land circles take the ground colour: a field keeps its own soft edge (B5.1) a little inside its tile.
   const landColour = () => biome.ground;
-  const waterColour = (c, rr) => (depth ? THEME.coastArt.depth[depth[rr * map.cols + c] - 1] : (biome.terrain.water ?? THEME.terrain.water)[0]);
+  const waterColour = (c, rr) => (depth ? sea[depth[rr * map.cols + c] - 1] : (biome.terrain.water ?? THEME.terrain.water)[0]);
+  // ART Y2/Y5 by day: a sand beach with still foam (coast), a narrow gravel bank (river)
+  const D = map.day && !winter ? (depth ? THEME.shoreArt.coastDay : THEME.shoreArt.riverDay) : null;
+  const dayShore = D ? { band: D.band, bandW: D.bandW, ...(D.foam ? { arc: { color: D.foam, alpha: D.foamA, w: D.foamW, gap: D.foamGap } } : {}) } : {};
   if (!winter) {
     drawShores(g, map, T, { ground: biome.ground, landColour, waterColour, pebble: map.biome === 'coast' ? THEME.shoreArt.pebble : null,
-      rim: river ? (biome.terrain.water ?? THEME.terrain.water)[0] : null, day: dayWater });
+      rim: river ? (biome.terrain.water ?? THEME.terrain.water)[0] : null, ...dayShore });
   }
   for (let r = 0; r < map.rows; r++) {
     for (let col = 0; col < map.cols; col++) {

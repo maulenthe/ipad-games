@@ -2,7 +2,7 @@
 import { CONFIG } from '../config.js';
 
 /** ART Y: palette of a biome by day (CONFIG.dayPlate); chapter I draws the biome 'day'. */
-const DAY_LOOK = { winter: 'winterDay', mountain: 'mountainDay' };
+const DAY_LOOK = { winter: 'winterDay', mountain: 'mountainDay', coast: 'coastDay' };
 
 // bridge (SL-032 map 4): a crossing over water. Nobody builds on it, carriers cross on it.
 export const TERRAIN = { ground: 0, path: 1, forest: 2, ore: 3, coal: 4, oil: 5, copper: 6, water: 7, bridge: 8 };

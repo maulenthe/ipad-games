@@ -108,6 +108,19 @@ const BIOMES = {
     shadow: 'rgba(30,40,45,0.28)', smoke: '#6a6660',
     plan: { ground: '#2d3238', forest: '#2c4a44', field: '#444a50', water: '#2b6f8c' },
   },
+  // ART Y step 3 (Q3 Spalte II without contour lines, only coast maps in CONFIG.dayPlate): the mountain morning, the
+  // domes keep only their soft light (no rings); sea by depth in coastArt.depthDay, a sand beach with still foam (Y2).
+  coastDay: {
+    ground: '#b4bba6', patch: ['#b4bba6', '#b4bba6'], patchAlpha: 0, path: '#4c453c', pathEdge: '#6b6255',
+    terrain: { forest: ['#6f8a72', '#5f7a64'], water: ['#3f7a92', 'rgba(244,241,232,0.5)'], bridge: ['#c9a878', '#8a6a48', '#d4a24c'] },
+    feature: { ...DOMES, max: 2, rings: 0, gap: 0.5, light: 'rgba(255,255,255,0.12)', shade: 'rgba(30,40,45,0.10)' },
+    light: { glow: '#ffc06a', glowA: 0, blend: 'color', dusk: '#dde3e6', duskA: 0.30, pathShare: 0.5,
+      pool: { color: '#ffe2a8', alpha: 0.10, depot: 0.6, hq: 1.2, blend: 'soft-light' } },
+    air: { outline: '#2a2f2c', outlineW: 1.5, shadow: [0.25, 0.25], shadowA: 0.30 },
+    grid: '#27302c', plate: '#9ea592',
+    shadow: 'rgba(30,40,45,0.28)', smoke: '#6a6660',
+    plan: { ground: '#27313a', forest: '#2c4a44', field: '#3b4249', water: '#2b6f8c' },
+  },
   // Probe „Wintertag“ (ART W1, Q3 Spalte III; only winter maps in CONFIG.dayPlate): snow by day, low sun from the top
   // left. The map keeps its biome `winter` (ice, pines, train), only the palette changes (map.look). Dark pieces stand
   // on light snow. Drifts: white 2 px arcs (Q3), longer than at night.
@@ -221,6 +234,7 @@ FIELD_ART.mountainDay = {
   forest: { ...FIELD_ART.forest.coast, ground: '#6f8a72', crown: '#5f7a64', light: '#86a08a' },
   ore: { ...FIELD_ART.ore, ground: '#a7a294', stone: '#7e7a6e', rim: '#cfcabb' },
 };
+FIELD_ART.coastDay = FIELD_ART.mountainDay; // ART Y step 3: chapter II shares its day fields
 FIELD_ART.day = {
   forest: { ...FIELD_ART.forest.coal, ground: '#6f8c4c', crown: '#4f7438', light: '#6e9a4c' },
   ore: { ...FIELD_ART.ore, ground: '#b3a184', stone: '#8a7a62', rim: '#d6c6a6' },
@@ -561,6 +575,9 @@ THEME.shoreArt = {
   // a gravel bank `bandW` tiles, a shadow `shadowW` tiles under the bridge on the water (bottom and right, sun top left).
   riverDay: { deep: '#3f7a92', stroke: '#ffffff', strokeA: 0.35, band: '#a89f86', bandW: 0.08,
     shadow: 'rgba(20,40,50,0.35)', shadowW: 0.08 },
+  // ART Y2 „Brandung“ (coast by day): a sand beach `bandW` tiles, still foam `foamW` px @ foamA `foamGap` tiles off it
+  // (the foam does not move by day: the unrest budget belongs to the enemies).
+  coastDay: { band: '#cbbf9a', bandW: 0.15, foam: '#f4f1e8', foamA: 0.5, foamW: 2, foamGap: 0.1 },
 };
 // ART Y (13.12.): pier names by day – a dark halo (screen px) under the light text, on meadow and on water.
 THEME.pierHalo = { color: 'rgba(26,31,28,0.85)', w: 3.5 };
@@ -571,7 +588,9 @@ THEME.magazine = '#5b6068';
 THEME.coastArt = {
   // QA-Spaß 04.12.: water by depth (shallow L* 26 → open sea L* 12), fewer wave marks on deep water – the coast line
   // reads at zoom 0.45. The beach is a soft shore since ART B6.1 (THEME.shoreArt).
-  depth: ['#1d424b', '#18363f', '#132a33', '#0f222a'], deepMarks: 0.35, foam: '#f1ede4', foamA: [0.28, 0.14], foamGap: 0.12, foamW: 0.035,
+  depth: ['#1d424b', '#18363f', '#132a33', '#0f222a'], deepMarks: 0.35,
+  // ART Y step 3: the sea by day – Q3 Meer `#3f7a92` in the middle of the ladder, shallow lighter, open sea a step deeper
+  depthDay: ['#5f9cb2', '#4d8aa2', '#3f7a92', '#37708a'], foam: '#f1ede4', foamA: [0.28, 0.14], foamGap: 0.12, foamW: 0.035,
   quay: '#5a5f66', quayW: 0.14, joint: '#1a1f1c', jointStep: 0.5, bollard: '#1a1f1c', bollardR: 0.04, bollardStep: 2,
   waveA: 0.10, waveW: 0.3,
   tower: { r: 0.35, red: '#e5604f', white: 'rgba(241,237,228,0.8)', lantern: 0.11, rim: '#1a1f1c' },
@@ -615,6 +634,7 @@ THEME.scenery = {
   mountainDay: { body: '#8a8072', roof: '#5e6a70', line: '#4a4232', light: '#ffd36b', windowDark: '#4a4232',
     shadow: 'rgba(30,40,45,0.28)', drop: [0.08, 0.10] },
 };
+THEME.scenery.coastDay = THEME.scenery.mountainDay; // ART Y step 3: one chapter, one morning
 THEME.mask = '#000000'; // Netzlicht: ink that erases the dusk (destination-out)
 // ART I1/I3 (Art 05.12.): network nodes are stops on a line plan – a brass ring without a tile. Sizes in tiles
 // (radius = half the diameter of ART), line widths in tiles (× 48 = px at zoom 1). The depot lamp has the net light

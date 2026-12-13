@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.320.0 – 2026-12-13 · Die Küste bei Tag – ganz Kapitel II im Morgenlicht
+- **Salzküste, Vorposten und Hafenfestung bei Tag:** Heller Fels, dunkler Schotter-Pfad, Kiefern – wie Bergpass und Ausgeschöpft. Damit liegen die Kapitel I und II ganz bei Tag.
+- **Das Meer ist blau:** Flaches Wasser ist hell, offenes Meer etwas dunkler, aber nie mehr schwarz. Die Lagune der Salzküste zeigt ihre Tiefe in Stufen.
+- **Strand mit Gischt:** Am Ufer liegt ein heller Sandstreifen, davor eine feine weiße Linie Gischt. Bei Tag steht die Gischt still – auf der Karte bewegen sich nur die Gegner.
+- Die Kuppen an der Küste haben nur ihr weiches Licht, keine Höhenlinien. Höhenlinien gehören dem Gebirge.
+
 ## v0.319.0 – 2026-12-13 · Bergpass und Ausgeschöpft bei Tag
 - **Kapitel II beginnt bei Tag:** Bergpass und Ausgeschöpft liegen jetzt im klaren Morgenlicht: heller Salbei-Fels, ein dunkler Schotter-Pfad, Kiefern-Wald. Das war das dunkelste Bild des Spiels – jetzt siehst du Kuppen, Hang und Türme sofort.
 - **Hang mit Bergstrichen:** Am Bergpass stehen dunkle Bergstriche unter der Kante wie auf einer alten Karte. Du siehst ohne Text: Hier geht es bergab, Träger sind langsamer.
