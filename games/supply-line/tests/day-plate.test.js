@@ -16,13 +16,35 @@ const lum = (hex) => {
 };
 const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
-test('Kohlental and Frostsee draw the day plate', () => {
-  assert.deepEqual(CONFIG.dayPlate, ['kohlental', 'frostsee']);
-  assert.equal(getMap('kohlental').biome, 'day');
-  assert.equal(getMap('kohlental').look, 'day');
-  assert.equal(getMap('messingkueste').day, false);
-  assert.equal(getMap('messingkueste').biome, 'coal');
+test('Chapter I and Frostsee draw the day plate (ART Y step 1)', () => {
+  assert.deepEqual(CONFIG.dayPlate, ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel', 'frostsee']);
+  for (const id of ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel']) {
+    assert.equal(getMap(id).biome, 'day', id);
+    assert.equal(getMap(id).look, 'day', id);
+  }
+  assert.equal(getMap('bergpass').day, false, 'chapter II follows in step 2');
   assert.equal(getMap('salzkueste').biome, CONFIG.maps.salzkueste.biome);
+});
+
+// ART Y Prüfung: every day map – ground : path ≥ 3.5:1, a building body : ground ≥ 4:1.
+test('ART Y: every map in dayPlate passes the contrast check', () => {
+  for (const id of CONFIG.dayPlate) {
+    const D = biomeOf(getMap(id).look);
+    assert.ok(contrast(D.ground, D.path) >= 3.5, `${id}: ground : path`);
+    assert.ok(contrast('#3a4049', D.ground) >= 4, `${id}: body : ground`);
+  }
+});
+
+// ART Y5: a river by day is blue water, not a black gorge; the bridge deck is clearly lighter than the river.
+test('Y5: river and bridge by day', () => {
+  const R = THEME.shoreArt.riverDay;
+  const D = biomeOf('day');
+  assert.ok(lum(R.deep) >= lum('#3f7a92'), 'the river is never darker than #3f7a92');
+  const k = contrast(D.ground, R.deep);
+  assert.ok(k >= 2 && k <= 3, `meadow : river ${k.toFixed(2)} ≈ 2.5:1`);
+  assert.ok(contrast(D.terrain.bridge[0], R.deep) >= 2, 'deck : river ≥ 2:1');
+  assert.equal(D.terrain.bridge[2], THEME.terrain.bridge[2], 'brass rails as at night');
+  assert.ok(R.strokeA <= 0.35 && R.bandW <= 0.08);
 });
 
 test('day palette: light ground, path ≥ 3:1, pieces and walkers readable', () => {

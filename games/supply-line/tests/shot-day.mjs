@@ -1,12 +1,18 @@
 // Optik-Probe „helle Platte“ (CEO 08.12.): Kohlental at wave 3 with the same build (bot SOLID), once with the day
 // palette (CONFIG.dayPlate) and once without – two pictures of the same scene for the evening report.
-// node games/supply-line/tests/shot-day.mjs [out-prefix] [lang] [wave]   → <prefix>-day.png, <prefix>-night.png
+// ART Y (13.12.): any day map with its main bot – the 4th argument names the map.
+// node games/supply-line/tests/shot-day.mjs [out-prefix] [lang] [wave] [map]   → <prefix>-day.png, <prefix>-night.png
 import { startServer } from '../../../scripts/serve.mjs';
 import { serialize } from '../src/sim/save-format.js';
 import { playBot, SOLID } from './helpers.js';
+import { SOLID_M } from './bots-messing.js';
+import { TESLA_K } from './bots-kupfer.js';
+import { BRIDGE_R } from './bots-rost.js';
+import { BOTH_E } from './bots-eisen.js';
 
-const [prefix = 'kohlental', lang = 'de', wave = '3'] = process.argv.slice(2);
-const s = playBot(SOLID, { untilWave: Number(wave), mapId: 'kohlental' });
+const BOTS = { kohlental: SOLID, messingkueste: SOLID_M, kupferschlucht: TESLA_K, rostfluss: BRIDGE_R, eisenkessel: BOTH_E };
+const [prefix = 'kohlental', lang = 'de', wave = '3', mapId = 'kohlental'] = process.argv.slice(2);
+const s = playBot(BOTS[mapId], { untilWave: Number(wave), mapId, rules: 'campaign', spend: true });
 s.mode = 'campaign';
 const save = serialize(s);
 

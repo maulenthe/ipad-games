@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.318.0 – 2026-12-13 · Kapitel I liegt bei Tag
+- **Alle fünf Karten von Kapitel I bei Tag:** Messingküste, Kupferschlucht, Rostfluss und Eisenkessel haben jetzt die helle Wiese wie das Kohlental. Pfad, Türme, Wald und Häuser lesen sich auf einen Blick.
+- **Fluss und Hafen bei Tag:** Das Wasser ist blau, nicht mehr eine schwarze Schlucht. In der Mitte liegen feine weiße Strömungs-Striche, am Ufer ein schmaler Kies-Streifen.
+- **Brücken am Rostfluss:** helle Holz-Planken mit Messing-Geländer und einem Schatten auf dem Wasser. Du siehst sofort, wo dein Netz den Fluss quert.
+- Die Namen der Fronten (z. B. „Südfront“ im Eisenkessel) haben bei Tag einen dunklen Rand und bleiben auf der Wiese lesbar.
+
 ## v0.317.0 – 2026-12-13 · Schilder kommen sanft und weichen dem Finger
 - **Erscheinen:** Ein Schild auf der Karte blendet in 0,18 s ein und wächst dabei leicht auf seine Größe. Es springt nicht mehr hart ins Bild.
 - **Finger auf der Karte:** Schiebst oder zoomst du die Karte oder ziehst du einen Bau-Geist, werden die Rat-Schilder (🔥 Brand, + Depot) fast durchsichtig. Lässt du los, sind sie sofort wieder da. Die Schilder „leer“ bleiben voll sichtbar.

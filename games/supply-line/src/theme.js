@@ -81,7 +81,8 @@ const BIOMES = {
   // fixes the „Tag“ palette. grid: dark lines (the light grid vanishes on light ground).
   day: {
     ground: '#a9b57c', patch: ['rgba(255,246,210,0.04)', 'rgba(70,84,40,0.03)'], patchAlpha: 1, path: '#54402b', pathEdge: '#6e5638',
-    terrain: { forest: ['#7f9a58', '#6a8a4a'], water: ['#5f9cb2', 'rgba(255,255,255,0.4)'] },
+    // ART Y5: the bridge deck by day – light planks (deck : river ≥ 2:1), plank gaps, brass rails
+    terrain: { forest: ['#7f9a58', '#6a8a4a'], water: ['#5f9cb2', 'rgba(255,255,255,0.4)'], bridge: ['#c9a878', '#8a6a48', '#d4a24c'] },
     patchSize: { rx: [0.3, 0.9], ry: [0.2, 0.6] },
     // ART Q2: no heaps by day (a grey disc without a symbol reads as a deposit). ART Q1 „Das Netz bringt die Farbe“:
     // no glow (it turned into a mustard spot), a light haze outside instead of dusk (never darken by day), the path
@@ -532,7 +533,13 @@ THEME.shoreArt = {
   // B6.2 river (all water except coast and ice): dark middle, the old water colour `rim` tiles beyond the land circles,
   // 1 current stroke per tile (len, 1 px), at least `gap` from a bridge or path and `bank` from a bank across.
   river: { deep: '#101f24', openDeep: '#0d1e25', rim: 0.3, stroke: '#2b4a52', len: 0.35, gap: 0.15, bank: 0.4 },
+  // ART Y5 (13.12.): a river by day (biome 'day') – blue middle (never darker, else a gorge), white current strokes,
+  // a gravel bank `bandW` tiles, a shadow `shadowW` tiles under the bridge on the water (bottom and right, sun top left).
+  riverDay: { deep: '#3f7a92', stroke: '#ffffff', strokeA: 0.35, band: '#a89f86', bandW: 0.08,
+    shadow: 'rgba(20,40,50,0.35)', shadowW: 0.08 },
 };
+// ART Y (13.12.): pier names by day – a dark halo (screen px) under the light text, on meadow and on water.
+THEME.pierHalo = { color: 'rgba(26,31,28,0.85)', w: 3.5 };
 // ART D2: crossbow parts – magazine box of path B.
 THEME.magazine = '#5b6068';
 // ART B2 (Art 04.12.): three features per biome at the edge of the field – coast: beach and surf, quay wall,

@@ -1278,10 +1278,15 @@ export function createRenderer(canvas) {
     ctx.font = `700 ${Math.round(Math.max(T * 0.36, CONFIG.gateSign.labelPx / cam.zoom))}px ${THEME.font}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+    // ART Y (13.12.): by day the light name gets a dark halo – it stands on meadow and on water.
+    const halo = map.day ? THEME.pierHalo : null;
+    if (halo) { ctx.strokeStyle = halo.color; ctx.lineWidth = halo.w / cam.zoom; ctx.lineJoin = 'round'; }
     map.piers.forEach((p, route) => {
       if (signRoutes?.includes(route)) return;
       const halfW = ctx.measureText(p.name).width / 2;
-      ctx.fillText(p.name, pierLabelX(p.label[0] * T, halfW, cam.x - half + margin, cam.x + half - margin), p.label[1] * T);
+      const x = pierLabelX(p.label[0] * T, halfW, cam.x - half + margin, cam.x + half - margin);
+      if (halo) ctx.strokeText(p.name, x, p.label[1] * T);
+      ctx.fillText(p.name, x, p.label[1] * T);
     });
     ctx.textBaseline = 'alphabetic';
   }

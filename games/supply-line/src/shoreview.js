@@ -102,6 +102,7 @@ export function shoreGeometry(map) {
 export function shoreBand(biomeName, ground) {
   const S = THEME.shoreArt;
   if (biomeName === 'winter') return mixHex(ground, S.snow.color, S.snow.alpha);
+  if (biomeName === 'day') return S.riverDay.band; // ART Y5: gravel, not mud on the meadow
   return S.band[biomeName] ?? S.band.coal;
 }
 
@@ -135,7 +136,7 @@ export function drawShores(g, map, T, opts) {
   const geo = shoreGeometry(map);
   if (!geo.land.length) return;
   const S = THEME.shoreArt;
-  const band = S.band.w / 2;
+  const band = (map.biome === 'day' ? S.riverDay.bandW : S.band.w) / 2; // ART Y5: a narrow gravel bank by day
   g.save();
   g.beginPath();
   for (const [c, r] of geo.wet) g.rect(c * T, r * T, T, T);

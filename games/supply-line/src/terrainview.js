@@ -233,8 +233,8 @@ function drawHeaps(g, map, T, f, shadow) {
  * SL-032 map 4: a bridge tile – a light deck across the river with plank gaps and brass rails on the
  * water sides. It is brighter than the ground: a bridge is part of the supply puzzle.
  */
-function drawBridge(g, map, col, r, T) {
-  const [, gap, rail] = THEME.terrain.bridge;
+function drawBridge(g, map, col, r, T, biome) {
+  const [, gap, rail] = biome.terrain.bridge ?? THEME.terrain.bridge;
   const x = col * T;
   const y = r * T;
   const wet = (c, rr) => map.terrainAt(c, rr) === TERRAIN.water;
@@ -254,6 +254,12 @@ function drawBridge(g, map, col, r, T) {
   if (wet(col, r + 1)) g.fillRect(x, y + T - w, T, w);
   if (wet(col - 1, r)) g.fillRect(x, y, w, T);
   if (wet(col + 1, r)) g.fillRect(x + T - w, y, w, T);
+  if (map.biome !== 'day') return;
+  // ART Y5: by day the deck casts a shadow on the water below and to the right (sun top left).
+  const D = THEME.shoreArt.riverDay;
+  g.fillStyle = D.shadow;
+  if (wet(col, r + 1)) g.fillRect(x, y + T, T, D.shadowW * T);
+  if (wet(col + 1, r)) g.fillRect(x + T, y, D.shadowW * T, T);
 }
 
 /**
@@ -276,6 +282,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
   if (winter) setWinterLook(map.day); // Probe „Wintertag“ (ART W1): pines, ice and train by day
   const ice = winter && !open; // map 12 „Eisgang“: open = the ice broke (sim/thaw.js)
   const river = !depth && !ice; // ART B6.2: rivers, lakes and the open water after the thaw (not coast, not ice)
+  const R = map.biome === 'day' ? { ...THEME.shoreArt.river, ...THEME.shoreArt.riverDay } : THEME.shoreArt.river; // ART Y5
   const cleared = clear && (clear.cut.size || clear.bare.size) ? new Set([...clear.cut, ...clear.bare]) : null;
   g.fillStyle = biome.ground;
   g.fillRect(0, 0, W, H);
@@ -294,7 +301,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
       const kind = pattern[map.terrainAt(col, r)];
       if (!kind || unused.has(kind) || (kind !== 'water' && kind !== 'bridge')) continue;
       g.fillStyle = kind === 'water' && depth ? THEME.coastArt.depth[depth[r * map.cols + col] - 1]
-        : kind === 'water' && river ? (winter ? THEME.shoreArt.river.openDeep : THEME.shoreArt.river.deep) // ART B6.2
+        : kind === 'water' && river ? (winter ? R.openDeep : R.deep) // ART B6.2
           : (biome.terrain[kind] ?? THEME.terrain[kind])[0];
       g.fillRect(col * T, r * T, T, T);
     }
@@ -309,9 +316,11 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
         // ART B6.2: one static current stroke per tile, parallel to the river (shoreview.js).
         const k = riverStroke(map, col, r);
         if (!k) continue;
-        g.strokeStyle = THEME.shoreArt.river.stroke;
+        g.strokeStyle = R.stroke;
+        g.globalAlpha = R.strokeA ?? 1;
         g.lineWidth = 1;
         g.beginPath(); g.moveTo(k.x0 * T, k.y0 * T); g.lineTo(k.x1 * T, k.y1 * T); g.stroke();
+        g.globalAlpha = 1;
         continue;
       }
       const mark = (biome.terrain[kind] ?? THEME.terrain[kind])[1];
@@ -349,7 +358,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
         continue;
       }
       if (kind === 'bridge') {
-        drawBridge(g, map, col, r, T);
+        drawBridge(g, map, col, r, T, biome);
         continue;
       }
       if (kind === 'forest') continue; // ART B5.2: one canopy for the whole map after this loop (fieldart.js)
