@@ -3,7 +3,7 @@
 import { CONFIG } from './config.js';
 import { el } from './dom.js';
 import { t, LOCALE } from './i18n.js';
-import { previewRow, coverGoldText, coverStep, coverSeconds } from './wavebar.js';
+import { previewRow, coverGoldText, coverStep, coverSeconds, scopedHead } from './wavebar.js';
 import { enemyIcon, jumpBadge, keepBar, needBarEl, COVER_ADVICE, PREVIEW_MORE, previewCount, previewCoverShown, moreWarn, finaleChip } from './uiparts.js';
 
 /**
@@ -11,7 +11,9 @@ import { enemyIcon, jumpBadge, keepBar, needBarEl, COVER_ADVICE, PREVIEW_MORE, p
  * open: the „Details“ part is open. onFold: a tap on the head. onMore: a tap on „Details“.
  * Returns { split, nodes } (split: several fronts, one count column each).
  */
-export function previewNodes([label, items, piers, ratio, cover, more, supply, steer, finale], { handlers, open, onFold, onMore }) {
+export function previewNodes([label, items, piers, ratio, cover, more, supply0, steer, finale], { handlers, open, onFold, onMore }) {
+  // QA-Spaß 13.12.: beside a finale that does not hold clean, the forecast names its scope („Diese Welle: ✓ hält“).
+  const supply = supply0 && finale && finale.level !== 'ok' ? { ...supply0, text: scopedHead(supply0.text) } : supply0;
   const sec = coverSeconds(cover);
   const step = coverStep(cover, supply); // SL-041
   const split = !!piers && piers.length > 1;

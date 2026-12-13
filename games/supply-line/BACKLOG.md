@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **v0.331.0 – Finale: zwei Wege** (QA-Spaß 13.12., 5/10): `finaleView` liefert `ways` [{ kind: supply|plan, text, best }] statt `plan`; Nachschub-Weg (Fix, Umziehen bei leerem Feld, sonst volle Munition) und Ausbau-Weg („×24 an 12 Türmen“), ✓ nur für den besseren Weg, der hält. Prognose neben einer Finale-Zeile: „Diese Welle: …“ (`scopedHead`). Bild `tests/shot-finale.mjs <png> 19 de normal salzkueste`. Offen aus dem Befund: 24 Einzel-Ausbauten (Klickorgie) → „Alle gleichen ausbauen“.
 > **v0.328.0–v0.329.0 – Küste mit Tiefe (ART AB1–AB4 fertig):** `src/seaview.js` – Tiefe als Verlauf (euklidisch, 4 px je Feld), Glitzer statt Wellen-Raster, Kai-Schatten mit Wasserlinie, Kähne am Kai. Test `sea-depth.test.js`, Bild `tests/shot-day.mjs salz de 14 salzkueste`.
 > **v0.327.0 – Jetzt oder Finale** (QA-Spaß 12.12., „ich tippe immer auf Grün“): Karte und Zeile „Jetzt (W n)“ rechnen gegen die nächste Welle (`sim/wavepower.js`: Panzer + verschenkter Rest), Tabelle auf allen Karten, zweite Zeile Boss oder „Finale (W n)“. Nur Anzeige. Test `wave-power.test.js`, Bild `tests/shot-hud.mjs`.
 > **v0.326.0 – Feuer am Osttor, Stufe 2:** Öl gefroren (`coldOil: 2`, `sim/coldoil.js`), Zähler „🔥 N Brut verbrannt“. Bild: `tests/shot-brood-fire.mjs <png> frozen`. QA-Spaß Stufe 2: 6/10 („eine Frist, keine Wahl“, Idee: Vorschau rechnet ab W20 Feuer gegen Meisterstufe mit Preis – erst nach dem Spaß-Tor). Zu-spät-Hinweis nach W23: v0.327.4.

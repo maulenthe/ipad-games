@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.331.0 – 2026-12-13 · Finale: zwei Wege, ein Urteil je Zeile
+- **Zwei Wege zur Wahl:** Die Zeile „Finale“ nennt jetzt beide Wege nebeneinander, jeder mit Preis und Ergebnis: „Nachschub: +6 Sägewerke, +3 Werkstätten (315 Gold) → Niederlage“ und „Ausbau: Präzision ×24 an 12 Türmen (1.300 Gold) → hält · −6 ♥“. Der bessere Weg, der das Finale hält, ist grün mit ✓. Du wählst.
+- **Ausgeschöpft sagt, was hilft:** Wird ein Feld leer, heißt der Nachschub-Weg „Werke auf ein volles Feld mit Holz umziehen · volle Munition: hält“ – nicht mehr nur „mehr Werke dort helfen nicht“.
+- **Hält kein Weg,** steht beim Grund zusätzlich „Türme zu schwach für Welle 23“.
+- **Kein Widerspruch mehr:** Steht unter der Vorschau eine Finale-Zeile, sagt die Prognose darüber „Diese Welle: ✓ hält“ statt „Prognose: ✓ hält“. So ist klar: Grün gilt für die nächste Welle, Rot für das Finale.
+
 ## v0.330.2 – 2026-12-13 · Alter Ausgeschöpft-Stand startet sauber neu (Codex #121)
 - Ein alter Spielstand auf Ausgeschöpft (vor dem Kartenumbau) wird zusätzlich geprüft: Er beginnt auf der neuen Karte wieder bei Welle 0 und behält Seed, Schwierigkeit, Regeln und Erschwernisse. Im Spiel ändert sich nichts.
 
