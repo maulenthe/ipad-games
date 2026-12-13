@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.323.2 – 2026-12-13 · Aufräumen im Code (keine sichtbare Änderung)
+- Die zwei längsten Teile des Bildaufbaus sind geteilt: der Wellen-Knopf und der Wechsel Welle ↔ Bauphase (Banner, Bilanz) stehen jetzt je für sich, ebenso das Zeichnen eines Gebäudes, seines Wegs und seines Rauchs. Die Meilenstein-Zeilen („Gold 685 → 1.085“) stehen in einer eigenen Datei. Im Spiel ändert sich nichts.
+
 ## v0.323.1 – 2026-12-13 · Rostfluss und Salzküste von außen geprüft (Codex #112)
 - Keine sichtbare Änderung. Codex hat Rostfluss mit vier Bauplänen auf Leicht, Normal und Eisern ganz durchgespielt (Bot): Mit vier Depots kostet die Herausforderung etwa drei Leben, auf Leicht gewinnt auch das Westufer ohne Brücke. An der Salzküste bringt die Weiche dem Armbrust-Plan 4 Leben mehr.
 

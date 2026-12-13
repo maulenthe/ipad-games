@@ -27,7 +27,7 @@ test('the folded report is a small button (≥ 44 px) at the top left', () => {
 
 test('a wave start folds the report; a new match clears it', () => {
   const main = read('src/main.js');
-  const start = main.indexOf('if (state.phase !== prevPhase) {');
+  const start = main.indexOf('function onPhaseChange() {'); // Code-Atlas: out of updateUI
   assert.ok(start > 0);
   assert.ok(main.slice(start, start + 400).includes('ui.foldReport()'));
   assert.ok((main.match(/ui\.clearReport\(\)/g) ?? []).length >= 3);

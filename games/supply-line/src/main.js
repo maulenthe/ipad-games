@@ -5,6 +5,7 @@ import { ammoComing } from './marks.js';
 import { tellNews } from './matchnews.js';
 import { thawCard } from './thawcard.js';
 import { milestoneDelta } from './sim/milestonedelta.js';
+import { milestoneLine } from './milestoneline.js';
 import { CONFIG, GAME } from './config.js';
 import { harmless, crashText } from './crash.js';
 import { t, LANG, low, fill } from './i18n.js';
@@ -1328,6 +1329,76 @@ function updateHeld(now) {
   return age;
 }
 
+/** The wave button and the wave preview for the current phase (Atlas: out of updateUI). */
+function updateWaveButton() {
+  if (state.phase === 'build') {
+    const bonus = earlyBonus(state);
+    // CEO Erstspieler-Pass 03.12. (Fachwörter): „wartet auf dich“ instead of „Countdown steht“.
+    const when = state.hold ? t('wartet auf dich') : t('sonst in {time}', { time: formatTime(state.countdown) });
+    const call = t('Welle {n} rufen', { n: state.wave + 1 });
+    const news = ui.waitingTitle(); // QA 2026-12-01: the first tap shows the waiting card
+    if (tutorialActive() && waveLocked(meta.tutorial, state.phase)) ui.setWave(call, lockText(meta.tutorial).sub, true, false);
+    else if (news) ui.setWave(news, t('Zuerst lesen ›'), true, true);
+    else {
+      // CEO 09.12. (Spaß-Tor „Depot mit Weiche“): an Arsenal that is not full yet says so before the early call.
+      // QA SOFORT 09.12. (Kupferschlucht W12): per ammo – „Arsenal: Bolzen ✓ · Spulen 9/64“, not one sum.
+      watchStores(state);
+      const ars = arsenalFill(state);
+      const fill = ars && ars.have < ars.cap ? ` · ${t('Arsenal: {goods}', { goods: ars.goods.map((x) => (x.have >= x.cap ? `${goodName(x.good)} ✓` : `${goodName(x.good)} ${fmt(x.have)}/${fmt(x.cap)}`)).join(' · ') })}` : '';
+      ui.setWave(call, `${t('+{gold} Gold', { gold: fmt(bonus) })}${fill} · ${when}`, true, !state.hold && state.countdown < 10, null, callCost(nextForecast()));
+    }
+    const piers = getMap(state.mapId).piers;
+    noteFire();
+    ui.setPreview(t('Welle {n}', { n: state.wave + 1 }), freshMarked(wavePreview(state.wave + 1, piers ? piers.length : 1, state)), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), advise() ? coverView() : plainCover(coverView()), countChange(state.wave + 1, state), withJump(supplyPreview(state)), steer.steerPreview(state), finalePreview());
+  } else if (state.phase === 'wave') {
+    // Spielgefühl (v0.46.0): the bar fills as the wave melts; a tap shows the enemy closest to the gate.
+    const p = waveProgress(state);
+    const front = p.left > state.spawnQueue.length;
+    // Clean-Pass 2026-12-03 (CEO 3): the wave number stands once, in the top bar – the button shows what is left.
+    ui.setWave(p.left === 1 ? t('1 Gegner übrig') : t('{n} Gegner übrig', { n: p.left }), front ? WAVE_RUN.show : WAVE_RUN.coming, front, false, p.share);
+    ui.setPreview(null, null);
+  } else {
+    ui.setWave(t('Statistik zeigen'), '', true, false);
+    ui.setPreview(null, null);
+  }
+}
+
+/** Once per phase change: the wave banner when a wave starts, the held wave and its report when it ends. */
+function onPhaseChange() {
+  if (state.phase === 'wave') {
+    const names = wavePreview(state.wave, 1, state).map((p) => CONFIG.enemies[p.type].name).join(' · ');
+    ui.foldReport(); // QA: the path entrance is free when the wave starts
+    waveStartAt = performance.now() / 1000;
+    heldReport(); // R1: called before the moment was over – the report comes now (folded, as always)
+    if (held) held.gold = 0; // the counter jumps to its value
+    // QA 07.12.: a build-phase message (tempo note) no longer holds; the call bonus is the banner's second part.
+    ui.dropToasts('build');
+    const bonus = callBonus ? ` · ${t('+{n} Gold fürs frühe Rufen', { n: fmt(callBonus) })}` : '';
+    callBonus = 0;
+    ui.showBanner(t('Welle {n}', { n: state.wave }), `${names}${bonus}`, CONFIG.anim.bannerSeconds * 1000);
+  }
+  if (state.phase === 'build' && prevPhase === 'wave') {
+    // SL-024: wave report instead of a short toast (not during the tutorial – it has its own cards).
+    const rep = waveReport(state);
+    const starLost = watch.starLostWave() === state.wave; // QA 2026-12-02: the report names the lost star
+    const h = state.stats.history;
+    const homesBefore = homeCount(h.slice(0, -1), startLives(state), waveCount(state)); // R2: the newest home comes with the coins
+    const report = () => {
+      if (rep && !tutorialActive()) {
+        const home = homeProgress(h, startLives(state), waveCount(state)); // QA-Spaß 09.12.: way to the next home
+        ui.showWaveReport({ ...rep, starLost, total: state.endless ? rep.series.length : waveCount(state), topName: rep.top ? def(rep.top.type).name : '', dryText: dryText(rep.dry), home: { ...home, fresh: home.n > homesBefore } });
+      } else if (rep?.lost) ui.showToast(t('Welle {n} überstanden · −{lost} ♥', { n: state.wave, lost: rep.lost }) + (starLost ? t(' · ★ Leben-Stern verloren') : ''), 3200, true, true); // QA: losses never read like a success
+      else ui.showToast(t('Welle {n} geschafft · +{gold} Gold', { n: state.wave, gold: state.lastBonus }) + (rep && rep.clean >= CONFIG.stats.cleanStreak ? t(' · ✓ {n} ohne Verlust', { n: rep.clean }) : ''), 2600, false, true);
+    };
+    // ART R1: the map shows the held wave first (light, flag, coins); report and chip come after it, never over it.
+    held = { of: state, at: performance.now() / 1000, plan: heldPlan(state, getNetwork(state)), gold: state.lastBonus, coins: false, report, homesBefore };
+    if (state.endless) updateRecord(); // endless: every survived wave counts for the record
+    watch.announceBoss();
+    ui.releaseUnlock();
+  }
+  prevPhase = state.phase;
+}
+
 function updateUI() {
   flow.sample(state);
   const heldAge = updateHeld(performance.now() / 1000);
@@ -1370,72 +1441,10 @@ function updateUI() {
     saver.saveMeta(meta);
     ui.showToast(CONFIG.sim.buildSpeedNote.replace('{n}', speed), 3600, false, true, 'build');
   }
-  if (state.phase === 'build') {
-    const bonus = earlyBonus(state);
-    // CEO Erstspieler-Pass 03.12. (Fachwörter): „wartet auf dich“ instead of „Countdown steht“.
-    const when = state.hold ? t('wartet auf dich') : t('sonst in {time}', { time: formatTime(state.countdown) });
-    const call = t('Welle {n} rufen', { n: state.wave + 1 });
-    const news = ui.waitingTitle(); // QA 2026-12-01: the first tap shows the waiting card
-    if (tutorialActive() && waveLocked(meta.tutorial, state.phase)) ui.setWave(call, lockText(meta.tutorial).sub, true, false);
-    else if (news) ui.setWave(news, t('Zuerst lesen ›'), true, true);
-    else {
-      // CEO 09.12. (Spaß-Tor „Depot mit Weiche“): an Arsenal that is not full yet says so before the early call.
-      // QA SOFORT 09.12. (Kupferschlucht W12): per ammo – „Arsenal: Bolzen ✓ · Spulen 9/64“, not one sum.
-      watchStores(state);
-      const ars = arsenalFill(state);
-      const fill = ars && ars.have < ars.cap ? ` · ${t('Arsenal: {goods}', { goods: ars.goods.map((x) => (x.have >= x.cap ? `${goodName(x.good)} ✓` : `${goodName(x.good)} ${fmt(x.have)}/${fmt(x.cap)}`)).join(' · ') })}` : '';
-      ui.setWave(call, `${t('+{gold} Gold', { gold: fmt(bonus) })}${fill} · ${when}`, true, !state.hold && state.countdown < 10, null, callCost(nextForecast()));
-    }
-    const piers = getMap(state.mapId).piers;
-    noteFire();
-    ui.setPreview(t('Welle {n}', { n: state.wave + 1 }), freshMarked(wavePreview(state.wave + 1, piers ? piers.length : 1, state)), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), advise() ? coverView() : plainCover(coverView()), countChange(state.wave + 1, state), withJump(supplyPreview(state)), steer.steerPreview(state), finalePreview());
-  } else if (state.phase === 'wave') {
-    // Spielgefühl (v0.46.0): the bar fills as the wave melts; a tap shows the enemy closest to the gate.
-    const p = waveProgress(state);
-    const front = p.left > state.spawnQueue.length;
-    // Clean-Pass 2026-12-03 (CEO 3): the wave number stands once, in the top bar – the button shows what is left.
-    ui.setWave(p.left === 1 ? t('1 Gegner übrig') : t('{n} Gegner übrig', { n: p.left }), front ? WAVE_RUN.show : WAVE_RUN.coming, front, false, p.share);
-    ui.setPreview(null, null);
-  } else {
-    ui.setWave(t('Statistik zeigen'), '', true, false);
-    ui.setPreview(null, null);
-  }
+  updateWaveButton();
 
   ui.setWaveRunning(state.phase === 'wave'); // QA 2026-11-30: stage cards only in the build phase
-  if (state.phase !== prevPhase) {
-    if (state.phase === 'wave') {
-      const names = wavePreview(state.wave, 1, state).map((p) => CONFIG.enemies[p.type].name).join(' · ');
-      ui.foldReport(); // QA: the path entrance is free when the wave starts
-      waveStartAt = performance.now() / 1000;
-      heldReport(); // R1: called before the moment was over – the report comes now (folded, as always)
-      if (held) held.gold = 0; // the counter jumps to its value
-      // QA 07.12.: a build-phase message (tempo note) no longer holds; the call bonus is the banner's second part.
-      ui.dropToasts('build');
-      const bonus = callBonus ? ` · ${t('+{n} Gold fürs frühe Rufen', { n: fmt(callBonus) })}` : '';
-      callBonus = 0;
-      ui.showBanner(t('Welle {n}', { n: state.wave }), `${names}${bonus}`, CONFIG.anim.bannerSeconds * 1000);
-    }
-    if (state.phase === 'build' && prevPhase === 'wave') {
-      // SL-024: wave report instead of a short toast (not during the tutorial – it has its own cards).
-      const rep = waveReport(state);
-      const starLost = watch.starLostWave() === state.wave; // QA 2026-12-02: the report names the lost star
-      const h = state.stats.history;
-      const homesBefore = homeCount(h.slice(0, -1), startLives(state), waveCount(state)); // R2: the newest home comes with the coins
-      const report = () => {
-        if (rep && !tutorialActive()) {
-          const home = homeProgress(h, startLives(state), waveCount(state)); // QA-Spaß 09.12.: way to the next home
-          ui.showWaveReport({ ...rep, starLost, total: state.endless ? rep.series.length : waveCount(state), topName: rep.top ? def(rep.top.type).name : '', dryText: dryText(rep.dry), home: { ...home, fresh: home.n > homesBefore } });
-        } else if (rep?.lost) ui.showToast(t('Welle {n} überstanden · −{lost} ♥', { n: state.wave, lost: rep.lost }) + (starLost ? t(' · ★ Leben-Stern verloren') : ''), 3200, true, true); // QA: losses never read like a success
-        else ui.showToast(t('Welle {n} geschafft · +{gold} Gold', { n: state.wave, gold: state.lastBonus }) + (rep && rep.clean >= CONFIG.stats.cleanStreak ? t(' · ✓ {n} ohne Verlust', { n: rep.clean }) : ''), 2600, false, true);
-      };
-      // ART R1: the map shows the held wave first (light, flag, coins); report and chip come after it, never over it.
-      held = { of: state, at: performance.now() / 1000, plan: heldPlan(state, getNetwork(state)), gold: state.lastBonus, coins: false, report, homesBefore };
-      if (state.endless) updateRecord(); // endless: every survived wave counts for the record
-      watch.announceBoss();
-      ui.releaseUnlock();
-    }
-    prevPhase = state.phase;
-  }
+  if (state.phase !== prevPhase) onPhaseChange();
   // Gesellschafter 07.12. „Meilensteine in den Hintergrund“: an open offer waits as a button, the match runs on.
   ui.setMilestoneChip(state.milestoneOffer && !isOver(state) ? fill(CONFIG.milestones.chip, { n: state.milestoneOffer.wave }) : null);
   const land = state.milestoneOffer || isOver(state) ? 0 : landSpots().length; // the milestone offer has the place first
@@ -1446,23 +1455,6 @@ function updateUI() {
     saver.save(state);
     updateRecord();
     openEndScreen();
-  }
-}
-
-/** SL-071: one row of milestoneDelta as text („Gold 685 → 1.085“). */
-function milestoneLine(d) {
-  const v = { a: fmt(d.from), b: fmt(d.to), n: d.n, w: d.wave };
-  switch (d.kind) {
-    case 'lives': return t('♥ {a} → {b} nach Welle {w}', v);
-    case 'gold': return t('Gold {a} → {b}', v);
-    case 'bossFp': return d.wave ? t('FP {a} → {b} ab Welle {w}', v) : t('FP {a} → {b} je Boss', v);
-    case 'depotCost': return t('{n} Depots · nächstes {a} → {b} Gold', v);
-    case 'buildTime': return t('Bauphase {a} → {b} s', v);
-    case 'waveGold': return t('Gold je Welle {a} → {b}', v);
-    case 'extraction': return t('{n} Werke: {a} → {b} Güter/min', { ...v, a: fmtNum(d.from), b: fmtNum(d.to) });
-    case 'bossHp': return t('Boss-LP {a} → {b} (Welle {w})', v);
-    case 'enemySpeed': return t('Zeit im Turmfeuer {a} → {b} s', { a: fmtNum(Math.round(d.from * 10) / 10), b: fmtNum(Math.round(d.to * 10) / 10) });
-    default: return '';
   }
 }
 

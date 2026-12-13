@@ -25,11 +25,27 @@ test('Code-Atlas: render.js stays at 1400 lines or less – upgrade moments, bui
 });
 
 test('Code-Atlas: main.js shrinks – tutorial flow in coachflow.js, debug hooks in devhooks.js, supply line in supplypreview.js, ★ question in steerview.js', () => {
-  assert.ok(lines('main.js') <= 1870, `main.js ${lines('main.js')} lines`);
+  assert.ok(lines('main.js') <= 1862, `main.js ${lines('main.js')} lines`);
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.match(main, /import \{ createCoachFlow \} from '\.\/coachflow\.js';/);
   assert.match(main, /import \{ installDevHooks \} from '\.\/devhooks\.js';/);
   assert.match(main, /import \{ createSupplyPreview \} from '\.\/supplypreview\.js';/);
+  assert.match(main, /import \{ milestoneLine \} from '\.\/milestoneline\.js';/);
   assert.match(main, /const steer = createSteerView\(\{ state: \(\) => state, fc \}\);/);
   assert.doesNotMatch(main, /function updateTutorial|window\.__game = |function supplyPreview|function steerPreview|function updateSteerTrial/);
+});
+
+// Code-Atlas Scheibe 33 (13.12.): the two longest functions of the frame split in parts that say what they do.
+const bodyLines = (f, head) => {
+  const src = readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8').split('\n');
+  const i = src.findIndex((l) => l.startsWith(head));
+  const ind = head.match(/^ */)[0];
+  return src.slice(i).findIndex((l) => l === `${ind}}`);
+};
+
+test('Code-Atlas: updateUI and drawBuildings stay under 80 lines – wave button, phase change, piece, way and smoke apart', () => {
+  assert.ok(bodyLines('main.js', 'function updateUI() {') <= 80, `updateUI ${bodyLines('main.js', 'function updateUI() {')} lines`);
+  assert.ok(bodyLines('render.js', '  function drawBuildings(') <= 80, `drawBuildings ${bodyLines('render.js', '  function drawBuildings(')} lines`);
+  for (const head of ['function updateWaveButton() {', 'function onPhaseChange() {']) assert.ok(bodyLines('main.js', head) > 0, head);
+  for (const head of ['  function drawPiece(', '  function drawWay(', '  function drawSmoke(']) assert.ok(bodyLines('render.js', head) > 0, head);
 });

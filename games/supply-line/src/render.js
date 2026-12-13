@@ -590,6 +590,55 @@ export function createRenderer(canvas) {
   /** Leistung: the visible world rectangle of this frame (set in draw()), for culling buildings. */
   const cull = { x0: -Infinity, y0: -Infinity, x1: Infinity, y1: Infinity };
 
+  /** The piece itself: landing (ART P1, `pose`) or stamped in place. False while it is still above the board. */
+  function drawPiece(b, x, y, s, T, time, aim, pose) {
+    if (!pose) {
+      stampsOn(true);
+      drawBuildingShape(ctx, b.type, x, y, s, b, time, aim);
+      stampsOn(false);
+      return true;
+    }
+    if (pose.alpha <= 0) return false;
+    ctx.save();
+    ctx.globalAlpha = pose.alpha;
+    ctx.translate(x + s / 2, y + s + pose.dy * T);
+    ctx.scale(pose.scale, pose.scale);
+    ctx.translate(-(x + s / 2), -(y + s));
+    drawBuildingShape(ctx, b.type, x, y, s, b, time, aim);
+    ctx.restore();
+    return true;
+  }
+
+  /** ART S1/S2: the way shows on the piece; the Leitstelle beam turns while carriers run. */
+  function drawWay(b, x, y, s, T, time, now, dt) {
+    if (b.type === 'hq' && b.branch === 0 && time !== beamTime && (b.load ?? 0) > THEME.branch.mast.busy) beamAngle += dt * TAU / THEME.branch.mast.turn;
+    if (b.type === 'hq') beamTime = time;
+    drawBranch(ctx, b, x, y, s, zoomNow, socketLamp, beamAngle);
+    const bu = branchUp(b, now); // ART S3 „Wahl getroffen“: the new part lands like P2 (drop, ring pulse, sparks)
+    if (bu) upgradeBurst(x + s / 2, y + s / 2, s, bu, T);
+  }
+
+  /** Smoke of one building: the first cloud of a new factory (ART P1.5), the HQ chimneys, production steam. */
+  function drawSmoke(state, b, d, x, y, s, time, pose) {
+    if (pose?.detail != null && d.recipe && !d.tower) {
+      const p = pose.detail;
+      puff(x + s * 0.65, y + s * (0.35 - p * 0.5), s * (0.1 + p * 0.12), 0.5 * (1 - p));
+    }
+    if (b.type === 'hq') { // always: the HQ is the heart of the network
+      for (let i = 0; i < 2; i++) {
+        const ph = (time * 0.32 + i * 0.5) % 1;
+        puff(x + s * (0.25 + i * 0.47) + ph * s * 0.12, y - ph * s * 0.38, s * (0.06 + ph * 0.09), 0.4 * (1 - ph));
+      }
+    }
+    if (b.working) { // every few seconds
+      const frost = frostOf(state, b); // ART K2: a frozen hall puffs 2.5× as seldom, its smoke rises slowly
+      const ph = ((time * 0.5) / frost + b.id * 0.37) % 1;
+      const rise = frost > 1 ? THEME.factory.frost.smokeRise : 1;
+      const [sx, sy] = hallKind(b.type) ? HALL_SPOTS.smoke : [0.24, 0.05]; // ART I1: halls smoke from the right chimney
+      puff(x + s * sx, y + s * (sy - ph * 0.3 * rise), s * (0.08 + ph * 0.08), 0.45 * (1 - ph));
+    }
+  }
+
   function drawBuildings(state, view, T, time, now, dt) {
     waveNow = state.phase === 'wave';
     gauges.begin(zoomNow, lodNow, waveNow);
@@ -634,53 +683,14 @@ export function createRenderer(canvas) {
       if (pose?.corners && zoomNow >= A.build.minZoom) drawCorners(ctx, x, y, s, T, pose.corners, zoomNow);
       if (b.type === 'hq') drawHqAura(state, b, x, y, s, T, now);
       if (d.tower && b.ups && Math.max(b.ups[0], b.ups[1]) >= 4) masterGlow(b, x + s / 2, y + s / 2, s);
-      if (pose) {
-        if (pose.alpha <= 0) continue; // the corners mark the spot, the piece is still above the board
-        ctx.save();
-        ctx.globalAlpha = pose.alpha;
-        ctx.translate(x + s / 2, y + s + pose.dy * T);
-        ctx.scale(pose.scale, pose.scale);
-        ctx.translate(-(x + s / 2), -(y + s));
-        drawBuildingShape(ctx, b.type, x, y, s, b, time, aim);
-        ctx.restore();
-      } else {
-        stampsOn(true);
-        drawBuildingShape(ctx, b.type, x, y, s, b, time, aim);
-        stampsOn(false);
-      }
+      if (!drawPiece(b, x, y, s, T, time, aim, pose)) continue; // the corners mark the spot, the piece is still above the board
       if (d.tower) drawChainDot(ctx, x + s / 2, y + s / 2, s, CHAIN_OF_TOWER[b.type]); // ART I2: chain dot on the socket
       if (b.type === 'depot' || b.type === 'hq') drawDepotStore(ctx, state, b, x, y, s, zoomNow);
       if (notch.n && d.tower && zoomNow >= THEME.branch.detailZoom && !notch.skip.includes(b.type) && net.online(b)) drawArmsNotch(ctx, x, y, s, notch.n);
-      if (b.branch != null) { // ART S1/S2: the way shows on the piece; the Leitstelle beam turns while carriers run
-        if (b.type === 'hq' && b.branch === 0 && time !== beamTime && (b.load ?? 0) > THEME.branch.mast.busy) beamAngle += dt * TAU / THEME.branch.mast.turn;
-        if (b.type === 'hq') beamTime = time;
-        drawBranch(ctx, b, x, y, s, zoomNow, socketLamp, beamAngle);
-        const bu = branchUp(b, now); // ART S3 „Wahl getroffen“: the new part lands like P2 (drop, ring pulse, sparks)
-        if (bu) upgradeBurst(x + s / 2, y + s / 2, s, bu, T);
-      }
+      if (b.branch != null) drawWay(b, x, y, s, T, time, now, dt);
       if (up) upgradeBurst(x + s / 2, y + s / 2, s, up, T);
-      if (pose?.detail != null && d.recipe && !d.tower) { // ART P1.5: the first smoke cloud of a new factory
-        const p = pose.detail;
-        puff(x + s * 0.65, y + s * (0.35 - p * 0.5), s * (0.1 + p * 0.12), 0.5 * (1 - p));
-      }
-
-      if (b.type === 'hq') {
-        // chimney smoke (always: the HQ is the heart of the network) and a name plate
-        for (let i = 0; i < 2; i++) {
-          const ph = (time * 0.32 + i * 0.5) % 1;
-          puff(x + s * (0.25 + i * 0.47) + ph * s * 0.12, y - ph * s * 0.38, s * (0.06 + ph * 0.09), 0.4 * (1 - ph));
-        }
-        drawHqPlate(ctx, b, x, y, s); // sitemarks.js
-      }
-
-      // Production steam, every few seconds
-      if (b.working) {
-        const frost = frostOf(state, b); // ART K2: a frozen hall puffs 2.5× as seldom, its smoke rises slowly
-        const ph = ((time * 0.5) / frost + b.id * 0.37) % 1;
-        const rise = frost > 1 ? THEME.factory.frost.smokeRise : 1;
-        const [sx, sy] = hallKind(b.type) ? HALL_SPOTS.smoke : [0.24, 0.05]; // ART I1: halls smoke from the right chimney
-        puff(x + s * sx, y + s * (sy - ph * 0.3 * rise), s * (0.08 + ph * 0.08), 0.45 * (1 - ph));
-      }
+      drawSmoke(state, b, d, x, y, s, time, pose);
+      if (b.type === 'hq') drawHqPlate(ctx, b, x, y, s); // sitemarks.js
 
       if (d.tower) gauges.tower(state, b, x, y, s, now);
       else gauges.store(state, b, d, x, y, s);
