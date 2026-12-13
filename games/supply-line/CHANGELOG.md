@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.322.1 – 2026-12-13 · Aufräumen im Code (keine sichtbare Änderung)
+- Alle Texte auf der Karte (Bau-Geist, Brand, „leer“, „+ Depot“, „Geätzt“, Lücken im Netz, Depot-Vorschläge) stehen jetzt in einer eigenen Datei. Die Zeichen-Datei der Karte hat damit unter 1.400 Zeilen. Im Spiel ändert sich nichts.
+
 ## v0.322.0 – 2026-12-13 · Jedes Schild auf der Karte spricht dieselbe Sprache
 - **Der Bau-Geist sagt es lesbar:** Ziehst du einen Turm oder ein Gebäude über die Karte, steht sein Text („✓ Trifft Nord + Süd“, „⚠ Feld leer – 0 Holz“) jetzt im gleichen Schild wie alle anderen: dunkle Pille, grüner Rand für gut, oranger Rand für Vorsicht. Das Schild steht über dem Geist, nicht unter deinem Finger, und ist bei jedem Zoom gleich groß. Weit herausgezoomt wird es nie zu einem Punkt.
 - **„Geätzt: +40 % Schaden“ steht neben dem Gegner, nicht auf ihm:** Das Schild am ersten geätzten Gegner (Salzküste) hat jetzt die gleiche Form, eine Linie zum Gegner und weicht Türmen und Karten aus.

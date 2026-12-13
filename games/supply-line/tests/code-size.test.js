@@ -13,14 +13,15 @@ test('Code-Atlas: ui.js stays at 1500 lines or less; the wave preview and the ch
   assert.match(ui, /import \{ createChoiceWindows \} from '\.\/choicewindow\.js';/);
 });
 
-test('Code-Atlas: render.js stays at 1500 lines or less – upgrade moments, build ghost, dry marks and enemies live in their own files', () => {
-  assert.ok(lines('render.js') <= 1500, `render.js ${lines('render.js')} lines`);
+test('Code-Atlas: render.js stays at 1400 lines or less – upgrade moments, build ghost, dry marks, enemies and map text live in their own files', () => {
+  assert.ok(lines('render.js') <= 1400, `render.js ${lines('render.js')} lines`);
   const render = readFileSync(new URL('../src/render.js', import.meta.url), 'utf8');
   assert.match(render, /createUpgradeFx\(ctx, \{ zoom: \(\) => zoomNow, lamp: \(\) => socketLamp \}\)/);
   assert.match(render, /createGhostView\(ctx, \{ zoom: \(\) => zoomNow, badge, signs: signQ \}\)/);
   assert.match(render, /import \{ drawDryMarks \} from '\.\/drymarks\.js';/);
   assert.match(render, /createEnemyPass\(ctx, \{ zoom: \(\) => zoomNow, cull, signs: signQ, smoke: \(\) => smokeCol \}\)/);
-  assert.doesNotMatch(render, /function drawGhost|function drawDryMarks|function drawEnemyPass|function drawStatus/);
+  assert.match(render, /createSignLayer\(ctx\)/);
+  assert.doesNotMatch(render, /function drawGhost|function drawDryMarks|function drawEnemyPass|function drawStatus|function drawLabels|function drawPlateSigns|function pill\(/);
 });
 
 test('Code-Atlas: main.js shrinks – tutorial flow in coachflow.js, debug hooks in devhooks.js, supply line in supplypreview.js, ★ question in steerview.js', () => {
