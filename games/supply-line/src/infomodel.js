@@ -38,6 +38,31 @@ import { hitGrade, GRADE, bossHit, dodgeOn } from './sim/combat.js';
 import { armorWord } from './sim/breach.js';
 import { reserveInfo, reserveText, finiteGood } from './sim/reserves.js';
 import { ammoComing } from './marks.js';
+import { dealtPerGold } from './sim/stats.js';
+
+/**
+ * QA-Spaß 13.12. (Vorposten, „Zeig, was der Brand tut“): what tower b did in the last finished wave, as lines under
+ * „Details“ (the head keeps ammo and Engpass, HUD-Entwurf): „Welle 20“ – its damage; „Brand“ – for the fire tower of the
+ * wave the most enemies burning at once; „Je Gold“ – damage per gold of its type, with a second type the best other one.
+ * Short labels: the label column holds about 11 characters at 1180 × 820. [] before the first wave or for a tower
+ * built after it.
+ */
+export function waveGainLines(state, b) {
+  const s = state.stats;
+  if (!(b.id in (s?.lastDealt ?? {}))) return [];
+  const out = [];
+  const per = dealtPerGold(state);
+  const other = Object.keys(per).filter((k) => k !== b.type).sort((x, y) => per[y] - per[x])[0];
+  const fire = s.history.at(-1)?.fire;
+  const dmg = t('{n} Schaden', { n: fmtNum(s.lastDealt[b.id]) });
+  out.push([t('Welle {n}', { n: s.history.at(-1).wave }), dmg, ['damage']]);
+  if (fire?.id === b.id) out.push([t('Brand'), t('{n} Gegner zugleich', { n: fire.foes }), ['burn']]);
+  if (b.type in per) {
+    const own = t('{n} Schaden', { n: fmtNum(per[b.type]) });
+    out.push([t('Je Gold'), other ? `${own} · ${def(other).name} ${fmtNum(per[other])}` : own, ['damage']]);
+  }
+  return out;
+}
 import { coneEffect } from './sim/corrosion.js';
 import { factoryView, factoryWayView } from './factoryview.js';
 import { steerOf } from './sim/steer.js';
@@ -363,6 +388,7 @@ export function createInfoModel(host) {
         const have = b.input[ts.ammo];
         const cap = capOf(state, b, ts.ammo);
         lines.push([t('Munition'), `${have} / ${cap}`, [ts.ammo], 'ammo', cap > 0 ? Math.min(1, have / cap) : 0, ammoWord(have, cap)]);
+        lines.push(...waveGainLines(state, b)); // QA-Spaß 13.12.: what this tower did in the last wave, per gold
         // SL-053 probe: veteran rank with the progress to the next one (5th value: bar share, ui.js `.line.rank`).
         const vet = rankInfo(state, b);
         if (vet) lines.push([t('Rang'), rankLine(vet), null, 'rank', vet.progress]);

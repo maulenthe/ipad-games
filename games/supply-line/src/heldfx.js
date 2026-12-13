@@ -11,6 +11,7 @@
 import { CONFIG } from './config.js';
 import { THEME } from './theme.js';
 import { centerOf, def } from './sim/network.js';
+import { t, int } from './i18n.js';
 
 const TAU = Math.PI * 2;
 const H = () => CONFIG.anim.held;
@@ -219,4 +220,19 @@ export function homeProgress(history, startLives, total) {
   const late = (history.at(-1)?.wave ?? 0) >= total; // the next wave is an endless one
   const every = late ? R.endless : R.every;
   return { n: Math.floor(camp / R.every) + Math.floor(endless / R.endless), next: every - ((late ? endless : camp) % every), every };
+}
+
+/**
+ * QA-Spaß 13.12. (Vorposten, „Zeig, was der Brand tut“): the label over the flamer of the held wave (history entry
+ * `fire` of sim/stats.js recordWave) – { text, x, y (world px, bottom of the pill), alpha } from CONFIG.stats.fireTag.at
+ * s after the hold for `seconds` s, or null.
+ */
+export function fireTag(fire, b, age, T) {
+  const C = CONFIG.stats.fireTag;
+  const a = age - C.at;
+  if (!fire || !b || a < 0 || a > C.seconds) return null;
+  return {
+    text: t('🔥 {n} Gegner zugleich · {dmg}', { n: fire.foes, dmg: t('{n} Schaden', { n: int(fire.dmg) }) }),
+    x: centerOf(b).x * T, y: b.row * T, alpha: clamp01(Math.min(a, C.seconds - a) / C.fade),
+  };
 }

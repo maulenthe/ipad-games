@@ -77,7 +77,7 @@ import { createCamView } from './camview.js';
 import { drawNetAims } from './netaimview.js';
 import { createShowcase, stepShowcase, showcaseView } from './sim/showcase.js';
 import { fieldsOpenedBy } from './sim/fields.js';
-import { heldPlan, drawHeld, flagPose, arrowLoud, coinCount, goldShown, homeCount, homeProgress } from './heldfx.js';
+import { heldPlan, drawHeld, flagPose, arrowLoud, coinCount, goldShown, homeCount, homeProgress, fireTag } from './heldfx.js';
 
 applyTheme(document.documentElement);
 const canvas = document.getElementById('game');
@@ -1549,6 +1549,13 @@ function homesNow(now) {
   return homesMemo.n;
 }
 
+/** QA-Spaß 13.12.: „🔥 9 Gegner zugleich · 1.240 Schaden“ over the flamer of the held wave (heldfx.js fireTag), or null. */
+function fireTagView(now) {
+  if (held?.of !== state || state.phase !== 'build') return null;
+  const f = state.stats?.history.at(-1)?.fire;
+  return f ? fireTag(f, state.buildings.find((b) => b.id === f.id), now - held.at, T) : null;
+}
+
 /** ART R1: the deferred report of the held wave (once). */
 function heldReport() {
   if (!held?.report) return;
@@ -1994,7 +2001,7 @@ const loop = createLoop({
       const flag = flagPose(state.phase, sinceHeld, now - waveStartAt);
       flagPhase += Math.min(0.1, Math.max(0, now - flagLast)) * flag.flutter * (speed ? 1 : 0); // stands still in a pause
       flagLast = now;
-      renderer.draw(state, cam, { flag: flag.lift, flagPhase, arrows: arrowLoud(state.phase, sinceHeld, now - waveStartAt), homes: homesNow(now), valid: validGrid, showNet: netShown, selectedId, tool, ghost, plan: shownPlan()?.steps ?? null, suggest, supply, wayGain: info.wayView(), landSpots: landSpots(), breach: breachView(), breachPlate: !ui.isModalOpen(), front: front.shown, cover: cover.shown, dry: dryMarkView(now), gaps: netGaps(state), gapStar: gapCostsStar(state), labelBox: gapLabelBox(), soon, signRoutes: mapWatch.view.signed, avoid: mapWatch.view.avoid, speed, time: state.time, now, layers: probeLayers });
+      renderer.draw(state, cam, { flag: flag.lift, flagPhase, arrows: arrowLoud(state.phase, sinceHeld, now - waveStartAt), homes: homesNow(now), fireTag: fireTagView(now), valid: validGrid, showNet: netShown, selectedId, tool, ghost, plan: shownPlan()?.steps ?? null, suggest, supply, wayGain: info.wayView(), landSpots: landSpots(), breach: breachView(), breachPlate: !ui.isModalOpen(), front: front.shown, cover: cover.shown, dry: dryMarkView(now), gaps: netGaps(state), gapStar: gapCostsStar(state), labelBox: gapLabelBox(), soon, signRoutes: mapWatch.view.signed, avoid: mapWatch.view.avoid, speed, time: state.time, now, layers: probeLayers });
     }
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },

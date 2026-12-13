@@ -1416,6 +1416,11 @@ export function createRenderer(canvas) {
     }, terrainCache.hidden, homesOf(map, view.homes ?? 0));
     // QA-Spaß 09.12.: a new home shows „Neu bewohnt“ for CONFIG.anim.held.home.sign s (a label: it moves off cards and the HUD)
     for (const s of homeSigns) labelQ.push({ gap: false, prio: 3, text: t('Neu bewohnt'), x: s.x, y: s.y, edge: THEME.held.dot, size: 0, alpha: s.a });
+    const ft = view.fireTag; // QA-Spaß 13.12.: the fire of the held wave over its flamer (heldfx.js fireTag)
+    if (ft) { // a gap pill: ≥ 15 screen px like body text (a tile pill is ~8 px at the usual zoom)
+      const size = Math.max(T * 0.3, 15 / cam.zoom);
+      labelQ.push({ gap: true, prio: 3, text: ft.text, x: ft.x, y: ft.y - size * 0.9, edge: THEME.fire, size, alpha: ft.alpha });
+    }
     drawBiomeLive(ctx, map, T, now); // ART B2: surf, waves, lighthouse beam (coast only)
     drawWinterLive(ctx, state, map, T, now, (b) => CONFIG.buildings[b.type]?.size ?? 1); // ART B3.2: ice holes
 

@@ -55,6 +55,9 @@ export function newStats() {
     waveBrood: {}, // QA 09.12.: boss type -> lives its brood cost in the running wave
     waveArmor: {}, // QA 08.12.: tower type -> [damage on armoured enemies before armour, damage armour took] in the running wave
     etch: { foes: 0, dmg: 0, kills: 0 }, // probe „Säure frisst Panzer“: etched armour, extra damage of other towers, falls
+    waveDealt: {}, // QA-Spaß 13.12. („Zeig, was der Brand tut“): tower id -> damage in the running wave
+    waveFire: {}, // ... tower id -> most enemies burning from it at the same time in the running wave
+    lastDealt: {}, // ... tower id -> damage in the last finished wave (every tower standing at its end, 0 included)
   };
 }
 
@@ -94,6 +97,54 @@ export function recordKill(state, src) {
     if (s.best && s.best.id === src.id) { s.best.kills = src.kills; s.best.ups[0] = ups[0]; s.best.ups[1] = ups[1]; }
     else s.best = { id: src.id, type: src.type, kills: src.kills, ups: [ups[0], ups[1]] };
   }
+}
+
+/** QA-Spaß 13.12.: damage `dmg` of tower src in the running wave (src.dealt counts the whole match). */
+export function recordDealt(state, src, dmg) {
+  const w = (state.stats.waveDealt ??= {});
+  w[src.id] = (w[src.id] ?? 0) + dmg;
+}
+
+const burning = new Map(); // reused: tower id -> enemies burning from it this tick
+/** QA-Spaß 13.12.: the peak of enemies burning at once per tower in the running wave (once per enemy step). */
+export function recordFire(state) {
+  burning.clear();
+  for (const e of state.enemies) if (e.burnT > 0 && e.hp > 0) burning.set(e.burnSrc, (burning.get(e.burnSrc) ?? 0) + 1);
+  if (!burning.size) return;
+  const w = (state.stats.waveFire ??= {});
+  for (const [id, n] of burning) if (n > (w[id] ?? 0)) w[id] = n;
+}
+
+/**
+ * QA-Spaß 13.12. (Vorposten, „den Flammenwerfer bemerke ich nicht“): the fire of the wave – the tower with the most
+ * enemies burning at once (ties: more damage), { id, foes, dmg }, or null below CONFIG.stats.fireMin enemies.
+ */
+export function waveFireOf(state) {
+  const s = state.stats;
+  let best = null;
+  for (const [id, foes] of Object.entries(s.waveFire ?? {})) {
+    const dmg = Math.round(s.waveDealt?.[id] ?? 0);
+    if (foes < CONFIG.stats.fireMin || !state.buildings.some((b) => b.id === Number(id))) continue;
+    if (!best || foes > best.foes || (foes === best.foes && dmg > best.dmg)) best = { id: Number(id), foes, dmg };
+  }
+  return best;
+}
+
+/**
+ * QA-Spaß 13.12.: damage per gold in the last wave by tower type (towers standing at its end): { type: n } (0.1 steps).
+ * Gold = everything invested in them (build and upgrades); kit towers (0 gold) do not count.
+ */
+export function dealtPerGold(state) {
+  const last = state.stats?.lastDealt ?? {};
+  const dmg = {}, gold = {};
+  for (const b of state.buildings) {
+    if (!(b.id in last) || !(b.invested > 0)) continue;
+    dmg[b.type] = (dmg[b.type] ?? 0) + last[b.id];
+    gold[b.type] = (gold[b.type] ?? 0) + b.invested;
+  }
+  const out = {};
+  for (const k of Object.keys(gold)) out[k] = Math.round((dmg[k] / gold[k]) * 10) / 10;
+  return out;
 }
 
 /** An enemy of this type reached the end of the path and cost `lives` lives. */
@@ -233,11 +284,17 @@ export function recordWave(state) {
   s.waveArmor = {};
   const brood = Object.keys(s.waveBrood ?? {}).length ? s.waveBrood : null;
   s.waveBrood = {};
+  const fire = waveFireOf(state);
+  s.lastDealt = {};
+  for (const b of state.buildings) if (def(b.type)?.tower) s.lastDealt[b.id] = Math.round(s.waveDealt?.[b.id] ?? 0);
+  s.waveDealt = {};
+  s.waveFire = {};
   s.history.push({
     wave: state.wave, lives: state.lives, gold: state.gold, leaked: s.leaked, time: Math.round(state.time),
     earned: s.earned, delivered: s.delivered, kills: s.kills, towerTime: s.towerTime, readyTime: s.readyTime, top, dry,
     ...(armor ? { armor } : {}),
     ...(brood ? { brood } : {}),
+    ...(fire ? { fire } : {}),
   });
 }
 

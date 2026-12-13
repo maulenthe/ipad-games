@@ -5,7 +5,7 @@ import { getNetwork, def, centerOf } from './network.js';
 import { capOf, ammoUse } from './tech.js';
 import { towerStats, towerRange, armsMul, statsFor } from './towers.js';
 import { rateFactor, ammoFactor } from './service.js';
-import { recordKill, recordEarn, recordLeak, recordArmor } from './stats.js';
+import { recordKill, recordEarn, recordLeak, recordArmor, recordDealt, recordFire } from './stats.js';
 import { bossFp } from './milestones.js';
 import { talentMul } from './talents.js';
 import { modMul } from './modifiers.js';
@@ -82,6 +82,7 @@ function stepHealers(state, dt) {
 
 export function stepEnemies(state, dt) {
   stepHealers(state, dt);
+  recordFire(state); // QA-Spaß 13.12.: most enemies burning at once per tower
   const map = getMap(state.mapId);
   const list = state.enemies;
   const speedMul = modMul(state, 'enemySpeed');
@@ -223,7 +224,7 @@ export function damageEnemy(state, e, amount, src = null, pierce = 0, shieldMul 
     const vsShield = amount * vm * shieldMul;
     const absorbed = Math.min(e.shield, vsShield);
     e.shield -= absorbed;
-    if (src) src.dealt = (src.dealt ?? 0) + absorbed;
+    if (src) { src.dealt = (src.dealt ?? 0) + absorbed; recordDealt(state, src, absorbed); }
     amount = (vsShield - absorbed) / (shieldMul * vm);
     if (amount <= 1e-9) return;
   }
@@ -236,7 +237,7 @@ export function damageEnemy(state, e, amount, src = null, pierce = 0, shieldMul 
   if (etch > 0) recordEtch(state, e, dmg - Math.min(e.hp, hitDamage(e.type, amount, pierce) * vm), src);
   if (src && CONFIG.enemies[e.type].armor) recordArmor(state, src.type, Math.min(e.hp, amount * vm), dmg); // QA 08.12.: „Bolzen prallen ab“
   e.hp -= dmg;
-  if (src) src.dealt = (src.dealt ?? 0) + dmg;
+  if (src) { src.dealt = (src.dealt ?? 0) + dmg; recordDealt(state, src, dmg); }
   if (e.hp <= 0) {
     const d = CONFIG.enemies[e.type];
     state.gold += d.gold;

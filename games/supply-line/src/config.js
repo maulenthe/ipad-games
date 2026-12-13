@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.310.1',
+  version: '0.311.0',
 };
 
 export const CONFIG = {
@@ -760,6 +760,9 @@ export const CONFIG = {
     // Build categories -> spending bucket (everything else counts as "Netz und Labor").
     buckets: { rohstoffe: 'industry', verarbeitung: 'industry', tuerme: 'towers', logistik: 'network' },
     bucketNames: { industry: 'Industrie', towers: 'Türme', network: 'Netz und Labor' },
+    // QA-Spaß 13.12. (Vorposten, „Zeig, was der Brand tut“): after a held wave the flamer with the most enemies burning at
+    // once (at least fireMin) shows „🔥 9 Gegner zugleich · 1.240 Schaden“ from `at` s for `seconds` s (fades `fade` s).
+    fireMin: 3, fireTag: { at: 1.2, seconds: 9, fade: 0.6 },
     readyWarn: 0.85, // below this share of wave time with ammo, the tip (and the wave report) blames the supply
     cleanStreak: 2, // Spielgefühl: from this many waves in a row without a lost life the report shows „✓ N ohne Verlust“
     // QA 2026-11-30: gold that buys this many crossbows while lives are missing counts as "nicht genutzt"

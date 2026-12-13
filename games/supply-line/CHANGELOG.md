@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.311.0 – 2026-12-13 · Du siehst, was der Flammenwerfer tut
+- **Nach jeder Welle über dem Flammenwerfer:** Hat ein Flammenwerfer mindestens 3 Gegner zugleich in Brand gesetzt, steht nach der Welle ein Schild über ihm: „🔥 9 Gegner zugleich · 1.240 Schaden“. Es zeigt den Flammenwerfer mit dem größten Brand der Welle und bleibt etwa 9 Sekunden.
+- **Im Turm-Fenster unter „Details“, für jeden Turm:** „Welle 20 · 2.091 Schaden“ (was dieser Turm in der letzten Welle getan hat) und „Je Gold · 6,1 Schaden · Armbrust 3,8“ (Schaden der letzten Welle je Gold, das in diese Turmart geflossen ist, neben der besten anderen Turmart). Beim Flammenwerfer mit dem größten Brand steht zusätzlich „Brand · 5 Gegner zugleich“.
+- So erkennst du die Rolle jeder Waffe: Auf Vorposten liegt der Flammenwerfer bei kleinen Wellen unter der Armbrust und bei großen Gruppen weit darüber (Welle 21: 9,7 gegen 4,9 je Gold).
+
 ## v0.310.1 – 2026-12-13 · Aufräumen im Code (keine sichtbare Änderung)
 - Was das Forschungsfenster zeigt (Knoten, Kosten, Sperren, FP je Minute), rechnet jetzt eine eigene Datei. Im Spiel ändert sich nichts.
 
