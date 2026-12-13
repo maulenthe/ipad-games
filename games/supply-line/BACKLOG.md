@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **v0.328.0 – Küste mit Tiefe (ART AB1–AB3):** `src/seaview.js` – Tiefe als Verlauf (euklidisch, 4 px je Feld), Glitzer statt Wellen-Raster, Kai-Schatten mit Wasserlinie. Test `sea-depth.test.js`, Bild `tests/shot-day.mjs salz de 14 salzkueste`. Nächster Schritt: AB4 (bis 3 Kähne am Kai).
 > **v0.327.0 – Jetzt oder Finale** (QA-Spaß 12.12., „ich tippe immer auf Grün“): Karte und Zeile „Jetzt (W n)“ rechnen gegen die nächste Welle (`sim/wavepower.js`: Panzer + verschenkter Rest), Tabelle auf allen Karten, zweite Zeile Boss oder „Finale (W n)“. Nur Anzeige. Test `wave-power.test.js`, Bild `tests/shot-hud.mjs`.
 > **v0.326.0 – Feuer am Osttor, Stufe 2:** Öl gefroren (`coldOil: 2`, `sim/coldoil.js`), Zähler „🔥 N Brut verbrannt“. Bild: `tests/shot-brood-fire.mjs <png> frozen`. QA-Spaß Stufe 2: 6/10 („eine Frist, keine Wahl“, Idee: Vorschau rechnet ab W20 Feuer gegen Meisterstufe mit Preis – erst nach dem Spaß-Tor). Zu-spät-Hinweis nach W23: v0.327.4.
 > **Probe „Feuer am Osttor“ (v0.323.0):** Kette C von Anfang an, Ölfeld (24–25, 13–14), Karte nach W19. **Bei Ja:** Kette C (mit gefrorenem Öl) auf Nordlager/Gletscher prüfen; offen: ohne Stufe 3 bleiben 876 Gold liegen. **Bei Nein:** `startTech`, Ölfeld und `coldOil` zurück, `broodAct` behält `fire`.

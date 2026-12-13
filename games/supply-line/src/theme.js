@@ -599,11 +599,19 @@ THEME.magazine = '#5b6068';
 THEME.coastArt = {
   // QA-Spaß 04.12.: water by depth (shallow L* 26 → open sea L* 12), fewer wave marks on deep water – the coast line
   // reads at zoom 0.45. The beach is a soft shore since ART B6.1 (THEME.shoreArt).
-  depth: ['#1d424b', '#18363f', '#132a33', '#0f222a'], deepMarks: 0.35,
+  depth: ['#1d424b', '#18363f', '#132a33', '#0f222a'],
+  // ART AB1: the ladder is a soft gradient – Euclidean distance to the land in tiles at each colour, sampled with
+  // depthPx cells per tile (seaview.js). AB2: rare glints instead of the wave grid – share of water tiles with a glint
+  // near the shore (distance < nearD) and in the open sea, place inside the tile, length and lift in tiles, w in px.
+  depthStops: [0, 1.3, 2.6, 4], depthPx: 4,
+  glint: { near: 0.30, far: 0.10, nearD: 1.5, inset: 0.2, sameRow: 0.2, len: 0.22, lift: 0.03, w: 1.5, tilt: 10,
+    day: { color: '#ffffff', alpha: 0.35 }, night: { color: '#f1ede4', alpha: 0.18 } },
+  // ART AB3: the quay wall has height – a shadow `w` tiles wide on the water, a water line `lineAt` tiles in front of
+  // the stone (lineW px), both round in the corners of the basin (radius `round` tiles).
+  quayShade: { shadow: 'rgba(20,40,50,0.30)', w: 0.10, line: '#ffffff', lineA: 0.18, lineAt: 0.12, lineW: 1, round: 0.12 },
   // ART Y step 3: the sea by day – Q3 Meer `#3f7a92` in the middle of the ladder, shallow lighter, open sea a step deeper
   depthDay: ['#5f9cb2', '#4d8aa2', '#3f7a92', '#37708a'], foam: '#f1ede4', foamA: [0.28, 0.14], foamGap: 0.12, foamW: 0.035,
   quay: '#5a5f66', quayW: 0.14, joint: '#1a1f1c', jointStep: 0.5, bollard: '#1a1f1c', bollardR: 0.04, bollardStep: 2,
-  waveA: 0.10, waveW: 0.3,
   tower: { r: 0.35, red: '#e5604f', white: 'rgba(241,237,228,0.8)', lantern: 0.11, rim: '#1a1f1c' },
   beam: { color: '#e6f0ff', alpha: 0.06, length: 4, angle: 40 },
 };

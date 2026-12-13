@@ -2,9 +2,8 @@
 // Code-Umbau (Code-Atlas): moved out of config.js; config.js imports it as CONFIG.anim.
 export const ANIM = {
   // ART B2 biome features, live part: surf lines wander `surfShift` tiles onto the beach and back in `surfPeriod` s;
-  // one wave per 4 × 4 water tiles shows for `waveLife` s, never more than `waveMax` at once; the lighthouse beam
-  // turns once in `beamPeriod` s.
-  biome: { surfPeriod: 4, surfShift: 0.08, waveLife: 3, waveMax: 12, beamPeriod: 10 },
+  // the lighthouse beam turns once in `beamPeriod` s (ART AB2: no moving waves in the basin).
+  biome: { surfPeriod: 4, surfShift: 0.08, beamPeriod: 10 },
   // short highlight when the slope lesson opens: the glacier band at `alpha`; hachures light up (`hachureA`) in a band
   // `band` deep (share of the slope) that runs down the slope (ART U2)
   slopeFlash: { seconds: 1.6, alpha: 0.35, hachureA: 0.9, band: 0.3 },

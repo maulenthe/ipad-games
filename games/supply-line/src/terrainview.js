@@ -4,7 +4,8 @@
 import { drawSlopes, drawTerraces } from './slopeview.js';
 import { drawShores, riverStroke } from './shoreview.js';
 import { drawFieldFills, fieldSurface, forestLook, drawCanopy, drawGroundParts, stumpSpots, drawStumps } from './fieldart.js';
-import { drawBiomeStatic, waterDepth, tileNoise } from './biomeview.js';
+import { drawBiomeStatic } from './biomeview.js';
+import { drawSeaDepth, drawGlints, drawQuayShade } from './seaview.js';
 import { drawPines, drawWinterPathEdge, drawWinterTracks, drawWinterStatic, setWinterLook } from './winterview.js';
 import { drawScenery } from './sceneryview.js';
 import { THEME, biomeOf, tint } from './theme.js';
@@ -277,13 +278,13 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
   if (!g) return null; // Safari: no canvas memory left (canvasmem.js)
   g.scale(TERRAIN_SCALE, TERRAIN_SCALE);
   const biome = biomeOf(map.look ?? map.biome);
-  const depth = map.biome === 'coast' ? waterDepth(map) : null; // coast: shallow to open sea (biomeview.js)
+  const coast = map.biome === 'coast'; // ART AB: the sea as a gradient from the shore with rare glints (seaview.js)
   const winter = map.biome === 'winter';
   if (winter) setWinterLook(map.day); // Probe „Wintertag“ (ART W1): pines, ice and train by day
   const ice = winter && !open; // map 12 „Eisgang“: open = the ice broke (sim/thaw.js)
-  const river = !depth && !ice; // ART B6.2: rivers, lakes and the open water after the thaw (not coast, not ice)
+  const river = !coast && !ice; // ART B6.2: rivers, lakes and the open water after the thaw (not coast, not ice)
   // ART Y5: rivers and lakes by day (coast and ice have their own); ART Y step 4: Eisgang's open water after the thaw
-  const dayWater = map.day && !depth && (!winter || open);
+  const dayWater = map.day && !coast && (!winter || open);
   const R = dayWater ? { ...THEME.shoreArt.river, ...THEME.shoreArt.riverDay } : THEME.shoreArt.river;
   const sea = map.day ? THEME.coastArt.depthDay : THEME.coastArt.depth; // ART Y step 3: the sea by day
   const cleared = clear && (clear.cut.size || clear.bare.size) ? new Set([...clear.cut, ...clear.bare]) : null;
@@ -302,54 +303,37 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
   for (let r = 0; r < map.rows; r++) {
     for (let col = 0; col < map.cols; col++) {
       const kind = pattern[map.terrainAt(col, r)];
-      if (!kind || unused.has(kind) || (kind !== 'water' && kind !== 'bridge')) continue;
-      g.fillStyle = kind === 'water' && depth ? sea[depth[r * map.cols + col] - 1]
-        : kind === 'water' && river ? (winter && !dayWater ? R.openDeep : R.deep) // ART B6.2
-          : (biome.terrain[kind] ?? THEME.terrain[kind])[0];
+      if (!kind || unused.has(kind) || (kind !== 'water' && kind !== 'bridge') || (kind === 'water' && coast)) continue;
+      g.fillStyle = kind === 'water' && river ? (winter && !dayWater ? R.openDeep : R.deep) // ART B6.2
+        : (biome.terrain[kind] ?? THEME.terrain[kind])[0];
       g.fillRect(col * T, r * T, T, T);
     }
+  }
+  if (coast) {
+    drawSeaDepth(g, map, T, sea); // AB1
+    drawGlints(g, map, T); // AB2
   }
   for (let r = 0; r < map.rows; r++) {
     for (let col = 0; col < map.cols; col++) {
       const kind = pattern[map.terrainAt(col, r)];
-      if (kind !== 'water' || ice) continue; // ART B3.2: ice, drawn by drawWinterStatic; other marks after the shore
-      const x = col * T;
-      const y = r * T;
-      if (river) {
-        // ART B6.2: one static current stroke per tile, parallel to the river (shoreview.js).
-        const k = riverStroke(map, col, r);
-        if (!k) continue;
-        g.strokeStyle = R.stroke;
-        g.globalAlpha = R.strokeA ?? 1;
-        g.lineWidth = 1;
-        g.beginPath(); g.moveTo(k.x0 * T, k.y0 * T); g.lineTo(k.x1 * T, k.y1 * T); g.stroke();
-        g.globalAlpha = 1;
-        continue;
-      }
-      const mark = (biome.terrain[kind] ?? THEME.terrain[kind])[1];
-      // Calm water: two short wave strokes per tile, offset every other row.
-      g.strokeStyle = mark;
-      g.lineWidth = T * 0.04;
-      g.lineCap = 'round';
-      const off = r % 2 ? 0.25 : 0;
-      // Coast: open sea gets only a few marks (QA-Spaß 04.12.: no even grid of arcs).
-      const deep = depth && depth[r * map.cols + col] >= THEME.coastArt.depth.length - 1;
-      for (const [ox, oy] of [[0.15 + off, 0.3], [0.45 + off, 0.72]]) {
-        if (deep && tileNoise(col, r, oy > 0.5 ? 8 : 9) > THEME.coastArt.deepMarks) continue;
-        g.beginPath();
-        g.moveTo(x + ox * T, y + oy * T);
-        g.quadraticCurveTo(x + (ox + 0.1) * T, y + (oy - 0.08) * T, x + (ox + 0.2) * T, y + oy * T);
-        g.stroke();
-      }
-      g.lineCap = 'butt';
+      // ART B3.2: ice, drawn by drawWinterStatic; the coast sea above (seaview.js)
+      if (kind !== 'water' || !river) continue;
+      // ART B6.2: one static current stroke per tile, parallel to the river (shoreview.js).
+      const k = riverStroke(map, col, r);
+      if (!k) continue;
+      g.strokeStyle = R.stroke;
+      g.globalAlpha = R.strokeA ?? 1;
+      g.lineWidth = 1;
+      g.beginPath(); g.moveTo(k.x0 * T, k.y0 * T); g.lineTo(k.x1 * T, k.y1 * T); g.stroke();
+      g.globalAlpha = 1;
     }
   }
   // ART B6.1: soft shores over the wave marks, under bridges, scree and the canopy (winter: after the ice).
   // Land circles take the ground colour: a field keeps its own soft edge (B5.1) a little inside its tile.
   const landColour = () => biome.ground;
-  const waterColour = (c, rr) => (depth ? sea[depth[rr * map.cols + c] - 1] : (biome.terrain.water ?? THEME.terrain.water)[0]);
+  const waterColour = () => (coast ? sea[0] : (biome.terrain.water ?? THEME.terrain.water)[0]);
   // ART Y2/Y5 by day: a sand beach with still foam (coast), a narrow gravel bank (river)
-  const D = map.day && !winter ? (depth ? THEME.shoreArt.coastDay : THEME.shoreArt.riverDay) : null;
+  const D = map.day && !winter ? (coast ? THEME.shoreArt.coastDay : THEME.shoreArt.riverDay) : null;
   const dayShore = D ? { band: D.band, bandW: D.bandW, ...(D.foam ? { arc: { color: D.foam, alpha: D.foamA, w: D.foamW, gap: D.foamGap } } : {}) } : {};
   if (!winter) {
     drawShores(g, map, T, { ground: biome.ground, landColour, waterColour, pebble: map.biome === 'coast' ? THEME.shoreArt.pebble : null,
@@ -396,6 +380,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
   for (let r = 0; r <= map.rows; r++) { g.moveTo(0, r * T); g.lineTo(W, r * T); }
   g.stroke();
   drawBiomeStatic(g, map, T); // ART B2: beach, quay, lighthouse / ridge, fences, peak
+  if (coast) drawQuayShade(g, map, T); // ART AB3: the quay wall has height
   if (winter) drawWinterStatic(g, map, T, biome.ground, open, { landColour, waterColour }, cracks); // ART B3.2 + B6.1: ice, soft snow shore
 
   // Paths: every drawn polyline once (a branch ends at its junction), piers over water get posts.

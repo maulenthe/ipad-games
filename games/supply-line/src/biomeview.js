@@ -1,9 +1,9 @@
 // Biome features (ART.md "Art Bible 2.0" B2): three features at the edge of the field that tell the biome in 1 s.
-// Coast: beach with surf (or a quay wall with bollards in a harbour basin, `map.quays`), quiet waves, a lighthouse.
+// Coast: beach with surf (or a quay wall with bollards in a harbour basin, `map.quays`), a lighthouse (the sea itself: seaview.js).
 // Mountain: rock ridge where a slope meets flat land, avalanche fences on slopes, a snow-capped peak.
-// Static parts go into the cached terrain layer (drawBiomeStatic); only surf, waves and the lamp are live
-// (drawBiomeLive, after the net light, so the lamp shines in the dusk). Pure parts (shoreEdges, waveSpots,
-// activeWaves) are tested without a DOM.
+// Static parts go into the cached terrain layer (drawBiomeStatic); only surf and the lamp are live
+// (drawBiomeLive, after the net light, so the lamp shines in the dusk). Pure parts (shoreEdges) are tested
+// without a DOM.
 import { CONFIG } from './config.js';
 import { THEME, tint } from './theme.js';
 import { TERRAIN } from './sim/map.js';
@@ -13,8 +13,6 @@ import { shoreGeometry } from './shoreview.js';
 const TAU = Math.PI * 2;
 const A = CONFIG.anim.biome;
 const edgeCache = new WeakMap();
-const depthCache = new WeakMap();
-const waveCache = new WeakMap();
 
 function hash(col, row, k) {
   let x = (Math.imul(col + 59, 374761393) + Math.imul(row + 83, 668265263) + Math.imul(k + 11, 362437)) | 0;
@@ -52,74 +50,9 @@ export function shoreEdges(map) {
   return e;
 }
 
-/**
- * QA-Spaß 04.12. (coast readable in the overview): depth of every water tile in steps from the land, 1 = touches land
- * (also diagonally), capped at THEME.coastArt.depth.length; 0 for every other tile. Off-map counts as open sea; path,
- * pier and bridge tiles do not count as land. Cached per map. Index = row * cols + col.
- */
-export function waterDepth(map) {
-  let d = depthCache.get(map);
-  if (d) return d;
-  const { cols, rows } = map;
-  const max = THEME.coastArt.depth.length;
-  d = new Uint8Array(cols * rows);
-  const isLand = (c, r) => {
-    if (c < 0 || r < 0 || c >= cols || r >= rows) return false;
-    const t = map.terrainAt(c, r);
-    return t !== -1 && t !== TERRAIN.water && t !== TERRAIN.path && t !== TERRAIN.bridge;
-  };
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      if (map.terrainAt(c, r) !== TERRAIN.water) continue;
-      let best = max;
-      for (let dr = -max + 1; dr < max; dr++) {
-        for (let dc = -max + 1; dc < max; dc++) {
-          const k = Math.max(Math.abs(dr), Math.abs(dc));
-          if (k < best && isLand(c + dc, r + dr)) best = k;
-        }
-      }
-      d[r * cols + c] = Math.max(1, best);
-    }
-  }
-  depthCache.set(map, d);
-  return d;
-}
-
-/** Same stable 0..1 noise per tile as the biome features (render.js thins the wave marks on deep water). */
+/** Same stable 0..1 noise per tile as the biome features (fields, ice, the sea glints). */
 export function tileNoise(col, row, k = 0) {
   return hash(col, row, k);
-}
-
-/** One wave spot per 4 × 4 block of open water: { x, y, at } (centre in tiles, start offset in s), staggered. */
-export function waveSpots(map) {
-  let w = waveCache.get(map);
-  if (w) return w;
-  const wet = (c, r) => { const t = map.terrainAt(c, r); return t === -1 || t === TERRAIN.water; };
-  const list = [];
-  for (let r0 = 0; r0 < map.rows; r0 += 4) {
-    for (let c0 = 0; c0 < map.cols; c0 += 4) {
-      const c = c0 + Math.floor(hash(c0, r0, 1) * 4);
-      const r = r0 + Math.floor(hash(c0, r0, 2) * 4);
-      if (map.terrainAt(c, r) !== TERRAIN.water || !wet(c - 1, r) || !wet(c + 1, r) || !wet(c, r - 1) || !wet(c, r + 1)) continue;
-      list.push({ x: c + 0.5, y: r + 0.5, key: hash(c, r, 3) });
-    }
-  }
-  // Even start offsets in a random order: at any time at most waveMax waves show.
-  list.sort((a, b) => a.key - b.key);
-  const cycle = A.waveLife * Math.max(1, list.length / A.waveMax);
-  w = { cycle, list: list.map((s, i) => ({ x: s.x, y: s.y, at: (i * cycle) / Math.max(1, list.length) })) };
-  waveCache.set(map, w);
-  return w;
-}
-
-/** Waves showing at time `now`: [{ x, y, p }] with p in [0, 1) through the wave's life. */
-export function activeWaves(spots, now, out = []) {
-  out.length = 0;
-  for (const s of spots.list) {
-    const t = (((now - s.at) % spots.cycle) + spots.cycle) % spots.cycle;
-    if (t < A.waveLife) out.push({ x: s.x, y: s.y, p: t / A.waveLife });
-  }
-  return out;
 }
 
 // --- static (terrain layer) ----------------------------------------------------------------------------------
@@ -246,10 +179,8 @@ export function drawBiomeStatic(g, map, T) {
 
 // --- live (each frame) ---------------------------------------------------------------------------------------
 
-const waveBuf = [];
-
 /**
- * Surf, waves and the lighthouse lamp with its turning beam (coast only). World units, camera set.
+ * Surf and the lighthouse lamp with its turning beam (coast only). World units, camera set.
  */
 export function drawBiomeLive(ctx, map, T, now) {
   if (map.biome !== 'coast') return;
@@ -275,14 +206,6 @@ function drawSurf(ctx, map, T, now, C) {
       ctx.moveTo(o.x * T + Math.cos(a - S.spread) * rad, o.y * T + Math.sin(a - S.spread) * rad);
       ctx.arc(o.x * T, o.y * T, rad, a - S.spread, a + S.spread);
     }
-    ctx.stroke();
-  }
-  // Waves: a short arc that rises and fades.
-  ctx.lineWidth = Math.max(1, T * 0.03);
-  for (const w of activeWaves(waveSpots(map), now, waveBuf)) {
-    ctx.strokeStyle = tint(C.foam, C.waveA * Math.sin(Math.PI * w.p));
-    ctx.beginPath();
-    ctx.arc(w.x * T, (w.y + 0.12) * T, C.waveW * 0.5 * T, Math.PI * 1.2, Math.PI * 1.8);
     ctx.stroke();
   }
   ctx.lineCap = 'butt';

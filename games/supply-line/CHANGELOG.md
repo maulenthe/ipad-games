@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.328.0 – 2026-12-13 · Küste: Das Hafenbecken hat Tiefe
+- **Wasser ohne Stufen:** Das Meer auf Salzküste und Hafenfestung wird vom Ufer zur Mitte weich dunkler. Die Ecken der Tiefe sind rund. Die harten Rechteck-Stufen je Feld sind weg.
+- **Glitzer statt Wellen-Tapete:** Statt rund 220 gleicher Wellenbögen liegen nur noch einzelne Lichtreflexe auf dem Wasser, am Ufer etwas mehr als im offenen Meer. Im Becken bewegt sich nichts mehr – die Unruhe gehört den Gegnern.
+- **Die Kaimauer hat Höhe:** Vor dem Kai liegt ein schmaler Schatten auf dem Wasser, davor eine helle Wasserlinie. In den Ecken des Beckens laufen beide rund.
+- Nur Optik: Spielregeln, Balance und Spielstände bleiben gleich.
+
 ## v0.327.4 – 2026-12-13 · Polarnacht: Die Pumpe sagt, wenn sie zu spät kommt
 - **Keine Falle mehr am Osttor:** Ab der Bauphase nach Welle 23 taut eine neue Pumpe erst nach dem Finale. Wählst du sie, steht im Bau-Hinweis rot „⚠ Zu spät: Die Pumpe taut erst nach dem Finale.“ – du siehst es, bevor du 180 Gold für Pumpe, Raffinerie und Flammenwerfer ausgibst.
 - Eine solche Pumpe zeigt im Fenster „Gefroren bis nach dem Finale“ statt „läuft nach Welle 25“.
