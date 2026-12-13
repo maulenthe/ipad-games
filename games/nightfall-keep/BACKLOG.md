@@ -72,18 +72,17 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 42. ~~**NK-119 Fackeln bei Startzoom lesbar (v0.101.1, QA 13.12.)**~~ – erledigt: Flamme, Kern und Pfahl größer (`THEME.wall.torch.flame/core/pole/halo`).
 43. ~~**NK-120 Tor-Treffer ohne weißen Block (v0.101.2)**~~ – erledigt: `hitShake(left, duration)` in `drawing.js` (`THEME.hit`), Tor-Tür rot (`drawGate` in `render-walls.js`, `wallGates` gibt `hit` in Sekunden), weiße Ersatz-Bilder für Gebäude und Burg raus; Test in `walls.test.js`.
 44. ~~**NK-121 Wachen auf der Mauer (v0.102.0, 3.0 Punkt 3/6)**~~ – erledigt: `wallGuards(line, stage, gates, now)` in `render-walls.js` (Strecke je Wache, Alarm am Tor; Test), `drawGuard` mit Laterne, `wallGates` zählt `attackers` (nachts), Werte in `THEME.wall.guard`.
+45. ~~**NK-122 Mondnacht (v0.103.0, 3.0 Punkt 6, Übergabe 13.12.)**~~ – erledigt: Mondlicht auf Gebäudebildern als `multiply` mit Verlauf (`THEME.nightSprite.top/foot` als Farben, Kopie danach `destination-in` auf den Umriss; `moonlitCopy` in `sprites.js`, Test in `night-light.test.js`). Burg nachts nicht mehr taghell; Felsen nachts dunkler (`rock`/`rockLight` in `theme.js`).
 
-### Übergabenotiz (2026-12-13, v0.102.0)
+### Übergabenotiz (2026-12-13, v0.103.0)
 
-- **Nachtlicht:** `drawLights` (Flecken am Boden), `drawWindows` (Fenster je Bild, `THEME.nightLight.windows`), `setSpriteNight` (Mondblau). Fackeln: `wallTorches`/`drawTorch` in `render-walls.js`, Werte in `THEME.wall.torch`; alle Lichter nutzen `drawPool` (kein `glow`-Bild mehr an Mauer, Tor und Burghof).
-- **Mauern:** `render-walls.js` zeichnet Mauerzüge **und** einzelne Palisaden (`drawPalisade` → `drawWallLine` ohne Tor). Die Palisaden-Bilder dienen nur noch als Baukarten-Symbol.
+- **Nachtlicht:** `drawLights` (Flecken am Boden), `drawWindows` (Fenster je Bild, `THEME.nightLight.windows`), Mondlicht `moonlitCopy` in `sprites.js` (multiply, `THEME.nightSprite.top/foot`). Fackeln: `wallTorches`/`drawTorch` in `render-walls.js`; alle Lichter nutzen `drawPool`.
+- **Mauern:** `render-walls.js` zeichnet Mauerzüge **und** einzelne Palisaden (`drawPalisade` → `drawWallLine` ohne Tor). Wachen: `wallGuards`/`guardAt`. Tor-LP: `gatesUnderAttack`.
 - **Morgen:** `startDawn`/`mendRoutes` in `village-life.js`. **Wasser:** `src/water.js`. **Dorf:** `villagers(state, T)`. **Kronrat:** `ui-council.js`.
 - **Belagerung:** `siege.hp` in `sim/waves.js`. **Plünderung:** `sim/plunder.js`. **Zeitraffer:** `approachSteps(state)` in `sim/combat.js`.
-- Der Bergfried wirkt nachts heller als die Häuser (Mondblau schwach auf hellem Bild) – prüfen, ob `THEME.nightSprite.top` für die Burg höher soll.
-- Tor-LP: `gatesUnderAttack` (Nacht, nur beschädigt und angegriffen). Jede Nacht endet: `CONFIG.map.arriveEpsilon` in `walkToLoot`.
-- Treffer: `hitShake` (Wackeln) statt Weiß; nur Gegner und Truppen blinken noch weiß.
-- Wachen: `wallGuards` (Lage) + `guardAt` (Lauf zum Tor, nur Bild) in `render-walls.js`; nachts dunkel, das Licht ist die Laterne.
-- Nächstes: Dorf-Optik nach 3.0 Punkt 6 (Bergfried nachts zu hell, s. o.); Spaß-Tor-Antwort von Mauritz abwarten.
+- Burg größer (Art 05.12.): Bild wächst nur mit `castleMargin` **und** `castle.radius` (Gegner halten heute bei `radius + reach`) – beides ändert die Balance, darum offen.
+- Bauten werden in Bau-Reihenfolge gezeichnet, nicht nach Tiefe (`for (const s of state.slots) drawBuilding`).
+- Nächstes: 3.0 Punkt 6 weiter (Optik bei Tag, Feldkanten, Bäume in Gruppen prüfen); Spaß-Tor-Antwort von Mauritz abwarten.
 
 ## Frühere Prüfpunkte
 

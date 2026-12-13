@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.103.0 · 2026-12-13 · Mondnacht im Dorf
+
+- **Die Burg steht nachts im Mondlicht:** Bisher leuchtete der Bergfried in der Nacht fast so hell wie am Tag. Jetzt liegen Burg, Häuser, Türme und Werkstätten in kühlem Mondblau. Dächer sind dunkler als die Mauern am Boden, Fugen und Schatten bleiben sichtbar.
+- **Die Fenster leuchten deutlicher:** Weil die Mauern dunkler sind, siehst du die warmen Fenster und die Fackeln jetzt klar. So erkennst du nachts auf einen Blick, wo dein Dorf wohnt.
+- **Felsen glänzen nicht mehr:** Felsen und Steine sind nachts dunkler und lenken nicht mehr von Gegnern und Mauern ab.
+- Gegner, Truppen und Wachen bleiben hell. Du siehst die Gefahr so gut wie vorher.
+
 ## v0.102.0 · 2026-12-13 · Wachen auf der Mauer
 
 - **Auf jeder Mauer gehen Wachen:** Wachen mit Helm, blauem Rock und Speer gehen auf dem Wehrgang auf und ab, jede auf ihrem Stück Mauer. Eine Steinmauer hat mehr Wachen als eine Palisade, die Wehrmauer die meisten.

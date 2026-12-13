@@ -83,7 +83,7 @@ export const THEME = {
     meadow: ['#93b77d', '#2c3a4f'], meadowLight: ['#b9d398', '#36485f'], meadowDark: ['#7aa266', '#26334a'],
     hillLight: ['#c3da9c', '#40546f'], hillShade: ['#6a9160', '#1f2a3d'],
     water: ['#86bfd4', '#24405c'], waterLight: ['#e0f5f7', '#5d7fa0'], bank: ['#b9a27a', '#2f3a4d'],
-    rock: ['#b7b2a7', '#5f6779'], rockLight: ['#ebe6da', '#8d96a9'], rockShade: ['#86817a', '#363d4e'],
+    rock: ['#b7b2a7', '#535b6e'], rockLight: ['#ebe6da', '#737c91'], rockShade: ['#86817a', '#363d4e'],
     mountain: ['#a9b2ab', '#2b364a'], mountainShade: ['#848f8c', '#1d2638'], snow: ['#f6f3ec', '#9aa6bd'],
     trunk: ['#86603f', '#3a3640'], pine: ['#4f7a55', '#2a3d50'], leaf: ['#9aba65', '#4f6684'], leafDark: ['#5e8a56', '#2c3e52'],
     flower: ['#f9d996', '#697dad'], blossom: ['#f2a7a0', '#6c6f9c'], tuft: ['#6d9a5c', '#26344a'],
@@ -128,7 +128,7 @@ export const THEME = {
       meadow: ['#9fb88a', '#2c3b50'], meadowLight: ['#c2d3a6', '#36485f'], meadowDark: ['#83a074', '#25334a'],
       hillLight: ['#c8d6ae', '#42566f'], hillShade: ['#7a9170', '#1f2b3e'],
       water: ['#5f9fbf', '#1c3552'], waterLight: ['#d6eff3', '#5a7c9c'], bank: ['#e6d7a8', '#4a4e5c'],
-      rock: ['#c2bdb2', '#646c7e'], rockLight: ['#f2eee4', '#929bae'], rockShade: ['#8c877f', '#383f50'],
+      rock: ['#c2bdb2', '#575f72'], rockLight: ['#f2eee4', '#777f95'], rockShade: ['#8c877f', '#383f50'],
       leaf: ['#8fae6a', '#4d6582'], leafDark: ['#587f56', '#2b3d51'],
       flower: ['#f6f1e2', '#7b8bb0'], blossom: ['#e9a6b8', '#706f9c'], tuft: ['#93a874', '#2a384c'],
     },
@@ -145,7 +145,7 @@ export const THEME = {
       meadow: ['#b9bfae', '#323e54'], meadowLight: ['#cfd3c3', '#3c4a62'], meadowDark: ['#a2aa95', '#2a354b'],
       hillLight: ['#e4e6dc', '#55647e'], hillShade: ['#7f8379', '#252f44'],
       water: ['#8fc4da', '#2f4d6c'], waterLight: ['#effafc', '#7f9fbd'], bank: ['#9c988e', '#3c4558'],
-      rock: ['#bcb8b0', '#666e82'], rockLight: ['#f1efea', '#959eb2'], rockShade: ['#86837d', '#363d50'],
+      rock: ['#bcb8b0', '#596176'], rockLight: ['#f1efea', '#79829a'], rockShade: ['#86837d', '#363d50'],
       mountain: ['#b4b6b2', '#2f3a50'], mountainShade: ['#868a88', '#1f283a'],
       crag: ['#b3b3a8', '#4a556b'], cragLight: ['#dcdcd2', '#6f7c96'], cragShade: ['#85857c', '#273044'],
       scree: ['#a3a297', '#3a4458'], foam: ['#ffffff', '#a6bdd4'],
@@ -256,7 +256,9 @@ export const THEME = {
     },
     windowOpacity: 0.9,
     flicker: 0.06, stops: [[0, 1], [0.15, 0.82], [0.3, 0.55], [0.45, 0.32], [0.6, 0.16], [0.75, 0.06], [0.9, 0.015], [1, 0]] },
-  nightSprite: { color: '#1b2550', top: 0.52, foot: 0.18, size: 256 },
+  // Moonlight on building pictures: the picture is multiplied with a blue that is darker at the roof than at the foot,
+  // so roofs and walls go blue-grey but keep their shading (not a flat blue veil). `color` tints the keep yard.
+  nightSprite: { color: '#1b2550', top: '#45549a', foot: '#7279ad', size: 256 },
   // Wooden wall line: upright pointed stakes (world px), drawn back to front.
   wall: { gap: 5.5, width: 7, height: 18, jitter: 4, tip: 6, lean: 1.2, zigzag: 3.5, rails: [0.3, 0.68],
     // NK-102: the bank of earth under a wall (width) and the gate where a road passes (half width, height, post, lintel).

@@ -88,3 +88,26 @@ test('NK-114: the keep in every stage, every barracks, market, guild and mage to
     for (const [u, v, rx, ry] of windows) assert.ok(Math.abs(u) + rx < 0.5 && Math.abs(v) + ry < 0.5, name + ': inside the picture');
   }
 });
+
+test('NK-122: the moonlit copy multiplies the picture with moon blue and is cut back to the picture outline', () => {
+  const ops = [];
+  const original = globalThis.document;
+  globalThis.document = { createElement: () => ({ getContext: () => ({
+    globalAlpha: 1, globalCompositeOperation: 'source-over', fillStyle: null,
+    drawImage() { ops.push(['image', this.globalCompositeOperation]); },
+    fillRect() { ops.push(['fill', this.globalCompositeOperation]); },
+    createLinearGradient: () => ({ addColorStop() {} }),
+  }) }) };
+  try {
+    const { ctx } = recorder();
+    setSpriteNight(1);
+    drawSprite(ctx, { complete: true, naturalWidth: 512 }, 0, 0, 64);
+  } finally {
+    setSpriteNight(0);
+    if (original === undefined) delete globalThis.document;
+    else globalThis.document = original;
+  }
+  assert.deepEqual(ops, [['image', 'source-over'], ['fill', 'multiply'], ['image', 'destination-in']],
+    'no flat blue veil and no blue square around the picture');
+  for (const key of ['top', 'foot']) assert.match(THEME.nightSprite[key], /^#[0-9a-f]{6}$/, 'moon blue as a colour, not an opacity');
+});
