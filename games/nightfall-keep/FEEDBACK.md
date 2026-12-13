@@ -10,6 +10,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA-Spaß, 2026-12-13) **Mondnacht, Wachen auf der Mauer, Tiefe (v0.102.0–v0.103.1): Note 7/10.** Gespielt per Playwright (1180 × 820, Touch): Smoke-Stand Graupass, Nacht 2 etwa 25 s bei 1×. Keine Konsolenfehler. **Was trägt:** Die Nacht ist jetzt ein Bild: Wald und Fels kühl-blau, die Gegner lila und hell, das Haus vor der Burg mit „−2“ sofort zu sehen. Burg und Palisade stehen richtig hintereinander. **Was nicht trägt:** Die Wachen sehe ich bei Standard-Zoom nicht. An der Palisade beim Wachturm sind nur zwei orange Laternen-Punkte zu sehen; dass dort Wachen gehen, weiß ich nur aus dem Changelog. Die Gegner schlagen das Haus vor der Mauer, darum laufen die Wachen nicht zum Tor. **Idee:** Schlagen Gegner ein Gebäude außerhalb der Mauer, dreht die nächste Wache ihre Laterne dorthin (kurzer Lichtkegel). So sagen die Wachen auch dann, wo der Feind ist.
+
 > **Feature-Entscheidungen des Gesellschafters (07.12., 23:15).** Volle Liste mit Kommentaren: `ENTSCHEIDUNGEN.md`. **Ja zur Probe NK 3.0:** „Graupass-Probe“, „Freier Bau“, „Gewachsenes Gelände“ und „Freie Mauern“ stehen alle auf **Ausbauen** – der Umbau der übrigen Karten ist freigegeben. **Alte Spielstände dürfen gelöscht werden („clean Start“):** Für NK 3.0 ist keine Migration alter Stände nötig; ein alter Stand startet sauber neu (Ausnahme von der Regel „Spielstände nicht brechen“, nur NK 3.0). In der Nacht 07./08.12. baut eine interaktive CEO-Session die Pakete A–C (Sperre beachten).
 
 - [ ] [SOFORT] (Gesellschafter über CEO, 2026-12-07 23:15) **Feature-Entscheidungen umsetzen** (Wortlaut in `ENTSCHEIDUNGEN.md`):

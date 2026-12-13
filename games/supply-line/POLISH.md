@@ -6,6 +6,9 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-13) Bergpass W10 (v0.319.0, 1180 × 820): Das Schild „♥ Tor“ liegt mitten im Netz südlich vom HQ, über einer Armbrust und zwei Netz-Linien. – Vorschlag: Tor-Schild wie die Schilder nach ART Z neben das Ding setzen, z. B. rechts am Pfad.
+- [ ] (QA, 2026-12-13) Eisenkessel W9 (Englisch, v0.318.0, 1180 × 820): Die Plakette mit dem Kartennamen am unteren Kartenrand liegt hinter den Bau-Reitern „Processing“ und „Towers“; nur „…UL…“ ist zu sehen. – Vorschlag: Plakette ausblenden, wenn die Bauleiste sie deckt.
+- [ ] (QA, 2026-12-13) Rostfluss bei Tag (v0.318.0): Der Gegner-Pfad quert den Fluss als Erdweg mit kleinen Pfosten, die Netz-Brücken haben Planken und Geländer. Die zwei Querungen der Gegner lesen sich nicht als Brücke. – Vorschlag: Planken auch unter dem Pfad, dunkler als die Netz-Brücke.
 - [ ] (Art, 2026-12-13) Vorposten W20 nach dem Laden (v0.315.0, 1180 × 820): Die linken 25 % der Ansicht zeigen nur den Tisch, das Netz sitzt klein links unten neben der Vorschau – Vorschlag: Kamera nach dem Laden auf das HQ-Netz mitten in die freie Fläche (wie Nordlager-Zeile unten), Tischrand höchstens 0,5 Felder im Bild.
 - [ ] (QA, 2026-12-13) Englisch, Endfenster Niederlage (Vorposten W18, v0.314.3): „20 upgrades on 15 towers (1,120 Gold) · then no loss – you had 1,381 gold left“ – „Gold“ und „gold“ im selben Satz. – Vorschlag: „1,120 gold“.
 - [ ] (QA, 2026-12-13) Wellen-Knopf vor Salzküste W14 (v0.314.3, `ACID_S`): „jetzt ✗ Niederlage“, Ergebnis −15 ♥ und 1 ♥ bleibt. Vor Vorposten W14 sagte derselbe Stand je nach Zeitpunkt „−13 ♥“ oder „−19 ♥“, Ergebnis −15 ♥. – Vorschlag: bei 0–2 ♥ Rest „knapp, Niederlage möglich“ statt „Niederlage“.
