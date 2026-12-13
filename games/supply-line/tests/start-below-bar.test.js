@@ -62,7 +62,8 @@ test('belowBar, snapTop und startRows', () => {
 
 test('main.js nutzt die Regel im Start und in der Pfad-Ansicht des Tutorials', () => {
   // Code-Umbau Scheibe 8: resetCamera lives in camview.js
-  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/camview.js', import.meta.url), 'utf8');
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/camview.js', import.meta.url), 'utf8')
+    + readFileSync(new URL('../src/coachflow.js', import.meta.url), 'utf8'); // Code-Atlas Scheibe 25: the route view
   assert.match(main, /const rows = startRows\(v, worldToScreen\(cam, 0, 0\)\.y < top, state\.world\.rows, CONFIG\.camera\);/);
   assert.match(main, /cam\.y = belowBar\(\{ x: cam\.x, y: cam\.y, zoom: cam\.zoom \}, cam\.viewH, top\)\.y;/);
   assert.match(main, /glideTo\(belowBar\(fitBoxView\(cam, box, free, CONFIG\.camera\.startZoom\), cam\.viewH, free\.top\)\);/);

@@ -23,9 +23,10 @@ test('steps without auto never close by themselves', () => {
   assert.equal(autoEnds(null, 999, 9), false);
 });
 
-test('main.js ends the auto step and the tips come back (quiet only while the tutorial runs)', () => {
+test('the coach flow ends the auto step and the tips come back (quiet only while the tutorial runs)', () => {
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.match(main, /autoEnds\(step, now - autoStep\.at, state\.wave - autoStep\.wave\)\) \{ setTutorial\(meta\.tutorial \+ 1\)/);
+  const coach = readFileSync(new URL('../src/coachflow.js', import.meta.url), 'utf8'); // Code-Atlas Scheibe 25
+  assert.match(coach, /autoEnds\(step, now - autoStep\.at, state\.wave - autoStep\.wave\)\) \{ set\(meta\.tutorial \+ 1\)/);
   assert.match(main, /quiet: tutorialActive\(\)/);
   assert.ok(CONFIG.tutorial.steps.filter((s) => s.auto).length === 1);
 });

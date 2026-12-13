@@ -38,6 +38,6 @@ test('O2: a fresh match lights the HQ lamp in netLight.grow; the finder waits fo
   t.wave = 1;
   assert.equal(lightsOn(t), false);
   assert.ok(CONFIG.tutorial.lightOnSeconds >= CONFIG.netLight.grow, 'the finder comes after the lamp is on');
-  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/coachflow.js', import.meta.url), 'utf8') /* Code-Atlas Scheibe 25 */;
   assert.match(main, /if \(performance\.now\(\) - lightOnAt < CONFIG\.tutorial\.lightOnSeconds \* 1000\) \{ ui\.setCoach\(null\); return; \}/);
 });

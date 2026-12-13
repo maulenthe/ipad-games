@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.314.1 – 2026-12-13 · Aufräumen im Code (keine sichtbare Änderung)
+- Die geführte erste Partie (Tutorial-Schritte, Tutorial-Karte, Blick auf den ganzen Weg der Gegner in Schritt 1) und die Merkliste der gelesenen Tipps stehen jetzt in einer eigenen Datei. Die Prüf-Schnittstelle für die Test-Skripte auch. Im Spiel ändert sich nichts.
+
 ## v0.314.0 – 2026-12-13 · Das Brand-Schild ist ein Rat, kein Lob
 - **Schild über dem Flammenwerfer:** Es kommt jetzt nur noch nach Wellen, in denen der Flammenwerfer für sein Gold mehr gebracht hat als die beste andere Turmart, und es sagt wie viel: „🔥 5 zugleich · lohnt 1,6× so viel wie Armbrust“. War die Armbrust besser, kommt kein Schild. So heißt das Schild: Hier lohnt ein zweiter Flammenwerfer.
 - Auf Vorposten (getrennte Netze) kommt das Schild nur noch in 3 von 13 Wellen mit Brand: bei den großen Gruppen in Welle 14, 18 und 21.

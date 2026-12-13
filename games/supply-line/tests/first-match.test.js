@@ -34,7 +34,7 @@ test('guided changes no value of the match: same gold, lives and enemies as Norm
 });
 
 test('main.js: the guided match holds the countdown and turns the build advice on', () => {
-  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/menumodel.js', import.meta.url), 'utf8') /* Code-Umbau Scheibe 5 */;
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/menumodel.js', import.meta.url), 'utf8') /* Code-Umbau Scheibe 5 */ + readFileSync(new URL('../src/coachflow.js', import.meta.url), 'utf8') /* Code-Atlas Scheibe 25 */;
   assert.match(main, /ui\.stagePending\(\) \|\| \(CONFIG\.tutorial\.guided\.hold && isGuided\(meta\.stars, state\)\)/);
   assert.match(main, /showsAdvice\(level\(state\.difficulty\)\.id\) \|\| \(CONFIG\.tutorial\.guided\.advice && isGuided\(meta\.stars, state\)\)/);
   assert.match(main, /fresh: meta\.tutorial !== 'done'/);

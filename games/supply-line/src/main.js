@@ -28,7 +28,7 @@ import { attachInput } from './engine/input.js';
 import { pathTilesUnder, pickSlot } from './dodge.js';
 import { forecastJump, quietJump, jumpNoise, emptyJump, makeJumpPop, jumpBadgeOn, drawJumpPop } from './forecastjump.js';
 import { waveProgress, leadEnemy, forecastLine, forecastLevel, forecastHead, barLevel, needBar, livesCause, emptyLine, callCost, FORECAST_OK_HINT, holdsView, showsAdvice, plainCover } from './wavebar.js';
-import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera, fitBoxView, belowBar, snapTop } from './engine/camera.js';
+import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera, fitBoxView } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
 import { lockEffect, linkLockText } from './sim/lockplan.js';
@@ -49,14 +49,14 @@ import { ammoBalance, missingLink, linkAdvice } from './sim/supply.js';
 import { createFlowSampler } from './flow.js';
 import { createSoonWatch, soonStep } from './ammosoon.js';
 import { learnBlock, learnStages } from './sim/learn.js';
-import { stepAt, stepCount, settle, rewind, initialProgress, focusOf, focusTaps, wantsHold, waveDimmed, waveLocked, lockText, stepText, autoEnds, stepSign, placeReason } from './tutorial.js';
+import { stepAt, rewind, initialProgress, waveDimmed, waveLocked, lockText, placeReason } from './tutorial.js';
 import { bannerFor, mapAlert, threatLine, enemyAdvise, actDry } from './hints.js';
 import { createPanHint, panHintDue, panHintBottom, panHintYields, mapFits } from './panhint.js';
 import { idleTail, restOffer } from './sim/idletail.js';
 import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine } from './sim/stats.js';
 import { forecastable, forecastKey } from './sim/forecast.js';
 import { trialStep } from './sim/trial.js';
-import { TERRAIN, getMap, gateSpot, routeBox, entrySpot } from './sim/map.js';
+import { getMap, gateSpot, entrySpot } from './sim/map.js';
 import { normalizeBest, enterResult, recordOf, pointsOf } from './records.js';
 import { scoreOf } from './sim/score.js';
 import { scoreFactor } from './sim/modifiers.js';
@@ -65,7 +65,7 @@ import { campaignOrder, normalizeStars, nextMap, mapAfter, enterVictory, isGuide
 import { arsenalFill } from './sim/logistics.js';
 import { watchStores } from './storewatch.js';
 import { breachReport, forecastAmmoCause, armorWord, stormLine, broodLine, broodAct } from './sim/breach.js';
-import { challengeOf, challengeIntro, challengeText, mapChallenge, buildLimit, crossbowRoom } from './sim/challenge.js';
+import { challengeOf, challengeText, mapChallenge, buildLimit, crossbowRoom } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
 import { feedCause } from './feedcause.js';
 import { radioHole } from './sim/jammer.js';
@@ -74,6 +74,8 @@ import { createInfoModel, fmtNum, goodName, acidVulnNote } from './infomodel.js'
 import { createForecastRun } from './forecastrun.js';
 import { netGaps, gapFor, gapAlert, gapCostsStar } from './netgap.js';
 import { createCamView } from './camview.js';
+import { createCoachFlow } from './coachflow.js';
+import { installDevHooks } from './devhooks.js';
 import { drawNetAims } from './netaimview.js';
 import { createShowcase, stepShowcase, showcaseView } from './sim/showcase.js';
 import { fieldsOpenedBy } from './sim/fields.js';
@@ -132,7 +134,6 @@ let camBeforeTitle = null; // camera of the match while the main menu shows
 let camFresh = false; // the loaded match has not been shown yet: its first view settles on the start view (U9)
 
 const T = CONFIG.world.tile;
-let routeView = null; // Art 2026-12-01: tutorial step whose route view is on screen (null = none)
 const startView = () => getMap(state.mapId).camera;
 const cam = createCamera({
   x: (startView().col + 0.5) * T,
@@ -146,6 +147,10 @@ const cam = createCamera({
 const renderer = createRenderer(canvas);
 const camView = createCamView(cam, { now: () => ({ state, selectedId }) }); // Code-Umbau Scheibe 8
 const { view, rectOf, freeArea, resetCamera, hudCover, gapLabelBox, frameNet, revealSelection, glideTo, stepGlide, startIntro } = camView;
+// Code-Atlas Scheibe 25: tutorial steps, coach card, route view and the seen tips live in coachflow.js.
+const coach = createCoachFlow({ now: () => ({ state, meta, tool, speed, ghost }), ui: () => ui, cam, camView, dispatch: (a) => dispatch(a),
+  saveMeta: () => saver.saveMeta(meta), dropTool: () => { tool = null; }, playedBefore: () => playedBefore() });
+const { active: tutorialActive, set: setTutorial, markTipSeen, update: updateTutorial } = coach;
 
 function resize() {
   const w = window.innerWidth;
@@ -216,7 +221,6 @@ function pricesOf(s) {
  * Starts a new match. The tutorial always runs on CONFIG.tutorialMap and the default difficulty – before the first
  * victory on the menu level (CEO 2026-12-03: Leicht, menuDifficulty).
  */
-let lightOnAt = -1e9; // ART O2: performance.now() of the last new match – the tutorial finder waits for the HQ lamp
 function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.difficulty, modifiers = [], supply = 'auto') {
   ui.setEndMap(false);
   const id = withTutorial ? CONFIG.tutorialMap : (CONFIG.maps[mapId] ? mapId : CONFIG.defaultMap);
@@ -234,8 +238,7 @@ function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.d
   closeTitle();
   resetCamera();
   startIntro();
-  lightOnAt = performance.now();
-  routeView = null;
+  coach.fresh(); // ART O2 lamp first, the route view of step 1 ends
   flow.reset();
   ui.clearReport();
   tool = null;
@@ -867,119 +870,6 @@ function steerModel(st) {
   else if (st.taker) note = t('{good} geht zuerst an: {name}. ★ Vorrang holt es hierher.', { good: goodName(st.taker.good), name: def(st.taker.type).name });
   else note = t('★ Vorrang: Dieses Werk bekommt seine Güter vor den anderen Werken.');
   return { prio: st.prio, note, warn: !st.prio && !!st.taker };
-}
-
-// --- Tutorial + context tips ---------------------------------------------------------
-
-function setTutorial(progress) {
-  const wasOn = tutorialActive();
-  meta.tutorial = typeof progress === 'number' && progress >= stepCount() ? 'done' : progress;
-  saver.saveMeta(meta);
-  // QA: the challenge waits until the tutorial is over, then shows once (also after skipping).
-  // U6 (03.12.): the first match has no challenge toast (the goal bar shows the star); it comes from the second match on.
-  const intro = wasOn && meta.tutorial === 'done' && !isOver(state) && playedBefore() ? challengeIntro(state) : null;
-  if (intro) ui.showToast(intro, 6000, false, true);
-  if (meta.tutorial === 'done' && state.hold) dispatch({ type: 'hold', on: false });
-}
-
-function markTipSeen(id) {
-  if (!id || meta.tipsSeen[id]) return;
-  meta.tipsSeen[id] = true;
-  saver.saveMeta(meta);
-}
-
-/** Screen rectangle of a tile block [col, row, w, h]. */
-function tileRect([c, r, w, h]) {
-  const a = worldToScreen(cam, c * T, r * T);
-  return { x: a.x, y: a.y, w: w * T * cam.zoom, h: h * T * cam.zoom };
-}
-
-/** The tutorial runs only on its own map; on other maps it waits (and tips show). */
-function tutorialActive() {
-  return meta.tutorial !== 'done' && state.mapId === CONFIG.tutorialMap;
-}
-
-const autoStep = { index: null, at: 0, wave: 0 }; // when the current `auto` step came on screen
-/** Advances finished steps, keeps the countdown hold in sync, feeds the coach card. */
-function updateTutorial() {
-  if (!tutorialActive()) {
-    if (routeView !== null) leaveRouteView(); // „Überspringen“ in step 1
-    ui.setCoach(null);
-    // QA 2026-11-30: a new stage card is read in the build phase – the countdown stands until „Verstanden“.
-    // Erstspieler-Pass 2026-12-03: in the guided first match the countdown always waits for the player.
-    const hold = state.phase === 'build' && (ui.stagePending() || (CONFIG.tutorial.guided.hold && isGuided(meta.stars, state)));
-    if (hold !== !!state.hold) dispatch({ type: 'hold', on: hold });
-    return;
-  }
-  if (isOver(state)) { setTutorial('done'); ui.setCoach(null); return; }
-  const i = settle(meta.tutorial, state);
-  if (i !== meta.tutorial) {
-    // Asked building placed: leave build mode, so the next spotlight is easy to follow.
-    const prev = stepAt(meta.tutorial);
-    if (prev?.build && tool === prev.build) tool = null;
-    setTutorial(i);
-  }
-  const step = stepAt(meta.tutorial);
-  if (routeView !== null && routeView !== meta.tutorial) leaveRouteView();
-  if (!step) { ui.setCoach(null); return; }
-  if (step.auto) {
-    // QA 2026-12-01: the last card does not block the tips – it closes after a few seconds or with the next wave.
-    const now = performance.now() / 1000;
-    if (autoStep.index !== meta.tutorial) Object.assign(autoStep, { index: meta.tutorial, at: now, wave: state.wave });
-    if (autoEnds(step, now - autoStep.at, state.wave - autoStep.wave)) { setTutorial(meta.tutorial + 1); ui.setCoach(null); return; }
-  }
-  const hold = wantsHold(step, state);
-  if (hold !== !!state.hold) dispatch({ type: 'hold', on: hold });
-  // ART O2: the first picture of the match belongs to the HQ lamp – the finder and its dim come after it.
-  if (performance.now() - lightOnAt < CONFIG.tutorial.lightOnSeconds * 1000) { ui.setCoach(null); return; }
-  const focus = focusOf(step, tool, state, speed, !!(ghost?.pinned && ghost.ok && ghost.type === step.build));
-  let rect = null;
-  if (focus?.tile) rect = tileRect(focus.tile);
-  else if (focus?.ui) rect = ui.uiRect(focus.ui);
-  const modal = ui.isModalOpen();
-  ui.setCoach({
-    step: `Tutorial ${meta.tutorial + 1}/${stepCount()}`,
-    index: meta.tutorial,
-    count: stepCount(),
-    sign: stepSign(step),
-    title: step.title ?? null,
-    text: stepText(step, state, ui.openTab(), tool, speed),
-    tap: !!rect && focusTaps(step),
-    next: step.next ?? null,
-    last: meta.tutorial === stepCount() - 1,
-    rect: modal ? null : rect,
-    gate: modal || !step.gate ? null : gateRect(),
-  });
-  if (step.view === 'route' && routeView === null && !modal) showRoute();
-}
-
-// --- Art 2026-12-01: tutorial step 1 shows the whole way of the enemies, entrance to gate ------------
-/** Screen rect of the frame around the exit gate (route 0). */
-function gateRect() {
-  const g = gateSpot(getMap(state.mapId), 0);
-  const s = CONFIG.tutorial.gateFrame;
-  return tileRect([g.x - s / 2, g.y - s / 2, s, s]);
-}
-/** Camera fits the whole path into the free area above the coach card (the card never covers the path). */
-function showRoute() {
-  const card = rectOf('.coach');
-  if (!card || document.querySelector('.coach.up')) return; // the card is not laid out yet: next frame
-  routeView = meta.tutorial;
-  const b = routeBox(getMap(state.mapId), CONFIG.tutorial.routePad);
-  const free = freeArea();
-  free.bottom = Math.min(free.bottom, card.top - CONFIG.camera.freeMargin);
-  // Clean-Pass 2026-12-03 (CEO): a path near the map top takes the map top along – no row under the top bar.
-  const box = { x0: b.x0 * T, y0: snapTop(b.y0 * T, CONFIG.camera.topSnap * T), x1: b.x1 * T, y1: b.y1 * T };
-  glideTo(belowBar(fitBoxView(cam, box, free, CONFIG.camera.startZoom), cam.viewH, free.top));
-}
-/** The step is over: the camera glides back to the start view of the map. */
-function leaveRouteView() {
-  routeView = null;
-  const keep = { x: cam.x, y: cam.y, zoom: cam.zoom };
-  resetCamera();
-  const home = view();
-  Object.assign(cam, keep);
-  glideTo(home);
 }
 
 /**
@@ -2120,47 +2010,8 @@ function handleCrash(err) {
 window.addEventListener('error', (e) => handleCrash(e.error ?? e.message));
 window.addEventListener('unhandledrejection', (e) => handleCrash(e.reason));
 
-// Debug/smoke hook (used by scripts/smoke.mjs). Keep side-effect free for players.
-window.__game = {
-  get state() { return state; }, dispatch, cam,
-  // QA scripts: start a map without the tutorial and pick a build tool as a player would.
+// Debug/smoke hooks (scripts/smoke.mjs, QA and art scripts) – Code-Atlas Scheibe 26: devhooks.js.
+installDevHooks({ now: () => state, dispatch, cam, renderer, ui, hudCover, closeTitle,
   start: (mapId, difficulty) => newGame(false, mapId, difficulty),
   pick: (type) => { tool = type; ghost = null; selectedId = null; },
-  // Art checks: open the panel of a building (panel height at 1180×820).
-  select: (id) => { tool = null; ghost = null; selectedId = id; },
-  // U9 „Karte frei“ (tests/hud-cover.mjs): path tiles of the map in the current view under a HUD element.
-  hudCover: () => hudCover(),
-  // POLISH 2 (tests/tap-cover.mjs): the screen point of a tile centre (CSS px) and a toast as the game shows it.
-  tileAt: (c, r) => { const p = worldToScreen(cam, (c + 0.5) * T, (r + 0.5) * T); return [p.x, p.y]; },
-  toast: (text, soft = false) => ui.showToast(text, 2500, false, soft),
-  // POLISH 2 „Schilder“ (tests/sign-cover.mjs): canvas labels of the last frame (screen rects), live enemies on screen,
-  // and whether a screen rect covers the centre of a path tile.
-  labels: () => renderer.labels,
-  foes: () => state.enemies.filter((e) => e.hp > 0).map((e) => { const p = worldToScreen(cam, e.x * T, e.y * T); return [p.x, p.y]; }),
-  pathUnder: (r) => {
-    const map = getMap(state.mapId);
-    const a = screenToWorld(cam, r.left, r.top);
-    const b = screenToWorld(cam, r.right, r.bottom);
-    for (let row = Math.max(0, Math.floor(a.y / T)); row <= Math.min(map.rows - 1, Math.floor(b.y / T)); row++) {
-      for (let c = Math.max(0, Math.floor(a.x / T)); c <= Math.min(map.cols - 1, Math.floor(b.x / T)); c++) {
-        const x = (c + 0.5) * T;
-        const y = (row + 0.5) * T;
-        if (x > a.x && x < b.x && y > a.y && y < b.y && map.terrain[row * map.cols + c] === TERRAIN.path) return true;
-      }
-    }
-    return false;
-  },
-};
-// Scripted smoke run: a small working defence, then fast-forward into wave 1.
-window.__smoke = () => {
-  closeTitle(); // the scripted run plays the match behind the main menu
-  if (state.buildings.length === 1 && state.wave === 0) {
-    for (const [building, col, row] of [['sawmill', 11, 7], ['boltshop', 10, 9], ['crossbow', 9, 5], ['crossbow', 8, 10], ['crossbow', 7, 6]]) {
-      dispatch({ type: 'build', building, col, row });
-    }
-    dispatch({ type: 'startWave' });
-    const dt = 1 / CONFIG.sim.tickRate;
-    for (let i = 0; i < 22 * CONFIG.sim.tickRate; i++) step(state, dt);
-    selectedId = state.buildings.find((b) => b.type === 'crossbow')?.id ?? null;
-  }
-};
+  select: (id) => { tool = null; ghost = null; selectedId = id; } });

@@ -17,3 +17,11 @@ test('Code-Atlas: render.js shrinks – the upgrade moments live in upgradefx.js
   const render = readFileSync(new URL('../src/render.js', import.meta.url), 'utf8');
   assert.match(render, /createUpgradeFx\(ctx, \{ zoom: \(\) => zoomNow, lamp: \(\) => socketLamp \}\)/);
 });
+
+test('Code-Atlas: main.js shrinks – tutorial flow in coachflow.js, debug hooks in devhooks.js', () => {
+  assert.ok(lines('main.js') <= 2020, `main.js ${lines('main.js')} lines`);
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /import \{ createCoachFlow \} from '\.\/coachflow\.js';/);
+  assert.match(main, /import \{ installDevHooks \} from '\.\/devhooks\.js';/);
+  assert.doesNotMatch(main, /function updateTutorial|window\.__game = /);
+});
