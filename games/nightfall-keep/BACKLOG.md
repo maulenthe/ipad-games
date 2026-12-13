@@ -84,7 +84,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 51. ~~**NK-128 Felder wachsen, Wind im Korn (v0.107.0, 3.0 Punkt 3/6)**~~ – erledigt: Acker und Zaun je Hof-Stufe um `THEME.village.field.grow` größer (Rückfall auf alte Größe, wenn kein Platz), ein Heuhaufen je Stufe (`layout` in `village-props.js`, Schlüssel mit Stufe und Pfad); Ähren biegen sich mit `windGust(now)` (`THEME.village.wind`, still bei `prefers-reduced-motion`). Tests in `village-props.test.js`.
 
-### Übergabenotiz (2026-12-13, v0.107.0)
+52. ~~**NK-129 Rauch aus dem Kamin, Obstbäume (v0.108.0, 3.0 Punkt 3/6)**~~ – erledigt: `THEME.village.chimney.tops` je Bild (dritter Wert 1 = Ziegelkamin `drawChimneyStack`), `chimneyTop`/`smokePuff`/`drawChimneySmoke` in `village-props.js` (Rauch neigt sich mit `windGust`, abends stärker mit `homeLight`); Obstbaum `fruit` hinter jedem einfachen Haus (`THEME.village.orchard`). Tests in `village-props.test.js`.
+
+### Übergabenotiz (2026-12-13, v0.108.0)
 
 - **Bergfried (NK-126):** Stufe = `castleProjectLevel` (Steinmetz, Pfad `keep`). Werte je Stufe in `CONFIG.castle` (`buildGrowth`, `stageIncome`, `stageDamage`, `stageRange`). Fenster: `openKeep` in `ui.js` mit `keepForecast`/`keepStep` (`sim/keep.js`).
 - **Balance:** `keepBot` gewinnt 29/30 (Festung Nacht 4–8), zu früher Burgbau kann fallen. Messung in `BALANCE.md`. Stufe 1 seit v0.106.1 nur +4 Gold (NK-127), Tests grün.
@@ -92,8 +94,8 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 - **Licht/Gelände:** `drawLights`, `drawWindows`, `moonlitCopy` (`sprites.js`); Äcker `drawPlot`, Hügel `crescent`, Wald `THEME.forest`.
 - **Dorf/Morgen:** `villagers`, `startDawn`/`mendRoutes` (`village-life.js`). Tiefe: `depthOrder` (`drawing.js`).
 - Burg-Bild größer (Art 05.12.) bleibt offen: braucht `castleMargin` **und** `castle.radius` (Balance).
-- **Felder:** `drawPlot(ctx, p, t, now)` nutzt `p.outer` je Acker; Wind `windGust` (`THEME.village.wind`).
-- Nächstes: 3.0 Punkt 3/6 weiter – Häuser drehen sich zum Weg prüfen, Bäume am Hof-/Hausrand (Obstgarten) oder Rauch je Kamin mit Wind in dieselbe Richtung wie das Korn.
+- **Felder/Wind:** `drawPlot` nutzt `p.outer`; `windGust` treibt Korn, Kaminrauch (`drawChimneySmoke`, Kamine in `render.js` `noteChimney`) und Obstbäume.
+- Nächstes: 3.0 Punkt 3/6 weiter – Häuser drehen sich schon zum Weg (Spiegeln, v0.88.0). Offen: Kamin für Vorratslager/Speer-Kaserne fehlt (kein Rauch), Bäume im Wald wiegen sich nicht (Landschaft ist ein festes Bild).
 
 ## Frühere Prüfpunkte
 

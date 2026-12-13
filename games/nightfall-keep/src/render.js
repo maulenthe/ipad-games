@@ -16,7 +16,7 @@ import { gatesUnderAttack } from './sim/weak-point.js';
 import { detourCorner, walkersAround } from './sim/detour.js';
 import { paintLandscape, drawVillageGround, drawVillageAir, drawFootprint, villageLanes } from './landscape.js';
 import { drawWallLine, wallGates, wallAlarms } from './render-walls.js';
-import { drawVillageProps, drawDamage } from './village-props.js';
+import { drawVillageProps, drawDamage, chimneyTop, drawChimneyStack, drawChimneySmoke } from './village-props.js';
 import { drillSpots, drillOffset, drawCarts, drawVillagers, homeLight, morningSmoke } from './village-life.js';
 import { drawWater } from './water.js';
 import { createTrailPainter } from './render-trails.js';
@@ -47,6 +47,17 @@ export function createRenderer(canvas) {
 
   // Render-only memory (not game state): build animations, morning coins.
   const builtAt = new Map(); // slot id -> { type, t0 }
+  const chimneys = []; let chimneyCount = 0; // NK-129: chimney tops of this frame, objects reused
+
+  /** NK-129: the chimney of a drawn building picture smokes (stronger in the evening once its people are home). */
+  function noteChimney(s, name, dy, size, scale, mirror, lit) {
+    const CH = THEME.village.chimney;
+    const top = chimneys[chimneyCount] ?? (chimneys[chimneyCount] = { x: 0, y: 0, seed: 0, strength: 0 });
+    if (!chimneyTop(name, s.x, s.y, dy, size, scale, mirror, top)) return;
+    top.seed = s.id;
+    top.strength = (CH.day + (CH.night - CH.day) * blend) * lit;
+    chimneyCount++;
+  }
   const shown = new Map(); // troop id -> drawn position; troops walk between yard and post instead of jumping
   const coins = []; // { x, y, t0 }
   let lastPhase = null;
@@ -568,11 +579,17 @@ export function createRenderer(canvas) {
     if (b.type === 'house') {
       // The picture's door looks to the lower left: a house whose lane leaves to the right is mirrored (door to the lane).
       const lane = villageLanes(state).find(l => l.seed === s.id);
-      if (lane && lane.cx > s.x) { ctx.translate(s.x, 0); ctx.scale(-1, 1); ctx.translate(-s.x, 0); }
+      const mirror = lane && lane.cx > s.x;
+      if (mirror) { ctx.translate(s.x, 0); ctx.scale(-1, 1); ctx.translate(-s.x, 0); }
       const look = !b.path && houseSpriteName(s.id);
       const drawn = ((look && drawSprite(ctx, loadSprite(look), s.x, s.y - 6, 61) && look) || drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 6, 61));
       if (!drawn) drawHouse(s.x, s.y);
-      else drawWindows(drawn, s.x, s.y - 6, 61, homeLight(s.id, now), s.id, now);
+      else {
+        const lit = homeLight(s.id, now);
+        drawWindows(drawn, s.x, s.y - 6, 61, lit, s.id, now);
+        drawChimneyStack(ctx, drawn, s.x, s.y - 6, 61, blend);
+        if (k >= 1) noteChimney(s, drawn, -6, 61, scale, mirror, 0.4 + 0.6 * lit);
+      }
     }
     else if (b.type === 'archer') {
       if (!drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 64)) {
@@ -591,7 +608,11 @@ export function createRenderer(canvas) {
         ctx.lineTo(s.x, s.y + 1); ctx.lineTo(s.x - 9, s.y - 8); ctx.closePath(); ctx.fill();
       }
     } else if (b.type === 'farm') {
-      if (!drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 64)) {
+      const drawn = drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 64);
+      if (drawn) {
+        drawChimneyStack(ctx, drawn, s.x, s.y - 5, 64, blend);
+        if (k >= 1) noteChimney(s, drawn, -5, 64, scale, false, 1);
+      } else {
         ctx.fillStyle = A.forest;
         ctx.beginPath(); ctx.roundRect(s.x - 25, s.y + 4, 50, 17, 6); ctx.fill();
         drawHouse(s.x, s.y - 9);
@@ -606,8 +627,11 @@ export function createRenderer(canvas) {
     else if (b.type === 'fireTrap') drawTrap(s);
     else if (b.type === 'barracks') {
       const drawn = drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 3, 66);
-      if (drawn) drawWindows(drawn, s.x, s.y - 3, 66, 1, s.id, now);
-      else drawBarracks(s.x, s.y);
+      if (drawn) {
+        drawWindows(drawn, s.x, s.y - 3, 66, 1, s.id, now);
+        drawChimneyStack(ctx, drawn, s.x, s.y - 3, 66, blend);
+        if (k >= 1) noteChimney(s, drawn, -3, 66, scale, false, 1);
+      } else drawBarracks(s.x, s.y);
     }
     else if (b.type === 'mine') {
       if (!drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 64)) drawMine(s.x, s.y);
@@ -822,12 +846,14 @@ export function createRenderer(canvas) {
     // NK-123: back to front – buildings behind the keep, the keep, then the buildings in front of it.
     const front = depthOrder(state.slots, CONFIG.map.castle.radius * THEME.keep.front, depthSlots);
     setSpriteNight(blend);
+    chimneyCount = 0;
     for (let i = 0; i < front; i++) drawBuilding(state, depthSlots[i], now);
     drawCastle(state, now);
     for (let i = front; i < depthSlots.length; i++) drawBuilding(state, depthSlots[i], now);
     setSpriteNight(0);
     drawDamage(ctx, state, now, blend, -CONFIG.map.castle.radius * THEME.keep.size[castleProjectLevel(state)] * 0.3,
       (id) => morningSmoke(state, id, now));
+    drawChimneySmoke(ctx, chimneys, chimneyCount, now, blend);
     drawVillageAir(ctx, state, now, blend, terrain);
     // Ring wall preview: the way that stays open, and a ring on the gap it slips through.
     const gaps = view.placement?.wallLine?.ring ? view.placement.closes ?? [] : [];

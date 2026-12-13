@@ -697,18 +697,8 @@ export function drawVillageGround(ctx, state, T, now, t, glow = null) {
   ctx.restore();
 }
 
-/** Smoke from the chimneys, above the buildings. */
+/** Weather above the buildings (chimney smoke: drawChimneySmoke in village-props.js). */
 export function drawVillageAir(ctx, state, now, t, T) {
-  for (const s of state.slots) {
-    const type = s.building?.type;
-    if (s.building?.ruined || (type !== 'house' && type !== 'farm' && type !== 'barracks')) continue;
-    for (let i = 0; i < 3; i++) {
-      const k = (now * 0.3 + i / 3 + rnd(s.id, 1)) % 1;
-      const x = s.x + 9 + Math.sin(now * 0.9 + i * 2 + s.id) * 4 + k * 10;
-      const y = s.y - 30 - k * 42;
-      oval(ctx, x, y, 3.5 + k * 7, 3 + k * 6, col('smoke', t, 0.42 * (1 - k)));
-    }
-  }
   drawWeather(ctx, T?.look, now, t);
 }
 

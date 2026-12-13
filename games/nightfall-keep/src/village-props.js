@@ -74,6 +74,11 @@ function layout(state, T) {
     } else if (b.type === 'house') {
       out.push({ kind: 'garden', x: l.bx + ux * 34, y: l.by + uy * 28, a: Math.atan2(uy, ux), seed: l.seed });
       add('logs', ...at(-4, 26), 0, s, 6);
+      // NK-129: a plain house has a fruit tree behind it (the first spot that is free); market and guild have none.
+      if (!b.path) {
+        const spot = P.orchard.map(o => at(...o)).find(([x, y]) => free(state, T, x, y, P.orchardClear, s));
+        if (spot) out.push({ kind: 'fruit', x: spot[0], y: spot[1], a: 0, slot: s.id });
+      }
     } else if (b.type === 'lumber') {
       add('logs', ...at(-8, 30), 0, s);
       add('block', ...at(-14, -28), 0, s, 6);
@@ -140,6 +145,53 @@ export function windGust(now) {
   if (calm) return 0;
   const g = 0.5 + 0.5 * Math.sin(now * W.gustSpeed);
   return W.bend * g * g;
+}
+
+const CH = P.chimney;
+
+/** NK-129: where the smoke leaves a building picture, in world px, written into `out`; null when the picture does not smoke.
+ *  The picture (centre `dy` px below the site, `size` px) is scaled by `scale` around the site (sx, sy) and mirrored with the house. */
+export function chimneyTop(name, sx, sy, dy, size, scale, mirror, out) {
+  const at = CH.tops[name];
+  if (!at) return null;
+  out.x = sx + (mirror ? -1 : 1) * scale * at[0] * size;
+  out.y = sy + scale * (dy + at[1] * size);
+  return out;
+}
+
+/** NK-129: a small brick stack on a picture without a chimney (drawn in the picture's own transform). */
+export function drawChimneyStack(ctx, name, x, y, size, t) {
+  const at = CH.tops[name];
+  if (!at?.[2]) return;
+  const w = CH.stack[0] * size; const h = CH.stack[1] * size;
+  const cx = x + at[0] * size; const top = y + at[1] * size;
+  ctx.fillStyle = mix(CH.cap[0], CH.cap[1], t);
+  ctx.fillRect(cx - w / 2 - 0.8, top - 0.8, w + 1.6, h + 1.6);
+  ctx.fillStyle = mix(CH.brick[0], CH.brick[1], t);
+  ctx.fillRect(cx - w / 2, top + 1.2, w, h - 1.2);
+}
+
+/** NK-129: puff k (0 at the chimney .. 1 gone) rises and bends downwind; `gust` (0..wind.bend px) is the same gust that bends the ears. */
+export function smokePuff(top, k, gust, wobble, out) {
+  const g = gust / W.bend;
+  out.x = top.x + wobble * k + k * k * (CH.drift + CH.lean * g);
+  out.y = top.y - k * CH.rise * (1 - CH.flatten * g);
+  out.r = CH.r0 + k * CH.grow;
+  return out;
+}
+
+const puff = { x: 0, y: 0, r: 0 };
+/** NK-129: smoke from every chimney in `tops` (first `count` of { x, y, seed, strength }), all leaning with one wind. */
+export function drawChimneySmoke(ctx, tops, count, now, t) {
+  const gust = windGust(now);
+  for (let c = 0; c < count; c++) {
+    const top = tops[c];
+    for (let i = 0; i < CH.puffs; i++) {
+      const k = (now * CH.speed + i / CH.puffs + rnd(top.seed, 1)) % 1;
+      smokePuff(top, k, gust, Math.sin(now * 0.9 + i * 2 + top.seed) * CH.wobble, puff);
+      oval(ctx, puff.x, puff.y, puff.r, puff.r * 0.86, mix(CH.tint[0], CH.tint[1], t, CH.alpha * top.strength * (1 - k)));
+    }
+  }
 }
 
 /** One curved plot of a farm (ring sector on the fence ellipse) between radii r0 and r1. */
@@ -266,6 +318,17 @@ export function drawVillageProps(ctx, state, T, now, t, glow) {
         ctx.fillStyle = col('rockShade', t);
         ctx.beginPath(); ctx.moveTo(x - 1, y - 0.5); ctx.lineTo(x + 3.5, y - 4); ctx.lineTo(x + 1.5, y + 0.5); ctx.closePath(); ctx.fill();
         break;
+      case 'fruit': {
+        // NK-129: a fruit tree; the crown sways with the wind wave that bends the ears, apples hang in it.
+        const sway = windGust(now) * Math.sin(now * W.speed - (x + y * 0.6) * W.wave);
+        oval(ctx, x + 3, y + 2.5, 9, 3.4, shade);
+        ctx.fillStyle = col('trunk', t); ctx.fillRect(x - 1.3, y - 9, 2.6, 10);
+        oval(ctx, x + sway, y - 13, 9.5, 8.5, col('leafDark', t));
+        oval(ctx, x - 1.8 + sway, y - 15, 7, 6, col('leaf', t));
+        const seed = (p.slot ?? 0) * 5 + Math.round(x);
+        for (let k = 0; k < 4; k++) oval(ctx, x + sway + (rnd(seed, k) - 0.5) * 13, y - 13 + (rnd(seed, k + 4) - 0.5) * 10, 1.6, 1.6, col('cap', t));
+        break;
+      }
       case 'stump':
         oval(ctx, x + 1.2, y + 2.2, 5.2, 2.2, shade);
         oval(ctx, x, y + 0.8, 4.4, 2.8, col('trunk', t));

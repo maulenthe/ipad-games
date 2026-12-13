@@ -181,6 +181,18 @@ export const THEME = {
   village: { field: { inner: 27, outer: 57, squash: 0.84, gap: 0.05, edge: 2.5, row: 5.5, mark: 7, poppies: 5, grow: 12 },
     // NK-128: ears bend with a wave (px, rad/s, rad/px); gusts swell and fade every ~2π/gustSpeed seconds.
     wind: { bend: 1.6, speed: 2.2, wave: 0.045, gustSpeed: 0.35 },
+    // NK-129 chimney smoke: where it leaves each picture ([x, y] as parts of the picture size from its centre; a third value 1 =
+    // the picture has no chimney, a small brick stack `stack` (w, h as parts of the size) is drawn there). Pictures without an entry
+    // do not smoke. A puff rises `rise` px, drifts `drift` px downwind and up to `lean` px more in a full gust (the same gust
+    // that bends the ears); a gust flattens the rise by `flatten`. Houses smoke `day` strong by day and `night` once their people are home.
+    chimney: { puffs: 3, speed: 0.3, rise: 44, drift: 8, lean: 16, flatten: 0.3, wobble: 3, r0: 3.5, grow: 8, alpha: 0.62, day: 0.8, night: 1, tint: ['#ddd6cb', '#8d97ab'],
+      stack: [0.07, 0.09], brick: ['#b0705a', '#4f4352'], cap: ['#6e4c44', '#2f2a36'],
+      tops: {
+        'village-house': [0.07, -0.3, 1], 'village-house-thatch': [-0.23, -0.34], 'village-house-shingle': [-0.125, -0.445],
+        farm: [0.03, -0.37, 1], 'farm-large': [-0.11, -0.35, 1], 'barracks-v2': [0.056, -0.29, 1], 'barracks-knights': [-0.083, -0.33, 1],
+      } },
+    // NK-129: spots tried for the fruit tree of a plain house, [back, across] from the lane; kept this far from other things.
+    orchard: [[20, -32], [46, -22], [42, 34]], orchardClear: 10,
     fenceRadius: 64, fenceStep: 0.24, stumps: 3, stumpReach: 150, clearBuilding: 30, clearRoad: 16, torchSpread: 25, torchDrop: 14,
     wellHouses: 3, marketBuildings: 8, flameOuter: '#ffb347', flameInner: '#fff1b8', oreGlint: '#f2c46b',
     roof: ['#d98c6a', '#6b4f55'], awning: ['#c9604f', '#5e3f4c'],

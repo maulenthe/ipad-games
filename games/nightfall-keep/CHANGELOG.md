@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.108.0 · 2026-12-13 · Rauch aus dem Kamin
+
+- **Rauch kommt aus dem Kamin:** Häuser, Höfe und Kasernen rauchen jetzt genau aus ihrem Schornstein. Hat ein Bild keinen Schornstein, sitzt ein kleiner Ziegelkamin auf dem Dach. Der Rauch neigt sich mit demselben Wind, der das Korn biegt: In einer Böe zieht er weiter und flacher. Am Abend, wenn die Leute daheim sind, raucht das Haus stärker.
+- **Obstbäume:** Jedes einfache Haus hat einen Apfelbaum hinter dem Haus. Seine Krone wiegt sich im Wind. Markt und Gilde haben keinen Obstbaum.
+
 ## v0.107.0 · 2026-12-13 · Wind im Korn
 
 - **Die Felder wachsen mit dem Hof:** Baust du einen Hof aus (Großhof oder Vorratslager), werden seine Äcker größer und der Zaun rückt nach außen. Jede Stufe legt einen Heuhaufen mehr an den Weg. So siehst du schon von weitem, welcher Hof ausgebaut ist. Ist neben dem Hof kein Platz, bleibt ein Acker so groß wie vorher.

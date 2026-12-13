@@ -5,7 +5,7 @@ import { createState } from '../src/sim/state.js';
 import { terrainOf, distToPolyline, groundAt } from '../src/sim/terrain.js';
 import { THEME } from '../src/theme.js';
 import { CONFIG } from '../src/config.js';
-import { villageProps, windGust } from '../src/village-props.js';
+import { villageProps, windGust, chimneyTop, smokePuff } from '../src/village-props.js';
 import { place } from './helpers.js';
 import { villageLanes, laneWear, laneWidth } from '../src/landscape.js';
 import { serialize, deserialize } from '../src/sim/save-format.js';
@@ -180,4 +180,43 @@ test('save v26 -> v27: old buildings count as old (worn lanes); a moved building
   loaded.night = 5;
   assert.equal(applyAction(loaded, { type: 'relocate', slot: house.id, x: -170, y: -60 }).ok, true);
   assert.equal(loaded.slots[house.id].building.since, 5);
+});
+
+test('NK-129: chimney smoke leaves the chimney of the picture and leans with the wind in the grain', () => {
+  const CH = THEME.village.chimney;
+  // The thatch house has its chimney on the left; mirrored (door to a lane on the right) it moves to the right.
+  const left = chimneyTop('village-house-thatch', 100, 200, -6, 61, 1.12, false, {});
+  const right = chimneyTop('village-house-thatch', 100, 200, -6, 61, 1.12, true, {});
+  assert.ok(left.x < 100 && right.x > 100, 'chimney follows the picture');
+  assert.equal(Math.round(left.x + right.x), 200);
+  assert.ok(left.y < 200 - 6, 'chimney above the centre of the picture');
+  // A picture without an entry does not smoke.
+  assert.equal(chimneyTop('farm-storehouse', 0, 0, -5, 64, 1, false, {}), null);
+  // A stack is drawn only where the picture has no chimney of its own.
+  assert.equal(CH.tops['village-house'][2], 1);
+  assert.equal(CH.tops['village-house-thatch'][2], undefined);
+  // Puffs start at the chimney, rise, and drift downwind (+x, the way the ears bend); a gust pushes them further and flatter.
+  const top = { x: 0, y: 0 };
+  const start = smokePuff(top, 0, 0, 0, {});
+  assert.deepEqual([start.x, start.y], [0, 0]);
+  const calm = smokePuff(top, 1, 0, 0, {});
+  const gusty = smokePuff(top, 1, THEME.village.wind.bend, 0, {});
+  assert.ok(calm.x > 0 && calm.y < 0);
+  assert.ok(gusty.x > calm.x, 'gust leans the smoke');
+  assert.ok(gusty.y > calm.y, 'gust flattens the rise');
+  assert.ok(calm.r > start.r, 'puffs grow as they rise');
+});
+
+test('NK-129: a plain house has a fruit tree behind it, a market none', () => {
+  const s = village();
+  const T = terrainOf(s);
+  const house = place(s, 'house', { x: -130, y: 70 });
+  const trees = () => villageProps(s, T).filter(p => p.kind === 'fruit' && p.slot === house.id);
+  assert.equal(trees().length, 1);
+  const [tree] = trees();
+  assert.ok(Math.hypot(tree.x - house.x, tree.y - house.y) >= THEME.village.clearBuilding, 'tree clear of its house');
+  for (const road of T.roads) assert.ok(distToPolyline(road.pts, tree.x, tree.y) >= THEME.village.clearRoad);
+  s.gold = 999;
+  assert.ok(applyAction(s, { type: 'upgrade', slot: house.id, path: 'market' }).ok);
+  assert.equal(trees().length, 0, 'the market square has no orchard');
 });
