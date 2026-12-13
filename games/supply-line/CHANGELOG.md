@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.311.1 – 2026-12-13 · Aufräumen im Code (keine sichtbare Änderung)
+- Die Wellen-Vorschau und die zwei Wahl-Fenster (Meilenstein, Eisgang-Karte nach dem Tauwetter) baut jetzt je eine eigene Datei. Im Spiel ändert sich nichts. Damit hat die Datei für die Oberfläche weniger als 1.500 Zeilen.
+
 ## v0.311.0 – 2026-12-13 · Du siehst, was der Flammenwerfer tut
 - **Nach jeder Welle über dem Flammenwerfer:** Hat ein Flammenwerfer mindestens 3 Gegner zugleich in Brand gesetzt, steht nach der Welle ein Schild über ihm: „🔥 9 Gegner zugleich · 1.240 Schaden“. Es zeigt den Flammenwerfer mit dem größten Brand der Welle und bleibt etwa 9 Sekunden.
 - **Im Turm-Fenster unter „Details“, für jeden Turm:** „Welle 20 · 2.091 Schaden“ (was dieser Turm in der letzten Welle getan hat) und „Je Gold · 6,1 Schaden · Armbrust 3,8“ (Schaden der letzten Welle je Gold, das in diese Turmart geflossen ist, neben der besten anderen Turmart). Beim Flammenwerfer mit dem größten Brand steht zusätzlich „Brand · 5 Gegner zugleich“.

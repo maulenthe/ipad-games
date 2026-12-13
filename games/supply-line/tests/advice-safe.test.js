@@ -48,6 +48,6 @@ test('main and ui use the checked advice', () => {
   assert.match(main, /advise\(\) \? coverView\(\) : plainCover\(coverView\(\)\), countChange/);
   // CEO 2026-12-02: the step is the one the trial proved (advice-trial.test.js); 'chain' carries the factory fix.
   assert.match(main, /livesCause\(f, step, !!cover\.shown\?\.low, step === 'chain' \? crossbowFix\(\) : null\)/);
-  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  const ui = (readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/previewview.js', import.meta.url), 'utf8'));
   assert.match(ui, /step\.text \?\? COVER_ADVICE\[step\.advice\]/);
 });

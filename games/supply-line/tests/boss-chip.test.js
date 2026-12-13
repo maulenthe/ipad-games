@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
-const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+const ui = (readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/previewview.js', import.meta.url), 'utf8'));
 
 // Every CSS rule whose selector names the bare class `.boss` (not .boss-track, .bosscard ...).
 const bossRules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)]

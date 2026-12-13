@@ -6,22 +6,24 @@ import { drawMapPlan, drawEmblem } from './render.js';
 import { chainsOf, stripCss, TOWER_OF_CHAIN } from './hallview.js';
 import { reportHead } from './sim/stats.js';
 import { chapterOf } from './campaignview.js';
-import { previewRow, previewVerdict, coverGoldText, coverStep, coverSeconds } from './wavebar.js';
+import { previewVerdict, coverSeconds } from './wavebar.js';
 import { openTechWindow } from './techwindow.js';
 import { openCampaignWindow } from './campaignwindow.js';
 import { titleButtons, titleLastLine } from './titleview.js';
 import { coinPath } from './heldfx.js';
-import { t, LOCALE, low } from './i18n.js';
+import { t, low } from './i18n.js';
 import { activeModifiers } from './modifiers-ui.js';
 import { barMode, barTypes, freshTypes } from './buildbar.js';
 import { el } from './dom.js';
 import { openEndWindow } from './endwindow.js';
+import { previewNodes } from './previewview.js';
 import { createInfoPanel } from './infopanel.js';
 import { createMenuWindows } from './menuwindow.js';
+import { createChoiceWindows } from './choicewindow.js';
 import { createCoach } from './coachview.js';
 import { createMapSigns } from './mapsigns.js';
 import { reportParts, homeChip } from './reportview.js';
-import { iconCanvas, jumpBadge, keepBar, needBarEl, renderBalance, hintSlim, goodIcon, enemyIcon, artIcon, stageIcon, rectsMeet, waveTapAction, alertLift, fmt, COVER_ADVICE, shiftSign, PREVIEW_MORE, previewCount, previewCoverShown, moreWarn, nextTempo, speedButtonsModel, finaleChip } from './uiparts.js';
+import { iconCanvas, renderBalance, hintSlim, goodIcon, enemyIcon, stageIcon, rectsMeet, waveTapAction, alertLift, fmt, shiftSign, previewCount, nextTempo, speedButtonsModel } from './uiparts.js';
 export * from './uiparts.js';
 
 export function createUI(root, handlers) {
@@ -925,68 +927,7 @@ export function createUI(root, handlers) {
   }
   modal.addEventListener('pointerdown', (e) => { if (e.target === modal && !modalLocked) closeModal(); });
 
-  /**
-   * SLC-019 Meilenstein-Wahl: one card per bonus (gain green, price red). The window stays until the player picks one;
-   * the match is paused meanwhile (onModal). m = { title, text, taken, cards: [{ id, icon, name, plus, minus }] }.
-   */
-  function openMilestone(m, onPick) {
-    const card = (o) => el('button', { class: 'modifier-card milestone-card', onclick: () => { closeModal(); onPick(o.id); } },
-      el('span', { class: 'modifier-icon milestone-icon', 'aria-hidden': 'true' }, o.art ? artIcon(o.art, 32) : o.icon),
-      el('span', { class: 'modifier-copy' }, el('b', {}, o.name), el('span', { class: 'ms-plus' }, /^\+/.test(o.plus) ? o.plus : `+ ${o.plus}`),
-        ...(o.plusNow ?? []).map((s) => el('span', { class: 'ms-now' }, s)),
-        el('span', { class: 'ms-minus' }, `− ${o.minus}`),
-        ...(o.minusNow ?? []).map((s) => el('span', { class: 'ms-now' }, s))));
-    // SL-071: the numbers of the match stand in the window – the veil hides the HUD.
-    openModal(el('h2', {}, m.title), ...(m.now ? [el('p', { class: 'ms-status' }, m.now)] : []), el('p', { class: 'muted' }, m.text),
-      el('div', { class: 'modifier-list' }, ...m.cards.map(card)), ...(m.taken ? [el('p', { class: 'muted small' }, m.taken)] : []));
-    panelClass('modifiers', 'milestone');
-    modalLocked = true;
-  }
-
-  /**
-   * QA idea 05.12. (Eisgang-Entscheidungskarte): the ice broke and a bank lost its way to the HQ. Two cards side by
-   * side with the numbers of this match – build the way back or give the bank up. Closing („Später entscheiden“)
-   * keeps the map line, which opens this window again. m = { title, now, text, later, way, give }:
-   * way = { name, plus, goods: [{ good, text, bad }], minus, minusNow: [text], short (gold too low), act,
-   *   off (text: no way, card disabled) }, give = { name, plus, plusNow: [text], lost: [{ type, n }], goods, act, confirm }.
-   */
-  function openThaw(m, onWay, onGive) {
-    const goodRow = (g) => el('span', { class: `ms-now thaw-good${g.bad ? ' bad' : ''}` }, goodIcon(g.good, 16), el('span', {}, g.text));
-    // QA 06.12.: the defence on each side – towers fed or dry (icons), free fields, next wave and gold for towers.
-    const defRow = (d) => el('span', { class: `ms-now thaw-def${d.bad ? ' bad' : ''}` },
-      ...(d.lead ? [el('span', {}, d.lead)] : []), ...(d.towers ?? []).map((x) => el('span', { class: 'thaw-b' }, iconCanvas(x.type, 18), `${x.n}×`)),
-      el('span', {}, d.text));
-    const w = m.way;
-    const way = el('button', { class: `modifier-card thaw-card${w.off ? ' off' : ''}`, ...(w.off ? { disabled: '' } : {}),
-      onclick: () => { closeModal(); onWay(); } },
-    el('span', { class: 'thaw-top' }, el('span', { class: 'modifier-icon thaw-icon' }, iconCanvas('depot', 30)), el('b', {}, w.name)),
-    el('span', { class: 'modifier-copy' },
-      el('span', { class: 'ms-plus' }, `+ ${w.plus}`), ...w.goods.map(goodRow),
-      el('span', { class: 'ms-minus' }, `− ${w.minus}`), ...w.minusNow.map((x) => el('span', { class: `ms-now${w.short ? ' bad' : ''}` }, x)),
-      ...(w.star ? [el('span', { class: 'ms-now bad' }, w.star)] : []),
-      ...(w.defense ?? []).map(defRow),
-      el('span', { class: w.off ? 'ms-now thaw-off' : 'thaw-act' }, w.off ?? w.act)));
-    const g = m.give;
-    let armed = false;
-    const hint = el('span', { class: 'thaw-act' }, g.act);
-    const give = el('button', { class: 'modifier-card thaw-card', onclick: () => {
-      // Two taps like „Abreißen“: the bank is gone for good.
-      if (!armed) { armed = true; give.classList.add('armed'); hint.textContent = g.confirm; return; }
-      closeModal();
-      onGive();
-    } },
-    el('span', { class: 'thaw-top' }, el('span', { class: 'modifier-icon thaw-icon' },
-      ...g.lost.slice(0, 1).map((x) => iconCanvas(x.type, 30))), el('b', {}, g.name)),
-    el('span', { class: 'modifier-copy' },
-      el('span', { class: 'ms-plus' }, `+ ${g.plus}`), ...g.plusNow.map((x) => el('span', { class: 'ms-now' }, x)),
-      el('span', { class: 'ms-minus' }, `− ${g.minus}`),
-      el('span', { class: 'ms-now thaw-lost' }, ...g.lost.map((x) => el('span', { class: 'thaw-b' }, iconCanvas(x.type, 18), `${x.n}×`))),
-      ...g.goods.map(goodRow), ...(g.defense ?? []).map(defRow), hint));
-    openModal(el('h2', {}, m.title), el('p', { class: 'ms-status' }, m.now), el('p', { class: 'muted' }, m.text),
-      el('div', { class: 'thaw-cards' }, way, give),
-      el('div', { class: 'end-buttons' }, el('button', { class: 'btn', onclick: closeModal }, m.later)));
-    panelClass('modifiers', 'thaw');
-  }
+  const { openMilestone, openThaw } = createChoiceWindows({ openModal, closeModal, panelClass, lock: () => { modalLocked = true; } });
 
   const { openMenu, openSettings, openHelp } = createMenuWindows({ handlers, openModal, closeModal, panelClass });
 
@@ -1476,7 +1417,6 @@ export function createUI(root, handlers) {
       const key = JSON.stringify([label, items, piers, ratio, sec, cover?.low, cover?.level, cover?.advice, cover?.route, cover?.gold, cover?.ammoFix, cover && String(cover.checked), more, supply, steer, finale, previewMore]);
       if (key === lastPreview) return;
       lastPreview = key;
-      const step = coverStep(cover, supply); // SL-041
       // UX-Pass U4: one line „Welle 10 · 36 Läufer · ✓ hält“; a new wave starts folded, ✗ opens it once.
       const verdict = items?.length ? previewVerdict(cover, supply) : null;
       if (label !== openFor) { openFor = label; previewOpen = false; }
@@ -1488,79 +1428,12 @@ export function createUI(root, handlers) {
       miniData = items?.length ? { label, count: previewCount(items), boss: items.some((it) => CONFIG.enemies[it.type]?.boss), verdict } : null;
       syncMini();
       if (!items || !items.length) { preview.classList.add('hidden'); return; }
-      const split = !!piers && piers.length > 1;
+      const { split, nodes } = previewNodes(previewArgs, { handlers, open: previewMore,
+        onFold: () => { previewOpen = false; syncMini(); },
+        onMore: () => { previewMore = !previewMore; lastPreview = ''; this.setPreview(...previewArgs); } });
       preview.classList.toggle('split', split);
       preview.classList.toggle('fronts3', split && piers.length === 3); // SL-057 Hafenfestung: a third count column
-      // Clean-Pass 2026-12-03 (QA): the head names the wave and its size once („Welle 15 · 73 Gegner“).
-      // HUD-Entwurf (CEO 09.12.): „Welle 9“ as the headline, the size muted beside it – like the tower panel's head.
-      const title = [el('b', {}, label), el('small', {}, previewCount(items)), el('em', {}, '▾')];
-      // UX-Pass U4: a tap on the head folds the preview back into its line.
-      const fold = () => { previewOpen = false; syncMini(); };
-      const head = split
-        ? el('span', { class: 'chip head fold', role: 'button', 'aria-label': t('Vorschau zuklappen'), onclick: fold },
-          el('span', { class: 'preview-label' }, ...title), ...piers.map((p) => el('i', {}, p)))
-        : el('span', { class: 'preview-label fold', role: 'button', 'aria-label': t('Vorschau zuklappen'), onclick: fold }, ...title);
-      // Clean-Pass 2026-12-03 (QA + Art): the preview shows what to do; „In Reichweite“ only when it asks for a step.
-      // Strength, enemy growth and a good reach stand behind „Details“ (Studio rule: details on a tap).
-      const coverAct = sec != null && previewCoverShown(cover, step);
-      const coverChip = sec != null ? el('span', { class: `chip cover ${cover.level ?? (cover.low ? 'low' : 'good')}` },
-        el('span', {}, t('In Reichweite')), el('b', {}, `${sec} s`),
-        el('small', {}, `${split && (cover.low || cover.level === 'fair') ? `${piers[cover.route] ?? ''}: ` : ''}${cover.low ? t('zu kurz, rot: kein Turm')
-          : cover.level === 'fair' ? t('knapp · gut ab {n} s', { n: cover.goal ?? CONFIG.preview.coverGoodSeconds })
-            : t('je Gegner · gut ab {n} s ✓', { n: cover.goal ?? CONFIG.preview.coverGoodSeconds })}`),
-        // SL-041: with an ammo shortage in the forecast the supply step comes first (coverStep).
-        ...(step.advice ? [el('small', { class: 'act' }, step.text ?? COVER_ADVICE[step.advice])] : []),
-        // QA 2026-12-02: idle gold before the wave, not only in the report after the lost lives.
-        ...(step.gold ? [el('small', { class: 'act gold' }, coverGoldText(step.gold))] : [])) : null;
-      const strChip = ratio ? el('span', { class: 'chip str' },
-        el('span', { class: ratio >= CONFIG.preview.strongRatio ? 'up' : '' }, `${t('Stärke')} `, el('b', {}, `×${ratio.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}`)),
-        ...(more ? [el('span', { class: `cnt${moreWarn(more, supply) ? ' up' : ''}` }, `${t('Gegner')} `,
-          el('b', {}, String(more.count)), more.diff ? el('em', {}, ` (${more.diff > 0 ? '+' : '−'}${Math.abs(more.diff)})`) : '')] : []),
-        el('small', {}, moreWarn(more, supply) ? t('Mehr Gegner: mehr Munition nötig') : t('zur letzten Welle'))) : null;
-      // Clean-Pass 2026-12-03 (Art): the empty share of a forecast loss stands behind „Details“, first.
-      const detailChip = supply?.detail ? el('span', { class: 'chip sdetail' }, el('span', {}, supply.detail)) : null;
-      const extra = [detailChip, strChip, coverAct ? null : coverChip].filter(Boolean);
-      // QA-Spaß 06.12. (Frostsee, Probe Werk-Vorrang): „Luft-Welle: ★ Flakwerk?“ – one tap gives the works ★.
-      const steerChip = steer ? el('button', { class: 'chip supply go steer', 'aria-label': steer.text, onclick: () => handlers.onSteer?.(steer.id, steer.rivals) },
-        el('b', {}, steer.text), el('span', { class: 'sgo' }, t('★ geben')), ...(steer.note ? [el('small', {}, steer.note)] : []), ...(steer.cost ? [el('small', { class: `steer-cost${steer.price ? ' warn' : ''}` }, steer.cost)] : [])) : null;
-      preview.replaceChildren(head, ...(steerChip ? [steerChip] : []),
-        // Spielgefühl 2026-12-01: an enemy type the match has not met yet carries a „neu“ badge.
-        // QA 2026-12-02: the badge sits in the name cell, so the front counts keep their columns.
-        ...items.flatMap((it) => {
-          const row = previewRow(it, piers);
-          const chip = el('span', { class: `chip${row.boss ? ' is-boss' : ''}${row.fresh || row.surge ? ' is-new' : ''}` }, enemyIcon(it.type),
-            el('span', { class: 'nm' }, row.name, ...(row.boss ? [el('em', { class: 'new boss-tag' }, 'Boss')] : []),
-              ...(row.fresh ? [el('em', { class: 'new' }, t('neu'))] : []), ...(row.surge ? [el('em', { class: 'new' }, t('mehr'))] : [])), el('b', {}, row.count),
-            ...row.fronts.map((n) => el('i', {}, n)));
-          // Clean-Pass 2026-12-03 (QA): what the new type does and its counter, once, under its row.
-          return it.line ? [chip, el('small', { class: 'new-line' }, it.line)] : [chip];
-        }),
-        // QA 2026-12-01: supply is the core of the game – did the ammo last in the last wave?
-        // Spielgefühl (v0.65.0): with empty towers the line is a button – „Zeigen ›“ marks them on the map.
-        ...(supply ? [supply.show
-          ? el('button', { class: `chip supply go ${supply.level ?? 'low'}`, 'aria-label': t('Leere Türme zeigen'), onclick: () => handlers.onSupplyTap?.() },
-            // Erstspieler-Pass (CEO 03.12.): the word names where the tap leads („Labor ›“, „Forschung ›“, „HQ ›“).
-            el('b', {}, supply.text), ...jumpBadge(supply), el('span', { class: 'sgo' }, supply.go ?? t('Zeigen ›')), ...keepBar(supply),
-            // QA 2026-12-02 (Kohlental W6/W7): a forecast with lost lives names the cause first.
-            ...(supply.cause ? [el('small', { class: 'need' }, supply.cause)] : []),
-            ...(supply.need ? [needBarEl(supply.need)] : []),
-            // v0.108.0: on Normal the forecast has no step (hint null) – no empty line, no „null“.
-            ...(supply.hint ? [el('small', { class: 'act' }, supply.hint)] : []))
-          : el('span', { class: `chip supply ${supply.ok ? 'ok' : supply.level ?? 'low'}` },
-            el('b', {}, supply.text), ...jumpBadge(supply), ...keepBar(supply), ...(supply.cause ? [el('small', { class: 'act' }, supply.cause)] : []),
-            ...(supply.hint ? [el('small', {}, supply.hint)] : []))] : []),
-        // POLISH 1.1 (CEO 03.12., Kohlental W10): idle gold as upgrades holds the wave – a tap shows the first tower.
-        ...(supply?.gold ? [supply.gold.id != null ? el('button', { class: 'chip supply go ok goldplan', 'aria-label': supply.gold.text, onclick: () => handlers.onAlertTap?.(supply.gold.id) },
-          el('b', {}, supply.gold.text), el('span', { class: 'sgo' }, t('Turm ›')), el('small', { class: 'act' }, supply.gold.note))
-          // Ernte 07.12.: on Normal and Eisern no tower to tap – the gold's potential and the player's choice.
-          : el('span', { class: 'chip supply ok goldplan' }, el('b', {}, supply.gold.text), el('small', { class: 'act' }, supply.gold.note))] : []),
-        // SL-Lead 12.12. (QA-Spaß Nordlager): Ausblick aufs Finale – the march to the last wave; a tap shows the plan's tower.
-        ...(finale ? [finaleChip(finale, handlers)] : []),
-        ...(coverAct ? [coverChip] : []),
-        ...(extra.length ? [el('button', { class: 'btn pmore', 'aria-expanded': String(previewMore),
-          onclick: () => { previewMore = !previewMore; lastPreview = ''; this.setPreview(...previewArgs); } },
-        previewMore ? PREVIEW_MORE.open : PREVIEW_MORE.closed)] : []),
-        ...(previewMore ? extra : []));
+      preview.replaceChildren(...nodes);
       preview.classList.remove('hidden');
       layoutBottom();
     },

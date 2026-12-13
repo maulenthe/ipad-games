@@ -1,0 +1,13 @@
+// Code-Atlas (CEO 08.12.): no file over 1500 lines. ui.js reached it with Scheibe 23 (13.12.) – it must stay there.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const lines = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8').split('\n').length;
+
+test('Code-Atlas: ui.js stays at 1500 lines or less; the wave preview and the choice windows live in their own files', () => {
+  assert.ok(lines('ui.js') <= 1500, `ui.js ${lines('ui.js')} lines`);
+  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  assert.match(ui, /import \{ previewNodes \} from '\.\/previewview\.js';/);
+  assert.match(ui, /import \{ createChoiceWindows \} from '\.\/choicewindow\.js';/);
+});

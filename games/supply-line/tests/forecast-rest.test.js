@@ -22,7 +22,7 @@ test('Clean-Pass (Art, Kohlental W12): der Kopf nennt den Rest in einer Zeile, k
   assert.equal(forecastHead({ lives: 16 }, 20), 'Prognose: 4 von 20 ♥ bleiben');
   assert.equal(forecastHead({ lives: 0, ok: true }, 20), 'Prognose: ✓ hält');
   assert.equal(forecastHead({ lives: 20, fatal: true }, 20), 'Prognose: Niederlage');
-  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  const ui = (readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/previewview.js', import.meta.url), 'utf8'));
   assert.doesNotMatch(ui, /restEl/);
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.match(main, /text: forecastHead\(f, st\.lives\)/);
@@ -44,6 +44,6 @@ test('Clean-Pass (Art): bei Munitionsmangel steht „Türme N % leer“ nur hint
   // POLISH 1 „Was fehlt?“: with little dry time (powerFirst) the cause „Türme zu schwach · Bolzen: nur N % leer“ stays visible.
   // QA 07.12. (Frostsee W8): a tower empty the whole wave („Flak leer – Flakwerk bekommt zu wenig Eisen“) stays visible too.
   assert.match(main, /cause: f\.ok \|\| powerFirst \|\| empty \? cause : null, detail: powerFirst \|\| empty \? null : f\.ok \? null : fire && !gold \? `\$\{cause\} · \$\{sstep\.text\}` : `\$\{cause\}\$\{step2\}`/);
-  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  const ui = (readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/previewview.js', import.meta.url), 'utf8'));
   assert.match(ui, /const extra = \[detailChip, strChip/);
 });
