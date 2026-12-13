@@ -15,7 +15,6 @@ import { applyAction } from './sim/actions.js';
 import { supplyOffers, defaultSupply, deliveryLine, deliveryWhat, deliveryName, deliveryPlan, worthText } from './sim/front.js';
 import { checkPlacement, buildingAt, isUnlocked, isAvailable } from './sim/buildings.js';
 import { chainPlan } from './sim/chainplan.js';
-import { steerAhead, steerTrialStart, steerTrialStep, steerTrialResult } from './sim/steertrial.js';
 import { getNetwork, def, centerOf, linkHit, linkMid } from './sim/network.js';
 import { isConvoy } from './sim/convoy.js';
 import { threatAim, threatJam, threatDepot, sabotageAlert, thawAlert, convoyRoute, convoyAlert, netHint } from './threatalerts.js'; // Code-Umbau Scheibe 9
@@ -54,7 +53,6 @@ import { bannerFor, mapAlert, threatLine, enemyAdvise, actDry } from './hints.js
 import { createPanHint, panHintDue, panHintBottom, panHintYields, mapFits } from './panhint.js';
 import { idleTail, restOffer } from './sim/idletail.js';
 import { summarize, waveReport, idleGold, dryText, supplyCheck } from './sim/stats.js';
-import { forecastable, forecastKey } from './sim/forecast.js';
 import { trialStep } from './sim/trial.js';
 import { getMap, gateSpot, entrySpot } from './sim/map.js';
 import { normalizeBest, enterResult, recordOf, pointsOf } from './records.js';
@@ -76,6 +74,7 @@ import { netGaps, gapFor, gapAlert, gapCostsStar } from './netgap.js';
 import { createCamView } from './camview.js';
 import { createCoachFlow } from './coachflow.js';
 import { createSupplyPreview } from './supplypreview.js';
+import { createSteerView } from './steerview.js';
 import { installDevHooks } from './devhooks.js';
 import { drawNetAims } from './netaimview.js';
 import { createShowcase, stepShowcase, showcaseView } from './sim/showcase.js';
@@ -467,10 +466,10 @@ const ui = createUI(document.getElementById('ui'), {
   onSteer(id, rivals) {
     for (const r of rivals ?? []) dispatch({ type: 'setPriority', id: r, high: false });
     // POLISH (QA 06.12.): the confirmation names the ♥ of the question (its trial), not only the rule.
-    const trial = sq.of === state && sq.shown?.id === id && sq.shown.gain > 0 ? sq.shown : null;
+    const trial = steer.shownTrial(id);
     const r = dispatch({ type: 'setPriority', id, high: true });
     const name = low(def(state.buildings.find((b) => b.id === id)?.type ?? 'hq').name);
-    if (r.ok) ui.showToast(trial ? t('★ Vorrang: {name} zuerst · {gain}', { name, gain: steerGainText(trial) })
+    if (r.ok) ui.showToast(trial ? t('★ Vorrang: {name} zuerst · {gain}', { name, gain: steer.steerGainText(trial) })
       : t('★ Vorrang: {name} bekommt jetzt zuerst Nachschub', { name }), trial ? CONFIG.steerTrial.toastMs : undefined);
   },
   onShowCause() { showCause(); },
@@ -802,76 +801,19 @@ const { fc, gp, duel, updateForecast, nextForecast, forecastNeeds, forecastLoss,
   advise: () => advise(),
   coverAdvice: () => cover.shown?.advice,
   crossbowFix: () => crossbowFix(),
-  steerTrial: (ms) => updateSteerTrial(ms),
+  steerTrial: (ms) => steer.updateSteerTrial(ms),
   jump: forecastJumped,
 });
+// Code-Atlas Scheibe 31: the ★ question of the preview and the ★ text of a factory live in steerview.js.
+const steer = createSteerView({ state: () => state, fc });
 
 // Code-Atlas Scheibe 4a: the info panel models live in infomodel.js; main.js lends them the running match.
 const info = createInfoModel({
   now: () => ({ state, selectedId, tool }),
   deselect() { selectedId = null; },
-  flow, forecastNeeds, nextForecast, soonOf, netHint: () => netHint(state), steerModel, showsCause,
+  flow, forecastNeeds, nextForecast, soonOf, netHint: () => netHint(state), steerModel: steer.steerModel, showsCause,
 });
 
-/**
- * QA-Spaß 06.12. (Frostsee): the preview line „Luft-Welle: ★ Flakwerk?“ with one tap, when the next wave wants the
- * other works first (sim/steer.js steerHint). CEO 06.12. („3 von 17 ♥ sagt nicht, wie viel ★ ändert“): the question
- * looks one wave further (a ground wave before an air wave) and shows only after both choices were played on copies
- * (sim/steertrial.js) and ★ saves lives; the note gives both numbers. { id, rivals, text, note } or null.
- */
-function steerPreview(st) {
-  const h = steerAhead(st);
-  const r = h && sq.of === st && sq.key === steerKey(h) ? sq.shown : null;
-  if (!r || r.gain <= 0) return null;
-  const name = def(h.type).name;
-  const n = h.wave;
-  let text;
-  if (n === st.wave + 1) text = h.air ? t('Luft-Welle: ★ {name}?', { name }) : t('Boden-Welle: ★ {name}?', { name });
-  else text = h.air ? t('Welle {n} ist eine Luft-Welle: ★ {name} schon jetzt?', { n, name }) : t('Welle {n} ist eine Boden-Welle: ★ {name} schon jetzt?', { n, name });
-  // POLISH (QA 06.12., Frostsee W8): one number for „ohne ★“ – the forecast above. The ★ line gives only what ★ saves.
-  return { id: h.id, rivals: h.rivals, text, note: steerGainText(r), ...steerCostLine(r) };
-}
-
-/** POLISH (QA 06.12.): what ★ saves up to the trial's last wave – „★ rettet bis Welle 9: +14 ♥“. */
-function steerGainText(r) {
-  return t('★ rettet bis Welle {n}: +{g} ♥', { n: r.until, g: r.gain });
-}
-
-/**
- * QA-Spaß 06.12. (Frostsee, „die Zeile nennt auch den Preis von ★“): which towers ★ fills and which it leaves empty,
- * from the trial (steertrial.js steerCost). { cost: „Mit ★: Flak leer 1 → 0 · Mörser leer 0 → 2“, price: bool }.
- */
-function steerCostLine(r) {
-  const row = (x) => t('{name} leer {a} → {b}', { name: def(x.type).name, a: x.from, b: x.to });
-  const parts = [...r.relief.map(row), ...r.price.map(row)];
-  if (!r.price.length) parts.push(t('Preis: keiner'));
-  return { cost: t('Mit ★: {list}', { list: parts.join(' · ') }), price: r.price.length > 0 };
-}
-
-// CEO 06.12. (Frostsee W8): trial of the ★ question – both choices on copies up to steerHorizon, stepped in slices
-// after the forecast like the build trial. Runs again when buildings, ★ or the wave change (forecastKey).
-const sq = { of: null, key: '', job: null, shown: null };
-const steerKey = (h) => `${fc.key}|${h.id}|${h.wave}|${h.rivals.join(',')}`;
-function updateSteerTrial(budgetMs) {
-  const h = forecastable(state) ? steerAhead(state) : null;
-  const key = h ? steerKey(h) : '';
-  if (sq.of !== state || key !== sq.key) Object.assign(sq, { of: state, key, job: h ? steerTrialStart(state, h) : null, shown: null });
-  if (!sq.job) return;
-  const t0 = performance.now();
-  while (!steerTrialStep(sq.job, CONFIG.forecast.sliceTicks) && performance.now() - t0 < budgetMs);
-  if (sq.job.done) { sq.shown = steerTrialResult(sq.job); sq.job = null; }
-}
-
-/** Probe Werk-Vorrang: panel text of the ★ toggle of a factory (sim/steer.js steerOf), or null. */
-function steerModel(st) {
-  if (!st) return null;
-  const goods = st.goods.map((g) => low(goodName(g))).join(' + ');
-  let note;
-  if (st.prio) note = goods ? t('Bekommt {goods} vor allen anderen Werken.', { goods }) : t('Bekommt seine Güter vor allen anderen Werken.');
-  else if (st.taker) note = t('{good} geht zuerst an: {name}. ★ Vorrang holt es hierher.', { good: goodName(st.taker.good), name: def(st.taker.type).name });
-  else note = t('★ Vorrang: Dieses Werk bekommt seine Güter vor den anderen Werken.');
-  return { prio: st.prio, note, warn: !st.prio && !!st.taker };
-}
 
 /**
  * Banner: warnings always (one line at the bottom left, also while a boss lives), else one unseen tip
@@ -1445,7 +1387,7 @@ function updateUI() {
     }
     const piers = getMap(state.mapId).piers;
     noteFire();
-    ui.setPreview(t('Welle {n}', { n: state.wave + 1 }), freshMarked(wavePreview(state.wave + 1, piers ? piers.length : 1, state)), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), advise() ? coverView() : plainCover(coverView()), countChange(state.wave + 1, state), withJump(supplyPreview(state)), steerPreview(state), finalePreview());
+    ui.setPreview(t('Welle {n}', { n: state.wave + 1 }), freshMarked(wavePreview(state.wave + 1, piers ? piers.length : 1, state)), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), advise() ? coverView() : plainCover(coverView()), countChange(state.wave + 1, state), withJump(supplyPreview(state)), steer.steerPreview(state), finalePreview());
   } else if (state.phase === 'wave') {
     // Spielgefühl (v0.46.0): the bar fills as the wave melts; a tap shows the enemy closest to the gate.
     const p = waveProgress(state);

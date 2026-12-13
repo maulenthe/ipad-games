@@ -23,11 +23,12 @@ test('Code-Atlas: render.js stays at 1500 lines or less – upgrade moments, bui
   assert.doesNotMatch(render, /function drawGhost|function drawDryMarks|function drawEnemyPass|function drawStatus/);
 });
 
-test('Code-Atlas: main.js shrinks – tutorial flow in coachflow.js, debug hooks in devhooks.js, supply line in supplypreview.js', () => {
-  assert.ok(lines('main.js') <= 1930, `main.js ${lines('main.js')} lines`);
+test('Code-Atlas: main.js shrinks – tutorial flow in coachflow.js, debug hooks in devhooks.js, supply line in supplypreview.js, ★ question in steerview.js', () => {
+  assert.ok(lines('main.js') <= 1870, `main.js ${lines('main.js')} lines`);
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.match(main, /import \{ createCoachFlow \} from '\.\/coachflow\.js';/);
   assert.match(main, /import \{ installDevHooks \} from '\.\/devhooks\.js';/);
   assert.match(main, /import \{ createSupplyPreview \} from '\.\/supplypreview\.js';/);
-  assert.doesNotMatch(main, /function updateTutorial|window\.__game = |function supplyPreview/);
+  assert.match(main, /const steer = createSteerView\(\{ state: \(\) => state, fc \}\);/);
+  assert.doesNotMatch(main, /function updateTutorial|window\.__game = |function supplyPreview|function steerPreview|function updateSteerTrial/);
 });

@@ -54,9 +54,10 @@ test('steerOf: the works built first takes the iron first – until the other on
 
 test('POLISH ★-Frage: one number for „ohne ★“ (the forecast); the ★ line and its toast name what ★ saves', () => {
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(main, /ohne ★ \{a\} ♥/);
-  assert.match(main, /note: steerGainText\(r\)/);
-  assert.match(main, /t\('★ Vorrang: \{name\} zuerst · \{gain\}', \{ name, gain: steerGainText\(trial\) \}\)/);
+  const steer = readFileSync(new URL('../src/steerview.js', import.meta.url), 'utf8'); // Code-Atlas Scheibe 31
+  assert.doesNotMatch(main + steer, /ohne ★ \{a\} ♥/);
+  assert.match(steer, /note: steerGainText\(r\)/);
+  assert.match(main, /t\('★ Vorrang: \{name\} zuerst · \{gain\}', \{ name, gain: steer\.steerGainText\(trial\) \}\)/);
 });
 
 test('dispatch: one iron goes to the works with Vorrang', () => {
