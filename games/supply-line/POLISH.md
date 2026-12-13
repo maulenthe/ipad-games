@@ -6,6 +6,9 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-13) Polarnacht W19 (v0.324.0, 1180 × 820): Nach dem Bau von Ölpumpe und Raffinerie steigt „Bolzen 3 % seltener leer“ auf – passt nicht zu Öl. Eine zweite Kopie liegt als graue Pille über der offenen Wellen-Vorschau (Zeile „Flieger“). – Vorschlag: Nach dem Bau eines Förderers den eigenen Gewinn nennen („Brandöl +25/min“), Schild nie über Panels.
+- [ ] (QA, 2026-12-13) Vorschau Polarnacht W24 ohne Feuer (v0.324.0, Deutsch und Englisch): „Oder ein Flammenwerfer am Tor verbrennt die Brut“ – W25 hat zwei Kolosse (West und Ost), die Karte sagt „Osttor“. Welches Tor? – Vorschlag: „am Osttor“ und „Zeigen ›“ auf das Öl.
+
 - [ ] (Art, 2026-12-13) Bergpass bei Tag W10 (v0.323.2, 1180 × 820): Die Hang-Keile stehen dicht in 3 Spalten über die ganze Höhe des Hangs (≈ 40 % der Fläche) und lesen sich wie ein Kamm oder Sägeblatt. – Vorschlag: eine Reihe Keile direkt unter der Kante, Abstand 0,5 Felder, Grenze Q3 ≤ 25 % der Hang-Fläche.
 - [ ] (QA, 2026-12-13) Eisgang W10 → W11 (v0.322.1, 1180 × 820): Die Netz-Pille „Bolzen zu wenig → +2 Sägewerke +1 Werkstatt 105 Gold“ ist zu schmal; das „d“ von „Gold“ steht über dem rechten Rand der Pille. – Vorschlag: Pille misst ihre Breite mit dem Preis.
 - [ ] (QA, 2026-12-13) Eisgang W10 nach dem Laden (v0.322.1, 1180 × 820): Das rote Schild „♥ Tor“ unten rechts liegt halb hinter der offenen Wellen-Vorschau; ich sehe nur „♥ To“. – Vorschlag: Tor-Schild weicht Fenstern aus wie die Schilder nach ART Z (verwandt: Bergpass W10, Rostfluss W2).

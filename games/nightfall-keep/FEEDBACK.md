@@ -10,6 +10,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA-Spaß, 2026-12-13) **Vom Dorf zur Festung (Graupass, v0.106.0): Note 6/10.** Gespielt per Playwright (1180 × 820, Touch): Nacht 1, Tipp auf den Bergfried, „Steinmetz an die Felsen · 30 Gold“, Platz an den Felsen oben rechts, zwei Bogentürme, Nacht übersprungen. Keine Konsolenfehler. **Was trägt:** Das Burg-Fenster zeigt Vorher → Nachher (Gold am Morgen 30 → 36, Burgpfeil 8 → 11, LP 260 → 390). Der Knopf führt direkt zum Bau, die Felsen sind mit „✓ Baue an den Felsen“ markiert. Die Morgenbilanz zeigt „36 Gold erhalten“. **Was nicht trägt:** Die erste Stufe kostet 30 Gold und bringt +6 Gold jeden Morgen (nach 5 von 12 Nächten bezahlt), dazu +50 % LP. Das ist ein Pflichtkauf in Nacht 1, keine Wahl. Die Baukarte des Steinmetz nennt nur LP, nicht das Gold. **Idee:** Stufe so teuer, dass sie in derselben Nacht mit einem Turm konkurriert (Rückzahlung ≈ 8 Nächte), und die Baukarte nennt „+6 Gold am Morgen“ wie das Burg-Fenster.
+
 
 > **Feature-Entscheidungen des Gesellschafters (07.12., 23:15).** Volle Liste mit Kommentaren: `ENTSCHEIDUNGEN.md`. **Ja zur Probe NK 3.0:** „Graupass-Probe“, „Freier Bau“, „Gewachsenes Gelände“ und „Freie Mauern“ stehen alle auf **Ausbauen** – der Umbau der übrigen Karten ist freigegeben. **Alte Spielstände dürfen gelöscht werden („clean Start“):** Für NK 3.0 ist keine Migration alter Stände nötig; ein alter Stand startet sauber neu (Ausnahme von der Regel „Spielstände nicht brechen“, nur NK 3.0). In der Nacht 07./08.12. baut eine interaktive CEO-Session die Pakete A–C (Sperre beachten).
 
