@@ -5,6 +5,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { CONFIG } from '../src/config.js';
 import { createState, step, SAVE_VERSION } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
+import { getNetwork } from '../src/sim/network.js';
 import { serialize, deserialize } from '../src/sim/save-format.js';
 import { random, randInt, pick } from '../src/engine/rng.js';
 import { createLoop } from '../src/engine/loop.js';
@@ -252,6 +253,33 @@ test('historical outpost stocks and live deliveries survive loading', () => {
     for (let tick = 0; tick < 100; tick++) { step(back, DT); step(resumed, DT); }
     assert.deepEqual(JSON.parse(serialize(resumed)), JSON.parse(serialize(back)));
   }
+});
+
+test('a historical connected outpost continues a cross-network coal delivery', () => {
+  const { sample: old } = JSON.parse(readFileSync(new URL('./historical-linked-outpost.json', import.meta.url), 'utf8'));
+  const hq = old.buildings.find(b => b.type === 'hq' && !b.outpost);
+  const outpost = old.buildings.find(b => b.outpost);
+  const smelter = old.buildings.find(b => b.type === 'smelter');
+  const carrier = old.carriers.find(c => c.good === 'coal' && c.to === smelter.id && c.pts.length >= 10);
+  assert.equal(old.saveVersion, 22);
+  assert.ok(carrier && carrier.d > 1, 'historical coal is already travelling over the linked network');
+  const back = deserialize(JSON.stringify(old));
+  assert.equal(back.saveVersion, SAVE_VERSION);
+  assert.ok(getNetwork(back).route(hq.id, outpost.id), 'the two HQs stay connected');
+  const loaded = back.carriers.find(c => c.id === carrier.id);
+  assert.ok(loaded, 'the historical carrier is retained');
+  for (const key of ['good', 'to', 'd', 'len']) assert.equal(loaded[key], carrier[key]);
+  assert.deepEqual(loaded.pts, carrier.pts);
+  for (const before of [hq, outpost]) {
+    const after = back.buildings.find(b => b.id === before.id);
+    for (const [good, amount] of Object.entries(before.store)) assert.equal(after.store[good], amount);
+  }
+  const resumed = deserialize(serialize(back));
+  for (let tick = 0; tick < 400; tick++) { step(back, DT); step(resumed, DT); }
+  checkInvariants(back, 'historical linked outpost');
+  assert.deepEqual(JSON.parse(serialize(resumed)), JSON.parse(serialize(back)));
+  assert.equal(back.carriers.some(c => c.id === carrier.id), false, 'the coal carrier finishes its trip');
+  assert.ok((back.buildings.find(b => b.id === smelter.id).used.coal ?? 0) > (smelter.used.coal ?? 0), 'coal reaches and feeds the smelter');
 });
 
 test('determinism: same seed + same actions = same final state', () => {
