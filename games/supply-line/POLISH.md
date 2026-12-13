@@ -6,6 +6,9 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-13) Eisgang W10 → W11 (v0.322.1, 1180 × 820): Die Netz-Pille „Bolzen zu wenig → +2 Sägewerke +1 Werkstatt 105 Gold“ ist zu schmal; das „d“ von „Gold“ steht über dem rechten Rand der Pille. – Vorschlag: Pille misst ihre Breite mit dem Preis.
+- [ ] (QA, 2026-12-13) Eisgang W10 nach dem Laden (v0.322.1, 1180 × 820): Das rote Schild „♥ Tor“ unten rechts liegt halb hinter der offenen Wellen-Vorschau; ich sehe nur „♥ To“. – Vorschlag: Tor-Schild weicht Fenstern aus wie die Schilder nach ART Z (verwandt: Bergpass W10, Rostfluss W2).
+- [ ] (QA, 2026-12-13) Salzküste bei Tag (v0.320.0): Die Lagune ist ein Rechteck mit drei Stufen aus geraden Rechtecken. Sie sieht aus wie ein Schwimmbecken, nicht wie eine Bucht. – Vorschlag: Stufen mit weichem, unregelmäßigem Rand wie das Ufer.
 - [ ] (QA, 2026-12-13) Bergpass W10 (v0.319.0, 1180 × 820): Das Schild „♥ Tor“ liegt mitten im Netz südlich vom HQ, über einer Armbrust und zwei Netz-Linien. – Vorschlag: Tor-Schild wie die Schilder nach ART Z neben das Ding setzen, z. B. rechts am Pfad.
 - [ ] (QA, 2026-12-13) Eisenkessel W9 (Englisch, v0.318.0, 1180 × 820): Die Plakette mit dem Kartennamen am unteren Kartenrand liegt hinter den Bau-Reitern „Processing“ und „Towers“; nur „…UL…“ ist zu sehen. – Vorschlag: Plakette ausblenden, wenn die Bauleiste sie deckt.
 - [ ] (QA, 2026-12-13) Rostfluss bei Tag (v0.318.0): Der Gegner-Pfad quert den Fluss als Erdweg mit kleinen Pfosten, die Netz-Brücken haben Planken und Geländer. Die zwei Querungen der Gegner lesen sich nicht als Brücke. – Vorschlag: Planken auch unter dem Pfad, dunkler als die Netz-Brücke.

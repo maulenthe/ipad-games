@@ -9,6 +9,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [SOFORT] (QA, 2026-12-13) Fenster „Ticketpreis“ (Berlin – Paris, Tag 2, v0.61.0, 1180 × 820): Die Knöpfe „Abbrechen“ und „Preis übernehmen“ stehen bei y 757–805, das Fenster endet bei etwa y 763 (Inhalt 772 px, sichtbar 705 px). Ohne Scrollen sehe ich nur einen 6 px hohen blauen Streifen. Ich weiß nicht, wie ich den Preis bestätige. Erwartung: Beide Knöpfe sind immer sichtbar. Vorschlag: Knopfzeile unten im Fenster fest (sticky), nur der Inhalt darüber scrollt; oder der Text unter dem Gewinn wird kürzer.
+
 
 
 
