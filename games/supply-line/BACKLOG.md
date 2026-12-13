@@ -25,6 +25,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Ideen
 
+- **Spätwellen-Rat bei viel Gold** (Codex 11.12., CEO 13.12.): Droht eine Niederlage und liegt viel Gold ungenutzt, nennt das Spiel einen konkret baubaren oder ausbaubaren Turm. Beleg: Bergpass-Bot ohne Ausbau fällt W20 mit 733 Gold, der wachsende Bot gewinnt.
 - **Winterkarten mit eigenem Leitbild** (QA-Spaß 13.12., 7/10: „Eisgang, Gletscher, Nordlager und Frostsee sehen bei Tag sehr ähnlich aus“): je Karte ein Bodenbild zur Regel – Gletscher blaue Spalten, Nordlager Lagerzäune und Holzstapel, Frostsee Eis mit Rissen (Eisgang hat den Fluss). Art-Auftrag (ART.md), dann Canvas.
 - **Brand mit eigener Rolle** (QA-Spaß 13.12., Bergpass/Vorposten 5/10: „Der Brand +50 % ist eine Zahl, kein neues Erlebnis“): Liegt der Flammenwerfer je Gold weiter unter der Armbrust (Vorposten `SPLIT_F`: Schaden-Anteil 19–33 %), braucht der Brand eine Regel statt einer größeren Zahl, z. B. „Brand stoppt das Heilen“ oder „trifft Schwärme doppelt“. Neue Regel = Probe auf Vorposten, erst wenn ein Probe-Platz frei ist (heute 3 offen). **Gemessen 13.12. (v0.322.1, Vorposten, nicht gebaut):** (a) „Brennende Saboteure/Sappeure arbeiten nicht“: `LINK_V` kappt in der ganzen Partie nur 2 Verbindungen (8 Depots gestört), mit 2 Flammenwerfern an den Kreuzungen 5 → 4 – die Netz-Gegner kosten dort fast nichts, die Regel hätte keinen Moment. (b) „Feuer springt über“ (stirbt ein brennender Gegner, fangen 2–3 Nachbarn Feuer): `SPLIT_F` 41–62 Sprünge je Partie, Abschüsse Flamme 104 → 112, Leben gleich – fast kein Gegner stirbt, während er brennt (die Flammen stehen am Ende des Pfads, die Armbrüste davor). Besser: die Flamme an einen Ort, an dem eine dichte Gruppe ankommt (Brut am Tor, siehe Probe „Feuer am Osttor“).
 - **Armbrust: Kadenz mit eigenem Moment** (SL-Lead 12.12., QA-Spaß 12.12.: „ich tippe einfach immer auf Grün“): Mit der neuen Tabelle „jetzt / gegen den Boss“ führt beim Mörser und beim Tesla je Zeile ein anderer Pfad – das ist die Wahl. Bei der Armbrust führt Präzision in beiden Zeilen (jetzt +69 % gegen +53 %, Boss +126 % gegen +53 %). Prüfen: Kadenz I gibt +1 Ziel gegen Schwärme (die Brut des Kolosses) oder mehr Wirkung jetzt, damit „jetzt oder Boss“ auch dort gilt. Bot-Messung vor einer Änderung (Balance Karten 1–5 bleibt).
@@ -70,6 +71,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- Spielstand-Robustheit D2: HQ IV/V mit echten Ausbauaktionen des Spielcodes v31 als Teststand, lädt und läuft identisch weiter (Codex, #114) – v0.326.2
 - Spielstand-Robustheit D2: Endlos-HQ IV/V in historischen Ständen v31–v47 laden und laufen identisch weiter (Codex, #113) – v0.326.1
 - Probe „Feuer am Osttor“ Stufe 2: gefrorenes Öl (Pumpe läuft 2 Wellen nach dem Bau), Zähler „🔥 N Brut verbrannt“, Endfenster-Zeile – v0.326.0
 - Code-Atlas Scheibe 33: `updateUI` und `drawBuildings` geteilt, Meilenstein-Zeile in `milestoneline.js` – v0.323.2

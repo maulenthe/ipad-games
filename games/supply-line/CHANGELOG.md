@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.326.2 – 2026-12-13 · Im alten Spielcode ausgebautes HQ lädt sicher (Codex #114)
+- Ältere Endlos-Spielstände mit einem im alten Spielcode ausgebauten Hauptquartier (Stufe IV und V) werden auf sicheres Laden und Weiterspielen geprüft.
+
 ## v0.326.1 – 2026-12-13 · Alte Endlos-Spielstände mit ausgebautem HQ (Codex #113)
 - Ältere Endlos-Spielstände mit ausgebautem Hauptquartier werden zusätzlich auf sicheres Laden und Weiterspielen geprüft.
 
