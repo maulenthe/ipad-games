@@ -267,7 +267,9 @@ export const THEME = {
     // within reach of a hurt gate they burn low (smoke: every second one, at `low`) or go out (broken).
     single: 36, // NK-116: half length of a single palisade across a road (drawn as a short wall)
     torch: { step: { wood: 84, stone: 68, fort: 56 }, inset: 12, gateClear: 40, reach: 110, low: 0.55,
-      height: 24, drop: 6, poolRx: 58, poolRy: 34, halo: 14, pool: 0.75, flicker: 0.12 } },
+      height: 24, drop: 6, poolRx: 58, poolRy: 34, halo: 22, pool: 0.75, flicker: 0.12,
+      // NK-119 (QA 13.12.): flame and pole large enough to count the torches at start zoom.
+      pole: 4, flame: [4.4, 7.6], core: 0.45 } },
   dayNightSeconds: 2, // soft palette blend between day and night
 };
 

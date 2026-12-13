@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.101.1 · 2026-12-13 · Fackeln, die man sieht
+
+- **Die Fackeln an der Mauer sind größer:** Flamme und Pfahl sind fast doppelt so groß, die Flamme hat einen hellen Kern und einen weiteren Schein. So siehst du auch ohne Heranzoomen, wo an einem schwachen Tor die Fackeln ausgehen.
+
 ## v0.101.0 · 2026-12-13 · Das Tor nennt seine LP
 
 - **Du siehst den Schaden an der Mauer, bevor ein Haus fällt:** Schlagen Gegner nachts auf ein beschädigtes Tor oder eine Palisade, steht darüber ein rotes Schild mit den LP, zum Beispiel „🛡 Tor 48 LP“. Die Zahl sinkt mit jedem Schlag. Ist das Tor heil oder steht niemand davor, bleibt das Schild weg.

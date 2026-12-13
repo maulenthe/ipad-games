@@ -57,13 +57,15 @@ export function wallTorches(line, stage, gates = []) {
 /** A torch on a pole: a warm pool on the ground and the wall, a small halo and a flickering flame. Out = a dark stub. */
 function drawTorch(ctx, x, y, top, lit, t, now, seed) {
   const T = THEME.wall.torch;
-  ctx.fillStyle = col('bridgeDark', t); ctx.fillRect(x - 1.5, y - top, 3, top);
+  ctx.fillStyle = col('bridgeDark', t); ctx.fillRect(x - T.pole / 2, y - top, T.pole, top);
   if (lit <= 0) return;
   const f = 1 + T.flicker * Math.sin(now * 9 + seed * 2.1) * Math.sin(now * 5.3 + seed);
   drawPool(ctx, x, y + T.drop, T.poolRx, T.poolRy, T.pool * t * lit * f);
   drawPool(ctx, x, y - top - 3, T.halo, T.halo, T.pool * t * lit * f);
   ctx.globalAlpha = t * lit;
-  oval(ctx, x, y - top - 3, 2.6 * f, 4.6 * f, THEME.accent.fire);
+  const [rx, ry] = T.flame;
+  oval(ctx, x, y - top - ry * 0.6, rx * f, ry * f, THEME.accent.fire);
+  oval(ctx, x, y - top - ry * 0.45, rx * T.core * f, ry * T.core * f, THEME.accent.light);
   ctx.globalAlpha = 1;
 }
 
