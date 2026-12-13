@@ -224,6 +224,36 @@ test('HQ IV and V actually built by save-v31 game code survive migration', () =>
   }
 });
 
+test('historical outpost stocks and live deliveries survive loading', () => {
+  const { samples } = JSON.parse(readFileSync(new URL('./historical-outpost.json', import.meta.url), 'utf8'));
+  assert.equal(samples.length, 2);
+  assert.ok(samples[0].carriers.length, 'the first sample has a delivery in flight');
+  assert.ok(samples[1].buildings.find(b => b.outpost).store.wood > 0, 'the second sample has produced stock');
+  for (const old of samples) {
+    assert.equal(old.saveVersion, 22);
+    assert.equal(old.mapId, 'vorposten');
+    const back = deserialize(JSON.stringify(old));
+    assert.equal(back.saveVersion, SAVE_VERSION);
+    for (const before of old.buildings.filter(b => b.type === 'hq')) {
+      const after = back.buildings.find(b => b.id === before.id);
+      assert.equal(Boolean(after.outpost), Boolean(before.outpost));
+      for (const [good, amount] of Object.entries(before.store)) {
+        assert.equal(after.store[good], amount, `${before.outpost ? 'outpost' : 'HQ'} ${good}`);
+      }
+    }
+    for (const before of old.carriers) {
+      const after = back.carriers.find(c => c.id === before.id);
+      assert.ok(after, `delivery ${before.id} survives`);
+      for (const key of ['good', 'to', 'd']) assert.equal(after[key], before[key], `delivery ${before.id} ${key}`);
+    }
+    for (let tick = 0; tick < 100; tick++) step(back, DT);
+    checkInvariants(back, 'historical outpost');
+    const resumed = deserialize(serialize(back));
+    for (let tick = 0; tick < 100; tick++) { step(back, DT); step(resumed, DT); }
+    assert.deepEqual(JSON.parse(serialize(resumed)), JSON.parse(serialize(back)));
+  }
+});
+
 test('determinism: same seed + same actions = same final state', () => {
   const a = fuzz(42, 600);
   const b = fuzz(42, 600);
