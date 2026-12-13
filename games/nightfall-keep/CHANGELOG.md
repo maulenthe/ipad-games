@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.110.1 · 2026-12-13 · Jeder Hof und jede Kaserne raucht
+
+- **Kamin für Vorratslager und Speer-Kaserne:** Der Hof mit Vorratslager und die Kaserne mit Speerträgern haben jetzt einen kleinen Ziegelkamin auf dem Dach. Aus ihm steigt Rauch wie bei den anderen Höfen und Kasernen.
+
 ## v0.110.0 · 2026-12-13 · Fackeln der Angreifer
 
 - **Das Licht zeigt die Gefahr:** Dein Dorf leuchtet warm in Bernstein, der Feind leuchtet kalt in Violett. Das Lager am Weg brennt nachts in violettem Licht, schon bevor der erste Gegner losgeht. So siehst du auf einen Blick, wo heute Nacht der Angriff kommt.

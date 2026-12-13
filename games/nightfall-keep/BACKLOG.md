@@ -90,7 +90,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 54. ~~**NK-131 Fackeln der Angreifer (v0.110.0, Idee QA 13.12., 3.0 Punkt 6)**~~ – erledigt: kaltes Gegenlicht `THEME.enemyTorch` (Violett gegen Bernstein); `torchBearers(enemies, T, out)` in `render-battle.js` (jeder `every`-te nach id, Endgegner immer, höchstens `max`), Fackel `drawTorch`, Lichtfleck je Gegner und Lager violett (`lightPool(color)` in `drawing.js`). Tests in `night-light.test.js`.
 
-### Übergabenotiz (2026-12-13, v0.110.0)
+55. ~~**NK-132 Kamin für Vorratslager und Speer-Kaserne (v0.110.1)**~~ – erledigt: Einträge in `THEME.village.chimney.tops`, Test „jeder Hof und jede Kaserne raucht“ in `village-props.test.js`.
+
+### Übergabenotiz (2026-12-13, v0.110.1)
 
 - **Bergfried (NK-126):** Stufe = `castleProjectLevel` (Steinmetz, Pfad `keep`). Werte je Stufe in `CONFIG.castle` (`buildGrowth`, `stageIncome`, `stageDamage`, `stageRange`). Fenster: `openKeep` in `ui.js` mit `keepForecast`/`keepStep` (`sim/keep.js`).
 - **Balance:** `keepBot` gewinnt 29/30 (Festung Nacht 4–8), zu früher Burgbau kann fallen. Messung in `BALANCE.md`. Stufe 1 seit v0.106.1 nur +4 Gold (NK-127), Tests grün.
@@ -99,7 +101,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 - **Dorf/Morgen:** `villagers`, `startDawn`/`mendRoutes` (`village-life.js`). Tiefe: `depthOrder` (`drawing.js`).
 - Burg-Bild größer (Art 05.12.) bleibt offen: braucht `castleMargin` **und** `castle.radius` (Balance).
 - **Felder/Wind:** `farmPlots(state, T, s, level)` = Äcker je Stufe (Layout und Vorschau `nextFields`); `drawPlot` nutzt `p.outer`; `windGust` treibt Korn, Kaminrauch (`drawChimneySmoke`, Kamine in `render.js` `noteChimney`) und Obstbäume.
-- Nächstes: 3.0 Punkt 3/6 weiter – Häuser drehen sich schon zum Weg (Spiegeln, v0.88.0). Offen: Kamin für Vorratslager/Speer-Kaserne fehlt (kein Rauch), Bäume im Wald wiegen sich nicht (Landschaft ist ein festes Bild).
+- Nächstes: 3.0 Punkt 3/6 weiter – Häuser drehen sich schon zum Weg (Spiegeln, v0.88.0). Offen: Bäume im Wald wiegen sich nicht (Landschaft ist ein festes Bild).
 
 ## Frühere Prüfpunkte
 

@@ -190,6 +190,7 @@ export const THEME = {
       tops: {
         'village-house': [0.07, -0.3, 1], 'village-house-thatch': [-0.23, -0.34], 'village-house-shingle': [-0.125, -0.445],
         farm: [0.03, -0.37, 1], 'farm-large': [-0.11, -0.35, 1], 'barracks-v2': [0.056, -0.29, 1], 'barracks-knights': [-0.083, -0.33, 1],
+        'farm-storehouse': [0.17, -0.2, 1], 'barracks-spears': [-0.19, -0.08, 1],
       } },
     // NK-129: spots tried for the fruit tree of a plain house, [back, across] from the lane; kept this far from other things.
     orchard: [[20, -32], [46, -22], [42, 34]], orchardClear: 10,

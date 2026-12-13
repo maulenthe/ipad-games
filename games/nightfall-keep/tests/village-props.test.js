@@ -191,7 +191,11 @@ test('NK-129: chimney smoke leaves the chimney of the picture and leans with the
   assert.equal(Math.round(left.x + right.x), 200);
   assert.ok(left.y < 200 - 6, 'chimney above the centre of the picture');
   // A picture without an entry does not smoke.
-  assert.equal(chimneyTop('farm-storehouse', 0, 0, -5, 64, 1, false, {}), null);
+  assert.equal(chimneyTop('enemy-camp', 0, 0, -5, 64, 1, false, {}), null);
+  // Every look of farm and barracks smokes (the storehouse and the spear barracks got a stack in v0.110.1).
+  for (const name of ['farm', 'farm-large', 'farm-storehouse', 'barracks-v2', 'barracks-knights', 'barracks-spears']) {
+    assert.ok(chimneyTop(name, 0, 0, -5, 64, 1, false, {}), name + ' smokes');
+  }
   // A stack is drawn only where the picture has no chimney of its own.
   assert.equal(CH.tops['village-house'][2], 1);
   assert.equal(CH.tops['village-house-thatch'][2], undefined);
