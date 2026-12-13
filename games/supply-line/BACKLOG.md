@@ -70,6 +70,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- Review von außen D6: Rostfluss-Botvergleich (4 Baupläne × 3 Schwierigkeiten), Salzküste-Weiche (Codex, #112) – v0.323.1
 - Probe „Feuer am Osttor“ (Polarnacht): Kette C offen, Ölfeld am Osttor, Karte „Feuer fängt die Brut“, Prognose-Rat mit Flammenwerfer – v0.323.0
 - Hang am Bergpass als Keile statt Lineal (QA-Spaß 13.12.) – v0.321.1
 - Tag auf allen Karten (ART Y): 14 von 15 Karten bei Tag, Polarnacht bleibt Nacht – v0.318.0–v0.321.0

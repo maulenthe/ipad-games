@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.323.1 – 2026-12-13 · Rostfluss und Salzküste von außen geprüft (Codex #112)
+- Keine sichtbare Änderung. Codex hat Rostfluss mit vier Bauplänen auf Leicht, Normal und Eisern ganz durchgespielt (Bot): Mit vier Depots kostet die Herausforderung etwa drei Leben, auf Leicht gewinnt auch das Westufer ohne Brücke. An der Salzküste bringt die Weiche dem Armbrust-Plan 4 Leben mehr.
+
 ## v0.323.0 – 2026-12-13 · Probe: Feuer am Osttor (Polarnacht)
 - **Zweiter Weg durchs Finale:** In der Polarnacht ist Kette C (Brandöl) jetzt von Anfang an offen, und am Osttor liegt ein kleines Ölfeld, direkt an der Kurve vor dem Tor. Fällt der zweite Dampfkoloss in Welle 25 dort, laufen seine 12 Schwärme durch – bisher half nur die Meisterstufe auf der harten Linie. Jetzt hilft auch ein Flammenwerfer an der Kurve: Er trifft mit einem Stoß alle Schwärme in seinem Kegel.
 - **Die Karte sagt es:** Nach Welle 19 kommt die Karte „Feuer fängt die Brut“ mit beiden Wegen. Die Prognose nennt bei „Dampfkoloss fällt zu spät“ jetzt auch den Flammenwerfer: „… Oder ein Flammenwerfer am Tor verbrennt die Brut.“ (auf jeder Karte, auf der Kette C offen ist).
