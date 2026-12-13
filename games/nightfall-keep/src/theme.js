@@ -184,7 +184,7 @@ export const THEME = {
   weakPoint: { color: '#6b4fa8', ink: '#fbf7ef', radius: 40 }, // the mage tower's mark on the weakest road
   signs: { gap: 6, tries: 4 }, // map signs keep this many screen px apart; a sign tries this many rows up and down
   attackBadge: { reach: 300, wallGap: 0.3 }, // how far along the road the day badge of an attack sits; distance kept from a wall (× reach)
-  attackCamp: { size: 112, setback: 48, roadside: 68, glow: 0.58 },
+  attackCamp: { size: 112, roadside: 68, glow: 0.58 }, // the camp stands CONFIG.map.campBack behind the attack marker
   attackEdge: { sidePadding: 104, bottomPadding: 98, margin: 14, stack: 34 },
   troopSpriteSize: 36,
   // NK-080 village life: troops drill on their yard by day and walk (not jump) between yard and post;

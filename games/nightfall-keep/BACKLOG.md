@@ -65,13 +65,15 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 36. ~~**NK-113 Warmes Nachtlicht (v0.96.0)**~~ – erledigt: weicher Lichtfleck je Gebäude (`drawPool`/`warmPool` in `drawing.js`, `screen`), Mondblau auf Gebäudebildern (`setSpriteNight` in `sprites.js`, Kopie je Bild einmal), Test `night-light.test.js`. Fenster leuchten (v0.97.0, `THEME.nightLight.windows` je Haus-Bild, `drawWindows` in `render.js`).
 37. ~~**NK-114 Das ganze Dorf leuchtet (v0.98.0)**~~ – erledigt: Fenster für Bergfried (alle 4 Stufen), Kaserne (3 Bilder), Markt, Gilde, Magierturm; `drawBuildingSprite` gibt den Namen des Bildes zurück, `drawWindows(name, x, y, size, lit, seed, now)`. Test in `night-light.test.js`.
+38. ~~**NK-115 Anmarsch im Zeitraffer (v0.99.0, QA 13.12. 7/10)**~~ – erledigt: `inPrelude`/`approachSteps` in `sim/combat.js` (`CONFIG.nights.approach.preludeSteps`, bis ein Gegner an `spawnDistance` = Lager steht), Test `prelude.test.js` (≤ 3 s, Nacht Tick für Tick gleich). Startpunkt am Lager verworfen: 7 Balance-Tests rot.
 
-### Übergabenotiz (2026-12-13, v0.98.0)
+### Übergabenotiz (2026-12-13, v0.99.0)
 
 - **Nachtlicht:** `drawLights` (Flecken am Boden), `drawWindows(name, x, y, size, lit, seed, now)` (Fenster je Bild aus `THEME.nightLight.windows`, Lage von Hand gemessen), `setSpriteNight` (Mondblau). Häuser: `lit = homeLight`; Burg, Kaserne, Markt, Gilde, Magierturm: immer.
 - **Morgen:** `startDawn`/`mendRoutes` in `village-life.js`. **Wasser:** `src/water.js`. **Dorf:** `villagers(state, T)`, Paar-Gold `v.pair`. **Kronrat:** `ui-council.js`.
 - **Belagerung:** `siege.hp` in `sim/waves.js`. **Plünderung:** `sim/plunder.js`. **Mauern:** `render-walls.js`. **Gegner antippen:** `sim/enemy-info.js`.
 - Noch ohne Fenster: Bogenturm-Pfade, Magierturm Feuer/Frost, Mine, Steinmetz, Holzfäller (Arbeitsplätze, nachts leer – Absicht).
+- **Zeitraffer:** `approachSteps(state)` in `sim/combat.js` – Anmarsch auf allen Karten (8 Ticks je Bild), Steinkrone wie bisher (4).
 - Nächstes: Burghof nachts als helle Scheibe (Pflaster `P.stone`) dämpfen; Dorf-Optik weiter nach 3.0 Punkt 6.
 
 ## Frühere Prüfpunkte
@@ -92,6 +94,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 - Hof am Waldrand: Bienenstöcke oder Obstbäume als kleiner Nahrungsbonus – nur, wenn „offene Wiese“ dafür nicht verliert (NK-086).
 - Truppen-Sammelpunkt selbst wählen (Long-Press auf eine Straße), statt automatisch „nächste angegriffene Straße“.
+- Kaltes Gegenlicht der Angreifer (QA 13.12.): Fackeln am Lager, die mit dem Trupp näher kommen – Licht zeigt auch die Gefahr.
 - Kamera springt nach einer Eroberung sanft so, dass das ganze Reich sichtbar ist.
 
 ## Erledigt

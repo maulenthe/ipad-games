@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.98.0',
+  version: '0.99.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -368,6 +368,7 @@ export const CONFIG = {
     castle: { radius: 44 },
     entryDistance: 260, // road distance from the keep where the day preview marks the attack
     attackEntranceOffset: 30, // marker in front of the road entrance
+    campBack: 48, // NK-115: the enemy camp stands this far down the road behind the marker; the night starts when the first enemy reaches it
     slotRadius: 26, // drawn radius
     tapRadius: 40, // touch tolerance, world units
     enemyCardSeconds: 4, // a tapped enemy's card stays this long (night)
@@ -663,7 +664,7 @@ export const CONFIG = {
       reportNights: 6,
       // NK-092: more towers alone must not hold forever: from this night every enemy gets this much more HP per night.
       hpFromNight: 20, hpPerNight: 0.05 },
-    approach: { steps: 4, maxEnemies: 2 },
+    approach: { steps: 4, maxEnemies: 2, preludeSteps: 8 }, // preludeSteps (NK-115): time lapse until the first enemy reaches its camp
     fastTailAfter: 42,
     fastTailSteps: 2,
     spawnInterval: 1.4, // seconds between enemies of a group

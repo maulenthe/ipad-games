@@ -178,7 +178,8 @@ export function createRenderer(canvas) {
 
   function drawAttackCamps(state, now) {
     if (state.phase !== 'day' && state.phase !== 'night') return;
-    const { size, setback, roadside, glow: glowAlpha } = THEME.attackCamp;
+    const { size, roadside, glow: glowAlpha } = THEME.attackCamp;
+    const setback = CONFIG.map.campBack;
     for (const { pathId } of state.wave.attacks) {
       const { x, y, ux, uy } = attackEntrance(state.paths[pathId], tmp);
       const cx = x - ux * setback - uy * roadside;

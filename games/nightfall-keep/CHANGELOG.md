@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.99.0 · 2026-12-13 · Kein leerer Anfang der Nacht
+
+- **Die Nacht beginnt mit dem Feind im Bild:** Bisher liefen die Gegner zu Beginn jeder Nacht 12 bis 30 Sekunden vom Kartenrand heran, und auf dem Bildschirm passierte nichts. Jetzt läuft dieser Anmarsch im Zeitraffer: Nach 1 bis 3 Sekunden steht der erste Gegner an seinem Lager, und ab dann läuft die Nacht normal.
+- **Auch zwischen zwei Angriffen** läuft die Zeit schneller, solange kein Gegner in der Nähe ist und niemand kämpft. Der Knopf unten zeigt dann „Zeitraffer“.
+- **Nichts wird leichter oder schwerer:** Es ist genau dieselbe Nacht, nur ohne Warten. Türme, Truppen und Gegner tun dasselbe wie vorher.
+
 ## v0.98.0 · 2026-12-13 · Das ganze Dorf leuchtet
 
 - **Die Burg hat Licht in den Fenstern:** Nachts glühen die Fenster des Bergfrieds warm aus dem Mondlicht – beim Holzturm das eine Fenster unter dem Dach, bei der Steinburg und der Festung die Fenster in Türmen und Mauern. Je größer die Burg wird, desto mehr Fenster leuchten.

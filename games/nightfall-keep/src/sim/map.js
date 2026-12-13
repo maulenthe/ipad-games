@@ -68,6 +68,11 @@ export function attackEntrance(path, out) {
   return pointOnPath(path, path.entryD - CONFIG.map.attackEntranceOffset, out);
 }
 
+/** NK-115: road distance where enemies step out of their camp, next to the attack marker (QA 13.12.: no 12–30 s walk off screen). */
+export function spawnDistance(path) {
+  return Math.max(0, path.entryD - CONFIG.map.attackEntranceOffset - CONFIG.map.campBack);
+}
+
 const COMPASS = ['Osten', 'Südosten', 'Süden', 'Südwesten', 'Westen', 'Nordwesten', 'Norden', 'Nordosten'];
 
 /** Compass word for a point seen from the keep in the middle (screen y points south). */

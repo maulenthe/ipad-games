@@ -1,7 +1,7 @@
 // Night simulation: spawning, movement, automatic defences, and projectiles.
 import { CONFIG } from '../config.js';
 import { random } from '../engine/rng.js';
-import { attackEntrance, compassOf, pointOnPath } from './map.js';
+import { attackEntrance, compassOf, pointOnPath, spawnDistance } from './map.js';
 import { buildingDef, isRoadBarrier } from './rules.js';
 import { noteDamage, raidHit, recordNightReport } from './night-report.js';
 import { synergyBonus } from './synergies.js';
@@ -278,10 +278,30 @@ function pickTarget(state, x, y, range) {
   return best;
 }
 
-/** In Steinkrone, advance short marches between fights at a faster pace. */
+/** NK-115 (QA 13.12.): nobody has reached a camp yet and nothing fights – the march from the map edge, off screen. */
+export function inPrelude(state) {
+  const { queue, next } = state.wave;
+  if (!state.enemies.length && next >= queue.length) return false;
+  for (const e of state.enemies) {
+    if (e.d >= spawnDistance(state.paths[e.pathId]) || e.flee != null || e.offRoad) return false;
+  }
+  return true;
+}
+
+/** Sim ticks per frame while nothing happens on screen: the march to the camps (every map), short marches between fights in Steinkrone. 1 = normal. */
+export function approachSteps(state) {
+  if (state.phase !== 'night' || state.projectiles.length || state.strikes.length || state.fx.length) return 1;
+  if (inPrelude(state)) return CONFIG.nights.approach.preludeSteps;
+  return canAdvanceCitadel(state) ? CONFIG.nights.approach.steps : 1;
+}
+
 export function canAdvanceApproach(state) {
-  if (state.phase !== 'night' || state.campaign !== 'citadel' || !state.wave.next
-    || state.projectiles.length || state.strikes.length || state.fx.length) return false;
+  return approachSteps(state) > 1;
+}
+
+/** In Steinkrone, advance short marches between fights at a faster pace. */
+function canAdvanceCitadel(state) {
+  if (state.campaign !== 'citadel' || !state.wave.next) return false;
   const { queue, next } = state.wave;
   const left = state.enemies.length + queue.length - next;
   if (!left || left > CONFIG.nights.approach.maxEnemies) return false;
