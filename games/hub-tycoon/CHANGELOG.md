@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.61.1 · 2026-12-13 · Ticketpreis bestätigen
+
+- Beim Vergleichen der Ticketpreise bleiben „Abbrechen“ und „Preis übernehmen“ unten im Fenster sichtbar, auch wenn die Rechnung länger ist.
+
 ## v0.61.0 · 2026-12-13 · Die Wartenden rechnen mit
 
 - Der Ticketpreis zeigt jetzt zwei Linien: die volle Linie für einen normalen Tag, die gestrichelte für heute mit den Wartenden. Wartende zahlen nur einmal, sie füllen die freien Sitze.
