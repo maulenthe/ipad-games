@@ -18,8 +18,8 @@ test('the lesson highlight fades and stops without changing the canvas state', (
 });
 
 // ART U2 (Art 09.12.): the Bergpass slope is hachures down the fall line (west), not a fence-and-arrow barcode.
-const H = THEME.slopeArt;
 const map = getMap('bergpass');
+const H = map.day ? THEME.slopeArtDay : THEME.slopeArt; // ART Y2: the Bergpass lies by day (dark hachures)
 const T = 40;
 
 test('hachures run down the fall line, half as long at the bottom edge, never on the path', () => {

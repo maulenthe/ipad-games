@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.319.0 – 2026-12-13 · Bergpass und Ausgeschöpft bei Tag
+- **Kapitel II beginnt bei Tag:** Bergpass und Ausgeschöpft liegen jetzt im klaren Morgenlicht: heller Salbei-Fels, ein dunkler Schotter-Pfad, Kiefern-Wald. Das war das dunkelste Bild des Spiels – jetzt siehst du Kuppen, Hang und Türme sofort.
+- **Hang mit Bergstrichen:** Am Bergpass stehen dunkle Bergstriche unter der Kante wie auf einer alten Karte. Du siehst ohne Text: Hier geht es bergab, Träger sind langsamer.
+- **Kuppen mit Höhenlinien:** Bis zu drei Kuppen je Karte haben feine, geschlossene Höhenlinien.
+- **Tagebau ohne Schwarz:** Die Stufen im Ausgeschöpft sind jeweils etwas kühler und tiefer, mit heller Sandkante und weichem Schatten. Der Pfad bleibt auf jeder Stufe klar zu sehen.
+- Der See im Ausgeschöpft ist blau mit Kies-Ufer wie der Rostfluss.
+
 ## v0.318.0 – 2026-12-13 · Kapitel I liegt bei Tag
 - **Alle fünf Karten von Kapitel I bei Tag:** Messingküste, Kupferschlucht, Rostfluss und Eisenkessel haben jetzt die helle Wiese wie das Kohlental. Pfad, Türme, Wald und Häuser lesen sich auf einen Blick.
 - **Fluss und Hafen bei Tag:** Das Wasser ist blau, nicht mehr eine schwarze Schlucht. In der Mitte liegen feine weiße Strömungs-Striche, am Ufer ein schmaler Kies-Streifen.

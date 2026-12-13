@@ -17,12 +17,12 @@ const lum = (hex) => {
 const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
 test('Chapter I and Frostsee draw the day plate (ART Y step 1)', () => {
-  assert.deepEqual(CONFIG.dayPlate, ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel', 'frostsee']);
+  assert.deepEqual(CONFIG.dayPlate.slice(0, 5), ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel']);
   for (const id of ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel']) {
     assert.equal(getMap(id).biome, 'day', id);
     assert.equal(getMap(id).look, 'day', id);
   }
-  assert.equal(getMap('bergpass').day, false, 'chapter II follows in step 2');
+  assert.equal(getMap('salzkueste').day, false, 'the coast follows in step 3');
   assert.equal(getMap('salzkueste').biome, CONFIG.maps.salzkueste.biome);
 });
 
@@ -218,4 +218,45 @@ test('X1: halls, lab and HQ paint roof and wall by day only; the raw plate gets 
   const lip = fills();
   drawRawPlate(lip.ctx, 0, 0, 48, '#888888', [], true, true);
   assert.ok(lip.seen.has(THEME.role.raw.rim), 'the plate has its lower lip');
+});
+
+// ART Y step 2 (Q3 Spalte II): Bergpass and Ausgeschöpft by day keep their mountain (slopes, domes, peak, open pit).
+test('Y step 2: the mountain maps draw mountainDay and keep the biome', async () => {
+  const { forestLook: fl } = await import('../src/fieldart.js');
+  for (const id of ['bergpass', 'ausgeschoepft']) {
+    const m = getMap(id);
+    assert.equal(m.biome, 'mountain', id);
+    assert.equal(m.look, 'mountainDay', id);
+    assert.equal(m.day, true, id);
+  }
+  const D = biomeOf('mountainDay');
+  assert.equal(fl('mountainDay').kind, 'pine', 'pines, not the leaf canopy');
+  assert.equal(partsOf('ore', 'mountainDay').ground, '#a7a294');
+  assert.equal(partsOf('coal', 'mountainDay'), THEME.fieldArt.day.coal);
+  assert.equal(sceneryColours('mountainDay'), THEME.scenery.mountainDay);
+  assert.ok(contrast(THEME.enemies.runner.body, D.path) >= 2.5, 'runner : path ≥ 2.5');
+  const s = contrast(THEME.scenery.mountainDay.body, D.ground);
+  assert.ok(s >= 1.6 && s <= 2.4, `scenery : ground ${s.toFixed(2)}`);
+  assert.ok(contrast(D.air.outline, D.ground) >= 4, 'flyer contour on the rock');
+  assert.equal(D.light.glowA, 0, 'no glow by day');
+  const out = mix(D.ground, D.light.dusk, D.light.duskA);
+  const k = contrast(out, D.ground);
+  assert.ok(k >= 1.05 && k <= 1.20, `haze outside : inside ${k.toFixed(2)}`);
+  assert.equal(D.feature.kind, 'domes');
+  assert.ok(D.feature.rings >= 3 && D.feature.rings <= 4 && D.feature.max <= 3, 'Q3: 3–4 rings, ≤ 3 domes');
+  assert.ok(contrast(D.feature.line, D.ground) >= 3, 'contour line colour reads on the rock');
+});
+
+test('Y2/Y3: dark hachures by day, the open pit without black and with ground : path ≥ 3.5 on every bench', () => {
+  assert.equal(THEME.slopeArtDay.color, 'rgba(94,106,98,0.45)');
+  assert.equal(THEME.slopeArtDay.depth, THEME.slopeArt.depth, 'same rows as at night');
+  const S = THEME.terraceDay;
+  assert.notEqual(S.shade, THEME.terrace.shade, 'no black by day');
+  const D = biomeOf('mountainDay');
+  const benches = getMap('ausgeschoepft').terraces.length;
+  for (let L = 1; L <= benches; L++) {
+    const g = mix(D.ground, S.shade, Math.min(1, L * S.step));
+    assert.ok(contrast(g, D.path) >= 3.5, `bench ${L}: ground : path ${contrast(g, D.path).toFixed(2)}`);
+    assert.ok(lum(g) < lum(D.ground), `bench ${L} is deeper than the rim`);
+  }
 });

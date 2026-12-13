@@ -54,7 +54,7 @@ function topEdge(map, [c0, r0, w, h], T) {
  * hachures down the fall line, a line on the top edge and at most `fence.n` avalanche fences just below it.
  */
 export function drawSlopes(g, map, T) {
-  const H = THEME.slopeArt;
+  const H = map.day ? THEME.slopeArtDay : THEME.slopeArt; // ART Y2: dark hachures on the light rock
   const [fx, fy] = slopeFall(map);
   g.save();
   for (const rect of map.slopes ?? []) {
@@ -124,7 +124,7 @@ export function terraceLevel(map, r) {
 /** Each bench a darker band, a light lip at its upper edge (just under the tread), a shadow band below the lip. */
 export function drawTerraces(g, map, T) {
   if (!map.terraces) return;
-  const S = THEME.terrace;
+  const S = map.day ? THEME.terraceDay : THEME.terrace; // ART Y3: no black by day
   const W = map.cols * T;
   g.save();
   g.fillStyle = S.shade;

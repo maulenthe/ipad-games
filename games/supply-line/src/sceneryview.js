@@ -13,7 +13,7 @@ const TAU = Math.PI * 2;
 /** Chapter look of a biome: I (coal), II (coast, mountain), III (winter). */
 /** Colours of the pieces: the chapter look, the day plate its own (CONFIG.dayPlate). */
 export function sceneryColours(biome) {
-  return ((biome === 'day' || biome === 'winterDay') && THEME.scenery[biome]) || THEME.scenery[sceneryLook(biome)];
+  return ((biome === 'day' || biome === 'winterDay' || biome === 'mountainDay') && THEME.scenery[biome]) || THEME.scenery[sceneryLook(biome)];
 }
 
 export function sceneryLook(biome) {

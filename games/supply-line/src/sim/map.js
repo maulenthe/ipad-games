@@ -1,6 +1,9 @@
 // Static map data derived from config (never stored in the save).
 import { CONFIG } from '../config.js';
 
+/** ART Y: palette of a biome by day (CONFIG.dayPlate); chapter I draws the biome 'day'. */
+const DAY_LOOK = { winter: 'winterDay', mountain: 'mountainDay' };
+
 // bridge (SL-032 map 4): a crossing over water. Nobody builds on it, carriers cross on it.
 export const TERRAIN = { ground: 0, path: 1, forest: 2, ore: 3, coal: 4, oil: 5, copper: 6, water: 7, bridge: 8 };
 export const TERRAIN_NAMES = ['ground', 'path', 'forest', 'ore', 'coal', 'oil', 'copper', 'water', 'bridge'];
@@ -113,10 +116,10 @@ function buildMap(def) {
   return {
     id: def.id,
     name: def.name,
-    // View only – the day plate probes: chapter I by day is the biome 'day'; a winter map by day keeps its biome
-    // 'winter' (ice, pines, train) and only draws with the palette 'winterDay' (ART W1). look = palette key.
-    biome: day && def.biome !== 'winter' ? 'day' : def.biome ?? 'coal',
-    look: day ? (def.biome === 'winter' ? 'winterDay' : 'day') : def.biome ?? 'coal',
+    // View only – the day plate: chapter I by day is the biome 'day'; a winter or mountain map by day keeps its biome
+    // (ice, pines, train; slopes, domes, peak) and only draws with its day palette (ART W1, Y step 2). look = palette key.
+    biome: day && (def.biome ?? 'coal') === 'coal' ? 'day' : def.biome ?? 'coal',
+    look: day ? DAY_LOOK[def.biome] ?? 'day' : def.biome ?? 'coal',
     day,
     slopes: def.slopes ?? [],
     terraces: def.terraces ?? null, // QA-Spaß 08.12.: map 8 „Ausgeschöpft“ – steps of the open pit (view only)

@@ -254,7 +254,7 @@ function drawBridge(g, map, col, r, T, biome) {
   if (wet(col, r + 1)) g.fillRect(x, y + T - w, T, w);
   if (wet(col - 1, r)) g.fillRect(x, y, w, T);
   if (wet(col + 1, r)) g.fillRect(x + T - w, y, w, T);
-  if (map.biome !== 'day') return;
+  if (!map.day || map.biome === 'winter') return;
   // ART Y5: by day the deck casts a shadow on the water below and to the right (sun top left).
   const D = THEME.shoreArt.riverDay;
   g.fillStyle = D.shadow;
@@ -282,7 +282,8 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
   if (winter) setWinterLook(map.day); // Probe „Wintertag“ (ART W1): pines, ice and train by day
   const ice = winter && !open; // map 12 „Eisgang“: open = the ice broke (sim/thaw.js)
   const river = !depth && !ice; // ART B6.2: rivers, lakes and the open water after the thaw (not coast, not ice)
-  const R = map.biome === 'day' ? { ...THEME.shoreArt.river, ...THEME.shoreArt.riverDay } : THEME.shoreArt.river; // ART Y5
+  const dayWater = map.day && !winter && !depth; // ART Y5: rivers and lakes by day (coast and ice have their own)
+  const R = dayWater ? { ...THEME.shoreArt.river, ...THEME.shoreArt.riverDay } : THEME.shoreArt.river;
   const cleared = clear && (clear.cut.size || clear.bare.size) ? new Set([...clear.cut, ...clear.bare]) : null;
   g.fillStyle = biome.ground;
   g.fillRect(0, 0, W, H);
@@ -347,7 +348,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
   const waterColour = (c, rr) => (depth ? THEME.coastArt.depth[depth[rr * map.cols + c] - 1] : (biome.terrain.water ?? THEME.terrain.water)[0]);
   if (!winter) {
     drawShores(g, map, T, { ground: biome.ground, landColour, waterColour, pebble: map.biome === 'coast' ? THEME.shoreArt.pebble : null,
-      rim: river ? (biome.terrain.water ?? THEME.terrain.water)[0] : null });
+      rim: river ? (biome.terrain.water ?? THEME.terrain.water)[0] : null, day: dayWater });
   }
   for (let r = 0; r < map.rows; r++) {
     for (let col = 0; col < map.cols; col++) {

@@ -102,7 +102,6 @@ export function shoreGeometry(map) {
 export function shoreBand(biomeName, ground) {
   const S = THEME.shoreArt;
   if (biomeName === 'winter') return mixHex(ground, S.snow.color, S.snow.alpha);
-  if (biomeName === 'day') return S.riverDay.band; // ART Y5: gravel, not mud on the meadow
   return S.band[biomeName] ?? S.band.coal;
 }
 
@@ -129,14 +128,15 @@ function byColour(list, colourOf) {
 
 /**
  * Draws the soft shores into the terrain cache. opts: { ground, landColour(col, row), waterColour(col, row),
- * arc: { color, alpha } (foam or snow), pebble: colour (coast), rim: colour (river: the lighter water at the bank) }.
+ * arc: { color, alpha } (foam or snow), pebble: colour (coast), rim: colour (river: the lighter water at the bank),
+ * day: true for a river by day (ART Y5: a narrow gravel bank) }.
  * Path, bridge and quay stay straight.
  */
 export function drawShores(g, map, T, opts) {
   const geo = shoreGeometry(map);
   if (!geo.land.length) return;
   const S = THEME.shoreArt;
-  const band = (map.biome === 'day' ? S.riverDay.bandW : S.band.w) / 2; // ART Y5: a narrow gravel bank by day
+  const band = (opts.day ? S.riverDay.bandW : S.band.w) / 2; // ART Y5: a narrow gravel bank by day
   g.save();
   g.beginPath();
   for (const [c, r] of geo.wet) g.rect(c * T, r * T, T, T);
@@ -162,7 +162,7 @@ export function drawShores(g, map, T, opts) {
   g.stroke();
   g.globalAlpha = 1;
   g.lineCap = 'butt';
-  g.fillStyle = shoreBand(map.biome, opts.ground);
+  g.fillStyle = opts.day ? S.riverDay.band : shoreBand(map.biome, opts.ground);
   circles(g, geo.land, T, band);
   if (opts.pebble) {
     // Coast: a few pebbles in the band, on the water side of the land circle.

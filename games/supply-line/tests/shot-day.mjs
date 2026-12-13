@@ -9,8 +9,11 @@ import { SOLID_M } from './bots-messing.js';
 import { TESLA_K } from './bots-kupfer.js';
 import { BRIDGE_R } from './bots-rost.js';
 import { BOTH_E } from './bots-eisen.js';
+import { FOOT_P } from './bots-berg.js';
+import { MAIN_A } from './bots-ausg.js';
 
-const BOTS = { kohlental: SOLID, messingkueste: SOLID_M, kupferschlucht: TESLA_K, rostfluss: BRIDGE_R, eisenkessel: BOTH_E };
+const BOTS = { kohlental: SOLID, messingkueste: SOLID_M, kupferschlucht: TESLA_K, rostfluss: BRIDGE_R, eisenkessel: BOTH_E,
+  bergpass: FOOT_P, ausgeschoepft: MAIN_A };
 const [prefix = 'kohlental', lang = 'de', wave = '3', mapId = 'kohlental'] = process.argv.slice(2);
 const s = playBot(BOTS[mapId], { untilWave: Number(wave), mapId, rules: 'campaign', spend: true });
 s.mode = 'campaign';

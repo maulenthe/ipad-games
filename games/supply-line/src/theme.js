@@ -94,6 +94,20 @@ const BIOMES = {
     grid: '#2c3320', plate: '#8f9a66', // plate: raw site plate (ART I1) a step darker than the meadow, not lighter
     shadow: 'rgba(40,48,20,0.30)', smoke: '#6a6660', plan: BASE_PLAN,
   },
+  // ART Y step 2 (Q3 Spalte II „klarer Morgen“, only mountain maps in CONFIG.dayPlate): sage rock, gravel path, pines,
+  // contour rings around the domes (#4a5a52 @ 0.22, 1 px). The map keeps its biome `mountain` (slopes, domes, peak).
+  mountainDay: {
+    ground: '#b4bba6', patch: ['#b4bba6', '#b4bba6'], patchAlpha: 0, path: '#4c453c', pathEdge: '#6b6255',
+    terrain: { forest: ['#6f8a72', '#5f7a64'], water: ['#5f9cb2', 'rgba(255,255,255,0.4)'], bridge: ['#c9a878', '#8a6a48', '#d4a24c'] },
+    feature: { ...DOMES, max: 3, rings: 4, gap: 0.35, line: '#4a5a52', outer: 0.22, inner: 0.22,
+      light: 'rgba(255,255,255,0.12)', shade: 'rgba(30,40,45,0.10)' },
+    light: { glow: '#ffc06a', glowA: 0, blend: 'color', dusk: '#dde3e6', duskA: 0.30, pathShare: 0.5,
+      pool: { color: '#ffe2a8', alpha: 0.10, depot: 0.6, hq: 1.2, blend: 'soft-light' } },
+    air: { outline: '#2a2f2c', outlineW: 1.5, shadow: [0.25, 0.25], shadowA: 0.30 },
+    grid: '#27302c', plate: '#9ea592', // raw site plate a step darker than the rock
+    shadow: 'rgba(30,40,45,0.28)', smoke: '#6a6660',
+    plan: { ground: '#2d3238', forest: '#2c4a44', field: '#444a50', water: '#2b6f8c' },
+  },
   // Probe „Wintertag“ (ART W1, Q3 Spalte III; only winter maps in CONFIG.dayPlate): snow by day, low sun from the top
   // left. The map keeps its biome `winter` (ice, pines, train), only the palette changes (map.look). Dark pieces stand
   // on light snow. Drifts: white 2 px arcs (Q3), longer than at night.
@@ -120,6 +134,10 @@ const BIOMES = {
 // QA-Spaß 08.12. (map 8 „Ausgeschöpft“): terraces of the open pit (slopeview.js drawTerraces). shade × step per
 // level (alpha, deeper = darker), a light lip at the upper edge of each step, a shadow band (tiles) just below it.
 const TERRACE = { shade: '#05070a', step: 0.11, lip: 'rgba(222,206,178,0.5)', lipW: 2.5, shadow: 'rgba(0,0,0,0.32)', shadowW: 0.16 };
+// ART Y3 (Ausgeschöpft by day): no black – each bench a cool grey-blue veil `step` deeper (toward #8a9296), a sand lip,
+// the biome shadow under it. The deepest bench keeps ground : path ≥ 3.5:1 (day-plate.test.js), so the lips and
+// shadows carry the steps, not the darkness.
+const TERRACE_DAY = { shade: '#6c787e', step: 0.06, lip: '#e2d6b8', lipW: 2.5, shadow: 'rgba(30,40,45,0.28)', shadowW: 0.16 };
 
 const WINTER_ART = {
   snow: '#dfe6ee',
@@ -198,6 +216,11 @@ const FIELD_ART = {
   oil: { ground: '#191b1c', pool: '#0e0f10', gloss: '#5a6a7a', glossA: 0.4, size: [0.3, 0.16], n: 2 },
 };
 // Optik-Probe „helle Platte“: the same parts by day (biome `day`) – wood deep green, scree and coal clearly apart.
+// ART Y step 2 (Q3 Spalte II): pines and ore of the mountains by day; coal, oil and copper as in chapter I by day.
+FIELD_ART.mountainDay = {
+  forest: { ...FIELD_ART.forest.coast, ground: '#6f8a72', crown: '#5f7a64', light: '#86a08a' },
+  ore: { ...FIELD_ART.ore, ground: '#a7a294', stone: '#7e7a6e', rim: '#cfcabb' },
+};
 FIELD_ART.day = {
   forest: { ...FIELD_ART.forest.coal, ground: '#6f8c4c', crown: '#4f7438', light: '#6e9a4c' },
   ore: { ...FIELD_ART.ore, ground: '#b3a184', stone: '#8a7a62', rim: '#d6c6a6' },
@@ -221,6 +244,7 @@ export const THEME = {
   winterArt: WINTER_ART,
   winterArtDay: WINTER_DAY_ART, // Probe „Wintertag“ (ART W1), winterview.js setWinterLook
   terrace: TERRACE,
+  terraceDay: TERRACE_DAY,
   fieldArt: FIELD_ART,
   board: BOARD,
   // --- Palette (ART.md) ---------------------------------------------------
@@ -568,6 +592,8 @@ THEME.slopeArt = { len: 0.35, w: 1.5, every: 0.25, step: 0.5, depth: 2, jitter: 
   color: 'rgba(232,239,233,0.18)', edge: 'rgba(232,239,233,0.25)',
   edgeW: 2, lift: 'rgba(255,255,255,0.04)', sink: 'rgba(0,0,0,0.06)',
   fence: { n: 3, len: 0.8, inset: 0.3, posts: 4, post: 0.1, color: '#5a5f66', w: 1.5 } };
+// ART Y2 / Q3 by day: dark hachures #5e6a62 @ 0.45, the top edge #4a5a52 @ 0.5 (the rest as at night).
+THEME.slopeArtDay = { ...THEME.slopeArt, color: 'rgba(94,106,98,0.45)', edge: 'rgba(74,90,82,0.5)' };
 THEME.clear = 'rgba(0,0,0,0)'; // the transparent middle stop of a gradient (slope and dome light)
 // ART A2 Kantenlicht: light from top left – a hairline on the top and left contour of every body and socket.
 THEME.edgeLight = { color: 'rgba(241,237,228,0.14)', width: 0.5 }; // width × the outline width of the box
@@ -585,6 +611,9 @@ THEME.scenery = {
   // ART W1/Q3 Spalte III: chapter III by day – grey-brown wood, snow roofs, long blue shadows (low winter sun).
   winterDay: { body: '#948c80', roof: '#7a7268', line: '#4a4232', light: '#ffd36b', windowDark: '#4a4232',
     snow: '#f1f4f6', snowA: 0.85, shadow: 'rgba(40,55,90,0.28)', drop: [0.14, 0.10] },
+  // ART Y step 2 (Q3 Spalte II): chapter II by day – stone body, slate roof, the clear morning shadow.
+  mountainDay: { body: '#8a8072', roof: '#5e6a70', line: '#4a4232', light: '#ffd36b', windowDark: '#4a4232',
+    shadow: 'rgba(30,40,45,0.28)', drop: [0.08, 0.10] },
 };
 THEME.mask = '#000000'; // Netzlicht: ink that erases the dusk (destination-out)
 // ART I1/I3 (Art 05.12.): network nodes are stops on a line plan – a brass ring without a tile. Sizes in tiles
