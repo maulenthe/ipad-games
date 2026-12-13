@@ -394,10 +394,17 @@ export function paintLandscape(c, state, T, b, t, pal) {
   const alpine = T.look === 'alpine';
   c.fillStyle = col('meadow', t);
   c.fillRect(b.x, b.y, b.w, b.h);
-  // Soft patches of light and dark grass.
+  // Soft patches of light and dark grass that fade out at the edge (no hard discs that read as hills).
   for (let i = 0; i < 150; i++) {
     const x = b.x + rnd(i, 1) * b.w; const y = b.y + rnd(i, 2) * b.h;
-    oval(c, x, y, 60 + rnd(i, 3) * 150, 30 + rnd(i, 4) * 70, col(i % 3 ? 'meadowLight' : 'meadowDark', t, 0.32), rnd(i, 5) * 3);
+    const key = i % 3 ? 'meadowLight' : 'meadowDark';
+    const wash = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+    wash.addColorStop(0, col(key, t, 0.4)); wash.addColorStop(0.55, col(key, t, 0.26)); wash.addColorStop(1, col(key, t, 0));
+    c.save();
+    c.translate(x, y); c.rotate(rnd(i, 5) * 3); c.scale(60 + rnd(i, 3) * 150, 30 + rnd(i, 4) * 70);
+    c.fillStyle = wash;
+    c.beginPath(); c.arc(0, 0, 1, 0, TAU); c.fill();
+    c.restore();
   }
   meadowGrain(c, b, t);
   if (alpine) for (let i = 0; i < 60; i++) scree(c, b.x + rnd(i, 21) * b.w, b.y + rnd(i, 22) * b.h, 26 + rnd(i, 23) * 34, t, i);

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.105.1 · 2026-12-13 · Weiche Wiese
+
+- **Die Wiese hat keine runden Flecken mehr:** Helle und dunkle Grasflächen laufen jetzt weich aus. Vorher sahen sie wie flache Scheiben aus und waren leicht mit Hügeln zu verwechseln. Jetzt erkennst du die Hügel sofort.
+
 ## v0.105.0 · 2026-12-13 · Felder, Hügel und Wald
 
 - **Höfe haben richtige Felder:** Drei geschwungene Äcker füllen jetzt den Zaun wie ein Fächer. Jeder Acker hat eine dunkle Erdkante, Furchen folgen der Rundung. Auf dem Korn stehen Ähren und am Rand blüht Mohn, das mittlere Feld trägt Reihen aus Gemüse. Schmale Grasstreifen trennen die Äcker. Führt eine Straße oder ein Weg durch den Hof, bleibt dort Wiese.

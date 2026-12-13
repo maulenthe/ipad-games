@@ -76,7 +76,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 46. ~~**NK-123 Tiefe beim Zeichnen (v0.103.1)**~~ – erledigt: `depthOrder(slots, splitY, out)` in `drawing.js` (Test `depth.test.js`): Gebäude nach y, Burg zwischen hinten und vorn (`THEME.keep.front`); Rauch/Feuer (`drawDamage`) nach allen Gebäuden; Vorschau und Sammelpunkt liegen über der Burg.
 47. ~~**NK-124 Wachen, die man sieht (v0.104.0, QA 13.12. 7/10)**~~ – erledigt: Wachen größer und heller (`THEME.wall.guard.scale`, Nachtfarben `guard`/`helm`), kürzere `span` (zwei auf kurzer Mauer); `wallAlarms(state, line)` in `render-walls.js` (angegriffene Gebäude bis `watch` px neben der Mauer), `wallGuards(…, alarms)` gibt `look`, `drawBeam` = Lichtkegel. Test in `walls.test.js`.
 
-48. ~~**NK-125 Felder, Hügel und Wald (v0.105.0, 3.0 Punkt 3/6)**~~ – erledigt: Äcker als Fächer im Zaun (`drawPlot`/`plotPath` in `village-props.js`, `THEME.village.field`; Acker fällt weg, wenn Straße oder Nachbar ihn schneidet; Test in `village-props.test.js`), Hügel mit Schattenseite und Sonnenrand (`crescent` in `landscape.js`, `THEME.hillRelief`), Wald versetzt mit Gruppen und Lichtungen (`THEME.forest`).
+48. ~~**NK-125 Felder, Hügel und Wald (v0.105.0, 3.0 Punkt 3/6)**~~ – erledigt: Äcker als Fächer im Zaun (`drawPlot`/`plotPath` in `village-props.js`, `THEME.village.field`; Acker fällt weg, wenn Straße oder Nachbar ihn schneidet; Test in `village-props.test.js`), Hügel mit Schattenseite und Sonnenrand (`crescent` in `landscape.js`, `THEME.hillRelief`), Wald versetzt mit Gruppen und Lichtungen (`THEME.forest`). v0.105.1: Wiesenflecken laufen weich aus (Verlauf statt Scheibe, `paintLandscape`).
 
 ### Übergabenotiz (2026-12-13, v0.105.0)
 
@@ -87,7 +87,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 - Burg größer (Art 05.12.): Bild wächst nur mit `castleMargin` **und** `castle.radius` (Gegner halten heute bei `radius + reach`) – beides ändert die Balance, darum offen.
 - Gebäude nach Tiefe: `depthOrder` in `drawing.js`, Burg dazwischen (`THEME.keep.front`). Mauerzüge liegen weiter unter allen Gebäuden.
 - **Gelände bei Tag:** Äcker `drawPlot` (`THEME.village.field`), Hügel-Relief `crescent` (`THEME.hillRelief`), Waldgruppen `THEME.forest`.
-- Nächstes: 3.0 Punkt 6 weiter (Felder wachsen mit Hof-Ausbau? Wind über dem Korn mit `game-feel`; Wiese ohne runde Flecken); Spaß-Tor-Antwort abwarten.
+- Nächstes: 3.0 Punkt 6 weiter (Felder wachsen mit Hof-Ausbau? Wind über dem Korn mit `game-feel`); Spaß-Tor-Antwort abwarten.
 
 ## Frühere Prüfpunkte
 
