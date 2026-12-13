@@ -20,7 +20,7 @@ import { storeTrialStart, storeTrialStep, storeTrialResult } from './sim/storetr
 import { depotBranching, nextDepotStage, techAllowed, hasTech, hqCap, capOf, recipeTime, ammoUse, factoryBranching } from './sim/tech.js';
 import { waveCount, planHasNetFoes } from './sim/waves.js';
 import { depotView } from './depotview.js';
-import { kindOf } from './sim/buildings.js';
+import { kindOf, hqGoods, AMMO_GOODS } from './sim/buildings.js';
 import { depotLoadLevel, depotCap, depotGoods } from './sim/logistics.js';
 import { talentMul } from './sim/talents.js';
 import { tiersOf, topTier, tier3NeedsTech, nextTier, checkTowerUpgrade, upgradeDelta, signalFactor, towerStats, armsMul, towerRange } from './sim/towers.js';
@@ -228,7 +228,7 @@ export function createInfoModel(host) {
       jam: b.jam ?? 0, // SL-052 Sappeur
       now: { radius: netRadius(state, b), throughput: depotStats(b).throughput * talentMul(state, 'throughput'), store: depotCap(b), arms: pct(depotStats(b).arms), reach: depotStats(b).reach ?? 0 },
       // Depot store: what the depot keeps for the towers at it, in numbers
-      store: depotCap(b) ? { cap: depotCap(b), on: !!b.storeOn, goods: [...new Set([...depotGoods(state, b), ...Object.keys(b.store).filter((g) => b.store[g] >= 1)])].map((g) => [g, b.store[g] ?? 0]), slow: b.storeOn ? slowStore(state, b) : null } : null,
+      store: kindOf(b.type) === 'hq' ? hqStore(b) : depotCap(b) ? { cap: depotCap(b), on: !!b.storeOn, goods: [...new Set([...depotGoods(state, b), ...Object.keys(b.store).filter((g) => b.store[g] >= 1)])].map((g) => [g, b.store[g] ?? 0]), slow: b.storeOn ? slowStore(state, b) : null } : null,
       next: offered ? stageModel(next) : null,
       // the way this depot took (its name heads the card) or, before the first upgrade, both ways side by side
       branch: b.branch != null ? ways[b.branch] : null,
@@ -289,8 +289,17 @@ export function createInfoModel(host) {
     });
   }
 
-  // HQ store lines: [good, good, research needed].
-  const HQ_PAIRS = [['wood', 'bolts', null], ['ore', 'coal', 'chainB'], ['iron', 'grenades', 'chainB'], ['oil', 'fireoil', 'chainC'], ['copper', 'coils', 'chainD'], ['gas', 'flak', 'chainF']];
+  /**
+   * HQ-Lager im gleichen Bild (Gesellschafter 07.12., Paket C): the HQ store as the depot store – ammo with bar and
+   * „23 / 200“, raw goods as numbers. Goods of the unlocked chains, plus any good that lies in the store.
+   */
+  function hqStore(b) {
+    const { ammo, raw } = hqGoods(state);
+    const extra = Object.keys(b.store).filter((g) => b.store[g] >= 1 && !ammo.includes(g) && !raw.includes(g)); // e.g. from a convoy
+    const row = (g) => [g, b.store[g] ?? 0];
+    return { cap: hqCap(state, b), on: true, hq: true, slow: null,
+      goods: [...ammo, ...extra.filter((g) => AMMO_GOODS.has(g))].map(row), raw: [...raw, ...extra.filter((g) => !AMMO_GOODS.has(g))].map(row) };
+  }
 
 
   /** SL-053 probe Verbund: panel text in one row („+16 % Feuerrate“; without partner what one would give). The map shows the brackets. */
@@ -329,12 +338,7 @@ export function createInfoModel(host) {
     let steer = null;
     if (kind === 'hq') {
       status = b.outpost ? [t('Zweites Lager, eigenes Netz'), 'good'] : [t('Lager und Mitte des Netzes'), 'good'];
-      // Goods in pairs per chain (only chains the player has), so the panel stays short.
-      lines.push([t('Lager je Gut'), t('max. {n}', { n: fmt(hqCap(state, b)) })]);
-      for (const [a, z, tech] of HQ_PAIRS) {
-        if (tech && !hasTech(state, tech)) continue;
-        lines.push([`${goodName(a)} · ${goodName(z)}`, `${fmt(b.store[a] ?? 0)} · ${fmt(b.store[z] ?? 0)}`, [a, z]]);
-      }
+      // HQ-Lager im gleichen Bild (Gesellschafter 07.12., Paket C): the store block of the depot (depotModel) shows the goods.
       upgrade = depotModel(b, true);
     } else if (d.service) {
       // SL-014: Wartungshalle – mode, served towers, iron stock and how long the loaded iron lasts.

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.312.0 – 2026-12-13 · Das HQ zeigt sein Lager wie ein Depot
+- **HQ-Fenster:** Das Lager des HQ sieht jetzt aus wie das Lager eines Depots. Ein Balken zeigt, wie voll die Munition ist, darunter steht je Munition ihr Bild und „19 / 200“. Darunter folgen die Rohstoffe (Holz, Erz, Kohle …) als kleine Zahlen. Ein Satz sagt, was das Lager tut: „Überschuss aller Werke. Depots und Türme holen hier nach.“
+- Das Fenster zeigt nur die Güter der Ketten, die du hast. Leere Zeilen für fremde Ketten („Öl · Brandöl 0 · 0“) sind weg. Die Säure-Kette erscheint jetzt auch im HQ (vorher fehlte sie).
+- **Auf der Karte:** Unter dem Schild „HQ I“ steht derselbe kleine Messing-Balken wie unter jedem Depot. So siehst du auf einen Blick, ob im HQ Munition liegt.
+
 ## v0.311.2 – 2026-12-13 · Aufräumen im Code (keine sichtbare Änderung)
 - Die Ausbau-Momente auf der Karte (Ring, Funken und „Stufe II“ über einem Turm, die neue Stufe am Depot und am HQ, das Leuchten unter einem Meisterstück) zeichnet jetzt eine eigene Datei. Im Spiel ändert sich nichts.
 

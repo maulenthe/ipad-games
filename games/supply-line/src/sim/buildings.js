@@ -84,6 +84,30 @@ export function isUnlocked(state, type) {
   return !d.tech || hasTech(state, d.tech);
 }
 
+const hqGoodsCache = new WeakMap(); // state -> { n (researched nodes), ammo, raw }
+/** Goods a tower fires (bolts, grenades, …). */
+export const AMMO_GOODS = new Set(Object.values(CONFIG.buildings).map((d) => d.tower?.ammo).filter(Boolean));
+
+/**
+ * HQ-Lager im gleichen Bild (Gesellschafter 07.12., Paket C): the goods the HQ store shows – what the unlocked works make,
+ * split into tower ammo and the rest, in the order of CONFIG.goods. Cached per match until the research changes.
+ */
+export function hqGoods(state) {
+  let n = 0;
+  for (const k in state.tech) if (state.tech[k]) n++;
+  const c = hqGoodsCache.get(state);
+  if (c?.n === n) return c;
+  const made = new Set();
+  for (const type in CONFIG.buildings) {
+    const d = CONFIG.buildings[type];
+    if (d.recipe && isUnlocked(state, type)) for (const g in d.recipe.out) made.add(g);
+  }
+  const goods = Object.keys(CONFIG.goods).filter((g) => made.has(g));
+  const out = { n, ammo: goods.filter((g) => AMMO_GOODS.has(g)), raw: goods.filter((g) => !AMMO_GOODS.has(g)) };
+  hqGoodsCache.set(state, out);
+  return out;
+}
+
 export function buildingAt(state, col, row) {
   for (const b of state.buildings) {
     const s = def(b.type).size;

@@ -698,7 +698,8 @@ export function mixHex(base, top, k) {
 }
 
 // Depot store (v0.238): the small bar under a depot – dark track, brass fill; `w`/`h` in tiles, at least `minPx` high.
-THEME.depotStore = { track: 'rgba(16,20,22,0.85)', fill: THEME.brass, w: 0.7, h: 0.09, minPx: 3, gap: 0.04 };
+// hqTop: the HQ bar starts under its plate („HQ II“ ends at 1.06 of the piece).
+THEME.depotStore = { track: 'rgba(16,20,22,0.85)', fill: THEME.brass, w: 0.7, h: 0.09, minPx: 3, gap: 0.04, hqTop: 1.1 };
 // ART S (09.12.): a way shows on the piece – „weiter wächst nach außen, stärker nach innen und oben“. Sizes in tiles.
 // Leitstelle / Umschlag grow outwards (mast, arms, rail ring; switch tongues), Zeughaus / Arsenal inwards and up
 // (crates, merlons, shield; crates in the ring). Under `detailZoom` only the silhouette (mast, merlons, tongues).

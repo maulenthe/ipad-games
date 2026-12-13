@@ -15,7 +15,7 @@ const DEC = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
  *   now: { radius, throughput, arms?, reach? }, next: null | { level, cost, radius, throughput, arms?, reach? (Leitstelle: tiles every
  *     depot reaches further), tech (name of the missing research or null) },
  *   gold, jam (seconds the depot stays jammed by a sapper, optional),
- *   store: null | { cap, on, goods: [[good, units]], slow: null | { good, gain, fix } } (depot store; now.store / next.store =
+ *   store: null | { cap, on, goods: [[good, units]], slow: null | { good, gain, fix }, hq?, raw? } (depot or HQ store; now.store / next.store =
  *     cap per ammo good; slow: a good that will not be full when the wave comes, infomodel.js slowStore),
  *   branch: null | { name, icon } (the way this depot took), ways: null | [{ name, icon, desc, gain, next }] (both ways, before the choice;
  *     gain = netplan.js wayGain or null),
@@ -23,7 +23,8 @@ const DEC = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
  * Returns { load, nodes, next, ways, pathName, doneText, store }:
  *   ways: null | [{ name, icon, desc, gain: null | { kind: 'land' | 'arms', text }, next }] – one card per way (next as below);
  *   pathName: head of the card
- *   store: null | { label, tip, share (0..1), rows: [{ good, text: '8 / 12' }], note ('' or why it stays empty) }
+ *   store: null | { label, tip, share (0..1), rows: [{ good, text: '8 / 12' }], note ('' or why it stays empty), button (null at the HQ),
+ *     raw: null | [{ good, text: '14' }] (HQ: raw goods without a cap bar) }
  *   load: null | { share (0..1), word, tone ('good' | 'warn' | 'bad'), tip ('' or what to do when full) }
  *   nodes: stages as upgrade-tree nodes ({ state: 'done' | 'next' | 'later', tech })
  *   next: null | { name, price (text for the price chip, costParts format), ok, rows: [{ key, label, from, to, unit }] }
@@ -70,9 +71,12 @@ export function depotView(d) {
   const pathName = d.branch ? `${d.branch.icon} ${d.branch.name}` : P.pathName;
   const doneText = next ? '' : `${P.radiusLabel} ${DEC.format(d.now.radius)} ${P.radiusUnit} · ${P.throughputLabel} ${DEC.format(d.now.throughput)} ${P.throughputUnit}`;
   const g = d.store?.goods ?? [];
+  // HQ-Lager im gleichen Bild (Gesellschafter 07.12., Paket C): the HQ store is always on (no button) and lists its raw goods.
+  const hq = !!d.store?.hq;
   const store = d.store ? {
-    label: P.storeLabel, tip: d.store.on ? P.storeTip : P.storeOffTip, on: !!d.store.on, button: d.store.on ? P.storeOn : P.storeOff,
-    share: g.length ? g.reduce((sum, [, n]) => sum + n, 0) / (d.store.cap * g.length) : 0,
+    label: P.storeLabel, tip: hq ? P.hqStoreTip : d.store.on ? P.storeTip : P.storeOffTip, on: !!d.store.on, button: hq ? null : d.store.on ? P.storeOn : P.storeOff,
+    raw: hq ? d.store.raw.map(([good, n]) => ({ good, text: DEC.format(Math.floor(n)) })) : null,
+    share: g.length ? Math.min(1, g.reduce((sum, [, n]) => sum + n, 0) / (d.store.cap * g.length)) : 0,
     rows: g.map(([good, n]) => ({ good, text: n >= d.store.cap ? `${d.store.cap} / ${d.store.cap} ✓` : `${Math.floor(n)} / ${d.store.cap}` })),
     // QA SOFORT 09.12.: a store that will not be full when the wave comes says why and what helps
     note: d.store.slow ? t('{good}: nur +{gain} in dieser Bauphase. Das Lager wird nicht voll. Mehr Überschuss: {fix}', {

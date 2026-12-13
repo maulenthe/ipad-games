@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.311.2',
+  version: '0.312.0',
 };
 
 export const CONFIG = {
@@ -654,6 +654,7 @@ export const CONFIG = {
       storeLabel: 'Lager', storeUnit: 'je Munition', storeNone: 'Kein Turm an diesem Depot. Das Lager bleibt leer.',
       storeOn: 'Lager an', storeOff: 'Lager aus', storeOffTip: 'Das Lager nimmt nichts mehr an. Der Rest geht an die Türme.',
       storeTip: 'Füllt sich in ruhiger Zeit. Versorgt die Türme an diesem Depot zuerst.',
+      hqStoreTip: 'Überschuss aller Werke. Depots und Türme holen hier nach.', // HQ-Lager im gleichen Bild (Paket C)
       armsLabel: 'Schwere Türme', armsUnit: '% Schaden', // Probe „HQ mit Weiche“: the Zeughaus bonus
       reachLabel: 'Jedes Depot', // Leitstelle (CEO 12.12.): tiles every depot reaches further
     },

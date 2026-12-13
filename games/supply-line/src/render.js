@@ -38,6 +38,8 @@ import { getNetwork, def, centerOf, netRadius, linkMid } from './sim/network.js'
 import { gapText } from './netgap.js';
 import { carrierPos, depotLoadLevel, linkFlowing, depotCap } from './sim/logistics.js';
 import { towerRange } from './sim/towers.js';
+import { hqCap } from './sim/tech.js';
+import { hqGoods } from './sim/buildings.js';
 import { goodToken, drawGoodIcon } from './icons.js';
 import { statusMark, chipShown, mergeTokens, offsetLine } from './marks.js';
 import { lodOf, kickGain } from './lod.js';
@@ -655,7 +657,7 @@ export function createRenderer(canvas) {
         stampsOn(false);
       }
       if (d.tower) drawChainDot(ctx, x + s / 2, y + s / 2, s, CHAIN_OF_TOWER[b.type]); // ART I2: chain dot on the socket
-      if (b.type === 'depot') drawDepotStore(ctx, b, x, y, s, zoomNow);
+      if (b.type === 'depot' || b.type === 'hq') drawDepotStore(ctx, state, b, x, y, s, zoomNow);
       if (notch.n && d.tower && zoomNow >= THEME.branch.detailZoom && !notch.skip.includes(b.type) && net.online(b)) drawArmsNotch(ctx, x, y, s, notch.n);
       if (b.branch != null) { // ART S1/S2: the way shows on the piece; the Leitstelle beam turns while carriers run
         if (b.type === 'hq' && b.branch === 0 && time !== beamTime && (b.load ?? 0) > THEME.branch.mast.busy) beamAngle += dt * TAU / THEME.branch.mast.turn;
@@ -1757,19 +1759,22 @@ export function createRenderer(canvas) {
 
 /**
  * Depot store (Gesellschafter 07.12.): a small bar under the depot – how full its store is (all ammo goods together).
- * An empty store of a depot without towers shows no bar.
+ * An empty store of a depot without towers shows no bar. HQ-Lager im gleichen Bild (Paket C): the HQ shows the same bar
+ * for the ammo of its unlocked chains, under its plate.
  */
-function drawDepotStore(ctx, b, x, y, s, zoom) {
-  const cap = depotCap(b);
+function drawDepotStore(ctx, state, b, x, y, s, zoom) {
+  const hq = b.type === 'hq';
+  const cap = hq ? hqCap(state, b) : depotCap(b);
   let have = 0;
   let goods = 0;
-  for (const g in b.store) { have += b.store[g]; goods++; }
+  if (hq) for (const g of hqGoods(state).ammo) { have += Math.min(cap, b.store[g] ?? 0); goods++; }
+  else for (const g in b.store) { have += b.store[g]; goods++; }
   if (!cap || !goods) return;
   const S = THEME.depotStore;
   const w = s * S.w;
   const h = Math.max(s * S.h, S.minPx / zoom);
   const x0 = x + (s - w) / 2;
-  const y0 = y + s + s * S.gap;
+  const y0 = y + s * (hq ? S.hqTop : 1 + S.gap);
   ctx.fillStyle = S.track;
   ctx.fillRect(x0, y0, w, h);
   ctx.fillStyle = S.fill;
