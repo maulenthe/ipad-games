@@ -862,6 +862,8 @@ export const EN = {
     '(je Treffer {hf} → {ht})': '({hf} → {ht} per hit)',
     'Wirkung jetzt': 'Effect now',
     '{name} (W{n})': '{name} (W{n})',
+    'Jetzt (W{n})': 'Now (W{n})',
+    'Finale (W{n})': 'Finale (W{n})',
     'Gegen {name} (Panzerung {a}): ≈ {pf} → {pt} Schaden je Durchgang': 'Against the {name} (armor {a}): ≈ {pf} → {pt} damage per pass',
     '{h}× so lange im Feuer': '{h}× as long under fire',
     'dazu Minen auf dem Pfad': 'plus mines on the path',

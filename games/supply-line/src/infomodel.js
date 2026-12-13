@@ -42,6 +42,7 @@ import { rankName, rankInfo } from './sim/veterans.js';
 import { feedCause, makerOf } from './feedcause.js';
 import { modeOf, servedCount, rateFactor, ammoFactor, hallOf } from './sim/service.js';
 import { hitGrade, GRADE, bossHit, dodgeOn } from './sim/combat.js';
+import { upgradeWavePower, compareWaves } from './sim/wavepower.js';
 import { armorWord } from './sim/breach.js';
 import { reserveInfo, reserveText, finiteGood } from './sim/reserves.js';
 import { ammoComing } from './marks.js';
@@ -143,22 +144,37 @@ export function bossLine(h) {
  * gain of each path against the boss per pass (damage per minute × time in the fire), the better one marked.
  * QA-Spaß 12.12. (6/10: „zwei Prozentzahlen für dieselbe Wahl“): a second row names the Wirkung now (same number as
  * the card), the boss row names its wave – when the two rows lead on different paths, that is the choice.
- * { name, label, items: [{ name, pct, best, now, nowBest }] } or null (fewer than two open paths, no boss line, mines).
+ * QA-Spaß 12.12. („ich tippe immer auf Grün“): the now row counts against the next wave (sim/wavepower.js); maps
+ * without a boss row compare with the finale (p.end), so the table stands on every map.
+ * waves: { now, end } from compareWaves(). { name, label, nowLabel, items: [{ name, pct, best, now, nowBest }] } or
+ * null (fewer than two open paths, no boss line and no finale row).
  */
-export function bossCompare(paths) {
+export function bossCompare(paths, waves = {}) {
   const open = paths?.filter((p) => p.next) ?? [];
-  if (open.length !== 2 || open.some((p) => !p.boss?.gain || p.boss.mine)) return null;
+  if (open.length !== 2) return null;
   const G = CONFIG.panel.bossHitGain;
   const lead = ([a, b]) => (a > b * G ? 0 : b > a * G ? 1 : -1);
   const pct = (g) => { const n = Math.round((g - 1) * 100); return `${n < 0 ? '−' : '+'}${fmtNum(Math.abs(n))} %`; };
-  const nowGain = (p) => (p.delta?.power?.[0] > 0 ? p.delta.power[1] / p.delta.power[0] : null);
-  const best = lead(open.map((p) => p.boss.gain));
-  const nows = open.map(nowGain);
+  const gainOf = (pw) => (pw?.[0] > 0 ? pw[1] / pw[0] : null);
+  let gains;
+  let name = null;
+  let label;
+  if (open.every((p) => p.boss?.gain && !p.boss.mine)) {
+    gains = open.map((p) => p.boss.gain);
+    const { type, wave } = open[0].boss;
+    name = CONFIG.enemies[type].name;
+    label = wave ? t('{name} (W{n})', { name, n: wave }) : name;
+  } else {
+    // QA-Spaß 12.12. (Armbrust: „ich tippe immer auf Grün“): maps without a boss row compare with the last wave
+    gains = open.map((p) => gainOf(p.end));
+    if (!waves.end || !gains.every(Boolean)) return null;
+    label = t('Finale (W{n})', { n: waves.end });
+  }
+  const best = lead(gains);
+  const nows = open.map((p) => gainOf(p.delta?.power));
   const nowBest = nows.every((g) => g) ? lead(nows) : -1;
-  const { type, wave } = open[0].boss;
-  const name = CONFIG.enemies[type].name;
-  return { name: low(name), label: wave ? t('{name} (W{n})', { name, n: wave }) : name,
-    items: open.map((p, i) => ({ name: p.name, pct: pct(p.boss.gain), best: i === best, now: nows[i] ? pct(nows[i]) : '–', nowBest: i === nowBest })) };
+  return { name: name && low(name), label, nowLabel: waves.now ? t('Jetzt (W{n})', { n: waves.now }) : t('Wirkung jetzt'),
+    items: open.map((p, i) => ({ name: p.name, pct: pct(gains[i]), best: i === best, now: nows[i] ? pct(nows[i]) : '–', nowBest: i === nowBest })) };
 }
 
 export function createInfoModel(host) {
@@ -281,6 +297,10 @@ export function createInfoModel(host) {
         : st === 'wave' ? lockPrice(t('Endlos-Welle {n}', { n: U.master.afterWave }), fmtNum(next.cost))
         : st === 'gold' ? t('fehlen {n} Gold', { n: fmtNum(next.cost - state.gold) }) : '';
       const delta = upgradeDelta(b.type, ups, i);
+      // QA-Spaß 12.12. („ich tippe immer auf Grün“): the card counts against the next wave (armour, overkill), the table
+      // below compares it with the finale – a faster crossbow wins early swarms, a harder one the late waves.
+      const vs = upgradeWavePower(b.type, ups, i, state);
+      if (delta && vs.now) delta.power = vs.now;
       const warn = wouldBreak(state, { type: 'upgradeTower', tier: next.tier }) ? t('⚠ Damit verfehlst du die Herausforderung „{name}“.', { name: challengeText(challengeOf(state)) }) : '';
       // QA 2026-12-02: the upgrade card shows the chain balance like the build hint (made vs. need with the upgrade).
       const chain = upgradeBalance(state, b, i, forecastNeeds());
@@ -291,7 +311,7 @@ export function createInfoModel(host) {
       // where the match offers tier 3 (QA-Spaß 09.12., 6/10: Durchschlag II is the biggest step, 5,5 → 14, and showed nothing).
       const boss = top === U.maxTier || next.tier === U.maxTier ? bossLine(bossHit(state, b.type, ups, i)) : null;
       // SLC-017: the Meisterstück card always names its price in ammo (the trade-off), also in the short view.
-      return { name: p.name, level, cap, nodes, next: { name: next.name, cost: next.cost, desc: next.desc, effect: next.effect }, lock, delta, chain, state: st, boss,
+      return { name: p.name, level, cap, nodes, next: { name: next.name, cost: next.cost, desc: next.desc, effect: next.effect }, lock, delta, chain, state: st, boss, end: vs.end,
         note: note || warn || (next.master ? next.desc : '') };
     });
   }
@@ -452,7 +472,7 @@ export function createInfoModel(host) {
         const modes = CONFIG.targetModes.filter((m) => m !== 'net' || b.target === 'net' || planHasNetFoes(state));
         tower = { target: b.target, prio: b.prio, rank: vet?.rank ?? 0, modes, netHint: modes.includes('net') ? netHint() : null };
         paths = pathModel(b);
-        bossCmp = bossCompare(paths);
+        bossCmp = bossCompare(paths, compareWaves(state));
         if (bossCmp) for (const p of paths) p.boss = null; // the line above the cards replaces the line on each card
       } else {
         // Clean-Pass 2026-12-03 (Art, Fabrik-Panel): one recipe row as a picture, the rate once (factoryview.js).

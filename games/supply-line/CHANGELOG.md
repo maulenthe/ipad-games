@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.327.0 – 2026-12-13 · Jetzt oder Finale: Jeder Ausbau rechnet mit der echten Welle
+- **Die Ausbau-Karten rechnen mit den Gegnern der nächsten Welle.** Ein harter Bolzen auf einen Schwarm mit 6 Leben verschenkt den Rest, Panzer schlucken einen Teil jedes Treffers. Die Zahl bei „Wirkung“ zählt jetzt nur, was ein Treffer dort wirklich abzieht.
+- **Über den Karten steht auf jeder Karte die Tabelle „Jetzt“ und „Finale“:** z. B. „Jetzt (W1): Präzision +25 % · Kadenz +67 %“ und „Finale (W22): Präzision +100 % · Kadenz +67 %“. Grün ist der bessere Weg je Zeile. So wählst du: schnell schießen gegen die Schwärme von heute oder hart treffen für die zähen Wellen am Ende. Auf Polarnacht und Nordlager bleibt die Zeile gegen den Dampfkoloss.
+- Nur Anzeige: Türme, Gegner und Balance bleiben gleich.
+
 ## v0.326.4 – 2026-12-13 · Aufräumen im Code (keine sichtbare Änderung)
 - Der Moment „Die Welle ist gehalten“ hat eine eigene Datei: Licht durchs Netz, Münzen vom HQ in den Gold-Zähler, danach der Wellenbericht, neue Häuser und das Feuer-Schild über dem Flammenwerfer. Im Spiel ändert sich nichts.
 

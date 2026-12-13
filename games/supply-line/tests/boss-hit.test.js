@@ -150,5 +150,5 @@ test('QA-Spaß 12.12. (Polarnacht, „zwei Prozentzahlen für dieselbe Wahl“):
   s.wave = 25;
   assert.equal(bossCompare([card('crossbow', [1, 0], 0), card('crossbow', [1, 0], 1)]).label, 'Dampfkoloss');
   const ui = readFileSync(new URL('../src/infopanel.js', import.meta.url), 'utf8');
-  assert.match(ui, /t\('Wirkung jetzt'\)/);
+  assert.match(ui, /cmp.nowLabel/, 'the now row names its wave (Jetzt (W9))');
 });
