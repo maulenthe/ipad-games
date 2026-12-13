@@ -308,6 +308,27 @@ test('historically depleted resource fields stay depleted after migration and re
   }
 });
 
+test('a real v40 Ausgeschöpft match restarts on the new map while preserving its chosen settings', () => {
+  const { sample: old } = JSON.parse(readFileSync(new URL('./historical-old-pit.json', import.meta.url), 'utf8'));
+  assert.equal(old.saveVersion, 40);
+  assert.equal(old.mapId, 'ausgeschoepft');
+  assert.equal(old.wave, 4);
+  assert.ok(old.buildings.some(b => b.type === 'sawmill'));
+  const back = deserialize(JSON.stringify(old));
+  assert.equal(back.saveVersion, SAVE_VERSION);
+  assert.deepEqual([back.mapId, back.seed, back.difficulty, back.rules, back.modifiers],
+    [old.mapId, old.seed, old.difficulty, old.rules, old.modifiers]);
+  assert.equal(back.wave, 0, 'the old map intentionally restarts after its layout changes');
+  assert.equal(back.buildings.some(b => b.type === 'sawmill'), false);
+  const fresh = createState(old.seed, old.mapId, old.difficulty, old.rules, old.modifiers);
+  assert.deepEqual(back.reserves, fresh.reserves, 'the new field layout starts with fresh reserves');
+  for (let tick = 0; tick < 100; tick++) step(back, DT);
+  checkInvariants(back, 'historical v40 pit restart');
+  const resumed = deserialize(serialize(back));
+  for (let tick = 0; tick < 100; tick++) { step(back, DT); step(resumed, DT); }
+  assert.deepEqual(JSON.parse(serialize(resumed)), JSON.parse(serialize(back)));
+});
+
 test('determinism: same seed + same actions = same final state', () => {
   const a = fuzz(42, 600);
   const b = fuzz(42, 600);
