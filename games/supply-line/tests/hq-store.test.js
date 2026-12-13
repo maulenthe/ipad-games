@@ -8,9 +8,9 @@ import { depotView } from '../src/depotview.js';
 test('the HQ store lists ammo and raw goods of the unlocked chains only', () => {
   const kohle = createState(1, 'kohlental', 'normal', 'campaign');
   assert.deepEqual(hqGoods(kohle), { n: 0, ammo: ['bolts'], raw: ['wood'] });
-  const polar = createState(1, 'polarnacht', 'normal', 'campaign'); // chain B and F from the start
-  assert.deepEqual(hqGoods(polar).ammo, ['bolts', 'grenades', 'flak']);
-  assert.deepEqual(hqGoods(polar).raw, ['wood', 'ore', 'coal', 'iron', 'gas']);
+  const polar = createState(1, 'polarnacht', 'normal', 'campaign'); // chain B, C (Probe „Feuer am Osttor“) and F from the start
+  assert.deepEqual(hqGoods(polar).ammo, ['bolts', 'grenades', 'fireoil', 'flak']);
+  assert.deepEqual(hqGoods(polar).raw, ['wood', 'ore', 'coal', 'iron', 'oil', 'gas']);
   const salz = createState(1, 'salzkueste', 'normal', 'campaign');
   assert.ok(!hqGoods(salz).ammo.includes('acid'), 'acid only after the research');
   salz.tech.chainE = true;

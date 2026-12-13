@@ -1456,6 +1456,7 @@ export const EN = {
     '„{name}“': '“{name}”',
     '{boss} fällt zu spät: {n} {enemies} laufen durch': '{boss} falls too late: {n} {enemies} get through',
     'Schwere Treffer holen ihn früher vom Weg: {tiers}.': 'Heavy hits take it off the path sooner: {tiers}.',
+    'Oder ein Flammenwerfer am Tor verbrennt die Brut.': 'Or a flamer at the gate burns the brood.',
     'Durchbruch: {boss} fiel zu spät': 'Breach: {boss} fell too late',
     'Der {boss} fiel nah am Tor. Seine {n} {enemies} kosteten {lives} ♥.': 'The {boss} fell near the gate. Its {n} {enemies} cost {lives} ♥.',
     '{n} {enemies} stürmten nur das {gate}. Sieh vor jeder Welle auf die Zahlen je Front.': '{n} {enemies} stormed only the {gate}. Check the numbers per front before every wave.',

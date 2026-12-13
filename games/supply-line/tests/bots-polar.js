@@ -1,3 +1,5 @@
+import { applyAction } from '../src/sim/actions.js';
+
 // Bot build lists for map 15 "Polarnacht" (finale of Kapitel III, own face 08.12.: the fjord runs north–south). Not a test file.
 // Coordinates: fjord columns 19–20, bridge (19–20, 12–13), the ice breaks after wave 8. West front: row 2 (6–17), down
 // the west shore on column 17, row 23, column 3, row 15, column 13, row 9 to the west gate. East front (turned by 180°):
@@ -50,3 +52,22 @@ export const SINGLE_P = BRIDGE_P.filter((o) => !SHORE.includes(o));
 // The flak away from the fjord – the air passes it.
 export const CORNER_P = [...OPEN_W, ...OPEN_E, ...ICE_B, ...FAST, ...EAST_LINK, ...FLAK_LANES, ...BRIDGE, ...SHORE, ...MID_W, ...MORE_A, ...LAB, ...MORE_B,
   ...LATE.filter((o) => o[0] !== 'flak')];
+
+// Probe „Feuer am Osttor“ (13.12.): one fire chain at the east gate, by the bend (column 26) where the late colossus
+// falls – depot, pump on the oil (24–25, 13–14), refinery, flamer. Built from a wave on (fireAt below).
+export const FIRE_E = [['depot', 24, 15], ['pump', 24, 13], ['refinery', 23, 15], ['flamer', 25, 15]];
+
+/**
+ * Probe „Feuer am Osttor“: a player who answers the finale late – from wave `from` the build phases go into `orders`
+ * first (gold kept until each one stands), then `then` (e.g. masterTier) as before.
+ */
+export const fireAt = (from, orders, then = null) => {
+  let k = 0;
+  return (s) => {
+    if (s.wave >= from && s.phase === 'build') {
+      while (k < orders.length && applyAction(s, { type: 'build', building: orders[k][0], col: orders[k][1], row: orders[k][2] }).ok) k++;
+      if (k < orders.length) return;
+    }
+    if (then) then(s);
+  };
+};

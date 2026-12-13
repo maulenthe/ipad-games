@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.323.0 – 2026-12-13 · Probe: Feuer am Osttor (Polarnacht)
+- **Zweiter Weg durchs Finale:** In der Polarnacht ist Kette C (Brandöl) jetzt von Anfang an offen, und am Osttor liegt ein kleines Ölfeld, direkt an der Kurve vor dem Tor. Fällt der zweite Dampfkoloss in Welle 25 dort, laufen seine 12 Schwärme durch – bisher half nur die Meisterstufe auf der harten Linie. Jetzt hilft auch ein Flammenwerfer an der Kurve: Er trifft mit einem Stoß alle Schwärme in seinem Kegel.
+- **Die Karte sagt es:** Nach Welle 19 kommt die Karte „Feuer fängt die Brut“ mit beiden Wegen. Die Prognose nennt bei „Dampfkoloss fällt zu spät“ jetzt auch den Flammenwerfer: „… Oder ein Flammenwerfer am Tor verbrennt die Brut.“ (auf jeder Karte, auf der Kette C offen ist).
+- Gemessen (ohne Meisterstufe, Kette am Osttor ab Welle 21, ≈ 220 Gold): Niederlage in Welle 25 → Sieg mit 7 ♥. Die breite Linie gewinnt damit auch (7 ♥), die harte Linie bleibt bei 9 ♥.
+
 ## v0.322.1 – 2026-12-13 · Aufräumen im Code (keine sichtbare Änderung)
 - Alle Texte auf der Karte (Bau-Geist, Brand, „leer“, „+ Depot“, „Geätzt“, Lücken im Netz, Depot-Vorschläge) stehen jetzt in einer eigenen Datei. Die Zeichen-Datei der Karte hat damit unter 1.400 Zeilen. Im Spiel ändert sich nichts.
 

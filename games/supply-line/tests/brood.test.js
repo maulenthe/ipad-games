@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createState } from '../src/sim/state.js';
 import { recordLeak, recordWave, ensureStats } from '../src/sim/stats.js';
-import { broodCause, broodLine, breachReport } from '../src/sim/breach.js';
+import { broodCause, broodLine, broodAct, breachReport } from '../src/sim/breach.js';
 import { forecastRun } from '../src/sim/forecast.js';
 import { previewVerdict } from '../src/wavebar.js';
 import { playBot, masterTier } from './helpers.js';
@@ -25,6 +25,9 @@ test('brood rule: lives of a boss brood count for the boss; at least half the lo
   assert.equal(b.n, 12, 'the colossus releases 12 swarms');
   assert.equal(b.lives, 4);
   assert.deepEqual(b.hard, ['Splitter', 'Durchschlag'], 'a campaign map without the Meisterstufe: tier 2 of the heavy paths');
+  assert.equal(b.fire, false, 'Kohlental: chain C is closed – no flamer in the step');
+  assert.doesNotMatch(broodAct(b), /Flammenwerfer/);
+  assert.match(broodAct({ ...b, fire: true }), /Oder ein Flammenwerfer am Tor verbrennt die Brut\.$/);
   assert.match(broodLine(b), /^Dampfkoloss fällt zu spät: 12 Schwärme laufen durch$/);
   assert.equal(broodCause(s, 9), null, '4 of 9 lives is not the cause');
   recordWave(s);
@@ -46,7 +49,8 @@ test('Polarnacht W25 wide line: preview and defeat window name the late colossus
   const r = breachReport(end);
   assert.equal(r.reason, 'brood', r.title);
   assert.equal(r.title, 'Durchbruch: Dampfkoloss fiel zu spät');
-  assert.match(r.text, /^Der Dampfkoloss fiel nah am Tor\. Seine 12 Schwärme kosteten \d+ ♥\. Schwere Treffer holen ihn früher vom Weg: „Großkaliber“, „Scharfschütze“\.$/);
+  // Probe „Feuer am Osttor“: chain C is open here, so the flamer follows as the second way
+  assert.match(r.text, /^Der Dampfkoloss fiel nah am Tor\. Seine 12 Schwärme kosteten \d+ ♥\. Schwere Treffer holen ihn früher vom Weg: „Großkaliber“, „Scharfschütze“\. Oder ein Flammenwerfer am Tor verbrennt die Brut\.$/);
   // The hard line has the same supply and holds: its forecast names no brood.
   const hard = forecastRun(playBot(BRIDGE_P, { ...base, each: masterTier(0), untilWave: 24 }));
   assert.equal(hard.brood ?? null, null, `hard line: −${hard.lives} ♥`);

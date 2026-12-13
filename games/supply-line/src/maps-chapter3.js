@@ -422,14 +422,15 @@ export const CHAPTER_3 = {
       forest: [[13, 7, 2, 2], [2, 4, 3, 2], [8, 18, 3, 2], [30, 6, 2, 2], [27, 18, 2, 2], [33, 20, 3, 2]],
       coal: [[10, 5, 2, 2], [36, 12, 2, 2]],
       ore: [[23, 6, 2, 2]], // one depot from the ice depot (21,6)
-      // Chains C and D only outside the campaign.
-      oil: [[8, 11, 2, 2]],
+      // Chain D only outside the campaign. Probe „Feuer am Osttor“ (13.12.): chain C is open in the campaign, a small
+      // oil field lies at the east gate (24–25, 13–14), next to the bend where the late colossus falls.
+      oil: [[8, 11, 2, 2], [24, 13, 2, 2]],
       copper: [[29, 12, 2, 2]],
     },
     where: {
       forest: 'neben dem HQ und neben dem Vorposten',
       chainB: 'Erz liegt nur am Ostufer, gegenüber vom HQ. Kohle liegt am HQ und klein rechts im Osten. Nach dem Eisgang braucht das HQ die Brücke.',
-      chainC: 'Die Ölquelle liegt links im Westen, zwischen den Pfaden.',
+      chainC: 'Öl liegt am Osttor, neben dem Pfad, und links im Westen zwischen den Pfaden.',
       chainD: 'Kupfer liegt rechts im Osten, zwischen den Pfaden. Die Wickelei braucht auch Kohle.',
       chainF: 'Gas gibt es am Fjord, an beiden Ufern. Das Flakwerk braucht auch Eisen.',
     },
@@ -446,7 +447,11 @@ export const CHAPTER_3 = {
       // camps L13), and the dodging only bites the few flyers of W3/W7 before a flak can stand – main bot 9 → 6 ♥,
       // flak earlier in the plan L22. It would punish without a choice.
       lateHp: 1.8,
-      startTech: ['chainB', 'chainF'],
+      // Probe „Feuer am Osttor“ (13.12., Mauritz 07.12.: „nie Flammenwerfer“, Kapitel III „wirklich volle lange Ketten“):
+      // without tier 3 the second colossus of W25 falls at the east gate and its 12 swarms run through (all lost lives
+      // of W25). One fire chain there (depot, pump, refinery, flamer ≈ 220 gold, built from W21) catches the brood:
+      // no tier 3 L25 → 7 ♥, wide line L25 → 7 ♥, hard line 9 ♥ (tests/polarnacht.test.js, bots-polar.js fireAt).
+      startTech: ['chainB', 'chainF', 'chainC'],
       // Ground groups split over both fronts (waves.js routeOf); the air takes the Luftweg over the fjord. Beetles need
       // mortars (iron), flyers and airships the flak (iron and gas). Luftweg 05.12.: the air takes the short way, so
       // fewer flyers and airships (W3 6 → 2, W7 10 → 3, W11 16 → 8, W12 6 → 3, W13 16 → 8, W14 5 → 3, W15 6 → 3), and
@@ -495,6 +500,14 @@ export const CHAPTER_3 = {
           text: 'Wie im Nordlager: Erforsche im Labor die Meisterstufe. Dann darf jeder Turm eine Ausbaulinie auf Stufe 3 bringen. Das kostet viel Gold, aber dein Gold liegt sonst still.',
           tipHead: 'So geht’s:',
           tip: 'In Welle 25 kommen zwei gepanzerte Dampfkolosse. Wähle die Linie, die hart trifft (Scharfschütze, Großkaliber), nicht die Linie, die viele trifft.',
+        },
+        {
+          // Probe „Feuer am Osttor“ (13.12.): the first colossus comes in W20 – the card names the second answer.
+          id: 'brood', opens: [], when: { after: 19 }, locked: 'Kommt nach Welle 19.',
+          title: 'Feuer fängt die Brut', icon: 'flamer',
+          text: 'Fällt ein Dampfkoloss, laufen seine 12 Schwärme weiter. Fällt er nah am Tor, kommen sie durch. Am Osttor liegt Öl. Ein Flammenwerfer trifft mit einem Stoß alle Schwärme in seinem Kegel.',
+          tipHead: 'So geht’s:',
+          tip: 'Zwei Wege für Welle 25: Meisterstufe auf der harten Linie (der Koloss fällt früher) oder Kette C am Osttor (Pumpe, Raffinerie, Flammenwerfer an der Kurve).',
         },
       ],
     },
@@ -623,7 +636,7 @@ export const CHAPTER_3_EN = {
     where: {
       forest: 'next to the HQ and next to the outpost',
       chainB: 'Ore lies only on the east shore, opposite the HQ. Coal lies at the HQ and a little in the far east. After the ice breaks the HQ needs the bridge.',
-      chainC: 'The oil well lies on the left in the west, between the paths.',
+      chainC: 'Oil lies at the east gate, next to the path, and on the left in the west between the paths.',
       chainD: 'Copper lies on the right in the east, between the paths. The coil works also needs coal.',
       chainF: 'Gas comes from the fjord, on both banks. The flak works also needs iron.',
     },
@@ -645,6 +658,10 @@ export const CHAPTER_3_EN = {
         locked: 'Comes after wave 10.', title: 'Master level',
         text: 'As in North Camp: research the master level in the lab. Then every tower can bring one upgrade line to level 3. It costs a lot of gold, but else your gold lies idle.',
         tipHead: 'How to:', tip: 'In wave 25 two armoured steam colossi come. Choose the line that hits hard (Sharpshooter, Heavy calibre), not the line that hits many.',
+      }, {
+        locked: 'Comes after wave 19.', title: 'Fire catches the brood',
+        text: 'When a steam colossus falls, its 12 swarms run on. If it falls near the gate, they get through. Oil lies at the east gate. A flamer hits every swarm in its cone with one blast.',
+        tipHead: 'How to:', tip: 'Two ways for wave 25: master level on the hard line (the colossus falls sooner) or chain C at the east gate (pump, refinery, flamer at the bend).',
       }],
     },
   },

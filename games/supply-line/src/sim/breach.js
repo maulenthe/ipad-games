@@ -432,7 +432,9 @@ export function broodCause(state, lost) {
   for (const k of Object.keys(by)) if (!boss || by[k] > by[boss]) boss = k;
   if (!boss || !(lost > 0) || by[boss] < B.broodShare * lost) return null;
   const [brood, n] = (CONFIG.enemies[boss].spawnOnDeath ?? []).reduce((a, x) => (x[1] > a[1] ? x : a), [null, 0]);
-  return { boss, n, brood, lives: by[boss], hard: hardTiers(state) };
+  // Probe „Feuer am Osttor“ (13.12., Polarnacht): with chain C open the flamer is the second answer – its cone
+  // burns the whole brood at the gate (fire: true).
+  return { boss, n, brood, lives: by[boss], hard: hardTiers(state), fire: !!state.tech?.chainC };
 }
 
 /** Names of the heavy-hit tiers (path 0, highest tier this match allows) of the towers in B.broodTowers. */
@@ -451,9 +453,13 @@ export function broodLine(b) {
   return t('{boss} fällt zu spät: {n} {enemies} laufen durch', { boss: CONFIG.enemies[b.boss].name, n: b.n, enemies: CONFIG.enemies[b.brood]?.plural ?? def(b.brood).name });
 }
 
-/** „Schwere Treffer holen ihn früher vom Weg: „Großkaliber“, „Scharfschütze“.“ – the step for a brood cause. */
+/**
+ * „Schwere Treffer holen ihn früher vom Weg: „Großkaliber“, „Scharfschütze“.“ – the step for a brood cause; with chain C
+ * open (b.fire) the flamer follows as the second way.
+ */
 export function broodAct(b) {
-  return t('Schwere Treffer holen ihn früher vom Weg: {tiers}.', { tiers: b.hard.map((name) => t('„{name}“', { name })).join(', ') });
+  const hard = t('Schwere Treffer holen ihn früher vom Weg: {tiers}.', { tiers: b.hard.map((name) => t('„{name}“', { name })).join(', ') });
+  return b.fire ? `${hard} ${t('Oder ein Flammenwerfer am Tor verbrennt die Brut.')}` : hard;
 }
 
 /**
