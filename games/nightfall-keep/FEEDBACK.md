@@ -10,6 +10,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA-Spaß, 2026-12-13) **Zeitraffer zum Lager, Fackeln an der Mauer (v0.99.0, v0.100.0): Note 7/10.** Gespielt per Playwright (1180 × 820, Touch): Smoke-Stand Graupass, Nacht 2 etwa 15 s. Keine Konsolenfehler. **Was trägt:** Der leere Anfang der Nacht ist weg. Nach 2,5 s steht „Zeitraffer · Noch 8 Gegner“ am Knopf, nach 14 s kämpfen die Gegner am Bergfried. Der Palisadenring mit Fackeln und das warme Licht um Burg und Turm sehen liebevoll aus. **Was nicht trägt:** Die Fackel-Lücke an einem schwachen Tor sehe ich bei Startzoom nicht – die Fackeln sind wenige Pixel groß. Bei einem Angriff auf die Burg merke ich den Schaden zuerst am verschwundenen Haus (nach 12 s Trümmer), nicht an der Mauer. **Idee:** Ein beschädigtes Tor zusätzlich mit einer kleinen roten Zahl der Tor-LP zeigen, solange Gegner davor stehen.
+
 > **Feature-Entscheidungen des Gesellschafters (07.12., 23:15).** Volle Liste mit Kommentaren: `ENTSCHEIDUNGEN.md`. **Ja zur Probe NK 3.0:** „Graupass-Probe“, „Freier Bau“, „Gewachsenes Gelände“ und „Freie Mauern“ stehen alle auf **Ausbauen** – der Umbau der übrigen Karten ist freigegeben. **Alte Spielstände dürfen gelöscht werden („clean Start“):** Für NK 3.0 ist keine Migration alter Stände nötig; ein alter Stand startet sauber neu (Ausnahme von der Regel „Spielstände nicht brechen“, nur NK 3.0). In der Nacht 07./08.12. baut eine interaktive CEO-Session die Pakete A–C (Sperre beachten).
 
 - [ ] [SOFORT] (Gesellschafter über CEO, 2026-12-07 23:15) **Feature-Entscheidungen umsetzen** (Wortlaut in `ENTSCHEIDUNGEN.md`):
