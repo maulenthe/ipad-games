@@ -650,7 +650,7 @@ function confirmBuild() {
 
 // SL-030 build mode: a tap pins the preview, ✓ builds. One finger always moves the map;
 // hold a finger still to pick up the preview and drag it. Two fingers move and zoom.
-attachInput(canvas, {
+const touch = attachInput(canvas, {
   onTap(x, y) {
     if (isOver(state)) return;
     if (renderer.tapSign(x, y, performance.now() / 1000)) return; // ART Z3: a sign chip shows its text
@@ -1744,7 +1744,7 @@ const loop = createLoop({
       const flag = flagPose(state.phase, sinceHeld, now - waveStartAt);
       flagPhase += Math.min(0.1, Math.max(0, now - flagLast)) * flag.flutter * (speed ? 1 : 0); // stands still in a pause
       flagLast = now;
-      renderer.draw(state, cam, { flag: flag.lift, flagPhase, arrows: arrowLoud(state.phase, sinceHeld, now - waveStartAt), homes: homesNow(now), fireTag: fireTagView(now), valid: validGrid, showNet: netShown, selectedId, tool, ghost, plan: shownPlan()?.steps ?? null, suggest, supply, wayGain: info.wayView(), landSpots: landSpots(), breach: breachView(), breachPlate: !ui.isModalOpen(), front: front.shown, cover: cover.shown, dry: dryMarkView(now), gaps: netGaps(state), gapStar: gapCostsStar(state), labelBox: gapLabelBox(), soon, signRoutes: mapWatch.view.signed, avoid: mapWatch.view.avoid, speed, time: state.time, now, layers: probeLayers });
+      renderer.draw(state, cam, { flag: flag.lift, flagPhase, arrows: arrowLoud(state.phase, sinceHeld, now - waveStartAt), homes: homesNow(now), fireTag: fireTagView(now), valid: validGrid, showNet: netShown, selectedId, tool, ghost, plan: shownPlan()?.steps ?? null, suggest, supply, wayGain: info.wayView(), landSpots: landSpots(), breach: breachView(), breachPlate: !ui.isModalOpen(), front: front.shown, cover: cover.shown, touching: touch.working(), dry: dryMarkView(now), gaps: netGaps(state), gapStar: gapCostsStar(state), labelBox: gapLabelBox(), soon, signRoutes: mapWatch.view.signed, avoid: mapWatch.view.avoid, speed, time: state.time, now, layers: probeLayers });
     }
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },

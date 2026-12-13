@@ -47,3 +47,11 @@ test('ART Z3/Z4: below zoom 0.7 every sign is a chip; at most 3 texts, ranked â™
   const open = placeSigns([sign(300, 300, 'tip', 'fire')], opts({ zoom: 0.5, open: 'fire' }));
   assert.ok(!open[0].chip, 'a tapped chip shows its text');
 });
+
+test('ART Z2/Z3: a chip in a packed base goes up to chipSteps out and still lies on no building', () => {
+  const boxes = [box(200, 200, 96)];
+  for (let x = 504; x <= 696; x += 48) for (let y = 296; y <= 488; y += 48) if (x !== 600 || y !== 392) boxes.push(box(x, y)); // 5 Ã— 5 tiles
+  const [p] = placeSigns([sign(600, 392)], opts({ boxes, zoom: 0.69, tile: 48 }));
+  assert.ok(p.chip);
+  assert.ok(boxes.every((b) => (b.left <= 600 && b.right >= 600 && b.top <= 392 && b.bottom >= 392) || !hit(p.rect, b)), JSON.stringify(p.rect));
+});

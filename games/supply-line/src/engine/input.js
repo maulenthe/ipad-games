@@ -109,4 +109,6 @@ export function attachInput(el, h) {
   // Block iOS gesture zoom / double-tap zoom on the game surface.
   el.addEventListener('gesturestart', (e) => e.preventDefault());
   el.addEventListener('dblclick', (e) => e.preventDefault());
+  // ART Z5: a finger works on the map (pan, pinch, dragged preview) – the renderer dims the tip signs
+  return { working: () => mode === 'pan' || mode === 'drag' || mode === 'pinch' };
 }

@@ -187,6 +187,9 @@ export function createRenderer(canvas) {
   const signQ = []; // ART Z: this frame's text signs { text, mark, kind, x, y, r (world px of the thing), alpha, key }
   let signsShown = []; // ART Z3: the placed signs of the last frame (a tap on a chip opens it)
   const signOpen = { key: null, until: 0 }; // ART Z3: the chip opened by a tap, for CONFIG.mapSigns.tapSeconds
+  const signBorn = new Map(); // ART Z5: sign key -> view time it first showed (fade and grow in)
+  let signDim = 1; // ART Z5: alpha of the tip signs, eased to CONFIG.mapSigns.dim while a finger works on the map
+  let signLast = 0;
   const kicks = new Map(); // ART B3.5 / F2: tower id -> { shots, at } (recoil, snap, jet)
   // Buildings seen last frame (demolish). Ammo gauges and warning badges: gaugeview.js.
   const gauges = createGauges(ctx);
@@ -1061,7 +1064,7 @@ export function createRenderer(canvas) {
     drawDryMarks(ctx, state, view.dry, T, now, signQ);
     drawSoonMarks(state, view.soon, T);
     drawLabels(T, cam, view.avoid);
-    drawPlateSigns(state, T, cam, now);
+    drawPlateSigns(state, T, cam, now, !!view.touching);
   }
 
   /**
@@ -1116,8 +1119,12 @@ export function createRenderer(canvas) {
    * ART Z „Schilder auf der Platte“: the text signs of this frame (signQ) outside their thing, never on a building,
    * after the labels (they move off them); chips when zoomed far out, past CONFIG.mapSigns.budget, until a tap.
    */
-  function drawPlateSigns(state, T, cam, now) {
+  function drawPlateSigns(state, T, cam, now, touching) {
     signsShown = [];
+    const C = CONFIG.mapSigns;
+    signDim += ((touching ? C.dim : 1) - signDim) * Math.min(1, Math.max(0, now - signLast) / C.dimEase);
+    signLast = now;
+    for (const k of signBorn.keys()) if (!signQ.some((s) => s.key === k)) signBorn.delete(k);
     if (!signQ.length) return;
     const z = cam.zoom;
     const sx = (x) => (x - cam.x) * z + cam.viewW / 2;
@@ -1131,7 +1138,11 @@ export function createRenderer(canvas) {
       if (b.type === 'hq') home = { x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2 };
     }
     ctx.font = `700 ${CONFIG.mapSigns.font}px ${THEME.font}`;
-    const signs = signQ.map((s) => ({ ...s, x: sx(s.x), y: sy(s.y), r: s.r * z }));
+    const signs = signQ.map((s) => {
+      if (!signBorn.has(s.key)) signBorn.set(s.key, now);
+      const e = 1 - (1 - Math.min(1, (now - signBorn.get(s.key)) / C.appear)) ** 3; // ART Z5: 180 ms, ease-out
+      return { ...s, x: sx(s.x), y: sy(s.y), r: s.r * z, alpha: (s.alpha ?? 1) * e * (s.kind === 'tip' ? signDim : 1), grow: C.grow + (1 - C.grow) * e };
+    });
     signsShown = placeSigns(signs, { boxes, avoid: placed, view: { left: 0, top: 0, right: cam.viewW, bottom: cam.viewH },
       home: home ?? { x: cam.viewW / 2, y: cam.viewH / 2 }, tile: T * z, zoom: z, measure: (s) => ctx.measureText(s).width,
       open: now < signOpen.until ? signOpen.key : null });

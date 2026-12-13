@@ -28,7 +28,7 @@ export function placeSigns(signs, o) {
     if (!chip) texts++;
     const h = chip ? C.chip : C.font + 2 * C.padY + 2;
     const w = chip ? C.chip : o.measure(s.text) + 2 * C.padX;
-    const rect = spot(s, w, h, o);
+    const rect = spot(s, w, h, o, chip ? C.chipSteps : C.steps);
     o.avoid.push(rect);
     out.push({ sign: s, chip, rect, line: lineTo(s, rect) });
   }
@@ -36,10 +36,11 @@ export function placeSigns(signs, o) {
 }
 
 /**
- * ART Z2: the first free rect outside the thing – away from the HQ, then turned ±45°, ±90° and back, each 3 steps out.
+ * ART Z2: the first free rect outside the thing – away from the HQ, then turned ±45°, ±90° and back, each 3 steps out
+ * (a chip, with its line, up to CONFIG.mapSigns.chipSteps).
  * In a dense base with no free place: the place that covers the least building area (never a card or another sign).
  */
-function spot(s, w, h, o) {
+function spot(s, w, h, o, steps) {
   const C = CONFIG.mapSigns;
   let ux = s.x - o.home.x;
   let uy = s.y - o.home.y;
@@ -60,7 +61,7 @@ function spot(s, w, h, o) {
     const vx = ux * c - uy * sn;
     const vy = ux * sn + uy * c;
     const ext = (Math.abs(vx) * w + Math.abs(vy) * h) / 2; // half the rect along v
-    for (let k = 0; k <= C.steps; k++) {
+    for (let k = 0; k <= steps; k++) {
       const d = s.r + C.gap * o.tile + ext + k * C.step * o.tile;
       const cx = s.x + vx * d;
       const cy = s.y + vy * d;
@@ -113,9 +114,11 @@ export function drawSigns(ctx, placed, toWorld, z) {
       ctx.lineWidth = 1 / z;
       ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
     }
-    const tl = toWorld(rect.left, rect.top);
-    const w = (rect.right - rect.left) / z;
-    const h = (rect.bottom - rect.top) / z;
+    const g = sign.grow ?? 1; // ART Z5: grows in from 0.92 around its centre
+    const w = ((rect.right - rect.left) / z) * g;
+    const h = ((rect.bottom - rect.top) / z) * g;
+    const mid = toWorld((rect.left + rect.right) / 2, (rect.top + rect.bottom) / 2);
+    const tl = { x: mid.x - w / 2, y: mid.y - h / 2 };
     ctx.globalAlpha = a * S.fillAlpha;
     ctx.fillStyle = S.fill;
     ctx.beginPath(); ctx.roundRect(tl.x, tl.y, w, h, h / 2); ctx.fill();
@@ -124,7 +127,7 @@ export function drawSigns(ctx, placed, toWorld, z) {
     ctx.lineWidth = C.edge / z;
     ctx.stroke();
     ctx.fillStyle = S.text;
-    ctx.font = `700 ${C.font / z}px ${THEME.font}`;
+    ctx.font = `700 ${(C.font * g) / z}px ${THEME.font}`;
     ctx.fillText(chip ? sign.mark : sign.text, tl.x + w / 2, tl.y + h / 2 + 0.5 / z);
   }
   ctx.restore();

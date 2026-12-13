@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.317.0 – 2026-12-13 · Schilder kommen sanft und weichen dem Finger
+- **Erscheinen:** Ein Schild auf der Karte blendet in 0,18 s ein und wächst dabei leicht auf seine Größe. Es springt nicht mehr hart ins Bild.
+- **Finger auf der Karte:** Schiebst oder zoomst du die Karte oder ziehst du einen Bau-Geist, werden die Rat-Schilder (🔥 Brand, + Depot) fast durchsichtig. Lässt du los, sind sie sofort wieder da. Die Schilder „leer“ bleiben voll sichtbar.
+- In einer dichten Basis findet ein rundes Zeichen (⚠) jetzt weiter außen einen freien Platz und liegt nicht mehr halb auf einem Turm.
+
 ## v0.316.0 – 2026-12-13 · Schilder stehen neben dem Ding, nie darauf
 - **Brand-Schild, „leer“-Schilder, „+ Depot“ und „Neu bewohnt“** haben jetzt eine Form: eine dunkle Pille mit hellem Text in 13 px und einem Rand in der Farbe der Bedeutung (Orange = Mangel oder Rat, Grün = gut). Vorn steht ein Zeichen: 🔥, ⚠, +, ⌂.
 - **Neben dem Ding:** Das Schild steht außen am Turm, auf der Seite weg vom HQ, mit einer dünnen Linie zum Turm. Es liegt nie mehr über HQ, Türmen oder Werken und nie über einem anderen Schild. Ist die Seite besetzt, dreht es zur nächsten freien Seite.

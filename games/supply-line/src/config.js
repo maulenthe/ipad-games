@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.316.0',
+  version: '0.317.0',
 };
 
 export const CONFIG = {
@@ -95,7 +95,8 @@ export const CONFIG = {
   signFit: { gap: 6, maxMove: 140, foePad: 6 },
   // ART Z (Art 13.12.): text signs on the map (platesigns.js) – font and padding in screen px, chip Ø below chipZoom or past
   // budget text signs; place: gap tiles outside the thing, then `steps` steps of `step` tiles, turned by `turns` (radians).
-  mapSigns: { font: 13, padX: 8, padY: 4, edge: 1.5, chip: 28, chipZoom: 0.7, budget: 3, gap: 0.25, step: 0.5, steps: 3, turns: [0, 0.785, -0.785, 1.571, -1.571, 3.142], lineAlpha: 0.6, tapSeconds: 3 },
+  mapSigns: { font: 13, padX: 8, padY: 4, edge: 1.5, chip: 28, chipZoom: 0.7, budget: 3, gap: 0.25, step: 0.5, steps: 3, chipSteps: 5, turns: [0, 0.785, -0.785, 1.571, -1.571, 3.142], lineAlpha: 0.6, tapSeconds: 3,
+    appear: 0.18, grow: 0.92, dim: 0.25, dimEase: 0.12 }, // ART Z5: fade and grow in (s, start scale); tips dim under a working finger
   // Kettenplan mit einem Tipp (Gesellschafter 07.12., sim/chainplan.js): at most maxSteps buildings per plan, at most
   // maxDepots depots to reach one field; the texts when the plan cannot be made.
   chainPlan: { maxSteps: 12, maxDepots: 10, tries: 12, noField: 'Kein freies Feld für diese Kette', tooFar: 'Das nächste Feld liegt zu weit weg – baue zuerst Depots dorthin' },
