@@ -10,6 +10,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA-Spaß, 2026-12-13) **Fackeln der Angreifer (v0.110.0, gespielt auf v0.110.1): Note 7/10, Verständlichkeit 8/10.** Gespielt per Playwright (1180 × 820, Touch): Smoke-Stand Graupass, Nacht 2 bei 1×. Keine Konsolenfehler. **Was trägt:** Violett gegen Bernstein liest sich sofort: Das Lager links glüht violett, der Trupp trägt eine violette Fackel, die Burg leuchtet warm. Ich sehe ohne Text, woher der Angriff kommt. **Was nicht trägt:** Es ist nur Bild, es ändert keine Entscheidung. Das violette Licht kommt erst mit der Nacht; beim Bauen am Tag hilft es mir nicht. **Idee:** Das violette Lager glimmt schon in der Abenddämmerung (letzte 20 s des Tages), so kann ich vor der Nacht noch eine Palisade an die richtige Seite setzen.
+
 
 
 

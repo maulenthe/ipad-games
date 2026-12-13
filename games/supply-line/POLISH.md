@@ -6,6 +6,8 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-13) Englisch, Finale-Zeile Ausgeschöpft W19 (v0.330.0): „Crossbow empty – Wood field runs dry in wave 22“ – „Wood“ groß mitten im Satz. – Vorschlag: Rohstoff im Satz klein („the wood field“), wie bei den Gegner-Namen.
+- [ ] (QA, 2026-12-13) Endfenster Salzküste W24 → „Auf der Karte zeigen“ (v0.330.0, 1180 × 820): Die oberen 115 px zeigen nur den dunklen Tisch über der Karte, die durchgebrochenen Gegner kleben am oberen Kartenrand. – Vorschlag: Kamera am Durchbruch auf `clampCamera` begrenzen wie beim Laden.
 - [ ] (QA, 2026-12-13) Polarnacht W24 (v0.326.4): Das Fenster einer gefrorenen Ölpumpe zeigt „≈ 25/min“ als Leistung, obwohl sie nichts fördert. – Vorschlag: Solange gefroren „0/min · taut nach Welle N“.
 - [ ] (QA, 2026-12-13) Englisch, Vorschau Polarnacht W24 (v0.326.4): „Steam colossus falls too late: 12 Swarms get through“ – „Swarms“ groß mitten im Satz. – Vorschlag: Mehrzahl-Namen der Gegner im englischen Fließtext klein.
 

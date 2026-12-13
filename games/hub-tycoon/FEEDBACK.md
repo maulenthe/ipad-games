@@ -9,6 +9,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA-Spaß, 2026-12-13) **Wartende beim Ticketpreis (v0.61.2): Note 6/10, Verständlichkeit 5/10.** Gespielt per Playwright (1180 × 820, Touch, Deutsch): Smoke-Stand Berlin–Paris, Tag 2, 220 Wartende, Fenster „Ticketpreis“. Keine Konsolenfehler. **Was trägt:** Der Preis wird ein echter Hebel: teurer heißt weniger neue Reisende, aber mehr Wartende finden einen Sitz. Die Kurve mit der gestrichelten Linie „heute mit den Wartenden“ zeigt das. **Was nicht trägt:** Die Erklärung ist ein violetter Absatz mit fünf Sätzen und sechs Zahlen („Bei 270 € finden bis zu 101 von 220 Wartenden Platz. 119 warten weiter. Gewinn heute bis 67 Tsd. €. Ab morgen …“). Bei 1180 × 820 ist der letzte Satz unter den Knöpfen abgeschnitten; ich muss scrollen. „Ein weiteres Flugzeug kann helfen“ nennt keinen Preis und keine Zahl. **Idee:** Am Regler ein Balken „Wartende: 101 fliegen · 119 bleiben“, der mit dem Preis mitläuft, statt des Absatzes (Design-Grundsatz 9). Der Satz zum Flugzeug nennt Kosten und Sitze (Form: „+1 Flugzeug: +N Sitze, X €“).
+
 
 
 
