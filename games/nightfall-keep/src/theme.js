@@ -92,6 +92,7 @@ export const THEME = {
     bridge: ['#a87b52', '#4b4249'], bridgeDark: ['#7a5538', '#2f2b33'],
     stake: ['#a97848', '#564a4d'], stakeLight: ['#d9b07a', '#7d6b66'], roof: ['#c8674e', '#5e434b'],
     smoke: ['#f6f2ea', '#8d97ab'], villager: ['#d98c6a', '#7a5a58'], villagerAlt: ['#7f9cc4', '#4c5c78'],
+    guard: ['#5b79a8', '#3e4b6c'], helm: ['#c9cdd2', '#7d8596'],
     villagerMoss: ['#8fa86a', '#4f5f55'], skin: ['#f1c9a3', '#8a7470'], hood: ['#8a5a44', '#4a3c42'],
     lamp: '#ffd27a', ok: '#5aa35f', blocked: '#d9574b',
     // Ground details (landscape.js): bare earth, wheel ruts, moss on stones, mushroom caps.
@@ -269,7 +270,11 @@ export const THEME = {
     torch: { step: { wood: 84, stone: 68, fort: 56 }, inset: 12, gateClear: 40, reach: 110, low: 0.55,
       height: 24, drop: 6, poolRx: 58, poolRy: 34, halo: 22, pool: 0.75, flicker: 0.12,
       // NK-119 (QA 13.12.): flame and pole large enough to count the torches at start zoom.
-      pole: 4, flame: [4.4, 7.6], core: 0.45 } },
+      pole: 4, flame: [4.4, 7.6], core: 0.45 },
+    // NK-121: guards walk the wall (one per `span` px by stage, at most `max`), `walk` px/s on patrol; when enemies strike a gate
+    // within `reach`, they run (`run` px/s) to its sides, `flank` px apart. Drawn `scale` times the figure size, with a lantern at night.
+    guard: { span: { wood: 150, stone: 120, fort: 100 }, max: 6, margin: 14, walk: 9, run: 70, reach: 260, flank: 40,
+      scale: 2.2, lamp: 18 } },
   hit: { shake: 2.5, swings: 3, door: '#d8452f', doorAlpha: 0.35 }, // NK-120: hit buildings shake, a hit gate's door glows red
   dayNightSeconds: 2, // soft palette blend between day and night
 };

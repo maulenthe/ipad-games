@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.102.0 · 2026-12-13 · Wachen auf der Mauer
+
+- **Auf jeder Mauer gehen Wachen:** Wachen mit Helm, blauem Rock und Speer gehen auf dem Wehrgang auf und ab, jede auf ihrem Stück Mauer. Eine Steinmauer hat mehr Wachen als eine Palisade, die Wehrmauer die meisten.
+- **Nachts tragen die Wachen Laternen.** Schlagen Gegner auf ein Tor, laufen die Wachen in der Nähe zum Tor und stellen sich links und rechts daneben. So siehst du am Licht der Laternen, wo der Feind angreift. Ist der Angriff vorbei, gehen sie wieder ihre Runde.
+- Die Wachen sind nur Bild: Die Mauer hält genau so viel wie vorher.
+
 ## v0.101.2 · 2026-12-13 · Treffer ohne weißen Block
 
 - **Ein getroffenes Tor bleibt ein Tor:** Schlugen viele Gegner zugleich auf ein Tor oder eine Palisade, wurde es fast die ganze Zeit zu einem weißen Kasten. Jetzt wackelt das Tor bei jedem Schlag kurz, und seine Tür glüht rot. Stufe, Schaden und Fackeln bleiben dabei sichtbar.
