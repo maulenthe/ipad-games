@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.314.4 – 2026-12-13 · Aufräumen im Code (keine sichtbare Änderung)
+- Die Gegner auf der Karte (Körper, Schild, Lebensbalken, Zeichen für betäubt, brennend und geätzt, der Ätz-Ring mit „−3“, das Schild „Geätzt: +40 % Schaden“, trudelnde Flieger mit Rauch) stehen jetzt in einer eigenen Datei. Die Zeichen-Datei der Karte ist damit unter 1.500 Zeilen. Im Spiel ändert sich nichts.
+
 ## v0.314.3 – 2026-12-13 · Aufräumen im Code (keine sichtbare Änderung)
 - Die Ringe an leeren Türmen („14 s leer“) und das Feld „+ Depot“ nach einem Tipp auf die Nachschub-Zeile stehen jetzt in einer eigenen Datei. Im Spiel ändert sich nichts.
 

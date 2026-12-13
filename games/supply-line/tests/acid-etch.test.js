@@ -59,7 +59,7 @@ test('Salzküste rewards the acid sprayer in front of crossbows: all lives, ever
 
 test('QA 06.12.: armoured enemies lie above the runners, the etched ring above all enemies', async () => {
   const { readFileSync } = await import('node:fs');
-  const src = readFileSync(new URL('../src/render.js', import.meta.url), 'utf8');
+  const src = readFileSync(new URL('../src/enemypass.js', import.meta.url), 'utf8'); // Code-Atlas Scheibe 30
   const body = src.slice(src.indexOf('function drawEnemies('), src.indexOf('function drawEnemyPass('));
   const plain = body.indexOf('drawEnemyPass(state, T, time, false)');
   const armoured = body.indexOf('drawEnemyPass(state, T, time, true)');
