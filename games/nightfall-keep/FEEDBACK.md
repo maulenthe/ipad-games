@@ -10,6 +10,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA-Spaß, 2026-12-13) **Felder wachsen mit dem Hof (v0.107.0): Note 7/10, Verständlichkeit 8/10.** Graupass, Hof gebaut und im Fenster zweimal „Ausbauen“ getippt (1180 × 820, Touch), keine Konsolenfehler. **Was trägt:** Stufe 3 ist auf einen Blick zu erkennen: größere Äcker, Zaun weiter außen, Silo, zwei Heuhaufen. Das Dorf sieht gewachsen aus. **Was nicht trägt:** Den Wind sehe ich im Standbild nicht (nicht geprüft). Ob neben dem Hof Platz für größere Äcker ist, sehe ich erst nach dem Kauf. **Idee:** Beim Antippen von „Ausbauen“ zeigt ein gestrichelter Zaun die neue Fläche vorher.
+
 
 
 > **Feature-Entscheidungen des Gesellschafters (07.12., 23:15).** Volle Liste mit Kommentaren: `ENTSCHEIDUNGEN.md`. **Ja zur Probe NK 3.0:** „Graupass-Probe“, „Freier Bau“, „Gewachsenes Gelände“ und „Freie Mauern“ stehen alle auf **Ausbauen** – der Umbau der übrigen Karten ist freigegeben. **Alte Spielstände dürfen gelöscht werden („clean Start“):** Für NK 3.0 ist keine Migration alter Stände nötig; ein alter Stand startet sauber neu (Ausnahme von der Regel „Spielstände nicht brechen“, nur NK 3.0). In der Nacht 07./08.12. baut eine interaktive CEO-Session die Pakete A–C (Sperre beachten).
