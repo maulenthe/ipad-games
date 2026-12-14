@@ -79,6 +79,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - Probe „★ als Tausch“ (Frostsee): Vorschau mit beiden ★-Wegen und ihren ♥, ★ weich (2 von 3 Eisen) – v0.339.0
 - Kapitel I länger, Scheibe 2: Kupferschlucht 15 → 17 Wellen (Flieger-Schwarm, Schildwand); Rostfluss und Messingküste gemessen, bleiben 15 – v0.337.0
 - Kapitel I länger, Scheibe 1: Eisenkessel 15 → 18 Wellen (Sturm Südtor, Flieger, Sturm Nordtor), Lernkarte „Sturm auf ein Tor“ (Auftrag 1.1 Punkt 6) – v0.336.0
+- Spielstand-Robustheit D2: fehlende Spiellisten, Forschung/Statistik (Codex, #128) und ungültige Gebäudeeinträge (Codex, #129) → Sicherung – v0.340.2
 - Spielstand-Robustheit D2: Hauptstand mit fehlendem Spielfeld oder ungültigem Gold/Leben gilt als unvollständig, das Spiel lädt die Sicherung (Codex, #126) – v0.335.1
 - Gletscher „Die Tasche wird leer“: Lernkarte rechnet live mit den eigenen Minen (`live: 'reserve'`, `stageReserve`), Tipp nennt die Wahl Flak gegen Ader (QA-Spaß 14.12.) – v0.335.0
 - Balance: Erschwernis „Zähe Bosse“ Boss-LP ×1,75 → ×2,5 (kostet jetzt Herzen wie die anderen ×1,2-Erschwernisse) – v0.334.5

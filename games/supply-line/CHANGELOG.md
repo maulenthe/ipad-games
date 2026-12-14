@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.340.2 – 2026-12-14 · Spielstand: mehr beschädigte Stände erkannt (Codex #128, #129)
+- **Die letzte lesbare Sicherung springt auch dann ein, wenn im Hauptspielstand Gegner-, Transport-, Geschoss- oder Effektlisten fehlen oder Forschung und Statistik kaputt sind** (Codex #128).
+- **Ein beschädigtes Gebäude im Hauptspielstand verdeckt die Sicherung nicht mehr** (Codex #129).
+
 ## v0.340.1 – 2026-12-14 · Frostsee: Die ★-Vorschau springt nicht mehr
 - **Ein Tipp auf einen ★-Weg setzt nur den Rahmen um.** Die ♥ beider Wege bleiben stehen, denn beide Wege sind schon gerechnet. Vorher rechnete die Vorschau nach dem Tipp neu und zeigte eine andere Zahl (zum Beispiel 16 ♥ → 11 ♥).
 - **Die Zahl hängt nicht mehr von der Sekunde ab.** Die Vorschau spielt jetzt die ganze Bauphase zu Ende, wie die Partie, wenn du wartest. Vorher begann sie die Welle sofort und ließ die Lieferungen der restlichen Bauphase weg. Nach Welle 17 heißt es jetzt „★ Gießerei 19 ♥ · ★ Flakwerk 7 ♥“, nach Welle 21 liegt ★ Flakwerk vorn.
