@@ -5,6 +5,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Ri
 
 ## Übergabenotiz (2026-12-13, HT-Reserve)
 
+- **v0.61.8 vorbereitet:** Ein Tipp auf eine sichtbare Zeichenreihe öffnet den Flughafen mit Zielnamen und genauen Zahlen. Browser-Touch 1180 × 820: Berlins Reihe öffnet „Paris · 220“ und die Zehner-Erklärung, keine Browserfehler. Die durch das Routenfenster verdeckte Reihe und eine echte iPad-Prüfung bleiben offen.
 - **v0.61.7 Wartende im Preisfenster:** Null freie Plätze nennt einen vollen Plan oder den Richtungsengpass; Rot markiert verbleibende Wartende. Freie Hangar-Flugzeuge haben Vorrang, sonst zeigt der Hinweis Leasing- und Tageskosten sowie fehlendes Geld.
 - **Prüfung v0.61.7:** Touch-Lauf 600 s: 20 Entscheidungen, längste Pause 32 s, 20.442 Reisende, 8 Flugzeuge, 1.403.037 €; keine Browserfehler. Die letzte Klarstellung „Flugkosten“ wurde anschließend separat im DOM auf Sichtbarkeit und im gezielten Test geprüft. iPad-Gegenprobe bleibt offen.
 

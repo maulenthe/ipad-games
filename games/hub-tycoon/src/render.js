@@ -1,4 +1,5 @@
 import { queueView } from './queueview.js';
+import { pickQueueRow } from './queue-hit.js';
 import { boardingCues } from './sim/boarding-cues.js';
 // Drawing only – never mutates game state. Style: "Streckennetz auf Kartenpapier" (ART.md).
 import { openingGoal } from './sim/early-game.js';
@@ -53,6 +54,7 @@ export function createRenderer(canvas) {
   const mctx = mapLayer.getContext('2d');
   const queues = new WeakMap();
   const queueOrigins = new Map();
+  const queueRows = [];
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let observedState = null;
   let previousPlanes = null;
@@ -479,6 +481,9 @@ export function createRenderer(canvas) {
     ctx.strokeStyle = view.full ? K.queueAlert : K.accent;
     ctx.beginPath(); ctx.arc(cityX, cityY, ring, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * view.fill); ctx.stroke();
     const rowY = cityY + 22 * px <= bottomLimit ? cityY + 18 * px : cityY - 18 * px;
+    const count = view.symbols.length + (view.overflow ? 1 : 0);
+    if (count) queueRows.push({ city: cityId, left: x0 - 5 * px,
+      right: x0 + count * u.queueSymbolSpacing * px + 5 * px, y: rowY, halfHeight: 12 * px });
     const origins = boarding.length ? new Map() : null;
     if (origins) queueOrigins.set(cityId, origins);
     view.symbols.forEach((dest, index) => {
@@ -542,9 +547,10 @@ export function createRenderer(canvas) {
     drawPlanes(state, px);
     updateBoarding(state, now);
     queueOrigins.clear();
+    queueRows.length = 0;
     drawAirports(state, cam, view, px, now);
     drawBoarding(state, px, now);
   }
 
-  return { resize, draw };
+  return { resize, draw, pickQueue: (x, y) => pickQueueRow(queueRows, x, y) };
 }
