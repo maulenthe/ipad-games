@@ -10,8 +10,6 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [NORMAL] (QA-Spaß, 2026-12-14) **Die Heide blüht (Rabenhöhe, v0.118.0): Note 8/10 (Optik), Verständlichkeit 8/10.** Gespielt per Playwright (1180 × 820, Touch, Deutsch): Rabenhöhe Nacht 1, Bau-Menü offen. Keine Konsolenfehler. **Was trägt:** Die Karte sieht sofort nach Heide aus (lila Polster, Birken, olivgrüner Boden). Die kurzen Schilder „▲ +45“ machen das Bild ruhig; nur der Hügel am Angriff sagt „▲ Reichweite +45“. **Was nicht trägt:** Mit offenem Bau-Menü liegt das Schild „Neuer Weg ab …“ halb hinter dem Menü. Der gelbe Ginster ist bei dieser Ansicht kaum zu sehen. **Idee:** Schilder unter offenen Panels an den freien Rand der Karte schieben (wie das Tor-Schild).
-
 > **Feature-Entscheidungen des Gesellschafters (07.12., 23:15).** Volle Liste mit Kommentaren: `ENTSCHEIDUNGEN.md`. **Ja zur Probe NK 3.0:** „Graupass-Probe“, „Freier Bau“, „Gewachsenes Gelände“ und „Freie Mauern“ stehen alle auf **Ausbauen** – der Umbau der übrigen Karten ist freigegeben. **Alte Spielstände dürfen gelöscht werden („clean Start“):** Für NK 3.0 ist keine Migration alter Stände nötig; ein alter Stand startet sauber neu (Ausnahme von der Regel „Spielstände nicht brechen“, nur NK 3.0). In der Nacht 07./08.12. baut eine interaktive CEO-Session die Pakete A–C (Sperre beachten).
 
 - [ ] [SOFORT] (Gesellschafter über CEO, 2026-12-07 23:15) **Feature-Entscheidungen umsetzen** (Wortlaut in `ENTSCHEIDUNGEN.md`):
@@ -82,6 +80,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
   9. **Balance** per Bot-Simulation für die kürzere Partie.
 
 ## Übernommen
+
+- [x] [NORMAL] (QA-Spaß, 2026-12-14) **Die Heide blüht (Rabenhöhe, v0.118.0): Note 8/10 (Optik), Verständlichkeit 8/10.** Gespielt per Playwright (1180 × 820, Touch, Deutsch): Rabenhöhe Nacht 1, Bau-Menü offen. Keine Konsolenfehler. **Was trägt:** Die Karte sieht sofort nach Heide aus (lila Polster, Birken, olivgrüner Boden). Die kurzen Schilder „▲ +45“ machen das Bild ruhig; nur der Hügel am Angriff sagt „▲ Reichweite +45“. **Was nicht trägt:** Mit offenem Bau-Menü liegt das Schild „Neuer Weg ab …“ halb hinter dem Menü. Der gelbe Ginster ist bei dieser Ansicht kaum zu sehen. **Idee:** Schilder unter offenen Panels an den freien Rand der Karte schieben (wie das Tor-Schild). → Schilder neben offenen Fenstern erledigt in v0.121.1 (`beginSigns(sheetEdge)` in `render-signs.js`, Test `sign-edge.test.js`); Ginster → Backlog NK-148.
 
 - [x] [NORMAL] (Art, 2026-12-14) **Frostmark: Der Schnee hat kein Relief.** Start Frostmark (v0.120.0, 1180 × 820): Bäume, Bach, Brücke und Bergfried sind schön. Aber die 3 Hügel („▲ +45“) sind flache weiße Scheiben mit grauem Rand – die hellsten Flächen im Bild, heller als der Bergfried, und sie lesen sich als Schneeteller, nicht als Hügel. Dazu liegen rund 40 gleiche weiße Schneewehen als Pillen gleichmäßig über die ganze Karte – ein Streumuster, das die Wege unruhig macht. Erwartung: Ein Hügel hat eine Licht- und eine Schattenseite (oben links Schnee, unten rechts blauer Schatten ≈ `#b9c6d6`, weicher Übergang, Schlagschatten nach unten rechts) und ist nie heller als die Dächer. Schneewehen nur im Windschatten von Wald, Hügel und Bergfried (höchstens 12 je Bild, ungleiche Größe), nie in gleichen Abständen. Reihenfolge: Hügel zuerst, dann Wehen. Ein Tester sagt zum Hügel „Hügel“, nicht „Schneeball“ oder „Teller“. → erledigt in v0.121.0 (`snowHill` und Wehen im Windschatten in `src/frost.js`, Test `frost.test.js`).
 

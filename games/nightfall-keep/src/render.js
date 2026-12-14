@@ -835,7 +835,7 @@ export function createRenderer(canvas) {
     if (lastPhase !== state.phase) onPhase(state, now);
     const z = cam.zoom;
     const hudEdge = cam.y + (view.hudBottom - cam.viewH / 2) / z;
-    beginSigns();
+    beginSigns(view.sheetEdge ?? Infinity);
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = P.bg;
@@ -945,7 +945,7 @@ export function createRenderer(canvas) {
     if (view.weak && state.phase === 'day') drawWeakPoint(view.weak, now, z);
     if (view.roadFocus) drawWeakPoint(view.roadFocus, now, z, view.roadFocus.label, THEME.ui.danger);
     for (const { slot, detour } of gaps) {
-      if (detour) drawWeakPoint(detourCorner(state.slots[slot], detour), now, z, '⚠ Hier ist der Ring noch offen', THEME.ui.accentText, true, view.sheetEdge ?? Infinity);
+      if (detour) drawWeakPoint(detourCorner(state.slots[slot], detour), now, z, '⚠ Hier ist der Ring noch offen', THEME.ui.accentText, true);
     }
     drawPreviewBadges(state, z, hudEdge, view.attackEdges);
     drawHillSigns(state, z);

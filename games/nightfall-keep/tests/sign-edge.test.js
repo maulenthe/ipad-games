@@ -1,0 +1,24 @@
+// QA 14.12.: signs never hide under an open side panel; they move to the free edge of the map (render-only).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createSignPainter } from '../src/render-signs.js';
+
+function fakeCtx() {
+  const boxes = [];
+  const ctx = new Proxy({ boxes, measureText: (t) => ({ width: t.length * 8 }), roundRect: (x, y, w, h) => boxes.push({ x, w }) },
+    { get: (o, k) => (k in o ? o[k] : () => {}), set: (o, k, v) => { o[k] = v; return true; } });
+  return ctx;
+}
+
+test('signs: an open side panel pushes every sign to its left, without a panel it stays put', () => {
+  const ctx = fakeCtx();
+  const { beginSigns, drawBadge } = createSignPainter(ctx);
+  beginSigns(400);
+  drawBadge(390, 100, 'Neuer Weg ab Nacht 10', 1, '#000', '#fff', { x: 390, y: 100, ux: 0, uy: 1 }, -Infinity);
+  drawBadge(500, 300, '▲ +45', 1, '#000', '#fff');
+  for (const b of ctx.boxes) assert.ok(b.x + b.w <= 400, `sign ends at ${b.x + b.w}`);
+  beginSigns();
+  drawBadge(500, 300, '▲ +45', 1, '#000', '#fff');
+  const last = ctx.boxes.at(-1);
+  assert.equal(last.x + last.w / 2, 500);
+});

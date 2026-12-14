@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.121.1 · 2026-12-14 · Schilder neben dem Bau-Menü
+
+- **Kein Schild liegt mehr hinter einem Fenster:** Ist das Bau-Menü oder ein anderes Fenster rechts offen, rücken alle Schilder auf der Karte („Neuer Weg ab Nacht …“, „▲ +45“, Angriffe) an den freien Rand links davon. Ein dünner Strich zeigt, zu welchem Weg das Schild gehört.
+
 ## v0.121.0 · 2026-12-14 · Hügel im Schnee
 
 - **Die Hügel der Frostmark sind Hügel:** Jeder Hügel hat eine helle Seite oben links und eine blaue Schattenseite unten rechts, mit weichem Übergang und einem Schatten auf dem Schnee. Trockene Halme ragen aus dem Schnee. Die Hügel sind nicht mehr die hellsten Flecken im Bild.

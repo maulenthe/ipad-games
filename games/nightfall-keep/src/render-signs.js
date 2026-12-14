@@ -36,8 +36,9 @@ export const isRoadBarrierSlot = (state, id) => {
 export function createSignPainter(ctx) {
   let mainWave = null;
   let mainForce = null;
-  /** Call once per frame before the first sign. */
-  function beginSigns() { signs.length = 0; }
+  let sheetEdge = Infinity;
+  /** Call once per frame before the first sign; `edge` = world x where an open side panel starts (signs stay left of it). */
+  function beginSigns(edge = Infinity) { signs.length = 0; sheetEdge = edge; }
 
   /** The way enemies take around a wall: a dashed trail off the road. */
   function strokeDetour(detour, color, z) {
@@ -164,7 +165,7 @@ export function createSignPainter(ctx) {
   }
 
   /** The mage tower's sight (or a road the warning shows): a slowly turning ring on the road, with a label. */
-  function drawWeakPoint(weak, now, z, label = null, color = THEME.weakPoint.color, above = false, maxX = Infinity) {
+  function drawWeakPoint(weak, now, z, label = null, color = THEME.weakPoint.color, above = false) {
     const { ink, radius } = THEME.weakPoint;
     ctx.save();
     ctx.translate(weak.x, weak.y);
@@ -175,9 +176,7 @@ export function createSignPainter(ctx) {
     ctx.beginPath(); ctx.arc(0, 0, radius, 0, TAU); ctx.fill(); ctx.stroke();
     ctx.restore();
     const text = label ?? '✦ Schwächste Stelle · ' + weak.threat + ' LP gegen ' + weak.dps + ' Schaden/s';
-    ctx.font = `700 ${17 / z}px ${THEME.font}`;
-    const half = ctx.measureText(text).width / 2 + 20 / z; // the badge stays left of the build panel
-    drawBadge(Math.min(weak.x, maxX - half), weak.y + (above ? -1 : 1) * (radius + 16 / z), text, z, ink, color);
+    drawBadge(weak.x, weak.y + (above ? -1 : 1) * (radius + 16 / z), text, z, ink, color);
   }
 
   function drawArrow(pos, ux, uy, size) {
@@ -208,6 +207,8 @@ export function createSignPainter(ctx) {
       x += nx * offset;
       y = Math.max(y + ny * offset, hudEdge + h / 2);
     }
+    // QA 14.12.: a sign never hides under an open side panel – it moves to the free edge of the map (the leader line shows where it belongs).
+    x = Math.min(x, sheetEdge - w / 2 - THEME.signs.gap / z);
     y = freeRow(signs, x, y, w, h, THEME.signs.gap / z, road ? hudEdge : -Infinity);
     if (road) {
       ctx.strokeStyle = alpha(fill, 0.85);

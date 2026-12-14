@@ -121,14 +121,17 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 70. ~~**NK-146 Hügel im Schnee (v0.121.0, Art 14.12.)**~~ – erledigt: `snowHill` in `src/frost.js` (Schlagschatten, Verlauf `snowLit` → `meadow` → `snowShade`, weiche Flanke in Stufen, Grat; Werte `THEME.frost.hill`), Wehen nur im Windschatten (`leeSpots`, `THEME.frost.wind/leeGap/perCell/cell/driftGap`). Test `frost.test.js` (Windschatten, ≤ 12 je Bild, ungleiche Größe und Abstände, Farben).
 
-### Übergabenotiz (2026-12-14, v0.121.0)
+71. ~~**NK-147 Schilder neben offenen Fenstern (v0.121.1, QA-Spaß 14.12.)**~~ – erledigt: `beginSigns(edge)` merkt sich den Rand des Fensters, `drawBadge` rückt jedes Schild links davon (Strich zum Weg bleibt); `sheetEdge` gilt auch bei offenem Bau-Menü (`ui.isSheetOpen()`). Test `sign-edge.test.js`.
+72. **NK-148 Ginster sichtbar (QA-Spaß 14.12.)** – Rabenhöhe: Der gelbe Ginster ist in der Startansicht kaum zu sehen (liegt nur außerhalb des größten Baugebiets). Ein paar Büsche näher ans Dorf oder kräftigeres Gelb.
+
+### Übergabenotiz (2026-12-14, v0.121.1)
 
 - **Gelände:** `paintLandscape` malt einmal ins statische Bild. Berge `mountain`, Kuppen `crag`, Hügel `hill`, Küste `paintCoast` (`src/coast.js`), Moor `src/moor.js` (Tümpel = `terrain.pools`, echte Bausperre), Winter `src/frost.js`.
 - **Gesicht je Karte:** Heide (`heathCover`), Moor (`paintMoor`), Winter (`paintFrostCover`, Hügel `snowHill`, Wehen im Windschatten) und Küste haben eigene Bedeckung; Farben in `THEME.looks.<look>`, Werte in `THEME.<look>`.
 - **Bergfried:** Stufe = `castleProjectLevel`; Werte in `CONFIG.castle`; Fenster `openKeep`; Burghof `keep-yard.js`.
 - **Mauern/Licht/Dorf:** `render-walls.js`, `drawLights`, `villagers`, `farmPlots`, `windGust`.
 - **Werkzeug:** Bild einer Karte: `window.__game.start(map, seed)`, `dispatch({ type: 'startNight' })`, dann `cam.zoom/x/y` setzen.
-- **Schilder:** alle über `drawBadge` (`render-signs.js`, weichen per `freeRow` aus); Hügel-Schild zuletzt.
+- **Schilder:** alle über `drawBadge` (`render-signs.js`, weichen per `freeRow` aus, bleiben links vom offenen Fenster); Hügel-Schild zuletzt.
 - Nächstes: Gebäude mit mehr Details über `assets/requests.json` (ein Sprite-Blatt); dann Steinkrone (Herbst) und Weidenfurt mit eigener Bedeckung prüfen (Laubhaufen, Furt mit Kieseln).
 
 ## Frühere Prüfpunkte

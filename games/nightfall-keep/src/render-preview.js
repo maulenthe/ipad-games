@@ -26,8 +26,6 @@ export function createPreviewPainter(ctx, { glow, drawBadge }) {
     ctx.lineDashOffset = -now * 12;
     ctx.strokeStyle = alpha(A.select, 0.8);
     ctx.lineWidth = 3 / z;
-    ctx.font = `700 ${17 / z}px ${THEME.font}`;
-    const half = ctx.measureText(text).width / 2 + 20 / z;
     for (const [x, y, r0] of circles) {
       const r = r0 + pad;
       if (Math.hypot(x, y) - r > buildRadius(state)) continue;
@@ -35,7 +33,7 @@ export function createPreviewPainter(ctx, { glow, drawBadge }) {
       if (hills && state.slots.some(s => s.building && !s.building.ruined && s.kind !== 'wall' && Math.hypot(s.x - x, s.y - y) < r)) continue;
       ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke();
       if (x < sheetEdge && (!p || Math.hypot(p.x - x, p.y - y) > r)) {
-        drawBadge(Math.min(x, sheetEdge - half), y - r * 0.55, text, z, THEME.ui.text, alpha(THEME.ui.panel, 0.92));
+        drawBadge(x, y - r * 0.55, text, z, THEME.ui.text, alpha(THEME.ui.panel, 0.92));
       }
     }
     ctx.restore();
@@ -51,12 +49,10 @@ export function createPreviewPainter(ctx, { glow, drawBadge }) {
     ctx.fillStyle = A.pair; ctx.fill();
     ctx.strokeStyle = A.pairRim; ctx.lineWidth = 2 / z; ctx.stroke();
     const shown = placement.links ?? [];
-    ctx.font = `700 ${17 / z}px ${THEME.font}`;
     for (const { partner, rule } of spots) {
       if (partner.x > sheetEdge || shown.some(l => l.partner === partner)) continue;
       const text = '● ' + synergyText(rule, true);
-      const half = ctx.measureText(text).width / 2 + 20 / z;
-      drawBadge(Math.min(partner.x, sheetEdge - half), partner.y - CONFIG.map.slotRadius * 2.2, text, z, THEME.ui.text, alpha(THEME.ui.panel, 0.92));
+      drawBadge(partner.x, partner.y - CONFIG.map.slotRadius * 2.2, text, z, THEME.ui.text, alpha(THEME.ui.panel, 0.92));
     }
   }
 
