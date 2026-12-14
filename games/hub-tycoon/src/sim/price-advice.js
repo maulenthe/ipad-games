@@ -1,5 +1,8 @@
 // Player-facing advice based only on the route's price forecasts.
 import { int, money } from './format.js';
+import { CONFIG } from '../config.js';
+import { canServe, planeCosts, planeUnlocked } from './fleet.js';
+import { fleetForecast } from './route-forecast.js';
 
 const ticket = value => `${int(value)} €`;
 
@@ -16,4 +19,15 @@ export function queueHint(estimate, bestToday, best) {
   return dearer && !bestToday.unseated
     ? `${all} Auch bei ${ticket(bestToday.ticket)} passen alle: Gewinn heute bis ${money(bestToday.todayProfit)}.${later}`
     : `${all} Ab morgen gilt der normale Tag.`;
+}
+
+/** Cheapest unlocked aircraft that can fly this route, quoted as a purchase. */
+export function queuePlaneOffer(state, route) {
+  const candidates = Object.entries(CONFIG.planes)
+    .filter(([, model]) => planeUnlocked(state, model) && canServe(route, model))
+    .sort(([, a], [, b]) => a.price - b.price);
+  if (!candidates.length) return null;
+  const [type, model] = candidates[0];
+  const { before, after } = fleetForecast(state, route, type);
+  return { name: model.name, seats: after.seats - before.seats, price: planeCosts(state, type).purchase };
 }

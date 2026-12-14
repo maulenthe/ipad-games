@@ -6,7 +6,7 @@ import { rivalPlaneSpriteName } from './sprites.js';
 import { CITY, distanceKm } from './sim/geo.js';
 import { money, int, days, span } from './sim/format.js';
 import { priceForecast, rivalChoice } from './sim/route-forecast.js';
-import { queueHint } from './sim/price-advice.js';
+import { queuePlaneOffer } from './sim/price-advice.js';
 import { dearerPercent, rivalDaysLeft, rivalOnRoute, rivalPrice } from './sim/competition.js';
 import { fare } from './sim/flights.js';
 import { row, exactPrice, routeName, planePreview, signed } from './panel-kit.js';
@@ -107,11 +107,12 @@ export function pricePanel(state, route, { apply, close }) {
   const estimates = priceForecast(state, route);
   const current = estimates.find(estimate => estimate.price === route.price);
   const best = estimates.reduce((top, estimate) => estimate.profit > top.profit ? estimate : top);
-  const bestToday = estimates.reduce((top, estimate) => estimate.todayProfit > top.todayProfit ? estimate : top);
+  const planeOffer = queuePlaneOffer(state, route);
   const canvas = el('canvas', { class: 'price-curve', width: 840, height: 220, role: 'img',
     'aria-label': 'Gewinn pro Tag je Ticketpreis. ' + estimates.map(({ ticket, profit }) =>
       money(profit) + ' bei ' + exactPrice(ticket)).join('. ') });
   const metrics = el('div', { class: 'price-metrics', 'aria-live': 'polite' });
+  const waiting = el('div', { 'aria-live': 'polite' });
   const priceText = el('strong', { class: 'price-choice' });
   const slider = el('input', { id: 'route-price-slider', type: 'range', min: 0, max: estimates.length - 1, step: 1,
     value: estimates.indexOf(current), oninput: () => refresh() });
@@ -132,10 +133,14 @@ export function pricePanel(state, route, { apply, close }) {
         ? `Nicht teurer als ${CONFIG.competition.name}: Nach ${days(CONFIG.competition.beatDays, true)} gibt sie auf.`
         : `Teurer als ${CONFIG.competition.name}: Sie bleibt und nimmt dir Reisende.`) : null,
       next.queued ? row('Heute mit Wartenden', 'bis ' + money(next.todayProfit)) : null,
-      next.waiting ? el('p', { class: next.unseated ? 'rival-hint' : 'muted' }, queueHint(next, bestToday, best)) : null,
       el('p', { class: 'muted' }, next === best ? 'An einem normalen Tag bringt dieser Preis mit deinen Flugzeugen den höchsten Gewinn.'
-        : next.demand > next.seats ? 'An einem normalen Tag bleiben bei höherem Preis genug Reisende für alle Sitze.'
-          : 'An einem normalen Tag kann ein niedrigerer Preis leere Sitze füllen.')].filter(Boolean));
+        : `Höchster Gewinn an normalen Tagen laut Plan: ${exactPrice(best.ticket)}.`)].filter(Boolean));
+    waiting.replaceChildren(...(next.waiting ? [el('div', { class: 'price-waiting' },
+      el('small', {}, `Wartende: bis ${int(next.queued)} fliegen · mindestens ${int(next.unseated)} bleiben`),
+      el('div', { class: 'price-waiting-bar', role: 'img',
+        'aria-label': `Bis ${int(next.queued)} von ${int(next.waiting)} Wartenden finden laut Plan heute einen Sitz` },
+        el('span', { style: `width: ${100 * next.queued / next.waiting}%` })),
+      next.unseated && planeOffer ? el('small', {}, `Kauf ${planeOffer.name}: +${int(planeOffer.seats)} Sitze pro Tag · ${money(planeOffer.price)}`) : null)] : []));
     drawPriceCurve(canvas, estimates, next);
   }
   refresh();
@@ -150,6 +155,7 @@ export function pricePanel(state, route, { apply, close }) {
     rivalChoiceCard(state, route),
     canvas,
     el('div', { class: 'price-control' }, el('label', { for: slider.id }, 'Ticketpreis'), priceText, slider),
+    waiting,
     metrics,
     el('div', { class: 'price-actions' },
       el('button', { class: 'btn wide', onclick: close }, 'Abbrechen'),
