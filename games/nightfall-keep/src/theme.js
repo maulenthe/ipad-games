@@ -181,6 +181,11 @@ export const THEME = {
   // leaf trees closer than `swayReach` × build radius sway (less towards that edge), the rest stay in the static picture.
   forest: { wave: 0.03, glade: 0.62, grow: 0.22, blossom: 0.18, sway: 0.11, swayReach: 2 },
   hillRelief: { shift: 0.09, rim: 0.05, shade: 0.3, light: 0.55 },
+  // NK-139 mountains at the map edge: jag = ridge noise (× r), cap = snow depth below the peak (× r) and teeth on its foot.
+  mountainForm: { jag: 0.12, shoulderLight: 0.55, bands: 3, capDepth: 0.36, capTeeth: 6, snowShade: 0.32, footPines: 5 },
+  // NK-139 rocky knolls on the alpine map: ledges (× r), cliff band under each ledge (× ledge r), snow fields [dx, dy, size, seed] on the top ledge.
+  cragForm: { shade: 0.14, shadeAlpha: 0.75, rim: 0.06, ledges: [0.72, 0.42], cliff: 0.17, cracks: 5, boulders: 6,
+    snow: [[-0.3, -0.25, 0.42, 3], [0.25, -0.05, 0.22, 5], [-0.7, 0.45, 0.16, 9]] },
   village: { field: { inner: 27, outer: 57, squash: 0.84, gap: 0.05, edge: 2.5, row: 5.5, mark: 7, poppies: 5, grow: 12 },
     // NK-128: ears bend with a wave (px, rad/s, rad/px); gusts swell and fade every ~2π/gustSpeed seconds.
     wind: { bend: 1.6, speed: 2.2, wave: 0.045, gustSpeed: 0.35 },

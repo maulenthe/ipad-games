@@ -2,6 +2,15 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-14 – v0.114.0, NK-137b Klippenwacht und Nachtzinne (NK-Lead), Normal, Seeds 1–3, ab Nacht 8
+
+| Karte | Bot | Ergebnis | Burg tiefste LP | Gebäude verloren ab N8 | Gold am Ende |
+|---|---|---|---|---|---|
+| Klippenwacht | `siegeBot` / `troopBot` / `keepBot` | alle gewonnen | 100 % | 8–32 / 26–27 / 3–46 | 35–140 / 766–768 / 18–336 |
+| Nachtzinne | `siegeBot` / `troopBot` / `keepBot` | alle gewonnen | 100 % (einmal 98 %) | 8–15 / 37–39 / 15–22 | 15–291 / 885–966 / 338–493 |
+
+Versuch: späte Fledermausschwärme (Klippenwacht ab N12, Nachtzinne ab N13, 3 + 0,5 je Nacht) ändern fast nichts (Burg 100 %, einmal 89 %). **Entscheidung NK-137b:** keine Änderung. Der Druck der zweiten Hälfte liegt bei den Gebäuden (2–3 fallen je Nacht und müssen neu gebaut werden), nicht bei der Burg. Das Gold des `troopBot` ist eine Grenze des Bots (er baut höchstens 9 Kasernen und 12 Häuser), kein Beleg für zu sichere Truppen. Neu prüfen, wenn QA oder Mauritz die zweite Hälfte langweilig finden.
+
 ## 2026-12-13 – v0.106.0, NK-126 Burgstufen lohnen sich (NK-Lead), Normal, Seeds 1–3, alle zehn Karten
 
 - **Vorher (v0.105.1):** `siegeBot` und `ringBot` gewinnen 8 von 10 Karten mit dem Holzturm (Stufe 0). Nur Steinkrone und Nachtzinne zwingen den Burgbau.

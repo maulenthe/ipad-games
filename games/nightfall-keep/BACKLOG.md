@@ -101,19 +101,21 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 59. ~~**NK-136 Der Wald wiegt sich (v0.113.0, 3.0 Punkt 6, Übergabe 14.12.)**~~ – erledigt: `forestPlants(state, T)` in `landscape.js` (eine Liste für Bild und Wind, 5. Wert = Stärke), `paintLandscape(…, live)` lässt die helle Krone naher Laubbäume weg, `drawForestWind` zeichnet sie je Bild mit `crownSway` (ein kleines Bild je Größe/Blüte/Tag-Nacht). Werte `THEME.forest.sway/swayReach/blossom`. Test `forest-wind.test.js`. Messung: Dornwald, ganze Karte sichtbar, 1,3 ms je Bild (Chromium ohne GPU).
 
 60. ~~**NK-137a Dornwald zweite Hälfte (v0.113.1, Balance 14.12.)**~~ – erledigt: `campaigns.deepwood.siege.hp` 0,05; Test „Burg nach Nacht 9 unter 80 %“ in `maps.test.js`.
-61. **NK-137b Klippenwacht und Nachtzinne: zweite Hälfte fragt nichts** (Balance 14.12.): Burg nach Nacht 7 ≥ 97 %, Truppen-Bot behält 550–970 Gold. `siege.hp` bricht Klippenwacht schon bei 0,03 → anderer Hebel (z. B. späte `joins` oder Endgegner).
+61. ~~**NK-137b Klippenwacht und Nachtzinne: zweite Hälfte fragt nichts**~~ – entschieden (14.12., `BALANCE.md`): keine Änderung. Druck liegt bei den Gebäuden (2–3 je Nacht), späte Fledermäuse ändern nichts, Gold-Rest = Grenze des `troopBot`.
 
 62. ~~**NK-138 Der Burghof wächst mit (v0.114.0, 3.0 Punkt 3/6)**~~ – erledigt: `src/keep-yard.js` (`createYardPainter`: Boden je Stufe einmal als kleines Bild, Tag/Nacht überblendet; `yardBanners`, `rimFactor`, `courtSurface`), Werte in `THEME.keep.court`. Test `keep-yard.test.js`. Blauer Nacht-Teller (`yardNight`, `nightSprite.color`) entfernt.
 
-### Übergabenotiz (2026-12-14, v0.114.0)
+63. ~~**NK-139 Berge mit Gesicht (v0.115.0, 3.0 Punkt 6, Übergabe 14.12.)**~~ – erledigt: `crag` in `landscape.js` als Felskuppe (Absätze, Felsband, Risse, Brocken, Schneefelder; `THEME.cragForm`), `mountain` mit Grat, Schultergipfel, Felsbändern, Schneekappe, Kiefern (`THEME.mountainForm`). Test `landscape-forms.test.js` (alle Karten Tag/Nacht ohne NaN, Kuppe bleibt im Hügelkreis).
 
-- **Bergfried:** Stufe = `castleProjectLevel`; Werte je Stufe in `CONFIG.castle`; Fenster `openKeep` (`sim/keep.js`). Burghof NK-138: `keep-yard.js` (Boden gecacht je Stufe, Fahnen mit `windGust`; hintere Fahnen vor, vordere nach dem Burgbild).
-- **Burghof sichtbar:** Das Burgbild deckt den Hof fast ganz; sichtbar sind Rand, Seiten und Fahnen. Mehr Hof nur mit größerem `THEME.keep.yard` (Grenze: Gebäude ab 106 px, `free` in `village-props.js` nutzt `yard[3]`).
-- **Balance NK-137b (gemessen 14.12., Seed 1–3):** Klippenwacht/Nachtzinne: Belagerungs-Bot verliert in Nacht 10–14 je Nacht 4–6 Gebäude (Druck ist da), die Burg bleibt aber 100 % bis zum Fall (binär). Truppen-Bot baut ab Nacht 12 nichts mehr und spart 770–960 Gold → Bot-Artefakt oder Truppen zu sicher. `siege.hp` 0,03 bricht Klippenwacht (L16).
+### Übergabenotiz (2026-12-14, v0.115.0)
+
+- **Gelände:** `paintLandscape` malt einmal ins statische Bild (keine Kosten je Bild). Berge `mountain` (`THEME.mountainForm`), Nachtzinne-Kuppen `crag` (`THEME.cragForm`), Hügel `hill` (`THEME.hillRelief`).
+- **Bergfried:** Stufe = `castleProjectLevel`; Werte je Stufe in `CONFIG.castle`; Fenster `openKeep` (`sim/keep.js`); Burghof `keep-yard.js`. Mehr Hof nur mit größerem `THEME.keep.yard` (Gebäude ab 106 px).
+- **Balance:** NK-137b entschieden (keine Änderung, `BALANCE.md` 14.12.). Burg-LP bleiben auf Klippenwacht/Nachtzinne 100 %; Druck = Gebäudeverluste.
 - **Mauern:** `render-walls.js` (Wachen, Alarm, Tor-LP); Ringmauer `sim/wall-line.js`.
-- **Licht/Gelände/Dorf:** `drawLights`, `moonlitCopy`, `THEME.enemyTorch`; `villagers`, `startDawn`; Felder `farmPlots`; Wind `windGust` (Korn, Rauch, Wald, Fahnen).
-- **Werkzeug:** Bilder vom Burghof je Stufe: im Browser `window.__game.start(map, seed)`, dann `playGame(state, keepBot, n)` aus `tests/helpers.js` (lädt im Browser).
-- Nächstes: NK-137b entscheiden (Truppen-Strategie spät zu sicher?), sonst 3.0 Punkt 6 weiter (Hügel nachts auf Nachtzinne wirken wie graue Pyramiden).
+- **Licht/Dorf:** `drawLights`, `moonlitCopy`, `THEME.enemyTorch`; `villagers`, `startDawn`; Felder `farmPlots`; Wind `windGust`.
+- **Werkzeug:** Bild einer Karte: `window.__game.start(map, seed)`, `dispatch({ type: 'startNight' })`, dann `cam.zoom/x/y` setzen.
+- Nächstes: 3.0 Punkt 6 weiter – Küste der Klippenwacht (Klippenkante, Brandung) und Heide prüfen; dann Gebäude mit mehr Details (Fachwerk, Strohdach) über `assets/requests.json`.
 
 ## Frühere Prüfpunkte
 

@@ -29,30 +29,60 @@ function smoothPath(c, pts) {
   c.lineTo(last[0], last[1]);
 }
 
+const poly = (c, pts) => { c.beginPath(); pts.forEach(([px, py], k) => (k ? c.lineTo(px, py) : c.moveTo(px, py))); c.closePath(); };
+
+/** NK-139: a mountain with a face – a main peak and a shoulder peak on a jagged ridge, sunny flank top left,
+ *  a zigzag ridge line into the shadow flank, rock bands, a snow cap with a ragged foot and pines at the base. */
 function mountain(c, [x, y, r], t, i) {
+  const M = THEME.mountainForm;
   oval(c, x + r * 0.15, y + r * 0.55, r * 1.05, r * 0.32, col('mountainShade', t, 0.35));
-  const peak = { x: x - r * 0.1 + rnd(i, 1) * r * 0.2, y: y - r * 0.85 };
-  c.fillStyle = col('mountain', t);
-  c.beginPath();
-  c.moveTo(x - r, y + r * 0.5);
-  c.quadraticCurveTo(x - r * 0.55, y - r * 0.2, peak.x, peak.y);
-  c.quadraticCurveTo(x + r * 0.5, y - r * 0.25, x + r, y + r * 0.5);
-  c.closePath(); c.fill();
+  const j = (k, s = 1) => (rnd(i, k) - 0.5) * r * M.jag * s;
+  const peak = [x - r * 0.1 + rnd(i, 1) * r * 0.2, y - r * 0.85];
+  const notch = [x + r * 0.22 + j(2), y - r * 0.38 + j(3)];
+  const second = [x + r * (0.42 + rnd(i, 4) * 0.12), y - r * (0.55 + rnd(i, 5) * 0.12)];
+  const left = [[x - r, y + r * 0.5], [x - r * 0.78, y + r * 0.12 + j(6)], [x - r * 0.58, y - r * 0.12 + j(7)],
+    [x - r * 0.46, y - r * 0.2 + j(8, 0.5)], [x - r * 0.3, y - r * 0.5 + j(9)], [peak[0] - r * 0.08, peak[1] + r * 0.12]];
+  const right = [[x + r * 0.7, y - r * 0.12 + j(10)], [x + r * 0.84, y + r * 0.18 + j(11)], [x + r, y + r * 0.5]];
+  const outline = [...left, peak, notch, second, ...right];
+  c.fillStyle = col('mountain', t); poly(c, outline); c.fill();
+  // The ridge zigzags from the peak down to the foot; everything right of it lies in shadow.
+  const ridge = [peak, [peak[0] + r * 0.1, peak[1] + r * 0.3 + j(12, 0.5)], [peak[0] + r * 0.02, peak[1] + r * 0.62],
+    [peak[0] + r * 0.16, peak[1] + r * 0.98 + j(13, 0.5)], [x + r * 0.14, y + r * 0.5]];
   c.fillStyle = col('mountainShade', t);
-  c.beginPath();
-  c.moveTo(peak.x, peak.y);
-  c.quadraticCurveTo(x + r * 0.5, y - r * 0.25, x + r, y + r * 0.5);
-  c.lineTo(x + r * 0.15, y + r * 0.5);
-  c.quadraticCurveTo(x + r * 0.2, y - r * 0.1, peak.x, peak.y);
-  c.fill();
-  c.fillStyle = col('snow', t);
-  c.beginPath();
-  c.moveTo(peak.x, peak.y);
-  c.lineTo(peak.x + r * 0.24, peak.y + r * 0.34);
-  c.lineTo(peak.x + r * 0.06, peak.y + r * 0.28);
-  c.lineTo(peak.x - r * 0.08, peak.y + r * 0.4);
-  c.lineTo(peak.x - r * 0.26, peak.y + r * 0.32);
-  c.closePath(); c.fill();
+  poly(c, [...ridge, [x + r, y + r * 0.5], ...right.slice().reverse(), second, notch]); c.fill();
+  // The shoulder peak catches the light on its own left side.
+  c.fillStyle = col('mountain', t, M.shoulderLight);
+  poly(c, [second, notch, [notch[0] + r * 0.06, notch[1] + r * 0.3], [second[0] + r * 0.02, second[1] + r * 0.55]]); c.fill();
+  // Rock bands: short strokes along the sunny slope, darker ones in the shadow.
+  c.lineCap = 'round'; c.lineWidth = Math.max(1.5, r * 0.012);
+  for (let k = 0; k < M.bands; k++) {
+    const f = 0.35 + k * 0.16; const sx = peak[0] - r * (0.12 + f * 0.5); const sy = peak[1] + r * (0.3 + f * 0.8);
+    c.strokeStyle = col('mountainShade', t, 0.45);
+    c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + r * 0.2, sy - r * 0.05 + j(20 + k, 0.3)); c.stroke();
+    c.strokeStyle = col('mountainShade', t, 0.9);
+    c.beginPath(); c.moveTo(sx + r * 0.5, sy + r * 0.02); c.lineTo(sx + r * 0.68, sy - r * 0.06); c.stroke();
+  }
+  // Snow cap with a ragged foot; the part in the shadow is greyer.
+  const cap = (top, depth, a, b, seed) => {
+    const foot = [];
+    for (let k = 0; k <= M.capTeeth; k++) {
+      const f = k / M.capTeeth; const dip = k % 2 ? depth : depth * 0.62;
+      foot.push([top[0] + (a + (b - a) * f) * r, top[1] + (dip + (rnd(i, seed + k) - 0.5) * 0.08) * r]);
+    }
+    return [top, ...foot.reverse()];
+  };
+  const main = cap(peak, M.capDepth, -0.3, 0.26, 30);
+  c.fillStyle = col('snow', t); poly(c, main); c.fill();
+  c.save(); poly(c, [...ridge, [x + r * 2, y + r], [x + r * 2, y - r * 2]]); c.clip();
+  c.fillStyle = col('mountainShade', t, M.snowShade); poly(c, main); c.fill();
+  c.restore();
+  c.fillStyle = col('snow', t, 0.85); poly(c, cap(second, M.capDepth * 0.55, -0.12, 0.12, 50)); c.fill();
+  // A few pines at the foot (not on the snow, not on the shadow side only).
+  for (let k = 0; k < M.footPines; k++) {
+    if (rnd(i, 60 + k) < 0.3) continue;
+    const f = (k + 0.5) / M.footPines; const s = r * (0.07 + rnd(i, 70 + k) * 0.04);
+    tree(c, x - r * 0.9 + f * r * 1.8, y + r * (0.5 + rnd(i, 80 + k) * 0.08), s, t, true);
+  }
 }
 
 /** A soft, lumpy closed outline around (x, y) at radius r (stays within ±8 % of r, like the hill rule). */
@@ -119,38 +149,65 @@ function hill(c, [x, y, r], t, i) {
   }
 }
 
-/** A rock ridge you can build on: faceted like cut stone, sunny facets top left, shadow facets bottom right,
- *  a jagged snow cap on the highest ones. The outline stays on the hill circle (the build rule). */
+/** NK-139: a rocky knoll you can build on (no more cut-stone pyramid). A rounded rock body, light from the top left,
+ *  two stepped ledges with a dark cliff band below each, cracks, loose boulders on the rim, grass and alpine flowers
+ *  in the gaps, soft snow fields on the highest. The outline stays on the hill circle (the build rule). */
 function crag(c, [x, y, r], t, i, snowy) {
+  const K = THEME.cragForm;
   c.fillStyle = col('cragShade', t, 0.45);
   blob(c, x + r * 0.1, y + r * 0.16, r * 1.03, i);
   c.fill();
-  const n = 10;
-  const px = x - r * (0.18 + rnd(i, 30) * 0.12); const py = y - r * (0.26 + rnd(i, 31) * 0.1);
-  const rim = [];
-  for (let k = 0; k < n; k++) {
-    const a = (k + (rnd(i, k + 40) - 0.5) * 0.4) / n * TAU;
-    const w = 0.94 + rnd(i, k + 50) * 0.1;
-    rim.push([x + Math.cos(a) * r * w, y + Math.sin(a) * r * w * 0.9, a]);
+  const body = c.createLinearGradient(x - r * 0.8, y - r * 0.9, x + r * 0.6, y + r * 0.9);
+  body.addColorStop(0, col('cragLight', t)); body.addColorStop(0.45, col('crag', t)); body.addColorStop(1, col('cragShade', t));
+  c.fillStyle = body; blob(c, x, y, r, i); c.fill();
+  crescent(c, x, y, r, i, -K.shade, col('cragShade', t, K.shadeAlpha));
+  // Ledges: each a smaller plateau towards the light, standing on a dark cliff band with short vertical streaks.
+  let top = null;
+  for (const k of K.ledges) {
+    const lx = x - r * (1 - k) * 0.18; const ly = y - r * (1 - k) * 0.28; const lr = r * k; const s = i + k * 7;
+    c.fillStyle = col('cragShade', t, 0.8); blob(c, lx + lr * 0.03, ly + lr * K.cliff, lr, s); c.fill();
+    c.strokeStyle = col('cragShade', t); c.lineWidth = 1.4; c.beginPath();
+    for (let q = 0; q < 7; q++) {
+      const a = 0.15 * Math.PI + q / 6 * 0.7 * Math.PI; const ex = lx + Math.cos(a) * lr; const ey = ly + Math.sin(a) * lr * 0.9;
+      c.moveTo(ex, ey + 2); c.lineTo(ex + 1, ey + lr * K.cliff * 0.8);
+    }
+    c.stroke();
+    const face = c.createLinearGradient(lx - lr, ly - lr, lx + lr, ly + lr);
+    face.addColorStop(0, col('cragLight', t)); face.addColorStop(1, col('crag', t));
+    c.fillStyle = face; blob(c, lx, ly, lr, s); c.fill();
+    crescent(c, lx, ly, lr, s, K.rim, col('cragLight', t, 0.7));
+    top = [lx, ly, lr];
   }
-  for (let k = 0; k < n; k++) {
-    const [ax, ay, aa] = rim[k]; const [bx, by, ba] = rim[(k + 1) % n];
-    const mid = aa + (((ba - aa) % TAU) + TAU) % TAU / 2;
-    const light = (Math.cos(mid - Math.PI * 1.25) + 1) / 2; // 1 facing the sun (top left), 0 facing away
-    c.beginPath(); c.moveTo(px, py); c.lineTo(ax, ay); c.lineTo(bx, by); c.closePath();
-    c.fillStyle = col('cragShade', t); c.fill();
-    c.fillStyle = col('cragLight', t, light * 0.95); c.fill();
+  // Cracks: short zigzags across the rock.
+  c.strokeStyle = col('cragShade', t, 0.85); c.lineWidth = 1.5; c.lineCap = 'round'; c.beginPath();
+  for (let q = 0; q < K.cracks; q++) {
+    const a = rnd(i, 90 + q) * TAU; const d = r * (0.3 + rnd(i, 95 + q) * 0.5);
+    let cx = x + Math.cos(a) * d; let cy = y + Math.sin(a) * d * 0.85;
+    c.moveTo(cx, cy);
+    for (let z = 0; z < 3; z++) { cx += (z % 2 ? 4 : -3) + (rnd(q, z) - 0.5) * 4; cy += 5; c.lineTo(cx, cy); }
+  }
+  c.stroke();
+  // Boulders on the rim, grass and flowers in the gaps.
+  for (let q = 0; q < K.boulders; q++) {
+    const a = (q + rnd(i, 100 + q) * 0.6) / K.boulders * TAU;
+    boulder(c, x + Math.cos(a) * r * 0.86, y + Math.sin(a) * r * 0.78, r * (0.07 + rnd(i, 110 + q) * 0.05), t);
+  }
+  for (let q = 0; q < 8; q++) {
+    const a = rnd(i * 31 + q, 1) * TAU; const d = r * (0.3 + rnd(i * 31 + q, 2) * 0.55);
+    const fx = x + Math.cos(a) * d; const fy = y + Math.sin(a) * d * 0.85;
+    if (q % 2) tuft(c, fx, fy, 5);
+    else for (let f = 0; f < 3; f++) oval(c, fx + (f - 1) * 4, fy + (f % 2) * 3, 2, 1.6, col('flower', t, 0.9));
   }
   if (!snowy) return;
-  c.fillStyle = col('snow', t);
-  c.beginPath();
-  for (let k = 0; k < n; k++) {
-    const [ax, ay] = rim[k];
-    const f = 0.3 + rnd(i, k + 60) * 0.22;
-    const qx = px + (ax - px) * f; const qy = py + (ay - py) * f;
-    if (k) c.lineTo(qx, qy); else c.moveTo(qx, qy);
+  // Snow lies on the top ledge (towards the light) and in a few hollows, with a soft blue edge.
+  const [tx, ty, tr] = top;
+  for (const [dx, dy, k, seed] of K.snow) {
+    const sx = tx + dx * tr; const sy = ty + dy * tr; const sr = tr * k;
+    c.fillStyle = col('cragShade', t, 0.45); blob(c, sx + 1.5, sy + 2.5, sr, i + seed); c.fill();
+    const snow = c.createLinearGradient(sx - sr, sy - sr, sx + sr, sy + sr);
+    snow.addColorStop(0, col('snow', t)); snow.addColorStop(1, col('cragLight', t));
+    c.fillStyle = snow; blob(c, sx, sy, sr, i + seed); c.fill();
   }
-  c.closePath(); c.fill();
 }
 
 /** Loose scree: a grey patch with small stones. */

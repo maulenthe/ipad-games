@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.115.0 · 2026-12-14 · Berge mit Gesicht
+
+- **Felskuppen statt Pyramiden:** Auf der Nachtzinne sind die Hügel keine grauen Facetten-Pyramiden mehr. Jede Kuppe ist ein runder Fels mit zwei Absätzen und dunklem Felsband darunter, mit Rissen, Brocken am Rand und Gras und Blumen in den Lücken. Auf den höchsten liegen Schneefelder. Türme stehen dort weiter mit Hügel-Bonus.
+- **Berge am Kartenrand:** Die Berge haben jetzt einen Haupt- und einen Schultergipfel, einen gezackten Grat mit Sonnen- und Schattenflanke, Felsbänder und eine Schneekappe mit ausgefranstem Rand. An ihrem Fuß stehen Kiefern. Das gilt für jede Karte mit Bergen.
+
 ## v0.114.0 · 2026-12-14 · Der Burghof wächst mit
 
 - **Ein Hof, der zur Burg passt:** Der Boden um den Bergfried ist kein glatter Teller mehr. Am Holzturm liegt festgetretene Erde mit Stroh, am Steinturm Kies, an der Steinburg Kopfsteinpflaster mit einem Rand aus behauenen Steinen und an der Festung große Steinplatten mit gepflastertem Saum. Am Rand von Erde und Kies wächst Gras über die Kante.
