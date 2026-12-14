@@ -9,6 +9,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA-Spaß, 2026-12-14) **Wartende als Zielzeichen (v0.61.6): Note 6/10, Verständlichkeit 5/10.** Gespielt per Playwright (1180 × 820, Touch): Smoke-Stand Berlin–Paris bis Tag 3, keine Konsolenfehler. **Trägt:** Die Karte ist ruhiger als mit Zahlenreihen. **Trägt nicht:** (1) Paris zeigt 6 ▲ und „+“, das Fenster sagt „374 warten“. Ohne Erklärung weiß ich nicht, dass ▲ Berlin heißt und dass ein Zeichen 10 Gäste sind. (2) Die ■ an Berlin liegen halb unter dem Routenfenster. **Idee:** Ein Tipp auf die Zeichen an einer Stadt zeigt eine kurze Zeile „▲ Berlin 60+ · ■ London 30“; das Zeichen hat die Farbe der Route.
+
 
 - [ ] [NORMAL] (QA-Spaß, 2026-12-14) **Wartende auf einen Blick (v0.61.4): Note 6/10, Verständlichkeit 5/10.** Gespielt per Playwright (1180 × 820, Touch, Deutsch): Neues Spiel, Tutorial übersprungen, Route Berlin – Paris, Ticketpreis geöffnet. Keine Konsolenfehler. **Was trägt:** Die Kurve mit „gestrichelt: heute mit den 51 Wartenden“ ist klar. **Was nicht trägt:** Bei 180 € steht „Wartende: bis 0 fliegen · mindestens 51 bleiben“ und darunter ein leerer grauer Balken. „Bis 0“ und ein leerer Balken sagen mir nicht, ob das gut oder schlecht ist. Die Zeile „Kauf Turboprop: +349 Sitze pro Tag · 150 Tsd. €“ zeigt einen Preis, den ich mit 77 Tsd. € nicht zahlen kann; Leasing (−20 Tsd. €) steht nur im Routen-Fenster. **Idee:** Bei 0 den Satz drehen: „Alle 349 Sitze voll – 51 Wartende bleiben. Mehr Sitze: Turboprop leasen (20 Tsd. €)“, Balken rot mit der Zahl 51.
 
