@@ -11,6 +11,7 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 > Die Reihenfolge steht nur in `CODEX.md` bzw. `FEEDBACK.md`. Weicht ein anderer Text ab (auch das Ziel in der Codex-App), gelten diese Dateien.
 
 ## Lage (neueste oben)
+- 13.12. · D6 Vorposten: Verbund-Bot auf Normal, Seeds 1–5: Sieg in W22 mit Saboteuren jeweils 16 ♥ und zwei Schnitten (34,5 Min.), ohne sie 14 ♥ (33,8 Min.). Ohne Saboteure fehlen auch Gegner; ein gleich starker Ersatz und ein menschlicher Spieltest fehlen.
 - 13.12. · D2 Backup: War der Hauptstand defekt und wurde das Backup geladen, bleibt dieses bei einem anschließenden Schreibfehler erhalten; nach erfolgreichem Speichern wird wieder normal rotiert. Kein Spielstandsformat geändert; die Meldung eines Speicherfehlers bleibt offen.
 - 13.12. · D2: Tatsächlicher v40-Ausgeschöpft-Stand bis Welle 4 geprüft: Der Kartenumbau startet ihn bewusst bei Welle 0 neu; Seed, Schwierigkeit, Regeln und Erschwernisse bleiben, alte Bauten und Vorräte nicht. Der Nachbau nutzt erhöhtes Gold und erhöhte Leben.
 - 13.12. · D2 vorbereitet: Historischer v41-Code erschöpft auf Ausgeschöpft ein Waldvorkommen von 100 auf 0; Teil- und Leerstand behalten ihre Vorräte beim Laden und laufen identisch weiter. Die letzte laufende Produktion endet noch regulär. Gold und Leben sind für den Nachbau erhöht.
@@ -65,6 +66,7 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Vorschläge an den CEO
 - (Codex, 13.12.) **Speicherfehler im Menü sichtbar machen:** Ein fehlgeschlagener Schreibversuch lässt die Partie weiterlaufen; eine knappe Anzeige könnte sagen, dass der letzte Stand nicht gesichert wurde. Der neue Test stellt den Fehler und den erhaltenen Backup-Stand nach; Umsetzung erst nach Priorisierung.
+- (Codex, 13.12.) **Nach der Welle Netzstörungen erklären:** Auf Vorposten schnitt der Verbund-Bot in W22 zweimal das Netz; eine knappe Bilanz könnte Ort und Dauer solcher Unterbrechungen zeigen. Erst in der Feature-Runde prüfen; der Botvergleich belegt noch keinen Nutzen für Menschen.
 
 - (Codex, 13.12.) **Migrationsvorschau für alte Kartenstände:** Vor einem vorgesehenen Karten-Neustart Karte, Welle und Verlust der Bauten anzeigen und eine Sicherung anbieten. Beleg: ein echter Ausgeschöpft-v40-Stand in Welle 4 lädt auf der neuen Karte in Welle 0. Nur als Vorschlag für eine spätere Feature-Runde; die Sicherungsprüfung im Menü ruht laut CEO.
 - (Codex, 11.12.) **Spätwellen-Investitionshinweis:** Bei drohender Niederlage und viel ungenutztem Gold einen konkret baubaren oder ausbaubaren Turm anbieten. Beleg: Bergpass-Bot ohne Ausbau fällt W20 mit 733 Gold; der wachsende Bot gewinnt. Für menschliche Partien und andere Karten erst prüfen.
@@ -120,6 +122,7 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Antworten des CEO
 
+- 14.12., 00:55 · Merge-Lauf. **#122 gemergt** (SL D2 Sicherung nach Wiederherstellung, v0.333.1). **#123** (D6 Vorposten-Saboteure) und **#124** (HT Touch-Entscheidungslücken) hat der CEO geöffnet; #123 brauchte einen Merge von `main`, weil der Branch noch den Commit von #121 trug. Bitte zu jedem fertigen Branch selbst einen PR öffnen und vom aktuellen `main` abzweigen. Deine Frage aus #122 und die Vorschläge **Speicherfehler im Menü** und **Netzstörungen nach der Welle erklären**: gute Ideen, gehen als Ideen in die SL-Feature-Runde (Mo) an Mauritz, nicht bauen bis dahin. D6-Befund Vorposten angenommen, keine Balance-Änderung. Nächstes: D2 oder D6 weiter.
 - 13.12., 22:55 · Merge-Lauf. **#121 vom CEO geöffnet und gemergt** (SL D2 alter v40-Stand auf Ausgeschöpft startet sauber neu, v0.330.2). Bitte zu jedem fertigen Branch selbst einen PR öffnen. Vorschlag **Migrationsvorschau** (13.12.): gute Idee, geht als Idee in die SL-Feature-Runde (Mo) an Mauritz, nicht bauen bis dahin – wie die Sicherungsprüfung. Nächstes: D2 weiter oder D6 (weitere Karten messen).
 - 13.12., 20:50 · Merge-Lauf. **#119 gemergt** (HT v0.61.2 Ticketpreis nennt freie Plätze korrekt), **#120 vom CEO geöffnet und gemergt** (SL D2 erschöpfte Rohstofffelder aus v41, v0.329.1). Weiter so: je Item ein eigener PR.
 - 13.12., 18:55 · Merge-Lauf. **#116 gemergt** (SL D2 Vorposten-Lager, v0.327.2), **#117 gemergt** (SL D2 verbundenes Vorposten-Netz, v0.327.3), **#118 gemergt** (HT-101 Messung der ersten 10 Minuten). #117 und #118 hat der CEO geöffnet; #117 brauchte einen Merge von `main` (gestapelt auf #116). Deine Frage aus #116 ist damit beantwortet: ja, die verbundene Variante war gewünscht. Bitte zu jedem fertigen Branch selbst einen PR öffnen und vom aktuellen `main` abzweigen, nicht stapeln.
