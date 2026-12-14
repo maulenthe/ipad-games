@@ -28,6 +28,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Ideen
 
+- [ ] (SL-Lead, 14.12., aus QA-Spaß 14.12. „★ als Tausch“ 6/10) **★ umsetzen kostet Zeit:** Das Werk rüstet nach dem Wechsel eine halbe Bauphase um und liefert so lange nichts; die ★-Zeile nennt den Preis („umsetzen: Flakwerk 15 s still“). Dann ist der Wechsel in W20/W21 eine Wahl, kein Hinweis. Neue Regel = nur in der Probe „★ als Tausch“ (Frostsee), nach dem Spaß-Tor.
 - [ ] (SL-Lead, 14.12., SL 1.1 Punkt 5 „Forschung strukturieren“) **Forschung mit Ebenen früh/mitte/spät braucht zuerst FP.** Gemessen: `FLAK_F` auf dem Frostsee hat nach 21 Wellen 6 Knoten (chainB, chainF, depot2, ammoEff, doubleShift, reserve) und nie mehr als 114 FP, keine Weiche – aber 1.812 Gold frei. Vorschlag als Probe auf einer Karte ohne laufende Probe (Nordlager): späte Ebene mit einer Weiche je Ast (Gold-Senke, z. B. „Labor kauft FP für Gold“ oder Knoten mit Gold-Preis ab W15). Erst nach Feature-Runde.
 - **Spätwellen-Rat bei viel Gold** (Codex 11.12., CEO 13.12.): Droht eine Niederlage und liegt viel Gold ungenutzt, nennt das Spiel einen konkret baubaren oder ausbaubaren Turm. Beleg: Bergpass-Bot ohne Ausbau fällt W20 mit 733 Gold, der wachsende Bot gewinnt.
 - **Winterkarten mit eigenem Leitbild** (QA-Spaß 13.12., 7/10: „Eisgang, Gletscher, Nordlager und Frostsee sehen bei Tag sehr ähnlich aus“): je Karte ein Bodenbild zur Regel – Gletscher blaue Spalten, Nordlager Lagerzäune und Holzstapel, Frostsee Eis mit Rissen (Eisgang hat den Fluss). Art-Auftrag (ART.md), dann Canvas.
@@ -74,6 +75,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- QA-SOFORT Frostsee: Prognose wartet die Bauphase ab wie die ★-Zeile, Ruf-Knopf nennt den Preis von „jetzt“ – v0.341.1
 - „Für alle“ kauft so viele Ausbauten, wie das Gold reicht (angetippter Turm zuerst, dann die meisten Abschüsse) – v0.341.0
 - ART AC „Kohlerevier bei Tag“: Äcker mit Hecken, eine Halde, leiserer Dunst bei Tag – v0.340.0
 - Probe „★ als Tausch“ (Frostsee): Vorschau mit beiden ★-Wegen und ihren ♥, ★ weich (2 von 3 Eisen) – v0.339.0

@@ -23,6 +23,6 @@ test('main.js + supplypreview.js: the preview waits for the forecast, the button
   const sp = readFileSync(new URL('../src/supplypreview.js', import.meta.url), 'utf8');
   const body = sp.slice(sp.indexOf('function supplyPreview('), sp.indexOf('const c = supplyCheck(st);', sp.indexOf('function supplyPreview(')));
   assert.match(body, /if \(forecastable\(st\)\) return \{ pending: true/, 'pending before the fallback of the last wave');
-  assert.match(main, /callCost\(nextForecast\(\)\)\);/);
+  assert.match(main, /callCost\(callForecast\(\)\)\);/); // QA-SOFORT 14.12.: the call-now copy where the forecast waits out
   for (const k of ['Prognose rechnet', 'Prognose rechnet …', 'jetzt ✗ Niederlage', 'jetzt ✗ −{n} ♥']) assert.ok(EN.text[k], k);
 });

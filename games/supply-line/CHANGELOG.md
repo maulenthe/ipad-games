@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.341.1 – 2026-12-14 · Frostsee: Prognose und ★-Zeile sagen dasselbe
+- **Auf dem Frostsee rechnet die Prognose jetzt wie die ★-Zeile: Du wartest die Bauphase ab.** Beispiel Welle 21 mit ★ am Flakwerk: Die ★-Zeile sagt „★ Flakwerk 7 ♥“, die Prognose „✓ hält · kostet kein ♥“. Vorher sagte die Prognose „Niederlage“, denn sie rief die Welle sofort. Das Eisen der Bauphase fehlte ihr.
+- **Der Ruf-Knopf nennt den Preis, wenn du früher rufst:** „Welle 22 rufen · +62 Gold · jetzt ✗ Niederlage“. Ist genug Eisen da, verschwindet der Preis (dort nach etwa 13 Sekunden).
+- Der Satz unter „✓ hält“ heißt dort „mit deinen Türmen, wenn du die Bauphase abwartest“. Auf allen anderen Karten bleibt alles wie bisher.
+
 ## v0.341.0 – 2026-12-14 · „Für alle“ hilft auch mit wenig Gold
 - **Der Knopf „für alle“ kauft jetzt so viele Ausbauten, wie dein Gold reicht.** Beispiel Salzküste Welle 20: „Präzision für 2 von 15 · 120 Gold“. Vorher stand dort „für alle 15 · 900 Gold“ grau, und der Knopf tat nichts, bis das ganze Gold da war.
 - **Zuerst der Turm, den du angetippt hast, dann die Türme mit den meisten Abschüssen.** Sie stehen dort, wo gekämpft wird. Die anderen folgen mit dem nächsten Tipp.

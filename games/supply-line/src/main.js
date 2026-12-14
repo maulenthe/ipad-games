@@ -762,7 +762,7 @@ function updateValidGrid() {
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
 
 // Code-Umbau (Scheibe 6): the forecast run lives in forecastrun.js; the names stay the same here.
-const { fc, gp, duel, updateForecast, nextForecast, forecastNeeds, forecastLoss, ammoLoss, toolBalance, wantedStep, checkedNow, goldPreview, finalePreview, finaleFor, duelFix, duelAdvice, slowStep } = createForecastRun({
+const { fc, gp, duel, updateForecast, nextForecast, callForecast, forecastNeeds, forecastLoss, ammoLoss, toolBalance, wantedStep, checkedNow, goldPreview, finalePreview, finaleFor, duelFix, duelAdvice, slowStep } = createForecastRun({
   state: () => state,
   titleOpen: () => ui.isTitleOpen(),
   advise: () => advise(),
@@ -1208,7 +1208,7 @@ function updateWaveButton() {
       watchStores(state);
       const ars = arsenalFill(state);
       const fill = ars && ars.have < ars.cap ? ` · ${t('Arsenal: {goods}', { goods: ars.goods.map((x) => (x.have >= x.cap ? `${goodName(x.good)} ✓` : `${goodName(x.good)} ${fmt(x.have)}/${fmt(x.cap)}`)).join(' · ') })}` : '';
-      ui.setWave(call, `${t('+{gold} Gold', { gold: fmt(bonus) })}${fill} · ${when}`, true, !state.hold && state.countdown < 10, null, callCost(nextForecast()));
+      ui.setWave(call, `${t('+{gold} Gold', { gold: fmt(bonus) })}${fill} · ${when}`, true, !state.hold && state.countdown < 10, null, callCost(callForecast()));
     }
     const piers = getMap(state.mapId).piers;
     defeat.note();

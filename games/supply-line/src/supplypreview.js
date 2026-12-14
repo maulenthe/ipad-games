@@ -5,7 +5,7 @@ import { t } from './i18n.js';
 import { forecastLine, forecastLevel, forecastHead, barLevel, needBar, livesCause, emptyLine, FORECAST_OK_HINT, holdsView } from './wavebar.js';
 import { missingLink, linkAdvice } from './sim/supply.js';
 import { supplyCheck, supplyLine } from './sim/stats.js';
-import { forecastable } from './sim/forecast.js';
+import { forecastable, waitsOut } from './sim/forecast.js';
 import { forecastAmmoCause, armorWord, stormLine, broodLine, broodAct } from './sim/breach.js';
 import { supplyStep, stepTarget } from './netplan.js';
 
@@ -50,7 +50,8 @@ export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice
       // QA 04.12. (Ausgeschöpft W8): a broken chain (field worked out, maker outside the network) is named on every
       // difficulty – it is the cause, not a build advice („Holz fehlt: Das Feld ist leer. …“).
       const broken = f.ok || tell || !f.demand ? null : brokenChain(st, f.demand.good);
-      const hint = f.ok ? FORECAST_OK_HINT : fire ?? sstep?.text ?? broken ?? null;
+      // QA-SOFORT 14.12. (Frostsee): the forecast waits out the build phase there, like the ★ line – the hint says so.
+      const hint = f.ok ? (waitsOut(st) ? t('mit deinen Türmen, wenn du die Bauphase abwartest') : FORECAST_OK_HINT) : fire ?? sstep?.text ?? broken ?? null;
       // QA 2026-12-02 (Eisenkessel W10): demand against production as a bar, the build advice as a light part.
       // POLISH 1.1: idle gold that holds the wave as upgrades is the one advice (goldPreview).
       const gold = f.lives > 0 ? goldPreview(f) : null;

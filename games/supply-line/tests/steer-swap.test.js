@@ -104,3 +104,25 @@ test('QA 14.12. (Frostsee W17): the ♥ of a way do not jump – not with the se
   assert.deepEqual(p.ways.map((w) => w.result), before);
   assert.ok(p.ways.find((w) => w.name === 'Gießerei').now, 'the frame moves to the foundry');
 });
+
+// QA-SOFORT 14.12. (Frostsee W21: „★-Zeile 7 ♥, Prognose Niederlage – zwei Antworten auf dieselbe Frage“): on the swap
+// map the forecast waits out the build phase like the ★ line; the call-now copy is the call button's „jetzt“.
+test('Frostsee: the forecast waits out the build phase like the ★ line, the call-now copy prices calling early', async () => {
+  const { forecastRun, forecastStart, forecastStep, forecastResult, waitsOut } = await import('../src/sim/forecast.js');
+  const s = playBot(FLAK_F, { ...OPTS, grow: false, untilWave: 21 });
+  assert.equal(s.phase, 'build');
+  assert.equal(waitsOut(s), true);
+  const wait = forecastRun(s);
+  const job = forecastStart(s, { realOnly: true, now: true });
+  while (!forecastStep(job, 1000));
+  const now = forecastResult(s, job);
+  // the match when you wait: W22 costs nothing; called now it is lost
+  const real = JSON.parse(JSON.stringify(s));
+  while (real.wave < 22 || real.phase === 'wave') step(real, 1 / CONFIG.sim.tickRate);
+  assert.equal(wait.lives, s.lives - real.lives, 'forecast = the match after the whole build phase');
+  assert.equal(wait.fatal, false);
+  assert.equal(now.fatal, true, 'calling now loses – the call button says „jetzt ✗ Niederlage“');
+  const way = swapTrialRun(s).ways.find((w) => s.buildings.find((b) => b.id === w.id)?.prio);
+  assert.ok(way.lives > 0 && !wait.fatal, 'the ★ line and the forecast agree for the ★ as it stands');
+  assert.equal(waitsOut({ mapId: 'kohlental' }), false, 'every other map still calls now');
+});

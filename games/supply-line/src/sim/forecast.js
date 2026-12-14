@@ -57,29 +57,47 @@ export function topUp(s) {
   }
 }
 
-function startCopy(state) {
+/**
+ * QA-SOFORT 14.12. (Frostsee, Probe „★ als Tausch“: „zwei Antworten auf dieselbe Frage“): on a map with `prioYield` the
+ * forecast plays the rest of the build phase first, like the ★ line (sim/steertrial.js) – the match when you wait.
+ * Elsewhere it calls the wave now. forecastStart `now` forces the call-now copy (the call button's „jetzt“).
+ */
+export const waitsOut = (state) => !!CONFIG.maps[state.mapId]?.prioYield;
+
+function startCopy(state, wait) {
   const s = JSON.parse(JSON.stringify(state));
   s.hold = false;
+  if (wait) return s;
   startWave(s, false); // returns the early bonus (0 here), not success
   return s.phase === 'wave' ? s : null;
 }
 
 /**
  * Starts a forecast job for the next wave, or null when none makes sense. realOnly: skip the full-supply copy
- * (CEO 2026-12-02: the trial of a build advice needs only the lives, sim/trial.js).
+ * (CEO 2026-12-02: the trial of a build advice needs only the lives, sim/trial.js). now: call the wave now also on a
+ * map that waits out the build phase (waitsOut).
  */
-export function forecastStart(state, { realOnly = false } = {}) {
+export function forecastStart(state, { realOnly = false, now = false } = {}) {
   if (!forecastable(state)) return null;
-  const s = startCopy(state);
+  const wait = !now && waitsOut(state);
+  const s = startCopy(state, wait);
   if (!s) return null;
   // Both copies start from the same moment (the live state goes on while the job runs in slices).
-  return { s, full: realOnly ? null : startCopy(state), realDone: false, wave: s.wave, ticks: 0, fullTicks: 0, used0: usedNow(s), done: false, failed: false };
+  return { s, full: realOnly ? null : startCopy(state, wait), pre: [wait, wait], realDone: false, wave: state.wave + 1, ticks: 0, fullTicks: 0,
+    used0: usedNow(s), done: false, failed: false };
 }
 
-/** Advances one copy by one tick; true when its wave is over. */
-function tick(s, full) {
+/** Advances copy k (0 real, 1 full supply) by one tick – the rest of the build phase first (pre); true when its wave is over. */
+function tick(job, k) {
+  const s = k ? job.full : job.s;
+  if (job.pre[k]) {
+    step(s, DT);
+    if (s.phase === 'build') return false;
+    job.pre[k] = false;
+    return s.phase !== 'wave';
+  }
   if (s.phase !== 'wave') return true;
-  if (full) topUp(s);
+  if (k) topUp(s);
   step(s, DT);
   return s.phase !== 'wave';
 }
@@ -92,13 +110,13 @@ export function forecastStep(job, n) {
   if (job.done) return true;
   for (let i = 0; i < n; i++) {
     if (!job.realDone) {
-      job.realDone = tick(job.s, false);
+      job.realDone = tick(job, 0);
       job.ticks++;
       if (job.ticks >= CONFIG.forecast.maxTicks) { job.done = true; job.failed = true; return true; }
       continue;
     }
     if (!job.full) { job.done = true; return true; }
-    const over = tick(job.full, true);
+    const over = tick(job, 1);
     job.fullTicks++;
     if (over || job.fullTicks >= CONFIG.forecast.maxTicks) { job.done = true; return true; }
   }
