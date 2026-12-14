@@ -77,6 +77,7 @@ Der Tag/Nacht-Wechsel ist ein **weicher Farbübergang über 2 s** (Interpolation
 
 - Bäume wiegen leicht, Wolkenschatten ziehen langsam über die Karte (Tag), Glühwürmchen (Nacht).
 - Korn: Windwellen laufen in Böen über die Kornfelder (Ähre biegt sich höchstens 1,6 px). Bei „Bewegung reduzieren“ steht das Korn still. Äcker und Zaun wachsen mit jeder Hof-Stufe.
+- Wald (NK-136): Dieselbe Windwelle läuft über die Laubkronen rund um das Dorf. Nur die helle Krone (oben links, mit Blüten) wiegt sich, höchstens 0,11 px je px Baumgröße; der dunkle Kronenkörper, Stamm und Tannen stehen still. Die Bewegung wird zum Rand hin schwächer (`THEME.forest.swayReach` × Baugebiet); weiter draußen bleibt der Wald ein festes Bild. Bei „Bewegung reduzieren“ steht der Wald still.
 - Nacht: Angriffswege leuchten dezent in Fackelgold. Ruhige Straßen bleiben matt. Ein schwacher Bodenschein hebt die Silhouette jedes Gegners ab.
 - Bauen: Gerüst → fertiges Gebäude in 400 ms, kleine Staubwolke.
 - Feuerfalle: ein niedriger Steinring trägt Glut. Leuchtende Punkte zeigen die verfügbaren Ladungen. Bei Auslösung leuchtet der Wirkungsbereich kurz auf.

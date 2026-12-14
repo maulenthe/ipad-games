@@ -98,7 +98,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 58. ~~**NK-135 Hauptmacht mit Zahl (v0.112.1, QA 14.12. 7/10)**~~ – erledigt: `campThreat` gibt der Hauptmacht `ratio` und `than` (`sim/weak-point.js`, Test), Schild `mainLabel` mit Himmelsrichtung `compass(path)` in `render-signs.js`.
 
-### Übergabenotiz (2026-12-14, v0.112.1)
+59. ~~**NK-136 Der Wald wiegt sich (v0.113.0, 3.0 Punkt 6, Übergabe 14.12.)**~~ – erledigt: `forestPlants(state, T)` in `landscape.js` (eine Liste für Bild und Wind, 5. Wert = Stärke), `paintLandscape(…, live)` lässt die helle Krone naher Laubbäume weg, `drawForestWind` zeichnet sie je Bild mit `crownSway` (ein kleines Bild je Größe/Blüte/Tag-Nacht). Werte `THEME.forest.sway/swayReach/blossom`. Test `forest-wind.test.js`. Messung: Dornwald, ganze Karte sichtbar, 1,3 ms je Bild (Chromium ohne GPU).
+
+### Übergabenotiz (2026-12-14, v0.113.0)
 
 - **Bergfried (NK-126):** Stufe = `castleProjectLevel` (Steinmetz, Pfad `keep`). Werte je Stufe in `CONFIG.castle` (`buildGrowth`, `stageIncome`, `stageDamage`, `stageRange`). Fenster: `openKeep` in `ui.js` mit `keepForecast`/`keepStep` (`sim/keep.js`).
 - **Balance:** `keepBot` gewinnt 29/30 (Festung Nacht 4–8), zu früher Burgbau kann fallen. Messung in `BALANCE.md`. Stufe 1 seit v0.106.1 nur +4 Gold (NK-127), Tests grün.
@@ -108,7 +110,8 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 - **Felder/Wind:** `farmPlots(state, T, s, level)` = Äcker je Stufe (Layout und Vorschau `nextFields`); `drawPlot` nutzt `p.outer`; `windGust` treibt Korn, Kaminrauch (`drawChimneySmoke`, Kamine in `render.js` `noteChimney`) und Obstbäume.
 - **Lager am Tag (NK-133):** `campThreat` = Gewicht je Angriff; Wellen teilen sich gleich auf die Straßen auf, darum unterscheidet sich der Rauch vor allem bei Vorhut und Endgegner.
 - **Tiere (NK-134):** Schafe je Hof-Stufe, Lage nur aus dem Tag-Nacht-`blend` (unterbrechbar); Hühner neben der Haustür (`henFront`/`henSide`).
-- Nächstes: 3.0 Punkt 3/6 weiter. Offen: Bäume im Wald wiegen sich nicht (Landschaft ist ein festes Bild); Burg-Bild größer (Art 05.12., braucht `castleMargin` und `castle.radius`, Balance).
+- **Wald/Wind (NK-136):** nahe Laubkronen live (`drawForestWind`, `forestPlants` Wert 5), der Rest im festen Bild; Hauptmacht-Schild mit Zahl (`campThreat` `ratio`/`than`).
+- Nächstes: 3.0 Punkt 3/6 weiter. Offen: Burg-Bild größer (Art 05.12., braucht `castleMargin` und `castle.radius`, Balance).
 
 ## Frühere Prüfpunkte
 

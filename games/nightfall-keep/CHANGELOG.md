@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.113.0 · 2026-12-14 · Der Wald wiegt sich im Wind
+
+- **Der Wald lebt:** Die Laubbäume rund um dein Dorf wiegen sich im Wind. Dieselbe Böe, die über das Korn läuft und den Kaminrauch neigt, geht als Welle über die Baumkronen – erst die eine Gruppe, dann die nächste. Tannen stehen still, wie es sich gehört.
+- **Ruhig, wo du nicht hinschaust:** Weit draußen am Kartenrand wird die Bewegung leiser. Bei „Bewegung reduzieren“ auf dem iPad steht der Wald still.
+
 ## v0.112.1 · 2026-12-14 · Die Hauptmacht nennt ihre Stärke
 
 - **Wie viel stärker?** Das Schild über dem stärksten Lager sagt jetzt, wie viel mehr Gegner von dort kommen: „Hauptmacht · 1,4× so stark wie Westen · 18 Gegner“. So bekommt die Höhe des Rauchs eine Zahl, und du weißt am Tag, wo dein Gold zuerst hin muss.

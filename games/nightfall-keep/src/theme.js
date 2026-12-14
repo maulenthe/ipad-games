@@ -177,7 +177,9 @@ export const THEME = {
   // Hills: a shaded flank (copy shifted `shift` × r to the top left) and a sunlit rim (`rim` × r to the bottom right).
   // Forest clumps: `wave` = frequency of the clump wave (1/world px); above `glade` a tree gives way to a glade;
   // trees grow up to `grow` larger in the dense part of the wave.
-  forest: { wave: 0.03, glade: 0.62, grow: 0.22 },
+  // NK-136: `blossom` = share of leaf trees with blossoms; `sway` = crown sway in px per px of tree size at full bend;
+  // leaf trees closer than `swayReach` × build radius sway (less towards that edge), the rest stay in the static picture.
+  forest: { wave: 0.03, glade: 0.62, grow: 0.22, blossom: 0.18, sway: 0.11, swayReach: 2 },
   hillRelief: { shift: 0.09, rim: 0.05, shade: 0.3, light: 0.55 },
   village: { field: { inner: 27, outer: 57, squash: 0.84, gap: 0.05, edge: 2.5, row: 5.5, mark: 7, poppies: 5, grow: 12 },
     // NK-128: ears bend with a wave (px, rad/s, rad/px); gusts swell and fade every ~2π/gustSpeed seconds.

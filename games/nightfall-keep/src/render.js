@@ -14,7 +14,7 @@ import { castleProjectLevel } from './sim/campaign.js';
 import { buildRadius, terrainOf } from './sim/terrain.js';
 import { gatesUnderAttack, campThreat } from './sim/weak-point.js';
 import { detourCorner, walkersAround } from './sim/detour.js';
-import { paintLandscape, drawVillageGround, drawVillageAir, drawFootprint, villageLanes } from './landscape.js';
+import { paintLandscape, drawForestWind, drawVillageGround, drawVillageAir, drawFootprint, villageLanes } from './landscape.js';
 import { drawWallLine, wallGates, wallAlarms } from './render-walls.js';
 import { drawVillageProps, drawDamage, nextFields, drawNextFields, chimneyTop, drawChimneyStack, drawChimneySmoke, windGust } from './village-props.js';
 import { drillSpots, drillOffset, drawCarts, drawVillagers, homeLight, morningSmoke } from './village-life.js';
@@ -28,6 +28,7 @@ const firstPaths = Object.fromEntries(Object.entries(CONFIG.upgrades).map(([type
 const BUILD_ANIM = 0.4; // seconds: scaffold -> finished building
 const COIN_ANIM = 1.4;
 const STATIC_SCALE = 1; // offscreen pixels per world unit
+const viewRect = { minX: 0, maxX: 0, minY: 0, maxY: 0 }; // the world px the camera shows (reused every frame)
 const FIREFLIES = 26;
 const CLOUDS = 4;
 const easeOut = (t) => 1 - (1 - t) * (1 - t);
@@ -94,7 +95,7 @@ export function createRenderer(canvas) {
     c.setTransform(STATIC_SCALE, 0, 0, STATIC_SCALE, -statBounds.x * STATIC_SCALE, -statBounds.y * STATIC_SCALE);
     c.fillStyle = pal.bg;
     c.fillRect(statBounds.x, statBounds.y, statBounds.w, statBounds.h);
-    paintLandscape(c, state, terrainOf(state), statBounds, t, pal);
+    paintLandscape(c, state, terrainOf(state), statBounds, t, pal, true);
   }
 
   function ensureStatic(state) {
@@ -845,6 +846,9 @@ export function createRenderer(canvas) {
 
     ensureStatic(state);
     const terrain = terrainOf(state);
+    viewRect.minX = cam.x - cam.viewW / 2 / z; viewRect.maxX = cam.x + cam.viewW / 2 / z;
+    viewRect.minY = cam.y - cam.viewH / 2 / z; viewRect.maxY = cam.y + cam.viewH / 2 / z;
+    drawForestWind(ctx, state, terrain, viewRect, windGust(now), now, blend);
     drawWater(ctx, terrain, state.paths, now, blend);
     const dark = blend > 0.5 ? 1 : 0;
     // QA 12.12.: shown from the morning report, the trail pulses stronger for a moment.

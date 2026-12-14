@@ -280,7 +280,7 @@ function mushroom(c, x, y, t) {
 }
 
 /** A tree. Leafy crowns are lobed clouds (dark body, light lobes top left); pines are three tiers with a sunny side. */
-function tree(c, x, y, s, t, pine) {
+function tree(c, x, y, s, t, pine, swaying = false) {
   oval(c, x + s * 0.35, y + s * 0.55, s * 0.95, s * 0.38, col('hillShade', t, 0.5));
   c.fillStyle = col('trunk', t);
   c.fillRect(x - s * 0.1, y, s * 0.2, s * 0.55);
@@ -294,16 +294,20 @@ function tree(c, x, y, s, t, pine) {
     }
     return;
   }
-  const v = rnd(x, y);
   for (const [dx, dy, k] of [[-0.5, -0.3, 0.6], [0.5, -0.3, 0.6], [0, -0.85, 0.65], [0, -0.35, 0.8]]) {
     oval(c, x + dx * s, y + dy * s, s * k, s * k * 0.9, col('leafDark', t));
   }
+  if (!swaying) lightCrown(c, x, y, s, t, rnd(x, y) < THEME.forest.blossom);
+}
+
+/** The sunlit top of a leaf tree (and its blossoms). In the game it sways with the wind (`drawForestWind`). */
+function lightCrown(c, x, y, s, t, blossom) {
   oval(c, x - s * 0.3, y - s * 0.75, s * 0.45, s * 0.38, col('leaf', t), -0.3);
   oval(c, x + s * 0.1, y - s * 1.05, s * 0.32, s * 0.26, col('leaf', t, 0.9));
   oval(c, x - s * 0.55, y - s * 0.4, s * 0.28, s * 0.24, col('leaf', t, 0.7));
   oval(c, x - s * 0.4, y - s * 0.9, s * 0.16, s * 0.12, col('hillLight', t, 0.8), -0.3);
   // Some trees carry blossoms or fruit (the map's flower colour).
-  if (v < 0.18) for (let k = 0; k < 4; k++) oval(c, x + (rnd(v, k) - 0.5) * s, y - s * (0.4 + rnd(v, k + 4) * 0.6), 1.4, 1.2, col('blossom', t));
+  if (blossom) for (let k = 0; k < 4; k++) oval(c, x + (rnd(s, k) - 0.5) * s, y - s * (0.4 + rnd(s, k + 4) * 0.6), 1.4, 1.2, col('blossom', t));
 }
 
 function bridge(c, x, y, ux, uy, length, t) {
@@ -389,8 +393,11 @@ function earthRoad(c, road, T, t, pal) {
 }
 
 /** Paints the static terrain of a terrain map into the offscreen layer. */
-export function paintLandscape(c, state, T, b, t, pal) {
+let liveCrowns = false;
+/** Paints the grown terrain. With `live` the leaf trees leave out their light crown: `drawForestWind` draws it per frame. */
+export function paintLandscape(c, state, T, b, t, pal, live = false) {
   useLook(T);
+  liveCrowns = live;
   const alpine = T.look === 'alpine';
   c.fillStyle = col('meadow', t);
   c.fillRect(b.x, b.y, b.w, b.h);
@@ -476,19 +483,39 @@ export function paintLandscape(c, state, T, b, t, pal) {
     }
   });
 
-  // Forests: a shady floor, trees in natural clumps and a rim of bushes, ferns and mushrooms, back to front.
-  const trees = [];
+  // Forests: a shady floor, then trees in natural clumps and a rim of bushes, ferns and mushrooms, back to front.
   T.forests.forEach(([fx, fy, r], i) => {
     c.fillStyle = col('hillShade', t, 0.38);
     blob(c, fx + r * 0.04, fy + r * 0.08, r * 1.04, i + 50);
     c.fill();
+  });
+  for (const [x, y, s, kind, sway] of forestPlants(state, T)) {
+    if (kind === 'bush') bush(c, x, y, s, t);
+    else if (kind === 'fern') { tuft(c, x, y, s); flushTufts(c, t, 'pine'); }
+    else if (kind === 'mushroom') { mushroom(c, x, y, t); mushroom(c, x + 5, y + 2, t); }
+    else tree(c, x, y, s, t, kind, liveCrowns && sway > 0);
+  }
+}
+
+let plantsKey = null;
+let plants = [];
+/** Every plant of the forests as [x, y, size, kind, sway] sorted back to front; kind is 'bush', 'fern', 'mushroom',
+ *  true (a pine) or false (a leaf tree). `sway` > 0 (leaf trees near the village, fading out to `THEME.forest.swayReach`
+ *  × build radius) = its light crown sways live (`drawForestWind`); the rest stays in the static picture. Cached per terrain. */
+export function forestPlants(state, T) {
+  if (plantsKey === T) return plants;
+  plantsKey = T;
+  plants = [];
+  const alpine = T.look === 'alpine';
+  const roads = state.paths.map((p) => p.pts.map((q) => [q.x, q.y]));
+  T.forests.forEach(([fx, fy, r], i) => {
     if (!alpine) {
       for (let a = 0; a < TAU; a += 26 / r) {
         const j = i * 997 + Math.round(a * 100);
         const d = r + 4 + rnd(j, 1) * 14; const x = fx + Math.cos(a) * d; const y = fy + Math.sin(a) * d * 0.95;
         const roll = rnd(j, 2);
         if (roads.some((road) => distToPolyline(road, x, y) < 22) || groundAt(T, x, y) === 'water') continue;
-        trees.push([x, y, roll < 0.45 ? 7 + rnd(j, 3) * 4 : 5 + rnd(j, 3) * 2, roll < 0.45 ? 'bush' : roll < 0.85 ? 'fern' : 'mushroom']);
+        plants.push([x, y, roll < 0.45 ? 7 + rnd(j, 3) * 4 : 5 + rnd(j, 3) * 2, roll < 0.45 ? 'bush' : roll < 0.85 ? 'fern' : 'mushroom']);
       }
     }
     // Trees on a staggered grid (no rows), in clumps: a slow wave makes big trees grow together
@@ -502,20 +529,63 @@ export function paintLandscape(c, state, T, b, t, pal) {
         if (alpine && rnd(j, 6) < 0.4) continue; // few, dark pines on the mountain
         const clump = Math.sin(x * G.wave + i * 1.7) * Math.cos(y * G.wave * 0.9 + i * 2.3);
         if (!alpine && clump > G.glade && Math.hypot(x - fx, y - fy) < r * 0.8) {
-          if (rnd(j, 7) < 0.5) trees.push([x, y, 6, rnd(j, 8) < 0.7 ? 'fern' : 'mushroom']);
+          if (rnd(j, 7) < 0.5) plants.push([x, y, 6, rnd(j, 8) < 0.7 ? 'fern' : 'mushroom']);
           continue;
         }
-        trees.push([x, y, (13 + rnd(j, 4) * 7) * (1 - clump * G.grow), alpine || rnd(j, 5) < 0.35]);
+        const pine = alpine || rnd(j, 5) < 0.35;
+        const out = Math.hypot(x, y) / (T.buildRadius * G.swayReach);
+        plants.push([x, y, (13 + rnd(j, 4) * 7) * (1 - clump * G.grow), pine, pine || out >= 1 ? 0 : 1 - out * out]);
       }
     }
   });
-  trees.sort((a, b2) => a[1] - b2[1]);
-  for (const [x, y, s, kind] of trees) {
-    if (kind === 'bush') bush(c, x, y, s, t);
-    else if (kind === 'fern') { tuft(c, x, y, s); flushTufts(c, t, 'pine'); }
-    else if (kind === 'mushroom') { mushroom(c, x, y, t); mushroom(c, x + 5, y + 2, t); }
-    else tree(c, x, y, s, t, kind);
+  plants.sort((a, b2) => a[1] - b2[1]);
+  return plants;
+}
+
+// NK-136: the light crowns of the leaf trees sway with the same wind wave that runs over the corn and the fruit trees.
+// One small picture per crown size, blossom and day/night (drawn like the static layers: day, then night on top).
+const crowns = new Map();
+const CROWN_RES = 2; // picture pixels per world unit
+function crownSprite(T, s, blossom, t) {
+  const size = Math.round(s);
+  const key = `${T.look ?? ''}|${t}|${size}|${blossom ? 1 : 0}`;
+  let cv = crowns.get(key);
+  if (cv) return cv;
+  cv = document.createElement('canvas');
+  cv.width = Math.ceil(size * 1.5 * CROWN_RES); cv.height = Math.ceil(size * 1.6 * CROWN_RES);
+  const c = cv.getContext('2d');
+  c.setTransform(CROWN_RES, 0, 0, CROWN_RES, size * 0.9 * CROWN_RES, size * 1.45 * CROWN_RES);
+  lightCrown(c, 0, 0, size, t, blossom);
+  crowns.set(key, cv);
+  return cv;
+}
+
+/** Sideways sway of a crown in world px: `gust` (from `windGust`) times a wave that rolls across the map. */
+export function crownSway(x, y, s, gust, now) {
+  const W = THEME.village.wind;
+  return gust * Math.sin(now * W.speed - (x + y * 0.6) * W.wave) * s * THEME.forest.sway;
+}
+
+/** Draws the swaying light crowns of the leaf trees inside the view rect (world px); `blend` 0 = day, 1 = night. */
+export function drawForestWind(ctx, state, T, view, gust, now, blend) {
+  useLook(T);
+  const list = forestPlants(state, T);
+  for (let t = 0; t < 2; t++) {
+    if (t ? blend <= 0 : blend >= 1) continue;
+    ctx.globalAlpha = t ? blend : 1;
+    for (let i = 0; i < list.length; i++) {
+      const p = list[i];
+      if (!p[4]) continue;
+      const x = p[0], y = p[1], s = p[2];
+      if (x < view.minX - s || x > view.maxX + s || y < view.minY || y > view.maxY + s * 1.5) continue;
+      // The pictures are found once per tree (no string per frame): p[5] = [day, night].
+      const pics = (p[5] ??= [null, null]);
+      const cv = (pics[t] ??= crownSprite(T, s, rnd(x, y) < THEME.forest.blossom, t));
+      const size = Math.round(s);
+      ctx.drawImage(cv, x + crownSway(x, y, s, gust, now) * p[4] - size * 0.9, y - size * 1.45, cv.width / CROWN_RES, cv.height / CROWN_RES);
+    }
   }
+  ctx.globalAlpha = 1;
 }
 
 // --- The living village (per frame, cheap) --------------------------------------------------
