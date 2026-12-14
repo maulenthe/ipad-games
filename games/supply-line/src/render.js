@@ -65,6 +65,8 @@ const tmp2 = { x: 0, y: 0 };
 const easeOut = (t) => 1 - (1 - t) * (1 - t) * (1 - t);
 
 let smokeCol = THEME.biomes.coal.smoke; // ART F1: smoke colour of the map's biome (also set in buildingview.js)
+let smokeA = THEME.fx.slowSmoke; // ART W3: alpha of the smoke around slowed enemies (stronger on snow)
+let hitLook = null; // ART W3: the biome's hit look (snow breath) or null = sparks
 let socketLamp = THEME.biomes.coal.light.glow; // ART D1: net light colour of the biome (also set in buildingview.js)
 let kickSize = 1; // shot move size at this zoom (kickGain), also set in buildingview.js
 const CULL_MARGIN = 1.5; // tiles around the view in which buildings still draw (glow, chips, badges)
@@ -926,7 +928,7 @@ export function createRenderer(canvas) {
   }
 
   /** ART B3.5: which way an air ship flies (bow ahead), from its last drawn position; keeps the last heading. */
-  const { drawEnemies, airIds } = createEnemyPass(ctx, { zoom: () => zoomNow, cull, signs: signQ, smoke: () => smokeCol });
+  const { drawEnemies, airIds } = createEnemyPass(ctx, { zoom: () => zoomNow, cull, signs: signQ, smoke: () => smokeCol, smokeA: () => smokeA });
 
   const { branchUp, upgradeAnim, masterGlow, upgradeBurst } = createUpgradeFx(ctx, { zoom: () => zoomNow, lamp: () => socketLamp });
   const drawGhost = createGhostView(ctx, { zoom: () => zoomNow, badge, signs: signQ });
@@ -956,6 +958,8 @@ export function createRenderer(canvas) {
     labelQ.length = 0;
     signQ.length = 0;
     smokeCol = biomeOf(map.look ?? map.biome).smoke;
+    smokeA = biomeOf(map.look ?? map.biome).smokeA ?? THEME.fx.slowSmoke;
+    hitLook = biomeOf(map.look ?? map.biome).hit ?? null;
     socketLamp = biomeOf(map.look ?? map.biome).light.glow;
     setBuildingLook({
       socketLamp,
@@ -1055,7 +1059,7 @@ export function createRenderer(canvas) {
     else drawCarriers(state, T);
     probeLayer(L?.smoke); // layer 9: factory lights and smoke
     if (view.showNet && !view.valid) drawLinkChips(getNetwork(state), T);
-    noteFx(state, T, now, cam.zoom, (view.speed ?? 1) >= 3, view.speed ?? 1, !!map.day); // ART F/T: new hits, deaths, impacts → particles
+    noteFx(state, T, now, cam.zoom, (view.speed ?? 1) >= 3, view.speed ?? 1, !!map.day, hitLook); // ART F/T/W3: new hits, deaths, impacts → particles
     drawPuddles(ctx, state, T, now);
     drawScorch(ctx, T, now);
     noteBosses(state, T, now, biomeOf(map.look ?? map.biome).path); // ART E3: dust ring on entry, prints and steam (bossview.js)

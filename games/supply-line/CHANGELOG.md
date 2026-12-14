@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.344.3 – 2026-12-14 · Der Ruf-Knopf nennt die Spanne
+- **Frostsee: Der Preis für „jetzt rufen“ ist ehrlich.** Manche Wellen sind so knapp, dass eine Sekunde früher oder später rufen den Ausgang ändert: Welle 12 kostet je nach Moment 0 bis 12 Leben. Der Knopf zeigt darum jetzt die Spanne für einen Ruf in den nächsten zwei Sekunden, zum Beispiel „jetzt ✗ 0 bis −12 ♥“. Sind sich alle Rechnungen einig, steht wie bisher eine Zahl da.
+- **„jetzt ✗ Niederlage möglich“:** Kann der Ruf die Partie kosten, fragt der Knopf weiter zweimal.
+
+## v0.344.2 – 2026-12-14 · Der Ruf-Knopf wartet auf die Prognose
+- **Kein Ruf mehr ins Blaue.** Direkt nach einer Welle rechnet das Spiel die Prognose für die nächste. Bis sie da ist, steht auf dem Knopf „Prognose rechnet …“, und ein Tipp ruft noch keine Welle (höchstens 4 Sekunden). So rufst du bei 3× nicht aus Versehen eine Welle, die dich die Partie kostet.
+- **Bei „jetzt ✗ Niederlage“ fragt der Knopf zweimal.** Der erste Tipp zeigt „Nochmal tippen: Welle 14 rufen“, erst der zweite Tipp innerhalb von 3 Sekunden ruft die Welle. Kostet die Welle nur Leben, ruft der erste Tipp wie bisher.
+
+## v0.344.1 – 2026-12-14 · Der ★ sagt, wenn der andere Weg besser wird
+- **Frostsee (Probe „★ als Tausch“):** Steht dein ★ am Werk, das jetzt schlechter hält, sagt die Wellen-Vorschau es dir in einer eigenen Zeile: „Neu: ★ Flakwerk hält jetzt besser.“ Der Rahmen wird orange. Ein Tipp auf den besseren Weg setzt den ★ um, die Zeile geht weg. So verpasst du den Wechsel in Welle 21 nicht mehr.
+- **Gemessen (keine Spieländerung):** HQ mit Weiche auf den längeren Karten neu geprüft. Bergpass, Hafenfestung, Eisgang, Salzküste und Ausgeschöpft bleiben ohne die Wahl, weil eine Lektion der Karte sonst bricht. Das Depot mit Weiche im Nordlager kostet den Hauptbot weiter Leben (12 → 5 ♥). Tabelle in `BALANCE.md`.
+
+## v0.344.0 – 2026-12-14 · Treffer stäuben im Schnee
+- **Auf den Winterkarten bei Tag stäubt ein Treffer weiß auf.** Trifft ein Bolzen einen Panzer, siehst du statt goldener Funken einen kurzen Schnee-Hauch. Gold verschwand auf dem hellen Schnee. Höchstens 12 Hauche zugleich, so bleibt die Platte ruhig.
+- **Flieger über Schnee haben einen kräftigeren Schatten.** Das helle Segeltuch hebt sich kaum vom Schnee ab; Kontur und Schatten zeigen jetzt klar, wo der Schwarm fliegt.
+- **Der Rauch um gebremste Gegner ist auf Schnee dichter.** Du siehst sofort, welche Gegner gebremst laufen.
+
 ## v0.343.0 – 2026-12-14 · Die Halde steht hoch, Hecken wachsen am Stück
 - **Die Halde in Kapitel I hat jetzt Höhe.** Die Spitze sitzt oben links, die Flanken sind dunkler, und ein Grat läuft von der Spitze nach unten rechts. Der Schatten fällt weiter. Die Lore fährt auf einem dunklen Gleisbett mit Messing-Schienen nach oben.
 - **Hecken sind keine Perlenkette mehr.** Die Büsche sind verschieden groß und stehen auf einem grünen Band. Ein breites Feld (ab 4 Feldern) hat seine Hecke an zwei Seiten als L, an einer Ecke verbunden. Am offenen Ende jeder Hecke steht ein Baum.

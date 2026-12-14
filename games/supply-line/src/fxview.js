@@ -51,7 +51,7 @@ export function softPuff(ctx, x, y, r, alpha, color) {
 
 // ---------- particle pool ----------
 
-export const KIND = { SPARK: 1, SHARD: 2, GEAR: 3, RING: 4, ZAP: 5, PUFF: 6, EYE: 7, RICO: 8, PLATE: 9 };
+export const KIND = { SPARK: 1, SHARD: 2, GEAR: 3, RING: 4, ZAP: 5, PUFF: 6, EYE: 7, RICO: 8, PLATE: 9, SNOW: 10 };
 const POOL = 72;
 const parts = Array.from({ length: POOL }, () => ({
   live: false, kind: 0, x: 0, y: 0, dx: 0, dy: 0, t0: 0, life: 0, size: 0, size2: 0, rot: 0, color: '', alpha: 0, width: 0,
@@ -105,9 +105,23 @@ export function resetFx() {
 
 // ---------- spawners (world px) ----------
 
+// ART W3 (winter day): the biome's hit look ({ color, alpha, life, size, max }) or null – set by noteFx per frame.
+let snowHit = null;
+
+/** ART W3: a snow breath instead of sparks – soft white puff, Ø grows to `size` tiles, fades in `life` s, ≤ `max` live. */
+export function spawnSnow(x, y, T, now, S) {
+  let n = 0;
+  for (const p of parts) if (p.live && p.kind === KIND.SNOW) n++;
+  if (n >= S.max) return null;
+  const p = spawn(KIND.SNOW, x, y, now);
+  if (p) { p.size = S.size * 0.25 * T; p.size2 = S.size * 0.5 * T; p.life = S.life; p.alpha = S.alpha; p.color = S.color; }
+  return p;
+}
+
 /** F3: 3 sparks fly away from the hit point (dir = angle of the incoming shot, or null = any). */
 export function spawnSparks(x, y, dir, T, now, zoom, color = C().spark) {
   if (zoom < X().minZoom) return;
+  if (snowHit) { spawnSnow(x, y, T, now, snowHit); return; } // ART W3: on snow a white breath, no gold
   const S = X().spark;
   for (let i = 0; i < S.n; i++) {
     const a = (dir ?? Math.random() * TAU) + (Math.random() - 0.5) * 1.6;
@@ -478,7 +492,8 @@ function enemyById(state, id) {
  * Starts particles for every new entry of state.fx (death, hits on armour, mortar impacts).
  * A new state (load, new match) marks its old entries as seen and clears the pool. Returns parts started.
  */
-export function noteFx(state, T, now, zoom, fast, speed = fast ? 3 : 1, day = false) {
+export function noteFx(state, T, now, zoom, fast, speed = fast ? 3 : 1, day = false, hit = null) {
+  snowHit = hit;
   const fresh = state !== seenState;
   if (fresh) { seenState = state; resetFx(); }
   const before = alive + gears;
@@ -521,6 +536,7 @@ export function noteFx(state, T, now, zoom, fast, speed = fast ? 3 : 1, day = fa
       spawnGradeHit(f.grade, f.acid, ex, ey, (CONFIG.enemies[e.type].radius ?? 0.3) * T, dir, T, now, zoom, day);
     }
   }
+  snowHit = null;
   return alive + gears - before;
 }
 
@@ -629,8 +645,8 @@ export function drawParticles(ctx, T, now) {
       ctx.strokeStyle = p.color;
       ctx.lineWidth = p.width;
       ctx.beginPath(); ctx.arc(p.x, p.y, p.size + (p.size2 - p.size) * e, 0, TAU); ctx.stroke();
-    } else if (p.kind === KIND.PUFF) {
-      // ART B3.5: dark burst puff, Ø grows, fades, soft edge (F1)
+    } else if (p.kind === KIND.PUFF || p.kind === KIND.SNOW) {
+      // ART B3.5 dark burst puff / ART W3 snow breath: dark burst puff, Ø grows, fades, soft edge (F1)
       softPuff(ctx, p.x, p.y, p.size + (p.size2 - p.size) * e, p.alpha * (1 - f), p.color);
     } else if (p.kind === KIND.EYE) {
       // POLISH 5 (ART F3): the boss eye glows on, then goes out last – glow and core fade in the last eyeFade s

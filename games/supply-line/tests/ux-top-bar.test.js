@@ -69,7 +69,7 @@ test('U2: paused note and tutorial name the new buttons', () => {
 });
 
 test('U12: a tap on the locked wave button gives no toast – the button text is the only place', () => {
-  const tap = main.slice(main.indexOf('waveLocked(meta.tutorial, state.phase)) {'), main.indexOf('if (!ui.waveTap())'));
+  const tap = main.slice(main.indexOf('waveLocked(meta.tutorial, state.phase)) {'), main.indexOf('if (!ui.waveTap()'));
   assert.doesNotMatch(tap, /showToast/);
   assert.match(tap, /nudgeWave/);
   assert.match(lockText(0).sub, /Los geht/, 'the button names the step');

@@ -17,7 +17,7 @@ const TAU = Math.PI * 2;
 const slotX = (n, k, r) => (n === 2 ? (k === 0 ? -0.5 : 0.5) * r : 0);
 const trailPt = { x: 0, y: 0 }; // Probe „Sperrfeuer“: reused point of a tumble trail (no allocation per frame)
 
-export function createEnemyPass(ctx, { zoom, cull, signs, smoke }) {
+export function createEnemyPass(ctx, { zoom, cull, signs, smoke, smokeA }) {
   const shipSeen = new Map(); // ART B3.5: air ship id -> { x, dir } (heading of the bow)
   const hitIds = new Map(); // enemy id -> flash strength (reused every frame)
   const airIds = new Set(); // POLISH 5: ids of living air enemies this frame (their shots aim at the lifted body)
@@ -108,7 +108,7 @@ export function createEnemyPass(ctx, { zoom, cull, signs, smoke }) {
         ctx.beginPath(); ctx.arc(x, y, r * 1.55, 0, TAU); ctx.fill(); ctx.stroke();
         ctx.globalAlpha = 1;
       }
-      if (e.slowT > 0) softPuff(ctx, x, y, r * 2.2, 0.35, smoke()); // smoke ("Rauch") around slowed enemies, soft (ART F1)
+      if (e.slowT > 0) softPuff(ctx, x, y, r * 2.2, smokeA(), smoke()); // smoke ("Rauch") around slowed enemies, soft (ART F1)
       const ship = e.type === 'airship';
       if (ship) setEnemyLook({ ship: headingOf(e) });
       if (tumble) { // the body tilts to and fro (trudeln)

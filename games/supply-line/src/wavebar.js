@@ -7,6 +7,7 @@ import { fixPart } from './sim/supply.js';
 import { finaleAmmo, marchBetter } from './sim/finale.js';
 import { stormWord, broodWord } from './sim/breach.js';
 import { t, int, low } from './i18n.js';
+import { forecastable } from './sim/forecast.js';
 
 /**
  * Progress of the running wave: { total, left, done, share } – left = enemies alive plus enemies still to come,
@@ -163,7 +164,35 @@ export function chainFirst(fix, lower = false) {
  */
 export function callCost(f) {
   if (!f || !(f.lives > 0)) return null;
-  return f.fatal ? t('jetzt ✗ Niederlage') : t('jetzt ✗ −{n} ♥', { n: f.lives });
+  // QA-SOFORT 14.12.: a close wave shows the range of the call-now copies (sim/forecast.js callRange: low, lowFatal)
+  if (f.fatal) return f.low == null || f.lowFatal ? t('jetzt ✗ Niederlage') : t('jetzt ✗ Niederlage möglich');
+  if (f.low != null && f.low < f.lives) return t('jetzt ✗ {a} bis −{n} ♥', { a: f.low ? `−${f.low}` : '0', n: f.lives });
+  return t('jetzt ✗ −{n} ♥', { n: f.lives });
+}
+
+// QA-SOFORT 14.12. (Hafenfestung W14, Frostsee W12): the call button waits for the forecast and asks twice at a defeat.
+// One guard per page: `at` = the build phase it belongs to, `since` its first frame, `armed` the time of the first tap.
+const gate = { at: '', since: 0, armed: null };
+
+/**
+ * State of the call button for the build phase of `state`, f = callForecast() (null while it runs):
+ * 'wait' (no forecast yet, at most forecast.callWaitMs), 'armed' (a defeat, the first tap was given) or null.
+ */
+export function callGate(state, f, now = performance.now()) {
+  const F = CONFIG.forecast;
+  const at = `${state.seed}|${state.wave}|${state.phase}`;
+  if (gate.at !== at) Object.assign(gate, { at, since: now, armed: null });
+  if (!f && forecastable(state) && now - gate.since < F.callWaitMs) return 'wait';
+  return gate.armed != null && now - gate.armed < F.callArmMs ? 'armed' : null;
+}
+
+/** A tap on the call button: true = call the wave now. Waits for the forecast; at „✗ Niederlage“ only the second tap calls. */
+export function callTap(state, f, now = performance.now()) {
+  const g = callGate(state, f, now);
+  if (g === 'wait') return false;
+  if (f?.fatal && g !== 'armed') { gate.armed = now; return false; }
+  gate.armed = null;
+  return true;
 }
 
 /** QA 2026-12-02: second line of a forecast without empty towers. */

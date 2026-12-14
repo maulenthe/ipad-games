@@ -25,7 +25,7 @@ import { settingsModel, devAllowed } from './settings.js';
 import { attachInput } from './engine/input.js';
 import { pathTilesUnder, pickSlot } from './dodge.js';
 import { forecastJump, quietJump, jumpNoise, emptyJump, makeJumpPop, jumpBadgeOn } from './forecastjump.js';
-import { waveProgress, leadEnemy, callCost, showsAdvice, plainCover } from './wavebar.js';
+import { waveProgress, leadEnemy, callCost, callGate, callTap, showsAdvice, plainCover } from './wavebar.js';
 import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera, fitBoxView } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
@@ -485,7 +485,7 @@ const ui = createUI(document.getElementById('ui'), {
     // QA 2026-12-02: the tutorial calls no wave before the crossbows stand.
     // UX-Pass U12: the button already names the next step – a tap only lights it up, no second text as a toast.
     if (tutorialActive() && waveLocked(meta.tutorial, state.phase)) { ui.nudgeWave(); return; }
-    if (!ui.waveTap()) return; // QA 2026-12-01: a waiting „Neu: …“ card opens first
+    if (!ui.waveTap() || !callTap(state, callForecast())) return; // QA 2026-12-01: a waiting „Neu: …“ card opens first; QA-SOFORT 14.12.: forecast first, defeat asks twice
     const r = dispatch({ type: 'startWave' });
     // QA 07.12. (Kohlental W1): the bonus stands in the wave banner (a toast at the same place hid the banner).
     if (r.ok && r.bonus) { callBonus = r.bonus; held.flyFromHq(1, r.bonus, true); } // ART R1.4: the call gold flies as its own coin
@@ -1206,9 +1206,9 @@ function updateWaveButton() {
       // CEO 09.12. (Spaß-Tor „Depot mit Weiche“): an Arsenal that is not full yet says so before the early call.
       // QA SOFORT 09.12. (Kupferschlucht W12): per ammo – „Arsenal: Bolzen ✓ · Spulen 9/64“, not one sum.
       watchStores(state);
-      const ars = arsenalFill(state);
+      const ars = arsenalFill(state), g = callGate(state, callForecast()); // g (QA-SOFORT 14.12.): „Prognose rechnet …“, „Nochmal tippen“ at a defeat
       const fill = ars && ars.have < ars.cap ? ` · ${t('Arsenal: {goods}', { goods: ars.goods.map((x) => (x.have >= x.cap ? `${goodName(x.good)} ✓` : `${goodName(x.good)} ${fmt(x.have)}/${fmt(x.cap)}`)).join(' · ') })}` : '';
-      ui.setWave(call, `${t('+{gold} Gold', { gold: fmt(bonus) })}${fill} · ${when}`, true, !state.hold && state.countdown < 10, null, callCost(callForecast()));
+      ui.setWave(g === 'armed' ? t('Nochmal tippen: Welle {n} rufen', { n: state.wave + 1 }) : call, `${t('+{gold} Gold', { gold: fmt(bonus) })}${fill} · ${g === 'wait' ? t('Prognose rechnet …') : when}`, true, !state.hold && state.countdown < 10, null, callCost(callForecast()));
     }
     const piers = getMap(state.mapId).piers;
     defeat.note();

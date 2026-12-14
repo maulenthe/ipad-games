@@ -3,7 +3,7 @@
 // Moved from main.js unchanged; host = { state, titleOpen, advise, coverAdvice, crossbowFix, steerTrial, jump }.
 import { CONFIG } from './config.js';
 import { t, low } from './i18n.js';
-import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult, fireStep, waitsOut } from './sim/forecast.js';
+import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult, fireStep, waitsOut, callRange } from './sim/forecast.js';
 import { trialStep, trialSteps, trialStart, trialStepJob, trialResult, trialBetter, duelFireSteps, duelBetter, firePrice, goldPlanStart, goldPlanBetter } from './sim/trial.js';
 import { ammoBalance } from './sim/supply.js';
 import { forecastAmmoCause } from './sim/breach.js';
@@ -131,17 +131,23 @@ export function createForecastRun(host) {
     if (!fc.job) updateFinale(F.frameMs - (performance.now() - t0)); // SL-Lead 12.12.: Ausblick aufs Finale
   }
 
-  // QA-SOFORT 14.12. (Frostsee): where the forecast waits out the build phase (sim/forecast.js waitsOut), a second copy
-  // calls the wave now – the call button names what calling now costs („jetzt ✗ −6 ♥“). Runs after each forecast.
-  const cn = { base: null, job: null, shown: null };
+  // QA-SOFORT 14.12. (Frostsee): where the forecast waits out the build phase (sim/forecast.js waitsOut), copies call
+  // the wave now and a little later (CONFIG.forecast.callLeads) – the call button names what calling now costs, as a
+  // range on a close wave („jetzt ✗ 0 bis −12 ♥“, sim/forecast.js callRange). Runs after each forecast.
+  const cn = { base: null, jobs: [], res: [], shown: null };
   function updateCallNow(budgetMs) {
     const state = host.state();
-    if (!fc.shown || !waitsOut(state)) { Object.assign(cn, { base: null, job: null, shown: null }); return; }
-    if (cn.base !== fc.shown) Object.assign(cn, { base: fc.shown, job: forecastStart(state, { realOnly: true, now: true }) });
-    if (!cn.job) return;
+    if (!fc.shown || !waitsOut(state)) { Object.assign(cn, { base: null, jobs: [], res: [], shown: null }); return; }
+    if (cn.base !== fc.shown) {
+      const jobs = CONFIG.forecast.callLeads.map((lead) => forecastStart(state, { realOnly: true, now: true, lead })).filter(Boolean);
+      Object.assign(cn, { base: fc.shown, jobs, res: [] });
+    }
     const t0 = performance.now();
-    while (!forecastStep(cn.job, CONFIG.forecast.sliceTicks) && performance.now() - t0 < budgetMs);
-    if (cn.job.done) { cn.shown = forecastResult(state, cn.job); cn.job = null; }
+    while (cn.jobs.length && performance.now() - t0 < budgetMs) {
+      if (!forecastStep(cn.jobs[0], CONFIG.forecast.sliceTicks)) continue;
+      cn.res.push(forecastResult(state, cn.jobs.shift()));
+      if (!cn.jobs.length) cn.shown = callRange(cn.res);
+    }
   }
 
   /** The forecast of calling the next wave now (the call button's price): the forecast itself, unless it waits out. */

@@ -169,8 +169,8 @@ Befund v0.248.0 Kohlental W3 (1180 × 820, Bot `SOLID`, Tag gegen Nacht): Tag is
 **Prüfung Q:** `node tests/shot-day.mjs` je Biom (Kohlental, Salzküste, Bergpass, Frostsee; W3, gleicher Bau): Pixel-Test erweitert `day-plate.test.js` um alle Zeilen der Tabelle Q2. Bild: kein Fleck um das HQ (Boden 1 Feld neben dem HQ ≤ 3 % heller als Q3-Boden), außen heller als innen, keine graue Scheibe ohne Symbol. Ein Tester zeigt ohne Text auf „hier reicht mein Netz“ und „hier geht es bergab“.
 **Reihenfolge für den Lead:** Q1 + Q2 auf Kohlental (nur Werte in `theme.js`, kein System – vor dem Abendbericht, damit Mauritz die bessere Probe sieht) → bei „Tag“: Q3 je Biom, Kapitel I zuerst → Bergstriche. Bei „heute“: nur die Bergstriche (Nacht-Werte) und die Flieger-Kontur.
 
-### W. Winterfront: Wintertag, nur die Polarnacht ist Nacht (Art, 12.12., 07:37) – W1, W2, W4 gebaut (v0.293.19, v0.294.0, v0.300.0), Text in `ART_ARCHIV.md`
-**Offen bleibt W3** (Gegner und Effekte auf Schnee): Flieger mit Kontur 1,5 px und Schatten @ 0,35; Treffer als Schnee-Hauch `#ffffff` @ 0,6 → 0 in 0,25 s, Ø ≤ 0,4 Felder, höchstens 12 gleichzeitig; Rauch `#6a6660` @ 0,45. Prüfung W wie im Archiv.
+### W. Winterfront: Wintertag, nur die Polarnacht ist Nacht (Art, 12.12., 07:37) – W1, W2, W4 gebaut (v0.293.19, v0.294.0, v0.300.0), W3 gebaut (v0.344.0, `THEME.biomes.winterDay.hit`), Text in `ART_ARCHIV.md`
+**W3 gebaut v0.344.0** (Gegner und Effekte auf Schnee): Flieger mit Kontur 1,5 px und Schatten @ 0,35; Treffer als Schnee-Hauch `#ffffff` @ 0,6 → 0 in 0,25 s, Ø ≤ 0,4 Felder, höchstens 12 gleichzeitig; Rauch `#6a6660` @ 0,45. Prüfung W wie im Archiv.
 **Prüfung 12.12., 13:37 (Frostsee W10 bei Tag, Zoom 0,8 und 1,7):** Schnee, Pfad, Eis und Wald trennt man sofort; die Schneestangen zeigen den Netz-Rand. Schwach: Das Netz selbst (→ X).
 **Prüfung X, 12.12., 19:37 (Frostsee W10 bei Tag, Zoom 1, v0.306.0): bestanden.** Luftweg rot mit Kreuzen, kein Gold; Werkhallen lesen sich als Ziegel-Häuser mit Sheddach. Rest: Förderer-Platten (Sägewerk, Mine, Gasbohrung) sind helle Karten (L* 82 auf Schnee L* 81) → POLISH.
 

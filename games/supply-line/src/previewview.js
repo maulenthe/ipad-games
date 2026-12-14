@@ -46,7 +46,8 @@ export function previewNodes([label, items, piers, ratio, cover, more, supply0, 
   const extra = [detailChip, strChip, coverAct ? null : coverChip].filter(Boolean);
   // QA-Spaß 06.12. (Frostsee, Probe Werk-Vorrang): „Luft-Welle: ★ Flakwerk?“ – one tap gives the works ★.
   // Probe „★ als Tausch“ (QA-Spaß 14.12., Frostsee): both ways with their ♥, one tap per way.
-  const swapChip = steer?.ways ? el('div', { class: 'chip supply steer swap' }, el('b', {}, steer.text),
+  const swapChip = steer?.ways ? el('div', { class: `chip supply steer swap${steer.flip ? ' flip' : ''}` }, el('b', {}, steer.text),
+    ...(steer.flip ? [el('small', { class: 'flip' }, steer.flip)] : []),
     ...steer.ways.map((w) => el('button', { class: `way${w.best ? ' best' : ''}${w.lost ? ' lost' : ''}${w.now ? ' now' : ''}`, 'aria-pressed': String(w.now),
       onclick: () => handlers.onSteer?.(w.id, w.rivals) }, el('span', {}, `★ ${w.name}`), el('em', {}, w.result)))) : null;
   const steerChip = steer?.ways ? swapChip : steer ? el('button', { class: 'chip supply go steer', 'aria-label': steer.text, onclick: () => handlers.onSteer?.(steer.id, steer.rivals) },

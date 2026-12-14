@@ -1,5 +1,6 @@
 // QA-Spaß 06.12. (Frostsee): the wave preview asks „Luft-Welle: ★ Flakwerk?“ before wave 8 and gives ★ on a tap.
-// node games/supply-line/tests/shot-steer-preview.mjs <out.png> [lang] [w17]
+// node games/supply-line/tests/shot-steer-preview.mjs <out.png> [lang] [w17] [foundry|flakworks]
+// 4th argument (QA-Spaß 14.12., „Neu: ★ … hält jetzt besser.“): the ★ stands on that works before the load.
 // Probe „★ als Tausch“ (14.12.): `w17` takes the FLAK_F stand after W17 (both ways, the better one gets the tap);
 // any `wN` the stand after wave N (QA-SOFORT 14.12.: `w21` – forecast „hält“, call button „jetzt ✗ Niederlage“).
 import { startServer } from '../../../scripts/serve.mjs';
@@ -7,7 +8,7 @@ import { serialize } from '../src/sim/save-format.js';
 import { playBot } from './helpers.js';
 import { FLAK_F, FLAK_F_NOSTEER } from './bots-frost.js';
 
-const [out = 'steer-preview.png', lang = 'de', at = ''] = process.argv.slice(2);
+const [out = 'steer-preview.png', lang = 'de', at = '', prio = ''] = process.argv.slice(2);
 // CEO 06.12.: the question shows only when the trial (sim/steertrial.js) finds that ★ saves lives – so the state is
 // taken after the bot built its first flak in the build phase before wave 8 (without a flak ★ changes nothing).
 let s = /^w\d+$/.test(at) ? playBot(FLAK_F, { mapId: 'frostsee', rules: 'campaign', spend: true, grow: false, untilWave: Number(at.slice(1)) }) : null;
@@ -15,6 +16,7 @@ if (!s) playBot(FLAK_F_NOSTEER, { mapId: 'frostsee', rules: 'campaign', spend: t
   if (!s && st.wave === 7 && st.phase === 'build' && st.countdown < 27) s = JSON.parse(JSON.stringify(st));
 } });
 s.countdown = 30;
+if (prio) for (const b of s.buildings) if (b.type === 'foundry' || b.type === 'flakworks') b.prio = b.type === prio;
 const save = serialize(s);
 
 let pw;

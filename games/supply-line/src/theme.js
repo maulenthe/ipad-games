@@ -161,7 +161,11 @@ const BIOMES = {
     light: { glow: '#ffc06a', glowA: 0, blend: 'color', dusk: '#a9b5c3', duskA: 0.30, pathShare: 0.5,
       pool: { color: '#ffe2a8', alpha: 0.10, depot: 0.6, hq: 1.2, blend: 'soft-light' },
       stakes: { step: 1.5, h: 0.36, w: 0.06, tipH: 0.1, color: '#3a4049', tip: '#d4a24c', shadow: 'rgba(40,55,90,0.28)', shadowLen: [0.18, 0.1] } },
-    air: { outline: '#2a2f2c', outlineW: 1.5, shadow: [0.25, 0.25], shadowA: 0.30 },
+    // ART W3 „Gegner und Effekte auf Schnee“: cloth on snow is only ≈ 1.2 : 1 – contour and a stronger shadow carry the
+    // flyer; a hit is a white snow breath (Ø size tiles, alpha → 0 in life s, ≤ max live) instead of gold sparks;
+    // smoke around slowed enemies @ smokeA.
+    air: { outline: '#2a2f2c', outlineW: 1.5, shadow: [0.25, 0.25], shadowA: 0.35 },
+    hit: { color: '#ffffff', alpha: 0.6, life: 0.25, size: 0.4, max: 12 }, smokeA: 0.45,
     factory: { light: '#ffc87a', glowMul: 1, smoke: '#6a6660', lifeMul: 1.3 },
     snowEdge: { color: 'rgba(255,255,255,0.75)', width: 2 },
     grid: '#2f3a48', plate: '#a7b1bd', // raw site plate a step darker than the snow
@@ -485,6 +489,7 @@ export const THEME = {
     flakRing: '#9aa35e', flakPuff: '#3a3a36', tracer: '#ffd36b', muzzle: '#ffd36b',
     // ART T „Panzer spricht“: ricochet and bounce mark (night / day), the Kratzer sparks by day (Q2)
     rico: '#c9cdd2', ricoDay: '#4a5058', sparkDay: '#e07a2c',
+    slowSmoke: 0.35, // alpha of the smoke around slowed enemies (a biome may set its own smokeA, ART W3)
   },
   // ART E3.3 Boss-Auftritt: heavy shadow, metal rim (only bosses have one), leviathan crest, colossus plates, eye glow.
   // Sizes in tiles unless noted; rim/outline in world px.

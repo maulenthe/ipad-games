@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.343.0',
+  version: '0.344.3',
 };
 
 export const CONFIG = {
@@ -762,7 +762,13 @@ export const CONFIG = {
   forecast: { fromWave: 1, sliceTicks: 20, frameMs: 4, checkSeconds: 0.25, refreshSeconds: 3, maxTicks: 12000,
     // QA 07.12. (Frostsee W8): a tower empty for at least this share of the forecast wave counts as „leer“ – the
     // preview names the cause at its maker („Flak leer – Flakwerk bekommt zu wenig Eisen“), a build pop says so.
-    emptyShare: 0.8 },
+    emptyShare: 0.8,
+    // QA-SOFORT 14.12. (Hafenfestung W14, Frostsee W12: a fast tap called a lost wave before the button named the
+    // price): the call button takes a tap only once the forecast is there, at most callWaitMs after the wave; at
+    // „✗ Niederlage“ the first tap arms it and a second tap within callArmMs calls the wave (wavebar.js callTap).
+    // callLeads (QA-SOFORT 14.12., Frostsee W12: a close wave swings 0 to −12 ♥ within 3 s of carrier timing): the
+    // call-now copies call at these seconds of build phase from the forecast's moment; the button shows the range.
+    callWaitMs: 4000, callArmMs: 3000, callLeads: [0, 1, 2] },
   // CEO 2026-12-02: a build advice of the wave preview is tried on a copy first (sim/trial.js). openWeight: a path
   // point no tower reaches counts this many times when the trial picks the tile of the new tower.
   trial: { openWeight: 3 },
@@ -1066,6 +1072,9 @@ export const CONFIG = {
   // a reading one), Frostsee (the flak lesson shrinks below 8 ♥), Polarnacht (probe „Meisterstufe im Finale“),
   // Salzküste (HQ II without research: crossbows alone 8 → 12 ♥), Eisgang (bridge bot with the flak kit and the
   // Leitstelle falls W23 – the steep late waves punish the spare gold in the HQ).
+  // Re-measured 14.12. on the longer maps (v0.344.1, BALANCE.md): still no further map – Bergpass (valley bot wins with
+  // the Leitstelle), Hafenfestung (first storm costs a blind net only 2 ♥, Tross match falls W12), Eisgang (with the
+  // Frostsee kit and the Leitstelle the bridge bot loses), Salzküste (crossbows alone win 8 ♥), Ausgeschöpft (L21).
   hqBranches: ['kupferschlucht', 'rostfluss', 'eisenkessel', 'gletscher', 'nordlager'],
   // Probe „Werk mit Weiche“ (Paket E Scheibe 3, SL 1.1 Punkt 4, 09.12.): maps where a processing factory (a recipe with
   // inputs) can be upgraded, one way for good. Tempo = faster (more output, needs more raw goods); Sparwerk = every
