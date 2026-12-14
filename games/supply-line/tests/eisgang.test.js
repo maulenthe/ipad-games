@@ -287,8 +287,8 @@ test('view: the link over the ice gets a dashed line and a crack mark; nothing a
 });
 
 test('bots: passive loses; the bridge way wins (30–46 min), the ice alone loses after the thaw', (t) => {
-  const opts = { mapId: ID, rules: 'campaign', spend: true };
-  assert.equal(playBot(PASSIVE_E, opts).phase, 'lost');
+  const opts = { mapId: ID, rules: 'campaign', spend: true, grow: true }; // QA 14.12.: W22–W26 need the saved gold in towers
+  assert.equal(playBot(PASSIVE_E, { ...opts, grow: false }).phase, 'lost');
   const bridge = playBot(BRIDGE_E, opts);
   assert.equal(bridge.phase, 'won', `bridge: wave ${bridge.wave}`);
   assert.ok(bridge.lives >= 10, `${bridge.lives} lives`);
@@ -324,7 +324,7 @@ test('bots: after the thaw the bridge way of the card holds the old plan; giving
   const gaveUp = playBot(ICE_E, { ...opts, onWave: give });
   assert.equal(gaveUp.phase, 'lost', `give up: W${gaveUp.wave} ${gaveUp.lives} ♥`);
   assert.equal(playBot(ICE_E, opts).phase, 'lost', 'ice only, nothing done');
-  const plan = playBot(BRIDGE_E, opts);
+  const plan = playBot(BRIDGE_E, { ...opts, grow: true }); // QA 14.12.: the late waves need the saved gold in towers
   assert.ok(bridgeWay.wave - gaveUp.wave >= 1, `bridge way W${bridgeWay.wave} vs give up W${gaveUp.wave}`);
   assert.equal(plan.phase, 'won');
   assert.ok(bridgeWay.phase === 'lost' || plan.lives - bridgeWay.lives >= 6, `plan before the thaw ${plan.lives} ♥ vs bridge way ${bridgeWay.lives} ♥`);
@@ -341,7 +341,7 @@ test('Luftweg: flyers follow the river round the knee; the flak belongs on the b
   for (const [c, r] of pts.slice(1, 4)) assert.ok(map.wetAt(c, r), `over the river at (${c},${r})`);
   assert.ok(map.air.len < map.routes[0].len * 0.8, `short cut: ${map.air.len.toFixed(0)} vs ${map.routes[0].len.toFixed(0)} tiles`);
   const opts = { mapId: ID, rules: 'campaign', spend: true };
-  const bank = playBot(BRIDGE_E, opts);
+  const bank = playBot(BRIDGE_E, { ...opts, grow: true }); // QA 14.12.: the late waves need the saved gold in towers
   assert.equal(bank.phase, 'won');
   assert.ok((bank.stats.killsBy.flak ?? 0) >= 5, `flak kills ${bank.stats.killsBy.flak}`);
   const noAir = new Set(['gaswell', 'flakworks', 'flak']);

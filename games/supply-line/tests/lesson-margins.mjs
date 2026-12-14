@@ -46,7 +46,8 @@ export const ROWS = [
   ['vorposten', 'link', LINK_V, c('vorposten', { spend: 'mixed' })], ['vorposten', 'split', SPLIT_F, c('vorposten', { spend: 'mixed' })],
   ['hafenfestung', 'all', ALL_H, c('hafenfestung', { each: stormReact(waveGroups, applyAction) })], ['hafenfestung', 'middle', MIDDLE_H, c('hafenfestung')],
   ['frostsee', 'flak', FLAK_F, c('frostsee', { grow: true })], ['frostsee', 'bows', CROSS_F, c('frostsee')],
-  ['eisgang', 'bridge', BRIDGE_E, c('eisgang')], ['eisgang', 'noflak', bare(BRIDGE_E), c('eisgang')], ['eisgang', 'ice', ICE_E, c('eisgang')], ['eisgang', 'corner', CORNER_E, c('eisgang')],
+  // Eisgang (QA-Spaß 14.12., „die neuen Wellen fragen nichts“): W22–W26 need the saved gold in towers (grow).
+  ['eisgang', 'bridge', BRIDGE_E, c('eisgang', { grow: true })], ['eisgang', 'noflak', bare(BRIDGE_E), c('eisgang', { grow: true })], ['eisgang', 'ice', ICE_E, c('eisgang', { grow: true })], ['eisgang', 'corner', CORNER_E, c('eisgang', { grow: true })],
   ['gletscher', 'ice', ICE_G, c('gletscher')], ['gletscher', 'valley', VALLEY_G, c('gletscher')],
   ['ausgeschoepft', 'main', MAIN_A, c('ausgeschoepft', { retire: true, cap: { sawmill: 4 }, spend: 'surplus', each: worksFrom(12) })], ['ausgeschoepft', 'noway', MAIN_A, c('ausgeschoepft', { retire: true, cap: { sawmill: 4 }, spend: 'surplus' })],
   // Nordlager (QA 12.12., lateHp 1.5): every row brings the lane to tier 3 on the hard line, as the card after W10 says.

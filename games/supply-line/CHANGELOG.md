@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.347.0 – 2026-12-14 · Eisgang: Die letzten Wellen verlangen dein Gold
+- **Ab Welle 22 wechseln sich schwere Käfer-Kolonnen und große Luftflotten ab.** W23 bringt 16 Panzerkäfer, W24 10 Luftschiffe mit 32 Fliegern, W25 18 Käfer mit einem Schwarm, W26 12 Luftschiffe mit 36 Fliegern. Vorher kam man ohne einen Bau ab Welle 21 mit 9 ♥ durch – und hatte 3.000 Gold übrig.
+- **Wer jetzt spart, verliert.** Ohne Bau ab Welle 21 fällt die Linie in Welle 26. Steckst du das Gold in neue Türme (Flak am Westarm, Mörser und Armbrüste am Ufer), hältst du alles. Die Vorschau warnt rechtzeitig: vor Welle 24 „−12 ♥“, vor Welle 26 „Niederlage“.
+- **Leicht bleibt nachsichtig:** Dort hältst du auch ohne Bau (24 ♥).
+
 ## v0.346.0 – 2026-12-14 · Polarnacht: Ausblick aufs Finale
 - **Die Wellen-Vorschau zeigt in der Polarnacht nach Welle 20 das Finale.** Wie im Nordlager rechnet sie alle Wellen bis Welle 25 durch: Was passiert, wenn du nichts mehr baust? Was bringt mehr Nachschub, was bringt dein Gold als Ausbau? Jeder Weg steht mit Preis und Ergebnis da.
 - **Die echte Gefahr steht jetzt im Bild.** Wer ab Welle 19 Gold spart, verliert schon in Welle 22 – die Bolzen gehen aus, nicht die Brut ist schuld. Die Vorschau sagt das vorher: „Niederlage schon in Welle 22 · Türme ohne Munition“.

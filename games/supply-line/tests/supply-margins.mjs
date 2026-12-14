@@ -25,7 +25,7 @@ export const SUPPLY_ROWS = [
   ['vorposten', LINK_V, c('vorposten', { spend: 'mixed' }), PASSIVE_V],
   ['hafenfestung', ALL_H, c('hafenfestung'), PASSIVE_H],
   ['frostsee', FLAK_F, c('frostsee', { grow: true }), PASSIVE_F], // late waves need the gold spent (09.12.)
-  ['eisgang', BRIDGE_E, c('eisgang'), PASSIVE_E],
+  ['eisgang', BRIDGE_E, c('eisgang', { grow: true }), PASSIVE_E], // QA 14.12.: late waves need the saved gold (grow)
   ['gletscher', ICE_G, c('gletscher'), PASSIVE_G],
   // Meisterstufe (12.12.): a player with tier 3 on the hard line (lateHp 1.3).
   ['nordlager', EAST_N, c('nordlager', { retire: true, tierCap: 2, each: masterTier(0) }), PASSIVE_N],

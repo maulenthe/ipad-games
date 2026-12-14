@@ -21,14 +21,16 @@ test('Bergpass: Arsenal at the tower cluster with the early call holds like Umsc
   assert.ok(ars.lives >= 18, `Arsenal keeps ${ars.lives} ♥`);
 });
 
-test('Eisgang: the early call needs the Arsenal – with Umschlag at every depot the line falls', (t) => {
-  const ars = play('eisgang', 1, true);
-  const ums = play('eisgang', 0, true);
+// QA-Spaß 14.12. (Eisgang W22–W26 need the saved gold in towers, grow): the old Eisgang moment (Arsenal 10 ♥, Umschlag
+// L26 with the early call) came from bots that stopped building. With towers for the late gold the wide network carries
+// the early call (Umschlag 16 ♥, Arsenal at every depot 2 ♥); without the call the Arsenal at every depot holds too.
+test('Eisgang: the Arsenal at every depot holds without the early call; with the call the wide network is the way', (t) => {
+  const ars = play('eisgang', 1, false);
+  const arsCall = play('eisgang', 1, true);
+  const umsCall = play('eisgang', 0, true);
   assert.equal(ars.phase, 'won', `Arsenal: ${cell(ars)}`);
-  assert.ok(ars.lives >= 8, `Arsenal keeps ${ars.lives} ♥`);
-  assert.equal(ums.phase, 'lost', `Umschlag: ${cell(ums)}`);
-  // without the early call Umschlag holds: neither way wins everywhere
-  const calm = play('eisgang', 0, false);
-  assert.equal(calm.phase, 'won', `Umschlag ohne Rufen: ${cell(calm)}`);
-  t.diagnostic(`Eisgang mit Rufen: Arsenal ${cell(ars)} · Umschlag ${cell(ums)} · Umschlag ohne Rufen ${cell(calm)}`);
+  assert.ok(ars.lives >= 10, `Arsenal keeps ${ars.lives} ♥`);
+  assert.equal(umsCall.phase, 'won', `Umschlag mit Rufen: ${cell(umsCall)}`);
+  assert.ok(arsCall.phase === 'lost' || arsCall.lives < umsCall.lives, `Arsenal mit Rufen ${cell(arsCall)} vs Umschlag ${cell(umsCall)}`);
+  t.diagnostic(`Eisgang: Arsenal ${cell(ars)} · mit Rufen Arsenal ${cell(arsCall)} · Umschlag ${cell(umsCall)}`);
 });

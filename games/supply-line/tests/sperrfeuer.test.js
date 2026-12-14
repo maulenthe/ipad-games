@@ -99,7 +99,7 @@ test('every flak card on a map with the rule names it with the values from CONFI
 
 test('bots: with the rule the flak pays – the flak bot holds, without flak the bolts fly past and the line falls', (t) => {
   // Measured 09.12. (lateHp 2.55): flak bot 13 ♥ (rule off: 12 ♥), without flak W16 either way – but there 184 bolts miss.
-  const opts = { mapId: 'eisgang', rules: 'campaign', spend: true };
+  const opts = { mapId: 'eisgang', rules: 'campaign', spend: true, grow: true }; // QA 14.12.: late waves need the saved gold
   const noAir = new Set(['gaswell', 'flakworks', 'flak']);
   const gone = new Set(BRIDGE_E.filter((o) => o[0] === 'flak').map((o) => `${o[1]},${o[2]}`));
   const bare = BRIDGE_E.filter((o) => !noAir.has(o[0]) && !(o[0] === 'upgrade' && gone.has(`${o[1]},${o[2]}`)));

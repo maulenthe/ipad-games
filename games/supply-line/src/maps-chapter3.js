@@ -150,9 +150,14 @@ export const CHAPTER_3 = {
       // Kurs 2 (14.12., „Kapitel III länger“): 27 waves. The late waves change between the two things the north bridge
       // feeds – armour columns (mortar shells) and flocks along the river (flak, Sperrfeuer) – then both at once. Before,
       // W16–W25 were only flocks and airships (chapter skeleton) – now beetles, a swarm and both at once ask for mortars too.
+      // QA-Spaß 14.12. („die neuen Wellen fragen nichts“: ab W21 nichts gebaut, mit 9 ♥ gewonnen, 3.159 Gold übrig): W22–W26
+      // change between heavy beetle columns (mortars) and big air fleets (flak). tests/late-idle-try.mjs: BRIDGE_E to W21,
+      // then no build → falls W26; the same bot with grow (towers for the saved gold) holds 15 ♥. Easy forgives (24 ♥).
+      // Measured: a ground wave mixed into the last air wave dried the flak of a weaker net at once (16 → 0 ♥) – kept apart.
       late: [null, [['beetle', 5, 1.4, 4]], null, [['flyer', 28, 0.3, 6]], [['airship', 4, 3, 6]], null,
-        [['swarm', 30, 0.12, 8]], [['flyer', 32, 0.3, 4]], null, [['beetle', 6, 1.4, 4]], [['airship', 6, 2.5, 8]],
-        [['flyer', 24, 0.3, 4], ['beetle', 5, 1.4, 6]]],
+        [['swarm', 30, 0.12, 8]], [['flyer', 32, 0.3, 4], ['beetle', 12, 1.2, 6]], [['beetle', 16, 1, 4]],
+        [['airship', 10, 2.2, 8], ['flyer', 32, 0.3, 4]], [['beetle', 18, 1, 4], ['swarm', 30, 0.12, 8]],
+        [['airship', 12, 2, 8], ['flyer', 36, 0.3, 4]]],
       // Probe „Sperrfeuer“ (09.12.): flak and crossbows together hold the late flocks easily (2.2: 15 → 15 ♥ late), so the
       // late ramp rose to 2.55. 14.12. (27 waves, tests/late-map-try.mjs, arsenal-moment.test.js): 2.42 → BRIDGE_E 11 ♥ in
       // 41 min (late −4, with new towers 15 ♥), early calls with Arsenal 10 ♥, with Umschlag lost W26 – the Arsenal's
