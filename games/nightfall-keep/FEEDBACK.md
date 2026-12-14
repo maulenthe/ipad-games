@@ -10,6 +10,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA-Spaß, 2026-12-14) **Felskuppen und Berge (Nachtzinne, v0.115.0): Note 7/10, Verständlichkeit 7/10.** Gespielt per Playwright (1180 × 820, Touch, Deutsch): Nachtzinne Nacht 1, Zoom heraus. Keine Konsolenfehler. Trägt: Die Berge am Rand mit Schneekappe und Kiefern geben der Karte Tiefe; die Kuppen sind keine Pyramiden mehr. Nicht: Die runden grauen Kuppen nahe der Burg lesen sich aus der Entfernung wie Felsbrocken, nicht wie Hügel mit Turm-Bonus. Idee: Auf einer freien Kuppe ein kleines Zeichen „▲ Reichweite +“, solange dort kein Turm steht.
 
 
 
