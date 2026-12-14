@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.340.3 – 2026-12-14 · Vorposten: Saboteure gegen gleich viele Läufer gemessen (Codex #130)
+- **Saboteure gefährden das Netz, nicht die Leben.** Gleicher Bot, Normal, Seeds 1–5: mit Saboteuren 16 ♥, mit gleich vielen Läufern an ihrer Stelle 12 ♥. Läufer haben andere Werte; die Messung zeigt die Wirkung der Schnitte nicht allein. Keine Spieländerung, nur eine Messung (`tests/d6-vorposten.mjs`).
+
 ## v0.340.2 – 2026-12-14 · Spielstand: mehr beschädigte Stände erkannt (Codex #128, #129)
 - **Die letzte lesbare Sicherung springt auch dann ein, wenn im Hauptspielstand Gegner-, Transport-, Geschoss- oder Effektlisten fehlen oder Forschung und Statistik kaputt sind** (Codex #128).
 - **Ein beschädigtes Gebäude im Hauptspielstand verdeckt die Sicherung nicht mehr** (Codex #129).
