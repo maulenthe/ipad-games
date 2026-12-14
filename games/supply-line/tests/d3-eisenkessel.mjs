@@ -41,12 +41,14 @@ console.log(JSON.stringify({ map: 'eisenkessel', wave: 15, difficulty: 'normal',
 // Supply D3_PLAYWRIGHT and D3_CHROMIUM to already installed tools; no dependency is added.
 if (process.env.D3_PLAYWRIGHT) {
   if (!busySnapshot) throw new Error('No active enemies captured');
+  const dpr = Number(process.env.D3_DPR ?? 1);
+  if (![1, 2].includes(dpr)) throw new Error('D3_DPR must be 1 or 2');
   const { startServer } = await import('../../../scripts/serve.mjs');
   const pw = await import(process.env.D3_PLAYWRIGHT);
   const server = await startServer(0);
   const browser = await pw.chromium.launch(process.env.D3_CHROMIUM ? { executablePath: process.env.D3_CHROMIUM } : {});
   try {
-    const page = await browser.newPage({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 1 });
+    const page = await browser.newPage({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: dpr });
     await page.goto(`http://127.0.0.1:${server.address().port}/games/supply-line/`);
     const result = await page.evaluate(async snapshot => {
       const { createRenderer } = await import('./src/render.js');
@@ -70,6 +72,6 @@ if (process.env.D3_PLAYWRIGHT) {
         p99Ms: samples[118], maxMs: samples.at(-1), over16ms: samples.filter(n => n > 16).length,
         samples: samples.length, enemies: snapshot.enemies.length, buildings: snapshot.buildings.length };
     }, busySnapshot);
-    console.log(JSON.stringify({ renderer: 'Chromium, 1180x820, DPR 1, zoom 1; isolated synchronous draw, warm cache', ...result }));
+    console.log(JSON.stringify({ renderer: `Chromium, 1180x820, DPR ${dpr}, zoom 1; isolated synchronous draw, warm cache`, ...result }));
   } finally { await browser.close(); server.close(); }
 }
