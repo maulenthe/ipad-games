@@ -74,6 +74,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- Spielstand-Robustheit D2: Hauptstand mit fehlendem Spielfeld oder ungültigem Gold/Leben gilt als unvollständig, das Spiel lädt die Sicherung (Codex, #126) – v0.335.1
 - Gletscher „Die Tasche wird leer“: Lernkarte rechnet live mit den eigenen Minen (`live: 'reserve'`, `stageReserve`), Tipp nennt die Wahl Flak gegen Ader (QA-Spaß 14.12.) – v0.335.0
 - Balance: Erschwernis „Zähe Bosse“ Boss-LP ×1,75 → ×2,5 (kostet jetzt Herzen wie die anderen ×1,2-Erschwernisse) – v0.334.5
 - QA-SOFORT Gletscher: Fußspur im Schnee (Weg Stufe 0) dunkler und größer – neue Ketten über Eis und Schnee sind vor dem ersten Fluss sichtbar – v0.334.4

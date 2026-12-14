@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.335.1 – 2026-12-14 · Sicherung greift bei mehr beschädigten Spielständen
+- Die letzte lesbare Sicherung wird auch bei weiteren beschädigten Grunddaten eines Hauptspielstands verwendet (fehlendes Spielfeld, ungültiges Gold oder Leben).
+
 ## v0.335.0 – 2026-12-14 · Gletscher: Die Karte rechnet mit deinen Minen
 - **„Die Tasche wird leer“ rechnet jetzt live:** Die Lernkarte nach Welle 10 nennt keine feste Welle mehr. Sie rechnet mit deinen Minen: „Bei deinem Abbau ist das Feld mit 254 Erz nach etwa Welle 18 leer.“ Mehr Minen in der Tasche = früher leer.
 - **Eine Wahl statt eines Rezepts:** Die Karte sagt nicht mehr, was du bauen sollst. Sie nennt die Wahl: Bevor in Welle 12 die 12 Flieger kommen – baust du zuerst die Flak oder den Weg zur Ader?
