@@ -6,6 +6,7 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-14) Eisgang W26, Turm-Fenster Armbrust (v0.345.2): Oben steht rot „Keine Munition“, darunter „1 / 30 leer in W27“. Das sind zwei Aussagen zum selben Lager. – Vorschlag: Bei 1–2 Schuss oben „Fast leer“ (orange) statt „Keine Munition“.
 - [ ] (Art, 2026-12-14) Messingküste W5 Start (v0.341.3, 1180 × 820): Der Gesten-Hinweis „Ein Finger ziehen … / Zwei Finger spreizen …“ liegt auf der Tipp-Karte „Tipp: Tippe auf einen Turm … 2 Ausbaulinien“; deren Text scheint durch beide Zeilen. – Vorschlag: Eine Meldung zur Zeit (U6, `msgqueue.js`): Tipp-Karte wartet, bis der Gesten-Hinweis endet.
 - [ ] (QA, 2026-12-14) Kohlental bei Tag W8 (v0.340.4, 1180 × 820, Start-Zoom): Die neue Halde neben den Sägewerken liest sich als flache graue Scheibe, wie ein Zelt oder ein Stein. Spitze und Schienenspur sehe ich kaum. – Vorschlag: Halde dunkler (Kohle-Grau), Spitze höher, Schienenspur mit mehr Kontrast. → Auftrag ART AD (FEEDBACK, Art 14.12.) Stand v0.344.0 (QA, Kohlental W5): nach v0.343.0 weiter hellgrau wie ein Stein, die Spitze lese ich nicht.
 - [ ] (QA, 2026-12-14) Wellen-Vorschau Frostsee W18 (v0.340.4): Nach dem ★-Tipp steht unter „Prognose: ✓ hält“ die Zahl „+19 ♥“. Sie liest sich wie ein Gewinn von 19 Leben. – Vorschlag: „19 ♥ bleiben“.

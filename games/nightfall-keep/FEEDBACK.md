@@ -10,6 +10,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [SOFORT] (QA, 2026-12-14) **Frostmark Tag 10 (v0.123.0, 1180 × 820): Die Karte „Das Eis trägt: Eispfad“ verdeckt den Eispfad.** Gespielt mit `siegeBot` bis Nacht 9, dann Tag und Nacht 10 im Browser. Die Karte links oben liegt genau über dem Weg aus Nordwesten und über seinem Schild (nur „…ht · 18 Gegner · 1 Oger“ lesbar). Die neue Gefahr ist an dem Tag versteckt, an dem sie kommt. Keine Konsolenfehler. Erwartung: Ich sehe den neuen Weg und die Karte zugleich. Vorschlag: Die Karte rechts unten zeigen, oder die Kamera beim Öffnen auf den Eispfad schieben.
+
 > **Feature-Entscheidungen des Gesellschafters (07.12., 23:15).** Volle Liste mit Kommentaren: `ENTSCHEIDUNGEN.md`. **Ja zur Probe NK 3.0:** „Graupass-Probe“, „Freier Bau“, „Gewachsenes Gelände“ und „Freie Mauern“ stehen alle auf **Ausbauen** – der Umbau der übrigen Karten ist freigegeben. **Alte Spielstände dürfen gelöscht werden („clean Start“):** Für NK 3.0 ist keine Migration alter Stände nötig; ein alter Stand startet sauber neu (Ausnahme von der Regel „Spielstände nicht brechen“, nur NK 3.0). In der Nacht 07./08.12. baut eine interaktive CEO-Session die Pakete A–C (Sperre beachten).
 
 - [ ] [SOFORT] (Gesellschafter über CEO, 2026-12-07 23:15) **Feature-Entscheidungen umsetzen** (Wortlaut in `ENTSCHEIDUNGEN.md`):
