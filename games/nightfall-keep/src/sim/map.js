@@ -83,7 +83,7 @@ export function compassOf(x, y) {
 /** Camera bounds of the village ground. */
 export function villageBounds(terrain) {
   const r = terrain.buildRadius * CONFIG.camera.villageShare;
-  return { minX: -r, minY: -r, maxX: r, maxY: r };
+  return { minX: -r, minY: -r, maxX: r, maxY: r, ...terrain.view };
 }
 
 /** The village plus the marked entrances of all active attack roads. */

@@ -111,10 +111,12 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 65. ~~**NK-141 Freie Kuppe zeigt den Turm-Bonus (v0.116.1, QA-Spaß 14.12.)**~~ – erledigt: `freeHills(state)` in `sim/terrain.js` (Hügel im Baugebiet ohne Turm; Test `hill-sign.test.js`), Schild `drawHillSigns` in `render-signs.js` nach allen anderen Schildern (weicht aus), nur am Tag.
 
-### Übergabenotiz (2026-12-14, v0.116.1)
+66. ~~**NK-142 Die Klippe zählt (v0.117.0, QA-Spaß 14.12. 7/10)**~~ – erledigt: Klippenwacht-Meer 110 px näher, Dünenweg an der Klippe entlang, Hügel `[250, 120, 72]` an der Kante (Schild „▲ Klippe:“ über `THEME.signs.cliffGap` in `render-signs.js`), `terrain.view` erweitert `villageBounds` (Startbild mit Küste). Tests in `hill-sign.test.js` und `camera.test.js`; Bot-Grenzen in `maps.test.js` bleiben grün.
+
+### Übergabenotiz (2026-12-14, v0.117.0)
 
 - **Gelände:** `paintLandscape` malt einmal ins statische Bild. Berge `mountain`, Kuppen `crag`, Hügel `hill`, Küste `paintCoast` (`src/coast.js`, `THEME.coast`; Brandung je Bild in `water.js`).
-- **Küste:** Die Graskante liegt nie weiter als `river.width / 2 + footprint` vom Meer (Test): sonst stünden Häuser auf der Felswand.
+- **Küste:** Die Graskante liegt nie weiter als `river.width / 2 + footprint` vom Meer (Test). `terrain.view` (optional) weitet das Startbild einer Karte (`villageBounds`).
 - **Bergfried:** Stufe = `castleProjectLevel`; Werte in `CONFIG.castle`; Fenster `openKeep`; Burghof `keep-yard.js`.
 - **Mauern/Licht/Dorf:** `render-walls.js`, `drawLights`, `villagers`, `farmPlots`, `windGust`.
 - **Werkzeug:** Bild einer Karte: `window.__game.start(map, seed)`, `dispatch({ type: 'startNight' })`, dann `cam.zoom/x/y` setzen.
