@@ -9,7 +9,7 @@ import { t } from './i18n.js';
 import { mapName } from './menumodel.js';
 import { endlessOffered } from './sim/endless.js';
 import { shiftOf } from './shiftview.js';
-import { summarize, idleGold } from './sim/stats.js';
+import { summarize, idleGold, spareGold } from './sim/stats.js';
 import { getMap } from './sim/map.js';
 import { enterResult, recordOf, pointsOf } from './records.js';
 import { scoreOf } from './sim/score.js';
@@ -77,7 +77,7 @@ export function createEndFlow(host) {
     const state = host.state();
     const m = summarize(state);
     const b = breachView();
-    if (m.idle && b?.offNet) m.idle = idleGold(state.gold, state.lives, m.startLives, crossbowRoom(state), true);
+    if (m.idle && b?.offNet) m.idle = idleGold(spareGold(state), state.lives, m.startLives, crossbowRoom(state), true);
     // QA 2026-12-02 (Kohlental W13): too little ammo → the gold line names the factories of the reason, not crossbows.
     if (m.idle && b?.reason === 'ammo' && b.fix) m.idle = { ...m.idle, fix: b.fix };
     return m;

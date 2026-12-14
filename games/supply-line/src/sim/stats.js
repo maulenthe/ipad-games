@@ -379,6 +379,14 @@ export function reportHead(m) {
 }
 
 /**
+ * QA 14.12. (Salzküste W24): the gold the player could still spend before the lost wave – the gold at the call (sim/waves.js
+ * stats.callGold), not the loot of the wave that broke through. In the build phase (or an old save) the gold now.
+ */
+export function spareGold(state) {
+  return state.phase === 'build' ? state.gold : (state.stats?.callGold ?? state.gold);
+}
+
+/**
  * QA 2026-11-30: gold the player leaves lying while enemies break through. Returns null while no
  * lives are missing or the gold buys fewer than CONFIG.stats.idleTowers crossbows.
  */
@@ -531,7 +539,7 @@ export function summarize(state) {
     goods,
     history: s.history.map((h) => ({ wave: h.wave, lives: h.lives })),
     leak,
-    idle: won ? null : idleGold(state.gold, state.lives, startLives(state), crossbowRoom(state)),
+    idle: won ? null : idleGold(spareGold(state), state.lives, startLives(state), crossbowRoom(state)),
     idleFp: won ? null : idleResearch(state),
     tip,
     tip2,

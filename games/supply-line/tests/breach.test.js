@@ -8,7 +8,8 @@ import { getMap, gateSpot } from '../src/sim/map.js';
 import { breachReport, pathCoverage } from '../src/sim/breach.js';
 import { playBot, PASSIVE, SOLID } from './helpers.js';
 import { PASSIVE_R } from './bots-rost.js';
-import { summarize, endTips } from '../src/sim/stats.js';
+import { summarize, endTips, spareGold } from '../src/sim/stats.js';
+import { startWave } from '../src/sim/waves.js';
 import { PASSIVE_M } from './bots-messing.js';
 
 const camp = (mapId = 'kohlental') => createState(1, mapId, 'normal', 'campaign');
@@ -141,4 +142,19 @@ test('at the tower limit of the challenge breach, counter and end tips ask only 
   } finally {
     CONFIG.maps.kohlental.campaign = camp0;
   }
+});
+
+test('QA 14.12. (Salzküste W24): the defeat names the gold of the last build phase, not the loot of the lost wave', () => {
+  const s = playBot(SOLID, { untilWave: 3 });
+  assert.equal(s.phase, 'build');
+  const before = s.gold;
+  startWave(s);
+  assert.equal(s.stats.callGold, before, 'the call keeps the gold of the build phase');
+  s.gold = before + 400; // the loot of the running wave
+  assert.equal(spareGold(s), before);
+  s.phase = 'build';
+  assert.equal(spareGold(s), before + 400, 'in the build phase the gold now');
+  delete s.stats.callGold;
+  s.phase = 'lost';
+  assert.equal(spareGold(s), before + 400, 'an old save without callGold: the gold now');
 });

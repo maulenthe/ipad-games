@@ -266,6 +266,9 @@ export function startWave(state, early = false) {
     for (let i = 0; i < g.count; i++) queue.push({ t: g.delay + i * g.interval, type: g.type, route: air ? map.airRoute : routeOf(gi, i, routes, g.front) });
   });
   queue.sort((a, b) => a.t - b.t);
+  // QA 14.12. (Salzküste W24): the defeat names the gold of the last build phase, not the loot of the lost wave
+  // (optional field, old saves fall back to state.gold)
+  state.stats.callGold = state.gold;
   state.gold += bonus;
   recordEarn(state, bonus);
   state.stats.earlyGold = (state.stats.earlyGold ?? 0) + bonus;

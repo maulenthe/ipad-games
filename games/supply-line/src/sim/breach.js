@@ -9,7 +9,7 @@ import { towerStats, towerRange, topTier } from './towers.js';
 import { isAir } from './combat.js';
 import { buildCost } from './talents.js';
 import { modMul } from './modifiers.js';
-import { ensureStats, topLeak, armorCut } from './stats.js';
+import { ensureStats, topLeak, armorCut, spareGold } from './stats.js';
 import { towerRoom, crossbowRoom, buildLimit, gateLeak } from './challenge.js';
 import { waveStorms } from './waves.js';
 import { missingLink, linkAdvice, ammoBalance, fixAdvice } from './supply.js';
@@ -627,7 +627,8 @@ function causeReport(state, needs = null) {
   // QA 2026-12-01: at the tower limit of the challenge the advice never asks for more towers.
   const capped = towerRoom(state) === 0;
   // QA 2026-12-02: unused gold is part of the reason ("628 Gold nicht genutzt").
-  const spare = state.gold >= B.idleGold ? `${t('Du hattest noch {n} Gold übrig.', { n: int(state.gold) })} ` : '';
+  const gold = spareGold(state);
+  const spare = gold >= B.idleGold ? `${t('Du hattest noch {n} Gold übrig.', { n: int(gold) })} ` : '';
   if (cov.inReach < B.coverLowSeconds) {
     // QA 2026-12-02: the red stretch outside the network – the step that works now is a depot first.
     const share = gap ? gapNetShare(state, gap) : 1;

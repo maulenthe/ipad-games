@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.345.1 – 2026-12-14 · Zahlen nach der Niederlage und an der gefrorenen Pumpe stimmen
+- **Nach einer Niederlage nennt das Spiel das Gold, das du vor der Welle hattest.** Vorher zählte „du hattest 1.089 Gold übrig“ auch die Beute der verlorenen Welle mit, die du gar nicht mehr ausgeben konntest. Jetzt steht dort das Gold der letzten Bauphase, auch im Rat „Gold nicht genutzt“.
+- **Eine gefrorene Ölpumpe (Polarnacht) zeigt 0/min.** Vorher stand dort „≈ 25/min“, obwohl sie noch nichts fördert.
+
 ## v0.345.0 – 2026-12-14 · Eisgang dauert länger
 - **Eisgang hat jetzt 27 statt 25 Wellen (etwa 41 Minuten).** Die späten Wellen bringen nicht mehr nur Flieger und Luftschiffe: Käferkolonnen, ein Schwarm und am Ende Flieger mit Käfern zugleich. Dann brauchst du auch spät Mörser und das Eisen von der Nordbrücke, nicht nur die Flak.
 - **Früh rufen bleibt ein Risiko.** Wer jede Welle früh ruft, hält bis zum Ende nur mit dem Arsenal an den Depots. Mit Umschlag fällt die Linie in Welle 26.

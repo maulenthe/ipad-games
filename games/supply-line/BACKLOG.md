@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **v0.345.1:** Alles Große wartet: Salzküste (Spaß-Tor „Tasche“ ab 15.12., 01:47), ★-Umsetzen (Spaß-Tor ★ ab 15.12., 08:44), Feuer/Polarnacht-Wege (Spaß-Tor Feuer seit 14.12., 17:05 fällig), Nordlager 27 (QA „letzter Wald“), Weiche II (Probe-Platz). Salzküste mit Depot-Weiche nachgemessen: Umschlag II trägt weiter reine Armbrüste (12 ♥ statt L23) → bleibt ohne. Darum Fehler aus POLISH (falsche Zahlen): Gold nach der Niederlage, gefrorene Pumpe.
 > **v0.344.3 (QA-SOFORT Frostsee W12 erledigt):** Prognose = echter Ruf je Tick, aber W12 (`FLAK_F`) springt 0 bis −12 ♥ binnen 3 s Bauphase (Träger-Takt, nicht ★-Zähler; Messung `tests/callnow-try.mjs [map] [botfile] [bot] [welle]`, Env `WAITS`, `PRIO`, `RESET`). Ruf-Knopf rechnet `CONFIG.forecast.callLeads` [0, 1, 2] und zeigt die Spanne (`callRange` in `sim/forecast.js`, Test `call-range.test.js`). Hafenfestung W14 ist stabil (−10/−11).
 > **v0.345.0 – Eisgang 27 Wellen** (Kurs 2, Punkt 6): eigenes `late` (12 Einträge, Käfer 5/6/5, Schwarm, Flieger, Luftschiffe), `lateHp` 2,42 (schmal: 2,4 kostet spät nur 1 ♥, 2,44 kippt das Arsenal). Messung `tests/late-map-try.mjs <map> <botfile> <BOT[:grow|:iron|:easy]>` (Env `LATE`, `LATEHP`) – nicht `late-try.mjs` (das ist die Kapitel-III-Tabelle). Kapitel III jetzt 25–28; Gletscher/Polarnacht erst nach ihrem Spaß-Tor, Nordlager hängt an den Wald-Tests.
 > **Nächstes Item: Kurs 2 weiter** – Salzküste als dritte Karte mit endlichen Feldern nach dem Spaß-Tor „Die Tasche wird leer“ (CEO ab 15.12., `tests/salz-mid-try.mjs`). Bis dahin: SL 1.1 Punkt 5 – Weiche II (Feldwerkstatt, Fernversorgung, Exerzierplatz) ändert nie ein Ergebnis, auch mit größerer Zahl nicht (`tests/switch-niche-try.mjs [karten|all] [weichen]`, Env `FX`, ≈ 5 Min. für alle mit 2 Prozessen; Tabelle `BALANCE.md` v0.343.0). Sie braucht ein neues Ziel → Umbau in Ebenen nur als Probe (≤ 3 offene Proben), Idee unter „Ideen“. Sparmunition fast Pflicht (12/15). `tech-pick.mjs` hängt nur hinten an – früher Platz zählt (Bergpass Forschungsflügel 20 ♥).
@@ -76,6 +77,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- Fehler (POLISH): Niederlage nennt das Gold der letzten Bauphase (`stats.callGold`, `spareGold`), gefrorene Pumpe 0/min; QA-Idee „Äcker im Netz“ gemessen, nicht gebaut (`tests/farm-net-try.mjs`) – v0.345.1
 - D2 Folge: ungültige Gegner- oder Trägereinträge → Sicherung laden (Codex, #138) – v0.344.5
 - D3 Eisenkessel W15: Zeichenschritte profiliert, Platte ≈ 70 %, Wegpfeile ≈ 17 % (Codex, #135) – v0.344.4
 - QA-SOFORT Ruf-Knopf: wartet auf die Prognose (höchstens 4 s), fragt bei „✗ Niederlage“ zweimal (`callGate`/`callTap` in `wavebar.js`) – v0.344.2

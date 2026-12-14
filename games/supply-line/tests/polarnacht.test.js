@@ -18,6 +18,7 @@ import { EN } from '../src/lang/en.js';
 import { checkWaveEnd, wavePreview } from '../src/sim/waves.js';
 import { netGaps, gapAlert, gapText } from '../src/netgap.js';
 import { migrate } from '../src/sim/migrate.js';
+import { factoryView } from '../src/factoryview.js';
 import { SAVE_VERSION } from '../src/sim/state.js';
 import { playBot, masterTier } from './helpers.js';
 import { frozenFor, pumpInTime } from '../src/sim/coldoil.js';
@@ -277,6 +278,10 @@ test('Feuer am Osttor, Stufe 2: the oil is frozen – a pump runs after 2 whole 
   assert.match(toolNote(ID, 'pump', at(24, 'wave')), /^⚠ Zu spät/);
   assert.ok(EN.text['⚠ Zu spät: Die Pumpe taut erst nach dem Finale.'].startsWith('⚠') && EN.text['Gefroren bis nach dem Finale']);
   assert.match(readFileSync(new URL('../src/infomodel.js', import.meta.url), 'utf8'), /thawsTooLate\(state, b\.thawAt\) \? \[t\('Gefroren bis nach dem Finale'\)/);
+  // QA 13.12. (POLISH, Polarnacht W24): a frozen pump shows 0/min, not the nominal „≈ 25/min“
+  assert.match(readFileSync(new URL('../src/infomodel.js', import.meta.url), 'utf8'), /made: b\.status === 'frozen' \? 0 :/);
+  const pumpDef = CONFIG.buildings.pump;
+  assert.equal(factoryView({ recipe: pumpDef.recipe, time: pumpDef.recipe.time, input: {}, inCap: {}, output: {}, outCap: 6, made: 0 }).rate, '0/min');
   assert.ok(EN.text['Das Öl ist gefroren: Die Pumpe läuft erst {n} Wellen nach dem Bau.'] && EN.text['Gefroren · läuft nach Welle {n}'] && EN.text['🔥 {n} Brut verbrannt']);
   // the advice: without a running pump it names the lead time, with one the plain second way
   const b = { boss: 'colossus', brood: 'swarm', n: 12, hard: ['Großkaliber'], fire: true };

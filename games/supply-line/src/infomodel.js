@@ -490,7 +490,8 @@ export function createInfoModel(host) {
         const r = d.recipe;
         const first = r && Object.keys(r.out)[0];
         if (r) factory = factoryView({ recipe: r, time: recipeTime(state, b), input: b.input, inCap: d.inCap, output: b.output, outCap: d.outCap,
-          made: flow.perMinute(state, b, 'made', first), waiting: b.status === 'noInput' });
+          // QA 13.12. (Polarnacht W24): a frozen pump makes nothing – 0/min, not the nominal „≈ 25/min“
+          made: b.status === 'frozen' ? 0 : flow.perMinute(state, b, 'made', first), waiting: b.status === 'noInput' });
         // Probe „Werk mit Weiche“ (Ausgeschöpft): Tempo or Sparwerk as an upgrade card like the depot ways.
         if (r && factoryBranching(state, b)) {
           // the measured pace is kept per factory, stage, wave and phase: a live number would rebuild the card (taps get lost)
