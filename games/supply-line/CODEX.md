@@ -14,6 +14,8 @@ SLC-030 Bergpass (#94, #97, #99: Steigung, Seilbahn, Steigungsband) und SLC-031 
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
+- 14.12. · D2 Folge vorbereitet: Ungültige Einträge in der Gebäudeliste verdecken nach Migration keine lesbare Sicherung mehr. Die Prüfung erfasst Typen der Einträge, nicht die vollständigen Gebäudeinhalte.
+
 - 14.12. · D2 Folge: Fehlende oder falsch typisierte Spiellisten sowie fehlende Technik-/Statistikobjekte verdecken das Backup nicht mehr. Die Strukturprüfung folgt auf die Migration und validiert keine einzelnen Einträge.
 - 14.12. · D2 Folge: Hauptstände mit fehlendem Spielfeld oder ungültigem Gold/Leben werden nach Migration nicht mehr statt eines lesbaren Backups geladen. Die Prüfung deckt Grundfelder ab, keine vollständige Validierung.
 - 13.12. · D6 Vorposten: Das Verbund-Botnetz gewann auf Normal mit und ohne Saboteure (Seeds 1–5 jeweils 16 bzw. 14 ♥); ohne Saboteure fehlen zugleich Gegner, die Vergleichsgruppen sind also nicht gleich stark. Nachbau: `node games/supply-line/tests/d6-vorposten.mjs`.
