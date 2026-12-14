@@ -1417,6 +1417,7 @@ export const EN = {
     'Ausbau: {paths} ({gold} Gold) → {end}': 'Upgrades: {paths} ({gold} gold) → {end}',
     'Diese Welle: {text}': 'This wave: {text}',
     '{path} für alle {n} · {gold} Gold': '{path} for all {n} · {gold} gold',
+    '{path} für {k} von {n} · {gold} Gold': '{path} for {k} of {n} · {gold} gold',
     '{gold} Gold ausgeben? Tippe noch einmal': 'Spend {gold} gold? Tap again',
     '→ Finale: {end}': '→ Finale: {end}',
     '→ Finale: {end} · zu wenig {good}': '→ Finale: {end} · not enough {good}',

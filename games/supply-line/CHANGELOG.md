@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.341.0 – 2026-12-14 · „Für alle“ hilft auch mit wenig Gold
+- **Der Knopf „für alle“ kauft jetzt so viele Ausbauten, wie dein Gold reicht.** Beispiel Salzküste Welle 20: „Präzision für 2 von 15 · 120 Gold“. Vorher stand dort „für alle 15 · 900 Gold“ grau, und der Knopf tat nichts, bis das ganze Gold da war.
+- **Zuerst der Turm, den du angetippt hast, dann die Türme mit den meisten Abschüssen.** Sie stehen dort, wo gekämpft wird. Die anderen folgen mit dem nächsten Tipp.
+- Ab 300 Gold fragt der Knopf weiter einmal nach („Tippe noch einmal“). Reicht das Gold für keinen Ausbau, bleibt er grau und nennt den Preis für alle.
+
 ## v0.340.4 – 2026-12-14 · Frostsee: Die ★-Vorschau sagt, wann die ♥ gelten
 - **Der Kopf der ★-Zeile nennt die Welle:** „★ an welches Werk? ♥ nach Welle 19:“. Die ♥ unter „★ Gießerei“ und „★ Flakwerk“ sind die Leben nach dieser Welle, kein Verlust. Vorher stand dort „★ bis Welle 19“, und „7 ♥“ las sich wie ein Verlust.
 - **Gemessen, nicht gebaut:** Reine Luftwellen machen ★ Flakwerk nicht öfter zur besseren Wahl. Die Flak bekommt auch mit ★ an der Gießerei genug Eisen; im stehenden Netz fehlen Bolzen (Tabelle in `BALANCE.md`).

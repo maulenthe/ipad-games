@@ -193,30 +193,40 @@ test('balance: upgrades are worth it – the same bot with upgrades gets further
 });
 
 // QA-Spaß 13.12. (Salzküste: „Präzision ×24 – 24 einzelne Ausbauten, eine Klickorgie“): one tap for all towers of a type
-// at the same stage – all or none, only towers at the same next tier.
-test('upgradeSame: every crossbow at the same stage takes the upgrade in one action, all or none', () => {
+// at the same stage – only towers at the same next tier. QA-Spaß 14.12.: with gold for some, it buys those – the tapped
+// tower first, then the ones with the most kills.
+test('upgradeSame: every crossbow at the same stage takes the upgrade in one action, as many as the gold pays', () => {
   const s = rich();
   const ids = [];
-  for (const [c, r] of [[9, 5], [11, 5], [13, 5], [9, 9]]) {
+  for (const [c, r] of [[9, 5], [11, 5], [13, 5], [9, 9], [11, 9], [13, 9], [7, 5]]) {
+    if (ids.length === 4) break;
     const r0 = build(s, 'crossbow', c, r);
     if (r0.ok) ids.push(r0.id);
   }
-  assert.ok(ids.length >= 3, 'three or more crossbows stand');
-  const [a, b, ...rest] = ids;
+  assert.equal(ids.length, 4, 'four crossbows stand');
+  const [a, b, c, d] = ids;
   assert.equal(up(s, b, 0).ok, true, 'one crossbow is a stage ahead');
   const cost = XB.paths[0].tiers[0].cost;
-  const n = ids.length - 1;
-  // Too little gold for all: nothing happens.
-  s.gold = cost * n - 1;
+  const tower = (id) => s.buildings.find((x) => x.id === id);
+  tower(c).kills = 3;
+  tower(d).kills = 9;
+  // No gold for one: nothing happens.
+  s.gold = cost - 1;
   const short = applyAction(s, { type: 'upgradeSame', id: a, path: 0 });
   assert.equal(short.ok, false);
   assert.match(short.reason, /Nicht genug Gold/);
-  assert.equal(s.buildings.find((x) => x.id === a).ups?.[0] ?? 0, 0);
-  s.gold = cost * n;
-  const r = applyAction(s, { type: 'upgradeSame', id: a, path: 0 });
+  assert.equal(tower(a).ups?.[0] ?? 0, 0);
+  // Gold for two of three: the tapped one and the one with the most kills.
+  s.gold = cost * 2 + 1;
+  const part = applyAction(s, { type: 'upgradeSame', id: a, path: 0 });
+  assert.deepEqual(part.ids, [a, d], 'tapped tower first, then the most kills');
+  assert.equal(s.gold, 1);
+  assert.equal(tower(c).ups?.[0] ?? 0, 0, 'the third waits for gold');
+  // The rest: the last one at stage 0 alone is no longer „the same stage“ as the tapped one – tap it.
+  s.gold = cost;
+  const r = applyAction(s, { type: 'upgradeSame', id: c, path: 0 });
   assert.equal(r.ok, true);
-  assert.deepEqual(r.ids, [a, ...rest], 'the crossbow a stage ahead is left out');
+  assert.deepEqual(r.ids, [c]);
   assert.equal(s.gold, 0);
-  for (const id of [a, ...rest]) assert.equal(s.buildings.find((x) => x.id === id).ups[0], 1);
-  assert.equal(s.buildings.find((x) => x.id === b).ups[0], 1, 'the one ahead stays at stage 1');
+  for (const id of ids) assert.equal(tower(id).ups[0], 1, 'all four at stage 1');
 });

@@ -249,16 +249,18 @@ export function checkTowerUpgrade(state, b, path) {
  */
 export function sameStage(state, b, path) {
   const next = nextTier(b, path, state);
-  if (!next) return { ids: [], cost: 0 };
+  if (!next) return { ids: [], cost: 0, per: 0, k: 0 };
   const ids = [];
-  let cost = 0;
-  for (const x of [b, ...state.buildings.filter((y) => y !== b && y.type === b.type)]) {
+  // QA-Spaß 14.12. („für alle“ only helps with much gold): the tapped tower first, then the towers with the most kills –
+  // they stand where the fight is. With too little gold for all, the first k take the upgrade.
+  const others = state.buildings.filter((y) => y !== b && y.type === b.type).sort((p, q) => (q.kills ?? 0) - (p.kills ?? 0));
+  for (const x of [b, ...others]) {
     const c = checkTowerUpgrade(state, x, path);
     if (nextTier(x, path, state)?.tier !== next.tier || !(c.ok || c.rule === 'gold')) continue;
     ids.push(x.id);
-    cost += next.cost;
   }
-  return { ids, cost };
+  const k = Math.min(ids.length, Math.floor(state.gold / next.cost));
+  return { ids, cost: ids.length * next.cost, per: next.cost, k };
 }
 
 export function upgradeTower(state, b, path) {

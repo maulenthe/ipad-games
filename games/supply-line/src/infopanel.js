@@ -468,7 +468,9 @@ export function createInfoPanel(info, host) {
       const a = infoRefs.allModel?.[i];
       const armed = a && allArm.key === `${infoRefs.allId}|${i}` && allArm.until > performance.now();
       const txt = !a ? '' : armed ? t('{gold} Gold ausgeben? Tippe noch einmal', { gold: fmt(a.cost) })
-        : t('{path} für alle {n} · {gold} Gold', { path: infoRefs.allName[i], n: a.n, gold: fmt(a.cost) });
+        // QA-Spaß 14.12.: with gold for some, the button buys those („Präzision für 10 von 15 · 600 Gold“)
+        : a.k && a.k < a.n ? t('{path} für {k} von {n} · {gold} Gold', { path: infoRefs.allName[i], k: a.k, n: a.n, gold: fmt(a.cost) })
+          : t('{path} für alle {n} · {gold} Gold', { path: infoRefs.allName[i], n: a.n, gold: fmt(a.cost) });
       if (c.dataset.t !== txt) { c.dataset.t = txt; c.textContent = txt; }
       const btn = c.parentElement;
       btn.classList.toggle('short', !!a?.short);

@@ -138,14 +138,15 @@ function runAction(state, action) {
       if (action.path !== 0 && action.path !== 1) return { ok: false, reason: t('Unbekannter Pfad') };
       return upgradeTower(state, b, action.path);
     }
-    case 'upgradeSame': { // QA-Spaß 13.12. (Klickorgie): every tower of the type at the same stage, all or none
+    case 'upgradeSame': { // QA-Spaß 13.12. (Klickorgie): every tower of the type at the same stage – as many as the gold pays
       const b = state.buildings.find((x) => x.id === action.id);
       if (!b || !def(b.type).tower) return { ok: false, reason: t('Nur für Türme') };
       const same = sameStage(state, b, action.path);
       if (!same.ids.length) return upgradeTower(state, b, action.path); // the lock reason of the single upgrade
-      if (state.gold < same.cost) return { ok: false, reason: t('Nicht genug Gold ({n} benötigt)', { n: same.cost }) };
-      for (const id of same.ids) upgradeTower(state, state.buildings.find((x) => x.id === id), action.path);
-      return { ok: true, ids: same.ids };
+      if (!same.k) return { ok: false, reason: t('Nicht genug Gold ({n} benötigt)', { n: same.per }) };
+      const ids = same.ids.slice(0, same.k);
+      for (const id of ids) upgradeTower(state, state.buildings.find((x) => x.id === id), action.path);
+      return { ok: true, ids };
     }
     case 'setTarget': {
       const b = state.buildings.find((x) => x.id === action.id);
