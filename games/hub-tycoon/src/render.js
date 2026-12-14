@@ -1,4 +1,5 @@
 import { queueView } from './queueview.js';
+import { boardingCues } from './sim/boarding-cues.js';
 // Drawing only – never mutates game state. Style: "Streckennetz auf Kartenpapier" (ART.md).
 import { openingGoal } from './sim/early-game.js';
 import { drawSprite, loadSprite, planeSpriteNames, rivalPlaneSpriteName, terminalSpriteName } from './sprites.js';
@@ -20,7 +21,7 @@ const L = THEME.line;
 const RADIUS = { 1: 9, 2: 11, 3: 13.5 }; // screen px by city size
 const NEW_CITY_DAYS = 4; // pulse + fade-in duration of a new city
 const CHECK_DAYS = 0.3; // how long the income of a landing stays visible
-const QUEUE_WIDTH = CONFIG.ui.queueDestinations * CONFIG.ui.queueSymbolSpacing; // screen pixels
+const QUEUE_WIDTH = (CONFIG.ui.queueDestinations + 1) * CONFIG.ui.queueSymbolSpacing; // screen pixels
 const tmp = { x: 0, y: 0, angle: 0 };
 const previewPoint = { x: 0, y: 0, angle: 0 };
 
@@ -51,7 +52,12 @@ export function createRenderer(canvas) {
   const mapLayer = document.createElement('canvas');
   const mctx = mapLayer.getContext('2d');
   const queues = new WeakMap();
+  const queueOrigins = new Map();
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let observedState = null;
+  let previousPlanes = null;
+  let boardingTick = -1;
+  let boarding = [];
   let mapKey = '';
   let dpr = 1;
 
@@ -166,10 +172,10 @@ export function createRenderer(canvas) {
     ctx.setLineDash([10 * px, 9 * px]);
     ctx.lineCap = 'round';
     ctx.lineWidth = L.route * px;
-    ctx.strokeStyle = d.valid === false ? K.danger : K.preview;
+    ctx.strokeStyle = d.valid === false ? K.warn : K.preview;
     if (d.target) {
       ctx.setLineDash([]);
-      ctx.strokeStyle = d.valid === false ? K.danger : THEME.routes[nextColorIndex(state)];
+      ctx.strokeStyle = d.valid === false ? K.warn : THEME.routes[nextColorIndex(state)];
       arcPath(d.from, d.target);
     } else {
       ctx.beginPath();
@@ -211,7 +217,7 @@ export function createRenderer(canvas) {
       const y = at.y - (lines.length - i) * 18 * px;
       ctx.strokeStyle = K.labelHalo;
       ctx.strokeText(text, at.x, y);
-      ctx.fillStyle = i ? K.danger : K.ink;
+      ctx.fillStyle = i ? K.warn : K.ink;
       ctx.fillText(text, at.x, y);
     });
   }
@@ -450,41 +456,77 @@ export function createRenderer(canvas) {
       const cap = capacity(id, state);
       let record = queues.get(ap);
       if (!record || record.tick !== state.tick || record.cap !== cap) {
-        record = { tick: state.tick, cap, status: queueStatus(ap, cap, state.rhythm) };
+        const status = queueStatus(ap, cap, state.rhythm);
+        record = { tick: state.tick, cap, status, view: queueView(status, cap) };
         queues.set(ap, record);
       }
       if (c.x < left || c.x > right || c.y < top || c.y > bottom) continue;
       // Left of the city the row ends at the city, so it never reaches into a neighbour's line.
       const queueEnd = onRight ? null : c.x - r - 5 * px;
-      drawQueue(record.status, cap, onRight ? lx : left + 9 * px, queueEnd, c.x, c.y, rr, bottom - CONFIG.camera.hudBottom * px, px);
+      drawQueue(id, record.status, record.view, onRight ? lx : left + 9 * px, queueEnd, c.x, c.y, rr, bottom - CONFIG.camera.hudBottom * px, px);
     }
   }
 
-  function drawQueue(status, cap, x0, xEnd, cityX, cityY, cityRadius, bottomLimit, px) {
-    const view = queueView(status, cap);
+  function drawQueue(cityId, status, view, x0, xEnd, cityX, cityY, cityRadius, bottomLimit, px) {
     if (!status.waiting) return;
     const u = CONFIG.ui;
-    if (xEnd !== null) x0 = Math.max(x0, xEnd - view.symbols.length * u.queueSymbolSpacing * px);
+    if (xEnd !== null) x0 = Math.max(x0, xEnd - (view.symbols.length + (view.overflow ? 1 : 0)) * u.queueSymbolSpacing * px);
     // A single arc makes terminal pressure visible without a large table on the map.
     const ring = cityRadius + u.queueRingOffset * px;
     ctx.strokeStyle = K.inkFaint;
     ctx.lineWidth = u.queueRingWidth * px;
     ctx.beginPath(); ctx.arc(cityX, cityY, ring, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = view.fill >= 0.9 ? K.queueAlert : view.fill >= 0.7 ? K.warn : K.accent;
+    ctx.strokeStyle = view.full ? K.queueAlert : K.accent;
     ctx.beginPath(); ctx.arc(cityX, cityY, ring, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * view.fill); ctx.stroke();
     const rowY = cityY + 22 * px <= bottomLimit ? cityY + 18 * px : cityY - 18 * px;
+    const origins = boarding.length ? new Map() : null;
+    if (origins) queueOrigins.set(cityId, origins);
     view.symbols.forEach((dest, index) => {
       const x = x0 + index * u.queueSymbolSpacing * px + u.queueSymbolRadius * px;
+      if (origins && !origins.has(dest)) origins.set(dest, { x, y: rowY });
       disk(ctx, x, rowY, u.queueDiscRadius * px, K.white, K.inkFaint, px);
       drawCitySymbol(ctx, dest, x, rowY, u.queueSymbolRadius * px);
-      ctx.font = `600 ${u.queueCountPx * px}px ${THEME.font}`;
-      ctx.textAlign = 'left';
-      ctx.lineWidth = 3 * px; ctx.strokeStyle = K.labelHalo;
-      const count = String(view.counts[index]);
-      const tx = x + (u.queueDiscRadius + 2) * px;
-      ctx.strokeText(count, tx, rowY + 5 * px);
-      ctx.fillStyle = K.ink; ctx.fillText(count, tx, rowY + 5 * px);
     });
+    if (view.overflow) {
+      ctx.font = `700 ${u.queueCountPx * px}px ${THEME.font}`;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = K.ink;
+      ctx.fillText('+', x0 + view.symbols.length * u.queueSymbolSpacing * px, rowY + 5 * px);
+    }
+  }
+
+  function updateBoarding(state, now) {
+    if (observedState !== state) {
+      observedState = state; previousPlanes = null; boardingTick = -1; boarding = [];
+    }
+    boarding = boarding.filter(cue => now - cue.start < CONFIG.ui.boardingCueMs);
+    if (state.tick !== boardingTick) {
+      boardingTick = state.tick;
+      const observed = boardingCues(previousPlanes, state.planes);
+      previousPlanes = observed.next;
+      if (!reducedMotion.matches) {
+        const room = Math.max(0, CONFIG.ui.boardingCueLimit - boarding.length);
+        for (const cue of observed.cues.slice(0, room)) boarding.push({ ...cue, start: now });
+      }
+    }
+    if (reducedMotion.matches) boarding = [];
+  }
+
+  function drawBoarding(state, px, now) {
+    for (const cue of boarding) {
+      const plane = state.planes.find(item => item.id === cue.planeId && item.mode === 'air');
+      if (!plane || !CITY[cue.from] || !CITY[cue.dest]) continue;
+      const t = Math.max(0, Math.min(1, (now - cue.start) / CONFIG.ui.boardingCueMs));
+      arcPoint(plane.from, plane.to, ease(plane.t), tmp);
+      const start = queueOrigins.get(cue.from)?.get(cue.dest) ?? CITY[cue.from];
+      const x = start.x + (tmp.x - start.x) * t;
+      const y = start.y + (tmp.y - start.y) * t;
+      ctx.save();
+      ctx.globalAlpha = 1 - t;
+      disk(ctx, x, y, CONFIG.ui.queueDiscRadius * px, K.white, K.inkFaint, px);
+      drawCitySymbol(ctx, cue.dest, x, y, CONFIG.ui.queueSymbolRadius * px);
+      ctx.restore();
+    }
   }
 
   function draw(state, cam, view, now = 0) {
@@ -498,7 +540,10 @@ export function createRenderer(canvas) {
     drawPreview(state, view, px, now);
     drawConnections(state, view, px, now);
     drawPlanes(state, px);
+    updateBoarding(state, now);
+    queueOrigins.clear();
     drawAirports(state, cam, view, px, now);
+    drawBoarding(state, px, now);
   }
 
   return { resize, draw };

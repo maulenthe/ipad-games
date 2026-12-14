@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.61.6 · 2026-12-14 · Wartende auf der Karte
+
+- Flughäfen zeigen bis zu sechs kompakte Ziel-Symbole statt langer Zahlenreihen. Ein Symbol steht für bis zu zehn Wartende; ein Plus zeigt weitere an. Die genauen Zahlen stehen im Flughafenfenster.
+- Beim Abflug wandert ein Ziel-Symbol zum Flugzeug. Der Füllring wird rot, wenn das Terminal voll ist; die erste Route ist nun braun, damit der Warnring erkennbar bleibt.
+
 ## v0.61.5 · 2026-12-14 · Flughafenausbau in der Probe
 
 - Der Ausbau eines gefüllten Terminals wurde im aktiven Zehn-Minuten-Touch-Lauf geprüft. Eine Gegenprobe auf dem iPad steht noch aus.

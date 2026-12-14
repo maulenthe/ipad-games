@@ -375,6 +375,7 @@ export function airportPanel(state, id, ctx) {
       el('span', { class: 'big' }, int(total)), ' warten',
       el('span', { class: 'muted' }, ` · ${int(cap)} Plätze`)),
     el('div', { class: 'meter' }, el('div', { class: `meter-fill ${full ? 'bad' : total / cap > 0.7 ? 'warn' : ''}`, style: `width:${Math.min(100, (100 * total) / cap)}%` })),
+    total ? el('small', { class: 'muted' }, `Auf der Karte: ein Symbol für bis zu ${CONFIG.ui.queuePassengersPerSymbol}; + steht für weitere.`) : null,
     full ? el('p', { class: 'warn-text' }, overloadDaysLeft === 0
       ? 'Terminal voll. Die Reputation sinkt. ' + fullHint
       : `Terminal voll. Noch ${span(overloadDaysLeft)} bis zum Rufverlust. ` + fullHint) : null,

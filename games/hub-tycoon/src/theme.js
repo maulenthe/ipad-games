@@ -46,7 +46,7 @@ export const THEME = {
     rivalPreview: '#9c80aa',
   },
   // Route colours in the order new routes receive them.
-  routes: ['#e2483d', '#2f6fdb', '#f2b632', '#3aa05a', '#8a4fd0', '#1aa6a6', '#f07a2b', '#e05a9c'],
+  routes: ['#8c5a32', '#2f6fdb', '#f2b632', '#3aa05a', '#8a4fd0', '#1aa6a6', '#f07a2b', '#e05a9c'],
   font: '-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif',
   line: {
     route: 6,

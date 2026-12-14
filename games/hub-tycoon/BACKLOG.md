@@ -36,6 +36,8 @@ Reihenfolge: Spaß der ersten 15 Minuten → Mittelspiel → Inhalte → Politur
 - Das zweite Flugzeug kommt nach 1,5 bis 3 Minuten. Falls Mauritz es zu früh findet: Startgeld senken, nicht das Tempo.
 
 ### HT-102 Warteschlange als Figuren-Reihe wie in Mini Metro (M)
+- **Stand v0.61.6:** Bis zu sechs Zielblöcke mit je bis zu zehn Reisenden, Plus bei weiteren, roter Voll-Ring, Einsteigezeichen (bei reduzierter Bewegung aus) und bestehende Landemünze. Flughafenfenster erklärt die Rundung und zeigt genaue Zahlen.
+- **Leistung:** Synthetisch, 18 Städte/40 Flugzeuge, 1180 × 820, DPR 2: Overlay 58–60 FPS (5 Messpunkte), Render 1,21–1,67 ms. Vergleich davor 60 FPS, Render 1,30–2,20 ms; Einzelmessung in Desktop-Chromium, kein iPad und keine Garantie von durchgehend 60 FPS. Nachbau: `tests/queue-performance.mjs`.
 **Nutzen:** Ich sehe auf einen Blick, wo es brennt, ohne ein Panel zu öffnen.
 - Jede Stadt zeigt eine Reihe aus Ziel-Symbolen (1 Symbol = 10 Passagiere) statt des Kastens mit Balken.
 - Ein Ring um die Stadt füllt sich, wenn das Terminal voll ist. Er ist das einzige rote Element auf der Karte.
