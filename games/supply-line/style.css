@@ -678,6 +678,12 @@ textarea {
 .paths-all.one { grid-template-columns: minmax(0, 1fr); }
 .btn.upall { min-height: 44px; padding: var(--space-1) var(--space-2); font-size: var(--fs-label); background: transparent; border: 1px solid var(--brass); color: var(--text); }
 .btn.upall.short { opacity: 0.55; }
+.btn.upall { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1); }
+.btn.upall.armed { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 16%, transparent); }
+.upall-fin { font-size: var(--fs-micro); }
+.upall-fin:empty { display: none; }
+.upall-fin[data-tone="low"] { color: var(--danger); }
+.upall-fin[data-tone="ok"] { color: var(--good); }
 .path.done { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-2); }
 .path.done .path-head { flex: 0 0 auto; }
 .path.done .tree { flex: 0 0 auto; gap: var(--space-4); margin: 0; }

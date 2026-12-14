@@ -797,7 +797,7 @@ function updateValidGrid() {
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
 
 // Code-Umbau (Scheibe 6): the forecast run lives in forecastrun.js; the names stay the same here.
-const { fc, gp, duel, updateForecast, nextForecast, forecastNeeds, forecastLoss, ammoLoss, toolBalance, wantedStep, checkedNow, goldPreview, finalePreview, duelFix, duelAdvice, slowStep } = createForecastRun({
+const { fc, gp, duel, updateForecast, nextForecast, forecastNeeds, forecastLoss, ammoLoss, toolBalance, wantedStep, checkedNow, goldPreview, finalePreview, finaleFor, duelFix, duelAdvice, slowStep } = createForecastRun({
   state: () => state,
   titleOpen: () => ui.isTitleOpen(),
   advise: () => advise(),
@@ -813,7 +813,7 @@ const steer = createSteerView({ state: () => state, fc });
 const info = createInfoModel({
   now: () => ({ state, selectedId, tool }),
   deselect() { selectedId = null; },
-  flow, forecastNeeds, nextForecast, soonOf, netHint: () => netHint(state), steerModel: steer.steerModel, showsCause,
+  flow, forecastNeeds, nextForecast, soonOf, netHint: () => netHint(state), steerModel: steer.steerModel, showsCause, finaleFor,
 });
 
 

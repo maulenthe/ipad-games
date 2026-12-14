@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.333.4 – 2026-12-14 · „Für alle“ fragt nach und nennt das Finale
+- **Kein teurer Tipp ohne Rückfrage:** Kostet „Präzision für alle“ 300 Gold oder mehr, fragt der Knopf zuerst: „900 Gold ausgeben? Tippe noch einmal“. Erst der zweite Tipp (innerhalb von 3 s) kauft.
+- **Der Knopf nennt das Finale:** Ist die Finale-Zeile aktiv, steht unter dem Knopf, wie das Finale mit dem Gold auf diesem Pfad ausgeht, z. B. „→ Finale: Niederlage · zu wenig Bolzen“ (rot) oder „→ Finale: hält · −6 ♥“ (grün).
+- **Leeres Erz-Feld hinter dem Eisen:** Fehlt einer Gießerei Eisen, weil das Erz-Feld leer ist, sagt die Finale-Zeile jetzt „Werke auf ein volles Feld mit Erz umziehen“ statt nur „volle Munition“. „Nachschub: volle Munition“ allein bekommt nie mehr das grüne ✓, denn es nennt keinen Bau.
+
 ## v0.333.3 – 2026-12-14 · Finale zeigt den Umzug zum vollen Feld
 - **Die Finale-Zeile sagt jetzt, was hilft:** Ist ein Feld schon leer, aber ein anderes Feld mit demselben Rohstoff noch voll, heißt der Nachschub-Weg „Werke auf ein volles Feld mit Holz umziehen · volle Munition: hält“. Vorher stand dort nur „volle Munition → hält“, ohne zu sagen, wie.
 - Im Nordlager zeigt die Zeile damit ab Welle 20 auf den letzten Wald, wenn du ihn noch nicht nutzt.

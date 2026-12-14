@@ -61,8 +61,8 @@ export function marchStep(job, n) {
 /**
  * Result of a finished march: { won, wave (where it ended), lives (♥ lost), empty } – empty: emptyCause of the towers
  * without ammo at the end (forecast.js: { type, n, maker, good }) plus dry: the first wave in which a field of that
- * good ran dry during the march (or none) and move: true when such a field was dry before and a full one is left,
- * or null. null when the tick cap was reached.
+ * good (or of a good up its chain) ran dry during the march (or none), move: true when such a field was dry before
+ * and a full one is left, field: the good of that field, or null. null when the tick cap was reached.
  */
 export function marchResult(state, job) {
   const c = job.s;
@@ -71,14 +71,38 @@ export function marchResult(state, job) {
   const empty = emptyCause(state, c, ids);
   if (empty?.good) {
     const fields = mapFields(getMap(c.mapId));
-    const dry = job.dry.reduce((m, w, k) => (w != null && fields[k]?.good === empty.good && (m == null || w < m) ? w : m), null);
-    if (dry != null) empty.dry = dry;
+    // QA-SOFORT 14.12. (Ausgeschöpft: „Gießerei bekommt zu wenig Eisen“, the Ore field is empty): the field behind the
+    // missing good counts, too – field: the raw good of that field (ore for iron).
+    const raw = rawGoods(empty.good);
+    let field = null;
+    const dry = job.dry.reduce((m, w, k) => {
+      if (w == null || !raw.has(fields[k]?.good) || (m != null && w >= m)) return m;
+      field = fields[k].good;
+      return w;
+    }, null);
+    if (dry != null) { empty.dry = dry; empty.field = field; }
     // Der letzte Wald (14.12., Nordlager): a field of the good was worked out before the march and a full one waits –
     // when no supply fix turns the march, the way is the move (wavebar.js), not „volle Munition“.
-    const left = (job.r0 ?? []).filter((r, k) => r != null && fields[k]?.good === empty.good);
-    if (dry == null && left.includes(0) && left.some((r) => r > 0)) empty.move = true;
+    if (dry == null) {
+      for (const g of raw) {
+        const left = (job.r0 ?? []).filter((r, k) => r != null && fields[k]?.good === g);
+        if (left.includes(0) && left.some((r) => r > 0)) { empty.move = true; empty.field = g; break; }
+      }
+    }
   }
   return { won: c.phase === 'won', wave: c.wave, lives: Math.max(0, job.lives0 - Math.max(0, c.lives)), empty };
+}
+
+/** The good and every good its makers need, up the chain to the fields (iron → iron, ore, coal). */
+export function rawGoods(good) {
+  const out = new Set([good]);
+  for (const g of out) {
+    for (const d of Object.values(CONFIG.buildings)) {
+      if (d.recipe?.out?.[g] == null) continue;
+      for (const k of Object.keys(d.recipe.in ?? {})) out.add(k);
+    }
+  }
+  return out;
 }
 
 /** b better than a (both marchResult)? Won beats lost, a later defeat beats an earlier one, then fewer ♥ lost. */

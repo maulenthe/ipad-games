@@ -187,7 +187,7 @@ export function bossCompare(paths, waves = {}) {
 }
 
 export function createInfoModel(host) {
-  const { flow, forecastNeeds, nextForecast, soonOf, netHint, steerModel, showsCause } = host;
+  const { flow, forecastNeeds, nextForecast, soonOf, netHint, steerModel, showsCause, finaleFor } = host;
   let state;
   let selectedId;
   let tool;
@@ -323,7 +323,7 @@ export function createInfoModel(host) {
       // QA-Spaß 13.12. (Klickorgie): the same upgrade for every tower of this type at this stage, one tap.
       const same = st === 'ok' || st === 'gold' ? sameStage(state, b, i) : null;
       return { name: p.name, level, cap, nodes, next: { name: next.name, cost: next.cost, desc: next.desc, effect: next.effect }, lock, delta, chain, state: st, boss, end: vs.end,
-        note: note || warn || (next.master ? next.desc : ''), all: same?.ids.length >= CONFIG.panel.allFrom ? { n: same.ids.length, cost: same.cost, short: state.gold < same.cost } : null };
+        note: note || warn || (next.master ? next.desc : ''), all: same?.ids.length >= CONFIG.panel.allFrom ? { n: same.ids.length, cost: same.cost, short: state.gold < same.cost, finale: finaleFor?.(i, b.type) ?? null } : null };
     });
   }
 

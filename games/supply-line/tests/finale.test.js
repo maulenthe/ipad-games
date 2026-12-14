@@ -3,10 +3,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { createState } from '../src/sim/state.js';
-import { finaleWave, finaleRun, marchBetter } from '../src/sim/finale.js';
+import { finaleWave, finaleRun, marchBetter, rawGoods } from '../src/sim/finale.js';
 import { goldPlanState } from '../src/sim/trial.js';
 import { waveCount } from '../src/sim/waves.js';
-import { finaleView, scopedHead } from '../src/wavebar.js';
+import { finaleView, finaleUpLine, scopedHead } from '../src/wavebar.js';
 import { playBot } from './helpers.js';
 import { EAST_N, STAY_N } from './bots-nord.js';
 import { ACID_S } from './bots-salz.js';
@@ -122,7 +122,8 @@ test('Finale view (QA-SOFORT 12.12.): lost without a dry field keeps „Niederla
   assert.equal(v.tempo, null);
   assert.equal(v.sub, 'wenn du nichts mehr baust');
   assert.equal(v.cause, 'Armbrust leer – Bolzenwerkstatt bekommt zu wenig Holz');
-  assert.deepEqual(v.ways, [{ kind: 'supply', text: 'Nachschub: volle Munition → hält ohne Verlust', best: true }]);
+  // QA-SOFORT 14.12.: „volle Munition“ names no build – never the green ✓.
+  assert.deepEqual(v.ways, [{ kind: 'supply', text: 'Nachschub: volle Munition → hält ohne Verlust', best: false }]);
   const w = finaleView({ wave: 25, base: { won: true, wave: 25, lives: 4, empty: null }, early: { ...lost }, full: null, plan: null });
   assert.equal(w.level, 'fair');
   assert.match(w.text, /knapp$/);
@@ -196,4 +197,32 @@ test('Finale Ausgeschöpft: after W17 the forest runs dry and the finale falls; 
   const v = finaleView(r, false);
   assert.match(v.cause, /Feld mit Holz leer ab Welle \d+$/);
   assert.match(v.ways[0].text, /^Nachschub: Werke auf ein volles Feld mit Holz umziehen · volle Munition: hält/);
+});
+
+// QA-SOFORT 14.12. (Ausgeschöpft W20, Englisch): „Gießerei bekommt zu wenig Eisen“, but the Ore field is empty – the
+// field behind the missing good counts, the supply way names the move to a full Ore field (not only „volle Munition“).
+test('Finale Ausgeschöpft W20: iron is short, the Ore field behind it is worked out – the supply way is the move to Ore', () => {
+  assert.deepEqual([...rawGoods('iron')].sort(), ['coal', 'iron', 'ore']);
+  const s = snapsOf(MAIN_A, { mapId: 'ausgeschoepft', spend: 'surplus', retire: true }, [20]);
+  const r = finaleRun(s[20]);
+  assert.equal(r.base.won, false);
+  assert.equal(r.base.empty?.good, 'iron');
+  assert.equal(r.base.empty.field, 'ore');
+  const v = finaleView(r, false);
+  assert.match(v.ways[0].text, /^Nachschub: Werke auf ein volles Feld mit Erz umziehen · volle Munition: hält/);
+  assert.ok(!v.ways.some((w) => w.best && /^Nachschub: volle Munition/.test(w.text)));
+});
+
+// QA-SOFORT 14.12. (Salzküste W22): „Präzision für alle 15 · 900 Gold“ stood without a verdict while the finale line said
+// „Ausbau → Niederlage“ – the button now names the finale with today's gold on its path, with the missing ammo.
+test('Finale verdict under „für alle“: per path, with the missing ammo when full ammo would hold', () => {
+  const lost = { won: false, wave: 23, lives: 20, empty: { type: 'crossbow', n: 9, maker: 'boltshop', good: 'wood' } };
+  const r = { wave: 24, base: lost, full: { won: true, wave: 24, lives: 0 }, paths: { 0: { won: false, wave: 24, lives: 20 }, 1: { won: true, wave: 24, lives: 6 } } };
+  assert.deepEqual(finaleUpLine(r, 0), { text: '→ Finale: Niederlage · zu wenig Bolzen', won: false });
+  assert.deepEqual(finaleUpLine(r, 1), { text: '→ Finale: hält · −6 ♥', won: true });
+  assert.equal(finaleUpLine({ ...r, full: { ...lost } }, 0).text, '→ Finale: Niederlage', 'full ammo does not help: no ammo note');
+  assert.equal(finaleUpLine(r, 2), null, 'path not measured');
+  const quiet = { ...r, base: { ...lost, empty: null } };
+  assert.equal(finaleUpLine(quiet, 0, 'mortar').text, '→ Finale: Niederlage · zu wenig Granaten', 'no empty tower named: the open tower');
+  assert.equal(finaleUpLine(null, 0), null);
 });

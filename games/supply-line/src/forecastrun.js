@@ -8,7 +8,7 @@ import { trialStep, trialSteps, trialStart, trialStepJob, trialResult, trialBett
 import { ammoBalance } from './sim/supply.js';
 import { forecastAmmoCause } from './sim/breach.js';
 import { supplyStep } from './netplan.js';
-import { fireFirst, goldPlanView, finaleView } from './wavebar.js';
+import { fireFirst, goldPlanView, finaleView, finaleUpLine } from './wavebar.js';
 import { finaleWave, marchStart, marchStep, marchResult, marchBetter, finalePlan, finaleAmmo, finaleSupply } from './sim/finale.js';
 
 export function createForecastRun(host) {
@@ -140,7 +140,7 @@ export function createForecastRun(host) {
     const key = wave ? `${forecastKey(state)}|${Math.floor(state.gold / CONFIG.finale.goldStep)}` : '';
     if (fin.of !== state || (fin.shown && fin.shown.at !== state.wave)) fin.shown = null;
     if (key !== fin.key || fin.of !== state) {
-      Object.assign(fin, { key, of: state, todo: key ? ['base'] : [], job: null, cur: key ? { at: state.wave, wave, base: null, early: null, full: null, supply: null, plan: null } : null });
+      Object.assign(fin, { key, of: state, todo: key ? ['base'] : [], job: null, cur: key ? { at: state.wave, wave, base: null, early: null, full: null, supply: null, plan: null, paths: {} } : null });
     }
     if (!key) return;
     const t0 = performance.now();
@@ -174,7 +174,10 @@ export function createForecastRun(host) {
         fin.cur.full = res;
         if (finaleAmmo(fin.cur.base, res)) fin.todo.unshift('supply');
       } else if (what === 'supply') fin.cur.supply = res ? { fix: plan.fix, good: plan.good, res } : null;
-      else if (res && marchBetter(fin.cur.plan?.res ?? fin.cur.base, res)) fin.cur.plan = { plan, path: what, res };
+      else {
+        if (res) fin.cur.paths[what] = res; // QA-SOFORT 14.12.: the verdict under „für alle“ (finaleUpLine)
+        if (res && marchBetter(fin.cur.plan?.res ?? fin.cur.base, res)) fin.cur.plan = { plan, path: what, res };
+      }
       if (!fin.todo.length) fin.shown = fin.cur;
     }
   }
@@ -183,6 +186,12 @@ export function createForecastRun(host) {
   function finalePreview(advice = host.advise()) {
     const state = host.state();
     return fin.shown && fin.of === state && fin.shown.at === state.wave ? finaleView(fin.shown, advice) : null;
+  }
+
+  /** QA-SOFORT 14.12.: the finale with today's gold on this tower path ({ text, won }, wavebar.js finaleUpLine) or null. */
+  function finaleFor(path, tower) {
+    const state = host.state();
+    return fin.shown && fin.of === state && fin.shown.at === state.wave ? finaleUpLine(fin.shown, path, tower) : null;
   }
 
   // POLISH 1.1 (CEO 03.12., Kohlental W10): a forecast with lost lives and idle gold – the next wave on copies with the
@@ -328,5 +337,5 @@ export function createForecastRun(host) {
     return fireFirst(duel.verdict, duel.price);
   }
 
-  return { fc, gp, duel, updateForecast, nextForecast, forecastNeeds, forecastLoss, ammoLoss, toolBalance, wantedStep, checkedNow, goldPreview, finalePreview, duelFix, duelAdvice, slowStep };
+  return { fc, gp, duel, updateForecast, nextForecast, forecastNeeds, forecastLoss, ammoLoss, toolBalance, wantedStep, checkedNow, goldPreview, finalePreview, finaleFor, duelFix, duelAdvice, slowStep };
 }

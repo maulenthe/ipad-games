@@ -1408,6 +1408,9 @@ export const EN = {
     'Ausbau: {paths} ({gold} Gold) → {end}': 'Upgrades: {paths} ({gold} gold) → {end}',
     'Diese Welle: {text}': 'This wave: {text}',
     '{path} für alle {n} · {gold} Gold': '{path} for all {n} · {gold} gold',
+    '{gold} Gold ausgeben? Tippe noch einmal': 'Spend {gold} gold? Tap again',
+    '→ Finale: {end}': '→ Finale: {end}',
+    '→ Finale: {end} · zu wenig {good}': '→ Finale: {end} · not enough {good}',
     // QA-SOFORT 13.12.: the supply fix tried in the march (Salzküste W19)
     'Türme zu schwach für Welle {n}': 'Towers too weak for wave {n}',
     'Dein Gold kann die Welle halten': 'Your gold can hold the wave',

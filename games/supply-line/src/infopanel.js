@@ -16,6 +16,9 @@ import { fmt, costParts, iconCanvas, chainView, pathLayout, goodIcon, upgradeTre
 export function createInfoPanel(info, host) {
   const { handlers } = host;
   let infoStruct = '';
+  // QA-SOFORT 14.12. (Salzküste: one tap spent 900 of 1.082 gold): „für alle“ over CONFIG.panel.allConfirm gold asks for a
+  // second tap within allConfirmMs. key: tower id | path of the armed button; survives a panel rebuild.
+  const allArm = { key: '', until: 0, cost: 0 };
   let infoRefs = null;
   // Scroll hint: a soft shadow with „mehr“ at the bottom while content is hidden below.
   function updateMore() {
@@ -191,7 +194,7 @@ export function createInfoPanel(info, host) {
       done: model.upgrade.doneText, load: !!model.upgrade.load, head: model.upgrade.pathName, ways: model.upgrade.ways?.map((w) => [w.name, w.next.rows, w.gain?.text]), store: model.upgrade.store && [model.upgrade.store.note, model.upgrade.store.rows.length, model.upgrade.store.raw?.length] };
     const struct = JSON.stringify([model.id, model.type, model.name, model.lines.map((l) => [l[0], l[2], l[3]]), model.refund, model.tower, up, model.paths, model.lab, model.hall, model.gap, model.steer,
       model.factory && [model.factory.ins.map((x) => x.good), model.factory.outs.map((x) => x.good)]],
-      (k, v) => (k === 'lock' ? undefined : v));
+      (k, v) => (k === 'lock' || k === 'finale' ? undefined : v));
     if (struct !== infoStruct) {
       infoStruct = struct;
       const status = el('div', { class: 'status' });
@@ -356,7 +359,17 @@ export function createInfoPanel(info, host) {
         allCosts = model.paths.map(() => null);
         if (model.paths.some((p) => p.all)) {
           parts.push(el('div', { class: `paths-all${layout.one ? ' one' : ''}` }, ...model.paths.map((p, i) => (p.all
-            ? el('button', { class: 'btn upall', onclick: () => handlers.onTowerUpgrade(id, i, true) }, allCosts[i] = el('span', {}))
+            ? el('button', { class: 'btn upall', onclick: () => {
+              const key = `${id}|${i}`;
+              const a = infoRefs.allModel?.[i];
+              if (a && !a.short && a.cost >= CONFIG.panel.allConfirm && !(allArm.key === key && allArm.until > performance.now())) {
+                Object.assign(allArm, { key, until: performance.now() + CONFIG.panel.allConfirmMs });
+                patchAll();
+                return;
+              }
+              allArm.key = '';
+              handlers.onTowerUpgrade(id, i, true);
+            } }, allCosts[i] = el('span', {}), el('span', { class: 'upall-fin' }))
             : layout.done[i] ? null : el('span', {}))).filter(Boolean)));
         }
       }
@@ -428,12 +441,10 @@ export function createInfoPanel(info, host) {
     });
     if (infoRefs.depot) patchDepot(infoRefs.depot, model.upgrade);
     if (infoRefs.factory) patchFactory(infoRefs.factory, model.factory);
-    infoRefs.allCosts?.forEach((c, i) => {
-      const a = model.paths[i]?.all;
-      const txt = a ? t('{path} für alle {n} · {gold} Gold', { path: model.paths[i].name, n: a.n, gold: fmt(a.cost) }) : '';
-      if (c && c.dataset.t !== txt) { c.dataset.t = txt; c.textContent = txt; }
-      c?.parentElement.classList.toggle('short', !!a?.short);
-    });
+    infoRefs.allModel = model.paths.map((p) => p.all);
+    infoRefs.allName = model.paths.map((p) => p.name);
+    infoRefs.allId = model.id;
+    patchAll();
     infoRefs.costs?.forEach((c, i) => {
       const n = model.paths[i]?.next;
       const txt = n ? model.paths[i].lock || t('{n} Gold', { n: fmt(n.cost) }) : '';
@@ -446,6 +457,25 @@ export function createInfoPanel(info, host) {
       }
     });
     updateMore();
+  }
+  /** „{path} für alle {n} · {gold} Gold“, or the second-tap question while armed, and the finale verdict below it. */
+  function patchAll() {
+    infoRefs.allCosts?.forEach((c, i) => {
+      if (!c) return;
+      const a = infoRefs.allModel?.[i];
+      const armed = a && allArm.key === `${infoRefs.allId}|${i}` && allArm.until > performance.now();
+      const txt = !a ? '' : armed ? t('{gold} Gold ausgeben? Tippe noch einmal', { gold: fmt(a.cost) })
+        : t('{path} für alle {n} · {gold} Gold', { path: infoRefs.allName[i], n: a.n, gold: fmt(a.cost) });
+      if (c.dataset.t !== txt) { c.dataset.t = txt; c.textContent = txt; }
+      const btn = c.parentElement;
+      btn.classList.toggle('short', !!a?.short);
+      btn.classList.toggle('armed', !!armed);
+      const fin = btn.querySelector('.upall-fin');
+      const f = a?.finale;
+      const ft = f?.text ?? '';
+      if (fin.textContent !== ft) fin.textContent = ft;
+      fin.dataset.tone = f ? (f.won ? 'ok' : 'low') : '';
+    });
   }
   return { setInfo, updateMore };
 }
