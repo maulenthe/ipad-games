@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.344.3 – 2026-12-14 · Der Ruf-Knopf nennt die Spanne
+- **Frostsee: Der Preis für „jetzt rufen“ ist ehrlich.** Manche Wellen sind so knapp, dass eine Sekunde früher oder später rufen den Ausgang ändert: Welle 12 kostet je nach Moment 0 bis 12 Leben. Der Knopf zeigt darum jetzt die Spanne für einen Ruf in den nächsten zwei Sekunden, zum Beispiel „jetzt ✗ 0 bis −12 ♥“. Sind sich alle Rechnungen einig, steht wie bisher eine Zahl da.
+- **„jetzt ✗ Niederlage möglich“:** Kann der Ruf die Partie kosten, fragt der Knopf weiter zweimal.
+
 ## v0.344.2 – 2026-12-14 · Der Ruf-Knopf wartet auf die Prognose
 - **Kein Ruf mehr ins Blaue.** Direkt nach einer Welle rechnet das Spiel die Prognose für die nächste. Bis sie da ist, steht auf dem Knopf „Prognose rechnet …“, und ein Tipp ruft noch keine Welle (höchstens 4 Sekunden). So rufst du bei 3× nicht aus Versehen eine Welle, die dich die Partie kostet.
 - **Bei „jetzt ✗ Niederlage“ fragt der Knopf zweimal.** Der erste Tipp zeigt „Nochmal tippen: Welle 14 rufen“, erst der zweite Tipp innerhalb von 3 Sekunden ruft die Welle. Kostet die Welle nur Leben, ruft der erste Tipp wie bisher.

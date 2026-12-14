@@ -16,6 +16,12 @@ test('the wave button names the price of calling now when the forecast costs liv
   assert.equal(callCost({ ok: false, lives: 0, lost: 4 }), null, 'dry towers without lost lives hold');
   assert.equal(callCost({ ok: false, lives: 3 }), 'jetzt ✗ −3 ♥');
   assert.equal(callCost({ ok: false, lives: 18, fatal: true }), 'jetzt ✗ Niederlage');
+  // QA-SOFORT 14.12. (Frostsee W12): the range of the call-now copies (sim/forecast.js callRange)
+  assert.equal(callCost({ ok: false, lives: 12, low: 0 }), 'jetzt ✗ 0 bis −12 ♥');
+  assert.equal(callCost({ ok: false, lives: 12, low: 5 }), 'jetzt ✗ −5 bis −12 ♥');
+  assert.equal(callCost({ ok: false, lives: 8, low: 8 }), 'jetzt ✗ −8 ♥', 'all copies agree: one number');
+  assert.equal(callCost({ ok: false, lives: 19, fatal: true, low: 4 }), 'jetzt ✗ Niederlage möglich');
+  assert.equal(callCost({ ok: false, lives: 19, fatal: true, low: 19, lowFatal: true }), 'jetzt ✗ Niederlage');
 });
 
 test('main.js + supplypreview.js: the preview waits for the forecast, the button gets the price; English texts exist', () => {
@@ -24,5 +30,5 @@ test('main.js + supplypreview.js: the preview waits for the forecast, the button
   const body = sp.slice(sp.indexOf('function supplyPreview('), sp.indexOf('const c = supplyCheck(st);', sp.indexOf('function supplyPreview(')));
   assert.match(body, /if \(forecastable\(st\)\) return \{ pending: true/, 'pending before the fallback of the last wave');
   assert.match(main, /callCost\(callForecast\(\)\)\);/); // QA-SOFORT 14.12.: the call-now copy where the forecast waits out
-  for (const k of ['Prognose rechnet', 'Prognose rechnet …', 'jetzt ✗ Niederlage', 'jetzt ✗ −{n} ♥']) assert.ok(EN.text[k], k);
+  for (const k of ['Prognose rechnet', 'Prognose rechnet …', 'jetzt ✗ Niederlage', 'jetzt ✗ −{n} ♥', 'jetzt ✗ Niederlage möglich', 'jetzt ✗ {a} bis −{n} ♥']) assert.ok(EN.text[k], k);
 });

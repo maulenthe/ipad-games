@@ -164,7 +164,10 @@ export function chainFirst(fix, lower = false) {
  */
 export function callCost(f) {
   if (!f || !(f.lives > 0)) return null;
-  return f.fatal ? t('jetzt ✗ Niederlage') : t('jetzt ✗ −{n} ♥', { n: f.lives });
+  // QA-SOFORT 14.12.: a close wave shows the range of the call-now copies (sim/forecast.js callRange: low, lowFatal)
+  if (f.fatal) return f.low == null || f.lowFatal ? t('jetzt ✗ Niederlage') : t('jetzt ✗ Niederlage möglich');
+  if (f.low != null && f.low < f.lives) return t('jetzt ✗ {a} bis −{n} ♥', { a: f.low ? `−${f.low}` : '0', n: f.lives });
+  return t('jetzt ✗ −{n} ♥', { n: f.lives });
 }
 
 // QA-SOFORT 14.12. (Hafenfestung W14, Frostsee W12): the call button waits for the forecast and asks twice at a defeat.

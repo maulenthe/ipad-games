@@ -949,6 +949,8 @@ export const EN = {
     'Prognose rechnet …': 'Forecast running …',
     'jetzt ✗ Niederlage': 'now ✗ defeat',
     'jetzt ✗ −{n} ♥': 'now ✗ −{n} ♥',
+    'jetzt ✗ Niederlage möglich': 'now ✗ defeat possible',
+    'jetzt ✗ {a} bis −{n} ♥': 'now ✗ {a} to −{n} ♥',
     'Prognose: −{n} ♥': 'Forecast: −{n} ♥',
     'Prognose: {n} % leer': 'Forecast: {n} % empty',
     'Prognose: {n} Türme leer': 'Forecast: {n} towers empty',
