@@ -2,6 +2,19 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-14 – v0.349.1, Fragen die letzten Wellen etwas? Alle 15 Karten (SL-Lead, `tests/late-idle-all.mjs`, `tests/vor-late-try.mjs`)
+Hauptbot je Karte (erste Zeile `lesson-margins.mjs`), Normal, Seed 1: einmal ganz, einmal bis 6 Wellen vor Schluss und danach **ohne einen Bau** („still“). ♥-Verlust je Welle der stillen Linie in Klammern.
+| Karte | Hauptbot | still ab | still |
+|---|---|---|---|
+| Kohlental / Messingküste / Rostfluss | 20 / 20 / 17 ♥ | W8 / W9 / W9 | L10 (W10 −20) / L12 (W11 −2, W12 −18) / L13 (W12 −16) |
+| Kupferschlucht / Eisenkessel | 18 / 16 ♥ | W11 / W12 | L16 (W14 −10, W15 −4, W16 −4) / L15 (W14 −8, W15 −8) |
+| Bergpass / Salzküste / Ausgeschöpft | 18 / 20 / 17 ♥ | W15 / W18 / W16 | L18 (W18 −18) / L23 (W23 −20) / L20 (W20 −17) |
+| **Vorposten** | 16 ♥ (1.848 Gold übrig) | W16 | **16 ♥, kein Verlust, 2.928 Gold übrig** |
+| Hafenfestung / Frostsee | 15 / 19 ♥ | W16 / W22 | 10 ♥ (W22 −5) / 9 ♥ (W25 −2, W28 −8) |
+| Eisgang / Gletscher / Nordlager / Polarnacht | 15 / 12 / 12 / 7 ♥ | W21 / W19 / W19 / W19 | L26 (W24 −12, W26 −3) / L22 (W20 −6, W22 −10) / L22 (W22 −12) / L25 (W22 −10) |
+**Folgerung:** Auf 14 Karten kostet Stillstand am Ende ♥ oder die Partie – die Spätwellen fragen. Gletscher und Nordlager brauchen keine Änderung (Übergabe 14.12.). Ausreißer ist **Vorposten**.
+**Vorposten, Ursache gemessen, nicht gebaut** (`vor-late-try.mjs`, Env `LATE`, `RAMP`): Das verbundene Netz (`LINK_V`) ist spät fast unverwundbar, der getrennte Weg mit Flammenwerfern (`SPLIT_F`, Lektion „Netze getrennt“) hat keine Reserve. Spät-HP 0,7 → 1,5: still fällt erst im Finale (W22 −16, Klippe). Kolosse in W19–W21 + Spät-HP 1,8: still W20 −5, W21 −5, fällt W22; `LINK_V` 16 ♥ – aber `SPLIT_F` L18 (auch mit `grow` L19). Mehr Käfer, Schilde oder Schwärme, Rampe erst ab W17/W19/W20, schwere Netz-Gegner (12 Saboteure, 6 Sappeure): in jeder Form fällt `SPLIT_F` (L18–L21), bevor die stille Linie ein ♥ verliert. Netz-Gegner kosten das stille Netz nichts (Lager in Depots und Türmen). **Erst der Flammen-Weg braucht Reserve, dann können die Spätwellen fragen** (BACKLOG „Ideen“).
+
 ## 2026-12-14 – v0.345.0, Kapitel III länger: Eisgang 25 → 27 (SL-Lead, `tests/late-map-try.mjs`, Arsenal-Zeilen wie `arsenal-moment.test.js`)
 Vorher: die Spätwellen W16–W25 nur Flieger und Luftschiffe; `BRIDGE_E` 13 ♥ (39 Min., W18 −2), 1.746 Gold übrig. Die Messung v0.338.0 (unten) fand keine Rampe, bei der die Arsenal-Lektion hält.
 | `lateHp` · Spätwellen | Fest | Mit Nachbau | Arsenal + früh rufen | Umschlag + früh rufen |

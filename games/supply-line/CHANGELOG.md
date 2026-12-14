@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.349.1 – 2026-12-14 · Spätwellen auf allen Karten gemessen (keine Spieländerung)
+- **Gemessen, nicht gebaut:** Auf 14 von 15 Karten verliert, wer in den letzten Wellen nichts mehr baut – die späten Wellen verlangen dein Gold. Ausnahme ist der Vorposten: Dort hält ein verbundenes Netz die letzten 6 Wellen ohne einen Bau. Härtere Spätwellen würden dort aber zuerst den zweiten Weg (Netze getrennt, Flammenwerfer am HQ) brechen. Darum bekommt zuerst dieser Weg mehr Reserve (Idee im Backlog). Tabelle in `BALANCE.md`.
+
 ## v0.349.0 – 2026-12-14 · Eisgang: eine Ursache, ein Hebel – und ein Finale, das dein Gold belohnt
 - **Die Vorschau sagt, was fehlt.** Vor Welle 24 stand „Türme zu schwach · Bolzen nur 18 % der Zeit leer“, obwohl 6 Sägewerke und 4 Werkstätten die Welle ohne Verlust hielten. Jetzt prüft die Vorschau, was volle Munition retten würde. Rettet sie die meisten ♥, heißt es „Bolzen fehlen – deine Kette macht zu wenig“, mit dem Balken darunter.
 - **„Niederlage“ kommt nie mehr ohne Grund.** Auf Normal und Eisern steht der Grund jetzt direkt unter dem Urteil, zum Beispiel „Flak leer – Flakwerk bekommt zu wenig Eisen“.
