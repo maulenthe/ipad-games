@@ -1,5 +1,5 @@
 // Code-Atlas (CEO 08.12.): no file over 1500 lines. ui.js reached it with Scheibe 23 (13.12.), render.js with Scheibe 30
-// (13.12.) – both must stay there.
+// (13.12.), main.js with Scheibe 38 (14.12.) – all must stay there.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -24,18 +24,22 @@ test('Code-Atlas: render.js stays at 1400 lines or less – upgrade moments, bui
   assert.doesNotMatch(render, /function drawGhost|function drawDryMarks|function drawEnemyPass|function drawStatus|function drawLabels|function drawPlateSigns|function pill\(/);
 });
 
-test('Code-Atlas: main.js shrinks – tutorial flow in coachflow.js, debug hooks in devhooks.js, supply line in supplypreview.js, ★ question in steerview.js, end screen in endflow.js, held wave in heldmoment.js, defeat notes in defeatnotes.js', () => {
-  assert.ok(lines('main.js') <= 1651, `main.js ${lines('main.js')} lines`);
+test('Code-Atlas: main.js stays at 1500 lines or less – tutorial flow in coachflow.js, debug hooks in devhooks.js, supply line in supplypreview.js, ★ question in steerview.js, end screen in endflow.js, held wave in heldmoment.js, defeat notes in defeatnotes.js, map lines, probe layers, menu camera and „neu“ marks in their own files', () => {
+  assert.ok(lines('main.js') <= 1500, `main.js ${lines('main.js')} lines`);
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.match(main, /import \{ createCoachFlow \} from '\.\/coachflow\.js';/);
-  assert.match(main, /import \{ installDevHooks \} from '\.\/devhooks\.js';/);
+  assert.match(main, /import \{ installDevHooks, devFrameText \} from '\.\/devhooks\.js';/);
   assert.match(main, /import \{ createSupplyPreview \} from '\.\/supplypreview\.js';/);
-  assert.match(main, /import \{ milestoneLine \} from '\.\/milestoneline\.js';/);
+  assert.match(main, /import \{ milestoneWindow \} from '\.\/milestoneline\.js';/);
+  assert.match(main, /const soonLines = createSoonLines\(\{ state: \(\) => state, flow \}\);/);
+  assert.match(main, /const probeViews = createProbeLayers\(/);
+  assert.match(main, /const titleCam = createTitleCam\(/);
+  assert.match(main, /const fresh = createFreshMarks\(/);
   assert.match(main, /const steer = createSteerView\(\{ state: \(\) => state, fc \}\);/);
   assert.match(main, /import \{ createEndFlow \} from '\.\/endflow\.js';/);
   assert.match(main, /const held = createHeldMoment\(\{ state: \(\) => state, cam, ui: \(\) => ui \}\);/);
   assert.match(main, /import \{ createDefeatNotes \} from '\.\/defeatnotes\.js';/);
-  assert.doesNotMatch(main, /function updateTutorial|window\.__game = |function supplyPreview|function steerPreview|function updateSteerTrial|function openEndScreen|function updateRecord|function replayView|let endStars|function updateHeld|function homesNow|let held = |function noteFire|let slowNote|let goldNote|let breach = /);
+  assert.doesNotMatch(main, /function updateTutorial|window\.__game = |function supplyPreview|function steerPreview|function updateSteerTrial|function openEndScreen|function updateRecord|function replayView|let endStars|function updateHeld|function homesNow|let held = |function noteFire|let slowNote|let goldNote|let breach = |function updateSoon|function soonLine|function radioLine|const probeLayers|function devFrame|function showcaseFrame|function driftCamera|function freshMarked/);
 });
 
 // Code-Atlas Scheibe 33 (13.12.): the two longest functions of the frame split in parts that say what they do.

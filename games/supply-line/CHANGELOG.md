@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.334.3 – 2026-12-14 · Aufräumen im Code (keine sichtbare Änderung)
+- Der Code-Umbau ist am Ziel: Keine Datei hat mehr als 1.500 Zeilen. Fünf Teile der Hauptdatei haben jetzt eigene Dateien: die Warnung „Munition reicht noch ~N s“ und der Störsender-Hinweis, die Zeichen-Ebenen der Karte (Verbund, Rauch, Netz-Gegner, Hang-Blitz), die Kamera hinter dem Hauptmenü, das Meilenstein-Fenster und die Marken „neu“ und „mehr“ in der Wellen-Vorschau. Im Spiel ändert sich nichts.
+
 ## v0.334.2 – 2026-12-14 · Unvollständiger Spielstand lädt die Sicherung (Codex #125)
 - Eine lesbare Sicherung wird auch dann verwendet, wenn dem Hauptspielstand die Gebäudeliste fehlt.
 

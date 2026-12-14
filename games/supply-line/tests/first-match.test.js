@@ -57,7 +57,7 @@ test('a new enemy names no counter while tower upgrades are locked (wave 4: „K
   assert.equal(enemyAdvise(false, true, null), true);
   assert.equal(enemyAdvise(false, true, null, true), false, 'upgrades locked: traits only');
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/menumodel.js', import.meta.url), 'utf8') /* Code-Umbau Scheibe 5 */;
-  assert.match(main, /enemyAdvise\(tutorialActive\(\), forecastLoss\(state\), duelAdvice\(\), !!learnBlock\(state, 'upgrade'\), dry\)/);
+  assert.match(main, /enemyAdvise\(tutorialActive\(\), forecastLoss\(state\), duelAdvice\(\),\s*!!learnBlock\(state, 'upgrade'\), !!\(fc\.shown && fc\.shown\.wave === state\.wave \+ 1 && !fc\.shown\.ok\)\)/);
 });
 
 test('main menu after a defeat: the same map is „Nochmal spielen“', async () => {

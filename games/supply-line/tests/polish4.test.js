@@ -16,7 +16,7 @@ test('every milestone has a drawn icon (no glyph that is too small to read)', ()
       : kind === 'tech' ? hasTechIcon(key) : hasIcon(key);
     assert.ok(ok, `${id}: ${m.art}`);
   }
-  assert.match(read('src/main.js'), /art: M\.pool\[id\]\.art/);
+  assert.match(read('src/milestoneline.js'), /art: M\.pool\[id\]\.art/); // Code-Atlas Scheibe 38
   assert.match(read('style.css'), /\.milestone \.modifier-list \{ grid-auto-rows: 1fr; \}/);
 });
 

@@ -1,10 +1,8 @@
-import { drawSlopeFlash, slopeFlashStrength } from './slopeview.js';
 // Wiring: state <-> loop <-> input <-> render <-> UI <-> save.
 import { ammoComing } from './marks.js';
 import { tellNews } from './matchnews.js';
 import { thawCard } from './thawcard.js';
-import { milestoneDelta } from './sim/milestonedelta.js';
-import { milestoneLine } from './milestoneline.js';
+import { milestoneWindow } from './milestoneline.js';
 import { CONFIG, GAME } from './config.js';
 import { harmless, crashText } from './crash.js';
 import { t, LANG, low, fill } from './i18n.js';
@@ -17,27 +15,21 @@ import { checkPlacement, buildingAt, isUnlocked, isAvailable } from './sim/build
 import { chainPlan } from './sim/chainplan.js';
 import { getNetwork, def, centerOf, linkHit, linkMid } from './sim/network.js';
 import { isConvoy } from './sim/convoy.js';
-import { threatAim, threatJam, threatDepot, sabotageAlert, thawAlert, convoyRoute, convoyAlert, netHint } from './threatalerts.js'; // Code-Umbau Scheibe 9
+import { threatJam, sabotageAlert, thawAlert, convoyRoute, convoyAlert, netHint } from './threatalerts.js'; // Code-Umbau Scheibe 9
 import { buildCost } from './sim/talents.js';
 import { depotBranching, hasTech, techCost } from './sim/tech.js';
-import { waveCount, earlyBonus, wavePreview, strengthRatio, countChange, newEnemyTypes, surgeTypes } from './sim/waves.js';
+import { waveCount, earlyBonus, wavePreview, strengthRatio, countChange } from './sim/waves.js';
 import { createLoop, simSpeed, resumeSpeed } from './engine/loop.js';
 import { settingsModel, devAllowed } from './settings.js';
 import { attachInput } from './engine/input.js';
 import { pathTilesUnder, pickSlot } from './dodge.js';
-import { forecastJump, quietJump, jumpNoise, emptyJump, makeJumpPop, jumpBadgeOn, drawJumpPop } from './forecastjump.js';
+import { forecastJump, quietJump, jumpNoise, emptyJump, makeJumpPop, jumpBadgeOn } from './forecastjump.js';
 import { waveProgress, leadEnemy, callCost, showsAdvice, plainCover } from './wavebar.js';
 import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera, fitBoxView } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
 import { lockEffect, linkLockText } from './sim/lockplan.js';
-import { drawNetFoes } from './netfoes.js';
-import { drawVeterans } from './veteranview.js';
 import { bondOn, bondCount, bondBonus, bondPreview, bondLoad, bondGroup } from './sim/bonds.js';
-import { drawBonds } from './bondview.js';
-import { drawWayCarts, waysDrawCarriers } from './wayview.js';
-import { drawFactories, puffsAlive } from './factoryglow.js';
-import { fxAlive } from './fxview.js';
 import { createUI, formatTime, fmt } from './ui.js';
 import { createWatchers } from './watchers.js';
 import { createMapWatch } from './mapwatch.js';
@@ -45,10 +37,11 @@ import { hudGoal, goalText } from './goalview.js'; // Code-Umbau Scheibe 10
 import { applyTheme } from './theme.js';
 import { ammoBalance } from './sim/supply.js';
 import { createFlowSampler } from './flow.js';
-import { createSoonWatch, soonStep } from './ammosoon.js';
+import { createSoonLines } from './soonlines.js';
+import { createProbeLayers } from './probelayers.js';
 import { learnBlock, learnStages } from './sim/learn.js';
 import { stepAt, rewind, initialProgress, waveDimmed, waveLocked, lockText, placeReason } from './tutorial.js';
-import { bannerFor, mapAlert, threatLine, enemyAdvise, actDry } from './hints.js';
+import { bannerFor, mapAlert, enemyAdvise } from './hints.js';
 import { createPanHint, panHintDue, panHintBottom, panHintYields, mapFits } from './panhint.js';
 import { idleTail, restOffer } from './sim/idletail.js';
 import { waveReport, idleGold, dryText, supplyCheck } from './sim/stats.js';
@@ -62,7 +55,6 @@ import { watchStores } from './storewatch.js';
 import { challengeOf, challengeText, buildLimit } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
 import { feedCause } from './feedcause.js';
-import { radioHole } from './sim/jammer.js';
 import { depotSuggestions, suggestionText, supplyStep, stepTarget, depotSpotFor, stageGain, freshSpots, spotsLabel } from './netplan.js';
 import { createInfoModel, fmtNum, goodName, toolNote } from './infomodel.js';
 import { createForecastRun } from './forecastrun.js';
@@ -74,9 +66,9 @@ import { createSteerView } from './steerview.js';
 import { createEndFlow } from './endflow.js';
 import { createDefeatNotes } from './defeatnotes.js';
 import { createHeldMoment } from './heldmoment.js';
-import { installDevHooks } from './devhooks.js';
-import { drawNetAims } from './netaimview.js';
-import { createShowcase, stepShowcase, showcaseView } from './sim/showcase.js';
+import { installDevHooks, devFrameText } from './devhooks.js';
+import { createTitleCam } from './titlecam.js';
+import { createFreshMarks } from './freshmarks.js';
 import { fieldsOpenedBy } from './sim/fields.js';
 import { flagPose, arrowLoud, goldShown, homeCount, homeProgress } from './heldfx.js';
 
@@ -109,7 +101,7 @@ let devOn = false; // developer overlay (menu)
 const perf = { simMs: 0, renderMs: 0, frameMs: 0, fps: 60, lastFrame: 0, lastText: 0 };
 let crashed = false; // after an unexpected error: autosave paused until the player decides
 const flow = createFlowSampler();
-const soonWatch = createSoonWatch(); // QA 04.12.: only towers whose supply does not keep up
+const soonLines = createSoonLines({ state: () => state, flow }); // Code-Atlas Scheibe 38: soonlines.js
 
 // Meta save (survives "Neues Spiel"): tutorial progress and seen context tips (STANDARDS §7).
 // tutorial: index of the current step | 'done' | null (never decided).
@@ -299,36 +291,8 @@ function closeTitle() {
   if (speed === 0) ui.showToast(CONFIG.sim.pausedNote, 3500);
 }
 
-/** Camera path behind the main menu: a slow figure around the HQ, which sits right of the buttons. */
-function driftCamera(t) {
-  const M = CONFIG.menu;
-  const hq = getMap(state.mapId).hq;
-  cam.zoom = M.zoom;
-  cam.x = (hq.col + 1) * T - (cam.viewW * 0.22) / cam.zoom + Math.sin(t * M.drift.speed) * M.drift.tilesX * T;
-  cam.y = (hq.row + 1) * T + Math.sin(t * M.drift.speed * 1.7) * M.drift.tilesY * T;
-  clampCamera(cam, true); // the HQ stays right of the menu buttons, also near the board edge
-}
-
-// Art 2026-12-01: without a running match the main menu shows a fixed showcase network (src/sim/showcase.js).
-let showcase = null;
-let showcaseLast = 0;
-let showcaseAcc = 0;
-
-/** The showcase state for this frame, or null while a match runs (then the menu drifts over its map). */
-function showcaseFrame(t) {
-  if (!ui.isTitleOpen() || (!isOver(state) && (state.wave > 0 || state.buildings.length > 1))) { showcaseLast = 0; return null; }
-  const S = CONFIG.menu.showcase;
-  showcase ??= createShowcase(S);
-  const dt = 1 / CONFIG.sim.tickRate;
-  if (showcaseLast) showcaseAcc = Math.min(showcaseAcc + (t - showcaseLast), dt * S.maxStepsPerFrame);
-  showcaseLast = t;
-  while (showcaseAcc >= dt) { stepShowcase(showcase, dt, S); showcaseAcc -= dt; }
-  const v = showcaseView(cam.viewW, t, S);
-  cam.zoom = v.zoom;
-  cam.x = v.x;
-  cam.y = v.y;
-  return showcase;
-}
+// Code-Atlas Scheibe 38: showcase network and drift camera behind the main menu live in titlecam.js.
+const titleCam = createTitleCam({ state: () => state, cam, titleOpen: () => ui.isTitleOpen() });
 
 const ui = createUI(document.getElementById('ui'), {
   onSpeed(s) { speed = s; ui.setSpeed(speed); },
@@ -813,7 +777,7 @@ const steer = createSteerView({ state: () => state, fc });
 const info = createInfoModel({
   now: () => ({ state, selectedId, tool }),
   deselect() { selectedId = null; },
-  flow, forecastNeeds, nextForecast, soonOf, netHint: () => netHint(state), steerModel: steer.steerModel, showsCause, finaleFor,
+  flow, forecastNeeds, nextForecast, soonOf: soonLines.soonOf, netHint: () => netHint(state), steerModel: steer.steerModel, showsCause, finaleFor,
 });
 
 
@@ -859,10 +823,6 @@ function gapLine() {
 }
 
 /**
- * Netz verständlich Teil 1: carries out „Depot setzen ›“ – the depot tool with the preview pinned on the ghost of the
- * building's gap (or the first gap). The player still confirms with ✓ (SL-030).
- */
-/**
  * The button under the panel head: a building without a route places the ghost depot (fixGap); a factory, the lab
  * or the hall that waits goes to the place of its step (feedcause.js): the build tool of the missing maker, the
  * busy node's panel, or the ghost depot of a maker outside the network.
@@ -889,6 +849,8 @@ function fixCause(id) {
   glideTo({ x: c.x * T, y: c.y * T, zoom: cam.zoom });
 }
 
+// Netz verständlich Teil 1: „Depot setzen ›“ – the depot tool with the preview pinned on the ghost of the building's gap
+// (or the first gap). The player still confirms with ✓ (SL-030).
 function fixGap(id) {
   const gaps = netGaps(state).filter((g) => g.spot);
   const b = id != null ? state.buildings.find((x) => x.id === id) : null;
@@ -919,55 +881,12 @@ function nextGapDepot() {
   pinGap(b ? gapFor(state, b) : netGaps(state).find((g) => g.spot && g.ashore === was.ashore), b?.id ?? null);
 }
 
-/**
- * Netz verständlich Teil 3: towers whose ammo runs out soon in this wave – [{ id, secs }], fewest seconds first.
- * Measured from the falling stock (flow.drain), refreshed a few times per second.
- */
-let soon = [];
-let soonAt = -1;
-let hole = null; // QA 2026-12-04: carriers to dry or soon-dry towers that stand in a radio hole (radioHole)
-function updateSoon(now) {
-  if (now - soonAt < 0.25) return;
-  soonAt = now;
-  hole = null;
-  soon = soonWatch.update(state, flow);
-  if (state.phase !== 'wave') return;
-  const ids = soon.map((x) => x.id);
-  for (const b of state.buildings) if (def(b.type).tower && (b.status === 'noAmmo' || b.status === 'lowAmmo')) ids.push(b.id);
-  hole = ids.length ? radioHole(state, ids) : null;
-}
-
-/**
- * QA 2026-12-04 (Probe Störsender): a jammer holds the carriers of thirsty towers – that is the one cause on the map,
- * not „Baue ein Depot“. „Zeigen ›“ glides to the jammer that holds most of them.
- */
-function radioLine() {
-  if (!hole) return null;
-  return { kind: 'warn', id: 'radio', focus: 'jammer:', text: t('Störsender hält {n} Träger an', { n: hole.count }),
-    act: t('Wege abseits vom Pfad fahren weiter.') };
-}
-
 function showJammer() {
-  const h = radioHole(state) ?? hole;
+  const h = soonLines.jammerSpot();
   if (!h) return;
   tool = null;
   ghost = null;
   glideTo({ x: h.x * T, y: h.y * T, zoom: cam.zoom });
-}
-function soonOf(id) {
-  return soon.find((x) => x.id === id)?.secs ?? null;
-}
-
-/** Netz verständlich Teil 3: one map line before towers run dry, with the step of the empty warning (soonStep). */
-function soonLine() {
-  const first = soon[0];
-  if (!first) return null;
-  const b = state.buildings.find((x) => x.id === first.id);
-  if (!b) return null;
-  const ids = soon.filter((x) => state.buildings.find((y) => y.id === x.id)?.type === b.type).map((x) => x.id);
-  const step = soonStep(state, b, ids);
-  const text = soon.length === 1 ? t('Munition reicht noch ~{n} s', { n: first.secs }) : t('{k} Türme: Munition reicht noch ~{n} s', { k: soon.length, n: first.secs });
-  return { kind: 'warn', id: `soon:${b.type}`, focus: b.id, text, act: step?.act ?? actDry(b.type, state) };
 }
 
 function updateBanner(bossAlive) {
@@ -984,7 +903,7 @@ function updateBanner(bossAlive) {
   // QA-Spaß 04.12. (Probe Saboteur, Note 6): a cut link and the saboteurs' next target get the line with „Zeigen ›“.
   if (!model || model.kind === 'tip') model = sabotageAlert(state) ?? model;
   // Netz verständlich (Gesellschafter 03.12.): a building without a route to the HQ, then ammo that runs out soon.
-  if (!model || model.kind === 'tip') model = gapLine() ?? radioLine() ?? soonLine() ?? model;
+  if (!model || model.kind === 'tip') model = gapLine() ?? soonLines.radioLine() ?? soonLines.soonLine() ?? model;
   if (!model || model.kind === 'tip') model = thawAlert(state) ?? model; // map 12: the ways over the ice before the thaw
   if (!model || model.kind === 'tip') model = convoyAlert(state) ?? model; // Probe Tross: after the own supply
   // Clean-Pass 2026-12-03 (CEO 4): one card at a time – while the tutorial card speaks, the warning waits
@@ -1292,7 +1211,7 @@ function updateWaveButton() {
     }
     const piers = getMap(state.mapId).piers;
     defeat.note();
-    ui.setPreview(t('Welle {n}', { n: state.wave + 1 }), freshMarked(wavePreview(state.wave + 1, piers ? piers.length : 1, state)), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), advise() ? coverView() : plainCover(coverView()), countChange(state.wave + 1, state), withJump(supplyPreview(state)), steer.steerPreview(state), finalePreview());
+    ui.setPreview(t('Welle {n}', { n: state.wave + 1 }), fresh.mark(wavePreview(state.wave + 1, piers ? piers.length : 1, state)), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), advise() ? coverView() : plainCover(coverView()), countChange(state.wave + 1, state), withJump(supplyPreview(state)), steer.steerPreview(state), finalePreview());
   } else if (state.phase === 'wave') {
     // Spielgefühl (v0.46.0): the bar fills as the wave melts; a tap shows the enemy closest to the gate.
     const p = waveProgress(state);
@@ -1414,50 +1333,19 @@ function openThaw() {
   if (m) ui.openThaw(m.card, () => fixGap(m.first), abandonBank);
 }
 
-/** SLC-019: the milestone window – 3 bonuses with their price, the ones taken so far below. */
+/** SLC-019: the milestone window (milestoneline.js); a pick takes the bonus. */
 function openMilestone() {
-  const M = CONFIG.milestones;
-  const o = state.milestoneOffer;
-  const names = (state.milestones ?? []).map((id) => M.pool[id]?.name ?? id);
-  ui.openMilestone({
-    title: fill(M.title, { n: o.wave }), text: M.text, taken: names.length ? fill(M.taken, { list: names.join(', ') }) : '',
-    // SL-071: the numbers of this match under the window title and on every card (before → after).
-    now: t('♥ {lives} · {gold} Gold · {depots} Depots · {fp} FP', { lives: state.lives, gold: fmt(state.gold),
-      depots: state.buildings.filter((b) => b.type === 'depot').length, fp: fmt(Math.floor(state.fp)) }),
-    cards: o.ids.map((id) => {
-      const rows = milestoneDelta(state, id).map((d) => [milestoneLine(d), d.good]);
-      return { id, icon: M.pool[id].icon, art: M.pool[id].art, name: M.pool[id].name, plus: M.pool[id].plus, minus: M.pool[id].minus,
-        plusNow: rows.filter((r) => r[1]).map((r) => r[0]), minusNow: rows.filter((r) => !r[1]).map((r) => r[0]) };
-    }),
-  }, (id) => {
+  ui.openMilestone(milestoneWindow(state), (id) => {
     const r = dispatch({ type: 'milestone', id });
-    if (r?.ok) ui.showToast(t('Meilenstein: {name} – {plus}', { name: M.pool[id].name, plus: M.pool[id].plus }), 3200);
+    const m = CONFIG.milestones.pool[id];
+    if (r?.ok) ui.showToast(t('Meilenstein: {name} – {plus}', { name: m.name, plus: m.plus }), 3200);
   });
 }
 
-// Spielgefühl 2026-12-01: the preview marks enemy types the match has not met yet („neu“). Cached per wave.
-let freshOf = null;
-let freshWave = -1;
-let freshList = [];
-let surgeList = [];
-function freshMarked(items) {
-  if (freshOf !== state || freshWave !== state.wave) {
-    freshOf = state; freshWave = state.wave; freshList = newEnemyTypes(state.wave + 1, state);
-    surgeList = surgeTypes(state.wave + 1, state); // Ernte 08.12.: a known type in far greater numbers („mehr“)
-  }
-  // Clean-Pass 2026-12-03 (QA): the new type carries its one line (traits + counter) – no tip card any more.
-  // QA 2026-12-03: the counter only with a forecast loss and never in the tutorial (one advice, not two).
-  // SL-042: a proven fire step in the preview is the one advice – the line then names no own counter.
-  const dry = !!(fc.shown && fc.shown.wave === state.wave + 1 && !fc.shown.ok);
-  const advise = enemyAdvise(tutorialActive(), forecastLoss(state), duelAdvice(), !!learnBlock(state, 'upgrade'), dry);
-  for (const it of items) {
-    if (freshList.includes(it.type)) it.fresh = true;
-    else if (surgeList.includes(it.type)) it.surge = true;
-    else continue;
-    it.line = threatLine(state, it.type, advise);
-  }
-  return items;
-}
+// Code-Atlas Scheibe 38: „neu“ and „mehr“ in the wave preview live in freshmarks.js. Clean-Pass 2026-12-03 (QA): the
+// counter only with a forecast loss and never in the tutorial; SL-042: a proven fire step in the preview is the one advice.
+const fresh = createFreshMarks({ state: () => state, advise: () => enemyAdvise(tutorialActive(), forecastLoss(state), duelAdvice(),
+  !!learnBlock(state, 'upgrade'), !!(fc.shown && fc.shown.wave === state.wave + 1 && !fc.shown.ok)) });
 
 /** SL-024 part 2: where the front broke after a defeat (defeatnotes.js); hoisted for the end flow. */
 function breachView() {
@@ -1499,16 +1387,16 @@ const loop = createLoop({
   onError: (e) => handleCrash(e),
   render: () => {
     const t0 = performance.now();
-    if (devOn) devFrame(t0);
+    if (devOn) { const text = devFrameText(perf, state, t0); if (text) ui.setDev(text); }
     // ART H2.5: the chapter picture covers the menu – no match and no showcase behind it (less load in the menu).
     ui.tickToasts(); // U6: one toast at a time, the next one when its turn comes
     if (ui.titleStageReady()) { ui.tickTitle(t0 / 1000); return; }
-    const show = showcaseFrame(t0 / 1000);
-    if (ui.isTitleOpen()) { if (!show) driftCamera(t0 / 1000); ui.tickTitle(t0 / 1000); } else stepGlide(t0 / 1000);
+    const show = titleCam.showcase(t0 / 1000);
+    if (ui.isTitleOpen()) { if (!show) titleCam.drift(t0 / 1000); ui.tickTitle(t0 / 1000); } else stepGlide(t0 / 1000);
     updateValidGrid();
     updateSuggestions();
     updateSupply(t0 / 1000);
-    updateSoon(t0 / 1000);
+    soonLines.update(t0 / 1000);
     mapWatch.updateCover(t0 / 1000);
     updateForecast(t0 / 1000);
     updateUI();
@@ -1520,39 +1408,18 @@ const loop = createLoop({
       const netShown = !!tool || netOverlay || performance.now() < netPeekUntil;
       // Probe views draw inside renderer.draw in their ART layer (A „Ebenen“): under the warnings.
       const now = performance.now() / 1000;
-      frameNow = now;
-      probeLayers.carts = waysDrawCarriers(state) ? drawCartsLayer : null;
       const sinceHeld = held.since(now);
       const flag = flagPose(state.phase, sinceHeld, now - waveStartAt);
       flagPhase += Math.min(0.1, Math.max(0, now - flagLast)) * flag.flutter * (speed ? 1 : 0); // stands still in a pause
       flagLast = now;
-      renderer.draw(state, cam, { flag: flag.lift, flagPhase, arrows: arrowLoud(state.phase, sinceHeld, now - waveStartAt), homes: held.homes(now), fireTag: held.fireTag(now), valid: validGrid, showNet: netShown, selectedId, tool, ghost, plan: shownPlan()?.steps ?? null, suggest, supply, wayGain: info.wayView(), landSpots: landSpots(), breach: breachView(), breachPlate: !ui.isModalOpen(), front: front.shown, cover: cover.shown, touching: touch.working(), dry: dryMarkView(now), gaps: netGaps(state), gapStar: gapCostsStar(state), labelBox: gapLabelBox(), soon, signRoutes: mapWatch.view.signed, avoid: mapWatch.view.avoid, speed, time: state.time, now, layers: probeLayers });
+      renderer.draw(state, cam, { flag: flag.lift, flagPhase, arrows: arrowLoud(state.phase, sinceHeld, now - waveStartAt), homes: held.homes(now), fireTag: held.fireTag(now), valid: validGrid, showNet: netShown, selectedId, tool, ghost, plan: shownPlan()?.steps ?? null, suggest, supply, wayGain: info.wayView(), landSpots: landSpots(), breach: breachView(), breachPlate: !ui.isModalOpen(), front: front.shown, cover: cover.shown, touching: touch.working(), dry: dryMarkView(now), gaps: netGaps(state), gapStar: gapCostsStar(state), labelBox: gapLabelBox(), soon: soonLines.list(), signRoutes: mapWatch.view.signed, avoid: mapWatch.view.avoid, speed, time: state.time, now, layers: probeViews.at(now) });
     }
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },
 });
-// Probe views in the layers of render.js (one object, no allocation per frame; frameNow is set before each draw).
-let frameNow = 0;
-function drawCartsLayer(c) {
-  drawWayCarts(c, state, T, cam.zoom, frameNow); // SL-054: carts and trains replace the plain carriers
-}
-const probeLayers = {
-  towers: (c) => {
-    drawBonds(c, state, T, cam.zoom, tool && ghost ? ghost : null); // SL-053: Verbund brackets (+ the ghost's, dashed)
-    drawVeterans(c, state, T, cam.zoom); // SL-053: veteran chevrons and rank-up
-    drawNetAims(c, state, T, cam.zoom); // QA-Spaß 05.12.: towers on target mode „Netz“ carry a violet antenna
-  },
-  carts: null,
-  smoke: (c) => {
-    drawFactories(c, state, T, cam.zoom, frameNow); // SL-054 slice 2: factory lights and smoke
-    held.drawNet(c, frameNow); // ART R1: the Feierabend-Welle over the network (build phase right after the hold)
-  },
-  foes: (c) => drawNetFoes(c, state, T, cam.zoom, frameNow, threatAim(state), threatDepot(state), threatJam(state)), // SL-052
-  marks: (c) => {
-    drawSlopeFlash(c, getMap(state.mapId), T, slopeFlashStrength(frameNow - slopeFlashAt));
-    if (jumpPop && state.phase === 'build') drawJumpPop(c, jumpPop, T, cam.zoom, frameNow); // Ernte 07.12.: „+5 ♥“
-  },
-};
+// Code-Atlas Scheibe 38: the probe views in the ART layers of render.js live in probelayers.js.
+const probeViews = createProbeLayers({ state: () => state, cam, ghost: () => (tool && ghost ? ghost : null), held,
+  slopeFlashAt: () => slopeFlashAt, jumpPop: () => jumpPop });
 // Spaß-Tor (CEO 04.12.): a probe link (?probe=<map id>) starts that map on the menu level, also before the campaign
 // opens it – Mauritz tests a probe in 10 minutes without playing the maps before it. A running match asks first.
 function startProbe(id) {
@@ -1589,25 +1456,6 @@ requestAnimationFrame(() => requestAnimationFrame(() => {
   boot.classList.add('done');
   setTimeout(() => boot.remove(), CONFIG.anim.bootFadeMs);
 }));
-
-/** Developer overlay: smoothed FPS / frame time, simulation and render cost, entity counts. */
-function devFrame(now) {
-  if (perf.lastFrame) {
-    const ms = now - perf.lastFrame;
-    perf.frameMs = perf.frameMs * 0.9 + ms * 0.1;
-    perf.fps = 1000 / Math.max(1, perf.frameMs);
-  }
-  perf.lastFrame = now;
-  const sim = perf.simMs;
-  perf.simMs = 0;
-  perf.simAvg = (perf.simAvg ?? 0) * 0.9 + sim * 0.1;
-  if (now - perf.lastText < 500) return;
-  perf.lastText = now;
-  const f = (n) => n.toFixed(1).replace('.', ',');
-  ui.setDev(`FPS ${Math.round(perf.fps)} · Frame ${f(perf.frameMs)} ms\nSimulation ${f(perf.simAvg)} ms · Zeichnen ${f(perf.renderMs)} ms\n`
-    + `Gegner ${state.enemies.length} · Lieferungen ${state.carriers.length} · Effekte ${state.fx.length} · Teile ${fxAlive() + puffsAlive()}\n`
-    + `Granaten ${state.shells.length} · Minen ${state.mines.length} · Pfützen ${state.puddles.length} · Gebäude ${state.buildings.length}`);
-}
 
 // Autosave (with backup slot) + save and pause when the app goes to the background (iPad).
 function autosave() {

@@ -39,7 +39,7 @@ test('goods flow and enemies walk, without warnings, for minutes', () => {
 });
 
 test('the menu draws the showcase only without a running match and never saves it', () => {
-  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.match(main, /function showcaseFrame\(t\) \{\s*if \(!ui\.isTitleOpen\(\) \|\| \(!isOver\(state\) && \(state\.wave > 0 \|\| state\.buildings\.length > 1\)\)\)/);
+  const main = readFileSync(new URL('../src/titlecam.js', import.meta.url), 'utf8'); // Code-Atlas Scheibe 38
+  assert.match(main, /function showcaseFrame\(t\) \{\s*const state = host\.state\(\);\s*if \(!host\.titleOpen\(\) \|\| \(!isOver\(state\) && \(state\.wave > 0 \|\| state\.buildings\.length > 1\)\)\)/);
   assert.doesNotMatch(main, /save\(showcase\)/);
 });

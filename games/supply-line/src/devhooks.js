@@ -1,11 +1,33 @@
 // Debug and smoke hooks (moved out of main.js, Code-Atlas Scheibe 26): window.__game for the QA, art and smoke scripts
 // (scripts/smoke.mjs, tests/*.mjs), window.__smoke for the scripted smoke run. Side-effect free for players.
+// devFrameText(perf, state, now) – the developer overlay (menu), moved out of main.js with Code-Atlas Scheibe 38.
 // installDevHooks(host) – host: { now: () => state, dispatch, cam, renderer, ui, start(mapId, difficulty),
 //   pick(type), select(id), hudCover(), closeTitle(), selectFirst(type) }
 import { CONFIG } from './config.js';
 import { step } from './sim/state.js';
 import { TERRAIN, getMap } from './sim/map.js';
 import { screenToWorld, worldToScreen } from './engine/camera.js';
+import { puffsAlive } from './factoryglow.js';
+import { fxAlive } from './fxview.js';
+
+/** Developer overlay: smoothed FPS / frame time, simulation and render cost, entity counts (text twice a second, else null). */
+export function devFrameText(perf, state, now) {
+  if (perf.lastFrame) {
+    const ms = now - perf.lastFrame;
+    perf.frameMs = perf.frameMs * 0.9 + ms * 0.1;
+    perf.fps = 1000 / Math.max(1, perf.frameMs);
+  }
+  perf.lastFrame = now;
+  const sim = perf.simMs;
+  perf.simMs = 0;
+  perf.simAvg = (perf.simAvg ?? 0) * 0.9 + sim * 0.1;
+  if (now - perf.lastText < 500) return null;
+  perf.lastText = now;
+  const f = (n) => n.toFixed(1).replace('.', ',');
+  return `FPS ${Math.round(perf.fps)} · Frame ${f(perf.frameMs)} ms\nSimulation ${f(perf.simAvg)} ms · Zeichnen ${f(perf.renderMs)} ms\n`
+    + `Gegner ${state.enemies.length} · Lieferungen ${state.carriers.length} · Effekte ${state.fx.length} · Teile ${fxAlive() + puffsAlive()}\n`
+    + `Granaten ${state.shells.length} · Minen ${state.mines.length} · Pfützen ${state.puddles.length} · Gebäude ${state.buildings.length}`;
+}
 
 export function installDevHooks(host) {
   const T = CONFIG.world.tile;
