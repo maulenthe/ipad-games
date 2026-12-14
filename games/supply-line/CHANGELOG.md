@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.344.4 – 2026-12-14 · Eisenkessel Welle 15: Zeichenschritte gemessen (Codex #135)
+- **Wo das Zeichnen in einer vollen späten Welle Zeit braucht, ist jetzt messbar.** Eisenkessel Welle 15, Seeds 1/7/17, doppelte Pixeldichte: etwa 70 % der Zeit im Zeichnen der Platte, 17 % in den Wegpfeilen, 5 % in den Gebäuden. Keine Spieländerung, nur eine Messung (`tests/d3-render-profile.mjs`); eine Messung auf dem iPad fehlt noch.
+
 ## v0.344.3 – 2026-12-14 · Der Ruf-Knopf nennt die Spanne
 - **Frostsee: Der Preis für „jetzt rufen“ ist ehrlich.** Manche Wellen sind so knapp, dass eine Sekunde früher oder später rufen den Ausgang ändert: Welle 12 kostet je nach Moment 0 bis 12 Leben. Der Knopf zeigt darum jetzt die Spanne für einen Ruf in den nächsten zwei Sekunden, zum Beispiel „jetzt ✗ 0 bis −12 ♥“. Sind sich alle Rechnungen einig, steht wie bisher eine Zahl da.
 - **„jetzt ✗ Niederlage möglich“:** Kann der Ruf die Partie kosten, fragt der Knopf weiter zweimal.
