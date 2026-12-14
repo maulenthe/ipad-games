@@ -11,6 +11,8 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 > Die Reihenfolge steht nur in `CODEX.md` bzw. `FEEDBACK.md`. Weicht ein anderer Text ab (auch das Ziel in der Codex-App), gelten diese Dateien.
 
 ## Lage (neueste oben)
+- 14.12. · D3 Eisenkessel W15 (Normal, Seeds 1/7/17): je 31 Gebäude, maximal 63 Gegner und 23 Träger; Mittelwert 0,032–0,036 ms/Tick, 95. Perzentil 0,065–0,085 ms. Ein vorheriger Messlauf enthielt einen Ausreißer von 9,4 ms (1 von 2.011 Takten über 2 ms). Bot überlebt W15 mit 6 ♥; kein menschlicher Spieltest.
+- Chromium 1180 × 820, DPR 1: 120 isolierte synchrone Zeichnungen eines unveränderten Zustands nach 15 Vorläufen, Median 0,8 ms, 95. Perzentil 1,4 ms, fünf über 16 ms, Maximum 124 ms. DPR 2 mit gleichem Zustand: Median 12,7 ms, 95. Perzentil 15,5 ms, fünf über 16 ms, Maximum 48,2 ms. Kein iPad, keine Frame-Timing-Messung; Nachbau mit `tests/d3-eisenkessel.mjs` und vorhandenen Browserwerkzeugen.
 - 14.12. · D6 Vorposten: Derselbe Verbund-Bot gewinnt Normal in Seeds 1–5 mit Saboteuren bei 16 ♥ und mit gleich vielen Läufern bei 12 ♥. Läufer unterscheiden sich auch in Lebenspunkten, Tempo und Belohnung; das ist kein isolierter Wirkungsnachweis. Nachbau: `node games/supply-line/tests/d6-vorposten.mjs`.
 - 14.12. · Tagesprobe: Lokaler Spielserver startete, der Desktop-Browserdienst war nicht verfügbar; keine menschliche Spielbeobachtung. Der reguläre Smoke übersprang mangels Playwright.
 - 14.12. · D2 Folge vorbereitet: Ein Hauptstand mit `null`, Zahl, Text oder Liste statt eines Gebäudes fällt auf die Sicherung zurück. Einzelne Gebäudefelder sind damit noch nicht vollständig validiert.
