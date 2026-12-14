@@ -5,6 +5,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Ri
 
 ## Übergabenotiz (2026-12-13, HT-Reserve)
 
+- **v0.61.7 Wartende im Preisfenster:** Null freie Plätze nennt einen vollen Plan oder den Richtungsengpass; Rot markiert verbleibende Wartende. Freie Hangar-Flugzeuge haben Vorrang, sonst zeigt der Hinweis Leasing- und Tageskosten sowie fehlendes Geld.
+- **Prüfung v0.61.7:** Touch-Lauf 600 s: 20 Entscheidungen, längste Pause 32 s, 20.442 Reisende, 8 Flugzeuge, 1.403.037 €; keine Browserfehler. Die letzte Klarstellung „Flugkosten“ wurde anschließend separat im DOM auf Sichtbarkeit und im gezielten Test geprüft. iPad-Gegenprobe bleibt offen.
+
 - **v0.61.4 Wartende:** Kompakter Preisbalken zeigt die Obergrenze der Plätze und die mindestens verbleibenden Wartenden; die Kaufvorschau nennt Kapazität und Kaufpreis eines freigeschalteten, reichweitenfähigen Flugzeugs. Wirtschaft und Spielstand bleiben gleich.
 - **Prüfung 14.12.:** Am Bildschirm 1180 × 820 blieb der Balken bei 220 Wartenden sichtbar; der Regler änderte den Plan von 0/220 auf 50/170. Die aktive Touch-Probe vor der abschließenden Verschiebung des Balkens dauerte 600 s, mit 20 Entscheidungen, maximal 32 s Pause und ohne Browserfehler; am Ende 17.960 Reisende, sieben Flugzeuge und 1.390.912 € Kasse. Nach der Verschiebung wurden Ansicht, Hub-Tests, Guard und Smoke erneut geprüft. Die echte iPad-Gegenprobe und Flughafenausbauten bleiben offen.
 

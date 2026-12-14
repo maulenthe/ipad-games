@@ -4,7 +4,8 @@ import { addWaiting, capacity } from '../src/sim/demand.js';
 import { fleetForecast, priceForecast, routeForecast } from '../src/sim/route-forecast.js';
 import { routeProfit } from '../src/sim/finance.js';
 import { pricePanel } from '../src/price-panel.js';
-import { queueHint } from '../src/sim/price-advice.js';
+import { queueHint, queuePlaneOffer, queueSummary } from '../src/sim/price-advice.js';
+import { createPlane, planeCosts } from '../src/sim/fleet.js';
 import { routePanel } from '../src/panels.js';
 import { createNewGame } from './funded.js';
 import { act, runDays } from './helpers.js';
@@ -71,15 +72,15 @@ test('the price panel turns the queue into a choice: seats for those without one
     const collect = nodes => nodes.flatMap(node => typeof node === 'string' ? [node] : node?.children ? collect(node.children) : []).join(' ');
     const text = collect(pricePanel(state, route, { apply() {}, close() {} }));
     assert.match(text, /Terminal Berlin voll: Neue Reisende gehen verloren/);
-    assert.match(text, /Wartende: bis 0 fliegen · mindestens 200 bleiben/);
-    assert.match(text, /Kauf Turboprop: \+349 Sitze pro Tag · 150 Tsd\. €/);
+    assert.match(text, /Alle 349 Sitze laut Plan voll · mindestens 200 warten weiter/);
+    assert.match(text, /\+349 Sitze\/Tag: Turboprop leasen · heute 15 Tsd\. € · Fixkosten 11 Tsd\. € pro Tag \+ Flugkosten/);
     assert.match(text, /Gestrichelt: heute mit den \d+ Wartenden/);
     act(state, { type: 'addPlane', routeId: route.id, planeType: 'turboprop' });
     state.airports.BER.waiting = [];
     addWaiting(state.airports.BER, 'PAR', 'PAR', Math.floor(capacity('BER', state) / 2), state.day);
     const halfText = collect(pricePanel(state, route, { apply() {}, close() {} }));
     assert.match(halfText, /Wartende: bis 100 fliegen · mindestens 0 bleiben/);
-    assert.doesNotMatch(halfText, /Kauf Turboprop/);
+    assert.doesNotMatch(halfText, /Turboprop leasen/);
     assert.match(halfText, /Heute mit Wartenden/);
     assert.doesNotMatch(halfText, /Terminal Berlin voll/);
     state.airports.BER.waiting = [];
@@ -186,4 +187,32 @@ test('waiting passengers fill only the free seats of the plan and pay once', () 
   }
   const { state, route } = setup();
   assert.deepEqual([routeForecast(state, route).waiting, routeForecast(state, route).queued], [0, 0]);
+});
+
+
+test('the zero-queue explanation distinguishes full, directional and absent seats', () => {
+  assert.match(queueSummary({ queued: 0, unseated: 51, seats: 349, passengers: 349 }), /Alle 349 Sitze laut Plan voll/);
+  assert.match(queueSummary({ queued: 0, unseated: 51, seats: 349, passengers: 200 }), /Keine passenden Sitze/);
+  assert.doesNotMatch(queueSummary({ queued: 0, unseated: 51, seats: 349, passengers: 200 }), /alle|voll/i);
+  assert.match(queueSummary({ queued: 0, unseated: 51, seats: 0, passengers: 0 }), /Keine Sitze im Plan/);
+  assert.match(queueSummary({ queued: 10, unseated: 41 }), /bis 10 fliegen · mindestens 41 bleiben/);
+});
+
+test('the waiting panel quote follows actual costs, affordability and hangar availability', () => {
+  const { state, route } = setup();
+  const quote = planeCosts(state, 'turboprop');
+  state.cash = quote.signing;
+  const affordable = queuePlaneOffer(state, route);
+  assert.equal(affordable.kind, 'lease');
+  assert.equal(affordable.signing, quote.signing);
+  assert.equal(affordable.perDay, quote.leaseWeek + quote.maintenance);
+  assert.equal(affordable.affordable, true);
+  state.cash--;
+  assert.equal(queuePlaneOffer(state, route).affordable, false);
+  const idle = createPlane(999, 'turboprop', state.day);
+  state.planes.push(idle);
+  const hangar = queuePlaneOffer(state, route);
+  assert.equal(hangar.kind, 'hangar');
+  assert.ok(hangar.seats > 0);
+  assert.equal(idle.route, null, 'the forecast must not assign the aircraft');
 });

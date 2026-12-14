@@ -6,7 +6,7 @@ import { rivalPlaneSpriteName } from './sprites.js';
 import { CITY, distanceKm } from './sim/geo.js';
 import { money, int, days, span } from './sim/format.js';
 import { priceForecast, rivalChoice } from './sim/route-forecast.js';
-import { queuePlaneOffer } from './sim/price-advice.js';
+import { queuePlaneOffer, queueSummary } from './sim/price-advice.js';
 import { dearerPercent, rivalDaysLeft, rivalOnRoute, rivalPrice } from './sim/competition.js';
 import { fare } from './sim/flights.js';
 import { row, exactPrice, routeName, planePreview, signed } from './panel-kit.js';
@@ -136,11 +136,13 @@ export function pricePanel(state, route, { apply, close }) {
       el('p', { class: 'muted' }, next === best ? 'An einem normalen Tag bringt dieser Preis mit deinen Flugzeugen den höchsten Gewinn.'
         : `Höchster Gewinn an normalen Tagen laut Plan: ${exactPrice(best.ticket)}.`)].filter(Boolean));
     waiting.replaceChildren(...(next.waiting ? [el('div', { class: 'price-waiting' },
-      el('small', {}, `Wartende: bis ${int(next.queued)} fliegen · mindestens ${int(next.unseated)} bleiben`),
-      el('div', { class: 'price-waiting-bar', role: 'img',
+      el('small', {}, queueSummary(next)),
+      el('div', { class: 'price-waiting-bar' + (next.unseated ? ' has-unseated' : ''), role: 'img',
         'aria-label': `Bis ${int(next.queued)} von ${int(next.waiting)} Wartenden finden laut Plan heute einen Sitz` },
         el('span', { style: `width: ${100 * next.queued / next.waiting}%` })),
-      next.unseated && planeOffer ? el('small', {}, `Kauf ${planeOffer.name}: +${int(planeOffer.seats)} Sitze pro Tag · ${money(planeOffer.price)}`) : null)] : []));
+      next.unseated && planeOffer ? el('small', {}, planeOffer.kind === 'hangar'
+        ? `Aus Hangar: ${planeOffer.name} · +${int(planeOffer.seats)} Sitze pro Tag`
+        : `+${int(planeOffer.seats)} Sitze/Tag: ${planeOffer.name} leasen · heute ${money(planeOffer.signing)} · Fixkosten ${money(planeOffer.perDay)} pro Tag + Flugkosten${planeOffer.affordable ? '' : ' · zu wenig Geld'}`) : null)] : []));
     drawPriceCurve(canvas, estimates, next);
   }
   refresh();

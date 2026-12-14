@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.61.7 · 2026-12-14 · Mehr Platz für Wartende
+
+- Sind im Preisplan keine passenden Sitze frei, sagt das Fenster nun warum. Verbleibende Wartende sind im Balken rot markiert.
+- Ein freies Flugzeug aus dem Hangar oder die Kosten für Leasing stehen direkt bei der Warteschlange, einschließlich laufender Kosten und Hinweis auf fehlendes Geld.
+
 ## v0.61.6 · 2026-12-14 · Wartende auf der Karte
 
 - Flughäfen zeigen bis zu sechs kompakte Ziel-Symbole statt langer Zahlenreihen. Ein Symbol steht für bis zu zehn Wartende; ein Plus zeigt weitere an. Die genauen Zahlen stehen im Flughafenfenster.

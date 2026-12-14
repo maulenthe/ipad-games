@@ -78,6 +78,7 @@ canvas#game { position: fixed; inset: 0; display: block; touch-action: none; }
 .price-metrics b { white-space: nowrap; }
 .price-waiting { display: grid; gap: 3px; margin: 5px 0; }
 .price-waiting-bar { height: 7px; overflow: hidden; border-radius: 4px; background: var(--c-panelLine); }
+.price-waiting-bar.has-unseated { background: var(--c-danger); }
 .price-waiting-bar span { display: block; height: 100%; background: var(--c-accent); }
 .price-actions {
   position: sticky; bottom: -24px; z-index: 1;
