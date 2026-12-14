@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.61.4 · 2026-12-14 · Wartende auf einen Blick
+
+- Beim Ticketpreis zeigt ein Balken, wie viele Wartende laut Plan höchstens fliegen und mindestens bleiben. Er folgt dem Preisregler; ein mögliches zusätzliches Flugzeug nennt seine Sitze pro Tag und den Kaufpreis.
+
 ## v0.61.3 · 2026-12-14 · Die ersten zehn Minuten
 
 - Der Start wurde mit Routen-, Flugzeug- und Ticketpreisentscheidungen zehn Minuten lang per Touch geprüft. Die echte iPad-Gegenprobe steht noch aus.

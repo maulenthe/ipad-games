@@ -71,19 +71,21 @@ test('the price panel turns the queue into a choice: seats for those without one
     const collect = nodes => nodes.flatMap(node => typeof node === 'string' ? [node] : node?.children ? collect(node.children) : []).join(' ');
     const text = collect(pricePanel(state, route, { apply() {}, close() {} }));
     assert.match(text, /Terminal Berlin voll: Neue Reisende gehen verloren/);
-    assert.match(text, /\d+ Wartende finden heute laut Plan keinen Sitz\. Ein weiteres Flugzeug kann helfen/);
+    assert.match(text, /Wartende: bis 0 fliegen · mindestens 200 bleiben/);
+    assert.match(text, /Kauf Turboprop: \+349 Sitze pro Tag · 150 Tsd\. €/);
     assert.match(text, /Gestrichelt: heute mit den \d+ Wartenden/);
     act(state, { type: 'addPlane', routeId: route.id, planeType: 'turboprop' });
     state.airports.BER.waiting = [];
     addWaiting(state.airports.BER, 'PAR', 'PAR', Math.floor(capacity('BER', state) / 2), state.day);
     const halfText = collect(pricePanel(state, route, { apply() {}, close() {} }));
-    assert.match(halfText, /Laut Plan finden heute alle \d+ Wartenden einen Sitz/);
+    assert.match(halfText, /Wartende: bis 100 fliegen · mindestens 0 bleiben/);
+    assert.doesNotMatch(halfText, /Kauf Turboprop/);
     assert.match(halfText, /Heute mit Wartenden/);
     assert.doesNotMatch(halfText, /Terminal Berlin voll/);
     state.airports.BER.waiting = [];
     const emptyText = collect(pricePanel(state, route, { apply() {}, close() {} }));
     assert.doesNotMatch(emptyText, /Wartende/);
-    assert.match(emptyText, /An einem normalen Tag/);
+    assert.match(emptyText, /normalen Tag/);
   } finally {
     if (original === undefined) delete globalThis.document;
     else globalThis.document = original;
