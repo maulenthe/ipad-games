@@ -6,6 +6,10 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-14) Kohlental bei Tag W8 (v0.340.4, 1180 × 820, Start-Zoom): Die neue Halde neben den Sägewerken liest sich als flache graue Scheibe, wie ein Zelt oder ein Stein. Spitze und Schienenspur sehe ich kaum. – Vorschlag: Halde dunkler (Kohle-Grau), Spitze höher, Schienenspur mit mehr Kontrast.
+- [ ] (QA, 2026-12-14) Wellen-Vorschau Frostsee W18 (v0.340.4): Nach dem ★-Tipp steht unter „Prognose: ✓ hält“ die Zahl „+19 ♥“. Sie liest sich wie ein Gewinn von 19 Leben. – Vorschlag: „19 ♥ bleiben“.
+- [ ] (QA, 2026-12-14) Englisch, Frostsee W19 (v0.340.4): Ich spiele mit 3×. Nach der Welle sagt der Hinweis „Build phase runs at 1×. The wave runs at 2× again.“ – Vorschlag: die gewählte Stufe nennen („… at 3× again“).
+- [ ] (QA, 2026-12-14) Englisch, ★-Zeile (v0.340.4): „★ to which works?“ klingt holprig. – Vorschlag: „★ for which works?“ oder „Give ★ to:“.
 - [ ] (QA, 2026-12-14) Wellen-Vorschau Frostsee W18 (v0.339.0): Der ★-Weg zeigt nur „7 ♥“ ohne Bezug. Darunter steht „Prognose: ✓ hält · kostet kein ♥“ für eine andere Welle. – Vorschlag: „nach Welle 20: 7 ♥ übrig“ oder „−5 ♥“, gleiche Schreibweise wie die Prognose.
 - [ ] (QA, 2026-12-14) Englisch, Frostsee W18 (v0.338.0, 1180 × 820): Die Warnung unten links ist abgeschnitten („⚠ Steam mortar empty – 10 ene…“) und steht direkt neben dem Reiter „Resources“. – Vorschlag: Text in zwei Zeilen umbrechen oder kürzer („Mortar empty · 10 foes“).
 - [ ] (QA, 2026-12-14) Gletscher W17 (v0.334.2, Zoom 0,9): Die Vorratszahl der Nordader („670“) steht hinter den zwei Minen und ist halb verdeckt. – Vorschlag: Zahl über die Gebäude legen oder an den freien Rand des Felds setzen.
