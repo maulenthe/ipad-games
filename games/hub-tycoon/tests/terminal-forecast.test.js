@@ -73,7 +73,7 @@ test('the price panel turns the queue into a choice: seats for those without one
     const text = collect(pricePanel(state, route, { apply() {}, close() {} }));
     assert.match(text, /Terminal Berlin voll: Neue Reisende gehen verloren/);
     assert.match(text, /Alle 349 Sitze laut Plan voll · mindestens 200 warten weiter/);
-    assert.match(text, /Mehr Sitze: Turboprop leasen · heute 15 Tsd\. € · Fixkosten 11 Tsd\. € pro Tag \+ Flüge/);
+    assert.match(text, /\+349 Sitze\/Tag: Turboprop leasen · heute 15 Tsd\. € · Fixkosten 11 Tsd\. € pro Tag \+ Flüge/);
     assert.match(text, /Gestrichelt: heute mit den \d+ Wartenden/);
     act(state, { type: 'addPlane', routeId: route.id, planeType: 'turboprop' });
     state.airports.BER.waiting = [];
