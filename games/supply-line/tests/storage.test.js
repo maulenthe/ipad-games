@@ -144,3 +144,20 @@ test('a main save missing active game collections uses the intact backup', () =>
     }
   }
 });
+
+test('an invalid building entry in a main save does not hide the playable backup', () => {
+  const device = memory();
+  const saver = createSaver('supply-line', createStorage(() => device));
+  const previous = createState(12);
+  const current = createState(12);
+  current.gold += 10;
+  assert.equal(saver.save(previous), true);
+  assert.equal(saver.save(current), true);
+  for (const invalid of [null, 42, 'hq', []]) {
+    current.buildings[0] = invalid;
+    device.setItem('supply-line:save', JSON.stringify(current));
+    const loaded = saver.load();
+    assert.equal(loaded.gold, previous.gold);
+    assert.deepEqual(loaded.buildings, previous.buildings);
+  }
+});
