@@ -109,16 +109,17 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 64. ~~**NK-140 Die Klippe am Meer (v0.116.0, 3.0 Punkt 6, Übergabe 14.12.)**~~ – erledigt: `src/coast.js` (`coastProfile`: Graskante, Fuß der Felswand, Wasserlinie, Buchten, Felsen im Meer; `paintCoast` malt einmal ins Gelände-Bild), offenes Meer bis zum Rand, Brandung/Schaumringe/Dünung in `water.js` (`drawSurf`), Werte `THEME.coast`, Farben `deep`/`shallow`/`cliffDark`. Test `coast.test.js` (kein Meer auf Land, kein Bau auf der Felswand).
 
-65. **NK-141 Freie Kuppe zeigt den Turm-Bonus (QA-Spaß 14.12., Nachtzinne 7/10):** Auf einem freien Hügel oder einer Felskuppe steht am Tag ein kleines Zeichen „▲ Reichweite +N“, solange dort kein Turm steht. Akzeptanz: ab Startzoom lesbar, verschwindet beim Bau, nachts aus.
+65. ~~**NK-141 Freie Kuppe zeigt den Turm-Bonus (v0.116.1, QA-Spaß 14.12.)**~~ – erledigt: `freeHills(state)` in `sim/terrain.js` (Hügel im Baugebiet ohne Turm; Test `hill-sign.test.js`), Schild `drawHillSigns` in `render-signs.js` nach allen anderen Schildern (weicht aus), nur am Tag.
 
-### Übergabenotiz (2026-12-14, v0.116.0)
+### Übergabenotiz (2026-12-14, v0.116.1)
 
 - **Gelände:** `paintLandscape` malt einmal ins statische Bild. Berge `mountain`, Kuppen `crag`, Hügel `hill`, Küste `paintCoast` (`src/coast.js`, `THEME.coast`; Brandung je Bild in `water.js`).
 - **Küste:** Die Graskante liegt nie weiter als `river.width / 2 + footprint` vom Meer (Test): sonst stünden Häuser auf der Felswand.
 - **Bergfried:** Stufe = `castleProjectLevel`; Werte in `CONFIG.castle`; Fenster `openKeep`; Burghof `keep-yard.js`.
 - **Mauern/Licht/Dorf:** `render-walls.js`, `drawLights`, `villagers`, `farmPlots`, `windGust`.
 - **Werkzeug:** Bild einer Karte: `window.__game.start(map, seed)`, `dispatch({ type: 'startNight' })`, dann `cam.zoom/x/y` setzen.
-- Nächstes: NK-141 (Zeichen auf freier Kuppe), dann Heide der Rabenhöhe prüfen, dann Gebäude mit mehr Details (Fachwerk, Strohdach) über `assets/requests.json`.
+- **Schilder:** alle über `drawBadge` (`render-signs.js`, weichen per `freeRow` aus); Hügel-Schild zuletzt.
+- Nächstes: Heide der Rabenhöhe prüfen (Punkt 6), dann Gebäude mit mehr Details (Fachwerk, Strohdach) über `assets/requests.json`.
 
 ## Frühere Prüfpunkte
 

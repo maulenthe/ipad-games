@@ -150,7 +150,7 @@ export function createRenderer(canvas) {
   }
 
   const glow = lightTexture();
-  const { beginSigns, strokeDetour, drawDetours, drawPreviewBadges, drawWeakPoint, drawArrow, drawBadge } = createSignPainter(ctx);
+  const { beginSigns, strokeDetour, drawDetours, drawPreviewBadges, drawHillSigns, drawWeakPoint, drawArrow, drawBadge } = createSignPainter(ctx);
   const { drawEnemies, drawProjectiles, drawStrikes, drawFx } = createBattlePainter(ctx, { P, shadow, hpBar });
   const { drawGroundChoices, drawPairSpots, drawWallGhost, drawWallLineGhost } = createPreviewPainter(ctx, { glow, drawBadge });
   /** NK-113: warm light falls from the keep and every lit building onto the ground around its foot. Houses light up when their people are home. */
@@ -948,6 +948,7 @@ export function createRenderer(canvas) {
       if (detour) drawWeakPoint(detourCorner(state.slots[slot], detour), now, z, '⚠ Hier ist der Ring noch offen', THEME.ui.accentText, true, view.sheetEdge ?? Infinity);
     }
     drawPreviewBadges(state, z, hudEdge, view.attackEdges);
+    drawHillSigns(state, z);
     primed = true;
   }
 

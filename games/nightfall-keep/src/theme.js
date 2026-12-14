@@ -239,7 +239,8 @@ export const THEME = {
   // (base + perLoad × √traffic, at most max); from `rutsFrom` px it shows cart ruts and pebbles.
   lane: { base: 5, perLoad: 2.4, max: 18, fresh: 0.4, wearNights: 4, rutsFrom: 11, pebbles: 0.05 },
   weakPoint: { color: '#6b4fa8', ink: '#fbf7ef', radius: 40 }, // the mage tower's mark on the weakest road
-  signs: { gap: 6, tries: 4 }, // map signs keep this many screen px apart; a sign tries this many rows up and down
+  // Map signs keep `gap` screen px apart; a sign tries `tries` rows up and down. NK-141 hill sign: above the hill centre (× r), panel alpha.
+  signs: { gap: 6, tries: 4, hillLift: 0.15, hillAlpha: 0.82 },
   attackBadge: { reach: 300, wallGap: 0.3 }, // how far along the road the day badge of an attack sits; distance kept from a wall (× reach)
   attackCamp: { size: 112, roadside: 68, glow: 0.58 }, // the camp stands CONFIG.map.campBack behind the attack marker
   attackEdge: { sidePadding: 104, bottomPadding: 98, margin: 14, stack: 34 },

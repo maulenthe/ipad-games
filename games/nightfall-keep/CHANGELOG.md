@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.116.1 · 2026-12-14 · Freie Hügel zeigen ihren Bonus
+
+- **▲ Reichweite +45:** Am Tag steht auf jedem freien Hügel und jeder Felskuppe in deinem Baugebiet ein kleines Schild. Es sagt: Ein Turm hier schießt 45 weiter. Steht dort ein Turm, verschwindet das Schild. So liest du eine runde Kuppe nicht mehr als Felsbrocken.
+
 ## v0.116.0 · 2026-12-14 · Die Klippe am Meer
 
 - **Eine echte Steilküste:** Auf der Klippenwacht endet dein Land jetzt an einer Klippe. Über einer grauen Felswand mit Rissen und Felsbändern hängt das Gras über die Kante, unten liegen heruntergefallene Brocken, und die Klippe wirft ihren Schatten aufs Wasser.

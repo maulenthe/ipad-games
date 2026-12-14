@@ -79,6 +79,17 @@ export function siteBonus(terrain, type, x, y) {
   return { effect: rule.effect, amount: rule.amount(terrain), active, label: rule.label, unit: rule.unit };
 }
 
+/**
+ * NK-141 (QA 14.12.): hills in reach of the village with no tower on them yet – each still offers the range bonus.
+ * (The archer tower is open from night 1 on every map.)
+ */
+export function freeHills(state) {
+  const terrain = terrainOf(state);
+  const reach = buildRadius(state);
+  return terrain.hills.filter(([x, y, r]) => Math.hypot(x, y) - r < reach
+    && !state.slots.some((s) => RULES[s.building?.type]?.ground === 'hill' && Math.hypot(s.x - x, s.y - y) < r));
+}
+
 /** Terrain bonus of a built slot for an effect (0 off terrain maps). */
 export function terrainBonus(state, slot, effect) {
   const terrain = terrainOf(state);
