@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.344.1',
+  version: '0.344.2',
 };
 
 export const CONFIG = {
@@ -762,7 +762,11 @@ export const CONFIG = {
   forecast: { fromWave: 1, sliceTicks: 20, frameMs: 4, checkSeconds: 0.25, refreshSeconds: 3, maxTicks: 12000,
     // QA 07.12. (Frostsee W8): a tower empty for at least this share of the forecast wave counts as „leer“ – the
     // preview names the cause at its maker („Flak leer – Flakwerk bekommt zu wenig Eisen“), a build pop says so.
-    emptyShare: 0.8 },
+    emptyShare: 0.8,
+    // QA-SOFORT 14.12. (Hafenfestung W14, Frostsee W12: a fast tap called a lost wave before the button named the
+    // price): the call button takes a tap only once the forecast is there, at most callWaitMs after the wave; at
+    // „✗ Niederlage“ the first tap arms it and a second tap within callArmMs calls the wave (wavebar.js callTap).
+    callWaitMs: 4000, callArmMs: 3000 },
   // CEO 2026-12-02: a build advice of the wave preview is tried on a copy first (sim/trial.js). openWeight: a path
   // point no tower reaches counts this many times when the trial picks the tile of the new tower.
   trial: { openWeight: 3 },

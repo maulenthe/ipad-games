@@ -521,6 +521,8 @@ export const EN = {
     'wartet auf dich': 'waits for you',
     'sonst in {time}': 'else in {time}',
     'Zuerst lesen ›': 'Read first ›',
+    'Prognose rechnet …': 'Forecast running …',
+    'Nochmal tippen: Welle {n} rufen': 'Tap again: call wave {n}',
     '{n} Gegner übrig': '{n} enemies left',
     '1 Gegner übrig': '1 enemy left',
     'Vordersten zeigen ›': 'Show the lead enemy ›',
