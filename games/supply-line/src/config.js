@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.335.1',
+  version: '0.336.0',
 };
 
 export const CONFIG = {
@@ -1092,14 +1092,16 @@ export const CONFIG = {
 // Late waves (Gesellschafter 07.12., „länger und tiefer“): every map of chapter II and III gets the late waves of its
 // chapter (or its own `campaign.late`) before the finale. Their HP is the skeleton HP times a factor that falls from 1
 // to `lateHp` (hpRamp), so the pressure rises evenly. Finite fields (maps 8 and 14) grow with the match length.
-for (const [maps, late] of [[{ ...CHAPTER_2, ...CHAPTER_2B }, CONFIG.campaign.late.c2], [CHAPTER_3, CONFIG.campaign.late.c3]]) {
+// Chapter I (Kurs 2, 14.12.): only a map with its own `campaign.late` gets late waves – Kohlental stays short.
+for (const [maps, late] of [[CHAPTER_1, null], [{ ...CHAPTER_2, ...CHAPTER_2B }, CONFIG.campaign.late.c2], [CHAPTER_3, CONFIG.campaign.late.c3]]) {
   for (const id in maps) {
     const c = CONFIG.maps[id].campaign;
+    if (!late && !c.late) continue;
     const n = c.waves.length;
     c.waves = longer(c.waves, c.late ?? late.waves);
-    c.hpRamp ??= [n - 1, c.waves.length, c.lateHp ?? late.hp];
+    c.hpRamp ??= [n - 1, c.waves.length, c.lateHp ?? late?.hp ?? 1];
     const per = CONFIG.maps[id].deplete;
-    for (const kind in per) per[kind] = Math.round((per[kind] * c.waves.length * late.fields) / n);
+    for (const kind in per) per[kind] = Math.round((per[kind] * c.waves.length * (late?.fields ?? 1)) / n);
   }
 }
 

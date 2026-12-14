@@ -2,6 +2,18 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-14 – v0.336.0, Kapitel I länger: Eisenkessel 15 → 18 Wellen (SL-Lead, `tests/late-c1-try.mjs`)
+Drei Spätwellen vor dem Finale (`campaign.late`), `lateHp` 1,6. Normal, Seeds 1–3 gleich.
+
+| Bot | vorher (15 W) | 18 W, Spätwellen | Minuten |
+|---|---|---|---|
+| BOTH_E (Hauptbot) | 16 ♥ | 16 ♥ | 22 → 26 |
+| LEAN_E (8 Türme, Stern) | 18 ♥ | 18 ♥ | 21 → 26 |
+| NORTH_E (nur Nordklinge) | L15 (Boss) | L15 (Sturm Südtor) | 20 |
+| Passiv | L3 | L3 | 6 |
+
+Befund: Der Kessel neben dem HQ trägt beide Fronten; selbst 40 Schildträger + 24 Flieger + 20 Käfer kosten keinem Bot mit vollem Ausbau ein ♥. Erst ab `lateHp` 1,9 kostet das Finale den Kessel mit 8 Türmen (1,9: 10 ♥, 2,0: 2 ♥), BOTH_E bleibt bei 16 ♥. 1,6 lässt den Stern bei 8 Türmen erreichbar. Ohne Ausbau (`spend: false`) fällt BOTH_E schon vorher in W14.
+
 ## 2026-12-14 – v0.334.3, Erschwernisse × 14 Karten (Balance-Agent)
 Hauptbot je Karte (erste Zeile in `tests/lesson-margins.mjs`), Kampagne Normal, je eine Erschwernis, Seeds 1–5 (alle gleich: die Bots würfeln nicht). Frostsee nicht gezählt (fester Bot verliert schon ohne Erschwernis W24). ♥ am Ende, L = verloren.
 

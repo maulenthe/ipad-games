@@ -358,6 +358,7 @@ export const EN = {
         piers: [{ name: 'North front', short: 'North' }, { name: 'South front', short: 'South' }],
         campaign: { learn: [
           { locked: 'Comes with your first crossbow.', title: 'New: Two fronts', text: 'Enemies come on 2 paths. Each path has its own gate. The wave preview counts the enemies per front.', tipHead: 'How to:', tip: 'Both fronts pass your HQ: the north front above, the south front below. A tower right next to the HQ reaches both.' },
+          { locked: 'Comes after wave 14.', title: 'New: Storm on one gate', text: 'In the last waves a big group storms one gate only: wave 15 the south gate, wave 17 the north gate. The wave preview counts the enemies per front.', tipHead: 'How to:', tip: 'Check the numbers per front before every wave. A gate without a tower in range breaks in the storm.' },
         ] } },
     },
   },

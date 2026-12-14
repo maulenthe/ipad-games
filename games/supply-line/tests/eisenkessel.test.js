@@ -11,6 +11,7 @@ import { spawnEnemy } from '../src/sim/combat.js';
 import { breachReport, pathCoverage } from '../src/sim/breach.js';
 import { challengeOf, challengeText } from '../src/sim/challenge.js';
 import { DT, playBot } from './helpers.js';
+import { waveCount, wavePreview } from '../src/sim/waves.js';
 import { PASSIVE_E, NORTH_E, BOTH_E, LEAN_E, LEAN_OUT_E } from './bots-eisen.js';
 
 const K5 = 'eisenkessel';
@@ -154,4 +155,18 @@ test('loading a v44 Eisenkessel match starts it again on the pinwheel; other map
   other.wave = 9;
   other.saveVersion = 44;
   assert.equal(migrate(JSON.parse(JSON.stringify(other))).wave, 9);
+});
+
+test('Eisenkessel is longer (Kurs 2, 14.12.): 18 waves, W15 storms the south gate, W17 the north gate', () => {
+  const ctx = { rules: 'campaign', mapId: K5 };
+  assert.equal(waveCount(ctx), 18);
+  const front = (num, type) => wavePreview(num, 2, ctx).find((e) => e.type === type).byRoute;
+  const [n15, s15] = front(15, 'shield');
+  assert.ok(s15 >= 24 && s15 > 4 * n15, `W15 shields north ${n15} | south ${s15}`);
+  const [n17, s17] = front(17, 'beetle');
+  assert.ok(n17 >= 14 && n17 > 4 * s17, `W17 beetles north ${n17} | south ${s17}`);
+  // The storm card comes after wave 14, before the first storm.
+  const card = CONFIG.maps[K5].campaign.learn.find((l) => l.id === 'storm');
+  assert.deepEqual(card.when, { after: 14 });
+  assert.ok(CONFIG.enemies[card.icon]);
 });

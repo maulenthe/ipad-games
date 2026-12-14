@@ -314,6 +314,12 @@ export const CHAPTER_1 = {
         { wave: 8, add: [['shield', 4, 1.6, 8]] }, 9, 10, 11, 12, 13, 14,
         { wave: 15, add: [['colossus', 2, 10, 20], ['leviathan', 1, 1, 34]] },
       ],
+      // Kurs 2 „Karten länger“ (14.12., Gesellschafter 07.12.: chapter I 15–18 waves): three late waves before the
+      // finale (config.js, latewaves.js). W15 storms the south gate (shields), W16 flyers, W17 storms the north gate
+      // (beetles – the mortars of chain B). lateHp 1.6 (tests/late-c1-try.mjs): BOTH_E 16 ♥ and LEAN_E 18 ♥ in 26 min,
+      // crossbows in the north blade alone fall to the first storm (W15). Partien laufen 22 → 26 Minuten.
+      late: [[['shield', 24, 0.6, 6, 1]], [['flyer', 16, 0.4, 4]], [['beetle', 14, 0.9, 6, 0]]],
+      lateHp: 1.6,
       tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve', ...SWITCHES], // Balance 2026-12-01: no 'masterwork' – the campaign stops at tier 2. Balance 2026-12-02: no 'storage'/'depot3' (the bots measured no gain)
       // Third star: towers in the cauldron beside the HQ reach both fronts – place them well instead of building many.
       // Own face 08.12.: 8 towers in the cauldron (LEAN_E) win with 18 lives, the same 8 in the blades (one front each)
@@ -327,6 +333,14 @@ export const CHAPTER_1 = {
           text: 'Gegner kommen auf 2 Pfaden. Jeder Pfad hat sein eigenes Tor. Die Wellenvorschau zählt die Gegner je Front.',
           tipHead: 'So geht’s:',
           tip: 'Beide Fronten laufen am HQ vorbei: oben die Nordfront, unten die Südfront. Ein Turm direkt neben dem HQ erreicht beide.',
+        },
+        {
+          // Kurs 2 (14.12.): the storm rule of Hafenfestung („bleibt“, CEO 09.12.) – the card comes before the first storm.
+          id: 'storm', opens: [], when: { after: 14 }, locked: 'Kommt nach Welle 14.',
+          title: 'Neu: Sturm auf ein Tor', icon: 'shield',
+          text: 'In den letzten Wellen stürmt eine große Gruppe nur ein Tor: Welle 15 das Südtor, Welle 17 das Nordtor. Die Wellenvorschau zählt die Gegner je Front.',
+          tipHead: 'So geht’s:',
+          tip: 'Sieh vor jeder Welle auf die Zahlen je Front. Ein Tor ohne Turm in Reichweite bricht beim Sturm.',
         },
       ],
     },

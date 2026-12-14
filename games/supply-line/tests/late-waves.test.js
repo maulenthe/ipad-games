@@ -16,10 +16,11 @@ test('longer(): the old waves stay, the late waves follow the skeleton, the fina
   assert.deepEqual(out, [1, 2, { wave: 3, add: [['beetle', 2, 1, 0]] }, 4, { wave: 5, add: [['flyer', 4, 1, 0]] }, { wave: 6, add: [['colossus', 1, 1, 0]] }]);
 });
 
-test('wave counts: chapter I as before, chapter II 20–24, chapter III 25–30; the finale keeps its boss', () => {
+test('wave counts: chapter I 14–18 (Kohlental stays short), chapter II 20–24, chapter III 25–30; the finale keeps its boss', () => {
+  assert.equal(waveCount(ctx('kohlental')), 14, 'the first map stays short');
   CONFIG.campaign.order.forEach((id, k) => {
     const n = waveCount(ctx(id));
-    const [lo, hi] = k < 5 ? [14, 15] : k < 10 ? [20, 24] : [25, 30];
+    const [lo, hi] = k < 5 ? [14, 18] : k < 10 ? [20, 24] : [25, 30];
     assert.ok(n >= lo && n <= hi, `${id}: ${n} waves`);
     assert.ok(waveSpec(n, ctx(id)).groups.some(([type]) => CONFIG.enemies[type].boss), `${id}: boss in the finale`);
   });

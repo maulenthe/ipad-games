@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.336.0 – 2026-12-14 · Eisenkessel: Das Finale von Kapitel I dauert länger
+- **Eisenkessel hat jetzt 18 Wellen statt 15.** Vor dem Finale kommen drei neue Wellen: In Welle 15 stürmen 24 Schildträger nur das Südtor, in Welle 16 kommen 16 Flieger, in Welle 17 stürmen 14 Panzerkäfer nur das Nordtor. Der Druck steigt gleichmäßig bis zum Boss.
+- **Neue Lernkarte nach Welle 14: „Sturm auf ein Tor“.** Sie sagt, welches Tor wann stürmt. Die Wellenvorschau zählt die Gegner je Front, am Tor steht die rote Zahl.
+- Mehr Zeit zum Ausbauen: Eine Partie dauert jetzt etwa 26 statt 22 Minuten. Ein Turm neben dem HQ erreicht weiter beide Fronten; wer nur eine Front verteidigt, bricht beim ersten Sturm.
+
 ## v0.335.1 – 2026-12-14 · Sicherung greift bei mehr beschädigten Spielständen
 - Die letzte lesbare Sicherung wird auch bei weiteren beschädigten Grunddaten eines Hauptspielstands verwendet (fehlendes Spielfeld, ungültiges Gold oder Leben).
 
