@@ -8,6 +8,7 @@ import { drawBiomeStatic } from './biomeview.js';
 import { drawSeaDepth, drawGlints, drawQuayShade, drawBarges } from './seaview.js';
 import { drawPines, drawWinterPathEdge, drawWinterTracks, drawWinterStatic, setWinterLook } from './winterview.js';
 import { drawScenery } from './sceneryview.js';
+import { drawFields, drawTips, tipSpots } from './farmview.js';
 import { THEME, biomeOf, tint } from './theme.js';
 import { TERRAIN, TERRAIN_NAMES, gatesOf, gateSpot } from './sim/map.js';
 import { onLandmark } from './sim/landmark.js';
@@ -268,7 +269,7 @@ function drawBridge(g, map, col, r, T, biome) {
  * shows only what the player can work (Lesbarkeit 2026-12-01: Kohlental showed 4 grey fields without use).
  * clear: { cut, bare } tile sets of the wood without trees (clearingOf: under a sawmill, worked-out field).
  */
-export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), open = false, clear = null, hidden = null, cracks = 0) {
+export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), open = false, clear = null, hidden = null, cracks = 0, tipsHidden = null) {
   const W = map.cols * T;
   const H = map.rows * T;
   const c = document.createElement('canvas');
@@ -292,6 +293,9 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
   g.fillRect(0, 0, W, H);
   drawGroundPatches(g, map, T, unused, biome);
   drawBiomeFeature(g, map, T, unused, biome);
+  const tips = tipSpots(map, biome.tip); // ART AC: farmland and a spoil tip outside the network (chapter I by day)
+  drawFields(g, map, T, biome.fields, biome.shadow, tips);
+  if (tips.length) drawTips(g, map, T, biome.tip, biome.shadow, tips, tipsHidden);
 
   const pattern = {
     [TERRAIN.forest]: 'forest', [TERRAIN.ore]: 'ore', [TERRAIN.coal]: 'coal', [TERRAIN.oil]: 'oil', [TERRAIN.copper]: 'copper', [TERRAIN.water]: 'water', [TERRAIN.bridge]: 'bridge',

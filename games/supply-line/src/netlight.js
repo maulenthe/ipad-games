@@ -100,9 +100,9 @@ export function duskFactor(a, f) {
 }
 
 /** Erases the path tiles from a light layer (composite destination-out set by the caller). */
-function clearPath(g, map, px) {
+function clearPath(g, map, px, kind = TERRAIN.path) {
   for (let r = 0; r < map.rows; r++) {
-    for (let c = 0; c < map.cols; c++) if (map.terrainAt(c, r) === TERRAIN.path) g.fillRect(c * px, r * px, px, px);
+    for (let c = 0; c < map.cols; c++) if (map.terrainAt(c, r) === kind) g.fillRect(c * px, r * px, px, px);
   }
 }
 
@@ -158,6 +158,8 @@ export function createNetLight() {
       d.fillStyle = grad;
       d.beginPath(); d.arc(s.x * px, s.y * px, R, 0, TAU); d.fill();
     }
+    // ART AC2: by day water keeps only waterShare of the haze (it turned milky)
+    if (biome.light.waterShare != null) { d.fillStyle = tint(THEME.mask, 1 - biome.light.waterShare); clearPath(d, map, px, TERRAIN.water); }
     // ART A2: the light spares the enemy path – a quiet lane of the same darkness inside and outside the network.
     // Its own colour (L* 23–27) already lies between the dusk and the lit ground, so neither layer touches it.
     d.fillStyle = tint(THEME.mask, 1);

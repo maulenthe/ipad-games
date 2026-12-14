@@ -5,6 +5,9 @@ import { freeLayers, layerAt } from './canvasmem.js';
 import { buildBoardLayer } from './boardview.js';
 import { clearingOf, clearingKey } from './fieldart.js';
 import { sceneryCover } from './sceneryview.js';
+import { tipCover } from './farmview.js';
+import { biomeOf } from './theme.js';
+import { CONFIG } from './config.js';
 import { TERRAIN_SCALES, buildTerrainLayer } from './terrainview.js';
 import { TERRAIN, TERRAIN_NAMES } from './sim/map.js';
 import { terrainUnused } from './sim/tech.js';
@@ -20,6 +23,7 @@ export function createTerrainCache() {
   let clear = 0;
   let clearing = null;
   let hidden = null; // ART P3: scenery pieces under a building (indices)
+  let tipsHidden = null; // ART AC3: spoil tips under a building (indices)
   let unusedSet = new Set();
   let coverKey = '';
   let coverRev = -1;
@@ -31,7 +35,7 @@ export function createTerrainCache() {
   function update(state, map) {
     if (coverRev !== state.netRev || coverState !== state) { // ART P3: which scenery pieces stand under a building
       coverRev = state.netRev; coverState = state;
-      coverKey = sceneryCover(map, state.buildings);
+      coverKey = `${sceneryCover(map, state.buildings)}#${tipCover(map, biomeOf(map.look ?? map.biome).tip, state.buildings, (b) => CONFIG.buildings[b.type]?.size ?? 1)}`;
     }
     const clearNow = `${clearingKey(state.buildings, state.reserves)}|${coverKey}`; // POLISH 5: stumps, empty woods
     // Map 12 „Eisgang“: 0–2 the ice cracks before the thaw (crackStage), 3 the ice broke – open water.
@@ -42,7 +46,9 @@ export function createTerrainCache() {
       mapId = state.mapId;
       thaw = thawNow;
       clear = clearNow;
-      hidden = new Set(coverKey.split(',').filter(Boolean).map(Number));
+      const [pieceKey, tipKey] = coverKey.split('#');
+      hidden = new Set(pieceKey.split(',').filter(Boolean).map(Number));
+      tipsHidden = new Set((tipKey ?? '').split(',').filter(Boolean).map(Number));
       const unused = new Set(TERRAIN_NAMES.filter((name) => terrainUnused(state, name)));
       const k = `${state.mapId}|${[...unused].join(',')}|${thawNow}|${clearNow}`;
       if (key !== k) {
@@ -64,7 +70,7 @@ export function createTerrainCache() {
     scaleFor,
     /** [canvas, scale] of the terrain layer at the wanted cache scale. */
     terrainAt(map, T, wantScale) {
-      return layerAt(terrain, wantScale, (s) => buildTerrainLayer(map, T, s, unusedSet, thaw === 3, clearing, hidden, thaw % 3));
+      return layerAt(terrain, wantScale, (s) => buildTerrainLayer(map, T, s, unusedSet, thaw === 3, clearing, hidden, thaw % 3, tipsHidden));
     },
     /** [canvas, scale] of the board layer (edge, shadow, brackets) of the map. */
     boardAt(map, mapIdNow, T, wantScale) {

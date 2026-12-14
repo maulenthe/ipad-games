@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.340.0 – 2026-12-14 · Kohlerevier bei Tag: Äcker, Hecken und eine Halde
+- **Kapitel I sieht bei Tag aus wie bestelltes Land.** Außerhalb des Netzes liegen jetzt Äcker: Weizen mit Furchen, Klee und Brache, an ein bis zwei Seiten eine Hecke. Auf dem Kohlental sind es höchstens 6 Äcker, auf den anderen Karten von Kapitel I höchstens 8.
+- **Eine Halde sagt „Kohlerevier“.** Nahe dem HQ, außerhalb des Netzes, steht eine Spitzhalde mit Licht- und Schattenseite, Schlagschatten und einer Schienenspur zur Spitze (Kohlental 1, sonst höchstens 2). Baust du ein Gebäude auf die Halde, verschwindet sie.
+- **Der Dunst außerhalb des Netzes ist leiser** (Kapitel I und II bei Tag): Häuser und Wasser draußen sind nicht mehr milchig. Wasser bekommt nur die Hälfte des Dunsts. Das Netz bringt weiter die Farbe.
+- Äcker und Hecken bleiben flach und leise: Sie halten 2 Felder Abstand zu Pfad, Wasser und Rohstoff-Feldern und sperren keinen Bauplatz. Kein Spielstand ändert sich.
+
 ## v0.339.0 – 2026-12-14 · Probe auf dem Frostsee: ★ als Tausch
 - **Die Wellen-Vorschau zeigt beide ★-Wege mit ihrem Ergebnis.** Beispiel Welle 18: „★ bis Welle 19: Welches Werk zuerst?“ – „★ Gießerei 17 ♥“ und „★ Flakwerk ✗ Niederlage“. Ein Tipp auf einen Weg gibt diesem Werk den ★. Der Weg mit den meisten ♥ ist grün, der jetzige ★ hat einen Messing-Rahmen.
 - **Der ★ ist weicher.** Das Werk mit ★ bekommt jetzt 2 von 3 Eisen, das andere Werk den Rest. So kostet jeder Weg etwas, und keiner nimmt dem anderen Werk alles.

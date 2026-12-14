@@ -87,8 +87,23 @@ const BIOMES = {
     // ART Q2: no heaps by day (a grey disc without a symbol reads as a deposit). ART Q1 „Das Netz bringt die Farbe“:
     // no glow (it turned into a mustard spot), a light haze outside instead of dusk (never darken by day), the path
     // outside keeps half of it (pathShare: you see enemies coming), small soft-light lamp pools at HQ and depots.
-    light: { glow: '#ffc06a', glowA: 0, blend: 'color', dusk: '#d8dccb', duskA: 0.30, pathShare: 0.5,
+    // ART AC2 (14.12.): haze 0.30 → 0.18 (at 0.30 houses and water outside turned milky), water keeps half of it.
+    light: { glow: '#ffc06a', glowA: 0, blend: 'color', dusk: '#d8dccb', duskA: 0.18, pathShare: 0.5, waterShare: 0.5,
       pool: { color: '#ffe2a8', alpha: 0.10, depot: 0.6, hq: 1.2, blend: 'soft-light' } },
+    // ART AC1 „Äcker und Hecken“ (farmview.js, sizes and gaps in tiles): fields within ±5 L* of the ground, furrows
+    // ≤ 0.15 alpha (more flickers when panning), ≤ 35 % of the ground, never 2 tiles near path, water or a resource.
+    fields: { size: { w: [3, 6], h: [2, 4] }, tall: 0.3, near: 4, gap: 2, hedgeGap: 2, hqGap: 4, tipGap: 2, rain: 1, share: 0.35, max: 8,
+      limit: { kohlental: 6 }, radius: 0.25,
+      // clover #95a866 (AC1) is 5.5 L* below the ground – the limit ±5 L* wins: #9aac68 (−3.9 L*)
+      tones: [{ color: '#c4bd7a', furrows: true }, { color: '#9aac68', furrows: false }, { color: '#b8b48a', furrows: true }],
+      furrow: { color: 'rgba(90,90,50,0.12)', gap: 0.25, inset: 0.15 },
+      hedge: { color: '#5f7a45', light: '#7f9a58', size: [0.16, 0.22], gap: 0.22, jitter: 0.06, dot: 0.06, gate: 0.3, shadow: [0.03, 0.04] } },
+    // ART AC3 „Eine Halde als Wahrzeichen“: one spoil tip (Kohlental 1, else ≤ 2), the only thing with height outside
+    // the network; nearest to the HQ outside its ring (the first picture). Hidden under a building (tipCover).
+    tip: { hqFree: 4, pathGap: 2, oreGap: 4, apart: 8, max: 2, limit: { kohlental: 1 },
+      size: 2.0, oval: 0.8, peak: [-0.1, -0.1], soft: 0.12, light: '#948e80', shade: '#5e594f', ridge: '#77715f',
+      drop: 0.25, tuft: { color: '#95a866', size: 0.10, count: [10, 14] },
+      rail: { bed: '#6f675c', bedW: 0.10, line: '#d4a24c' } },
     // ART Q2: flyers over the meadow – a dark contour and a ground shadow to the bottom right (tiles, opacity)
     air: { outline: '#2a2f2c', outlineW: 1.5, shadow: [0.25, 0.25], shadowA: 0.30 },
     grid: '#2c3320', plate: '#8f9a66', // plate: raw site plate (ART I1) a step darker than the meadow, not lighter
@@ -101,7 +116,7 @@ const BIOMES = {
     terrain: { forest: ['#6f8a72', '#5f7a64'], water: ['#5f9cb2', 'rgba(255,255,255,0.4)'], bridge: ['#c9a878', '#8a6a48', '#d4a24c'] },
     feature: { ...DOMES, max: 3, rings: 4, gap: 0.35, line: '#4a5a52', outer: 0.22, inner: 0.22,
       light: 'rgba(255,255,255,0.12)', shade: 'rgba(30,40,45,0.10)' },
-    light: { glow: '#ffc06a', glowA: 0, blend: 'color', dusk: '#dde3e6', duskA: 0.30, pathShare: 0.5,
+    light: { glow: '#ffc06a', glowA: 0, blend: 'color', dusk: '#dde3e6', duskA: 0.18, pathShare: 0.5, waterShare: 0.5, // ART AC2
       pool: { color: '#ffe2a8', alpha: 0.10, depot: 0.6, hq: 1.2, blend: 'soft-light' } },
     air: { outline: '#2a2f2c', outlineW: 1.5, shadow: [0.25, 0.25], shadowA: 0.30 },
     grid: '#27302c', plate: '#9ea592', // raw site plate a step darker than the rock
@@ -114,7 +129,7 @@ const BIOMES = {
     ground: '#b4bba6', patch: ['#b4bba6', '#b4bba6'], patchAlpha: 0, path: '#4c453c', pathEdge: '#6b6255',
     terrain: { forest: ['#6f8a72', '#5f7a64'], water: ['#3f7a92', 'rgba(244,241,232,0.5)'], bridge: ['#c9a878', '#8a6a48', '#d4a24c'] },
     feature: { ...DOMES, max: 2, rings: 0, gap: 0.5, light: 'rgba(255,255,255,0.12)', shade: 'rgba(30,40,45,0.10)' },
-    light: { glow: '#ffc06a', glowA: 0, blend: 'color', dusk: '#dde3e6', duskA: 0.30, pathShare: 0.5,
+    light: { glow: '#ffc06a', glowA: 0, blend: 'color', dusk: '#dde3e6', duskA: 0.18, pathShare: 0.5, waterShare: 0.5, // ART AC2
       pool: { color: '#ffe2a8', alpha: 0.10, depot: 0.6, hq: 1.2, blend: 'soft-light' } },
     air: { outline: '#2a2f2c', outlineW: 1.5, shadow: [0.25, 0.25], shadowA: 0.30 },
     grid: '#27302c', plate: '#9ea592',

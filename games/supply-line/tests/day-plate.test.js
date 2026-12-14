@@ -77,11 +77,13 @@ const mix = (a, b, t) => '#' + [16, 8, 0].map((s) => {
 test('day light: haze instead of dusk, no glow spot, small soft lamp pools, no heaps (ART Q1)', () => {
   const D = biomeOf('day');
   assert.equal(D.light.glowA, 0, 'no glow circle by day');
-  assert.ok(D.light.duskA <= 0.35, 'haze ≤ 0.35');
+  // ART AC2 (14.12.): the haze 0.30 → 0.18 – outside one step paler, no veil; water keeps half of it
+  assert.ok(D.light.duskA <= 0.18 + 1e-9, 'haze ≤ 0.18');
+  assert.equal(D.light.waterShare, 0.5);
   assert.ok(lum(D.light.dusk) > lum(D.ground), 'the haze lightens, never darkens');
   const out = mix(D.ground, D.light.dusk, D.light.duskA);
   const k = contrast(out, D.ground);
-  assert.ok(k >= 1.10 && k <= 1.20, `ground outside : inside ${k.toFixed(2)} in 1.10–1.20`);
+  assert.ok(k >= 1.04 && k <= 1.12, `ground outside : inside ${k.toFixed(2)} in 1.04–1.12`);
   assert.ok(D.light.duskA * (1 - D.light.pathShare) <= 0.15 + 1e-9, 'path outside ≤ 0.15 haze');
   assert.ok(D.light.pool.alpha <= 0.12 && D.light.pool.blend === 'soft-light', 'lamp pool soft-light ≤ 0.12');
   assert.ok(!D.feature, 'no heaps by day');
