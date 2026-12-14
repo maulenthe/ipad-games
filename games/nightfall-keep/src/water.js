@@ -78,6 +78,8 @@ export function drawWater(ctx, T, paths, now, t) {
     key = river; curve = riverCurve(river.pts, W.step); marks = flowMarks(river, paths.map((p) => p.pts));
     marks.paths = paths.length;
   }
+  // NK-145: on the frozen brook only the open channel in the middle moves.
+  const narrow = T.look === 'winter' ? THEME.frost.channel : 1;
   ctx.save();
   ctx.lineCap = 'round';
   ctx.strokeStyle = col('waterLight', t, W.alpha + W.nightAlpha * t);
@@ -86,7 +88,7 @@ export function drawWater(ctx, T, paths, now, t) {
   for (const m of marks) {
     const { i, side, len } = markAt(m, now);
     const [x, y, nx, ny] = curve[Math.min(curve.length - 1, i)];
-    const px = x + nx * side; const py = y + ny * side;
+    const px = x + nx * side * narrow; const py = y + ny * side * narrow;
     const dx = -ny * len / 2; const dy = nx * len / 2; // along the flow
     // A soft ripple: a short curve bowed a little to one side.
     ctx.moveTo(px - dx, py - dy); ctx.quadraticCurveTo(px + nx * m.bend, py + ny * m.bend, px + dx, py + dy);

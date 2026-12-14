@@ -176,6 +176,9 @@ export const THEME = {
       dirt: ['#c9c2b4', '#4a5670'], dirtLight: ['#dcd8cf', '#55627c'], rut: ['#b7ad9b', '#46526a'], moss: ['#f4f7f8', '#6b7d9c'],
       field: ['#ece8de', '#5a6278'], furrow: ['#c5bca9', '#4a5268'], sprout: ['#d4dcd6', '#55657c'],
       trodden: ['#b3c2cc', '#36435c'], straw: ['#97a9b6', '#2f3b52'],
+      // NK-145 frost cover (frost.js): ice shelves, snow tracks, drifts.
+      ice: ['#d6e8f0', '#5d7896'], iceLight: ['#f4fbfd', '#8aa4c0'], iceShade: ['#9fb6c8', '#33405a'],
+      snowBright: ['#fbfdfe', '#6f82a3'], snowTrack: ['#dcdcd6', '#56627c'], snowGlint: ['#ffffff', '#8b9dbc'],
     },
   },
   // Snow on winter (and a little on alpine) maps, mist on the moor, gulls on the coast, fireflies in the deep wood.
@@ -207,6 +210,11 @@ export const THEME = {
   // beyond the largest village ground + `villageMargin`; peat stains spread to `peatSpread` × pool radius.
   moor: { reedClumps: 2, reedPerRadius: 22, clumpSpread: 0.9, squash: 0.8, lobe: 0.86, lobeOff: 0.38, sideLobe: 0.55, cattails: 0.3, lilyEvery: 12, cottonPerPool: 10, cottonReach: 40, cotton: 160, tussocks: 120,
     snags: 26, clearRoad: 26, villageMargin: 40, peatSpread: 1.8, walkWidth: 26, plank: 7, plankGap: 2, missing: 0.04, postEvery: 6, bridgeGap: 24 },
+  // NK-145 frost (Frostmark): open channel = `channel` × brook width (only there the streaks move), ice rim `rim` px,
+  // a crack or snow patch every `crackStep` px (share `snowOnIce` snow); snow road: banks `bank` px, track `track` px,
+  // grit every `gritEvery` px; drifts on open ground; wolf tracks only beyond the largest village ground + `villageMargin`.
+  frost: { channel: 0.38, rim: 3, crackStep: 14, snowOnIce: 0.3, bank: 40, track: 29, gritEvery: 23, drifts: 90, driftSize: [18, 46],
+    clearRoad: 24, villageMargin: 40, tracks: 6, trackReach: 260, trackPrints: 40, trackStep: 11, trackWander: 0.18 },
   heath: { patches: 90, sprigs: 34, mounds: 4, patchR: [26, 60], gorse: 40, birches: 18, clearRoad: 30, villageMargin: 60 },
   forest: { wave: 0.03, glade: 0.62, grow: 0.22, blossom: 0.18, sway: 0.11, swayReach: 2 },
   hillRelief: { shift: 0.09, rim: 0.05, shade: 0.3, light: 0.55 },

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.120.0 · 2026-12-14 · Winter in der Frostmark
+
+- **Der Bach ist zugefroren:** Auf der Frostmark liegt Eis von Ufer zu Ufer, mit Rissen und Schnee darauf. Nur in der Mitte fließt noch eine dunkle Rinne, und nur dort bewegt sich das Wasser.
+- **Wege im Schnee:** Die Straßen sind festgetretener Schnee mit hohen Schneerändern, braunen Wagenspuren und etwas Sand, der durchscheint. Die Straßen bleiben gut lesbar.
+- **Schneewehen und Wolfsspuren:** Auf den Wiesen liegen Schneewehen mit blauem Schatten. Draußen vor dem Dorf laufen Wolfsspuren durch den Schnee.
+
 ## v0.119.0 · 2026-12-14 · Tümpel im Nebelmoor
 
 - **Das Nebelmoor sieht nach Moor aus:** Überall liegen dunkle Moortümpel mit Torfrand, Schilf und Rohrkolben, auf manchen schwimmen Seerosenblätter. Um die Tümpel wächst weißes Wollgras, auf der Wiese stehen Grasbulten, der Boden hat dunkle Torfflecken.

@@ -117,15 +117,17 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 68. ~~**NK-144 Tümpel im Nebelmoor (v0.119.0, 3.0 Punkt 2/6, Übergabe 14.12.)**~~ – erledigt: `terrain.pools` (nur Moor) → `groundAt` = `water`, `checkGround` „Hier ist ein Moortümpel.“ / „Zu nah am Tümpel.“, `blockedAt` in `sim/detour.js`; Bild in `src/moor.js` (`paintPeat`, `paintMoor`, `paintBoardwalks`, `moorSpots`, Werte `THEME.moor`, Farben `THEME.looks.moor`). Test `moor.test.js`; Bot-Grenzen in `maps.test.js` bleiben grün.
 
-### Übergabenotiz (2026-12-14, v0.119.0)
+69. ~~**NK-145 Winter in der Frostmark (v0.120.0, 3.0 Punkt 6, Übergabe 14.12.)**~~ – erledigt: `src/frost.js` (`paintIce` mit offener Rinne, `paintSnowRoads`, `paintFrostCover`, `frostSpots`; Werte `THEME.frost`, Farben in `THEME.looks.winter`), Strömung nur in der Rinne (`drawWater`, `THEME.frost.channel`). Test `frost.test.js`.
 
-- **Gelände:** `paintLandscape` malt einmal ins statische Bild. Berge `mountain`, Kuppen `crag`, Hügel `hill`, Küste `paintCoast` (`src/coast.js`), Moor `src/moor.js` (Tümpel = `terrain.pools`, echte Bausperre).
-- **Gesicht je Karte:** Heide (`heathCover`), Moor (`paintMoor`) und Küste haben eigene Bedeckung; Farben in `THEME.looks.<look>`, Werte in `THEME.<look>`.
+### Übergabenotiz (2026-12-14, v0.120.0)
+
+- **Gelände:** `paintLandscape` malt einmal ins statische Bild. Berge `mountain`, Kuppen `crag`, Hügel `hill`, Küste `paintCoast` (`src/coast.js`), Moor `src/moor.js` (Tümpel = `terrain.pools`, echte Bausperre), Winter `src/frost.js`.
+- **Gesicht je Karte:** Heide (`heathCover`), Moor (`paintMoor`), Winter (`paintFrostCover`) und Küste haben eigene Bedeckung; Farben in `THEME.looks.<look>`, Werte in `THEME.<look>`.
 - **Bergfried:** Stufe = `castleProjectLevel`; Werte in `CONFIG.castle`; Fenster `openKeep`; Burghof `keep-yard.js`.
 - **Mauern/Licht/Dorf:** `render-walls.js`, `drawLights`, `villagers`, `farmPlots`, `windGust`.
 - **Werkzeug:** Bild einer Karte: `window.__game.start(map, seed)`, `dispatch({ type: 'startNight' })`, dann `cam.zoom/x/y` setzen.
 - **Schilder:** alle über `drawBadge` (`render-signs.js`, weichen per `freeRow` aus); Hügel-Schild zuletzt.
-- Nächstes: Frostmark wie Heide und Moor (Weg im Schnee statt Sand, Bach mit Eis, Schneewehen mit blauem Schatten); dann Gebäude mit mehr Details über `assets/requests.json` (ein Sprite-Blatt).
+- Nächstes: Gebäude mit mehr Details über `assets/requests.json` (ein Sprite-Blatt); dann Steinkrone (Herbst) und Weidenfurt mit eigener Bedeckung prüfen (Laubhaufen, Furt mit Kieseln).
 
 ## Frühere Prüfpunkte
 

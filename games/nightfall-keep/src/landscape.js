@@ -6,6 +6,7 @@ import { groundAt, distToPolyline } from './sim/terrain.js';
 import { linkedPairs } from './sim/synergies.js';
 import { paintCoast } from './coast.js';
 import { paintBoardwalks, paintMoor, paintPeat } from './moor.js';
+import { paintFrostCover, paintIce, paintSnowRoads } from './frost.js';
 import { CONFIG } from './config.js';
 
 const TAU = Math.PI * 2;
@@ -21,7 +22,7 @@ export const col = (key, t, a = 1) => mix(L[key][0], L[key][1], t, a);
 export const rnd = (i, k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
 
 /** Smooth curve through points [[x, y], ...] (quadratic through the midpoints). */
-function smoothPath(c, pts) {
+export function smoothPath(c, pts) {
   c.beginPath();
   c.moveTo(pts[0][0], pts[0][1]);
   for (let i = 1; i < pts.length - 1; i++) {
@@ -475,6 +476,7 @@ export function paintLandscape(c, state, T, b, t, pal, live = false) {
   }
   meadowGrain(c, b, t);
   const moor = T.look === 'moor';
+  const winter = T.look === 'winter';
   if (moor) paintPeat(c, T, t);
   if (alpine) for (let i = 0; i < 60; i++) scree(c, b.x + rnd(i, 21) * b.w, b.y + rnd(i, 22) * b.h, 26 + rnd(i, 23) * 34, t, i);
   T.mountains.forEach((m, i) => mountain(c, m, t, i));
@@ -489,8 +491,11 @@ export function paintLandscape(c, state, T, b, t, pal, live = false) {
     paintCoast(c, river, t);
   } else {
     c.strokeStyle = col('bank', t); c.lineWidth = river.width + 14; c.stroke();
-    c.strokeStyle = col('water', t); c.lineWidth = river.width; c.stroke();
-    c.strokeStyle = col('waterLight', t, 0.35); c.lineWidth = river.width * 0.3; c.stroke();
+    if (winter) paintIce(c, river, t);
+    else {
+      c.strokeStyle = col('water', t); c.lineWidth = river.width; c.stroke();
+      c.strokeStyle = col('waterLight', t, 0.35); c.lineWidth = river.width * 0.3; c.stroke();
+    }
     if (alpine) brookStones(c, river, t);
     else riverBanks(c, river, t);
   }
@@ -503,6 +508,7 @@ export function paintLandscape(c, state, T, b, t, pal, live = false) {
   }
   for (const road of roads) earthRoad(c, road, T, t, pal);
   if (moor) paintBoardwalks(c, T, t, roads);
+  if (winter) paintSnowRoads(c, T, t, roads);
   if (alpine) for (const road of roads) passKerbs(c, road, t);
   for (const road of roads) {
     for (let i = 1; i < road.length; i++) {
@@ -534,6 +540,7 @@ export function paintLandscape(c, state, T, b, t, pal, live = false) {
   flushTufts(c, t);
   if (T.look === 'heath') heathCover(c, T, t, roads, reach);
   if (moor) paintMoor(c, T, t, roads, reach);
+  if (winter) paintFrostCover(c, T, t, roads, reach);
 
   T.rocks.forEach(([x, y, r], i) => {
     for (let k = 0; k < 6; k++) {
