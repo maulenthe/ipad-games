@@ -1,5 +1,6 @@
 import { CONFIG } from '../config.js';
 import { buildCostOf } from './rules.js';
+import { iceRoad, terrainOf } from './terrain.js';
 
 export function lastNight(state) {
   if (state.campaign === 'endless') return null;
@@ -12,8 +13,11 @@ export function lessonFor(state) {
   if (lesson) return lesson;
   // A road that opens tonight gets its own card with the wall line for exactly that road.
   const road = state.night > 1 && state.paths.find(p => p.opens === state.night);
-  return road ? { night: state.night, pathId: road.id, buildings: ['palisade'], title: 'Neuer Weg: ' + road.name,
-    text: `Der Feind hat einen neuen Weg gefunden. Ab heute Nacht kommt er auch über ${road.name}. Heute ist es nur die Vorhut (${Math.round(CONFIG.nights.newRoadShare * 100)} %): Sie plündert Häuser und Höfe nahe der Straße. Ab morgen kommt die volle Stärke. Ziehe dort einen Mauerzug und stelle Türme dahinter.` } : null;
+  if (!road) return null;
+  // NK-150: on the winter map the late road crosses the frozen brook – the card says why there is a new way.
+  const ice = iceRoad(terrainOf(state), road);
+  return { night: state.night, pathId: road.id, buildings: ['palisade'], title: (ice ? 'Das Eis trägt: ' : 'Neuer Weg: ') + road.name,
+    text: `${ice ? 'Der Bach ist fest zugefroren. Ab heute Nacht kommt der Feind auch über das Eis, ohne Brücke' : 'Der Feind hat einen neuen Weg gefunden. Ab heute Nacht kommt er auch'} über ${road.name}. Heute ist es nur die Vorhut (${Math.round(CONFIG.nights.newRoadShare * 100)} %): Sie plündert Häuser und Höfe nahe der Straße. Ab morgen kommt die volle Stärke. Ziehe dort einen Mauerzug und stelle Türme dahinter.` };
 }
 
 /** First night a building can be built for on this map (1 = from the start). */

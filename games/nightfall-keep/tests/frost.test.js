@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createState } from '../src/sim/state.js';
 import { distToPolyline, groundAt, terrainOf } from '../src/sim/terrain.js';
 import { THEME } from '../src/theme.js';
+import { CONFIG } from '../src/config.js';
 import { frostOutside, frostSpots } from '../src/frost.js';
 import { flowMarks } from '../src/water.js';
 
@@ -69,4 +70,19 @@ test('frost: the moving streaks stay in the open channel of the frozen brook', (
   const marks = flowMarks(T.river, state.paths.map((p) => p.pts));
   assert.ok(marks.length > 10);
   for (const m of marks) assert.ok(Math.abs(m.side * THEME.frost.channel) <= open);
+});
+
+test('NK-150: from night 10 the ice carries – the Eispfad crosses the frozen brook without a bridge, the other roads keep theirs', async () => {
+  const { iceRoad, roadCrossings } = await import('../src/sim/terrain.js');
+  const late = state.paths.filter((p) => p.opens > 1);
+  assert.equal(late.length, 1);
+  assert.equal(late[0].name, 'Eispfad');
+  assert.ok(iceRoad(T, late[0]), 'the late road walks on the ice');
+  assert.equal(roadCrossings(T.river.pts, [late[0].pts.map((q) => [q.x, q.y])]).length, 1, 'it crosses the brook once');
+  // The Eisweg is open from night 1 and keeps its bridge; no other map has an ice road.
+  assert.ok(state.paths.filter((p) => p.opens === 1).every((p) => !iceRoad(T, p)));
+  for (const id of CONFIG.campaignOrder.filter((m) => m !== 'frost')) {
+    const s = createState(1, 'normal', id);
+    assert.ok(s.paths.every((p) => !iceRoad(CONFIG.campaigns[id].terrain, p)), id);
+  }
 });

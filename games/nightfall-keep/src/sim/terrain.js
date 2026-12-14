@@ -31,6 +31,28 @@ export function distToPolyline(pts, x, y) {
   return best;
 }
 
+/** Where roads ([[x, y], ...] each) cross the river: [x, y, ux, uy] with the road direction (one per road segment). */
+export function roadCrossings(riverPts, roads) {
+  const out = [];
+  for (const road of roads) {
+    for (let i = 1; i < road.length; i++) {
+      const [ax, ay] = road[i - 1]; const [bx, by] = road[i];
+      const len = Math.hypot(bx - ax, by - ay);
+      for (let d = 0; d < len; d += 4) {
+        const x = ax + (bx - ax) * d / len; const y = ay + (by - ay) * d / len;
+        if (distToPolyline(riverPts, x, y) < 3) { out.push([x, y, (bx - ax) / len, (by - ay) / len]); break; }
+      }
+    }
+  }
+  return out;
+}
+
+/** NK-150: a road of the second act that crosses the frozen brook (winter map) has no bridge – the ice carries it from its night. */
+export function iceRoad(terrain, path) {
+  return terrain.look === 'winter' && path.opens > 1 && !terrain.river.sea
+    && roadCrossings(terrain.river.pts, [path.pts.map((q) => [q.x, q.y])]).length > 0;
+}
+
 /** Distance from (x, y) to the edge of the nearest circle (negative = inside). */
 function edgeDistance(circles, x, y) {
   let best = Infinity;

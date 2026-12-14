@@ -99,6 +99,38 @@ export function paintIce(c, river, t) {
   });
 }
 
+/**
+ * NK-150: where a late road crosses the frozen brook there is no bridge. The ice is solid across the whole stream
+ * (the open channel froze over) and a trodden snow track with footprints runs over it.
+ */
+export function paintIceCrossing(c, x, y, ux, uy, length, t, river) {
+  const F = THEME.frost;
+  const open = river.width * F.channel;
+  c.save();
+  c.beginPath(); c.arc(x, y, length / 2 + F.iceCross.reach, 0, TAU); c.clip();
+  // Repaint the brook under the road, then close the channel with fresh light ice.
+  smoothPath(c, river.pts);
+  c.strokeStyle = col('bank', t); c.lineWidth = river.width + 14; c.stroke();
+  paintIce(c, river, t);
+  smoothPath(c, river.pts);
+  c.strokeStyle = col('iceShade', t, 0.5); c.lineWidth = open + F.rim * 2.6; c.stroke();
+  c.strokeStyle = col('iceLight', t); c.lineWidth = open + F.rim; c.stroke();
+  c.restore();
+  c.save();
+  c.translate(x, y); c.rotate(Math.atan2(uy, ux));
+  const half = river.width / 2 + 9;
+  // A soft trodden band (round ends, no hard edge), then footprints in two lines across the ice.
+  c.lineCap = 'round';
+  for (const [key, w, a] of [['iceShade', 0.62, 0.35], ['snowTrack', 0.5, 0.85]]) {
+    c.strokeStyle = col(key, t, a); c.lineWidth = F.track * w;
+    c.beginPath(); c.moveTo(-half, 0); c.lineTo(half, 0); c.stroke();
+  }
+  for (let d = -half + 4, k = 0; d < half - 2; d += F.iceCross.step, k++) {
+    oval(c, d, k % 2 ? 3.5 : -3.5, 3, 1.8, col('iceShade', t));
+  }
+  c.restore();
+}
+
 /** Roads as packed snow: a blue drop at the raised snow banks, a pale track, blue wheel ruts, a little grit showing through. */
 export function paintSnowRoads(c, T, t, roads) {
   const F = THEME.frost;

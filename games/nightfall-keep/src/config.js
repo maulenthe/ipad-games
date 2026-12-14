@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.122.0',
+  version: '0.123.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -195,7 +195,8 @@ export const CONFIG = {
           { name: 'Eisweg', pts: [[900, -900], [600, -560], [260, -220], [0, 0]] },
           { name: 'Schneefeld', pts: [[-1200, 60], [-760, 40], [-380, -10], [0, 0]] },
           { name: 'Wolfsklamm', pts: [[120, 1200], [80, 760], [-30, 380], [0, 0]] },
-          { name: 'Gletscherweg', opens: 10, pts: [[1182, 208], [748, 132], [374, 66], [0, 0]] },
+          // NK-150: from night 10 the ice carries – the enemy crosses the frozen brook where there is no bridge.
+          { name: 'Eispfad', opens: 10, pts: [[-640, -1200], [-580, -760], [-420, -470], [-240, -360], [-40, -230], [0, 0]] },
         ],
         river: { width: 46, bridgeWidth: 64, pts: [[-1300, -700], [-700, -560], [-300, -430], [100, -420], [420, -330], [800, -60], [1300, 240]] },
         hills: [[-170, -170, 90], [200, 160, 85], [-220, 220, 80]],

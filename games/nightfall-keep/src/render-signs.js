@@ -8,7 +8,7 @@ import { freeRow } from './attack-view.js';
 import { isVanguard } from './sim/waves.js';
 import { campThreat } from './sim/weak-point.js';
 import { lootCap, plunderTargets } from './sim/plunder.js';
-import { distToPolyline, freeHills, terrainOf } from './sim/terrain.js';
+import { distToPolyline, freeHills, iceRoad, terrainOf } from './sim/terrain.js';
 
 // From east, clockwise on screen (y points down).
 const COMPASS = ['Osten', 'Südosten', 'Süden', 'Südwesten', 'Westen', 'Nordwesten', 'Norden', 'Nordosten'];
@@ -116,7 +116,7 @@ export function createSignPainter(ctx) {
     for (const path of state.paths) {
       if (path.opens <= state.night) continue;
       const badge = pointOnPath(path, path.entryD + R * 0.15, tmp);
-      if (badge.y >= hudEdge - R * 0.5) drawBadge(badge.x, badge.y, 'Neuer Weg ab Nacht ' + path.opens, z, A.previewText, A.ruin, badge, hudEdge);
+      if (badge.y >= hudEdge - R * 0.5) drawBadge(badge.x, badge.y, (iceRoad(terrainOf(state), path) ? 'Eis trägt ab Nacht ' : 'Neuer Weg ab Nacht ') + path.opens, z, A.previewText, A.ruin, badge, hudEdge);
     }
   }
 

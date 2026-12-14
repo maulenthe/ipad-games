@@ -68,13 +68,14 @@ test('the HUD names the siege: growth in percent and the next boss night, nothin
 test('a new road of the second act: quiet before its night, attacked on its night, announced by its own card', () => {
   const state = createState(3, 'normal', 'frost');
   const road = state.paths.find(p => p.opens > 1);
-  assert.equal(road.name, 'Gletscherweg');
+  assert.equal(road.name, 'Eispfad');
   for (let n = 1; n < road.opens; n++) assert.ok(planNight(state, n).attacks.every(a => a.pathId !== road.id), `night ${n}`);
   assert.ok(planNight(state, road.opens).attacks.some(a => a.pathId === road.id));
   state.night = road.opens;
   const card = lessonFor(state);
   assert.equal(card.pathId, road.id);
-  assert.match(card.title, /Gletscherweg/);
+  assert.match(card.title, /Das Eis trägt: Eispfad/);
+  assert.match(card.text, /über das Eis, ohne Brücke/);
   // The card is not a Kronland lesson: the palisade stays open from night 1 on this map.
   assert.equal(buildingNight(state, 'palisade'), 1);
   state.night = road.opens - 1;

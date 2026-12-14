@@ -2,9 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createState } from '../src/sim/state.js';
-import { terrainOf, groundAt, distToPolyline } from '../src/sim/terrain.js';
+import { terrainOf, groundAt, distToPolyline, roadCrossings } from '../src/sim/terrain.js';
 import { autumnOutside, leafSpots } from '../src/autumn.js';
-import { roadCrossings, willowSpots } from '../src/ford.js';
+import { willowSpots } from '../src/ford.js';
 
 const roadsOf = (state) => state.paths.map((p) => p.pts.map((q) => [q.x, q.y]));
 const inFirstPicture = ([x, y]) => Math.abs(x) < 590 && Math.abs(y) < 410;

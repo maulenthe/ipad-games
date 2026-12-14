@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.123.0 · 2026-12-14 · Das Eis trägt
+
+- **Frostmark: Ab Nacht 10 trägt das Eis.** Der Bach ist dann fest zugefroren, und der Feind kommt auch von Nordwesten über das Eis – dort gibt es keine Brücke. Der neue Weg heißt Eispfad und ersetzt den Gletscherweg im Osten. Schon am ersten Tag steht am Weg das Schild „Eis trägt ab Nacht 10“, am Tag davor zeigt die Karte „Das Eis trägt“ den Mauerzug für diesen Weg. Auf dem Eis siehst du eine festgetretene Spur mit Fußabdrücken.
+- Alte Spielstände auf der Frostmark behalten ihren Gletscherweg.
+
 ## v0.122.0 · 2026-12-14 · Herbstlaub und eine Furt mit Weiden
 
 - **Steinkrone im Herbst:** Laub in Gold, Rost und Braun liegt am Waldrand, am Fuß der Hügel und neben den Felsen. Lose Blätter liegen auf der Wiese, Laubhaufen am Straßenrand vor dem Dorf, und über dem Dorf fallen Blätter und drehen sich im Wind.

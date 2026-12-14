@@ -124,8 +124,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 71. ~~**NK-147 Schilder neben offenen Fenstern (v0.121.1, QA-Spaß 14.12.)**~~ – erledigt: `beginSigns(edge)` merkt sich den Rand des Fensters, `drawBadge` rückt jedes Schild links davon (Strich zum Weg bleibt); `sheetEdge` gilt auch bei offenem Bau-Menü (`ui.isSheetOpen()`). Test `sign-edge.test.js`.
 72. ~~**NK-148 Ginster sichtbar (v0.121.2, QA-Spaß 14.12.)**~~ – erledigt: `THEME.heath.gorseMargin/gorseSize/gorseBloom`, kräftigeres Gelb; weiter nur außerhalb des größten Baugebiets. Test: ≥ 5 Büsche im ersten Bild (`landscape-forms.test.js`).
 73. ~~**NK-149 Herbst in der Steinkrone, Weiden an der Furt (v0.122.0, 3.0 Punkt 6, Übergabe 14.12.)**~~ – erledigt: `src/autumn.js` (`leafSpots`: Laubteppiche an Wald, Hügel, Felsen; lose Blätter zu dritt; Laubhaufen am Straßenrand außerhalb `autumnOutside`; `drawFallingLeaves` in `drawWeather`), `src/ford.js` (`roadCrossings` für Brücke und Furt, `willowSpots` in Gruppen, `paintFord`), Weidenfurt `look: 'ford'`. Werte `THEME.autumn`, `THEME.ford`, `THEME.weather.leaves`. Test `autumn-ford.test.js`.
+74. ~~**NK-150 Das Eis trägt (v0.123.0, QA-Spaß 14.12., 3.0 Punkt 2)**~~ – erledigt: `iceRoad(terrain, path)` und `roadCrossings` in `sim/terrain.js` (Winterkarte, Weg ab Nacht > 1, quert den Bach), Frostmark-Weg „Eispfad“ (`opens: 10`, Nordwest über das Eis) statt „Gletscherweg“; Karte in `lessonFor` (`sim/campaign.js`), Schild in `render-signs.js`, Eisspur `paintIceCrossing` in `frost.js` (`THEME.frost.iceCross`). Tests in `frost.test.js`, `siege.test.js`; Bot-Grenzen in `maps.test.js` grün. Keine Migration: alte Stände behalten ihren Weg im Spielstand.
 
-### Übergabenotiz (2026-12-14, v0.122.0)
+### Übergabenotiz (2026-12-14, v0.123.0)
 
 - **Gelände:** `paintLandscape` malt einmal ins statische Bild. Berge `mountain`, Kuppen `crag`, Hügel `hill`, Küste `src/coast.js`, Moor `src/moor.js` (Tümpel = echte Bausperre), Winter `src/frost.js`, Herbst `src/autumn.js`, Flussaue `src/ford.js`.
 - **Gesicht je Karte:** jede Karte außer Kronland/Graupass hat eigene Bedeckung; Farben in `THEME.looks.<look>`, Werte in `THEME.<look>`. Flussquerung: `roadCrossings` → `bridge` oder `paintFord`.
@@ -133,7 +134,8 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 - **Mauern/Licht/Dorf:** `render-walls.js`, `drawLights`, `villagers`, `farmPlots`, `windGust`.
 - **Werkzeug:** Bild einer Karte: `window.__game.start(map, seed)`, dann `cam.zoom/x/y` setzen.
 - **Schilder:** alle über `drawBadge` (`render-signs.js`, weichen per `freeRow` aus, bleiben links vom offenen Fenster); Hügel-Schild zuletzt.
-- Nächstes: NK-150 „Eis trägt“ (Frostmark, QA-Idee 14.12.); dann Gebäude mit mehr Details über `assets/requests.json` (ein Sprite-Blatt).
+- **Eis:** `iceRoad` (sim) entscheidet Brücke oder Eisspur, Karte und Schild; nur Frostmark hat einen Eisweg.
+- Nächstes: Gebäude mit mehr Details über `assets/requests.json` (ein Sprite-Blatt); Furt/Weiden und Herbstlaub im QA-Spieltest prüfen lassen.
 
 ## Frühere Prüfpunkte
 

@@ -2,13 +2,13 @@
 // Draws only, never changes state. Everything is derived from config and the slots.
 import { THEME, mix, alpha } from './theme.js';
 import { oval } from './drawing.js';
-import { groundAt, distToPolyline } from './sim/terrain.js';
+import { groundAt, distToPolyline, iceRoad, roadCrossings } from './sim/terrain.js';
 import { linkedPairs } from './sim/synergies.js';
 import { paintCoast } from './coast.js';
 import { paintBoardwalks, paintMoor, paintPeat } from './moor.js';
-import { paintFrostCover, paintIce, paintSnowRoads, snowHill } from './frost.js';
+import { paintFrostCover, paintIce, paintIceCrossing, paintSnowRoads, snowHill } from './frost.js';
 import { drawFallingLeaves, paintLeafCover } from './autumn.js';
-import { paintFord, paintWillows, roadCrossings } from './ford.js';
+import { paintFord, paintWillows } from './ford.js';
 import { CONFIG } from './config.js';
 
 const TAU = Math.PI * 2;
@@ -512,9 +512,12 @@ export function paintLandscape(c, state, T, b, t, pal, live = false) {
   if (moor) paintBoardwalks(c, T, t, roads);
   if (winter) paintSnowRoads(c, T, t, roads);
   if (alpine) for (const road of roads) passKerbs(c, road, t);
-  // A bridge where a road crosses the river; Weidenfurt has a gravel ford instead (NK-149).
-  const crossing = T.look === 'ford' ? paintFord : bridge;
-  for (const [x, y, ux, uy] of roadCrossings(river.pts, roads)) crossing(c, x, y, ux, uy, river.bridgeWidth, t);
+  // A bridge where a road crosses the river; Weidenfurt has a gravel ford instead (NK-149), and a late road
+  // over the frozen brook walks on the ice (NK-150).
+  roads.forEach((road, k) => {
+    const crossing = iceRoad(T, state.paths[k]) ? paintIceCrossing : T.look === 'ford' ? paintFord : bridge;
+    for (const [x, y, ux, uy] of roadCrossings(river.pts, [road])) crossing(c, x, y, ux, uy, river.bridgeWidth, t, river);
+  });
 
   // Flowers and tufts on the open meadow.
   const reach = T.buildRadius * 2.4;

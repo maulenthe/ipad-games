@@ -7,22 +7,6 @@ import { groundAt, distToPolyline } from './sim/terrain.js';
 import { riverCurve } from './water.js';
 import { col, rnd } from './landscape.js';
 
-/** Where the roads cross the river: [x, y, ux, uy] with the road direction (one per road segment). */
-export function roadCrossings(riverPts, roads) {
-  const out = [];
-  for (const road of roads) {
-    for (let i = 1; i < road.length; i++) {
-      const [ax, ay] = road[i - 1]; const [bx, by] = road[i];
-      const len = Math.hypot(bx - ax, by - ay);
-      for (let d = 0; d < len; d += 4) {
-        const x = ax + (bx - ax) * d / len; const y = ay + (by - ay) * d / len;
-        if (distToPolyline(riverPts, x, y) < 3) { out.push([x, y, (bx - ax) / len, (by - ay) / len]); break; }
-      }
-    }
-  }
-  return out;
-}
-
 /** Willows [x, y, size] on both banks, on open ground, off the roads and the ford, back to front. */
 export function willowSpots(T, roads, reach) {
   const F = THEME.ford;
