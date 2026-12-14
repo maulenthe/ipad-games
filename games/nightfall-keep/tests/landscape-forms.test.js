@@ -51,3 +51,19 @@ test('landscape: the alpine knolls stay on their hill circle (the build rule)', 
     assert.ok(ring.length < near.length * 0.2, 'little drawn just outside the knoll');
   }
 });
+
+test('NK-143: the heath grows heather everywhere, but gorse and birches never on the village ground or a road', async () => {
+  const { heathSpots } = await import('../src/landscape.js');
+  const { distToPolyline } = await import('../src/sim/terrain.js');
+  const state = createState(1, 'normal', 'heath');
+  const T = terrainOf(state);
+  assert.equal(T.look, 'heath');
+  const roads = state.paths.map((p) => p.pts.map((q) => [q.x, q.y]));
+  const spots = heathSpots(T, roads, T.buildRadius * 2.4);
+  assert.ok(spots.patches.length > 30 && spots.gorse.length > 5 && spots.birches.length > 3, JSON.stringify(Object.values(spots).map((l) => l.length)));
+  const village = T.buildRadius + CONFIG.castle.buildGrowth.at(-1);
+  for (const [x, y] of [...spots.gorse, ...spots.birches]) {
+    assert.ok(Math.hypot(x, y) > village, 'outside the largest village ground');
+    assert.ok(roads.every((r) => distToPolyline(r, x, y) > 20), 'off the road');
+  }
+});

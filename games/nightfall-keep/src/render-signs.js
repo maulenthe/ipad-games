@@ -2,7 +2,7 @@
 // Every sign goes through drawBadge, which keeps signs from covering each other (freeRow). Draws only.
 import { CONFIG } from './config.js';
 import { THEME, alpha } from './theme.js';
-import { pointOnPath } from './sim/map.js';
+import { attackEntrance, pointOnPath } from './sim/map.js';
 import { detourCorner, walkersAround } from './sim/detour.js';
 import { freeRow } from './attack-view.js';
 import { isVanguard } from './sim/waves.js';
@@ -123,11 +123,17 @@ export function createSignPainter(ctx) {
   function drawHillSigns(state, z) {
     if (state.phase !== 'day') return;
     const { hillRange, river } = terrainOf(state);
-    const label = '▲ Reichweite +' + hillRange;
+    const hills = freeHills(state);
+    // NK-143: many free hills (Rabenhöhe: five) – only the one nearest tonight's attack says the word, the rest stay short.
+    const gates = state.wave.attacks.map(({ pathId }) => attackEntrance(state.paths[pathId]));
+    const gap = ([x, y]) => Math.min(...gates.map((g) => Math.hypot(g.x - x, g.y - y)));
+    const lead = hills.reduce((best, h) => (!best || gap(h) < gap(best) ? h : best), null);
     // NK-142: a hill at the sea's edge names the cliff, so the coast reads as a place to build.
     const cliff = (x, y, r) => river.sea && distToPolyline(river.pts, x, y) - r < river.width / 2 + THEME.signs.cliffGap;
-    for (const [x, y, r] of freeHills(state)) {
-      drawBadge(x, y - r * THEME.signs.hillLift, (cliff(x, y, r) ? '▲ Klippe: Reichweite +' + hillRange : label), z, THEME.ui.text, alpha(THEME.ui.panel, THEME.signs.hillAlpha));
+    for (const h of hills) {
+      const [x, y, r] = h;
+      const label = cliff(x, y, r) ? '▲ Klippe: Reichweite +' : h === lead ? '▲ Reichweite +' : '▲ +';
+      drawBadge(x, y - r * THEME.signs.hillLift, label + hillRange, z, THEME.ui.text, alpha(THEME.ui.panel, THEME.signs.hillAlpha));
     }
   }
 
