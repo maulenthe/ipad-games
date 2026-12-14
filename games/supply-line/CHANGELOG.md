@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.350.0 – 2026-12-15 · Vorposten: Die letzten Wellen fragen nach deinem Gold
+- **Öl auch am Vorposten.** Neben dem Vorposten liegt jetzt eine kleine Ölquelle. Hältst du die Netze getrennt, baust du auch im Osten Flammenwerfer gegen die Käfer. Vorher standen dort nur Armbrüste gegen Panzer.
+- **Drei Dampfkolosse am Ende.** In Welle 19, 20 und 21 läuft je ein Koloss mit, und die späten Wellen sind zäher. Wer ab Welle 16 nichts mehr baut, verliert im Finale (vorher: 16 ♥ und fast 3.000 Gold übrig).
+- **Gold ausgeben lohnt sich.** Ein verbundenes Netz, das weiter baut, hält mit 16 ♥. Getrennte Netze mit Flammenwerfern an beiden Lagern halten mit 6 ♥, mit Ausbau für das übrige Gold mit 20 ♥. Nur Flammenwerfer im Westen fallen in Welle 19.
+- Kartentext und Lernkarte nennen beide Ölquellen (Deutsch und Englisch).
+
 ## v0.349.1 – 2026-12-14 · Spätwellen auf allen Karten gemessen (keine Spieländerung)
 - **Gemessen, nicht gebaut:** Auf 14 von 15 Karten verliert, wer in den letzten Wellen nichts mehr baut – die späten Wellen verlangen dein Gold. Ausnahme ist der Vorposten: Dort hält ein verbundenes Netz die letzten 6 Wellen ohne einen Bau. Härtere Spätwellen würden dort aber zuerst den zweiten Weg (Netze getrennt, Flammenwerfer am HQ) brechen. Darum bekommt zuerst dieser Weg mehr Reserve (Idee im Backlog). Tabelle in `BALANCE.md`.
 

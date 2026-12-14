@@ -9,8 +9,8 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
-> **Nächstes Item:** Ab 15.12. die Spaß-Tore „Tasche“ (Gletscher) und „★ als Tausch“ (Frostsee) lesen und danach handeln (Ja: Salzküste mit endlichen Feldern `tests/salz-mid-try.mjs` bzw. ★-Tausch ausrollen). Bis dahin keine neue Probe (3 offen) und keine neue Rat- oder Vorschau-Zeile (CSO 14.12.). Kandidat ohne neue Regel: Idee „Vorposten: Flammen-Weg mit Reserve“ (Karte und Zahlen, `tests/vor-late-try.mjs`).
-> **v0.349.1 – Spätwellen auf allen 15 Karten gemessen** (`tests/late-idle-all.mjs`, Tabelle `BALANCE.md`): 14 Karten bestrafen Stillstand am Ende, Gletscher und Nordlager brauchen nichts. Vorposten fragt nichts: `LINK_V` still 16 ♥, `SPLIT_F` fällt bei jeder härteren Spätwelle zuerst. `FEEDBACK.md` 331 → 136 Zeilen (Übernommen → `FEEDBACK_ARCHIV.md`).
+> **Nächstes Item:** Ab 15.12. die Spaß-Tore „Tasche“ (Gletscher) und „★ als Tausch“ (Frostsee) lesen und danach handeln (Ja: Salzküste mit endlichen Feldern `tests/salz-mid-try.mjs` bzw. ★-Tausch ausrollen). Bis dahin keine neue Probe (3 offen) und keine neue Rat- oder Vorschau-Zeile (CSO 14.12.). Kandidat ohne neue Regel: QA-Idee „Landschaft antwortet aufs Netz“ ist Optik (POLISH/Art), darum zuerst Kurs (3)/(4).
+> **v0.350.0 – Vorposten: Spätwellen fragen** (`tests/vor-east-try.mjs`, `BALANCE.md`): kleine Ölquelle am Vorposten (22,13 2×1), Kolosse W19–W21, `lateHp` 1,6. Still ab W16 fällt W22, verbunden 16 ♥, getrennt mit Flammen an beiden Lagern 6 ♥ (Nachbau 20 ♥). Damit fragen die Spätwellen auf allen 15 Karten.
 > **v0.349.0 – Eisgang: eine Ursache, ein Hebel (3 QA-SOFORT):** Vorschau rechnet volle Munition mit (`fullLives`, `breach.fullSaves`), Grund vorn auf Normal, Endfenster nimmt die Munition der letzten Vorschau, Finale auf Eisgang (ab W22, kein Chip, wenn es in der nächsten Welle bricht), W26 6/20 statt 12/36, Flak-Platz am Flugweg (`trialSpot`). Werkzeuge: `tests/shot-eis-late.mjs`, `tests/eis-finale-try.mjs`. Offen: `ammoBalance('flak')` sieht den Kohle-Engpass der Schmelzen nicht (made 75, real leer) – darum kein Flak-Nachschub-Weg im Finale.
 > **Offen danach:** Kette C mit gefrorenem Öl auf Nordlager/Gletscher erst prüfen, wenn Feuer dort im Marsch etwas ändert (heute nicht in der Polarnacht). Frostsee-Finale: Plan bräuchte Nachschub statt Türme (`emptyCause` leer).
 > **Proben offen:** „★ als Tausch“ (v0.339.0, `swapTrialStart`/`swapPreview`), „Die Tasche wird leer“ (v0.334.0, `deplete.ore`), „Werk mit Weiche“ (fällt bei QA ≤ 5/10).
@@ -25,7 +25,6 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Ideen
 
-- **Vorposten: Flammen-Weg mit Reserve, dann Spätwellen mit Frage** (SL-Lead, 14.12., Messung v0.349.1): Wer ab W16 nichts baut, gewinnt mit 16 ♥ und 2.928 Gold übrig. Jede härtere Spätwelle (Spät-HP bis 1,8, Kolosse W19–W21, mehr Käfer/Schilde/Netz-Gegner) bricht zuerst den getrennten Weg mit Flammenwerfern (`SPLIT_F` L18–L21, auch mit `grow`). Schritt 1: Der Weg „Netze getrennt“ bekommt eine Antwort am Vorposten, wo heute nur Armbrüste gegen Panzer stehen (z. B. Flammenwerfer am Vorposten über eine zweite kleine Ölquelle östlich, ohne Erz – Granaten bleiben der Grund zum Verbinden). Schritt 2: Kolosse in W19–W21 + Spät-HP 1,8 (gemessen: still W20 −5, W21 −5, fällt W22; `LINK_V` 16 ♥). Prüfen mit `tests/vor-late-try.mjs`: `SPLIT_F` gewinnt, still fällt.
 - **Finale-Weg „Nachschub + Ausbau“ (SL-Lead 14.12., QA-Idee Eisgang):** Bringt der Nachschub-Weg allein keinen Sieg, rechnet der Ausblick den Rest des Golds als Ausbau auf der Nachschub-Kopie (Eisgang W23: Bolzen-Kette + Ausbau hält mit 5 ♥, jeder Weg allein fällt W26).
 
 - [ ] (SL-Lead, 14.12., Messung v0.343.0) **Weiche II mit eigenem Ziel statt größerer Zahl:** Feldwerkstatt, Fernversorgung und Exerzierplatz ändern auf 14 Karten nie ein Ergebnis (spät, und Schaden zählt nicht, solange Munition die Grenze ist). Vorschlag als Probe: Die Weiche II wirkt auf die Munition – „Exerzierplatz: Türme treffen mit dem ersten Schuss nach dem Nachladen doppelt“ gegen „Notmunition“; Feldwerkstatt senkt den Preis der Meisterstufe. Erst nach Feature-Runde.
@@ -76,6 +75,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- Vorposten: Öl am Vorposten, Kolosse W19–W21, Spät-HP 1,6 – Stillstand ab W16 fällt, Test in `vorposten.test.js` – v0.350.
 - Küste bei Tag (ART AE1–AE4): Schotterweg, Weiden hinter Mauern, Strandhafer, Festung am Tor der Hafenfestung; Test `coast-day.test.js` – v0.348.
 - Eisgang: W22–W26 verlangen das gesparte Gold (ohne Bau ab W21 Niederlage W26, mit Türmen 15 ♥), Messwerkzeug `tests/late-idle-try.mjs` (QA 5/10 „späte Wellen fragen nichts“) – v0.347.0
 - Polarnacht im Ausblick aufs Finale ab W20, Nachschub-Weg „Depots zu einem freien Feld“, Lernkarte Feuer ohne Rezept (Spaß-Tor Feuer → QA-Idee); Feuer-Weg gemessen, nicht gebaut – v0.346.0

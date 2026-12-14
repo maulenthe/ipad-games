@@ -44,3 +44,8 @@ export const LEAN_V = [...EAST, ...WEST, ...PIERCE, ...LAB_II, ...MORE, ...LINK_
 const FLAME_W = [['pump', 3, 12], ['refinery', 4, 13], ['flamer', 9, 11], ['flamer', 9, 9],
   ['upgrade', 9, 11, 1], ['upgrade', 9, 11, 1], ['upgrade', 9, 9, 1], ['upgrade', 9, 9, 1]];
 export const SPLIT_F = [...EAST, ...WEST, ...LAB, ...FLAME_W, ...MORE, ['crossbow', 8, 11], ['crossbow', 21, 9]];
+// SL-Lead 15.12. (Kurs 2, late waves with a question): a small oil well east of the Vorposten gives the networks kept
+// apart an answer in the east too – pump and refinery at the Vorposten, flamers at the col-20 lane.
+const FLAME_E = [['pump', 22, 13], ['refinery', 24, 13], ['flamer', 21, 11], ['flamer', 22, 9],
+  ['upgrade', 21, 11, 1], ['upgrade', 21, 11, 1], ['upgrade', 22, 9, 1], ['upgrade', 22, 9, 1]];
+export const SPLIT_FE = [...EAST, ...WEST, ...LAB, ...FLAME_W, ...FLAME_E, ...MORE, ['crossbow', 8, 11], ['crossbow', 21, 9]];

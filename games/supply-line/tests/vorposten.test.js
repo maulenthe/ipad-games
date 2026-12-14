@@ -9,7 +9,7 @@ import { hqCap, nextDepotStage } from '../src/sim/tech.js';
 import { isMapUnlocked } from '../src/campaign.js';
 import { challengeOf, challengeText } from '../src/sim/challenge.js';
 import { run, playBot } from './helpers.js';
-import { PASSIVE_V, SPLIT_V, SPLIT_F, LINK_V, LEAN_V } from './bots-vor.js';
+import { PASSIVE_V, SPLIT_V, SPLIT_F, SPLIT_FE, LINK_V, LEAN_V } from './bots-vor.js';
 
 const ID = 'vorposten';
 const O = CONFIG.buildings.hq.outpost;
@@ -132,12 +132,30 @@ test('Vorposten: the networks kept apart win with flamers at the HQ (oil in the 
   const hq = s.buildings.find((b) => b.type === 'hq' && !b.outpost);
   const [oc, or] = map.resources.oil[0];
   assert.ok(Math.hypot(oc + 1 - (hq.col + 1), or + 1 - (hq.row + 1)) <= netRadius(s, hq), 'the oil lies in the HQ network');
+  // SL-Lead 15.12.: a small oil well at the Vorposten too – with flamers in the west only the late colossi break through.
+  const [ec, er] = map.resources.oil[1];
+  const op = s.buildings.find((b) => b.outpost);
+  assert.ok(Math.hypot(ec + 0.5 - (op.col + 1), er + 0.5 - (op.row + 1)) <= netRadius(s, op), 'the east oil lies in the Vorposten network');
+  assert.equal(playBot(SPLIT_F, { mapId: ID, rules: 'campaign', spend: 'mixed' }).phase, 'lost', 'flamers in the west only fall late');
   for (const seed of [1, 2]) {
-    const r = playBot(SPLIT_F, { mapId: ID, rules: 'campaign', spend: 'mixed', seed });
+    const r = playBot(SPLIT_FE, { mapId: ID, rules: 'campaign', spend: 'mixed', seed });
     assert.equal(r.phase, 'won', `seed ${seed}: wave ${r.wave}`);
     assert.ok(!r.buildings.some((b) => b.type === 'depot'), 'no depot: the two networks stay apart');
     const min = r.time / 60;
     assert.ok(min >= 30 && min <= 46, `${min.toFixed(1)} min`);
     t.diagnostic(`Getrennt mit Flammenwerfern (Seed ${seed}): ${r.lives} ♥, ${min.toFixed(1)} min`);
   }
+});
+
+// SL-Lead 15.12. (Kurs 2, tests/late-idle-all.mjs: Vorposten was the only map where standing still from W16 won with
+// 16 ♥): colossi in W19–W21 and late HP 1.6. Who stops building at W16 falls; who spends the gold holds.
+test('Vorposten: the late waves ask for builds – idle from W16 falls, the linked network keeps building and wins', () => {
+  const opts = { mapId: ID, rules: 'campaign', spend: 'mixed' };
+  const from = CONFIG.maps[ID].campaign.waves.length - 6;
+  const idle = playBot(LINK_V, { ...opts, untilWave: from });
+  assert.ok(idle.phase !== 'lost' && idle.lives >= 12, `before the late waves: ${idle.lives} ♥`);
+  run(idle, 7200);
+  assert.equal(idle.phase, 'lost', `idle from W${from}: ${idle.phase} ${idle.lives} ♥`);
+  const grow = playBot(SPLIT_FE, { ...opts, grow: true });
+  assert.equal(grow.phase, 'won');
 });
