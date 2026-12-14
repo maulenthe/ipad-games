@@ -142,7 +142,7 @@ export function pricePanel(state, route, { apply, close }) {
         el('span', { style: `width: ${100 * next.queued / next.waiting}%` })),
       next.unseated && planeOffer ? el('small', {}, planeOffer.kind === 'hangar'
         ? `Aus Hangar: ${planeOffer.name} · +${int(planeOffer.seats)} Sitze pro Tag`
-        : `+${int(planeOffer.seats)} Sitze/Tag: ${planeOffer.name} leasen · heute ${money(planeOffer.signing)} · Fixkosten ${money(planeOffer.perDay)} pro Tag + Flüge${planeOffer.affordable ? '' : ' · zu wenig Geld'}`) : null)] : []));
+        : `+${int(planeOffer.seats)} Sitze/Tag: ${planeOffer.name} leasen · heute ${money(planeOffer.signing)} · Fixkosten ${money(planeOffer.perDay)} pro Tag + Flugkosten${planeOffer.affordable ? '' : ' · zu wenig Geld'}`) : null)] : []));
     drawPriceCurve(canvas, estimates, next);
   }
   refresh();
