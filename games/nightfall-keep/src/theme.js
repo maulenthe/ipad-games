@@ -84,6 +84,8 @@ export const THEME = {
     hillLight: ['#c3da9c', '#40546f'], hillShade: ['#6a9160', '#1f2a3d'],
     water: ['#86bfd4', '#24405c'], waterLight: ['#e0f5f7', '#5d7fa0'], bank: ['#b9a27a', '#2f3a4d'],
     rock: ['#b7b2a7', '#535b6e'], rockLight: ['#ebe6da', '#737c91'], rockShade: ['#86817a', '#363d4e'],
+    // NK-140 coast: open sea, shallow water at the shore, dark cracks in the cliff.
+    deep: ['#4a86ab', '#142b47'], shallow: ['#a6dcd8', '#3a6680'], cliffDark: ['#6d675f', '#272c3a'],
     mountain: ['#a9b2ab', '#2b364a'], mountainShade: ['#848f8c', '#1d2638'], snow: ['#f6f3ec', '#9aa6bd'],
     trunk: ['#86603f', '#3a3640'], pine: ['#4f7a55', '#2a3d50'], leaf: ['#9aba65', '#4f6684'], leafDark: ['#5e8a56', '#2c3e52'],
     flower: ['#f9d996', '#697dad'], blossom: ['#f2a7a0', '#6c6f9c'], tuft: ['#6d9a5c', '#26344a'],
@@ -130,6 +132,7 @@ export const THEME = {
       hillLight: ['#c8d6ae', '#42566f'], hillShade: ['#7a9170', '#1f2b3e'],
       water: ['#5f9fbf', '#1c3552'], waterLight: ['#d6eff3', '#5a7c9c'], bank: ['#e6d7a8', '#4a4e5c'],
       rock: ['#c2bdb2', '#575f72'], rockLight: ['#f2eee4', '#777f95'], rockShade: ['#8c877f', '#383f50'],
+      deep: ['#3f7ea6', '#132a45'], shallow: ['#9fdad3', '#356179'],
       leaf: ['#8fae6a', '#4d6582'], leafDark: ['#587f56', '#2b3d51'],
       flower: ['#f6f1e2', '#7b8bb0'], blossom: ['#e9a6b8', '#706f9c'], tuft: ['#93a874', '#2a384c'],
     },
@@ -168,7 +171,15 @@ export const THEME = {
   // Snow on winter (and a little on alpine) maps, mist on the moor, gulls on the coast, fireflies in the deep wood.
   // NK-110 moving water: light streaks drift downstream (px, per second); surf washes the beach on the coast.
   water: { step: 8, spacing: 18, seaSpacing: 12, lateral: 0.78, middle: 0.3, travel: 56, rate: 0.3, dash: 15, bend: 2.2, width: 1.7, seaWidth: 2.6,
-    alpha: 0.65, nightAlpha: 0.15, bridgeClear: 14, seaBeach: 70, surf: 0.8, foam: 3.4, surfIn: 12, surfReach: 24 },
+    alpha: 0.65, nightAlpha: 0.15, bridgeClear: 14, seaBeach: 110, surf: 0.8, foam: 3.4, surfIn: 4, surfReach: 22, stackFoam: 7,
+    swell: [70, 130, 200] },
+  // NK-140 cliff coast (coast.js), distances in world px from the sea line towards the land: grass `lip` (± wiggle),
+  // rock `face` height (± wiggle), coves at parts of the coast length (sand `sand` wide, face × (1 − coveFace)),
+  // sea stacks (count, radius range, distance beyond the shore), shallow bands [width, colour, alpha],
+  // broken ledges [depth × face, noise seed], share of skipped cracks, `jag` = rough edge, `shadow` = cliff shadow on the water.
+  coast: { step: 8, lip: 388, lipWiggle: 12, face: 62, faceWiggle: 14, jag: 5, shadow: 26, crackSkip: 0.35, coves: [0.38, 0.66], coveHalf: 120, coveFace: 0.7,
+    sand: 66, stacks: 9, stackR: [12, 30], stackNear: 18, stackFar: 150, stackGap: 30, open: 3000,
+    shallow: [[260, 'water', 1], [130, 'shallow', 0.4], [55, 'shallow', 0.55]], ledges: [[0.55, 11], [0.8, 13]] },
   weather: { flakes: 70, flakeSpeed: 26, flakeShade: '#7f93a8', mist: 6, area: 700, gulls: 7, gull: '#3d4550',
     fireflies: 40, firefly: '#f3f7a0' },
   // NK-078 village props (village-props.js): fences, woodpiles, stumps, training yard, tower torches, well and market.

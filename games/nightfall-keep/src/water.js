@@ -1,8 +1,9 @@
 // NK-110 render-only: the water moves. Light streaks drift downstream on rivers and brooks;
-// on the coast the surf washes up the beach and glints drift towards the land. Draws only, never changes state.
+// on the coast foam breaks at the cliff foot and runs up the coves (coast.js), glints drift on the sea. Draws only, never changes state.
 import { THEME } from './theme.js';
 import { col } from './landscape.js';
 import { distToPolyline } from './sim/terrain.js';
+import { coastProfile, at } from './coast.js';
 
 const W = THEME.water;
 let key = null;
@@ -95,22 +96,44 @@ export function drawWater(ctx, T, paths, now, t) {
   ctx.restore();
 }
 
-/** Two foam lines that run up the beach and slide back, a little out of step along the coast. */
+/** Foam at the foot of the cliff (it runs up the sand in the coves), rings around the sea stacks, slow swell lines. */
 function drawSurf(ctx, river, now, t) {
-  // The land lies on the side of the coast that faces the village (the origin).
-  const [x0, y0, nx0, ny0] = curve[Math.floor(curve.length / 2)];
-  const land = (nx0 * -x0 + ny0 * -y0) > 0 ? 1 : -1;
-  const edge = (river.width - 30) / 2;
+  const { points, stacks } = coastProfile(river);
   for (let k = 0; k < 2; k++) {
     const wave = 0.5 + 0.5 * Math.sin(now * W.surf + k * Math.PI);
     ctx.strokeStyle = col('waterLight', t, (0.35 + 0.5 * wave) * (1 - 0.4 * t));
     ctx.lineWidth = W.foam * (0.6 + 0.6 * wave);
     ctx.beginPath();
-    for (let i = 0; i < curve.length; i += 2) {
-      const [x, y, nx, ny] = curve[i];
-      const off = land * (edge - W.surfIn + wave * W.surfReach + Math.sin(i * 0.5 + now) * 3);
-      if (i === 0) ctx.moveTo(x + nx * off, y + ny * off); else ctx.lineTo(x + nx * off, y + ny * off);
+    for (let i = 0; i < points.length; i += 2) {
+      const p = points[i];
+      const d = p.shore - W.surfIn + (wave - 1 + p.cove * wave) * W.surfReach + Math.sin(i * 0.5 + now) * 2;
+      const [x, y] = at(p, d);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     }
     ctx.stroke();
   }
+  const ring = 0.5 + 0.5 * Math.sin(now * W.surf * 1.3);
+  ctx.strokeStyle = col('waterLight', t, (0.75 - 0.45 * ring) * (1 - 0.4 * t));
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (const [x, y, r] of stacks) {
+    const g = r + 3 + ring * W.stackFoam;
+    ctx.moveTo(x + g, y); ctx.ellipse(x, y, g, g * 0.85, 0, 0, Math.PI * 2);
+  }
+  ctx.stroke();
+  // Swell: dashed light lines far out, drifting slowly towards the shore.
+  ctx.setLineDash([10, 16]);
+  ctx.lineDashOffset = -now * 14;
+  ctx.lineWidth = 2.5;
+  for (const off of W.swell) {
+    const d = off + Math.sin(now * 0.8 + off) * 4;
+    ctx.strokeStyle = col('waterLight', t, 0.5 - off / 500);
+    ctx.beginPath();
+    for (let i = 0; i < points.length; i += 3) {
+      const [x, y] = at(points[i], points[i].shore - d);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
 }

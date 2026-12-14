@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.116.0 · 2026-12-14 · Die Klippe am Meer
+
+- **Eine echte Steilküste:** Auf der Klippenwacht endet dein Land jetzt an einer Klippe. Über einer grauen Felswand mit Rissen und Felsbändern hängt das Gras über die Kante, unten liegen heruntergefallene Brocken, und die Klippe wirft ihren Schatten aufs Wasser.
+- **Das Meer ist offen:** Hinter der Küste liegt kein zweites Ufer mehr. Das Wasser ist an der Küste hell und türkis und wird nach draußen tiefblau.
+- **Buchten und Felsen:** In zwei Buchten liegt Sandstrand; dort läuft die Brandung den Sand hinauf. Draußen stehen Felsen im Meer, um jeden schäumt das Wasser. Weiter draußen rollt die Dünung zur Küste. Nachts liegt alles im Mondlicht.
+
 ## v0.115.0 · 2026-12-14 · Berge mit Gesicht
 
 - **Felskuppen statt Pyramiden:** Auf der Nachtzinne sind die Hügel keine grauen Facetten-Pyramiden mehr. Jede Kuppe ist ein runder Fels mit zwei Absätzen und dunklem Felsband darunter, mit Rissen, Brocken am Rand und Gras und Blumen in den Lücken. Auf den höchsten liegen Schneefelder. Türme stehen dort weiter mit Hügel-Bonus.

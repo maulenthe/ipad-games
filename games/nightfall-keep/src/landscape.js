@@ -4,6 +4,7 @@ import { THEME, mix, alpha } from './theme.js';
 import { oval } from './drawing.js';
 import { groundAt, distToPolyline } from './sim/terrain.js';
 import { linkedPairs } from './sim/synergies.js';
+import { paintCoast } from './coast.js';
 
 const TAU = Math.PI * 2;
 let L = THEME.landscape;
@@ -481,13 +482,7 @@ export function paintLandscape(c, state, T, b, t, pal, live = false) {
   c.lineCap = 'round'; c.lineJoin = 'round';
   smoothPath(c, river.pts);
   if (river.sea) {
-    // A coast: a grey cliff edge, a sand beach below it, a light shallow band, then the deep sea.
-    c.strokeStyle = col('rockShade', t); c.lineWidth = river.width + 104; c.stroke();
-    c.strokeStyle = col('rock', t); c.lineWidth = river.width + 92; c.stroke();
-    c.strokeStyle = col('rockLight', t, 0.8); c.lineWidth = river.width + 80; c.stroke();
-    c.strokeStyle = col('bank', t); c.lineWidth = river.width + 60; c.stroke();
-    c.strokeStyle = col('waterLight', t, 0.7); c.lineWidth = river.width + 14; c.stroke();
-    c.strokeStyle = col('water', t); c.lineWidth = river.width - 30; c.stroke();
+    paintCoast(c, river, t);
   } else {
     c.strokeStyle = col('bank', t); c.lineWidth = river.width + 14; c.stroke();
     c.strokeStyle = col('water', t); c.lineWidth = river.width; c.stroke();
@@ -750,15 +745,7 @@ export function drawVillageGround(ctx, state, T, now, t, glow = null) {
   ctx.lineCap = 'round';
   ctx.setLineDash([10, 16]);
   ctx.lineDashOffset = -now * 14;
-  if (T.river.sea) {
-    // Surf: dashed wave lines rolling along the coast (the sea lies east of a north-south coast).
-    for (const off of [24, 52, 90]) {
-      ctx.save(); ctx.translate(-T.river.width / 2 + off + Math.sin(now * 0.8 + off) * 4, 0);
-      smoothPath(ctx, T.river.pts);
-      ctx.strokeStyle = col('waterLight', t, 0.6 - off / 300); ctx.lineWidth = 3; ctx.stroke();
-      ctx.restore();
-    }
-  } else {
+  if (!T.river.sea) { // the coast's surf and swell: water.js
     smoothPath(ctx, T.river.pts);
     ctx.strokeStyle = col('waterLight', t, 0.45); ctx.lineWidth = 2.5; ctx.stroke();
   }

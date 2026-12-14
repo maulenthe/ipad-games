@@ -107,15 +107,18 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 63. ~~**NK-139 Berge mit Gesicht (v0.115.0, 3.0 Punkt 6, Übergabe 14.12.)**~~ – erledigt: `crag` in `landscape.js` als Felskuppe (Absätze, Felsband, Risse, Brocken, Schneefelder; `THEME.cragForm`), `mountain` mit Grat, Schultergipfel, Felsbändern, Schneekappe, Kiefern (`THEME.mountainForm`). Test `landscape-forms.test.js` (alle Karten Tag/Nacht ohne NaN, Kuppe bleibt im Hügelkreis).
 
-### Übergabenotiz (2026-12-14, v0.115.0)
+64. ~~**NK-140 Die Klippe am Meer (v0.116.0, 3.0 Punkt 6, Übergabe 14.12.)**~~ – erledigt: `src/coast.js` (`coastProfile`: Graskante, Fuß der Felswand, Wasserlinie, Buchten, Felsen im Meer; `paintCoast` malt einmal ins Gelände-Bild), offenes Meer bis zum Rand, Brandung/Schaumringe/Dünung in `water.js` (`drawSurf`), Werte `THEME.coast`, Farben `deep`/`shallow`/`cliffDark`. Test `coast.test.js` (kein Meer auf Land, kein Bau auf der Felswand).
 
-- **Gelände:** `paintLandscape` malt einmal ins statische Bild (keine Kosten je Bild). Berge `mountain` (`THEME.mountainForm`), Nachtzinne-Kuppen `crag` (`THEME.cragForm`), Hügel `hill` (`THEME.hillRelief`).
-- **Bergfried:** Stufe = `castleProjectLevel`; Werte je Stufe in `CONFIG.castle`; Fenster `openKeep` (`sim/keep.js`); Burghof `keep-yard.js`. Mehr Hof nur mit größerem `THEME.keep.yard` (Gebäude ab 106 px).
-- **Balance:** NK-137b entschieden (keine Änderung, `BALANCE.md` 14.12.). Burg-LP bleiben auf Klippenwacht/Nachtzinne 100 %; Druck = Gebäudeverluste.
-- **Mauern:** `render-walls.js` (Wachen, Alarm, Tor-LP); Ringmauer `sim/wall-line.js`.
-- **Licht/Dorf:** `drawLights`, `moonlitCopy`, `THEME.enemyTorch`; `villagers`, `startDawn`; Felder `farmPlots`; Wind `windGust`.
+65. **NK-141 Freie Kuppe zeigt den Turm-Bonus (QA-Spaß 14.12., Nachtzinne 7/10):** Auf einem freien Hügel oder einer Felskuppe steht am Tag ein kleines Zeichen „▲ Reichweite +N“, solange dort kein Turm steht. Akzeptanz: ab Startzoom lesbar, verschwindet beim Bau, nachts aus.
+
+### Übergabenotiz (2026-12-14, v0.116.0)
+
+- **Gelände:** `paintLandscape` malt einmal ins statische Bild. Berge `mountain`, Kuppen `crag`, Hügel `hill`, Küste `paintCoast` (`src/coast.js`, `THEME.coast`; Brandung je Bild in `water.js`).
+- **Küste:** Die Graskante liegt nie weiter als `river.width / 2 + footprint` vom Meer (Test): sonst stünden Häuser auf der Felswand.
+- **Bergfried:** Stufe = `castleProjectLevel`; Werte in `CONFIG.castle`; Fenster `openKeep`; Burghof `keep-yard.js`.
+- **Mauern/Licht/Dorf:** `render-walls.js`, `drawLights`, `villagers`, `farmPlots`, `windGust`.
 - **Werkzeug:** Bild einer Karte: `window.__game.start(map, seed)`, `dispatch({ type: 'startNight' })`, dann `cam.zoom/x/y` setzen.
-- Nächstes: 3.0 Punkt 6 weiter – Küste der Klippenwacht (Klippenkante, Brandung) und Heide prüfen; dann Gebäude mit mehr Details (Fachwerk, Strohdach) über `assets/requests.json`.
+- Nächstes: NK-141 (Zeichen auf freier Kuppe), dann Heide der Rabenhöhe prüfen, dann Gebäude mit mehr Details (Fachwerk, Strohdach) über `assets/requests.json`.
 
 ## Frühere Prüfpunkte
 
