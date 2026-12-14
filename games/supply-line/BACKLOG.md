@@ -76,6 +76,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- D2 Folge: ungültige Gegner- oder Trägereinträge → Sicherung laden (Codex, #138) – v0.344.5
 - D3 Eisenkessel W15: Zeichenschritte profiliert, Platte ≈ 70 %, Wegpfeile ≈ 17 % (Codex, #135) – v0.344.4
 - QA-SOFORT Ruf-Knopf: wartet auf die Prognose (höchstens 4 s), fragt bei „✗ Niederlage“ zweimal (`callGate`/`callTap` in `wavebar.js`) – v0.344.2
 - QA-Spaß Frostsee „★ als Tausch“ (3): Zeile „Neu: ★ … hält jetzt besser.“, wenn der ★ am schwächeren Weg steht; HQ-/Depot-Weiche nachgemessen (keine neue Karte) – v0.344.1

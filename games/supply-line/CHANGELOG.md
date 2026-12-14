@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.344.5 – 2026-12-14 · Beschädigter Spielstand: Sicherung springt ein (Codex #138)
+- **Ein Spielstand mit ungültigen Gegnern oder Trägern lädt jetzt die Sicherung.** Vorher konnte so ein Stand das Spiel beim Laden stören. Ein intakter Hauptstand bleibt die erste Wahl.
+
 ## v0.344.4 – 2026-12-14 · Eisenkessel Welle 15: Zeichenschritte gemessen (Codex #135)
 - **Wo das Zeichnen in einer vollen späten Welle Zeit braucht, ist jetzt messbar.** Eisenkessel Welle 15, Seeds 1/7/17, doppelte Pixeldichte: etwa 70 % der Zeit im Zeichnen der Platte, 17 % in den Wegpfeilen, 5 % in den Gebäuden. Keine Spieländerung, nur eine Messung (`tests/d3-render-profile.mjs`); eine Messung auf dem iPad fehlt noch.
 
