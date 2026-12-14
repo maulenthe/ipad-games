@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CONFIG } from '../src/config.js';
 import { ammoWord } from '../src/infomodel.js';
+import { EN } from '../src/lang/en.js';
 
 const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/infopanel.js', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
@@ -15,6 +16,12 @@ test('ammo as one word: leer at 0, knapp below the panel threshold, else reicht'
   assert.equal(CONFIG.panel.ammoTight, 0.5);
   assert.deepEqual(ammoWord(10, 20), { word: 'reicht', tone: 'good' });
   assert.deepEqual(ammoWord(20, 20), { word: 'reicht', tone: 'good' });
+  // QA 14.12. (Salzküste W22): a full tower the forecast of the next wave sees empty says when, in amber
+  assert.deepEqual(ammoWord(30, 30, 23), { word: 'leer in W23', tone: 'warn' });
+  assert.deepEqual(ammoWord(0, 30, 23), { word: 'leer', tone: 'bad' }, 'empty now stays „leer“');
+  assert.ok(EN.text['leer in W{n}']);
+  // the model asks the forecast only in the build phase, for this tower
+  assert.match(readFileSync(new URL('../src/infomodel.js', import.meta.url), 'utf8'), /state\.phase === 'build' \? nextForecast\(\) : null;\n\s+const dryWave = fc\?\.emptyIds\?\.includes\(b\.id\) \? fc\.wave : null;/);
 });
 
 test('top bar: resources left, the wave block alone in the middle, three buttons right; 44 px buttons, 32 px chips', () => {

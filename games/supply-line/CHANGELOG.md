@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.345.2 – 2026-12-14 · Turm-Fenster und Vorschau sagen dasselbe
+- **Das Turm-Fenster warnt vor der nächsten Welle.** In der Bauphase steht neben der Munition „leer in W23“ (orange), wenn die Vorschau diesen Turm in der nächsten Welle leer sieht. Vorher stand dort „30 / 30 reicht“, während die Vorschau „Bolzen fehlen“ sagte.
+
 ## v0.345.1 – 2026-12-14 · Zahlen nach der Niederlage und an der gefrorenen Pumpe stimmen
 - **Nach einer Niederlage nennt das Spiel das Gold, das du vor der Welle hattest.** Vorher zählte „du hattest 1.089 Gold übrig“ auch die Beute der verlorenen Welle mit, die du gar nicht mehr ausgeben konntest. Jetzt steht dort das Gold der letzten Bauphase, auch im Rat „Gold nicht genutzt“.
 - **Eine gefrorene Ölpumpe (Polarnacht) zeigt 0/min.** Vorher stand dort „≈ 25/min“, obwohl sie noch nichts fördert.

@@ -119,8 +119,11 @@ export function slowStore(state, b) {
 }
 
 /** HUD-Entwurf (CEO 09.12.): the ammo of a tower as one word and a tone – leer (0), knapp (below CONFIG.panel.ammoTight), reicht. */
-export function ammoWord(have, cap) {
+export function ammoWord(have, cap, dryWave = null) {
   if (have <= 0) return { word: t('leer'), tone: 'bad' };
+  // QA 14.12. (Salzküste W22: „30/30 reicht“, the preview says „Bolzen fehlen“): in the build phase the word follows the
+  // forecast of the next wave – a tower it sees empty says when
+  if (dryWave) return { word: t('leer in W{n}', { n: dryWave }), tone: 'warn' };
   if (have < cap * CONFIG.panel.ammoTight) return { word: t('knapp'), tone: 'warn' };
   return { word: t('reicht'), tone: 'good' };
 }
@@ -431,7 +434,9 @@ export function createInfoModel(host) {
         // HUD-Entwurf (CEO 09.12.): number, bar (5th value: share) and one word (6th value, ui.js `.line.ammo`).
         const have = b.input[ts.ammo];
         const cap = capOf(state, b, ts.ammo);
-        lines.push([t('Munition'), `${have} / ${cap}`, [ts.ammo], 'ammo', cap > 0 ? Math.min(1, have / cap) : 0, ammoWord(have, cap)]);
+        const fc = state.phase === 'build' ? nextForecast() : null;
+        const dryWave = fc?.emptyIds?.includes(b.id) ? fc.wave : null;
+        lines.push([t('Munition'), `${have} / ${cap}`, [ts.ammo], 'ammo', cap > 0 ? Math.min(1, have / cap) : 0, ammoWord(have, cap, dryWave)]);
         lines.push(...waveGainLines(state, b)); // QA-Spaß 13.12.: what this tower did in the last wave, per gold
         // SL-053 probe: veteran rank with the progress to the next one (5th value: bar share, ui.js `.line.rank`).
         const vet = rankInfo(state, b);
