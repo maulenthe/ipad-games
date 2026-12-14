@@ -1156,6 +1156,7 @@ export const EN = {
     '★ Vorrang: {name} bekommt jetzt zuerst Nachschub': '★ Priority: the {name} now gets supply first',
     // Probe „★ als Tausch“ (QA-Spaß 14.12., Frostsee)
     '★ an welches Werk? ♥ nach Welle {n}:': '★ to which works? ♥ after wave {n}:',
+    'Neu: ★ {name} hält jetzt besser.': 'New: ★ {name} holds better now.',
     '✗ Niederlage': '✗ Defeat',
     '{n} ♥': '{n} ♥',
     'bis Welle {n}: {res}': 'up to wave {n}: {res}',

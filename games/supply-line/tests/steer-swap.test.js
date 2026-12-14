@@ -126,3 +126,21 @@ test('Frostsee: the forecast waits out the build phase like the ★ line, the ca
   assert.ok(way.lives > 0 && !wait.fatal, 'the ★ line and the forecast agree for the ★ as it stands');
   assert.equal(waitsOut({ mapId: 'kohlental' }), false, 'every other map still calls now');
 });
+
+// QA-Spaß 14.12. (6/10): „Der Wechsel kommt einmal (W21). Ohne Hinweis merke ich ihn nur, wenn ich die Vorschau jede
+// Welle lese.“ – when the ★ stands on the weaker way, one line names the way that holds better now.
+test('Frostsee: the ★ on the weaker way gets a line „Neu: ★ … hält jetzt besser.“; on the better way none', () => {
+  const preview = (wave, type) => {
+    const s = playBot(FLAK_F, { ...OPTS, grow: false, untilWave: wave });
+    for (const b of s.buildings) if (b.type === 'foundry' || b.type === 'flakworks') b.prio = b.type === type;
+    const view = createSteerView({ state: () => s, fc: { key: `w${wave}` } });
+    for (let i = 0; i < 50 && !view.steerPreview(s); i++) view.updateSteerTrial(1e4);
+    return view.steerPreview(s);
+  };
+  assert.equal(preview(17, 'foundry').flip, null, 'W17: ★ foundry is the better way');
+  assert.equal(preview(17, 'flakworks').flip, 'Neu: ★ Gießerei hält jetzt besser.');
+  const w21 = preview(21, 'foundry');
+  assert.equal(w21.flip, 'Neu: ★ Flakwerk hält jetzt besser.', 'after W21 the answer changes');
+  assert.ok(w21.ways.find((w) => w.name === 'Gießerei').now);
+  assert.equal(preview(21, 'flakworks').flip, null);
+});

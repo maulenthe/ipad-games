@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.344.1 – 2026-12-14 · Der ★ sagt, wenn der andere Weg besser wird
+- **Frostsee (Probe „★ als Tausch“):** Steht dein ★ am Werk, das jetzt schlechter hält, sagt die Wellen-Vorschau es dir in einer eigenen Zeile: „Neu: ★ Flakwerk hält jetzt besser.“ Der Rahmen wird orange. Ein Tipp auf den besseren Weg setzt den ★ um, die Zeile geht weg. So verpasst du den Wechsel in Welle 21 nicht mehr.
+- **Gemessen (keine Spieländerung):** HQ mit Weiche auf den längeren Karten neu geprüft. Bergpass, Hafenfestung, Eisgang, Salzküste und Ausgeschöpft bleiben ohne die Wahl, weil eine Lektion der Karte sonst bricht. Das Depot mit Weiche im Nordlager kostet den Hauptbot weiter Leben (12 → 5 ♥). Tabelle in `BALANCE.md`.
+
 ## v0.344.0 – 2026-12-14 · Treffer stäuben im Schnee
 - **Auf den Winterkarten bei Tag stäubt ein Treffer weiß auf.** Trifft ein Bolzen einen Panzer, siehst du statt goldener Funken einen kurzen Schnee-Hauch. Gold verschwand auf dem hellen Schnee. Höchstens 12 Hauche zugleich, so bleibt die Platte ruhig.
 - **Flieger über Schnee haben einen kräftigeren Schatten.** Das helle Segeltuch hebt sich kaum vom Schnee ab; Kontur und Schatten zeigen jetzt klar, wo der Schwarm fliegt.

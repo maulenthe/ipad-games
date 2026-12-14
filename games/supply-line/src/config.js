@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.344.0',
+  version: '0.344.1',
 };
 
 export const CONFIG = {
@@ -1066,6 +1066,9 @@ export const CONFIG = {
   // a reading one), Frostsee (the flak lesson shrinks below 8 ♥), Polarnacht (probe „Meisterstufe im Finale“),
   // Salzküste (HQ II without research: crossbows alone 8 → 12 ♥), Eisgang (bridge bot with the flak kit and the
   // Leitstelle falls W23 – the steep late waves punish the spare gold in the HQ).
+  // Re-measured 14.12. on the longer maps (v0.344.1, BALANCE.md): still no further map – Bergpass (valley bot wins with
+  // the Leitstelle), Hafenfestung (first storm costs a blind net only 2 ♥, Tross match falls W12), Eisgang (with the
+  // Frostsee kit and the Leitstelle the bridge bot loses), Salzküste (crossbows alone win 8 ♥), Ausgeschöpft (L21).
   hqBranches: ['kupferschlucht', 'rostfluss', 'eisenkessel', 'gletscher', 'nordlager'],
   // Probe „Werk mit Weiche“ (Paket E Scheibe 3, SL 1.1 Punkt 4, 09.12.): maps where a processing factory (a recipe with
   // inputs) can be upgraded, one way for good. Tempo = faster (more output, needs more raw goods); Sparwerk = every
