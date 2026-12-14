@@ -10,6 +10,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (Balance, 2026-12-14) **Dornwald: Die zweite Hälfte fragt nichts.** Messung (v0.113.0, Normal, Seeds 1–3, Bots aus `tests/helpers.js`): `siegeBot`, `keepBot` und `troopBot` gewinnen alle 18 Nächte. Nach Nacht 9 fällt die Burg nie unter 91 % LP. Der Truppen-Bot endet mit 1.150–1.300 Gold, das er nicht braucht. Klippenwacht und Nachtzinne zeigen dasselbe Bild: Die tiefste Stelle liegt in Nacht 2–7, danach bleibt die Burg bei ≥ 97 %; der Truppen-Bot behält 550–970 Gold. Passiv fällt in Nacht 1–3 ✓. Ziel: Der Druck steigt bis zur letzten Nacht. Vorschlag: `campaigns.deepwood.siege.hp` (neu, wie Graupass) 0 → 0.05. Gemessen mit 0,05: alle 9 Läufe gewinnen. Tiefste Stelle nach Nacht 9: Belagerungs-Bot 40–75 %, Burg-Bot 76–80 %, Truppen-Bot 97–100 %. Leicht bleibt bei 98–100 %. Vorsicht: 0,1 bricht die Karte (L13–L16). Klippenwacht bricht schon bei 0,03 (L16–L17), dort braucht es einen anderen Hebel. Bot-Test in `maps.test.js`: „Dornwald Normal, Seeds 1, 3, 7: `siegeBot` gewinnt, und die Burg fällt nach Nacht 9 mindestens einmal unter 80 % LP“ (mit 0,05: 40/69/69 %; heute 91/91/98 %).
+
 
 
 

@@ -2,6 +2,20 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-14 – v0.334.3, Erschwernisse × 14 Karten (Balance-Agent)
+Hauptbot je Karte (erste Zeile in `tests/lesson-margins.mjs`), Kampagne Normal, je eine Erschwernis, Seeds 1–5 (alle gleich: die Bots würfeln nicht). Frostsee nicht gezählt (fester Bot verliert schon ohne Erschwernis W24). ♥ am Ende, L = verloren.
+
+| Erschwernis (Punkte) | verloren (von 14) | ♥ der Sieger gegenüber ohne |
+|---|---|---|
+| Zähe Bosse, LP ×1,75 (×1,2) | **0** | 9 Karten ±0, Hafen −13, Kohlental/Messing/Polar −5, Gletscher −2 |
+| Zähe Bosse, LP ×2,5 (Versuch) | 1 (Hafen L22) | 5 Karten ±0, 8 Karten −5 bis −10 (Eisenkessel 16 → 6) |
+| Teurere Depots (×1,2) · Kurze Bauphase (×1,2) | 4 · 3 | Ausgeschöpft −15, Vorposten −10 · Messing −11, Ausgeschöpft −7 |
+| Schnellere Gegner +10 % (×1,3) | 7 (Kapitel III fast ganz); mit `grow` 7 von 8 | +5 % / +7 %: 3 / 2 verloren, aber Klippen ohne Ordnung (Nordlager L25 bei +5 %, 4 ♥ bei +7 %) |
+| Knappe Rohstoffe (×1,4) | 7 | Eisenkessel −6, Hafen −5 |
+| Ohne Forschung (×1,5) | 10 | **Eisenkessel 16 → 20, Rostfluss 17 → 19** (ohne Labor mehr Gold für Türme) |
+
+Befunde: (1) Die Punkte folgen der Härte, nur „Zähe Bosse“ kostet nichts. Auf 5 Karten (Bergpass, Salzküste, Vorposten, Kohlental, Kupferschlucht) stirbt der Boss sogar mit LP ×3 vor dem Tor. → Auftrag in `FEEDBACK.md`. (2) „Schnellere Gegner“ wirkt wie LP ×1,1 (13.12.: diese Reserve bricht die meisten Karten). Kein sauberer Hebel, ohne Änderung. (3) „Ohne Forschung“ ist auf Eisenkessel und Rostfluss leichter als ohne Erschwernis und bringt ×1,5 Punkte. Nur notiert. NK: Dornwald nach Nacht 9 ohne Druck, Auftrag in `games/nightfall-keep/FEEDBACK.md`.
+
 ## 2026-12-14 – v0.334.0, Gletscher „Die Tasche wird leer“ (SL-Lead)
 Messung `node tests/glacier-mid-try.mjs`, Kampagne. Vorher: Erz unbegrenzt, kein Hauptbot verlor ♥ zwischen W10 und W21 (Eis 12 ♥: W9 −4, W22 −4). Jetzt: nur Erz versiegt (`deplete.ore` 37, mit den Spätwellen 80 je Feld), die Tasche (4 Felder) ist nach W16 leer, neue Ader am Nordrand (19–21, 0–2, 9 Felder).
 
@@ -95,36 +109,4 @@ Befund: Tempo (Werk) und Arsenal (Depot) sind heute Wege ohne Moment. Gold am En
 
 Befund: Beide Karten brauchen eine Gold-Senke ohne neuen Platz (Stufe 3 oder HQ-Stufe IV, beide Proben warten aufs Spaß-Tor). Wellen-Last allein macht Vorposten nicht tiefer, sie bestraft nur den getrennten Plan. Ohne Änderung gelassen.
 
-## 2026-12-09 – v0.281.0, Kapitel II: späte Wellen mit eigener Frage (`tests/late-c2.mjs`)
-
-Vorher (v0.280.1): kein Hauptbot verliert nach W14 ein ♥, Gold am Ende Bergpass 1.539, Vorposten 1.620 (fest). Normal, Seed 1 (deterministisch).
-
-| Karte | lateHp | Hauptbot mit Nachbau (`grow`) | fester Bot ohne Nachbau | Lektion-Gegenprobe |
-|---|---|---|---|---|
-| Bergpass | 0,55 → 0,8 | `FOOT_P` 18 ♥ (L 30 · E 8), 40 Min., 4 Depots | verliert W20 (733 Gold) | Hang verliert W12 |
-| Salzküste | 0,55 → 0,7 | `ACID_S` 20 ♥ (L 30 · E 10), 45 Min. | verliert W23 | nur Armbrust mit Nachbau 8 ♥, fest L20 |
-| Ausgeschöpft | 0,7 | `MAIN_A` 18 ♥ (unverändert) | 18 ♥ | – |
-| Vorposten | 0,7 | `LINK_V` 16 ♥ | 16 ♥ (1.848 Gold) | getrennt 15 → 7 ♥ (fest und Nachbau) |
-
-Befund: Höhere lateHp wirken auch aufs Finale. Käfer-Kolonnen sind eine Klippe (2 ♥ je Käfer; Salzküste 0,8 → Säure verliert W23, 0,95 → W21). Vorposten `LINK_V` hält bis lateHp 1,8 alles; erst 2,0 kostet den festen Bot 11 ♥ im Finale, aber dann verliert getrennt mit Nachbau (L18). Darum bleibt Vorposten bei 0,7.
-
-## 2026-12-09 – v0.271.1, alle 15 Karten × 3 Schwierigkeiten nach den neuen Kartenformen, Spätwellen und Gold
-
-Hauptbot je Karte (erste Zeile in `tests/lesson-margins.mjs`), Kampagne, `spend`, Seeds 1–5. **Die Seeds 1–5 liefern auf allen Karten dasselbe Ergebnis**: Die Kampagne ist deterministisch, eine Messung je Karte genügt.
-
-| Karte | ♥ L · N · E | Dauer N | 1. ♥-Verlust N | Gold am Ende N | Waffen (Abschüsse) |
-|---|---|---|---|---|---|
-| Kapitel I (1–5) | 30 · 16–20 · 6–10 | 22–24 Min. | W7–W10 (Kohlental, Messing: keiner) | 93–425 | Kohlental 100 % Armbrust |
-| Kapitel II (6–10) | 27–30 · 15–20 · 5–10 | 27–45 Min. | W8–W14 (Salzküste: keiner in 24 Wellen) | 163–1.620 | Bergpass 100 % Armbrust, Säure 5 % |
-| Frostsee | 30 · 19 · 9 | 33 Min. | W9, danach 16 Wellen keiner | **3.615** (ab W18) | Mörser 71, Armbrust 24, Flak 5 |
-| Eisgang · Gletscher | 30 · 12–13 · 2–3 | 38–39 Min. | W9 | 1.732–2.192 | Mörser 58–59, Flak 3–4 |
-| Nordlager | 30 · 20 · 10 | 35 Min. | **keiner in 25 Wellen** | **3.012** (ab W20) | Mörser 50, Flak 2 |
-| Polarnacht | 30 · 11 · 1 | 35 Min. | W12 | 1.324 | Armbrust 49, Mörser 44, Flak 7 |
-| Passiv (alle 15) | – | 4–7 Min. | W1–W2 | – | verliert W2–W4 ✓ |
-
-Das Gold bleibt erst liegen, wenn jeder Turm des Bots auf 2/2 steht (Stufe 3 gibt es in der Kampagne nicht). Danach baut der Bot nichts mehr. Bot mit `grow: true` (baut mit dem Überschuss Türme und Ketten nach): Frostsee bleibt bei 19 ♥, Gold am Ende 225.
-**Spätwellen-HP (`hpRamp[2]`), Bot fest / mit `grow`, Normal:** Frostsee 1,0: Flak 19/19 ♥, **ohne Flak L25 / 15 ♥**. 2,0: Flak L24/19, ohne Flak L22/9. **2,5: Flak L24/17, ohne Flak L21/7; Leicht 30/26, Eisern 7/L25.** 3,0: Flak L24/13, 3,5: L24/17 (`grow` streut). Nordlager 1,0: East 20/18, Ecke 20/20, **ohne Flak 10/5 ♥**. **1,2: East L25/16, Ecke 5/13, ohne Flak L25/L23; Eisern East 6, Ecke 3.** 1,3: East L25/12, Ecke L25/L25.
-Befund: Mit `grow` geben höhere Spät-HP einen gleichmäßigen Verlauf statt einer Klippe. Die Flak-Lektion auf Frostsee und Nordlager hält heute nur, weil der feste Bot 3.000–4.000 Gold liegen lässt. Auftrag in `FEEDBACK.md`. Nebenbefund: `MIDDLE_H` (Hafenfestung) verliert schon W3 – Bot nach der neuen Form veraltet?
-
-
-Ältere Messungen (bis 08.12.): Git-Historie dieser Datei.
+Ältere Messungen (bis 09.12.): Git-Historie dieser Datei.
