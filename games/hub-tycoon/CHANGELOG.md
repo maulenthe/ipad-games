@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.61.8 · 2026-12-14 · Zielzeichen antippen
+
+- Ein Tipp auf eine sichtbare Zeichenreihe öffnet den Flughafen mit den Zielnamen und genauen Zahlen.
+
 ## v0.61.7 · 2026-12-14 · Mehr Platz für Wartende
 
 - Sind im Preisplan keine passenden Sitze frei, sagt das Fenster nun warum. Verbleibende Wartende sind im Balken rot markiert.

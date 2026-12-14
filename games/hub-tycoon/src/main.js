@@ -231,6 +231,13 @@ attachInput(canvas, {
       advance('watch');
       return;
     }
+    const w = screenToWorld(cam, x, y);
+    const queueCity = renderer.pickQueue(w.x, w.y);
+    if (queueCity) {
+      select({ kind: 'airport', id: queueCity });
+      advance('watch');
+      return;
+    }
     const r = pickRoute(state, cam, x, y);
     if (r !== null) {
       select({ kind: 'route', id: r });
