@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.340.4 – 2026-12-14 · Frostsee: Die ★-Vorschau sagt, wann die ♥ gelten
+- **Der Kopf der ★-Zeile nennt die Welle:** „★ an welches Werk? ♥ nach Welle 19:“. Die ♥ unter „★ Gießerei“ und „★ Flakwerk“ sind die Leben nach dieser Welle, kein Verlust. Vorher stand dort „★ bis Welle 19“, und „7 ♥“ las sich wie ein Verlust.
+- **Gemessen, nicht gebaut:** Reine Luftwellen machen ★ Flakwerk nicht öfter zur besseren Wahl. Die Flak bekommt auch mit ★ an der Gießerei genug Eisen; im stehenden Netz fehlen Bolzen (Tabelle in `BALANCE.md`).
+
 ## v0.340.3 – 2026-12-14 · Vorposten: Saboteure gegen gleich viele Läufer gemessen (Codex #130)
 - **Saboteure gefährden das Netz, nicht die Leben.** Gleicher Bot, Normal, Seeds 1–5: mit Saboteuren 16 ♥, mit gleich vielen Läufern an ihrer Stelle 12 ♥. Läufer haben andere Werte; die Messung zeigt die Wirkung der Schnitte nicht allein. Keine Spieländerung, nur eine Messung (`tests/d6-vorposten.mjs`).
 

@@ -47,7 +47,8 @@ export function createSteerView({ state, fc }) {
     if (!r || r.ways[0].lives === r.ways[1].lives) return null;
     const best = Math.max(...r.ways.map((w) => w.lives));
     return {
-      text: t('★ bis Welle {n}: Welches Werk zuerst?', { n: r.until }),
+      // QA-Spaß 14.12. (5/10): „7 ♥ las ich zuerst als Verlust“ – the head names the wave the ♥ belong to.
+      text: t('★ an welches Werk? ♥ nach Welle {n}:', { n: r.until }),
       ways: r.ways.map((w) => ({ id: w.id, rivals: w.rivals, name: def(w.type).name, result: wayResult(w), best: w.lives === best, lost: w.lost,
         now: !!st.buildings.find((b) => b.id === w.id)?.prio })),
     };

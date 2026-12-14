@@ -2,6 +2,17 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-14 – v0.340.4, QA-Idee „★ wechselt mit den Wellen“ gemessen, nicht gebaut (SL-Lead, `tests/frost-swap-try.mjs` mit `GROW=0 FROM=10 LATE=…`)
+Probelauf am Anfang jeder Bauphase im stehenden Netz (`FLAK_F`, `grow: false`), ♥ nach 2 Wellen, Gießerei / Flakwerk vorn (G / F), Normal, Seed 1 (Seed 2 gleich):
+| Variante | Ergebnis |
+|---|---|
+| heute | G W10–W12, W16–W17 · **F nur W21** · sonst gleich |
+| W18, W22, W25 reine Luft (28–32 Flieger + 4 Luftschiffe, ohne Skelett) | G W19 · sonst gleich (19 / 19) |
+| reine Luft groß (40–60 Flieger, 6–12 Luftschiffe, + 20 Läufer) | G W18–W20 oder gleich (11 / 11) |
+| Sperrfeuer auf dem Frostsee ab W10 | G W10–W12, W16 · F W21 · G W22 (Hauptbot 17 ♥, Armbrust L18) |
+| Probelauf 1 Welle voraus statt 2 | G W12, W17 · F W21 fällt weg |
+**Grund: Die Flak hungert nie.** Bilanz nach W20 (`ammoBalance`): Schrapnell 75 gemacht / 51 gebraucht, Granaten 40 / 44, **Bolzen 150 / 392**. In einer Luftwelle feuern die Mörser nicht, die Gießerei steht voll, das Eisen fließt ohnehin zum Flakwerk – der ★ regelt sich selbst. Der Engpass des stehenden Netzes sind Bolzen (QA: „der wahre Hebel ist das Gold“). Ein echter Tausch bräuchte mehr Flak-Bedarf als 1/3 des Eisens (mehr Flak-Türme oder teureres Schrapnell) – das ändert die Flak auf 5 Karten, nur mit Ja.
+
 ## 2026-12-14 – v0.340.1, ★-Probelauf spielt die ganze Bauphase (SL-Lead, Messung mit `swapTrialRun`)
 Probelauf = Partie, wenn der Spieler die Bauphase abwartet (gleiche Zahlen beim Nachspielen, Test in `steer-swap.test.js`). Frostsee, Normal, Seed 1, ★-Wege Gießerei / Flakwerk bis 2 Wellen voraus:
 | Bot | W10 | W11 | W12 | W13–W16 | W17 | W18–W20 | W21 | W22+ |
@@ -101,21 +112,3 @@ Hauptbot je Karte (erste Zeile in `lesson-margins.mjs`, Frostsee mit `grow`), Ka
 | Polarnacht (Stufe 3, wie `polarnacht.test.js`) | 30 · 9 · **L22** | 37 Min. | alle Verluste durch Luftschiffe: W12 −4, W18 −4, W22 −2 | ×1,1 W12–W18 | ≈ 270 → 475 |
 
 **Befunde:** (1) Mehr HP brechen die meisten Karten in W8–W14. Danach hält der Hauptbot fast alles. Auf 4 Karten bricht er erst im Finale, ohne Warnung: Salzküste, Ausgeschöpft, Nordlager, Frostsee (fest). → Auftrag „Ausblick aufs Finale“ in `FEEDBACK.md`. (2) Polarnacht Eisern: der Hauptbot verliert als einziger (09.12.: 1 ♥). Kein sauberer Hebel: Flak-Schaden 16 → 18 ändert nichts, 20 → Polarnacht 14 ♥ / Eisern 4 ♥, aber Gletscher „Tal“ Eisern L22 → 3 ♥ und Nordlager „Ecke“ L25 → 3 ♥ (Lektionen weicher). Polarnacht `hp` 0,78 → 0,70: 15 / 5 ♥, aber „ein Weg“ gewinnt (4 ♥); 0,74: schlechter (8 / L22). Ohne Änderung. (3) Waffen: Flammenwerfer in keinem Hauptbot, Tesla nur Kupferschlucht (29 %), Säure 6 % (Salzküste), Kohlental und Bergpass 100 % Armbrust. (4) Ausblick-Rechenzeit (Node): Salzküste ab W19 10 s, Nordlager ab W20 7 s.
-
-## 2026-12-13 – v0.312.0, Depot-Lager an: halten die Lektionen? (SL-Lead, Normal, Seed 1, `tests/store-margins.mjs`)
-Alle Zeilen aus `lesson-margins.mjs`, Depot-Lager aus (wie die Bot-Tests) und an (wie beim Spieler: ein gebautes Depot startet mit Lager an). ♥ am Ende, L = verloren in Welle.
-
-| Karte | Zeile | aus | an | | Karte | Zeile | aus | an |
-|---|---|---|---|---|---|---|---|---|
-| Kohlental | lab / solid | 20 / 8 | 20 / 5 | | Hafenfestung | all / middle | 15 / L3 | 15 / L3 |
-| Messingküste | B / bows | 20 / L14 | 20 / L14 | | Frostsee (ohne grow) | flak / bows | L24 / L23 | L24 / L23 |
-| Kupferschlucht | tesla / bows | 18 / L14 | 19 / L14 | | Eisgang | bridge / noflak / ice / corner | 13 / L16 / L13 / L12 | 11 / L16 / L13 / L12 |
-| Rostfluss | bridge / west | 17 / L14 | 19 / L14 | | Gletscher | ice / valley | 12 / 9 | 12 / 9 |
-| Eisenkessel | both / north / lean | 16 / L15 / 18 | 16 / L15 / 18 | | Ausgeschöpft | main / noway | 17 / 3 | 16 / L22 |
-| Bergpass | fuß / hang | 18 / L12 | 19 / L12 | | Nordlager | east / link / noflak / corner | 14 / L12 / L20 / L25 | 14 / L14 / L20 / 3 |
-| Salzküste | acid / bows | 20 / L23 | 20 / **1** | | Polarnacht | bridge / single / lanes | 7 / L18 / L14 | **12** / **1** / L14 |
-| Vorposten | link / split | 16 / 14 | 17 / 14 | | | | | |
-
-**Ergebnis:** Kein Hauptbot verliert mit Lager, die Abstände bleiben groß. Drei schwache Zeilen kippen von „verliert“ auf „knapp gewonnen“: Salzküste nur Armbrust (1 ♥ gegen 20 ♥ mit Säure), Polarnacht nur ein Weg ans Ufer (1 ♥ gegen 12 ♥), Nordlager Ecke (3 ♥ gegen 14 ♥). Das Lager glättet Lücken in der Kette, es ersetzt keine Kette. Ausgeschöpft ohne Weiche verliert mit Lager (das Lager bindet Bolzen, der Wald versiegt). **Keine Änderung**: Die Lektion bleibt sichtbar (1–3 ♥ gegen 12–20 ♥), der dritte Stern fällt auf diesen Wegen.
-
-Ältere Messungen (12.12. und früher): Git-Historie dieser Datei.

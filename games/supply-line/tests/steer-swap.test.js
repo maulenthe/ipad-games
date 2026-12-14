@@ -61,7 +61,7 @@ test('Frostsee after W17: the swap trial shows both ways – ★ foundry holds b
   const view = createSteerView({ state: () => s, fc: { key: 'w17' } });
   for (let i = 0; i < 50 && !view.steerPreview(s); i++) view.updateSteerTrial(1e4);
   const p = view.steerPreview(s);
-  assert.equal(p.text, '★ bis Welle 19: Welches Werk zuerst?');
+  assert.equal(p.text, '★ an welches Werk? ♥ nach Welle 19:'); // QA-Spaß 14.12.: the ♥ say which wave they mean
   assert.deepEqual(p.ways.map((w) => [w.name, w.result, w.best, w.lost]),
     [['Gießerei', `${ground.lives} ♥`, true, false], ['Flakwerk', `${air.lives} ♥`, false, false]]);
   assert.equal(view.steerGainText(view.shownTrial(ground.id)), `bis Welle 19: ${ground.lives} ♥`);
