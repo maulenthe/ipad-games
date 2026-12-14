@@ -6,6 +6,7 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-14) Gletscher W17 (v0.334.2, Zoom 0,9): Die Vorratszahl der Nordader („670“) steht hinter den zwei Minen und ist halb verdeckt. – Vorschlag: Zahl über die Gebäude legen oder an den freien Rand des Felds setzen.
 - [ ] (QA, 2026-12-14) Endfenster Niederlage Salzküste W24 (v0.332.0): „Dein Gold hätte die Welle gehalten: 14 Ausbauten an 5 Türmen (695 Gold) … – du hattest 1.089 Gold übrig“. Vor der Welle hatte ich 764 Gold; die 1.089 zählen die Beute der verlorenen Welle mit. – Vorschlag: das Gold der letzten Bauphase nennen.
 - [ ] (QA, 2026-12-14) Turm-Fenster Salzküste W22 (v0.332.0): „Munition 30/30 reicht“ gilt nur für diesen Turm jetzt; die Vorschau sagt zugleich „Bolzen fehlen · −20 ♥“. – Vorschlag: In der Bauphase „reicht“ nach der Prognose der nächsten Welle („leer in W23“ gelb).
 
