@@ -16,7 +16,7 @@ import { gatesUnderAttack, campThreat } from './sim/weak-point.js';
 import { detourCorner, walkersAround } from './sim/detour.js';
 import { paintLandscape, drawForestWind, drawVillageGround, drawVillageAir, drawFootprint, villageLanes } from './landscape.js';
 import { drawWallLine, wallGates, wallAlarms } from './render-walls.js';
-import { drawVillageProps, drawDamage, nextFields, drawNextFields, chimneyTop, drawChimneyStack, drawChimneySmoke, windGust } from './village-props.js';
+import { drawVillageProps, drawDamage, drawRuin, nextFields, drawNextFields, chimneyTop, drawChimneyStack, drawChimneySmoke, windGust } from './village-props.js';
 import { drillSpots, drillOffset, drawCarts, drawVillagers, homeLight, morningSmoke } from './village-life.js';
 import { drawAnimals } from './village-animals.js';
 import { drawWater } from './water.js';
@@ -566,30 +566,10 @@ export function createRenderer(canvas) {
   }
 
   /** A burnt-out building: a patch of ash, two charred beams and a heap of rubble (it smoulders in drawDamage). */
-  function drawRuin(s) {
-    const V = THEME.village;
-    oval(ctx, s.x, s.y + 6, 27, 16, mix(V.ash[0], V.ash[1], blend, 0.75));
-    ctx.save(); ctx.translate(s.x, s.y);
-    ctx.fillStyle = V.char;
-    for (const [a, dx] of [[0.5, -4], [-0.35, 5]]) {
-      ctx.save(); ctx.translate(dx, -2); ctx.rotate(a);
-      ctx.fillRect(-15, -2, 30, 4);
-      ctx.restore();
-    }
-    ctx.restore();
-    for (let i = 0; i < 6; i++) {
-      const ang = i * 1.7 + s.id;
-      const x = s.x + Math.cos(ang) * 12; const y = s.y + 4 + Math.sin(ang) * 7;
-      oval(ctx, x, y + 1.5, 5, 3.5, alpha(V.char, 0.5));
-      oval(ctx, x, y, 4.5, 3.4, A.ruin);
-      oval(ctx, x - 1, y - 1, 2.6, 1.8, P.stone);
-    }
-  }
-
   function drawBuilding(state, s, now) {
     const b = s.building;
     if (!b) { builtAt.delete(s.id); return; }
-    if (b.ruined) { builtAt.delete(s.id); drawRuin(s); return; }
+    if (b.ruined) { builtAt.delete(s.id); drawRuin(ctx, s, now, blend); return; }
     let rec = builtAt.get(s.id);
     if (!rec || rec.type !== b.type || rec.level !== b.level || rec.path !== b.path) {
       rec = { type: b.type, level: b.level, path: b.path, t0: primed ? now : now - BUILD_ANIM };

@@ -276,7 +276,11 @@ export const THEME = {
     wellHouses: 3, marketBuildings: 8, flameOuter: '#ffb347', flameInner: '#fff1b8', oreGlint: '#f2c46b',
     roof: ['#d98c6a', '#6b4f55'], awning: ['#c9604f', '#5e3f4c'],
     // NK-079 damage: grey smoke below 66 % LP, flames below 33 %; ruins smoulder on ash.
-    smokeBelow: 0.66, fireBelow: 0.33, smokeDark: ['#5a5054', '#8f8798'], ash: ['#7d7369', '#2b2a33'], char: '#3d332f' },
+    smokeBelow: 0.66, fireBelow: 0.33, smokeDark: ['#5a5054', '#8f8798'], ash: ['#7d7369', '#2b2a33'], char: '#3d332f',
+    // NK-153 a ruin reads as a burnt house: a broken stone footing (`half` world px, stubs `stub` high), two charred posts
+    // (`post` high), rubble in [day, night] stone, and embers that glow red at night (`emberGlow` = pool opacity at full night).
+    ruin: { half: 17, stub: [3, 9], post: [15, 24], stones: 5, embers: 4, stone: ['#a59c8e', '#4f5468'], stoneTop: ['#cbc3b4', '#676d83'],
+      ember: '#ff7a3d', emberCore: '#ffd27a', emberGlow: 0.6, glowRx: 34, glowRy: 22, flicker: 5 } },
   // The keep per stage (0 wooden tower .. 3 fortress): sprite size and yard radius in keep radii / world units.
   // NK-123: buildings at or below `front` keep radii (the yard centre) stand in front of the keep and are drawn after it.
   keep: { front: 0.42, size: [4.4, 4.8, 5.2, 5.6], yard: [64, 74, 86, 98], torches: [2, 3, 4, 6], yardLight: 0.55,

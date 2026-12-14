@@ -5,7 +5,7 @@ import { createState } from '../src/sim/state.js';
 import { terrainOf, distToPolyline, groundAt } from '../src/sim/terrain.js';
 import { THEME } from '../src/theme.js';
 import { CONFIG } from '../src/config.js';
-import { villageProps, windGust, chimneyTop, smokePuff, nextFields } from '../src/village-props.js';
+import { villageProps, windGust, chimneyTop, smokePuff, nextFields, ruinParts } from '../src/village-props.js';
 import { place } from './helpers.js';
 import { villageLanes, laneWear, laneWidth } from '../src/landscape.js';
 import { serialize, deserialize } from '../src/sim/save-format.js';
@@ -240,4 +240,18 @@ test('NK-130: a selected farm shows its next level before the upgrade – the sa
   assert.equal(nextFields(s, T, place(s, 'house', { x: -130, y: 70 })), null);
   s.slots[farm.id].building.level = 3;
   assert.equal(nextFields(s, T, s.slots[farm.id]), null);
+});
+
+test('NK-153: a ruin is a burnt house – footing with one open side, two posts, rubble in front, embers inside, same parts for the same seed', () => {
+  const R = THEME.village.ruin;
+  for (const seed of [0, 3, 17, 42]) {
+    const p = ruinParts(seed);
+    assert.deepEqual(p, ruinParts(seed));
+    assert.equal(p.sides.filter((s) => !s.stub).length, 1, 'one side is broken open');
+    for (const s of p.sides) if (s.stub) assert.ok(s.stub >= R.stub[0] && s.stub <= R.stub[1]);
+    assert.equal(p.posts.length, 2);
+    assert.equal(p.stones.length, R.stones);
+    assert.ok(p.stones.every((s) => s.y > 0), 'rubble lies in front');
+    assert.ok(p.embers.every((e) => Math.abs(e.x) < p.half && Math.abs(e.y) < p.half), 'embers stay inside the footing');
+  }
 });

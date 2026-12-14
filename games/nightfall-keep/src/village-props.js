@@ -3,7 +3,7 @@
 // the barracks keeps a training yard, towers carry torches, and the village green gains a well and a market.
 // Draws only, never changes state. The layout is cached and rebuilt only when the village changes.
 import { THEME, mix, alpha } from './theme.js';
-import { oval } from './drawing.js';
+import { oval, drawPool, lightPool } from './drawing.js';
 import { groundAt, distToPolyline } from './sim/terrain.js';
 import { col, rnd, villageLanes } from './landscape.js';
 
@@ -472,6 +472,66 @@ export function damageLevel(hp, maxHp, ruined) {
   if (ruined) return 'ruin';
   if (!maxHp || hp >= maxHp * P.smokeBelow) return null;
   return hp < maxHp * P.fireBelow ? 'fire' : 'smoke';
+}
+
+/** NK-153: the fixed parts of a ruin from its seed – footing stubs per side (height, gap or not), two posts, rubble and embers (world px from the centre). */
+export function ruinParts(seed) {
+  const R = P.ruin;
+  const h = R.half;
+  // Four sides of the footing (back, right, front, left); one side is broken open.
+  const open = Math.floor(rnd(seed, 1) * 4);
+  const sides = [0, 1, 2, 3].map((i) => ({ i, stub: i === open ? 0 : R.stub[0] + rnd(seed, 2 + i) * (R.stub[1] - R.stub[0]) }));
+  const posts = [[-h + 3, -h + 4], [h - 4, -h + 5]].map(([x, y], i) => ({ x, y, h: R.post[0] + rnd(seed, 7 + i) * (R.post[1] - R.post[0]) }));
+  const stones = [];
+  for (let i = 0; i < R.stones; i++) stones.push({ x: (rnd(seed, 10 + i) - 0.5) * h * 2.4, y: h * 0.6 + rnd(seed, 20 + i) * 7, r: 3 + rnd(seed, 30 + i) * 2.5 });
+  const embers = [];
+  for (let i = 0; i < R.embers; i++) embers.push({ x: (rnd(seed, 40 + i) - 0.5) * h * 1.3, y: (rnd(seed, 50 + i) - 0.5) * h, phase: rnd(seed, 60 + i) * 6.3 });
+  return { half: h, sides, posts, stones, embers };
+}
+
+const ruinCache = new Map();
+/** NK-153: a ruin as a burnt house – broken footing, charred posts, rubble; embers glow at night (t = 0 day .. 1 night). */
+export function drawRuin(ctx, s, now, t) {
+  const R = P.ruin;
+  let parts = ruinCache.get(s.id);
+  if (!parts) { parts = ruinParts(s.id); ruinCache.set(s.id, parts); }
+  const { half: h } = parts;
+  const stone = mix(R.stone[0], R.stone[1], t), top = mix(R.stoneTop[0], R.stoneTop[1], t);
+  oval(ctx, s.x, s.y + 6, h * 1.7, h * 1.0, mix(P.ash[0], P.ash[1], t, 0.8));
+  ctx.save(); ctx.translate(s.x, s.y);
+  // Charred floor inside the footing.
+  ctx.fillStyle = alpha(P.char, 0.7);
+  ctx.fillRect(-h + 2, -h + 2, 2 * h - 4, 2 * h - 4);
+  // Footing stubs, back and sides first so the front stub covers the floor edge.
+  for (const { i, stub } of parts.sides) {
+    if (!stub) continue;
+    const [x, y, w, d] = i === 0 ? [-h, -h, 2 * h, 4] : i === 2 ? [-h, h - 4, 2 * h, 4] : [i === 1 ? h - 4 : -h, -h, 4, 2 * h];
+    ctx.fillStyle = stone; ctx.fillRect(x, y - stub, w, d + stub);
+    ctx.fillStyle = top; ctx.fillRect(x, y - stub, w, d);
+  }
+  // Two charred posts with broken tops, and the fallen beams.
+  ctx.fillStyle = P.char;
+  for (const p of parts.posts) {
+    ctx.beginPath();
+    ctx.moveTo(p.x - 2.5, p.y); ctx.lineTo(p.x - 2.5, p.y - p.h); ctx.lineTo(p.x, p.y - p.h + 4); ctx.lineTo(p.x + 2.5, p.y - p.h - 2); ctx.lineTo(p.x + 2.5, p.y);
+    ctx.fill();
+  }
+  for (const [a, dx] of [[0.5, -4], [-0.35, 5]]) {
+    ctx.save(); ctx.translate(dx, 2); ctx.rotate(a); ctx.fillRect(-14, -2, 28, 4); ctx.restore();
+  }
+  ctx.restore();
+  for (const st of parts.stones) {
+    oval(ctx, s.x + st.x, s.y + st.y + 1.5, st.r + 0.5, st.r * 0.7, alpha(P.char, 0.5));
+    oval(ctx, s.x + st.x, s.y + st.y, st.r, st.r * 0.75, stone);
+    oval(ctx, s.x + st.x - 1, s.y + st.y - 1, st.r * 0.55, st.r * 0.4, top);
+  }
+  // Embers: faint by day, glowing at night; they flicker unless the player asks for less motion.
+  for (const e of parts.embers) {
+    const f = calm ? 0.8 : 0.65 + 0.35 * Math.sin(now * R.flicker + e.phase);
+    oval(ctx, s.x + e.x, s.y + e.y, 2.6, 1.8, alpha(R.ember, (0.35 + 0.65 * t) * f));
+    if (t > 0.3) oval(ctx, s.x + e.x, s.y + e.y, 1.2, 0.9, alpha(R.emberCore, t * f));
+  }
+  if (t > 0) drawPool(ctx, s.x, s.y + 2, R.glowRx, R.glowRy, R.emberGlow * t, lightPool(R.ember));
 }
 
 function plume(ctx, x, y, now, seed, level, t) {

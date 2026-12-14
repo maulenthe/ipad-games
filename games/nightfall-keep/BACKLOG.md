@@ -130,7 +130,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 76. ~~**NK-152 Karte verdeckt den Eispfad (v0.124.1, QA 14.12. SOFORT)**~~ – erledigt: `lessonSpots(state, lesson)` in `sim/campaign.js` (Eis-Querung + Einfahrt; Test in `siege.test.js`), `frameLesson` in `main.js` schiebt die Kamera einmal je Nacht rechts neben die Karte (`ui.lessonRect`, `CONFIG.camera.lessonView`). Schilder bleiben auch rechts im Bild (`screen.right` in `drawBadge`, Test `sign-edge.test.js`).
 
-### Übergabenotiz (2026-12-14, v0.124.0)
+77. ~~**NK-153 Ruinen nachts lesbar (v0.125.0, 3.0 Punkt 6, Übergabe 14.12.)**~~ – erledigt: `ruinParts(seed)`/`drawRuin(ctx, s, now, t)` in `village-props.js` (Grundmauer mit offener Seite, Pfosten, Schutt, Glut; rotes Licht nachts über `lightPool`), Werte `THEME.village.ruin`. Test in `village-props.test.js`.
+
+### Übergabenotiz (2026-12-14, v0.125.0)
 
 - **Gelände:** `paintLandscape` malt einmal ins statische Bild; Küste `coast.js`, Moor `moor.js`, Winter `frost.js`, Herbst `autumn.js`, Flussaue `ford.js`. Farben `THEME.looks.<look>`.
 - **Bergfried:** Stufe = `castleProjectLevel`; Werte `CONFIG.castle`; Fenster `openKeep`; Burghof `keep-yard.js`.
@@ -138,7 +140,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 - **Schilder:** alle über `drawBadge` (`render-signs.js`): `freeRow`, links vom offenen Fenster, über den unteren Knöpfen.
 - **Werkzeug:** Bild einer Karte: `window.__game.start(map, seed)`, Bot aus `tests/helpers.js` im Browser per `import()` spielen lassen, dann `cam.zoom` setzen.
 - **Befund 14.12.:** Bots bauen nie einen geschlossenen Ring – das Bild zeigt bis Nacht 11 Mauerstümpfe an den Toren, keine Festung. Prüfen: Lohnt sich der Ring (3.0 Punkt 4)?
-- Nächstes: Ruinen nachts lesbarer (dunkle Scheiben); Gebäude-Details per Sprite-Blatt.
+- Nächstes: Lohnt sich der Ring (Befund oben, erst messen: Bot mit geschlossenem Ring gegen `siegeBot`, gleiches Gold)? Danach Gebäude-Details per Sprite-Blatt.
 
 ## Frühere Prüfpunkte
 

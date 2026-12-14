@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.125.0 · 2026-12-14 · Glut in den Ruinen
+
+- **Eine Ruine sieht jetzt wie ein abgebranntes Haus aus.** Stümpfe der Grundmauer mit einer eingestürzten Seite, zwei verkohlte Pfosten, Balken und Schutt. Vorher war es ein grauer Fleck mit hellen Steinen.
+- **Nachts glüht die Glut rot.** So siehst du auch im Dunkeln auf einen Blick, welches Gebäude die Nacht verloren hat. Rot heißt Schaden, warmes Gelb heißt bewohnt, Violett heißt Feind. Mit „Bewegung reduzieren“ flackert die Glut nicht.
+
 ## v0.124.1 · 2026-12-14 · Die Karte zeigt ihren Weg
 
 - **Die Karte zu einem neuen Weg verdeckt den Weg nicht mehr.** Öffnet sich am Morgen eine Karte wie „Das Eis trägt: Eispfad“, schiebt sich das Bild einmal so, dass der neue Weg, sein Schild und die Stelle auf dem Eis rechts neben der Karte liegen.
