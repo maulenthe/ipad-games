@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.341.2 – 2026-12-14 · Eisenkessel Welle 15: Rechenzeit gemessen (Codex #133)
+- **Die Spiellogik bleibt auch in einer vollen späten Welle schnell.** Eisenkessel Welle 15, Normal, Seeds 1/7/17: 31 Gebäude, bis 63 Gegner und 23 Träger; im Mittel 0,03 ms je Takt. Das Zeichnen in Chromium braucht bei doppelter Pixeldichte im Mittel 12,7 ms. Eine Messung auf dem iPad fehlt noch. Keine Spieländerung, nur eine Messung (`tests/d3-eisenkessel.mjs`).
+
 ## v0.341.1 – 2026-12-14 · Frostsee: Prognose und ★-Zeile sagen dasselbe
 - **Auf dem Frostsee rechnet die Prognose jetzt wie die ★-Zeile: Du wartest die Bauphase ab.** Beispiel Welle 21 mit ★ am Flakwerk: Die ★-Zeile sagt „★ Flakwerk 7 ♥“, die Prognose „✓ hält · kostet kein ♥“. Vorher sagte die Prognose „Niederlage“, denn sie rief die Welle sofort. Das Eisen der Bauphase fehlte ihr.
 - **Der Ruf-Knopf nennt den Preis, wenn du früher rufst:** „Welle 22 rufen · +62 Gold · jetzt ✗ Niederlage“. Ist genug Eisen da, verschwindet der Preis (dort nach etwa 13 Sekunden).

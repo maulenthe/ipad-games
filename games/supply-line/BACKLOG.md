@@ -75,6 +75,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- D3 Eisenkessel W15: Rechenzeit der Simulation und Zeichnung gemessen, 0,03 ms je Takt (Codex, #133) – v0.341.2
 - QA-SOFORT Frostsee: Prognose wartet die Bauphase ab wie die ★-Zeile, Ruf-Knopf nennt den Preis von „jetzt“ – v0.341.1
 - „Für alle“ kauft so viele Ausbauten, wie das Gold reicht (angetippter Turm zuerst, dann die meisten Abschüsse) – v0.341.0
 - ART AC „Kohlerevier bei Tag“: Äcker mit Hecken, eine Halde, leiserer Dunst bei Tag – v0.340.0
