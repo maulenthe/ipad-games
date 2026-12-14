@@ -1,5 +1,6 @@
 // Ten real minutes at 1× using touch input. No game actions are dispatched directly.
 // Set HT_PLAYWRIGHT to an existing Playwright module and HT_CHROMIUM to a browser if needed.
+// HT_PROBE_AIRPORT=1 requires one affordable terminal upgrade after the queue warning threshold.
 import { startServer } from '../../../scripts/serve.mjs';
 import { decisionGaps } from './decision-gaps.js';
 const pw = await import(process.env.HT_PLAYWRIGHT || 'playwright');
@@ -182,17 +183,51 @@ try {
     throw new Error('Target remains outside the visible route panel');
   };
   const revealModel = () => revealInSide(page.locator('.route-model:visible').first());
-  const nextNetworkDecision = async () => page.evaluate(async () => {
+  const selectAirport = async city => {
+    await closeSide();
+    const locate = () => page.evaluate(async cityId => {
+      const { CITY } = await import('./src/sim/geo.js');
+      const { worldToScreen } = await import('./src/engine/camera.js');
+      const { pickAirport } = await import('./src/picking.js');
+      const { state, cam } = window.__game;
+      const point = worldToScreen(cam, CITY[cityId].x, CITY[cityId].y);
+      return { ...point, hit: point.x >= 0 && point.x < 1180 && point.y >= 0 && point.y < 820
+        && document.elementFromPoint(point.x, point.y)?.id === 'game' && pickAirport(state, cam, point.x, point.y) === cityId };
+    }, city);
+    let point = await locate();
+    for (let attempt = 0; !point.hit && attempt < 4; attempt++) {
+      const dx = Math.max(-280, Math.min(280, 590 - point.x));
+      const dy = Math.max(-250, Math.min(250, 410 - point.y));
+      await gesture({ x: 590, y: 300 }, { x: 590 + dx, y: 300 + dy });
+      point = await locate();
+    }
+    if (!point.hit) throw new Error(`Airport ${city} is outside the touchable map: ${JSON.stringify(point)}`);
+    await page.touchscreen.tap(point.x, point.y);
+    await page.waitForFunction(id => window.__game.view.selected?.kind === 'airport'
+      && window.__game.view.selected.id === id, city, { timeout: 5000 });
+  };
+  const nextNetworkDecision = async () => page.evaluate(async requireAirport => {
     const { distanceKm } = await import('./src/sim/geo.js');
     const { routeOpeningCost } = await import('./src/sim/actions.js');
     const { planeCosts } = await import('./src/sim/fleet.js');
     const { fleetForecast, priceForecast } = await import('./src/sim/route-forecast.js');
     const { CONFIG } = await import('./src/config.js');
+    const { upgradePrice } = await import('./src/sim/airport.js');
+    const { capacity } = await import('./src/sim/demand.js');
+    const { waitingTotal } = await import('./src/sim/state.js');
     const s = window.__game.state;
     const signing = planeCosts(s, 'turboprop').signing;
     const empty = s.routes.find(r => !s.planes.some(p => p.route === r.id));
     if (empty && s.cash >= signing) return { kind: 'plane', from: empty.a, to: empty.b };
     if (empty) return null;
+    if (requireAirport) for (const city of s.unlocked) {
+      const airport = s.airports[city];
+      const price = upgradePrice(city, airport.upgrades, 'terminal');
+      if (waitingTotal(airport) >= capacity(city, s) * CONFIG.ui.queueImpatientShare
+          && price !== null && s.cash >= price + routeOpeningCost(s)) {
+        return { kind: 'airport', city, level: airport.upgrades.terminal, price };
+      }
+    }
     const connected = new Set(s.routes.flatMap(r => [r.a, r.b]));
     const fresh = s.unlocked.filter(id => !connected.has(id));
     let best = null;
@@ -228,7 +263,7 @@ try {
       }
     }
     return best;
-  });
+  }, process.env.HT_PROBE_AIRPORT === '1' && !actions.some(action => action.action.startsWith('upgrade terminal ')));
   const minutes = process.env.HT_PROBE_MINUTES === undefined ? 10 : Number(process.env.HT_PROBE_MINUTES);
   if (!Number.isInteger(minutes) || minutes < 0 || minutes > 10) throw new Error('HT_PROBE_MINUTES must be 0–10');
   const interval = process.env.HT_PROBE_INTERVAL === undefined ? 30 : Number(process.env.HT_PROBE_INTERVAL);
@@ -289,7 +324,15 @@ try {
     }
     if (slot >= 8 && slot * interval < minutes * 60) {
       const decision = await nextNetworkDecision();
-      if (decision?.kind === 'route') {
+      if (decision?.kind === 'airport') {
+        await selectAirport(decision.city);
+        const upgrade = await revealInSide(page.locator('button[data-upgrade="terminal"]:visible').first());
+        if (await upgrade.isDisabled()) throw new Error(`Terminal upgrade unavailable in ${decision.city}`);
+        await tap(upgrade);
+        const level = await page.evaluate(city => window.__game.state.airports[city].upgrades.terminal, decision.city);
+        if (level !== decision.level + 1) throw new Error(`Touch did not upgrade terminal in ${decision.city}`);
+        record(`upgrade terminal ${decision.city} (${decision.price} €)`);
+      } else if (decision?.kind === 'route') {
         const before = await observe();
         await closeSide();
         await drag(decision.from, decision.to);
@@ -331,9 +374,12 @@ try {
   if (errors.length) throw new Error(errors.join('\n'));
   const duration = slots * interval;
   const longestGapSeconds = Math.max(...decisionGaps(actions, duration));
-  console.log(JSON.stringify({ actions, durationSeconds: duration, longestGapSeconds,
+  const airportTested = actions.some(action => action.action.startsWith('upgrade terminal '));
+  console.log(JSON.stringify({ actions, durationSeconds: duration, longestGapSeconds, airportTested,
     targetMet: duration === 600 && longestGapSeconds <= 45,
-    limitations: 'Network, fleet and price decisions only; airport upgrades and iPad play remain unverified.' }));
+    limitations: airportTested ? 'Airport, network, fleet and price decisions tested; iPad play remains unverified.'
+      : 'Network, fleet and price decisions only; airport upgrades and iPad play remain unverified.' }));
+  if (process.env.HT_PROBE_AIRPORT === '1' && duration === 600 && !airportTested) throw new Error('No airport upgrade was tested');
   if (process.env.HT_REQUIRE_ACTIVE === '1' && (duration !== 600 || longestGapSeconds > 45)) {
     throw new Error(`Active ten-minute target not met: ${duration} seconds, longest decision gap ${longestGapSeconds} seconds`);
   }
