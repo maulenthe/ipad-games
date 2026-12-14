@@ -6,6 +6,8 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-15) Vorposten W18 (v0.350.0, 1180 × 820): Die zugeklappte Vorschau sagt „× Bolzen fehlen · −2 ♥“, der Ruf-Knopf „jetzt × Niederlage“. Ich habe nur 2 ♥, beides stimmt, aber ich lese zwei Urteile. – Vorschlag: Kostet die Welle alle ♥, sagt auch die zugeklappte Zeile „Niederlage“.
+- [ ] (QA, 2026-12-15) Vorposten W17 (v0.350.0, 1180 × 820): Nach „Zeigen ›“ liegt der Schwebetext eines neuen Baus („Bolzen 2 % seltener leer“) quer über den Warn-Symbolen der Türme am Vorposten; beides ist schwer zu lesen. – Vorschlag: Schwebetext nach „Zeigen ›“ ausblenden oder über den Warn-Symbolen setzen.
 - [ ] (QA, 2026-12-14) Eisgang W23, Armbrust gewählt (v0.347.0, 1180 × 820): Ein Tipp auf die Netz-Pille „Bolzen zu wenig → +6 Sägewerke“ geht durch auf die Karte. Der Armbrust-Geist springt unter die Pille, Toast „Außerhalb des Netzes“. – Vorschlag: Die Pille fängt Tipps ab (oder zeigt nach dem Tipp die Felder für die Sägewerke).
 - [ ] (QA, 2026-12-14) Eisgang W23 (v0.347.0, 1180 × 820): Das Ende der Netz-Pille „… +4 Werkstätten reicht noch nicht“ liegt unter dem Schild „♥ Tor“; ich lese nur „reich“. – Vorschlag: Pille kürzer („reicht nicht“) oder Schild höher.
 
