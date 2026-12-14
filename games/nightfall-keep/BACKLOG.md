@@ -115,15 +115,17 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 67. ~~**NK-143 Die Heide blüht (v0.118.0, 3.0 Punkt 6, Übergabe 14.12.)**~~ – erledigt: `heathSpots`/`heathCover` in `landscape.js` (Heidekraut-Polster überall, Ginster und Birken nur außerhalb des größten Baugebiets; Werte `THEME.heath`, Farben in `THEME.looks.heath`), Boden olivgrün. Hügel-Schild: nur der freie Hügel nächst am Angriff sagt „Reichweite“, die anderen „▲ +45“ (`drawHillSigns`). Test in `landscape-forms.test.js`.
 
-### Übergabenotiz (2026-12-14, v0.118.0)
+68. ~~**NK-144 Tümpel im Nebelmoor (v0.119.0, 3.0 Punkt 2/6, Übergabe 14.12.)**~~ – erledigt: `terrain.pools` (nur Moor) → `groundAt` = `water`, `checkGround` „Hier ist ein Moortümpel.“ / „Zu nah am Tümpel.“, `blockedAt` in `sim/detour.js`; Bild in `src/moor.js` (`paintPeat`, `paintMoor`, `paintBoardwalks`, `moorSpots`, Werte `THEME.moor`, Farben `THEME.looks.moor`). Test `moor.test.js`; Bot-Grenzen in `maps.test.js` bleiben grün.
 
-- **Gelände:** `paintLandscape` malt einmal ins statische Bild. Berge `mountain`, Kuppen `crag`, Hügel `hill`, Küste `paintCoast` (`src/coast.js`, `THEME.coast`; Brandung je Bild in `water.js`).
-- **Küste:** Die Graskante liegt nie weiter als `river.width / 2 + footprint` vom Meer (Test). `terrain.view` (optional) weitet das Startbild einer Karte (`villageBounds`).
+### Übergabenotiz (2026-12-14, v0.119.0)
+
+- **Gelände:** `paintLandscape` malt einmal ins statische Bild. Berge `mountain`, Kuppen `crag`, Hügel `hill`, Küste `paintCoast` (`src/coast.js`), Moor `src/moor.js` (Tümpel = `terrain.pools`, echte Bausperre).
+- **Gesicht je Karte:** Heide (`heathCover`), Moor (`paintMoor`) und Küste haben eigene Bedeckung; Farben in `THEME.looks.<look>`, Werte in `THEME.<look>`.
 - **Bergfried:** Stufe = `castleProjectLevel`; Werte in `CONFIG.castle`; Fenster `openKeep`; Burghof `keep-yard.js`.
 - **Mauern/Licht/Dorf:** `render-walls.js`, `drawLights`, `villagers`, `farmPlots`, `windGust`.
 - **Werkzeug:** Bild einer Karte: `window.__game.start(map, seed)`, `dispatch({ type: 'startNight' })`, dann `cam.zoom/x/y` setzen.
 - **Schilder:** alle über `drawBadge` (`render-signs.js`, weichen per `freeRow` aus); Hügel-Schild zuletzt.
-- Nächstes: Gebäude mit mehr Details (Fachwerk, Strohdach) über `assets/requests.json` (lieber ein Sprite-Blatt); dann Nebelmoor und Frostmark wie die Heide prüfen (eigenes Gesicht, Punkt 6).
+- Nächstes: Frostmark wie Heide und Moor (Weg im Schnee statt Sand, Bach mit Eis, Schneewehen mit blauem Schatten); dann Gebäude mit mehr Details über `assets/requests.json` (ein Sprite-Blatt).
 
 ## Frühere Prüfpunkte
 

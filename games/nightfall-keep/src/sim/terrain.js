@@ -38,9 +38,10 @@ function edgeDistance(circles, x, y) {
   return best;
 }
 
-/** Ground type at a point: water, rock, forest, hill or meadow. */
+/** Ground type at a point: water (river, sea or bog pool), rock, forest, hill or meadow. */
 export function groundAt(terrain, x, y) {
   if (distToPolyline(terrain.river.pts, x, y) < terrain.river.width / 2) return 'water';
+  if (terrain.pools && edgeDistance(terrain.pools, x, y) < 0) return 'water';
   if (edgeDistance(terrain.rocks, x, y) < 0) return 'rock';
   if (edgeDistance(terrain.forests, x, y) < 0) return 'forest';
   if (edgeDistance(terrain.hills, x, y) < 0) return 'hill';
@@ -103,12 +104,15 @@ export function terrainBonus(state, slot, effect) {
 export function checkGround(state, terrain, type, x, y) {
   const ground = groundAt(terrain, x, y);
   const sea = terrain.river.sea;
+  const pool = edgeDistance(terrain.pools ?? [], x, y);
+  if (pool < 0) return 'Hier ist ein Moortümpel.';
   if (ground === 'water') return sea ? 'Hier ist das Meer.' : 'Hier fließt der Bach.';
   if (ground === 'rock') return 'Hier liegen Felsen.';
   if (ground === 'forest') return 'Hier steht Wald. Baue am Waldrand.';
   if (edgeDistance(terrain.ore ?? [], x, y) < 0) return 'Hier liegt eine Goldader. Baue eine Mine daneben.';
   if (Math.hypot(x, y) > buildRadius(state)) return farReason(state);
   if (distToPolyline(terrain.river.pts, x, y) < terrain.river.width / 2 + terrain.footprint) return sea ? 'Zu nah am Meer.' : 'Zu nah am Bach.';
+  if (pool < terrain.footprint) return 'Zu nah am Tümpel.';
   if (roadNear(state.paths, x, y, terrain.roadClearance)) return 'Halte die Straße frei.';
   const need = NEEDS[type];
   if (need && edgeDistance(terrain[need.circles] ?? [], x, y) > terrain.nearRadius) {

@@ -5,6 +5,7 @@ import { oval } from './drawing.js';
 import { groundAt, distToPolyline } from './sim/terrain.js';
 import { linkedPairs } from './sim/synergies.js';
 import { paintCoast } from './coast.js';
+import { paintBoardwalks, paintMoor, paintPeat } from './moor.js';
 import { CONFIG } from './config.js';
 
 const TAU = Math.PI * 2;
@@ -88,7 +89,7 @@ function mountain(c, [x, y, r], t, i) {
 }
 
 /** A soft, lumpy closed outline around (x, y) at radius r (stays within ±8 % of r, like the hill rule). */
-function blob(c, x, y, r, seed, fresh = true) {
+export function blob(c, x, y, r, seed, fresh = true) {
   const n = 14;
   const pts = [];
   for (let i = 0; i < n; i++) {
@@ -473,6 +474,8 @@ export function paintLandscape(c, state, T, b, t, pal, live = false) {
     c.restore();
   }
   meadowGrain(c, b, t);
+  const moor = T.look === 'moor';
+  if (moor) paintPeat(c, T, t);
   if (alpine) for (let i = 0; i < 60; i++) scree(c, b.x + rnd(i, 21) * b.w, b.y + rnd(i, 22) * b.h, 26 + rnd(i, 23) * 34, t, i);
   T.mountains.forEach((m, i) => mountain(c, m, t, i));
   const highest = Math.max(...T.hills.map((h) => h[2]));
@@ -499,6 +502,7 @@ export function paintLandscape(c, state, T, b, t, pal, live = false) {
     for (const road of roads) { smoothPath(c, road); c.stroke(); }
   }
   for (const road of roads) earthRoad(c, road, T, t, pal);
+  if (moor) paintBoardwalks(c, T, t, roads);
   if (alpine) for (const road of roads) passKerbs(c, road, t);
   for (const road of roads) {
     for (let i = 1; i < road.length; i++) {
@@ -529,6 +533,7 @@ export function paintLandscape(c, state, T, b, t, pal, live = false) {
 
   flushTufts(c, t);
   if (T.look === 'heath') heathCover(c, T, t, roads, reach);
+  if (moor) paintMoor(c, T, t, roads, reach);
 
   T.rocks.forEach(([x, y, r], i) => {
     for (let k = 0; k < 6; k++) {

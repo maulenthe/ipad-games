@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.119.0 · 2026-12-14 · Tümpel im Nebelmoor
+
+- **Das Nebelmoor sieht nach Moor aus:** Überall liegen dunkle Moortümpel mit Torfrand, Schilf und Rohrkolben, auf manchen schwimmen Seerosenblätter. Um die Tümpel wächst weißes Wollgras, auf der Wiese stehen Grasbulten, der Boden hat dunkle Torfflecken.
+- **Der Ort zählt:** In einem Tümpel und direkt am Rand kannst du nicht bauen („Hier ist ein Moortümpel.“). Gegner gehen um Tümpel herum, Truppen stellen sich nicht hinein. Im Dorf liegen nur zwei kleine Tümpel.
+- **Draußen im Moor:** Vor dem Dorf führen die Straßen als Bohlenwege über das Moor, und tote Bäume stehen zwischen den Tümpeln.
+
 ## v0.118.0 · 2026-12-14 · Die Heide blüht
 
 - **Rabenhöhe sieht nach Heide aus:** Über den Boden wächst Heidekraut in niedrigen lila Polstern mit kleinen Blüten. Draußen vor dem Dorf blüht gelber Ginster, und einzelne Birken mit weißer Rinde stehen in der Heide. Der Boden ist olivgrün statt senfgelb.

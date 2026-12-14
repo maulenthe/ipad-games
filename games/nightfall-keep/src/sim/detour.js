@@ -33,13 +33,13 @@ export function wallSegments(slots) {
   return segments;
 }
 
-/** True where nobody on foot can walk: walls, water off the bridges, rocks, mountains, dense forest, buildings, the keep. */
+/** True where nobody on foot can walk: walls, water off the bridges, bog pools, rocks, mountains, dense forest, buildings, the keep. */
 export function blockedAt(terrain, segments, x, y) {
   for (const [ax, ay, bx, by, r] of segments) if (!r && distToSegment(ax, ay, bx, by, x, y) < W.thickness) return true;
   for (const road of terrain.roads) if (distToPolyline(road.pts, x, y) < W.roadHalf) return false;
   for (const [cx, cy, , , r] of segments) if (r && Math.hypot(x - cx, y - cy) < r) return true;
   if (distToPolyline(terrain.river.pts, x, y) < terrain.river.width / 2) return true;
-  for (const list of [terrain.rocks, terrain.mountains, terrain.forests]) {
+  for (const list of [terrain.rocks, terrain.mountains, terrain.forests, terrain.pools]) {
     for (const [cx, cy, r] of list ?? []) if (Math.hypot(x - cx, y - cy) < r) return true;
   }
   return Math.hypot(x, y) < CONFIG.map.castle.radius;

@@ -114,7 +114,14 @@ export const THEME = {
       field: ['#e0b860', '#4b5058'], sprout: ['#c9a752', '#3d5060'],
     },
     moor: {
-      meadow: ['#869866', '#27364a'], meadowLight: ['#a1ad7a', '#304258'], meadowDark: ['#6c7f55', '#212e42'],
+      meadow: ['#8a9566', '#27364a'], meadowLight: ['#a6aa7a', '#304258'], meadowDark: ['#6e7752', '#212e42'],
+      // NK-144 moor cover (moor.js): peat, bog pools, reeds, lilies, cotton grass, snags, plank walks.
+      peat: ['#6f5b3f', '#1d2534'], peatDark: ['#4a3b29', '#151b27'],
+      bog: ['#4d6a5c', '#16263a'], bogShallow: ['#7d7a4c', '#1f2a36'], bogDeep: ['#2c4240', '#0e1a2a'], bogLight: ['#d8e8dc', '#6d8fae'],
+      reed: ['#9c9250', '#384254'], reedLight: ['#d2c98a', '#4e5a70'], reedHead: ['#6a4529', '#2a2630'],
+      lily: ['#6e9a4c', '#2a4253'], lilyLight: ['#a9c97a', '#3e5a6c'], cotton: ['#fbf8ef', '#a2aec6'],
+      snag: ['#b2a898', '#545a6c'], snagDark: ['#6c6355', '#2c303c'],
+      plank: ['#a5845a', '#4a4349'], plankLight: ['#c09e70', '#57505a'], plankDark: ['#5e4630', '#231f26'],
       hillLight: ['#a8b383', '#3c4f66'], hillShade: ['#5c6e4c', '#1c2737'],
       water: ['#6f9a8c', '#203b52'], waterLight: ['#cfe3d6', '#56788f'], bank: ['#8b7a58', '#2c3646'],
       leaf: ['#7f9a5a', '#4a6178'], leafDark: ['#4d6a46', '#2a3b4e'], pine: ['#3f5f48', '#253849'],
@@ -194,6 +201,12 @@ export const THEME = {
   // NK-136: `blossom` = share of leaf trees with blossoms; `sway` = crown sway in px per px of tree size at full bend;
   // leaf trees closer than `swayReach` × build radius sway (less towards that edge), the rest stay in the static picture.
   // NK-143 heath (Rabenhöhe): heather patches on open ground, gorse and birches only outside the largest village ground.
+  // NK-144 moor (Nebelmoor): a pool is a main lobe and two side lobes (× r), squashed to `squash` in y (inside its circle);
+  // reeds in `reedClumps` + r / `reedPerRadius` clumps on the rim, mostly on the far side,
+  // a lily pad per `lilyEvery` px of radius, cotton grass around pools and loose, tussocks, snags and plank walks only
+  // beyond the largest village ground + `villageMargin`; peat stains spread to `peatSpread` × pool radius.
+  moor: { reedClumps: 2, reedPerRadius: 22, clumpSpread: 0.9, squash: 0.8, lobe: 0.86, lobeOff: 0.38, sideLobe: 0.55, cattails: 0.3, lilyEvery: 12, cottonPerPool: 10, cottonReach: 40, cotton: 160, tussocks: 120,
+    snags: 26, clearRoad: 26, villageMargin: 40, peatSpread: 1.8, walkWidth: 26, plank: 7, plankGap: 2, missing: 0.04, postEvery: 6, bridgeGap: 24 },
   heath: { patches: 90, sprigs: 34, mounds: 4, patchR: [26, 60], gorse: 40, birches: 18, clearRoad: 30, villageMargin: 60 },
   forest: { wave: 0.03, glade: 0.62, grow: 0.22, blossom: 0.18, sway: 0.11, swayReach: 2 },
   hillRelief: { shift: 0.09, rim: 0.05, shade: 0.3, light: 0.55 },

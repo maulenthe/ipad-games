@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.118.0',
+  version: '0.119.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -169,6 +169,11 @@ export const CONFIG = {
         forests: [[-380, -110, 80], [320, -300, 90], [-460, -420, 120], [520, 90, 90], [-120, 540, 110], [600, -600, 150],
           [-800, -200, 150], [900, 520, 160], [200, 700, 140]],
         rocks: [[-330, 100, 40], [250, 110, 40]],
+        // NK-144 bog pools [x, y, r]: nobody builds or walks in them (groundAt → water). Two small ones in the village ground.
+        pools: [[-200, 20, 32], [0, 180, 28], [-580, 80, 60], [-180, -460, 56], [180, -500, 58], [120, 440, 50], [580, -280, 58],
+          [-340, 520, 44], [440, -160, 36], [-280, -300, 38], [460, 400, 36], [640, 220, 40], [-540, -200, 46], [220, -700, 64],
+          [-800, 160, 64], [-380, 700, 60], [800, 120, 60], [-780, -540, 60], [800, -340, 60], [-280, -700, 60], [600, 500, 56],
+          [-620, 480, 46], [440, 700, 46], [380, -480, 44]],
         mountains: [[-1100, -900, 250], [800, -1050, 260], [1150, 950, 240], [-1150, -250, 200]],
       } },
     frost: { name: 'Frostmark', objective: 'Überstehe sechzehn Winternächte und den Nachtkönig.', nights: 16, startingGoldBonus: 60,
