@@ -66,4 +66,6 @@ test('NK-143: the heath grows heather everywhere, but gorse and birches never on
     assert.ok(Math.hypot(x, y) > village, 'outside the largest village ground');
     assert.ok(roads.every((r) => distToPolyline(r, x, y) > 20), 'off the road');
   }
+  // QA 14.12.: the first picture (about 1180 × 820 world px around the keep) shows the yellow gorse.
+  assert.ok(spots.gorse.filter(([x, y]) => Math.abs(x) < 590 && Math.abs(y) < 410).length >= 5);
 });

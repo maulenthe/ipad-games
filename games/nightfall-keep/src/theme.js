@@ -135,7 +135,7 @@ export const THEME = {
       field: ['#dcc072', '#4e5060'], sprout: ['#b8a455', '#3f4e5e'],
       // NK-143 heath cover (landscape.js heathCover): heather mounds, gorse in bloom, birches.
       heather: ['#8f5288', '#4d4470'], heatherLight: ['#c487bb', '#6e6396'], heatherStem: ['#6b5a4a', '#2c2c40'],
-      gorse: ['#e6c03f', '#6d6a76'], gorseLeaf: ['#6d7a3e', '#2c3a48'], bark: ['#efe9dc', '#8b90a5'], barkMark: ['#4a433d', '#2a2a38'],
+      gorse: ['#f2c21c', '#6d6a76'], gorseLeaf: ['#6d7a3e', '#2c3a48'], bark: ['#efe9dc', '#8b90a5'], barkMark: ['#4a433d', '#2a2a38'],
     },
     coast: {
       meadow: ['#9fb88a', '#2c3b50'], meadowLight: ['#c2d3a6', '#36485f'], meadowDark: ['#83a074', '#25334a'],
@@ -205,7 +205,8 @@ export const THEME = {
   // trees grow up to `grow` larger in the dense part of the wave.
   // NK-136: `blossom` = share of leaf trees with blossoms; `sway` = crown sway in px per px of tree size at full bend;
   // leaf trees closer than `swayReach` × build radius sway (less towards that edge), the rest stay in the static picture.
-  // NK-143 heath (Rabenhöhe): heather patches on open ground, gorse and birches only outside the largest village ground.
+  // NK-143 heath (Rabenhöhe): heather patches on open ground, gorse and birches only outside the largest village ground
+  // (gorse from `gorseMargin` px beyond it, so the first picture shows its yellow bloom; QA 14.12.).
   // NK-144 moor (Nebelmoor): a pool is a main lobe and two side lobes (× r), squashed to `squash` in y (inside its circle);
   // reeds in `reedClumps` + r / `reedPerRadius` clumps on the rim, mostly on the far side,
   // a lily pad per `lilyEvery` px of radius, cotton grass around pools and loose, tussocks, snags and plank walks only
@@ -223,7 +224,7 @@ export const THEME = {
     wind: [0.6, 0.8], leeGap: 10, leeSpread: 0.55, leeScale: { forest: 1.1, hill: 0.9, keep: 0.75 }, keepLee: 90, perCell: 3, cell: [1180, 820], driftGap: 90,
     hill: { cast: [0.1, 0.15], castAlpha: 0.65, flank: [[0.2, 0.3], [0.11, 0.35], [0.05, 0.4]], rim: 0.06, rimAlpha: 0.7, stalks: 7 },
     clearRoad: 24, villageMargin: 40, tracks: 6, trackReach: 260, trackPrints: 40, trackStep: 11, trackWander: 0.18 },
-  heath: { patches: 90, sprigs: 34, mounds: 4, patchR: [26, 60], gorse: 40, birches: 18, clearRoad: 30, villageMargin: 60 },
+  heath: { patches: 90, sprigs: 34, mounds: 4, patchR: [26, 60], gorse: 90, gorseSize: [12, 22], gorseBloom: 16, gorseMargin: 12, birches: 18, clearRoad: 30, villageMargin: 60 },
   forest: { wave: 0.03, glade: 0.62, grow: 0.22, blossom: 0.18, sway: 0.11, swayReach: 2 },
   hillRelief: { shift: 0.09, rim: 0.05, shade: 0.3, light: 0.55 },
   // NK-139 mountains at the map edge: jag = ridge noise (× r), cap = snow depth below the peak (× r) and teeth on its foot.

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.121.2 · 2026-12-14 · Der Ginster blüht
+
+- **Gelber Ginster auf der Rabenhöhe:** Die Ginsterbüsche sind größer, blühen kräftiger gelb und wachsen näher am Dorf. Schon im ersten Bild siehst du die gelben Büsche zwischen dem Heidekraut. Auf dem Baugebiet wächst weiter kein Busch.
+
 ## v0.121.1 · 2026-12-14 · Schilder neben dem Bau-Menü
 
 - **Kein Schild liegt mehr hinter einem Fenster:** Ist das Bau-Menü oder ein anderes Fenster rechts offen, rücken alle Schilder auf der Karte („Neuer Weg ab Nacht …“, „▲ +45“, Angriffe) an den freien Rand links davon. Ein dünner Strich zeigt, zu welchem Weg das Schild gehört.

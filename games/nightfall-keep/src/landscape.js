@@ -569,7 +569,7 @@ export function heathSpots(T, roads, reach) {
   const H = THEME.heath;
   const open = (x, y, clear) => (groundAt(T, x, y) === 'meadow' || groundAt(T, x, y) === 'hill')
     && !roads.some((road) => distToPolyline(road, x, y) < clear);
-  const outside = (x, y) => Math.hypot(x, y) > T.buildRadius + CONFIG.castle.buildGrowth.at(-1) + H.villageMargin;
+  const outside = (x, y, margin = H.villageMargin) => Math.hypot(x, y) > T.buildRadius + CONFIG.castle.buildGrowth.at(-1) + margin;
   const spots = { patches: [], gorse: [], birches: [] };
   const at = (i, k) => [(rnd(i, k) * 2 - 1) * reach, (rnd(i, k + 1) * 2 - 1) * reach];
   for (let i = 0; i < H.patches; i++) {
@@ -578,7 +578,7 @@ export function heathSpots(T, roads, reach) {
   }
   for (let i = 0; i < H.gorse; i++) {
     const [x, y] = at(i, 71);
-    if (outside(x, y) && open(x, y, H.clearRoad)) spots.gorse.push([x, y, 9 + rnd(i, 73) * 7]);
+    if (outside(x, y, H.gorseMargin) && open(x, y, H.clearRoad)) spots.gorse.push([x, y, H.gorseSize[0] + rnd(i, 73) * (H.gorseSize[1] - H.gorseSize[0])]);
   }
   for (let i = 0; i < H.birches; i++) {
     const [x, y] = at(i, 81);
@@ -610,7 +610,8 @@ function heathCover(c, T, t, roads, reach) {
   gorse.forEach(([x, y, s], i) => {
     oval(c, x + s * 0.3, y + s * 0.45, s * 1.1, s * 0.4, col('hillShade', t, 0.5));
     oval(c, x, y, s, s * 0.72, col('gorseLeaf', t));
-    for (let k = 0; k < 9; k++) oval(c, x + (rnd(i * 9 + k, 74) - 0.55) * s * 1.5, y + (rnd(i * 9 + k, 75) - 0.6) * s, 1.8, 1.4, col('gorse', t));
+    oval(c, x - s * 0.25, y - s * 0.2, s * 0.6, s * 0.4, col('gorseLeaf', t, 0.6));
+    for (let k = 0; k < H.gorseBloom; k++) oval(c, x + (rnd(i * 9 + k, 74) - 0.5) * s * 1.6, y + (rnd(i * 9 + k, 75) - 0.6) * s * 1.1, 2.6, 2, col('gorse', t));
   });
   for (const [x, y, s] of birches) {
     oval(c, x + s * 0.5, y + s * 0.15, s * 0.8, s * 0.25, col('hillShade', t, 0.45));
