@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.121.2',
+  version: '0.122.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -130,7 +130,7 @@ export const CONFIG = {
       ],
       // Second act: the siege grows night by night (waves.js siegeNight).
       siege: { cycle: 3, ramp: 0.15, joins: [{ night: 8, type: 'bat', count: 3, grow: 0.5, spacing: 0.7 }, { night: 11, type: 'shaman', count: 1, grow: 0.25 }], bosses: { 14: 'king' } },
-      terrain: { ...GROUND, buildRadius: 360,
+      terrain: { ...GROUND, look: 'ford', buildRadius: 360,
         roads: [
           { name: 'Weidenweg', pts: [[-1200, -80], [-760, -40], [-360, 30], [0, 0]] },
           { name: 'Furtweg', pts: [[1200, 120], [780, 90], [420, 40], [0, 0]] },

@@ -92,6 +92,8 @@ export const THEME = {
     lane: ['#dcc79c', '#414b5d'], laneEdge: ['#c2aa7c', '#363f50'],
     field: ['#dcc47c', '#4b5058'], furrow: ['#b39a56', '#3a3f49'], sprout: ['#8fb565', '#3d5060'],
     bridge: ['#a87b52', '#4b4249'], bridgeDark: ['#7a5538', '#2f2b33'],
+    // NK-149 autumn cover (autumn.js): fallen leaves in gold, rust and brown (here, so the falling leaves never miss a colour).
+    leafRed: ['#c4532f', '#3f3a56'], leafBrown: ['#8e5d34', '#302d3c'], leafGold: ['#efc25a', '#5c6380'],
     stake: ['#a97848', '#564a4d'], stakeLight: ['#d9b07a', '#7d6b66'], roof: ['#c8674e', '#5e434b'],
     smoke: ['#f6f2ea', '#8d97ab'], villager: ['#d98c6a', '#7a5a58'], villagerAlt: ['#7f9cc4', '#4c5c78'],
     guard: ['#5b79a8', '#7088bb'], helm: ['#c9cdd2', '#b4bccb'],
@@ -112,6 +114,12 @@ export const THEME = {
       leaf: ['#e3a24c', '#5f6480'], leafDark: ['#c3693d', '#3a3f58'], pine: ['#5c7a4e', '#2a3d50'],
       flower: ['#f2c46b', '#6f7aa3'], blossom: ['#e2845a', '#6d6a92'], tuft: ['#968e4e', '#283446'],
       field: ['#e0b860', '#4b5058'], sprout: ['#c9a752', '#3d5060'],
+    },
+    // NK-149 Weidenfurt: fresh river meadow, silver-green willows, a gravel ford instead of a bridge.
+    ford: {
+      meadow: ['#8fba78', '#2b3b50'], meadowLight: ['#b6d696', '#35495f'], meadowDark: ['#73a262', '#25344a'],
+      willow: ['#9fbd76', '#4a6080'], willowLight: ['#d6e6ae', '#6b809f'], willowDark: ['#5f8550', '#2a3c50'],
+      gravel: ['#e0c99a', '#4d5366'], gravelDark: ['#b0946a', '#353b4c'],
     },
     moor: {
       meadow: ['#8a9566', '#27364a'], meadowLight: ['#a6aa7a', '#304258'], meadowDark: ['#6e7752', '#212e42'],
@@ -196,7 +204,19 @@ export const THEME = {
     sand: 66, stacks: 9, stackR: [12, 30], stackNear: 18, stackFar: 150, stackGap: 30, open: 3000,
     shallow: [[260, 'water', 1], [130, 'shallow', 0.4], [55, 'shallow', 0.55]], ledges: [[0.55, 11], [0.8, 13]] },
   weather: { flakes: 70, flakeSpeed: 26, flakeShade: '#7f93a8', mist: 6, area: 700, gulls: 7, gull: '#3d4550',
-    fireflies: 40, firefly: '#f3f7a0' },
+    fireflies: 40, firefly: '#f3f7a0',
+    // NK-149 falling leaves over Steinkrone: count, fall speed px/s, size range, sideways sway px.
+    leaves: 40, leafSpeed: 30, leafSize: [3.6, 5.6], leafSway: 26 },
+  // NK-149 autumn cover (autumn.js): leaf carpets on the rim of every forest (`perForest`, radius range, `rim` px beyond
+  // the edge; `perHill`/`perRock` at hill feet and beside rocks), loose leaves (in threes, `leaf` px) on the meadow, leaf heaps blown to the roadside beyond the village (`heapEvery` px along a road).
+  autumn: { perForest: 11, perHill: 3, perRock: 2, carpetR: [24, 50], carpetLeaves: 46, rim: 14, scatter: 200, leaf: 3, heapEvery: 120, heapSize: [9, 15],
+    clearRoad: 22, roadSide: 26, villageMargin: 40 },
+  // NK-149 Weidenfurt (ford.js): willows every `step` px on both banks in groups of `group` (share `groups` of the groups grow,
+  // `skip` share of the trees left out), trunk `bank` (+ up to `bankSpread`) px beyond the
+  // water, crown size range, hanging `strands`, kept `clearRoad` px off roads; the ford's gravel bed is `bed` × the bridge
+  // width long and `bedWide` px across, with `stones` stepping stones.
+  ford: { step: 40, group: 4, groups: 0.45, skip: 0.2, bank: 10, bankSpread: 16, size: [14, 25], strands: 13, clearRoad: 48,
+    bed: 1.2, bedWide: 27, stones: 5, stone: 6.5, pebbles: 40 },
   // NK-078 village props (village-props.js): fences, woodpiles, stumps, training yard, tower torches, well and market.
   // Farm plots: a fan between `inner` and `outer` world px on the fence ellipse (`squash`), `gap` rad of headland,
   // an earth edge, furrows every `row` px, a crop mark every `mark` px along a furrow, poppies on grain.

@@ -7,6 +7,8 @@ import { linkedPairs } from './sim/synergies.js';
 import { paintCoast } from './coast.js';
 import { paintBoardwalks, paintMoor, paintPeat } from './moor.js';
 import { paintFrostCover, paintIce, paintSnowRoads, snowHill } from './frost.js';
+import { drawFallingLeaves, paintLeafCover } from './autumn.js';
+import { paintFord, paintWillows, roadCrossings } from './ford.js';
 import { CONFIG } from './config.js';
 
 const TAU = Math.PI * 2;
@@ -510,16 +512,9 @@ export function paintLandscape(c, state, T, b, t, pal, live = false) {
   if (moor) paintBoardwalks(c, T, t, roads);
   if (winter) paintSnowRoads(c, T, t, roads);
   if (alpine) for (const road of roads) passKerbs(c, road, t);
-  for (const road of roads) {
-    for (let i = 1; i < road.length; i++) {
-      const [ax, ay] = road[i - 1]; const [bx, by] = road[i];
-      const len = Math.hypot(bx - ax, by - ay);
-      for (let d = 0; d < len; d += 4) {
-        const x = ax + (bx - ax) * d / len; const y = ay + (by - ay) * d / len;
-        if (distToPolyline(river.pts, x, y) < 3) { bridge(c, x, y, (bx - ax) / len, (by - ay) / len, river.bridgeWidth, t); d = len; }
-      }
-    }
-  }
+  // A bridge where a road crosses the river; Weidenfurt has a gravel ford instead (NK-149).
+  const crossing = T.look === 'ford' ? paintFord : bridge;
+  for (const [x, y, ux, uy] of roadCrossings(river.pts, roads)) crossing(c, x, y, ux, uy, river.bridgeWidth, t);
 
   // Flowers and tufts on the open meadow.
   const reach = T.buildRadius * 2.4;
@@ -541,6 +536,8 @@ export function paintLandscape(c, state, T, b, t, pal, live = false) {
   if (T.look === 'heath') heathCover(c, T, t, roads, reach);
   if (moor) paintMoor(c, T, t, roads, reach);
   if (winter) paintFrostCover(c, T, t, roads, reach);
+  if (T.look === 'autumn') paintLeafCover(c, T, t, roads, reach);
+  if (T.look === 'ford') paintWillows(c, T, t, roads, reach);
 
   T.rocks.forEach(([x, y, r], i) => {
     for (let k = 0; k < 6; k++) {
@@ -890,7 +887,7 @@ export function drawVillageAir(ctx, state, now, t, T) {
   drawWeather(ctx, T?.look, now, t);
 }
 
-/** Light weather over the village: falling snow in winter, slow mist bands on the moor. */
+/** Light weather over the village: falling snow in winter, slow mist bands on the moor, falling leaves in autumn. */
 function drawWeather(ctx, look, now, t) {
   const W = THEME.weather;
   const span = W.area * 2;
@@ -922,6 +919,8 @@ function drawWeather(ctx, look, now, t) {
       ctx.moveTo(x - 9, y - flap); ctx.quadraticCurveTo(x - 4, y - 6, x, y); ctx.quadraticCurveTo(x + 4, y - 6, x + 9, y - flap);
     }
     ctx.stroke();
+  } else if (look === 'autumn') {
+    drawFallingLeaves(ctx, now, t);
   } else if (look === 'deepwood') {
     // Fireflies between the trees, bright at night and faint by day.
     ctx.fillStyle = alpha(W.firefly, 0.25 + 0.65 * t);
