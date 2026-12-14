@@ -10,11 +10,10 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-
-
-
-
-
+- [ ] [NORMAL] (QA-Spaß, 2026-12-14) **Die Klippe am Meer und Schilder an freien Hügeln (Klippenwacht, v0.116.0 und v0.116.1): Note 7/10, Verständlichkeit 8/10.** Gespielt per Playwright (1180 × 820, Touch, Deutsch): Klippenwacht Tag 1 und Anfang Nacht 1. Keine Konsolenfehler.
+  - **Was trägt:** Die Steilküste sieht nach einem Ort aus: graue Felswand, Sandbucht, türkises Wasser. Die Schilder „▲ Reichweite +45“ auf den zwei freien Hügeln sagen sofort, wo ein Turm weiter schießt. Das ändert meine erste Wahl.
+  - **Was nicht trägt:** Beim Start zeigt die Kamera die Küste nur als schmalen Streifen am rechten Rand (etwa 15 % der Breite). Im Startbild liegt kein Weg und kein Hügel an der Küste. Ich sehe die Klippe, aber sie ändert keine Entscheidung.
+  - **Idee:** Ein Hügel oder Turm-Platz direkt an der Klippe mit Blick auf den Dünenweg (z. B. „Klippe: Reichweite +45, aber kein Mauerbau“). Dann hat die Küste eine Wirkung im Spiel und nicht nur im Bild.
 
 > **Feature-Entscheidungen des Gesellschafters (07.12., 23:15).** Volle Liste mit Kommentaren: `ENTSCHEIDUNGEN.md`. **Ja zur Probe NK 3.0:** „Graupass-Probe“, „Freier Bau“, „Gewachsenes Gelände“ und „Freie Mauern“ stehen alle auf **Ausbauen** – der Umbau der übrigen Karten ist freigegeben. **Alte Spielstände dürfen gelöscht werden („clean Start“):** Für NK 3.0 ist keine Migration alter Stände nötig; ein alter Stand startet sauber neu (Ausnahme von der Regel „Spielstände nicht brechen“, nur NK 3.0). In der Nacht 07./08.12. baut eine interaktive CEO-Session die Pakete A–C (Sperre beachten).
 
