@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.342.0 – 2026-12-14 · Sägewerke als Holzdeck, Turmsockel aus Gusseisen
+- **Bei Tag steht jeder Förderer auf einem dunklen Bohlen-Deck.** Sägewerk, Mine, Zeche, Ölpumpe, Saline, Gasbohrung und Kupfermine sind keine hellen Karten mehr. Das Deck hat Fugen, eine Lichtkante oben links und einen Schatten. Das Zeichen darauf ist hell (Metall und Messing). So liest du die Mitte als Holzplatz und Bergwerk, nicht als Knöpfe. Steht ein Förderer still, wird sein Zeichen blasser, das Deck bleibt.
+- **Im Winter (Kapitel III) liegt Schnee auf der oberen Kante des Decks.**
+- **Die Turmsockel in Kapitel I sind jetzt warmes Gusseisen statt kaltes Schiefer-Blau.** Kapitel II und III und alle Nacht-Karten bleiben, wie sie waren.
+
 ## v0.341.4 – 2026-12-14 · Schnellträger lohnen sich
 - **Die Forschung „Schnellträger“ ist jetzt eine echte Wahl gegen „Lastkarren“.** Die Träger laufen weiter 30 % schneller und sind darum früher zurück: HQ und Depots schlagen jetzt auch 30 % mehr um. Vorher hat kein Weg je die Schnellträger gewählt, denn ein schneller Träger kam nur früher an, er brachte nicht mehr. Im Forschungsbaum siehst du jetzt beide Zahlen (Träger und Durchsatz). Beispiel Vorposten: mit Schnellträgern 14 ♥, mit Lastkarren 11 ♥. Auf dem Frostsee bleiben die Lastkarren vorn.
 - **Gemessen:** Ein Bot wählt seine Forschung jetzt selbst. Sparmunition wählt er auf 12 von 15 Karten, sechs andere Knoten nie. Tabelle in `BALANCE.md`.

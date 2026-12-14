@@ -107,6 +107,8 @@ let nodeNow = ICON_NODE; // ART I3: look of the ring node being drawn (set by dr
 let snowEdge = null; // ART B3.3: winter snow edge on buildings (set only while the map's buildings are drawn)
 // ART R1.3: the HQ flag – lift 0..1 of the free pole (⅔ in a wave) and its wave phase (main.js, heldfx.flagPose).
 let hqFlag = null;
+let deck = null; // ART AD1: plank deck of a raw site by day (biome `deck`, set only while the map's buildings are drawn)
+let socketDay = null; // ART AD2: socket plate of the day biome (chapter I cast iron), same lifetime as deck
 let dayRole = null; // ART X1: THEME.role.day on day maps (CONFIG.dayPlate, set only while the map's buildings are drawn)
 
 /** render.js sets the look of the frame (biome, zoom, the map's buildings) before it draws buildings. */
@@ -119,7 +121,11 @@ export function setBuildingLook(o) {
   if ('snowEdge' in o) snowEdge = o.snowEdge;
   if ('hqFlag' in o) hqFlag = o.hqFlag;
   if ('dayRole' in o) dayRole = o.dayRole;
+  if ('deck' in o) deck = o.deck;
+  if ('socketDay' in o) socketDay = o.socketDay;
 }
+// ART AD1: colours of the sign on a plank deck (light on dark), everything else as THEME.
+const DECK_THEME = { ...THEME, ...THEME.deckInk };
 /** Per building (no allocation): shot move of the tower and look of the ring node being drawn. */
 export function setTowerKick(k) { towerKick = k; }
 export function setNodeLook(n) { nodeNow = n; }
@@ -178,7 +184,7 @@ function towerSocket(ctx, cx, cy, s, ups, r0 = 0.4, sides = 0) {
   // Leistung: the socket only changes with stage, shape, biome lamp, snow and a dry Meisterstück – one stamp each
   const stage = Math.max(ups[0], ups[1]);
   const pad = s * STAMP_OVER;
-  const key = `s|${stage}|${r0}|${sides}|${s}|${socketLamp}|${snowEdge ? snowEdge.color : ''}|${stage >= 4 && masterDry ? 1 : 0}`;
+  const key = `s|${stage}|${r0}|${sides}|${s}|${socketLamp}|${socketDay ? socketDay.plate : ''}|${snowEdge ? snowEdge.color : ''}|${stage >= 4 && masterDry ? 1 : 0}`;
   stamp(ctx, key, cx - s / 2 - pad, cy - s / 2 - pad, s + 2 * pad, s + 2 * pad, (g) => paintSocket(g, cx, cy, s, ups, r0, sides));
   if (stage >= 4) masterPaint(true); // ART J2: a stamp skips masterRing, the weapon is still brass
   return stage >= 2 ? s * (stage >= 3 ? 0.45 : 0.42) - s * 0.06 : s * r0;
@@ -195,7 +201,8 @@ function paintSocket(ctx, cx, cy, s, ups, r0, sides) {
   const r = stage >= 2 ? outer - s * 0.06 : s * r0;
   // A polygon gets the plate radius as its inner radius (apothem), so its edges sit where the circle would.
   const corner = sides ? r / Math.cos(Math.PI / sides) : r;
-  ctx.fillStyle = stage >= 2 ? S.gearPlate : S.plate;
+  const P = socketDay ?? S; // ART AD2: warm cast iron in chapter I by day
+  ctx.fillStyle = stage >= 2 ? P.gearPlate : P.plate;
   socketPath(ctx, cx, cy, corner, sides); ctx.fill();
   ctx.strokeStyle = S.rim; ctx.lineWidth = Math.max(1, s * 0.04); ctx.stroke();
   edgeLightRim(ctx, cx, cy, corner - s * 0.03, sides, s * 0.04 * THEME.edgeLight.width);
@@ -351,14 +358,26 @@ function drawShape(ctx, type, x, y, s, b, time, aim) {
   const cy = y + s / 2;
   const R = THEME.radius * (s / 48);
   skipBody = false;
+  let T = THEME; // ART AD1: a raw site on its plank deck draws its sign light on dark
   if (rawKind(type)) {
     // ART I1/I2: flat plate (ground + 8 L*) with the chain band; the feature on top is the old shape without its body
     const fill = b ? plateFill : PLATE_ICON;
     const chains = chainsOf(b ? chainMap : null, type);
     const lit = !b || !!b.working;
     const lip = !!(b && dayRole);
-    stamp(ctx, `r|${fill}|${chains.join('')}|${lit ? 1 : 0}|${s}|${lip ? 1 : 0}`, x, y, s, s, (g) => drawRawPlate(g, x, y, s, fill, chains, lit, lip));
+    const dk = b && dayRole ? deck : null;
+    const pad = dk ? s * STAMP_OVER : 0;
+    stamp(ctx, `r|${fill}|${chains.join('')}|${lit ? 1 : 0}|${s}|${lip ? 1 : 0}|${dk ? dk.fill : ''}`, x - pad, y - pad, s + 2 * pad, s + 2 * pad,
+      (g) => drawRawPlate(g, x, y, s, fill, chains, lit, lip, dk));
     skipBody = true;
+    if (dk) {
+      T = DECK_THEME;
+      ctx.save();
+      ctx.translate(0, -s * dk.up); // the sign sits a little above the deck centre (room for the stock bar)
+      if (!lit) ctx.globalAlpha *= THEME.deckIdleA; // A3: a site without work shows a faint sign, the deck stays
+      try { drawRawSign(ctx, type, x, y, s, b, time, m, cx, cy, R, T); } finally { ctx.restore(); }
+      return;
+    }
   }
   if (hallKind(type)) {
     // ART I1/I2: a hall with a saw-tooth roof in the chain colour; the colour sinks while the factory stands still
@@ -373,6 +392,7 @@ function drawShape(ctx, type, x, y, s, b, time, aim) {
       (g) => drawHall(g, x, y, s, chains, lit, THEME.edgeLight.color, hallFeature(type, glow), way, mat));
     return;
   }
+  if (rawKind(type)) { drawRawSign(ctx, type, x, y, s, b, time, m, cx, cy, R, T); return; }
   switch (type) {
     case 'hq': {
       // SL-020: the HQ reads as the centre – a factory hall with a saw-tooth roof, two chimneys,
@@ -430,14 +450,6 @@ function drawShape(ctx, type, x, y, s, b, time, aim) {
       const edge = snowEdge ? { color: snowEdge.color, width: snowEdge.width, snow: true }
         : { color: THEME.edgeLight.color, width: THEME.role.node.ringW * s * THEME.edgeLight.width };
       drawRingNode(ctx, type, x, y, s, look, socketLamp, edge);
-      break;
-    }
-    case 'sawmill': {
-      roundBox(ctx, x + m, y + m * 2, s - 2 * m, s - 3 * m, R, THEME.buildings.wood, THEME.outline);
-      const spin = b && b.working ? time * 4 : 0;
-      gear(ctx, cx, cy + s * 0.05, s * 0.27, 12, THEME.steelLight, spin);
-      ctx.fillStyle = THEME.buildings.wood;
-      ctx.beginPath(); ctx.arc(cx, cy + s * 0.05, s * 0.07, 0, TAU); ctx.fill();
       break;
     }
     case 'crossbow': {
@@ -549,43 +561,6 @@ function drawShape(ctx, type, x, y, s, b, time, aim) {
       ctx.fill();
       break;
     }
-    case 'mine': {
-      // head frame with a turning winding wheel over the shaft
-      roundBox(ctx, x + m, y + m * 4, s - 2 * m, s - 5 * m, R, THEME.buildings.mine, THEME.outline);
-      ctx.strokeStyle = THEME.steelLight;
-      ctx.lineWidth = s * 0.05;
-      ctx.beginPath();
-      ctx.moveTo(x + s * 0.28, y + s * 0.62); ctx.lineTo(cx, y + s * 0.2); ctx.lineTo(x + s * 0.72, y + s * 0.62);
-      ctx.stroke();
-      ctx.fillStyle = THEME.ink;
-      ctx.fillRect(cx - s * 0.1, y + s * 0.6, s * 0.2, s * 0.2);
-      const rot = b && b.working ? time * 2.5 : 0;
-      ctx.strokeStyle = THEME.brass;
-      ctx.lineWidth = s * 0.045;
-      ctx.beginPath(); ctx.arc(cx, y + s * 0.24, s * 0.11, 0, TAU); ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(cx + Math.cos(rot) * s * 0.11, y + s * 0.24 + Math.sin(rot) * s * 0.11);
-      ctx.lineTo(cx - Math.cos(rot) * s * 0.11, y + s * 0.24 - Math.sin(rot) * s * 0.11);
-      ctx.stroke();
-      // ore dots on the heap
-      ctx.fillStyle = THEME.goods.ore;
-      for (const [ox, oy] of [[0.22, 0.8], [0.8, 0.78]]) { ctx.beginPath(); ctx.arc(x + s * ox, y + s * oy, s * 0.06, 0, TAU); ctx.fill(); }
-      break;
-    }
-    case 'colliery': {
-      // pit head: dark hall with a tall winding tower and a coal heap
-      roundBox(ctx, x + m, y + m * 4, s - 2 * m, s - 5 * m, R, THEME.buildings.colliery, THEME.outline);
-      ctx.fillStyle = THEME.copperDark;
-      ctx.fillRect(x + s * 0.56, y + s * 0.14, s * 0.2, s * 0.5);
-      const rot = b && b.working ? time * 2.5 : 0;
-      gear(ctx, x + s * 0.66, y + s * 0.18, s * 0.12, 8, THEME.copper, rot);
-      // coal heap: dark mound with a few lumps
-      ctx.fillStyle = THEME.ink;
-      ctx.beginPath(); ctx.ellipse(x + s * 0.33, y + s * 0.8, s * 0.2, s * 0.16, 0, Math.PI, 0); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = THEME.steel;
-      for (const [ox, oy] of [[0.25, 0.74], [0.36, 0.7], [0.42, 0.77]]) { ctx.beginPath(); ctx.arc(x + s * ox, y + s * oy, s * 0.035, 0, TAU); ctx.fill(); }
-      break;
-    }
     case 'mortar': {
       // squat round base, short fat tube seen from above, tilted towards the target
       const ups = b?.ups ?? [0, 0];
@@ -652,26 +627,6 @@ function drawShape(ctx, type, x, y, s, b, time, aim) {
       ctx.restore();
       break;
     }
-    case 'pump': {
-      // pump jack: base, walking beam that nods while working, oil drop
-      roundBox(ctx, x + m, y + s * 0.68, s - 2 * m, s * 0.2, R * 0.6, THEME.buildings.pump, THEME.outline);
-      ctx.fillStyle = THEME.steelDark;
-      ctx.beginPath(); ctx.moveTo(x + s * 0.42, y + s * 0.68); ctx.lineTo(x + s * 0.5, y + s * 0.36); ctx.lineTo(x + s * 0.58, y + s * 0.68); ctx.fill();
-      const nod = b && b.working ? Math.sin(time * 2.5) * 0.22 : 0.1;
-      ctx.save();
-      ctx.translate(x + s * 0.5, y + s * 0.38);
-      ctx.rotate(nod);
-      ctx.fillStyle = THEME.copper;
-      ctx.fillRect(-s * 0.34, -s * 0.05, s * 0.6, s * 0.1);
-      ctx.fillStyle = THEME.copperDark;
-      ctx.beginPath(); ctx.arc(-s * 0.34, 0, s * 0.09, 0, TAU); ctx.fill(); // horse head
-      ctx.restore();
-      ctx.fillStyle = THEME.goods.oil;
-      ctx.strokeStyle = THEME.steelLight;
-      ctx.lineWidth = s * 0.02;
-      ctx.beginPath(); ctx.arc(x + s * 0.78, y + s * 0.5, s * 0.07, 0, TAU); ctx.fill(); ctx.stroke();
-      break;
-    }
     case 'flamer': {
       // round base, fuel tank on the back, short nozzle towards the target
       const a = aim ?? (b ? b.aim : -Math.PI / 2);
@@ -724,24 +679,6 @@ function drawShape(ctx, type, x, y, s, b, time, aim) {
       ctx.restore();
       ctx.fillStyle = THEME.brass;
       ctx.beginPath(); ctx.arc(cx, cy, s * 0.07, 0, TAU); ctx.fill();
-      break;
-    }
-    case 'coppermine': {
-      // small shaft with a copper-coloured head frame and copper rhombs on the heap
-      roundBox(ctx, x + m, y + m * 4, s - 2 * m, s - 5 * m, R, THEME.copperDark, THEME.outline);
-      ctx.strokeStyle = THEME.copper;
-      ctx.lineWidth = s * 0.05;
-      ctx.beginPath();
-      ctx.moveTo(x + s * 0.3, y + s * 0.62); ctx.lineTo(cx, y + s * 0.2); ctx.lineTo(x + s * 0.7, y + s * 0.62);
-      ctx.stroke();
-      const rot = b && b.working ? time * 2.5 : 0;
-      gear(ctx, cx, y + s * 0.22, s * 0.1, 8, THEME.brass, rot);
-      ctx.fillStyle = THEME.goods.copper;
-      for (const [ox, oy] of [[0.2, 0.8], [0.8, 0.78]]) {
-        const px = x + s * ox;
-        const py = y + s * oy;
-        ctx.beginPath(); ctx.moveTo(px, py - s * 0.07); ctx.lineTo(px + s * 0.05, py); ctx.lineTo(px, py + s * 0.07); ctx.lineTo(px - s * 0.05, py); ctx.fill();
-      }
       break;
     }
     case 'tesla': {
@@ -799,58 +736,6 @@ function drawShape(ctx, type, x, y, s, b, time, aim) {
       ctx.fillStyle = THEME.bolt;
       ctx.beginPath(); ctx.arc(cx, cy, s * 0.04, 0, TAU); ctx.fill();
       ctx.globalAlpha /= glow || 1;
-      break;
-    }
-    case 'saline': {
-      // Chain E: evaporation pans by the water – 2 × 2 shallow brine pans in a wooden frame, salt heaps on the
-      // pans (one heap per 2 salt in stock, at least the pans); the brine shimmers while the works runs.
-      roundBox(ctx, x + m, y + m * 2, s - 2 * m, s - 3 * m, R * 0.6, THEME.buildings.wood, THEME.outline);
-      const pw = (s - 2 * m - s * 0.12) / 2;
-      const ph = (s - 3 * m - s * 0.12) / 2;
-      const heaps = b ? Math.min(4, Math.ceil((b.output?.salt ?? 0) / 2)) : 2;
-      const shimmer = b && b.working ? (time * 0.5) % 1 : 0.5;
-      for (let i = 0; i < 4; i++) {
-        const px = x + m + s * 0.04 + (i % 2) * (pw + s * 0.04);
-        const py = y + m * 2 + s * 0.04 + Math.floor(i / 2) * (ph + s * 0.04);
-        ctx.fillStyle = THEME.buildings.brine;
-        ctx.fillRect(px, py, pw, ph);
-        ctx.fillStyle = THEME.buildings.brineEdge;
-        ctx.fillRect(px + pw * 0.15, py + ph * (0.2 + 0.6 * ((shimmer + i * 0.25) % 1)), pw * 0.7, Math.max(1, s * 0.02));
-        if (i < heaps) {
-          ctx.fillStyle = THEME.goods.salt;
-          ctx.beginPath();
-          ctx.moveTo(px + pw * 0.2, py + ph * 0.85); ctx.lineTo(px + pw * 0.5, py + ph * 0.3); ctx.lineTo(px + pw * 0.8, py + ph * 0.85);
-          ctx.closePath(); ctx.fill();
-        }
-      }
-      break;
-    }
-    case 'gaswell': {
-      // Chain F: a small derrick by the ice – dark base, steel A-frame, a pale blue gas tank (fill = stock) and a cold
-      // flare on top while the well works.
-      roundBox(ctx, x + m, y + s * 0.55, s - 2 * m, s * 0.35, R, THEME.steelDark, THEME.outline);
-      ctx.strokeStyle = THEME.steelLight;
-      ctx.lineWidth = Math.max(1, s * 0.05);
-      ctx.beginPath();
-      ctx.moveTo(x + s * 0.2, y + s * 0.58); ctx.lineTo(x + s * 0.36, y + s * 0.14); ctx.lineTo(x + s * 0.52, y + s * 0.58);
-      ctx.moveTo(x + s * 0.25, y + s * 0.44); ctx.lineTo(x + s * 0.47, y + s * 0.44);
-      ctx.stroke();
-      const level = b ? Math.min(1, (b.output?.gas ?? 0) / (CONFIG.buildings.gaswell.outCap || 1)) : 0.5;
-      const tx = x + s * 0.72;
-      const ty = y + s * 0.62;
-      const tr = s * 0.16;
-      ctx.fillStyle = THEME.buildings.cast;
-      ctx.beginPath(); ctx.arc(tx, ty, tr, 0, TAU); ctx.fill();
-      ctx.strokeStyle = THEME.outline; ctx.lineWidth = Math.max(1, s * 0.03); ctx.stroke();
-      ctx.fillStyle = THEME.goods.gas;
-      ctx.beginPath(); ctx.arc(tx, ty, tr * (0.3 + 0.55 * level), 0, TAU); ctx.fill();
-      if (b && b.working) {
-        const flick = 0.75 + 0.25 * Math.sin(time * 9 + (b.id ?? 0));
-        ctx.fillStyle = THEME.buildings.gasFlame;
-        ctx.beginPath();
-        ctx.moveTo(x + s * 0.31, y + s * 0.14); ctx.quadraticCurveTo(x + s * 0.36, y + s * (0.14 - 0.12 * flick), x + s * 0.41, y + s * 0.14);
-        ctx.closePath(); ctx.fill();
-      }
       break;
     }
     case 'flak': {
@@ -967,5 +852,146 @@ function drawShape(ctx, type, x, y, s, b, time, aim) {
     }
     default:
       roundBox(ctx, x + m, y + m, s - 2 * m, s - 2 * m, R, THEME.steel);
+  }
+}
+
+/** The sign of a raw site (the old shape without its body); T = THEME, or DECK_THEME on a plank deck (ART AD1). */
+function drawRawSign(ctx, type, x, y, s, b, time, m, cx, cy, R, T) {
+  switch (type) {
+    case 'sawmill': {
+      roundBox(ctx, x + m, y + m * 2, s - 2 * m, s - 3 * m, R, T.buildings.wood, T.outline);
+      const spin = b && b.working ? time * 4 : 0;
+      gear(ctx, cx, cy + s * 0.05, s * 0.27, 12, T.steelLight, spin);
+      ctx.fillStyle = T.buildings.wood;
+      ctx.beginPath(); ctx.arc(cx, cy + s * 0.05, s * 0.07, 0, TAU); ctx.fill();
+      break;
+    }
+    case 'mine': {
+      // head frame with a turning winding wheel over the shaft
+      roundBox(ctx, x + m, y + m * 4, s - 2 * m, s - 5 * m, R, T.buildings.mine, T.outline);
+      ctx.strokeStyle = T.steelLight;
+      ctx.lineWidth = s * 0.05;
+      ctx.beginPath();
+      ctx.moveTo(x + s * 0.28, y + s * 0.62); ctx.lineTo(cx, y + s * 0.2); ctx.lineTo(x + s * 0.72, y + s * 0.62);
+      ctx.stroke();
+      ctx.fillStyle = T.ink;
+      ctx.fillRect(cx - s * 0.1, y + s * 0.6, s * 0.2, s * 0.2);
+      const rot = b && b.working ? time * 2.5 : 0;
+      ctx.strokeStyle = T.brass;
+      ctx.lineWidth = s * 0.045;
+      ctx.beginPath(); ctx.arc(cx, y + s * 0.24, s * 0.11, 0, TAU); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(rot) * s * 0.11, y + s * 0.24 + Math.sin(rot) * s * 0.11);
+      ctx.lineTo(cx - Math.cos(rot) * s * 0.11, y + s * 0.24 - Math.sin(rot) * s * 0.11);
+      ctx.stroke();
+      // ore dots on the heap
+      ctx.fillStyle = T.goods.ore;
+      for (const [ox, oy] of [[0.22, 0.8], [0.8, 0.78]]) { ctx.beginPath(); ctx.arc(x + s * ox, y + s * oy, s * 0.06, 0, TAU); ctx.fill(); }
+      break;
+    }
+    case 'colliery': {
+      // pit head: dark hall with a tall winding tower and a coal heap
+      roundBox(ctx, x + m, y + m * 4, s - 2 * m, s - 5 * m, R, T.buildings.colliery, T.outline);
+      ctx.fillStyle = T.copperDark;
+      ctx.fillRect(x + s * 0.56, y + s * 0.14, s * 0.2, s * 0.5);
+      const rot = b && b.working ? time * 2.5 : 0;
+      gear(ctx, x + s * 0.66, y + s * 0.18, s * 0.12, 8, T.copper, rot);
+      // coal heap: dark mound with a few lumps
+      ctx.fillStyle = T.ink;
+      ctx.beginPath(); ctx.ellipse(x + s * 0.33, y + s * 0.8, s * 0.2, s * 0.16, 0, Math.PI, 0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = T.steel;
+      for (const [ox, oy] of [[0.25, 0.74], [0.36, 0.7], [0.42, 0.77]]) { ctx.beginPath(); ctx.arc(x + s * ox, y + s * oy, s * 0.035, 0, TAU); ctx.fill(); }
+      break;
+    }
+    case 'pump': {
+      // pump jack: base, walking beam that nods while working, oil drop
+      roundBox(ctx, x + m, y + s * 0.68, s - 2 * m, s * 0.2, R * 0.6, T.buildings.pump, T.outline);
+      ctx.fillStyle = T.steelDark;
+      ctx.beginPath(); ctx.moveTo(x + s * 0.42, y + s * 0.68); ctx.lineTo(x + s * 0.5, y + s * 0.36); ctx.lineTo(x + s * 0.58, y + s * 0.68); ctx.fill();
+      const nod = b && b.working ? Math.sin(time * 2.5) * 0.22 : 0.1;
+      ctx.save();
+      ctx.translate(x + s * 0.5, y + s * 0.38);
+      ctx.rotate(nod);
+      ctx.fillStyle = T.copper;
+      ctx.fillRect(-s * 0.34, -s * 0.05, s * 0.6, s * 0.1);
+      ctx.fillStyle = T.copperDark;
+      ctx.beginPath(); ctx.arc(-s * 0.34, 0, s * 0.09, 0, TAU); ctx.fill(); // horse head
+      ctx.restore();
+      ctx.fillStyle = T.goods.oil;
+      ctx.strokeStyle = T.steelLight;
+      ctx.lineWidth = s * 0.02;
+      ctx.beginPath(); ctx.arc(x + s * 0.78, y + s * 0.5, s * 0.07, 0, TAU); ctx.fill(); ctx.stroke();
+      break;
+    }
+    case 'coppermine': {
+      // small shaft with a copper-coloured head frame and copper rhombs on the heap
+      roundBox(ctx, x + m, y + m * 4, s - 2 * m, s - 5 * m, R, T.copperDark, T.outline);
+      ctx.strokeStyle = T.copper;
+      ctx.lineWidth = s * 0.05;
+      ctx.beginPath();
+      ctx.moveTo(x + s * 0.3, y + s * 0.62); ctx.lineTo(cx, y + s * 0.2); ctx.lineTo(x + s * 0.7, y + s * 0.62);
+      ctx.stroke();
+      const rot = b && b.working ? time * 2.5 : 0;
+      gear(ctx, cx, y + s * 0.22, s * 0.1, 8, T.brass, rot);
+      ctx.fillStyle = T.goods.copper;
+      for (const [ox, oy] of [[0.2, 0.8], [0.8, 0.78]]) {
+        const px = x + s * ox;
+        const py = y + s * oy;
+        ctx.beginPath(); ctx.moveTo(px, py - s * 0.07); ctx.lineTo(px + s * 0.05, py); ctx.lineTo(px, py + s * 0.07); ctx.lineTo(px - s * 0.05, py); ctx.fill();
+      }
+      break;
+    }
+    case 'saline': {
+      // Chain E: evaporation pans by the water – 2 × 2 shallow brine pans in a wooden frame, salt heaps on the
+      // pans (one heap per 2 salt in stock, at least the pans); the brine shimmers while the works runs.
+      roundBox(ctx, x + m, y + m * 2, s - 2 * m, s - 3 * m, R * 0.6, T.buildings.wood, T.outline);
+      const pw = (s - 2 * m - s * 0.12) / 2;
+      const ph = (s - 3 * m - s * 0.12) / 2;
+      const heaps = b ? Math.min(4, Math.ceil((b.output?.salt ?? 0) / 2)) : 2;
+      const shimmer = b && b.working ? (time * 0.5) % 1 : 0.5;
+      for (let i = 0; i < 4; i++) {
+        const px = x + m + s * 0.04 + (i % 2) * (pw + s * 0.04);
+        const py = y + m * 2 + s * 0.04 + Math.floor(i / 2) * (ph + s * 0.04);
+        ctx.fillStyle = T.buildings.brine;
+        ctx.fillRect(px, py, pw, ph);
+        ctx.fillStyle = T.buildings.brineEdge;
+        ctx.fillRect(px + pw * 0.15, py + ph * (0.2 + 0.6 * ((shimmer + i * 0.25) % 1)), pw * 0.7, Math.max(1, s * 0.02));
+        if (i < heaps) {
+          ctx.fillStyle = T.goods.salt;
+          ctx.beginPath();
+          ctx.moveTo(px + pw * 0.2, py + ph * 0.85); ctx.lineTo(px + pw * 0.5, py + ph * 0.3); ctx.lineTo(px + pw * 0.8, py + ph * 0.85);
+          ctx.closePath(); ctx.fill();
+        }
+      }
+      break;
+    }
+    case 'gaswell': {
+      // Chain F: a small derrick by the ice – dark base, steel A-frame, a pale blue gas tank (fill = stock) and a cold
+      // flare on top while the well works.
+      roundBox(ctx, x + m, y + s * 0.55, s - 2 * m, s * 0.35, R, T.steelDark, T.outline);
+      ctx.strokeStyle = T.steelLight;
+      ctx.lineWidth = Math.max(1, s * 0.05);
+      ctx.beginPath();
+      ctx.moveTo(x + s * 0.2, y + s * 0.58); ctx.lineTo(x + s * 0.36, y + s * 0.14); ctx.lineTo(x + s * 0.52, y + s * 0.58);
+      ctx.moveTo(x + s * 0.25, y + s * 0.44); ctx.lineTo(x + s * 0.47, y + s * 0.44);
+      ctx.stroke();
+      const level = b ? Math.min(1, (b.output?.gas ?? 0) / (CONFIG.buildings.gaswell.outCap || 1)) : 0.5;
+      const tx = x + s * 0.72;
+      const ty = y + s * 0.62;
+      const tr = s * 0.16;
+      ctx.fillStyle = T.buildings.cast;
+      ctx.beginPath(); ctx.arc(tx, ty, tr, 0, TAU); ctx.fill();
+      ctx.strokeStyle = T.outline; ctx.lineWidth = Math.max(1, s * 0.03); ctx.stroke();
+      ctx.fillStyle = T.goods.gas;
+      ctx.beginPath(); ctx.arc(tx, ty, tr * (0.3 + 0.55 * level), 0, TAU); ctx.fill();
+      if (b && b.working) {
+        const flick = 0.75 + 0.25 * Math.sin(time * 9 + (b.id ?? 0));
+        ctx.fillStyle = T.buildings.gasFlame;
+        ctx.beginPath();
+        ctx.moveTo(x + s * 0.31, y + s * 0.14); ctx.quadraticCurveTo(x + s * 0.36, y + s * (0.14 - 0.12 * flick), x + s * 0.41, y + s * 0.14);
+        ctx.closePath(); ctx.fill();
+      }
+      break;
+    }
   }
 }

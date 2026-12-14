@@ -108,6 +108,10 @@ const BIOMES = {
     air: { outline: '#2a2f2c', outlineW: 1.5, shadow: [0.25, 0.25], shadowA: 0.30 },
     grid: '#2c3320', plate: '#8f9a66', // plate: raw site plate (ART I1) a step darker than the meadow, not lighter
     shadow: 'rgba(40,48,20,0.30)', smoke: '#6a6660', plan: BASE_PLAN,
+    // ART AD1 „Förderer als Holzdeck“: a raw site is a dark plank deck (L* 35–45) with a light sign; AD2: tower socket of
+    // chapter I in warm cast iron (II and III keep THEME.socket).
+    deck: { fill: '#6b5539', joint: '#4a3a26', light: '#8a7252', size: 0.84, radius: 0.08, joints: 3, gap: 0.21, shadow: [0.08, 0.10], up: 0.04, shadowCol: 'rgba(40,48,20,0.30)' },
+    socket: { plate: '#463f38', gearPlate: '#4c443c' },
   },
   // ART Y step 2 (Q3 Spalte II „klarer Morgen“, only mountain maps in CONFIG.dayPlate): sage rock, gravel path, pines,
   // contour rings around the domes (#4a5a52 @ 0.22, 1 px). The map keeps its biome `mountain` (slopes, domes, peak).
@@ -122,6 +126,7 @@ const BIOMES = {
     grid: '#27302c', plate: '#9ea592', // raw site plate a step darker than the rock
     shadow: 'rgba(30,40,45,0.28)', smoke: '#6a6660',
     plan: { ground: '#2d3238', forest: '#2c4a44', field: '#444a50', water: '#2b6f8c' },
+    deck: { fill: '#6b5539', joint: '#4a3a26', light: '#8a7252', size: 0.84, radius: 0.08, joints: 3, gap: 0.21, shadow: [0.08, 0.10], up: 0.04, shadowCol: 'rgba(30,40,45,0.28)' }, // ART AD1
   },
   // ART Y step 3 (Q3 Spalte II without contour lines, only coast maps in CONFIG.dayPlate): the mountain morning, the
   // domes keep only their soft light (no rings); sea by depth in coastArt.depthDay, a sand beach with still foam (Y2).
@@ -135,6 +140,7 @@ const BIOMES = {
     grid: '#27302c', plate: '#9ea592',
     shadow: 'rgba(30,40,45,0.28)', smoke: '#6a6660',
     plan: { ground: '#27313a', forest: '#2c4a44', field: '#3b4249', water: '#2b6f8c' },
+    deck: { fill: '#6b5539', joint: '#4a3a26', light: '#8a7252', size: 0.84, radius: 0.08, joints: 3, gap: 0.21, shadow: [0.08, 0.10], up: 0.04, shadowCol: 'rgba(30,40,45,0.28)' }, // ART AD1
   },
   // Probe „Wintertag“ (ART W1, Q3 Spalte III; only winter maps in CONFIG.dayPlate): snow by day, low sun from the top
   // left. The map keeps its biome `winter` (ice, pines, train), only the palette changes (map.look). Dark pieces stand
@@ -155,6 +161,9 @@ const BIOMES = {
     grid: '#2f3a48', plate: '#a7b1bd', // raw site plate a step darker than the snow
     shadow: 'rgba(40,55,90,0.28)', smoke: '#6a6660',
     plan: { ground: '#3a4350', forest: '#3a4f50', field: '#4a525e', water: '#5a7086' },
+    // ART AD1: chapter III deck a cooler brown with a snow edge on top (tiles, opacity)
+    deck: { fill: '#6b5c4c', joint: '#4a3a26', light: '#8a7252', size: 0.84, radius: 0.08, joints: 3, gap: 0.21, shadow: [0.08, 0.10], up: 0.04, shadowCol: 'rgba(40,55,90,0.28)',
+      snow: { color: '#f1f4f6', a: 0.7, h: 0.05 } },
   },
 };
 
@@ -554,6 +563,10 @@ export const THEME = {
 };
 
 // ART D1: tower socket by stage – plain plate (0/I), darker plate under the brass teeth (II/III), dark rim.
+// ART AD1: the sign of a raw site on its plank deck – light on dark (metal, brass), dark parts as contour.
+THEME.deckInk = { steelLight: '#dcdcd4', steel: '#dcdcd4', steelDark: '#b9b9b0', brass: '#d4a24c', copper: '#d4a24c',
+  copperDark: '#a87e38', brassDark: '#a87e38', ink: '#2a2f2c' };
+THEME.deckIdleA = 0.55; // ART AD1 / A3: the sign of a site without work, the deck stays
 THEME.socket = { plate: '#3e4550', gearPlate: '#424955', rim: '#1a1f1c', lampA: 0.9, glowA: 0.06,
   // SLC-017 Meisterstück, ART J2: wreath Ø `dia` tiles, `width` wide, `points` star points (`point` long, `pointW` wide)
   // under the weapon. Weapon in brass: steel/iron parts → `brass`, highlights → `edge` (lit) or brass (no ammo), dark

@@ -297,23 +297,30 @@ function liftLab(hex, dL) {
   return '#' + [r, g, b].map((v) => gam(v * k).toString(16).padStart(2, '0')).join('');
 }
 
-/** Draws the plate (fill = biome ground + lift) with the chain band at its lower edge (lit = the site works). */
-export function drawRawPlate(ctx, x, y, s, fill, chains, lit, lip = false) {
+/**
+ * Draws the plate (fill = biome ground + lift) with the chain band at its lower edge (lit = the site works).
+ * ART AD1: with `deck` (day biome) a dark plank deck instead – drop shadow, planks with joints, light edge top and left,
+ * on snow a snow edge on top.
+ */
+export function drawRawPlate(ctx, x, y, s, fill, chains, lit, lip = false, deck = null) {
   const R = THEME.role.raw;
-  const p = s * R.plate;
+  const p = s * (deck ? deck.size : R.plate);
   const px = x + (s - p) / 2;
   const py = y + (s - p) / 2;
-  if (lip) { // ART X1: by day a lower lip under the plate – it lies flat, it does not stand
+  if (deck) drawDeck(ctx, px, py, p, s, deck);
+  else if (lip) { // ART X1: by day a lower lip under the plate – it lies flat, it does not stand
     const D = THEME.role.day;
     ctx.beginPath();
     ctx.roundRect(px, py + s * D.lip, p, p, s * R.radius);
     ctx.globalAlpha *= D.lipA; ctx.fillStyle = R.rim; ctx.fill(); ctx.globalAlpha /= D.lipA;
   }
-  ctx.beginPath();
-  ctx.roundRect(px, py, p, p, s * R.radius);
-  ctx.fillStyle = fill;
-  ctx.fill();
-  ctx.strokeStyle = R.rim; ctx.lineWidth = 1.5; ctx.stroke();
+  if (!deck) {
+    ctx.beginPath();
+    ctx.roundRect(px, py, p, p, s * R.radius);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.strokeStyle = R.rim; ctx.lineWidth = 1.5; ctx.stroke();
+  }
   if (!chains.length) return;
   const a0 = ctx.globalAlpha;
   const bh = s * R.band;
@@ -325,4 +332,29 @@ export function drawRawPlate(ctx, x, y, s, fill, chains, lit, lip = false) {
     ctx.fillRect(px + inset + bw * i, py + p - bh - 1, bw, bh);
   });
   ctx.globalAlpha = a0;
+}
+
+/** ART AD1: plank deck p × p at px, py (s = tile size in px). */
+function drawDeck(ctx, px, py, p, s, d) {
+  const r = s * d.radius;
+  ctx.beginPath();
+  ctx.roundRect(px + s * d.shadow[0], py + s * d.shadow[1], p, p, r);
+  ctx.fillStyle = d.shadowCol; ctx.fill();
+  ctx.beginPath();
+  ctx.roundRect(px, py, p, p, r);
+  ctx.fillStyle = d.fill; ctx.fill();
+  ctx.fillStyle = d.joint;
+  for (let i = 1; i <= d.joints; i++) ctx.fillRect(px + r * 0.5, Math.round(py + s * d.gap * i), p - r, 1);
+  ctx.fillStyle = d.light;
+  ctx.fillRect(px + r, py, p - 2 * r, 1);
+  ctx.fillRect(px, py + r, 1, p - 2 * r);
+  ctx.strokeStyle = THEME.role.raw.rim; ctx.lineWidth = 1; ctx.stroke();
+  if (d.snow) {
+    const a0 = ctx.globalAlpha;
+    ctx.globalAlpha = a0 * d.snow.a;
+    ctx.beginPath();
+    ctx.roundRect(px, py, p, s * d.snow.h, [r, r, 0, 0]);
+    ctx.fillStyle = d.snow.color; ctx.fill();
+    ctx.globalAlpha = a0;
+  }
 }

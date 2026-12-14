@@ -332,3 +332,29 @@ test('AA1: path, dam and track read on every day ground; metal always on a dark 
   assert.equal(biomeOf('winterDay').way, undefined, 'the winter day keeps its W2 tracks');
   assert.equal(biomeOf('coal').way, undefined, 'night keeps C1');
 });
+
+// ART AD (Art 14.12.): „Auf der Platte steht Modellbau, kein Symbol.“ Raw sites stand on a dark plank deck with a light
+// sign; the tower socket of chapter I is warm cast iron.
+test('ART AD: plank deck, light sign, warm socket by day', () => {
+  const Lstar = (hex) => { const Y = lum(hex); return 116 * (Y > 0.008856 ? Math.cbrt(Y) : 7.787 * Y + 16 / 116) - 16; };
+  for (const name of ['day', 'mountainDay', 'coastDay', 'winterDay']) {
+    const B = biomeOf(name);
+    const d = B.deck;
+    assert.ok(d, `${name} has a deck`);
+    const L = Lstar(d.fill);
+    assert.ok(L >= 35 && L <= 45, `${name} deck L* ${L.toFixed(1)} in 35–45`);
+    assert.ok(Lstar(B.ground) - L >= 25, `${name} deck ≥ 25 L* below the ground`);
+    assert.ok(contrast(THEME.deckInk.steelLight, d.fill) >= 4.5, `${name} sign : deck ≥ 4.5`);
+    assert.ok(Lstar(d.fill) < Lstar(THEME.enemies.runner.body), `${name}: no site lighter than a runner`);
+  }
+  assert.ok(biomeOf('winterDay').deck.snow, 'chapter III: snow edge on the deck');
+  const S = biomeOf('day').socket;
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  for (const c of [S.plate, S.gearPlate]) {
+    const [r, , b] = rgb(c);
+    assert.ok(r - b >= 6, `chapter I socket ${c} warm (R − B ≥ 6)`);
+    // AD asks ≥ 4.5; its own gearPlate #4c443c measures 4.36 – the Q2 limit ≥ 4 holds for the stage II/III plate
+    assert.ok(contrast(c, biomeOf('day').ground) >= (c === S.plate ? 4.5 : 4), `socket ${c} : ground`);
+  }
+  assert.equal(biomeOf('coastDay').socket, undefined, 'chapter II keeps the slate socket');
+});

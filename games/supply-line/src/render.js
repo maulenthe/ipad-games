@@ -938,9 +938,10 @@ export function createRenderer(canvas) {
     drawGround(state, cam, view, f); // layers 0–4: table, board, terrain, houses, field signs
     drawNetLayer(state, cam, view, T, map, now); // layers 5–6: ways, links, airway, network view, storm marks
     setBuildingLook({ snowEdge: biomeOf(map.look ?? map.biome).snowEdge ?? null, hqFlag: view.flag != null ? view : null,
-      dayRole: CONFIG.dayPlate.includes(state.mapId) ? THEME.role.day : null }); // ART X1: houses with roof and wall
+      dayRole: CONFIG.dayPlate.includes(state.mapId) ? THEME.role.day : null, // ART X1: houses with roof and wall
+      deck: biomeOf(map.look ?? map.biome).deck ?? null, socketDay: biomeOf(map.look ?? map.biome).socket ?? null }); // ART AD1/AD2
     drawBuildings(state, view, T, time, now, dt);
-    setBuildingLook({ snowEdge: null, hqFlag: null, dayRole: null });
+    setBuildingLook({ snowEdge: null, hqFlag: null, dayRole: null, deck: null, socketDay: null });
     setTowerKick(0);
     drawGuides(state, cam, view, T, map, time, now); // layer 7: probe towers, gaps, plans, ghost, front
     drawBattle(state, cam, view, T, map, time, now); // layers 8–10: carriers, fx, enemies, shells
