@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.345.0 – 2026-12-14 · Eisgang dauert länger
+- **Eisgang hat jetzt 27 statt 25 Wellen (etwa 41 Minuten).** Die späten Wellen bringen nicht mehr nur Flieger und Luftschiffe: Käferkolonnen, ein Schwarm und am Ende Flieger mit Käfern zugleich. Dann brauchst du auch spät Mörser und das Eisen von der Nordbrücke, nicht nur die Flak.
+- **Früh rufen bleibt ein Risiko.** Wer jede Welle früh ruft, hält bis zum Ende nur mit dem Arsenal an den Depots. Mit Umschlag fällt die Linie in Welle 26.
+
 ## v0.344.5 – 2026-12-14 · Beschädigter Spielstand: Sicherung springt ein (Codex #138)
 - **Ein Spielstand mit ungültigen Gegnern oder Trägern lädt jetzt die Sicherung.** Vorher konnte so ein Stand das Spiel beim Laden stören. Ein intakter Hauptstand bleibt die erste Wahl.
 

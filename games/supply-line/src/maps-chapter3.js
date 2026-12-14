@@ -147,9 +147,18 @@ export const CHAPTER_3 = {
       // the late waves easily – so a low start and a steep late ramp. BRIDGE_E: hp 0.7 → 16 ♥, 0.75 → 13 ♥,
       // 0.8 → 10 ♥, 0.9 loses W12; lateHp 1.3 costs nothing late, 2.2 → 14 → 12 ♥ (flak 24 damage per gold), 3.5 loses.
       hp: 0.75,
+      // Kurs 2 (14.12., „Kapitel III länger“): 27 waves. The late waves change between the two things the north bridge
+      // feeds – armour columns (mortar shells) and flocks along the river (flak, Sperrfeuer) – then both at once. Before,
+      // W16–W25 were only flocks and airships (chapter skeleton) – now beetles, a swarm and both at once ask for mortars too.
+      late: [null, [['beetle', 5, 1.4, 4]], null, [['flyer', 28, 0.3, 6]], [['airship', 4, 3, 6]], null,
+        [['swarm', 30, 0.12, 8]], [['flyer', 32, 0.3, 4]], null, [['beetle', 6, 1.4, 4]], [['airship', 6, 2.5, 8]],
+        [['flyer', 24, 0.3, 4], ['beetle', 5, 1.4, 6]]],
       // Probe „Sperrfeuer“ (09.12.): flak and crossbows together hold the late flocks easily (2.2: 15 → 15 ♥ late), so the
-      // late ramp rises: 2.55 → 13 ♥ (late −2), with the Frostsee kit 13 ♥, Eisern 3 ♥; 2.6 → kit 9 ♥, 2.8 loses (cliff).
-      lateHp: 2.55,
+      // late ramp rose to 2.55. 14.12. (27 waves, tests/late-map-try.mjs, arsenal-moment.test.js): 2.42 → BRIDGE_E 11 ♥ in
+      // 41 min (late −4, with new towers 15 ♥), early calls with Arsenal 10 ♥, with Umschlag lost W26 – the Arsenal's
+      // moment holds. Narrow: 2.4 → late only −1 (late-air.test.js wants ≥ 2), 2.44 → the Arsenal falls too (W26);
+      // heavier beetle columns (8/12/10) broke the Arsenal from 2.25.
+      lateHp: 2.42,
       startTech: ['chainB', 'chainF'],
       // Ground waves with beetles (armour: mortars need iron from the far bank), flyers and airships for the flak.
       // Luftweg 05.12.: the air takes the short way down the river and passes only the towers on the bank, so there is

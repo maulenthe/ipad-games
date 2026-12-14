@@ -2,6 +2,17 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-14 – v0.345.0, Kapitel III länger: Eisgang 25 → 27 (SL-Lead, `tests/late-map-try.mjs`, Arsenal-Zeilen wie `arsenal-moment.test.js`)
+Vorher: die Spätwellen W16–W25 nur Flieger und Luftschiffe; `BRIDGE_E` 13 ♥ (39 Min., W18 −2), 1.746 Gold übrig. Die Messung v0.338.0 (unten) fand keine Rampe, bei der die Arsenal-Lektion hält.
+| `lateHp` · Spätwellen | Fest | Mit Nachbau | Arsenal + früh rufen | Umschlag + früh rufen |
+|---|---|---|---|---|
+| 2,1 · schwer (Käfer 8/12/10) | 15 ♥ | 15 ♥ | 12 ♥ | L26 |
+| 2,25–2,75 · schwer | 14 → 4 ♥ | 15 ♥ | L26 | L26 |
+| 2,4 · leicht (Käfer 5/6/5) | 14 ♥ (spät −1) | 15 ♥ | 12 ♥ | L27 |
+| **2,42 · leicht** | **11 ♥, 41 Min. (spät −4)** | **15 ♥** | **10 ♥** | **L26** |
+| 2,44 / 2,45 / 2,5 · leicht | 11 / 11 / 12 ♥ | 15 ♥ | L26 / 6 ♥ / L26 | L26 |
+Gebaut: 2,42 leicht. Eisern 5 ♥, Leicht 30 ♥, passiv L3, nur Eis L13, Ecke L12. `late-air.test.js` (spät ≥ 2 ♥) und `arsenal-moment.test.js` (Arsenal ≥ 8 ♥) halten nur in 2,41–2,43: schmal. Wer nachbaut, verliert spät nichts; mehr HP nimmt dem Arsenal seinen Moment – mehr Druck braucht eine Regel, nicht HP.
+
 ## 2026-12-14 – v0.344.1, HQ mit Weiche und Depot mit Weiche auf den längeren Karten nachgemessen (SL-Lead, `tests/hq-rollout-try.mjs`, Seeds 1–3, Leicht und Schwer)
 | Karte | Bot | ohne Wahl | Leitstelle | Zeughaus | Lektion |
 |---|---|---|---|---|---|
@@ -145,15 +156,3 @@ Messung `node tests/glacier-mid-try.mjs`, Kampagne. Vorher: Erz unbegrenzt, kein
 | Eisern mit / ohne Ader · Leicht mit / ohne | 2 ♥ / L18 · 30 ♥ / L20 |
 
 Erz je Feld (nach Wachstum) ohne Ader: 45 → L16, 80 → L18, 120 → L21, 200 → L25. Schwäche: Ohne Ader fällt die Linie in einer Welle (Mörser und Flak leer), nicht allmählich – die Lernkarte nach W10 und die Zahl am Feld warnen vorher. Prognose vor W20 meldet für den Hauptbot „Niederlage“, er verliert aber 0 ♥ (schon vorher −11 statt 0: die Prognose rechnet ohne weiteren Bau).
-
-## 2026-12-14 – v0.333.0, Nordlager „Der letzte Wald“ (SL-Lead)
-Messung `node tests/nord-mid-try.mjs`, Kampagne, Stufe 3 harte Linie wie `nordlager.test.js`. Wald 40 → 30 je Feld: Die Vorposten-Wälder sind nach W15 (Nord) und W21 (Süd) leer, der große Wald südlich der Biegung (18–21, 20–22) war nie genutzt.
-
-| Zeile | vorher (Wald 40) | jetzt (Wald 30) |
-|---|---|---|
-| Hauptbot mit dem letzten Wald (`EAST_N`, +3 Depots, +2 Sägewerke) | – | **12 ♥** (W16 −2), 37 Min., 9 Depots |
-| Gleicher Bot ohne den letzten Wald (`STAY_N`) | 14 ♥, ab W7 kein Verlust | **L25** (W16 −2, W22 −6, W25 −6) |
-| ohne Stufe 3 · ohne Flak · Flak am Eingang · Kette | L25 · L20 · L25 · L12 | L25 · L18 · L16 · L12 |
-| Eisern mit / ohne Wald · Leicht | 4 ♥ · 27 ♥ | 2 ♥ / L22 · 27 ♥ |
-
-Wald 0,7 des alten Werts: beide Wege verlieren W25. 0,8: mit Wald 10 ♥, ohne L25. 0,85: beide gewinnen. Andere Hebel gemessen, nicht gebaut: mehr Saboteure, Käfer oder Flieger in W15–W24 kosten den Hauptbot kein ♥ (die Gasse tötet alles); eine frühere HP-Rampe (ab W8) bricht die Linie in einer Welle statt allmählich.
