@@ -206,8 +206,19 @@ export const THEME = {
     smokeBelow: 0.66, fireBelow: 0.33, smokeDark: ['#5a5054', '#8f8798'], ash: ['#7d7369', '#2b2a33'], char: '#3d332f' },
   // The keep per stage (0 wooden tower .. 3 fortress): sprite size and yard radius in keep radii / world units.
   // NK-123: buildings at or below `front` keep radii (the yard centre) stand in front of the keep and are drawn after it.
-  keep: { front: 0.42, size: [4.4, 4.8, 5.2, 5.6], yard: [64, 74, 86, 98], torches: [2, 3, 4, 6], yardNight: 0.6, yardLight: 0.55,
-    names: ['Holzturm', 'Steinturm', 'Steinburg', 'Festung'] },
+  keep: { front: 0.42, size: [4.4, 4.8, 5.2, 5.6], yard: [64, 74, 86, 98], torches: [2, 3, 4, 6], yardLight: 0.55,
+    names: ['Holzturm', 'Steinturm', 'Steinburg', 'Festung'],
+    // NK-138 the yard grows with the keep: trodden earth → gravel → cobbles → flagstones with a cobbled border.
+    // Colours are [day, night]; `wobble` = how ragged the edge is per stage; banners stand on the rim
+    // (angles × π from east, + = towards the viewer); the first `banners[stage]` of them are up.
+    court: { wobble: [0.07, 0.05, 0.015, 0.012], scale: 2, banners: [0, 2, 4, 6],
+      bannerAt: [0.04, 0.96, -0.22, 1.22, 0.2, 0.8], pole: 30, cloth: [15, 10], wave: 1.6, waveSpeed: 3.1,
+      earth: ['#d8c39b', '#46526a'], earthDark: ['#c4ab7f', '#3c475c'], straw: ['#ecd58c', '#6a6c70'],
+      gravel: ['#e0d6c2', '#4f5a6e'], pebble: ['#b7ab96', '#38425a'], pebbleLight: ['#f5efe3', '#66718a'],
+      cobble: ['#e0d6c3', '#535e77'], cobbleLight: ['#ebe4d6', '#5c6781'], mortar: ['#cbbfa8', '#465069'], cobbleSize: [9, 8],
+      flag: ['#ebe3d4', '#5b6681'], curb: ['#bab2a4', '#4b5468'], curbDark: ['#8d8579', '#2f3749'], curbLight: ['#d9d2c5', '#5b6580'],
+      tuft: ['#7da363', '#2b3a4e'], poleWood: ['#7a5a3a', '#3b3644'], finial: ['#f2c46b', '#a08a5a'],
+      colors: [['#d9644f', '#7d4c55'], ['#f2c46b', '#8e7d5a']], hem: ['#fbf7ef', '#8a90a6'] } },
   // 3.0: a lane starts as a thin trodden track and wears in over `wearNights` to its full width
   // (base + perLoad × √traffic, at most max); from `rutsFrom` px it shows cart ruts and pebbles.
   lane: { base: 5, perLoad: 2.4, max: 18, fresh: 0.4, wearNights: 4, rutsFrom: 11, pebbles: 0.05 },
@@ -300,8 +311,8 @@ export const THEME = {
     windowOpacity: 0.9,
     flicker: 0.06, stops: [[0, 1], [0.15, 0.82], [0.3, 0.55], [0.45, 0.32], [0.6, 0.16], [0.75, 0.06], [0.9, 0.015], [1, 0]] },
   // Moonlight on building pictures: the picture is multiplied with a blue that is darker at the roof than at the foot,
-  // so roofs and walls go blue-grey but keep their shading (not a flat blue veil). `color` tints the keep yard.
-  nightSprite: { color: '#1b2550', top: '#45549a', foot: '#7279ad', size: 256 },
+  // so roofs and walls go blue-grey but keep their shading (not a flat blue veil).
+  nightSprite: { top: '#45549a', foot: '#7279ad', size: 256 },
   // Wooden wall line: upright pointed stakes (world px), drawn back to front.
   wall: { gap: 5.5, width: 7, height: 18, jitter: 4, tip: 6, lean: 1.2, zigzag: 3.5, rails: [0.3, 0.68],
     // NK-102: the bank of earth under a wall (width) and the gate where a road passes (half width, height, post, lintel).

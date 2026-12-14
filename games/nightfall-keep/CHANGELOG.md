@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.114.0 · 2026-12-14 · Der Burghof wächst mit
+
+- **Ein Hof, der zur Burg passt:** Der Boden um den Bergfried ist kein glatter Teller mehr. Am Holzturm liegt festgetretene Erde mit Stroh, am Steinturm Kies, an der Steinburg Kopfsteinpflaster mit einem Rand aus behauenen Steinen und an der Festung große Steinplatten mit gepflastertem Saum. Am Rand von Erde und Kies wächst Gras über die Kante.
+- **Fahnen im Wind:** Ab dem Steinturm wehen Fahnen am Rand des Burghofs – zwei am Steinturm, vier an der Steinburg, sechs an der Festung. Sie flattern in derselben Böe wie das Korn und der Kaminrauch. Bei „Bewegung reduzieren“ hängen sie still.
+- **Nachts im Mondlicht:** Der Hof liegt nachts wie die Wiese im Mondlicht, ohne blauen Teller unter der Burg; nur die Fackeln wärmen ihn.
+
 ## v0.113.1 · 2026-12-14 · Dornwald bleibt spannend bis zur letzten Nacht
 
 - **Der Wald wird dichter:** Im Dornwald werden die Gegner in der Belagerung jede Nacht ein wenig zäher (+5 % Leben je Nacht). Bisher war die Burg nach Nacht 9 kaum noch in Gefahr; jetzt musst du auch in der zweiten Hälfte weiter bauen. Auf „Leicht“ bleibt die Karte ruhig.

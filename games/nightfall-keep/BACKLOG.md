@@ -103,18 +103,17 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 60. ~~**NK-137a Dornwald zweite Hälfte (v0.113.1, Balance 14.12.)**~~ – erledigt: `campaigns.deepwood.siege.hp` 0,05; Test „Burg nach Nacht 9 unter 80 %“ in `maps.test.js`.
 61. **NK-137b Klippenwacht und Nachtzinne: zweite Hälfte fragt nichts** (Balance 14.12.): Burg nach Nacht 7 ≥ 97 %, Truppen-Bot behält 550–970 Gold. `siege.hp` bricht Klippenwacht schon bei 0,03 → anderer Hebel (z. B. späte `joins` oder Endgegner).
 
-### Übergabenotiz (2026-12-14, v0.113.0)
+62. ~~**NK-138 Der Burghof wächst mit (v0.114.0, 3.0 Punkt 3/6)**~~ – erledigt: `src/keep-yard.js` (`createYardPainter`: Boden je Stufe einmal als kleines Bild, Tag/Nacht überblendet; `yardBanners`, `rimFactor`, `courtSurface`), Werte in `THEME.keep.court`. Test `keep-yard.test.js`. Blauer Nacht-Teller (`yardNight`, `nightSprite.color`) entfernt.
 
-- **Bergfried (NK-126):** Stufe = `castleProjectLevel` (Steinmetz, Pfad `keep`). Werte je Stufe in `CONFIG.castle` (`buildGrowth`, `stageIncome`, `stageDamage`, `stageRange`). Fenster: `openKeep` in `ui.js` mit `keepForecast`/`keepStep` (`sim/keep.js`).
-- **Balance:** `keepBot` gewinnt 29/30 (Festung Nacht 4–8), zu früher Burgbau kann fallen. Messung in `BALANCE.md`. Stufe 1 seit v0.106.1 nur +4 Gold (NK-127), Tests grün.
-- **Mauern:** `render-walls.js` (Mauerzüge, Palisaden, Wachen `wallGuards`, Alarm `wallAlarms`, Tor-LP `gatesUnderAttack`). Ringmauer: `sim/wall-line.js`.
-- **Licht/Gelände:** `drawLights`, `drawWindows`, `moonlitCopy` (`sprites.js`); Feind-Licht violett (`THEME.enemyTorch`, `lightPool`); Äcker `drawPlot`, Hügel `crescent`, Wald `THEME.forest`.
-- **Dorf/Morgen:** `villagers`, `startDawn`/`mendRoutes` (`village-life.js`). Tiefe: `depthOrder` (`drawing.js`).
-- **Felder/Wind:** `farmPlots(state, T, s, level)` = Äcker je Stufe (Layout und Vorschau `nextFields`); `drawPlot` nutzt `p.outer`; `windGust` treibt Korn, Kaminrauch (`drawChimneySmoke`, Kamine in `render.js` `noteChimney`) und Obstbäume.
-- **Lager am Tag (NK-133):** `campThreat` = Gewicht je Angriff; Wellen teilen sich gleich auf die Straßen auf, darum unterscheidet sich der Rauch vor allem bei Vorhut und Endgegner.
-- **Tiere (NK-134):** Schafe je Hof-Stufe, Lage nur aus dem Tag-Nacht-`blend` (unterbrechbar); Hühner neben der Haustür (`henFront`/`henSide`).
-- **Wald/Wind (NK-136):** nahe Laubkronen live (`drawForestWind`, `forestPlants` Wert 5), der Rest im festen Bild; Hauptmacht-Schild mit Zahl (`campThreat` `ratio`/`than`).
-- Nächstes: 3.0 Punkt 3/6 weiter. Offen: Burg-Bild größer (Art 05.12., braucht `castleMargin` und `castle.radius`, Balance).
+### Übergabenotiz (2026-12-14, v0.114.0)
+
+- **Bergfried:** Stufe = `castleProjectLevel`; Werte je Stufe in `CONFIG.castle`; Fenster `openKeep` (`sim/keep.js`). Burghof NK-138: `keep-yard.js` (Boden gecacht je Stufe, Fahnen mit `windGust`; hintere Fahnen vor, vordere nach dem Burgbild).
+- **Burghof sichtbar:** Das Burgbild deckt den Hof fast ganz; sichtbar sind Rand, Seiten und Fahnen. Mehr Hof nur mit größerem `THEME.keep.yard` (Grenze: Gebäude ab 106 px, `free` in `village-props.js` nutzt `yard[3]`).
+- **Balance NK-137b (gemessen 14.12., Seed 1–3):** Klippenwacht/Nachtzinne: Belagerungs-Bot verliert in Nacht 10–14 je Nacht 4–6 Gebäude (Druck ist da), die Burg bleibt aber 100 % bis zum Fall (binär). Truppen-Bot baut ab Nacht 12 nichts mehr und spart 770–960 Gold → Bot-Artefakt oder Truppen zu sicher. `siege.hp` 0,03 bricht Klippenwacht (L16).
+- **Mauern:** `render-walls.js` (Wachen, Alarm, Tor-LP); Ringmauer `sim/wall-line.js`.
+- **Licht/Gelände/Dorf:** `drawLights`, `moonlitCopy`, `THEME.enemyTorch`; `villagers`, `startDawn`; Felder `farmPlots`; Wind `windGust` (Korn, Rauch, Wald, Fahnen).
+- **Werkzeug:** Bilder vom Burghof je Stufe: im Browser `window.__game.start(map, seed)`, dann `playGame(state, keepBot, n)` aus `tests/helpers.js` (lädt im Browser).
+- Nächstes: NK-137b entscheiden (Truppen-Strategie spät zu sicher?), sonst 3.0 Punkt 6 weiter (Hügel nachts auf Nachtzinne wirken wie graue Pyramiden).
 
 ## Frühere Prüfpunkte
 

@@ -21,6 +21,7 @@ import { drillSpots, drillOffset, drawCarts, drawVillagers, homeLight, morningSm
 import { drawAnimals } from './village-animals.js';
 import { drawWater } from './water.js';
 import { createTrailPainter } from './render-trails.js';
+import { createYardPainter, yardBanners } from './keep-yard.js';
 
 const A = THEME.accent;
 const TAU = Math.PI * 2;
@@ -73,6 +74,9 @@ export function createRenderer(canvas) {
   let generation = 0; // bumped by reset(): a new game repaints both terrain layers
   let statBounds = null;
   const drawTrails = createTrailPainter();
+  const yardPainter = createYardPainter();
+  let yardBannerKey = -1;
+  let yardBannerList = [];
 
   function resize(w, h) {
     dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(CONFIG.render.maxPixels / (w * h)));
@@ -725,19 +729,12 @@ export function createRenderer(canvas) {
     const stage = castleProjectLevel(state);
     const yard = K.yard[stage];
     const yardY = R * 0.42;
-    // The yard: trodden earth for the wooden tower, a paved court with a stone rim for the castle.
-    oval(ctx, 0, yardY, yard, yard * 0.6, stage < 2 ? P.road : P.stone);
-    if (stage >= 1) {
-      ctx.strokeStyle = stage < 2 ? P.stone : P.roadEdge; ctx.lineWidth = stage + 2;
-      ctx.beginPath(); ctx.ellipse(0, yardY, yard, yard * 0.6, 0, 0, TAU); ctx.stroke();
-    }
-    // NK-116: at night the yard lies in moonlight like the meadow; only the torchlight warms it.
-    if (blend > 0.05) {
-      ctx.globalAlpha = blend * K.yardNight;
-      oval(ctx, 0, yardY, yard + 2, yard * 0.6 + 2, THEME.nightSprite.color);
-      ctx.globalAlpha = 1;
-      drawPool(ctx, 0, yardY, yard, yard * 0.6, blend * K.yardLight);
-    }
+    // NK-138: the yard grows with the keep – trodden earth, gravel, cobbles, flagstones – with a soft rim and banners.
+    yardPainter.drawGround(ctx, stage, yard, yard * 0.6, yardY, blend);
+    if (yardBannerKey !== stage) { yardBannerKey = stage; yardBannerList = yardBanners(stage, yard, yard * 0.6, yardY); }
+    for (const b of yardBannerList) if (!b.front) yardPainter.drawBanner(ctx, b, now, blend);
+    // NK-116: at night only the torchlight warms the yard.
+    if (blend > 0.05) drawPool(ctx, 0, yardY, yard, yard * 0.6, blend * K.yardLight);
     const size = R * K.size[stage];
     const spriteY = -size * 0.105;
     const barY = yardY + yard * 0.6 + 8;
@@ -763,6 +760,7 @@ export function createRenderer(canvas) {
       ctx.restore();
     }
     if (flash) strikeLines(ctx, 0, 0, state.castle.hit, CONFIG.fx.hitFlash, A.fire);
+    for (const b of yardBannerList) if (b.front) yardPainter.drawBanner(ctx, b, now, blend);
     // Torches along the front of the yard burn at night; every stage adds some.
     if (blend > 0.05) {
       const n = K.torches[stage];
