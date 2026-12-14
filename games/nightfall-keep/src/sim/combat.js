@@ -9,6 +9,7 @@ import { morning } from './day.js';
 import { castleArrowDamage, castleRange, councilManaCap, councilManaRate, hasDecree, trapCooldownFactor } from './council.js';
 import { stepTroops, damageTroop, troopNear } from './troops.js';
 import { goesAround } from './detour.js';
+import { fortress, guardBow } from './fortress.js';
 import { enemyHpFactor } from './waves.js';
 import { dropLoot, lootLeft, plunderTarget, plunders, takeLoot } from './plunder.js';
 import { treadGrass } from './trails.js';
@@ -104,6 +105,7 @@ function damageSlot(state, slot, dmg) {
     b.hp = 0;
     b.ruined = true;
     state.stats.lost += 1;
+    if (slot.kind === 'wall' && state.nightReport.fortress) state.nightReport.fortress = fortress(state).closed;
     pushFx(state, { kind: 'collapse', x: slot.x, y: slot.y, t: CONFIG.fx.explosion, max: CONFIG.fx.explosion });
     return true;
   }
@@ -346,11 +348,14 @@ function freeProjectile(state, i) {
 }
 
 function stepShooters(state, dt) {
+  // A closed ring arms its road walls (NK 3.0 point 4); a fallen wall opens it again (damageSlot).
+  const closed = !!state.nightReport.fortress;
   for (const s of state.slots) {
     const b = s.building;
     if (!isAlive(b)) continue;
     if (b.hit > 0) b.hit -= dt;
-    const def = buildingDef(b.type, b.level, b.path);
+    const guard = closed && guardBow(s);
+    const def = guard || buildingDef(b.type, b.level, b.path);
     if (!def.range) continue;
     b.cd -= dt;
     if (b.cd > 0) continue;
@@ -359,6 +364,7 @@ function stepShooters(state, dt) {
       : null;
     if (!t) { b.cd = 0; continue; }
     b.cd = def.interval;
+    if (guard) state.nightReport.guardShots = (state.nightReport.guardShots ?? 0) + 1;
     if (def.splash) castSplash(state, t, def);
     else shoot(state, s.x, s.y, t, def);
   }

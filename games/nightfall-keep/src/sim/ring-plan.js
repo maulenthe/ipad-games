@@ -1,0 +1,137 @@
+// NK 3.0 point 4: the way to a closed fortress, piece by piece. Plays the walls on a copy of the state:
+// first a wall across every road without one, then ring walls from the wall end next to the gap towards
+// the next wall end around the keep, until the flood finds no way out (fortress.js). Pure, no DOM.
+import { CONFIG } from '../config.js';
+import { applyAction } from './actions.js';
+import { fortress } from './fortress.js';
+import { distToSegment, wallSegments } from './detour.js';
+import { buildRadius } from './terrain.js';
+import { planWallLine, snapToWallEnd, suggestWallLine } from './wall-line.js';
+import { isRoadBarrier } from './rules.js';
+
+const F = CONFIG.walls.fortress;
+
+/**
+ * The walls still missing for a closed ring. Returns { closed, lines: [{ start, end, cost, pathId? }], cost, gap }.
+ * `closed`: the ring is closed after these lines; `gap`: where it stays open if not.
+ */
+export function planRing(state) {
+  const now = fortress(state);
+  if (now.closed) return { closed: true, lines: [], cost: 0, gap: null };
+  if (state.phase !== 'day') return { closed: false, lines: [], cost: 0, gap: now.gap };
+  let sim = structuredClone(state);
+  sim.gold = Infinity;
+  const lines = [];
+  for (const path of sim.paths) {
+    if (path.walls.some(w => isRoadBarrier(sim.slots[w.slot].building))) continue;
+    const plan = suggestWallLine(sim, path.id);
+    if (!plan.reason && build(sim, plan)) lines.push(lineOf(plan, path.id));
+  }
+  let left = fortress(sim);
+  for (let i = 0; i < F.planSteps && !left.closed && left.gap; i++) {
+    const next = closeGap(sim, left.gap);
+    if (!next) break;
+    sim = next.sim;
+    lines.push(...next.lines);
+    left = fortress(sim);
+  }
+  return { closed: left.closed, lines, cost: lines.reduce((sum, l) => sum + l.cost, 0), gap: left.closed ? null : left.gap };
+}
+
+const build = (sim, plan) => applyAction(sim, { type: 'buildWallLine', start: plan.start, end: plan.end }).ok;
+const lineOf = (plan, pathId = null) => ({ start: plan.start, end: plan.end, cost: plan.cost, ...(pathId !== null && { pathId }) });
+
+/** Ring walls from the wall end next to the gap, around the keep through the gap, to the next wall end beyond it.
+ * Buildings on the way stay: the wall stops at one and goes on behind it (a house closes its own bit of the ring).
+ * Tries the bends in order; returns { sim, lines } on a copy, or null. */
+function closeGap(sim, gap) {
+  const ends = wallSegments(sim.slots).filter(s => !s[4])
+    .flatMap(([ax, ay, bx, by], line) => [{ x: ax, y: ay, line }, { x: bx, y: by, line }]);
+  const from = nearest(ends, gap);
+  const side = Math.sign(turnTo(gap, from));
+  const own = ends.filter(e => e.line === from.line);
+  const to = nearest(ends.filter(e => !own.some(o => Math.hypot(o.x - e.x, o.y - e.y) < F.minPiece) && Math.sign(turnTo(gap, e)) !== side
+    && Math.hypot(e.x - from.x, e.y - from.y) > F.minPiece), gap);
+  if (!to) return null;
+  // Of the target wall, the end that comes first on the way round through the gap.
+  const [end, turn] = ends.filter(e => e.line === to.line).map(e => [e, turnThrough(from, e, gap)])
+    .reduce((a, b) => (Math.abs(b[1]) < Math.abs(a[1]) ? b : a));
+  for (const bend of F.bends) {
+    const trial = structuredClone(sim);
+    trial.gold = Infinity;
+    const lines = traceArc(trial, from, end, turn, bend);
+    if (lines?.length) return { sim: trial, lines };
+  }
+  return null;
+}
+
+/** Walks the arc in small steps and lays walls along it on `sim`; null if one of them cannot stand. */
+function traceArc(sim, from, to, turn, bend) {
+  const ra = Math.hypot(from.x, from.y), rb = Math.hypot(to.x, to.y);
+  const steps = Math.max(2, Math.ceil(Math.abs(turn) * (ra + rb) / 2 / F.step));
+  const clear = CONFIG.walls.buildingBlock + F.clear;
+  const long = (a, b) => Math.hypot(b.x - a.x, b.y - a.y) >= CONFIG.placement.wallLine.minLength;
+  const lines = [];
+  let anchor = from, last = null;
+  const lay = (a, b) => {
+    const plan = planWallLine(sim, a, b);
+    if (plan.reason || !build(sim, plan)) return false;
+    lines.push(lineOf(plan));
+    return true;
+  };
+  const block = CONFIG.walls.buildingBlock;
+  const houses = sim.slots.filter(s => s.building && s.kind !== 'wall');
+  // planWallLine snaps both ends to wall ends nearby: test the line it will really draw.
+  const hits = (a, b) => { a = snapToWallEnd(sim, a); b = snapToWallEnd(sim, b);
+    return houses.some(s => distToSegment(a.x, a.y, b.x, b.y, s.x, s.y) < block); };
+  const limit = buildRadius(sim) - F.step / 2;
+  for (let k = 1; k <= steps; k++) {
+    const share = k / steps;
+    const angle = Math.atan2(from.y, from.x) + turn * share;
+    const r = Math.min(limit, ra + (rb - ra) * share + bend * Math.sin(Math.PI * share));
+    const p = k === steps ? { x: to.x, y: to.y } : { x: Math.round(Math.cos(angle) * r), y: Math.round(Math.sin(angle) * r) };
+    if (houses.some(s => Math.hypot(s.x - p.x, s.y - p.y) < clear)) {
+      if (anchor && last && long(anchor, last) && !lay(anchor, last)) return null;
+      anchor = null; last = null;
+      continue;
+    }
+    if (!anchor) { anchor = p; continue; }
+    // A building right at the start of the string: it closes that bit itself, start again behind it.
+    if (hits(anchor, p) && !(last && long(anchor, last))) { anchor = p; last = null; continue; }
+    // Split before the string leaves the arc too far: too long, or a building in the way.
+    if (last && long(anchor, last) && (Math.hypot(p.x - anchor.x, p.y - anchor.y) > F.pieceLength || hits(anchor, p))) {
+      if (!lay(anchor, last)) return null;
+      anchor = last;
+    }
+    last = p;
+  }
+  if (anchor && last && !lay(anchor, last)) return null;
+  return lines;
+}
+
+const nearest = (points, p) => points.reduce((best, q) =>
+  (!best || Math.hypot(q.x - p.x, q.y - p.y) < Math.hypot(best.x - p.x, best.y - p.y) ? q : best), null);
+
+/** Signed angle around the keep from a to b that passes the gap (the long way round when the short one misses it). */
+function turnThrough(a, b, gap) {
+  const turn = turnTo(a, b), toGap = turnTo(a, gap);
+  return Math.sign(toGap) !== Math.sign(turn) || Math.abs(toGap) > Math.abs(turn) ? turn - Math.sign(turn) * 2 * Math.PI : turn;
+}
+
+/** Signed angle around the keep from a to b, in (-π, π]. */
+function turnTo(a, b) {
+  let t = Math.atan2(b.y, b.x) - Math.atan2(a.y, a.x);
+  if (t > Math.PI) t -= 2 * Math.PI;
+  if (t <= -Math.PI) t += 2 * Math.PI;
+  return t;
+}
+
+/** Does this planned wall line close the ring? Returns the number of gates that would shoot (0: still open). */
+export function closesRing(state, line) {
+  if (!line || line.reason || fortress(state).closed) return 0;
+  const sim = structuredClone(state);
+  sim.gold = Infinity;
+  if (!build(sim, line)) return 0;
+  const after = fortress(sim);
+  return after.closed ? after.walls.length : 0;
+}

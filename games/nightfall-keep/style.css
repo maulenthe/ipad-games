@@ -216,6 +216,14 @@ button.goal-keep:active { transform: scale(.97); }
 .goal-pips i.on { background: var(--accent-text); }
 .goal-step { grid-column: 2 / -1; font-weight: 700; color: var(--accent-text); }
 .goal-keep .goal-values { grid-column: 1 / -1; }
+/* NK 3.0 point 4: the fortress row – a button by day; dashed while the ring is open. */
+.goal-fortress {
+  pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin: 2px -4px 0; padding: 6px 8px; min-height: 44px;
+  border: 1.5px solid var(--accent); border-radius: 10px; background: var(--field); color: var(--text); font: inherit; font-size: 13px; text-align: left;
+}
+.goal-fortress.open { border-style: dashed; }
+.goal-fortress .goal-step { margin-left: auto; }
+.goal-fortress:active { transform: scale(.97); }
 .hud-strategy .hint { color: var(--accent-text); }
 .hud-strategy .road-warning {
   pointer-events: auto; min-height: 44px; margin: 2px -6px 0; padding: 0 10px; border: 0; border-radius: var(--r-button);

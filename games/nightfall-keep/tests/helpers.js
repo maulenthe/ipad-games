@@ -7,6 +7,7 @@ import { inspectSite } from '../src/sim/placement.js';
 import { siteBonus, siteExists, terrainOf } from '../src/sim/terrain.js';
 import { buildCostOf } from '../src/sim/rules.js';
 import { detourCorner } from '../src/sim/detour.js';
+import { planRing } from '../src/sim/ring-plan.js';
 
 export const DT = 1 / CONFIG.sim.tickRate;
 const MAX_NIGHT_SECONDS = 600;
@@ -137,13 +138,17 @@ function council(state) {
 export const siegeBot = {
   day(state) {
     villageBot.day(state);
+    siegeExtras(state);
+  },
+};
+
+function siegeExtras(state) {
     if (state.night <= 6) return;
     towers(state, Math.min(8, 1 + Math.floor(state.night / 3)));
     houses(state, Math.min(12, state.night));
     upgradeAll(state, 'archer', 'longbow', 60);
     keep(state, 120);
-  },
-};
+}
 
 /** NK-091: with gold to spare the village raises its keep (mason at the rocks, then Burgbau): more castle HP, more ground. */
 function keep(state, reserve) {
@@ -227,5 +232,21 @@ export const keepBot = {
   day(state) {
     if (state.night >= 3) keep(state, 40);
     siegeBot.day(state);
+  },
+};
+
+/** NK 3.0 point 4 "Die Mauer macht die Festung": the siege village that closes its ring from night 3,
+ * one planned wall after the other while the gold lasts, before the towers of the second act. */
+export const fortressBot = {
+  day(state) {
+    villageBot.day(state);
+    if (state.night >= 3) {
+      for (let i = 0; i < 12; i++) {
+        const [line] = planRing(state).lines;
+        if (!line || state.gold < line.cost) break;
+        if (!applyAction(state, { type: 'buildWallLine', start: line.start, end: line.end }).ok) break;
+      }
+    }
+    siegeExtras(state);
   },
 };

@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.125.0',
+  version: '0.126.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -396,6 +396,11 @@ export const CONFIG = {
     roadHalf: 14, // the road itself stays walkable (bridges, forest tracks)
     searchExtra: 320, // longest extra way anyone accepts; a longer way counts as none
     buildingBlock: 30, // nobody walks closer than this to a building's centre: a row of houses closes a gap
+    // NK 3.0 point 4: walls, buildings and rough ground closing a ring around the keep make it a fortress.
+    // The guards then shoot from every road wall of the ring (damage by the wall's stage: palisade, stone, Wehrmauer).
+    fortress: { margin: 40, range: 150, interval: 1.2, damage: [5, 8, 12], projectileSpeed: 480,
+      // The plan to close it (ring-plan.js): at most this many ring walls, each this long, bent out (or in) when a building is in the way.
+      planSteps: 8, pieceLength: 300, minPiece: 20, step: 8, clear: 4, bends: [0, 40, -30, 80, 120] },
   },
 
   troops: {
@@ -474,7 +479,7 @@ export const CONFIG = {
     },
     palisade: {
       name: 'Palisade', icon: '▥', slot: 'wall', cost: 10, hp: 150,
-      desc: 'Sperrt die Straße. Gegner gehen außen herum oder schlagen sie ein. Ziehe sie bis an Wald, Felsen, Bach oder Gebäude. Eine Mauer ohne Straße schließt als Ringmauer den Weg außen herum.',
+      desc: 'Sperrt die Straße. Gegner gehen außen herum oder schlagen sie ein. Ziehe sie bis an Wald, Felsen, Bach oder Gebäude. Eine Mauer ohne Straße schließt als Ringmauer den Weg außen herum. Ist der Ring um die Burg geschlossen, schießen Wachen von jedem Tor.',
     },
     gate: {
       name: 'Wachtor', icon: '▣', slot: 'wall', cost: 18, hp: 110,

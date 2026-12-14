@@ -65,7 +65,7 @@ export function planWallLine(state, start, end) {
 }
 
 /** A wall end close to the end of a drawn wall joins it, so a ring closes without a gap. */
-function snapToWallEnd(state, p) {
+export function snapToWallEnd(state, p) {
   let best = p, reach = CONFIG.placement.wallLine.snap;
   for (const slot of state.slots) {
     if (!slot.building || !slot.wallLine) continue;

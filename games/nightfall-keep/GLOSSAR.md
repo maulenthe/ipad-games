@@ -19,6 +19,7 @@ Feste Begriffe des Spiels. Verwende jeden Begriff immer gleich (STANDARDS §10).
 | **Straßensperre** | Sammelbegriff für Palisade und Wachtor in der Nachtbilanz. | Blockade |
 | **Mauerzug** | Eine Mauer, die der Spieler frei zieht. Sie kostet nach Länge. Wo sie eine Straße kreuzt, steht eine Palisade. | Wall, Linie |
 | **Ringmauer** | Ein Mauerzug ohne Straße. Er schließt Wege um die Mauern an den Straßen. Gegner greifen ihn nicht an. Er sieht aus wie die stärkste Mauer an einer Straße. | Ringwall, Abschlussmauer |
+| **Festung** | Das Dorf, wenn Mauern, Gebäude und Gelände einen geschlossenen Ring um die Burg bilden. Dann schießen Wachen von jedem Tor. | Burgring, Ringfestung |
 | **Umweg** | Der Weg, den Gegner zu Fuß um das Ende einer Mauer nehmen. Wald, Felsen, Berge, Bach, Mauern und Gebäude sperren ihn. | Umgehung, Pfad |
 | **Ruine** | Ein zerstörtes Gebäude. Bringt nichts, bis du es wieder aufbaust. | Trümmer |
 | **Wiederaufbau** | Eine Ruine für einen Teil der Baukosten wieder herstellen. | Reparatur |

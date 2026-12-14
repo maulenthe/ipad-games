@@ -91,6 +91,7 @@ export function nightReportPanel(ui, report, { advice = '', back = null, state =
     ['Verlorene Truppen', report.troopsLost],
     ['Ruinen im Dorf', report.ruins],
     ['Um deine Mauern herumgelaufen', report.walkedAround],
+    ['🏹 Pfeile der Wachen (Festung)', report.guardShots],
     ['Feuerfallen ausgelöst', report.trapTriggers],
     ['Treffer durch Feuerfallen', report.trapHits],
     ['Durch Feuerfallen besiegt', report.trapKills],

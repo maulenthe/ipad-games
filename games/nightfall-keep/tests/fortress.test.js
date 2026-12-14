@@ -1,0 +1,107 @@
+// NK 3.0 point 4 "Die Mauer macht die Festung": a closed ring of walls, buildings and rough ground arms its gates.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { CONFIG } from '../src/config.js';
+import { createState, step } from '../src/sim/state.js';
+import { applyAction } from '../src/sim/actions.js';
+import { fortress, guardBow } from '../src/sim/fortress.js';
+import { closesRing, planRing } from '../src/sim/ring-plan.js';
+import { goalRows } from '../src/hud-goals.js';
+import { DT, fortressBot, openAll, runNight } from './helpers.js';
+
+const MAPS = Object.keys(CONFIG.campaigns);
+const village = (map = 'graupass') => { const s = openAll(createState(1, 'normal', map)); s.gold = 9999; return s; };
+const buildAll = (state, lines) => lines.forEach(l => assert.ok(applyAction(state, { type: 'buildWallLine', start: l.start, end: l.end }).ok));
+
+test('no wall: no fortress; walls on the roads alone leave the ring open and name the gap', () => {
+  const state = village();
+  assert.deepEqual(fortress(state), { closed: false, gap: null, walls: [] });
+  const plan = planRing(state);
+  buildAll(state, plan.lines.filter(l => l.pathId != null));
+  const open = fortress(state);
+  assert.equal(open.closed, false);
+  assert.ok(open.gap, 'the gap has a place');
+  assert.equal(open.walls.length, state.paths.length, 'every road wall is a gate of the ring');
+});
+
+test('the plan closes the ring on every map; each piece is an allowed wall', () => {
+  for (const map of MAPS) {
+    const state = village(map);
+    const plan = planRing(state);
+    assert.ok(plan.closed, map);
+    assert.equal(plan.cost, plan.lines.reduce((sum, l) => sum + l.cost, 0));
+    const gold = state.gold;
+    buildAll(state, plan.lines);
+    assert.equal(state.gold, gold - plan.cost, map + ': the plan costs what it says');
+    assert.ok(fortress(state).closed, map);
+    assert.deepEqual(planRing(state), { closed: true, lines: [], cost: 0, gap: null });
+  }
+});
+
+test('the last wall of the plan says that it closes the ring', () => {
+  const state = village();
+  const { lines } = planRing(state);
+  buildAll(state, lines.slice(0, -1));
+  const last = lines.at(-1);
+  assert.equal(closesRing(state, last), state.paths.length, 'all road walls shoot');
+  assert.equal(closesRing(state, lines[0]), 0, 'a wall that is already there closes nothing');
+});
+
+test('guards shoot from the gates only while the ring is closed; the wall stage sets the damage', () => {
+  const [base, stone, fort] = CONFIG.walls.fortress.damage;
+  const state = village();
+  buildAll(state, planRing(state).lines);
+  const gate = state.slots[fortress(state).walls[0]];
+  assert.equal(guardBow(gate).damage, base);
+  assert.ok(applyAction(state, { type: 'upgrade', slot: gate.id, path: 'stone' }).ok);
+  assert.equal(guardBow(state.slots[gate.id]).damage, stone);
+  assert.ok(applyAction(state, { type: 'upgrade', slot: gate.id, path: 'stone' }).ok);
+  assert.equal(guardBow(state.slots[gate.id]).damage, fort);
+  assert.equal(guardBow({ id: 99, kind: 'build', x: 0, y: 0, building: { type: 'house', level: 1 } }), null, 'a house has no guards');
+
+  runNight(state);
+  assert.ok(state.report.guardShots > 0, 'the closed ring shot');
+  const open = village();
+  buildAll(open, planRing(open).lines.filter(l => l.pathId != null));
+  runNight(open);
+  assert.equal(open.report.guardShots, 0, 'an open ring does not shoot');
+});
+
+test('a gate that falls in the night opens the ring', () => {
+  const state = village();
+  buildAll(state, planRing(state).lines);
+  for (const id of fortress(state).walls) state.slots[id].building.hp = 1;
+  applyAction(state, { type: 'startNight' });
+  assert.equal(state.nightReport.fortress, true);
+  for (let i = 0; i < 600 / DT && state.phase === 'night'; i++) step(state, DT);
+  assert.ok(fortress(state).walls.length < state.paths.length, 'a gate fell');
+  assert.equal(state.nightReport.fortress, false);
+});
+
+test('the goal box shows the fortress once a wall stands: where it is open, then closed with its gates', () => {
+  const state = village();
+  const row = () => goalRows(state).find(r => r.kind === 'fortress');
+  assert.equal(row(), undefined, 'no wall, no row');
+  const { lines } = planRing(state);
+  buildAll(state, lines.slice(0, 1));
+  assert.ok(row().open);
+  assert.match(row().values[0], /^offen/);
+  buildAll(state, lines.slice(1));
+  assert.equal(row().open, undefined);
+  assert.deepEqual(row().values, ['geschlossen', `🏹\u00a0${state.paths.length}\u00a0Tore`]);
+  assert.equal(goalRows(state, true).find(r => r.kind === 'fortress'), undefined, 'not during the first-night guide');
+});
+
+test('balance: the fortress village closes its ring on Graupass and holds every night', () => {
+  const state = createState(3, 'normal', 'graupass');
+  let closedFrom = 0, shots = 0;
+  while (state.phase === 'day') {
+    fortressBot.day(state);
+    if (!closedFrom && fortress(state).closed) closedFrom = state.night;
+    runNight(state);
+    shots += state.report?.guardShots ?? 0;
+  }
+  assert.equal(state.phase, 'won');
+  assert.ok(closedFrom && closedFrom <= 9, 'closed by night ' + closedFrom);
+  assert.ok(shots > 50, 'the guards took part: ' + shots);
+});

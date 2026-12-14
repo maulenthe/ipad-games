@@ -2,6 +2,21 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-14 – v0.126.0, Lohnt sich der Ring? (NK-Lead), Normal, Seeds 1/3/7/11
+
+`siegeBot` gegen `fortressBot` (= `villageBot`, ab Nacht 3 die Mauern aus `planRing`, solange das Gold reicht, dann der Rest von `siegeBot`). Wert: Ergebnis · tiefste Burg-LP · Festung geschlossen ab Nacht · Pfeile der Wachen (ganze Partie).
+
+| Karte | `siegeBot` (tiefste LP) | `fortressBot` |
+|---|---|---|
+| Graupass | 260 / 260 / 260 / 260 | 260 / 260 / 260 / 260 · ab N6–8 · 100–177 Pfeile |
+| Dornwald | 104 / 180 / 180 / 260 | 228 / 180 / 228 / 260 · ab N7–8 · 273–415 |
+| Frostmark | 212 / 232 / 232 / 226 | 260 / 260 / 260 / 232 · nur Seed 1 geschlossen (N7) |
+| Klippenwacht | 260 / 246 / 246 / 260 | 260 / 246 / 246 / 260 · ab N4–10 · 346–517 |
+| Nachtzinne | 260 / 32 / 260 / 260 | 260 / 32 / 260 / 260 · 3 von 4 ab N7–10 · 260–366 |
+| Kronland, Steinkrone, Heide, Furt, Moor | alle gewonnen | alle gewonnen, gleich oder besser; Kronland/Steinkrone kaum Pfeile (Türme töten vorher) |
+
+Befund: Vorher (v0.125) hat kein Bot einen Ring geschlossen; der Ring wirkte nur gegen Wölfe (Umwege). Jetzt verliert `fortressBot` nie und hält die Burg gleich gut oder besser (Dornwald, Frostmark deutlich). Der Ring kostet 50–100 Gold, also 2–4 Türme. Offen: `planRing` findet in 5 von 40 Partien keinen Weg (Häuser dicht am Ring, Straße quer zum Bogen) – dann zieht der Spieler die Lücke von Hand.
+
 ## 2026-12-14 – v0.114.0, NK-137b Klippenwacht und Nachtzinne (NK-Lead), Normal, Seeds 1–3, ab Nacht 8
 
 | Karte | Bot | Ergebnis | Burg tiefste LP | Gebäude verloren ab N8 | Gold am Ende |
@@ -89,42 +104,4 @@ Befund: Der Ring wirkt gegen Wölfe (Frostmark −60 % bis −95 % Umwege) und i
 
 Befund: Ohne Mauer endete die Partie an der neuen Straße oft in einer Nacht (nach 9–11 Nächten Bauzeit). Jetzt kommt in der ersten Nacht nur die Vorhut (`newRoadShare` 0,7, kein Endgegner); ab der zweiten Nacht die volle Stärke. Ein Fehler kostet Burg-LP, beendet aber selten die Partie.
 
-## 2026-12-02 05:00 – v0.31.0 (unverändert), Kronland, Seeds 3/7/13/17/31
-
-| Messung (Burg-LP = niedrigster Wert, Median) | Normal | Anspruchsvoll |
-|---|---|---|
-| turtle mit Feuerfallen (5–6 Fallen ab Nacht 5) | 5/5, 158 LP | 5/5, 164 LP |
-| turtle ohne Feuerfallen | 5/5, 156 LP | 5/5, 116 LP (min. 62) |
-| Mauer / Langbogen | 5/5, 156 / 212 LP | 5/5, 148 / 180 LP |
-
-Befund: Die Feuerfalle (10 Gold) lohnt sich auf Anspruchsvoll (+48 LP Median). Bot-Tests grün (17/17). Kein neuer Auftrag, zwei Balance-Aufträge offen.
-
-## 2026-12-01 08:03 – v0.31.0 (unverändert), Seeds 3/7/13/17/31
-
-| Messung | Ergebnis | Befund |
-|---|---|---|
-| Kronland Normal: passiv / gierig / turtle / solid / Mauer / Langbogen | 0/5 N2 / 0/5 N2 / 5/5 158 / 5/5 156 / 5/5 156 / 5/5 212 LP | unverändert |
-| Kronland Anspruchsvoll: turtle / solid / Mauer / Langbogen | 5/5 164 / 1/5 / 5/5 148 / 5/5 180 LP | Auftrag Eroberung offen |
-| Steinkrone Normal: alle Bauer-Bots | Ziel nie erreicht, Burg-LP ≥ 248 von 260 | Auftrag Burgbau offen |
-| Gold am Morgen übrig, Nacht 8–10 (Seed 3) | Langbogen 37–125 · turtle 34–72 · solid 1–47 · Mauer 0–5 | Langbogen-Bot findet spät nichts zu kaufen |
-| Nachtlänge Nacht 1 → 10 | 20 → 288–310 s | im Ziel |
-
-Befund: Keine Änderung seit 04:57. Kein neuer Auftrag, zwei Aufträge offen.
-
-## 2026-12-01 01:57 – v0.31.0, Seeds 3/7/13/17/31 (Burg-LP = Median der niedrigsten LP)
-
-| Messung | Ergebnis | Befund |
-|---|---|---|
-| Kronland Normal: passiv / gierig | 0/5, Nacht 2 | passiv verliert |
-| Kronland Normal: archer / wall / turtle / solid | 5/5 · 212 / 156 / 158 / 156 LP | 4 Langbögen + 2 Häuser am besten |
-| Kronland Anspruchsvoll: archer / wall / turtle / solid | 5/5 180 / 5/5 148 / 5/5 164 / 1/5 | Vielfalt mit Eroberung verliert |
-| solid Anspruchsvoll ohne Eroberung / Beute 60 / `perRegion` 0,06 | 4/5 (108) / 4/5 (74) / 2/5 | Auftrag Beute |
-| Feuerfallen (turtle mit / ohne) | Normal 158 / 156 · Anspruchsvoll 164 / 116 | Fallen wirken erst bei Druck |
-| Nachtlänge Kronland (Nacht 1 → 10) | 20 → 291 s, Partie 26,6 Min. Nachtzeit | im Ziel |
-| Steinkrone: Burg-LP aller Bots / Stufe 3 (Steinmetz-Bot) | ≥ 238 von 260 / Nacht 8–10 | kein Druck, Auftrag Burgbau |
-| Steinkrone Burgbau 45/70 / ×1,5 Gegner | Stufe 3 Nacht 9–10, 5/5 / LP 62–260, 4/5 | Kosten passen, Druck offen |
-
-## 2026-11-30 – NK-036, Endlos auf Normal
-
-| Seeds | 3 | 7 | 13 | 17 | 31 | Median |
-|---|---|---|---|---|---|---|
+Ältere Messungen (v0.31, 30.11.–02.12., vor NK 3.0): Git-Verlauf dieser Datei.

@@ -19,6 +19,8 @@ import { inspectSite } from './sim/placement.js';
 import { buildRadius, siteBonus, terrainOf } from './sim/terrain.js';
 import { buildingEffect, planWallLine, suggestWallLine, wallEffect } from './sim/wall-line.js';
 import { detourCorner } from './sim/detour.js';
+import { fortress } from './sim/fortress.js';
+import { closesRing, planRing } from './sim/ring-plan.js';
 import { pairDots, pairSpots, placementLinks } from './sim/synergies.js';
 import { buildingNight, castleProjectLevel, lessonFor, lessonSpots, nightLabel, registerResult } from './sim/campaign.js';
 import { scoutNight, waveDef } from './sim/waves.js';
@@ -245,8 +247,11 @@ const ui = createUI(document.getElementById('ui'), {
       : slotId === null
       ? { type: 'place', building: type, x: preview.x, y: preview.y }
       : { type: 'relocate', slot: slotId, x: preview.x, y: preview.y };
+    const wasClosed = placement.wallLine && fortress(state).closed;
     const result = dispatch(action);
     if (result.ok) {
+      const ring = fortress(state);
+      if (placement.wallLine && !wasClosed && ring.closed) ui.showToast(`🏰 Die Festung ist geschlossen! Wachen schießen von ${ring.walls.length} Toren.`);
       placement = null;
       selectSlot(currentGuide() ? null : result.slot);
       save();
@@ -299,6 +304,27 @@ const ui = createUI(document.getElementById('ui'), {
       if (!result.grown) ui.showToast(`Stufe ${state.slots[slot].building.level} erreicht`);
       save();
     }
+  },
+  // NK 3.0 point 4: the fortress row lays the next wall of the ring as a ghost and marks the gap.
+  onShowFortress() {
+    placement = null;
+    const { closed, walls } = fortress(state);
+    if (closed) { ui.showToast(`Die Festung ist geschlossen. Wachen schießen von ${walls.length} Toren.`); return; }
+    const plan = planRing(state);
+    if (plan.gap || plan.lines.length) {
+      const at = plan.lines[0] ? mid(plan.lines[0]) : plan.gap;
+      cam.x = at.x; cam.y = at.y;
+      clampCamera(cam);
+      roadFocus = { x: at.x, y: at.y, label: '🧱 Lücke in der Festung', until: performance.now() / 1000 + CONFIG.placement.wallLine.markSeconds };
+    }
+    pickBuilding('palisade');
+    const [first] = plan.lines;
+    if (!first) { ui.showToast('Ziehe eine Mauer über die Lücke.'); return; }
+    const line = planWallLine(state, first.start, first.end);
+    if (line.reason) { ui.showToast(line.reason); return; }
+    Object.assign(placement, { wallLine: line, preview: line.sites[0], detours: line.detours ?? null, closes: line.closes ?? [], links: [],
+      fortress: { gates: closesRing(state, line), left: plan.closed ? plan.lines.length : null, cost: plan.cost } });
+    ui.openPlacement(state, placement);
   },
   // NK-151: the keep row in the goal box opens the keep window with the next step.
   onShowKeep() {
@@ -359,6 +385,8 @@ function offerDefence(pathId, label, tower = false) {
   ui.openPlacement(state, placement);
 }
 
+const mid = ({ start, end }) => ({ x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 });
+
 /** Pan the open gaps of a ring wall out from under the build panel (QA 09.12.). */
 function showGaps(closes) {
   const { side, top, bottom } = CONFIG.camera.gapView;
@@ -417,6 +445,7 @@ attachInput(canvas, {
     placement.detours = line.detours ?? null;
     placement.closes = line.closes ?? [];
     placement.links = [];
+    placement.fortress = null;
     ui.openPlacement(state, placement);
   },
   onDragEnd(x, y) {
@@ -428,6 +457,7 @@ attachInput(canvas, {
     placement.closes = line.closes ?? [];
     placement.links = [];
     delete placement.lineStart;
+    placement.fortress = line.reason ? null : { gates: closesRing(state, line) };
     if (line.reason) ui.showToast(line.reason);
     ui.openPlacement(state, placement);
     if (line.ring) showGaps(placement.closes);

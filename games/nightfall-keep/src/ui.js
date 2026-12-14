@@ -529,9 +529,16 @@ export function createUI(root, handlers) {
     const ring = Boolean(wallLine?.ring);
     const closes = preview ? closeLines(state, placement.closes, ring) : [];
     if (ring) closes.forEach(line => line.classList.add('effect-lead'));
+    // NK 3.0 point 4: what this wall does for the fortress comes first.
+    const keep = wallLine && placement.fortress;
+    const bow = CONFIG.walls.fortress;
+    const fort = !keep ? [] : keep.gates
+      ? [el('p', { class: 'opt-stat effect-lead ground-on' }, `🏰 Schließt die Festung: Wachen schießen von ${keep.gates} Toren (${bow.damage[0]}–${bow.damage.at(-1)} Schaden je Pfeil).`)]
+      : keep.left ? [el('p', { class: 'opt-stat effect-lead' }, `🧱 Festung: noch ${keep.left} Mauern · zusammen ${keep.cost} Gold.`)] : [];
     buildSheet(ring ? 'Ringmauer bauen' : def.name + (slotId === null ? ' bauen' : ' versetzen'),
-      ...(ring ? closes.length ? closes : [el('p', { class: 'opt-stat effect-lead' },
-        'Noch kein Weg herum zu schließen. Die Ringmauer wirkt, wenn Gegner um eine Mauer an der Straße gehen.')] : []),
+      ...fort,
+      ...(ring ? closes.length ? closes : fort.length ? [] : [el('p', { class: 'opt-stat effect-lead' },
+        'Noch kein Weg herum zu schließen. Die Ringmauer wirkt, wenn Gegner um eine Mauer gehen, und sie schließt die Festung.')] : []),
       el('p', {}, wallLine ? 'Prüfe den Mauerzug. Ziehe neu, um ihn zu ändern.'
         : preview ? 'Prüfe die Vorschau. Ziehe oder tippe, um sie zu ändern.' : instruction),
       ...(placement.blocked ? [el('p', { class: 'opt-blocked' }, '✕ ' + placement.blocked.reason)] : []),
@@ -539,7 +546,7 @@ export function createUI(root, handlers) {
       ...(ring ? [] : closes),
       ...(groundLine ? [groundLine] : []),
       ...(placement.dots?.length && !links.length ? [el('p', { class: 'opt-stat ground-on' }, '● Grüne Punkte: Hier wirkt ein Paar-Bonus.')] : []),
-      el('p', { class: 'opt-desc' }, ring ? 'Eine Mauer ohne Straße. Sie schließt die Wege um deine Mauern an den Straßen. Gegner greifen sie nicht an.' : def.desc),
+      el('p', { class: 'opt-desc' }, ring ? 'Eine Mauer ohne Straße. Sie schließt die Wege um deine Mauern und den Ring der Festung. Gegner greifen sie nicht an.' : def.desc),
       el('p', { class: 'opt-stat' }, statLine(state, type)),
       ...(ring ? [] : neighbourLines(state, type, synergy, links)),
       preview ? menuButton('Bestätigen · ' + cost + ' Gold', handlers.onConfirmPlacement, true) : el('p', {}, cost + ' Gold'));
@@ -735,6 +742,10 @@ export function createUI(root, handlers) {
   /** NK-151: one row of the goal box. The keep row is a button by day: it opens the keep window with the next step. */
   function goalRow(row, day) {
     const head = [el('span', { class: 'goal-icon', 'aria-hidden': 'true' }, row.icon), el('span', { class: 'goal-label' }, row.label)];
+    if (row.kind === 'fortress' && day) {
+      return el('button', { class: 'goal-row goal-fortress' + (row.open ? ' open' : ''), onclick: () => handlers.onShowFortress() }, ...head,
+        el('span', { class: 'goal-values' }, ...row.values.map(v => el('b', {}, v))), el('span', { class: 'goal-step' }, '›'));
+    }
     if (row.kind !== 'keep') {
       return el('div', { class: 'goal-row' + (row.alert ? ' alert' : '') }, ...head,
         el('span', { class: 'goal-values' }, ...row.values.map(v => el('b', {}, v))));

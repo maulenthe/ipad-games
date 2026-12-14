@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.126.0 · 2026-12-14 · Die Mauer macht die Festung
+
+- **Schließe den Ring, und dein Dorf wird eine Festung.** Mauern, Häuser, Wald, Felsen, Bach und Klippe zählen zusammen: Findet kein Gegner zu Fuß mehr einen Weg von außen bis zur Burg, ist die Festung geschlossen.
+- **Eine geschlossene Festung wehrt sich.** Von jedem Tor an einer Straße schießen die Wachen auf Gegner in der Nähe: 5 Schaden je Pfeil an der Palisade, 8 an der Steinmauer, 12 an der Wehrmauer. Über jedem Tor weht dann eine Fahne. Fällt ein Tor in der Nacht, ist der Ring offen, und die Wachen hören auf.
+- **Neue Zeile „Festung“ im Ziel-Kasten,** sobald deine erste Mauer steht: „offen im Südosten“ (gestrichelter Rahmen) oder „geschlossen · 🏹 3 Tore“. Tippe darauf: Das Spiel legt die nächste fehlende Mauer als Vorschau, markiert die Lücke und sagt, wie viele Mauern und wie viel Gold bis zur Festung fehlen. Die Mauer, die den Ring schließt, sagt es vorher: „🏰 Schließt die Festung“.
+- Die Morgenbilanz zählt die Pfeile der Wachen.
+- Ein ganzer Ring kostet am Anfang etwa 80–100 Gold. Er lohnt sich gegen Wölfe und in langen Belagerungen; Türme bleiben eine gute Wahl.
+
 ## v0.125.0 · 2026-12-14 · Glut in den Ruinen
 
 - **Eine Ruine sieht jetzt wie ein abgebranntes Haus aus.** Stümpfe der Grundmauer mit einer eingestürzten Seite, zwei verkohlte Pfosten, Balken und Schutt. Vorher war es ein grauer Fleck mit hellen Steinen.

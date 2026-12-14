@@ -113,6 +113,7 @@ function finishNightReport(state, incomeSources) {
     wallsHeld: state.slots.filter((slot) => slot.kind === 'wall' && slot.pathId != null && isRoadBarrier(slot.building)).length,
     wallsLost: log.breaches.length,
     walkedAround: log.detours ?? 0,
+    guardShots: log.guardShots ?? 0, // NK 3.0 point 4: arrows from the gates of a closed ring
     detourAt: detourSpot(state, log.detourWalls),
     trapsPrepared: log.trapsPrepared, trapTriggers: log.trapTriggers, trapHits: log.trapHits, trapKills: log.trapKills,
     strongest, damage: Math.round(damage),

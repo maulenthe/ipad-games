@@ -395,6 +395,7 @@ export const THEME = {
   wall: { gap: 5.5, width: 7, height: 18, jitter: 4, tip: 6, lean: 1.2, zigzag: 3.5, rails: [0.3, 0.68],
     // NK-102: the bank of earth under a wall (width) and the gate where a road passes (half width, height, post, lintel).
     hpLift: 66, // QA 13.12.: the red LP badge over a hurt gate under attack, this far above the road
+    banner: 2, // NK 3.0 point 4: the banner of a closed fortress stands this far above the right gate post
     bank: 18, walk: { offset: 11, lift: 9, width: 7, step: 9 }, // wall walk on the village side of a wooden wall
     gate: { wood: { half: 23, height: 42, post: 11, lintel: 6, roof: 11 }, stone: { half: 25, height: 48, post: 14, lintel: 7 },
       fort: { half: 28, height: 56, post: 16, lintel: 8 } },

@@ -15,7 +15,8 @@ import { buildRadius, terrainOf } from './sim/terrain.js';
 import { gatesUnderAttack, campThreat } from './sim/weak-point.js';
 import { detourCorner, walkersAround } from './sim/detour.js';
 import { paintLandscape, drawForestWind, drawVillageGround, drawVillageAir, drawFootprint, villageLanes } from './landscape.js';
-import { drawWallLine, wallGates, wallAlarms } from './render-walls.js';
+import { drawWallLine, gateStage, wallGates, wallAlarms } from './render-walls.js';
+import { fortress } from './sim/fortress.js';
 import { drawVillageProps, drawDamage, drawRuin, nextFields, drawNextFields, chimneyTop, drawChimneyStack, drawChimneySmoke, windGust } from './village-props.js';
 import { drillSpots, drillOffset, drawCarts, drawVillagers, homeLight, morningSmoke } from './village-life.js';
 import { drawAnimals } from './village-animals.js';
@@ -75,6 +76,7 @@ export function createRenderer(canvas) {
   let statBounds = null;
   const drawTrails = createTrailPainter();
   const yardPainter = createYardPainter();
+  const bannerAt = { x: 0, y: 0, i: 0 };
   let yardBannerKey = -1;
   let yardBannerList = [];
 
@@ -861,6 +863,17 @@ export function createRenderer(canvas) {
       const line = s.wallLine;
       if (!line || line.parts.find(id => isRoadBarrierSlot(state, id)) !== s.id) continue;
       drawWallLine(ctx, line, blend, glow, s.pathId == null ? strongest : s.building, wallGates(state, line), now, wallAlarms(state, line));
+    }
+    // NK 3.0 point 4: a closed fortress flies a banner over every gate (the guards there shoot).
+    const closed = state.phase === 'night' ? state.nightReport?.fortress : state.phase === 'day' && fortress(state).closed;
+    if (closed) {
+      for (const s of state.slots) {
+        const b = s.building;
+        if (s.kind !== 'wall' || s.pathId == null || !b || b.ruined || b.type === 'fireTrap') continue;
+        const gate = THEME.wall.gate[gateStage(b)];
+        bannerAt.x = s.x + gate.half; bannerAt.y = s.y - gate.height - THEME.wall.banner; bannerAt.i = s.id;
+        yardPainter.drawBanner(ctx, bannerAt, now, blend);
+      }
     }
     // NK-123: back to front – buildings behind the keep, the keep, then the buildings in front of it.
     const front = depthOrder(state.slots, CONFIG.map.castle.radius * THEME.keep.front, depthSlots);

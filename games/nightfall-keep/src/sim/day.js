@@ -8,6 +8,7 @@ import { castleMaxHp, maxHpOf, buildingDef, rebuildCostOf } from './rules.js';
 import { troopsMorning, assignPosts } from './troops.js';
 import { councilGoldPerHouse, hasDecree } from './council.js';
 import { fadeTrails } from './trails.js';
+import { fortress } from './fortress.js';
 
 /** Gold the realm earns at the next morning, separated by source for the night report. */
 export function morningIncomeSources(state) {
@@ -49,6 +50,7 @@ export function startNight(state) {
   state.nightTime = 0;
   state.report = null;
   state.nightReport = openNightReport(state);
+  state.nightReport.fortress = fortress(state).closed;
   for (const { building } of state.slots) {
     if (building?.type !== 'fireTrap' || building.ruined) continue;
     building.charges = buildingDef(building.type, building.level, building.path).charges;
