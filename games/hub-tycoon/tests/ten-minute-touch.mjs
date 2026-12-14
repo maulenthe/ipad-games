@@ -30,6 +30,24 @@ try {
     }
     await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   };
+  const closeSide = async () => {
+    const close = page.locator('.side:not(.hidden) .side-head button.close');
+    if (!await close.isVisible()) return;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const side = await page.locator('.side:not(.hidden)').boundingBox();
+      const box = await close.boundingBox().catch(() => null);
+      if (!side || !box) return;
+      if (box.y >= side.y && box.y + box.height <= side.y + side.height) {
+        await tap(close);
+        await close.waitFor({ state: 'hidden', timeout: 3000 });
+        return;
+      }
+      await gesture({ x: side.x + side.width - 35, y: side.y + 60 },
+        { x: side.x + side.width - 35, y: side.y + side.height - 30 });
+      await page.waitForTimeout(150);
+    }
+    throw new Error('Route panel close button remains outside its scroll area');
+  };
   const drag = async (from, to) => {
     const locate = async () => page.evaluate(async ([a, b]) => {
       const { CITY } = await import('./src/sim/geo.js');
@@ -53,10 +71,30 @@ try {
     if (points.some(p => p.x < 0 || p.x >= 1180 || p.y < 0 || p.y >= 820)) throw new Error(`Route ${from}–${to} endpoint outside viewport: ${JSON.stringify(points)}`);
     let surfaces = await page.evaluate(ps => ps.map(p => document.elementFromPoint(p.x, p.y)?.outerHTML.slice(0, 200)), points);
     if (surfaces.some(surface => !surface?.startsWith('<canvas id="game"'))) {
-      const close = page.locator('.side .side-head button.close');
-      if (await close.isVisible()) { await tap(close); await close.waitFor({ state: 'hidden', timeout: 3000 }); }
+      await closeSide();
       points = await locate();
       surfaces = await page.evaluate(ps => ps.map(p => document.elementFromPoint(p.x, p.y)?.outerHTML.slice(0, 200)), points);
+    }
+    if (surfaces.some(surface => !surface?.startsWith('<canvas id="game"'))) {
+      const pan = await page.evaluate(async ps => {
+        const { pickAirport } = await import('./src/picking.js');
+        const { state, cam } = window.__game;
+        for (const dx of [0, -120, 120, -240, 240]) for (const dy of [0, 120, -120, 220, -220]) {
+          if (dx === 0 && dy === 0) continue;
+          if (!ps.every(p => p.x + dx > 30 && p.x + dx < 1150 && p.y + dy > 100 && p.y + dy < 760
+              && document.elementFromPoint(p.x + dx, p.y + dy)?.id === 'game')) continue;
+          for (const x of [590, 350, 830, 180, 1000]) for (const y of [410, 300, 550]) {
+            if (x + dx < 20 || x + dx > 1160 || y + dy < 100 || y + dy > 780) continue;
+            if (document.elementFromPoint(x, y)?.id === 'game' && !pickAirport(state, cam, x, y)) return { x, y, dx, dy };
+          }
+        }
+        return null;
+      }, points);
+      if (pan) {
+        await gesture({ x: pan.x, y: pan.y }, { x: pan.x + pan.dx, y: pan.y + pan.dy });
+        points = await locate();
+        surfaces = await page.evaluate(ps => ps.map(p => document.elementFromPoint(p.x, p.y)?.outerHTML.slice(0, 200)), points);
+      }
     }
     if (surfaces.some(surface => !surface?.startsWith('<canvas id="game"'))) throw new Error(`Route ${from}–${to} obstructed: ${JSON.stringify({ points, surfaces })}`);
     await gesture(points[0], points[1]);
@@ -70,6 +108,127 @@ try {
     return { routes: s.routes.map(r => [r.a, r.b]), planes: s.planes.length, cash: s.cash,
       delivered: s.stats.delivered, reputation: s.reputation, unlocked: s.unlocked, over: s.over };
   });
+  // Find an unobstructed point on the actual route arc, then tap it as a player would.
+  const selectRoute = async (from, to) => {
+    await closeSide();
+    const findPoint = () => page.evaluate(async ([a, b]) => {
+      const { arcPoint } = await import('./src/sim/geo.js');
+      const { worldToScreen } = await import('./src/engine/camera.js');
+      const { pickAirport, pickRoute } = await import('./src/picking.js');
+      const { state, cam } = window.__game;
+      const route = state.routes.find(r => (r.a === a && r.b === b) || (r.a === b && r.b === a));
+      if (!route) return null;
+      for (const t of [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.1, 0.9]) {
+        const world = arcPoint(route.a, route.b, t, {});
+        const p = worldToScreen(cam, world.x, world.y);
+        if (p.x < 30 || p.x >= 1150 || p.y < 120 || p.y >= 760) continue;
+        if (document.elementFromPoint(p.x, p.y)?.id !== 'game' || pickAirport(state, cam, p.x, p.y)) continue;
+        if (pickRoute(state, cam, p.x, p.y) === route.id) return { ...p, routeId: route.id };
+      }
+      return null;
+    }, [from, to]);
+    let point = await findPoint();
+    for (let attempt = 0; !point && attempt < 4; attempt++) {
+      const pan = await page.evaluate(async ([a, b]) => {
+        const { arcPoint } = await import('./src/sim/geo.js');
+        const { worldToScreen } = await import('./src/engine/camera.js');
+        const { pickAirport } = await import('./src/picking.js');
+        const { state, cam } = window.__game;
+        const route = state.routes.find(r => (r.a === a && r.b === b) || (r.a === b && r.b === a));
+        if (!route) return null;
+        const middle = arcPoint(route.a, route.b, 0.5, {});
+        const p = worldToScreen(cam, middle.x, middle.y);
+        const dx = Math.max(-280, Math.min(280, 590 - p.x));
+        const dy = Math.max(-250, Math.min(250, 410 - p.y));
+        for (const x of [590, 350, 830, 180, 1000]) for (const y of [410, 300, 550]) {
+          if (x + dx < 20 || x + dx > 1160 || y + dy < 100 || y + dy > 780) continue;
+          if (document.elementFromPoint(x, y)?.id === 'game' && !pickAirport(state, cam, x, y)) return { x, y, dx, dy };
+        }
+        return null;
+      }, [from, to]);
+      if (!pan) break;
+      await gesture({ x: pan.x, y: pan.y }, { x: pan.x + pan.dx, y: pan.y + pan.dy });
+      point = await findPoint();
+    }
+    if (!point) throw new Error(`No visible route point for ${from}–${to}`);
+    await page.touchscreen.tap(point.x, point.y);
+    try {
+      await page.waitForFunction(id => window.__game.view.selected?.kind === 'route' && window.__game.view.selected.id === id, point.routeId, { timeout: 5000 });
+      await page.locator('.route-model:visible').first().waitFor({ state: 'visible', timeout: 5000 });
+    }
+    catch {
+      const details = await page.evaluate(() => ({ selected: window.__game.view.selected, over: window.__game.state.over,
+        side: document.querySelector('.side')?.textContent?.slice(0, 300) }));
+      throw new Error(`Touch did not open ${from}–${to}: ${JSON.stringify({ point, ...details })}`);
+    }
+  };
+  const revealInSide = async (locator) => {
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const side = await page.locator('.side:not(.hidden)').boundingBox();
+      const box = await locator.boundingBox().catch(() => null);
+      if (!side || !box) throw new Error('Route panel or target missing');
+      const x = box.x + box.width / 2;
+      const y = box.y + box.height / 2;
+      const reachable = y >= side.y && y <= side.y + side.height && await locator.evaluate((el, p) => {
+        const hit = document.elementFromPoint(p.x, p.y);
+        return hit === el || el.contains(hit);
+      }, { x, y });
+      if (reachable) return locator;
+      const up = y > side.y + side.height / 2;
+      await gesture({ x: side.x + side.width - 35, y: side.y + (up ? side.height - 30 : 60) },
+        { x: side.x + side.width - 35, y: side.y + (up ? 60 : side.height - 30) });
+      await page.waitForTimeout(150);
+    }
+    throw new Error('Target remains outside the visible route panel');
+  };
+  const revealModel = () => revealInSide(page.locator('.route-model:visible').first());
+  const nextNetworkDecision = async () => page.evaluate(async () => {
+    const { distanceKm } = await import('./src/sim/geo.js');
+    const { routeOpeningCost } = await import('./src/sim/actions.js');
+    const { planeCosts } = await import('./src/sim/fleet.js');
+    const { fleetForecast, priceForecast } = await import('./src/sim/route-forecast.js');
+    const { CONFIG } = await import('./src/config.js');
+    const s = window.__game.state;
+    const signing = planeCosts(s, 'turboprop').signing;
+    const empty = s.routes.find(r => !s.planes.some(p => p.route === r.id));
+    if (empty && s.cash >= signing) return { kind: 'plane', from: empty.a, to: empty.b };
+    if (empty) return null;
+    const connected = new Set(s.routes.flatMap(r => [r.a, r.b]));
+    const fresh = s.unlocked.filter(id => !connected.has(id));
+    let best = null;
+    if (s.cash >= routeOpeningCost(s) + signing) {
+      for (const to of fresh) for (const from of connected) {
+        const distance = distanceKm(from, to);
+        if (distance <= CONFIG.planes.turboprop.range && (!best || distance < best.distance)) best = { kind: 'route', from, to, distance };
+      }
+      if (best) return best;
+    }
+    if (s.cash >= signing) {
+      for (const route of s.routes) {
+        if (distanceKm(route.a, route.b) > CONFIG.planes.turboprop.range) continue;
+        const { before, after } = fleetForecast(s, route, 'turboprop', { leased: true });
+        const gain = after.profit - before.profit;
+        if (before.demand > before.seats && gain > 0 && (!best || gain > best.gain)) {
+          best = { kind: 'plane', from: route.a, to: route.b, gain };
+        }
+      }
+      if (best) return best;
+    }
+    for (const route of s.routes) {
+      if (!s.planes.some(p => p.route === route.id)) continue;
+      const rows = priceForecast(s, route);
+      const current = rows.find(row => row.price === route.price);
+      if (!current || current.fullTerminals.length) continue;
+      for (let index = 0; index < rows.length; index++) {
+        const option = rows[index];
+        const gain = option.profit - current.profit;
+        if (!option.fullTerminals.length && gain >= 500 && (!best || gain > best.gain)) {
+          best = { kind: 'price', from: route.a, to: route.b, price: option.price, index, count: rows.length, gain };
+        }
+      }
+    }
+    return best;
+  });
   const minutes = process.env.HT_PROBE_MINUTES === undefined ? 10 : Number(process.env.HT_PROBE_MINUTES);
   if (!Number.isInteger(minutes) || minutes < 0 || minutes > 10) throw new Error('HT_PROBE_MINUTES must be 0–10');
   const interval = process.env.HT_PROBE_INTERVAL === undefined ? 30 : Number(process.env.HT_PROBE_INTERVAL);
@@ -82,8 +241,7 @@ try {
     if (slot === 1 || slot === 2) {
       const [a, b] = slot === 1 ? ['PAR', 'LON'] : ['BER', 'LON'];
       const before = (await observe()).routes.length;
-      const close = page.locator('.side .side-head button.close');
-      if (await close.isVisible()) { await tap(close); await close.waitFor({ state: 'hidden', timeout: 3000 }); }
+      await closeSide();
       await drag(a, b);
       const after = await observe();
       if (after.routes.length !== before + 1) throw new Error(`Touch route ${a}–${b} was not created`);
@@ -91,7 +249,7 @@ try {
     }
     if (slot === 3) {
       const before = await observe();
-      const model = page.locator('.route-model:visible').first();
+      const model = await revealModel();
       await model.waitFor({ state: 'visible', timeout: 5000 });
       await tap(model);
       await page.waitForTimeout(200);
@@ -103,6 +261,71 @@ try {
       if ((await observe()).planes !== before.planes + 1) throw new Error('Leasing did not add the second aircraft');
       record('lease second aircraft');
     }
+    if (slot === 4 || slot === 5 || slot === 7) {
+      const [from, to] = slot === 4 ? ['PAR', 'LON'] : slot === 5 ? ['BER', 'LON'] : ['BER', 'AMS'];
+      const before = await observe();
+      await selectRoute(from, to);
+      const model = await revealModel();
+      if (await model.isDisabled()) throw new Error(`Aircraft unavailable on ${from}–${to}: ${await model.getAttribute('aria-label')}; cash ${before.cash}`);
+      const lease = page.getByRole('button', { name: 'Leasen', exact: true });
+      await tap(model);
+      await page.waitForTimeout(200);
+      if (!await lease.isVisible()) {
+        const details = await page.evaluate(() => ({ selected: window.__game.view.selected,
+          buttons: [...document.querySelectorAll('button')].filter(b => b.offsetWidth && b.offsetHeight).map(b => b.textContent).slice(-20) }));
+        throw new Error(`Aircraft choice did not open on ${from}–${to}: ${JSON.stringify(details)}`);
+      }
+      await tap(lease);
+      if ((await observe()).planes !== before.planes + 1) throw new Error(`Leasing did not add an aircraft for ${from}–${to}`);
+      record(`lease aircraft for ${from}–${to}`);
+    }
+    if (slot === 6) {
+      const before = await observe();
+      if (!before.unlocked.includes('AMS')) throw new Error('Amsterdam is not open at the planned decision');
+      await closeSide();
+      await drag('BER', 'AMS');
+      if ((await observe()).routes.length !== before.routes.length + 1) throw new Error('Touch route BER–AMS was not created');
+      record('open BER–AMS');
+    }
+    if (slot >= 8 && slot * interval < minutes * 60) {
+      const decision = await nextNetworkDecision();
+      if (decision?.kind === 'route') {
+        const before = await observe();
+        await closeSide();
+        await drag(decision.from, decision.to);
+        if ((await observe()).routes.length !== before.routes.length + 1) throw new Error('The planned route was not created');
+        record(`open ${decision.from}–${decision.to}`);
+      } else if (decision?.kind === 'plane') {
+        const before = await observe();
+        await selectRoute(decision.from, decision.to);
+        const model = await revealModel();
+        if (await model.isDisabled()) throw new Error('The planned aircraft is unavailable');
+        await tap(model);
+        const lease = page.getByRole('button', { name: 'Leasen', exact: true });
+        await lease.waitFor({ state: 'visible', timeout: 5000 });
+        await tap(lease);
+        if ((await observe()).planes !== before.planes + 1) throw new Error('The planned aircraft was not added');
+        record(`lease aircraft for ${decision.from}–${decision.to}`);
+      } else if (decision?.kind === 'price') {
+        await selectRoute(decision.from, decision.to);
+        const priceButton = await revealInSide(page.locator('[data-price-preview]:visible').first());
+        await tap(priceButton);
+        const slider = page.locator('#route-price-slider:visible');
+        await slider.waitFor({ state: 'visible', timeout: 5000 });
+        const box = await slider.boundingBox();
+        if (!box) throw new Error('Price slider is not visible');
+        const x = box.x + 8 + (box.width - 16) * decision.index / Math.max(1, decision.count - 1);
+        await page.touchscreen.tap(x, box.y + box.height / 2);
+        if (Number(await slider.inputValue()) !== decision.index) throw new Error('Touch did not select the planned price');
+        await tap(page.getByRole('button', { name: 'Preis übernehmen', exact: true }));
+        const changed = await page.evaluate(([a, b, price]) => {
+          const r = window.__game.state.routes.find(route => (route.a === a && route.b === b) || (route.a === b && route.b === a));
+          return r?.price === price;
+        }, [decision.from, decision.to, decision.price]);
+        if (!changed) throw new Error('The planned price was not applied');
+        record(`change price on ${decision.from}–${decision.to}`);
+      }
+    }
     if (slot * interval % 60 === 0) console.log(JSON.stringify({ seconds: slot * interval, state: await observe(), errors }));
   }
   if (errors.length) throw new Error(errors.join('\n'));
@@ -110,7 +333,7 @@ try {
   const longestGapSeconds = Math.max(...decisionGaps(actions, duration));
   console.log(JSON.stringify({ actions, durationSeconds: duration, longestGapSeconds,
     targetMet: duration === 600 && longestGapSeconds <= 45,
-    limitations: 'Only the opening is automated; later meaningful decisions and iPad play remain unverified.' }));
+    limitations: 'Network, fleet and price decisions only; airport upgrades and iPad play remain unverified.' }));
   if (process.env.HT_REQUIRE_ACTIVE === '1' && (duration !== 600 || longestGapSeconds > 45)) {
     throw new Error(`Active ten-minute target not met: ${duration} seconds, longest decision gap ${longestGapSeconds} seconds`);
   }
