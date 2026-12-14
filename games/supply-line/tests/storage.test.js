@@ -161,3 +161,21 @@ test('an invalid building entry in a main save does not hide the playable backup
     assert.deepEqual(loaded.buildings, previous.buildings);
   }
 });
+
+test('invalid enemy or carrier entries do not hide the playable backup', () => {
+  const device = memory();
+  const saver = createSaver('supply-line', createStorage(() => device));
+  const previous = createState(13);
+  const current = createState(13);
+  current.gold += 10;
+  assert.equal(saver.save(previous), true);
+  assert.equal(saver.save(current), true);
+  for (const field of ['enemies', 'carriers']) {
+    for (const invalid of [null, 42, 'entry', []]) {
+      device.setItem('supply-line:save', JSON.stringify({ ...current, [field]: [invalid] }));
+      assert.equal(saver.load().gold, previous.gold, `${field}: invalid entry falls back`);
+    }
+  }
+  device.setItem('supply-line:save', JSON.stringify(current));
+  assert.equal(saver.load().gold, current.gold, 'valid current save remains preferred');
+});
