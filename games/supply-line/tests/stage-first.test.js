@@ -47,7 +47,7 @@ test('ui and main use the tap rule and name the waiting card on the button', () 
   assert.match(ui, /function waveTap\(\)/);
   assert.match(ui, /waitingTitle,/);
   const main = read('src/main.js');
-  assert.match(main, /if \(!ui\.waveTap\(\)\) return;/);
+  assert.match(main, /if \(!ui\.waveTap\(\) \|\| !callTap\(state, callForecast\(\)\)\) return;/); // QA-SOFORT 14.12.: forecast first
   assert.match(main, /ui\.setWave\(news, t\('Zuerst lesen ›'\)/);
 });
 

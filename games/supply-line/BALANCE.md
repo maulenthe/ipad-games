@@ -2,6 +2,19 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-14 – v0.344.1, HQ mit Weiche und Depot mit Weiche auf den längeren Karten nachgemessen (SL-Lead, `tests/hq-rollout-try.mjs`, Seeds 1–3, Leicht und Schwer)
+| Karte | Bot | ohne Wahl | Leitstelle | Zeughaus | Lektion |
+|---|---|---|---|---|---|
+| Bergpass | Fuß / Hang | 18 ♥ / L12 | 18 / L12 | 18 / L12 | bricht: `VALLEY_P` gewinnt mit der Leitstelle (`bergpass.test.js`) |
+| Hafenfestung | alle / Mitte | 15 ♥ / L3 | 15 / L3 | 15 / L3 | bricht: Leitstelle – der erste Sturm kostet ein blindes Netz nur 2 ♥ (`storm-cause.test.js`), der Tross fällt schon W12 (`convoy.test.js`) |
+| Eisgang | Brücke / ohne Flak / Eis / Ecke | 13 ♥ / L16 / L13 / L12 | 13 / L16 / L13 / L12 | 15 / L16 / L13 / L12 | bricht: mit dem Frostsee-Nachschub und der Leitstelle verliert der Brücken-Bot (`campaign-supply2.test.js`) |
+| Salzküste | Säure / Armbrust | 20 ♥ / L23 | 20 / **8 ♥** | 20 / L23 | bricht: Armbrust allein gewinnt mit der Leitstelle |
+| Vorposten | verbunden / getrennt | 16 / 14 ♥ | 12 / 15 | 12 / 15 | verbundenes Netz −4 ♥ |
+| Frostsee | Flak / Armbrust | 19 ♥ / L18 | 19 / L18 | 19 / L18 | hält – aber Probe „★ als Tausch“ läuft dort |
+| Ausgeschöpft | Haupt / ohne Weg | 17 / 3 ♥ | L21 / L22 | L21 / L22 | bricht |
+**Depot mit Weiche, Nordlager:** `EAST_N` 12 ♥ ohne Wahl, Umschlag 5 ♥, Arsenal 9 ♥ (die anderen Bots verlieren wie vorher) – Umschlag leert die Wälder weiter zu früh.
+**Folgerung:** Keine weitere Karte bekommt heute die HQ- oder Depot-Wahl. Nach dem Spaß-Tor „★ als Tausch“ ist Frostsee der erste Kandidat (beide Wege halten).
+
 ## 2026-12-14 – v0.343.0, Weichen im gleichen Platz: welcher Weg gewinnt? (SL-Lead, `tests/switch-niche-try.mjs`)
 Hauptbot je Karte mit seinem besten Plan aus `tech-pick.mjs` (Tabelle unten), Normal, Seed 1. Je Weiche beide Seiten im gleichen Forschungs-Platz (die Seite im Plan getauscht; fehlt die Weiche, an ihrem frühesten Platz und am Ende; Weiche II mit der Weiche-I-Seite des Plans oder mit jeder). Kohlental hat keine Weiche. „Besser“ = mehr ♥, bei Gleichstand ≥ 1 Punkt mehr Turmzeit mit Munition.
 | Weiche | Seite A gewinnt auf | Seite B gewinnt auf | sonst gleich |

@@ -123,16 +123,17 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 71. ~~**NK-147 Schilder neben offenen Fenstern (v0.121.1, QA-Spaß 14.12.)**~~ – erledigt: `beginSigns(edge)` merkt sich den Rand des Fensters, `drawBadge` rückt jedes Schild links davon (Strich zum Weg bleibt); `sheetEdge` gilt auch bei offenem Bau-Menü (`ui.isSheetOpen()`). Test `sign-edge.test.js`.
 72. ~~**NK-148 Ginster sichtbar (v0.121.2, QA-Spaß 14.12.)**~~ – erledigt: `THEME.heath.gorseMargin/gorseSize/gorseBloom`, kräftigeres Gelb; weiter nur außerhalb des größten Baugebiets. Test: ≥ 5 Büsche im ersten Bild (`landscape-forms.test.js`).
+73. ~~**NK-149 Herbst in der Steinkrone, Weiden an der Furt (v0.122.0, 3.0 Punkt 6, Übergabe 14.12.)**~~ – erledigt: `src/autumn.js` (`leafSpots`: Laubteppiche an Wald, Hügel, Felsen; lose Blätter zu dritt; Laubhaufen am Straßenrand außerhalb `autumnOutside`; `drawFallingLeaves` in `drawWeather`), `src/ford.js` (`roadCrossings` für Brücke und Furt, `willowSpots` in Gruppen, `paintFord`), Weidenfurt `look: 'ford'`. Werte `THEME.autumn`, `THEME.ford`, `THEME.weather.leaves`. Test `autumn-ford.test.js`.
 
-### Übergabenotiz (2026-12-14, v0.121.2)
+### Übergabenotiz (2026-12-14, v0.122.0)
 
-- **Gelände:** `paintLandscape` malt einmal ins statische Bild. Berge `mountain`, Kuppen `crag`, Hügel `hill`, Küste `paintCoast` (`src/coast.js`), Moor `src/moor.js` (Tümpel = `terrain.pools`, echte Bausperre), Winter `src/frost.js`.
-- **Gesicht je Karte:** Heide (`heathCover`), Moor (`paintMoor`), Winter (`paintFrostCover`, Hügel `snowHill`, Wehen im Windschatten) und Küste haben eigene Bedeckung; Farben in `THEME.looks.<look>`, Werte in `THEME.<look>`.
+- **Gelände:** `paintLandscape` malt einmal ins statische Bild. Berge `mountain`, Kuppen `crag`, Hügel `hill`, Küste `src/coast.js`, Moor `src/moor.js` (Tümpel = echte Bausperre), Winter `src/frost.js`, Herbst `src/autumn.js`, Flussaue `src/ford.js`.
+- **Gesicht je Karte:** jede Karte außer Kronland/Graupass hat eigene Bedeckung; Farben in `THEME.looks.<look>`, Werte in `THEME.<look>`. Flussquerung: `roadCrossings` → `bridge` oder `paintFord`.
 - **Bergfried:** Stufe = `castleProjectLevel`; Werte in `CONFIG.castle`; Fenster `openKeep`; Burghof `keep-yard.js`.
 - **Mauern/Licht/Dorf:** `render-walls.js`, `drawLights`, `villagers`, `farmPlots`, `windGust`.
-- **Werkzeug:** Bild einer Karte: `window.__game.start(map, seed)`, `dispatch({ type: 'startNight' })`, dann `cam.zoom/x/y` setzen.
+- **Werkzeug:** Bild einer Karte: `window.__game.start(map, seed)`, dann `cam.zoom/x/y` setzen.
 - **Schilder:** alle über `drawBadge` (`render-signs.js`, weichen per `freeRow` aus, bleiben links vom offenen Fenster); Hügel-Schild zuletzt.
-- Nächstes: Gebäude mit mehr Details über `assets/requests.json` (ein Sprite-Blatt); dann Steinkrone (Herbst) und Weidenfurt mit eigener Bedeckung prüfen (Laubhaufen, Furt mit Kieseln).
+- Nächstes: NK-150 „Eis trägt“ (Frostmark, QA-Idee 14.12.); dann Gebäude mit mehr Details über `assets/requests.json` (ein Sprite-Blatt).
 
 ## Frühere Prüfpunkte
 

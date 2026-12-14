@@ -372,8 +372,8 @@ test('the campaign is a path: each map opens after the one before it is won', ()
 
 test('every map has its own face: a story, and the later maps their own season and enemy', () => {
   for (const id of CONFIG.campaignOrder) assert.ok(CONFIG.campaigns[id].story?.length > 20, id);
-  const later = ['citadel', 'moor', 'frost', 'heath', 'cliff', 'deepwood', 'summit'];
-  assert.deepEqual(later.map(id => CONFIG.campaigns[id].terrain.look), ['autumn', 'moor', 'winter', 'heath', 'coast', 'deepwood', 'alpine']);
+  const later = ['citadel', 'ford', 'moor', 'frost', 'heath', 'cliff', 'deepwood', 'summit'];
+  assert.deepEqual(later.map(id => CONFIG.campaigns[id].terrain.look), ['autumn', 'ford', 'moor', 'winter', 'heath', 'coast', 'deepwood', 'alpine']);
   // The first new enemy of each new map comes in the first two nights.
   const early = (id) => new Set(CONFIG.campaigns[id].waves.slice(0, 2).flatMap(w => w.groups.map(g => g.type)));
   assert.ok(early('ford').has('ram'));

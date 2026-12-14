@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.122.0 · 2026-12-14 · Herbstlaub und eine Furt mit Weiden
+
+- **Steinkrone im Herbst:** Laub in Gold, Rost und Braun liegt am Waldrand, am Fuß der Hügel und neben den Felsen. Lose Blätter liegen auf der Wiese, Laubhaufen am Straßenrand vor dem Dorf, und über dem Dorf fallen Blätter und drehen sich im Wind.
+- **Weidenfurt hat seine Furt:** Der Furtweg quert den Fluss jetzt durch flaches Wasser über Kies und Trittsteine statt über eine Brücke. An beiden Ufern stehen Trauerweiden in kleinen Gruppen mit hängenden Zweigen. Die Wiese an der Flussaue ist frischer grün.
+
 ## v0.121.2 · 2026-12-14 · Der Ginster blüht
 
 - **Gelber Ginster auf der Rabenhöhe:** Die Ginsterbüsche sind größer, blühen kräftiger gelb und wachsen näher am Dorf. Schon im ersten Bild siehst du die gelben Büsche zwischen dem Heidekraut. Auf dem Baugebiet wächst weiter kein Busch.
