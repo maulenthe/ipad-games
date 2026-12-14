@@ -837,6 +837,7 @@ export function createRenderer(canvas) {
     const hudEdge = cam.y + (view.hudBottom - cam.viewH / 2) / z;
     const { bottomPadding } = THEME.attackEdge;
     beginSigns(view.sheetEdge ?? Infinity, { left: cam.x - cam.viewW / 2 / z + THEME.signs.screenMargin / z,
+      right: cam.x + cam.viewW / 2 / z - THEME.signs.screenMargin / z,
       bottom: cam.y + (cam.viewH / 2 - bottomPadding) / z });
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);

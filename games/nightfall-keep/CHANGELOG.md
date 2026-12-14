@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.124.1 · 2026-12-14 · Die Karte zeigt ihren Weg
+
+- **Die Karte zu einem neuen Weg verdeckt den Weg nicht mehr.** Öffnet sich am Morgen eine Karte wie „Das Eis trägt: Eispfad“, schiebt sich das Bild einmal so, dass der neue Weg, sein Schild und die Stelle auf dem Eis rechts neben der Karte liegen.
+- Schilder am rechten Bildrand (zum Beispiel „✦ Schwächste Stelle“) laufen nicht mehr aus dem Bild.
+
 ## v0.124.0 · 2026-12-14 · Das Ziel auf einen Blick
 
 - **Der Kasten oben zeigt das Ziel in Zeilen statt in einem Textblock.** Jede Zeile hat ein Symbol und kurze Werte: ⚔️ Belagerung mit „+50 % Gegner“ und „+30 % LP“, 💀 Endgegner mit der Nacht (rot, wenn er heute Nacht kommt), in Endlos die überstandenen Nächte und die nächste Nacht.

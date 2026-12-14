@@ -5,7 +5,7 @@ import { CONFIG } from '../src/config.js';
 import { createState } from '../src/sim/state.js';
 import { isVanguard, planNight, siegeInfo, waveDef } from '../src/sim/waves.js';
 import { raidHit } from '../src/sim/night-report.js';
-import { buildingNight, lastNight, lessonFor } from '../src/sim/campaign.js';
+import { buildingNight, lastNight, lessonFor, lessonSpots } from '../src/sim/campaign.js';
 import { deserialize } from '../src/sim/save-format.js';
 import { greedyBot, place, playGame, runNight, villageBot } from './helpers.js';
 import { dropLoot, lootCap, lootLeft, plunderSummary, plunderTarget, plunderTargets, takeLoot } from '../src/sim/plunder.js';
@@ -80,6 +80,24 @@ test('a new road of the second act: quiet before its night, attacked on its nigh
   assert.equal(buildingNight(state, 'palisade'), 1);
   state.night = road.opens - 1;
   assert.equal(lessonFor(state), null);
+});
+
+test('QA 14.12.: the Eispfad card names the spots to keep free – the ice crossing on the brook and the road entrance', async () => {
+  const { distToPolyline } = await import('../src/sim/terrain.js');
+  const state = createState(3, 'normal', 'frost');
+  const road = state.paths.find(p => p.opens > 1);
+  state.night = road.opens;
+  const spots = lessonSpots(state, lessonFor(state));
+  const { river } = CONFIG.campaigns.frost.terrain;
+  assert.ok(spots.length >= 2);
+  assert.ok(distToPolyline(river.pts, spots[0].x, spots[0].y) < 4, 'first spot lies on the ice');
+  const entrance = spots.at(-1);
+  assert.ok(road.pts.some((q, i) => i && distToPolyline([[road.pts[i - 1].x, road.pts[i - 1].y], [q.x, q.y]], entrance.x, entrance.y) < 1), 'last spot lies on the road');
+  // A Kronland lesson (no road) keeps the camera where it is.
+  const kron = createState(3, 'normal', 'short');
+  kron.night = 2;
+  const lesson = lessonFor(kron);
+  assert.deepEqual(lessonSpots(kron, lesson), []);
 });
 
 test('save v24 -> v25: the roads learn their first night, and the new road comes in', () => {

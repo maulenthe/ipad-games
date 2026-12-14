@@ -213,6 +213,8 @@ export function createSignPainter(ctx) {
     x = Math.min(x, sheetEdge - w / 2 - THEME.signs.gap / z);
     // QA-like check 14.12.: a hill sign at the screen corner hid half under the build button.
     if (screen) {
+      // QA-like check 14.12. (Frostmark): the weak-point sign ran off the right edge of the screen.
+      if (screen.right != null) x = Math.min(x, screen.right - w / 2 - THEME.signs.gap / z);
       x = Math.max(x, screen.left + w / 2 + THEME.signs.gap / z);
       y = Math.min(y, screen.bottom - h / 2);
     }

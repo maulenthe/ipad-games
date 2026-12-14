@@ -128,6 +128,8 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 75. ~~**NK-151 Das Ziel auf einen Blick (v0.124.0, Lesbarkeit, CLAUDE.md Grundsatz 9)**~~ – erledigt: `goalRows(state, guiding)` in `src/hud-goals.js` (Zeilen `siege`, `boss`, `keep`, `endless`, `forecast`; Test `hud-goals.test.js`), Zeilen und Burg-Knopf in `ui.js` (`goalRow`, `handlers.onShowKeep` → `openKeep`), CSS `.goal-*`; Kopfleiste `align-items: flex-start`. Schilder bleiben im Bild (`beginSigns(edge, { left, bottom })`, `THEME.signs.screenMargin`, Test `sign-edge.test.js`).
 
+76. ~~**NK-152 Karte verdeckt den Eispfad (v0.124.1, QA 14.12. SOFORT)**~~ – erledigt: `lessonSpots(state, lesson)` in `sim/campaign.js` (Eis-Querung + Einfahrt; Test in `siege.test.js`), `frameLesson` in `main.js` schiebt die Kamera einmal je Nacht rechts neben die Karte (`ui.lessonRect`, `CONFIG.camera.lessonView`). Schilder bleiben auch rechts im Bild (`screen.right` in `drawBadge`, Test `sign-edge.test.js`).
+
 ### Übergabenotiz (2026-12-14, v0.124.0)
 
 - **Gelände:** `paintLandscape` malt einmal ins statische Bild; Küste `coast.js`, Moor `moor.js`, Winter `frost.js`, Herbst `autumn.js`, Flussaue `ford.js`. Farben `THEME.looks.<look>`.

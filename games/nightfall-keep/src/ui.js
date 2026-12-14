@@ -792,6 +792,8 @@ export function createUI(root, handlers) {
     },
     setScout,
     setLesson,
+    /** Screen rectangle of the open (not folded) lesson card, or null. */
+    lessonRect: () => (scout.classList.contains('lesson') && !scout.classList.contains('hidden') && !scout.classList.contains('folded') ? scout.getBoundingClientRect() : null),
     isModalOpen: () => !modal.classList.contains('hidden'),
     setDebug(text) {
       debug.classList.toggle('hidden', text == null);

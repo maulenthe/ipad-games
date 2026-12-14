@@ -1,6 +1,7 @@
 import { CONFIG } from '../config.js';
 import { buildCostOf } from './rules.js';
-import { iceRoad, terrainOf } from './terrain.js';
+import { iceRoad, roadCrossings, terrainOf } from './terrain.js';
+import { attackEntrance } from './map.js';
 
 export function lastNight(state) {
   if (state.campaign === 'endless') return null;
@@ -18,6 +19,16 @@ export function lessonFor(state) {
   const ice = iceRoad(terrainOf(state), road);
   return { night: state.night, pathId: road.id, buildings: ['palisade'], title: (ice ? 'Das Eis trägt: ' : 'Neuer Weg: ') + road.name,
     text: `${ice ? 'Der Bach ist fest zugefroren. Ab heute Nacht kommt der Feind auch über das Eis, ohne Brücke' : 'Der Feind hat einen neuen Weg gefunden. Ab heute Nacht kommt er auch'} über ${road.name}. Heute ist es nur die Vorhut (${Math.round(CONFIG.nights.newRoadShare * 100)} %): Sie plündert Häuser und Höfe nahe der Straße. Ab morgen kommt die volle Stärke. Ziehe dort einen Mauerzug und stelle Türme dahinter.` };
+}
+
+/** QA 14.12.: world points the camera keeps free of a road card – where the road comes in, and where it crosses the ice. */
+export function lessonSpots(state, lesson) {
+  const road = lesson.pathId != null ? state.paths[lesson.pathId] : null;
+  if (!road) return [];
+  const T = terrainOf(state);
+  const ice = iceRoad(T, road) ? roadCrossings(T.river.pts, [road.pts.map((q) => [q.x, q.y])]).map(([x, y]) => ({ x, y })) : [];
+  const { x, y } = attackEntrance(road);
+  return [...ice, { x, y }];
 }
 
 /** First night a building can be built for on this map (1 = from the start). */

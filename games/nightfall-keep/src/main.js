@@ -20,7 +20,7 @@ import { buildRadius, siteBonus, terrainOf } from './sim/terrain.js';
 import { buildingEffect, planWallLine, suggestWallLine, wallEffect } from './sim/wall-line.js';
 import { detourCorner } from './sim/detour.js';
 import { pairDots, pairSpots, placementLinks } from './sim/synergies.js';
-import { buildingNight, castleProjectLevel, lessonFor, nightLabel, registerResult } from './sim/campaign.js';
+import { buildingNight, castleProjectLevel, lessonFor, lessonSpots, nightLabel, registerResult } from './sim/campaign.js';
 import { scoutNight, waveDef } from './sim/waves.js';
 import { unguardedRoads, weakPoint } from './sim/weak-point.js';
 import { guideStep, advance, buildTarget, campaignUnlocked, findSite, firstTip, restartGuide, roadFront } from './tutorial.js';
@@ -371,6 +371,19 @@ function showGaps(closes) {
   }
 }
 
+/** QA 14.12.: the card of a new road must not cover that road – pan its entrance (and ice crossing) right of the card, once a night. */
+let lessonFramed = '';
+function frameLesson(lesson) {
+  const key = state.campaign + state.night;
+  const card = lessonFramed !== key && ui.lessonRect();
+  if (!card) return;
+  lessonFramed = key;
+  const { side, top, bottom } = CONFIG.camera.lessonView;
+  const rect = { left: card.right + side, top: Math.max(CONFIG.camera.hudTop, ui.hudBottom()) + top,
+    right: cam.viewW - side, bottom: cam.viewH - bottom };
+  for (const p of lessonSpots(state, lesson)) panToShow(cam, p.x, p.y, rect);
+}
+
 function previewPlacement(x, y) {
   previewAt(screenToWorld(cam, x, y));
 }
@@ -561,7 +574,7 @@ const loop = createLoop({
     const guided = Boolean(currentGuide());
     const hidden = guided || state.phase !== 'day' || scoutClosed === state.campaign + state.night;
     const lesson = hidden ? null : lessonFor(state);
-    if (lesson) ui.setLesson(state, lesson, bare);
+    if (lesson) { ui.setLesson(state, lesson, bare); frameLesson(lesson); }
     else ui.setScout(state, hidden ? null : scout.find(({ fresh, answer }) => fresh && answer) ?? null);
     ui.update(state, { hint: open ? `${open.count} ${open.count === 1 ? CONFIG.enemies[open.type].name : CONFIG.enemies[open.type].plural} · Baue ${CONFIG.buildings[open.answer.building].name}` : '',
       approach: speed > 0 && canAdvanceApproach(state),

@@ -32,3 +32,12 @@ test('signs: a sign at the screen corner stays right of the left edge and above 
   assert.ok(box.x >= 0, `sign starts at ${box.x}`);
   assert.ok(box.y + box.h <= 700 + 1e-6, `sign ends at ${box.y + box.h}`);
 });
+
+test('signs: a sign at the right screen edge stays inside the screen', () => {
+  const ctx = fakeCtx();
+  const { beginSigns, drawBadge } = createSignPainter(ctx);
+  beginSigns(Infinity, { left: 0, right: 1180, bottom: 700 });
+  drawBadge(1100, 300, '✦ Schwächste Stelle · 868 LP gegen 41 Schaden/s', 1, '#000', '#fff');
+  const [box] = ctx.boxes;
+  assert.ok(box.x + box.w <= 1180, `sign ends at ${box.x + box.w}`);
+});
