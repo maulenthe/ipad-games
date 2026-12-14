@@ -1,6 +1,7 @@
 // SL-Lead 12.12. (Ausblick aufs Finale, Probe Nordlager): bot state after wave <wave> (EAST_N, Meisterstufe researched,
 // nothing on tier 3), preview open, screenshot when the finale chip is there.
-// node games/supply-line/tests/shot-finale.mjs <out.png> [wave] [lang] [difficulty] [nordlager|salzkueste|ausgeschoepft]
+// node games/supply-line/tests/shot-finale.mjs <out.png> [wave] [lang] [difficulty] [nordlager|salzkueste|ausgeschoepft|polarnacht]
+// polarnacht (14.12.): BRIDGE_P until W19, then no more builds (a player who saves gold) up to <wave>.
 // Env TOWER=crossbow: then open the first crossbow (upgrade cards with „für alle“ and the finale verdict).
 import { startServer } from '../../../scripts/serve.mjs';
 import { serialize } from '../src/sim/save-format.js';
@@ -8,17 +9,27 @@ import { playBot } from './helpers.js';
 import { EAST_N } from './bots-nord.js';
 import { ACID_S } from './bots-salz.js';
 import { MAIN_A } from './bots-ausg.js';
+import { BRIDGE_P } from './bots-polar.js';
+import { CONFIG } from '../src/config.js';
+import { step } from '../src/sim/state.js';
+import { startWave } from '../src/sim/waves.js';
 
 const [out, wave = '22', lang = 'de', difficulty = 'normal', mapId = 'nordlager'] = process.argv.slice(2);
 const BOTS = {
   nordlager: [EAST_N, { retire: true, tierCap: 2 }],
   salzkueste: [ACID_S, { grow: true }],
   ausgeschoepft: [MAIN_A, { spend: 'surplus', retire: true }],
+  polarnacht: [BRIDGE_P, { tierCap: 2 }],
 };
 const [bot, extra] = BOTS[mapId];
 let snap = null;
-playBot(bot, { mapId, rules: 'campaign', spend: true, seed: 1, difficulty, untilWave: Number(wave), ...extra,
+const hold = mapId === 'polarnacht' ? 19 : Number(wave);
+const end = playBot(bot, { mapId, rules: 'campaign', spend: true, seed: 1, difficulty, untilWave: hold, ...extra,
   onWave: (s) => { if (s.wave === Number(wave) && s.phase === 'build') snap = JSON.parse(JSON.stringify(s)); } });
+if (hold < Number(wave)) {
+  while (!(end.wave === Number(wave) && end.phase === 'build')) { if (end.phase === 'build') startWave(end, true); step(end, 1 / CONFIG.sim.tickRate); }
+  snap = end;
+}
 const save = serialize(snap);
 let pw;
 for (const name of ['playwright', '/opt/npm-tools/node_modules/playwright/index.mjs']) {

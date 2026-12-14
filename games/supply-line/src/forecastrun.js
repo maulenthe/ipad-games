@@ -181,7 +181,11 @@ export function createForecastRun(host) {
         else if (what === 'supply') {
           // QA-SOFORT 13.12.: full ammo turned the march – does the supply fix of the defeat window turn it, too?
           const sup = finaleSupply(state, fin.cur.base?.empty);
-          if (!sup) { if (!fin.todo.length) fin.shown = fin.cur; continue; }
+          if (!sup?.s) {
+            fin.cur.supply = sup ? { fix: sup.fix, good: sup.good, field: sup.field, res: null } : null; // no free field: nothing to march
+            if (!fin.todo.length) fin.shown = fin.cur;
+            continue;
+          }
           fin.job = { what, plan: sup, job: marchStart(sup.s, state) };
         } else {
           const plan = finalePlan(state, what);

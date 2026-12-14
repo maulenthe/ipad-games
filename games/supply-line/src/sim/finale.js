@@ -20,6 +20,7 @@ import { mapFields } from './fields.js';
 import { topUp, emptyCause } from './forecast.js';
 import { goldPlanState, trialState } from './trial.js';
 import { ammoBalance } from './supply.js';
+import { checkPlacement } from './buildings.js';
 
 const DT = 1 / CONFIG.sim.tickRate;
 
@@ -121,8 +122,8 @@ export function finaleAmmo(base, full) {
 }
 
 /**
- * QA-SOFORT 13.12.: the copy with the supply fix of the empty towers built ({ s, fix, good }: fixFor shape), or null
- * when a field ran dry (more works there do not help), nothing is short by the balance or the fix cannot be built.
+ * QA-SOFORT 13.12.: the copy with the supply fix of the empty towers built ({ s, fix, good }: fixFor shape), or
+ * { s: null, fix, good, field } when no field of `field` is free in the network, or null when a field ran dry (more works there do not help), nothing is short by the balance or the fix cannot be built.
  * No empty tower at the end of the march (lost mid-wave): the most common tower with ammo. good: what is short.
  */
 export function finaleSupply(state, empty) {
@@ -135,7 +136,20 @@ export function finaleSupply(state, empty) {
   }
   const fix = type ? ammoBalance(state, type)?.fix : null;
   const s = fix?.types.length ? trialState(state, 'supply', fix) : null;
-  return s ? { s, fix, good: empty?.good ?? def(type).tower.ammo } : null;
+  const good = empty?.good ?? def(type)?.tower?.ammo;
+  if (s) return { s, fix, good };
+  // QA-Spaß 13.12. (Polarnacht W22: „Gold gespart, an Bolzen verloren“): the fix needs a field work (a sawmill) and
+  // the fields of its good in the network have no room for it – the way is depots to a free field. s: null, field: that good.
+  const field = fix?.types.find((ty, i) => def(ty).terrain && room(state, ty) < fix.counts[i]);
+  return field ? { s: null, fix, good, field: Object.keys(def(field).recipe.out)[0] } : null;
+}
+
+/** Tiles where `type` can be built now (in the network, on its field). */
+function room(state, type) {
+  const map = getMap(state.mapId);
+  let n = 0;
+  for (let row = 0; row < map.rows; row++) for (let col = 0; col < map.cols; col++) if (checkPlacement(state, type, col, row).ok) n++;
+  return n;
 }
 
 /** Today's gold as upgrades on one path (CONFIG.finale.paths), or null when the gold buys none. */
@@ -156,7 +170,7 @@ export function finaleRun(state) {
   const early = run(state, false, true);
   const full = run(state, true);
   const sup = finaleAmmo(base, full) ? finaleSupply(state, base.empty) : null;
-  const supply = sup ? { fix: sup.fix, good: sup.good, res: run(sup.s) } : null;
+  const supply = sup ? { fix: sup.fix, good: sup.good, field: sup.field ?? null, res: sup.s ? run(sup.s) : null } : null;
   let plan = null;
   for (const path of CONFIG.finale.paths) {
     const p = finalePlan(state, path);

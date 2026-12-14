@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.346.0 – 2026-12-14 · Polarnacht: Ausblick aufs Finale
+- **Die Wellen-Vorschau zeigt in der Polarnacht nach Welle 20 das Finale.** Wie im Nordlager rechnet sie alle Wellen bis Welle 25 durch: Was passiert, wenn du nichts mehr baust? Was bringt mehr Nachschub, was bringt dein Gold als Ausbau? Jeder Weg steht mit Preis und Ergebnis da.
+- **Die echte Gefahr steht jetzt im Bild.** Wer ab Welle 19 Gold spart, verliert schon in Welle 22 – die Bolzen gehen aus, nicht die Brut ist schuld. Die Vorschau sagt das vorher: „Niederlage schon in Welle 22 · Türme ohne Munition“.
+- **Neuer Nachschub-Weg: „Depots zu einem freien Feld mit Holz, dort mehr Werke“.** Sind alle Wälder in deinem Netz belegt, nennt die Vorschau diesen Weg mit dem Ergebnis bei voller Munition. Das gilt auf allen Karten mit Ausblick.
+- **Die Lernkarte „Feuer fängt die Brut“ nennt nur noch Problem und Frist** („Feuer für Welle 25 braucht eine Pumpe bis Welle 22“), nicht mehr das ganze Rezept. Den Vergleich machst du selbst in der Vorschau.
+
 ## v0.345.5 – 2026-12-14 · Kein Versehen mehr am Wellen-Knopf
 - **Ein Tipp in „Prognose rechnet …“ ruft nichts, auch nicht mit dem nächsten Tipp.** Nach so einem Tipp nimmt der Knopf 1 Sekunde lang keinen Ruf an, sobald der Preis dasteht. Vorher rief ein schneller zweiter Tipp in Kohlental W10 eine Welle, die 17 von 20 ♥ kostete.
 - **Kostet ein Ruf mindestens die Hälfte deiner ♥, fragt der Knopf zweimal** – wie bei „✗ Niederlage“: Der erste Tipp zeigt „Nochmal tippen: Welle 10 rufen“, erst der zweite ruft.

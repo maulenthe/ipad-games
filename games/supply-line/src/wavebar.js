@@ -361,11 +361,14 @@ export function finaleView(r, advice = true) {
   if (ammo) {
     const res = sup?.res ?? r.full;
     const move = dry || (!sup?.res && b.empty?.move ? b.empty.field ?? b.empty.good : null); // Der letzte Wald (14.12.): a full field waits
+    // QA-Spaß 13.12. (Polarnacht): every field of the good in the network is taken – depots to a free one.
+    const room = !move && !sup?.res && sup?.field;
     const text = move ? t('Nachschub: Werke auf ein volles Feld mit {good} umziehen · volle Munition: {end}', { good: CONFIG.goods[move]?.name ?? move, end: end(r.full) })
+      : room ? t('Nachschub: Depots zu einem freien Feld mit {good}, dort mehr Werke · volle Munition: {end}', { good: CONFIG.goods[room]?.name ?? room, end: end(r.full) })
       : sup?.res ? t('Nachschub: {parts} ({gold} Gold) → {end}', { parts: sup.fix.types.map((ty, i) => fixPart(ty, sup.fix.counts[i])).join(', '), gold: int(sup.fix.cost), end: end(sup.res) })
         : t('Nachschub: volle Munition → {end}', { end: end(r.full) });
     // QA-SOFORT 14.12.: „volle Munition“ alone names no build – that way is never the green ✓.
-    if (res) ways.push({ kind: 'supply', text, res, best: false, step: !!(move || sup?.res) });
+    if (res) ways.push({ kind: 'supply', text, res, best: false, step: !!(move || room || sup?.res) });
   }
   const p = r.plan;
   if (p?.plan?.ups?.length && p.res) {

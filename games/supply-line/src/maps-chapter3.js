@@ -554,7 +554,9 @@ export const CHAPTER_3 = {
           title: 'Feuer fängt die Brut', icon: 'flamer',
           text: 'Fällt ein Dampfkoloss, laufen seine 12 Schwärme weiter. Fällt er nah am Tor, kommen sie durch. Ein Flammenwerfer trifft mit einem Stoß alle Schwärme in seinem Kegel. Das Öl am Osttor ist gefroren: Eine Pumpe läuft erst 2 Wellen nach dem Bau.',
           tipHead: 'So geht’s:',
-          tip: 'Zwei Wege für Welle 25: Kette C am Osttor bis Welle 22 (Pumpe, Raffinerie, Flammenwerfer an der Kurve) – billig, aber nur mit Plan. Oder die Meisterstufe auf der harten Linie – teurer, geht auch spät.',
+          // QA-Spaß 13.12. (Stufe 2: „die Karte nennt das Rezept“): only the problem and the deadline – from W20 the
+          // preview shows the finale with price and result (CONFIG.finale.maps).
+          tip: 'Feuer für Welle 25 braucht eine Pumpe bis Welle 22. Nach Welle 20 zeigt die Wellen-Vorschau das Finale: was hält, was fehlt und was es kostet.',
         },
       ],
     },
@@ -716,7 +718,7 @@ export const CHAPTER_3_EN = {
       }, {
         locked: 'Comes after wave 19.', title: 'Fire catches the brood',
         text: 'When a steam colossus falls, its 12 swarms run on. If it falls near the gate, they get through. A flamer hits every swarm in its cone with one blast. The oil at the east gate is frozen: a pump runs only 2 waves after you build it.',
-        tipHead: 'How to:', tip: 'Two ways for wave 25: chain C at the east gate by wave 22 (pump, refinery, flamer at the bend) – cheap, but only with a plan. Or the master level on the hard line – dearer, works late too.',
+        tipHead: 'How to:', tip: 'Fire for wave 25 needs a pump by wave 22. After wave 20 the wave preview shows the finale: what holds, what is missing and what it costs.',
       }],
     },
   },

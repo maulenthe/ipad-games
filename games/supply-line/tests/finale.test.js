@@ -11,6 +11,7 @@ import { playBot } from './helpers.js';
 import { EAST_N, STAY_N } from './bots-nord.js';
 import { ACID_S } from './bots-salz.js';
 import { MAIN_A } from './bots-ausg.js';
+import { EN } from '../src/lang/en.js';
 
 // The research line of the Nordlager lesson: Meisterstufe researched, never bought (tierCap 2), state after wave 22.
 // Der letzte Wald (14.12.): the view tests below keep the forest of 12.12. (40 per tile; now 30), where the camp forest
@@ -246,4 +247,34 @@ test('finale line while measuring a build again: grey, no ways, no plan for spen
   const src = readFileSync(new URL('../src/forecastrun.js', import.meta.url), 'utf8');
   assert.match(src, /fin\.cur !== fin\.shown \? finaleBusy\(v\)/, 'finalePreview uses it while a new outlook runs');
   assert.match(src, /fin\.cur === fin\.shown \? finaleUpLine/, 'the upgrade card line waits, too');
+});
+
+// Spaß-Tor „Feuer am Osttor“ = bleibt (CEO 14.12.) → QA idea (Polarnacht, Stufe 2: „Gold gespart, W22 an Bolzen verloren“):
+// the finale outlook from W20. A player who saves from W19 on loses to the bolts, not to the brood; every forest in the
+// network is taken, so the supply way is depots to a free forest.
+test('Finale Polarnacht W20 (saved from W19): the bolts break the line, full ammo holds – the supply way is depots to a free forest', async () => {
+  const { BRIDGE_P } = await import('./bots-polar.js');
+  const { step } = await import('../src/sim/state.js');
+  const { startWave } = await import('../src/sim/waves.js');
+  assert.ok(CONFIG.finale.maps.includes('polarnacht'));
+  const s = playBot(BRIDGE_P, { mapId: 'polarnacht', rules: 'campaign', spend: true, tierCap: 2, seed: 1, untilWave: 19 });
+  while (!(s.wave === 20 && s.phase === 'build')) { if (s.phase === 'build') startWave(s, true); step(s, 1 / CONFIG.sim.tickRate); }
+  const r = finaleRun(s);
+  assert.equal(r.wave, 25);
+  assert.equal(r.base.won, false, 'building nothing more loses');
+  assert.ok(r.base.wave <= 23, `the line breaks before the brood (W${r.base.wave})`);
+  assert.equal(r.full.won, true, 'full ammo holds');
+  assert.equal(r.supply?.field, 'wood', 'no free forest in the network');
+  assert.equal(r.supply.res, null);
+  const v = finaleView(r);
+  assert.equal(v.level, 'low');
+  assert.match(v.ways[0].text, /^Nachschub: Depots zu einem freien Feld mit Holz, dort mehr Werke · volle Munition: hält/);
+});
+
+test('Finale view: no free field of the good – the supply way names depots to a free field and counts as a build', () => {
+  const lost = { won: false, wave: 22, lives: 11, empty: null };
+  const held = { won: true, wave: 25, lives: 6 };
+  const v = finaleView({ wave: 25, base: lost, early: lost, full: held, supply: { fix: { types: ['sawmill'], counts: [6] }, good: 'bolts', field: 'wood', res: null }, plan: null });
+  assert.deepEqual(v.ways, [{ kind: 'supply', text: 'Nachschub: Depots zu einem freien Feld mit Holz, dort mehr Werke · volle Munition: hält · −6 ♥', best: true }]);
+  assert.match(EN.text['Nachschub: Depots zu einem freien Feld mit {good}, dort mehr Werke · volle Munition: {end}'], /depots to a free field/);
 });

@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.345.5',
+  version: '0.346.0',
 };
 
 export const CONFIG = {
@@ -752,8 +752,10 @@ export const CONFIG = {
   // the last one the preview plays every wave up to the end on copies: without more builds, with full ammo, and with
   // today's gold on each of `paths`. maxTicks caps one march (40 min of match time); goldStep: gold bucket of the key.
   // Spaß-Tor 13.12. „bleibt“ → Balance 13.12.: the maps whose finale breaks after a calm middle (Salzküste W23 beetles,
-  // Ausgeschöpft W21 dry forest). Polarnacht and Hafenfestung break mid-map, where the next-wave forecast warns.
-  finale: { maps: ['nordlager', 'salzkueste', 'ausgeschoepft'], ahead: 5, paths: [0, 1], maxTicks: 48000, goldStep: 50 },
+  // Ausgeschöpft W21 dry forest). Hafenfestung breaks mid-map, where the next-wave forecast warns.
+  // Spaß-Tor „Feuer am Osttor“ = bleibt (CEO 14.12.) → QA idea: Polarnacht from W20. Measured (BRIDGE_P, no builds from
+  // W19): the bolts break the line in W22–W23 (full ammo holds), every forest in the network is taken – not the brood.
+  finale: { maps: ['nordlager', 'salzkueste', 'ausgeschoepft', 'polarnacht'], ahead: 5, paths: [0, 1], maxTicks: 48000, goldStep: 50 },
   // Ernte 07.12. (CEO: „Die Vorschau nimmt die Entscheidung ab“): a build in the build phase that changes the forecast
   // of the same wave pops „+5 ♥“ at the building (forecastjump.js). seconds: life of the pop, popIn: grow time,
   // lift/rise: tiles above the building centre at the start / risen by the end, fontPx/subPx/outlinePx: screen px,

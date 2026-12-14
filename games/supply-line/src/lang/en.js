@@ -1419,6 +1419,7 @@ export const EN = {
     'Ohne Bau: abwarten {wait} · Wellen früh rufen {early}': 'No more builds: wait {wait} · call waves early {early}',
     '{tower} leer – Feld mit {good} leer ab Welle {n}': '{tower} empty – {good} field runs dry in wave {n}',
     'Nachschub: Werke auf ein volles Feld mit {good} umziehen · volle Munition: {end}': 'Supply: move the works to a full {good} field · full ammo: {end}',
+    'Nachschub: Depots zu einem freien Feld mit {good}, dort mehr Werke · volle Munition: {end}': 'Supply: {good} – depots to a free field, more works there · full ammo: {end}',
     'Nachschub: {parts} ({gold} Gold) → {end}': 'Supply: {parts} ({gold} gold) → {end}',
     'Nachschub: volle Munition → {end}': 'Supply: full ammo → {end}',
     '{n} an {k} Türmen': '{n} on {k} towers',
