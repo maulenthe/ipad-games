@@ -11,5 +11,8 @@ export function deserialize(json) {
   if (!data || typeof data !== 'object' || typeof data.saveVersion !== 'number') {
     throw new Error('Ungültiger Spielstand');
   }
-  return applyModifiers(migrate(data));
+  const state = migrate(data);
+  // Every migrated match needs a building list; incomplete JSON must not mask a good backup.
+  if (!Array.isArray(state.buildings)) throw new Error('Unvollständiger Spielstand');
+  return applyModifiers(state);
 }

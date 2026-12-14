@@ -12,6 +12,7 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 - 13.12. · D6 Vorposten: Verbund-Bot auf Normal, Seeds 1–5: Sieg in W22 mit Saboteuren jeweils 16 ♥ und zwei Schnitten (34,5 Min.), ohne sie 14 ♥ (33,8 Min.). Ohne Saboteure fehlen auch Gegner; ein gleich starker Ersatz und ein menschlicher Spieltest fehlen.
+- 13.12. · D2 Folge: Ein syntaktisch gültiger Hauptstand ohne Gebäudeliste verdeckt das lesbare Backup nicht mehr. Die Prüfung nach Migration deckt diese Grundstruktur ab, nicht alle denkbaren beschädigten Zustände.
 - 13.12. · D2 Backup: War der Hauptstand defekt und wurde das Backup geladen, bleibt dieses bei einem anschließenden Schreibfehler erhalten; nach erfolgreichem Speichern wird wieder normal rotiert. Kein Spielstandsformat geändert; die Meldung eines Speicherfehlers bleibt offen.
 - 13.12. · D2: Tatsächlicher v40-Ausgeschöpft-Stand bis Welle 4 geprüft: Der Kartenumbau startet ihn bewusst bei Welle 0 neu; Seed, Schwierigkeit, Regeln und Erschwernisse bleiben, alte Bauten und Vorräte nicht. Der Nachbau nutzt erhöhtes Gold und erhöhte Leben.
 - 13.12. · D2 vorbereitet: Historischer v41-Code erschöpft auf Ausgeschöpft ein Waldvorkommen von 100 auf 0; Teil- und Leerstand behalten ihre Vorräte beim Laden und laufen identisch weiter. Die letzte laufende Produktion endet noch regulär. Gold und Leben sind für den Nachbau erhöht.
@@ -106,6 +107,8 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
   Vorschlag: 1. Modifikatoren wirken ab Welle 1 (Auswahl vor dem Start der Partie), oder „Depots teurer“ und „Ohne Forschung“ fallen weg, wenn die Wahl nach dem Sieg kommt. 2. „Gegner schneller“: +15 % → +10 %. „Ohne Forschung“ ab Welle 1 ist hart (Kohlental W14, Messing W12, Eisen W12 verloren), der Faktor ×1,5 passt dazu. 3. Bot-Test in `tests/modifiers.test.js` (`BRIDGE_R`, Rostfluss, Basis 15 + 19 Wellen): Jeder Modifikator kostet mindestens 1 Welle. Mit jedem Modifikator erreicht der Hauptbot auf allen 5 Karten mindestens Welle 12 (gemessen: kleinster Wert W12).
 
 ## Review Supply Line
+
+- 14.12. · Bergpass, Bot-Partien: Passiv verliert Welle 3; der aktive Bot gewinnt Normal mit 18 ♥ nach 38:57 und Leicht mit 30 ♥ nach 37:19. Ohne weiteren Ausbau verliert die Grundstrategie spät trotz übrigen Goldes. Prüfen, ob Investitionsmöglichkeiten rechtzeitig sichtbar sind; kein menschlicher Spieltest.
 
 - 13.12. · Salzküste, Normal: Bot-Vergleich auf älterem Stand (`weiche-try.mjs`): BOWS_S gewinnt mit Weiche mit 12 statt 8 Herzen, ACID_S jeweils mit 20. Partien dauern etwa 45 Minuten. Nutzen und Dauer im aktuellen Spielstand manuell gegenprüfen; kein menschlicher Spieltest.
 

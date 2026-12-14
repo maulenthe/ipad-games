@@ -91,3 +91,15 @@ test('a failed save after backup recovery keeps the recoverable backup', () => {
   device.setItem('supply-line:save', '{broken again');
   assert.equal(saver.load().gold, first.gold + 10, 'normal backup rotation resumes');
 });
+
+test('a structurally incomplete main save falls back to the last playable backup', () => {
+  const device = memory();
+  const saver = createSaver('supply-line', createStorage(() => device));
+  const first = createState(7);
+  const second = createState(7);
+  second.gold += 10;
+  assert.equal(saver.save(first), true);
+  assert.equal(saver.save(second), true);
+  device.setItem('supply-line:save', JSON.stringify({ saveVersion: second.saveVersion }));
+  assert.equal(saver.load().gold, first.gold);
+});
