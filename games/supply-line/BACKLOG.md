@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Nächstes Item:** Spaß-Tor „Feuer am Osttor“ = **bleibt** (CEO 14.12., 18:55) → QA-Idee aus SL-`FEEDBACK.md` bauen (Vorschau rechnet ab W20 beide Wege mit Preis und Ergebnis wie beim ★-Tausch, Lernkarte nennt nur Problem und Frist), danach Kette C mit gefrorenem Öl auf Nordlager/Gletscher prüfen. Ab 15.12. die Spaß-Tore „Tasche“ (01:47) und „★“ (08:44) lesen.
 > **v0.345.5 (QA-SOFORT Kohlental W10):** Ruf-Knopf: nach einem Tipp in „rechnet …“ 1 s keine Annahme (`callSettleMs`, ab dem Frame mit Preis), ≥ 50 % der ♥ fragt zweimal (`callArmShare`, `callTap` in `wavebar.js`).
 > **v0.345.4:** Endfenster-Titel einer Munitions-Niederlage = Wort der Vorschau („Durchbruch: Bolzen fehlen“, `lackTitle`), Grund im Text.
 > **v0.345.3 (Fehler aus POLISH, 10 Befunde):** grauer Pop antwortet für die eigene Aktion (`ownGain`/`feedsOf` in `forecastjump.js`: Turm-Ausbau „Wirkung +N %“, Förderer nur für Güter seiner Kette, `minDry` 2 %, nie als Plakette in der Vorschau); Finale-Zeile grau „rechnet neu …“ (`finaleBusy`), solange `fin.cur !== fin.shown`; Kettenplan lässt den gepinnten Turm-Geist stehen; Stufe-3-Texte; Einzahl. Geprüft, nicht geändert: EN „wave runs at 2× again“ bei 3× ist „Rest 3×“, das mit der Welle endet (Hinweis stimmt).
