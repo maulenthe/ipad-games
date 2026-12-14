@@ -10,10 +10,13 @@ import { longer } from '../src/latewaves.js';
 // Env LATE='[[["shield",10,1.4,8,1]],null]' LATEHP=1.2 (with one map in argv): try other late waves on that map.
 if (process.env.LATE) {
   const c = CONFIG.maps[process.argv[2]].campaign;
-  const k = c.late.length;
+  const k = c.late?.length ?? Number(process.env.K ?? 10); // K: late waves of the chapter (c3: 10)
   const orig = [...c.waves.slice(0, -1 - k), { ...c.waves.at(-1), wave: c.waves.at(-1).wave - k }];
+  const per = CONFIG.maps[process.argv[2]].deplete ?? {}; // finite fields grow with the match length (config.js)
+  for (const kind in per) per[kind] = Math.round((per[kind] * orig.length) / c.waves.length);
   c.late = JSON.parse(process.env.LATE);
   c.waves = longer(orig, c.late);
+  for (const kind in per) per[kind] = Math.round((per[kind] * c.waves.length) / orig.length);
   c.hpRamp = [orig.length - 1, c.waves.length, Number(process.env.LATEHP ?? 1)];
 }
 const only = (process.argv[2] ?? 'messingkueste,kupferschlucht,rostfluss,eisenkessel').split(',');
