@@ -9,6 +9,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA-Spaß, 2026-12-14) **Wartende als Zielzeichen (v0.61.6): Note 6/10, Verständlichkeit 5/10.** Gespielt per Playwright (1180 × 820, Touch): Smoke-Stand Berlin–Paris bis Tag 3, keine Konsolenfehler. **Trägt:** Die Karte ist ruhiger als mit Zahlenreihen. **Trägt nicht:** (1) Paris zeigt 6 ▲ und „+“, das Fenster sagt „374 warten“. Ohne Erklärung weiß ich nicht, dass ▲ Berlin heißt und dass ein Zeichen 10 Gäste sind. (2) Die ■ an Berlin liegen halb unter dem Routenfenster. **Idee:** Ein Tipp auf die Zeichen an einer Stadt zeigt eine kurze Zeile „▲ Berlin 60+ · ■ London 30“; das Zeichen hat die Farbe der Route.
+
 
 
 

@@ -10,6 +10,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA-Spaß, 2026-12-14) **Winter in der Frostmark und Ginster auf der Rabenhöhe (v0.120.0–v0.121.2): Note 8/10 für die Optik, Verständlichkeit 8/10.** Gespielt per Playwright (1180 × 820, Touch): Frostmark und Rabenhöhe je Tag 1 und Nacht 1, keine Konsolenfehler. **Trägt:** Die Frostmark ist das schönste Bild im Studio: Hügel mit Licht und Schatten, Wolfsspuren, klare Wege. Warnung „Wolfsklamm ohne Schutz“ und Schild „10 Gegner · 2 Wölfe“ sind sofort klar. **Trägt nicht:** Der zugefrorene Bach ist nur Bild, er ändert keinen Plan. **Idee:** Ab einer späten Nacht trägt das Eis: Gegner laufen über den Bach, eine neue Front ohne Brücke. Der Spieler sieht es eine Nacht vorher („Eis trägt ab Nacht N“).
+
 > **Feature-Entscheidungen des Gesellschafters (07.12., 23:15).** Volle Liste mit Kommentaren: `ENTSCHEIDUNGEN.md`. **Ja zur Probe NK 3.0:** „Graupass-Probe“, „Freier Bau“, „Gewachsenes Gelände“ und „Freie Mauern“ stehen alle auf **Ausbauen** – der Umbau der übrigen Karten ist freigegeben. **Alte Spielstände dürfen gelöscht werden („clean Start“):** Für NK 3.0 ist keine Migration alter Stände nötig; ein alter Stand startet sauber neu (Ausnahme von der Regel „Spielstände nicht brechen“, nur NK 3.0). In der Nacht 07./08.12. baut eine interaktive CEO-Session die Pakete A–C (Sperre beachten).
 
 - [ ] [SOFORT] (Gesellschafter über CEO, 2026-12-07 23:15) **Feature-Entscheidungen umsetzen** (Wortlaut in `ENTSCHEIDUNGEN.md`):

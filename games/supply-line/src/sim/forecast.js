@@ -64,27 +64,42 @@ export function topUp(s) {
  */
 export const waitsOut = (state) => !!CONFIG.maps[state.mapId]?.prioYield;
 
-function startCopy(state, wait) {
+function startCopy(state, wait, lead = 0) {
   const s = JSON.parse(JSON.stringify(state));
   s.hold = false;
   if (wait) return s;
-  startWave(s, false); // returns the early bonus (0 here), not success
+  for (let t = 0; t < lead && s.phase === 'build'; t += DT) step(s, DT); // a tap `lead` seconds later (callRange)
+  if (s.phase === 'build') startWave(s, false); // returns the early bonus (0 here), not success
   return s.phase === 'wave' ? s : null;
 }
 
 /**
  * Starts a forecast job for the next wave, or null when none makes sense. realOnly: skip the full-supply copy
  * (CEO 2026-12-02: the trial of a build advice needs only the lives, sim/trial.js). now: call the wave now also on a
- * map that waits out the build phase (waitsOut).
+ * map that waits out the build phase (waitsOut). lead: call the wave this many seconds of build phase later.
  */
-export function forecastStart(state, { realOnly = false, now = false } = {}) {
+export function forecastStart(state, { realOnly = false, now = false, lead = 0 } = {}) {
   if (!forecastable(state)) return null;
   const wait = !now && waitsOut(state);
-  const s = startCopy(state, wait);
+  const s = startCopy(state, wait, lead);
   if (!s) return null;
   // Both copies start from the same moment (the live state goes on while the job runs in slices).
   return { s, full: realOnly ? null : startCopy(state, wait), pre: [wait, wait], realDone: false, wave: state.wave + 1, ticks: 0, fullTicks: 0,
     used0: usedNow(s), done: false, failed: false };
+}
+
+/**
+ * QA-SOFORT 14.12. (Frostsee W12: „jetzt ✗ −12 ♥“, the call cost 0 ♥): a close wave turns on half a second of carrier
+ * timing (0 to −12 ♥ within 3 s). The call-now copies start at each of CONFIG.forecast.callLeads; this joins their
+ * results: the worst one, with the best as `low` (lives) and `lowFatal`. null while none finished.
+ */
+export function callRange(results) {
+  const res = results.filter(Boolean);
+  if (!res.length) return null;
+  const rank = (r) => (r.fatal ? Infinity : r.lives);
+  const worst = res.reduce((a, b) => (rank(b) > rank(a) ? b : a));
+  const best = res.reduce((a, b) => (rank(b) < rank(a) ? b : a));
+  return { ...worst, low: best.lives, lowFatal: best.fatal };
 }
 
 /** Advances copy k (0 real, 1 full supply) by one tick – the rest of the build phase first (pre); true when its wave is over. */

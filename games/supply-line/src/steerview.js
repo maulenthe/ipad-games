@@ -46,11 +46,16 @@ export function createSteerView({ state, fc }) {
     const r = sq.of === st && sq.key === swapKey() ? sq.shown : null;
     if (!r || r.ways[0].lives === r.ways[1].lives) return null;
     const best = Math.max(...r.ways.map((w) => w.lives));
+    const ways = r.ways.map((w) => ({ id: w.id, rivals: w.rivals, name: def(w.type).name, result: wayResult(w), best: w.lives === best, lost: w.lost,
+      now: !!st.buildings.find((b) => b.id === w.id)?.prio }));
+    // QA-Spaß 14.12. (6/10, „der Wechsel in W21 fällt nur auf, wenn ich die Vorschau jede Welle lese“): the ★ stands
+    // on the weaker way – one line names the way that holds better now.
+    const lead = ways.some((w) => w.now && !w.best) ? ways.find((w) => w.best) : null;
     return {
       // QA-Spaß 14.12. (5/10): „7 ♥ las ich zuerst als Verlust“ – the head names the wave the ♥ belong to.
       text: t('★ an welches Werk? ♥ nach Welle {n}:', { n: r.until }),
-      ways: r.ways.map((w) => ({ id: w.id, rivals: w.rivals, name: def(w.type).name, result: wayResult(w), best: w.lives === best, lost: w.lost,
-        now: !!st.buildings.find((b) => b.id === w.id)?.prio })),
+      ways,
+      flip: lead ? t('Neu: ★ {name} hält jetzt besser.', { name: lead.name }) : null,
     };
   }
 
