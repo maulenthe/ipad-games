@@ -300,6 +300,11 @@ const ui = createUI(document.getElementById('ui'), {
       save();
     }
   },
+  // NK-151: the keep row in the goal box opens the keep window with the next step.
+  onShowKeep() {
+    selectSlot(null);
+    ui.openKeep(state);
+  },
   // NK-126: Burgbau straight from the keep window (the mason holds the stage).
   onKeepUpgrade(slot) {
     if (!dispatch({ type: 'upgrade', slot, path: 'keep' }).ok) return;

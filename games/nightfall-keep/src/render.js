@@ -835,7 +835,9 @@ export function createRenderer(canvas) {
     if (lastPhase !== state.phase) onPhase(state, now);
     const z = cam.zoom;
     const hudEdge = cam.y + (view.hudBottom - cam.viewH / 2) / z;
-    beginSigns(view.sheetEdge ?? Infinity);
+    const { bottomPadding } = THEME.attackEdge;
+    beginSigns(view.sheetEdge ?? Infinity, { left: cam.x - cam.viewW / 2 / z + THEME.signs.screenMargin / z,
+      bottom: cam.y + (cam.viewH / 2 - bottomPadding) / z });
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = P.bg;

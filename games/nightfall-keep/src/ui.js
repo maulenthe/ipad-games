@@ -5,7 +5,7 @@ import { buildingSpriteName, drawBuildingSprite, enemySpriteName, spriteReady } 
 import { archerBow, synergyText } from './drawing.js';
 import { GAME, CONFIG } from './config.js';
 import { buildingNight, castleProjectLevel, defeatAdvice, lastNight } from './sim/campaign.js';
-import { enemyHpFactor, endlessPressure, siegeInfo } from './sim/waves.js';
+import { goalRows } from './hud-goals.js';
 import { missingPartner, slotLinks, synergyBonus } from './sim/synergies.js';
 import { buildRadius, siteExists, siteNeed, siteRule, terrainOf } from './sim/terrain.js';
 import { castleArrowDamage, castleRange, councilFocus, trapCooldownFactor } from './sim/council.js';
@@ -16,8 +16,6 @@ import { upgradeTreeView } from './ui-upgrades.js';
 import { councilPanel } from './ui-council.js';
 import { isRingWall, lineMates, lineReason } from './sim/wall-line.js';
 import { nightReportPanel } from './ui-report.js';
-
-const NB = '\u00a0'; // keeps "+30 % LP" on one line in the objective box
 
 /** German number format (1.250 / 0,6). */
 export const fmt = (n) => n.toLocaleString('de-DE', { maximumFractionDigits: 1 });
@@ -38,7 +36,7 @@ export function createUI(root, handlers) {
   const resPill = el('div', { class: 'pill' });
   const progress = el('progress', { class: 'campaign-progress', 'aria-label': 'Überstandene Nächte' });
   const resources = el('div', { class: 'hud-resources', id: 'hud-resources' }, resPill, progress);
-  const objective = el('p', { class: 'campaign-objective hidden' });
+  const objective = el('div', { class: 'goal-rows hidden' });
   const hint = el('p', { class: 'hint hidden' });
   const warning = el('button', { class: 'road-warning hidden', onclick: () => handlers.onShowRoad() });
   const strategy = el('div', { class: 'hud-strategy pill hidden' }, objective, hint, warning);
@@ -732,6 +730,23 @@ export function createUI(root, handlers) {
   let lastResources = '';
 
   let lastHud = '';
+  let lastGoals = '';
+
+  /** NK-151: one row of the goal box. The keep row is a button by day: it opens the keep window with the next step. */
+  function goalRow(row, day) {
+    const head = [el('span', { class: 'goal-icon', 'aria-hidden': 'true' }, row.icon), el('span', { class: 'goal-label' }, row.label)];
+    if (row.kind !== 'keep') {
+      return el('div', { class: 'goal-row' + (row.alert ? ' alert' : '') }, ...head,
+        el('span', { class: 'goal-values' }, ...row.values.map(v => el('b', {}, v))));
+    }
+    const pips = el('span', { class: 'goal-pips', 'aria-label': `Stufe ${row.level} von ${row.max}` },
+      ...Array.from({ length: row.max }, (_, i) => el('i', { class: i < row.level ? 'on' : '' })));
+    const body = [...head, pips,
+      el('span', { class: 'goal-step' }, row.step + (day ? ' ›' : '')),
+      ...(row.gains.length ? [el('span', { class: 'goal-values' }, ...row.gains.map(v => el('b', {}, v)))] : [])];
+    return day ? el('button', { class: 'goal-row goal-keep', onclick: () => handlers.onShowKeep() }, ...body)
+      : el('div', { class: 'goal-row goal-keep' }, ...body);
+  }
 
   return {
     openMenu,
@@ -787,16 +802,10 @@ export function createUI(root, handlers) {
       const day = state.phase === 'day';
       const night = state.phase === 'night';
       const total = lastNight(state);
-      const citadel = state.campaign === 'citadel';
-      const castleLevel = castleProjectLevel(state);
-      const task = citadel && castleLevel === 0 ? 'Baue an den Felsen einen Steinmetz.' : '';
-      // NK-091: by day the keep's next stage is the build goal of the long maps (bigger ground, room for a second ring).
-      const growth = CONFIG.castle.buildGrowth;
-      const castleGoal = !citadel && total !== null && day && !view.guiding && castleLevel < growth.length - 1
-        && state.night >= CONFIG.castle.goalNight
-        && buildingNight(state, 'mason') <= state.night && siteExists(terrainOf(state), 'mason');
+      const rows = goalRows(state, view.guiding);
       const left = night ? state.enemies.length + state.wave.queue.length - state.wave.next : 0;
-      const key = `${state.campaign}|${total}|${castleLevel}|${castleGoal}|${task}|${view.guiding}|${view.guideEvent}|${state.council.points}|${state.phase}|${state.night}|${left}|${view.approach}|${view.hint}|${view.bare.map(({ pathId }) => pathId)}`;
+      const goals = JSON.stringify(rows);
+      const key = `${goals}|${view.guiding}|${view.guideEvent}|${state.council.points}|${state.phase}|${state.night}|${left}|${view.approach}|${view.hint}|${view.bare.map(({ pathId }) => pathId)}`;
       if (key === lastHud) return;
       lastHud = key;
       progress.classList.toggle('hidden', total === null);
@@ -804,32 +813,11 @@ export function createUI(root, handlers) {
         progress.max = total;
         progress.value = state.phase === 'won' || state.result?.objectiveMissed ? total : state.night - 1;
       }
-      const siege = siegeInfo(state.campaign, state.night);
-      const quiet = !citadel && total !== null && !siege && !castleGoal;
-      objective.classList.toggle('hidden', quiet);
-      strategy.classList.toggle('hidden', quiet && !view.hint && !view.bare.length);
-      const keepGoal = castleGoal ? [el('b', { class: 'endless-pressure' }, `Burg ${castleLevel}/${growth.length - 1}: `
-        + (castleLevel ? 'Burgbau am Steinmetz' : 'Steinmetz an den Felsen')
-        + ` → +${CONFIG.castle.stageIncome[castleLevel + 1] - CONFIG.castle.stageIncome[castleLevel]} Gold am Morgen · Baugebiet +${growth[castleLevel + 1] - growth[castleLevel]}`)] : [];
-      if (citadel) {
-        const max = CONFIG.campaigns.citadel.targetLevel;
-        const goal = castleLevel === 0 ? task
-          : castleLevel < max ? 'Wähle Burgbau am Steinmetz.' : `Halte bis nach Nacht ${total}.`;
-        objective.textContent = 'Burgbau ' + castleLevel + '/' + max + ' · ' + goal;
-      } else if (siege) {
-        const boss = siege.boss === state.night ? 'Heute Nacht: Endgegner' : siege.boss ? `Endgegner in Nacht ${siege.boss}` : '';
-        objective.replaceChildren(`Belagerung · +${fmt(siege.grow)}${NB}%${NB}Gegner` + (siege.hp ? ` · +${fmt(siege.hp)}${NB}%${NB}LP` : ''), ...(boss ? [el('b', { class: 'endless-pressure' }, boss)] : []), ...keepGoal);
-      } else if (castleGoal) {
-        objective.replaceChildren('Baue dein Dorf zur Festung aus.', ...keepGoal);
-      } else if (total === null) {
-        const survived = 'Endlos · Überstanden: ' + fmt(state.night - 1);
-        const pressure = 100 * endlessPressure(state.night + 1);
-        const firstRise = CONFIG.nights.endless.firstRampNight;
-        const tougher = Math.round(100 * (enemyHpFactor('endless', state.night + 1) - 1));
-        const forecast = (pressure ? `Nacht${NB}${state.night + 1} · +${fmt(pressure)}${NB}%${NB}Gegner` : `Mehr Gegner ab Nacht${NB}${firstRise}`)
-          + (tougher ? ` · +${fmt(tougher)}${NB}%${NB}LP` : '');
-        objective.replaceChildren(survived, ...(day || night
-          ? [el('b', { class: 'endless-pressure' }, forecast)] : []));
+      objective.classList.toggle('hidden', !rows.length);
+      strategy.classList.toggle('hidden', !rows.length && !view.hint && !view.bare.length);
+      if (goals + day !== lastGoals) {
+        lastGoals = goals + day;
+        objective.replaceChildren(...rows.map(row => goalRow(row, day)));
       }
       const councilFirst = view.guideEvent === 'buyDecree';
       councilBtn.classList.toggle('hidden', !day || (view.guiding && !councilFirst));

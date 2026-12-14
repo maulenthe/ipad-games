@@ -24,7 +24,7 @@ canvas#game { position: fixed; inset: 0; display: block; touch-action: none; }
 /* --- HUD bar --- */
 .hud-bar {
   position: absolute; left: 0; right: 0; top: 0;
-  display: flex; align-items: center; gap: 12px;
+  display: flex; align-items: flex-start; gap: 12px; /* NK-151: a tall goal box grows down, the pills stay at the top */
   padding: calc(var(--safe-t) + 10px) calc(var(--safe-r) + 14px) 10px calc(var(--safe-l) + 14px);
   pointer-events: none;
 }
@@ -190,10 +190,32 @@ textarea {
 
 /* --- Campaign objective and tactics in the HUD --- */
 .hud-strategy {
-  display: grid; align-content: center; gap: 2px; max-width: 244px; padding: 4px 12px;
+  display: grid; align-content: center; gap: 4px; width: max-content; max-width: 272px; padding: 6px 10px;
   border-radius: var(--r-button); pointer-events: none;
 }
 .hud-strategy p { margin: 0; font-size: 13px; font-weight: 700; }
+/* NK-151: the goal box as rows – icon, word, values as small gold tags; the keep step is the one button. */
+.goal-rows { display: grid; gap: 3px; }
+.goal-row { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; font-size: 13px; line-height: 1.25; }
+.goal-icon { width: 18px; text-align: center; }
+.goal-label { font-weight: 700; }
+.goal-values { display: flex; flex-wrap: wrap; gap: 3px; }
+.goal-values b {
+  padding: 1px 5px; border-radius: 6px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap;
+  background: color-mix(in srgb, var(--accent) 32%, transparent); color: var(--accent-text);
+}
+.goal-row.alert .goal-values b { background: var(--danger); color: var(--panel-solid); }
+.goal-keep {
+  display: grid; grid-template-columns: 18px auto 1fr; gap: 2px 6px; margin: 2px -4px 0; padding: 6px 8px; min-height: 44px;
+  border: 1.5px solid var(--accent); border-radius: 10px; background: var(--field); color: var(--text); font-family: inherit; text-align: left;
+}
+button.goal-keep { pointer-events: auto; }
+button.goal-keep:active { transform: scale(.97); }
+.goal-pips { display: flex; gap: 3px; justify-self: start; }
+.goal-pips i { width: 9px; height: 11px; border-radius: 2px 2px 0 0; background: var(--line); }
+.goal-pips i.on { background: var(--accent-text); }
+.goal-step { grid-column: 2 / -1; font-weight: 700; color: var(--accent-text); }
+.goal-keep .goal-values { grid-column: 1 / -1; }
 .hud-strategy .hint { color: var(--accent-text); }
 .hud-strategy .road-warning {
   pointer-events: auto; min-height: 44px; margin: 2px -6px 0; padding: 0 10px; border: 0; border-radius: var(--r-button);

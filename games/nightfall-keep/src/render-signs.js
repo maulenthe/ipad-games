@@ -37,8 +37,10 @@ export function createSignPainter(ctx) {
   let mainWave = null;
   let mainForce = null;
   let sheetEdge = Infinity;
-  /** Call once per frame before the first sign; `edge` = world x where an open side panel starts (signs stay left of it). */
-  function beginSigns(edge = Infinity) { signs.length = 0; sheetEdge = edge; }
+  let screen = null;
+  /** Call once per frame before the first sign; `edge` = world x where an open side panel starts (signs stay left of it);
+   * `view` = { left, bottom } in world units: signs stay right of the left screen edge and above the bottom buttons. */
+  function beginSigns(edge = Infinity, view = null) { signs.length = 0; sheetEdge = edge; screen = view; }
 
   /** The way enemies take around a wall: a dashed trail off the road. */
   function strokeDetour(detour, color, z) {
@@ -209,6 +211,11 @@ export function createSignPainter(ctx) {
     }
     // QA 14.12.: a sign never hides under an open side panel – it moves to the free edge of the map (the leader line shows where it belongs).
     x = Math.min(x, sheetEdge - w / 2 - THEME.signs.gap / z);
+    // QA-like check 14.12.: a hill sign at the screen corner hid half under the build button.
+    if (screen) {
+      x = Math.max(x, screen.left + w / 2 + THEME.signs.gap / z);
+      y = Math.min(y, screen.bottom - h / 2);
+    }
     y = freeRow(signs, x, y, w, h, THEME.signs.gap / z, road ? hudEdge : -Infinity);
     if (road) {
       ctx.strokeStyle = alpha(fill, 0.85);

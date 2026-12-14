@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.124.0 · 2026-12-14 · Das Ziel auf einen Blick
+
+- **Der Kasten oben zeigt das Ziel in Zeilen statt in einem Textblock.** Jede Zeile hat ein Symbol und kurze Werte: ⚔️ Belagerung mit „+50 % Gegner“ und „+30 % LP“, 💀 Endgegner mit der Nacht (rot, wenn er heute Nacht kommt), in Endlos die überstandenen Nächte und die nächste Nacht.
+- **Der nächste Burgschritt ist ein Knopf.** Die Zeile 🏰 Burg zeigt die Stufe als kleine Zinnen, den nächsten Schritt („Steinmetz an die Felsen ›“) und was er bringt („🪙 +4 am Morgen“, „Baugebiet +40“). Tippe darauf: Das Bergfried-Fenster öffnet sich mit Vorher → Nachher und dem Bau-Knopf.
+- Die Kopfleiste bleibt oben, auch wenn der Ziel-Kasten länger wird.
+- Schilder am Bildrand (zum Beispiel „▲ Reichweite +45“ an einem Hügel unten links) liegen nicht mehr unter dem Knopf „Bauen“.
+
 ## v0.123.0 · 2026-12-14 · Das Eis trägt
 
 - **Frostmark: Ab Nacht 10 trägt das Eis.** Der Bach ist dann fest zugefroren, und der Feind kommt auch von Nordwesten über das Eis – dort gibt es keine Brücke. Der neue Weg heißt Eispfad und ersetzt den Gletscherweg im Osten. Schon am ersten Tag steht am Weg das Schild „Eis trägt ab Nacht 10“, am Tag davor zeigt die Karte „Das Eis trägt“ den Mauerzug für diesen Weg. Auf dem Eis siehst du eine festgetretene Spur mit Fußabdrücken.
