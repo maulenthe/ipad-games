@@ -162,30 +162,31 @@ try {
       throw new Error(`Touch did not open ${from}–${to}: ${JSON.stringify({ point, ...details })}`);
     }
   };
-  const revealModel = async () => {
+  const revealInSide = async (locator) => {
     for (let attempt = 0; attempt < 4; attempt++) {
-      const model = page.locator('.route-model:visible').first();
       const side = await page.locator('.side:not(.hidden)').boundingBox();
-      const box = await model.boundingBox().catch(() => null);
-      if (!side || !box) throw new Error('Route panel or aircraft choice missing');
+      const box = await locator.boundingBox().catch(() => null);
+      if (!side || !box) throw new Error('Route panel or target missing');
       const x = box.x + box.width / 2;
       const y = box.y + box.height / 2;
-      const reachable = y >= side.y && y <= side.y + side.height && await model.evaluate((el, p) => {
+      const reachable = y >= side.y && y <= side.y + side.height && await locator.evaluate((el, p) => {
         const hit = document.elementFromPoint(p.x, p.y);
         return hit === el || el.contains(hit);
       }, { x, y });
-      if (reachable) return model;
-      await gesture({ x: side.x + side.width - 35, y: side.y + side.height - 30 },
-        { x: side.x + side.width - 35, y: side.y + 60 });
+      if (reachable) return locator;
+      const up = y > side.y + side.height / 2;
+      await gesture({ x: side.x + side.width - 35, y: side.y + (up ? side.height - 30 : 60) },
+        { x: side.x + side.width - 35, y: side.y + (up ? 60 : side.height - 30) });
       await page.waitForTimeout(150);
     }
-    throw new Error('Aircraft choice remains outside the visible route panel');
+    throw new Error('Target remains outside the visible route panel');
   };
+  const revealModel = () => revealInSide(page.locator('.route-model:visible').first());
   const nextNetworkDecision = async () => page.evaluate(async () => {
     const { distanceKm } = await import('./src/sim/geo.js');
     const { routeOpeningCost } = await import('./src/sim/actions.js');
     const { planeCosts } = await import('./src/sim/fleet.js');
-    const { fleetForecast } = await import('./src/sim/route-forecast.js');
+    const { fleetForecast, priceForecast } = await import('./src/sim/route-forecast.js');
     const { CONFIG } = await import('./src/config.js');
     const s = window.__game.state;
     const signing = planeCosts(s, 'turboprop').signing;
@@ -202,13 +203,28 @@ try {
       }
       if (best) return best;
     }
-    if (s.cash < signing) return null;
+    if (s.cash >= signing) {
+      for (const route of s.routes) {
+        if (distanceKm(route.a, route.b) > CONFIG.planes.turboprop.range) continue;
+        const { before, after } = fleetForecast(s, route, 'turboprop', { leased: true });
+        const gain = after.profit - before.profit;
+        if (before.demand > before.seats && gain > 0 && (!best || gain > best.gain)) {
+          best = { kind: 'plane', from: route.a, to: route.b, gain };
+        }
+      }
+      if (best) return best;
+    }
     for (const route of s.routes) {
-      if (distanceKm(route.a, route.b) > CONFIG.planes.turboprop.range) continue;
-      const { before, after } = fleetForecast(s, route, 'turboprop', { leased: true });
-      const gain = after.profit - before.profit;
-      if (before.demand > before.seats && gain > 0 && (!best || gain > best.gain)) {
-        best = { kind: 'plane', from: route.a, to: route.b, gain };
+      if (!s.planes.some(p => p.route === route.id)) continue;
+      const rows = priceForecast(s, route);
+      const current = rows.find(row => row.price === route.price);
+      if (!current || current.fullTerminals.length) continue;
+      for (let index = 0; index < rows.length; index++) {
+        const option = rows[index];
+        const gain = option.profit - current.profit;
+        if (!option.fullTerminals.length && gain >= 500 && (!best || gain > best.gain)) {
+          best = { kind: 'price', from: route.a, to: route.b, price: option.price, index, count: rows.length, gain };
+        }
       }
     }
     return best;
@@ -230,12 +246,6 @@ try {
       const after = await observe();
       if (after.routes.length !== before + 1) throw new Error(`Touch route ${a}–${b} was not created`);
       record(`open ${a}–${b}`);
-      if (slot === 2 && process.env.HT_PROBE_ROUTE_CHECK === '1') {
-        await selectRoute('PAR', 'LON');
-        await selectRoute('BER', 'LON');
-        await tap(page.locator('.route-model:visible').first());
-        await page.getByRole('button', { name: 'Leasen', exact: true }).waitFor({ state: 'visible', timeout: 5000 });
-      }
     }
     if (slot === 3) {
       const before = await observe();
@@ -296,6 +306,24 @@ try {
         await tap(lease);
         if ((await observe()).planes !== before.planes + 1) throw new Error('The planned aircraft was not added');
         record(`lease aircraft for ${decision.from}–${decision.to}`);
+      } else if (decision?.kind === 'price') {
+        await selectRoute(decision.from, decision.to);
+        const priceButton = await revealInSide(page.locator('[data-price-preview]:visible').first());
+        await tap(priceButton);
+        const slider = page.locator('#route-price-slider:visible');
+        await slider.waitFor({ state: 'visible', timeout: 5000 });
+        const box = await slider.boundingBox();
+        if (!box) throw new Error('Price slider is not visible');
+        const x = box.x + 8 + (box.width - 16) * decision.index / Math.max(1, decision.count - 1);
+        await page.touchscreen.tap(x, box.y + box.height / 2);
+        if (Number(await slider.inputValue()) !== decision.index) throw new Error('Touch did not select the planned price');
+        await tap(page.getByRole('button', { name: 'Preis übernehmen', exact: true }));
+        const changed = await page.evaluate(([a, b, price]) => {
+          const r = window.__game.state.routes.find(route => (route.a === a && route.b === b) || (route.a === b && route.b === a));
+          return r?.price === price;
+        }, [decision.from, decision.to, decision.price]);
+        if (!changed) throw new Error('The planned price was not applied');
+        record(`change price on ${decision.from}–${decision.to}`);
       }
     }
     if (slot * interval % 60 === 0) console.log(JSON.stringify({ seconds: slot * interval, state: await observe(), errors }));
@@ -305,7 +333,7 @@ try {
   const longestGapSeconds = Math.max(...decisionGaps(actions, duration));
   console.log(JSON.stringify({ actions, durationSeconds: duration, longestGapSeconds,
     targetMet: duration === 600 && longestGapSeconds <= 45,
-    limitations: 'Network and fleet decisions only; price, airport upgrades and iPad play remain unverified.' }));
+    limitations: 'Network, fleet and price decisions only; airport upgrades and iPad play remain unverified.' }));
   if (process.env.HT_REQUIRE_ACTIVE === '1' && (duration !== 600 || longestGapSeconds > 45)) {
     throw new Error(`Active ten-minute target not met: ${duration} seconds, longest decision gap ${longestGapSeconds} seconds`);
   }

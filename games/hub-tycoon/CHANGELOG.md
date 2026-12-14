@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.61.3 · 2026-12-14 · Die ersten zehn Minuten
+
+- Der Start wurde mit Routen-, Flugzeug- und Ticketpreisentscheidungen zehn Minuten lang per Touch geprüft. Die echte iPad-Gegenprobe steht noch aus.
+
 ## v0.61.2 · 2026-12-13 · Wartende richtig einschätzen
 
 - Beim Ticketpreis siehst du, wie viele Wartende laut Plan beim vorgeschlagenen Preis höchstens einen Sitz finden und wie viele bleiben. Für den folgenden Tag nennt das Fenster den besten Preis im Plan.
