@@ -20,6 +20,11 @@ const BASE_PLAN = { ground: '#252d27', forest: '#2f4538', field: '#3a3d3c', wate
 // 135° gradient up to the outer ring (light top left, shade bottom right = biome shadow at half), soft edge `soft` tiles.
 const DOMES = { kind: 'domes', apart: 4.5, radius: [1.4, 2.0], wobble: 0.12, knots: 6, line: '#e8efe9',
   outer: 0.08, inner: 0.16, light: 'rgba(232,239,233,0.05)', shade: 'rgba(10,14,18,0.14)', soft: 0.3 };
+// ART AE1 „Schotterweg statt Asphalt“ (Art 14.12., chapter II by day): grains per path tile (tileHash, never on a grid;
+// size in px), two cart tracks 1 px (mixed into the path colour, `off` tiles from the middle), a stone curb `curbW` tiles
+// on each side with a 1 px shadow to the bottom right (the way lies lower than the meadow).
+const GRAVEL = { light: '#6b6255', lightA: 0.55, dark: '#2f2a24', darkA: 0.5, nLight: 6, nDark: 3, size: [1.5, 2.5], reach: 0.36,
+  tracks: { color: '#2f2a24', alpha: 0.30, width: 1, off: 0.18 }, curb: '#8a8172', curbW: 0.06, curbShadow: 'rgba(58,52,45,0.4)' };
 const BIOMES = {
   coal: {
     ground: '#1b211d', patch: ['rgba(127,191,154,0.015)', 'rgba(0,0,0,0.03)'], patchAlpha: 1, path: '#4a3a2a', pathEdge: '#5c4a36',
@@ -133,6 +138,8 @@ const BIOMES = {
     shadow: 'rgba(30,40,45,0.28)', smoke: '#6a6660',
     plan: { ground: '#2d3238', forest: '#2c4a44', field: '#444a50', water: '#2b6f8c' },
     deck: { fill: '#6b5539', joint: '#4a3a26', light: '#8a7252', size: 0.84, radius: 0.08, joints: 3, gap: 0.21, shadow: [0.08, 0.10], up: 0.04, shadowCol: 'rgba(30,40,45,0.28)' }, // ART AD1
+
+    gravel: GRAVEL,
   },
   // ART Y step 3 (Q3 Spalte II without contour lines, only coast maps in CONFIG.dayPlate): the mountain morning, the
   // domes keep only their soft light (no rings); sea by depth in coastArt.depthDay, a sand beach with still foam (Y2).
@@ -146,7 +153,20 @@ const BIOMES = {
     grid: '#27302c', plate: '#9ea592',
     shadow: 'rgba(30,40,45,0.28)', smoke: '#6a6660',
     plan: { ground: '#27313a', forest: '#2c4a44', field: '#3b4249', water: '#2b6f8c' },
+    // ART AE2 „Weiden mit Trockenmauer“ (farmview.js pastureRects, sizes in tiles): ≤ 5 plots ≥ 3 × 3 on plain ground,
+    // ≤ 35 % of it, outside 3 tiles around the HQ, a dry-stone L (also along the lane, 0.5 tiles from it), a gate, boulders.
+    // No sheep and no white (white is salt, Q3).
+    pasture: { size: { w: [3, 5], h: [3, 4] }, tall: 0.3, near: 4, gap: 1, hedgeGap: 0, hqGap: 4, tipGap: 0, rain: 1, share: 0.35, max: 5,
+      radius: 0.15, tones: [{ color: '#adb79c', furrows: false }], inset: { open: 0.08, edge: 0.45 }, hedge: { lMin: 3 },
+      tuft: { color: '#7f8f72', alpha: 0.6, len: 0.12, w: 1.2, every: 0.8 },
+      wall: { stone: [0.14, 0.09], step: 0.16, light: '#a39a89', base: '#6b6255', shadow: [0.08, 0.10] },
+      gate: { len: 0.4, post: '#5e4e3c', postD: 0.06, rail: '#8a7252', railW: 1.5, railGap: 0.03 },
+      boulder: { d: 0.3, color: '#948c7e', light: '#b8b0a0' } },
+    // ART AE3 „Strandhafer“: on the land side of the beach a tuft of 3 blades every `step` tiles, `depth` tiles inland
+    marram: { color: '#8a9a6a', h: 0.16, w: 1.2, step: 0.5, depth: [0.12, 0.4] },
     deck: { fill: '#6b5539', joint: '#4a3a26', light: '#8a7252', size: 0.84, radius: 0.08, joints: 3, gap: 0.21, shadow: [0.08, 0.10], up: 0.04, shadowCol: 'rgba(30,40,45,0.28)' }, // ART AD1
+
+    gravel: GRAVEL,
   },
   // Probe „Wintertag“ (ART W1, Q3 Spalte III; only winter maps in CONFIG.dayPlate): snow by day, low sun from the top
   // left. The map keeps its biome `winter` (ice, pines, train), only the palette changes (map.look). Dark pieces stand
@@ -510,6 +530,13 @@ export const THEME = {
   hqGlowEnd: 'rgba(212,162,76,0)',
   window: '#f6c878', // lit windows
   gate: { stone: '#4d5450', stoneLight: '#6b726d', bars: '#2a2e2b', sign: '#1f2522' }, // exit gate (QA, SL-025)
+  // ART AE4 „Die Festung am Tor“ (only maps with `fortress`, by day; tiles): per gate a crenellated wall across the lane
+  // (`reach` beyond the lane's edge, `thick` deep), open over the lane with two pillars, a round tower with a still brass
+  // flag at each end; a low wall (`low`) joins the gates along the map edge. Terrain, not a building: L* 50–62, no red.
+  // reach 1.8 instead of AE4's 1.2: the gate towers (drawGate) cover the lane ±1.22 tiles, at 1.2 the round tower hid the wall.
+  fortress: { wall: '#8a8172', merlon: '#a39a89', merlonSize: [0.12, 0.10], merlonStep: 0.3, reach: 1.8, thick: 0.35, edge: 0.47,
+    pillar: '#6b6255', pillarSize: 0.15, tower: '#948c7e', ring: '#6b6255', towerD: 0.8, flag: '#d4a24c', pole: '#5e4e3c', flagLen: 0.25,
+    low: 0.2, shadow: [0.08, 0.10] },
 
   // --- Type & lines -----------------------------------------------------------
   font: '-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif',

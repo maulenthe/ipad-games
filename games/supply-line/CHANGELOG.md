@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.348.0 – 2026-12-14 · Küste bei Tag: Schotterweg, Weiden hinter Mauern, die Festung am Tor
+- **Kapitel II hat bei Tag ein Gesicht.** Der Weg der Gegner auf Bergpass, Salzküste, Ausgeschöpft, Vorposten und Hafenfestung ist jetzt ein Schotterweg mit Kies, zwei Fahrspuren und einer hellen Steinkante – keine graue Rennbahn mehr.
+- **An der Küste liegen Weiden hinter Trockenmauern.** Bis zu 5 Weiden je Karte, je mit einer Mauer aus Steinen, einem Holzgatter und Findlingen. Sie liegen nur auf freiem Land, nie am Pfad, auf Rohstoffen oder direkt am HQ.
+- **Am Strand wächst Strandhafer**, vom Wind zur Seite gebogen.
+- **Die Hafenfestung zeigt ihre Festung.** Jedes Tor am Ostrand hat Mauern mit Zinnen und zwei Rundtürme mit Messing-Fahne; eine niedrige Mauer verbindet die drei Tore.
+- Nur Optik: Spielregeln, Spielstände und Balance bleiben gleich.
+
 ## v0.347.0 – 2026-12-14 · Eisgang: Die letzten Wellen verlangen dein Gold
 - **Ab Welle 22 wechseln sich schwere Käfer-Kolonnen und große Luftflotten ab.** W23 bringt 16 Panzerkäfer, W24 10 Luftschiffe mit 32 Fliegern, W25 18 Käfer mit einem Schwarm, W26 12 Luftschiffe mit 36 Fliegern. Vorher kam man ohne einen Bau ab Welle 21 mit 9 ♥ durch – und hatte 3.000 Gold übrig.
 - **Wer jetzt spart, verliert.** Ohne Bau ab Welle 21 fällt die Linie in Welle 26. Steckst du das Gold in neue Türme (Flak am Westarm, Mörser und Armbrüste am Ufer), hältst du alles. Die Vorschau warnt rechtzeitig: vor Welle 24 „−12 ♥“, vor Welle 26 „Niederlage“.

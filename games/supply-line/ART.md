@@ -204,6 +204,7 @@ Befund v0.248.0 Kohlental W3 (1180 × 820, Bot `SOLID`, Tag gegen Nacht): Tag is
 **Grenze AE:** Eine Küsten-Karte zeigt weiter höchstens 6 Bodenfarben (Q3): Weide und Mauer zählen als Szenerie. Kein neues Teil ist heller als der Boden (Strandsaum ausgenommen). Szenerie : Boden bleibt 1,8–2,4 : 1 (Q2) – Weiden heben das Land, sie konkurrieren nicht mit dem Netz.
 **Prüfung AE:** `node tests/shot-day.mjs hafen de 10 hafenfestung` und `… salz de 14 salzkueste`: (1) Pfad-Fläche L* 41–47 mit Körnern, Boden : Pfad ≥ 3,5 : 1 (`day-plate.test.js`). (2) ≥ 3 Weiden mit Mauer im Bild, keine auf Pfad, Rohstoff oder Bauplatz am HQ. (3) Ein Tester nennt das Land „Weiden“ oder „Felder mit Mauern“ und den Ostrand „Festung“ oder „Tore“, nicht „leer“ oder „Rennbahn“.
 **Reihenfolge für den Lead:** AE1 (alle Kapitel-II-Karten, nur Pfad-Cache, größter Gewinn je Zeile) → AE2 + AE3 (eine Funktion wie AC) → AE4 (nur Hafenfestung). Keine Bilder.
+**Stand v0.348.0 (SL-Lead, 14.12.):** AE1–AE4 gebaut (`coast-day.test.js`). Abweichung AE4: Mauer 1,8 Felder über den Pfadrand (die Tortürme decken ±1,22 Felder). Prüfung (3) durch den Art-Lauf.
 
 ## Palette (`src/theme.js`)
 

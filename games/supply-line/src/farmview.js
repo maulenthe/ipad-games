@@ -5,6 +5,7 @@
 import { TERRAIN } from './sim/map.js';
 import { onLandmark } from './sim/landmark.js';
 import { sceneryOf } from './sceneryview.js';
+import { shoreEdges } from './biomeview.js';
 
 const TAU = Math.PI * 2;
 const RESOURCE = new Set([TERRAIN.forest, TERRAIN.ore, TERRAIN.coal, TERRAIN.oil, TERRAIN.copper]);
@@ -299,4 +300,174 @@ export function tipCover(map, f, buildings, sizeOf) {
     })) key += `${i},`;
   });
   return key;
+}
+
+// ART AE „Küste bei Tag“ (Art 14.12.): the coast of chapter II is pasture behind dry-stone walls (AE2) with marram grass
+// on the shore (AE3). Same rules as AC: terrain cache, tileHash only, no save change. Values: THEME.biomes.coastDay.
+
+/**
+ * AE2: pasture plots – fieldPlots with the pasture values (≥ 3 × 3 ground, no resource, outside 3 tiles around the HQ).
+ * A side next to a path, bridge, water or resource tile moves `inset.edge` tiles in (≥ 0.5 tiles from the path's edge),
+ * every other side `inset.open`. Returns the plots with their drawn rectangle { x, y, w, h } in tiles.
+ */
+export function pastureRects(map, f) {
+  if (!f) return [];
+  const bad = (t) => t === undefined || t === TERRAIN.path || t === TERRAIN.bridge || t === TERRAIN.water || RESOURCE.has(t);
+  const strip = (c0, r0, w, h) => !clearAround(map, c0, r0, w, h, 0, bad);
+  return fieldPlots(map, f).map((p) => {
+    const i = [strip(p.col, p.row - 1, p.w, 1), strip(p.col + p.w, p.row, 1, p.h), strip(p.col, p.row + p.h, p.w, 1), strip(p.col - 1, p.row, 1, p.h)]
+      .map((near) => (near ? f.inset.edge : f.inset.open));
+    return { ...p, x: p.col + i[3], y: p.row + i[0], w: p.w - i[1] - i[3], h: p.h - i[0] - i[2] };
+  });
+}
+
+/** AE2: the pasture – fill, grass tufts, an L of dry-stone wall with a gate at one free end and boulders. */
+export function drawPastures(g, map, T, f, shadow) {
+  for (const p of pastureRects(map, f)) {
+    const [x, y, w, h] = [p.x * T, p.y * T, p.w * T, p.h * T];
+    g.fillStyle = f.tones[0].color;
+    roundRect(g, x, y, w, h, f.radius * T);
+    g.fill();
+    // tufts: 3 short strokes, one tuft per `tuft.every` tile², kept a little inside the rim
+    const U = f.tuft;
+    const n = Math.round((p.w * p.h) / U.every);
+    g.strokeStyle = U.color;
+    g.globalAlpha = U.alpha;
+    g.lineWidth = U.w;
+    g.lineCap = 'round';
+    g.beginPath();
+    for (let i = 0; i < n; i++) {
+      const bx = x + (0.12 + tileHash(p.col + i, p.row, 121) * 0.76) * w;
+      const by = y + (0.15 + tileHash(p.col + i, p.row, 122) * 0.75) * h;
+      for (const a of [-0.45, 0, 0.45]) { g.moveTo(bx, by); g.lineTo(bx + Math.sin(a) * U.len * T, by - Math.cos(a) * U.len * T); }
+    }
+    g.stroke();
+    g.globalAlpha = 1;
+    g.lineCap = 'butt';
+    drawWalls(g, p, T, f, shadow);
+  }
+}
+
+/** Corner ends of the walls: an L meets at one corner; a single wall runs along its whole side. */
+function wallRuns(p) {
+  const [x0, y0, x1, y1] = [p.x, p.y, p.x + p.w, p.y + p.h];
+  const sideLine = (side) => side === 0 ? [[x0, y0], [x1, y0]] : side === 1 ? [[x1, y0], [x1, y1]]
+    : side === 2 ? [[x0, y1], [x1, y1]] : [[x0, y0], [x0, y1]];
+  if (p.hedges.length < 2) {
+    const [a, b] = sideLine(p.hedges[0]);
+    return tileHash(p.col, p.row, 123) < 0.5 ? [[a, b]] : [[b, a]];
+  }
+  const row = p.hedges.find((s) => s % 2 === 0);
+  const col = p.hedges.find((s) => s % 2 === 1);
+  const corner = [col === 1 ? x1 : x0, row === 0 ? y0 : y1];
+  const far = (side) => sideLine(side).find(([px, py]) => px !== corner[0] || py !== corner[1]);
+  return [[corner, far(row)], [corner, far(col)]]; // each run starts at the corner
+}
+
+function drawWalls(g, p, T, f, shadow) {
+  if (!p.hedges.length) return;
+  const M = f.wall;
+  const runs = wallRuns(p);
+  const gateRun = 0; // the first run ends in a gate (the wall stops short of its far end)
+  const segs = runs.map(([a, b], i) => {
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const ux = (b[0] - a[0]) / len;
+    const uy = (b[1] - a[1]) / len;
+    const end = i === gateRun ? len - f.gate.len : len;
+    return { a, ux, uy, len, end };
+  });
+  const thick = M.stone[1] * 2;
+  // shadow first (Q2), then stones: a 1 px dark lower edge under each light stone, two staggered courses
+  g.strokeStyle = shadow;
+  g.lineWidth = thick;
+  g.lineCap = 'round';
+  g.beginPath();
+  for (const s of segs) {
+    g.moveTo((s.a[0] + M.shadow[0]) * T, (s.a[1] + M.shadow[1]) * T);
+    g.lineTo((s.a[0] + s.ux * s.end + M.shadow[0]) * T, (s.a[1] + s.uy * s.end + M.shadow[1]) * T);
+  }
+  g.stroke();
+  g.lineCap = 'butt';
+  const stones = [];
+  for (const s of segs) {
+    const [sw, sh] = s.ux ? M.stone : [M.stone[1], M.stone[0]];
+    for (const [k, off] of [[0, -M.stone[1] / 2], [1, M.stone[1] / 2]]) {
+      for (let t = k * M.step / 2; t <= s.end - M.stone[0] / 2; t += M.step) {
+        const cx = s.a[0] + s.ux * t - s.uy * off;
+        const cy = s.a[1] + s.uy * t + s.ux * off;
+        stones.push([(cx - sw / 2) * T, (cy - sh / 2) * T, sw * T, sh * T]);
+      }
+    }
+  }
+  for (const [color, dy] of [[M.base, 1], [M.light, 0]]) {
+    g.fillStyle = color;
+    for (const [sx, sy, sw, sh] of stones) { roundRect(g, sx, sy + dy, sw, sh, Math.min(sw, sh) * 0.35); g.fill(); }
+  }
+  // the gate: two posts across the gap, two rails between them
+  const G = f.gate;
+  const s = segs[gateRun];
+  const p0 = [s.a[0] + s.ux * s.end, s.a[1] + s.uy * s.end];
+  const p1 = [s.a[0] + s.ux * s.len, s.a[1] + s.uy * s.len];
+  g.strokeStyle = G.rail;
+  g.lineWidth = G.railW;
+  g.beginPath();
+  for (const o of [-G.railGap, G.railGap]) {
+    g.moveTo((p0[0] - s.uy * o) * T, (p0[1] + s.ux * o) * T);
+    g.lineTo((p1[0] - s.uy * o) * T, (p1[1] + s.ux * o) * T);
+  }
+  g.stroke();
+  g.fillStyle = G.post;
+  for (const [px, py] of [p0, p1]) { g.beginPath(); g.arc(px * T, py * T, (G.postD / 2) * T, 0, TAU); g.fill(); }
+  // boulders: at the start of the walls (the corner of an L) and at the far end of every wall without the gate
+  const B = f.boulder;
+  const spots = [segs[0].a, ...segs.filter((_, i) => i !== gateRun).map((q) => [q.a[0] + q.ux * q.len, q.a[1] + q.uy * q.len])];
+  for (const [bx, by] of spots) {
+    const r = (B.d / 2) * T;
+    g.fillStyle = shadow;
+    g.beginPath(); g.arc((bx + M.shadow[0]) * T, (by + M.shadow[1]) * T, r, 0, TAU); g.fill();
+    g.fillStyle = B.color;
+    g.beginPath(); g.arc(bx * T, by * T, r, 0, TAU); g.fill();
+    g.strokeStyle = B.light;
+    g.lineWidth = 1.5;
+    g.beginPath(); g.arc(bx * T, by * T, r - 1, Math.PI * 1.05, Math.PI * 1.7); g.stroke();
+  }
+}
+
+/**
+ * AE3: marram grass on the land side of the beach – along every beach edge whose land tile is plain ground (not path,
+ * pier, quay or a scenery piece), one tuft every `step` tiles, `depth` tiles inland. Returns [{ x, y }] in tiles.
+ */
+export function marramSpots(map, f) {
+  if (!f) return [];
+  const pieces = pieceSet(map);
+  const out = [];
+  for (const e of shoreEdges(map).beach) {
+    const lc = e.col - e.nx;
+    const lr = e.row - e.ny;
+    if (map.terrainAt(lc, lr) !== TERRAIN.ground || pieces.has(`${lc},${lr}`) || onLandmark(map, lc, lr)) continue;
+    const n = Math.round(1 / f.step);
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) / n;
+      const d = f.depth[0] + tileHash(lc * 2 + i, lr, 131 + e.nx + 2 * e.ny) * (f.depth[1] - f.depth[0]);
+      out.push({ x: e.x0 + (e.x1 - e.x0) * t - e.nx * d, y: e.y0 + (e.y1 - e.y0) * t - e.ny * d });
+    }
+  }
+  return out;
+}
+
+export function drawMarram(g, map, T, f) {
+  const spots = marramSpots(map, f);
+  if (!spots.length) return;
+  g.strokeStyle = f.color;
+  g.lineWidth = f.w;
+  g.lineCap = 'round';
+  g.beginPath();
+  for (const { x, y } of spots) {
+    for (const [dx, lean] of [[-0.04, 0.02], [0, 0.06], [0.04, 0.1]]) { // leaning to the right: wind from the sea
+      g.moveTo((x + dx) * T, y * T);
+      g.lineTo((x + dx + lean) * T, (y - f.h) * T);
+    }
+  }
+  g.stroke();
+  g.lineCap = 'butt';
 }

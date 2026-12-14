@@ -214,6 +214,7 @@ export const CHAPTER_2B = {
       copper: [[5, 14, 2, 2]],
     },
     quays: [[2, 17, 12, 2]], // ART B2: the harbour canal has a quay wall with bollards, the open sea a beach
+    fortress: true, // ART AE4: the three gates on the east edge form the fortress (terrainview.js drawFortress)
 
     where: {
       forest: 'neben dem HQ',

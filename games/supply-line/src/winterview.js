@@ -124,8 +124,8 @@ export function drawWinterPathEdge(g, lines, T, ground) {
 }
 
 /** Two wheel tracks 0.18 tiles beside the middle of the path (ART B3.1), drawn after the path fill. */
-export function drawWinterTracks(g, lines, T, path) {
-  const K = W.tracks;
+// ART AE1: the gravel way of chapter II by day uses the same two tracks with its own values (K).
+export function drawWinterTracks(g, lines, T, path, K = W.tracks) {
   const stroke = (pts, w, color) => {
     g.strokeStyle = color;
     g.lineWidth = w;

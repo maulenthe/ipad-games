@@ -10,7 +10,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 ## Jetzt
 
 > **Nächstes Item:** Ab 15.12. die Spaß-Tore „Tasche“ (Gletscher) und „★ als Tausch“ (Frostsee) lesen und danach handeln (Ja: Salzküste mit endlichen Feldern `tests/salz-mid-try.mjs` bzw. ★-Tausch ausrollen). Bis dahin: SL 1.1 Punkt 5 Weiche II (ändert nie ein Ergebnis, `tests/switch-niche-try.mjs`; Umbau nur als Probe), oder dieselbe Spätwellen-Frage auf Gletscher/Nordlager prüfen (`tests/late-idle-try.mjs <map> <botfile> <BOT> 21`).
-> **v0.347.0 – Eisgang: späte Wellen verlangen Gold** (QA 5/10): W22–W26 wechseln Käfer-Kolonnen und Luftflotten (nie gemischt in W26 – das trocknete die Flak eines schwächeren Netzes: 16 → 0 ♥). `BRIDGE_E` ohne Bau ab W21 L26, mit `grow` 15 ♥, Leicht ohne Bau 24 ♥, Lieferung ★1–3 16 ♥. Eisgang-Messungen laufen jetzt mit `grow` (wie Bergpass/Salzküste). **Arsenal-Moment auf Eisgang weg:** mit Türmen trägt Umschlag das frühe Rufen (16 ♥, Arsenal 2 ♥); Arsenal ohne Rufen 13 ♥. Bergpass-Moment bleibt.
+> **v0.348.0 – Küste bei Tag (ART AE):** Schotterweg mit Kies, Spuren und Steinkante auf allen Kapitel-II-Karten (`gravel`), Weiden mit Trockenmauer und Strandhafer an der Küste (`pasture`, `marram` in `farmview.js`), Festung an den Toren der Hafenfestung (`fortress`, Mauer 1,8 statt 1,2 Felder – sonst unter den Tortürmen). Prüfung durch den Art-Lauf. Eisgang v0.347.0: Spätwellen verlangen Gold (`late-idle-try.mjs`).
 > **Offen danach:** Kette C mit gefrorenem Öl auf Nordlager/Gletscher erst prüfen, wenn Feuer dort im Marsch etwas ändert (heute nicht in der Polarnacht). Frostsee-Finale: Plan bräuchte Nachschub statt Türme (`emptyCause` leer).
 > **Proben offen:** „★ als Tausch“ (v0.339.0, `swapTrialStart`/`swapPreview`), „Die Tasche wird leer“ (v0.334.0, `deplete.ore`), „Werk mit Weiche“ (fällt bei QA ≤ 5/10).
 > **Regeln:** Code-Atlas am Ziel – keine Datei über 1.500 Zeilen (`main.js` 1.498, `code-size.test.js`), Neues in eigene Dateien. Messwerkzeuge: `tests/finale-try.mjs`, `tests/callnow-try.mjs`, `tests/glacier-mid-try.mjs`, `tests/polar-ways-try.mjs`.
@@ -72,6 +72,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- Küste bei Tag (ART AE1–AE4): Schotterweg, Weiden hinter Mauern, Strandhafer, Festung am Tor der Hafenfestung; Test `coast-day.test.js` – v0.348.
 - Eisgang: W22–W26 verlangen das gesparte Gold (ohne Bau ab W21 Niederlage W26, mit Türmen 15 ♥), Messwerkzeug `tests/late-idle-try.mjs` (QA 5/10 „späte Wellen fragen nichts“) – v0.347.0
 - Polarnacht im Ausblick aufs Finale ab W20, Nachschub-Weg „Depots zu einem freien Feld“, Lernkarte Feuer ohne Rezept (Spaß-Tor Feuer → QA-Idee); Feuer-Weg gemessen, nicht gebaut – v0.346.0
 - Fehler (POLISH): Turm-Fenster „leer in W23“, wenn die Prognose den Turm leer sieht (`ammoWord(…, dryWave)`, Bild `tests/shot-ammo-dry.mjs [png] [lang] [welle] [karte]`) – v0.345.2

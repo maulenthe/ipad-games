@@ -8,7 +8,7 @@ import { drawBiomeStatic } from './biomeview.js';
 import { drawSeaDepth, drawGlints, drawQuayShade, drawBarges } from './seaview.js';
 import { drawPines, drawWinterPathEdge, drawWinterTracks, drawWinterStatic, setWinterLook } from './winterview.js';
 import { drawScenery } from './sceneryview.js';
-import { drawFields, drawTips, tipSpots } from './farmview.js';
+import { drawFields, drawTips, tipSpots, drawPastures, drawMarram } from './farmview.js';
 import { THEME, biomeOf, tint } from './theme.js';
 import { TERRAIN, TERRAIN_NAMES, gatesOf, gateSpot } from './sim/map.js';
 import { onLandmark } from './sim/landmark.js';
@@ -296,6 +296,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
   const tips = tipSpots(map, biome.tip); // ART AC: farmland and a spoil tip outside the network (chapter I by day)
   drawFields(g, map, T, biome.fields, biome.shadow, tips);
   if (tips.length) drawTips(g, map, T, biome.tip, biome.shadow, tips, tipsHidden);
+  drawPastures(g, map, T, biome.pasture, biome.shadow); // ART AE2: pasture behind dry-stone walls (coast by day)
 
   const pattern = {
     [TERRAIN.forest]: 'forest', [TERRAIN.ore]: 'ore', [TERRAIN.coal]: 'coal', [TERRAIN.oil]: 'oil', [TERRAIN.copper]: 'copper', [TERRAIN.water]: 'water', [TERRAIN.bridge]: 'bridge',
@@ -343,6 +344,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
     drawShores(g, map, T, { ground: biome.ground, landColour, waterColour, pebble: map.biome === 'coast' ? THEME.shoreArt.pebble : null,
       rim: river ? (biome.terrain.water ?? THEME.terrain.water)[0] : null, ...dayShore });
   }
+  drawMarram(g, map, T, biome.marram); // ART AE3: marram grass on the land side of the beach (coast by day)
   for (let r = 0; r < map.rows; r++) {
     for (let col = 0; col < map.cols; col++) {
       const kind = pattern[map.terrainAt(col, r)];
@@ -401,10 +403,21 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
     for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0] * T, pts[i][1] * T);
     g.stroke();
   };
+  const gravel = biome.gravel; // ART AE1: chapter II by day – a gravel way with a stone curb, tracks and grains
   if (winter) drawWinterPathEdge(g, map.lines, T, biome.ground); // ART B3.1: ragged snow edge
-  else for (const pts of map.lines) line(pts, T * 0.96, biome.pathEdge);
+  else if (gravel) {
+    const w = T * (0.82 + gravel.curbW * 2);
+    g.save(); g.translate(1, 1);
+    for (const pts of map.lines) line(pts, w, gravel.curbShadow);
+    g.restore();
+    for (const pts of map.lines) line(pts, w, gravel.curb);
+  } else for (const pts of map.lines) line(pts, T * 0.96, biome.pathEdge);
   for (const pts of map.lines) line(pts, T * 0.82, biome.path);
   if (winter) drawWinterTracks(g, map.lines, T, biome.path); // ART B3.1: frozen clay with two wheel tracks
+  if (gravel) {
+    drawWinterTracks(g, map.lines, T, biome.path, gravel.tracks);
+    drawGravel(g, map, T, gravel);
+  }
   // SL-028 (Mini Metro): instead of a centre dash, quiet chevrons every few tiles show where enemies walk. The cache
   // holds them at their quiet strength (ART R1.1); drawPathArrows lays the rest over them while the road is not still.
   g.setLineDash([]);
@@ -448,8 +461,54 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
     g.fill();
   }
   // Pier names: drawn each frame (drawPierNames), so a name never doubles a sign at the screen edge.
+  if (map.fortress && map.day) drawFortress(g, gatesOf(map), T, biome.shadow); // ART AE4
   for (const gate of gatesOf(map)) drawGate(g, gate, T); // SL-032 map 5: one gate per front
   return c;
+}
+
+/**
+ * ART AE1: grains of gravel per path tile (not on piers), placed by tileHash and kept within `reach` tiles of the path's
+ * middle line (a corner tile keeps its outer corner free). Pure choice in gravelGrains (tested), drawing in drawGravel.
+ * Returns [{ x, y, d, dark }] in tiles (d in px).
+ */
+export function gravelGrains(map, G) {
+  const segs = [];
+  for (const pts of map.lines) for (let i = 1; i < pts.length; i++) segs.push([...pts[i - 1], ...pts[i]]);
+  const near = (x, y) => segs.some(([x0, y0, x1, y1]) => {
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    const t = Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy || 1)));
+    return Math.hypot(x - x0 - dx * t, y - y0 - dy * t) <= G.reach;
+  });
+  const out = [];
+  for (let r = 0; r < map.rows; r++) {
+    for (let col = 0; col < map.cols; col++) {
+      if (map.terrainAt(col, r) !== TERRAIN.path || isWaterNear(map, col, r)) continue;
+      for (let i = 0; i < G.nLight + G.nDark; i++) {
+        const x = col + 0.1 + tileHash(col, r, 91 + i) * 0.8;
+        const y = r + 0.1 + tileHash(col, r, 101 + i) * 0.8;
+        if (!near(x, y)) continue;
+        out.push({ x, y, d: G.size[0] + tileHash(col, r, 111 + i) * (G.size[1] - G.size[0]), dark: i >= G.nLight });
+      }
+    }
+  }
+  return out;
+}
+
+function drawGravel(g, map, T, G) {
+  const grains = gravelGrains(map, G);
+  for (const dark of [false, true]) {
+    g.fillStyle = dark ? G.dark : G.light;
+    g.globalAlpha = dark ? G.darkA : G.lightA;
+    g.beginPath();
+    for (const k of grains) {
+      if (k.dark !== dark) continue;
+      g.moveTo(k.x * T + k.d / 2, k.y * T);
+      g.arc(k.x * T, k.y * T, k.d / 2, 0, TAU);
+    }
+    g.fill();
+  }
+  g.globalAlpha = 1;
 }
 
 /** SL-028: the path chevrons of a map as subpaths of `g` (a context or a Path2D), world px at tile size T. */
@@ -483,6 +542,96 @@ export function chevrons(g, map, T) {
       }
       run += l;
     }
+  }
+}
+
+/**
+ * ART AE4: the fortress at the gates. Per gate a wall across the lane (open over it, a pillar at each edge), merlons on
+ * top, a round tower with a still flag at both ends; gates on the same map edge are joined by a low wall between their
+ * towers. Pure geometry in fortressParts (tested), tiles; drawing below.
+ */
+export function fortressParts(gates, F = THEME.fortress) {
+  const walls = [];
+  const towers = [];
+  const pillars = [];
+  const lows = [];
+  const half = F.edge + F.reach;
+  for (const q of gates) {
+    const [px, py] = [-q.dy, q.dx]; // across the lane
+    for (const s of [-1, 1]) {
+      walls.push([q.x + px * s * F.edge, q.y + py * s * F.edge, q.x + px * s * half, q.y + py * s * half]);
+      towers.push([q.x + px * s * half, q.y + py * s * half]);
+      pillars.push([q.x + px * s * F.edge, q.y + py * s * F.edge]);
+    }
+  }
+  // the low wall: between neighbouring gates that leave over the same map edge (same direction, same line)
+  const byEdge = new Map();
+  for (const q of gates) {
+    const k = `${q.dx},${q.dy},${Math.round(q.dx ? q.x : q.y)}`;
+    byEdge.set(k, [...(byEdge.get(k) ?? []), q]);
+  }
+  for (const list of byEdge.values()) {
+    const along = (q) => (list[0].dx ? q.y : q.x);
+    list.sort((a, b) => along(a) - along(b));
+    for (let i = 1; i < list.length; i++) {
+      const [a, b] = [list[i - 1], list[i]];
+      const r = half + F.towerD / 2;
+      if (a.dx) lows.push([a.x, a.y + r, b.x, b.y - r]);
+      else lows.push([a.x + r, a.y, b.x - r, b.y]);
+    }
+  }
+  return { walls, towers, pillars, lows };
+}
+
+function drawFortress(g, gates, T, shadow) {
+  const F = THEME.fortress;
+  const { walls, towers, pillars, lows } = fortressParts(gates, F);
+  const band = (list, w, color, dx = 0, dy = 0) => {
+    g.strokeStyle = color;
+    g.lineWidth = w * T;
+    g.beginPath();
+    for (const [x0, y0, x1, y1] of list) { g.moveTo((x0 + dx) * T, (y0 + dy) * T); g.lineTo((x1 + dx) * T, (y1 + dy) * T); }
+    g.stroke();
+  };
+  const [sx, sy] = F.shadow;
+  g.lineCap = 'butt';
+  band(lows, F.low, shadow, sx, sy);
+  band(walls, F.thick, shadow, sx, sy);
+  g.fillStyle = shadow;
+  for (const [x, y] of towers) { g.beginPath(); g.arc((x + sx) * T, (y + sy) * T, (F.towerD / 2) * T, 0, TAU); g.fill(); }
+  band(lows, F.low, F.wall);
+  band(walls, F.thick, F.wall);
+  // merlons along the middle of each wall
+  const [mw, mh] = F.merlonSize;
+  g.fillStyle = F.merlon;
+  for (const [x0, y0, x1, y1] of walls) {
+    const len = Math.hypot(x1 - x0, y1 - y0);
+    const [w, h] = x0 === x1 ? [mh, mw] : [mw, mh];
+    for (let t = F.merlonStep / 2; t < len; t += F.merlonStep) {
+      const k = t / len;
+      g.fillRect((x0 + (x1 - x0) * k - w / 2) * T, (y0 + (y1 - y0) * k - h / 2) * T, w * T, h * T);
+    }
+  }
+  g.fillStyle = F.pillar;
+  const ps = F.pillarSize;
+  for (const [x, y] of pillars) g.fillRect((x - ps / 2) * T, (y - ps / 2) * T, ps * T, ps * T);
+  for (const [x, y] of towers) {
+    g.fillStyle = F.tower;
+    g.beginPath(); g.arc(x * T, y * T, (F.towerD / 2) * T, 0, TAU); g.fill();
+    g.strokeStyle = F.ring;
+    g.lineWidth = 1.5;
+    g.stroke();
+    // a still flag: a short pole up from the centre, a brass pennant to the right
+    const top = y - F.flagLen * 1.4;
+    g.strokeStyle = F.pole;
+    g.beginPath(); g.moveTo(x * T, y * T); g.lineTo(x * T, top * T); g.stroke();
+    g.fillStyle = F.flag;
+    g.beginPath();
+    g.moveTo(x * T, top * T);
+    g.lineTo((x + F.flagLen) * T, (top + F.flagLen * 0.3) * T);
+    g.lineTo(x * T, (top + F.flagLen * 0.6) * T);
+    g.closePath();
+    g.fill();
   }
 }
 
