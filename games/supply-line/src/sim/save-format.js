@@ -13,7 +13,9 @@ export function deserialize(json) {
   }
   const state = migrate(data);
   // Core collections and fields are needed to continue; a partial save must not mask a good backup.
-  if (!Array.isArray(state.buildings) || !state.world
+  if (!Array.isArray(state.buildings)
+      || !state.buildings.every(building => building && typeof building === 'object' && !Array.isArray(building))
+      || !state.world
       || !Number.isFinite(state.world.cols) || state.world.cols <= 0
       || !Number.isFinite(state.world.rows) || state.world.rows <= 0
       || !Number.isFinite(state.gold) || !Number.isFinite(state.lives)

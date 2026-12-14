@@ -5,6 +5,7 @@ import { oval } from './drawing.js';
 import { groundAt, distToPolyline } from './sim/terrain.js';
 import { linkedPairs } from './sim/synergies.js';
 import { paintCoast } from './coast.js';
+import { CONFIG } from './config.js';
 
 const TAU = Math.PI * 2;
 let L = THEME.landscape;
@@ -527,6 +528,7 @@ export function paintLandscape(c, state, T, b, t, pal, live = false) {
   }
 
   flushTufts(c, t);
+  if (T.look === 'heath') heathCover(c, T, t, roads, reach);
 
   T.rocks.forEach(([x, y, r], i) => {
     for (let k = 0; k < 6; k++) {
@@ -546,6 +548,65 @@ export function paintLandscape(c, state, T, b, t, pal, live = false) {
     else if (kind === 'fern') { tuft(c, x, y, s); flushTufts(c, t, 'pine'); }
     else if (kind === 'mushroom') { mushroom(c, x, y, t); mushroom(c, x + 5, y + 2, t); }
     else tree(c, x, y, s, t, kind, liveCrowns && sway > 0);
+  }
+}
+
+/** NK-143: where the heath's cover grows – heather mounds [x, y, r] on open ground (flat, also under the village),
+ *  gorse and birches [x, y, size] only beyond the largest village ground and off the roads. `roads` as [[x, y], ...]. */
+export function heathSpots(T, roads, reach) {
+  const H = THEME.heath;
+  const open = (x, y, clear) => (groundAt(T, x, y) === 'meadow' || groundAt(T, x, y) === 'hill')
+    && !roads.some((road) => distToPolyline(road, x, y) < clear);
+  const outside = (x, y) => Math.hypot(x, y) > T.buildRadius + CONFIG.castle.buildGrowth.at(-1) + H.villageMargin;
+  const spots = { patches: [], gorse: [], birches: [] };
+  const at = (i, k) => [(rnd(i, k) * 2 - 1) * reach, (rnd(i, k + 1) * 2 - 1) * reach];
+  for (let i = 0; i < H.patches; i++) {
+    const [x, y] = at(i, 61); const r = H.patchR[0] + rnd(i, 63) * (H.patchR[1] - H.patchR[0]);
+    if (open(x, y, H.clearRoad + r * 0.5)) spots.patches.push([x, y, r]);
+  }
+  for (let i = 0; i < H.gorse; i++) {
+    const [x, y] = at(i, 71);
+    if (outside(x, y) && open(x, y, H.clearRoad)) spots.gorse.push([x, y, 9 + rnd(i, 73) * 7]);
+  }
+  for (let i = 0; i < H.birches; i++) {
+    const [x, y] = at(i, 81);
+    if (outside(x, y) && open(x, y, H.clearRoad + 10)) spots.birches.push([x, y, 15 + rnd(i, 83) * 8]);
+  }
+  return spots;
+}
+
+/** NK-143: the heath's own face – heather in low purple mounds, gorse in bloom, lone birches (see heathSpots). */
+function heathCover(c, T, t, roads, reach) {
+  const H = THEME.heath;
+  const { patches, gorse, birches } = heathSpots(T, roads, reach);
+  patches.forEach(([x, y, r], i) => {
+    // A few overlapping low mounds (not one disc), each with a shadow foot.
+    for (let m = 0; m < H.mounds; m++) {
+      const mx = x + (rnd(i * 7 + m, 67) - 0.5) * r; const my = y + (rnd(i * 7 + m, 68) - 0.5) * r * 0.4;
+      const mr = r * (0.35 + rnd(i * 7 + m, 69) * 0.3);
+      oval(c, mx + mr * 0.15, my + mr * 0.2, mr, mr * 0.5, col('heatherStem', t, 0.3));
+      oval(c, mx, my, mr * 0.9, mr * 0.45, col('heather', t, 0.35));
+    }
+    // Sprigs: small dark-and-light flower dots, denser in the middle of the mound.
+    for (let k = 0; k < H.sprigs; k++) {
+      const a = rnd(i * 31 + k, 65) * TAU; const d = Math.sqrt(rnd(i * 31 + k, 66)) * 0.75;
+      const sx = x + Math.cos(a) * r * d; const sy = y + Math.sin(a) * r * 0.4 * d;
+      oval(c, sx, sy + 1.2, 2.6, 1.6, col('heather', t));
+      oval(c, sx - 0.6, sy - 0.4, 1.6, 1.1, col('heatherLight', t));
+    }
+  });
+  gorse.forEach(([x, y, s], i) => {
+    oval(c, x + s * 0.3, y + s * 0.45, s * 1.1, s * 0.4, col('hillShade', t, 0.5));
+    oval(c, x, y, s, s * 0.72, col('gorseLeaf', t));
+    for (let k = 0; k < 9; k++) oval(c, x + (rnd(i * 9 + k, 74) - 0.55) * s * 1.5, y + (rnd(i * 9 + k, 75) - 0.6) * s, 1.8, 1.4, col('gorse', t));
+  });
+  for (const [x, y, s] of birches) {
+    oval(c, x + s * 0.5, y + s * 0.15, s * 0.8, s * 0.25, col('hillShade', t, 0.45));
+    c.fillStyle = col('bark', t); c.fillRect(x - 1.6, y - s * 1.5, 3.2, s * 1.5);
+    for (let k = 1; k < 4; k++) { c.fillStyle = col('barkMark', t, 0.8); c.fillRect(x - 1.6, y - s * 0.38 * k, 2.2, 1.2); }
+    oval(c, x + 1, y - s * 1.55, s * 0.55, s * 0.62, col('leafDark', t));
+    oval(c, x - 2, y - s * 1.75, s * 0.42, s * 0.45, col('leaf', t));
+    oval(c, x - 4, y - s * 1.9, s * 0.18, s * 0.15, col('hillLight', t, 0.8));
   }
 }
 

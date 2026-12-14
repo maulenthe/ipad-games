@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.118.0 · 2026-12-14 · Die Heide blüht
+
+- **Rabenhöhe sieht nach Heide aus:** Über den Boden wächst Heidekraut in niedrigen lila Polstern mit kleinen Blüten. Draußen vor dem Dorf blüht gelber Ginster, und einzelne Birken mit weißer Rinde stehen in der Heide. Der Boden ist olivgrün statt senfgelb.
+- **Weniger Schilder:** Auf Karten mit vielen freien Hügeln sagt nur der Hügel nahe am Angriff „▲ Reichweite +45“. Die anderen zeigen kurz „▲ +45“. So bleibt das Bild ruhig.
+
 ## v0.117.0 · 2026-12-14 · Die Klippe zählt
 
 - **Der Dünenweg kommt an der Küste herauf:** Auf der Klippenwacht läuft der Dünenweg jetzt oben an der Klippe entlang zum Dorf. Das Lager der Plünderer steht am Weg über dem Meer.

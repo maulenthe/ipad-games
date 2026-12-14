@@ -113,7 +113,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 66. ~~**NK-142 Die Klippe zählt (v0.117.0, QA-Spaß 14.12. 7/10)**~~ – erledigt: Klippenwacht-Meer 110 px näher, Dünenweg an der Klippe entlang, Hügel `[250, 120, 72]` an der Kante (Schild „▲ Klippe:“ über `THEME.signs.cliffGap` in `render-signs.js`), `terrain.view` erweitert `villageBounds` (Startbild mit Küste). Tests in `hill-sign.test.js` und `camera.test.js`; Bot-Grenzen in `maps.test.js` bleiben grün.
 
-### Übergabenotiz (2026-12-14, v0.117.0)
+67. ~~**NK-143 Die Heide blüht (v0.118.0, 3.0 Punkt 6, Übergabe 14.12.)**~~ – erledigt: `heathSpots`/`heathCover` in `landscape.js` (Heidekraut-Polster überall, Ginster und Birken nur außerhalb des größten Baugebiets; Werte `THEME.heath`, Farben in `THEME.looks.heath`), Boden olivgrün. Hügel-Schild: nur der freie Hügel nächst am Angriff sagt „Reichweite“, die anderen „▲ +45“ (`drawHillSigns`). Test in `landscape-forms.test.js`.
+
+### Übergabenotiz (2026-12-14, v0.118.0)
 
 - **Gelände:** `paintLandscape` malt einmal ins statische Bild. Berge `mountain`, Kuppen `crag`, Hügel `hill`, Küste `paintCoast` (`src/coast.js`, `THEME.coast`; Brandung je Bild in `water.js`).
 - **Küste:** Die Graskante liegt nie weiter als `river.width / 2 + footprint` vom Meer (Test). `terrain.view` (optional) weitet das Startbild einer Karte (`villageBounds`).
@@ -121,7 +123,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 - **Mauern/Licht/Dorf:** `render-walls.js`, `drawLights`, `villagers`, `farmPlots`, `windGust`.
 - **Werkzeug:** Bild einer Karte: `window.__game.start(map, seed)`, `dispatch({ type: 'startNight' })`, dann `cam.zoom/x/y` setzen.
 - **Schilder:** alle über `drawBadge` (`render-signs.js`, weichen per `freeRow` aus); Hügel-Schild zuletzt.
-- Nächstes: Heide der Rabenhöhe prüfen (Punkt 6), dann Gebäude mit mehr Details (Fachwerk, Strohdach) über `assets/requests.json`.
+- Nächstes: Gebäude mit mehr Details (Fachwerk, Strohdach) über `assets/requests.json` (lieber ein Sprite-Blatt); dann Nebelmoor und Frostmark wie die Heide prüfen (eigenes Gesicht, Punkt 6).
 
 ## Frühere Prüfpunkte
 

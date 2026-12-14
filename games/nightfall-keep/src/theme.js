@@ -121,11 +121,14 @@ export const THEME = {
       flower: ['#ebe3b4', '#6b7da5'], blossom: ['#b99ccb', '#6a6c98'], tuft: ['#5c7748', '#233145'],
     },
     heath: {
-      meadow: ['#b7a96e', '#3a3a52'], meadowLight: ['#d3c58c', '#44465f'], meadowDark: ['#9c8e5c', '#2f3046'],
+      meadow: ['#aaa86d', '#3a3a52'], meadowLight: ['#c6c38b', '#44465f'], meadowDark: ['#8f8f58', '#2f3046'],
       hillLight: ['#c9a9c4', '#55507a'], hillShade: ['#86697f', '#2c2a42'],
       leaf: ['#8a9a55', '#4d5c74'], leafDark: ['#5e6f3e', '#2f3c4e'], pine: ['#4f6646', '#273a4b'],
       flower: ['#b073a8', '#7a6aa0'], blossom: ['#d99ac6', '#8270a4'], tuft: ['#8d7a8a', '#2f3046'],
       field: ['#dcc072', '#4e5060'], sprout: ['#b8a455', '#3f4e5e'],
+      // NK-143 heath cover (landscape.js heathCover): heather mounds, gorse in bloom, birches.
+      heather: ['#8f5288', '#4d4470'], heatherLight: ['#c487bb', '#6e6396'], heatherStem: ['#6b5a4a', '#2c2c40'],
+      gorse: ['#e6c03f', '#6d6a76'], gorseLeaf: ['#6d7a3e', '#2c3a48'], bark: ['#efe9dc', '#8b90a5'], barkMark: ['#4a433d', '#2a2a38'],
     },
     coast: {
       meadow: ['#9fb88a', '#2c3b50'], meadowLight: ['#c2d3a6', '#36485f'], meadowDark: ['#83a074', '#25334a'],
@@ -190,6 +193,8 @@ export const THEME = {
   // trees grow up to `grow` larger in the dense part of the wave.
   // NK-136: `blossom` = share of leaf trees with blossoms; `sway` = crown sway in px per px of tree size at full bend;
   // leaf trees closer than `swayReach` × build radius sway (less towards that edge), the rest stay in the static picture.
+  // NK-143 heath (Rabenhöhe): heather patches on open ground, gorse and birches only outside the largest village ground.
+  heath: { patches: 90, sprigs: 34, mounds: 4, patchR: [26, 60], gorse: 40, birches: 18, clearRoad: 30, villageMargin: 60 },
   forest: { wave: 0.03, glade: 0.62, grow: 0.22, blossom: 0.18, sway: 0.11, swayReach: 2 },
   hillRelief: { shift: 0.09, rim: 0.05, shade: 0.3, light: 0.55 },
   // NK-139 mountains at the map edge: jag = ridge noise (× r), cap = snow depth below the peak (× r) and teeth on its foot.
