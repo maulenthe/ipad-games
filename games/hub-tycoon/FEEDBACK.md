@@ -10,7 +10,6 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 ## Offen
 
 
-- [ ] [NORMAL] (QA-Spaß, 2026-12-14) **Wartende auf einen Blick (v0.61.4): Note 6/10, Verständlichkeit 5/10.** Gespielt per Playwright (1180 × 820, Touch, Deutsch): Neues Spiel, Tutorial übersprungen, Route Berlin – Paris, Ticketpreis geöffnet. Keine Konsolenfehler. **Was trägt:** Die Kurve mit „gestrichelt: heute mit den 51 Wartenden“ ist klar. **Was nicht trägt:** Bei 180 € steht „Wartende: bis 0 fliegen · mindestens 51 bleiben“ und darunter ein leerer grauer Balken. „Bis 0“ und ein leerer Balken sagen mir nicht, ob das gut oder schlecht ist. Die Zeile „Kauf Turboprop: +349 Sitze pro Tag · 150 Tsd. €“ zeigt einen Preis, den ich mit 77 Tsd. € nicht zahlen kann; Leasing (−20 Tsd. €) steht nur im Routen-Fenster. **Idee:** Bei 0 den Satz drehen: „Alle 349 Sitze voll – 51 Wartende bleiben. Mehr Sitze: Turboprop leasen (20 Tsd. €)“, Balken rot mit der Zahl 51.
 
 
 
@@ -80,6 +79,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 
 ## Übernommen
+
+- [x] [NORMAL] (QA-Spaß, 2026-12-14) Wartende im Preisfenster: v0.61.7 erklärt null passende Sitze und markiert verbleibende Wartende rot. Ein passendes Hangarflugzeug oder die tatsächlichen Leasing- und Tageskosten erscheinen mit Hinweis auf fehlendes Geld.
 
 - [x] [NORMAL] (QA-Spaß, 2026-12-13) Wartende beim Ticketpreis: v0.61.4 zeigt einen mitlaufenden Balken mit Obergrenze der Plätze und mindestens verbleibenden Wartenden; eine Kaufvorschau nennt Flugzeugtyp, Sitze pro Tag und Preis.
 

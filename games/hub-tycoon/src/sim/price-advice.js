@@ -21,13 +21,30 @@ export function queueHint(estimate, bestToday, best) {
     : `${all} Ab morgen gilt der normale Tag.`;
 }
 
-/** Cheapest unlocked aircraft that can fly this route, quoted as a purchase. */
+/** A reachable extra aircraft: use an idle plane first, otherwise show the lease quote. */
 export function queuePlaneOffer(state, route) {
+  const idle = state.planes.find(plane => plane.route === null && canServe(route, CONFIG.planes[plane.type]));
+  if (idle) {
+    const { before, after } = fleetForecast(state, route, idle.type, { idle });
+    return { name: CONFIG.planes[idle.type].name, seats: after.seats - before.seats, kind: 'hangar' };
+  }
   const candidates = Object.entries(CONFIG.planes)
     .filter(([, model]) => planeUnlocked(state, model) && canServe(route, model))
     .sort(([, a], [, b]) => a.price - b.price);
   if (!candidates.length) return null;
   const [type, model] = candidates[0];
-  const { before, after } = fleetForecast(state, route, type);
-  return { name: model.name, seats: after.seats - before.seats, price: planeCosts(state, type).purchase };
+  const { before, after } = fleetForecast(state, route, type, { leased: true });
+  const { signing, leaseWeek, maintenance } = planeCosts(state, type);
+  return { name: model.name, seats: after.seats - before.seats, kind: 'lease', signing,
+    perDay: leaseWeek + maintenance, affordable: state.cash >= signing };
+}
+
+/** Only claim a full route when the forecast actually fills its total seats. */
+export function queueSummary(estimate) {
+  if (estimate.queued === 0 && estimate.unseated > 0) {
+    if (estimate.seats === 0) return `Keine Sitze im Plan · mindestens ${int(estimate.unseated)} warten weiter`;
+    if (estimate.passengers >= estimate.seats) return `Alle ${int(estimate.seats)} Sitze laut Plan voll · mindestens ${int(estimate.unseated)} warten weiter`;
+    return `Keine passenden Sitze für Wartende im Plan · mindestens ${int(estimate.unseated)} warten weiter`;
+  }
+  return `Wartende: bis ${int(estimate.queued)} fliegen · mindestens ${int(estimate.unseated)} bleiben`;
 }
