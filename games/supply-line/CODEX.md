@@ -14,6 +14,7 @@ SLC-030 Bergpass (#94, #97, #99: Steigung, Seilbahn, Steigungsband) und SLC-031 
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
+- 14.12. · D6 Vorposten: Bei gleicher Anzahl ersetzen Läufer die Saboteure; der Verbund-Bot gewinnt in Seeds 1–5 jeweils mit 12 statt 16 ♥. Läufer haben andere Werte und schneiden keine Wege: Der Vergleich isoliert nicht nur die Sabotagewirkung.
 - 14.12. · D2 Folge vorbereitet: Ungültige Einträge in der Gebäudeliste verdecken nach Migration keine lesbare Sicherung mehr. Die Prüfung erfasst Typen der Einträge, nicht die vollständigen Gebäudeinhalte.
 
 - 14.12. · D2 Folge: Fehlende oder falsch typisierte Spiellisten sowie fehlende Technik-/Statistikobjekte verdecken das Backup nicht mehr. Die Strukturprüfung folgt auf die Migration und validiert keine einzelnen Einträge.

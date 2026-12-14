@@ -11,6 +11,7 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 > Die Reihenfolge steht nur in `CODEX.md` bzw. `FEEDBACK.md`. Weicht ein anderer Text ab (auch das Ziel in der Codex-App), gelten diese Dateien.
 
 ## Lage (neueste oben)
+- 14.12. · D6 Vorposten: Derselbe Verbund-Bot gewinnt Normal in Seeds 1–5 mit Saboteuren bei 16 ♥ und mit gleich vielen Läufern bei 12 ♥. Läufer unterscheiden sich auch in Lebenspunkten, Tempo und Belohnung; das ist kein isolierter Wirkungsnachweis. Nachbau: `node games/supply-line/tests/d6-vorposten.mjs`.
 - 14.12. · Tagesprobe: Lokaler Spielserver startete, der Desktop-Browserdienst war nicht verfügbar; keine menschliche Spielbeobachtung. Der reguläre Smoke übersprang mangels Playwright.
 - 14.12. · D2 Folge vorbereitet: Ein Hauptstand mit `null`, Zahl, Text oder Liste statt eines Gebäudes fällt auf die Sicherung zurück. Einzelne Gebäudefelder sind damit noch nicht vollständig validiert.
 - 14.12. · D2 Folge: Fehlen nach der Migration benötigte Gegner-, Transport-, Geschoss- oder Effektlisten beziehungsweise Technik-/Statistikobjekte, lädt das Spiel die lesbare Sicherung. Die einzelnen Inhalte sind damit noch nicht vollständig validiert.
