@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.61.5 · 2026-12-14 · Flughafenausbau in der Probe
+
+- Der Ausbau eines gefüllten Terminals wurde im aktiven Zehn-Minuten-Touch-Lauf geprüft. Eine Gegenprobe auf dem iPad steht noch aus.
+
 ## v0.61.4 · 2026-12-14 · Wartende auf einen Blick
 
 - Beim Ticketpreis zeigt ein Balken, wie viele Wartende laut Plan höchstens fliegen und mindestens bleiben. Er folgt dem Preisregler; ein mögliches zusätzliches Flugzeug nennt seine Sitze pro Tag und den Kaufpreis.
