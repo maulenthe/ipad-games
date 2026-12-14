@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.341.4 – 2026-12-14 · Schnellträger lohnen sich
+- **Die Forschung „Schnellträger“ ist jetzt eine echte Wahl gegen „Lastkarren“.** Die Träger laufen weiter 30 % schneller und sind darum früher zurück: HQ und Depots schlagen jetzt auch 30 % mehr um. Vorher hat kein Weg je die Schnellträger gewählt, denn ein schneller Träger kam nur früher an, er brachte nicht mehr. Im Forschungsbaum siehst du jetzt beide Zahlen (Träger und Durchsatz). Beispiel Vorposten: mit Schnellträgern 14 ♥, mit Lastkarren 11 ♥. Auf dem Frostsee bleiben die Lastkarren vorn.
+- **Gemessen:** Ein Bot wählt seine Forschung jetzt selbst. Sparmunition wählt er auf 12 von 15 Karten, sechs andere Knoten nie. Tabelle in `BALANCE.md`.
+
 ## v0.341.3 – 2026-12-14 · Forschung gemessen (keine Spieländerung)
 - **Gemessen, nicht gebaut:** Auf allen 15 Karten bleiben am Ende einer Partie 300 bis 1.400 Forschungspunkte liegen. Die Weichen der Forschung kämen erst spät (Welle 13 bis 24) und ändern das Ergebnis fast nie. Depot II, Sparmunition, Notreserve und Doppelschicht nimmt jeder Weg. Das ist die Grundlage für den Umbau der Forschung in Ebenen (früh, mitte, spät). Tabelle in `BALANCE.md`.
 

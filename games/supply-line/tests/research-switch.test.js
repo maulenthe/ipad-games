@@ -66,6 +66,7 @@ test('the effects reach the rules', () => {
   assert.equal(talentMul(s, 'fp'), 1.5, 'Forschungsflügel: +50 % FP');
   s.tech = { fastCarts: true };
   assert.equal(talentMul(s, 'carrierSpeed'), 1.3);
+  assert.equal(talentMul(s, 'throughput'), 1.3, 'SL 1.1 Punkt 5: carriers back sooner – depots move more');
   s.tech = { bigCarts: true };
   assert.equal(talentMul(s, 'carry'), 2);
   assert.equal(talentMul(s, 'carrierSpeed'), 0.8, 'Lastkarren walk slower');
@@ -81,7 +82,8 @@ test('the effects reach the rules', () => {
 test('the tree shows before → after in this match', () => {
   const s = hafen();
   const v = CONFIG.logistics.carrierSpeed;
-  assert.deepEqual(techDelta(s, 'fastCarts'), [{ label: 'Träger', before: `${v} Felder/s`, after: `${(v * 1.3).toLocaleString('de-DE')} Felder/s` }]);
+  assert.deepEqual(techDelta(s, 'fastCarts').map((r) => r.label), ['Träger', 'Durchsatz Depot II']);
+  assert.deepEqual(techDelta(s, 'fastCarts')[0], { label: 'Träger', before: `${v} Felder/s`, after: `${(v * 1.3).toLocaleString('de-DE')} Felder/s` });
   const big = techDelta(s, 'bigCarts').map((r) => r.label);
   assert.deepEqual(big, ['Träger', 'Güter je Fahrt']);
   assert.deepEqual(techDelta(s, 'bigCarts')[1], { label: 'Güter je Fahrt', before: '1', after: '2' });
@@ -206,8 +208,10 @@ test('Weiche II: the effects reach the rules and the tree shows before → after
   assert.equal(recipeTime(t, { type: 'lab' }), recipeTime(hafen(), { type: 'lab' }), 'Akkord: labs keep their pace');
   t.tech = { hardCore: true, spareAmmo: true };
   assert.equal(talentAdd(t, 'shots'), 6);
-  t.tech = { fastCarts: true, bigHall: true };
+  t.tech = { bigCarts: true, bigHall: true };
   assert.equal(talentMul(t, 'throughput'), 1.4);
+  t.tech = { fastCarts: true, bigHall: true };
+  assert.ok(Math.abs(talentMul(t, 'throughput') - 1.3 * 1.4) < 1e-9, 'Schnellträger and Umschlaghalle multiply');
   const u = hafen();
   assert.deepEqual(techDelta(u, 'workshop')[0], { label: 'Ausbau Mörser', before: '40 Gold', after: '30 Gold' });
   assert.deepEqual(techDelta(u, 'farReach')[0], { label: 'Netzradius Depot', before: '3 Felder', after: '3,5 Felder' });

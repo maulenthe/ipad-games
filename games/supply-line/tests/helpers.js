@@ -28,7 +28,7 @@ export function run(state, seconds) {
  */
 // SL-055 (map 8, finite fields): retire – tear down worked-out extractors (once per second);
 // cap – { type: n }: a build order of that type waits while n of them stand (a player who keeps the challenge).
-export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend = false, mapId = 'kohlental', difficulty = 'normal', rules = 'classic', onWave = null, modifiers = [], endless = false, retire = false, cap = null, supply = null, tierCap = null, milestone = null, deep = null, grow = false, each = null, keepLab = false, way = 0 } = {}) {
+export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend = false, mapId = 'kohlental', difficulty = 'normal', rules = 'classic', onWave = null, modifiers = [], endless = false, retire = false, cap = null, supply = null, tierCap = null, milestone = null, deep = null, grow = false, each = null, keepLab = false, way = 0, plan = null } = {}) {
   const s = createState(seed, mapId, difficulty, rules, modifiers);
   // SLC-022: supply = [from, stars] – the start delivery of a won neighbour map (campaign only).
   if (supply && !applyAction(s, { type: 'supply', from: supply[0], stars: supply[1] }).ok) throw new Error(`Lieferung abgelehnt: ${supply}`);
@@ -43,6 +43,14 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
   const noLab = modMul(s, 'research') === 0;
   const skipped = new Set();
   const skip = (o) => { if (o[0] !== 'upgrade' && o[0] !== 'target' && o[0] !== 'upgradeDepot' && o[0] !== 'research') skipped.add(`${o[1]},${o[2]}`); };
+  // SL 1.1 Punkt 5 (14.12.): plan = [node, …] – the bot keeps the research that unlocks its buildings and fills the other
+  // research slots of its build list with `plan`, in order (same timing as the list); the last slot takes the rest of the
+  // plan (tests/tech-pick.mjs searches the plan). A tower or depot tier behind research outside the plan is skipped, and
+  // so is a build that fails because the network stayed smaller.
+  const own = plan ? [...plan] : null;
+  let slots = own ? orders.filter((o) => o[0] === 'research' && !UNLOCKS.has(o[1])).length : 0;
+  if (own && !slots) pending.push(...own.splice(0));
+  const planned = (id) => !plan || plan.includes(id) || pending.includes(id) || s.tech[id];
   const maxTicks = Math.round(maxSeconds / DT);
   for (let i = 0; i < maxTicks && !isOver(s); i++) {
     while (pending.length && !techAllowed(s, pending[0])) pending.shift(); // a node this match does not offer
@@ -53,6 +61,7 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
     while (next < orders.length) {
       const [building, col, row] = orders[next];
       if (noLab && ((building === 'lab' && !keepLab) || building === 'research' || skipped.has(`${col},${row}`))) { skip(orders[next]); next++; continue; }
+      if (plan && skipped.has(`${col},${row}`)) { skip(orders[next]); next++; continue; } // built on a skipped field
       if (building === 'steerIron') {
         // ['steerIron']: from now on Vorrang to the flak works before air waves, else to the foundry (Frostsee probe)
         steering = true;
@@ -61,7 +70,8 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
       }
       if (building === 'research') {
         // ['research', node]: researched as soon as the points are there; building goes on meanwhile.
-        pending.push(col);
+        if (!own || UNLOCKS.has(col)) pending.push(col);
+        else pending.push(...own.splice(0, --slots ? 1 : own.length));
         next++;
         continue;
       }
@@ -71,6 +81,7 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
         const path = orders[next][3];
         if (!b || !nextTier(b, path)) throw new Error(`Bot-Ausbau unmöglich @${col},${row}`);
         const check = checkTowerUpgrade(s, b, path);
+        if (!check.ok && check.rule === 'tech' && !planned(CONFIG.upgrades.tier3Tech)) { next++; continue; }
         if (!check.ok && (check.rule === 'gold' || check.rule === 'tech' || check.rule === 'learn' || check.rule === 'wave')) break;
         if (!check.ok && check.rule === 'max') { next++; continue; } // a tier this match does not have (campaign: tier 3)
         if (!check.ok && check.rule === 'tech' && noLab) { next++; continue; }
@@ -93,6 +104,7 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
         const branch = orders[next][3] ?? (typeof way === 'function' ? way(s, b) : way);
         const check = checkDepotUpgrade(s, b, branch);
         if (!check.ok && noLab && (check.rule === 'max' || check.rule === 'tech')) { next++; continue; }
+        if (!check.ok && check.rule === 'tech' && !planned(check.tech)) { next++; continue; }
         if (!check.ok) break;
         applyAction(s, { type: 'upgradeDepot', id: b.id, branch }); // [.., branch]: Depot mit Weiche
         next++;
@@ -116,7 +128,7 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
       if (s.gold < buildCost(s, building)) break;
       const r = applyAction(s, { type: 'build', building, col, row });
       if (!r.ok && Object.keys(s.cuts ?? {}).length) break; // SL-052: a saboteur cut the network – wait until it works again
-      if (!r.ok && noLab) { skip(orders[next]); next++; continue; } // its network stood behind research (e.g. a depot it skipped)
+      if (!r.ok && (noLab || plan)) { skip(orders[next]); next++; continue; } // its network stood behind research (e.g. a depot it skipped)
       if (!r.ok) throw new Error(`Bot-Bau fehlgeschlagen: ${building} @${col},${row}: ${r.reason}`);
       next++;
     }
@@ -160,6 +172,9 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
   }
   return s;
 }
+
+/** Research that unlocks a building: a plan bot keeps these from its build list (SL 1.1 Punkt 5). */
+export const UNLOCKS = new Set(Object.values(CONFIG.buildings).map((b) => b.tech).filter(Boolean));
 
 /** Gold the bot keeps for an order (0 for research and orders that wait for something else). */
 function orderCost(s, [building, col, row, path]) {

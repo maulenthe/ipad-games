@@ -2,6 +2,29 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-14 – v0.341.4, Bot wählt seine Forschung selbst; Schnellträger mit Durchsatz (SL-Lead, `tests/tech-pick.mjs`)
+Hauptbot je Karte (erste Zeile `lesson-margins.mjs`, Frostsee jetzt mit `grow` wie `frostsee.test.js`: 19 ♥), Normal, Seed 1. Der Bot behält Bauliste und Ketten-Forschung und füllt die übrigen Forschungs-Plätze seiner Liste aus einem Plan (`playBot` Option `plan`). Suche: gierig je Knoten ans Ende (Sieg-♥, sonst Welle; Gleichstand: Anteil Turmzeit mit Munition +1 Punkt), dann je Weiche die andere Seite, dann jeden Knoten streichen, der nichts bringt.
+| Karte | Liste | ohne Forschung | Plan (bestes Ergebnis) |
+|---|---|---|---|
+| Kohlental | 20 ♥ | L14 | Sparmunition, Notreserve → 20 ♥ |
+| Messingküste | 20 ♥ | L14 | Depot II, Doppelschicht → 16 ♥ (gierig; die Liste mit 4 Knoten ist besser) |
+| Kupferschlucht | 18 ♥ | 18 ♥ | Sparmunition, Lastkarren → 19 ♥ |
+| Rostfluss | 17 ♥ | 17 ♥ | Lastkarren → 19 ♥ |
+| Eisenkessel | 16 ♥ | L18 | Doppelschicht, Sparmunition, Lastkarren → 20 ♥ |
+| Bergpass | 18 ♥ | L14 | Sparmunition, Lastkarren, Doppelschicht, Depot II, Notreserve → 18 ♥ |
+| Salzküste | 20 ♥ | L20 | Sparmunition, Lastkarren, Doppelschicht, Umschlaghalle → 20 ♥ |
+| Vorposten | 16 ♥ | L12 | **Schnellträger**, Sparmunition → 14 ♥ (vorher Lastkarren → 11 ♥) |
+| Hafenfestung | 15 ♥ | L20 | Lastkarren, Doppelschicht, Umschlaghalle, Fließband → 15 ♥ (ohne Sparmunition besser) |
+| Frostsee | 19 ♥ | 11 ♥ | Lastkarren, Doppelschicht, Sparmunition, Fließband → 19 ♥ |
+| Eisgang | 13 ♥ | L20 | Depot II, Sparmunition, Doppelschicht → 13 ♥ |
+| Gletscher | 12 ♥ | L24 | Sparmunition, Doppelschicht, Weitblick, Notreserve, Lastkarren → 16 ♥ |
+| Ausgeschöpft | 17 ♥ | L14 | Sparmunition, Lastkarren, Doppelschicht, Fließband → 20 ♥ |
+| Nordlager | 12 ♥ | L12 | Sparmunition, Notreserve, Meisterstufe, Fließband → 14 ♥ |
+| Polarnacht | 7 ♥ | L22 | Sparmunition, Weitblick, Notreserve, Notmunition → 13 ♥ |
+**Wahl je Knoten (15 Karten):** Sparmunition 12 · Doppelschicht 9 · Lastkarren 9 · Notreserve 5 · Fließband 4 · Depot II 3 · Umschlaghalle 2 · Weitblick 2 · Schnellträger 1 · Meisterstufe 1 · Notmunition 1 · **nie:** Forschungsflügel, Hartkern, Fernversorgung, Feldwerkstatt, Akkord, Exerzierplatz.
+**Schnellträger vorher nie gewählt** (Lastkarren 10 von 15): Depots schicken die Träger los, ein schnellerer Träger kommt nur früher an. Gleicher Plan, Lastkarren gegen Schnellträger getauscht: mit Tempo 1,3 auf 7 Karten schlechter (Frostsee 19 → 1 ♥, Ausgeschöpft 20 ♥ → L21); mit Tempo 1,6 auf 5 Karten schlechter; **mit Tempo 1,3 und Durchsatz 1,3 gleich auf 9 Karten, besser auf Vorposten (11 → 14 ♥), schlechter auf Frostsee (19 → 7 ♥) und Ausgeschöpft (20 → 18 ♥)** → gebaut. Die Listen-Bots erforschen keine Weiche: Kein Hauptbot ändert sich.
+**Folgerung:** Sparmunition ist fast Pflicht (12 von 15), sechs Weichen-Knoten sind nie die Wahl. Die Weiche II kostet 220–400 FP und kommt zu spät. Nächster Schritt: Weiche-II-Knoten und Hartkern mit `tech-pick.mjs` nachmessen; der Umbau in Ebenen (Sparmunition als Wahl) ist eine Probe auf einer Karte.
+
 ## 2026-12-14 – v0.341.3, Forschung gemessen: SL 1.1 Punkt 5 „kein Knoten nie oder immer“ (SL-Lead, `tests/tech-use.mjs`, `tests/switch-use.mjs`, `tests/swap-node-try.mjs`)
 Hauptbot je Karte (erste Zeile von `lesson-margins.mjs`), Normal, Seed 1. Bots erforschen eine feste Liste: **immer** Depot II, Sparmunition, Notreserve, Doppelschicht (+ Ketten); **nie** eine Weiche.
 | Messung | Ergebnis |

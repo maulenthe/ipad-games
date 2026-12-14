@@ -67,7 +67,7 @@ export const EN = {
         masterwork: { name: 'Master level', desc: 'Towers can be upgraded to level 3 (Sharpshooter, Bolt storm, Heavy calibre, Barrage).' },
         assembly: { name: 'Assembly line', desc: 'All factories work 20 % faster.' },
         labWing: { name: 'Research wing', desc: 'Labs make 50 % more RP from every good.' },
-        fastCarts: { name: 'Fast carriers', desc: 'Carriers walk 30 % faster.' },
+        fastCarts: { name: 'Fast carriers', desc: 'Carriers walk 30 % faster and are back sooner: HQ and depots move 30 % more goods.' },
         bigCarts: { name: 'Cargo carts', desc: 'A carrier brings 2 goods per trip but walks 20 % slower.' },
         hardCore: { name: 'Hard core', desc: 'Towers deal 20 % more damage and use 20 % more ammo.' },
         farSight: { name: 'Far sight', desc: 'All towers: range +0.5 tiles.' },

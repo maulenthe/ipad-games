@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.341.3',
+  version: '0.341.4',
 };
 
 export const CONFIG = {
@@ -548,7 +548,10 @@ export const CONFIG = {
       // speed, fp, carrierSpeed, carry, damage, range; `ammo` = factor on the ammo per shot (tech.js ammoUse).
       assembly: { branch: 'industrie', name: 'Fließband', cost: 100, requires: [], pair: 'labWing', probe: true, fx: { speed: 1.2 }, desc: 'Alle Fabriken arbeiten 20 % schneller.' },
       labWing: { branch: 'industrie', name: 'Forschungsflügel', cost: 100, requires: [], pair: 'assembly', probe: true, fx: { fp: 1.5 }, desc: 'Labore machen 50 % mehr FP aus jedem Gut.' },
-      fastCarts: { branch: 'logistik', name: 'Schnellträger', cost: 100, requires: [], pair: 'bigCarts', probe: true, fx: { carrierSpeed: 1.3 }, desc: 'Träger laufen 30 % schneller.' },
+      // SL 1.1 Punkt 5 (14.12., tests/tech-pick.mjs): with speed alone no bot ever picked it – depots dispatch the carriers,
+      // so a faster carrier only arrives sooner. +30 % throughput (carriers back sooner): equal on most maps, Vorposten
+      // 11 → 14 ♥, Lastkarren stays ahead on Frostsee and Ausgeschöpft.
+      fastCarts: { branch: 'logistik', name: 'Schnellträger', cost: 100, requires: [], pair: 'bigCarts', probe: true, fx: { carrierSpeed: 1.3, throughput: 1.3 }, desc: 'Träger laufen 30 % schneller und sind früher zurück: HQ und Depots schlagen 30 % mehr um.' },
       bigCarts: { branch: 'logistik', name: 'Lastkarren', cost: 100, requires: [], pair: 'fastCarts', probe: true, fx: { carry: 2, carrierSpeed: 0.8 }, desc: 'Ein Träger bringt 2 Güter je Fahrt, läuft aber 20 % langsamer.' },
       hardCore: { branch: 'feuerkraft', name: 'Hartkern', cost: 100, requires: [], pair: 'farSight', probe: true, fx: { damage: 1.2, ammo: 1.2 }, desc: 'Türme machen 20 % mehr Schaden und verbrauchen 20 % mehr Munition.' },
       farSight: { branch: 'feuerkraft', name: 'Weitblick', cost: 100, requires: [], pair: 'hardCore', probe: true, fx: { range: 0.5 }, desc: 'Alle Türme: Reichweite +0,5 Felder.' },
