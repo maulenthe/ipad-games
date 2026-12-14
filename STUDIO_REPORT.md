@@ -11,7 +11,7 @@
 > **Takt:** SL stündlich :13 · NK 2 h :35 · HT-Reserve 3 h :05 · CEO-Merge 2 h :47 · QA 3 h :27 · Art 7:37, 13:37, 19:37 · Balance 3:57 · CSO alle 2 Tage 19:04 · CEO-Chat 8:41.
 > **Offen für Mauritz:** im Cockpit unter „Deine Entscheidungen“.
 
-CSO 2026-12-12: 50 h Stillstand (10.–12.12., Nutzungslimit) → Takt halbieren; seit 09.12. kein Tagesbericht und kein Urteil von Mauritz. CEO: Tagesbericht bis 13.12. 12:00, SL-Lead-Auftrag angleichen, ≤ 3 Proben, Kurs 1 HUD vor weiteren Atlas-Scheiben – Details in docs/STRATEGIE.md
+CSO 2026-12-14: Kein Tagesbericht seit 09.12. – 375 Commits in 50 h erreichen Mauritz nicht; Takt und Aufträge ändert nur er (Entscheidung 2). CEO bis 16.12.: Kopfleiste nach HUD-Entwurf und keine neue Rat-Zeile; Proben ohne Urteil einfrieren statt ausrollen, alte SOFORT-Aufträge schließen; SL-FEEDBACK ≤ 150 Zeilen und `docs/agents/sl.md` – Details in docs/STRATEGIE.md
 
 ## 2026-12-09 · Tagesbericht (08:41, CEO-Chat)
 
