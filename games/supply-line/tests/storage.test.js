@@ -103,3 +103,22 @@ test('a structurally incomplete main save falls back to the last playable backup
   device.setItem('supply-line:save', JSON.stringify({ saveVersion: second.saveVersion }));
   assert.equal(saver.load().gold, first.gold);
 });
+
+test('a main save with a building list but missing essential game fields uses the backup', () => {
+  const device = memory();
+  const saver = createSaver('supply-line', createStorage(() => device));
+  const first = createState(8);
+  const second = createState(8);
+  second.gold += 10;
+  assert.equal(saver.save(first), true);
+  assert.equal(saver.save(second), true);
+  for (const broken of [
+    { saveVersion: second.saveVersion, buildings: [] },
+    { ...second, world: null },
+    { ...second, gold: null },
+    { ...second, lives: 'many' },
+  ]) {
+    device.setItem('supply-line:save', JSON.stringify(broken));
+    assert.equal(saver.load().gold, first.gold);
+  }
+});
