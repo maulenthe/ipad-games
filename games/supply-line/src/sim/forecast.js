@@ -174,6 +174,9 @@ export function forecastResult(state, job) {
   // „I hold this wave“ only when the supply lasts AND no enemy reaches the gate. fatal: the match would end.
   const res = { ...c, forecast: true, lives: Math.max(0, state.lives - Math.max(0, job.s.lives)), fatal: job.s.lives <= 0, waveTime: job.s.waveTime ?? 0 };
   res.needs = fullNeeds(job);
+  // QA-SOFORT 14.12. (Eisgang W23: „Türme zu schwach · Bolzen nur 18 % leer“, +6 Sägewerke held the wave with 15 ♥):
+  // the lives the full-supply copy loses – when full ammo saves them, the ammo is the cause (breach.js forecastAmmoCause).
+  res.fullLives = job.full?.phase === 'wave' ? null : job.full ? Math.max(0, state.lives - Math.max(0, job.full.lives)) : null;
   // QA-Spaß 07.12.: what the chain makes of each good the wave needs – a factory build answers with „Bolzen +60/min“.
   res.made = {};
   for (const g in res.needs ?? {}) res.made[g] = madeOf(state, g);

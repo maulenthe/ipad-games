@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.349.0 – 2026-12-14 · Eisgang: eine Ursache, ein Hebel – und ein Finale, das dein Gold belohnt
+- **Die Vorschau sagt, was fehlt.** Vor Welle 24 stand „Türme zu schwach · Bolzen nur 18 % der Zeit leer“, obwohl 6 Sägewerke und 4 Werkstätten die Welle ohne Verlust hielten. Jetzt prüft die Vorschau, was volle Munition retten würde. Rettet sie die meisten ♥, heißt es „Bolzen fehlen – deine Kette macht zu wenig“, mit dem Balken darunter.
+- **„Niederlage“ kommt nie mehr ohne Grund.** Auf Normal und Eisern steht der Grund jetzt direkt unter dem Urteil, zum Beispiel „Flak leer – Flakwerk bekommt zu wenig Eisen“.
+- **Vorschau und Endfenster nennen dieselbe Ursache.** Sagte die Vorschau „Flak leer“, heißt das Endfenster „Durchbruch: Schrapnell fehlt“, nicht mehr „Bolzen fehlen“.
+- **Ausblick aufs Finale jetzt auch auf Eisgang** (ab Welle 22): Was passiert, wenn du nichts mehr baust, und was bringt mehr Nachschub? Bricht das Finale schon in der nächsten Welle, spricht nur die Zeile dieser Welle – keine zwei Antworten mehr.
+- **Welle 26 ist keine Klippe mehr.** Die letzte große Luftflotte hat 6 Luftschiffe und 20 Flieger (vorher 12 und 36). Wer ab Welle 21 nichts baut, verliert weiter. Wer vor Welle 24 die Bolzen-Kette baut und den Rest in Ausbau steckt, hält (5–9 ♥). Der alte Satz „Gold in neue Türme“ war falsch: Das Gold gehört zuerst in Nachschub.
+- **Neue Flak steht am Flugweg.** Rät das Spiel zu einer Flak, sucht es den Platz am Weg der Flieger, nicht an der Straße.
+
 ## v0.348.0 – 2026-12-14 · Küste bei Tag: Schotterweg, Weiden hinter Mauern, die Festung am Tor
 - **Kapitel II hat bei Tag ein Gesicht.** Der Weg der Gegner auf Bergpass, Salzküste, Ausgeschöpft, Vorposten und Hafenfestung ist jetzt ein Schotterweg mit Kies, zwei Fahrspuren und einer hellen Steinkante – keine graue Rennbahn mehr.
 - **An der Küste liegen Weiden hinter Trockenmauern.** Bis zu 5 Weiden je Karte, je mit einer Mauer aus Steinen, einem Holzgatter und Findlingen. Sie liegen nur auf freiem Land, nie am Pfad, auf Rohstoffen oder direkt am HQ.

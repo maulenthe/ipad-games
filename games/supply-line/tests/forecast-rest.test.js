@@ -43,7 +43,9 @@ test('Clean-Pass (Art): bei Munitionsmangel steht „Türme N % leer“ nur hint
   // SL-042: with a fire step first, the supply step joins the cause behind „Details“.
   // POLISH 1 „Was fehlt?“: with little dry time (powerFirst) the cause „Türme zu schwach · Bolzen: nur N % leer“ stays visible.
   // QA 07.12. (Frostsee W8): a tower empty the whole wave („Flak leer – Flakwerk bekommt zu wenig Eisen“) stays visible too.
-  assert.match(main, /cause: f\.ok \|\| powerFirst \|\| empty \? cause : null, detail: powerFirst \|\| empty \? null : f\.ok \? null : fire && !gold \? `\$\{cause\} · \$\{sstep\.text\}` : `\$\{cause\}\$\{step2\}`/);
+  // QA-SOFORT 14.12. (Eisgang W25, Normal): without an advice line in front (no hint, no gold plan) the cause stays visible.
+  assert.match(main, /const front = f\.ok \|\| powerFirst \|\| !!empty \|\| \(!gold && !hint\);/);
+  assert.match(main, /cause: front \? cause : null, detail: front \? null : fire && !gold \? `\$\{cause\} · \$\{sstep\.text\}` : `\$\{cause\}\$\{step2\}`/);
   const ui = (readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/previewview.js', import.meta.url), 'utf8'));
   assert.match(ui, /const extra = \[detailChip, strChip/);
 });

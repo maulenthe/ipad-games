@@ -58,7 +58,8 @@ test('Prognose mit Mangel: Bedarf über der Herstellung, Rat zur Produktion, Zah
   // QA 2026-12-02 (Kohlental W6/W7): this wave also costs lives – they lead, the empty share follows.
   assert.ok(f.lives > 0);
   assert.equal(forecastLine(f), `Prognose: −${f.lives} ♥`);
-  assert.match(livesCause(f, 'crossbow'), /^Türme \d+ % der Zeit leer$/);
+  // QA-SOFORT 14.12. (Eisgang W23): the line names the good, as the folded verdict does.
+  assert.equal(livesCause(f, 'crossbow'), 'Bolzen fehlen – deine Kette macht zu wenig');
   const noLives = { ...f, lives: 0 };
   assert.match(forecastLine(noLives), /^Prognose: \d+ % leer$/);
   // QA 2026-12-02: the title fits one line beside „Zeigen ›“ at 1180 × 820.

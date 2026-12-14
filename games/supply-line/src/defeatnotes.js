@@ -34,6 +34,12 @@ export function createDefeatNotes(host) {
     return last?.of === state && last.wave === state.wave ? last.needs : null;
   }
 
+  /** QA-SOFORT 14.12. (Eisgang W26): the good of the empty towers the last preview of the lost wave named, or null. */
+  function lostWaveGood(state) {
+    const last = host.lastForecast();
+    return last?.of === state && last.wave === state.wave ? last.good ?? null : null;
+  }
+
   /** The breach report of a lost match (cached per match), or null. */
   function breachView() {
     const state = host.state();
@@ -45,7 +51,7 @@ export function createDefeatNotes(host) {
       const gold = g && state.gold >= g.cost * CONFIG.goldPlan.idleShare ? g : null;
       // QA 07.12. (Kohlental W14): the slow step of the preview (more factories saved no life) comes back here.
       const slow = !fire ? mine(slowNote, state)?.step ?? null : null;
-      const report = breachStep(state, breachReport(state, lostWaveNeeds(state)));
+      const report = breachStep(state, breachReport(state, lostWaveNeeds(state), lostWaveGood(state)));
       breach = { of: state, ...breachGold(breachFire(slow ? breachSlow(state, report, slow) : report, fire), gold) };
     }
     return breach;

@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.348.0',
+  version: '0.349.0',
 };
 
 export const CONFIG = {
@@ -131,6 +131,7 @@ export const CONFIG = {
     // storm; it is the cause when its gate lost at least stormShare of the lives of the wave („✗ Sturm Nordtor · −15 ♥“).
     stormMin: 10, stormShare: 0.5,
     dryWaveShare: 0.2, // QA 2026-12-02: a tower counts as empty for the defeat from 20 % of the wave time without ammo
+    fullSaves: 0.5, // QA-SOFORT 14.12. (Eisgang W23): the preview blames the ammo when full ammo saves this share of the lost ♥
     plural: { crossbow: 'Armbrüste', mortar: 'Mörser', flamer: 'Flammenwerfer', tesla: 'Tesla-Spulen' },
     // QA 2026-12-02: the chain makes enough, the ammo came too slowly – one step, as in the wave preview.
     slowFix: 'Baue ein Depot nahe den leeren Türmen.' },
@@ -755,7 +756,8 @@ export const CONFIG = {
   // Ausgeschöpft W21 dry forest). Hafenfestung breaks mid-map, where the next-wave forecast warns.
   // Spaß-Tor „Feuer am Osttor“ = bleibt (CEO 14.12.) → QA idea: Polarnacht from W20. Measured (BRIDGE_P, no builds from
   // W19): the bolts break the line in W22–W23 (full ammo holds), every forest in the network is taken – not the brood.
-  finale: { maps: ['nordlager', 'salzkueste', 'ausgeschoepft', 'polarnacht'], ahead: 5, paths: [0, 1], maxTicks: 48000, goldStep: 50 },
+  // QA-SOFORT 14.12. (Eisgang W23–W26: „wofür ist das Gold?“): Eisgang from W22 – the late waves ask for the saved gold.
+  finale: { maps: ['nordlager', 'salzkueste', 'ausgeschoepft', 'polarnacht', 'eisgang'], ahead: 5, paths: [0, 1], maxTicks: 48000, goldStep: 50 },
   // Ernte 07.12. (CEO: „Die Vorschau nimmt die Entscheidung ab“): a build in the build phase that changes the forecast
   // of the same wave pops „+5 ♥“ at the building (forecastjump.js). seconds: life of the pop, popIn: grow time,
   // lift/rise: tiles above the building centre at the start / risen by the end, fontPx/subPx/outlinePx: screen px,

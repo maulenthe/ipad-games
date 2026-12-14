@@ -507,6 +507,9 @@ export function broodAct(b) {
  */
 export function forecastAmmoCause(state, f) {
   if (!f || f.ok || f.armor) return false; // QA 08.12.: bouncing hits come first (armorCause)
+  // QA-SOFORT 14.12. (Eisgang W23): full ammo saves most of the lost lives – then more supply is the lever, whatever
+  // the dry share (16 crossbows dry 18 % of the wave: −12 ♥, with full ammo 0 ♥).
+  if (f.fullLives != null && f.lives > 0 && f.lives - f.fullLives >= f.lives * B.fullSaves) return true;
   // like dryInWave: a tower counts as empty from dryMinSeconds of the (forecast) wave on
   const min = Math.max(CONFIG.stats.drySeconds, (f.waveTime ?? 0) * B.dryWaveShare);
   const ids = new Set((f.list ?? []).filter((x) => (x.secs ?? min) >= min).map((x) => x.id));
@@ -528,8 +531,8 @@ export function forecastAmmoCause(state, f) {
  * QA 08.12. (Hafenfestung W18): the defeat window names the storm first when the lost wave stormed the gate that broke
  * („Durchbruch: Sturm am Nordtor“); the cause found by causeReport stays as the second sentence.
  */
-export function breachReport(state, needs = null) {
-  const r = causeReport(state, needs);
+export function breachReport(state, needs = null, prefer = null) {
+  const r = causeReport(state, needs, prefer);
   const map = getMap(state.mapId);
   const st = waveStorms(state.wave, state).filter((x) => exitRoute(map, x.front) === r.gate.route).sort((a, b) => b.count - a.count)[0];
   if (!st) return broodReport(state, r);
@@ -554,7 +557,7 @@ function broodReport(state, r) {
   return { ...rest, reason: 'brood', icon: b.boss, brood: b, title: t('Durchbruch: {boss} fiel zu spät', { boss }), text: `${cause} ${act}`, cause, act };
 }
 
-function causeReport(state, needs = null) {
+function causeReport(state, needs = null, prefer = null) {
   const map = getMap(state.mapId);
   const er = brokenExit(state, map);
   const gate = gateSpot(map, er);
@@ -581,7 +584,11 @@ function causeReport(state, needs = null) {
   if (supplyCase || airEmpty.length) {
     if (!supplyCase) base.empty = airEmpty; // the map marks the dry flak
     // QA 2026-11-30: name the one missing building and the one action (icon = that building).
-    const g = steerFirstGap(state, supplyCase ? empty : airEmpty);
+    // QA-SOFORT 14.12. (Eisgang W26: preview „Flak leer – Flakwerk bekommt zu wenig Eisen“, defeat „Bolzen fehlen“): the
+    // good the last preview of this wave named leads, when towers of that good stood empty in the lost wave, too.
+    const list = supplyCase ? empty : airEmpty;
+    const named = prefer ? list.filter((id) => def(state.buildings.find((b) => b.id === id)?.type)?.tower?.ammo === prefer) : [];
+    const g = steerFirstGap(state, named.length ? named : list);
     const goodName = g ? CONFIG.goods[g.good]?.name ?? g.good : '';
     const good = low(goodName); // English: the good in lower case inside the sentence
     const towersName = g ? B.plural[g.tower] ?? def(g.tower).name : '';

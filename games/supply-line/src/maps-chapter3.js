@@ -154,10 +154,13 @@ export const CHAPTER_3 = {
       // change between heavy beetle columns (mortars) and big air fleets (flak). tests/late-idle-try.mjs: BRIDGE_E to W21,
       // then no build → falls W26; the same bot with grow (towers for the saved gold) holds 15 ♥. Easy forgives (24 ♥).
       // Measured: a ground wave mixed into the last air wave dried the flak of a weaker net at once (16 → 0 ♥) – kept apart.
+      // QA-SOFORT 14.12. (W26 „von 15 ♥ auf 0 in einer Welle“, no build saved it): W26 6 airships and 20 flyers (was 12/36).
+      // From the QA state (BRIDGE_E to W21, then saved): +6 sawmills +4 workshops at W23 and the rest as upgrades 7 ♥,
+      // plus coal and a flak works 9 ♥; without a build W26 still falls (tests/late-air.test.js).
       late: [null, [['beetle', 5, 1.4, 4]], null, [['flyer', 28, 0.3, 6]], [['airship', 4, 3, 6]], null,
         [['swarm', 30, 0.12, 8]], [['flyer', 32, 0.3, 4], ['beetle', 12, 1.2, 6]], [['beetle', 16, 1, 4]],
         [['airship', 10, 2.2, 8], ['flyer', 32, 0.3, 4]], [['beetle', 18, 1, 4], ['swarm', 30, 0.12, 8]],
-        [['airship', 12, 2, 8], ['flyer', 36, 0.3, 4]]],
+        [['airship', 6, 2.8, 8], ['flyer', 20, 0.3, 4]]],
       // Probe „Sperrfeuer“ (09.12.): flak and crossbows together hold the late flocks easily (2.2: 15 → 15 ♥ late), so the
       // late ramp rose to 2.55. 14.12. (27 waves, tests/late-map-try.mjs, arsenal-moment.test.js): 2.42 → BRIDGE_E 11 ♥ in
       // 41 min (late −4, with new towers 15 ♥), early calls with Arsenal 10 ♥, with Umschlag lost W26 – the Arsenal's

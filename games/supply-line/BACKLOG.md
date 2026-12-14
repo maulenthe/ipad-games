@@ -10,7 +10,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 ## Jetzt
 
 > **Nächstes Item:** Ab 15.12. die Spaß-Tore „Tasche“ (Gletscher) und „★ als Tausch“ (Frostsee) lesen und danach handeln (Ja: Salzküste mit endlichen Feldern `tests/salz-mid-try.mjs` bzw. ★-Tausch ausrollen). Bis dahin: SL 1.1 Punkt 5 Weiche II (ändert nie ein Ergebnis, `tests/switch-niche-try.mjs`; Umbau nur als Probe), oder dieselbe Spätwellen-Frage auf Gletscher/Nordlager prüfen (`tests/late-idle-try.mjs <map> <botfile> <BOT> 21`).
-> **v0.348.0 – Küste bei Tag (ART AE):** Schotterweg mit Kies, Spuren und Steinkante auf allen Kapitel-II-Karten (`gravel`), Weiden mit Trockenmauer und Strandhafer an der Küste (`pasture`, `marram` in `farmview.js`), Festung an den Toren der Hafenfestung (`fortress`, Mauer 1,8 statt 1,2 Felder – sonst unter den Tortürmen). Prüfung durch den Art-Lauf. Eisgang v0.347.0: Spätwellen verlangen Gold (`late-idle-try.mjs`).
+> **v0.349.0 – Eisgang: eine Ursache, ein Hebel (3 QA-SOFORT):** Vorschau rechnet volle Munition mit (`fullLives`, `breach.fullSaves`), Grund vorn auf Normal, Endfenster nimmt die Munition der letzten Vorschau, Finale auf Eisgang (ab W22, kein Chip, wenn es in der nächsten Welle bricht), W26 6/20 statt 12/36, Flak-Platz am Flugweg (`trialSpot`). Werkzeuge: `tests/shot-eis-late.mjs`, `tests/eis-finale-try.mjs`. Offen: `ammoBalance('flak')` sieht den Kohle-Engpass der Schmelzen nicht (made 75, real leer) – darum kein Flak-Nachschub-Weg im Finale.
 > **Offen danach:** Kette C mit gefrorenem Öl auf Nordlager/Gletscher erst prüfen, wenn Feuer dort im Marsch etwas ändert (heute nicht in der Polarnacht). Frostsee-Finale: Plan bräuchte Nachschub statt Türme (`emptyCause` leer).
 > **Proben offen:** „★ als Tausch“ (v0.339.0, `swapTrialStart`/`swapPreview`), „Die Tasche wird leer“ (v0.334.0, `deplete.ore`), „Werk mit Weiche“ (fällt bei QA ≤ 5/10).
 > **Regeln:** Code-Atlas am Ziel – keine Datei über 1.500 Zeilen (`main.js` 1.498, `code-size.test.js`), Neues in eigene Dateien. Messwerkzeuge: `tests/finale-try.mjs`, `tests/callnow-try.mjs`, `tests/glacier-mid-try.mjs`, `tests/polar-ways-try.mjs`.
@@ -23,6 +23,8 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 - **v1.3 Wiederspielwert:** Endlos mit Modifikatoren („Gegner schneller“, „Depots teurer“), Rekord je Karte und Schwierigkeit.
 
 ## Ideen
+
+- **Finale-Weg „Nachschub + Ausbau“ (SL-Lead 14.12., QA-Idee Eisgang):** Bringt der Nachschub-Weg allein keinen Sieg, rechnet der Ausblick den Rest des Golds als Ausbau auf der Nachschub-Kopie (Eisgang W23: Bolzen-Kette + Ausbau hält mit 5 ♥, jeder Weg allein fällt W26).
 
 - [ ] (SL-Lead, 14.12., Messung v0.343.0) **Weiche II mit eigenem Ziel statt größerer Zahl:** Feldwerkstatt, Fernversorgung und Exerzierplatz ändern auf 14 Karten nie ein Ergebnis (spät, und Schaden zählt nicht, solange Munition die Grenze ist). Vorschlag als Probe: Die Weiche II wirkt auf die Munition – „Exerzierplatz: Türme treffen mit dem ersten Schuss nach dem Nachladen doppelt“ gegen „Notmunition“; Feldwerkstatt senkt den Preis der Meisterstufe. Erst nach Feature-Runde.
 - [ ] (SL-Lead, 14.12., aus QA-Spaß 14.12. „★ als Tausch“ 6/10) **★ umsetzen kostet Zeit:** Das Werk rüstet nach dem Wechsel eine halbe Bauphase um und liefert so lange nichts; die ★-Zeile nennt den Preis („umsetzen: Flakwerk 15 s still“). Dann ist der Wechsel in W20/W21 eine Wahl, kein Hinweis. Neue Regel = nur in der Probe „★ als Tausch“ (Frostsee), nach dem Spaß-Tor.

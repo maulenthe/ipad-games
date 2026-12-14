@@ -76,9 +76,12 @@ export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice
         // Clean-Pass 2026-12-03 (Art, Kohlental W12): head, bar and one advice. With an ammo shortage the advice is the
         // supply step; the empty share („Türme 16 % der Zeit leer“) moves behind „Details“.
         const step2 = gold && !f.ok && hint ? ` · ${hint}` : '';
+        // QA-SOFORT 14.12. (Eisgang W25, Normal: „Prognose: Niederlage“ – no reason, no way): without an advice line in
+        // front (Normal and Eisern name no build step) the cause stands in front, as in the defeat window.
+        const front = f.ok || powerFirst || !!empty || (!gold && !hint);
         // HUD-Entwurf (CEO 09.12.): the lives left as a bar under the head (share 0..1), like the ammo bar of a tower.
         const out = { ok: false, short: ammo, armor: powerFirst && !cover.shown?.low ? weak : null, lives: f.lives, level: 'low', text: forecastHead(f, st.lives), keep: st.lives > 0 ? Math.max(0, st.lives - f.lives) / st.lives : 0,
-          cause: f.ok || powerFirst || empty ? cause : null, detail: powerFirst || empty ? null : f.ok ? null : fire && !gold ? `${cause} · ${sstep.text}` : `${cause}${step2}`, hint: f.ok || gold ? null : hint,
+          cause: front ? cause : null, detail: front ? null : fire && !gold ? `${cause} · ${sstep.text}` : `${cause}${step2}`, hint: f.ok || gold ? null : hint,
           need, show: !f.ok && !!f.list?.length, forecast: true, fire: !!fire && !gold, go: goLabel(st, fire || gold ? null : sstep), gold };
         // QA 08.12. (Hafenfestung W18): a storm that costs the lives at its gate is the cause in front („Sturm am Nordtor: 36
         // Schildträger“); the supply cause moves behind „Details“.

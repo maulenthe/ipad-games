@@ -119,7 +119,8 @@ export function createForecastRun(host) {
           fc.base = null;
         }
         // QA 2026-12-02 (Kohlental W13): the demand stays for the defeat in that wave (fc.shown is cleared in the wave).
-        fc.last = { of: state, wave: fc.shown.wave, needs: fc.shown.needs ?? null };
+        // QA-SOFORT 14.12. (Eisgang W26): the ammo of the empty towers the preview named – the defeat names the same.
+        if (fc.shown) fc.last = { of: state, wave: fc.shown.wave, needs: fc.shown.needs ?? null, good: fc.shown.lives > 0 ? CONFIG.buildings[fc.shown.empty?.type]?.tower?.ammo ?? null : null };
       }
     }
     if (!fc.job) updateCallNow(F.frameMs - (performance.now() - t0)); // QA-SOFORT 14.12.: „jetzt“ on a map that waits out

@@ -967,6 +967,8 @@ export const EN = {
     'baue Türme am Pfad aus': 'upgrade towers at the path',
     'Türme {n} % der Zeit leer': 'Towers empty {n} % of the time',
     'Türme ohne Munition': 'Towers without ammo',
+    '{what} – deine Kette macht zu wenig': '{what} – your chain makes too little',
+    '{what} – Nachschub kommt zu langsam an': '{what} – supply arrives too slowly',
     '{tower} leer – {maker} bekommt zu wenig {good}': '{tower} empty – {maker} gets too little {good}',
     '{tower} leer – kein {maker} im Netz': '{tower} empty – no {maker} in the network',
     '{tower} leer – Nachschub kommt nicht an': '{tower} empty – supply does not arrive',

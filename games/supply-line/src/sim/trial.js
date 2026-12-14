@@ -21,9 +21,9 @@ const TOWER_STEPS = ['crossbow', 'tower', 'upgrade', 'chain', 'supply', 'tesla']
 export const trialStep = (step) => TOWER_STEPS.includes(step);
 
 /** Sample points of every enemy route (or only route `only`) inside the map: [[x, y], …] every CONFIG.breach.step tiles. */
-function routePoints(map, only = null) {
+function routePoints(map, only = null, air = false) {
   const out = [];
-  for (const route of only == null ? map.routes : [map.routes[only]]) {
+  for (const route of air && map.air ? [map.air] : only == null ? map.routes : [map.routes[only]]) {
     const { pts, segLen } = route;
     for (let i = 1; i < pts.length; i++) {
       const [x0, y0] = pts[i - 1];
@@ -60,7 +60,8 @@ const inReach = (t, x, y) => { const d = Math.hypot(t.x - x, t.y - y); return d 
  */
 export function trialSpot(state, type, route = null) {
   const map = getMap(state.mapId);
-  const pts = routePoints(map, route);
+  // an air-only tower (flak) covers the flyers' way (map.air), not the road
+  const pts = routePoints(map, route, !!def(type).tower.air);
   const now = reachList(state);
   const weight = pts.map(([x, y]) => (now.some((t) => inReach(t, x, y)) ? 1 : CONFIG.trial.openWeight));
   const tw = def(type).tower;

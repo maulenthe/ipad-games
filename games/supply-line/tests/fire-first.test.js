@@ -64,6 +64,7 @@ test('duel rules: Tesla first in waves with shield bearers, a tie keeps the supp
 test('the preview shows the fire step first and moves the supply step behind „Details“', () => {
   const main = ['main.js', 'supplypreview.js', 'forecastrun.js'].map((f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')).join('\n');
   assert.match(main, /const hint = f\.ok \? \(waitsOut\(st\) \? [^:]+ : FORECAST_OK_HINT\) : fire \?\? sstep\?\.text \?\? broken \?\? null;/);
-  assert.match(main, /detail: powerFirst \|\| empty \? null : f\.ok \? null : fire && !gold \? `\$\{cause\} · \$\{sstep\.text\}` : `\$\{cause\}\$\{step2\}`/); // POLISH 1.1: gold plan first
+  // QA-SOFORT 14.12.: without an advice in front (Normal) the cause stands in front – `front`.
+  assert.match(main, /detail: front \? null : fire && !gold \? `\$\{cause\} · \$\{sstep\.text\}` : `\$\{cause\}\$\{step2\}`/); // POLISH 1.1: gold plan first
   assert.match(main, /if \(!fc\.job\) updateDuel\(/);
 });

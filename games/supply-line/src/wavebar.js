@@ -330,6 +330,9 @@ export function finaleBusy(v) {
 export function finaleView(r, advice = true) {
   const b = r?.base;
   if (!b) return null;
+  // QA-SOFORT 14.12. (Eisgang W25: the wave line „Flak leer“, the finale „Armbrust leer“ and a supply way for the bolts –
+  // two answers for the same wave 26): when the finale breaks in the next wave, the line of that wave speaks alone.
+  if (!b.won && r.at != null && b.wave === r.at + 1) return null;
   const end = (x) => finaleEnd(x, r.wave);
   // QA-SOFORT 12.12. (Nordlager W20: „Niederlage“, played without builds: won with 3 ♥): when the tempo alone turns
   // the finale (waves waited out against called early), the verdict is „knapp“ and one line names both ways.
@@ -425,7 +428,11 @@ const FIRE_ADVICE = {
  */
 export function livesCause(f, step, reach = false, ammoFix = null) {
   if (!f || !(f.lives > 0)) return null;
-  if (!f.ok) return emptyLine(f.empty) ?? (f.lost != null ? t('Türme {n} % der Zeit leer', { n: f.lost }) : t('Türme ohne Munition'));
+  // QA-SOFORT 14.12. (Eisgang W23: „Türme 18 % leer“ under „✗ Bolzen fehlen“): the line names the good, as the head does.
+  const d = f.demand;
+  const lack = d?.good && CONFIG.goods[d.good] ? (d.need > d.made ? t('{what} – deine Kette macht zu wenig', { what: ammoWord(d.good, false) })
+    : t('{what} – Nachschub kommt zu langsam an', { what: ammoWord(d.good, false) })) : null;
+  if (!f.ok) return emptyLine(f.empty) ?? lack ?? (f.lost != null ? t('Türme {n} % der Zeit leer', { n: f.lost }) : t('Türme ohne Munition'));
   if (reach) return t('Munition reicht · zu wenig Reichweite (rote Strecke)');
   // CEO 2026-12-02: the step is the one a trial proved (sim/trial.js). undefined: the trial runs; null: no single build
   // saves a life – the preview says so instead of a step that would not help.
