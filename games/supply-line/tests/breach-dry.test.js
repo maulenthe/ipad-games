@@ -97,7 +97,7 @@ test('empty towers with a chain too small: the defeat names the same step as the
   const r = breachReport(s);
   assert.equal(r.reason, 'ammo');
   assert.ok(r.text.endsWith(fixStep(fix.text, 'Bolzen')), r.text); // Clean-Pass: the title names the good
-  assert.match(r.title, /zu wenig Bolzen/);
+  assert.equal(r.title, 'Durchbruch: Bolzen fehlen'); // POLISH (QA 12.12.): the words of the preview
   assert.doesNotMatch(r.text, / oder /);
   assert.equal(r.icon, fix.types[0]);
 });

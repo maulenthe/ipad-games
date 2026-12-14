@@ -22,14 +22,15 @@ test('Kohlental W14: more sawmills save no life, the step without production is 
 
 test('breachSlow: the defeat names the step of the preview, not the factories', () => {
   const hq = s.buildings.find((b) => b.type === 'hq');
-  const report = { reason: 'ammo', title: 'Durchbruch: zu wenig Bolzen', text: 'x', head: '9 von 23 Türmen waren in Welle 14 zeitweise leer.', fix: { types: ['sawmill'], counts: [2], cost: 60 } };
+  const report = { reason: 'ammo', good: 'bolts', title: 'Durchbruch: Bolzen fehlen', text: 'x', head: '9 von 23 Türmen waren in Welle 14 zeitweise leer.', fix: { types: ['sawmill'], counts: [2], cost: 60 } };
   const node = breachSlow(s, report, { kind: 'node', node: hq, text: 'HQ liefert zu langsam' });
-  assert.equal(node.title, 'Durchbruch: Netz zu langsam');
+  assert.equal(node.title, 'Durchbruch: Bolzen fehlen', 'POLISH (QA 12.12.): the cause of the preview');
+  assert.match(node.text, /liefert zu langsam/);
   assert.equal(node.node, hq.id);
   assert.equal(node.fix, undefined, 'no gold line for the factories');
   assert.match(node.text, /^9 von 23 Türmen .* HQ/);
   const depot = breachSlow(s, report, { kind: 'depot', text: '+1 Depot nahe den Türmen' });
-  assert.equal(depot.title, 'Durchbruch: leere Türme');
+  assert.equal(depot.title, 'Durchbruch: Bolzen fehlen');
   assert.match(depot.text, /\+1 Depot nahe den Türmen\.$/);
   // weak towers, other reports and a defeat without a fix stay as they are
   assert.equal(breachSlow(s, report, { kind: 'power', text: 'Türme zu schwach' }), report);

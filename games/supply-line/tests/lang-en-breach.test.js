@@ -57,7 +57,7 @@ test('a chain too small: the measured step in English, the title names the good'
   const bal = ammoBalance(s, 'crossbow');
   const fix = fixAdvice(s, 'bolts', bal.made, bal.need);
   const r = breachReport(s);
-  assert.equal(r.title, 'Breach: not enough bolts');
+  assert.equal(r.title, 'Breach: Bolts missing', 'POLISH (QA 12.12.): the words of the preview');
   assert.match(r.text, /^8 of 8 towers ran dry in wave 7\. Build /, r.text);
   assert.ok(r.text.endsWith(fixStep(fix.text, 'Bolts')), r.text);
   english(r);

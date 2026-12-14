@@ -11,7 +11,7 @@ import { depotLoadLevel, depotCap } from './sim/logistics.js';
 import { learnBlock } from './sim/learn.js';
 import { terrainUnused, checkDepotUpgrade, capOf } from './sim/tech.js';
 import { ammoBalance, fixAdvice, missingLink, linkAdvice } from './sim/supply.js';
-import { steerStarve, steerWords } from './sim/breach.js';
+import { steerStarve, steerWords, lackTitle } from './sim/breach.js';
 
 const P = CONFIG.netplan;
 const tiles = (n) => (n === 1 ? t('+1 Feld') : t('+{n} Felder', { n })); // POLISH (QA 09.12.): „+1 Feld“, not „+1 Felder“
@@ -565,7 +565,6 @@ export function breachStep(state, report) {
   const node = step.node != null ? state.buildings.find((b) => b.id === step.node) : null;
   return {
     ...report,
-    title: step.kind === 'node' ? t('Durchbruch: Netz zu langsam') : report.title,
     icon: node ? node.type : report.icon,
     text: `${report.slow.head} ${step.text}`,
     node: node ? node.id : null,
@@ -584,9 +583,9 @@ export function breachSlow(state, report, step) {
   const node = step.kind === 'node' && step.node ? state.buildings.find((b) => b.id === step.node.id) : null;
   const { fix, ...rest } = report;
   if (node) {
-    return { ...rest, title: t('Durchbruch: Netz zu langsam'), icon: node.type, text: `${head} ${nodeStep(node).text}`, node: node.id, slowNote: true };
+    return { ...rest, title: lackTitle(report.good), icon: node.type, text: `${head} ${nodeStep(node).text}`, node: node.id, slowNote: true };
   }
-  return { ...rest, title: t('Durchbruch: leere Türme'), text: `${head} ${step.text}.`, slowNote: true };
+  return { ...rest, title: lackTitle(report.good), text: `${head} ${step.text}.`, slowNote: true };
 }
 
 /**

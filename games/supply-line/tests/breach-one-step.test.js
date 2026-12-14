@@ -40,7 +40,8 @@ test('empty towers next to the HQ: the defeat says „Baue das HQ aus“ like th
   assert.doesNotMatch(r.text, /Baue ein Depot nahe den leeren Türmen/);
   assert.equal(r.node, hq.id, '„Karte“ marks the HQ');
   assert.equal(r.icon, 'hq');
-  assert.equal(r.title, 'Durchbruch: Netz zu langsam');
+  assert.equal(r.title, 'Durchbruch: Bolzen fehlen', 'POLISH (QA 12.12.): same cause as the preview; the slow HQ is in the text');
+  assert.match(r.text, /liefert zu langsam/);
 });
 
 test('other defeat reports stay as they are', () => {

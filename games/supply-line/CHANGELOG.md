@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.345.4 – 2026-12-14 · Niederlage und Vorschau nennen dieselbe Ursache
+- **Das Endfenster spricht wie die Wellen-Vorschau.** Sagte die Vorschau „✗ Granaten fehlen“, stand nach der Niederlage „Durchbruch: Netz zu langsam“ oder „zu wenig Granaten“. Jetzt heißt der Titel „Durchbruch: Granaten fehlen“. Der Grund (zum Beispiel „das HQ liefert zu langsam“) und der nächste Schritt stehen im Satz darunter.
+
 ## v0.345.3 – 2026-12-14 · Jede Antwort passt zu deinem Bau
 - **Ein Turm-Ausbau nennt seinen Gewinn.** Nach „Präzision I“ steigt über dem Turm „Wirkung +67 %“ auf. Vorher stand dort oft „Bolzen 1 % seltener leer“ – eine Zufallszahl der Vorschau, kein Gewinn des Ausbaus.
 - **Ein Förderer spricht nur für seine eigene Kette.** Nach Ölpumpe und Raffinerie steht nicht mehr „Bolzen 3 % seltener leer“. Kleine Schwankungen unter 2 % zeigt das Spiel nicht mehr. Die graue Antwort steht nur noch am Gebäude, nicht ein zweites Mal in der Wellen-Vorschau.

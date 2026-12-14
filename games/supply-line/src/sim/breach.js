@@ -17,6 +17,16 @@ import { checkPlacement } from './buildings.js';
 import { steerOf } from './steer.js';
 import { coldOil, frozenFor } from './coldoil.js';
 
+/**
+ * POLISH (QA 12.12., Polarnacht W18: preview „✗ Granaten fehlen“, defeat „Durchbruch: Netz zu langsam“ – two names for
+ * one cause): the defeat title of an ammo breach in the words of the preview (wavebar.js ammoWord); the reason follows in the text.
+ */
+export function lackTitle(good) {
+  const name = CONFIG.goods[good]?.name;
+  if (!name) return t('Durchbruch: leere Türme');
+  return t('Durchbruch: {what}', { what: CONFIG.missingLink.plural.includes(good) ? t('{good} fehlen', { good: name }) : t('{good} fehlt', { good: name }) });
+}
+
 const B = CONFIG.breach;
 
 /** Seconds for texts: "7 s" (QA 2026-12-01: time in reach). */
@@ -613,12 +623,12 @@ function causeReport(state, needs = null) {
     if (fix) {
       return {
         // Clean-Pass (QA 2026-12-03): the title names the good – the text gives only the step.
-        ...base, reason: 'ammo', icon: fix.types[0], title: t('Durchbruch: zu wenig {good}', { good }), text: `${head} ${fixStep(fix.text, goodName)}`,
+        ...base, reason: 'ammo', good: g.good, icon: fix.types[0], title: lackTitle(g.good), text: `${head} ${fixStep(fix.text, goodName)}`,
         fix: { types: fix.types, counts: fix.counts, cost: fix.cost }, head,
       };
     }
     return {
-      ...base, reason: 'ammo', icon: 'depot', title: t('Durchbruch: leere Türme'),
+      ...base, reason: 'ammo', good: g?.good ?? null, icon: 'depot', title: lackTitle(g?.good),
       text: `${head} ${t('Dein Nachschub kam zu langsam an.')} ${B.slowFix}`,
       // QA 2026-12-03: netplan.breachStep replaces the general step with the one of the warning (dryStep).
       slow: { tower: g?.tower ?? null, head },

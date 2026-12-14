@@ -103,7 +103,7 @@ test('QA 2026-11-30/12-02: with a full chain the ammo reason names one step', ()
   for (const t of towers) { t.status = 'noAmmo'; s.stats.waveDry[t.id] = Math.max(s.waveTime, CONFIG.stats.drySeconds); }
   const b = breachReport(s);
   assert.equal(b.reason, 'ammo');
-  assert.equal(b.title, 'Durchbruch: leere Türme');
+  assert.equal(b.title, 'Durchbruch: Bolzen fehlen', 'POLISH (QA 12.12.): the words of the preview');
   // QA 2026-12-02: one measured step (chain large enough → depot near the empty towers), never two options.
   assert.match(b.text, /Baue ein Depot nahe den leeren Türmen\./);
   assert.doesNotMatch(b.text, / oder /);
