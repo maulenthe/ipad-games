@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.61.5',
+  version: '0.61.6',
 };
 
 const BERLIN_PARIS = {
@@ -376,7 +376,10 @@ export const CONFIG = {
     routeHitPx: 22,
     planeSpritePx: { turboprop: 34, narrow: 46, widebody: 50 },
     queueDestinations: 6,
-    queueSymbolSpacing: 54, // room for the white disc and a three-digit count
+    queueSymbolSpacing: 28, // compact row: one symbol represents up to ten passengers
+    queuePassengersPerSymbol: 10,
+    boardingCueMs: 650,
+    boardingCueLimit: 3,
     queueSymbolRadius: 10,
     queueDiscRadius: 13, // white disc behind each anthracite destination symbol (Art 06.12.)
     queueCountPx: 14,

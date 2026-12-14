@@ -1,22 +1,29 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { queueView } from '../src/queueview.js';
-import { CONFIG } from '../src/config.js';
+import { boardingCues } from '../src/sim/boarding-cues.js';
 
-test('map queue shows at most six destination symbols and a bounded pressure ring', () => {
-  const destinations = Array.from({ length: 10 }, (_, i) => [`city${i}`, 10 - i]);
-  const view = queueView({ waiting: 75, full: false, destinations }, 100);
-  assert.deepEqual(view.symbols, destinations.slice(0, 6).map(([id]) => id));
-  assert.equal(CONFIG.ui.queueDestinations, 6);
-  assert.deepEqual(view.counts, destinations.slice(0, 6).map(([, n]) => n));
-  assert.ok(CONFIG.ui.queueSymbolRadius * 1.5 >= 14);
-  assert.equal(view.fill, 0.75);
+const plane = (mode, load = [{ dest: 'PAR', n: 15 }]) => ({ id: 1, mode, route: 1, from: 'BER', load });
+
+test('destination blocks represent up to ten travellers and remain bounded and fair', () => {
+  const view = queueView({ waiting: 56, full: false, destinations: [['PAR', 34], ['LON', 22]] }, 100);
+  assert.deepEqual(view.symbols, ['PAR', 'LON', 'PAR', 'LON', 'PAR', 'LON']);
+  assert.equal(view.overflow, true);
+  assert.equal(view.fill, 0.56);
   assert.equal(view.full, false);
-  const full = queueView({ waiting: 180, full: true, destinations }, 100);
-  assert.equal(full.fill, 1);
-  assert.equal(full.full, true);
+  assert.deepEqual(queueView({ waiting: 11, full: false, destinations: [['PAR', 11]] }, 100).symbols, ['PAR', 'PAR']);
+  assert.deepEqual(queueView({ waiting: 0, full: false, destinations: [['BER', 0]] }, 0),
+    { symbols: [], overflow: false, fill: 0, full: false });
+  assert.equal(queueView({ waiting: 180, full: true, destinations: [['PAR', 180]] }, 100).fill, 1);
 });
 
-test('empty and invalid-capacity queues do not produce invalid progress', () => {
-  assert.deepEqual(queueView({ waiting: 0, full: false, destinations: [['BER', 0]] }, 0), { symbols: [], counts: [], fill: 0, full: false });
+test('boarding cues start only on a real departure with passengers', () => {
+  const initial = boardingCues(null, [plane('air')]);
+  assert.deepEqual(initial.cues, [], 'loading a game never replays a departure');
+  const ground = boardingCues(initial.next, [plane('ground')]);
+  assert.deepEqual(ground.cues, []);
+  const departure = boardingCues(ground.next, [plane('air')]);
+  assert.deepEqual(departure.cues, [{ planeId: 1, from: 'BER', dest: 'PAR' }]);
+  assert.deepEqual(boardingCues(departure.next, [plane('air')]).cues, [], 'one cue per departure');
+  assert.deepEqual(boardingCues(ground.next, [plane('air', [])]).cues, [], 'empty flights have no passenger cue');
 });
