@@ -7,7 +7,7 @@ import { oval } from './drawing.js';
 import { CONFIG } from './config.js';
 import { groundAt, distToPolyline } from './sim/terrain.js';
 import { riverCurve } from './water.js';
-import { col, rnd, smoothPath } from './landscape.js';
+import { blob, col, crescent, rnd, smoothPath } from './landscape.js';
 
 const TAU = Math.PI * 2;
 
@@ -16,20 +16,38 @@ export function frostOutside(T) {
   return T.buildRadius + CONFIG.castle.buildGrowth.at(-1) + THEME.frost.villageMargin;
 }
 
+/** Where the wind leaves snow: one spot [x, y, r, kind] behind each obstacle (forest clumps, hills, the keep), on its lee side. */
+function leeSpots(T) {
+  const F = THEME.frost;
+  const spots = [[0, 0, F.keepLee, 'keep']];
+  T.hills.forEach(([x, y, r]) => spots.push([x, y, r, 'hill']));
+  T.forests.forEach(([x, y, r]) => { spots.push([x, y, r, 'forest']); spots.push([x, y, r * 0.8, 'forest']); });
+  return spots;
+}
+
 /**
- * Where the snow cover lies, all off the roads and the water: drifts [x, y, size, angle] on open ground,
- * and beyond `frostOutside` wolf tracks [[x, y, angle], ...] (one print pair per entry). `roads` as [[x, y], ...].
+ * Where the snow cover lies, all off the roads and the water: drifts [x, y, size, angle] in the lee of forest, hills
+ * and keep (never more than `perCell` in one iPad picture cell), and beyond `frostOutside` wolf tracks
+ * [[x, y, angle], ...] (one print pair per entry). `roads` as [[x, y], ...].
  */
 export function frostSpots(T, roads, reach) {
   const F = THEME.frost;
   const open = (x, y, gap) => groundAt(T, x, y) === 'meadow' && !roads.some((road) => distToPolyline(road, x, y) < gap)
     && distToPolyline(T.river.pts, x, y) > T.river.width / 2 + gap;
   const spots = { drifts: [], tracks: [] };
-  for (let i = 0; i < F.drifts; i++) {
-    const x = (rnd(i, 51) * 2 - 1) * reach; const y = (rnd(i, 52) * 2 - 1) * reach;
-    const s = F.driftSize[0] + rnd(i, 53) * (F.driftSize[1] - F.driftSize[0]);
-    if (open(x, y, F.clearRoad + s * 0.6)) spots.drifts.push([x, y, s, (rnd(i, 54) - 0.5) * 0.6]);
-  }
+  const [wx, wy] = F.wind; const wind = Math.atan2(wy, wx);
+  const cells = new Map();
+  leeSpots(T).forEach(([ox, oy, r, kind], i) => {
+    const s = (F.driftSize[0] + rnd(i, 53) * (F.driftSize[1] - F.driftSize[0])) * F.leeScale[kind];
+    const across = (rnd(i, 52) * 2 - 1) * F.leeSpread * r;
+    const behind = r + F.leeGap + s * (0.5 + rnd(i, 51) * 0.4);
+    const x = ox + wx * behind - wy * across; const y = oy + wy * behind + wx * across;
+    if (Math.abs(x) > reach || Math.abs(y) > reach || !open(x, y, F.clearRoad + s * 0.6)) return;
+    const cell = `${Math.floor(x / F.cell[0])},${Math.floor(y / F.cell[1])}`;
+    if ((cells.get(cell) ?? 0) >= F.perCell || spots.drifts.some(([u, v]) => Math.hypot(u - x, v - y) < F.driftGap)) return;
+    cells.set(cell, (cells.get(cell) ?? 0) + 1);
+    spots.drifts.push([x, y, s, wind + (rnd(i, 54) - 0.5) * 0.5]);
+  });
   // Wolf tracks: a few wandering lines of prints; a print is left out where it would land on a road or in water.
   const outside = frostOutside(T);
   for (let w = 0; w < F.tracks; w++) {
@@ -115,16 +133,51 @@ export function paintSnowRoads(c, T, t, roads) {
   c.setLineDash([]);
 }
 
+/** A snow hill (Art 14.12.): a cast shadow to the bottom right, snow lit from the top left fading softly into a blue
+ *  shade side, a bright crest on the light rim and a few dry stalks – darker on the whole than the open snow around it. */
+export function snowHill(c, [x, y, r], t, i) {
+  const H = THEME.frost.hill;
+  c.fillStyle = col('snowShade', t, H.castAlpha);
+  blob(c, x + r * H.cast[0], y + r * H.cast[1], r * 1.02, i);
+  c.fill();
+  const body = c.createLinearGradient(x - r * 0.75, y - r * 0.85, x + r * 0.7, y + r * 0.85);
+  body.addColorStop(0, col('snowLit', t));
+  body.addColorStop(0.45, col('meadow', t));
+  body.addColorStop(1, col('snowShade', t));
+  c.fillStyle = body;
+  blob(c, x, y, r, i);
+  c.fill();
+  for (const [shift, alpha] of H.flank) crescent(c, x, y, r, i, -shift, col('snowShade', t, alpha));
+  crescent(c, x, y, r, i, H.rim, col('snowLit', t, H.rimAlpha));
+  c.strokeStyle = col('tuft', t, 0.9); c.lineWidth = 1.1; c.lineCap = 'round';
+  c.beginPath();
+  for (let k = 0; k < H.stalks; k++) {
+    const a = rnd(i * 17 + k, 3) * Math.PI - Math.PI * 0.9; const d = r * (0.3 + rnd(i * 17 + k, 4) * 0.45);
+    const sx = x + Math.cos(a) * d; const sy = y + Math.sin(a) * d * 0.85;
+    for (const lean of [-2, 0, 2]) { c.moveTo(sx, sy); c.lineTo(sx + lean, sy - 5 - rnd(k, lean + 9) * 3); }
+  }
+  c.stroke();
+}
+
 /** Snowdrifts with a sunlit crest (light from the top left) and a blue shadow side; wolf prints beyond the village. */
 export function paintFrostCover(c, T, t, roads, reach) {
   const { drifts, tracks } = frostSpots(T, roads, reach);
-  // A drift: two overlapping wind-blown lobes, a thin blue shadow at the lee foot, a glint on the crest.
+  // A lee drift: a tongue of snow blown out behind the obstacle – round head, long tapering tail along the wind,
+  // a blue shadow under its lower right edge and a glint on the lit head (light from the top left).
+  const tongue = (x, y, s, a, dx, dy) => {
+    c.save(); c.translate(x + dx, y + dy); c.rotate(a);
+    c.beginPath();
+    c.moveTo(-s * 0.35, 0);
+    c.quadraticCurveTo(-s * 0.35, -s * 0.3, 0, -s * 0.28);
+    c.quadraticCurveTo(s * 0.8, -s * 0.18, s * 1.5, s * 0.02);
+    c.quadraticCurveTo(s * 0.7, s * 0.24, 0, s * 0.26);
+    c.quadraticCurveTo(-s * 0.35, s * 0.26, -s * 0.35, 0);
+    c.fill(); c.restore();
+  };
   for (const [x, y, s, a] of drifts) {
-    const k = 0.45 + rnd(x, y) * 0.3;
-    oval(c, x + s * 0.12, y + s * 0.14, s * 0.95, s * 0.22, col('iceShade', t, 0.38), a);
-    oval(c, x, y, s * 0.9, s * 0.26, col('snowBright', t), a);
-    oval(c, x + s * 0.35, y - s * 0.05, s * k, s * 0.2, col('snowBright', t), a);
-    oval(c, x - s * 0.15, y - s * 0.1, s * 0.55, s * 0.08, col('snowGlint', t, 0.9), a);
+    c.fillStyle = col('iceShade', t, 0.5); tongue(x, y, s, a, s * 0.08, s * 0.12);
+    c.fillStyle = col('snowBright', t); tongue(x, y, s, a, 0, 0);
+    oval(c, x - s * 0.08, y - s * 0.1, s * 0.3, s * 0.08, col('snowGlint', t, 0.9), a);
   }
   for (const line of tracks) {
     for (const [x, y, a] of line) {

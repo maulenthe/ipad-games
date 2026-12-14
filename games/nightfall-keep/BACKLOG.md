@@ -119,10 +119,12 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 69. ~~**NK-145 Winter in der Frostmark (v0.120.0, 3.0 Punkt 6, Übergabe 14.12.)**~~ – erledigt: `src/frost.js` (`paintIce` mit offener Rinne, `paintSnowRoads`, `paintFrostCover`, `frostSpots`; Werte `THEME.frost`, Farben in `THEME.looks.winter`), Strömung nur in der Rinne (`drawWater`, `THEME.frost.channel`). Test `frost.test.js`.
 
-### Übergabenotiz (2026-12-14, v0.120.0)
+70. ~~**NK-146 Hügel im Schnee (v0.121.0, Art 14.12.)**~~ – erledigt: `snowHill` in `src/frost.js` (Schlagschatten, Verlauf `snowLit` → `meadow` → `snowShade`, weiche Flanke in Stufen, Grat; Werte `THEME.frost.hill`), Wehen nur im Windschatten (`leeSpots`, `THEME.frost.wind/leeGap/perCell/cell/driftGap`). Test `frost.test.js` (Windschatten, ≤ 12 je Bild, ungleiche Größe und Abstände, Farben).
+
+### Übergabenotiz (2026-12-14, v0.121.0)
 
 - **Gelände:** `paintLandscape` malt einmal ins statische Bild. Berge `mountain`, Kuppen `crag`, Hügel `hill`, Küste `paintCoast` (`src/coast.js`), Moor `src/moor.js` (Tümpel = `terrain.pools`, echte Bausperre), Winter `src/frost.js`.
-- **Gesicht je Karte:** Heide (`heathCover`), Moor (`paintMoor`), Winter (`paintFrostCover`) und Küste haben eigene Bedeckung; Farben in `THEME.looks.<look>`, Werte in `THEME.<look>`.
+- **Gesicht je Karte:** Heide (`heathCover`), Moor (`paintMoor`), Winter (`paintFrostCover`, Hügel `snowHill`, Wehen im Windschatten) und Küste haben eigene Bedeckung; Farben in `THEME.looks.<look>`, Werte in `THEME.<look>`.
 - **Bergfried:** Stufe = `castleProjectLevel`; Werte in `CONFIG.castle`; Fenster `openKeep`; Burghof `keep-yard.js`.
 - **Mauern/Licht/Dorf:** `render-walls.js`, `drawLights`, `villagers`, `farmPlots`, `windGust`.
 - **Werkzeug:** Bild einer Karte: `window.__game.start(map, seed)`, `dispatch({ type: 'startNight' })`, dann `cam.zoom/x/y` setzen.

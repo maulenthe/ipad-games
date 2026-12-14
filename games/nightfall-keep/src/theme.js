@@ -179,6 +179,8 @@ export const THEME = {
       // NK-145 frost cover (frost.js): ice shelves, snow tracks, drifts.
       ice: ['#d6e8f0', '#5d7896'], iceLight: ['#f4fbfd', '#8aa4c0'], iceShade: ['#9fb6c8', '#33405a'],
       snowBright: ['#fbfdfe', '#6f82a3'], snowTrack: ['#dcdcd6', '#56627c'], snowGlint: ['#ffffff', '#8b9dbc'],
+      // Snow hills (frost.js snowHill): lit side below the brightest snow, blue shade side (Art 14.12.).
+      snowLit: ['#eef3f6', '#5e7090'], snowShade: ['#b9c6d6', '#33405a'],
     },
   },
   // Snow on winter (and a little on alpine) maps, mist on the moor, gulls on the coast, fireflies in the deep wood.
@@ -212,8 +214,14 @@ export const THEME = {
     snags: 26, clearRoad: 26, villageMargin: 40, peatSpread: 1.8, walkWidth: 26, plank: 7, plankGap: 2, missing: 0.04, postEvery: 6, bridgeGap: 24 },
   // NK-145 frost (Frostmark): open channel = `channel` × brook width (only there the streaks move), ice rim `rim` px,
   // a crack or snow patch every `crackStep` px (share `snowOnIce` snow); snow road: banks `bank` px, track `track` px,
-  // grit every `gritEvery` px; drifts on open ground; wolf tracks only beyond the largest village ground + `villageMargin`.
-  frost: { channel: 0.38, rim: 3, crackStep: 14, snowOnIce: 0.3, bank: 40, track: 29, gritEvery: 23, drifts: 90, driftSize: [18, 46],
+  // grit every `gritEvery` px; wolf tracks only beyond the largest village ground + `villageMargin`.
+  // Drifts only in the lee of forest, hills and keep: the wind blows along `wind` (top left → bottom right), a drift lies
+  // `leeGap` px behind the obstacle edge (± `leeSpread` × r across the wind), size from `driftSize` × the obstacle's
+  // `leeScale`, at least `driftGap` px apart, at most `perCell` drifts in each `cell` (one iPad picture at zoom 1) → never more than 4 × `perCell` in view.
+  // Snow hill: cast shadow shifted `cast` × r, a soft blue flank in `flank` steps, a lit crest `rim` × r (Art 14.12.).
+  frost: { channel: 0.38, rim: 3, crackStep: 14, snowOnIce: 0.3, bank: 40, track: 29, gritEvery: 23, driftSize: [20, 52],
+    wind: [0.6, 0.8], leeGap: 10, leeSpread: 0.55, leeScale: { forest: 1.1, hill: 0.9, keep: 0.75 }, keepLee: 90, perCell: 3, cell: [1180, 820], driftGap: 90,
+    hill: { cast: [0.1, 0.15], castAlpha: 0.65, flank: [[0.2, 0.3], [0.11, 0.35], [0.05, 0.4]], rim: 0.06, rimAlpha: 0.7, stalks: 7 },
     clearRoad: 24, villageMargin: 40, tracks: 6, trackReach: 260, trackPrints: 40, trackStep: 11, trackWander: 0.18 },
   heath: { patches: 90, sprigs: 34, mounds: 4, patchR: [26, 60], gorse: 40, birches: 18, clearRoad: 30, villageMargin: 60 },
   forest: { wave: 0.03, glade: 0.62, grow: 0.22, blossom: 0.18, sway: 0.11, swayReach: 2 },

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.121.0 · 2026-12-14 · Hügel im Schnee
+
+- **Die Hügel der Frostmark sind Hügel:** Jeder Hügel hat eine helle Seite oben links und eine blaue Schattenseite unten rechts, mit weichem Übergang und einem Schatten auf dem Schnee. Trockene Halme ragen aus dem Schnee. Die Hügel sind nicht mehr die hellsten Flecken im Bild.
+- **Schneewehen nur im Windschatten:** Der Wind bläst von oben links. Schneewehen liegen nur hinter Wald, Hügeln und dem Bergfried, als lange Zungen in Windrichtung, in verschiedenen Größen. Im Bild liegen höchstens zwölf, die Wege sind ruhiger.
+
 ## v0.120.0 · 2026-12-14 · Winter in der Frostmark
 
 - **Der Bach ist zugefroren:** Auf der Frostmark liegt Eis von Ufer zu Ufer, mit Rissen und Schnee darauf. Nur in der Mitte fließt noch eine dunkle Rinne, und nur dort bewegt sich das Wasser.

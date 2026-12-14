@@ -6,7 +6,7 @@ import { groundAt, distToPolyline } from './sim/terrain.js';
 import { linkedPairs } from './sim/synergies.js';
 import { paintCoast } from './coast.js';
 import { paintBoardwalks, paintMoor, paintPeat } from './moor.js';
-import { paintFrostCover, paintIce, paintSnowRoads } from './frost.js';
+import { paintFrostCover, paintIce, paintSnowRoads, snowHill } from './frost.js';
 import { CONFIG } from './config.js';
 
 const TAU = Math.PI * 2;
@@ -108,7 +108,7 @@ export function blob(c, x, y, r, seed, fresh = true) {
 }
 
 /** Fills the part of the hill blob that a copy shifted by k × r (towards the top left for k < 0) leaves uncovered. */
-function crescent(c, x, y, r, i, k, color) {
+export function crescent(c, x, y, r, i, k, color) {
   c.save();
   blob(c, x, y, r, i);
   c.clip();
@@ -481,7 +481,7 @@ export function paintLandscape(c, state, T, b, t, pal, live = false) {
   if (alpine) for (let i = 0; i < 60; i++) scree(c, b.x + rnd(i, 21) * b.w, b.y + rnd(i, 22) * b.h, 26 + rnd(i, 23) * 34, t, i);
   T.mountains.forEach((m, i) => mountain(c, m, t, i));
   const highest = Math.max(...T.hills.map((h) => h[2]));
-  T.hills.forEach((h, i) => (alpine ? crag(c, h, t, i + 1, h[2] >= highest) : hill(c, h, t, i + 1)));
+  T.hills.forEach((h, i) => (alpine ? crag(c, h, t, i + 1, h[2] >= highest) : winter ? snowHill(c, h, t, i + 1) : hill(c, h, t, i + 1)));
 
   // The river with bank, water and a light middle.
   const { river } = T;
