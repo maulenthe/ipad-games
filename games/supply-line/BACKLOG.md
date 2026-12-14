@@ -74,6 +74,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- QA-SOFORT Gletscher: Fußspur im Schnee (Weg Stufe 0) dunkler und größer – neue Ketten über Eis und Schnee sind vor dem ersten Fluss sichtbar – v0.334.4
 - Code-Atlas Scheibe 38: Warnzeilen, Proben-Ebenen, Menü-Kamera, Marken „neu“/„mehr“, Meilenstein-Fenster und Entwickler-Anzeige aus `main.js`; keine Datei über 1.500 Zeilen – v0.334.3
 - Spielstand-Robustheit D2: Ein Hauptstand ohne Gebäudeliste gilt als unvollständig, das Spiel lädt die Sicherung (Codex, #125) – v0.334.2
 - D6 Vorposten: Verbund-Bot mit und ohne Saboteure, Seeds 1–5, Sieg W22 mit 16 bzw. 14 ♥ (`tests/d6-vorposten.mjs`) (Codex, #123) – v0.333.2

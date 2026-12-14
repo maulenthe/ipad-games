@@ -211,7 +211,9 @@ const WINTER_DAY_ART = {
   // 0 Fußspur: dot pairs every `step` (no dashed line), 1 Furche with a soft edge (px), 2 geräumtes Bett with a white
   // snow wall each side (px). Limit: ≤ 0.34 tiles, @ ≤ 0.6, never darker than the enemy path.
   track: {
-    foot: { dia: 0.06, apart: 0.07, step: 0.2, color: '#8e9cab', a: 0.55 },
+    // QA 14.12. (Gletscher): #8e9cab @ 0.55 vanished on the glacier ice (1.13:1) – slate dots, a bit larger,
+    // ≥ 1.8:1 on snow and ≥ 1.8:1 on the glacier (day-plate.test.js).
+    foot: { dia: 0.09, apart: 0.08, step: 0.2, color: '#3d5468', a: 0.6 },
     furrow: { w: 0.22, soft: 2, color: '#9aa6b3', a: 0.5 },
     bed: { w: 0.34, color: '#7e8a98', a: 0.55, wall: '#ffffff', wallA: 0.6, wallW: 1.5 },
   },

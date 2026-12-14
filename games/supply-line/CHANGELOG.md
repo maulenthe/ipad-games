@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.334.4 – 2026-12-14 · Neue Wege im Schnee sind sichtbar
+- **Fußspuren auf Schnee und Eis:** Ein neuer Weg zeigt im Winter eine Fußspur, bis Waren darauf fließen. Auf dem Gletscher-Eis war diese Spur bisher nicht zu sehen – eine neue Kette zur Nordader sah aus wie nicht verbunden. Jetzt sind die Spuren dunkler und etwas größer. Du siehst sofort, welche Minen und Depots verbunden sind.
+
 ## v0.334.3 – 2026-12-14 · Aufräumen im Code (keine sichtbare Änderung)
 - Der Code-Umbau ist am Ziel: Keine Datei hat mehr als 1.500 Zeilen. Fünf Teile der Hauptdatei haben jetzt eigene Dateien: die Warnung „Munition reicht noch ~N s“ und der Störsender-Hinweis, die Zeichen-Ebenen der Karte (Verbund, Rauch, Netz-Gegner, Hang-Blitz), die Kamera hinter dem Hauptmenü, das Meilenstein-Fenster und die Marken „neu“ und „mehr“ in der Wellen-Vorschau. Im Spiel ändert sich nichts.
 

@@ -169,6 +169,15 @@ test('W2 Spur im Schnee: one track per way stage, ≤ 0.34 tiles, @ ≤ 0.6, nev
   }
   assert.ok(K.bed.wallA <= 0.6);
   assert.ok(K.foot.dia < K.furrow.w && K.furrow.w < K.bed.w, 'the track grows with the way');
+  // QA 14.12. (Gletscher): a new link reads before goods flow on it – on the snow and on the glacier ice.
+  const over = (g, c, a) => {
+    const [G, C] = [g, c].map((h) => parseInt(h.slice(1), 16));
+    return `#${[16, 8, 0].map((s) => Math.round(((G >> s) & 255) * (1 - a) + ((C >> s) & 255) * a).toString(16).padStart(2, '0')).join('')}`;
+  };
+  for (const g of [biomeOf('winterDay').ground, THEME.winterArtDay.glacier.fill]) {
+    const k = contrast(over(g, K.foot.color, K.foot.a), g);
+    assert.ok(k >= 1.8, `footprints on ${g}: ${k.toFixed(2)}`);
+  }
 });
 
 // QA-Spaß 12.12. (Probe Wintertag): snow poles mark the edge of the network – on the border of the lamp union only.
