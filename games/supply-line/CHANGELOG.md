@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.333.2 – 2026-12-14 · Vorposten mit und ohne Saboteure geprüft (Codex #123)
+- Keine sichtbare Änderung. Codex hat Vorposten auf Normal mit dem Verbund-Plan fünfmal ganz durchgespielt (Bot): Mit Saboteuren gewinnt er in Welle 22 mit 16 Leben, obwohl sie das Netz zweimal schneiden; ohne Saboteure mit 14 Leben.
+
 ## v0.333.1 – 2026-12-14 · Sicherung bleibt nach Wiederherstellung erhalten
 - Deine letzte lesbare Sicherung bleibt erhalten, wenn nach der Wiederherstellung erneut ein Speicherfehler auftritt.
 
