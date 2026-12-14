@@ -1426,6 +1426,7 @@ export const EN = {
     '{good} +{n}/min': '{good} +{n}/min',
     'braucht mehr {good}': 'needs more {good}',
     'Zuerst ⚗ Forschung: {list} ({n} FP)': 'First ⚗ research: {list} ({n} RP)',
+    'Bei deinem Abbau ist das Feld mit {left} {good} nach etwa Welle {w} leer.': 'At your mining rate the field with {left} {good} is empty after about wave {w}.',
     '{good} −{n}/min': '{good} −{n}/min',
     '{good} {n} % seltener leer': '{good} {n} % less often empty',
     '{good} {n} % öfter leer': '{good} {n} % more often empty',

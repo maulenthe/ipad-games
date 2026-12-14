@@ -276,11 +276,13 @@ export const CHAPTER_3 = {
         },
         {
           // Die Tasche wird leer (14.12.): the bots mine the pocket from W8; it is empty around W16.
-          id: 'ore', opens: [], when: { after: 10 }, locked: 'Kommt nach Welle 10.',
+          // QA-Spaß 14.12. (5/10: „ich folge, ich plane nicht“): the card names the choice, not the recipe; the forecast
+          // line is live from the player's own mines (`live`, sim/reserves.js stageReserve).
+          id: 'ore', opens: [], when: { after: 10 }, locked: 'Kommt nach Welle 10.', live: 'reserve',
           title: 'Die Tasche wird leer', icon: 'mine',
-          text: 'Das Erz in der Tasche am Ostrand reicht nur bis etwa Welle 16. Oben am Nordrand, jenseits der Straße, liegt eine große Erzader. Ohne Erz fehlen dir Granaten und Schrapnell.',
-          tipHead: 'So geht’s:',
-          tip: 'Bau vor Welle 16 zwei Depots über das Eis nach Norden und zwei Minen an die Ader. Die Zahl am Feld zeigt, wie viel Erz noch liegt.',
+          text: 'Das Erz in der Tasche am Ostrand ist endlich. Oben am Nordrand, jenseits der Straße, liegt eine große Erzader. Ohne Erz fehlen dir Granaten und Schrapnell.',
+          tipHead: 'Wann?',
+          tip: 'Die Ader ist groß, aber weit: zwei Depots über das Eis, zwei Minen. Bevor in Welle 12 die 12 Flieger kommen: Was baust du zuerst – die Flak oder den Weg zur Ader?',
         },
       ],
     },
@@ -621,8 +623,8 @@ export const CHAPTER_3_EN = {
         tipHead: 'How to:', tip: 'A way along the east side needs towers at the east corner. Over the glacier you are safe.',
       }, {
         locked: 'Comes after wave 10.', title: 'The pocket runs dry',
-        text: 'The ore in the pocket on the east side lasts only to about wave 16. High on the north edge, beyond the road, lies a big ore vein. Without ore you have no grenades and no shrapnel.',
-        tipHead: 'How to:', tip: 'Before wave 16, build two depots over the ice to the north and two mines at the vein. The number on the field shows how much ore is left.',
+        text: 'The ore in the pocket on the east side runs out. High on the north edge, beyond the road, lies a big ore vein. Without ore you have no grenades and no shrapnel.',
+        tipHead: 'When?', tip: 'The vein is big but far: two depots over the ice, two mines. Before the 12 flyers come in wave 12: what do you build first – the flak or the way to the vein?',
       }],
     },
   },

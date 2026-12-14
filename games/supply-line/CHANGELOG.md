@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.335.0 – 2026-12-14 · Gletscher: Die Karte rechnet mit deinen Minen
+- **„Die Tasche wird leer“ rechnet jetzt live:** Die Lernkarte nach Welle 10 nennt keine feste Welle mehr. Sie rechnet mit deinen Minen: „Bei deinem Abbau ist das Feld mit 254 Erz nach etwa Welle 18 leer.“ Mehr Minen in der Tasche = früher leer.
+- **Eine Wahl statt eines Rezepts:** Die Karte sagt nicht mehr, was du bauen sollst. Sie nennt die Wahl: Bevor in Welle 12 die 12 Flieger kommen – baust du zuerst die Flak oder den Weg zur Ader?
+
 ## v0.334.5 – 2026-12-14 · Erschwernis „Zähe Bosse“ ist jetzt spürbar
 - **Bosse haben mit „Zähe Bosse“ 150 % mehr Lebenspunkte** (bisher 75 %). Vorher kostete die Erschwernis auf keiner Karte ein Herz, brachte aber ×1,2 Punkte. Jetzt verlierst du auf den meisten Karten 5–10 Herzen, wenn du nicht stärker ausbaust – so wie bei den anderen Erschwernissen mit ×1,2.
 

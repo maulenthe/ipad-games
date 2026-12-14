@@ -19,7 +19,9 @@ import { EN } from '../src/lang/en.js';
 import { THEME } from '../src/theme.js';
 import { playBot } from './helpers.js';
 import { PASSIVE_G, ICE_G, STAY_G, VALLEY_G, CORNER_G } from './bots-glacier.js';
-import { initReserves } from '../src/sim/reserves.js';
+import { initReserves, stageReserve } from '../src/sim/reserves.js';
+import { recipeTime } from '../src/sim/tech.js';
+import { learnStages } from '../src/sim/learn.js';
 import { mapFields } from '../src/sim/fields.js';
 
 const ICE = [[20, 15], [20, 12], [22, 10], [24, 8], [25, 6]]; // over the glacier to the pocket
@@ -169,6 +171,24 @@ test('Die Tasche wird leer: only ore runs dry; the pocket is empty around W16, t
   assert.equal(stay.phase, 'lost', `without the vein: ${stay.lives} ♥`);
   assert.ok(stay.wave > dry, `it falls after the pocket is empty (W${stay.wave})`);
   t.diagnostic(`Tasche leer W${dry} · mit der Ader ${ice.lives} ♥ · ohne L${stay.wave}`);
+});
+
+test('QA-Spaß 14.12.: the ore card counts from your own mines – the forecast meets the empty pocket (±2 waves)', (t) => {
+  const pocket = mapFields(getMap(ID)).findIndex((f) => f.kind === 'ore' && f.tiles.has(5 * 40 + 26));
+  let line = null;
+  let dry = 0;
+  playBot(STAY_G, { mapId: ID, rules: 'campaign', spend: true, onWave: (st) => {
+    const stage = learnStages(st).find((x) => x.id === 'ore');
+    if (st.wave === 10) line = stageReserve(st, stage, recipeTime);
+    if (!dry && st.reserves[pocket] === 0) dry = st.wave;
+  } });
+  const w = Number(/Welle (\d+)/.exec(line ?? '')?.[1]);
+  assert.ok(dry > 10 && Math.abs(w - dry) <= 2, `card: „${line}“, empty in wave ${dry}`);
+  const other = createState(1, 'kohlental', 'normal', 'campaign');
+  assert.equal(stageReserve(other, { live: 'reserve' }, recipeTime), null, 'no finite field, no line');
+  const en = EN.maps?.[ID] ?? null;
+  assert.ok(!JSON.stringify(en ?? {}).includes('wave 16'), 'no fixed wave in English either');
+  t.diagnostic(line);
 });
 
 test('Luftweg: flyers fly straight over the forefield below the snout; the flak belongs there, not by the roads', (t) => {

@@ -7,7 +7,7 @@
 import { CONFIG } from '../config.js';
 import { getMap } from './map.js';
 import { mapFields } from './fields.js';
-import { t } from '../i18n.js';
+import { t, low } from '../i18n.js';
 
 const lookup = new WeakMap(); // map -> Int16Array tile -> field index (-1 = none)
 
@@ -158,4 +158,20 @@ export function newlyEmpty(state, seen) {
     if (left != null && left <= 0 && !seen.has(i)) { seen.add(i); out.push(mapFields(getMap(state.mapId))[i].good); }
   });
   return out;
+}
+
+/**
+ * QA-Spaß 14.12. (Gletscher „Die Tasche wird leer“): a learning stage with `live: 'reserve'` computes its forecast
+ * from the player's own mines instead of a fixed wave – the field that runs dry first at today's rate, or null.
+ */
+export function stageReserve(state, stage, recipeTime) {
+  if (stage.live !== 'reserve' || !state.reserves) return null;
+  let first = null;
+  state.reserves.forEach((left, i) => {
+    const r = left == null ? null : fieldReserve(state, i, recipeTime);
+    if (r?.waves != null && (!first || r.waves < first.waves)) first = r;
+  });
+  if (!first) return null;
+  return t('Bei deinem Abbau ist das Feld mit {left} {good} nach etwa Welle {w} leer.',
+    { left: Math.floor(first.left), good: low(CONFIG.goods[first.good].name), w: state.wave + Math.ceil(first.waves) });
 }

@@ -17,7 +17,8 @@ import { getNetwork, def, centerOf, linkHit, linkMid } from './sim/network.js';
 import { isConvoy } from './sim/convoy.js';
 import { threatJam, sabotageAlert, thawAlert, convoyRoute, convoyAlert, netHint } from './threatalerts.js'; // Code-Umbau Scheibe 9
 import { buildCost } from './sim/talents.js';
-import { depotBranching, hasTech, techCost } from './sim/tech.js';
+import { depotBranching, hasTech, recipeTime, techCost } from './sim/tech.js';
+import { stageReserve } from './sim/reserves.js';
 import { waveCount, earlyBonus, wavePreview, strengthRatio, countChange } from './sim/waves.js';
 import { createLoop, simSpeed, resumeSpeed } from './engine/loop.js';
 import { settingsModel, devAllowed } from './settings.js';
@@ -968,7 +969,7 @@ function updateLearn() {
   const stage = learnStages(state).filter((st) => state.learned[st.id]).pop();
   if (stage) {
     if (stage.slopeFlash || (state.mapId === 'bergpass' && stage.id === 'pass')) slopeFlashAt = performance.now() / 1000;
-    ui.showUnlock(stage, researchFirst(stage));
+    ui.showUnlock(stage, researchFirst(stage) ?? stageReserve(state, stage, recipeTime));
   }
 }
 
