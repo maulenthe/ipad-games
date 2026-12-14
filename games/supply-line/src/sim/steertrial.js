@@ -7,7 +7,8 @@ import { CONFIG } from '../config.js';
 import { step } from './state.js';
 import { startWave, waveCount } from './waves.js';
 import { applyAction } from './actions.js';
-import { steerHint } from './steer.js';
+import { steerHint, steerPair } from './steer.js';
+import { def } from './network.js';
 
 const DT = 1 / CONFIG.sim.tickRate;
 
@@ -29,8 +30,9 @@ function copyOf(state, hint) {
   const s = JSON.parse(JSON.stringify(state));
   s.hold = false;
   if (hint) {
-    for (const id of hint.rivals) applyAction(s, { type: 'setPriority', id, high: false });
-    if (!applyAction(s, { type: 'setPriority', id: hint.id, high: true }).ok) return null;
+    for (const id of hint.rivals) if (s.buildings.find((b) => b.id === id)?.prio) applyAction(s, { type: 'setPriority', id, high: false });
+    const b = s.buildings.find((x) => x.id === hint.id);
+    if (!b?.prio && !applyAction(s, { type: 'setPriority', id: hint.id, high: true }).ok) return null;
   }
   startWave(s, false);
   return s.phase === 'wave' ? s : null;
@@ -134,4 +136,41 @@ export function steerTrialRun(state, hint = steerAhead(state)) {
   if (!job) return null;
   while (!steerTrialStep(job, 1000));
   return steerTrialResult(job);
+}
+
+/**
+ * Probe „★ als Tausch“ (QA-Spaß 14.12., Frostsee W18: „★ Gießerei: ✓ 19 ♥ · ★ Flakwerk: ✗ Niederlage“): the ★ question
+ * as a trade – both ways on copies, ★ at the ground works and ★ at the air works, `ahead` waves forward. Same job as
+ * steerTrialStart (steerTrialStep runs it), with `ways`: [{ id, type, rivals }] in the order of the copies; or null.
+ */
+export function swapTrialStart(state) {
+  if (state.phase !== 'build') return null;
+  const pair = steerPair(state);
+  if (!pair?.ground) return null;
+  const all = [pair.ground, pair.air, ...pair.others];
+  const shares = (b, o) => Object.keys(def(b.type).recipe.in).some((g) => def(o.type).recipe.in[g]);
+  const ways = [pair.ground, pair.air].map((b) => ({ id: b.id, type: b.type, rivals: all.filter((o) => o !== b && shares(b, o)).map((o) => o.id) }));
+  const copies = ways.map((w) => copyOf(state, w));
+  if (copies.some((c) => !c)) return null;
+  const last = state.endless ? Infinity : waveCount(state);
+  const wave = Math.min(state.wave + CONFIG.steerTrial.ahead, last);
+  const cap = (CONFIG.forecast.maxTicks + Math.ceil(CONFIG.waves.buildSeconds / DT)) * (wave - state.wave);
+  return { ways, wave, from: state.wave, copies, ticks: [0, 0], cap, done: false, failed: false };
+}
+
+/**
+ * { until, ways: [{ id, type, rivals, lives, lost }] } of a finished swap trial (lives 0 when lost), or null while it
+ * runs or failed.
+ */
+export function swapTrialResult(job) {
+  if (!job?.done || job.failed) return null;
+  return { until: job.wave, ways: job.ways.map((w, i) => ({ ...w, lives: livesOf(job.copies[i]), lost: job.copies[i].phase === 'lost' })) };
+}
+
+/** Runs the swap trial in one go (tests, tools). */
+export function swapTrialRun(state) {
+  const job = swapTrialStart(state);
+  if (!job) return null;
+  while (!steerTrialStep(job, 1000));
+  return swapTrialResult(job);
 }

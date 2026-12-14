@@ -27,6 +27,9 @@ export const CHAPTER_3 = {
     // mortars and flak at once. Every factory can get Vorrang (★): it takes its goods before the other factories.
     slowRecipe: { smelter: 2.5 },
     factoryPrio: true,
+    // Probe „★ als Tausch“ (QA-Spaß 14.12.: „der ★ ist alles oder nichts“): every 3rd delivery round the ★ works goes
+    // last, so the other works gets about 1 of 3 iron (sim/logistics.js yieldRound). Both ways cost, none loses all.
+    prioYield: 3,
     resources: {
       // The lake in the middle of the ring (an oval from five rects), a pond in the east outside the ring.
       water: [[13, 11, 14, 5], [15, 10, 10, 1], [15, 16, 10, 1], [11, 12, 2, 3], [27, 12, 2, 3], [34, 6, 4, 3]],
@@ -89,7 +92,7 @@ export const CHAPTER_3 = {
           title: 'Frost: Eisen ist knapp', icon: 'flak',
           text: 'Im Frost braucht die Schmelze 2,5-mal so lange. Das Eisen reicht nicht für Gießerei und Flakwerk zugleich. Das Werk, das zuerst gebaut ist, bekommt es zuerst.',
           tipHead: 'So geht’s:',
-          tip: 'Tippe ein Werk an und gib ihm ★ Vorrang. Vor einer Luft-Welle das Flakwerk, vor einer Boden-Welle die Gießerei. Die Wellen-Vorschau zeigt, was kommt.',
+          tip: 'Tippe ein Werk an und gib ihm ★ Vorrang: Es bekommt 2 von 3 Eisen. Die Wellen-Vorschau zeigt beide Wege mit ihren ♥, ein Tipp setzt den ★.',
         },
       ],
     },
@@ -571,7 +574,7 @@ export const CHAPTER_3_EN = {
       }, {
         locked: 'Comes with your first flak works.', title: 'Frost: iron is short',
         text: 'In the frost the smelter takes 2.5 times as long. The iron is not enough for the foundry and the flak works at once. The works you built first gets it first.',
-        tipHead: 'How to:', tip: 'Tap a works and give it ★ priority. Before an air wave the flak works, before a ground wave the foundry. The wave preview shows what comes.',
+        tipHead: 'How to:', tip: 'Tap a works and give it ★ priority: it gets 2 of 3 iron. The wave preview shows both ways with their ♥, one tap sets the ★.',
       }],
     },
   },

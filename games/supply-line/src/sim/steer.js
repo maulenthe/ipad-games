@@ -50,6 +50,19 @@ function feedsAir(b) {
 }
 
 /**
+ * The two works of the ★ question on a map with `factoryPrio`: { air (the works of the air-only towers), ground (a works
+ * of the other towers that shares a good with it, or null), others: [the other works with shared goods] } or null.
+ */
+export function steerPair(state) {
+  if (!CONFIG.maps[state.mapId]?.factoryPrio) return null;
+  const works = state.buildings.filter((b) => prioAllowed(state, b) && kindOf(b.type) === 'processor' && sharedGoods(state, b).length);
+  const air = works.find(feedsAir);
+  if (!air) return null;
+  const ground = works.find((b) => !feedsAir(b) && sharedGoods(state, b).some((g) => def(air.type).recipe.in[g])) ?? null;
+  return { air, ground, others: works.filter((b) => b !== air && b !== ground) };
+}
+
+/**
  * QA-Spaß 06.12. (Frostsee, Probe Werk-Vorrang 7/10: „★ vor fast jeder Welle umschalten ist Pflege“): the factory
  * that should take the shared goods first for wave `num`, when it does not yet. Air wave (any flyer) → the works of the
  * air-only towers, ground wave → a works of the other towers that shares a good with it. Returns
@@ -58,12 +71,10 @@ function feedsAir(b) {
 export function steerHint(state, num) {
   if (!CONFIG.maps[state.mapId]?.factoryPrio || num > waveCount(state)) return null;
   const air = waveGroups(num, state).some((g) => CONFIG.enemies[g.type]?.air && g.count > 0);
-  const works = state.buildings.filter((b) => prioAllowed(state, b) && kindOf(b.type) === 'processor' && sharedGoods(state, b).length);
-  const airWorks = works.filter(feedsAir);
-  if (!airWorks.length) return null;
-  const want = air ? airWorks[0]
-    : works.find((b) => !feedsAir(b) && sharedGoods(state, b).some((g) => def(airWorks[0].type).recipe.in[g]));
+  const pair = steerPair(state);
+  const want = pair && (air ? pair.air : pair.ground);
   if (!want) return null;
+  const works = [pair.air, pair.ground, ...pair.others].filter(Boolean);
   const st = steerOf(state, want);
   if (!st?.taker) return null;
   const rivals = works.filter((o) => o !== want && o.prio && st.goods.some((g) => def(o.type).recipe.in[g])).map((o) => o.id);

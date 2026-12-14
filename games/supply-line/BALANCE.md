@@ -2,6 +2,16 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-14 – v0.339.0, Probe „★ als Tausch“: Frostsee mit weichem ★ (SL-Lead, `tests/frost-swap-try.mjs`)
+`prioYield` n: Das ★-Werk nimmt n − 1 geteilte Güter, dann ist das andere Werk einmal dran (Zähler, nicht Takt – ein Takt-Wechsel traf den Schmelz-Rhythmus und drehte den ★ um). Normal, Seeds 1–2 gleich.
+| Bot | harter ★ | n = 2 | **n = 3** | n = 4 |
+|---|---|---|---|---|
+| Flak (`FLAK_F`) | 17 ♥, 39 Min. | – (★ wirkungslos, 1:1) | **19 ♥, 39 Min.** | 19 ♥ |
+| Fest, W18 | 19 → 3 ♥, L24 | – | **19 → 7 ♥, L24** | 19 → 5 ♥, L24 |
+| Gabel nach W17, ★ fest Gießerei / Flakwerk | 19 · 19 · 13 / W18 ✗ | – | **17 · 17 · 4 / W18 ✗** | 17 · 17 · 6 / W18 ✗ |
+| Eisern / Leicht / Armbrust / passiv | 7 / 30 ♥ / L22 / L12 | – | **9 / 30 ♥ / L22 / L12** | 9 / 30 ♥ / L22 / L12 |
+Gebaut: 3 (QA-Vorschlag „2/3 des Eisens“). Beide Wege kosten jetzt (★ Gießerei W18 −2 ♥), aber W18 mit ★ am Flakwerk bleibt verloren – darum zeigt die Vorschau beide Wege mit Ergebnis.
+
 ## 2026-12-14 – v0.338.0, Kapitel III länger: Frostsee 25 → 28 (SL-Lead, `tests/frost-late-try.mjs`)
 Bots wie `frostsee.test.js` (`grow`, `spend`), Normal, Seeds 1–3 gleich. Vorher waren W15–W24 leere Skelett-Wellen: Der Hauptbot verlor nach W9 kein ♥ (19 ♥, 33 Min.).
 | Bot | 25 W, `lateHp` 2,5 | 28 W, 2,5 | 28 W, **3** | 28 W, 3,5 | 28 W, 4 |
@@ -100,14 +110,4 @@ Alle Zeilen aus `lesson-margins.mjs`, Depot-Lager aus (wie die Bot-Tests) und an
 
 **Ergebnis:** Kein Hauptbot verliert mit Lager, die Abstände bleiben groß. Drei schwache Zeilen kippen von „verliert“ auf „knapp gewonnen“: Salzküste nur Armbrust (1 ♥ gegen 20 ♥ mit Säure), Polarnacht nur ein Weg ans Ufer (1 ♥ gegen 12 ♥), Nordlager Ecke (3 ♥ gegen 14 ♥). Das Lager glättet Lücken in der Kette, es ersetzt keine Kette. Ausgeschöpft ohne Weiche verliert mit Lager (das Lager bindet Bolzen, der Wald versiegt). **Keine Änderung**: Die Lektion bleibt sichtbar (1–3 ♥ gegen 12–20 ♥), der dritte Stern fällt auf diesen Wegen.
 
-## 2026-12-12 – v0.309.0, Flammenwerfer: Brand 8 → 12 (SL-Lead)
-Mauritz 07.12.: „nie Flammenwerfer, Brandöl nie gebaut“. Messung `tests/flamer-try.mjs [key=value]`, Vorposten `SPLIT_F` (getrennt, Flammenwerfer am HQ), Kampagne Normal, `spend: 'mixed'`.
-
-| `burnDps` | 8 (alt) | 10 | **12** | 14 |
-|---|---|---|---|---|
-| `SPLIT_F` | 7 ♥ | 11 ♥ | **14 ♥** | 16 ♥ |
-| Flammenwerfer, Schaden je Gold | 35 | 37 | **41** | 43 |
-
-Gegenwerte: Armbrust 53 Schaden je Gold, `LINK_V` (verbunden, keine Flammenwerfer) 16 ♥. Billiger (75 → 55 Gold): 8 ♥; Reichweite 2,3 → 2,7: 9 ♥. Befund: Der Brand ist der Hebel. Bei 12 sind „getrennt“ und „verbunden“ fast gleich gut (14 gegen 16 ♥). Kein Hauptbot der Kampagne baut Flammenwerfer, darum ändert sich sonst keine Karte.
-
-Ältere Messungen (10.12. und früher): Git-Historie dieser Datei.
+Ältere Messungen (12.12. und früher): Git-Historie dieser Datei.

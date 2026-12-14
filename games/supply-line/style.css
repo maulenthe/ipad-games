@@ -1481,6 +1481,19 @@ textarea {
 .preview .chip.supply.go.steer { border-top: none; padding-top: var(--space-1); }
 .preview .chip.supply.go.steer b { color: var(--brass); }
 .preview .chip.supply.go.steer small.steer-cost.warn { color: var(--warn); } /* QA 06.12.: the price of ★ */
+/* Probe „★ als Tausch“ (QA-Spaß 14.12., Frostsee): head over two equal ways, each a 44 px button with its ♥. */
+.preview .chip.supply.steer.swap { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-1) var(--space-2); pointer-events: auto;
+  width: 100%; box-sizing: border-box; border: none; background: none; padding: var(--space-1) 0 0; }
+.preview .chip.supply.steer.swap > b { grid-column: 1 / -1; color: var(--brass); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.preview .chip.supply.steer.swap .way { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-height: 44px;
+  padding: var(--space-1) var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-m); background: none; color: var(--text);
+  font: inherit; text-align: left; touch-action: manipulation; cursor: pointer; min-width: 0; }
+.preview .chip.supply.steer.swap .way span { flex: none; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.preview .chip.supply.steer.swap .way em { font-style: normal; font-weight: 700; color: var(--muted); }
+.preview .chip.supply.steer.swap .way.best em { color: var(--good); }
+.preview .chip.supply.steer.swap .way.lost em { color: var(--danger); }
+.preview .chip.supply.steer.swap .way.now { border-color: var(--brass); background: color-mix(in srgb, var(--brass) 14%, transparent); }
+.preview .chip.supply.steer.swap .way:active { filter: brightness(1.2); }
 .build-btn.locked .blim { display: none; }
 /* QA 2026-12-02: supply forecast – demand against the chain, then the one step. */
 .chip.supply small.need { color: var(--text); font-weight: 600; }

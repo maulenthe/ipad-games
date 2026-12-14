@@ -178,6 +178,7 @@ function runAction(state, action) {
       const b = state.buildings.find((x) => x.id === action.id);
       if (!prioAllowed(state, b)) return { ok: false, reason: t('Nur für Türme') };
       b.prio = !!action.high;
+      delete b.prioRun; // Probe „★ als Tausch“: a new ★ starts its count (sim/logistics.js notePrioRun)
       return { ok: true };
     }
     case 'setStore': {

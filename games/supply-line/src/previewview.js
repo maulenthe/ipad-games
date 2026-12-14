@@ -45,7 +45,11 @@ export function previewNodes([label, items, piers, ratio, cover, more, supply0, 
   const detailChip = supply?.detail ? el('span', { class: 'chip sdetail' }, el('span', {}, supply.detail)) : null;
   const extra = [detailChip, strChip, coverAct ? null : coverChip].filter(Boolean);
   // QA-Spaß 06.12. (Frostsee, Probe Werk-Vorrang): „Luft-Welle: ★ Flakwerk?“ – one tap gives the works ★.
-  const steerChip = steer ? el('button', { class: 'chip supply go steer', 'aria-label': steer.text, onclick: () => handlers.onSteer?.(steer.id, steer.rivals) },
+  // Probe „★ als Tausch“ (QA-Spaß 14.12., Frostsee): both ways with their ♥, one tap per way.
+  const swapChip = steer?.ways ? el('div', { class: 'chip supply steer swap' }, el('b', {}, steer.text),
+    ...steer.ways.map((w) => el('button', { class: `way${w.best ? ' best' : ''}${w.lost ? ' lost' : ''}${w.now ? ' now' : ''}`, 'aria-pressed': String(w.now),
+      onclick: () => handlers.onSteer?.(w.id, w.rivals) }, el('span', {}, `★ ${w.name}`), el('em', {}, w.result)))) : null;
+  const steerChip = steer?.ways ? swapChip : steer ? el('button', { class: 'chip supply go steer', 'aria-label': steer.text, onclick: () => handlers.onSteer?.(steer.id, steer.rivals) },
     el('b', {}, steer.text), el('span', { class: 'sgo' }, t('★ geben')), ...(steer.note ? [el('small', {}, steer.note)] : []), ...(steer.cost ? [el('small', { class: `steer-cost${steer.price ? ' warn' : ''}` }, steer.cost)] : [])) : null;
   return { split, nodes: [head, ...(steerChip ? [steerChip] : []),
     // Spielgefühl 2026-12-01: an enemy type the match has not met yet carries a „neu“ badge.

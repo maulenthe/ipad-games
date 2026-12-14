@@ -328,11 +328,32 @@ function findSource(net, dst, g, list) {
   return best;
 }
 
-function rank(b) {
+/**
+ * Probe „★ als Tausch“ (QA-Spaß 14.12., Frostsee: „der ★ ist alles oder nichts“): on a map with `prioYield` n the ★
+ * works takes n − 1 shared goods, then goes last until another works took one (b.prioRun counts, dispatch below).
+ */
+function yielding(state, b) {
+  const n = CONFIG.maps[state.mapId]?.prioYield;
+  return !!n && (b.prioRun ?? 0) >= n - 1;
+}
+
+function rank(state, b) {
   const kind = kindOf(b.type);
   if (kind === 'tower' && b.prio) return CONFIG.priority.towerHigh;
-  if (kind === 'processor' && b.prio) return CONFIG.priority.processorHigh; // Werk-Vorrang (probe, Frostsee)
+  if (kind === 'processor' && b.prio) { // Werk-Vorrang (probe, Frostsee)
+    return yielding(state, b) ? CONFIG.priority.processorYield : CONFIG.priority.processorHigh;
+  }
   return CONFIG.priority[kind] ?? 9;
+}
+
+/** prioYield: after a delivery of good g to works c – the ★ works counts its own, another works' delivery resets it. */
+function notePrioRun(state, c, g, n) {
+  if (!CONFIG.maps[state.mapId]?.prioYield || kindOf(c.type) !== 'processor') return;
+  if (c.prio) {
+    if (state.buildings.some((o) => o !== c && kindOf(o.type) === 'processor' && def(o.type).recipe?.in?.[g])) c.prioRun = (c.prioRun ?? 0) + n;
+    return;
+  }
+  for (const b of state.buildings) if (b.prio && b.prioRun && kindOf(b.type) === 'processor' && def(b.type).recipe?.in?.[g]) b.prioRun = 0;
 }
 
 const orderCache = new WeakMap(); // state -> { key, list }
@@ -340,15 +361,15 @@ const orderCache = new WeakMap(); // state -> { key, list }
 /** Consumers sorted by delivery priority; cached until buildings or priorities change. */
 function consumerOrder(state) {
   let prioKey = '';
-  for (const b of state.buildings) if (b.prio) prioKey += `${b.id},`;
+  for (const b of state.buildings) if (b.prio) prioKey += `${b.id}${yielding(state, b) ? 'y' : ''},`;
   const key = `${state.netRev}|${state.buildings.length}|${prioKey}`;
   const cached = orderCache.get(state);
   if (cached && cached.key === key) return cached.list;
   const list = [];
   for (const b of state.buildings) if (def(b.type).inCap) list.push(b);
   list.sort((p, q) => {
-    const pp = rank(p);
-    const qp = rank(q);
+    const pp = rank(state, p);
+    const qp = rank(state, q);
     return pp - qp || p.id - q.id;
   });
   orderCache.set(state, { key, list });
@@ -403,6 +424,7 @@ export function dispatch(state) {
         const sent = src ? send(state, src, c, g, bond ? Math.min(bond.load, cap - have) : 1) : false;
         if (!sent) break;
         have += sent;
+        notePrioRun(state, c, g, sent);
       }
       if (have >= cap) c.req[g] = false;
     }

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.339.0 – 2026-12-14 · Probe auf dem Frostsee: ★ als Tausch
+- **Die Wellen-Vorschau zeigt beide ★-Wege mit ihrem Ergebnis.** Beispiel Welle 18: „★ bis Welle 19: Welches Werk zuerst?“ – „★ Gießerei 17 ♥“ und „★ Flakwerk ✗ Niederlage“. Ein Tipp auf einen Weg gibt diesem Werk den ★. Der Weg mit den meisten ♥ ist grün, der jetzige ★ hat einen Messing-Rahmen.
+- **Der ★ ist weicher.** Das Werk mit ★ bekommt jetzt 2 von 3 Eisen, das andere Werk den Rest. So kostet jeder Weg etwas, und keiner nimmt dem anderen Werk alles.
+- Das Werk-Fenster und die Lernkarte „Frost: Eisen ist knapp“ sagen das jetzt: „Bekommt 2 von 3 Lieferungen Eisen, die anderen Werke den Rest.“
+- Die Zeile kommt nur, wenn die zwei Wege verschieden ausgehen. Sie gilt nur auf dem Frostsee.
+
 ## v0.338.2 – 2026-12-14 · Frostsee: Warnung und Endfenster nennen den ★ Vorrang
 - **Fehlt einem Werk Eisen, weil ein anderes Werk ★ Vorrang hat, sagt das Spiel das jetzt auch.** Beispiel Frostsee Welle 18 mit ★ am Flakwerk: Die Warnung zeigt „★ Vorrang an die Gießerei“. Ein Tipp darauf öffnet die Gießerei mit ihrem ★-Schalter.
 - Vorher verlangte die Warnung eine neue Zeche, Schmelze und Gießerei (alle drei standen schon). Das Endfenster verlangte 5 Sägewerke. Mit diesem Rat hast du wieder verloren.

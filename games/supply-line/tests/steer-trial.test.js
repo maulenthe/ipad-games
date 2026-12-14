@@ -10,6 +10,8 @@ import { FLAK_F, FLAK_F_NOSTEER } from './bots-frost.js';
 import { CROSSBOWS_K } from './bots-kupfer.js';
 
 const OPTS = { mapId: 'frostsee', rules: 'campaign', spend: true };
+// Probe „★ als Tausch“ (14.12.): these tests keep the hard ★ and its one-way question – the way back if the probe ends.
+delete CONFIG.maps.frostsee.prioYield;
 
 /** The bot's state late in the build phase after wave w (its builds of that phase are done). */
 function buildPhase(bot, w) {

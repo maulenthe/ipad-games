@@ -1153,6 +1153,12 @@ export const EN = {
     'Mit ★: {list}': 'With ★: {list}',
     '★ geben': 'Give ★',
     '★ Vorrang: {name} bekommt jetzt zuerst Nachschub': '★ Priority: the {name} now gets supply first',
+    // Probe „★ als Tausch“ (QA-Spaß 14.12., Frostsee)
+    '★ bis Welle {n}: Welches Werk zuerst?': '★ up to wave {n}: which works first?',
+    '✗ Niederlage': '✗ Defeat',
+    '{n} ♥': '{n} ♥',
+    'bis Welle {n}: {res}': 'up to wave {n}: {res}',
+    'Bekommt {k} von {n} Lieferungen {goods}, die anderen Werke den Rest.': 'Gets {k} of {n} deliveries of {goods}, the other works the rest.',
     '{n} von {of} Türmen waren in Welle {wave} zeitweise leer.': '{n} of {of} towers ran dry in wave {wave}.',
     '{n} von {of} Türmen waren zeitweise leer.': '{n} of {of} towers ran dry at times.',
     'Durchbruch: zu wenig {good}': 'Breach: not enough {good}',
