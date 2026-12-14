@@ -10,7 +10,6 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [NORMAL] (QA-Spaß, 2026-12-14) **Rauch über den Lagern (Graupass, Tag 2, v0.111.0): Note 7/10, Verständlichkeit 8/10.** Gespielt per Playwright (1180 × 820, Touch, Deutsch), Smoke-Stand bis Morgen 2, keine Konsolenfehler. Was trägt: Der violette Rauch über dem Lager im Westen und das Schild „Vorhut · 8 Plünderer“ zeigen am Tag sofort, wo die Palisade hingehört. Was nicht trägt: In Nacht 2 gibt es nur ein Lager – „Hauptmacht“ und die Rauch-Höhe als Vergleich sehe ich erst später, hier noch keine Wahl. Idee: Die erste Nacht mit zwei Angriffen nennt im Schild den Unterschied („Hauptmacht · 3× stärker als Osten“), damit die Rauch-Höhe eine Zahl bekommt.
 
 
 
@@ -86,6 +85,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
   9. **Balance** per Bot-Simulation für die kürzere Partie.
 
 ## Übernommen
+
+- [x] [NORMAL] (QA-Spaß, 2026-12-14) **Rauch über den Lagern (Graupass, Tag 2, v0.111.0): Note 7/10, Verständlichkeit 8/10.** Gespielt per Playwright (1180 × 820, Touch, Deutsch), Smoke-Stand bis Morgen 2, keine Konsolenfehler. Was trägt: Der violette Rauch über dem Lager im Westen und das Schild „Vorhut · 8 Plünderer“ zeigen am Tag sofort, wo die Palisade hingehört. Was nicht trägt: In Nacht 2 gibt es nur ein Lager – „Hauptmacht“ und die Rauch-Höhe als Vergleich sehe ich erst später, hier noch keine Wahl. Idee: Die erste Nacht mit zwei Angriffen nennt im Schild den Unterschied („Hauptmacht · 3× stärker als Osten“), damit die Rauch-Höhe eine Zahl bekommt. → erledigt in v0.112.1 (Schild „Hauptmacht · 1,4× so stark wie Westen · 18 Gegner“, Richtung statt Straßenname).
 
 - [x] [NORMAL] (QA-Spaß, 2026-12-13) **Fackeln der Angreifer (v0.110.0, gespielt auf v0.110.1): Note 7/10, Verständlichkeit 8/10.** Gespielt per Playwright (1180 × 820, Touch): Smoke-Stand Graupass, Nacht 2 bei 1×. Keine Konsolenfehler. **Was trägt:** Violett gegen Bernstein liest sich sofort: Das Lager links glüht violett, der Trupp trägt eine violette Fackel, die Burg leuchtet warm. Ich sehe ohne Text, woher der Angriff kommt. **Was nicht trägt:** Es ist nur Bild, es ändert keine Entscheidung. Das violette Licht kommt erst mit der Nacht; beim Bauen am Tag hilft es mir nicht. **Idee:** Das violette Lager glimmt schon in der Abenddämmerung (letzte 20 s des Tages), so kann ich vor der Nacht noch eine Palisade an die richtige Seite setzen. → erledigt in v0.111.0 (der Tag hat keine Uhr: Das Lager raucht und glimmt violett den ganzen Tag, der Rauch wächst mit der Stärke des Angriffs, Schild „Hauptmacht“).
 

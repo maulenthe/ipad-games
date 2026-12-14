@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.112.1 · 2026-12-14 · Die Hauptmacht nennt ihre Stärke
+
+- **Wie viel stärker?** Das Schild über dem stärksten Lager sagt jetzt, wie viel mehr Gegner von dort kommen: „Hauptmacht · 1,4× so stark wie Westen · 18 Gegner“. So bekommt die Höhe des Rauchs eine Zahl, und du weißt am Tag, wo dein Gold zuerst hin muss.
+
 ## v0.112.0 · 2026-12-14 · Schafe auf der Weide, Hühner an der Tür
 
 - **Jeder Hof hat Schafe:** Neben den Feldern weidet eine kleine Herde auf offener Wiese. Die Schafe gehen langsam hin und her und senken den Kopf zum Grasen. Mit jedem Ausbau des Hofs kommt ein Schaf dazu (2, 3, 4).

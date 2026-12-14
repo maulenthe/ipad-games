@@ -9,6 +9,9 @@ import { isVanguard } from './sim/waves.js';
 import { campThreat } from './sim/weak-point.js';
 import { lootCap, plunderTargets } from './sim/plunder.js';
 
+// From east, clockwise on screen (y points down).
+const COMPASS = ['Osten', 'Südosten', 'Süden', 'Südwesten', 'Westen', 'Nordwesten', 'Norden', 'Nordosten'];
+
 const A = THEME.accent;
 const TAU = Math.PI * 2;
 const tmp = { x: 0, y: 0, ux: 0, uy: 0 };
@@ -31,7 +34,7 @@ export const isRoadBarrierSlot = (state, id) => {
 
 export function createSignPainter(ctx) {
   let mainWave = null;
-  let mainPath = null;
+  let mainForce = null;
   /** Call once per frame before the first sign. */
   function beginSigns() { signs.length = 0; }
 
@@ -80,7 +83,7 @@ export function createSignPainter(ctx) {
       ctx.beginPath(); ctx.arc(slot.x, slot.y, CONFIG.map.slotRadius * 1.5, 0, TAU); ctx.stroke();
     }
     ctx.setLineDash([]);
-    if (mainWave !== state.wave) { mainWave = state.wave; mainPath = campThreat(state).find(t => t.main)?.pathId ?? null; }
+    if (mainWave !== state.wave) { mainWave = state.wave; mainForce = campThreat(state).find(t => t.main) ?? null; }
     for (const atk of state.wave.attacks) {
       if (attackEdges.some(edge => edge.pathId === atk.pathId)) continue;
       const path = state.paths[atk.pathId];
@@ -98,7 +101,8 @@ export function createSignPainter(ctx) {
       // NK-097: the first attack over a road is only its vanguard; the badge says so.
       // QA 13.12.: the road with the tallest camp smoke carries the main force.
       const label = boss ? CONFIG.enemies[boss].name
-        : (isVanguard(state, atk.pathId) ? 'Vorhut · ' : atk.pathId === mainPath ? 'Hauptmacht · ' : '') + attackLabel(atk.counts, n);
+        : atk.pathId === mainForce?.pathId ? mainLabel(state, mainForce, n)
+          : (isVanguard(state, atk.pathId) ? 'Vorhut · ' : '') + attackLabel(atk.counts, n);
       const fill = !boss && atk.counts.shieldbearer ? A.shieldPreview : A.preview;
       drawBadge(badge.x, badge.y, label, z, A.previewText, fill, badge, hudEdge);
     }
@@ -112,6 +116,17 @@ export function createSignPainter(ctx) {
       const badge = pointOnPath(path, path.entryD + R * 0.15, tmp);
       if (badge.y >= hudEdge - R * 0.5) drawBadge(badge.x, badge.y, 'Neuer Weg ab Nacht ' + path.opens, z, A.previewText, A.ruin, badge, hudEdge);
     }
+  }
+
+  /** QA 14.12.: "Hauptmacht · 3× so stark wie Westen · 18 Gegner" – the smoke height as a number, against the next camp. */
+  function mainLabel(state, { ratio, than }, n) {
+    return `Hauptmacht · ${String(ratio).replace('.', ',')}× so stark wie ${compass(state.paths[than])} · ${n} Gegner`;
+  }
+
+  /** The side a road comes from, seen from the keep: "Westen", "Nordosten" … (the signs stand on the screen there). */
+  function compass(path) {
+    const { x, y } = path.pts[0];
+    return COMPASS[(Math.round(Math.atan2(y, x) / (TAU / 8)) + 8) % 8];
   }
 
   /** "10 Plünderer" for one kind, else "14 Gegner · 4 Wölfe" naming the toughest other kind. */

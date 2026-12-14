@@ -102,6 +102,23 @@ test('camp smoke: the heaviest attack has share 1 and is the main force', () => 
   assert.ok(tb.main && !ta.main);
   assert.ok(ta.share > 0 && ta.share < 1);
   assert.equal(ta.pathId, a);
+  // QA 14.12.: the main force names how much heavier it is than the next camp.
+  assert.equal(tb.than, a);
+  assert.equal(tb.ratio, Math.round(tb.share / ta.share * 10) / 10);
+  assert.ok(tb.ratio > 1 && ta.ratio === undefined);
+});
+
+test('camp smoke: with three camps the main force compares itself with the strongest other one', () => {
+  const state = createState(1, 'normal', 'short');
+  state.night = 4;
+  const ids = state.paths.map(p => p.id);
+  assert.ok(ids.length >= 3);
+  state.firstAttack = {};
+  state.wave.attacks = [{ pathId: ids[0], counts: { raider: 2 } }, { pathId: ids[1], counts: { raider: 12 } }, { pathId: ids[2], counts: { raider: 4 } }];
+  const main = campThreat(state).find(t => t.main);
+  assert.equal(main.pathId, ids[1]);
+  assert.equal(main.than, ids[2]);
+  assert.equal(main.ratio, 3);
 });
 
 test('camp smoke: no main force when two attacks are about as strong, or only one comes', () => {

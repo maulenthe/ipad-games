@@ -61,13 +61,22 @@ function enemyLp(counts) {
  * QA 13.12.: the smoke over each camp by day. Each attack of the coming night with `share` = its enemy LP against the
  * heaviest attack (0..1; a vanguard counts `W.vanguardThreat`, it only plunders and flees). `main` marks the main force:
  * the heaviest of two or more attacks, when the next one is at most `W.mainShare` of it.
- * Returns [{ pathId, share, main }] in the order of `state.wave.attacks`.
+ * The main force also carries `ratio` (its LP / the next camp's, one decimal) and `than` (that camp's pathId).
+ * Returns [{ pathId, share, main, ratio?, than? }] in the order of `state.wave.attacks`.
  */
 export function campThreat(state) {
   const lp = state.wave.attacks.map(({ pathId, counts }) => enemyLp(counts) * (isVanguard(state, pathId) ? W.vanguardThreat : 1));
   const top = Math.max(1, ...lp);
   const second = lp.length > 1 ? [...lp].sort((a, b) => b - a)[1] : top;
-  return state.wave.attacks.map(({ pathId }, i) => ({ pathId, share: lp[i] / top, main: lp[i] === top && second <= top * W.mainShare }));
+  let next = -1;
+  lp.forEach((v, i) => { if (v !== top && (next < 0 || v > lp[next])) next = i; });
+  return state.wave.attacks.map(({ pathId }, i) => {
+    const main = lp[i] === top && second <= top * W.mainShare;
+    const t = { pathId, share: lp[i] / top, main };
+    // QA 14.12.: the main force names how much heavier it is than the next camp ("3× stärker als Westweg").
+    if (main) { t.ratio = Math.round(top / Math.max(1, lp[next]) * 10) / 10; t.than = state.wave.attacks[next].pathId; }
+    return t;
+  });
 }
 
 /**

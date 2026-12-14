@@ -96,7 +96,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 57. ~~**NK-134 Tiere im Dorf (v0.112.0, 3.0 Punkt 3/6, Entscheidung C „reagieren“)**~~ – erledigt: `src/village-animals.js` (`pasture`, `sheep`/`sheepPose`/`foldShare`, `henHouse`/`henPose`, `drawAnimals`), Werte in `THEME.life.animals`, `free` aus `village-props.js` exportiert. Test `village-animals.test.js`. Weide nur auf Wiese/Hügel, nicht auf fremden Feldern; dicht gebaute Höfe haben keine Weide.
 
-### Übergabenotiz (2026-12-14, v0.112.0)
+58. ~~**NK-135 Hauptmacht mit Zahl (v0.112.1, QA 14.12. 7/10)**~~ – erledigt: `campThreat` gibt der Hauptmacht `ratio` und `than` (`sim/weak-point.js`, Test), Schild `mainLabel` mit Himmelsrichtung `compass(path)` in `render-signs.js`.
+
+### Übergabenotiz (2026-12-14, v0.112.1)
 
 - **Bergfried (NK-126):** Stufe = `castleProjectLevel` (Steinmetz, Pfad `keep`). Werte je Stufe in `CONFIG.castle` (`buildGrowth`, `stageIncome`, `stageDamage`, `stageRange`). Fenster: `openKeep` in `ui.js` mit `keepForecast`/`keepStep` (`sim/keep.js`).
 - **Balance:** `keepBot` gewinnt 29/30 (Festung Nacht 4–8), zu früher Burgbau kann fallen. Messung in `BALANCE.md`. Stufe 1 seit v0.106.1 nur +4 Gold (NK-127), Tests grün.
