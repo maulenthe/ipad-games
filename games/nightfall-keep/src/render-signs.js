@@ -8,7 +8,7 @@ import { freeRow } from './attack-view.js';
 import { isVanguard } from './sim/waves.js';
 import { campThreat } from './sim/weak-point.js';
 import { lootCap, plunderTargets } from './sim/plunder.js';
-import { freeHills, terrainOf } from './sim/terrain.js';
+import { distToPolyline, freeHills, terrainOf } from './sim/terrain.js';
 
 // From east, clockwise on screen (y points down).
 const COMPASS = ['Osten', 'Südosten', 'Süden', 'Südwesten', 'Westen', 'Nordwesten', 'Norden', 'Nordosten'];
@@ -122,8 +122,13 @@ export function createSignPainter(ctx) {
   /** NK-141: by day a quiet sign on each free hill in reach – a tower there shoots further (after all other signs, so it yields). */
   function drawHillSigns(state, z) {
     if (state.phase !== 'day') return;
-    const label = '▲ Reichweite +' + terrainOf(state).hillRange;
-    for (const [x, y, r] of freeHills(state)) drawBadge(x, y - r * THEME.signs.hillLift, label, z, THEME.ui.text, alpha(THEME.ui.panel, THEME.signs.hillAlpha));
+    const { hillRange, river } = terrainOf(state);
+    const label = '▲ Reichweite +' + hillRange;
+    // NK-142: a hill at the sea's edge names the cliff, so the coast reads as a place to build.
+    const cliff = (x, y, r) => river.sea && distToPolyline(river.pts, x, y) - r < river.width / 2 + THEME.signs.cliffGap;
+    for (const [x, y, r] of freeHills(state)) {
+      drawBadge(x, y - r * THEME.signs.hillLift, (cliff(x, y, r) ? '▲ Klippe: Reichweite +' + hillRange : label), z, THEME.ui.text, alpha(THEME.ui.panel, THEME.signs.hillAlpha));
+    }
   }
 
   /** QA 14.12.: "Hauptmacht · 3× so stark wie Westen · 18 Gegner" – the smoke height as a number, against the next camp. */

@@ -2,6 +2,14 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-14 – v0.340.1, ★-Probelauf spielt die ganze Bauphase (SL-Lead, Messung mit `swapTrialRun`)
+Probelauf = Partie, wenn der Spieler die Bauphase abwartet (gleiche Zahlen beim Nachspielen, Test in `steer-swap.test.js`). Frostsee, Normal, Seed 1, ★-Wege Gießerei / Flakwerk bis 2 Wellen voraus:
+| Bot | W10 | W11 | W12 | W13–W16 | W17 | W18–W20 | W21 | W22+ |
+|---|---|---|---|---|---|---|---|---|
+| `FLAK_F` `grow: false` (QA-Stand) | 19 / 5 | 19 / 1 | 17 / ✗ | gleich, W16 19 / ✗ | 19 / 7 | gleich (7) | **✗ / 7** | beide ✗ |
+| `FLAK_F` (wächst) | 19 / 5 | 19 / 1 | 17 / ✗ | gleich | gleich | gleich | gleich | gleich (17–19) |
+Folge für das Spaß-Tor: Ein wachsendes Netz sieht die Frage nur W10–W12, und dort gewinnt immer die Gießerei. Nur ein stehendes Netz sieht nach W21 den Wechsel zu ★ Flakwerk. Die Wellen-Prognose startet die Welle weiter sofort (ohne Rest der Bauphase).
+
 ## 2026-12-14 – v0.339.0, Probe „★ als Tausch“: Frostsee mit weichem ★ (SL-Lead, `tests/frost-swap-try.mjs`)
 `prioYield` n: Das ★-Werk nimmt n − 1 geteilte Güter, dann ist das andere Werk einmal dran (Zähler, nicht Takt – ein Takt-Wechsel traf den Schmelz-Rhythmus und drehte den ★ um). Normal, Seeds 1–2 gleich.
 | Bot | harter ★ | n = 2 | **n = 3** | n = 4 |

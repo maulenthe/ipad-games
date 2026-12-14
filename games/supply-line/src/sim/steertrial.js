@@ -26,7 +26,7 @@ export function steerAhead(state) {
 }
 
 /** A copy of the state that calls the next wave now; with `hint` the hint's works gets ★ and its rivals lose it. */
-function copyOf(state, hint) {
+function copyOf(state, hint, wait = false) {
   const s = JSON.parse(JSON.stringify(state));
   s.hold = false;
   if (hint) {
@@ -34,6 +34,9 @@ function copyOf(state, hint) {
     const b = s.buildings.find((x) => x.id === hint.id);
     if (!b?.prio && !applyAction(s, { type: 'setPriority', id: hint.id, high: true }).ok) return null;
   }
+  // QA 14.12. (Frostsee W17): `wait` – the copy plays the rest of the build phase like the match, so the result does
+  // not depend on the second the trial starts (the sim is deterministic: a copy at 0 s equals the match at 3 s).
+  if (wait) return s;
   startWave(s, false);
   return s.phase === 'wave' ? s : null;
 }
@@ -150,7 +153,7 @@ export function swapTrialStart(state) {
   const all = [pair.ground, pair.air, ...pair.others];
   const shares = (b, o) => Object.keys(def(b.type).recipe.in).some((g) => def(o.type).recipe.in[g]);
   const ways = [pair.ground, pair.air].map((b) => ({ id: b.id, type: b.type, rivals: all.filter((o) => o !== b && shares(b, o)).map((o) => o.id) }));
-  const copies = ways.map((w) => copyOf(state, w));
+  const copies = ways.map((w) => copyOf(state, w, true));
   if (copies.some((c) => !c)) return null;
   const last = state.endless ? Infinity : waveCount(state);
   const wave = Math.min(state.wave + CONFIG.steerTrial.ahead, last);

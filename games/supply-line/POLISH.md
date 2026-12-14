@@ -6,6 +6,7 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-14) Wellen-Vorschau Frostsee W18 (v0.339.0): Der ★-Weg zeigt nur „7 ♥“ ohne Bezug. Darunter steht „Prognose: ✓ hält · kostet kein ♥“ für eine andere Welle. – Vorschlag: „nach Welle 20: 7 ♥ übrig“ oder „−5 ♥“, gleiche Schreibweise wie die Prognose.
 - [ ] (QA, 2026-12-14) Englisch, Frostsee W18 (v0.338.0, 1180 × 820): Die Warnung unten links ist abgeschnitten („⚠ Steam mortar empty – 10 ene…“) und steht direkt neben dem Reiter „Resources“. – Vorschlag: Text in zwei Zeilen umbrechen oder kürzer („Mortar empty · 10 foes“).
 - [ ] (QA, 2026-12-14) Gletscher W17 (v0.334.2, Zoom 0,9): Die Vorratszahl der Nordader („670“) steht hinter den zwei Minen und ist halb verdeckt. – Vorschlag: Zahl über die Gebäude legen oder an den freien Rand des Felds setzen.
 - [ ] (QA, 2026-12-14) Endfenster Niederlage Salzküste W24 (v0.332.0): „Dein Gold hätte die Welle gehalten: 14 Ausbauten an 5 Türmen (695 Gold) … – du hattest 1.089 Gold übrig“. Vor der Welle hatte ich 764 Gold; die 1.089 zählen die Beute der verlorenen Welle mit. – Vorschlag: das Gold der letzten Bauphase nennen.

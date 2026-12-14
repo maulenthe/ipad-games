@@ -18,3 +18,13 @@ test('panToShow leaves the camera alone when the point is already free', () => {
   panToShow(cam, 0, 0, { left: 100, top: 100, right: 800, bottom: 900 });
   assert.deepEqual([cam.x, cam.y], [10, 20]);
 });
+
+test('NK-142: the day view of Klippenwacht reaches past the cliff edge, other maps stay square', async () => {
+  const { villageBounds } = await import('../src/sim/map.js');
+  const { CONFIG } = await import('../src/config.js');
+  const cliff = villageBounds(CONFIG.campaigns.cliff.terrain);
+  assert.equal(cliff.maxX, CONFIG.campaigns.cliff.terrain.view.maxX);
+  assert.equal(cliff.minX, cliff.minY, "the west side stays as it was");
+  const g = villageBounds(CONFIG.campaigns.graupass.terrain);
+  assert.equal(g.maxX, -g.minX);
+});

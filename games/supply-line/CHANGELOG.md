@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.340.1 – 2026-12-14 · Frostsee: Die ★-Vorschau springt nicht mehr
+- **Ein Tipp auf einen ★-Weg setzt nur den Rahmen um.** Die ♥ beider Wege bleiben stehen, denn beide Wege sind schon gerechnet. Vorher rechnete die Vorschau nach dem Tipp neu und zeigte eine andere Zahl (zum Beispiel 16 ♥ → 11 ♥).
+- **Die Zahl hängt nicht mehr von der Sekunde ab.** Die Vorschau spielt jetzt die ganze Bauphase zu Ende, wie die Partie, wenn du wartest. Vorher begann sie die Welle sofort und ließ die Lieferungen der restlichen Bauphase weg. Nach Welle 17 heißt es jetzt „★ Gießerei 19 ♥ · ★ Flakwerk 7 ♥“, nach Welle 21 liegt ★ Flakwerk vorn.
+
 ## v0.340.0 – 2026-12-14 · Kohlerevier bei Tag: Äcker, Hecken und eine Halde
 - **Kapitel I sieht bei Tag aus wie bestelltes Land.** Außerhalb des Netzes liegen jetzt Äcker: Weizen mit Furchen, Klee und Brache, an ein bis zwei Seiten eine Hecke. Auf dem Kohlental sind es höchstens 6 Äcker, auf den anderen Karten von Kapitel I höchstens 8.
 - **Eine Halde sagt „Kohlerevier“.** Nahe dem HQ, außerhalb des Netzes, steht eine Spitzhalde mit Licht- und Schattenseite, Schlagschatten und einer Schienenspur zur Spitze (Kohlental 1, sonst höchstens 2). Baust du ein Gebäude auf die Halde, verschwindet sie.
