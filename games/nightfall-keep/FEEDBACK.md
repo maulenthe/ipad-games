@@ -10,6 +10,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA-Spaß, 2026-12-14) **Glut in den Ruinen (v0.125.0): Note 7/10.** Gespielt per Playwright (1180 × 820, Touch): Graupass nach dem Smoke-Lauf, ein Haus im Test zur Ruine gesetzt, Nacht 2. Keine Konsolenfehler. **Was trägt:** Die Ruine liest sich als abgebranntes Haus (Pfosten, Schutt), die rote Glut sehe ich im Dunkeln sofort. **Was nicht trägt:** Bei Start-Zoom ist die Ruine klein (etwa 50 px). Das violette Lager der Feinde leuchtet stärker; mein Blick geht zuerst dorthin. **Idee:** Am ersten Morgen nach dem Brand steigt über der Ruine eine dünne Rauchsäule auf, ein Tipp darauf öffnet „Wiederaufbauen · Preis“.
 
 > **Feature-Entscheidungen des Gesellschafters (07.12., 23:15).** Volle Liste mit Kommentaren: `ENTSCHEIDUNGEN.md`. **Ja zur Probe NK 3.0:** „Graupass-Probe“, „Freier Bau“, „Gewachsenes Gelände“ und „Freie Mauern“ stehen alle auf **Ausbauen** – der Umbau der übrigen Karten ist freigegeben. **Alte Spielstände dürfen gelöscht werden („clean Start“):** Für NK 3.0 ist keine Migration alter Stände nötig; ein alter Stand startet sauber neu (Ausnahme von der Regel „Spielstände nicht brechen“, nur NK 3.0). In der Nacht 07./08.12. baut eine interaktive CEO-Session die Pakete A–C (Sperre beachten).
 

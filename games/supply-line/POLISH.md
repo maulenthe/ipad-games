@@ -6,6 +6,9 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-14) Eisgang W23, Armbrust gewählt (v0.347.0, 1180 × 820): Ein Tipp auf die Netz-Pille „Bolzen zu wenig → +6 Sägewerke“ geht durch auf die Karte. Der Armbrust-Geist springt unter die Pille, Toast „Außerhalb des Netzes“. – Vorschlag: Die Pille fängt Tipps ab (oder zeigt nach dem Tipp die Felder für die Sägewerke).
+- [ ] (QA, 2026-12-14) Eisgang W23 (v0.347.0, 1180 × 820): Das Ende der Netz-Pille „… +4 Werkstätten reicht noch nicht“ liegt unter dem Schild „♥ Tor“; ich lese nur „reich“. – Vorschlag: Pille kürzer („reicht nicht“) oder Schild höher.
+
 - [ ] (QA, 2026-12-14) Eisgang, Bauphase vor W27 (v0.345.2): Ohne Bau springt die Vorschau von „✗ Bolzen fehlen · −2 ♥“ auf „✓ hält“, weil Lieferungen ankommen. Den Grund sagt das Spiel nicht. – Vorschlag: Beim Wechsel ohne Bau kurz „Lieferung angekommen“ in der Prognose-Zeile.
 - [ ] (QA, 2026-12-14) Eisgang W26, Turm-Fenster Armbrust (v0.345.2): Oben steht rot „Keine Munition“, darunter „1 / 30 leer in W27“. Das sind zwei Aussagen zum selben Lager. – Vorschlag: Bei 1–2 Schuss oben „Fast leer“ (orange) statt „Keine Munition“.
 - [ ] (Art, 2026-12-14) Messingküste W5 Start (v0.341.3, 1180 × 820): Der Gesten-Hinweis „Ein Finger ziehen … / Zwei Finger spreizen …“ liegt auf der Tipp-Karte „Tipp: Tippe auf einen Turm … 2 Ausbaulinien“; deren Text scheint durch beide Zeilen. – Vorschlag: Eine Meldung zur Zeit (U6, `msgqueue.js`): Tipp-Karte wartet, bis der Gesten-Hinweis endet.
