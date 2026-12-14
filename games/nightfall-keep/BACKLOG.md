@@ -100,6 +100,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 59. ~~**NK-136 Der Wald wiegt sich (v0.113.0, 3.0 Punkt 6, Übergabe 14.12.)**~~ – erledigt: `forestPlants(state, T)` in `landscape.js` (eine Liste für Bild und Wind, 5. Wert = Stärke), `paintLandscape(…, live)` lässt die helle Krone naher Laubbäume weg, `drawForestWind` zeichnet sie je Bild mit `crownSway` (ein kleines Bild je Größe/Blüte/Tag-Nacht). Werte `THEME.forest.sway/swayReach/blossom`. Test `forest-wind.test.js`. Messung: Dornwald, ganze Karte sichtbar, 1,3 ms je Bild (Chromium ohne GPU).
 
+60. ~~**NK-137a Dornwald zweite Hälfte (v0.113.1, Balance 14.12.)**~~ – erledigt: `campaigns.deepwood.siege.hp` 0,05; Test „Burg nach Nacht 9 unter 80 %“ in `maps.test.js`.
+61. **NK-137b Klippenwacht und Nachtzinne: zweite Hälfte fragt nichts** (Balance 14.12.): Burg nach Nacht 7 ≥ 97 %, Truppen-Bot behält 550–970 Gold. `siege.hp` bricht Klippenwacht schon bei 0,03 → anderer Hebel (z. B. späte `joins` oder Endgegner).
+
 ### Übergabenotiz (2026-12-14, v0.113.0)
 
 - **Bergfried (NK-126):** Stufe = `castleProjectLevel` (Steinmetz, Pfad `keep`). Werte je Stufe in `CONFIG.castle` (`buildGrowth`, `stageIncome`, `stageDamage`, `stageRange`). Fenster: `openKeep` in `ui.js` mit `keepForecast`/`keepStep` (`sim/keep.js`).

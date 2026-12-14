@@ -471,3 +471,17 @@ test('Balance 10.12.: on Graupass the second act asks something – the siege vi
     assert.ok(state.stats.lost - before >= 1, `seed ${seed}: no building lost in the siege`);
   }
 });
+
+test('Balance 14.12.: on Dornwald the pressure lasts – siegeBot wins, but the keep drops below 80 % HP after night 9', () => {
+  for (const seed of [1, 3, 7]) {
+    const state = createState(seed, 'normal', 'deepwood');
+    playGame(state, siegeBot, 9);
+    let low = 1;
+    while (state.phase === 'day') {
+      siegeBot.day(state);
+      runNight(state, s => { low = Math.min(low, s.castle.hp / s.castle.maxHp); });
+    }
+    assert.equal(state.phase, 'won', `seed ${seed} fell in night ${state.night}`);
+    assert.ok(low < 0.8, `seed ${seed}: keep never below 80 % after night 9 (lowest ${Math.round(low * 100)} %)`);
+  }
+});

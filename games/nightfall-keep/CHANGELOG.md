@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.113.1 · 2026-12-14 · Dornwald bleibt spannend bis zur letzten Nacht
+
+- **Der Wald wird dichter:** Im Dornwald werden die Gegner in der Belagerung jede Nacht ein wenig zäher (+5 % Leben je Nacht). Bisher war die Burg nach Nacht 9 kaum noch in Gefahr; jetzt musst du auch in der zweiten Hälfte weiter bauen. Auf „Leicht“ bleibt die Karte ruhig.
+
 ## v0.113.0 · 2026-12-14 · Der Wald wiegt sich im Wind
 
 - **Der Wald lebt:** Die Laubbäume rund um dein Dorf wiegen sich im Wind. Dieselbe Böe, die über das Korn läuft und den Kaminrauch neigt, geht als Welle über die Baumkronen – erst die eine Gruppe, dann die nächste. Tannen stehen still, wie es sich gehört.
