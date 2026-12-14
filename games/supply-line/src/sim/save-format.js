@@ -12,7 +12,12 @@ export function deserialize(json) {
     throw new Error('Ungültiger Spielstand');
   }
   const state = migrate(data);
-  // Every migrated match needs a building list; incomplete JSON must not mask a good backup.
-  if (!Array.isArray(state.buildings)) throw new Error('Unvollständiger Spielstand');
+  // A migrated match needs its grid, finances and buildings; a partial save must not mask a good backup.
+  if (!Array.isArray(state.buildings) || !state.world
+      || !Number.isFinite(state.world.cols) || state.world.cols <= 0
+      || !Number.isFinite(state.world.rows) || state.world.rows <= 0
+      || !Number.isFinite(state.gold) || !Number.isFinite(state.lives)) {
+    throw new Error('Unvollständiger Spielstand');
+  }
   return applyModifiers(state);
 }
