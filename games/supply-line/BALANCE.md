@@ -2,6 +2,16 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-14 – v0.338.0, Kapitel III länger: Frostsee 25 → 28 (SL-Lead, `tests/frost-late-try.mjs`)
+Bots wie `frostsee.test.js` (`grow`, `spend`), Normal, Seeds 1–3 gleich. Vorher waren W15–W24 leere Skelett-Wellen: Der Hauptbot verlor nach W9 kein ♥ (19 ♥, 33 Min.).
+| Bot | 25 W, `lateHp` 2,5 | 28 W, 2,5 | 28 W, **3** | 28 W, 3,5 | 28 W, 4 |
+|---|---|---|---|---|---|
+| Flak (`FLAK_F`) | 19 ♥, 33 Min. | 19 ♥, 37 Min. | **17 ♥, 39 Min.** | 13 ♥ | 7 ♥ |
+| Nur Armbrust | 7 ♥ | L22 | **L22** | L22 | L22 |
+| Fest (ohne Nachbau) | L24 | L24 | **W18 → 3 ♥, L24** | L24 | L24 |
+| Eisern / Leicht | 9 / 30 ♥ | 9 / 30 ♥ | **7 / 30 ♥** | 3 / 30 ♥ | L28 / 24 ♥ |
+Gebaut: 3. Die Spätwellen wechseln Boden (Käfer W16, W24), Luft (Flieger W18, W22, Luftschiffe W25), beides (W19, W26) und Masse (Schwarm W21). Nächster Schritt: Eisgang, Gletscher, Nordlager, Polarnacht (39–41 Min.) – dort sind nur 1–2 Wellen mehr im Rahmen von 45 Min.
+
 ## 2026-12-14 – v0.337.0, Kapitel I länger: Kupferschlucht 15 → 17, Rostfluss bleibt 15 (SL-Lead)
 Kupferschlucht: W15 14 Flieger, W16 12 Schildträger, `lateHp` 1. TESLA_K 18 ♥ (25 Min., vorher 22), nur Armbrüste L14 wie vorher. Ohne Ausgeben: 4 Tesla-Stufen 11 ♥ gegen 3 neue Spulen 4 ♥ (Lektion hält). `lateHp` 1,2: Hauptbot 18 ♥, aber ohne Ausgeben verlieren beide den Boss mit 1.500 Gold auf der Bank – verworfen.
 Rostfluss (getestet, nicht gebaut): W15 8 Käfer, W16 16 Schildträger. Hauptbots gleich (BRIDGE_R 17 ♥, WEST_R L14), aber das fertige Netz ab W11 ohne Bau verliert mit beiden HQ-Wegen (`lateHp` 1) oder beide gleich (0,8: 8/8 ♥ ab W13). Die HQ-Weiche verliert ihren Moment („Zeughaus trägt ein fertiges Netz“). Messingküste 16 (12 Käfer): Hauptbot 20 → 15 ♥, schlechter als die 8-Armbrust-Linie – der Stern hilft dann. Beide bleiben bei 15 Wellen.

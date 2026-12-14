@@ -49,11 +49,16 @@ export const CHAPTER_3 = {
       // v0.256 (ring round the lake): 0.95 – the main bot with ★ Vorrang 20 ♥ (plateau 0.86–0.98, cliff at 0.99 in W9/W10),
       // without ★ 6 ♥, a second smelter instead 4 ♥, always ★ flak and crossbows without flak lose (tests/bots-frost.js).
       hp: 0.97,
-      // v0.237: the map brings its own air waves – its late waves are the plain skeleton (bots: tests/bots-frost.js)
-      late: [null, null, null, null, null, null, null, null, null, null],
-      // Balance 09.12.: at 1.0 the main bot lost no ♥ after W9 and ended with 3.600 gold. 2.5 → with grow 17 ♥ (iron 7),
-      // crossbows with grow 7 ♥, the fixed bot without new towers loses W24 – the late gold has a purpose.
-      lateHp: 2.5,
+      // Kurs 2 (14.12., „Kapitel III länger“): 28 waves. The late waves ask the ★ question in turn – ground armour (the
+      // iron to the foundry), air flocks (to the flak works), both at once, a swarm mass. Before, W15–W24 were plain
+      // skeletons and cost the main bot nothing (tests/frost-late-try.mjs, BALANCE.md).
+      late: [null, [['beetle', 10, 1.2, 4]], null, [['flyer', 28, 0.3, 6]], [['airship', 6, 3, 6], ['beetle', 8, 1.2, 4]], null,
+        [['swarm', 50, 0.12, 8]], [['flyer', 32, 0.3, 4]], null, [['beetle', 14, 1.1, 4]], [['airship', 8, 2.5, 8]],
+        [['flyer', 24, 0.3, 4], ['beetle', 10, 1.2, 6]], null],
+      // Balance 09.12.: at 1.0 the main bot lost no ♥ after W9 and ended with 3.600 gold. 14.12. (28 waves): 2.5 cost the
+      // main bot nothing; 3 → with grow 17 ♥ in 39 min (iron 7), crossbows lose W22, the fixed bot without new towers
+      // falls to 3 ♥ in the W18 flock and loses W24; 3.5 → 13 ♥, 4 → 7 ♥ and Eisern loses.
+      lateHp: 3,
       startTech: ['chainB', 'chainF'],
       // Air waves: flyers in tight flocks (one burst hits several), airships (armour 3) from wave 6.
       // Ernte 08.12. („Keine Welle ohne Wahl“, tests/choice-map.mjs): W8 the air (flak), W10 a beetle column instead of

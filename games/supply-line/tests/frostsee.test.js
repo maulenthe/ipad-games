@@ -120,7 +120,7 @@ test('Frostsee is a ring: the path crosses itself once, the lake fills the middl
   assert.ok(31.5 - hq.x <= 5 && hq.y - 3.5 <= 3);
 });
 
-test('bots: passive loses; with flak the air holds (≥ 12 ♥, 30–46 min), without flak flyers cost ≥ 8 ♥ more', (t) => {
+test('bots: passive loses; with flak the air holds (≥ 12 ♥, 30–45 min), without flak flyers cost ≥ 8 ♥ more', (t) => {
   // Balance 09.12. (lateHp 2.5): the main bot spends its late gold on more towers (grow) like a player does. The bot that
   // stops building once its list is done loses the late waves – the gold has a purpose.
   const opts = { mapId: ID, rules: 'campaign', spend: true, grow: true };
@@ -129,12 +129,16 @@ test('bots: passive loses; with flak the air holds (≥ 12 ♥, 30–46 min), wi
   const flak = playBot(FLAK_F, opts);
   assert.equal(flak.phase, 'won', `flak: wave ${flak.wave}`);
   assert.ok(flak.lives >= 12, `${flak.lives} lives`);
-  assert.ok(flak.time >= 30 * 60 && flak.time <= 46 * 60, `${(flak.time / 60).toFixed(1)} min`);
+  assert.ok(flak.time >= 30 * 60 && flak.time <= 45 * 60, `${(flak.time / 60).toFixed(1)} min`);
   assert.ok((flak.stats.killsBy.flak ?? 0) >= 30, `flak kills ${flak.stats.killsBy.flak}`);
   const cross = playBot(CROSS_F, opts);
   assert.ok(cross.phase === 'lost' || flak.lives - cross.lives >= 8, `flak ${flak.lives} ♥ vs crossbows ${cross.phase} ${cross.lives} ♥`);
-  const fixed = playBot(FLAK_F, { ...opts, grow: false });
+  // Kurs 2 (14.12.): 28 waves; the late waves ask – the fixed bot falls in the W18 flock long before the finale.
+  assert.equal(CONFIG.maps[ID].campaign.waves.length, 28);
+  const trace = [];
+  const fixed = playBot(FLAK_F, { ...opts, grow: false, onWave: (st) => trace.push(st.lives) });
   assert.equal(fixed.phase, 'lost', `no towers after the list: ${fixed.phase} W${fixed.wave}, ${Math.round(fixed.gold)} gold`);
+  assert.ok(trace[19] <= 10, `fixed bot after W20: ${trace[19]} ♥`);
   assert.ok(!flak.challenge?.broken, 'the main bot keeps the third star (at most 6 crossbows)');
   const iron = playBot(FLAK_F, { ...opts, difficulty: 'iron' });
   assert.equal(iron.phase, 'won', `Eisern: wave ${iron.wave}`);

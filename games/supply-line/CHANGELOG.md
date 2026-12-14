@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.338.0 – 2026-12-14 · Frostsee: drei Wellen mehr, und jede späte Welle fragt
+- **Der Frostsee hat jetzt 28 Wellen statt 25.** Die späten Wellen sind keine leeren Wellen mehr. Sie wechseln zwischen Boden und Luft: Panzerkäfer (Welle 16 und 24), ein Schwarm aus 28 Fliegern (Welle 18), Luftschiffe und Käfer zugleich (Welle 19), 50 Schwärmer (Welle 21), 32 Flieger (Welle 22), Luftschiffe (Welle 25), Flieger und Käfer zugleich (Welle 26).
+- Damit stellt jede späte Welle wieder die Frage des Frostsees: Gibst du das knappe Eisen mit ★ Vorrang der Gießerei (Mörser gegen Panzer) oder dem Flakwerk (Flak gegen Flieger)?
+- Mehr Zeit zum Ausbauen: Eine Partie dauert etwa 39 statt 33 Minuten. Wer nach dem Aufbau keine Türme mehr baut, verliert den Himmel schon in Welle 18. Nur mit Armbrüsten fällt die Linie in Welle 22.
+
 ## v0.337.0 – 2026-12-14 · Kupferschlucht: zwei Wellen mehr vor dem Boss
 - **Die Kupferschlucht hat jetzt 17 Wellen statt 15.** Vor dem Boss kommen ein Schwarm aus 14 Fliegern (Welle 15) und eine Wand aus 12 Schildträgern (Welle 16). Beides ist Arbeit für deine Spulen: Sie treffen Flieger und springen durch eine Gruppe.
 - Mehr Zeit zum Ausbauen: Eine Partie dauert etwa 25 statt 22 Minuten. Nur mit Armbrüsten fällt die Linie weiter in Welle 14.
