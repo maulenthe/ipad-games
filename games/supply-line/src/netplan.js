@@ -14,6 +14,7 @@ import { ammoBalance, fixAdvice, missingLink, linkAdvice } from './sim/supply.js
 import { steerStarve, steerWords } from './sim/breach.js';
 
 const P = CONFIG.netplan;
+const tiles = (n) => (n === 1 ? t('+1 Feld') : t('+{n} Felder', { n })); // POLISH (QA 09.12.): „+1 Feld“, not „+1 Felder“
 
 /** Resource terrain -> the building that works it (first matching type in CONFIG.buildings). */
 const EXTRACTOR = {};
@@ -164,7 +165,7 @@ function gainBetween(state, before, after, connected) {
 /** Short text for the placement label: "+14 Felder · 3 am Pfad · Erz neu". */
 export function gainLabel(gain) {
   if (!gain.connected) return t('Kein Weg zum HQ'); // Netz verständlich: one word for „not connected“
-  const parts = [t('+{n} Felder', { n: gain.count })];
+  const parts = [tiles(gain.count)];
   if (gain.pathSpots) parts.push(t('{n} Turmplätze', { n: gain.pathSpots }));
   // CEO 2026-11-30: name every resource field the depot adds ("2 Wald"), new kinds with "neu".
   for (const [n, k] of Object.entries(gain.resources)) parts.push(`${k} ${resLabel(n)}${gain.newResources.includes(n) ? ` ${t('neu')}` : ''}`);
@@ -248,10 +249,10 @@ export function depotSuggestions(state, type = 'depot') {
 /** Text for a suggestion marker. */
 export function suggestionText(s) {
   if (s.reason === 'online') return t('Verbindet {n} Gebäude', { n: s.online });
-  if (s.reason === 'resource') return `${resLabel(s.res)} · ${t('+{n} Felder', { n: s.tiles })}`;
+  if (s.reason === 'resource') return `${resLabel(s.res)} · ${tiles(s.tiles)}`;
   // CEO 2026-11-30: resource fields next to the tower spots show why one suggestion beats another.
   if (s.reason === 'path') return [t('{n} Turmplätze', { n: s.spots }), ...Object.entries(s.resTiles ?? {}).map(([n, k]) => `${k} ${resLabel(n)}`)].join(' · ');
-  return t('+{n} Felder', { n: s.tiles });
+  return tiles(s.tiles);
 }
 
 const LOAD_RANK = { ok: 0, busy: 1, full: 2 };

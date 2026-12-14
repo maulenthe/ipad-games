@@ -64,3 +64,12 @@ test('research missing: the plan names it and builds nothing', () => {
   assert.equal(p.steps.length, 0);
   assert.match(p.reason, /^Erforsche zuerst/);
 });
+
+// POLISH (QA 12.12., Salzküste W8): „Kette gebaut: Jetzt den Turm setzen“ – but the pinned tower ghost was gone.
+test('after „Kette bauen“ a pinned tower ghost stays, so ✓ builds the tower at once', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const fn = src.slice(src.indexOf('function buildChainPlan('), src.indexOf('function overMap('));
+  assert.match(fn, /if \(!ghost\?\.pinned\) ghost = null;/);
+  assert.doesNotMatch(fn, /^\s*ghost = null;/m);
+});

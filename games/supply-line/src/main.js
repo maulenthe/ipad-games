@@ -24,7 +24,7 @@ import { createLoop, simSpeed, resumeSpeed } from './engine/loop.js';
 import { settingsModel, devAllowed } from './settings.js';
 import { attachInput } from './engine/input.js';
 import { pathTilesUnder, pickSlot } from './dodge.js';
-import { forecastJump, quietJump, jumpNoise, emptyJump, makeJumpPop, jumpBadgeOn } from './forecastjump.js';
+import { forecastJump, quietJump, jumpNoise, emptyJump, makeJumpPop, jumpBadgeOn, upgradedPower, ownGain } from './forecastjump.js';
 import { waveProgress, leadEnemy, callCost, callGate, callTap, showsAdvice, plainCover } from './wavebar.js';
 import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera, fitBoxView } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
@@ -157,10 +157,10 @@ resize();
 
 function dispatch(action) {
   const kept = !state.challenge?.broken;
-  const before = jumpSpotOf(action, null); // a demolished building is gone after the action
+  const before = jumpSpotOf(action, null), power0 = upgradedPower(state, action); // a demolished building is gone after the action
   const result = applyAction(state, action);
   // Ernte 07.12.: where the next change of the forecast pops („+5 ♥“, forecastjump.js).
-  if (result.ok && state.phase === 'build' && !NO_JUMP.has(action.type)) jumpAt = { of: state, spot: jumpSpotOf(action, result) ?? before, gain: GAIN.has(action.type), ...towerOf(action, result) };
+  if (result.ok && state.phase === 'build' && !NO_JUMP.has(action.type)) jumpAt = { of: state, spot: jumpSpotOf(action, result) ?? before, gain: GAIN.has(action.type), ...towerOf(action, result), own: ownGain(state, action, result, power0) };
   if (!result.ok && result.reason) ui.showToast(result.reason);
   // QA 2026-12-03: a build, an upgrade or a wave call is saved at once, so a reload (Safari on the iPad may
   // reload without warning) never loses it – the tutorial step and the match stay together.
@@ -562,7 +562,7 @@ function buildChainPlan() {
     if (!r.ok) return;
     if (st.type === 'depot') applyAction(state, { type: 'setStore', id: r.id, on: true }); // as build(): a depot of the player stores
   }
-  ghost = null;
+  if (!ghost?.pinned) ghost = null; // POLISH (QA 12.12., Salzküste W8): the pinned tower stays, ✓ builds it (refreshGhost)
   ui.showToast(t('Kette gebaut: Jetzt den Turm setzen.'), 2400);
 }
 
@@ -1063,7 +1063,7 @@ function forecastJumped(base, shown, now) {
   const at = jumpAt?.of === state ? jumpAt : null;
   // QA 07.12. (Salzküste vor W10): a build, upgrade or research never shows „−2 ♥“ from the noise of the simulation.
   const noise = !!at?.gain && jumpNoise(base, shown);
-  const pop = makeJumpPop(emptyJump(base, shown, at?.id, at?.type) ?? (noise ? quietJump(base, shown) : forecastJump(base, shown)), at?.spot ?? null, now);
+  const pop = makeJumpPop(emptyJump(base, shown, at?.id, at?.type) ?? (noise ? quietJump(base, shown, at?.own) : forecastJump(base, shown, at?.own)), at?.spot ?? null, now);
   if (pop) jumpPop = Object.assign(pop, { of: state });
   return noise;
 }
@@ -1072,9 +1072,9 @@ const defeat = createDefeatNotes({ state: () => state, duelAdvice, duelType: () 
   goldPlanCost: () => gp.shown.g.plan.cost, lastForecast: () => fc.last });
 let callBonus = 0; // QA 07.12.: gold of the early call, shown in the wave banner
 
-/** Ernte 07.12.: the supply line of the preview carries the last change of the forecast („+5 ♥“) for a few seconds. */
+/** Ernte 07.12.: the preview carries the last ♥ change („+5 ♥“) a few seconds; a grey answer only pops at the building (QA 09.12.). */
 function withJump(sp) {
-  if (!sp?.forecast || jumpPop?.of !== state || !jumpBadgeOn(jumpPop, performance.now() / 1000)) return sp;
+  if (!sp?.forecast || jumpPop?.of !== state || jumpPop.level === 'info' || !jumpBadgeOn(jumpPop, performance.now() / 1000)) return sp;
   return { ...sp, jump: { text: jumpPop.badge ?? jumpPop.text, level: jumpPop.level } };
 }
 

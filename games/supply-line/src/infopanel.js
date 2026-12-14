@@ -351,7 +351,7 @@ export function createInfoPanel(info, host) {
               onclick: () => handlers.onTowerUpgrade(id, i),
             }, costs[i] = el('span', { class: 'cost' })));
           } else {
-            box.append(el('div', { class: 'muted small' }, layout.done[i] ? CONFIG.panel.doneNote : p.note));
+            box.append(el('div', { class: 'muted small' }, layout.done[i] && p.state !== 'max' ? CONFIG.panel.doneNote : p.note)); // POLISH (QA 09.12.): „Sperrfeuer ✓ · höchste Stufe“
           }
           row.append(box);
         });

@@ -658,6 +658,7 @@ textarea {
 
 .chip.supply.low b { color: var(--danger); }
 .chip.supply.fair b { color: var(--warn); }
+.chip.supply.calc b { color: var(--muted); } /* POLISH (QA 12.12.): the finale line while it measures a build again */
 /* Clean-Pass 2026-12-03 (QA): details (strength, enemy growth, a good reach) behind the same button as in the tower panel. */
 .preview .btn.pmore { pointer-events: auto; margin: var(--space-1) 0 0; }
 

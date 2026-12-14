@@ -228,3 +228,22 @@ test('Finale verdict under „für alle“: per path, with the missing ammo when
   assert.equal(finaleUpLine(quiet, 0, 'mortar').text, '→ Finale: Niederlage · zu wenig Granaten', 'no empty tower named: the open tower');
   assert.equal(finaleUpLine(null, 0), null);
 });
+
+// POLISH (QA 12.12., Nordlager W20): after a purchase the old plan („Mit deinem Gold möglich …“) must not stay visible
+// while the finale is measured again – the line turns grey, without ways and without the tower button.
+test('finale line while measuring a build again: grey, no ways, no plan for spent gold', async () => {
+  const { finaleBusy } = await import('../src/wavebar.js');
+  const v = { level: 'low', text: 'Finale (Welle 25): Niederlage', sub: 'x', tempo: 'y', cause: 'z', ways: [{ kind: 'plan', text: 'p' }], id: 7 };
+  const b = finaleBusy(v);
+  assert.equal(b.level, 'calc');
+  assert.equal(b.text, v.text, 'the old verdict stays as the head');
+  assert.equal(b.sub, 'rechnet neu …');
+  assert.deepEqual(b.ways, []);
+  assert.equal(b.id, null);
+  assert.equal(b.cause, null);
+  assert.equal(finaleBusy(null), null);
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../src/forecastrun.js', import.meta.url), 'utf8');
+  assert.match(src, /fin\.cur !== fin\.shown \? finaleBusy\(v\)/, 'finalePreview uses it while a new outlook runs');
+  assert.match(src, /fin\.cur === fin\.shown \? finaleUpLine/, 'the upgrade card line waits, too');
+});

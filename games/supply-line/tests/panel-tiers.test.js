@@ -71,3 +71,12 @@ test('every tower state fits in one line of the panel head (at most 15 character
     assert.ok(!t.includes('{'), `${t} hat einen Platzhalter`);
   }
 });
+
+// POLISH (QA 09.12., Polarnacht): „Top level reached“ named no stage, „🔒 Forschung 320 Gold“ no research.
+test('a finished path names its stage, a locked tier 3 names the research', () => {
+  const model = read('src/infomodel.js');
+  assert.match(model, /t\('\{name\} ✓ · höchste Stufe', \{ name: p\.tiers\[level - 1\]\?\.name/);
+  assert.match(model, /lockPrice\(CONFIG\.tech\.nodes\[U\.tier3Tech\]\.name/);
+  assert.match(read('src/infopanel.js'), /layout\.done\[i\] && p\.state !== 'max' \? CONFIG\.panel\.doneNote : p\.note/);
+  assert.match(CONFIG.tech.nodes.masterwork.desc, /Jeder Turm/, 'all six towers, not four lines');
+});

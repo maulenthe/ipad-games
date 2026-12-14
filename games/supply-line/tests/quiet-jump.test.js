@@ -40,3 +40,25 @@ test('the forecast measures the production: a sawmill raises it (Kohlental W10)'
   const j = forecastJump(before, after);
   assert.ok(j, 'the build gets an answer');
 });
+
+// POLISH (QA 12.12./13.12./09.12.): the grey pop answers for what the action itself did.
+test('a tower upgrade names its own gain, a producer speaks only for the goods it feeds', async () => {
+  const { feedsOf, ownGain, upgradedPower } = await import('../src/forecastjump.js');
+  assert.deepEqual([...feedsOf('pump')].sort(), ['fireoil', 'oil'], 'pump → oil → fireoil');
+  assert.ok(feedsOf('sawmill').has('bolts'), 'sawmill → wood → bolts');
+  assert.equal(feedsOf('crossbow').size, 0);
+  const oil = { goods: feedsOf('pump') };
+  assert.equal(quietJump(base, { ...base, lost: 9 }, oil), null, 'Polarnacht W19: a pump says nothing about bolts');
+  assert.equal(quietJump(base, { ...base, lost: 9 }, { goods: feedsOf('sawmill') }).text, 'Bolzen 3 % seltener leer');
+  assert.equal(quietJump(base, { ...base, lost: 11 }), null, 'Rostfluss W2: 1 % is noise');
+  assert.equal(forecastJump(base, { ...base, lost: 1 }, { text: 'Wirkung +69 %' }).text, 'Wirkung +69 %');
+  assert.equal(forecastJump({ ...base, lives: 5 }, base, { text: 'Wirkung +69 %' }).text, '+5 ♥', 'lives still win');
+  const s = playBot(SOLID.slice(0, 16), { rules: 'campaign', difficulty: 'normal', untilWave: 5 });
+  const tower = s.buildings.find((b) => b.type === 'crossbow');
+  const action = { type: 'upgradeTower', id: tower.id, path: 0 };
+  const p0 = upgradedPower(s, action);
+  assert.ok(p0 > 0);
+  tower.ups = [1, 0];
+  assert.match(ownGain(s, action, { ok: true }, p0)?.text ?? '', /^Wirkung \+\d+ %$/);
+  assert.equal(ownGain(s, { type: 'demolish', id: tower.id }, { ok: true }, null), null);
+});

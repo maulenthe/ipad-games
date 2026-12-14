@@ -8,7 +8,7 @@ import { trialStep, trialSteps, trialStart, trialStepJob, trialResult, trialBett
 import { ammoBalance } from './sim/supply.js';
 import { forecastAmmoCause } from './sim/breach.js';
 import { supplyStep } from './netplan.js';
-import { fireFirst, goldPlanView, finaleView, finaleUpLine } from './wavebar.js';
+import { fireFirst, goldPlanView, finaleView, finaleUpLine, finaleBusy } from './wavebar.js';
 import { finaleWave, marchStart, marchStep, marchResult, marchBetter, finalePlan, finaleAmmo, finaleSupply } from './sim/finale.js';
 
 export function createForecastRun(host) {
@@ -212,13 +212,14 @@ export function createForecastRun(host) {
   /** SL-Lead 12.12.: the chip „Finale (Welle 25): …“ of the preview (wavebar.js finaleView) or null. */
   function finalePreview(advice = host.advise()) {
     const state = host.state();
-    return fin.shown && fin.of === state && fin.shown.at === state.wave ? finaleView(fin.shown, advice) : null;
+    const v = fin.shown && fin.of === state && fin.shown.at === state.wave ? finaleView(fin.shown, advice) : null;
+    return v && fin.cur !== fin.shown ? finaleBusy(v) : v; // POLISH (QA 12.12.): a build is measured again
   }
 
   /** QA-SOFORT 14.12.: the finale with today's gold on this tower path ({ text, won }, wavebar.js finaleUpLine) or null. */
   function finaleFor(path, tower) {
     const state = host.state();
-    return fin.shown && fin.of === state && fin.shown.at === state.wave ? finaleUpLine(fin.shown, path, tower) : null;
+    return fin.shown && fin.of === state && fin.shown.at === state.wave && fin.cur === fin.shown ? finaleUpLine(fin.shown, path, tower) : null;
   }
 
   // POLISH 1.1 (CEO 03.12., Kohlental W10): a forecast with lost lives and idle gold – the next wave on copies with the

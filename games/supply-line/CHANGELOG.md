@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.345.3 – 2026-12-14 · Jede Antwort passt zu deinem Bau
+- **Ein Turm-Ausbau nennt seinen Gewinn.** Nach „Präzision I“ steigt über dem Turm „Wirkung +67 %“ auf. Vorher stand dort oft „Bolzen 1 % seltener leer“ – eine Zufallszahl der Vorschau, kein Gewinn des Ausbaus.
+- **Ein Förderer spricht nur für seine eigene Kette.** Nach Ölpumpe und Raffinerie steht nicht mehr „Bolzen 3 % seltener leer“. Kleine Schwankungen unter 2 % zeigt das Spiel nicht mehr. Die graue Antwort steht nur noch am Gebäude, nicht ein zweites Mal in der Wellen-Vorschau.
+- **Die Finale-Zeile zeigt kein altes Angebot.** Nach einem Kauf steht sie grau mit „rechnet neu …“, bis die neue Rechnung fertig ist. Vorher stand 4–5 s lang noch „Mit deinem Gold möglich“ für Gold, das schon weg war.
+- **Kettenplan:** Nach „Kette bauen ✓“ bleibt der Turm am gewählten Feld stehen. Ein Tipp auf ✓ setzt ihn.
+- **Stufe 3:** Der gesperrte Knopf sagt „🔒 Meisterstufe · 320 Gold“ statt „🔒 Forschung“. Eine fertige Linie nennt ihre Stufe („Sperrfeuer ✓ · höchste Stufe“). Die Forschung „Meisterstufe“ gilt für jeden Turm, auch für die Flak.
+- **Einzahl:** „+1 Feld“ statt „+1 Felder“, englisch „1 enemy past the first row“.
+
 ## v0.345.2 – 2026-12-14 · Turm-Fenster und Vorschau sagen dasselbe
 - **Das Turm-Fenster warnt vor der nächsten Welle.** In der Bauphase steht neben der Munition „leer in W23“ (orange), wenn die Vorschau diesen Turm in der nächsten Welle leer sieht. Vorher stand dort „30 / 30 reicht“, während die Vorschau „Bolzen fehlen“ sagte.
 

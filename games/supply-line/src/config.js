@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.345.2',
+  version: '0.345.3',
 };
 
 export const CONFIG = {
@@ -541,7 +541,7 @@ export const CONFIG = {
       ammoEff: { branch: 'feuerkraft', name: 'Sparmunition', cost: 90, requires: [], desc: 'Türme verbrauchen 20 % weniger Munition.' },
       reserve: { branch: 'feuerkraft', name: 'Notreserve', cost: 80, requires: ['ammoEff'], desc: 'Türme fassen 50 % mehr Munition.' },
       signal: { branch: 'feuerkraft', name: 'Signaltechnik', cost: 100, requires: [], desc: 'Schaltet den Signalturm frei: +15 % Reichweite für Türme im Umkreis.' },
-      masterwork: { branch: 'feuerkraft', name: 'Meisterstufe', cost: 140, requires: ['ammoEff'], desc: 'Türme dürfen auf Stufe 3 ausgebaut werden (Scharfschütze, Bolzenhagel, Großkaliber, Sperrfeuer).' },
+      masterwork: { branch: 'feuerkraft', name: 'Meisterstufe', cost: 140, requires: ['ammoEff'], desc: 'Jeder Turm darf auf Stufe 3 ausgebaut werden – eine Ausbaulinie je Turm.' }, // POLISH (QA 09.12.): all six towers, not four lines
       // Probe „Forschung mit Weiche“ (Gesellschafter 03.12., „Forschung vertiefen“): one switch per branch – research
       // one of two nodes, the other one closes (`pair`). `probe`: only on maps that list the node in campaign.tech
       // (never in free play or endless). `fx` effect keys (talents.js talentMul/talentAdd):
@@ -758,7 +758,7 @@ export const CONFIG = {
   // of the same wave pops „+5 ♥“ at the building (forecastjump.js). seconds: life of the pop, popIn: grow time,
   // lift/rise: tiles above the building centre at the start / risen by the end, fontPx/subPx/outlinePx: screen px,
   // badgeSeconds: the badge in the preview head („Prognose: … +5 ♥“).
-  forecastJump: { seconds: 2.4, popIn: 0.18, lift: 0.7, rise: 0.6, fontPx: 24, subPx: 14, outlinePx: 4, badgeSeconds: 5, minMade: 1, infoScale: 0.8, stageLift: 0.7 }, // minMade/infoScale: grey answer without ♥ change (QA-Spaß 07.12.); stageLift: tiles higher after a tower upgrade (over „Stufe II“, POLISH 5)
+  forecastJump: { seconds: 2.4, popIn: 0.18, lift: 0.7, rise: 0.6, fontPx: 24, subPx: 14, outlinePx: 4, badgeSeconds: 5, minMade: 1, minDry: 2, infoScale: 0.8, stageLift: 0.7 }, // minMade/infoScale: grey answer without ♥ change (QA-Spaß 07.12.); minDry: % of the dry share below = noise (QA 09.12.); stageLift: tiles higher after a tower upgrade (over „Stufe II“, POLISH 5)
   forecast: { fromWave: 1, sliceTicks: 20, frameMs: 4, checkSeconds: 0.25, refreshSeconds: 3, maxTicks: 12000,
     // QA 07.12. (Frostsee W8): a tower empty for at least this share of the forecast wave counts as „leer“ – the
     // preview names the cause at its maker („Flak leer – Flakwerk bekommt zu wenig Eisen“), a build pop says so.

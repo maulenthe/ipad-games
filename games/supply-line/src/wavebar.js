@@ -310,6 +310,14 @@ export function finaleUpLine(r, path, tower = null) {
   return { text: name ? t('→ Finale: {end} · zu wenig {good}', { end, good: name }) : t('→ Finale: {end}', { end }), won: res.won, dry };
 }
 
+/**
+ * POLISH (QA 12.12., Nordlager W20: „4–5 s steht noch ‚Mit deinem Gold möglich‘, obwohl ich schon gekauft habe“): while
+ * the finale is measured again after a build, its old verdict stays grey without ways – no plan for gold already spent.
+ */
+export function finaleBusy(v) {
+  return v && { ...v, level: 'calc', sub: t('rechnet neu …'), tempo: null, cause: null, ways: [], id: null };
+}
+
 export function finaleView(r, advice = true) {
   const b = r?.base;
   if (!b) return null;

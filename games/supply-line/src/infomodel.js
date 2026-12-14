@@ -298,14 +298,14 @@ export function createInfoModel(host) {
         tech: k === U.maxTier - 1 && tier3NeedsTech(state), master: !!t.master, // SLC-017: the Meisterstück node is a star
       }));
       const next = nextTier(b, i, state);
-      if (!next || next.tier > top) return { name: p.name, level, cap, nodes, next: null, state: 'max', note: t('Höchste Stufe erreicht') };
+      if (!next || next.tier > top) return { name: p.name, level, cap, nodes, next: null, state: 'max', note: t('{name} ✓ · höchste Stufe', { name: p.tiers[level - 1]?.name ?? p.name }) }; // POLISH (QA 09.12.)
       if (next.tier > cap) return { name: p.name, level, cap, nodes, next: null, state: 'other', note: t('Gesperrt: Nur eine Ausbaulinie darf auf Stufe 3.') };
       const check = checkTowerUpgrade(state, b, i);
       const st = check.ok ? 'ok' : check.rule;
       // QA 2026-11-30: the lock reason stands on the button itself (instead of the price), the tech name below it.
       const note = st === 'tech' ? t('Erforsche zuerst „{name}“.', { name: CONFIG.tech.nodes[U.tier3Tech].name }) : st === 'wave' ? check.reason : '';
       // Art 2026-12-02: the lock and the price, so the player can plan the upgrade („🔒 Welle 4 · 25 Gold“).
-      const lock = st === 'learn' ? lockPrice(learnBlock(state, 'upgrade'), fmtNum(next.cost)) : st === 'tech' ? lockPrice(t('Forschung'), fmtNum(next.cost))
+      const lock = st === 'learn' ? lockPrice(learnBlock(state, 'upgrade'), fmtNum(next.cost)) : st === 'tech' ? lockPrice(CONFIG.tech.nodes[U.tier3Tech].name, fmtNum(next.cost)) // POLISH (QA 09.12.): which research
         : st === 'wave' ? lockPrice(t('Endlos-Welle {n}', { n: U.master.afterWave }), fmtNum(next.cost))
         : st === 'gold' ? t('fehlen {n} Gold', { n: fmtNum(next.cost - state.gold) }) : '';
       const delta = upgradeDelta(b.type, ups, i);

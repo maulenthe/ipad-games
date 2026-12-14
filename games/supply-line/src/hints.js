@@ -83,7 +83,8 @@ export function warning(state, front = null) {
     if (front.held) {
       const k = front.towers?.length ?? 1;
       const name = k > 1 ? `${k}× ${def(front.type).name}` : def(front.type).name;
-      const short = t('{tower} leer – {n} Gegner an der ersten Reihe vorbei', { tower: name, n: front.enemies });
+      const short = front.enemies === 1 ? t('{tower} leer – 1 Gegner an der ersten Reihe vorbei', { tower: name }) // POLISH (QA 10.12.): „1 enemy“
+        : t('{tower} leer – {n} Gegner an der ersten Reihe vorbei', { tower: name, n: front.enemies });
       return { kind: 'caution', id: `held:${front.type}`, text: `${short}. ${t('Die zweite Reihe hält noch.')} ${advice}`.trim(),
         short, act: step?.act ?? actDry(front.type, state), focus: front.towers?.[0] ?? null };
     }

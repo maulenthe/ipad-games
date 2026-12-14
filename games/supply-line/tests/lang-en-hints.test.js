@@ -76,6 +76,8 @@ test('chain advice: missing link, too little, depot, node – English with a and
   assert.equal(st.source, 'Workshop · via the HQ');
   assert.equal(st.bottleneck, 'HQ overloaded · upgrade HQ');
   english(gainLabel({ connected: true, count: 14, pathSpots: 3, resources: { ore: 2 }, newResources: ['ore'], online: [{ tower: true }] }), 'gainLabel');
+  // POLISH (QA 09.12., Frostsee W9): „+1 Felder“ – one tile is singular.
+  assert.match(gainLabel({ connected: true, count: 1, pathSpots: 0, resources: {}, newResources: [], online: [] }), /^\+1 tile\b/);
   assert.equal(dryStep(s, 'crossbow', [], true).text, 'These towers lie outside the network. Build a depot near them.');
 });
 
