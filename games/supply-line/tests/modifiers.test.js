@@ -73,6 +73,15 @@ test('tough bosses multiply scaled boss health and leave other enemies as they w
   assert.equal(state.enemies[2].hp, Math.round(CONFIG.enemies.shield.hp * 1.3));
 });
 
+test('Balance 14.12.: tough bosses cost Eisenkessel hearts (BOTH_E like lesson-margins.mjs)', () => {
+  const opts = { mapId: 'eisenkessel', rules: 'campaign', spend: true };
+  const base = playBot(BOTH_E, opts);
+  const tough = playBot(BOTH_E, { ...opts, modifiers: ['toughBosses'] });
+  assert.equal(base.phase, 'won');
+  assert.ok(base.lives >= 16, `without: ${base.lives} ♥`);
+  assert.ok(tough.phase !== 'won' || tough.lives <= 10, `with: ${tough.phase} ${tough.lives} ♥`);
+});
+
 test('a depot build charges the quoted higher price', () => {
   const state = match(['costlyDepots'], 'rostfluss', 'classic');
   const base = CONFIG.buildings.depot.cost;

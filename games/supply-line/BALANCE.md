@@ -8,7 +8,7 @@ Hauptbot je Karte (erste Zeile in `tests/lesson-margins.mjs`), Kampagne Normal, 
 | Erschwernis (Punkte) | verloren (von 14) | ♥ der Sieger gegenüber ohne |
 |---|---|---|
 | Zähe Bosse, LP ×1,75 (×1,2) | **0** | 9 Karten ±0, Hafen −13, Kohlental/Messing/Polar −5, Gletscher −2 |
-| Zähe Bosse, LP ×2,5 (Versuch) | 1 (Hafen L22) | 5 Karten ±0, 8 Karten −5 bis −10 (Eisenkessel 16 → 6) |
+| Zähe Bosse, LP ×2,5 (seit v0.334.5) | 1 (Hafen L22) | 5 Karten ±0, 8 Karten −5 bis −10 (Eisenkessel 16 → 6) |
 | Teurere Depots (×1,2) · Kurze Bauphase (×1,2) | 4 · 3 | Ausgeschöpft −15, Vorposten −10 · Messing −11, Ausgeschöpft −7 |
 | Schnellere Gegner +10 % (×1,3) | 7 (Kapitel III fast ganz); mit `grow` 7 von 8 | +5 % / +7 %: 3 / 2 verloren, aber Klippen ohne Ordnung (Nordlager L25 bei +5 %, 4 ♥ bei +7 %) |
 | Knappe Rohstoffe (×1,4) | 7 | Eisenkessel −6, Hafen −5 |

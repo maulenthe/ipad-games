@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.334.5 – 2026-12-14 · Erschwernis „Zähe Bosse“ ist jetzt spürbar
+- **Bosse haben mit „Zähe Bosse“ 150 % mehr Lebenspunkte** (bisher 75 %). Vorher kostete die Erschwernis auf keiner Karte ein Herz, brachte aber ×1,2 Punkte. Jetzt verlierst du auf den meisten Karten 5–10 Herzen, wenn du nicht stärker ausbaust – so wie bei den anderen Erschwernissen mit ×1,2.
+
 ## v0.334.4 – 2026-12-14 · Neue Wege im Schnee sind sichtbar
 - **Fußspuren auf Schnee und Eis:** Ein neuer Weg zeigt im Winter eine Fußspur, bis Waren darauf fließen. Auf dem Gletscher-Eis war diese Spur bisher nicht zu sehen – eine neue Kette zur Nordader sah aus wie nicht verbunden. Jetzt sind die Spuren dunkler und etwas größer. Du siehst sofort, welche Minen und Depots verbunden sind.
 
