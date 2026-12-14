@@ -906,3 +906,33 @@ Befund Bergpass W10 bei Nacht (Bot `FOOT_P`, v0.306.0, 1180 × 820): Boden auße
 **Prüfung AB, 14.12., 07:37 (Salzküste W14 bei Tag, Bot `ACID_S`, v0.338.1, 1180 × 820): bestanden.** Das Becken ist ein weicher Verlauf ohne Stufen, die Glitzer liegen selten und ungleich, die Kaimauer wirft ihren Schatten, ein Kahn liegt am Nordkai. Rest: Der Dunst außerhalb des Netzes hellt die rechte Beckenhälfte auf – die dunkelste Stelle liegt am Netz-Rand (→ AC2).
 
 **Prüfung AC, 14.12., 13:37 (Kohlental W9 bei Tag, Bot `SOLID`, v0.341.3; Gegenprobe Messingküste W5 Bot `SOLID_M`): bestanden mit Rest.** Obere Bildhälfte: 3 Schläge (Weizen, Brache, Furchen) mit Hecken, ein Gehöft mit Zaun – die Platte liest sich als Land, nicht als Tischtuch. Messingküste: 6 Schläge, 2 Halden, Gehöfte; Kapitel I hat bei Tag ein Gesicht. Rest: (1) Hecken nur an einer Seite als gerade Perlenreihe; (2) die Halde liest sich als flache graue Scheibe (QA, POLISH 14.12.) → AD3.
+
+### W. Winterfront: Wintertag, nur die Polarnacht ist Nacht (Art, 12.12., 07:37) – W1, W2, W4 gebaut (v0.293.19, v0.294.0, v0.300.0), W3 gebaut (v0.344.0, `THEME.biomes.winterDay.hit`), Text in `ART_ARCHIV.md`
+**W3 gebaut v0.344.0** (Gegner und Effekte auf Schnee): Flieger mit Kontur 1,5 px und Schatten @ 0,35; Treffer als Schnee-Hauch `#ffffff` @ 0,6 → 0 in 0,25 s, Ø ≤ 0,4 Felder, höchstens 12 gleichzeitig; Rauch `#6a6660` @ 0,45. Prüfung W wie im Archiv.
+**Prüfung 12.12., 13:37 (Frostsee W10 bei Tag, Zoom 0,8 und 1,7):** Schnee, Pfad, Eis und Wald trennt man sofort; die Schneestangen zeigen den Netz-Rand. Schwach: Das Netz selbst (→ X).
+**Prüfung X, 12.12., 19:37 (Frostsee W10 bei Tag, Zoom 1, v0.306.0): bestanden.** Luftweg rot mit Kreuzen, kein Gold; Werkhallen lesen sich als Ziegel-Häuser mit Sheddach. Rest: Förderer-Platten (Sägewerk, Mine, Gasbohrung) sind helle Karten (L* 82 auf Schnee L* 81) → POLISH.
+
+### AD. Die Mitte bei Tag: Modellteile statt Knöpfe (Art, 14.12., 13:37) – nur Tag-Karten (`CONFIG.dayPlate`); ersetzt I1 „Platte = Boden + 8 L*“ für Förderer und den Sockel `#3a4049` aus Q2 in Kapitel I; bessert AC1 und AC3 – gebaut (v0.342.0 AD1+AD2, v0.343.0 AD3), archiviert 14.12., 19:37
+**Befund (Kohlental W9 bei Tag, Bot `SOLID`, v0.341.3, 1180 × 820, Start-Zoom):** Die Platte außen stimmt jetzt (AC). Das Netz selbst ist der schwächste Teil des Bilds: (1) Die 4 Sägewerke am HQ sind helle Karten (L* ≈ 80 auf Wiese 72, weißer Balken, graues Symbol) – die hellsten Dinge der Mitte, heller als die Gegner (bricht A1), und sie lesen sich wie App-Symbole (POLISH Art 12.12., seit 2 Tagen offen). (2) Die 15 Turmsockel sind kaltes Schiefer-Blau `#3e4550` auf warmer Wiese: Knöpfe auf einem Tischtuch, keine Modellteile. Messingküste W5 (ganze Karte): gleiches Bild, das Netz ist dort nur Knöpfe und Karten.
+**Leitsatz: „Auf der Platte steht Modellbau, kein Symbol.“** Jedes Ding im Netz hat Körper, Material und Schatten. Symbole gehören ins HUD.
+
+**AD1 Förderer als Holzdeck** (alle Gebäude auf einem Rohstoff-Feld: Sägewerk, Mine, Kohlegrube, Gasbohrung, Ölpumpe …; heute `plateFill` in `buildingview.js`; Werte in `THEME.biomes.<b>Day.deck`):
+- **Deck:** Quadrat 0,84 × 0,84 Felder, Radius 0,08, Bohlen `#6b5539` (Kapitel I und II) bzw. `#6b5c4c` (III). 3 Fugen waagrecht, `#4a3a26` 1 px, Abstand 0,21 Felder. Lichtkante oben und links 1 px `#8a7252`. Schlagschatten Q2 (+0,08 | +0,10 Felder, Biom-Schatten). Kapitel III: oben ein Schneerand 0,05 Felder `#f1f4f6` @ 0,7.
+- **Zeichen der Kette** (das heutige Symbol ohne Körper): hell auf dunkel – Metall `#dcdcd4`, Messing-Teile `#d4a24c`, Kontur `#2a2f2c` 1 px. Größe 0,5 Felder, Mitte 0,04 Felder über der Deck-Mitte (Platz für den Balken).
+- **Balken am unteren Rand:** Lage und Füllung bleiben; die leere Spur wird `#2a2f2c` @ 0,6 statt hell.
+- **Ohne Arbeit (A3):** Zeichen @ 0,55, Deck bleibt. Das Kettenband (I2) bleibt, wo es heute ist.
+- Der Rohstoff um das Deck (Lichtung, Geröll, Kohle) bleibt rundum ≥ 0,08 Felder sichtbar.
+**AD2 Turmsockel nach Kapitel** (`THEME.socket.day`, je Biom; Rand `#1a1f1c`, Messing-Ring und Zähne bleiben):
+| Kapitel | `plate` | `gearPlate` | Grund |
+|---|---|---|---|
+| I Kohlerevier | Gusseisen `#463f38` | `#4c443c` | warm zu Messing und Wiese – eine Modellbahn, kein Brettspiel-Knopf |
+| II Küste und Gebirge | Schiefer `#3e4550` | `#424955` | bleibt (kühler Morgen) |
+| III Winterfront | `#3a4049` | wie heute | bleibt (kühl auf Schnee) |
+Gilt für alle Sockelformen (rund, Sechseck E, Quadrat F, D3). Nacht bleibt unverändert.
+**AD3 Halde mit Höhe, Hecken ohne Perlenkette** (bessert AC3 und AC1):
+- **Halde:** Flanken Licht `#8a8478` / Schatten `#4d4840`; Spitze bei −0,22 | −0,22 Felder (nicht −0,1), so steht der Kegel schräg im Licht und wirkt hoch; Grat 1,5 px `#2f2c27` @ 0,45 von der Spitze nach unten rechts. Schlagschatten + 0,35 Felder. Schienenspur: Bett `#3e3830` 0,12 Felder, Messing 1,5 px.
+- **Hecken:** Ab 4 Feldern Breite an 2 Seiten als L (eine waagrecht, eine senkrecht, an einer Ecke verbunden). Busch-Ø streut 0,14–0,24, Abstand 0,18–0,26 Felder (`tileHash`). An einem Ende jeder Hecke 1 Baum Ø 0,4 Felder (Krone `#6a8a4a`, Licht-Punkt `#7f9a58`, Schatten Q).
+**Grenze AD:** Deck L* 35–45, also ≥ 25 L* unter dem Boden jedes Tag-Bioms; Zeichen : Deck ≥ 4,5 : 1; kein Förderer heller als ein Läufer. Sockel : Boden ≥ 4,5 : 1 (Q2 verlangt ≥ 4). Halde Licht- : Schattenflanke ≥ 2 : 1, die Halde bleibt dunkler als jedes Gebäude-Dach. Keine Bewegung neu (Unruhe-Budget A4 bleibt).
+**Prüfung AD:** `node tests/shot-day.mjs kohl de 9 kohlental`: (1) Sägewerk-Deck L* ≤ 45, Zeichen : Deck ≥ 4,5 : 1 (Pixel-Test in `day-plate.test.js`). (2) Turmsockel Kapitel I: R − B ≥ +6 (warm). (3) Halde: Licht : Schatten ≥ 2 : 1. Gegenprobe `node tests/shot-day.mjs frost de 10 frostsee` (Deck auf Schnee mit Schneerand). Ein Tester nennt die Mitte „Sägewerke“ oder „Holzplatz“, nicht „Knöpfe“ oder „Karten“.
+**Reihenfolge für den Lead:** AD1 (größter Gewinn, eine Funktion) → AD2 (nur Werte) → AD3. Keine Bilder, kein Spielstand-Wechsel.
+**Prüfung AD, 14.12., 19:37 (Kohlental W9 bei Tag, Bot `SOLID`, v0.346.0): bestanden mit Rest.** Die Sägewerke lesen sich als Holzdecks mit hellem Zeichen, nicht mehr als Karten; die Sockel stehen warm auf der Wiese. Rest: Die Halde liest sich bei Start-Zoom noch als flache graue Scheibe (→ POLISH).
