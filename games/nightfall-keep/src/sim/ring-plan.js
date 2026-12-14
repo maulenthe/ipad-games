@@ -3,9 +3,9 @@
 // the next wall end around the keep, until the flood finds no way out (fortress.js). Pure, no DOM.
 import { CONFIG } from '../config.js';
 import { applyAction } from './actions.js';
-import { fortress } from './fortress.js';
-import { distToSegment, wallSegments } from './detour.js';
-import { buildRadius } from './terrain.js';
+import { fortress, wayOut } from './fortress.js';
+import { blockedAt, distToSegment, wallSegments } from './detour.js';
+import { buildRadius, terrainOf } from './terrain.js';
 import { planWallLine, snapToWallEnd, suggestWallLine } from './wall-line.js';
 import { isRoadBarrier } from './rules.js';
 
@@ -29,7 +29,7 @@ export function planRing(state) {
   }
   let left = fortress(sim);
   for (let i = 0; i < F.planSteps && !left.closed && left.gap; i++) {
-    const next = closeGap(sim, left.gap);
+    const next = closeGap(sim, left.gap) ?? bridgeGap(sim);
     if (!next) break;
     sim = next.sim;
     lines.push(...next.lines);
@@ -50,17 +50,68 @@ function closeGap(sim, gap) {
   const from = nearest(ends, gap);
   const side = Math.sign(turnTo(gap, from));
   const own = ends.filter(e => e.line === from.line);
-  const to = nearest(ends.filter(e => !own.some(o => Math.hypot(o.x - e.x, o.y - e.y) < F.minPiece) && Math.sign(turnTo(gap, e)) !== side
-    && Math.hypot(e.x - from.x, e.y - from.y) > F.minPiece), gap);
-  if (!to) return null;
-  // Of the target wall, the end that comes first on the way round through the gap.
-  const [end, turn] = ends.filter(e => e.line === to.line).map(e => [e, turnThrough(from, e, gap)])
-    .reduce((a, b) => (Math.abs(b[1]) < Math.abs(a[1]) ? b : a));
-  for (const bend of F.bends) {
+  const others = ends.filter(e => !own.some(o => Math.hypot(o.x - e.x, o.y - e.y) < F.minPiece)
+    && Math.hypot(e.x - from.x, e.y - from.y) > F.minPiece);
+  // The wall end beyond the gap first; then the nearest on this side, the short way round
+  // (a way out that runs along a wall makes the side of the gap unclear).
+  const beyond = nearest(others.filter(e => Math.sign(turnTo(gap, e)) !== side), gap);
+  const near = nearest(others.filter(e => Math.sign(turnTo(gap, e)) === side), gap);
+  for (const [to, through] of [[beyond, true], [near, false]]) {
+    if (!to) continue;
+    // Of the target wall, the end that comes first on the way round.
+    const [end, turn] = ends.filter(e => e.line === to.line)
+      .map(e => [e, through ? turnThrough(from, e, gap) : turnTo(from, e)])
+      .reduce((a, b) => (Math.abs(b[1]) < Math.abs(a[1]) ? b : a));
+    for (const bend of F.bends) {
+      const trial = structuredClone(sim);
+      trial.gold = Infinity;
+      const lines = traceArc(trial, from, end, turn, bend);
+      if (lines?.length) return { sim: trial, lines };
+    }
+  }
+  return null;
+}
+
+/** When no arc stands (a walled road or a wall across the bend): one straight wall across the narrowest spot
+ * of the way out, from obstacle to obstacle (walls, buildings, forest, rocks, water). Returns { sim, lines } or null. */
+function bridgeGap(sim) {
+  const terrain = terrainOf(sim), segments = wallSegments(sim.slots);
+  const way = wayOut(sim);
+  const inner = CONFIG.map.castle.radius + CONFIG.placement.castleMargin, outer = buildRadius(sim);
+  const { minLength } = CONFIG.placement.wallLine;
+  const spots = [];
+  for (let i = F.bridgeTangent; i < way.length - F.bridgeTangent; i++) {
+    const p = way[i], r = Math.hypot(p.x, p.y);
+    if (r < inner || r > outer) continue;
+    const a = way[i - F.bridgeTangent], b = way[i + F.bridgeTangent];
+    const t = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    const nx = -(b.y - a.y) / t, ny = (b.x - a.x) / t;
+    const left = reachFree(terrain, segments, p, nx, ny), right = reachFree(terrain, segments, p, -nx, -ny);
+    if (!left || !right) continue;
+    // Too short for a wall: lengthen it into the wall or ground on the far side, never into a building.
+    const short = Math.max(0, minLength - left.s - right.s);
+    const into = left.house === right.house ? [short / 2, short / 2] : left.house ? [0, short] : [short, 0];
+    const ls = left.s + into[0], rs = right.s + into[1];
+    spots.push({ width: left.s + right.s, start: { x: p.x + nx * ls, y: p.y + ny * ls }, end: { x: p.x - nx * rs, y: p.y - ny * rs } });
+  }
+  spots.sort((a, b) => a.width - b.width);
+  for (const spot of spots.slice(0, F.bridgeTries)) {
+    const plan = planWallLine(sim, spot.start, spot.end);
+    if (plan.reason) continue;
     const trial = structuredClone(sim);
     trial.gold = Infinity;
-    const lines = traceArc(trial, from, end, turn, bend);
-    if (lines?.length) return { sim: trial, lines };
+    if (build(trial, plan)) return { sim: trial, lines: [lineOf(plan)] };
+  }
+  return null;
+}
+
+/** How far from p along (nx, ny) the ground stays free: { s: the last free point before an obstacle, house: the obstacle
+ * is a building }, or null beyond the reach. */
+function reachFree(terrain, segments, p, nx, ny) {
+  for (let s = F.bridgeStep; s <= F.bridgeReach; s += F.bridgeStep) {
+    const x = p.x + nx * s, y = p.y + ny * s;
+    if (!blockedAt(terrain, segments, x, y)) continue;
+    return { s: s - F.bridgeStep, house: segments.some(([cx, cy, , , r]) => r && Math.hypot(x - cx, y - cy) < r) };
   }
   return null;
 }

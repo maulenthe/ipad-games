@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.126.1 · 2026-12-15 · Der Festungs-Knopf findet immer die Lücke
+
+- **Tippe auf „Festung“ im Ziel-Kasten, und das Spiel legt die nächste Mauer – jetzt auf allen Karten.** Vorher fand der Plan oft keine Mauer: wenn eine Straße mit Tor im Bogen lag, wenn Häuser dicht an der Lücke standen oder wenn der Weg nach draußen an einer Mauer entlang lief. Das passierte vor allem in Weidenfurt, Nebelmoor, Frostmark, Rabenhöhe und auf der Nachtzinne.
+- Findet der Bogen um die Burg keinen Platz, zieht der Plan eine gerade Mauer über die engste Stelle der Lücke, von Hindernis zu Hindernis (Mauer, Haus, Wald, Felsen, Wasser).
+- In Test-Partien schließt das Dorf seinen Ring jetzt auf jeder Karte, meist zwischen Nacht 6 und 9.
+
 ## v0.126.0 · 2026-12-14 · Die Mauer macht die Festung
 
 - **Schließe den Ring, und dein Dorf wird eine Festung.** Mauern, Häuser, Wald, Felsen, Bach und Klippe zählen zusammen: Findet kein Gegner zu Fuß mehr einen Weg von außen bis zur Burg, ist die Festung geschlossen.

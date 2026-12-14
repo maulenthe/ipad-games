@@ -2,6 +2,10 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-15 – v0.126.1, NK-155 Plan für den Ring (NK-Lead), Normal, Seeds 1–4
+
+`fortressBot` auf allen Karten. Festung geschlossen ab Nacht (vorher → jetzt): Furt 7/7/–/7 → 7/7/7/7 · Moor 8/–/–/– → 8/8/7/8 · Frostmark 7/–/–/– → 7/12/9/9 · Heide 10/10/10/10 → 8/8/8/8 · Nachtzinne –/9/7/– → 8/7/7/8 · Klippenwacht 7/6/4/4 (gleich) · Endlos –/10/10/9 → 10/10/10/9. Nächte ohne Plan: 89 → 1 (Nachtzinne Seed 1, Nacht 3: Lücke 16 px zwischen Mauerende und Haus, keine Mauer passt). Alle Kampagnen-Partien gewonnen.
+
 ## 2026-12-14 – v0.126.0, Lohnt sich der Ring? (NK-Lead), Normal, Seeds 1/3/7/11
 
 `siegeBot` gegen `fortressBot` (= `villageBot`, ab Nacht 3 die Mauern aus `planRing`, solange das Gold reicht, dann der Rest von `siegeBot`). Wert: Ergebnis · tiefste Burg-LP · Festung geschlossen ab Nacht · Pfeile der Wachen (ganze Partie).

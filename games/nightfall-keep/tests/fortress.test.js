@@ -2,12 +2,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
+import { buildRadius } from '../src/sim/terrain.js';
 import { createState, step } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
-import { fortress, guardBow } from '../src/sim/fortress.js';
+import { fortress, guardBow, wayOut } from '../src/sim/fortress.js';
 import { closesRing, planRing } from '../src/sim/ring-plan.js';
 import { goalRows } from '../src/hud-goals.js';
-import { DT, fortressBot, openAll, runNight } from './helpers.js';
+import { DT, fortressBot, openAll, runNight, siegeBot } from './helpers.js';
 
 const MAPS = Object.keys(CONFIG.campaigns);
 const village = (map = 'graupass') => { const s = openAll(createState(1, 'normal', map)); s.gold = 9999; return s; };
@@ -104,4 +105,29 @@ test('balance: the fortress village closes its ring on Graupass and holds every 
   assert.equal(state.phase, 'won');
   assert.ok(closedFrom && closedFrom <= 9, 'closed by night ' + closedFrom);
   assert.ok(shots > 50, 'the guards took part: ' + shots);
+});
+
+test('the way out of an open ring runs from the keep past the gap; a closed ring has none', () => {
+  const state = village();
+  const { lines } = planRing(state);
+  buildAll(state, lines.slice(0, -1));
+  const way = wayOut(state);
+  assert.ok(Math.hypot(way[0].x, way[0].y) < CONFIG.map.castle.radius + 2 * CONFIG.walls.cell, 'starts at the keep');
+  assert.ok(Math.hypot(way.at(-1).x, way.at(-1).y) > buildRadius(state), 'ends outside the village');
+  buildAll(state, lines.slice(-1));
+  assert.deepEqual(wayOut(state), []);
+});
+
+// NK-155: before, the plan gave up when its bend crossed a walled road or the way out ran along a wall
+// (Furt, Moor, Frostmark, Heide, Nachtzinne). Now it tries the other wall end and else lays a straight wall
+// across the narrowest spot of the way out.
+test('the plan also closes the ring where houses, walled roads and rough ground crowd the gap', () => {
+  for (const [map, seed] of [['ford', 3], ['moor', 2], ['heath', 1], ['cliff', 1], ['frost', 2]]) {
+    const state = createState(seed, 'normal', map);
+    while (state.phase === 'day' && state.night <= 8) {
+      siegeBot.day(state);
+      if (state.night >= 3) assert.ok(planRing(state).closed, `${map} ${seed}: a plan for night ${state.night}`);
+      runNight(state);
+    }
+  }
 });

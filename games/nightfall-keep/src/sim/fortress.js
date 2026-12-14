@@ -30,7 +30,12 @@ export function fortress(state) {
   return value;
 }
 
-function flood(state) {
+/** The shortest way out of an open ring as points from the keep outwards ([] if closed or no wall stands). For the ring plan. */
+export function wayOut(state) {
+  return flood(state, true).way ?? [];
+}
+
+function flood(state, wantWay = false) {
   const terrain = terrainOf(state);
   const segments = wallSegments(state.slots);
   const lines = segments.filter(s => !s[4]);
@@ -54,7 +59,10 @@ function flood(state) {
   for (let q = 0; q < queue.length; q++) {
     const i = queue[q];
     const gx = i % size - n, gy = Math.floor(i / size) - n;
-    if (Math.hypot(gx, gy) * c > reach) return { closed: false, gap: gapOn(seen, i, size, n, lines), walls };
+    if (Math.hypot(gx, gy) * c > reach) {
+      if (wantWay) return { way: walkBack(seen, i, size, n) };
+      return { closed: false, gap: gapOn(seen, i, size, n, lines), walls };
+    }
     for (let dy = -1; dy <= 1; dy++) {
       for (let dx = -1; dx <= 1; dx++) {
         if (!dx && !dy) continue;
@@ -83,6 +91,12 @@ function gapOn(seen, last, size, n, lines) {
     if (d < bestD) { bestD = d; best = { x, y }; }
   }
   return first ?? best;
+}
+
+function walkBack(seen, last, size, n) {
+  const way = [];
+  for (let i = last; i >= 0; i = seen[i]) way.push({ x: (i % size - n) * W.cell, y: (Math.floor(i / size) - n) * W.cell });
+  return way.reverse();
 }
 
 /** The guards' bow on a road wall of a closed ring (by the wall's stage), or null. */

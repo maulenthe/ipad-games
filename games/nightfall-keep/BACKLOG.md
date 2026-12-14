@@ -134,15 +134,19 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 78. ~~**NK-154 Die Mauer macht die Festung (v0.126.0, 3.0 Punkt 4, Übergabe 14.12.)**~~ – erledigt: `sim/fortress.js` (`fortress(state)`: Flut auf dem Umweg-Raster von der Burg bis `buildRadius + margin`, Ergebnis gemerkt je Bebauung; `guardBow`), `sim/ring-plan.js` (`planRing`: Straßen zuerst, dann Bögen um die Burg durch die Lücke, Häuser bleiben; `closesRing`), Wachen schießen in `stepShooters` (`nightReport.fortress`, neu bei gefallener Mauer), Zeile „Festung“ in `hud-goals.js` → `onShowFortress` in `main.js`, Fahnen über den Toren (`render.js`), Pfeile in der Morgenbilanz. Werte `CONFIG.walls.fortress`. Bot `fortressBot`, Test `fortress.test.js`, Messung in `BALANCE.md`.
 
-### Übergabenotiz (2026-12-14, v0.126.0)
+79. ~~**NK-155 Plan für den Ring (v0.126.1, Übergabe 14.12.)**~~ – erledigt: `closeGap` versucht auch das Mauerende auf derselben Seite (kurzer Weg), sonst `bridgeGap` in `sim/ring-plan.js` (gerade Mauer über die engste Stelle von `wayOut(state)` aus `sim/fortress.js`, nie in ein Haus verlängert; Werte `CONFIG.walls.fortress.bridge*`). Nächte ohne Plan 89 → 1 (`BALANCE.md`). Test in `fortress.test.js`.
+
+80. **NK-156 Rauch über der Ruine (QA-Spaß 14.12., Idee):** Am ersten Morgen nach dem Brand steigt über jeder Ruine eine dünne Rauchsäule auf (bei Start-Zoom sichtbar); Tippen darauf öffnet „Wiederaufbauen · Preis“.
+
+### Übergabenotiz (2026-12-15, v0.126.1)
 
 - **Gelände:** `paintLandscape` malt einmal ins statische Bild; Küste `coast.js`, Moor `moor.js`, Winter `frost.js`, Herbst `autumn.js`, Flussaue `ford.js`. Farben `THEME.looks.<look>`.
 - **Bergfried:** Stufe = `castleProjectLevel`; Werte `CONFIG.castle`; Fenster `openKeep`; Burghof `keep-yard.js`.
-- **Festung:** geschlossen = `fortress(state).closed` (teuer nur bei neuer Bebauung, 5–12 ms); Plan `planRing` 30–100 ms – nur auf Knopfdruck, nie je Bild.
+- **Festung:** geschlossen = `fortress(state).closed` (5–12 ms, gemerkt je Bebauung); `planRing` 20–200 ms – nur auf Knopfdruck. Reihenfolge: Straßen → Bogen (`closeGap`) → gerade Mauer (`bridgeGap`).
 - **Ziel-Kasten:** Inhalt nur aus `goalRows` (`hud-goals.js`); neue Ziel-Art = neue Zeile dort + Test.
 - **Schilder:** alle über `drawBadge` (`render-signs.js`): `freeRow`, links vom offenen Fenster, über den unteren Knöpfen.
-- **Werkzeug:** Bild einer Karte: `window.__game.start(map, seed)`, Bot aus `tests/helpers.js` im Browser per `import()` spielen lassen, dann `cam.zoom` setzen.
-- Nächstes: `planRing` robuster (Bogen quer über eine Straße, Häuser dicht am Ring; 5 von 40 Bot-Partien ohne Plan). Danach Gebäude-Details per Sprite-Blatt.
+- **Werkzeug:** Bild einer Karte: `window.__game.start(map, seed)`, Bot aus `tests/helpers.js` im Browser per `import()` spielen lassen, dann `cam.zoom` setzen. `npm test` dauert etwa 8 Minuten.
+- Nächstes: NK-156 Rauch über der Ruine. Danach Gebäude-Details per Sprite-Blatt.
 
 ## Frühere Prüfpunkte
 

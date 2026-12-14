@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.126.0',
+  version: '0.126.1',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -400,7 +400,9 @@ export const CONFIG = {
     // The guards then shoot from every road wall of the ring (damage by the wall's stage: palisade, stone, Wehrmauer).
     fortress: { margin: 40, range: 150, interval: 1.2, damage: [5, 8, 12], projectileSpeed: 480,
       // The plan to close it (ring-plan.js): at most this many ring walls, each this long, bent out (or in) when a building is in the way.
-      planSteps: 8, pieceLength: 300, minPiece: 20, step: 8, clear: 4, bends: [0, 40, -30, 80, 120] },
+      planSteps: 8, pieceLength: 300, minPiece: 20, step: 8, clear: 4, bends: [0, 40, -30, 80, 120],
+      // No arc stands: a straight wall across the narrowest spot of the way out (each side at most bridgeReach to an obstacle).
+      bridgeReach: 170, bridgeStep: 4, bridgeTangent: 2, bridgeTries: 16 },
   },
 
   troops: {
