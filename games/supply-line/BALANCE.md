@@ -2,6 +2,17 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-14 – v0.341.3, Forschung gemessen: SL 1.1 Punkt 5 „kein Knoten nie oder immer“ (SL-Lead, `tests/tech-use.mjs`, `tests/switch-use.mjs`, `tests/swap-node-try.mjs`)
+Hauptbot je Karte (erste Zeile von `lesson-margins.mjs`), Normal, Seed 1. Bots erforschen eine feste Liste: **immer** Depot II, Sparmunition, Notreserve, Doppelschicht (+ Ketten); **nie** eine Weiche.
+| Messung | Ergebnis |
+|---|---|
+| FP am Ende frei | 78 (Kohlental) … 300–700 (Kapitel I/II) … 1.464 (Hafenfestung) – rund ein Drittel bis zwei Drittel aller FP bleiben liegen |
+| Weiche I, sobald FP über der eigenen Liste liegen | kommt W13–W24, ändert ♥ nur auf Gletscher, Nordlager und Polarnacht (−2 bis +2, z. B. Gletscher Hartkern +2) |
+| Weiche I vor der eigenen Liste (`FIRST=1`) | kommt W9–W18; verdrängt Notreserve/Sparmunition: Vorposten Weitblick 16 → 4 ♥, Nordlager Forschungsflügel 12 → 5 ♥ |
+| Doppelschicht → Forschungsflügel getauscht | Eisenkessel 16 → 6 ♥, Salzküste, Eisgang, Polarnacht verlieren – als Weiche wäre Doppelschicht „immer“ |
+| Doppelschicht → Fließband (20 % statt 25 %) | Bergpass 18 → 6 ♥, Polarnacht 7 → 1 ♥ – die Bots reagieren auf kleine Werte stark (keine sichere Balance-Grundlage) |
+**Folgerung:** Die Weichen sind heute eine Spät-Ebene ohne Wirkung, die Grundknoten Pflicht. Ein Umbau der Ebenen braucht Bots, die selbst wählen (nach Gold und FP, nicht nach Liste), sonst misst jede Änderung nur die Liste. Nicht gebaut.
+
 ## 2026-12-14 – v0.340.4, QA-Idee „★ wechselt mit den Wellen“ gemessen, nicht gebaut (SL-Lead, `tests/frost-swap-try.mjs` mit `GROW=0 FROM=10 LATE=…`)
 Probelauf am Anfang jeder Bauphase im stehenden Netz (`FLAK_F`, `grow: false`), ♥ nach 2 Wellen, Gießerei / Flakwerk vorn (G / F), Normal, Seed 1 (Seed 2 gleich):
 | Variante | Ergebnis |
@@ -97,18 +108,3 @@ Messung `node tests/nord-mid-try.mjs`, Kampagne, Stufe 3 harte Linie wie `nordla
 | Eisern mit / ohne Wald · Leicht | 4 ♥ · 27 ♥ | 2 ♥ / L22 · 27 ♥ |
 
 Wald 0,7 des alten Werts: beide Wege verlieren W25. 0,8: mit Wald 10 ♥, ohne L25. 0,85: beide gewinnen. Andere Hebel gemessen, nicht gebaut: mehr Saboteure, Käfer oder Flieger in W15–W24 kosten den Hauptbot kein ♥ (die Gasse tötet alles); eine frühere HP-Rampe (ab W8) bricht die Linie in einer Welle statt allmählich.
-
-## 2026-12-13 – v0.314.0, alle 15 Karten × 3 Schwierigkeiten, HP-Reserve, Klippen (Balance-Agent)
-Hauptbot je Karte (erste Zeile in `lesson-margins.mjs`, Frostsee mit `grow`), Kampagne, Seeds 1–2 gleich. Reserve = erster HP-Faktor (Schritt 0,1), bei dem der Hauptbot auf Normal verliert. Passiv (nichts bauen) verliert auf allen 15 Karten W1–W3 ✓.
-
-| Karte | ♥ L · N · E | Dauer N | ♥-Verluste N (Welle: Gegner) | Reserve: Verlust in | Gold W20 → Ende |
-|---|---|---|---|---|---|
-| Kapitel I (1–5) | 30 · 16–20 · 6–10 | 22–23 Min. | nur W7–W10 (Kohlental, Messing: keiner) | ×1,1–1,3: W10–W12 | – → 93–405 |
-| Bergpass · Salzküste · Vorposten | 30 · 16–20 · 6–10 | 35–44 Min. | Berg W9, Vorp. W8 + W14, **Salz: keiner in 24 Wellen** | ×1,2 W10 · **×1,1 W23–24 (20 → 0 ♥)** · ×1,2 W10 | 131–780 → 216–1.927 |
-| Hafenfestung · Ausgeschöpft | 27–30 · 15–17 · 5–7 | 28–43 Min. | Hafen W8, Ausg. W14 | ×1,1 W8–W14 · **×1,1 W21 (9 → 0 ♥)** | 814 → 949 · 200 → 247 |
-| Frostsee (`grow`; fest) | 30 · 19 · 9 (fest: L24 auf allen drei) | 33 Min. | W9; **fest: 19 ♥ bis W23, W24 −19** | – | 1.162 (fest) → 150 |
-| Eisgang · Gletscher | 30 · 12–13 · 2–3 | 39–40 Min. | W9–W12, dann nur Luftschiffe (W18, W22) | ×1,2 W13 · ×1,1 W9–W11, dann L22 | ≈ 200 → 1.218–1.746 |
-| Nordlager | 27 · 14 · 4 | 37 Min. | W4, W7 (Flieger) | **×1,1 W25 (10 → 0 ♥)** | 310 → 248 |
-| Polarnacht (Stufe 3, wie `polarnacht.test.js`) | 30 · 9 · **L22** | 37 Min. | alle Verluste durch Luftschiffe: W12 −4, W18 −4, W22 −2 | ×1,1 W12–W18 | ≈ 270 → 475 |
-
-**Befunde:** (1) Mehr HP brechen die meisten Karten in W8–W14. Danach hält der Hauptbot fast alles. Auf 4 Karten bricht er erst im Finale, ohne Warnung: Salzküste, Ausgeschöpft, Nordlager, Frostsee (fest). → Auftrag „Ausblick aufs Finale“ in `FEEDBACK.md`. (2) Polarnacht Eisern: der Hauptbot verliert als einziger (09.12.: 1 ♥). Kein sauberer Hebel: Flak-Schaden 16 → 18 ändert nichts, 20 → Polarnacht 14 ♥ / Eisern 4 ♥, aber Gletscher „Tal“ Eisern L22 → 3 ♥ und Nordlager „Ecke“ L25 → 3 ♥ (Lektionen weicher). Polarnacht `hp` 0,78 → 0,70: 15 / 5 ♥, aber „ein Weg“ gewinnt (4 ♥); 0,74: schlechter (8 / L22). Ohne Änderung. (3) Waffen: Flammenwerfer in keinem Hauptbot, Tesla nur Kupferschlucht (29 %), Säure 6 % (Salzküste), Kohlental und Bergpass 100 % Armbrust. (4) Ausblick-Rechenzeit (Node): Salzküste ab W19 10 s, Nordlager ab W20 7 s.

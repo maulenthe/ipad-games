@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.341.3 – 2026-12-14 · Forschung gemessen (keine Spieländerung)
+- **Gemessen, nicht gebaut:** Auf allen 15 Karten bleiben am Ende einer Partie 300 bis 1.400 Forschungspunkte liegen. Die Weichen der Forschung kämen erst spät (Welle 13 bis 24) und ändern das Ergebnis fast nie. Depot II, Sparmunition, Notreserve und Doppelschicht nimmt jeder Weg. Das ist die Grundlage für den Umbau der Forschung in Ebenen (früh, mitte, spät). Tabelle in `BALANCE.md`.
+
 ## v0.341.2 – 2026-12-14 · Eisenkessel Welle 15: Rechenzeit gemessen (Codex #133)
 - **Die Spiellogik bleibt auch in einer vollen späten Welle schnell.** Eisenkessel Welle 15, Normal, Seeds 1/7/17: 31 Gebäude, bis 63 Gegner und 23 Träger; im Mittel 0,03 ms je Takt. Das Zeichnen in Chromium braucht bei doppelter Pixeldichte im Mittel 12,7 ms. Eine Messung auf dem iPad fehlt noch. Keine Spieländerung, nur eine Messung (`tests/d3-eisenkessel.mjs`).
 
