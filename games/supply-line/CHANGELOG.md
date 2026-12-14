@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.345.5 – 2026-12-14 · Kein Versehen mehr am Wellen-Knopf
+- **Ein Tipp in „Prognose rechnet …“ ruft nichts, auch nicht mit dem nächsten Tipp.** Nach so einem Tipp nimmt der Knopf 1 Sekunde lang keinen Ruf an, sobald der Preis dasteht. Vorher rief ein schneller zweiter Tipp in Kohlental W10 eine Welle, die 17 von 20 ♥ kostete.
+- **Kostet ein Ruf mindestens die Hälfte deiner ♥, fragt der Knopf zweimal** – wie bei „✗ Niederlage“: Der erste Tipp zeigt „Nochmal tippen: Welle 10 rufen“, erst der zweite ruft.
+
 ## v0.345.4 – 2026-12-14 · Niederlage und Vorschau nennen dieselbe Ursache
 - **Das Endfenster spricht wie die Wellen-Vorschau.** Sagte die Vorschau „✗ Granaten fehlen“, stand nach der Niederlage „Durchbruch: Netz zu langsam“ oder „zu wenig Granaten“. Jetzt heißt der Titel „Durchbruch: Granaten fehlen“. Der Grund (zum Beispiel „das HQ liefert zu langsam“) und der nächste Schritt stehen im Satz darunter.
 

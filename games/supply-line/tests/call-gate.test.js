@@ -37,3 +37,25 @@ test('no tower (no forecast at all) and the wave phase never wait', () => {
   assert.equal(callTap({ ...build(3, 3), buildings: [] }, null, 0), true);
   assert.equal(callGate({ ...build(3, 4), phase: 'wave' }, null, 0), null);
 });
+
+// QA-SOFORT 14.12. (Kohlental W10, v0.345.2): the first tap fell into „Prognose rechnet …“, a second tap 0.3 s later
+// called the wave at once – 20 → 3 ♥.
+test('a tap in the wait does not join the next tap: no call for callSettleMs after the forecast arrives', () => {
+  const s = { ...build(10, 5), lives: 20 };
+  const small = { lives: 2 };
+  assert.equal(callTap(s, null, 100), false, 'first tap in „rechnet …“');
+  assert.equal(callTap(s, small, 400), false, 'second tap 0.3 s later, the forecast just arrived');
+  assert.equal(callTap(s, small, 400 + F.callSettleMs + 1), true, 'a tap after the settle time calls');
+  const t2 = { ...build(11, 5), lives: 20 };
+  assert.equal(callTap(t2, small, 50), true, 'without a tap in the wait the first tap calls at once');
+});
+
+test('a call that costs at least half of the lives asks twice, like a defeat', () => {
+  const s = { ...build(10, 6), lives: 20 };
+  const heavy = { lives: 17 };
+  assert.ok(17 >= 20 * F.callArmShare);
+  assert.equal(callTap(s, heavy, 0), false, 'the first tap arms');
+  assert.equal(callGate(s, heavy, 100), 'armed', 'the button says „Nochmal tippen“');
+  assert.equal(callTap(s, heavy, 600), true, 'the second tap calls');
+  assert.equal(callTap({ ...build(11, 6), lives: 20 }, { lives: 9 }, 10000), true, 'less than half: one tap');
+});

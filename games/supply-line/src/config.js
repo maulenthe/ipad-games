@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.345.4',
+  version: '0.345.5',
 };
 
 export const CONFIG = {
@@ -768,7 +768,8 @@ export const CONFIG = {
     // „✗ Niederlage“ the first tap arms it and a second tap within callArmMs calls the wave (wavebar.js callTap).
     // callLeads (QA-SOFORT 14.12., Frostsee W12: a close wave swings 0 to −12 ♥ within 3 s of carrier timing): the
     // call-now copies call at these seconds of build phase from the forecast's moment; the button shows the range.
-    callWaitMs: 4000, callArmMs: 3000, callLeads: [0, 1, 2] },
+    callWaitMs: 4000, callArmMs: 3000, callLeads: [0, 1, 2],
+    callSettleMs: 1000, callArmShare: 0.5 }, // QA-SOFORT 14.12. (Kohlental W10): no call 1 s after a tap in the wait; ≥ half the ♥ asks twice
   // CEO 2026-12-02: a build advice of the wave preview is tried on a copy first (sim/trial.js). openWeight: a path
   // point no tower reaches counts this many times when the trial picks the tile of the new tower.
   trial: { openWeight: 3 },

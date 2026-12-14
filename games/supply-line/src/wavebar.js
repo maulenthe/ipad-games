@@ -172,7 +172,7 @@ export function callCost(f) {
 
 // QA-SOFORT 14.12. (Hafenfestung W14, Frostsee W12): the call button waits for the forecast and asks twice at a defeat.
 // One guard per page: `at` = the build phase it belongs to, `since` its first frame, `armed` the time of the first tap.
-const gate = { at: '', since: 0, armed: null };
+const gate = { at: '', since: 0, armed: null, ready: null, waitTap: false };
 
 /**
  * State of the call button for the build phase of `state`, f = callForecast() (null while it runs):
@@ -181,16 +181,25 @@ const gate = { at: '', since: 0, armed: null };
 export function callGate(state, f, now = performance.now()) {
   const F = CONFIG.forecast;
   const at = `${state.seed}|${state.wave}|${state.phase}`;
-  if (gate.at !== at) Object.assign(gate, { at, since: now, armed: null });
+  if (gate.at !== at) Object.assign(gate, { at, since: now, armed: null, ready: null, waitTap: false });
   if (!f && forecastable(state) && now - gate.since < F.callWaitMs) return 'wait';
+  if (f && gate.ready == null) gate.ready = now; // the moment the price shows
   return gate.armed != null && now - gate.armed < F.callArmMs ? 'armed' : null;
 }
 
-/** A tap on the call button: true = call the wave now. Waits for the forecast; at „✗ Niederlage“ only the second tap calls. */
+/**
+ * A tap on the call button: true = call the wave now. Waits for the forecast; at „✗ Niederlage“ only the second tap calls.
+ * QA-SOFORT 14.12. (Kohlental W10: a tap fell into „rechnet …“, the next one 0.3 s later called a wave for −17 of 20 ♥):
+ * after a tap in the wait the button takes no call for callSettleMs, and a call that costs at least callArmShare of
+ * the lives asks twice like a defeat.
+ */
 export function callTap(state, f, now = performance.now()) {
+  const F = CONFIG.forecast;
   const g = callGate(state, f, now);
-  if (g === 'wait') return false;
-  if (f?.fatal && g !== 'armed') { gate.armed = now; return false; }
+  if (g === 'wait') { gate.waitTap = true; return false; }
+  if (gate.waitTap && gate.ready != null && now - gate.ready < F.callSettleMs) return false;
+  const costly = f?.fatal || (f?.lives > 0 && f.lives >= state.lives * F.callArmShare);
+  if (costly && g !== 'armed') { gate.armed = now; return false; }
   gate.armed = null;
   return true;
 }

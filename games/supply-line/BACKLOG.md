@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **v0.345.5 (QA-SOFORT Kohlental W10):** Ruf-Knopf: nach einem Tipp in „rechnet …“ 1 s keine Annahme (`callSettleMs`, ab dem Frame mit Preis), ≥ 50 % der ♥ fragt zweimal (`callArmShare`, `callTap` in `wavebar.js`).
 > **v0.345.4:** Endfenster-Titel einer Munitions-Niederlage = Wort der Vorschau („Durchbruch: Bolzen fehlen“, `lackTitle`), Grund im Text.
 > **v0.345.3 (Fehler aus POLISH, 10 Befunde):** grauer Pop antwortet für die eigene Aktion (`ownGain`/`feedsOf` in `forecastjump.js`: Turm-Ausbau „Wirkung +N %“, Förderer nur für Güter seiner Kette, `minDry` 2 %, nie als Plakette in der Vorschau); Finale-Zeile grau „rechnet neu …“ (`finaleBusy`), solange `fin.cur !== fin.shown`; Kettenplan lässt den gepinnten Turm-Geist stehen; Stufe-3-Texte; Einzahl. Geprüft, nicht geändert: EN „wave runs at 2× again“ bei 3× ist „Rest 3×“, das mit der Welle endet (Hinweis stimmt).
 > **v0.345.1:** Alles Große wartet: Salzküste (Spaß-Tor „Tasche“ ab 15.12., 01:47), ★-Umsetzen (Spaß-Tor ★ ab 15.12., 08:44), Feuer/Polarnacht-Wege (Spaß-Tor Feuer seit 14.12., 17:05 fällig), Nordlager 27 (QA „letzter Wald“), Weiche II (Probe-Platz). Salzküste mit Depot-Weiche nachgemessen: Umschlag II trägt weiter reine Armbrüste (12 ♥ statt L23) → bleibt ohne. Darum Fehler aus POLISH (falsche Zahlen, Widersprüche): Gold nach der Niederlage, gefrorene Pumpe (v0.345.1), Turm-Fenster gegen Vorschau (v0.345.2).
