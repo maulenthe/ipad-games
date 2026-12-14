@@ -14,6 +14,8 @@ SLC-030 Bergpass (#94, #97, #99: Steigung, Seilbahn, Steigungsband) und SLC-031 
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
+- 14.12. · D3 Zeichenprofil: Eisenkessel W15, DPR 2, Seeds 1/7/17: Im Chromium-Hauptthread liegen 69,6–70,9 % der Profiler-Samplezeit im Aufrufpfad `drawPlate`, 16,6–17,3 % in `drawPathArrows`; keine GPU-, Frame- oder iPad-Messung. Nachbau: `tests/d3-render-profile.mjs`.
+
 - 14.12. · D3 Eisenkessel W15: Reproduzierbare Bot-Messung mit 31 Gebäuden, bis 63 Gegnern und 23 Trägern; Simulation im Mittel 0,032–0,036 ms/Tick (Seeds 1/7/17). Chromium-Zeichnung separat; iPad-Messung offen. Nachbau: `node games/supply-line/tests/d3-eisenkessel.mjs`.
 
 - 14.12. · D6 Vorposten: Bei gleicher Anzahl ersetzen Läufer die Saboteure; der Verbund-Bot gewinnt in Seeds 1–5 jeweils mit 12 statt 16 ♥. Läufer haben andere Werte und schneiden keine Wege: Der Vergleich isoliert nicht nur die Sabotagewirkung.
