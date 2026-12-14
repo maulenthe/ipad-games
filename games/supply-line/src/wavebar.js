@@ -274,7 +274,11 @@ export function finaleUpLine(r, path, tower = null) {
   const end = finaleEnd(res, r.wave);
   const type = !res.won && finaleAmmo(r.base, r.full) ? r.base.empty?.type ?? tower : null;
   const good = type ? CONFIG.buildings[type]?.tower?.ammo : null;
-  return { text: good ? t('→ Finale: {end} · zu wenig {good}', { end, good: CONFIG.goods[good]?.name ?? good }) : t('→ Finale: {end}', { end }), won: res.won };
+  const name = good ? CONFIG.goods[good]?.name ?? good : null;
+  // QA-Spaß 14.12. („+106 %“ green on the card, „Bolzen fehlen“ below it): dry names the good when it is the ammo of
+  // the open tower – then its Wirkung bar says „nur mit Bolzen“ (a crossbow card never says „nur mit Granaten“).
+  const dry = good && good === CONFIG.buildings[tower]?.tower?.ammo ? name : null;
+  return { text: name ? t('→ Finale: {end} · zu wenig {good}', { end, good: name }) : t('→ Finale: {end}', { end }), won: res.won, dry };
 }
 
 export function finaleView(r, advice = true) {

@@ -759,6 +759,9 @@ textarea {
 .dbar-track i.before { background: var(--muted); }
 .dbar-track i.after { background: var(--good); }
 .dbar.down .dbar-track i.after { background: var(--warn); }
+/* QA-Spaß 14.12.: the finale lacks this tower's ammo – the Wirkung counts only with it (label „nur mit Bolzen“). */
+.dbar.dry .dbar-track i.after { background: var(--warn); }
+.dbar.dry .dbar-top > span, .dbar.dry .dpct { color: var(--warn); }
 .dbar span { color: var(--muted); white-space: nowrap; }
 .dbar { min-width: 0; }
 /* Art 2026-12-01: „Wirkung“ beside the bar, so „+69 %“ and „je Gold“ share one line (panel without scrolling). */

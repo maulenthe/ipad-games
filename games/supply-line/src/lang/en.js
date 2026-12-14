@@ -1411,6 +1411,7 @@ export const EN = {
     '{gold} Gold ausgeben? Tippe noch einmal': 'Spend {gold} gold? Tap again',
     '→ Finale: {end}': '→ Finale: {end}',
     '→ Finale: {end} · zu wenig {good}': '→ Finale: {end} · not enough {good}',
+    'nur mit {good}': 'only with {good}',
     // QA-SOFORT 13.12.: the supply fix tried in the march (Salzküste W19)
     'Türme zu schwach für Welle {n}': 'Towers too weak for wave {n}',
     'Dein Gold kann die Welle halten': 'Your gold can hold the wave',

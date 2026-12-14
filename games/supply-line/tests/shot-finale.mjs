@@ -1,6 +1,7 @@
 // SL-Lead 12.12. (Ausblick aufs Finale, Probe Nordlager): bot state after wave <wave> (EAST_N, Meisterstufe researched,
 // nothing on tier 3), preview open, screenshot when the finale chip is there.
 // node games/supply-line/tests/shot-finale.mjs <out.png> [wave] [lang] [difficulty] [nordlager|salzkueste|ausgeschoepft]
+// Env TOWER=crossbow: then open the first crossbow (upgrade cards with „für alle“ and the finale verdict).
 import { startServer } from '../../../scripts/serve.mjs';
 import { serialize } from '../src/sim/save-format.js';
 import { playBot } from './helpers.js';
@@ -47,6 +48,12 @@ try {
   await page.evaluate(() => window.__game.ui?.openPreview?.());
   await page.waitForTimeout(500);
   const text = await page.$eval('.chip.finale', (e) => e.innerText.replace(/\n/g, ' | '));
+  // TOWER=crossbow (QA-Spaß 14.12.): open the first tower of that type – the cards and „für alle“ under the finale.
+  if (process.env.TOWER) {
+    await page.evaluate((type) => window.__game.select(window.__game.state.buildings.find((b) => b.type === type)?.id ?? null), process.env.TOWER);
+    await page.waitForTimeout(4000);
+    console.log(await page.$$eval('.paths .dbar-top, .upall', (els) => els.map((e) => e.innerText.replace(/\n/g, ' ')).join(' || ')));
+  }
   await page.screenshot({ path: out });
   console.log(`wave ${snap.wave}, finale after ${secs} s: ${text}\nerrors: ${errors.length ? errors.join(' | ') : 'none'}`);
 } finally {

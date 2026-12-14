@@ -200,6 +200,7 @@ export function createInfoPanel(info, host) {
       const status = el('div', { class: 'status' });
       let costs = null;
       let allCosts = null;
+      let allBars = null; // QA-Spaß 14.12.: the Wirkung bar of each card, „nur mit Bolzen“ when the finale lacks ammo
       const values = model.lines.map(() => el('b', {}));
       // QA 2026-11-30: status under the name, combat values as tiles – so „Abreißen“ fits at 1180×820.
       const lineEls = [];
@@ -357,6 +358,7 @@ export function createInfoPanel(info, host) {
         // QA-Spaß 13.12. („Präzision ×24 – Klickorgie“): one tap upgrades every tower of this type at the same stage.
         // Each button stands under its card; the price refreshes with the gold (allCosts).
         allCosts = model.paths.map(() => null);
+        allBars = [...row.children].map((box) => box.querySelector('.dbar'));
         if (model.paths.some((p) => p.all)) {
           parts.push(el('div', { class: `paths-all${layout.one ? ' one' : ''}` }, ...model.paths.map((p, i) => (p.all
             ? el('button', { class: 'btn upall', onclick: () => {
@@ -416,7 +418,7 @@ export function createInfoPanel(info, host) {
         parts.push(el('div', { class: 'ctl-label' }, t('Ausbau')), depot.card);
       }
       info.replaceChildren(...parts);
-      infoRefs = { status, values, words, costs, allCosts, panelWarn, warnKey: '', depot, factory };
+      infoRefs = { status, values, words, costs, allCosts, allBars, panelWarn, warnKey: '', depot, factory };
       if (info.classList.contains('hidden')) host.tuckReport(); // one card at a time
       info.classList.remove('hidden');
       host.syncMini();
@@ -475,6 +477,14 @@ export function createInfoPanel(info, host) {
       const ft = f?.text ?? '';
       if (fin.textContent !== ft) fin.textContent = ft;
       fin.dataset.tone = f ? (f.won ? 'ok' : 'low') : '';
+      // QA-Spaß 14.12.: the card's „+106 %“ counts with full ammo – when the finale lacks that ammo, the bar says so.
+      const bar = infoRefs.allBars?.[i];
+      const label = bar?.querySelector('.dbar-top > span');
+      if (!label) return;
+      const dry = f && !f.won ? f.dry : null;
+      bar.classList.toggle('dry', !!dry);
+      const lt = dry ? t('nur mit {good}', { good: dry }) : t('Wirkung');
+      if (label.textContent !== lt) label.textContent = lt;
     });
   }
   return { setInfo, updateMore };

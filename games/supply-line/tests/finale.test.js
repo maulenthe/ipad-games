@@ -218,8 +218,10 @@ test('Finale Ausgeschöpft W20: iron is short, the Ore field behind it is worked
 test('Finale verdict under „für alle“: per path, with the missing ammo when full ammo would hold', () => {
   const lost = { won: false, wave: 23, lives: 20, empty: { type: 'crossbow', n: 9, maker: 'boltshop', good: 'wood' } };
   const r = { wave: 24, base: lost, full: { won: true, wave: 24, lives: 0 }, paths: { 0: { won: false, wave: 24, lives: 20 }, 1: { won: true, wave: 24, lives: 6 } } };
-  assert.deepEqual(finaleUpLine(r, 0), { text: '→ Finale: Niederlage · zu wenig Bolzen', won: false });
-  assert.deepEqual(finaleUpLine(r, 1), { text: '→ Finale: hält · −6 ♥', won: true });
+  assert.deepEqual(finaleUpLine(r, 0, 'crossbow'), { text: '→ Finale: Niederlage · zu wenig Bolzen', won: false, dry: 'Bolzen' });
+  assert.deepEqual(finaleUpLine(r, 1, 'crossbow'), { text: '→ Finale: hält · −6 ♥', won: true, dry: null });
+  // QA-Spaß 14.12.: the card's Wirkung says „nur mit Bolzen“ only on a tower that fires bolts.
+  assert.deepEqual(finaleUpLine(r, 0, 'mortar'), { text: '→ Finale: Niederlage · zu wenig Bolzen', won: false, dry: null });
   assert.equal(finaleUpLine({ ...r, full: { ...lost } }, 0).text, '→ Finale: Niederlage', 'full ammo does not help: no ammo note');
   assert.equal(finaleUpLine(r, 2), null, 'path not measured');
   const quiet = { ...r, base: { ...lost, empty: null } };

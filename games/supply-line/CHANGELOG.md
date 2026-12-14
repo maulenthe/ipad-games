@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.334.1 – 2026-12-14 · Ausbau-Karte und Finale sagen dasselbe
+- **Kein grünes „+107 %“ mehr, wenn die Munition fehlt:** Sagt das Finale unter „für alle“ „zu wenig Bolzen“, zeigt die Ausbau-Karte der Armbrust den Balken jetzt gelb mit „nur mit Bolzen +107 %“. So siehst du: Der Ausbau wirkt erst, wenn die Bolzen ankommen. Andere Türme bleiben grün.
+
 ## v0.334.0 – 2026-12-14 · Gletscher: Die Tasche wird leer
 - **Das Erz am Gletscher geht zur Neige:** Die Tasche am Ostrand reicht nur bis etwa Welle 16. Oben am Nordrand, jenseits der Straße, liegt eine große Erzader. Bau rechtzeitig zwei Depots über das Eis nach Norden und zwei Minen an die Ader – sonst fehlen dir Granaten und Schrapnell in den späten Wellen.
 - **Neue Lernkarte nach Welle 10:** „Die Tasche wird leer“ sagt, wann das Erz endet und wo die Ader liegt. Die Zahl am Feld zeigt, wie viel Erz noch liegt.
