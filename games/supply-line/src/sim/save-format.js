@@ -12,14 +12,16 @@ export function deserialize(json) {
     throw new Error('Ungültiger Spielstand');
   }
   const state = migrate(data);
+  const objectEntry = entry => entry && typeof entry === 'object' && !Array.isArray(entry);
   // Core collections and fields are needed to continue; a partial save must not mask a good backup.
   if (!Array.isArray(state.buildings)
-      || !state.buildings.every(building => building && typeof building === 'object' && !Array.isArray(building))
+      || !state.buildings.every(objectEntry)
       || !state.world
       || !Number.isFinite(state.world.cols) || state.world.cols <= 0
       || !Number.isFinite(state.world.rows) || state.world.rows <= 0
       || !Number.isFinite(state.gold) || !Number.isFinite(state.lives)
       || !['enemies', 'carriers', 'shells', 'spawnQueue', 'mines', 'puddles', 'fx'].every(key => Array.isArray(state[key]))
+      || !['enemies', 'carriers'].every(key => state[key].every(objectEntry))
       || !['tech', 'stats'].every(key => state[key] && typeof state[key] === 'object' && !Array.isArray(state[key]))) {
     throw new Error('Unvollständiger Spielstand');
   }
