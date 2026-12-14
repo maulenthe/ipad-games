@@ -74,6 +74,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- Spielstand-Robustheit D2: Ein Hauptstand ohne Gebäudeliste gilt als unvollständig, das Spiel lädt die Sicherung (Codex, #125) – v0.334.2
 - D6 Vorposten: Verbund-Bot mit und ohne Saboteure, Seeds 1–5, Sieg W22 mit 16 bzw. 14 ♥ (`tests/d6-vorposten.mjs`) (Codex, #123) – v0.333.2
 - Spielstand-Robustheit D2: Nach dem Laden der Sicherung überschreibt ein weiterer fehlgeschlagener Speicherversuch die Sicherung nicht mehr mit dem defekten Hauptstand (Codex, #122) – v0.333.1
 - Nordlager „Der letzte Wald“: Vorposten-Wälder werden spät leer, der große Wald südlich der Biegung trägt das Finale (Idee 12.12., Kurs 2) – v0.333.0

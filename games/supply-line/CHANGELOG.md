@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.334.2 – 2026-12-14 · Unvollständiger Spielstand lädt die Sicherung (Codex #125)
+- Eine lesbare Sicherung wird auch dann verwendet, wenn dem Hauptspielstand die Gebäudeliste fehlt.
+
 ## v0.334.1 – 2026-12-14 · Ausbau-Karte und Finale sagen dasselbe
 - **Kein grünes „+107 %“ mehr, wenn die Munition fehlt:** Sagt das Finale unter „für alle“ „zu wenig Bolzen“, zeigt die Ausbau-Karte der Armbrust den Balken jetzt gelb mit „nur mit Bolzen +107 %“. So siehst du: Der Ausbau wirkt erst, wenn die Bolzen ankommen. Andere Türme bleiben grün.
 
