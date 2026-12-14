@@ -76,6 +76,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- ART W3: Schnee-Hauch statt Funken, Flieger-Schatten 0,35, Rauch 0,45 auf den Winterkarten bei Tag – v0.344.0
 - ART AD3: Halde mit Höhe, Hecken als L mit Baum; Weichen im gleichen Platz gemessen (`switch-niche-try.mjs`) – v0.343.0
 - D3 Eisenkessel W15: Rechenzeit der Simulation und Zeichnung gemessen, 0,03 ms je Takt (Codex, #133) – v0.341.2
 - QA-SOFORT Frostsee: Prognose wartet die Bauphase ab wie die ★-Zeile, Ruf-Knopf nennt den Preis von „jetzt“ – v0.341.1

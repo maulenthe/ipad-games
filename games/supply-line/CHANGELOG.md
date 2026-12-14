@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.344.0 – 2026-12-14 · Treffer stäuben im Schnee
+- **Auf den Winterkarten bei Tag stäubt ein Treffer weiß auf.** Trifft ein Bolzen einen Panzer, siehst du statt goldener Funken einen kurzen Schnee-Hauch. Gold verschwand auf dem hellen Schnee. Höchstens 12 Hauche zugleich, so bleibt die Platte ruhig.
+- **Flieger über Schnee haben einen kräftigeren Schatten.** Das helle Segeltuch hebt sich kaum vom Schnee ab; Kontur und Schatten zeigen jetzt klar, wo der Schwarm fliegt.
+- **Der Rauch um gebremste Gegner ist auf Schnee dichter.** Du siehst sofort, welche Gegner gebremst laufen.
+
 ## v0.343.0 – 2026-12-14 · Die Halde steht hoch, Hecken wachsen am Stück
 - **Die Halde in Kapitel I hat jetzt Höhe.** Die Spitze sitzt oben links, die Flanken sind dunkler, und ein Grat läuft von der Spitze nach unten rechts. Der Schatten fällt weiter. Die Lore fährt auf einem dunklen Gleisbett mit Messing-Schienen nach oben.
 - **Hecken sind keine Perlenkette mehr.** Die Büsche sind verschieden groß und stehen auf einem grünen Band. Ein breites Feld (ab 4 Feldern) hat seine Hecke an zwei Seiten als L, an einer Ecke verbunden. Am offenen Ende jeder Hecke steht ein Baum.

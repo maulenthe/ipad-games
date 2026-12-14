@@ -19,7 +19,7 @@ test('Code-Atlas: render.js stays at 1400 lines or less – upgrade moments, bui
   assert.match(render, /createUpgradeFx\(ctx, \{ zoom: \(\) => zoomNow, lamp: \(\) => socketLamp \}\)/);
   assert.match(render, /createGhostView\(ctx, \{ zoom: \(\) => zoomNow, badge, signs: signQ \}\)/);
   assert.match(render, /import \{ drawDryMarks \} from '\.\/drymarks\.js';/);
-  assert.match(render, /createEnemyPass\(ctx, \{ zoom: \(\) => zoomNow, cull, signs: signQ, smoke: \(\) => smokeCol \}\)/);
+  assert.match(render, /createEnemyPass\(ctx, \{ zoom: \(\) => zoomNow, cull, signs: signQ, smoke: \(\) => smokeCol, smokeA: \(\) => smokeA \}\)/);
   assert.match(render, /createSignLayer\(ctx\)/);
   assert.doesNotMatch(render, /function drawGhost|function drawDryMarks|function drawEnemyPass|function drawStatus|function drawLabels|function drawPlateSigns|function pill\(/);
 });
