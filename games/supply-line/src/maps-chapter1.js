@@ -200,6 +200,12 @@ export const CHAPTER_1 = {
         { wave: 12, add: [['shield', 6, 1.4, 8]] }, 13, { wave: 14, add: [['shield', 6, 1.4, 10]] },
         { wave: 15, add: [['flyer', 10, 0.8, 6], ['colossus', 1, 1, 26]] },
       ],
+      // Kurs 2 „Karten länger“ (14.12.): two late waves with the question of the map – W15 a flyer swarm (the coils
+      // hit the air), W16 shields (the coil jumps through the group). lateHp 1 (tests/late-c1-try.mjs): TESLA_K 18 ♥
+      // in 25 min (was 22), crossbows alone still fall in W14; without spending, 4 Tesla tiers 11 ♥ against 3 new
+      // coils 4 ♥ (upgrade-value.test.js; 1.2 made both lose the boss with 1.500 gold unspent). Rostfluss stays at 15 waves: its HQ and depot ways
+      // (Spaß-Tor „bleibt“) are measured on that length – longer, both HQ ways lose a finished network alike.
+      late: [[['flyer', 14, 0.6, 6]], [['shield', 12, 0.9, 8]]],
       tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve', ...SWITCHES], // Balance 2026-12-01: no 'masterwork' – the campaign stops at tier 2. Balance 2026-12-02: no 'storage'/'depot3' (the bots measured no gain)
       // Third star: the Tesla coils carry the map (Balance 2026-12-01: 12 towers did not bind – upgrades replace towers).
       challenge: { kind: 'maxBuilt', type: 'crossbow', n: 4, plural: 'Armbrüste' },

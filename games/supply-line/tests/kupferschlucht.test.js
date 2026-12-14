@@ -96,3 +96,13 @@ test('Kupferschlucht tips: no tip for chains B and C brought along, the chain D 
   assert.match(ids(), /chainD/);
   assert.doesNotMatch(ids(), /chain[BC]/);
 });
+
+test('Kupferschlucht is longer (Kurs 2, 14.12.): 17 waves, a flyer swarm and a shield wall before the boss', async () => {
+  const { waveCount, waveGroups } = await import('../src/sim/waves.js');
+  const ctx = { rules: 'campaign', mapId: 'kupferschlucht' };
+  assert.equal(waveCount(ctx), 17);
+  const count = (num, type) => waveGroups(num, ctx).reduce((n, g) => n + (g.type === type ? g.count : 0), 0);
+  assert.ok(count(15, 'flyer') >= 14, 'W15 flyer swarm');
+  assert.ok(count(16, 'shield') >= 12, 'W16 shield wall');
+  assert.ok(waveGroups(17, ctx).some((g) => CONFIG.enemies[g.type].boss), 'the boss comes last');
+});

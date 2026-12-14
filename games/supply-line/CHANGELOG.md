@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.337.0 – 2026-12-14 · Kupferschlucht: zwei Wellen mehr vor dem Boss
+- **Die Kupferschlucht hat jetzt 17 Wellen statt 15.** Vor dem Boss kommen ein Schwarm aus 14 Fliegern (Welle 15) und eine Wand aus 12 Schildträgern (Welle 16). Beides ist Arbeit für deine Spulen: Sie treffen Flieger und springen durch eine Gruppe.
+- Mehr Zeit zum Ausbauen: Eine Partie dauert etwa 25 statt 22 Minuten. Nur mit Armbrüsten fällt die Linie weiter in Welle 14.
+- Kapitel I wächst damit von vorn nach hinten: Kohlental 14, Messingküste und Rostfluss 15, Kupferschlucht 17, Eisenkessel 18 Wellen.
+
 ## v0.336.0 – 2026-12-14 · Eisenkessel: Das Finale von Kapitel I dauert länger
 - **Eisenkessel hat jetzt 18 Wellen statt 15.** Vor dem Finale kommen drei neue Wellen: In Welle 15 stürmen 24 Schildträger nur das Südtor, in Welle 16 kommen 16 Flieger, in Welle 17 stürmen 14 Panzerkäfer nur das Nordtor. Der Druck steigt gleichmäßig bis zum Boss.
 - **Neue Lernkarte nach Welle 14: „Sturm auf ein Tor“.** Sie sagt, welches Tor wann stürmt. Die Wellenvorschau zählt die Gegner je Front, am Tor steht die rote Zahl.
