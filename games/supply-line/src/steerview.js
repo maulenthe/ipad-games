@@ -43,7 +43,7 @@ export function createSteerView({ state, fc }) {
 
   /** { text, ways: [{ id, rivals, name, result, best, lost, now }] } when the two ways end with different ♥, else null. */
   function swapPreview(st) {
-    const r = sq.of === st && sq.key === fc.key ? sq.shown : null;
+    const r = sq.of === st && sq.key === swapKey() ? sq.shown : null;
     if (!r || r.ways[0].lives === r.ways[1].lives) return null;
     const best = Math.max(...r.ways.map((w) => w.lives));
     return {
@@ -68,11 +68,13 @@ export function createSteerView({ state, fc }) {
   // after the forecast like the build trial. Runs again when buildings, ★ or the wave change (forecastKey).
   const sq = { of: null, key: '', job: null, shown: null };
   const steerKey = (h) => `${fc.key}|${h.id}|${h.wave}|${h.rivals.join(',')}`;
+  // QA 14.12. (Frostsee W17): a tap on a way only moves the ★ – both ways are already played, so ★ is not in the key.
+  const swapKey = () => fc.key.replaceAll('*', '');
   function updateSteerTrial(budgetMs) {
     const st = state();
     const swap = swapMap(st);
     const h = !swap && forecastable(st) ? steerAhead(st) : null;
-    const key = swap ? (forecastable(st) ? fc.key : '') : h ? steerKey(h) : '';
+    const key = swap ? (forecastable(st) ? swapKey() : '') : h ? steerKey(h) : '';
     if (sq.of !== st || key !== sq.key) {
       Object.assign(sq, { of: st, key, job: !key ? null : swap ? swapTrialStart(st) : steerTrialStart(st, h), shown: null });
     }

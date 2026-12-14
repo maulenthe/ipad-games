@@ -46,7 +46,8 @@ test('a new ★ starts its count; maps without prioYield keep the hard ★', () 
   for (const id in CONFIG.maps) if (id !== 'frostsee') assert.equal(CONFIG.maps[id].prioYield, undefined, id);
 });
 
-test('Frostsee after W17: the swap trial shows both ways – ★ foundry holds, ★ flak works loses', () => {
+test('Frostsee after W17: the swap trial shows both ways – ★ foundry holds better; after W21 ★ flak works', () => {
+  // QA 14.12.: the copies play the whole build phase (30 s) like the match – the ★ flak works way now holds with 7 ♥.
   const s = playBot(FLAK_F, { ...OPTS, grow: false, untilWave: 17 });
   const r = swapTrialRun(s);
   assert.equal(r.until, 19);
@@ -54,7 +55,7 @@ test('Frostsee after W17: the swap trial shows both ways – ★ foundry holds, 
   assert.equal(ground.type, 'foundry');
   assert.equal(air.type, 'flakworks');
   assert.ok(!ground.lost && ground.lives >= 12, `★ foundry ${ground.lives} ♥`);
-  assert.ok(air.lost, '★ flak works: 42 runners and 7 beetles break through in W18');
+  assert.ok(air.lives < ground.lives, `★ flak works ${air.lives} ♥ < ★ foundry ${ground.lives} ♥ (runners and beetles in W18)`);
   assert.deepEqual(ground.rivals, [air.id]);
   // The preview line (steerview.js): both ways, the better one marked, one tap per way.
   const view = createSteerView({ state: () => s, fc: { key: 'w17' } });
@@ -62,10 +63,13 @@ test('Frostsee after W17: the swap trial shows both ways – ★ foundry holds, 
   const p = view.steerPreview(s);
   assert.equal(p.text, '★ bis Welle 19: Welches Werk zuerst?');
   assert.deepEqual(p.ways.map((w) => [w.name, w.result, w.best, w.lost]),
-    [['Gießerei', `${ground.lives} ♥`, true, false], ['Flakwerk', '✗ Niederlage', false, true]]);
+    [['Gießerei', `${ground.lives} ♥`, true, false], ['Flakwerk', `${air.lives} ♥`, false, false]]);
   assert.equal(view.steerGainText(view.shownTrial(ground.id)), `bis Welle 19: ${ground.lives} ♥`);
   const panel = view.steerModel({ prio: true, goods: ['iron'], taker: null });
   assert.match(panel.note, /^Bekommt 2 von 3 Lieferungen/);
+  // The answer changes later: after W21 (W22 with the large air swarm) only ★ flak works holds.
+  const [g21, a21] = swapTrialRun(playBot(FLAK_F, { ...OPTS, grow: false, untilWave: 21 })).ways;
+  assert.ok(g21.lost && !a21.lost, `W21: ★ foundry ${g21.lost ? 'lost' : g21.lives}, ★ flak works ${a21.lives} ♥`);
 });
 
 test('equal ways: no question; other maps have no swap', () => {
@@ -77,4 +81,26 @@ test('equal ways: no question; other maps have no swap', () => {
   assert.equal(view.steerPreview(s), null);
   const k = playBot(CROSSBOWS_K, { mapId: 'kupferschlucht', rules: 'campaign', spend: true, untilWave: 5 });
   assert.equal(swapTrialRun(k), null);
+});
+
+test('QA 14.12. (Frostsee W17): the ♥ of a way do not jump – not with the second of the build phase, not with a tap', () => {
+  const s = playBot(FLAK_F, { ...OPTS, grow: false, untilWave: 17 });
+  const at0 = swapTrialRun(s);
+  const later = JSON.parse(JSON.stringify(s));
+  for (let i = 0; i < 6 * CONFIG.sim.tickRate; i++) step(later, 1 / CONFIG.sim.tickRate);
+  assert.equal(later.phase, 'build');
+  const lives = (r) => r.ways.map((w) => w.lives);
+  assert.deepEqual(lives(swapTrialRun(later)), lives(at0), 'trial after 6 s of the build phase = trial at 0 s');
+  // A tap on a way sets ★ (forecast key changes by „*“ only): the shown result stays.
+  const fc = { key: 'w17|a' };
+  const view = createSteerView({ state: () => s, fc });
+  for (let i = 0; i < 50 && !view.steerPreview(s); i++) view.updateSteerTrial(1e4);
+  const before = view.steerPreview(s).ways.map((w) => w.result);
+  const foundry = s.buildings.find((b) => b.type === 'foundry');
+  applyAction(s, { type: 'setPriority', id: foundry.id, high: true });
+  fc.key = 'w17|a*';
+  view.updateSteerTrial(1e4);
+  const p = view.steerPreview(s);
+  assert.deepEqual(p.ways.map((w) => w.result), before);
+  assert.ok(p.ways.find((w) => w.name === 'Gießerei').now, 'the frame moves to the foundry');
 });
