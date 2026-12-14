@@ -63,7 +63,10 @@ export function installDevHooks(host) {
     },
   };
   // Scripted smoke run: a small working defence, then fast-forward into wave 1.
-  window.__smoke = () => {
+  // QA 14.12.: opens the panel of a work, a workshop and the HQ (two frames each) before the crossbow – a panel crash
+  // on non-tower buildings went unnoticed while the smoke only selected a tower.
+  const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  window.__smoke = async () => {
     host.closeTitle(); // the scripted run plays the match behind the main menu
     const state = host.now();
     if (state.buildings.length === 1 && state.wave === 0) {
@@ -73,6 +76,10 @@ export function installDevHooks(host) {
       dispatch({ type: 'startWave' });
       const dt = 1 / CONFIG.sim.tickRate;
       for (let i = 0; i < 22 * CONFIG.sim.tickRate; i++) step(state, dt);
+      for (const type of ['sawmill', 'boltshop', 'hq']) {
+        host.select(state.buildings.find((b) => b.type === type)?.id ?? null);
+        await frame();
+      }
       host.select(state.buildings.find((b) => b.type === 'crossbow')?.id ?? null);
     }
   };

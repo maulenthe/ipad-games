@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.338.1 – 2026-12-14 · Fehler behoben: Jedes Gebäude öffnet sein Fenster wieder
+- **Ein Tipp auf ein Werk, ein Depot oder das HQ öffnet wieder sein Fenster.** Seit v0.333.4 kam stattdessen „Etwas ist schiefgelaufen“. Auf dem Frostsee konnte man darum keinem Werk den ★ Vorrang geben.
+- „Weiterspielen“ im Fehlerfenster hebt jetzt die Auswahl auf. So öffnet sich das Fenster nicht sofort wieder.
+- Der automatische Probelauf tippt jetzt auch ein Sägewerk, eine Werkstatt und das HQ an. Er meldet so einen Fehler künftig selbst.
+
 ## v0.338.0 – 2026-12-14 · Frostsee: drei Wellen mehr, und jede späte Welle fragt
 - **Der Frostsee hat jetzt 28 Wellen statt 25.** Die späten Wellen sind keine leeren Wellen mehr. Sie wechseln zwischen Boden und Luft: Panzerkäfer (Welle 16 und 24), ein Schwarm aus 28 Fliegern (Welle 18), Luftschiffe und Käfer zugleich (Welle 19), 50 Schwärmer (Welle 21), 32 Flieger (Welle 22), Luftschiffe (Welle 25), Flieger und Käfer zugleich (Welle 26).
 - Damit stellt jede späte Welle wieder die Frage des Frostsees: Gibst du das knappe Eisen mit ★ Vorrang der Gießerei (Mörser gegen Panzer) oder dem Flakwerk (Flak gegen Flieger)?

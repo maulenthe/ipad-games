@@ -1471,13 +1471,13 @@ document.addEventListener('visibilitychange', () => {
 
 // --- Global error handling (STANDARDS §2) -----------------------------------------
 function handleCrash(err) {
-  console.warn('Unerwarteter Fehler', err);
+  console[harmless(err) ? 'warn' : 'error']('Unerwarteter Fehler', err); // QA 14.12.: the smoke run sees console errors
   if (crashed || harmless(err)) return;
   crashed = true;
   speed = 0;
   ui.setSpeed(speed);
   ui.openError(
-    () => { crashed = false; speed = 1; ui.setSpeed(speed); },
+    () => { crashed = false; selectedId = null; tool = null; ghost = null; speed = 1; ui.setSpeed(speed); }, // QA 14.12.: no loop
     () => {
       crashed = false;
       const saved = saver.load();

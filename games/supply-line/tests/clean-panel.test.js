@@ -25,3 +25,12 @@ test('Ausbau-Pfade: gleiche Zeilen in beiden Spalten (Subgrid), keine Preise unt
   assert.match(ui, /slot\('dmain', mainEl\), slot\('dbar', barEl\)/);
   assert.match(ui, /chainEl \?\? el\('div', \{ class: 'dslot upchain' \}\)/);
 });
+
+test('QA 14.12.: Werke, Depots und HQ haben keine Turm-Pfade – das Fenster liest paths nie ohne Prüfung', () => {
+  const panel = readFileSync(new URL('../src/infopanel.js', import.meta.url), 'utf8');
+  // The per-frame patch (outside the `if (model.paths)` build block) runs for every building.
+  assert.ok(!/infoRefs\.all\w+ = model\.paths\.map\(/.test(panel), 'model.paths ist bei Gebäuden ohne Turm null');
+  // The smoke run opens a work, a workshop and the HQ, and a crash in the frame loop is a console error.
+  const hooks = readFileSync(new URL('../src/devhooks.js', import.meta.url), 'utf8');
+  assert.match(hooks, /\['sawmill', 'boltshop', 'hq'\]/);
+});

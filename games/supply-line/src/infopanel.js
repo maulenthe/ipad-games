@@ -443,8 +443,9 @@ export function createInfoPanel(info, host) {
     });
     if (infoRefs.depot) patchDepot(infoRefs.depot, model.upgrade);
     if (infoRefs.factory) patchFactory(infoRefs.factory, model.factory);
-    infoRefs.allModel = model.paths.map((p) => p.all);
-    infoRefs.allName = model.paths.map((p) => p.name);
+    // QA 14.12.: works, depots and the HQ have no tower paths (paths: null).
+    infoRefs.allModel = model.paths?.map((p) => p.all) ?? [];
+    infoRefs.allName = model.paths?.map((p) => p.name) ?? [];
     infoRefs.allId = model.id;
     patchAll();
     infoRefs.costs?.forEach((c, i) => {
