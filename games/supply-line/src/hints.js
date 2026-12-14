@@ -90,7 +90,7 @@ export function warning(state, front = null) {
     const who = front.enemies === 1 ? t('Ein Gegner zieht') : t('{n} Gegner ziehen', { n: front.enemies });
     // QA 2026-12-01: the short line fits the banner whole („Front bricht: 4 durch“), the second line says what to build.
     return { kind: 'danger', id: `front:${front.type}`, text: `${t('⚠ Front bricht: {who} an leeren {plural} vorbei.', { who, plural })} ${advice}`.trim(),
-      short: t('Front bricht: {n} durch', { n: front.enemies }), act: step?.act ?? actDry(front.type), focus: front.towers?.[0] ?? null };
+      short: t('Front bricht: {n} durch', { n: front.enemies }), act: step?.act ?? actDry(front.type), focus: step?.maker ?? front.towers?.[0] ?? null };
   }
   for (const d of DRY) {
     const type = d[0];
@@ -100,9 +100,9 @@ export function warning(state, front = null) {
     if (!n) continue;
     const step = dryStep(state, type, ids);
     const head = dryHead(d, n);
-    const net = step && step.kind !== 'chain';
+    const net = step && step.kind !== 'chain' && step.kind !== 'steer'; // ★: the goods are short, not the way
     return { kind: 'warn', id: `dry:${type}${net ? ':net' : ''}`, text: `${head}. ${step ? step.text : d[2]}`,
-      short: shortDry(type, n, net), act: step?.act ?? actDry(type), focus: ids[0] };
+      short: shortDry(type, n, net), act: step?.act ?? actDry(type), focus: step?.maker ?? ids[0] }; // ★: tap opens the works
   }
   return null;
 }

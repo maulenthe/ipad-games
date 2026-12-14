@@ -320,15 +320,39 @@ function named(type) {
   return { the: `${neuter ? 'das' : 'die'} ${name}`, it: neuter ? 'ihm' : 'ihr' };
 }
 
-/** The defeat text of steerStarve: title and text with the Vorrang step. */
-export function steerText(state, st, head, airOnly) {
+/**
+ * The ★ step of steerStarve: { why, act, short (≤ 32, the warning line) }. now: the warning in the wave (QA 14.12.,
+ * Frostsee W18: it asked for a new Zeche + Schmelze + Gießerei, though all three stood and the ★ was the cause).
+ */
+export function steerWords(st, airOnly, now = false) {
   const m = named(st.maker);
   const good = low(CONFIG.goods[st.input]?.name ?? st.input);
   const vals = { Maker: m.the[0].toUpperCase() + m.the.slice(1), maker: m.the, it: m.it, taker: named(st.taker).the, good };
-  const why = t('{Maker} bekam zu wenig {good}, denn {taker} ist vorher dran.', vals);
+  const why = now ? t('{Maker} bekommt zu wenig {good}, denn {taker} ist vorher dran.', vals)
+    : t('{Maker} bekam zu wenig {good}, denn {taker} ist vorher dran.', vals);
   const act = airOnly ? t('Tippe vor Luft-Wellen {maker} an und gib {it} ★ Vorrang.', vals)
     : t('Tippe {maker} an und gib {it} ★ Vorrang.', vals);
-  return { title: t('Durchbruch: {maker} ohne {good}', { maker: def(st.maker).name, good }), text: `${head} ${why} ${act}` };
+  return { why, act, short: t('★ Vorrang an {maker}', vals) };
+}
+
+/** The defeat text of steerStarve: title and text with the Vorrang step. */
+export function steerText(state, st, head, airOnly) {
+  const w = steerWords(st, airOnly);
+  const good = low(CONFIG.goods[st.input]?.name ?? st.input);
+  return { title: t('Durchbruch: {maker} ohne {good}', { maker: def(st.maker).name, good }), text: `${head} ${w.why} ${w.act}` };
+}
+
+/**
+ * QA 14.12. (Frostsee W18, ★ at the flak works): 4 crossbows and 4 mortars stood empty, the tie named bolts
+ * („+5 Sägewerke“) – but the foundry waited behind the ★ and a ★ at the foundry held the wave without loss.
+ * Of the empty towers, the gap whose makers wait behind a ★ (steerStarve) comes first; else supplyGap.
+ */
+function steerFirstGap(state, ids) {
+  const ammo = (id) => def(state.buildings.find((b) => b.id === id)?.type)?.tower?.ammo;
+  for (const good of new Set(ids.map(ammo))) {
+    if (good && steerStarve(state, good)) return supplyGap(state, ids.filter((id) => ammo(id) === good));
+  }
+  return supplyGap(state, ids);
 }
 
 /**
@@ -547,7 +571,7 @@ function causeReport(state, needs = null) {
   if (supplyCase || airEmpty.length) {
     if (!supplyCase) base.empty = airEmpty; // the map marks the dry flak
     // QA 2026-11-30: name the one missing building and the one action (icon = that building).
-    const g = supplyGap(state, supplyCase ? empty : airEmpty);
+    const g = steerFirstGap(state, supplyCase ? empty : airEmpty);
     const goodName = g ? CONFIG.goods[g.good]?.name ?? g.good : '';
     const good = low(goodName); // English: the good in lower case inside the sentence
     const towersName = g ? B.plural[g.tower] ?? def(g.tower).name : '';

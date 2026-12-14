@@ -1136,6 +1136,8 @@ export const EN = {
     // QA 2026-12-06 (Frostsee): Vorrang as the defeat cause (breach.js steerText).
     '{n} von {of} {towers} waren in Welle {wave} leer.': '{n} of {of} {towers} were empty in wave {wave}.',
     '{Maker} bekam zu wenig {good}, denn {taker} ist vorher dran.': '{Maker} got too little {good}: {taker} comes first.',
+    '{Maker} bekommt zu wenig {good}, denn {taker} ist vorher dran.': '{Maker} gets too little {good}: {taker} comes first.',
+    '★ Vorrang an {maker}': '★ priority to {maker}',
     'Tippe vor Luft-Wellen {maker} an und gib {it} ★ Vorrang.': 'Before air waves, tap {maker} and give {it} ★ priority.',
     'Tippe {maker} an und gib {it} ★ Vorrang.': 'Tap {maker} and give {it} ★ priority.',
     'Durchbruch: {maker} ohne {good}': 'Breach: {maker} without {good}',

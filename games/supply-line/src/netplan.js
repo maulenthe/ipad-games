@@ -11,6 +11,7 @@ import { depotLoadLevel, depotCap } from './sim/logistics.js';
 import { learnBlock } from './sim/learn.js';
 import { terrainUnused, checkDepotUpgrade, capOf } from './sim/tech.js';
 import { ammoBalance, fixAdvice, missingLink, linkAdvice } from './sim/supply.js';
+import { steerStarve, steerWords } from './sim/breach.js';
 
 const P = CONFIG.netplan;
 
@@ -529,6 +530,12 @@ export function nodeStep(node) {
 export function dryStep(state, type, ids = [], offline = false) {
   if (offline) return { kind: 'net', act: ACT_NET, text: OFF_NET_TEXT };
   const good = def(type).tower?.ammo;
+  // QA 14.12. (Frostsee W18): the chain stands, but its works waits behind a ★ – the ★ is the step, not more works.
+  const st = good && !missingLink(state, good) ? steerStarve(state, good) : null;
+  if (st) {
+    const w = steerWords(st, !!def(type).tower.air, true);
+    return { kind: 'steer', act: w.short, text: `${w.why} ${w.act}`, maker: state.buildings.find((b) => b.type === st.maker)?.id ?? null };
+  }
   const chain = good ? chainAdvice(state, good) : null;
   if (chain) return { kind: 'chain', act: chain.act, text: chain.text };
   const towers = ids.map((id) => state.buildings.find((x) => x.id === id)).filter(Boolean);

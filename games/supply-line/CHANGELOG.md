@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.338.2 – 2026-12-14 · Frostsee: Warnung und Endfenster nennen den ★ Vorrang
+- **Fehlt einem Werk Eisen, weil ein anderes Werk ★ Vorrang hat, sagt das Spiel das jetzt auch.** Beispiel Frostsee Welle 18 mit ★ am Flakwerk: Die Warnung zeigt „★ Vorrang an die Gießerei“. Ein Tipp darauf öffnet die Gießerei mit ihrem ★-Schalter.
+- Vorher verlangte die Warnung eine neue Zeche, Schmelze und Gießerei (alle drei standen schon). Das Endfenster verlangte 5 Sägewerke. Mit diesem Rat hast du wieder verloren.
+- Das Endfenster sagt jetzt: „Die Gießerei bekam zu wenig Eisen, denn das Flakwerk ist vorher dran. Tippe die Gießerei an und gib ihr ★ Vorrang.“ Mit ★ an der Gießerei hält Welle 18 ohne Verlust.
+
 ## v0.338.1 – 2026-12-14 · Fehler behoben: Jedes Gebäude öffnet sein Fenster wieder
 - **Ein Tipp auf ein Werk, ein Depot oder das HQ öffnet wieder sein Fenster.** Seit v0.333.4 kam stattdessen „Etwas ist schiefgelaufen“. Auf dem Frostsee konnte man darum keinem Werk den ★ Vorrang geben.
 - „Weiterspielen“ im Fehlerfenster hebt jetzt die Auswahl auf. So öffnet sich das Fenster nicht sofort wieder.
