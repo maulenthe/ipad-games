@@ -122,9 +122,11 @@ function choosePlots(map, f, tips) {
     const strip = (side) => side === 0 ? [p.col, p.row, p.w, 1] : side === 1 ? [p.col + p.w - 1, p.row, 1, p.h]
       : side === 2 ? [p.col, p.row + p.h - 1, p.w, 1] : [p.col, p.row, 1, p.h];
     const sides = [0, 1, 2, 3].filter((side) => clearAround(map, ...strip(side), f.hedgeGap, (t) => t === TERRAIN.path || t === TERRAIN.bridge));
-    const first = Math.floor(tileHash(p.col, p.row, 76) * sides.length);
-    const hedges = !sides.length ? [] : sides.length === 1 || tileHash(p.col, p.row, 77) < 0.5 ? [sides[first]]
-      : [sides[first], sides[(first + 1 + Math.floor(tileHash(p.col, p.row, 78) * (sides.length - 1))) % sides.length]];
+    // ART AD3: a wide field gets an L (one row, one column, joined at a corner), a narrow one a single hedge
+    const pick = (list, salt) => list[Math.floor(tileHash(p.col, p.row, salt) * list.length)];
+    const rows = sides.filter((side) => side % 2 === 0);
+    const cols = sides.filter((side) => side % 2 === 1);
+    const hedges = !sides.length ? [] : p.w >= f.hedge.lMin && rows.length && cols.length ? [pick(rows, 76), pick(cols, 77)] : [pick(sides, 78)];
     out.push({ col: p.col, row: p.row, w: p.w, h: p.h, tone: out.length % f.tones.length, across, hedges });
     area += p.w * p.h;
   }
@@ -162,30 +164,65 @@ export function drawFields(g, map, T, f, shadow, tips) {
       else for (let fy = y + m; fy <= y + h - m; fy += step) { g.moveTo(x + m, fy); g.lineTo(x + w - m, fy); }
       g.stroke();
     }
-    const H = f.hedge;
-    for (const side of p.hedges) {
-      const along = side === 0 || side === 2;
-      const len = (along ? w : h) - 2 * H.gate * T;
-      const n = Math.max(1, Math.floor(len / (H.gap * T)) + 1);
-      const sx = side === 1 ? x + w : x;
-      const sy = side === 2 ? y + h : y;
-      for (let pass = 0; pass < 3; pass++) {
-        g.fillStyle = pass === 0 ? shadow : pass === 1 ? H.color : H.light;
-        for (let i = 0; i < n; i++) {
-          const t = H.gate * T + (n > 1 ? (i * len) / (n - 1) : len / 2);
-          const k = tileHash(p.col + i, p.row + side, 79);
-          const d = (H.size[0] + k * (H.size[1] - H.size[0])) * T;
-          const j = (tileHash(p.col + i, p.row + side, 80) - 0.5) * H.jitter * T; // a hedge, not a string of pearls
-          const bx = along ? x + t : sx + j;
-          const by = along ? sy + j : y + t;
-          g.beginPath();
-          if (pass === 0) g.arc(bx + H.shadow[0] * T, by + H.shadow[1] * T, d / 2, 0, TAU);
-          else if (pass === 1) g.arc(bx, by, d / 2, 0, TAU);
-          else g.arc(bx - d * 0.2, by - d * 0.2, (H.dot / 2) * T, 0, TAU);
-          g.fill();
-        }
-      }
+    drawHedges(g, p, x, y, w, h, T, f.hedge, shadow);
+  }
+}
+
+/** AD3: bushes along each hedge side (no gate at the corner of an L), a tree at the open end, shadow first. */
+function drawHedges(g, p, x, y, w, h, T, H, shadow) {
+  const L = p.hedges.length === 2;
+  const bushes = [];
+  const trees = [];
+  const bands = [];
+  for (const side of p.hedges) {
+    const along = side === 0 || side === 2;
+    const len = along ? w : h;
+    // the corner end of an L: a row meets the column at its right end when the column is the right side (1), a column
+    // meets the row at its top end when the row is the top side (0)
+    const other = L ? p.hedges.find((o) => o !== side) : -1;
+    const cornerAtEnd = L && (along ? other === 1 : other === 2);
+    const a0 = L && !cornerAtEnd ? 0 : H.gate * T;
+    const a1 = L && cornerAtEnd ? len : len - H.gate * T;
+    const sx = side === 1 ? x + w : x;
+    const sy = side === 2 ? y + h : y;
+    const at = (t, j = 0) => (along ? [x + t, sy + j] : [sx + j, y + t]);
+    let i = 0;
+    for (let t = a0; t <= a1; i++) {
+      const k = tileHash(p.col + i, p.row + side, 79);
+      const j = (tileHash(p.col + i, p.row + side, 80) - 0.5) * H.jitter * T; // a hedge, not a string of pearls
+      bushes.push([...at(t, j), (H.size[0] + k * (H.size[1] - H.size[0])) * T]);
+      t += (H.gap[0] + tileHash(p.col + i, p.row + side, 81) * (H.gap[1] - H.gap[0])) * T;
     }
+    const treeAtEnd = L ? !cornerAtEnd : tileHash(p.col, p.row + side, 84) < 0.5;
+    trees.push(at(treeAtEnd ? a1 : a0));
+    bands.push([...at(a0), ...at(a1)]);
+  }
+  const R = H.tree;
+  const d = R.size * T;
+  // the band under the bushes: one green body, the bushes are its crowns (shadow first, the body after all shadows)
+  const band = (color, dx, dy) => {
+    g.lineCap = 'round';
+    g.lineWidth = H.band * T;
+    g.strokeStyle = color;
+    g.beginPath();
+    for (const [x0, y0, x1, y1] of bands) { g.moveTo(x0 + dx, y0 + dy); g.lineTo(x1 + dx, y1 + dy); }
+    g.stroke();
+    g.lineCap = 'butt';
+  };
+  band(shadow, H.shadow[0] * T, H.shadow[1] * T);
+  g.fillStyle = shadow;
+  for (const [bx, by, s] of bushes) { g.beginPath(); g.arc(bx + H.shadow[0] * T, by + H.shadow[1] * T, s / 2, 0, TAU); g.fill(); }
+  for (const [tx, ty] of trees) { g.beginPath(); g.arc(tx + R.shadow[0] * T, ty + R.shadow[1] * T, d / 2, 0, TAU); g.fill(); }
+  band(H.color, 0, 0);
+  g.fillStyle = H.color;
+  for (const [bx, by, s] of bushes) { g.beginPath(); g.arc(bx, by, s / 2, 0, TAU); g.fill(); }
+  g.fillStyle = H.light;
+  for (const [bx, by, s] of bushes) { g.beginPath(); g.arc(bx - s * 0.2, by - s * 0.2, (H.dot / 2) * T, 0, TAU); g.fill(); }
+  for (const [tx, ty] of trees) {
+    g.fillStyle = R.crown;
+    g.beginPath(); g.arc(tx, ty, d / 2, 0, TAU); g.fill();
+    g.fillStyle = R.light;
+    g.beginPath(); g.arc(tx - d * 0.2, ty - d * 0.2, (R.dot / 2) * T, 0, TAU); g.fill();
   }
 }
 
@@ -216,7 +253,6 @@ export function drawTips(g, map, T, f, shadow, tips, hidden) {
       grad = g.createConicGradient(Math.PI / 4, px, py); // 0 = towards the bottom right
       grad.addColorStop(0, f.shade);
       grad.addColorStop(0.5, f.light);
-      grad.addColorStop(0.97, f.ridge);
       grad.addColorStop(1, f.shade);
     } else {
       const e = f.soft * T;
@@ -226,6 +262,11 @@ export function drawTips(g, map, T, f, shadow, tips, hidden) {
     }
     g.fillStyle = grad;
     g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, TAU); g.fill();
+    // AD3: the ridge – where both flanks meet, from the peak down to the rim at the bottom right
+    g.strokeStyle = f.ridge.color;
+    g.lineWidth = f.ridge.w;
+    g.lineCap = 'round';
+    g.beginPath(); g.moveTo(px, py); g.lineTo(cx + rx * Math.SQRT1_2, cy + ry * Math.SQRT1_2); g.stroke();
     // a rail track from the foot (west) up to the peak: dark bed, two brass lines
     const fx = cx - rx * 0.96;
     const fy = cy + ry * 0.2;
@@ -238,7 +279,7 @@ export function drawTips(g, map, T, f, shadow, tips, hidden) {
     g.beginPath(); g.moveTo(fx, fy); g.lineTo(px, py); g.stroke();
     g.lineCap = 'butt';
     g.strokeStyle = f.rail.line;
-    g.lineWidth = 1;
+    g.lineWidth = f.rail.lineW;
     const o = f.rail.bedW * T * 0.3;
     g.beginPath();
     g.moveTo(fx + nx * o, fy + ny * o); g.lineTo(px + nx * o, py + ny * o);

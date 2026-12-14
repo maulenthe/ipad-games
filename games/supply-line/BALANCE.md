@@ -2,6 +2,19 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-14 – v0.343.0, Weichen im gleichen Platz: welcher Weg gewinnt? (SL-Lead, `tests/switch-niche-try.mjs`)
+Hauptbot je Karte mit seinem besten Plan aus `tech-pick.mjs` (Tabelle unten), Normal, Seed 1. Je Weiche beide Seiten im gleichen Forschungs-Platz (die Seite im Plan getauscht; fehlt die Weiche, an ihrem frühesten Platz und am Ende; Weiche II mit der Weiche-I-Seite des Plans oder mit jeder). Kohlental hat keine Weiche. „Besser“ = mehr ♥, bei Gleichstand ≥ 1 Punkt mehr Turmzeit mit Munition.
+| Weiche | Seite A gewinnt auf | Seite B gewinnt auf | sonst gleich |
+|---|---|---|---|
+| Fließband / Forschungsflügel | Hafenfestung, Frostsee, Ausgeschöpft, Nordlager | Messingküste, Bergpass (18 → 20 ♥), Eisgang (13 → 15 ♥) | 7 |
+| Schnellträger / Lastkarren | Vorposten (14 / 11 ♥) | 8 Karten (Hafenfestung 15 / 1 ♥, Frostsee 19 / 7 ♥) | 5 |
+| Hartkern / Weitblick | Eisgang (15 / 13 ♥) | Messingküste (9 / 16 ♥), Polarnacht (4 / 13 ♥), Hafenfestung, Gletscher | 9 |
+| Feldwerkstatt / Akkord | – | Hafenfestung (nur Turmzeit) | 13 |
+| Umschlaghalle / Fernversorgung | Salzküste, Vorposten, Hafenfestung (15 / 10 ♥) | – | 11 |
+| Notmunition / Exerzierplatz | Polarnacht (nur Turmzeit) | – | 13 |
+**Gegenprobe:** Exerzierplatz mit +30 % Schaden statt +15 % und Feldwerkstatt mit −40 % statt −25 % ändern auf keiner der 14 Karten ein Ergebnis.
+**Folgerung:** Die Suche von `tech-pick.mjs` hängt Knoten nur hinten an; im frühen Platz sind Forschungsflügel, Hartkern und Akkord auf einzelnen Karten die bessere Wahl. Die drei Knoten der Weiche II (Feldwerkstatt, Fernversorgung, Exerzierplatz) ändern das Ergebnis nie: Sie kommen spät (Weiche II kostet 220–400 FP), die Bots bauen feste Plätze (Radius zählt nicht) und geben Gold nach fester Regel aus (Rabatt zählt kaum), und mehr Schaden ändert ♥ nicht, solange die Munition die Grenze ist. Mehr Zahl hilft hier nicht – die Weiche II braucht ein anderes Ziel (Ebenen-Umbau, Probe, Idee im BACKLOG).
+
 ## 2026-12-14 – v0.341.4, Bot wählt seine Forschung selbst; Schnellträger mit Durchsatz (SL-Lead, `tests/tech-pick.mjs`)
 Hauptbot je Karte (erste Zeile `lesson-margins.mjs`, Frostsee jetzt mit `grow` wie `frostsee.test.js`: 19 ♥), Normal, Seed 1. Der Bot behält Bauliste und Ketten-Forschung und füllt die übrigen Forschungs-Plätze seiner Liste aus einem Plan (`playBot` Option `plan`). Suche: gierig je Knoten ans Ende (Sieg-♥, sonst Welle; Gleichstand: Anteil Turmzeit mit Munition +1 Punkt), dann je Weiche die andere Seite, dann jeden Knoten streichen, der nichts bringt.
 | Karte | Liste | ohne Forschung | Plan (bestes Ergebnis) |

@@ -97,13 +97,19 @@ const BIOMES = {
       // clover #95a866 (AC1) is 5.5 L* below the ground – the limit ±5 L* wins: #9aac68 (−3.9 L*)
       tones: [{ color: '#c4bd7a', furrows: true }, { color: '#9aac68', furrows: false }, { color: '#b8b48a', furrows: true }],
       furrow: { color: 'rgba(90,90,50,0.12)', gap: 0.25, inset: 0.15 },
-      hedge: { color: '#5f7a45', light: '#7f9a58', size: [0.16, 0.22], gap: 0.22, jitter: 0.06, dot: 0.06, gate: 0.3, shadow: [0.03, 0.04] } },
+      // ART AD3: bushes 0.14–0.24 tiles apart 0.18–0.26 (tileHash), from `lMin` tiles wide an L on 2 sides joined at a
+      // corner, one tree at the open end of each hedge (shadow Q2); a band 0.12 tiles wide under the bushes joins them
+      hedge: { color: '#5f7a45', light: '#7f9a58', size: [0.14, 0.24], gap: [0.18, 0.26], jitter: 0.06, dot: 0.06, gate: 0.3, shadow: [0.03, 0.04], band: 0.12,
+        lMin: 4, tree: { size: 0.4, crown: '#6a8a4a', light: '#7f9a58', dot: 0.12, shadow: [0.08, 0.1] } } },
     // ART AC3 „Eine Halde als Wahrzeichen“: one spoil tip (Kohlental 1, else ≤ 2), the only thing with height outside
     // the network; nearest to the HQ outside its ring (the first picture). Hidden under a building (tipCover).
     tip: { hqFree: 4, pathGap: 2, oreGap: 4, apart: 8, max: 2, limit: { kohlental: 1 },
-      size: 2.0, oval: 0.8, peak: [-0.1, -0.1], soft: 0.12, light: '#948e80', shade: '#5e594f', ridge: '#77715f',
-      drop: 0.25, tuft: { color: '#95a866', size: 0.10, count: [10, 14] },
-      rail: { bed: '#6f675c', bedW: 0.10, line: '#d4a24c' } },
+      // ART AD3 „Halde mit Höhe“: peak off-centre to the top left (the cone leans into the light), darker flanks
+      // (light : shade ≥ 2 : 1), a ridge line from the peak to the bottom right, a longer shadow, a dark rail bed
+      size: 2.0, oval: 0.8, peak: [-0.22, -0.22], soft: 0.12, light: '#8a8478', shade: '#4d4840',
+      ridge: { color: 'rgba(47,44,39,0.45)', w: 1.5 },
+      drop: 0.35, tuft: { color: '#95a866', size: 0.10, count: [10, 14] },
+      rail: { bed: '#3e3830', bedW: 0.12, line: '#d4a24c', lineW: 1.5 } },
     // ART Q2: flyers over the meadow – a dark contour and a ground shadow to the bottom right (tiles, opacity)
     air: { outline: '#2a2f2c', outlineW: 1.5, shadow: [0.25, 0.25], shadowA: 0.30 },
     grid: '#2c3320', plate: '#8f9a66', // plate: raw site plate (ART I1) a step darker than the meadow, not lighter

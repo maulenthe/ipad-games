@@ -122,3 +122,33 @@ test('AC3 spoil tips: ≤ 2 per map, off path, coal and ore, outside the HQ ring
   assert.equal(tipCover(map, D.tip, [{ type: 'tower', col: t.col + 2, row: t.row }], size), '', 'next to it stays');
   assert.equal(tipCover(getMap('kohlental'), undefined, [], size), '', 'no tips without the day plate');
 });
+
+test('AD3 hedges: a field ≥ 4 tiles wide with a free row and column side gets an L, a narrow field one hedge', () => {
+  let ls = 0;
+  for (const id of chapterOne) {
+    const map = getMap(id);
+    for (const p of fieldPlots(map, F, tipSpots(map, D.tip))) {
+      assert.ok(p.hedges.length <= 2, `${id}: ≤ 2 hedge sides`);
+      if (p.hedges.length === 2) {
+        assert.ok(p.w >= F.hedge.lMin, `${id}: an L only from ${F.hedge.lMin} tiles wide`);
+        assert.deepEqual(p.hedges.map((s) => s % 2).sort(), [0, 1], `${id}: one row and one column side`);
+        ls++;
+      } else if (p.w < F.hedge.lMin) assert.ok(p.hedges.length <= 1, `${id}: a narrow field has one hedge`);
+    }
+  }
+  assert.ok(ls >= 2, `${ls} hedges as an L`);
+  assert.ok(F.hedge.gap[0] >= 0.18 && F.hedge.gap[1] <= 0.26 && F.hedge.size[0] === 0.14 && F.hedge.size[1] === 0.24);
+});
+
+test('AD3 spoil tip: light : shade flank ≥ 2 : 1, peak to the top left, darker than the meadow', () => {
+  const T = D.tip;
+  const lum = (hex) => {
+    const lin = (v) => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+    const n = parseInt(hex.slice(1), 16);
+    return 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+  };
+  assert.ok((lum(T.light) + 0.05) / (lum(T.shade) + 0.05) >= 2, 'light : shade ≥ 2 : 1');
+  assert.ok(lstar(T.light) < lstar(D.ground), 'the tip stays below the meadow');
+  assert.deepEqual(T.peak, [-0.22, -0.22]);
+  assert.ok(T.drop >= 0.35, 'the highest thing casts the longest shadow');
+});

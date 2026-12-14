@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.343.0 – 2026-12-14 · Die Halde steht hoch, Hecken wachsen am Stück
+- **Die Halde in Kapitel I hat jetzt Höhe.** Die Spitze sitzt oben links, die Flanken sind dunkler, und ein Grat läuft von der Spitze nach unten rechts. Der Schatten fällt weiter. Die Lore fährt auf einem dunklen Gleisbett mit Messing-Schienen nach oben.
+- **Hecken sind keine Perlenkette mehr.** Die Büsche sind verschieden groß und stehen auf einem grünen Band. Ein breites Feld (ab 4 Feldern) hat seine Hecke an zwei Seiten als L, an einer Ecke verbunden. Am offenen Ende jeder Hecke steht ein Baum.
+- **Gemessen (keine Spieländerung):** Die Forschungs-Weichen fragen jetzt beide Wege im gleichen Platz ab. Forschungsflügel, Hartkern und Akkord sind auf einzelnen Karten die bessere Wahl. Feldwerkstatt, Fernversorgung und Exerzierplatz ändern das Ergebnis der Bots nie, auch mit +30 % Schaden nicht. Tabelle in `BALANCE.md`.
+
 ## v0.342.0 – 2026-12-14 · Sägewerke als Holzdeck, Turmsockel aus Gusseisen
 - **Bei Tag steht jeder Förderer auf einem dunklen Bohlen-Deck.** Sägewerk, Mine, Zeche, Ölpumpe, Saline, Gasbohrung und Kupfermine sind keine hellen Karten mehr. Das Deck hat Fugen, eine Lichtkante oben links und einen Schatten. Das Zeichen darauf ist hell (Metall und Messing). So liest du die Mitte als Holzplatz und Bergwerk, nicht als Knöpfe. Steht ein Förderer still, wird sein Zeichen blasser, das Deck bleibt.
 - **Im Winter (Kapitel III) liegt Schnee auf der oberen Kante des Decks.**
