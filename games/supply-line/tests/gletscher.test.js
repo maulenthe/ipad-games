@@ -18,7 +18,9 @@ import { marginCrevasses, ogivesOf, drawWinterStatic } from '../src/winterview.j
 import { EN } from '../src/lang/en.js';
 import { THEME } from '../src/theme.js';
 import { playBot } from './helpers.js';
-import { PASSIVE_G, ICE_G, VALLEY_G, CORNER_G } from './bots-glacier.js';
+import { PASSIVE_G, ICE_G, STAY_G, VALLEY_G, CORNER_G } from './bots-glacier.js';
+import { initReserves } from '../src/sim/reserves.js';
+import { mapFields } from '../src/sim/fields.js';
 
 const ICE = [[20, 15], [20, 12], [22, 10], [24, 8], [25, 6]]; // over the glacier to the pocket
 const STRIP = [[20, 15], [23, 15], [25, 13], [26, 11], [26, 8]]; // along the flat strip beside the east road
@@ -46,7 +48,7 @@ test('Gletscher is map 13: chapter III, winter, a glacier; chain F is there and 
   const s = camp();
   for (const type of ['gaswell', 'flakworks', 'flak']) assert.equal(learnBlock(s, type)?.id, 'flak', type);
   const cards = def.campaign.learn;
-  assert.deepEqual(cards.map((c) => c.id), ['glacier', 'flak', 'saboteur']);
+  assert.deepEqual(cards.map((c) => c.id), ['glacier', 'flak', 'saboteur', 'ore']);
   assert.equal(cards[0].slopeFlash, true, 'the glacier lights up when its card opens');
   assert.ok(def.campaign.waves.some((w) => w.add?.some(([type]) => type === 'saboteur')), 'saboteurs come');
   assert.ok(def.campaign.waves.some((w) => w.add?.some(([type]) => type === 'airship')), 'air ships come');
@@ -69,8 +71,9 @@ test('own face: the road runs round the glacier like an Ω; the HQ stands below 
   // The HQ stands in the forefield below the snout, between the two roads; the meltwater lake lies between them.
   assert.ok(def.hq.row > gh && def.hq.col > 13 && def.hq.col + 1 < 27, 'HQ in the forefield');
   assert.ok(map.wetAt(20, gh) && !map.wetAt(20, gh - 1), 'the lake below the snout');
-  // The only ore lies in the pocket between the ice and the east road – there the road passes four times.
-  assert.deepEqual(def.resources.ore, [[26, 5, 2, 2]]);
+  // The first ore lies in the pocket between the ice and the east road – there the road passes four times. The second
+  // (Die Tasche wird leer, 14.12.) on the north edge beyond the top road.
+  assert.deepEqual(def.resources.ore, [[26, 5, 2, 2], [19, 0, 3, 3]]);
   const sees = (c, r, range) => def.path.slice(1).filter((p, i) => {
     const [a, b] = [def.path[i], p].map(([x, y]) => ({ x: x + 0.5, y: y + 0.5 }));
     return segDist(c + 0.5, r + 0.5, a, b) <= range;
@@ -140,6 +143,32 @@ test('bots: passive loses; both ways win (30–46 min), saboteurs cut only the s
   const easy = playBot(ICE_G, { ...opts, difficulty: 'easy' });
   assert.equal(easy.phase, 'won');
   t.diagnostic(`Eis ${ice.lives} ♥ ${(ice.time / 60).toFixed(1)} Min. (Tasche ${pocket} Treffer) · Rand ${strip.lives} ♥, ${strip.stats.cuts} Schnitte · Leicht ${easy.lives} ♥`);
+});
+
+test('Die Tasche wird leer: only ore runs dry; the pocket is empty around W16, the vein on the north edge lasts', (t) => {
+  const r = initReserves(ID);
+  const fields = mapFields(getMap(ID));
+  const pocket = fields.findIndex((f) => f.kind === 'ore' && f.tiles.has(5 * 40 + 26));
+  const north = fields.findIndex((f) => f.kind === 'ore' && f.tiles.has(0 * 40 + 19));
+  assert.ok(pocket >= 0 && north >= 0, 'two ore fields');
+  assert.ok(r[north] > 2 * r[pocket], `the vein holds more: ${r[north]} vs ${r[pocket]}`);
+  fields.forEach((f, i) => { if (f.kind !== 'ore') assert.equal(r[i], null, `${f.kind} never runs dry`); });
+  // Over the ice the vein is two depots away from the pocket way; the mines there are in the network.
+  const s = camp();
+  for (const [c, rr] of [...ICE, [22, 7], [22, 4]]) build(s, 'depot', c, rr);
+  const vein = build(s, 'mine', 20, 2);
+  assert.ok(getNetwork(s).online(vein), 'a mine at the north vein is online');
+  // Bots: the main bot moves its mines north and wins; the same bot without the vein runs dry and loses.
+  const opts = { mapId: ID, rules: 'campaign', spend: true };
+  let dry = 0;
+  const ice = playBot(ICE_G, { ...opts, onWave: (st) => { if (!dry && st.reserves[pocket] === 0) dry = st.wave; } });
+  assert.ok(dry >= 14 && dry <= 19, `the pocket is empty in wave ${dry}`);
+  assert.equal(ice.phase, 'won');
+  assert.ok(ice.buildings.some((b) => b.type === 'mine' && b.row < 3 && b.status !== 'depleted'), 'mines at the vein');
+  const stay = playBot(STAY_G, opts);
+  assert.equal(stay.phase, 'lost', `without the vein: ${stay.lives} ♥`);
+  assert.ok(stay.wave > dry, `it falls after the pocket is empty (W${stay.wave})`);
+  t.diagnostic(`Tasche leer W${dry} · mit der Ader ${ice.lives} ♥ · ohne L${stay.wave}`);
 });
 
 test('Luftweg: flyers fly straight over the forefield below the snout; the flak belongs there, not by the roads', (t) => {

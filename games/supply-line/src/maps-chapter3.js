@@ -195,6 +195,11 @@ export const CHAPTER_3 = {
     biome: 'winter',
     cols: 40,
     rows: 26,
+    // Die Tasche wird leer (14.12., Kurs „Karten länger und tiefer“; before: no ♥ lost from W9 to W21): only ore runs
+    // dry (sim/reserves.js, map 8). 37 per tile grows with the late waves (config.js) to 80: the pocket (4 tiles) is
+    // empty around W16; the big vein on the north edge (9 tiles) lasts to the end. tests/glacier-mid-try.mjs: ice +
+    // north 12 ♥, edge + north 7 ♥, both without the vein L18.
+    deplete: { ore: 37 },
     // The glacier: columns 15–25, rows 0–12, flowing south. Column 14 (west) and column 26 (east) are the flat strips
     // between the ice and the road.
     slopes: [[15, 0, 11, 13]],
@@ -212,19 +217,20 @@ export const CHAPTER_3 = {
       water: [[17, 13, 7, 2]], // the meltwater lake below the snout
       forest: [[15, 16, 2, 2], [17, 21, 2, 2], [23, 19, 2, 2], [4, 12, 3, 2], [33, 13, 3, 2], [8, 23, 3, 2], [32, 5, 2, 2]],
       coal: [[21, 16, 2, 2]], // beside the HQ
-      // Only in the pocket high on the east flank (columns 26–28, rows 4–8, between the ice and the road).
-      ore: [[26, 5, 2, 2]],
+      // The pocket high on the east flank (columns 26–28, rows 4–8, between the ice and the road), then the vein on the
+      // north edge beyond the top road (over the ice: 2 depots; along the east edge: 3, next to the road).
+      ore: [[26, 5, 2, 2], [19, 0, 3, 3]],
       oil: [[35, 23, 2, 2]],
       copper: [[3, 3, 2, 2]],
     },
     where: {
       forest: 'neben dem HQ',
-      chainB: 'Kohle liegt rechts neben dem HQ. Erz gibt es nur oben am Ostrand des Gletschers: über das Eis oder am Rand entlang.',
+      chainB: 'Kohle liegt rechts neben dem HQ. Erz liegt oben am Ostrand des Gletschers: über das Eis oder am Rand entlang. Später am Nordrand.',
       chainC: 'Die Ölquelle liegt rechts unten, jenseits der Straße.',
       chainD: 'Kupfer liegt links oben, jenseits der Straße. Die Wickelei braucht auch Kohle.',
       chainF: 'Gas gibt es am Schmelzsee unter der Gletscherzunge.',
     },
-    wonTip: 'Der Gletscher hält. Dein Erz kommt aus der Tasche am Ostrand.',
+    wonTip: 'Der Gletscher hält. Dein Erz kam aus der Tasche am Ostrand und dann vom Nordrand.',
     campaign: {
       // Own face 08.12. (Ω round the glacier): kept from the old shape.
       hp: 1.02, // CEO 05.12.: ranks + Verbund everywhere, 0.85 × 1.2 (bot measurement)
@@ -242,8 +248,9 @@ export const CHAPTER_3 = {
         { wave: 15, add: [['colossus', 1, 1, 20], ['saboteur', 4, 2, 10], ['airship', 3, 3, 16]] },
       ],
       tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve', ...SWITCHES],
-      // Third star: few depots – one way to the ore, not two (ice or strip: 5 depots, plus 4 for the two corners).
-      challenge: { kind: 'maxBuilt', type: 'depot', n: 9, plural: 'Depots' },
+      // Third star: few depots – one way to the ore, not two (ice or strip: 5 depots, plus 4 for the two corners, plus 2
+      // over the ice to the north vein; the edge needs 3 there).
+      challenge: { kind: 'maxBuilt', type: 'depot', n: 11, plural: 'Depots' },
       learn: [
         {
           id: 'glacier', opens: [], when: { built: 'crossbow' }, slopeFlash: true, locked: 'Kommt mit deiner ersten Armbrust.',
@@ -266,6 +273,14 @@ export const CHAPTER_3 = {
           text: 'Saboteure bleiben an der ersten Depot-Verbindung nahe am Pfad stehen und kappen sie für 50 s. Liegt eine Verbindung nahe am Pfad, zeigt ein violetter Ring vorher, welche. Stelle Türme an der Kreuzung auf Ziel „Netz“.',
           tipHead: 'So geht’s:',
           tip: 'Ein Weg am Ostrand braucht Türme an der Ostecke. Über den Gletscher bist du sicher.',
+        },
+        {
+          // Die Tasche wird leer (14.12.): the bots mine the pocket from W8; it is empty around W16.
+          id: 'ore', opens: [], when: { after: 10 }, locked: 'Kommt nach Welle 10.',
+          title: 'Die Tasche wird leer', icon: 'mine',
+          text: 'Das Erz in der Tasche am Ostrand reicht nur bis etwa Welle 16. Oben am Nordrand, jenseits der Straße, liegt eine große Erzader. Ohne Erz fehlen dir Granaten und Schrapnell.',
+          tipHead: 'So geht’s:',
+          tip: 'Bau vor Welle 16 zwei Depots über das Eis nach Norden und zwei Minen an die Ader. Die Zahl am Feld zeigt, wie viel Erz noch liegt.',
         },
       ],
     },
@@ -584,12 +599,12 @@ export const CHAPTER_3_EN = {
     idea: 'Glacier and saboteurs',
     where: {
       forest: 'next to the HQ',
-      chainB: 'Coal lies right of the HQ. Ore lies only high on the east side of the glacier: over the ice or along its edge.',
+      chainB: 'Coal lies right of the HQ. Ore lies high on the east side of the glacier: over the ice or along its edge. Later on the north edge.',
       chainC: 'The oil well lies bottom right, beyond the road.',
       chainD: 'Copper lies top left, beyond the road. The coil works also needs coal.',
       chainF: 'Gas comes from the meltwater lake below the glacier tongue.',
     },
-    wonTip: 'The glacier holds. Your ore comes from the pocket on the east side.',
+    wonTip: 'The glacier holds. Your ore came from the pocket on the east side and then from the north edge.',
     campaign: {
       challenge: { plural: 'depots' },
       learn: [{
@@ -604,6 +619,10 @@ export const CHAPTER_3_EN = {
         locked: 'Comes after wave 6.', title: 'Saboteurs on the east side',
         text: 'Saboteurs stop at the first depot link near the path and cut it for 50 s. If a link lies near the path, a violet ring shows which one first. Set towers at the crossing to target “Net”.',
         tipHead: 'How to:', tip: 'A way along the east side needs towers at the east corner. Over the glacier you are safe.',
+      }, {
+        locked: 'Comes after wave 10.', title: 'The pocket runs dry',
+        text: 'The ore in the pocket on the east side lasts only to about wave 16. High on the north edge, beyond the road, lies a big ore vein. Without ore you have no grenades and no shrapnel.',
+        tipHead: 'How to:', tip: 'Before wave 16, build two depots over the ice to the north and two mines at the vein. The number on the field shows how much ore is left.',
       }],
     },
   },

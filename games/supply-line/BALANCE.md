@@ -2,6 +2,18 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-14 – v0.334.0, Gletscher „Die Tasche wird leer“ (SL-Lead)
+Messung `node tests/glacier-mid-try.mjs`, Kampagne. Vorher: Erz unbegrenzt, kein Hauptbot verlor ♥ zwischen W10 und W21 (Eis 12 ♥: W9 −4, W22 −4). Jetzt: nur Erz versiegt (`deplete.ore` 37, mit den Spätwellen 80 je Feld), die Tasche (4 Felder) ist nach W16 leer, neue Ader am Nordrand (19–21, 0–2, 9 Felder).
+
+| Zeile | Ergebnis |
+|---|---|
+| Eis + Ader (`ICE_G`, 2 Depots nach Norden) | **12 ♥**, 40 Min., 11 Depots |
+| Eis ohne Ader (`STAY_G`) | **L18** (16 → 0) |
+| Rand + Ader (`VALLEY_G`, 3 Depots an der Straße) / ohne | 7 ♥ / L18 |
+| Eisern mit / ohne Ader · Leicht mit / ohne | 2 ♥ / L18 · 30 ♥ / L20 |
+
+Erz je Feld (nach Wachstum) ohne Ader: 45 → L16, 80 → L18, 120 → L21, 200 → L25. Schwäche: Ohne Ader fällt die Linie in einer Welle (Mörser und Flak leer), nicht allmählich – die Lernkarte nach W10 und die Zahl am Feld warnen vorher. Prognose vor W20 meldet für den Hauptbot „Niederlage“, er verliert aber 0 ♥ (schon vorher −11 statt 0: die Prognose rechnet ohne weiteren Bau).
+
 ## 2026-12-14 – v0.333.0, Nordlager „Der letzte Wald“ (SL-Lead)
 Messung `node tests/nord-mid-try.mjs`, Kampagne, Stufe 3 harte Linie wie `nordlager.test.js`. Wald 40 → 30 je Feld: Die Vorposten-Wälder sind nach W15 (Nord) und W21 (Süd) leer, der große Wald südlich der Biegung (18–21, 20–22) war nie genutzt.
 

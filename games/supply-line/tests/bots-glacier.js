@@ -3,7 +3,8 @@
 // (up the west flank), row 3 (over the ice at the top), column 29 / row 9 (round the ore pocket), column 27 (down the
 // east flank), row 21 (east foot) to the gate. Glacier: columns 15–25, rows 0–12; meltwater lake (17–23, 13–14) below
 // the snout. HQ (17–18, 17–18) in the forefield. Forest (15–16, 16–17), coal (21–22, 16–17). Ore only in the pocket
-// (26–27, 5–6) high on the east flank: over the ice or along the flat strip (column 26) beside the east road.
+// (26–27, 5–6) high on the east flank: over the ice or along the flat strip (column 26) beside the east road; it runs
+// dry, then the vein on the north edge (19–21, 0–2).
 
 // Two crossbows by the HQ, no supply chain at all.
 export const PASSIVE_G = [['crossbow', 14, 19], ['crossbow', 15, 20]];
@@ -57,10 +58,17 @@ const AIR_3 = [['flak', 22, 20]];
 const plan = (way) => [...OPENING, ...WEST, ...FAST, ...EAST, ...way, ...CHAIN_B, ...CHAIN_F, ...POCKET, ...PIERCE_A, ...AIR_3, ...PIERCE_BC,
   ...RESEARCH, ...WIDEN(way), ...LATE];
 
-// Main bot: four depots over the ice – slow, but no saboteur reaches the links.
-export const ICE_G = plan(OVER_ICE);
+// Die Tasche wird leer (14.12.): the pocket runs dry around W16; the ore vein on the north edge (19–21, 0–2) lies
+// beyond the top road. Over the ice: two depots up the glacier. Along the edge: three, the last beside the road.
+const NORTH_ICE = [['depot', 22, 7], ['depot', 22, 4], ['mine', 20, 2], ['mine', 21, 2]];
+const NORTH_EDGE = [['depot', 25, 5], ['depot', 23, 4], ['depot', 20, 4], ['mine', 20, 2], ['mine', 21, 2]];
+
+// Main bot: four depots over the ice – slow, but no saboteur reaches the links – and on to the north vein.
+export const ICE_G = [...plan(OVER_ICE), ...NORTH_ICE];
+// The same without the north vein: the mortars and the flak run dry when the pocket is empty (L18).
+export const STAY_G = plan(OVER_ICE);
 // Naive: the flat strip beside the east road, no tower at the crossing – saboteurs cut it from wave 7.
-export const VALLEY_G = plan(STRIP);
+export const VALLEY_G = [...plan(STRIP), ...NORTH_EDGE];
 
 // Luftweg: the flak by the west road, far from the air route (row 21). The air passes it by.
 export const CORNER_G = [...OPENING, ...WEST, ...FAST, ...EAST, ...OVER_ICE, ...CHAIN_B, ...POCKET, ...PIERCE, ['gaswell', 16, 13],

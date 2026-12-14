@@ -6,7 +6,7 @@ import { playBot } from './helpers.js';
 import { ICE_G } from './bots-glacier.js';
 
 const [prefix = 'gletscher', lang = 'de'] = process.argv.slice(2);
-const save = serialize(playBot(ICE_G, { mapId: 'gletscher', rules: 'campaign', spend: true, untilWave: 12 }));
+const save = serialize(playBot(ICE_G, { mapId: 'gletscher', rules: 'campaign', spend: true, untilWave: +(process.env.WAVE ?? 12) }));
 let pw;
 for (const name of ['playwright', '/opt/npm-tools/node_modules/playwright/index.mjs']) {
   try { pw = await import(name); break; } catch { /* next */ }

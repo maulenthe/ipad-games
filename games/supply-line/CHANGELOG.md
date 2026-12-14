@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.334.0 – 2026-12-14 · Gletscher: Die Tasche wird leer
+- **Das Erz am Gletscher geht zur Neige:** Die Tasche am Ostrand reicht nur bis etwa Welle 16. Oben am Nordrand, jenseits der Straße, liegt eine große Erzader. Bau rechtzeitig zwei Depots über das Eis nach Norden und zwei Minen an die Ader – sonst fehlen dir Granaten und Schrapnell in den späten Wellen.
+- **Neue Lernkarte nach Welle 10:** „Die Tasche wird leer“ sagt, wann das Erz endet und wo die Ader liegt. Die Zahl am Feld zeigt, wie viel Erz noch liegt.
+- Holz, Kohle, Öl, Kupfer und Gas bleiben am Gletscher unbegrenzt. Der dritte Stern erlaubt jetzt 11 Depots (2 mehr für den Weg zur Ader).
+- Gemessen: Weg über das Eis mit der Ader 12 ♥, Weg am Rand mit der Ader 7 ♥; ohne die Ader fällt die Linie in Welle 18. Partien, die schon laufen, behalten unbegrenztes Erz.
+
 ## v0.333.4 – 2026-12-14 · „Für alle“ fragt nach und nennt das Finale
 - **Kein teurer Tipp ohne Rückfrage:** Kostet „Präzision für alle“ 300 Gold oder mehr, fragt der Knopf zuerst: „900 Gold ausgeben? Tippe noch einmal“. Erst der zweite Tipp (innerhalb von 3 s) kauft.
 - **Der Knopf nennt das Finale:** Ist die Finale-Zeile aktiv, steht unter dem Knopf, wie das Finale mit dem Gold auf diesem Pfad ausgeht, z. B. „→ Finale: Niederlage · zu wenig Bolzen“ (rot) oder „→ Finale: hält · −6 ♥“ (grün).
