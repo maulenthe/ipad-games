@@ -122,3 +122,25 @@ test('a main save with a building list but missing essential game fields uses th
     assert.equal(saver.load().gold, first.gold);
   }
 });
+
+test('a main save missing active game collections uses the intact backup', () => {
+  const device = memory();
+  const saver = createSaver('supply-line', createStorage(() => device));
+  const first = createState(11);
+  const second = createState(11);
+  second.gold += 10;
+  assert.equal(saver.save(first), true);
+  assert.equal(saver.save(second), true);
+  for (const field of ['enemies', 'carriers', 'shells', 'spawnQueue', 'mines', 'puddles', 'fx']) {
+    for (const value of [undefined, null, {}]) {
+      device.setItem('supply-line:save', JSON.stringify({ ...second, [field]: value }));
+      assert.equal(saver.load().gold, first.gold, `${field} ${String(value)} falls back`);
+    }
+  }
+  for (const field of ['tech', 'stats']) {
+    for (const value of [undefined, null, []]) {
+      device.setItem('supply-line:save', JSON.stringify({ ...second, [field]: value }));
+      assert.equal(saver.load().gold, first.gold, `${field} ${String(value)} falls back`);
+    }
+  }
+});
