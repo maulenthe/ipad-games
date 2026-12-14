@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.117.0 · 2026-12-14 · Die Klippe zählt
+
+- **Der Dünenweg kommt an der Küste herauf:** Auf der Klippenwacht läuft der Dünenweg jetzt oben an der Klippe entlang zum Dorf. Das Lager der Plünderer steht am Weg über dem Meer.
+- **Ein Hügel an der Klippe:** Über dem Dünenweg liegt ein Hügel direkt an der Felskante. Ein Turm dort schießt 45 weiter und deckt den Weg. Das Schild sagt „▲ Klippe: Reichweite +45“.
+- **Die Küste ist im Bild:** Beim Start zeigt die Kamera mehr vom Meer: Klippe, Strand und Brandung nehmen etwa ein Viertel des Bildes ein. Das Meer liegt näher am Dorf.
+
 ## v0.116.1 · 2026-12-14 · Freie Hügel zeigen ihren Bonus
 
 - **▲ Reichweite +45:** Am Tag steht auf jedem freien Hügel und jeder Felskuppe in deinem Baugebiet ein kleines Schild. Es sagt: Ein Turm hier schießt 45 weiter. Steht dort ein Turm, verschwindet das Schild. So liest du eine runde Kuppe nicht mehr als Felsbrocken.

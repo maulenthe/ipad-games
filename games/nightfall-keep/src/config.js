@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.116.1',
+  version: '0.117.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -248,12 +248,14 @@ export const CONFIG = {
         roads: [
           { name: 'Klippenweg', pts: [[-200, -1200], [-140, -760], [-60, -380], [0, 0]] },
           { name: 'Heringspfad', pts: [[-1200, 120], [-760, 60], [-380, 20], [0, 0]] },
-          { name: 'Dünenweg', pts: [[-140, 1200], [-120, 760], [-40, 380], [0, 0]] },
+          // NK-142 (QA 14.12.): the Dünenweg climbs along the cliff top; the Klippenkopf hill above it is the coast's choice.
+          { name: 'Dünenweg', pts: [[250, 1200], [260, 760], [190, 420], [0, 0]] },
         ],
-        river: { sea: true, width: 760, bridgeWidth: 0, pts: [[900, -1400], [820, -600], [860, 0], [800, 600], [880, 1400]] },
-        hills: [[-170, -130, 80], [170, -170, 75], [190, 190, 70]],
+        river: { sea: true, width: 760, bridgeWidth: 0, pts: [[790, -1400], [710, -600], [750, 0], [690, 600], [770, 1400]] },
+        hills: [[-170, -130, 80], [170, -170, 75], [250, 120, 72]],
         forests: [[-480, -420, 120], [-500, 420, 120], [-900, -500, 170], [-900, 650, 170], [-560, -900, 150], [-500, 980, 150]],
-        rocks: [[260, 20, 50], [120, -320, 45], [-300, -240, 40], [90, 330, 45], [-330, 250, 40], [330, -330, 40]],
+        rocks: [[230, -40, 45], [120, -320, 45], [-300, -240, 40], [-60, 330, 45], [-330, 250, 40], [280, -330, 40]],
+        view: { maxX: 420 }, // the day view frames the cliff and a strip of sea (villageBounds)
         mountains: [[-1150, -1100, 240], [-1200, 1100, 240]],
       } },
     deepwood: { name: 'Dornwald', objective: 'Halte achtzehn Nächte im Wald.', nights: 18, startingGoldBonus: 80,
