@@ -6,6 +6,9 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-15) Gletscher W9 (v0.352.0, Vorschau offen): Die Kopfzeile sagt „+0 ♥ · Flak ohne Munition“, die Zeile darunter „Dampfmörser leer – Gießerei bekommt zu wenig Eisen“. Zwei Türme in einem Befund. – Vorschlag: Kopfzeile nennt denselben Turm wie die Ursache.
+- [ ] (QA, 2026-12-15) Vorposten W20 (v0.351.2, Deutsch und Englisch): Die Warnung „⚠ Saboteure in Welle 21“ ist abgeschnitten („Ein Turm an der Kreuzung mit Ziel „Netz…“). – Vorschlag: Satz kürzen („Turm an der Kreuzung: Ziel Netz“) oder zweizeilig.
+- [ ] (QA, 2026-12-15) Gletscher Start (v0.352.0): Zwischen HQ und See steht keine Stange. Der Weg der Stangen beginnt erst auf dem Eis. – Vorschlag: eine Stange am Seeufer (20,15), wo das erste Depot stehen muss.
 - [ ] (QA, 2026-12-15) Frostsee W6 (v0.351.0, 1180 × 820, Zoom 0,55): Fischerhütten und Trockengestelle lesen sich als graue Kästchen. Fisch und Schlitten erkenne ich nicht. – Vorschlag: Fisch als warme Farbe (Orange/Silber) am Gestell, Hütte mit Rauch oder Licht.
 - [ ] (QA, 2026-12-15) Gletscher W6 (v0.351.0, 1180 × 820): Steinmänner und Fahnen sind sehr klein. Die Stangen sehen aus wie verstreute Stöcke, nicht wie ein Weg. – Vorschlag: Stangen in einer Reihe mit gleichem Abstand, Fahne größer.
 - [ ] (QA, 2026-12-15) Nordlager W12 (v0.351.0, 1180 × 820, Zoom 1,3): Die Zelte sind grau auf hellem Schnee, wenig Kontrast. – Vorschlag: Zeltplane in einer warmen Farbe (Ocker oder Rot) wie die Fahnen.
