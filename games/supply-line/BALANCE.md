@@ -2,6 +2,19 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-15 – Balance-Agent: Vorposten nach v0.350.0 und alle Karten × Schwierigkeit (`playBot`, Seeds 1–5 gleich)
+Kampagne, Hauptbot je Karte aus `lesson-margins.mjs`; Vorposten mit `spend: 'mixed'`, „+ W“ = mit `grow`.
+| Messung | Leicht | Normal | Eisern | Gold am Ende (Normal) |
+|---|---|---|---|---|
+| Vorposten `LINK_V` / + W | 30 ♥ | 16 ♥ / 16 ♥ (Verluste nur W8, W14) | 6 ♥ | 2.064 (W19 208) / 184 |
+| Vorposten `SPLIT_FE` / + W · `SPLIT_F` · `SPLIT_V` · passiv | 30 ♥ · L21 · L18 · L4 | 6 / 20 ♥ · L19 · L16 · L3 | L22 · L18 · L14 · L3 | 2.447 / 233 |
+| Vorposten `lateHp` 2,1: `LINK_V` / + W · `SPLIT_FE` + W · still ab W16 | 30 / 30 ♥ · 30 ♥ · 5 ♥ | L22 / 16 ♥ · 5 ♥ · L21 | L22 / 6 ♥ · L22 · L21 | 1.898 / 279 |
+| Hauptbot, 15 Karten | alle 27–30 ♥ | alle gewinnen, 7–20 ♥ | 2–10 ♥, Polarnacht `BRIDGE_P` L22 | Gletscher 1.338, Hafen 949 |
+| Mit Wachstum | – | gleich: Kupfer 18, Eisenkessel 16, Hafen 15, Polarnacht 7 ♥; Gletscher `ICE_G` 12 → 16 ♥ | gleich; Gletscher 2 → 6 ♥ | Gletscher 246 |
+| Partiedauer Hauptbot | Kapitel I 20–26 Min. | Kapitel II/III 33–44 Min. | gleich | – |
+Befund: Im verbundenen Netz am Vorposten fragen W15–W22 nichts (ab W19 alle 15 Türme auf Stufe 2, +600 Gold je Welle). Mit `lateHp` 2,1 braucht jede Linie das Gold (Auftrag in `FEEDBACK.md`). Kante: 2,0 wie heute, 2,3 auch `LINK_V` + W nur 4 ♥.
+Ältere Messungen (v0.341.3 und davor): Git-Historie dieser Datei.
+
 ## 2026-12-15 – Nordlager länger: 25 → 28 gemessen, nicht gebaut (SL-Lead, `tests/late-map-try.mjs` Modi `m0`/`m1`/`idle`)
 Normal, Seeds 1–3 gleich. Spätwellen: Luftschiffe, Saboteure, Käfer, Flieger, ein Koloss in W22 (Liste im Commit). `m0` = Hauptbot `EAST_N` mit Stufe 3 (harte Linie).
 | `lateHp` · Felder | Stufe 3 hart | breit | nur Forschung | ohne letzten Wald | Eisern |
@@ -95,86 +108,3 @@ Hauptbot je Karte (erste Zeile `lesson-margins.mjs`, Frostsee jetzt mit `grow` w
 **Wahl je Knoten (15 Karten):** Sparmunition 12 · Doppelschicht 9 · Lastkarren 9 · Notreserve 5 · Fließband 4 · Depot II 3 · Umschlaghalle 2 · Weitblick 2 · Schnellträger 1 · Meisterstufe 1 · Notmunition 1 · **nie:** Forschungsflügel, Hartkern, Fernversorgung, Feldwerkstatt, Akkord, Exerzierplatz.
 **Schnellträger vorher nie gewählt** (Lastkarren 10 von 15): Depots schicken die Träger los, ein schnellerer Träger kommt nur früher an. Gleicher Plan, Lastkarren gegen Schnellträger getauscht: mit Tempo 1,3 auf 7 Karten schlechter (Frostsee 19 → 1 ♥, Ausgeschöpft 20 ♥ → L21); mit Tempo 1,6 auf 5 Karten schlechter; **mit Tempo 1,3 und Durchsatz 1,3 gleich auf 9 Karten, besser auf Vorposten (11 → 14 ♥), schlechter auf Frostsee (19 → 7 ♥) und Ausgeschöpft (20 → 18 ♥)** → gebaut. Die Listen-Bots erforschen keine Weiche: Kein Hauptbot ändert sich.
 **Folgerung:** Sparmunition ist fast Pflicht (12 von 15), sechs Weichen-Knoten sind nie die Wahl. Die Weiche II kostet 220–400 FP und kommt zu spät. Nächster Schritt: Weiche-II-Knoten und Hartkern mit `tech-pick.mjs` nachmessen; der Umbau in Ebenen (Sparmunition als Wahl) ist eine Probe auf einer Karte.
-
-## 2026-12-14 – v0.341.3, Forschung gemessen: SL 1.1 Punkt 5 „kein Knoten nie oder immer“ (SL-Lead, `tests/tech-use.mjs`, `tests/switch-use.mjs`, `tests/swap-node-try.mjs`)
-Hauptbot je Karte (erste Zeile von `lesson-margins.mjs`), Normal, Seed 1. Bots erforschen eine feste Liste: **immer** Depot II, Sparmunition, Notreserve, Doppelschicht (+ Ketten); **nie** eine Weiche.
-| Messung | Ergebnis |
-|---|---|
-| FP am Ende frei | 78 (Kohlental) … 300–700 (Kapitel I/II) … 1.464 (Hafenfestung) – rund ein Drittel bis zwei Drittel aller FP bleiben liegen |
-| Weiche I, sobald FP über der eigenen Liste liegen | kommt W13–W24, ändert ♥ nur auf Gletscher, Nordlager und Polarnacht (−2 bis +2, z. B. Gletscher Hartkern +2) |
-| Weiche I vor der eigenen Liste (`FIRST=1`) | kommt W9–W18; verdrängt Notreserve/Sparmunition: Vorposten Weitblick 16 → 4 ♥, Nordlager Forschungsflügel 12 → 5 ♥ |
-| Doppelschicht → Forschungsflügel getauscht | Eisenkessel 16 → 6 ♥, Salzküste, Eisgang, Polarnacht verlieren – als Weiche wäre Doppelschicht „immer“ |
-| Doppelschicht → Fließband (20 % statt 25 %) | Bergpass 18 → 6 ♥, Polarnacht 7 → 1 ♥ – die Bots reagieren auf kleine Werte stark (keine sichere Balance-Grundlage) |
-**Folgerung:** Die Weichen sind heute eine Spät-Ebene ohne Wirkung, die Grundknoten Pflicht. Ein Umbau der Ebenen braucht Bots, die selbst wählen (nach Gold und FP, nicht nach Liste), sonst misst jede Änderung nur die Liste. Nicht gebaut.
-
-## 2026-12-14 – v0.340.4, QA-Idee „★ wechselt mit den Wellen“ gemessen, nicht gebaut (SL-Lead, `tests/frost-swap-try.mjs` mit `GROW=0 FROM=10 LATE=…`)
-Probelauf am Anfang jeder Bauphase im stehenden Netz (`FLAK_F`, `grow: false`), ♥ nach 2 Wellen, Gießerei / Flakwerk vorn (G / F), Normal, Seed 1 (Seed 2 gleich):
-| Variante | Ergebnis |
-|---|---|
-| heute | G W10–W12, W16–W17 · **F nur W21** · sonst gleich |
-| W18, W22, W25 reine Luft (28–32 Flieger + 4 Luftschiffe, ohne Skelett) | G W19 · sonst gleich (19 / 19) |
-| reine Luft groß (40–60 Flieger, 6–12 Luftschiffe, + 20 Läufer) | G W18–W20 oder gleich (11 / 11) |
-| Sperrfeuer auf dem Frostsee ab W10 | G W10–W12, W16 · F W21 · G W22 (Hauptbot 17 ♥, Armbrust L18) |
-| Probelauf 1 Welle voraus statt 2 | G W12, W17 · F W21 fällt weg |
-**Grund: Die Flak hungert nie.** Bilanz nach W20 (`ammoBalance`): Schrapnell 75 gemacht / 51 gebraucht, Granaten 40 / 44, **Bolzen 150 / 392**. In einer Luftwelle feuern die Mörser nicht, die Gießerei steht voll, das Eisen fließt ohnehin zum Flakwerk – der ★ regelt sich selbst. Der Engpass des stehenden Netzes sind Bolzen (QA: „der wahre Hebel ist das Gold“). Ein echter Tausch bräuchte mehr Flak-Bedarf als 1/3 des Eisens (mehr Flak-Türme oder teureres Schrapnell) – das ändert die Flak auf 5 Karten, nur mit Ja.
-
-## 2026-12-14 – v0.340.1, ★-Probelauf spielt die ganze Bauphase (SL-Lead, Messung mit `swapTrialRun`)
-Probelauf = Partie, wenn der Spieler die Bauphase abwartet (gleiche Zahlen beim Nachspielen, Test in `steer-swap.test.js`). Frostsee, Normal, Seed 1, ★-Wege Gießerei / Flakwerk bis 2 Wellen voraus:
-| Bot | W10 | W11 | W12 | W13–W16 | W17 | W18–W20 | W21 | W22+ |
-|---|---|---|---|---|---|---|---|---|
-| `FLAK_F` `grow: false` (QA-Stand) | 19 / 5 | 19 / 1 | 17 / ✗ | gleich, W16 19 / ✗ | 19 / 7 | gleich (7) | **✗ / 7** | beide ✗ |
-| `FLAK_F` (wächst) | 19 / 5 | 19 / 1 | 17 / ✗ | gleich | gleich | gleich | gleich | gleich (17–19) |
-Folge für das Spaß-Tor: Ein wachsendes Netz sieht die Frage nur W10–W12, und dort gewinnt immer die Gießerei. Nur ein stehendes Netz sieht nach W21 den Wechsel zu ★ Flakwerk. Die Wellen-Prognose startet die Welle weiter sofort (ohne Rest der Bauphase).
-
-## 2026-12-14 – v0.339.0, Probe „★ als Tausch“: Frostsee mit weichem ★ (SL-Lead, `tests/frost-swap-try.mjs`)
-`prioYield` n: Das ★-Werk nimmt n − 1 geteilte Güter, dann ist das andere Werk einmal dran (Zähler, nicht Takt – ein Takt-Wechsel traf den Schmelz-Rhythmus und drehte den ★ um). Normal, Seeds 1–2 gleich.
-| Bot | harter ★ | n = 2 | **n = 3** | n = 4 |
-|---|---|---|---|---|
-| Flak (`FLAK_F`) | 17 ♥, 39 Min. | – (★ wirkungslos, 1:1) | **19 ♥, 39 Min.** | 19 ♥ |
-| Fest, W18 | 19 → 3 ♥, L24 | – | **19 → 7 ♥, L24** | 19 → 5 ♥, L24 |
-| Gabel nach W17, ★ fest Gießerei / Flakwerk | 19 · 19 · 13 / W18 ✗ | – | **17 · 17 · 4 / W18 ✗** | 17 · 17 · 6 / W18 ✗ |
-| Eisern / Leicht / Armbrust / passiv | 7 / 30 ♥ / L22 / L12 | – | **9 / 30 ♥ / L22 / L12** | 9 / 30 ♥ / L22 / L12 |
-Gebaut: 3 (QA-Vorschlag „2/3 des Eisens“). Beide Wege kosten jetzt (★ Gießerei W18 −2 ♥), aber W18 mit ★ am Flakwerk bleibt verloren – darum zeigt die Vorschau beide Wege mit Ergebnis.
-
-## 2026-12-14 – v0.338.0, Kapitel III länger: Frostsee 25 → 28 (SL-Lead, `tests/frost-late-try.mjs`)
-Bots wie `frostsee.test.js` (`grow`, `spend`), Normal, Seeds 1–3 gleich. Vorher waren W15–W24 leere Skelett-Wellen: Der Hauptbot verlor nach W9 kein ♥ (19 ♥, 33 Min.).
-| Bot | 25 W, `lateHp` 2,5 | 28 W, 2,5 | 28 W, **3** | 28 W, 3,5 | 28 W, 4 |
-|---|---|---|---|---|---|
-| Flak (`FLAK_F`) | 19 ♥, 33 Min. | 19 ♥, 37 Min. | **17 ♥, 39 Min.** | 13 ♥ | 7 ♥ |
-| Nur Armbrust | 7 ♥ | L22 | **L22** | L22 | L22 |
-| Fest (ohne Nachbau) | L24 | L24 | **W18 → 3 ♥, L24** | L24 | L24 |
-| Eisern / Leicht | 9 / 30 ♥ | 9 / 30 ♥ | **7 / 30 ♥** | 3 / 30 ♥ | L28 / 24 ♥ |
-Gebaut: 3. Die Spätwellen wechseln Boden (Käfer W16, W24), Luft (Flieger W18, W22, Luftschiffe W25), beides (W19, W26) und Masse (Schwarm W21). Nächster Schritt: Eisgang, Gletscher, Nordlager, Polarnacht (39–41 Min.) – dort sind nur 1–2 Wellen mehr im Rahmen von 45 Min.
-
-Gemessen, nicht gebaut – **Eisgang 25 → 26/27** (`tests/late-c1-try.mjs eisgang`, `K=10`): +Käferkolonne (W25) und Luftschiffe mit Käfern (W26). Mit `lateHp` 2,4–2,5 gewinnt der Hauptbot 11 ♥ (42 Min.), aber Umschlag mit frühem Rufen gewinnt (4 ♥) – die Arsenal-Lektion (`arsenal-moment.test.js`) bricht. Mit 2,55 oder der alten Rampe fällt das Arsenal selbst (L26 bzw. 5 ♥). Nur mit neuem Arsenal-Plan verlängern.
-Gemessen, nicht gebaut – **Nordlager 25 → 27** (+Käfer, +24 Flieger, `lateHp` 1,7): Hauptbot 12 → 14 ♥ (39 Min.), die neuen Wellen kosten nichts, Lektionen gleich. Nicht gebaut: Die Wald-Tests („Der letzte Wald“, `finale.test.js`) hängen an festen Wellen; erst nach dem QA-Spaß zum letzten Wald.
-
-## 2026-12-14 – v0.337.0, Kapitel I länger: Kupferschlucht 15 → 17, Rostfluss bleibt 15 (SL-Lead)
-Kupferschlucht: W15 14 Flieger, W16 12 Schildträger, `lateHp` 1. TESLA_K 18 ♥ (25 Min., vorher 22), nur Armbrüste L14 wie vorher. Ohne Ausgeben: 4 Tesla-Stufen 11 ♥ gegen 3 neue Spulen 4 ♥ (Lektion hält). `lateHp` 1,2: Hauptbot 18 ♥, aber ohne Ausgeben verlieren beide den Boss mit 1.500 Gold auf der Bank – verworfen.
-Rostfluss (getestet, nicht gebaut): W15 8 Käfer, W16 16 Schildträger. Hauptbots gleich (BRIDGE_R 17 ♥, WEST_R L14), aber das fertige Netz ab W11 ohne Bau verliert mit beiden HQ-Wegen (`lateHp` 1) oder beide gleich (0,8: 8/8 ♥ ab W13). Die HQ-Weiche verliert ihren Moment („Zeughaus trägt ein fertiges Netz“). Messingküste 16 (12 Käfer): Hauptbot 20 → 15 ♥, schlechter als die 8-Armbrust-Linie – der Stern hilft dann. Beide bleiben bei 15 Wellen.
-
-## 2026-12-14 – v0.334.3, Erschwernisse × 14 Karten (Balance-Agent)
-Hauptbot je Karte (erste Zeile in `tests/lesson-margins.mjs`), Kampagne Normal, je eine Erschwernis, Seeds 1–5 (alle gleich: die Bots würfeln nicht). Frostsee nicht gezählt (fester Bot verliert schon ohne Erschwernis W24). ♥ am Ende, L = verloren.
-
-| Erschwernis (Punkte) | verloren (von 14) | ♥ der Sieger gegenüber ohne |
-|---|---|---|
-| Zähe Bosse, LP ×1,75 (×1,2) | **0** | 9 Karten ±0, Hafen −13, Kohlental/Messing/Polar −5, Gletscher −2 |
-| Zähe Bosse, LP ×2,5 (seit v0.334.5) | 1 (Hafen L22) | 5 Karten ±0, 8 Karten −5 bis −10 (Eisenkessel 16 → 6) |
-| Teurere Depots (×1,2) · Kurze Bauphase (×1,2) | 4 · 3 | Ausgeschöpft −15, Vorposten −10 · Messing −11, Ausgeschöpft −7 |
-| Schnellere Gegner +10 % (×1,3) | 7 (Kapitel III fast ganz); mit `grow` 7 von 8 | +5 % / +7 %: 3 / 2 verloren, aber Klippen ohne Ordnung (Nordlager L25 bei +5 %, 4 ♥ bei +7 %) |
-| Knappe Rohstoffe (×1,4) | 7 | Eisenkessel −6, Hafen −5 |
-| Ohne Forschung (×1,5) | 10 | **Eisenkessel 16 → 20, Rostfluss 17 → 19** (ohne Labor mehr Gold für Türme) |
-
-Befunde: (1) Die Punkte folgen der Härte, nur „Zähe Bosse“ kostet nichts. Auf 5 Karten (Bergpass, Salzküste, Vorposten, Kohlental, Kupferschlucht) stirbt der Boss sogar mit LP ×3 vor dem Tor. → Auftrag in `FEEDBACK.md`. (2) „Schnellere Gegner“ wirkt wie LP ×1,1 (13.12.: diese Reserve bricht die meisten Karten). Kein sauberer Hebel, ohne Änderung. (3) „Ohne Forschung“ ist auf Eisenkessel und Rostfluss leichter als ohne Erschwernis und bringt ×1,5 Punkte. Nur notiert. NK: Dornwald nach Nacht 9 ohne Druck, Auftrag in `games/nightfall-keep/FEEDBACK.md`.
-
-## 2026-12-14 – v0.334.0, Gletscher „Die Tasche wird leer“ (SL-Lead)
-Messung `node tests/glacier-mid-try.mjs`, Kampagne. Vorher: Erz unbegrenzt, kein Hauptbot verlor ♥ zwischen W10 und W21 (Eis 12 ♥: W9 −4, W22 −4). Jetzt: nur Erz versiegt (`deplete.ore` 37, mit den Spätwellen 80 je Feld), die Tasche (4 Felder) ist nach W16 leer, neue Ader am Nordrand (19–21, 0–2, 9 Felder).
-
-| Zeile | Ergebnis |
-|---|---|
-| Eis + Ader (`ICE_G`, 2 Depots nach Norden) | **12 ♥**, 40 Min., 11 Depots |
-| Eis ohne Ader (`STAY_G`) | **L18** (16 → 0) |
-| Rand + Ader (`VALLEY_G`, 3 Depots an der Straße) / ohne | 7 ♥ / L18 |
-| Eisern mit / ohne Ader · Leicht mit / ohne | 2 ♥ / L18 · 30 ♥ / L20 |
-
-Erz je Feld (nach Wachstum) ohne Ader: 45 → L16, 80 → L18, 120 → L21, 200 → L25. Schwäche: Ohne Ader fällt die Linie in einer Welle (Mörser und Flak leer), nicht allmählich – die Lernkarte nach W10 und die Zahl am Feld warnen vorher. Prognose vor W20 meldet für den Hauptbot „Niederlage“, er verliert aber 0 ♥ (schon vorher −11 statt 0: die Prognose rechnet ohne weiteren Bau).
