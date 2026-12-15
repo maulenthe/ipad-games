@@ -687,10 +687,15 @@ THEME.coastArt = {
   tower: { r: 0.35, red: '#e5604f', white: 'rgba(241,237,228,0.8)', lantern: 0.11, rim: '#1a1f1c' },
   beam: { color: '#e6f0ff', alpha: 0.06, length: 4, angle: 40 },
 };
+// ART AF (Art 15.12.): scree and rock of the mountain by day (slope edge AF1, massif AF4, rock heads AF2).
+const SCREE = { depth: 1.5, top: 6, bottom: 1, d: [0.042, 0.104], color: '#7e7a6e', alpha: 0.7 };
+const ROCK = { fill: '#8a928a', light: '#d2d6c8', shadow: 'rgba(30,40,45,0.28)', drop: [0.08, 0.10] };
 THEME.mountainArt = {
   peak: ['#2a3036', '#323a41', '#3a4148'], snow: '#dfe6ee', snowA: 0.55,
   // ART U3 „Das Massiv“: main peak `main` × the block, neighbours `near` × the main peak (left, right), `up` tiles higher.
   massif: { main: 0.78, near: [0.6, 0.45], up: 0.7 },
+  // ART AF4 „Das Massiv bei Tag“: faces [shade, middle, light] (darkest L* ≥ 45), snow, a scree fan at the foot (AF1).
+  day: { peak: ['#6e776f', '#9aa194', '#c9cdbf'], snow: '#f1f4f6', snowA: 0.9, shadow: 'rgba(30,40,45,0.28)', fan: { ...SCREE, depth: 1 } },
 };
 // ART U2 „Der Hang als Bergstriche“ (slopeview.js, night values; chapter II has no day plate): hachures `len` tiles long
 // down the fall line (half as long at the bottom edge), `w` px, `every` tiles apart, a row every `step` tiles; the top
@@ -703,8 +708,14 @@ THEME.mountainArt = {
 // Fewer, larger wedges (0.8 × 0.2 tiles, 3 rows in the top 2 tiles) – they still read at start zoom; no fences.
 THEME.slopeArt = { len: 0.8, w: 1.5, wedge: 0.2, every: 0.45, step: 0.8, depth: 2, jitter: 0.07, jitterLen: 0.2, fadeSteps: 3,
   fade: 0.45, color: 'rgba(232,239,233,0.18)', lift: 'rgba(255,255,255,0.04)', sink: 'rgba(0,0,0,0.06)' };
-// ART Y2 / Q3 by day: dark hachures #5e6a62 @ 0.45 (the rest as at night).
-THEME.slopeArtDay = { ...THEME.slopeArt, color: 'rgba(94,106,98,0.45)' };
+// ART AF1 (Art 15.12.) „Der Hang als Felskante mit Geröll“ by day (slopeview.js, mountainview.js; replaces the wedges):
+// face = Boden −4 L*, soft over `soft` tiles at the foot; rock blocks on the top edge every ≈ `every` tiles (jittered),
+// `len` × `depth` tiles, jutting `over` tiles onto the plateau, light edge 1 px, shadow Q3 `drop`; scree in the top
+// `depth` tiles downhill (`top` → `bottom` stones per tile², Ø `d` tiles: 2–5 px at 48 px); a gully every ≈ `every`.
+// The lesson's light strokes still run down the (unseen) hachure lines (drawSlopeFlash, THEME.slopeArt).
+THEME.slopeArtDay = { face: '#a9b19b', soft: 0.3, scree: SCREE,
+  rock: { ...ROCK, every: 0.4, len: [0.30, 0.45], depth: [0.22, 0.30], over: 0.1 },
+  gully: { every: 1.2, len: [0.6, 1.0], from: 0.3, bend: 0.08, w: 1, color: 'rgba(94,106,98,0.30)' } };
 THEME.clear = 'rgba(0,0,0,0)'; // the transparent middle stop of a gradient (slope and dome light)
 // ART A2 Kantenlicht: light from top left – a hairline on the top and left contour of every body and socket.
 THEME.edgeLight = { color: 'rgba(241,237,228,0.14)', width: 0.5 }; // width × the outline width of the box

@@ -9,6 +9,7 @@ import { THEME, tint } from './theme.js';
 import { TERRAIN } from './sim/map.js';
 import { landmarkOf } from './sim/landmark.js';
 import { shoreGeometry } from './shoreview.js';
+import { screeFan, drawStones } from './mountainview.js';
 
 const TAU = Math.PI * 2;
 const A = CONFIG.anim.biome;
@@ -127,14 +128,15 @@ function drawMountainStatic(g, map, T) {
   const y1 = (mark.row + mark.h) * T; // bottom edge of the block
   const m = B * A.main;
   const [nl, nr] = A.near.map((k) => k * m);
-  drawPeak(g, x0, y1 - A.up * T - nl, nl, false);
-  drawPeak(g, x0 + B - nr, y1 - A.up * T - nr, nr, false);
-  drawPeak(g, x0 + (B - m) / 2, y1 - m, m, true);
+  const P = map.day ? THEME.mountainArt.day : THEME.mountainArt; // ART AF4: the massif by day stands in the land
+  drawPeak(g, x0, y1 - A.up * T - nl, nl, false, P);
+  drawPeak(g, x0 + B - nr, y1 - A.up * T - nr, nr, false, P);
+  drawPeak(g, x0 + (B - m) / 2, y1 - m, m, true, P);
+  if (map.day) drawStones(g, screeFan(x0 + B / 2, y1 - 0.03 * m, m * 0.42, T, P.fan, 31), P.fan); // the scree at its foot
 }
 
 /** One peak of size s px, top left (x, y): three rock faces (light from top left), a snow cap on the top third. */
-function drawPeak(g, x, y, s, shadow) {
-  const M = THEME.mountainArt;
+function drawPeak(g, x, y, s, shadow, M = THEME.mountainArt) {
   const P = (u, v) => [x + u * s, y + v * s];
   const poly = (pts, fill) => {
     g.fillStyle = fill;
@@ -150,7 +152,7 @@ function drawPeak(g, x, y, s, shadow) {
   const M2 = [0.5, 0.97];
   const I = [0.52, 0.62];
   if (shadow) {
-    g.fillStyle = THEME.shadow;
+    g.fillStyle = M.shadow ?? THEME.shadow;
     g.beginPath();
     { const [px, py] = P(0.5, 0.95); g.ellipse(px + s * 0.04, py, s * 0.48, s * 0.06, 0, 0, TAU); }
     g.fill();

@@ -89,7 +89,7 @@ test('the massif draws three peaks, the neighbours smaller and higher, all on th
     },
     set(o, k, v) { o[k] = v; return true; },
   });
-  drawBiomeStatic(ctx, map, T);
+  drawBiomeStatic(ctx, { ...map, day: false }, T); // ART AF4: by day a scree fan lies at the foot (mountain-day.test.js)
   for (const [x, y] of pts) {
     assert.ok(x >= m.col * T - 1e-6 && x <= (m.col + m.w) * T + 1e-6, `x ${x / T}`);
     assert.ok(y >= m.row * T - 1e-6 && y <= (m.row + m.h) * T + 1e-6, `y ${y / T}`);

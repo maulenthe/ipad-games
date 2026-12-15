@@ -281,9 +281,8 @@ test('Y step 2: the mountain maps draw mountainDay and keep the biome', async ()
   assert.ok(contrast(D.feature.line, D.ground) >= 3, 'contour line colour reads on the rock');
 });
 
-test('Y2/Y3: dark hachures by day, the open pit without black and with ground : path ≥ 3.5 on every bench', () => {
-  assert.equal(THEME.slopeArtDay.color, 'rgba(94,106,98,0.45)');
-  assert.equal(THEME.slopeArtDay.depth, THEME.slopeArt.depth, 'same rows as at night');
+// ART AF1 (15.12.) replaced the day hachures with a rock edge (mountain-day.test.js).
+test('Y3: the open pit without black and with ground : path ≥ 3.5 on every bench', () => {
   const S = THEME.terraceDay;
   assert.notEqual(S.shade, THEME.terrace.shade, 'no black by day');
   const D = biomeOf('mountainDay');

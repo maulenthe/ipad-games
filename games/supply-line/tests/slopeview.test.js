@@ -19,7 +19,7 @@ test('the lesson highlight fades and stops without changing the canvas state', (
 
 // ART U2 (Art 09.12.): the Bergpass slope is hachures down the fall line (west), not a fence-and-arrow barcode.
 const map = getMap('bergpass');
-const H = map.day ? THEME.slopeArtDay : THEME.slopeArt; // ART Y2: the Bergpass lies by day (dark hachures)
+const H = THEME.slopeArt; // the hachure geometry (night look; ART AF1 by day: mountain-day.test.js)
 const T = 40;
 
 test('hachures run down the fall line, half as long at the bottom edge, never on the path', () => {
@@ -58,7 +58,7 @@ test('hachures are wedges over at most 25 % of the slope; no top-edge line, no f
     },
     set(o, k, v) { o[k] = v; return true; },
   });
-  drawSlopes(ctx, map, T);
+  drawSlopes(ctx, { ...map, day: false }, T); // ART AF1: the wedges are the night look; by day see mountain-day.test.js
   assert.deepEqual(ops, Array(H.fadeSteps).fill(`fill ${H.color}`), 'one sign type: wedges, no lines');
   let n = 0;
   eachHachure(map, map.slopes[0], T, () => { n++; });

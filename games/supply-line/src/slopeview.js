@@ -1,6 +1,7 @@
-import { THEME } from './theme.js';
+import { THEME, tint } from './theme.js';
 import { CONFIG } from './config.js';
 import { TERRAIN } from './sim/map.js';
+import { edgeBlocks, gullies, screeBand, drawRocks, drawStones } from './mountainview.js';
 
 /** Downhill direction of a map's slopes as a unit step in tiles (map.slopeFall, default south). */
 export function slopeFall(map) {
@@ -54,7 +55,11 @@ function topEdge(map, [c0, r0, w, h], T) {
  * wedge hachures down the fall line – no line on the top edge, no fences (QA-Spaß 13.12.: they read as a ruler with "]").
  */
 export function drawSlopes(g, map, T) {
-  const H = map.day ? THEME.slopeArtDay : THEME.slopeArt; // ART Y2: dark hachures on the light rock
+  if (map.day) { // ART AF1: by day the slope is a rock edge with scree – no wedges
+    for (const rect of map.slopes ?? []) drawSlopeDay(g, map, rect, T, THEME.slopeArtDay);
+    return;
+  }
+  const H = THEME.slopeArt;
   const [fx, fy] = slopeFall(map);
   g.save();
   for (const rect of map.slopes ?? []) {
@@ -85,6 +90,69 @@ export function drawSlopes(g, map, T) {
     }
     g.globalAlpha = 1;
   }
+  g.restore();
+}
+
+/** Tile point (u tiles down from the top edge, v tiles along it) of a slope rect; also its depth D and breadth B. */
+function slopeFrame(map, [c0, r0, w, h]) {
+  const [fx, fy] = slopeFall(map);
+  const at = (u, v) => [fx > 0 ? c0 + u : fx < 0 ? c0 + w - u : c0 + v, fy > 0 ? r0 + u : fy < 0 ? r0 + h - u : r0 + v];
+  return { at, D: fx ? w : h, B: fx ? h : w, along: fx ? [0, 1] : [1, 0] };
+}
+
+/**
+ * ART AF1 „Der Hang als Felskante mit Geröll“ (by day): a face a step darker than the ground (soft at the foot and at an
+ * end inside the map, path tiles left out), gullies downhill, scree under the edge, a chain of rock blocks on the top
+ * edge that juts a little onto the plateau.
+ */
+function drawSlopeDay(g, map, rect, T, H) {
+  const [c0, r0, w, h] = rect;
+  const { at, D, B, along } = slopeFrame(map, rect);
+  const box = (u0, u1, v0, v1) => {
+    const [ax, ay] = at(u0, v0);
+    const [bx, by] = at(u1, v1);
+    return [Math.min(ax, bx) * T, Math.min(ay, by) * T, Math.abs(bx - ax) * T, Math.abs(by - ay) * T];
+  };
+  g.save();
+  g.beginPath();
+  g.rect(c0 * T, r0 * T, w * T, h * T);
+  for (let r = r0; r < r0 + h; r++) {
+    for (let c = c0; c < c0 + w; c++) if (map.terrainAt(c, r) === TERRAIN.path) g.rect(c * T, r * T, T, T);
+  }
+  g.clip('evenodd');
+  // an end of the band inside the map fades over `soft` tiles; an end on the map edge stays full
+  const [s0x, s0y] = at(0, 0);
+  const [s1x, s1y] = at(0, B);
+  const inside = ([x, y]) => x > 0 && y > 0 && x < map.cols && y < map.rows;
+  const v0 = inside([s0x, s0y]) ? H.soft : 0;
+  const v1 = inside([s1x, s1y]) ? B - H.soft : B;
+  const [tx, ty] = at(0, 0);
+  const [bx, by] = at(D, 0);
+  const foot = g.createLinearGradient(tx * T, ty * T, bx * T, by * T);
+  foot.addColorStop(0, H.face);
+  foot.addColorStop(1 - H.soft / D, H.face);
+  foot.addColorStop(1, tint(H.face, 0));
+  g.fillStyle = foot;
+  g.fillRect(...box(0, D, v0, v1));
+  for (const [va, vb] of [[v0, 0], [v1, B]]) {
+    if (va === vb) continue;
+    const [ax, ay] = at(0, va);
+    const [ex, ey] = at(0, vb);
+    const end = g.createLinearGradient(ax * T, ay * T, ex * T, ey * T);
+    end.addColorStop(0, H.face);
+    end.addColorStop(1, tint(H.face, 0));
+    g.fillStyle = end;
+    g.fillRect(...box(0, D, Math.min(va, vb), Math.max(va, vb)));
+  }
+  g.restore();
+  g.save();
+  g.strokeStyle = H.gully.color;
+  g.lineWidth = H.gully.w;
+  g.beginPath();
+  for (const [x0, y0, cx, cy, x1, y1] of gullies(map, B, at, T, H.gully)) { g.moveTo(x0, y0); g.quadraticCurveTo(cx, cy, x1, y1); }
+  g.stroke();
+  drawStones(g, screeBand(map, B, at, T, H.scree, 21), H.scree);
+  drawRocks(g, edgeBlocks(map, B, at, along, T, H.rock), T, H.rock);
   g.restore();
 }
 

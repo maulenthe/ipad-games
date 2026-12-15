@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.353.0 – 2026-12-15 · Bergpass: Der Hang ist eine Felskante
+- **Der Hang im Bergpass ist jetzt eine Stufe im Land.** Oben an der Hochebene steht eine Kante aus Felsblöcken, darunter liegt Geröll, das zum Tal hin dünner wird, dazu ein paar Rinnen. Vorher war der Hang ein Band aus grauen Keilen, das wie ein Reißverschluss aussah.
+- **Das Massiv oben links steht im Land.** Es ist hell wie Fels im Morgenlicht, mit Schnee auf den Spitzen und einem Geröll-Fächer am Fuß. Vorher klebte es dunkel auf der hellen Karte.
+
 ## v0.352.4 – 2026-12-15 · Kapitel II zeigt den Zug
 - **Feldzug, Hauptmenü und Kapitel-Ende zeigen für Kapitel II jetzt den Zug am Pass und den Hafenkai.** Vorher hingen dort noch Gondeln, obwohl es die Seilbahn im Spiel nicht mehr gibt.
 
