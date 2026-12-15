@@ -888,8 +888,10 @@ export function createRenderer(canvas) {
     drawChimneySmoke(ctx, chimneys, chimneyCount, now, blend);
     drawVillageAir(ctx, state, now, blend, terrain);
     // Ring wall preview: the way that stays open, and a ring on the gap it slips through.
-    const gaps = view.placement?.wallLine?.ring ? view.placement.closes ?? [] : [];
-    drawDetours(state, z, new Set(gaps.filter(g => g.detour).map(g => g.slot)));
+    const closes = view.placement?.wallLine?.ring ? view.placement.closes ?? [] : [];
+    drawDetours(state, z, new Set(closes.filter(g => g.detour).map(g => g.slot)));
+    // QA 15.12.: in the fortress plan the dashed ring already shows what stays open – one gap sign, not two.
+    const gaps = view.placement?.fortress ? [] : closes;
     if (view.placement) drawGroundChoices(state, terrain, view.placement, z, now, view.sheetEdge ?? Infinity);
     if (view.placement) drawPairSpots(view.placement, z, now, view.sheetEdge ?? Infinity);
     const blocked = view.placement?.blocked;

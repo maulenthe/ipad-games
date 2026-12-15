@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.127.1 · 2026-12-15 · Die Lücke an einer Stelle
+
+- Tippst du auf „Festung · offen im Südosten“, liegt die erste Mauer jetzt auch im Südosten. Das rote Schild „🧱 Lücke in der Festung“ steht genau auf dieser Mauer. Vorher zeigten Ziel-Kasten, Schild und Vorschau in verschiedene Richtungen.
+- Im Festungs-Plan steht nur noch ein Lücken-Schild. Das zweite Schild „Hier ist der Ring noch offen“ fällt weg: Die gestrichelte Linie zeigt schon, was noch fehlt.
+
 ## v0.127.0 · 2026-12-15 · Zwei Ringe zur Wahl
 
 - **Tippe auf „Festung“ im Ziel-Kasten, und du wählst deinen Ring.** Der **enge Ring** läuft nah um die Burg: billig, aber Häuser draußen bleiben ohne Schutz. Der **weite Ring** läuft um die Höfe: teurer, aber er schützt mehr Häuser. Jede Wahl zeigt vorher den Preis, wie viele Gebäude drinnen stehen und wie viele Tore der Ring hat.

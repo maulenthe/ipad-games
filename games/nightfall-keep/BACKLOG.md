@@ -142,7 +142,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 82. ~~**NK-157 Zwei Ringe zur Wahl (v0.127.0, QA-Spaß 15.12.)**~~ – erledigt: `ringChoices(state)` in `sim/ring-plan.js` plant drei Ringe (entlang der Mauerenden, `reach` 'near' nah an `castleMargin`, 'far' nah an `buildRadius`; `ringRadius`, `CONFIG.walls.fortress.reach`) und behält den billigsten und den mit den meisten Gebäuden drinnen (`sheltered` in `sim/fortress.js`). Fenster mit zwei Knöpfen (`ringOptions` in `ui.js`), Rest des Rings gestrichelt (`drawRingPlan`, `THEME.ringPlan`), Kamera `frameRing` in `main.js`. Messung `villageBot` Nacht 5: Heide eng 43 Gold / 4 von 11 drinnen, weit 82 / 10 von 11. Test in `fortress.test.js`.
 
-### Übergabenotiz (2026-12-15, v0.127.0)
+83. ~~**NK-159 Lücke an einer Stelle (v0.127.1, QA 15.12. SOFORT)**~~ – erledigt: `leadLine(lines, gap)` in `sim/ring-plan.js` wählt die Plan-Mauer nächst an `fortress(state).gap` und den Punkt darauf für das Schild (`onShowFortress` in `main.js`); im Festungs-Plan kein Schild „Ring noch offen“ (`render.js`). Test in `fortress.test.js` (alle Karten: gleiche Richtung wie der Ziel-Kasten).
+
+### Übergabenotiz (2026-12-15, v0.127.1)
 
 - **Gelände:** `paintLandscape` malt einmal ins statische Bild; Küste `coast.js`, Moor `moor.js`, Winter `frost.js`, Herbst `autumn.js`, Flussaue `ford.js`. Farben `THEME.looks.<look>`.
 - **Bergfried:** Stufe = `castleProjectLevel`; Werte `CONFIG.castle`; Fenster `openKeep`; Burghof `keep-yard.js`.
@@ -150,7 +152,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 - **Ziel-Kasten:** Inhalt nur aus `goalRows` (`hud-goals.js`); neue Ziel-Art = neue Zeile dort + Test.
 - **Schilder:** alle über `drawBadge` (`render-signs.js`): `freeRow`, links vom offenen Fenster, über den unteren Knöpfen.
 - **Werkzeug:** Bild einer Karte: `window.__game.start(map, seed)`, Bot aus `tests/helpers.js` im Browser per `import()` spielen lassen. `npm test` dauert etwa 8 Minuten.
-- Nächstes: NK-156 Rauch über der Ruine, dann Gebäude-Details per Sprite-Blatt. Offen aus NK-157: die rote Umweg-Zeile der ersten Mauer stört im Ring-Fenster (gilt erst, wenn der Ring fertig ist).
+- Nächstes: NK-156 Rauch über der Ruine, dann Gebäude-Details per Sprite-Blatt. Festungs-Plan: erste Mauer = `leadLine` an der Lücke des Ziel-Kastens.
 
 ## Frühere Prüfpunkte
 

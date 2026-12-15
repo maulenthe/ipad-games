@@ -208,6 +208,23 @@ function turnTo(a, b) {
   return t;
 }
 
+/**
+ * QA 15.12.: the wall to lay first is the one nearest the gap the goal box names; `at` is its point next to the gap
+ * (for the sign). Without a gap: the first wall of the plan and its middle. Returns { line, at } or null.
+ */
+export function leadLine(lines, gap) {
+  if (!lines.length) return null;
+  const near = l => {
+    if (!gap) return { x: (l.start.x + l.end.x) / 2, y: (l.start.y + l.end.y) / 2 };
+    const dx = l.end.x - l.start.x, dy = l.end.y - l.start.y;
+    const t = Math.max(0, Math.min(1, ((gap.x - l.start.x) * dx + (gap.y - l.start.y) * dy) / (dx * dx + dy * dy || 1)));
+    return { x: l.start.x + t * dx, y: l.start.y + t * dy };
+  };
+  const far = l => (gap ? Math.hypot(near(l).x - gap.x, near(l).y - gap.y) : 0);
+  const line = lines.reduce((best, l) => (far(l) < far(best) ? l : best), lines[0]);
+  return { line, at: near(line) };
+}
+
 /** Does this planned wall line close the ring? Returns the number of gates that would shoot (0: still open). */
 export function closesRing(state, line) {
   if (!line || line.reason || fortress(state).closed) return 0;

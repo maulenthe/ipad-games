@@ -6,8 +6,9 @@ import { buildRadius } from '../src/sim/terrain.js';
 import { createState, step } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 import { fortress, guardBow, sheltered, wayOut } from '../src/sim/fortress.js';
-import { closesRing, planRing, ringChoices } from '../src/sim/ring-plan.js';
+import { closesRing, leadLine, planRing, ringChoices } from '../src/sim/ring-plan.js';
 import { goalRows } from '../src/hud-goals.js';
+import { compassOf } from '../src/sim/map.js';
 import { DT, fortressBot, openAll, playGame, runNight, siegeBot, villageBot } from './helpers.js';
 
 const MAPS = Object.keys(CONFIG.campaigns);
@@ -167,4 +168,24 @@ test('a closed ring offers no choice', () => {
   const state = village();
   buildAll(state, planRing(state).lines);
   assert.deepEqual(ringChoices(state), []);
+});
+
+test('QA 15.12.: the first wall laid is the one at the gap the goal box names; the sign stands on it', () => {
+  for (const map of MAPS) {
+    const state = village(map);
+    buildAll(state, planRing(state).lines.filter(l => l.pathId != null));
+    const { gap } = fortress(state);
+    const { lines } = planRing(state);
+    assert.ok(gap && lines.length, map);
+    const { line, at } = leadLine(lines, gap);
+    const miss = l => leadLine([l], gap).at;
+    const far = p => Math.hypot(p.x - gap.x, p.y - gap.y);
+    assert.ok(lines.every(l => far(at) <= far(miss(l))), map + ': no wall is nearer the gap');
+    assert.ok(far(at) <= CONFIG.walls.fortress.margin + 2 * CONFIG.walls.cell, `${map}: the sign stands at the gap (${Math.round(far(at))})`);
+    assert.equal(compassOf(at.x, at.y), compassOf(gap.x, gap.y), map + ': same direction as the goal box');
+    assert.ok(lines.includes(line));
+  }
+  const plan = [{ start: { x: 0, y: 0 }, end: { x: 10, y: 0 } }, { start: { x: 0, y: 50 }, end: { x: 10, y: 50 } }];
+  assert.deepEqual(leadLine(plan, null), { line: plan[0], at: { x: 5, y: 0 } }, 'without a gap the plan order stays');
+  assert.equal(leadLine([], null), null);
 });

@@ -20,7 +20,7 @@ import { buildRadius, siteBonus, terrainOf } from './sim/terrain.js';
 import { buildingEffect, planWallLine, suggestWallLine, wallEffect } from './sim/wall-line.js';
 import { detourCorner } from './sim/detour.js';
 import { fortress } from './sim/fortress.js';
-import { closesRing, planRing, ringChoices } from './sim/ring-plan.js';
+import { closesRing, leadLine, planRing, ringChoices } from './sim/ring-plan.js';
 import { pairDots, pairSpots, placementLinks } from './sim/synergies.js';
 import { buildingNight, castleProjectLevel, lessonFor, lessonSpots, nightLabel, registerResult } from './sim/campaign.js';
 import { scoutNight, waveDef } from './sim/waves.js';
@@ -312,17 +312,19 @@ const ui = createUI(document.getElementById('ui'), {
   onShowFortress(pick = 0) {
     const known = placement?.fortress?.choices;
     placement = null;
-    const { closed, walls } = fortress(state);
+    const { closed, walls, gap } = fortress(state);
     if (closed) { ui.showToast(`Die Festung ist geschlossen. Wachen schießen von ${walls.length} Toren.`); return; }
     const choices = known ?? ringChoices(state);
     const plan = choices[pick] ?? planRing(state);
-    if (plan.gap || plan.lines.length) {
-      const at = plan.lines[0] ? mid(plan.lines[0]) : plan.gap;
+    // QA 15.12.: goal box, sign and ghost wall all point at the same gap.
+    const lead = leadLine(plan.lines, gap);
+    const first = lead?.line;
+    if (plan.gap || first) {
+      const at = lead?.at ?? plan.gap;
       if (plan.lines.length) frameRing(plan.lines); else { cam.x = at.x; cam.y = at.y; clampCamera(cam); }
       roadFocus = { x: at.x, y: at.y, label: '🧱 Lücke in der Festung', gap: true, until: performance.now() / 1000 + CONFIG.placement.wallLine.markSeconds };
     }
     pickBuilding('palisade');
-    const [first] = plan.lines;
     if (!first) { ui.showToast('Ziehe eine Mauer über die Lücke.'); return; }
     // The ghost stands even without the gold (both rings stay to compare); Bestätigen then names the price.
     const line = planWallLine({ ...state, gold: Infinity }, first.start, first.end);
