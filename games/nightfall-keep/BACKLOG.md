@@ -140,7 +140,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 81. ~~**NK-158 Lücken-Schild und grüne Umweg-Zeile (v0.126.2, QA 15.12.)**~~ – erledigt: `roadFocus.gap` fällt beim Bau einer Mauer weg (`onConfirmPlacement` in `main.js`); Text in `detourLines` (`ui.js`).
 
-82. **NK-157 Zwei Ringe zur Wahl (QA-Spaß 15.12. 7/10):** Heute zieht der Plan den Ring, und der Spieler tippt nur „Bestätigen“. Die Zeile „Festung“ bietet zwei Ringe: eng um die Burg (billig, wenige Tore, Häuser draußen) oder weit um die Höfe (teurer, mehr Tore und Wachen, Häuser geschützt). Beide mit Preis und Zahl der Tore vorher.
+82. **NK-157 Zwei Ringe zur Wahl (QA-Spaß 15.12. 7/10):** Heute zieht der Plan den Ring, und der Spieler tippt nur „Bestätigen“. Die Zeile „Festung“ bietet zwei Ringe: eng um die Burg (billig, wenige Tore, Häuser draußen) oder weit um die Höfe (teurer, mehr Tore und Wachen, Häuser geschützt). Beide mit Preis und Zahl der Tore vorher. **Messung (15.12., `villageBot` Seed 1, Nacht 5):** Die Straßenmauer ist dann oft schon gesetzt (Lernkarte Nacht 2), und der Ring folgt ihren Enden: Der Abstand der Straßenmauern (`suggestWallLine`, 110–290) ändert Graupass, Steinkrone, Klippenwacht gar nicht; Heide 5/13 → 11/13 Gebäude drinnen (56 → 78 Gold), Nachtzinne 7/16 → 12/16 (66 → 98 Gold). Tore = Zahl der Straßen, also gleich. Die Wahl braucht deshalb auch den Bogen: eng (nah an `castleMargin`) oder weit (nah an `buildRadius`), nicht nur andere Straßenmauern.
 
 ### Übergabenotiz (2026-12-15, v0.126.2)
 
