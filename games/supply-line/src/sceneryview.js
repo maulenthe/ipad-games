@@ -69,7 +69,7 @@ export function sceneryOf(map) {
   const groups = Math.min(S.maxGroups, Math.floor(count / S.tilesPerGroup));
   const rnd = rand(hashOf(String(map.id)));
   const look = sceneryLook(map.biome);
-  const kinds = S.kinds[look];
+  const kinds = S.kinds[map.id] ?? S.kinds[look]; // ART P3.W: a winter map may tell its own story
   const isFree = (c, r) => c >= 0 && r >= 0 && c < cols && r < rows && free[r * cols + c] === 1;
   const nearWater = (c, r) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dc, dr]) => {
     const cc = c + dc, rr = r + dr;
@@ -215,7 +215,73 @@ function woodpile(g, x, y, T, L) { // logs seen from the end: 3, 2, 1 from the b
     }
   }
 }
+// ART P3.W „Jede Winterkarte ihr Bild“ (QA-Spaß 13.12.): pieces that tell the map's story (CONFIG.scenery.kinds[map id]).
+function snowCap(g, x, y, T, L, w) { // a soft snow mound at the foot of a piece (not in the shadow pass)
+  if (!L.snow) return;
+  g.globalAlpha = L.snowA;
+  g.fillStyle = L.snow;
+  g.beginPath(); g.ellipse(x + T * 0.5, y + T * 0.86, T * w, T * 0.07, 0, 0, TAU); g.fill();
+  g.globalAlpha = 1;
+}
+function tent(g, x, y, T, L, C) { // Nordlager: a camp tent; its door is the window (lit in drawWindows)
+  g.strokeStyle = L.roof; // guy lines
+  g.beginPath();
+  g.moveTo(x + T * 0.5, y + T * 0.32); g.lineTo(x + T * 0.04, y + T * 0.8);
+  g.moveTo(x + T * 0.5, y + T * 0.32); g.lineTo(x + T * 0.96, y + T * 0.8);
+  g.stroke();
+  g.strokeStyle = L.line;
+  g.fillStyle = L.body;
+  g.beginPath(); g.moveTo(x + T * 0.5, y + T * 0.32); g.lineTo(x + T * 0.84, y + T * 0.84); g.lineTo(x + T * 0.16, y + T * 0.84); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = C.windowDark;
+  g.beginPath(); g.moveTo(x + T * 0.5, y + T * 0.5); g.lineTo(x + T * 0.6, y + T * 0.84); g.lineTo(x + T * 0.4, y + T * 0.84); g.closePath(); g.fill();
+  if (L.snow) { // snow on the ridge
+    g.globalAlpha = L.snowA;
+    g.fillStyle = L.snow;
+    g.beginPath(); g.moveTo(x + T * 0.5, y + T * 0.32); g.lineTo(x + T * 0.62, y + T * 0.52); g.lineTo(x + T * 0.38, y + T * 0.52); g.closePath(); g.fill();
+    g.globalAlpha = 1;
+  }
+}
+function cairn(g, x, y, T, L) { // Gletscher: a stone man – 3 stones, the biggest at the bottom
+  g.fillStyle = L.body;
+  for (const [cy, rx, ry] of [[0.74, 0.2, 0.1], [0.58, 0.14, 0.08], [0.45, 0.08, 0.06]]) {
+    g.beginPath(); g.ellipse(x + T * 0.5, y + T * cy, T * rx, T * ry, 0, 0, TAU); g.fill(); g.stroke();
+  }
+  snowCap(g, x, y, T, L, 0.26);
+}
+function pole(g, x, y, T, L) { // Gletscher: a marker pole with a pennant (the way over the ice)
+  g.strokeStyle = L.body;
+  g.lineWidth = Math.max(1.5, T * 0.05);
+  g.beginPath(); g.moveTo(x + T * 0.42, y + T * 0.86); g.lineTo(x + T * 0.42, y + T * 0.2); g.stroke();
+  g.strokeStyle = L.line;
+  g.lineWidth = THEME.scenery.outlineW;
+  g.fillStyle = L.flag ?? L.roof;
+  g.beginPath(); g.moveTo(x + T * 0.44, y + T * 0.2); g.lineTo(x + T * 0.76, y + T * 0.28); g.lineTo(x + T * 0.44, y + T * 0.36); g.closePath(); g.fill(); g.stroke();
+  snowCap(g, x, y, T, L, 0.16);
+}
+function sled(g, x, y, T, L) { // Frostsee: a sled with a load, runners curled at the front
+  g.strokeStyle = L.roof;
+  g.beginPath();
+  for (const ry of [0.74, 0.82]) { g.moveTo(x + T * 0.12, y + T * ry); g.lineTo(x + T * 0.78, y + T * ry); g.quadraticCurveTo(x + T * 0.9, y + T * ry, x + T * 0.86, y + T * (ry - 0.1)); }
+  g.stroke();
+  g.strokeStyle = L.line;
+  body(g, x + T * 0.18, y + T * 0.52, T * 0.5, T * 0.2, L.body);
+}
+function fishrack(g, x, y, T, L) { // Frostsee: a rack of drying fish between two poles
+  g.strokeStyle = L.body;
+  g.lineWidth = Math.max(1.5, T * 0.04);
+  g.beginPath();
+  for (const px of [0.14, 0.86]) { g.moveTo(x + T * px, y + T * 0.86); g.lineTo(x + T * px, y + T * 0.36); }
+  g.moveTo(x + T * 0.1, y + T * 0.4); g.lineTo(x + T * 0.9, y + T * 0.4);
+  g.stroke();
+  g.strokeStyle = L.line;
+  g.lineWidth = THEME.scenery.outlineW;
+  g.fillStyle = L.roof;
+  for (let i = 0; i < 4; i++) {
+    g.beginPath(); g.ellipse(x + T * (0.29 + i * 0.14), y + T * 0.54, T * 0.04, T * 0.12, 0, 0, TAU); g.fill(); g.stroke();
+  }
+}
 const piece = {
+  tent, cairn, pole, sled, fishrack,
   house: (g, x, y, T, L, C) => house(g, x, y, T, L, C, 'gable'),
   hut: (g, x, y, T, L, C) => house(g, x, y, T, L, C, 'shed'),
   snowhut: (g, x, y, T, L, C) => house(g, x, y, T, L, C, 'gable'),

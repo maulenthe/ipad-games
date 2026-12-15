@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.351.0 – 2026-12-15 · Jede Winterkarte erzählt ihre Geschichte
+- **Frostsee:** Am See wohnen Fischer. Neben den Hütten stehen Trockengestelle mit Fisch und Schlitten.
+- **Gletscher:** Steinmänner und Markierstangen mit roter Fahne zeigen den Weg über das Eis.
+- **Nordlager:** Das Lager besteht aus Zelten mit Holzstapeln und Schneezäunen. Erreicht dein Netz ein Zelt, leuchtet seine Tür.
+- Eisgang behält sein Bild (der Fluss und das brechende Eis), die Polarnacht bleibt bei Nacht. Nur Optik, das Spiel bleibt gleich.
+
 ## v0.350.1 – 2026-12-15 · Die Vorschau zeigt, was passiert, wenn du nichts tust
 - **Kein falscher Alarm direkt nach einer Welle.** Die Prognose spielt jetzt auf allen Karten zuerst die Bauphase zu Ende. Vorher rechnete sie mit „jetzt rufen“: Direkt nach einer Welle sind die Lager leer, und die Vorschau meldete Verluste (Vorposten W17: −11 ♥), die 20 Sekunden später ohne Bau verschwunden waren. Der Rat „Baue aus oder baue neu“ kommt darum nur noch, wenn Abwarten nicht reicht.
 - **Der Preis fürs frühe Rufen steht am Ruf-Knopf** („jetzt ✗ −8 ♥“), auf allen Karten wie bisher auf dem Frostsee.

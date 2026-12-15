@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.350.1',
+  version: '0.351.0',
 };
 
 export const CONFIG = {
@@ -43,7 +43,12 @@ export const CONFIG = {
   // (no path within pathGap tiles, not within hqGap of the HQ), 1 group per tilesPerGroup free tiles, at most maxGroups,
   // groupGap tiles apart. Window and glow in tiles; windowStep = s between two windows switching on. kinds[0] has the window.
   scenery: { pathGap: 2, hqGap: 1, tilesPerGroup: 40, maxGroups: 8, groupGap: 5, window: 0.08, glow: 0.25, windowStep: 0.08,
-    kinds: { I: ['house', 'fence', 'cart'], II: ['hut', 'wall', 'boat'], III: ['snowhut', 'woodpile', 'snowfence'] } },
+    // ART P3.W (QA-Spaß 13.12.: „die Winterkarten sehen bei Tag gleich aus“): a winter map by day tells its rule –
+    // Frostsee fishers at the lake, Gletscher stone men and marker poles, Nordlager tents
+    // (Eisgang keeps the chapter look: its river and the breaking ice are its face).
+    kinds: { I: ['house', 'fence', 'cart'], II: ['hut', 'wall', 'boat'], III: ['snowhut', 'woodpile', 'snowfence'],
+      frostsee: ['snowhut', 'fishrack', 'sled'], gletscher: ['snowhut', 'cairn', 'pole'],
+      nordlager: ['tent', 'woodpile', 'snowfence'] } },
   // Render-only motion values (ART.md "Bewegung"), seconds / radians per second.
   anim: ANIM,
   camera: {
@@ -1080,6 +1085,8 @@ export const CONFIG = {
   // Re-measured 14.12. on the longer maps (v0.344.1, BALANCE.md): still no further map – Bergpass (valley bot wins with
   // the Leitstelle), Hafenfestung (first storm costs a blind net only 2 ♥, Tross match falls W12), Eisgang (with the
   // Frostsee kit and the Leitstelle the bridge bot loses), Salzküste (crossbows alone win 8 ♥), Ausgeschöpft (L21).
+  // Polarnacht re-measured 15.12. (tests/polar-ways-try.mjs): the gold in the HQ replaces tier 3 and the fire at the east
+  // gate – the finale lessons break (polarnacht.test.js, brood.test.js, finale.test.js). It stays without ways.
   hqBranches: ['kupferschlucht', 'rostfluss', 'eisenkessel', 'gletscher', 'nordlager'],
   // Probe „Werk mit Weiche“ (Paket E Scheibe 3, SL 1.1 Punkt 4, 09.12.): maps where a processing factory (a recipe with
   // inputs) can be upgraded, one way for good. Tempo = faster (more output, needs more raw goods); Sparwerk = every

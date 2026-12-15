@@ -714,14 +714,14 @@ THEME.scenery = {
   outlineW: 1.5, windowDark: '#2a2f2c', windowA: 0.9, glowA: 0.10,
   I: { body: '#2c2f2a', roof: '#35302b', line: '#2f3a33', light: '#ffd9a0' },
   II: { body: '#2b3135', roof: '#30353a', line: '#2a3036', light: '#e6f0ff' },
-  III: { body: '#2d3237', roof: '#36312d', line: '#303845', light: '#ffc87a', snow: '#c9d3dc', snowA: 0.5 },  // Optik-Probe „helle Platte“: model pieces by day – mid-dark wood and slate on the meadow, a soft shadow
+  III: { body: '#2d3237', roof: '#36312d', line: '#303845', light: '#ffc87a', snow: '#c9d3dc', snowA: 0.5, flag: '#7a3a2c' },  // Optik-Probe „helle Platte“: model pieces by day – mid-dark wood and slate on the meadow, a soft shadow
   // (shadow, offset `drop` tiles to the bottom right) instead of the night windows' dark.
   // ART Q3/Q1: body and roof of chapter I by day, lit windows #ffd36b, dark ones #4a4232 (not black on the meadow).
   day: { body: '#85735a', roof: '#6a5a48', line: '#4a4232', light: '#ffd36b', windowDark: '#4a4232',
     shadow: 'rgba(40,48,20,0.30)', drop: [0.08, 0.10] },
   // ART W1/Q3 Spalte III: chapter III by day – grey-brown wood, snow roofs, long blue shadows (low winter sun).
   winterDay: { body: '#948c80', roof: '#7a7268', line: '#4a4232', light: '#ffd36b', windowDark: '#4a4232',
-    snow: '#f1f4f6', snowA: 0.85, shadow: 'rgba(40,55,90,0.28)', drop: [0.14, 0.10] },
+    snow: '#f1f4f6', snowA: 0.85, flag: '#b4533c', shadow: 'rgba(40,55,90,0.28)', drop: [0.14, 0.10] }, // flag: ART P3.W pole
   // ART Y step 2 (Q3 Spalte II): chapter II by day – stone body, slate roof, the clear morning shadow.
   mountainDay: { body: '#8a8072', roof: '#5e6a70', line: '#4a4232', light: '#ffd36b', windowDark: '#4a4232',
     shadow: 'rgba(30,40,45,0.28)', drop: [0.08, 0.10] },

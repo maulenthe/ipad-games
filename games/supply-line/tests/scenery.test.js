@@ -68,3 +68,14 @@ test('windows light up one after the other inside the net light and go dark outs
   inLight.clear(); // a saboteur cuts the depot
   assert.equal(at(21), 0);
 });
+
+test('ART P3.W: Frostsee, Gletscher and Nordlager tell their own story; the other winter maps keep the chapter look', () => {
+  const kinds = (id) => new Set(sceneryOf(getMap(id)).map((p) => p.kind));
+  assert.ok(kinds('frostsee').has('fishrack') && kinds('frostsee').has('sled'), 'Frostsee: fishers at the lake');
+  assert.ok(kinds('gletscher').has('cairn') && kinds('gletscher').has('pole'), 'Gletscher: stone men and marker poles');
+  const camp = sceneryOf(getMap('nordlager'));
+  assert.ok(camp.filter((p) => p.window).every((p) => p.kind === 'tent'), 'Nordlager: every home is a tent (its door lights up)');
+  for (const id of ['eisgang', 'polarnacht']) assert.ok([...kinds(id)].every((k) => S.kinds.III.includes(k)), `${id}: chapter look`);
+  const seen = ['frostsee', 'gletscher', 'nordlager'].map((id) => [...kinds(id)].filter((k) => k !== 'snowhut' && k !== 'woodpile' && k !== 'snowfence').sort().join());
+  assert.equal(new Set(seen).size, 3, 'no two of the three share their own pieces');
+});
