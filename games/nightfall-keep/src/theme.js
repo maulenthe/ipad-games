@@ -280,7 +280,9 @@ export const THEME = {
     // NK-153 a ruin reads as a burnt house: a broken stone footing (`half` world px, stubs `stub` high), two charred posts
     // (`post` high), rubble in [day, night] stone, and embers that glow red at night (`emberGlow` = pool opacity at full night).
     ruin: { half: 17, stub: [3, 9], post: [15, 24], stones: 5, embers: 4, stone: ['#a59c8e', '#4f5468'], stoneTop: ['#cbc3b4', '#676d83'],
-      ember: '#ff7a3d', emberCore: '#ffd27a', emberGlow: 0.6, glowRx: 34, glowRy: 22, flicker: 5 } },
+      ember: '#ff7a3d', emberCore: '#ffd27a', emberGlow: 0.6, glowRx: 34, glowRy: 22, flicker: 5,
+      // NK-156 by day a thin column of smoke rises `rise` world px over a ruin (seen at start zoom); a tap on it (±`hitHalf`) opens the ruin.
+      column: { rise: 120, puffs: 8, speed: 0.1, lean: 16, size: [3, 9], opacity: 0.6, color: ['#77716c', '#5a5866'], hitHalf: 22 } } },
   // The keep per stage (0 wooden tower .. 3 fortress): sprite size and yard radius in keep radii / world units.
   // NK-123: buildings at or below `front` keep radii (the yard centre) stand in front of the keep and are drawn after it.
   keep: { front: 0.42, size: [4.4, 4.8, 5.2, 5.6], yard: [64, 74, 86, 98], torches: [2, 3, 4, 6], yardLight: 0.55,

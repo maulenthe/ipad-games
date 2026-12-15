@@ -136,7 +136,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 79. ~~**NK-155 Plan für den Ring (v0.126.1, Übergabe 14.12.)**~~ – erledigt: `closeGap` versucht auch das Mauerende auf derselben Seite (kurzer Weg), sonst `bridgeGap` in `sim/ring-plan.js` (gerade Mauer über die engste Stelle von `wayOut(state)` aus `sim/fortress.js`, nie in ein Haus verlängert; Werte `CONFIG.walls.fortress.bridge*`). Nächte ohne Plan 89 → 1 (`BALANCE.md`). Test in `fortress.test.js`.
 
-80. **NK-156 Rauch über der Ruine (QA-Spaß 14.12., Idee):** Am ersten Morgen nach dem Brand steigt über jeder Ruine eine dünne Rauchsäule auf (bei Start-Zoom sichtbar); Tippen darauf öffnet „Wiederaufbauen · Preis“.
+80. ~~**NK-156 Rauch über der Ruine (v0.128.0, QA-Spaß 14.12.)**~~ – erledigt: `ruinColumn` in `village-props.js` (am Tag, solange die Ruine steht; Werte `THEME.village.ruin.column`), Tippen auf die Säule öffnet die Ruine (`onRuinColumn`, Rückfall in `slotAt` in `main.js`); „null“ im Ruinen-Fenster weg (`ui.js`). Test in `village-props.test.js`.
 
 81. ~~**NK-158 Lücken-Schild und grüne Umweg-Zeile (v0.126.2, QA 15.12.)**~~ – erledigt: `roadFocus.gap` fällt beim Bau einer Mauer weg (`onConfirmPlacement` in `main.js`); Text in `detourLines` (`ui.js`).
 
@@ -146,7 +146,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 84. ~~**NK-160 Weidenfurt „Anspruchsvoll“ (v0.127.2, Balance 15.12.)**~~ – erledigt: `CONFIG.campaigns.ford.startingGoldBonus` 40 → 80; `siegeBot` 3 von 5 (vorher 0). Offen aus der Messung: Auf Normal entscheidet die Festung keine Partie (`siegeBot` gewinnt ohne Ring); `fortressBot` fällt auf Frostmark „Anspruchsvoll“ in Seed 2 und 3.
 
-### Übergabenotiz (2026-12-15, v0.127.2)
+### Übergabenotiz (2026-12-15, v0.128.0)
 
 - **Gelände:** `paintLandscape` malt einmal ins statische Bild; Küste `coast.js`, Moor `moor.js`, Winter `frost.js`, Herbst `autumn.js`, Flussaue `ford.js`. Farben `THEME.looks.<look>`.
 - **Bergfried:** Stufe = `castleProjectLevel`; Werte `CONFIG.castle`; Fenster `openKeep`; Burghof `keep-yard.js`.
@@ -154,7 +154,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 - **Ziel-Kasten:** Inhalt nur aus `goalRows` (`hud-goals.js`); neue Ziel-Art = neue Zeile dort + Test.
 - **Schilder:** alle über `drawBadge` (`render-signs.js`): `freeRow`, links vom offenen Fenster, über den unteren Knöpfen.
 - **Werkzeug:** Bild einer Karte: `window.__game.start(map, seed)`, Bot aus `tests/helpers.js` im Browser per `import()` spielen lassen. `npm test` dauert etwa 8 Minuten.
-- Nächstes: NK-156 Rauch über der Ruine, dann Gebäude-Details per Sprite-Blatt. Festungs-Plan: erste Mauer = `leadLine` an der Lücke des Ziel-Kastens.
+- Nächstes: Gebäude-Details per Sprite-Blatt; danach Balance-Rest aus NK-160 (Festung entscheidet auf Normal keine Partie). Festungs-Plan: erste Mauer = `leadLine` an der Lücke des Ziel-Kastens.
 
 ## Frühere Prüfpunkte
 

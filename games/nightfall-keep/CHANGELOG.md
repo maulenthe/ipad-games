@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.128.0 · 2026-12-15 · Rauch über der Ruine
+
+- Brennt ein Gebäude nieder, steigt am Tag eine dünne graue Rauchsäule über der Ruine auf. Du siehst schon beim ersten Blick auf das Dorf, wo etwas fehlt.
+- Tippe auf die Rauchsäule, und das Fenster der Ruine öffnet sich mit „Wiederaufbauen“ und dem Preis. Du musst die kleine Ruine nicht mehr genau treffen.
+- Nachts verschwindet die Säule. Dann glüht die Glut in der Ruine rot.
+- Das Fenster einer Ruine zeigt nicht mehr das Wort „null“ neben dem Namen.
+
 ## v0.127.2 · 2026-12-15 · Weidenfurt ist zu schaffen
 
 - Auf „Anspruchsvoll“ startest du in Weidenfurt mit 80 statt 40 Gold extra. Vorher fiel dort jedes Dorf spätestens in Nacht 8. Jetzt ist die Furt schwer, aber zu halten, wie die anderen Karten. Auf „Normal“ bleibt alles wie bisher leicht zu halten.

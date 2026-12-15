@@ -555,12 +555,33 @@ function plume(ctx, x, y, now, seed, level, t) {
   }
 }
 
+/** NK-156: a thin, tall column of pale smoke over a ruin by day; fades out towards night (t), where the embers speak. */
+function ruinColumn(ctx, x, y, now, seed, t) {
+  const C = P.ruin.column;
+  const day = 1 - t;
+  if (day <= 0) return;
+  for (let i = 0; i < C.puffs; i++) {
+    const k = (now * C.speed + i / C.puffs + rnd(seed, 3)) % 1;
+    const px = x + Math.sin(now * 0.9 + i * 1.7 + seed) * 2 + k * k * C.lean;
+    oval(ctx, px, y - k * C.rise, C.size[0] + k * C.size[1], C.size[0] * 0.85 + k * C.size[1] * 0.85,
+      mix(C.color[0], C.color[1], t, C.opacity * day * (1 - k * 0.7) * Math.min(1, k * 6)));
+  }
+}
+
+/** NK-156: does a tap at (wx, wy) hit the smoke column over this ruin? */
+export function onRuinColumn(slot, wx, wy) {
+  const C = P.ruin.column;
+  if (!slot.building?.ruined) return false;
+  return Math.abs(wx - slot.x - C.lean / 2) <= C.hitHalf && wy <= slot.y && wy >= slot.y - C.rise;
+}
+
 /** Smoke and flames over hit buildings and the keep; ruins smoulder; mended buildings (`smokeOf` > 0) smoke a little. Drawn above the buildings, below troops and enemies. */
 export function drawDamage(ctx, state, now, t, keepTop, smokeOf = () => 0) {
   for (const s of state.slots) {
     const b = s.building;
     if (!b || s.kind === 'wall') continue;
     const level = damageLevel(b.hp, b.maxHp, b.ruined);
+    if (level === 'ruin') ruinColumn(ctx, s.x + 4, s.y - 8, now, s.id, t);
     if (level) { plume(ctx, s.x + 4, s.y - (level === 'ruin' ? 4 : 22), now, s.id, level, t); continue; }
     // NK-112: in the morning the smoke of the night thins while a villager mends the building.
     const left = smokeOf(s.id);

@@ -26,6 +26,7 @@ import { buildingNight, castleProjectLevel, lessonFor, lessonSpots, nightLabel, 
 import { scoutNight, waveDef } from './sim/waves.js';
 import { unguardedRoads, weakPoint } from './sim/weak-point.js';
 import { guideStep, advance, buildTarget, campaignUnlocked, findSite, firstTip, restartGuide, roadFront } from './tutorial.js';
+import { onRuinColumn } from './village-props.js';
 
 applyCssTheme();
 
@@ -360,7 +361,8 @@ function slotAt(wx, wy) {
     const d = (s.x - wx) ** 2 + (s.y - wy) ** 2;
     if (d <= bestD) { best = s; bestD = d; }
   }
-  return best;
+  // NK-156: the smoke column over a ruin is a big tap target that opens the ruin (Wiederaufbauen).
+  return best ?? state.slots.find(s => onRuinColumn(s, wx, wy)) ?? null;
 }
 
 function pickBuilding(type, slotId = null) {

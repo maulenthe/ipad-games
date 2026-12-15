@@ -591,7 +591,7 @@ export function createUI(root, handlers) {
       const supported = rule && !b.ruined && synergyBonus(state, slot, rule.effect);
       body.push(el('div', { class: 'info' },
         el('div', { class: 'building-summary' },
-          b.ruined ? null : buildingIcon(b.type, def, b.path),
+          ...(b.ruined ? [] : [buildingIcon(b.type, def, b.path)]),
           el('b', { class: 'opt-name' }, `${def.name} · Stufe ${b.level}${b.ruined ? ' (Ruine)' : ''}`)),
         el('div', { class: 'opt-desc' }, def.desc),
         el('div', { class: 'opt-stat' }, statLine(state, b.type, b.level, b.path)),

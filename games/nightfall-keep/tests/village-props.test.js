@@ -5,7 +5,7 @@ import { createState } from '../src/sim/state.js';
 import { terrainOf, distToPolyline, groundAt } from '../src/sim/terrain.js';
 import { THEME } from '../src/theme.js';
 import { CONFIG } from '../src/config.js';
-import { villageProps, windGust, chimneyTop, smokePuff, nextFields, ruinParts } from '../src/village-props.js';
+import { villageProps, windGust, chimneyTop, smokePuff, nextFields, ruinParts, onRuinColumn, drawDamage } from '../src/village-props.js';
 import { place } from './helpers.js';
 import { villageLanes, laneWear, laneWidth } from '../src/landscape.js';
 import { serialize, deserialize } from '../src/sim/save-format.js';
@@ -254,4 +254,22 @@ test('NK-153: a ruin is a burnt house – footing with one open side, two posts,
     assert.ok(p.stones.every((s) => s.y > 0), 'rubble lies in front');
     assert.ok(p.embers.every((e) => Math.abs(e.x) < p.half && Math.abs(e.y) < p.half), 'embers stay inside the footing');
   }
+});
+
+test('NK-156: by day a tall smoke column rises over a ruin and a tap on it opens the ruin; at night only the embers smoulder', () => {
+  const C = THEME.village.ruin.column;
+  const ruin = { id: 7, x: 100, y: 50, kind: 'building', building: { type: 'house', level: 1, hp: 0, maxHp: 60, ruined: true } };
+  assert.ok(onRuinColumn(ruin, 100 + C.lean / 2, 50 - C.rise + 5), 'the top of the column is a tap target');
+  assert.ok(onRuinColumn(ruin, 105, 20));
+  assert.ok(!onRuinColumn(ruin, 100 + C.lean / 2 + C.hitHalf + 1, 0), 'beside the column');
+  assert.ok(!onRuinColumn(ruin, 100, 50 - C.rise - 5), 'above the column');
+  assert.ok(!onRuinColumn({ ...ruin, building: { ...ruin.building, ruined: false, hp: 60 } }, 105, 20), 'a standing house has no column');
+  const tops = (t) => {
+    let top = Infinity;
+    const ctx = new Proxy({}, { get: (_, k) => (k === 'ellipse' ? (x, y) => { top = Math.min(top, y); } : () => {}), set: () => true });
+    drawDamage(ctx, { slots: [ruin], castle: { hp: 1, maxHp: 1 } }, 3.3, t, 0);
+    return top;
+  };
+  assert.ok(tops(0) < 50 - C.rise * 0.6, `by day the smoke stands tall (${Math.round(tops(0))})`);
+  assert.ok(tops(1) > 50 - C.rise * 0.5, 'at night the column is gone');
 });
