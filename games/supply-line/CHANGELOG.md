@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.355.2 – 2026-12-15 · Kettenplan: Der Hinweis nach dem Bau stimmt
+- **Reicht nach „Kette bauen ✓“ das Gold nicht mehr für den Turm, sagt das Spiel das jetzt:** „Kette gebaut. Für Mörser fehlen noch 84 Gold – bis dahin füllt die Kette das Lager im HQ.“ Vorher hieß es immer „Jetzt den Turm setzen“, auch mit 6 Gold in der Kasse.
+- Die Kette arbeitet schon ohne Turm: Die Munition sammelt sich im HQ und ist da, sobald der Turm steht.
+
 ## v0.355.1 – 2026-12-15 · Gletscher: Die Stange hilft auch bei leerer Tasche
 - **Ist das Erz in der Tasche leer, wählt ein Tipp auf eine freie Stange wieder den Mörser.** Der Kettenplan zeigt den Weg zur Ader am Nordrand (zum Beispiel „2 Bauten · 80 Gold“). Vorher sagte die Stange „Deine Kette steht“, obwohl Mörser und Flak leer waren.
 - Das gilt auch, wenn du die leeren Minen abgerissen hast.

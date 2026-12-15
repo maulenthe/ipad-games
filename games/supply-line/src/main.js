@@ -567,7 +567,12 @@ function buildChainPlan() {
     if (st.type === 'depot') applyAction(state, { type: 'setStore', id: r.id, on: true }); // as build(): a depot of the player stores
   }
   if (!ghost?.pinned) ghost = null; // POLISH (QA 12.12., Salzküste W8): the pinned tower stays, ✓ builds it (refreshGhost)
-  ui.showToast(t('Kette gebaut: Jetzt den Turm setzen.'), 2400);
+  // QA-Spaß 15.12. (Gletscher W3, 6 Gold left): the toast said „now place the tower“ – it did not fit. Say what is short
+  // and what the chain does meanwhile (it fills the HQ store, so the ammo is there when the tower stands).
+  const short = buildCost(state, tool) - state.gold;
+  ui.showToast(short > 0
+    ? t('Kette gebaut. Für {tower} fehlen noch {n} Gold – bis dahin füllt die Kette das Lager im HQ.', { tower: low(CONFIG.buildings[tool].name), n: short })
+    : t('Kette gebaut: Jetzt den Turm setzen.'), short > 0 ? 3600 : 2400);
 }
 
 /** Is the finger over the open map (not over the build bar, a panel or a button)? */

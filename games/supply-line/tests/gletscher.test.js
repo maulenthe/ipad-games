@@ -296,3 +296,18 @@ test('QA 15.12. (SOFORT): the pocket is empty (STAY_G W17) – a free pole choos
   assert.deepEqual(poleTap(s, 22, 4), { tower: 'mortar' }, 'not „Deine Kette steht“');
   assert.deepEqual(poleTap(s, 22, 7), { tower: 'mortar' });
 });
+
+test('QA-Spaß 15.12. (Gletscher W3, 6 Gold left): a chain without its tower is not idle – it fills the HQ store', async () => {
+  const { chainPlan } = await import('../src/sim/chainplan.js');
+  const { step } = await import('../src/sim/state.js');
+  const s = createState(1, ID, 'normal', 'campaign');
+  for (const c of CONFIG.maps[ID].campaign.learn ?? []) s.learned[c.id] = true;
+  const plan = chainPlan(s, 'mortar');
+  s.gold = plan.cost + 6; // the QA run: the chain bought, 6 gold left – no mortar yet
+  for (const st of plan.steps) assert.ok(applyAction(s, { type: 'build', building: st.type, col: st.col, row: st.row }).ok);
+  assert.equal(s.buildings.some((b) => b.type === 'mortar'), false);
+  for (let i = 0; i < 2400; i++) step(s, 1 / 20);
+  const hq = s.buildings.find((b) => b.type === 'hq');
+  assert.ok(hq.store.grenades > 20, `shells wait in the HQ for the mortar: ${hq.store.grenades}`);
+  assert.ok(EN.text['Kette gebaut. Für {tower} fehlen noch {n} Gold – bis dahin füllt die Kette das Lager im HQ.']);
+});
