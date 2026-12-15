@@ -535,6 +535,7 @@ export function createUI(root, handlers) {
     const fort = !keep ? [] : keep.gates
       ? [el('p', { class: 'opt-stat effect-lead ground-on' }, `🏰 Schließt die Festung: Wachen schießen von ${keep.gates} Toren (${bow.damage[0]}–${bow.damage.at(-1)} Schaden je Pfeil).`)]
       : keep.left ? [el('p', { class: 'opt-stat effect-lead' }, `🧱 Festung: noch ${keep.left} Mauern · zusammen ${keep.cost} Gold.`)] : [];
+    if (keep?.choices?.length > 1) fort.unshift(...ringOptions(state, keep));
     buildSheet(ring ? 'Ringmauer bauen' : def.name + (slotId === null ? ' bauen' : ' versetzen'),
       ...fort,
       ...(ring ? closes.length ? closes : fort.length ? [] : [el('p', { class: 'opt-stat effect-lead' },
@@ -550,6 +551,21 @@ export function createUI(root, handlers) {
       el('p', { class: 'opt-stat' }, statLine(state, type)),
       ...(ring ? [] : neighbourLines(state, type, synergy, links)),
       preview ? menuButton('Bestätigen · ' + cost + ' Gold', handlers.onConfirmPlacement, true) : el('p', {}, cost + ' Gold'));
+  }
+
+  /** NK-157: the two rings side by side – price, buildings inside, gates; the chosen one is outlined and drawn on the map. */
+  function ringOptions(state, keep) {
+    const text = { near: ['Enger Ring', 'Billig. Häuser draußen bleiben ungeschützt.'],
+      far: ['Weiter Ring', 'Teurer. Schützt mehr Häuser und Höfe.'] };
+    return [el('p', { class: 'opt-stat effect-lead' }, '🏰 Wähle deinen Ring:'),
+      el('div', { class: 'ring-choice' }, ...keep.choices.map((ring, i) => el('button', {
+        class: 'btn option ring-option' + (i === keep.pick ? ' chosen' : '') + (state.gold < ring.cost ? ' poor' : ''),
+        'aria-pressed': String(i === keep.pick), onclick: () => handlers.onShowFortress(i) },
+        el('span', { class: 'opt-text' },
+          el('span', { class: 'opt-name' }, text[ring.kind][0]),
+          el('span', { class: 'opt-stat' }, `🏠 ${ring.inside}/${ring.total} drinnen · 🏹 ${ring.gates} Tore`),
+          el('span', { class: 'opt-stat' }, text[ring.kind][1])),
+        el('span', { class: 'opt-cost' }, `🪙 ${ring.cost}`))))];
   }
 
   /** "✓ Stärkt 2× Hof: +1 Nahrung" for each building type this one gives a neighbour bonus. */

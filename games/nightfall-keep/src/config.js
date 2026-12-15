@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.126.2',
+  version: '0.127.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -402,7 +402,9 @@ export const CONFIG = {
       // The plan to close it (ring-plan.js): at most this many ring walls, each this long, bent out (or in) when a building is in the way.
       planSteps: 8, pieceLength: 300, minPiece: 20, step: 8, clear: 4, bends: [0, 40, -30, 80, 120],
       // No arc stands: a straight wall across the narrowest spot of the way out (each side at most bridgeReach to an obstacle).
-      bridgeReach: 170, bridgeStep: 4, bridgeTangent: 2, bridgeTries: 16 },
+      bridgeReach: 170, bridgeStep: 4, bridgeTangent: 2, bridgeTries: 16,
+      // NK-157: two rings to choose: close round the keep (this far beyond its margin) or out round the farms (this far inside the village ground).
+      reach: { near: 24, far: 30 } },
   },
 
   troops: {

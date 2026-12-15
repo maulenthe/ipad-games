@@ -84,5 +84,21 @@ export function createPreviewPainter(ctx, { glow, drawBadge }) {
     ctx.restore();
   }
 
-  return { drawGroundChoices, drawPairSpots, drawWallGhost, drawWallLineGhost };
+  /** NK-157: the rest of the chosen ring after the first wall, as a dashed trace (dark rim, light core). */
+  function drawRingPlan(lines, z) {
+    if (!lines?.length) return;
+    const { width, dash } = THEME.ringPlan;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.setLineDash([dash / z, dash / z]);
+    for (const [color, w] of [[A.ghostRim, width + 4], [THEME.ringPlan.color, width]]) {
+      ctx.strokeStyle = color; ctx.lineWidth = w / z;
+      ctx.beginPath();
+      for (const { start, end } of lines) { ctx.moveTo(start.x, start.y); ctx.lineTo(end.x, end.y); }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  return { drawGroundChoices, drawPairSpots, drawRingPlan, drawWallGhost, drawWallLineGhost };
 }

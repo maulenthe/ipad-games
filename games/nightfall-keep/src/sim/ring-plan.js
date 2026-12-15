@@ -3,7 +3,7 @@
 // the next wall end around the keep, until the flood finds no way out (fortress.js). Pure, no DOM.
 import { CONFIG } from '../config.js';
 import { applyAction } from './actions.js';
-import { fortress, wayOut } from './fortress.js';
+import { fortress, sheltered, wayOut } from './fortress.js';
 import { blockedAt, distToSegment, wallSegments } from './detour.js';
 import { buildRadius, terrainOf } from './terrain.js';
 import { planWallLine, snapToWallEnd, suggestWallLine } from './wall-line.js';
@@ -14,28 +14,56 @@ const F = CONFIG.walls.fortress;
 /**
  * The walls still missing for a closed ring. Returns { closed, lines: [{ start, end, cost, pathId? }], cost, gap }.
  * `closed`: the ring is closed after these lines; `gap`: where it stays open if not.
+ * `reach` (NK-157): 'near' bends the ring in close round the keep, 'far' out round the farms; null follows the wall ends.
  */
-export function planRing(state) {
+export function planRing(state, reach = null) {
+  return plan(state, reach).result;
+}
+
+/**
+ * NK-157: the rings to choose from. Plans the ring along the wall ends, close round the keep and out round the farms,
+ * and keeps the cheapest (kind 'near') and the one with the most buildings inside (kind 'far'); one ring ('only') when
+ * the cheapest also shelters the most. Each: the plan plus { kind, inside, total, gates }. [] when no plan closes the ring.
+ */
+export function ringChoices(state) {
+  const plans = [null, 'near', 'far'].map(reach => {
+    const { result, sim } = plan(state, reach);
+    return result.closed && result.lines.length ? { ...result, ...sheltered(sim), gates: fortress(sim).walls.length } : null;
+  }).filter(Boolean);
+  if (!plans.length) return [];
+  const near = plans.reduce((a, b) => (b.cost < a.cost || (b.cost === a.cost && b.inside > a.inside) ? b : a));
+  const far = plans.reduce((a, b) => (b.inside > a.inside || (b.inside === a.inside && b.cost < a.cost) ? b : a));
+  return far === near ? [{ kind: 'only', ...near }] : [{ kind: 'near', ...near }, { kind: 'far', ...far }];
+}
+
+/** The ring radius for a reach: just outside the keep's margin, or just inside the village ground. */
+export function ringRadius(state, reach) {
+  if (reach === 'near') return CONFIG.map.castle.radius + CONFIG.placement.castleMargin + F.reach.near;
+  if (reach === 'far') return buildRadius(state) - F.reach.far;
+  return null;
+}
+
+function plan(state, reach) {
   const now = fortress(state);
-  if (now.closed) return { closed: true, lines: [], cost: 0, gap: null };
-  if (state.phase !== 'day') return { closed: false, lines: [], cost: 0, gap: now.gap };
+  if (now.closed) return { result: { closed: true, lines: [], cost: 0, gap: null }, sim: state };  if (state.phase !== 'day') return { result: { closed: false, lines: [], cost: 0, gap: now.gap }, sim: state };
+  const target = ringRadius(state, reach);
   let sim = structuredClone(state);
   sim.gold = Infinity;
   const lines = [];
   for (const path of sim.paths) {
     if (path.walls.some(w => isRoadBarrier(sim.slots[w.slot].building))) continue;
-    const plan = suggestWallLine(sim, path.id);
+    const plan = suggestWallLine(sim, path.id, target ?? undefined);
     if (!plan.reason && build(sim, plan)) lines.push(lineOf(plan, path.id));
   }
   let left = fortress(sim);
   for (let i = 0; i < F.planSteps && !left.closed && left.gap; i++) {
-    const next = closeGap(sim, left.gap) ?? bridgeGap(sim);
+    const next = closeGap(sim, left.gap, target) ?? bridgeGap(sim);
     if (!next) break;
     sim = next.sim;
     lines.push(...next.lines);
     left = fortress(sim);
   }
-  return { closed: left.closed, lines, cost: lines.reduce((sum, l) => sum + l.cost, 0), gap: left.closed ? null : left.gap };
+  return { result: { closed: left.closed, lines, cost: lines.reduce((sum, l) => sum + l.cost, 0), gap: left.closed ? null : left.gap }, sim };
 }
 
 const build = (sim, plan) => applyAction(sim, { type: 'buildWallLine', start: plan.start, end: plan.end }).ok;
@@ -44,7 +72,7 @@ const lineOf = (plan, pathId = null) => ({ start: plan.start, end: plan.end, cos
 /** Ring walls from the wall end next to the gap, around the keep through the gap, to the next wall end beyond it.
  * Buildings on the way stay: the wall stops at one and goes on behind it (a house closes its own bit of the ring).
  * Tries the bends in order; returns { sim, lines } on a copy, or null. */
-function closeGap(sim, gap) {
+function closeGap(sim, gap, target) {
   const ends = wallSegments(sim.slots).filter(s => !s[4])
     .flatMap(([ax, ay, bx, by], line) => [{ x: ax, y: ay, line }, { x: bx, y: by, line }]);
   const from = nearest(ends, gap);
@@ -65,7 +93,7 @@ function closeGap(sim, gap) {
     for (const bend of F.bends) {
       const trial = structuredClone(sim);
       trial.gold = Infinity;
-      const lines = traceArc(trial, from, end, turn, bend);
+      const lines = traceArc(trial, from, end, turn, bend, target);
       if (lines?.length) return { sim: trial, lines };
     }
   }
@@ -116,8 +144,9 @@ function reachFree(terrain, segments, p, nx, ny) {
   return null;
 }
 
-/** Walks the arc in small steps and lays walls along it on `sim`; null if one of them cannot stand. */
-function traceArc(sim, from, to, turn, bend) {
+/** Walks the arc in small steps and lays walls along it on `sim`; null if one of them cannot stand.
+ * With a `target` radius the arc swings to it between the wall ends (NK-157: near or far ring). */
+function traceArc(sim, from, to, turn, bend, target) {
   const ra = Math.hypot(from.x, from.y), rb = Math.hypot(to.x, to.y);
   const steps = Math.max(2, Math.ceil(Math.abs(turn) * (ra + rb) / 2 / F.step));
   const clear = CONFIG.walls.buildingBlock + F.clear;
@@ -136,10 +165,12 @@ function traceArc(sim, from, to, turn, bend) {
   const hits = (a, b) => { a = snapToWallEnd(sim, a); b = snapToWallEnd(sim, b);
     return houses.some(s => distToSegment(a.x, a.y, b.x, b.y, s.x, s.y) < block); };
   const limit = buildRadius(sim) - F.step / 2;
+  const floor = CONFIG.map.castle.radius + CONFIG.placement.castleMargin + F.step;
   for (let k = 1; k <= steps; k++) {
     const share = k / steps;
     const angle = Math.atan2(from.y, from.x) + turn * share;
-    const r = Math.min(limit, ra + (rb - ra) * share + bend * Math.sin(Math.PI * share));
+    const base = ra + (rb - ra) * share, swing = Math.sin(Math.PI * share);
+    const r = Math.max(floor, Math.min(limit, base + ((target ?? base) - base) * swing + bend * swing));
     const p = k === steps ? { x: to.x, y: to.y } : { x: Math.round(Math.cos(angle) * r), y: Math.round(Math.sin(angle) * r) };
     if (houses.some(s => Math.hypot(s.x - p.x, s.y - p.y) < clear)) {
       if (anchor && last && long(anchor, last) && !lay(anchor, last)) return null;

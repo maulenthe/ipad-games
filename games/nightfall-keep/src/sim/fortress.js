@@ -32,10 +32,31 @@ export function fortress(state) {
 
 /** The shortest way out of an open ring as points from the keep outwards ([] if closed or no wall stands). For the ring plan. */
 export function wayOut(state) {
-  return flood(state, true).way ?? [];
+  return flood(state, 'way').way ?? [];
 }
 
-function flood(state, wantWay = false) {
+/** NK-157: of a closed ring, how many buildings stand inside ({ inside, total }; ruins count). A building is inside
+ * when the flood from the keep touches it. */
+export function sheltered(state) {
+  const houses = state.slots.filter(s => s.building && s.kind !== 'wall');
+  const { seen, n, size } = flood(state, 'inside');
+  if (!seen) return { inside: null, total: houses.length };
+  const c = W.cell, reach = W.buildingBlock + c, k = Math.ceil(reach / c);
+  const touched = (s) => {
+    const gx = Math.round(s.x / c), gy = Math.round(s.y / c);
+    for (let dy = -k; dy <= k; dy++) {
+      for (let dx = -k; dx <= k; dx++) {
+        const x = gx + dx, y = gy + dy;
+        if (Math.abs(x) > n || Math.abs(y) > n || Math.hypot(x * c - s.x, y * c - s.y) > reach) continue;
+        if (seen[(y + n) * size + x + n] !== -2) return true;
+      }
+    }
+    return false;
+  };
+  return { inside: houses.filter(touched).length, total: houses.length };
+}
+
+function flood(state, want = null) {
   const terrain = terrainOf(state);
   const segments = wallSegments(state.slots);
   const lines = segments.filter(s => !s[4]);
@@ -60,7 +81,8 @@ function flood(state, wantWay = false) {
     const i = queue[q];
     const gx = i % size - n, gy = Math.floor(i / size) - n;
     if (Math.hypot(gx, gy) * c > reach) {
-      if (wantWay) return { way: walkBack(seen, i, size, n) };
+      if (want === 'way') return { way: walkBack(seen, i, size, n) };
+      if (want === 'inside') return {};
       return { closed: false, gap: gapOn(seen, i, size, n, lines), walls };
     }
     for (let dy = -1; dy <= 1; dy++) {
@@ -74,6 +96,7 @@ function flood(state, wantWay = false) {
       }
     }
   }
+  if (want === 'inside') return { seen, n, size };
   return { closed: true, gap: null, walls };
 }
 

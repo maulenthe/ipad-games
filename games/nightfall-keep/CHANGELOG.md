@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.127.0 · 2026-12-15 · Zwei Ringe zur Wahl
+
+- **Tippe auf „Festung“ im Ziel-Kasten, und du wählst deinen Ring.** Der **enge Ring** läuft nah um die Burg: billig, aber Häuser draußen bleiben ohne Schutz. Der **weite Ring** läuft um die Höfe: teurer, aber er schützt mehr Häuser. Jede Wahl zeigt vorher den Preis, wie viele Gebäude drinnen stehen und wie viele Tore der Ring hat.
+- Der ganze Ring liegt als gestrichelte Linie auf der Karte, die erste Mauer als Vorschau. Tippe auf den anderen Ring, und Linie und Preis wechseln. Die Karte rückt den Ring neben das Fenster.
+- Die Vorschau erscheint auch ohne genug Gold. So kannst du beide Ringe vergleichen und sparen.
+- Ist ein Ring billiger und schützt trotzdem am meisten, zeigt das Spiel nur ihn.
+
 ## v0.126.2 · 2026-12-15 · Das Lücken-Schild geht mit der Lücke
 
 - Setzt du eine Mauer aus dem Festungs-Plan, verschwindet das rote Schild „🧱 Lücke in der Festung“ sofort. Vorher stand es noch einige Sekunden an der alten Stelle, auch wenn der Ring schon zu war.

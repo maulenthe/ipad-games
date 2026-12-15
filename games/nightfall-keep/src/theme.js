@@ -412,6 +412,7 @@ export const THEME = {
     // `watch` px of the wall calls them too: the lantern turns there as a `beam` (cone up to `length` px, `width` of it wide).
     guard: { span: { wood: 100, stone: 85, fort: 70 }, max: 9, margin: 14, walk: 9, run: 70, reach: 260, flank: 40,
       scale: 3.2, lamp: 26, watch: 180, beam: { min: 24, length: 120, width: 0.36, spot: 28, light: 1 } } },
+  ringPlan: { width: 7, dash: 14, color: '#f3e2b8' }, // NK-157: the rest of the chosen ring, dashed on screen
   hit: { shake: 2.5, swings: 3, door: '#d8452f', doorAlpha: 0.35 }, // NK-120: hit buildings shake, a hit gate's door glows red
   dayNightSeconds: 2, // soft palette blend between day and night
 };

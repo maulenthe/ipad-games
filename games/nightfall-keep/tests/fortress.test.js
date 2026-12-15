@@ -5,10 +5,10 @@ import { CONFIG } from '../src/config.js';
 import { buildRadius } from '../src/sim/terrain.js';
 import { createState, step } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
-import { fortress, guardBow, wayOut } from '../src/sim/fortress.js';
-import { closesRing, planRing } from '../src/sim/ring-plan.js';
+import { fortress, guardBow, sheltered, wayOut } from '../src/sim/fortress.js';
+import { closesRing, planRing, ringChoices } from '../src/sim/ring-plan.js';
 import { goalRows } from '../src/hud-goals.js';
-import { DT, fortressBot, openAll, runNight, siegeBot } from './helpers.js';
+import { DT, fortressBot, openAll, playGame, runNight, siegeBot, villageBot } from './helpers.js';
 
 const MAPS = Object.keys(CONFIG.campaigns);
 const village = (map = 'graupass') => { const s = openAll(createState(1, 'normal', map)); s.gold = 9999; return s; };
@@ -130,4 +130,41 @@ test('the plan also closes the ring where houses, walled roads and rough ground 
       runNight(state);
     }
   }
+});
+
+// NK-157: two rings to choose – cheap and close round the keep, or wide round the farms.
+test('the fortress offers two rings: the cheaper one shelters fewer buildings; each closes the ring as it says', () => {
+  for (const map of ['graupass', 'heath', 'deepwood']) {
+    const state = createState(1, 'normal', map);
+    playGame(state, villageBot, 4);
+    assert.equal(state.phase, 'day', map);
+    const choices = ringChoices(state);
+    assert.deepEqual(choices.map(c => c.kind), ['near', 'far'], map + ': two rings to choose');
+    const [near, far] = choices;
+    assert.ok(near.cost < far.cost && near.inside < far.inside, `${map}: a real trade-off (${near.cost}/${near.inside} vs ${far.cost}/${far.inside})`);
+    for (const ring of choices) {
+      const sim = structuredClone(state);
+      sim.gold = 9999;
+      buildAll(sim, ring.lines);
+      assert.ok(fortress(sim).closed, `${map} ${ring.kind}: closed`);
+      assert.equal(sheltered(sim).inside, ring.inside, `${map} ${ring.kind}: shelters what it says`);
+      assert.equal(fortress(sim).walls.length, ring.gates, `${map} ${ring.kind}: gates as said`);
+    }
+  }
+});
+
+test('an open ring shelters nobody yet; a closed one counts the buildings the flood from the keep reaches', () => {
+  const state = createState(1, 'normal', 'graupass');
+  playGame(state, villageBot, 2);
+  state.gold = 9999;
+  assert.equal(sheltered(state).inside, null);
+  buildAll(state, planRing(state).lines);
+  const { inside, total } = sheltered(state);
+  assert.ok(total > 0 && inside > 0 && inside <= total);
+});
+
+test('a closed ring offers no choice', () => {
+  const state = village();
+  buildAll(state, planRing(state).lines);
+  assert.deepEqual(ringChoices(state), []);
 });

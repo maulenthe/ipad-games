@@ -99,14 +99,14 @@ function ringReason(state, start, end) {
 /** True for a ring wall: a drawn wall without a road. Enemies never attack it. */
 export const isRingWall = (slot) => slot?.kind === 'wall' && slot.pathId == null;
 
-/** A ready wall line across one road where it meets the village (the lesson's ghost wall).
+/** A ready wall line across one road where it meets the village (the lesson's ghost wall), `front` from the keep along the road.
  * Tries the front first, then a little further out and in; returns the first valid plan, else the most telling reason (gold before road). */
-export function suggestWallLine(state, pathId) {
+export function suggestWallLine(state, pathId, front = CONFIG.placement.frontDistance) {
   const { suggestHalf, suggestSteps } = CONFIG.placement.wallLine;
   const road = state.paths[pathId];
   let best = null;
   for (const shift of suggestSteps) {
-    const p = pointOnPath(road, road.length - CONFIG.placement.frontDistance - shift);
+    const p = pointOnPath(road, road.length - front - shift);
     const plan = planWallLine(state, { x: p.x - p.uy * suggestHalf, y: p.y + p.ux * suggestHalf },
       { x: p.x + p.uy * suggestHalf, y: p.y - p.ux * suggestHalf });
     if (!plan.reason) return plan;

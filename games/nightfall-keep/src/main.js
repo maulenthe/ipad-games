@@ -20,7 +20,7 @@ import { buildRadius, siteBonus, terrainOf } from './sim/terrain.js';
 import { buildingEffect, planWallLine, suggestWallLine, wallEffect } from './sim/wall-line.js';
 import { detourCorner } from './sim/detour.js';
 import { fortress } from './sim/fortress.js';
-import { closesRing, planRing } from './sim/ring-plan.js';
+import { closesRing, planRing, ringChoices } from './sim/ring-plan.js';
 import { pairDots, pairSpots, placementLinks } from './sim/synergies.js';
 import { buildingNight, castleProjectLevel, lessonFor, lessonSpots, nightLabel, registerResult } from './sim/campaign.js';
 import { scoutNight, waveDef } from './sim/waves.js';
@@ -308,24 +308,28 @@ const ui = createUI(document.getElementById('ui'), {
     }
   },
   // NK 3.0 point 4: the fortress row lays the next wall of the ring as a ghost and marks the gap.
-  onShowFortress() {
+  // NK-157: two rings to choose (cheap and close, or wide round the farms); `pick` switches between them in the sheet.
+  onShowFortress(pick = 0) {
+    const known = placement?.fortress?.choices;
     placement = null;
     const { closed, walls } = fortress(state);
     if (closed) { ui.showToast(`Die Festung ist geschlossen. Wachen schießen von ${walls.length} Toren.`); return; }
-    const plan = planRing(state);
+    const choices = known ?? ringChoices(state);
+    const plan = choices[pick] ?? planRing(state);
     if (plan.gap || plan.lines.length) {
       const at = plan.lines[0] ? mid(plan.lines[0]) : plan.gap;
-      cam.x = at.x; cam.y = at.y;
-      clampCamera(cam);
+      if (plan.lines.length) frameRing(plan.lines); else { cam.x = at.x; cam.y = at.y; clampCamera(cam); }
       roadFocus = { x: at.x, y: at.y, label: '🧱 Lücke in der Festung', gap: true, until: performance.now() / 1000 + CONFIG.placement.wallLine.markSeconds };
     }
     pickBuilding('palisade');
     const [first] = plan.lines;
     if (!first) { ui.showToast('Ziehe eine Mauer über die Lücke.'); return; }
-    const line = planWallLine(state, first.start, first.end);
+    // The ghost stands even without the gold (both rings stay to compare); Bestätigen then names the price.
+    const line = planWallLine({ ...state, gold: Infinity }, first.start, first.end);
     if (line.reason) { ui.showToast(line.reason); return; }
     Object.assign(placement, { wallLine: line, preview: line.sites[0], detours: line.detours ?? null, closes: line.closes ?? [], links: [],
-      fortress: { gates: closesRing(state, line), left: plan.closed ? plan.lines.length : null, cost: plan.cost } });
+      fortress: { gates: closesRing(state, line), left: plan.closed ? plan.lines.length : null, cost: plan.cost,
+        lines: plan.lines, choices, pick } });
     ui.openPlacement(state, placement);
   },
   // NK-151: the keep row in the goal box opens the keep window with the next step.
@@ -388,6 +392,15 @@ function offerDefence(pathId, label, tower = false) {
 }
 
 const mid = ({ start, end }) => ({ x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 });
+
+/** NK-157: the whole planned ring in the middle of the free part left of the build panel (zoom stays). */
+function frameRing(lines) {
+  const xs = lines.flatMap(l => [l.start.x, l.end.x]), ys = lines.flatMap(l => [l.start.y, l.end.y]);
+  const free = cam.viewW - CONFIG.camera.sheetRight;
+  cam.x = (Math.min(...xs) + Math.max(...xs)) / 2 + (cam.viewW - free) / 2 / cam.zoom;
+  cam.y = (Math.min(...ys) + Math.max(...ys)) / 2;
+  clampCamera(cam);
+}
 
 /** Pan the open gaps of a ring wall out from under the build panel (QA 09.12.). */
 function showGaps(closes) {

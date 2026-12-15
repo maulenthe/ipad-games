@@ -292,6 +292,9 @@ button.goal-keep:active { transform: scale(.97); }
 .building-chips i { font-style: normal; }
 .option.poor, .sheet .btn.poor { opacity: .6; }
 .option.poor .opt-cost { color: var(--danger); }
+/* NK-157: two rings to choose; the chosen one is outlined (it is the one drawn on the map). */
+.ring-option { min-height: 64px; border-width: 2px; }
+.ring-option.chosen { border-color: var(--accent-text); background: var(--panel-solid); }
 .opt-icon { font-size: 28px; width: 34px; text-align: center; }
 .opt-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .opt-name { font-size: 17px; font-weight: 700; }

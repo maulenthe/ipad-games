@@ -140,17 +140,17 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 81. ~~**NK-158 Lücken-Schild und grüne Umweg-Zeile (v0.126.2, QA 15.12.)**~~ – erledigt: `roadFocus.gap` fällt beim Bau einer Mauer weg (`onConfirmPlacement` in `main.js`); Text in `detourLines` (`ui.js`).
 
-82. **NK-157 Zwei Ringe zur Wahl (QA-Spaß 15.12. 7/10):** Heute zieht der Plan den Ring, und der Spieler tippt nur „Bestätigen“. Die Zeile „Festung“ bietet zwei Ringe: eng um die Burg (billig, wenige Tore, Häuser draußen) oder weit um die Höfe (teurer, mehr Tore und Wachen, Häuser geschützt). Beide mit Preis und Zahl der Tore vorher. **Messung (15.12., `villageBot` Seed 1, Nacht 5):** Die Straßenmauer ist dann oft schon gesetzt (Lernkarte Nacht 2), und der Ring folgt ihren Enden: Der Abstand der Straßenmauern (`suggestWallLine`, 110–290) ändert Graupass, Steinkrone, Klippenwacht gar nicht; Heide 5/13 → 11/13 Gebäude drinnen (56 → 78 Gold), Nachtzinne 7/16 → 12/16 (66 → 98 Gold). Tore = Zahl der Straßen, also gleich. Die Wahl braucht deshalb auch den Bogen: eng (nah an `castleMargin`) oder weit (nah an `buildRadius`), nicht nur andere Straßenmauern.
+82. ~~**NK-157 Zwei Ringe zur Wahl (v0.127.0, QA-Spaß 15.12.)**~~ – erledigt: `ringChoices(state)` in `sim/ring-plan.js` plant drei Ringe (entlang der Mauerenden, `reach` 'near' nah an `castleMargin`, 'far' nah an `buildRadius`; `ringRadius`, `CONFIG.walls.fortress.reach`) und behält den billigsten und den mit den meisten Gebäuden drinnen (`sheltered` in `sim/fortress.js`). Fenster mit zwei Knöpfen (`ringOptions` in `ui.js`), Rest des Rings gestrichelt (`drawRingPlan`, `THEME.ringPlan`), Kamera `frameRing` in `main.js`. Messung `villageBot` Nacht 5: Heide eng 43 Gold / 4 von 11 drinnen, weit 82 / 10 von 11. Test in `fortress.test.js`.
 
-### Übergabenotiz (2026-12-15, v0.126.2)
+### Übergabenotiz (2026-12-15, v0.127.0)
 
 - **Gelände:** `paintLandscape` malt einmal ins statische Bild; Küste `coast.js`, Moor `moor.js`, Winter `frost.js`, Herbst `autumn.js`, Flussaue `ford.js`. Farben `THEME.looks.<look>`.
 - **Bergfried:** Stufe = `castleProjectLevel`; Werte `CONFIG.castle`; Fenster `openKeep`; Burghof `keep-yard.js`.
-- **Festung:** geschlossen = `fortress(state).closed` (5–12 ms, gemerkt je Bebauung); `planRing` 20–200 ms – nur auf Knopfdruck. Reihenfolge: Straßen → Bogen (`closeGap`) → gerade Mauer (`bridgeGap`).
+- **Festung:** geschlossen = `fortress(state).closed` (gemerkt je Bebauung). `ringChoices` plant drei Ringe (je 20–200 ms, zusammen bis 700 ms) – nur auf Knopfdruck; Umschalten nutzt `placement.fortress.choices` ohne neue Rechnung.
 - **Ziel-Kasten:** Inhalt nur aus `goalRows` (`hud-goals.js`); neue Ziel-Art = neue Zeile dort + Test.
 - **Schilder:** alle über `drawBadge` (`render-signs.js`): `freeRow`, links vom offenen Fenster, über den unteren Knöpfen.
-- **Werkzeug:** Bild einer Karte: `window.__game.start(map, seed)`, Bot aus `tests/helpers.js` im Browser per `import()` spielen lassen, dann `cam.zoom` setzen. `npm test` dauert etwa 8 Minuten.
-- Nächstes: NK-157 Zwei Ringe zur Wahl (echte Entscheidung), dann NK-156 Rauch über der Ruine, dann Gebäude-Details per Sprite-Blatt.
+- **Werkzeug:** Bild einer Karte: `window.__game.start(map, seed)`, Bot aus `tests/helpers.js` im Browser per `import()` spielen lassen. `npm test` dauert etwa 8 Minuten.
+- Nächstes: NK-156 Rauch über der Ruine, dann Gebäude-Details per Sprite-Blatt. Offen aus NK-157: die rote Umweg-Zeile der ersten Mauer stört im Ring-Fenster (gilt erst, wenn der Ring fertig ist).
 
 ## Frühere Prüfpunkte
 
