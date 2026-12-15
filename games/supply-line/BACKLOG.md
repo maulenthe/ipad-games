@@ -11,7 +11,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 > **Nächstes Item:** Ab 15.12. die Spaß-Tore „Tasche“ (Gletscher) und „★ als Tausch“ (Frostsee) lesen und danach handeln (Ja: Salzküste mit endlichen Feldern `tests/salz-mid-try.mjs` bzw. ★-Tausch ausrollen). Bis dahin keine neue Probe (3 offen) und keine neue Rat- oder Vorschau-Zeile (CSO 14.12.). Kandidat ohne neue Regel: QA-Idee „Landschaft antwortet aufs Netz“ ist Optik (POLISH/Art), darum zuerst Kurs (3)/(4).
 > **v0.350.0 – Vorposten: Spätwellen fragen** (`tests/vor-east-try.mjs`, `BALANCE.md`): kleine Ölquelle am Vorposten (22,13 2×1), Kolosse W19–W21, `lateHp` 1,6. Still ab W16 fällt W22, verbunden 16 ♥, getrennt mit Flammen an beiden Lagern 6 ♥ (Nachbau 20 ♥). Damit fragen die Spätwellen auf allen 15 Karten.
-> **v0.349.0 – Eisgang: eine Ursache, ein Hebel (3 QA-SOFORT):** Vorschau rechnet volle Munition mit (`fullLives`, `breach.fullSaves`), Grund vorn auf Normal, Endfenster nimmt die Munition der letzten Vorschau, Finale auf Eisgang (ab W22, kein Chip, wenn es in der nächsten Welle bricht), W26 6/20 statt 12/36, Flak-Platz am Flugweg (`trialSpot`). Werkzeuge: `tests/shot-eis-late.mjs`, `tests/eis-finale-try.mjs`. Offen: `ammoBalance('flak')` sieht den Kohle-Engpass der Schmelzen nicht (made 75, real leer) – darum kein Flak-Nachschub-Weg im Finale.
+> **v0.350.1 – Vorschau wartet ab (QA-SOFORT Vorposten):** `waitsOut` entfernt – die Prognose spielt auf allen Karten erst die Bauphase zu Ende (auch Bau-Rat und Gold-Plan in `sim/trial.js`). „Jetzt rufen“ rechnen nur die Kopien am Ruf-Knopf (`callLeads`). Test in `forecast.test.js` (Kupferschlucht W5: abwarten 0 ♥, jetzt −6 ♥).
 > **Offen danach:** Kette C mit gefrorenem Öl auf Nordlager/Gletscher erst prüfen, wenn Feuer dort im Marsch etwas ändert (heute nicht in der Polarnacht). Frostsee-Finale: Plan bräuchte Nachschub statt Türme (`emptyCause` leer).
 > **Proben offen:** „★ als Tausch“ (v0.339.0, `swapTrialStart`/`swapPreview`), „Die Tasche wird leer“ (v0.334.0, `deplete.ore`), „Werk mit Weiche“ (fällt bei QA ≤ 5/10).
 > **Regeln:** Code-Atlas am Ziel – keine Datei über 1.500 Zeilen (`main.js` 1.498, `code-size.test.js`), Neues in eigene Dateien. Messwerkzeuge: `tests/finale-try.mjs`, `tests/callnow-try.mjs`, `tests/glacier-mid-try.mjs`, `tests/polar-ways-try.mjs`.
@@ -75,6 +75,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- Vorschau wartet die Bauphase ab (alle Karten, kein falscher Alarm direkt nach der Welle; POLISH Eisgang W27 mit erledigt), Test in `forecast.test.js` – v0.350.1
 - Vorposten: Öl am Vorposten, Kolosse W19–W21, Spät-HP 1,6 – Stillstand ab W16 fällt, Test in `vorposten.test.js` – v0.350.
 - Küste bei Tag (ART AE1–AE4): Schotterweg, Weiden hinter Mauern, Strandhafer, Festung am Tor der Hafenfestung; Test `coast-day.test.js` – v0.348.
 - Eisgang: W22–W26 verlangen das gesparte Gold (ohne Bau ab W21 Niederlage W26, mit Türmen 15 ♥), Messwerkzeug `tests/late-idle-try.mjs` (QA 5/10 „späte Wellen fragen nichts“) – v0.347.0

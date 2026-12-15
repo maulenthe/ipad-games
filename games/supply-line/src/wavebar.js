@@ -205,7 +205,7 @@ export function callTap(state, f, now = performance.now()) {
 }
 
 /** QA 2026-12-02: second line of a forecast without empty towers. */
-export const FORECAST_OK_HINT = t('mit deinen Türmen, wenn du jetzt rufst');
+export const FORECAST_OK_HINT = t('mit deinen Türmen, wenn du die Bauphase abwartest');
 
 /**
  * QA 2026-12-02: headline of the supply forecast for the next wave (forecastResult in sim/forecast.js):

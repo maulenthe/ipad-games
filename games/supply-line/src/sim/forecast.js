@@ -1,7 +1,7 @@
 // QA 2026-12-02 (Kupferschlucht W3): supply forecast for the next wave. The wave preview used to report only
 // how the ammo held in the LAST wave, so an upgrade that eats more bolts showed green until the towers stood
 // empty. The forecast plays the next wave on a copy of the state – with the player's current towers,
-// upgrades and stocks, as if the wave were called now – and measures how long the towers stand without ammo.
+// upgrades and stocks, after the rest of the build phase – and measures how long the towers stand without ammo.
 // Pure and deterministic (the copy carries the seeded RNG); main.js steps the job in slices across frames.
 import { CONFIG } from '../config.js';
 import { step } from './state.js';
@@ -57,13 +57,12 @@ export function topUp(s) {
   }
 }
 
-/**
- * QA-SOFORT 14.12. (Frostsee, Probe „★ als Tausch“: „zwei Antworten auf dieselbe Frage“): on a map with `prioYield` the
- * forecast plays the rest of the build phase first, like the ★ line (sim/steertrial.js) – the match when you wait.
- * Elsewhere it calls the wave now. forecastStart `now` forces the call-now copy (the call button's „jetzt“).
+/*
+ * QA-SOFORT 14.12. (Frostsee: „zwei Antworten auf dieselbe Frage“) and 15.12. (Vorposten W17: „−11 ♥“ right after a
+ * wave, „✓ hält“ 20 s later without a build – the stocks were still empty): the forecast plays the rest of the build
+ * phase first, on every map – the match when you do nothing. forecastStart `now` forces the call-now copy (the call
+ * button's price „jetzt“).
  */
-export const waitsOut = (state) => !!CONFIG.maps[state.mapId]?.prioYield;
-
 function startCopy(state, wait, lead = 0) {
   const s = JSON.parse(JSON.stringify(state));
   s.hold = false;
@@ -75,12 +74,12 @@ function startCopy(state, wait, lead = 0) {
 
 /**
  * Starts a forecast job for the next wave, or null when none makes sense. realOnly: skip the full-supply copy
- * (CEO 2026-12-02: the trial of a build advice needs only the lives, sim/trial.js). now: call the wave now also on a
- * map that waits out the build phase (waitsOut). lead: call the wave this many seconds of build phase later.
+ * (CEO 2026-12-02: the trial of a build advice needs only the lives, sim/trial.js). now: call the wave now instead of
+ * waiting out the build phase. lead: call the wave this many seconds of build phase later.
  */
 export function forecastStart(state, { realOnly = false, now = false, lead = 0 } = {}) {
   if (!forecastable(state)) return null;
-  const wait = !now && waitsOut(state);
+  const wait = !now;
   const s = startCopy(state, wait, lead);
   if (!s) return null;
   // Both copies start from the same moment (the live state goes on while the job runs in slices).

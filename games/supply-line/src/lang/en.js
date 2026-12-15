@@ -945,7 +945,6 @@ export const EN = {
     '{gold} Gold frei: das reicht für {what}': '{gold} gold free: enough for {what}',
     'ein Depot und {what}': 'a depot and {what}',
     'Zuerst {parts} ({cost} Gold), dann eine Armbrust': 'First {parts} ({cost} gold), then a crossbow',
-    'mit deinen Türmen, wenn du jetzt rufst': 'with your towers if you call now',
     'mit deinen Türmen, wenn du die Bauphase abwartest': 'with your towers if you wait out the build phase',
     'Prognose: Niederlage': 'Forecast: defeat',
     'Prognose rechnet': 'Forecast running',

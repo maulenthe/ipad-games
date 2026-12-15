@@ -10,7 +10,8 @@ import { forecastRun, forecastStart, forecastStep, forecastResult, forecastKey, 
 import { supplyAdvice } from '../src/netplan.js';
 import { applyAction } from '../src/sim/actions.js';
 import { buildingAt } from '../src/sim/buildings.js';
-import { forecastLine, needLine, livesCause } from '../src/wavebar.js';
+import { forecastLine, needLine, livesCause, FORECAST_OK_HINT } from '../src/wavebar.js';
+import { CONFIG } from '../src/config.js';
 import { moreWarn } from '../src/ui.js';
 import { serialize } from '../src/sim/save-format.js';
 
@@ -27,9 +28,11 @@ function upgradeAll(s) {
   }
 }
 
+// QA-SOFORT 15.12. (Vorposten): the forecast is the match when you do nothing – the build phase runs out first.
 function playWave(s) {
-  startWave(s);
-  while (s.phase === 'wave') step(s, DT);
+  s.hold = false;
+  const wave = s.wave + 1;
+  while (s.wave < wave || s.phase === 'wave') step(s, DT);
   return supplyCheck(s);
 }
 
@@ -50,7 +53,10 @@ test('Prognose: gleiche leere Türme wie die echte Welle, Zustand unverändert',
 test('Prognose mit Mangel: Bedarf über der Herstellung, Rat zur Produktion, Zahlen-Zeile', () => {
   const s = playBot(THIN, opts(5));
   upgradeAll(s);
-  const f = forecastRun(s);
+  // the call-now copy (same shape as the forecast): right after the wave the stocks are empty – a shortage with ♥
+  const job = forecastStart(s, { now: true });
+  while (!forecastStep(job, 1000));
+  const f = forecastResult(s, job);
   assert.equal(f.ok, false);
   assert.equal(f.ammo, 'bolts');
   assert.ok(f.demand.need > f.demand.made, `Bedarf ${f.demand.need} > Herstellung ${f.demand.made}`);
@@ -71,6 +77,21 @@ test('Prognose mit Mangel: Bedarf über der Herstellung, Rat zur Produktion, Zah
   assert.equal(moreWarn(more, { forecast: true, ok: false }), true);
   assert.equal(moreWarn(more, { forecast: true, ok: true }), false);
   assert.equal(moreWarn(more, { ok: false }), false, 'ohne Prognose keine Pauschal-Warnung');
+});
+
+// QA-SOFORT 15.12. (Vorposten W17: „−11 ♥“ right after the wave, „✓“ 20 s later without a build): right after a wave
+// the stocks are empty. The forecast waits out the build phase; only the call-now copy (the call button) pays for it.
+test('Prognose wartet die Bauphase ab: direkt nach der Welle kein falscher Alarm, „jetzt rufen“ kostet', () => {
+  const s = playBot(THIN, opts(5));
+  upgradeAll(s);
+  assert.equal(s.countdown, CONFIG.waves.buildSeconds, 'Beginn der Bauphase');
+  const wait = forecastRun(s);
+  const job = forecastStart(s, { realOnly: true, now: true });
+  while (!forecastStep(job, 1000));
+  const now = forecastResult(s, job);
+  assert.equal(wait.lives, 0, 'abwarten hält');
+  assert.ok(now.lives > 0, `jetzt rufen kostet ${now.lives} ♥`);
+  assert.equal(FORECAST_OK_HINT, 'mit deinen Türmen, wenn du die Bauphase abwartest');
 });
 
 test('Prognose ohne Mangel: grün „Nachschub reicht“, keine Zahlen-Zeile', () => {

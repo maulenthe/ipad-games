@@ -3,7 +3,7 @@
 // Moved from main.js unchanged; host = { state, titleOpen, advise, coverAdvice, crossbowFix, steerTrial, jump }.
 import { CONFIG } from './config.js';
 import { t, low } from './i18n.js';
-import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult, fireStep, waitsOut, callRange } from './sim/forecast.js';
+import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult, fireStep, callRange } from './sim/forecast.js';
 import { trialStep, trialSteps, trialStart, trialStepJob, trialResult, trialBetter, duelFireSteps, duelBetter, firePrice, goldPlanStart, goldPlanBetter } from './sim/trial.js';
 import { ammoBalance } from './sim/supply.js';
 import { forecastAmmoCause } from './sim/breach.js';
@@ -123,7 +123,7 @@ export function createForecastRun(host) {
         if (fc.shown) fc.last = { of: state, wave: fc.shown.wave, needs: fc.shown.needs ?? null, good: fc.shown.lives > 0 ? CONFIG.buildings[fc.shown.empty?.type]?.tower?.ammo ?? null : null };
       }
     }
-    if (!fc.job) updateCallNow(F.frameMs - (performance.now() - t0)); // QA-SOFORT 14.12.: „jetzt“ on a map that waits out
+    if (!fc.job) updateCallNow(F.frameMs - (performance.now() - t0)); // QA-SOFORT 14.12.: the call button's „jetzt“
     // CEO 2026-12-02: the trial of the build advice gets what is left of the frame budget.
     if (!fc.job) updateTrial(F.frameMs - (performance.now() - t0));
     if (!fc.job) updateDuel(F.frameMs - (performance.now() - t0)); // SL-042
@@ -132,13 +132,13 @@ export function createForecastRun(host) {
     if (!fc.job) updateFinale(F.frameMs - (performance.now() - t0)); // SL-Lead 12.12.: Ausblick aufs Finale
   }
 
-  // QA-SOFORT 14.12. (Frostsee): where the forecast waits out the build phase (sim/forecast.js waitsOut), copies call
+  // QA-SOFORT 14.12. (Frostsee), 15.12. (Vorposten): the forecast waits out the build phase (sim/forecast.js); copies call
   // the wave now and a little later (CONFIG.forecast.callLeads) – the call button names what calling now costs, as a
   // range on a close wave („jetzt ✗ 0 bis −12 ♥“, sim/forecast.js callRange). Runs after each forecast.
   const cn = { base: null, jobs: [], res: [], shown: null };
   function updateCallNow(budgetMs) {
     const state = host.state();
-    if (!fc.shown || !waitsOut(state)) { Object.assign(cn, { base: null, jobs: [], res: [], shown: null }); return; }
+    if (!fc.shown) { Object.assign(cn, { base: null, jobs: [], res: [], shown: null }); return; }
     if (cn.base !== fc.shown) {
       const jobs = CONFIG.forecast.callLeads.map((lead) => forecastStart(state, { realOnly: true, now: true, lead })).filter(Boolean);
       Object.assign(cn, { base: fc.shown, jobs, res: [] });
@@ -151,10 +151,10 @@ export function createForecastRun(host) {
     }
   }
 
-  /** The forecast of calling the next wave now (the call button's price): the forecast itself, unless it waits out. */
+  /** The forecast of calling the next wave now (the call button's price), from the call-now copies. */
   function callForecast() {
     const f = nextForecast();
-    if (!f || !waitsOut(host.state())) return f;
+    if (!f) return f;
     return cn.base === f && cn.shown?.wave === f.wave ? cn.shown : null;
   }
 

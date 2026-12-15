@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.350.1 – 2026-12-15 · Die Vorschau zeigt, was passiert, wenn du nichts tust
+- **Kein falscher Alarm direkt nach einer Welle.** Die Prognose spielt jetzt auf allen Karten zuerst die Bauphase zu Ende. Vorher rechnete sie mit „jetzt rufen“: Direkt nach einer Welle sind die Lager leer, und die Vorschau meldete Verluste (Vorposten W17: −11 ♥), die 20 Sekunden später ohne Bau verschwunden waren. Der Rat „Baue aus oder baue neu“ kommt darum nur noch, wenn Abwarten nicht reicht.
+- **Der Preis fürs frühe Rufen steht am Ruf-Knopf** („jetzt ✗ −8 ♥“), auf allen Karten wie bisher auf dem Frostsee.
+- Unter einer grünen Prognose steht „mit deinen Türmen, wenn du die Bauphase abwartest“ (Deutsch und Englisch).
+
 ## v0.350.0 – 2026-12-15 · Vorposten: Die letzten Wellen fragen nach deinem Gold
 - **Öl auch am Vorposten.** Neben dem Vorposten liegt jetzt eine kleine Ölquelle. Hältst du die Netze getrennt, baust du auch im Osten Flammenwerfer gegen die Käfer. Vorher standen dort nur Armbrüste gegen Panzer.
 - **Drei Dampfkolosse am Ende.** In Welle 19, 20 und 21 läuft je ein Koloss mit, und die späten Wellen sind zäher. Wer ab Welle 16 nichts mehr baut, verliert im Finale (vorher: 16 ♥ und fast 3.000 Gold übrig).

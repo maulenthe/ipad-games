@@ -108,10 +108,9 @@ test('QA 14.12. (Frostsee W17): the ♥ of a way do not jump – not with the se
 // QA-SOFORT 14.12. (Frostsee W21: „★-Zeile 7 ♥, Prognose Niederlage – zwei Antworten auf dieselbe Frage“): on the swap
 // map the forecast waits out the build phase like the ★ line; the call-now copy is the call button's „jetzt“.
 test('Frostsee: the forecast waits out the build phase like the ★ line, the call-now copy prices calling early', async () => {
-  const { forecastRun, forecastStart, forecastStep, forecastResult, waitsOut } = await import('../src/sim/forecast.js');
+  const { forecastRun, forecastStart, forecastStep, forecastResult } = await import('../src/sim/forecast.js');
   const s = playBot(FLAK_F, { ...OPTS, grow: false, untilWave: 21 });
   assert.equal(s.phase, 'build');
-  assert.equal(waitsOut(s), true);
   const wait = forecastRun(s);
   const job = forecastStart(s, { realOnly: true, now: true });
   while (!forecastStep(job, 1000));
@@ -124,7 +123,6 @@ test('Frostsee: the forecast waits out the build phase like the ★ line, the ca
   assert.equal(now.fatal, true, 'calling now loses – the call button says „jetzt ✗ Niederlage“');
   const way = swapTrialRun(s).ways.find((w) => s.buildings.find((b) => b.id === w.id)?.prio);
   assert.ok(way.lives > 0 && !wait.fatal, 'the ★ line and the forecast agree for the ★ as it stands');
-  assert.equal(waitsOut({ mapId: 'kohlental' }), false, 'every other map still calls now');
 });
 
 // QA-Spaß 14.12. (6/10): „Der Wechsel kommt einmal (W21). Ohne Hinweis merke ich ihn nur, wenn ich die Vorschau jede
