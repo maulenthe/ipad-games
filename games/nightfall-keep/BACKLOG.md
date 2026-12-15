@@ -161,7 +161,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 - **Schilder:** alle über `drawBadge` (`render-signs.js`): `freeRow`, links vom offenen Fenster, über den unteren Knöpfen, unter HUD-Kästen (`ui.coverRects()` → `belowCovers`).
 - **Ausbau sichtbar:** Stufe 2 = Pfad-Bild, Stufe 3 = Pflastersockel (`drawPlinth`) + Größe (`THEME.upgrade.scale`) + Punkte.
 - **Werkzeug:** `window.__game.start(map, seed)`, Bot aus `tests/helpers.js` im Browser per `import()`; `npm test` dauert etwa 8 Minuten.
-- Nächstes: Gebäude-Details per Sprite-Blatt. Balance offen für Mauritz: Normal-Hälfte 2 härter? (NK-161). Nebelmoor „Anspruchsvoll“: `siegeBot` fällt in Nacht 5–9 (alle Seeds) – prüfen, ob zu hart.
+- Nächstes: Gebäude-Details per Sprite-Blatt. Balance offen für Mauritz: Normal-Hälfte 2 härter? (NK-161). „Anspruchsvoll“ gemessen (`BALANCE.md`): Nebelmoor 2/5, Klippenwacht 3/5 mit Festung – keine Änderung. `FEEDBACK.md` „Offen“ hat nur noch den 3.0-Auftrag.
 
 ## Frühere Prüfpunkte
 
