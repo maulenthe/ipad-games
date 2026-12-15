@@ -437,7 +437,7 @@ export const THEME = {
     // QA 15.12.: no log of a single palisade stands in a building drawn before it: `half` px to each side of the building,
     // from `top` px above its spot to its foot `foot` px below; a wall running away from the viewer keeps `clear` px more,
     // so its tips do not spear the body (log height + tip).
-    hide: { half: 22, top: 70, foot: 22, clear: 26 },
+    hide: { half: 28, top: 70, foot: 22, clear: 26 },
     torch: { step: { wood: 84, stone: 68, fort: 56 }, inset: 12, gateClear: 40, reach: 110, low: 0.55,
       height: 24, drop: 6, poolRx: 58, poolRy: 34, halo: 22, pool: 0.75, flicker: 0.12,
       // NK-119 (QA 13.12.): flame and pole large enough to count the torches at start zoom.

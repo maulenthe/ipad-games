@@ -467,6 +467,10 @@ function paintWoodWall(ctx, { start, end, hide }, t, gates, spikes) {
   const mx = (start.x + end.x) / 2; const my = (start.y + end.y) / 2;
   const inward = (-uy * -mx + ux * -my) > 0 ? 1 : -1;
   const seed = (start.x * 7 + start.y * 13) | 0;
+  // QA 15.12.: walk and spikes only where logs stand (`logRuns` counts from the end higher on screen).
+  const flip = end.y < start.y;
+  const runs = logRuns(palisadeLogs(start, end, gates, hide), len).map(([a, b]) => flip ? [len - b, len - a] : [a, b]);
+  const standing = (d) => runs.some(([a, b]) => d >= a && d <= b);
   // Grass tufts along the outer foot (the village side is trodden).
   ctx.fillStyle = col('tuft', t);
   for (let d = W.tuftStep / 2; d < len; d += W.tuftStep) {
@@ -480,12 +484,15 @@ function paintWoodWall(ctx, { start, end, hide }, t, gates, spikes) {
   // Wall walk on the village side: a plank board on short posts behind (or in front of) the logs.
   const ox = -uy * inward * walk.offset; const oy = ux * inward * walk.offset - walk.lift;
   const board = () => {
-    ctx.strokeStyle = col('bridgeDark', t); ctx.lineWidth = walk.width + 2; ctx.lineCap = 'butt';
-    ctx.beginPath(); ctx.moveTo(start.x + ox, start.y + oy); ctx.lineTo(end.x + ox, end.y + oy); ctx.stroke();
-    ctx.strokeStyle = col('bridge', t); ctx.lineWidth = walk.width;
-    ctx.beginPath(); ctx.moveTo(start.x + ox, start.y + oy); ctx.lineTo(end.x + ox, end.y + oy); ctx.stroke();
+    for (const [w, c] of [[walk.width + 2, 'bridgeDark'], [walk.width, 'bridge']]) {
+      ctx.strokeStyle = col(c, t); ctx.lineWidth = w; ctx.lineCap = 'butt';
+      ctx.beginPath();
+      for (const [a, b] of runs) { ctx.moveTo(start.x + ux * a + ox, start.y + uy * a + oy); ctx.lineTo(start.x + ux * b + ox, start.y + uy * b + oy); }
+      ctx.stroke();
+    }
     ctx.fillStyle = col('bridgeDark', t);
     for (let d = 6; d < len - 3; d += walk.step) {
+      if (!standing(d)) continue;
       const x = start.x + ux * d + ox; const y = start.y + uy * d + oy;
       ctx.fillRect(x - 1, y + walk.width / 2, 2, walk.lift); // post under the board
       ctx.fillRect(x - walk.width / 2 * Math.abs(uy) - 0.5, y - walk.width / 2 * Math.abs(ux), walk.width * Math.abs(uy) + 1, walk.width * Math.abs(ux) + 1); // plank seam
@@ -501,6 +508,7 @@ function paintWoodWall(ctx, { start, end, hide }, t, gates, spikes) {
     ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineCap = 'round';
     ctx.beginPath();
     for (let d = 4; d < len; d += 10) {
+      if (!standing(d)) continue;
       const x = start.x + ux * d; const y = start.y + uy * d - 7;
       for (const side of [-1, 1]) {
         ctx.moveTo(x - uy * side * 6, y + ux * side * 6);
@@ -511,9 +519,21 @@ function paintWoodWall(ctx, { start, end, hide }, t, gates, spikes) {
   }
   const cut = col('stakeCut', t);
   for (let d = 4; d < len; d += 10) {
+    if (!standing(d)) continue;
     const x = start.x + ux * d; const y = start.y + uy * d - 7;
     for (const side of [-1, 1]) oval(ctx, x - uy * side * reach + ux * 3, y + ux * side * reach + uy * 3 - 4, 1.6, 1.3, cut);
   }
+}
+
+/** The ground of a wall: a bank of trodden earth, then the shadow the wall casts to the lower right (light from the upper left).
+ * QA 15.12.: drawn under every building, so a wall drawn among them never paints its shadow on a house. */
+export function drawWallBank(ctx, { start, end }, t, building = null) {
+  const towers = building?.path === 'stone' && building.level >= 3;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = col('laneEdge', t); ctx.lineWidth = THEME.wall.bank + (towers ? 6 : 0);
+  ctx.beginPath(); ctx.moveTo(start.x, start.y + 2); ctx.lineTo(end.x, end.y + 2); ctx.stroke();
+  ctx.strokeStyle = col('hillShade', t, 0.5); ctx.lineWidth = towers ? 16 : 12;
+  ctx.beginPath(); ctx.moveTo(start.x + 9, start.y + 5); ctx.lineTo(end.x + 9, end.y + 5); ctx.stroke();
 }
 
 export function drawWallLine(ctx, line, t, glow, building = null, gates = [], now = 0, alarms = [], posterns = []) {
@@ -524,12 +544,8 @@ export function drawWallLine(ctx, line, t, glow, building = null, gates = [], no
   const towers = stone && building.level >= 3;
   ctx.save();
   ctx.lineCap = 'round';
-  // Bank of trodden earth, then the shadow the wall casts to the lower right (light from the upper left).
-  const { bank } = THEME.wall;
-  ctx.strokeStyle = col('laneEdge', t); ctx.lineWidth = bank + (towers ? 6 : 0);
-  ctx.beginPath(); ctx.moveTo(start.x, start.y + 2); ctx.lineTo(end.x, end.y + 2); ctx.stroke();
-  ctx.strokeStyle = col('hillShade', t, 0.5); ctx.lineWidth = towers ? 16 : 12;
-  ctx.beginPath(); ctx.moveTo(start.x + 9, start.y + 5); ctx.lineTo(end.x + 9, end.y + 5); ctx.stroke();
+  // A wall drawn among the buildings (`hide`) had its ground drawn under them already (`drawWallBank`).
+  if (!line.hide) drawWallBank(ctx, line, t, building);
   let top = 22; // where the torches sit
   const M = THEME.masonry; const dim = towers ? M.fort : M.stone;
   if (stone) {
@@ -565,6 +581,7 @@ export function drawWallLine(ctx, line, t, glow, building = null, gates = [], no
       guardAt.set(key, g);
       const step = g.moving ? Math.sin(now * (Math.abs(want) > max ? 15 : 9) + i) : 0;
       const x = start.x + ux * g.d + gx; const y = start.y + uy * g.d + gy;
+      if (hiddenAt(line.hide, start.x + ux * g.d, start.y + uy * g.d)) continue; // behind a building drawn first
       const look = guards[i].look;
       if (look && !g.moving) g.face = Math.sign(look.x - x) || g.face;
       if (look && t > 0.05 && !g.moving) drawBeam(ctx, x - g.face * 2.8 * G.scale, y - 1.5 * G.scale, look, t, now, i);
@@ -578,6 +595,7 @@ export function drawWallLine(ctx, line, t, glow, building = null, gates = [], no
     for (let i = 0; i < torches.length; i++) {
       const p = torches[i];
       if (posterns.some(q => Math.hypot(q.x - p.x, q.y - p.y) < clear)) continue; // the door's lamp lights this stretch
+      if (hiddenAt(line.hide, p.x, p.y)) continue;
       drawTorch(ctx, p.x, p.y, towers && (i === 0 || i === torches.length - 1) ? top : THEME.wall.torch.height, p.lit, t, now, i + start.x);
     }
   }
@@ -607,6 +625,26 @@ export function palisadeLogs(a, b, gates = [], hide = []) {
   return double ? logs.sort((p, q) => p.y - q.y) : logs;
 }
 
+/** QA 15.12.: the stretches [d0, d1] along the wall (from the end higher on screen) where logs stand: rope, walk and spikes
+ * stop at a gate and where a building hides the logs. */
+export function logRuns(logs, len) {
+  const { gap } = THEME.wall;
+  const along = logs.slice().sort((p, q) => p.seed - q.seed);
+  const runs = [];
+  for (let i = 0; i < along.length; i++) {
+    const first = along[i];
+    while (i + 1 < along.length && along[i + 1].seed === along[i].seed + 1) i++;
+    runs.push([first.d < gap ? 0 : first.d - gap / 2, along[i].d > len - gap ? len : along[i].d + gap / 2]);
+  }
+  return runs;
+}
+
+/** True when (x, y) on a wall stands behind one of the buildings in `hide` (a guard or torch there is covered by it). */
+export function hiddenAt(hide, x, y) {
+  const H = THEME.wall.hide;
+  return !!hide?.some(p => Math.abs(p.x - x) < H.half && y > p.y - H.top && y < p.y + H.foot);
+}
+
 /** One log seen from the front: round body lit from the upper left, bark rings, a sharpened tip of cut wood (NK-173). */
 function drawLog(ctx, x, y, w, h, tip, t, seed, dark = rnd(seed, 11) < THEME.wall.darkLog) {
   const top = y - h; const edge = col('bridgeDark', t);
@@ -627,7 +665,7 @@ function drawLog(ctx, x, y, w, h, tip, t, seed, dark = rnd(seed, 11) < THEME.wal
 
 /** Upright pointed logs from a to b, back to front, lit from the upper left; rope lashings where the wall faces the viewer. */
 export function drawStakes(ctx, a, b, t, gates = [], hide = []) {
-  const { width, tip, rails, knot, gap } = THEME.wall;
+  const { width, tip, rails, knot } = THEME.wall;
   if (b.y < a.y) [a, b] = [b, a];
   const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
   const face = Math.abs(b.x - a.x) / len;
@@ -643,12 +681,7 @@ export function drawStakes(ctx, a, b, t, gates = [], hide = []) {
     ctx.beginPath();
     // One rope per run of standing logs: it stops at a gate or a hidden stretch.
     const ux = (b.x - a.x) / len; const uy = (b.y - a.y) / len;
-    const along = logs.slice().sort((p, q) => p.seed - q.seed);
-    for (let i = 0; i < along.length; i++) {
-      const first = along[i];
-      while (i + 1 < along.length && along[i + 1].seed === along[i].seed + 1) i++;
-      const d0 = first.d < gap ? 0 : first.d - gap / 2;
-      const d1 = along[i].d > len - gap ? len : along[i].d + gap / 2;
+    for (const [d0, d1] of logRuns(logs, len)) {
       for (const r of rails) {
         const lift = THEME.wall.height * r;
         ctx.moveTo(a.x + ux * d0, a.y + uy * d0 - lift); ctx.lineTo(a.x + ux * d1, a.y + uy * d1 - lift);

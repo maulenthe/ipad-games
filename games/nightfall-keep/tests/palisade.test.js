@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { THEME } from '../src/theme.js';
-import { palisadeLogs } from '../src/render-walls.js';
+import { palisadeLogs, logRuns, hiddenAt } from '../src/render-walls.js';
 
 const W = THEME.wall;
 
@@ -56,4 +56,17 @@ test('palisade (QA 15.12.): no log spears a building drawn before it; the rest o
   assert.ok(flat.every(g => Math.abs(g.x - house.x) >= H.half || g.y >= house.y + H.foot), 'no log behind the house foot');
   assert.ok(palisadeLogs({ x: 0, y: 0 }, { x: 200, y: 0 }, [], [{ x: 100, y: -200 }]).length === palisadeLogs({ x: 0, y: 0 }, { x: 200, y: 0 }).length,
     'a building far behind leaves the wall whole');
+});
+
+test('palisade (QA 15.12.): rope and walk run only where logs stand; a guard behind a building is covered', () => {
+  const a = { x: 0, y: 0 }; const b = { x: 200, y: 0 };
+  assert.deepEqual(logRuns(palisadeLogs(a, b), 200), [[0, 200]], 'a whole wall is one stretch');
+  const house = { x: 100, y: -10 };
+  const runs = logRuns(palisadeLogs(a, b, [], [house]), 200);
+  assert.equal(runs.length, 2, 'the house splits the wall in two stretches');
+  assert.ok(runs[0][0] === 0 && runs[1][1] === 200, 'the ends stay');
+  assert.ok(runs[0][1] < house.x - W.hide.half + W.gap && runs[1][0] > house.x + W.hide.half - W.gap, 'the gap sits behind the house');
+  assert.equal(logRuns(palisadeLogs(a, b, [{ x: 100, y: 0 }]), 200).length, 2, 'a gate parts the rope too');
+  assert.ok(hiddenAt([house], 100, 0), 'a guard just behind the house foot is covered');
+  assert.ok(!hiddenAt([house], 100, 30) && !hiddenAt([house], 160, 0) && !hiddenAt(undefined, 100, 0), 'in front, beside, or no building: seen');
 });

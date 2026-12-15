@@ -15,7 +15,7 @@ import { buildRadius, terrainOf } from './sim/terrain.js';
 import { gatesUnderAttack, campThreat } from './sim/weak-point.js';
 import { detourCorner, walkersAround } from './sim/detour.js';
 import { paintLandscape, drawForestWind, drawVillageGround, drawVillageAir, drawFootprint, villageLanes } from './landscape.js';
-import { drawWallLine, gateStage, wallGates, wallAlarms, wallPosterns } from './render-walls.js';
+import { drawWallLine, drawWallBank, gateStage, wallGates, wallAlarms, wallPosterns } from './render-walls.js';
 import { fortress } from './sim/fortress.js';
 import { drawVillageProps, drawDamage, drawRuin, ruinSigns, drawPlinth, nextFields, drawNextFields, chimneyTop, drawChimneyStack, drawChimneySmoke, windGust } from './village-props.js';
 import { drillSpots, drillOffset, drawCarts, drawVillagers, homeLight, morningSmoke } from './village-life.js';
@@ -48,6 +48,15 @@ export function createRenderer(canvas) {
   let dpr = 1;
   let blend = 0; // 0 = day palette, 1 = night palette
   const depthSlots = []; // NK-123: reused every frame (no allocation)
+  const wallDepth = new Map(); // QA 15.12.: slot id that draws a wooden wall line → the line's front end (reused every frame)
+  const depthKey = (s) => wallDepth.get(s.id) ?? depthY(s);
+  function drawWoodLine(state, s, strongest, now) {
+    const line = s.wallLine;
+    const gates = wallGates(state, line);
+    const hidden = { start: line.start, end: line.end, hide: wallHide(state, line, wallDepth.get(s.id)) };
+    drawWallLine(ctx, hidden, blend, glow, s.pathId == null ? strongest : s.building, gates, now, wallAlarms(state, line),
+      posternsOf(state, line, gates));
+  }
   let lastNow = 0;
   const P = blendPalette(0);
 
@@ -372,20 +381,30 @@ export function createRenderer(canvas) {
     ctx.beginPath(); ctx.arc(x, y, 4, 0, TAU); ctx.fill();
   }
 
-  function drawPalisade(state, s, now) {
-    // NK-116: a single palisade is a short wall across the road – upright stakes (or masonry), no gate, torches at night.
-    const px = -s.uy; const py = s.ux;
-    const half = THEME.wall.single; const H = THEME.wall.hide;
-    // QA 15.12.: the buildings drawn before this wall (it counts at its front end, `depthY`) – its logs leave room for them.
+  // NK-116: a single palisade is a short wall across the road – upright stakes (or masonry), no gate, torches at night.
+  function singleLine(s) {
+    const px = -s.uy; const py = s.ux; const half = THEME.wall.single;
+    return { start: { x: s.x - px * half, y: s.y - py * half }, end: { x: s.x + px * half, y: s.y + py * half } };
+  }
+
+  /** QA 15.12.: the buildings drawn before a wall (`depthKey` below its own) that stand near it – its logs leave room for them. */
+  function wallHide(state, line, key) {
+    const H = THEME.wall.hide;
+    const x0 = Math.min(line.start.x, line.end.x) - H.half; const x1 = Math.max(line.start.x, line.end.x) + H.half;
+    const y0 = Math.min(line.start.y, line.end.y) - H.foot - H.clear; const y1 = Math.max(line.start.y, line.end.y) + H.top;
     const hide = [];
-    const key = depthY(s);
     for (const o of state.slots) {
       const b = o.building;
-      if (o === s || !b || b.ruined || o.kind === 'wall' || depthY(o) > key) continue;
-      if (Math.abs(o.x - s.x) < half + H.half && Math.abs(o.y - s.y) < half + H.top + H.foot + H.clear) hide.push(o);
+      if (!b || b.ruined || o.kind === 'wall' || depthKey(o) > key) continue;
+      if (o.x > x0 && o.x < x1 && o.y > y0 && o.y < y1) hide.push(o);
     }
-    drawWallLine(ctx, { start: { x: s.x - px * half, y: s.y - py * half }, end: { x: s.x + px * half, y: s.y + py * half }, hide },
-      blend, glow, s.building, [], now);
+    return hide;
+  }
+
+  function drawPalisade(state, s, now) {
+    const line = singleLine(s);
+    line.hide = wallHide(state, line, depthY(s));
+    drawWallLine(ctx, line, blend, glow, s.building, [], now);
   }
 
   function drawGate(slot) {
@@ -880,12 +899,37 @@ export function createRenderer(canvas) {
       const b = s.building;
       if (s.wallLine && s.pathId != null && b?.type === 'palisade' && !b.ruined && (!strongest || b.level > strongest.level)) strongest = b;
     }
+    // QA 15.12.: masonry lies under the buildings as before; a wooden wall line stands among them at its front end, its logs
+    // leave room for the buildings drawn first (`wallHide`). The ground of every wall comes first, under all buildings.
+    wallDepth.clear();
     for (const s of state.slots) {
       const line = s.wallLine;
-      if (!line || line.parts.find(id => isRoadBarrierSlot(state, id)) !== s.id) continue;
+      if (!line) {
+        if (s.kind === 'wall' && s.building?.type === 'palisade' && !s.building.ruined) drawWallBank(ctx, singleLine(s), blend, s.building);
+        continue;
+      }
+      if (line.parts.find(id => isRoadBarrierSlot(state, id)) !== s.id) continue;
+      const b = s.pathId == null ? strongest : s.building;
+      if (!(b?.path === 'stone' && b.level >= 2)) {
+        drawWallBank(ctx, line, blend, b);
+        wallDepth.set(s.id, Math.max(line.start.y, line.end.y));
+        continue;
+      }
       const gates = wallGates(state, line);
-      drawWallLine(ctx, line, blend, glow, s.pathId == null ? strongest : s.building, gates, now, wallAlarms(state, line), posternsOf(state, line, gates));
+      drawWallLine(ctx, line, blend, glow, b, gates, now, wallAlarms(state, line), posternsOf(state, line, gates));
     }
+    // NK-123: back to front – buildings behind the keep, the keep, then the buildings in front of it.
+    const front = depthOrder(state.slots, CONFIG.map.castle.radius * THEME.keep.front, depthSlots, depthKey);
+    setSpriteNight(blend);
+    chimneyCount = 0;
+    for (let i = 0; i < depthSlots.length; i++) {
+      if (i === front) drawCastle(state, now);
+      const s = depthSlots[i];
+      if (wallDepth.has(s.id)) drawWoodLine(state, s, strongest, now);
+      drawBuilding(state, s, now);
+    }
+    if (front === depthSlots.length) drawCastle(state, now);
+    setSpriteNight(0);
     // NK 3.0 point 4: a closed fortress flies a banner over every gate (the guards there shoot).
     const closed = state.phase === 'night' ? state.nightReport?.fortress : state.phase === 'day' && fortress(state).closed;
     if (closed) {
@@ -897,14 +941,6 @@ export function createRenderer(canvas) {
         yardPainter.drawBanner(ctx, bannerAt, now, blend);
       }
     }
-    // NK-123: back to front – buildings behind the keep, the keep, then the buildings in front of it.
-    const front = depthOrder(state.slots, CONFIG.map.castle.radius * THEME.keep.front, depthSlots);
-    setSpriteNight(blend);
-    chimneyCount = 0;
-    for (let i = 0; i < front; i++) drawBuilding(state, depthSlots[i], now);
-    drawCastle(state, now);
-    for (let i = front; i < depthSlots.length; i++) drawBuilding(state, depthSlots[i], now);
-    setSpriteNight(0);
     drawDamage(ctx, state, now, blend, -CONFIG.map.castle.radius * THEME.keep.size[castleProjectLevel(state)] * 0.3,
       (id) => morningSmoke(state, id, now));
     drawChimneySmoke(ctx, chimneys, chimneyCount, now, blend);

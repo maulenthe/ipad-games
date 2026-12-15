@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.137.0 · 2026-12-15 · Mauer und Dorf stehen richtig hintereinander
+
+- Eine Holzmauer steht jetzt richtig zwischen den Gebäuden: Läuft sie vor einem Haus oder Turm vorbei, verdeckt sie dessen Fuß. Läuft sie dahinter, verdeckt das Gebäude die Mauer. Vorher lag jede Mauer unter allen Gebäuden.
+- Wo ein Gebäude die Mauer verdeckt, enden auch Seil, Wehrgang und Stacheln. Wachen und Fackeln hinter einem Turm schweben nicht mehr über ihm.
+- Der Schatten und der Erdwall einer Mauer liegen immer unter den Häusern, nie auf ihnen.
+- Die Fahnen einer geschlossenen Festung wehen jetzt über allen Gebäuden.
+
 ## v0.136.1 · 2026-12-15 · Die Palisade sticht nicht mehr durch den Turm
 
 - Steht ein Turm oder Haus direkt neben einer Palisade, endet die Palisade an seinem Fuß. Vorher liefen die Spitzen der hinteren Stämme mitten durch den Turm.

@@ -12,12 +12,12 @@ const pools = new Map();
 
 /** NK-123: buildings drawn back to front (lower on screen = in front). Fills `out` with the slots sorted by y and
  * returns the index of the first one at or below `splitY` – the keep is drawn between the two groups. */
-export function depthOrder(slots, splitY, out) {
+export function depthOrder(slots, splitY, out, key = depthY) {
   out.length = 0;
   for (const s of slots) out.push(s);
-  out.sort((a, b) => depthY(a) - depthY(b) || a.id - b.id);
+  out.sort((a, b) => key(a) - key(b) || a.id - b.id);
   let front = 0;
-  while (front < out.length && depthY(out[front]) < splitY) front++;
+  while (front < out.length && key(out[front]) < splitY) front++;
   return front;
 }
 
