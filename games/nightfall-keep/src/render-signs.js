@@ -9,6 +9,8 @@ import { isVanguard } from './sim/waves.js';
 import { campThreat } from './sim/weak-point.js';
 import { lootCap, plunderTargets } from './sim/plunder.js';
 import { distToPolyline, freeHills, iceRoad, terrainOf } from './sim/terrain.js';
+import { upgradePrice } from './sim/upgrade-tree.js';
+import { villageLanes } from './landscape.js';
 
 // From east, clockwise on screen (y points down).
 const COMPASS = ['Osten', 'Südosten', 'Süden', 'Südwesten', 'Westen', 'Nordwesten', 'Norden', 'Nordosten'];
@@ -128,6 +130,37 @@ export function createSignPainter(ctx) {
     }
   }
 
+  /** QA 15.12.: "▲ 🪙 price" beside each building whose next stage fits the gold – away from its lane, outside the red
+   * plunder ring, after the warnings so it yields to them. A tag the HUD would cover is left out. */
+  function drawReadyTags(state, z) {
+    if (state.phase !== 'day') return;
+    const T = THEME.readyTag;
+    const fs = Math.max(T.font, T.minScreen / z);
+    const h = fs * 1.6;
+    const out = CONFIG.map.slotRadius * T.ring;
+    let lanes = null;
+    ctx.font = `700 ${fs}px ${THEME.font}`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const s of state.slots) {
+      const price = s.building ? upgradePrice(state, s) : null;
+      if (price === null || state.gold < price) continue;
+      lanes ??= villageLanes(state);
+      const lane = lanes.find(l => l.seed === s.id);
+      const side = lane && lane.cx > s.x ? -1 : 1;
+      const text = '▲ 🪙 ' + price;
+      const w = ctx.measureText(text).width + fs * 0.9;
+      const x = s.x + side * (out + T.gap + w / 2);
+      if (belowCovers(covers, x, s.y, w, h, T.gap) !== s.y) continue;
+      const y = freeRow(signs, x, s.y, w, h, T.gap);
+      ctx.fillStyle = T.edge;
+      ctx.beginPath(); ctx.roundRect(x - w / 2 - 1.5, y - h / 2 - 1.5, w + 3, h + 3, h / 2 + 1.5); ctx.fill();
+      ctx.fillStyle = T.gold;
+      ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, h / 2); ctx.fill();
+      ctx.fillStyle = T.ink;
+      ctx.fillText(text, x, y + fs * 0.05);
+    }
+  }
+
   /** NK-141: by day a quiet sign on each free hill in reach – a tower there shoots further (after all other signs, so it yields). */
   function drawHillSigns(state, z) {
     if (state.phase !== 'day') return;
@@ -239,5 +272,5 @@ export function createSignPainter(ctx) {
     ctx.fillText(text, x, y + fs * 0.05);
   }
 
-  return { beginSigns, strokeDetour, drawDetours, drawPreviewBadges, drawHillSigns, drawWeakPoint, drawArrow, drawBadge };
+  return { beginSigns, strokeDetour, drawDetours, drawPreviewBadges, drawReadyTags, drawHillSigns, drawWeakPoint, drawArrow, drawBadge };
 }

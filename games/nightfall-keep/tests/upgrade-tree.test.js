@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { createState } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
-import { upgradeTree, upgradeReady } from '../src/sim/upgrade-tree.js';
+import { upgradeTree, upgradeReady, upgradePrice } from '../src/sim/upgrade-tree.js';
 import { place } from './helpers.js';
 
 const statuses = (tree) => Object.fromEntries(tree.map(c => [c.path, c.nodes.map(n => n.status + (n.reason ? ':' + n.reason : ''))]));
@@ -59,6 +59,7 @@ test('upgrade ready: by day with gold for the cheapest path, not at level 3, not
   const tower = place(state, 'archer', { x: -60, y: -120 });
   const cost = upgradeTree(state, tower.building)[0].nodes[0].cost;
   state.gold = cost;
+  assert.equal(upgradePrice(state, tower), cost, 'the price is the cheapest next stage');
   assert.equal(upgradeReady(state, tower), true, 'exactly enough gold');
   state.gold = cost - 1;
   assert.equal(upgradeReady(state, tower), false, 'one gold short');
@@ -67,6 +68,7 @@ test('upgrade ready: by day with gold for the cheapest path, not at level 3, not
   assert.equal(upgradeReady(state, tower), true, 'level 2 with gold: level 3 is open');
   state.phase = 'night';
   assert.equal(upgradeReady(state, tower), false, 'no mark at night');
+  assert.equal(upgradePrice(state, tower), null, 'no price at night');
   state.phase = 'day';
   tower.building.ruined = true;
   assert.equal(upgradeReady(state, tower), false, 'a ruin is rebuilt first');

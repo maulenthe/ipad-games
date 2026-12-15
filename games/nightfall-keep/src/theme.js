@@ -288,11 +288,7 @@ export const THEME = {
     // `drop` px below the slot centre), cobbles in two rings; colours [day, night]. QA 15.12.: warm sandstone with dark
     // joints (`mortar`, `joint` px around each cobble) – grey on grey did not stand out from the towers and the grass.
     plinth: { rx: 26, ry: 12, rise: 4, drop: 15, cobbles: 12, cobble: [2.6, 3.8], joint: 0.9, kerb: 5, kerbDash: [7, 1.6],
-      side: ['#9c6a3c', '#3f3a4a'], top: ['#d9a86a', '#6b6070'], stone: ['#efcd92', '#80748a'], mortar: ['#5e4127', '#2a2835'],
-      // QA 15.12. "hier geht noch was": by day a building whose next stage fits the gold gets a gold mark at the front
-      // of its ring – level 2: the front kerb stones turn gold (`arc` = start/end angle as parts of a half turn, 0.5 = front);
-      // level 1 (no kerb yet): a dashed gold front arc where the kerb will be. A dark under-stroke (`edge`) keeps it on grass.
-      ready: { gold: '#f2c46b', edge: '#6b4a1c', arc: [0.22, 0.78], dash: [5, 3.5], width: 3, stone: 3.4 } },
+      side: ['#9c6a3c', '#3f3a4a'], top: ['#d9a86a', '#6b6070'], stone: ['#efcd92', '#80748a'], mortar: ['#5e4127', '#2a2835'] },
     // NK-153 a ruin reads as a burnt house: a broken stone footing (`half` world px, stubs `stub` high), two charred posts
     // (`post` high), rubble in [day, night] stone, and embers that glow red at night (`emberGlow` = pool opacity at full night).
     ruin: { half: 17, stub: [3, 9], post: [15, 24], stones: 5, embers: 4, stone: ['#a59c8e', '#4f5468'], stoneTop: ['#cbc3b4', '#676d83'],
@@ -319,6 +315,10 @@ export const THEME = {
   lane: { base: 5, perLoad: 2.4, max: 18, fresh: 0.4, wearNights: 4, rutsFrom: 11, pebbles: 0.05 },
   weakPoint: { color: '#6b4fa8', ink: '#fbf7ef', radius: 40 }, // the mage tower's mark on the weakest road
   // Map signs keep `gap` screen px apart; a sign tries `tries` rows up and down. NK-141 hill sign: above the hill centre (× r), panel alpha.
+  // QA 15.12. "hier geht noch was": by day a building whose next stage fits the gold shows a small gold tag "▲ 🪙 price" (the price as in the upgrade tree)
+  // beside it, on the side away from its lane and outside a red plunder ring (`ring` × slot radius). It is part of the
+  // building, so it scales with the map (`font` world px), but never below `minScreen` px on screen; it yields to every other sign.
+  readyTag: { font: 12, minScreen: 11, ring: 1.5, gap: 5, gold: '#f2c46b', edge: '#6b4a1c', ink: '#3b2a12' },
   signs: { gap: 6, tries: 4, screenMargin: 14, hillLift: 0.15, hillAlpha: 0.82, cliffGap: 50 }, // cliffGap: a hill this close to the sea's land edge is a cliff hill (NK-142)
   attackBadge: { reach: 300, wallGap: 0.3 }, // how far along the road the day badge of an attack sits; distance kept from a wall (× reach)
   attackCamp: { size: 112, roadside: 68, glow: 0.58 }, // the camp stands CONFIG.map.campBack behind the attack marker

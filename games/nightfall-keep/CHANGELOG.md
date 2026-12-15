@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.135.1 · 2026-12-15 · Hier geht noch was, besser lesbar
+
+- Reicht dein Gold für die nächste Stufe eines Gebäudes, steht am Tag neben dem Gebäude ein kleines goldenes Schild „▲ 🪙 Preis“. Es steht auf der Seite, die vom Dorfweg weg zeigt, und außerhalb des roten Plünder-Rings. Warnungen bleiben vorne: Das Schild weicht ihnen aus.
+- Der goldene Bogen vorne am Ring ist weg. Reicht das Gold nicht, zeigt das Gebäude kein Schild.
+
 ## v0.135.0 · 2026-12-15 · Mauern aus Stein
 
 - Die Steinmauer ist jetzt echtes Mauerwerk aus hellem Sandstein: Steinreihen mit versetzten Fugen, ein heller Wehrgang mit Platten und Zinnen auf der Außenseite. Am Fuß wachsen Moos und Efeu, hier und da liegt ein Stein.

@@ -79,15 +79,20 @@ export function upgradeTree(state, building) {
 }
 
 /**
- * QA 15.12.: can the player buy the next stage of this building now? By day, intact, below level 3, not a wall,
- * and the cheapest open path (for the whole wall line) fits the gold. The map marks such a building at its ring.
+ * QA 15.12.: the price of the cheapest next stage of this building, or null when there is none to buy now:
+ * by day, intact, below level 3, not a wall (walls grow as a line). The map shows "▲ price" when the gold fits.
  */
-export function upgradeReady(state, slot) {
+export function upgradePrice(state, slot) {
   const b = slot.building;
-  if (state.phase !== 'day' || !b || b.ruined || b.level >= 3 || CONFIG.buildings[b.type].slot === 'wall') return false;
-  if (lineReason(state, slot)) return false;
+  if (state.phase !== 'day' || !b || b.ruined || b.level >= 3 || CONFIG.buildings[b.type].slot === 'wall') return null;
+  if (lineReason(state, slot)) return null;
   const offers = upgradeOptions(state, b);
-  if (!offers.length) return false;
-  const cheapest = Math.min(...offers.map(o => o.cost));
-  return state.gold >= cheapest * lineMates(state, slot).length;
+  if (!offers.length) return null;
+  return Math.min(...offers.map(o => o.cost)) * lineMates(state, slot).length;
+}
+
+/** Can the player buy the next stage of this building now? */
+export function upgradeReady(state, slot) {
+  const price = upgradePrice(state, slot);
+  return price !== null && state.gold >= price;
 }

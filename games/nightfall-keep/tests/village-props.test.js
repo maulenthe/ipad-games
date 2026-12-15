@@ -337,20 +337,3 @@ test('QA 15.12.: the master plinth is warm sandstone with dark joints – it sta
   assert.ok(lum(L.mortar[0]) < lum(L.stone[0]) * 0.55, 'the joints are clearly darker than the stones');
   assert.ok(L.joint > 0 && L.rx > 22, 'wide enough to show beside a soldier or a field');
 });
-
-test('QA 15.12.: the ready mark is gold at the front of the ring – kerb stones at level 2, a dashed arc at level 1', async () => {
-  const { drawReadyMark } = await import('../src/village-props.js');
-  const R = THEME.village.plinth.ready;
-  assert.ok(R.arc[0] < 0.5 && R.arc[1] > 0.5, 'the arc holds the front (half turn 0.5)');
-  for (const level of [1, 2]) {
-    const strokes = []; const fills = []; const dash = [];
-    const ctx = new Proxy({}, {
-      get: (_, k) => (k === 'setLineDash' ? (d) => dash.push(d) : () => {}),
-      set: (_, k, v) => { if (k === 'strokeStyle') strokes.push(v); if (k === 'fillStyle') fills.push(v); return true; },
-    });
-    drawReadyMark(ctx, { id: 3, x: 0, y: 0 }, level);
-    assert.deepEqual(strokes, [R.edge, R.gold], 'dark under-stroke, then gold');
-    assert.deepEqual(fills.at(-1), R.gold, 'one gold stone at the front');
-    assert.deepEqual(dash.at(-1), [], 'dash reset');
-  }
-});

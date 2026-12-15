@@ -17,8 +17,7 @@ import { detourCorner, walkersAround } from './sim/detour.js';
 import { paintLandscape, drawForestWind, drawVillageGround, drawVillageAir, drawFootprint, villageLanes } from './landscape.js';
 import { drawWallLine, gateStage, wallGates, wallAlarms, wallPosterns } from './render-walls.js';
 import { fortress } from './sim/fortress.js';
-import { upgradeReady } from './sim/upgrade-tree.js';
-import { drawVillageProps, drawDamage, drawRuin, ruinSigns, drawPlinth, drawReadyMark, nextFields, drawNextFields, chimneyTop, drawChimneyStack, drawChimneySmoke, windGust } from './village-props.js';
+import { drawVillageProps, drawDamage, drawRuin, ruinSigns, drawPlinth, nextFields, drawNextFields, chimneyTop, drawChimneyStack, drawChimneySmoke, windGust } from './village-props.js';
 import { drillSpots, drillOffset, drawCarts, drawVillagers, homeLight, morningSmoke } from './village-life.js';
 import { drawAnimals } from './village-animals.js';
 import { drawWater } from './water.js';
@@ -161,7 +160,7 @@ export function createRenderer(canvas) {
     if (hit?.lanes !== lanes) { hit = { lanes, doors: wallPosterns(line, lanes, gates) }; posterns.set(line, hit); }
     return hit.doors;
   }
-  const { beginSigns, strokeDetour, drawDetours, drawPreviewBadges, drawHillSigns, drawWeakPoint, drawArrow, drawBadge } = createSignPainter(ctx);
+  const { beginSigns, strokeDetour, drawDetours, drawPreviewBadges, drawReadyTags, drawHillSigns, drawWeakPoint, drawArrow, drawBadge } = createSignPainter(ctx);
   const { drawEnemies, drawProjectiles, drawStrikes, drawFx } = createBattlePainter(ctx, { P, shadow, hpBar });
   const { drawGroundChoices, drawPairSpots, drawRingPlan, drawWallGhost, drawWallLineGhost } = createPreviewPainter(ctx, { glow, drawBadge });
   /** NK-113: warm light falls from the keep and every lit building onto the ground around its foot. Houses light up when their people are home. */
@@ -606,8 +605,6 @@ export function createRenderer(canvas) {
     // NK-165: the master stage stands on a cobbled stone plinth – level 3 reads at a glance, not only by size.
     // NK-169: level 2 gets only the kerb, so an open stage reads at a glance too.
     if (b.level >= 2 && CONFIG.buildings[b.type].slot !== 'wall') drawPlinth(ctx, s, blend, b.level === 2);
-    // QA 15.12.: the next stage fits the gold – a gold mark at the front of the ring says "hier geht noch was".
-    if (k >= 1 && upgradeReady(state, s)) drawReadyMark(ctx, s, b.level);
     if (b.type === 'house') {
       // The picture's door looks to the lower left: a house whose lane leaves to the right is mirrored (door to the lane).
       const lane = villageLanes(state).find(l => l.seed === s.id);
@@ -965,6 +962,7 @@ export function createRenderer(canvas) {
       if (detour) drawWeakPoint(detourCorner(state.slots[slot], detour), now, z, '⚠ Hier ist der Ring noch offen', THEME.ui.accentText, true);
     }
     drawPreviewBadges(state, z, hudEdge, view.attackEdges);
+    drawReadyTags(state, z);
     drawHillSigns(state, z);
     primed = true;
   }

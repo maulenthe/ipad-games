@@ -55,3 +55,32 @@ test('signs: QA 15.12. – a sign under the goal box or the scout card moves jus
   assert.ok(b.y >= a.y + a.h, 'the second steps further down');
   assert.equal(free.y + free.h / 2, 178, 'a sign beside the box stays');
 });
+
+test('signs: QA 15.12. – "▲ 🪙 price" stands beside a building whose next stage fits the gold, away from its lane, outside the red ring', async () => {
+  const { CONFIG } = await import('../src/config.js');
+  const { THEME } = await import('../src/theme.js');
+  const { createState } = await import('../src/sim/state.js');
+  const { upgradePrice } = await import('../src/sim/upgrade-tree.js');
+  const { villageLanes } = await import('../src/landscape.js');
+  const { place } = await import('./helpers.js');
+  const state = createState(42, 'normal', 'graupass');
+  state.gold = 1000;
+  const tower = place(state, 'archer', { x: -60, y: -120 });
+  const ctx = fakeCtx();
+  const { beginSigns, drawReadyTags } = createSignPainter(ctx);
+  beginSigns();
+  drawReadyTags(state, 1);
+  assert.equal(ctx.boxes.length, 2, 'one tag: dark edge and gold pill');
+  const pill = ctx.boxes[1];
+  const cx = pill.x + pill.w / 2;
+  const lane = villageLanes(state).find(l => l.seed === tower.id);
+  assert.ok(Math.sign(cx - tower.x) !== Math.sign(lane.cx - tower.x), 'the tag looks away from the lane');
+  assert.ok(Math.abs(cx - tower.x) - pill.w / 2 >= CONFIG.map.slotRadius * THEME.readyTag.ring, 'outside the plunder ring');
+  assert.equal(pill.y + pill.h / 2, tower.y, 'level with the building');
+  state.gold = upgradePrice(state, tower) - 1;
+  ctx.boxes.length = 0; beginSigns(); drawReadyTags(state, 1);
+  assert.equal(ctx.boxes.length, 0, 'no tag when the gold is short');
+  state.gold = 1000; state.phase = 'night';
+  beginSigns(); drawReadyTags(state, 1);
+  assert.equal(ctx.boxes.length, 0, 'no tag at night');
+});
