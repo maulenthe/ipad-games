@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.351.2 – 2026-12-15 · Vorposten: Das späte Gold zählt
+- **Die Wellen 19–22 am Vorposten sind stärker** (Lebenspunkte der späten Wellen ×2,1 statt ×1,6). Vorher waren ab Welle 19 alle Türme voll ausgebaut, und über 2.000 Gold blieben liegen. Jetzt fragt das Finale: Wer das Gold liegen lässt, fällt in Welle 22. Wer es in neue Türme und Ketten steckt, hält mit 16 ♥.
+- Zwei getrennte Netze mit Flammenwerfern an beiden Hauptquartieren gewinnen weiter (5 ♥), wenn du das Gold verbaust. Leicht bleibt leicht (30 ♥).
+
 ## v0.351.1 – 2026-12-15 · Nordlager gemessen, Code aufgeräumt
 - **Nordlager bleibt bei 25 Wellen.** Wir haben 28 Wellen gemessen (Luftschiffe, Saboteure, Käfer und ein Koloss vor dem Finale). Die Gasse am Vorposten hält jede späte Welle, darum zählt nur die Stärke am Ende: Alle Wege fallen in denselben zwei Wellen, oder die Lektion „Zieh zum letzten Wald“ wirkt erst ganz am Schluss. Kapitel III hat weiter 25 bis 28 Wellen.
 - Intern: „Zeigen ›“ für leere Türme hat eine eigene Datei (`drytowers.js`, Test `drytowers.test.js`). Im Spiel ändert sich nichts.

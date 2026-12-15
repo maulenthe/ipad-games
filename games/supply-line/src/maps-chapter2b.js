@@ -151,7 +151,10 @@ export const CHAPTER_2B = {
       // SL-Lead 15.12. (late waves with a question, tests/vor-east-try.mjs): standing still from W16 won with 16 ♥ and
       // ~2.900 gold. Now a colossus walks in W19–W21 and the late HP is 1.6: idle from W16 falls W22, the linked network
       // keeps building and holds 16 ♥, two networks with flamers at both HQs 6 ♥ (20 ♥ with the gold spent).
-      lateHp: 1.6, late: [null, [['saboteur', 5, 2, 4], ['beetle', 4, 1.4, 8]], null, [['sapper', 3, 2.4, 6], ['shield', 6, 1.2, 8]],
+      // Balance 15.12. (lateHp 1.6 → 2.1): from W19 all 15 towers stood on tier 2 and 2.064 gold lay idle. Now the linked
+      // network without more builds falls W22, with the gold built (grow) it holds 16 ♥; flamers at both HQs 5 ♥, Easy 30 ♥.
+      // 2.0 changes nothing, 2.3 drops the building link to 4 ♥.
+      lateHp: 2.1, late: [null, [['saboteur', 5, 2, 4], ['beetle', 4, 1.4, 8]], null, [['sapper', 3, 2.4, 6], ['shield', 6, 1.2, 8]],
         [['saboteur', 6, 1.8, 4], ['swarm', 24, 0.12, 10], ['colossus', 1, 1, 24]], [['colossus', 1, 1, 20]],
         [['sapper', 3, 2.2, 4], ['beetle', 6, 1.1, 6], ['saboteur', 5, 2, 10], ['colossus', 1, 1, 26]]],
       learn: [

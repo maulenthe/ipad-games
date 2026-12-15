@@ -84,7 +84,8 @@ test('save v21 with one HQ loads unchanged (no Vorposten)', () => {
 });
 
 test('Vorposten: passive loses; two networks win narrowly, the link wins clearly; the challenge can be kept', (t) => {
-  const opts = { mapId: ID, rules: 'campaign', spend: 'mixed' };
+  // Balance 15.12. (lateHp 2.1): the late waves need the saved gold built – every winning bot keeps building (grow).
+  const opts = { mapId: ID, rules: 'campaign', spend: 'mixed', grow: true };
   const passive = playBot(PASSIVE_V, { mapId: ID, rules: 'campaign' });
   assert.equal(passive.phase, 'lost');
   const split = playBot(SPLIT_V, opts);
@@ -138,7 +139,7 @@ test('Vorposten: the networks kept apart win with flamers at the HQ (oil in the 
   assert.ok(Math.hypot(ec + 0.5 - (op.col + 1), er + 0.5 - (op.row + 1)) <= netRadius(s, op), 'the east oil lies in the Vorposten network');
   assert.equal(playBot(SPLIT_F, { mapId: ID, rules: 'campaign', spend: 'mixed' }).phase, 'lost', 'flamers in the west only fall late');
   for (const seed of [1, 2]) {
-    const r = playBot(SPLIT_FE, { mapId: ID, rules: 'campaign', spend: 'mixed', seed });
+    const r = playBot(SPLIT_FE, { mapId: ID, rules: 'campaign', spend: 'mixed', grow: true, seed });
     assert.equal(r.phase, 'won', `seed ${seed}: wave ${r.wave}`);
     assert.ok(!r.buildings.some((b) => b.type === 'depot'), 'no depot: the two networks stay apart');
     const min = r.time / 60;
@@ -158,4 +159,12 @@ test('Vorposten: the late waves ask for builds – idle from W16 falls, the link
   assert.equal(idle.phase, 'lost', `idle from W${from}: ${idle.phase} ${idle.lives} ♥`);
   const grow = playBot(SPLIT_FE, { ...opts, grow: true });
   assert.equal(grow.phase, 'won');
+  // Balance 15.12. (lateHp 1.6 → 2.1): the linked network that stops spending at W19 (all towers on tier 2) fell
+  // nowhere and kept 2.064 gold. Now idle gold loses, the same plan with the gold built holds.
+  const keep = playBot(LINK_V, opts);
+  assert.equal(keep.phase, 'lost', `link without more builds: ${keep.phase} ${keep.lives} ♥, ${Math.floor(keep.gold)} gold`);
+  assert.ok(keep.wave >= from, `falls in the late waves, not before: W${keep.wave}`);
+  const built = playBot(LINK_V, { ...opts, grow: true });
+  assert.equal(built.phase, 'won');
+  assert.ok(built.lives >= 14, `link with the gold built: ${built.lives} ♥`);
 });

@@ -43,7 +43,8 @@ export const ROWS = [
   // Karten länger und tiefer (09.12.): the late waves of maps 6 and 7 need the spare gold spent (grow, tests/late-c2.mjs).
   ['bergpass', 'fuß', FOOT_P, c('bergpass', { grow: true, cap: { depot: 4 } })], ['bergpass', 'hang', KEHREN_P, c('bergpass', { grow: true, cap: { depot: 4 } })],
   ['salzkueste', 'acid', ACID_S, c('salzkueste', { grow: true })], ['salzkueste', 'bows', BOWS_S, c('salzkueste', { grow: true })],
-  ['vorposten', 'link', LINK_V, c('vorposten', { spend: 'mixed' })], ['vorposten', 'split', SPLIT_F, c('vorposten', { spend: 'mixed' })],
+  // Vorposten (Balance 15.12., lateHp 2.1): W19–W22 need the saved gold built (grow) – idle gold loses.
+  ['vorposten', 'link', LINK_V, c('vorposten', { spend: 'mixed', grow: true })], ['vorposten', 'split', SPLIT_F, c('vorposten', { spend: 'mixed' })],
   ['hafenfestung', 'all', ALL_H, c('hafenfestung', { each: stormReact(waveGroups, applyAction) })], ['hafenfestung', 'middle', MIDDLE_H, c('hafenfestung')],
   ['frostsee', 'flak', FLAK_F, c('frostsee', { grow: true })], ['frostsee', 'bows', CROSS_F, c('frostsee')],
   // Eisgang (QA-Spaß 14.12., „die neuen Wellen fragen nichts“): W22–W26 need the saved gold in towers (grow).

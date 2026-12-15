@@ -2,6 +2,16 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-15 – v0.351.2, Vorposten `lateHp` 1,6 → 2,1 (SL-Lead, Vorschlag des Balance-Agenten übernommen)
+
+| Bot (Normal, `spend: 'mixed'`) | ohne `grow` | mit `grow` |
+|---|---|---|
+| `LINK_V` (verbunden) | L22 | 16 ♥ |
+| `SPLIT_FE` (getrennt, Flammen an beiden HQ) | L21 | 5 ♥ (Seeds 1, 2) |
+| `SPLIT_V` (getrennt, nur Armbrüste) | – | L19 |
+
+Passiv L3, Leicht `LINK_V` 30 ♥. Geprüft in `vorposten.test.js`, `late-waves.test.js`, `choice-waves.test.js` (Hauptbot `link` in `lesson-margins.mjs` jetzt mit `grow`).
+
 ## 2026-12-15 – Balance-Agent: Vorposten nach v0.350.0 und alle Karten × Schwierigkeit (`playBot`, Seeds 1–5 gleich)
 Kampagne, Hauptbot je Karte aus `lesson-margins.mjs`; Vorposten mit `spend: 'mixed'`, „+ W“ = mit `grow`.
 | Messung | Leicht | Normal | Eisern | Gold am Ende (Normal) |

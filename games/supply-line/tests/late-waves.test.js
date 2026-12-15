@@ -44,7 +44,7 @@ test('a second chain does at least as well as crossbows alone on the long maps (
   const bows = playBot(BOWS_S, salt);
   assert.equal(acid.phase, 'won');
   assert.ok(bows.phase === 'lost' || acid.lives >= bows.lives, `acid ${acid.lives} ♥, crossbows ${bows.phase} ${bows.lives} ♥`);
-  const post = { mapId: 'vorposten', rules: 'campaign', spend: 'mixed' };
+  const post = { mapId: 'vorposten', rules: 'campaign', spend: 'mixed', grow: true }; // 15.12.: late gold must be built
   const mortar = playBot(LINK_V, post);
   const split = playBot(SPLIT_V, post);
   assert.equal(mortar.phase, 'won');
