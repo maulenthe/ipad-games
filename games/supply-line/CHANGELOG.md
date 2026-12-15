@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.358.1 – 2026-12-15 · Nichts liegt mehr auf der Schrift
+- **Die Münzen landen auf dem Gold-Symbol,** nicht mehr auf den Ziffern. Vorher las man nach einer Welle kurz „7●3“ statt 738.
+- **Eine Meldung legt sich nicht mehr über die Bilanz oben links.** Steht dort „Welle 2 geschafft · ⌂ 2 · nächstes in 1 Welle“, erscheint die Meldung (z. B. „Kette gebaut …“) darunter.
+- **Kettenplan auf einem Rohstoff-Feld:** Die Bau-Nummer des Geists weicht dem Vorrat-Schild aus. Auf dem Gletscher stand die „7“ auf der „320“ der Tasche – man las „32“.
+- **Die Saboteur-Warnung passt in die Zeile:** Sie sagt kurz, wo der Turm hin muss und welches Ziel er braucht. Vorher war der Satz abgeschnitten.
+- Englisch: „One wood field is empty.“ statt „A field is empty: Wood.“
+
 ## v0.358.0 – 2026-12-15 · Gletscher: Der Wimpel weht – hier tippen
 - **Auf dem Gletscher weht der Wimpel jeder freien Stange alle 6 Sekunden einmal kurz,** eine Stange nach der anderen den Weg hinauf. So siehst du: Die Stange ist ein Knopf.
 - **Ist das Erz leer, führt die Vorschau zur Stange:** Bei „Erz fehlt: Das Feld ist leer …“ fährt „Zeigen ›“ zur freien Stange an der nächsten Erzader. Ihr Wimpel weht sofort, und der Kettenplan für den Mörser steht als Geister auf der Karte – ein Tipp auf „Kette bauen ✓“, fertig.

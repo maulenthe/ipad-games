@@ -503,13 +503,26 @@ export function createRenderer(canvas) {
     ctx.globalAlpha = 1;
   }
 
+  /** Font size of the reserve labels (screen size stays readable at any zoom); the font must be set for reserveBox. */
+  const reserveFont = (T) => {
+    const R = CONFIG.reserves.look;
+    return Math.min(R.maxPx / zoomNow, Math.max(R.world * T, R.px / zoomNow));
+  };
+  /** Box of a field's reserve label (centre, size; world px), under the field sign. */
+  function reserveBox(x, label, fs, T) {
+    const w = Math.max(fs * 2.2, ctx.measureText(label).width + fs);
+    const h = fs * 1.35;
+    const cy = (x.field.row + 0.5) * T + Math.max(CONFIG.fieldSign.world * T, CONFIG.fieldSign.px / zoomNow) / 2 + h * 0.6;
+    return { cx: (x.field.col + 0.5) * T, cy, w, h };
+  }
+
   /**
    * SL-055 map 8 (finite fields): every field with a reserve carries a small label with the units left and a bar
    * (left / start). A worked-out field turns grey, its label says 0. Screen size stays readable at any zoom.
    */
   function drawReserves(state, map, T) {
     const R = CONFIG.reserves.look;
-    const fs = Math.min(R.maxPx / zoomNow, Math.max(R.world * T, R.px / zoomNow));
+    const fs = reserveFont(T);
     ctx.font = `800 ${fs}px ${THEME.font}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -520,10 +533,7 @@ export function createRenderer(canvas) {
         for (const j of f.tiles) ctx.fillRect((j % map.cols) * T, Math.floor(j / map.cols) * T, T, T);
       }
       const label = String(Math.ceil(x.left));
-      const w = Math.max(fs * 2.2, ctx.measureText(label).width + fs);
-      const h = fs * 1.35;
-      const cx = (f.col + 0.5) * T;
-      const cy = (f.row + 0.5) * T + Math.max(CONFIG.fieldSign.world * T, CONFIG.fieldSign.px / zoomNow) / 2 + h * 0.6;
+      const { cx, cy, w, h } = reserveBox(x, label, fs, T);
       ctx.fillStyle = THEME.panel;
       ctx.fillRect(cx - w / 2, cy - h / 2, w, h);
       const share = x.max > 0 ? x.left / x.max : 0;
@@ -733,6 +743,16 @@ export function createRenderer(canvas) {
     if (!steps?.length) return;
     const pulse = 0.5 + 0.5 * Math.sin(now * 3);
     ctx.save();
+    // QA 15.12. (Gletscher, Stange angetippt: „7“ on the pocket's „320“ read as „32“): the boxes of the reserve labels,
+    // so a build-order badge moves to the other corner of its ghost.
+    let boxes = [];
+    if (state.reserves) {
+      const fs = reserveFont(T);
+      ctx.font = `800 ${fs}px ${THEME.font}`;
+      boxes = fieldsLeft(state).map((x) => reserveBox(x, String(Math.ceil(x.left)), fs, T));
+    }
+    const r = T * 0.22;
+    const onLabel = (bx, by) => boxes.some((b) => Math.abs(bx - b.cx) < b.w / 2 + r && Math.abs(by - b.cy) < b.h / 2 + r);
     ctx.font = `800 ${Math.round(T * 0.3)}px ${THEME.font}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -754,10 +774,11 @@ export function createRenderer(canvas) {
       ctx.setLineDash([6, 5]);
       ctx.beginPath(); ctx.roundRect(x + 1.5, y + 1.5, s - 3, s - 3, THEME.radius); ctx.stroke();
       ctx.setLineDash([]);
-      const bx = x + s - T * 0.08;
-      const by = y + T * 0.08;
+      // top right, else top left, else above the ghost's centre (over the field sign, never on the number)
+      const spots = [[x + s - T * 0.08, y + T * 0.08], [x + T * 0.08, y + T * 0.08], [x + s / 2, y - r]];
+      const [bx, by] = spots.find(([px, py]) => !onLabel(px, py)) ?? spots[0];
       ctx.fillStyle = THEME.gold;
-      ctx.beginPath(); ctx.arc(bx, by, T * 0.22, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(bx, by, r, 0, TAU); ctx.fill();
       ctx.fillStyle = THEME.ink;
       ctx.fillText(String(i + 1), bx, by + 1);
     });

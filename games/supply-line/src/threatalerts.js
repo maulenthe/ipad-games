@@ -52,7 +52,8 @@ export function sabotageAlert(s) {
   if (memo.threat?.link) {
     return { kind: 'warn', id: 'sabotage', focus: `link:${memo.threat.link.key}`,
       text: t('Saboteure in Welle {w}', { w: s.wave + 1 }),
-      act: t('Ein Turm an der Kreuzung mit Ziel „Netz“ stoppt sie.') }; // POLISH 1 (QA 05.12.): names the target mode
+      // POLISH 1 (QA 05.12.): names the target mode; QA 15.12. (Vorposten W20): short, the long sentence was cut
+      act: t('Turm an der Kreuzung, Ziel „Netz“.') };
   }
   if (memo.sap?.depot) {
     return { kind: 'warn', id: 'sapper', focus: memo.sap.depot.id,

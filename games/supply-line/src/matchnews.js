@@ -2,7 +2,7 @@
 // dry, a saboteur cuts a link, a sapper jams a depot, a jammer stops carriers, the first rank-up, the ice breaks, a
 // convoy wagon falls or gets through. Each event is told once per state object, so a new match starts fresh.
 import { CONFIG } from './config.js';
-import { t } from './i18n.js';
+import { t, low } from './i18n.js';
 import { newlyEmpty } from './sim/reserves.js';
 import { thawChoice } from './netgap.js';
 
@@ -21,7 +21,7 @@ export function tellNews(state, host) {
   if (state.reserves) {
     if (!emptySeen.has(state)) emptySeen.set(state, new Set());
     for (const g of newlyEmpty(state, emptySeen.get(state))) {
-      const good = CONFIG.goods[g].name;
+      const good = low(CONFIG.goods[g].name); // QA 15.12.: en „One wood field is empty.“ (de keeps „Holz“)
       host.toast(state.endless
         ? t('Ein Feld ist leer: {good}. Es wächst nach jeder Welle um {n} % nach. Mehr {good} bringt ein zweites Feld.', { good, n: Math.round(CONFIG.reserves.endlessRegrow * 100) })
         : t('Ein Feld ist leer: {good}. Reiß die Werke dort ab und baue auf dem nächsten Feld.', { good }), 4200, false, true);

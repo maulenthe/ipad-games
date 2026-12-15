@@ -826,6 +826,13 @@ export function createUI(root, handlers) {
       const r = node.getBoundingClientRect();
       if (r.height) y = Math.max(y, r.bottom - top);
     }
+    // QA 15.12. (Gletscher W3): a long report chip („Welle 2 geschafft · ⌂ 2 · nächstes in …“) reaches under the
+    // toast – the toast then stands below the chip, never on its text.
+    if (!reportChip.classList.contains('hidden')) {
+      const c = reportChip.getBoundingClientRect();
+      const m = toast.getBoundingClientRect();
+      if (c.height && c.right > m.left && c.left < m.right) y = Math.max(y, c.bottom - top);
+    }
     toast.style.top = `${Math.round(y + CONFIG.toast.below)}px`;
   }
   /** POLISH (QA 07.12., Rang-Meldung „+10“ | „% damage“): a number and its unit (%, ♥, s) never break apart. */
@@ -1092,8 +1099,10 @@ export function createUI(root, handlers) {
     if (!target || !k) return;
     const C = CONFIG.anim.held.coins;
     const r = target.getBoundingClientRect();
+    // QA 15.12. (Gletscher W8, „7●3“): the coins land on the gold symbol, never on the digits.
+    const dot = resources.querySelector('.res.gold i')?.getBoundingClientRect() ?? r;
     const half = C.px / 2;
-    const pts = coinPath(x, y, r.left + r.width / 2, r.top + r.height / 2, C.arc, 8);
+    const pts = coinPath(x, y, dot.left + dot.width / 2, dot.top + dot.height / 2, C.arc, 8);
     const frames = pts.map((p) => ({ transform: `translate(${p.x - half}px, ${p.y - half}px)` }));
     for (let i = 0; i < k; i++) {
       const coin = el('span', { class: call ? 'coin call' : 'coin', 'aria-hidden': 'true' });
