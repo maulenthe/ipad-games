@@ -3,14 +3,14 @@
 Regeln: Oberstes Item in „Jetzt“ zuerst. Pro Session **ein** Item fertig und rund (Akzeptanzkriterien erfüllt, Tests grün).
 Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Richtung steht in `VISION.md` → „Richtung 2.0“. Sie ist verbindlich.
 
-## Übergabenotiz (2026-12-15, HT-Reserve)
+## Übergabenotiz (2026-12-15, HT-Reserve, v0.62.0)
 
-- **v0.61.9 Zeichen frei und erklärt:** `view.panelSide` (main.js) merkt die Seite des offenen Fensters; `freeSpan` (`queue-hit.js`) nimmt `camera.panelFitRight` vom Kartenstreifen weg. Name und Zeichenreihe gehen dann auf die freie Seite. Anleitung Schritt 2 erklärt „ein Zeichen = bis zu {n} Wartende, Form der Zielstadt“.
-- **Proben:** `tests/queue-cover-probe.mjs` (Berlin neben dem Routenfenster, Tipp links der Stadt öffnet Berlin), `tests/queue-hit-touch.mjs`. Playwright liegt global: `HT_PLAYWRIGHT=$(npm root -g)/playwright/index.mjs`.
-- **Wartende-Paket fertig (v0.61.4–v0.61.9):** Zeichen, Tipp, Preisbalken, Hangar-/Leasing-Hinweis. Wirtschaft und Spielstand unverändert seit v0.51.0.
+- **v0.62.0 Wünsche der Passagiere (HT-105):** `src/sim/wishes.js` (Daten in `CONFIG.wishes`, 22 Gruppen). Wunsch-Reisende sind Wartegruppen mit `wish: id`; sie steigen um wie alle, warten bis zur Frist (nicht `patienceDays`). `SAVE_VERSION` 30 (Migration in `migrate.js`). Nur freies Spiel; `tests/funded.js` schaltet Wünsche für Einzelregel-Tests ab.
+- **Karte/Fenster:** `drawWishes` in `render.js` (Kreis mit Zielzeichen, goldener Fristring, gestrichelte Linie); Hinweis im Flughafenfenster (`panels.js`, `.wish-note`).
+- **Messung (Bots, 30 Min.):** aktiv 15–18 erfüllt, 0–2 verpasst; passiv 0 von 11 (Ziel Berlin nicht verbunden). `tests/wishes.test.js`.
+- **Befund Wirtschaft (offen, Grundsatzfrage an Mauritz):** Ein volles Flugzeug zahlt sich in 2–4 Tagen (Minuten) ab, die Gewinnschwelle liegt bei 22–37 % Auslastung. Darum hortet die passive Airline mit einem Turboprop 37 Tsd. €/Tag (≈ 3 Mio. € in 60 Min.), und ein Narrowbody lohnt sich nicht mehr als zwei Turboprops. Lösung braucht höhere Flugzeugpreise oder niedrigere Margen (VISION-Zahlen) – nicht ohne seine Wahl.
 - **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat; Umbenennen nur mit Migration.
-- **Panels:** `panels.js`, `report-panels.js`, `price-panel.js`, `panel-kit.js`. Neue Ansicht = neue Datei.
-- **Offen:** echte iPad-Gegenprobe (HT-101); passive Airline sammelt in 60 Min. etwa 3 Mio. € Wert. Nächstes: oberster offener Auftrag in `FEEDBACK.md`, sonst „Jetzt“.
+- **Offen:** echte iPad-Gegenprobe (HT-101). Nächstes: oberster offener Auftrag in `FEEDBACK.md`, sonst HT-103 (Flugzeug per Ziehen) oder HT-104 nach Mauritz' Antwort.
 
 ## Jetzt
 
@@ -53,13 +53,6 @@ Reihenfolge: Spaß der ersten 15 Minuten → Mittelspiel → Inhalte → Politur
 - Ein Narrowbody lohnt sich auf einer vollen Route messbar mehr als zwei Turboprops (Test).
 - Gates begrenzen spürbar: Ein Flughafen mit 3 Routen und 6 Flugzeugen braucht den Gate-Ausbau (Test).
 - Neuer Bot „Überdehnt im Mittelspiel“ (10 Routen, 6 Flugzeuge) verliert innerhalb von 10 Minuten Ruf oder Geld.
-
-### HT-105 Wünsche der Passagiere: kleine Aufträge mit Frist (M)
-**Nutzen:** Alle 1 bis 2 Minuten gibt es einen Grund, das Netz umzubauen – und einen Lacher.
-- Etwa alle 90 Sekunden erscheint ein Wunsch an einer Stadt („40 Fußballfans wollen von Berlin nach London“).
-- Ein Wunsch hat eine Frist als Ring und eine Belohnung in Euro. Erfüllt = Münzen und ein Satz Lob. Verpasst = kein Schaden.
-- Höchstens 2 Wünsche zur gleichen Zeit. Texte als Daten in `config.js` (mindestens 20).
-- Der aktive Bot erfüllt mindestens 60 % der Wünsche (Test).
 
 ### HT-106 Kopfleiste und Meldungen nach §4a (S)
 **Nutzen:** Der Bildschirm bleibt ruhig. Ich sehe nur, was ich jetzt brauche.
@@ -141,6 +134,7 @@ _(vom CEO im Push vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- **v0.62.0 – Wünsche der Passagiere (HT-105):** Alle 90 s ein Wunsch mit Frist als Ring, Lohn doppelter Normalpreis, verpasst ohne Schaden, höchstens 2, 22 Gruppen als Daten; aktiver Bot erfüllt ≥ 60 % (Test).
 - **v0.61.0 – Die Wartenden rechnen mit:** Preisfenster mit gestrichelter Linie „heute mit Wartenden“, Wahl Flugzeug oder Preis mit Zahlen, Routenrechnung nennt Wartende (QA-Spaß 12.12.).
 - **v0.60.0 – Tippe auf den Platz, den du bauen willst:** Tipp auf freien Platz rollt zur Ausbau-Karte und hebt sie hervor; Schrift im Bild so groß wie der Panel-Text (QA-Spaß 10.12.).
 - **v0.59.0 – Dein Flughafen zeigt den Weg:** Jeder freie Platz im Flughafen-Bild nennt Schwelle, fehlende Routen oder Preis; der nächste Platz ist blau (QA-Spaß 09.12.).

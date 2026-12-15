@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.61.9',
+  version: '0.62.0',
 };
 
 const BERLIN_PARIS = {
@@ -318,6 +318,41 @@ export const CONFIG = {
     perOvercrowdedDay: -0.4, // per airport and day with a closed red ring
     idleWeek: -5, // a week with no delivered passengers
     graceWeeks: 2, // no idle penalty in the first weeks
+  },
+  // Passenger wishes (HT-105, free game only): a group at a served city wants to reach another city before a deadline.
+  // Simulation days: 7 = one day of the player (about one minute at 1×).
+  wishes: {
+    firstDay: 21, // the first wish after about three minutes
+    everyDays: 11, // about every 90 seconds
+    max: 2, // wishes at the same time
+    deadlineDays: 21, // three days of the player
+    sizes: [20, 30, 40],
+    minRoom: 10, // free terminal seats the group needs at its city
+    rewardFactor: 2, // fulfilled: the group pays twice the normal direct ticket on top of its tickets
+    groups: [
+      { who: 'Fußballfans', praise: 'Sie haben den ganzen Flug gesungen. Fast richtig.' },
+      { who: 'Hochzeitsgäste', praise: 'Die Torte ist heil angekommen. Die Braut auch.' },
+      { who: 'Zahnärzte auf Kongress', praise: 'Sie lächeln. Sehr gründlich.' },
+      { who: 'Schulkinder auf Klassenfahrt', praise: 'Nur drei Kaugummis unter den Sitzen.' },
+      { who: 'Opernfans', praise: 'Applaus nach der Landung, mit Zugabe.' },
+      { who: 'Skatspieler', praise: 'Das Turnier ist gerettet. Grand ohne Vieren.' },
+      { who: 'Messebesucher', praise: 'Alle Visitenkarten sind verteilt.' },
+      { who: 'Radsportler mit Rädern', praise: 'Kein Rad verbogen. Kein Ego verletzt.' },
+      { who: 'Brieftaubenzüchter', praise: 'Die Tauben wären schneller gewesen. Aber nicht so bequem.' },
+      { who: 'Chorsänger', praise: 'Vierstimmig an Bord. Der Kapitän summt mit.' },
+      { who: 'Rentner auf Städtereise', praise: 'Sie loben die Pünktlichkeit. Ausführlich.' },
+      { who: 'Start-up-Gründer', praise: 'Sie haben im Flug drei Firmen gegründet.' },
+      { who: 'Fans einer Boyband', praise: 'Die Kabine ist heiser, aber glücklich.' },
+      { who: 'Hobbyköche', praise: 'Sie haben das Bordessen nachgewürzt.' },
+      { who: 'Schachspieler', praise: 'Remis über den Wolken. Zufrieden.' },
+      { who: 'Briefmarkensammler', praise: 'Jeder hat einen Stempel bekommen.' },
+      { who: 'Junggesellen mit Krawatten', praise: 'Alle Krawatten sind noch da. Die meisten.' },
+      { who: 'Astronomen', praise: 'Sie haben die Sterne vom Fenster aus gezählt.' },
+      { who: 'Gartenfreunde', praise: 'Die Tomatensetzlinge haben den Flug gut überstanden.' },
+      { who: 'Marathonläufer', praise: 'Sie wollten eigentlich laufen. Gut, dass du da bist.' },
+      { who: 'Jazzmusiker', praise: 'Improvisiert, aber pünktlich.' },
+      { who: 'Kunststudenten', praise: 'Sie malen jetzt dein Flugzeug. In Öl.' },
+    ],
   },
   cities: {
     unlockEveryDays: 21,

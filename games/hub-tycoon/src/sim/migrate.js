@@ -13,10 +13,16 @@ import { initCompany } from './finance.js';
 import { initYearReport } from './year-report.js';
 import { cityArrivalText } from './city-rhythm.js';
 import { CITIES } from './geo.js';
+import { createWishes } from './wishes.js';
 
 const LEGACY_ARRIVALS_PER_DAY = 4; // rhythm saves before v0.40 counted four arrival ticks per day
 
 const STEPS = {
+  // v29 -> v30: passenger wishes in the free game. A running game gets its first wish in about three minutes.
+  29: (s) => {
+    s.wishes = s.quietStart && s.mode === 'free' ? createWishes(s.lastDay) : null;
+    return s;
+  },
   // v28 -> v29: Transatlantik counts the travellers carried across the ocean. Older chapters only had London–New York.
   28: (s) => {
     s.stats.atlantic = s.mode === 'transatlantic' ? s.stats.delivered : 0;

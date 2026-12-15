@@ -18,6 +18,8 @@ import { fleetForecast, hubForecast, routeForecast } from './sim/route-forecast.
 import { rivalDaysLeft, rivalNotice, rivalOnRoute } from './sim/competition.js';
 import { airportUpgradeEffect, weeklyTravellers } from './sim/investments.js';
 import { connectionBonus } from './sim/city-rhythm.js';
+import { wishesAt, wishText } from './sim/wishes.js';
+import { nextHop } from './sim/network.js';
 import { row, exactPrice, routeName, planePreview, signed } from './panel-kit.js';
 import { rivalCard } from './price-panel.js';
 
@@ -338,6 +340,7 @@ export function airportPanel(state, id, ctx) {
   const { waiting: total, transfers, full, overloadDaysLeft } = queueStatus(ap, cap, state.rhythm);
   const connection = ap.connection;
   const bonus = connection ? connectionBonus(state, connection) : null;
+  const wishes = wishesAt(state, id);
   const groups = new Map(); // "dest|next" -> n
   const changing = new Map(); // … of these, passengers who change planes here
   for (const b of ap.waiting) {
@@ -363,7 +366,7 @@ export function airportPanel(state, id, ctx) {
   const travellers = weeklyTravellers(state, id);
   const key = JSON.stringify([id, relief?.kind, openDetails.has('airport'), airportLock, hubLock, total, transfers, cap, travellers, ap.upgrades,
     upgrades.map(u => u.available), [...groups], state.routes.length, state.planes.length, state.hubs, full, overloadDaysLeft, hub,
-    state.cash >= N.hubCost, bonus]);
+    state.cash >= N.hubCost, bonus, wishes.map(wish => [wish.id, wish.arrived, wish.due - state.lastDay])]);
   const sizeName = { 1: 'Kleine Stadt', 2: 'Mittlere Stadt', 3: 'Großstadt' }[c.size];
   const most = Math.max(1, ...groups.values());
   const build = () => [
@@ -385,6 +388,11 @@ export function airportPanel(state, id, ctx) {
       el('span', {}, bonus > 0 ? `Der erste Flug bringt +${money(bonus)}. Der Bonus sinkt jeden Tag und ist in ${span(connection.due - state.lastDay, true)} weg.`
         : 'Kein Bonus mehr. Die Stadt wartet ohne Strafe.'),
       el('small', {}, 'Ziehe eine Route nach ' + CITY[connection.dest].name + ' und setze ein Flugzeug ein. Danach kommt die nächste Stadt.')) : null,
+    ...wishes.map(wish => el('div', { class: 'connection-note wish-note' },
+      el('strong', {}, 'Wunsch: ' + wishText(wish)),
+      el('span', {}, `Bring alle in ${span(wish.due - state.lastDay, true)} ans Ziel: +${money(wish.reward).replace(/ /g, '\u00a0')}. Verpasst kostet nichts.`),
+      nextHop(state, id, wish.to) ? null
+        : el('small', {}, `Noch kein Weg nach ${CITY[wish.to].name}: Ziehe eine Route dorthin.`))),
     groups.size === 0
       ? el('p', { class: 'muted' }, routes.length ? 'Niemand wartet.' : 'Ziehe eine Route von hier zu einer anderen Stadt.')
       : el('div', { class: 'destinations' }, ...[...groups].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, n]) => {

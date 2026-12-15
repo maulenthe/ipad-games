@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.62.0 · 2026-12-15 · Wünsche der Passagiere
+
+- Im freien Spiel meldet sich etwa alle 90 Sekunden eine Gruppe: „40 Fußballfans wollen von Berlin nach Rom.“ Höchstens zwei Wünsche gibt es zur gleichen Zeit.
+- Über der Stadt zeigt ein kleiner Kreis das Zeichen der Zielstadt. Der goldene Ring ist die Frist (3 Tage) und wird kürzer. Eine gestrichelte Linie zeigt das Ziel.
+- Bringst du alle rechtzeitig ans Ziel, zahlt die Gruppe zum Ticket noch einmal den doppelten Normalpreis, und es gibt einen Satz Lob. Verpasst kostet nichts.
+- Oft hat das Ziel noch keine direkte Route: ein Grund, das Netz umzubauen. Das Flughafenfenster nennt Wunsch, Frist, Lohn und den fehlenden Weg.
+
 ## v0.61.9 · 2026-12-15 · Zeichen frei und erklärt
 
 - Ist ein Fenster offen, stehen Stadtname und Zeichen der Wartenden links der Stadt, nicht mehr unter dem Fenster.

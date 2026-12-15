@@ -8,6 +8,7 @@ import { changeReputation, createAirport, noteUnhappy, pushEvent, waitingTotal }
 import { isHub, itineraries, nextHop, routeBetween } from './network.js';
 import { cityArrivalText, newConnection, nextCity, openConnection, updateConnection } from './city-rhythm.js';
 import { divertedDemand } from './competition.js';
+import { updateWishes, wishById } from './wishes.js';
 
 const D = CONFIG.demand;
 const R = CONFIG.reputation;
@@ -113,10 +114,11 @@ export function transferFactor(state, it) {
 }
 
 /** `transfer` marks passengers who arrived by plane and wait for their next flight. */
-export function addWaiting(ap, dest, next, n, day, transfer = false) {
-  const batch = ap.waiting.find((b) => b.dest === dest && b.next === next && b.day === day && Boolean(b.transfer) === transfer);
+export function addWaiting(ap, dest, next, n, day, transfer = false, wish = 0) {
+  const batch = ap.waiting.find((b) => b.dest === dest && b.next === next && b.day === day
+    && Boolean(b.transfer) === transfer && (b.wish ?? 0) === wish);
   if (batch) batch.n += n;
-  else ap.waiting.push(transfer ? { dest, next, n, day, transfer } : { dest, next, n, day });
+  else ap.waiting.push({ dest, next, n, day, ...(transfer ? { transfer } : {}), ...(wish ? { wish } : {}) });
 }
 
 /** True once a terminal has been full for the whole grace period. */
@@ -147,6 +149,7 @@ function patience(state, ap, at) {
     // Re-route if the network changed (a closed route, a better connection).
     const next = b.dest === at ? null : nextHop(state, at, b.dest);
     if (next) b.next = next;
+    if (b.wish) return Boolean(wishById(state, b.wish)); // a wish group waits until its deadline
     if (state.lastDay - b.day < patienceDays) return true;
     gaveUp += b.n;
     return false;
@@ -170,6 +173,7 @@ function unlockNext(state) {
 }
 
 export function dailyUpdate(state) {
+  updateWishes(state);
   for (const id of state.unlocked) {
     const ap = state.airports[id];
     patience(state, ap, id);

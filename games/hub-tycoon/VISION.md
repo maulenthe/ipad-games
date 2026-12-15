@@ -91,6 +91,7 @@ Eine Rechnung gilt überall: **Fluggäste × Ticket − Flüge × Flugkosten −
 - **Ausbau (je Stadt):** Terminal +100 Warteplätze je Stufe (100.000 € × Stufe). Startbahn: Abfertigung 25 % schneller je Stufe, also mehr Flüge pro Tag (100.000 € × Stufe). Stadtwerbung: +25 % Reisende aus dieser Stadt (50.000 €). Gates, Lounge und Wartungshangar gibt es nicht mehr (07.12.).
 - **Hub (für das Netz):** 400.000 €. An einem Hub steigen doppelt so viele Reisende um, das Terminal hat +50 % Plätze.
 - **Konkurrenz (Nordlicht Air, Alpenkreuz und Freies Spiel):** Ab Tag 22 kündigt sie deine stärkste Route 2 Tage vorher an und verkauft dort Tickets für 80 % des Normalpreises. Je 1 % dein Ticket teurer ist, bucht 1 % deiner Reisenden bei ihr (höchstens 40 % und höchstens die Sitze eines Narrowbody). Gegenmittel: Bist du 7 Tage nacheinander nicht teurer (mit mindestens einem Flugzeug auf der Route), gibt sie auf. Nach 28 Tagen sucht sie sich eine neue Route (08.12., Auftrag D1).
+- **Wünsche (nur freies Spiel, HT-105):** Etwa alle 90 Sekunden will eine Gruppe (20–40 Reisende) von einer bedienten Stadt in eine andere, meist ohne direkte Route. Frist 3 Tage. Erfüllt: zum Ticket der doppelte Normalpreis der direkten Strecke als Lohn. Verpasst: kein Schaden. Höchstens 2 zur gleichen Zeit.
 - **Prüfung:** `tests/economy.test.js` vergleicht Prognose und Ergebnis je Route (höchstens 10 % Abstand über eine Woche).
 
 ### Uhr und Flug (Gesellschafter, 2026-12-07 – verbindlich)

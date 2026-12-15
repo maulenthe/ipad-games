@@ -8,6 +8,7 @@ export function createNewGame(mode, seed, profile) {
   const state = newGame(mode, seed, profile);
   state.cash = Math.max(state.cash, CONFIG.economy.sandboxCash);
   if (state.progress) state.progress.gated = false;
+  state.wishes = null; // passenger wishes have their own tests (wishes.test.js)
   state.company.best = null;
   recordCompanyValue(state);
   return state;

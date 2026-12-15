@@ -7,6 +7,7 @@ import { nextHop } from './network.js';
 import { addWaiting } from './demand.js';
 import { legFuelCost, placePlane } from './fleet.js';
 import { milestoneText, recordMilestones } from './progress.js';
+import { wishArrived, wishById } from './wishes.js';
 
 /** Ticket price for one passenger over distKm. `price` is the route's price in percent of the normal price. */
 export function fare(distKm, price = CONFIG.pricing.normal, profile = 'classic') {
@@ -34,7 +35,7 @@ function board(state, plane, price) {
     const n = Math.min(free, b.n);
     b.n -= n;
     free -= n;
-    plane.load.push({ dest: b.dest, n, price });
+    plane.load.push(b.wish ? { dest: b.dest, n, price, wish: b.wish } : { dest: b.dest, n, price });
   }
   ap.waiting = ap.waiting.filter((b) => b.n > 0);
 }
@@ -80,12 +81,14 @@ function arrive(state, plane) {
     if (l.dest === at) {
       delivered += l.n;
       rep += l.n * CONFIG.profiles[state.profile].reputation;
+      if (l.wish) wishArrived(state, l.wish, l.n);
       continue;
     }
     // Change planes here.
     const next = nextHop(state, at, l.dest);
     if (!next) { stranded += l.n; continue; }
-    addWaiting(state.airports[at], l.dest, next, l.n, day, true);
+    // After a missed deadline the group travels on as ordinary passengers.
+    addWaiting(state.airports[at], l.dest, next, l.n, day, true, wishById(state, l.wish) ? l.wish : 0);
     transferred += l.n;
   }
   plane.load = [];

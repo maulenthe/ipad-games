@@ -12,6 +12,7 @@ import { LAND, ATLANTIC_LAND, WATER } from './mapdata.js';
 import { CITY, ATLANTIC_BOUNDS, MAP_BOUNDS, project, arcControl, arcPoint, distanceKm } from './sim/geo.js';
 import { capacity, queueStatus } from './sim/demand.js';
 import { connectionBonus, nextCityAnnouncement } from './sim/city-rhythm.js';
+import { wishTimeLeft } from './sim/wishes.js';
 import { drawCitySymbol } from './shapes.js';
 import { money } from './sim/format.js';
 import { networkFeeRise } from './sim/network-cost.js';
@@ -387,6 +388,33 @@ export function createRenderer(canvas) {
     }
   }
 
+  /** A wish: a dashed line to its destination and a badge with the destination symbol; the ring is the time left. */
+  function drawWishes(state, px) {
+    for (const wish of state.wishes?.list ?? []) {
+      const from = CITY[wish.from];
+      const to = CITY[wish.to];
+      ctx.strokeStyle = K.gold;
+      ctx.globalAlpha = 0.5;
+      ctx.lineWidth = 2 * px;
+      ctx.setLineDash([3 * px, 6 * px]);
+      ctx.beginPath();
+      ctx.moveTo(from.x, from.y);
+      ctx.lineTo(to.x, to.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+      const r = THEME.radius.wishBadge * px;
+      const y = from.y - (airportRadius(wish.from) + 7) * px - r;
+      disk(ctx, from.x, y, r, K.panel, K.inkFaint, 1.5 * px);
+      ctx.strokeStyle = K.gold;
+      ctx.lineWidth = 3 * px;
+      ctx.beginPath();
+      ctx.arc(from.x, y, r, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * wishTimeLeft(state, wish));
+      ctx.stroke();
+      drawCitySymbol(ctx, wish.to, from.x, y, r * 0.5);
+    }
+  }
+
   function drawAirports(state, cam, view, px, now) {
     const showOpeningPair = openingGoal(state) === 'route';
     const left = cam.x - cam.viewW / 2 * px;
@@ -545,6 +573,7 @@ export function createRenderer(canvas) {
     drawRival(state, px);
     drawPreview(state, view, px, now);
     drawConnections(state, view, px, now);
+    drawWishes(state, px);
     drawPlanes(state, px);
     updateBoarding(state, now);
     queueOrigins.clear();
