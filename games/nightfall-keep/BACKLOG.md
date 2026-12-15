@@ -154,13 +154,15 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 91. ~~**NK-167 Bot hält den Mauerplatz frei (v0.130.2, Übergabe 15.12.)**~~ – erledigt: `towers()` in `tests/helpers.js` hält ohne Palisade `CONFIG.placement.spacing` Abstand zu `front(path)`. Nebelmoor „Anspruchsvoll“ Seed 1 fällt in Nacht 9 statt 1 (`BALANCE.md`). Test in `maps.test.js`.
 92. ~~**NK-168 Weicher Rauch, kantige Felsen (v0.131.0, 3.0 Punkt 6)**~~ – erledigt: `drawPuff`/`puffStep` in `drawing.js` (weiches Wölkchen-Bild je Farbpaar und Nachtstufe, `THEME.puff`) für Kamin, Lager, Ruine, Schaden; `rockShape`/`boulder` in `landscape.js` (Facetten, Riss, Moos, `THEME.rock`). Test `stones-smoke.test.js`.
 
-### Übergabenotiz (2026-12-15, v0.133.0)
+93. ~~**NK-170 Hier geht noch was (v0.134.0, QA-Spaß 15.12.)**~~ – erledigt: `upgradeReady(state, slot)` in `sim/upgrade-tree.js` (Tag, intakt, Stufe < 3, keine Mauer, billigster Pfad × Mauerzug ≤ Gold), `drawReadyMark` in `village-props.js` (Stufe 2: goldene Bordsteine vorne, Stufe 1: gestrichelter Gold-Bogen, goldener Stein vorne), Werte `THEME.village.plinth.ready`. Tests in `upgrade-tree.test.js`, `village-props.test.js`.
+
+### Übergabenotiz (2026-12-15, v0.134.0)
 
 - **Gelände:** `paintLandscape` malt einmal ins statische Bild; Büschel, Erdflecken und Blumen verteilt `meadowSpots` (Kanten zuerst, `THEME.meadowCalm`); Küste `coast.js`, Moor `moor.js`, Winter `frost.js`, Herbst `autumn.js`, Flussaue `ford.js`. Farben `THEME.looks.<look>`.
 - **Bergfried:** Stufe = `castleProjectLevel`; Werte `CONFIG.castle`; Fenster `openKeep`; Burghof `keep-yard.js`.
 - **Festung:** `fortress(state).closed` (gemerkt je Bebauung); `ringChoices` plant drei Ringe (bis 700 ms) – nur auf Knopfdruck.
 - **Schilder:** alle über `drawBadge` (`render-signs.js`): `freeRow`, links vom offenen Fenster, über den unteren Knöpfen, unter HUD-Kästen (`ui.coverRects()` → `belowCovers`).
-- **Ausbau sichtbar:** Stufe 2 = Pfad-Bild + Bordstein-Ring (`drawPlinth(…, true)`), Stufe 3 = Pflastersockel (`drawPlinth`) + Größe (`THEME.upgrade.scale`) + Punkte.
+- **Ausbau sichtbar:** Stufe 2 = Pfad-Bild + Bordstein-Ring (`drawPlinth(…, true)`), Stufe 3 = Pflastersockel (`drawPlinth`) + Größe (`THEME.upgrade.scale`) + Punkte. Gold reicht → goldene Marke vorne (`upgradeReady`, `drawReadyMark`).
 - **Werkzeug:** `window.__game.start(map, seed)`, Bot aus `tests/helpers.js` im Browser per `import()`; `npm test` dauert etwa 8 Minuten.
 - **Leistung (15.12., headless, DPR 2, 1180×820, `siegeBot` Nacht 10):** Frostmark ≈ 21 ms JS je Bild, Graupass ≈ 8 ms. Der Sprung liegt am Software-Raster (eine Ebene weglassen → 8 ms), nicht an einer Funktion; auf dem iPad prüfen, bevor mehr Schmuck kommt.
 - Nächstes: Gebäude-Details (Sprite-Blatt passt nicht zu `style.txt` „Single object“ – lieber Einzelbilder oder Canvas). Balance offen für Mauritz: Normal-Hälfte 2 härter? (NK-161). „Anspruchsvoll“ gemessen (`BALANCE.md`): Nebelmoor 2/5, Klippenwacht 3/5 mit Festung – keine Änderung. `FEEDBACK.md` „Offen“ hat nur noch den 3.0-Auftrag (Art „Wiese“ erledigt in v0.132.0; QA soll die Boden-Note 8/10 neu messen).

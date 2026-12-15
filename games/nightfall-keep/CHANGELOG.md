@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.134.0 · 2026-12-15 · Hier geht noch was
+
+- Reicht dein Gold für die nächste Stufe eines Gebäudes, zeigt die Karte das am Tag direkt am Gebäude: Auf Stufe 1 liegt vorne ein gestrichelter goldener Bogen (dort kommt der Ring hin), auf Stufe 2 werden die vorderen Bordsteine golden.
+- Ein goldener Stein vorne am Ring bleibt auch in der weiten Ansicht sichtbar.
+- So siehst du ohne Antippen, wo sich ein Ausbau lohnt. Nachts, bei Ruinen und bei Mauern gibt es keine Marke.
+
 ## v0.133.0 · 2026-12-15 · Ein Ring aus Stein für Stufe 2
 
 - Gebäude auf Stufe 2 stehen jetzt in einem Ring aus Bordsteinen; innen wächst noch Gras. Auf Stufe 3 wird daraus der volle Sandstein-Sockel mit Pflaster.

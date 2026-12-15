@@ -285,7 +285,11 @@ export const THEME = {
     // `drop` px below the slot centre), cobbles in two rings; colours [day, night]. QA 15.12.: warm sandstone with dark
     // joints (`mortar`, `joint` px around each cobble) – grey on grey did not stand out from the towers and the grass.
     plinth: { rx: 26, ry: 12, rise: 4, drop: 15, cobbles: 12, cobble: [2.6, 3.8], joint: 0.9, kerb: 5, kerbDash: [7, 1.6],
-      side: ['#9c6a3c', '#3f3a4a'], top: ['#d9a86a', '#6b6070'], stone: ['#efcd92', '#80748a'], mortar: ['#5e4127', '#2a2835'] },
+      side: ['#9c6a3c', '#3f3a4a'], top: ['#d9a86a', '#6b6070'], stone: ['#efcd92', '#80748a'], mortar: ['#5e4127', '#2a2835'],
+      // QA 15.12. "hier geht noch was": by day a building whose next stage fits the gold gets a gold mark at the front
+      // of its ring – level 2: the front kerb stones turn gold (`arc` = start/end angle as parts of a half turn, 0.5 = front);
+      // level 1 (no kerb yet): a dashed gold front arc where the kerb will be. A dark under-stroke (`edge`) keeps it on grass.
+      ready: { gold: '#f2c46b', edge: '#6b4a1c', arc: [0.22, 0.78], dash: [5, 3.5], width: 3, stone: 3.4 } },
     // NK-153 a ruin reads as a burnt house: a broken stone footing (`half` world px, stubs `stub` high), two charred posts
     // (`post` high), rubble in [day, night] stone, and embers that glow red at night (`emberGlow` = pool opacity at full night).
     ruin: { half: 17, stub: [3, 9], post: [15, 24], stones: 5, embers: 4, stone: ['#a59c8e', '#4f5468'], stoneTop: ['#cbc3b4', '#676d83'],

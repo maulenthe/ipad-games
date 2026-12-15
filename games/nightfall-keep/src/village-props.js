@@ -534,6 +534,27 @@ export function drawPlinth(ctx, s, t, half = false) {
   }
 }
 
+/** QA 15.12.: the next stage fits the gold – gold front kerb stones (level 2) or a dashed gold front arc (level 1). By day only. */
+export function drawReadyMark(ctx, s, level) {
+  const L = P.plinth, R = L.ready;
+  const x = s.x, y = s.y + L.drop;
+  const rx = L.rx - L.kerb / 2, ry = L.ry - L.kerb / 2;
+  const [a0, a1] = R.arc.map(a => a * Math.PI);
+  const arc = (w, c) => { ctx.lineWidth = w; ctx.strokeStyle = c; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, a0, a1); ctx.stroke(); };
+  if (level === 2) {
+    arc(L.kerb + 1.5, R.edge);
+    ctx.setLineDash(L.kerbDash); arc(L.kerb - 1, R.gold); ctx.setLineDash([]);
+  } else {
+    ctx.lineCap = 'round';
+    arc(R.width + 2, R.edge);
+    ctx.setLineDash(R.dash); arc(R.width, R.gold); ctx.setLineDash([]);
+    ctx.lineCap = 'butt';
+  }
+  // One gold stone at the very front: the mark reads even when the arc is small on screen.
+  oval(ctx, x, y + ry, R.stone + 1.2, (R.stone + 1.2) * 0.65, R.edge);
+  oval(ctx, x, y + ry, R.stone, R.stone * 0.65, R.gold);
+}
+
 const ruinCache = new Map();
 /** NK-153: a ruin as a burnt house – broken footing, charred posts, rubble; embers glow at night (t = 0 day .. 1 night). */
 export function drawRuin(ctx, s, now, t) {

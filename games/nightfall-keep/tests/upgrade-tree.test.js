@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { createState } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
-import { upgradeTree } from '../src/sim/upgrade-tree.js';
+import { upgradeTree, upgradeReady } from '../src/sim/upgrade-tree.js';
 import { place } from './helpers.js';
 
 const statuses = (tree) => Object.fromEntries(tree.map(c => [c.path, c.nodes.map(n => n.status + (n.reason ? ':' + n.reason : ''))]));
@@ -51,4 +51,29 @@ test('upgrade tree: every building shows two paths, percent values and troop val
   assert.deepEqual(delta(guild.nodes[0], 'Rabatt %'), { label: 'Rabatt %', from: 0, to: 15 });
   const spears = upgradeTree(state, { type: 'barracks', level: 1, path: null }).find(c => c.path === 'spears');
   assert.deepEqual(delta(spears.nodes[0], 'Truppen-Schaden'), { label: 'Truppen-Schaden', from: CONFIG.troops.damage, to: 19 });
+});
+
+test('upgrade ready: by day with gold for the cheapest path, not at level 3, not at night, not for ruins or walls', () => {
+  const state = createState(42, 'normal', 'graupass');
+  state.gold = 1000;
+  const tower = place(state, 'archer', { x: -60, y: -120 });
+  const cost = upgradeTree(state, tower.building)[0].nodes[0].cost;
+  state.gold = cost;
+  assert.equal(upgradeReady(state, tower), true, 'exactly enough gold');
+  state.gold = cost - 1;
+  assert.equal(upgradeReady(state, tower), false, 'one gold short');
+  state.gold = 1000;
+  assert.ok(applyAction(state, { type: 'upgrade', slot: tower.id, path: 'longbow' }).ok);
+  assert.equal(upgradeReady(state, tower), true, 'level 2 with gold: level 3 is open');
+  state.phase = 'night';
+  assert.equal(upgradeReady(state, tower), false, 'no mark at night');
+  state.phase = 'day';
+  tower.building.ruined = true;
+  assert.equal(upgradeReady(state, tower), false, 'a ruin is rebuilt first');
+  tower.building.ruined = false;
+  assert.ok(applyAction(state, { type: 'upgrade', slot: tower.id, path: 'longbow' }).ok);
+  assert.equal(upgradeReady(state, tower), false, 'level 3 is the top');
+  const wall = place(state, 'palisade', { x: 200, y: 0 });
+  assert.ok(wall, 'a palisade stands');
+  assert.equal(upgradeReady(state, wall), false, 'walls grow as a line, not with a ring');
 });

@@ -1,6 +1,7 @@
 // The upgrade tree of one building: both paths with level 2 and 3, what each step costs, what it changes and why it is closed.
 import { CONFIG } from '../config.js';
 import { buildingDef, maxHpOf, refitCostOf, upgradeOptions } from './rules.js';
+import { lineMates, lineReason } from './wall-line.js';
 
 const troop = CONFIG.troops;
 const percent = (v) => Math.round(v * 100);
@@ -75,4 +76,18 @@ export function upgradeTree(state, building) {
     });
     return { path, name: buildingDef(type, 2, path).name, chosen: mine, nodes };
   });
+}
+
+/**
+ * QA 15.12.: can the player buy the next stage of this building now? By day, intact, below level 3, not a wall,
+ * and the cheapest open path (for the whole wall line) fits the gold. The map marks such a building at its ring.
+ */
+export function upgradeReady(state, slot) {
+  const b = slot.building;
+  if (state.phase !== 'day' || !b || b.ruined || b.level >= 3 || CONFIG.buildings[b.type].slot === 'wall') return false;
+  if (lineReason(state, slot)) return false;
+  const offers = upgradeOptions(state, b);
+  if (!offers.length) return false;
+  const cheapest = Math.min(...offers.map(o => o.cost));
+  return state.gold >= cheapest * lineMates(state, slot).length;
 }
