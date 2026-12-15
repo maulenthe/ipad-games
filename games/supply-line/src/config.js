@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.359.5',
+  version: '0.359.6',
 };
 
 export const CONFIG = {
@@ -38,7 +38,7 @@ export const CONFIG = {
   // Leistung (CEO 06.12., Endlos W18): static building parts as cached bitmaps (src/stamp.js). stamps false = old
   // vector drawing; stampsPerFrame new bitmaps at most per frame (no spike after a zoom); stampMax bitmaps in the
   // cache; stampPad free device px around each bitmap; litTerrain = terrain and net light as one cached bitmap.
-  perf: { stamps: true, stampsPerFrame: 12, stampMax: 300, stampPad: 2, litTerrain: true },
+  perf: { stamps: true, stampsPerFrame: 12, stampMax: 300, stampPad: 2, litTerrain: true, groundCache: true },
   // ART P3 „Das Land lebt im Netzlicht“ (src/sceneryview.js, view only): groups of 2–3 scenery pieces on free ground
   // (no path within pathGap tiles, not within hqGap of the HQ), 1 group per tilesPerGroup free tiles, at most maxGroups,
   // groupGap tiles apart. Window and glow in tiles; windowStep = s between two windows switching on. kinds[0] has the window.

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.359.6 – 2026-12-16 · Ruhiges Bild nach dem Schieben und Zoomen
+- **Nach dem Schieben oder Zoomen läuft das Spiel jetzt so flüssig wie am Start.** Bisher musste das Spiel die Karte in jedem Bild neu umrechnen, sobald du die Karte verschoben oder gezoomt hattest. Jetzt merkt es sich den Boden (Tisch, Platte und Karte mit Netzlicht) als ein fertiges Bild, solange du die Karte nicht bewegst. Das Bild sieht gleich aus.
+- **Der warme Schein um das HQ kostet keine Kraft mehr.** Das Spiel malt ihn einmal und setzt ihn danach nur noch ein.
+- Gemessen auf dem Eisenkessel in Welle 15 (31 Gebäude, 63 Gegner, Retina, Chromium ohne Grafikkarte): ein Bild nach dem Schieben 21 → 7 ms, ganz herausgezoomt 19 → 6 ms. Im laufenden Spiel mit gebremster CPU: Messingküste 12 → 30 Bilder pro Sekunde, Polarnacht 10 → 20.
+
 ## v0.359.5 – 2026-12-15 · Das Bild kostet weniger Kraft
 - **Das Spiel zeichnet nur noch, was du siehst.** Bisher malte es in jedem Bild zuerst den ganzen Tisch, dann die ganze Platte und erst dann die Karte darüber. Die Karte deckt beides fast immer zu. Jetzt malt es den Tisch nur neben der Platte und die Platte nur als Rahmen um die Karte. Das Bild sieht gleich aus.
 - Gemessen auf dem Eisenkessel in Welle 15 (31 Gebäude, 63 Gegner, Retina): ein Bild braucht beim Start-Zoom etwa 13 statt 21 ms, ganz herausgezoomt etwa 23 statt 35 ms (Chromium ohne Grafikkarte). Auf dem iPad bleibt so mehr Luft für 60 Bilder pro Sekunde.

@@ -15,6 +15,7 @@ SLC-030 Bergpass (#94, #97, #99: Steigung, Seilbahn, Steigungsband) und SLC-031 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
 - 14.12. · D2 Folge: Ungültige Einträge in Gegner- und Trägerlisten verdecken nach Migration keine lesbare Sicherung. Die Prüfung kontrolliert die Eintragstypen, nicht deren vollständige Felder.
+- 16.12. · D3 (SL-Lead, v0.359.6): Boden (Tisch, Platte, Netzlicht-Gelände) als Bild der Bildschirmgröße, solange Kamera und Licht ruhen (`src/groundcache.js`). Eisenkessel W15 DPR 2 nach einem Schieben 21 → 7 ms, Zoom 0,45 19 → 6 ms. Prüfung `tests/d3-ground-check.mjs`, Stufen `tests/d3-stage-times.mjs`.
 - 15.12. · D3 (SL-Lead, v0.359.5): Der Anteil von `drawPlate` war der Raster-Flush der Tisch- und Platten-Blits davor. Tisch nur neben der Platte, Platte nur als Ring: Eisenkessel W15 DPR 2 Zoom 1 21 → 13 ms, Zoom 0,45 35 → 23 ms je Bild. `D3_ZOOM` und `D3_PLAYWRIGHT=…/playwright/index.mjs` im Profil-Skript.
 - 14.12. · D3 Zeichenprofil: Eisenkessel W15, DPR 2, Seeds 1/7/17: Im Chromium-Hauptthread liegen 69,6–70,9 % der Profiler-Samplezeit im Aufrufpfad `drawPlate`, 16,6–17,3 % in `drawPathArrows`; keine GPU-, Frame- oder iPad-Messung. Nachbau: `tests/d3-render-profile.mjs`.
 

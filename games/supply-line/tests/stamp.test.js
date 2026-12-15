@@ -1,5 +1,5 @@
 // Leistung (CEO 06.12., Endlos W18 ruckelt): cached building parts (src/stamp.js) and the lit terrain (render.js
-// drawLitTerrain with createNetLight().steadyKey). The bitmaps need a browser; here: the pure rules behind them.
+// groundcache.js drawLit with createNetLight().steadyKey). The bitmaps need a browser; here: the pure rules behind them.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';

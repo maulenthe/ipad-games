@@ -77,7 +77,7 @@ export function createTerrainCache() {
       if (boardKey !== mapIdNow) { freeLayers(board); board = {}; boardKey = mapIdNow; }
       return layerAt(board, wantScale, (s) => buildBoardLayer(map, T, s));
     },
-    /** The terrain canvas at a scale already built (drawLitTerrain), or undefined. */
+    /** The terrain canvas at a scale already built (groundcache.js drawLit), or undefined. */
     canvas(scale) { return terrain[scale]; },
     get key() { return key; },
     get mapId() { return mapId; },

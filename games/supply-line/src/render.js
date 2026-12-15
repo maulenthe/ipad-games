@@ -36,7 +36,8 @@ import { CONFIG } from './config.js';
 import { THEME, biomeOf } from './theme.js';
 import { t } from './i18n.js';
 import { applyCamera } from './engine/camera.js';
-import { beginStamps, stampsOn } from './stamp.js';
+import { beginStamps, stamp, stampsOn } from './stamp.js';
+import { createGroundCache } from './groundcache.js';
 import { getMap, TERRAIN } from './sim/map.js';
 import { getNetwork, def, centerOf, netRadius, linkMid } from './sim/network.js';
 import { gapText } from './netgap.js';
@@ -175,6 +176,7 @@ export function createRenderer(canvas) {
   let shiftNow = null; // this frame's shift look
   let dpr = 1;
   const terrainCache = createTerrainCache(); // terrain and board bitmaps (terraincache.js)
+  const ground = createGroundCache({ ctx, terrainCache, netLight, applyCamera }); // lit terrain + screen ground
   const drawWindows = createWindows(); // ART P3: windows light up inside the net light
   const pennants = createPennants(); // ART AG2: the pennants on the Gletscher poles wave
   let homes = { key: '', set: null }; // ART R2: the lived-in scenery groups of view.homes
@@ -433,11 +435,17 @@ export function createRenderer(canvas) {
   function drawHqAura(state, b, x, y, s, T, now) {
     const cx = x + s / 2;
     const cy = y + s / 2;
-    const g = ctx.createRadialGradient(cx, cy, s * 0.3, cx, cy, s * 1.1);
-    g.addColorStop(0, THEME.hqGlow);
-    g.addColorStop(1, THEME.hqGlowEnd);
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(cx, cy, s * 1.1, 0, TAU); ctx.fill();
+    // D3 Leistung: the glow never changes – one stamp instead of a new gradient over 4.8 tiles² every frame
+    const R = s * 1.1;
+    stampsOn(true);
+    stamp(ctx, `hqglow|${s}`, cx - R, cy - R, R * 2, R * 2, (g, ox, oy) => {
+      const gr = g.createRadialGradient(ox + R, oy + R, s * 0.3, ox + R, oy + R, R);
+      gr.addColorStop(0, THEME.hqGlow);
+      gr.addColorStop(1, THEME.hqGlowEnd);
+      g.fillStyle = gr;
+      g.beginPath(); g.arc(ox + R, oy + R, R, 0, TAU); g.fill();
+    });
+    stampsOn(false);
     const H = CONFIG.anim.hqPulse;
     const p = (now % H.period) / H.period;
     const r = s * 0.6 + (netRadius(state, b) * T - s * 0.6) * easeOut(p);
@@ -546,15 +554,6 @@ export function createRenderer(canvas) {
     ctx.textBaseline = 'alphabetic';
   }
 
-  /**
-   * Leistung (CEO 06.12., Endlos W18): terrain and net light (layer 3: glow, pools, cool tone, grid, dusk – up to 7
-   * full-screen layers) as one cached bitmap at the terrain scale. It is built when the light has looked the same for
-   * two frames and drawn with one drawImage; while something changes (lamp grows in, shift glides, zoom bucket) the
-   * layers are drawn directly as before.
-   */
-  let lit = null;
-  let litKey = '';
-  let litPrev = '';
   /** SL-028 + ART R1.1: the loud part of the path chevrons over the quiet ones of the cache (loud 0 = the road is still). */
   let arrowPath = null;
   let arrowKey = '';
@@ -570,43 +569,6 @@ export function createRenderer(canvas) {
     ctx.lineJoin = 'round';
     ctx.stroke(arrowPath);
     ctx.restore();
-  }
-
-  function drawLitTerrain(state, map, T, scale, now, netView, tool, shift) {
-    const W = map.cols * T;
-    const H = map.rows * T;
-    const src = terrainCache.canvas(scale);
-    if (!src) return;
-    const sk = CONFIG.perf.litTerrain ? netLight.steadyKey(state, now) : null;
-    const key = sk === null ? '' : `${sk}|${terrainCache.key}|${scale}|${netView}|${tool}|${shift ? `${shift.light}|${shift.dusk}` : ''}`;
-    const steady = key !== '' && key === litPrev;
-    litPrev = key;
-    if (steady && litKey !== key) {
-      lit ??= document.createElement('canvas'); // one canvas: a new size replaces its pixels at once (Safari, canvasmem.js)
-      if (lit.width !== src.width || lit.height !== src.height) { lit.width = src.width; lit.height = src.height; }
-      const g = lit.getContext('2d');
-      if (g) {
-        g.setTransform(1, 0, 0, 1, 0, 0);
-        g.globalCompositeOperation = 'source-over';
-        g.globalAlpha = 1;
-        g.clearRect(0, 0, lit.width, lit.height);
-        g.drawImage(src, 0, 0);
-        g.setTransform(scale, 0, 0, scale, 0, 0);
-        netLight.draw(g, state, T, now, netView, tool, shift);
-        // the light stays on the terrain's own shape (blend modes over transparent pixels would paint the board)
-        g.setTransform(1, 0, 0, 1, 0, 0);
-        g.globalCompositeOperation = 'destination-in';
-        g.drawImage(src, 0, 0);
-        g.globalCompositeOperation = 'source-over';
-        litKey = key;
-      }
-    }
-    if (steady && litKey === key) {
-      ctx.drawImage(lit, 0, 0, W, H);
-      return;
-    }
-    ctx.drawImage(src, 0, 0, W, H);
-    netLight.draw(ctx, state, T, now, netView, tool, shift);
   }
 
   /** Leistung: the visible world rectangle of this frame (set in draw()), for culling buildings. */
@@ -1026,12 +988,19 @@ export function createRenderer(canvas) {
   function drawGround(state, cam, view, { T, map, now, scale, wantScale }) {
     const plate = plateText(state.mapId, state.rules);
     const [boardLayer] = terrainCache.boardAt(map, state.mapId, T, wantScale);
-    drawTable(ctx, cam, T, dpr, applyCamera, map);
-    ctx.imageSmoothingEnabled = true;
-    if (boardLayer) drawBoardRing(ctx, boardLayer, map, T); // the terrain covers the middle (D3 Leistung)
-    drawPlate(ctx, map, T, cam.zoom, plate); // POLISH 5: at least THEME.board.plate.minPx on screen
     shiftNow = shiftLight.look(state, now);
-    drawLitTerrain(state, map, T, scale, now, !!view.showNet, !!view.tool, shiftNow.calm ? null : shiftNow);
+    const shift = shiftNow.calm ? null : shiftNow;
+    const lk = ground.litKeyOf(state, scale, now, !!view.showNet, !!view.tool, shift);
+    // D3 Leistung, Scheibe 2 (groundcache.js): table, board and lit terrain from one screen bitmap while all rests
+    const gk = lk && `${lk}|${cam.x}|${cam.y}|${cam.zoom}|${ctx.canvas.width}|${ctx.canvas.height}|${plate}|${boardLayer?.width ?? 0}`;
+    const c = ground.begin(gk, lk, cam, dpr);
+    if (c) {
+      drawTable(c, cam, T, dpr, applyCamera, map);
+      c.imageSmoothingEnabled = true;
+      if (boardLayer) drawBoardRing(c, boardLayer, map, T); // the terrain covers the middle (D3 Leistung)
+      drawPlate(c, map, T, cam.zoom, plate); // POLISH 5: at least THEME.board.plate.minPx on screen
+      ground.end(ground.drawLit(c, state, map, T, scale, now, !!view.showNet, !!view.tool, shift, lk), gk, cam, dpr);
+    }
     drawPathArrows(map, T, view.arrows ?? 1);
     const dusk = biomeOf(map.look ?? map.biome).light;
     const dark = view.showNet ? 0 : darknessOf(dusk, shiftNow.calm ? 1 : duskFactor(dusk.duskA, shiftNow.dusk));

@@ -54,7 +54,7 @@ try {
   const { profile } = await session.send('Profiler.stop');
   // Use the nearest known ancestor for each sample. The drawGround remainder includes its direct canvas calls.
   const parts = [
-    ['terrain', 'drawLitTerrain', '/src/render.js'], ['table', 'drawTable', '/src/boardview.js'],
+    ['terrain', 'drawLit', '/src/groundcache.js'], ['table', 'drawTable', '/src/boardview.js'],
     ['plate', 'drawPlate', '/src/boardview.js'], ['windows', 'drawWindows', '/src/sceneryview.js'],
     ['arrows', 'drawPathArrows', '/src/render.js'], ['biome', 'drawBiomeLive', '/src/biomeview.js'],
     ['winter', 'drawWinterLive', '/src/winterview.js'], ['groundOther', 'drawGround', '/src/render.js'],
