@@ -22,10 +22,10 @@ test('the strip says „Höchste Stufe“ in one line', () => {
   assert.equal(CONFIG.panel.doneNote, 'Höchste Stufe');
   const css = read('style.css');
   assert.match(css, /\.paths\.one \{ grid-template-columns: minmax\(0, 1fr\); \}/);
-  assert.match(css, /\.path\.done \.muted \{[^}]*white-space: nowrap/);
   assert.match(css, /\.path\.wide > \.deltas \{ grid-column: 2;/);
-  // CEO 06.12.: with the Meisterstück (4 nodes, `deep`) it may wrap – it never runs out of the panel (tests/clip-check.mjs).
-  assert.match(css, /\.path\.done\.deep \.muted \{[^}]*white-space: normal/);
+  // CEO 06.12. (Meisterstück, 4 nodes) and SL-Lead 15.12. (HQ „Netzradius 5 Felder · Durchsatz 10 Güter/s“ ran out of
+  // the panel on Messingküste, Hafenfestung, Frostsee): the end text wraps when it needs to, „Höchste Stufe“ still fits.
+  assert.match(css, /\.path\.done \.muted \{[^}]*min-width: 0;[^}]*white-space: normal/);
 });
 
 test('„Ziel“ in the button row, „Verbrauch“ as a small line under „Munition“', () => {

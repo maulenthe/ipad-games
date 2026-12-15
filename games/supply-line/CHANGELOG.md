@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.352.1 – 2026-12-15 · Hauptquartier: Der Ausbau-Text passt ins Fenster
+- **Im Fenster des Hauptquartiers ist der Text neben dem fertigen Ausbau wieder ganz lesbar.** Auf Messingküste, Hafenfestung und Frostsee lief „Netzradius 5 Felder · Durchsatz 10 Güter/s“ rechts aus dem Fenster und war abgeschnitten. Jetzt bricht der Text in zwei Zeilen um. Geprüft auf allen 15 Karten bei 1180 × 820 und 1366 × 1024, Deutsch und Englisch.
+
 ## v0.352.0 – 2026-12-15 · Gletscher: Die Stangen zeigen den Weg über das Eis
 - **Auf dem Gletscher stehen Markierstangen mit rotem Wimpel auf dem sicheren Weg.** Sechs Stangen führen von der Gletscherzunge über HQ und See gerade hinauf, über die obere Straße bis zur großen Erzader am Nordrand. Das ist der Weg, den die Lernkarten nennen („über das Eis, sicher, langsam“ und „zwei Depots über das Eis“). Jetzt siehst du ihn auf der Karte, ohne Text.
 - Die Stangen stehen auf dem Eis, nicht mehr verstreut auf dem Land. Baust du auf eine Stange, verschwindet sie unter dem Gebäude. Spielregeln und Spielstände ändern sich nicht.

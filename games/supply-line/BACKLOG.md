@@ -76,6 +76,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- HQ-Fenster: Endtext des fertigen Ausbaupfads bricht um statt aus dem Fenster zu laufen (Messingküste, Hafenfestung, Frostsee), Test in `panel-tiers.test.js` – v0.352.1
 - Gletscher: Markierstangen auf dem sicheren Weg über das Eis bis zur Nordader (QA-Spaß 15.12.), Test in `scenery.test.js` – v0.352.0
 - Jede Winterkarte ihr Bild (ART P3.W): Frostsee Fischer, Gletscher Steinmänner und Markierstangen, Nordlager Zelte mit leuchtender Tür; Test in `scenery.test.js` – v0.351.0
 - Vorschau wartet die Bauphase ab (alle Karten, kein falscher Alarm direkt nach der Welle; POLISH Eisgang W27 mit erledigt), Test in `forecast.test.js` – v0.350.1
