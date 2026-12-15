@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.352.1',
+  version: '0.352.2',
 };
 
 export const CONFIG = {
@@ -498,6 +498,7 @@ export const CONFIG = {
   // SL-023 network planning: depot suggestions while placing, supply route of a selected tower.
   netplan: {
     suggestions: 3, // max. markers while you place a depot
+    gapNamed: 2, // QA 15.12.: a depot at most this many tiles beyond a depot's reach names the gap in the message
     minScore: 8, // weaker spots get no marker
     // Score per tile that a new depot adds to the network.
     weight: { ground: 1, pathSpot: 2, resource: 2, newResource: 5, offline: 10 },

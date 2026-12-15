@@ -1,9 +1,9 @@
 // Building creation and placement rules.
 import { CONFIG } from '../config.js';
-import { t, low } from '../i18n.js';
+import { t, low, LOCALE } from '../i18n.js';
 import { emptyFieldAt } from './reserves.js';
 import { getMap, TERRAIN, TERRAIN_NAMES } from './map.js';
-import { getNetwork, def } from './network.js';
+import { getNetwork, def, centerOf, netRadius } from './network.js';
 import { hasTech, techAllowed, terrainUnused } from './tech.js';
 import { learnBlock } from './learn.js';
 import { isCoastal } from './corrosion.js';
@@ -142,10 +142,31 @@ export function checkPlacement(state, type, col, row, net = true) {
   } else if (ter !== TERRAIN.ground && !terrainUnused(state, TERRAIN_NAMES[ter])) {
     return { ok: false, reason: t('Rohstofffeld ({terrain}). Baue hier nur das passende Rohstoffgebäude.', { terrain: terrainLabel(TERRAIN_NAMES[ter]) }) };
   }
-  if (net && !getNetwork(state).covered(col, row)) {
-    return { ok: false, reason: t('Außerhalb des Netzes. Baue zuerst ein Depot in der Nähe.') };
-  }
+  if (net && !getNetwork(state).covered(col, row)) return { ok: false, reason: outsideReason(state, type, col, row) };
   return { ok: true };
+}
+
+/**
+ * QA 15.12. (Gletscher): a depot just out of reach names the gap – „3,2 Felder bis zum nächsten Depot, es reicht 3.“ –
+ * so the player sees how far to move it. Farther away (or blocked by water) the old words stay.
+ */
+function outsideReason(state, type, col, row) {
+  const near = type === 'depot' ? nearestNode(state, col + 0.5, row + 0.5) : null;
+  if (!near || near.d <= near.r || near.d - near.r > CONFIG.netplan.gapNamed) return t('Außerhalb des Netzes. Baue zuerst ein Depot in der Nähe.');
+  const dec = (n) => (Math.round(n * 10) / 10).toLocaleString(LOCALE);
+  return t('Außerhalb des Netzes: {d} Felder bis zum nächsten Depot, es reicht {r}.', { d: dec(near.d), r: dec(near.r) });
+}
+
+/** The connected depot or HQ whose edge lies nearest the point: { d, r } in tiles, or null. */
+function nearestNode(state, x, y) {
+  let best = null;
+  for (const b of getNetwork(state).depots) {
+    const c = centerOf(b);
+    const d = Math.hypot(c.x - x, c.y - y);
+    const r = netRadius(state, b);
+    if (!best || d - r < best.d - best.r) best = { d, r };
+  }
+  return best;
 }
 
 // English step 11: in the page language (fixed for the page view); English in lower case inside the sentence.

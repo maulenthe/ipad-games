@@ -225,3 +225,41 @@ test('loading a v43 Gletscher match starts it again round the glacier; other map
   other.saveVersion = 43;
   assert.equal(migrate(JSON.parse(JSON.stringify(other))).wave, 9);
 });
+
+test('QA 15.12. (SOFORT): a depot on each pole in turn joins the network, and the poles reach the pocket and the vein', async () => {
+  const { checkPlacement } = await import('../src/sim/buildings.js');
+  const map = getMap(ID);
+  const s = createState(1, ID, 'normal', 'campaign');
+  s.gold = 5000;
+  const left = [...map.trail];
+  // every pole is a depot tile in reach of the network built so far (on the ice in any order along the forks)
+  while (left.length) {
+    const i = left.findIndex(([c, r]) => checkPlacement(s, 'depot', c, r).ok);
+    assert.ok(i >= 0, `no pole in reach: ${JSON.stringify(left)}`);
+    const [c, r] = left.splice(i, 1)[0];
+    assert.ok(applyAction(s, { type: 'build', building: 'depot', col: c, row: r }).ok, `depot ${c},${r}`);
+  }
+  const net = getNetwork(s);
+  assert.ok(net.covered(26, 6), 'the pocket (26,6) lies in the network');
+  assert.ok(net.covered(21, 2) && net.covered(20, 2), 'the vein (20–21, 2) lies in the network');
+  // the old first pole (21,12) was 3.2 tiles from the lake depot: the message names the gap
+  const t2 = createState(1, ID, 'normal', 'campaign');
+  t2.gold = 5000;
+  applyAction(t2, { type: 'build', building: 'depot', col: 20, row: 15 });
+  assert.equal(checkPlacement(t2, 'depot', 21, 12).reason, 'Außerhalb des Netzes: 3,2 Felder bis zum nächsten Depot, es reicht 3.');
+  assert.match(checkPlacement(t2, 'crossbow', 21, 12).reason, /Baue zuerst ein Depot/, 'other buildings keep the old words');
+  assert.match(checkPlacement(t2, 'depot', 21, 5).reason, /Baue zuerst ein Depot/, 'far away: the old words');
+  assert.ok(EN.text['Außerhalb des Netzes: {d} Felder bis zum nächsten Depot, es reicht {r}.']);
+});
+
+test('QA 15.12. (SOFORT): the Kettenplan for the mortar puts its depots on the poles', async () => {
+  const { chainPlan } = await import('../src/sim/chainplan.js');
+  const s = createState(1, ID, 'normal', 'campaign');
+  for (const c of CONFIG.maps[ID].campaign.learn ?? []) s.learned[c.id] = true;
+  s.gold = 5000;
+  const poles = new Set(getMap(ID).trail.map(([c, r]) => `${c},${r}`));
+  const plan = chainPlan(s, 'mortar');
+  const depots = plan.steps.filter((x) => x.type === 'depot');
+  assert.ok(depots.length >= 3 && depots.every((x) => poles.has(`${x.col},${x.row}`)), JSON.stringify(depots));
+  assert.ok(plan.steps.some((x) => x.type === 'mine'), 'the plan reaches the ore');
+});

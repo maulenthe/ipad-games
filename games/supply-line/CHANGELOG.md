@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.352.2 – 2026-12-15 · Gletscher: Auf jede Stange passt ein Depot
+- **Die Stangen auf dem Gletscher stehen jetzt genau dort, wo deine Depots hinkommen.** Die erste steht am See unter der Gletscherzunge, im Netz des HQ. Jede weitere ist höchstens 3 Felder von der letzten entfernt: Baue ein Depot auf jede Stange, und das Netz wächst über das Eis. Oben teilt sich der Weg: rechts zur Erztasche am Ostrand, geradeaus zur großen Ader am Nordrand. Vorher stand die erste Stange 3,2 Felder weit, und das Depot darauf ging nicht.
+- **Der Kettenplan geht über die Stangen.** Wählst du einen Mörser, stehen die Depot-Geister auf den Stangen bis zur Erztasche.
+- **Ein Depot knapp außerhalb des Netzes nennt den Abstand:** „Außerhalb des Netzes: 3,2 Felder bis zum nächsten Depot, es reicht 3.“ Dann weißt du, wie weit du es verschieben musst.
+
 ## v0.352.1 – 2026-12-15 · Hauptquartier: Der Ausbau-Text passt ins Fenster
 - **Im Fenster des Hauptquartiers ist der Text neben dem fertigen Ausbau wieder ganz lesbar.** Auf Messingküste, Hafenfestung und Frostsee lief „Netzradius 5 Felder · Durchsatz 10 Güter/s“ rechts aus dem Fenster und war abgeschnitten. Jetzt bricht der Text in zwei Zeilen um. Geprüft auf allen 15 Karten bei 1180 × 820 und 1366 × 1024, Deutsch und Englisch.
 

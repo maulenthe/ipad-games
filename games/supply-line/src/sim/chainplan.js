@@ -41,11 +41,19 @@ function bridge(s, col, row, steps) {
   const net = getNetwork(s);
   if (net.covered(col, row)) return true;
   const map = getMap(s.mapId);
+  // QA 15.12. (Gletscher): a map that marks its way with poles (`trail`) is planned over the poles first – the
+  // ghosts stand where the poles stand. Only when the poles do not reach the field, any free tile counts.
+  const poles = map.trail ? new Set(map.trail.map(([c, r]) => r * map.cols + c)) : null;
+  return (poles && bridgeOver(s, col, row, steps, net, map, poles)) || bridgeOver(s, col, row, steps, net, map, null);
+}
+
+/** The breadth-first search of bridge() – new depots only on tiles in `only` (besides the network), when given. */
+function bridgeOver(s, col, row, steps, net, map, only) {
   const clear = riverOn(map, s) ? (a, b) => supplyClear(map, a.x, a.y, b.x, b.y, s) : () => true;
   const R = netRadius(s, { type: 'depot' });
   const goal = { x: col + 0.5, y: row + 0.5 };
   const free = new Map();
-  for (const sp of spots(s, 'depot')) free.set(sp.row * map.cols + sp.col, sp);
+  for (const sp of spots(s, 'depot')) if (!only || sp.gap === 0 || only.has(sp.row * map.cols + sp.col)) free.set(sp.row * map.cols + sp.col, sp);
   const at = (sp) => ({ x: sp.col + 0.5, y: sp.row + 0.5 });
   let frontier = [...free.values()].filter((sp) => sp.gap === 0);
   const from = new Map(frontier.map((sp) => [sp, null]));
