@@ -144,7 +144,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 83. ~~**NK-159 Lücke an einer Stelle (v0.127.1, QA 15.12. SOFORT)**~~ – erledigt: `leadLine(lines, gap)` in `sim/ring-plan.js` wählt die Plan-Mauer nächst an `fortress(state).gap` und den Punkt darauf für das Schild (`onShowFortress` in `main.js`); im Festungs-Plan kein Schild „Ring noch offen“ (`render.js`). Test in `fortress.test.js` (alle Karten: gleiche Richtung wie der Ziel-Kasten).
 
-### Übergabenotiz (2026-12-15, v0.127.1)
+84. ~~**NK-160 Weidenfurt „Anspruchsvoll“ (v0.127.2, Balance 15.12.)**~~ – erledigt: `CONFIG.campaigns.ford.startingGoldBonus` 40 → 80; `siegeBot` 3 von 5 (vorher 0). Offen aus der Messung: Auf Normal entscheidet die Festung keine Partie (`siegeBot` gewinnt ohne Ring); `fortressBot` fällt auf Frostmark „Anspruchsvoll“ in Seed 2 und 3.
+
+### Übergabenotiz (2026-12-15, v0.127.2)
 
 - **Gelände:** `paintLandscape` malt einmal ins statische Bild; Küste `coast.js`, Moor `moor.js`, Winter `frost.js`, Herbst `autumn.js`, Flussaue `ford.js`. Farben `THEME.looks.<look>`.
 - **Bergfried:** Stufe = `castleProjectLevel`; Werte `CONFIG.castle`; Fenster `openKeep`; Burghof `keep-yard.js`.

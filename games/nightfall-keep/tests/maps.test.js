@@ -141,6 +141,16 @@ test('bot test per map: passive falls in the first half, a walled village that k
   }
 });
 
+test('Balance 15.12.: Weidenfurt on "Anspruchsvoll" is hard but winnable – siegeBot wins 3 of 5 seeds, passive falls in night 1', () => {
+  let wins = 0;
+  for (const seed of [1, 2, 3, 4, 5]) {
+    const idle = playGame(createState(seed, 'hard', 'ford'), passiveBot);
+    assert.deepEqual(idle, { phase: 'lost', night: 1 }, `passive ford hard ${seed}`);
+    if (playGame(createState(seed, 'hard', 'ford'), siegeBot).phase === 'won') wins++;
+  }
+  assert.ok(wins >= 3 && wins < 5, `siegeBot wins ${wins} of 5 (hard, not free)`);
+});
+
 test('NK-126 "Vom Dorf zur Festung": a village that grows its keep early wins every campaign map with the Festung', () => {
   for (const map of CONFIG.campaignOrder) {
     for (const seed of [1, 2]) {

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.127.2 · 2026-12-15 · Weidenfurt ist zu schaffen
+
+- Auf „Anspruchsvoll“ startest du in Weidenfurt mit 80 statt 40 Gold extra. Vorher fiel dort jedes Dorf spätestens in Nacht 8. Jetzt ist die Furt schwer, aber zu halten, wie die anderen Karten. Auf „Normal“ bleibt alles wie bisher leicht zu halten.
+
 ## v0.127.1 · 2026-12-15 · Die Lücke an einer Stelle
 
 - Tippst du auf „Festung · offen im Südosten“, liegt die erste Mauer jetzt auch im Südosten. Das rote Schild „🧱 Lücke in der Festung“ steht genau auf dieser Mauer. Vorher zeigten Ziel-Kasten, Schild und Vorschau in verschiedene Richtungen.

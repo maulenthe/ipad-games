@@ -2,6 +2,10 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-15 – v0.127.2, Weidenfurt „Anspruchsvoll“ (NK-Lead), Seeds 1–5
+
+`CONFIG.campaigns.ford.startingGoldBonus` 40 → 80 (Vorschlag Balance). `siegeBot` „Anspruchsvoll“: Seeds 1, 4, 5 gewinnen, 2 und 3 fallen in Nacht 8 (vorher 0 von 5). Normal: 5 von 5 gewonnen, voll LP. Passiv fällt auf beiden Stufen in Nacht 1. Test in `maps.test.js`.
+
 ## 2026-12-15 – v0.126.1, NK-155 Plan für den Ring (NK-Lead), Normal, Seeds 1–4
 
 `fortressBot` auf allen Karten. Festung geschlossen ab Nacht (vorher → jetzt): Furt 7/7/–/7 → 7/7/7/7 · Moor 8/–/–/– → 8/8/7/8 · Frostmark 7/–/–/– → 7/12/9/9 · Heide 10/10/10/10 → 8/8/8/8 · Nachtzinne –/9/7/– → 8/7/7/8 · Klippenwacht 7/6/4/4 (gleich) · Endlos –/10/10/9 → 10/10/10/9. Nächte ohne Plan: 89 → 1 (Nachtzinne Seed 1, Nacht 3: Lücke 16 px zwischen Mauerende und Haus, keine Mauer passt). Alle Kampagnen-Partien gewonnen.

@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.127.1',
+  version: '0.127.2',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -117,7 +117,7 @@ export const CONFIG = {
         ore: [[70, -325, 34]],
         mountains: [[-150, -860, 320], [450, -900, 300], [950, -450, 260], [-1050, -300, 230], [1050, 950, 220], [250, 1080, 220]],
       } },
-    ford: { name: 'Weidenfurt', objective: 'Halte die Furt vierzehn Nächte.', nights: 14, startingGoldBonus: 40,
+    ford: { name: 'Weidenfurt', objective: 'Halte die Furt vierzehn Nächte.', nights: 14, startingGoldBonus: 80, // Balance 15.12.: 40 lost every line on "Anspruchsvoll"
       story: 'Ein breiter Fluss teilt das Tal. Rammböcke kommen schon in der zweiten Nacht über die Furt.',
       start: [{ type: 'house', x: -100, y: -110 }, { type: 'house', x: -110, y: 120 }],
       waves: [
