@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.135.0 · 2026-12-15 · Mauern aus Stein
+
+- Die Steinmauer ist jetzt echtes Mauerwerk aus hellem Sandstein: Steinreihen mit versetzten Fugen, ein heller Wehrgang mit Platten und Zinnen auf der Außenseite. Am Fuß wachsen Moos und Efeu, hier und da liegt ein Stein.
+- Die Wehrmauer ist höher und breiter. Ihre runden Ecktürme haben gemauerte Reihen, eine Schießscharte und einen Zinnenkranz.
+- Jedes Steintor ist ein Torhaus: zwei Türme mit Zinnen, ein runder Bogen mit Schlussstein und ein Fallgitter. Am Tag ist das Fallgitter halb hochgezogen, nachts ist es unten. Die Tore der Wehrmauer haben spitze Dächer und einen Wimpel.
+- In der Frostmark liegt Schnee auf den Mauern.
+
 ## v0.134.0 · 2026-12-15 · Hier geht noch was
 
 - Reicht dein Gold für die nächste Stufe eines Gebäudes, zeigt die Karte das am Tag direkt am Gebäude: Auf Stufe 1 liegt vorne ein gestrichelter goldener Bogen (dort kommt der Ring hin), auf Stufe 2 werden die vorderen Bordsteine golden.

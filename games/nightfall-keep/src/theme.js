@@ -103,6 +103,8 @@ export const THEME = {
     // Ground details (landscape.js): bare earth, wheel ruts, moss on stones, mushroom caps.
     dirt: ['#bfa274', '#363f51'], dirtLight: ['#d8c196', '#414a5c'], rut: ['#b39468', '#323b4c'],
     moss: ['#7f9c58', '#33465a'], cap: ['#d0584a', '#5e4152'],
+    // NK-171 masonry of stone walls and gates (render-walls.js): warm light stone (ART.md #e9e1d3), shaded face, mortar joints.
+    masonry: ['#ddd0b6', '#5d6376'], masonryTop: ['#f2eadb', '#787f96'], masonryShade: ['#a3906f', '#3a3f51'], mortar: ['#8a775c', '#2b2f3f'],
     // Trampled grass where enemies walked (render-trails.js).
     trodden: ['#b2a764', '#252f42'], straw: ['#e8dca0', '#4a556c'],
   },
@@ -184,6 +186,7 @@ export const THEME = {
       dirt: ['#c9c2b4', '#4a5670'], dirtLight: ['#dcd8cf', '#55627c'], rut: ['#b7ad9b', '#46526a'], moss: ['#f4f7f8', '#6b7d9c'],
       field: ['#ece8de', '#5a6278'], furrow: ['#c5bca9', '#4a5268'], sprout: ['#d4dcd6', '#55657c'],
       trodden: ['#b3c2cc', '#36435c'], straw: ['#97a9b6', '#2f3b52'],
+      masonryTop: ['#f8fafb', '#8d9cba'], // NK-171: snow lies on the walls
       // NK-145 frost cover (frost.js): ice shelves, snow tracks, drifts.
       ice: ['#d6e8f0', '#5d7896'], iceLight: ['#f4fbfd', '#8aa4c0'], iceShade: ['#9fb6c8', '#33405a'],
       snowBright: ['#fbfdfe', '#6f82a3'], snowTrack: ['#dcdcd6', '#56627c'], snowGlint: ['#ffffff', '#8b9dbc'],
@@ -439,6 +442,16 @@ export const THEME = {
     // Door `half` width and `height` by stage, a lamp `lamp` px right of it at `lampHeight`.
     postern: { samples: 16, gateClear: 46, endClear: 22, merge: 30, torchClear: 26,
       half: 9, height: { wood: 22, stone: 15, fort: 18 }, roof: 6, lamp: 13, lampHeight: 17, pool: 0.6, poolR: 30 } },
+  // NK-171: stone walls as blocks of masonry. Height `h` and width `w` by stage; courses `course` px high, blocks `block` px long
+  // (row offset ± `jitter` × block); merlons on the outer edge (`len` along, `depth` across, `h` tall, every `step` px);
+  // moss or ivy at the foot every `mossStep` px (by chance `moss`); round corner towers of a fortified wall (`r`, `h`, `merlons`),
+  // Each wall is painted once as a picture: `res` px per world px (at most `maxPic` px a side), `pad` px margin,
+  // at most `cache` pictures; one not drawn for `keepMs` ms is dropped when a new one is painted.
+  // Gates: towers `depth` × post deep; the portcullis hangs `raised` of the way down by day and drops at night.
+  masonry: { stone: { h: 14, w: 16 }, fort: { h: 18, w: 20 }, course: 4.6, block: 10, jitter: 0.15, faceMin: 0.05,
+    merlon: { len: 6, depth: 4.5, h: 5, step: 11 }, mossStep: 30, moss: 0.6, ivy: 9,
+    tower: { r: 18, h: 40, merlons: 10, squash: 0.55 }, gate: { depth: 0.75, raised: 0.3 },
+    res: 2.5, maxPic: 1400, pad: 8, cache: 24, keepMs: 4000 },
   ringPlan: { width: 7, dash: 14, color: '#f3e2b8' }, // NK-157: the rest of the chosen ring, dashed on screen
   hit: { shake: 2.5, swings: 3, door: '#d8452f', doorAlpha: 0.35 }, // NK-120: hit buildings shake, a hit gate's door glows red
   dayNightSeconds: 2, // soft palette blend between day and night
