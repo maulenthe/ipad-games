@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.359.5 – 2026-12-15 · Das Bild kostet weniger Kraft
+- **Das Spiel zeichnet nur noch, was du siehst.** Bisher malte es in jedem Bild zuerst den ganzen Tisch, dann die ganze Platte und erst dann die Karte darüber. Die Karte deckt beides fast immer zu. Jetzt malt es den Tisch nur neben der Platte und die Platte nur als Rahmen um die Karte. Das Bild sieht gleich aus.
+- Gemessen auf dem Eisenkessel in Welle 15 (31 Gebäude, 63 Gegner, Retina): ein Bild braucht beim Start-Zoom etwa 13 statt 21 ms, ganz herausgezoomt etwa 23 statt 35 ms (Chromium ohne Grafikkarte). Auf dem iPad bleibt so mehr Luft für 60 Bilder pro Sekunde.
+
 ## v0.359.4 – 2026-12-15 · „Flak ›“ zeigt den Bauplatz
 - **Sagt die Vorschau „Flieger brechen durch · baue Flak“, führt der Knopf jetzt zur Flak.** Er heißt „Flak ›“. Ein Tipp wählt die Flak und setzt sie auf das freie Feld unter der Fluglinie, das am nächsten am Flakwerk liegt. Ein Tipp auf ✓ baut sie. Vorher fuhr „Zeigen ›“ nur die Karte zur Mitte.
 - **Eine zweite Flak auf derselben Strecke ist kein Fehler.** Jeder Flieger fliegt an jeder Flak vorbei. Die Bau-Vorschau sagt darum „✓ Luftweg doppelt gedeckt“ statt „⚠ Trifft keinen neuen Luftweg“.

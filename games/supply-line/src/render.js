@@ -1,4 +1,4 @@
-import { drawTable, drawPlate, plateText, BOARD_MARGIN } from './boardview.js';
+import { drawTable, drawBoardRing, drawPlate, plateText } from './boardview.js';
 import { drawBiomeLive } from './biomeview.js';
 import { drawWinterLive } from './winterview.js';
 import { createNetLight, duskFactor } from './netlight.js';
@@ -1026,10 +1026,9 @@ export function createRenderer(canvas) {
   function drawGround(state, cam, view, { T, map, now, scale, wantScale }) {
     const plate = plateText(state.mapId, state.rules);
     const [boardLayer] = terrainCache.boardAt(map, state.mapId, T, wantScale);
-    drawTable(ctx, cam, T, canvas.width, canvas.height, dpr, applyCamera);
+    drawTable(ctx, cam, T, dpr, applyCamera, map);
     ctx.imageSmoothingEnabled = true;
-    const bm = BOARD_MARGIN * T;
-    if (boardLayer) ctx.drawImage(boardLayer, -bm, -bm, map.cols * T + 2 * bm, map.rows * T + 2 * bm);
+    if (boardLayer) drawBoardRing(ctx, boardLayer, map, T); // the terrain covers the middle (D3 Leistung)
     drawPlate(ctx, map, T, cam.zoom, plate); // POLISH 5: at least THEME.board.plate.minPx on screen
     shiftNow = shiftLight.look(state, now);
     drawLitTerrain(state, map, T, scale, now, !!view.showNet, !!view.tool, shiftNow.calm ? null : shiftNow);

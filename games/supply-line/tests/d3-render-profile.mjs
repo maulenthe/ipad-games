@@ -1,5 +1,6 @@
 // D3: sample the real renderer's main-thread call stacks without changing render.js.
-// Existing browser tools: D3_PLAYWRIGHT=... D3_CHROMIUM=... node games/supply-line/tests/d3-render-profile.mjs [seed]
+// Existing browser tools: D3_PLAYWRIGHT=... D3_CHROMIUM=... [D3_ZOOM=0.45] node games/supply-line/tests/d3-render-profile.mjs [seed]
+// (D3_PLAYWRIGHT must be an ES module entry, e.g. …/playwright/index.mjs.)
 import { startServer } from '../../../scripts/serve.mjs';
 import { CONFIG } from '../src/config.js';
 import { step, isOver } from '../src/sim/state.js';
@@ -8,6 +9,7 @@ import { playBot, DT } from './helpers.js';
 import { BOTH_E } from './bots-eisen.js';
 
 const seed = Number(process.argv[2] ?? 1);
+const zoom = Number(process.env.D3_ZOOM ?? 1); // 1 = start zoom, CONFIG.camera.minZoom = whole board
 if (!Number.isInteger(seed) || seed < 0) throw new Error('seed must be a non-negative integer');
 if (!process.env.D3_PLAYWRIGHT) throw new Error('Set D3_PLAYWRIGHT to an existing Playwright module');
 const state = playBot(BOTH_E, { mapId: 'eisenkessel', rules: 'campaign', difficulty: 'normal', spend: true, untilWave: 14, seed });
@@ -30,18 +32,18 @@ try {
   await session.send('Profiler.enable');
   await session.send('Profiler.setSamplingInterval', { interval: 100 });
   // Prepare the actual renderer, same map, camera and warmup as the D3 timing script.
-  await page.evaluate(async snapshot => {
+  await page.evaluate(async ([snapshot, zoom]) => {
     const { createRenderer } = await import('./src/render.js');
     const { createCamera, setViewport } = await import('./src/engine/camera.js');
     const { CONFIG } = await import('./src/config.js');
     const renderer = createRenderer(document.createElement('canvas'));
-    const cam = createCamera({ x: snapshot.world.cols * CONFIG.world.tile / 2, y: snapshot.world.rows * CONFIG.world.tile / 2, zoom: 1 });
+    const cam = createCamera({ x: snapshot.world.cols * CONFIG.world.tile / 2, y: snapshot.world.rows * CONFIG.world.tile / 2, zoom, minZoom: 0.1 });
     setViewport(cam, 1180, 820);
     renderer.resize(1180, 820);
     const view = { showNet: false, fields: false, time: snapshot.time, now: snapshot.time };
     for (let i = 0; i < 15; i++) renderer.draw(snapshot, cam, view);
     window.__d3Profile = { renderer, cam, view, snapshot };
-  }, snapshot);
+  }, [snapshot, zoom]);
   await session.send('Profiler.start');
   const drawMs = await page.evaluate(() => {
     const { renderer, cam, view, snapshot } = window.__d3Profile;
@@ -81,7 +83,7 @@ try {
   if (!profile.samples?.length || total <= 0) throw new Error('CPU profiler returned no samples');
   console.log(JSON.stringify({ seed, map: state.mapId, wave: 15, phase: state.phase, lives: state.lives,
     browserVersion: browser.version(), buildings: snapshot.buildings.length,
-    enemies: peakEnemies, carriers: snapshot.carriers.length, viewport: '1180x820 DPR 2, zoom 1', draws: 240,
+    enemies: peakEnemies, carriers: snapshot.carriers.length, viewport: `1180x820 DPR 2, zoom ${zoom}`, draws: 240,
     drawMs, profilerSamples: profile.samples?.length ?? 0,
     partSampleMs: Object.fromEntries(Object.entries(totals).map(([stage, us]) => [stage, Number((us / 1000).toFixed(1))])),
     unattributedMs: Number((unattributed / 1000).toFixed(1)), totalSampleMs: Number((total / 1000).toFixed(1)),

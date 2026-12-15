@@ -1,5 +1,5 @@
 // ART B5.4 „Die Karte ist eine Modellplatte“: the map lies as a board on a dark table, like the campaign map (H2).
-// The table is drawn every frame (one fill, a few grain lines); edge, shadow, brackets and the chapter plate once
+// The table is drawn every frame where the board leaves it visible (one fill, a few grain lines); edge, shadow, brackets and the chapter plate once
 // per map and scale into a cache (buildBoardLayer). Values: THEME.board.
 import { THEME, tint } from './theme.js';
 import { CONFIG } from './config.js';
@@ -7,6 +7,7 @@ import { chapterOf } from './campaignview.js';
 
 const TAU = Math.PI * 2;
 export const BOARD_MARGIN = 1; // tiles of cache around the map (edge 0.22 + shadow 0.18 + blur)
+const BOARD_OVERLAP = 0.1; // tiles the board strips reach under the opaque terrain (drawBoardRing)
 
 /** Text of the chapter plate: „II · SALZKÜSTE“, '' outside the campaign or for a map without chapter. */
 export function plateText(mapId, rules) {
@@ -17,24 +18,38 @@ export function plateText(mapId, rules) {
   return chapter && name ? `${chapter.numeral} · ${name}`.toUpperCase() : '';
 }
 
-/** The table under everything (screen space before the camera, then grain lines in world space). */
-export function drawTable(ctx, cam, T, width, height, dpr, applyCamera) {
+/**
+ * The table under everything (grain lines in world space). D3 Leistung: only where the board does not cover it –
+ * with `map`, the solid board edge rect (minus one screen pixel) is cut out, and a view inside it draws no table.
+ */
+export function drawTable(ctx, cam, T, dpr, applyCamera, map = null) {
   const B = THEME.board;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = B.table;
-  ctx.fillRect(0, 0, width, height);
   applyCamera(ctx, cam, dpr);
   const x0 = cam.x - cam.viewW / 2 / cam.zoom;
   const x1 = cam.x + cam.viewW / 2 / cam.zoom;
   const y0 = cam.y - cam.viewH / 2 / cam.zoom;
   const y1 = cam.y + cam.viewH / 2 / cam.zoom;
+  const px = 1 / cam.zoom;
+  const hole = map && boardHole(map, T, px);
+  if (hole && x0 >= hole.x && y0 >= hole.y && x1 <= hole.x + hole.w && y1 <= hole.y + hole.h) return;
+  ctx.save();
+  if (hole) {
+    ctx.beginPath();
+    ctx.rect(x0 - px, y0 - px, x1 - x0 + 2 * px, y1 - y0 + 2 * px);
+    ctx.rect(hole.x, hole.y, hole.w, hole.h);
+    ctx.clip('evenodd');
+  }
+  ctx.fillStyle = B.table;
+  ctx.fillRect(x0 - px, y0 - px, x1 - x0 + 2 * px, y1 - y0 + 2 * px);
   const gap = B.grainGap * T;
   const step = T;
   const start = Math.floor(x0 / step) * step;
   ctx.strokeStyle = B.grain;
-  ctx.lineWidth = 1 / cam.zoom;
+  ctx.lineWidth = px;
   ctx.beginPath();
   for (let y = Math.floor(y0 / gap) * gap; y <= y1 + gap; y += gap) {
+    if (hole && y > hole.y + gap && y < hole.y + hole.h - gap && x0 >= hole.x && x1 <= hole.x + hole.w) continue; // fully under the board
     const phase = (y / gap) * 1.7;
     for (let x = start; x <= x1 + step; x += step) {
       const yy = y + Math.sin((x / (B.grainLen * T)) * TAU + phase) * B.grainWave * T;
@@ -42,6 +57,32 @@ export function drawTable(ctx, cam, T, width, height, dpr, applyCamera) {
     }
   }
   ctx.stroke();
+  ctx.restore();
+}
+
+/** The solid board edge rect in world space, `inset` smaller on each side (what the board layer paints opaque). */
+function boardHole(map, T, inset) {
+  const e = THEME.board.edge.width * T - inset;
+  return { x: -e, y: -e, w: map.cols * T + 2 * e, h: map.rows * T + 2 * e };
+}
+
+/**
+ * Board layer (buildBoardLayer) as 4 strips around the map: the opaque terrain covers the middle, so drawing it there
+ * cost a full-screen blit per frame for nothing (D3 Leistung). The strips reach `T · BOARD_OVERLAP` under the map edge,
+ * so no seam of the last frame stays visible.
+ */
+export function drawBoardRing(ctx, layer, map, T) {
+  const m = BOARD_MARGIN * T;
+  const W = map.cols * T;
+  const H = map.rows * T;
+  const o = BOARD_OVERLAP * T;
+  const fx = layer.width / (W + 2 * m); // layer pixels per world unit
+  const fy = layer.height / (H + 2 * m);
+  const strip = (x, y, w, h) => ctx.drawImage(layer, (x + m) * fx, (y + m) * fy, w * fx, h * fy, x, y, w, h);
+  strip(-m, -m, W + 2 * m, m + o); // top
+  strip(-m, H - o, W + 2 * m, m + o); // bottom
+  strip(-m, o, m + o, H - 2 * o); // left
+  strip(W - o, o, m + o, H - 2 * o); // right
 }
 
 /**
