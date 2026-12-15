@@ -11,7 +11,7 @@ import { techModel, labRate, anyResearchable } from './techmodel.js';
 import { applyAction } from './sim/actions.js';
 import { supplyOffers, defaultSupply, deliveryLine, deliveryWhat, deliveryName, deliveryPlan, worthText } from './sim/front.js';
 import { checkPlacement, buildingAt, isUnlocked, isAvailable } from './sim/buildings.js';
-import { chainPlan } from './sim/chainplan.js';
+import { chainPlan, poleTap } from './sim/chainplan.js';
 import { getNetwork, def, centerOf, linkHit, linkMid } from './sim/network.js';
 import { isConvoy } from './sim/convoy.js';
 import { threatJam, sabotageAlert, thawAlert, convoyRoute, convoyAlert, netHint } from './threatalerts.js'; // Code-Umbau Scheibe 9
@@ -518,6 +518,10 @@ function tapLink(x, y) {
 
 function select(x, y) {
   const { col, row } = tileAt(x, y);
+  // QA-Spaß 15.12. (Gletscher): a marker pole is a button – it chooses the tower whose Kettenplan runs over the poles.
+  const pole = poleTap(state, col, row);
+  if (pole?.tower) { tool = pole.tower; ghost = null; selectedId = null; return; }
+  if (pole) { ui.showToast(t('Deine Kette steht. Wird das Erz leer, tippe wieder auf eine Stange.'), 2600); return; }
   const b = buildingAt(state, col, row);
   selectedId = b && b.id !== selectedId ? b.id : null;
 }

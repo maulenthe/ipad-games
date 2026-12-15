@@ -289,7 +289,7 @@ export const CHAPTER_3 = {
           title: 'Gletscher', icon: 'depot',
           text: 'Auf dem Gletscher laufen Träger 40 % langsamer; Verbindungen schaffen 40 % weniger. Das Erz liegt oben am Ostrand.',
           tipHead: 'So geht’s:',
-          tip: 'Zwei Wege: über das Eis (sicher, langsam) oder am Rand entlang neben der Straße (schnell, aber Saboteure).',
+          tip: 'Zwei Wege: über das Eis an den Stangen entlang (sicher, langsam; tippe auf eine Stange) oder am Rand neben der Straße (schnell, aber Saboteure).',
         },
         {
           id: 'flak', opens: ['gaswell', 'flakworks', 'flak'], when: { after: 2 }, locked: 'Kommt nach Welle 2.',
@@ -649,7 +649,7 @@ export const CHAPTER_3_EN = {
       learn: [{
         locked: 'Comes with your first crossbow.', title: 'Glacier',
         text: 'On the glacier carriers move 40% slower; links carry 40% less. The ore lies high on the east side.',
-        tipHead: 'How to:', tip: 'Two ways: over the ice (safe, slow) or along the edge beside the road (fast, but saboteurs).',
+        tipHead: 'How to:', tip: 'Two ways: over the ice along the poles (safe, slow; tap a pole) or along the edge beside the road (fast, but saboteurs).',
       }, {
         locked: 'Comes after wave 2.', title: 'Chain F and tumbling',
         text: 'The gas well stands only by the ice. The flak works turns gas and iron into shrapnel. The flak hits only flyers. Here flyers dodge: every second bolt flies past. After a flak hit they tumble for 3 s. Then every bolt hits.',

@@ -3,7 +3,7 @@
 // Pure: plans on a copy of the state, never changes the real one.
 import { CONFIG } from '../config.js';
 import { def, centerOf, getNetwork, netRadius, depotStats } from './network.js';
-import { checkPlacement, isUnlocked } from './buildings.js';
+import { checkPlacement, isUnlocked, buildingAt } from './buildings.js';
 import { learnBlock } from './learn.js';
 import { t } from '../i18n.js';
 import { missingLink } from './supply.js';
@@ -129,4 +129,22 @@ export function chainPlan(state, tower) {
     steps.push(...hit.more);
   }
   return { good, steps, cost: RICH - s.gold, reason };
+}
+
+/**
+ * QA-Spaß 15.12. (Gletscher, „Die Stange ist ein Knopf“): a tap on a free marker pole (map `trail`) answers with the
+ * Kettenplan that runs over the poles. { tower } = the first open tower whose plan puts a depot on a pole (its ghosts
+ * stand on the poles); { stands: true } = no chain needs the way now; null = the tile is no free pole.
+ */
+export function poleTap(state, col, row) {
+  const map = getMap(state.mapId);
+  if (!map.trail?.some(([c, r]) => c === col && r === row)) return null;
+  if (buildingAt(state, col, row)) return null; // a building on the pole hides it: the tap opens the building
+  const poles = new Set(map.trail.map(([c, r]) => `${c},${r}`));
+  for (const type of Object.keys(CONFIG.buildings)) {
+    if (!def(type).tower || !isUnlocked(state, type)) continue;
+    const plan = chainPlan(state, type);
+    if (plan?.steps.some((st) => st.type === 'depot' && poles.has(`${st.col},${st.row}`))) return { tower: type };
+  }
+  return { stands: true };
 }

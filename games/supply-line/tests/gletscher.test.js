@@ -263,3 +263,25 @@ test('QA 15.12. (SOFORT): the Kettenplan for the mortar puts its depots on the p
   assert.ok(depots.length >= 3 && depots.every((x) => poles.has(`${x.col},${x.row}`)), JSON.stringify(depots));
   assert.ok(plan.steps.some((x) => x.type === 'mine'), 'the plan reaches the ore');
 });
+
+test('QA-Spaß 15.12. („Die Stange ist ein Knopf“): a tap on a free pole chooses the mortar, whose plan runs over the poles', async () => {
+  const { poleTap } = await import('../src/sim/chainplan.js');
+  const s = createState(1, ID, 'normal', 'campaign');
+  const [first, , , , , last] = getMap(ID).trail;
+  assert.deepEqual(poleTap(s, ...first), { tower: 'mortar' }, 'at the start the way to the ore is missing');
+  assert.deepEqual(poleTap(s, ...last), { tower: 'mortar' }, 'every pole answers, the top one too');
+  assert.equal(poleTap(s, 5, 5), null, 'no pole: the tap selects as before');
+  s.gold = 5000;
+  applyAction(s, { type: 'build', building: 'depot', col: first[0], row: first[1] });
+  assert.equal(poleTap(s, ...first), null, 'a depot on the pole: the tap opens the depot');
+  assert.ok(EN.text['Deine Kette steht. Wird das Erz leer, tippe wieder auf eine Stange.']);
+});
+
+test('QA-Spaß 15.12.: with the chain to the pocket built, a pole says the chain stands', async () => {
+  const { chainPlan, poleTap } = await import('../src/sim/chainplan.js');
+  const s = createState(1, ID, 'normal', 'campaign');
+  for (const c of CONFIG.maps[ID].campaign.learn ?? []) s.learned[c.id] = true;
+  s.gold = 5000;
+  for (const st of chainPlan(s, 'mortar').steps) assert.ok(applyAction(s, { type: 'build', building: st.type, col: st.col, row: st.row }).ok, JSON.stringify(st));
+  assert.deepEqual(poleTap(s, 22, 4), { stands: true });
+});

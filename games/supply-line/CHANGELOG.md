@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.355.0 – 2026-12-15 · Gletscher: Die Stange ist ein Knopf
+- **Tippe auf eine Stange mit rotem Wimpel.** Das Spiel wählt den Mörser und zeigt den Kettenplan: Die Depot-Geister stehen genau auf den Stangen, bis zum Erz in der Tasche, mit Preis. Ein Tipp auf „Kette bauen ✓“ baut alles.
+- Steht deine Kette schon, sagt die Stange das. Wird das Erz in der Tasche leer, tippe wieder auf eine Stange: Dann führt der Plan zur Ader am Nordrand.
+- Die Lernkarte „Gletscher“ nennt den Knopf: „über das Eis an den Stangen entlang (… tippe auf eine Stange)“.
+
 ## v0.354.0 – 2026-12-15 · Bergpass und Ausgeschöpft: Latschen, Felsköpfe, Findlinge
 - **Im Tal stehen jetzt Latschen.** Kleine Gruppen von Bergkiefern stehen am Fuß des Hangs, vor dem Massiv und an den Kuppen, dazu einzelne Findlinge. Sie haben keinen grünen Boden wie der Wald: Holz gibt es weiter nur im Wald. Baust du auf eine Latsche oder einen Findling, verschwindet sie unter dem Gebäude.
 - **Die Kuppen haben einen Felskopf** und sind runder schattiert. Du findest sie jetzt auch bei kleinem Zoom.
