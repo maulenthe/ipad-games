@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.358.3 – 2026-12-15 · Lange Namen und Warnungen passen
+- **Lange Turm- und Werknamen brechen in zwei Zeilen um,** statt abgeschnitten zu werden: „Säure-werfer“ und „Bolzen-werkstatt“ statt „Säurewer…“ und „Bolzenwe…“ neben „Abriss“.
+- **Die Warnung unten links hat bis zu zwei Zeilen je Teil.** Vorher las man „⚠ 5× Armbrust leer – 8 Gegn…“; jetzt steht der ganze Satz da. Die Karte wächst nach oben.
+
 ## v0.358.2 – 2026-12-15 · Ein Rezept gegen Flieger
 - **Brechen Flieger durch, sagt die Vorschau nur noch eins:** „Flieger brechen durch · baue Flak“. Der Balken „Bolzen/min 300 von 1.108“ darunter ist weg – er war ein zweites Rezept und hat in der Bauphase Zeit gekostet. Es bleibt der Balken deiner Leben.
 

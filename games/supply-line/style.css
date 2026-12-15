@@ -148,8 +148,9 @@ textarea {
 }
 .alert.hidden { display: none; }
 .alert .alert-t { flex: 1; min-width: 0; line-height: 1.25; }
-/* QA 2026-12-01: line 1 what happens, line 2 what to build. Both texts are short enough for one line each. */
-.alert .alert-t > b, .alert .alert-t > small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* QA 2026-12-01: line 1 what happens, line 2 what to build. POLISH (QA 08.–14.12.): „⚠ 5× Crossbow empty – 8 enem…“ –
+   each part may take two lines; the card grows upwards (bottom stays). */
+.alert .alert-t > b, .alert .alert-t > small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: break-word; }
 .alert .alert-t > small { color: var(--text); font-size: var(--fs-micro); font-weight: 600; }
 .alert .alert-go { flex: none; color: var(--muted); font-size: var(--fs-label); font-weight: 700; line-height: 1; white-space: nowrap; }
 .alert:not(.hidden) { animation: fadein .2s ease-out; }
@@ -801,7 +802,8 @@ textarea {
 .info-head .info-icon { display: flex; flex-direction: column; align-items: center; flex: none; }
 .info-head .chain-strip { display: block; width: 26px; height: 3px; border-radius: var(--radius-s); margin-top: 0; }
 .info-title { flex: 1; min-width: 0; display: grid; gap: 0; }
-.info-title b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* POLISH (QA 09./12.12.): „Säurewer…“, „Bolzenwe…“ beside „Abriss“ – the name may take two lines, split by syllable. */
+.info-title b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.2; -webkit-hyphens: auto; hyphens: auto; overflow-wrap: break-word; }
 .info-title .status { margin: 0; font-size: var(--fs-body); }
 /* Combat values as tiles, three per row (QA 2026-11-30: the panel must fit at 1180×820). */
 .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1); margin: var(--space-2) 0 var(--space-1); }

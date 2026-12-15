@@ -99,9 +99,11 @@ test('the front line and every action line are short (front ≤ 28, action ≤ 3
   assert.equal(warning(s).act, 'Baue ein Depot nahe den Türmen', 'slow network, far from the HQ: build a depot');
 });
 
-test('ui: the warning has two lines, each one line high', () => {
+// POLISH (QA 08.–14.12.): „⚠ 5× Crossbow empty – 8 enem…“ – each part may take two lines (tests/shot-cut-text.mjs).
+test('ui: the warning has two parts, each at most two lines high', () => {
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
   assert.match(ui, /el\('small', \{\}, warn\.act\)/);
   const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
-  assert.match(css, /\.alert \.alert-t > b, \.alert \.alert-t > small \{ display: block; white-space: nowrap/);
+  assert.match(css, /\.alert \.alert-t > b, \.alert \.alert-t > small \{ display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;/);
+  assert.match(css, /\.info-title b \{ display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;.*hyphens: auto/, '„Säurewer…“: the tower name splits by syllable');
 });
