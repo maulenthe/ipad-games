@@ -15,10 +15,19 @@ const pools = new Map();
 export function depthOrder(slots, splitY, out) {
   out.length = 0;
   for (const s of slots) out.push(s);
-  out.sort((a, b) => a.y - b.y || a.id - b.id);
+  out.sort((a, b) => depthY(a) - depthY(b) || a.id - b.id);
   let front = 0;
-  while (front < out.length && out[front].y < splitY) front++;
+  while (front < out.length && depthY(out[front]) < splitY) front++;
   return front;
+}
+
+/** QA 15.12.: where a slot stands in the drawing order. A single wooden palisade is a short wall across its road: it counts
+ * at its front end, so every building beside it is drawn first (its logs leave room for them, `palisadeLogs`). Masonry has
+ * no logs to leave out and keeps its middle. */
+export function depthY(s) {
+  const b = s.building;
+  const wood = s.kind === 'wall' && b?.type === 'palisade' && !s.wallLine && !(b.path === 'stone' && b.level >= 2);
+  return wood ? s.y + Math.abs(s.ux) * THEME.wall.single : s.y;
 }
 
 /** NK-113: a warm pool of light with a soft, bell-shaped edge (no disc). Draw it with `screen`, so grass turns amber, not grey. */

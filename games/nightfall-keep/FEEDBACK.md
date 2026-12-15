@@ -10,7 +10,6 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [NORMAL] (QA, 2026-12-15) **Palisade über dem Turm gezeichnet (Graupass, Nacht 2, v0.136.0, 1366 × 1024).** Smoke-Stand: Bogenschütze neben der Palisade quer über den Weg. Die Palisade läuft von mir weg (zwei Reihen Stämme). Ihre Stämme hinter dem Turm liegen im Bild über dem Turmkörper, die Spitzen laufen mitten durch den Turm. Das liest sich als Spieß-Stapel, nicht als Mauer hinter dem Turm. Erwartung: Stämme nördlich des Turms liegen hinter ihm. Vorschlag: Palisaden-Stämme und Gebäude gemeinsam nach y sortiert zeichnen.
 
 
 
@@ -42,6 +41,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
   - **Stand (NK-Lead, 07.12.):** Schritt 1 als Probe auf Graupass in v0.40.0 (Gelände, freier Bau, Ortsboni, Wege, Felder, Rauch, Pfahlmauer, 5 Nächte, Spielstand v20). Offen bis zum Spaß-Tor: Mauer-Umgehen, Tore im Zug, schwächste Stelle, Mauerstufen. → Backlog NK-061 bis NK-064.
 
 ## Übernommen
+
+- [x] [NORMAL] (QA, 2026-12-15) **Palisade über dem Turm gezeichnet (Graupass, Nacht 2, v0.136.0, 1366 × 1024).** Smoke-Stand: Bogenschütze neben der Palisade quer über den Weg. Die Palisade läuft von mir weg (zwei Reihen Stämme). Ihre Stämme hinter dem Turm liegen im Bild über dem Turmkörper, die Spitzen laufen mitten durch den Turm. Das liest sich als Spieß-Stapel, nicht als Mauer hinter dem Turm. Erwartung: Stämme nördlich des Turms liegen hinter ihm. Vorschlag: Palisaden-Stämme und Gebäude gemeinsam nach y sortiert zeichnen. → erledigt in v0.136.1 (die Palisade endet am Fuß des Gebäudes; Stämme hinter einem Gebäude fallen weg, `depthY` + `palisadeLogs(…, hide)`).
 
 - [x] [NORMAL] (QA-Spaß, 2026-12-15) **„Hier geht noch was“ (v0.134.0): Note 5/10.** Gespielt per Playwright (1180 × 820, Touch, Deutsch): Graupass Tag 2 nach dem Smoke-Dorf (Bogenturm, Haus, Palisade, 87 Gold), Zoom 1,6. Keine Konsolenfehler. Was trägt: Am Haus liegt vorne ein goldener Bogen. Die Idee „hier kann ich ausbauen“ ohne Antippen ist gut. Was nicht trägt: Der Bogen liegt im roten gestrichelten Ring und unter den Schildern „💰 −7“ und „Graupass · 8 Gegner“. Ich lese zuerst das Rot. Am Bogenturm sehe ich keine Marke und weiß nicht, ob das Gold dort nicht reicht. Idee: Die Marke als kleines goldenes „▲“ mit dem Preis der nächsten Stufe an der Seite des Gebäudes, die von der Straße weg zeigt. Rote Warnringe gehen vor, die Marke weicht aus. → erledigt in v0.135.1 (goldenes Schild „▲ 🪙 Preis“ neben dem Gebäude, vom Weg weg, außerhalb des Plünder-Rings, nach allen Warnschildern; der Bogen am Ring ist weg)
 

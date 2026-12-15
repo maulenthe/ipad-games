@@ -434,6 +434,10 @@ export const THEME = {
     // NK-116: torches along the wall (village side): distance by stage, none within gateClear of a gate;
     // within reach of a hurt gate they burn low (smoke: every second one, at `low`) or go out (broken).
     single: 36, // NK-116: half length of a single palisade across a road (drawn as a short wall)
+    // QA 15.12.: no log of a single palisade stands in a building drawn before it: `half` px to each side of the building,
+    // from `top` px above its spot to its foot `foot` px below; a wall running away from the viewer keeps `clear` px more,
+    // so its tips do not spear the body (log height + tip).
+    hide: { half: 22, top: 70, foot: 22, clear: 26 },
     torch: { step: { wood: 84, stone: 68, fort: 56 }, inset: 12, gateClear: 40, reach: 110, low: 0.55,
       height: 24, drop: 6, poolRx: 58, poolRy: 34, halo: 22, pool: 0.75, flicker: 0.12,
       // NK-119 (QA 13.12.): flame and pole large enough to count the torches at start zoom.
@@ -443,7 +447,7 @@ export const THEME = {
     // NK-124 (QA 13.12.): larger and lighter, so they read at start zoom; two on a short wall. An attack on a building within
     // `watch` px of the wall calls them too: the lantern turns there as a `beam` (cone up to `length` px, `width` of it wide).
     guard: { span: { wood: 100, stone: 85, fort: 70 }, max: 9, margin: 14, walk: 9, run: 70, reach: 260, flank: 40,
-      scale: 3.2, lamp: 26, watch: 180, beam: { min: 24, length: 120, width: 0.36, spot: 28, light: 1 } },
+      scale: 2.3, lamp: 26, watch: 180, beam: { min: 24, length: 120, width: 0.36, spot: 28, light: 1 } },
     // NK-162: a small door (postern) where a village lane passes through a wall: `samples` steps per lane, none within `gateClear`
     // of a road gate or `endClear` of a wall end, doors closer than `merge` become one; no torch within `torchClear` (the door has a lamp).
     // Door `half` width and `height` by stage, a lamp `lamp` px right of it at `lampHeight`.

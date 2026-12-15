@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.136.1 · 2026-12-15 · Die Palisade sticht nicht mehr durch den Turm
+
+- Steht ein Turm oder Haus direkt neben einer Palisade, endet die Palisade an seinem Fuß. Vorher liefen die Spitzen der hinteren Stämme mitten durch den Turm.
+- Stämme hinter einem Gebäude zeichnet das Spiel nicht mehr über das Gebäude. Das Seil endet dort, wo die Stämme enden.
+- Die Wachen auf der Mauer sind kleiner (etwa so groß wie die Dorfbewohner). Sie verdecken die Palisade nicht mehr.
+
 ## v0.136.0 · 2026-12-15 · Palisade aus echten Stämmen
 
 - Die Holzpalisade ist jetzt eine Reihe runder Stämme: helle Kante zum Licht, dunkle Seite, Rindenringe und eine angespitzte Spitze aus hellem Schnittholz. Zwei Seile binden die Stämme, mit Knoten an jedem zweiten Stamm. Am Fuß wächst Gras.

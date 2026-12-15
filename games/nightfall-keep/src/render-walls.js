@@ -423,6 +423,7 @@ function wallPic(line, kind, night, gates = []) {
   const { start, end } = line; const M = THEME.masonry; const W = THEME.wall;
   let key = `${start.x},${start.y},${end.x},${end.y},${kind},${night},${pal(kind === 'stone' || kind === 'fort' ? 'masonryTop' : 'stakeCut')[night]}`;
   for (const g of gates) key += `|${g.x | 0},${g.y | 0}`;
+  for (const p of line.hide ?? []) key += `/${p.x | 0},${p.y | 0}`;
   let pic = wallPics.get(key);
   const now = performance.now();
   if (pic) { pic.seen = now; return pic; }
@@ -459,7 +460,7 @@ const spikeReach = (level) => 8 + level * 3;
 
 /** NK-173: the body of a wooden wall – plank walk on the village side, logs with rope lashings, grass at the foot and,
  * on the spikes path, sharpened poles leaning out (`spikes` = level, 0 = none). Painted once (or live for the build ghost). */
-function paintWoodWall(ctx, { start, end }, t, gates, spikes) {
+function paintWoodWall(ctx, { start, end, hide }, t, gates, spikes) {
   const W = THEME.wall; const { walk } = W;
   const dx = end.x - start.x; const dy = end.y - start.y; const len = Math.hypot(dx, dy) || 1;
   const ux = dx / len; const uy = dy / len;
@@ -491,7 +492,7 @@ function paintWoodWall(ctx, { start, end }, t, gates, spikes) {
     }
   };
   if (oy + walk.lift <= 0) board(); // the walk lies behind the logs
-  drawStakes(ctx, start, end, t, gates);
+  drawStakes(ctx, start, end, t, gates, hide);
   if (oy + walk.lift > 0) board();
   if (!spikes) return;
   // Sharpened poles lean out to both sides: dark pole, light cut tip.
@@ -583,9 +584,11 @@ export function drawWallLine(ctx, line, t, glow, building = null, gates = [], no
   ctx.restore();
 }
 
-/** NK-173: where the logs of a palisade from a to b stand, back to front: `{ x, y, h, seed }` (none within a gate). Pure, tested. */
-export function palisadeLogs(a, b, gates = []) {
-  const { gap, height, jitter, lean, zigzag } = THEME.wall;
+/** NK-173: where the logs of a palisade from a to b stand, back to front: `{ x, y, h, seed, d }` (none within a gate). Pure, tested.
+ * QA 15.12.: `hide` = buildings drawn before this wall. No log stands where it would stick into one of them: behind its foot
+ * (the building covers it), and, for a wall running away from the viewer, so close in front that its tips spear the body. */
+export function palisadeLogs(a, b, gates = [], hide = []) {
+  const { gap, height, jitter, lean, zigzag } = THEME.wall; const H = THEME.wall.hide;
   if (b.y < a.y) [a, b] = [b, a];
   const dx = b.x - a.x; const dy = b.y - a.y; const len = Math.hypot(dx, dy) || 1;
   const ux = dx / len; const uy = dy / len; const face = Math.abs(ux);
@@ -597,7 +600,9 @@ export function palisadeLogs(a, b, gates = []) {
     const d = (i / n) * len; const side = (rnd(i, 5) - 0.5) * 2 * lean + (i % 2 ? zigzag : -zigzag) * (double ? 1 : 1 - face);
     const x = a.x + ux * d - uy * side; const y = a.y + uy * d + ux * side;
     if (gates.some(g => Math.hypot(g.x - x, g.y - y) < THEME.wall.gate.wood.half)) continue; // the road passes the gate
-    logs.push({ x, y, h: height + rnd(i, 3) * jitter, seed: i });
+    const clear = double ? H.clear : 0;
+    if (hide.some(p => Math.abs(p.x - x) < H.half && y > p.y - H.top && y < p.y + H.foot + clear)) continue;
+    logs.push({ x, y, h: height + rnd(i, 3) * jitter, seed: i, d });
   }
   return double ? logs.sort((p, q) => p.y - q.y) : logs;
 }
@@ -621,11 +626,12 @@ function drawLog(ctx, x, y, w, h, tip, t, seed, dark = rnd(seed, 11) < THEME.wal
 }
 
 /** Upright pointed logs from a to b, back to front, lit from the upper left; rope lashings where the wall faces the viewer. */
-export function drawStakes(ctx, a, b, t, gates = []) {
-  const { width, tip, rails, knot } = THEME.wall;
+export function drawStakes(ctx, a, b, t, gates = [], hide = []) {
+  const { width, tip, rails, knot, gap } = THEME.wall;
   if (b.y < a.y) [a, b] = [b, a];
-  const face = Math.abs(b.x - a.x) / (Math.hypot(b.x - a.x, b.y - a.y) || 1);
-  const logs = palisadeLogs(a, b, gates);
+  const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+  const face = Math.abs(b.x - a.x) / len;
+  const logs = palisadeLogs(a, b, gates, hide);
   const w = width / 2;
   for (const g of logs) drawLog(ctx, g.x, g.y, w, g.h, tip, t, g.seed);
   if (face < 0.2) return;
@@ -635,9 +641,18 @@ export function drawStakes(ctx, a, b, t, gates = []) {
   for (const [lw, c] of [[3, col('bridgeDark', t)], [1.6, col('rope', t)]]) {
     ctx.strokeStyle = c; ctx.lineWidth = lw;
     ctx.beginPath();
-    for (const r of rails) {
-      const lift = THEME.wall.height * r;
-      ctx.moveTo(a.x, a.y - lift); ctx.lineTo(b.x, b.y - lift);
+    // One rope per run of standing logs: it stops at a gate or a hidden stretch.
+    const ux = (b.x - a.x) / len; const uy = (b.y - a.y) / len;
+    const along = logs.slice().sort((p, q) => p.seed - q.seed);
+    for (let i = 0; i < along.length; i++) {
+      const first = along[i];
+      while (i + 1 < along.length && along[i + 1].seed === along[i].seed + 1) i++;
+      const d0 = first.d < gap ? 0 : first.d - gap / 2;
+      const d1 = along[i].d > len - gap ? len : along[i].d + gap / 2;
+      for (const r of rails) {
+        const lift = THEME.wall.height * r;
+        ctx.moveTo(a.x + ux * d0, a.y + uy * d0 - lift); ctx.lineTo(a.x + ux * d1, a.y + uy * d1 - lift);
+      }
     }
     ctx.stroke();
   }

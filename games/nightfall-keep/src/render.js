@@ -5,7 +5,7 @@ import { createBattlePainter } from './render-battle.js';
 import { createPreviewPainter } from './render-preview.js';
 // Drawing only – never mutates game state. Colours come from theme.js (ART.md: pastel fairy-tale realm).
 import { CONFIG } from './config.js';
-import { oval, softLight, strikeLines, synergyText, archerBow, drawPool, lightPool, hitShake, depthOrder, drawPuff } from './drawing.js';
+import { oval, softLight, strikeLines, synergyText, archerBow, drawPool, lightPool, hitShake, depthOrder, depthY, drawPuff } from './drawing.js';
 import { THEME, alpha, mix, blendPalette } from './theme.js';
 import { applyCamera } from './engine/camera.js';
 import { attackEntrance, pointOnPath, mapBounds } from './sim/map.js';
@@ -372,11 +372,19 @@ export function createRenderer(canvas) {
     ctx.beginPath(); ctx.arc(x, y, 4, 0, TAU); ctx.fill();
   }
 
-  function drawPalisade(s, now) {
+  function drawPalisade(state, s, now) {
     // NK-116: a single palisade is a short wall across the road – upright stakes (or masonry), no gate, torches at night.
     const px = -s.uy; const py = s.ux;
-    const half = THEME.wall.single;
-    drawWallLine(ctx, { start: { x: s.x - px * half, y: s.y - py * half }, end: { x: s.x + px * half, y: s.y + py * half } },
+    const half = THEME.wall.single; const H = THEME.wall.hide;
+    // QA 15.12.: the buildings drawn before this wall (it counts at its front end, `depthY`) – its logs leave room for them.
+    const hide = [];
+    const key = depthY(s);
+    for (const o of state.slots) {
+      const b = o.building;
+      if (o === s || !b || b.ruined || o.kind === 'wall' || depthY(o) > key) continue;
+      if (Math.abs(o.x - s.x) < half + H.half && Math.abs(o.y - s.y) < half + H.top + H.foot + H.clear) hide.push(o);
+    }
+    drawWallLine(ctx, { start: { x: s.x - px * half, y: s.y - py * half }, end: { x: s.x + px * half, y: s.y + py * half }, hide },
       blend, glow, s.building, [], now);
   }
 
@@ -650,7 +658,7 @@ export function createRenderer(canvas) {
       }
     } else if (b.type === 'palisade') {
       // A wall line is drawn whole by drawWallLine (its gates shake when hit); a single palisade is drawn here.
-      if (!s.wallLine) drawPalisade(s, now);
+      if (!s.wallLine) drawPalisade(state, s, now);
     }
     else if (b.type === 'gate') drawGate(s);
     else if (b.type === 'fireTrap') drawTrap(s);
