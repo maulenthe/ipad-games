@@ -7,10 +7,10 @@ import { def, centerOf, getNetwork, netRadius } from './sim/network.js';
 import { talentAdd } from './sim/talents.js';
 import { statsFor } from './sim/towers.js';
 import { depotGain, gainLabel } from './netplan.js';
-import { wouldBreak } from './sim/challenge.js';
+import { wouldBreak, buildRoom } from './sim/challenge.js';
 import { netReach } from './netgap.js';
-import { getMap } from './sim/map.js';
-import { airGain } from './airview.js';
+import { getMap, TERRAIN } from './sim/map.js';
+import { airGain, airSamples } from './airview.js';
 
 /**
  * QA-Spaß 08.12. (Eisenkessel, „Nord + Süd“): indices of the ground routes a tower at (cx, cy) reaches, i.e. some
@@ -69,7 +69,7 @@ export function placementPreview(state, type, col, row) {
   const p = {
     type, col, row, size, cx: col + size / 2, cy: row + size / 2,
     ok: check.ok, reason: check.ok ? null : check.reason,
-    range: 0, minRange: 0, airRange: 0, air: 0, net: 0, reach: null, support: 0, signal: false, service: false, serves: null, gain: null, label: null, fronts: null,
+    range: 0, minRange: 0, airRange: 0, air: 0, airTwice: false, net: 0, reach: null, support: 0, signal: false, service: false, serves: null, gain: null, label: null, fronts: null,
     breaks: check.ok && wouldBreak(state, { type: 'build', building: type }), // map challenge (third star)
   };
   if (!d) return p;
@@ -83,7 +83,11 @@ export function placementPreview(state, type, col, row) {
     if (map?.air) {
       p.airRange = p.range;
       p.air = airGain(state, map, p.cx, p.cy, p.range);
-      if (check.ok) p.label = p.air > 1 ? t('Luftweg +{n} Felder', { n: p.air }) : p.air === 1 ? t('Luftweg +1 Feld') : t('Trifft keinen neuen Luftweg');
+      // QA-Spaß 15.12. (Gletscher W20, the flak „Flak ›“ pins beside the works): every flyer passes every flak, so a
+      // second flak on a covered stretch is no mistake – „Luftweg doppelt gedeckt“ with ✓, not „⚠ Trifft keinen …“.
+      p.airTwice = !p.air && airReach(map, p.cx, p.cy, p.range) > 0;
+      if (check.ok) p.label = p.air > 1 ? t('Luftweg +{n} Felder', { n: p.air }) : p.air === 1 ? t('Luftweg +1 Feld')
+        : p.airTwice ? t('Luftweg doppelt gedeckt') : t('Trifft keinen neuen Luftweg');
     }
     if (!d.tower.air && check.ok) {
       const gm = getMap(state.mapId);
@@ -115,6 +119,42 @@ export function placementPreview(state, type, col, row) {
   }
   if (p.breaks) p.label = `${p.label ? `${p.label} · ` : ''}${t('⚠ verfehlt die Herausforderung')}`;
   return p;
+}
+
+/** Samples of the air route within r of (cx, cy) – how long a flyer stays in reach. */
+function airReach(map, cx, cy, r) {
+  const s = airSamples(map);
+  const r2 = r * r + 1e-9;
+  let n = 0;
+  for (let i = 0; s && i < s.length; i += 2) if ((s[i] - cx) ** 2 + (s[i + 1] - cy) ** 2 <= r2) n++;
+  return n;
+}
+
+/**
+ * QA-Spaß 15.12. (Gletscher W20, „Zeigen ›“ at „baue Flak“ only moved the map): the free ground tile in the network
+ * for one more air tower `type`. Every flyer passes every flak, so overlap costs nothing: the tile with the longest air
+ * route in reach wins, then the one nearest the works of its ammo (it is fed first; measured: three flak beside the
+ * Gletscher flak works hold W20 without loss, spread over the open stretches −7 ♥). { col, row }, or null (no air
+ * route, no room, no tile in reach).
+ */
+export function airSpot(state, type) {
+  const map = getMap(state.mapId);
+  if (!map.air || !def(type)?.tower?.air || buildRoom(state, type) <= 0) return null;
+  const ammo = def(type).tower.ammo;
+  const works = state.buildings.filter((b) => def(b.type).recipe?.out?.[ammo]);
+  const range = statsFor(type, 0, 0).range;
+  let best = null;
+  for (let row = 0; row < map.rows; row++) {
+    for (let col = 0; col < map.cols; col++) {
+      if (map.terrainAt(col, row) !== TERRAIN.ground) continue;
+      const all = airReach(map, col + 0.5, row + 0.5, range);
+      if (!all || (best && all < best.all)) continue;
+      const d = works.length ? Math.min(...works.map((b) => Math.hypot(b.col - col, b.row - row))) : 0;
+      if (best && all === best.all && d >= best.d) continue;
+      if (checkPlacement(state, type, col, row).ok) best = { col, row, all, d };
+    }
+  }
+  return best && { col: best.col, row: best.row };
 }
 
 /**

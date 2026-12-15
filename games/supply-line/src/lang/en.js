@@ -744,6 +744,7 @@ export const EN = {
     'Luftweg +{n} Felder': 'Air route +{n} tiles',
     'Luftweg +1 Feld': 'Air route +1 tile',
     'Trifft keinen neuen Luftweg': 'Covers no new air route',
+    'Luftweg doppelt gedeckt': 'Air route covered twice',
     'Trifft keinen Weg': 'Reaches no path',
     'Trifft {names}': 'Hits {names}',
     'Trifft nur {names}': 'Hits only {names}',

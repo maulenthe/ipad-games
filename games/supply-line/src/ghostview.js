@@ -84,7 +84,7 @@ export function createGhostView(ctx, { zoom, badge, signs }) {
     }
     // ART Z (Art 13.12.): the ghost's text is a plate sign – above the ghost (the finger is below), never a chip.
     if (g.label) {
-      const good = !g.breaks && ((g.gain && g.gain.count) || g.air > 0 || g.fronts?.length);
+      const good = !g.breaks && ((g.gain && g.gain.count) || g.air > 0 || g.airTwice || g.fronts?.length);
       signs.push({ text: `${good ? '✓' : '⚠'} ${g.label}`, mark: good ? '✓' : '⚠', kind: good ? 'good' : 'lack', x: cx, y: cy, r: s / 2, hold: true, up: true, key: 'ghost' });
     }
   }

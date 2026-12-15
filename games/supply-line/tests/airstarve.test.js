@@ -12,6 +12,7 @@ import { forecastRun } from '../src/sim/forecast.js';
 import { ammoBalance, starveBalance, rootBalance, balanceLevel, forecastNext } from '../src/sim/supply.js';
 import { createSupplyPreview } from '../src/supplypreview.js';
 import { EN } from '../src/lang/en.js';
+import { airSpot, placementPreview } from '../src/placement.js';
 
 // QA's state: STAY_G to W17, the Kettenplan to the north vein, W18 and W19 played – the build phase before W20.
 let s = null;
@@ -96,4 +97,34 @@ test('mine card under „Mine ›“: Schrapnell, what the works made, what the 
   // a tower card is not touched
   const bolts = ammoBalance(pre, 'crossbow', f.needs);
   assert.deepEqual(rootBalance({ ...bolts }, f.starve), { ...bolts });
+});
+
+// QA-Spaß 15.12. (v0.359.0): „Zeigen ›“ at „baue Flak“ only moved the map to the middle – no flak chosen, no place.
+test('„Flak ›“: the preview leads to the flak, airSpot puts it under the air route, three such flak hold W20', () => {
+  const spot = forecastRun(JSON.parse(PRE)).starve.spot;
+  const t = after([['mine', spot.col, spot.row]]);
+  const out = preview(forecastRun(t))(t);
+  assert.equal(out.cause, 'Flieger brechen durch · baue Flak');
+  assert.equal(out.go, 'Flak ›');
+  assert.equal(out.show, true);
+  assert.deepEqual(out.pole, { tower: 'flak', air: true, field: true });
+  const spots = [];
+  for (let i = 0; i < 3; i++) {
+    const at = airSpot(t, 'flak');
+    assert.ok(at, `flak ${i + 1} has a tile`);
+    spots.push({ ...at, label: placementPreview(t, 'flak', at.col, at.row).label });
+    assert.ok(applyAction(t, { type: 'build', building: 'flak', col: at.col, row: at.row }).ok, `${at.col},${at.row}`);
+  }
+  assert.ok(spots.every((p) => Math.abs(p.row + 0.5 - 21.5) < 1), `on the air route (row 21): ${JSON.stringify(spots)}`);
+  // the pinned flak never warns „⚠ Trifft keinen neuen Luftweg“ – a second flak on a covered stretch hits every flyer too
+  assert.ok(spots.every((p) => /^Luftweg (\+\d+ Felder?|\+1 Feld|doppelt gedeckt)$/.test(p.label)), JSON.stringify(spots));
+  assert.equal(EN.text['Luftweg doppelt gedeckt'], 'Air route covered twice');
+  const lost = playW20(t);
+  assert.ok(lost <= 2, `mine + 3 flak where „Flak ›“ points: −${lost} ♥ (${JSON.stringify(spots)})`);
+});
+
+test('airSpot: null without an air route or for a ground tower', () => {
+  const pre = JSON.parse(PRE);
+  assert.equal(airSpot(pre, 'crossbow'), null);
+  assert.equal(airSpot({ ...pre, mapId: 'kohlental' }, 'flak'), null);
 });

@@ -4,7 +4,8 @@ import { CONFIG } from './config.js';
 import { t, low } from './i18n.js';
 import { forecastLine, forecastLevel, forecastHead, barLevel, needBar, livesCause, emptyLine, FORECAST_OK_HINT, holdsView } from './wavebar.js';
 import { missingLink, linkAdvice } from './sim/supply.js';
-import { supplyCheck, supplyLine } from './sim/stats.js';
+import { supplyCheck, supplyLine, counterTower } from './sim/stats.js';
+import { isUnlocked } from './sim/buildings.js';
 import { forecastable } from './sim/forecast.js';
 import { forecastAmmoCause, armorWord, stormLine, broodLine, broodAct, airWord, airName } from './sim/breach.js';
 import { supplyStep, stepTarget } from './netplan.js';
@@ -115,6 +116,12 @@ export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice
           // works and its input, „Mine ›“ glides to a free tile for the root of the chain and chooses it (sim/airstarve.js).
           if (f.starve) Object.assign(out, { cause: starveWord(f.air, f.starve), show: true, pole: f.starve.spot ? { ...f.starve.spot, field: true } : null,
             go: f.starve.spot ? `${CONFIG.buildings[f.starve.root].short ?? CONFIG.buildings[f.starve.root].name} ›` : null });
+          // QA-Spaß 15.12. (Gletscher W20, „Zeigen ›“ at „baue Flak“ only moved the map): „Flak ›“ chooses the flak and
+          // pins it on the free tile that covers the most open air route (main.js onSupplyTap → placement.js airSpot).
+          else {
+            const tw = counterTower(st, f.air.type);
+            if (CONFIG.buildings[tw]?.tower?.air && isUnlocked(st, tw)) Object.assign(out, { show: true, pole: { tower: tw, air: true, field: true }, go: `${CONFIG.buildings[tw].short} ›` });
+          }
         }
         return out;
       }

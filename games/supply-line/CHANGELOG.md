@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.359.4 – 2026-12-15 · „Flak ›“ zeigt den Bauplatz
+- **Sagt die Vorschau „Flieger brechen durch · baue Flak“, führt der Knopf jetzt zur Flak.** Er heißt „Flak ›“. Ein Tipp wählt die Flak und setzt sie auf das freie Feld unter der Fluglinie, das am nächsten am Flakwerk liegt. Ein Tipp auf ✓ baut sie. Vorher fuhr „Zeigen ›“ nur die Karte zur Mitte.
+- **Eine zweite Flak auf derselben Strecke ist kein Fehler.** Jeder Flieger fliegt an jeder Flak vorbei. Die Bau-Vorschau sagt darum „✓ Luftweg doppelt gedeckt“ statt „⚠ Trifft keinen neuen Luftweg“.
+- Gemessen auf dem Gletscher vor Welle 20: Mine an der Nordader und 3 Flak dort, wohin „Flak ›“ zeigt, halten die Welle ohne Verlust. 3 Flak verteilt auf die offenen Strecken kosten 7 ♥.
+
 ## v0.359.3 – 2026-12-15 · Die Minen-Karte spricht von Schrapnell
 - **Nach „Mine ›“ sagt die Karte der Erzmine dasselbe wie die Vorschau.** Auf dem Gletscher vor Welle 20 sprach sie von Granaten und sagte „kein Zuwachs: Schmelze fehlt“. Jetzt zeigt sie „Schrapnell pro Minute“: was das Flakwerk wirklich herstellt (0) und was es mit dieser Mine herstellt (bis 75), dazu „Flakwerk bekommt zu wenig Eisen“.
 - **Ein Hinweis unter der Munitions-Leiste steht in einer eigenen Zeile.** Er läuft nicht mehr über den Rand.

@@ -54,7 +54,7 @@ import { normalizeStars, nextMap, isGuided, menuDifficulty, endlessGoal } from '
 import { arsenalFill } from './sim/logistics.js';
 import { watchStores } from './storewatch.js';
 import { challengeOf, challengeText, buildLimit } from './sim/challenge.js';
-import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
+import { placementPreview, confirmPlace, buildTap, coversBuildable, airSpot } from './placement.js';
 import { feedCause } from './feedcause.js';
 import { depotSuggestions, suggestionText, stageGain, freshSpots, spotsLabel } from './netplan.js';
 import { createInfoModel, fmtNum, goodName, toolNote } from './infomodel.js';
@@ -429,12 +429,15 @@ const ui = createUI(document.getElementById('ui'), {
   },
   onGateSign(route, kind) { if (kind === 'entry') glideToEntry(route); else glideToGate(route); },
   onSupplyTap(pole) {
-    if (!pole) { showDryTowers(); return; }
+    // QA-Spaß 15.12. (Gletscher W20): „Flak ›“ – the flak on the tile with the most open air route, pinned when its chain stands.
+    if (pole?.air) pole = { ...pole, ...airSpot(state, pole.tower), pin: !chainPlan(state, pole.tower) };
+    if (!pole || pole.col == null) { showDryTowers(); return; }
     // QA-Spaß 15.12. (Gletscher W17, „Erz fehlt“): „Zeigen ›“ does what a tap on the pole does – glide there, wave its
     // pennant once (ART AG2) and choose the tower whose Kettenplan runs over the poles.
     tool = pole.tower; ghost = null; selectedId = null;
     glideTo({ x: (pole.col + 0.5) * T, y: (pole.row + 0.5) * T, zoom: cam.zoom });
     if (!pole.field) renderer.wavePole(pole.col, pole.row, performance.now() / 1000); // field: a free tile (sim/airstarve.js)
+    if (pole.pin) pinGhost(pole.col, pole.row);
   },
   /** QA-Spaß 06.12. (Frostsee): ★ from the wave preview – this works first, the rivals lose their ★. */
   onSteer(id, rivals) {
