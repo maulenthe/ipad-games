@@ -80,6 +80,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- Winter bei Tag: Netzkanten-Saum ≤ 1,3 : 1 auch auf dem Gletscher-Eis, keine Schneezäune bei Tag (Art 15.12.), Test in `day-plate.test.js` – v0.359.2
 - Fehler-Paket Lesbarkeit IV: Flak-Symbol im Endfenster, Rezept zuerst, „N ♥ gerettet“, Leiste nicht mehr abgeschnitten, 3 englische Texte, Test `polish-iv.test.js` – v0.359.1
 - Salzküste: Die Lagune ist ein Salzgarten – Damm mit Schleuse, 6 Becken bis zur Salzkruste mit Kegeln (ART AH1–AH3), Test `salt-garden.test.js` – v0.359.0
 - Gletscher: Wimpel weht an freien Stangen, Trefferfläche ≥ 44 px, „Erz fehlt“ führt per „Zeigen ›“ zur Stange (ART AG2, QA-Idee 15.12.), Test `pennant.test.js` – v0.358.0

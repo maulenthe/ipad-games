@@ -190,7 +190,13 @@ test('AG1: the snow edge runs on the network border, never on the path, a gate o
   assert.equal(biomeOf('winter').light.rim, undefined, 'night keeps its lamp light');
   assert.ok(S.step <= 0.25, 'points every ≤ 0.25 tiles');
   const g = biomeOf('winterDay').ground;
-  assert.ok(contrast(over(g, S.light, S.lightA), g) <= 1.3, `light seam ≤ 1.3 : 1 (${contrast(over(g, S.light, S.lightA), g).toFixed(2)})`);
+  // POLISH (Art 15.12., Gletscher W8): on the glacier ice the seam read as a net of white arcs – ≤ 1.3 : 1 there too.
+  for (const ground of [g, THEME.winterArtDay.glacier.fill]) {
+    const k = contrast(over(ground, S.light, S.lightA), ground);
+    assert.ok(k <= 1.3, `light seam on ${ground} ≤ 1.3 : 1 (${k.toFixed(2)})`);
+  }
+  assert.equal(THEME.winterArtDay.fence.share, 0, 'by day no snow fences (dark scratches); night keeps them');
+  assert.ok(THEME.winterArt.fence.share > 0);
   const map = getMap('frostsee');
   const a = { x: 26.5, y: 5.5, r: 5 };
   const b = { x: 31.5, y: 5.5, r: 3 };

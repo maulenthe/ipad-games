@@ -481,6 +481,7 @@ export function fenceSpots(map) {
 /** A row of 5 short posts across the wind (from west-north-west) with a snow drift on its lee side. */
 function drawFences(g, map, T) {
   const F = W.fence;
+  if (!F.share) return;
   const wind = 0.38; // lee direction (≈ ESE), as the drifts in render.js
   const ax = -Math.sin(wind);
   const ay = Math.cos(wind); // along the fence: across the wind

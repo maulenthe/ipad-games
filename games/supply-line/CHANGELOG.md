@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.359.2 – 2026-12-15 · Ruhiges Eis bei Tag
+- **Auf dem Gletscher-Eis liegt kein Netz aus weißen Bögen mehr.** Der helle Saum an der Netzkante ist bei Tag halb so stark. Auf dem Eis war er viel zu hell und kreuzte die Fließbänder. Der Schattensaum zeigt die Kante weiter.
+- **Bei Tag stehen keine Schneezäune mehr auf den Winterkarten.** Sie lasen sich als dunkle Kratzer im Schnee. Den Weg zeigen jetzt die Stangen. In der Polarnacht bleiben die Zäune.
+
 ## v0.359.1 – 2026-12-15 · Das Endfenster zeigt die Flak
 - **Verlierst du gegen Flieger, zeigt das Endfenster das Flak-Symbol.** Vorher stand dort ein leeres graues Quadrat. Fällt die Front gegen einen Boss und seine Brut, zeigt das Fenster den Boss.
 - **Im Kasten „Durchbruch“ steht zuerst, was gegen den Durchbruch hilft.** Ungenutzte Forschungspunkte stehen danach in einer eigenen, grauen Zeile.

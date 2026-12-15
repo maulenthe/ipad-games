@@ -180,9 +180,10 @@ const BIOMES = {
     feature: { kind: 'drifts', color: 'rgba(255,255,255,0.35)', lee: null, share: 0.06, len: [1.5, 1.5], width: 2 }, // Q3: no lee line
     light: { glow: '#ffc06a', glowA: 0, blend: 'color', dusk: '#a9b5c3', duskA: 0.30, pathShare: 0.5,
       pool: { color: '#ffe2a8', alpha: 0.10, depot: 0.6, hq: 1.2, blend: 'soft-light' },
+      // POLISH (Art 15.12.): lightA 0.55 → 0.25 – on the glacier ice the seam was 1.61 : 1, a net of white arcs.
       // ART AG1 (15.12.): the edge is a snow edge, not a fence – light seam inside (lightW px, lightIn tiles in), shadow
       // band outside (band tiles, two strokes: near at full, far at farA – soft to 0). Points every step tiles.
-      rim: { step: 0.25, light: '#ffffff', lightA: 0.55, lightW: 2, lightIn: 0.05, shadow: 'rgba(40,55,90,0.16)', band: 0.15, farA: 0.4 } },
+      rim: { step: 0.25, light: '#ffffff', lightA: 0.25, lightW: 2, lightIn: 0.05, shadow: 'rgba(40,55,90,0.16)', band: 0.15, farA: 0.4 } },
     // ART W3 „Gegner und Effekte auf Schnee“: cloth on snow is only ≈ 1.2 : 1 – contour and a stronger shadow carry the
     // flyer; a hit is a white snow breath (Ø size tiles, alpha → 0 in life s, ≤ max live) instead of gold sparks;
     // smoke around slowed enemies @ smokeA.
@@ -262,6 +263,7 @@ const WINTER_DAY_ART = {
   // Links over the ice by day: a slate-blue dashed line (the colour of the water to come), a white disc with a ring.
   thaw: { ...WINTER_ART.thaw, line: '#2f5f75', alpha: 0.8, disc: '#f1f4f6', ring: '#2f5f75', crack: '#2f5f75' },
   loco: { ...WINTER_ART.loco, body: '#4a413b', snowA: 0.7 },
+  fence: { ...WINTER_ART.fence, share: 0 }, // POLISH (Art 15.12.): by day the snow fences read as dark scratches – the poles mark the way (AG2)
   snow: '#ffffff',
   // ART W2 „Spur im Schnee“ (wayview.js): under every way a track per stage – sizes in tiles, a = opacity.
   // 0 Fußspur: dot pairs every `step` (no dashed line), 1 Furche with a soft edge (px), 2 geräumtes Bett with a white
