@@ -6,6 +6,7 @@
 import { CONFIG } from './config.js';
 import { THEME } from './theme.js';
 import { TERRAIN } from './sim/map.js';
+import { landPieces, landDrawings } from './mountainview.js';
 
 const S = CONFIG.scenery;
 const TAU = Math.PI * 2;
@@ -97,6 +98,8 @@ export function sceneryOf(map) {
       break;
     }
   }
+  // ART AF2/AF3: the mountain by day – rock heads on the domes, dwarf pines, boulders (no group, no window)
+  if (map.look === 'mountainDay') pieces.push(...landPieces(map, isFree));
   // QA-Spaß 15.12.: a map with a `trail` (Gletscher) marks its safe way with poles – no group, no window.
   for (const [col, row] of map.trail ?? []) pieces.push({ col, row, kind: 'pole', window: false, group: -1, trail: true });
   cache.set(map.id, pieces);
@@ -132,7 +135,7 @@ export function drawScenery(g, map, T, hidden, trail = false) {
     const sh = { body: L.shadow, roof: L.shadow, line: L.shadow };
     g.strokeStyle = sh.line;
     g.translate(L.drop[0] * T, L.drop[1] * T);
-    sceneryOf(map).forEach((p, i) => { if (!hidden?.has(i) && !!p.trail === trail) piece[p.kind](g, p.col * T, p.row * T, T, sh, { ...C, windowDark: L.shadow }); });
+    sceneryOf(map).forEach((p, i) => { if (!hidden?.has(i) && !!p.trail === trail) piece[p.kind](g, p.col * T, p.row * T, T, sh, { ...C, windowDark: L.shadow }, p); });
     g.translate(-L.drop[0] * T, -L.drop[1] * T);
   }
   g.lineWidth = C.outlineW;
@@ -142,7 +145,7 @@ export function drawScenery(g, map, T, hidden, trail = false) {
   sceneryOf(map).forEach((p, i) => {
     if (hidden?.has(i) || !!p.trail !== trail) return;
     const x = p.col * T, y = p.row * T;
-    piece[p.kind](g, x, y, T, L, Cw);
+    piece[p.kind](g, x, y, T, L, Cw, p);
   });
   g.restore();
 }
@@ -294,6 +297,7 @@ const piece = {
   fence: (g, x, y, T, L, C) => fence(g, x, y, T, L, C),
   snowfence: (g, x, y, T, L, C) => fence(g, x, y, T, L, C, true),
   cart, wall, boat, woodpile,
+  ...landDrawings, // ART AF2/AF3: rockhead, boulder, latsche
 };
 
 /**

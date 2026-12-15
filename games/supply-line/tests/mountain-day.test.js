@@ -111,3 +111,60 @@ test('AF4: the massif by day – light faces, a scree fan at its foot (1 tile, i
     assert.ok(x >= m.col * T && x <= (m.col + m.w) * T, 'inside the block width');
   }
 });
+
+// ART AF2 + AF3: rock heads on the domes, dwarf pines and boulders on free ground (scenery pieces: a building hides them).
+test('AF2/AF3: land pieces only on mountain maps by day, within the limits of ART AF3', async () => {
+  const { sceneryOf } = await import('../src/sceneryview.js');
+  const { domeSpots, pineCrowns, headBlocks } = await import('../src/mountainview.js');
+  const { CONFIG } = await import('../src/config.js');
+  const A = THEME.mountainArt.land;
+  for (const id of Object.keys(CONFIG.maps)) {
+    const m = getMap(id);
+    const land = sceneryOf(m).filter((p) => p.wild);
+    if (m.look !== 'mountainDay') { assert.equal(land.length, 0, `${id}: no mountain pieces`); continue; }
+    const pines = land.filter((p) => p.kind === 'latsche');
+    const rocks = land.filter((p) => p.kind === 'boulder');
+    assert.ok(pines.length >= 3 && pines.length <= A.groups, `${id}: ${pines.length} pine groups`);
+    assert.ok(rocks.reduce((s, p) => s + p.n, 0) <= A.boulders, `${id}: boulders`);
+    const free = m.cols * m.rows;
+    const crownArea = pines.reduce((s, p) => s + pineCrowns(0, 0, 1, p).reduce((a, [, , r]) => a + Math.PI * r * r, 0), 0);
+    assert.ok(crownArea / free <= 0.10, `${id}: pines ≤ 10 % of the land`);
+    for (const p of land) {
+      if (p.kind === 'rockhead') continue;
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) assert.notEqual(m.terrainAt(p.col + dc, p.row + dr), TERRAIN.forest, `${id}: ${p.kind} at a forest`);
+      }
+      assert.ok(Math.abs(p.col + 1 - (m.hq.col + 1)) > A.hqGap || Math.abs(p.row + 1 - (m.hq.row + 1)) > A.hqGap, `${id}: near the HQ`);
+    }
+    for (const p of pines) {
+      assert.ok(p.n >= 2 && p.n <= 9);
+      for (const [x, y, r] of pineCrowns(0, 0, 1, p)) {
+        assert.ok(r * 2 >= 0.26 && r * 2 <= 0.38, 'crown Ø 0.26–0.38 (forest ≥ 0.45)');
+        assert.ok(Math.hypot(x - 0.5 - p.dx, y - 0.5 - p.dy) <= 1.2, 'a tight group');
+      }
+      for (const q of pines) {
+        if (q !== p) assert.ok(Math.hypot(q.col + q.dx - p.col - p.dx, q.row + q.dy - p.row - p.dy) >= A.groupGap - 1e-9, `${id}: groups apart`);
+      }
+    }
+    const domes = domeSpots(m, THEME.biomes.mountainDay.feature);
+    assert.equal(land.filter((p) => p.kind === 'rockhead').length, domes.length, `${id}: a rock head on every dome`);
+    for (const p of land.filter((q) => q.kind === 'rockhead')) {
+      const pts = headBlocks(0, 0, 1, p).flat();
+      const xs = pts.map(([x]) => x);
+      const ys = pts.map(([, y]) => y);
+      assert.ok(Math.max(...xs) - Math.min(...xs) <= 0.85 && Math.max(...ys) - Math.min(...ys) <= 0.85, 'Ø ≤ 0.8 tiles');
+    }
+  }
+  // the Bergpass: the foot of the slope gets pines (cols 11–14 west of the slope), the massif one in front of it
+  const berg = sceneryOf(map).filter((p) => p.kind === 'latsche');
+  assert.ok(berg.some((p) => p.col + 0.5 + p.dx >= c0 - 4 && p.col + 0.5 + p.dx <= c0 - 1 && p.row < r0 + h), 'pines at the foot');
+  const { landmarkOf } = await import('../src/sim/landmark.js');
+  const mk = landmarkOf(map);
+  assert.ok(berg.some((p) => p.row === mk.row + mk.h + 1), 'pines in front of the massif');
+});
+
+test('AF2: the domes by day have their roundness (light 0.16, shade 0.18)', () => {
+  const f = THEME.biomes.mountainDay.feature;
+  assert.equal(f.light, 'rgba(255,255,255,0.16)');
+  assert.equal(f.shade, 'rgba(30,40,45,0.18)');
+});

@@ -10,7 +10,7 @@ const S = CONFIG.scenery;
 test('every map: at most 8 groups, pieces on free ground ≥ 2 tiles from the path, never on a field', () => {
   for (const id of Object.keys(CONFIG.maps)) {
     const map = getMap(id);
-    const pieces = sceneryOf(map).filter((p) => !p.trail); // trail poles: own test below
+    const pieces = sceneryOf(map).filter((p) => !p.trail && !p.wild); // trail poles below; ART AF land pieces: mountain-day.test.js
     const groups = new Set(pieces.map((p) => p.group));
     assert.ok(groups.size <= S.maxGroups, `${id}: ${groups.size} groups`);
     const seen = new Set();

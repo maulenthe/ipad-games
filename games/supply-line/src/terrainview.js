@@ -12,6 +12,9 @@ import { drawFields, drawTips, tipSpots, drawPastures, drawMarram } from './farm
 import { THEME, biomeOf, tint } from './theme.js';
 import { TERRAIN, TERRAIN_NAMES, gatesOf, gateSpot } from './sim/map.js';
 import { onLandmark } from './sim/landmark.js';
+import { tileHash, domeSpots, domeRadius } from './mountainview.js';
+
+export { domeSpots }; // ART U1 domes live in mountainview.js (AF2 puts a rock head on each)
 
 const TAU = Math.PI * 2;
 
@@ -24,12 +27,6 @@ function isWaterNear(map, col, row) {
     || map.terrainAt(col - 1, row) === TERRAIN.water || map.terrainAt(col + 1, row) === TERRAIN.water;
 }
 
-/** Stable pseudo-random number in [0, 1) per tile and key (render only, no game RNG). */
-function tileHash(col, row, k) {
-  let x = (Math.imul(col + 101, 374761393) + Math.imul(row + 37, 668265263) + Math.imul(k + 7, 362437)) | 0;
-  x = Math.imul(x ^ (x >>> 13), 1274126177);
-  return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
-}
 
 /**
  * Ground: a few very soft patches, nothing else (Art 2026-11-30, Mini Metro: the ground is quiet –
@@ -132,37 +129,6 @@ export function heapSpots(map, f) {
   return out;
 }
 
-/**
- * ART U1 domes (chapter II): centres of a free 3 × 3 ground area, ≥ 2 tiles from path, bridge, water, slope and the
- * peak, at least `f.apart` tiles apart, at most `f.max`; the order comes from the tile hash (the same map always gets
- * the same domes). The open pit (map.terraces) has its own relief: no domes.
- */
-export function domeSpots(map, f) {
-  if (map.terraces) return [];
-  const slope = (c, r) => (map.slopes ?? []).some(([c0, r0, w, h]) => c >= c0 && r >= r0 && c < c0 + w && r < r0 + h);
-  const cand = [];
-  for (let r = 2; r < map.rows - 2; r++) {
-    for (let col = 2; col < map.cols - 2; col++) {
-      let ok = true;
-      for (let dr = -2; dr <= 2 && ok; dr++) {
-        for (let dc = -2; dc <= 2 && ok; dc++) {
-          const t = map.terrainAt(col + dc, r + dr);
-          if (t === TERRAIN.path || t === TERRAIN.bridge || t === TERRAIN.water || slope(col + dc, r + dr) || onLandmark(map, col + dc, r + dr)) ok = false;
-          else if (Math.abs(dc) <= 1 && Math.abs(dr) <= 1 && t !== TERRAIN.ground) ok = false;
-        }
-      }
-      if (ok) cand.push({ col, row: r, h: tileHash(col, r, 61) });
-    }
-  }
-  cand.sort((a, b) => a.h - b.h);
-  const out = [];
-  for (const c of cand) {
-    if (out.length >= f.max) break;
-    if (out.some((o) => Math.hypot(o.col - c.col, o.row - c.row) < f.apart)) continue;
-    out.push(c);
-  }
-  return out;
-}
 
 /** Closed wobbly ring around (cx, cy): radius R px, wobble w[k] at the knots, cosine-blended between them. */
 function domeRing(g, cx, cy, R, w) {
@@ -181,11 +147,10 @@ function domeRing(g, cx, cy, R, w) {
 }
 
 function drawDomes(g, map, T, f) {
-  const [r0, r1] = f.radius;
   for (const { col, row } of domeSpots(map, f)) {
     const cx = (col + 0.5) * T;
     const cy = (row + 0.5) * T;
-    const R = (r0 + tileHash(col, row, 62) * (r1 - r0)) * T;
+    const R = domeRadius(col, row, f) * T;
     const w = Array.from({ length: f.knots }, (_, k) => (tileHash(col, row, 63 + k) * 2 - 1) * f.wobble);
     // slope light: 135° from top left (light) to bottom right (shade), a soft edge in 3 layers
     const d = R * Math.SQRT1_2;

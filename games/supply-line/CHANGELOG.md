@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.354.0 – 2026-12-15 · Bergpass und Ausgeschöpft: Latschen, Felsköpfe, Findlinge
+- **Im Tal stehen jetzt Latschen.** Kleine Gruppen von Bergkiefern stehen am Fuß des Hangs, vor dem Massiv und an den Kuppen, dazu einzelne Findlinge. Sie haben keinen grünen Boden wie der Wald: Holz gibt es weiter nur im Wald. Baust du auf eine Latsche oder einen Findling, verschwindet sie unter dem Gebäude.
+- **Die Kuppen haben einen Felskopf** und sind runder schattiert. Du findest sie jetzt auch bei kleinem Zoom.
+- Auch im Tagebau „Ausgeschöpft“ stehen Latschen und Findlinge.
+
 ## v0.353.0 – 2026-12-15 · Bergpass: Der Hang ist eine Felskante
 - **Der Hang im Bergpass ist jetzt eine Stufe im Land.** Oben an der Hochebene steht eine Kante aus Felsblöcken, darunter liegt Geröll, das zum Tal hin dünner wird, dazu ein paar Rinnen. Vorher war der Hang ein Band aus grauen Keilen, das wie ein Reißverschluss aussah.
 - **Das Massiv oben links steht im Land.** Es ist hell wie Fels im Morgenlicht, mit Schnee auf den Spitzen und einem Geröll-Fächer am Fuß. Vorher klebte es dunkel auf der hellen Karte.

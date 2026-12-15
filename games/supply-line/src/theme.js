@@ -130,7 +130,7 @@ const BIOMES = {
     ground: '#b4bba6', patch: ['#b4bba6', '#b4bba6'], patchAlpha: 0, path: '#4c453c', pathEdge: '#6b6255',
     terrain: { forest: ['#6f8a72', '#5f7a64'], water: ['#5f9cb2', 'rgba(255,255,255,0.4)'], bridge: ['#c9a878', '#8a6a48', '#d4a24c'] },
     feature: { ...DOMES, max: 3, rings: 4, gap: 0.35, line: '#4a5a52', outer: 0.22, inner: 0.22,
-      light: 'rgba(255,255,255,0.12)', shade: 'rgba(30,40,45,0.10)' },
+      light: 'rgba(255,255,255,0.16)', shade: 'rgba(30,40,45,0.18)' }, // ART AF2: the dome gets its roundness
     light: { glow: '#ffc06a', glowA: 0, blend: 'color', dusk: '#dde3e6', duskA: 0.18, pathShare: 0.5, waterShare: 0.5, // ART AC2
       pool: { color: '#ffe2a8', alpha: 0.10, depot: 0.6, hq: 1.2, blend: 'soft-light' } },
     air: { outline: '#2a2f2c', outlineW: 1.5, shadow: [0.25, 0.25], shadowA: 0.30 },
@@ -696,6 +696,16 @@ THEME.mountainArt = {
   massif: { main: 0.78, near: [0.6, 0.45], up: 0.7 },
   // ART AF4 „Das Massiv bei Tag“: faces [shade, middle, light] (darkest L* ≥ 45), snow, a scree fan at the foot (AF1).
   day: { peak: ['#6e776f', '#9aa194', '#c9cdbf'], snow: '#f1f4f6', snowA: 0.9, shadow: 'rgba(30,40,45,0.28)', fan: { ...SCREE, depth: 1 } },
+  // ART AF2/AF3 (mountainview.js landPieces): rock heads on the domes (n blocks `spread` tiles from the centre, together
+  // Ø ≤ 0.8), dwarf pine groups (crowns Ø `size`, `gap` tiles apart, no ground plate – the forest has one and crowns
+  // ≥ 0.45), boulders Ø `size` (a pair: the second `pairGap` to the bottom right). groups ≤ 7, `groupGap` apart;
+  // boulders ≤ 8, `boulderGap` from pines and each other; `forestGap` tiles (Chebyshev) to a forest field, outside
+  // `hqGap` tiles around the HQ; `foot` = tiles in front of the slope foot that come first; the massif group lies
+  // `massifGap` tiles below the peak block. `pair` = share of boulder pieces that are a pair.
+  land: { groups: 7, groupGap: 3, boulders: 8, boulderGap: 2, pair: 0.35, forestGap: 2, hqGap: 3, foot: [1, 4], massifGap: 1.5,
+    head: { len: [0.26, 0.34], depth: [0.2, 0.26], spread: 0.14 },
+    latsche: { size: [0.26, 0.38], gap: [0.2, 0.35] },
+    boulder: { size: [0.3, 0.5], pairGap: 0.35 } },
 };
 // ART U2 „Der Hang als Bergstriche“ (slopeview.js, night values; chapter II has no day plate): hachures `len` tiles long
 // down the fall line (half as long at the bottom edge), `w` px, `every` tiles apart, a row every `step` tiles; the top
@@ -735,7 +745,8 @@ THEME.scenery = {
     snow: '#f1f4f6', snowA: 0.85, flag: '#b4533c', shadow: 'rgba(40,55,90,0.28)', drop: [0.14, 0.10] }, // flag: ART P3.W pole
   // ART Y step 2 (Q3 Spalte II): chapter II by day – stone body, slate roof, the clear morning shadow.
   mountainDay: { body: '#8a8072', roof: '#5e6a70', line: '#4a4232', light: '#ffd36b', windowDark: '#4a4232',
-    shadow: 'rgba(30,40,45,0.28)', drop: [0.08, 0.10] },
+    shadow: 'rgba(30,40,45,0.28)', drop: [0.08, 0.10],
+    rock: '#8a928a', rockLight: '#d2d6c8', pine: '#5f7a64', pineLight: '#7f9a82' }, // ART AF2/AF3 (rock as AF1)
 };
 THEME.scenery.coastDay = THEME.scenery.mountainDay; // ART Y step 3: one chapter, one morning
 // ART AA1 (Art 13.12.) „Messing liegt nie auf Gras“: the ways by day (wayview.js), chapters I and II the same.
