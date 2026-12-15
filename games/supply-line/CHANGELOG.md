@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.358.2 – 2026-12-15 · Ein Rezept gegen Flieger
+- **Brechen Flieger durch, sagt die Vorschau nur noch eins:** „Flieger brechen durch · baue Flak“. Der Balken „Bolzen/min 300 von 1.108“ darunter ist weg – er war ein zweites Rezept und hat in der Bauphase Zeit gekostet. Es bleibt der Balken deiner Leben.
+
 ## v0.358.1 – 2026-12-15 · Nichts liegt mehr auf der Schrift
 - **Die Münzen landen auf dem Gold-Symbol,** nicht mehr auf den Ziffern. Vorher las man nach einer Welle kurz „7●3“ statt 738.
 - **Eine Meldung legt sich nicht mehr über die Bilanz oben links.** Steht dort „Welle 2 geschafft · ⌂ 2 · nächstes in 1 Welle“, erscheint die Meldung (z. B. „Kette gebaut …“) darunter.

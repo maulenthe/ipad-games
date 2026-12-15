@@ -100,8 +100,9 @@ export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice
         // („Dampfkoloss fällt zu spät: 12 Schwärme laufen durch“), with the heavy-hit tiers as the advice.
         else if (f.brood) Object.assign(out, { brood: f.brood, short: false, armor: null, cause: broodLine(f.brood), detail: out.cause ?? out.detail, hint: out.gold ? null : broodAct(f.brood) });
         // QA-SOFORT 15.12. (Gletscher W20): flyers cost most lives – the head names them and their counter, as the
-        // defeat window does (breach.js airCause); no crossbow advice beside it.
-        else if (f.air && powerFirst && !f.armor && !cover.shown?.low) Object.assign(out, { air: f.air, armor: null, cause: airWord(st, f.air), detail: out.cause ?? out.detail, hint: null, fire: false, go: null });
+        // defeat window does (breach.js airCause); no crossbow advice beside it. QA-SOFORT 15.12. (W20, v0.358.0): no ammo
+        // bar either – „Bolzen/min 300 von 1.108“ under „baue Flak“ was a second recipe.
+        else if (f.air && powerFirst && !f.armor && !cover.shown?.low) Object.assign(out, { air: f.air, armor: null, cause: airWord(st, f.air), detail: out.cause ?? out.detail, hint: null, fire: false, go: null, need: null });
         return out;
       }
       // QA 07.12. (Kohlental W10–W13, „Prognose: 4 % leer“ and a rat without effect): a wave that costs no life holds.

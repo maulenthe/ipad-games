@@ -42,6 +42,7 @@ test('Gletscher STAY_G W17, chain to the north vein, then no build: preview and 
   const out = sp(pre);
   assert.equal(out.cause, 'Flieger brechen durch · baue Flak');
   assert.equal(out.hint, null, 'no crossbow advice beside it');
+  assert.equal(out.need, null, 'no ammo bar beside it (QA 15.12.: „Bolzen/min 300 von 1.108“ was a second recipe)');
   assert.equal(previewVerdict(null, out).text, `✗ Flieger brechen durch · −${f.lives} ♥`);
   // defeat window
   assert.equal(s.phase, 'lost');
