@@ -6,6 +6,10 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-15) Bergpass W11 (v0.354.0, 1180 × 820, Zoom 0,6): Die neue Felskante liest sich als dünne Reihe kleiner grauer Steine, wie eine Trockenmauer. Eine Stufe im Land sehe ich nicht. – Vorschlag: dunkles Schattenband unter der Kante (Tal-Seite), Geröll breiter.
+- [ ] (QA, 2026-12-15) Wellen-Vorschau Gletscher W20 (v0.355.2): Der Text „Bolzen: nur 11 % der Zeit leer“ steht über dem roten Balken „Bolzen/min 300 von 776“. Der Text sagt „fast genug“, der Balken „weniger als die Hälfte“. – Vorschlag: Balken grau, wenn Munition nicht die Ursache ist.
+- [ ] (QA, 2026-12-15) Gletscher W8 (v0.355.2, 1180 × 820): Im Gold-Chip liegt die fliegende Münze auf der Zahl („7●3“ statt 738). – Vorschlag: Die Münze landet auf dem Symbol links, nicht auf den Ziffern.
+- [ ] (QA, 2026-12-15) Polarnacht W13 (v0.356.0, Zoom 1,1, Standbild): Das neue Frontlicht liest sich als ein warmer Hof um HQ und Türme. Einzelne Schüsse oder Treffer erkenne ich nicht. – Vorschlag: Schein je Schuss kürzer und heller (kurzer Blitz), dafür kein gleichmäßiger Hof.
 - [ ] (QA, 2026-12-15) Gletscher Start, Stange angetippt (v0.355.0): Die Ziffer „7“ des Minen-Geists liegt auf dem Schild „320“ der Tasche. Ich lese „32“. – Vorschlag: Ziffer an die andere Ecke des Geists oder Schild über den Geist.
 - [ ] (QA, 2026-12-15) Gletscher W3 (v0.355.0, 1180 × 820): Der Toast „Kette gebaut: Jetzt den Turm setzen.“ liegt über dem Banner oben links. „Welle 2 geschafft · … nächstes in“ ist abgeschnitten. – Vorschlag: Toast unter das Banner setzen oder das Banner während des Toasts ausblenden.
 
