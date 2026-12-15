@@ -9,12 +9,13 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
-> **Nächstes Item:** Ab 15.12. die Spaß-Tore „Tasche“ (Gletscher) und „★ als Tausch“ (Frostsee) lesen und danach handeln (Ja: Salzküste mit endlichen Feldern `tests/salz-mid-try.mjs` bzw. ★-Tausch ausrollen). Bis dahin keine neue Probe (3 offen) und keine neue Rat- oder Vorschau-Zeile (CSO 14.12.). Kandidat ohne neue Regel: QA-Idee „Landschaft antwortet aufs Netz“ ist Optik (POLISH/Art), darum zuerst Kurs (3)/(4).
+> **Nächstes Item:** „★ als Tausch“ (Frostsee) nach dem Urteil des CEO (ab 15.12., 08:44) behandeln: Ja = ausrollen, sonst einfrieren. Bis 16.12. keine neue Rat- oder Vorschau-Zeile (CSO 14.12.). Kurs (2) „länger“ ist erfüllt (I 14–18, II 21–24, III 25–28); Kurs (3) ist gemessen (HQ- und Depot-Weiche passen auf keine weitere Karte). Mehr Tiefe auf Nordlager und Polarnacht braucht eine Regel → Feature-Runde.
+> **v0.351.1 – Nordlager 28 Wellen gemessen, nicht gebaut** (`tests/late-map-try.mjs` mit Modi `m0`/`m1`/`idle`, `FIELDS`, `RAMPTO`; Tabelle `BALANCE.md`): Die Gasse hält jede Spätwelle, alle Linien fallen W26–W28 zugleich. Code-Atlas Scheibe 40: „Zeigen ›“ in `drytowers.js` (`main.js` 1.498 → 1.411).
 > **v0.351.0 – Winterkarten mit eigenem Bild** (ART P3.W, nur Optik). **Gemessen, nicht gebaut:** HQ mit Weiche auf Polarnacht (`tests/polar-ways-try.mjs`): Brücke 7 ♥ → Leitstelle 5, Zeughaus 11; Eisern mit Zeughaus 1 ♥ statt L22. Aber das Gold im HQ ersetzt Stufe 3 und Feuer: `polarnacht.test.js` (Meisterstufe, Feuer am Osttor), `brood.test.js`, `finale.test.js` brechen. Depot-Weiche dort: Brücke 2–3 ♥. Polarnacht bleibt ohne Weichen.
 > **v0.350.1 – Vorschau wartet ab (QA-SOFORT Vorposten):** `waitsOut` entfernt – die Prognose spielt auf allen Karten erst die Bauphase zu Ende (auch Bau-Rat und Gold-Plan in `sim/trial.js`). „Jetzt rufen“ rechnen nur die Kopien am Ruf-Knopf (`callLeads`). Test in `forecast.test.js` (Kupferschlucht W5: abwarten 0 ♥, jetzt −6 ♥).
 > **Offen danach:** Kette C mit gefrorenem Öl auf Nordlager/Gletscher erst prüfen, wenn Feuer dort im Marsch etwas ändert (heute nicht in der Polarnacht). Frostsee-Finale: Plan bräuchte Nachschub statt Türme (`emptyCause` leer).
-> **Proben offen:** „★ als Tausch“ (v0.339.0, `swapTrialStart`/`swapPreview`), „Die Tasche wird leer“ (v0.334.0, `deplete.ore`), „Werk mit Weiche“ (fällt bei QA ≤ 5/10).
-> **Regeln:** Code-Atlas am Ziel – keine Datei über 1.500 Zeilen (`main.js` 1.498, `code-size.test.js`), Neues in eigene Dateien. Messwerkzeuge: `tests/finale-try.mjs`, `tests/callnow-try.mjs`, `tests/glacier-mid-try.mjs`, `tests/polar-ways-try.mjs`.
+> **Proben offen:** „★ als Tausch“ (v0.339.0, `swapTrialStart`/`swapPreview`), „Werk mit Weiche“ (fällt bei QA ≤ 5/10). **Eingefroren:** „Die Tasche wird leer“ (nur Gletscher, `deplete.ore`; CEO 15.12.; QA neu 6/10, Verständlichkeit 8/10 – bleibt eingefroren).
+> **Regeln:** Code-Atlas am Ziel – keine Datei über 1.500 Zeilen (`main.js` 1.411, `code-size.test.js`), Neues in eigene Dateien. Messwerkzeuge: `tests/finale-try.mjs`, `tests/callnow-try.mjs`, `tests/glacier-mid-try.mjs`, `tests/polar-ways-try.mjs`.
 > Ältere Stand-Notizen: Git-Historie von `BACKLOG.md` und `BACKLOG_ARCHIV.md`.
 
 ## Später

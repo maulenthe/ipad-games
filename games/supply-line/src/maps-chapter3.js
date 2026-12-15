@@ -371,6 +371,9 @@ export const CHAPTER_3 = {
       // old „no tier 3“ row only lost through the earlier Doppelschicht (now out of the list). tests/nord-master-try.mjs:
       // 1.7 – hard line 14 ♥ (up to 1.9), Eisern 4 ♥, with the Gletscher delivery 12 ♥; no tier 3 and wide line L25.
       // 1.6: no tier 3 still won (5 ♥).
+      // Kurs 2 (15.12., tests/late-map-try.mjs, BALANCE.md): 28 waves measured, not built – the lane kills every late
+      // wave, only the HP ramp counts, so every line falls in W26–W28 at once (or at 1.3 the „no last forest“ lesson
+      // falls only in W26). Stays at 25 waves.
       lateHp: 1.7,
       // v0.237: the late waves bring airships over the camp lane (crossbows scratch them – the flak pays)
       late: [null, [['airship', 5, 2.5, 8]], null, [['airship', 7, 2.2, 8]], null, [['airship', 9, 2, 8]], null, [['airship', 10, 1.8, 8]], null, null],

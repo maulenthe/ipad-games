@@ -42,7 +42,7 @@ test('U3: the tower panel has no advice box – own state, „Engpass“ as a st
   assert.match(ui, /class: 'btn pshow hidden', onclick: \(\) => handlers\.onShowCause/);
   assert.doesNotMatch(ui, /panelWarn\.textContent/);
   // „Zeigen“ in the build phase opens the preview – the one place of the cause.
-  assert.match(main, /if \(state\.phase === 'build'\) \{ ui\.openPreview\(\); showDryTowers\(\); return; \}/);
+  assert.match(read('src/drytowers.js'), /if \(state\.phase === 'build'\) \{ deps\.ui\(\)\.openPreview\(\); showDryTowers\(\); return; \}/);
 });
 
 test('U4: build steps only on Leicht; Normal and Eisern get problem and place', () => {

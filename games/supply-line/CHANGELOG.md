@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.351.1 – 2026-12-15 · Nordlager gemessen, Code aufgeräumt
+- **Nordlager bleibt bei 25 Wellen.** Wir haben 28 Wellen gemessen (Luftschiffe, Saboteure, Käfer und ein Koloss vor dem Finale). Die Gasse am Vorposten hält jede späte Welle, darum zählt nur die Stärke am Ende: Alle Wege fallen in denselben zwei Wellen, oder die Lektion „Zieh zum letzten Wald“ wirkt erst ganz am Schluss. Kapitel III hat weiter 25 bis 28 Wellen.
+- Intern: „Zeigen ›“ für leere Türme hat eine eigene Datei (`drytowers.js`, Test `drytowers.test.js`). Im Spiel ändert sich nichts.
+
 ## v0.351.0 – 2026-12-15 · Jede Winterkarte erzählt ihre Geschichte
 - **Frostsee:** Am See wohnen Fischer. Neben den Hütten stehen Trockengestelle mit Fisch und Schlitten.
 - **Gletscher:** Steinmänner und Markierstangen mit roter Fahne zeigen den Weg über das Eis.

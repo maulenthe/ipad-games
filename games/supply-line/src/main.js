@@ -1,5 +1,4 @@
 // Wiring: state <-> loop <-> input <-> render <-> UI <-> save.
-import { ammoComing } from './marks.js';
 import { tellNews } from './matchnews.js';
 import { thawCard } from './thawcard.js';
 import { milestoneWindow } from './milestoneline.js';
@@ -26,7 +25,7 @@ import { attachInput } from './engine/input.js';
 import { pathTilesUnder, pickSlot } from './dodge.js';
 import { forecastJump, quietJump, jumpNoise, emptyJump, makeJumpPop, jumpBadgeOn, upgradedPower, ownGain } from './forecastjump.js';
 import { waveProgress, leadEnemy, callCost, callGate, callTap, showsAdvice, plainCover } from './wavebar.js';
-import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera, fitBoxView } from './engine/camera.js';
+import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
 import { lockEffect, linkLockText } from './sim/lockplan.js';
@@ -45,7 +44,7 @@ import { stepAt, rewind, initialProgress, waveDimmed, waveLocked, lockText, plac
 import { bannerFor, mapAlert, enemyAdvise } from './hints.js';
 import { createPanHint, panHintDue, panHintBottom, panHintYields, mapFits } from './panhint.js';
 import { idleTail, restOffer } from './sim/idletail.js';
-import { waveReport, idleGold, dryText, supplyCheck } from './sim/stats.js';
+import { waveReport, idleGold, dryText } from './sim/stats.js';
 import { trialStep } from './sim/trial.js';
 import { getMap, gateSpot, entrySpot } from './sim/map.js';
 import { normalizeBest, recordOf } from './records.js';
@@ -56,7 +55,7 @@ import { watchStores } from './storewatch.js';
 import { challengeOf, challengeText, buildLimit } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
 import { feedCause } from './feedcause.js';
-import { depotSuggestions, suggestionText, supplyStep, stepTarget, depotSpotFor, stageGain, freshSpots, spotsLabel } from './netplan.js';
+import { depotSuggestions, suggestionText, stageGain, freshSpots, spotsLabel } from './netplan.js';
 import { createInfoModel, fmtNum, goodName, toolNote } from './infomodel.js';
 import { createForecastRun } from './forecastrun.js';
 import { netGaps, gapFor, gapAlert, gapCostsStar } from './netgap.js';
@@ -71,6 +70,7 @@ import { installDevHooks, devFrameText } from './devhooks.js';
 import { createTitleCam } from './titlecam.js';
 import { createFreshMarks } from './freshmarks.js';
 import { fieldsOpenedBy } from './sim/fields.js';
+import { createDryTowers } from './drytowers.js';
 import { flagPose, arrowLoud, goldShown, homeCount, homeProgress } from './heldfx.js';
 
 applyTheme(document.documentElement);
@@ -773,6 +773,11 @@ const { fc, gp, duel, updateForecast, nextForecast, callForecast, forecastNeeds,
 });
 // Code-Atlas Scheibe 31: the ★ question of the preview and the ★ text of a factory live in steerview.js.
 const steer = createSteerView({ state: () => state, fc });
+// Code-Atlas Scheibe 40: „Zeigen ›“ for empty towers, their marks and the tap on a node advice live in drytowers.js.
+const dry = createDryTowers({ state: () => state, selectedId: () => selectedId, ui: () => ui, cam, glideTo, freeArea, fc,
+  advise: () => advise(), duelAdvice: () => duelAdvice(), goldPreview, slowStep, showJammer: () => showJammer(),
+  pick: (o) => { if ('tool' in o) tool = o.tool; if ('ghost' in o) ghost = o.ghost; if ('selectedId' in o) selectedId = o.selectedId; } });
+const { showDryTowers, showCause, showsCause, dryMarkView } = dry;
 
 // Code-Atlas Scheibe 4a: the info panel models live in infomodel.js; main.js lends them the running match.
 const info = createInfoModel({
@@ -1080,99 +1085,6 @@ function withJump(sp) {
 
 // Spielgefühl (v0.65.0, QA 2026-12-01): a tap on the supply line of the preview shows where the ammo was missing –
 // the towers that stood empty in the last wave get a ring with their empty time, the camera frames them.
-let dryMark = null; // { list: [{ id, secs }], until } (real seconds)
-
-function showDryTowers() {
-  // QA 2026-12-02: with a forecast the button shows the towers that would stand empty in the next wave.
-  const forecast = fc.shown && fc.shown.wave === state.wave + 1 && !fc.shown.ok;
-  const c = forecast ? fc.shown : supplyCheck(state);
-  if (!c || c.ok) return;
-  // Erstspieler-Pass (CEO 2026-12-03): a node step leads to its goal – the lab to build, the research, or the node.
-  const step0 = advise() && !(forecast && (duelAdvice() || goldPreview(fc.shown))) ? supplyStep(state, c) : null;
-  const step = forecast && step0?.kind === 'chain' && step0.fix ? slowStep(state, c) ?? step0 : step0; // QA 07.12.
-  if (goToStep(stepTarget(state, step))) return;
-  const list = c.list.filter(({ id }) => state.buildings.some((b) => b.id === id));
-  if (!list.length) { ui.showToast(t('Diese Türme stehen nicht mehr')); return; }
-  tool = null; ghost = null; selectedId = null;
-  // QA 2026-12-02 (Rostfluss W5): with the depot step the button also marks the free tile for the new depot.
-  const spot = supplyStep(state, c)?.kind === 'depot' ? depotSpotFor(state, list.map((x) => x.id)) : null;
-  dryMark = { list, spot, until: performance.now() / 1000 + CONFIG.preview.dryMarkSeconds };
-  frameTowers(list, spot);
-}
-
-/**
- * Erstspieler-Pass (CEO 2026-12-03): carries out a tap on a node advice. 'lab': the lab is picked for building,
- * 'tech': research opens at the node, 'node': the HQ/depot is selected and framed (its panel shows the upgrade).
- * Returns false for 'towers' (the caller marks the dry towers).
- */
-function goToStep(target) {
-  if (target.kind === 'lab') {
-    if (!isAvailable(state, 'lab') || !isUnlocked(state, 'lab')) return false;
-    selectedId = null;
-    ghost = null;
-    tool = 'lab';
-    ui.showToast(t('Baue ein Labor – danach erforsche „{name}“', { name: CONFIG.tech.nodes[target.tech].name }), 3200);
-    return true;
-  }
-  if (target.kind === 'tech') { ui.openResearch(target.tech); return true; }
-  if (target.kind === 'node') {
-    const b = state.buildings.find((x) => x.id === target.id);
-    if (!b) return false;
-    tool = null; ghost = null;
-    selectedId = b.id;
-    const c = centerOf(b);
-    glideTo({ x: c.x * T, y: c.y * T, zoom: cam.zoom });
-    return true;
-  }
-  return false;
-}
-
-/**
- * UX-Pass U3: „Zeigen ›“ in the tower panel – where the ammo is missing. Build phase: the wave preview opens (the one
- * place of the diagnosis) and the towers the forecast sees empty get their marks. Wave: the camera frames the towers
- * that stand empty now (their marks stand on the map).
- */
-function showCause() {
-  const sel = state.buildings.find((x) => x.id === selectedId);
-  selectedId = null;
-  // QA 2026-12-04: a tower in a radio hole shows the jammer, not the dry towers.
-  if (state.phase === 'wave' && sel && feedCause(state, sel)?.kind === 'radio') { showJammer(); return; }
-  if (state.phase === 'build') { ui.openPreview(); showDryTowers(); return; }
-  const list = state.buildings.filter((b) => def(b.type).tower && b.status === 'noAmmo').map((b) => ({ id: b.id }));
-  if (list.length) frameTowers(list, null);
-}
-
-/** UX-Pass U3: the panel offers „Zeigen ›“ for a tower without ammo or with little (not while ammo is on the way). */
-function showsCause(b) {
-  return (b.status === 'noAmmo' || b.status === 'lowAmmo') && !ammoComing(state, b);
-}
-
-/** The camera frames towers `list` ([{ id }]) and a free depot tile `spot` (or null) in the free area. */
-function frameTowers(list, spot) {
-  const pad = CONFIG.camera.netPad;
-  const box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
-  if (spot) {
-    const s = def('depot').size;
-    box.x0 = (spot.col - pad) * T; box.y0 = (spot.row - pad) * T;
-    box.x1 = (spot.col + s + pad) * T; box.y1 = (spot.row + s + pad) * T;
-  }
-  for (const { id } of list) {
-    const b = state.buildings.find((x) => x.id === id);
-    const s = def(b.type).size;
-    box.x0 = Math.min(box.x0, (b.col - pad) * T);
-    box.y0 = Math.min(box.y0, (b.row - pad) * T);
-    box.x1 = Math.max(box.x1, (b.col + s + pad) * T);
-    box.y1 = Math.max(box.y1, (b.row + s + pad) * T);
-  }
-  glideTo(fitBoxView(cam, box, freeArea(), CONFIG.camera.startZoom));
-}
-/** Marks of the empty towers while they last (null otherwise); a new wave ends them. */
-function dryMarkView(now) {
-  if (!dryMark) return null;
-  if (now >= dryMark.until || state.phase === 'wave') { dryMark = null; return null; }
-  return { list: dryMark.list, spot: dryMark.spot, left: dryMark.until - now };
-}
-
 // Code-Atlas Scheibe 15/16: front break, path coverage, edge signs and the alarm (src/mapwatch.js).
 const mapWatch = createMapWatch(ui, cam, () => state);
 const { front, cover, alarm } = mapWatch;

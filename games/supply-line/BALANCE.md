@@ -2,6 +2,17 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-15 – Nordlager länger: 25 → 28 gemessen, nicht gebaut (SL-Lead, `tests/late-map-try.mjs` Modi `m0`/`m1`/`idle`)
+Normal, Seeds 1–3 gleich. Spätwellen: Luftschiffe, Saboteure, Käfer, Flieger, ein Koloss in W22 (Liste im Commit). `m0` = Hauptbot `EAST_N` mit Stufe 3 (harte Linie).
+| `lateHp` · Felder | Stufe 3 hart | breit | nur Forschung | ohne letzten Wald | Eisern |
+|---|---|---|---|---|---|
+| heute (25 W, 1,7) | **12 ♥**, 37 Min. | L25 | L25 (2.465 Gold) | L25 (W22 −6) | 2 ♥ |
+| 28 W · 1,3 | 14 ♥, 40 Min. | L28 | L28 | L27 (W26 −6) | 4 ♥ |
+| 28 W · 1,4 / 1,45 / 1,5 | 14 ♥ / L28 / L28 | L27 / L28 / L27 | L28 / L27 / L27 | L27 / L28 / L27 | 4 ♥ / L28 / L28 |
+| 28 W · 1,4, Wald 0,9–0,97 | L27–L28 | L26–L27 | L26–L27 | L27 | L27–L28 |
+| 28 W · Rampe bis W24, 1,4 / 1,55 | L28 / L27 | L27 / L27 | L27 / L26 | L27 / **1 ♥** | L28 / L27 |
+Befund: Die Gasse tötet jede Spätwelle (auch Koloss W22, Saboteure, Käfer); es zählt nur die HP-Rampe am Ende. Darum ist 28 W eine Klippe: alle Linien fallen in W26–W28 zugleich, oder (1,3) nur der Hauptbot hält und die Lektion „ohne letzten Wald“ fällt erst W26 statt W22 (`nordlager.test.js` will W15 → W23 ≥ 4 ♥ Verlust). Weniger Wald trifft den Hauptbot vor dem Ohne-Wald-Bot. Nordlager bleibt bei 25 Wellen (Kapitel III 25–28, Ziel 25–30 erfüllt). Mehr Tiefe hier braucht eine Regel, keine Wellen.
+
 ## 2026-12-15 – v0.350.0, Vorposten: Öl am Vorposten, Kolosse W19–W21, `lateHp` 0,7 → 1,6 (SL-Lead, `tests/vor-east-try.mjs`)
 Normal, Seed 1 (Seed 2 gleich). „Flammen W“ = `SPLIT_F` (nur Westöl), „W+O“ = `SPLIT_FE` (Ost-Öl 22,13 2×1 am Vorposten).
 | `lateHp` · Kolosse | Verbunden | Flammen W | W+O (mit Nachbau) | still ab W16 | Herausforderung |
@@ -141,18 +152,6 @@ Gemessen, nicht gebaut – **Nordlager 25 → 27** (+Käfer, +24 Flieger, `lateH
 ## 2026-12-14 – v0.337.0, Kapitel I länger: Kupferschlucht 15 → 17, Rostfluss bleibt 15 (SL-Lead)
 Kupferschlucht: W15 14 Flieger, W16 12 Schildträger, `lateHp` 1. TESLA_K 18 ♥ (25 Min., vorher 22), nur Armbrüste L14 wie vorher. Ohne Ausgeben: 4 Tesla-Stufen 11 ♥ gegen 3 neue Spulen 4 ♥ (Lektion hält). `lateHp` 1,2: Hauptbot 18 ♥, aber ohne Ausgeben verlieren beide den Boss mit 1.500 Gold auf der Bank – verworfen.
 Rostfluss (getestet, nicht gebaut): W15 8 Käfer, W16 16 Schildträger. Hauptbots gleich (BRIDGE_R 17 ♥, WEST_R L14), aber das fertige Netz ab W11 ohne Bau verliert mit beiden HQ-Wegen (`lateHp` 1) oder beide gleich (0,8: 8/8 ♥ ab W13). Die HQ-Weiche verliert ihren Moment („Zeughaus trägt ein fertiges Netz“). Messingküste 16 (12 Käfer): Hauptbot 20 → 15 ♥, schlechter als die 8-Armbrust-Linie – der Stern hilft dann. Beide bleiben bei 15 Wellen.
-
-## 2026-12-14 – v0.336.0, Kapitel I länger: Eisenkessel 15 → 18 Wellen (SL-Lead, `tests/late-c1-try.mjs`)
-Drei Spätwellen vor dem Finale (`campaign.late`), `lateHp` 1,6. Normal, Seeds 1–3 gleich.
-
-| Bot | vorher (15 W) | 18 W, Spätwellen | Minuten |
-|---|---|---|---|
-| BOTH_E (Hauptbot) | 16 ♥ | 16 ♥ | 22 → 26 |
-| LEAN_E (8 Türme, Stern) | 18 ♥ | 18 ♥ | 21 → 26 |
-| NORTH_E (nur Nordklinge) | L15 (Boss) | L15 (Sturm Südtor) | 20 |
-| Passiv | L3 | L3 | 6 |
-
-Befund: Der Kessel neben dem HQ trägt beide Fronten; selbst 40 Schildträger + 24 Flieger + 20 Käfer kosten keinem Bot mit vollem Ausbau ein ♥. Erst ab `lateHp` 1,9 kostet das Finale den Kessel mit 8 Türmen (1,9: 10 ♥, 2,0: 2 ♥), BOTH_E bleibt bei 16 ♥. 1,6 lässt den Stern bei 8 Türmen erreichbar. Ohne Ausbau (`spend: false`) fällt BOTH_E schon vorher in W14.
 
 ## 2026-12-14 – v0.334.3, Erschwernisse × 14 Karten (Balance-Agent)
 Hauptbot je Karte (erste Zeile in `tests/lesson-margins.mjs`), Kampagne Normal, je eine Erschwernis, Seeds 1–5 (alle gleich: die Bots würfeln nicht). Frostsee nicht gezählt (fester Bot verliert schon ohne Erschwernis W24). ♥ am Ende, L = verloren.

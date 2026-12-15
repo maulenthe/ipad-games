@@ -48,10 +48,10 @@ test('„Kurz leer“ names how full the dry towers are', () => {
 });
 
 test('main.js and ui.js: the advice button names its goal and a tap goes there', () => {
-  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const main = readFileSync(new URL('../src/drytowers.js', import.meta.url), 'utf8'); // Code-Atlas Scheibe 40
   const ui = (readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/previewview.js', import.meta.url), 'utf8'));
   assert.match(main, /if \(goToStep\(stepTarget\(state, step\)\)\) return;/);
-  assert.match(main, /if \(target\.kind === 'tech'\) \{ ui\.openResearch\(target\.tech\); return true; \}/);
-  assert.match(main, /tool = 'lab';/);
+  assert.match(main, /if \(target\.kind === 'tech'\) \{ deps\.ui\(\)\.openResearch\(target\.tech\); return true; \}/);
+  assert.match(main, /tool: 'lab'/);
   assert.match(ui, /supply\.go \?\? t\('Zeigen ›'\)/);
 });
