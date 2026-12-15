@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.352.0 – 2026-12-15 · Gletscher: Die Stangen zeigen den Weg über das Eis
+- **Auf dem Gletscher stehen Markierstangen mit rotem Wimpel auf dem sicheren Weg.** Sechs Stangen führen von der Gletscherzunge über HQ und See gerade hinauf, über die obere Straße bis zur großen Erzader am Nordrand. Das ist der Weg, den die Lernkarten nennen („über das Eis, sicher, langsam“ und „zwei Depots über das Eis“). Jetzt siehst du ihn auf der Karte, ohne Text.
+- Die Stangen stehen auf dem Eis, nicht mehr verstreut auf dem Land. Baust du auf eine Stange, verschwindet sie unter dem Gebäude. Spielregeln und Spielstände ändern sich nicht.
+
 ## v0.351.2 – 2026-12-15 · Vorposten: Das späte Gold zählt
 - **Die Wellen 19–22 am Vorposten sind stärker** (Lebenspunkte der späten Wellen ×2,1 statt ×1,6). Vorher waren ab Welle 19 alle Türme voll ausgebaut, und über 2.000 Gold blieben liegen. Jetzt fragt das Finale: Wer das Gold liegen lässt, fällt in Welle 22. Wer es in neue Türme und Ketten steckt, hält mit 16 ♥.
 - Zwei getrennte Netze mit Flammenwerfern an beiden Hauptquartieren gewinnen weiter (5 ♥), wenn du das Gold verbaust. Leicht bleibt leicht (30 ♥).

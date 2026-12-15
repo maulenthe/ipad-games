@@ -67,6 +67,7 @@ export function sceneryOf(map) {
     }
   }
   const groups = Math.min(S.maxGroups, Math.floor(count / S.tilesPerGroup));
+  for (const [c, r] of map.trail ?? []) free[r * cols + c] = 0; // the trail poles keep their tiles
   const rnd = rand(hashOf(String(map.id)));
   const look = sceneryLook(map.biome);
   const kinds = S.kinds[map.id] ?? S.kinds[look]; // ART P3.W: a winter map may tell its own story
@@ -96,6 +97,8 @@ export function sceneryOf(map) {
       break;
     }
   }
+  // QA-Spaß 15.12.: a map with a `trail` (Gletscher) marks its safe way with poles – no group, no window.
+  for (const [col, row] of map.trail ?? []) pieces.push({ col, row, kind: 'pole', window: false, group: -1, trail: true });
   cache.set(map.id, pieces);
   return pieces;
 }
@@ -117,8 +120,11 @@ function coveredBy(p, buildings) {
   return false;
 }
 
-/** The piece bodies (terrain cache, world px). hidden = Set of piece indices under a building. */
-export function drawScenery(g, map, T, hidden) {
+/**
+ * The piece bodies (terrain cache, world px). hidden = Set of piece indices under a building. trail: draw only the trail
+ * poles (they stand on the glacier, so they come after it) instead of everything else.
+ */
+export function drawScenery(g, map, T, hidden, trail = false) {
   const C = THEME.scenery;
   const L = sceneryColours(map.look ?? map.biome);
   g.save();
@@ -126,7 +132,7 @@ export function drawScenery(g, map, T, hidden) {
     const sh = { body: L.shadow, roof: L.shadow, line: L.shadow };
     g.strokeStyle = sh.line;
     g.translate(L.drop[0] * T, L.drop[1] * T);
-    sceneryOf(map).forEach((p, i) => { if (!hidden?.has(i)) piece[p.kind](g, p.col * T, p.row * T, T, sh, { ...C, windowDark: L.shadow }); });
+    sceneryOf(map).forEach((p, i) => { if (!hidden?.has(i) && !!p.trail === trail) piece[p.kind](g, p.col * T, p.row * T, T, sh, { ...C, windowDark: L.shadow }); });
     g.translate(-L.drop[0] * T, -L.drop[1] * T);
   }
   g.lineWidth = C.outlineW;
@@ -134,7 +140,7 @@ export function drawScenery(g, map, T, hidden) {
   g.lineJoin = 'round';
   const Cw = L.windowDark ? { ...C, windowDark: L.windowDark } : C; // ART Q1: dark windows by day
   sceneryOf(map).forEach((p, i) => {
-    if (hidden?.has(i)) return;
+    if (hidden?.has(i) || !!p.trail !== trail) return;
     const x = p.col * T, y = p.row * T;
     piece[p.kind](g, x, y, T, L, Cw);
   });

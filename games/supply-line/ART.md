@@ -97,7 +97,7 @@ Ein gebautes Kapitel gilt weiter. Ändert ein neues Kapitel hier eine Regel von 
 ### P3.W Jede Winterkarte ihr Bild (SL-Lead, 15.12., v0.351.0; QA-Spaß 13.12.: „Eisgang, Gletscher, Nordlager und Frostsee sehen bei Tag sehr ähnlich aus“)
 Die Szenerie-Gruppen (P3) erzählen auf drei Winterkarten die Regel der Karte. Farben aus der Kapitel-Palette (`THEME.scenery.III` / `winterDay`), gleiche Umrisslinie, gleicher Schatten. Liste je Karte: `CONFIG.scenery.kinds[<Karte>]`.
 - **Frostsee (Fischer):** Hütte + Trockengestell (2 Pfosten, Querstange, 4 Fische in Dachfarbe) + Schlitten (2 Kufen vorn gebogen, Ladung als Kasten).
-- **Gletscher (Weg über das Eis):** Hütte + Steinmann (3 Steine, unten am größten, Schneehügel) + Markierstange (Pfosten 0,66 Felder, Wimpel `flag` – Tag `#b4533c`, Nacht `#7a3a2c`).
+- **Gletscher (Weg über das Eis):** Hütte + Steinmann (3 Steine, unten am größten, Schneehügel). Die Markierstangen (Pfosten 0,66 Felder, Wimpel `flag` – Tag `#b4533c`, Nacht `#7a3a2c`) stehen seit v0.352.0 nur noch auf dem sicheren Weg über das Eis: 6 Stangen von der Zunge bis zur Erzader am Nordrand (Karte `trail`, über dem Gletscher gezeichnet; ein Gebäude auf der Stange blendet sie aus). QA-Spaß 15.12.: „Die Szenerie zeigt den Weg.“
 - **Nordlager (das Lager):** Zelt statt Hütte (Dreieck mit Abspannleinen, Schnee am First); die dunkle Tür ist das Fenster und leuchtet im Netzlicht. Dazu Holzstapel und Schneezaun.
 - Eisgang (Fluss, Eisbruch) und Polarnacht (Nacht) behalten das Kapitelbild.
 

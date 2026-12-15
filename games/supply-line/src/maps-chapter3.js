@@ -228,6 +228,10 @@ export const CHAPTER_3 = {
     // The glacier: columns 15–25, rows 0–12, flowing south. Column 14 (west) and column 26 (east) are the flat strips
     // between the ice and the road.
     slopes: [[15, 0, 11, 13]],
+    // QA-Spaß 15.12. („Die Szenerie zeigt den Weg“): marker poles with a pennant mark the safe way over the ice – from
+    // the snout up the glacier, past the pocket and over the top road to the vein on the north edge (the way of the
+    // lesson cards; the main bot's depots stand beside it). View only: a building on a pole hides it.
+    trail: [[21, 12], [21, 10], [21, 8], [21, 6], [22, 4], [22, 1]],
     path: [[40, 21], [27, 21], [27, 9], [29, 9], [29, 3], [13, 3], [13, 21], [-1, 21]],
     // Luftweg: flyers and airships fly straight over the forefield below the snout – past the HQ, not round the ice.
     // (Two rows further south they miss the corner crossbows: the main bot lost W16, 08.12.)

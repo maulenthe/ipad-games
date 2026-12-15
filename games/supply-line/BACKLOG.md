@@ -11,7 +11,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 > **Nächstes Item:** „★ als Tausch“ (Frostsee) nach dem Urteil des CEO (ab 15.12., 08:44) behandeln: Ja = ausrollen, sonst einfrieren. Bis 16.12. keine neue Rat- oder Vorschau-Zeile (CSO 14.12.). Kurs (2) „länger“ ist erfüllt (I 14–18, II 21–24, III 25–28); Kurs (3) ist gemessen (HQ- und Depot-Weiche passen auf keine weitere Karte). Mehr Tiefe auf Nordlager und Polarnacht braucht eine Regel → Feature-Runde.
 > **v0.351.2 – Vorposten: das späte Gold zählt** (Balance 15.12.): `lateHp` 1,6 → 2,1. `LINK_V` ohne `grow` L22, mit `grow` 16 ♥; Hauptbot `link` in `lesson-margins.mjs` jetzt mit `grow`. Offen dazu: QA-Idee „Gold-Plan ab W16 in der Vorschau“ ist eine neue Rat-Zeile → frühestens nach 16.12. (CSO).
-> **v0.351.1 – Nordlager 28 Wellen gemessen, nicht gebaut** (`tests/late-map-try.mjs` mit Modi `m0`/`m1`/`idle`, `FIELDS`, `RAMPTO`; Tabelle `BALANCE.md`): Die Gasse hält jede Spätwelle, alle Linien fallen W26–W28 zugleich. Code-Atlas Scheibe 40: „Zeigen ›“ in `drytowers.js` (`main.js` 1.498 → 1.411).
+> **v0.352.0 – Gletscher: Stangen zeigen den Weg** (QA-Idee 15.12., nur Optik): Karte `trail` (6 Stangen Zunge → Nordader), über dem Gletscher gezeichnet, Test `scenery.test.js`. **D3-Befund:** „70 % in `drawPlate`“ ist eine Fehlzuordnung – ohne Schild wandert dieselbe Zeit nach `drawLitTerrain`; es ist das Rastern der großen Gelände-Bilder im CPU-Chromium (DPR 2), kein Code-Pfad im Schild. Nordlager 28 Wellen: Tabelle in `BALANCE.md`.
 > **v0.351.0 – Winterkarten mit eigenem Bild** (ART P3.W, nur Optik). **Gemessen, nicht gebaut:** HQ mit Weiche auf Polarnacht (`tests/polar-ways-try.mjs`): Brücke 7 ♥ → Leitstelle 5, Zeughaus 11; Eisern mit Zeughaus 1 ♥ statt L22. Aber das Gold im HQ ersetzt Stufe 3 und Feuer: `polarnacht.test.js` (Meisterstufe, Feuer am Osttor), `brood.test.js`, `finale.test.js` brechen. Depot-Weiche dort: Brücke 2–3 ♥. Polarnacht bleibt ohne Weichen.
 > **Offen danach:** Kette C mit gefrorenem Öl auf Nordlager/Gletscher erst prüfen, wenn Feuer dort im Marsch etwas ändert (heute nicht in der Polarnacht). Frostsee-Finale: Plan bräuchte Nachschub statt Türme (`emptyCause` leer).
 > **Proben offen:** „★ als Tausch“ (v0.339.0, `swapTrialStart`/`swapPreview`), „Werk mit Weiche“ (fällt bei QA ≤ 5/10). **Eingefroren:** „Die Tasche wird leer“ (nur Gletscher, `deplete.ore`; CEO 15.12.; QA neu 6/10, Verständlichkeit 8/10 – bleibt eingefroren).
@@ -76,6 +76,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- Gletscher: Markierstangen auf dem sicheren Weg über das Eis bis zur Nordader (QA-Spaß 15.12.), Test in `scenery.test.js` – v0.352.0
 - Jede Winterkarte ihr Bild (ART P3.W): Frostsee Fischer, Gletscher Steinmänner und Markierstangen, Nordlager Zelte mit leuchtender Tür; Test in `scenery.test.js` – v0.351.0
 - Vorschau wartet die Bauphase ab (alle Karten, kein falscher Alarm direkt nach der Welle; POLISH Eisgang W27 mit erledigt), Test in `forecast.test.js` – v0.350.1
 - Vorposten: Öl am Vorposten, Kolosse W19–W21, Spät-HP 1,6 – Stillstand ab W16 fällt, Test in `vorposten.test.js` – v0.350.

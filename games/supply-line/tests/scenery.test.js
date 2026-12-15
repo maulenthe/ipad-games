@@ -10,7 +10,7 @@ const S = CONFIG.scenery;
 test('every map: at most 8 groups, pieces on free ground ≥ 2 tiles from the path, never on a field', () => {
   for (const id of Object.keys(CONFIG.maps)) {
     const map = getMap(id);
-    const pieces = sceneryOf(map);
+    const pieces = sceneryOf(map).filter((p) => !p.trail); // trail poles: own test below
     const groups = new Set(pieces.map((p) => p.group));
     assert.ok(groups.size <= S.maxGroups, `${id}: ${groups.size} groups`);
     const seen = new Set();
@@ -78,4 +78,23 @@ test('ART P3.W: Frostsee, Gletscher and Nordlager tell their own story; the othe
   for (const id of ['eisgang', 'polarnacht']) assert.ok([...kinds(id)].every((k) => S.kinds.III.includes(k)), `${id}: chapter look`);
   const seen = ['frostsee', 'gletscher', 'nordlager'].map((id) => [...kinds(id)].filter((k) => k !== 'snowhut' && k !== 'woodpile' && k !== 'snowfence').sort().join());
   assert.equal(new Set(seen).size, 3, 'no two of the three share their own pieces');
+});
+
+test('QA-Spaß 15.12.: on the Gletscher the poles mark the way over the ice to the north vein, nowhere else', () => {
+  const map = getMap('gletscher');
+  const pieces = sceneryOf(map);
+  const poles = pieces.filter((p) => p.kind === 'pole');
+  assert.ok(poles.length >= 5 && poles.every((p) => p.trail && !p.window), 'every pole stands on the trail');
+  const onIce = (p) => map.slopes.some(([c, r, w, h]) => p.col >= c && p.col < c + w && p.row >= r && p.row < r + h);
+  for (const p of poles) {
+    assert.ok(onIce(p), `pole ${p.col},${p.row} on the ice`);
+    assert.equal(map.terrainAt(p.col, p.row), TERRAIN.ground, `pole ${p.col},${p.row} on free ground`);
+    assert.equal(pieces.filter((q) => q.col === p.col && q.row === p.row).length, 1, `pole ${p.col},${p.row} alone on its tile`);
+  }
+  // From the snout (last ice row) to the north vein: the first pole at the bottom, the last beside the ore.
+  const rows = poles.map((p) => p.row);
+  assert.equal(Math.max(...rows), map.slopes[0][1] + map.slopes[0][3] - 1, 'starts at the snout');
+  const last = poles[poles.length - 1];
+  assert.ok([[-1, 0], [1, 0], [0, -1], [0, 1]].some(([dc, dr]) => map.terrainAt(last.col + dc, last.row + dr) === TERRAIN.ore), 'ends at the vein');
+  for (const id of Object.keys(CONFIG.maps)) if (id !== 'gletscher') assert.ok(!sceneryOf(getMap(id)).some((p) => p.trail), `${id}: no trail`);
 });

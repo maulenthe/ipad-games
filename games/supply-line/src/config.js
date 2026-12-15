@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.351.2',
+  version: '0.352.0',
 };
 
 export const CONFIG = {
@@ -47,7 +47,7 @@ export const CONFIG = {
     // Frostsee fishers at the lake, Gletscher stone men and marker poles, Nordlager tents
     // (Eisgang keeps the chapter look: its river and the breaking ice are its face).
     kinds: { I: ['house', 'fence', 'cart'], II: ['hut', 'wall', 'boat'], III: ['snowhut', 'woodpile', 'snowfence'],
-      frostsee: ['snowhut', 'fishrack', 'sled'], gletscher: ['snowhut', 'cairn', 'pole'],
+      frostsee: ['snowhut', 'fishrack', 'sled'], gletscher: ['snowhut', 'cairn'], // its poles stand on the way over the ice (map `trail`)
       nordlager: ['tent', 'woodpile', 'snowfence'] } },
   // Render-only motion values (ART.md "Bewegung"), seconds / radians per second.
   anim: ANIM,

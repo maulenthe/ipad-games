@@ -391,6 +391,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
     drawBarges(g, map, T); // ART AB4: barges at the quay
   }
   if (winter) drawWinterStatic(g, map, T, biome.ground, open, { landColour, waterColour }, cracks); // ART B3.2 + B6.1: ice, soft snow shore
+  if (map.trail) drawScenery(g, map, T, hidden, true); // QA-Spaß 15.12.: the poles of the way over the glacier
 
   // Paths: every drawn polyline once (a branch ends at its junction), piers over water get posts.
   const line = (pts, w, color, dash) => {

@@ -122,6 +122,7 @@ function buildMap(def) {
     look: day ? DAY_LOOK[def.biome] ?? 'day' : def.biome ?? 'coal',
     day,
     slopes: def.slopes ?? [],
+    trail: def.trail ?? null, // QA-Spaß 15.12.: marker poles of the safe way over the ice (view only, sceneryview.js)
     terraces: def.terraces ?? null, // QA-Spaß 08.12.: map 8 „Ausgeschöpft“ – steps of the open pit (view only)
     slopeFall: def.slopeFall ?? null, // ART U2: downhill direction of the slopes (view only, slopeview.js)
     quays: def.quays ?? [], // ART B2: water rects whose land edges are a quay wall (coast), not a beach
