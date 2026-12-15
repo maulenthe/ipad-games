@@ -154,6 +154,23 @@ export function poleTap(state, col, row) {
   return open ? { tower: open } : { stands: true };
 }
 
+/**
+ * QA-Spaß 15.12. (Gletscher W17, „Erz fehlt“ without a way to the next ore): the free pole the preview's „Zeigen ›“
+ * leads to – the one nearest to the ore the pole plan builds a mine on. { col, row, tower } or null (no free pole, or
+ * no chain needs the way).
+ */
+export function poleToShow(state) {
+  const map = getMap(state.mapId);
+  const free = (map.trail ?? []).filter(([c, r]) => !buildingAt(state, c, r));
+  if (!free.length) return null;
+  const tower = poleTap(state, free[0][0], free[0][1])?.tower;
+  if (!tower) return null;
+  const mine = chainPlan(state, tower)?.steps.find((st) => st.type === 'mine');
+  const far = ([c, r]) => (mine ? Math.hypot(c - mine.col, r - mine.row) : 0);
+  const [col, row] = free.reduce((a, b) => (far(b) < far(a) ? b : a));
+  return { col, row, tower };
+}
+
 /** Towers of this type that already stand (QA-SOFORT 15.12., Gletscher W17): a new chain supplies them at once. */
 export function servedTowers(state, tower) {
   return state.buildings.filter((b) => b.type === tower).length;

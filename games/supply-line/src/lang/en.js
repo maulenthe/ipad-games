@@ -992,6 +992,7 @@ export const EN = {
     'Mehr Gegner: mehr Munition nötig': 'More enemies: more ammo needed',
     'zur letzten Welle': 'vs. last wave',
     'Leere Türme zeigen': 'Show empty towers',
+    'Stange zeigen': 'Show the pole',
     'Abgerissen: +{n} Gold': 'Demolished: +{n} gold',
     'Dieser Turm bekommt jetzt zuerst Nachschub': 'This tower now gets supply first',
     'Vorrang aufgehoben': 'Priority removed',

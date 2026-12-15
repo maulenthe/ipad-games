@@ -132,7 +132,7 @@ export function drawScenery(g, map, T, hidden, trail = false) {
   const L = sceneryColours(map.look ?? map.biome);
   g.save();
   if (L.shadow) { // day plate: the same pieces once in the shadow colour, offset to the bottom right
-    const sh = { body: L.shadow, roof: L.shadow, line: L.shadow };
+    const sh = { body: L.shadow, roof: L.shadow, line: L.shadow, cast: L.drop }; // cast: the pole casts its shadow (ART AG2)
     g.strokeStyle = sh.line;
     g.translate(L.drop[0] * T, L.drop[1] * T);
     sceneryOf(map).forEach((p, i) => { if (!hidden?.has(i) && !!p.trail === trail) piece[p.kind](g, p.col * T, p.row * T, T, sh, { ...C, windowDark: L.shadow }, p); });
@@ -257,15 +257,18 @@ function cairn(g, x, y, T, L) { // Gletscher: a stone man – 3 stones, the bigg
   }
   snowCap(g, x, y, T, L, 0.26);
 }
-function pole(g, x, y, T, L) { // Gletscher: a marker pole with a pennant (the way over the ice)
+function pole(g, x, y, T, L) { // Gletscher: a marker pole (the way over the ice); its pennant waves (pennantview.js)
   g.strokeStyle = L.body;
   g.lineWidth = Math.max(1.5, T * 0.05);
-  g.beginPath(); g.moveTo(x + T * 0.42, y + T * 0.86); g.lineTo(x + T * 0.42, y + T * 0.2); g.stroke();
+  g.beginPath();
+  if (L.cast) { // ART AG2: by day the shadow pass casts the pole low to the bottom right, from its foot
+    const [dx, dy] = L.cast, len = CONFIG.anim.pennant.shadow / Math.hypot(dx, dy);
+    g.moveTo(x + T * (0.42 - dx), y + T * (0.86 - dy)); g.lineTo(x + T * (0.42 - dx + dx * len), y + T * (0.86 - dy + dy * len));
+  } else { g.moveTo(x + T * 0.42, y + T * 0.86); g.lineTo(x + T * 0.42, y + T * 0.2); }
+  g.stroke();
   g.strokeStyle = L.line;
   g.lineWidth = THEME.scenery.outlineW;
-  g.fillStyle = L.flag ?? L.roof;
-  g.beginPath(); g.moveTo(x + T * 0.44, y + T * 0.2); g.lineTo(x + T * 0.76, y + T * 0.28); g.lineTo(x + T * 0.44, y + T * 0.36); g.closePath(); g.fill(); g.stroke();
-  snowCap(g, x, y, T, L, 0.16);
+  snowCap(g, x, y, T, L, 0.15);
 }
 function sled(g, x, y, T, L) { // Frostsee: a sled with a load, runners curled at the front
   g.strokeStyle = L.roof;

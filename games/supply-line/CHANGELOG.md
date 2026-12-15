@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.358.0 – 2026-12-15 · Gletscher: Der Wimpel weht – hier tippen
+- **Auf dem Gletscher weht der Wimpel jeder freien Stange alle 6 Sekunden einmal kurz,** eine Stange nach der anderen den Weg hinauf. So siehst du: Die Stange ist ein Knopf.
+- **Ist das Erz leer, führt die Vorschau zur Stange:** Bei „Erz fehlt: Das Feld ist leer …“ fährt „Zeigen ›“ zur freien Stange an der nächsten Erzader. Ihr Wimpel weht sofort, und der Kettenplan für den Mörser steht als Geister auf der Karte – ein Tipp auf „Kette bauen ✓“, fertig.
+- Die Stange ist auch weit herausgezoomt leicht zu treffen: Die Trefferfläche wächst auf mindestens 44 Pixel, die Zeichnung bleibt klein.
+- Bei Tag wirft die Stange einen langen, flachen Schatten nach rechts unten wie in tiefer Wintersonne. Der Wimpel ist etwas höher.
+
 ## v0.357.0 – 2026-12-15 · Schnee bei Tag: Der Netzrand ist eine Schneekante
 - **Auf Frostsee, Eisgang, Gletscher und Nordlager bei Tag stehen keine Stangen mehr am Netzrand.** Der Rand deines Netzes ist jetzt eine feine Kante im Schnee: innen ein heller Saum, außen ein leichter blauer Schatten – wie eine frisch gespurte Piste.
 - Die Platte ist ruhiger: Auf Eisgang standen rund 45 dunkle Stangen über das Bild verteilt, obwohl dort nichts geschah.

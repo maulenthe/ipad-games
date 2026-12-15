@@ -12,6 +12,7 @@ import { applyAction } from './sim/actions.js';
 import { supplyOffers, defaultSupply, deliveryLine, deliveryWhat, deliveryName, deliveryPlan, worthText } from './sim/front.js';
 import { checkPlacement, buildingAt, isUnlocked, isAvailable } from './sim/buildings.js';
 import { chainPlan, poleTap, servedText, servedTowers } from './sim/chainplan.js';
+import { poleNear } from './pennantview.js';
 import { getNetwork, def, centerOf, linkHit, linkMid } from './sim/network.js';
 import { isConvoy } from './sim/convoy.js';
 import { threatJam, sabotageAlert, thawAlert, convoyRoute, convoyAlert, netHint } from './threatalerts.js'; // Code-Umbau Scheibe 9
@@ -427,7 +428,14 @@ const ui = createUI(document.getElementById('ui'), {
     glideToGate(alarm.gate ?? 0);
   },
   onGateSign(route, kind) { if (kind === 'entry') glideToEntry(route); else glideToGate(route); },
-  onSupplyTap() { showDryTowers(); },
+  onSupplyTap(pole) {
+    if (!pole) { showDryTowers(); return; }
+    // QA-Spaß 15.12. (Gletscher W17, „Erz fehlt“): „Zeigen ›“ does what a tap on the pole does – glide there, wave its
+    // pennant once (ART AG2) and choose the tower whose Kettenplan runs over the poles.
+    tool = pole.tower; ghost = null; selectedId = null;
+    glideTo({ x: (pole.col + 0.5) * T, y: (pole.row + 0.5) * T, zoom: cam.zoom });
+    renderer.wavePole(pole.col, pole.row, performance.now() / 1000);
+  },
   /** QA-Spaß 06.12. (Frostsee): ★ from the wave preview – this works first, the rivals lose their ★. */
   onSteer(id, rivals) {
     for (const r of rivals ?? []) dispatch({ type: 'setPriority', id: r, high: false });
@@ -519,7 +527,10 @@ function tapLink(x, y) {
 function select(x, y) {
   const { col, row } = tileAt(x, y);
   // QA-Spaß 15.12. (Gletscher): a marker pole is a button – it chooses the tower whose Kettenplan runs over the poles.
-  const pole = poleTap(state, col, row);
+  // ART AG2: when a tile is smaller than 44 px on screen, the hit area of a free pole grows (pennantview.js).
+  const w = screenToWorld(cam, x, y);
+  const near = buildingAt(state, col, row) ? null : poleNear(getMap(state.mapId), (c, r) => !buildingAt(state, c, r), w.x, w.y, T, cam.zoom);
+  const pole = near && poleTap(state, near[0], near[1]);
   if (pole?.tower) { tool = pole.tower; ghost = null; selectedId = null; return; }
   if (pole) { ui.showToast(t('Deine Kette steht. Wird das Erz leer, tippe wieder auf eine Stange.'), 2600); return; }
   const b = buildingAt(state, col, row);

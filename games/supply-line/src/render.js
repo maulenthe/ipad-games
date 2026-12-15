@@ -13,6 +13,7 @@ import { drawIceLinks } from './thawview.js';
 import { drawAirway } from './airview.js';
 import { noteBosses, drawBossGround, drawBossSteam } from './bossview.js';
 import { createWindows, homeGroups } from './sceneryview.js';
+import { createPennants } from './pennantview.js';
 import { buildPose, drawCorners, easeInOut } from './buildfx.js';
 import { createSettle } from './settleview.js';
 import { softPuff, noteFx, drawScorch, drawParticles, drawFalls, airLift, drawBounceMarks } from './fxview.js';
@@ -175,6 +176,7 @@ export function createRenderer(canvas) {
   let dpr = 1;
   const terrainCache = createTerrainCache(); // terrain and board bitmaps (terraincache.js)
   const drawWindows = createWindows(); // ART P3: windows light up inside the net light
+  const pennants = createPennants(); // ART AG2: the pennants on the Gletscher poles wave
   let homes = { key: '', set: null }; // ART R2: the lived-in scenery groups of view.homes
   // Render-side memory (never saved): displayed tower angles; new and demolished pieces in settleview.js.
   let knownState = null;
@@ -1027,6 +1029,7 @@ export function createRenderer(canvas) {
     if (ft) signQ.push({ text: ft.text, mark: '🔥', kind: 'tip', x: ft.x, y: ft.y, r: ft.r, alpha: ft.alpha, key: 'fire' });
     drawBiomeLive(ctx, map, T, now); // ART B2: surf, waves, lighthouse beam (coast only)
     drawWinterLive(ctx, state, map, T, now, (b) => CONFIG.buildings[b.type]?.size ?? 1); // ART B3.2: ice holes
+    pennants.draw(ctx, map, T, now, terrainCache.hidden); // ART AG2: a free pole's pennant waves (the pole is a button)
   }
 
   /** Ways, links over the ice, airway, the network view and what marks a front (piers, storms). */
@@ -1341,7 +1344,7 @@ export function createRenderer(canvas) {
     ctx.textBaseline = 'alphabetic';
   }
 
-  return { resize, draw, labels, tapSign };
+  return { resize, draw, labels, tapSign, wavePole: pennants.wave };
 }
 
 /**

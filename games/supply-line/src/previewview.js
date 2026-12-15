@@ -67,7 +67,7 @@ export function previewNodes([label, items, piers, ratio, cover, more, supply0, 
     // QA 2026-12-01: supply is the core of the game – did the ammo last in the last wave?
     // Spielgefühl (v0.65.0): with empty towers the line is a button – „Zeigen ›“ marks them on the map.
     ...(supply ? [supply.show
-      ? el('button', { class: `chip supply go ${supply.level ?? 'low'}`, 'aria-label': t('Leere Türme zeigen'), onclick: () => handlers.onSupplyTap?.() },
+      ? el('button', { class: `chip supply go ${supply.level ?? 'low'}`, 'aria-label': supply.pole ? t('Stange zeigen') : t('Leere Türme zeigen'), onclick: () => handlers.onSupplyTap?.(supply.pole) },
         // Erstspieler-Pass (CEO 03.12.): the word names where the tap leads („Labor ›“, „Forschung ›“, „HQ ›“).
         el('b', {}, supply.text), ...jumpBadge(supply), el('span', { class: 'sgo' }, supply.go ?? t('Zeigen ›')), ...keepBar(supply),
         // QA 2026-12-02 (Kohlental W6/W7): a forecast with lost lives names the cause first.

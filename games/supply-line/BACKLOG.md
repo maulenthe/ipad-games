@@ -10,14 +10,14 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 ## Jetzt
 
 > **Nächstes Item:** Feature-Runde abwarten: Mehr Tiefe auf Nordlager und Polarnacht braucht eine Regel. Bis 16.12. keine neue Rat- oder Vorschau-Zeile (CSO 14.12.). „★ als Tausch“ ist eingefroren auf Frostsee (CEO 15.12., 10:50; fällt bei QA ≤ 5/10 raus). Kurs (2) „länger“ ist erfüllt (I 14–18, II 21–24, III 25–28); Kurs (3) ist gemessen (HQ- und Depot-Weiche passen auf keine weitere Karte). Nach 16.12.: QA-Idee „Gold-Plan ab W16 in der Vorschau“ (Vorposten, FEEDBACK offen).
-> **v0.357.0 – AG1 Schneekante** (ART AG, Art 15.12.): Netzrand bei Tag als Lichtsaum innen + Schattensaum außen (`edgeRuns`, Path2D je Lichtwechsel), `light.stakes` gestrichen. **Nächstes:** AG2 Wimpel weht an freien Stangen (Gletscher, Skill `game-feel` laden).
+> **v0.358.0 – AG1+AG2 fertig** (ART AG): Netzrand als Schneekante (v0.357.0); Wimpel weht an freien Gletscher-Stangen (`src/pennantview.js`, `CONFIG.anim.pennant`, Wimpel pro Frame, Stange im Cache), Trefferfläche ≥ 44 px (`poleNear`), „Erz fehlt“ mit „Zeigen ›“ zur Stange an der Ader (`poleToShow`, QA-Idee 15.12.). Test `pennant.test.js`, Bild `tests/shot-pole-show.mjs`. **Nächstes:** Prüfung AG (QA: Tester zeigt in ≤ 3 s auf die Stange), sonst Kopf der Notiz.
 > **v0.356.2 – Flieger als Ursache** (QA-SOFORT 15.12.): `airCause` (`sim/breach.js`, `CONFIG.breach.airShare` 0,5) in Prognose (`res.air`), Vorschau-Kopf, Urteil und Niederlage-Fenster (`reason: 'air'`, Gegenrezept aus `counters`). Keine neue Zeile – ersetzt „Türme zu schwach“.
 > **v0.356.1 – Kettenplan versorgt leere Türme** (QA-SOFORT 15.12.): Stehen Türme dieses Typs, sagt der Plan „versorgt 7 Mörser“ und der Toast „7 Mörser bekommen wieder Granaten“ (`servedText`/`servedTowers` in `sim/chainplan.js`).
 > **v0.356.0 – Polarnacht: Licht an der Front** (ART M2, keine Regel, keine Rat-Zeile): Mündungslicht und Treffer-Glut auf dem Boden, nur bei dunkler Dämmerung ≥ 0,30 (`src/frontlight.js`, `front-light.test.js`, Bild `tests/shot-front.mjs`). Deckkraft nach der ART-Grenze ≤ +8 L* (0,038/0,03 statt 0,18/0,12) – Art kann sie in `THEME.fx.front` anheben, wenn die Grenze fällt.
 > **Gemessen, nicht gebaut (v0.351.0):** HQ mit Weiche auf Polarnacht (`tests/polar-ways-try.mjs`): Brücke 7 ♥ → Leitstelle 5, Zeughaus 11; Eisern mit Zeughaus 1 ♥ statt L22. Aber das Gold im HQ ersetzt Stufe 3 und Feuer: `polarnacht.test.js` (Meisterstufe, Feuer am Osttor), `brood.test.js`, `finale.test.js` brechen. Depot-Weiche dort: Brücke 2–3 ♥. Polarnacht bleibt ohne Weichen.
 > **Offen danach:** Kette C mit gefrorenem Öl auf Nordlager/Gletscher erst prüfen, wenn Feuer dort im Marsch etwas ändert (heute nicht in der Polarnacht). Frostsee-Finale: Plan bräuchte Nachschub statt Türme (`emptyCause` leer).
 > **Proben offen:** „Werk mit Weiche“ (fällt bei QA ≤ 5/10). **Eingefroren:** „★ als Tausch“ (nur Frostsee, `swapTrialStart`/`swapPreview`; CEO 15.12.), „Die Tasche wird leer“ (nur Gletscher, `deplete.ore`; CEO 15.12.; QA neu 6/10, Verständlichkeit 8/10 – bleibt eingefroren).
-> **Regeln:** Code-Atlas am Ziel – keine Datei über 1.500 Zeilen (`main.js` 1.420, `code-size.test.js`), Neues in eigene Dateien. Messwerkzeuge: `tests/finale-try.mjs`, `tests/callnow-try.mjs`, `tests/glacier-mid-try.mjs`, `tests/polar-ways-try.mjs`.
+> **Regeln:** Code-Atlas am Ziel – keine Datei über 1.500 Zeilen (`main.js` 1.434, `code-size.test.js`), Neues in eigene Dateien. Messwerkzeuge: `tests/finale-try.mjs`, `tests/callnow-try.mjs`, `tests/glacier-mid-try.mjs`, `tests/polar-ways-try.mjs`.
 > Ältere Stand-Notizen: Git-Historie von `BACKLOG.md` und `BACKLOG_ARCHIV.md`.
 
 ## Später
@@ -79,6 +79,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- Gletscher: Wimpel weht an freien Stangen, Trefferfläche ≥ 44 px, „Erz fehlt“ führt per „Zeigen ›“ zur Stange (ART AG2, QA-Idee 15.12.), Test `pennant.test.js` – v0.358.0
 - Polarnacht: Licht an der Front (ART M2) – Mündungslicht und Treffer-Glut nur in echter Dunkelheit, Test `front-light.test.js` – v0.356.0
 - Gletscher: Tipp auf eine freie Stange führt auch bei leerer Tasche zur Nordader (QA-SOFORT 15.12.), Test in `gletscher.test.js` – v0.355.1
 - HQ-Fenster: Endtext des fertigen Ausbaupfads bricht um statt aus dem Fenster zu laufen (Messingküste, Hafenfestung, Frostsee), Test in `panel-tiers.test.js` – v0.352.1

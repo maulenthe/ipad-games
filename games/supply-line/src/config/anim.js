@@ -11,6 +11,10 @@ export const ANIM = {
   // red ring (× r), face = dark disc, eye = brass eye, key = the brass key on top (turns `keyTurns` per second,
   // its phase per enemy). minKeyPx: below this drawing radius the key is left out (icons in lists, where the body is a dot).
   windup: { rim: 0.2, face: 0.8, eye: 0.3, eyeDy: -0.12, keyR: 0.3, keyDy: -1.1, keyW: 0.1, keyTurns: 0.45, minKeyPx: 7 },
+  // ART AG2 (Gletscher `trail`, src/pennantview.js): the pennant of a free marker pole is `w` × `h` tiles; every `every` s
+  // it waves once (scaleX 1 → `low` → 1 in `wave` s, ease-in-out), one pole after the other up the trail (`stagger` s).
+  // The pole's shadow is `shadow` tiles long to the bottom right; `tapPx` = the least tap target on screen (CSS px).
+  pennant: { w: 0.28, h: 0.18, every: 6, wave: 0.8, low: 0.8, stagger: 0.1, shadow: 0.3, tapPx: 44 },
   bootFadeMs: 400, // boot screen fade-out (index.html, 300 ms transition + margin)
   // ART P1 „Aufsetzen“ (Art 08.12., src/buildfx.js; tiles and real seconds, also at 3×): brass corners pull in to the
   // footprint, the piece comes down over its shadow (ease-out-back, `back` 1.05 ≈ 4 % overshoot), a dust ring when it

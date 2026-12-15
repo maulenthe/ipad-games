@@ -8,6 +8,7 @@ import { supplyCheck, supplyLine } from './sim/stats.js';
 import { forecastable } from './sim/forecast.js';
 import { forecastAmmoCause, armorWord, stormLine, broodLine, broodAct, airWord } from './sim/breach.js';
 import { supplyStep, stepTarget } from './netplan.js';
+import { poleToShow } from './sim/chainplan.js';
 
 /**
  * deps: fc (forecast run state, `fc.shown`), cover (map watch, `cover.shown`), advise() (build steps on this
@@ -16,7 +17,7 @@ import { supplyStep, stepTarget } from './netplan.js';
  */
 export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice, slowStep, goldPreview, checkedNow }) {
   /** QA 04.12.: the cause text when the chain of `good` has a worked-out or unlinked maker, else null. */
-  const brokenMemo = { key: '', text: null };
+  const brokenMemo = { key: '', text: null, pole: null };
   function brokenChain(st, good) {
     let empty = 0;
     for (const b of st.buildings) if (b.status === 'depleted') empty++;
@@ -25,6 +26,8 @@ export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice
       const link = missingLink(st, good);
       brokenMemo.key = key;
       brokenMemo.text = link && (link.depleted || link.offline) ? linkAdvice(link).text : null;
+      // QA-Spaß 15.12. (Gletscher W17): a worked-out field on a map with poles – „Zeigen ›“ leads to the next free pole.
+      brokenMemo.pole = link?.depleted ? poleToShow(st) : null;
     }
     return brokenMemo.text;
   }
@@ -36,7 +39,14 @@ export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice
     return t('{good}: nur {n} % der Zeit leer', { good: name, n: f.lost ?? 1 });
   }
 
+  /** QA-Spaß 15.12.: the line „Erz fehlt: Das Feld ist leer …“ is a button to the next free pole (map `trail`). */
   function supplyPreview(st) {
+    const out = preview(st);
+    if (out?.hint && out.hint === brokenMemo.text && brokenMemo.pole) Object.assign(out, { pole: brokenMemo.pole, show: true, go: null });
+    return out;
+  }
+
+  function preview(st) {
     // QA 2026-12-02: the forecast of the next wave comes first; the last wave is the fallback while it runs.
     const f = fc.shown && fc.shown.wave === st.wave + 1 ? fc.shown : null;
     // UX-Pass U4 (CEO 2026-12-03): on Normal and Eisern the preview names problem and place, no build step.
