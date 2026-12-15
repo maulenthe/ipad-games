@@ -163,7 +163,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 - **Ausbau sichtbar:** Stufe 2 = Pfad-Bild, Stufe 3 = Pflastersockel (`drawPlinth`) + Größe (`THEME.upgrade.scale`) + Punkte.
 - **Werkzeug:** `window.__game.start(map, seed)`, Bot aus `tests/helpers.js` im Browser per `import()`; `npm test` dauert etwa 8 Minuten.
 - **Leistung (15.12., headless, DPR 2, 1180×820, `siegeBot` Nacht 10):** Frostmark ≈ 21 ms JS je Bild, Graupass ≈ 8 ms. Der Sprung liegt am Software-Raster (eine Ebene weglassen → 8 ms), nicht an einer Funktion; auf dem iPad prüfen, bevor mehr Schmuck kommt.
-- Nächstes: Gebäude-Details (Sprite-Blatt passt nicht zu `style.txt` „Single object“ – lieber Einzelbilder oder Canvas). Balance offen für Mauritz: Normal-Hälfte 2 härter? (NK-161). „Anspruchsvoll“ gemessen (`BALANCE.md`): Nebelmoor 2/5, Klippenwacht 3/5 mit Festung – keine Änderung. `FEEDBACK.md` „Offen“ hat nur noch den 3.0-Auftrag.
+- Nächstes: NK-169 Stufe 2 mit halbem Sockel (nur Kante; QA 15.12.: zeigt, was noch ausbaubar ist). Danach Gebäude-Details (Sprite-Blatt passt nicht zu `style.txt` „Single object“ – lieber Einzelbilder oder Canvas). Balance offen für Mauritz: Normal-Hälfte 2 härter? (NK-161). „Anspruchsvoll“ gemessen (`BALANCE.md`): Nebelmoor 2/5, Klippenwacht 3/5 mit Festung – keine Änderung. `FEEDBACK.md` „Offen“ hat nur noch den 3.0-Auftrag.
 
 ## Frühere Prüfpunkte
 

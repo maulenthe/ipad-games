@@ -10,8 +10,6 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [NORMAL] (QA-Spaß, 2026-12-15) **„Meister stehen auf Stein“ mit Sandstein-Sockel (v0.130.0/v0.130.1): Note 7/10, Verständlichkeit 8/10.** Gespielt per Playwright (1180 × 820, Touch): Graupass, Bogenturm, Haus und Palisade auf Stufe 3, dann Nacht 2. Keine Konsolenfehler. **Was trägt:** Der warme Sockel hebt Turm und Haus klar vom Gras ab; ich sehe Stufe 3 ohne Fenster. **Was nicht trägt:** Es ist nur Optik, keine neue Entscheidung. **Idee:** Ein Gebäude auf Stufe 2 bekommt einen halben Sockel (nur Kante). Dann sehe ich auch, was noch ausbaubar ist.
-
 > **Feature-Entscheidungen des Gesellschafters (07.12., 23:15).** Volle Liste mit Kommentaren: `ENTSCHEIDUNGEN.md`. **Ja zur Probe NK 3.0:** „Graupass-Probe“, „Freier Bau“, „Gewachsenes Gelände“ und „Freie Mauern“ stehen alle auf **Ausbauen** – der Umbau der übrigen Karten ist freigegeben. **Alte Spielstände dürfen gelöscht werden („clean Start“):** Für NK 3.0 ist keine Migration alter Stände nötig; ein alter Stand startet sauber neu (Ausnahme von der Regel „Spielstände nicht brechen“, nur NK 3.0). In der Nacht 07./08.12. baut eine interaktive CEO-Session die Pakete A–C (Sperre beachten).
 
 > **Oberster Auftrag (Gesellschafter über CEO, 07.12., 21:00):** „Nightfall Keep 3.0: Vom Dorf zur Festung“ (SOFORT, direkt darunter). Er ersetzt den Auftrag „Nightfall Keep 2.0“ als obersten Auftrag. Die Graupass-Probe und die QA-Befunde zu v0.39 gelten als Kontext.
@@ -37,6 +35,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Übernommen
 
+- [x] [NORMAL] (QA-Spaß, 2026-12-15) **„Meister stehen auf Stein“ mit Sandstein-Sockel (v0.130.0/v0.130.1): Note 7/10, Verständlichkeit 8/10.** Gespielt per Playwright (1180 × 820, Touch): Graupass, Bogenturm, Haus und Palisade auf Stufe 3, dann Nacht 2. Keine Konsolenfehler. **Was trägt:** Der warme Sockel hebt Turm und Haus klar vom Gras ab; ich sehe Stufe 3 ohne Fenster. **Was nicht trägt:** Es ist nur Optik, keine neue Entscheidung. **Idee:** Ein Gebäude auf Stufe 2 bekommt einen halben Sockel (nur Kante). Dann sehe ich auch, was noch ausbaubar ist. → Backlog NK-169
 - [x] [SOFORT] (Gesellschafter über CEO, 2026-12-07 23:15) **Feature-Entscheidungen umsetzen** (Wortlaut in `ENTSCHEIDUNGEN.md`):
   - **A. Sechseck-Regionen erobern: raus.** Höchstens in seltenen Einzelfällen Land dazukaufen, oder je Level eine andere Basis-Stadt. Freier Bau überall.
   - **B. Truppen aufwerten:** Soldaten sind in der Basis schwach (Bogenturm deutlich besser). Besser ausbaubar und ein wenig steuerbar: Sammelpunkt setzen oder Straße markieren.
