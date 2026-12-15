@@ -5,7 +5,7 @@ import { createState } from '../src/sim/state.js';
 import { terrainOf, distToPolyline, groundAt } from '../src/sim/terrain.js';
 import { THEME } from '../src/theme.js';
 import { CONFIG } from '../src/config.js';
-import { villageProps, windGust, chimneyTop, smokePuff, nextFields, ruinParts, onRuinColumn, drawDamage } from '../src/village-props.js';
+import { villageProps, windGust, chimneyTop, smokePuff, nextFields, ruinParts, onRuinColumn, drawDamage, ruinSigns } from '../src/village-props.js';
 import { place } from './helpers.js';
 import { villageLanes, laneWear, laneWidth } from '../src/landscape.js';
 import { serialize, deserialize } from '../src/sim/save-format.js';
@@ -262,7 +262,8 @@ test('NK-156: by day a tall smoke column rises over a ruin and a tap on it opens
   assert.ok(onRuinColumn(ruin, 100 + C.lean / 2, 50 - C.rise + 5), 'the top of the column is a tap target');
   assert.ok(onRuinColumn(ruin, 105, 20));
   assert.ok(!onRuinColumn(ruin, 100 + C.lean / 2 + C.hitHalf + 1, 0), 'beside the column');
-  assert.ok(!onRuinColumn(ruin, 100, 50 - C.rise - 5), 'above the column');
+  assert.ok(onRuinColumn(ruin, 100 + C.lean / 2, 50 - 8 - C.rise - C.signGap - C.signHit / 2), 'the price sign on top is part of it');
+  assert.ok(!onRuinColumn(ruin, 100, 50 - 8 - C.rise - C.signGap - C.signHit - 5), 'above the sign');
   assert.ok(!onRuinColumn({ ...ruin, building: { ...ruin.building, ruined: false, hp: 60 } }, 105, 20), 'a standing house has no column');
   const tops = (t) => {
     let top = Infinity;
@@ -272,4 +273,19 @@ test('NK-156: by day a tall smoke column rises over a ruin and a tap on it opens
   };
   assert.ok(tops(0) < 50 - C.rise * 0.6, `by day the smoke stands tall (${Math.round(tops(0))})`);
   assert.ok(tops(1) > 50 - C.rise * 0.5, 'at night the column is gone');
+});
+
+test('QA 15.12.: by day a price sign "⚒ cost" tops the smoke column of each ruin; red when the gold is short; none at night or for walls', () => {
+  const C = THEME.village.ruin.column;
+  const house = { id: 7, x: 100, y: 50, kind: 'building', building: { type: 'house', level: 1, hp: 0, maxHp: 60, ruined: true } };
+  const wall = { id: 8, x: 0, y: 0, kind: 'wall', building: { type: 'palisade', level: 1, hp: 0, maxHp: 60, ruined: true } };
+  const state = { phase: 'day', gold: 0, slots: [house, wall], council: { decrees: {} } };
+  const signs = ruinSigns(state);
+  assert.equal(signs.length, 1, 'only the house');
+  const cost = Number(signs[0].text.split(' ')[1]);
+  assert.ok(signs[0].text.startsWith('⚒ ') && cost > 0);
+  assert.ok(signs[0].poor);
+  assert.ok(signs[0].y < house.y - C.rise, 'above the column');
+  assert.equal(ruinSigns({ ...state, gold: cost })[0].poor, false);
+  assert.equal(ruinSigns({ ...state, phase: 'night' }).length, 0);
 });

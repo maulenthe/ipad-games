@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.129.1 · 2026-12-15 · Preis über der Ruine
+
+- Über der Rauchsäule einer Ruine steht am Tag ein kleines Schild mit dem Preis, zum Beispiel „⚒ 8“. Du siehst Aufgabe und Preis ohne Tippen.
+- Fehlt dir das Gold, ist die Zahl rot.
+- Auch ein Tipp auf das Schild öffnet das Fenster der Ruine.
+
 ## v0.129.0 · 2026-12-15 · Pforten in der Mauer
 
 - Führt ein Dorfweg durch deine Mauer, bekommt die Mauer dort eine kleine Pforte: eine Bogentür aus Brettern mit Laterne. In der Holzmauer hat sie ein kleines Ziegeldach, in der Steinmauer einen hellen Steinbogen.

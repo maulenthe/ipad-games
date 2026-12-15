@@ -5,6 +5,7 @@
 import { THEME, mix, alpha } from './theme.js';
 import { oval, drawPool, lightPool } from './drawing.js';
 import { groundAt, distToPolyline } from './sim/terrain.js';
+import { rebuildCostOf } from './sim/rules.js';
 import { col, rnd, villageLanes } from './landscape.js';
 
 const P = THEME.village;
@@ -572,7 +573,22 @@ function ruinColumn(ctx, x, y, now, seed, t) {
 export function onRuinColumn(slot, wx, wy) {
   const C = P.ruin.column;
   if (!slot.building?.ruined) return false;
-  return Math.abs(wx - slot.x - C.lean / 2) <= C.hitHalf && wy <= slot.y && wy >= slot.y - C.rise;
+  // QA 15.12.: the price sign on top is part of the target.
+  return Math.abs(wx - slot.x - C.lean / 2) <= C.hitHalf && wy <= slot.y && wy >= slot.y - 8 - C.rise - C.signGap - C.signHit;
+}
+
+/** QA 15.12.: by day a small price sign "⚒ 8" tops each ruin's smoke column – task and price without a tap. `poor` = not enough gold. */
+export function ruinSigns(state) {
+  if (state.phase !== 'day') return [];
+  const C = P.ruin.column;
+  const out = [];
+  for (const s of state.slots) {
+    const b = s.building;
+    if (!b?.ruined || s.kind === 'wall') continue;
+    const cost = rebuildCostOf(state, b.type, b.level, b.path);
+    out.push({ x: s.x + 4 + C.lean, y: s.y - 8 - C.rise - C.signGap, text: '⚒ ' + cost, poor: state.gold < cost });
+  }
+  return out;
 }
 
 /** Smoke and flames over hit buildings and the keep; ruins smoulder; mended buildings (`smokeOf` > 0) smoke a little. Drawn above the buildings, below troops and enemies. */

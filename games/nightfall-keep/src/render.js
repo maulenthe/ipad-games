@@ -17,7 +17,7 @@ import { detourCorner, walkersAround } from './sim/detour.js';
 import { paintLandscape, drawForestWind, drawVillageGround, drawVillageAir, drawFootprint, villageLanes } from './landscape.js';
 import { drawWallLine, gateStage, wallGates, wallAlarms, wallPosterns } from './render-walls.js';
 import { fortress } from './sim/fortress.js';
-import { drawVillageProps, drawDamage, drawRuin, nextFields, drawNextFields, chimneyTop, drawChimneyStack, drawChimneySmoke, windGust } from './village-props.js';
+import { drawVillageProps, drawDamage, drawRuin, ruinSigns, nextFields, drawNextFields, chimneyTop, drawChimneyStack, drawChimneySmoke, windGust } from './village-props.js';
 import { drillSpots, drillOffset, drawCarts, drawVillagers, homeLight, morningSmoke } from './village-life.js';
 import { drawAnimals } from './village-animals.js';
 import { drawWater } from './water.js';
@@ -947,6 +947,7 @@ export function createRenderer(canvas) {
     if (state.phase === 'night') {
       for (const g of gatesUnderAttack(state)) drawBadge(g.x, g.y - THEME.wall.hpLift, '🛡 Tor ' + g.hp + ' LP', z, THEME.ui.nightText, THEME.ui.danger);
     }
+    for (const r of ruinSigns(state)) drawBadge(r.x, r.y, r.text, z, r.poor ? THEME.ui.danger : THEME.ui.text, THEME.ui.panel);
     drawFireflies(now);
     drawCoins(now);
     // The ring goes first: road signs stay readable on top of it.
