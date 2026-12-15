@@ -1,7 +1,7 @@
 // Code-Atlas (Scheibe 27, 13.12.): the supply line of the wave preview (forecast head, cause, advice, need bar) moved
 // out of main.js. main.js hands in the forecast run and the map watch; the texts and rules stay as they were.
 import { CONFIG } from './config.js';
-import { t } from './i18n.js';
+import { t, low } from './i18n.js';
 import { forecastLine, forecastLevel, forecastHead, barLevel, needBar, livesCause, emptyLine, FORECAST_OK_HINT, holdsView } from './wavebar.js';
 import { missingLink, linkAdvice } from './sim/supply.js';
 import { supplyCheck, supplyLine } from './sim/stats.js';
@@ -12,7 +12,7 @@ import { poleToShow } from './sim/chainplan.js';
 
 /** „Flieger brechen durch · Flakwerk braucht Eisen“ – flyers are the cause and the works of the flak lacks an input. */
 export function starveWord(air, starve) {
-  return `${airName(air)} · ${t('{maker} braucht {good}', { maker: CONFIG.buildings[starve.maker].name, good: CONFIG.goods[starve.good]?.name ?? starve.good })}`;
+  return `${airName(air)} · ${t('{maker} braucht {good}', { maker: CONFIG.buildings[starve.maker].name, good: low(CONFIG.goods[starve.good]?.name ?? starve.good) })}`; // POLISH 15.12.: „needs iron“
 }
 
 /**

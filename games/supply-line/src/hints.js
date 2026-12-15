@@ -186,7 +186,7 @@ export function airDanger(state, type) {
   const have = Object.keys(CONFIG.buildings).filter((x) => CONFIG.buildings[x].tower && towerAccess(state, x) !== 'none');
   const hit = have.filter((x) => !CONFIG.buildings[x].tower.ground);
   if (!hit.length || hit.length === have.length) return null;
-  const names = hit.map((x) => CONFIG.breach.plural[x] ?? CONFIG.buildings[x].short ?? CONFIG.buildings[x].name);
+  const names = hit.map((x) => low(CONFIG.breach.plural[x] ?? CONFIG.buildings[x].short ?? CONFIG.buildings[x].name)); // POLISH 15.12.: „crossbows and flak“
   const list = names.length > 1 ? `${names.slice(0, -1).join(', ')}${t(' und ')}${names.at(-1)}` : names[0];
   return text.replace('{list}', list);
 }

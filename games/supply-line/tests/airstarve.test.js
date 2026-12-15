@@ -9,7 +9,7 @@ import { chainPlan } from '../src/sim/chainplan.js';
 import { applyAction } from '../src/sim/actions.js';
 import { step, isOver } from '../src/sim/state.js';
 import { forecastRun } from '../src/sim/forecast.js';
-import { ammoBalance, starveBalance, balanceLevel, forecastNext } from '../src/sim/supply.js';
+import { ammoBalance, starveBalance, rootBalance, balanceLevel, forecastNext } from '../src/sim/supply.js';
 import { createSupplyPreview } from '../src/supplypreview.js';
 import { EN } from '../src/lang/en.js';
 
@@ -78,4 +78,22 @@ test('build bar: „Schrapnell reicht“ only for the flak the works really feed
   // other ammo is not touched
   const bolts = ammoBalance(pre, 'crossbow', f.needs);
   assert.deepEqual(starveBalance({ ...bolts }, f.starve), { ...bolts });
+});
+
+// QA-SOFORT 15.12. (v0.359.0): after „Mine ›“ the mine card said „Granaten: zu wenig · kein Zuwachs: Schmelze fehlt“.
+test('mine card under „Mine ›“: Schrapnell, what the works made, what the mine brings', () => {
+  const pre = JSON.parse(PRE);
+  const f = forecastRun(pre);
+  assert.equal(f.starve.root, 'mine');
+  assert.ok(f.starve.gain > 0, `one more mine brings ${f.starve.gain} Schrapnell/min`);
+  const bal = rootBalance({ ...ammoBalance(pre, 'mine', f.needs, 'flak'), next: forecastNext(f) }, f.starve);
+  assert.equal(bal.good, 'flak');
+  assert.equal(bal.made, f.starve.made);
+  assert.equal(bal.newMade, f.starve.made + f.starve.gain);
+  assert.equal(bal.missing, undefined, 'no „kein Zuwachs: Schmelze fehlt“');
+  assert.equal(balanceLevel(bal), 'ok', 'the mine closes the gap – as the forecast with the mine shows (no starve)');
+  assert.equal(bal.starve, 'Flakwerk bekommt zu wenig Eisen');
+  // a tower card is not touched
+  const bolts = ammoBalance(pre, 'crossbow', f.needs);
+  assert.deepEqual(rootBalance({ ...bolts }, f.starve), { ...bolts });
 });

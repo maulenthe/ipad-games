@@ -1381,6 +1381,11 @@ textarea {
 .tool-bal.short .bal-head em { color: var(--danger); }
 .tool-bal .bal-head .pm { font-style: normal; }
 .tool-bal .bal-head small { color: var(--muted); font-size: var(--fs-micro); }
+/* QA-SOFORT 15.12. (Gletscher W20): a note („Flakwerk bekommt zu wenig Eisen“) goes to its own line, never past the edge. */
+.tool-bal .bal-head:has(small) { flex-wrap: wrap; }
+.tool-bal .bal-head small { flex-basis: 100%; white-space: normal; }
+.tool-info.slim .bal-head:has(small) { flex-wrap: nowrap; }
+.tool-info.slim .bal-head small { flex-basis: auto; }
 .tool-bal .bal-row { display: grid; grid-template-columns: 112px 1fr 76px; align-items: center; gap: var(--space-2); font-size: var(--fs-label); margin-top: var(--space-1); }
 .tool-bal .bal-label { color: var(--muted); text-align: left; }
 .tool-bal .bal-row b { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.359.3 – 2026-12-15 · Die Minen-Karte spricht von Schrapnell
+- **Nach „Mine ›“ sagt die Karte der Erzmine dasselbe wie die Vorschau.** Auf dem Gletscher vor Welle 20 sprach sie von Granaten und sagte „kein Zuwachs: Schmelze fehlt“. Jetzt zeigt sie „Schrapnell pro Minute“: was das Flakwerk wirklich herstellt (0) und was es mit dieser Mine herstellt (bis 75), dazu „Flakwerk bekommt zu wenig Eisen“.
+- **Ein Hinweis unter der Munitions-Leiste steht in einer eigenen Zeile.** Er läuft nicht mehr über den Rand.
+- **Englisch:** „Flak works needs iron“ und „only crossbows and flak hit them“ jetzt klein im Satz.
+
 ## v0.359.2 – 2026-12-15 · Ruhiges Eis bei Tag
 - **Auf dem Gletscher-Eis liegt kein Netz aus weißen Bögen mehr.** Der helle Saum an der Netzkante ist bei Tag halb so stark. Auf dem Eis war er viel zu hell und kreuzte die Fließbänder. Der Schattensaum zeigt die Kante weiter.
 - **Bei Tag stehen keine Schneezäune mehr auf den Winterkarten.** Sie lasen sich als dunkle Kratzer im Schnee. Den Weg zeigen jetzt die Stangen. In der Polarnacht bleiben die Zäune.

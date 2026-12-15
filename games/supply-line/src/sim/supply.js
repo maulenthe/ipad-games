@@ -109,8 +109,7 @@ export function madeOf(state, good) {
   return Math.round(capacity(producers(state, null), good));
 }
 
-export function ammoBalance(state, type, needs = null) {
-  const good = ammoGoodOf(type);
+export function ammoBalance(state, type, needs = null, good = ammoGoodOf(type)) {
   if (!good) return null;
   const list = producers(state, null);
   const made = capacity(list, good);
@@ -248,8 +247,23 @@ export function forecastNext(f) {
  */
 export function starveBalance(b, starve) {
   if (!b?.tower || !starve || !CONFIG.buildings[starve.maker].recipe.out[b.good] || starve.made >= b.made) return b;
-  const good = CONFIG.goods[starve.good]?.name ?? starve.good;
+  const good = low(CONFIG.goods[starve.good]?.name ?? starve.good);
   return Object.assign(b, { made: starve.made, fix: null, alt: null, starve: t('{maker} bekommt zu wenig {good}', { maker: CONFIG.buildings[starve.maker].name, good }) });
+}
+
+/**
+ * QA-SOFORT 15.12. (Gletscher W20): the card of the root that „Mine ›“ chose (starve.root) speaks of the air works,
+ * not of the first ammo down its recipe: „Schrapnell pro Minute“ with what the works really made (starve.made) and
+ * what one more root brings (starve.gain), and the note „Flakwerk bekommt zu wenig Eisen“. b: ammoBalance of the
+ * root for the works' ammo.
+ */
+export function rootBalance(b, starve) {
+  if (!b || b.tower || !starve) return b;
+  const made = starve.made;
+  const newMade = made + (starve.gain ?? 0);
+  const good = CONFIG.goods[starve.good]?.name ?? starve.good;
+  return Object.assign(b, { made, newMade, missing: undefined, fix: null, alt: null,
+    starve: t('{maker} bekommt zu wenig {good}', { maker: CONFIG.buildings[starve.maker].name, good: low(good) }) });
 }
 
 export function balanceLevel(b) {

@@ -8,6 +8,7 @@ import { def, getNetwork } from './network.js';
 import { checkPlacement } from './buildings.js';
 import { buildRoom } from './challenge.js';
 import { getMap } from './map.js';
+import { recipeTime } from './tech.js';
 
 const DEPTH = 4; // flak works ← iron ← smelter ← ore ← mine
 
@@ -67,12 +68,37 @@ export function airStarve(state, s, made0, minutes, needs) {
   if (!good) return null;
   // Down the chain: the maker of the missing good lacks an input itself → one level deeper; else one more of it.
   let root = makerOf(good);
+  const path = [[maker, good]]; // [works, the input it waits for] from the air works down to the root
   for (let i = 0, g = good; i < DEPTH && root; i++) {
     if (!s.buildings.some((b) => b.type === root && b.status !== 'depleted')) break;
     g = shortInput(s, root);
     if (!g || !makerOf(g)) break;
+    path.push([root, g]);
     root = makerOf(g);
   }
   const at = root ? spotFor(state, root, works) : null;
-  return { maker, good, made, root, spot: at ? { ...at, tower: root } : null };
+  return { maker, good, made, root, spot: at ? { ...at, tower: root } : null, gain: root ? rootGain(state, root, path, made) : 0 };
+}
+
+/**
+ * QA-SOFORT 15.12. (Gletscher W20: the mine card said „kein Zuwachs“ under „Mine ›“): ammo per minute that one more
+ * `root` brings down `path` to the air works – its recipe rate through each step's in → out, at most what the works
+ * can still make above `made`.
+ */
+function rootGain(state, root, path, made) {
+  const r = CONFIG.buildings[root].recipe;
+  let g = path[path.length - 1][1];
+  let rate = (60 / recipeTime(state, { type: root })) * (r.out[g] ?? 0);
+  for (let i = path.length - 1; i >= 0; i--) {
+    const [type, input] = path[i];
+    const rr = CONFIG.buildings[type].recipe;
+    const out = i ? path[i - 1][1] : Object.keys(rr.out)[0];
+    rate = (rate / rr.in[input]) * rr.out[out];
+    g = out;
+  }
+  const net = getNetwork(state);
+  const [maker] = path[0];
+  const cap = state.buildings.filter((b) => b.type === maker && net.online(b))
+    .reduce((n, b) => n + (60 / recipeTime(state, b)) * CONFIG.buildings[maker].recipe.out[g], 0);
+  return Math.round(Math.max(0, Math.min(rate, cap - made)));
 }
