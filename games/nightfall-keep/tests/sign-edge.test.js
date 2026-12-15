@@ -77,6 +77,11 @@ test('signs: QA 15.12. – "▲ 🪙 price" stands beside a building whose next 
   assert.ok(Math.sign(cx - tower.x) !== Math.sign(lane.cx - tower.x), 'the tag looks away from the lane');
   assert.ok(Math.abs(cx - tower.x) - pill.w / 2 >= CONFIG.map.slotRadius * THEME.readyTag.ring, 'outside the plunder ring');
   assert.equal(pill.y + pill.h / 2, tower.y, 'level with the building');
+  const fontAt = (z) => { ctx.boxes.length = 0; beginSigns(); drawReadyTags(state, z); return ctx.boxes[1].h / 1.6 * z; };
+  for (const z of [0.5, 1, 1.6, 2.6]) {
+    const px = fontAt(z);
+    assert.ok(px >= THEME.readyTag.minScreen - 1e-9 && px <= THEME.readyTag.maxScreen + 1e-9, `tag text ${px} px on screen at zoom ${z}`);
+  }
   state.gold = upgradePrice(state, tower) - 1;
   ctx.boxes.length = 0; beginSigns(); drawReadyTags(state, 1);
   assert.equal(ctx.boxes.length, 0, 'no tag when the gold is short');

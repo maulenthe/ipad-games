@@ -417,27 +417,102 @@ function paintStoneWall(ctx, { start, end }, fort, t) {
 }
 
 // Painted once per wall, stage, look and day or night; drawn as a picture every frame and crossfaded at dusk (like the castle yard).
+// `kind`: 'stone' | 'fort' (masonry, NK-171) or 'wood' | 'spikes2' | 'spikes3' (palisade, NK-173; gates leave a gap in the logs).
 const wallPics = new Map();
-function wallPic(line, fort, night) {
-  const { start, end } = line; const M = THEME.masonry;
-  const key = `${start.x},${start.y},${end.x},${end.y},${fort},${night},${pal('masonryTop')[night]}`;
+function wallPic(line, kind, night, gates = []) {
+  const { start, end } = line; const M = THEME.masonry; const W = THEME.wall;
+  let key = `${start.x},${start.y},${end.x},${end.y},${kind},${night},${pal(kind === 'stone' || kind === 'fort' ? 'masonryTop' : 'stakeCut')[night]}`;
+  for (const g of gates) key += `|${g.x | 0},${g.y | 0}`;
   let pic = wallPics.get(key);
   const now = performance.now();
   if (pic) { pic.seen = now; return pic; }
   for (const [k, p] of wallPics) if (now - p.seen > M.keepMs) wallPics.delete(k); // pictures of walls gone or upgraded
+  const fort = kind === 'fort'; const stone = fort || kind === 'stone';
   const dim = fort ? M.fort : M.stone;
-  const pad = (fort ? M.tower.r + 6 : dim.w / 2) + M.pad;
-  const up = (fort ? M.tower.h + M.tower.r * M.tower.squash : dim.h + M.ivy) + M.merlon.h + M.pad;
+  const pad = (stone ? (fort ? M.tower.r + 6 : dim.w / 2) : W.walk.offset + W.walk.width + spikeReach(3)) + M.pad;
+  const up = (stone ? (fort ? M.tower.h + M.tower.r * M.tower.squash : dim.h + M.ivy) + M.merlon.h : W.height + W.jitter + W.tip + W.walk.lift) + M.pad;
   const x0 = Math.min(start.x, end.x) - pad; const y0 = Math.min(start.y, end.y) - pad - up;
   const w = Math.abs(end.x - start.x) + pad * 2; const h = Math.abs(end.y - start.y) + pad * 2 + up;
   const res = Math.min(M.res, M.maxPic / Math.max(w, h));
   const cv = document.createElement('canvas'); cv.width = Math.ceil(w * res); cv.height = Math.ceil(h * res);
   const c = cv.getContext('2d'); c.scale(res, res); c.translate(-x0, -y0);
-  paintStoneWall(c, line, fort, night);
+  if (stone) paintStoneWall(c, line, fort, night);
+  else paintWoodWall(c, line, night, gates, kind === 'wood' ? 0 : Number(kind.slice(-1)));
   pic = { cv, x0, y0, w, h, seen: now };
   if (wallPics.size >= M.cache) wallPics.delete(wallPics.keys().next().value);
   wallPics.set(key, pic);
   return pic;
+}
+
+/** Draw a cached wall picture, crossfaded between day and night (t = 0 day .. 1 night). */
+function drawWallPic(ctx, line, kind, t, gates) {
+  for (const night of [0, 1]) {
+    const a = night ? t : 1;
+    if (a < 0.01 || (!night && t > 0.99)) continue;
+    const pic = wallPic(line, kind, night, gates);
+    ctx.globalAlpha = a; ctx.drawImage(pic.cv, pic.x0, pic.y0, pic.w, pic.h);
+  }
+  ctx.globalAlpha = 1;
+}
+
+const spikeReach = (level) => 8 + level * 3;
+
+/** NK-173: the body of a wooden wall – plank walk on the village side, logs with rope lashings, grass at the foot and,
+ * on the spikes path, sharpened poles leaning out (`spikes` = level, 0 = none). Painted once (or live for the build ghost). */
+function paintWoodWall(ctx, { start, end }, t, gates, spikes) {
+  const W = THEME.wall; const { walk } = W;
+  const dx = end.x - start.x; const dy = end.y - start.y; const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len; const uy = dy / len;
+  const mx = (start.x + end.x) / 2; const my = (start.y + end.y) / 2;
+  const inward = (-uy * -mx + ux * -my) > 0 ? 1 : -1;
+  const seed = (start.x * 7 + start.y * 13) | 0;
+  // Grass tufts along the outer foot (the village side is trodden).
+  ctx.fillStyle = col('tuft', t);
+  for (let d = W.tuftStep / 2; d < len; d += W.tuftStep) {
+    if (rnd(seed + d, 3) < 0.35) continue;
+    const o = -inward * (W.width / 2 + 2 + rnd(seed + d, 4) * 3);
+    const x = start.x + ux * d - uy * o; const y = start.y + uy * d + ux * o + 2;
+    for (let k = -1; k <= 1; k++) {
+      ctx.beginPath(); ctx.moveTo(x + k * 2 - 1.2, y); ctx.lineTo(x + k * 2.6, y - 4.5 - (k === 0) * 2); ctx.lineTo(x + k * 2 + 1.2, y); ctx.fill();
+    }
+  }
+  // Wall walk on the village side: a plank board on short posts behind (or in front of) the logs.
+  const ox = -uy * inward * walk.offset; const oy = ux * inward * walk.offset - walk.lift;
+  const board = () => {
+    ctx.strokeStyle = col('bridgeDark', t); ctx.lineWidth = walk.width + 2; ctx.lineCap = 'butt';
+    ctx.beginPath(); ctx.moveTo(start.x + ox, start.y + oy); ctx.lineTo(end.x + ox, end.y + oy); ctx.stroke();
+    ctx.strokeStyle = col('bridge', t); ctx.lineWidth = walk.width;
+    ctx.beginPath(); ctx.moveTo(start.x + ox, start.y + oy); ctx.lineTo(end.x + ox, end.y + oy); ctx.stroke();
+    ctx.fillStyle = col('bridgeDark', t);
+    for (let d = 6; d < len - 3; d += walk.step) {
+      const x = start.x + ux * d + ox; const y = start.y + uy * d + oy;
+      ctx.fillRect(x - 1, y + walk.width / 2, 2, walk.lift); // post under the board
+      ctx.fillRect(x - walk.width / 2 * Math.abs(uy) - 0.5, y - walk.width / 2 * Math.abs(ux), walk.width * Math.abs(uy) + 1, walk.width * Math.abs(ux) + 1); // plank seam
+    }
+  };
+  if (oy + walk.lift <= 0) board(); // the walk lies behind the logs
+  drawStakes(ctx, start, end, t, gates);
+  if (oy + walk.lift > 0) board();
+  if (!spikes) return;
+  // Sharpened poles lean out to both sides: dark pole, light cut tip.
+  const reach = spikeReach(spikes);
+  for (const [w, c] of [[3, col('bridgeDark', t)], [1.6, col('stake', t)]]) {
+    ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let d = 4; d < len; d += 10) {
+      const x = start.x + ux * d; const y = start.y + uy * d - 7;
+      for (const side of [-1, 1]) {
+        ctx.moveTo(x - uy * side * 6, y + ux * side * 6);
+        ctx.lineTo(x - uy * side * reach + ux * 3, y + ux * side * reach + uy * 3 - 4);
+      }
+    }
+    ctx.stroke();
+  }
+  const cut = col('stakeCut', t);
+  for (let d = 4; d < len; d += 10) {
+    const x = start.x + ux * d; const y = start.y + uy * d - 7;
+    for (const side of [-1, 1]) oval(ctx, x - uy * side * reach + ux * 3, y + ux * side * reach + uy * 3 - 4, 1.6, 1.3, cut);
+  }
 }
 
 export function drawWallLine(ctx, line, t, glow, building = null, gates = [], now = 0, alarms = [], posterns = []) {
@@ -458,49 +533,14 @@ export function drawWallLine(ctx, line, t, glow, building = null, gates = [], no
   const M = THEME.masonry; const dim = towers ? M.fort : M.stone;
   if (stone) {
     // NK-171: a block of masonry – coursed face, lit wall walk with slabs, merlons on the outer edge, moss at the foot.
-    for (const night of [0, 1]) {
-      const a = night ? t : 1;
-      if (a < 0.01 || (!night && t > 0.99)) continue;
-      const pic = wallPic(line, towers, night);
-      ctx.globalAlpha = a; ctx.drawImage(pic.cv, pic.x0, pic.y0, pic.w, pic.h);
-    }
-    ctx.globalAlpha = 1;
+    drawWallPic(ctx, line, towers ? 'fort' : 'stone', t);
     top = towers ? M.tower.h + 12 : dim.h + 10;
   } else {
-    // Wall walk on the village side: a plank board on short posts behind the stakes.
-    const mx = (start.x + end.x) / 2; const my = (start.y + end.y) / 2;
-    const inward = (-uy * -mx + ux * -my) > 0 ? 1 : -1; const { walk } = THEME.wall;
-    const ox = -uy * inward * walk.offset; const oy = ux * inward * walk.offset - walk.lift;
-    const board = () => {
-      ctx.strokeStyle = col('bridgeDark', t); ctx.lineWidth = walk.width + 2; ctx.lineCap = 'butt';
-      ctx.beginPath(); ctx.moveTo(start.x + ox, start.y + oy); ctx.lineTo(end.x + ox, end.y + oy); ctx.stroke();
-      ctx.strokeStyle = col('bridge', t); ctx.lineWidth = walk.width;
-      ctx.beginPath(); ctx.moveTo(start.x + ox, start.y + oy); ctx.lineTo(end.x + ox, end.y + oy); ctx.stroke();
-      ctx.fillStyle = col('bridgeDark', t);
-      for (let d = 6; d < len - 3; d += walk.step) {
-        const x = start.x + ux * d + ox; const y = start.y + uy * d + oy;
-        ctx.fillRect(x - 1, y + walk.width / 2, 2, walk.lift); // post under the board
-        ctx.fillRect(x - walk.width / 2 * Math.abs(uy) - 0.5, y - walk.width / 2 * Math.abs(ux), walk.width * Math.abs(uy) + 1, walk.width * Math.abs(ux) + 1); // plank seam
-      }
-    };
-    if (oy + walk.lift <= 0) board(); // the walk lies behind the stakes
-    drawStakes(ctx, start, end, t, gates);
-    if (oy + walk.lift > 0) board();
+    // NK-173: logs, lashings, walk and spikes as one picture; the build ghost (no building yet) is painted live.
+    const spikes = building?.path === 'spikes' ? building.level : 0;
+    if (building) drawWallPic(ctx, line, spikes ? 'spikes' + spikes : 'wood', t, gates);
+    else paintWoodWall(ctx, line, t, gates, 0);
     top = THEME.wall.height + THEME.wall.tip + 4;
-    if (building?.path === 'spikes') {
-      // Sharpened poles lean out to both sides.
-      ctx.strokeStyle = col('bridgeDark', t); ctx.lineWidth = 2.5; ctx.lineCap = 'round';
-      const reach = 8 + building.level * 3;
-      ctx.beginPath();
-      for (let d = 4; d < len; d += 10) {
-        const x = start.x + ux * d; const y = start.y + uy * d - 7;
-        for (const side of [-1, 1]) {
-          ctx.moveTo(x - uy * side * 6, y + ux * side * 6);
-          ctx.lineTo(x - uy * side * reach + ux * 3, y + ux * side * reach + uy * 3 - 4);
-        }
-      }
-      ctx.stroke();
-    }
   }
   for (let i = 0; i < posterns.length; i++) drawPostern(ctx, posterns[i].x, posterns[i].y, towers ? 'fort' : stone ? 'stone' : 'wood', t, now, i);
   for (const gate of gates) drawGate(ctx, gate, t, glow, now);
@@ -543,40 +583,68 @@ export function drawWallLine(ctx, line, t, glow, building = null, gates = [], no
   ctx.restore();
 }
 
-/** Upright pointed stakes from a to b, back to front, lit from the upper left; rails bind them where the wall faces the viewer. */
-export function drawStakes(ctx, a, b, t, gates = []) {
-  const { gap, width, height, jitter, tip, lean, zigzag, rails } = THEME.wall;
+/** NK-173: where the logs of a palisade from a to b stand, back to front: `{ x, y, h, seed }` (none within a gate). Pure, tested. */
+export function palisadeLogs(a, b, gates = []) {
+  const { gap, height, jitter, lean, zigzag } = THEME.wall;
   if (b.y < a.y) [a, b] = [b, a];
   const dx = b.x - a.x; const dy = b.y - a.y; const len = Math.hypot(dx, dy) || 1;
-  const ux = dx / len; const uy = dy / len;
-  const n = Math.max(1, Math.round(len / gap));
-  const dark = col('bridgeDark', t); const wood = col('stake', t); const light = col('stakeLight', t, 0.9);
-  const w = width / 2; const face = Math.abs(ux);
+  const ux = dx / len; const uy = dy / len; const face = Math.abs(ux);
+  // A wall running away from the viewer stands in two staggered rows, so it has body and every log shows its tip.
+  const double = face < THEME.wall.doubleBelow;
+  const n = Math.max(1, Math.round(len / gap)) * (double ? 2 : 1);
+  const logs = [];
   for (let i = 0; i <= n; i++) {
-    // A wall running away from the viewer zigzags, so every stake shows its tip beside the one in front.
-    const d = (i / n) * len; const side = (rnd(i, 5) - 0.5) * 2 * lean + (i % 2 ? zigzag : -zigzag) * (1 - face);
+    const d = (i / n) * len; const side = (rnd(i, 5) - 0.5) * 2 * lean + (i % 2 ? zigzag : -zigzag) * (double ? 1 : 1 - face);
     const x = a.x + ux * d - uy * side; const y = a.y + uy * d + ux * side;
     if (gates.some(g => Math.hypot(g.x - x, g.y - y) < THEME.wall.gate.wood.half)) continue; // the road passes the gate
-    const h = height + rnd(i, 3) * jitter; const top = y - h;
-    // Outline, then lit and shaded halves of the log and its sharpened tip.
-    ctx.fillStyle = dark;
-    ctx.beginPath(); ctx.moveTo(x - w - 1, y); ctx.lineTo(x - w - 1, top); ctx.lineTo(x, top - tip - 1.5);
-    ctx.lineTo(x + w + 1, top); ctx.lineTo(x + w + 1, y); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = wood;
-    ctx.beginPath(); ctx.moveTo(x - w, y - 1); ctx.lineTo(x - w, top); ctx.lineTo(x, top - tip);
-    ctx.lineTo(x + w * 0.35, top - tip * 0.6); ctx.lineTo(x + w * 0.35, y - 1); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = light;
-    ctx.fillRect(x - w + 1, top + 1, 1.6, h - 3);
+    logs.push({ x, y, h: height + rnd(i, 3) * jitter, seed: i });
   }
+  return double ? logs.sort((p, q) => p.y - q.y) : logs;
+}
+
+/** One log seen from the front: round body lit from the upper left, bark rings, a sharpened tip of cut wood (NK-173). */
+function drawLog(ctx, x, y, w, h, tip, t, seed, dark = rnd(seed, 11) < THEME.wall.darkLog) {
+  const top = y - h; const edge = col('bridgeDark', t);
+  ctx.fillStyle = edge;
+  ctx.beginPath(); ctx.moveTo(x - w - 1, y); ctx.lineTo(x - w - 1, top); ctx.lineTo(x, top - tip - 1.5);
+  ctx.lineTo(x + w + 1, top); ctx.lineTo(x + w + 1, y); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = col(dark ? 'bridge' : 'stake', t); ctx.fillRect(x - w, top, 2 * w, h - 1);
+  ctx.fillStyle = col('stakeShade', t); ctx.fillRect(x + w * 0.3, top, w * 0.7, h - 1);
+  ctx.fillStyle = col('stakeLight', t, 0.9); ctx.fillRect(x - w + 1, top + 1, 1.6, h - 3);
+  ctx.fillStyle = col('bridgeDark', t, 0.55);
+  for (let k = 0; k < THEME.wall.rings; k++) ctx.fillRect(x - w + 0.5, top + h * (0.2 + 0.6 * rnd(seed, 20 + k)), w * 1.3, 1);
+  // The sharpened tip: a light facet to the light, a darker one away from it, and the bark edge as a V.
+  ctx.fillStyle = col('stakeCut', t);
+  ctx.beginPath(); ctx.moveTo(x - w, top); ctx.lineTo(x, top - tip); ctx.lineTo(x, top + 1.5); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = col('stakeCutShade', t);
+  ctx.beginPath(); ctx.moveTo(x, top - tip); ctx.lineTo(x + w, top); ctx.lineTo(x, top + 1.5); ctx.closePath(); ctx.fill();
+}
+
+/** Upright pointed logs from a to b, back to front, lit from the upper left; rope lashings where the wall faces the viewer. */
+export function drawStakes(ctx, a, b, t, gates = []) {
+  const { width, tip, rails, knot } = THEME.wall;
+  if (b.y < a.y) [a, b] = [b, a];
+  const face = Math.abs(b.x - a.x) / (Math.hypot(b.x - a.x, b.y - a.y) || 1);
+  const logs = palisadeLogs(a, b, gates);
+  const w = width / 2;
+  for (const g of logs) drawLog(ctx, g.x, g.y, w, g.h, tip, t, g.seed);
   if (face < 0.2) return;
+  // Two rope lashings across the logs: dark under-stroke, rope on top, a knot on every `knot`-th log.
   ctx.globalAlpha = face;
-  ctx.strokeStyle = dark; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
-  ctx.beginPath();
-  for (const r of rails) {
-    const lift = height * r;
-    ctx.moveTo(a.x, a.y - lift); ctx.lineTo(b.x, b.y - lift);
+  ctx.lineCap = 'round';
+  for (const [lw, c] of [[3, col('bridgeDark', t)], [1.6, col('rope', t)]]) {
+    ctx.strokeStyle = c; ctx.lineWidth = lw;
+    ctx.beginPath();
+    for (const r of rails) {
+      const lift = THEME.wall.height * r;
+      ctx.moveTo(a.x, a.y - lift); ctx.lineTo(b.x, b.y - lift);
+    }
+    ctx.stroke();
   }
-  ctx.stroke();
+  for (let i = 0; i < logs.length; i += knot) {
+    const g = logs[i];
+    for (const r of rails) oval(ctx, g.x + 0.5, g.y - THEME.wall.height * r, 1.7, 2.2, col('rope', t));
+  }
   ctx.globalAlpha = 1;
 }
 
@@ -638,21 +706,22 @@ function drawWoodGate(ctx, x, y, damage, broken, doorTop, dw, t) {
       ctx.fillStyle = i % 2 ? wood : light;
       ctx.fillRect(px - dw / n + 0.5, doorTop + dw * 0.35 + rnd(i, 7) * 2, 2 * dw / n - 1, y + 1 - doorTop - dw * 0.35);
     }
+    // NK-173: a Z-brace holds the planks; iron bands with studs.
+    const bTop = doorTop + dw * 0.55; const bLow = y - height * 0.1;
+    ctx.strokeStyle = dark; ctx.lineWidth = 4; ctx.lineCap = 'butt';
+    ctx.beginPath(); ctx.moveTo(x - dw + 2, bLow); ctx.lineTo(x + dw - 2, bTop); ctx.stroke();
+    ctx.strokeStyle = col('stakeShade', t); ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(x - dw + 2, bLow); ctx.lineTo(x + dw - 2, bTop); ctx.stroke();
     ctx.fillStyle = col('rockShade', t);
-    ctx.fillRect(x - dw, y - height * 0.45, dw * 2, 2.2);
-    ctx.fillRect(x - dw, y - height * 0.2, dw * 2, 2.2);
+    for (const k of [0.45, 0.2]) {
+      ctx.fillRect(x - dw, y - height * k, dw * 2, 2.4);
+      ctx.fillStyle = col('helm', t);
+      for (let i = 0; i < 4; i++) ctx.fillRect(x - dw + 2 + i * (2 * dw - 5) / 3, y - height * k + 0.5, 1.4, 1.4);
+      ctx.fillStyle = col('rockShade', t);
+    }
   } else drawSplinters(ctx, x, y, dw, t);
-  // Posts on both sides with sharpened tops, lit side to the upper left.
-  for (const side of [-1, 1]) {
-    const px = x + side * half; const top = y - height;
-    ctx.fillStyle = dark; ctx.fillRect(px - post / 2 - 1, top, post + 2, height + 3);
-    ctx.fillStyle = wood; ctx.fillRect(px - post / 2, top + 1, post, height + 1);
-    ctx.fillStyle = light; ctx.fillRect(px - post / 2 + 1, top + 2, post * 0.3, height - 2);
-    ctx.fillStyle = dark;
-    ctx.beginPath(); ctx.moveTo(px - post / 2 - 1, top); ctx.lineTo(px, top - post * 0.8); ctx.lineTo(px + post / 2 + 1, top); ctx.fill();
-    ctx.fillStyle = light;
-    ctx.beginPath(); ctx.moveTo(px - post / 2, top); ctx.lineTo(px, top - post * 0.7); ctx.lineTo(px, top); ctx.fill();
-  }
+  // NK-173: posts on both sides are two thick logs with sharpened tops, like the palisade.
+  for (const side of [-1, 1]) drawLog(ctx, x + side * half, y + 2, post / 2, height + 2, post * 0.8, t, 7 + side, false);
   // Lintel with a little shingle roof over the gate.
   const ly = y - height * 0.78;
   ctx.fillStyle = dark; ctx.fillRect(x - half, ly - 1, half * 2, G.lintel + 2);

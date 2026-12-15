@@ -158,16 +158,16 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 94. ~~**NK-171 Mauern aus Stein (v0.135.0, 3.0 Punkt 4/6)**~~ – erledigt: `wallFootprint`/`visibleFaces`/`courseJoints`/`portcullisDrop` in `render-walls.js` (Test `masonry.test.js`), `drawMasonry`/`drawMerlons`/`drawFoot`/`drawRoundTower`, Steinmauer einmal als Bild (`wallPic`, Tag/Nacht überblendet), Torhaus `drawStoneGate`. Werte `THEME.masonry`, Farben `masonry*`/`mortar` (Winter: Schnee auf dem Wehrgang).
 
-### Übergabenotiz (2026-12-15, v0.135.0)
+### Übergabenotiz (2026-12-15, v0.136.0)
 
 - **Gelände:** `paintLandscape` malt einmal ins statische Bild; Küste `coast.js`, Moor `moor.js`, Winter `frost.js`, Herbst `autumn.js`, Flussaue `ford.js`. Farben `THEME.looks.<look>`.
 - **Bergfried:** Stufe = `castleProjectLevel`; Werte `CONFIG.castle`; Fenster `openKeep`; Burghof `keep-yard.js`. **Festung:** `fortress(state).closed`; `ringChoices` nur auf Knopfdruck (bis 700 ms).
 - **Schilder:** alle über `drawBadge` (`render-signs.js`): `freeRow`, links vom offenen Fenster, über den unteren Knöpfen, unter HUD-Kästen.
 - **Ausbau sichtbar:** Stufe 2 Bordstein-Ring, Stufe 3 Pflastersockel; Gold reicht → Schild „▲ 🪙 Preis“ (`upgradePrice`, `drawReadyTags` in `render-signs.js`, `THEME.readyTag`).
-- **Mauern (v0.135.0):** Steinmauer = Bild je Mauer, Stufe, Look und Tag/Nacht (`wallPic`, höchstens `THEME.masonry.cache`); Tore, Wachen, Fackeln, Pforten bleiben live. Holzpalisade unverändert.
+- **Mauern:** Stein und Holz = je ein Bild je Mauer, Art (`stone`/`fort`/`wood`/`spikes2|3`), Look, Tore und Tag/Nacht (`wallPic`, `drawWallPic`, höchstens `THEME.masonry.cache`); Tore, Wachen, Fackeln, Pforten bleiben live. Bauvorschau malt Holz live (`paintWoodWall`).
 - **Werkzeug:** `window.__game.start(map, seed)`, Bot aus `tests/helpers.js` im Browser per `import()`; `npm test` dauert etwa 8 Minuten.
 - **Leistung:** Headless-Messungen sind Software-Raster (auch die Holzmauer kostet dort 6 ms für 8 Züge); auf dem iPad prüfen, bevor mehr Schmuck kommt.
-- Nächstes: Gebäude-Details (Canvas oder Einzelbilder, kein Sprite-Blatt). Holzpalisade und Holztor im gleichen Schliff. Balance offen für Mauritz: Normal-Hälfte 2 härter? (NK-161).
+- Nächstes: Gebäude-Details (Canvas oder Einzelbilder, kein Sprite-Blatt). Wachen auf der Holzmauer sind groß (`guard.scale` 3,2) und verdecken steile Palisaden – kleiner oder seitlich? Balance offen für Mauritz: Normal-Hälfte 2 härter? (NK-161).
 
 ## Frühere Prüfpunkte
 
@@ -191,7 +191,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
-- **NK-171 Preis-Schild statt Bogen (v0.135.1, QA 15.12. 5/10):** Gold reicht → Schild „▲ 🪙 Preis“ neben dem Gebäude, vom Weg weg, außerhalb des Plünder-Rings, nach den Warnschildern (`drawReadyTags`, Test in `sign-edge.test.js`).
+- **NK-173 Palisade aus Stämmen (v0.136.0, 3.0 Punkt 4/6):** `palisadeLogs` (rein, Test `palisade.test.js`; steile Mauer = zwei Reihen, `THEME.wall.doubleBelow`), `drawLog` (auch Torpfosten), Seile mit Knoten, Gras am Fuß; `paintWoodWall` als Bild über `wallPic(line, kind, night, gates)` (Cache 48), Bauvorschau live. Farben `stakeShade`, `stakeCut`, `stakeCutShade`, `rope`; Winter: Schnee auf den Spitzen.
+- **NK-172 Preis-Schild statt Bogen (v0.135.1, QA 15.12. 5/10):** Gold reicht → Schild „▲ 🪙 Preis“ neben dem Gebäude, vom Weg weg, außerhalb des Plünder-Rings, nach den Warnschildern (`drawReadyTags`, Test in `sign-edge.test.js`).
 - **NK-169 Halber Sockel (v0.133.0, QA 15.12.):** Stufe 2 steht in einem Bordstein-Ring mit Fugen, innen Gras; Stufe 3 behält den vollen Sockel (`drawPlinth(…, half)`).
 - **NK-170 Ruhige Wiese (v0.132.0, Art 15.12.):** 70 % der Grasbüschel und alle Erdflecken an den Kanten (Wald, Bach, Hügelfuß, Straße, Felsen), freie Wiese höchstens 1 Büschel je 200 px, Blumen in Flecken aus 6–12 Blüten, Hügelkuppe nur Blumen (`meadowSpots`, `THEME.meadowCalm`).
 - **Häuser verschieden (v0.88.0):** Ziegel-, Stroh- und Schindeldach je Bauplatz. NK-086 gemessen: kein Baum steht auf Bauland.

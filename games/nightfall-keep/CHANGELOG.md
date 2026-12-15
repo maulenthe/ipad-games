@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.136.0 · 2026-12-15 · Palisade aus echten Stämmen
+
+- Die Holzpalisade ist jetzt eine Reihe runder Stämme: helle Kante zum Licht, dunkle Seite, Rindenringe und eine angespitzte Spitze aus hellem Schnittholz. Zwei Seile binden die Stämme, mit Knoten an jedem zweiten Stamm. Am Fuß wächst Gras.
+- Läuft eine Palisade von dir weg, stehen die Stämme in zwei versetzten Reihen. So hat die Mauer auch dann Körper.
+- Das Holztor hat zwei dicke Stämme als Pfosten und eine Brettertür mit schräger Strebe und Nieten. Der Stachelwall hat helle Spitzen.
+- In der Frostmark liegt Schnee auf den Spitzen.
+- Das Schild „▲ 🪙 Preis“ bleibt beim Heranzoomen klein.
+
 ## v0.135.1 · 2026-12-15 · Hier geht noch was, besser lesbar
 
 - Reicht dein Gold für die nächste Stufe eines Gebäudes, steht am Tag neben dem Gebäude ein kleines goldenes Schild „▲ 🪙 Preis“. Es steht auf der Seite, die vom Dorfweg weg zeigt, und außerhalb des roten Plünder-Rings. Warnungen bleiben vorne: Das Schild weicht ihnen aus.

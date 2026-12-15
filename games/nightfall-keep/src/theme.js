@@ -94,7 +94,10 @@ export const THEME = {
     bridge: ['#a87b52', '#4b4249'], bridgeDark: ['#7a5538', '#2f2b33'],
     // NK-149 autumn cover (autumn.js): fallen leaves in gold, rust and brown (here, so the falling leaves never miss a colour).
     leafRed: ['#c4532f', '#3f3a56'], leafBrown: ['#8e5d34', '#302d3c'], leafGold: ['#efc25a', '#5c6380'],
-    stake: ['#a97848', '#564a4d'], stakeLight: ['#d9b07a', '#7d6b66'], roof: ['#c8674e', '#5e434b'],
+    stake: ['#a97848', '#564a4d'], stakeLight: ['#d9b07a', '#7d6b66'],
+    // NK-173 palisade logs: shaded right half, sharpened tips of fresh cut wood, rope lashings.
+    stakeShade: ['#86592f', '#433a40'], stakeCut: ['#f0d6a4', '#8c7c72'], stakeCutShade: ['#c99d63', '#6a5c5a'], rope: ['#d8bf86', '#776b63'],
+    roof: ['#c8674e', '#5e434b'],
     smoke: ['#f6f2ea', '#8d97ab'], villager: ['#d98c6a', '#7a5a58'], villagerAlt: ['#7f9cc4', '#4c5c78'],
     guard: ['#5b79a8', '#7088bb'], helm: ['#c9cdd2', '#b4bccb'],
     wool: ['#f6f1e6', '#8e97ab'], woolShade: ['#d8cebd', '#687288'], muzzle: ['#4b3d3b', '#2a2631'],
@@ -187,6 +190,7 @@ export const THEME = {
       field: ['#ece8de', '#5a6278'], furrow: ['#c5bca9', '#4a5268'], sprout: ['#d4dcd6', '#55657c'],
       trodden: ['#b3c2cc', '#36435c'], straw: ['#97a9b6', '#2f3b52'],
       masonryTop: ['#f8fafb', '#8d9cba'], // NK-171: snow lies on the walls
+      stakeCut: ['#fbfdfe', '#9aa9c4'], stakeCutShade: ['#dfe7ee', '#7d8ba6'], // NK-173: snow caps on the palisade tips
       // NK-145 frost cover (frost.js): ice shelves, snow tracks, drifts.
       ice: ['#d6e8f0', '#5d7896'], iceLight: ['#f4fbfd', '#8aa4c0'], iceShade: ['#9fb6c8', '#33405a'],
       snowBright: ['#fbfdfe', '#6f82a3'], snowTrack: ['#dcdcd6', '#56627c'], snowGlint: ['#ffffff', '#8b9dbc'],
@@ -317,8 +321,8 @@ export const THEME = {
   // Map signs keep `gap` screen px apart; a sign tries `tries` rows up and down. NK-141 hill sign: above the hill centre (× r), panel alpha.
   // QA 15.12. "hier geht noch was": by day a building whose next stage fits the gold shows a small gold tag "▲ 🪙 price" (the price as in the upgrade tree)
   // beside it, on the side away from its lane and outside a red plunder ring (`ring` × slot radius). It is part of the
-  // building, so it scales with the map (`font` world px), but never below `minScreen` px on screen; it yields to every other sign.
-  readyTag: { font: 12, minScreen: 11, ring: 1.5, gap: 5, gold: '#f2c46b', edge: '#6b4a1c', ink: '#3b2a12' },
+  // building, so it scales with the map (`font` world px), but stays between `minScreen` and `maxScreen` px on screen; it yields to every other sign.
+  readyTag: { font: 12, minScreen: 11, maxScreen: 15, ring: 1.5, gap: 5, gold: '#f2c46b', edge: '#6b4a1c', ink: '#3b2a12' },
   signs: { gap: 6, tries: 4, screenMargin: 14, hillLift: 0.15, hillAlpha: 0.82, cliffGap: 50 }, // cliffGap: a hill this close to the sea's land edge is a cliff hill (NK-142)
   attackBadge: { reach: 300, wallGap: 0.3 }, // how far along the road the day badge of an attack sits; distance kept from a wall (× reach)
   attackCamp: { size: 112, roadside: 68, glow: 0.58 }, // the camp stands CONFIG.map.campBack behind the attack marker
@@ -417,7 +421,10 @@ export const THEME = {
   // so roofs and walls go blue-grey but keep their shading (not a flat blue veil).
   nightSprite: { top: '#45549a', foot: '#7279ad', size: 256 },
   // Wooden wall line: upright pointed stakes (world px), drawn back to front.
-  wall: { gap: 5.5, width: 7, height: 18, jitter: 4, tip: 6, lean: 1.2, zigzag: 3.5, rails: [0.3, 0.68],
+  // NK-173: palisade logs `width` px thick every `gap` px, `rings` bark rings each, every `knot`-th log lashed at the rails;
+  // a log of darker wood by chance `darkLog`; grass tufts at the outer foot every `tuftStep` px.
+  wall: { gap: 5.5, width: 8, height: 19, jitter: 4, tip: 7, lean: 1.2, zigzag: 3.5, rails: [0.3, 0.68],
+    rings: 2, knot: 2, darkLog: 0.3, tuftStep: 13, doubleBelow: 0.6, // a wall steeper than this on screen stands in two rows
     // NK-102: the bank of earth under a wall (width) and the gate where a road passes (half width, height, post, lintel).
     hpLift: 66, // QA 13.12.: the red LP badge over a hurt gate under attack, this far above the road
     banner: 2, // NK 3.0 point 4: the banner of a closed fortress stands this far above the right gate post
@@ -451,7 +458,7 @@ export const THEME = {
   masonry: { stone: { h: 14, w: 16 }, fort: { h: 18, w: 20 }, course: 4.6, block: 10, jitter: 0.15, faceMin: 0.05,
     merlon: { len: 6, depth: 4.5, h: 5, step: 11 }, mossStep: 30, moss: 0.6, ivy: 9,
     tower: { r: 18, h: 40, merlons: 10, squash: 0.55 }, gate: { depth: 0.75, raised: 0.3 },
-    res: 2.5, maxPic: 1400, pad: 8, cache: 24, keepMs: 4000 },
+    res: 2.5, maxPic: 1400, pad: 8, cache: 48, keepMs: 4000 }, // NK-173: wooden walls share the cache (day + night per wall)
   ringPlan: { width: 7, dash: 14, color: '#f3e2b8' }, // NK-157: the rest of the chosen ring, dashed on screen
   hit: { shake: 2.5, swings: 3, door: '#d8452f', doorAlpha: 0.35 }, // NK-120: hit buildings shake, a hit gate's door glows red
   dayNightSeconds: 2, // soft palette blend between day and night

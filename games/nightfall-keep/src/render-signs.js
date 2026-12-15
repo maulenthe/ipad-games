@@ -135,7 +135,7 @@ export function createSignPainter(ctx) {
   function drawReadyTags(state, z) {
     if (state.phase !== 'day') return;
     const T = THEME.readyTag;
-    const fs = Math.max(T.font, T.minScreen / z);
+    const fs = Math.min(Math.max(T.font, T.minScreen / z), T.maxScreen / z);
     const h = fs * 1.6;
     const out = CONFIG.map.slotRadius * T.ring;
     let lanes = null;
