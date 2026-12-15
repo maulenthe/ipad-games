@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.356.0 – 2026-12-15 · Polarnacht: Licht an der Front
+- **In der Polarnacht siehst du jetzt, wo gekämpft wird.** Jeder Schuss wirft einen warmen Lichtschein auf den Boden vor dem Turm, jeder Treffer glimmt kurz am Gegner. Aus der Übersicht flackert die Front genau dort, wo deine Türme arbeiten – und bleibt dunkel, wo nichts mehr schießt.
+- Das Licht ist dezent: Es hellt den Boden nur leicht auf und verdeckt keinen Gegner. Bei weitem Zoom ist es aus, ebenso in der Netz-Ansicht und auf allen Karten bei Tag.
+- Auch im Endlos-Modus auf der Polarnacht flackert die Front in jeder Nachtschicht.
+
 ## v0.355.2 – 2026-12-15 · Kettenplan: Der Hinweis nach dem Bau stimmt
 - **Reicht nach „Kette bauen ✓“ das Gold nicht mehr für den Turm, sagt das Spiel das jetzt:** „Kette gebaut. Für Mörser fehlen noch 84 Gold – bis dahin füllt die Kette das Lager im HQ.“ Vorher hieß es immer „Jetzt den Turm setzen“, auch mit 6 Gold in der Kasse.
 - Die Kette arbeitet schon ohne Turm: Die Munition sammelt sich im HQ und ist da, sobald der Turm steht.

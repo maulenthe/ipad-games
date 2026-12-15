@@ -1,8 +1,9 @@
 import { drawTable, drawPlate, plateText, BOARD_MARGIN } from './boardview.js';
 import { drawBiomeLive } from './biomeview.js';
 import { drawWinterLive } from './winterview.js';
-import { createNetLight } from './netlight.js';
+import { createNetLight, duskFactor } from './netlight.js';
 import { createShiftLight } from './shiftview.js';
+import { createFrontLight, darknessOf } from './frontlight.js';
 import { nodeLook, isRingNode } from './nodeview.js';
 import { noteFactoryStates, drawPrioState, drawPrioRide, drawFrost, frostOf } from './factorystate.js';
 import { hallKind, drawChainDot, CHAIN_OF_TOWER, HALL_SPOTS, liftL } from './hallview.js';
@@ -169,6 +170,7 @@ export function createRenderer(canvas) {
   const ctx = canvas.getContext('2d');
   const netLight = createNetLight(); // ART layer 3: dusk outside the network, a lamp per depot
   const shiftLight = createShiftLight(); // ART J1: endless light per shift (dusk, lamps, layer 11)
+  const frontLight = createFrontLight(); // ART M2: muzzle light and hit glow on the ground, only in real darkness
   let shiftNow = null; // this frame's shift look
   let dpr = 1;
   const terrainCache = createTerrainCache(); // terrain and board bitmaps (terraincache.js)
@@ -1009,6 +1011,9 @@ export function createRenderer(canvas) {
     shiftNow = shiftLight.look(state, now);
     drawLitTerrain(state, map, T, scale, now, !!view.showNet, !!view.tool, shiftNow.calm ? null : shiftNow);
     drawPathArrows(map, T, view.arrows ?? 1);
+    const dusk = biomeOf(map.look ?? map.biome).light;
+    const dark = view.showNet ? 0 : darknessOf(dusk, shiftNow.calm ? 1 : duskFactor(dusk.duskA, shiftNow.dusk));
+    frontLight.draw(ctx, state, T, now, cam.zoom, view.speed ?? 1, dark); // ART M2: on the ground, under pieces and enemies
     const netNow = getNetwork(state);
     const homeSigns = drawWindows(ctx, map, T, now, (c, r) => { // ART P3: distance to the lighting depot, −1 = dark
       const d = netNow.depotAt(c + 0.5, r + 0.5);

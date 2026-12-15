@@ -145,6 +145,12 @@ export const ANIM = {
     // POLISH 5 (ART F2): an acid jet leaves a puddle on the ground `at` × range ahead of the sprayer, `size` tiles wide,
     // for `life` s (fill alpha, rim alpha). A new jet within `merge` tiles of a puddle renews it; at most `max` puddles.
     acidPool: { at: 0.6, size: 0.8, life: 3, alpha: 0.15, rimAlpha: 0.3, merge: 0.6, max: 6 },
+    // ART M2 „Licht an der Front“ (src/frontlight.js; tiles, s): only where the dusk colour is dark (luma ≤ duskLuma)
+    // and the darkness (dusk alpha × endless shift) is ≥ minDark – Polarnacht and the endless nights on it. Muzzle
+    // light `reach` tiles ahead of the tower, hit glow at the enemy; at most `max` spots (the oldest goes), none under
+    // minZoom or while the effect budget is full. px/stops: the one pre-rendered sprite. Colours: THEME.fx.front.
+    front: { minDark: 0.3, duskLuma: 0.1, minZoom: 0.6, max: 12, px: 64, stops: [[0, 1], [0.35, 0.6], [1, 0]], reach: 0.35,
+      muzzle: { r: 0.9, life: 0.09 }, hit: { r: 0.4, life: 0.12 } },
     blast: { splinters: 6, splinter: 0.06, fly: 0.35, life: 0.3, scorch: 0.5, scorchLife: 4, scorchAlpha: 0.15, ringAlpha: 0.5 },
     // ART P2 Abriss: the piece lifts `rise` tiles and fades in `life` s, then the dust ring of P1.3; its link goes out
     // from the piece back to the depot.
