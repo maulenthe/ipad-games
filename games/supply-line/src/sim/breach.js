@@ -9,7 +9,7 @@ import { towerStats, towerRange, topTier } from './towers.js';
 import { isAir } from './combat.js';
 import { buildCost } from './talents.js';
 import { modMul } from './modifiers.js';
-import { ensureStats, topLeak, armorCut, spareGold, counterTip, counterShort } from './stats.js';
+import { ensureStats, topLeak, armorCut, spareGold, counterTip, counterShort, counterTower } from './stats.js';
 import { startLives } from './difficulty.js';
 import { towerRoom, crossbowRoom, buildLimit, gateLeak } from './challenge.js';
 import { waveStorms } from './waves.js';
@@ -488,7 +488,7 @@ export function broodWord(b) {
 
 /** „Dampfkoloss fällt zu spät: 12 Schwärme laufen durch“ – the cause line of the open preview (broodCause). */
 export function broodLine(b) {
-  return t('{boss} fällt zu spät: {n} {enemies} laufen durch', { boss: CONFIG.enemies[b.boss].name, n: b.n, enemies: CONFIG.enemies[b.brood]?.plural ?? def(b.brood).name });
+  return t('{boss} fällt zu spät: {n} {enemies} laufen durch', { boss: CONFIG.enemies[b.boss].name, n: b.n, enemies: low(CONFIG.enemies[b.brood]?.plural ?? def(b.brood).name) }); // POLISH (QA 13.12.): „12 swarms“
 }
 
 /**
@@ -811,5 +811,5 @@ function airReport(state, air, spare = '') {
   const enemies = CONFIG.enemies[air.type].plural ?? CONFIG.enemies[air.type].name;
   const cause = t('{enemies} kosteten {n} von {of} verlorenen ♥.', { enemies, n: air.lives, of: air.of });
   const act = counterTip(state, air.type);
-  return { reason: 'air', air, icon: air.type, title: t('Durchbruch: {enemies} · {fix}', { enemies, fix: counterShort(state, air.type) }), text: `${cause} ${spare}${act}`, cause, act };
+  return { reason: 'air', air, icon: counterTower(state, air.type) ?? air.type, title: t('Durchbruch: {enemies} · {fix}', { enemies, fix: counterShort(state, air.type) }), text: `${cause} ${spare}${act}`, cause, act };
 }

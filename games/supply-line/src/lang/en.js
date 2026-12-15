@@ -1167,7 +1167,7 @@ export const EN = {
     '★ geben': 'Give ★',
     '★ Vorrang: {name} bekommt jetzt zuerst Nachschub': '★ Priority: the {name} now gets supply first',
     // Probe „★ als Tausch“ (QA-Spaß 14.12., Frostsee)
-    '★ an welches Werk? ♥ nach Welle {n}:': '★ to which works? ♥ after wave {n}:',
+    '★ an welches Werk? ♥ nach Welle {n}:': 'Give ★ to: ♥ after wave {n}:',
     'Neu: ★ {name} hält jetzt besser.': 'New: ★ {name} holds better now.',
     '✗ Niederlage': '✗ Defeat',
     '{n} ♥': '{n} ♥',
@@ -1528,5 +1528,7 @@ export const EN = {
     'Kein neues Land in Reichweite': 'No new land in reach',
     '1 neuer Turmplatz ›': '1 new tower spot ›',
     '{n} neue Turmplätze ›': '{n} new tower spots ›',
+    // POLISH 15.12.: preview head after a build
+    '{n} ♥ gerettet': '{n} ♥ saved',
   },
 };

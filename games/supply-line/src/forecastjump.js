@@ -46,8 +46,10 @@ export function emptyJump(prev, next, id, type) {
  * the pop in the preview head. When forecast f names another empty tower as the cause, the head keeps only the ♥ change.
  */
 export function jumpHead(pop, f) {
-  if (!pop.badge) return pop.text;
-  return f?.empty?.type && f.empty.type !== pop.type ? pop.text : pop.badge;
+  // POLISH (QA 15.12., Gletscher W17): „✓ hält · +16 ♥“ read as 16 lives gained – the head says what the build saves.
+  const text = pop.saved > 0 && !pop.badge ? t('{n} ♥ gerettet', { n: pop.saved }) : pop.text;
+  if (!pop.badge) return text;
+  return f?.empty?.type && f.empty.type !== pop.type ? text : pop.badge;
 }
 
 /** Dry share (%) of a forecast: 0 when the supply holds, null when unknown. */

@@ -11,7 +11,7 @@ import { endTips, readyTile, mergeIdle, idleResearchText } from './sim/stats.js'
 import { victoryRewards } from './campaign.js';
 import { endStage } from './endstage.js';
 import { shiftName } from './shiftview.js';
-import { fmt, formatTime, iconCanvas, shiftSign, idleText, endButtonIds, END_BUTTONS, DEC2 } from './ui.js';
+import { fmt, formatTime, iconCanvas, stageIcon, shiftSign, idleText, endButtonIds, END_BUTTONS, DEC2 } from './ui.js';
 
 const END_PIC = 40; // the plan on „Weiter“ fits the button height (Clean-Pass, Art 2026-12-03)
 
@@ -138,8 +138,9 @@ export function openEndWindow(m, opts, host) {
   // QA 2026-12-03 (Rostfluss W12): unused FP for a node are a reason too – the advice names the research first.
   const fpLine = m.idleFp ? idleResearchText(m.idleFp) : '';
   const br = opts.breach && !m.won ? el('div', { class: 'end-breach' },
-    opts.breach.icon ? iconCanvas(opts.breach.icon, 40) : '',
-    el('div', {}, el('b', {}, opts.breach.title), el('p', {}, [fpLine, merged.text].filter(Boolean).join(' '))),
+    opts.breach.icon ? stageIcon(opts.breach.icon, 40) : '', // QA 15.12.: a boss or air enemy draws its own shape
+    // QA 15.12. (Gletscher W20): the step against the breach first, unused FP after it in an own line.
+    el('div', {}, el('b', {}, opts.breach.title), merged.text ? el('p', {}, merged.text) : '', fpLine ? el('p', { class: 'end-fp' }, fpLine) : ''),
     el('button', { class: 'btn', onclick: () => { host.closeModal(); opts.onLook(); } }, t('Auf der Karte zeigen'))) : '';
   host.openModal(
     stage,

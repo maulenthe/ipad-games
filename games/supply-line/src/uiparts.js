@@ -83,12 +83,12 @@ export function renderBalance(box, b) {
     const closes = madeTo + b.fix.gain >= needTo;
     rows.push(el('div', { class: `bal-fix${closes ? '' : ' part'}` }, el('span', { class: 'bal-arrow' }, '→'),
       ...b.fix.types.map((t, i) => el('span', { class: 'bal-b' }, iconCanvas(t, 18), fixPart(t, b.fix.counts?.[i] ?? 1))),
-      el('b', {}, `+${b.fix.gain}/min`), closes ? el('small', {}, priceText(b.fix.cost, b.gold)) : el('small', {}, t('reicht noch nicht'))));
+      el('b', {}, `+${b.fix.gain}/min`), closes ? priceEl(b.fix.cost, b.gold) : el('small', {}, t('reicht noch nicht'))));
   }
   // QA 09.12. (Ausgeschöpft): no building closes the gap – the way that still helps (sim/supply.js altFix)
   if (short && !b.fix && b.alt) {
     rows.push(el('div', { class: 'bal-fix part' }, el('span', { class: 'bal-arrow' }, '→'), el('span', { class: 'bal-b' }, b.alt.text),
-      b.alt.cost ? el('small', {}, priceText(b.alt.cost, b.gold)) : ''));
+      b.alt.cost ? priceEl(b.alt.cost, b.gold) : ''));
   }
   if (tight) rows.push(el('div', { class: 'bal-note' }, t('Prognose Welle {n}: hält. Auf Dauer zu wenig.', { n: b.nextWave })));
   box.replaceChildren(head, ...rows);
@@ -108,6 +108,16 @@ export function hintSlim(pinned, rect, covers) {
 }
 
 /** QA 2026-12-02 (Rostfluss W14): price of a fix, with the missing gold („180 Gold, fehlen 40“). */
+/**
+ * POLISH (QA 15.12., Gletscher W17: „95 Gold, fehlen 50“ cut at the right edge of the one-line hint): price and
+ * lack as two texts – the slim hint shows only „fehlen 50 Gold“.
+ */
+function priceEl(cost, gold) {
+  const lack = gold == null ? 0 : cost - gold;
+  if (!(lack > 0)) return el('small', {}, priceText(cost, gold));
+  return el('small', {}, el('span', { class: 'pc' }, priceText(cost, gold)), el('span', { class: 'pl' }, t('fehlen {n} Gold', { n: lack })));
+}
+
 export function priceText(cost, gold) {
   const lack = gold == null ? 0 : cost - gold;
   return lack > 0 ? t('{cost} Gold, fehlen {lack}', { cost, lack }) : t('{cost} Gold', { cost });

@@ -11,6 +11,8 @@ const orders = mod === '-' ? [] : (await import(new URL(mod, import.meta.url)))[
 const s = playBot(orders, { mapId, rules: 'campaign', spend: true, difficulty });
 // SHOT_ENDLESS=1 (QA 06.12., Säule 7): the won match lost later in the endless – milestones and Dauerforschung chosen.
 if (process.env.SHOT_ENDLESS) Object.assign(s, { endless: true, phase: 'lost', lives: 0, wave: s.wave + 13, milestones: ['fieldHospital', 'warBonds'], techLevel: { gunnery: 2, output: 1 } });
+// SHOT_SAVE=<file> (POLISH 15.12.): a state saved as JSON by a measuring script takes the place of the bot match.
+if (process.env.SHOT_SAVE) Object.assign(s, JSON.parse((await import('node:fs')).readFileSync(process.env.SHOT_SAVE, 'utf8')));
 const save = serialize(s);
 
 let pw;

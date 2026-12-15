@@ -22,18 +22,30 @@ export function counterShort(state, type) {
   return counterPick(state, type, true);
 }
 
+/** QA 15.12. (Endfenster Gletscher W20): the first tower the counter advice names (its icon), or null. */
+export function counterTower(state, type) {
+  return counterOption(state, type).o?.needs?.[0] ?? null;
+}
+
+/** The counter option the advice uses: { o, research } – o null for the fallback „more towers“. */
+function counterOption(state, type) {
+  for (const o of CONFIG.stats.counters[type] ?? CONFIG.stats.counters.runner) {
+    const access = (o.needs ?? []).map((t) => towerAccess(state, t));
+    if (access.every((a) => a === 'have')) return { o, research: false };
+    if (o.research && access.every((a) => a !== 'none')) return { o, research: true };
+  }
+  return { o: null, research: false };
+}
+
 function counterPick(state, type, short) {
-  const options = CONFIG.stats.counters[type] ?? CONFIG.stats.counters.runner;
   // QA 2026-12-01: at the tower limit of the challenge the advice asks only for upgrades (or tower settings).
   const capped = towerRoom(state) === 0;
   const cap = (o) => (short ? o?.cappedShort ?? CONFIG.stats.cappedShort : o?.capped ?? CONFIG.stats.capped);
-  for (const o of options) {
-    const access = (o.needs ?? []).map((t) => towerAccess(state, t));
-    if (access.every((a) => a === 'have')) return capped ? cap(o) : short ? o.short : o.text;
-    if (o.research && access.every((a) => a !== 'none')) return capped ? cap(o) : short ? o.researchShort : o.research;
-  }
-  const base = CONFIG.stats.counters.runner[0];
-  return capped ? cap(null) : short ? base.short : base.text;
+  const { o, research } = counterOption(state, type);
+  if (capped) return cap(o);
+  const base = o ?? CONFIG.stats.counters.runner[0];
+  if (research) return short ? o.researchShort : o.research;
+  return short ? base.short : base.text;
 }
 
 /** Fresh statistics block for a new match (state.stats). */

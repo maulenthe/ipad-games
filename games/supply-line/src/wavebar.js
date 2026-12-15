@@ -355,7 +355,7 @@ export function finaleView(r, advice = true) {
   const dry = b.empty?.dry != null && (b.empty.field ?? b.empty.good);
   const weakAt = b.won ? r.wave : b.wave;
   out.cause = ammo && dry ? t('{tower} leer – Feld mit {good} leer ab Welle {n}', {
-    tower: CONFIG.buildings[b.empty.type]?.name ?? b.empty.type, good: CONFIG.goods[dry]?.name ?? dry, n: b.empty.dry })
+    tower: CONFIG.buildings[b.empty.type]?.name ?? b.empty.type, good: low(CONFIG.goods[dry]?.name ?? dry), n: b.empty.dry }) // POLISH (QA 13.12.): „wood field“
     : ammo ? emptyLine(b.empty) ?? t('Türme ohne Munition') : t('Türme zu schwach für Welle {n}', { n: weakAt });
   // QA-Spaß 13.12. (Salzküste 5/10: „zwei Urteile in einem Fenster“, „Präzision ×24 – Klickorgie ohne Ziel“): the line
   // sets two ways side by side, each with price and result – supply (the fix of the defeat window, or the move to a full

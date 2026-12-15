@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.359.1 – 2026-12-15 · Das Endfenster zeigt die Flak
+- **Verlierst du gegen Flieger, zeigt das Endfenster das Flak-Symbol.** Vorher stand dort ein leeres graues Quadrat. Fällt die Front gegen einen Boss und seine Brut, zeigt das Fenster den Boss.
+- **Im Kasten „Durchbruch“ steht zuerst, was gegen den Durchbruch hilft.** Ungenutzte Forschungspunkte stehen danach in einer eigenen, grauen Zeile.
+- **Nach einem Bau sagt der Vorschau-Kopf „16 ♥ gerettet“ statt „+16 ♥“.** „+16“ las sich wie 16 Leben dazu.
+- **In der einzeiligen Munitions-Leiste steht nur noch „fehlen 50 Gold“.** Vorher war „95 Gold, fehlen 50“ am rechten Rand abgeschnitten. Die volle Leiste zeigt weiter beides.
+- **Englisch:** „the wood field runs dry“ und „12 swarms get through“ jetzt klein im Satz; die ★-Zeile heißt „Give ★ to:“.
+
 ## v0.359.0 – 2026-12-15 · Die Lagune ist ein Salzgarten
 - **Auf der Salzküste sieht man jetzt, wo das Salz herkommt.** Unter dem Hafen-Kanal liegt ein Hauptdamm mit Schleuse. Dahinter liegen sechs Salzbecken mit versetzten Dämmen. Das Wasser wird Becken für Becken heller: oben Meerblau und Türkis, unten Rosa und am Ende eine weiße Salzkruste mit feinen Rissen und drei Salzkegeln.
 - **Die Kähne liegen nur noch im Kanal.** In den Becken glitzert nur noch das Meerwasser der ersten zwei Becken.
