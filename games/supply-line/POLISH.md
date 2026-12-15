@@ -6,6 +6,9 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-15) Gletscher Start, Stange angetippt (v0.355.0): Die Ziffer „7“ des Minen-Geists liegt auf dem Schild „320“ der Tasche. Ich lese „32“. – Vorschlag: Ziffer an die andere Ecke des Geists oder Schild über den Geist.
+- [ ] (QA, 2026-12-15) Gletscher W3 (v0.355.0, 1180 × 820): Der Toast „Kette gebaut: Jetzt den Turm setzen.“ liegt über dem Banner oben links. „Welle 2 geschafft · … nächstes in“ ist abgeschnitten. – Vorschlag: Toast unter das Banner setzen oder das Banner während des Toasts ausblenden.
+
 - [ ] (Art, 2026-12-15) Hafenfestung bei Tag (v0.352.2, Zoom 0,9): Die Festung am Ostrand (AE4) liest sich als Reihe grauer Knöpfe, nicht als Festung. – Vorschlag: Rundtürme Ø 0,8 → 1,0 Felder, Zinnen `#6b6255` statt `#a39a89`, Verbindungsmauer 0,2 → 0,3 Felder.
 - [ ] (QA, 2026-12-15) Gletscher W9 (v0.352.0, Vorschau offen): Die Kopfzeile sagt „+0 ♥ · Flak ohne Munition“, die Zeile darunter „Dampfmörser leer – Gießerei bekommt zu wenig Eisen“. Zwei Türme in einem Befund. – Vorschlag: Kopfzeile nennt denselben Turm wie die Ursache.
 - [ ] (QA, 2026-12-15) Vorposten W20 (v0.351.2, Deutsch und Englisch): Die Warnung „⚠ Saboteure in Welle 21“ ist abgeschnitten („Ein Turm an der Kreuzung mit Ziel „Netz…“). – Vorschlag: Satz kürzen („Turm an der Kreuzung: Ziel Netz“) oder zweizeilig.

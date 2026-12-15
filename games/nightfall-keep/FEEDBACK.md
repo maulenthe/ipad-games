@@ -10,6 +10,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA-Spaß, 2026-12-15) **„Meister stehen auf Stein“ (v0.130.0): Note 6/10.** Gespielt per Playwright (1180 × 820, Touch, Deutsch): Graupass Nacht 2, Bogenturm, Markt und Palisade auf Stufe 3. **Was trägt:** Den oberen Bogenturm erkenne ich am grauen Sockel als Meister. Keine Konsolenfehler. **Was nicht trägt:** Grauer Sockel unter grauem Turm hat wenig Kontrast. Beim unteren Turm verdecken der Soldat und das Feld den Sockel fast ganz. Am Markt sehe ich ihn nur bei genauem Hinsehen. Es ist reine Optik und ändert keine Entscheidung. **Idee:** Sockel in warmem Sandstein mit dunkler Fuge statt Grau, damit er sich vom Turm und vom Gras abhebt.
+
 
 
 
