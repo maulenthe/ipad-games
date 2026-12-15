@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.358.4 – 2026-12-15 · Leiste und Vorschau sagen dasselbe
+- **Die Munitions-Leiste über dem Bau-Reiter sagt „knapp“, wenn die Prognose hält.** Vorher stand nach „Kette bauen ✓“ auf dem Gletscher „✓ hält · kostet kein ♥“ in der Vorschau und gleichzeitig rot „Granaten zu wenig“ in der Leiste. Jetzt ist sie gelb, und die Notiz sagt „Prognose Welle 18: hält. Auf Dauer zu wenig.“
+- **Der gesperrte Knopf im Kettenplan („Noch 90 Gold“) hat einen festen dunklen Grund.** Die Straße scheint nicht mehr durch, der Text ist lesbar.
+- **Die Gesten-Karte („Ein Finger ziehen …“) liegt deckend über den Tor-Schildern.** Vorher schien das Schild „♥ Tor“ durch ihre Ecke.
+- **Das Endfenster zeigt das Diagramm „Leben nach jeder Welle“ ganz,** auch bei 1180 × 820: Die Achse mit „Welle 1 … Boss 25“ liegt nicht mehr hinter den Knöpfen.
+
 ## v0.358.3 – 2026-12-15 · Lange Namen und Warnungen passen
 - **Lange Turm- und Werknamen brechen in zwei Zeilen um,** statt abgeschnitten zu werden: „Säure-werfer“ und „Bolzen-werkstatt“ statt „Säurewer…“ und „Bolzenwe…“ neben „Abriss“.
 - **Die Warnung unten links hat bis zu zwei Zeilen je Teil.** Vorher las man „⚠ 5× Armbrust leer – 8 Gegn…“; jetzt steht der ganze Satz da. Die Karte wächst nach oben.

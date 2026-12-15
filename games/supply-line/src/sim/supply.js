@@ -233,6 +233,14 @@ export function fixPart(t, n) {
  * 'short' (red, need over made and the forecast shows empty towers or there is none), 'tight' (amber, need over
  * made but the forecast shows no empty tower), 'idle' (no need yet), 'ok'.
  */
+/**
+ * QA 15.12. (Gletscher W17 after the chain plan): the forecast of the next wave for the build bar. A wave that costs no ♥
+ * is 'ok' (amber „knapp“), even when a tower runs dry for a while – else the bar says „zu wenig“ beside „✓ hält“.
+ */
+export function forecastNext(f) {
+  return f.ok || !(f.lives > 0) ? 'ok' : 'short';
+}
+
 export function balanceLevel(b) {
   const made = b.tower ? b.made : b.newMade;
   const need = b.tower ? b.withNew : b.need;

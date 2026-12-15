@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.358.3',
+  version: '0.358.4',
 };
 
 export const CONFIG = {
@@ -881,7 +881,7 @@ export const CONFIG = {
         { text: 'Baue Armbrüste mit „Durchschlag“ und halte alle Munition voll.', short: 'baue Armbrüste mit „Durchschlag“' },
       ],
     },
-    chart: { width: 420, height: 112 }, // css px of the wave history chart (QA: left column, no overlap with the buttons)
+    chart: { width: 420, height: 100 }, // css px of the wave history chart (QA: left column, no overlap with the buttons)
   },
 
   // --- Campaign and main menu (VISION §0.1, §0.2, SL-020) ----------------------------

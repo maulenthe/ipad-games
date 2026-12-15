@@ -598,7 +598,7 @@ export const EN = {
     'leer in W{n}': 'empty in W{n}',
     'kein Zuwachs: {what} fehlt': 'no gain: {what} missing',
     'reicht noch nicht': 'not enough yet',
-    'Prognose Welle {n}: Munition reicht. Auf Dauer zu wenig.': 'Forecast wave {n}: ammo holds. Too little in the long run.',
+    'Prognose Welle {n}: hält. Auf Dauer zu wenig.': 'Forecast wave {n}: holds. Too little in the long run.',
     '{cost} Gold, fehlen {lack}': '{cost} gold, {lack} missing',
     '{cost} Gold': '{cost} gold',
     // Tips and warnings (hints.js), network and chain advice (netplan.js, sim/supply.js) – English step 4.

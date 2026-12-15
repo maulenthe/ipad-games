@@ -973,7 +973,7 @@ textarea {
 }
 
 /* --- End screen (SL-011) --- */
-.panel.end { max-height: 92vh; padding: var(--space-5) var(--space-5); animation: end-in .25s ease-out backwards; }
+.panel.end { max-height: 96vh; /* QA 09.12. (Polarnacht W20): at 1180 × 820 the lives chart fits above the buttons */ padding: var(--space-5) var(--space-5); animation: end-in .25s ease-out backwards; }
 @keyframes end-in { from { opacity: 0; transform: scale(.96); } }
 /* ART H3.1 stage: 150 px band over the full window width (240 px when a chapter is won), chapter picture @ 0.55 with a
    dark gradient on the left, verdict left, 3 star slots right. H3.2: picture 0.25–0.6 s, stars from 0.4 s (+0.35 s each,
@@ -1040,7 +1040,7 @@ textarea {
 .end-tile span.sub { font-size: var(--fs-label); font-weight: 600; color: var(--text); }
 .end-tile.none b, .end-tile.none span.sub { color: var(--muted); }
 .end-cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); }
-.panel.end h3 { margin: var(--space-3) 0 var(--space-2); font-size: var(--fs-label); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.panel.end h3 { margin: var(--space-2) 0 var(--space-2); font-size: var(--fs-label); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .end-row { display: grid; grid-template-columns: 28px 76px 1fr auto; align-items: center; gap: var(--space-2); padding: var(--space-1) 0; font-size: var(--fs-body); }
 .end-row .name { white-space: nowrap; }
 .end-row b { font-variant-numeric: tabular-nums; text-align: right; min-width: 96px; }
@@ -1393,7 +1393,8 @@ textarea {
 .tool-plan .plan-row b { font-size: var(--fs-label); white-space: nowrap; }
 .tool-info:has(.tool-plan:not(.hidden)) .bal-fix { display: none; } /* the plan names the whole chain with its depots */
 .tool-plan .plan-go { margin-left: auto; min-height: 44px; padding: 0 var(--space-4); pointer-events: auto; white-space: nowrap; }
-.tool-plan .plan-go.off { opacity: .55; }
+/* QA 15.12. (Gletscher): a locked plan button keeps a solid ground, only its text is quiet – the road must not show through. */
+.tool-plan .plan-go.off { background: var(--panel-solid); color: var(--muted); border-style: dashed; }
 .tool-plan .plan-why { display: block; font-size: var(--fs-micro); color: var(--warn); margin-top: var(--space-1); }
 .tool-plan .plan-rest { display: block; font-size: var(--fs-micro); color: var(--muted); margin-top: var(--space-1); font-variant-numeric: tabular-nums; }
 .tool-plan .plan-rest.warn { color: var(--warn); }
@@ -1730,7 +1731,7 @@ textarea {
 /* POLISH 1.5 (CEO 03.12.): one-time gesture hint from map 2 on – a finger drags, two fingers spread (panhint.js). */
 #ui > .panhint { position: absolute; left: 50%; bottom: calc(var(--safe-b, 0px) + 172px); /* main.js sets it above .build-tabs */ transform: translateX(-50%); z-index: 6; pointer-events: none;
   display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) var(--space-4); border-radius: var(--radius-l);
-  background: var(--panel); border: 1px solid var(--brass); color: var(--text); box-shadow: 0 6px 24px var(--scrim);
+  background: var(--panel-solid); border: 1px solid var(--brass); color: var(--text); box-shadow: 0 6px 24px var(--scrim); /* QA 15.12.: solid, a gate sign under it does not shine through */
   transition: opacity .3s; }
 #ui > .panhint.hidden { display: none; }
 .panhint .ph-row { display: flex; align-items: center; gap: var(--space-3); font-size: var(--fs-body); }

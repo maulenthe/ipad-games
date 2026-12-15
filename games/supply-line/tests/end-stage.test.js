@@ -54,14 +54,14 @@ test('the chapter pictures exist as WebP ≤ 150 kB', () => {
   }
 });
 
-test('CSS: stage 150 px (chapter 240 px), defeat grey with a red line, ≤ 18 sparks, tap skips, window ≤ 92 % high', () => {
+test('CSS: stage 150 px (chapter 240 px), defeat grey with a red line, ≤ 18 sparks, tap skips, window ≤ 96 % high (QA 09.12.: chart above the buttons at 820 px)', () => {
   const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
   assert.match(css, /\.end-stage \{[^}]*height: 150px/);
   assert.match(css, /\.end-stage\.chapter \{ height: 240px; \}/);
   assert.match(css, /\.end-stage\.lose \.stage-pic \{[^}]*grayscale\(\.75\) brightness\(\.65\)/);
   assert.match(css, /\.end-stage\.lose::after \{[^}]*height: 2px/);
   assert.match(css, /\.panel\.end\.skip, \.panel\.end\.skip \* \{ animation: none !important; \}/);
-  assert.match(css, /\.panel\.end \{ max-height: 92vh;/);
+  assert.match(css, /\.panel\.end \{ max-height: 96vh;/);
   assert.ok(E.sparks * 3 <= 18);
   const ui = (readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/endwindow.js', import.meta.url), 'utf8'));
   assert.match(ui, /panel\.addEventListener\('pointerdown', \(\) => panel\.classList\.add\('skip'\)/);

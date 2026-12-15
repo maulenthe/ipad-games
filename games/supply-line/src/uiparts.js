@@ -89,7 +89,7 @@ export function renderBalance(box, b) {
     rows.push(el('div', { class: 'bal-fix part' }, el('span', { class: 'bal-arrow' }, '→'), el('span', { class: 'bal-b' }, b.alt.text),
       b.alt.cost ? el('small', {}, priceText(b.alt.cost, b.gold)) : ''));
   }
-  if (tight) rows.push(el('div', { class: 'bal-note' }, t('Prognose Welle {n}: Munition reicht. Auf Dauer zu wenig.', { n: b.nextWave })));
+  if (tight) rows.push(el('div', { class: 'bal-note' }, t('Prognose Welle {n}: hält. Auf Dauer zu wenig.', { n: b.nextWave })));
   box.replaceChildren(head, ...rows);
   box.classList.toggle('short', short && !tight);
   box.classList.toggle('tight', tight);
