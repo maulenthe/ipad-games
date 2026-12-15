@@ -9,6 +9,11 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA-Spaß, 2026-12-16) **Wünsche der Passagiere (Freies Spiel, v0.62.0): Note 5/10, Verständlichkeit 8/10.** Gespielt per Playwright (1180 × 820, Touch): London–Paris mit Turboprop, Tag 21–25. Keine Konsolenfehler.
+  - **Was trägt:** Das Flughafenfenster erklärt den Wunsch klar: „10 Hochzeitsgäste wollen von London nach Berlin. Bring alle in 3 Tagen ans Ziel: +3.900 €. Noch kein Weg nach Berlin: Ziehe eine Route dorthin.“ Das Dreieck in der Warteschlange zeigt die Gruppe.
+  - **Was nicht trägt:** Der Lohn ändert keine Entscheidung. +3.900 € sind weniger als ein normaler Flug Paris–London (+4.750 €) und ein Drittel von „Amsterdam verbinden +11 Tsd. €“ daneben. Für 10 Gäste baue ich keine neue Route. Der Frist-Ring über London ist klein; die gestrichelte Linie nach Berlin läuft aus dem Bild.
+  - **Idee:** Der Lohn wächst mit dem Umweg, den der Wunsch verlangt (z. B. „neue Route nötig: Lohn ×3“), oder der Wunsch schaltet etwas frei, das Geld nicht kauft (z. B. „Berlin startet mit +20 % Reisenden“). Dann ist der Wunsch eine echte Frage: Netz umbauen oder nicht.
+
 
 
 

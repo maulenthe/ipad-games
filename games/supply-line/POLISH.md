@@ -6,6 +6,10 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-16) Gletscher W20 (v0.359.5): Nach „Mine ›“ steht in der Munitions-Leiste „Schrapnell reicht“ und in derselben Zeile „Flakwerk bekommt zu wenig Eisen“. Das liest sich als Widerspruch. – Vorschlag: „Schrapnell reicht mit dieser Mine“.
+- [ ] (QA, 2026-12-16) Gletscher W20 (v0.359.5): Die ⚠-Zeichen nach „Zeigen ›“ (Granaten fehlen) verschwinden beim ersten Tipp auf die Karte, auch beim Tipp auf ein ⚠. Kein Fenster, kein Text. – Vorschlag: Tipp auf ⚠ öffnet das Turm-Fenster mit „leer in W20“.
+- [ ] (QA, 2026-12-16) Gletscher W19 (v0.359.5): Das Flakwerk zeigt nach Mine und Flak weiter „0“ auf dem Lager-Schild, auch in W20. Ich sehe nicht, ob das Eisen jetzt ankommt. – Vorschlag: Pfeil oder „+75/min“ am Schild, sobald Schrapnell fließt.
+
 - [x] (QA, 2026-12-15) Englisch Gletscher W20 (v0.359.0): „Flak works needs Iron“ – Gut mit großem Anfangsbuchstaben mitten im Satz; daneben „only crossbows and Flak hit them“ und „build flak“. – Vorschlag: Güter- und Turmnamen in englischen Sätzen klein („needs iron“, „crossbows and flak“). → erledigt in v0.359.3
 - [ ] (QA, 2026-12-15) Salzgarten Salzküste W12 (v0.359.0, Zoom 0,6): Die sechs Becken sind flache Farbflächen mit geraden Kanten. Die drei Salzkegel sind kleiner als ein Gebäude-Symbol und kaum zu sehen; die versetzten Dämme lesen sich als Gitter. – Vorschlag: Dämme mit heller Kante und Schatten, Kegel doppelt so groß.
 - [ ] (QA, 2026-12-15) Gletscher W20 nach Mine + 3 Flak (v0.359.0): Die Vorschau sagt „✓ hält“, der Wellen-Knopf darunter „jetzt ✗ −2 bis −8 ♥“. Das „✗“ liest sich wie „Niederlage“. – Vorschlag: „✗“ nur bei Niederlage, sonst „jetzt −2 bis −8 ♥“ in Gelb.
