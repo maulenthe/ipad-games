@@ -2,6 +2,11 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-15 – v0.128.0, NK-161 Entscheidet die Festung eine Partie? (NK-Lead), Seeds 1–3 (Anspruchsvoll 1–5)
+
+Tiefste Burg-LP `siegeBot` → `fortressBot`, Normal: Dornwald 104/196/180 → 228/204/180 · Frostmark 212/254/232 → 260/254/260 · Klippenwacht 260/260/246 → gleich · übrige Karten 260 (beide). Anspruchsvoll gewonnen `siegeBot` → `fortressBot`: Weidenfurt 1/3 → 3/3 · Klippenwacht 0/3 → 1/3 · Frostmark 3/3 → 1/3 (Ring ab Nacht 3 kostet die Türme, Nacht 5–6). Anspruchsvoll `troopBot`: Nebelmoor 5/5 (98–100 %), Dornwald 5/5 (72–100 %), dort `siegeBot` 2/5 bzw. 0/5. Nebelmoor „Anspruchsvoll“ Seed 1 fällt in Nacht 1: Bot-Fehler (`towers()` setzt den Turm auf den Mauerplatz, die Mauer passt nicht mehr).
+Versuch verworfen: Plünderer plündern in der Belagerung (wie die Vorhut). Sie verlassen die Straße, der Druck auf die Burg sinkt (Dornwald `siegeBot` tiefste LP 104 → 180, Seed 7: 180 → 236); geplündert 0–134 Gold je Partie. **Entscheidung:** keine Änderung. Der Ring zählt, wo Druck ist; ob Normal in der zweiten Hälfte härter wird, entscheidet Mauritz.
+
 ## 2026-12-15 – v0.127.2, Weidenfurt „Anspruchsvoll“ (NK-Lead), Seeds 1–5
 
 `CONFIG.campaigns.ford.startingGoldBonus` 40 → 80 (Vorschlag Balance). `siegeBot` „Anspruchsvoll“: Seeds 1, 4, 5 gewinnen, 2 und 3 fallen in Nacht 8 (vorher 0 von 5). Normal: 5 von 5 gewonnen, voll LP. Passiv fällt auf beiden Stufen in Nacht 1. Test in `maps.test.js`.
@@ -98,18 +103,4 @@ Befund: Frostmark fiel mit Zufall in Nacht 3, wenn die ersten zwei Oger über ei
 
 Befund: Der Ring wirkt gegen Wölfe (Frostmark −60 % bis −95 % Umwege) und ist billig; Kosten bleiben (10 Gold je 160 Weltpunkte). Auf der Heide laufen fast keine Gegner herum. Fehler gefunden und behoben: Dieselbe Ringmauer ließ sich mehrfach bauen. Offen: Seed 11 fällt mit beiden Bots (Frostmark Nacht 3, zwei Oger; Rabenhöhe Nacht 12) – die Bots bauen kein Wachtor.
 
-## 2026-12-09 – v0.76.0, NK-095 „Neuer Weg“ (NK-Lead), Normal, Seeds 1/3/7/11
-
-`siegeBot` bis zum Tag vor der neuen Straße, dann drei Spielweisen an der neuen Straße. Wert = niedrigste Burg-LP in der ersten Nacht der Straße (Mittel der Überlebenden).
-
-| Karte | voll (Mauer + Türme) | nur Mauer: vorher → jetzt | nichts: vorher → jetzt |
-|---|---|---|---|
-| Weidenfurt | 100 % | 58 % → 87 % | 1/4 fällt, 75 % → 0/4, 74 % |
-| Nebelmoor | 100 % | 78 % → 92 % | 78 % → 92 % |
-| Frostmark | 83–100 % | 83 % → 100 % | 2/3 fallen, 61 % → 1/3, 80 % |
-| Rabenhöhe | 100 % | 75 % → 98 % | 75 % → 98 % |
-| Dornwald | 100 % | 92 % → 100 % | 92 % → 100 % |
-
-Befund: Ohne Mauer endete die Partie an der neuen Straße oft in einer Nacht (nach 9–11 Nächten Bauzeit). Jetzt kommt in der ersten Nacht nur die Vorhut (`newRoadShare` 0,7, kein Endgegner); ab der zweiten Nacht die volle Stärke. Ein Fehler kostet Burg-LP, beendet aber selten die Partie.
-
-Ältere Messungen (v0.31, 30.11.–02.12., vor NK 3.0): Git-Verlauf dieser Datei.
+Ältere Messungen (v0.31–v0.76, vor 09.12.): Git-Verlauf dieser Datei.

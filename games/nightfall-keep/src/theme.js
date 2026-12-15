@@ -413,7 +413,12 @@ export const THEME = {
     // NK-124 (QA 13.12.): larger and lighter, so they read at start zoom; two on a short wall. An attack on a building within
     // `watch` px of the wall calls them too: the lantern turns there as a `beam` (cone up to `length` px, `width` of it wide).
     guard: { span: { wood: 100, stone: 85, fort: 70 }, max: 9, margin: 14, walk: 9, run: 70, reach: 260, flank: 40,
-      scale: 3.2, lamp: 26, watch: 180, beam: { min: 24, length: 120, width: 0.36, spot: 28, light: 1 } } },
+      scale: 3.2, lamp: 26, watch: 180, beam: { min: 24, length: 120, width: 0.36, spot: 28, light: 1 } },
+    // NK-162: a small door (postern) where a village lane passes through a wall: `samples` steps per lane, none within `gateClear`
+    // of a road gate or `endClear` of a wall end, doors closer than `merge` become one; no torch within `torchClear` (the door has a lamp).
+    // Door `half` width and `height` by stage, a lamp `lamp` px right of it at `lampHeight`.
+    postern: { samples: 16, gateClear: 46, endClear: 22, merge: 30, torchClear: 26,
+      half: 9, height: { wood: 22, stone: 15, fort: 18 }, roof: 6, lamp: 13, lampHeight: 17, pool: 0.6, poolR: 30 } },
   ringPlan: { width: 7, dash: 14, color: '#f3e2b8' }, // NK-157: the rest of the chosen ring, dashed on screen
   hit: { shake: 2.5, swings: 3, door: '#d8452f', doorAlpha: 0.35 }, // NK-120: hit buildings shake, a hit gate's door glows red
   dayNightSeconds: 2, // soft palette blend between day and night

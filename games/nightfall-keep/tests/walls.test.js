@@ -3,7 +3,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createState } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
-import { wallGates, wallTorches, wallGuards, wallAlarms } from '../src/render-walls.js';
+import { wallGates, wallTorches, wallGuards, wallAlarms, wallPosterns } from '../src/render-walls.js';
+import { villageLanes } from '../src/landscape.js';
+import { planRing } from '../src/sim/ring-plan.js';
+import { place } from './helpers.js';
 import { THEME } from '../src/theme.js';
 import { openAll } from './helpers.js';
 
@@ -156,4 +159,35 @@ test('NK-124: an attack on a building beside the wall calls the guards there; th
   assert.ok(called.every(g => Math.abs(g.d - (100 + h.y)) <= G.flank * called.length), 'they stand where the wall is nearest');
   state.slots[house.slot].building.ruined = true;
   assert.deepEqual(wallAlarms(state, line), [], 'a ruin calls nobody');
+});
+
+// NK-162: where a village lane passes through a wall, the wall has a small door (postern), never at a road gate or a wall end.
+const lane = (ax, ay, bx, by) => ({ ax, ay, bx, by, cx: (ax + bx) / 2, cy: (ay + by) / 2 });
+test('a lane through a wall gets one door at the crossing; a lane beside it, at a gate or at the end gets none', () => {
+  const line = { start: { x: -100, y: 0 }, end: { x: 100, y: 0 } };
+  assert.deepEqual(wallPosterns(line, [lane(0, -50, 0, 50)]), [{ x: 0, y: 0 }]);
+  assert.deepEqual(wallPosterns(line, [lane(0, -50, 0, -10)]), [], 'lane stops before the wall');
+  assert.deepEqual(wallPosterns(line, [lane(0, -50, 0, 50)], [{ x: 10, y: 0 }]), [], 'the road gate is the way through');
+  assert.deepEqual(wallPosterns(line, [lane(95, -50, 95, 50)]), [], 'too close to the wall end');
+  assert.equal(wallPosterns(line, [lane(0, -50, 0, 50), lane(10, -50, 10, 50)]).length, 1, 'two lanes close together share a door');
+  assert.equal(wallPosterns(line, [lane(-60, -50, -60, 50), lane(60, -50, 60, 50)]).length, 2);
+});
+
+test('a ring round the keep gets a door where the lane of a house outside crosses it, never at a road gate', () => {
+  const state = village();
+  for (const [x, y] of [[-260, -240], [260, -260], [60, -330]]) place(state, 'house', { x, y });
+  const before = villageLanes(state);
+  for (const l of planRing(state).lines) assert.ok(applyAction(state, { type: 'buildWallLine', start: l.start, end: l.end }).ok);
+  const lanes = villageLanes(state);
+  assert.equal(lanes.length, before.length);
+  const lines = state.slots.filter(s => s.wallLine && s.wallLine.parts[0] === s.id).map(s => s.wallLine);
+  const doors = lines.flatMap(line => wallPosterns(line, lanes, wallGates(state, line)));
+  assert.ok(doors.length >= 1, 'a lane to a house outside passes through the ring');
+  for (const d of doors) assert.ok(Number.isFinite(d.x) && Number.isFinite(d.y));
+  // Every door sits on its wall, never within the gate clearance of a road gate.
+  for (const line of lines) {
+    for (const d of wallPosterns(line, lanes, wallGates(state, line))) {
+      for (const g of wallGates(state, line)) assert.ok(Math.hypot(g.x - d.x, g.y - d.y) >= THEME.wall.postern.gateClear);
+    }
+  }
 });

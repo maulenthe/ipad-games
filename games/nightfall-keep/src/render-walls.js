@@ -3,7 +3,8 @@
 import { THEME } from './theme.js';
 import { oval, drawPool, hitShake } from './drawing.js';
 import { CONFIG } from './config.js';
-import { col, rnd } from './landscape.js';
+import { col, lanePoint, rnd } from './landscape.js';
+import { intersection } from './sim/wall-line.js';
 import { damageLevel } from './village-props.js';
 
 const TAU = Math.PI * 2;
@@ -41,6 +42,69 @@ export function wallAlarms(state, line) {
     if (offLine(line, s.x, s.y).off <= watch) out.push({ id: s.id, x: s.x, y: s.y, attackers: 1 });
   }
   return out;
+}
+
+/** NK-162 (3.0 point 3/4, the village and its wall belong together): a small door wherever a village lane passes through
+ * the wall line, away from its road gates and its ends. Villagers on that lane walk through it. Returns [{ x, y }]
+ * (render-only layout, tested). `lanes` from villageLanes, `gates` from wallGates. */
+export function wallPosterns(line, lanes, gates = []) {
+  const P = THEME.wall.postern;
+  const { start, end } = line;
+  const out = [];
+  const a = { x: 0, y: 0 }; const b = { x: 0, y: 0 };
+  for (const lane of lanes) {
+    [a.x, a.y] = lanePoint(lane, 0);
+    for (let i = 1; i <= P.samples; i++) {
+      [b.x, b.y] = lanePoint(lane, i / P.samples);
+      const hit = intersection(start, end, a, b);
+      a.x = b.x; a.y = b.y;
+      if (!hit || Math.min(Math.hypot(hit.x - start.x, hit.y - start.y), Math.hypot(hit.x - end.x, hit.y - end.y)) < P.endClear) continue;
+      if (gates.some(g => Math.hypot(g.x - hit.x, g.y - hit.y) < P.gateClear)) continue;
+      if (out.some(p => Math.hypot(p.x - hit.x, p.y - hit.y) < P.merge)) continue;
+      out.push(hit);
+    }
+  }
+  return out;
+}
+
+/** NK-162: a postern – an arched plank door in the wall, a lamp on a hook beside it (lit at night). */
+function drawPostern(ctx, x, y, stage, t, now, seed) {
+  const P = THEME.wall.postern;
+  const w = P.half; const h = P.height[stage];
+  const stone = stage !== 'wood';
+  const top = y - h;
+  // Dark opening with a round arch, then three planks and an iron band.
+  ctx.fillStyle = col('bridgeDark', 1);
+  ctx.beginPath(); ctx.moveTo(x - w - 1.5, y + 1); ctx.lineTo(x - w - 1.5, top + w); ctx.arc(x, top + w, w + 1.5, Math.PI, 0); ctx.lineTo(x + w + 1.5, y + 1); ctx.closePath(); ctx.fill();
+  ctx.save();
+  ctx.beginPath(); ctx.moveTo(x - w, y); ctx.lineTo(x - w, top + w); ctx.arc(x, top + w, w, Math.PI, 0); ctx.lineTo(x + w, y); ctx.closePath(); ctx.clip();
+  for (let i = 0; i < 3; i++) {
+    ctx.fillStyle = col(i === 1 ? 'stake' : 'stakeLight', t);
+    ctx.fillRect(x - w + i * (2 * w / 3) + 0.4, top, 2 * w / 3 - 0.8, h + 1);
+  }
+  ctx.fillStyle = col('rockShade', t);
+  ctx.fillRect(x - w, y - h * 0.4, 2 * w, 1.6);
+  ctx.restore();
+  oval(ctx, x + w * 0.45, y - h * 0.55, 1, 1, col('rockShade', t)); // ring handle
+  // Stone walls get a lighter arch of voussoirs, a wooden wall a small gable roof over the door.
+  if (stone) {
+    ctx.strokeStyle = col('rockLight', t); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, top + w, w + 2.4, Math.PI, 0); ctx.stroke();
+  } else {
+    ctx.fillStyle = col('roof', t);
+    ctx.beginPath(); ctx.moveTo(x - w - 4, top + 2); ctx.lineTo(x, top - P.roof); ctx.lineTo(x + w + 4, top + 2); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = col('bridgeDark', t); ctx.fillRect(x - w - 4, top + 1, 2 * w + 8, 1.6);
+  }
+  // The lamp on its hook, warm at night.
+  const lx = x + w + P.lamp * 0.45; const ly = y - P.lampHeight;
+  ctx.fillStyle = col('bridgeDark', t);
+  ctx.fillRect(x + w + 1, ly - 1, P.lamp * 0.45 - 1, 1.4);
+  if (t > 0.05) {
+    const f = 1 + THEME.wall.torch.flicker * Math.sin(now * 7 + seed);
+    drawPool(ctx, lx, y + 3, P.poolR, P.poolR * 0.55, P.pool * t * f);
+    drawPool(ctx, lx, ly + 3, P.poolR * 0.4, P.poolR * 0.4, P.pool * t * f);
+  }
+  oval(ctx, lx, ly + 3.5, 2.8, 3.4, t > 0.05 ? THEME.landscape.lamp : col('bridgeDark', t));
 }
 
 /** Where a point lies against a wall line: `d` along it (clamped to the line) and `off` its distance from it. */
@@ -169,7 +233,7 @@ function drawTorch(ctx, x, y, top, lit, t, now, seed) {
 /** A drawn wall line by stage: wooden stakes (level 1 and the spike path, with spikes), a stone wall
  * with battlements (stone 2) and a fortified wall with corner towers at both ends (stone 3).
  * NK-102: a bank of trodden earth carries the wall, and every road through it gets a gate. */
-export function drawWallLine(ctx, line, t, glow, building = null, gates = [], now = 0, alarms = []) {
+export function drawWallLine(ctx, line, t, glow, building = null, gates = [], now = 0, alarms = [], posterns = []) {
   const { start, end } = line;
   const dx = end.x - start.x; const dy = end.y - start.y; const len = Math.hypot(dx, dy) || 1;
   const ux = dx / len; const uy = dy / len;
@@ -262,6 +326,7 @@ export function drawWallLine(ctx, line, t, glow, building = null, gates = [], no
       ctx.stroke();
     }
   }
+  for (let i = 0; i < posterns.length; i++) drawPostern(ctx, posterns[i].x, posterns[i].y, towers ? 'fort' : stone ? 'stone' : 'wood', t, now, i);
   for (const gate of gates) drawGate(ctx, gate, t, glow, now);
   // NK-121: guards on the wall walk (wood) or on top of the masonry (stone), lantern in hand at night.
   {
@@ -292,8 +357,10 @@ export function drawWallLine(ctx, line, t, glow, building = null, gates = [], no
   if (t > 0.05) {
     // NK-116: torches along the wall; the corner towers of a fortified wall carry theirs on top.
     const torches = wallTorches(line, towers ? 'fort' : stone ? 'stone' : 'wood', gates);
+    const clear = THEME.wall.postern.torchClear;
     for (let i = 0; i < torches.length; i++) {
       const p = torches[i];
+      if (posterns.some(q => Math.hypot(q.x - p.x, q.y - p.y) < clear)) continue; // the door's lamp lights this stretch
       drawTorch(ctx, p.x, p.y, towers && (i === 0 || i === torches.length - 1) ? top : THEME.wall.torch.height, p.lit, t, now, i + start.x);
     }
   }

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.129.0 · 2026-12-15 · Pforten in der Mauer
+
+- Führt ein Dorfweg durch deine Mauer, bekommt die Mauer dort eine kleine Pforte: eine Bogentür aus Brettern mit Laterne. In der Holzmauer hat sie ein kleines Ziegeldach, in der Steinmauer einen hellen Steinbogen.
+- Die Dorfbewohner gehen auf ihrem Weg durch die Pforte zu den Höfen und Häusern draußen. Nachts leuchtet die Laterne über der Tür.
+- Die Pforte ist nur für dein Dorf da. Gegner kommen nur über die Tore an den Straßen.
+
 ## v0.128.0 · 2026-12-15 · Rauch über der Ruine
 
 - Brennt ein Gebäude nieder, steigt am Tag eine dünne graue Rauchsäule über der Ruine auf. Du siehst schon beim ersten Blick auf das Dorf, wo etwas fehlt.

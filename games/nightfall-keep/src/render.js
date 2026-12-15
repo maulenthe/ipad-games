@@ -15,7 +15,7 @@ import { buildRadius, terrainOf } from './sim/terrain.js';
 import { gatesUnderAttack, campThreat } from './sim/weak-point.js';
 import { detourCorner, walkersAround } from './sim/detour.js';
 import { paintLandscape, drawForestWind, drawVillageGround, drawVillageAir, drawFootprint, villageLanes } from './landscape.js';
-import { drawWallLine, gateStage, wallGates, wallAlarms } from './render-walls.js';
+import { drawWallLine, gateStage, wallGates, wallAlarms, wallPosterns } from './render-walls.js';
 import { fortress } from './sim/fortress.js';
 import { drawVillageProps, drawDamage, drawRuin, nextFields, drawNextFields, chimneyTop, drawChimneyStack, drawChimneySmoke, windGust } from './village-props.js';
 import { drillSpots, drillOffset, drawCarts, drawVillagers, homeLight, morningSmoke } from './village-life.js';
@@ -152,6 +152,14 @@ export function createRenderer(canvas) {
   }
 
   const glow = lightTexture();
+  // NK-162: the doors of each wall line, laid out again only when the lanes change (villageLanes keeps its array until then).
+  const posterns = new WeakMap();
+  function posternsOf(state, line, gates) {
+    const lanes = villageLanes(state);
+    let hit = posterns.get(line);
+    if (hit?.lanes !== lanes) { hit = { lanes, doors: wallPosterns(line, lanes, gates) }; posterns.set(line, hit); }
+    return hit.doors;
+  }
   const { beginSigns, strokeDetour, drawDetours, drawPreviewBadges, drawHillSigns, drawWeakPoint, drawArrow, drawBadge } = createSignPainter(ctx);
   const { drawEnemies, drawProjectiles, drawStrikes, drawFx } = createBattlePainter(ctx, { P, shadow, hpBar });
   const { drawGroundChoices, drawPairSpots, drawRingPlan, drawWallGhost, drawWallLineGhost } = createPreviewPainter(ctx, { glow, drawBadge });
@@ -862,7 +870,8 @@ export function createRenderer(canvas) {
     for (const s of state.slots) {
       const line = s.wallLine;
       if (!line || line.parts.find(id => isRoadBarrierSlot(state, id)) !== s.id) continue;
-      drawWallLine(ctx, line, blend, glow, s.pathId == null ? strongest : s.building, wallGates(state, line), now, wallAlarms(state, line));
+      const gates = wallGates(state, line);
+      drawWallLine(ctx, line, blend, glow, s.pathId == null ? strongest : s.building, gates, now, wallAlarms(state, line), posternsOf(state, line, gates));
     }
     // NK 3.0 point 4: a closed fortress flies a banner over every gate (the guards there shoot).
     const closed = state.phase === 'night' ? state.nightReport?.fortress : state.phase === 'day' && fortress(state).closed;

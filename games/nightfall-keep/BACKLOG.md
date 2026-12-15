@@ -145,8 +145,10 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 83. ~~**NK-159 Lücke an einer Stelle (v0.127.1, QA 15.12. SOFORT)**~~ – erledigt: `leadLine(lines, gap)` in `sim/ring-plan.js` wählt die Plan-Mauer nächst an `fortress(state).gap` und den Punkt darauf für das Schild (`onShowFortress` in `main.js`); im Festungs-Plan kein Schild „Ring noch offen“ (`render.js`). Test in `fortress.test.js` (alle Karten: gleiche Richtung wie der Ziel-Kasten).
 
 84. ~~**NK-160 Weidenfurt „Anspruchsvoll“ (v0.127.2, Balance 15.12.)**~~ – erledigt: `CONFIG.campaigns.ford.startingGoldBonus` 40 → 80; `siegeBot` 3 von 5 (vorher 0). Offen aus der Messung: Auf Normal entscheidet die Festung keine Partie (`siegeBot` gewinnt ohne Ring); `fortressBot` fällt auf Frostmark „Anspruchsvoll“ in Seed 2 und 3.
+85. ~~**NK-161 Festung auf Normal (Balance-Rest NK-160)**~~ – entschieden (15.12., `BALANCE.md`): keine Änderung. Versuch „Plünderer plündern in der Belagerung“ verworfen (senkt den Druck auf die Burg). Der Ring hält die Burg schon deutlich besser, wo Druck ist (Dornwald, Frostmark); ob Normal in der zweiten Hälfte härter werden soll, entscheidet Mauritz.
+86. ~~**NK-162 Pforten in der Mauer (v0.129.0, 3.0 Punkt 3/4)**~~ – erledigt: `wallPosterns(line, lanes, gates)` in `render-walls.js` (Kreuzung Dorfweg × Mauerzug, Abstand zu Tor und Mauerende; Test in `walls.test.js`), `drawPostern` (Bogentür, Dach oder Steinbogen, Laterne statt Fackel), Werte `THEME.wall.postern`, Cache je Mauerzug in `render.js` (`posternsOf`, neu nur bei neuen Wegen).
 
-### Übergabenotiz (2026-12-15, v0.128.0)
+### Übergabenotiz (2026-12-15, v0.129.0)
 
 - **Gelände:** `paintLandscape` malt einmal ins statische Bild; Küste `coast.js`, Moor `moor.js`, Winter `frost.js`, Herbst `autumn.js`, Flussaue `ford.js`. Farben `THEME.looks.<look>`.
 - **Bergfried:** Stufe = `castleProjectLevel`; Werte `CONFIG.castle`; Fenster `openKeep`; Burghof `keep-yard.js`.
@@ -154,7 +156,8 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 - **Ziel-Kasten:** Inhalt nur aus `goalRows` (`hud-goals.js`); neue Ziel-Art = neue Zeile dort + Test.
 - **Schilder:** alle über `drawBadge` (`render-signs.js`): `freeRow`, links vom offenen Fenster, über den unteren Knöpfen.
 - **Werkzeug:** Bild einer Karte: `window.__game.start(map, seed)`, Bot aus `tests/helpers.js` im Browser per `import()` spielen lassen. `npm test` dauert etwa 8 Minuten.
-- Nächstes: Gebäude-Details per Sprite-Blatt; danach Balance-Rest aus NK-160 (Festung entscheidet auf Normal keine Partie). Festungs-Plan: erste Mauer = `leadLine` an der Lücke des Ziel-Kastens.
+- **Mauer-Bild:** `drawWallLine` zeichnet Pfähle/Stein, Pforten, Tore, Wachen, Fackeln (in dieser Reihenfolge).
+- Nächstes: Gebäude-Details per Sprite-Blatt. Balance offen für Mauritz: Normal-Hälfte 2 härter? (NK-161). Bots: `towers()` setzt den Turm manchmal auf den Mauerplatz (Nebelmoor „Anspruchsvoll“ Seed 1 fällt in Nacht 1).
 
 ## Frühere Prüfpunkte
 
