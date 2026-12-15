@@ -126,6 +126,7 @@ function buildMap(def) {
     terraces: def.terraces ?? null, // QA-Spaß 08.12.: map 8 „Ausgeschöpft“ – steps of the open pit (view only)
     slopeFall: def.slopeFall ?? null, // ART U2: downhill direction of the slopes (view only, slopeview.js)
     quays: def.quays ?? [], // ART B2: water rects whose land edges are a quay wall (coast), not a beach
+    saltGarden: def.saltGarden ?? null, // ART AH: the lagoon of Salzküste as salt pans (view only, saltview.js)
     fortress: !!def.fortress, // ART AE4: the gates form a fortress (terrain only, by day)
     cols,
     rows,

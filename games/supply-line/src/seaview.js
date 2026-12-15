@@ -7,6 +7,7 @@ import { THEME, tint } from './theme.js';
 import { TERRAIN } from './sim/map.js';
 import { onLandmark } from './sim/landmark.js';
 import { tileNoise, shoreEdges } from './biomeview.js';
+import { basinAt, inSaltGarden } from './saltview.js';
 
 const fieldCache = new WeakMap();
 const glintCache = new WeakMap();
@@ -118,10 +119,14 @@ export function glintSpots(map) {
       prev = null;
       if (map.terrainAt(c, r) !== TERRAIN.water) continue;
       const lim = shoreDistance(map, c + 0.5, r + 0.5) < G.nearD ? G.near : G.far;
-      if (tileNoise(c, r, 11) >= lim) continue;
       const y = r + G.inset + (1 - 2 * G.inset) * tileNoise(c, r, 13);
+      const x = c + G.inset + (1 - 2 * G.inset) * tileNoise(c, r, 12);
+      // ART AH: in the salt garden only the two sea-water basins glint, rarely and clear of the dams
+      const garden = inSaltGarden(map, x, y);
+      if (garden && !(basinAt(map, x, y)?.n <= 2 && basinAt(map, x - G.len, y) && basinAt(map, x + G.len, y))) continue;
+      if (tileNoise(c, r, 11) >= (garden ? THEME.saltGarden.glint : lim)) continue;
       if (left && Math.abs(left.y - y) < G.sameRow) continue;
-      prev = { x: c + G.inset + (1 - 2 * G.inset) * tileNoise(c, r, 12), y, a: (tileNoise(c, r, 14) * 2 - 1) * (G.tilt * Math.PI) / 180 };
+      prev = { x, y, a: (tileNoise(c, r, 14) * 2 - 1) * (G.tilt * Math.PI) / 180 };
       list.push(prev);
     }
   }
@@ -244,6 +249,8 @@ export function bargeSpots(map) {
     const x = (e.x0 + e.x1) / 2 + e.nx * off;
     const y = (e.y0 + e.y1) / 2 + e.ny * off;
     if (list.some((o) => Math.hypot(o.x - x, o.y - y) < B.space)) continue;
+    // ART AH: barges stay in the harbour canal, never on a dam or in a salt pan
+    if (map.saltGarden && (e.ny ? y + B.wide / 2 : y + B.len / 2) > map.saltGarden.dam - THEME.saltGarden.mainW / 2) continue;
     const flip = tileNoise(e.col, e.row, 18) < 0.5 ? 1 : -1; // which way the bow points
     list.push({ x, y, tx: e.ny ? flip : 0, ty: e.nx ? flip : 0, nx: e.nx, ny: e.ny });
   }

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.359.0 – 2026-12-15 · Die Lagune ist ein Salzgarten
+- **Auf der Salzküste sieht man jetzt, wo das Salz herkommt.** Unter dem Hafen-Kanal liegt ein Hauptdamm mit Schleuse. Dahinter liegen sechs Salzbecken mit versetzten Dämmen. Das Wasser wird Becken für Becken heller: oben Meerblau und Türkis, unten Rosa und am Ende eine weiße Salzkruste mit feinen Rissen und drei Salzkegeln.
+- **Die Kähne liegen nur noch im Kanal.** In den Becken glitzert nur noch das Meerwasser der ersten zwei Becken.
+- Die Lagune bleibt Wasser: Du baust dort nichts, die Saline steht wie bisher am Ufer. Am Spiel ändert sich nichts.
+
 ## v0.358.6 – 2026-12-15 · Flak braucht Eisen
 - **Die Vorschau prüft vor „baue Flak“, ob das Flakwerk Eisen für mehr Flak hat.** Auf dem Gletscher in Welle 20 bekam das Flakwerk kein Eisen, weil die Gießerei das wenige Eisen zuerst nahm. Vorher stand dort „Flieger brechen durch · baue Flak“, und 7 neue Flak blieben leer. Jetzt steht dort „Flieger brechen durch · Flakwerk braucht Eisen“.
 - **„Mine ›“ führt zum Anfang der Kette.** Der Knopf fährt zu einem freien Erzfeld an der Nordader und wählt die Erzmine. Mit einer Mine mehr und 3 Flak hält Welle 20 ohne Verlust. Danach sagt die Vorschau wieder „baue Flak“.

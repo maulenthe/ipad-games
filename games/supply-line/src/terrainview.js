@@ -6,6 +6,7 @@ import { drawShores, riverStroke } from './shoreview.js';
 import { drawFieldFills, fieldSurface, forestLook, drawCanopy, drawGroundParts, stumpSpots, drawStumps } from './fieldart.js';
 import { drawBiomeStatic } from './biomeview.js';
 import { drawSeaDepth, drawGlints, drawQuayShade, drawBarges } from './seaview.js';
+import { drawSaltGarden } from './saltview.js';
 import { drawPines, drawWinterPathEdge, drawWinterTracks, drawWinterStatic, setWinterLook } from './winterview.js';
 import { drawScenery } from './sceneryview.js';
 import { drawFields, drawTips, tipSpots, drawPastures, drawMarram } from './farmview.js';
@@ -281,6 +282,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
   }
   if (coast) {
     drawSeaDepth(g, map, T, sea); // AB1
+    drawSaltGarden(g, map, T); // ART AH: the lagoon of Salzküste is a salt garden
     drawGlints(g, map, T); // AB2
   }
   for (let r = 0; r < map.rows; r++) {

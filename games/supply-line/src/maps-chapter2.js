@@ -78,6 +78,9 @@ CHAPTER_2.salzkueste = {
   // the far side – the network goes round the lagoon (west or east) or the towers stay at the two ends near the HQ.
   hq: { col: 11, row: 2 }, camera: { col: 17, row: 10 },
   quays: [[10, 6, 18, 9]], // ART B2: the lagoon is a harbour basin with a quay wall, the open sea has a beach
+  // ART AH (Art 15.12.): under the canal (rows 6–7) the lagoon is a salt garden – main dam at y `dam` with a sluice,
+  // cross dam at y `cross`, long dams at x `top` (upper row) and `bottom` (lower row), offset. Tiles; view only (saltview.js).
+  saltGarden: { x0: 10, x1: 28, y1: 15, dam: 8, cross: 11.5, top: [16, 21], bottom: [15, 22], sluice: 12.5 },
   blurb: 'Der Küstenweg umrundet die Lagune. Dein HQ steht auf der Nehrung, die Südseite liegt jenseits des Wassers.',
   idea: 'Neu: Salz und Säure',
   // „Säure zersetzt“ (Probe 12.12., Spaß-Tor bleibt 13.12., CONFIG.combat.acidVuln): etched enemies take +40 % damage.

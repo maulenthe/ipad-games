@@ -692,6 +692,17 @@ THEME.coastArt = {
   tower: { r: 0.35, red: '#e5604f', white: 'rgba(241,237,228,0.8)', lantern: 0.11, rim: '#1a1f1c' },
   beam: { color: '#e6f0ff', alpha: 0.06, length: 4, angle: 40 },
 };
+// ART AH (Art 15.12.): the salt garden of Salzküste – dams (lehm like the beach, light edge on the sun side), six flat
+// basins from sea blue over turquoise and muted pink to the white crust (L* 54 → 92), cracks and 3 salt cones in the
+// crust. Sizes in tiles. Night (no day plate): every colour under `night.color` @ alpha, crust and cones @ saltAlpha.
+THEME.saltGarden = {
+  dam: '#c2b48e', light: '#e6dcc0', mainW: 0.26, damW: 0.18, round: 0.10,
+  basins: ['#4d8aa2', '#6fa9b6', '#93bfb8', '#c39c9a', '#d8c0b9', '#ebe7dd'], glint: 0.09,
+  sluice: { w: 0.34, h: 0.16, fill: '#5a4632', rim: '#2a2f2c', dot: '#d4a24c', dotR: 0.02, dotDx: 0.09 },
+  crack: { color: '#cfc8b8', alpha: 0.5, n: [4, 6], len: [0.4, 0.8], top: 0.9, margin: 0.25 },
+  cones: { d: [0.45, 0.40, 0.35], at: [0.55, 1.15, 1.7], dy: 0.45, light: '#fbfaf6', shade: '#d6d0c2', drop: 0.10 },
+  night: { color: '#0a0e12', alpha: 0.45, saltAlpha: 0.35 },
+};
 // ART AF (Art 15.12.): scree and rock of the mountain by day (slope edge AF1, massif AF4, rock heads AF2).
 const SCREE = { depth: 1.5, top: 6, bottom: 1, d: [0.042, 0.104], color: '#7e7a6e', alpha: 0.7 };
 const ROCK = { fill: '#8a928a', light: '#d2d6c8', shadow: 'rgba(30,40,45,0.28)', drop: [0.08, 0.10] };
