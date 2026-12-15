@@ -490,6 +490,32 @@ export function ruinParts(seed) {
   return { half: h, sides, posts, stones, embers };
 }
 
+/** NK-165: the cobbles of a master-stage plinth (deterministic per slot), on two rings inside the plinth. */
+export function plinthStones(seed) {
+  const L = P.plinth;
+  const out = [];
+  for (let i = 0; i < L.cobbles; i++) {
+    const ring = i % 2 ? 0.78 : 0.5;
+    const a = (i / L.cobbles) * Math.PI * 2 + rnd(seed, 70 + i) * 0.3;
+    out.push({ x: Math.cos(a) * L.rx * ring, y: Math.sin(a) * L.ry * ring, r: L.cobble[0] + rnd(seed, 90 + i) * (L.cobble[1] - L.cobble[0]) });
+  }
+  return out;
+}
+
+const plinthCache = new Map();
+/** NK-165: a low cobbled stone plinth under a building at the master stage (level 3); t = 0 day .. 1 night. */
+export function drawPlinth(ctx, s, t) {
+  const L = P.plinth;
+  let stones = plinthCache.get(s.id);
+  if (!stones) { stones = plinthStones(s.id); plinthCache.set(s.id, stones); }
+  const x = s.x, y = s.y + L.drop;
+  oval(ctx, x, y + L.rise, L.rx, L.ry, mix(L.side[0], L.side[1], t));
+  oval(ctx, x, y, L.rx, L.ry, mix(L.mortar[0], L.mortar[1], t));
+  oval(ctx, x, y, L.rx - 2, L.ry - 1.5, mix(L.top[0], L.top[1], t));
+  const stone = mix(L.stone[0], L.stone[1], t);
+  for (const c of stones) oval(ctx, x + c.x, y + c.y, c.r, c.r * 0.6, stone);
+}
+
 const ruinCache = new Map();
 /** NK-153: a ruin as a burnt house – broken footing, charred posts, rubble; embers glow at night (t = 0 day .. 1 night). */
 export function drawRuin(ctx, s, now, t) {

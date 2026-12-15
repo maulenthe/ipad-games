@@ -289,3 +289,20 @@ test('QA 15.12.: by day a price sign "⚒ cost" tops the smoke column of each ru
   assert.equal(ruinSigns({ ...state, gold: cost })[0].poor, false);
   assert.equal(ruinSigns({ ...state, phase: 'night' }).length, 0);
 });
+
+test('NK-165: a master-stage building stands on a cobbled plinth – same cobbles per slot, all inside the plinth; drawn by day and night', async () => {
+  const { plinthStones, drawPlinth } = await import('../src/village-props.js');
+  const L = THEME.village.plinth;
+  const a = plinthStones(5);
+  assert.deepEqual(a, plinthStones(5), 'deterministic per slot');
+  assert.notDeepEqual(a, plinthStones(6));
+  assert.equal(a.length, L.cobbles);
+  for (const c of a) assert.ok((c.x / L.rx) ** 2 + (c.y / L.ry) ** 2 < 1, 'cobble inside the plinth');
+  for (const t of [0, 1]) {
+    const fills = [];
+    const ctx = new Proxy({}, { get: (_, k) => () => {}, set: (_, k, v) => { if (k === 'fillStyle') fills.push(v); return true; } });
+    drawPlinth(ctx, { id: 5, x: 0, y: 0 }, t);
+    assert.equal(fills.length, 3 + L.cobbles);
+    assert.ok(fills.every((f) => !String(f).includes('NaN')));
+  }
+});

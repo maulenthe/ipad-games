@@ -17,7 +17,7 @@ import { detourCorner, walkersAround } from './sim/detour.js';
 import { paintLandscape, drawForestWind, drawVillageGround, drawVillageAir, drawFootprint, villageLanes } from './landscape.js';
 import { drawWallLine, gateStage, wallGates, wallAlarms, wallPosterns } from './render-walls.js';
 import { fortress } from './sim/fortress.js';
-import { drawVillageProps, drawDamage, drawRuin, ruinSigns, nextFields, drawNextFields, chimneyTop, drawChimneyStack, drawChimneySmoke, windGust } from './village-props.js';
+import { drawVillageProps, drawDamage, drawRuin, ruinSigns, drawPlinth, nextFields, drawNextFields, chimneyTop, drawChimneyStack, drawChimneySmoke, windGust } from './village-props.js';
 import { drillSpots, drillOffset, drawCarts, drawVillagers, homeLight, morningSmoke } from './village-life.js';
 import { drawAnimals } from './village-animals.js';
 import { drawWater } from './water.js';
@@ -602,6 +602,8 @@ export function createRenderer(canvas) {
     const baseScale = s.kind === 'wall' ? 1 : 1.12;
     const scale = baseScale * THEME.upgrade.scale[b.level];
     ctx.translate(s.x, s.y); ctx.scale(scale, scale); ctx.translate(-s.x, -s.y);
+    // NK-165: the master stage stands on a cobbled stone plinth – level 3 reads at a glance, not only by size.
+    if (b.level >= 3 && CONFIG.buildings[b.type].slot !== 'wall') drawPlinth(ctx, s, blend);
     if (b.type === 'house') {
       // The picture's door looks to the lower left: a house whose lane leaves to the right is mirrored (door to the lane).
       const lane = villageLanes(state).find(l => l.seed === s.id);

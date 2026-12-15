@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.130.0 · 2026-12-15 · Meister stehen auf Stein
+
+- Baust du ein Gebäude auf Stufe 3 aus, steht es auf einem niedrigen Sockel aus Pflastersteinen. Du siehst sofort, welche Türme, Häuser und Höfe voll ausgebaut sind.
+- Nachts liegt der Sockel im Mondlicht wie die Gebäude.
+- Mauern, Tore und Feuerfallen bekommen keinen Sockel.
+
 ## v0.129.2 · 2026-12-15 · Schilder unter dem Ziel-Kasten sichtbar
 
 - Liegt ein Schild auf der Karte (zum Beispiel „↷ Umweg +232“) unter dem Ziel-Kasten oben oder unter der Kundschafter-Karte links, rückt es jetzt direkt unter den Kasten. Eine dünne Linie zeigt, wohin es gehört.
