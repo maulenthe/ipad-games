@@ -11,7 +11,7 @@ import { techModel, labRate, anyResearchable } from './techmodel.js';
 import { applyAction } from './sim/actions.js';
 import { supplyOffers, defaultSupply, deliveryLine, deliveryWhat, deliveryName, deliveryPlan, worthText } from './sim/front.js';
 import { checkPlacement, buildingAt, isUnlocked, isAvailable } from './sim/buildings.js';
-import { chainPlan, poleTap } from './sim/chainplan.js';
+import { chainPlan, poleTap, servedText, servedTowers } from './sim/chainplan.js';
 import { getNetwork, def, centerOf, linkHit, linkMid } from './sim/network.js';
 import { isConvoy } from './sim/convoy.js';
 import { threatJam, sabotageAlert, thawAlert, convoyRoute, convoyAlert, netHint } from './threatalerts.js'; // Code-Umbau Scheibe 9
@@ -555,7 +555,7 @@ function chainPlanView() {
   const count = {};
   for (const st of p.steps) count[st.type] = (count[st.type] ?? 0) + 1;
   return { types: Object.keys(count), count, steps: p.steps.length, cost: p.cost, gold: state.gold, reason: p.reason, good: p.good,
-    tower: tool, towerCost: buildCost(state, tool) }; // QA-Spaß 08.12.: the rest after the chain – is the tower still in?
+    tower: tool, towerCost: buildCost(state, tool), served: servedTowers(state, tool) }; // QA-Spaß 08.12.: the rest after the chain – is the tower still in?
 }
 function buildChainPlan() {
   const p = shownPlan();
@@ -569,8 +569,11 @@ function buildChainPlan() {
   if (!ghost?.pinned) ghost = null; // POLISH (QA 12.12., Salzküste W8): the pinned tower stays, ✓ builds it (refreshGhost)
   // QA-Spaß 15.12. (Gletscher W3, 6 Gold left): the toast said „now place the tower“ – it did not fit. Say what is short
   // and what the chain does meanwhile (it fills the HQ store, so the ammo is there when the tower stands).
+  // QA-SOFORT 15.12. (Gletscher W17): 7 mortars stand empty – the chain supplies them, no new tower is missing.
+  const served = servedText(state, tool);
   const short = buildCost(state, tool) - state.gold;
-  ui.showToast(short > 0
+  if (served) ui.showToast(served, 3600);
+  else ui.showToast(short > 0
     ? t('Kette gebaut. Für {tower} fehlen noch {n} Gold – bis dahin füllt die Kette das Lager im HQ.', { tower: low(CONFIG.buildings[tool].name), n: short })
     : t('Kette gebaut: Jetzt den Turm setzen.'), short > 0 ? 3600 : 2400);
 }

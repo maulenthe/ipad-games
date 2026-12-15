@@ -1485,6 +1485,9 @@ export const EN = {
     'Danach {rest} Gold · genug für {tower} ({n} Gold)': 'Then {rest} gold · enough for the {tower} ({n} gold)',
     'Danach {rest} Gold · für {tower} fehlen {n} Gold': 'Then {rest} gold · {n} gold short for the {tower}',
     'Kette gebaut: Jetzt den Turm setzen.': 'Chain built: now place the tower.',
+    'Kette gebaut: 1 {tower} bekommt wieder {good}.': 'Chain built: 1 {tower} gets {good} again.',
+    'Kette gebaut: {n} {towers} bekommen wieder {good}.': 'Chain built: {n} {towers} get {good} again.',
+    'Danach {rest} Gold · versorgt {n} {towers}': 'Then {rest} gold · supplies {n} {towers}',
     'Kette gebaut. Für {tower} fehlen noch {n} Gold – bis dahin füllt die Kette das Lager im HQ.': 'Chain built. The {tower} needs {n} more gold – until then the chain fills the HQ store.',
     'Deine Kette steht. Wird das Erz leer, tippe wieder auf eine Stange.': 'Your chain stands. When the ore runs dry, tap a pole again.',
     // QA 08.12. (Hafenfestung W18): the storm as cause in preview and defeat

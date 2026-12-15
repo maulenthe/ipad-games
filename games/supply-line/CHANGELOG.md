@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.356.1 – 2026-12-15 · Kettenplan: Die Kette versorgt deine leeren Türme
+- **Stehen schon Türme dieser Art im Netz, nennt der Kettenplan jetzt diese Türme.** Beispiel Gletscher W17, Tasche leer: „Danach 45 Gold · versorgt 7 Mörser“ statt „für Dampfmörser fehlen 45 Gold“. Nach „Kette bauen ✓“ heißt es: „Kette gebaut: 7 Mörser bekommen wieder Granaten.“
+- Der Fehlbetrag erscheint nur noch, wenn wirklich noch kein Turm dieser Art steht.
+
 ## v0.356.0 – 2026-12-15 · Polarnacht: Licht an der Front
 - **In der Polarnacht siehst du jetzt, wo gekämpft wird.** Jeder Schuss wirft einen warmen Lichtschein auf den Boden vor dem Turm, jeder Treffer glimmt kurz am Gegner. Aus der Übersicht flackert die Front genau dort, wo deine Türme arbeiten – und bleibt dunkel, wo nichts mehr schießt.
 - Das Licht ist dezent: Es hellt den Boden nur leicht auf und verdeckt keinen Gegner. Bei weitem Zoom ist es aus, ebenso in der Netz-Ansicht und auf allen Karten bei Tag.

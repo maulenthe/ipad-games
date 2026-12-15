@@ -5,7 +5,7 @@ import { CONFIG } from '../config.js';
 import { def, centerOf, getNetwork, netRadius, depotStats } from './network.js';
 import { checkPlacement, isUnlocked, buildingAt } from './buildings.js';
 import { learnBlock } from './learn.js';
-import { t } from '../i18n.js';
+import { t, low } from '../i18n.js';
 import { missingLink } from './supply.js';
 import { applyAction } from './actions.js';
 import { getMap, supplyClear, riverOn } from './map.js';
@@ -152,4 +152,21 @@ export function poleTap(state, col, row) {
     if (!open && plan?.steps.some((st) => st.type === 'mine')) open = type;
   }
   return open ? { tower: open } : { stands: true };
+}
+
+/** Towers of this type that already stand (QA-SOFORT 15.12., Gletscher W17): a new chain supplies them at once. */
+export function servedTowers(state, tower) {
+  return state.buildings.filter((b) => b.type === tower).length;
+}
+
+/** Toast after „Kette bauen“ when towers of this type stand: they get their ammo again (null = none stand). */
+export function servedText(state, tower) {
+  const n = servedTowers(state, tower);
+  const name = low(CONFIG.buildings[tower].name);
+  if (n) {
+    const good = low(CONFIG.goods[def(tower).tower.ammo].name);
+    return n === 1 ? t('Kette gebaut: 1 {tower} bekommt wieder {good}.', { tower: name, good })
+      : t('Kette gebaut: {n} {towers} bekommen wieder {good}.', { n, towers: low(CONFIG.breach.plural[tower] ?? CONFIG.buildings[tower].name), good });
+  }
+  return null;
 }

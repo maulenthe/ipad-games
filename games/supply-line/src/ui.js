@@ -480,9 +480,13 @@ export function createUI(root, handlers) {
     if (!v || !planRest) return;
     const rest = v.gold - v.cost;
     const tower = low(CONFIG.buildings[v.tower]?.name ?? '');
+    // QA-SOFORT 15.12. (Gletscher W17): towers of this type stand – the chain supplies them, no gold is short.
+    const towers = low(CONFIG.breach.plural[v.tower] ?? CONFIG.buildings[v.tower]?.name ?? '');
     const text = rest >= v.towerCost ? t('Danach {rest} Gold · genug für {tower} ({n} Gold)', { rest, tower, n: v.towerCost })
-      : t('Danach {rest} Gold · für {tower} fehlen {n} Gold', { rest, tower, n: v.towerCost - rest });
-    if (planRest.textContent !== text) { planRest.textContent = text; planRest.classList.toggle('warn', rest < v.towerCost); }
+      : v.served ? t('Danach {rest} Gold · versorgt {n} {towers}', { rest, n: v.served, towers: v.served === 1 ? tower : towers })
+        : t('Danach {rest} Gold · für {tower} fehlen {n} Gold', { rest, tower, n: v.towerCost - rest });
+    const warn = rest < v.towerCost && !v.served;
+    if (planRest.textContent !== text) { planRest.textContent = text; planRest.classList.toggle('warn', warn); }
   }
   let fitTool = null; // QA 2026-12-02: tool of the last fit check, and the rect of its whole hint (setToolFit)
   let fitRect = null;

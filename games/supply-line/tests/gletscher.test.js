@@ -295,6 +295,13 @@ test('QA 15.12. (SOFORT): the pocket is empty (STAY_G W17) – a free pole choos
   assert.ok(plan?.steps.some((x) => x.type === 'mine' && x.row < 4), `a plan to the vein: ${JSON.stringify(plan?.steps)}`);
   assert.deepEqual(poleTap(s, 22, 4), { tower: 'mortar' }, 'not „Deine Kette steht“');
   assert.deepEqual(poleTap(s, 22, 7), { tower: 'mortar' });
+  // QA-SOFORT 15.12. (v0.355.2): the mortars stand empty – the toast names them, not the gold for a new mortar
+  const { servedText, servedTowers } = await import('../src/sim/chainplan.js');
+  const n = servedTowers(s, 'mortar');
+  assert.ok(n >= 2, `mortars stand: ${n}`);
+  assert.equal(servedText(s, 'mortar'), `Kette gebaut: ${n} Mörser bekommen wieder Granaten.`);
+  assert.equal(servedText(createState(1, ID, 'normal', 'campaign'), 'mortar'), null, 'no mortar stands – the old toast stays');
+  for (const k of ['Kette gebaut: 1 {tower} bekommt wieder {good}.', 'Kette gebaut: {n} {towers} bekommen wieder {good}.', 'Danach {rest} Gold · versorgt {n} {towers}']) assert.ok(EN.text[k], k);
 });
 
 test('QA-Spaß 15.12. (Gletscher W3, 6 Gold left): a chain without its tower is not idle – it fills the HQ store', async () => {
