@@ -10,6 +10,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [SOFORT] (QA, 2026-12-15) **Graupass Tag 2 (v0.127.0, 1180 × 820, Touch, Smoke-Dorf): Ziel-Kasten und Lücken-Schild zeigen in zwei Richtungen.** Der Ziel-Kasten sagt „Festung · offen im Südosten“. Nach dem Tipp darauf steht das rote Schild „🧱 Lücke in der Festung“ im Westen an der Straße (neben „Vorhut · 8 Plünderer“), die Mauer-Vorschau liegt im Südosten. Es gab nur einen Ring zur Wahl (Dorf klein), die Wahl „eng/weit“ habe ich darum nicht gesehen. Keine Konsolenfehler. Erwartung: Schild, Vorschau und Ziel-Kasten zeigen auf dieselbe Stelle. Vorschlag: Das Schild an die Stelle der ersten Vorschau-Mauer setzen (`main.js` `onShowFortress`: `at` aus `plan.lines[0]` gegen `fortress(state).gap` in `hud-goals.js` prüfen).
 
 
 
