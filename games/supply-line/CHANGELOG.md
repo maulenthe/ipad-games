@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.352.4 – 2026-12-15 · Kapitel II zeigt den Zug
+- **Feldzug, Hauptmenü und Kapitel-Ende zeigen für Kapitel II jetzt den Zug am Pass und den Hafenkai.** Vorher hingen dort noch Gondeln, obwohl es die Seilbahn im Spiel nicht mehr gibt.
+
 ## v0.352.3 – 2026-12-15 · Vorposten: Die Warnung kommt fünf Wellen vor dem Ende
 - **Am Vorposten zeigt die Wellen-Vorschau ab Welle 17 das Finale.** Sie spielt alle Wellen bis Welle 22 durch und sagt dir, ob deine Linie hält, wenn du nichts mehr baust. Darunter stehen beide Wege mit Preis und Ergebnis, z. B. „Nachschub: +6 Sägewerke, +3 Werkstätten (315 Gold) → Niederlage“ und „Ausbau: Präzision ×7 an 7 Türmen, Sprengkraft ×4 an 4 Türmen (740 Gold) → hält · −5 ♥“. Vorher kam die Warnung erst eine Bauphase vor dem Ende.
 - **Das Endfenster widerspricht sich nicht mehr.** Fehlt Munition und hätte dein Gold die Welle gehalten, steht jetzt da: „Mit deinem Gold hätten stärkere Türme die Welle auch mit dieser Munition gehalten: …“. Vorher stand „Bolzen fehlen“ neben einem Turm-Plan ohne Erklärung.

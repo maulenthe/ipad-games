@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.352.3',
+  version: '0.352.4',
 };
 
 export const CONFIG = {
@@ -978,7 +978,7 @@ export const CONFIG = {
     // menu = the same picture 1536 × 1024 (WebP 75 %, ≤ 150 kB) as the stage of the main menu (ART H2.5).
     chapters: [
       { id: 'c1', numeral: 'I', name: 'Kohlerevier', first: 'kohlental', image: 'assets/chapter-1-kohlerevier.png', net: 'assets/chapter-1-kohlerevier-net.webp', menu: 'assets/chapter-1-kohlerevier-menu.webp', won: 'assets/chapter-1-won.webp', biome: 'coal' },
-      { id: 'c2', numeral: 'II', name: 'Küste und Gebirge', first: 'bergpass', image: 'assets/chapter-2-kueste-gebirge.png', net: 'assets/chapter-2-kueste-gebirge-net.webp', menu: 'assets/chapter-2-kueste-gebirge-menu.webp', won: 'assets/chapter-2-won.webp', biome: 'coast' },
+      { id: 'c2', numeral: 'II', name: 'Küste und Gebirge', first: 'bergpass', image: 'assets/chapter-2-kueste-gebirge-v2.png', net: 'assets/chapter-2-kueste-gebirge-net.webp', menu: 'assets/chapter-2-kueste-gebirge-menu.webp', won: 'assets/chapter-2-won.webp', biome: 'coast' },
       { id: 'c3', numeral: 'III', name: 'Winterfront', first: 'frostsee', image: 'assets/chapter-3-winterfront.png', net: 'assets/chapter-3-winterfront-net.webp', menu: 'assets/chapter-3-winterfront-menu.webp', won: 'assets/chapter-3-won.webp', biome: 'winter' },
     ],
   },
