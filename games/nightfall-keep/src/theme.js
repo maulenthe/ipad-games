@@ -278,9 +278,10 @@ export const THEME = {
     // NK-079 damage: grey smoke below 66 % LP, flames below 33 %; ruins smoulder on ash.
     smokeBelow: 0.66, fireBelow: 0.33, smokeDark: ['#5a5054', '#8f8798'], ash: ['#7d7369', '#2b2a33'], char: '#3d332f',
     // NK-165 master stage (level 3): the building stands on a low cobbled plinth (rx × ry world px, `rise` px high,
-    // `drop` px below the slot centre), cobbles in two rings; colours [day, night].
-    plinth: { rx: 22, ry: 10, rise: 3, drop: 15, cobbles: 12, cobble: [2.4, 3.4],
-      side: ['#958b7c', '#454b5f'], top: ['#c9bea9', '#565f74'], stone: ['#dcd3c2', '#646e87'], mortar: ['#b3a891', '#424c64'] },
+    // `drop` px below the slot centre), cobbles in two rings; colours [day, night]. QA 15.12.: warm sandstone with dark
+    // joints (`mortar`, `joint` px around each cobble) – grey on grey did not stand out from the towers and the grass.
+    plinth: { rx: 26, ry: 12, rise: 4, drop: 15, cobbles: 12, cobble: [2.6, 3.8], joint: 0.9,
+      side: ['#9c6a3c', '#3f3a4a'], top: ['#d9a86a', '#6b6070'], stone: ['#efcd92', '#80748a'], mortar: ['#5e4127', '#2a2835'] },
     // NK-153 a ruin reads as a burnt house: a broken stone footing (`half` world px, stubs `stub` high), two charred posts
     // (`post` high), rubble in [day, night] stone, and embers that glow red at night (`emberGlow` = pool opacity at full night).
     ruin: { half: 17, stub: [3, 9], post: [15, 24], stones: 5, embers: 4, stone: ['#a59c8e', '#4f5468'], stoneTop: ['#cbc3b4', '#676d83'],

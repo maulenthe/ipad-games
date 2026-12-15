@@ -150,6 +150,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 87. ~~**NK-163 Preis über der Ruine (v0.129.1, QA-Spaß 15.12.)**~~ – erledigt: `ruinSigns(state)` in `village-props.js` (am Tag, Gebäude ohne Mauer, `poor` bei zu wenig Gold), `drawBadge` in `render.js`; Schild gehört zum Tipp-Ziel (`THEME.village.ruin.column.signGap/signHit`). Test in `village-props.test.js`.
 88. ~~**NK-164 Schilder unter HUD-Kästen (v0.129.2, Spieltest 15.12.)**~~ – erledigt: `ui.coverRects()` (Ziel-Kasten, Kundschafter-Karte) → `view.covers` → `beginSigns(…, boxes)`; `belowCovers` in `attack-view.js` schiebt ein verdecktes Schild unter den Kasten (mit Linie). Tests in `maps.test.js`, `sign-edge.test.js`.
 89. ~~**NK-165 Meister stehen auf Stein (v0.130.0, 3.0 Punkt 3/6, Grundsatz 4)**~~ – erledigt: `drawPlinth`/`plinthStones` in `village-props.js` (Pflastersockel unter jedem Gebäude der Stufe 3 außer Mauer-Bauten), Aufruf in `drawBuilding` (`render.js`) im skalierten Bild, Werte `THEME.village.plinth`. Test in `village-props.test.js`.
+90. ~~**NK-166 Sockel aus Sandstein (v0.130.1, QA-Spaß 15.12.)**~~ – erledigt: `THEME.village.plinth` warm (Sandstein) mit dunklen Fugen (`joint` um jeden Stein in `drawPlinth`), breiter (`rx` 26). Test in `village-props.test.js` (warm, Fugen dunkler).
 
 ### Übergabenotiz (2026-12-15, v0.130.0)
 

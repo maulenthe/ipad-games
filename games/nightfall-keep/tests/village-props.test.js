@@ -302,7 +302,17 @@ test('NK-165: a master-stage building stands on a cobbled plinth – same cobble
     const fills = [];
     const ctx = new Proxy({}, { get: (_, k) => () => {}, set: (_, k, v) => { if (k === 'fillStyle') fills.push(v); return true; } });
     drawPlinth(ctx, { id: 5, x: 0, y: 0 }, t);
-    assert.equal(fills.length, 3 + L.cobbles);
+    assert.equal(fills.length, 3 + 2 * L.cobbles, 'rim, mortar, top, then joint + stone per cobble');
     assert.ok(fills.every((f) => !String(f).includes('NaN')));
   }
+});
+
+test('QA 15.12.: the master plinth is warm sandstone with dark joints – it stands out from grey towers and green grass', () => {
+  const L = THEME.village.plinth;
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const lum = (h) => { const [r, g, b] = rgb(h); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const [r, g, b] = rgb(L.top[0]);
+  assert.ok(r - b > 60 && r > g, 'warm sandstone, not grey and not green');
+  assert.ok(lum(L.mortar[0]) < lum(L.stone[0]) * 0.55, 'the joints are clearly darker than the stones');
+  assert.ok(L.joint > 0 && L.rx > 22, 'wide enough to show beside a soldier or a field');
 });

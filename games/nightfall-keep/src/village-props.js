@@ -512,8 +512,11 @@ export function drawPlinth(ctx, s, t) {
   oval(ctx, x, y + L.rise, L.rx, L.ry, mix(L.side[0], L.side[1], t));
   oval(ctx, x, y, L.rx, L.ry, mix(L.mortar[0], L.mortar[1], t));
   oval(ctx, x, y, L.rx - 2, L.ry - 1.5, mix(L.top[0], L.top[1], t));
-  const stone = mix(L.stone[0], L.stone[1], t);
-  for (const c of stones) oval(ctx, x + c.x, y + c.y, c.r, c.r * 0.6, stone);
+  const stone = mix(L.stone[0], L.stone[1], t), joint = mix(L.mortar[0], L.mortar[1], t);
+  for (const c of stones) {
+    oval(ctx, x + c.x, y + c.y, c.r + L.joint, (c.r + L.joint) * 0.6, joint);
+    oval(ctx, x + c.x, y + c.y, c.r, c.r * 0.6, stone);
+  }
 }
 
 const ruinCache = new Map();

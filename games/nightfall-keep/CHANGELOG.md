@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.130.1 · 2026-12-15 · Sockel aus Sandstein
+
+- Der Sockel unter voll ausgebauten Gebäuden ist jetzt aus warmem Sandstein mit dunklen Fugen statt aus grauem Stein. Er hebt sich deutlich vom grauen Turm und vom Gras ab.
+- Der Sockel ist etwas breiter. Du siehst ihn auch, wenn ein Soldat oder ein Feld davor steht.
+
 ## v0.130.0 · 2026-12-15 · Meister stehen auf Stein
 
 - Baust du ein Gebäude auf Stufe 3 aus, steht es auf einem niedrigen Sockel aus Pflastersteinen. Du siehst sofort, welche Türme, Häuser und Höfe voll ausgebaut sind.

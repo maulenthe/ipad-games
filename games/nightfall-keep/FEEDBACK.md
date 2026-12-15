@@ -10,7 +10,6 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [NORMAL] (QA-Spaß, 2026-12-15) **„Meister stehen auf Stein“ (v0.130.0): Note 6/10.** Gespielt per Playwright (1180 × 820, Touch, Deutsch): Graupass Nacht 2, Bogenturm, Markt und Palisade auf Stufe 3. **Was trägt:** Den oberen Bogenturm erkenne ich am grauen Sockel als Meister. Keine Konsolenfehler. **Was nicht trägt:** Grauer Sockel unter grauem Turm hat wenig Kontrast. Beim unteren Turm verdecken der Soldat und das Feld den Sockel fast ganz. Am Markt sehe ich ihn nur bei genauem Hinsehen. Es ist reine Optik und ändert keine Entscheidung. **Idee:** Sockel in warmem Sandstein mit dunkler Fuge statt Grau, damit er sich vom Turm und vom Gras abhebt.
 
 
 
@@ -90,6 +89,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
   9. **Balance** per Bot-Simulation für die kürzere Partie.
 
 ## Übernommen
+
+- [x] [NORMAL] (QA-Spaß, 2026-12-15) **„Meister stehen auf Stein“ (v0.130.0): Note 6/10.** Gespielt per Playwright (1180 × 820, Touch, Deutsch): Graupass Nacht 2, Bogenturm, Markt und Palisade auf Stufe 3. **Was trägt:** Den oberen Bogenturm erkenne ich am grauen Sockel als Meister. Keine Konsolenfehler. **Was nicht trägt:** Grauer Sockel unter grauem Turm hat wenig Kontrast. Beim unteren Turm verdecken der Soldat und das Feld den Sockel fast ganz. Am Markt sehe ich ihn nur bei genauem Hinsehen. Es ist reine Optik und ändert keine Entscheidung. **Idee:** Sockel in warmem Sandstein mit dunkler Fuge statt Grau, damit er sich vom Turm und vom Gras abhebt. → erledigt in v0.130.1 (Sandstein mit dunklen Fugen, breiter).
 
 - [x] [NORMAL] (QA-Spaß, 2026-12-15) **Rauch über der Ruine (v0.128.0): Note 7/10.** Gespielt per Playwright (1180 × 820, Touch): Smoke-Dorf Graupass, Tag 2, das Haus als Ruine gesetzt. Die graue Säule steht über der Ruine und ist auf einen Blick zu sehen. Ein Tipp in die Säule (etwa 40 px über der Ruine) öffnet „Haus · Stufe 1 (Ruine)“ mit „⚒ Wiederaufbauen 🪙 8“. Kein „null“ mehr. Keine Konsolenfehler. **Was nicht trägt:** Das Gegnerlager links hat auch eine Rauchsäule (lila). Zwei Säulen auf derselben Straße sehen ähnlich aus. **Idee:** Über der Ruinen-Säule ein kleines Schild „⚒ 8“. Dann sehe ich Preis und Aufgabe ohne Tipp. → erledigt in v0.129.1 (Schild „⚒ Preis“ über der Säule, rot ohne Gold, tippbar).
 
