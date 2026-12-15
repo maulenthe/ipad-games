@@ -148,6 +148,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 85. ~~**NK-161 Festung auf Normal (Balance-Rest NK-160)**~~ – entschieden (15.12., `BALANCE.md`): keine Änderung. Versuch „Plünderer plündern in der Belagerung“ verworfen (senkt den Druck auf die Burg). Der Ring hält die Burg schon deutlich besser, wo Druck ist (Dornwald, Frostmark); ob Normal in der zweiten Hälfte härter werden soll, entscheidet Mauritz.
 86. ~~**NK-162 Pforten in der Mauer (v0.129.0, 3.0 Punkt 3/4)**~~ – erledigt: `wallPosterns(line, lanes, gates)` in `render-walls.js` (Kreuzung Dorfweg × Mauerzug, Abstand zu Tor und Mauerende; Test in `walls.test.js`), `drawPostern` (Bogentür, Dach oder Steinbogen, Laterne statt Fackel), Werte `THEME.wall.postern`, Cache je Mauerzug in `render.js` (`posternsOf`, neu nur bei neuen Wegen).
 87. ~~**NK-163 Preis über der Ruine (v0.129.1, QA-Spaß 15.12.)**~~ – erledigt: `ruinSigns(state)` in `village-props.js` (am Tag, Gebäude ohne Mauer, `poor` bei zu wenig Gold), `drawBadge` in `render.js`; Schild gehört zum Tipp-Ziel (`THEME.village.ruin.column.signGap/signHit`). Test in `village-props.test.js`.
+88. ~~**NK-164 Schilder unter HUD-Kästen (v0.129.2, Spieltest 15.12.)**~~ – erledigt: `ui.coverRects()` (Ziel-Kasten, Kundschafter-Karte) → `view.covers` → `beginSigns(…, boxes)`; `belowCovers` in `attack-view.js` schiebt ein verdecktes Schild unter den Kasten (mit Linie). Tests in `maps.test.js`, `sign-edge.test.js`.
 
 ### Übergabenotiz (2026-12-15, v0.129.0)
 

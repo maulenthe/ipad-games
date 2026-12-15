@@ -15,7 +15,7 @@ import { advance, buildTarget, campaignUnlocked, guideStep } from '../src/tutori
 import { citadelBot, front, keepBot, openAll, passiveBot, place, playGame, ringBot, runNight, siegeBot, spot, villageBot } from './helpers.js';
 import { buildingNight, castleProjectLevel, lessonFor } from '../src/sim/campaign.js';
 import { suggestWallLine } from '../src/sim/wall-line.js';
-import { freeRow, offscreenAttacks } from '../src/attack-view.js';
+import { freeRow, belowCovers, offscreenAttacks } from '../src/attack-view.js';
 import { THEME } from '../src/theme.js';
 import { enemyHpFactor } from '../src/sim/waves.js';
 
@@ -333,6 +333,14 @@ test('map signs never cover each other: the first keeps its place, the next step
   assert.equal(freeRow(taken, 0, 0, 200, 30, 6), -36, 'the third steps up when down is taken');
   assert.equal(freeRow(taken, 0, 30, 200, 30, 6, 20), 102, 'never above the HUD edge, past the taken rows');
   assert.equal(taken.length, 5 * 4);
+});
+
+test('QA 15.12.: a map sign under a HUD box (goal box, scout card) moves just below it; a free sign stays', () => {
+  const box = [100, 0, 400, 200];
+  assert.equal(belowCovers(box, 250, 150, 120, 30, 6), 200 + 6 + 15, 'under the box: just below its bottom edge');
+  assert.equal(belowCovers(box, 600, 150, 120, 30, 6), 150, 'beside the box: stays');
+  assert.equal(belowCovers(box, 250, 300, 120, 30, 6), 300, 'below the box: stays');
+  assert.equal(belowCovers([...box, 0, 210, 500, 300], 250, 150, 120, 30, 6), 300 + 6 + 15, 'a second box below the first: below both');
 });
 
 test('the day view frames the village, the night view adds every attack entrance', () => {

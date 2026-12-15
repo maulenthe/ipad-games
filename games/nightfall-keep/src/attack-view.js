@@ -36,6 +36,16 @@ export function offscreenAttacks(state, camera, top, sheetWidth) {
   return edges;
 }
 
+/** QA 15.12.: a sign under a box of the HUD (goal box, scout card) moves just below it. `covers` = flat list
+ * [x0, y0, x1, y1, …] in the sign's units. Returns the sign's centre y (unchanged when nothing covers it). */
+export function belowCovers(covers, x, y, w, h, gap) {
+  for (let k = 0; k < covers.length; k += 4) {
+    const hit = x + w / 2 + gap > covers[k] && x - w / 2 - gap < covers[k + 2] && y + h / 2 + gap > covers[k + 1] && y - h / 2 - gap < covers[k + 3];
+    if (hit) y = covers[k + 3] + gap + h / 2;
+  }
+  return y;
+}
+
 /** Signs on the map never cover each other: the first sign keeps its place, a later one steps up or down by its
  * own height to the nearest free row (not above `minY`). `taken` is a flat list [x0, y0, x1, y1, …] that grows
  * with each placed sign; clear it once per frame. Returns the sign's centre y. */

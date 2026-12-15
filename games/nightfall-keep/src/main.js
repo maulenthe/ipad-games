@@ -635,7 +635,7 @@ const loop = createLoop({
     const t0 = performance.now();
     const sheetEdge = placement || ui.isSheetOpen() ? cam.x + (cam.viewW / 2 - CONFIG.camera.sheetRight) / cam.zoom : Infinity; // world x where the build panel starts
     if (roadFocus && (roadFocus.until < t0 / 1000 || state.phase !== 'day')) roadFocus = null;
-    renderer.draw(state, cam, { selectedSlot, now: t0 / 1000, placement, rally, attackEdges, hudBottom: ui.hudBottom(), weak, roadFocus, sheetEdge, modal: ui.isModalOpen() });
+    renderer.draw(state, cam, { selectedSlot, now: t0 / 1000, placement, rally, attackEdges, hudBottom: ui.hudBottom(), covers: ui.coverRects(), weak, roadFocus, sheetEdge, modal: ui.isModalOpen() });
     if (debugOn) {
       fpsFrames++;
       const t1 = performance.now();

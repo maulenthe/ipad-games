@@ -41,3 +41,17 @@ test('signs: a sign at the right screen edge stays inside the screen', () => {
   const [box] = ctx.boxes;
   assert.ok(box.x + box.w <= 1180, `sign ends at ${box.x + box.w}`);
 });
+
+test('signs: QA 15.12. – a sign under the goal box or the scout card moves just below it; two such signs do not overlap', () => {
+  const ctx = fakeCtx();
+  const { beginSigns, drawBadge } = createSignPainter(ctx);
+  const goalBox = { left: 600, top: 0, right: 870, bottom: 225 };
+  beginSigns(Infinity, { left: 0, right: 1180, bottom: 700 }, [goalBox]);
+  drawBadge(840, 178, '↷ Umweg +232', 1, '#000', '#fff');
+  drawBadge(830, 190, '↷ Umweg +120', 1, '#000', '#fff');
+  drawBadge(300, 178, '▲ +45', 1, '#000', '#fff');
+  const [a, b, free] = ctx.boxes;
+  assert.ok(a.y >= goalBox.bottom, `first sign starts at ${a.y}`);
+  assert.ok(b.y >= a.y + a.h, 'the second steps further down');
+  assert.equal(free.y + free.h / 2, 178, 'a sign beside the box stays');
+});

@@ -4,7 +4,7 @@ import { CONFIG } from './config.js';
 import { THEME, alpha } from './theme.js';
 import { attackEntrance, pointOnPath } from './sim/map.js';
 import { detourCorner, walkersAround } from './sim/detour.js';
-import { freeRow } from './attack-view.js';
+import { freeRow, belowCovers } from './attack-view.js';
 import { isVanguard } from './sim/waves.js';
 import { campThreat } from './sim/weak-point.js';
 import { lootCap, plunderTargets } from './sim/plunder.js';
@@ -38,9 +38,15 @@ export function createSignPainter(ctx) {
   let mainForce = null;
   let sheetEdge = Infinity;
   let screen = null;
+  const covers = [];
   /** Call once per frame before the first sign; `edge` = world x where an open side panel starts (signs stay left of it);
-   * `view` = { left, bottom } in world units: signs stay right of the left screen edge and above the bottom buttons. */
-  function beginSigns(edge = Infinity, view = null) { signs.length = 0; sheetEdge = edge; screen = view; }
+   * `view` = { left, bottom } in world units: signs stay right of the left screen edge and above the bottom buttons;
+   * `boxes` = HUD boxes over the map as { left, top, right, bottom } in world units (a sign moves below them). */
+  function beginSigns(edge = Infinity, view = null, boxes = []) {
+    signs.length = 0; sheetEdge = edge; screen = view;
+    covers.length = 0;
+    for (const b of boxes) covers.push(b.left, b.top, b.right, b.bottom);
+  }
 
   /** The way enemies take around a wall: a dashed trail off the road. */
   function strokeDetour(detour, color, z) {
@@ -218,8 +224,10 @@ export function createSignPainter(ctx) {
       x = Math.max(x, screen.left + w / 2 + THEME.signs.gap / z);
       y = Math.min(y, screen.bottom - h / 2);
     }
-    y = freeRow(signs, x, y, w, h, THEME.signs.gap / z, road ? hudEdge : -Infinity);
-    if (road) {
+    const covered = belowCovers(covers, x, y, w, h, THEME.signs.gap / z);
+    const moved = covered !== y;
+    y = freeRow(signs, x, covered, w, h, THEME.signs.gap / z, moved ? covered - h / 2 : road ? hudEdge : -Infinity);
+    if (road || moved) {
       ctx.strokeStyle = alpha(fill, 0.85);
       ctx.lineWidth = 2 / z;
       ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(x, y); ctx.stroke();

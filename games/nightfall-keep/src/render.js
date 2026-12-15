@@ -828,7 +828,9 @@ export function createRenderer(canvas) {
     const { bottomPadding } = THEME.attackEdge;
     beginSigns(view.sheetEdge ?? Infinity, { left: cam.x - cam.viewW / 2 / z + THEME.signs.screenMargin / z,
       right: cam.x + cam.viewW / 2 / z - THEME.signs.screenMargin / z,
-      bottom: cam.y + (cam.viewH / 2 - bottomPadding) / z });
+      bottom: cam.y + (cam.viewH / 2 - bottomPadding) / z }, (view.covers ?? []).map(r => ({
+      left: cam.x + (r.left - cam.viewW / 2) / z, top: cam.y + (r.top - cam.viewH / 2) / z,
+      right: cam.x + (r.right - cam.viewW / 2) / z, bottom: cam.y + (r.bottom - cam.viewH / 2) / z })));
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = P.bg;

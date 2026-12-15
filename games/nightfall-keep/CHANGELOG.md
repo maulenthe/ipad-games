@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.129.2 · 2026-12-15 · Schilder unter dem Ziel-Kasten sichtbar
+
+- Liegt ein Schild auf der Karte (zum Beispiel „↷ Umweg +232“) unter dem Ziel-Kasten oben oder unter der Kundschafter-Karte links, rückt es jetzt direkt unter den Kasten. Eine dünne Linie zeigt, wohin es gehört.
+- Zwei solche Schilder stehen untereinander und verdecken sich nicht.
+
 ## v0.129.1 · 2026-12-15 · Preis über der Ruine
 
 - Über der Rauchsäule einer Ruine steht am Tag ein kleines Schild mit dem Preis, zum Beispiel „⚒ 8“. Du siehst Aufgabe und Preis ohne Tippen.

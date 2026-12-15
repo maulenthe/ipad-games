@@ -778,6 +778,8 @@ export function createUI(root, handlers) {
   return {
     openMenu,
     hudBottom: () => hudBottom,
+    /** QA 15.12.: screen rects of the boxes over the map (goal box, scout card) – map signs move below them. */
+    coverRects: () => [strategy, scout].filter(e => !e.classList.contains('hidden')).map(e => e.getBoundingClientRect()).filter(r => r.width > 0),
     guide(step, index, waiting, selector, point) {
       const visible = Boolean(step) && modal.classList.contains('hidden');
       guideBox.classList.toggle('hidden', !visible);
