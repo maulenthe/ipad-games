@@ -285,3 +285,14 @@ test('QA-Spaß 15.12.: with the chain to the pocket built, a pole says the chain
   for (const st of chainPlan(s, 'mortar').steps) assert.ok(applyAction(s, { type: 'build', building: st.type, col: st.col, row: st.row }).ok, JSON.stringify(st));
   assert.deepEqual(poleTap(s, 22, 4), { stands: true });
 });
+
+test('QA 15.12. (SOFORT): the pocket is empty (STAY_G W17) – a free pole chooses the mortar and its plan to the north vein', async () => {
+  const { chainPlan, poleTap } = await import('../src/sim/chainplan.js');
+  let s = null;
+  playBot(STAY_G, { mapId: ID, rules: 'campaign', spend: true, untilWave: 18, onWave: (st) => { if (st.wave === 17) s = JSON.parse(JSON.stringify(st)); } });
+  assert.ok(s, 'the bot reaches wave 17');
+  const plan = chainPlan(s, 'mortar');
+  assert.ok(plan?.steps.some((x) => x.type === 'mine' && x.row < 4), `a plan to the vein: ${JSON.stringify(plan?.steps)}`);
+  assert.deepEqual(poleTap(s, 22, 4), { tower: 'mortar' }, 'not „Deine Kette steht“');
+  assert.deepEqual(poleTap(s, 22, 7), { tower: 'mortar' });
+});

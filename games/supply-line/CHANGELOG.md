@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.355.1 – 2026-12-15 · Gletscher: Die Stange hilft auch bei leerer Tasche
+- **Ist das Erz in der Tasche leer, wählt ein Tipp auf eine freie Stange wieder den Mörser.** Der Kettenplan zeigt den Weg zur Ader am Nordrand (zum Beispiel „2 Bauten · 80 Gold“). Vorher sagte die Stange „Deine Kette steht“, obwohl Mörser und Flak leer waren.
+- Das gilt auch, wenn du die leeren Minen abgerissen hast.
+
 ## v0.355.0 – 2026-12-15 · Gletscher: Die Stange ist ein Knopf
 - **Tippe auf eine Stange mit rotem Wimpel.** Das Spiel wählt den Mörser und zeigt den Kettenplan: Die Depot-Geister stehen genau auf den Stangen, bis zum Erz in der Tasche, mit Preis. Ein Tipp auf „Kette bauen ✓“ baut alles.
 - Steht deine Kette schon, sagt die Stange das. Wird das Erz in der Tasche leer, tippe wieder auf eine Stange: Dann führt der Plan zur Ader am Nordrand.

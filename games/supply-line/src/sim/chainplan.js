@@ -134,17 +134,22 @@ export function chainPlan(state, tower) {
 /**
  * QA-Spaß 15.12. (Gletscher, „Die Stange ist ein Knopf“): a tap on a free marker pole (map `trail`) answers with the
  * Kettenplan that runs over the poles. { tower } = the first open tower whose plan puts a depot on a pole (its ghosts
- * stand on the poles); { stands: true } = no chain needs the way now; null = the tile is no free pole.
+ * stand on the poles), else the first tower whose plan builds a mine (the poles lead to the ore); { stands: true } = no
+ * chain needs the way now; null = the tile is no free pole.
  */
 export function poleTap(state, col, row) {
   const map = getMap(state.mapId);
   if (!map.trail?.some(([c, r]) => c === col && r === row)) return null;
   if (buildingAt(state, col, row)) return null; // a building on the pole hides it: the tap opens the building
   const poles = new Set(map.trail.map(([c, r]) => `${c},${r}`));
+  // QA 15.12. (SOFORT, W17): the pocket is empty, the plan to the north vein needs no new depot on a pole – the poles
+  // still lead to the ore, so a plan with a mine answers too.
+  let open = null;
   for (const type of Object.keys(CONFIG.buildings)) {
     if (!def(type).tower || !isUnlocked(state, type)) continue;
     const plan = chainPlan(state, type);
     if (plan?.steps.some((st) => st.type === 'depot' && poles.has(`${st.col},${st.row}`))) return { tower: type };
+    if (!open && plan?.steps.some((st) => st.type === 'mine')) open = type;
   }
-  return { stands: true };
+  return open ? { tower: open } : { stands: true };
 }
