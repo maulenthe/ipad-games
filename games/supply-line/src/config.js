@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.352.2',
+  version: '0.352.3',
 };
 
 export const CONFIG = {
@@ -763,7 +763,9 @@ export const CONFIG = {
   // Spaß-Tor „Feuer am Osttor“ = bleibt (CEO 14.12.) → QA idea: Polarnacht from W20. Measured (BRIDGE_P, no builds from
   // W19): the bolts break the line in W22–W23 (full ammo holds), every forest in the network is taken – not the brood.
   // QA-SOFORT 14.12. (Eisgang W23–W26: „wofür ist das Gold?“): Eisgang from W22 – the late waves ask for the saved gold.
-  finale: { maps: ['nordlager', 'salzkueste', 'ausgeschoepft', 'polarnacht', 'eisgang'], ahead: 5, paths: [0, 1], maxTicks: 48000, goldStep: 50 },
+  // QA-SOFORT 15.12. (Vorposten: „Bolzen fehlen“ came one build phase before the end): Vorposten from W17 – LINK_V
+  // saved from W17 loses W22; the supply way alone loses, upgrades hold (tests/vor-finale-try.mjs).
+  finale: { maps: ['nordlager', 'salzkueste', 'ausgeschoepft', 'polarnacht', 'eisgang', 'vorposten'], ahead: 5, paths: [0, 1], maxTicks: 48000, goldStep: 50 },
   // Ernte 07.12. (CEO: „Die Vorschau nimmt die Entscheidung ab“): a build in the build phase that changes the forecast
   // of the same wave pops „+5 ♥“ at the building (forecastjump.js). seconds: life of the pop, popIn: grow time,
   // lift/rise: tiles above the building centre at the start / risen by the end, fontPx/subPx/outlinePx: screen px,

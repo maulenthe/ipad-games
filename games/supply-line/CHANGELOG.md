@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.352.3 – 2026-12-15 · Vorposten: Die Warnung kommt fünf Wellen vor dem Ende
+- **Am Vorposten zeigt die Wellen-Vorschau ab Welle 17 das Finale.** Sie spielt alle Wellen bis Welle 22 durch und sagt dir, ob deine Linie hält, wenn du nichts mehr baust. Darunter stehen beide Wege mit Preis und Ergebnis, z. B. „Nachschub: +6 Sägewerke, +3 Werkstätten (315 Gold) → Niederlage“ und „Ausbau: Präzision ×7 an 7 Türmen, Sprengkraft ×4 an 4 Türmen (740 Gold) → hält · −5 ♥“. Vorher kam die Warnung erst eine Bauphase vor dem Ende.
+- **Das Endfenster widerspricht sich nicht mehr.** Fehlt Munition und hätte dein Gold die Welle gehalten, steht jetzt da: „Mit deinem Gold hätten stärkere Türme die Welle auch mit dieser Munition gehalten: …“. Vorher stand „Bolzen fehlen“ neben einem Turm-Plan ohne Erklärung.
+
 ## v0.352.2 – 2026-12-15 · Gletscher: Auf jede Stange passt ein Depot
 - **Die Stangen auf dem Gletscher stehen jetzt genau dort, wo deine Depots hinkommen.** Die erste steht am See unter der Gletscherzunge, im Netz des HQ. Jede weitere ist höchstens 3 Felder von der letzten entfernt: Baue ein Depot auf jede Stange, und das Netz wächst über das Eis. Oben teilt sich der Weg: rechts zur Erztasche am Ostrand, geradeaus zur großen Ader am Nordrand. Vorher stand die erste Stange 3,2 Felder weit, und das Depot darauf ging nicht.
 - **Der Kettenplan geht über die Stangen.** Wählst du einen Mörser, stehen die Depot-Geister auf den Stangen bis zur Erztasche.

@@ -9,6 +9,7 @@ import { goldPlanState, goldPlanBest, goldPlanBetter } from '../src/sim/trial.js
 import { goldPlanView } from '../src/wavebar.js';
 import { tr } from '../src/i18n.js';
 import { breachGold } from '../src/netplan.js';
+import { EN } from '../src/lang/en.js';
 
 const wall = (cut, difficulty = 'normal') => playBot(SOLID.slice(0, cut), { rules: 'campaign', difficulty, untilWave: 9 });
 
@@ -71,7 +72,9 @@ test('the defeat window names the same gold plan as the preview (power and ammo,
   const power = { reason: 'power', cause: 'Die Gegner hielten zu viel aus.', text: 'x' };
   assert.equal(breachGold(power, gold).text, 'Die Gegner hielten zu viel aus. Dein Gold hätte die Welle gehalten: 16 Ausbauten an 4 Türmen (520 Gold) · dann ohne Verlust.');
   const ammo = { reason: 'ammo', head: '3 von 9 Türmen waren in Welle 10 zeitweise leer.', text: 'y' };
-  assert.match(breachGold(ammo, gold).text, /^3 von 9 Türmen .* Dein Gold hätte die Welle gehalten: 16 Ausbauten/);
+  // QA-SOFORT 15.12. (Vorposten): after a lack of ammo the plan says it holds with the same ammo (no contradiction)
+  assert.match(breachGold(ammo, gold).text, /^3 von 9 Türmen .* Mit deinem Gold hätten stärkere Türme die Welle auch mit dieser Munition gehalten: 16 Ausbauten/);
+  assert.ok(EN.text['Mit deinem Gold hätten stärkere Türme die Welle auch mit dieser Munition gehalten: {note}.']);
   const range = { reason: 'range', cause: 'c', text: 'z' };
   assert.equal(breachGold(range, gold), range);
   assert.equal(breachGold(power, null), power);

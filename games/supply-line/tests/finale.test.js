@@ -278,3 +278,23 @@ test('Finale view: no free field of the good – the supply way names depots to 
   assert.deepEqual(v.ways, [{ kind: 'supply', text: 'Nachschub: Depots zu einem freien Feld mit Holz, dort mehr Werke · volle Munition: hält · −6 ♥', best: true }]);
   assert.match(EN.text['Nachschub: Depots zu einem freien Feld mit {good}, dort mehr Werke · volle Munition: {end}'], /depots to a free field/);
 });
+
+// QA-SOFORT 15.12. (Vorposten W20–W22: „Bolzen fehlen“ came one build phase before the end): the outlook from W17.
+test('Finale Vorposten (LINK_V saved from W17): from W17 the outlook says the line falls; the supply way alone loses, upgrades hold', async () => {
+  const { LINK_V } = await import('./bots-vor.js');
+  const { step } = await import('../src/sim/state.js');
+  const { startWave } = await import('../src/sim/waves.js');
+  const s = playBot(LINK_V, { mapId: 'vorposten', rules: 'campaign', spend: 'mixed', untilWave: 17 });
+  assert.equal(waveCount(s), 22);
+  while (!(s.wave === 17 && s.phase === 'build')) { if (s.phase === 'build') startWave(s, true); step(s, 1 / CONFIG.sim.tickRate); }
+  assert.equal(finaleWave(s), 22, 'the outlook shows from W17');
+  while (!(s.wave === 19 && s.phase === 'build')) { if (s.phase === 'build') startWave(s, true); step(s, 1 / CONFIG.sim.tickRate); }
+  const r = finaleRun(s);
+  assert.equal(r.base.won, false, 'saving the gold loses');
+  const v = finaleView(r);
+  assert.equal(v.level, 'low');
+  const supply = v.ways.find((w) => w.kind === 'supply');
+  const plan = v.ways.find((w) => w.kind === 'plan');
+  assert.match(supply?.text ?? '', /^Nachschub: .* → Niederlage$/, 'the supply way alone loses');
+  assert.match(plan?.text ?? '', /^Ausbau: .* → hält/, 'the upgrades hold');
+});

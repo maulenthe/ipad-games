@@ -607,7 +607,11 @@ export function breachGold(report, gold) {
   if (!report || !gold?.note || !['ammo', 'power'].includes(report.reason)) return report;
   const lead = report.reason === 'ammo' ? report.head : report.cause;
   if (!lead) return report;
-  return { ...report, text: `${lead} ${t('Dein Gold hätte die Welle gehalten: {note}.', { note: gold.note })}`, gold: true };
+  // QA-SOFORT 15.12. (Vorposten W22: „Bolzen fehlen“, then a tower plan – cause and advice seemed to disagree): the
+  // gold plan runs on the same supply, so after a lack of ammo it says that the upgrades hold with this ammo.
+  const say = report.reason === 'ammo' ? t('Mit deinem Gold hätten stärkere Türme die Welle auch mit dieser Munition gehalten: {note}.', { note: gold.note })
+    : t('Dein Gold hätte die Welle gehalten: {note}.', { note: gold.note });
+  return { ...report, text: `${lead} ${say}`, gold: true };
 }
 
 /**

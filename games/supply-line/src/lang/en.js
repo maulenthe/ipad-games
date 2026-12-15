@@ -1467,6 +1467,7 @@ export const EN = {
     'Ein Finger ziehen: Karte verschieben': 'Drag one finger: move the map',
     'Zwei Finger spreizen: zoomen': 'Spread two fingers: zoom',
     'Dein Gold hätte die Welle gehalten: {note}.': 'Your gold would have held the wave: {note}.',
+    'Mit deinem Gold hätten stärkere Türme die Welle auch mit dieser Munition gehalten: {note}.': 'With your gold, stronger towers would have held the wave even with this ammo: {note}.',
     // QA 08.12. (Vorposten W12): armour as the cause in preview and defeat (sim/breach.js armorCause).
     '{good} prallen ab': '{good} bounce off',
     // Probe „Sperrfeuer“ (09.12., Eisgang)
