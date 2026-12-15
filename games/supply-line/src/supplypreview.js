@@ -6,7 +6,7 @@ import { forecastLine, forecastLevel, forecastHead, barLevel, needBar, livesCaus
 import { missingLink, linkAdvice } from './sim/supply.js';
 import { supplyCheck, supplyLine } from './sim/stats.js';
 import { forecastable } from './sim/forecast.js';
-import { forecastAmmoCause, armorWord, stormLine, broodLine, broodAct } from './sim/breach.js';
+import { forecastAmmoCause, armorWord, stormLine, broodLine, broodAct, airWord } from './sim/breach.js';
 import { supplyStep, stepTarget } from './netplan.js';
 
 /**
@@ -89,6 +89,9 @@ export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice
         // QA 09.12. (Polarnacht W25): a boss that falls near the gate and whose brood runs through is the cause in front
         // („Dampfkoloss fällt zu spät: 12 Schwärme laufen durch“), with the heavy-hit tiers as the advice.
         else if (f.brood) Object.assign(out, { brood: f.brood, short: false, armor: null, cause: broodLine(f.brood), detail: out.cause ?? out.detail, hint: out.gold ? null : broodAct(f.brood) });
+        // QA-SOFORT 15.12. (Gletscher W20): flyers cost most lives – the head names them and their counter, as the
+        // defeat window does (breach.js airCause); no crossbow advice beside it.
+        else if (f.air && powerFirst && !f.armor && !cover.shown?.low) Object.assign(out, { air: f.air, armor: null, cause: airWord(st, f.air), detail: out.cause ?? out.detail, hint: null, fire: false, go: null });
         return out;
       }
       // QA 07.12. (Kohlental W10–W13, „Prognose: 4 % leer“ and a rat without effect): a wave that costs no life holds.

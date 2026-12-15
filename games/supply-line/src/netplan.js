@@ -604,7 +604,7 @@ export function breachFire(report, fire) {
  * gold: { note } of the preview (wavebar.js goldPlanView) or null.
  */
 export function breachGold(report, gold) {
-  if (!report || !gold?.note || !['ammo', 'power'].includes(report.reason)) return report;
+  if (!report || !gold?.note || !['ammo', 'power', 'air'].includes(report.reason)) return report;
   const lead = report.reason === 'ammo' ? report.head : report.cause;
   if (!lead) return report;
   // QA-SOFORT 15.12. (Vorposten W22: „Bolzen fehlen“, then a tower plan – cause and advice seemed to disagree): the

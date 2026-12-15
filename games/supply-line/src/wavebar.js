@@ -5,7 +5,7 @@ import { getMap, routeLen } from './sim/map.js';
 import { CONFIG } from './config.js';
 import { fixPart } from './sim/supply.js';
 import { finaleAmmo, marchBetter } from './sim/finale.js';
-import { stormWord, broodWord } from './sim/breach.js';
+import { stormWord, broodWord, airName } from './sim/breach.js';
 import { t, int, low } from './i18n.js';
 import { forecastable } from './sim/forecast.js';
 
@@ -68,6 +68,7 @@ export function previewVerdict(cover, supply) {
     // QA 08.12. (Hafenfestung W18): a storm names its gate („✗ Sturm Nordtor · −15 ♥“), before the ammo
     if (supply.storm) return { level: 'low', text: `✗ ${stormWord(supply.storm)} · −${supply.lives} ♥` };
     if (supply.brood) return { level: 'low', text: `✗ ${broodWord(supply.brood)} · −${supply.lives} ♥` }; // QA 09.12. (Polarnacht W25)
+    if (supply.air) return { level: 'low', text: `✗ ${airName(supply.air)} · −${supply.lives} ♥` }; // QA-SOFORT 15.12. (Gletscher W20)
     const what = supply.short ? ammoWord(good, false) : supply.armor ?? (cover?.low ? t('Reichweite fehlt') : t('Türme zu schwach'));
     return { level: 'low', text: `✗ ${what} · −${supply.lives} ♥` };
   }

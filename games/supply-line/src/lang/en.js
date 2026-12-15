@@ -1488,6 +1488,9 @@ export const EN = {
     'Kette gebaut: 1 {tower} bekommt wieder {good}.': 'Chain built: 1 {tower} gets {good} again.',
     'Kette gebaut: {n} {towers} bekommen wieder {good}.': 'Chain built: {n} {towers} get {good} again.',
     'Danach {rest} Gold · versorgt {n} {towers}': 'Then {rest} gold · supplies {n} {towers}',
+    '{enemies} brechen durch': '{enemies} break through',
+    '{enemies} kosteten {n} von {of} verlorenen ♥.': '{enemies} cost {n} of {of} lost ♥.',
+    'Durchbruch: {enemies} · {fix}': 'Breach: {enemies} · {fix}',
     'Kette gebaut. Für {tower} fehlen noch {n} Gold – bis dahin füllt die Kette das Lager im HQ.': 'Chain built. The {tower} needs {n} more gold – until then the chain fills the HQ store.',
     'Deine Kette steht. Wird das Erz leer, tippe wieder auf eine Stange.': 'Your chain stands. When the ore runs dry, tap a pole again.',
     // QA 08.12. (Hafenfestung W18): the storm as cause in preview and defeat

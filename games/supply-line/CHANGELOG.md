@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.356.2 – 2026-12-15 · Flieger: Vorschau und Niederlage sagen dasselbe
+- **Kosten Flieger die meisten Leben, sagt die Vorschau das jetzt vorn:** „✗ Flieger brechen durch · −16 ♥“, aufgeklappt „Flieger brechen durch · baue Flak“. Vorher stand dort „Türme zu schwach“.
+- **Das Niederlage-Fenster nennt dieselbe Ursache und ein Rezept:** „Durchbruch: Flieger · baue Flak“ – „Flieger kosteten 16 von 20 verlorenen ♥. Baue Flak …“. Der Satz „Baue 6 Armbrüste direkt am Pfad“ und die doppelte Flieger-Zeile darunter entfallen.
+- Gilt für Flieger und Luftschiffe zusammen, sobald sie mindestens die Hälfte der verlorenen Leben kosten. Steht auf der Karte keine Flak, nennt das Spiel die Türme, die dort Flieger treffen.
+
 ## v0.356.1 – 2026-12-15 · Kettenplan: Die Kette versorgt deine leeren Türme
 - **Stehen schon Türme dieser Art im Netz, nennt der Kettenplan jetzt diese Türme.** Beispiel Gletscher W17, Tasche leer: „Danach 45 Gold · versorgt 7 Mörser“ statt „für Dampfmörser fehlen 45 Gold“. Nach „Kette bauen ✓“ heißt es: „Kette gebaut: 7 Mörser bekommen wieder Granaten.“
 - Der Fehlbetrag erscheint nur noch, wenn wirklich noch kein Turm dieser Art steht.

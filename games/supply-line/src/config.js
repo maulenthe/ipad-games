@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.356.1',
+  version: '0.356.2',
 };
 
 export const CONFIG = {
@@ -136,6 +136,7 @@ export const CONFIG = {
     // storm; it is the cause when its gate lost at least stormShare of the lives of the wave („✗ Sturm Nordtor · −15 ♥“).
     stormMin: 10, stormShare: 0.5,
     dryWaveShare: 0.2, // QA 2026-12-02: a tower counts as empty for the defeat from 20 % of the wave time without ammo
+    airShare: 0.5, // QA-SOFORT 15.12. (Gletscher W20): flyers cost this share of the lost lives → „Flieger brechen durch“
     fullSaves: 0.5, // QA-SOFORT 14.12. (Eisgang W23): the preview blames the ammo when full ammo saves this share of the lost ♥
     plural: { crossbow: 'Armbrüste', mortar: 'Mörser', flamer: 'Flammenwerfer', tesla: 'Tesla-Spulen' },
     // QA 2026-12-02: the chain makes enough, the ammo came too slowly – one step, as in the wave preview.

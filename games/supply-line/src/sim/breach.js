@@ -9,7 +9,8 @@ import { towerStats, towerRange, topTier } from './towers.js';
 import { isAir } from './combat.js';
 import { buildCost } from './talents.js';
 import { modMul } from './modifiers.js';
-import { ensureStats, topLeak, armorCut, spareGold } from './stats.js';
+import { ensureStats, topLeak, armorCut, spareGold, counterTip, counterShort } from './stats.js';
+import { startLives } from './difficulty.js';
 import { towerRoom, crossbowRoom, buildLimit, gateLeak } from './challenge.js';
 import { waveStorms } from './waves.js';
 import { missingLink, linkAdvice, ammoBalance, fixAdvice } from './supply.js';
@@ -673,6 +674,10 @@ function causeReport(state, needs = null, prefer = null) {
       : t('Baue Türme mit schweren Treffern.');
     return { ...base, reason: 'power', armor, title: t('Durchbruch: {what}', { what: low(armorWord(armor)) }), text: `${cause} ${spare}${act}`, cause, act, fixed: capped };
   }
+  // QA-SOFORT 15.12. (Gletscher W20): flyers cost most lives – the window names them and their counter, like the
+  // preview (forecast airCause) and the leak line, not „Türme zu schwach · Baue 6 Armbrüste“.
+  const air = airCause(null, state, startLives(state) - Math.max(0, state.lives));
+  if (air) return { ...base, ...airReport(state, air, spare), fixed: true };
   const cause = t('Deine Türme hatten Munition und erreichen den Pfad. Die Gegner hielten aber zu viel aus.');
   const act = capped ? t('Die Grenze der Herausforderung ist erreicht: Baue deine Türme aus.') : t('Baue Türme aus oder baue mehr Türme.');
   return { ...base, reason: 'power', title: t('Durchbruch: Türme zu schwach'), text: `${cause} ${spare}${act}`, cause, act, fixed: capped };
@@ -770,4 +775,41 @@ export function frontBreak(state) {
   const held = open === 0;
   const at = held ? lead : leadOpen;
   return { enemies: held ? n : open, passed: n, held, towers: [...hit.keys()], type, offline: !onNet, x: at.x, y: at.y, route: at.route };
+}
+
+/**
+ * QA-SOFORT 15.12. (Gletscher W20): air enemies cost at least B.airShare of the lost lives (s.stats.livesBy since
+ * `before`, null = the whole match). { type (the air enemy with the most lives), lives, of } or null.
+ */
+export function airCause(before, s, lost) {
+  if (!(lost > 0)) return null;
+  let lives = 0;
+  let top = null;
+  for (const type of Object.keys(CONFIG.enemies)) {
+    if (!CONFIG.enemies[type].air) continue;
+    const n = (s.stats?.livesBy?.[type] ?? 0) - (before?.stats?.livesBy?.[type] ?? 0);
+    if (n <= 0) continue;
+    lives += n;
+    if (!top || n > top.n) top = { type, n };
+  }
+  if (!top || lives < B.airShare * lost) return null;
+  return { type: top.type, lives, of: lost };
+}
+
+/** „Flieger brechen durch“ – the folded verdict of the preview (airCause). */
+export function airName(air) {
+  return t('{enemies} brechen durch', { enemies: CONFIG.enemies[air.type].plural ?? CONFIG.enemies[air.type].name });
+}
+
+/** „Flieger brechen durch · baue Flak“ – the cause line of the open preview. */
+export function airWord(state, air) {
+  return `${airName(air)} · ${counterShort(state, air.type)}`;
+}
+
+/** The defeat window for airCause: title, cause, act (the counter of the map). */
+function airReport(state, air, spare = '') {
+  const enemies = CONFIG.enemies[air.type].plural ?? CONFIG.enemies[air.type].name;
+  const cause = t('{enemies} kosteten {n} von {of} verlorenen ♥.', { enemies, n: air.lives, of: air.of });
+  const act = counterTip(state, air.type);
+  return { reason: 'air', air, icon: air.type, title: t('Durchbruch: {enemies} · {fix}', { enemies, fix: counterShort(state, air.type) }), text: `${cause} ${spare}${act}`, cause, act };
 }

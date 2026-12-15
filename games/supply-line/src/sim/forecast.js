@@ -7,7 +7,7 @@ import { CONFIG } from '../config.js';
 import { step } from './state.js';
 import { startWave, waveCount } from './waves.js';
 import { supplyCheck } from './stats.js';
-import { armorCause, stormCause, broodCause } from './breach.js';
+import { armorCause, stormCause, broodCause, airCause } from './breach.js';
 import { def } from './network.js';
 import { ammoBalance, madeOf } from './supply.js';
 import { crossbowRoom, towerRoom } from './challenge.js';
@@ -182,6 +182,7 @@ export function forecastResult(state, job) {
   res.armor = armorCause(job.s); // QA 08.12. (Vorposten W12): hits that bounce off, before „Bolzen fehlen“
   res.storm = res.lives > 0 ? stormCause(state, job.s) : null; // QA 08.12. (Hafenfestung W18): „✗ Sturm Nordtor“
   res.brood = res.lives > 0 ? broodCause(job.s, res.lives) : null; // QA 09.12. (Polarnacht W25): „✗ Dampfkoloss fällt zu spät“
+  res.air = res.lives > 0 ? airCause(state, job.s, res.lives) : null; // QA-SOFORT 15.12. (Gletscher W20): „✗ Flieger brechen durch“
   if (c.ok) return res;
   // QA 07.12. (Frostsee W8): towers that stand (almost) the whole wave empty, and why at their maker.
   res.emptyIds = emptyIds(c, res.waveTime);
