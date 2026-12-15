@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.357.0 – 2026-12-15 · Schnee bei Tag: Der Netzrand ist eine Schneekante
+- **Auf Frostsee, Eisgang, Gletscher und Nordlager bei Tag stehen keine Stangen mehr am Netzrand.** Der Rand deines Netzes ist jetzt eine feine Kante im Schnee: innen ein heller Saum, außen ein leichter blauer Schatten – wie eine frisch gespurte Piste.
+- Die Platte ist ruhiger: Auf Eisgang standen rund 45 dunkle Stangen über das Bild verteilt, obwohl dort nichts geschah.
+- Auf dem Gletscher ist die Stange mit rotem Wimpel jetzt die einzige Stange auf dem Eis – der Knopf „hier tippen“ fällt leichter auf.
+- Ein neues Depot schiebt die Kante mit dem weichenden Dunst nach außen.
+
 ## v0.356.2 – 2026-12-15 · Flieger: Vorschau und Niederlage sagen dasselbe
 - **Kosten Flieger die meisten Leben, sagt die Vorschau das jetzt vorn:** „✗ Flieger brechen durch · −16 ♥“, aufgeklappt „Flieger brechen durch · baue Flak“. Vorher stand dort „Türme zu schwach“.
 - **Das Niederlage-Fenster nennt dieselbe Ursache und ein Rezept:** „Durchbruch: Flieger · baue Flak“ – „Flieger kosteten 16 von 20 verlorenen ♥. Baue Flak …“. Der Satz „Baue 6 Armbrüste direkt am Pfad“ und die doppelte Flieger-Zeile darunter entfallen.

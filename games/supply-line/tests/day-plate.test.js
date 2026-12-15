@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { THEME, biomeOf } from '../src/theme.js';
 import { getMap, TERRAIN } from '../src/sim/map.js';
-import { edgePoints } from '../src/netlight.js';
+import { edgeRuns } from '../src/netlight.js';
 import { partsOf, forestLook } from '../src/fieldart.js';
 import { sceneryColours } from '../src/sceneryview.js';
 
@@ -15,6 +15,11 @@ const lum = (hex) => {
     .reduce((a, c, i) => a + c * [0.2126, 0.7152, 0.0722][i], 0);
 };
 const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+/** Colour c at alpha a over the ground g (hex). */
+const over = (g, c, a) => {
+  const [G, C] = [g, c].map((h) => parseInt(h.slice(1), 16));
+  return `#${[16, 8, 0].map((s) => Math.round(((G >> s) & 255) * (1 - a) + ((C >> s) & 255) * a).toString(16).padStart(2, '0')).join('')}`;
+};
 
 test('Chapter I and Frostsee draw the day plate (ART Y step 1)', () => {
   assert.deepEqual(CONFIG.dayPlate.slice(0, 5), ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel']);
@@ -172,37 +177,40 @@ test('W2 Spur im Schnee: one track per way stage, ≤ 0.34 tiles, @ ≤ 0.6, nev
   assert.ok(K.bed.wallA <= 0.6);
   assert.ok(K.foot.dia < K.furrow.w && K.furrow.w < K.bed.w, 'the track grows with the way');
   // QA 14.12. (Gletscher): a new link reads before goods flow on it – on the snow and on the glacier ice.
-  const over = (g, c, a) => {
-    const [G, C] = [g, c].map((h) => parseInt(h.slice(1), 16));
-    return `#${[16, 8, 0].map((s) => Math.round(((G >> s) & 255) * (1 - a) + ((C >> s) & 255) * a).toString(16).padStart(2, '0')).join('')}`;
-  };
   for (const g of [biomeOf('winterDay').ground, THEME.winterArtDay.glacier.fill]) {
     const k = contrast(over(g, K.foot.color, K.foot.a), g);
     assert.ok(k >= 1.8, `footprints on ${g}: ${k.toFixed(2)}`);
   }
 });
 
-// QA-Spaß 12.12. (Probe Wintertag): snow poles mark the edge of the network – on the border of the lamp union only.
-test('Wintertag: snow poles stand on the network edge, never on the path or inside another lamp', () => {
-  const S = biomeOf('winterDay').light.stakes;
-  assert.ok(S && S.h <= 0.4 && S.w <= 0.08, 'small poles');
-  assert.ok(contrast(S.color, biomeOf('winterDay').ground) >= 4, 'dark pole on the snow');
-  assert.equal(biomeOf('winter').light.stakes, undefined, 'night keeps its lamp light');
+// ART AG1 (15.12.): the network edge is a snow edge – lines on the border of the lamp union, no poles (nails on the snow).
+test('AG1: the snow edge runs on the network border, never on the path, a gate or inside another lamp', () => {
+  const S = biomeOf('winterDay').light.rim;
+  assert.equal(biomeOf('winterDay').light.stakes, undefined, 'no poles on the network edge any more');
+  assert.equal(biomeOf('winter').light.rim, undefined, 'night keeps its lamp light');
+  assert.ok(S.step <= 0.25, 'points every ≤ 0.25 tiles');
+  const g = biomeOf('winterDay').ground;
+  assert.ok(contrast(over(g, S.light, S.lightA), g) <= 1.3, `light seam ≤ 1.3 : 1 (${contrast(over(g, S.light, S.lightA), g).toFixed(2)})`);
   const map = getMap('frostsee');
   const a = { x: 26.5, y: 5.5, r: 5 };
   const b = { x: 31.5, y: 5.5, r: 3 };
   const inset = CONFIG.netLight.edge / 2;
-  const pts = edgePoints([a, b], map, S.step, inset);
-  assert.ok(pts.length >= 20, `${pts.length / 2} poles`);
+  const runs = edgeRuns([a, b], map, S.step, inset);
+  const pts = runs.flat();
+  assert.ok(pts.length / 2 >= 60, `${pts.length / 2} points`);
   for (let i = 0; i < pts.length; i += 2) {
     const [x, y] = [pts[i], pts[i + 1]];
-    assert.notEqual(map.terrainAt(Math.floor(x), Math.floor(y)), TERRAIN.path, `pole on the path at ${x},${y}`);
+    assert.notEqual(map.terrainAt(Math.floor(x), Math.floor(y)), TERRAIN.path, `edge on the path at ${x},${y}`);
     const inA = Math.hypot(x - a.x, y - a.y) < a.r - inset - 0.05;
     const inB = Math.hypot(x - b.x, y - b.y) < b.r - inset - 0.05;
-    assert.ok(!(inA || inB), `pole inside the network at ${x.toFixed(1)},${y.toFixed(1)}`);
+    assert.ok(!(inA || inB), `edge inside the network at ${x.toFixed(1)},${y.toFixed(1)}`);
   }
-  const alone = edgePoints([a], map, S.step, inset).length;
-  assert.ok(pts.length < alone + edgePoints([b], map, S.step, inset).length, 'no poles where the lamps overlap');
+  // a run is a line: neighbours ≤ 0.5 tiles apart (no gap but at the path)
+  for (const r of runs) for (let i = 2; i < r.length; i += 2) assert.ok(Math.hypot(r[i] - r[i - 2], r[i + 1] - r[i - 1]) <= 0.5);
+  const alone = (s) => edgeRuns([s], map, S.step, inset).flat().length;
+  assert.ok(pts.length < alone(a) + alone(b), 'no edge where the lamps overlap');
+  // the shadow band outside breaks at the same places as the seam
+  assert.deepEqual(edgeRuns([a, b], map, S.step, inset, S.band).map((r) => r.length), runs.map((r) => r.length));
 });
 
 // ART X1 (12.12.): by day a building is a small house – a roof over a wall strip, material per role.

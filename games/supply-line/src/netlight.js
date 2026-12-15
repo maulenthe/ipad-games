@@ -43,49 +43,62 @@ export function lightSources(state, born = null, now = 0) {
 }
 
 /**
- * QA-Spaß 12.12. (Probe Wintertag): snow poles along the edge of the network. Points (flat [x, y, …], tiles) every
- * `step` tiles on the border of the union of the lamp circles, `inset` inside each circle (the middle of its soft
- * edge). No pole on the enemy path, off the map or inside another lamp.
+ * ART AG1 (15.12., Schnee bei Tag): the network edge as a snow edge, not as poles. Runs of points (flat [x, y, …],
+ * tiles) every ≤ `step` tiles on the border of the union of the lamp circles, `inset` inside each circle (the middle
+ * of its soft edge), moved by `off` (> 0 outwards). A run breaks at the enemy path, a gate, the map border and inside
+ * another lamp – tested at the border itself, so the runs of every `off` break at the same places.
  */
-export function edgePoints(sources, map, step, inset) {
-  const pts = [];
+export function edgeRuns(sources, map, step, inset, off = 0) {
+  const gates = gatesOf(map);
+  const runs = [];
   for (const s of sources) {
     const R = s.r - inset;
     if (R <= 0) continue;
-    const n = Math.max(6, Math.round((TAU * R) / step));
+    const n = Math.max(12, Math.ceil((TAU * R) / step));
+    const ok = [];
     for (let i = 0; i < n; i++) {
-      const x = s.x + Math.cos((i / n) * TAU) * R;
-      const y = s.y + Math.sin((i / n) * TAU) * R;
-      if (x < 0 || y < 0 || x >= map.cols || y >= map.rows) continue;
-      if (map.terrainAt(Math.floor(x), Math.floor(y)) === TERRAIN.path) continue;
-      if (sources.some((o) => o !== s && Math.hypot(x - o.x, y - o.y) < o.r - inset - 0.05)) continue;
-      pts.push(x, y);
+      const c = Math.cos((i / n) * TAU);
+      const sn = Math.sin((i / n) * TAU);
+      const x = s.x + c * R;
+      const y = s.y + sn * R;
+      ok.push(x >= 0 && y >= 0 && x < map.cols && y < map.rows && map.terrainAt(Math.floor(x), Math.floor(y)) !== TERRAIN.path
+        && !gates.some((g) => Math.hypot(x - g.x, y - g.y) < L.gateRadius)
+        && !sources.some((o) => o !== s && Math.hypot(x - o.x, y - o.y) < o.r - inset - 0.05));
+    }
+    const at = (i) => [s.x + Math.cos((i / n) * TAU) * (R + off), s.y + Math.sin((i / n) * TAU) * (R + off)];
+    const gap = ok.indexOf(false);
+    if (gap < 0) { const run = []; for (let i = 0; i <= n; i++) run.push(...at(i % n)); runs.push(run); continue; } // closed
+    let run = null;
+    for (let k = 1; k <= n; k++) {
+      const i = (gap + k) % n;
+      if (ok[i]) (run ??= []).push(...at(i));
+      else if (run) { if (run.length >= 4) runs.push(run); run = null; }
     }
   }
-  return pts;
+  return runs;
 }
 
-/** Draws the poles of edgePoints in world units (T px per tile): ground shadow to the bottom right, pole, brass cap. */
-function drawStakes(ctx, T, pts, S) {
+/** One Path2D (tiles) of edgeRuns. */
+function runPath(runs) {
+  const p = new Path2D();
+  for (const r of runs) { p.moveTo(r[0], r[1]); for (let i = 2; i < r.length; i += 2) p.lineTo(r[i], r[i + 1]); }
+  return p;
+}
+
+/** ART AG1: shadow band outside (soft to 0), light seam inside – in world units (T px per tile). */
+function drawRim(ctx, T, rim, R) {
   ctx.save();
-  ctx.lineCap = 'round';
-  ctx.lineWidth = S.w * T;
-  ctx.strokeStyle = S.shadow;
-  ctx.beginPath();
-  for (let i = 0; i < pts.length; i += 2) {
-    ctx.moveTo(pts[i] * T, pts[i + 1] * T);
-    ctx.lineTo((pts[i] + S.shadowLen[0]) * T, (pts[i + 1] + S.shadowLen[1]) * T);
-  }
-  ctx.stroke();
-  for (const [color, from, to] of [[S.color, S.tipH, S.h], [S.tip, 0, S.tipH]]) {
-    ctx.strokeStyle = color;
-    ctx.beginPath();
-    for (let i = 0; i < pts.length; i += 2) {
-      ctx.moveTo(pts[i] * T, (pts[i + 1] - S.h + from) * T);
-      ctx.lineTo(pts[i] * T, (pts[i + 1] - S.h + to) * T);
-    }
-    ctx.stroke();
-  }
+  ctx.scale(T, T);
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = R.shadow;
+  ctx.lineWidth = R.band / 2;
+  ctx.stroke(rim.near);
+  ctx.globalAlpha = R.farA;
+  ctx.stroke(rim.far);
+  ctx.globalAlpha = R.lightA;
+  ctx.strokeStyle = R.light;
+  ctx.lineWidth = R.lightW / T;
+  ctx.stroke(rim.light);
   ctx.restore();
 }
 
@@ -124,7 +137,7 @@ export function createNetLight() {
   let cool = null; // ART B4.3: cool tone outside the network (chapter I), the dusk shape filled with light.cool
   let gridKey = '';
   let grid = null; // ART B4.4: Path2D of the grid lines, without edges at the enemy path
-  let stakes = null; // QA-Spaß 12.12.: snow poles on the network edge (edgePoints), rebuilt with the light
+  let rim = null; // ART AG1: Path2D of the snow edge (edgeRuns), rebuilt with the light
 
   function build(state, map, sources, biome) {
     const px = L.px;
@@ -342,10 +355,11 @@ export function createNetLight() {
     const net = noteLamps(state, now);
     const { list, growing } = lightSources(state, born, now);
     const k = `${state.mapId}|${net.rev}|${list.length}`;
-    const S = biomeOf(map.look ?? map.biome).light.stakes;
+    const S = biomeOf(map.look ?? map.biome).light.rim;
     if (growing || k !== key || !dusk) {
       build(state, map, list, biomeOf(map.look ?? map.biome));
-      stakes = S ? edgePoints(list, map, S.step, L.edge / 2) : null;
+      const at = (off) => runPath(edgeRuns(list, map, S.step, L.edge / 2, off));
+      rim = S ? { near: at(S.band / 4), far: at((S.band * 3) / 4), light: at(-S.lightIn) } : null;
       key = growing ? '' : k;
     }
     const W = map.cols * T;
@@ -382,7 +396,7 @@ export function createNetLight() {
       ctx.drawImage(dusk, 0, 0, W, H);
     }
     ctx.globalAlpha = 1;
-    if (S && stakes?.length) drawStakes(ctx, T, stakes, S);
+    if (S && rim) drawRim(ctx, T, rim, S);
     ctx.restore();
   }
 
