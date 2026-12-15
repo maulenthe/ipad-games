@@ -265,6 +265,10 @@ export const THEME = {
   // NK-139 rocky knolls on the alpine map: ledges (× r), cliff band under each ledge (× ledge r), snow fields [dx, dy, size, seed] on the top ledge.
   cragForm: { shade: 0.14, shadeAlpha: 0.75, rim: 0.06, ledges: [0.72, 0.42], cliff: 0.17, cracks: 5, boulders: 6,
     snow: [[-0.3, -0.25, 0.42, 3], [0.25, -0.05, 0.22, 5], [-0.7, 0.45, 0.16, 9]] },
+  // NK-176: the bowman on an archer tower. `spots` = where he stands on each picture ([x, y] as parts of the picture size from
+  // its centre: the parapet's top edge); `loose` = part of the reload in which he pulls the bow; `pull` px; `lookSpeed` rad/s by day.
+  towerCrew: { scale: 1.35, loose: 0.6, pull: 2.6, lookSpeed: 0.25,
+    spots: { 'tower-archer': [0.13, -0.03], 'tower-archer-longbow': [0.1, -0.085], 'tower-archer-ballista': [0.22, -0.15] } },
   village: { field: { inner: 27, outer: 57, squash: 0.84, gap: 0.05, edge: 2.5, row: 5.5, mark: 7, poppies: 5, grow: 12 },
     // NK-128: ears bend with a wave (px, rad/s, rad/px); gusts swell and fade every ~2π/gustSpeed seconds.
     wind: { bend: 1.6, speed: 2.2, wave: 0.045, gustSpeed: 0.35 },
@@ -284,6 +288,10 @@ export const THEME = {
     // NK-130: preview of the next farm level while the farm is selected (dash and width in screen px).
     nextFields: { color: '#fbf7ef', fill: 0.3, line: 0.95, dash: 7, width: 2.5 },
     fenceRadius: 64, fenceStep: 0.24, stumps: 3, stumpReach: 150, clearBuilding: 30, clearRoad: 16, torchSpread: 25, torchDrop: 14,
+    // NK-176 at the tower foot, [back, across] from the lane: an archer tower has a straw target and an arrow barrel, a mage tower
+    // three rune stones whose glyphs glow at night in the tower's colour (`rune`: base, fire, frost path).
+    tower: { target: [18, 38], quiver: [-8, -30], runes: [[30, -16], [36, 2], [30, 20]],
+      rune: { base: '#f2c46b', fire: '#ff9a5c', frost: '#9fd8f0' }, glow: 14, orb: [0, -0.39], orbGlow: 16 },
     wellHouses: 3, marketBuildings: 8, flameOuter: '#ffb347', flameInner: '#fff1b8', oreGlint: '#f2c46b',
     roof: ['#d98c6a', '#6b4f55'], awning: ['#c9604f', '#5e3f4c'],
     // NK-079 damage: grey smoke below 66 % LP, flames below 33 %; ruins smoulder on ash.

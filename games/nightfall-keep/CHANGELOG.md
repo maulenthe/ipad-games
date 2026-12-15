@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.138.0 · 2026-12-16 · Türme mit Besatzung
+
+- Auf jedem Bogenturm steht jetzt ein Schütze. Am Tag schaut er über das Land und dreht sich ab und zu um. In der Nacht wendet er sich dem Gegner zu, den sein Turm erreicht, und spannt den Bogen, während der Turm nachlädt. So siehst du auf einen Blick, welcher Turm gerade kämpft.
+- Am Fuß jedes Bogenturms stehen eine Strohscheibe mit Pfeilen und ein Fass voller Pfeile.
+- Am Magierturm stehen Runensteine. Nachts leuchten ihre Zeichen und die Kugel auf dem Dach in der Farbe des Turms: Gold, Feuer-Orange oder Frost-Blau.
+
 ## v0.137.0 · 2026-12-15 · Mauer und Dorf stehen richtig hintereinander
 
 - Eine Holzmauer steht jetzt richtig zwischen den Gebäuden: Läuft sie vor einem Haus oder Turm vorbei, verdeckt sie dessen Fuß. Läuft sie dahinter, verdeckt das Gebäude die Mauer. Vorher lag jede Mauer unter allen Gebäuden.

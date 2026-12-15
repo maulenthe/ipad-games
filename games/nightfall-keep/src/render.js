@@ -17,6 +17,7 @@ import { detourCorner, walkersAround } from './sim/detour.js';
 import { paintLandscape, drawForestWind, drawVillageGround, drawVillageAir, drawFootprint, villageLanes } from './landscape.js';
 import { drawWallLine, drawWallBank, gateStage, wallGates, wallAlarms, wallPosterns } from './render-walls.js';
 import { fortress } from './sim/fortress.js';
+import { crewSpot, bowmanPose, drawBowman } from './tower-crew.js';
 import { drawVillageProps, drawDamage, drawRuin, ruinSigns, drawPlinth, nextFields, drawNextFields, chimneyTop, drawChimneyStack, drawChimneySmoke, windGust } from './village-props.js';
 import { drillSpots, drillOffset, drawCarts, drawVillagers, homeLight, morningSmoke } from './village-life.js';
 import { drawAnimals } from './village-animals.js';
@@ -73,6 +74,7 @@ export function createRenderer(canvas) {
     top.strength = (CH.day + (CH.night - CH.day) * blend) * lit;
     chimneyCount++;
   }
+  const pose = { face: 1, draw: 0, aim: false }; // NK-176 bowman pose, reused every frame
   const shown = new Map(); // troop id -> drawn position; troops walk between yard and post instead of jumping
   const coins = []; // { x, y, t0 }
   let lastPhase = null;
@@ -648,7 +650,10 @@ export function createRenderer(canvas) {
       }
     }
     else if (b.type === 'archer') {
-      if (!drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 64)) {
+      const drawn = drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 64);
+      const spot = drawn && crewSpot(drawn);
+      if (spot) drawBowman(ctx, s.x + spot[0] * 64, s.y - 5 + spot[1] * 64, bowmanPose(state, s, now, pose), blend);
+      else if (!drawn) {
         drawTower(s.x, s.y);
         oval(ctx, s.x, s.y - 6, 11, 9, P.stone);
         archerBow(ctx, s.x, s.y - 6, 10);
@@ -656,8 +661,15 @@ export function createRenderer(canvas) {
     }
     else if (b.type === 'mage') {
       const drawn = drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 64);
-      if (drawn) drawWindows(drawn, s.x, s.y - 5, 64, 1, s.id, now);
-      else {
+      if (drawn) {
+        drawWindows(drawn, s.x, s.y - 5, 64, 1, s.id, now);
+        // NK-176: at night the orb on the roof glows in the tower's colour.
+        const MT = THEME.village.tower;
+        if (blend > 0.05) {
+          drawPool(ctx, s.x + MT.orb[0] * 64, s.y - 5 + MT.orb[1] * 64, MT.orbGlow, MT.orbGlow,
+            blend * (0.8 + 0.2 * Math.sin(now * 1.6 + s.id)), lightPool(MT.rune[b.path] ?? MT.rune.base));
+        }
+      } else {
         drawTower(s.x, s.y, b.path === 'fire' ? A.fire : b.path === 'frost' ? A.towerTop : A.grove);
         ctx.fillStyle = A.grove;
         ctx.beginPath(); ctx.moveTo(s.x, s.y - 23); ctx.lineTo(s.x + 9, s.y - 8);

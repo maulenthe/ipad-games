@@ -137,6 +137,17 @@ function layout(state, T) {
       add('ore', ...at(-6, 30), 0, s, 6);
     } else if (b.type === 'archer' || b.type === 'mage' || b.type === 'gate') {
       for (const dx of [-1, 1]) out.push({ kind: 'torch', x: s.x + dx * P.torchSpread, y: s.y + P.torchDrop, a: 0, phase: s.id * 1.7 + dx });
+      // NK-176: the archers practise at a straw target and keep an arrow barrel; a mage tower has a half ring of rune stones.
+      if (b.type === 'archer') {
+        add('target', ...at(...P.tower.target), 0, s, 6);
+        add('quiver', ...at(...P.tower.quiver), 0, s, 5);
+      } else if (b.type === 'mage') {
+        const rune = P.tower.rune[b.path] ?? P.tower.rune.base;
+        P.tower.runes.forEach((r, i) => {
+          const [x, y] = at(...r);
+          if (free(state, T, x, y, 4, s)) out.push({ kind: 'rune', x, y, a: 0, rune, phase: s.id + i });
+        });
+      }
     }
   }
   // The village green grows with the village: first a well beside the busiest lane, later a market stall.
@@ -433,6 +444,43 @@ export function drawVillageProps(ctx, state, T, now, t, glow) {
           oval(ctx, x, y - 20, 2.6 * f, 4 * f, P.flameOuter);
           oval(ctx, x, y - 19, 1.4, 2.4 * f, P.flameInner);
         }
+        break;
+      }
+      case 'target':
+        // NK-176: a straw target on a wooden stand, two arrows in it.
+        oval(ctx, x + 2, y + 2.5, 7, 2.2, shade);
+        ctx.fillStyle = col('trunk', t);
+        ctx.fillRect(x - 4.5, y - 6, 1.6, 8); ctx.fillRect(x + 2.9, y - 6, 1.6, 8);
+        oval(ctx, x, y - 9, 6, 6.4, col('field', t));
+        oval(ctx, x, y - 9, 4.1, 4.4, col('snow', t));
+        oval(ctx, x, y - 9, 2.2, 2.4, mix(P.awning[0], P.awning[1], t));
+        ctx.strokeStyle = col('trunk', t); ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.moveTo(x - 1, y - 10); ctx.lineTo(x - 5, y - 13); ctx.moveTo(x + 2, y - 8); ctx.lineTo(x + 6.5, y - 10.5); ctx.stroke();
+        break;
+      case 'quiver':
+        // NK-176: a barrel full of arrows, fletching up.
+        oval(ctx, x + 1.5, y + 2.5, 6, 2, shade);
+        ctx.fillStyle = col('stake', t); ctx.fillRect(x - 4, y - 7, 8, 8);
+        oval(ctx, x, y + 1, 4, 1.6, col('stake', t));
+        ctx.fillStyle = col('trunk', t); ctx.fillRect(x - 4, y - 5, 8, 1); ctx.fillRect(x - 4, y - 1.5, 8, 1);
+        oval(ctx, x, y - 7, 4, 1.6, col('trunk', t));
+        ctx.strokeStyle = col('stakeLight', t); ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        for (const dx of [-2.4, -0.8, 0.8, 2.4]) { ctx.moveTo(x + dx * 0.6, y - 7); ctx.lineTo(x + dx, y - 13); }
+        ctx.stroke();
+        ctx.fillStyle = col('snow', t);
+        for (const dx of [-2.4, -0.8, 0.8, 2.4]) ctx.fillRect(x + dx - 0.6, y - 14.5, 1.2, 2.2);
+        break;
+      case 'rune': {
+        // NK-176: a standing stone with a carved glyph; at night the glyph glows in the tower's colour and lights the grass.
+        oval(ctx, x + 1.5, y + 1.5, 4.2, 1.6, shade);
+        ctx.fillStyle = col('rockShade', t);
+        ctx.beginPath(); ctx.moveTo(x - 3.2, y + 1); ctx.lineTo(x - 2.6, y - 9); ctx.quadraticCurveTo(x, y - 12, x + 2.6, y - 9); ctx.lineTo(x + 3.2, y + 1); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = col('rock', t); ctx.fillRect(x - 2.4, y - 8.5, 2.2, 9);
+        const lit = t > 0.05 ? t * (0.75 + 0.25 * Math.sin(now * 1.6 + p.phase)) : 0;
+        if (lit) drawPool(ctx, x, y - 2, P.tower.glow, P.tower.glow * 0.6, 0.7 * lit, lightPool(p.rune));
+        ctx.strokeStyle = lit ? p.rune : col('rockShade', 0, 0.9); ctx.lineWidth = 0.9;
+        ctx.beginPath(); ctx.moveTo(x, y - 8); ctx.lineTo(x, y - 2); ctx.moveTo(x - 1.6, y - 6.5); ctx.lineTo(x + 1.6, y - 4); ctx.stroke();
         break;
       }
       case 'well':

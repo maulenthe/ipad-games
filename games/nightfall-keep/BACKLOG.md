@@ -158,17 +158,16 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 94. ~~**NK-171 Mauern aus Stein (v0.135.0, 3.0 Punkt 4/6)**~~ – erledigt: `wallFootprint`/`visibleFaces`/`courseJoints`/`portcullisDrop` in `render-walls.js` (Test `masonry.test.js`), `drawMasonry`/`drawMerlons`/`drawFoot`/`drawRoundTower`, Steinmauer einmal als Bild (`wallPic`, Tag/Nacht überblendet), Torhaus `drawStoneGate`. Werte `THEME.masonry`, Farben `masonry*`/`mortar` (Winter: Schnee auf dem Wehrgang).
 
-### Übergabenotiz (2026-12-15, v0.137.0)
+### Übergabenotiz (2026-12-16, v0.138.0)
 
 - **Gelände:** `paintLandscape` malt einmal ins statische Bild; Küste `coast.js`, Moor `moor.js`, Winter `frost.js`, Herbst `autumn.js`, Flussaue `ford.js`. Farben `THEME.looks.<look>`.
 - **Bergfried:** Stufe = `castleProjectLevel`; Werte `CONFIG.castle`; Fenster `openKeep`; Burghof `keep-yard.js`. **Festung:** `fortress(state).closed`; `ringChoices` nur auf Knopfdruck (bis 700 ms).
 - **Schilder:** alle über `drawBadge` (`render-signs.js`): `freeRow`, links vom offenen Fenster, über den unteren Knöpfen, unter HUD-Kästen.
-- **Ausbau sichtbar:** Stufe 2 Bordstein-Ring, Stufe 3 Pflastersockel; Gold reicht → Schild „▲ 🪙 Preis“ (`upgradePrice`, `drawReadyTags` in `render-signs.js`, `THEME.readyTag`).
-- **Mauern:** Stein und Holz = je ein Bild je Mauer, Art (`stone`/`fort`/`wood`/`spikes2|3`), Look, Tore und Tag/Nacht (`wallPic`, `drawWallPic`, höchstens `THEME.masonry.cache`); Tore, Wachen, Fackeln, Pforten bleiben live. Bauvorschau malt Holz live (`paintWoodWall`).
-- **Werkzeug:** `window.__game.start(map, seed)`, Bot aus `tests/helpers.js` im Browser per `import()`; `npm test` dauert etwa 8 Minuten.
-- **Leistung:** Headless-Messungen sind Software-Raster (auch die Holzmauer kostet dort 6 ms für 8 Züge); auf dem iPad prüfen, bevor mehr Schmuck kommt.
-- **Tiefe:** Holzmauern (einzeln und Züge) zeichnen im Gebäude-Durchgang am vorderen Ende (`depthKey`); Stämme, Seil, Wehrgang, Wachen weichen Gebäuden davor aus (`line.hide`, `logRuns`, `hiddenAt`). Steinmauern liegen weiter unter allen Gebäuden (Mauerwerk hat keine Stämme zum Weglassen).
-- Nächstes: Gebäude-Details (Canvas oder Einzelbilder, kein Sprite-Blatt). Balance offen für Mauritz: Normal-Hälfte 2 härter? (NK-161).
+- **Gebäude-Details:** Props je Gebäude in `layout` (`village-props.js`), Figuren auf Bildern über Anteile der Bildgröße (`THEME.towerCrew.spots`, wie `chimney.tops`); Schütze `tower-crew.js`.
+- **Mauern:** Stein und Holz = je ein Bild je Mauer (`wallPic`); Holzmauern zeichnen im Gebäude-Durchgang (`depthKey`), Steinmauern liegen unter allen Gebäuden.
+- **Werkzeug:** `window.__game.start(map, seed)`, Bot aus `tests/helpers.js` im Browser per `import()`; `npm test` dauert über 8 Minuten (NK allein mit `--test-concurrency`).
+- **Leistung:** Headless-Messungen sind Software-Raster; auf dem iPad prüfen, bevor mehr Schmuck kommt.
+- Nächstes: Kaserne, Markt und Gilde mit Leben (Wache am Tor, Kisten und Kunden); Steinmauern in der Tiefe wie Holz. Balance offen für Mauritz: Normal-Hälfte 2 härter? (NK-161).
 
 ## Frühere Prüfpunkte
 
@@ -192,6 +191,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- **NK-176 Türme mit Besatzung (v0.138.0, 3.0 Punkt 3/6):** `src/tower-crew.js` (`crewSpot` je Bild, `bowmanPose`: Tag schauen, Nacht nächster Gegner in Reichweite, Bogen spannt mit `b.cd`; `drawBowman`), Aufruf im Bogenturm-Zweig von `drawBuilding` (`render.js`). Props `target`, `quiver`, `rune` in `village-props.js` (Werte `THEME.village.tower`), Kugel-Licht am Magierturm (`orb`, `orbGlow`). Werte `THEME.towerCrew`. Test `tower-crew.test.js`.
 - **NK-175 Holzmauern in der Tiefe (v0.137.0):** Holz-Mauerzüge zeichnen im Gebäude-Durchgang an ihrem vorderen Ende (`wallDepth`, `depthKey`, `drawWoodLine` in `render.js`); Gebäude davor geben `hide` (`wallHide`). Boden jeder Mauer vorab (`drawWallBank`). Seil, Wehrgang, Stacheln nach `logRuns`; Wachen und Fackeln hinter Gebäuden fallen weg (`hiddenAt`). `THEME.wall.hide.half` 28. Steinmauern bleiben unter den Gebäuden.
 - **NK-174 Palisade neben dem Turm (v0.136.1, QA 15.12.):** Einzelne Palisade zählt in der Zeichenreihenfolge an ihrem vorderen Ende (`depthY` in `drawing.js`); Gebäude davor geben `hide` an die Stämme (`palisadeLogs`, `THEME.wall.hide`); steile Mauer endet am Gebäudefuß. Seil je Stamm-Lauf. Wachen `guard.scale` 3,2 → 2,3. Offen: Steinmauer (einzeln) und Mauerzüge nutzen `hide` noch nicht.
 - **NK-173 Palisade aus Stämmen (v0.136.0, 3.0 Punkt 4/6):** `palisadeLogs` (rein, Test `palisade.test.js`; steile Mauer = zwei Reihen, `THEME.wall.doubleBelow`), `drawLog` (auch Torpfosten), Seile mit Knoten, Gras am Fuß; `paintWoodWall` als Bild über `wallPic(line, kind, night, gates)` (Cache 48), Bauvorschau live. Farben `stakeShade`, `stakeCut`, `stakeCutShade`, `rope`; Winter: Schnee auf den Spitzen.
