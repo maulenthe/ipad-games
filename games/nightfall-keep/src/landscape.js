@@ -20,6 +20,8 @@ function useLook(T) {
   L = !look ? THEME.landscape : (looks[look] ??= { ...THEME.landscape, ...THEME.looks[look] });
 }
 export const col = (key, t, a = 1) => mix(L[key][0], L[key][1], t, a);
+/** The [day, night] colour pair of `key` in the current look. */
+export const pal = (key) => L[key];
 /** Stable pseudo-random number in [0, 1) for decoration (never game logic). */
 export const rnd = (i, k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
 
@@ -285,14 +287,56 @@ function riverBanks(c, river, t) {
   }
 }
 
+/** NK-168: outline of a stone of size s around (x, y): `n` corners on a squat ellipse with uneven radii and a flat foot.
+ *  Returns a flat list [x0, y0, x1, y1, …]; the same stone (seed) always has the same shape. */
+export function rockShape(x, y, s, seed) {
+  const R = THEME.rock;
+  const out = [];
+  for (let i = 0; i < R.corners; i++) {
+    const a = (i + (rnd(seed, i) - 0.5) * 0.5) / R.corners * TAU - Math.PI / 2;
+    const r = s * (R.round[0] + rnd(seed, i + 20) * (R.round[1] - R.round[0]));
+    out.push(x + Math.cos(a) * r, y + Math.min(Math.sin(a) * r * R.squash, s * R.foot));
+  }
+  return out;
+}
+
+/** Fills the polygon `pts` scaled by k towards (cx, cy); round joins soften the corners like a painted stone. */
+function facet(c, pts, cx, cy, k, color, soft) {
+  c.beginPath();
+  for (let i = 0; i < pts.length; i += 2) {
+    const px = cx + (pts[i] - cx) * k; const py = cy + (pts[i + 1] - cy) * k;
+    if (i) c.lineTo(px, py); else c.moveTo(px, py);
+  }
+  c.closePath();
+  c.fillStyle = color; c.fill();
+  if (soft > 0) { c.strokeStyle = color; c.lineWidth = soft; c.stroke(); }
+}
+
+/** A stone with facets: dark body, lit top face shifted to the light (upper left), a bright facet, a crack, moss. */
 function boulder(c, x, y, s, t) {
-  oval(c, x + s * 0.25, y + s * 0.45, s * 1.05, s * 0.45, col('rockShade', t, 0.45));
-  oval(c, x, y, s, s * 0.78, col('rockShade', t), 0.2);
-  oval(c, x - s * 0.05, y - s * 0.06, s * 0.92, s * 0.68, col('rock', t), 0.2);
-  oval(c, x + s * 0.28, y + s * 0.22, s * 0.6, s * 0.38, col('rockShade', t, 0.45), 0.2);
-  oval(c, x - s * 0.3, y - s * 0.3, s * 0.42, s * 0.26, col('rockLight', t), -0.3);
+  const R = THEME.rock;
+  const seed = Math.floor(rnd(x, y) * 1000);
+  oval(c, x + s * 0.22, y + s * 0.5, s * 1.08, s * 0.4, col('rockShade', t, 0.45));
+  const pts = rockShape(x, y, s, seed);
+  c.lineJoin = 'round';
+  const soft = s * R.soft;
+  facet(c, pts, x, y, 1, col('rockShade', t), soft);
+  const [tx, ty] = R.top;
+  facet(c, pts, x + s * tx, y + s * ty, R.topScale, col('rock', t), soft * 0.7);
+  const [lx, ly] = R.lit;
+  facet(c, pts, x + s * lx, y + s * ly, R.litScale, col('rockLight', t, 0.85), 0);
+  if (s > R.crackFrom) {
+    // A short crack from the top edge into the face.
+    const i = 2 * (1 + (seed % (R.corners - 2)));
+    c.strokeStyle = col('rockShade', t, 0.8); c.lineWidth = Math.max(0.8, s * 0.07); c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(x + s * tx + (pts[i] - x) * R.topScale, y + s * ty + (pts[i + 1] - y) * R.topScale);
+    c.lineTo(x + (pts[i] - x) * 0.25 + s * 0.08, y + (pts[i + 1] - y) * 0.25 + s * 0.05);
+    c.stroke();
+  }
+  c.lineJoin = 'miter';
   // Moss on the shady top of every other stone.
-  if (rnd(x, y) < 0.45 && s > 5) oval(c, x + s * 0.15, y - s * 0.45, s * 0.45, s * 0.2, col('moss', t, 0.8), 0.3);
+  if (rnd(x, y) < 0.45 && s > 5) oval(c, x + s * 0.18, y - s * 0.38, s * 0.42, s * 0.16, col('moss', t, 0.8), 0.3);
 }
 
 /** Grass clumps are collected and drawn in three batched passes (root, blades, light blade): cheap to repaint. */

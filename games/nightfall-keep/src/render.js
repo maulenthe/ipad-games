@@ -5,7 +5,7 @@ import { createBattlePainter } from './render-battle.js';
 import { createPreviewPainter } from './render-preview.js';
 // Drawing only – never mutates game state. Colours come from theme.js (ART.md: pastel fairy-tale realm).
 import { CONFIG } from './config.js';
-import { oval, softLight, strikeLines, synergyText, archerBow, drawPool, lightPool, hitShake, depthOrder } from './drawing.js';
+import { oval, softLight, strikeLines, synergyText, archerBow, drawPool, lightPool, hitShake, depthOrder, drawPuff } from './drawing.js';
 import { THEME, alpha, mix, blendPalette } from './theme.js';
 import { applyCamera } from './engine/camera.js';
 import { attackEntrance, pointOnPath, mapBounds } from './sim/map.js';
@@ -268,7 +268,7 @@ export function createRenderer(canvas) {
       const k = (now * S.speed + i / puffs + seed * 0.37) % 1;
       const r = S.r0 + k * S.grow * (0.6 + 0.4 * share);
       const px = x + Math.sin(now * 0.8 + i * 2.1 + seed) * S.wobble * k + k * k * lean;
-      oval(ctx, px, y - k * rise, r, r * 0.86, alpha(k < 0.5 ? S.color[0] : S.color[1], S.alpha * day * (1 - k) * Math.min(1, k * 6)));
+      drawPuff(ctx, px, y - k * rise, r, r * 0.86, S.color, k, S.alpha * day * (1 - k) * Math.min(1, k * 6));
     }
   }
 

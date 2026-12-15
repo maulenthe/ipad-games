@@ -344,7 +344,14 @@ export const THEME = {
     base: 50, rx: 72, ry: 40, drop: 10, pool: 1, hand: 0.3, grip: 0.08, pole: 28, flame: 8, flicker: 0.14, stick: '#4a3524',
     camp: { rx: 130, ry: 76, drop: 18, opacity: 0.95, day: 0.5 } },
   // QA 13.12.: smoke over each camp by day; puffs and rise (px) go from the lightest to the heaviest attack.
-  campSmoke: { puffs: [3, 7], rise: [70, 190], speed: 0.16, r0: 7, grow: 22, wobble: 6, lean: 26, alpha: 0.72, color: ['#6a46a8', '#9580bd'] },
+  // NK-168 stones (boulder in landscape.js): corners, radius range (× size), squash of the outline, flat foot (× size),
+  // soft corner (× size), lit top face (offset × size, scale), bright facet (offset, scale), crack from this size on.
+  rock: { corners: 7, round: [0.74, 1.1], squash: 0.78, foot: 0.5, soft: 0.14, top: [-0.1, -0.16], topScale: 0.74,
+    lit: [-0.3, -0.32], litScale: 0.34, crackFrom: 7 },
+  // NK-168 soft smoke puffs (drawPuff in drawing.js): picture size, night steps, size factor (the soft edge looks smaller),
+  // alpha stops from the centre out, and a light top on the upper left [x, y, radius as parts of the picture, alpha by day].
+  puff: { size: 64, steps: 8, scale: 1.45, stops: [[0, 1], [0.45, 0.9], [0.75, 0.45], [1, 0]], light: [0.36, 0.34, 0.42, 0.5], lightColor: '#ffffff' },
+  campSmoke: { puffs: [3, 7], rise: [70, 190], speed: 0.16, r0: 7, grow: 22, wobble: 6, lean: 26, alpha: 0.85, color: ['#6a46a8', '#9580bd'] },
   // DOM panels (light paper look, also at night).
   ui: {
     panel: '#fbf7ef',

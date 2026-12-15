@@ -3,10 +3,10 @@
 // the barracks keeps a training yard, towers carry torches, and the village green gains a well and a market.
 // Draws only, never changes state. The layout is cached and rebuilt only when the village changes.
 import { THEME, mix, alpha } from './theme.js';
-import { oval, drawPool, lightPool } from './drawing.js';
+import { oval, drawPool, lightPool, drawPuff } from './drawing.js';
 import { groundAt, distToPolyline } from './sim/terrain.js';
 import { rebuildCostOf } from './sim/rules.js';
-import { col, rnd, villageLanes } from './landscape.js';
+import { col, pal, rnd, villageLanes } from './landscape.js';
 
 const P = THEME.village;
 let key = '';
@@ -215,7 +215,7 @@ export function drawChimneySmoke(ctx, tops, count, now, t) {
     for (let i = 0; i < CH.puffs; i++) {
       const k = (now * CH.speed + i / CH.puffs + rnd(top.seed, 1)) % 1;
       smokePuff(top, k, gust, Math.sin(now * 0.9 + i * 2 + top.seed) * CH.wobble, puff);
-      oval(ctx, puff.x, puff.y, puff.r, puff.r * 0.86, mix(CH.tint[0], CH.tint[1], t, CH.alpha * top.strength * (1 - k)));
+      drawPuff(ctx, puff.x, puff.y, puff.r, puff.r * 0.86, CH.tint, t, CH.alpha * top.strength * (1 - k));
     }
   }
 }
@@ -573,7 +573,7 @@ function plume(ctx, x, y, now, seed, level, t) {
     const px = x + Math.sin(now * 1.3 + i * 2 + seed) * 3 + k * 12;
     const py = y - k * rise;
     const a = (dark ? 0.6 : 0.35) * (1 - k);
-    oval(ctx, px, py, 3.5 + k * 8, 3 + k * 7, dark ? mix(P.smokeDark[0], P.smokeDark[1], t, a) : col('smoke', t, a));
+    drawPuff(ctx, px, py, 3.5 + k * 8, 3 + k * 7, dark ? P.smokeDark : pal('smoke'), t, a);
   }
   if (level === 'fire') {
     for (let i = 0; i < 3; i++) {
@@ -593,8 +593,8 @@ function ruinColumn(ctx, x, y, now, seed, t) {
   for (let i = 0; i < C.puffs; i++) {
     const k = (now * C.speed + i / C.puffs + rnd(seed, 3)) % 1;
     const px = x + Math.sin(now * 0.9 + i * 1.7 + seed) * 2 + k * k * C.lean;
-    oval(ctx, px, y - k * C.rise, C.size[0] + k * C.size[1], C.size[0] * 0.85 + k * C.size[1] * 0.85,
-      mix(C.color[0], C.color[1], t, C.opacity * day * (1 - k * 0.7) * Math.min(1, k * 6)));
+    drawPuff(ctx, px, y - k * C.rise, C.size[0] + k * C.size[1], C.size[0] * 0.85 + k * C.size[1] * 0.85,
+      C.color, t, C.opacity * day * (1 - k * 0.7) * Math.min(1, k * 6));
   }
 }
 

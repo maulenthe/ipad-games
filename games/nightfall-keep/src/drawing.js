@@ -1,4 +1,4 @@
-import { alpha, THEME } from './theme.js';
+import { alpha, mix, THEME } from './theme.js';
 
 export function synergyText({ effect, amount }, compact = false) {
   if (effect === 'income') return '+' + amount + ' Gold am Morgen';
@@ -49,6 +49,48 @@ export function drawPool(ctx, x, y, rx, ry, opacity, pool = warmPool()) {
   ctx.drawImage(pool, x - rx, y - ry, 2 * rx, 2 * ry);
   ctx.globalAlpha = before;
   ctx.globalCompositeOperation = 'source-over';
+}
+
+const puffs = new Map();
+
+/** NK-168: night blend t rounded to `THEME.puff.steps` steps, so each smoke colour pair makes only a few puff pictures. */
+export function puffStep(t) {
+  return Math.round(Math.min(1, Math.max(0, t)) * THEME.puff.steps) / THEME.puff.steps;
+}
+
+/** NK-168: a soft puff of smoke in colour pair `colors` at blend t (made once per colour and step): a full core,
+ *  a cloud-soft edge (no hard ring) and a lighter top on the side of the light. */
+function puffPicture(colors, t) {
+  const key = colors[0] + colors[1] + t;
+  let pic = puffs.get(key);
+  if (pic) return pic;
+  const U = THEME.puff;
+  const n = U.size; const h = n / 2;
+  pic = document.createElement('canvas');
+  pic.width = pic.height = n;
+  const c = pic.getContext('2d');
+  const body = c.createRadialGradient(h, h, 0, h, h, h);
+  for (const [at, a] of U.stops) body.addColorStop(at, mix(colors[0], colors[1], t, a));
+  c.fillStyle = body;
+  c.fillRect(0, 0, n, n);
+  const [lx, ly, lr, la] = U.light;
+  const lit = c.createRadialGradient(n * lx, n * ly, 0, n * lx, n * ly, n * lr);
+  lit.addColorStop(0, alpha(U.lightColor, la * (1 - t)));
+  lit.addColorStop(1, alpha(U.lightColor, 0));
+  c.fillStyle = lit;
+  c.fillRect(0, 0, n, n);
+  puffs.set(key, pic);
+  return pic;
+}
+
+/** Draws one soft smoke puff with radii rx, ry around (x, y); `opacity` 0..1 on top of the current globalAlpha. */
+export function drawPuff(ctx, x, y, rx, ry, colors, t, opacity) {
+  if (opacity <= 0.01) return;
+  const k = THEME.puff.scale;
+  const before = ctx.globalAlpha;
+  ctx.globalAlpha = before * Math.min(1, opacity);
+  ctx.drawImage(puffPicture(colors, puffStep(t)), x - rx * k, y - ry * k, 2 * rx * k, 2 * ry * k);
+  ctx.globalAlpha = before;
 }
 
 export function oval(ctx, x, y, rx, ry, color, rotation = 0) {

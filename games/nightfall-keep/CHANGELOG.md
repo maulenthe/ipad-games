@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.131.0 · 2026-12-15 · Weicher Rauch, kantige Felsen
+
+- Rauch sieht jetzt aus wie Rauch: Aus Kaminen, Feindlagern, Ruinen und brennenden Gebäuden steigen weiche Wölkchen ohne harten Rand auf. Am Tag schimmert ihre Oberseite hell im Licht.
+- Der violette Rauch über den Feindlagern zeigt weiter, wie schwer der Angriff wird (höher = mehr Gegner). Er färbt sich beim Aufsteigen von dunkel zu hell.
+- Felsen sind jetzt kantige Steine statt runder grauer Kugeln: mit heller Oberseite, dunkler Seite, einem Riss und Moos. Das gilt für Felsgruppen, Bachsteine und Steine am Berg.
+
 ## v0.130.2 · 2026-12-15 · Genauere Test-Partien
 
 - Keine Änderung im Spiel. Die Test-Partien, mit denen wir die Schwierigkeit messen, stellen ihren ersten Bogenturm nicht mehr auf den Platz der Mauer. Die Messung zeigt jetzt genauer, wie schwer eine Karte für einen guten Spieler ist.

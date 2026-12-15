@@ -152,8 +152,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 89. ~~**NK-165 Meister stehen auf Stein (v0.130.0, 3.0 Punkt 3/6, Grundsatz 4)**~~ – erledigt: `drawPlinth`/`plinthStones` in `village-props.js` (Pflastersockel unter jedem Gebäude der Stufe 3 außer Mauer-Bauten), Aufruf in `drawBuilding` (`render.js`) im skalierten Bild, Werte `THEME.village.plinth`. Test in `village-props.test.js`.
 90. ~~**NK-166 Sockel aus Sandstein (v0.130.1, QA-Spaß 15.12.)**~~ – erledigt: `THEME.village.plinth` warm (Sandstein) mit dunklen Fugen (`joint` um jeden Stein in `drawPlinth`), breiter (`rx` 26). Test in `village-props.test.js` (warm, Fugen dunkler).
 91. ~~**NK-167 Bot hält den Mauerplatz frei (v0.130.2, Übergabe 15.12.)**~~ – erledigt: `towers()` in `tests/helpers.js` hält ohne Palisade `CONFIG.placement.spacing` Abstand zu `front(path)`. Nebelmoor „Anspruchsvoll“ Seed 1 fällt in Nacht 9 statt 1 (`BALANCE.md`). Test in `maps.test.js`.
+92. ~~**NK-168 Weicher Rauch, kantige Felsen (v0.131.0, 3.0 Punkt 6)**~~ – erledigt: `drawPuff`/`puffStep` in `drawing.js` (weiches Wölkchen-Bild je Farbpaar und Nachtstufe, `THEME.puff`) für Kamin, Lager, Ruine, Schaden; `rockShape`/`boulder` in `landscape.js` (Facetten, Riss, Moos, `THEME.rock`). Test `stones-smoke.test.js`.
 
-### Übergabenotiz (2026-12-15, v0.130.2)
+### Übergabenotiz (2026-12-15, v0.131.0)
 
 - **Gelände:** `paintLandscape` malt einmal ins statische Bild; Küste `coast.js`, Moor `moor.js`, Winter `frost.js`, Herbst `autumn.js`, Flussaue `ford.js`. Farben `THEME.looks.<look>`.
 - **Bergfried:** Stufe = `castleProjectLevel`; Werte `CONFIG.castle`; Fenster `openKeep`; Burghof `keep-yard.js`.
@@ -161,7 +162,8 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 - **Schilder:** alle über `drawBadge` (`render-signs.js`): `freeRow`, links vom offenen Fenster, über den unteren Knöpfen, unter HUD-Kästen (`ui.coverRects()` → `belowCovers`).
 - **Ausbau sichtbar:** Stufe 2 = Pfad-Bild, Stufe 3 = Pflastersockel (`drawPlinth`) + Größe (`THEME.upgrade.scale`) + Punkte.
 - **Werkzeug:** `window.__game.start(map, seed)`, Bot aus `tests/helpers.js` im Browser per `import()`; `npm test` dauert etwa 8 Minuten.
-- Nächstes: Gebäude-Details per Sprite-Blatt. Balance offen für Mauritz: Normal-Hälfte 2 härter? (NK-161). „Anspruchsvoll“ gemessen (`BALANCE.md`): Nebelmoor 2/5, Klippenwacht 3/5 mit Festung – keine Änderung. `FEEDBACK.md` „Offen“ hat nur noch den 3.0-Auftrag.
+- **Leistung (15.12., headless, DPR 2, 1180×820, `siegeBot` Nacht 10):** Frostmark ≈ 21 ms JS je Bild, Graupass ≈ 8 ms. Der Sprung liegt am Software-Raster (eine Ebene weglassen → 8 ms), nicht an einer Funktion; auf dem iPad prüfen, bevor mehr Schmuck kommt.
+- Nächstes: Gebäude-Details (Sprite-Blatt passt nicht zu `style.txt` „Single object“ – lieber Einzelbilder oder Canvas). Balance offen für Mauritz: Normal-Hälfte 2 härter? (NK-161). „Anspruchsvoll“ gemessen (`BALANCE.md`): Nebelmoor 2/5, Klippenwacht 3/5 mit Festung – keine Änderung. `FEEDBACK.md` „Offen“ hat nur noch den 3.0-Auftrag.
 
 ## Frühere Prüfpunkte
 

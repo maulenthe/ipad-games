@@ -267,7 +267,11 @@ test('NK-156: by day a tall smoke column rises over a ruin and a tap on it opens
   assert.ok(!onRuinColumn({ ...ruin, building: { ...ruin.building, ruined: false, hp: 60 } }, 105, 20), 'a standing house has no column');
   const tops = (t) => {
     let top = Infinity;
-    const ctx = new Proxy({}, { get: (_, k) => (k === 'ellipse' ? (x, y) => { top = Math.min(top, y); } : () => {}), set: () => true });
+    // NK-168: smoke puffs are soft pictures (drawImage); their centre is the puff's height. A stub canvas stands in for the DOM.
+    const stub = () => new Proxy({}, { get: (_, k) => (k === 'createRadialGradient' ? () => ({ addColorStop() {} }) : () => {}), set: () => true });
+    globalThis.document ??= { createElement: () => ({ getContext: stub }) };
+    const ctx = new Proxy({}, { get: (_, k) => (k === 'ellipse' ? (x, y) => { top = Math.min(top, y); }
+      : k === 'drawImage' ? (img, x, y, w, h) => { top = Math.min(top, y + h / 2); } : () => {}), set: () => true });
     drawDamage(ctx, { slots: [ruin], castle: { hp: 1, maxHp: 1 } }, 3.3, t, 0);
     return top;
   };
