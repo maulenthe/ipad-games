@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.133.0 · 2026-12-15 · Ein Ring aus Stein für Stufe 2
+
+- Gebäude auf Stufe 2 stehen jetzt in einem Ring aus Bordsteinen; innen wächst noch Gras. Auf Stufe 3 wird daraus der volle Sandstein-Sockel mit Pflaster.
+- So siehst du auf einen Blick, welche Gebäude schon ganz ausgebaut sind und wo noch eine Stufe frei ist.
+
 ## v0.132.0 · 2026-12-15 · Ruhige Wiese, lebendige Ränder
 
 - Die Wiese ist ruhiger: Grasbüschel wachsen jetzt dort, wo im Bilderbuch etwas los ist – am Waldrand, am Bachufer, am Fuß der Hügel, am Straßenrand und an den Felsen. Auf der freien Wiese steht nur hier und da ein Büschel.

@@ -311,6 +311,23 @@ test('NK-165: a master-stage building stands on a cobbled plinth – same cobble
   }
 });
 
+test('NK-169: level 2 draws only the stone kerb – no fill inside, joints dashed, by day and night', async () => {
+  const { drawPlinth } = await import('../src/village-props.js');
+  const L = THEME.village.plinth;
+  for (const t of [0, 1]) {
+    const calls = { fill: 0, stroke: 0, dash: [] }; const strokes = [];
+    const ctx = new Proxy({}, {
+      get: (_, k) => (k === 'fill' ? () => calls.fill++ : k === 'stroke' ? () => calls.stroke++ : k === 'setLineDash' ? (d) => calls.dash.push(d) : () => {}),
+      set: (_, k, v) => { if (k === 'strokeStyle') strokes.push(v); return true; },
+    });
+    drawPlinth(ctx, { id: 5, x: 0, y: 0 }, t, true);
+    assert.equal(calls.fill, 0, 'grass stays visible inside the kerb');
+    assert.equal(calls.stroke, 3, 'side band, mortar, kerb stones');
+    assert.deepEqual(calls.dash, [L.kerbDash, []], 'dash set for the stones and reset');
+    assert.ok(strokes.every((f) => !String(f).includes('NaN')));
+  }
+});
+
 test('QA 15.12.: the master plinth is warm sandstone with dark joints – it stands out from grey towers and green grass', () => {
   const L = THEME.village.plinth;
   const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));

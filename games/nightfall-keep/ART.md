@@ -110,4 +110,4 @@ In der Karte zeichnet die Burg ihr Bild aus `assets/keep-castle.png`. Aufgerüst
 
 Das Wachtor nutzt `assets/gatehouse.png`. Der Sockel liegt quer zur Straße, das Bild bleibt aufrecht. Vor dem Bau markiert der Kreis den Bereich, in dem Truppen vom Tor profitieren.
 
-Hof, Palisade, Mine und Holzfäller haben eigene Sprites. Die Palisade liegt quer zur Straße. Wimpel zeigen den Ausbaupfad, Punkte und Rauten zeigen die Turmstufe. Die Startkamera rückt die Burg ins Zentrum. Nach der ersten Nacht hält die Kamera den markierten Nachbarn sichtbar.
+Hof, Palisade, Mine und Holzfäller haben eigene Sprites. Die Palisade liegt quer zur Straße. Wimpel zeigen den Ausbaupfad, Punkte und Rauten zeigen die Turmstufe. Sockel (`THEME.village.plinth`): Stufe 3 steht auf einem Sandstein-Sockel mit Pflaster (NK-165), Stufe 2 nur auf dem Bordstein-Ring mit Fugen, innen bleibt Gras (NK-169) – so sieht der Spieler, was noch ausbaubar ist. Die Startkamera rückt die Burg ins Zentrum. Nach der ersten Nacht hält die Kamera den markierten Nachbarn sichtbar.

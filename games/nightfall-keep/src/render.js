@@ -603,7 +603,8 @@ export function createRenderer(canvas) {
     const scale = baseScale * THEME.upgrade.scale[b.level];
     ctx.translate(s.x, s.y); ctx.scale(scale, scale); ctx.translate(-s.x, -s.y);
     // NK-165: the master stage stands on a cobbled stone plinth – level 3 reads at a glance, not only by size.
-    if (b.level >= 3 && CONFIG.buildings[b.type].slot !== 'wall') drawPlinth(ctx, s, blend);
+    // NK-169: level 2 gets only the kerb, so an open stage reads at a glance too.
+    if (b.level >= 2 && CONFIG.buildings[b.type].slot !== 'wall') drawPlinth(ctx, s, blend, b.level === 2);
     if (b.type === 'house') {
       // The picture's door looks to the lower left: a house whose lane leaves to the right is mirrored (door to the lane).
       const lane = villageLanes(state).find(l => l.seed === s.id);

@@ -284,7 +284,7 @@ export const THEME = {
     // NK-165 master stage (level 3): the building stands on a low cobbled plinth (rx × ry world px, `rise` px high,
     // `drop` px below the slot centre), cobbles in two rings; colours [day, night]. QA 15.12.: warm sandstone with dark
     // joints (`mortar`, `joint` px around each cobble) – grey on grey did not stand out from the towers and the grass.
-    plinth: { rx: 26, ry: 12, rise: 4, drop: 15, cobbles: 12, cobble: [2.6, 3.8], joint: 0.9,
+    plinth: { rx: 26, ry: 12, rise: 4, drop: 15, cobbles: 12, cobble: [2.6, 3.8], joint: 0.9, kerb: 5, kerbDash: [7, 1.6],
       side: ['#9c6a3c', '#3f3a4a'], top: ['#d9a86a', '#6b6070'], stone: ['#efcd92', '#80748a'], mortar: ['#5e4127', '#2a2835'] },
     // NK-153 a ruin reads as a burnt house: a broken stone footing (`half` world px, stubs `stub` high), two charred posts
     // (`post` high), rubble in [day, night] stone, and embers that glow red at night (`emberGlow` = pool opacity at full night).

@@ -503,12 +503,27 @@ export function plinthStones(seed) {
 }
 
 const plinthCache = new Map();
-/** NK-165: a low cobbled stone plinth under a building at the master stage (level 3); t = 0 day .. 1 night. */
-export function drawPlinth(ctx, s, t) {
+/** NK-165: a low cobbled stone plinth under a building at the master stage (level 3); t = 0 day .. 1 night.
+ *  NK-169: `half` (level 2) draws only the stone kerb – grass stays inside, so the player sees one more stage is open. */
+export function drawPlinth(ctx, s, t, half = false) {
   const L = P.plinth;
+  const x = s.x, y = s.y + L.drop;
+  if (half) {
+    const rx = L.rx - L.kerb / 2, ry = L.ry - L.kerb / 2;
+    ctx.lineWidth = L.kerb;
+    for (const [dy, c] of [[L.rise, L.side], [0, L.mortar]]) {
+      ctx.strokeStyle = mix(c[0], c[1], t);
+      ctx.beginPath(); ctx.ellipse(x, y + dy, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    // Kerb stones: the light stone with short mortar joints between them.
+    ctx.lineWidth = L.kerb - 2; ctx.strokeStyle = mix(L.stone[0], L.stone[1], t);
+    ctx.setLineDash(L.kerbDash);
+    ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    return;
+  }
   let stones = plinthCache.get(s.id);
   if (!stones) { stones = plinthStones(s.id); plinthCache.set(s.id, stones); }
-  const x = s.x, y = s.y + L.drop;
   oval(ctx, x, y + L.rise, L.rx, L.ry, mix(L.side[0], L.side[1], t));
   oval(ctx, x, y, L.rx, L.ry, mix(L.mortar[0], L.mortar[1], t));
   oval(ctx, x, y, L.rx - 2, L.ry - 1.5, mix(L.top[0], L.top[1], t));
