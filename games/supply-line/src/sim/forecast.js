@@ -12,6 +12,7 @@ import { def } from './network.js';
 import { ammoBalance, madeOf } from './supply.js';
 import { crossbowRoom, towerRoom } from './challenge.js';
 import { capOf } from './tech.js';
+import { airStarve } from './airstarve.js';
 import { getNetwork } from './network.js';
 
 const DT = 1 / CONFIG.sim.tickRate;
@@ -84,7 +85,7 @@ export function forecastStart(state, { realOnly = false, now = false, lead = 0 }
   if (!s) return null;
   // Both copies start from the same moment (the live state goes on while the job runs in slices).
   return { s, full: realOnly ? null : startCopy(state, wait), pre: [wait, wait], realDone: false, wave: state.wave + 1, ticks: 0, fullTicks: 0,
-    used0: usedNow(s), done: false, failed: false };
+    used0: usedNow(s), made0: { ...(s.stats?.made ?? {}) }, done: false, failed: false };
 }
 
 /**
@@ -183,6 +184,8 @@ export function forecastResult(state, job) {
   res.storm = res.lives > 0 ? stormCause(state, job.s) : null; // QA 08.12. (Hafenfestung W18): „✗ Sturm Nordtor“
   res.brood = res.lives > 0 ? broodCause(job.s, res.lives) : null; // QA 09.12. (Polarnacht W25): „✗ Dampfkoloss fällt zu spät“
   res.air = res.lives > 0 ? airCause(state, job.s, res.lives) : null; // QA-SOFORT 15.12. (Gletscher W20): „✗ Flieger brechen durch“
+  // QA-SOFORT 15.12. (Gletscher W20, v0.358.5): the flak works gets no iron – „baue Flak“ alone is a dead end.
+  res.starve = res.air ? airStarve(state, job.s, job.made0, (job.ticks * DT) / 60, res.needs) : null;
   if (c.ok) return res;
   // QA 07.12. (Frostsee W8): towers that stand (almost) the whole wave empty, and why at their maker.
   res.emptyIds = emptyIds(c, res.waveTime);

@@ -6,9 +6,14 @@ import { forecastLine, forecastLevel, forecastHead, barLevel, needBar, livesCaus
 import { missingLink, linkAdvice } from './sim/supply.js';
 import { supplyCheck, supplyLine } from './sim/stats.js';
 import { forecastable } from './sim/forecast.js';
-import { forecastAmmoCause, armorWord, stormLine, broodLine, broodAct, airWord } from './sim/breach.js';
+import { forecastAmmoCause, armorWord, stormLine, broodLine, broodAct, airWord, airName } from './sim/breach.js';
 import { supplyStep, stepTarget } from './netplan.js';
 import { poleToShow } from './sim/chainplan.js';
+
+/** „Flieger brechen durch · Flakwerk braucht Eisen“ – flyers are the cause and the works of the flak lacks an input. */
+export function starveWord(air, starve) {
+  return `${airName(air)} · ${t('{maker} braucht {good}', { maker: CONFIG.buildings[starve.maker].name, good: CONFIG.goods[starve.good]?.name ?? starve.good })}`;
+}
 
 /**
  * deps: fc (forecast run state, `fc.shown`), cover (map watch, `cover.shown`), advise() (build steps on this
@@ -104,7 +109,13 @@ export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice
         // QA-SOFORT 15.12. (Gletscher W20): flyers cost most lives – the head names them and their counter, as the
         // defeat window does (breach.js airCause); no crossbow advice beside it. QA-SOFORT 15.12. (W20, v0.358.0): no ammo
         // bar either – „Bolzen/min 300 von 1.108“ under „baue Flak“ was a second recipe.
-        else if (f.air && powerFirst && !f.armor && !cover.shown?.low) Object.assign(out, { air: f.air, armor: null, cause: airWord(st, f.air), detail: out.cause ?? out.detail, hint: null, fire: false, go: null, need: null });
+        else if (f.air && powerFirst && !f.armor && !cover.shown?.low) {
+          Object.assign(out, { air: f.air, armor: null, cause: airWord(st, f.air), detail: out.cause ?? out.detail, hint: null, fire: false, go: null, need: null });
+          // QA-SOFORT 15.12. (Gletscher W20, v0.358.5): 7 flak stood empty – the works gets no iron. The line names the
+          // works and its input, „Mine ›“ glides to a free tile for the root of the chain and chooses it (sim/airstarve.js).
+          if (f.starve) Object.assign(out, { cause: starveWord(f.air, f.starve), show: true, pole: f.starve.spot ? { ...f.starve.spot, field: true } : null,
+            go: f.starve.spot ? `${CONFIG.buildings[f.starve.root].short ?? CONFIG.buildings[f.starve.root].name} ›` : null });
+        }
         return out;
       }
       // QA 07.12. (Kohlental W10–W13, „Prognose: 4 % leer“ and a rat without effect): a wave that costs no life holds.

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.358.6 – 2026-12-15 · Flak braucht Eisen
+- **Die Vorschau prüft vor „baue Flak“, ob das Flakwerk Eisen für mehr Flak hat.** Auf dem Gletscher in Welle 20 bekam das Flakwerk kein Eisen, weil die Gießerei das wenige Eisen zuerst nahm. Vorher stand dort „Flieger brechen durch · baue Flak“, und 7 neue Flak blieben leer. Jetzt steht dort „Flieger brechen durch · Flakwerk braucht Eisen“.
+- **„Mine ›“ führt zum Anfang der Kette.** Der Knopf fährt zu einem freien Erzfeld an der Nordader und wählt die Erzmine. Mit einer Mine mehr und 3 Flak hält Welle 20 ohne Verlust. Danach sagt die Vorschau wieder „baue Flak“.
+- **Die Munitions-Leiste sagt „reicht“ nur für Flak, die das Werk wirklich versorgt.** Bekommt das Flakwerk zu wenig Eisen, zählt die Leiste, was es wirklich herstellt, und sagt „zu wenig“ mit der Notiz „Flakwerk bekommt zu wenig Eisen“.
+
 ## v0.358.5 – 2026-12-15 · Ein Befund, eine Aussage
 - **Ein Tipp auf die Munitions-Leiste bleibt auf der Leiste.** Vorher ging der Tipp auf „Bolzen zu wenig → +6 Sägewerke“ durch auf die Karte: Der Turm-Geist sprang unter die Leiste, und es kam „Außerhalb des Netzes“.
 - **Das Turm-Fenster sagt „leer“, wenn der Rest nicht für einen Schuss reicht.** Vorher stand oben „Keine Munition“ und darunter „1 / 30 leer in W27“.

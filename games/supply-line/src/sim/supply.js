@@ -241,6 +241,17 @@ export function forecastNext(f) {
   return f.ok || !(f.lives > 0) ? 'ok' : 'short';
 }
 
+/**
+ * QA-SOFORT 15.12. (Gletscher W20: „Schrapnell reicht“, then 7 flak stood empty): when the forecast saw the works of
+ * this tower's ammo short of an input (sim/airstarve.js), the bar counts what it really made, not what its recipe could
+ * make, and names the gap („Flakwerk bekommt zu wenig Eisen“). Returns b.
+ */
+export function starveBalance(b, starve) {
+  if (!b?.tower || !starve || !CONFIG.buildings[starve.maker].recipe.out[b.good] || starve.made >= b.made) return b;
+  const good = CONFIG.goods[starve.good]?.name ?? starve.good;
+  return Object.assign(b, { made: starve.made, fix: null, alt: null, starve: t('{maker} bekommt zu wenig {good}', { maker: CONFIG.buildings[starve.maker].name, good }) });
+}
+
 export function balanceLevel(b) {
   const made = b.tower ? b.made : b.newMade;
   const need = b.tower ? b.withNew : b.need;

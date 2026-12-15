@@ -40,7 +40,8 @@ test('Gletscher STAY_G W17, chain to the north vein, then no build: preview and 
   const sp = createSupplyPreview({ fc: { shown: f }, cover: { shown: null }, advise: () => true, crossbowFix: () => null,
     duelAdvice: () => ({ text: 'Baue 6 Armbrüste' }), slowStep: () => null, goldPreview: () => null, checkedNow: () => undefined });
   const out = sp(pre);
-  assert.equal(out.cause, 'Flieger brechen durch · baue Flak');
+  // QA-SOFORT 15.12. (v0.358.5): here the flak works gets no iron – the line names the works (tests/airstarve.test.js)
+  assert.equal(out.cause, 'Flieger brechen durch · Flakwerk braucht Eisen');
   assert.equal(out.hint, null, 'no crossbow advice beside it');
   assert.equal(out.need, null, 'no ammo bar beside it (QA 15.12.: „Bolzen/min 300 von 1.108“ was a second recipe)');
   assert.equal(previewVerdict(null, out).text, `✗ Flieger brechen durch · −${f.lives} ♥`);

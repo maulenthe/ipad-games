@@ -1344,7 +1344,7 @@ export function createUI(root, handlers) {
         lastGold = -1; // re-check „poor“
       }
       const ukey = `${[...unlocked].join()}|${available ? [...available].join() : ''}`;
-      const bkey = balance ? `${balance.made}|${balance.need}|${balance.withNew}|${balance.newMade}|${balance.fix?.types.join() ?? ''}|${balance.fix?.counts?.join() ?? ''}|${balance.fix && balance.gold < balance.fix.cost ? balance.gold : ''}|${balance.alt?.text ?? ''}|${balance.next ?? ''}` : '';
+      const bkey = balance ? `${balance.made}|${balance.need}|${balance.withNew}|${balance.newMade}|${balance.fix?.types.join() ?? ''}|${balance.fix?.counts?.join() ?? ''}|${balance.fix && balance.gold < balance.fix.cost ? balance.gold : ''}|${balance.alt?.text ?? ''}|${balance.next ?? ''}|${balance.starve ?? ''}` : '';
       const lkey = limits ? JSON.stringify(limits) : '';
       if (lkey !== lastLimKey) {
         lastLimKey = lkey;

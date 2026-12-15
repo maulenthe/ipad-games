@@ -77,6 +77,7 @@ export function renderBalance(box, b) {
   const head = el('div', { class: 'bal-head' }, goodIcon(b.good, 16), el('span', {}, unit, el('i', { class: 'pm' }, t(' pro Minute'))),
     el('em', {}, tight ? t('knapp') : short ? t('zu wenig') : idle ? t('noch kein Bedarf') : t('reicht')));
   if (!b.tower && b.newMade <= b.made && b.missing) head.append(el('small', {}, t('kein Zuwachs: {what} fehlt', { what: b.missing })));
+  if (b.starve) head.append(el('small', {}, b.starve)); // QA-SOFORT 15.12. (Gletscher W20): „Flakwerk bekommt zu wenig Eisen“
   // QA 2026-12-01: when short, one line says what closes the gap and how much it brings (sim/supply.js fixFor).
   if (short && b.fix) {
     const closes = madeTo + b.fix.gain >= needTo;

@@ -5,7 +5,7 @@ import { CONFIG } from './config.js';
 import { t, low } from './i18n.js';
 import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult, fireStep, callRange } from './sim/forecast.js';
 import { trialStep, trialSteps, trialStart, trialStepJob, trialResult, trialBetter, duelFireSteps, duelBetter, firePrice, goldPlanStart, goldPlanBetter } from './sim/trial.js';
-import { ammoBalance, forecastNext } from './sim/supply.js';
+import { ammoBalance, forecastNext, starveBalance } from './sim/supply.js';
 import { forecastAmmoCause } from './sim/breach.js';
 import { supplyStep } from './netplan.js';
 import { fireFirst, goldPlanView, finaleView, finaleUpLine, finaleBusy } from './wavebar.js';
@@ -77,7 +77,9 @@ export function createForecastRun(host) {
     if (!bal) return null;
     bal.gold = Math.floor(state.gold); // the fix line says when its price is more than the gold
     if (f) { bal.next = forecastNext(f); bal.nextWave = f.wave; }
-    return bal;
+    // QA-SOFORT 15.12. (Gletscher W20: „Schrapnell reicht“, then 7 flak stood empty): when the works of this ammo gets
+    // too little of an input, the bar counts what it really made in the forecast, not what its recipe could make.
+    return starveBalance(bal, f?.starve);
   }
 
   /** SL-041: the forecast of the next wave, or null while it runs. */

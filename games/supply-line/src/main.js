@@ -434,7 +434,7 @@ const ui = createUI(document.getElementById('ui'), {
     // pennant once (ART AG2) and choose the tower whose Kettenplan runs over the poles.
     tool = pole.tower; ghost = null; selectedId = null;
     glideTo({ x: (pole.col + 0.5) * T, y: (pole.row + 0.5) * T, zoom: cam.zoom });
-    renderer.wavePole(pole.col, pole.row, performance.now() / 1000);
+    if (!pole.field) renderer.wavePole(pole.col, pole.row, performance.now() / 1000); // field: a free tile (sim/airstarve.js)
   },
   /** QA-Spaß 06.12. (Frostsee): ★ from the wave preview – this works first, the rivals lose their ★. */
   onSteer(id, rivals) {

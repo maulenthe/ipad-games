@@ -1,0 +1,81 @@
+// QA-SOFORT 15.12. (Gletscher W20, v0.358.5): „baue Flak“ led into a dead end – the flak works got no iron, seven new flak
+// stood empty. The preview names the works and its input, „Mine ›“ leads to a free tile at the vein, and the build bar
+// counts what the works really makes.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { playBot, DT } from './helpers.js';
+import { STAY_G } from './bots-glacier.js';
+import { chainPlan } from '../src/sim/chainplan.js';
+import { applyAction } from '../src/sim/actions.js';
+import { step, isOver } from '../src/sim/state.js';
+import { forecastRun } from '../src/sim/forecast.js';
+import { ammoBalance, starveBalance, balanceLevel, forecastNext } from '../src/sim/supply.js';
+import { createSupplyPreview } from '../src/supplypreview.js';
+import { EN } from '../src/lang/en.js';
+
+// QA's state: STAY_G to W17, the Kettenplan to the north vein, W18 and W19 played – the build phase before W20.
+let s = null;
+playBot(STAY_G, { mapId: 'gletscher', rules: 'campaign', spend: true, untilWave: 18, onWave: (st) => { if (st.wave === 17) s = JSON.parse(JSON.stringify(st)); } });
+for (const st of chainPlan(s, 'mortar').steps) applyAction(s, { type: 'build', building: st.type, col: st.col, row: st.row });
+while (!isOver(s) && !(s.phase === 'build' && s.wave === 19)) step(s, DT);
+const PRE = JSON.stringify(s);
+const FLAK = [[20, 21], [19, 21], [21, 21]]; // under the air route (row 21), in the forefield
+
+function after(builds) {
+  const t = JSON.parse(PRE);
+  for (const [type, col, row] of builds) assert.ok(applyAction(t, { type: 'build', building: type, col, row }).ok, `${type} ${col},${row}`);
+  return t;
+}
+function playW20(t) {
+  const l0 = t.lives;
+  while (!isOver(t) && t.wave < 20) step(t, DT);
+  while (!isOver(t) && t.phase === 'wave') step(t, DT);
+  return l0 - Math.max(0, t.lives);
+}
+const preview = (f) => createSupplyPreview({ fc: { shown: f }, cover: { shown: null }, advise: () => false, crossbowFix: () => null,
+  duelAdvice: () => null, slowStep: () => null, goldPreview: () => null, checkedNow: () => undefined });
+
+test('Gletscher W20: the flak works gets no iron – the preview names it and „Mine ›“ leads to the north vein', () => {
+  const pre = JSON.parse(PRE);
+  assert.equal(pre.wave, 19);
+  const f = forecastRun(pre);
+  assert.equal(f.air?.type, 'flyer');
+  assert.equal(f.starve?.maker, 'flakworks', JSON.stringify(f.starve));
+  assert.equal(f.starve.good, 'iron');
+  assert.equal(f.starve.root, 'mine', 'smelters lack ore, the mine is the root');
+  const { col, row } = f.starve.spot;
+  assert.ok(col >= 19 && col <= 21 && row <= 2, `a free tile at the north vein: ${col},${row}`);
+  const out = preview(f)(pre);
+  assert.equal(out.cause, 'Flieger brechen durch · Flakwerk braucht Eisen');
+  assert.equal(out.go, 'Mine ›');
+  assert.equal(out.show, true);
+  assert.deepEqual(out.pole, { col, row, tower: 'mine', field: true });
+  for (const k of ['{maker} braucht {good}', '{maker} bekommt zu wenig {good}', 'Bauplatz zeigen']) assert.ok(EN.text[k], k);
+});
+
+test('Gletscher W20: the old recipe (3 flak) still loses, the mine the preview shows and 3 flak hold', () => {
+  const flakOnly = playW20(after(FLAK.map(([c, r]) => ['flak', c, r])));
+  assert.ok(flakOnly >= 8, `3 flak without iron: −${flakOnly} ♥`);
+  const spot = forecastRun(JSON.parse(PRE)).starve.spot;
+  // with the mine alone the iron flows – the preview says „baue Flak“ again
+  const mined = after([['mine', spot.col, spot.row]]);
+  const f = forecastRun(mined);
+  assert.equal(f.starve, null, JSON.stringify(f.starve));
+  assert.equal(preview(f)(mined).cause, 'Flieger brechen durch · baue Flak');
+  const both = playW20(after([['mine', spot.col, spot.row], ...FLAK.map(([c, r]) => ['flak', c, r])]));
+  assert.ok(both <= 2, `mine + 3 flak: −${both} ♥`);
+});
+
+test('build bar: „Schrapnell reicht“ only for the flak the works really feeds', () => {
+  const pre = JSON.parse(PRE);
+  const f = forecastRun(pre);
+  const raw = ammoBalance(pre, 'flak', f.needs);
+  assert.ok(raw.made >= raw.withNew, `the recipe says enough: ${raw.made} ≥ ${raw.withNew}`);
+  const bal = starveBalance({ ...raw, next: forecastNext(f) }, f.starve);
+  assert.equal(bal.made, f.starve.made);
+  assert.equal(balanceLevel(bal), 'short', 'zu wenig');
+  assert.equal(bal.starve, 'Flakwerk bekommt zu wenig Eisen');
+  // other ammo is not touched
+  const bolts = ammoBalance(pre, 'crossbow', f.needs);
+  assert.deepEqual(starveBalance({ ...bolts }, f.starve), { ...bolts });
+});
