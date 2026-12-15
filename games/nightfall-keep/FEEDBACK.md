@@ -10,6 +10,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA-Spaß, 2026-12-15) **„Hier geht noch was“ (v0.134.0): Note 5/10.** Gespielt per Playwright (1180 × 820, Touch, Deutsch): Graupass Tag 2 nach dem Smoke-Dorf (Bogenturm, Haus, Palisade, 87 Gold), Zoom 1,6. Keine Konsolenfehler. Was trägt: Am Haus liegt vorne ein goldener Bogen. Die Idee „hier kann ich ausbauen“ ohne Antippen ist gut. Was nicht trägt: Der Bogen liegt im roten gestrichelten Ring und unter den Schildern „💰 −7“ und „Graupass · 8 Gegner“. Ich lese zuerst das Rot. Am Bogenturm sehe ich keine Marke und weiß nicht, ob das Gold dort nicht reicht. Idee: Die Marke als kleines goldenes „▲“ mit dem Preis der nächsten Stufe an der Seite des Gebäudes, die von der Straße weg zeigt. Rote Warnringe gehen vor, die Marke weicht aus.
+
 
 > **Feature-Entscheidungen des Gesellschafters (07.12., 23:15).** Volle Liste mit Kommentaren: `ENTSCHEIDUNGEN.md`. **Ja zur Probe NK 3.0:** „Graupass-Probe“, „Freier Bau“, „Gewachsenes Gelände“ und „Freie Mauern“ stehen alle auf **Ausbauen** – der Umbau der übrigen Karten ist freigegeben. **Alte Spielstände dürfen gelöscht werden („clean Start“):** Für NK 3.0 ist keine Migration alter Stände nötig; ein alter Stand startet sauber neu (Ausnahme von der Regel „Spielstände nicht brechen“, nur NK 3.0). In der Nacht 07./08.12. baut eine interaktive CEO-Session die Pakete A–C (Sperre beachten).
 

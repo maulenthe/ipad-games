@@ -6,6 +6,11 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-15) Endfenster Gletscher W20 (v0.358.5, 1180 × 820): Links im Kasten „Durchbruch: Flieger · baue Flak“ steht ein leeres graues Quadrat statt des Flak-Symbols. – Vorschlag: `iconCanvas` zeichnet die Flak wie in der Bauleiste.
+- [ ] (QA, 2026-12-15) Endfenster Gletscher W20 (v0.358.5): Der Kasten „Durchbruch: Flieger · baue Flak“ beginnt mit „120 FP lagen ungenutzt: … erforsche z. B. ‚Wartung‘“. Das ist ein zweites Rezept vor dem ersten. – Vorschlag: Flak-Satz zuerst, FP-Satz danach in einer eigenen Zeile.
+- [ ] (QA, 2026-12-15) Gletscher W17 nach „Kette bauen ✓“ (v0.358.5): Der Vorschau-Kopf sagt „✓ hält · +16 ♥“. „+16“ liest sich wie 16 Leben dazu. – Vorschlag: „✓ hält · 16 ♥ bleiben“.
+- [ ] (QA, 2026-12-15) Gletscher W17, Mörser gewählt (v0.358.5, 1180 × 820): In der Munitions-Leiste stößt „95 Gold, fehlen 50“ an den rechten Rand, die „0“ ist halb abgeschnitten. – Vorschlag: Leiste um die Textbreite wachsen lassen oder kürzer „fehlen 50“.
+
 
 - [ ] (QA, 2026-12-15) Bergpass W11 (v0.354.0, 1180 × 820, Zoom 0,6): Die neue Felskante liest sich als dünne Reihe kleiner grauer Steine, wie eine Trockenmauer. Eine Stufe im Land sehe ich nicht. – Vorschlag: dunkles Schattenband unter der Kante (Tal-Seite), Geröll breiter. Art (15.12., 13:37, ART AF-Prüfung): bestätigt, Felskante misst L* 65 (Ziel 55–62) und steht als gerade Spalte gleich großer Blöcke. Werte: Fläche `#8a928a` → `#7c847c`; Blöcke in 2 versetzten Reihen (zweite Reihe 0,2 Felder talwärts, jeder 2. Block, Länge 0,25–0,5 Felder); Schattenband talwärts direkt unter der Kante 0,3 Felder, `rgba(30,40,45,0.22)` → 0; Geröll-Fächer 1,5 → 2 Felder.
 - [x] (QA, 2026-12-15) Gletscher W8 (v0.355.2, 1180 × 820): Im Gold-Chip liegt die fliegende Münze auf der Zahl („7●3“ statt 738). – Vorschlag: Die Münze landet auf dem Symbol links, nicht auf den Ziffern. → erledigt in v0.358.1
