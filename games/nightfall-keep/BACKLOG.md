@@ -154,9 +154,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 91. ~~**NK-167 Bot hält den Mauerplatz frei (v0.130.2, Übergabe 15.12.)**~~ – erledigt: `towers()` in `tests/helpers.js` hält ohne Palisade `CONFIG.placement.spacing` Abstand zu `front(path)`. Nebelmoor „Anspruchsvoll“ Seed 1 fällt in Nacht 9 statt 1 (`BALANCE.md`). Test in `maps.test.js`.
 92. ~~**NK-168 Weicher Rauch, kantige Felsen (v0.131.0, 3.0 Punkt 6)**~~ – erledigt: `drawPuff`/`puffStep` in `drawing.js` (weiches Wölkchen-Bild je Farbpaar und Nachtstufe, `THEME.puff`) für Kamin, Lager, Ruine, Schaden; `rockShape`/`boulder` in `landscape.js` (Facetten, Riss, Moos, `THEME.rock`). Test `stones-smoke.test.js`.
 
-### Übergabenotiz (2026-12-15, v0.131.0)
+### Übergabenotiz (2026-12-15, v0.132.0)
 
-- **Gelände:** `paintLandscape` malt einmal ins statische Bild; Küste `coast.js`, Moor `moor.js`, Winter `frost.js`, Herbst `autumn.js`, Flussaue `ford.js`. Farben `THEME.looks.<look>`.
+- **Gelände:** `paintLandscape` malt einmal ins statische Bild; Büschel, Erdflecken und Blumen verteilt `meadowSpots` (Kanten zuerst, `THEME.meadowCalm`); Küste `coast.js`, Moor `moor.js`, Winter `frost.js`, Herbst `autumn.js`, Flussaue `ford.js`. Farben `THEME.looks.<look>`.
 - **Bergfried:** Stufe = `castleProjectLevel`; Werte `CONFIG.castle`; Fenster `openKeep`; Burghof `keep-yard.js`.
 - **Festung:** `fortress(state).closed` (gemerkt je Bebauung); `ringChoices` plant drei Ringe (bis 700 ms) – nur auf Knopfdruck.
 - **Schilder:** alle über `drawBadge` (`render-signs.js`): `freeRow`, links vom offenen Fenster, über den unteren Knöpfen, unter HUD-Kästen (`ui.coverRects()` → `belowCovers`).
@@ -187,6 +187,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- **NK-170 Ruhige Wiese (v0.132.0, Art 15.12.):** 70 % der Grasbüschel und alle Erdflecken an den Kanten (Wald, Bach, Hügelfuß, Straße, Felsen), freie Wiese höchstens 1 Büschel je 200 px, Blumen in Flecken aus 6–12 Blüten, Hügelkuppe nur Blumen (`meadowSpots`, `THEME.meadowCalm`).
 - **Häuser verschieden (v0.88.0):** Ziegel-, Stroh- und Schindeldach je Bauplatz. NK-086 gemessen: kein Baum steht auf Bauland.
 - **Spuren im Gras (v0.87.0, QA-Spaß 12.12., Auftrag D):** niedergetretenes Gras, wo Gegner liefen, Fußabdrücke auf der Straße, verblasst in zwei Tagen; Hinweis in der Morgenbilanz.
 - **Liebevoller Boden (v0.86.0, Auftrag 3.0 Punkt 6):** Grasbüschel, Klee, Erdflecken, Erdwege mit Spuren, Waldboden mit Büschen, Farnen und Pilzen, Laubkronen aus Bögen, Moos; Tag- und Nachtbild werden überblendet.

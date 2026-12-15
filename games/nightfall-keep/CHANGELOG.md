@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.132.0 · 2026-12-15 · Ruhige Wiese, lebendige Ränder
+
+- Die Wiese ist ruhiger: Grasbüschel wachsen jetzt dort, wo im Bilderbuch etwas los ist – am Waldrand, am Bachufer, am Fuß der Hügel, am Straßenrand und an den Felsen. Auf der freien Wiese steht nur hier und da ein Büschel.
+- Blumen wachsen in kleinen Flecken aus 6 bis 12 Blüten statt einzeln über die ganze Karte verstreut. Auf den Hügeln wachsen oben nur Blumen.
+- So hebt sich die Bauvorschau besser vom Boden ab, und Hügel, Wald und Bach haben einen sichtbaren Rand.
+
 ## v0.131.0 · 2026-12-15 · Weicher Rauch, kantige Felsen
 
 - Rauch sieht jetzt aus wie Rauch: Aus Kaminen, Feindlagern, Ruinen und brennenden Gebäuden steigen weiche Wölkchen ohne harten Rand auf. Am Tag schimmert ihre Oberseite hell im Licht.

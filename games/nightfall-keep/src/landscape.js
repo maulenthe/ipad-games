@@ -146,14 +146,11 @@ function hill(c, [x, y, r], t, i) {
   const H = THEME.hillRelief;
   crescent(c, x, y, r, i, -H.shift, col('hillShade', t, H.shade));
   crescent(c, x, y, r, i, H.rim, col('hillLight', t, H.light));
-  for (let k = 0; k < 10; k++) {
+  // Only flowers on the top (NK-170): the grass clumps sit at the hill's foot (meadowSpots).
+  for (let k = 0; k < 10; k += 2) {
     const a = rnd(i * 31 + k, 1) * TAU; const d = r * (0.25 + rnd(i * 31 + k, 2) * 0.6);
     const fx = x + Math.cos(a) * d; const fy = y + Math.sin(a) * d * 0.85;
-    if (k % 2) {
-      tuft(c, fx, fy, 6);
-    } else {
-      for (let f = 0; f < 3; f++) oval(c, fx + (f - 1) * 5, fy + (f % 2) * 3, 2.3, 1.8, col(k % 4 ? 'flower' : 'blossom', t, 0.9));
-    }
+    for (let f = 0; f < 3; f++) oval(c, fx + (f - 1) * 5, fy + (f % 2) * 3, 2.3, 1.8, col(k % 4 ? 'flower' : 'blossom', t, 0.9));
   }
 }
 
@@ -563,21 +560,13 @@ export function paintLandscape(c, state, T, b, t, pal, live = false) {
     for (const [x, y, ux, uy] of roadCrossings(river.pts, [road])) crossing(c, x, y, ux, uy, river.bridgeWidth, t, river);
   });
 
-  // Flowers and tufts on the open meadow.
+  // NK-170: calm in the middle, detail at the edges – clumps along wood, brook, hill foot, road and rocks,
+  // flowers in a few patches (meadowSpots).
   const reach = T.buildRadius * 2.4;
-  for (let i = 0; i < 900; i++) {
-    const x = (rnd(i, 7) * 2 - 1) * reach; const y = (rnd(i, 8) * 2 - 1) * reach;
-    if (groundAt(T, x, y) !== 'meadow' && groundAt(T, x, y) !== 'hill') continue;
-    if (roads.some((road) => distToPolyline(road, x, y) < 24)) continue;
-    if (i % 3 === 0) {
-      tuft(c, x, y, 5 + rnd(i, 9) * 3);
-    } else if (i % 29 === 1) {
-      dirtPatch(c, x, y, t, i);
-    } else {
-      const color = col(i % 2 ? 'flower' : 'blossom', t, 0.9);
-      for (let k = 0; k < 3; k++) oval(c, x + (rnd(i, k) - 0.5) * 14, y + (rnd(i, k + 3) - 0.5) * 9, 2.4, 1.8, color);
-    }
-  }
+  const spots = meadowSpots(T, roads, reach, !alpine && !winter);
+  for (const [x, y, s] of spots.tufts) tuft(c, x, y, s);
+  spots.dirt.forEach(([x, y], i) => dirtPatch(c, x, y, t, i));
+  for (const [x, y, k] of spots.flowers) oval(c, x, y, 2.4, 1.8, col(k ? 'flower' : 'blossom', t, 0.9));
 
   flushTufts(c, t);
   if (T.look === 'heath') heathCover(c, T, t, roads, reach);
@@ -605,6 +594,73 @@ export function paintLandscape(c, state, T, b, t, pal, live = false) {
     else if (kind === 'mushroom') { mushroom(c, x, y, t); mushroom(c, x + 5, y + 2, t); }
     else tree(c, x, y, s, t, kind, liveCrowns && sway > 0);
   }
+}
+
+/** NK-170: distance from (x, y) to the nearest edge in the land – wood rim, brook bank, hill foot, rock, pool, road edge. */
+export function edgeGap(T, roads, x, y) {
+  const M = THEME.meadowCalm;
+  let d = Math.abs(distToPolyline(T.river.pts, x, y) - T.river.width / 2 - M.bank);
+  for (const set of [T.forests, T.hills, T.rocks, T.pools ?? []]) {
+    for (const [cx, cy, r] of set) d = Math.min(d, Math.abs(Math.hypot(x - cx, y - cy) - r));
+  }
+  for (const road of roads) d = Math.min(d, Math.abs(distToPolyline(road, x, y) - M.roadEdge));
+  return d;
+}
+
+/** NK-170 (Art 15.12.): where grass clumps, bare patches and flowers go. Same clump count as the old even scatter,
+ *  but `edgeShare` of them in a band along the edges (edgeGap < band) and at most one per `cell` on open meadow;
+ *  flowers in patches of 6–12 blossoms, at most one per `patchCell`. `hillTufts` adds the clumps the hills used to carry on their top.
+ *  Returns { tufts: [[x, y, s]], dirt: [[x, y]], flowers: [[x, y, colourKey]] } (render-only, deterministic). */
+export function meadowSpots(T, roads, reach, hillTufts = false) {
+  const M = THEME.meadowCalm;
+  const nearRoad = (x, y, clear) => roads.some((road) => distToPolyline(road, x, y) < clear);
+  const free = (x, y) => groundAt(T, x, y) === 'meadow' && !nearRoad(x, y, M.clearRoad);
+  const at = (i, k) => [(rnd(i, k) * 2 - 1) * reach, (rnd(i, k + 1) * 2 - 1) * reach];
+  // The old count: every third of 900 throws on open grass or a hill, every 29th a bare patch.
+  let count = hillTufts ? T.hills.length * 5 : 0; let dirtCount = 0;
+  for (let i = 0; i < 900; i++) {
+    const [x, y] = [(rnd(i, 7) * 2 - 1) * reach, (rnd(i, 8) * 2 - 1) * reach];
+    const g = groundAt(T, x, y);
+    if ((g !== 'meadow' && g !== 'hill') || nearRoad(x, y, M.clearRoad)) continue;
+    if (i % 3 === 0) count++;
+    else if (i % 29 === 1) dirtCount++;
+  }
+  const tufts = []; const dirt = []; const flowers = [];
+  // Open meadow first: one clump per cell at most, and only up to the share left over by the edges.
+  const cells = new Set();
+  const openGoal = count - Math.round(count * M.edgeShare);
+  for (let i = 0; tufts.length < openGoal && i < count * 4; i++) {
+    const [x, y] = at(i, 91);
+    const cell = `${Math.floor(x / M.cell)},${Math.floor(y / M.cell)}`;
+    if (cells.has(cell) || !free(x, y) || edgeGap(T, roads, x, y) < M.band) continue;
+    cells.add(cell); tufts.push([x, y, 5 + rnd(i, 93) * 3]);
+  }
+  // The edges take the rest, so the count stays the same; bare patches sit there too.
+  for (let i = 0; (tufts.length < count || dirt.length < dirtCount) && i < M.tries; i++) {
+    const [x, y] = at(i, 101);
+    if (!free(x, y) || edgeGap(T, roads, x, y) >= M.band) continue;
+    if (tufts.length < count) tufts.push([x, y, 5 + rnd(i, 103) * 3]);
+    else dirt.push([x, y]);
+  }
+  // Flowers in patches: at most one per patch cell (spread evenly), kept apart from each other.
+  const patches = [];
+  const n0 = Math.ceil(reach / M.patchCell);
+  for (let gx = -n0; gx < n0; gx++) for (let gy = -n0; gy < n0; gy++) for (let k = 0; k < M.patchTries; k++) {
+    const i = (gx + 50) * 1000 + (gy + 50) * 10 + k;
+    const x = (gx + rnd(i, 111)) * M.patchCell; const y = (gy + rnd(i, 112)) * M.patchCell;
+    if (Math.abs(x) > reach || Math.abs(y) > reach || !free(x, y)) continue;
+    if (patches.some(([px, py]) => Math.hypot(px - x, py - y) < M.patchGap)) continue;
+    patches.push([x, y]);
+    const n = M.blossoms[0] + Math.floor(rnd(i, 113) * (M.blossoms[1] - M.blossoms[0] + 1));
+    const main = patches.length % 2;
+    for (let k = 0; k < n; k++) {
+      const a = rnd(i * 13 + k, 115) * TAU; const d = Math.sqrt(rnd(i * 13 + k, 116)) * M.patchR;
+      const fx = x + Math.cos(a) * d; const fy = y + Math.sin(a) * d * 0.6;
+      flowers.push([fx, fy, k % 4 === 3 ? 1 - main : main]);
+    }
+    break;
+  }
+  return { tufts, dirt, flowers };
 }
 
 /** NK-143: where the heath's cover grows – heather mounds [x, y, r] on open ground (flat, also under the village),

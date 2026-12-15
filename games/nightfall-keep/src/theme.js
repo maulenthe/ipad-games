@@ -246,6 +246,10 @@ export const THEME = {
     clearRoad: 24, villageMargin: 40, tracks: 6, trackReach: 260, trackPrints: 40, trackStep: 11, trackWander: 0.18,
     // NK-150 a road over the ice: the repainted brook reaches `reach` px beyond the crossing, footprints every `step` px.
     iceCross: { reach: 30, step: 7 } },
+  // NK-170 calm meadow: share of clumps on edges, edge band and open-meadow cell (world px), road edge and bank offset,
+  // flower patches (at most one per patchCell square, tries per cell, blossoms per patch, radius, gap between patches).
+  meadowCalm: { edgeShare: 0.7, band: 22, cell: 200, clearRoad: 24, roadEdge: 17, bank: 7, tries: 30000,
+    patchCell: 500, patchTries: 12, blossoms: [6, 12], patchR: 22, patchGap: 180 },
   heath: { patches: 90, sprigs: 34, mounds: 4, patchR: [26, 60], gorse: 90, gorseSize: [12, 22], gorseBloom: 16, gorseMargin: 12, birches: 18, clearRoad: 30, villageMargin: 60 },
   forest: { wave: 0.03, glade: 0.62, grow: 0.22, blossom: 0.18, sway: 0.11, swayReach: 2 },
   hillRelief: { shift: 0.09, rim: 0.05, shade: 0.3, light: 0.55 },
