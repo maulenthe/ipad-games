@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.126.2 · 2026-12-15 · Das Lücken-Schild geht mit der Lücke
+
+- Setzt du eine Mauer aus dem Festungs-Plan, verschwindet das rote Schild „🧱 Lücke in der Festung“ sofort. Vorher stand es noch einige Sekunden an der alten Stelle, auch wenn der Ring schon zu war.
+- Die Mauer-Vorschau sagt es jetzt klar: „✓ Kein Gegner geht herum: Der Umweg ist zu lang (+181).“ Vorher klang die grüne Zeile wie eine Warnung.
+
 ## v0.126.1 · 2026-12-15 · Der Festungs-Knopf findet immer die Lücke
 
 - **Tippe auf „Festung“ im Ziel-Kasten, und das Spiel legt die nächste Mauer – jetzt auf allen Karten.** Vorher fand der Plan oft keine Mauer: wenn eine Straße mit Tor im Bogen lag, wenn Häuser dicht an der Lücke standen oder wenn der Weg nach draußen an einer Mauer entlang lief. Das passierte vor allem in Weidenfurt, Nebelmoor, Frostmark, Rabenhöhe und auf der Nachtzinne.

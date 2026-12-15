@@ -138,7 +138,11 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 80. **NK-156 Rauch über der Ruine (QA-Spaß 14.12., Idee):** Am ersten Morgen nach dem Brand steigt über jeder Ruine eine dünne Rauchsäule auf (bei Start-Zoom sichtbar); Tippen darauf öffnet „Wiederaufbauen · Preis“.
 
-### Übergabenotiz (2026-12-15, v0.126.1)
+81. ~~**NK-158 Lücken-Schild und grüne Umweg-Zeile (v0.126.2, QA 15.12.)**~~ – erledigt: `roadFocus.gap` fällt beim Bau einer Mauer weg (`onConfirmPlacement` in `main.js`); Text in `detourLines` (`ui.js`).
+
+82. **NK-157 Zwei Ringe zur Wahl (QA-Spaß 15.12. 7/10):** Heute zieht der Plan den Ring, und der Spieler tippt nur „Bestätigen“. Die Zeile „Festung“ bietet zwei Ringe: eng um die Burg (billig, wenige Tore, Häuser draußen) oder weit um die Höfe (teurer, mehr Tore und Wachen, Häuser geschützt). Beide mit Preis und Zahl der Tore vorher.
+
+### Übergabenotiz (2026-12-15, v0.126.2)
 
 - **Gelände:** `paintLandscape` malt einmal ins statische Bild; Küste `coast.js`, Moor `moor.js`, Winter `frost.js`, Herbst `autumn.js`, Flussaue `ford.js`. Farben `THEME.looks.<look>`.
 - **Bergfried:** Stufe = `castleProjectLevel`; Werte `CONFIG.castle`; Fenster `openKeep`; Burghof `keep-yard.js`.
@@ -146,7 +150,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 - **Ziel-Kasten:** Inhalt nur aus `goalRows` (`hud-goals.js`); neue Ziel-Art = neue Zeile dort + Test.
 - **Schilder:** alle über `drawBadge` (`render-signs.js`): `freeRow`, links vom offenen Fenster, über den unteren Knöpfen.
 - **Werkzeug:** Bild einer Karte: `window.__game.start(map, seed)`, Bot aus `tests/helpers.js` im Browser per `import()` spielen lassen, dann `cam.zoom` setzen. `npm test` dauert etwa 8 Minuten.
-- Nächstes: NK-156 Rauch über der Ruine. Danach Gebäude-Details per Sprite-Blatt.
+- Nächstes: NK-157 Zwei Ringe zur Wahl (echte Entscheidung), dann NK-156 Rauch über der Ruine, dann Gebäude-Details per Sprite-Blatt.
 
 ## Frühere Prüfpunkte
 

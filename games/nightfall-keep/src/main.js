@@ -251,6 +251,8 @@ const ui = createUI(document.getElementById('ui'), {
     const result = dispatch(action);
     if (result.ok) {
       const ring = fortress(state);
+      // QA 15.12.: a new wall moves or closes the gap; the old mark goes.
+      if (placement.wallLine && roadFocus?.gap) roadFocus = null;
       if (placement.wallLine && !wasClosed && ring.closed) ui.showToast(`🏰 Die Festung ist geschlossen! Wachen schießen von ${ring.walls.length} Toren.`);
       placement = null;
       selectSlot(currentGuide() ? null : result.slot);
@@ -315,7 +317,7 @@ const ui = createUI(document.getElementById('ui'), {
       const at = plan.lines[0] ? mid(plan.lines[0]) : plan.gap;
       cam.x = at.x; cam.y = at.y;
       clampCamera(cam);
-      roadFocus = { x: at.x, y: at.y, label: '🧱 Lücke in der Festung', until: performance.now() / 1000 + CONFIG.placement.wallLine.markSeconds };
+      roadFocus = { x: at.x, y: at.y, label: '🧱 Lücke in der Festung', gap: true, until: performance.now() / 1000 + CONFIG.placement.wallLine.markSeconds };
     }
     pickBuilding('palisade');
     const [first] = plan.lines;
@@ -642,7 +644,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // Debug/smoke hook (used by scripts/smoke.mjs). Keep side-effect free for players.
-window.__game = { get state() { return state; }, dispatch, cam, step, selectSlot,
+window.__game = { get state() { return state; }, get roadFocus() { return roadFocus; }, dispatch, cam, step, selectSlot,
   start(campaign, seed = 1) { started = true; ui.closeModal(); setState(createState(seed, 'normal', campaign)); } };
 
 // Smoke run on Graupass: a small village survives night one; then the council (compact iPad) or a night with troops (large iPad).

@@ -461,7 +461,7 @@ export function createUI(root, handlers) {
       const road = detours.length > 1 ? state.paths[pathId].name + ': ' : '';
       if (!detour) return el('p', { class: 'opt-stat ground-on' }, '✓ ' + road + 'Kein Weg herum. Gegner müssen die Mauer brechen.');
       const names = walkersAround(state, pathId, detour).map(type => CONFIG.enemies[type].name);
-      if (!names.length) return el('p', { class: 'opt-stat ground-on' }, '✓ ' + road + 'Der Weg herum ist zu weit (+' + detour.extra + '). Gegner brechen die Mauer.');
+      if (!names.length) return el('p', { class: 'opt-stat ground-on' }, '✓ ' + road + 'Kein Gegner geht herum: Der Umweg ist zu lang (+' + detour.extra + ').');
       return el('p', { class: 'opt-blocked' }, '↷ ' + road + names.join(', ') + ' gehen herum (+' + detour.extra
         + '). Ziehe die Mauer bis an Wald, Felsen oder Bach, stelle Gebäude an ihre Enden oder schließe den Ring mit einer Mauer ohne Straße.');
     });
