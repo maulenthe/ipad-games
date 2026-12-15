@@ -9,7 +9,6 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [NORMAL] (QA-Spaß, 2026-12-14) **Wartende als Zielzeichen (v0.61.6): Note 6/10, Verständlichkeit 5/10.** Gespielt per Playwright (1180 × 820, Touch): Smoke-Stand Berlin–Paris bis Tag 3, keine Konsolenfehler. **Trägt:** Die Karte ist ruhiger als mit Zahlenreihen. **Trägt nicht:** (1) Paris zeigt 6 ▲ und „+“, das Fenster sagt „374 warten“. Ohne Erklärung weiß ich nicht, dass ▲ Berlin heißt und dass ein Zeichen 10 Gäste sind. (2) Die ■ an Berlin liegen halb unter dem Routenfenster. **Idee:** Ein Tipp auf die Zeichen an einer Stadt zeigt eine kurze Zeile „▲ Berlin 60+ · ■ London 30“; das Zeichen hat die Farbe der Route.
 
 
 
@@ -81,6 +80,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 
 ## Übernommen
+
+- [x] [NORMAL] (QA-Spaß, 2026-12-14) Wartende als Zielzeichen (Note 6/10): (1) Ein Tipp auf die Zeichen öffnet den Flughafen mit Zielnamen und Zahlen (v0.61.8); die Anleitung erklärt nach der ersten Route „ein Zeichen = bis zu 10 Wartende, Form der Zielstadt“ → erledigt in v0.61.9. (2) Bei offenem Fenster stehen Name und Zeichen links der Stadt, nicht unter dem Fenster → erledigt in v0.61.9. Die Farbe der Route für Zeichen entfällt: Die Art-Vorgabe (06.12.) hält Zeichen anthrazit.
 
 - [x] [NORMAL] (QA-Spaß, 2026-12-14) Wartende im Preisfenster: v0.61.7 erklärt null passende Sitze und markiert verbleibende Wartende rot. Ein passendes Hangarflugzeug oder die tatsächlichen Leasing- und Tageskosten erscheinen mit Hinweis auf fehlendes Geld.
 

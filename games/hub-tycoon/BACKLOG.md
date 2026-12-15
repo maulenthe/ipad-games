@@ -3,23 +3,14 @@
 Regeln: Oberstes Item in „Jetzt“ zuerst. Pro Session **ein** Item fertig und rund (Akzeptanzkriterien erfüllt, Tests grün).
 Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Richtung steht in `VISION.md` → „Richtung 2.0“. Sie ist verbindlich.
 
-## Übergabenotiz (2026-12-13, HT-Reserve)
+## Übergabenotiz (2026-12-15, HT-Reserve)
 
-- **v0.61.8 vorbereitet:** Ein Tipp auf eine sichtbare Zeichenreihe öffnet den Flughafen mit Zielnamen und genauen Zahlen. Browser-Touch 1180 × 820: Berlins Reihe öffnet „Paris · 220“ und die Zehner-Erklärung, keine Browserfehler. Die durch das Routenfenster verdeckte Reihe und eine echte iPad-Prüfung bleiben offen.
-- **v0.61.7 Wartende im Preisfenster:** Null freie Plätze nennt einen vollen Plan oder den Richtungsengpass; Rot markiert verbleibende Wartende. Freie Hangar-Flugzeuge haben Vorrang, sonst zeigt der Hinweis Leasing- und Tageskosten sowie fehlendes Geld.
-- **Prüfung v0.61.7:** Touch-Lauf 600 s: 20 Entscheidungen, längste Pause 32 s, 20.442 Reisende, 8 Flugzeuge, 1.403.037 €; keine Browserfehler. Die letzte Klarstellung „Flugkosten“ wurde anschließend separat im DOM auf Sichtbarkeit und im gezielten Test geprüft. iPad-Gegenprobe bleibt offen.
-
-- **v0.61.4 Wartende:** Kompakter Preisbalken zeigt die Obergrenze der Plätze und die mindestens verbleibenden Wartenden; die Kaufvorschau nennt Kapazität und Kaufpreis eines freigeschalteten, reichweitenfähigen Flugzeugs. Wirtschaft und Spielstand bleiben gleich.
-- **Prüfung 14.12.:** Am Bildschirm 1180 × 820 blieb der Balken bei 220 Wartenden sichtbar; der Regler änderte den Plan von 0/220 auf 50/170. Die aktive Touch-Probe vor der abschließenden Verschiebung des Balkens dauerte 600 s, mit 20 Entscheidungen, maximal 32 s Pause und ohne Browserfehler; am Ende 17.960 Reisende, sieben Flugzeuge und 1.390.912 € Kasse. Nach der Verschiebung wurden Ansicht, Hub-Tests, Guard und Smoke erneut geprüft. Die echte iPad-Gegenprobe und Flughafenausbauten bleiben offen.
-
-- **v0.61.2 Preis und Wartende:** `sim/price-advice.js` formuliert die bestehende Prognose mit Zahl der bedienten und verbleibenden Wartenden; sie ist eine Obergrenze. Keine neue Spielstands- oder Wirtschaftsregel. Repro `node games/hub-tycoon/tests/price-queue-measure.mjs`.
-- **v0.61.1 Ticketpreis:** Die Knopfzeile bleibt beim Rollen am unteren Rand des Preisfensters; die Preisrechnung selbst ist unverändert.
-- **v0.61.0 Wartende in der Rechnung:** `routeWeek` (`sim/route-forecast.js`) liefert `waiting`, `queued` (Wartende in freien Plan-Sitzen, je Richtung), `unseated` und `todayProfit = profit + queued × ticket`. Wartende zahlen einmal; `profit` bleibt der normale Tag. `waitingFor` steht jetzt einmal in `sim/state.js` (vorher doppelt in `panels.js` und `fleet.js`).
-- **Preisfenster:** gestrichelte Linie = heute mit Wartenden; `queueHint` nennt die Wahl (Flugzeug mehr oder höherer Preis, der ihnen Platz lässt, plus „Danach bringt X mehr“). Routen-Urteil: `unseated` vor „Terminal voll“.
-- **Messung** (Berlin–Paris, Turboprops, Test `waiting passengers fill only the free seats`): 2 Flugzeuge, volles Terminal: Plan 21.546 €, heute bis 48.006 €, tatsächlich 45.560 €; halb voll: bis 39.546 €, tatsächlich 34.220 €. `todayProfit` ist eine Obergrenze (Anlauf, Abweisungen).
-- **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat. Umbenennen nur mit Migration. Kein neuer Spielstand seit v0.51.0.
+- **v0.61.9 Zeichen frei und erklärt:** `view.panelSide` (main.js) merkt die Seite des offenen Fensters; `freeSpan` (`queue-hit.js`) nimmt `camera.panelFitRight` vom Kartenstreifen weg. Name und Zeichenreihe gehen dann auf die freie Seite. Anleitung Schritt 2 erklärt „ein Zeichen = bis zu {n} Wartende, Form der Zielstadt“.
+- **Proben:** `tests/queue-cover-probe.mjs` (Berlin neben dem Routenfenster, Tipp links der Stadt öffnet Berlin), `tests/queue-hit-touch.mjs`. Playwright liegt global: `HT_PLAYWRIGHT=$(npm root -g)/playwright/index.mjs`.
+- **Wartende-Paket fertig (v0.61.4–v0.61.9):** Zeichen, Tipp, Preisbalken, Hangar-/Leasing-Hinweis. Wirtschaft und Spielstand unverändert seit v0.51.0.
+- **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat; Umbenennen nur mit Migration.
 - **Panels:** `panels.js`, `report-panels.js`, `price-panel.js`, `panel-kit.js`. Neue Ansicht = neue Datei.
-- **Offen:** Passive Airline sammelt in 60 Min. etwa 3 Mio. € Wert (HT-101 ff.). Nächstes: oberster offener Auftrag in `FEEDBACK.md`, sonst „Jetzt“.
+- **Offen:** echte iPad-Gegenprobe (HT-101); passive Airline sammelt in 60 Min. etwa 3 Mio. € Wert. Nächstes: oberster offener Auftrag in `FEEDBACK.md`, sonst „Jetzt“.
 
 ## Jetzt
 

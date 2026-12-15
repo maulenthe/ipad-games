@@ -9,3 +9,8 @@ export function pickQueueRow(rows, x, y) {
   }
   return best;
 }
+
+// Map strip left free by the open side panel; labels and queue rows stay inside it.
+export function freeSpan(left, right, panelSide, cover) {
+  return { left: panelSide === 'left' ? left + cover : left, right: panelSide === 'right' ? right - cover : right };
+}

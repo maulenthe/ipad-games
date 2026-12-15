@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.61.8',
+  version: '0.61.9',
 };
 
 const BERLIN_PARIS = {
@@ -148,7 +148,7 @@ export const CONFIG = {
     cities: ['BER', 'PAR'],
     steps: [
       { event: 'route', text: 'Ziehe mit dem Finger von {a} nach {b}. Dein Flugzeug startet sofort.' },
-      { event: 'watch', text: 'Jede Landung bringt Geld. Tippe auf eine Route oder eine Stadt, um mehr zu tun.' },
+      { event: 'watch', text: 'Jede Landung bringt Geld; tippe auf Route, Stadt oder Zeichen, um mehr zu tun. Ein Zeichen an einer Stadt steht für bis zu {n} Wartende; es hat die Form der Zielstadt.' },
     ],
   },
   development: {

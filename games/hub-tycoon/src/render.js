@@ -1,5 +1,5 @@
 import { queueView } from './queueview.js';
-import { pickQueueRow } from './queue-hit.js';
+import { freeSpan, pickQueueRow } from './queue-hit.js';
 import { boardingCues } from './sim/boarding-cues.js';
 // Drawing only – never mutates game state. Style: "Streckennetz auf Kartenpapier" (ART.md).
 import { openingGoal } from './sim/early-game.js';
@@ -393,6 +393,7 @@ export function createRenderer(canvas) {
     const right = cam.x + cam.viewW / 2 * px;
     const top = cam.y - cam.viewH / 2 * px;
     const bottom = cam.y + cam.viewH / 2 * px;
+    const free = freeSpan(left, right, view.panelSide, CONFIG.camera.panelFitRight * px);
     ctx.textBaseline = 'middle';
     for (const id of state.unlocked) {
       const c = CITY[id];
@@ -445,7 +446,7 @@ export function createRenderer(canvas) {
       ctx.font = `600 ${fs}px ${THEME.font}`;
       ctx.textAlign = 'left';
       const labelWidth = ctx.measureText(c.name).width;
-      const onRight = c.x + r + 11 * px + Math.max(labelWidth, QUEUE_WIDTH * px) <= right - 8 * px;
+      const onRight = c.x + r + 11 * px + Math.max(labelWidth, QUEUE_WIDTH * px) <= free.right - 8 * px;
       const lx = onRight ? c.x + r + 11 * px : c.x - r - 11 * px - labelWidth;
       ctx.lineWidth = 4 * px;
       ctx.lineJoin = 'round';
@@ -465,7 +466,7 @@ export function createRenderer(canvas) {
       if (c.x < left || c.x > right || c.y < top || c.y > bottom) continue;
       // Left of the city the row ends at the city, so it never reaches into a neighbour's line.
       const queueEnd = onRight ? null : c.x - r - 5 * px;
-      drawQueue(id, record.status, record.view, onRight ? lx : left + 9 * px, queueEnd, c.x, c.y, rr, bottom - CONFIG.camera.hudBottom * px, px);
+      drawQueue(id, record.status, record.view, onRight ? lx : free.left + 9 * px, queueEnd, c.x, c.y, rr, bottom - CONFIG.camera.hudBottom * px, px);
     }
   }
 

@@ -82,7 +82,7 @@ let seenMonth = state.lastMonth?.no ?? 0;
 let lastWeekShown = Math.floor(state.day / CONFIG.time.daysPerWeek);
 
 // View-only state (selection, drag preview) – never saved.
-const view = { selected: null, drag: null, confirmClose: false };
+const view = { selected: null, drag: null, confirmClose: false, panelSide: null };
 
 const C = CONFIG.camera;
 const cam = createCamera({ zoom: 0.4, minZoom: C.minZoom, maxZoom: C.maxZoom, bounds: MAP_BOUNDS });
@@ -155,7 +155,7 @@ function dispatch(action) {
 function select(sel) {
   view.selected = sel;
   view.confirmClose = false;
-  if (!sel) ui.hideSide();
+  if (!sel) { view.panelSide = null; ui.hideSide(); }
   else if (sel.kind === 'route') {
     const route = state.routes.find(r => r.id === sel.id);
     if (route) fitToCities([route.a, route.b], C.hudTop, C.hudBottom, C.panelFitRight);
@@ -415,7 +415,8 @@ function updatePanels() {
   let panel = null;
   if (s?.kind === 'route') panel = routePanel(state, s.id, { ...panelCtx, confirmClose: view.confirmClose });
   else if (s?.kind === 'airport') panel = airportPanel(state, s.id, panelCtx);
-  if (panel) ui.showSide(...panel, selectionScreenX(s) > cam.viewW * 0.55 ? 'left' : 'right');
+  view.panelSide = panel ? (selectionScreenX(s) > cam.viewW * 0.55 ? 'left' : 'right') : null;
+  if (panel) ui.showSide(...panel, view.panelSide);
   else if (s) select(null);
   ui.setFleet(...fleetBar(state, panelCtx));
   // One message at the top: a city notice replaces the hint line.
@@ -426,7 +427,8 @@ function updateTutorial() {
   const step = tutorialStep(meta, state);
   const target = tutorialTarget(meta, state);
   const [a, b] = tutorialCities(state);
-  const text = step?.text.replace('{a}', CITY[a].name).replace('{b}', CITY[b].name) ?? null;
+  const text = step?.text.replace('{a}', CITY[a].name).replace('{b}', CITY[b].name)
+    .replace('{n}', CONFIG.ui.queuePassengersPerSymbol) ?? null;
   const points = target?.cities.map((id) => worldToScreen(cam, CITY[id].x, CITY[id].y));
   ui.showTutorial(text, meta.step, null, points, step?.event === 'watch', tutorialSteps(state).length);
 }

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.61.9 · 2026-12-15 · Zeichen frei und erklärt
+
+- Ist ein Fenster offen, stehen Stadtname und Zeichen der Wartenden links der Stadt, nicht mehr unter dem Fenster.
+- Die Anleitung erklärt nach der ersten Route die Zeichen: Ein Zeichen steht für bis zu 10 Wartende und hat die Form der Zielstadt.
+
 ## v0.61.8 · 2026-12-14 · Zielzeichen antippen
 
 - Ein Tipp auf eine sichtbare Zeichenreihe öffnet den Flughafen mit den Zielnamen und genauen Zahlen.

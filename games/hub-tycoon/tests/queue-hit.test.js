@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pickQueueRow } from '../src/queue-hit.js';
+import { freeSpan, pickQueueRow } from '../src/queue-hit.js';
 
 test('tapping a visible queue selects its airport, including a row on the left', () => {
   const rows = [
@@ -20,4 +20,10 @@ test('overlapping queue targets prefer the closest row', () => {
   ];
   assert.equal(pickQueueRow(rows, 20, 28), 'PAR');
   assert.equal(pickQueueRow([], 20, 28), null);
+});
+
+test('an open side panel narrows the strip for labels and queue rows', () => {
+  assert.deepEqual(freeSpan(-500, 500, null, 390), { left: -500, right: 500 });
+  assert.deepEqual(freeSpan(-500, 500, 'right', 390), { left: -500, right: 110 });
+  assert.deepEqual(freeSpan(-500, 500, 'left', 390), { left: -110, right: 500 });
 });
