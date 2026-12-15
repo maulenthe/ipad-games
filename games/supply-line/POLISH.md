@@ -6,6 +6,7 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (Art, 2026-12-15) Winter bei Tag nach AG (v0.358.5, Gletscher W8, Eisgang W10): (a) Auf dem Gletscher-Eis ist der weiße Lichtsaum der Netzkante viel stärker als die Grenze 1,3 : 1 und kreuzt die Fließbänder – ein Netz aus weißen Bögen; (b) die Schneezäune (`W.fence` `#5a5f66`) lesen sich bei Tag als dunkle Kratzer, ≈ 10 je Karte. – Vorschlag: (a) `rim.lightA` auf Eis-Feldern 0,55 → 0,25 (Schattensaum bleibt); (b) bei Tag Zaun `#8a929b`, Pfosten mit Schneekappe `#f1f4f6`, oder auf Tag-Karten ganz weg (AG2: die Stange gehört dem Weg).
 - [ ] (QA, 2026-12-15) Endfenster Gletscher W20 (v0.358.5, 1180 × 820): Links im Kasten „Durchbruch: Flieger · baue Flak“ steht ein leeres graues Quadrat statt des Flak-Symbols. – Vorschlag: `iconCanvas` zeichnet die Flak wie in der Bauleiste.
 - [ ] (QA, 2026-12-15) Endfenster Gletscher W20 (v0.358.5): Der Kasten „Durchbruch: Flieger · baue Flak“ beginnt mit „120 FP lagen ungenutzt: … erforsche z. B. ‚Wartung‘“. Das ist ein zweites Rezept vor dem ersten. – Vorschlag: Flak-Satz zuerst, FP-Satz danach in einer eigenen Zeile.
 - [ ] (QA, 2026-12-15) Gletscher W17 nach „Kette bauen ✓“ (v0.358.5): Der Vorschau-Kopf sagt „✓ hält · +16 ♥“. „+16“ liest sich wie 16 Leben dazu. – Vorschlag: „✓ hält · 16 ♥ bleiben“.
