@@ -80,9 +80,12 @@ function towers(state, perRoad) {
   const terrain = terrainOf(state);
   for (const path of attacked(state)) {
     const p = front(path);
+    // A road without a wall keeps its wall place free (wallRoads crosses the road at `front`).
+    const open = !path.walls.some(({ slot }) => state.slots[slot].building?.type === 'palisade');
+    const clear = (s) => !open || Math.hypot(s.x - p.x, s.y - p.y) >= CONFIG.placement.spacing;
     for (let i = near(state, 'archer', p, 200); i < perRoad && state.gold >= buildCostOf(state, 'archer'); i++) {
-      const onHill = spot(state, 'archer', p, 170, s => siteBonus(terrain, 'archer', s.x, s.y).active);
-      if (!place(state, 'archer', onHill ?? spot(state, 'archer', p, 170))) break;
+      const onHill = spot(state, 'archer', p, 170, s => clear(s) && siteBonus(terrain, 'archer', s.x, s.y).active);
+      if (!place(state, 'archer', onHill ?? spot(state, 'archer', p, 170, clear))) break;
     }
     const { shieldbearer, shaman } = state.wave.attacks.find(a => a.pathId === path.id)?.counts ?? {};
     if ((shieldbearer || (shaman && state.night > 6)) && !near(state, 'mage', p, 170)) place(state, 'mage', spot(state, 'mage', p, 150));

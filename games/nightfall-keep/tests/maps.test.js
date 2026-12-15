@@ -141,6 +141,16 @@ test('bot test per map: passive falls in the first half, a walled village that k
   }
 });
 
+test('NK-167: the bot keeps the wall place free – on Nebelmoor "Anspruchsvoll" seed 1 the wall stands on night 1 and the village survives it', () => {
+  const state = createState(1, 'hard', 'moor');
+  siegeBot.day(state);
+  for (const { pathId } of state.wave.attacks) {
+    assert.ok(state.paths[pathId].walls.length, `wall over ${state.paths[pathId].name}`);
+  }
+  runNight(state);
+  assert.equal(state.phase, 'day', 'survives night 1');
+});
+
 test('Balance 15.12.: Weidenfurt on "Anspruchsvoll" is hard but winnable – siegeBot wins 3 of 5 seeds, passive falls in night 1', () => {
   let wins = 0;
   for (const seed of [1, 2, 3, 4, 5]) {
@@ -175,14 +185,17 @@ test('NK-097: on Frostmark a new road no longer ends a good village in night 3 (
   }
 });
 
-test('QA 09.12.: Frostmark seed 11 – a village that rests on day 3 loses a lot of HP to the vanguard, but survives night 3', () => {
-  const state = createState(11, 'normal', 'frost');
-  playGame(state, villageBot, 2);
-  assert.ok(state.wave.attacks.some(a => state.firstAttack[a.pathId] === 3), 'night 3 brings a vanguard');
-  let low = state.castle.hp;
-  runNight(state, (s) => { low = Math.min(low, s.castle.hp); });
-  assert.equal(state.phase, 'day', `fell: ${JSON.stringify(state.result)}`);
-  assert.ok(low < state.castle.maxHp * 0.75 && low > 0, `keep low point ${low}`);
+test('QA 09.12.: Frostmark seeds 11 and 6 – a village that rests on day 3 survives the vanguard of night 3, and it can hurt (seed 6)', () => {
+  // NK-167: the bot keeps the wall place free since 15.12., so seed 11 now holds the vanguard at the wall (low point 212 of 260).
+  for (const [seed, hurt] of [[11, false], [6, true]]) {
+    const state = createState(seed, 'normal', 'frost');
+    playGame(state, villageBot, 2);
+    assert.ok(state.wave.attacks.some(a => state.firstAttack[a.pathId] === 3), `seed ${seed}: night 3 brings a vanguard`);
+    let low = state.castle.hp;
+    runNight(state, (s) => { low = Math.min(low, s.castle.hp); });
+    assert.equal(state.phase, 'day', `seed ${seed} fell: ${JSON.stringify(state.result)}`);
+    assert.ok(low > 0 && (!hurt || low < state.castle.maxHp * 0.75), `seed ${seed}: keep low point ${low}`);
+  }
 });
 
 test('NK-099/NK-101: Rabenhöhe – the start house stands off the roads, and night 5 no longer ends the siege village (seeds 5, 10, 11, 14)', () => {

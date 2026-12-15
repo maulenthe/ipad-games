@@ -2,6 +2,10 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-15 – v0.130.2, NK-167 Bot hält den Mauerplatz frei (NK-Lead), Anspruchsvoll, Seeds 1–3
+
+Fehler: `towers()` stellte den ersten Bogenturm bis 58 px an `front(path)`; danach scheiterte `wallRoads` („Hier steht schon etwas an der Straße“), die Straße blieb ohne Mauer. Fix: Ohne Palisade hält der Turm `CONFIG.placement.spacing` Abstand. `siegeBot` vorher → nachher (Nacht des Falls): Nebelmoor 1/8/5 → 9/9/5 · Frostmark, Weidenfurt, Graupass gleich. Normal: alle Bot-Grenzen in `maps.test.js` halten; Frostmark Seed 11 hält die Vorhut jetzt an der Mauer (tiefste Burg-LP 212 statt unter 195), der Test prüft den Schaden an Seed 6.
+
 ## 2026-12-15 – v0.128.0, NK-161 Entscheidet die Festung eine Partie? (NK-Lead), Seeds 1–3 (Anspruchsvoll 1–5)
 
 Tiefste Burg-LP `siegeBot` → `fortressBot`, Normal: Dornwald 104/196/180 → 228/204/180 · Frostmark 212/254/232 → 260/254/260 · Klippenwacht 260/260/246 → gleich · übrige Karten 260 (beide). Anspruchsvoll gewonnen `siegeBot` → `fortressBot`: Weidenfurt 1/3 → 3/3 · Klippenwacht 0/3 → 1/3 · Frostmark 3/3 → 1/3 (Ring ab Nacht 3 kostet die Türme, Nacht 5–6). Anspruchsvoll `troopBot`: Nebelmoor 5/5 (98–100 %), Dornwald 5/5 (72–100 %), dort `siegeBot` 2/5 bzw. 0/5. Nebelmoor „Anspruchsvoll“ Seed 1 fällt in Nacht 1: Bot-Fehler (`towers()` setzt den Turm auf den Mauerplatz, die Mauer passt nicht mehr).

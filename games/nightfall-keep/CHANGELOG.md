@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.130.2 · 2026-12-15 · Genauere Test-Partien
+
+- Keine Änderung im Spiel. Die Test-Partien, mit denen wir die Schwierigkeit messen, stellen ihren ersten Bogenturm nicht mehr auf den Platz der Mauer. Die Messung zeigt jetzt genauer, wie schwer eine Karte für einen guten Spieler ist.
+
 ## v0.130.1 · 2026-12-15 · Sockel aus Sandstein
 
 - Der Sockel unter voll ausgebauten Gebäuden ist jetzt aus warmem Sandstein mit dunklen Fugen statt aus grauem Stein. Er hebt sich deutlich vom grauen Turm und vom Gras ab.

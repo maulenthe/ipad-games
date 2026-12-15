@@ -151,8 +151,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 88. ~~**NK-164 Schilder unter HUD-Kästen (v0.129.2, Spieltest 15.12.)**~~ – erledigt: `ui.coverRects()` (Ziel-Kasten, Kundschafter-Karte) → `view.covers` → `beginSigns(…, boxes)`; `belowCovers` in `attack-view.js` schiebt ein verdecktes Schild unter den Kasten (mit Linie). Tests in `maps.test.js`, `sign-edge.test.js`.
 89. ~~**NK-165 Meister stehen auf Stein (v0.130.0, 3.0 Punkt 3/6, Grundsatz 4)**~~ – erledigt: `drawPlinth`/`plinthStones` in `village-props.js` (Pflastersockel unter jedem Gebäude der Stufe 3 außer Mauer-Bauten), Aufruf in `drawBuilding` (`render.js`) im skalierten Bild, Werte `THEME.village.plinth`. Test in `village-props.test.js`.
 90. ~~**NK-166 Sockel aus Sandstein (v0.130.1, QA-Spaß 15.12.)**~~ – erledigt: `THEME.village.plinth` warm (Sandstein) mit dunklen Fugen (`joint` um jeden Stein in `drawPlinth`), breiter (`rx` 26). Test in `village-props.test.js` (warm, Fugen dunkler).
+91. ~~**NK-167 Bot hält den Mauerplatz frei (v0.130.2, Übergabe 15.12.)**~~ – erledigt: `towers()` in `tests/helpers.js` hält ohne Palisade `CONFIG.placement.spacing` Abstand zu `front(path)`. Nebelmoor „Anspruchsvoll“ Seed 1 fällt in Nacht 9 statt 1 (`BALANCE.md`). Test in `maps.test.js`.
 
-### Übergabenotiz (2026-12-15, v0.130.0)
+### Übergabenotiz (2026-12-15, v0.130.2)
 
 - **Gelände:** `paintLandscape` malt einmal ins statische Bild; Küste `coast.js`, Moor `moor.js`, Winter `frost.js`, Herbst `autumn.js`, Flussaue `ford.js`. Farben `THEME.looks.<look>`.
 - **Bergfried:** Stufe = `castleProjectLevel`; Werte `CONFIG.castle`; Fenster `openKeep`; Burghof `keep-yard.js`.
@@ -160,7 +161,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 - **Schilder:** alle über `drawBadge` (`render-signs.js`): `freeRow`, links vom offenen Fenster, über den unteren Knöpfen, unter HUD-Kästen (`ui.coverRects()` → `belowCovers`).
 - **Ausbau sichtbar:** Stufe 2 = Pfad-Bild, Stufe 3 = Pflastersockel (`drawPlinth`) + Größe (`THEME.upgrade.scale`) + Punkte.
 - **Werkzeug:** `window.__game.start(map, seed)`, Bot aus `tests/helpers.js` im Browser per `import()`; `npm test` dauert etwa 8 Minuten.
-- Nächstes: Gebäude-Details per Sprite-Blatt. Balance offen für Mauritz: Normal-Hälfte 2 härter? (NK-161). Bots: `towers()` setzt den Turm vor `wallRoads` manchmal auf den Mauerplatz (Nebelmoor „Anspruchsvoll“ Seed 1 fällt in Nacht 1) – Fix verschiebt Bot-Grenzen in `maps.test.js`.
+- Nächstes: Gebäude-Details per Sprite-Blatt. Balance offen für Mauritz: Normal-Hälfte 2 härter? (NK-161). Nebelmoor „Anspruchsvoll“: `siegeBot` fällt in Nacht 5–9 (alle Seeds) – prüfen, ob zu hart.
 
 ## Frühere Prüfpunkte
 
