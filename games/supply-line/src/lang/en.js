@@ -11,7 +11,7 @@ export const EN = {
   config: {
     tips: { forestLook: { default: 'the dark green tiles', winter: 'the tiles with snowy pines' } },
     i18n: { label: 'Language' },
-    sim: { buildSpeedNote: 'Build phase runs at 1×. The wave runs at {n}× again.', pausedNote: 'Paused – tap ▶ to resume' },
+    sim: { buildSpeedNote: 'Build phase runs at 1×. The wave runs at your speed again.', pausedNote: 'Paused – tap ▶ to resume' },
     modifiers: {
       fastEnemies: { name: 'Faster enemies', detail: 'Enemies move {n} % faster.' },
       costlyDepots: { name: 'Costlier depots', detail: 'Building depots costs {n} % more gold.' },

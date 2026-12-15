@@ -653,6 +653,8 @@ textarea {
 .need-bar.lv-fair .nb-track .made { background: var(--warn); }
 .need-bar.lv-low .nb-track .made { background: var(--danger); }
 .need-bar.lv-low .nb-track .gap { background: color-mix(in srgb, var(--danger) 45%, transparent); }
+.need-bar.lv-calm .nb-track .made { background: var(--muted); }
+.need-bar.lv-calm .nb-track .gap { background: color-mix(in srgb, var(--muted) 35%, transparent); }
 .need-bar .nb-track .gap { background: var(--danger); border-radius: 0 var(--radius-s) var(--radius-s) 0; }
 .need-bar .nb-track .add { top: 3px; bottom: 3px; background: color-mix(in srgb, var(--good) 45%, var(--text)); border-radius: 0 var(--radius-s) var(--radius-s) 0; opacity: .9; }
 .need-bar .nb-track .mark { width: 3px; top: -3px; bottom: -3px; margin-left: -1.5px; background: var(--text); border-radius: var(--radius-s); }
@@ -1367,6 +1369,8 @@ textarea {
 @media (prefers-reduced-motion: reduce) { .goal-stars i.life.risk, .goal-stars i.life.drop { animation: none; } }
 /* QA 2026-12-01: ammo balance in the build hint – made vs. needed in a fight. */
 .tool-bal { margin: var(--space-2) auto var(--space-1); width: 340px; }
+/* QA 14.12. (Eisgang W23): a tap on the ammo pill stays on the pill – it never builds the chosen tower under it. */
+.tool-info .tool-bal { pointer-events: auto; }
 .tool-bal.hidden { display: none; }
 .tool-bal .bal-head { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-label); margin-bottom: var(--space-1); white-space: nowrap; }
 .tool-bal .bal-head em { margin-left: auto; font-style: normal; font-weight: 600; color: var(--good); }

@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.358.4',
+  version: '0.358.5',
 };
 
 export const CONFIG = {
@@ -22,7 +22,7 @@ export const CONFIG = {
     tickRate: 20, // simulation steps per second
     speeds: [0, 1, 2, 3],
     buildSpeedMax: 1, // QA 2026-12-02: the build phase runs at most at this speed (2×/3× only in the wave)
-    buildSpeedNote: 'Bauphase läuft mit 1×. Die Welle läuft wieder mit {n}×.',
+    buildSpeedNote: 'Bauphase läuft mit 1×. Die Welle läuft wieder mit deinem Tempo.',
     // QA 2026-12-03 (Eisenkessel W8): back from the main menu or a reload during a wave, the match waits in pause.
     resumePausedPhases: ['wave'],
     pausedNote: 'Pausiert – tippe auf ▶, um weiterzuspielen',

@@ -38,7 +38,16 @@ export function emptyJump(prev, next, id, type) {
   const text = saved > 0 ? `+${saved} ♥` : saved < 0 ? `−${-saved} ♥` : '+0 ♥';
   const tower = CONFIG.buildings[type]?.name ?? t('Turm');
   const sub = t('{tower} ohne Munition', { tower });
-  return { saved, text, sub, badge: `${text} · ${sub}`, level: 'down' };
+  return { saved, text, sub, badge: `${text} · ${sub}`, level: 'down', type };
+}
+
+/**
+ * POLISH (QA 15.12., Gletscher W9: head „+0 ♥ · Flak ohne Munition“, cause „Dampfmörser leer – Gießerei …“): the text of
+ * the pop in the preview head. When forecast f names another empty tower as the cause, the head keeps only the ♥ change.
+ */
+export function jumpHead(pop, f) {
+  if (!pop.badge) return pop.text;
+  return f?.empty?.type && f.empty.type !== pop.type ? pop.text : pop.badge;
 }
 
 /** Dry share (%) of a forecast: 0 when the supply holds, null when unknown. */

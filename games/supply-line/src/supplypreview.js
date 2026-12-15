@@ -79,6 +79,8 @@ export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice
         // („Flak leer – Flakwerk bekommt zu wenig Eisen“), whatever the share of the other towers.
         const empty = f.ok ? null : emptyLine(f.empty);
         const powerFirst = !f.ok && !ammo && !empty;
+        // POLISH (QA 15.12., Gletscher W20: „Bolzen: nur 11 % der Zeit leer“ over a red bar): ammo is not the cause – grey bar.
+        if (powerFirst && need) need.level = 'calm';
         // QA 08.12. (Vorposten W12): hits that bounce off name the armour, as the defeat window does (armorCause).
         const weak = f.armor && !cover.shown?.low ? armorWord(f.armor) : cover.shown?.low ? t('Reichweite fehlt') : t('Türme zu schwach');
         const cause = powerFirst ? `${weak} · ${dryNote(f)}`

@@ -19,6 +19,9 @@ test('ammo as one word: leer at 0, knapp below the panel threshold, else reicht'
   // QA 14.12. (Salzküste W22): a full tower the forecast of the next wave sees empty says when, in amber
   assert.deepEqual(ammoWord(30, 30, 23), { word: 'leer in W23', tone: 'warn' });
   assert.deepEqual(ammoWord(0, 30, 23), { word: 'leer', tone: 'bad' }, 'empty now stays „leer“');
+  // QA 14.12. (Eisgang W26): 1 bolt left, a shot needs 2 – the word says „leer“ like the head „Keine Munition“
+  assert.deepEqual(ammoWord(1, 30, 27, 2), { word: 'leer', tone: 'bad' });
+  assert.deepEqual(ammoWord(2, 30, 27, 2), { word: 'leer in W27', tone: 'warn' });
   assert.ok(EN.text['leer in W{n}']);
   // the model asks the forecast only in the build phase, for this tower
   assert.match(readFileSync(new URL('../src/infomodel.js', import.meta.url), 'utf8'), /state\.phase === 'build' \? nextForecast\(\) : null;\n\s+const dryWave = fc\?\.emptyIds\?\.includes\(b\.id\) \? fc\.wave : null;/);

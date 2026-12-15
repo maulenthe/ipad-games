@@ -7,7 +7,7 @@ import { CONFIG } from '../src/config.js';
 import { EN } from '../src/lang/en.js';
 import { forecastRun, emptyIds } from '../src/sim/forecast.js';
 import { emptyLine, livesCause } from '../src/wavebar.js';
-import { emptyJump, forecastJump } from '../src/forecastjump.js';
+import { emptyJump, forecastJump, jumpHead } from '../src/forecastjump.js';
 import { playBot } from './helpers.js';
 import { FLAK_F, FLAK_F_NOSTEER } from './bots-frost.js';
 
@@ -57,4 +57,12 @@ test('empty: from CONFIG.forecast.emptyShare of the wave; the other causes in wo
   for (const k of ['{tower} leer – {maker} bekommt zu wenig {good}', '{tower} leer – kein {maker} im Netz', '{tower} leer – Nachschub kommt nicht an', '{tower} ohne Munition', ' und ']) {
     assert.ok(EN.text[k], `EN: ${k}`);
   }
+});
+
+test('the preview head names the empty tower only when the cause line names the same (POLISH QA 15.12., Gletscher W9)', () => {
+  const pop = emptyJump({ wave: 9, lives: 0 }, { wave: 9, lives: 0, emptyIds: [7] }, 7, 'flak');
+  assert.equal(jumpHead(pop, { empty: { type: 'flak' } }), pop.badge);
+  assert.equal(jumpHead(pop, { empty: { type: 'mortar' } }), '+0 ♥');
+  assert.equal(jumpHead(pop, null), pop.badge);
+  assert.equal(jumpHead({ text: '+5 ♥' }, { empty: { type: 'mortar' } }), '+5 ♥');
 });

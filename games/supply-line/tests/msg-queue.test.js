@@ -113,7 +113,7 @@ test('the call bonus stands in the wave banner, not in a toast (QA 07.12.)', () 
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.doesNotMatch(main, /showToast\(t\('Rufbonus/);
   assert.match(main, /ui\.dropToasts\('build'\);/);
-  assert.match(main, /buildSpeedNote\.replace\('\{n\}', speed\), 3600, false, true, 'build'\)/);
+  assert.match(main, /buildSpeedNote, 3600, false, true, 'build'\)/);
 });
 
 // POLISH 2 (tests/tap-cover.mjs, Messingküste W1): the start toast lay on the wave banner „Welle 1“.

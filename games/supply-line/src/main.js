@@ -24,7 +24,7 @@ import { createLoop, simSpeed, resumeSpeed } from './engine/loop.js';
 import { settingsModel, devAllowed } from './settings.js';
 import { attachInput } from './engine/input.js';
 import { pathTilesUnder, pickSlot } from './dodge.js';
-import { forecastJump, quietJump, jumpNoise, emptyJump, makeJumpPop, jumpBadgeOn, upgradedPower, ownGain } from './forecastjump.js';
+import { forecastJump, quietJump, jumpNoise, emptyJump, jumpHead, makeJumpPop, jumpBadgeOn, upgradedPower, ownGain } from './forecastjump.js';
 import { waveProgress, leadEnemy, callCost, callGate, callTap, showsAdvice, plainCover } from './wavebar.js';
 import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
@@ -1103,7 +1103,7 @@ let callBonus = 0; // QA 07.12.: gold of the early call, shown in the wave banne
 /** Ernte 07.12.: the preview carries the last ♥ change („+5 ♥“) a few seconds; a grey answer only pops at the building (QA 09.12.). */
 function withJump(sp) {
   if (!sp?.forecast || jumpPop?.of !== state || jumpPop.level === 'info' || !jumpBadgeOn(jumpPop, performance.now() / 1000)) return sp;
-  return { ...sp, jump: { text: jumpPop.badge ?? jumpPop.text, level: jumpPop.level } };
+  return { ...sp, jump: { text: jumpHead(jumpPop, nextForecast()), level: jumpPop.level } };
 }
 
 // Spielgefühl (v0.65.0, QA 2026-12-01): a tap on the supply line of the preview shows where the ammo was missing –
@@ -1235,7 +1235,8 @@ function updateUI() {
   if (capped && !meta.tipsSeen.buildSpeed && !ui.isModalOpen() && !ui.cardOpen() && !tutorialActive() && performance.now() >= quietUntil) {
     meta.tipsSeen.buildSpeed = true;
     saver.saveMeta(meta);
-    ui.showToast(CONFIG.sim.buildSpeedNote.replace('{n}', speed), 3600, false, true, 'build');
+    // QA 14.12.: no number – the first tap (1× → 2×) fires the note on the way to 3×.
+    ui.showToast(CONFIG.sim.buildSpeedNote, 3600, false, true, 'build');
   }
   updateWaveButton();
 

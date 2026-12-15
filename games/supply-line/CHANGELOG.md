@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.358.5 – 2026-12-15 · Ein Befund, eine Aussage
+- **Ein Tipp auf die Munitions-Leiste bleibt auf der Leiste.** Vorher ging der Tipp auf „Bolzen zu wenig → +6 Sägewerke“ durch auf die Karte: Der Turm-Geist sprang unter die Leiste, und es kam „Außerhalb des Netzes“.
+- **Das Turm-Fenster sagt „leer“, wenn der Rest nicht für einen Schuss reicht.** Vorher stand oben „Keine Munition“ und darunter „1 / 30 leer in W27“.
+- **Die Vorschau nennt im Kopf nur die ♥-Änderung, wenn die Ursache ein anderer Turm ist.** Vorher: Kopf „+0 ♥ · Flak ohne Munition“, Zeile darunter „Dampfmörser leer – …“. Der Hinweis am neuen Turm selbst bleibt.
+- **Sind die Türme zu schwach und nicht leer, ist der Munitions-Balken grau.** Vorher stand „Bolzen: nur 11 % der Zeit leer“ über einem roten Balken.
+- **Der Hinweis zum Tempo nennt keine falsche Zahl mehr:** „Die Welle läuft wieder mit deinem Tempo.“ Vorher sagte er „2×“, auch wenn man gleich weiter auf 3× tippte.
+
 ## v0.358.4 – 2026-12-15 · Leiste und Vorschau sagen dasselbe
 - **Die Munitions-Leiste über dem Bau-Reiter sagt „knapp“, wenn die Prognose hält.** Vorher stand nach „Kette bauen ✓“ auf dem Gletscher „✓ hält · kostet kein ♥“ in der Vorschau und gleichzeitig rot „Granaten zu wenig“ in der Leiste. Jetzt ist sie gelb, und die Notiz sagt „Prognose Welle 18: hält. Auf Dauer zu wenig.“
 - **Der gesperrte Knopf im Kettenplan („Noch 90 Gold“) hat einen festen dunklen Grund.** Die Straße scheint nicht mehr durch, der Text ist lesbar.
