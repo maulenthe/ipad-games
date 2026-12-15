@@ -10,6 +10,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA, 2026-12-15) **Palisade über dem Turm gezeichnet (Graupass, Nacht 2, v0.136.0, 1366 × 1024).** Smoke-Stand: Bogenschütze neben der Palisade quer über den Weg. Die Palisade läuft von mir weg (zwei Reihen Stämme). Ihre Stämme hinter dem Turm liegen im Bild über dem Turmkörper, die Spitzen laufen mitten durch den Turm. Das liest sich als Spieß-Stapel, nicht als Mauer hinter dem Turm. Erwartung: Stämme nördlich des Turms liegen hinter ihm. Vorschlag: Palisaden-Stämme und Gebäude gemeinsam nach y sortiert zeichnen.
+
 
 
 > **Feature-Entscheidungen des Gesellschafters (07.12., 23:15).** Volle Liste mit Kommentaren: `ENTSCHEIDUNGEN.md`. **Ja zur Probe NK 3.0:** „Graupass-Probe“, „Freier Bau“, „Gewachsenes Gelände“ und „Freie Mauern“ stehen alle auf **Ausbauen** – der Umbau der übrigen Karten ist freigegeben. **Alte Spielstände dürfen gelöscht werden („clean Start“):** Für NK 3.0 ist keine Migration alter Stände nötig; ein alter Stand startet sauber neu (Ausnahme von der Regel „Spielstände nicht brechen“, nur NK 3.0). In der Nacht 07./08.12. baut eine interaktive CEO-Session die Pakete A–C (Sperre beachten).
