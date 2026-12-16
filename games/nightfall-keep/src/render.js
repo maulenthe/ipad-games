@@ -17,7 +17,7 @@ import { detourCorner, walkersAround } from './sim/detour.js';
 import { paintLandscape, drawForestWind, drawVillageGround, drawVillageAir, drawFootprint, villageLanes } from './landscape.js';
 import { drawWallLine, drawWallBank, gateStage, wallGates, wallAlarms, wallPosterns } from './render-walls.js';
 import { fortress } from './sim/fortress.js';
-import { crewSpot, bowmanPose, drawBowman } from './tower-crew.js';
+import { crewSpot, bowmanPose, drawBowman, fightSince, drawFightRing, drawFightFlash } from './tower-crew.js';
 import { drawVillageProps, drawSlotTrades, drawDamage, drawRuin, ruinSigns, drawPlinth, nextFields, drawNextFields, chimneyTop, drawChimneyStack, drawChimneySmoke, windGust } from './village-props.js';
 import { drillSpots, drillOffset, drawCarts, drawVillagers, homeLight, morningSmoke } from './village-life.js';
 import { drawAnimals } from './village-animals.js';
@@ -930,6 +930,8 @@ export function createRenderer(canvas) {
       const gates = wallGates(state, line);
       drawWallLine(ctx, line, blend, glow, b, gates, now, wallAlarms(state, line), posternsOf(state, line, gates));
     }
+    // QA-Spaß 16.12.: a gold ring at the foot of every tower that fights right now (under the buildings).
+    if (state.phase === 'night') for (const s of state.slots) { const t = fightSince(state, s); if (t >= 0) drawFightRing(ctx, s, t, z); }
     // NK-123: back to front – buildings behind the keep, the keep, then the buildings in front of it.
     const front = depthOrder(state.slots, CONFIG.map.castle.radius * THEME.keep.front, depthSlots, depthKey);
     setSpriteNight(blend);
@@ -943,6 +945,7 @@ export function createRenderer(canvas) {
     }
     if (front === depthSlots.length) drawCastle(state, now);
     setSpriteNight(0);
+    if (state.phase === 'night') for (const s of state.slots) { const t = fightSince(state, s); if (t >= 0) drawFightFlash(ctx, s, t, z); }
     // NK 3.0 point 4: a closed fortress flies a banner over every gate (the guards there shoot).
     const closed = state.phase === 'night' ? state.nightReport?.fortress : state.phase === 'day' && fortress(state).closed;
     if (closed) {

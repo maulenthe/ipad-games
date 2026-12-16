@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.140.0 · 2026-12-16 · Wer kämpft, leuchtet
+
+- Ein Turm, der in der Nacht kämpft, hat jetzt einen goldenen Ring am Fuß. So siehst du auch weit herausgezoomt, welcher Turm ein Ziel hat und welcher nicht.
+- Bei jedem Schuss läuft eine goldene Welle aus dem Ring, und oben am Turm blitzt es kurz (beim Bogenturm am Bogen, beim Magierturm an der Kugel).
+- Hat der Turm kein Ziel mehr, geht der Ring nach dem nächsten Nachladen aus.
+
 ## v0.139.0 · 2026-12-16 · Kaserne, Markt und Gilde leben
 
 - Vor jeder Kaserne steht ein Wachposten mit Speer. Am Tag geht er vor der Tür auf und ab. In der Nacht bleibt er an der Tür stehen und hält eine Fackel. Bei den Rittern trägt er einen Schild.

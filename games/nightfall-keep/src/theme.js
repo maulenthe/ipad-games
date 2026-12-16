@@ -268,7 +268,12 @@ export const THEME = {
   // NK-176: the bowman on an archer tower. `spots` = where he stands on each picture ([x, y] as parts of the picture size from
   // its centre: the parapet's top edge); `loose` = part of the reload in which he pulls the bow; `pull` px; `lookSpeed` rad/s by day.
   towerCrew: { scale: 1.35, loose: 0.6, pull: 2.6, lookSpeed: 0.25,
-    spots: { 'tower-archer': [0.13, -0.03], 'tower-archer-longbow': [0.1, -0.085], 'tower-archer-ballista': [0.22, -0.15] } },
+    spots: { 'tower-archer': [0.13, -0.03], 'tower-archer-longbow': [0.1, -0.085], 'tower-archer-ballista': [0.22, -0.15] },
+    // QA-Spaß 16.12.: a fighting tower at the start zoom. Ring at the foot (world px, × upgrade scale; `minScreen` = least line
+    // width in screen px), a wave per shot (`wave` s, grows to 1 + `grow`), a flash on top (`flash` s, radius `flashR` world px,
+    // at least `flashScreen` screen px); `top` = shot point without a bowman ([x, y] as parts of the picture, like `spots`).
+    fight: { rx: 30, squash: 0.5, drop: 12, width: 2.5, minScreen: 3, alpha: 0.85, color: '#f2c46b', core: '#fff6dc',
+      wave: 0.45, grow: 0.7, flash: 0.16, flashR: 7, flashScreen: 9, top: { mage: [0, -0.39], other: [0, -0.3] } } },
   village: { field: { inner: 27, outer: 57, squash: 0.84, gap: 0.05, edge: 2.5, row: 5.5, mark: 7, poppies: 5, grow: 12 },
     // NK-128: ears bend with a wave (px, rad/s, rad/px); gusts swell and fade every ~2π/gustSpeed seconds.
     wind: { bend: 1.6, speed: 2.2, wave: 0.045, gustSpeed: 0.35 },

@@ -4,6 +4,7 @@ import { THEME } from './theme.js';
 import { oval } from './drawing.js';
 import { col } from './landscape.js';
 import { buildingDef } from './sim/rules.js';
+import { buildingSpriteName } from './sprites.js';
 
 const C = THEME.towerCrew;
 
@@ -56,4 +57,69 @@ export function drawBowman(ctx, x, y, pose, t) {
     ctx.beginPath(); ctx.moveTo(bx - f - f * pull, by); ctx.lineTo(bx + f * 3.5, by); ctx.stroke();
   }
   ctx.restore();
+}
+
+// QA-Spaß 16.12.: at the start zoom the bowman is a few pixels – a fighting tower must read at a glance. A gold ring lies at
+// its foot while it fights (it shot within one reload), a wave runs out of it on every shot, and a flash marks the shot on top.
+const F = C.fight;
+
+/** Seconds since this tower's last shot while it fights; -1 when it does not fight (day, no target, ruin, wall). */
+export function fightSince(state, s) {
+  const b = s.building;
+  if (state.phase !== 'night' || !b || b.ruined || s.kind === 'wall' || !(b.cd > 0)) return -1;
+  const def = buildingDef(b.type, b.level, b.path);
+  if (!def.range || !def.interval) return -1;
+  return Math.max(0, def.interval - b.cd);
+}
+
+/** The wave of one shot `since` seconds ago: out.grow (× ring radius, 0 at the shot) and out.fade (1 → 0); null when over. */
+export function fightWave(since, out = { grow: 0, fade: 0 }) {
+  const k = since / F.wave;
+  if (!(k < 1)) return null;
+  out.grow = F.grow * (1 - (1 - k) ** 3); // strong ease-out: the wave leaves fast and settles
+  out.fade = 1 - k;
+  return out;
+}
+
+const wave = { grow: 0, fade: 0 };
+
+/** The ring at the foot of a fighting tower (ground layer, before the buildings): line width never under `minScreen` px. */
+export function drawFightRing(ctx, s, since, z) {
+  const rx = F.rx * THEME.upgrade.scale[s.building.level]; const ry = rx * F.squash; const y = s.y + F.drop;
+  ctx.strokeStyle = F.color;
+  ctx.lineWidth = Math.max(F.width, F.minScreen / z);
+  ctx.globalAlpha = F.alpha;
+  ctx.beginPath(); ctx.ellipse(s.x, y, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+  if (fightWave(since, wave)) {
+    const g = 1 + wave.grow;
+    ctx.globalAlpha = F.alpha * wave.fade;
+    ctx.beginPath(); ctx.ellipse(s.x, y, rx * g, ry * g, 0, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+
+/** Where a tower shoots from in world units (the bowman's bow, else the top of the picture), scaled like drawBuilding. */
+export function fightTop(s, out = { x: 0, y: 0 }) {
+  const b = s.building;
+  const scale = 1.12 * THEME.upgrade.scale[b.level];
+  const crew = crewSpot(buildingSpriteName(b.type, b.path));
+  const spot = crew ?? F.top[b.type] ?? F.top.other;
+  // On an archer tower the flash sits at the bow (drawBowman: 5 px above the parapet, × C.scale).
+  out.x = s.x + spot[0] * 64 * scale; out.y = s.y + (-5 + spot[1] * 64 - (crew ? 5 * C.scale : 0)) * scale;
+  return out;
+}
+
+const top = { x: 0, y: 0 };
+
+/** A short bright flash on top of the tower right after a shot (after the buildings, so no roof hides it). */
+export function drawFightFlash(ctx, s, since, z) {
+  if (!(since < F.flash)) return;
+  const k = 1 - since / F.flash;
+  fightTop(s, top);
+  const r = Math.max(F.flashR, F.flashScreen / z) * (0.6 + 0.4 * k);
+  ctx.fillStyle = F.color; ctx.globalAlpha = 0.45 * k;
+  ctx.beginPath(); ctx.arc(top.x, top.y, r, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = F.core; ctx.globalAlpha = k;
+  ctx.beginPath(); ctx.arc(top.x, top.y, r * 0.45, 0, Math.PI * 2); ctx.fill();
+  ctx.globalAlpha = 1;
 }

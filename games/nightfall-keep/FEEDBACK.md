@@ -10,7 +10,6 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [NORMAL] (QA-Spaß, 2026-12-16) **„Türme mit Besatzung“ und Wachposten an der Kaserne (Graupass Nacht 1, v0.138.0/v0.139.0; Markt und Gilde nicht gesehen): Note 6/10, Verständlichkeit 5/10.** Kurz per Playwright (1180 × 820, Touch): Bogenturm, Magierturm und Kaserne an der Brücke, Nacht 1 angespielt. Keine Konsolenfehler. **Was trägt:** Das Dorf wirkt bei Nacht warm und belebt; Fackeln, Runenlicht und „Nacht 1/12“ (längere Partie) sind gut sichtbar. **Was nicht trägt:** Beim Start-Zoom ist der Schütze auf dem Bogenturm nur wenige Pixel groß. Ich sehe nicht „auf einen Blick, welcher Turm kämpft“. **Idee:** Ein kämpfender Turm zeigt es groß genug für den Start-Zoom, z. B. ein kurzer Mündungsblitz oder ein heller Ring am Turmfuß, solange er ein Ziel hat.
 
 
 
@@ -46,6 +45,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
   - **Stand (NK-Lead, 07.12.):** Schritt 1 als Probe auf Graupass in v0.40.0 (Gelände, freier Bau, Ortsboni, Wege, Felder, Rauch, Pfahlmauer, 5 Nächte, Spielstand v20). Offen bis zum Spaß-Tor: Mauer-Umgehen, Tore im Zug, schwächste Stelle, Mauerstufen. → Backlog NK-061 bis NK-064.
 
 ## Übernommen
+
+- [x] [NORMAL] (QA-Spaß, 2026-12-16) **„Türme mit Besatzung“ und Wachposten an der Kaserne (Graupass Nacht 1, v0.138.0/v0.139.0; Markt und Gilde nicht gesehen): Note 6/10, Verständlichkeit 5/10.** Kurz per Playwright (1180 × 820, Touch): Bogenturm, Magierturm und Kaserne an der Brücke, Nacht 1 angespielt. Keine Konsolenfehler. **Was trägt:** Das Dorf wirkt bei Nacht warm und belebt; Fackeln, Runenlicht und „Nacht 1/12“ (längere Partie) sind gut sichtbar. **Was nicht trägt:** Beim Start-Zoom ist der Schütze auf dem Bogenturm nur wenige Pixel groß. Ich sehe nicht „auf einen Blick, welcher Turm kämpft“. **Idee:** Ein kämpfender Turm zeigt es groß genug für den Start-Zoom, z. B. ein kurzer Mündungsblitz oder ein heller Ring am Turmfuß, solange er ein Ziel hat. → erledigt in v0.140.0 (goldener Ring am Fuß, Welle und Blitz je Schuss)
 
 - [x] [NORMAL] (QA, 2026-12-15) **Palisade über dem Turm gezeichnet (Graupass, Nacht 2, v0.136.0, 1366 × 1024).** Smoke-Stand: Bogenschütze neben der Palisade quer über den Weg. Die Palisade läuft von mir weg (zwei Reihen Stämme). Ihre Stämme hinter dem Turm liegen im Bild über dem Turmkörper, die Spitzen laufen mitten durch den Turm. Das liest sich als Spieß-Stapel, nicht als Mauer hinter dem Turm. Erwartung: Stämme nördlich des Turms liegen hinter ihm. Vorschlag: Palisaden-Stämme und Gebäude gemeinsam nach y sortiert zeichnen. → erledigt in v0.136.1 (die Palisade endet am Fuß des Gebäudes; Stämme hinter einem Gebäude fallen weg, `depthY` + `palisadeLogs(…, hide)`).
 
