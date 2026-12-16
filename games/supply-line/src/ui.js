@@ -542,10 +542,11 @@ export function createUI(root, handlers) {
   const miniWarn = el('span', { class: 'mwarn hidden' });
   // QA 2026-12-01: a pinned build with its ✓ button hides the preview, too (the button and its warning stay free);
   // a tap on the line drops the pin and shows the whole preview again.
-  // Clean-Pass 2026-12-03 (QA): with an open card the tap counts as „Verstanden“.
+  // Clean-Pass 2026-12-03 (QA): with an open card the tap counts as „Verstanden“ – POLISH QA 16.12. (Kohlental W10):
+  // and opens the preview in the same tap.
   const previewMini = el('button', { class: 'preview-mini hidden', 'aria-label': t('Wellen-Vorschau zeigen'),
     onclick: () => {
-      if (cardShown() && !panelShown()) { unlockCard.querySelector('.btn.primary')?.click(); return; }
+      if (cardShown() && !panelShown()) unlockCard.querySelector('.btn.primary')?.click();
       previewOpen = true;
       if (confirmOpen) handlers.onUnpin();
       else if (panelShown()) handlers.onDeselect();

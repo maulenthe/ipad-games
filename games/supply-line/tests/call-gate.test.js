@@ -59,3 +59,16 @@ test('a call that costs at least half of the lives asks twice, like a defeat', (
   assert.equal(callTap(s, heavy, 600), true, 'the second tap calls');
   assert.equal(callTap({ ...build(11, 6), lives: 20 }, { lives: 9 }, 10000), true, 'less than half: one tap');
 });
+
+// POLISH QA 16.12. (Kohlental W10, v0.367.0): after a build two taps 0.7 s apart did nothing and the button looked ready.
+// The gate names the settle time, so the button is grey („wait“ and „settle“) and a swallowed tap lights it up.
+test('the settle time after a tap in the wait is a state of its own: grey, then the tap calls', () => {
+  const s = { ...build(10, 7), lives: 20 };
+  const small = { lives: 2 };
+  assert.equal(callTap(s, null, 0), false);
+  assert.equal(callGate(s, small, 300), 'settle', 'price shows, the button is still grey');
+  assert.equal(callTap(s, small, 700), false, 'a tap in the settle time does not call');
+  assert.equal(callGate(s, small, 300 + F.callSettleMs + 1), null, 'ready again');
+  assert.equal(callTap(s, small, 300 + F.callSettleMs + 1), true);
+  assert.equal(callGate({ ...build(11, 7), lives: 20 }, small, 50), null, 'without a tap in the wait there is no settle time');
+});

@@ -499,7 +499,9 @@ const ui = createUI(document.getElementById('ui'), {
     // QA 2026-12-02: the tutorial calls no wave before the crossbows stand.
     // UX-Pass U12: the button already names the next step – a tap only lights it up, no second text as a toast.
     if (tutorialActive() && waveLocked(meta.tutorial, state.phase)) { ui.nudgeWave(); return; }
-    if (!ui.waveTap() || !callTap(state, callForecast(), undefined, fc.key)) return; // QA 2026-12-01: a waiting „Neu: …“ card opens first; QA-SOFORT 14.12.: forecast first, defeat asks twice
+    if (!ui.waveTap()) return; // QA 2026-12-01: a waiting „Neu: …“ card opens first
+    // QA-SOFORT 14.12.: forecast first, defeat asks twice. POLISH QA 16.12. (Kohlental W10): a tap that does not call lights the button up.
+    if (!callTap(state, callForecast(), undefined, fc.key)) { ui.nudgeWave(); return; }
     const r = dispatch({ type: 'startWave' });
     // QA 07.12. (Kohlental W1): the bonus stands in the wave banner (a toast at the same place hid the banner).
     if (r.ok && r.bonus) { callBonus = r.bonus; held.flyFromHq(1, r.bonus, true); } // ART R1.4: the call gold flies as its own coin
@@ -1233,7 +1235,9 @@ function updateUI() {
   updateBanner(!!boss);
   updateTutorial();
 
-  ui.setWaveDim(tutorialActive() && waveDimmed(meta.tutorial));
+  // POLISH QA 16.12. (Kohlental W10, two taps after a build without an answer): grey while the button takes no call.
+  const busy = state.phase === 'build' && ['wait', 'settle'].includes(callGate(state, callForecast(), undefined, fc.key));
+  ui.setWaveDim((tutorialActive() && waveDimmed(meta.tutorial)) || busy);
   // QA 2026-12-02 (Kohlental W6): 2×/3× speeds up the waves, the build phase runs at 1× (simSpeed).
   const capped = simSpeed(speed, state.phase, CONFIG.sim.buildSpeedMax) !== speed;
   ui.setSpeedCap(capped ? CONFIG.sim.buildSpeedMax : null);

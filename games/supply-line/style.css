@@ -407,6 +407,8 @@ textarea {
    at a glance. Only the frame is muted and nothing glows. */
 .wave-btn.dim { border-color: var(--line); background: linear-gradient(var(--panel), var(--panel)), var(--bg); animation: none; box-shadow: none; }
 .wave-btn.dim b { color: var(--text); }
+/* POLISH QA 16.12.: a tap on the grey button („rechnet …“) still answers – one ring, not three. */
+.wave-btn.dim.unlock-fx { animation: unlock-ring 0.85s ease-out 1; }
 /* Spielgefühl (v0.46.0): the running wave – calm look, tappable (shows the front), bar fills as the wave melts. */
 .wave-btn.running { border-color: var(--line); background: linear-gradient(var(--panel), var(--panel)), var(--bg); box-shadow: none; min-width: 296px; min-height: 56px; flex-direction: row; justify-content: space-between; gap: var(--space-2); border-width: 1px; padding: 0 var(--space-4); }
 /* Art 2026-12-01: during the wave the card is one line (48 px high), the progress bar runs along its lower edge. */

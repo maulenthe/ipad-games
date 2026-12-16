@@ -179,7 +179,8 @@ const gate = { at: '', since: 0, armed: null, ready: null, waitTap: false };
 
 /**
  * State of the call button for the build phase of `state`, f = callForecast() (null while it runs):
- * 'wait' (no forecast yet, at most forecast.callWaitMs), 'armed' (a defeat, the first tap was given) or null.
+ * 'wait' (no forecast yet, at most forecast.callWaitMs), 'armed' (a defeat, the first tap was given), 'settle' (the price
+ * just arrived after a tap in the wait, callSettleMs) or null.
  * key (QA-Spaß 16.12.): the forecast key – a build starts the wait again, so the price of the build is shown first.
  */
 export function callGate(state, f, now = performance.now(), key = '') {
@@ -188,7 +189,9 @@ export function callGate(state, f, now = performance.now(), key = '') {
   if (gate.at !== at) Object.assign(gate, { at, since: now, armed: null, ready: null, waitTap: false });
   if (!f && forecastable(state) && now - gate.since < F.callWaitMs) return 'wait';
   if (f && gate.ready == null) gate.ready = now; // the moment the price shows
-  return gate.armed != null && now - gate.armed < F.callArmMs ? 'armed' : null;
+  if (gate.armed != null && now - gate.armed < F.callArmMs) return 'armed';
+  // POLISH QA 16.12. (Kohlental W10): after a tap in the wait the price shows callSettleMs before a tap calls – the button is grey meanwhile.
+  return gate.waitTap && gate.ready != null && now - gate.ready < F.callSettleMs ? 'settle' : null;
 }
 
 /**
@@ -201,7 +204,7 @@ export function callTap(state, f, now = performance.now(), key = '') {
   const F = CONFIG.forecast;
   const g = callGate(state, f, now, key);
   if (g === 'wait') { gate.waitTap = true; return false; }
-  if (gate.waitTap && gate.ready != null && now - gate.ready < F.callSettleMs) return false;
+  if (g === 'settle') return false;
   const costly = f?.fatal || (f?.lives > 0 && f.lives >= state.lives * F.callArmShare);
   if (costly && g !== 'armed') { gate.armed = now; return false; }
   gate.armed = null;

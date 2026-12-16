@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.368.2 – 2026-12-17 · Kein Tipp geht mehr verloren
+- **Der Knopf „Welle rufen“ wird grau, solange er nach einem Bau neu rechnet.** Vorher sah er bereit aus, nahm aber direkt nach einem Bau zwei Tipps ohne Antwort. Jetzt steht „Prognose rechnet …“, und ein Tipp in dieser Zeit lässt den Knopf kurz aufleuchten. Ist der Preis des Baus da, bleibt der Knopf noch 1 Sekunde grau, damit du den Preis siehst. Danach ruft ein Tipp die Welle.
+- **Ein Tipp auf die zugeklappte Vorschau schließt eine offene Karte und öffnet die Vorschau in einem Schritt.** Vorher schloss der erste Tipp nur die Karte, und die Zeile schien nicht zu reagieren.
+- Prüfwerkzeug: `tests/tap-lost.mjs` (Kohlental W10, beide Fälle im Browser).
+
 ## v0.368.1 – 2026-12-16 · Die Trampelpfade deines Netzes sieht man bei Tag sofort
 - **Bei Tag sind die schmalen Pfade (erste Wegstufe) jetzt dunkle Erde statt hellbraun.** Auf der Wiese im Kohlental sah man sie zwischen den Werkstätten erst beim zweiten Blick. Gemessen bei Welle 9 auf Start-Zoom: Kontrast zur Wiese 1,95 : 1 → 2,9 : 1. Der Pfad bleibt heller als der Damm (zweite Stufe) und das Gleis.
 - **Ein Pfad ist nie dünner als 3 Bildpunkte,** auch weit herausgezoomt. Gilt auf allen Tag-Karten von Kapitel I und II (Wiese, Berg, Küste); die Winterkarten behalten ihre Fußspuren im Schnee.
