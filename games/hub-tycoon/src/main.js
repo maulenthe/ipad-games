@@ -17,7 +17,7 @@ import { routePanel, airportPanel, fleetBar, movePanel, acquisitionPanel, hangar
 import { monthReport, yearReport, developmentPanel, reputationPanel, scenarioResult, financePanel, companyPanel } from './report-panels.js';
 import { pricePanel } from './price-panel.js';
 import { idlePlaneFor, planeName } from './sim/fleet.js';
-import { dropForecast, dropNotice } from './sim/route-forecast.js';
+import { dropForecast, dropLine, dropNotice } from './sim/route-forecast.js';
 import { scenarioFor, scenarioIndex, scenarioProgress, unlockedAfterScenario } from './sim/scenarios.js';
 import { bankruptcyWarning, companyValueBreakdown } from './sim/finance.js';
 import { rivalNotice } from './sim/competition.js';
@@ -365,13 +365,8 @@ function planeDragHint() {
   const name = `„${planeName(plane)}“`;
   if (!d.forecast) return d.hangar ? `${name} aus dem Hangar: Ziehe auf eine Route.` : `${name}: Ziehe auf eine andere Route. Es wechselt nach der Landung.`;
   if (d.forecast.reason) return d.forecast.reason;
-  const route = routeById(state, d.target);
-  const { seats, before, after } = d.forecast;
-  const change = before === after ? `danach ${SEAT_WORD[after]}` : `${SEAT_WORD[before]} → ${SEAT_WORD[after]}`;
-  return `${CITY[route.a].name} – ${CITY[route.b].name} · +${int(seats)} Sitze je Tag · ${change}`;
+  return dropLine(routeById(state, d.target), d.forecast);
 }
-
-const SEAT_WORD = { tight: 'zu wenig Sitze', fits: 'passt', empty: 'viele leere Sitze' };
 
 function dateText() {
   const { day, hour } = clock(state.day);

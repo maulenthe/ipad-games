@@ -1,6 +1,7 @@
 import { CONFIG } from '../config.js';
 import { weeklySlotFee } from './network-cost.js';
 import { CITY, distanceKm } from './geo.js';
+import { int } from './format.js';
 import { canServe, legFuelCost, planeCosts, planeName, seatsPerWeek } from './fleet.js';
 import { fare } from './flights.js';
 import { capacity, transferFactor, uncontestedDemand, weeklyDemand } from './demand.js';
@@ -135,7 +136,8 @@ export function seatVerdict(seats, demand) {
 
 /**
  * Dragging an aircraft onto a route: may it go there, and what changes?
- * Returns { reason } when it may not, else { seats, before, after } (seats per day and the verdict before and after).
+ * Returns { reason } when it may not, else { seats, seatsBefore, seatsAfter, demand, before, after }
+ * (seats and demand per day, the verdict before and after).
  */
 export function dropForecast(state, route, plane) {
   if (plane.route === route.id) return { reason: 'Das Flugzeug fliegt schon hier.' };
@@ -144,7 +146,17 @@ export function dropForecast(state, route, plane) {
   const { demand } = weeklyRouteMarket(state, route);
   const before = seatsPerWeek(route, planes, state);
   const after = seatsPerWeek(route, [...planes, { type: plane.type, pendingRoute: null }], state);
-  return { seats: after - before, before: seatVerdict(before, demand), after: seatVerdict(after, demand) };
+  return { seats: after - before, seatsBefore: before, seatsAfter: after, demand: Math.round(demand),
+    before: seatVerdict(before, demand), after: seatVerdict(after, demand) };
+}
+
+const AFTER_WORD = { tight: 'reicht noch nicht', fits: 'passt', empty: 'viele leere Sitze' };
+
+/** The line while dragging over a route: seats before → after next to the demand, so the numbers explain the verdict. */
+export function dropLine(route, forecast) {
+  const { seatsBefore, seatsAfter, demand, after } = forecast;
+  return `${CITY[route.a].name} – ${CITY[route.b].name} · Sitze je Tag ${int(seatsBefore)} → ${int(seatsAfter)}`
+    + ` · Nachfrage ${int(demand)} · ${AFTER_WORD[after]}`;
 }
 
 export function hubForecast(state, city) {

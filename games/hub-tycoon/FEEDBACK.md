@@ -9,7 +9,6 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [NORMAL] (QA-Spaß, 2026-12-16) **Flugzeug per Ziehen, Karte bleibt frei (v0.64.0/v0.65.0): Note 7/10, Verständlichkeit 8/10.** Gespielt per Playwright (1180 × 820, echte Touch-Gesten): Flugzeug aus dem Hangar auf London – Paris gezogen, dann ein fliegendes Flugzeug von Berlin – Paris auf London – Paris. Beides geht, kein Fenster springt auf, „Route ›“ öffnet die richtige Route, keine Konsolenfehler. **Was trägt:** Das Ziehen fühlt sich direkt an; die Zeile während des Ziehens nennt die Wirkung („+686 Sitze je Tag“). **Was nicht trägt:** „danach zu wenig Sitze“ in derselben Zeile liest sich wie ein Widerspruch zu „+686“. **Idee:** Während des Ziehens Vorher/Nachher als Zahl zeigen: „Sitze je Tag 0 → 686 · Wartende je Tag N“.
 
 > **Feature-Entscheidungen des Gesellschafters (07.12., 23:15) – gelten vor „Hub Tycoon 2.1“.** Volle Liste mit Kommentaren: `ENTSCHEIDUNGEN.md`. In der Nacht 07./08.12. baut eine interaktive Claude-Session (CEO, Auftrag von Mauritz) die Pakete A–C direkt auf `main`. Codex: danach `git pull`, dann weiter.
 
@@ -72,6 +71,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 
 ## Übernommen
+
+- [x] [NORMAL] (QA-Spaß, 2026-12-16) **Flugzeug per Ziehen, Karte bleibt frei (v0.64.0/v0.65.0): Note 7/10, Verständlichkeit 8/10.** Gespielt per Playwright (1180 × 820, echte Touch-Gesten): Flugzeug aus dem Hangar auf London – Paris gezogen, dann ein fliegendes Flugzeug von Berlin – Paris auf London – Paris. Beides geht, kein Fenster springt auf, „Route ›“ öffnet die richtige Route, keine Konsolenfehler. **Was trägt:** Das Ziehen fühlt sich direkt an; die Zeile während des Ziehens nennt die Wirkung („+686 Sitze je Tag“). **Was nicht trägt:** „danach zu wenig Sitze“ in derselben Zeile liest sich wie ein Widerspruch zu „+686“. **Idee:** Während des Ziehens Vorher/Nachher als Zahl zeigen: „Sitze je Tag 0 → 686 · Wartende je Tag N“. → erledigt in v0.65.1 (Zeile beim Ziehen: „Sitze je Tag 0 → 686 · Nachfrage 972 · reicht noch nicht“).
 
 - [x] [NORMAL] (QA-Spaß, 2026-12-16) **Flugzeug per Ziehen (v0.64.0): Note 7/10, Verständlichkeit 8/10.** Gespielt per Playwright (1180 × 820, Touch, Deutsch), Ablauf wie `tests/plane-drag-touch.mjs`. Keine Konsolenfehler.
   - **Was trägt:** Das gestrichelte Feld „1 im Hangar“ lädt zum Ziehen ein. Beim Ziehen leuchtet die Route, oben steht „London – Paris · +686 Sitze je Tag · danach zu wenig Sitze“. Das Flugzeug startet sofort.

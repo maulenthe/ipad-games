@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.65.1 · 2026-12-16 · Ziehen zeigt Vorher und Nachher
+
+- Ziehst du ein Flugzeug über eine Route, steht oben: „London – Paris · Sitze je Tag 0 → 686 · Nachfrage 972 · reicht noch nicht“. Du siehst die Sitze vorher und nachher direkt neben der Nachfrage.
+- Das alte „+686 Sitze · danach zu wenig Sitze“ ist weg. Es las sich wie ein Widerspruch.
+
 ## v0.65.0 · 2026-12-16 · Karte bleibt frei nach dem Ziehen
 
 - Ziehst du ein Flugzeug auf eine Route, öffnet sich kein Fenster mehr. Unten steht kurz: „„Zugvogel“ fliegt London – Paris · Route ›“. Die Karte bleibt frei, das nächste Flugzeug liegt griffbereit.

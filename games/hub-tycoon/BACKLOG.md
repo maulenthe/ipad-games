@@ -3,13 +3,13 @@
 Regeln: Oberstes Item in „Jetzt“ zuerst. Pro Session **ein** Item fertig und rund (Akzeptanzkriterien erfüllt, Tests grün).
 Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Richtung steht in `VISION.md` → „Richtung 2.0“. Sie ist verbindlich.
 
-## Übergabenotiz (2026-12-16, HT-Reserve, v0.65.0)
+## Übergabenotiz (2026-12-16, HT-Reserve, v0.65.1)
 
-- **v0.65.0 Karte bleibt frei nach dem Ziehen (QA 16.12.):** `endPlaneDrag` öffnet kein Routenfenster mehr, sondern eine Meldung aus `dropNotice` (`sim/route-forecast.js`) mit Knopf „Route ›“ (`showToast(text, { action })` in `ui.js`, `CONFIG.ui.actionToastMs`). Kein State-Umbau.
-- **Probe:** `HT_PLAYWRIGHT=… node games/hub-tycoon/tests/plane-drag-touch.mjs [beim-ziehen.png] [nach-ablegen.png]` – Hangar-Ziehen, Knopf „Route ›“, fliegendes Flugzeug umsetzen; 3/3 grün. Alter Fehler: CDP-Touchpunkt trug `id` (= Finger-ID).
+- **v0.65.1 Ziehen zeigt Vorher/Nachher (QA 16.12.):** `dropForecast` liefert zusätzlich `seatsBefore`, `seatsAfter`, `demand`; die Zeile baut `dropLine` (`sim/route-forecast.js`, Test in `plane-drag.test.js`). Kein State-Umbau.
+- **v0.65.0:** Ablegen öffnet kein Fenster, sondern `dropNotice` mit Knopf „Route ›“. Probe: `HT_PLAYWRIGHT=… node games/hub-tycoon/tests/plane-drag-touch.mjs [ziehen.png] [ablegen.png]` (3/3 grün).
 - **Befund Wirtschaft (offen, Grundsatzfrage an Mauritz):** Ein volles Flugzeug zahlt sich in 2–4 Tagen ab; die passive Airline hortet Geld. Lösung braucht höhere Flugzeugpreise oder niedrigere Margen – nicht ohne seine Wahl.
 - **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat; Umbenennen nur mit Migration.
-- **Offen:** Ziehen am echten iPad prüfen (geparkte Flugzeuge liegen nah an der Stadt: Stadt gewinnt bei Gleichstand), HT-101 iPad-Gegenprobe. Nächstes: oberster offener Auftrag in `FEEDBACK.md`, sonst HT-104 (Mittelspiel).
+- **Offen:** Ziehen am echten iPad prüfen, HT-101 iPad-Gegenprobe. Nächstes: oberster offener Auftrag in `FEEDBACK.md` (SOFORT D: Kampagne, Hubs, Flugzeugtypen, Tutorial, Hauptmenü …), sonst HT-104 (Mittelspiel).
 
 ## Jetzt
 

@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { routeById, planesOnRoute } from '../src/sim/state.js';
 import { createNewGame } from './funded.js';
-import { dropForecast, dropNotice, seatVerdict } from '../src/sim/route-forecast.js';
+import { dropForecast, dropLine, dropNotice, seatVerdict } from '../src/sim/route-forecast.js';
 import { idlePlaneFor, planeName, seatsPerWeek } from '../src/sim/fleet.js';
 import { act, runDays } from './helpers.js';
 import { CITY, distanceKm } from '../src/sim/geo.js';
+import { int } from '../src/sim/format.js';
 
 function twoRoutes() {
   const state = createNewGame('free', 11);
@@ -34,6 +35,14 @@ test('dragging a hangar aircraft onto a route shows the added seats and the verd
   assert.equal(forecast.before, 'tight'); // no aircraft yet
   assert.equal(forecast.seats, seatsPerWeek(a, [plane], state));
   assert.ok(forecast.seats > 0);
+  // The drag line shows before → after next to the demand (QA 16.12.: "+686" next to "zu wenig" read as a contradiction).
+  assert.equal(forecast.seatsBefore, 0);
+  assert.equal(forecast.seatsAfter, forecast.seats);
+  assert.ok(forecast.demand > 0);
+  const line = dropLine(a, forecast);
+  assert.ok(line.includes(`Sitze je Tag 0 → ${int(forecast.seatsAfter)}`), line);
+  assert.ok(line.includes(`Nachfrage ${int(forecast.demand)} ·`), line);
+  assert.doesNotMatch(line, /danach|zu wenig/);
   // Dropping it is the existing assign action: the route really gains these seats.
   act(state, { type: 'assignPlane', routeId: a.id, planeId: plane.id });
   assert.equal(seatsPerWeek(a, planesOnRoute(state, a.id), state), forecast.seats);
