@@ -9,6 +9,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA-Spaß, 2026-12-16) **Finger zeigt die erste Route (v0.66.0–v0.66.1): Note 7/10.** Gespielt per Playwright (1180 × 820, Touch, Deutsch): neues Spiel, Bogen Berlin → Paris nachgezogen. Keine Konsolenfehler. **Was trägt:** Ich weiß ohne Text, was ich tun soll; der Bogen hat schon die Farbe der Route. Das Routenfenster endet über der Tutorial-Karte. **Was nicht trägt:** Nach dem Ziehen sagt das Fenster „54 Wartende finden heute keinen Sitz. Setze ein Flugzeug ein oder erhöhe den Preis.“ – im Hangar steht aber 0 Flugzeug. Der erste Rat ist also nicht ausführbar. **Idee:** In der ersten Route nennt die Zeile nur, was jetzt geht („erhöhe den Preis“), oder sie sagt „Später: zweites Flugzeug“.
 
 
 
