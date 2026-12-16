@@ -5,7 +5,7 @@ Eine Zeile je Befund (verwandte Befunde in einer Zeile). Volltexte mit Messwerte
 Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = größte Wirkung). Format: `- [ ] (Quelle, Datum) Befund – Vorschlag`
 
 ## Offen
-- [ ] (Art, 2026-12-16) Frontlicht Polarnacht (v0.356.0, Frage SL-Lead 16.12. und QA 15.12. „Hof statt Schüsse“): Art entscheidet – Blitz statt Hof, Werte in ART M2 „Entscheidung Art (16.12.)“: Mündung 60 ms, Deckkraft 0,08, r 0,6 Felder, Treffer-Glut weg, Grenze ≤ +14 L*, höchstens 8 Flecke. Nur Werte in `CONFIG.anim.fx.front`.
+- [x] (Art, 2026-12-16) Frontlicht Polarnacht (v0.356.0, Frage SL-Lead 16.12. und QA 15.12. „Hof statt Schüsse“): Art entscheidet – Blitz statt Hof, Werte in ART M2 „Entscheidung Art (16.12.)“: Mündung 60 ms, Deckkraft 0,08, r 0,6 Felder, Treffer-Glut weg, Grenze ≤ +14 L*, höchstens 8 Flecke. Nur Werte in `CONFIG.anim.fx.front`. → erledigt in v0.362.0 (ART M2 Entscheidung; Prüfung am Bild durch Art)
 - [ ] (Art, 2026-12-16) Kohlental W9 bei Tag (v0.360.4, Start-Zoom): Pfad-Wege der Stufe 1 (schmal, hellbraun) heben sich kaum von der Wiese ab; zwischen den Werkstätten sieht man sie erst beim zweiten Blick. – Vorschlag: Pfad bei Tag mit derselben dunklen Bettung wie der Damm (AA, Stil „Messing auf dunklem Bett“), Breite 3 px, Kontrast zur Wiese ≥ 2,5 : 1.
 
 - [ ] (QA, 2026-12-16) Polarnacht W14 (v0.360.1, Englisch): Das Kartenschild „Front breaking“ an der Ostfront liegt unter den Gegnern auf dem Pfad; Körper und Lebensbalken zerschneiden den Text. – Vorschlag: Schild über den Gegnern zeichnen oder neben den Pfad setzen.

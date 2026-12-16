@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.362.0 – 2026-12-16 · Polarnacht: Schüsse blitzen
+- **In der Polarnacht siehst du einzelne Schüsse statt eines warmen Hofs.** Jeder Schuss blitzt kurz und hell unter der Mündung des Turms (60 ms statt 90 ms, kleiner, aber doppelt so hell). Das Glühen am getroffenen Gegner ist weg – es legte einen Hof um die Ziele und das HQ.
+- **Höchstens 8 Blitze zugleich, und keiner liegt doppelt.** Feuert ein Turm, während sein letzter Blitz noch brennt, fällt der neue weg. So wird kein Fleck heller als +14 L* (Vorgabe Art 16.12.). Gemessen (Polarnacht Welle 13, Zoom 1,1, 4 s): Licht in 158 von 211 Bildern, höchstens 3 Blitze zugleich (vorher bis 5 Flecke in 229 von 238 Bildern).
+- **Die zugeklappte Vorschau widerspricht dem Wellen-Knopf nicht mehr.** Kostet das Rufen jetzt Leben, aber die Welle hält nach der Bauphase, steht in der Zeile „✓ hält, wenn du wartest“ statt nur „✓ hält“ über „jetzt ✗ −3 ♥“ (QA-Spaß 16.12., Eisenkessel Welle 12).
+
 ## v0.361.0 – 2026-12-16 · Bergpass: unten grün, oben Stein
 - **Auf dem Bergpass siehst du jetzt, was oben und was unten ist.** Die Hochebene im Osten ist Steinheide: warmes Steingrau mit feinem Grus, gleich hell wie das Tal, aber im Farbton klar anders. Im Süden läuft die Höhe über drei Felder weich ins Tal aus.
 - **Der Hang ist eine Stufe, keine Mauer mehr.** Die Hangfläche geht von der Kante bis zum Fuß in das Grün des Tals über. Die Felskante hat zwei versetzte Reihen aus Blöcken, darunter liegt ein Schattenband. Das Geröll reicht zwei Felder weit.

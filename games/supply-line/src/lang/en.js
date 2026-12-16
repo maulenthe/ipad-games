@@ -1403,6 +1403,7 @@ export const EN = {
     'Türme zu schwach': 'Towers too weak',
     'Reichweite knapp': 'Range short',
     'hält': 'holds',
+    'hält, wenn du wartest': 'holds if you wait',
     'Vorschau zuklappen': 'Fold preview',
     'Ursache zeigen ›': 'Show cause ›',
     // ART J1 „Die lange Schicht“ (endless shifts)

@@ -18,6 +18,8 @@ test('UX-Pass U4: the line names the verdict – ✓ hält, ! knapp (amber), ✗
   assert.deepEqual(previewVerdict({ low: true }, { ok: false, short: false, lives: 4, forecast: true }).text, '✗ Reichweite fehlt · −4 ♥');
   assert.deepEqual(previewVerdict(null, { ok: false, short: false, lives: 1, forecast: true }).text, '✗ Türme zu schwach · −1 ♥');
   assert.equal(previewVerdict(null, null), null, 'no forecast yet: no verdict');
+  // QA-Spaß 16.12. (Eisenkessel W12): calling now costs more – the folded line names the condition, no bare „✓ hält“
+  assert.deepEqual(previewVerdict(null, { ok: true, forecast: true, cond: 'x' }), { level: 'ok', text: '✓ hält, wenn du wartest' });
 });
 
 test('style.css: full preview hides under an open panel, the panel ends above the line, the line is a 44 px target', () => {

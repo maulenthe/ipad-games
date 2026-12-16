@@ -74,7 +74,9 @@ export function previewVerdict(cover, supply) {
   }
   if (supply && !supply.ok) return { level: 'fair', text: `! ${supply.forecast ? ammoWord(good, true) : t('Munition knapp')}` };
   if (cover?.low) return { level: 'fair', text: `! ${t('Reichweite knapp')}` };
-  if (supply?.forecast && supply.ok) return { level: 'ok', text: `✓ ${t('hält')}` };
+  // QA-Spaß 16.12. (Eisenkessel W12): folded „✓ hält“ over „jetzt ✗ −3 ♥“ on the call button read as a contradiction –
+  // with the condition of the open preview (supply.cond: calling now costs more) the line says when it holds.
+  if (supply?.forecast && supply.ok) return { level: 'ok', text: `✓ ${supply.cond ? t('hält, wenn du wartest') : t('hält')}` };
   return null;
 }
 

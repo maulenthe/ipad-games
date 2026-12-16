@@ -1004,7 +1004,7 @@ export function createRenderer(canvas) {
     drawPathArrows(map, T, view.arrows ?? 1);
     const dusk = biomeOf(map.look ?? map.biome).light;
     const dark = view.showNet ? 0 : darknessOf(dusk, shiftNow.calm ? 1 : duskFactor(dusk.duskA, shiftNow.dusk));
-    frontLight.draw(ctx, state, T, now, cam.zoom, view.speed ?? 1, dark); // ART M2: on the ground, under pieces and enemies
+    frontLight.draw(ctx, state, T, now, cam.zoom, dark); // ART M2: on the ground, under pieces and enemies
     const netNow = getNetwork(state);
     const homeSigns = drawWindows(ctx, map, T, now, (c, r) => { // ART P3: distance to the lighting depot, −1 = dark
       const d = netNow.depotAt(c + 0.5, r + 0.5);

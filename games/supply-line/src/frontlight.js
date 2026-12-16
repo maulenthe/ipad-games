@@ -1,9 +1,9 @@
-// ART M2 „Licht an der Front“ (Art 07.12.): where the map lies in real darkness (Polarnacht, the endless night shifts
-// on a dark map) every shot lights the ground under its muzzle and every hit glows at the enemy. From the overview the
-// front flickers where it fights – you see which part holds. View only: reads new entries of state.fx and new shells,
+// ART M2 „Licht an der Front“ (Art 07.12.; decision 16.12.: „ein Blitz, kein Hof“): where the map lies in real
+// darkness (Polarnacht, the endless night shifts on a dark map) every shot flashes the ground under its muzzle. No glow
+// at the hit – it made one warm halo round the targets. From the overview you see single shots where the front fights. View only: reads new entries of state.fx and new shells,
 // never writes the state. Values in CONFIG.anim.fx.front (times, sizes, limits) and THEME.fx.front (colours, alphas).
-// Budget: at most `max` spots at once (the oldest gives way), none under `minZoom`, none while the effect budget of
-// fxview.js is full (the light goes before the smoke). One pre-rendered sprite per colour, no gradient per frame.
+// Budget: at most `max` spots at once (the oldest gives way), none that would lift a spot centre over THEME cap (the
+// new one gives way), none under `minZoom`, none while the effect budget of fxview.js is full (light before smoke). One pre-rendered sprite per colour, no gradient per frame.
 import { CONFIG } from './config.js';
 import { THEME, hexAlpha } from './theme.js';
 import { fxAlive } from './fxview.js';
@@ -47,6 +47,43 @@ export function slotFor(spots, now) {
   return best;
 }
 
+/** Pure: share 0..1 of the sprite at distance d / r from its centre (linear between CONFIG stops, 0 outside). */
+export function spotShare(x) {
+  const st = F().stops;
+  if (x >= 1) return 0;
+  for (let i = 1; i < st.length; i++) {
+    const [b, vb] = st[i];
+    if (x <= b) { const [a, va] = st[i - 1]; return va + ((vb - va) * (x - a)) / (b - a); }
+  }
+  return 0;
+}
+
+/**
+ * Pure: may a new spot of `kind` at (x, y) start at `now`? The summed light (alpha × share × fade) at its centre and at
+ * the centre of every live spot it touches stays ≤ THEME.fx.front.cap (ART M2: ≤ +14 L* at every pixel).
+ */
+export function fitsCap(spots, kind, x, y, now) {
+  const r = F()[kind].r;
+  const a = L()[kind].alpha;
+  const at = (px, py, self) => {
+    let sum = self;
+    for (const s of spots) {
+      const age = now - s.t0;
+      if (age < 0 || age >= s.dur) continue;
+      sum += L()[s.kind].alpha * (1 - age / s.dur) * spotShare(Math.hypot(px - s.x, py - s.y) / F()[s.kind].r);
+    }
+    return sum;
+  };
+  const cap = L().cap;
+  if (at(x, y, a) > cap) return false;
+  for (const s of spots) {
+    const age = now - s.t0;
+    if (age < 0 || age >= s.dur || Math.hypot(s.x - x, s.y - y) >= r + F()[s.kind].r) continue;
+    if (at(s.x, s.y, a * spotShare(Math.hypot(s.x - x, s.y - y) / r)) > cap) return false;
+  }
+  return true;
+}
+
 export function createFrontLight() {
   const spots = [];
   const seen = new WeakSet();
@@ -76,6 +113,7 @@ export function createFrontLight() {
   }
 
   function add(kind, x, y, now) {
+    if (!fitsCap(spots, kind, x, y, now)) return;
     if (spots.length < F().max) spots.push({ kind: '', x: 0, y: 0, t0: -1e9, dur: 0 });
     const s = spots[slotFor(spots, now)];
     const k = F()[kind];
@@ -89,31 +127,18 @@ export function createFrontLight() {
     add('muzzle', x + ((tx - x) / d) * r, y + ((ty - y) / d) * r, now);
   }
 
-  /** Notes new shots and hits as spots (before the first frame of a state: only marks them seen). */
-  function note(state, now, speed) {
+  /** Notes new shots as muzzle spots (before the first frame of a state: only marks them seen). */
+  function note(state, now) {
     const fresh = state !== known;
     if (fresh) { known = state; for (const s of spots) s.t0 = -1e9; }
     const full = fxAlive() >= CONFIG.anim.fx.maxParts;
-    const sp = Math.max(1, speed);
     for (const f of state.fx) {
       if (seen.has(f)) continue;
       seen.add(f);
       if (fresh || full) continue;
-      if (f.kind === 'shot') {
-        muzzle(f.x, f.y, f.x2, f.y2, now);
-        add('hit', f.x2, f.y2, now + (CONFIG.anim.fx.bolt.flight * f.max) / sp);
-      } else if (f.kind === 'flak') {
-        muzzle(f.x, f.y, f.x2, f.y2, now);
-        add('hit', f.x2, f.y2, now + (CONFIG.anim.fx.air.flight * f.max) / sp);
-      } else if (f.kind === 'flame') {
-        muzzle(f.x, f.y, f.x + Math.cos(f.a), f.y + Math.sin(f.a), now);
-      } else if (f.kind === 'bolt') {
-        add('muzzle', f.pts[0], f.pts[1], now);
-        const n = f.pts.length;
-        add('hit', f.pts[n - 2], f.pts[n - 1], now);
-      } else if (f.kind === 'blast') {
-        add('hit', f.x, f.y, now);
-      }
+      if (f.kind === 'shot' || f.kind === 'flak') muzzle(f.x, f.y, f.x2, f.y2, now);
+      else if (f.kind === 'flame') muzzle(f.x, f.y, f.x + Math.cos(f.a), f.y + Math.sin(f.a), now);
+      else if (f.kind === 'bolt') add('muzzle', f.pts[0], f.pts[1], now);
     }
     for (const k of state.shells) {
       if (seen.has(k)) continue;
@@ -126,10 +151,10 @@ export function createFrontLight() {
    * Notes new shots and draws the spots (camera set, world px = tiles × T). dark: darknessOf(…). A light map costs
    * nothing; zoomed out on a dark map the shots are still noted, so zooming in never shows a burst of old ones.
    */
-  function draw(ctx, state, T, now, zoom, speed, dark) {
+  function draw(ctx, state, T, now, zoom, dark) {
     lit = 0;
     if (dark < F().minDark) return;
-    note(state, now, speed);
+    note(state, now);
     if (!frontLightOn(dark, zoom)) return;
     let open = false;
     for (const s of spots) {

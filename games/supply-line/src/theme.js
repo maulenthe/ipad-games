@@ -514,9 +514,9 @@ export const THEME = {
     flames: ['#ffd36b', '#f08a3c', '#e5604f'], acid: '#b5cf3c', acidInk: '#1f2a12', arc: '#e6f0ff', netZap: '#a27bc9',
     // ART B3.5 Luftkampf: olive burst ring (= blast radius), dark burst puff, gold tracer and muzzle flash
     flakRing: '#9aa35e', flakPuff: '#3a3a36', tracer: '#ffd36b', muzzle: '#ffd36b',
-    // ART M2 „Licht an der Front“ (frontlight.js, blend 'lighter'): ART asks 0.18 / 0.12, but its own limit „≤ +8 L*
-    // with 2 spots on top of each other“ holds on the dark winter ground only up to ≈ 0.04 (tested in front-light.test.js).
-    front: { muzzle: { color: '#ffc87a', alpha: 0.038 }, hit: { color: '#ffd36b', alpha: 0.03 } },
+    // ART M2 „Licht an der Front“ (frontlight.js, blend 'lighter'), Art decision 16.12.: one muzzle ≈ +8 L* on the dark
+    // ground; cap = the summed alpha at a spot centre that keeps every pixel ≤ +14 L* (tested in front-light.test.js).
+    front: { muzzle: { color: '#ffc87a', alpha: 0.08 }, cap: 0.135 },
     // ART T „Panzer spricht“: ricochet and bounce mark (night / day), the Kratzer sparks by day (Q2)
     rico: '#c9cdd2', ricoDay: '#4a5058', sparkDay: '#e07a2c',
     slowSmoke: 0.35, // alpha of the smoke around slowed enemies (a biome may set its own smokeA, ART W3)
