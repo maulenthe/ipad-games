@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.146.0 · 2026-12-16 · Das Schild zeigt den besten Platz
+
+- Das Hügel-Schild „▲ +45“ steht jetzt an der Spitze des Sporns, nahe an der Straße. Eine goldene Nadel markiert den Bauplatz darunter: Dort steht ein Turm auf dem Hügel und wacht direkt über den Weg.
+- Steht dort schon ein Gebäude, rückt die Nadel auf dem Sporn nach innen zum nächsten freien Platz.
+- Jeder Hügel hat einen hellen Kamm. Er läuft vom Rücken bis zur Spornspitze. So siehst du auf einen Blick, wohin der Höhenzug zeigt.
+
 ## v0.145.0 · 2026-12-16 · Hügel als Höhenzüge
 
 - Hügel sind keine runden Scheiben mehr. Jeder Hügel ist ein langer Rücken mit einer Schulter, und jeder liegt in seiner eigenen Richtung.

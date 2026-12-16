@@ -2,7 +2,7 @@
 // Draws only, never changes state. Everything is derived from config and the slots.
 import { THEME, mix, alpha } from './theme.js';
 import { oval } from './drawing.js';
-import { groundAt, distToPolyline, iceRoad, roadCrossings, forestReach, forestGap, hillGap, hillReach } from './sim/terrain.js';
+import { groundAt, distToPolyline, iceRoad, roadCrossings, forestReach, forestGap, hillAim, hillGap, hillReach } from './sim/terrain.js';
 import { linkedPairs } from './sim/synergies.js';
 import { paintCoast } from './coast.js';
 import { paintBoardwalks, paintMoor, paintPeat } from './moor.js';
@@ -211,6 +211,37 @@ function paintHillFace(c, face, t) {
   for (const [x, y, s] of face.stones) boulder(c, x, y, s, t);
 }
 
+/** QA 16.12.: the crest of a ridge [[x, y], …] – from the back along the long axis to the tip of the spur (towards the road),
+ *  shifted to the light like the terraces, with a gentle bend. Without a road the longest ray points the way. */
+export function hillCrest(h, i) {
+  const C = THEME.hillCrest;
+  let a = hillAim(h);
+  if (a === null) { a = 0; for (let k = 1; k < 36; k++) if (hillReach(h, k / 36 * TAU) > hillReach(h, a)) a = k / 36 * TAU; }
+  const back = hillReach(h, a + Math.PI) * C.back; const tip = hillReach(h, a) * C.tip;
+  const [ux, uy] = [Math.cos(a), Math.sin(a)];
+  const bend = (rnd(i, 300) - 0.5) * 2 * C.bend * h[2];
+  const pts = [];
+  for (let n = 0; n <= C.steps; n++) {
+    const f = n / C.steps; const d = -back + (back + tip) * f; const off = Math.sin(f * Math.PI) * bend;
+    pts.push([h[0] + ux * d - uy * off + C.shift[0] * h[2], h[1] + uy * d + ux * off + C.shift[1] * h[2]]);
+  }
+  return pts;
+}
+
+/** A soft light band on the crest and a thin shade line just below it – the hill reads as a ridge with a direction. */
+function paintCrest(c, pts, t) {
+  const C = THEME.hillCrest;
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  c.globalCompositeOperation = 'multiply';
+  c.save(); c.translate(C.shade[0], C.shade[1]);
+  smoothPath(c, pts); c.strokeStyle = col('hillShade', t, C.shadeAlpha); c.lineWidth = C.line; c.stroke();
+  c.restore();
+  c.globalCompositeOperation = 'screen';
+  smoothPath(c, pts); c.strokeStyle = col('hillLight', t, C.bandAlpha); c.lineWidth = C.band; c.stroke();
+  smoothPath(c, pts); c.strokeStyle = col('hillLight', t, C.lineAlpha); c.lineWidth = C.line; c.stroke();
+  c.globalCompositeOperation = 'source-over';
+}
+
 /** A picture-book hill: lumpy rim, light from the top left, terraces like contour lines, flowers on top. */
 function hill(c, h, t, i) {
   const [x, y, r] = h;
@@ -235,6 +266,7 @@ function hill(c, h, t, i) {
   crescent(c, h, 1, 0, 0, -H.shift, col('hillShade', t, H.shade));
   crescent(c, h, 1, 0, 0, H.rim, col('hillLight', t, H.light));
   paintHillFace(c, hillFace(h, i), t);
+  paintCrest(c, hillCrest(h, i), t);
   // Only flowers on the top (NK-170): the grass clumps sit at the hill's foot (meadowSpots).
   for (let k = 0; k < 10; k += 2) {
     const a = rnd(i * 31 + k, 1) * TAU; const d = hillReach(h, a) * (0.25 + rnd(i * 31 + k, 2) * 0.6);

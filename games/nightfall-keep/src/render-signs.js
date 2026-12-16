@@ -8,8 +8,9 @@ import { freeRow, belowCovers } from './attack-view.js';
 import { isVanguard } from './sim/waves.js';
 import { campThreat } from './sim/weak-point.js';
 import { lootCap, plunderTargets } from './sim/plunder.js';
-import { distToPolyline, freeHills, iceRoad, terrainOf } from './sim/terrain.js';
+import { buildRadius, distToPolyline, freeHills, iceRoad, terrainOf } from './sim/terrain.js';
 import { upgradePrice } from './sim/upgrade-tree.js';
+import { spurSpot } from './sim/placement.js';
 import { villageLanes } from './landscape.js';
 
 // From east, clockwise on screen (y points down).
@@ -182,11 +183,35 @@ export function createSignPainter(ctx) {
     const lead = hills.reduce((best, h) => (!best || gap(h) < gap(best) ? h : best), null);
     // NK-142: a hill at the sea's edge names the cliff, so the coast reads as a place to build.
     const cliff = (x, y, r) => river.sea && distToPolyline(river.pts, x, y) - r < river.width / 2 + THEME.signs.cliffGap;
+    const T = THEME.signs.spur;
     for (const h of hills) {
       const [x, y, r] = h;
       const label = cliff(x, y, r) ? '▲ Klippe: Reichweite +' : h === lead ? '▲ Reichweite +' : '▲ +';
-      drawBadge(x, y - r * THEME.signs.hillLift, label + hillRange, z, THEME.ui.text, alpha(THEME.ui.panel, THEME.signs.hillAlpha));
+      // QA 16.12.: the sign stands at the tip of the spur by the road – the best tower spot – with a pin on the spot.
+      const spot = spurAt(state, h);
+      if (!spot) {
+        drawBadge(x, y - r * THEME.signs.hillLift, label + hillRange, z, THEME.ui.text, alpha(THEME.ui.panel, THEME.signs.hillAlpha));
+        continue;
+      }
+      const lift = T.lift / z;
+      ctx.strokeStyle = alpha(THEME.ui.panel, THEME.signs.hillAlpha); ctx.lineWidth = T.line / z;
+      ctx.beginPath(); ctx.moveTo(spot.x, spot.y); ctx.lineTo(spot.x, spot.y - lift); ctx.stroke();
+      ctx.fillStyle = T.pin; ctx.strokeStyle = THEME.ui.panel; ctx.lineWidth = T.line / z;
+      ctx.beginPath(); ctx.arc(spot.x, spot.y, T.pinR / z, 0, TAU); ctx.fill(); ctx.stroke();
+      drawBadge(spot.x, spot.y - lift, label + hillRange, z, THEME.ui.text, alpha(THEME.ui.panel, THEME.signs.hillAlpha));
     }
+  }
+
+  /** spurSpot per hill, kept until a building changes (signs draw every frame). */
+  const spurs = new WeakMap();
+  function spurAt(state, h) {
+    let key = buildRadius(state);
+    for (const s of state.slots) if (s.building) key += s.x * 31 + s.y * 17 + s.id * 7;
+    const hit = spurs.get(h);
+    if (hit && hit.key === key) return hit.spot;
+    const spot = spurSpot(state, h);
+    spurs.set(h, { key, spot });
+    return spot;
   }
 
   /** QA 14.12.: "Hauptmacht · 3× so stark wie Westen · 18 Gegner" – the smoke height as a number, against the next camp. */

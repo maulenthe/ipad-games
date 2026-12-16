@@ -265,6 +265,9 @@ export const THEME = {
   hillFace: { rings: [0.9, 0.74, 0.56], dash: 0.13, gap: 0.09, shadeFrom: -0.35, shadeTo: 2.75, width: 1.8, alpha: 0.5,
     lit: 12, litWidth: 1.5, litAlpha: 0.7, stones: [1, 3], stoneAt: [0.78, 0.9], stoneSize: [6, 11],
     trailFrom: 30, trail: 0.96, top: 0.32, wiggle: 0.13, trailWidth: 4, trailAlpha: 0.6 },
+  // QA 16.12.: the crest of a ridge, back → spur tip (× reach), bend and shift (× r), band and line in world px.
+  hillCrest: { back: 0.55, tip: 0.8, bend: 0.08, steps: 8, shift: [-0.06, -0.12], band: 14, bandAlpha: 0.35, line: 2.2,
+    lineAlpha: 0.75, shade: [2, 4], shadeAlpha: 0.35 },
   // NK-139 mountains at the map edge: jag = ridge noise (× r), cap = snow depth below the peak (× r) and teeth on its foot.
   mountainForm: { jag: 0.12, shoulderLight: 0.55, bands: 3, capDepth: 0.36, capTeeth: 6, snowShade: 0.32, footPines: 5 },
   // NK-139 rocky knolls on the alpine map: ledges (× r), cliff band under each ledge (× ledge r), snow fields [dx, dy, size, seed] on the top ledge.
@@ -353,7 +356,8 @@ export const THEME = {
   // beside it, on the side away from its lane and outside a red plunder ring (`ring` × slot radius). It is part of the
   // building, so it scales with the map (`font` world px), but stays between `minScreen` and `maxScreen` px on screen; it yields to every other sign.
   readyTag: { font: 12, minScreen: 11, maxScreen: 15, ring: 1.5, gap: 5, gold: '#f2c46b', edge: '#6b4a1c', ink: '#3b2a12' },
-  signs: { gap: 6, tries: 4, screenMargin: 14, hillLift: 0.7, hillAlpha: 0.82, cliffGap: 50 }, // cliffGap: a hill this close to the sea's land edge is a cliff hill (NK-142)
+  signs: { gap: 6, tries: 4, screenMargin: 14, hillLift: 0.7, hillAlpha: 0.82, cliffGap: 50,
+    spur: { lift: 30, line: 2, pinR: 5, pin: '#e8c25a' } }, // cliffGap: a hill this close to the sea's land edge is a cliff hill (NK-142)
   attackBadge: { reach: 300, wallGap: 0.3 }, // how far along the road the day badge of an attack sits; distance kept from a wall (× reach)
   attackCamp: { size: 112, roadside: 68, glow: 0.58 }, // the camp stands CONFIG.map.campBack behind the attack marker
   attackEdge: { sidePadding: 104, bottomPadding: 98, margin: 14, stack: 34 },

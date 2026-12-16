@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.145.0',
+  version: '0.146.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -19,6 +19,7 @@ const GROUND = {
 export const CONFIG = {
   placement: {
     castleMargin: 62, spacing: 58, wallSnap: 36,
+    spurSteps: [0.9, 0.8, 0.7, 0.6, 0.5, 0.4], // QA 16.12.: hill sign = outermost free tower spot on the spur (share of its reach)
     refundFactor: 0.5, moveFactor: 0.25, refitFactor: 0.5, maxBuildings: 120,
     wallLine: { minLength: 30, maxLength: 360, lengthPerPalisade: 160, // a drawn wall costs one palisade per this length
       suggestHalf: 100, suggestSteps: [0, 60, -40, 120], // the lesson's ghost wall: half length, road shifts tried in order

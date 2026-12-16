@@ -77,7 +77,7 @@ function lobeReach(c, a, L, aim = null) {
  *  that way, so a tower on the spur watches the road. Built once from the config; null for a hill on no map. */
 const hillAims = new WeakMap();
 let aimsBuilt = false;
-function hillAim(h) {
+export function hillAim(h) {
   if (!aimsBuilt) {
     aimsBuilt = true;
     for (const { terrain } of Object.values(CONFIG.campaigns)) {

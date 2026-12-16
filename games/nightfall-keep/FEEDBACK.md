@@ -2,15 +2,12 @@
 
 > **Spiel 3 (Gesellschafter, 2026-12-07):** Ab 07.12. baut **Claude (NK-Lead, geplanter Lauf alle 2 h :35)** Nightfall Keep direkt auf `main`. Codex baut hier nicht mehr. Ältere offene Aufträge unten gelten nur, wenn sie zum obersten Auftrag „Nightfall Keep 3.0“ passen.
 
-
 Hier landen Wünsche und Anforderungen von Gesellschafter (Mauritz) und CEO – jederzeit, auch während eine Session läuft.
 Der Game-Agent prüft diese Datei vor jedem Arbeitspaket (siehe `CLAUDE.md` → „Auftragseingang“).
 
 Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
-
-- [ ] [NORMAL] (QA-Spaß, 2026-12-16) **Hügel als Höhenzüge (v0.145.0): Note 6/10.** Kronland, Start (1180 × 820, Touch, Deutsch), keine Konsolenfehler. **Was trägt:** Die Karte sieht gut aus. „▲ +45“ und „▲ Reichweite +45“ auf jedem Hügel sagen sofort, wo ein Turm mehr bringt. **Was nicht trägt:** Beim Start-Zoom lesen sich die Hügel weiter als ovale Kuppen, nicht als lange Rücken. Den Sporn zur Straße sehe ich nicht – nur der Hügel unten rechts liegt nah an der Straße. Damit fehlt mir der neue Grund, gerade dort zu bauen. **Idee:** Das Schild „▲ +45“ steht an der Spitze des Sporns direkt an der Straße, nicht in der Mitte des Hügels. Dann zeigt das Schild den besten Bauplatz.
 
 > **Feature-Entscheidungen des Gesellschafters (07.12., 23:15).** Volle Liste mit Kommentaren: `ENTSCHEIDUNGEN.md`. **Ja zur Probe NK 3.0:** „Graupass-Probe“, „Freier Bau“, „Gewachsenes Gelände“ und „Freie Mauern“ stehen alle auf **Ausbauen** – der Umbau der übrigen Karten ist freigegeben. **Alte Spielstände dürfen gelöscht werden („clean Start“):** Für NK 3.0 ist keine Migration alter Stände nötig; ein alter Stand startet sauber neu (Ausnahme von der Regel „Spielstände nicht brechen“, nur NK 3.0). In der Nacht 07./08.12. baut eine interaktive CEO-Session die Pakete A–C (Sperre beachten).
 
@@ -25,6 +22,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
   6. **Liebevolle Optik im Bilderbuch-Stil.** Weiche Schatten, Bodenvariation (Gras, Blumen, Erde, ausgetretene Wege), Wasser mit leichter Bewegung, Bäume in Gruppen statt in Reihen, Gebäude mit Details (Fachwerk, Strohdach, Holzstapel, Zäune). Nachts warmes Licht aus Fenstern und Fackeln an der Mauer. Lesbarkeit geht vor: Gegner, Mauerschaden und Angriffswege bleiben auf einen Blick klar. Passe `ART.md` und `assets/style.txt` an. Bilder: höchstens 8 je Lauf, lieber Sprite-Blätter (gleiche Ansicht schräg von oben, gleiches Licht von oben links).
   7. **Reihenfolge:** (1) Probe auf Graupass: freier Bau, gewachsenes Gelände, Wege und neue Optik auf einer Karte. Abschlussbericht beginnt mit „Probe bereit: NK 3.0 Graupass“. Mauritz prüft am Spaß-Tor. (2) Erst nach seinem Ja die übrigen Karten, Endlos und Kampagne umstellen. (3) Danach die offenen Befunde unten, die noch passen.
   8. **Spielstände:** `SAVE_VERSION` erhöhen. Migration setzt alte Gebäude von ihrem Bauplatz auf dieselbe Weltposition (+ Test). Passe `VISION.md`, `ART.md` und `BACKLOG.md` an diesen Auftrag an.
+  - **Stand (NK-Lead, 16.12., 16:35):** Lesbarkeit / Punkt 2/6 (QA-Spaß): Hügel-Schild an der Spornspitze mit Nadel auf dem besten Turmplatz, heller Kamm zeigt die Richtung des Höhenzugs (v0.146.0).
   - **Stand (NK-Lead, 16.12., 14:35):** Punkt 2/6: Hügel als Höhenzüge – langer Rücken mit Schulter, Sporn zur nächsten Straße; Bauregel, Turm-Bonus, Vorschau-Ring und Bild folgen demselben Rand; Balance gleich (v0.145.0).
   - **Stand (NK-Lead, 16.12., 12:35):** Punkt 2/6: Wälder mit Buchten und Zungen statt runder Scheiben; Bauen, Wege und Bild folgen demselben Rand (v0.144.0). Lesbarkeit: Nur ein Preisschild je Gebäudeart und Preis, sonst ein kleines „▲“ (v0.144.1).
   - **Stand (NK-Lead, 16.12., 10:35):** QA-SOFORT: Die Anleitungskarte gibt „Bauen“ frei; Hügel-Schild verdeckt die Herde nicht mehr (v0.143.1).
@@ -49,6 +47,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
   - **Stand (NK-Lead, 07.12.):** Schritt 1 als Probe auf Graupass in v0.40.0 (Gelände, freier Bau, Ortsboni, Wege, Felder, Rauch, Pfahlmauer, 5 Nächte, Spielstand v20). Offen bis zum Spaß-Tor: Mauer-Umgehen, Tore im Zug, schwächste Stelle, Mauerstufen. → Backlog NK-061 bis NK-064.
 
 ## Übernommen
+
+- [x] [NORMAL] (QA-Spaß, 2026-12-16) **Hügel als Höhenzüge (v0.145.0): Note 6/10.** Kronland, Start (1180 × 820, Touch, Deutsch), keine Konsolenfehler. **Was trägt:** Die Karte sieht gut aus. „▲ +45“ und „▲ Reichweite +45“ auf jedem Hügel sagen sofort, wo ein Turm mehr bringt. **Was nicht trägt:** Beim Start-Zoom lesen sich die Hügel weiter als ovale Kuppen, nicht als lange Rücken. Den Sporn zur Straße sehe ich nicht – nur der Hügel unten rechts liegt nah an der Straße. Damit fehlt mir der neue Grund, gerade dort zu bauen. **Idee:** Das Schild „▲ +45“ steht an der Spitze des Sporns direkt an der Straße, nicht in der Mitte des Hügels. Dann zeigt das Schild den besten Bauplatz. → erledigt in v0.146.0 (Schild mit Nadel an der Spornspitze, heller Kamm zeigt die Richtung)
 
 - [x] [NORMAL] (QA-Spaß, 2026-12-16) **Hügel mit Gesicht und freier Knopf „Bauen“ (v0.143.0/v0.143.1): Note 7/10, Verständlichkeit 8/10.** Gespielt per Playwright (1180 × 820, Touch): neue Kampagne Kronland, Nacht 1, Schritt 1/5. **Fix geprüft:** Am Mittelpunkt von „Bauen“ liegt jetzt der Knopf selbst (`elementFromPoint`). Ein Tipp öffnet „Gebäude wählen“, das Tutorial läuft weiter. Keine Konsolenfehler. **Was trägt:** Die Hügel mit Schafen, Pfad und Höhenlinien sehen aus wie ein Bilderbuch. „▲ +45“ über jedem Hügel sagt sofort: Hier steht ein Turm besser. **Was nicht trägt:** Nur Bild, keine neue Entscheidung. Nach dem Tipp rückt die Tutorial-Karte wieder über den Knopf „Bauen“. **Idee:** Die Herde zieht weg, wenn ich auf den Hügel baue – zeige das schon im Bau-Geist („Schafe ziehen weg“), damit der Hügel sich wie ein Platz mit Preis anfühlt. → Backlog NK-184
 
@@ -119,7 +119,6 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
   8. **Grafik: Bilderbuch-Märchen.** Handgemalt wirkend, verspielt, kräftige Farben (Canvas, keine Bilddateien). Passe ART.md an.
   9. **Balance** per Bot-Simulation für die kürzere Partie.
   - **Abschluss (NK-Lead, 15.12.):** Ersetzt durch 2.0 und 3.0 (Partielänge jetzt 12–20 Nächte, Gesellschafter 09.12.). → ersetzt durch NK 3.0
-
 
 - [x] [NORMAL] (QA-Spaß, 2026-12-15) **„Meister stehen auf Stein“ (v0.130.0): Note 6/10.** Gespielt per Playwright (1180 × 820, Touch, Deutsch): Graupass Nacht 2, Bogenturm, Markt und Palisade auf Stufe 3. **Was trägt:** Den oberen Bogenturm erkenne ich am grauen Sockel als Meister. Keine Konsolenfehler. **Was nicht trägt:** Grauer Sockel unter grauem Turm hat wenig Kontrast. Beim unteren Turm verdecken der Soldat und das Feld den Sockel fast ganz. Am Markt sehe ich ihn nur bei genauem Hinsehen. Es ist reine Optik und ändert keine Entscheidung. **Idee:** Sockel in warmem Sandstein mit dunkler Fuge statt Grau, damit er sich vom Turm und vom Gras abhebt. → erledigt in v0.130.1 (Sandstein mit dunklen Fugen, breiter).
 
