@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.360.5 – 2026-12-16 · Die Prognose bleibt stehen
+- **Ohne Tipp wechselt die Vorschau nicht mehr hin und her.** Bei einer knappen Welle sprang das Urteil alle paar Sekunden zwischen „✓ hält“ und Verlust, und „jetzt ✗ −3 ♥“ am Wellen-Knopf kam und ging (Kohlental Welle 8, Eisenkessel Welle 13). Grund: Die Lieferungen treffen je nach Moment ein paar Sekunden früher oder später ein, und eine knappe Welle kippt dabei.
+- **Jetzt zeigen Vorschau und Knopf die Spanne der letzten Rechnungen:** „Prognose: knapp · 0 bis −2 ♥“ und „jetzt ✗ 0 bis −4 ♥“. Die Spanne wird nur breiter, wenn eine Rechnung außerhalb liegt. Sie wird erst wieder schmaler, wenn die Rechnungen etwa 18 Sekunden lang deutlich besser sind (zum Beispiel wenn sich die Lager nach einer Welle füllen). Nach einem Bau rechnet die Vorschau wie bisher neu.
+- Gemessen (Eisenkessel Welle 13, knapp, 28 s ohne Tipp): Preis am Knopf vorher 6 Wechsel mit Rücksprüngen, jetzt 3 Schritte, die nur breiter werden, dann fest. Das Urteil der Vorschau bleibt die ganze Bauphase gleich.
+
 ## v0.360.4 – 2026-12-16 · Auch am HQ fährt das Netz Linie
 - **Am HQ laufen die Wege jetzt waagrecht, senkrecht oder in 45° heraus, auch im dichten Kern.** Seit v0.360.0 knickt ein Weg am HQ oder Depot. Lag der Knick auf einem anderen Gebäude, blieb der Weg schief und gerade – im Kohlental (Welle 9) galt das für alle 5 schiefen Wege am HQ. Die gerade Linie lief aber unter genauso vielen Gebäuden durch. Jetzt nimmt der Weg die Form, die unter den wenigsten fremden Gebäuden durchläuft; schief und gerade bleibt er nur, wenn das weniger kreuzt. Über Wasser knickt ein Weg weiter nie.
 - Gemessen (Hauptbots): schiefe Wege am HQ Kohlental 5 → 1, Salzküste 2 → 0, Polarnacht 7 → 3. Es bleiben nur Verbindungen von Depot zu HQ – sie zeigen die Linie, die Saboteure kappen. Wege kreuzen sich seltener (Kohlental 4 → 1, Salzküste 1 → 0, Polarnacht 5 → 2).

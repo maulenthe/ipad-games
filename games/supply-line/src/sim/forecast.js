@@ -97,9 +97,30 @@ export function callRange(results) {
   const res = results.filter(Boolean);
   if (!res.length) return null;
   const rank = (r) => (r.fatal ? Infinity : r.lives);
+  // a joined range (steadyJoin) brings its own best end
+  const lowRank = (r) => (r.low == null ? rank(r) : r.lowFatal ? Infinity : r.low);
   const worst = res.reduce((a, b) => (rank(b) > rank(a) ? b : a));
-  const best = res.reduce((a, b) => (rank(b) < rank(a) ? b : a));
-  return { ...worst, low: best.lives, lowFatal: best.fatal };
+  const best = res.reduce((a, b) => (lowRank(b) < lowRank(a) ? b : a));
+  return { ...worst, low: best.low ?? best.lives, lowFatal: best.low == null ? best.fatal : best.lowFatal };
+}
+
+/**
+ * QA-SOFORT 16.12. (Kohlental W8, Eisenkessel W13: „✓ hält“ and „jetzt ✗ −3 ♥“ came and went every few seconds
+ * without a tap): a close wave lands on both sides from round to round (carrier timing). rounds: the results of this
+ * wave and this build (same forecast key); next joins them, the oldest drops out after `keep`. The range of the last
+ * rounds stands (callRange) until newer rounds outgrow it. prev: the shown result, kept when the range is the same.
+ */
+export function steadyJoin(rounds, next, keep, prev = null) {
+  rounds.push(next);
+  while (rounds.length > keep) rounds.shift();
+  const j = callRange(rounds);
+  if (!prev || !j || prev.wave !== j.wave) return j;
+  // a range inside the shown one that is only a little narrower keeps the shown one (no flip back and forth)
+  const hi = (r) => (r.fatal ? Infinity : r.lives);
+  const lo = (r) => (r.lowFatal ? Infinity : r.low ?? r.lives);
+  const inside = hi(j) <= hi(prev) && lo(j) >= lo(prev);
+  const narrower = (hi(prev) - hi(j)) + (lo(j) - lo(prev)); // NaN or Infinity when a fatal end changes
+  return inside && narrower < CONFIG.forecast.steadyLives ? prev : j;
 }
 
 /** Advances copy k (0 real, 1 full supply) by one tick – the rest of the build phase first (pre); true when its wave is over. */

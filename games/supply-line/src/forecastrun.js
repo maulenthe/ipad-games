@@ -3,7 +3,7 @@
 // Moved from main.js unchanged; host = { state, titleOpen, advise, coverAdvice, crossbowFix, steerTrial, jump }.
 import { CONFIG } from './config.js';
 import { t, low } from './i18n.js';
-import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult, fireStep, callRange } from './sim/forecast.js';
+import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult, fireStep, callRange, steadyJoin } from './sim/forecast.js';
 import { trialStep, trialSteps, trialStart, trialStepJob, trialResult, trialBetter, duelFireSteps, duelBetter, firePrice, goldPlanStart, goldPlanBetter } from './sim/trial.js';
 import { ammoBalance, forecastNext, starveBalance, rootBalance } from './sim/supply.js';
 import { forecastAmmoCause } from './sim/breach.js';
@@ -96,7 +96,9 @@ export function createForecastRun(host) {
   // buildings, upgrades or research starts a new run, the stocks refresh every refreshSeconds.
   // QA-Spaß 16.12. (Gletscher W20: the old „10 von 16 ♥ · Flak ›“ stood 1–4 s after the build, „I nearly set a fifth
   // flak“): shownKey = the key the shown forecast was made for; while it differs from key, a player's change is measured.
-  const fc = { job: null, key: '', jobKey: '', shownKey: '', of: null, check: 0, next: 0, shown: null, last: null, base: null, ref: null };
+  // QA-SOFORT 16.12. (Kohlental W8, Eisenkessel W13): rounds = the results of the same key and wave; shown is their range
+// (sim/forecast.js steadyJoin), so a close wave does not flip with each stock refresh. round counts finished rounds.
+const fc = { job: null, key: '', jobKey: '', shownKey: '', of: null, check: 0, next: 0, shown: null, last: null, base: null, ref: null, rounds: [], round: 0 };
   function updateForecast(now) {
     const state = host.state();
     const F = CONFIG.forecast;
@@ -120,7 +122,11 @@ export function createForecastRun(host) {
     if (fc.job) {
       while (!forecastStep(fc.job, F.sliceTicks) && performance.now() - t0 < F.frameMs);
       if (fc.job.done) {
-        fc.shown = forecastResult(state, fc.job); fc.job = null; fc.shownKey = fc.jobKey;
+        const raw = forecastResult(state, fc.job);
+        const same = !!fc.shown && fc.shownKey === fc.jobKey && fc.shown.wave === raw?.wave;
+        if (!same) fc.rounds = [];
+        fc.shown = raw ? steadyJoin(fc.rounds, raw, CONFIG.forecast.steadyRounds, same ? fc.shown : null) : null;
+        fc.job = null; fc.shownKey = fc.jobKey; fc.round++;
         if (fc.base) {
           const noise = host.jump(fc.base, fc.shown, now); // main.js: the pop „+5 ♥“ (forecastjump.js)
           fc.ref = noise ? fc.base : null;
@@ -145,19 +151,25 @@ export function createForecastRun(host) {
   // range on a close wave („jetzt ✗ 0 bis −12 ♥“, sim/forecast.js callRange). Runs after each forecast.
   // QA-Spaß 16.12. (Gletscher W20: „✓ hält“ beside the old „jetzt ✗ −7 bis −8 ♥“): key = the forecast key of shown; the
   // price of a stock refresh stays until the new one is there, the price before a player's change does not.
-  const cn = { base: null, jobs: [], res: [], shown: null, key: '', jobKey: '' };
+  // QA-SOFORT 16.12.: one round of call-now copies per forecast round; the button shows the range of the last rounds.
+  const cn = { round: -1, jobs: [], res: [], rounds: [], shown: null, key: '', jobKey: '' };
   function updateCallNow(budgetMs) {
     const state = host.state();
-    if (!fc.shown) { Object.assign(cn, { base: null, jobs: [], res: [], shown: null, key: '' }); return; }
-    if (cn.base !== fc.shown) {
+    if (!fc.shown) { Object.assign(cn, { round: -1, jobs: [], res: [], rounds: [], shown: null, key: '' }); return; }
+    if (cn.round !== fc.round) {
       const jobs = CONFIG.forecast.callLeads.map((lead) => forecastStart(state, { realOnly: true, now: true, lead })).filter(Boolean);
-      Object.assign(cn, { base: fc.shown, jobs, res: [], jobKey: fc.key });
+      Object.assign(cn, { round: fc.round, jobs, res: [], jobKey: fc.key });
     }
     const t0 = performance.now();
     while (cn.jobs.length && performance.now() - t0 < budgetMs) {
       if (!forecastStep(cn.jobs[0], CONFIG.forecast.sliceTicks)) continue;
       cn.res.push(forecastResult(state, cn.jobs.shift()));
-      if (!cn.jobs.length) { cn.shown = callRange(cn.res); cn.key = cn.jobKey; }
+      if (cn.jobs.length) continue;
+      const r = callRange(cn.res);
+      const same = !!cn.shown && cn.key === cn.jobKey && cn.shown.wave === r?.wave;
+      if (!same) cn.rounds = [];
+      cn.shown = r ? steadyJoin(cn.rounds, r, CONFIG.forecast.steadyRounds, same ? cn.shown : null) : null;
+      cn.key = cn.jobKey;
     }
   }
 
@@ -165,7 +177,7 @@ export function createForecastRun(host) {
   function callForecast() {
     const f = nextForecast();
     if (!f) return f;
-    return cn.base === f && cn.key === fc.key && cn.shown?.wave === f.wave ? cn.shown : null;
+    return cn.key === fc.key && cn.shown?.wave === f.wave ? cn.shown : null; // the last range stays while the next round runs
   }
 
   // SL-Lead 12.12. (QA-Spaß Nordlager): the marches of sim/finale.js – base, then (with lost ♥) every wave called early, full ammo (then the supply fix, when full
