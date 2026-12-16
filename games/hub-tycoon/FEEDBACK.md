@@ -12,11 +12,6 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 > **Feature-Entscheidungen des Gesellschafters (07.12., 23:15) – gelten vor „Hub Tycoon 2.1“.** Volle Liste mit Kommentaren: `ENTSCHEIDUNGEN.md`. In der Nacht 07./08.12. baut eine interaktive Claude-Session (CEO, Auftrag von Mauritz) die Pakete A–C direkt auf `main`. Codex: danach `git pull`, dann weiter.
 
 
-- [ ] [NORMAL] (QA-Spaß, 2026-12-16) **Flugzeug per Ziehen (v0.64.0): Note 7/10, Verständlichkeit 8/10.** Gespielt per Playwright (1180 × 820, Touch, Deutsch), Ablauf wie `tests/plane-drag-touch.mjs`. Keine Konsolenfehler.
-  - **Was trägt:** Das gestrichelte Feld „1 im Hangar“ lädt zum Ziehen ein. Beim Ziehen leuchtet die Route, oben steht „London – Paris · +686 Sitze je Tag · danach zu wenig Sitze“. Das Flugzeug startet sofort.
-  - **Was nicht trägt:** Nach dem Ablegen öffnet sich das Routenfenster rechts und deckt die Karte zu (dazu die Tutorial-Karte unten rechts). Ein fliegendes Flugzeug auf Berlin–Paris liegt dann unter dem Fenster und lässt sich nicht greifen. Die Probe `plane-drag-touch.mjs` scheitert darum am zweiten Teil 3 von 3 Mal (`flyingPendingRoute: null`). Mit geschlossenem Fenster klappt das Umsetzen.
-  - **Idee:** Nach dem Ablegen kein Fenster öffnen, nur eine kurze Meldung „Turboprop fliegt London – Paris · Route ›“. Die Probe schließt vorher alle Fenster.
-
 - [ ] [SOFORT] (Gesellschafter über CEO, 2026-12-07 23:15) **Hub Tycoon: clean, lean, nachvollziehbare Wirtschaft.** Kernkritik: „Wirtschaft im ganzen Spiel noch random. Die Zahlen sind zu unterschiedlich, nicht nachvollziehbar und stehen in keinem Verhältnis. Ich hätte Lust, Tycoon-mäßig zu optimieren, aber das kann ich nirgends – alles eher random und hoffen.“
   - **A. Wirtschaft aus einem Guss:** ein einfaches, erklärbares Modell (Nachfrage, Preis, Auslastung, Kosten je Flug) mit Zahlen in einer Größenordnung. Routen-Prognose, Bilanz und Ticketpreis zeigen dieselbe Rechnung. Ticketpreis als echter Hebel (Preis ↔ Nachfrage), jederzeit änderbar. Kredit-Schwelle erklären („Warum ab 20.000?“). Meilensteine zum Balancieren nutzen, auch in Karriere und Szenarien. → erledigt in v0.46.0 (Claude, 07.12.).
   - **B. Flughafen-Panel:** Beim Tippen auf einen Flughafen stehen wartende Passagiere und Ziele vorn. Ausbau dahinter, simpler, mit klarem Nutzen; Ausbau gegen Hub klar abgrenzen. Umsteigen: Passagiere steigen so oft um, bis sie am Ziel sind (heute nur einmal). → erledigt in v0.47.0 (Claude, 07.12.).
@@ -75,6 +70,12 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 
 ## Übernommen
+
+- [x] [NORMAL] (QA-Spaß, 2026-12-16) **Flugzeug per Ziehen (v0.64.0): Note 7/10, Verständlichkeit 8/10.** Gespielt per Playwright (1180 × 820, Touch, Deutsch), Ablauf wie `tests/plane-drag-touch.mjs`. Keine Konsolenfehler.
+  - **Was trägt:** Das gestrichelte Feld „1 im Hangar“ lädt zum Ziehen ein. Beim Ziehen leuchtet die Route, oben steht „London – Paris · +686 Sitze je Tag · danach zu wenig Sitze“. Das Flugzeug startet sofort.
+  - **Was nicht trägt:** Nach dem Ablegen öffnet sich das Routenfenster rechts und deckt die Karte zu (dazu die Tutorial-Karte unten rechts). Ein fliegendes Flugzeug auf Berlin–Paris liegt dann unter dem Fenster und lässt sich nicht greifen. Die Probe `plane-drag-touch.mjs` scheitert darum am zweiten Teil 3 von 3 Mal (`flyingPendingRoute: null`). Mit geschlossenem Fenster klappt das Umsetzen.
+  - **Idee:** Nach dem Ablegen kein Fenster öffnen, nur eine kurze Meldung „Turboprop fliegt London – Paris · Route ›“. Die Probe schließt vorher alle Fenster.
+  - → erledigt in v0.65.0 (Reserve): kein Fenster nach dem Ablegen, Meldung mit „Route ›“. Die Probe scheiterte vor allem an sich selbst: Sie schickte den Fingerdruck mit der Flugzeug-Nummer als Finger-ID, die Bewegung mit Finger 0. Behoben; Probe schließt vorher alle Fenster und prüft den Knopf, 3 von 3 grün.
 
 - [x] [NORMAL] (QA-Spaß, 2026-12-16) **Wünsche der Passagiere (Freies Spiel, v0.62.0): Note 5/10, Verständlichkeit 8/10.** Gespielt per Playwright (1180 × 820, Touch): London–Paris mit Turboprop, Tag 21–25. Keine Konsolenfehler.
   - **Was trägt:** Das Flughafenfenster erklärt den Wunsch klar: „10 Hochzeitsgäste wollen von London nach Berlin. Bring alle in 3 Tagen ans Ziel: +3.900 €. Noch kein Weg nach Berlin: Ziehe eine Route dorthin.“ Das Dreieck in der Warteschlange zeigt die Gruppe.

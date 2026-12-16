@@ -17,7 +17,7 @@ import { routePanel, airportPanel, fleetBar, movePanel, acquisitionPanel, hangar
 import { monthReport, yearReport, developmentPanel, reputationPanel, scenarioResult, financePanel, companyPanel } from './report-panels.js';
 import { pricePanel } from './price-panel.js';
 import { idlePlaneFor, planeName } from './sim/fleet.js';
-import { dropForecast } from './sim/route-forecast.js';
+import { dropForecast, dropNotice } from './sim/route-forecast.js';
 import { scenarioFor, scenarioIndex, scenarioProgress, unlockedAfterScenario } from './sim/scenarios.js';
 import { bankruptcyWarning, companyValueBreakdown } from './sim/finance.js';
 import { rivalNotice } from './sim/competition.js';
@@ -328,9 +328,13 @@ function endPlaneDrag() {
   view.planeDrag = null;
   if (!d.forecast || d.forecast.reason) return;
   const action = d.hangar ? { type: 'assignPlane', routeId: d.target, planeId: d.planeId } : { type: 'movePlane', planeId: d.planeId, routeId: d.target };
-  if (!dispatch(action).ok) return;
+  const result = dispatch(action);
+  if (!result.ok) return;
   saver.save(state);
-  select({ kind: 'route', id: d.target });
+  // No route panel here: it would cover the map and the next plane to drag.
+  const plane = state.planes.find((p) => p.id === d.planeId);
+  ui.showToast(dropNotice(plane, routeById(state, d.target), result.afterLanding),
+    { action: { label: 'Route ›', onTap: () => select({ kind: 'route', id: d.target }) } });
 }
 
 /** The fleet bar hands over a finger on the hangar: the drag continues on the map. */

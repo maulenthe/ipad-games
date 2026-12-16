@@ -3,11 +3,10 @@
 Regeln: Oberstes Item in „Jetzt“ zuerst. Pro Session **ein** Item fertig und rund (Akzeptanzkriterien erfüllt, Tests grün).
 Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Richtung steht in `VISION.md` → „Richtung 2.0“. Sie ist verbindlich.
 
-## Übergabenotiz (2026-12-16, HT-Reserve, v0.64.0)
+## Übergabenotiz (2026-12-16, HT-Reserve, v0.65.0)
 
-- **v0.64.0 Flugzeug per Ziehen (HT-103):** Hangar-Feld in der Flottenleiste (`.fleet-grab`, `grabHangar` in `main.js`, Fenster-Listener) und fliegende Flugzeuge auf der Karte (`renderer.pickPlane`, näher als die Stadtmitte) lassen sich auf eine Route ziehen. Abwurf = bestehende Aktionen `assignPlane` / `movePlane` (nach der Landung).
-- **Vorschau:** `dropForecast` und `seatVerdict` in `sim/route-forecast.js` (+ Sitze je Tag, Urteil vorher → nachher; Routenfenster nutzt dasselbe Urteil). Zielroute leuchtet, Flugzeug folgt 1:1 dem Finger (`drawPlaneDrag`). Kein State-Umbau, kein `SAVE_VERSION`.
-- **Probe:** `HT_PLAYWRIGHT=… node games/hub-tycoon/tests/plane-drag-touch.mjs [bild.png]` – beide Gesten mit echten Touch-Ereignissen, keine Seitenfehler.
+- **v0.65.0 Karte bleibt frei nach dem Ziehen (QA 16.12.):** `endPlaneDrag` öffnet kein Routenfenster mehr, sondern eine Meldung aus `dropNotice` (`sim/route-forecast.js`) mit Knopf „Route ›“ (`showToast(text, { action })` in `ui.js`, `CONFIG.ui.actionToastMs`). Kein State-Umbau.
+- **Probe:** `HT_PLAYWRIGHT=… node games/hub-tycoon/tests/plane-drag-touch.mjs [beim-ziehen.png] [nach-ablegen.png]` – Hangar-Ziehen, Knopf „Route ›“, fliegendes Flugzeug umsetzen; 3/3 grün. Alter Fehler: CDP-Touchpunkt trug `id` (= Finger-ID).
 - **Befund Wirtschaft (offen, Grundsatzfrage an Mauritz):** Ein volles Flugzeug zahlt sich in 2–4 Tagen ab; die passive Airline hortet Geld. Lösung braucht höhere Flugzeugpreise oder niedrigere Margen – nicht ohne seine Wahl.
 - **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat; Umbenennen nur mit Migration.
 - **Offen:** Ziehen am echten iPad prüfen (geparkte Flugzeuge liegen nah an der Stadt: Stadt gewinnt bei Gleichstand), HT-101 iPad-Gegenprobe. Nächstes: oberster offener Auftrag in `FEEDBACK.md`, sonst HT-104 (Mittelspiel).
@@ -127,6 +126,7 @@ _(vom CEO im Push vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- **v0.65.0 – Karte bleibt frei nach dem Ziehen:** Nach dem Ablegen kein Routenfenster, nur Meldung „… fliegt London – Paris · Route ›“; Touch-Probe repariert (Finger-ID) und prüft den Knopf.
 - **v0.64.0 – Flugzeug per Ziehen (HT-103):** Aus dem Hangar auf eine Route ziehen, fliegendes Flugzeug auf andere Route ziehen (wechselt nach der Landung), Vorschau „+ Sitze je Tag“ mit Urteil vorher → nachher; Weg über das Routenfenster bleibt.
 - **v0.63.0 – Wünsche machen Fans:** Erfüllter Wunsch gibt der Zielstadt einmal +20 % Reisende für immer, Lohn vorher sichtbar, ♥ auf der Karte, Ziele ohne Fans zuerst, Save v31 (QA-Spaß 16.12.).
 - **v0.62.0 – Wünsche der Passagiere (HT-105):** Alle 90 s ein Wunsch mit Frist als Ring, Lohn doppelter Normalpreis, verpasst ohne Schaden, höchstens 2, 22 Gruppen als Daten; aktiver Bot erfüllt ≥ 60 % (Test).

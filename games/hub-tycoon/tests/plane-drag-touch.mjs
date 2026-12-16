@@ -1,5 +1,5 @@
 // Touch probe for HT-103: drag an aircraft from the hangar chip onto a route, then a flying aircraft onto another route.
-// Setup goes through window.__game; both drags are real touch gestures (CDP). Usage: node games/hub-tycoon/tests/plane-drag-touch.mjs [screenshot.png]
+// Setup goes through window.__game; both drags are real touch gestures (CDP). Usage: node games/hub-tycoon/tests/plane-drag-touch.mjs [during-drag.png] [after-drop.png]
 import { startServer } from '../../../scripts/serve.mjs';
 const mod = await import(process.env.HT_PLAYWRIGHT || 'playwright');
 const pw = mod.chromium ? mod : mod.default;
@@ -56,6 +56,17 @@ try {
     });
   await page.waitForTimeout(300);
   const afterHangar = await onB();
+  // The drop opens no panel: the map stays free, a short line with "Route ›" names the route.
+  const afterDrop = await page.evaluate(() => ({
+    selected: window.__game.view?.selected ?? null,
+    toast: document.querySelector('.toast.show')?.textContent ?? '',
+  }));
+  if (process.argv[3]) await page.screenshot({ path: process.argv[3] });
+  // "Route ›" opens the route panel of the drop.
+  await page.locator('.toast-action').tap();
+  afterDrop.linkOpens = await page.evaluate(() => window.__game.view.selected?.id ?? null);
+  // Close every window before the second gesture.
+  await page.evaluate(() => window.__game.select(null));
   // A flying aircraft on BER–PAR: find it on screen and drop it on LON–PAR.
   let moved = null;
   for (let i = 0; i < 40 && !moved; i++) {
@@ -70,12 +81,13 @@ try {
       return { id: p.id, ...worldToScreen(g.cam, w.x, w.y) };
     }, setup.a);
     if (!at) { await page.waitForTimeout(250); continue; }
-    await gesture(at, await routeMid(setup.b));
+    // Only x and y: a CDP touch point's "id" is the finger, and the moves use finger 0.
+    await gesture({ x: at.x, y: at.y }, await routeMid(setup.b));
     moved = await page.evaluate((id) => window.__game.state.planes.find((p) => p.id === id).pendingRoute, at.id);
   }
-  const result = { hangar: setup.hangar, hint, onLonParBefore: before, onLonParAfterHangarDrag: afterHangar, flyingPendingRoute: moved, routeB: setup.b, errors };
+  const result = { hangar: setup.hangar, hint, afterDrop, onLonParBefore: before, onLonParAfterHangarDrag: afterHangar, flyingPendingRoute: moved, routeB: setup.b, errors };
   console.log(JSON.stringify(result, null, 1));
-  if (afterHangar !== before + 1 || moved !== setup.b || errors.length) process.exitCode = 1;
+  if (afterHangar !== before + 1 || afterDrop.selected || !afterDrop.toast.includes('Route ›') || afterDrop.linkOpens !== setup.b || moved !== setup.b || errors.length) process.exitCode = 1;
 } finally {
   await browser.close();
   server.close();

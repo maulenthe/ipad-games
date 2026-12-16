@@ -1,7 +1,7 @@
 import { CONFIG } from '../config.js';
 import { weeklySlotFee } from './network-cost.js';
-import { distanceKm } from './geo.js';
-import { canServe, legFuelCost, planeCosts, seatsPerWeek } from './fleet.js';
+import { CITY, distanceKm } from './geo.js';
+import { canServe, legFuelCost, planeCosts, planeName, seatsPerWeek } from './fleet.js';
 import { fare } from './flights.js';
 import { capacity, transferFactor, uncontestedDemand, weeklyDemand } from './demand.js';
 import { dearerPercent, rivalOnRoute } from './competition.js';
@@ -171,4 +171,10 @@ export function developmentImpacts(state) {
     const upgrades = { ...state.development.upgrades, [id]: true };
     return [id, match({ ...state, development: { ...state.development, upgrades } }) - baseline];
   }));
+}
+
+/** One line after a drop on a route: the map stays free, the route panel is one tap away. */
+export function dropNotice(plane, route, afterLanding) {
+  const leg = `${CITY[route.a].name} – ${CITY[route.b].name}`;
+  return `„${planeName(plane)}“ fliegt ${afterLanding ? 'nach der Landung ' : ''}${leg}`;
 }

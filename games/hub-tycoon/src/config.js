@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.64.0',
+  version: '0.65.0',
 };
 
 const BERLIN_PARIS = {
@@ -432,6 +432,7 @@ export const CONFIG = {
     coinsPerUpdate: 3, // at most this many new coins per HUD update
     cashBumpMs: 260,
     toastMs: 2400,
+    actionToastMs: 4200,  // a toast with a button stays long enough to tap it
     routeTightShare: 0.9, // fewer seats than this share of the demand: "zu wenig Sitze"
     routeEmptyShare: 1.4, // more seats than this share of the demand: "viele leere Sitze"
   },

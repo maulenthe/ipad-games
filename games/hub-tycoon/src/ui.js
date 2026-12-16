@@ -126,17 +126,19 @@ export function createUI(root, handlers) {
   let bandTimer = 0;
   let toastTimer = 0;
   let toastCityId;
-  function showToast(text, { cityId, praise = false } = {}) {
+  function showToast(text, { cityId, praise = false, action } = {}) {
     toastCityId = praise ? undefined : cityId;
     toast.classList.toggle('city-toast', Boolean(cityId) && !praise);
     toast.classList.toggle('praise', praise);
-    toast.replaceChildren(...(cityId ? [cityDot(cityId)] : []), text);
+    toast.classList.toggle('with-action', Boolean(action));
+    const link = action && el('button', { class: 'toast-action', onclick: () => { toast.classList.remove('show'); action.onTap(); } }, action.label);
+    toast.replaceChildren(...(cityId ? [cityDot(cityId)] : []), text, ...(link ? [link] : []));
     toast.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       toast.classList.remove('show');
       toastCityId = undefined;
-    }, praise ? CONFIG.ui.praiseToastMs : CONFIG.ui.toastMs);
+    }, praise ? CONFIG.ui.praiseToastMs : action ? CONFIG.ui.actionToastMs : CONFIG.ui.toastMs);
   }
 
   // --- Modal ---------------------------------------------------------------

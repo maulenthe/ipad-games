@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.65.0 · 2026-12-16 · Karte bleibt frei nach dem Ziehen
+
+- Ziehst du ein Flugzeug auf eine Route, öffnet sich kein Fenster mehr. Unten steht kurz: „„Zugvogel“ fliegt London – Paris · Route ›“. Die Karte bleibt frei, das nächste Flugzeug liegt griffbereit.
+- Tippe auf „Route ›“, um das Routenfenster zu öffnen. Die Meldung bleibt dafür etwas länger stehen.
+- Wechselt ein fliegendes Flugzeug die Route, steht dort „fliegt nach der Landung …“.
+
 ## v0.64.0 · 2026-12-16 · Flugzeug per Ziehen
 
 - Steht ein Flugzeug im Hangar, ist das Feld unten links gestrichelt umrandet. Ziehe es mit dem Finger auf eine Route: Das Flugzeug startet dort.

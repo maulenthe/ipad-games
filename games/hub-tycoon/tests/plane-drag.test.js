@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { routeById, planesOnRoute } from '../src/sim/state.js';
 import { createNewGame } from './funded.js';
-import { dropForecast, seatVerdict } from '../src/sim/route-forecast.js';
-import { idlePlaneFor, seatsPerWeek } from '../src/sim/fleet.js';
+import { dropForecast, dropNotice, seatVerdict } from '../src/sim/route-forecast.js';
+import { idlePlaneFor, planeName, seatsPerWeek } from '../src/sim/fleet.js';
 import { act, runDays } from './helpers.js';
 import { CITY, distanceKm } from '../src/sim/geo.js';
 
@@ -56,4 +56,12 @@ test('a flying aircraft dropped on another route changes after landing; its own 
   const far = Object.keys(CITY).find((id) => distanceKm('LON', id) > model.range);
   assert.ok(far);
   assert.match(dropForecast(state, { id: -1, a: 'LON', b: far }, { type: 'turboprop', route: null }).reason, /Reichweite/);
+});
+
+test('after a drop one short line names the aircraft and its route, also for a change after landing', () => {
+  const { state, a } = twoRoutes();
+  const plane = state.planes[0];
+  const name = planeName(plane);
+  assert.equal(dropNotice(plane, a, false), `„${name}“ fliegt London – Paris`);
+  assert.equal(dropNotice(plane, a, true), `„${name}“ fliegt nach der Landung London – Paris`);
 });
