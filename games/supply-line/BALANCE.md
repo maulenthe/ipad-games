@@ -2,6 +2,16 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-16 – Endlos: Preis der Gold-Meilensteine (SL-Lead, `tests/milestone-price-try.mjs`, gemessen, nicht gebaut)
+Eisenkessel `BOTH_E`, Endlos mit `grow` und Dauerforschung, je Zeile ein Meilenstein bevorzugt (danach Reihenfolge des Pools). Seeds 1–3 gleich.
+| Bevorzugt | Ende | ohne Minus |
+|---|---|---|
+| Raubbau | L65 | – |
+| Feldlazarett · Normteile · Kopfgeld · Lange Schicht | L62 | Lange Schicht ohne −25 % Gold: L62 |
+| Kriegsanleihe heute (−30 % Wellengold) | L58 | ohne Minus: L58 |
+| Kriegsanleihe mit `{ extraction: 0.8 }` (Vorschlag Balance) | L48 | – |
+Befund: Der Balance-Befund stimmt im Kern – das Minus „Gold am Wellenende“ kostet nichts (mit und ohne Minus gleich). Die Kriegsanleihe endet trotzdem 4–7 Wellen früher, weil das „+400 Gold“ nichts bringt und der Platz für einen echten Vorteil fehlt. Mit `extraction 0,8` kostet sie 17 Wellen gegen Raubbau und bleibt ohne Nutzen: eine Falle, keine Wahl. Darum nicht gebaut. Nötig ist ein neues Plus (Platz oder Nachschub) – eine Design-Frage für die Feature-Runde.
+
 ## 2026-12-16 – Balance-Agent: Gletscher W20 (v0.359.8), Endlos und Meilensteine, Forschung
 | Messung | Ergebnis | Befund |
 |---|---|---|
@@ -94,17 +104,3 @@ Gebaut: 2,42 leicht. Eisern 5 ♥, Leicht 30 ♥, passiv L3, nur Eis L13, Ecke L
 | Ausgeschöpft | Haupt / ohne Weg | 17 / 3 ♥ | L21 / L22 | L21 / L22 | bricht |
 **Depot mit Weiche, Nordlager:** `EAST_N` 12 ♥ ohne Wahl, Umschlag 5 ♥, Arsenal 9 ♥ (die anderen Bots verlieren wie vorher) – Umschlag leert die Wälder weiter zu früh.
 **Folgerung:** Keine weitere Karte bekommt heute die HQ- oder Depot-Wahl. Nach dem Spaß-Tor „★ als Tausch“ ist Frostsee der erste Kandidat (beide Wege halten).
-
-## 2026-12-14 – v0.343.0, Weichen im gleichen Platz: welcher Weg gewinnt? (SL-Lead, `tests/switch-niche-try.mjs`)
-Hauptbot je Karte mit seinem besten Plan aus `tech-pick.mjs` (Tabelle unten), Normal, Seed 1. Je Weiche beide Seiten im gleichen Forschungs-Platz (die Seite im Plan getauscht; fehlt die Weiche, an ihrem frühesten Platz und am Ende; Weiche II mit der Weiche-I-Seite des Plans oder mit jeder). Kohlental hat keine Weiche. „Besser“ = mehr ♥, bei Gleichstand ≥ 1 Punkt mehr Turmzeit mit Munition.
-| Weiche | Seite A gewinnt auf | Seite B gewinnt auf | sonst gleich |
-|---|---|---|---|
-| Fließband / Forschungsflügel | Hafenfestung, Frostsee, Ausgeschöpft, Nordlager | Messingküste, Bergpass (18 → 20 ♥), Eisgang (13 → 15 ♥) | 7 |
-| Schnellträger / Lastkarren | Vorposten (14 / 11 ♥) | 8 Karten (Hafenfestung 15 / 1 ♥, Frostsee 19 / 7 ♥) | 5 |
-| Hartkern / Weitblick | Eisgang (15 / 13 ♥) | Messingküste (9 / 16 ♥), Polarnacht (4 / 13 ♥), Hafenfestung, Gletscher | 9 |
-| Feldwerkstatt / Akkord | – | Hafenfestung (nur Turmzeit) | 13 |
-| Umschlaghalle / Fernversorgung | Salzküste, Vorposten, Hafenfestung (15 / 10 ♥) | – | 11 |
-| Notmunition / Exerzierplatz | Polarnacht (nur Turmzeit) | – | 13 |
-**Gegenprobe:** Exerzierplatz mit +30 % Schaden statt +15 % und Feldwerkstatt mit −40 % statt −25 % ändern auf keiner der 14 Karten ein Ergebnis.
-**Folgerung:** Die Suche von `tech-pick.mjs` hängt Knoten nur hinten an; im frühen Platz sind Forschungsflügel, Hartkern und Akkord auf einzelnen Karten die bessere Wahl. Die drei Knoten der Weiche II (Feldwerkstatt, Fernversorgung, Exerzierplatz) ändern das Ergebnis nie: Sie kommen spät (Weiche II kostet 220–400 FP), die Bots bauen feste Plätze (Radius zählt nicht) und geben Gold nach fester Regel aus (Rabatt zählt kaum), und mehr Schaden ändert ♥ nicht, solange die Munition die Grenze ist. Mehr Zahl hilft hier nicht – die Weiche II braucht ein anderes Ziel (Ebenen-Umbau, Probe, Idee im BACKLOG).
-

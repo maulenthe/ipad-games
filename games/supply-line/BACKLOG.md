@@ -28,6 +28,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Ideen
 
+- [ ] (SL-Lead, 16.12., Balance 16.12. „Endlos: Gold ist nicht die Grenze“) **Kriegsanleihe mit neuem Plus:** Im Endlos bringen „+400 Gold“ nichts, und „−30 % Wellengold“ kostet nichts (Eisenkessel L58 mit und ohne Minus, `BALANCE.md`). Ein Plus für Nachschub oder Platz und ein Minus, das zählt; Lange Schicht prüfen (Minus kostet auch nichts). Design-Frage für die Feature-Runde.
 - [ ] (SL-Lead, 15.12., aus QA-Spaß 15.12. „Ein Rezept gegen Flieger“ 5/10) **Flak-Plan wie der Kettenplan:** „Zeigen ›“ bei Fliegern setzt Flak-Geister auf freie Netzfelder am Luftweg und, wenn nötig, die Eisen-Kette dazu, mit Preis und Ergebnis („3 Flak + 1 Mine · 310 Gold → W20 hält“). Neue Vorschau-Zeile → erst nach 16.12. und über die Feature-Runde.
 - [ ] (SL-Lead, 15.12., aus QA-Spaß 15.12. „Die Stange ist ein Knopf“ 6/10) **Zwei Wege an den Stangen:** Die Stange zeigt nur den Weg über das Eis, nie den am Rand (Saboteure, kürzer). Wird die Tasche leer, pulsiert ein frischer Wimpel bis zur Nordader, und „Erz fehlt“ in der Vorschau endet mit „→ tippe auf eine Stange (80 Gold zur Nordader)“. Neue Rat-Zeile → erst nach 16.12. und nur, wenn „Die Tasche wird leer“ nicht mehr eingefroren ist.
 - **Finale-Weg „Nachschub + Ausbau“ (SL-Lead 14.12., QA-Idee Eisgang):** Bringt der Nachschub-Weg allein keinen Sieg, rechnet der Ausblick den Rest des Golds als Ausbau auf der Nachschub-Kopie (Eisgang W23: Bolzen-Kette + Ausbau hält mit 5 ♥, jeder Weg allein fällt W26).
