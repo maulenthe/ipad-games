@@ -3,10 +3,10 @@
 Regeln: Oberstes Item in „Jetzt“ zuerst. Pro Session **ein** Item fertig und rund (Akzeptanzkriterien erfüllt, Tests grün).
 Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Richtung steht in `VISION.md` → „Richtung 2.0“. Sie ist verbindlich.
 
-## Übergabenotiz (2026-12-16, HT-Reserve, v0.65.1)
+## Übergabenotiz (2026-12-16, HT-Reserve, v0.65.2)
 
-- **v0.65.1 Ziehen zeigt Vorher/Nachher (QA 16.12.):** `dropForecast` liefert zusätzlich `seatsBefore`, `seatsAfter`, `demand`; die Zeile baut `dropLine` (`sim/route-forecast.js`, Test in `plane-drag.test.js`). Kein State-Umbau.
-- **v0.65.0:** Ablegen öffnet kein Fenster, sondern `dropNotice` mit Knopf „Route ›“. Probe: `HT_PLAYWRIGHT=… node games/hub-tycoon/tests/plane-drag-touch.mjs [ziehen.png] [ablegen.png]` (3/3 grün).
+- **v0.65.2 Ziehen nennt die Lücke (QA 16.12.):** `dropLine` hat zwei Zeilen (`\n`, `.hint` mit `white-space: pre-line`): Kopf mit Sitzen vorher → nachher und Nachfrage, dann Lücke „Es fehlen noch N Sitze ≈ k × Typ“, „Das passt.“ oder leere Sitze. `dropForecast` liefert dafür `typeName`. Kein State-Umbau.
+- **QA-Befund „Kein Flugzeug auf dieser Route“** war ein Fehler-Toast aus dem Aufbau von `tests/plane-drag-touch.mjs` (unassign ohne Flugzeug), nicht aus dem Spiel. Probe: `HT_PLAYWRIGHT=$(npm root -g)/playwright/index.js node games/hub-tycoon/tests/plane-drag-touch.mjs [ziehen.png]`.
 - **Befund Wirtschaft (offen, Grundsatzfrage an Mauritz):** Ein volles Flugzeug zahlt sich in 2–4 Tagen ab; die passive Airline hortet Geld. Lösung braucht höhere Flugzeugpreise oder niedrigere Margen – nicht ohne seine Wahl.
 - **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat; Umbenennen nur mit Migration.
 - **Offen:** Ziehen am echten iPad prüfen, HT-101 iPad-Gegenprobe. Nächstes: oberster offener Auftrag in `FEEDBACK.md` (SOFORT D: Kampagne, Hubs, Flugzeugtypen, Tutorial, Hauptmenü …), sonst HT-104 (Mittelspiel).
@@ -126,6 +126,8 @@ _(vom CEO im Push vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- **v0.65.2 – Ziehen nennt die Lücke:** Zweite Zeile beim Ziehen „Es fehlen noch N Sitze ≈ k × Typ“; Touch-Probe ohne Fehler-Toast im Bild.
+- **v0.65.1 – Ziehen zeigt Vorher/Nachher:** „Sitze je Tag 0 → 686 · Nachfrage 972“ statt „+686 · danach zu wenig“.
 - **v0.65.0 – Karte bleibt frei nach dem Ziehen:** Nach dem Ablegen kein Routenfenster, nur Meldung „… fliegt London – Paris · Route ›“; Touch-Probe repariert (Finger-ID) und prüft den Knopf.
 - **v0.64.0 – Flugzeug per Ziehen (HT-103):** Aus dem Hangar auf eine Route ziehen, fliegendes Flugzeug auf andere Route ziehen (wechselt nach der Landung), Vorschau „+ Sitze je Tag“ mit Urteil vorher → nachher; Weg über das Routenfenster bleibt.
 - **v0.63.0 – Wünsche machen Fans:** Erfüllter Wunsch gibt der Zielstadt einmal +20 % Reisende für immer, Lohn vorher sichtbar, ♥ auf der Karte, Ziele ohne Fans zuerst, Save v31 (QA-Spaß 16.12.).

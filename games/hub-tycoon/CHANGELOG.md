@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.65.2 · 2026-12-16 · Ziehen nennt die Lücke
+
+- Ziehst du ein Flugzeug über eine Route, die noch zu wenig Sitze hat, steht in der zweiten Zeile: „Es fehlen noch 286 Sitze ≈ 1 × Turboprop“. Du weißt sofort, wie viele Flugzeuge noch fehlen.
+- Reichen die Sitze, steht dort „Das passt.“. Sind es zu viele, siehst du die Zahl der leeren Sitze.
+- Die Zeile bricht jetzt sauber in zwei Zeilen um. Kein einzelnes Wort steht mehr allein in der zweiten Zeile.
+
 ## v0.65.1 · 2026-12-16 · Ziehen zeigt Vorher und Nachher
 
 - Ziehst du ein Flugzeug über eine Route, steht oben: „London – Paris · Sitze je Tag 0 → 686 · Nachfrage 972 · reicht noch nicht“. Du siehst die Sitze vorher und nachher direkt neben der Nachfrage.

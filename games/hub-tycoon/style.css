@@ -194,7 +194,7 @@ textarea {
   position: absolute; left: 50%; top: calc(var(--safe-t) + 74px); transform: translateX(-50%);
   max-width: min(640px, 70vw); padding: 12px 20px; border-radius: 14px;
   background: var(--c-panel); border: 2px solid var(--c-hintLine); box-shadow: 0 4px 16px var(--c-shadow);
-  text-align: center; font-weight: 600; font-size: 16px; pointer-events: none;
+  text-align: center; font-weight: 600; font-size: 16px; pointer-events: none; white-space: pre-line;
 }
 .hint.hidden { display: none; }
 

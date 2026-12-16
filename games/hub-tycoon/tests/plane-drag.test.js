@@ -41,11 +41,23 @@ test('dragging a hangar aircraft onto a route shows the added seats and the verd
   assert.ok(forecast.demand > 0);
   const line = dropLine(a, forecast);
   assert.ok(line.includes(`Sitze je Tag 0 → ${int(forecast.seatsAfter)}`), line);
-  assert.ok(line.includes(`Nachfrage ${int(forecast.demand)} ·`), line);
+  assert.ok(line.includes(`Nachfrage ${int(forecast.demand)}\n`), line);
   assert.doesNotMatch(line, /danach|zu wenig/);
+  // The second line names the gap as a number and in aircraft of the dragged type (QA 16.12.).
+  const gap = forecast.demand - forecast.seatsAfter;
+  assert.ok(line.endsWith(`Es fehlen noch ${int(gap)} Sitze ≈ ${Math.ceil(gap / forecast.seats)} × Turboprop`), line);
   // Dropping it is the existing assign action: the route really gains these seats.
   act(state, { type: 'assignPlane', routeId: a.id, planeId: plane.id });
   assert.equal(seatsPerWeek(a, planesOnRoute(state, a.id), state), forecast.seats);
+});
+
+test('the drag line breaks into two lines and names enough or too many seats without a gap', () => {
+  const route = { a: 'LON', b: 'PAR' };
+  const base = { seats: 600, seatsBefore: 400, typeName: 'Narrowbody', demand: 1000 };
+  assert.equal(dropLine(route, { ...base, seatsAfter: 1000, after: 'fits' }).split('\n')[1], 'Das passt.');
+  assert.equal(dropLine(route, { ...base, seatsAfter: 1500, after: 'empty' }).split('\n')[1], '500 Sitze mehr als Nachfrage: viele bleiben leer.');
+  assert.equal(dropLine(route, { ...base, seats: 300, seatsAfter: 700, after: 'tight' }).split('\n')[1], 'Es fehlen noch 300 Sitze ≈ 1 × Narrowbody');
+  assert.equal(dropLine(route, { ...base, seats: 100, seatsAfter: 700, after: 'tight' }).split('\n')[1], 'Es fehlen noch 300 Sitze ≈ 3 × Narrowbody');
 });
 
 test('a flying aircraft dropped on another route changes after landing; its own route and too long routes are refused', () => {

@@ -17,7 +17,7 @@ try {
     g.state.cash = 5_000_000;
     const a = g.dispatch({ type: 'openRoute', a: 'BER', b: 'PAR' }).routeId;
     const b = g.dispatch({ type: 'openRoute', a: 'LON', b: 'PAR' }).routeId;
-    g.dispatch({ type: 'unassignPlane', routeId: b });
+    if (g.state.planes.some((p) => p.route === b)) g.dispatch({ type: 'unassignPlane', routeId: b }); // no error toast in the picture (QA 16.12.)
     g.dispatch({ type: 'buyPlane', planeType: 'turboprop', leased: true });
     g.select(null);
     return { a, b, hangar: g.state.planes.filter((p) => p.route === null).length };
