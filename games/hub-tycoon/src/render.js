@@ -12,7 +12,7 @@ import { LAND, ATLANTIC_LAND, WATER } from './mapdata.js';
 import { CITY, ATLANTIC_BOUNDS, MAP_BOUNDS, project, arcControl, arcPoint, distanceKm } from './sim/geo.js';
 import { capacity, queueStatus } from './sim/demand.js';
 import { connectionBonus, nextCityAnnouncement } from './sim/city-rhythm.js';
-import { wishTimeLeft } from './sim/wishes.js';
+import { fanFactor, wishTimeLeft } from './sim/wishes.js';
 import { drawCitySymbol } from './shapes.js';
 import { money } from './sim/format.js';
 import { networkFeeRise } from './sim/network-cost.js';
@@ -407,7 +407,7 @@ export function createRenderer(canvas) {
       const y = from.y - (airportRadius(wish.from) + 7) * px - r;
       disk(ctx, from.x, y, r, K.panel, K.inkFaint, 1.5 * px);
       ctx.strokeStyle = K.gold;
-      ctx.lineWidth = 3 * px;
+      ctx.lineWidth = 4 * px;
       ctx.beginPath();
       ctx.arc(from.x, y, r, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * wishTimeLeft(state, wish));
       ctx.stroke();
@@ -482,6 +482,12 @@ export function createRenderer(canvas) {
       ctx.strokeText(c.name, lx, c.y);
       ctx.fillStyle = K.ink;
       ctx.fillText(c.name, lx, c.y);
+      if (fanFactor(state, id) > 1) { // fans from a fulfilled wish: a small gold heart next to the name
+        ctx.fillStyle = K.gold;
+        ctx.textAlign = onRight ? 'left' : 'right';
+        ctx.fillText('♥', onRight ? lx + labelWidth + 4 * px : lx - 4 * px, c.y);
+        ctx.textAlign = 'left';
+      }
       ctx.globalAlpha = 1;
 
       const cap = capacity(id, state);

@@ -9,21 +9,6 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [NORMAL] (QA-Spaß, 2026-12-16) **Wünsche der Passagiere (Freies Spiel, v0.62.0): Note 5/10, Verständlichkeit 8/10.** Gespielt per Playwright (1180 × 820, Touch): London–Paris mit Turboprop, Tag 21–25. Keine Konsolenfehler.
-  - **Was trägt:** Das Flughafenfenster erklärt den Wunsch klar: „10 Hochzeitsgäste wollen von London nach Berlin. Bring alle in 3 Tagen ans Ziel: +3.900 €. Noch kein Weg nach Berlin: Ziehe eine Route dorthin.“ Das Dreieck in der Warteschlange zeigt die Gruppe.
-  - **Was nicht trägt:** Der Lohn ändert keine Entscheidung. +3.900 € sind weniger als ein normaler Flug Paris–London (+4.750 €) und ein Drittel von „Amsterdam verbinden +11 Tsd. €“ daneben. Für 10 Gäste baue ich keine neue Route. Der Frist-Ring über London ist klein; die gestrichelte Linie nach Berlin läuft aus dem Bild.
-  - **Idee:** Der Lohn wächst mit dem Umweg, den der Wunsch verlangt (z. B. „neue Route nötig: Lohn ×3“), oder der Wunsch schaltet etwas frei, das Geld nicht kauft (z. B. „Berlin startet mit +20 % Reisenden“). Dann ist der Wunsch eine echte Frage: Netz umbauen oder nicht.
-
-
-
-
-
-
-
-
-
-
-
 > **Feature-Entscheidungen des Gesellschafters (07.12., 23:15) – gelten vor „Hub Tycoon 2.1“.** Volle Liste mit Kommentaren: `ENTSCHEIDUNGEN.md`. In der Nacht 07./08.12. baut eine interaktive Claude-Session (CEO, Auftrag von Mauritz) die Pakete A–C direkt auf `main`. Codex: danach `git pull`, dann weiter.
 
 
@@ -86,6 +71,11 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Übernommen
 
+- [x] [NORMAL] (QA-Spaß, 2026-12-16) **Wünsche der Passagiere (Freies Spiel, v0.62.0): Note 5/10, Verständlichkeit 8/10.** Gespielt per Playwright (1180 × 820, Touch): London–Paris mit Turboprop, Tag 21–25. Keine Konsolenfehler.
+  - **Was trägt:** Das Flughafenfenster erklärt den Wunsch klar: „10 Hochzeitsgäste wollen von London nach Berlin. Bring alle in 3 Tagen ans Ziel: +3.900 €. Noch kein Weg nach Berlin: Ziehe eine Route dorthin.“ Das Dreieck in der Warteschlange zeigt die Gruppe.
+  - **Was nicht trägt:** Der Lohn ändert keine Entscheidung. +3.900 € sind weniger als ein normaler Flug Paris–London (+4.750 €) und ein Drittel von „Amsterdam verbinden +11 Tsd. €“ daneben. Für 10 Gäste baue ich keine neue Route. Der Frist-Ring über London ist klein; die gestrichelte Linie nach Berlin läuft aus dem Bild.
+  - **Idee:** Der Lohn wächst mit dem Umweg, den der Wunsch verlangt (z. B. „neue Route nötig: Lohn ×3“), oder der Wunsch schaltet etwas frei, das Geld nicht kauft (z. B. „Berlin startet mit +20 % Reisenden“). Dann ist der Wunsch eine echte Frage: Netz umbauen oder nicht.
+  - → erledigt in v0.63.0: Umgesetzt ist der zweite Weg. Ein erfüllter Wunsch gibt der Zielstadt einmal Fans (+20 % Reisende ab dort, für immer); das Fenster nennt es vorher. Der Geldlohn bleibt, weil Geld im Mittelspiel kaum knapp ist (Befund Wirtschaft). Frist-Ring größer. Die Linie aus dem Bild bleibt: Die Karte folgt dem Ziel nicht von selbst.
 - [x] [NORMAL] (QA-Spaß, 2026-12-14) Wartende als Zielzeichen (Note 6/10): (1) Ein Tipp auf die Zeichen öffnet den Flughafen mit Zielnamen und Zahlen (v0.61.8); die Anleitung erklärt nach der ersten Route „ein Zeichen = bis zu 10 Wartende, Form der Zielstadt“ → erledigt in v0.61.9. (2) Bei offenem Fenster stehen Name und Zeichen links der Stadt, nicht unter dem Fenster → erledigt in v0.61.9. Die Farbe der Route für Zeichen entfällt: Die Art-Vorgabe (06.12.) hält Zeichen anthrazit.
 
 - [x] [NORMAL] (QA-Spaß, 2026-12-14) Wartende im Preisfenster: v0.61.7 erklärt null passende Sitze und markiert verbleibende Wartende rot. Ein passendes Hangarflugzeug oder die tatsächlichen Leasing- und Tageskosten erscheinen mit Hinweis auf fehlendes Geld.

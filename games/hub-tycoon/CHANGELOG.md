@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.63.0 · 2026-12-16 · Wünsche machen Fans
+
+- Ein erfüllter Wunsch bringt jetzt mehr als Geld: Die Zielstadt hat danach Fans. Ab dort reisen für immer 20 % mehr Menschen mit dir. Das gilt einmal je Stadt.
+- Das Flughafenfenster nennt den Lohn vorher: „3.900 € und für immer +20 % Reisende ab London.“ So lohnt sich auch eine neue Route für eine kleine Gruppe.
+- Neue Wünsche gehen zuerst in Städte ohne Fans. Hat jede Stadt Fans, zahlt ein Wunsch nur noch Geld.
+- Städte mit Fans tragen ein kleines goldenes Herz neben dem Namen. Das Flughafenfenster sagt: „♥ Fans seit einem erfüllten Wunsch: +20 % Reisende ab hier.“
+- Der goldene Frist-Ring über der Stadt ist größer und dicker.
+
 ## v0.62.0 · 2026-12-15 · Wünsche der Passagiere
 
 - Im freien Spiel meldet sich etwa alle 90 Sekunden eine Gruppe: „40 Fußballfans wollen von Berlin nach Rom.“ Höchstens zwei Wünsche gibt es zur gleichen Zeit.

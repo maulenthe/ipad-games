@@ -60,7 +60,7 @@ export const THEME = {
     plannedDash: [5, 4], // airport parts not built yet
     airportOutline: 2.5,
   },
-  radius: { panel: 18, button: 12, terminalStep: 1.8, wishBadge: 11 },
+  radius: { panel: 18, button: 12, terminalStep: 1.8, wishBadge: 14 },
 };
 
 /** Expose the palette to CSS as --c-<name> custom properties. */

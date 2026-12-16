@@ -8,7 +8,7 @@ import { changeReputation, createAirport, noteUnhappy, pushEvent, waitingTotal }
 import { isHub, itineraries, nextHop, routeBetween } from './network.js';
 import { cityArrivalText, newConnection, nextCity, openConnection, updateConnection } from './city-rhythm.js';
 import { divertedDemand } from './competition.js';
-import { updateWishes, wishById } from './wishes.js';
+import { fanFactor, updateWishes, wishById } from './wishes.js';
 
 const D = CONFIG.demand;
 const R = CONFIG.reputation;
@@ -50,7 +50,7 @@ export function uncontestedDemand(state, a, b, price = CONFIG.pricing.normal) {
   const rep = reputationDemandFactor(state.reputation);
   const nodes = CONFIG.development.nodes;
   const marketing = hasDevelopment(state, 'campaign') ? nodes.campaign.factor : 1;
-  const local = 1 + (state.airports[a]?.upgrades.marketing ?? 0) * CONFIG.airports.marketingDemand;
+  const local = (1 + (state.airports[a]?.upgrades.marketing ?? 0) * CONFIG.airports.marketingDemand) * fanFactor(state, a);
   const premium = price > CONFIG.pricing.normal && hasDevelopment(state, 'premium') ? nodes.premium.factor : 1;
   const factor = priceDemand(price) * CONFIG.profiles[state.profile].demand * marketing * premium;
   return pairVolume(state, a, b) * cityShare(state, a) * growth * rep * factor * local;

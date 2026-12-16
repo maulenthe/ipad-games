@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.62.0',
+  version: '0.63.0',
 };
 
 const BERLIN_PARIS = {
@@ -329,6 +329,7 @@ export const CONFIG = {
     sizes: [20, 30, 40],
     minRoom: 10, // free terminal seats the group needs at its city
     rewardFactor: 2, // fulfilled: the group pays twice the normal direct ticket on top of its tickets
+    fanDemand: 0.2, // fulfilled: the destination gets fans, +20 % travellers from there for good (once per city)
     groups: [
       { who: 'Fußballfans', praise: 'Sie haben den ganzen Flug gesungen. Fast richtig.' },
       { who: 'Hochzeitsgäste', praise: 'Die Torte ist heil angekommen. Die Braut auch.' },

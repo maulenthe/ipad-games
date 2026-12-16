@@ -17,7 +17,7 @@ import { initYearReport, settleYearWeek } from './year-report.js';
 import { createProgress } from './progress.js';
 import { createWishes } from './wishes.js';
 
-export const SAVE_VERSION = 30;
+export const SAVE_VERSION = 31;
 const DAY_EPS = 1e-6; // float drift of the accumulated day counter
 
 function emptyWeek() {

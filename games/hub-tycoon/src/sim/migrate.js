@@ -18,6 +18,11 @@ import { createWishes } from './wishes.js';
 const LEGACY_ARRIVALS_PER_DAY = 4; // rhythm saves before v0.40 counted four arrival ticks per day
 
 const STEPS = {
+  // v30 -> v31: a fulfilled wish gives its destination fans (more travellers). Old games start without fans.
+  30: (s) => {
+    if (s.wishes) s.wishes.fans = [];
+    return s;
+  },
   // v29 -> v30: passenger wishes in the free game. A running game gets its first wish in about three minutes.
   29: (s) => {
     s.wishes = s.quietStart && s.mode === 'free' ? createWishes(s.lastDay) : null;

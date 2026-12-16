@@ -10,6 +10,7 @@ Feste Begriffe im Spiel und in der Doku. Verwende jeden Begriff nur in dieser Be
 | **Flugzeug** | Fliegt eine Route hin und her. Typen: **Turboprop** (50 Sitze), **Narrowbody** (150 Sitze), **Widebody** (300 Sitze). |
 | **Landerecht** | Erlaubnis für eine Route über den Atlantik. Das Kapitel „Transatlantik“ hat 2 Landerechte. |
 | **Wunsch** | Eine Gruppe Reisender will bis zu einer Frist von einer Stadt in eine andere. Erfüllt bringt einen Lohn, verpasst kostet nichts. Nur im freien Spiel. |
+| **Fans** | Eine Stadt, in die du einen Wunsch erfüllt hast. Ab dort reisen für immer 20 % mehr Menschen. Einmal je Stadt, Zeichen ♥. |
 | **Zubringer** | Kurze Route, die Reisende zu einem Hub bringt. Dort steigen sie in die Langstrecke um. |
 | **Lupe** | Knopf unten rechts im Kapitel „Transatlantik“. Ein Tipp zeigt Europa groß, ein zweiter den ganzen Atlantik. Nennt die Umsteiger am Tag. |
 | **Reichweite** | Größte Distanz, die ein Flugzeugtyp auf einer Route fliegen kann. |

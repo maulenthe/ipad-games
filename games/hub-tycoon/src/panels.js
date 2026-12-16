@@ -18,7 +18,7 @@ import { fleetForecast, hubForecast, routeForecast } from './sim/route-forecast.
 import { rivalDaysLeft, rivalNotice, rivalOnRoute } from './sim/competition.js';
 import { airportUpgradeEffect, weeklyTravellers } from './sim/investments.js';
 import { connectionBonus } from './sim/city-rhythm.js';
-import { wishesAt, wishText } from './sim/wishes.js';
+import { fanFactor, rewardText, wishesAt, wishText } from './sim/wishes.js';
 import { nextHop } from './sim/network.js';
 import { row, exactPrice, routeName, planePreview, signed } from './panel-kit.js';
 import { rivalCard } from './price-panel.js';
@@ -341,6 +341,7 @@ export function airportPanel(state, id, ctx) {
   const connection = ap.connection;
   const bonus = connection ? connectionBonus(state, connection) : null;
   const wishes = wishesAt(state, id);
+  const fans = fanFactor(state, id) > 1;
   const groups = new Map(); // "dest|next" -> n
   const changing = new Map(); // … of these, passengers who change planes here
   for (const b of ap.waiting) {
@@ -366,7 +367,7 @@ export function airportPanel(state, id, ctx) {
   const travellers = weeklyTravellers(state, id);
   const key = JSON.stringify([id, relief?.kind, openDetails.has('airport'), airportLock, hubLock, total, transfers, cap, travellers, ap.upgrades,
     upgrades.map(u => u.available), [...groups], state.routes.length, state.planes.length, state.hubs, full, overloadDaysLeft, hub,
-    state.cash >= N.hubCost, bonus, wishes.map(wish => [wish.id, wish.arrived, wish.due - state.lastDay])]);
+    state.cash >= N.hubCost, bonus, wishes.map(wish => [wish.id, wish.arrived, wish.due - state.lastDay, rewardText(state, wish)]), fans]);
   const sizeName = { 1: 'Kleine Stadt', 2: 'Mittlere Stadt', 3: 'Großstadt' }[c.size];
   const most = Math.max(1, ...groups.values());
   const build = () => [
@@ -378,6 +379,7 @@ export function airportPanel(state, id, ctx) {
       el('span', { class: 'big' }, int(total)), ' warten',
       el('span', { class: 'muted' }, ` · ${int(cap)} Plätze`)),
     el('div', { class: 'meter' }, el('div', { class: `meter-fill ${full ? 'bad' : total / cap > 0.7 ? 'warn' : ''}`, style: `width:${Math.min(100, (100 * total) / cap)}%` })),
+    fans ? el('small', { class: 'fan-note' }, `♥ Fans seit einem erfüllten Wunsch: +${Math.round(CONFIG.wishes.fanDemand * 100)}\u00a0% Reisende ab hier.`) : null,
     total ? el('small', { class: 'muted' }, `Auf der Karte: ein Symbol für bis zu ${CONFIG.ui.queuePassengersPerSymbol}; + steht für weitere.`) : null,
     full ? el('p', { class: 'warn-text' }, overloadDaysLeft === 0
       ? 'Terminal voll. Die Reputation sinkt. ' + fullHint
@@ -390,7 +392,7 @@ export function airportPanel(state, id, ctx) {
       el('small', {}, 'Ziehe eine Route nach ' + CITY[connection.dest].name + ' und setze ein Flugzeug ein. Danach kommt die nächste Stadt.')) : null,
     ...wishes.map(wish => el('div', { class: 'connection-note wish-note' },
       el('strong', {}, 'Wunsch: ' + wishText(wish)),
-      el('span', {}, `Bring alle in ${span(wish.due - state.lastDay, true)} ans Ziel: +${money(wish.reward).replace(/ /g, '\u00a0')}. Verpasst kostet nichts.`),
+      el('span', {}, `Bring alle in ${span(wish.due - state.lastDay, true)} ans Ziel. Lohn: ${rewardText(state, wish).replace(/ (?=€|%)/g, '\u00a0')}. Verpasst kostet nichts.`),
       nextHop(state, id, wish.to) ? null
         : el('small', {}, `Noch kein Weg nach ${CITY[wish.to].name}: Ziehe eine Route dorthin.`))),
     groups.size === 0

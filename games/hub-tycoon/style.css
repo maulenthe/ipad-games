@@ -477,6 +477,7 @@ textarea {
 }
 .connection-note small { grid-column: 1 / -1; }
 .wish-note { grid-template-columns: 1fr; background: color-mix(in srgb, var(--c-gold) 12%, transparent); }
+.fan-note { font-weight: 600; }
 .opening-meter {
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
   margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--c-panelLine);

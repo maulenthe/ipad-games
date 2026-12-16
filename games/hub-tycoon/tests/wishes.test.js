@@ -5,6 +5,7 @@ import { createNewGame, SAVE_VERSION } from '../src/sim/state.js';
 import { migrate } from '../src/sim/migrate.js';
 import { fare } from '../src/sim/flights.js';
 import { distanceKm } from '../src/sim/geo.js';
+import { weeklyDemand } from '../src/sim/demand.js';
 import { act, runDays } from './helpers.js';
 import { playMinutes } from './bots.js';
 
@@ -68,6 +69,38 @@ test('a fulfilled wish pays its reward once; the group needs a new route first',
   assert.ok(bonus >= wish.reward, 'the reward is booked as a bonus');
   const praise = state.events.find(event => event.kind === 'bonus' && event.text.startsWith('Wunsch erfüllt'));
   assert.ok(praise.text.includes(W.groups[wish.group].praise));
+  assert.deepEqual(state.wishes.fans, [wish.to], 'the destination has fans now');
+  assert.match(praise.text, /hat jetzt Fans: \+20 % Reisende ab /);
+});
+
+test('fans: +20 % travellers from that city for good, once per city; new wishes prefer cities without fans', () => {
+  const state = servedGame();
+  state.cash = 1_000_000;
+  act(state, { type: 'openRoute', a: 'BER', b: 'LON' });
+  const before = weeklyDemand(state, 'BER', 'LON');
+  state.wishes.fans.push('BER');
+  const after = weeklyDemand(state, 'BER', 'LON');
+  assert.ok(Math.abs(after / before - (1 + W.fanDemand)) < 1e-9, `${before} → ${after}`);
+  assert.equal(weeklyDemand(state, 'LON', 'BER') > 0, true);
+  runDays(state, W.firstDay + 0.5);
+  const [wish] = state.wishes.list;
+  assert.notEqual(wish.to, 'BER', 'Berlin already has fans');
+  assert.match(state.events.find(event => event.kind === 'wish').text, /Lohn .* und für immer \+20 % Reisende ab /);
+});
+
+test('a second fulfilled wish to a city with fans pays money only', () => {
+  const state = servedGame();
+  runDays(state, W.firstDay + 0.5);
+  const [wish] = state.wishes.list;
+  state.wishes.fans.push(wish.to);
+  state.cash = 1_000_000;
+  const { routeId } = act(state, { type: 'openRoute', a: wish.from, b: wish.to });
+  act(state, { type: 'addPlane', routeId, planeType: 'turboprop' });
+  for (let day = 0; day < W.deadlineDays && state.wishes.done === 0; day++) runDays(state, 1);
+  assert.equal(state.wishes.done, 1);
+  assert.deepEqual(state.wishes.fans, [wish.to], 'no second entry');
+  const praise = state.events.find(event => event.text.startsWith('Wunsch erfüllt'));
+  assert.ok(!praise.text.includes('Fans'));
 });
 
 test('a missed wish does no harm: the group leaves without unhappy travellers', () => {
@@ -100,12 +133,23 @@ test('save v29 → v30: a running free game gets wishes, a chapter does not', ()
   assert.equal(migrate(chapter).wishes, null);
 });
 
-test('balance: the active bot fulfills at least 60 % of the wishes, the passive one fewer', () => {
+test('save v30 → v31: a free game starts without fans, a chapter keeps no wishes', () => {
+  const free = servedGame();
+  free.saveVersion = 30;
+  delete free.wishes.fans;
+  assert.deepEqual(migrate(free).wishes.fans, []);
+  const chapter = createNewGame('network', 1);
+  chapter.saveVersion = 30;
+  assert.equal(migrate(chapter).wishes, null);
+});
+
+test('balance: the active bot fulfills at least 60 % of the wishes, the passive one fewer fulfills at least 60 % of the wishes, the passive one fewer', () => {
   for (const seed of [1, 7]) {
     const active = playMinutes({ strategy: 'active', seed, seconds: 1800 }).state.wishes;
     const passive = playMinutes({ strategy: 'passive', seed, seconds: 1800 }).state.wishes;
     const share = active.done / Math.max(1, active.done + active.missed);
     assert.ok(share >= 0.6, `seed ${seed}: ${active.done} of ${active.done + active.missed}`);
     assert.ok(passive.done < active.done, `seed ${seed}: passive ${passive.done}`);
+    assert.ok(active.fans.length >= 3, `seed ${seed}: fans in ${active.fans.length} cities`);
   }
 });
