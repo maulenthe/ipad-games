@@ -9,7 +9,6 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [NORMAL] (QA-Spaß, 2026-12-16) **Finger zeigt die erste Route (v0.66.0–v0.66.1): Note 7/10.** Gespielt per Playwright (1180 × 820, Touch, Deutsch): neues Spiel, Bogen Berlin → Paris nachgezogen. Keine Konsolenfehler. **Was trägt:** Ich weiß ohne Text, was ich tun soll; der Bogen hat schon die Farbe der Route. Das Routenfenster endet über der Tutorial-Karte. **Was nicht trägt:** Nach dem Ziehen sagt das Fenster „54 Wartende finden heute keinen Sitz. Setze ein Flugzeug ein oder erhöhe den Preis.“ – im Hangar steht aber 0 Flugzeug. Der erste Rat ist also nicht ausführbar. **Idee:** In der ersten Route nennt die Zeile nur, was jetzt geht („erhöhe den Preis“), oder sie sagt „Später: zweites Flugzeug“.
 
 
 
@@ -74,6 +73,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 
 ## Übernommen
+
+- [x] [NORMAL] (QA-Spaß, 2026-12-16) **Finger zeigt die erste Route (v0.66.0–v0.66.1): Note 7/10.** Gespielt per Playwright (1180 × 820, Touch, Deutsch): neues Spiel, Bogen Berlin → Paris nachgezogen. Keine Konsolenfehler. **Was trägt:** Ich weiß ohne Text, was ich tun soll; der Bogen hat schon die Farbe der Route. Das Routenfenster endet über der Tutorial-Karte. **Was nicht trägt:** Nach dem Ziehen sagt das Fenster „54 Wartende finden heute keinen Sitz. Setze ein Flugzeug ein oder erhöhe den Preis.“ – im Hangar steht aber 0 Flugzeug. Der erste Rat ist also nicht ausführbar. **Idee:** In der ersten Route nennt die Zeile nur, was jetzt geht („erhöhe den Preis“), oder sie sagt „Später: zweites Flugzeug“. → erledigt in v0.66.2 (Rat nennt Leasing mit Preis, Hangar oder nur den Preis – je nachdem, was jetzt geht).
 
 - [x] [SOFORT] (QA, 2026-12-16) **Tutorial-Karte 2/2 verdeckt die Flugzeug-Zeile im Routen-Panel.** Neues Spiel (v0.66.0, 1180 × 820, Touch, Deutsch): Route Berlin – Paris gezogen. Das Panel sagt „76 Wartende finden heute keinen Sitz. Setze ein Flugzeug ein …“, aber die Karte „Erste Route · 2 / 2“ (unten rechts, ab y ≈ 610) liegt auf der Zeile „1 Flugzeug −/+“. Gleiche Art Befund wie QA 29.11. Erwartung: Die Steuerung, die der Text nennt, ist frei. Vorschlag: Karte links unten zeigen, solange das Routen-Panel offen ist, oder das Panel über der Karte enden lassen. → erledigt in v0.66.1 (das offene Routenfenster endet jetzt 10 px über der Karte, gemessen an der echten Kartenhöhe; die Zeile „1 Flugzeug −“ ist frei, das Fenster rollt).
 

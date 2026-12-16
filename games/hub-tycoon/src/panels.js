@@ -22,6 +22,7 @@ import { fanFactor, rewardText, wishesAt, wishText } from './sim/wishes.js';
 import { nextHop } from './sim/network.js';
 import { row, exactPrice, routeName, planePreview, signed } from './panel-kit.js';
 import { rivalCard } from './price-panel.js';
+import { queuePlaneOffer, unseatedAdvice } from './sim/price-advice.js';
 
 function symbol(cityId) {
   return symbolIcon(cityId);
@@ -251,14 +252,15 @@ export function routePanel(state, routeId, ctx) {
   const upcoming = rivalNotice(state);
   const rivalWeeks = upcoming && pairKey(r.a, r.b) === pairKey(upcoming.a, upcoming.b) ? upcoming.weeks : null;
   const weeklySeats = seatsPerWeek(r, planes, state);
-  const key = JSON.stringify([r.id, fleet.map((p) => [p.id, p.type, p.leased, p.pending?.id, p.refit, p.canMove]), openDetails.has('route'),
+  const offer = planes.length && plan.unseated ? queuePlaneOffer(state, r) : null;
+  const key = JSON.stringify([r.id, offer, fleet.map((p) => [p.id, p.type, p.leased, p.pending?.id, p.refit, p.canMove]), openDetails.has('route'),
     options, wAB, wBA, lw, ctx.confirmClose, demand, weeklySeats, state.development.upgrades, r.price, plan, fullAt, monthNo, monthly, rival, rivalWeeks, diverted,
     rivalDaysLeft(state)]);
   const build = () => {
     const waiting = wAB + wBA;
     // One verdict for the route: do the seats fit the demand?
     const verdict = planes.length === 0 ? ['bad', 'Kein Flugzeug. Hier wartet man vergeblich.']
-      : plan.unseated ? ['warn', `${int(plan.unseated)} Wartende finden heute keinen Sitz. Setze ein Flugzeug ein oder erhöhe den Preis.`]
+      : plan.unseated ? ['warn', unseatedAdvice(plan.unseated, offer)]
       : fullAt ? ['warn', `Terminal ${CITY[fullAt].name} ist voll: Neue Reisende gehen verloren. Auf dieser Route hat jeder Wartende einen Sitz.`]
       : SEAT_VERDICT[seatVerdict(weeklySeats, demand)];
     return [

@@ -3,8 +3,9 @@
 Regeln: Oberstes Item in „Jetzt“ zuerst. Pro Session **ein** Item fertig und rund (Akzeptanzkriterien erfüllt, Tests grün).
 Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Richtung steht in `VISION.md` → „Richtung 2.0“. Sie ist verbindlich.
 
-## Übergabenotiz (2026-12-16, HT-Reserve, v0.66.1)
+## Übergabenotiz (2026-12-16, HT-Reserve, v0.66.2)
 
+- **v0.66.2 Rat bei fehlenden Sitzen (QA 16.12.):** `unseatedAdvice` in `sim/price-advice.js` baut das Urteil im Routenfenster aus `queuePlaneOffer` (Hangar → Leasing → nur Preis); `panels.js` rechnet das Angebot einmal und führt es im Panel-Schlüssel. Getestet in `terminal-forecast.test.js`. Kein State-Umbau.
 - **v0.66.1 Tutorial-Karte frei (QA 16.12.):** `tutorialText` in `tutorial.js` füllt den Kartentext (Schritt 2 nennt die Stadt, auf die der Finger tippt; getestet). `ui.showTutorial` misst die Kartenhöhe nur bei Änderung und setzt `--guide-h`; `style.css` lässt das rechte Panel darüber enden. Kein State-Umbau.
 - **v0.66.0 Finger zeigt die Geste:** `tutorialGesture`/`gestureFrame` in `tutorial.js`, Zeichnen in `render.js`, Werte in `CONFIG.tutorial.gesture`, Sichtbarkeit in `main.js` (`view.gesture`).
 - **Befund Wirtschaft (offen, Grundsatzfrage an Mauritz):** Ein volles Flugzeug zahlt sich in 2–4 Tagen ab; die passive Airline hortet Geld. Lösung braucht höhere Flugzeugpreise oder niedrigere Margen – nicht ohne seine Wahl.

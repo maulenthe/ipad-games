@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.66.2 · 2026-12-16 · Der Rat passt zum Hangar
+
+- Finden Wartende keinen Sitz, nennt das Routenfenster nur noch, was jetzt geht: „Lease unten ein Flugzeug (Turboprop, heute 15.000 €, +349 Sitze pro Tag) oder erhöhe den Preis.“
+- Steht ein Flugzeug im Hangar, heißt es: „Setze ein Flugzeug aus dem Hangar ein …“. Reicht das Geld nicht, heißt es: „Erhöhe den Preis. Später hilft ein weiteres Flugzeug …“.
+- Das alte „Setze ein Flugzeug ein“ bei leerem Hangar ist weg.
+
 ## v0.66.1 · 2026-12-16 · Schritt 2 in einer Zeile
 
 - Nach der ersten Route verdeckt die Tutorial-Karte das Routenfenster nicht mehr. Das Fenster endet über der Karte; die Zeile „1 Flugzeug −“ ist frei.

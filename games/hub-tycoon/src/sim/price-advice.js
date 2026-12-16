@@ -39,6 +39,16 @@ export function queuePlaneOffer(state, route) {
     perDay: leaseWeek + maintenance, affordable: state.cash >= signing };
 }
 
+/** Route verdict for passengers without a seat: name only the steps the player can take now. */
+export function unseatedAdvice(unseated, offer) {
+  const head = `${int(unseated)} Wartende finden heute keinen Sitz.`;
+  const seats = offer ? `+${int(offer.seats)} Sitze pro Tag` : '';
+  if (offer?.kind === 'hangar') return `${head} Setze ein Flugzeug aus dem Hangar ein (${offer.name}, ${seats}) oder erhöhe den Preis.`;
+  if (offer?.affordable) return `${head} Lease unten ein Flugzeug (${offer.name}, heute ${money(offer.signing)}, ${seats}) oder erhöhe den Preis.`;
+  if (offer) return `${head} Erhöhe den Preis. Später hilft ein weiteres Flugzeug (${offer.name}, heute ${money(offer.signing)}).`;
+  return `${head} Erhöhe den Preis.`;
+}
+
 /** Only claim a full route when the forecast actually fills its total seats. */
 export function queueSummary(estimate) {
   if (estimate.queued === 0 && estimate.unseated > 0) {

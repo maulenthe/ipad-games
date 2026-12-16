@@ -216,3 +216,26 @@ test('the waiting panel quote follows actual costs, affordability and hangar ava
   assert.ok(hangar.seats > 0);
   assert.equal(idle.route, null, 'the forecast must not assign the aircraft');
 });
+
+test('the seat warning names only steps the player can take now', async () => {
+  const { createNewGame: realGame } = await import('../src/sim/state.js');
+  const { unseatedAdvice } = await import('../src/sim/price-advice.js');
+  // First route of a real new game: the start plane flies, the hangar is empty.
+  const state = realGame('free', 1);
+  const { routeId } = act(state, { type: 'openRoute', a: 'BER', b: 'PAR' });
+  act(state, { type: 'addPlane', routeId, planeType: 'turboprop' });
+  const route = state.routes.find(item => item.id === routeId);
+  assert.ok(!state.planes.some(plane => plane.route === null), 'the hangar is empty');
+  const offer = queuePlaneOffer(state, route);
+  assert.equal(offer.kind, 'lease');
+  assert.ok(offer.affordable, 'the first lease fits the start cash');
+  assert.match(unseatedAdvice(54, offer), /^54 Wartende finden heute keinen Sitz\. Lease unten ein Flugzeug \(Turboprop, heute .+, \+\d+ Sitze pro Tag\) oder erhöhe den Preis\.$/);
+  assert.doesNotMatch(unseatedAdvice(54, offer), /Hangar/);
+  // Too little money: only the price helps now.
+  state.cash = 0;
+  assert.match(unseatedAdvice(54, queuePlaneOffer(state, route)), /Erhöhe den Preis\. Später hilft ein weiteres Flugzeug/);
+  // An idle plane in the hangar comes first.
+  state.planes.push(createPlane(99, 'turboprop', state.day));
+  assert.match(unseatedAdvice(54, queuePlaneOffer(state, route)), /aus dem Hangar ein \(Turboprop/);
+  assert.equal(unseatedAdvice(54, null), '54 Wartende finden heute keinen Sitz. Erhöhe den Preis.');
+});
