@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.143.0 · 2026-12-16 · Hügel mit Gesicht
+
+- Hügel sind keine glatten grünen Kuppen mehr. Auf der Schattenseite unten rechts liegen Höhenlinien wie in einem Bilderbuch, auf der Sonnenseite helle Grasstriche.
+- Ein ausgetretener Schafpfad windet sich vom Fuß des Hügels zur Kuppe. Am Fuß der Schattenseite liegen ein bis drei Steine.
+- Auf jedem freien Hügel weidet oben am Pfad eine kleine Herde aus drei Schafen. Nachts legen sie sich dort hin. Baust du auf den Weideplatz, ziehen die Schafe weg.
+- Das gilt für alle Karten mit Wiesenhügeln. Schneehügel (Frostmark) und Felskuppen (Nachtzinne) bleiben, wie sie sind.
+
 ## v0.142.0 · 2026-12-16 · Steinmauern stehen richtig zwischen den Häusern
 
 - Ein Haus hinter einer Steinmauer steht jetzt hinter ihr: Die Mauer verdeckt seinen Fuß. Ein Haus vor der Mauer verdeckt die Mauer. Vorher lag jede Steinmauer unter allen Gebäuden.

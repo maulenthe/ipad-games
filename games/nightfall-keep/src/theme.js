@@ -260,6 +260,11 @@ export const THEME = {
   heath: { patches: 90, sprigs: 34, mounds: 4, patchR: [26, 60], gorse: 90, gorseSize: [12, 22], gorseBloom: 16, gorseMargin: 12, birches: 18, clearRoad: 30, villageMargin: 60 },
   forest: { wave: 0.03, glade: 0.62, grow: 0.22, blossom: 0.18, sway: 0.11, swayReach: 2 },
   hillRelief: { shift: 0.09, rim: 0.05, shade: 0.3, light: 0.55 },
+  // NK-181 hill face: contour strokes (rings × r, dash and gap in radians, the shade side as angle range from the light),
+  // a few light strokes on the lit flank, stones on the shade foot (× r, size px), a sheep trail from the foot up to `top` × r.
+  hillFace: { rings: [0.9, 0.74, 0.56], dash: 0.13, gap: 0.09, shadeFrom: -0.35, shadeTo: 2.75, width: 1.8, alpha: 0.5,
+    lit: 12, litWidth: 1.5, litAlpha: 0.7, stones: [1, 3], stoneAt: [0.78, 0.9], stoneSize: [6, 11],
+    trailFrom: 30, trail: 0.96, top: 0.32, wiggle: 0.13, trailWidth: 4, trailAlpha: 0.6 },
   // NK-139 mountains at the map edge: jag = ridge noise (× r), cap = snow depth below the peak (× r) and teeth on its foot.
   mountainForm: { jag: 0.12, shoulderLight: 0.55, bands: 3, capDepth: 0.36, capTeeth: 6, snowShade: 0.32, footPines: 5 },
   // NK-139 rocky knolls on the alpine map: ledges (× r), cliff band under each ledge (× ledge r), snow fields [dx, dy, size, seed] on the top ledge.
@@ -368,9 +373,9 @@ export const THEME = {
     dawnDelay: 1.2, dawnStagger: 8, menders: 6, mendTime: 9, mendReach: 50, greenClear: 16,
     // NK-134 animals: sheep per farm level graze on open ground beside the fields (first free pasture of [angle from
     // "away from the keep", distance]); at dusk they trot to the lee of the farmhouse (`fold` px) and lie down; each starts
-    // up to `lag` of the dusk blend later. Hens peck beside each house garden and go in at dusk.
+    // up to `lag` of the dusk blend later; `perHill` sheep graze at the top of each free hill trail (NK-181). Hens peck beside each house garden and go in at dusk.
     animals: { perFarm: [2, 3, 4], pastures: [[0, 88], [0.9, 88], [-0.9, 88], [2.1, 56], [-2.1, 56], [2.7, 56], [-2.7, 56]],
-      fieldArc: 1.75, spread: 14, amp: 7, amble: 0.35, fold: 30, huddle: 7, lag: 0.35, scale: 2.2, step: 10,
+      perHill: 3, fieldArc: 1.75, spread: 14, amp: 7, amble: 0.35, fold: 30, huddle: 7, lag: 0.35, scale: 2.2, step: 10,
       hens: 2, henFront: 4, henSide: 36, henWander: 4, peck: 3.1, henScale: 1.7 } },
   // Approved enemy sprites. Sizes account for the transparent margins of each asset.
   enemySpriteSize: {

@@ -124,6 +124,68 @@ export function crescent(c, x, y, r, i, k, color) {
   c.restore();
 }
 
+/** NK-181: the face of a hill in world px – contour strokes on the shade side (each [ax, ay, mx, my, bx, by]),
+ *  light strokes on the lit flank, stones [x, y, size] on the shade foot and a sheep trail [[x, y], …] from the foot up.
+ *  Rings follow the terraces (smaller, shifted to the light); everything is stable per hill (seed i). */
+export function hillFace([x, y, r], i) {
+  const F = THEME.hillFace;
+  const at = (k, a) => [x - r * (1 - k) * 0.18 + Math.cos(a) * r * k, y - r * (1 - k) * 0.28 + Math.sin(a) * r * k * 0.9];
+  const stroke = (k, a, len) => [...at(k, a), ...at(k, a + len / 2), ...at(k, a + len)];
+  const hatch = []; const lit = []; const stones = [];
+  F.rings.forEach((k, ring) => {
+    for (let a = F.shadeFrom + rnd(i, ring) * F.gap, n = 0; a < F.shadeTo; a += F.dash + F.gap, n++) {
+      if (rnd(i * 7 + ring, n) < 0.22) continue;
+      hatch.push(stroke(k, a, F.dash * (0.7 + rnd(i + ring, n) * 0.4)));
+    }
+  });
+  for (let n = 0; n < F.lit; n++) {
+    const a = -2.9 + rnd(i, 40 + n) * 1.7;
+    lit.push(stroke(0.62 + rnd(i, 50 + n) * 0.18, a, F.dash * 0.6));
+  }
+  const many = F.stones[0] + Math.floor(rnd(i, 60) * (F.stones[1] - F.stones[0] + 1));
+  for (let n = 0; n < many; n++) {
+    const [sx, sy] = at(1, 0.2 + rnd(i, 61 + n) * 1.7);
+    const k = F.stoneAt[0] + rnd(i, 70 + n) * (F.stoneAt[1] - F.stoneAt[0]);
+    stones.push([x + (sx - x) * k, y + (sy - y) * k, F.stoneSize[0] + rnd(i, 80 + n) * (F.stoneSize[1] - F.stoneSize[0])]);
+  }
+  const trail = [];
+  if (r >= F.trailFrom) {
+    const foot = Math.PI / 2 + (rnd(i, 90) - 0.5) * 0.9;
+    const [fx, fy] = [x + Math.cos(foot) * r * F.trail, y + Math.sin(foot) * r * F.trail * 0.9];
+    const [tx, ty] = at(F.top, foot);
+    const side = rnd(i, 91) < 0.5 ? -1 : 1;
+    for (let n = 0; n <= 8; n++) {
+      const f = n / 8; const off = Math.sin(f * TAU) * F.wiggle * r * (1 - f * 0.5) * side;
+      trail.push([fx + (tx - fx) * f + off, fy + (ty - fy) * f]);
+    }
+  }
+  return { hatch, lit, stones, trail };
+}
+
+/** NK-181: contour strokes, light grass strokes, a trodden trail and stones on a picture-book hill. */
+function paintHillFace(c, face, t) {
+  const F = THEME.hillFace;
+  c.lineCap = 'round';
+  const strokes = (list, color, width) => {
+    c.strokeStyle = color; c.lineWidth = width; c.beginPath();
+    for (const [ax, ay, mx, my, bx, by] of list) { c.moveTo(ax, ay); c.quadraticCurveTo(2 * mx - (ax + bx) / 2, 2 * my - (ay + by) / 2, bx, by); }
+    c.stroke();
+  };
+  if (face.trail.length) {
+    c.lineJoin = 'round';
+    smoothPath(c, face.trail);
+    c.strokeStyle = col('dirt', t, F.trailAlpha); c.lineWidth = F.trailWidth; c.stroke();
+    c.strokeStyle = col('dirtLight', t, F.trailAlpha * 0.8); c.lineWidth = F.trailWidth * 0.4; c.stroke();
+  }
+  // Multiply darkens and screen lightens whatever lies below, so the strokes read on the shade flank and in every look.
+  c.globalCompositeOperation = 'multiply';
+  strokes(face.hatch, col('hillShade', t, F.alpha), F.width);
+  c.globalCompositeOperation = 'screen';
+  strokes(face.lit, col('hillLight', t, F.litAlpha), F.litWidth);
+  c.globalCompositeOperation = 'source-over';
+  for (const [x, y, s] of face.stones) boulder(c, x, y, s, t);
+}
+
 /** A picture-book hill: lumpy rim, light from the top left, terraces like contour lines, flowers on top. */
 function hill(c, [x, y, r], t, i) {
   c.fillStyle = col('hillShade', t, 0.4);
@@ -146,6 +208,7 @@ function hill(c, [x, y, r], t, i) {
   const H = THEME.hillRelief;
   crescent(c, x, y, r, i, -H.shift, col('hillShade', t, H.shade));
   crescent(c, x, y, r, i, H.rim, col('hillLight', t, H.light));
+  paintHillFace(c, hillFace([x, y, r], i), t);
   // Only flowers on the top (NK-170): the grass clumps sit at the hill's foot (meadowSpots).
   for (let k = 0; k < 10; k += 2) {
     const a = rnd(i * 31 + k, 1) * TAU; const d = r * (0.25 + rnd(i * 31 + k, 2) * 0.6);

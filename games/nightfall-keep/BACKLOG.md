@@ -163,9 +163,11 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 98. ~~**NK-180 Steinmauern in der Tiefe (v0.142.0, 3.0 Punkt 4/6, Übergabe 16.12.)**~~ – erledigt: `stoneStrips(line, lift)` in `render-walls.js` (flache Mauer in senkrechten Streifen, steile quer, um die Mauerhöhe versetzt; Test `masonry.test.js`), `queueStone`/`drawStoneUpTo` in `render.js` (Streifen mit Clip zwischen den Gebäuden, nur wenn ein Gebäude nah ist), Werte `THEME.masonry.strip/stripSlope`.
 
-### Übergabenotiz (2026-12-16, v0.142.0)
+99. ~~**NK-181 Hügel mit Gesicht (v0.143.0, 3.0 Punkt 2/6)**~~ – erledigt: `hillFace([x, y, r], i)` in `landscape.js` (Höhenlinien auf der Schattenseite, Grasstriche, Steine, Schafpfad; `paintHillFace` mit multiply/screen), Herde je freiem Hügel (`hillSheep` in `village-animals.js`, `THEME.life.animals.perHill`). Werte `THEME.hillFace`. Test `hill-face.test.js`.
 
-- **Gelände:** `paintLandscape` malt einmal ins statische Bild; Küste `coast.js`, Moor `moor.js`, Winter `frost.js`, Herbst `autumn.js`, Flussaue `ford.js`. Farben `THEME.looks.<look>`.
+### Übergabenotiz (2026-12-16, v0.143.0)
+
+- **Gelände:** `paintLandscape` malt einmal ins statische Bild (Hügel-Gesicht `hillFace`, Herde `hillSheep`); Küste `coast.js`, Moor `moor.js`, Winter `frost.js`, Herbst `autumn.js`, Flussaue `ford.js`. Farben `THEME.looks.<look>`.
 - **Bergfried:** Stufe = `castleProjectLevel`; Werte `CONFIG.castle`; Fenster `openKeep`; Burghof `keep-yard.js`. **Festung:** `fortress(state).closed`; `ringChoices` nur auf Knopfdruck (bis 700 ms).
 - **Schilder:** alle über `drawBadge` (`render-signs.js`): `freeRow`, links vom offenen Fenster, über den unteren Knöpfen, unter HUD-Kästen.
 - **Gebäude-Details:** Boden-Props in `layout` (`village-props.js`); hohe Dinge vor dem Gebäude (Wache, Stand, Schild) in `village-trades.js`, gezeichnet nach dem Gebäude (`drawSlotTrades`). Figuren auf Bildern über Anteile der Bildgröße (`THEME.towerCrew.spots`); Schütze `tower-crew.js`.

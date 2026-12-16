@@ -1,0 +1,68 @@
+// NK-181: the face of a hill – contour strokes, light strokes, stones and a sheep trail (render-only geometry).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { THEME } from '../src/theme.js';
+import { hillFace } from '../src/landscape.js';
+
+const HILLS = [[-150, -165, 100], [168, 212, 84], [-460, 330, 150], [40, 20, 24]];
+// The blob outline never comes closer than 92 % of r (and 90 % of that vertically).
+const inside = ([hx, hy, r], x, y) => ((x - hx) / (0.92 * r)) ** 2 + ((y - hy) / (0.92 * 0.9 * r)) ** 2 <= 1;
+
+test('hill face: strokes and stones stay on the hill, stones on the shade foot', () => {
+  HILLS.forEach((h, i) => {
+    const f = hillFace(h, i + 1);
+    assert.ok(f.hatch.length > 10, 'contour strokes');
+    for (const s of [...f.hatch, ...f.lit]) {
+      for (let k = 0; k < 6; k += 2) assert.ok(inside(h, s[k], s[k + 1]), `stroke point ${s[k]}, ${s[k + 1]} off hill ${h}`);
+    }
+    const [lo, hi] = THEME.hillFace.stones;
+    assert.ok(f.stones.length >= lo && f.stones.length <= hi);
+    for (const [x, y] of f.stones) {
+      assert.ok(inside(h, x, y), 'stone on the hill');
+      assert.ok(y > h[1], 'stone below the top (shade foot, away from the light)');
+    }
+  });
+});
+
+test('hill face: the sheep trail climbs from the foot to near the top; small hills have none', () => {
+  HILLS.forEach((h, i) => {
+    const { trail } = hillFace(h, i + 1);
+    if (h[2] < THEME.hillFace.trailFrom) { assert.equal(trail.length, 0); return; }
+    const [fx, fy] = trail[0]; const [tx, ty] = trail.at(-1);
+    assert.ok(fy > h[1] + h[2] * 0.6, 'starts at the foot');
+    assert.ok(ty < fy - h[2] * 0.5, 'climbs');
+    assert.ok(Math.hypot(tx - h[0], ty - h[1]) < h[2] * 0.5, 'ends near the top');
+    assert.ok(Math.abs(fx - h[0]) < h[2]);
+  });
+});
+
+test('hill face: the same hill always looks the same', () => {
+  assert.deepEqual(hillFace(HILLS[0], 1), hillFace(HILLS[0], 1));
+  assert.notDeepEqual(hillFace(HILLS[0], 1), hillFace(HILLS[0], 2));
+});
+
+test('hill sheep: a flock grazes on a free hill trail, leaves when a building takes the spot, none on snow or rock hills', async () => {
+  const { CONFIG } = await import('../src/config.js');
+  const { createState } = await import('../src/sim/state.js');
+  const { terrainOf } = await import('../src/sim/terrain.js');
+  const { hillSheep } = await import('../src/village-animals.js');
+  const state = createState(1, 'normal', 'graupass');
+  const T = terrainOf(state);
+  const flock = hillSheep(state, T);
+  assert.ok(flock.length >= THEME.life.animals.perHill, 'at least one free hill');
+  assert.equal(flock.length % THEME.life.animals.perHill, 0);
+  const hill = flock[0].hill;
+  const { trail } = hillFace(T.hills[hill], hill + 1);
+  const [x, y] = trail.at(-1);
+  for (const sh of flock.filter((s) => s.hill === hill)) assert.ok(Math.hypot(sh.px - x, sh.py - y) <= THEME.life.animals.spread);
+  // A building on the grazing spot sends this flock away.
+  const slot = state.slots.find((s) => !s.building) ?? { id: 999 };
+  if (!state.slots.includes(slot)) state.slots.push(slot);
+  Object.assign(slot, { x, y, building: { type: 'tower', level: 1 } });
+  assert.ok(!hillSheep(state, T).some((s) => s.hill === hill), 'flock gone from a taken hill');
+  for (const map of Object.keys(CONFIG.campaigns)) {
+    const other = createState(1, 'normal', map);
+    const OT = terrainOf(other);
+    if (OT.look === 'alpine' || OT.look === 'winter') assert.equal(hillSheep(other, OT).length, 0, map);
+  }
+});

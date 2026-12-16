@@ -5,7 +5,7 @@
 import { THEME } from './theme.js';
 import { oval } from './drawing.js';
 import { groundAt } from './sim/terrain.js';
-import { col, rnd, villageLanes } from './landscape.js';
+import { col, hillFace, rnd, villageLanes } from './landscape.js';
 import { free } from './village-props.js';
 
 const A = THEME.life.animals;
@@ -65,6 +65,37 @@ export function sheep(state, T) {
     }
   }
   return flock;
+}
+
+let hillKey = NaN;
+let hillT = null;
+let hillFlock = [];
+/**
+ * NK-181: a small flock grazes at the top of each sheep trail on a hill that no building, road or keep yard takes
+ * (not on the snow or rock hills of winter and alpine maps). At night it lies down where it grazed.
+ * Cached until a building appears, moves or goes.
+ */
+export function hillSheep(state, T) {
+  let key = T.hills.length;
+  for (const s of state.slots) if (s.building) key += s.x * 31 + s.y * 17 + s.id * 7;
+  if (key === hillKey && T === hillT) return hillFlock;
+  hillKey = key; hillT = T;
+  hillFlock = [];
+  if (T.look === 'alpine' || T.look === 'winter') return hillFlock;
+  T.hills.forEach((h, i) => {
+    const { trail } = hillFace(h, i + 1);
+    if (!trail.length) return;
+    const [x, y] = trail.at(-1);
+    if (!free(state, T, x, y, A.spread)) return;
+    if (![[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].every(([u, v]) => groundAt(T, x + u * A.spread, y + v * A.spread) === 'hill')) return;
+    for (let k = 0; k < A.perHill; k++) {
+      const r = (k + 0.5) / A.perHill; const a = rnd(i, 170 + k) * Math.PI * 2;
+      const px = x + Math.cos(a) * A.spread * r; const py = y + Math.sin(a) * A.spread * r * 0.6;
+      hillFlock.push({ id: 1000 + hillFlock.length, hill: i, px, py, fx: px + (x - px) * 0.5, fy: py + (y - py) * 0.5,
+        heading: rnd(i, 180 + k) * Math.PI, phase: rnd(i, 190 + k) * Math.PI * 2, delay: rnd(i, 200 + k) * A.lag });
+    }
+  });
+  return hillFlock;
 }
 
 const smooth = (k) => k * k * (3 - 2 * k);
@@ -144,7 +175,7 @@ export function drawAnimals(ctx, state, T, now, t) {
   for (const k of KEYS) paint[k] = col(k, t);
   paint.shadow = col('hillShade', t, 0.4);
   const home = state.phase === 'night' || state.phase === 'lost';
-  for (const sh of sheep(state, T)) {
+  for (const list of [sheep(state, T), hillSheep(state, T)]) for (const sh of list) {
     sheepPose(sh, now, t, home, pose);
     ctx.save(); ctx.translate(pose.x, pose.y); ctx.scale(A.scale, A.scale);
     drawSheep(ctx, pose, now, sh.id);
