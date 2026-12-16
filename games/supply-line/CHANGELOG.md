@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.360.4 – 2026-12-16 · Auch am HQ fährt das Netz Linie
+- **Am HQ laufen die Wege jetzt waagrecht, senkrecht oder in 45° heraus, auch im dichten Kern.** Seit v0.360.0 knickt ein Weg am HQ oder Depot. Lag der Knick auf einem anderen Gebäude, blieb der Weg schief und gerade – im Kohlental (Welle 9) galt das für alle 5 schiefen Wege am HQ. Die gerade Linie lief aber unter genauso vielen Gebäuden durch. Jetzt nimmt der Weg die Form, die unter den wenigsten fremden Gebäuden durchläuft; schief und gerade bleibt er nur, wenn das weniger kreuzt. Über Wasser knickt ein Weg weiter nie.
+- Gemessen (Hauptbots): schiefe Wege am HQ Kohlental 5 → 1, Salzküste 2 → 0, Polarnacht 7 → 3. Es bleiben nur Verbindungen von Depot zu HQ – sie zeigen die Linie, die Saboteure kappen. Wege kreuzen sich seltener (Kohlental 4 → 1, Salzküste 1 → 0, Polarnacht 5 → 2).
+- Nur das Bild ändert sich: Laufzeit, Durchsatz und Balance bleiben gleich.
+
 ## v0.360.3 – 2026-12-16 · Die Vorschau sagt nur, was zählt
 - **„mit deinen Türmen, wenn du die Bauphase abwartest“ steht nur noch da, wenn früh rufen etwas kostet.** Bei „Prognose: ✓ hält“ stand die Zeile immer, auch wenn der Wellen-Knopf kein „jetzt ✗“ zeigte (Eisenkessel Welle 12). Jetzt gilt für jede Prognose dieselbe Regel wie seit v0.359.9 bei verlorenen Leben: Die Bedingung steht nur da, wenn du mit „jetzt rufen“ Leben verlierst. Sonst siehst du nur „✓ hält“ und, wenn Türme kurz leer stehen, „Bolzen 4 % der Zeit leer · kostet kein ♥“.
 - **Während die Vorschau neu rechnet, ist auch der Leben-Balken grau.** Nach einem Bau war die alte Prognose grau („rechnet neu …“), der Balken darunter aber noch grün. Grün liest sich als „sicher“ (Kohlental Welle 9).

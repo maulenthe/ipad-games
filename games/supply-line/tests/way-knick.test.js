@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { wayPath, wayLine, pathLengths, pathAt } from '../src/waypath.js';
+import { wayPath, wayLine, pathLengths, pathAt, HARD } from '../src/waypath.js';
 import { CONFIG } from '../src/config.js';
 
 const K = CONFIG.ways.knick;
@@ -55,6 +55,20 @@ test('a foreign building on the knee: the other order, and straight when both cr
   assert.equal(ang(p.at(-2) - p.at(-4), p.at(-1) - p.at(-3)), 45);
   const both = (c, r) => (c === 2 && r === 2) || (c === 4 && r === 0);
   assert.deepEqual(wayPath(0.5, 0.5, 6.5, 2.5, true, both), [0.5, 0.5, 6.5, 2.5], 'straight as before');
+});
+
+// QA 16.12. (Kohlental W9): in a dense core both knee forms touched a building, so all 5 skew ways at the HQ stayed
+// straight – but the straight line crossed as many buildings. Now the knee with the fewest foreign tiles wins.
+test('a dense core: the knee with the fewest foreign tiles, straight only when it crosses fewer; never over water', () => {
+  // a (0.5, 0.5) → b (6.5, 2.5). Straight crosses (2, 1); knee 1 at (2.5, 2.5) crosses (2, 2); knee 2 at (4.5, 0.5) crosses (4, 0).
+  const core = (c, r) => (c === 2 && r === 1) || (c === 2 && r === 2) || (c === 4 && r === 0);
+  const p = wayPath(0.5, 0.5, 6.5, 2.5, true, core);
+  assert.equal(ang(p[2] - p[0], p[3] - p[1]), 45, 'a tie with the straight line bends – the node order first');
+  const twoOnFirst = (c, r) => (c === 2 && r === 1) || (c === 1 && r === 1) || (c === 2 && r === 2) || (c === 4 && r === 0);
+  const q = wayPath(0.5, 0.5, 6.5, 2.5, true, twoOnFirst);
+  assert.equal(ang(q[2] - q[0], q[3] - q[1]), 0, 'the other order when it crosses fewer');
+  const wetKnees = (c, r) => ((c === 2 && r === 2) || (c === 4 && r === 0) ? HARD : c === 2 && r === 1);
+  assert.deepEqual(wayPath(0.5, 0.5, 6.5, 2.5, true, wetKnees), [0.5, 0.5, 6.5, 2.5], 'no bend over water');
 });
 
 test('pathAt: point and direction by length along the line (share t of the straight = share t of the line)', () => {

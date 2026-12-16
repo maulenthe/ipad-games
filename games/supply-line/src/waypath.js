@@ -4,12 +4,16 @@
 import { CONFIG } from './config.js';
 
 const K = CONFIG.ways.knick;
+/** blocked() result for water or off the map: no bend may cross it. */
+export const HARD = 2;
 
 /**
  * The line of a way a → b (building centres in tiles) as points [x0, y0, x1, y1, …].
- * hubAtA: the 45° piece starts at a (a is the node end). blocked(col, row): a tile of a foreign building.
- * stage: way stage (rails bend wider). Straight when dx = 0, dy = 0, |dx| = |dy|, or both knee forms cross a
- * foreign building; the other order (straight at the node, 45° at the building) when only the first one does.
+ * hubAtA: the 45° piece starts at a (a is the node end). blocked(col, row): truthy on a tile of a foreign building,
+ * HARD (2) on water or off the map. stage: way stage (rails bend wider). Straight when dx = 0, dy = 0 or |dx| = |dy|.
+ * Else the knee form that crosses the fewest foreign building tiles, the node order first on a tie (QA 16.12.: in a
+ * dense core both forms touched a building, so 5 of 5 skew ways at the Kohlental HQ stayed straight – but the straight
+ * line crossed as many). Straight only when every knee form crosses more than it, or water.
  */
 export function wayPath(ax, ay, bx, by, hubAtA, blocked = () => false, stage = 0) {
   const dx = bx - ax, dy = by - ay;
@@ -18,13 +22,16 @@ export function wayPath(ax, ay, bx, by, hubAtA, blocked = () => false, stage = 0
   if (adx < 1e-6 || ady < 1e-6 || Math.abs(adx - ady) < 1e-6) return straight;
   const m = Math.min(adx, ady);
   const sx = Math.sign(dx) * m, sy = Math.sign(dy) * m;
+  let best = foreign(ax, ay, ax, ay, bx, by, blocked); // the straight line (water does not count: it is the sim's line)
+  let knee = null;
   for (const diagFirst of hubAtA ? [true, false] : [false, true]) {
     const cx = diagFirst ? ax + sx : bx - sx;
     const cy = diagFirst ? ay + sy : by - sy;
-    if (crosses(ax, ay, cx, cy, blocked) || crosses(cx, cy, bx, by, blocked)) continue;
-    return bend(ax, ay, cx, cy, bx, by, stage >= 2 ? K.rail : K.r);
+    const n = foreign(ax, ay, cx, cy, bx, by, blocked, true);
+    if (n === 0) return bend(ax, ay, cx, cy, bx, by, stage >= 2 ? K.rail : K.r);
+    if (n <= best) { best = n - 0.5; knee = [cx, cy]; } // a tie with the straight line bends; a second form must be fewer
   }
-  return straight;
+  return knee ? bend(ax, ay, knee[0], knee[1], bx, by, stage >= 2 ? K.rail : K.r) : straight;
 }
 
 /**
@@ -36,15 +43,25 @@ export function wayLine(ax, ay, bx, by, link, hubAtA, blocked, stage) {
   return link ? [ax, ay, bx, by] : wayPath(ax, ay, bx, by, hubAtA, blocked, stage);
 }
 
-/** True when the piece p → q crosses a blocked tile (sampled every K.step tiles). */
-function crosses(px, py, qx, qy, blocked) {
-  const len = Math.hypot(qx - px, qy - py);
-  const n = Math.max(1, Math.ceil(len / K.step));
-  for (let i = 0; i <= n; i++) {
-    const x = px + ((qx - px) * i) / n, y = py + ((qy - py) * i) / n;
-    if (blocked(Math.floor(x), Math.floor(y))) return true;
+/**
+ * Foreign building tiles on the line a → c → b (sampled every K.step tiles, a tile counts once per visit);
+ * Infinity on a HARD tile when hard is set (a bend never crosses water).
+ */
+function foreign(ax, ay, cx, cy, bx, by, blocked, hard = false) {
+  let n = 0, last = -1;
+  for (const [px, py, qx, qy] of [[ax, ay, cx, cy], [cx, cy, bx, by]]) {
+    const steps = Math.max(1, Math.ceil(Math.hypot(qx - px, qy - py) / K.step));
+    for (let i = 0; i <= steps; i++) {
+      const c = Math.floor(px + ((qx - px) * i) / steps), r = Math.floor(py + ((qy - py) * i) / steps);
+      const tile = r * 4096 + c;
+      if (tile === last) continue;
+      last = tile;
+      const b = blocked(c, r);
+      if (b === HARD) { if (hard) return Infinity; continue; }
+      if (b) n++;
+    }
   }
-  return false;
+  return n;
 }
 
 /** a → knee c → b with a circular bend of radius r at c (tangent length at most K.share of the shorter piece). */
