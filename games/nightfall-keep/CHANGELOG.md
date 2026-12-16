@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.143.1 · 2026-12-16 · Die Anleitung gibt den Knopf frei
+
+- In der ersten Nacht lag die Karte der Anleitung genau über dem Knopf „Bauen“. Ein Tipp auf „Bauen“ traf „Tutorial überspringen“ und beendete die Anleitung. Jetzt rückt die Karte über den Knopf, den der Schritt nennt, und über die markierte Wiese. Der Knopf ist frei.
+- Das Schild „▲ +45“ steht jetzt am oberen Rand des Hügels, nicht mehr auf der Kuppe. Die Schafe oben am Pfad sind wieder zu sehen.
+
 ## v0.143.0 · 2026-12-16 · Hügel mit Gesicht
 
 - Hügel sind keine glatten grünen Kuppen mehr. Auf der Schattenseite unten rechts liegen Höhenlinien wie in einem Bilderbuch, auf der Sonnenseite helle Grasstriche.

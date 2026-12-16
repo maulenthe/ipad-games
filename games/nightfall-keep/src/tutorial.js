@@ -61,3 +61,14 @@ export function firstTip(meta, id) {
   meta.seen.push(id);
   return true;
 }
+
+/**
+ * QA 16.12.: the guide card never covers the control or the site its step names.
+ * Rects in screen pixels; `card` is the card at its home place. Returns how far the card moves up (0 = stays),
+ * at most so far that its top stays `gap` below the screen top.
+ */
+export function guideLift(card, target, gap) {
+  if (!target || card.right <= target.left || card.left >= target.right
+    || card.bottom <= target.top || card.top >= target.bottom) return 0;
+  return Math.max(0, Math.min(card.bottom - target.top + gap, card.top - gap));
+}

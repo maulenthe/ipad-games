@@ -16,6 +16,7 @@ import { upgradeTreeView } from './ui-upgrades.js';
 import { councilPanel } from './ui-council.js';
 import { isRingWall, lineMates, lineReason } from './sim/wall-line.js';
 import { nightReportPanel } from './ui-report.js';
+import { guideLift } from './tutorial.js';
 
 /** German number format (1.250 / 0,6). */
 export const fmt = (n) => n.toLocaleString('de-DE', { maximumFractionDigits: 1 });
@@ -750,6 +751,7 @@ export function createUI(root, handlers) {
   const marker = el('div', {class: 'guide-ring hidden'});
   root.append(guideBox, marker);
   let focused;
+  let guideKey = '';
   let lastResources = '';
 
   let lastHud = '';
@@ -796,6 +798,17 @@ export function createUI(root, handlers) {
       const text = waiting ? 'Halte die Burg bis zum Morgen.' : step.text;
       if (label.textContent !== title) label.textContent = title;
       if (instruction.textContent !== text) instruction.textContent = text;
+      // QA 16.12.: lift the card above the named button or the marked site (measured only when either changes).
+      const spot = !focus && point ? Math.round(point.x / 8) + ',' + Math.round(point.y / 8) : '';
+      const key = (focus ? selector + focus.classList.contains('hidden') : spot) + '|' + text + '|' + innerWidth + 'x' + innerHeight;
+      if (key === guideKey) return;
+      guideKey = key;
+      const r = focus?.getBoundingClientRect();
+      const ring = THEME.guide.ring;
+      const target = r ? r : spot ? { left: point.x - ring, right: point.x + ring, top: point.y - ring, bottom: point.y + ring } : null;
+      guideBox.style.transform = '';
+      const lift = guideLift(guideBox.getBoundingClientRect(), target, THEME.guide.gap);
+      guideBox.style.transform = lift ? 'translateY(' + -lift + 'px)' : '';
     },
     clearToast() { clearTimeout(toastTimer); toast.classList.remove('show'); },
     showToast,

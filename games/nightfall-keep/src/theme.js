@@ -353,7 +353,7 @@ export const THEME = {
   // beside it, on the side away from its lane and outside a red plunder ring (`ring` × slot radius). It is part of the
   // building, so it scales with the map (`font` world px), but stays between `minScreen` and `maxScreen` px on screen; it yields to every other sign.
   readyTag: { font: 12, minScreen: 11, maxScreen: 15, ring: 1.5, gap: 5, gold: '#f2c46b', edge: '#6b4a1c', ink: '#3b2a12' },
-  signs: { gap: 6, tries: 4, screenMargin: 14, hillLift: 0.15, hillAlpha: 0.82, cliffGap: 50 }, // cliffGap: a hill this close to the sea's land edge is a cliff hill (NK-142)
+  signs: { gap: 6, tries: 4, screenMargin: 14, hillLift: 0.7, hillAlpha: 0.82, cliffGap: 50 }, // cliffGap: a hill this close to the sea's land edge is a cliff hill (NK-142)
   attackBadge: { reach: 300, wallGap: 0.3 }, // how far along the road the day badge of an attack sits; distance kept from a wall (× reach)
   attackCamp: { size: 112, roadside: 68, glow: 0.58 }, // the camp stands CONFIG.map.campBack behind the attack marker
   attackEdge: { sidePadding: 104, bottomPadding: 98, margin: 14, stack: 34 },
@@ -397,6 +397,8 @@ export const THEME = {
   // alpha stops from the centre out, and a light top on the upper left [x, y, radius as parts of the picture, alpha by day].
   puff: { size: 64, steps: 8, scale: 1.45, stops: [[0, 1], [0.45, 0.9], [0.75, 0.45], [1, 0]], light: [0.36, 0.34, 0.42, 0.5], lightColor: '#ffffff' },
   campSmoke: { puffs: [3, 7], rise: [70, 190], speed: 0.16, r0: 7, grow: 22, wobble: 6, lean: 26, alpha: 0.85, color: ['#6a46a8', '#9580bd'] },
+  // QA 16.12.: the guide card keeps this gap above the button or the marked site of its step (ring = half the marker + border).
+  guide: { gap: 10, ring: 26 },
   // DOM panels (light paper look, also at night).
   ui: {
     panel: '#fbf7ef',

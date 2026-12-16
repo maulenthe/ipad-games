@@ -165,7 +165,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 99. ~~**NK-181 Hügel mit Gesicht (v0.143.0, 3.0 Punkt 2/6)**~~ – erledigt: `hillFace([x, y, r], i)` in `landscape.js` (Höhenlinien auf der Schattenseite, Grasstriche, Steine, Schafpfad; `paintHillFace` mit multiply/screen), Herde je freiem Hügel (`hillSheep` in `village-animals.js`, `THEME.life.animals.perHill`). Werte `THEME.hillFace`. Test `hill-face.test.js`.
 
-### Übergabenotiz (2026-12-16, v0.143.0)
+### Übergabenotiz (2026-12-16, v0.143.1)
 
 - **Gelände:** `paintLandscape` malt einmal ins statische Bild (Hügel-Gesicht `hillFace`, Herde `hillSheep`); Küste `coast.js`, Moor `moor.js`, Winter `frost.js`, Herbst `autumn.js`, Flussaue `ford.js`. Farben `THEME.looks.<look>`.
 - **Bergfried:** Stufe = `castleProjectLevel`; Werte `CONFIG.castle`; Fenster `openKeep`; Burghof `keep-yard.js`. **Festung:** `fortress(state).closed`; `ringChoices` nur auf Knopfdruck (bis 700 ms).
@@ -174,6 +174,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 - **Mauern:** Stein und Holz = je ein Bild je Mauer (`wallPic`); Holzmauern zeichnen im Gebäude-Durchgang (`depthKey`), Steinmauern in Streifen (`stoneStrips`, `drawStoneUpTo`).
 - **Werkzeug:** `window.__game.start(map, seed)`, Bot aus `tests/helpers.js` im Browser per `import()`; `npm test` dauert über 8 Minuten (NK allein mit `--test-concurrency`).
 - **Leistung:** Headless-Messungen sind Software-Raster; auf dem iPad prüfen, bevor mehr Schmuck kommt.
+- **Anleitung:** Karte weicht dem Ziel des Schritts aus (`guideLift`); neue Schritte brauchen nur `selector` oder eine Stelle.
 - **Kampf lesbar:** kämpfender Turm = `fightSince(state, s) >= 0` (`tower-crew.js`), Ring vor den Gebäuden, Blitz danach.
 - Nächstes: Hof-Bauer entfällt (Bewohner mit Strohhut arbeiten schon auf den Feldern). Optik weiter nach 3.0 Punkt 6; Balance offen für Mauritz: Normal-Hälfte 2 härter? (NK-161).
 
@@ -199,6 +200,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- **NK-182 Anleitung gibt den Knopf frei (v0.143.1, QA-SOFORT 16.12.):** `guideLift(card, target, gap)` in `tutorial.js` hebt die Karte über den Knopf (`.guide-focus`) oder die markierte Stelle; `ui.guide` misst nur bei neuem Ziel/Text (`guideKey`), Werte `THEME.guide`. Test `guide.test.js`; Browser-Prüfung `elementFromPoint` Schritt 1–3 (beide iPad-Größen). Hügel-Schild am oberen Rand (`THEME.signs.hillLift` 0,7), die Herde bleibt frei.
 - **NK-176 Türme mit Besatzung (v0.138.0, 3.0 Punkt 3/6):** `src/tower-crew.js` (`crewSpot` je Bild, `bowmanPose`: Tag schauen, Nacht nächster Gegner in Reichweite, Bogen spannt mit `b.cd`; `drawBowman`), Aufruf im Bogenturm-Zweig von `drawBuilding` (`render.js`). Props `target`, `quiver`, `rune` in `village-props.js` (Werte `THEME.village.tower`), Kugel-Licht am Magierturm (`orb`, `orbGlow`). Werte `THEME.towerCrew`. Test `tower-crew.test.js`.
 - **NK-175 Holzmauern in der Tiefe (v0.137.0):** Holz-Mauerzüge zeichnen im Gebäude-Durchgang an ihrem vorderen Ende (`wallDepth`, `depthKey`, `drawWoodLine` in `render.js`); Gebäude davor geben `hide` (`wallHide`). Boden jeder Mauer vorab (`drawWallBank`). Seil, Wehrgang, Stacheln nach `logRuns`; Wachen und Fackeln hinter Gebäuden fallen weg (`hiddenAt`). `THEME.wall.hide.half` 28. Steinmauern bleiben unter den Gebäuden.
 - **NK-174 Palisade neben dem Turm (v0.136.1, QA 15.12.):** Einzelne Palisade zählt in der Zeichenreihenfolge an ihrem vorderen Ende (`depthY` in `drawing.js`); Gebäude davor geben `hide` an die Stämme (`palisadeLogs`, `THEME.wall.hide`); steile Mauer endet am Gebäudefuß. Seil je Stamm-Lauf. Wachen `guard.scale` 3,2 → 2,3. Offen: Steinmauer (einzeln) und Mauerzüge nutzen `hide` noch nicht.

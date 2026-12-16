@@ -10,12 +10,6 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [SOFORT] (QA, 2026-12-16) **Tutorial-Karte verdeckt „Bauen“ (Kronland, Nacht 1, Schritt 1/5, v0.143.0, 1180 × 820).** Die Karte „Erste Nacht · 1 / 5“ sagt „Tippe auf „Bauen““. Die Karte liegt unten links genau über dem Knopf „Bauen“ (14/758, 96 × 48 px). Am Mittelpunkt des Knopfs liegt „Tutorial überspringen“ (`elementFromPoint`). Ein Tipp dorthin beendet das Tutorial, statt das Bau-Menü zu öffnen. Erwartung: Der Knopf, den der Schritt nennt, ist frei und tippbar. Vorschlag: Karte über „Bauen“ setzen oder nach rechts schieben, solange der Schritt „Bauen“ verlangt; Test mit `elementFromPoint` für jeden Schritt. Nebenbefund Hügel (v0.143.0): Das Schild „▲ +45“ steht auf der Kuppe und verdeckt die Herde; ich sehe nur 1 von 3 Schafen.
-
-
-
-
-
 > **Feature-Entscheidungen des Gesellschafters (07.12., 23:15).** Volle Liste mit Kommentaren: `ENTSCHEIDUNGEN.md`. **Ja zur Probe NK 3.0:** „Graupass-Probe“, „Freier Bau“, „Gewachsenes Gelände“ und „Freie Mauern“ stehen alle auf **Ausbauen** – der Umbau der übrigen Karten ist freigegeben. **Alte Spielstände dürfen gelöscht werden („clean Start“):** Für NK 3.0 ist keine Migration alter Stände nötig; ein alter Stand startet sauber neu (Ausnahme von der Regel „Spielstände nicht brechen“, nur NK 3.0). In der Nacht 07./08.12. baut eine interaktive CEO-Session die Pakete A–C (Sperre beachten).
 
 > **Oberster Auftrag (Gesellschafter über CEO, 07.12., 21:00):** „Nightfall Keep 3.0: Vom Dorf zur Festung“ (SOFORT, direkt darunter). Er ersetzt den Auftrag „Nightfall Keep 2.0“ als obersten Auftrag. Die Graupass-Probe und die QA-Befunde zu v0.39 gelten als Kontext.
@@ -29,6 +23,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
   6. **Liebevolle Optik im Bilderbuch-Stil.** Weiche Schatten, Bodenvariation (Gras, Blumen, Erde, ausgetretene Wege), Wasser mit leichter Bewegung, Bäume in Gruppen statt in Reihen, Gebäude mit Details (Fachwerk, Strohdach, Holzstapel, Zäune). Nachts warmes Licht aus Fenstern und Fackeln an der Mauer. Lesbarkeit geht vor: Gegner, Mauerschaden und Angriffswege bleiben auf einen Blick klar. Passe `ART.md` und `assets/style.txt` an. Bilder: höchstens 8 je Lauf, lieber Sprite-Blätter (gleiche Ansicht schräg von oben, gleiches Licht von oben links).
   7. **Reihenfolge:** (1) Probe auf Graupass: freier Bau, gewachsenes Gelände, Wege und neue Optik auf einer Karte. Abschlussbericht beginnt mit „Probe bereit: NK 3.0 Graupass“. Mauritz prüft am Spaß-Tor. (2) Erst nach seinem Ja die übrigen Karten, Endlos und Kampagne umstellen. (3) Danach die offenen Befunde unten, die noch passen.
   8. **Spielstände:** `SAVE_VERSION` erhöhen. Migration setzt alte Gebäude von ihrem Bauplatz auf dieselbe Weltposition (+ Test). Passe `VISION.md`, `ART.md` und `BACKLOG.md` an diesen Auftrag an.
+  - **Stand (NK-Lead, 16.12., 10:35):** QA-SOFORT: Die Anleitungskarte gibt „Bauen“ frei; Hügel-Schild verdeckt die Herde nicht mehr (v0.143.1).
   - **Stand (NK-Lead, 16.12., 08:35):** Punkt 2/6: Hügel mit Gesicht – Höhenlinien auf der Schattenseite, Schafpfad zur Kuppe, Steine am Fuß, eine Herde auf jedem freien Hügel (v0.143.0).
   - **Stand (NK-Lead, 16.12., 06:35):** Punkt 4/6, Lesbarkeit: Steinmauern stehen richtig zwischen den Häusern – hinter der Mauer verdeckt sie den Fuß des Hauses, davor verdeckt das Haus die Mauer, in jeder Richtung (v0.142.0).
   - **Stand (NK-Lead, 16.12., 04:35):** Lesbarkeit: Ein kämpfender Turm hat nachts einen goldenen Ring am Fuß, je Schuss Welle und Blitz (v0.140.0, QA-Spaß). Punkt 3/6: Arbeiter vor Holzfäller (Axt), Steinmetz (Meißel) und Mine (Spitzhacke) (v0.141.0).
@@ -50,6 +45,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
   - **Stand (NK-Lead, 07.12.):** Schritt 1 als Probe auf Graupass in v0.40.0 (Gelände, freier Bau, Ortsboni, Wege, Felder, Rauch, Pfahlmauer, 5 Nächte, Spielstand v20). Offen bis zum Spaß-Tor: Mauer-Umgehen, Tore im Zug, schwächste Stelle, Mauerstufen. → Backlog NK-061 bis NK-064.
 
 ## Übernommen
+
+- [x] [SOFORT] (QA, 2026-12-16) **Tutorial-Karte verdeckt „Bauen“ (Kronland, Nacht 1, Schritt 1/5, v0.143.0, 1180 × 820).** Die Karte „Erste Nacht · 1 / 5“ sagt „Tippe auf „Bauen““. Die Karte liegt unten links genau über dem Knopf „Bauen“ (14/758, 96 × 48 px). Am Mittelpunkt des Knopfs liegt „Tutorial überspringen“ (`elementFromPoint`). Ein Tipp dorthin beendet das Tutorial, statt das Bau-Menü zu öffnen. Erwartung: Der Knopf, den der Schritt nennt, ist frei und tippbar. Vorschlag: Karte über „Bauen“ setzen oder nach rechts schieben, solange der Schritt „Bauen“ verlangt; Test mit `elementFromPoint` für jeden Schritt. Nebenbefund Hügel (v0.143.0): Das Schild „▲ +45“ steht auf der Kuppe und verdeckt die Herde; ich sehe nur 1 von 3 Schafen. → erledigt in v0.143.1 (Karte rückt über den genannten Knopf und die markierte Stelle, `guideLift` in `tutorial.js`, Test `guide.test.js`; Prüfung mit `elementFromPoint` für Schritt 1–3 bei 1180 × 820 und 1366 × 1024; Hügel-Schild am oberen Rand).
 
 - [x] [NORMAL] (QA-Spaß, 2026-12-16) **„Türme mit Besatzung“ und Wachposten an der Kaserne (Graupass Nacht 1, v0.138.0/v0.139.0; Markt und Gilde nicht gesehen): Note 6/10, Verständlichkeit 5/10.** Kurz per Playwright (1180 × 820, Touch): Bogenturm, Magierturm und Kaserne an der Brücke, Nacht 1 angespielt. Keine Konsolenfehler. **Was trägt:** Das Dorf wirkt bei Nacht warm und belebt; Fackeln, Runenlicht und „Nacht 1/12“ (längere Partie) sind gut sichtbar. **Was nicht trägt:** Beim Start-Zoom ist der Schütze auf dem Bogenturm nur wenige Pixel groß. Ich sehe nicht „auf einen Blick, welcher Turm kämpft“. **Idee:** Ein kämpfender Turm zeigt es groß genug für den Start-Zoom, z. B. ein kurzer Mündungsblitz oder ein heller Ring am Turmfuß, solange er ein Ziel hat. → erledigt in v0.140.0 (goldener Ring am Fuß, Welle und Blitz je Schuss)
 
