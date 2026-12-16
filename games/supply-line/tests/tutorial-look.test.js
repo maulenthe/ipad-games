@@ -27,7 +27,9 @@ test('the gesture hint shows with the card, also on the tutorial map that fits t
   assert.equal(panHintDue({ ...base, asked: true, working: true }), false);
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.match(main, /const asked = tutorialActive\(\) && !!stepAt\(meta\.tutorial\)\?\.gestures/);
-  assert.match(main, /if \(!panHint\.tick\(now\) && !asked\) markTipSeen\('panZoom'\)/, 'only a real gesture counts as seen');
+  assert.match(main, /if \(!panHint\.tick\(now\) && !panAsked\) markTipSeen\('panZoom'\)/, 'only a real gesture counts as seen');
+  // QA-SOFORT 16.12.: the card closes after 10 s, the fingers stay – the time-out of a tutorial showing still never counts
+  assert.match(main, /panHint\.show\([^)]*\)\);\n\s*panAsked = asked;/, 'the showing remembers that the card asked');
 });
 
 // QA 16.12. („Sichtbarer machen: Boden- und Luft-Gegner“): in the first match the flyers came only with the boss.

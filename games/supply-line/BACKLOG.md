@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **v0.365.1 – QA-SOFORT Gesten:** `panAsked` in `main.js` merkt, ob die Anzeige aus der Tutorial-Karte kam; ihr Zeitende setzt `tipsSeen.panZoom` nie.
 > **v0.365.0 – Tross im Eisenkessel (QA 16.12. „Sichtbarer machen“, ENTSCHEIDUNGEN 07.12.):** Kein neues System: die Regel der Hafenfestung (Spaß-Tor Ja 05.12.) jetzt auf Karte 5. Wagen W5 S, W9 N, W12 ×2, W10 +4 Schild (sonst kippt die Leiter); Lernkarte nach W4. Messung `tests/convoy-c1-try.mjs` (`BALANCE.md`), Bild `tests/shot-convoy.mjs`. `forecast-steady.test.js` misst jetzt W14 (W13 ist nicht mehr knapp).
 > **Nächstes Item:** Feature-Runde abwarten. Ab 17.12. (CSO-Sperre für neue Rat- und Vorschau-Zeilen endet mit dem 16.12.): BACKLOG-Idee „Ein Plan mit Preis“ (Gold-Plan, Flak-Plan, Alles planen) als Probe auf genau einer Karte. Bis dahin keine neue Regel, keine neue Probe (Kurs-Kasten: Ideen gehen über die Feature-Runde). „★ als Tausch“ eingefroren auf Frostsee (CEO 15.12.). Kurs (2) „länger“ erfüllt (I 14–18, II 21–24, III 25–28); Kurs (3) gemessen (HQ- und Depot-Weiche passen auf keine weitere Karte).
 > **v0.364.0 – „Sichtbarer machen“ (QA 16.12.):** Touch: Karte `done` hat `gestures: true` → `panHintDue({ asked })` zeigt den Finger-Hinweis auch auf der Tutorial-Karte; nur echtes Ziehen/Zoomen zählt als gesehen. Kein 11. Schritt (STANDARDS §7: 5–10). Luft: Kohlental W11 + 2 Flieger ab 20 s (W9 oder 3 Flieger verschieben das Finale um bis −6 ♥). „Sichtbarer machen“ komplett (Tross v0.365.0).

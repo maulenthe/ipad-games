@@ -678,6 +678,7 @@ const touch = attachInput(canvas, {
 // POLISH 1.5 (CEO 03.12.): the one-time gesture hint from map 2 on. The first pan or zoom ends it for good.
 const panHint = createPanHint(document.getElementById('ui'));
 let panDueAt = 0;
+let panAsked = false; // QA-SOFORT 16.12.: this showing came from the tutorial card – its time-out never counts as seen
 function panFound() {
   if (meta.tipsSeen.panZoom) return;
   panHint.hide();
@@ -691,7 +692,7 @@ function updatePanHint() {
   const asked = tutorialActive() && !!stepAt(meta.tutorial)?.gestures; // QA 16.12.: the last card names the gestures
   if (panHint.open) {
     if (working) { panHint.hide(); panDueAt = 0; return; }
-    if (!panHint.tick(now) && !asked) markTipSeen('panZoom'); // only a real pan or zoom counts in the tutorial
+    if (!panHint.tick(now) && !panAsked) markTipSeen('panZoom'); // only a real pan or zoom counts in the tutorial (also after the card closed)
     return;
   }
   const due = panHintDue({ asked, seen: !!meta.tipsSeen.panZoom, tutorial: tutorialActive(), mapId: state.mapId, phase: state.phase,
@@ -702,6 +703,7 @@ function updatePanHint() {
   if (now >= panDueAt) { // CEO 07.12.: above the build bar's tab row, never over a button
     const barTop = document.querySelector('.build-tabs')?.getBoundingClientRect().top || document.querySelector('.build-bar')?.getBoundingClientRect().top || 0;
     panHint.show(now, panHintBottom(window.innerHeight, barTop));
+    panAsked = asked;
   }
 }
 

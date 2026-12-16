@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.365.1 – 2026-12-16 · Der Gesten-Hinweis kommt wieder, wenn du ihn nicht probiert hast
+- **Schließt sich die letzte Tutorial-Karte von selbst, gilt der Finger-Hinweis nicht mehr als gesehen.** Vorher verschwanden die Finger nach etwa 16 s, und auf Karte 2 kam der Hinweis nie wieder. Jetzt zählt im Tutorial nur ein echtes Ziehen oder Zoomen. Hast du es nicht probiert, zeigt Karte 2 die Finger noch einmal.
+
 ## v0.365.0 – 2026-12-16 · Der Tross kommt schon im Eisenkessel
 - **Der feindliche Trosswagen fährt jetzt schon auf Karte 5 (Eisenkessel), nicht erst auf Karte 10.** Ein langsamer Wagen fährt mit den Wellen 5 (Südfront), 9 (Nordfront) und 12 (beide Fronten). Er kostet kein ♥. Fällt er, bekommst du Gold und 15 Bolzen ins HQ, und die nächste Welle hat −10 % Lebenspunkte. Kommt er durch, hat sie +10 %. Nach Welle 4 erklärt die Karte „Neu: Feindlicher Tross“ die Regel.
 - **Der Wagen in Welle 9 entscheidet Welle 10.** Welle 10 hat jetzt 4 Schildträger mehr. Fällt der Wagen, verlierst du dort wenig. Kommt er durch, wird Welle 10 sehr teuer. Gemessen: Hauptbot 16 ♥ wie vorher; lässt er jeden Wagen durch, bleiben nur 3 ♥. Leicht und Eisern bleiben gewinnbar (30 ♥ und 6 ♥).
