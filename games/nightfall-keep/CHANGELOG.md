@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.142.0 · 2026-12-16 · Steinmauern stehen richtig zwischen den Häusern
+
+- Ein Haus hinter einer Steinmauer steht jetzt hinter ihr: Die Mauer verdeckt seinen Fuß. Ein Haus vor der Mauer verdeckt die Mauer. Vorher lag jede Steinmauer unter allen Gebäuden.
+- Das gilt für Steinmauer und Wehrmauer in jeder Richtung, auch für Tore, Wachen und Fackeln auf der Mauer.
+
 ## v0.141.0 · 2026-12-16 · Holzfäller, Steinmetz und Mine arbeiten
 
 - Vor dem Holzfäller spaltet ein Arbeiter mit der Axt Holz auf einem Hauklotz. Beim Schlag fliegen Späne.

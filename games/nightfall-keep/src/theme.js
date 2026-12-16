@@ -487,7 +487,10 @@ export const THEME = {
   masonry: { stone: { h: 14, w: 16 }, fort: { h: 18, w: 20 }, course: 4.6, block: 10, jitter: 0.15, faceMin: 0.05,
     merlon: { len: 6, depth: 4.5, h: 5, step: 11 }, mossStep: 30, moss: 0.6, ivy: 9,
     tower: { r: 18, h: 40, merlons: 10, squash: 0.55 }, gate: { depth: 0.75, raised: 0.3 },
-    res: 2.5, maxPic: 1400, pad: 8, cache: 48, keepMs: 4000 }, // NK-173: wooden walls share the cache (day + night per wall)
+    res: 2.5, maxPic: 1400, pad: 8, cache: 48, keepMs: 4000, // NK-173: wooden walls share the cache (day + night per wall)
+    // NK-180: a stone wall near buildings is drawn in strips of about `strip` world px, each at its own depth: upright strips,
+    // or strips across for a wall steeper than `stripSlope` (|dx| / length).
+    strip: 56, stripSlope: 0.35 },
   ringPlan: { width: 7, dash: 14, color: '#f3e2b8' }, // NK-157: the rest of the chosen ring, dashed on screen
   hit: { shake: 2.5, swings: 3, door: '#d8452f', doorAlpha: 0.35 }, // NK-120: hit buildings shake, a hit gate's door glows red
   dayNightSeconds: 2, // soft palette blend between day and night

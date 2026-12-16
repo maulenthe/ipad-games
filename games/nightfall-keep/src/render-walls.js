@@ -445,6 +445,27 @@ function wallPic(line, kind, night, gates = []) {
   return pic;
 }
 
+/** NK-180: a stone wall stands among the buildings like a wooden one. It is cut into strips, each drawn at `key` = the lowest
+ * foot of the wall in it, so a house behind the wall is drawn first and a house in front of it after. A flat wall is cut
+ * upright (screen x from x0 to x1), a steep one across (screen y from y0 to y1, shifted up by the wall height `lift`: there
+ * the top of the wall is what shows). The outer strips are open to the side. Pure, tested. */
+export function stoneStrips({ start, end }, lift = THEME.masonry.stone.h, width = THEME.masonry.strip, slope = THEME.masonry.stripSlope) {
+  const dx = end.x - start.x; const dy = end.y - start.y;
+  const flat = Math.abs(dx) >= slope * (Math.hypot(dx, dy) || 1);
+  const [a, b] = (flat ? dx > 0 : dy > 0) ? [start, end] : [end, start];
+  const span = flat ? b.x - a.x : b.y - a.y;
+  const n = Math.max(1, Math.round(span / width));
+  const strips = [];
+  for (let i = 0; i < n; i++) {
+    const ya = a.y + (b.y - a.y) * i / n; const yb = a.y + (b.y - a.y) * (i + 1) / n;
+    const lo = i ? (flat ? a.x + (b.x - a.x) * i / n : ya - lift) : -Infinity;
+    const hi = i < n - 1 ? (flat ? a.x + (b.x - a.x) * (i + 1) / n : yb - lift) : Infinity;
+    strips.push(flat ? { x0: lo, x1: hi, y0: -Infinity, y1: Infinity, key: Math.max(ya, yb) }
+      : { x0: -Infinity, x1: Infinity, y0: lo, y1: hi, key: Math.max(ya, yb) });
+  }
+  return strips;
+}
+
 /** Draw a cached wall picture, crossfaded between day and night (t = 0 day .. 1 night). */
 function drawWallPic(ctx, line, kind, t, gates) {
   for (const night of [0, 1]) {

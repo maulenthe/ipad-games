@@ -15,7 +15,7 @@ import { buildRadius, terrainOf } from './sim/terrain.js';
 import { gatesUnderAttack, campThreat } from './sim/weak-point.js';
 import { detourCorner, walkersAround } from './sim/detour.js';
 import { paintLandscape, drawForestWind, drawVillageGround, drawVillageAir, drawFootprint, villageLanes } from './landscape.js';
-import { drawWallLine, drawWallBank, gateStage, wallGates, wallAlarms, wallPosterns } from './render-walls.js';
+import { drawWallLine, drawWallBank, gateStage, wallGates, wallAlarms, wallPosterns, stoneStrips } from './render-walls.js';
 import { fortress } from './sim/fortress.js';
 import { crewSpot, bowmanPose, drawBowman, fightSince, drawFightRing, drawFightFlash } from './tower-crew.js';
 import { drawVillageProps, drawSlotTrades, drawDamage, drawRuin, ruinSigns, drawPlinth, nextFields, drawNextFields, chimneyTop, drawChimneyStack, drawChimneySmoke, windGust } from './village-props.js';
@@ -51,6 +51,33 @@ export function createRenderer(canvas) {
   const depthSlots = []; // NK-123: reused every frame (no allocation)
   const wallDepth = new Map(); // QA 15.12.: slot id that draws a wooden wall line → the line's front end (reused every frame)
   const depthKey = (s) => wallDepth.get(s.id) ?? depthY(s);
+  // NK-180: strips of stone walls among the buildings, back to front (entries reused; strips cached per wall line).
+  const stoneOrder = []; const stonePool = []; const stripsOf = new Map();
+  const byKey = (a, b) => a.st.key - b.st.key;
+  function queueStone(state, line, b) {
+    const lift = b.level >= 3 ? THEME.masonry.fort.h : THEME.masonry.stone.h;
+    let cut = stripsOf.get(line);
+    if (cut?.lift !== lift) { cut = { lift, strips: stoneStrips(line, lift) }; stripsOf.set(line, cut); }
+    if (!wallHide(state, line, Infinity).length) return false; // no building near it: one place under them all
+    const gates = wallGates(state, line);
+    const w = { line: { start: line.start, end: line.end, hide: [] }, b, gates, alarms: wallAlarms(state, line), posterns: posternsOf(state, line, gates) };
+    for (const st of cut.strips) {
+      const e = stonePool[stoneOrder.length] ?? (stonePool[stoneOrder.length] = { st: null, w: null });
+      e.st = st; e.w = w; stoneOrder.push(e);
+    }
+    return true;
+  }
+  let stoneNext = 0;
+  function drawStoneUpTo(key, now) {
+    for (; stoneNext < stoneOrder.length && stoneOrder[stoneNext].st.key < key; stoneNext++) {
+      const { st, w } = stoneOrder[stoneNext];
+      ctx.save();
+      const x0 = Math.max(st.x0, -1e5); const y0 = Math.max(st.y0, -1e5);
+      ctx.beginPath(); ctx.rect(x0, y0, Math.min(st.x1, 1e5) - x0, Math.min(st.y1, 1e5) - y0); ctx.clip();
+      drawWallLine(ctx, w.line, blend, glow, w.b, w.gates, now, w.alarms, w.posterns);
+      ctx.restore();
+    }
+  }
   function drawWoodLine(state, s, strongest, now) {
     const line = s.wallLine;
     const gates = wallGates(state, line);
@@ -911,9 +938,12 @@ export function createRenderer(canvas) {
       const b = s.building;
       if (s.wallLine && s.pathId != null && b?.type === 'palisade' && !b.ruined && (!strongest || b.level > strongest.level)) strongest = b;
     }
-    // QA 15.12.: masonry lies under the buildings as before; a wooden wall line stands among them at its front end, its logs
-    // leave room for the buildings drawn first (`wallHide`). The ground of every wall comes first, under all buildings.
+    // QA 15.12.: a wooden wall line stands among the buildings at its front end, its logs leave room for the buildings drawn
+    // first (`wallHide`). NK-180: masonry near buildings stands among them in strips (`queueStone`); masonry far from any
+    // building lies under them. The ground of every wall comes first, under all buildings.
     wallDepth.clear();
+    stoneOrder.length = 0; stoneNext = 0;
+    if (stripsOf.size > THEME.masonry.cache) stripsOf.clear();
     for (const s of state.slots) {
       const line = s.wallLine;
       if (!line) {
@@ -927,23 +957,28 @@ export function createRenderer(canvas) {
         wallDepth.set(s.id, Math.max(line.start.y, line.end.y));
         continue;
       }
+      if (queueStone(state, line, b)) { drawWallBank(ctx, line, blend, b); continue; }
       const gates = wallGates(state, line);
       drawWallLine(ctx, line, blend, glow, b, gates, now, wallAlarms(state, line), posternsOf(state, line, gates));
     }
+    stoneOrder.sort(byKey);
     // QA-Spaß 16.12.: a gold ring at the foot of every tower that fights right now (under the buildings).
     if (state.phase === 'night') for (const s of state.slots) { const t = fightSince(state, s); if (t >= 0) drawFightRing(ctx, s, t, z); }
     // NK-123: back to front – buildings behind the keep, the keep, then the buildings in front of it.
     const front = depthOrder(state.slots, CONFIG.map.castle.radius * THEME.keep.front, depthSlots, depthKey);
     setSpriteNight(blend);
     chimneyCount = 0;
+    const keepKey = CONFIG.map.castle.radius * THEME.keep.front;
     for (let i = 0; i < depthSlots.length; i++) {
-      if (i === front) drawCastle(state, now);
+      if (i === front) { drawStoneUpTo(keepKey, now); drawCastle(state, now); }
       const s = depthSlots[i];
+      drawStoneUpTo(depthKey(s), now);
       if (wallDepth.has(s.id)) drawWoodLine(state, s, strongest, now);
       drawBuilding(state, s, now);
       if (s.building && !s.building.ruined && s.kind !== 'wall') drawSlotTrades(ctx, s, now, blend); // NK-177
     }
-    if (front === depthSlots.length) drawCastle(state, now);
+    if (front === depthSlots.length) { drawStoneUpTo(keepKey, now); drawCastle(state, now); }
+    drawStoneUpTo(Infinity, now);
     setSpriteNight(0);
     if (state.phase === 'night') for (const s of state.slots) { const t = fightSince(state, s); if (t >= 0) drawFightFlash(ctx, s, t, z); }
     // NK 3.0 point 4: a closed fortress flies a banner over every gate (the guards there shoot).
