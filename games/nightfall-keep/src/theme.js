@@ -84,6 +84,7 @@ export const THEME = {
     hillLight: ['#c3da9c', '#40546f'], hillShade: ['#6a9160', '#1f2a3d'],
     water: ['#86bfd4', '#24405c'], waterLight: ['#e0f5f7', '#5d7fa0'], bank: ['#b9a27a', '#2f3a4d'],
     rock: ['#b7b2a7', '#535b6e'], rockLight: ['#ebe6da', '#737c91'], rockShade: ['#86817a', '#363d4e'],
+    ore: ['#dcab32', '#7c7158'], oreLight: ['#fff2b0', '#a99f86'], // NK-188 gold vein: seams, nuggets, glints
     // NK-140 coast: open sea, shallow water at the shore, dark cracks in the cliff.
     deep: ['#4a86ab', '#142b47'], shallow: ['#a6dcd8', '#3a6680'], cliffDark: ['#6d675f', '#272c3a'],
     mountain: ['#a9b2ab', '#2b364a'], mountainShade: ['#848f8c', '#1d2638'], snow: ['#f6f3ec', '#9aa6bd'],
@@ -238,7 +239,7 @@ export const THEME = {
   // reeds in `reedClumps` + r / `reedPerRadius` clumps on the rim, mostly on the far side,
   // a lily pad per `lilyEvery` px of radius, cotton grass around pools and loose, tussocks, snags and plank walks only
   // beyond the largest village ground + `villageMargin`; peat stains spread to `peatSpread` × pool radius.
-  moor: { reedClumps: 2, reedPerRadius: 22, clumpSpread: 0.9, squash: 0.8, lobe: 0.86, lobeOff: 0.38, sideLobe: 0.55, cattails: 0.3, lilyEvery: 12, cottonPerPool: 10, cottonReach: 40, cotton: 160, tussocks: 120,
+  moor: { reedClumps: 2, reedPerRadius: 22, clumpSpread: 0.9, rim: 1.12, open: 0.86, cattails: 0.3, lilyEvery: 12, cottonPerPool: 10, cottonReach: 40, cotton: 160, tussocks: 120,
     snags: 26, clearRoad: 26, villageMargin: 40, peatSpread: 1.8, walkWidth: 26, plank: 7, plankGap: 2, missing: 0.04, postEvery: 6, bridgeGap: 24 },
   // NK-145 frost (Frostmark): open channel = `channel` × brook width (only there the streaks move), ice rim `rim` px,
   // a crack or snow patch every `crackStep` px (share `snowOnIce` snow); snow road: banks `bank` px, track `track` px,
@@ -399,6 +400,10 @@ export const THEME = {
   // pebbles on the rim (rim = share of the reach, pebble size px), and the floor layers' alpha.
   rockField: { stones: 5, big: 0.4, small: 0.2, along: 0.62, side: 0.14, pebbles: 8, rim: [0.72, 0.9], pebble: [3, 5.5],
     shadowAlpha: 0.22, floorAlpha: 0.5, screeAlpha: 0.35, litAlpha: 0.3 },
+  // NK-188 gold vein (landscape.js paintOreVein): stones along the seam like a rock field, gold seam width × stone size,
+  // nuggets in the scree, glints `glintLift` px above the ground on the lit side (by day only).
+  oreVein: { stones: 4, big: 0.42, small: 0.24, along: 0.55, side: 0.12, pebbles: 6, rim: [0.68, 0.88], pebble: [2.5, 4.5],
+    shadowAlpha: 0.28, floorAlpha: 0.55, screeAlpha: 0.45, dustAlpha: 0.35, seam: 0.12, nuggets: 5, nugget: [2.2, 3.6], glints: 3, glint: 5, glintLift: 6 },
   rock: { corners: 7, round: [0.74, 1.1], squash: 0.78, foot: 0.5, soft: 0.14, top: [-0.1, -0.16], topScale: 0.74,
     lit: [-0.3, -0.32], litScale: 0.34, crackFrom: 7 },
   // NK-168 soft smoke puffs (drawPuff in drawing.js): picture size, night steps, size factor (the soft edge looks smaller),

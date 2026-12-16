@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.148.0 · 2026-12-16 · Goldader und Moortümpel
+
+- Die Goldader liegt jetzt sichtbar in der Landschaft: graue Steine mit goldenen Adern, Goldkörner im Geröll und am Tag ein Funkeln. Du siehst sofort, wo die Mine hingehört.
+- Die Goldader ist lang wie ein Flöz, kein runder Fleck. Die Mine misst ihren Abstand zum sichtbaren Rand. Der gestrichelte Ring beim Bauen folgt der Ader.
+- Die Moortümpel im Nebelmoor haben Buchten und Zungen. Schilf wächst an ihrem Ufer, Seerosen liegen im Wasser.
+- In einer Bucht ist trockener Boden: Dort darfst du bauen, und Gegner und Truppen gehen dort. Bauen, Wege und Bild folgen demselben Ufer.
+
 ## v0.147.0 · 2026-12-16 · Felsfelder
 
 - Felsen sind keine runden Flecken mehr. Jedes Felsfeld hat Zungen und Buchten, eine Geröllfläche und große Steine in der Mitte, kleine an den Spitzen.

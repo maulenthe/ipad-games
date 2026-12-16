@@ -53,13 +53,6 @@ export function iceRoad(terrain, path) {
     && roadCrossings(terrain.river.pts, [path.pts.map((q) => [q.x, q.y])]).length > 0;
 }
 
-/** Distance from (x, y) to the edge of the nearest circle (negative = inside). */
-function edgeDistance(circles, x, y) {
-  let best = Infinity;
-  for (const [cx, cy, r] of circles) best = Math.min(best, Math.hypot(x - cx, y - cy) - r);
-  return best;
-}
-
 /** NK-182/NK-185: how far a grown shape c = [x, y, r] reaches from its centre in direction a (radians), with the waves
  *  of L = { depth, waves, grow }; between (1 − depth) × R and R, R = grow × r (grow 1 = never past the circle).
  *  The phase comes from the position, so each shape differs. */
@@ -132,11 +125,18 @@ export const hillGap = (hills, x, y) => lobeGap(hills, x, y, CONFIG.map.hillLobe
 export const rockReach = (k, a) => lobeReach(k, a, CONFIG.map.rockLobes);
 export const rockGap = (rocks, x, y) => lobeGap(rocks, x, y, CONFIG.map.rockLobes);
 export const inRocks = (rocks, x, y) => inLobes(rocks, x, y, CONFIG.map.rockLobes);
+/** NK-188: bog pool p = [x, y, r] with coves and tongues of water (Nebelmoor). */
+export const poolReach = (p, a) => lobeReach(p, a, CONFIG.map.poolLobes);
+export const poolGap = (pools, x, y) => lobeGap(pools ?? [], x, y, CONFIG.map.poolLobes);
+export const inPools = (pools, x, y) => inLobes(pools ?? [], x, y, CONFIG.map.poolLobes);
+/** NK-188: gold vein o = [x, y, r] as an outcrop that runs long, not a disc. */
+export const oreReach = (o, a) => lobeReach(o, a, CONFIG.map.oreLobes);
+export const oreGap = (ore, x, y) => lobeGap(ore ?? [], x, y, CONFIG.map.oreLobes);
 
 /** Ground type at a point: water (river, sea or bog pool), rock, forest, hill or meadow. */
 export function groundAt(terrain, x, y) {
   if (distToPolyline(terrain.river.pts, x, y) < terrain.river.width / 2) return 'water';
-  if (terrain.pools && edgeDistance(terrain.pools, x, y) < 0) return 'water';
+  if (inPools(terrain.pools, x, y)) return 'water';
   if (inRocks(terrain.rocks, x, y)) return 'rock';
   if (inForest(terrain.forests, x, y)) return 'forest';
   if (inLobes(terrain.hills, x, y, CONFIG.map.hillLobes, hillAim)) return 'hill';
@@ -149,8 +149,8 @@ const RULES = {
   mage: { effect: 'range', ground: 'hill', amount: (t) => t.hillRange, label: 'Hügel', unit: 'Reichweite' },
   farm: { effect: 'food', ground: 'open', amount: (t) => t.meadowFood, label: 'Offene Wiese', unit: 'Nahrung' },
 };
-const NEEDS = { lumber: { circles: 'forests', label: 'am Waldrand' }, mason: { circles: 'rocks', label: 'an den Felsen' },
-  mine: { circles: 'ore', label: 'an einer Goldader' } };
+const NEEDS = { lumber: { circles: 'forests', label: 'am Waldrand', gap: forestGap },
+  mason: { circles: 'rocks', label: 'an den Felsen', gap: rockGap }, mine: { circles: 'ore', label: 'an einer Goldader', gap: oreGap } };
 
 export function siteRule(type) { return RULES[type] ?? null; }
 export function siteNeed(type) { return NEEDS[type] ?? null; }
@@ -199,20 +199,19 @@ export function terrainBonus(state, slot, effect) {
 export function checkGround(state, terrain, type, x, y) {
   const ground = groundAt(terrain, x, y);
   const sea = terrain.river.sea;
-  const pool = edgeDistance(terrain.pools ?? [], x, y);
+  const pool = poolGap(terrain.pools, x, y);
   if (pool < 0) return 'Hier ist ein Moortümpel.';
   if (ground === 'water') return sea ? 'Hier ist das Meer.' : 'Hier fließt der Bach.';
   if (ground === 'rock') return 'Hier liegen Felsen.';
   if (ground === 'forest') return 'Hier steht Wald. Baue am Waldrand.';
-  if (edgeDistance(terrain.ore ?? [], x, y) < 0) return 'Hier liegt eine Goldader. Baue eine Mine daneben.';
+  if (oreGap(terrain.ore, x, y) < 0) return 'Hier liegt eine Goldader. Baue eine Mine daneben.';
   if (Math.hypot(x, y) > buildRadius(state)) return farReason(state);
   if (distToPolyline(terrain.river.pts, x, y) < terrain.river.width / 2 + terrain.footprint) return sea ? 'Zu nah am Meer.' : 'Zu nah am Bach.';
   if (pool < terrain.footprint) return 'Zu nah am Tümpel.';
   if (roadNear(state.paths, x, y, terrain.roadClearance)) return 'Halte die Straße frei.';
   const need = NEEDS[type];
   const circles = terrain[need?.circles] ?? [];
-  const gapTo = need?.circles === 'forests' ? forestGap : need?.circles === 'rocks' ? rockGap : edgeDistance;
-  if (need && gapTo(circles, x, y) > terrain.nearRadius) {
+  if (need && need.gap(circles, x, y) > terrain.nearRadius) {
     return CONFIG.buildings[type].name + ' braucht einen Platz ' + need.label + '.';
   }
   return null;

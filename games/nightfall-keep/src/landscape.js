@@ -2,7 +2,7 @@
 // Draws only, never changes state. Everything is derived from config and the slots.
 import { THEME, mix, alpha } from './theme.js';
 import { oval } from './drawing.js';
-import { groundAt, distToPolyline, iceRoad, roadCrossings, forestReach, forestGap, hillAim, hillGap, hillReach, rockGap, rockReach } from './sim/terrain.js';
+import { groundAt, distToPolyline, iceRoad, roadCrossings, forestReach, forestGap, hillAim, hillGap, hillReach, oreReach, poolGap, poolReach, rockGap, rockReach } from './sim/terrain.js';
 import { linkedPairs } from './sim/synergies.js';
 import { paintCoast } from './coast.js';
 import { paintBoardwalks, paintMoor, paintPeat } from './moor.js';
@@ -132,6 +132,9 @@ function lobeOutline(c, s, reach, k, dx, dy, pad, fresh) {
 export const forestOutline = (c, f, k = 1, dx = 0, dy = 0, pad = 0) => lobeOutline(c, f, forestReach, k, dx, dy, pad, true);
 /** NK-187: rock field k = [x, y, r] with its tongues (`rockReach`). */
 export const rockOutline = (c, k, s = 1, dx = 0, dy = 0, pad = 0) => lobeOutline(c, k, rockReach, s, dx, dy, pad, true);
+/** NK-188: bog pool p = [x, y, r] with its coves (`poolReach`) and gold vein o with its seam (`oreReach`). */
+export const poolOutline = (c, p, k = 1, dx = 0, dy = 0, pad = 0) => lobeOutline(c, p, poolReach, k, dx, dy, pad, true);
+export const oreOutline = (c, o, k = 1, dx = 0, dy = 0, pad = 0) => lobeOutline(c, o, oreReach, k, dx, dy, pad, true);
 /** NK-185: hill h = [x, y, r] as a ridge (`hillReach`) – the build rule and the picture share this edge. */
 export const hillOutline = (c, h, k = 1, dx = 0, dy = 0, pad = 0, fresh = true) => lobeOutline(c, h, hillReach, k, dx, dy, pad, fresh);
 
@@ -409,15 +412,14 @@ function riverBanks(c, river, t) {
   }
 }
 
-/** NK-187: the stones of rock field k = [x, y, r] (seed i) as [x, y, size], back to front: big stones along the long axis
+/** NK-187/NK-188: the stones of rock field (or gold vein, with its own F and reach) k = [x, y, r] (seed i) as [x, y, size], back to front: big stones along the long axis
  *  (the direction of the longest reach), smaller ones towards its tips, pebbles near the rim. All inside the field's edge. */
-export function rockField(k, i) {
-  const F = THEME.rockField;
+export function rockField(k, i, F = THEME.rockField, reach = rockReach) {
   const [x, y, r] = k;
   let a = 0;
-  for (let n = 1; n < 36; n++) if (rockReach(k, n / 36 * TAU) > rockReach(k, a)) a = n / 36 * TAU;
+  for (let n = 1; n < 36; n++) if (reach(k, n / 36 * TAU) > reach(k, a)) a = n / 36 * TAU;
   const [ux, uy] = [Math.cos(a), Math.sin(a)];
-  const [far, back] = [rockReach(k, a), rockReach(k, a + Math.PI)];
+  const [far, back] = [reach(k, a), reach(k, a + Math.PI)];
   const out = [];
   for (let n = 0; n < F.stones; n++) {
     const f = n / (F.stones - 1) * 2 - 1; // −1 back … 1 front tip
@@ -426,7 +428,7 @@ export function rockField(k, i) {
     out.push([x + ux * along - uy * side, y + uy * along + ux * side, size]);
   }
   for (let n = 0; n < F.pebbles; n++) {
-    const b = rnd(i, 440 + n) * TAU; const d = rockReach(k, b) * (F.rim[0] + rnd(i, 460 + n) * (F.rim[1] - F.rim[0]));
+    const b = rnd(i, 440 + n) * TAU; const d = reach(k, b) * (F.rim[0] + rnd(i, 460 + n) * (F.rim[1] - F.rim[0]));
     out.push([x + Math.cos(b) * d, y + Math.sin(b) * d, F.pebble[0] + rnd(i, 480 + n) * (F.pebble[1] - F.pebble[0])]);
   }
   return out.sort((p, q) => p[1] - q[1]);
@@ -445,6 +447,53 @@ function paintRockField(c, k, i, t) {
   c.fillStyle = col('rockLight', t, F.litAlpha);
   rockOutline(c, k, 0.6, -r * 0.12, -r * 0.16); c.fill();
   for (const [x, y, s] of rockField(k, i)) boulder(c, x, y, s, t);
+}
+
+/** NK-188: a gold vein – the same outcrop as a rock field (floor in the vein's long shape, stones along its axis),
+ *  but darker stone with gold seams across the stones, gold nuggets in the scree and a few glints towards the light.
+ *  The player reads at once: here is the gold, the mine goes next to it. */
+function paintOreVein(c, o, i, t) {
+  const V = THEME.oreVein; const r = o[2];
+  c.fillStyle = col('rockShade', t, V.shadowAlpha);
+  oreOutline(c, o, 1.04, r * 0.06, r * 0.12); c.fill();
+  c.fillStyle = col('dirt', t, V.floorAlpha);
+  oreOutline(c, o); c.fill();
+  c.fillStyle = col('rockShade', t, V.screeAlpha);
+  oreOutline(c, o, 0.88); c.fill();
+  // Gold dust in the scree: a warm glow inside the seam, brightest towards the light.
+  c.fillStyle = col('ore', t, V.dustAlpha);
+  oreOutline(c, o, 0.55, -r * 0.1, -r * 0.12); c.fill();
+  const stones = rockField(o, i + 700, V, oreReach);
+  for (const [x, y, s] of stones) {
+    boulder(c, x, y, s, t);
+    // A gold seam across the stone's top: a short zigzag from the upper left down to the right.
+    const seed = Math.floor(rnd(x, y) * 1000);
+    c.strokeStyle = col('ore', t); c.lineWidth = Math.max(1.2, s * V.seam); c.lineCap = 'round'; c.lineJoin = 'round';
+    c.beginPath();
+    c.moveTo(x - s * 0.55, y - s * (0.3 + rnd(seed, 1) * 0.15));
+    c.lineTo(x - s * 0.15, y - s * (0.05 + rnd(seed, 2) * 0.2));
+    c.lineTo(x + s * 0.2, y - s * (0.3 + rnd(seed, 3) * 0.15));
+    c.lineTo(x + s * 0.5, y - s * 0.02);
+    c.stroke();
+    c.lineJoin = 'miter';
+  }
+  for (let n = 0; n < V.nuggets; n++) {
+    const a = rnd(i, 740 + n) * TAU; const d = oreReach(o, a) * (0.35 + rnd(i, 760 + n) * 0.5);
+    const x = o[0] + Math.cos(a) * d; const y = o[1] + Math.sin(a) * d; const s = V.nugget[0] + rnd(i, 780 + n) * (V.nugget[1] - V.nugget[0]);
+    oval(c, x + s * 0.3, y + s * 0.45, s, s * 0.45, col('rockShade', t, 0.6));
+    oval(c, x, y, s, s * 0.75, col('ore', t));
+    oval(c, x - s * 0.3, y - s * 0.3, s * 0.4, s * 0.3, col('oreLight', t));
+  }
+  // Glints: small four-point stars on the lit side (only by day; at night the gold stays dull).
+  c.fillStyle = col('oreLight', t, 1 - t);
+  for (let n = 0; n < V.glints; n++) {
+    const a = Math.PI * (1.05 + rnd(i, 800 + n) * 0.6); const d = oreReach(o, a) * (0.2 + rnd(i, 820 + n) * 0.45);
+    const x = o[0] + Math.cos(a) * d; const y = o[1] + Math.sin(a) * d - V.glintLift; const g = V.glint;
+    c.beginPath();
+    c.moveTo(x, y - g); c.lineTo(x + g * 0.22, y - g * 0.22); c.lineTo(x + g, y); c.lineTo(x + g * 0.22, y + g * 0.22);
+    c.lineTo(x, y + g); c.lineTo(x - g * 0.22, y + g * 0.22); c.lineTo(x - g, y); c.lineTo(x - g * 0.22, y - g * 0.22);
+    c.closePath(); c.fill();
+  }
 }
 
 /** NK-168: outline of a stone of size s around (x, y): `n` corners on a squat ellipse with uneven radii and a flat foot.
@@ -739,6 +788,7 @@ export function paintLandscape(c, state, T, b, t, pal, live = false) {
   if (T.look === 'ford') paintWillows(c, T, t, roads, reach);
 
   T.rocks.forEach((k, i) => paintRockField(c, k, i, t));
+  (T.ore ?? []).forEach((o, i) => paintOreVein(c, o, i, t));
 
   // Forests: a shady floor, then trees in natural clumps and a rim of bushes, ferns and mushrooms, back to front.
   T.forests.forEach((f) => {
@@ -758,7 +808,7 @@ export function paintLandscape(c, state, T, b, t, pal, live = false) {
 export function edgeGap(T, roads, x, y) {
   const M = THEME.meadowCalm;
   let d = Math.abs(distToPolyline(T.river.pts, x, y) - T.river.width / 2 - M.bank);
-  for (const [cx, cy, r] of T.pools ?? []) d = Math.min(d, Math.abs(Math.hypot(x - cx, y - cy) - r));
+  for (const p of T.pools ?? []) d = Math.min(d, Math.abs(poolGap([p], x, y)));
   for (const k of T.rocks) d = Math.min(d, Math.abs(rockGap([k], x, y)));
   for (const f of T.forests) d = Math.min(d, Math.abs(forestGap([f], x, y)));
   for (const h of T.hills) d = Math.min(d, Math.abs(hillGap([h], x, y)));

@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.147.0',
+  version: '0.148.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -394,6 +394,9 @@ export const CONFIG = {
     hillLobes: { depth: 0.3, grow: 1.05, waves: [[2, 0.6, true], [1, 0.25, true], [3, 0.15]] },
     // NK-187: rock fields with tongues and bays instead of discs (never past the old circle, so no spot is lost by them).
     rockLobes: { depth: 0.32, waves: [[2, 0.55], [3, 0.3], [5, 0.15]] },
+    // NK-188: bog pools with coves and tongues, gold veins long like a seam in the rock (both never past the old circle).
+    poolLobes: { depth: 0.36, waves: [[2, 0.4], [3, 0.4], [4, 0.2]] },
+    oreLobes: { depth: 0.45, waves: [[2, 0.75], [3, 0.25]] },
     enemyCardSeconds: 4, // a tapped enemy's card stays this long (night)
   },
 

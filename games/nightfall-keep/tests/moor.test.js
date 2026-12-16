@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { createState } from '../src/sim/state.js';
-import { checkGround, distToPolyline, groundAt, terrainOf } from '../src/sim/terrain.js';
+import { checkGround, distToPolyline, groundAt, oreGap, oreReach, poolGap, poolReach, terrainOf } from '../src/sim/terrain.js';
 import { blockedAt } from '../src/sim/detour.js';
 import { rallyReason } from '../src/sim/actions.js';
 import { moorOutside, moorSpots } from '../src/moor.js';
@@ -13,11 +13,12 @@ const T = terrainOf(state);
 const roads = T.roads.map((r) => r.pts);
 
 test('moor: nobody builds in a bog pool or right at its edge', () => {
-  const [x, y, r] = T.pools[0];
+  const [x, y] = T.pools[0];
+  const e = poolReach(T.pools[0], -Math.PI / 2); // the shore straight up
   assert.equal(groundAt(T, x, y), 'water');
   assert.equal(checkGround(state, T, 'house', x, y), 'Hier ist ein Moortümpel.');
-  assert.equal(checkGround(state, T, 'house', x, y - r - T.footprint / 2), 'Zu nah am Tümpel.');
-  assert.equal(checkGround(state, T, 'house', x, y - r - T.footprint - 6), null);
+  assert.equal(checkGround(state, T, 'house', x, y - e - T.footprint / 2), 'Zu nah am Tümpel.');
+  assert.equal(checkGround(state, T, 'house', x, y - e - T.footprint - 6), null);
 });
 
 test('moor: enemies walk round a pool and troops do not stand in it', () => {
@@ -57,4 +58,35 @@ test('moor: reeds grow at the pools, snags only beyond the village ground, nothi
 
 test('moor: the other maps have no pools', () => {
   for (const id of Object.keys(CONFIG.campaigns)) if (id !== 'moor') assert.equal(CONFIG.campaigns[id].terrain?.pools, undefined, id);
+});
+
+test('NK-188: a pool has coves and tongues – building, paths and troops all follow the same shore', () => {
+  for (const p of T.pools) {
+    const [x, y, r] = p;
+    const reach = Array.from({ length: 72 }, (_, k) => poolReach(p, k / 72 * Math.PI * 2));
+    assert.ok(Math.max(...reach) <= r + 1e-9 && Math.min(...reach) >= r * (1 - CONFIG.map.poolLobes.depth) - 1e-9);
+    assert.ok(Math.max(...reach) - Math.min(...reach) > r * 0.2, `pool ${x},${y} is no disc`);
+    // The deepest cove: inside the old circle, but dry ground now.
+    const k = reach.indexOf(Math.min(...reach)); const a = k / 72 * Math.PI * 2;
+    const inner = reach[k] - 3; const cove = (reach[k] + r) / 2;
+    const [ix, iy] = [x + Math.cos(a) * inner, y + Math.sin(a) * inner];
+    const [cx, cy] = [x + Math.cos(a) * cove, y + Math.sin(a) * cove];
+    assert.equal(groundAt(T, ix, iy), 'water');
+    assert.equal(blockedAt(T, [], ix, iy), true);
+    assert.ok(poolGap(T.pools, ix, iy) < 0 && poolGap(T.pools, cx, cy) > 0);
+    if (groundAt(T, cx, cy) === 'meadow') assert.equal(blockedAt(T, [], cx, cy), false, `cove ${x},${y} is walkable`);
+  }
+});
+
+test('NK-188: a gold vein runs long like a seam; the mine rule and the house rule follow its edge', () => {
+  const hold = createState(1, 'normal', 'citadel');
+  const H = terrainOf(hold);
+  const o = H.ore[0]; const [x, y, r] = o;
+  const reach = Array.from({ length: 72 }, (_, k) => oreReach(o, k / 72 * Math.PI * 2));
+  assert.ok(Math.max(...reach) <= r + 1e-9 && Math.max(...reach) - Math.min(...reach) > r * 0.3);
+  const k = reach.indexOf(Math.min(...reach)); const a = k / 72 * Math.PI * 2;
+  const near = (d) => [x + Math.cos(a) * d, y + Math.sin(a) * d];
+  assert.match(checkGround(hold, H, 'house', ...near(reach[k] - 2)) ?? '', /Goldader/);
+  assert.ok(oreGap(H.ore, ...near(r - 1)) > 0, 'the old circle edge is beside the vein now');
+  assert.doesNotMatch(checkGround(hold, H, 'mine', ...near(reach[k] + 40)) ?? '', /Goldader/);
 });

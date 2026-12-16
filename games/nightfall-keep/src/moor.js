@@ -4,8 +4,8 @@
 import { THEME } from './theme.js';
 import { oval } from './drawing.js';
 import { CONFIG } from './config.js';
-import { groundAt, distToPolyline } from './sim/terrain.js';
-import { blob, col, rnd } from './landscape.js';
+import { groundAt, distToPolyline, poolReach } from './sim/terrain.js';
+import { col, poolOutline, rnd } from './landscape.js';
 
 const TAU = Math.PI * 2;
 
@@ -24,7 +24,8 @@ export function moorSpots(T, roads, reach) {
   const clear = (x, y, gap) => !roads.some((road) => distToPolyline(road, x, y) < gap);
   const open = (x, y, gap) => (groundAt(T, x, y) === 'meadow' || groundAt(T, x, y) === 'hill') && clear(x, y, gap);
   const spots = { reeds: [], lilies: [], cotton: [], tussocks: [], snags: [] };
-  (T.pools ?? []).forEach(([px, py, r], i) => {
+  (T.pools ?? []).forEach((p, i) => {
+    const [px, py, r] = p;
     // Reeds stand in a few clumps on the rim, mostly on the far side; the near side stays open so the water shows.
     const clumps = M.reedClumps + Math.floor(r / M.reedPerRadius);
     for (let k = 0; k < clumps; k++) {
@@ -34,20 +35,20 @@ export function moorSpots(T, roads, reach) {
       const count = (near ? 2 : 4) + Math.floor(rnd(j, 2) * 4);
       for (let q = 0; q < count; q++) {
         const b = a + (rnd(j * 13 + q, 3) - 0.5) * M.clumpSpread * 30 / r;
-        const d = r * (0.8 + rnd(j * 13 + q, 4) * 0.18);
-        const x = px + Math.cos(b) * d; const y = py + Math.sin(b) * d * M.squash;
+        const d = poolReach(p, b) * (0.8 + rnd(j * 13 + q, 4) * 0.18); // NK-188: on the pool's own shore
+        const x = px + Math.cos(b) * d; const y = py + Math.sin(b) * d;
         const size = (near ? 7 : 10) + rnd(j * 13 + q, 5) * 9;
         if (clear(x, y, M.clearRoad)) spots.reeds.push([x, y, size, rnd(j * 13 + q, 6) < M.cattails]);
       }
     }
     for (let k = 0; k < Math.round(r / M.lilyEvery); k++) {
-      const a = rnd(i * 13 + k, 5) * TAU; const d = r * (0.25 + rnd(i * 13 + k, 6) * 0.45);
-      spots.lilies.push([px + Math.cos(a) * d, py + Math.sin(a) * d * M.squash * 0.9, 4 + rnd(i * 13 + k, 7) * 3]);
+      const a = rnd(i * 13 + k, 5) * TAU; const d = poolReach(p, a) * (0.25 + rnd(i * 13 + k, 6) * 0.45);
+      spots.lilies.push([px + Math.cos(a) * d, py + Math.sin(a) * d, 4 + rnd(i * 13 + k, 7) * 3]);
     }
     // Cotton grass likes the wet ground right around a pool.
     for (let k = 0; k < M.cottonPerPool; k++) {
-      const a = rnd(i * 17 + k, 8) * TAU; const d = r + 8 + rnd(i * 17 + k, 9) * M.cottonReach;
-      const x = px + Math.cos(a) * d; const y = py + Math.sin(a) * d * 0.9;
+      const a = rnd(i * 17 + k, 8) * TAU; const d = poolReach(p, a) + 8 + rnd(i * 17 + k, 9) * M.cottonReach;
+      const x = px + Math.cos(a) * d; const y = py + Math.sin(a) * d;
       if (open(x, y, M.clearRoad)) spots.cotton.push([x, y]);
     }
   });
@@ -68,12 +69,13 @@ export function moorSpots(T, roads, reach) {
 /** Peat stains under the moor: dark earth that fades out, mostly around the pools. Painted before the roads. */
 export function paintPeat(c, T, t) {
   const M = THEME.moor;
-  (T.pools ?? []).forEach(([x, y, r], i) => {
+  (T.pools ?? []).forEach(([x, y, r]) => {
+    // A soft round wash that fades to nothing (no edge to read), so the pool's own shore stays the only line.
     const s = r * M.peatSpread;
     const wash = c.createRadialGradient(x, y, r * 0.6, x, y, s);
     wash.addColorStop(0, col('peat', t, 0.42)); wash.addColorStop(1, col('peat', t, 0));
     c.fillStyle = wash;
-    blob(c, x, y, s, i + 300); c.fill();
+    c.beginPath(); c.arc(x, y, s, 0, TAU); c.fill();
   });
 }
 
@@ -81,7 +83,7 @@ export function paintPeat(c, T, t) {
 export function paintMoor(c, T, t, roads, reach) {
   const { reeds, lilies, cotton, tussocks, snags } = moorSpots(T, roads, reach);
   for (const [x, y, s] of tussocks) tussock(c, x, y, s, t);
-  (T.pools ?? []).forEach((p, i) => pool(c, p, t, i));
+  (T.pools ?? []).forEach((p) => pool(c, p, t));
   for (const [x, y, s] of lilies) lily(c, x, y, s, t);
   // Reeds back to front, so the near ones overlap the far ones.
   for (const [x, y, s, cattail] of reeds.slice().sort((a, b) => a[1] - b[1])) reed(c, x, y, s, cattail, t);
@@ -89,34 +91,24 @@ export function paintMoor(c, T, t, roads, reach) {
   for (const [x, y, s] of snags) snag(c, x, y, s, t);
 }
 
-/** The outline of a pool: a main lobe and two side lobes (all inside radius r), seen from above at a slant. */
-function poolPath(c, r, i, grow) {
+/** NK-188: a bog pool in its own shape (`poolReach`, the same edge the build rule and the paths use): a soft peat rim,
+ *  a muddy shallow band, dark still water that is deeper in the middle, the sky from the top left. */
+function pool(c, p, t) {
   const M = THEME.moor;
-  c.beginPath();
-  blob(c, 0, 0, r * M.lobe * grow, i + 200, false);
-  for (let k = 0; k < 2; k++) {
-    const a = rnd(i, 210 + k) * TAU; const off = r * M.lobeOff;
-    blob(c, Math.cos(a) * off, Math.sin(a) * off, r * M.sideLobe * grow, i + 220 + k, false);
-  }
-}
-
-/** A bog pool: a soft peat rim, a muddy shallow band, dark still water that is deeper in the middle, the sky from the top left. */
-function pool(c, [x, y, r], t, i) {
-  const M = THEME.moor;
-  c.save();
-  c.translate(x, y); c.scale(1, M.squash);
-  const rim = c.createRadialGradient(0, 0, r * 0.7, 0, 0, r * 1.12);
+  const [x, y, r] = p;
+  const rim = c.createRadialGradient(x, y, r * 0.6, x, y, r * M.rim);
   rim.addColorStop(0, col('peat', t)); rim.addColorStop(1, col('peat', t, 0));
-  c.fillStyle = rim; poolPath(c, r, i, 1.18); c.fill();
-  c.fillStyle = col('bogShallow', t); poolPath(c, r, i, 1); c.fill();
-  c.fillStyle = col('bog', t); poolPath(c, r, i, 0.86); c.fill();
-  const deep = c.createRadialGradient(r * 0.08, r * 0.1, 0, r * 0.08, r * 0.1, r * 0.75);
+  c.fillStyle = rim; poolOutline(c, p, M.rim); c.fill();
+  c.fillStyle = col('bogShallow', t); poolOutline(c, p); c.fill();
+  c.fillStyle = col('bog', t); poolOutline(c, p, M.open); c.fill();
+  const deep = c.createRadialGradient(x + r * 0.08, y + r * 0.1, 0, x + r * 0.08, y + r * 0.1, r * 0.75);
   deep.addColorStop(0, col('bogDeep', t, 0.9)); deep.addColorStop(1, col('bogDeep', t, 0));
-  c.fillStyle = deep; poolPath(c, r, i, 0.86); c.fill();
+  c.fillStyle = deep; poolOutline(c, p, M.open); c.fill();
   // The sky in the water: a light band on the far (upper left) side and a short glint.
-  poolPath(c, r, i, 0.86); c.clip();
-  oval(c, -r * 0.2, -r * 0.5, r * 0.8, r * 0.22, col('bogLight', t, 0.3), -0.12);
-  oval(c, -r * 0.3, -r * 0.55, r * 0.32, r * 0.07, col('bogLight', t, 0.65), -0.12);
+  c.save();
+  poolOutline(c, p, M.open); c.clip();
+  oval(c, x - r * 0.2, y - r * 0.4, r * 0.8, r * 0.18, col('bogLight', t, 0.3), -0.12);
+  oval(c, x - r * 0.3, y - r * 0.45, r * 0.32, r * 0.06, col('bogLight', t, 0.65), -0.12);
   c.restore();
 }
 
