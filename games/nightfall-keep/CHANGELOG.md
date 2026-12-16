@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.149.2 · 2026-12-16 · Tore, Pforten und Schafe als fertige Bilder
+
+- Das Dorf läuft nachts noch etwas flüssiger. Die Tore (Holztor, Torhaus aus Stein, Wehrtor), die kleinen Pforten in der Mauer und die Schafe sind jetzt fertige Bilder. Das Spiel malt sie nicht mehr in jedem Bild Stück für Stück neu.
+- Alles sieht aus wie vorher: Fackeln und Laternen flackern weiter, ein getroffenes Tor wackelt und seine Tür leuchtet rot, Schafe laufen, grasen und liegen nachts am Hof.
+- Graupass, Nacht 9: etwa ein Drittel weniger Zeichenschritte je Bild (Flächen 650 → 360, Linien 180 → 90).
+
 ## v0.149.1 · 2026-12-16 · Ruhigeres Bild in der Nacht
 
 - Das Dorf läuft flüssiger, besonders nachts mit vielen Mauern und Türmen. Holzstapel, Heuhaufen, Gärten, Brunnen, Marktstand, Übungsplatz, die Steinsockel unter ausgebauten Gebäuden und die Wachen auf der Mauer sind jetzt fertige Bilder. Das Spiel malt sie nicht mehr in jedem Bild Stück für Stück neu.

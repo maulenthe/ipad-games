@@ -381,7 +381,8 @@ export const THEME = {
     // up to `lag` of the dusk blend later; `perHill` sheep graze at the top of each free hill trail (NK-181). Hens peck beside each house garden and go in at dusk.
     animals: { perFarm: [2, 3, 4], pastures: [[0, 88], [0.9, 88], [-0.9, 88], [2.1, 56], [-2.1, 56], [2.7, 56], [-2.7, 56]],
       perHill: 3, fieldArc: 1.75, spread: 14, amp: 7, amble: 0.35, fold: 30, huddle: 7, lag: 0.35, scale: 2.2, step: 10,
-      hens: 2, henFront: 4, henSide: 36, henWander: 4, peck: 3.1, henScale: 1.7 } },
+      hens: 2, henFront: 4, henSide: 36, henWander: 4, peck: 3.1, henScale: 1.7,
+      legs: 5, heads: 6, box: [-17, -21, 34, 28] } }, // NK-191: a sheep as a still picture (leg and head steps, world px)
   // Approved enemy sprites. Sizes account for the transparent margins of each asset.
   enemySpriteSize: {
     raider: 45, wolf: 40, ram: 58, king: 112, shieldbearer: 64, ogre: 72, bat: 50, shaman: 50, hydra: 105, darkness: 112,
@@ -479,7 +480,8 @@ export const THEME = {
     banner: 2, // NK 3.0 point 4: the banner of a closed fortress stands this far above the right gate post
     bank: 18, walk: { offset: 11, lift: 9, width: 7, step: 9 }, // wall walk on the village side of a wooden wall
     gate: { wood: { half: 23, height: 42, post: 11, lintel: 6, roof: 11 }, stone: { half: 25, height: 48, post: 14, lintel: 7 },
-      fort: { half: 28, height: 56, post: 16, lintel: 8 } },
+      fort: { half: 28, height: 56, post: 16, lintel: 8 },
+      box: [-46, -106, 92, 124] }, // NK-191: the still picture of a gate (pennant on top, shadow below)
     // NK-116: torches along the wall (village side): distance by stage, none within gateClear of a gate;
     // within reach of a hurt gate they burn low (smoke: every second one, at `low`) or go out (broken).
     single: 36, // NK-116: half length of a single palisade across a road (drawn as a short wall)
@@ -501,7 +503,8 @@ export const THEME = {
     // of a road gate or `endClear` of a wall end, doors closer than `merge` become one; no torch within `torchClear` (the door has a lamp).
     // Door `half` width and `height` by stage, a lamp `lamp` px right of it at `lampHeight`.
     postern: { samples: 16, gateClear: 46, endClear: 22, merge: 30, torchClear: 26,
-      half: 9, height: { wood: 22, stone: 15, fort: 18 }, roof: 6, lamp: 13, lampHeight: 17, pool: 0.6, poolR: 30 } },
+      half: 9, height: { wood: 22, stone: 15, fort: 18 }, roof: 6, lamp: 13, lampHeight: 17, pool: 0.6, poolR: 30,
+      box: [-16, -34, 34, 38] } }, // NK-191: the still picture of a postern (roof on top, hook to the right)
   // NK-171: stone walls as blocks of masonry. Height `h` and width `w` by stage; courses `course` px high, blocks `block` px long
   // (row offset ± `jitter` × block); merlons on the outer edge (`len` along, `depth` across, `h` tall, every `step` px);
   // moss or ivy at the foot every `mossStep` px (by chance `moss`); round corner towers of a fortified wall (`r`, `h`, `merlons`),

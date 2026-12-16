@@ -3,7 +3,7 @@
 // Positions come from the day–night blend (0 day … 1 night), so a dusk that turns back mid-way turns the animals back too.
 // Draws only, never changes state.
 import { THEME } from './theme.js';
-import { oval } from './drawing.js';
+import { drawStamp, oval } from './drawing.js';
 import { groundAt } from './sim/terrain.js';
 import { col, hillFace, rnd, villageLanes } from './landscape.js';
 import { free } from './village-props.js';
@@ -183,9 +183,7 @@ export function drawAnimals(ctx, state, T, now, t) {
   const home = state.phase === 'night' || state.phase === 'lost';
   for (const list of [sheep(state, T), hillSheep(state, T)]) for (const sh of list) {
     sheepPose(sh, now, t, home, pose);
-    ctx.save(); ctx.translate(pose.x, pose.y); ctx.scale(A.scale, A.scale);
-    drawSheep(ctx, pose, now, sh.id);
-    ctx.restore();
+    drawStamp(ctx, sheepKey(pose, now, sh.id), pose.x, pose.y, t, paintSheep, sheepCode, A.box);
   }
   if (t >= 1) return;
   for (const h of henHouse(state, T)) {
@@ -199,13 +197,40 @@ export function drawAnimals(ctx, state, T, now, t) {
   ctx.globalAlpha = 1;
 }
 
+// NK-191 (60 FPS): a sheep is one still picture per facing, leg step (`A.legs` steps) and head height (`A.heads` steps).
+const sheepKeys = new Map();
+let sheepCode = 0;
+
+/** The picture key of a sheep pose; sets `sheepCode` (face, lying, leg step, head) for `paintSheep`. */
+export function sheepKey(p, now, id) {
+  const legs = p.lying || !p.moving ? (A.legs - 1) / 2 : Math.round((Math.sin(now * A.step + id) + 1) / 2 * (A.legs - 1));
+  const head = Math.round(p.graze * (A.heads - 1));
+  sheepCode = (((p.face > 0 ? 1 : 0) * 2 + (p.lying ? 1 : 0)) * A.legs + legs) * A.heads + head;
+  let key = sheepKeys.get(sheepCode);
+  if (!key) sheepKeys.set(sheepCode, key = 'sheep|' + sheepCode);
+  return key;
+}
+
+const still = {};
+
+/** The sheep picture around its feet (0, 0) for one `code` from `sheepKey`; n = 0 day, 1 night. */
+function paintSheep(ctx, n, code) {
+  const head = code % A.heads; const legs = Math.floor(code / A.heads) % A.legs; const rest = Math.floor(code / A.heads / A.legs);
+  still.face = rest >= 2 ? 1 : -1; still.lying = rest % 2 === 1; still.graze = head / (A.heads - 1);
+  const colors = {};
+  for (const k of KEYS) colors[k] = col(k, n);
+  colors.shadow = col('hillShade', n, 0.4);
+  ctx.save(); ctx.scale(A.scale, A.scale);
+  drawSheep(ctx, still, (legs / (A.legs - 1) * 2 - 1) * 1.1, colors);
+  ctx.restore();
+}
+
 /** A woolly sheep from the side: four legs, a cloud of wool, a dark face that dips to graze. Lying: no legs, head on the wool. */
-function drawSheep(ctx, p, now, id) {
+function drawSheep(ctx, p, step, paint) {
   const face = p.face;
   oval(ctx, 0.5, 0.8, 5.6, 1.8, paint.shadow);
   const by = p.lying ? -1.8 : -4;
   if (!p.lying) {
-    const step = p.moving ? Math.sin(now * A.step + id) * 1.1 : 0;
     ctx.fillStyle = paint.muzzle;
     for (const [lx, s] of [[-3, 1], [-1.4, -1], [1.6, 1], [3.2, -1]]) ctx.fillRect(lx - 0.5 + step * s, by + 1.6, 1, 2.6);
   }

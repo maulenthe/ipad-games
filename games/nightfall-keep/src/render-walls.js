@@ -70,6 +70,23 @@ export function wallPosterns(line, lanes, gates = []) {
 /** NK-162: a postern – an arched plank door in the wall, a lamp on a hook beside it (lit at night). */
 function drawPostern(ctx, x, y, stage, t, now, seed) {
   const P = THEME.wall.postern;
+  // NK-191 (60 FPS): door, arch and hook are one still picture per stage; the lamp and its light stay live.
+  drawStamp(ctx, posternKeys[stage], x, y, t, paintPostern, stage, P.box);
+  const lx = x + P.half + P.lamp * 0.45; const ly = y - P.lampHeight;
+  if (t > 0.05) {
+    const f = 1 + THEME.wall.torch.flicker * Math.sin(now * 7 + seed);
+    drawPool(ctx, lx, y + 3, P.poolR, P.poolR * 0.55, P.pool * t * f);
+    drawPool(ctx, lx, ly + 3, P.poolR * 0.4, P.poolR * 0.4, P.pool * t * f);
+  }
+  oval(ctx, lx, ly + 3.5, 2.8, 3.4, t > 0.05 ? THEME.landscape.lamp : col('bridgeDark', t));
+}
+
+const posternKeys = { wood: 'postern|wood', stone: 'postern|stone', fort: 'postern|fort' };
+
+/** The postern picture around its foot (0, 0); t = 0 day, 1 night. */
+function paintPostern(ctx, t, stage) {
+  const P = THEME.wall.postern;
+  const x = 0; const y = 0;
   const w = P.half; const h = P.height[stage];
   const stone = stage !== 'wood';
   const top = y - h;
@@ -95,16 +112,9 @@ function drawPostern(ctx, x, y, stage, t, now, seed) {
     ctx.beginPath(); ctx.moveTo(x - w - 4, top + 2); ctx.lineTo(x, top - P.roof); ctx.lineTo(x + w + 4, top + 2); ctx.closePath(); ctx.fill();
     ctx.fillStyle = col('bridgeDark', t); ctx.fillRect(x - w - 4, top + 1, 2 * w + 8, 1.6);
   }
-  // The lamp on its hook, warm at night.
-  const lx = x + w + P.lamp * 0.45; const ly = y - P.lampHeight;
+  // The hook for the lamp.
   ctx.fillStyle = col('bridgeDark', t);
-  ctx.fillRect(x + w + 1, ly - 1, P.lamp * 0.45 - 1, 1.4);
-  if (t > 0.05) {
-    const f = 1 + THEME.wall.torch.flicker * Math.sin(now * 7 + seed);
-    drawPool(ctx, lx, y + 3, P.poolR, P.poolR * 0.55, P.pool * t * f);
-    drawPool(ctx, lx, ly + 3, P.poolR * 0.4, P.poolR * 0.4, P.pool * t * f);
-  }
-  oval(ctx, lx, ly + 3.5, 2.8, 3.4, t > 0.05 ? THEME.landscape.lamp : col('bridgeDark', t));
+  ctx.fillRect(x + w + 1, y - P.lampHeight - 1, P.lamp * 0.45 - 1, 1.4);
 }
 
 /** Where a point lies against a wall line: `d` along it (clamped to the line) and `off` its distance from it. */
@@ -735,16 +745,17 @@ export function drawStakes(ctx, a, b, t, gates = [], hide = []) {
 /** A gate seen from the front: two posts (wood) or two stone towers astride the road, a door or portcullis between them.
  * Damage shows on the door: planks missing with smoke (cracks in stone), broken open with fire. When hit (`hit` = seconds left)
  * the gate shakes and its door glows red – no white block, so the stage and the damage stay readable (NK-120). */
-export function drawGate(ctx, { x: x0, y, stage, damage, hit }, t, glow, now = 0) {
+export function drawGate(ctx, gate, t, glow, now = 0) {
+  const { x: x0, y, stage, damage, hit } = gate;
   const x = hit > 0 ? x0 + hitShake(hit, CONFIG.fx.hitFlash) : x0;
   const G = THEME.wall.gate[stage];
   const { half, height, post } = G;
   const stone = stage !== 'wood';
   const broken = damage === 'fire' || damage === 'ruin';
   const doorTop = y - height * 0.62; const dw = half - post / 2;
-  oval(ctx, x + 4, y + 6, half + post, 9, col('hillShade', t, 0.45));
-  if (stone) drawStoneGate(ctx, x, y, stage, damage, broken, doorTop, dw, t);
-  else drawWoodGate(ctx, x, y, damage, broken, doorTop, dw, t);
+  // NK-191 (60 FPS): the gate itself is one still picture per stage, damage and stone pattern; door glow and torches stay live.
+  const key = 'gate|' + stage + '|' + (damage ?? '') + '|' + (stone ? gateSeed(x0, y) : 0);
+  drawStamp(ctx, key, x, y, t, paintGate, gate, THEME.wall.gate.box);
   if (hit > 0) {
     ctx.globalAlpha = THEME.hit.doorAlpha * Math.min(1, hit / CONFIG.fx.hitFlash); ctx.fillStyle = THEME.hit.door;
     ctx.beginPath(); doorPath(ctx, x, y, dw, doorTop, stone); ctx.fill();
@@ -761,6 +772,19 @@ export function drawGate(ctx, { x: x0, y, stage, damage, hit }, t, glow, now = 0
       oval(ctx, px, py, 2.5 * f, 4.5 * f, THEME.accent.fire);
     }
   }
+}
+
+/** The stone pattern of a gate follows its place on the map (always from the unshaken spot). */
+const gateSeed = (x, y) => (x * 3 + y) | 0;
+
+/** The gate picture around its foot (0, 0): shadow, then the wooden or stone gate; n = 0 day, 1 night. */
+function paintGate(ctx, n, { x, y, stage, damage }) {
+  const { half, height, post } = THEME.wall.gate[stage];
+  const broken = damage === 'fire' || damage === 'ruin';
+  const doorTop = -height * 0.62; const dw = half - post / 2;
+  oval(ctx, 4, 6, half + post, 9, col('hillShade', n, 0.45));
+  if (stage !== 'wood') drawStoneGate(ctx, 0, 0, stage, damage, broken, doorTop, dw, n, gateSeed(x, y));
+  else drawWoodGate(ctx, 0, 0, damage, broken, doorTop, dw, n);
 }
 
 /** The door opening: a flat wooden arch, or a round stone arch. */
@@ -832,9 +856,9 @@ export function portcullisDrop(t) {
 
 /** NK-171: a stone gatehouse – coursed gate wall with a round arch of voussoirs and a keystone, a wooden portcullis with iron
  * spikes (raised by day, down at night), two square towers with merlons (fortified: pointed roofs and a pennant). */
-function drawStoneGate(ctx, x, y, stage, damage, broken, doorTop, dw, t) {
+function drawStoneGate(ctx, x, y, stage, damage, broken, doorTop, dw, t, seed) {
   const M = THEME.masonry; const G = THEME.wall.gate[stage]; const { half, height, post } = G;
-  const depth = post * M.gate.depth; const seed = (x * 3 + y) | 0;
+  const depth = post * M.gate.depth;
   const rect = (x0, y0, x1, y1) => [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }];
   const wallH = height * 0.8; const front = y - 1;
   drawMasonry(ctx, rect(x - half, front - depth * 0.8, x + half, front), wallH, t, seed);
