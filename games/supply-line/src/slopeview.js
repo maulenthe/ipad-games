@@ -1,7 +1,7 @@
 import { THEME, tint } from './theme.js';
 import { CONFIG } from './config.js';
 import { TERRAIN } from './sim/map.js';
-import { edgeBlocks, gullies, screeBand, drawRocks, drawStones, tileHash } from './mountainview.js';
+import { edgeBlocks, edgeWander, gullies, screeBand, drawRocks, drawStones, tileHash } from './mountainview.js';
 
 /** Downhill direction of a map's slopes as a unit step in tiles (map.slopeFall, default south). */
 export function slopeFall(map) {
@@ -108,18 +108,25 @@ function slopeFrame(map, [c0, r0, w, h]) {
 function drawSlopeDay(g, map, rect, T, H) {
   const [c0, r0, w, h] = rect;
   const { at, D, B, along } = slopeFrame(map, rect);
+  const R = H.rock; // only Bergpass draws a day slope (winter slopes are glaciers, winterview.js)
+  const lip = R.wander + R.lipOver; // Art 16.12., 19:37: the edge wanders onto the plateau (AJ1 stone colour)
   const box = (u0, u1, v0, v1) => {
     const [ax, ay] = at(u0, v0);
     const [bx, by] = at(u1, v1);
     return [Math.min(ax, bx) * T, Math.min(ay, by) * T, Math.abs(bx - ax) * T, Math.abs(by - ay) * T];
   };
+  // clip: the slope rect (`up` tiles more uphill for the wandering edge) without its path tiles
+  const clip = (up) => {
+    const [x, y, bw, bh] = box(-up, D, 0, B);
+    g.beginPath();
+    g.rect(x, y, bw, bh);
+    for (let r = Math.floor(y / T); r < Math.ceil((y + bh) / T); r++) {
+      for (let c = Math.floor(x / T); c < Math.ceil((x + bw) / T); c++) if (map.terrainAt(c, r) === TERRAIN.path) g.rect(c * T, r * T, T, T);
+    }
+    g.clip('evenodd');
+  };
   g.save();
-  g.beginPath();
-  g.rect(c0 * T, r0 * T, w * T, h * T);
-  for (let r = r0; r < r0 + h; r++) {
-    for (let c = c0; c < c0 + w; c++) if (map.terrainAt(c, r) === TERRAIN.path) g.rect(c * T, r * T, T, T);
-  }
-  g.clip('evenodd');
+  clip(0);
   // an end of the band inside the map fades over `soft` tiles; an end on the map edge stays full
   const [s0x, s0y] = at(0, 0);
   const [s1x, s1y] = at(0, B);
@@ -134,13 +141,33 @@ function drawSlopeDay(g, map, rect, T, H) {
   foot.addColorStop(1, tint(H.face, 0));
   g.fillStyle = foot;
   g.fillRect(...box(0, D, v0, v1));
-  // POLISH AF rest: a shadow band just under the edge, downhill – the land steps down here
-  const [sx, sy] = at(H.shade.w, 0);
-  const shade = g.createLinearGradient(tx * T, ty * T, sx * T, sy * T);
-  shade.addColorStop(0, H.shade.color);
-  shade.addColorStop(1, tint(H.shade.color, 0));
-  g.fillStyle = shade;
-  g.fillRect(...box(0, H.shade.w, 0, B));
+  g.restore();
+  g.save();
+  clip(lip);
+  // the wandering edge: face colour above the straight edge, then the stone back down to the wandering line
+  g.fillStyle = H.face;
+  g.fillRect(...box(-lip, 0, 0, B));
+  g.fillStyle = H.plateau.color;
+  g.beginPath();
+  g.moveTo(...at(-lip, 0).map((t) => t * T));
+  g.lineTo(...at(-lip, B).map((t) => t * T));
+  for (let v = B; v > -R.lipStep / 2; v -= R.lipStep) g.lineTo(...at(edgeWander(Math.max(0, v), R), Math.max(0, v)).map((t) => t * T));
+  g.closePath();
+  g.fill();
+  // POLISH AF rest: a shadow band just under the edge, downhill – the land steps down here (it follows the edge)
+  for (let v = 0; v < B; v += R.lipStep) {
+    const e = edgeWander(v + R.lipStep / 2, R);
+    const [ax, ay] = at(e, 0);
+    const [sx, sy] = at(e + H.shade.w, 0);
+    const shade = g.createLinearGradient(ax * T, ay * T, sx * T, sy * T);
+    shade.addColorStop(0, H.shade.color);
+    shade.addColorStop(1, tint(H.shade.color, 0));
+    g.fillStyle = shade;
+    g.fillRect(...box(e, e + H.shade.w, v, Math.min(B, v + R.lipStep)));
+  }
+  g.restore();
+  g.save();
+  clip(0);
   for (const [va, vb] of [[v0, 0], [v1, B]]) {
     if (va === vb) continue;
     const [ax, ay] = at(0, va);
@@ -159,7 +186,7 @@ function drawSlopeDay(g, map, rect, T, H) {
   for (const [x0, y0, cx, cy, x1, y1] of gullies(map, B, at, T, H.gully)) { g.moveTo(x0, y0); g.quadraticCurveTo(cx, cy, x1, y1); }
   g.stroke();
   drawStones(g, screeBand(map, B, at, T, H.scree, 21), H.scree);
-  drawRocks(g, edgeBlocks(map, B, at, along, T, H.rock), T, H.rock);
+  drawRocks(g, edgeBlocks(map, B, at, along, T, R), T, R);
   g.restore();
 }
 

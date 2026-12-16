@@ -144,6 +144,20 @@ export function screeBand(map, breadth, at, T, S, seed) {
   return out;
 }
 
+/**
+ * Art 16.12., 19:37 (Bergpass rest AJ, `POLISH.md`): the top edge wanders across the fall line by up to ±`R.wander`
+ * tiles – one value per tile along the edge, eased in between – so it runs as a grown edge, not as a wall in one column.
+ * Returns the shift in tiles downhill (u) at v; 0 without `R.wander`.
+ */
+export function edgeWander(v, R) {
+  if (!R.wander) return 0;
+  const i = Math.floor(v);
+  const m = (1 - Math.cos((v - i) * Math.PI)) / 2;
+  const a = tileHash(i, 0, 31) * 2 - 1;
+  const b = tileHash(i + 1, 0, 31) * 2 - 1;
+  return R.wander * (a + (b - a) * m);
+}
+
 /** AF1: the rock blocks along the top edge of a slope, `R.every` tiles apart on average (never a fixed step). */
 export function edgeBlocks(map, breadth, at, along, T, R) {
   const out = [];
@@ -151,14 +165,15 @@ export function edgeBlocks(map, breadth, at, along, T, R) {
     const h = (k) => tileHash(i, k, 5);
     const len = lerp(R.len[0], R.len[1], h(7));
     const deep = lerp(R.depth[0], R.depth[1], h(8));
-    const [c, r] = at(deep / 2 - R.over, v + len / 2);
+    const shift = edgeWander(v + len / 2, R);
+    const [c, r] = at(deep / 2 - R.over + shift, v + len / 2);
     v += R.every * (0.7 + 0.6 * h(9));
     if (map.terrainAt(Math.floor(c), Math.floor(r)) === TERRAIN.path) continue;
     out.push(rockOutline(c * T, r * T, len * T, deep * T, along, h));
     // POLISH AF rest (ART AJ2): every other block gets a shorter one `row2.down` tiles downhill, after it – two staggered rows
     if (!R.row2 || i % 2) continue;
     const len2 = lerp(R.row2.len[0], R.row2.len[1], h(10));
-    const [c2, r2] = at(deep / 2 - R.over + R.row2.down, v - len2 / 2);
+    const [c2, r2] = at(deep / 2 - R.over + R.row2.down + edgeWander(v - len2 / 2, R), v - len2 / 2);
     if (map.terrainAt(Math.floor(c2), Math.floor(r2)) !== TERRAIN.path) out.push(rockOutline(c2 * T, r2 * T, len2 * T, deep * T, along, (k) => h(k + 20)));
   }
   return out;

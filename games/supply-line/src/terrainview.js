@@ -132,10 +132,10 @@ export function heapSpots(map, f) {
 
 
 /** Closed wobbly ring around (cx, cy): radius R px, wobble w[k] at the knots, cosine-blended between them. */
-function domeRing(g, cx, cy, R, w) {
+function domeRing(g, cx, cy, R, w, add = false) {
   const n = w.length;
   const steps = n * 8;
-  g.beginPath();
+  if (!add) g.beginPath(); // add: append the ring to the current path (a clip with a hole)
   for (let i = 0; i <= steps; i++) {
     const a = (i / steps) * TAU;
     const u = (a / TAU) * n;
@@ -175,28 +175,35 @@ function drawDomes(g, map, T, f) {
   }
 }
 
-/** ART AJ3: the rings as stacked layers, each with a light edge top left and a shadow edge bottom right. */
+/**
+ * ART AJ3: the rings as stacked cardboard layers. Each layer casts a crescent of shadow `drop` tiles down right onto
+ * the one below (outside its own ring – no line around it), is a little lighter, and has a light edge top left
+ * (Art 16.12., 19:37: „nur Licht- und Schattenkante“, the rings no longer read as contour lines).
+ */
 function domeLayers(g, cx, cy, R, w, f, T) {
-  const half = (light) => { // clip to the half plane above (light) or below the diagonal through the centre
-    const k = 2 * R;
-    g.beginPath(); g.moveTo(cx + k, cy - k); g.lineTo(cx - k, cy + k);
-    if (light) g.lineTo(cx - k, cy - k); else g.lineTo(cx + k, cy + k);
-    g.closePath(); g.clip();
-  };
+  const k = 2 * R;
+  const off = f.drop * T;
   for (let i = 0; i < f.rings; i++) {
     const r = R - i * f.gap * T;
+    g.save();
+    g.beginPath();
+    g.rect(cx - k, cy - k, 2 * k, 2 * k);
+    domeRing(g, cx, cy, r, w, true);
+    g.clip('evenodd'); // outside this ring only
+    g.fillStyle = f.edgeShade;
+    domeRing(g, cx + off, cy + off, r, w);
+    g.fill();
+    g.restore();
     g.fillStyle = f.layer;
     domeRing(g, cx, cy, r, w);
     g.fill();
-    for (const light of [false, true]) {
-      g.save();
-      half(light);
-      g.strokeStyle = light ? f.edgeLight : f.edgeShade;
-      g.lineWidth = light ? 1 : f.edgeShadeW;
-      domeRing(g, cx, cy, r, w);
-      g.stroke();
-      g.restore();
-    }
+    g.save();
+    g.beginPath(); g.moveTo(cx + k, cy - k); g.lineTo(cx - k, cy + k); g.lineTo(cx - k, cy - k); g.closePath(); g.clip();
+    g.strokeStyle = f.edgeLight;
+    g.lineWidth = 1;
+    domeRing(g, cx, cy, r, w);
+    g.stroke();
+    g.restore();
   }
 }
 

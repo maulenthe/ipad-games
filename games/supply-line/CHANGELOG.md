@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.367.1 – 2026-12-16 · Bergpass: Die Kante ist gewachsen, die Kuppen sind Schichten
+- **Die Felskante am Bergpass läuft nicht mehr schnurgerade.** Sie springt Feld für Feld ein Stück vor und zurück, die Felsblöcke sind kleiner und unterschiedlich groß. Der Schatten darunter folgt der Kante. Sie liest sich jetzt als gewachsener Hang, nicht als Mauer.
+- **Oben ist es etwas dunkler als im Tal.** Die Steinheide auf der Hochebene ist einen Hauch dunkler als die grüne Wiese unten. So trennt man oben und unten noch schneller.
+- **Die Kuppen sehen aus wie ein Pappmodell.** Jede Schicht wirft unten rechts einen kleinen Schatten auf die nächste und ist etwas heller. Die feinen Ringlinien sind weg.
+- Nur das Bild ändert sich. Regeln, Wege und Balance bleiben gleich.
+
 ## v0.367.0 – 2026-12-16 · Der Tross trägt seine Beute offen
 - **Der Trosswagen sieht jetzt aus wie ein feindlicher Aufzieh-Karren:** dunkles Eisen mit oranger Unterkante, Zahnräder mit Messingrand und hinten derselbe Messing-Schlüssel wie bei den Läufern. Vorher sah er aus wie ein Bauernwagen der Landschaft.
 - **Man sieht, was er geladen hat:** 3 offene Kisten voller Bolzen, in der Farbe der Bolzen in deinem Netz. Das lohnt sich zu jagen – stelle die Türme am Pfadende auf „Stärkster“.

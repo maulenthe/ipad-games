@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { drawSlopes } from '../src/slopeview.js';
-import { edgeBlocks, screeBand, gullies } from '../src/mountainview.js';
+import { edgeBlocks, edgeWander, screeBand, gullies } from '../src/mountainview.js';
 import { THEME, biomeOf } from '../src/theme.js';
 import { getMap, TERRAIN } from '../src/sim/map.js';
 
@@ -37,11 +37,11 @@ test('AF colours: face Boden −3 … −6 L*, rock edge L* 55–62 (lighter tha
 test('AF1: a chain of rock blocks on the top edge – no fixed step, jutting a little onto the plateau', () => {
   const blocks = edgeBlocks(map, h, at, [0, 1], T, { ...H.rock, row2: null }); // the top row (AJ2 adds a second one)
   assert.ok(blocks.length >= (h / H.rock.every) * 0.7 && blocks.length <= (h / H.rock.every) * 1.3, `${blocks.length} blocks`);
-  const top = (c0 + w) * T;
   for (const b of blocks) {
     const xs = b.map(([x]) => x);
+    const top = (c0 + w - edgeWander((b.reduce((s, [, y]) => s + y, 0) / b.length) / T - r0, H.rock)) * T; // the wandering edge
     assert.ok(Math.max(...xs) > top && Math.max(...xs) <= top + 0.2 * T, 'juts onto the plateau');
-    assert.ok(Math.min(...xs) >= top - 0.4 * T, 'stays at the edge');
+    assert.ok(Math.min(...xs) >= top - 0.5 * T, 'stays at the edge');
   }
   // no grid: no 8 gaps in a row (> 3 tiles at 0.4) of the same size
   const ys = blocks.map((b) => b.reduce((s, [, y]) => s + y, 0) / b.length);
@@ -82,7 +82,7 @@ test('AF1: by day no wedges – face, gullies, scree, rock', () => {
   });
   drawSlopes(ctx, map, T);
   assert.ok(!fills.includes(H.color), 'no wedge');
-  assert.deepEqual(fills, [H.scree.color, H.rock.shadow, H.rock.fill]);
+  assert.deepEqual(fills, [H.plateau.color, H.scree.color, H.rock.shadow, H.rock.fill], 'the stone lip of the wandering edge, then scree and rock');
 });
 
 test('AF4: the massif by day – light faces, a scree fan at its foot (1 tile, inside the block width)', async () => {
@@ -197,11 +197,12 @@ function recorder() {
 }
 
 // ART AJ (Art 16.12.): „Grünes Tal, steinerne Höhe“ – the plateau is stone, the slope a ramp between the colours.
-test('AJ1: the plateau is stone heath – valley L* ±1, hue ≥ 18° away; from the edge to the map border, fading in the south', async () => {
+test('AJ1: the plateau is stone heath – valley −2 … −4 L*, hue ≥ 18° away; from the edge to the map border, fading in the south', async () => {
   const { drawPlateau } = await import('../src/slopeview.js');
   const D = biomeOf(map.look);
   const P = H.plateau;
-  assert.ok(Math.abs(Lstar(P.color) - Lstar(D.ground)) <= 1, `L* ${Lstar(P.color).toFixed(1)} vs ${Lstar(D.ground).toFixed(1)}`);
+  const dL = Lstar(P.color) - Lstar(D.ground); // Grenze AJ (Art 16.12., 19:37): a little darker, never lighter
+  assert.ok(dL <= -2 && dL >= -4, `plateau ${dL.toFixed(1)} L* against the valley`);
   const dh = Math.abs(hue(P.color) - hue(D.ground));
   assert.ok(dh >= 18, `hue ${dh.toFixed(1)}°`);
   const { ctx, rects, arcs } = recorder();
@@ -223,14 +224,30 @@ test('AJ2: the face ramps from the edge colour to the valley; a second, shorter 
   assert.ok(dFace <= -3 && dFace >= -6, `face ${dFace.toFixed(1)}`);
   const blocks = edgeBlocks(map, h, at, [0, 1], T, H.rock);
   const top = (c0 + w) * T;
-  const low = blocks.filter((b) => Math.max(...b.map(([x]) => x)) <= top);
+  const edge = (b) => top - edgeWander((b.reduce((s2, [, y]) => s2 + y, 0) / b.length) / T - r0, H.rock) * T; // wandering
+  const low = blocks.filter((b) => Math.max(...b.map(([x]) => x)) <= edge(b));
   assert.ok(low.length >= blocks.length / 4 && low.length < blocks.length / 2, `${low.length} of ${blocks.length} blocks in the second row`);
-  for (const b of low) assert.ok(Math.min(...b.map(([x]) => x)) >= top - (H.rock.row2.down + 0.4) * T, 'just under the edge');
+  for (const b of low) assert.ok(Math.min(...b.map(([x]) => x)) >= edge(b) - (H.rock.row2.down + 0.4) * T, 'just under the edge');
   const { ctx, rects } = recorder();
   drawSlopes(ctx, map, T);
-  const shade = rects.find((r) => r.style?.stops?.[0]?.[1] === H.shade.color);
-  assert.ok(shade, 'a shadow band under the edge');
-  assert.ok(Math.abs(shade.w - H.shade.w * T) < 1e-6 && Math.abs(shade.x - (top - H.shade.w * T)) < 1e-6, 'downhill (west) of the edge');
+  const shades = rects.filter((r) => r.style?.stops?.[0]?.[1] === H.shade.color);
+  assert.ok(shades.length >= h / H.rock.lipStep, 'a shadow band under the edge, in pieces along it');
+  for (const s of shades) {
+    const e = edgeWander((s.y + s.h / 2) / T - r0, H.rock);
+    assert.ok(Math.abs(s.w - H.shade.w * T) < 1e-6 && Math.abs(s.x - (top - (e + H.shade.w) * T)) < 0.1 * T, 'downhill (west) of the wandering edge');
+  }
+});
+
+// Art 16.12., 19:37 (Bergpass rest AJ, POLISH): „Mauer, nicht Stufe“ – the edge must not stand in one column.
+test('AJ rest: the rock edge wanders ±0.2 tiles along its length (a grown edge, not a wall)', () => {
+  const shifts = Array.from({ length: h * 10 }, (_, i) => edgeWander(i / 10, H.rock));
+  assert.ok(Math.max(...shifts.map(Math.abs)) <= H.rock.wander + 1e-9, 'never more than the wander');
+  assert.ok(Math.max(...shifts) - Math.min(...shifts) >= H.rock.wander, `spread ${(Math.max(...shifts) - Math.min(...shifts)).toFixed(2)} tiles`);
+  for (let i = 1; i < shifts.length; i++) assert.ok(Math.abs(shifts[i] - shifts[i - 1]) < 0.1, 'eased, no jumps');
+  const blocks = edgeBlocks(map, h, at, [0, 1], T, { ...H.rock, row2: null });
+  const outer = blocks.map((b) => Math.max(...b.map(([x]) => x)));
+  assert.ok(Math.max(...outer) - Math.min(...outer) >= 0.25 * T, 'the outer rock line is not straight');
+  for (const k of ['len', 'depth']) assert.ok(H.rock[k][0] >= 0.25 && H.rock[k][1] <= 0.4, `blocks 0.25–0.4 tiles (${k})`);
 });
 
 test('AJ3: the domes are cardboard layers – at most 4, the top ≤ ground + 6 L*, no contour line', () => {
