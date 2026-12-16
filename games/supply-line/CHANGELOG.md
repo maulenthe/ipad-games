@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.359.11 – 2026-12-16 · Platz für den nächsten Plan
+- **Im Spiel ändert sich nichts.** Die Meldung unter der Kopfleiste (eine Meldung zur Zeit, wartet hinter Fenstern und dem Wellen-Banner) hat eine eigene Datei. Die HUD-Datei hatte 1.497 von 1.500 erlaubten Zeilen; jetzt hat sie 1.405. So passt die nächste Probe („Ein Plan mit Preis“, ab 17.12.) in das HUD, ohne dass vorher umgebaut werden muss.
+
 ## v0.359.10 – 2026-12-16 · Ein Rat neben „Flak ›“
 - **Gletscher vor Welle 20: Neben „Flak ›“ (oder „Mine ›“) steht kein zweiter Rat mehr.** Vorher stand darunter zusätzlich „Dein Gold kann die Welle halten · Baue aus oder baue neu“ – ein Rat ohne Ziel. Führt die Vorschau mit einem Knopf zu einem Bauplatz, ist dieser Knopf der eine Rat.
 

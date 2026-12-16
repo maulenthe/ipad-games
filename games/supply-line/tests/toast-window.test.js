@@ -20,8 +20,9 @@ test('toast waits when the window reaches the top edge (research window at 1180 
 
 test('UI holds a toast while a window covers it and shows it again when the window closes', () => {
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
-  assert.match(ui, /toastFitsAbove\(/);
-  assert.match(ui, /function holdToast\(/);
+  const toasts = readFileSync(new URL('../src/toastview.js', import.meta.url), 'utf8');
+  assert.match(toasts, /toastFitsAbove\(/);
+  assert.match(toasts, /function holdToast\(/);
   assert.match(ui, /function closeModal\(\) \{[\s\S]*?releaseToast\(\);/);
   const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
   assert.match(css, /\.toast\.top \{[^}]*top:/);
@@ -29,7 +30,7 @@ test('UI holds a toast while a window covers it and shows it again when the wind
 
 test('UI checks the room again when a taller window replaces a small one (menu → Kampagne)', () => {
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
-  assert.match(ui, /function toastRoom\(\)/);
+  assert.match(readFileSync(new URL('../src/toastview.js', import.meta.url), 'utf8'), /function toastRoom\(\)/);
   assert.match(ui, /\} else fitToast\(\);/);
   assert.match(ui, /requestAnimationFrame\(fitToast\);/);
   // The size class (e.g. „maps“ at 92 % height) comes after openModal: the room is checked again then.

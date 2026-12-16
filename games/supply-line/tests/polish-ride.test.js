@@ -19,11 +19,10 @@ test('train from below: loco and kit badge stop under the name box', () => {
   assert.equal(trainEnd(to, 1, 0, 16, null), 16, 'no name box: the ring edge');
 });
 
-test('toast keeps a number and its unit together', () => {
-  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+test('toast keeps a number and its unit together', async () => {
+  const ui = readFileSync(new URL('../src/toastview.js', import.meta.url), 'utf8');
   assert.match(ui, /toast\.textContent = keepUnits\(m\.text\)/);
-  const src = ui.match(/const keepUnits = (\(text\) => .+);/)[1];
-  const keepUnits = (0, eval)(src);
+  const { keepUnits } = await import('../src/toastview.js');
   assert.equal(keepUnits('Rank I · +10 % damage'), 'Rank I · +10 % damage');
   assert.equal(keepUnits('3 von 17 ♥ bleiben · 12 s'), '3 von 17 ♥ bleiben · 12 s');
 });

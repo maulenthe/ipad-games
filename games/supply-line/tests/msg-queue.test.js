@@ -78,9 +78,10 @@ test('a window holds the toast with its time left; a new match clears everything
 });
 
 test('ui.js shows toasts through the queue under the goal bar, the tip waits; main.js pumps every frame', () => {
-  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  const ui = readFileSync(new URL('../src/toastview.js', import.meta.url), 'utf8');
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.match(readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8'), /createToasts\(root, \{ goalBtn, bossBar, bossCard, reportChip, unlockCard, banner, hint \}, \(\) => modal\)/);
   assert.match(ui, /offerMsg\(msgs, \{ text, ms, bad, info: soft, tag \}/);
   assert.match(ui, /for \(const node of \[goalBtn, bossBar, bossCard\]\)/);
   assert.match(ui, /hint\.classList\.add\('yield'\)/);

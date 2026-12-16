@@ -17,7 +17,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 > **Gemessen, nicht gebaut (v0.351.0):** HQ mit Weiche auf Polarnacht (`tests/polar-ways-try.mjs`): Brücke 7 ♥ → Leitstelle 5, Zeughaus 11; Eisern mit Zeughaus 1 ♥ statt L22. Aber das Gold im HQ ersetzt Stufe 3 und Feuer: `polarnacht.test.js` (Meisterstufe, Feuer am Osttor), `brood.test.js`, `finale.test.js` brechen. Depot-Weiche dort: Brücke 2–3 ♥. Polarnacht bleibt ohne Weichen.
 > **Offen danach:** Kette C mit gefrorenem Öl auf Nordlager/Gletscher erst prüfen, wenn Feuer dort im Marsch etwas ändert (heute nicht in der Polarnacht). Frostsee-Finale: Plan bräuchte Nachschub statt Türme (`emptyCause` leer).
 > **Proben offen:** „Werk mit Weiche“ (fällt bei QA ≤ 5/10). **Eingefroren:** „★ als Tausch“ (nur Frostsee, `swapTrialStart`/`swapPreview`; CEO 15.12.), „Die Tasche wird leer“ (nur Gletscher, `deplete.ore`; CEO 15.12.; QA neu 6/10, Verständlichkeit 8/10 – bleibt eingefroren).
-> **Regeln:** Code-Atlas am Ziel – keine Datei über 1.500 Zeilen (`main.js` 1.434, `code-size.test.js`), Neues in eigene Dateien. Messwerkzeuge: `tests/finale-try.mjs`, `tests/callnow-try.mjs`, `tests/glacier-mid-try.mjs`, `tests/polar-ways-try.mjs`.
+> **Regeln:** Code-Atlas am Ziel – keine Datei über 1.500 Zeilen (`main.js` 1.434, `ui.js` 1.405 seit v0.359.11: Meldung in `toastview.js`; `code-size.test.js`), Neues in eigene Dateien. Messwerkzeuge: `tests/finale-try.mjs`, `tests/callnow-try.mjs`, `tests/glacier-mid-try.mjs`, `tests/polar-ways-try.mjs`.
 > Ältere Stand-Notizen: Git-Historie von `BACKLOG.md` und `BACKLOG_ARCHIV.md`.
 
 ## Später

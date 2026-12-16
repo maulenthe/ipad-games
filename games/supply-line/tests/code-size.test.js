@@ -6,11 +6,13 @@ import { readFileSync } from 'node:fs';
 
 const lines = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8').split('\n').length;
 
-test('Code-Atlas: ui.js stays at 1500 lines or less; the wave preview and the choice windows live in their own files', () => {
+test('Code-Atlas: ui.js stays at 1500 lines or less; the wave preview, the choice windows and the toast live in their own files', () => {
   assert.ok(lines('ui.js') <= 1500, `ui.js ${lines('ui.js')} lines`);
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
   assert.match(ui, /import \{ previewNodes \} from '\.\/previewview\.js';/);
   assert.match(ui, /import \{ createChoiceWindows \} from '\.\/choicewindow\.js';/);
+  assert.match(ui, /import \{ createToasts \} from '\.\/toastview\.js';/); // Scheibe 16.12.: the toast queue
+  assert.doesNotMatch(ui, /function (placeToast|toastRoom|holdToast)\(/);
 });
 
 test('Code-Atlas: render.js stays at 1400 lines or less – upgrade moments, build ghost, dry marks, enemies and map text live in their own files', () => {

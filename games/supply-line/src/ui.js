@@ -1,7 +1,7 @@
 // DOM HUD + menus. Large touch targets, German texts.
 import { GAME, CONFIG } from './config.js';
-import { toastFitsAbove, bottomRoom, waveMeetsBar, cancelFit } from './dodge.js';
-import { createMsgQueue, offerMsg, pumpMsg, holdMsg, clearMsgs, dropMsgs, replaceMsg, yieldMsg } from './msgqueue.js';
+import { bottomRoom, waveMeetsBar, cancelFit } from './dodge.js';
+import { createToasts } from './toastview.js';
 import { drawMapPlan, drawEmblem } from './render.js';
 import { chainsOf, stripCss, TOWER_OF_CHAIN } from './hallview.js';
 import { reportHead } from './sim/stats.js';
@@ -343,8 +343,7 @@ export function createUI(root, handlers) {
   function showBanner(title, sub, ms) {
     bannerTitle.textContent = title;
     bannerSub.textContent = sub ?? '';
-    // POLISH 2 (Messingküste W1: the start toast lay on „Welle 1“): the banner takes the place, the toast waits.
-    if (yieldMsg(msgs, nowS(), CONFIG.toast.queue.rest)) renderToast();
+    yieldToBanner(); // POLISH 2: the banner takes the place, the toast waits
     banner.classList.add('show');
     clearTimeout(bannerTimer);
     bannerTimer = setTimeout(() => banner.classList.remove('show'), ms);
@@ -803,97 +802,10 @@ export function createUI(root, handlers) {
     setTimeout(() => node.classList.remove('unlock-fx'), 2600);
   }
 
-  // --- Toast ---------------------------------------------------------------
-  // UX U6 „Eine Meldung zur Zeit“ (CEO/Gesellschafter 03.12.): one toast on one place – under the goal bar (and under the
-  // boss bar), where the tip and the wave banner stand. The queue (src/msgqueue.js) decides what shows: a reply to the
-  // player's tap at once, information (soft) one after the other. While a toast shows, the tip waits.
-  const toast = el('div', { class: 'toast' });
+  // --- Toast: one message at a time under the top bars (U6) – toastview.js -------------------------------
+  const { toast, showToast, renderToast, tickToasts, fitToast, dropToast, replaceToast, dropToasts, releaseToast, yieldToBanner } =
+    createToasts(root, { goalBtn, bossBar, bossCard, reportChip, unlockCard, banner, hint }, () => modal);
   root.append(toast, shiftChip, mileChip, landChip);
-  const msgs = createMsgQueue();
-  const nowS = () => performance.now() / 1000;
-  let windowHeld = false; // a window took the toast's room: the queue waits until it is closed
-  /** U6: information waits while a card stands in the place (stage card, wave banner, boss card) or a window has no room. */
-  function toastBlocked() {
-    return windowHeld || !unlockCard.classList.contains('hidden') || banner.classList.contains('show') || !bossCard.classList.contains('hidden');
-  }
-  /** U6: the toast's place is one gap under the lowest bar at the top (goal bar, boss bar, boss card). */
-  function placeToast() {
-    if (!toast.classList.contains('show') || toast.classList.contains('top')) { toast.style.top = ''; return; }
-    const top = root.getBoundingClientRect().top;
-    let y = 0;
-    for (const node of [goalBtn, bossBar, bossCard]) {
-      if (node.classList.contains('hidden')) continue;
-      const r = node.getBoundingClientRect();
-      if (r.height) y = Math.max(y, r.bottom - top);
-    }
-    // QA 15.12. (Gletscher W3): a long report chip („Welle 2 geschafft · ⌂ 2 · nächstes in …“) reaches under the
-    // toast – the toast then stands below the chip, never on its text.
-    if (!reportChip.classList.contains('hidden')) {
-      const c = reportChip.getBoundingClientRect();
-      const m = toast.getBoundingClientRect();
-      if (c.height && c.right > m.left && c.left < m.right) y = Math.max(y, c.bottom - top);
-    }
-    toast.style.top = `${Math.round(y + CONFIG.toast.below)}px`;
-  }
-  /** POLISH (QA 07.12., Rang-Meldung „+10“ | „% damage“): a number and its unit (%, ♥, s) never break apart. */
-  const keepUnits = (text) => String(text).replace(/(\d) (%|♥|s\b)/g, '$1\u00a0$2');
-  /** soft: information (the game tells it by itself) – it waits for its turn. Else a reply to a tap: it shows at once. */
-  // tag: the phase the message holds in ('build') – dropToasts(tag) removes it when that phase ends (QA 07.12.).
-  function showToast(text, ms = 2000, bad = false, soft = false, tag = null) {
-    if (offerMsg(msgs, { text, ms, bad, info: soft, tag }, nowS(), toastBlocked(), CONFIG.toast.queue) === 'show') renderToast();
-  }
-  /** Shows the queue's current toast (or nothing). */
-  function renderToast() {
-    const m = msgs.cur;
-    if (!m) { toast.classList.remove('show'); hint.classList.remove('yield'); return; }
-    toast.textContent = keepUnits(m.text);
-    toast.classList.toggle('bad', !!m.bad);
-    const inWindow = !modal.classList.contains('hidden');
-    toast.classList.toggle('top', inWindow);
-    if (inWindow && !toastRoom()) { holdToast(); return; }
-    if (!m.info) banner.classList.remove('show'); // a reply takes the place of the wave banner
-    toast.classList.add('show');
-    hint.classList.add('yield');
-    placeToast();
-  }
-  /** Every frame (main.js): ends a toast after its time and starts the next waiting one. */
-  function tickToasts() {
-    if (pumpMsg(msgs, nowS(), toastBlocked())) renderToast();
-    else if (msgs.cur) placeToast(); // the boss bar came or went
-  }
-  /** Free band above the open window for the toast (CONFIG.toast.window). */
-  function toastRoom() {
-    const panel = modal.firstElementChild?.getBoundingClientRect();
-    const W = CONFIG.toast.window;
-    return !panel || toastFitsAbove(toast.offsetHeight, panel.top - root.getBoundingClientRect().top, W.top, W.gap);
-  }
-  /** The window covers the toast's place: it waits (with its time left) and comes when the window closes. */
-  function holdToast() {
-    holdMsg(msgs, nowS());
-    windowHeld = true;
-    toast.classList.remove('show');
-    hint.classList.remove('yield');
-  }
-  /** Ends the toasts of the match at once, also the waiting ones. */
-  function dropToast() {
-    clearMsgs(msgs);
-    windowHeld = false;
-    renderToast();
-  }
-  /** QA 07.12. (Salzküste W10): text replaces every toast with the same tag at once (msgqueue.js replaceMsg). */
-  function replaceToast(text, ms, bad, tag) {
-    replaceMsg(msgs, { text, ms, bad, tag }, nowS(), CONFIG.toast.queue);
-    renderToast();
-  }
-  /** QA 07.12.: the phase `tag` ended – its messages leave the queue and the screen (msgqueue.js dropMsgs). */
-  function dropToasts(tag) {
-    if (dropMsgs(msgs, tag)) { pumpMsg(msgs, nowS(), toastBlocked()); renderToast(); }
-  }
-  function releaseToast() {
-    toast.classList.remove('top');
-    windowHeld = false;
-    tickToasts();
-  }
 
   // --- Tutorial: spotlight + coach card (STANDARDS §7, ART.md) – coachview.js ----------------------
   const { coach, setCoach, corners, armPx, AT } = createCoach(root, handlers);
@@ -929,10 +841,6 @@ export function createUI(root, handlers) {
       handlers.onModal?.(true); // nested screens keep the speed from before the first one
     } else fitToast(); // a taller window replaced a small one (menu → Kampagne)
     requestAnimationFrame(fitToast); // the window fills after openModal (texts, stars, size class): check once more
-  }
-  /** QA 2026-12-01: a toast above the window waits when the window grew into its place. */
-  function fitToast() {
-    if (toast.classList.contains('show') && toast.classList.contains('top') && !toastRoom()) holdToast();
   }
   /** Size class of the open window (maps, help, wide …); the toast checks its room again. */
   function panelClass(...cls) {
