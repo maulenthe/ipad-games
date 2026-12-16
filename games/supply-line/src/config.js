@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.359.12',
+  version: '0.360.0',
 };
 
 export const CONFIG = {
@@ -358,6 +358,9 @@ export const CONFIG = {
   // puffRise and drifts puffDrift tiles in puffLife s, alpha puffAlpha → 0); above maxPuffs only every second piece.
   ways: {
     window: 60, stages: [0, 30, 70], grow: 1.2, growMax: 3, minZoom: 0.7, puff: 1.2, puffLife: 0.8, trainGap: 0.7,
+    // ART AI „Ein Weg fährt Linie“ (src/waypath.js): bend radius in tiles (path and dam r, rails `rail`), tangent at most
+    // `share` of the shorter piece, `arcSteps` pieces per bend, `step` tiles between checks for foreign buildings.
+    knick: { r: 0.5, rail: 0.8, share: 0.4, arcSteps: 6, step: 0.1 },
     factory: { lightLow: 0.55, lightHigh: 0.9, lightSize: 0.07, glow: 0.6, glowAlpha: 0.12, puffFrom: 0.08, puffTo: 0.3, puffRise: 0.6, puffDrift: 0.15, puffLife: 1.6, puffAlpha: 0.35, maxPuffs: 24 },
   },
   // Netzlicht (ART.md A/B, layer 3): the land outside the network lies in dusk, every connected depot and HQ is a lamp.

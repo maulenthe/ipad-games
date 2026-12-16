@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.360.0 – 2026-12-16 · Das Netz fährt Linie
+- **Die Wege sehen jetzt aus wie ein Gleisplan.** Bisher lief jeder Weg schief und gerade von Gebäude zu Gebäude; am HQ sah das Netz aus wie ein Speichenrad (Kohlental Welle 9: 9 Wege in 9 Winkeln). Jetzt verlässt ein Weg das HQ oder Depot waagrecht, senkrecht oder in 45°, macht einen runden Bogen und läuft dann gerade in das Gebäude – wie ein Gleisanschluss.
+- **Pfad, Damm und Gleis folgen dem Bogen**, auch Schwellen, Schienen und die Fußspuren im Schnee. Das Gleis nimmt einen weiteren Bogen als der Pfad.
+- **Körbe, Loren und Züge fahren den Bogen mit** und drehen sich in der Kurve.
+- **Liegt ein fremdes Gebäude im Weg des Bogens**, knickt der Weg am anderen Ende. Geht beides nicht, bleibt er gerade wie bisher.
+- **Ein gekappter Weg** (Saboteure) zeigt seine rote Lücke und die Sekunden in der Mitte der neuen Linie.
+- Nur das Bild ändert sich: Laufzeit der Träger, Durchsatz und Balance bleiben gleich.
+
 ## v0.359.12 – 2026-12-16 · Nach dem Bau rechnet die Vorschau sichtbar neu
 - **Nach einem Bau oder Ausbau zeigt die Vorschau keinen alten Rat mehr.** Bisher stand 1–4 s lang noch die alte Prognose mit ihrem Knopf da (Gletscher vor Welle 20: „10 von 16 ♥ · Flak ›“ nach der dritten Flak) – man wollte schon die nächste Flak setzen. Jetzt wird die alte Prognose grau, darunter steht „rechnet neu …“, und es gibt keinen Knopf. Dann kommt die neue Prognose mit dem bekannten Sprung (z. B. „+6 ♥“).
 - **Der Wellen-Knopf zeigt nach einem Bau nicht mehr den alten Preis.** Neben „✓ hält“ stand noch „jetzt ✗ −7 bis −8 ♥“ von vor dem Bau. Jetzt steht dort „Prognose rechnet …“, bis der neue Preis da ist. Ein Tipp in dieser Zeit (höchstens 4 s) ruft die Welle nicht, wie am Anfang der Bauphase. So ruft niemand eine verlorene Welle ohne Warnung.

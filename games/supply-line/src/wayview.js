@@ -12,7 +12,8 @@ import { mergeTokens } from './marks.js';
 import { THEME, biomeOf } from './theme.js';
 import { WAY_COLORS } from './way-theme.js';
 import { softPuff } from './fxview.js';
-import { ringGap } from './nodeview.js';
+import { ringGap, isRingNode } from './nodeview.js';
+import { wayPath, pathLengths, pathAt, tracePath } from './waypath.js';
 
 const W = CONFIG.ways;
 const A = CONFIG.anim;
@@ -42,12 +43,13 @@ function rebuild(state) {
   const cols = map.cols;
   const rows = map.rows;
   const occ = new Uint8Array(cols * rows);
+  const own = new Int32Array(cols * rows); // ART AI: building id + 1 per tile (a knee must not cross a foreign building)
   const byId = new Map();
   for (const b of state.buildings) {
     byId.set(b.id, b);
     const s = def(b.type).size;
     const mark = ringGap(b.type) === null ? 1 : 2; // ART I3: a way docks at the ring of a node, not at its tile edge
-    for (let r = b.row; r < b.row + s; r++) for (let c = b.col; c < b.col + s; c++) if (c >= 0 && r >= 0 && c < cols && r < rows) occ[r * cols + c] = mark;
+    for (let r = b.row; r < b.row + s; r++) for (let c = b.col; c < b.col + s; c++) if (c >= 0 && r >= 0 && c < cols && r < rows) { occ[r * cols + c] = mark; own[r * cols + c] = b.id + 1; }
   }
   const list = [];
   const byPair = new Map();
@@ -59,15 +61,22 @@ function rebuild(state) {
     const sa = def(a.type).size;
     const sb = def(b.type).size;
     const ax = a.col + sa / 2, ay = a.row + sa / 2, bx = b.col + sb / 2, by = b.row + sb / 2;
-    const len = Math.hypot(bx - ax, by - ay);
-    if (len < 0.5) continue;
-    const ux = (bx - ax) / len, uy = (by - ay) / len;
-    // Visible intervals [from, to, alpha] along a → b: hidden on building tiles, dimmed on the enemy path.
+    const slen = Math.hypot(bx - ax, by - ay);
+    if (slen < 0.5) continue;
+    const ux = (bx - ax) / slen, uy = (by - ay) / slen;
+    // ART AI: the 45° piece starts at the node end (depot, HQ); between two of the same kind at the smaller id.
+    const hubA = isHub(a.type), hubB = isHub(b.type);
+    const blocked = (c, r) => c < 0 || r < 0 || c >= cols || r >= rows || (own[r * cols + c] !== 0 && own[r * cols + c] !== ia + 1 && own[r * cols + c] !== ib + 1);
+    const pts = wayPath(ax, ay, bx, by, hubA === hubB ? ia < ib : hubA, blocked, state.ways[key]);
+    const L = pathLengths(pts);
+    const len = L[L.length - 1];
+    // Visible intervals [from, to, alpha] along the drawn line a → b: hidden on building tiles, dimmed on the enemy path.
     const iv = [];
     let cur = -1;
     let start = 0;
     for (let d = 0; d <= len + 1e-6; d += STEP) {
-      const x = ax + ux * d, y = ay + uy * d;
+      pathAt(pts, L, d, P);
+      const x = P.x, y = P.y;
       const c = Math.floor(x), r = Math.floor(y);
       const inside = c >= 0 && r >= 0 && c < cols && r < rows;
       const o = inside ? occ[r * cols + c] : 1;
@@ -80,7 +89,7 @@ function rebuild(state) {
       }
     }
     if (cur > 0) iv.push(start, len, cur);
-    const w = { i: list.length, key, a: ia, b: ib, ax, ay, ux, uy, len, iv, stage: state.ways[key] };
+    const w = { i: list.length, key, a: ia, b: ib, ax, ay, ux, uy, slen, pts, L, len, iv, stage: state.ways[key] };
     list.push(w);
     byPair.set(pairCode(ia, ib), w);
   }
@@ -91,6 +100,32 @@ function rebuild(state) {
     for (const w of list) seen.set(w.key, w.stage);
   }
   geo = { state, netRev: state.netRev, rev: waysRev(state), list, byPair };
+}
+
+const P = { x: 0, y: 0, ux: 1, uy: 0 }; // scratch point of pathAt (no allocation per frame)
+const isHub = (type) => type === 'hq' || isRingNode(type);
+
+/** ART AI: moveTo/lineTo of the drawn line between s and e (tiles along it), off px to its left, shifted by sx, sy px. */
+function addLine(ctx, w, s, e, T, off = 0, sx = 0, sy = 0) {
+  tracePath(ctx, w.pts, w.L, s, e, T, off, sx, sy);
+}
+
+/** ART AI: the drawn line of the way between two buildings (ids) – { pts, L, len } – or null (no living way there). */
+export function wayShape(state, idA, idB) {
+  return geo.state === state ? geo.byPair.get(pairCode(idA, idB)) ?? null : null;
+}
+
+/** One stroked line along the way between s and e (see addLine). */
+function wline(ctx, w, s, e, T, off = 0, sx = 0, sy = 0) {
+  ctx.beginPath(); addLine(ctx, w, s, e, T, off, sx, sy); ctx.stroke();
+}
+
+/** Cross strokes (sleepers, footprints) every `every` tiles between s and e: fn(x, y, nx, ny) in px with the local normal. */
+function across(w, s, e, every, T, fn) {
+  for (let t = Math.ceil(s / every) * every; t <= e; t += every) {
+    pathAt(w.pts, w.L, t, P);
+    fn(P.x * T, P.y * T, -P.uy, P.ux);
+  }
 }
 
 function noteGrowth(state, now) {
@@ -151,7 +186,8 @@ export function drawWayLines(ctx, state, T, zoom, now, netView) {
         if (f < 1) {
           const d = g.rev ? lo : hi;
           ctx.fillStyle = day ? day.spark : WAY_COLORS.spark;
-          ctx.beginPath(); ctx.arc((w.ax + w.ux * d) * T, (w.ay + w.uy * d) * T, Math.max(0.08 * T, 3 * px), 0, TAU); ctx.fill();
+          pathAt(w.pts, w.L, d, P);
+          ctx.beginPath(); ctx.arc(P.x * T, P.y * T, Math.max(0.08 * T, 3 * px), 0, TAU); ctx.fill();
         }
       } else stroke(ctx, w, w.stage, T, px, dim, 0, w.len);
     }
@@ -183,85 +219,76 @@ function stroke(ctx, w, stage, T, px, dim, lo, hi) {
 
 function piece(ctx, w, stage, T, px, a, s, e) {
   ctx.globalAlpha = a;
-  const x0 = (w.ax + w.ux * s) * T, y0 = (w.ay + w.uy * s) * T;
-  const x1 = (w.ax + w.ux * e) * T, y1 = (w.ay + w.uy * e) * T;
   if (snow) {
     snowTrack(ctx, w, stage, s, e, T, px);
     ctx.globalAlpha = a;
     if (stage === 0) return; // W2: the footprints are the path – a white dashed line vanishes on snow
   }
-  if (day) dayWay(ctx, w, stage, s, e, T, px, a, x0, y0, x1, y1);
+  if (day) dayWay(ctx, w, stage, s, e, T, px, a);
   else if (stage === 0) {
     ctx.setLineDash([5 * px, 7 * px]);
     ctx.strokeStyle = WAY_COLORS.path;
     ctx.lineWidth = 1.5 * px;
-    line(ctx, x0, y0, x1, y1);
+    wline(ctx, w, s, e, T);
     ctx.setLineDash([]);
   } else if (stage === 1) {
     ctx.strokeStyle = WAY_COLORS.roadEdge;
     ctx.lineWidth = 5 * px;
-    line(ctx, x0, y0, x1, y1);
+    wline(ctx, w, s, e, T);
     ctx.strokeStyle = WAY_COLORS.road;
     ctx.lineWidth = 3 * px;
-    line(ctx, x0, y0, x1, y1);
+    wline(ctx, w, s, e, T);
   } else {
     rails(ctx, w, s, e, T, px);
   }
 }
 
 /** ART AA1 by day: trodden path, dark dam with copper, gravel bed with brass rails – metal never on grass. */
-function dayWay(ctx, w, stage, s, e, T, px, a, x0, y0, x1, y1) {
+function dayWay(ctx, w, stage, s, e, T, px, a) {
   if (stage === 0) {
     const P = day.path;
     ctx.globalAlpha = a * P.a;
     ctx.strokeStyle = P.color;
     ctx.lineWidth = P.w * T;
-    line(ctx, x0, y0, x1, y1);
+    wline(ctx, w, s, e, T);
   } else if (stage === 1) {
     const D = day.dam;
     ctx.globalAlpha = a * D.a;
     ctx.strokeStyle = D.color;
     ctx.lineWidth = D.w * T;
-    line(ctx, x0, y0, x1, y1);
+    wline(ctx, w, s, e, T);
     ctx.globalAlpha = a;
     ctx.strokeStyle = D.metal;
     ctx.lineWidth = D.metalPx * px;
-    line(ctx, x0, y0, x1, y1);
+    wline(ctx, w, s, e, T);
   } else {
     const B = day.bed;
-    const nx = -w.uy, ny = w.ux;
     const d = B.drop * T;
     ctx.lineCap = 'butt';
     ctx.strokeStyle = dayShadow; // Q3 drop shadow to the bottom right
     ctx.lineWidth = B.w * T;
-    line(ctx, x0 + d, y0 + d, x1 + d, y1 + d);
+    wline(ctx, w, s, e, T, 0, d, d);
     ctx.strokeStyle = B.color;
-    line(ctx, x0, y0, x1, y1);
+    wline(ctx, w, s, e, T);
     ctx.globalAlpha = a * B.edgeA;
     ctx.strokeStyle = B.edge;
     ctx.lineWidth = B.edgePx * px;
     const o = (B.w / 2) * T;
     ctx.beginPath();
-    ctx.moveTo(x0 + nx * o, y0 + ny * o); ctx.lineTo(x1 + nx * o, y1 + ny * o);
-    ctx.moveTo(x0 - nx * o, y0 - ny * o); ctx.lineTo(x1 - nx * o, y1 - ny * o);
+    addLine(ctx, w, s, e, T, o); addLine(ctx, w, s, e, T, -o);
     ctx.stroke();
     ctx.globalAlpha = a;
     ctx.strokeStyle = B.sleeper;
     ctx.lineWidth = B.sleeperPx * px;
     const half = (B.sleeperLen / 2) * T;
     ctx.beginPath();
-    for (let t = Math.ceil(s / B.every) * B.every; t <= e; t += B.every) {
-      const x = (w.ax + w.ux * t) * T, y = (w.ay + w.uy * t) * T;
-      ctx.moveTo(x - nx * half, y - ny * half);
-      ctx.lineTo(x + nx * half, y + ny * half);
-    }
+    across(w, s, e, B.every, T, (x, y, nx, ny) => { ctx.moveTo(x - nx * half, y - ny * half); ctx.lineTo(x + nx * half, y + ny * half); });
     ctx.stroke();
     ctx.strokeStyle = B.rail;
     ctx.lineWidth = B.railPx * px;
     const r = (B.apart / 2) * T;
     ctx.beginPath();
-    ctx.moveTo(x0 + nx * r, y0 + ny * r); ctx.lineTo(x1 + nx * r, y1 + ny * r);
-    ctx.moveTo(x0 - nx * r, y0 - ny * r); ctx.lineTo(x1 - nx * r, y1 - ny * r);
+    addLine(ctx, w, s, e, T, r); addLine(ctx, w, s, e, T, -r);
     ctx.stroke();
     ctx.lineCap = 'round';
   }
@@ -271,9 +298,6 @@ function dayWay(ctx, w, stage, s, e, T, px, a, x0, y0, x1, y1) {
 /** ART W2 „Spur im Schnee“: the track under a way of `stage` between s and e (tiles from a), at the current alpha. */
 function snowTrack(ctx, w, stage, s, e, T, px) {
   const a = ctx.globalAlpha;
-  const nx = -w.uy, ny = w.ux;
-  const x0 = (w.ax + w.ux * s) * T, y0 = (w.ay + w.uy * s) * T;
-  const x1 = (w.ax + w.ux * e) * T, y1 = (w.ay + w.uy * e) * T;
   if (stage === 0) {
     const F = snow.foot;
     ctx.globalAlpha = a * F.a;
@@ -281,35 +305,33 @@ function snowTrack(ctx, w, stage, s, e, T, px) {
     const r = (F.dia / 2) * T;
     const o = (F.apart / 2) * T;
     ctx.beginPath();
-    for (let d = Math.ceil(s / F.step) * F.step; d <= e; d += F.step) {
-      const x = (w.ax + w.ux * d) * T, y = (w.ay + w.uy * d) * T;
+    across(w, s, e, F.step, T, (x, y, nx, ny) => {
       ctx.moveTo(x + nx * o + r, y + ny * o); ctx.arc(x + nx * o, y + ny * o, r, 0, TAU);
       ctx.moveTo(x - nx * o + r, y - ny * o); ctx.arc(x - nx * o, y - ny * o, r, 0, TAU);
-    }
+    });
     ctx.fill();
   } else if (stage === 1) {
     const F = snow.furrow;
     ctx.strokeStyle = F.color;
     ctx.globalAlpha = a * F.a * 0.5; // soft edge
     ctx.lineWidth = F.w * T + 2 * F.soft * px;
-    line(ctx, x0, y0, x1, y1);
+    wline(ctx, w, s, e, T);
     ctx.globalAlpha = a * F.a;
     ctx.lineWidth = F.w * T;
-    line(ctx, x0, y0, x1, y1);
+    wline(ctx, w, s, e, T);
   } else {
     const B = snow.bed;
     ctx.lineCap = 'butt';
     ctx.globalAlpha = a * B.a;
     ctx.strokeStyle = B.color;
     ctx.lineWidth = B.w * T;
-    line(ctx, x0, y0, x1, y1);
+    wline(ctx, w, s, e, T);
     ctx.globalAlpha = a * B.wallA;
     ctx.strokeStyle = B.wall;
     ctx.lineWidth = B.wallW * px;
     const o = (B.w / 2) * T + (B.wallW / 2) * px;
     ctx.beginPath();
-    ctx.moveTo(x0 + nx * o, y0 + ny * o); ctx.lineTo(x1 + nx * o, y1 + ny * o);
-    ctx.moveTo(x0 - nx * o, y0 - ny * o); ctx.lineTo(x1 - nx * o, y1 - ny * o);
+    addLine(ctx, w, s, e, T, o); addLine(ctx, w, s, e, T, -o);
     ctx.stroke();
     ctx.lineCap = 'round';
   }
@@ -322,29 +344,21 @@ function line(ctx, x0, y0, x1, y1) {
 
 /** ART C1 stage 2: bed, sleepers every 0.25 tiles, two brass rails 0.14 tiles apart. */
 function rails(ctx, w, s, e, T, px) {
-  const nx = -w.uy, ny = w.ux; // normal
-  const x0 = (w.ax + w.ux * s) * T, y0 = (w.ay + w.uy * s) * T;
-  const x1 = (w.ax + w.ux * e) * T, y1 = (w.ay + w.uy * e) * T;
   ctx.lineCap = 'butt';
   ctx.strokeStyle = WAY_COLORS.bed;
   ctx.lineWidth = 0.26 * T;
-  line(ctx, x0, y0, x1, y1);
+  wline(ctx, w, s, e, T);
   ctx.strokeStyle = WAY_COLORS.sleeper;
   ctx.lineWidth = Math.max(2 * px, 0.04 * T);
   const half = 0.12 * T;
   ctx.beginPath();
-  for (let d = Math.ceil(s / 0.25) * 0.25; d <= e; d += 0.25) {
-    const x = (w.ax + w.ux * d) * T, y = (w.ay + w.uy * d) * T;
-    ctx.moveTo(x - nx * half, y - ny * half);
-    ctx.lineTo(x + nx * half, y + ny * half);
-  }
+  across(w, s, e, 0.25, T, (x, y, nx, ny) => { ctx.moveTo(x - nx * half, y - ny * half); ctx.lineTo(x + nx * half, y + ny * half); });
   ctx.stroke();
   ctx.strokeStyle = WAY_COLORS.rail;
   ctx.lineWidth = Math.max(1.5 * px, 0.025 * T);
   const o = 0.07 * T;
   ctx.beginPath();
-  ctx.moveTo(x0 + nx * o, y0 + ny * o); ctx.lineTo(x1 + nx * o, y1 + ny * o);
-  ctx.moveTo(x0 - nx * o, y0 - ny * o); ctx.lineTo(x1 - nx * o, y1 - ny * o);
+  addLine(ctx, w, s, e, T, o); addLine(ctx, w, s, e, T, -o);
   ctx.stroke();
   ctx.lineCap = 'round';
 }
@@ -387,12 +401,16 @@ function drawCarts(ctx, state, T, zoom, now) {
     LEFT[i] = len * (1 - t);
     let stage = 0;
     WAY[i] = -1;
-    if (k.w && zoom >= W.minZoom && seg < k.w.length) {
+    if (k.w && seg < k.w.length) {
       const w = geo.byPair.get(pairCode(k.w[seg - 1], k.w[seg]));
       if (w) {
-        stage = w.stage;
-        WAY[i] = w.i;
-        AL[i] = (X[i] / T - w.ax) * w.ux + (Y[i] / T - w.ay) * w.uy; // distance from a along the way
+        if (zoom >= W.minZoom) { stage = w.stage; WAY[i] = w.i; }
+        // ART AI2: at share t of the straight way, the carrier stands at share t of the drawn line and turns with it
+        const share = Math.min(1, Math.max(0, ((X[i] / T - w.ax) * w.ux + (Y[i] / T - w.ay) * w.uy) / w.slen));
+        AL[i] = share * w.len; // distance from a along the drawn line
+        const dir = UX[i] * w.ux + UY[i] * w.uy < 0 ? -1 : 1;
+        pathAt(w.pts, w.L, AL[i], P);
+        X[i] = P.x * T; Y[i] = P.y * T; UX[i] = P.ux * dir; UY[i] = P.uy * dir;
       }
     }
     ST[i] = stage;

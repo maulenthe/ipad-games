@@ -7,6 +7,8 @@ import { THEME } from './theme.js';
 import { NET_FOE } from './netfoe-theme.js';
 import { t } from './i18n.js';
 import { getNetwork, centerOf, linkMid } from './sim/network.js';
+import { wayShape } from './wayview.js';
+import { pathAt, tracePath } from './waypath.js';
 import { sabotageTarget, segDist } from './sim/sabotage.js';
 import { sapTarget, jamLeft } from './sim/sapper.js';
 import { getMap, pointOnPath, routeLen } from './sim/map.js';
@@ -65,7 +67,7 @@ export function drawNetFoes(ctx, state, T, zoom, now, aimKey = null, aimDepot = 
   // QA-Spaß 04.12. (Probe Störsender): before the wave the radio-hole strip along the path and the ways inside it.
   if (zone) drawJamZone(ctx, state, net, zone, T, px, now);
   // QA-Spaß 04.12.: in the build phase the next saboteurs' target link gets the violet ring already (ART.md E1).
-  if (aimKey) { const l = net.links.find((x) => x.key === aimKey); if (l) drawAim(ctx, linkMid(l), T, px, now); }
+  if (aimKey) { const l = net.links.find((x) => x.key === aimKey); if (l) drawAim(ctx, drawnMid(state, l), T, px, now); }
   if (any) for (const l of net.links) if (l.cut) drawCut(ctx, state, l, T, px, now);
   if (foes) {
     for (const e of state.enemies) {
@@ -304,19 +306,32 @@ function drawAim(ctx, m, T, px, now) {
   ctx.globalAlpha = 1;
 }
 
+/** ART AI: the middle of a link as drawn – on the bent line of its way when the map has living ways. */
+function drawnMid(state, l) {
+  const w = wayShape(state, l.a.id, l.b.id);
+  return w ? pathAt(w.pts, w.L, w.len / 2, { x: 0, y: 0, ux: 1, uy: 0 }) : linkMid(l);
+}
+
 function drawCut(ctx, state, l, T, px, now) {
   const a = centerOf(l.a);
   const b = centerOf(l.b);
   const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
   const gap = 0.2 / len; // half of the 0.4-tile gap, as a share of the line
-  const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  const m = drawnMid(state, l);
+  const way = wayShape(state, l.a.id, l.b.id);
   ctx.strokeStyle = THEME.danger;
   ctx.globalAlpha = 0.8;
   ctx.lineWidth = 3 * px;
   ctx.setLineDash([4 * px, 4 * px]);
   ctx.beginPath();
-  ctx.moveTo(a.x * T, a.y * T); ctx.lineTo((m.x - (b.x - a.x) * gap) * T, (m.y - (b.y - a.y) * gap) * T);
-  ctx.moveTo((m.x + (b.x - a.x) * gap) * T, (m.y + (b.y - a.y) * gap) * T); ctx.lineTo(b.x * T, b.y * T);
+  if (way) {
+    // ART AI: the red dashes follow the bent way, with the 0.4-tile gap in its middle
+    tracePath(ctx, way.pts, way.L, 0, way.len / 2 - 0.2, T);
+    tracePath(ctx, way.pts, way.L, way.len / 2 + 0.2, way.len, T);
+  } else {
+    ctx.moveTo(a.x * T, a.y * T); ctx.lineTo((m.x - (b.x - a.x) * gap) * T, (m.y - (b.y - a.y) * gap) * T);
+    ctx.moveTo((m.x + (b.x - a.x) * gap) * T, (m.y + (b.y - a.y) * gap) * T); ctx.lineTo(b.x * T, b.y * T);
+  }
   ctx.stroke();
   ctx.setLineDash([]);
   ctx.globalAlpha = 1;
@@ -329,7 +344,7 @@ function drawCut(ctx, state, l, T, px, now) {
     }
   }
   // Chip with the seconds until the link works again (the counter: the player knows when goods flow again).
-  const s = linkMid(l);
+  const s = m;
   const text = t('gekappt · {n} s', { n: Math.ceil(state.cuts[l.key] ?? 0) });
   ctx.font = `700 ${Math.round(12 * px)}px ${THEME.font}`;
   const w = ctx.measureText(text).width + 14 * px;
