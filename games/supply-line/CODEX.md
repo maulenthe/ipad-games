@@ -15,6 +15,7 @@ SLC-030 Bergpass (#94, #97, #99: Steigung, Seilbahn, Steigungsband) und SLC-031 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
 - 14.12. · D2 Folge: Ungültige Einträge in Gegner- und Trägerlisten verdecken nach Migration keine lesbare Sicherung. Die Prüfung kontrolliert die Eintragstypen, nicht deren vollständige Felder.
+- 16.12. · D3 Scheibe 4 (SL-Lead, gemessen, nicht gebaut): Gedrehte Turm-Stempel und zugeschnittene Stempel bringen im Container nichts (Gebäude 4,7 ms bleiben). D3 ruht bis zu einer iPad-Messung.
 - 16.12. · D3 (SL-Lead, v0.359.8): Fester Gegner-Körper als Stempel (`enemyview.js` `drawStill`). Eisenkessel W15 DPR 2 Zoom 1: Gegner 2,5 → 1,3 ms je Bild. Rest: Gebäude ≈ 4 ms, Boden ≈ 1,8 ms.
 - 16.12. · D3 (SL-Lead, v0.359.6): Boden (Tisch, Platte, Netzlicht-Gelände) als Bild der Bildschirmgröße, solange Kamera und Licht ruhen (`src/groundcache.js`). Eisenkessel W15 DPR 2 nach einem Schieben 21 → 7 ms, Zoom 0,45 19 → 6 ms. Prüfung `tests/d3-ground-check.mjs`, Stufen `tests/d3-stage-times.mjs`.
 - 15.12. · D3 (SL-Lead, v0.359.5): Der Anteil von `drawPlate` war der Raster-Flush der Tisch- und Platten-Blits davor. Tisch nur neben der Platte, Platte nur als Ring: Eisenkessel W15 DPR 2 Zoom 1 21 → 13 ms, Zoom 0,45 35 → 23 ms je Bild. `D3_ZOOM` und `D3_PLAYWRIGHT=…/playwright/index.mjs` im Profil-Skript.
