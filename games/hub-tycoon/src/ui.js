@@ -321,11 +321,12 @@ export function createUI(root, handlers) {
         marker.hidden = !point;
         if (point) marker.style.transform = `translate(${point.x}px, ${point.y}px) translate(-50%, -50%)`;
       }
-      if (!visible) return;
+      if (!visible) return false;
       const heading = `Erste Route · ${index + 1} / ${total}`;
       if (guideTitle.textContent !== heading) guideTitle.textContent = heading;
       if (guideText.textContent !== text) guideText.textContent = text;
       guideNext.hidden = !canContinue;
+      return true;
     },
     /** Items: [iconName, value, className?]. Only touches the DOM on change. */
     setResources(items) {

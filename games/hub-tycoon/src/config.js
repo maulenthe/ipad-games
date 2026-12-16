@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.65.2',
+  version: '0.66.0',
 };
 
 const BERLIN_PARIS = {
@@ -150,6 +150,16 @@ export const CONFIG = {
       { event: 'route', text: 'Ziehe mit dem Finger von {a} nach {b}. Dein Flugzeug startet sofort.' },
       { event: 'watch', text: 'Jede Landung bringt Geld; tippe auf Route, Stadt oder Zeichen, um mehr zu tun. Ein Zeichen an einer Stadt steht für bis zu {n} Wartende; es hat die Form der Zielstadt.' },
     ],
+    // The finger on the map shows each step's gesture until the first touch (Art 16.12.).
+    gesture: {
+      glideSeconds: 1.2, // finger from start to target, ease-in-out
+      pauseSeconds: 0.6, // rest at the target before the next loop
+      fadeSeconds: 0.15, // fade in at the start, fade out at the end of a loop
+      fingerRadius: 14, // screen px (Ø 28)
+      arcAlpha: 0.5,
+      tapFrom: [80, -110], // step 2: the finger comes from this screen offset to the city
+      pressScale: 0.85, // step 2: the finger presses on the city during the rest
+    },
   },
   development: {
     passengers: [3_000, 8_000, 20_000, 50_000, 100_000],

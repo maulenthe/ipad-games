@@ -23,7 +23,7 @@ import { bankruptcyWarning, companyValueBreakdown } from './sim/finance.js';
 import { rivalNotice } from './sim/competition.js';
 import { openingGoal } from './sim/early-game.js';
 import { arrivalCoveredByNotice, cityArrivalText, cityNotice } from './sim/city-rhythm.js';
-import { advanceTutorial, tutorialCities, tutorialStep, tutorialSteps, tutorialTarget } from './tutorial.js';
+import { advanceTutorial, tutorialCities, tutorialGesture, tutorialStep, tutorialSteps, tutorialTarget } from './tutorial.js';
 
 applyCssTheme();
 const canvas = document.getElementById('game');
@@ -65,6 +65,8 @@ function advance(event) {
 
 function resetTutorial(step) {
   meta.step = step;
+  gestureTouchedStep = -1;
+  view.gesture = null;
   saver.saveMeta(meta);
   refreshSpeed();
 }
@@ -83,7 +85,10 @@ let seenMonth = state.lastMonth?.no ?? 0;
 let lastWeekShown = Math.floor(state.day / CONFIG.time.daysPerWeek);
 
 // View-only state (selection, drag preview) – never saved.
-const view = { selected: null, drag: null, planeDrag: null, confirmClose: false, panelSide: null };
+const view = { selected: null, drag: null, planeDrag: null, confirmClose: false, panelSide: null, gesture: null };
+// The tutorial finger shows each step's gesture until the first touch on the map in that step (Art 16.12.).
+let gestureTouchedStep = -1;
+canvas.addEventListener('pointerdown', () => { gestureTouchedStep = meta.step; view.gesture = null; });
 
 const C = CONFIG.camera;
 const cam = createCamera({ zoom: 0.4, minZoom: C.minZoom, maxZoom: C.maxZoom, bounds: MAP_BOUNDS });
@@ -520,7 +525,10 @@ function updateTutorial() {
   const text = step?.text.replace('{a}', CITY[a].name).replace('{b}', CITY[b].name)
     .replace('{n}', CONFIG.ui.queuePassengersPerSymbol) ?? null;
   const points = target?.cities.map((id) => worldToScreen(cam, CITY[id].x, CITY[id].y));
-  ui.showTutorial(text, meta.step, null, points, step?.event === 'watch', tutorialSteps(state).length);
+  const shown = ui.showTutorial(text, meta.step, null, points, step?.event === 'watch', tutorialSteps(state).length);
+  const gesture = shown && gestureTouchedStep !== meta.step ? tutorialGesture(meta, state) : null;
+  if (!gesture) view.gesture = null;
+  else if (view.gesture?.step !== meta.step) view.gesture = { ...gesture, step: meta.step, since: performance.now() };
 }
 
 /** A new city must be visible: show the whole network when it appears under the HUD or outside the screen. */

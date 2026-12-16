@@ -25,6 +25,29 @@ export function tutorialTarget(meta, state) {
   return { cities: route ? [route.a, route.b] : tutorialCities(state) };
 }
 
+/** The gesture the map shows: step 1 drags between the two cities, step 2 taps the city the player flew to. */
+export function tutorialGesture(meta, state) {
+  const event = tutorialStep(meta, state)?.event;
+  const route = tutorialRoute(state);
+  if (event === 'route' && !route) {
+    const [from, to] = tutorialCities(state);
+    return { from, to, tap: false };
+  }
+  if (event === 'watch' && route) return { from: null, to: route.b, tap: true };
+  return null;
+}
+
+/** One loop of the finger at `seconds` since it appeared: glide with ease-in-out, rest, repeat. */
+export function gestureFrame(seconds, out = { progress: 0, alpha: 0 }) {
+  const { glideSeconds, pauseSeconds, fadeSeconds } = CONFIG.tutorial.gesture;
+  const period = glideSeconds + pauseSeconds;
+  const t = seconds % period;
+  const k = Math.min(1, t / glideSeconds);
+  out.progress = k < 0.5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2;
+  out.alpha = Math.max(0, Math.min(1, t / fadeSeconds, (period - t) / fadeSeconds));
+  return out;
+}
+
 export function advanceTutorial(meta, state, event) {
   const step = tutorialStep(meta, state);
   if (!step || step.event !== event) return false;

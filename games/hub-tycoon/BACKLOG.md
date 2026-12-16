@@ -3,13 +3,12 @@
 Regeln: Oberstes Item in „Jetzt“ zuerst. Pro Session **ein** Item fertig und rund (Akzeptanzkriterien erfüllt, Tests grün).
 Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Richtung steht in `VISION.md` → „Richtung 2.0“. Sie ist verbindlich.
 
-## Übergabenotiz (2026-12-16, HT-Reserve, v0.65.2)
+## Übergabenotiz (2026-12-16, HT-Reserve, v0.66.0)
 
-- **v0.65.2 Ziehen nennt die Lücke (QA 16.12.):** `dropLine` hat zwei Zeilen (`\n`, `.hint` mit `white-space: pre-line`): Kopf mit Sitzen vorher → nachher und Nachfrage, dann Lücke „Es fehlen noch N Sitze ≈ k × Typ“, „Das passt.“ oder leere Sitze. `dropForecast` liefert dafür `typeName`. Kein State-Umbau.
-- **QA-Befund „Kein Flugzeug auf dieser Route“** war ein Fehler-Toast aus dem Aufbau von `tests/plane-drag-touch.mjs` (unassign ohne Flugzeug), nicht aus dem Spiel. Probe: `HT_PLAYWRIGHT=$(npm root -g)/playwright/index.js node games/hub-tycoon/tests/plane-drag-touch.mjs [ziehen.png]`.
+- **v0.66.0 Finger zeigt die Geste (Art 16.12.):** `tutorialGesture`/`gestureFrame` in `tutorial.js` (getestet), Zeichnen in `render.js` (`drawGestureArc` unter, `drawGestureFinger` über den Städten), Werte in `CONFIG.tutorial.gesture`. Sichtbarkeit in `main.js`: `view.gesture`, weg nach `pointerdown` auf dem Canvas im selben Schritt; `ui.showTutorial` gibt jetzt zurück, ob die Karte sichtbar ist. Kein State-Umbau.
 - **Befund Wirtschaft (offen, Grundsatzfrage an Mauritz):** Ein volles Flugzeug zahlt sich in 2–4 Tagen ab; die passive Airline hortet Geld. Lösung braucht höhere Flugzeugpreise oder niedrigere Margen – nicht ohne seine Wahl.
-- **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat; Umbenennen nur mit Migration.
-- **Offen:** Ziehen am echten iPad prüfen, HT-101 iPad-Gegenprobe. Nächstes: oberster offener Auftrag in `FEEDBACK.md` (SOFORT D: Kampagne, Hubs, Flugzeugtypen, Tutorial, Hauptmenü …), sonst HT-104 (Mittelspiel).
+- **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat; Umbenennen nur mit Migration. `render.js` Zeile „showOpeningPair“ nutzt `CONFIG.tutorial.cities` auch in Kapiteln (Ring an Berlin/Paris statt an den Kapitel-Städten) – prüfen.
+- **Offen:** Ziehen und Finger am echten iPad prüfen, HT-101 iPad-Gegenprobe. Nächstes: oberster offener Auftrag in `FEEDBACK.md` (SOFORT D: Kampagne, Hubs, Flugzeugtypen, Tutorial, Hauptmenü …), sonst HT-104 (Mittelspiel).
 
 ## Jetzt
 
@@ -126,6 +125,7 @@ _(vom CEO im Push vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- **v0.66.0 – Finger zeigt die erste Geste:** Gestrichelter Bogen + gleitender Finger bis zur ersten Berührung; Schritt 2 tippt auf die Zielstadt.
 - **v0.65.2 – Ziehen nennt die Lücke:** Zweite Zeile beim Ziehen „Es fehlen noch N Sitze ≈ k × Typ“; Touch-Probe ohne Fehler-Toast im Bild.
 - **v0.65.1 – Ziehen zeigt Vorher/Nachher:** „Sitze je Tag 0 → 686 · Nachfrage 972“ statt „+686 · danach zu wenig“.
 - **v0.65.0 – Karte bleibt frei nach dem Ziehen:** Nach dem Ablegen kein Routenfenster, nur Meldung „… fliegt London – Paris · Route ›“; Touch-Probe repariert (Finger-ID) und prüft den Knopf.

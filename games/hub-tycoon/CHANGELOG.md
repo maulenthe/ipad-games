@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.66.0 · 2026-12-16 · Der Finger zeigt die erste Route
+
+- Im neuen Spiel zeigt die Karte selbst, was zu tun ist: Ein gestrichelter Bogen führt von Berlin nach Paris, ein weißer Finger-Punkt gleitet ihn entlang und wiederholt das, bis du die Karte berührst. Dann ist er sofort weg.
+- Der Bogen hat schon die Farbe und Form deiner ersten Route.
+- Schritt 2 genauso: Nach der ersten Route tippt der Finger auf die Stadt, zu der du geflogen bist. Dort siehst du die Wartenden.
+- Mit „Bewegung reduzieren“ steht der Finger still am Anfang der Geste.
+
 ## v0.65.2 · 2026-12-16 · Ziehen nennt die Lücke
 
 - Ziehst du ein Flugzeug über eine Route, die noch zu wenig Sitze hat, steht in der zweiten Zeile: „Es fehlen noch 286 Sitze ≈ 1 × Turboprop“. Du weißt sofort, wie viele Flugzeuge noch fehlen.

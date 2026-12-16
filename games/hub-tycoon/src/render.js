@@ -7,6 +7,7 @@ import { drawSprite, loadSprite, planeSpriteNames, rivalPlaneSpriteName, termina
 import { CONFIG } from './config.js';
 import { colorWash, disk, drawAirportFacilities, drawPlaneSymbol } from './drawing.js';
 import { THEME } from './theme.js';
+import { gestureFrame } from './tutorial.js';
 import { applyCamera, worldToScreen } from './engine/camera.js';
 import { LAND, ATLANTIC_LAND, WATER } from './mapdata.js';
 import { CITY, ATLANTIC_BOUNDS, MAP_BOUNDS, project, arcControl, arcPoint, distanceKm } from './sim/geo.js';
@@ -606,6 +607,69 @@ export function createRenderer(canvas) {
     }
   }
 
+  // Tutorial finger (Art 16.12.): a dashed arc to the gesture's target, a white finger gliding along it.
+  const gestureArc = { ax: 0, ay: 0, cx: 0, cy: 0, bx: 0, by: 0 };
+  const gestureAt = { progress: 0, alpha: 0 };
+  function gestureColor(state, g) {
+    return g.tap ? routeColor(state.routes[0]) : THEME.routes[nextColorIndex(state)];
+  }
+
+  function placeGesture(g, px) {
+    const G = CONFIG.tutorial.gesture;
+    const B = CITY[g.to];
+    const a = gestureArc;
+    a.bx = B.x; a.by = B.y;
+    if (g.from) {
+      const A = CITY[g.from];
+      const C = arcControl(g.from, g.to); // the same arc the route will take
+      a.ax = A.x; a.ay = A.y; a.cx = C.x; a.cy = C.y;
+      return;
+    }
+    a.ax = B.x + G.tapFrom[0] * px; a.ay = B.y + G.tapFrom[1] * px;
+    a.cx = (a.ax + B.x) / 2 - (B.y - a.ay) * 0.25;
+    a.cy = (a.ay + B.y) / 2 + (B.x - a.ax) * 0.25;
+  }
+
+  function drawGestureArc(state, view, px) {
+    const g = view.gesture;
+    if (!g) return;
+    placeGesture(g, px);
+    const a = gestureArc;
+    ctx.globalAlpha = CONFIG.tutorial.gesture.arcAlpha;
+    ctx.strokeStyle = gestureColor(state, g);
+    ctx.lineWidth = L.route * px;
+    ctx.lineCap = 'round';
+    ctx.setLineDash([10 * px, 9 * px]);
+    ctx.beginPath();
+    ctx.moveTo(a.ax, a.ay);
+    ctx.quadraticCurveTo(a.cx, a.cy, a.bx, a.by);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+  }
+
+  function drawGestureFinger(view, px, now) {
+    const g = view.gesture;
+    if (!g) return;
+    const G = CONFIG.tutorial.gesture;
+    const f = gestureAt;
+    if (reducedMotion.matches) { f.progress = g.tap ? 1 : 0; f.alpha = 1; } // still: the finger rests where the gesture starts
+    else gestureFrame((now - g.since) / 1000, f);
+    const a = gestureArc;
+    const t = f.progress;
+    const u = 1 - t;
+    const x = u * u * a.ax + 2 * u * t * a.cx + t * t * a.bx;
+    const y = u * u * a.ay + 2 * u * t * a.cy + t * t * a.by;
+    const r = G.fingerRadius * px * (g.tap && t === 1 ? G.pressScale : 1);
+    ctx.save();
+    ctx.globalAlpha = f.alpha;
+    ctx.shadowColor = K.aircraftShadow;
+    ctx.shadowOffsetY = 3 * dpr;
+    ctx.shadowBlur = 10 * dpr;
+    disk(ctx, x, y, r, K.white, K.preview, 1.5 * px); // the rim keeps the finger visible on a white city disc
+    ctx.restore();
+  }
+
   function draw(state, cam, view, now = 0) {
     renderMapLayer(cam, state.mode === 'transatlantic');
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -615,6 +679,7 @@ export function createRenderer(canvas) {
     drawRoutes(state, view, px);
     drawRival(state, px);
     drawPreview(state, view, px, now);
+    drawGestureArc(state, view, px);
     drawConnections(state, view, px, now);
     drawWishes(state, px);
     drawPlanes(state, px);
@@ -624,6 +689,7 @@ export function createRenderer(canvas) {
     drawAirports(state, cam, view, px, now);
     drawBoarding(state, px, now);
     drawPlaneDrag(state, view, px);
+    drawGestureFinger(view, px, now);
   }
 
   return { resize, draw, pickPlane, pickQueue: (x, y) => pickQueueRow(queueRows, x, y) };
