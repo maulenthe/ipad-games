@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.66.1 · 2026-12-16 · Schritt 2 in einer Zeile
+
+- Nach der ersten Route verdeckt die Tutorial-Karte das Routenfenster nicht mehr. Das Fenster endet über der Karte; die Zeile „1 Flugzeug −“ ist frei.
+- Schritt 2 sagt nur noch: „Tippe auf Paris. Dort siehst du, wer wartet und wohin.“ Der Finger zeigt es. Was die Zeichen an der Stadt bedeuten, steht im Flughafenfenster.
+
 ## v0.66.0 · 2026-12-16 · Der Finger zeigt die erste Route
 
 - Im neuen Spiel zeigt die Karte selbst, was zu tun ist: Ein gestrichelter Bogen führt von Berlin nach Paris, ein weißer Finger-Punkt gleitet ihn entlang und wiederholt das, bis du die Karte berührst. Dann ist er sofort weg.

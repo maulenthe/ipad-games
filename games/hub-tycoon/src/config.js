@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.66.0',
+  version: '0.66.1',
 };
 
 const BERLIN_PARIS = {
@@ -148,7 +148,8 @@ export const CONFIG = {
     cities: ['BER', 'PAR'],
     steps: [
       { event: 'route', text: 'Ziehe mit dem Finger von {a} nach {b}. Dein Flugzeug startet sofort.' },
-      { event: 'watch', text: 'Jede Landung bringt Geld; tippe auf Route, Stadt oder Zeichen, um mehr zu tun. Ein Zeichen an einer Stadt steht für bis zu {n} Wartende; es hat die Form der Zielstadt.' },
+      // Step 2 is one short line; the airport panel explains the queue signs itself (QA-Spaß 16.12.).
+      { event: 'watch', text: 'Tippe auf {city}. Dort siehst du, wer wartet und wohin.' },
     ],
     // The finger on the map shows each step's gesture until the first touch (Art 16.12.).
     gesture: {

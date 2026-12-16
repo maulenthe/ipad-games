@@ -23,7 +23,7 @@ import { bankruptcyWarning, companyValueBreakdown } from './sim/finance.js';
 import { rivalNotice } from './sim/competition.js';
 import { openingGoal } from './sim/early-game.js';
 import { arrivalCoveredByNotice, cityArrivalText, cityNotice } from './sim/city-rhythm.js';
-import { advanceTutorial, tutorialCities, tutorialGesture, tutorialStep, tutorialSteps, tutorialTarget } from './tutorial.js';
+import { advanceTutorial, tutorialCities, tutorialGesture, tutorialStep, tutorialSteps, tutorialTarget, tutorialText } from './tutorial.js';
 
 applyCssTheme();
 const canvas = document.getElementById('game');
@@ -521,9 +521,7 @@ function updatePanels() {
 function updateTutorial() {
   const step = tutorialStep(meta, state);
   const target = tutorialTarget(meta, state);
-  const [a, b] = tutorialCities(state);
-  const text = step?.text.replace('{a}', CITY[a].name).replace('{b}', CITY[b].name)
-    .replace('{n}', CONFIG.ui.queuePassengersPerSymbol) ?? null;
+  const text = tutorialText(meta, state);
   const points = target?.cities.map((id) => worldToScreen(cam, CITY[id].x, CITY[id].y));
   const shown = ui.showTutorial(text, meta.step, null, points, step?.event === 'watch', tutorialSteps(state).length);
   const gesture = shown && gestureTouchedStep !== meta.step ? tutorialGesture(meta, state) : null;

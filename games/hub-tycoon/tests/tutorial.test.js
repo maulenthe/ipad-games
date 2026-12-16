@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { applyAction } from '../src/sim/actions.js';
 import { createNewGame } from '../src/sim/state.js';
-import { advanceTutorial, gestureFrame, tutorialCities, tutorialGesture, tutorialStep, tutorialSteps, tutorialTarget } from '../src/tutorial.js';
+import { CITY } from '../src/sim/geo.js';
+import { advanceTutorial, gestureFrame, tutorialCities, tutorialGesture, tutorialStep, tutorialSteps, tutorialTarget, tutorialText } from '../src/tutorial.js';
 
 test('the tutorial has two short steps: draw the first route, then watch the first flight', () => {
   const state = createNewGame('free', 1);
@@ -62,4 +63,18 @@ test('the finger glides in 1.2 s with ease-in-out, rests 0.6 s and fades in and 
   assert.equal(at(glideSeconds + pauseSeconds / 2).progress, 1, 'rests at the target');
   assert.ok(at(glideSeconds + pauseSeconds - 0.01).alpha < 0.1, 'fades out before the next loop');
   assert.ok(Math.abs(at(glideSeconds + pauseSeconds + 0.3).progress - at(0.3).progress) < 1e-9, 'repeats');
+});
+
+test('step 2 is one short line that names the city the finger taps (QA 16.12.)', () => {
+  const state = createNewGame('alpine', 1);
+  const meta = { step: 0 };
+  const [a, b] = tutorialCities(state);
+  assert.ok(tutorialText(meta, state).includes(CITY[a].name) && tutorialText(meta, state).includes(CITY[b].name));
+  assert.ok(applyAction(state, { type: 'openRoute', a: b, b: a }).ok);
+  advanceTutorial(meta, state, 'route');
+  const text = tutorialText(meta, state);
+  assert.ok(text.startsWith('Tippe auf ' + CITY[a].name + '.'), text);
+  assert.ok(text.length <= 60, 'no wall of text right after the first flight');
+  advanceTutorial(meta, state, 'watch');
+  assert.equal(tutorialText(meta, state), null);
 });

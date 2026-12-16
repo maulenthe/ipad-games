@@ -9,8 +9,6 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [SOFORT] (QA, 2026-12-16) **Tutorial-Karte 2/2 verdeckt die Flugzeug-Zeile im Routen-Panel.** Neues Spiel (v0.66.0, 1180 × 820, Touch, Deutsch): Route Berlin – Paris gezogen. Das Panel sagt „76 Wartende finden heute keinen Sitz. Setze ein Flugzeug ein …“, aber die Karte „Erste Route · 2 / 2“ (unten rechts, ab y ≈ 610) liegt auf der Zeile „1 Flugzeug −/+“. Gleiche Art Befund wie QA 29.11. Erwartung: Die Steuerung, die der Text nennt, ist frei. Vorschlag: Karte links unten zeigen, solange das Routen-Panel offen ist, oder das Panel über der Karte enden lassen.
-- [ ] [NORMAL] (QA-Spaß, 2026-12-16) **Der Finger zeigt die erste Route (v0.66.0): Note 7/10, Verständlichkeit 9/10.** Der gestrichelte Bogen mit dem gleitenden Punkt sagt ohne Text, was zu tun ist; ein Zug von Berlin nach Paris, und das Flugzeug startet. Schwach: Schritt 2/2 ist eine Textwand (4 Zeilen) direkt nach dem schönsten Moment. Idee: Schritt 2 nur „Tippe auf Paris“ mit dem Finger; die Zeichen an der Stadt erklärt das Panel selbst.
 
 
 
@@ -75,6 +73,10 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 
 ## Übernommen
+
+- [x] [SOFORT] (QA, 2026-12-16) **Tutorial-Karte 2/2 verdeckt die Flugzeug-Zeile im Routen-Panel.** Neues Spiel (v0.66.0, 1180 × 820, Touch, Deutsch): Route Berlin – Paris gezogen. Das Panel sagt „76 Wartende finden heute keinen Sitz. Setze ein Flugzeug ein …“, aber die Karte „Erste Route · 2 / 2“ (unten rechts, ab y ≈ 610) liegt auf der Zeile „1 Flugzeug −/+“. Gleiche Art Befund wie QA 29.11. Erwartung: Die Steuerung, die der Text nennt, ist frei. Vorschlag: Karte links unten zeigen, solange das Routen-Panel offen ist, oder das Panel über der Karte enden lassen. → erledigt in v0.66.1 (das offene Routenfenster endet jetzt 10 px über der Karte, gemessen an der echten Kartenhöhe; die Zeile „1 Flugzeug −“ ist frei, das Fenster rollt).
+
+- [x] [NORMAL] (QA-Spaß, 2026-12-16) **Der Finger zeigt die erste Route (v0.66.0): Note 7/10, Verständlichkeit 9/10.** Der gestrichelte Bogen mit dem gleitenden Punkt sagt ohne Text, was zu tun ist; ein Zug von Berlin nach Paris, und das Flugzeug startet. Schwach: Schritt 2/2 ist eine Textwand (4 Zeilen) direkt nach dem schönsten Moment. Idee: Schritt 2 nur „Tippe auf Paris“ mit dem Finger; die Zeichen an der Stadt erklärt das Panel selbst. → erledigt in v0.66.1 (Schritt 2: „Tippe auf Paris. Dort siehst du, wer wartet und wohin.“ – die Zeichen erklärt das Flughafenfenster).
 
 - [x] [NORMAL] (Art, 2026-12-16) **Die erste Geste auf der Karte zeigen.** Befund Neues Spiel (v0.65.2, 1180 × 820, Touch, nach 15 s ohne Eingabe): Die Karte ist eine leere beige Fläche mit 3 Städten; die Aufgabe „Ziehe mit dem Finger von Berlin nach Paris“ steht nur unten rechts im Text. Auf der Karte zeigt nichts den Weg. Bauen: ein gestrichelter Bogen Berlin → Paris in der Routen-Farbe @ 0,5, darauf ein Finger-Punkt (Ø 28 px, weiß mit Schatten), der in 1,2 s (ease-in-out) von Berlin nach Paris gleitet, 0,6 s Pause, Wiederholung bis zur ersten Berührung der Karte; dann sofort weg (Skill `game-feel`, nur `transform`/`opacity`). Erwartung: Ein neuer Spieler macht die erste Route ohne den Text zu lesen. Danach Schritt 2 des Tutorials genauso (Bogen zum Ziel der Geste). → erledigt in v0.66.0 (Bogen in der Farbe der nächsten Route @ 0,5, Finger Ø 28 px gleitet 1,2 s ease-in-out, 0,6 s Ruhe, weg bei der ersten Berührung der Karte; Schritt 2: Finger tippt auf die Zielstadt der ersten Route).
 

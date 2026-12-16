@@ -1,5 +1,6 @@
 // The guided first minute: draw the first route, then watch the first flight. Steps are data in config.js.
 import { CONFIG } from './config.js';
+import { CITY } from './sim/geo.js';
 import { scenarioFor } from './sim/scenarios.js';
 
 export function tutorialSteps(state) {
@@ -35,6 +36,15 @@ export function tutorialGesture(meta, state) {
   }
   if (event === 'watch' && route) return { from: null, to: route.b, tap: true };
   return null;
+}
+
+/** The card text of the current step: step 1 names both cities, step 2 the city the finger taps. */
+export function tutorialText(meta, state) {
+  const step = tutorialStep(meta, state);
+  if (!step) return null;
+  const [a, b] = tutorialCities(state);
+  const city = tutorialGesture(meta, state)?.to;
+  return step.text.replace('{a}', CITY[a].name).replace('{b}', CITY[b].name).replace('{city}', city ? CITY[city].name : '');
 }
 
 /** One loop of the finger at `seconds` since it appeared: glide with ease-in-out, rest, repeat. */

@@ -116,6 +116,7 @@ export function createUI(root, handlers) {
   const markers = [0, 1].map(() => el('div', { class: 'guide-marker', hidden: '', 'aria-hidden': 'true' }));
   root.append(...markers, guide);
   let guideFocus = null;
+  let guideHeight = 0;
   let sideKey = '';
 
   // --- Toast ---------------------------------------------------------------
@@ -326,6 +327,9 @@ export function createUI(root, handlers) {
       if (guideTitle.textContent !== heading) guideTitle.textContent = heading;
       if (guideText.textContent !== text) guideText.textContent = text;
       guideNext.hidden = !canContinue;
+      // The open side panel ends above the card (QA 16.12.): measure only when the card changes.
+      const height = guide.offsetHeight;
+      if (height !== guideHeight) { guideHeight = height; root.style.setProperty('--guide-h', height + 'px'); }
       return true;
     },
     /** Items: [iconName, value, className?]. Only touches the DOM on change. */

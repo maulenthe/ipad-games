@@ -3,11 +3,12 @@
 Regeln: Oberstes Item in „Jetzt“ zuerst. Pro Session **ein** Item fertig und rund (Akzeptanzkriterien erfüllt, Tests grün).
 Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Richtung steht in `VISION.md` → „Richtung 2.0“. Sie ist verbindlich.
 
-## Übergabenotiz (2026-12-16, HT-Reserve, v0.66.0)
+## Übergabenotiz (2026-12-16, HT-Reserve, v0.66.1)
 
-- **v0.66.0 Finger zeigt die Geste (Art 16.12.):** `tutorialGesture`/`gestureFrame` in `tutorial.js` (getestet), Zeichnen in `render.js` (`drawGestureArc` unter, `drawGestureFinger` über den Städten), Werte in `CONFIG.tutorial.gesture`. Sichtbarkeit in `main.js`: `view.gesture`, weg nach `pointerdown` auf dem Canvas im selben Schritt; `ui.showTutorial` gibt jetzt zurück, ob die Karte sichtbar ist. Kein State-Umbau.
+- **v0.66.1 Tutorial-Karte frei (QA 16.12.):** `tutorialText` in `tutorial.js` füllt den Kartentext (Schritt 2 nennt die Stadt, auf die der Finger tippt; getestet). `ui.showTutorial` misst die Kartenhöhe nur bei Änderung und setzt `--guide-h`; `style.css` lässt das rechte Panel darüber enden. Kein State-Umbau.
+- **v0.66.0 Finger zeigt die Geste:** `tutorialGesture`/`gestureFrame` in `tutorial.js`, Zeichnen in `render.js`, Werte in `CONFIG.tutorial.gesture`, Sichtbarkeit in `main.js` (`view.gesture`).
 - **Befund Wirtschaft (offen, Grundsatzfrage an Mauritz):** Ein volles Flugzeug zahlt sich in 2–4 Tagen ab; die passive Airline hortet Geld. Lösung braucht höhere Flugzeugpreise oder niedrigere Margen – nicht ohne seine Wahl.
-- **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat; Umbenennen nur mit Migration. `render.js` Zeile „showOpeningPair“ nutzt `CONFIG.tutorial.cities` auch in Kapiteln (Ring an Berlin/Paris statt an den Kapitel-Städten) – prüfen.
+- **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat; Umbenennen nur mit Migration. `render.js` „showOpeningPair“ nutzt `CONFIG.tutorial.cities` auch in Kapiteln – prüfen. Knopf „Weiter“ im letzten Tutorial-Schritt beendet das Tutorial (wie „überspringen“) – evtl. „Fertig“.
 - **Offen:** Ziehen und Finger am echten iPad prüfen, HT-101 iPad-Gegenprobe. Nächstes: oberster offener Auftrag in `FEEDBACK.md` (SOFORT D: Kampagne, Hubs, Flugzeugtypen, Tutorial, Hauptmenü …), sonst HT-104 (Mittelspiel).
 
 ## Jetzt
@@ -125,6 +126,7 @@ _(vom CEO im Push vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- **v0.66.1 – Tutorial-Karte frei:** Rechtes Panel endet über der Karte (gemessene Höhe); Schritt 2 nur „Tippe auf Paris …“.
 - **v0.66.0 – Finger zeigt die erste Geste:** Gestrichelter Bogen + gleitender Finger bis zur ersten Berührung; Schritt 2 tippt auf die Zielstadt.
 - **v0.65.2 – Ziehen nennt die Lücke:** Zweite Zeile beim Ziehen „Es fehlen noch N Sitze ≈ k × Typ“; Touch-Probe ohne Fehler-Toast im Bild.
 - **v0.65.1 – Ziehen zeigt Vorher/Nachher:** „Sitze je Tag 0 → 686 · Nachfrage 972“ statt „+686 · danach zu wenig“.
