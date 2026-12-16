@@ -7,7 +7,7 @@ import { applyAction } from '../src/sim/actions.js';
 import { THEME } from '../src/theme.js';
 import { villageProps, slotTrades } from '../src/village-props.js';
 import { tradePose, pacePose } from '../src/village-trades.js';
-import { place } from './helpers.js';
+import { place, spot } from './helpers.js';
 
 const TR = THEME.village.trades;
 const village = () => { const s = createState(7, 'normal', 'graupass'); s.gold = 9999; return s; };
@@ -78,4 +78,26 @@ test('a guild hangs out its sign and has a bench, clear of the other props', () 
   assert.ok(sign && near(sign, h) && bench && near(bench, h));
   const others = villageProps(s, terrainOf(s)).filter(p => p.kind !== 'fence' && p.kind !== 'garden');
   for (const p of [sign, bench]) assert.ok(others.every(q => Math.hypot(q.x - p.x, q.y - p.y) > 8), `${p.kind} not on another prop`);
+});
+
+test('NK-179: woodcutter, stonemason and mine have a worker at his piece in front', () => {
+  const tools = { lumber: 'axe', mason: 'chisel', mine: 'pick' };
+  for (const [type, tool] of Object.entries(tools)) {
+    const s = createState(7, 'normal', type === 'mine' ? 'citadel' : 'graupass'); s.gold = 9999; // Graupass has no gold vein
+    const b = place(s, type, spot(s, type, { x: 0, y: 0 }, 700)); // each on its ground: forest, rocks, gold vein
+    assert.ok(b, `${type} placed`);
+    const [w] = propsOf(s, b, 'work');
+    assert.ok(w && near(w, b), `${type}: worker by the building`);
+    assert.equal(w.tool, tool);
+    assert.ok(w.y > b.y, 'in front of the picture');
+    assert.equal(w.level, 1);
+  }
+});
+
+test('NK-179: the worker swings by day and goes home at night', () => {
+  const p = { kind: 'work', tool: 'axe' };
+  const swings = new Set();
+  for (let now = 0; now < 3; now += 0.05) swings.add(Math.round(tradePose(p, 3, now, false).swing * 4));
+  assert.ok(swings.has(0) && swings.has(4), 'raises and strikes');
+  assert.equal(tradePose(p, 3, 1, true), null);
 });

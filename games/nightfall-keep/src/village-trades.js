@@ -32,6 +32,10 @@ export function tradeProps(b, sx, sy, fits) {
     if (sign) out.push({ kind: 'sign', x: sign[0], y: sign[1], level: b.level });
     const bench = first(TR.bench, 9);
     if (bench) out.push({ kind: 'bench', x: bench[0], y: bench[1], level: b.level });
+  } else if (TR.tools[b.type]) {
+    // Woodcutter, stonemason and mine: a worker at his piece in front of the building (log, stone block, ore rock).
+    const w = first(TR.bench, 9);
+    if (w) out.push({ kind: 'work', x: w[0], y: w[1], tool: TR.tools[b.type], level: b.level });
   }
   return out;
 }
@@ -58,9 +62,9 @@ export function tradePose(p, seed, now, night, out = { dx: 0, face: 1, walking: 
   }
   if (night) return null;
   if (p.kind === 'buyer') return pacePose(seed, now, TR.buyerPeriod, TR.buyerSpan, out);
-  if (p.kind === 'bench') {
+  if (p.kind === 'bench' || p.kind === 'work') {
     out.dx = TR.smith[0]; out.face = -1; out.walking = false;
-    out.swing = 0.5 + 0.5 * Math.sin(now * TR.hammerSpeed + seed); // 1 = hammer raised, 0 = struck
+    out.swing = 0.5 + 0.5 * Math.sin(now * (TR.swingSpeed[p.tool] ?? TR.hammerSpeed) + seed); // 1 = tool raised, 0 = struck
     return out;
   }
   return null;
@@ -96,7 +100,7 @@ export function drawStall(ctx, x, y, t, shade = col('hillShade', t, 0.42)) {
   oval(ctx, x + 7, y - 3, 3.5, 2.2, col('leaf', t));
 }
 
-/** Draws one trade prop (kinds: sentry, stall, buyer, crates, sign, bench); returns false for other kinds. */
+/** Draws one trade prop (kinds: sentry, stall, buyer, crates, sign, bench, work); returns false for other kinds. */
 export function drawTrade(ctx, p, now, t, gust, seed, fade) {
   const { x, y } = p;
   const night = t > 0.5;
@@ -182,25 +186,64 @@ export function drawTrade(ctx, p, now, t, gust, seed, fade) {
       ctx.fillStyle = col('stake', t); ctx.fillRect(x - 8, y - 7, 16, 2.6);
       ctx.fillStyle = col('stakeLight', t); ctx.fillRect(x - 5, y - 8.4, 9, 1.4);
       if (p.level >= 3) { ctx.fillStyle = col('rock', t); ctx.fillRect(x - 13, y - 4, 4, 4); ctx.fillStyle = col('rockLight', t); ctx.fillRect(x - 13, y - 4, 4, 1.2); }
-      const q = tradePose(p, seed, now, night, pose);
-      if (!q || fade <= 0) return true;
-      ctx.globalAlpha = fade;
-      ctx.save(); ctx.translate(x + q.dx, y); ctx.scale(THEME.life.folkScale, THEME.life.folkScale);
-      const stoop = (1 - q.swing) * 1.2;
-      const by = person(ctx, 0, 0, q.face, 'villagerMoss', t, 0, stoop);
-      oval(ctx, q.face * stoop - q.face * 0.4, by - 6.2 + stoop, 2.3, 1.4, col('hood', t));
-      const ang = q.face * (-0.6 + (1 - q.swing) * 2.4);
-      const hx = q.face * 2.2; const hy = by - 1;
-      const tx = hx + Math.sin(ang) * 5.5; const ty = hy - Math.cos(ang) * 5.5;
-      ctx.strokeStyle = col('trunk', t); ctx.lineWidth = 0.9;
-      ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty); ctx.stroke();
-      ctx.strokeStyle = col('rock', t); ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(tx - Math.cos(ang) * 1.3, ty - Math.sin(ang) * 1.3); ctx.lineTo(tx + Math.cos(ang) * 1.3, ty + Math.sin(ang) * 1.3); ctx.stroke();
-      if (q.swing < 0.15) oval(ctx, tx + q.face * 1.5, ty + 1, 1.6, 1, col('stakeLight', t, 0.85));
-      ctx.restore();
-      ctx.globalAlpha = 1;
+      swinger(ctx, p, x, y, seed, now, t, night, fade, 'hammer', 'villagerMoss');
       return true;
     }
+    case 'work':
+      drawPiece(ctx, p, x, y, t);
+      swinger(ctx, p, x, y, seed, now, t, night, fade, p.tool, TR.tunic[p.tool]);
+      return true;
   }
   return false;
+}
+
+/** The piece a worker strikes, left of him: a log on a chopping block, a stone block, a rock with ore (one more on level 3). */
+function drawPiece(ctx, p, x, y, t) {
+  oval(ctx, x + 2, y + 2, 10, 2.6, col('hillShade', t, 0.42));
+  const two = p.level >= 3;
+  if (p.tool === 'axe') {
+    ctx.fillStyle = col('trunk', t); ctx.fillRect(x - 6, y - 5, 9, 6);
+    oval(ctx, x - 1.5, y - 5, 4.5, 1.8, col('stakeLight', t));
+    oval(ctx, x - 1.5, y - 5, 2, 0.8, col('stake', t)); // year rings
+    if (two) { ctx.fillStyle = col('stake', t); ctx.fillRect(x - 14, y - 2, 7, 3); oval(ctx, x - 14, y - 0.5, 1.4, 1.5, col('stakeLight', t)); }
+  } else if (p.tool === 'chisel') {
+    ctx.fillStyle = col('rock', t); ctx.fillRect(x - 7, y - 7, 10, 8);
+    ctx.fillStyle = col('rockLight', t); ctx.fillRect(x - 7, y - 7, 10, 2);
+    if (two) { ctx.fillStyle = col('rock', t); ctx.fillRect(x - 15, y - 3, 6, 4); ctx.fillStyle = col('rockLight', t); ctx.fillRect(x - 15, y - 3, 6, 1.2); }
+  } else {
+    oval(ctx, x - 2, y - 3, 6, 4.5, col('rock', t));
+    oval(ctx, x - 3, y - 5, 3, 1.8, col('rockLight', t));
+    ctx.fillStyle = THEME.village.oreGlint;
+    ctx.fillRect(x - 4, y - 3, 1.4, 1.4); ctx.fillRect(x, y - 1.5, 1.2, 1.2);
+    if (two) { oval(ctx, x - 12, y - 1, 3.2, 2.6, col('rock', t)); ctx.fillRect(x - 12.5, y - 1.5, 1.2, 1.2); }
+  }
+}
+
+/** A worker who swings his tool at the piece in front of him (by day; he goes home at dusk). On the stroke chips fly. */
+function swinger(ctx, p, x, y, seed, now, t, night, fade, tool, tunic) {
+  const q = tradePose(p, seed, now, night, pose);
+  if (!q || fade <= 0) return;
+  ctx.globalAlpha = fade;
+  ctx.save(); ctx.translate(x + q.dx, y); ctx.scale(THEME.life.folkScale, THEME.life.folkScale);
+  const stoop = (1 - q.swing) * 1.2;
+  const by = person(ctx, 0, 0, q.face, tunic, t, 0, stoop);
+  oval(ctx, q.face * stoop - q.face * 0.4, by - 6.2 + stoop, 2.3, 1.4, col('hood', t));
+  const ang = q.face * (-0.6 + (1 - q.swing) * 2.4);
+  const hx = q.face * 2.2; const hy = by - 1;
+  const len = tool === 'hammer' ? 5.5 : 7;
+  const tx = hx + Math.sin(ang) * len; const ty = hy - Math.cos(ang) * len;
+  ctx.strokeStyle = col('trunk', t); ctx.lineWidth = 0.9;
+  ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty); ctx.stroke();
+  // The head across the handle: a mallet, an axe blade to one side, a pick pointed to both.
+  const ca = Math.cos(ang); const sa = Math.sin(ang);
+  const [back, front, width] = TR.heads[tool];
+  ctx.strokeStyle = col('rock', t); ctx.lineWidth = width;
+  ctx.beginPath(); ctx.moveTo(tx - ca * back, ty - sa * back); ctx.lineTo(tx + ca * front, ty + sa * front); ctx.stroke();
+  if (q.swing < 0.15) {
+    const chip = tool === 'pick' ? THEME.village.oreGlint : col(tool === 'chisel' ? 'rockLight' : 'stakeLight', t, 0.85);
+    oval(ctx, tx + q.face * 1.5, ty + 1, 1.6, 1, chip);
+    oval(ctx, tx + q.face * 3, ty - 1.5, 1, 0.7, chip);
+  }
+  ctx.restore();
+  ctx.globalAlpha = 1;
 }

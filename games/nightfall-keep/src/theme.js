@@ -303,7 +303,12 @@ export const THEME = {
     trades: { sentry: [[30, 30], [-30, 30], [38, 12]], stall: [[38, 28], [-38, 28], [0, 46]], crates: [[-36, 16], [36, 14], [-20, 40]],
       sign: [[-34, 22], [34, 22]], bench: [[36, 28], [-36, 28], [0, 44]], buyerFront: 11, buyerGap: 10, propGap: 6, yardClear: 34,
       sentryPeriod: 11, sentrySpan: 16, buyerPeriod: 7, buyerSpan: 12, buyerOffset: 1.3, walkShare: 0.15, hammerSpeed: 5.5, smith: [9],
-      torchGlow: 16, signSwing: 0.12, signScale: 1.4, gild: ['#e0b04a', '#8a7444'] },
+      torchGlow: 16, signSwing: 0.12, signScale: 1.4, gild: ['#e0b04a', '#8a7444'],
+      // NK-179 workers at woodcutter, stonemason and mine: tool per building, swing speed (rad/s), tunic colour, tool head
+      // [back, front, width] px across the handle (hammer = the guild's mallet).
+      tools: { lumber: 'axe', mason: 'chisel', mine: 'pick' }, swingSpeed: { axe: 3.6, chisel: 7, pick: 3 },
+      tunic: { axe: 'villagerAlt', chisel: 'villager', pick: 'villagerMoss' },
+      heads: { hammer: [1.3, 1.3, 2], axe: [0.4, 2.2, 1.8], chisel: [1.1, 1.1, 1.6], pick: [2.4, 2.4, 0.9] } },
     wellHouses: 3, marketBuildings: 8, flameOuter: '#ffb347', flameInner: '#fff1b8', oreGlint: '#f2c46b',
     roof: ['#d98c6a', '#6b4f55'], awning: ['#c9604f', '#5e3f4c'],
     // NK-079 damage: grey smoke below 66 % LP, flames below 33 %; ruins smoulder on ash.

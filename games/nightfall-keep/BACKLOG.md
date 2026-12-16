@@ -158,8 +158,10 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 94. ~~**NK-171 Mauern aus Stein (v0.135.0, 3.0 Punkt 4/6)**~~ – erledigt: `wallFootprint`/`visibleFaces`/`courseJoints`/`portcullisDrop` in `render-walls.js` (Test `masonry.test.js`), `drawMasonry`/`drawMerlons`/`drawFoot`/`drawRoundTower`, Steinmauer einmal als Bild (`wallPic`, Tag/Nacht überblendet), Torhaus `drawStoneGate`. Werte `THEME.masonry`, Farben `masonry*`/`mortar` (Winter: Schnee auf dem Wehrgang).
 95. ~~**NK-177 Kaserne, Markt und Gilde leben (v0.139.0, 3.0 Punkt 3/6, Übergabe 16.12.)**~~ – erledigt: `src/village-trades.js` (`tradeProps`: Plätze vor dem Gebäude aus `THEME.village.trades`; `pacePose`/`tradePose`; `drawTrade`, `drawStall`), Ablage je Gebäude in `village-props.js` (`slotTrades`, `drawSlotTrades` direkt nach `drawBuilding` in `render.js`). Test `village-trades.test.js`.
+96. ~~**NK-178 Wer kämpft, leuchtet (v0.140.0, QA-Spaß 16.12.)**~~ – erledigt: `fightSince`/`fightWave`/`fightTop`/`drawFightRing`/`drawFightFlash` in `tower-crew.js` (Nacht, `cd > 0` = schoss in der letzten Nachladezeit), Ring vor den Gebäuden, Blitz danach (`render.js`). Werte `THEME.towerCrew.fight` (Linie ≥ 3 Bildschirm-px). Test `tower-fight.test.js`.
+97. ~~**NK-179 Holzfäller, Steinmetz und Mine arbeiten (v0.141.0, 3.0 Punkt 3/6, Übergabe 16.12.)**~~ – erledigt: Art `work` in `tradeProps` (`TR.tools` je Gebäude, Platz aus `TR.bench`), Schwung wie die Gilde (`tradePose`, `TR.swingSpeed`), `drawPiece` (Hauklotz, Steinblock, Erzfels; Stufe 3 mehr) und `swinger` (Axt, Meißel-Hammer, Spitzhacke über `TR.heads`) in `village-trades.js`. Test in `village-trades.test.js`.
 
-### Übergabenotiz (2026-12-16, v0.139.0)
+### Übergabenotiz (2026-12-16, v0.141.0)
 
 - **Gelände:** `paintLandscape` malt einmal ins statische Bild; Küste `coast.js`, Moor `moor.js`, Winter `frost.js`, Herbst `autumn.js`, Flussaue `ford.js`. Farben `THEME.looks.<look>`.
 - **Bergfried:** Stufe = `castleProjectLevel`; Werte `CONFIG.castle`; Fenster `openKeep`; Burghof `keep-yard.js`. **Festung:** `fortress(state).closed`; `ringChoices` nur auf Knopfdruck (bis 700 ms).
@@ -168,7 +170,8 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 - **Mauern:** Stein und Holz = je ein Bild je Mauer (`wallPic`); Holzmauern zeichnen im Gebäude-Durchgang (`depthKey`), Steinmauern liegen unter allen Gebäuden.
 - **Werkzeug:** `window.__game.start(map, seed)`, Bot aus `tests/helpers.js` im Browser per `import()`; `npm test` dauert über 8 Minuten (NK allein mit `--test-concurrency`).
 - **Leistung:** Headless-Messungen sind Software-Raster; auf dem iPad prüfen, bevor mehr Schmuck kommt.
-- Nächstes: Steinmauern in der Tiefe wie Holz; Mine, Steinmetz und Holzfäller mit Arbeitern am Gebäude. Balance offen für Mauritz: Normal-Hälfte 2 härter? (NK-161).
+- **Kampf lesbar:** kämpfender Turm = `fightSince(state, s) >= 0` (`tower-crew.js`), Ring vor den Gebäuden, Blitz danach.
+- Nächstes: Steinmauern in der Tiefe wie Holz; Höfe mit Bauer am Feld (gleiche Art `work`). Balance offen für Mauritz: Normal-Hälfte 2 härter? (NK-161).
 
 ## Frühere Prüfpunkte
 

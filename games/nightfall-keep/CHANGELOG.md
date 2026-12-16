@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.141.0 · 2026-12-16 · Holzfäller, Steinmetz und Mine arbeiten
+
+- Vor dem Holzfäller spaltet ein Arbeiter mit der Axt Holz auf einem Hauklotz. Beim Schlag fliegen Späne.
+- Vor dem Steinmetz behaut ein Arbeiter einen Steinblock. Vor der Mine schlägt ein Bergmann mit der Spitzhacke Erz aus einem Felsbrocken; dabei glitzert Gold.
+- Auf Stufe 3 liegt neben dem Arbeiter mehr Material. Am Abend gehen die Arbeiter heim.
+
 ## v0.140.0 · 2026-12-16 · Wer kämpft, leuchtet
 
 - Ein Turm, der in der Nacht kämpft, hat jetzt einen goldenen Ring am Fuß. So siehst du auch weit herausgezoomt, welcher Turm ein Ziel hat und welcher nicht.
