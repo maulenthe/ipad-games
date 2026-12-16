@@ -157,9 +157,9 @@ export const CHAPTER_1 = {
           // Forschung mit Weiche (CEO 05.12.: on every map from map 2 on): the card comes with the first lab.
           id: 'switches', opens: [], when: { built: 'lab' }, locked: 'Kommt mit deinem ersten Labor.',
           title: 'Neu: Forschung mit Weiche', icon: 'lab',
-          text: 'Jeder Ast der Forschung hat zwei Weichen. An jeder Weiche wählst du einen von zwei Knoten, der andere bleibt zu. Die zweite Weiche eines Asts öffnet nach der ersten. Der Knoten zeigt vorher, was sich ändert.',
+          text: 'Die Logistik hat eine Weiche: Schnellträger oder Lastkarren. Wählst du einen Knoten, bleibt der andere zu. Der Knoten zeigt vorher, was sich ändert.',
           tipHead: 'So geht’s:',
-          tip: 'Jede Weiche kostet mehr: 100, 220, 400 … bis 760 FP. Baue das Labor früh, dann reicht es für zwei. Ein zweites Labor bringt dich weiter, nimmt deinen Türmen aber Munition.',
+          tip: 'Die Weiche kostet 100 FP. Baue das Labor früh. Ein Labor verbraucht Munition – deine Türme bekommen dann weniger.',
         },
       ],
     },

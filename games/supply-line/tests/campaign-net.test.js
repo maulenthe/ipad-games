@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { createState, step, SAVE_VERSION } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
-import { hqCap, techCost, techAllowed, switchLadder } from '../src/sim/tech.js';
+import { hqCap, techCost, techAllowed, switchLadder, checkResearch } from '../src/sim/tech.js';
 import { ladderText } from '../src/techdelta.js';
 import { buildCost } from '../src/sim/talents.js';
 import { checkPlacement } from '../src/sim/buildings.js';
@@ -104,18 +104,18 @@ test('a kit builds for free, the kit tower comes loaded, a kit building refunds 
   assert.equal(buildCost(s, 'crossbow'), CONFIG.buildings.crossbow.cost, 'then the normal price');
 });
 
-test('the Forschungsakte makes the first Weiche free, without a lab; the next one costs the first price of the ladder', () => {
+test('the Forschungsakte makes the Weiche free, without a lab; it is used up', () => {
   const s = createState(1, 'rostfluss', 'normal', 'campaign');
   assert.ok(applyAction(s, { type: 'supply', from: 'kupferschlucht', stars: 1 }).ok);
   const sw = Object.keys(CONFIG.tech.nodes).filter((id) => CONFIG.tech.nodes[id].pair && techAllowed(s, id) && !CONFIG.tech.nodes[id].requires.length && !CONFIG.tech.nodes[id].anyOf);
-  assert.ok(sw.length >= 2, 'the map has switches');
+  assert.equal(sw.length, 2, 'the map has the switch');
   assert.equal(techCost(s, sw[0]), 0);
   assert.equal(s.fp, 0);
   const r = applyAction(s, { type: 'research', node: sw[0] });
   assert.ok(r.ok, r.reason);
   assert.equal(s.kits.switch, undefined, 'used');
-  const next = sw.find((id) => id !== sw[0] && id !== CONFIG.tech.nodes[sw[0]].pair);
-  assert.equal(techCost(s, next), CONFIG.tech.switchCosts[1], 'the free one counts as the first switch');
+  assert.equal(checkResearch(s, CONFIG.tech.nodes[sw[0]].pair).ok, false, 'the other side is closed');
+  assert.equal(techCost(s, 'assembly'), CONFIG.tech.nodes.assembly.cost, 'plain nodes keep their price');
 });
 
 test('the delivery reaches the match once, at the start, from a neighbour only', () => {
@@ -176,20 +176,14 @@ test('balance: a delivery is noticeable but never needed – passive bots still 
   }
 });
 
-test('QA 05.12.: the Forschungsakte shows „gratis“ only where it can be used; the ladder starts with the free switch', () => {
+test('QA 05.12.: the Forschungsakte shows „gratis“ at the switch and in the head', () => {
   const s = createState(1, 'rostfluss', 'normal', 'campaign');
   assert.ok(applyAction(s, { type: 'supply', from: 'kupferschlucht', stars: 1 }).ok);
-  const T = CONFIG.tech;
-  const pairs = Object.keys(T.nodes).filter((id) => T.nodes[id].pair && techAllowed(s, id));
-  const first = pairs.filter((id) => !T.nodes[id].requires.length);
-  const second = pairs.filter((id) => T.nodes[id].requires.length);
-  assert.ok(first.length && second.length, 'the map has both rows');
-  for (const id of first) assert.equal(techCost(s, id), 0, `${id} open: gratis`);
-  for (const id of second) assert.equal(techCost(s, id), T.switchCosts[1], `${id} locked: the price after the free one`);
-  assert.deepEqual(switchLadder(s), [0, T.switchCosts[1], T.switchCosts[2]]);
-  assert.equal(ladderText(switchLadder(s), 0, null), `Nächste Weiche gratis · danach ${T.switchCosts[1]} · ${T.switchCosts[2]}`);
-  assert.ok(applyAction(s, { type: 'research', node: first[0] }).ok);
-  assert.deepEqual(switchLadder(s).slice(0, 1), [T.switchCosts[1]], 'used: the normal ladder');
+  for (const id of ['fastCarts', 'bigCarts']) assert.equal(techCost(s, id), 0, `${id}: gratis`);
+  assert.deepEqual(switchLadder(s), [0]);
+  assert.equal(ladderText(switchLadder(s), 0, null), 'Nächste Weiche gratis');
+  assert.ok(applyAction(s, { type: 'research', node: 'fastCarts' }).ok);
+  assert.deepEqual(switchLadder(s), [], 'used: nothing left');
 });
 
 test('POLISH 3 (QA 05.12.): every delivery names its worth, a free Weiche in FP', async () => {

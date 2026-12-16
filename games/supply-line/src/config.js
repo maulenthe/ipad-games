@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.362.0',
+  version: '0.363.0',
 };
 
 export const CONFIG = {
@@ -529,10 +529,6 @@ export const CONFIG = {
   // Nodes cost research points (FP) and require their predecessors.
   // soon: shown in the tree but not researchable yet (content arrives with a later version).
   tech: {
-    // Probe „Forschung mit Weiche“: FP for the 1st, 2nd and 3rd switch of a match (nodes with `pair`), see tech.js techCost.
-    // Weiche II (05.12.): a second switch per branch after either side of the first one; prices go on rising.
-    // CEO 05.12. (ranks + Verbund, „ein Labor = 2 Weichen“): third price 340 → 400, the rest + 60.
-    switchCosts: [100, 220, 400, 520, 640, 760],
     branches: [
       { id: 'industrie', name: 'Industrie' },
       { id: 'logistik', name: 'Logistik' },
@@ -556,25 +552,20 @@ export const CONFIG = {
       // Probe „Forschung mit Weiche“ (Gesellschafter 03.12., „Forschung vertiefen“): one switch per branch – research
       // one of two nodes, the other one closes (`pair`). `probe`: only on maps that list the node in campaign.tech
       // (never in free play or endless). `fx` effect keys (talents.js talentMul/talentAdd):
-      // speed, fp, carrierSpeed, carry, damage, range; `ammo` = factor on the ammo per shot (tech.js ammoUse).
-      assembly: { branch: 'industrie', name: 'Fließband', cost: 100, requires: [], pair: 'labWing', probe: true, fx: { speed: 1.2 }, desc: 'Alle Fabriken arbeiten 20 % schneller.' },
-      labWing: { branch: 'industrie', name: 'Forschungsflügel', cost: 100, requires: [], pair: 'assembly', probe: true, fx: { fp: 1.5 }, desc: 'Labore machen 50 % mehr FP aus jedem Gut.' },
+      // speed, carrierSpeed, carry, damage, range.
+      // CEO 16.12. („Forschung: jeder Knoten hat einen Grund“, tests/tech-pick.mjs): no bot ever picked Forschungsflügel,
+      // Hartkern, Feldwerkstatt, Akkord, Fernversorgung, Exerzierplatz or (after that) Notmunition on 15 maps – FP, gold and damage are not the limit,
+      // ammo is. They are gone; their other sides are plain nodes now. One switch is left: Schnellträger or Lastkarren.
+      assembly: { branch: 'industrie', name: 'Fließband', cost: 100, requires: [], probe: true, fx: { speed: 1.2 }, desc: 'Alle Fabriken arbeiten 20 % schneller.' },
       // SL 1.1 Punkt 5 (14.12., tests/tech-pick.mjs): with speed alone no bot ever picked it – depots dispatch the carriers,
       // so a faster carrier only arrives sooner. +30 % throughput (carriers back sooner): equal on most maps, Vorposten
       // 11 → 14 ♥, Lastkarren stays ahead on Frostsee and Ausgeschöpft.
       fastCarts: { branch: 'logistik', name: 'Schnellträger', cost: 100, requires: [], pair: 'bigCarts', probe: true, fx: { carrierSpeed: 1.3, throughput: 1.3 }, desc: 'Träger laufen 30 % schneller und sind früher zurück: HQ und Depots schlagen 30 % mehr um.' },
       bigCarts: { branch: 'logistik', name: 'Lastkarren', cost: 100, requires: [], pair: 'fastCarts', probe: true, fx: { carry: 2, carrierSpeed: 0.8 }, desc: 'Ein Träger bringt 2 Güter je Fahrt, läuft aber 20 % langsamer.' },
-      hardCore: { branch: 'feuerkraft', name: 'Hartkern', cost: 100, requires: [], pair: 'farSight', probe: true, fx: { damage: 1.2, ammo: 1.2 }, desc: 'Türme machen 20 % mehr Schaden und verbrauchen 20 % mehr Munition.' },
-      farSight: { branch: 'feuerkraft', name: 'Weitblick', cost: 100, requires: [], pair: 'hardCore', probe: true, fx: { range: 0.5 }, desc: 'Alle Türme: Reichweite +0,5 Felder.' },
-      // Weiche II (05.12., „mehr spürbare Knoten je Ast“): `anyOf` – one of `requires` is enough (either side of the
-      // first switch). New effect keys: upgradeMul (tower upgrades), throughput (depots and HQ), radius (+ tiles, the
-      // research action bumps netRev), shots (spare shots per wave for an empty tower, waves.js).
-      workshop: { branch: 'industrie', name: 'Feldwerkstatt', cost: 100, requires: ['assembly', 'labWing'], anyOf: true, pair: 'piecework', probe: true, fx: { upgradeMul: 0.75 }, desc: 'Turm-Ausbau kostet 25 % weniger Gold.' },
-      piecework: { branch: 'industrie', name: 'Akkord', cost: 100, requires: ['assembly', 'labWing'], anyOf: true, pair: 'workshop', probe: true, fx: { speed: 1.3 }, desc: 'Alle Fabriken arbeiten 30 % schneller. Labore nicht.' },
-      bigHall: { branch: 'logistik', name: 'Umschlaghalle', cost: 100, requires: ['fastCarts', 'bigCarts'], anyOf: true, pair: 'farReach', probe: true, fx: { throughput: 1.4 }, desc: 'HQ und Depots: Durchsatz +40 %.' },
-      farReach: { branch: 'logistik', name: 'Fernversorgung', cost: 100, requires: ['fastCarts', 'bigCarts'], anyOf: true, pair: 'bigHall', probe: true, fx: { radius: 0.5 }, desc: 'HQ und Depots: Netzradius +0,5 Felder.' },
-      spareAmmo: { branch: 'feuerkraft', name: 'Notmunition', cost: 100, requires: ['hardCore', 'farSight'], anyOf: true, pair: 'drillYard', probe: true, fx: { shots: 6 }, desc: 'Ein leerer Turm schießt je Welle noch 6 Schuss ohne Nachschub.' },
-      drillYard: { branch: 'feuerkraft', name: 'Exerzierplatz', cost: 100, requires: ['hardCore', 'farSight'], anyOf: true, pair: 'spareAmmo', probe: true, fx: { damage: 1.15 }, desc: 'Alle Türme machen 15 % mehr Schaden.' },
+      farSight: { branch: 'feuerkraft', name: 'Weitblick', cost: 100, requires: [], probe: true, fx: { range: 0.5 }, desc: 'Alle Türme: Reichweite +0,5 Felder.' },
+      // Weiche II (05.12.): `anyOf` – one of `requires` is enough (either side of the switch). Effect key: throughput
+      // (depots and HQ).
+      bigHall: { branch: 'logistik', name: 'Umschlaghalle', cost: 100, requires: ['fastCarts', 'bigCarts'], anyOf: true, probe: true, fx: { throughput: 1.4 }, desc: 'HQ und Depots: Durchsatz +40 %.' },
       // SLC-018 Wiederholbare Forschung (Endlos II): `repeat` nodes exist only in endless mode, one at the bottom of each
       // branch. Every level applies `fx` once more (factor per level, talents.js talentMul); the price of the next level
       // is cost × repeatGrowth^level (tech.js techCost). Levels live in state.techLevel.

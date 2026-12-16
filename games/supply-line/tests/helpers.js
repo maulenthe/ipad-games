@@ -179,7 +179,7 @@ export const UNLOCKS = new Set(Object.values(CONFIG.buildings).map((b) => b.tech
 /** Gold the bot keeps for an order (0 for research and orders that wait for something else). */
 function orderCost(s, [building, col, row, path]) {
   if (building === 'research') return 0;
-  if (building === 'upgrade') return nextTier(buildingAt(s, col, row), path, s)?.cost ?? 0;
+  if (building === 'upgrade') return nextTier(buildingAt(s, col, row), path)?.cost ?? 0;
   if (building === 'upgradeDepot') return nextDepotStage(buildingAt(s, col, row))?.cost ?? 0;
   return buildCost(s, building);
 }
@@ -246,7 +246,7 @@ export function spendGold(s, reserve = 0, minPerGold = 0, tierCap = null, way = 
   for (const b of s.buildings) {
     if (!CONFIG.buildings[b.type].tower) continue;
     for (const path of [0, 1]) {
-      const n = nextTier(b, path, s);
+      const n = nextTier(b, path);
       if (!n || (tierCap != null && n.tier > tierCap) || !checkTowerUpgrade(s, b, path).ok) continue;
       if (minPerGold && (upgradeValue(b.type, tiersOf(b), path)?.perGold ?? 0) < minPerGold) continue;
       // SLC-017: a Meisterstück only where the chain feeds double ammo (a player reads the chain line on the card)

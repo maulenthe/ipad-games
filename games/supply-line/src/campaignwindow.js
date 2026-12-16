@@ -28,7 +28,7 @@ function supplyIcon(o) {
   const c = el('canvas', { class: 'modifier-icon', width: 64, height: 64, style: 'width:32px;height:32px' });
   const ctx = c.getContext('2d');
   ctx.scale(2, 2);
-  if (first === 'switch') drawTechIcon(ctx, 'labWing', 16, 16, 28);
+  if (first === 'switch') drawTechIcon(ctx, 'bigCarts', 16, 16, 28);
   else {
     ctx.beginPath(); ctx.arc(16, 16, 9, 0, Math.PI * 2);
     if (o) { ctx.fillStyle = THEME.brass; ctx.fill(); }

@@ -41,43 +41,26 @@ export function closedBy(state, id) {
 }
 
 /**
- * FP price of a node in this match. Probe „Forschung mit Weiche“ (QA-Spaß 04.12.: the choice came too late): a switch
- * node has no predecessor; the first switch costs CONFIG.tech.switchCosts[0], each further one the next price.
+ * FP price of a node in this match. Probe „Forschung mit Weiche“: SLC-022 Scheibe 3 – the Forschungsakte makes the
+ * switch free (CEO 16.12.: one switch is left, so its own price, no ladder).
  */
 export function techCost(state, id) {
   const n = TECH.nodes[id];
   if (n?.repeat) return Math.round(n.cost * TECH.repeatGrowth ** techLevel(state, id)); // SLC-018: each level costs more
-  if (!n?.pair) return n?.cost ?? 0;
-  const kits = hasTech(state, id) ? 0 : state.kits?.switch ?? 0;
-  // SLC-022 Scheibe 3: Forschungsakte – a free Weiche. QA 05.12.: only where it can be researched now; a locked node
-  // (second row) shows the price it has after the free ones are used, not „gratis“.
-  const locked = kits > 0 && missingReqs(state, id).length > 0;
-  if (kits > 0 && !locked) return 0;
-  const C = TECH.switchCosts;
-  let taken = locked ? kits : 0;
-  for (const k of Object.keys(state.tech ?? {})) if (state.tech[k] && TECH.nodes[k]?.pair) taken++;
-  if (hasTech(state, id)) taken--;
-  return C[Math.min(Math.max(0, taken), C.length - 1)];
+  if (n?.pair && !hasTech(state, id) && state.kits?.switch > 0) return 0;
+  return n?.cost ?? 0;
 }
 
 /**
- * QA-Spaß 05.12. (Forschung mit Weiche): the price ladder of the switches still open in this match – the next price and
- * the ones after it, at most `n` and never more than the switches left to choose. [] without switches on this map.
+ * QA-Spaß 05.12. (Forschung mit Weiche): the price of the switch still open in this match, as a list for ladderText –
+ * [price] or [] (no switch on this map, or chosen).
  */
-export function switchLadder(state, n = 3) {
-  const C = TECH.switchCosts;
-  let taken = 0;
-  let open = 0;
+export function switchLadder(state) {
   for (const [id, node] of Object.entries(TECH.nodes)) {
-    if (!node.pair || !techAllowed(state, id)) continue;
-    if (hasTech(state, id)) taken++;
-    else if (id < node.pair && !hasTech(state, node.pair) && techAllowed(state, node.pair)) open++; // count each pair once
+    if (!node.pair || id > node.pair || !techAllowed(state, id) || !techAllowed(state, node.pair)) continue;
+    if (!hasTech(state, id) && !hasTech(state, node.pair)) return [techCost(state, id)];
   }
-  // QA 05.12.: the Forschungsakte makes the next switch free – [0, 220, 400]; the free one still counts as taken.
-  const kits = state.kits?.switch ?? 0;
-  const out = [];
-  for (let i = 0; i < Math.min(n, open); i++) out.push(i < kits ? 0 : C[Math.min(taken + i, C.length - 1)]);
-  return out;
+  return [];
 }
 
 /** Research node an extractor of resource terrain `name` needs (null for forest and unknown names). */
@@ -169,7 +152,6 @@ export function research(state, id) {
   }
   if (TECH.nodes[id].repeat) (state.techLevel ??= {})[id] = techLevel(state, id) + 1; // SLC-018
   else state.tech[id] = true;
-  if (TECH.nodes[id].fx?.radius) state.netRev = (state.netRev ?? 0) + 1; // Fernversorgung: the network reach changed
   return { ok: true };
 }
 
@@ -177,7 +159,7 @@ export function research(state, id) {
 export function recipeTime(state, b) {
   const d = def(b.type);
   const t = (d.recipe ?? d.lab).time * (CONFIG.maps[state.mapId]?.slowRecipe?.[b.type] ?? 1); // Frostsee: Frost
-  const tools = d.recipe ? talentMul(state, 'speed') : 1; // research (Fließband, Akkord): factories, not the lab
+  const tools = d.recipe ? talentMul(state, 'speed') : 1; // research (Fließband): factories, not the lab
   const extraction = d.terrain ? modMul(state, 'extraction') : 1;
   return (hasTech(state, 'doubleShift') ? t / TECH.effects.doubleShiftSpeed : t) / tools / extraction / (factoryTier(b)?.speed ?? 1);
 }
@@ -232,8 +214,7 @@ export function hqCap(state, b = null) {
 
 /** Ammo actually consumed for `base` units (fractional, see combat.js), incl. "Sparmunition". */
 export function ammoUse(state, base) {
-  const f = talentMul(state, 'ammo'); // Probe „Hartkern“: +20 % ammo per shot
-  return (hasTech(state, 'ammoEff') ? base * (1 - TECH.effects.ammoSaving) : base) * f;
+  return hasTech(state, 'ammoEff') ? base * (1 - TECH.effects.ammoSaving) : base;
 }
 
 /**

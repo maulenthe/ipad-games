@@ -58,7 +58,7 @@ test('endless: tier 3 needs no research on a campaign map, the Meisterstück com
   const b2 = tower(s, 'crossbow', [0, 2]);
   assert.ok(checkTowerUpgrade(s, b2, 1).ok, 'tier 3 without „Meisterstufe“ (the campaign never offers it)');
   const b = tower(s, 'crossbow', [0, 3]);
-  assert.equal(nextTier(b, 1, s).master, true);
+  assert.equal(nextTier(b, 1).master, true);
   const early = checkTowerUpgrade(s, b, 1);
   assert.equal(early.rule, 'wave');
   assert.match(early.reason, /Endlos-Welle 3/);

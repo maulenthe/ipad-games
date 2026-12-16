@@ -14,18 +14,18 @@ import { FLAK_F } from './bots-frost.js';
 
 const campaignMaps = () => Object.entries(CONFIG.maps).filter(([, m]) => m.campaign).map(([id]) => id);
 
-test('every switch node is a pair node, and SWITCHES lists all of them', () => {
-  const pairs = Object.entries(CONFIG.tech.nodes).filter(([, n]) => n.pair).map(([id]) => id).sort();
-  assert.deepEqual([...SWITCHES].sort(), pairs);
+test('SWITCHES lists every probe node (CEO 16.12.: one switch and three plain nodes)', () => {
+  const probes = Object.entries(CONFIG.tech.nodes).filter(([, n]) => n.probe).map(([id]) => id).sort();
+  assert.deepEqual([...SWITCHES].sort(), probes);
 });
 
-test('maps 2–15 offer both switches of every branch, Kohlental and free play none', () => {
+test('maps 2–15 offer the switch and its plain nodes, Kohlental and free play none', () => {
   const maps = campaignMaps();
   assert.equal(maps.length, 15);
   for (const id of maps) {
     const s = createState(1, id, 'normal', 'campaign');
     for (const n of SWITCHES) assert.equal(techAllowed(s, n), id !== 'kohlental', `${n} on ${id}`);
-    assert.equal(switchLadder(s).length, id === 'kohlental' ? 0 : 3, `ladder on ${id}`);
+    assert.equal(switchLadder(s).length, id === 'kohlental' ? 0 : 1, `ladder on ${id}`);
   }
   const free = createState(1, 'messingkueste', 'normal', 'free');
   for (const n of SWITCHES) assert.equal(techAllowed(free, n), false, `${n} not in free play`);
@@ -39,23 +39,23 @@ test('one card explains the switches: on Messingküste, the first map with them,
   assert.equal(de.title, 'Neu: Forschung mit Weiche');
   const en = EN.config.maps.messingkueste.campaign.learn[0];
   assert.equal(en.title, 'New: Research with switches');
-  assert.match(en.tip, /100, 220, 400/);
+  assert.match(de.text, /Schnellträger oder Lastkarren/);
+  assert.match(en.text, /fast carriers or cargo carts/);
+  assert.match(en.tip, /100 RP/);
 });
 
-test('balance: one main bot per chapter still wins with switches, one lab reaches at most two', () => {
+test('balance: one main bot per chapter still wins with the probe nodes', () => {
   const runs = [
     ['kupferschlucht', TESLA_K, true],
     ['vorposten', LINK_V, 'mixed'],
     ['frostsee', FLAK_F, true, true], // 09.12.: the late waves need the gold spent (grow)
   ];
-  const extra = ['hardCore', 'fastCarts', 'assembly', 'drillYard', 'bigHall'].map((n) => ['research', n]);
+  const extra = ['farSight', 'fastCarts', 'assembly', 'bigHall'].map((n) => ['research', n]);
   for (const [mapId, bot, spend, grow = false] of runs) {
     assert.equal(bot.filter((o) => o[0] === 'lab').length, 1, `${mapId}: main bot with one lab`);
     const base = playBot(bot, { mapId, rules: 'campaign', spend, grow });
     const s = playBot([...bot, ...extra], { mapId, rules: 'campaign', spend, grow });
     assert.equal(s.phase, 'won', mapId);
-    assert.ok(s.lives >= base.lives - 1, `${mapId}: ${s.lives} ♥ with switches, ${base.lives} without`);
-    const got = SWITCHES.filter((n) => s.tech[n]).length;
-    assert.ok(got <= 2, `${mapId}: ${got} switches with one lab – a second lab stays a real choice`);
+    assert.ok(s.lives >= base.lives - 1, `${mapId}: ${s.lives} ♥ with the probe nodes, ${base.lives} without`);
   }
 });

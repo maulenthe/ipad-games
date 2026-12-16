@@ -1,7 +1,5 @@
-// Forschung mit Weiche (CEO 05.12.: rolled out to every campaign map from map 2 on). The research nodes with a `pair`
-// in CONFIG.tech.nodes: Weiche I (no predecessor) and Weiche II (after either side of Weiche I), two per branch.
-// Campaign maps append them to `campaign.tech`. Kohlental (first match) and free play / endless stay without them.
-export const SWITCHES = [
-  'assembly', 'labWing', 'fastCarts', 'bigCarts', 'hardCore', 'farSight',
-  'workshop', 'piecework', 'bigHall', 'farReach', 'spareAmmo', 'drillYard',
-];
+// Forschung mit Weiche (CEO 05.12.: rolled out to every campaign map from map 2 on). The research nodes with `probe` in
+// CONFIG.tech.nodes: one switch (Schnellträger or Lastkarren) and three plain nodes around it (CEO 16.12.: the never
+// picked sides are gone). Campaign maps append them to `campaign.tech`. Kohlental (first match) and free play / endless
+// stay without them.
+export const SWITCHES = ['assembly', 'fastCarts', 'bigCarts', 'farSight', 'bigHall'];

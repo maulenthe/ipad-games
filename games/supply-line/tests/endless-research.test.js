@@ -112,5 +112,5 @@ test('Säule 7 (CEO 06.12.): a level is a felt step – +10 % each, the card sho
   assert.deepEqual(techDelta(s, 'gunnery')[0], { label: 'Gesamt', before: '+0 %', after: '+10 %' });
   s.techLevel = { gunnery: 2 };
   assert.deepEqual(techDelta(s, 'gunnery')[0], { label: 'Gesamt', before: '+21 %', after: '+33 %' });
-  assert.ok(!techDelta(s, 'drillYard').some((r) => r.label === 'Gesamt'), 'only repeatable nodes add up');
+  assert.ok(!techDelta(s, 'assembly').some((r) => r.label === 'Gesamt'), 'only repeatable nodes add up');
 });

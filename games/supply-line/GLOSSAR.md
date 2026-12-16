@@ -147,7 +147,7 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | **Meisterstufe** | Master level | Forschung in Feuerkraft. Erlaubt Stufe 3 bei Türmen. Nur in Klassisch. | Elite |
 | **Meilenstein** | Milestone | Nur im Endlos: nach jeder 10. Endlos-Welle wählst du 1 von 3 Vorteilen. Jeder hat seinen Preis (z. B. Raubbau: Rohstoffe schneller, Depots teurer). | Perk, Bonus-Karte |
 | **Dauerforschung** | Deep research | Nur im Endlos: Förderung, Umschlag und Turmschaden lassen sich immer wieder erforschen. Jede Stufe +10 %, jede Stufe teurer. | Wiederholforschung |
-| **Raubbau** | Strip mining | Meilenstein im Endlos: Rohstoffe 25 % schneller, Depots 40 % teurer. Nicht verwechseln mit der Forschung „Akkord“ (Fabriken schneller). | Akkord (das ist die Forschung) |
+| **Raubbau** | Strip mining | Meilenstein im Endlos: Rohstoffe 25 % schneller, Depots 40 % teurer. | – |
 | **Meisterstück** | Masterpiece | Nur im Endlos: Stufe IV der Ausbaulinie, die auf Stufe 3 steht, ab Endlos-Welle 3. Schaden ×2,2, jeder Schuss braucht doppelte Munition. Zeichen: goldener Ring mit 4 Spitzen um den Sockel, im Baum ein Stern. Im Endlos braucht Stufe 3 die Forschung „Meisterstufe“ nur, wo die Karte sie anbietet. | Meisterstufe (das ist die Forschung), Elite |
 | **abreißen / Abriss** | demolish / Demolish | Gebäude entfernen. Gibt 70 % des eingesetzten Golds zurück. | verkaufen, löschen |
 
@@ -187,10 +187,10 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | **Lagerhaus** | Warehouse | Knoten im Ast Logistik: Das HQ lagert 400 statt 200 je Gut. | Speicher |
 | **Notreserve** | Emergency reserve | Knoten im Ast Feuerkraft: Türme fassen 50 % mehr Munition. | Reserve-Magazin |
 | **Signaltechnik** | Signal technology | Knoten im Ast Feuerkraft: Schaltet den Signalturm frei. | Funk |
-| **Weiche** | Switch | Probe Karte 10: Zwei Knoten eines Asts, von denen du nur einen erforschst. Der andere ist dann **nicht gewählt**. | Entweder-oder, Gabelung |
-| **Fließband** / **Forschungsflügel** | Assembly line / Research wing | Weiche im Ast Industrie: Fabriken +20 % schneller oder Labore +50 % FP. | – |
+| **Weiche** | Switch | Karten 2–15: Zwei Knoten im Ast Logistik, von denen du nur einen erforschst. Der andere ist dann **nicht gewählt**. | Entweder-oder, Gabelung |
+| **Fließband** | Assembly line | Knoten im Ast Industrie (Karten 2–15): Fabriken +20 % schneller. | – |
 | **Schnellträger** / **Lastkarren** | Fast carriers / Cargo carts | Weiche im Ast Logistik: Träger +30 % schneller oder 2 Güter je Fahrt bei −20 % Tempo. | – |
-| **Hartkern** / **Weitblick** | Hard core / Far sight | Weiche im Ast Feuerkraft: +20 % Schaden bei +20 % Munition oder +0,5 Felder Reichweite. | – |
+| **Weitblick** | Far sight | Knoten im Ast Feuerkraft (Karten 2–15): Türme +0,5 Felder Reichweite. | – |
 
 ## Hilfe im Spiel
 

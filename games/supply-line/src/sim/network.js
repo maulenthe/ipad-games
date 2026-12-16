@@ -2,7 +2,6 @@
 // which depot serves a building, and depot-to-depot routes. Derived data, cached per state.netRev.
 import { CONFIG } from '../config.js';
 import { getMap, supplyClear, riverOn } from './map.js';
-import { talentAdd } from './talents.js';
 
 const cache = new WeakMap();
 
@@ -37,13 +36,13 @@ export function netRadius(state, b) {
 }
 
 /**
- * Tiles a depot or HQ b reaches beyond its stage: talent „Weites Netz“ and, for a depot, the `reach` of a Leitstelle
+ * Tiles a depot b reaches beyond its stage: the `reach` of a Leitstelle
  * (Probe „HQ mit Weiche“, CEO 12.12. „Leitstelle mit eigenem Moment“: the Leitstelle widens every depot).
  */
 export function radiusAdd(state, b) {
   let reach = 0;
   if (b.type === 'depot') for (const h of state.buildings ?? []) if (h.type === 'hq' && !h.outpost && h.branch != null) reach = depotStats(h)?.reach ?? 0;
-  return talentAdd(state, 'radius') + reach;
+  return reach;
 }
 
 export function getNetwork(state) {

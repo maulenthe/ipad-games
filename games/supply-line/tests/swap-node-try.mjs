@@ -4,7 +4,7 @@
 import { playBot } from './helpers.js';
 import { ROWS } from './lesson-margins.mjs';
 
-const swaps = (process.argv[2] ?? 'doubleShift=labWing').split(',').map((x) => x.split('='));
+const swaps = (process.argv[2] ?? 'doubleShift=assembly').split(',').map((x) => x.split('='));
 const only = process.argv[3]?.split(',');
 const cell = (s) => (s.phase === 'won' ? `${s.lives}` : `L${s.wave}`);
 const seen = new Set();

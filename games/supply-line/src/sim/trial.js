@@ -243,7 +243,7 @@ export function firePrice(state, step) {
   if (step !== 'upgrade') return null;
   const up = bestUpgrade(state);
   const b = up && state.buildings.find((x) => x.id === up.id);
-  const next = b && nextTier(b, up.path, state);
+  const next = b && nextTier(b, up.path);
   return next ? { type: b.type, cost: next.cost, name: next.name } : null;
 }
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.363.0 – 2026-12-16 · Forschung: jeder Knoten zählt
+- **Sieben Forschungsknoten sind weg:** Forschungsflügel, Hartkern, Feldwerkstatt, Akkord, Fernversorgung, Exerzierplatz und Notmunition. Ein Bot, der seine Forschung selbst wählt, hat sie auf keiner der 15 Karten genommen. Der Grund: Forschungspunkte, Gold und Schaden sind selten die Grenze, Munition ist es.
+- **Eine Weiche bleibt: Schnellträger oder Lastkarren (100 FP).** Fließband, Weitblick und Umschlaghalle sind jetzt normale Knoten. Du kannst alle drei erforschen, keiner schließt einen anderen. Die Lernkarte auf der Messingküste und der Kopf des Forschungsfensters sagen das neu.
+- **Gemessen:** Jeder Knoten, den eine Karte anbietet, ist auf mindestens einer Karte Teil des besten Plans, keiner auf allen 15. Die Hauptbots gewinnen mit denselben ♥ wie vorher. Tabelle in `BALANCE.md`.
+- Laufende Partie: Hast du einen der sieben Knoten schon erforscht, hat er keine Wirkung mehr. Die FP dafür bekommst du nicht zurück.
+
 ## v0.362.0 – 2026-12-16 · Polarnacht: Schüsse blitzen
 - **In der Polarnacht siehst du einzelne Schüsse statt eines warmen Hofs.** Jeder Schuss blitzt kurz und hell unter der Mündung des Turms (60 ms statt 90 ms, kleiner, aber doppelt so hell). Das Glühen am getroffenen Gegner ist weg – es legte einen Hof um die Ziele und das HQ.
 - **Höchstens 8 Blitze zugleich, und keiner liegt doppelt.** Feuert ein Turm, während sein letzter Blitz noch brennt, fällt der neue weg. So wird kein Fleck heller als +14 L* (Vorgabe Art 16.12.). Gemessen (Polarnacht Welle 13, Zoom 1,1, 4 s): Licht in 158 von 211 Bildern, höchstens 3 Blitze zugleich (vorher bis 5 Flecke in 229 von 238 Bildern).

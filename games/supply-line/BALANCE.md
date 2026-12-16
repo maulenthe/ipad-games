@@ -2,6 +2,16 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-16 – v0.363.0, Forschung: jeder Knoten hat einen Grund (SL-Lead, `tests/tech-pick.mjs`, Seed 1, Normal)
+Der Hauptbot behält seine Bauliste; die Forschung wählt `tech-pick.mjs` selbst (gierig, dann jede Weiche gedreht, dann jeder Knoten ohne Nutzen gestrichen). Vorher (v0.362.0) nie im Plan: Forschungsflügel, Hartkern, Feldwerkstatt, Akkord, Fernversorgung, Exerzierplatz → gelöscht. Danach fiel Notmunition aus jedem Plan (Polarnacht: Lastkarren + Doppelschicht + Fließband halten ohne sie 13 ♥) → gelöscht.
+| Knoten | Karten im Plan (von 15) |
+|---|---|
+| Sparmunition · Lastkarren · Doppelschicht | 13 · 10 · 9 |
+| Notreserve · Depot II · Fließband | 4 · 4 · 3 (Ausgeschöpft, Nordlager, Polarnacht) |
+| Weitblick · Umschlaghalle | 2 (Hafenfestung, Gletscher) · 2 (Vorposten, Hafenfestung) |
+| Schnellträger · Meisterstufe | 1 (Vorposten) · 1 (Nordlager; nur 2 Karten bieten sie) |
+Hauptbots mit eigener Liste vorher und nachher gleich (Kohlental 20 ♥ … Polarnacht 7 ♥). FP am Ende frei: 123–1.055 (Hafenfestung) – FP bleiben ein Überschuss.
+
 ## 2026-12-16 – „Ein Plan mit Preis“: Zwei Wege vor dem Finale (SL-Lead, `tests/twoways-try.mjs`, Seed 1, gemessen, nicht gebaut)
 Bot baut bis zur ersten Welle, danach spart der Spieler. Je Welle: „voll“ = heutiger Gold-Plan (bester Finale-Pfad), „billig“ = die ersten k Ausbauten dieses Plans, die kleinste Zahl, die das Finale hält; „später“ = billig jetzt, der Rest eine Welle später als neuer Plan.
 | Karte, Welle | Gold | ohne Bau | voll | billig | später |
@@ -103,15 +113,3 @@ Vorher: die Spätwellen W16–W25 nur Flieger und Luftschiffe; `BRIDGE_E` 13 ♥
 | 2,44 / 2,45 / 2,5 · leicht | 11 / 11 / 12 ♥ | 15 ♥ | L26 / 6 ♥ / L26 | L26 |
 Gebaut: 2,42 leicht. Eisern 5 ♥, Leicht 30 ♥, passiv L3, nur Eis L13, Ecke L12. `late-air.test.js` (spät ≥ 2 ♥) und `arsenal-moment.test.js` (Arsenal ≥ 8 ♥) halten nur in 2,41–2,43: schmal. Wer nachbaut, verliert spät nichts; mehr HP nimmt dem Arsenal seinen Moment – mehr Druck braucht eine Regel, nicht HP.
 
-## 2026-12-14 – v0.344.1, HQ mit Weiche und Depot mit Weiche auf den längeren Karten nachgemessen (SL-Lead, `tests/hq-rollout-try.mjs`, Seeds 1–3, Leicht und Schwer)
-| Karte | Bot | ohne Wahl | Leitstelle | Zeughaus | Lektion |
-|---|---|---|---|---|---|
-| Bergpass | Fuß / Hang | 18 ♥ / L12 | 18 / L12 | 18 / L12 | bricht: `VALLEY_P` gewinnt mit der Leitstelle (`bergpass.test.js`) |
-| Hafenfestung | alle / Mitte | 15 ♥ / L3 | 15 / L3 | 15 / L3 | bricht: Leitstelle – der erste Sturm kostet ein blindes Netz nur 2 ♥ (`storm-cause.test.js`), der Tross fällt schon W12 (`convoy.test.js`) |
-| Eisgang | Brücke / ohne Flak / Eis / Ecke | 13 ♥ / L16 / L13 / L12 | 13 / L16 / L13 / L12 | 15 / L16 / L13 / L12 | bricht: mit dem Frostsee-Nachschub und der Leitstelle verliert der Brücken-Bot (`campaign-supply2.test.js`) |
-| Salzküste | Säure / Armbrust | 20 ♥ / L23 | 20 / **8 ♥** | 20 / L23 | bricht: Armbrust allein gewinnt mit der Leitstelle |
-| Vorposten | verbunden / getrennt | 16 / 14 ♥ | 12 / 15 | 12 / 15 | verbundenes Netz −4 ♥ |
-| Frostsee | Flak / Armbrust | 19 ♥ / L18 | 19 / L18 | 19 / L18 | hält – aber Probe „★ als Tausch“ läuft dort |
-| Ausgeschöpft | Haupt / ohne Weg | 17 / 3 ♥ | L21 / L22 | L21 / L22 | bricht |
-**Depot mit Weiche, Nordlager:** `EAST_N` 12 ♥ ohne Wahl, Umschlag 5 ♥, Arsenal 9 ♥ (die anderen Bots verlieren wie vorher) – Umschlag leert die Wälder weiter zu früh.
-**Folgerung:** Keine weitere Karte bekommt heute die HQ- oder Depot-Wahl. Nach dem Spaß-Tor „★ als Tausch“ ist Frostsee der erste Kandidat (beide Wege halten).

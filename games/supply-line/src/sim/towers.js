@@ -9,7 +9,7 @@ import { learnBlock } from './learn.js';
 import { waveCount } from './waves.js';
 import { def, getNetwork, centerOf, depotStats } from './network.js';
 import { recordSpend } from './stats.js';
-import { upgradeCost, talentAdd } from './talents.js';
+import { talentAdd } from './talents.js';
 
 const U = CONFIG.upgrades;
 const cache = new Map(); // "type:p0:p1" -> frozen stats object (no allocation per shot)
@@ -192,13 +192,13 @@ export function upgradeDelta(type, ups, path) {
   return { dpm: [damagePerMinute(now), damagePerMinute(next)], power: [towerPower(now), towerPower(next)], perGold: v.perGold, rows, ammo: def(type).tower?.ammo };
 }
 
-/** Next tier of a path: { tier (1-based), name, cost, desc } or null at the top. With a state the cost is this match's price („Günstiger Ausbau“). */
-export function nextTier(b, path, state = null) {
+/** Next tier of a path: { tier (1-based), name, cost, desc } or null at the top. */
+export function nextTier(b, path) {
   const paths = def(b.type).paths;
   if (!paths?.[path]) return null;
   const level = tiersOf(b)[path];
   const t = paths[path].tiers[level];
-  return t ? { tier: level + 1, name: t.name, cost: state ? upgradeCost(state, t.cost) : t.cost, desc: t.desc, effect: t.effect ?? '', master: !!t.master } : null;
+  return t ? { tier: level + 1, name: t.name, cost: t.cost, desc: t.desc, effect: t.effect ?? '', master: !!t.master } : null;
 }
 
 /**
@@ -224,7 +224,7 @@ export function tier3NeedsTech(state) {
 export function checkTowerUpgrade(state, b, path) {
   const d = def(b.type);
   if (!d.tower || !d.paths?.[path]) return { ok: false, reason: t('Diesen Ausbau gibt es nicht'), rule: 'max' };
-  const next = nextTier(b, path, state);
+  const next = nextTier(b, path);
   if (!next) return { ok: false, reason: t('Höchste Stufe erreicht'), rule: 'max' };
   if (next.tier > topTier(state)) return { ok: false, reason: t('Höchste Stufe erreicht'), rule: 'max' };
   const stage = learnBlock(state, 'upgrade');
@@ -248,7 +248,7 @@ export function checkTowerUpgrade(state, b, path) {
  * tier on `path` is the same as b's and that may take it now (gold aside), b first. { ids, cost } – cost: all of them.
  */
 export function sameStage(state, b, path) {
-  const next = nextTier(b, path, state);
+  const next = nextTier(b, path);
   if (!next) return { ids: [], cost: 0, per: 0, k: 0 };
   const ids = [];
   // QA-Spaß 14.12. („für alle“ only helps with much gold): the tapped tower first, then the towers with the most kills –
@@ -256,7 +256,7 @@ export function sameStage(state, b, path) {
   const others = state.buildings.filter((y) => y !== b && y.type === b.type).sort((p, q) => (q.kills ?? 0) - (p.kills ?? 0));
   for (const x of [b, ...others]) {
     const c = checkTowerUpgrade(state, x, path);
-    if (nextTier(x, path, state)?.tier !== next.tier || !(c.ok || c.rule === 'gold')) continue;
+    if (nextTier(x, path)?.tier !== next.tier || !(c.ok || c.rule === 'gold')) continue;
     ids.push(x.id);
   }
   const k = Math.min(ids.length, Math.floor(state.gold / next.cost));
@@ -266,7 +266,7 @@ export function sameStage(state, b, path) {
 export function upgradeTower(state, b, path) {
   const check = checkTowerUpgrade(state, b, path);
   if (!check.ok) return check;
-  const next = nextTier(b, path, state);
+  const next = nextTier(b, path);
   state.gold -= next.cost;
   recordSpend(state, b.type, next.cost);
   b.invested = (b.invested ?? 0) + next.cost;

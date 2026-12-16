@@ -69,7 +69,7 @@ function stepLab(state, b, lab, dt) {
   b.status = 'working';
   b.progress += dt;
   if (b.progress >= recipeTime(state, b) - 1e-9) {
-    const fp = (lab.fp[b.fuel] ?? 0) * talentMul(state, 'fp'); // Feldlabor
+    const fp = lab.fp[b.fuel] ?? 0;
     state.fp += fp;
     state.stats.fpMade = (state.stats.fpMade ?? 0) + fp;
     count(b.made, 'fp', fp);

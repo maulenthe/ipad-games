@@ -10,7 +10,6 @@ import { spawnEnemy, isNetFoe } from './combat.js';
 import { recordEarn, recordWave } from './stats.js';
 import { getMap } from './map.js';
 import { levelHp } from './difficulty.js';
-import { talentAdd } from './talents.js';
 import { def } from './network.js';
 import { takeConvoy } from './convoy.js';
 import { noteThaw } from './thaw.js';
@@ -280,9 +279,6 @@ export function startWave(state, early = false) {
     const net = getNetwork(state);
     distributeEmergencyReserve(state, (b, hq) => net.homesOf(b).some(id => net.route(hq.id, id)), def);
   }
-  // Ersatzmagazin (talent): every tower gets its spare shots for this wave.
-  const spare = talentAdd(state, 'shots');
-  if (spare) for (const b of state.buildings) if (def(b.type).tower) b.spare = spare;
   state.waveHp = spec.hp * mapHpFactor(state.mapId, planned(num, state).at) * planHp(state, num) * levelHp(state)
     * takeConvoy(state); // Probe Tross: a wagon that got through (or fell) in the wave before
   state.countdown = 0;

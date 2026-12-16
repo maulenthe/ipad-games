@@ -298,7 +298,7 @@ export function createInfoModel(host) {
         state: k < level ? 'done' : k >= cap ? 'locked' : k === level ? 'next' : 'later',
         tech: k === U.maxTier - 1 && tier3NeedsTech(state), master: !!t.master, // SLC-017: the Meisterstück node is a star
       }));
-      const next = nextTier(b, i, state);
+      const next = nextTier(b, i);
       if (!next || next.tier > top) return { name: p.name, level, cap, nodes, next: null, state: 'max', note: t('{name} ✓ · höchste Stufe', { name: p.tiers[level - 1]?.name ?? p.name }) }; // POLISH (QA 09.12.)
       if (next.tier > cap) return { name: p.name, level, cap, nodes, next: null, state: 'other', note: t('Gesperrt: Nur eine Ausbaulinie darf auf Stufe 3.') };
       const check = checkTowerUpgrade(state, b, i);

@@ -262,12 +262,8 @@ export function damageEnemy(state, e, amount, src = null, pierce = 0, shieldMul 
   }
 }
 
-// Ersatzmagazin (talent): true while a dry tower fires one of its spare shots – that shot takes no ammo.
-let spareShot = false;
-
 /** Takes ammo for `units` shots-worth (fractional debt for "Sparmunition"). */
 function consumeAmmo(state, b, good, units) {
-  if (spareShot) return;
   b.ammoDebt += ammoUse(state, units) * ammoFactor(state, b); // Sparbetrieb (SL-014)
   const take = Math.min(b.input[good], Math.floor(b.ammoDebt + 1e-9));
   b.ammoDebt = Math.max(0, b.ammoDebt - take);
@@ -279,7 +275,6 @@ const hitList = []; // reused list of enemies hit by a multi-shot
 
 export function stepTowers(state, dt) {
   const net = getNetwork(state);
-  spareShot = false;
   for (const b of state.buildings) {
     if (!def(b.type).tower) continue;
     const t = towerStats(b);
@@ -296,16 +291,13 @@ export function stepTowers(state, dt) {
       else { const dry = (state.stats.waveDry ??= {}); dry[b.id] = (dry[b.id] ?? 0) + dt; }
     }
     b.cooldown = Math.max(0, b.cooldown - dt);
-    // Ersatzmagazin: a dry tower in the network fires its spare shots of this wave (set in startWave).
-    spareShot = ammo < t.ammoPerShot && state.phase === 'wave' && (b.spare ?? 0) > 0 && b.status !== 'offline';
-    if (b.cooldown > 0 || (ammo < t.ammoPerShot && !spareShot)) continue;
+    if (b.cooldown > 0 || ammo < t.ammoPerShot) continue;
     const c = centerOf(b);
     const range = towerRange(state, b, t);
     const target = findTarget(state, c.x, c.y, range, b.target, t.minRange, t.ground, t.air);
     if (!target) { b.cooldown = CONFIG.combat.rescan; continue; } // look again a moment later
     if (t.splash && state.shells.length >= CONFIG.combat.maxShells) continue;
     b.cooldown = t.interval / (rateFactor(state, b) * bondMul(state, b)); // Schnellfeuer (SL-014), SL-053 Verbund
-    if (spareShot) b.spare -= 1;
     b.shots += 1;
     state.stats.shots += 1;
     if (t.cone) {

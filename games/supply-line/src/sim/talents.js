@@ -32,8 +32,3 @@ export function buildCost(state, type) {
   return f === 1 ? base : Math.round(base * f);
 }
 
-/** Gold price of a tower upgrade tier with base price `cost` in this match. */
-export function upgradeCost(state, cost) {
-  const f = talentMul(state, 'upgradeMul');
-  return f === 1 ? cost : Math.round(cost * f);
-}
