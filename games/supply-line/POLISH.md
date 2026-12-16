@@ -6,6 +6,8 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-16) Eisenkessel W15 (v0.359.8): Nach Schieben und Zoomen auf 1,6× fällt die Bildrate von 58 auf 43 FPS (p95 17 → 33 ms, Chromium ohne Grafikkarte, Retina, 54–60 Gegner), auch 3 s nach dem Loslassen. v0.359.6 misst nur Start-Zoom und ganz heraus. – Vorschlag: auch herangezoomt messen (Boden-Bild neu bei jedem Zoom?).
+- [ ] (QA, 2026-12-16) Gletscher W20 (v0.359.8): Unter „Flak › · Flieger brechen durch · baue Flak“ steht gleichzeitig „Dein Gold kann die Welle halten · Baue aus oder baue neu“. Zwei Ratschläge, der zweite ohne Ziel. – Vorschlag: die allgemeine Zeile ausblenden, solange ein Knopf mit Ziel da ist.
 - [ ] (QA, 2026-12-16) Gletscher W20 (v0.359.5): Nach „Mine ›“ steht in der Munitions-Leiste „Schrapnell reicht“ und in derselben Zeile „Flakwerk bekommt zu wenig Eisen“. Das liest sich als Widerspruch. – Vorschlag: „Schrapnell reicht mit dieser Mine“.
 - [ ] (QA, 2026-12-16) Gletscher W20 (v0.359.5): Die ⚠-Zeichen nach „Zeigen ›“ (Granaten fehlen) verschwinden beim ersten Tipp auf die Karte, auch beim Tipp auf ein ⚠. Kein Fenster, kein Text. – Vorschlag: Tipp auf ⚠ öffnet das Turm-Fenster mit „leer in W20“.
 - [ ] (QA, 2026-12-16) Gletscher W19 (v0.359.5): Das Flakwerk zeigt nach Mine und Flak weiter „0“ auf dem Lager-Schild, auch in W20. Ich sehe nicht, ob das Eisen jetzt ankommt. – Vorschlag: Pfeil oder „+75/min“ am Schild, sobald Schrapnell fließt.

@@ -10,6 +10,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA-Spaß, 2026-12-16) **„Türme mit Besatzung“ und Wachposten an der Kaserne (Graupass Nacht 1, v0.138.0/v0.139.0; Markt und Gilde nicht gesehen): Note 6/10, Verständlichkeit 5/10.** Kurz per Playwright (1180 × 820, Touch): Bogenturm, Magierturm und Kaserne an der Brücke, Nacht 1 angespielt. Keine Konsolenfehler. **Was trägt:** Das Dorf wirkt bei Nacht warm und belebt; Fackeln, Runenlicht und „Nacht 1/12“ (längere Partie) sind gut sichtbar. **Was nicht trägt:** Beim Start-Zoom ist der Schütze auf dem Bogenturm nur wenige Pixel groß. Ich sehe nicht „auf einen Blick, welcher Turm kämpft“. **Idee:** Ein kämpfender Turm zeigt es groß genug für den Start-Zoom, z. B. ein kurzer Mündungsblitz oder ein heller Ring am Turmfuß, solange er ein Ziel hat.
+
 
 
 
