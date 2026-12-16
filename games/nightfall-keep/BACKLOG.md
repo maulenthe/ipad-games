@@ -167,7 +167,10 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 100. ~~**NK-182 Wälder mit Buchten (v0.144.0, 3.0 Punkt 2/6)**~~ – erledigt: `forestReach(f, a)`/`forestGap` in `sim/terrain.js` (Rand nur nach innen, Werte `CONFIG.map.forestLobes`), gilt für Boden, Waldrand-Bedarf, Wege (`detour.js`) und Bild (`forestOutline` in `landscape.js`, Bauvorschau, Herbst, Winter, Baumstümpfe). Test `forest-edge.test.js`.
 
-### Übergabenotiz (2026-12-16, v0.144.0)
+101. ~~**NK-183 Ruhige Preisschilder (v0.144.1, Lesbarkeit)**~~ – erledigt: `drawReadyTags` in `render-signs.js` gruppiert nach Art und Preis; nur das Gebäude nahe der Burg trägt „▲ 🪙 Preis“, die anderen ein rundes „▲“. Test in `sign-edge.test.js`.
+102. **NK-184 Herde im Bau-Geist (QA-Spaß 16.12., Idee):** Steht der Bau-Geist auf dem Weideplatz eines Hügels, sagt die Vorschau „Schafe ziehen weg“. Nur, wenn es ohne neue Rat-Zeile geht.
+
+### Übergabenotiz (2026-12-16, v0.144.1)
 
 - **Wald:** Rand = `forestReach(f, a)` (Buchten, nie über den Kreis hinaus); für Abstände `forestGap`, für Pfade `forestOutline`. Nie wieder `r` direkt für Waldränder nehmen.
 - **Gelände:** `paintLandscape` malt einmal ins statische Bild (Hügel-Gesicht `hillFace`, Herde `hillSheep`); Küste `coast.js`, Moor `moor.js`, Winter `frost.js`, Herbst `autumn.js`, Flussaue `ford.js`. Farben `THEME.looks.<look>`.
@@ -178,7 +181,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 - **Werkzeug:** `window.__game.start(map, seed)`, Bot aus `tests/helpers.js` im Browser per `import()`; `npm test` dauert über 8 Minuten (NK allein mit `--test-concurrency`).
 - **Leistung:** Nacht 9 Graupass je Bild ≈ 1200 Flächen, 950 Ellipsen, 470 Bilder (Zähler per Playwright); Headless = Software-Raster, auf dem iPad prüfen, bevor mehr Schmuck kommt.
 - **Anleitung:** Karte weicht dem Ziel des Schritts aus (`guideLift`); neue Schritte brauchen nur `selector` oder eine Stelle. **Kampf lesbar:** kämpfender Turm = `fightSince(state, s) >= 0` (`tower-crew.js`), Ring vor den Gebäuden, Blitz danach.
-- Nächstes: Lesbarkeit – im vollen Dorf stehen bis zu 15 Schilder „▲ 🪙 Preis“ (Nacht 7, Graupass); nur die nötigsten zeigen? Optik weiter nach 3.0 Punkt 6; Balance offen für Mauritz: Normal-Hälfte 2 härter? (NK-161).
+- Nächstes: NK-184 oder Optik weiter nach 3.0 Punkt 6 (Waldrand ist jetzt organisch; Hügel sind noch Kreise); Balance offen für Mauritz: Normal-Hälfte 2 härter? (NK-161).
 
 ## Frühere Prüfpunkte
 

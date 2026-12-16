@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.144.1 · 2026-12-16 · Ruhige Preisschilder
+
+- Im vollen Dorf stand neben fast jedem Gebäude ein Schild „▲ 🪙 Preis“, oft zehn gleiche Schilder auf einmal. Jetzt nennt nur das Gebäude nahe der Burg den Preis. Gleiche Gebäude mit gleichem Preis tragen ein kleines goldenes „▲“.
+- So siehst du weiter auf einen Blick, wo ein Ausbau geht, und die Häuser bleiben sichtbar.
+
 ## v0.144.0 · 2026-12-16 · Wälder mit Buchten
 
 - Wälder sind keine runden Scheiben mehr. Ihr Rand hat Buchten und Zungen, jeder Wald hat seine eigene Form.

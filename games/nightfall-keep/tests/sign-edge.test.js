@@ -89,3 +89,30 @@ test('signs: QA 15.12. – "▲ 🪙 price" stands beside a building whose next 
   beginSigns(); drawReadyTags(state, 1);
   assert.equal(ctx.boxes.length, 0, 'no tag at night');
 });
+
+test('signs: NK-183 – of equal buildings at one price only the one nearest the keep names the price, the others show "▲"', async () => {
+  const { createState } = await import('../src/sim/state.js');
+  const { place } = await import('./helpers.js');
+  const state = createState(42, 'normal', 'graupass');
+  state.gold = 1000;
+  const houses = [[-130, 70], [120, 100], [-60, 160]].map(([x, y]) => place(state, 'house', { x, y }));
+  const tower = place(state, 'archer', { x: -60, y: -120 });
+  assert.ok(houses.every(Boolean) && tower);
+  const texts = [];
+  const ctx = fakeCtx();
+  ctx.fillText = (t) => texts.push(t);
+  const { beginSigns, drawReadyTags } = createSignPainter(ctx);
+  beginSigns();
+  drawReadyTags(state, 1);
+  const priced = texts.filter((t) => t.startsWith('▲ 🪙'));
+  assert.equal(priced.length, 2, 'one price for the houses, one for the tower');
+  assert.equal(texts.filter((t) => t === '▲').length, 2, 'the two other houses carry the small mark');
+  const pips = ctx.boxes.filter((b, i) => i % 2 === 1 && b.w === b.h);
+  assert.equal(pips.length, 2, 'the small mark is round');
+  const nearest = houses.reduce((a, b) => (Math.hypot(a.x, a.y) < Math.hypot(b.x, b.y) ? a : b));
+  const pricedAt = texts.map((t, i) => [t, ctx.boxes[i * 2 + 1]]).filter(([t]) => t.startsWith('▲ 🪙'))
+    .map(([, b]) => [b.x + b.w / 2, b.y + b.h / 2]);
+  const beside = (s) => pricedAt.some(([x, y]) => y === s.y && Math.abs(x - s.x) < 80);
+  assert.ok(beside(nearest), 'the house nearest the keep names the price');
+  assert.equal(houses.filter(beside).length, 1);
+});
