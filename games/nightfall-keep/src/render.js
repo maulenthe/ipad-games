@@ -18,7 +18,7 @@ import { paintLandscape, drawForestWind, drawVillageGround, drawVillageAir, draw
 import { drawWallLine, drawWallBank, gateStage, wallGates, wallAlarms, wallPosterns } from './render-walls.js';
 import { fortress } from './sim/fortress.js';
 import { crewSpot, bowmanPose, drawBowman } from './tower-crew.js';
-import { drawVillageProps, drawDamage, drawRuin, ruinSigns, drawPlinth, nextFields, drawNextFields, chimneyTop, drawChimneyStack, drawChimneySmoke, windGust } from './village-props.js';
+import { drawVillageProps, drawSlotTrades, drawDamage, drawRuin, ruinSigns, drawPlinth, nextFields, drawNextFields, chimneyTop, drawChimneyStack, drawChimneySmoke, windGust } from './village-props.js';
 import { drillSpots, drillOffset, drawCarts, drawVillagers, homeLight, morningSmoke } from './village-life.js';
 import { drawAnimals } from './village-animals.js';
 import { drawWater } from './water.js';
@@ -939,6 +939,7 @@ export function createRenderer(canvas) {
       const s = depthSlots[i];
       if (wallDepth.has(s.id)) drawWoodLine(state, s, strongest, now);
       drawBuilding(state, s, now);
+      if (s.building && !s.building.ruined && s.kind !== 'wall') drawSlotTrades(ctx, s, now, blend); // NK-177
     }
     if (front === depthSlots.length) drawCastle(state, now);
     setSpriteNight(0);

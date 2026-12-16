@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.139.0 · 2026-12-16 · Kaserne, Markt und Gilde leben
+
+- Vor jeder Kaserne steht ein Wachposten mit Speer. Am Tag geht er vor der Tür auf und ab. In der Nacht bleibt er an der Tür stehen und hält eine Fackel. Bei den Rittern trägt er einen Schild.
+- Ein Markt hat jetzt einen eigenen Stand mit gestreiftem Dach, Kisten und Säcken. Vor dem Stand stehen Kunden mit Körben: zwei auf Stufe 2, drei auf Stufe 3. Auf Stufe 3 stapeln sich mehr Waren.
+- Vor einer Gilde hängt ein Schild mit zwei gekreuzten Hämmern. Es schwingt im Wind. Am Tag arbeitet ein Handwerker an der Werkbank; bei jedem Schlag fliegen Späne. Auf Stufe 3 hat das Schild einen goldenen Rahmen.
+- Kunden und Handwerker gehen am Abend heim. Alles steht vor dem Gebäude, damit das Bild es nicht verdeckt.
+
 ## v0.138.0 · 2026-12-16 · Türme mit Besatzung
 
 - Auf jedem Bogenturm steht jetzt ein Schütze. Am Tag schaut er über das Land und dreht sich ab und zu um. In der Nacht wendet er sich dem Gegner zu, den sein Turm erreicht, und spannt den Bogen, während der Turm nachlädt. So siehst du auf einen Blick, welcher Turm gerade kämpft.

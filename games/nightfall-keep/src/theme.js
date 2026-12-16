@@ -292,6 +292,13 @@ export const THEME = {
     // three rune stones whose glyphs glow at night in the tower's colour (`rune`: base, fire, frost path).
     tower: { target: [18, 38], quiver: [-8, -30], runes: [[30, -16], [36, 2], [30, 20]],
       rune: { base: '#f2c46b', fire: '#ff9a5c', frost: '#9fd8f0' }, glow: 14, orb: [0, -0.39], orbGlow: 16 },
+    // NK-177 barracks, market and guild with life; spots are [dx, dy] from the building, in front of it (the first free one counts).
+    // Sentry paces `sentrySpan` px every `sentryPeriod` s (walking `walkShare` of each half); buyers stand `buyerFront` px before
+    // the stall, `buyerGap` apart (one per market level); the craftsman stands `smith[0]` px beside the bench.
+    trades: { sentry: [[30, 30], [-30, 30], [38, 12]], stall: [[38, 28], [-38, 28], [0, 46]], crates: [[-36, 16], [36, 14], [-20, 40]],
+      sign: [[-34, 22], [34, 22]], bench: [[36, 28], [-36, 28], [0, 44]], buyerFront: 11, buyerGap: 10, propGap: 6, yardClear: 34,
+      sentryPeriod: 11, sentrySpan: 16, buyerPeriod: 7, buyerSpan: 12, buyerOffset: 1.3, walkShare: 0.15, hammerSpeed: 5.5, smith: [9],
+      torchGlow: 16, signSwing: 0.12, signScale: 1.4, gild: ['#e0b04a', '#8a7444'] },
     wellHouses: 3, marketBuildings: 8, flameOuter: '#ffb347', flameInner: '#fff1b8', oreGlint: '#f2c46b',
     roof: ['#d98c6a', '#6b4f55'], awning: ['#c9604f', '#5e3f4c'],
     // NK-079 damage: grey smoke below 66 % LP, flames below 33 %; ruins smoulder on ash.

@@ -157,17 +157,18 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 93. ~~**NK-170 Hier geht noch was (v0.134.0, QA-Spaß 15.12.)**~~ – erledigt: `upgradeReady(state, slot)` in `sim/upgrade-tree.js` (Tag, intakt, Stufe < 3, keine Mauer, billigster Pfad × Mauerzug ≤ Gold), `drawReadyMark` in `village-props.js` (Stufe 2: goldene Bordsteine vorne, Stufe 1: gestrichelter Gold-Bogen, goldener Stein vorne), Werte `THEME.village.plinth.ready`. Tests in `upgrade-tree.test.js`, `village-props.test.js`.
 
 94. ~~**NK-171 Mauern aus Stein (v0.135.0, 3.0 Punkt 4/6)**~~ – erledigt: `wallFootprint`/`visibleFaces`/`courseJoints`/`portcullisDrop` in `render-walls.js` (Test `masonry.test.js`), `drawMasonry`/`drawMerlons`/`drawFoot`/`drawRoundTower`, Steinmauer einmal als Bild (`wallPic`, Tag/Nacht überblendet), Torhaus `drawStoneGate`. Werte `THEME.masonry`, Farben `masonry*`/`mortar` (Winter: Schnee auf dem Wehrgang).
+95. ~~**NK-177 Kaserne, Markt und Gilde leben (v0.139.0, 3.0 Punkt 3/6, Übergabe 16.12.)**~~ – erledigt: `src/village-trades.js` (`tradeProps`: Plätze vor dem Gebäude aus `THEME.village.trades`; `pacePose`/`tradePose`; `drawTrade`, `drawStall`), Ablage je Gebäude in `village-props.js` (`slotTrades`, `drawSlotTrades` direkt nach `drawBuilding` in `render.js`). Test `village-trades.test.js`.
 
-### Übergabenotiz (2026-12-16, v0.138.0)
+### Übergabenotiz (2026-12-16, v0.139.0)
 
 - **Gelände:** `paintLandscape` malt einmal ins statische Bild; Küste `coast.js`, Moor `moor.js`, Winter `frost.js`, Herbst `autumn.js`, Flussaue `ford.js`. Farben `THEME.looks.<look>`.
 - **Bergfried:** Stufe = `castleProjectLevel`; Werte `CONFIG.castle`; Fenster `openKeep`; Burghof `keep-yard.js`. **Festung:** `fortress(state).closed`; `ringChoices` nur auf Knopfdruck (bis 700 ms).
 - **Schilder:** alle über `drawBadge` (`render-signs.js`): `freeRow`, links vom offenen Fenster, über den unteren Knöpfen, unter HUD-Kästen.
-- **Gebäude-Details:** Props je Gebäude in `layout` (`village-props.js`), Figuren auf Bildern über Anteile der Bildgröße (`THEME.towerCrew.spots`, wie `chimney.tops`); Schütze `tower-crew.js`.
+- **Gebäude-Details:** Boden-Props in `layout` (`village-props.js`); hohe Dinge vor dem Gebäude (Wache, Stand, Schild) in `village-trades.js`, gezeichnet nach dem Gebäude (`drawSlotTrades`). Figuren auf Bildern über Anteile der Bildgröße (`THEME.towerCrew.spots`); Schütze `tower-crew.js`.
 - **Mauern:** Stein und Holz = je ein Bild je Mauer (`wallPic`); Holzmauern zeichnen im Gebäude-Durchgang (`depthKey`), Steinmauern liegen unter allen Gebäuden.
 - **Werkzeug:** `window.__game.start(map, seed)`, Bot aus `tests/helpers.js` im Browser per `import()`; `npm test` dauert über 8 Minuten (NK allein mit `--test-concurrency`).
 - **Leistung:** Headless-Messungen sind Software-Raster; auf dem iPad prüfen, bevor mehr Schmuck kommt.
-- Nächstes: Kaserne, Markt und Gilde mit Leben (Wache am Tor, Kisten und Kunden); Steinmauern in der Tiefe wie Holz. Balance offen für Mauritz: Normal-Hälfte 2 härter? (NK-161).
+- Nächstes: Steinmauern in der Tiefe wie Holz; Mine, Steinmetz und Holzfäller mit Arbeitern am Gebäude. Balance offen für Mauritz: Normal-Hälfte 2 härter? (NK-161).
 
 ## Frühere Prüfpunkte
 

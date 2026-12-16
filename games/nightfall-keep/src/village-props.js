@@ -7,10 +7,12 @@ import { oval, drawPool, lightPool, drawPuff } from './drawing.js';
 import { groundAt, distToPolyline } from './sim/terrain.js';
 import { rebuildCostOf } from './sim/rules.js';
 import { col, pal, rnd, villageLanes } from './landscape.js';
+import { tradeProps, drawTrade, drawStall } from './village-trades.js';
 
 const P = THEME.village;
 let key = '';
 let props = [];
+const trades = new Map(); // NK-177: slot id -> its trade props, drawn with the building (in front of the picture)
 
 /** True when a prop of radius r at (x, y) stays clear of other buildings, roads and water. */
 export function free(state, T, x, y, r, own) {
@@ -149,6 +151,11 @@ function layout(state, T) {
         });
       }
     }
+    // NK-177: sentry at the barracks, stall, crates and buyers at a market, sign and bench at a guild (clear of the props above).
+    const fits = (x, y, r) => free(state, T, x, y, r, s)
+      && !out.some(q => q.kind !== 'fence' && Math.hypot(q.x - x, q.y - y) < r + (q.kind === 'yard' ? P.trades.yardClear : P.trades.propGap));
+    const own = tradeProps(b, s.x, s.y, fits);
+    if (own.length) trades.set(s.id, own);
   }
   // The village green grows with the village: first a well beside the busiest lane, later a market stall.
   const busiest = [...list].filter(l => !state.slots[l.seed]?.building?.ruined).sort((a, b) => b.load - a.load || b.len - a.len);
@@ -286,7 +293,7 @@ function drawPlot(ctx, p, t, now) {
 export function villageProps(state, T) {
   let k = state.campaign + '|';
   for (const s of state.slots) if (s.building && s.kind !== 'wall') k += s.id + s.building.type + s.building.level + (s.building.path ?? '') + (s.building.ruined ? 'r' : '') + s.x + ',' + s.y + ';';
-  if (k !== key) { key = k; props = layout(state, T); }
+  if (k !== key) { key = k; trades.clear(); props = layout(state, T); }
   return props;
 }
 
@@ -496,24 +503,26 @@ export function drawVillageProps(ctx, state, T, now, t, glow) {
         ctx.beginPath(); ctx.moveTo(x - 14, y - 18); ctx.lineTo(x, y - 27); ctx.lineTo(x + 14, y - 18); ctx.closePath(); ctx.fill();
         ctx.fillStyle = col('stake', t); ctx.fillRect(x + 1, y - 11, 4, 4);
         break;
-      case 'market': {
-        // A market stall with a striped awning and a few baskets of goods.
-        oval(ctx, x + 2, y + 6, 18, 5, shade);
-        ctx.fillStyle = col('trunk', t);
-        ctx.fillRect(x - 15, y - 14, 2, 18); ctx.fillRect(x + 13, y - 14, 2, 18);
-        ctx.fillStyle = col('stake', t); ctx.fillRect(x - 15, y - 2, 30, 6);
-        ctx.fillStyle = col('stakeLight', t); ctx.fillRect(x - 15, y - 2, 30, 1.6);
-        for (let i = 0; i < 6; i++) {
-          ctx.fillStyle = i % 2 ? mix(P.awning[0], P.awning[1], t) : col('snow', t);
-          ctx.fillRect(x - 17 + i * 34 / 6, y - 20, 34 / 6 + 0.3, 8);
-        }
-        oval(ctx, x - 7, y - 3, 3.5, 2.2, col('field', t));
-        oval(ctx, x, y - 3, 3.5, 2.2, col('blossom', t));
-        oval(ctx, x + 7, y - 3, 3.5, 2.2, col('leaf', t));
+      case 'market':
+        drawStall(ctx, x, y, t, shade);
         break;
-      }
     }
   }
+}
+
+/** NK-177: the trade props of slot `s` (sentry, stall and buyers, crates, sign, bench), drawn right after its building so the
+ *  picture does not hide them. Returns the props (tests). */
+export function slotTrades(state, T, s) {
+  villageProps(state, T);
+  return trades.get(s.id) ?? null;
+}
+
+/** Draws them; the layout is fresh because drawVillageProps ran earlier in the frame (no key rebuild per building). */
+export function drawSlotTrades(ctx, s, now, t) {
+  const own = trades.get(s.id);
+  if (!own) return;
+  const gust = windGust(now); const fade = Math.max(0, 1 - t / 0.6); // buyers and craftsmen go home at dusk
+  for (const p of own) drawTrade(ctx, p, now, t, gust, s.id, fade);
 }
 
 /** How a building shows its damage: 'ruin', 'fire' (badly hit), 'smoke' (hit) or null (sound). */
