@@ -14,7 +14,7 @@ import { learnStages } from '../src/sim/learn.js';
 const ring = ([c, r]) => ({ x: c + 0.5, y: r + 0.5, r: CONFIG.buildings.flak.tower.range });
 
 test('air samples run along the whole air route, every step tiles, and only on maps with one', () => {
-  assert.equal(airSamples(getMap('kohlental')), null);
+  assert.equal(airSamples(getMap('messingkueste')), null);
   const map = getMap('frostsee');
   const s = airSamples(map);
   const n = s.length / 2;

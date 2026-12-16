@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.366.0 – 2026-12-16 · Kohlental: Flieger nehmen nicht den Pfad
+- **Ab Welle 11 fliegen die Flieger im Kohlental eine eigene Linie.** Nach Welle 10 erklärt die Karte „Neu: Flieger“: Sie kommen oben herein, fliegen über die rote Strichlinie in Spalte 19 zum Ausgang und kommen an deinem HQ nicht vorbei. Vorher flogen sie den Pfad entlang in deine Armbrüste, und du musstest nichts tun.
+- **Die Antwort ist eine Netz-Frage:** Baue ein Depot zur Linie und Armbrüste daran. Wo eine versorgte Armbrust die Linie trifft, steht ein Kreuz. Eine Armbrust im Bau zeigt „Luftweg +N Felder“.
+- **Die Vorschau nennt den Grund:** „✗ Flieger brechen durch · −2 ♥“ und „Armbrüste an die rote Linie“. „Armbrust ›“ setzt die Armbrust an die Linie. Reicht dein Netz noch nicht hin, schwenkt die Karte zur Linie und wählt das Depot.
+- **Die zugeklappte Vorschau zeigt neue Gegner:** „Welle 11 · 45 Gegner · neu: Flieger“. Vorher sah man das erst nach dem Aufklappen.
+- Im Finale kommen 3 Flieger statt 6. Auf der Linie ist jeder Flieger eine echte Gefahr. Gemessen (Normal): Wer die Linie nicht deckt, gewinnt mit 15 ♥; mit 3 Armbrüsten an der Linie 18 ♥. Ohne Ausbau 2 ♥ gegen 16 ♥. Leicht 25–28 ♥, Eisern 5–8 ♥. Die Linie gilt nur in der Kampagne.
+
 ## v0.365.1 – 2026-12-16 · Der Gesten-Hinweis kommt wieder, wenn du ihn nicht probiert hast
 - **Schließt sich die letzte Tutorial-Karte von selbst, gilt der Finger-Hinweis nicht mehr als gesehen.** Vorher verschwanden die Finger nach etwa 16 s, und auf Karte 2 kam der Hinweis nie wieder. Jetzt zählt im Tutorial nur ein echtes Ziehen oder Zoomen. Hast du es nicht probiert, zeigt Karte 2 die Finger noch einmal.
 

@@ -18,7 +18,7 @@ test('Frostsee has an air route after the ground routes; it is no lane and has n
   const end = pointOnPath(map, routeLen(map, map.airRoute), {}, map.airRoute);
   const exit = pointOnPath(map, routeLen(map, 0), {}, 0);
   assert.ok(Math.hypot(end.x - exit.x, end.y - exit.y) < 1e-6, 'it ends at the gate of the main lane');
-  assert.equal(getMap('kohlental').air, null, 'other maps: no air route');
+  assert.equal(getMap('messingkueste').air, null, 'other maps: no air route');
 });
 
 test('the air leg crosses the frozen lake, off the lanes', () => {

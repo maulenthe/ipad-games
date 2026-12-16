@@ -1463,13 +1463,14 @@ textarea {
 .preview-mini b { color: var(--muted); font-size: var(--fs-micro); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
 .preview-mini .cnt { font-variant-numeric: tabular-nums; }
 .preview-mini .mboss { color: var(--danger); font-weight: 700; }
+.preview-mini .mnew { color: var(--gold); font-weight: 700; flex: none; }
 .preview-mini .mwarn { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .preview-mini b, .preview-mini .cnt, .preview-mini .go { flex: none; }
 .preview-mini .mwarn.low { color: var(--danger); }
 .preview-mini .mwarn.fair { color: var(--warn); }
 .preview-mini .mwarn.ok { color: var(--muted); font-weight: 500; }
 .preview-mini .mwarn.wait, .chip.supply.wait b { color: var(--muted); font-weight: 500; } /* QA 08.12.: forecast runs */
-.preview-mini .mwarn.hidden, .preview-mini .mboss.hidden { display: none; }
+.preview-mini .mwarn.hidden, .preview-mini .mboss.hidden, .preview-mini .mnew.hidden { display: none; }
 .preview-mini .go { margin-left: auto; color: var(--brass); font-weight: 600; }
 /* POLISH 3 (QA 04.12.): a long verdict stands in its own line under wave and count (ui.js syncMini). */
 .preview-mini.two { flex-wrap: wrap; row-gap: 0; }

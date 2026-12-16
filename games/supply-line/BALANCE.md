@@ -2,6 +2,17 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-16 – v0.366.0, Kohlental mit Luftweg (SL-Lead, `tests/kohlen-air-try.mjs`, Seed 1, Kampagne)
+QA-Spaß 16.12. (erste Partie 6/10): „Die Flieger in W11 sind keine Entscheidung.“ Luftweg Spalte 19 ab der Karte nach W10, nur Kampagne (`airOf`). `LAB_K` ignoriert die Linie, `LAB_K_AIR` baut Depot (15,13) + 3 Armbrüste mit „Langer Lauf“ (Listenplatz 40; ist jetzt Hauptbot in `lesson-margins.mjs`).
+
+| Kohlental | vorher `LAB_K` (Pfad) | `LAB_K` blind | `LAB_K_AIR` |
+|---|---|---|---|
+| Leicht spend / mixed / ohne Ausbau | 30 / 30 / 28 | 25 / 25 / 22 | 28 / 25 / 28 |
+| Normal | 20 / 16 / 8 | 15 / 15 / 2 | 18 / 15 / 16 |
+| Eisern | 10 / 6 / L14 | 5 / 5 / L14 | 8 / 5 / 6 |
+
+Verworfen: Finale mit 6 Fliegern auf der Linie (blind 12 ♥; ein Bot, der baut und zugleich ausbaut und die Linie deckt, verlor W14 an Läufern, weil die Armbrüste an der Linie die Liste verzögern). 4 Armbrüste + „Langer Lauf“ hielten 19 ♥. 2 Armbrüste: 17 ♥ – zu knapp für die Leiter (Karte 1 ≥ Eisenkessel + 2 ♥, `ladder.test.js`). Der Bot mit „mixed“ baut die Linie zu spät (15 ♥ wie blind). Spalte 14–17 statt 19: die Türme am HQ decken die Linie teilweise, blind 12–15 ♥, weniger Frage. Passiv verliert W2–W4.
+
 ## 2026-12-16 – v0.365.0, Feindlicher Tross im Eisenkessel (SL-Lead, `tests/convoy-c1-try.mjs`, Seeds 1–2 gleich)
 Wagen W5 (Süd), W9 (Nord), W12 (2, beide Fronten); W10 +4 Schildträger; `hp` bleibt 1,1.
 | Bot | vorher | Tross | alle Wagen durch (`WAGON_HP=1e6`) |
@@ -99,28 +110,3 @@ Normal, Seed 1 (Seed 2 gleich). „Flammen W“ = `SPLIT_F` (nur Westöl), „W+
 | **1,6 · W19–W21** | **16 ♥, 38 Min.** | **L19** | **6 ♥ (20 ♥), 43 Min.** | **L22** | **12 ♥** |
 | 1,7 / 1,8 · W19–W21 | 16 ♥ | L18 | L22 (20 ♥) | L22 | 12 ♥ |
 Gewählt 1,6: Stillstand fällt, beide Lektionen gewinnen, Leicht 30 ♥, passiv L3. Nur Armbrüste getrennt (`SPLIT_V`) fallen W16.
-
-## 2026-12-14 – v0.349.1, Fragen die letzten Wellen etwas? Alle 15 Karten (SL-Lead, `tests/late-idle-all.mjs`, `tests/vor-late-try.mjs`)
-Hauptbot je Karte (erste Zeile `lesson-margins.mjs`), Normal, Seed 1: einmal ganz, einmal bis 6 Wellen vor Schluss und danach **ohne einen Bau** („still“). ♥-Verlust je Welle der stillen Linie in Klammern.
-| Karte | Hauptbot | still ab | still |
-|---|---|---|---|
-| Kohlental / Messingküste / Rostfluss | 20 / 20 / 17 ♥ | W8 / W9 / W9 | L10 (W10 −20) / L12 (W11 −2, W12 −18) / L13 (W12 −16) |
-| Kupferschlucht / Eisenkessel | 18 / 16 ♥ | W11 / W12 | L16 (W14 −10, W15 −4, W16 −4) / L15 (W14 −8, W15 −8) |
-| Bergpass / Salzküste / Ausgeschöpft | 18 / 20 / 17 ♥ | W15 / W18 / W16 | L18 (W18 −18) / L23 (W23 −20) / L20 (W20 −17) |
-| **Vorposten** | 16 ♥ (1.848 Gold übrig) | W16 | **16 ♥, kein Verlust, 2.928 Gold übrig** |
-| Hafenfestung / Frostsee | 15 / 19 ♥ | W16 / W22 | 10 ♥ (W22 −5) / 9 ♥ (W25 −2, W28 −8) |
-| Eisgang / Gletscher / Nordlager / Polarnacht | 15 / 12 / 12 / 7 ♥ | W21 / W19 / W19 / W19 | L26 (W24 −12, W26 −3) / L22 (W20 −6, W22 −10) / L22 (W22 −12) / L25 (W22 −10) |
-**Folgerung:** Auf 14 Karten kostet Stillstand am Ende ♥ oder die Partie – die Spätwellen fragen. Gletscher und Nordlager brauchen keine Änderung (Übergabe 14.12.). Ausreißer ist **Vorposten**.
-**Vorposten, Ursache gemessen, nicht gebaut** (`vor-late-try.mjs`, Env `LATE`, `RAMP`): Das verbundene Netz (`LINK_V`) ist spät fast unverwundbar, der getrennte Weg mit Flammenwerfern (`SPLIT_F`, Lektion „Netze getrennt“) hat keine Reserve. Spät-HP 0,7 → 1,5: still fällt erst im Finale (W22 −16, Klippe). Kolosse in W19–W21 + Spät-HP 1,8: still W20 −5, W21 −5, fällt W22; `LINK_V` 16 ♥ – aber `SPLIT_F` L18 (auch mit `grow` L19). Mehr Käfer, Schilde oder Schwärme, Rampe erst ab W17/W19/W20, schwere Netz-Gegner (12 Saboteure, 6 Sappeure): in jeder Form fällt `SPLIT_F` (L18–L21), bevor die stille Linie ein ♥ verliert. Netz-Gegner kosten das stille Netz nichts (Lager in Depots und Türmen). **Erst der Flammen-Weg braucht Reserve, dann können die Spätwellen fragen** (BACKLOG „Ideen“).
-
-## 2026-12-14 – v0.345.0, Kapitel III länger: Eisgang 25 → 27 (SL-Lead, `tests/late-map-try.mjs`, Arsenal-Zeilen wie `arsenal-moment.test.js`)
-Vorher: die Spätwellen W16–W25 nur Flieger und Luftschiffe; `BRIDGE_E` 13 ♥ (39 Min., W18 −2), 1.746 Gold übrig. Die Messung v0.338.0 (unten) fand keine Rampe, bei der die Arsenal-Lektion hält.
-| `lateHp` · Spätwellen | Fest | Mit Nachbau | Arsenal + früh rufen | Umschlag + früh rufen |
-|---|---|---|---|---|
-| 2,1 · schwer (Käfer 8/12/10) | 15 ♥ | 15 ♥ | 12 ♥ | L26 |
-| 2,25–2,75 · schwer | 14 → 4 ♥ | 15 ♥ | L26 | L26 |
-| 2,4 · leicht (Käfer 5/6/5) | 14 ♥ (spät −1) | 15 ♥ | 12 ♥ | L27 |
-| **2,42 · leicht** | **11 ♥, 41 Min. (spät −4)** | **15 ♥** | **10 ♥** | **L26** |
-| 2,44 / 2,45 / 2,5 · leicht | 11 / 11 / 12 ♥ | 15 ♥ | L26 / 6 ♥ / L26 | L26 |
-Gebaut: 2,42 leicht. Eisern 5 ♥, Leicht 30 ♥, passiv L3, nur Eis L13, Ecke L12. `late-air.test.js` (spät ≥ 2 ♥) und `arsenal-moment.test.js` (Arsenal ≥ 8 ♥) halten nur in 2,41–2,43: schmal. Wer nachbaut, verliert spät nichts; mehr HP nimmt dem Arsenal seinen Moment – mehr Druck braucht eine Regel, nicht HP.
-

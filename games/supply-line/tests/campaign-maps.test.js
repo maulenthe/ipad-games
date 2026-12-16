@@ -10,7 +10,7 @@ import { isAvailable } from '../src/sim/buildings.js';
 import { applyAction } from '../src/sim/actions.js';
 import { enterResult, recordText, recordOf, isBetter } from '../src/records.js';
 import { normalizeStars } from '../src/campaign.js';
-import { playBot, SOLID, PASSIVE, LAB_K } from './helpers.js';
+import { playBot, SOLID, PASSIVE, LAB_K, LAB_K_AIR } from './helpers.js';
 import { PASSIVE_M, OPEN_M, CHAIN_B_M, SOLID_M } from './bots-messing.js';
 
 const K = 'kohlental';
@@ -206,7 +206,8 @@ test('Kampagne ohne Lagerhaus und Depot III; die 5 Hauptbots gewinnen wie vorher
   const { TESLA_K } = await import('./bots-kupfer.js');
   const { BRIDGE_R } = await import('./bots-rost.js');
   const { BOTH_E } = await import('./bots-eisen.js');
-  const today = [['kohlental', LAB_K, 20], ['messingkueste', m, 15], ['kupferschlucht', TESLA_K, 18], ['rostfluss', BRIDGE_R, 15], ['eisenkessel', BOTH_E, 13]];
+  // QA-Spaß 16.12.: Kohlental has an air route after wave 10 – its main bot builds 3 crossbows at the line (LAB_K 15 ♥).
+  const today = [['kohlental', LAB_K_AIR, 18], ['messingkueste', m, 15], ['kupferschlucht', TESLA_K, 18], ['rostfluss', BRIDGE_R, 15], ['eisenkessel', BOTH_E, 13]];
   for (const [mapId, bot, lives] of today) {
     const r = playBot(bot, { mapId, rules: 'campaign', spend: true });
     assert.equal(r.phase, 'won', mapId);

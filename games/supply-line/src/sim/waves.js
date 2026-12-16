@@ -8,7 +8,7 @@ import { CONFIG } from '../config.js';
 import { modMul } from './modifiers.js';
 import { spawnEnemy, isNetFoe } from './combat.js';
 import { recordEarn, recordWave } from './stats.js';
-import { getMap } from './map.js';
+import { getMap, airOf } from './map.js';
 import { levelHp } from './difficulty.js';
 import { def } from './network.js';
 import { takeConvoy } from './convoy.js';
@@ -148,7 +148,7 @@ export function wavePreview(num, routes = 1, ctx) {
   const groups = waveGroups(num, ctx);
   const order = groups.map((g, gi) => gi).sort((a, b) => groups[a].delay - groups[b].delay || a - b);
   // Luftweg on a map with two fronts (Polarnacht): the air does not split, it leaves at the gate of route 0.
-  const hasAir = !!(ctx?.mapId && getMap(ctx.mapId).air);
+  const hasAir = !!(ctx?.mapId && airOf(ctx));
   for (const gi of order) {
     const g = groups[gi];
     let e = out.find((x) => x.type === g.type);
@@ -261,7 +261,7 @@ export function startWave(state, early = false) {
   const routes = map.routes.length;
   waveGroups(num, state).forEach((g, gi) => {
     // Frostsee probe: on a map with an air route (map.airway) flyers and air ships take it, the ground keeps its routes.
-    const air = map.air && CONFIG.enemies[g.type]?.air;
+    const air = airOf(state, map) && CONFIG.enemies[g.type]?.air;
     for (let i = 0; i < g.count; i++) queue.push({ t: g.delay + i * g.interval, type: g.type, route: air ? map.airRoute : routeOf(gi, i, routes, g.front) });
   });
   queue.sort((a, b) => a.t - b.t);

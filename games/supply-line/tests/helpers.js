@@ -311,6 +311,12 @@ export const SOLID = [
 export const LAB_K = [...SOLID.slice(0, 9), ['lab', 6, 10], ['research', 'ammoEff'], ['research', 'doubleShift'], ['research', 'depot2'],
   ['research', 'reserve'], ['research', 'masterwork'], ...SOLID.slice(9)];
 
+// Kohlental campaign (QA-Spaß 16.12.): LAB_K plus a depot and 3 crossbows with „Langer Lauf“ at the air route (column 19),
+// built around wave 11 – the bot that reads the card „Neu: Flieger“. LAB_K alone ignores the line.
+export const AIR_K = [['depot', 15, 13], ['crossbow', 17, 13], ['crossbow', 17, 11], ['crossbow', 16, 13],
+  ['upgrade', 17, 13, 0], ['upgrade', 17, 11, 0], ['upgrade', 16, 13, 0]];
+export const LAB_K_AIR = [...LAB_K.slice(0, 40), ...AIR_K, ...LAB_K.slice(40)];
+
 // Like SOLID, but with a lab, research "Kette B" and a grenade chain with mortars in the middle
 // of the map (ore and coal between the two path lanes). cut = SOLID orders before the chain.
 export function solidB(cut = 25, upgrades = false) {

@@ -16,7 +16,7 @@ const sentences = (t) => t.split(/[.!?](\s|$)/).filter((x) => x && x.trim()).len
 
 test('learning stages are data: valid ids, triggers and short texts', () => {
   const stages = CONFIG.maps.kohlental.campaign.learn;
-  assert.deepEqual(stages.map((s) => s.id), ['network', 'veterans', 'upgrade', 'research', 'bonds']); // CEO 05.12.: ranks + Verbund; POLISH 1: lab after wave 5
+  assert.deepEqual(stages.map((s) => s.id), ['network', 'veterans', 'upgrade', 'research', 'bonds', 'airway']); // CEO 05.12.: ranks + Verbund; POLISH 1: lab after wave 5; QA-Spaß 16.12.: air route
   for (const st of stages) {
     for (const o of st.opens) assert.ok(CONFIG.buildings[o] || o === 'research' || o === 'upgrade', `${st.id}: ${o}`);
     assert.ok(st.when.built ? CONFIG.buildings[st.when.built] : Number.isInteger(st.when.after), st.id);

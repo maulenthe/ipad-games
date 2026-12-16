@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.365.1',
+  version: '0.366.0',
 };
 
 export const CONFIG = {
@@ -849,6 +849,8 @@ export const CONFIG = {
         { needs: ['tesla'], text: 'Baue Armbrüste oder Tesla-Spulen gegen Flieger.', short: 'baue Armbrüste oder Tesla-Spulen',
           research: 'Baue mehr Armbrüste oder erforsche „Kette D“ für Tesla-Spulen gegen Flieger.', researchShort: 'baue Armbrüste oder erforsche „Kette D“' },
         { needs: ['mortar'], text: 'Baue mehr Armbrüste am Pfad, denn Mörser treffen keine Flieger.', short: 'nur Armbrüste treffen' },
+        // Kohlental (QA-Spaß 16.12.): an air route without flak – the crossbows belong at the line, not at the path.
+        { needs: ['crossbow'], airway: true, text: 'Baue Armbrüste an die rote Strichlinie, denn Flieger fliegen nicht über den Pfad.', short: 'Armbrüste an die rote Linie' },
         { text: 'Baue mehr Armbrüste am Pfad und baue sie aus.', short: 'baue mehr Armbrüste' },
       ],
       shield: [

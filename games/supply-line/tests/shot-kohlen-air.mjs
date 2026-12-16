@@ -1,0 +1,51 @@
+// Kohlental air route (QA-Spaß 16.12.): bot LAB_K after wave 10 (no crossbow at the line, or `air` = LAB_K_AIR with
+// its battery), the card „Neu: Flieger“ is due. Prints card, folded line and preview; one picture of the build phase.
+// node games/supply-line/tests/shot-kohlen-air.mjs [out.png] [lang] [blind|air|tap] (tap: blind, then „Armbrust ›“)
+import { startServer } from '../../../scripts/serve.mjs';
+import { serialize } from '../src/sim/save-format.js';
+import { playBot, LAB_K, LAB_K_AIR } from './helpers.js';
+
+const [out = 'kohlen-air.png', lang = 'de', kind = 'blind'] = process.argv.slice(2);
+const s = playBot(kind === 'air' ? LAB_K_AIR : LAB_K, { untilWave: 10, mapId: 'kohlental', rules: 'campaign', spend: true });
+s.mode = 'campaign';
+const save = serialize(s);
+let pw;
+for (const name of ['playwright', '/opt/npm-tools/node_modules/playwright/index.mjs']) {
+  try { pw = await import(name); break; } catch { /* next */ }
+}
+const server = await startServer(0);
+const browser = await pw.chromium.launch();
+try {
+  const page = await browser.newPage({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 2, hasTouch: true });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.addInitScript(({ save }) => {
+    localStorage.clear();
+    localStorage.setItem('supply-line:save', save);
+    localStorage.setItem('supply-line:meta', JSON.stringify({ tutorial: 'done', tipsSeen: { panZoom: true }, stars: {} }));
+  }, { save });
+  await page.goto(`http://127.0.0.1:${server.address().port}/games/supply-line/?lang=${lang}`);
+  await page.waitForFunction(() => !!window.__game);
+  await page.evaluate(() => [...document.querySelectorAll('button')].find((x) => /Weiterspielen|Continue/.test(x.textContent))?.click());
+  await page.waitForTimeout(1200);
+  const card = await page.evaluate(() => document.querySelector('.card, .modal')?.innerText ?? '');
+  console.log('card:', card.replace(/\s+/g, ' ').slice(0, 400));
+  for (let i = 0; i < 3; i++) await page.evaluate(() => document.querySelector('.card .btn.primary, .modal .btn.primary')?.click());
+  await page.waitForTimeout(6000); // the forecast runs
+  console.log('mini:', await page.evaluate(() => document.querySelector('.preview-mini')?.innerText.replace(/\s+/g, ' ') ?? '-'));
+  console.log('preview:', await page.evaluate(() => document.querySelector('.preview')?.innerText.replace(/\s+/g, ' ').slice(0, 400) ?? '-'));
+  if (kind === 'tap') {
+    await page.evaluate(() => [...document.querySelectorAll('.preview-mini, .preview button')].find((x) => x.classList.contains('preview-mini'))?.click());
+    await page.waitForTimeout(300);
+    await page.evaluate(() => [...document.querySelectorAll('.preview button, .preview .go')].find((x) => /Armbrust ›|Crossbow ›/.test(x.textContent))?.click());
+    await page.waitForTimeout(1500);
+    console.log('ghost:', await page.evaluate(() => JSON.stringify(window.__game.ghost ?? null)?.slice(0, 200)));
+  }
+  else await page.evaluate(() => { const g = window.__game; g.cam.x = 14 * 48; g.cam.y = 11 * 48; g.cam.zoom = 0.62; });
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: out });
+  console.log(out, errors.length ? `errors: ${errors.join(' | ')}` : 'no console errors');
+} finally {
+  await browser.close();
+  server.close();
+}

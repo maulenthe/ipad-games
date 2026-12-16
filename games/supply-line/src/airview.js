@@ -4,7 +4,7 @@
 // player sees before the first air wave where a flak by the shore hits. Drawn by render.js after the ways.
 import { CONFIG } from './config.js';
 import { THEME } from './theme.js';
-import { TERRAIN } from './sim/map.js';
+import { TERRAIN, airOf } from './sim/map.js';
 import { def, centerOf, getNetwork } from './sim/network.js';
 import { towerStats, towerRange } from './sim/towers.js';
 
@@ -30,12 +30,21 @@ export function airSamples(map) {
   return map.airSamples;
 }
 
-/** Flak towers as rings: [{ x, y, r, ready }] – ready = in the network with shrapnel for a shot. */
+/**
+ * Whether a tower of building def `d` counts as air cover: the flak where it can be built, else every tower that hits
+ * flyers (Kohlental, QA-Spaß 16.12.: the crossbows guard the air route of the first map).
+ */
+export function airTower(state, d) {
+  if (!d?.tower) return false;
+  return CONFIG.buildings.flak.maps.includes(state.mapId) ? !!d.tower.air : !d.tower.ground;
+}
+
+/** Air-cover towers (airTower) as rings: [{ x, y, r, ready }] – ready = in the network with ammo for a shot. */
 export function flakRings(state) {
   const net = getNetwork(state);
   const out = [];
   for (const b of state.buildings) {
-    if (!def(b.type).tower?.air) continue;
+    if (!airTower(state, def(b.type))) continue;
     const t = towerStats(b);
     const c = centerOf(b);
     out.push({ x: c.x, y: c.y, r: towerRange(state, b, t), ready: net.online(b) && (b.input?.[t.ammo] ?? 0) >= t.ammoPerShot });
@@ -146,7 +155,7 @@ export function strokeCrosses(ctx, s, n, T, pick, every, size) {
 
 /** Cover glow on the air route and the stretch a flak preview adds (ghost from placement.js). */
 function drawCover(ctx, state, map, T, zoom, now, ghost) {
-  const hasFlak = state.buildings.some((b) => def(b.type).tower?.air);
+  const hasFlak = state.buildings.some((b) => airTower(state, def(b.type)));
   const g = ghost && !ghost.off && ghost.airRange ? ghost : null;
   if (!hasFlak && !g) return;
   const s = airSamples(map);
@@ -225,7 +234,7 @@ function airborne(state) {
 }
 
 export function drawAirway(ctx, state, map, T, zoom, now, ghost = null) {
-  if (!map.air) return;
+  if (!airOf(state, map)) return;
   const legs = airLegs(map);
   drawLegs(ctx, state, legs, T, zoom, now);
   drawCover(ctx, state, map, T, zoom, now, ghost);

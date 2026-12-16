@@ -538,6 +538,7 @@ export function createUI(root, handlers) {
   const miniLabel = el('b', {});
   const miniCount = el('span', { class: 'cnt' });
   const miniBoss = el('span', { class: 'mboss hidden' }, 'Boss');
+  const miniNew = el('span', { class: 'mnew hidden' }); // QA-Spaß 16.12.: the new enemy shows in the folded line, too
   const miniWarn = el('span', { class: 'mwarn hidden' });
   // QA 2026-12-01: a pinned build with its ✓ button hides the preview, too (the button and its warning stay free);
   // a tap on the line drops the pin and shows the whole preview again.
@@ -550,9 +551,9 @@ export function createUI(root, handlers) {
       else if (panelShown()) handlers.onDeselect();
       syncMini();
     } },
-    miniLabel, miniCount, miniBoss, miniWarn, el('span', { class: 'go' }, '▴'));
+    miniLabel, miniCount, miniBoss, miniNew, miniWarn, el('span', { class: 'go' }, '▴'));
   root.append(previewMini);
-  let miniData = null; // { label, count, boss, verdict } of the last preview, null without a preview
+  let miniData = null; // { label, count, boss, fresh, verdict } of the last preview, null without a preview
   let confirmOpen = false; // the ✓ button of a pinned build is on screen
   const panelShown = () => !info.classList.contains('hidden');
   const cardShown = () => !unlockCard.classList.contains('hidden');
@@ -569,10 +570,12 @@ export function createUI(root, handlers) {
     previewMini.classList.toggle('hidden', !show);
     if (!miniData) return;
     // QA 08.12. (Hafenfestung W18): the hidden line follows the forecast too – it never shows an old verdict when it opens.
-    const { label, count, boss, verdict } = miniData;
+    const { label, count, boss, fresh, verdict } = miniData;
     miniLabel.textContent = label;
     miniCount.textContent = count;
     miniBoss.classList.toggle('hidden', !boss);
+    miniNew.classList.toggle('hidden', !fresh || boss);
+    miniNew.textContent = fresh ? t('neu: {name}', { name: CONFIG.enemies[fresh].name }) : '';
     miniWarn.className = `mwarn ${verdict ? verdict.level : 'hidden'}`;
     miniWarn.textContent = verdict ? verdict.text : '';
     // POLISH 3 (QA 04.12., „× Munition fe…“; tests/text-clip.mjs, Bergpass W14): a verdict that does not fit beside
@@ -1360,7 +1363,7 @@ export function createUI(root, handlers) {
       if (steer && steerFor !== label) { steerFor = label; previewOpen = true; }
       // SL-Lead 12.12. (QA-Spaß Nordlager: „Die Vorschau sagt ✓ hält – ich glaube ihr“): a lost finale opens it once, too.
       if (finale?.level === 'low' && finaleFor !== label) { finaleFor = label; previewOpen = true; }
-      miniData = items?.length ? { label, count: previewCount(items), boss: items.some((it) => CONFIG.enemies[it.type]?.boss), verdict } : null;
+      miniData = items?.length ? { label, count: previewCount(items), boss: items.some((it) => CONFIG.enemies[it.type]?.boss), fresh: items.find((it) => it.fresh)?.type ?? null, verdict } : null;
       syncMini();
       if (!items || !items.length) { preview.classList.add('hidden'); return; }
       const { split, nodes } = previewNodes(previewArgs, { handlers, open: previewMore,

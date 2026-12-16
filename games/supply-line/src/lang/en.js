@@ -238,6 +238,7 @@ export const EN = {
           { text: 'Build crossbows or tesla coils against flyers.', short: 'build crossbows or tesla coils',
             research: 'Build more crossbows or research “Chain D” for tesla coils against flyers.', researchShort: 'build crossbows or research “Chain D”' },
           { text: 'Build more crossbows at the path: mortars do not hit flyers.', short: 'only crossbows hit' },
+          { text: 'Build crossbows at the red dashed line: flyers do not fly over the path.', short: 'crossbows at the red line' },
           { text: 'Build more crossbows at the path and upgrade them.', short: 'build more crossbows' },
         ],
         shield: [
@@ -325,6 +326,7 @@ export const EN = {
           { locked: 'Comes after wave 4.', title: 'New: Tower upgrades', text: 'Tap a tower. It has 2 upgrade paths with 2 levels each.', tipHead: 'When?', tip: 'Upgrade when your supply holds. Against the boss at the end, “Pierce” helps.' },
           { locked: 'Comes after wave 5.', title: 'New: Lab and research', text: 'The lab turns bolts into research points. With “Depot II” you upgrade the HQ and depots to level II: larger network radius, double throughput.', tipHead: 'When?', tip: 'The lab uses up bolts. Research when your crossbows stay full – armored beetles come from wave 8 on.' },
           { locked: 'Comes after wave 6.', title: 'New: Bond', text: 'Two towers of the same kind side by side (also diagonally) form a bond: +8 % fire rate per neighbour, at most 4 count. The bond shares one magazine, a carrier brings up to 3 ammo at once.', tipHead: 'How to:', tip: 'A bond saves trips through busy depots. If its way is cut, all its towers run empty at once.' },
+          { locked: 'Comes after wave 10.', title: 'New: Flyers', text: 'From wave 11 flyers fly along the red dashed line to the exit, not over the path. They do not pass your HQ.', tipHead: 'How to:', tip: 'Build a depot and crossbows at the line. A cross shows where a supplied crossbow hits the line.' },
         ] } },
       messingkueste: { idea: 'New: 2 jetties, mortar and flamethrower', wonTip: 'Brass Coast holds. Both jetties are secure.', name: 'Brass Coast', blurb: 'A harbour basin: your HQ stands out on the mole. Enemies land at 2 jetties and walk along the quays. Coal is scarce.',
         where: { forest: 'next to the HQ', chainB: 'Ore lies at the root of the mole. Coal lies opposite, across the path, on 3 tiles only.', chainC: 'The oil well lies up in the bend of the north route. Build depots over the north quay up to it.', chainD: 'The copper vein lies left in the west land. The coil works also needs coal, and coal is scarce.' },
@@ -636,6 +638,7 @@ export const EN = {
     '+1 Feld': '+1 tile',
     '{n} Turmplätze': '{n} tower spots',
     'neu': 'new',
+    'neu: {name}': 'new: {name}',
     'mehr': 'more', // Ernte 08.12.: preview badge of a surging enemy type
     '1 Turm versorgt': '1 tower supplied',
     '{n} Türme versorgt': '{n} towers supplied',

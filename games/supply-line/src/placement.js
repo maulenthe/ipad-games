@@ -9,8 +9,8 @@ import { statsFor } from './sim/towers.js';
 import { depotGain, gainLabel } from './netplan.js';
 import { wouldBreak, buildRoom } from './sim/challenge.js';
 import { netReach } from './netgap.js';
-import { getMap, TERRAIN } from './sim/map.js';
-import { airGain, airSamples } from './airview.js';
+import { getMap, TERRAIN, airOf } from './sim/map.js';
+import { airGain, airSamples, airTower } from './airview.js';
 
 /**
  * QA-Spaß 08.12. (Eisenkessel, „Nord + Süd“): indices of the ground routes a tower at (cx, cy) reaches, i.e. some
@@ -79,8 +79,9 @@ export function placementPreview(state, type, col, row) {
     p.range = ts.range * (p.signal ? 1 + CONFIG.buildings.signal.support.rangeBonus : 1) + talentAdd(state, 'range');
     p.minRange = ts.minRange ?? 0;
     // Luftweg-Abdeckung (QA-Spaß 05.12.): a flak names the stretch of air route it adds; render lights that stretch.
-    const map = d.tower.air ? getMap(state.mapId) : null;
-    if (map?.air) {
+    // Kohlental (QA-Spaß 16.12.): a crossbow names the air route it adds, too – but a lane beats it in the label.
+    const map = airTower(state, d) ? getMap(state.mapId) : null;
+    if (map && airOf(state, map)) {
       p.airRange = p.range;
       p.air = airGain(state, map, p.cx, p.cy, p.range);
       // QA-Spaß 15.12. (Gletscher W20, the flak „Flak ›“ pins beside the works): every flyer passes every flak, so a
@@ -92,7 +93,9 @@ export function placementPreview(state, type, col, row) {
     if (!d.tower.air && check.ok) {
       const gm = getMap(state.mapId);
       p.fronts = routesHit(gm, p.cx, p.cy, p.range, p.minRange);
-      p.label = frontLabel(p.fronts, CONFIG.maps[state.mapId]?.piers, gm.routes.length);
+      const air = p.air > 0 ? p.label : null;
+      const lane = frontLabel(p.fronts, CONFIG.maps[state.mapId]?.piers, gm.routes.length);
+      p.label = !air ? lane : p.fronts.length && lane ? `${lane} · ${air}` : air;
     }
   }
   if (d.depot) {
@@ -139,7 +142,7 @@ function airReach(map, cx, cy, r) {
  */
 export function airSpot(state, type) {
   const map = getMap(state.mapId);
-  if (!map.air || !def(type)?.tower?.air || buildRoom(state, type) <= 0) return null;
+  if (!airOf(state, map) || !airTower(state, def(type)) || buildRoom(state, type) <= 0) return null;
   const ammo = def(type).tower.ammo;
   const works = state.buildings.filter((b) => def(b.type).recipe?.out?.[ammo]);
   const range = statsFor(type, 0, 0).range;
@@ -155,6 +158,25 @@ export function airSpot(state, type) {
     }
   }
   return best && { col: best.col, row: best.row };
+}
+
+/**
+ * Kohlental (QA-Spaß 16.12.): no tile in the network reaches the air route yet – the point of the route nearest to an HQ
+ * or depot ({ x, y } in tiles), where the next depot goes. null without an air route.
+ */
+export function airNear(state) {
+  const map = getMap(state.mapId);
+  if (!airOf(state, map)) return null;
+  const s = airSamples(map);
+  const hubs = state.buildings.filter((b) => def(b.type).depot).map(centerOf);
+  let best = null;
+  for (let i = 0; i < s.length; i += 2) {
+    for (const h of hubs) {
+      const d = Math.hypot(s[i] - h.x, s[i + 1] - h.y);
+      if (!best || d < best.d) best = { x: s[i], y: s[i + 1], d };
+    }
+  }
+  return best && { x: best.x, y: best.y };
 }
 
 /**

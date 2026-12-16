@@ -28,7 +28,7 @@ test('fast player: two taps per wave show every stage card of Kohlental', () => 
   const learn = CONFIG.maps.kohlental.campaign.learn.filter((st) => st.when.after);
   const waiting = [];
   const seen = [];
-  for (let wave = 1; wave <= 8; wave++) {
+  for (let wave = 1; wave <= 12; wave++) { // QA-Spaß 16.12.: the air route card comes after wave 10
     for (const st of learn) if (st.when.after === wave) waiting.push(st.id);
     // The player taps until the wave starts.
     let cardOpen = false;

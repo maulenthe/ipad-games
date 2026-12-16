@@ -10,6 +10,7 @@ import { forecastable } from './sim/forecast.js';
 import { forecastAmmoCause, armorWord, stormLine, broodLine, broodAct, airWord, airName } from './sim/breach.js';
 import { supplyStep, stepTarget } from './netplan.js';
 import { poleToShow } from './sim/chainplan.js';
+import { airTower } from './airview.js';
 
 /** „Flieger brechen durch · Flakwerk braucht Eisen“ – flyers are the cause and the works of the flak lacks an input. */
 export function starveWord(air, starve) {
@@ -126,7 +127,9 @@ export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice
         // QA-SOFORT 16.12. (Gletscher W20, after „Mine ›“ and one „Flak ›“): flyers cost 13 of 13 ♥, but the short grenades
         // of the mortars took the head („Granaten fehlen“). A foundry made enough grenades and still lost 11 ♥; two more
         // flak hold. A shortage of another good than the flak's stays behind „Details“.
-        else if (f.air && (powerFirst || (ammo && !empty && f.demand?.good !== airAmmo(st, f.air))) && !f.armor && !cover.shown?.low) {
+        // Kohlental (QA-Spaß 16.12.): flyers that cost every lost life are the cause, even with full ammo (f.ok) and when
+        // bolts bounce off beetles – they flew past the towers.
+        else if (f.air && (powerFirst || f.ok || (ammo && !empty && f.demand?.good !== airAmmo(st, f.air))) && (!f.armor || f.air.lives >= f.lives) && !cover.shown?.low) {
           Object.assign(out, { air: f.air, armor: null, cause: airWord(st, f.air), detail: out.cause ?? out.detail, hint: null, fire: false, go: null, need: null });
           // QA-SOFORT 15.12. (Gletscher W20, v0.358.5): 7 flak stood empty – the works gets no iron. The line names the
           // works and its input, „Mine ›“ glides to a free tile for the root of the chain and chooses it (sim/airstarve.js).
@@ -136,7 +139,7 @@ export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice
           // pins it on the free tile that covers the most open air route (main.js onSupplyTap → placement.js airSpot).
           else {
             const tw = counterTower(st, f.air.type);
-            if (CONFIG.buildings[tw]?.tower?.air && isUnlocked(st, tw)) Object.assign(out, { show: true, pole: { tower: tw, air: true, field: true }, go: `${CONFIG.buildings[tw].short} ›` });
+            if (airTower(st, CONFIG.buildings[tw]) && isUnlocked(st, tw)) Object.assign(out, { show: true, pole: { tower: tw, air: true, field: true }, go: `${CONFIG.buildings[tw].short} ›` });
           }
           // QA-Spaß 16.12. (Gletscher W20: „Flak ›“ and beside it „Dein Gold kann die Welle halten · Baue aus oder baue
           // neu“ – two advices, one without a target): the button is the one advice.

@@ -8,6 +8,11 @@ export const CHAPTER_1 = {
     cols: 40,
     rows: 26,
     path: [[-1, 4], [33, 4], [33, 12], [6, 12], [6, 20], [40, 20]],
+    // QA-Spaß 16.12. („Die Flieger in W11 sind keine Entscheidung, sie fliegen in meine Armbrüste“): the air route of the
+    // winter maps, here only in the campaign and only once the card „Neu: Flieger“ is open (sim/map.js airOf). It comes
+    // down column 19, far from the HQ, and joins the lane at the end. Bot `LAB_K`: no crossbow at the line 15 ♥,
+    // `LAB_K_AIR` (depot + 3 crossbows with „Langer Lauf“) 18 ♥ (tests/kohlen-air-try.mjs, BALANCE.md).
+    airway: [[19, -1], [19, 20], [40, 20]],
     hq: { col: 8, row: 7 }, // top-left tile of the 2×2 HQ
     camera: { col: 12, row: 9 }, // shows HQ and the path entrance
     // Resource fields as rectangles [col, row, w, h].
@@ -45,7 +50,9 @@ export const CHAPTER_1 = {
       // Bots unchanged (LAB_K mixed 16 ♥, hoard 8, crossbows 18 → 8; 3 flyers or wave 9 shift the finale by up to −6 ♥).
       waves: [1, 2, 3, 4, 5, 6, 7, { wave: 8, add: [['beetle', 2, 2.4, 6]] }, 9, { wave: 10, add: [['beetle', 3, 2.4, 6]] }, { wave: 11, add: [['flyer', 2, 1.2, 20]] }, 12, 13,
         // CEO 05.12. ranks + Verbund: 2 beetles before the boss, so the finale still costs lives without „Durchschlag“.
-        { wave: 13, add: [['flyer', 6, 0.9, 4], ['runner', 16, 0.5, 30], ['beetle', 2, 2.4, 20], ['colossus', 1, 1, 26]] }],
+        // QA-Spaß 16.12. (air route): 3 flyers, not 6 – on the air route each one is a real threat (6: LAB_K 12 ♥, a bot
+        // that builds and upgrades at once and reacts to the card lost the finale).
+        { wave: 13, add: [['flyer', 3, 0.9, 4], ['runner', 16, 0.5, 30], ['beetle', 2, 2.4, 20], ['colossus', 1, 1, 26]] }],
       tech: ['doubleShift', 'depot2', 'ammoEff', 'reserve'], // Balance 2026-12-01: no 'masterwork' – the campaign stops at tier 2. Balance 2026-12-02: no 'storage'/'depot3' (the bots measured no gain)
       // Third star: a small network that still supplies every tower.
       challenge: { kind: 'maxBuilt', type: 'depot', n: 4, plural: 'Depots' },
@@ -91,6 +98,14 @@ export const CHAPTER_1 = {
           text: 'Zwei gleiche Türme nebeneinander (auch schräg) bilden einen Verbund: je Nachbar +8 % Feuerrate, höchstens 4 zählen. Der Verbund teilt ein Magazin, ein Träger bringt bis zu 3 Munition auf einmal.',
           tipHead: 'So geht’s:',
           tip: 'Ein Verbund spart Fahrten durch volle Depots. Ist sein Weg gekappt, stehen alle seine Türme zugleich leer.',
+        },
+        {
+          // QA-Spaß 16.12.: the card opens the air route (sim/map.js airOf) in the build phase before the 2 flyers of wave 11.
+          id: 'airway', opens: [], when: { after: 10 }, locked: 'Kommt nach Welle 10.',
+          title: 'Neu: Flieger', icon: 'crossbow',
+          text: 'Ab Welle 11 fliegen Flieger über die rote Strichlinie zum Ausgang, nicht über den Pfad. An deinem HQ kommen sie nicht vorbei.',
+          tipHead: 'So geht’s:',
+          tip: 'Baue ein Depot und Armbrüste an die Linie. Ein Kreuz zeigt, wo eine versorgte Armbrust die Linie trifft.',
         },
       ],
     },

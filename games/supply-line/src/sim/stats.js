@@ -7,6 +7,7 @@ import { level, startLives } from './difficulty.js';
 import { crossbowRoom, towerRoom } from './challenge.js';
 import { towersLinkAdvice, fixPart } from './supply.js';
 import { t, low, LANG, int } from '../i18n.js';
+import { airOf } from './map.js';
 import { waveCount } from './waves.js'; // circular with waves.js, used only at call time
 
 /**
@@ -30,6 +31,8 @@ export function counterTower(state, type) {
 /** The counter option the advice uses: { o, research } – o null for the fallback „more towers“. */
 function counterOption(state, type) {
   for (const o of CONFIG.stats.counters[type] ?? CONFIG.stats.counters.runner) {
+    // `airway`: only on an air route where no flak can be built (Kohlental, QA-Spaß 16.12.)
+    if (o.airway && (!state.mapId || !airOf(state) || CONFIG.buildings.flak.maps.includes(state.mapId))) continue;
     const access = (o.needs ?? []).map((t) => towerAccess(state, t));
     if (access.every((a) => a === 'have')) return { o, research: false };
     if (o.research && access.every((a) => a !== 'none')) return { o, research: true };

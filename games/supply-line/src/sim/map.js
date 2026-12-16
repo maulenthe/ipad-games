@@ -73,6 +73,17 @@ function buildAir(def, routes) {
   return { air: { ...makeRoute(def.airway), air: true }, airRoute: routes.length };
 }
 
+/**
+ * The air route of this match (state or { mapId, rules, learned }), or null. A map whose campaign teaches the air route
+ * with a card of id 'airway' (Kohlental, QA-Spaß 16.12.) has it only in the campaign and only once that card is open;
+ * classic matches (old saves, long balance tests) keep their flyers on the lane.
+ */
+export function airOf(state, map = getMap(state.mapId)) {
+  if (!map.air) return null;
+  const taught = CONFIG.maps[state.mapId].campaign?.learn?.some((st) => st.id === 'airway');
+  return !taught || (state.rules === 'campaign' && state.learned?.airway) ? map.air : null;
+}
+
 /** The route object of route index `route`: a ground route, the air route, or route 0 for old saves. */
 export function routeAt(map, route = 0) {
   if (route === map.airRoute && map.air) return map.air;

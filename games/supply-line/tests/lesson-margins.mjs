@@ -3,7 +3,7 @@
 // Usage: node tests/lesson-margins.mjs [seeds=1,2,3] [map,map…]
 // Overrides for experiments via env: BOND_PER=0.04 RANKS=20,50,100 VET_DMG=0.1
 import { CONFIG } from '../src/config.js';
-import { playBot, SOLID, LAB_K, masterTier } from './helpers.js';
+import { playBot, SOLID, LAB_K, LAB_K_AIR, masterTier } from './helpers.js';
 import { OPEN_M, CHAIN_B_M } from './bots-messing.js';
 import { CROSSBOWS_K, TESLA_K } from './bots-kupfer.js';
 import { WEST_R, BRIDGE_R } from './bots-rost.js';
@@ -35,7 +35,8 @@ const c = (mapId, extra = {}) => ({ mapId, rules: 'campaign', spend: true, ...ex
 const NORD_T3 = { retire: true, tierCap: 2, each: masterTier(0) };
 // [map, label, orders, opts] – the first row of a map is its main bot, the others are the lesson alternatives.
 export const ROWS = [
-  ['kohlental', 'lab', LAB_K, c('kohlental')], ['kohlental', 'solid', SOLID, c('kohlental')],
+  // QA-Spaß 16.12.: the main bot of Kohlental covers the air route (LAB_K_AIR), „lab“ ignores it.
+  ['kohlental', 'air', LAB_K_AIR, c('kohlental')], ['kohlental', 'lab', LAB_K, c('kohlental')], ['kohlental', 'solid', SOLID, c('kohlental')],
   ['messingkueste', 'B', [...OPEN_M, ...CHAIN_B_M], c('messingkueste')], ['messingkueste', 'bows', OPEN_M, c('messingkueste')],
   ['kupferschlucht', 'tesla', TESLA_K, c('kupferschlucht')], ['kupferschlucht', 'bows', CROSSBOWS_K, c('kupferschlucht')],
   ['rostfluss', 'bridge', BRIDGE_R, c('rostfluss')], ['rostfluss', 'west', WEST_R, c('rostfluss')],
