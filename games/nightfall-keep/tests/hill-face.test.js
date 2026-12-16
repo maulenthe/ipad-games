@@ -3,10 +3,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { THEME } from '../src/theme.js';
 import { hillFace } from '../src/landscape.js';
+import { hillGap, hillReach } from '../src/sim/terrain.js';
 
 const HILLS = [[-150, -165, 100], [168, 212, 84], [-460, 330, 150], [40, 20, 24]];
-// The blob outline never comes closer than 92 % of r (and 90 % of that vertically).
-const inside = ([hx, hy, r], x, y) => ((x - hx) / (0.92 * r)) ** 2 + ((y - hy) / (0.92 * 0.9 * r)) ** 2 <= 1;
+// NK-185: everything stays inside the hill's ridge (the build rule's edge).
+const inside = (h, x, y) => hillGap([h], x, y) < 0;
 
 test('hill face: strokes and stones stay on the hill, stones on the shade foot', () => {
   HILLS.forEach((h, i) => {
@@ -29,8 +30,9 @@ test('hill face: the sheep trail climbs from the foot to near the top; small hil
     const { trail } = hillFace(h, i + 1);
     if (h[2] < THEME.hillFace.trailFrom) { assert.equal(trail.length, 0); return; }
     const [fx, fy] = trail[0]; const [tx, ty] = trail.at(-1);
-    assert.ok(fy > h[1] + h[2] * 0.6, 'starts at the foot');
-    assert.ok(ty < fy - h[2] * 0.5, 'climbs');
+    const foot = hillReach(h, Math.atan2(fy - h[1], fx - h[0]));
+    assert.ok(fy > h[1] && Math.hypot(fx - h[0], fy - h[1]) > foot * 0.9, 'starts at the foot');
+    assert.ok(ty < fy - foot * 0.5, 'climbs');
     assert.ok(Math.hypot(tx - h[0], ty - h[1]) < h[2] * 0.5, 'ends near the top');
     assert.ok(Math.abs(fx - h[0]) < h[2]);
   });

@@ -60,34 +60,73 @@ function edgeDistance(circles, x, y) {
   return best;
 }
 
-/** NK-182: how far forest f = [x, y, r] reaches from its centre in direction a (radians); between (1 − depth) × r and r. */
-export function forestReach(f, a) {
-  const L = CONFIG.map.forestLobes;
+/** NK-182/NK-185: how far a grown shape c = [x, y, r] reaches from its centre in direction a (radians), with the waves
+ *  of L = { depth, waves, grow }; between (1 − depth) × R and R, R = grow × r (grow 1 = never past the circle).
+ *  The phase comes from the position, so each shape differs. */
+function lobeReach(c, a, L, aim = null) {
   let w = 0;
-  L.waves.forEach(([k, weight], i) => { w += weight * Math.sin(k * a + f[0] * (0.011 + i * 0.004) + f[1] * (0.017 - i * 0.005)); });
-  return f[2] * (1 - L.depth * (1 - w) / 2);
+  L.waves.forEach(([k, weight, aimed], i) => {
+    // An aimed wave peaks towards `aim`; the others take their phase from the position.
+    const phase = aimed && aim !== null ? Math.PI / 2 - k * aim : c[0] * (0.011 + i * 0.004) + c[1] * (0.017 - i * 0.005);
+    w += weight * Math.sin(k * a + phase);
+  });
+  return c[2] * (L.grow ?? 1) * (1 - L.depth * (1 - w) / 2);
 }
 
-/** NK-182: distance from (x, y) to the edge of the nearest forest, measured along its ray (negative = inside). */
-export function forestGap(forests, x, y) {
+/** NK-185: the direction (radians) from each map hill to the nearest point of its map's roads – the hill sends its spur
+ *  that way, so a tower on the spur watches the road. Built once from the config; null for a hill on no map. */
+const hillAims = new WeakMap();
+let aimsBuilt = false;
+function hillAim(h) {
+  if (!aimsBuilt) {
+    aimsBuilt = true;
+    for (const { terrain } of Object.values(CONFIG.campaigns)) {
+      for (const hill of terrain?.hills ?? []) {
+        let best = Infinity;
+        for (const { pts } of terrain.roads ?? []) {
+          for (let i = 1; i < pts.length; i++) {
+            const [ax, ay] = pts[i - 1]; const [bx, by] = pts[i];
+            const len = (bx - ax) ** 2 + (by - ay) ** 2;
+            const u = len ? Math.max(0, Math.min(1, ((hill[0] - ax) * (bx - ax) + (hill[1] - ay) * (by - ay)) / len)) : 0;
+            const px = ax + (bx - ax) * u; const py = ay + (by - ay) * u;
+            const d = Math.hypot(px - hill[0], py - hill[1]);
+            if (d < best) { best = d; hillAims.set(hill, Math.atan2(py - hill[1], px - hill[0])); }
+          }
+        }
+      }
+    }
+  }
+  return hillAims.get(h) ?? null;
+}
+
+/** Distance from (x, y) to the nearest grown edge, measured along its ray (negative = inside). */
+function lobeGap(list, x, y, L, aimOf = () => null) {
   let best = Infinity;
-  for (const f of forests) {
-    const d = Math.hypot(x - f[0], y - f[1]);
-    if (d - f[2] < best) best = Math.min(best, d - forestReach(f, Math.atan2(y - f[1], x - f[0]))); // reach ≤ r
+  for (const c of list) {
+    const d = Math.hypot(x - c[0], y - c[1]);
+    if (d - c[2] * (L.grow ?? 1) < best) best = Math.min(best, d - lobeReach(c, Math.atan2(y - c[1], x - c[0]), L, aimOf(c))); // reach ≤ R
   }
   return best;
 }
 
-/** NK-182: true inside a forest's edge (fast: the circle and its inner core decide most points without the waves). */
-export function inForest(forests, x, y) {
-  const core = 1 - CONFIG.map.forestLobes.depth;
-  for (const f of forests) {
-    const d = Math.hypot(x - f[0], y - f[1]);
-    if (d >= f[2]) continue;
-    if (d < f[2] * core || d < forestReach(f, Math.atan2(y - f[1], x - f[0]))) return true;
+/** True inside a grown edge (fast: the circle and its inner core decide most points without the waves). */
+function inLobes(list, x, y, L, aimOf = () => null) {
+  const R = L.grow ?? 1; const core = R * (1 - L.depth);
+  for (const c of list) {
+    const d = Math.hypot(x - c[0], y - c[1]);
+    if (d >= c[2] * R) continue;
+    if (d < c[2] * core || d < lobeReach(c, Math.atan2(y - c[1], x - c[0]), L, aimOf(c))) return true;
   }
   return false;
 }
+
+/** NK-182: forest f = [x, y, r] with bays and tongues. */
+export const forestReach = (f, a) => lobeReach(f, a, CONFIG.map.forestLobes);
+export const forestGap = (forests, x, y) => lobeGap(forests, x, y, CONFIG.map.forestLobes);
+export const inForest = (forests, x, y) => inLobes(forests, x, y, CONFIG.map.forestLobes);
+/** NK-185: hill h = [x, y, r] as a long ridge with a shoulder, not a disc. */
+export const hillReach = (h, a) => lobeReach(h, a, CONFIG.map.hillLobes, hillAim(h));
+export const hillGap = (hills, x, y) => lobeGap(hills, x, y, CONFIG.map.hillLobes, hillAim);
 
 /** Ground type at a point: water (river, sea or bog pool), rock, forest, hill or meadow. */
 export function groundAt(terrain, x, y) {
@@ -95,7 +134,7 @@ export function groundAt(terrain, x, y) {
   if (terrain.pools && edgeDistance(terrain.pools, x, y) < 0) return 'water';
   if (edgeDistance(terrain.rocks, x, y) < 0) return 'rock';
   if (inForest(terrain.forests, x, y)) return 'forest';
-  if (edgeDistance(terrain.hills, x, y) < 0) return 'hill';
+  if (inLobes(terrain.hills, x, y, CONFIG.map.hillLobes, hillAim)) return 'hill';
   return 'meadow';
 }
 
@@ -138,8 +177,8 @@ export function siteBonus(terrain, type, x, y) {
 export function freeHills(state) {
   const terrain = terrainOf(state);
   const reach = buildRadius(state);
-  return terrain.hills.filter(([x, y, r]) => Math.hypot(x, y) - r < reach
-    && !state.slots.some((s) => RULES[s.building?.type]?.ground === 'hill' && Math.hypot(s.x - x, s.y - y) < r));
+  return terrain.hills.filter((h) => Math.hypot(h[0], h[1]) - h[2] < reach
+    && !state.slots.some((s) => RULES[s.building?.type]?.ground === 'hill' && hillGap([h], s.x, s.y) < 0));
 }
 
 /** Terrain bonus of a built slot for an effect (0 off terrain maps). */

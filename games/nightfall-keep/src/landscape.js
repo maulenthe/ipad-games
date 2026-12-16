@@ -2,7 +2,7 @@
 // Draws only, never changes state. Everything is derived from config and the slots.
 import { THEME, mix, alpha } from './theme.js';
 import { oval } from './drawing.js';
-import { groundAt, distToPolyline, iceRoad, roadCrossings, forestReach, forestGap } from './sim/terrain.js';
+import { groundAt, distToPolyline, iceRoad, roadCrossings, forestReach, forestGap, hillGap, hillReach } from './sim/terrain.js';
 import { linkedPairs } from './sim/synergies.js';
 import { paintCoast } from './coast.js';
 import { paintBoardwalks, paintMoor, paintPeat } from './moor.js';
@@ -111,16 +111,16 @@ export function blob(c, x, y, r, seed, fresh = true) {
   c.closePath();
 }
 
-/** NK-182: the outline of forest f = [x, y, r] with its bays and tongues (`forestReach`), scaled by k, widened by pad,
- *  moved by (dx, dy). */
-export function forestOutline(c, f, k = 1, dx = 0, dy = 0, pad = 0) {
+/** NK-182/NK-185: the outline of a grown shape s = [x, y, r] along `reach(s, a)`, scaled by k about its centre, widened
+ *  by pad, moved by (dx, dy). `fresh` = false adds the outline to the current path (for even-odd cut-outs). */
+function lobeOutline(c, s, reach, k, dx, dy, pad, fresh) {
   const n = 36;
   const pts = [];
   for (let i = 0; i < n; i++) {
-    const a = i / n * TAU; const d = forestReach(f, a) * k + pad;
-    pts.push([f[0] + dx + Math.cos(a) * d, f[1] + dy + Math.sin(a) * d]);
+    const a = i / n * TAU; const d = reach(s, a) * k + pad;
+    pts.push([s[0] + dx + Math.cos(a) * d, s[1] + dy + Math.sin(a) * d]);
   }
-  c.beginPath();
+  if (fresh) c.beginPath();
   c.moveTo((pts[n - 1][0] + pts[0][0]) / 2, (pts[n - 1][1] + pts[0][1]) / 2);
   for (let i = 0; i < n; i++) {
     const [px, py] = pts[i]; const [qx, qy] = pts[(i + 1) % n];
@@ -128,15 +128,21 @@ export function forestOutline(c, f, k = 1, dx = 0, dy = 0, pad = 0) {
   }
   c.closePath();
 }
+/** NK-182: forest f = [x, y, r] with its bays and tongues (`forestReach`). */
+export const forestOutline = (c, f, k = 1, dx = 0, dy = 0, pad = 0) => lobeOutline(c, f, forestReach, k, dx, dy, pad, true);
+/** NK-185: hill h = [x, y, r] as a ridge (`hillReach`) – the build rule and the picture share this edge. */
+export const hillOutline = (c, h, k = 1, dx = 0, dy = 0, pad = 0, fresh = true) => lobeOutline(c, h, hillReach, k, dx, dy, pad, fresh);
 
-/** Fills the part of the hill blob that a copy shifted by k × r (towards the top left for k < 0) leaves uncovered. */
-export function crescent(c, x, y, r, i, k, color) {
+/** Fills the part of hill h (scaled by ks about its centre, moved by dx, dy) that a copy shifted by k × r (towards the
+ *  top left for k < 0) leaves uncovered. */
+export function crescent(c, h, ks, dx, dy, k, color) {
+  const r = h[2] * ks; const x = h[0] + dx; const y = h[1] + dy;
   c.save();
-  blob(c, x, y, r, i);
+  hillOutline(c, h, ks, dx, dy);
   c.clip();
   c.beginPath();
   c.rect(x - r * 2, y - r * 2, r * 4, r * 4);
-  blob(c, x + r * k, y + r * k * 1.3, r, i, false);
+  hillOutline(c, h, ks, dx + r * k, dy + r * k * 1.3, 0, false);
   c.fillStyle = color;
   c.fill('evenodd');
   c.restore();
@@ -145,9 +151,10 @@ export function crescent(c, x, y, r, i, k, color) {
 /** NK-181: the face of a hill in world px – contour strokes on the shade side (each [ax, ay, mx, my, bx, by]),
  *  light strokes on the lit flank, stones [x, y, size] on the shade foot and a sheep trail [[x, y], …] from the foot up.
  *  Rings follow the terraces (smaller, shifted to the light); everything is stable per hill (seed i). */
-export function hillFace([x, y, r], i) {
+export function hillFace(h, i) {
+  const [x, y, r] = h;
   const F = THEME.hillFace;
-  const at = (k, a) => [x - r * (1 - k) * 0.18 + Math.cos(a) * r * k, y - r * (1 - k) * 0.28 + Math.sin(a) * r * k * 0.9];
+  const at = (k, a) => { const d = hillReach(h, a) * k; return [x - r * (1 - k) * 0.18 + Math.cos(a) * d, y - r * (1 - k) * 0.28 + Math.sin(a) * d]; };
   const stroke = (k, a, len) => [...at(k, a), ...at(k, a + len / 2), ...at(k, a + len)];
   const hatch = []; const lit = []; const stones = [];
   F.rings.forEach((k, ring) => {
@@ -169,7 +176,7 @@ export function hillFace([x, y, r], i) {
   const trail = [];
   if (r >= F.trailFrom) {
     const foot = Math.PI / 2 + (rnd(i, 90) - 0.5) * 0.9;
-    const [fx, fy] = [x + Math.cos(foot) * r * F.trail, y + Math.sin(foot) * r * F.trail * 0.9];
+    const foot0 = hillReach(h, foot) * F.trail; const [fx, fy] = [x + Math.cos(foot) * foot0, y + Math.sin(foot) * foot0];
     const [tx, ty] = at(F.top, foot);
     const side = rnd(i, 91) < 0.5 ? -1 : 1;
     for (let n = 0; n <= 8; n++) {
@@ -205,32 +212,33 @@ function paintHillFace(c, face, t) {
 }
 
 /** A picture-book hill: lumpy rim, light from the top left, terraces like contour lines, flowers on top. */
-function hill(c, [x, y, r], t, i) {
+function hill(c, h, t, i) {
+  const [x, y, r] = h;
   c.fillStyle = col('hillShade', t, 0.4);
-  blob(c, x + r * 0.07, y + r * 0.13, r * 1.02, i);
+  hillOutline(c, h, 1.02, r * 0.07, r * 0.13);
   c.fill();
   const body = c.createLinearGradient(x - r * 0.8, y - r * 0.9, x + r * 0.6, y + r * 0.9);
   body.addColorStop(0, col('hillLight', t));
   body.addColorStop(0.5, col('meadowLight', t));
   body.addColorStop(1, col('meadowDark', t));
   c.fillStyle = body;
-  blob(c, x, y, r, i);
+  hillOutline(c, h);
   c.fill();
   // Soft steps up: each is smaller, lighter and shifted towards the light.
   for (const k of [0.7, 0.4]) {
     c.fillStyle = col('hillLight', t, 0.3);
-    blob(c, x - r * (1 - k) * 0.18, y - r * (1 - k) * 0.28, r * k, i + k * 7);
+    hillOutline(c, h, k, -r * (1 - k) * 0.18, -r * (1 - k) * 0.28);
     c.fill();
   }
   // Relief: a shaded flank away from the light (bottom right) and a sunlit rim towards it (top left).
   const H = THEME.hillRelief;
-  crescent(c, x, y, r, i, -H.shift, col('hillShade', t, H.shade));
-  crescent(c, x, y, r, i, H.rim, col('hillLight', t, H.light));
-  paintHillFace(c, hillFace([x, y, r], i), t);
+  crescent(c, h, 1, 0, 0, -H.shift, col('hillShade', t, H.shade));
+  crescent(c, h, 1, 0, 0, H.rim, col('hillLight', t, H.light));
+  paintHillFace(c, hillFace(h, i), t);
   // Only flowers on the top (NK-170): the grass clumps sit at the hill's foot (meadowSpots).
   for (let k = 0; k < 10; k += 2) {
-    const a = rnd(i * 31 + k, 1) * TAU; const d = r * (0.25 + rnd(i * 31 + k, 2) * 0.6);
-    const fx = x + Math.cos(a) * d; const fy = y + Math.sin(a) * d * 0.85;
+    const a = rnd(i * 31 + k, 1) * TAU; const d = hillReach(h, a) * (0.25 + rnd(i * 31 + k, 2) * 0.6);
+    const fx = x + Math.cos(a) * d; const fy = y + Math.sin(a) * d;
     for (let f = 0; f < 3; f++) oval(c, fx + (f - 1) * 5, fy + (f % 2) * 3, 2.3, 1.8, col(k % 4 ? 'flower' : 'blossom', t, 0.9));
   }
 }
@@ -238,37 +246,38 @@ function hill(c, [x, y, r], t, i) {
 /** NK-139: a rocky knoll you can build on (no more cut-stone pyramid). A rounded rock body, light from the top left,
  *  two stepped ledges with a dark cliff band below each, cracks, loose boulders on the rim, grass and alpine flowers
  *  in the gaps, soft snow fields on the highest. The outline stays on the hill circle (the build rule). */
-function crag(c, [x, y, r], t, i, snowy) {
+function crag(c, h, t, i, snowy) {
+  const [x, y, r] = h;
   const K = THEME.cragForm;
   c.fillStyle = col('cragShade', t, 0.45);
-  blob(c, x + r * 0.1, y + r * 0.16, r * 1.03, i);
+  hillOutline(c, h, 1.03, r * 0.1, r * 0.16);
   c.fill();
   const body = c.createLinearGradient(x - r * 0.8, y - r * 0.9, x + r * 0.6, y + r * 0.9);
   body.addColorStop(0, col('cragLight', t)); body.addColorStop(0.45, col('crag', t)); body.addColorStop(1, col('cragShade', t));
-  c.fillStyle = body; blob(c, x, y, r, i); c.fill();
-  crescent(c, x, y, r, i, -K.shade, col('cragShade', t, K.shadeAlpha));
+  c.fillStyle = body; hillOutline(c, h); c.fill();
+  crescent(c, h, 1, 0, 0, -K.shade, col('cragShade', t, K.shadeAlpha));
   // Ledges: each a smaller plateau towards the light, standing on a dark cliff band with short vertical streaks.
   let top = null;
   for (const k of K.ledges) {
-    const lx = x - r * (1 - k) * 0.18; const ly = y - r * (1 - k) * 0.28; const lr = r * k; const s = i + k * 7;
-    c.fillStyle = col('cragShade', t, 0.8); blob(c, lx + lr * 0.03, ly + lr * K.cliff, lr, s); c.fill();
+    const ox = -r * (1 - k) * 0.18; const oy = -r * (1 - k) * 0.28; const lx = x + ox; const ly = y + oy; const lr = r * k;
+    c.fillStyle = col('cragShade', t, 0.8); hillOutline(c, h, k, ox + lr * 0.03, oy + lr * K.cliff); c.fill();
     c.strokeStyle = col('cragShade', t); c.lineWidth = 1.4; c.beginPath();
     for (let q = 0; q < 7; q++) {
-      const a = 0.15 * Math.PI + q / 6 * 0.7 * Math.PI; const ex = lx + Math.cos(a) * lr; const ey = ly + Math.sin(a) * lr * 0.9;
+      const a = 0.15 * Math.PI + q / 6 * 0.7 * Math.PI; const e = hillReach(h, a) * k; const ex = lx + Math.cos(a) * e; const ey = ly + Math.sin(a) * e;
       c.moveTo(ex, ey + 2); c.lineTo(ex + 1, ey + lr * K.cliff * 0.8);
     }
     c.stroke();
     const face = c.createLinearGradient(lx - lr, ly - lr, lx + lr, ly + lr);
     face.addColorStop(0, col('cragLight', t)); face.addColorStop(1, col('crag', t));
-    c.fillStyle = face; blob(c, lx, ly, lr, s); c.fill();
-    crescent(c, lx, ly, lr, s, K.rim, col('cragLight', t, 0.7));
+    c.fillStyle = face; hillOutline(c, h, k, ox, oy); c.fill();
+    crescent(c, h, k, ox, oy, K.rim, col('cragLight', t, 0.7));
     top = [lx, ly, lr];
   }
   // Cracks: short zigzags across the rock.
   c.strokeStyle = col('cragShade', t, 0.85); c.lineWidth = 1.5; c.lineCap = 'round'; c.beginPath();
   for (let q = 0; q < K.cracks; q++) {
-    const a = rnd(i, 90 + q) * TAU; const d = r * (0.3 + rnd(i, 95 + q) * 0.5);
-    let cx = x + Math.cos(a) * d; let cy = y + Math.sin(a) * d * 0.85;
+    const a = rnd(i, 90 + q) * TAU; const d = hillReach(h, a) * (0.3 + rnd(i, 95 + q) * 0.5);
+    let cx = x + Math.cos(a) * d; let cy = y + Math.sin(a) * d;
     c.moveTo(cx, cy);
     for (let z = 0; z < 3; z++) { cx += (z % 2 ? 4 : -3) + (rnd(q, z) - 0.5) * 4; cy += 5; c.lineTo(cx, cy); }
   }
@@ -276,11 +285,12 @@ function crag(c, [x, y, r], t, i, snowy) {
   // Boulders on the rim, grass and flowers in the gaps.
   for (let q = 0; q < K.boulders; q++) {
     const a = (q + rnd(i, 100 + q) * 0.6) / K.boulders * TAU;
-    boulder(c, x + Math.cos(a) * r * 0.86, y + Math.sin(a) * r * 0.78, r * (0.07 + rnd(i, 110 + q) * 0.05), t);
+    const e = hillReach(h, a) * 0.86;
+    boulder(c, x + Math.cos(a) * e, y + Math.sin(a) * e, r * (0.07 + rnd(i, 110 + q) * 0.05), t);
   }
   for (let q = 0; q < 8; q++) {
-    const a = rnd(i * 31 + q, 1) * TAU; const d = r * (0.3 + rnd(i * 31 + q, 2) * 0.55);
-    const fx = x + Math.cos(a) * d; const fy = y + Math.sin(a) * d * 0.85;
+    const a = rnd(i * 31 + q, 1) * TAU; const d = hillReach(h, a) * (0.3 + rnd(i * 31 + q, 2) * 0.55);
+    const fx = x + Math.cos(a) * d; const fy = y + Math.sin(a) * d;
     if (q % 2) tuft(c, fx, fy, 5);
     else for (let f = 0; f < 3; f++) oval(c, fx + (f - 1) * 4, fy + (f % 2) * 3, 2, 1.6, col('flower', t, 0.9));
   }
@@ -681,10 +691,11 @@ export function paintLandscape(c, state, T, b, t, pal, live = false) {
 export function edgeGap(T, roads, x, y) {
   const M = THEME.meadowCalm;
   let d = Math.abs(distToPolyline(T.river.pts, x, y) - T.river.width / 2 - M.bank);
-  for (const set of [T.hills, T.rocks, T.pools ?? []]) {
+  for (const set of [T.rocks, T.pools ?? []]) {
     for (const [cx, cy, r] of set) d = Math.min(d, Math.abs(Math.hypot(x - cx, y - cy) - r));
   }
   for (const f of T.forests) d = Math.min(d, Math.abs(forestGap([f], x, y)));
+  for (const h of T.hills) d = Math.min(d, Math.abs(hillGap([h], x, y)));
   for (const road of roads) d = Math.min(d, Math.abs(distToPolyline(road, x, y) - M.roadEdge));
   return d;
 }

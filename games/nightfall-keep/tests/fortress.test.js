@@ -134,8 +134,9 @@ test('the plan also closes the ring where houses, walled roads and rough ground 
 });
 
 // NK-157: two rings to choose – cheap and close round the keep, or wide round the farms.
+// (NK-185: with ridge hills the bot's Tiefwald village fits the cheap ring – 'only' – so the Nachtzinne stands in.)
 test('the fortress offers two rings: the cheaper one shelters fewer buildings; each closes the ring as it says', () => {
-  for (const map of ['graupass', 'heath', 'deepwood']) {
+  for (const map of ['graupass', 'heath', 'summit']) {
     const state = createState(1, 'normal', map);
     playGame(state, villageBot, 4);
     assert.equal(state.phase, 'day', map);

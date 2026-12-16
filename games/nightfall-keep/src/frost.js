@@ -5,9 +5,9 @@
 import { THEME } from './theme.js';
 import { oval } from './drawing.js';
 import { CONFIG } from './config.js';
-import { groundAt, distToPolyline, forestReach } from './sim/terrain.js';
+import { groundAt, distToPolyline, forestReach, hillReach } from './sim/terrain.js';
 import { riverCurve } from './water.js';
-import { blob, col, crescent, rnd, smoothPath } from './landscape.js';
+import { col, crescent, hillOutline, rnd, smoothPath } from './landscape.js';
 
 const TAU = Math.PI * 2;
 
@@ -20,9 +20,9 @@ export function frostOutside(T) {
 function leeSpots(T) {
   const F = THEME.frost;
   const spots = [[0, 0, F.keepLee, 'keep']];
-  T.hills.forEach(([x, y, r]) => spots.push([x, y, r, 'hill']));
-  // NK-182: a forest's lee starts at its edge downwind (bays and tongues).
+  // NK-182/185: a forest's or hill's lee starts at its edge downwind (bays, tongues, ridges).
   const wind = Math.atan2(F.wind[1], F.wind[0]);
+  T.hills.forEach((h) => spots.push([h[0], h[1], hillReach(h, wind), 'hill']));
   T.forests.forEach((f) => { const r = forestReach(f, wind); spots.push([f[0], f[1], r, 'forest']); spots.push([f[0], f[1], r * 0.8, 'forest']); });
   return spots;
 }
@@ -169,25 +169,26 @@ export function paintSnowRoads(c, T, t, roads) {
 
 /** A snow hill (Art 14.12.): a cast shadow to the bottom right, snow lit from the top left fading softly into a blue
  *  shade side, a bright crest on the light rim and a few dry stalks – darker on the whole than the open snow around it. */
-export function snowHill(c, [x, y, r], t, i) {
+export function snowHill(c, h, t, i) {
+  const [x, y, r] = h;
   const H = THEME.frost.hill;
   c.fillStyle = col('snowShade', t, H.castAlpha);
-  blob(c, x + r * H.cast[0], y + r * H.cast[1], r * 1.02, i);
+  hillOutline(c, h, 1.02, r * H.cast[0], r * H.cast[1]);
   c.fill();
   const body = c.createLinearGradient(x - r * 0.75, y - r * 0.85, x + r * 0.7, y + r * 0.85);
   body.addColorStop(0, col('snowLit', t));
   body.addColorStop(0.45, col('meadow', t));
   body.addColorStop(1, col('snowShade', t));
   c.fillStyle = body;
-  blob(c, x, y, r, i);
+  hillOutline(c, h);
   c.fill();
-  for (const [shift, alpha] of H.flank) crescent(c, x, y, r, i, -shift, col('snowShade', t, alpha));
-  crescent(c, x, y, r, i, H.rim, col('snowLit', t, H.rimAlpha));
+  for (const [shift, alpha] of H.flank) crescent(c, h, 1, 0, 0, -shift, col('snowShade', t, alpha));
+  crescent(c, h, 1, 0, 0, H.rim, col('snowLit', t, H.rimAlpha));
   c.strokeStyle = col('tuft', t, 0.9); c.lineWidth = 1.1; c.lineCap = 'round';
   c.beginPath();
   for (let k = 0; k < H.stalks; k++) {
-    const a = rnd(i * 17 + k, 3) * Math.PI - Math.PI * 0.9; const d = r * (0.3 + rnd(i * 17 + k, 4) * 0.45);
-    const sx = x + Math.cos(a) * d; const sy = y + Math.sin(a) * d * 0.85;
+    const a = rnd(i * 17 + k, 3) * Math.PI - Math.PI * 0.9; const d = hillReach(h, a) * (0.3 + rnd(i * 17 + k, 4) * 0.45);
+    const sx = x + Math.cos(a) * d; const sy = y + Math.sin(a) * d;
     for (const lean of [-2, 0, 2]) { c.moveTo(sx, sy); c.lineTo(sx + lean, sy - 5 - rnd(k, lean + 9) * 3); }
   }
   c.stroke();

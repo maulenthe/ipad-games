@@ -87,7 +87,7 @@ test('the site gives the bonus: tower on a hill, farm on open meadow, lumber cam
   const state = createState(1, 'normal', 'graupass');
   const tower = place(state, 'archer', { x: -150, y: -165 });
   assert.equal(synergyBonus(state, tower, 'range'), T.hillRange);
-  assert.equal(synergyBonus(state, { ...tower, x: -60, y: -120 }, 'range'), 0);
+  assert.equal(synergyBonus(state, { ...tower, x: -20, y: -120 }, 'range'), 0);
 
   assert.equal(siteBonus(T, 'farm', -60, 120).active, true);
   assert.equal(siteBonus(T, 'farm', 40, 250).active, false); // forest too close

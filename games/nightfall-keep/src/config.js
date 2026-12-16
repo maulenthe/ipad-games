@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.144.1',
+  version: '0.145.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -387,6 +387,10 @@ export const CONFIG = {
     // NK-182: a forest is no circle – its edge runs in bays and tongues. Reach at angle a = r × (1 − depth × (1 − w) / 2),
     // w = Σ weight × sin(k × a + phase) (weights sum to 1, phases from the forest's position). Shrinks only: never more forest than the circle.
     forestLobes: { depth: 0.3, waves: [[2, 0.5], [3, 0.32], [5, 0.18]] },
+    // NK-185: hills as ridges – the 2-wave stretches them long, the 1-wave gives one fuller shoulder, the 3-wave a saddle.
+    // Aimed waves (third entry true) point the long, full end – the spur – at the nearest road.
+    // grow: the spur reaches about the old circle, so the tower spot by the road stays (Balance 16.12., BALANCE.md).
+    hillLobes: { depth: 0.3, grow: 1.05, waves: [[2, 0.6, true], [1, 0.25, true], [3, 0.15]] },
     enemyCardSeconds: 4, // a tapped enemy's card stays this long (night)
   },
 

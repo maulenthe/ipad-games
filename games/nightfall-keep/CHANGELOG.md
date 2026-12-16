@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.145.0 · 2026-12-16 · Hügel als Höhenzüge
+
+- Hügel sind keine runden Scheiben mehr. Jeder Hügel ist ein langer Rücken mit einer Schulter, und jeder liegt in seiner eigenen Richtung.
+- Jeder Hügel schickt einen Sporn zur nächsten Straße. Ein Turm auf dem Sporn wacht über den Weg – dort lohnt sich „▲ +45 Reichweite“ am meisten.
+- Das Spiel prüft den Hügel genau dort, wo du ihn siehst: Bonus, gestrichelter Ring beim Turmbau und das Schild „▲ +45“ folgen dem neuen Rand. Höhenlinien, Schafpfad, Steine, Schnee und Laub liegen auf der neuen Form.
+
 ## v0.144.1 · 2026-12-16 · Ruhige Preisschilder
 
 - Im vollen Dorf stand neben fast jedem Gebäude ein Schild „▲ 🪙 Preis“, oft zehn gleiche Schilder auf einmal. Jetzt nennt nur das Gebäude nahe der Burg den Preis. Gleiche Gebäude mit gleichem Preis tragen ein kleines goldenes „▲“.
