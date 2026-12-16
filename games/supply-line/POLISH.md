@@ -6,6 +6,7 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (Art, 2026-12-16) Salzküste (v0.359.11): Für AH fehlt der Pixel-Test (2) in `day-plate.test.js` (jedes Becken ±2 L*, Becken 1 < 2 < 3 und 4 < 5 < 6). Polarnacht W12 nach 4 s (`shot-front.mjs`): 1 Lichtfleck bei 29 Gegnern, Prüfung M „je Front-Abschnitt mit Gefecht ≥ 1 Fleck“ nicht erfüllt. – Vorschlag: Test ergänzen; prüfen, ob jeder Schuss im Bild einen Fleck setzt.
 - [ ] (QA, 2026-12-16) Eisenkessel W12 (v0.359.10): Unter „Prognose: ✓ hält“ steht „mit deinen Türmen, wenn du die Bauphase abwartest“, obwohl der Wellen-Knopf kein „jetzt ✗“ zeigt (nur „+43 Gold · sonst in 0:28“). Die Bedingung ohne Gegensatz ist Lärm. – Vorschlag: Zeile nur zeigen, wenn früh rufen mehr kostet (wie in v0.359.9 für die Prognose mit Verlust).
 - [ ] (QA, 2026-12-16) Eisenkessel W15 (v0.359.8): Nach Schieben und Zoomen auf 1,6× fällt die Bildrate von 58 auf 43 FPS (p95 17 → 33 ms, Chromium ohne Grafikkarte, Retina, 54–60 Gegner), auch 3 s nach dem Loslassen. v0.359.6 misst nur Start-Zoom und ganz heraus. – Vorschlag: auch herangezoomt messen (Boden-Bild neu bei jedem Zoom?).
 - [x] (QA, 2026-12-16) Gletscher W20 (v0.359.8): Unter „Flak › · Flieger brechen durch · baue Flak“ steht gleichzeitig „Dein Gold kann die Welle halten · Baue aus oder baue neu“. Zwei Ratschläge, der zweite ohne Ziel. – Vorschlag: die allgemeine Zeile ausblenden, solange ein Knopf mit Ziel da ist. → erledigt in v0.359.10 (QA 16.12. geprüft)
