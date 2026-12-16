@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.359.7 – 2026-12-16 · Die Vorschau bleibt bei den Fliegern
+- **Gletscher vor Welle 20: Nach der ersten Flak sagt die Vorschau weiter „Flieger brechen durch · baue Flak“.** Vorher sprang sie auf „Granaten fehlen“ und zeigte nur leere Mörser. Die Flieger kosteten aber alle Leben. Eine Gießerei mehr hätte nicht geholfen (gemessen: −11 ♥), eine zweite und dritte Flak helfen (−2 ♥, dann ohne Verlust). Die Granaten stehen weiter unter „Details“.
+- **„✓ hält“ nennt jetzt immer die Bedingung.** Hält die Welle trotz leerer Türme, steht zuerst „mit deinen Türmen, wenn du die Bauphase abwartest“. So passt die Vorschau zum Knopf „jetzt ✗ Niederlage“ darunter.
+
 ## v0.359.6 – 2026-12-16 · Ruhiges Bild nach dem Schieben und Zoomen
 - **Nach dem Schieben oder Zoomen läuft das Spiel jetzt so flüssig wie am Start.** Bisher musste das Spiel die Karte in jedem Bild neu umrechnen, sobald du die Karte verschoben oder gezoomt hattest. Jetzt merkt es sich den Boden (Tisch, Platte und Karte mit Netzlicht) als ein fertiges Bild, solange du die Karte nicht bewegst. Das Bild sieht gleich aus.
 - **Der warme Schein um das HQ kostet keine Kraft mehr.** Das Spiel malt ihn einmal und setzt ihn danach nur noch ein.

@@ -24,3 +24,15 @@ test('the folded preview line of a holding wave is „✓ hält“', () => {
   // supplyPreview (supplypreview.js) hands a holding forecast over as ok: true, forecast: true
   assert.deepEqual(previewVerdict(null, { ok: true, forecast: true, lives: 0 }), { level: 'ok', text: '✓ hält' });
 });
+
+test('QA-SOFORT 16.12. (Gletscher W21): a holding forecast with dry towers names the condition first', async () => {
+  const { createSupplyPreview } = await import('../src/supplypreview.js');
+  const { FORECAST_OK_HINT } = await import('../src/wavebar.js');
+  const st = { wave: 20, lives: 2, buildings: [], mapId: 'gletscher', netRev: 0 };
+  const f = { wave: 21, ok: false, lives: 0, fatal: false, lost: 16, demand: { good: 'grenades', need: 90, made: 76 } };
+  const out = createSupplyPreview({ fc: { shown: f }, cover: { shown: null }, advise: () => false, crossbowFix: () => null,
+    duelAdvice: () => null, slowStep: () => null, goldPreview: () => null, checkedNow: () => undefined })(st);
+  assert.equal(out.text, 'Prognose: ✓ hält');
+  assert.equal(out.cause, FORECAST_OK_HINT, '„… wenn du die Bauphase abwartest“ first, as beside „jetzt ✗ Niederlage“');
+  assert.equal(out.hint, 'Granaten 16 % der Zeit leer · kostet kein ♥');
+});

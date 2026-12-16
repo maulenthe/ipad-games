@@ -123,6 +123,30 @@ test('„Flak ›“: the preview leads to the flak, airSpot puts it under the a
   assert.ok(lost <= 2, `mine + 3 flak where „Flak ›“ points: −${lost} ♥ (${JSON.stringify(spots)})`);
 });
 
+test('QA-SOFORT 16.12.: after one „Flak ›“ the flyers stay the cause, not the short grenades', () => {
+  const spot = forecastRun(JSON.parse(PRE)).starve.spot;
+  const t = after([['mine', spot.col, spot.row]]);
+  const at = airSpot(t, 'flak');
+  assert.ok(applyAction(t, { type: 'build', building: 'flak', col: at.col, row: at.row }).ok);
+  const f = forecastRun(t);
+  assert.equal(f.demand?.good, 'grenades', 'the mortars run short too');
+  assert.ok(f.air && f.air.lives >= f.lives * 0.5, JSON.stringify(f.air));
+  const out = preview(f)(t);
+  assert.equal(out.cause, 'Flieger brechen durch · baue Flak');
+  assert.equal(out.go, 'Flak ›');
+  assert.equal(out.detail, 'Granaten fehlen – deine Kette macht zu wenig', 'the grenades stay behind „Details“');
+  // a foundry (the grenade advice) does not save W20; a second flak does most of it
+  const fs = JSON.parse(JSON.stringify(t));
+  const hq = fs.buildings.find((b) => b.type === 'hq');
+  const free = [];
+  for (let r = hq.row - 4; r <= hq.row + 6; r++) for (let c = hq.col - 6; c <= hq.col + 6; c++) free.push([c, r]);
+  assert.ok(free.some(([c, r]) => applyAction(fs, { type: 'build', building: 'foundry', col: c, row: r }).ok), 'a foundry fits');
+  assert.ok(playW20(fs) >= 8, 'a foundry still loses most lives');
+  const two = airSpot(t, 'flak');
+  assert.ok(applyAction(t, { type: 'build', building: 'flak', col: two.col, row: two.row }).ok);
+  assert.ok(playW20(t) <= 3, 'two flak hold W20 nearly');
+});
+
 test('airSpot: null without an air route or for a ground tower', () => {
   const pre = JSON.parse(PRE);
   assert.equal(airSpot(pre, 'crossbow'), null);

@@ -16,6 +16,11 @@ export function starveWord(air, starve) {
   return `${airName(air)} · ${t('{maker} braucht {good}', { maker: CONFIG.buildings[starve.maker].name, good: low(CONFIG.goods[starve.good]?.name ?? starve.good) })}`; // POLISH 15.12.: „needs iron“
 }
 
+/** The ammo of the tower that counters the flyers of `air` (flak: shrapnel), or null. */
+function airAmmo(st, air) {
+  return CONFIG.buildings[counterTower(st, air.type)]?.tower?.ammo ?? null;
+}
+
 /**
  * deps: fc (forecast run state, `fc.shown`), cover (map watch, `cover.shown`), advise() (build steps on this
  * difficulty), crossbowFix(), duelAdvice(), slowStep(st, f), goldPreview(f), checkedNow().
@@ -110,7 +115,10 @@ export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice
         // QA-SOFORT 15.12. (Gletscher W20): flyers cost most lives – the head names them and their counter, as the
         // defeat window does (breach.js airCause); no crossbow advice beside it. QA-SOFORT 15.12. (W20, v0.358.0): no ammo
         // bar either – „Bolzen/min 300 von 1.108“ under „baue Flak“ was a second recipe.
-        else if (f.air && powerFirst && !f.armor && !cover.shown?.low) {
+        // QA-SOFORT 16.12. (Gletscher W20, after „Mine ›“ and one „Flak ›“): flyers cost 13 of 13 ♥, but the short grenades
+        // of the mortars took the head („Granaten fehlen“). A foundry made enough grenades and still lost 11 ♥; two more
+        // flak hold. A shortage of another good than the flak's stays behind „Details“.
+        else if (f.air && (powerFirst || (ammo && !empty && f.demand?.good !== airAmmo(st, f.air))) && !f.armor && !cover.shown?.low) {
           Object.assign(out, { air: f.air, armor: null, cause: airWord(st, f.air), detail: out.cause ?? out.detail, hint: null, fire: false, go: null, need: null });
           // QA-SOFORT 15.12. (Gletscher W20, v0.358.5): 7 flak stood empty – the works gets no iron. The line names the
           // works and its input, „Mine ›“ glides to a free tile for the root of the chain and chooses it (sim/airstarve.js).
@@ -128,7 +136,9 @@ export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice
       // QA 07.12. (Kohlental W10–W13, „Prognose: 4 % leer“ and a rat without effect): a wave that costs no life holds.
       // The head says so in ♥ terms; the dry share is the one small line, and no build step is offered.
       const holds = holdsView(f);
-      if (holds) return { ok: true, short: false, level: null, text: holds.text, keep: 1, cause: holds.cause, hint: null, need: null, show: false, forecast: true, go: null };
+      // QA-SOFORT 16.12. (Gletscher W21: „✓ hält“ beside „jetzt ✗ Niederlage“): the condition stands first, as on a green
+      // forecast; the dry share follows.
+      if (holds) return { ok: true, short: false, level: null, text: holds.text, keep: 1, cause: FORECAST_OK_HINT, hint: holds.cause, need: null, show: false, forecast: true, go: null };
       // Art 2026-12-03 (Rostfluss W12): „1 % leer“ is amber, red only from CONFIG.preview.forecastLowShare.
       return { ok: f.ok, short: !f.ok, level: forecastLevel(f), text: forecastLine(f), hint, need, show: !f.ok && !!f.list?.length, forecast: true, go: goLabel(st, fire ? null : sstep) };
     }
