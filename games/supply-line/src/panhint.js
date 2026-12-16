@@ -13,8 +13,10 @@ export function mapFits(cols, rows, tile, zoom, viewW, viewH) {
  * Pure: is it the moment for the hint? seen: the player saw it or panned/zoomed before; tutorial: the tutorial runs;
  * busy: a menu, card or window is open; calm: the start of the match is over (no glide, no toast);
  * working: the player chose a build tool or a building (QA 07.12.: the hint covered „✓ Bauen“ and the ghost).
+ * asked: the tutorial card names the gestures (step.gestures) – then the map and the tutorial do not matter.
  */
-export function panHintDue({ seen, tutorial, mapId, phase, busy, calm, fits, working = false }) {
+export function panHintDue({ seen, tutorial, mapId, phase, busy, calm, fits, working = false, asked = false }) {
+  if (asked) return !seen && !busy && !working && !!calm; // QA 16.12.: the last tutorial card names the gestures
   return !seen && !tutorial && mapId !== CONFIG.tutorialMap && phase === 'build' && !busy && !working && !!calm && !fits;
 }
 

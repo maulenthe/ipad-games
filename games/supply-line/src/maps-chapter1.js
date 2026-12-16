@@ -40,7 +40,10 @@ export const CHAPTER_1 = {
       // Spielgefühl 2026-12-02: the finale is skeleton wave 13 plus flyers, a late runner group and the boss
       // (was skeleton 14: 40 runners in one dense group – a cliff after 13 calm waves; a build that
       // upgrades and builds at the same time lost 10 lives there). Measurement in BALANCE.md.
-      waves: [1, 2, 3, 4, 5, 6, 7, { wave: 8, add: [['beetle', 2, 2.4, 6]] }, 9, { wave: 10, add: [['beetle', 3, 2.4, 6]] }, 11, 12, 13,
+      // QA 16.12. („Sichtbarer machen: Boden- und Luft-Gegner“): the flyers came only in the finale, mixed with the boss.
+      // 2 flyers alone after the ground groups of wave 11 – the preview marks them „neu · fliegt“ three waves earlier.
+      // Bots unchanged (LAB_K mixed 16 ♥, hoard 8, crossbows 18 → 8; 3 flyers or wave 9 shift the finale by up to −6 ♥).
+      waves: [1, 2, 3, 4, 5, 6, 7, { wave: 8, add: [['beetle', 2, 2.4, 6]] }, 9, { wave: 10, add: [['beetle', 3, 2.4, 6]] }, { wave: 11, add: [['flyer', 2, 1.2, 20]] }, 12, 13,
         // CEO 05.12. ranks + Verbund: 2 beetles before the boss, so the finale still costs lives without „Durchschlag“.
         { wave: 13, add: [['flyer', 6, 0.9, 4], ['runner', 16, 0.5, 30], ['beetle', 2, 2.4, 20], ['colossus', 1, 1, 26]] }],
       tech: ['doubleShift', 'depot2', 'ammoEff', 'reserve'], // Balance 2026-12-01: no 'masterwork' – the campaign stops at tier 2. Balance 2026-12-02: no 'storage'/'depot3' (the bots measured no gain)

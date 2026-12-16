@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.364.0 – 2026-12-16 · Erste Partie: Gesten und Flieger
+- **Die letzte Tutorial-Karte zeigt Zoomen und Verschieben.** Neben der Karte erscheinen zwei Finger: einer zieht die Karte, zwei spreizen zum Zoomen. Die Finger gehen weg, sobald du es einmal probiert hast. Vorher kam dieser Hinweis erst ab Karte 2. Das Tutorial hat weiter 10 Schritte.
+- **Im Kohlental kommen die ersten Flieger in Welle 11, allein.** Zwei Flieger folgen nach den Bodentruppen. Die Vorschau markiert sie mit „neu · fliegt“. Vorher kamen Flieger erst in der letzten Welle, gemischt mit dem Boss. Die Bots behalten ihre Leben (Hauptbot 16 ♥, nur Armbrüste 8 ♥).
+
 ## v0.363.1 – 2026-12-16 · Endfenster: Rat gegen Panzerung ohne Widerspruch
 - **Verlierst du an Panzerung, rät das Endfenster nicht mehr zu mehr Armbrüsten.** Vorher stand im Kasten „Bolzen prallen ab … Baue 6 Armbrüste direkt am Pfad“ und darunter „Baue Dampfmörser oder Armbrüste mit ‚Durchschlag‘“. Jetzt sagt der Kasten nur den Gegenrat und das freie Gold: „Baue ‚Durchschlag‘ an deinen Armbrüsten oder Türme mit schweren Treffern – du hattest 783 Gold übrig.“ Die zweite Zeile fällt weg.
 

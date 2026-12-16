@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.363.1',
+  version: '0.364.0',
 };
 
 export const CONFIG = {
@@ -638,7 +638,9 @@ export const CONFIG = {
       // (button → field → ✓). Only the last card points at „Welle 2 rufen“.
       { id: 'tower3', text: 'Für besiegte Gegner bekommst du Gold. Baue damit eine dritte Armbrust am Pfad.', build: 'crossbow', count: 3, tile: [7, 5, 1, 1], hold: true },
       // QA 2026-12-01: the last card closes by itself after `auto.seconds` or when the next wave starts (then the tips come).
-      { id: 'done', text: 'Rufe Welle 2, wenn du bereit bist. Ab jetzt spielst du allein, Tipps kommen von selbst.', next: 'Verstanden', focus: { ui: 'wave' }, hold: true, auto: { seconds: 10, waves: 1 } },
+      // QA 16.12. („Sichtbarer machen: Touch-Bedienung“): the first match never showed pan and zoom – the last card names
+      // them, and the gesture hint shows the fingers while the card is open (`gestures`, main.js updatePanHint).
+      { id: 'done', text: 'Zoome oder verschiebe die Karte mit den Fingern, wie gezeigt. Dann rufe Welle 2, ab jetzt spielst du allein.', gestures: true, next: 'Verstanden', focus: { ui: 'wave' }, hold: true, auto: { seconds: 10, waves: 1 } },
     ],
   },
   // Context tips (one-time, can be switched off in the menu): a tip counts as seen after it

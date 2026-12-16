@@ -688,12 +688,13 @@ function updatePanHint() {
   // QA 07.12. (Frostsee W7): a chosen tool, its ghost with „✓ Bauen“ or a tower panel always stay free. The hint
   // hides without counting as seen – it comes back once the player stops working (full time again).
   const working = panHintYields({ tool, ghost, selected: selectedId });
+  const asked = tutorialActive() && !!stepAt(meta.tutorial)?.gestures; // QA 16.12.: the last card names the gestures
   if (panHint.open) {
     if (working) { panHint.hide(); panDueAt = 0; return; }
-    if (!panHint.tick(now)) markTipSeen('panZoom');
+    if (!panHint.tick(now) && !asked) markTipSeen('panZoom'); // only a real pan or zoom counts in the tutorial
     return;
   }
-  const due = panHintDue({ seen: !!meta.tipsSeen.panZoom, tutorial: tutorialActive(), mapId: state.mapId, phase: state.phase,
+  const due = panHintDue({ asked, seen: !!meta.tipsSeen.panZoom, tutorial: tutorialActive(), mapId: state.mapId, phase: state.phase,
     busy: ui.isTitleOpen() || ui.isModalOpen() || ui.cardOpen(), working, calm: !camView.gliding() && now >= quietUntil,
     fits: mapFits(state.world.cols, state.world.rows, T, 1, cam.viewW, cam.viewH) }); // at zoom 1: the start view zooms out to fit
   if (!due) { panDueAt = 0; return; }

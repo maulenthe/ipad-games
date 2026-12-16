@@ -240,7 +240,7 @@ test('only the step „wave“ asks for a wave; the third crossbow is a build st
   assert.deepEqual(focusOf(t3, 'crossbow'), { tile: t3.tile });
   assert.deepEqual(focusOf(t3, 'crossbow', null, 1, true), { ui: 'confirm' });
   const done = CONFIG.tutorial.steps.find((st) => st.id === 'done');
-  assert.match(done.text, /^Rufe Welle 2/);
+  assert.match(done.text, /Dann rufe Welle 2/); // QA 16.12.: the gestures come first on this card
   assert.deepEqual(done.focus, { ui: 'wave' }, 'only now the ring lies on „Welle 2 rufen“');
 });
 

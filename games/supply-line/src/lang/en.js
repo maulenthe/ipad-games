@@ -177,7 +177,7 @@ export const EN = {
         { text: 'Your crossbows fire by themselves. The dots are carriers with bolts, ⚠ means: bolts run low.', then: { text: 'Tap the speed button at the top. The wave then runs faster.' } },
         { title: 'Wave 1 cleared!', text: 'Build a depot at the edge of the circle. Your network grows and you build farther out.' },
         { text: 'Defeated enemies give you gold. Use it to build a third crossbow next to the path.' },
-        { text: 'Call wave 2 when you are ready. From now on you play on your own, tips come by themselves.', next: 'Got it' },
+        { text: 'Zoom or move the map with your fingers, as shown. Then call wave 2, from now on you play on your own.', next: 'Got it' },
       ],
     },
     enemies: {
