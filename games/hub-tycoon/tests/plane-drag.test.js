@@ -1,0 +1,59 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { CONFIG } from '../src/config.js';
+import { routeById, planesOnRoute } from '../src/sim/state.js';
+import { createNewGame } from './funded.js';
+import { dropForecast, seatVerdict } from '../src/sim/route-forecast.js';
+import { idlePlaneFor, seatsPerWeek } from '../src/sim/fleet.js';
+import { act, runDays } from './helpers.js';
+import { CITY, distanceKm } from '../src/sim/geo.js';
+
+function twoRoutes() {
+  const state = createNewGame('free', 11);
+  const a = act(state, { type: 'openRoute', a: 'LON', b: 'PAR' }).routeId;
+  const b = act(state, { type: 'openRoute', a: 'BER', b: 'PAR' }).routeId;
+  return { state, a: routeById(state, a), b: routeById(state, b) };
+}
+
+test('seat verdict uses the route panel thresholds', () => {
+  const U = CONFIG.ui;
+  assert.equal(seatVerdict(0, 100), 'tight');
+  assert.equal(seatVerdict(100 * U.routeTightShare, 100), 'fits');
+  assert.equal(seatVerdict(100, 100), 'fits');
+  assert.equal(seatVerdict(100 * U.routeEmptyShare + 1, 100), 'empty');
+});
+
+test('dragging a hangar aircraft onto a route shows the added seats and the verdict before and after', () => {
+  const { state, a } = twoRoutes();
+  for (const plane of state.planes.filter((p) => p.route !== null)) act(state, { type: 'unassignPlane', routeId: plane.route });
+  act(state, { type: 'buyPlane', planeType: 'turboprop' });
+  const plane = idlePlaneFor(state, a);
+  assert.ok(plane);
+  const forecast = dropForecast(state, a, plane);
+  assert.equal(forecast.reason, undefined);
+  assert.equal(forecast.before, 'tight'); // no aircraft yet
+  assert.equal(forecast.seats, seatsPerWeek(a, [plane], state));
+  assert.ok(forecast.seats > 0);
+  // Dropping it is the existing assign action: the route really gains these seats.
+  act(state, { type: 'assignPlane', routeId: a.id, planeId: plane.id });
+  assert.equal(seatsPerWeek(a, planesOnRoute(state, a.id), state), forecast.seats);
+});
+
+test('a flying aircraft dropped on another route changes after landing; its own route and too long routes are refused', () => {
+  const { state, a, b } = twoRoutes();
+  const { planeId } = act(state, { type: 'addPlane', routeId: a.id, planeType: 'turboprop' });
+  const plane = state.planes.find((p) => p.id === planeId);
+  for (let i = 0; i < 200 && plane.mode !== 'air'; i++) runDays(state, 0.02);
+  assert.equal(plane.mode, 'air');
+  assert.match(dropForecast(state, a, plane).reason, /schon hier/);
+  const forecast = dropForecast(state, b, plane);
+  assert.ok(forecast.seats > 0);
+  const moved = act(state, { type: 'movePlane', planeId, routeId: b.id });
+  assert.equal(moved.afterLanding, true);
+  assert.equal(plane.pendingRoute, b.id);
+
+  const model = CONFIG.planes.turboprop;
+  const far = Object.keys(CITY).find((id) => distanceKm('LON', id) > model.range);
+  assert.ok(far);
+  assert.match(dropForecast(state, { id: -1, a: 'LON', b: far }, { type: 'turboprop', route: null }).reason, /Reichweite/);
+});

@@ -7,7 +7,7 @@ import { emptyRouteStats, planesOnRoute, routeById } from './state.js';
 import { money } from './format.js';
 import { onboard } from './flights.js';
 import { featureRestriction, featureUnlocked } from './progress.js';
-import { canServe, createPlane, placePlane, planeCosts, planeResale, planeUnlocked } from './fleet.js';
+import { canServe, createPlane, idlePlaneFor, placePlane, planeCosts, planeResale, planeUnlocked } from './fleet.js';
 
 import { upgradePrice } from './airport.js';
 import { addWaiting, capacity } from './demand.js';
@@ -117,7 +117,7 @@ function assignPlane(state, { routeId, planeId }) {
   if (!route) return fail('Route nicht gefunden');
   const plane = planeId != null
     ? state.planes.find((p) => p.id === planeId)
-    : state.planes.find((p) => p.route === null && canServe(route, CONFIG.planes[p.type]));
+    : idlePlaneFor(state, route);
   if (!plane) return fail('Kein passendes Flugzeug im Hangar');
   if (plane.route !== null) return fail('Flugzeug fliegt schon eine Route');
   if (!canServe(route, CONFIG.planes[plane.type])) return fail('Reichweite zu gering');

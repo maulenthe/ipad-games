@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.64.0 · 2026-12-16 · Flugzeug per Ziehen
+
+- Steht ein Flugzeug im Hangar, ist das Feld unten links gestrichelt umrandet. Ziehe es mit dem Finger auf eine Route: Das Flugzeug startet dort.
+- Ziehe ein Flugzeug auf der Karte auf eine andere Route. Fliegt es gerade, wechselt es nach der Landung.
+- Beim Ziehen leuchtet die Zielroute. Oben steht, was sich ändert: „London – Paris · +686 Sitze je Tag · zu wenig Sitze → passt“. Ist die Route zu lang für das Flugzeug, steht dort der Grund.
+- Der Weg über das Routenfenster bleibt.
+
 ## v0.63.0 · 2026-12-16 · Wünsche machen Fans
 
 - Ein erfüllter Wunsch bringt jetzt mehr als Geld: Die Zielstadt hat danach Fans. Ab dort reisen für immer 20 % mehr Menschen mit dir. Das gilt einmal je Stadt.

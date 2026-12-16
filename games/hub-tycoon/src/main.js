@@ -16,7 +16,8 @@ import { pickAirport, pickRoute } from './picking.js';
 import { routePanel, airportPanel, fleetBar, movePanel, acquisitionPanel, hangarPanel } from './panels.js';
 import { monthReport, yearReport, developmentPanel, reputationPanel, scenarioResult, financePanel, companyPanel } from './report-panels.js';
 import { pricePanel } from './price-panel.js';
-import { canServe } from './sim/fleet.js';
+import { idlePlaneFor, planeName } from './sim/fleet.js';
+import { dropForecast } from './sim/route-forecast.js';
 import { scenarioFor, scenarioIndex, scenarioProgress, unlockedAfterScenario } from './sim/scenarios.js';
 import { bankruptcyWarning, companyValueBreakdown } from './sim/finance.js';
 import { rivalNotice } from './sim/competition.js';
@@ -82,7 +83,7 @@ let seenMonth = state.lastMonth?.no ?? 0;
 let lastWeekShown = Math.floor(state.day / CONFIG.time.daysPerWeek);
 
 // View-only state (selection, drag preview) – never saved.
-const view = { selected: null, drag: null, confirmClose: false, panelSide: null };
+const view = { selected: null, drag: null, planeDrag: null, confirmClose: false, panelSide: null };
 
 const C = CONFIG.camera;
 const cam = createCamera({ zoom: 0.4, minZoom: C.minZoom, maxZoom: C.maxZoom, bounds: MAP_BOUNDS });
@@ -134,7 +135,7 @@ function dispatch(action) {
   if (result.ok && action.type === 'openRoute') {
     // A free aircraft in the hangar starts on the new route at once.
     const route = routeById(state, result.routeId);
-    const idle = state.planes.find((plane) => plane.route === null && canServe(route, CONFIG.planes[plane.type]));
+    const idle = idlePlaneFor(state, route);
     if (idle) applyAction(state, { type: 'assignPlane', routeId: route.id, planeId: idle.id });
     advance('route');
   }
@@ -146,7 +147,7 @@ function dispatch(action) {
   if (result.ok && action.type === 'movePlane') {
     ui.showToast(result.afterLanding ? 'Wechselt die Route nach der Landung.' : 'Flugzeug wird umgerüstet.');
   }
-  if (result.ok && ['buyPlane', 'addPlane', 'unassignPlane', 'sellPlane', 'movePlane'].includes(action.type)) {
+  if (result.ok && ['buyPlane', 'addPlane', 'assignPlane', 'unassignPlane', 'sellPlane', 'movePlane'].includes(action.type)) {
     updatePanels();
   }
   return result;
@@ -247,13 +248,22 @@ attachInput(canvas, {
     select(null);
   },
   onDragStart(x, y) {
+    if (isOver(state)) return false;
     const from = pickAirport(state, cam, x, y);
-    if (!from || isOver(state)) return false;
+    // An aircraft closer to the finger than the city centre is picked up instead of drawing a route.
+    const plane = renderer.pickPlane(state, cam, x, y);
+    const city = from && worldToScreen(cam, CITY[from].x, CITY[from].y);
+    if (plane && (!city || plane.d < Math.hypot(city.x - x, city.y - y))) {
+      startPlaneDrag(state.planes.find((p) => p.id === plane.id), x, y);
+      return true;
+    }
+    if (!from) return false;
     const w = screenToWorld(cam, x, y);
     view.drag = { from, target: null, wx: w.x, wy: w.y, valid: true };
     return true;
   },
   onDragMove(x, y) {
+    if (view.planeDrag) { movePlaneDrag(x, y); showPlaneDragHint(); return; }
     const d = view.drag;
     if (!d) return;
     // Transatlantik: dragging a feeder out of the Europe view shows the ocean, so the far city is in reach.
@@ -268,6 +278,7 @@ attachInput(canvas, {
     d.valid = !d.target || !state.routes.some((r) => pairKey(r.a, r.b) === pairKey(d.from, d.target));
   },
   onDragEnd() {
+    if (view.planeDrag) { endPlaneDrag(); return; }
     const d = view.drag;
     view.drag = null;
     if (!d?.target) return;
@@ -279,6 +290,84 @@ attachInput(canvas, {
   onPan: (dx, dy) => panBy(cam, dx, dy),
   onZoom: (x, y, f) => zoomAt(cam, x, y, f),
 });
+
+/**
+ * Aircraft drag (HT-103): from the map onto another route (it changes after landing),
+ * or from the hangar in the fleet bar onto a route (it starts there). `plane` null = the hangar.
+ */
+function startPlaneDrag(plane, x, y) {
+  const hangar = plane === null;
+  const first = plane ?? state.planes.find((p) => p.route === null);
+  if (!first) return;
+  const w = screenToWorld(cam, x, y);
+  view.planeDrag = { hangar, planeId: first.id, type: first.type, wx: w.x, wy: w.y, target: null, forecast: null };
+  showPlaneDragHint();
+}
+
+function movePlaneDrag(x, y) {
+  const d = view.planeDrag;
+  const w = screenToWorld(cam, x, y);
+  d.wx = w.x; d.wy = w.y;
+  const route = routeById(state, pickRoute(state, cam, x, y, CONFIG.ui.planeHitPx));
+  d.target = route?.id ?? null;
+  if (!route) { d.forecast = null; return; }
+  const plane = (d.hangar && idlePlaneFor(state, route)) || state.planes.find((p) => p.id === d.planeId);
+  if (!plane) { d.forecast = null; return; }
+  d.planeId = plane.id;
+  d.type = plane.type;
+  d.forecast = dropForecast(state, route, plane);
+}
+
+/** The drag hint follows the finger at once, also over a city notice or the tutorial. */
+function showPlaneDragHint() {
+  if (view.planeDrag) ui.setHint(planeDragHint());
+}
+
+function endPlaneDrag() {
+  const d = view.planeDrag;
+  view.planeDrag = null;
+  if (!d.forecast || d.forecast.reason) return;
+  const action = d.hangar ? { type: 'assignPlane', routeId: d.target, planeId: d.planeId } : { type: 'movePlane', planeId: d.planeId, routeId: d.target };
+  if (!dispatch(action).ok) return;
+  saver.save(state);
+  select({ kind: 'route', id: d.target });
+}
+
+/** The fleet bar hands over a finger on the hangar: the drag continues on the map. */
+function grabHangar(e) {
+  if (isOver(state) || !state.planes.some((p) => p.route === null)) return;
+  e.preventDefault();
+  const at = (ev) => { const r = canvas.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
+  startPlaneDrag(null, ...at(e));
+  // Window listeners: the fleet bar may be rebuilt while the finger moves.
+  const move = (ev) => { if (ev.pointerId === e.pointerId && view.planeDrag) { movePlaneDrag(...at(ev)); showPlaneDragHint(); } };
+  const end = (ev) => {
+    if (ev.pointerId !== e.pointerId) return;
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', end);
+    window.removeEventListener('pointercancel', end);
+    if (!view.planeDrag) return;
+    if (ev.type === 'pointercancel') view.planeDrag = null;
+    else endPlaneDrag();
+  };
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', end);
+  window.addEventListener('pointercancel', end);
+}
+
+function planeDragHint() {
+  const d = view.planeDrag;
+  const plane = state.planes.find((p) => p.id === d.planeId);
+  const name = `„${planeName(plane)}“`;
+  if (!d.forecast) return d.hangar ? `${name} aus dem Hangar: Ziehe auf eine Route.` : `${name}: Ziehe auf eine andere Route. Es wechselt nach der Landung.`;
+  if (d.forecast.reason) return d.forecast.reason;
+  const route = routeById(state, d.target);
+  const { seats, before, after } = d.forecast;
+  const change = before === after ? `danach ${SEAT_WORD[after]}` : `${SEAT_WORD[before]} → ${SEAT_WORD[after]}`;
+  return `${CITY[route.a].name} – ${CITY[route.b].name} · +${int(seats)} Sitze je Tag · ${change}`;
+}
+
+const SEAT_WORD = { tight: 'zu wenig Sitze', fits: 'passt', empty: 'viele leere Sitze' };
 
 function dateText() {
   const { day, hour } = clock(state.day);
@@ -330,6 +419,7 @@ function updateHud(notice = cityNotice(state)) {
 }
 
 function hintText() {
+  if (view.planeDrag) return planeDragHint();
   const d = view.drag;
   if (d) {
     if (!d.target) return `Route ab ${CITY[d.from].name}: Ziehe zu einer anderen Stadt.`;
@@ -339,7 +429,7 @@ function hintText() {
   if (view.selected) return null;
   const goal = openingGoal(state);
   if (goal === 'route') return 'Erstes Ziel · Ziehe eine Route zwischen zwei Städten.';
-  if (goal === 'assign') return 'Dein Turboprop wartet im Hangar. Tippe auf die Route und setze ihn ein.';
+  if (goal === 'assign') return 'Dein Turboprop wartet im Hangar. Ziehe ihn von unten auf die Route oder tippe auf die Route.';
   if (goal === 'firstFlight') return 'Dein erster Flug ist unterwegs. Jede Landung bringt Geld in die Kasse.';
   if (goal === 'save') return 'Nächstes Ziel · Spare ' + money(CONFIG.planes[CONFIG.earlyGame.aircraft].price) + ' für ein zweites Flugzeug.';
   if (goal === 'secondPlane') return 'Du hast genug Geld. Ziehe eine zweite Route und setze ein zweites Flugzeug ein.';
@@ -405,6 +495,7 @@ const panelCtx = {
       el('button', { class: 'btn wide accent', onclick: sell }, 'Jetzt zurückgeben'),
       el('button', { class: 'btn wide', onclick: ui.closeModal }, 'Abbrechen'));
   },
+  grabHangar,
   openHangar() {
     ui.openModal(...hangarPanel(state, panelCtx.retirePlane, ui.closeModal));
   },
@@ -420,7 +511,7 @@ function updatePanels() {
   else if (s) select(null);
   ui.setFleet(...fleetBar(state, panelCtx));
   // One message at the top: a city notice replaces the hint line.
-  ui.setHint(state.mode === 'transatlantic' || tutorialStep(meta, state) || cityNotice(state) ? null : hintText());
+  ui.setHint(view.planeDrag ? planeDragHint() : state.mode === 'transatlantic' || tutorialStep(meta, state) || cityNotice(state) ? null : hintText());
 }
 
 function updateTutorial() {

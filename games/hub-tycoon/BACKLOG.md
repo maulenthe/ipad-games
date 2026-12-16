@@ -3,14 +3,14 @@
 Regeln: Oberstes Item in „Jetzt“ zuerst. Pro Session **ein** Item fertig und rund (Akzeptanzkriterien erfüllt, Tests grün).
 Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Richtung steht in `VISION.md` → „Richtung 2.0“. Sie ist verbindlich.
 
-## Übergabenotiz (2026-12-16, HT-Reserve, v0.63.0)
+## Übergabenotiz (2026-12-16, HT-Reserve, v0.64.0)
 
-- **v0.63.0 Wünsche machen Fans (QA-Spaß 16.12.):** Erfüllter Wunsch → Zielstadt in `state.wishes.fans` (je Stadt einmal), `fanFactor` in `wishes.js` hebt `uncontestedDemand` ab dieser Stadt um `CONFIG.wishes.fanDemand` (20 %). `newWish` wählt zuerst Ziele ohne Fans. `SAVE_VERSION` 31 (Migration: `fans: []`).
-- **Anzeige:** Lohntext `rewardText` (Ereignis und Flughafenfenster), goldenes ♥ neben dem Stadtnamen (`render.js`), `.fan-note` im Flughafenfenster, Frist-Ring 14 px.
-- **Messung (aktiver Bot, 30 Min., Seeds 1/7/23):** 17–18 Wünsche erfüllt, Fans in 12–13 Städten, +13–27 % beförderte Reisende, Kasse in Minute 30 weiter knapp (26–89 Tsd. €). Flotte Seed 1: 27 → 39; Grenze in `network-cost.test.js` 30 → 40.
+- **v0.64.0 Flugzeug per Ziehen (HT-103):** Hangar-Feld in der Flottenleiste (`.fleet-grab`, `grabHangar` in `main.js`, Fenster-Listener) und fliegende Flugzeuge auf der Karte (`renderer.pickPlane`, näher als die Stadtmitte) lassen sich auf eine Route ziehen. Abwurf = bestehende Aktionen `assignPlane` / `movePlane` (nach der Landung).
+- **Vorschau:** `dropForecast` und `seatVerdict` in `sim/route-forecast.js` (+ Sitze je Tag, Urteil vorher → nachher; Routenfenster nutzt dasselbe Urteil). Zielroute leuchtet, Flugzeug folgt 1:1 dem Finger (`drawPlaneDrag`). Kein State-Umbau, kein `SAVE_VERSION`.
+- **Probe:** `HT_PLAYWRIGHT=… node games/hub-tycoon/tests/plane-drag-touch.mjs [bild.png]` – beide Gesten mit echten Touch-Ereignissen, keine Seitenfehler.
 - **Befund Wirtschaft (offen, Grundsatzfrage an Mauritz):** Ein volles Flugzeug zahlt sich in 2–4 Tagen ab; die passive Airline hortet Geld. Lösung braucht höhere Flugzeugpreise oder niedrigere Margen – nicht ohne seine Wahl.
 - **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat; Umbenennen nur mit Migration.
-- **Offen:** QA misst die Wünsche neu (Ändert der Fan-Lohn die Wahl „neue Route für 20 Gäste“?), echte iPad-Gegenprobe (HT-101). Nächstes: oberster offener Auftrag in `FEEDBACK.md`, sonst HT-103 (Flugzeug per Ziehen).
+- **Offen:** Ziehen am echten iPad prüfen (geparkte Flugzeuge liegen nah an der Stadt: Stadt gewinnt bei Gleichstand), HT-101 iPad-Gegenprobe. Nächstes: oberster offener Auftrag in `FEEDBACK.md`, sonst HT-104 (Mittelspiel).
 
 ## Jetzt
 
@@ -39,13 +39,6 @@ Reihenfolge: Spaß der ersten 15 Minuten → Mittelspiel → Inhalte → Politur
 - Ein Ring um die Stadt füllt sich, wenn das Terminal voll ist. Er ist das einzige rote Element auf der Karte.
 - Beim Einsteigen wandern Symbole sichtbar zum Flugzeug, beim Aussteigen fliegt eine Münze zur Kasse.
 - 60 FPS mit 18 Städten und 40 Flugzeugen (Messung im Entwickler-Overlay).
-
-### HT-103 Flugzeug per Ziehen einsetzen und verschieben (M)
-**Nutzen:** Ich reagiere mit einer Geste auf eine volle Stadt, statt drei Fenster zu öffnen.
-- Ziehe ein Flugzeug aus der Flottenleiste auf eine Route: Es startet dort.
-- Ziehe ein Flugzeug auf der Karte auf eine andere Route: Es wechselt nach der Landung.
-- Die Zielroute zeigt beim Ziehen „+ Sitze je Woche“ und das neue Urteil (zu wenig, passt, leer).
-- Der alte Weg über das Routen-Panel bleibt.
 
 ### HT-104 Mittelspiel kalibrieren: Minute 10 bis 30 (L)
 **Nutzen:** Nach dem Start bleibt das Geld knapp genug für echte Entscheidungen und üppig genug für tolle Käufe.
@@ -134,6 +127,7 @@ _(vom CEO im Push vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- **v0.64.0 – Flugzeug per Ziehen (HT-103):** Aus dem Hangar auf eine Route ziehen, fliegendes Flugzeug auf andere Route ziehen (wechselt nach der Landung), Vorschau „+ Sitze je Tag“ mit Urteil vorher → nachher; Weg über das Routenfenster bleibt.
 - **v0.63.0 – Wünsche machen Fans:** Erfüllter Wunsch gibt der Zielstadt einmal +20 % Reisende für immer, Lohn vorher sichtbar, ♥ auf der Karte, Ziele ohne Fans zuerst, Save v31 (QA-Spaß 16.12.).
 - **v0.62.0 – Wünsche der Passagiere (HT-105):** Alle 90 s ein Wunsch mit Frist als Ring, Lohn doppelter Normalpreis, verpasst ohne Schaden, höchstens 2, 22 Gruppen als Daten; aktiver Bot erfüllt ≥ 60 % (Test).
 - **v0.61.0 – Die Wartenden rechnen mit:** Preisfenster mit gestrichelter Linie „heute mit Wartenden“, Wahl Flugzeug oder Preis mit Zahlen, Routenrechnung nennt Wartende (QA-Spaß 12.12.).

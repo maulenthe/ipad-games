@@ -14,7 +14,7 @@ import { upgradePrice } from './sim/airport.js';
 import { routeProfit } from './sim/finance.js';
 import { chapterIncludes } from './sim/scenarios.js';
 import { featureRestriction, featureUnlocked } from './sim/progress.js';
-import { fleetForecast, hubForecast, routeForecast } from './sim/route-forecast.js';
+import { fleetForecast, hubForecast, routeForecast, seatVerdict } from './sim/route-forecast.js';
 import { rivalDaysLeft, rivalNotice, rivalOnRoute } from './sim/competition.js';
 import { airportUpgradeEffect, weeklyTravellers } from './sim/investments.js';
 import { connectionBonus } from './sim/city-rhythm.js';
@@ -217,6 +217,12 @@ function routeCalc(plan, lw) {
     last(() => euro(lastProfit), () => 'calc-total ' + tone(lastProfit)));
 }
 
+const SEAT_VERDICT = {
+  tight: ['warn', 'Zu wenig Sitze. Setze ein Flugzeug ein oder erhöhe den Preis.'],
+  empty: ['', 'Viele leere Sitze. Senke den Preis oder ziehe ein Flugzeug ab.'],
+  fits: ['good', 'Sitze und Nachfrage passen zusammen.'],
+};
+
 /** Returns [key, buildFn] for the route panel. */
 export function routePanel(state, routeId, ctx) {
   const r = routeById(state, routeId);
@@ -249,15 +255,12 @@ export function routePanel(state, routeId, ctx) {
     options, wAB, wBA, lw, ctx.confirmClose, demand, weeklySeats, state.development.upgrades, r.price, plan, fullAt, monthNo, monthly, rival, rivalWeeks, diverted,
     rivalDaysLeft(state)]);
   const build = () => {
-    const U = CONFIG.ui;
     const waiting = wAB + wBA;
     // One verdict for the route: do the seats fit the demand?
     const verdict = planes.length === 0 ? ['bad', 'Kein Flugzeug. Hier wartet man vergeblich.']
       : plan.unseated ? ['warn', `${int(plan.unseated)} Wartende finden heute keinen Sitz. Setze ein Flugzeug ein oder erhöhe den Preis.`]
       : fullAt ? ['warn', `Terminal ${CITY[fullAt].name} ist voll: Neue Reisende gehen verloren. Auf dieser Route hat jeder Wartende einen Sitz.`]
-      : weeklySeats < demand * U.routeTightShare ? ['warn', 'Zu wenig Sitze. Setze ein Flugzeug ein oder erhöhe den Preis.']
-        : weeklySeats > demand * U.routeEmptyShare ? ['', 'Viele leere Sitze. Senke den Preis oder ziehe ein Flugzeug ab.']
-          : ['good', 'Sitze und Nachfrage passen zusammen.'];
+      : SEAT_VERDICT[seatVerdict(weeklySeats, demand)];
     return [
       el('div', { class: 'side-head' },
         el('span', { class: 'swatch', style: `background:${routeColor(r)}` }),
@@ -442,7 +445,9 @@ export function fleetBar(state, ctx) {
   const sellValue = sell ? planeResale(state, sell) : 0;
   const key = JSON.stringify([options, hangar.length, flying, sell?.id, sell?.type, sell?.leased, sellValue]);
   const build = () => [
-    el('div', { class: 'fleet-info' },
+    el('div', hangar.length && ctx.grabHangar
+      ? { class: 'fleet-info fleet-grab', role: 'button', 'aria-label': 'Flugzeug aus dem Hangar auf eine Route ziehen', onpointerdown: ctx.grabHangar }
+      : { class: 'fleet-info' },
       el('span', { class: 'fleet-icon' }, icon('plane', 22)),
       el('span', {}, el('b', {}, String(flying)), ' im Einsatz · ', el('b', {}, String(hangar.length)), ' im Hangar')),
     ...options.map((option) => modelButton(option, { type: 'buyPlane' }, ctx)),

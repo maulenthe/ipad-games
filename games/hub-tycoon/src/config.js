@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.63.0',
+  version: '0.64.0',
 };
 
 const BERLIN_PARIS = {
@@ -410,6 +410,7 @@ export const CONFIG = {
     airportBuildFadeMs: 300, // a new airport part fades into the panel picture
     placeFlashMs: 1400, // a tapped free place in the airport picture highlights its upgrade card this long
     routeHitPx: 22,
+    planeHitPx: 30, // a finger this close to an aircraft picks it up (drag it onto another route)
     planeSpritePx: { turboprop: 34, narrow: 46, widebody: 50 },
     queueDestinations: 6,
     queueSymbolSpacing: 28, // compact row: one symbol represents up to ten passengers

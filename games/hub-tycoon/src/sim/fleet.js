@@ -62,6 +62,11 @@ export function planeUnlocked(state, model) {
   return state.day >= ((model.unlockYear ?? 1) - 1) * daysPerYear;
 }
 
+/** The first aircraft in the hangar that can fly `route`, or undefined. */
+export function idlePlaneFor(state, route) {
+  return state.planes.find((p) => p.route === null && canServe(route, CONFIG.planes[p.type]));
+}
+
 export function canServe(route, model) {
   return distanceKm(route.a, route.b) <= model.range;
 }

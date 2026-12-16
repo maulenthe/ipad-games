@@ -1,7 +1,7 @@
 import { CONFIG } from '../config.js';
 import { weeklySlotFee } from './network-cost.js';
 import { distanceKm } from './geo.js';
-import { legFuelCost, planeCosts, seatsPerWeek } from './fleet.js';
+import { canServe, legFuelCost, planeCosts, seatsPerWeek } from './fleet.js';
 import { fare } from './flights.js';
 import { capacity, transferFactor, uncontestedDemand, weeklyDemand } from './demand.js';
 import { dearerPercent, rivalOnRoute } from './competition.js';
@@ -125,6 +125,26 @@ export function fleetForecast(state, route, type, { idle = null, leased = false 
   const projected = { ...state, planes: [...state.planes.filter(plane => plane !== idle), aircraft] };
   const before = routeWeek(state, route, planes);
   return { before, after: routeWeek(projected, route, [...planes, aircraft]) };
+}
+
+/** One word for the seats of a route: 'tight' (too few), 'fits' or 'empty' (many free seats). */
+export function seatVerdict(seats, demand) {
+  const U = CONFIG.ui;
+  return seats < demand * U.routeTightShare ? 'tight' : seats > demand * U.routeEmptyShare ? 'empty' : 'fits';
+}
+
+/**
+ * Dragging an aircraft onto a route: may it go there, and what changes?
+ * Returns { reason } when it may not, else { seats, before, after } (seats per day and the verdict before and after).
+ */
+export function dropForecast(state, route, plane) {
+  if (plane.route === route.id) return { reason: 'Das Flugzeug fliegt schon hier.' };
+  if (!canServe(route, CONFIG.planes[plane.type])) return { reason: `Reichweite zu gering (${CONFIG.planes[plane.type].name})` };
+  const planes = routeFleet(state, route);
+  const { demand } = weeklyRouteMarket(state, route);
+  const before = seatsPerWeek(route, planes, state);
+  const after = seatsPerWeek(route, [...planes, { type: plane.type, pendingRoute: null }], state);
+  return { seats: after - before, before: seatVerdict(before, demand), after: seatVerdict(after, demand) };
 }
 
 export function hubForecast(state, city) {

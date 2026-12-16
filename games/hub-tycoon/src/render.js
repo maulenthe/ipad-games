@@ -7,7 +7,7 @@ import { drawSprite, loadSprite, planeSpriteNames, rivalPlaneSpriteName, termina
 import { CONFIG } from './config.js';
 import { colorWash, disk, drawAirportFacilities, drawPlaneSymbol } from './drawing.js';
 import { THEME } from './theme.js';
-import { applyCamera } from './engine/camera.js';
+import { applyCamera, worldToScreen } from './engine/camera.js';
 import { LAND, ATLANTIC_LAND, WATER } from './mapdata.js';
 import { CITY, ATLANTIC_BOUNDS, MAP_BOUNDS, project, arcControl, arcPoint, distanceKm } from './sim/geo.js';
 import { capacity, queueStatus } from './sim/demand.js';
@@ -313,25 +313,45 @@ export function createRenderer(canvas) {
     drawPlane(tmp.x, tmp.y, tmp.angle, K.rival, px, model, 0.8, rivalSprite);
   }
 
+  /** World position and heading of an aircraft as drawn: in the air on its arc, on the ground beside the terminal. */
+  function planePoint(state, p, px, out) {
+    if (p.mode === 'air') return arcPoint(p.from, p.to, ease(p.t), out);
+    const rad = (airportRadius(p.from, state.airports[p.from].upgrades.terminal) + 12) * px;
+    arcPoint(p.from, p.to, 0, out);
+    out.x = CITY[p.from].x + Math.cos(out.angle) * rad;
+    out.y = CITY[p.from].y + Math.sin(out.angle) * rad;
+    return out;
+  }
+
+  /** The aircraft under the finger (screen px), or null. Aircraft that already change route are left out. */
+  function pickPlane(state, cam, sx, sy) {
+    const px = 1 / cam.zoom;
+    let best = null;
+    let bestD = CONFIG.ui.planeHitPx;
+    for (const p of state.planes) {
+      if (p.route === null || p.pendingRoute !== null) continue;
+      planePoint(state, p, px, tmp);
+      const at = worldToScreen(cam, tmp.x, tmp.y);
+      const d = Math.hypot(at.x - sx, at.y - sy);
+      if (d < bestD) { bestD = d; best = { id: p.id, d }; }
+    }
+    return best;
+  }
+
   function drawPlanes(state, px) {
     for (const p of state.planes) {
       if (p.route === null) continue;
       const r = state.routes.find((q) => q.id === p.route);
       if (!r) continue;
       const color = routeColor(r);
+      if (p.mode === 'air') drawContrail(p, ease(p.t), px); // uses tmp, so before planePoint
+      planePoint(state, p, px, tmp);
       if (p.mode === 'air') {
-        const t = ease(p.t);
-        drawContrail(p, t, px);
-        arcPoint(p.from, p.to, t, tmp);
         // The aircraft climbs after take-off and sinks before landing.
         drawPlane(tmp.x, tmp.y, tmp.angle, color, px, p.type, 1);
       } else {
         // Parked at the gate, pointing to the next destination.
-        const rad = (airportRadius(p.from, state.airports[p.from].upgrades.terminal) + 12) * px;
-        arcPoint(p.from, p.to, 0, tmp);
-        const x = CITY[p.from].x + Math.cos(tmp.angle) * rad;
-        const y = CITY[p.from].y + Math.sin(tmp.angle) * rad;
-        drawPlane(x, y, tmp.angle, color, px, p.type, 0.8);
+        drawPlane(tmp.x, tmp.y, tmp.angle, color, px, p.type, 0.8);
         const T = CONFIG.planes[p.type];
         const since = T.turnaroundDays - p.wait;
         if (p.mode === 'ground' && p.lastRevenue > 0 && since >= 0 && since < CHECK_DAYS) {
@@ -340,6 +360,23 @@ export function createRenderer(canvas) {
         }
       }
     }
+  }
+
+  /** An aircraft on the finger: the target route glows, the aircraft follows the finger 1:1. */
+  function drawPlaneDrag(state, view, px) {
+    const d = view.planeDrag;
+    if (!d) return;
+    const route = d.target === null ? null : state.routes.find((r) => r.id === d.target);
+    if (route) {
+      ctx.globalAlpha = 0.35;
+      ctx.strokeStyle = d.forecast?.reason ? K.warn : routeColor(route);
+      ctx.lineWidth = L.route * 3 * px;
+      ctx.lineCap = 'round';
+      arcPath(route.a, route.b);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    drawPlane(d.wx, d.wy, -Math.PI / 2, route ? routeColor(route) : K.preview, px, d.type, 1.2);
   }
 
   function drawConnections(state, view, px, now) {
@@ -586,7 +623,8 @@ export function createRenderer(canvas) {
     queueRows.length = 0;
     drawAirports(state, cam, view, px, now);
     drawBoarding(state, px, now);
+    drawPlaneDrag(state, view, px);
   }
 
-  return { resize, draw, pickQueue: (x, y) => pickQueueRow(queueRows, x, y) };
+  return { resize, draw, pickPlane, pickQueue: (x, y) => pickQueueRow(queueRows, x, y) };
 }

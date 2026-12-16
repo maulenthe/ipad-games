@@ -163,6 +163,13 @@ textarea {
 }
 .fleet-info { display: flex; align-items: center; gap: 10px; white-space: nowrap; font-size: 16px; }
 .fleet-icon { font-size: 20px; color: var(--c-accent); }
+/* A plane in the hangar: grab it here and drag it onto a route (HT-103). */
+.fleet-grab {
+  min-height: 44px; margin: -4px 0 -4px -10px; padding: 0 12px 0 10px; border-radius: 12px;
+  border: 1.5px dashed var(--c-accent); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
+  transition: transform .12s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.fleet-grab:active { transform: scale(0.97); }
 
 /* --- Transatlantik lens (bottom right) --- */
 .lens-button {
