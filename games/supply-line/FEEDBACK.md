@@ -7,8 +7,6 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [NORMAL] (Art, 2026-12-16) **Bergpass: unten grün, oben Stein** (ART AJ). Heute haben Tal und Hochebene dieselbe Farbe; die Felskante liest sich als Mauer quer durch eine Wiese, die Karte zeigt keinen Pass. Bauen: AJ2 Hang als Farbverlauf Tal → Kante mit dem offenen Felskanten-Fix aus `POLISH.md` (2 Blockreihen, Schattenband) → AJ1 Hochebene als Steinheide `#bcb7a8` mit Grus (gleiche Helligkeit, anderer Farbton) → AJ3 Kuppen als Pappschichten. Erwartung: Bei kleinstem Zoom zeigt ein Tester ohne Text auf „oben“ und „unten“; Pixel-Test in `day-plate.test.js`. Nur Gelände-Cache und Werte in `THEME`, keine Bilder, Balance unverändert.
-
 - [ ] [NORMAL] (QA-Spaß, 2026-12-16) **„Die Vorschau sagt nur, was zählt“ (v0.360.3): Note 5/10, Verständlichkeit 6/10.** Gespielt per Playwright (1180 × 820, Touch, Deutsch und Englisch): Eisenkessel Bot `BOTH_E` nach W11 und W12 (Armbrust per Tipp gebaut, W12–W14 gerufen), Kohlental Bot `SOLID_C` nach W6 (W7–W9, Englisch). Keine Konsolenfehler, kein Text abgeschnitten.
   - **Was trägt:** Ohne Druck steht nur „Prognose: ✓ hält“ – kurz und klar. Nach dem Bau der Armbrust steht sofort „rechnet neu …“, der Knopf zeigt „Prognose rechnet …“. Ich rufe keine Welle mit altem Preis. Steht „jetzt ✗ −3 ♥“ am Knopf, nennt die Vorschau die Bedingung. Das passt zusammen.
   - **Was nicht trägt:** (1) Das Urteil wechselt alle paar Sekunden von selbst (Auftrag oben). Damit ist die neue Regel nicht zu sehen: Die Bedingung kommt und geht, ohne dass ich etwas tue. (2) Zugeklappt steht „✓ hält“, der Knopf darunter „jetzt ✗ −3 ♥“. Erst aufgeklappt sehe ich, dass beides stimmt.
@@ -112,6 +110,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Übernommen
 
+- [x] [NORMAL] (Art, 2026-12-16) Bergpass: unten grün, oben Stein (ART AJ1–AJ3 mit Felskanten-Fix aus POLISH AF) → erledigt in v0.361.0 (Prüfung Art: `shot-day.mjs berg de 10 bergpass min`)
 - [x] [SOFORT] (QA, 2026-12-16) Die Prognose springt ohne Zutun zwischen „✓ hält“ und Verlust (Kohlental W8, Eisenkessel W13) → erledigt in v0.360.5 (Spanne der letzten 6 Rechnungen, `steadyJoin`; Kopf „knapp · 0 bis −2 ♥“, Knopf dieselbe Spanne)
 - [x] [NORMAL] (QA-Spaß, 2026-12-16) **„Das Netz fährt Linie“ (v0.360.0/v0.360.1): Note 6/10, Verständlichkeit 9/10.** → (2) erledigt in v0.360.4 (Knick mit den wenigsten fremden Feldern: schief am HQ Kohlental 5 → 1, Polarnacht 7 → 3, Rest Depot↔HQ). → BACKLOG-Idee „Gleisvorfeld am HQ“ (wartet auf die Art-Prüfung AI, 13:37: AI sagt „beide Formen auf fremden Gebäuden → gerade“ und „Parallelen erst nach der Prüfung“). Gespielt per Playwright (1180 × 820, Touch, Deutsch und Englisch): Kohlental Bot `SOLID_C` nach W9 (Bau per Tipp, dann W10), Polarnacht Bot `BRIDGE_P` nach W13 (dann W14 mit Saboteuren). Keine Konsolenfehler, kein Text läuft über.
   - **Was trägt:** Der Pfad vom HQ zur Armbrust oben rechts und das Gleis vom Labor zum Depot sehen wie ein Gleisplan aus. Die Loren fahren den Bogen mit. Ich verstehe das Bild ohne Erklärung. Das Netz wirkt gebaut, nicht gezogen.

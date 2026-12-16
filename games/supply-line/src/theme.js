@@ -129,7 +129,10 @@ const BIOMES = {
   mountainDay: {
     ground: '#b4bba6', patch: ['#b4bba6', '#b4bba6'], patchAlpha: 0, path: '#4c453c', pathEdge: '#6b6255',
     terrain: { forest: ['#6f8a72', '#5f7a64'], water: ['#5f9cb2', 'rgba(255,255,255,0.4)'], bridge: ['#c9a878', '#8a6a48', '#d4a24c'] },
-    feature: { ...DOMES, max: 3, rings: 4, gap: 0.35, line: '#4a5a52', outer: 0.22, inner: 0.22,
+    // ART AJ3: each ring a filled layer (`layer` over the one below, ≈ +1 L*), a light edge top left and a shadow edge
+    // bottom right instead of the contour line – a cardboard relief model.
+    feature: { ...DOMES, max: 3, rings: 4, gap: 0.35, line: null, layer: 'rgba(255,255,255,0.04)',
+      edgeLight: 'rgba(255,255,255,0.30)', edgeShade: 'rgba(30,40,45,0.20)', edgeShadeW: 1.5,
       light: 'rgba(255,255,255,0.16)', shade: 'rgba(30,40,45,0.18)' }, // ART AF2: the dome gets its roundness
     light: { glow: '#ffc06a', glowA: 0, blend: 'color', dusk: '#dde3e6', duskA: 0.18, pathShare: 0.5, waterShare: 0.5, // ART AC2
       pool: { color: '#ffe2a8', alpha: 0.10, depot: 0.6, hq: 1.2, blend: 'soft-light' } },
@@ -741,8 +744,15 @@ THEME.slopeArt = { len: 0.8, w: 1.5, wedge: 0.2, every: 0.45, step: 0.8, depth: 
 // `len` × `depth` tiles, jutting `over` tiles onto the plateau, light edge 1 px, shadow Q3 `drop`; scree in the top
 // `depth` tiles downhill (`top` → `bottom` stones per tile², Ø `d` tiles: 2–5 px at 48 px); a gully every ≈ `every`.
 // The lesson's light strokes still run down the (unseen) hachure lines (drawSlopeFlash, THEME.slopeArt).
-THEME.slopeArtDay = { face: '#a9b19b', soft: 0.3, scree: SCREE,
-  rock: { ...ROCK, every: 0.4, len: [0.30, 0.45], depth: [0.22, 0.30], over: 0.1 },
+// ART AJ (Art 16.12.) „Grünes Tal, steinerne Höhe“: the face is a ramp from `face` at the edge to the valley ground at the
+// foot (AJ2); the rock edge in 2 rows (`row2`: every other block, `down` tiles downhill, shorter), a shadow band `shade`
+// `w` tiles downhill under the edge, scree 2 tiles (POLISH AF rest). AJ1 plateau: the land above the edge up to the map
+// border in `color` (valley L* ±1, another hue), fading over `fade` tiles where the slope ends inside the map; grit dots
+// Ø `d` tiles, one per `per` tile² (tileHash).
+THEME.slopeArtDay = { face: '#a9ad9a', soft: 0.3, scree: { ...SCREE, depth: 2 },
+  shade: { w: 0.3, color: 'rgba(30,40,45,0.22)' },
+  plateau: { color: '#bcb7a8', fade: 3, grit: { d: [0.021, 0.042], color: '#8f8a7e', alpha: 0.35, per: 0.6 } },
+  rock: { ...ROCK, fill: '#7f877f', every: 0.4, len: [0.30, 0.45], depth: [0.22, 0.30], over: 0.1, row2: { down: 0.2, len: [0.25, 0.5] } },
   gully: { every: 1.2, len: [0.6, 1.0], from: 0.3, bend: 0.08, w: 1, color: 'rgba(94,106,98,0.30)' } };
 THEME.clear = 'rgba(0,0,0,0)'; // the transparent middle stop of a gradient (slope and dome light)
 // ART A2 Kantenlicht: light from top left – a hairline on the top and left contour of every body and socket.

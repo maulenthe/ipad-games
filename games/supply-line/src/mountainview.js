@@ -155,6 +155,11 @@ export function edgeBlocks(map, breadth, at, along, T, R) {
     v += R.every * (0.7 + 0.6 * h(9));
     if (map.terrainAt(Math.floor(c), Math.floor(r)) === TERRAIN.path) continue;
     out.push(rockOutline(c * T, r * T, len * T, deep * T, along, h));
+    // POLISH AF rest (ART AJ2): every other block gets a shorter one `row2.down` tiles downhill, after it – two staggered rows
+    if (!R.row2 || i % 2) continue;
+    const len2 = lerp(R.row2.len[0], R.row2.len[1], h(10));
+    const [c2, r2] = at(deep / 2 - R.over + R.row2.down, v - len2 / 2);
+    if (map.terrainAt(Math.floor(c2), Math.floor(r2)) !== TERRAIN.path) out.push(rockOutline(c2 * T, r2 * T, len2 * T, deep * T, along, (k) => h(k + 20)));
   }
   return out;
 }

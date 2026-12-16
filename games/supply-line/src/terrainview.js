@@ -1,7 +1,7 @@
 // Static terrain layer (moved out of render.js, Code-Atlas Scheibe 3b, 09.12.): ground, biome features, heaps, fields,
 // water, bridges, path with chevrons and the gates – painted once into an offscreen canvas per scale (layerAt in
 // render.js). render.js re-exports heapSpots for the tests.
-import { drawSlopes, drawTerraces } from './slopeview.js';
+import { drawSlopes, drawTerraces, drawPlateau } from './slopeview.js';
 import { drawShores, riverStroke } from './shoreview.js';
 import { drawFieldFills, fieldSurface, forestLook, drawCanopy, drawGroundParts, stumpSpots, drawStumps } from './fieldart.js';
 import { drawBiomeStatic } from './biomeview.js';
@@ -163,6 +163,7 @@ function drawDomes(g, map, T, f) {
     g.globalAlpha = 1 / 3;
     for (const s of [-0.5, 0, 0.5]) { domeRing(g, cx, cy, R + s * f.soft * T, w); g.fill(); }
     g.globalAlpha = 1;
+    if (f.layer) { domeLayers(g, cx, cy, R, w, f, T); continue; } // ART AJ3 (mountainDay)
     // closed rings, the inner ones brighter (the top of the dome)
     g.lineWidth = 1;
     for (let i = 0; i < f.rings; i++) {
@@ -170,6 +171,31 @@ function drawDomes(g, map, T, f) {
       g.strokeStyle = tint(f.line, a);
       domeRing(g, cx, cy, R - i * f.gap * T, w);
       g.stroke();
+    }
+  }
+}
+
+/** ART AJ3: the rings as stacked layers, each with a light edge top left and a shadow edge bottom right. */
+function domeLayers(g, cx, cy, R, w, f, T) {
+  const half = (light) => { // clip to the half plane above (light) or below the diagonal through the centre
+    const k = 2 * R;
+    g.beginPath(); g.moveTo(cx + k, cy - k); g.lineTo(cx - k, cy + k);
+    if (light) g.lineTo(cx - k, cy - k); else g.lineTo(cx + k, cy + k);
+    g.closePath(); g.clip();
+  };
+  for (let i = 0; i < f.rings; i++) {
+    const r = R - i * f.gap * T;
+    g.fillStyle = f.layer;
+    domeRing(g, cx, cy, r, w);
+    g.fill();
+    for (const light of [false, true]) {
+      g.save();
+      half(light);
+      g.strokeStyle = light ? f.edgeLight : f.edgeShade;
+      g.lineWidth = light ? 1 : f.edgeShadeW;
+      domeRing(g, cx, cy, r, w);
+      g.stroke();
+      g.restore();
     }
   }
 }
@@ -258,6 +284,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
   g.fillStyle = biome.ground;
   g.fillRect(0, 0, W, H);
   drawGroundPatches(g, map, T, unused, biome);
+  if (map.look === 'mountainDay') drawPlateau(g, map, T); // ART AJ1: the stone plateau above the slope
   drawBiomeFeature(g, map, T, unused, biome);
   const tips = tipSpots(map, biome.tip); // ART AC: farmland and a spoil tip outside the network (chapter I by day)
   drawFields(g, map, T, biome.fields, biome.shadow, tips);

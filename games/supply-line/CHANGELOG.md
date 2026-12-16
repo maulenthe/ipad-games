@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.361.0 – 2026-12-16 · Bergpass: unten grün, oben Stein
+- **Auf dem Bergpass siehst du jetzt, was oben und was unten ist.** Die Hochebene im Osten ist Steinheide: warmes Steingrau mit feinem Grus, gleich hell wie das Tal, aber im Farbton klar anders. Im Süden läuft die Höhe über drei Felder weich ins Tal aus.
+- **Der Hang ist eine Stufe, keine Mauer mehr.** Die Hangfläche geht von der Kante bis zum Fuß in das Grün des Tals über. Die Felskante hat zwei versetzte Reihen aus Blöcken, darunter liegt ein Schattenband. Das Geröll reicht zwei Felder weit.
+- **Die Kuppen sind Schichten wie im Reliefmodell:** jede Schicht etwas heller, oben links eine Lichtkante, unten rechts eine Schattenkante. Die dunklen Höhenlinien sind weg.
+- Nur das Bild ändert sich: Wege, Bauplätze und Balance bleiben gleich. Kosten pro Bild: 0 (alles im Gelände-Bild). Abweichung von ART AJ: Felsfarbe `#7f877f` statt `#7c847c`, damit die Kante im Bereich L* 55–62 bleibt.
+
 ## v0.360.5 – 2026-12-16 · Die Prognose bleibt stehen
 - **Ohne Tipp wechselt die Vorschau nicht mehr hin und her.** Bei einer knappen Welle sprang das Urteil alle paar Sekunden zwischen „✓ hält“ und Verlust, und „jetzt ✗ −3 ♥“ am Wellen-Knopf kam und ging (Kohlental Welle 8, Eisenkessel Welle 13). Grund: Die Lieferungen treffen je nach Moment ein paar Sekunden früher oder später ein, und eine knappe Welle kippt dabei.
 - **Jetzt zeigen Vorschau und Knopf die Spanne der letzten Rechnungen:** „Prognose: knapp · 0 bis −2 ♥“ und „jetzt ✗ 0 bis −4 ♥“. Die Spanne wird nur breiter, wenn eine Rechnung außerhalb liegt. Sie wird erst wieder schmaler, wenn die Rechnungen etwa 18 Sekunden lang deutlich besser sind (zum Beispiel wenn sich die Lager nach einer Welle füllen). Nach einem Bau rechnet die Vorschau wie bisher neu.

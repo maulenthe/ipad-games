@@ -35,7 +35,7 @@ test('AF colours: face Boden −3 … −6 L*, rock edge L* 55–62 (lighter tha
 });
 
 test('AF1: a chain of rock blocks on the top edge – no fixed step, jutting a little onto the plateau', () => {
-  const blocks = edgeBlocks(map, h, at, [0, 1], T, H.rock);
+  const blocks = edgeBlocks(map, h, at, [0, 1], T, { ...H.rock, row2: null }); // the top row (AJ2 adds a second one)
   assert.ok(blocks.length >= (h / H.rock.every) * 0.7 && blocks.length <= (h / H.rock.every) * 1.3, `${blocks.length} blocks`);
   const top = (c0 + w) * T;
   for (const b of blocks) {
@@ -167,4 +167,79 @@ test('AF2: the domes by day have their roundness (light 0.16, shade 0.18)', () =
   const f = THEME.biomes.mountainDay.feature;
   assert.equal(f.light, 'rgba(255,255,255,0.16)');
   assert.equal(f.shade, 'rgba(30,40,45,0.18)');
+});
+
+/** CIE L*, a*, b* hue angle (°) of '#rrggbb' (D65). */
+const hue = (hex) => {
+  const n = parseInt(hex.slice(1), 16);
+  const f = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  const [r, g, b] = [16, 8, 0].map((s) => f(((n >> s) & 255) / 255));
+  const X = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047, Y = 0.2126 * r + 0.7152 * g + 0.0722 * b, Z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883;
+  const k = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+  return (Math.atan2(200 * (k(Y) - k(Z)), 500 * (k(X) - k(Y))) * 180) / Math.PI;
+};
+
+/** A canvas stand-in that records fillRect boxes (with their fill style) and arc counts. */
+function recorder() {
+  const rects = [];
+  let arcs = 0;
+  const ctx = new Proxy({}, {
+    get(o, k) {
+      if (k in o) return o[k];
+      if (k === 'createLinearGradient') return () => ({ stops: [], addColorStop(at, c) { this.stops.push([at, c]); } });
+      if (k === 'fillRect') return (x, y, w2, h2) => rects.push({ style: o.fillStyle, x, y, w: w2, h: h2 });
+      if (k === 'arc') return () => { arcs++; };
+      return () => {};
+    },
+    set(o, k, v) { o[k] = v; return true; },
+  });
+  return { ctx, rects, arcs: () => arcs };
+}
+
+// ART AJ (Art 16.12.): „Grünes Tal, steinerne Höhe“ – the plateau is stone, the slope a ramp between the colours.
+test('AJ1: the plateau is stone heath – valley L* ±1, hue ≥ 18° away; from the edge to the map border, fading in the south', async () => {
+  const { drawPlateau } = await import('../src/slopeview.js');
+  const D = biomeOf(map.look);
+  const P = H.plateau;
+  assert.ok(Math.abs(Lstar(P.color) - Lstar(D.ground)) <= 1, `L* ${Lstar(P.color).toFixed(1)} vs ${Lstar(D.ground).toFixed(1)}`);
+  const dh = Math.abs(hue(P.color) - hue(D.ground));
+  assert.ok(dh >= 18, `hue ${dh.toFixed(1)}°`);
+  const { ctx, rects, arcs } = recorder();
+  drawPlateau(ctx, map, T);
+  const [stone, fade] = rects;
+  assert.equal(stone.style, P.color);
+  assert.deepEqual([stone.x, stone.y, stone.x + stone.w, stone.y + stone.h], [(c0 + w) * T, 0, map.cols * T, (r0 + h) * T], 'col ≥ 19, rows 0–15');
+  assert.deepEqual([fade.x, fade.y, fade.x + fade.w, fade.y + fade.h], [c0 * T, (r0 + h) * T, map.cols * T, (r0 + h + P.fade) * T], 'rows 16–18 east of col 15');
+  assert.equal(rects.length, 2, 'the north end lies on the map border: no fade there');
+  const tiles = (map.cols - c0 - w) * h;
+  const grit = arcs();
+  assert.ok(grit >= tiles * 0.8 / P.grit.per && grit <= tiles * 1.4 / P.grit.per, `${grit} grit dots on ${tiles} tiles`);
+  assert.ok((grit * Math.PI * (P.grit.d[1] / 2) ** 2) / tiles <= 0.04, 'grit ≤ 4 % of the plateau');
+});
+
+test('AJ2: the face ramps from the edge colour to the valley; a second, shorter row of rocks lies downhill', () => {
+  const D = biomeOf(map.look);
+  const dFace = Lstar(H.face) - Lstar(D.ground);
+  assert.ok(dFace <= -3 && dFace >= -6, `face ${dFace.toFixed(1)}`);
+  const blocks = edgeBlocks(map, h, at, [0, 1], T, H.rock);
+  const top = (c0 + w) * T;
+  const low = blocks.filter((b) => Math.max(...b.map(([x]) => x)) <= top);
+  assert.ok(low.length >= blocks.length / 4 && low.length < blocks.length / 2, `${low.length} of ${blocks.length} blocks in the second row`);
+  for (const b of low) assert.ok(Math.min(...b.map(([x]) => x)) >= top - (H.rock.row2.down + 0.4) * T, 'just under the edge');
+  const { ctx, rects } = recorder();
+  drawSlopes(ctx, map, T);
+  const shade = rects.find((r) => r.style?.stops?.[0]?.[1] === H.shade.color);
+  assert.ok(shade, 'a shadow band under the edge');
+  assert.ok(Math.abs(shade.w - H.shade.w * T) < 1e-6 && Math.abs(shade.x - (top - H.shade.w * T)) < 1e-6, 'downhill (west) of the edge');
+});
+
+test('AJ3: the domes are cardboard layers – at most 4, the top ≤ ground + 6 L*, no contour line', () => {
+  const f = THEME.biomes.mountainDay.feature;
+  assert.equal(f.line, null);
+  assert.ok(f.rings <= 4);
+  const a = Number(f.layer.match(/[\d.]+\)$/)[0].slice(0, -1));
+  const D = biomeOf(map.look);
+  const top = D.ground.slice(1).match(/../g).map((x) => parseInt(x, 16)).map((c) => Math.round(255 - (255 - c) * (1 - a) ** f.rings));
+  const dL = Lstar(`#${top.map((c) => c.toString(16).padStart(2, '0')).join('')}`) - Lstar(D.ground);
+  assert.ok(dL > 2 && dL <= 6, `top layer +${dL.toFixed(1)} L*`);
 });

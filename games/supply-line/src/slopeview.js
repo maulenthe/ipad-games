@@ -1,7 +1,7 @@
 import { THEME, tint } from './theme.js';
 import { CONFIG } from './config.js';
 import { TERRAIN } from './sim/map.js';
-import { edgeBlocks, gullies, screeBand, drawRocks, drawStones } from './mountainview.js';
+import { edgeBlocks, gullies, screeBand, drawRocks, drawStones, tileHash } from './mountainview.js';
 
 /** Downhill direction of a map's slopes as a unit step in tiles (map.slopeFall, default south). */
 export function slopeFall(map) {
@@ -128,12 +128,19 @@ function drawSlopeDay(g, map, rect, T, H) {
   const v1 = inside([s1x, s1y]) ? B - H.soft : B;
   const [tx, ty] = at(0, 0);
   const [bx, by] = at(D, 0);
+  // ART AJ2: a ramp from the face colour at the edge to the valley ground at the foot (no step at the foot)
   const foot = g.createLinearGradient(tx * T, ty * T, bx * T, by * T);
   foot.addColorStop(0, H.face);
-  foot.addColorStop(1 - H.soft / D, H.face);
   foot.addColorStop(1, tint(H.face, 0));
   g.fillStyle = foot;
   g.fillRect(...box(0, D, v0, v1));
+  // POLISH AF rest: a shadow band just under the edge, downhill – the land steps down here
+  const [sx, sy] = at(H.shade.w, 0);
+  const shade = g.createLinearGradient(tx * T, ty * T, sx * T, sy * T);
+  shade.addColorStop(0, H.shade.color);
+  shade.addColorStop(1, tint(H.shade.color, 0));
+  g.fillStyle = shade;
+  g.fillRect(...box(0, H.shade.w, 0, B));
   for (const [va, vb] of [[v0, 0], [v1, B]]) {
     if (va === vb) continue;
     const [ax, ay] = at(0, va);
@@ -154,6 +161,61 @@ function drawSlopeDay(g, map, rect, T, H) {
   drawStones(g, screeBand(map, B, at, T, H.scree, 21), H.scree);
   drawRocks(g, edgeBlocks(map, B, at, along, T, H.rock), T, H.rock);
   g.restore();
+}
+
+/**
+ * ART AJ1 „Steinheide“ (Bergpass by day): the plateau above each slope – from the top edge to the map border, along the
+ * slope's breadth – in the stone colour, fading over `fade` tiles where the slope ends inside the map (the height runs
+ * out flat); grit dots on it. Drawn over the ground and under fields, path and pieces.
+ */
+export function drawPlateau(g, map, T) {
+  const P = THEME.slopeArtDay.plateau;
+  for (const rect of map.slopes ?? []) {
+    const [c0, r0, w, h] = rect;
+    const [fx, fy] = slopeFall(map);
+    const { at, D, B } = slopeFrame(map, rect);
+    const X = fx > 0 ? c0 : fx < 0 ? map.cols - c0 - w : fy > 0 ? r0 : map.rows - r0 - h; // top edge → map border
+    if (!(X > 0)) continue;
+    const box = (u0, u1, v0, v1) => {
+      const [ax, ay] = at(u0, v0);
+      const [bx, by] = at(u1, v1);
+      return [Math.min(ax, bx) * T, Math.min(ay, by) * T, Math.abs(bx - ax) * T, Math.abs(by - ay) * T];
+    };
+    g.fillStyle = P.color;
+    g.fillRect(...box(-X, 0, 0, B));
+    for (const [vEnd, dir] of [[0, -1], [B, 1]]) {
+      const [ex, ey] = at(0, vEnd);
+      if (ex <= 0 || ey <= 0 || ex >= map.cols || ey >= map.rows) continue; // this end lies on the map border
+      const [ax, ay] = at(-X, vEnd);
+      const [bx, by] = at(-X, vEnd + dir * P.fade);
+      const fade = g.createLinearGradient(ax * T, ay * T, bx * T, by * T);
+      fade.addColorStop(0, P.color);
+      fade.addColorStop(1, tint(P.color, 0));
+      g.fillStyle = fade;
+      g.fillRect(...box(-X, D, Math.min(vEnd, vEnd + dir * P.fade), Math.max(vEnd, vEnd + dir * P.fade)));
+    }
+    // grit: about one dot per `per` tile², placed by the tile hash (never a grid), none on the path
+    const G = P.grit;
+    g.fillStyle = G.color;
+    g.globalAlpha = G.alpha;
+    g.beginPath();
+    for (let u = 0; u < X; u++) {
+      for (let v = 0; v < B; v++) {
+        const [c, r] = at(-u - 1, v).map(Math.floor);
+        if (map.terrainAt(c, r) === TERRAIN.path) continue;
+        const n = Math.floor(1 / G.per + tileHash(c, r, 121));
+        for (let k = 0; k < n; k++) {
+          const x = (c + tileHash(c, r, 122 + k)) * T;
+          const y = (r + tileHash(c, r, 125 + k)) * T;
+          const d = (G.d[0] + tileHash(c, r, 128 + k) * (G.d[1] - G.d[0])) * T;
+          g.moveTo(x + d / 2, y);
+          g.arc(x, y, d / 2, 0, Math.PI * 2);
+        }
+      }
+    }
+    g.fill();
+    g.globalAlpha = 1;
+  }
 }
 
 /**

@@ -292,7 +292,7 @@ test('Y step 2: the mountain maps draw mountainDay and keep the biome', async ()
   assert.ok(k >= 1.05 && k <= 1.20, `haze outside : inside ${k.toFixed(2)}`);
   assert.equal(D.feature.kind, 'domes');
   assert.ok(D.feature.rings >= 3 && D.feature.rings <= 4 && D.feature.max <= 3, 'Q3: 3–4 rings, ≤ 3 domes');
-  assert.ok(contrast(D.feature.line, D.ground) >= 3, 'contour line colour reads on the rock');
+  assert.ok(D.feature.layer && !D.feature.line, 'ART AJ3: the rings are layers with light and shadow edges, no contour line');
 });
 
 // ART AF1 (15.12.) replaced the day hachures with a rock edge (mountain-day.test.js).
