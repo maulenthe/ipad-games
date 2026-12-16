@@ -10,6 +10,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [SOFORT] (QA, 2026-12-16) **Tutorial-Karte verdeckt „Bauen“ (Kronland, Nacht 1, Schritt 1/5, v0.143.0, 1180 × 820).** Die Karte „Erste Nacht · 1 / 5“ sagt „Tippe auf „Bauen““. Die Karte liegt unten links genau über dem Knopf „Bauen“ (14/758, 96 × 48 px). Am Mittelpunkt des Knopfs liegt „Tutorial überspringen“ (`elementFromPoint`). Ein Tipp dorthin beendet das Tutorial, statt das Bau-Menü zu öffnen. Erwartung: Der Knopf, den der Schritt nennt, ist frei und tippbar. Vorschlag: Karte über „Bauen“ setzen oder nach rechts schieben, solange der Schritt „Bauen“ verlangt; Test mit `elementFromPoint` für jeden Schritt. Nebenbefund Hügel (v0.143.0): Das Schild „▲ +45“ steht auf der Kuppe und verdeckt die Herde; ich sehe nur 1 von 3 Schafen.
+
 
 
 
