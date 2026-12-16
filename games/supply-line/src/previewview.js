@@ -6,6 +6,9 @@ import { t, LOCALE } from './i18n.js';
 import { previewRow, coverGoldText, coverStep, coverSeconds, scopedHead } from './wavebar.js';
 import { enemyIcon, jumpBadge, keepBar, needBarEl, COVER_ADVICE, PREVIEW_MORE, previewCount, previewCoverShown, moreWarn, finaleChip } from './uiparts.js';
 
+/** QA-SOFORT 16.12.: „mit deinen Türmen, wenn du die Bauphase abwartest“ over the cause when calling now costs more. */
+const condLine = (supply) => (supply.cond ? [el('small', {}, supply.cond)] : []);
+
 /**
  * args: the arguments of ui.setPreview [label, items, piers, ratio, cover, more, supply, steer, finale].
  * open: the „Details“ part is open. onFold: a tap on the head. onMore: a tap on „Details“.
@@ -71,12 +74,13 @@ export function previewNodes([label, items, piers, ratio, cover, more, supply0, 
         // Erstspieler-Pass (CEO 03.12.): the word names where the tap leads („Labor ›“, „Forschung ›“, „HQ ›“).
         el('b', {}, supply.text), ...jumpBadge(supply), el('span', { class: 'sgo' }, supply.go ?? t('Zeigen ›')), ...keepBar(supply),
         // QA 2026-12-02 (Kohlental W6/W7): a forecast with lost lives names the cause first.
+        ...condLine(supply),
         ...(supply.cause ? [el('small', { class: 'need' }, supply.cause)] : []),
         ...(supply.need ? [needBarEl(supply.need)] : []),
         // v0.108.0: on Normal the forecast has no step (hint null) – no empty line, no „null“.
         ...(supply.hint ? [el('small', { class: 'act' }, supply.hint)] : []))
       : el('span', { class: `chip supply ${supply.ok ? 'ok' : supply.level ?? 'low'}` },
-        el('b', {}, supply.text), ...jumpBadge(supply), ...keepBar(supply), ...(supply.cause ? [el('small', { class: 'act' }, supply.cause)] : []),
+        el('b', {}, supply.text), ...jumpBadge(supply), ...keepBar(supply), ...condLine(supply), ...(supply.cause ? [el('small', { class: 'act' }, supply.cause)] : []),
         ...(supply.hint ? [el('small', {}, supply.hint)] : []))] : []),
     // POLISH 1.1 (CEO 03.12., Kohlental W10): idle gold as upgrades holds the wave – a tap shows the first tower.
     ...(supply?.gold ? [supply.gold.id != null ? el('button', { class: 'chip supply go ok goldplan', 'aria-label': supply.gold.text, onclick: () => handlers.onAlertTap?.(supply.gold.id) },

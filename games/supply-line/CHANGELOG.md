@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.359.9 – 2026-12-16 · Die Prognose nennt ihre Bedingung
+- **„Prognose: 3 von 16 ♥ bleiben“ neben „jetzt ✗ Niederlage“ widerspricht sich nicht mehr.** Kostet früh rufen mehr als die Prognose, steht unter der Prognose zuerst „mit deinen Türmen, wenn du die Bauphase abwartest“, dann die Ursache. Kostet früh rufen gleich viel, bleibt die Zeile weg. Wie schon bei „✓ hält“ (v0.359.7).
+
 ## v0.359.8 – 2026-12-16 · Viele Gegner, ruhiges Bild
 - **Volle Wellen kosten weniger Kraft.** Das Spiel malt den festen Körper eines Gegners (Kopf der Läufer und Schildträger, Schwarm, Käfer-Panzer, Flieger, Heiler) jetzt einmal und setzt ihn danach nur noch ein. Beine, Aufzugschlüssel, Flügel und Propeller bewegen sich weiter wie bisher. Das Bild sieht gleich aus.
 - Gemessen auf dem Eisenkessel in Welle 15 (63 Gegner, Retina, Chromium ohne Grafikkarte): Gegner je Bild 2,5 → 1,3 ms, das ganze Bild 9,9 → 8,2 ms.

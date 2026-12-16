@@ -1114,7 +1114,7 @@ function withJump(sp) {
 // Code-Atlas Scheibe 15/16: front break, path coverage, edge signs and the alarm (src/mapwatch.js).
 const mapWatch = createMapWatch(ui, cam, () => state);
 const { front, cover, alarm } = mapWatch;
-const supplyPreview = createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice, slowStep, goldPreview, checkedNow });
+const supplyPreview = createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice, slowStep, goldPreview, checkedNow, callForecast });
 
 /** Camera glides to the gate of exit route `route`; the view shows the last stretch of the path before it. */
 function glideToGate(route) {

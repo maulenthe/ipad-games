@@ -36,3 +36,18 @@ test('QA-SOFORT 16.12. (Gletscher W21): a holding forecast with dry towers names
   assert.equal(out.cause, FORECAST_OK_HINT, '„… wenn du die Bauphase abwartest“ first, as beside „jetzt ✗ Niederlage“');
   assert.equal(out.hint, 'Granaten 16 % der Zeit leer · kostet kein ♥');
 });
+
+test('QA-SOFORT 16.12. (Gletscher W20): „14 von 16 ♥ bleiben“ names the condition when calling now costs more', async () => {
+  const { createSupplyPreview } = await import('../src/supplypreview.js');
+  const { FORECAST_OK_HINT } = await import('../src/wavebar.js');
+  const st = { wave: 19, lives: 16, buildings: [], mapId: 'gletscher', netRev: 0 };
+  const f = { wave: 20, ok: false, lives: 2, fatal: false, lost: 30, demand: { good: 'grenades', need: 90, made: 60 } };
+  const run = (now) => createSupplyPreview({ fc: { shown: f }, cover: { shown: null }, advise: () => false, crossbowFix: () => null,
+    duelAdvice: () => null, slowStep: () => null, goldPreview: () => null, checkedNow: () => undefined, callForecast: () => now })(st);
+  assert.equal(run({ wave: 20, fatal: true, lives: 16 }).cond, FORECAST_OK_HINT, 'jetzt ✗ Niederlage');
+  assert.equal(run({ wave: 20, fatal: false, lives: 9 }).cond, FORECAST_OK_HINT, 'jetzt ✗ −9 ♥');
+  assert.equal(run({ wave: 20, fatal: false, lives: 2 }).cond, undefined, 'calling now costs the same: no extra line');
+  assert.equal(run(null).cond, undefined, 'the call-now copies still run');
+  f.fatal = true;
+  assert.equal(run({ wave: 20, fatal: true, lives: 16 }).cond, undefined, 'a defeat either way needs no condition');
+});

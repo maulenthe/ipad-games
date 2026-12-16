@@ -23,10 +23,11 @@ function airAmmo(st, air) {
 
 /**
  * deps: fc (forecast run state, `fc.shown`), cover (map watch, `cover.shown`), advise() (build steps on this
- * difficulty), crossbowFix(), duelAdvice(), slowStep(st, f), goldPreview(f), checkedNow().
+ * difficulty), crossbowFix(), duelAdvice(), slowStep(st, f), goldPreview(f), checkedNow(), callForecast() (the price of calling
+ * now, forecastrun.js; null while it runs).
  * Returns supplyPreview(st) – the preview's supply line for the next wave, or null.
  */
-export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice, slowStep, goldPreview, checkedNow }) {
+export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice, slowStep, goldPreview, checkedNow, callForecast }) {
   /** QA 04.12.: the cause text when the chain of `good` has a worked-out or unlinked maker, else null. */
   const brokenMemo = { key: '', text: null, pole: null };
   function brokenChain(st, good) {
@@ -131,6 +132,10 @@ export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice
             if (CONFIG.buildings[tw]?.tower?.air && isUnlocked(st, tw)) Object.assign(out, { show: true, pole: { tower: tw, air: true, field: true }, go: `${CONFIG.buildings[tw].short} ›` });
           }
         }
+        // QA-SOFORT 16.12. (Gletscher W20: „14 von 16 ♥ bleiben“ beside „jetzt ✗ Niederlage“): when calling now costs more,
+        // the condition stands first, as at „✓ hält“.
+        const now = f.fatal ? null : callForecast?.();
+        if (now && (now.fatal || now.lives > f.lives)) out.cond = FORECAST_OK_HINT;
         return out;
       }
       // QA 07.12. (Kohlental W10–W13, „Prognose: 4 % leer“ and a rat without effect): a wave that costs no life holds.
