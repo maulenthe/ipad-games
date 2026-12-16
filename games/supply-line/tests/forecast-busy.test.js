@@ -22,8 +22,14 @@ function run(s) {
 
 /** Steps the forecast run like the frame loop (checkSeconds apart) until the call price is there. */
 function settle(r, t0) {
+  // CEO 16.12.: on a loaded CI runner one slice can eat the whole 4 ms frame, so the refresh (every 12 steps here,
+  // 180 real frames on the iPad) restarts the job before the call price gets any time. The test checks keys, not budgets.
+  const frameMs = CONFIG.forecast.frameMs;
+  CONFIG.forecast.frameMs = 1e3;
   let now = t0;
-  for (let i = 0; i < 20000 && !r.callForecast(); i++) { now += CONFIG.forecast.checkSeconds; r.updateForecast(now); }
+  try {
+    for (let i = 0; i < 20000 && !r.callForecast(); i++) { now += CONFIG.forecast.checkSeconds; r.updateForecast(now); }
+  } finally { CONFIG.forecast.frameMs = frameMs; }
   return now;
 }
 
