@@ -128,11 +128,16 @@ export const inForest = (forests, x, y) => inLobes(forests, x, y, CONFIG.map.for
 export const hillReach = (h, a) => lobeReach(h, a, CONFIG.map.hillLobes, hillAim(h));
 export const hillGap = (hills, x, y) => lobeGap(hills, x, y, CONFIG.map.hillLobes, hillAim);
 
+/** NK-187: rock field k = [x, y, r] as a grown outcrop. */
+export const rockReach = (k, a) => lobeReach(k, a, CONFIG.map.rockLobes);
+export const rockGap = (rocks, x, y) => lobeGap(rocks, x, y, CONFIG.map.rockLobes);
+export const inRocks = (rocks, x, y) => inLobes(rocks, x, y, CONFIG.map.rockLobes);
+
 /** Ground type at a point: water (river, sea or bog pool), rock, forest, hill or meadow. */
 export function groundAt(terrain, x, y) {
   if (distToPolyline(terrain.river.pts, x, y) < terrain.river.width / 2) return 'water';
   if (terrain.pools && edgeDistance(terrain.pools, x, y) < 0) return 'water';
-  if (edgeDistance(terrain.rocks, x, y) < 0) return 'rock';
+  if (inRocks(terrain.rocks, x, y)) return 'rock';
   if (inForest(terrain.forests, x, y)) return 'forest';
   if (inLobes(terrain.hills, x, y, CONFIG.map.hillLobes, hillAim)) return 'hill';
   return 'meadow';
@@ -158,7 +163,7 @@ export function siteExists(terrain, type) {
 function isOpen(terrain, x, y) {
   const r = terrain.openRadius;
   return groundAt(terrain, x, y) === 'meadow' && forestGap(terrain.forests, x, y) >= r
-    && edgeDistance(terrain.rocks, x, y) >= r && distToPolyline(terrain.river.pts, x, y) >= r + terrain.river.width / 2;
+    && rockGap(terrain.rocks, x, y) >= r && distToPolyline(terrain.river.pts, x, y) >= r + terrain.river.width / 2;
 }
 
 /** Bonus a building of this type gets at (x, y): { effect, amount, active }. */
@@ -206,7 +211,8 @@ export function checkGround(state, terrain, type, x, y) {
   if (roadNear(state.paths, x, y, terrain.roadClearance)) return 'Halte die Straße frei.';
   const need = NEEDS[type];
   const circles = terrain[need?.circles] ?? [];
-  if (need && (need.circles === 'forests' ? forestGap(circles, x, y) : edgeDistance(circles, x, y)) > terrain.nearRadius) {
+  const gapTo = need?.circles === 'forests' ? forestGap : need?.circles === 'rocks' ? rockGap : edgeDistance;
+  if (need && gapTo(circles, x, y) > terrain.nearRadius) {
     return CONFIG.buildings[type].name + ' braucht einen Platz ' + need.label + '.';
   }
   return null;

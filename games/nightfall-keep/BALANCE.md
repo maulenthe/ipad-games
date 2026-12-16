@@ -2,6 +2,10 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-16 – v0.147.0, NK-187 Felsfelder (NK-Lead), Normal, Seeds 1–4, alle Karten
+
+Vorher (v0.146.0) und nachher gleich: passiv 0/4 auf jeder Karte; `siegeBot` 4/4 überall, Dornwald 3/4. Die Felsfläche wird kleiner (nie über den alten Kreis), Wege und Steinmetz-Plätze ändern sich kaum.
+
 ## 2026-12-16 – v0.145.0, NK-185 Hügel als Höhenzüge (NK-Lead), Weidenfurt „Anspruchsvoll“, Seeds 1–12
 
 `siegeBot` gewonnen: vorher 8/12 (Seeds 1–5: 3/5). Grat ohne Ausrichtung, im alten Kreis: 5/12 (Hügelplatz an der Straße 7–18 px weiter weg). Sporn zur Straße mit `grow` 1,15: 10/12 (zu leicht). Gewählt `grow` 1,05 (Sporn ≈ alter Kreis): 8/12, Seeds 1–5: 3/5. Fläche je Hügel 0,7–1,0 × alter Kreis. Ringwahl: Dornwald Seed 1 bietet jetzt nur einen Ring (der billige schützt alles); der Test nutzt Nachtzinne.

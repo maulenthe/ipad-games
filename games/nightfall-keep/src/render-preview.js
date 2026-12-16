@@ -4,7 +4,7 @@ import { synergyText } from './drawing.js';
 import { THEME, alpha } from './theme.js';
 import { buildRadius, hillGap, siteNeed, siteRule } from './sim/terrain.js';
 import { drawWallLine } from './render-walls.js';
-import { forestOutline, hillOutline } from './landscape.js';
+import { forestOutline, hillOutline, rockOutline } from './landscape.js';
 
 const A = THEME.accent;
 const TAU = Math.PI * 2;
@@ -36,6 +36,7 @@ export function createPreviewPainter(ctx, { glow, drawBadge }) {
       if (hills && state.slots.some(s => s.building && !s.building.ruined && s.kind !== 'wall' && hillGap([c], s.x, s.y) < 0)) continue;
       if (forest) forestOutline(ctx, c, 1, 0, 0, pad); // NK-182: the ring follows the forest's bays
       else if (hills) hillOutline(ctx, c); // NK-185: and the hill's ridge
+      else if (need?.circles === 'rocks') rockOutline(ctx, c, 1, 0, 0, pad); // NK-187: and the rock field's tongues
       else { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); }
       ctx.stroke();
       if (x < sheetEdge && (!p || Math.hypot(p.x - x, p.y - y) > r)) {

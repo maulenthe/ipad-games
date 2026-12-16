@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.146.0',
+  version: '0.147.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -392,6 +392,8 @@ export const CONFIG = {
     // Aimed waves (third entry true) point the long, full end – the spur – at the nearest road.
     // grow: the spur reaches about the old circle, so the tower spot by the road stays (Balance 16.12., BALANCE.md).
     hillLobes: { depth: 0.3, grow: 1.05, waves: [[2, 0.6, true], [1, 0.25, true], [3, 0.15]] },
+    // NK-187: rock fields with tongues and bays instead of discs (never past the old circle, so no spot is lost by them).
+    rockLobes: { depth: 0.32, waves: [[2, 0.55], [3, 0.3], [5, 0.15]] },
     enemyCardSeconds: 4, // a tapped enemy's card stays this long (night)
   },
 

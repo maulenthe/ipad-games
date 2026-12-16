@@ -395,6 +395,10 @@ export const THEME = {
   // QA 13.12.: smoke over each camp by day; puffs and rise (px) go from the lightest to the heaviest attack.
   // NK-168 stones (boulder in landscape.js): corners, radius range (× size), squash of the outline, flat foot (× size),
   // soft corner (× size), lit top face (offset × size, scale), bright facet (offset, scale), crack from this size on.
+  // NK-187 rock fields: stones along the long axis (sizes × r: big in the middle, small at the tips; along/side × reach/r),
+  // pebbles on the rim (rim = share of the reach, pebble size px), and the floor layers' alpha.
+  rockField: { stones: 5, big: 0.4, small: 0.2, along: 0.62, side: 0.14, pebbles: 8, rim: [0.72, 0.9], pebble: [3, 5.5],
+    shadowAlpha: 0.22, floorAlpha: 0.5, screeAlpha: 0.35, litAlpha: 0.3 },
   rock: { corners: 7, round: [0.74, 1.1], squash: 0.78, foot: 0.5, soft: 0.14, top: [-0.1, -0.16], topScale: 0.74,
     lit: [-0.3, -0.32], litScale: 0.34, crackFrom: 7 },
   // NK-168 soft smoke puffs (drawPuff in drawing.js): picture size, night steps, size factor (the soft edge looks smaller),

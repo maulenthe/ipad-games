@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.147.0 · 2026-12-16 · Felsfelder
+
+- Felsen sind keine runden Flecken mehr. Jedes Felsfeld hat Zungen und Buchten, eine Geröllfläche und große Steine in der Mitte, kleine an den Spitzen.
+- Du siehst jetzt genau, wo der Fels endet: In einer Bucht darfst du bauen, auf dem Geröll nicht. Gegner gehen um dieselbe Form herum.
+- Der Steinmetz misst seinen Abstand zum sichtbaren Rand. Der gestrichelte Ring beim Bauen folgt dem Felsfeld.
+
 ## v0.146.0 · 2026-12-16 · Das Schild zeigt den besten Platz
 
 - Das Hügel-Schild „▲ +45“ steht jetzt an der Spitze des Sporns, nahe an der Straße. Eine goldene Nadel markiert den Bauplatz darunter: Dort steht ein Turm auf dem Hügel und wacht direkt über den Weg.

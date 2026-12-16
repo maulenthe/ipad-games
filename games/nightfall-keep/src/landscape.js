@@ -2,7 +2,7 @@
 // Draws only, never changes state. Everything is derived from config and the slots.
 import { THEME, mix, alpha } from './theme.js';
 import { oval } from './drawing.js';
-import { groundAt, distToPolyline, iceRoad, roadCrossings, forestReach, forestGap, hillAim, hillGap, hillReach } from './sim/terrain.js';
+import { groundAt, distToPolyline, iceRoad, roadCrossings, forestReach, forestGap, hillAim, hillGap, hillReach, rockGap, rockReach } from './sim/terrain.js';
 import { linkedPairs } from './sim/synergies.js';
 import { paintCoast } from './coast.js';
 import { paintBoardwalks, paintMoor, paintPeat } from './moor.js';
@@ -130,6 +130,8 @@ function lobeOutline(c, s, reach, k, dx, dy, pad, fresh) {
 }
 /** NK-182: forest f = [x, y, r] with its bays and tongues (`forestReach`). */
 export const forestOutline = (c, f, k = 1, dx = 0, dy = 0, pad = 0) => lobeOutline(c, f, forestReach, k, dx, dy, pad, true);
+/** NK-187: rock field k = [x, y, r] with its tongues (`rockReach`). */
+export const rockOutline = (c, k, s = 1, dx = 0, dy = 0, pad = 0) => lobeOutline(c, k, rockReach, s, dx, dy, pad, true);
 /** NK-185: hill h = [x, y, r] as a ridge (`hillReach`) – the build rule and the picture share this edge. */
 export const hillOutline = (c, h, k = 1, dx = 0, dy = 0, pad = 0, fresh = true) => lobeOutline(c, h, hillReach, k, dx, dy, pad, fresh);
 
@@ -405,6 +407,44 @@ function riverBanks(c, river, t) {
       if (rnd(j, 9) < 0.35) oval(c, x + 1, y - 15, 1.6, 3.2, col('trunk', t));
     }
   }
+}
+
+/** NK-187: the stones of rock field k = [x, y, r] (seed i) as [x, y, size], back to front: big stones along the long axis
+ *  (the direction of the longest reach), smaller ones towards its tips, pebbles near the rim. All inside the field's edge. */
+export function rockField(k, i) {
+  const F = THEME.rockField;
+  const [x, y, r] = k;
+  let a = 0;
+  for (let n = 1; n < 36; n++) if (rockReach(k, n / 36 * TAU) > rockReach(k, a)) a = n / 36 * TAU;
+  const [ux, uy] = [Math.cos(a), Math.sin(a)];
+  const [far, back] = [rockReach(k, a), rockReach(k, a + Math.PI)];
+  const out = [];
+  for (let n = 0; n < F.stones; n++) {
+    const f = n / (F.stones - 1) * 2 - 1; // −1 back … 1 front tip
+    const along = f * (f < 0 ? back : far) * F.along; const side = (rnd(i, 400 + n) - 0.5) * 2 * F.side * r;
+    const size = r * (F.big - (F.big - F.small) * Math.abs(f)) * (0.85 + rnd(i, 420 + n) * 0.3);
+    out.push([x + ux * along - uy * side, y + uy * along + ux * side, size]);
+  }
+  for (let n = 0; n < F.pebbles; n++) {
+    const b = rnd(i, 440 + n) * TAU; const d = rockReach(k, b) * (F.rim[0] + rnd(i, 460 + n) * (F.rim[1] - F.rim[0]));
+    out.push([x + Math.cos(b) * d, y + Math.sin(b) * d, F.pebble[0] + rnd(i, 480 + n) * (F.pebble[1] - F.pebble[0])]);
+  }
+  return out.sort((p, q) => p[1] - q[1]);
+}
+
+/** NK-187: a rock field – a soft shadow, a scree floor in the field's shape (so the player sees where the rock ends),
+ *  a lighter patch towards the light, then the stones back to front. */
+function paintRockField(c, k, i, t) {
+  const F = THEME.rockField; const r = k[2];
+  c.fillStyle = col('rockShade', t, F.shadowAlpha);
+  rockOutline(c, k, 1.03, r * 0.05, r * 0.1); c.fill();
+  c.fillStyle = col('dirt', t, F.floorAlpha);
+  rockOutline(c, k); c.fill();
+  c.fillStyle = col('rock', t, F.screeAlpha);
+  rockOutline(c, k, 0.92); c.fill();
+  c.fillStyle = col('rockLight', t, F.litAlpha);
+  rockOutline(c, k, 0.6, -r * 0.12, -r * 0.16); c.fill();
+  for (const [x, y, s] of rockField(k, i)) boulder(c, x, y, s, t);
 }
 
 /** NK-168: outline of a stone of size s around (x, y): `n` corners on a squat ellipse with uneven radii and a flat foot.
@@ -698,12 +738,7 @@ export function paintLandscape(c, state, T, b, t, pal, live = false) {
   if (T.look === 'autumn') paintLeafCover(c, T, t, roads, reach);
   if (T.look === 'ford') paintWillows(c, T, t, roads, reach);
 
-  T.rocks.forEach(([x, y, r], i) => {
-    for (let k = 0; k < 6; k++) {
-      const a = rnd(i * 7 + k, 9) * TAU; const d = rnd(i * 7 + k, 10) * r * 0.62;
-      boulder(c, x + Math.cos(a) * d, y + Math.sin(a) * d * 0.8, r * (0.28 + rnd(i * 7 + k, 11) * 0.2), t);
-    }
-  });
+  T.rocks.forEach((k, i) => paintRockField(c, k, i, t));
 
   // Forests: a shady floor, then trees in natural clumps and a rim of bushes, ferns and mushrooms, back to front.
   T.forests.forEach((f) => {
@@ -723,9 +758,8 @@ export function paintLandscape(c, state, T, b, t, pal, live = false) {
 export function edgeGap(T, roads, x, y) {
   const M = THEME.meadowCalm;
   let d = Math.abs(distToPolyline(T.river.pts, x, y) - T.river.width / 2 - M.bank);
-  for (const set of [T.rocks, T.pools ?? []]) {
-    for (const [cx, cy, r] of set) d = Math.min(d, Math.abs(Math.hypot(x - cx, y - cy) - r));
-  }
+  for (const [cx, cy, r] of T.pools ?? []) d = Math.min(d, Math.abs(Math.hypot(x - cx, y - cy) - r));
+  for (const k of T.rocks) d = Math.min(d, Math.abs(rockGap([k], x, y)));
   for (const f of T.forests) d = Math.min(d, Math.abs(forestGap([f], x, y)));
   for (const h of T.hills) d = Math.min(d, Math.abs(hillGap([h], x, y)));
   for (const road of roads) d = Math.min(d, Math.abs(distToPolyline(road, x, y) - M.roadEdge));
