@@ -1881,6 +1881,7 @@ textarea {
   background: linear-gradient(90deg, var(--kc, var(--good)) 0 calc(var(--p, 0) * 100%), var(--line) 0); }
 .preview .chip.supply.fair .keep { --kc: var(--warn); }
 .preview .chip.supply.low .keep { --kc: var(--danger); }
+.preview .chip.supply.calc .keep { --kc: var(--muted); } /* QA 16.12.: the old bar while „rechnet neu …“ – grey, not „safe“ */
 .preview .btn.pmore { border-style: dashed; font-weight: 400; color: var(--text); margin: var(--space-1) 0 0; }
 .preview-mini { width: 336px; }
 .preview-mini b { color: var(--text); font-size: var(--fs-body); }

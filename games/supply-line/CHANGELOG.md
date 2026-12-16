@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.360.3 – 2026-12-16 · Die Vorschau sagt nur, was zählt
+- **„mit deinen Türmen, wenn du die Bauphase abwartest“ steht nur noch da, wenn früh rufen etwas kostet.** Bei „Prognose: ✓ hält“ stand die Zeile immer, auch wenn der Wellen-Knopf kein „jetzt ✗“ zeigte (Eisenkessel Welle 12). Jetzt gilt für jede Prognose dieselbe Regel wie seit v0.359.9 bei verlorenen Leben: Die Bedingung steht nur da, wenn du mit „jetzt rufen“ Leben verlierst. Sonst siehst du nur „✓ hält“ und, wenn Türme kurz leer stehen, „Bolzen 4 % der Zeit leer · kostet kein ♥“.
+- **Während die Vorschau neu rechnet, ist auch der Leben-Balken grau.** Nach einem Bau war die alte Prognose grau („rechnet neu …“), der Balken darunter aber noch grün. Grün liest sich als „sicher“ (Kohlental Welle 9).
+- Gemessen: Nach Schieben und Zoomen auf 1,6× malt das Spiel den Boden weiter aus dem fertigen Bild, in jedem Bild. Herangezoomt kostet ein Bild etwa 1–3 ms mehr als beim Start-Zoom (größere Figuren), herausgezoomt etwa 3 ms weniger.
+
 ## v0.360.2 – 2026-12-16 · Messung vor dem nächsten Plan
 - **Im Spiel ändert sich nichts.** Gemessen für die nächste Probe „Ein Plan mit Preis“: Auf Vorposten, Nordlager und Eisgang lohnt es sich vor dem Finale nie, Gold für später zu sparen – es gibt danach nichts mehr, was es kauft. Auf dem Nordlager hält aber schon **ein** Ausbau (Mörser auf Stufe 3, 320 Gold) das Finale so gut wie der ganze Plan, den der Ausblick heute nennt (1.200–1.720 Gold). Die nächste Probe nennt darum den kleinsten Plan, der hält.
 - Das Licht an der Front (Polarnacht) brennt bei fast jedem Bild des Gefechts; die Prüfung zählt die Lichtflecke jetzt mit.

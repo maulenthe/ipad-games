@@ -75,8 +75,12 @@ export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice
       // QA 04.12. (Ausgeschöpft W8): a broken chain (field worked out, maker outside the network) is named on every
       // difficulty – it is the cause, not a build advice („Holz fehlt: Das Feld ist leer. …“).
       const broken = f.ok || tell || !f.demand ? null : brokenChain(st, f.demand.good);
-      // QA-SOFORT 14.12. (Frostsee): the forecast waits out the build phase there, like the ★ line – the hint says so.
-      const hint = f.ok ? FORECAST_OK_HINT : fire ?? sstep?.text ?? broken ?? null;
+      // QA-SOFORT 16.12. (Gletscher W20/W21): when calling now costs more, the condition „… wenn du die Bauphase abwartest“
+      // stands first (`cond`). POLISH (QA 16.12., Eisenkessel W12: „✓ hält“ with the condition, but no „jetzt ✗“ on the
+      // call button): without that contrast the line is noise – also on a holding and a green forecast.
+      const now = f.fatal ? null : callForecast?.();
+      const cond = now && (now.fatal || now.lives > (f.lives ?? 0)) ? FORECAST_OK_HINT : undefined;
+      const hint = f.ok ? null : fire ?? sstep?.text ?? broken ?? null;
       // QA 2026-12-02 (Eisenkessel W10): demand against production as a bar, the build advice as a light part.
       // POLISH 1.1: idle gold that holds the wave as upgrades is the one advice (goldPreview).
       const gold = f.lives > 0 ? goldPreview(f) : null;
@@ -138,20 +142,16 @@ export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice
           // neu“ – two advices, one without a target): the button is the one advice.
           if (out.pole) out.gold = null;
         }
-        // QA-SOFORT 16.12. (Gletscher W20: „14 von 16 ♥ bleiben“ beside „jetzt ✗ Niederlage“): when calling now costs more,
-        // the condition stands first, as at „✓ hält“.
-        const now = f.fatal ? null : callForecast?.();
-        if (now && (now.fatal || now.lives > f.lives)) out.cond = FORECAST_OK_HINT;
+        if (cond) out.cond = cond; // QA-SOFORT 16.12. (Gletscher W20: „14 von 16 ♥ bleiben“ beside „jetzt ✗ Niederlage“)
         return out;
       }
       // QA 07.12. (Kohlental W10–W13, „Prognose: 4 % leer“ and a rat without effect): a wave that costs no life holds.
       // The head says so in ♥ terms; the dry share is the one small line, and no build step is offered.
       const holds = holdsView(f);
-      // QA-SOFORT 16.12. (Gletscher W21: „✓ hält“ beside „jetzt ✗ Niederlage“): the condition stands first, as on a green
-      // forecast; the dry share follows.
-      if (holds) return { ok: true, short: false, level: null, text: holds.text, keep: 1, cause: FORECAST_OK_HINT, hint: holds.cause, need: null, show: false, forecast: true, go: null };
+      // QA-SOFORT 16.12. (Gletscher W21: „✓ hält“ beside „jetzt ✗ Niederlage“): the condition first, then the dry share.
+      if (holds) return { ok: true, short: false, level: null, text: holds.text, keep: 1, cond, cause: holds.cause, hint: null, need: null, show: false, forecast: true, go: null };
       // Art 2026-12-03 (Rostfluss W12): „1 % leer“ is amber, red only from CONFIG.preview.forecastLowShare.
-      return { ok: f.ok, short: !f.ok, level: forecastLevel(f), text: forecastLine(f), hint, need, show: !f.ok && !!f.list?.length, forecast: true, go: goLabel(st, fire ? null : sstep) };
+      return { ok: f.ok, short: !f.ok, level: forecastLevel(f), text: forecastLine(f), cond: f.ok ? cond : undefined, hint, need, show: !f.ok && !!f.list?.length, forecast: true, go: goLabel(st, fire ? null : sstep) };
     }
     // QA 08.12. (Eisenkessel W14): the forecast of the new build phase still runs – say so, not the last wave's line.
     if (forecastable(st)) return { pending: true, ok: false, short: false, level: 'wait', text: t('Prognose rechnet …'), hint: null, show: false };

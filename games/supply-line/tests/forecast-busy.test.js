@@ -3,6 +3,7 @@
 // While a change of the player is measured, the old head stays grey with „rechnet neu …“ and the call price waits.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { playBot } from './helpers.js';
 import { applyAction } from '../src/sim/actions.js';
 import { buildingAt } from '../src/sim/buildings.js';
@@ -51,6 +52,8 @@ test('a build or upgrade hides the old forecast and the old call price until bot
   assert.equal(sp.go, null, 'no button to the old advice');
   assert.equal(sp.show, false);
   assert.equal(previewVerdict(null, sp).level, 'wait', 'the folded line says „Prognose rechnet“');
+  // POLISH (QA 16.12., Kohlental W9): the old lives bar is grey too – a green bar read as „safe“
+  assert.match(readFileSync(new URL('../style.css', import.meta.url), 'utf8'), /\.chip\.supply\.calc \.keep \{ --kc: var\(--muted\); \}/);
 
   settle(r, now);
   assert.equal(r.fc.shownKey, r.fc.key, 'measured again');
