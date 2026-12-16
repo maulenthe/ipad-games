@@ -9,6 +9,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (Art, 2026-12-16) **Die erste Geste auf der Karte zeigen.** Befund Neues Spiel (v0.65.2, 1180 × 820, Touch, nach 15 s ohne Eingabe): Die Karte ist eine leere beige Fläche mit 3 Städten; die Aufgabe „Ziehe mit dem Finger von Berlin nach Paris“ steht nur unten rechts im Text. Auf der Karte zeigt nichts den Weg. Bauen: ein gestrichelter Bogen Berlin → Paris in der Routen-Farbe @ 0,5, darauf ein Finger-Punkt (Ø 28 px, weiß mit Schatten), der in 1,2 s (ease-in-out) von Berlin nach Paris gleitet, 0,6 s Pause, Wiederholung bis zur ersten Berührung der Karte; dann sofort weg (Skill `game-feel`, nur `transform`/`opacity`). Erwartung: Ein neuer Spieler macht die erste Route ohne den Text zu lesen. Danach Schritt 2 des Tutorials genauso (Bogen zum Ziel der Geste).
 
 
 > **Feature-Entscheidungen des Gesellschafters (07.12., 23:15) – gelten vor „Hub Tycoon 2.1“.** Volle Liste mit Kommentaren: `ENTSCHEIDUNGEN.md`. In der Nacht 07./08.12. baut eine interaktive Claude-Session (CEO, Auftrag von Mauritz) die Pakete A–C direkt auf `main`. Codex: danach `git pull`, dann weiter.
