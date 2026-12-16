@@ -1,7 +1,7 @@
 // NK-102 walls: the wall line by stage on a bank of earth, and a gate wherever a road passes through it.
 // Draws only; `wallGates` is the pure layout (tested). Lit from the upper left like the rest of the village.
 import { THEME } from './theme.js';
-import { oval, drawPool, hitShake } from './drawing.js';
+import { oval, drawPool, drawStamp, hitShake } from './drawing.js';
 import { CONFIG } from './config.js';
 import { col, lanePoint, pal, rnd } from './landscape.js';
 import { intersection } from './sim/wall-line.js';
@@ -159,10 +159,32 @@ function drawBeam(ctx, x, y, look, t, now, seed) {
   ctx.restore();
 }
 
+// NK-190: a guard is one picture per facing and leg step (`guard.steps` steps from −1 to 1), the lantern is drawn live.
+const guardKeys = [[], []];
+
 /** A guard on the wall: helmet, blue tabard, spear; a lantern at night. `step` swings the legs while walking. */
 function drawGuard(ctx, x, y, face, step, t, now, seed) {
   const G = THEME.wall.guard;
-  ctx.save(); ctx.translate(x, y); ctx.scale(G.scale, G.scale);
+  const k = Math.round((step + 1) / 2 * (G.steps - 1));
+  const keys = guardKeys[face > 0 ? 1 : 0];
+  keys[k] ??= 'guard|' + face + '|' + k;
+  drawStamp(ctx, keys[k], x, y, t, paintGuard, (face > 0 ? 1 : -1) * (k + 1), G.box);
+  if (t > 0.05) {
+    // Lantern in the back hand: the guards' lights gather where the enemy strikes.
+    const by = -2 - Math.abs(k / (G.steps - 1) * 2 - 1) * 0.6;
+    const lx = x - face * 2.8 * G.scale; const ly = y + (by + 0.5) * G.scale;
+    const flicker = 0.85 + 0.15 * Math.sin(now * 11 + seed * 1.7);
+    drawPool(ctx, lx, ly + 3 * G.scale, G.lamp, G.lamp * 0.6, 0.8 * flicker * t);
+    oval(ctx, lx, ly, 1.5 * G.scale, 1.8 * G.scale, THEME.landscape.lamp);
+  }
+}
+
+/** The guard picture around (0, 0): `code` = ±(step index + 1), the sign is the facing. */
+function paintGuard(ctx, t, code) {
+  const G = THEME.wall.guard;
+  const face = Math.sign(code);
+  const step = (Math.abs(code) - 1) / (G.steps - 1) * 2 - 1;
+  ctx.save(); ctx.scale(G.scale, G.scale);
   const by = -2 - Math.abs(step) * 0.6;
   oval(ctx, 1.5, 3.2, 3.8, 1.6, col('hillShade', t, 0.4));
   oval(ctx, -1.2 + step * 1.2, 1.4, 1, 1.7, col('hood', t));
@@ -176,13 +198,6 @@ function drawGuard(ctx, x, y, face, step, t, now, seed) {
   ctx.beginPath(); ctx.moveTo(hx, by + 3); ctx.lineTo(hx, by - 12); ctx.stroke();
   ctx.fillStyle = col('helm', t);
   ctx.beginPath(); ctx.moveTo(hx, by - 15); ctx.lineTo(hx + 1.1, by - 11.5); ctx.lineTo(hx - 1.1, by - 11.5); ctx.closePath(); ctx.fill();
-  if (t > 0.05) {
-    // Lantern in the back hand: the guards' lights gather where the enemy strikes.
-    const lx = -face * 2.8; const ly = by + 0.5;
-    const flicker = 0.85 + 0.15 * Math.sin(now * 11 + seed * 1.7);
-    drawPool(ctx, lx, ly + 3, G.lamp / G.scale, G.lamp * 0.6 / G.scale, 0.8 * flicker * t);
-    oval(ctx, lx, ly, 1.5, 1.8, THEME.landscape.lamp);
-  }
   ctx.restore();
 }
 

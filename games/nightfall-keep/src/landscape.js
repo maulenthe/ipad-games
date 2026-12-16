@@ -1,7 +1,7 @@
 // NK 3.0 render-only landscape: grown terrain (static layer) and the living village (per frame).
 // Draws only, never changes state. Everything is derived from config and the slots.
 import { THEME, mix, alpha } from './theme.js';
-import { oval } from './drawing.js';
+import { clearStamps, oval } from './drawing.js';
 import { groundAt, distToPolyline, iceRoad, roadCrossings, forestReach, forestGap, hillAim, hillGap, hillReach, oreReach, poolGap, poolReach, rockGap, rockReach } from './sim/terrain.js';
 import { linkedPairs } from './sim/synergies.js';
 import { paintCoast } from './coast.js';
@@ -17,7 +17,9 @@ const looks = {};
 /** Switches the landscape colours to the map's own face (autumn, moor, winter). */
 function useLook(T) {
   const look = T.look;
-  L = !look ? THEME.landscape : (looks[look] ??= { ...THEME.landscape, ...THEME.looks[look] });
+  const next = !look ? THEME.landscape : (looks[look] ??= { ...THEME.landscape, ...THEME.looks[look] });
+  if (next !== L) clearStamps(); // NK-190: still pictures were painted in the colours of the old look
+  L = next;
 }
 export const col = (key, t, a = 1) => mix(L[key][0], L[key][1], t, a);
 /** The [day, night] colour pair of `key` in the current look. */

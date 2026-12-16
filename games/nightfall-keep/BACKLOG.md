@@ -174,7 +174,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 106. ~~**NK-188 Goldader und Moortümpel gewachsen (v0.148.0, 3.0 Punkt 2/6)**~~ – erledigt: `poolReach`/`poolGap`/`inPools` und `oreReach`/`oreGap` in `sim/terrain.js` (Werte `CONFIG.map.poolLobes`/`oreLobes`, nie über den alten Kreis) für Boden, Minen-Bedarf (`NEEDS[type].gap`), Wege (`blockedAt`) und `edgeGap`; `edgeDistance` gelöscht. Bild: `paintOreVein` in `landscape.js` (die Ader war vorher gar nicht gemalt), Tümpel `pool` in `moor.js` über `poolOutline`; Vorschau-Ring `oreOutline`. Tests in `moor.test.js`.
 102. ~~**NK-184 Herde im Bau-Geist (v0.149.0, QA-Spaß 16.12.)**~~ – erledigt: `herdLeaves(state, T, x, y)` in `village-animals.js` (gleiche Regel wie `free`: `THEME.village.clearBuilding` + `animals.spread` um den Weideplatz `hx, hy`), Schild unter der Vorschau in `render.js` (`THEME.herdSign`); Test in `hill-face.test.js`. Keine Rat-Zeile.
 
-### Übergabenotiz (2026-12-16, v0.149.0)
+107. ~~**NK-190 Ruhigeres Bild (v0.149.1, 60 FPS)**~~ – erledigt: `drawStamp`/`clearStamps` in `drawing.js` (Bild je Schlüssel und Tag/Nacht, Dämmerung legt Nacht darüber, `THEME.stamp`); stille Boden-Props (`STILL`, `drawProp` in `village-props.js`), Sockel (`drawPlinthAt`) und Mauerwachen (`paintGuard`, `guard.steps`) als Bilder; `useLook` leert den Vorrat. Graupass Nacht 9 je Bild: Ellipsen 809 → 400, Flächen 1055 → 629. Tests `stamp.test.js`.
+
+### Übergabenotiz (2026-12-16, v0.149.1)
 
 - **Wald, Hügel, Fels, Tümpel, Goldader:** Rand = `forestReach`/`hillReach`/`rockReach`/`poolReach`/`oreReach(c, a)`; Abstände `…Gap`; Pfade `…Outline`. Nie `r` direkt für den Rand nehmen (nur Berge sind noch Kreise). Hügel brauchen das Original-Array aus der Karte (Sporn-Richtung über `WeakMap`), keine Kopie `[x, y, r]`. Hügel-Schild auf `spurSpot` (Nadel = bester Turmplatz), Kamm `hillCrest`.
 - **Gelände:** `paintLandscape` malt einmal ins statische Bild (Hügel-Gesicht `hillFace`, Herde `hillSheep`); Küste `coast.js`, Moor `moor.js`, Winter `frost.js`, Herbst `autumn.js`, Flussaue `ford.js`. Farben `THEME.looks.<look>`.
@@ -183,9 +185,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 - **Gebäude-Details:** Boden-Props in `layout` (`village-props.js`); hohe Dinge vor dem Gebäude (Wache, Stand, Schild) in `village-trades.js`, gezeichnet nach dem Gebäude (`drawSlotTrades`). Figuren auf Bildern über Anteile der Bildgröße (`THEME.towerCrew.spots`); Schütze `tower-crew.js`.
 - **Mauern:** Stein und Holz = je ein Bild je Mauer (`wallPic`); Holzmauern zeichnen im Gebäude-Durchgang (`depthKey`), Steinmauern in Streifen (`stoneStrips`, `drawStoneUpTo`).
 - **Werkzeug:** `window.__game.start(map, seed)`, Bot aus `tests/helpers.js` im Browser per `import()`; `npm test` dauert über 8 Minuten (NK allein mit `--test-concurrency`).
-- **Leistung:** Nacht 9 Graupass je Bild ≈ 1200 Flächen, 950 Ellipsen, 470 Bilder (Zähler per Playwright); Headless = Software-Raster, auf dem iPad prüfen, bevor mehr Schmuck kommt.
+- **Leistung:** Nacht 9 Graupass je Bild ≈ 630 Flächen, 400 Ellipsen, 460 Bilder (Zähler per Playwright, v0.149.1). Was still steht, als Bild mit `drawStamp` (Schlüssel ohne Karten-Look, `useLook` leert). Headless = Software-Raster; auf dem iPad prüfen, bevor mehr Schmuck kommt.
 - **Anleitung:** Karte weicht dem Ziel des Schritts aus (`guideLift`); neue Schritte brauchen nur `selector` oder eine Stelle. **Kampf lesbar:** kämpfender Turm = `fightSince(state, s) >= 0` (`tower-crew.js`), Ring vor den Gebäuden, Blitz danach.
-- Nächstes: Punkt 3/6 weiter (Dorf wächst sichtbar, z. B. Wege werden mit Nutzung breiter prüfen) oder Berge als gewachsene Form; Balance offen für Mauritz: Normal-Hälfte 2 härter? (NK-161).
+- Nächstes: weitere Formen pro Bild sparen (Fackeln, Wege `laneStroke`, Glühwürmchen) oder Punkt 3/6 (Berge als gewachsene Form); Balance offen für Mauritz: Normal-Hälfte 2 härter? (NK-161).
 
 ## Frühere Prüfpunkte
 

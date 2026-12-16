@@ -410,6 +410,8 @@ export const THEME = {
     lit: [-0.3, -0.32], litScale: 0.34, crackFrom: 7 },
   // NK-168 soft smoke puffs (drawPuff in drawing.js): picture size, night steps, size factor (the soft edge looks smaller),
   // alpha stops from the centre out, and a light top on the upper left [x, y, radius as parts of the picture, alpha by day].
+  // NK-190: still props as pictures – `res` canvas px per world px, `box` [x0, y0, w, h] around the anchor, at most `cache` pictures.
+  stamp: { res: 3, box: [-28, -32, 56, 50], cache: 400, plinth: [-30, -16, 60, 38] },
   puff: { size: 64, steps: 8, scale: 1.45, stops: [[0, 1], [0.45, 0.9], [0.75, 0.45], [1, 0]], light: [0.36, 0.34, 0.42, 0.5], lightColor: '#ffffff' },
   campSmoke: { puffs: [3, 7], rise: [70, 190], speed: 0.16, r0: 7, grow: 22, wobble: 6, lean: 26, alpha: 0.85, color: ['#6a46a8', '#9580bd'] },
   // QA 16.12.: the guide card keeps this gap above the button or the marked site of its step (ring = half the marker + border).
@@ -494,7 +496,7 @@ export const THEME = {
     // NK-124 (QA 13.12.): larger and lighter, so they read at start zoom; two on a short wall. An attack on a building within
     // `watch` px of the wall calls them too: the lantern turns there as a `beam` (cone up to `length` px, `width` of it wide).
     guard: { span: { wood: 100, stone: 85, fort: 70 }, max: 9, margin: 14, walk: 9, run: 70, reach: 260, flank: 40,
-      scale: 2.3, lamp: 26, watch: 180, beam: { min: 24, length: 120, width: 0.36, spot: 28, light: 1 } },
+      scale: 2.3, steps: 9, box: [-12, -44, 26, 58], lamp: 26, watch: 180, beam: { min: 24, length: 120, width: 0.36, spot: 28, light: 1 } },
     // NK-162: a small door (postern) where a village lane passes through a wall: `samples` steps per lane, none within `gateClear`
     // of a road gate or `endClear` of a wall end, doors closer than `merge` become one; no torch within `torchClear` (the door has a lamp).
     // Door `half` width and `height` by stage, a lamp `lamp` px right of it at `lampHeight`.

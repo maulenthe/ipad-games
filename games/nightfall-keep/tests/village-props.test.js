@@ -295,7 +295,7 @@ test('QA 15.12.: by day a price sign "⚒ cost" tops the smoke column of each ru
 });
 
 test('NK-165: a master-stage building stands on a cobbled plinth – same cobbles per slot, all inside the plinth; drawn by day and night', async () => {
-  const { plinthStones, drawPlinth } = await import('../src/village-props.js');
+  const { plinthStones, drawPlinthAt } = await import('../src/village-props.js');
   const L = THEME.village.plinth;
   const a = plinthStones(5);
   assert.deepEqual(a, plinthStones(5), 'deterministic per slot');
@@ -305,14 +305,14 @@ test('NK-165: a master-stage building stands on a cobbled plinth – same cobble
   for (const t of [0, 1]) {
     const fills = [];
     const ctx = new Proxy({}, { get: (_, k) => () => {}, set: (_, k, v) => { if (k === 'fillStyle') fills.push(v); return true; } });
-    drawPlinth(ctx, { id: 5, x: 0, y: 0 }, t);
+    drawPlinthAt(ctx, 5, 0, 0, t, false);
     assert.equal(fills.length, 3 + 2 * L.cobbles, 'rim, mortar, top, then joint + stone per cobble');
     assert.ok(fills.every((f) => !String(f).includes('NaN')));
   }
 });
 
 test('NK-169: level 2 draws only the stone kerb – no fill inside, joints dashed, by day and night', async () => {
-  const { drawPlinth } = await import('../src/village-props.js');
+  const { drawPlinthAt } = await import('../src/village-props.js');
   const L = THEME.village.plinth;
   for (const t of [0, 1]) {
     const calls = { fill: 0, stroke: 0, dash: [] }; const strokes = [];
@@ -320,7 +320,7 @@ test('NK-169: level 2 draws only the stone kerb – no fill inside, joints dashe
       get: (_, k) => (k === 'fill' ? () => calls.fill++ : k === 'stroke' ? () => calls.stroke++ : k === 'setLineDash' ? (d) => calls.dash.push(d) : () => {}),
       set: (_, k, v) => { if (k === 'strokeStyle') strokes.push(v); return true; },
     });
-    drawPlinth(ctx, { id: 5, x: 0, y: 0 }, t, true);
+    drawPlinthAt(ctx, 5, 0, 0, t, true);
     assert.equal(calls.fill, 0, 'grass stays visible inside the kerb');
     assert.equal(calls.stroke, 3, 'side band, mortar, kerb stones');
     assert.deepEqual(calls.dash, [L.kerbDash, []], 'dash set for the stones and reset');

@@ -3,7 +3,7 @@
 // the barracks keeps a training yard, towers carry torches, and the village green gains a well and a market.
 // Draws only, never changes state. The layout is cached and rebuilt only when the village changes.
 import { THEME, mix, alpha } from './theme.js';
-import { oval, drawPool, lightPool, drawPuff } from './drawing.js';
+import { oval, drawPool, lightPool, drawPuff, drawStamp } from './drawing.js';
 import { groundAt, distToPolyline, forestGap } from './sim/terrain.js';
 import { rebuildCostOf } from './sim/rules.js';
 import { col, pal, rnd, villageLanes } from './landscape.js';
@@ -311,202 +311,217 @@ export function drawNextFields(ctx, next, z) {
   ctx.restore();
 }
 
+// NK-190: props that never move are drawn as one picture each (`drawStamp`), not as up to 18 shapes per frame.
+const STILL = new Set(['hay', 'garden', 'logs', 'block', 'stump', 'yard', 'dummy', 'rack', 'stones', 'ore', 'target', 'quiver', 'well', 'market']);
+
+/** The picture of a still prop: the same drawing at (0, 0), day (n = 0) or night (n = 1). */
+function paintStill(c, n, p) {
+  drawProp(c, p, 0, 0, n, 0, null, col('hillShade', n, 0.42));
+}
+
 /** Ground props under the buildings, drawn every frame from the cached layout. */
 export function drawVillageProps(ctx, state, T, now, t, glow) {
   const list = villageProps(state, T);
   const shade = col('hillShade', t, 0.42);
   for (const p of list) {
-    const { x, y } = p;
-    switch (p.kind) {
-      case 'field': case 'sprouts':
-        drawPlot(ctx, p, t, now);
-        break;
-      case 'fence': {
-        // Two rails between neighbouring posts, then the posts on top.
-        ctx.strokeStyle = col('stake', t); ctx.lineWidth = 1.5;
-        for (const lift of [6, 2.5]) {
-          ctx.beginPath();
-          for (let i = 1; i < p.pts.length; i++) {
-            const a = p.pts[i - 1]; const b = p.pts[i];
-            if (!a || !b) continue;
-            ctx.moveTo(a[0], a[1] - lift); ctx.lineTo(b[0], b[1] - lift);
-          }
-          ctx.stroke();
-        }
-        for (const q of p.pts) {
-          if (!q) continue;
-          oval(ctx, q[0] + 1.5, q[1] + 1.5, 2.6, 1.3, shade);
-          ctx.fillStyle = col('stake', t); ctx.fillRect(q[0] - 1.3, q[1] - 8, 2.6, 9);
-          ctx.fillStyle = col('stakeLight', t); ctx.fillRect(q[0] - 1.3, q[1] - 8, 2.6, 1.6);
-        }
-        break;
-      }
-      case 'hay':
-        oval(ctx, x + 2, y + 4, 8, 3.5, shade);
-        oval(ctx, x, y, 7, 6, col('field', t));
-        oval(ctx, x - 1.5, y - 2, 4, 3, col('flower', t, 0.8));
-        break;
-      case 'garden':
-        oval(ctx, x, y, 17, 11, col('sprout', t, 0.75), p.a);
-        ctx.fillStyle = col('trunk', t);
-        for (let k = -2; k <= 2; k++) {
-          const a = p.a + k * 0.55;
-          ctx.fillRect(x + Math.cos(a) * 18 - 1, y + Math.sin(a) * 12 - 5, 2.2, 6);
-        }
-        for (let k = 0; k < 4; k++) {
-          oval(ctx, x + (rnd(p.seed, k) - 0.5) * 20, y + (rnd(p.seed, k + 9) - 0.5) * 11, 2, 1.6, col(k % 2 ? 'flower' : 'blossom', t));
-        }
-        break;
-      case 'logs':
-        // A woodpile seen from the front: log ends in three rows, light cut faces with a ring.
-        oval(ctx, x + 2, y + 5, 13, 3.6, shade);
-        for (const [dx, dy] of [[-7, 2], [0, 2], [7, 2], [-3.5, -3.5], [3.5, -3.5], [0, -9]]) {
-          oval(ctx, x + dx, y + dy, 3.8, 3.6, col('trunk', t));
-          oval(ctx, x + dx - 0.3, y + dy - 0.3, 2.7, 2.5, col('stakeLight', t));
-          oval(ctx, x + dx - 0.3, y + dy - 0.3, 0.9, 0.8, col('stake', t));
-        }
-        break;
-      case 'block':
-        // Chopping block with an axe in it.
-        oval(ctx, x + 1.5, y + 3, 7, 2.8, shade);
-        oval(ctx, x, y + 1, 5.5, 3.2, col('trunk', t));
-        oval(ctx, x, y - 1, 5.5, 3.2, col('stakeLight', t));
-        ctx.strokeStyle = col('trunk', t); ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.moveTo(x + 1, y - 1.5); ctx.lineTo(x + 6, y - 10); ctx.stroke();
-        ctx.fillStyle = col('rockShade', t);
-        ctx.beginPath(); ctx.moveTo(x - 1, y - 0.5); ctx.lineTo(x + 3.5, y - 4); ctx.lineTo(x + 1.5, y + 0.5); ctx.closePath(); ctx.fill();
-        break;
-      case 'fruit': {
-        // NK-129: a fruit tree; the crown sways with the wind wave that bends the ears, apples hang in it.
-        const sway = windGust(now) * Math.sin(now * W.speed - (x + y * 0.6) * W.wave);
-        oval(ctx, x + 3, y + 2.5, 9, 3.4, shade);
-        ctx.fillStyle = col('trunk', t); ctx.fillRect(x - 1.3, y - 9, 2.6, 10);
-        oval(ctx, x + sway, y - 13, 9.5, 8.5, col('leafDark', t));
-        oval(ctx, x - 1.8 + sway, y - 15, 7, 6, col('leaf', t));
-        const seed = (p.slot ?? 0) * 5 + Math.round(x);
-        for (let k = 0; k < 4; k++) oval(ctx, x + sway + (rnd(seed, k) - 0.5) * 13, y - 13 + (rnd(seed, k + 4) - 0.5) * 10, 1.6, 1.6, col('cap', t));
-        break;
-      }
-      case 'stump':
-        oval(ctx, x + 1.2, y + 2.2, 5.2, 2.2, shade);
-        oval(ctx, x, y + 0.8, 4.4, 2.8, col('trunk', t));
-        oval(ctx, x, y - 0.6, 4.2, 2.5, col('stakeLight', t));
-        oval(ctx, x, y - 0.6, 1.3, 0.8, col('stake', t));
-        break;
-      case 'yard':
-        oval(ctx, x, y, 24, 14, col('lane', t, 0.85), p.a);
-        oval(ctx, x, y, 24, 14, col('laneEdge', t, 0.35), p.a);
-        oval(ctx, x - 2, y - 1, 19, 10, col('lane', t, 0.9), p.a);
-        break;
-      case 'dummy':
-        // A straw training dummy on a post.
-        oval(ctx, x + 2, y + 3, 5, 2, shade);
-        ctx.fillStyle = col('trunk', t); ctx.fillRect(x - 1, y - 14, 2, 16);
-        ctx.fillRect(x - 6, y - 10, 12, 1.8);
-        oval(ctx, x, y - 6, 4.2, 5.2, col('field', t));
-        oval(ctx, x, y - 14, 2.8, 2.8, col('field', t));
-        oval(ctx, x - 0.8, y - 7, 1.6, 1.6, col('villager', t));
-        break;
-      case 'rack':
-        // A rack with three spears.
-        oval(ctx, x + 1.5, y + 2.5, 7, 2, shade);
-        ctx.fillStyle = col('trunk', t);
-        ctx.fillRect(x - 6, y - 3, 12, 1.8); ctx.fillRect(x - 6, y - 3, 1.6, 5); ctx.fillRect(x + 4.4, y - 3, 1.6, 5);
-        ctx.strokeStyle = col('stake', t); ctx.lineWidth = 1.2;
-        for (const dx of [-3.5, 0, 3.5]) { ctx.beginPath(); ctx.moveTo(x + dx, y + 1); ctx.lineTo(x + dx + 1, y - 15); ctx.stroke(); }
-        ctx.fillStyle = col('rockLight', t);
-        for (const dx of [-3.5, 0, 3.5]) { ctx.beginPath(); ctx.moveTo(x + dx + 1, y - 19); ctx.lineTo(x + dx + 2.4, y - 15); ctx.lineTo(x + dx - 0.2, y - 15); ctx.closePath(); ctx.fill(); }
-        break;
-      case 'stones':
-        // Cut stone blocks, ready for the keep.
-        oval(ctx, x + 2, y + 5, 13, 3.4, shade);
-        for (const [dx, dy, w] of [[-7, 0, 8], [2, 0, 9], [-3, -6, 8]]) {
-          ctx.fillStyle = col('rockShade', t); ctx.fillRect(x + dx, y + dy, w, 6);
-          ctx.fillStyle = col('rockLight', t); ctx.fillRect(x + dx, y + dy, w, 2.2);
-        }
-        break;
-      case 'ore':
-        // A mine cart full of rock with gold glints.
-        oval(ctx, x + 2, y + 4, 11, 3, shade);
-        oval(ctx, x - 6, y + 2, 2.4, 2.4, col('trunk', t));
-        oval(ctx, x + 6, y + 2, 2.4, 2.4, col('trunk', t));
-        ctx.fillStyle = col('stake', t); ctx.fillRect(x - 9, y - 5, 18, 7);
-        oval(ctx, x - 3, y - 6, 4.5, 3, col('rockShade', t));
-        oval(ctx, x + 3, y - 6.5, 4.5, 3.2, col('rock', t));
-        oval(ctx, x + 1, y - 8, 1.6, 1.3, P.oreGlint);
-        oval(ctx, x - 4, y - 6.5, 1.2, 1, P.oreGlint);
-        break;
-      case 'torch': {
-        // A torch post at the tower foot: dark by day, a flickering flame with warm light at night.
-        oval(ctx, x + 1.5, y + 1.5, 3, 1.4, shade);
-        ctx.fillStyle = col('trunk', t); ctx.fillRect(x - 1.1, y - 15, 2.2, 16);
-        ctx.fillStyle = col('rockShade', t); ctx.fillRect(x - 2.2, y - 17, 4.4, 3);
-        if (t > 0.05) {
-          const f = 0.85 + 0.15 * Math.sin(now * 11 + p.phase) * Math.sin(now * 7.3 + p.phase * 2);
-          if (glow) {
-            ctx.globalAlpha = 0.55 * t * f;
-            ctx.drawImage(glow, x - 30, y - 38, 60, 46);
-            ctx.globalAlpha = 1;
-          }
-          oval(ctx, x, y - 20, 2.6 * f, 4 * f, P.flameOuter);
-          oval(ctx, x, y - 19, 1.4, 2.4 * f, P.flameInner);
-        }
-        break;
-      }
-      case 'target':
-        // NK-176: a straw target on a wooden stand, two arrows in it.
-        oval(ctx, x + 2, y + 2.5, 7, 2.2, shade);
-        ctx.fillStyle = col('trunk', t);
-        ctx.fillRect(x - 4.5, y - 6, 1.6, 8); ctx.fillRect(x + 2.9, y - 6, 1.6, 8);
-        oval(ctx, x, y - 9, 6, 6.4, col('field', t));
-        oval(ctx, x, y - 9, 4.1, 4.4, col('snow', t));
-        oval(ctx, x, y - 9, 2.2, 2.4, mix(P.awning[0], P.awning[1], t));
-        ctx.strokeStyle = col('trunk', t); ctx.lineWidth = 0.8;
-        ctx.beginPath(); ctx.moveTo(x - 1, y - 10); ctx.lineTo(x - 5, y - 13); ctx.moveTo(x + 2, y - 8); ctx.lineTo(x + 6.5, y - 10.5); ctx.stroke();
-        break;
-      case 'quiver':
-        // NK-176: a barrel full of arrows, fletching up.
-        oval(ctx, x + 1.5, y + 2.5, 6, 2, shade);
-        ctx.fillStyle = col('stake', t); ctx.fillRect(x - 4, y - 7, 8, 8);
-        oval(ctx, x, y + 1, 4, 1.6, col('stake', t));
-        ctx.fillStyle = col('trunk', t); ctx.fillRect(x - 4, y - 5, 8, 1); ctx.fillRect(x - 4, y - 1.5, 8, 1);
-        oval(ctx, x, y - 7, 4, 1.6, col('trunk', t));
-        ctx.strokeStyle = col('stakeLight', t); ctx.lineWidth = 0.7;
+    if (!STILL.has(p.kind)) { drawProp(ctx, p, p.x, p.y, t, now, glow, shade); continue; }
+    // Gardens and yards turn with their slot; all other still props of a kind look the same.
+    p.stamp ??= p.kind + (p.kind === 'garden' ? '|' + p.seed + '|' + p.a : p.kind === 'yard' ? '|' + p.a : '');
+    drawStamp(ctx, p.stamp, p.x, p.y, t, paintStill, p);
+  }
+}
+
+/** One ground prop at (x, y); t = 0 day .. 1 night. */
+function drawProp(ctx, p, x, y, t, now, glow, shade) {
+  switch (p.kind) {
+    case 'field': case 'sprouts':
+      drawPlot(ctx, p, t, now);
+      break;
+    case 'fence': {
+      // Two rails between neighbouring posts, then the posts on top.
+      ctx.strokeStyle = col('stake', t); ctx.lineWidth = 1.5;
+      for (const lift of [6, 2.5]) {
         ctx.beginPath();
-        for (const dx of [-2.4, -0.8, 0.8, 2.4]) { ctx.moveTo(x + dx * 0.6, y - 7); ctx.lineTo(x + dx, y - 13); }
+        for (let i = 1; i < p.pts.length; i++) {
+          const a = p.pts[i - 1]; const b = p.pts[i];
+          if (!a || !b) continue;
+          ctx.moveTo(a[0], a[1] - lift); ctx.lineTo(b[0], b[1] - lift);
+        }
         ctx.stroke();
-        ctx.fillStyle = col('snow', t);
-        for (const dx of [-2.4, -0.8, 0.8, 2.4]) ctx.fillRect(x + dx - 0.6, y - 14.5, 1.2, 2.2);
-        break;
-      case 'rune': {
-        // NK-176: a standing stone with a carved glyph; at night the glyph glows in the tower's colour and lights the grass.
-        oval(ctx, x + 1.5, y + 1.5, 4.2, 1.6, shade);
-        ctx.fillStyle = col('rockShade', t);
-        ctx.beginPath(); ctx.moveTo(x - 3.2, y + 1); ctx.lineTo(x - 2.6, y - 9); ctx.quadraticCurveTo(x, y - 12, x + 2.6, y - 9); ctx.lineTo(x + 3.2, y + 1); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = col('rock', t); ctx.fillRect(x - 2.4, y - 8.5, 2.2, 9);
-        const lit = t > 0.05 ? t * (0.75 + 0.25 * Math.sin(now * 1.6 + p.phase)) : 0;
-        if (lit) drawPool(ctx, x, y - 2, P.tower.glow, P.tower.glow * 0.6, 0.7 * lit, lightPool(p.rune));
-        ctx.strokeStyle = lit ? p.rune : col('rockShade', 0, 0.9); ctx.lineWidth = 0.9;
-        ctx.beginPath(); ctx.moveTo(x, y - 8); ctx.lineTo(x, y - 2); ctx.moveTo(x - 1.6, y - 6.5); ctx.lineTo(x + 1.6, y - 4); ctx.stroke();
-        break;
       }
-      case 'well':
-        // A round stone well with a small roof on two posts and a bucket.
-        oval(ctx, x + 2, y + 5, 14, 5, shade);
-        oval(ctx, x, y + 2, 11, 7, col('rockShade', t));
-        oval(ctx, x, y, 11, 7, col('rock', t));
-        oval(ctx, x, y, 7.5, 4.5, col('water', t));
-        oval(ctx, x - 2, y - 1, 3, 1.2, col('waterLight', t, 0.7));
-        ctx.fillStyle = col('trunk', t);
-        ctx.fillRect(x - 10, y - 20, 2, 20); ctx.fillRect(x + 8, y - 20, 2, 20);
-        ctx.fillStyle = mix(P.roof[0], P.roof[1], t);
-        ctx.beginPath(); ctx.moveTo(x - 14, y - 18); ctx.lineTo(x, y - 27); ctx.lineTo(x + 14, y - 18); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = col('stake', t); ctx.fillRect(x + 1, y - 11, 4, 4);
-        break;
-      case 'market':
-        drawStall(ctx, x, y, t, shade);
-        break;
+      for (const q of p.pts) {
+        if (!q) continue;
+        oval(ctx, q[0] + 1.5, q[1] + 1.5, 2.6, 1.3, shade);
+        ctx.fillStyle = col('stake', t); ctx.fillRect(q[0] - 1.3, q[1] - 8, 2.6, 9);
+        ctx.fillStyle = col('stakeLight', t); ctx.fillRect(q[0] - 1.3, q[1] - 8, 2.6, 1.6);
+      }
+      break;
     }
+    case 'hay':
+      oval(ctx, x + 2, y + 4, 8, 3.5, shade);
+      oval(ctx, x, y, 7, 6, col('field', t));
+      oval(ctx, x - 1.5, y - 2, 4, 3, col('flower', t, 0.8));
+      break;
+    case 'garden':
+      oval(ctx, x, y, 17, 11, col('sprout', t, 0.75), p.a);
+      ctx.fillStyle = col('trunk', t);
+      for (let k = -2; k <= 2; k++) {
+        const a = p.a + k * 0.55;
+        ctx.fillRect(x + Math.cos(a) * 18 - 1, y + Math.sin(a) * 12 - 5, 2.2, 6);
+      }
+      for (let k = 0; k < 4; k++) {
+        oval(ctx, x + (rnd(p.seed, k) - 0.5) * 20, y + (rnd(p.seed, k + 9) - 0.5) * 11, 2, 1.6, col(k % 2 ? 'flower' : 'blossom', t));
+      }
+      break;
+    case 'logs':
+      // A woodpile seen from the front: log ends in three rows, light cut faces with a ring.
+      oval(ctx, x + 2, y + 5, 13, 3.6, shade);
+      for (const [dx, dy] of [[-7, 2], [0, 2], [7, 2], [-3.5, -3.5], [3.5, -3.5], [0, -9]]) {
+        oval(ctx, x + dx, y + dy, 3.8, 3.6, col('trunk', t));
+        oval(ctx, x + dx - 0.3, y + dy - 0.3, 2.7, 2.5, col('stakeLight', t));
+        oval(ctx, x + dx - 0.3, y + dy - 0.3, 0.9, 0.8, col('stake', t));
+      }
+      break;
+    case 'block':
+      // Chopping block with an axe in it.
+      oval(ctx, x + 1.5, y + 3, 7, 2.8, shade);
+      oval(ctx, x, y + 1, 5.5, 3.2, col('trunk', t));
+      oval(ctx, x, y - 1, 5.5, 3.2, col('stakeLight', t));
+      ctx.strokeStyle = col('trunk', t); ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(x + 1, y - 1.5); ctx.lineTo(x + 6, y - 10); ctx.stroke();
+      ctx.fillStyle = col('rockShade', t);
+      ctx.beginPath(); ctx.moveTo(x - 1, y - 0.5); ctx.lineTo(x + 3.5, y - 4); ctx.lineTo(x + 1.5, y + 0.5); ctx.closePath(); ctx.fill();
+      break;
+    case 'fruit': {
+      // NK-129: a fruit tree; the crown sways with the wind wave that bends the ears, apples hang in it.
+      const sway = windGust(now) * Math.sin(now * W.speed - (x + y * 0.6) * W.wave);
+      oval(ctx, x + 3, y + 2.5, 9, 3.4, shade);
+      ctx.fillStyle = col('trunk', t); ctx.fillRect(x - 1.3, y - 9, 2.6, 10);
+      oval(ctx, x + sway, y - 13, 9.5, 8.5, col('leafDark', t));
+      oval(ctx, x - 1.8 + sway, y - 15, 7, 6, col('leaf', t));
+      const seed = (p.slot ?? 0) * 5 + Math.round(x);
+      for (let k = 0; k < 4; k++) oval(ctx, x + sway + (rnd(seed, k) - 0.5) * 13, y - 13 + (rnd(seed, k + 4) - 0.5) * 10, 1.6, 1.6, col('cap', t));
+      break;
+    }
+    case 'stump':
+      oval(ctx, x + 1.2, y + 2.2, 5.2, 2.2, shade);
+      oval(ctx, x, y + 0.8, 4.4, 2.8, col('trunk', t));
+      oval(ctx, x, y - 0.6, 4.2, 2.5, col('stakeLight', t));
+      oval(ctx, x, y - 0.6, 1.3, 0.8, col('stake', t));
+      break;
+    case 'yard':
+      oval(ctx, x, y, 24, 14, col('lane', t, 0.85), p.a);
+      oval(ctx, x, y, 24, 14, col('laneEdge', t, 0.35), p.a);
+      oval(ctx, x - 2, y - 1, 19, 10, col('lane', t, 0.9), p.a);
+      break;
+    case 'dummy':
+      // A straw training dummy on a post.
+      oval(ctx, x + 2, y + 3, 5, 2, shade);
+      ctx.fillStyle = col('trunk', t); ctx.fillRect(x - 1, y - 14, 2, 16);
+      ctx.fillRect(x - 6, y - 10, 12, 1.8);
+      oval(ctx, x, y - 6, 4.2, 5.2, col('field', t));
+      oval(ctx, x, y - 14, 2.8, 2.8, col('field', t));
+      oval(ctx, x - 0.8, y - 7, 1.6, 1.6, col('villager', t));
+      break;
+    case 'rack':
+      // A rack with three spears.
+      oval(ctx, x + 1.5, y + 2.5, 7, 2, shade);
+      ctx.fillStyle = col('trunk', t);
+      ctx.fillRect(x - 6, y - 3, 12, 1.8); ctx.fillRect(x - 6, y - 3, 1.6, 5); ctx.fillRect(x + 4.4, y - 3, 1.6, 5);
+      ctx.strokeStyle = col('stake', t); ctx.lineWidth = 1.2;
+      for (const dx of [-3.5, 0, 3.5]) { ctx.beginPath(); ctx.moveTo(x + dx, y + 1); ctx.lineTo(x + dx + 1, y - 15); ctx.stroke(); }
+      ctx.fillStyle = col('rockLight', t);
+      for (const dx of [-3.5, 0, 3.5]) { ctx.beginPath(); ctx.moveTo(x + dx + 1, y - 19); ctx.lineTo(x + dx + 2.4, y - 15); ctx.lineTo(x + dx - 0.2, y - 15); ctx.closePath(); ctx.fill(); }
+      break;
+    case 'stones':
+      // Cut stone blocks, ready for the keep.
+      oval(ctx, x + 2, y + 5, 13, 3.4, shade);
+      for (const [dx, dy, w] of [[-7, 0, 8], [2, 0, 9], [-3, -6, 8]]) {
+        ctx.fillStyle = col('rockShade', t); ctx.fillRect(x + dx, y + dy, w, 6);
+        ctx.fillStyle = col('rockLight', t); ctx.fillRect(x + dx, y + dy, w, 2.2);
+      }
+      break;
+    case 'ore':
+      // A mine cart full of rock with gold glints.
+      oval(ctx, x + 2, y + 4, 11, 3, shade);
+      oval(ctx, x - 6, y + 2, 2.4, 2.4, col('trunk', t));
+      oval(ctx, x + 6, y + 2, 2.4, 2.4, col('trunk', t));
+      ctx.fillStyle = col('stake', t); ctx.fillRect(x - 9, y - 5, 18, 7);
+      oval(ctx, x - 3, y - 6, 4.5, 3, col('rockShade', t));
+      oval(ctx, x + 3, y - 6.5, 4.5, 3.2, col('rock', t));
+      oval(ctx, x + 1, y - 8, 1.6, 1.3, P.oreGlint);
+      oval(ctx, x - 4, y - 6.5, 1.2, 1, P.oreGlint);
+      break;
+    case 'torch': {
+      // A torch post at the tower foot: dark by day, a flickering flame with warm light at night.
+      oval(ctx, x + 1.5, y + 1.5, 3, 1.4, shade);
+      ctx.fillStyle = col('trunk', t); ctx.fillRect(x - 1.1, y - 15, 2.2, 16);
+      ctx.fillStyle = col('rockShade', t); ctx.fillRect(x - 2.2, y - 17, 4.4, 3);
+      if (t > 0.05) {
+        const f = 0.85 + 0.15 * Math.sin(now * 11 + p.phase) * Math.sin(now * 7.3 + p.phase * 2);
+        if (glow) {
+          ctx.globalAlpha = 0.55 * t * f;
+          ctx.drawImage(glow, x - 30, y - 38, 60, 46);
+          ctx.globalAlpha = 1;
+        }
+        oval(ctx, x, y - 20, 2.6 * f, 4 * f, P.flameOuter);
+        oval(ctx, x, y - 19, 1.4, 2.4 * f, P.flameInner);
+      }
+      break;
+    }
+    case 'target':
+      // NK-176: a straw target on a wooden stand, two arrows in it.
+      oval(ctx, x + 2, y + 2.5, 7, 2.2, shade);
+      ctx.fillStyle = col('trunk', t);
+      ctx.fillRect(x - 4.5, y - 6, 1.6, 8); ctx.fillRect(x + 2.9, y - 6, 1.6, 8);
+      oval(ctx, x, y - 9, 6, 6.4, col('field', t));
+      oval(ctx, x, y - 9, 4.1, 4.4, col('snow', t));
+      oval(ctx, x, y - 9, 2.2, 2.4, mix(P.awning[0], P.awning[1], t));
+      ctx.strokeStyle = col('trunk', t); ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(x - 1, y - 10); ctx.lineTo(x - 5, y - 13); ctx.moveTo(x + 2, y - 8); ctx.lineTo(x + 6.5, y - 10.5); ctx.stroke();
+      break;
+    case 'quiver':
+      // NK-176: a barrel full of arrows, fletching up.
+      oval(ctx, x + 1.5, y + 2.5, 6, 2, shade);
+      ctx.fillStyle = col('stake', t); ctx.fillRect(x - 4, y - 7, 8, 8);
+      oval(ctx, x, y + 1, 4, 1.6, col('stake', t));
+      ctx.fillStyle = col('trunk', t); ctx.fillRect(x - 4, y - 5, 8, 1); ctx.fillRect(x - 4, y - 1.5, 8, 1);
+      oval(ctx, x, y - 7, 4, 1.6, col('trunk', t));
+      ctx.strokeStyle = col('stakeLight', t); ctx.lineWidth = 0.7;
+      ctx.beginPath();
+      for (const dx of [-2.4, -0.8, 0.8, 2.4]) { ctx.moveTo(x + dx * 0.6, y - 7); ctx.lineTo(x + dx, y - 13); }
+      ctx.stroke();
+      ctx.fillStyle = col('snow', t);
+      for (const dx of [-2.4, -0.8, 0.8, 2.4]) ctx.fillRect(x + dx - 0.6, y - 14.5, 1.2, 2.2);
+      break;
+    case 'rune': {
+      // NK-176: a standing stone with a carved glyph; at night the glyph glows in the tower's colour and lights the grass.
+      oval(ctx, x + 1.5, y + 1.5, 4.2, 1.6, shade);
+      ctx.fillStyle = col('rockShade', t);
+      ctx.beginPath(); ctx.moveTo(x - 3.2, y + 1); ctx.lineTo(x - 2.6, y - 9); ctx.quadraticCurveTo(x, y - 12, x + 2.6, y - 9); ctx.lineTo(x + 3.2, y + 1); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = col('rock', t); ctx.fillRect(x - 2.4, y - 8.5, 2.2, 9);
+      const lit = t > 0.05 ? t * (0.75 + 0.25 * Math.sin(now * 1.6 + p.phase)) : 0;
+      if (lit) drawPool(ctx, x, y - 2, P.tower.glow, P.tower.glow * 0.6, 0.7 * lit, lightPool(p.rune));
+      ctx.strokeStyle = lit ? p.rune : col('rockShade', 0, 0.9); ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.moveTo(x, y - 8); ctx.lineTo(x, y - 2); ctx.moveTo(x - 1.6, y - 6.5); ctx.lineTo(x + 1.6, y - 4); ctx.stroke();
+      break;
+    }
+    case 'well':
+      // A round stone well with a small roof on two posts and a bucket.
+      oval(ctx, x + 2, y + 5, 14, 5, shade);
+      oval(ctx, x, y + 2, 11, 7, col('rockShade', t));
+      oval(ctx, x, y, 11, 7, col('rock', t));
+      oval(ctx, x, y, 7.5, 4.5, col('water', t));
+      oval(ctx, x - 2, y - 1, 3, 1.2, col('waterLight', t, 0.7));
+      ctx.fillStyle = col('trunk', t);
+      ctx.fillRect(x - 10, y - 20, 2, 20); ctx.fillRect(x + 8, y - 20, 2, 20);
+      ctx.fillStyle = mix(P.roof[0], P.roof[1], t);
+      ctx.beginPath(); ctx.moveTo(x - 14, y - 18); ctx.lineTo(x, y - 27); ctx.lineTo(x + 14, y - 18); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = col('stake', t); ctx.fillRect(x + 1, y - 11, 4, 4);
+      break;
+    case 'market':
+      drawStall(ctx, x, y, t, shade);
+      break;
   }
 }
 
@@ -559,12 +574,24 @@ export function plinthStones(seed) {
   return out;
 }
 
-const plinthCache = new Map();
 /** NK-165: a low cobbled stone plinth under a building at the master stage (level 3); t = 0 day .. 1 night.
  *  NK-169: `half` (level 2) draws only the stone kerb – grass stays inside, so the player sees one more stage is open. */
 export function drawPlinth(ctx, s, t, half = false) {
+  const id = s.id * 2 + (half ? 1 : 0);
+  let key = plinthKeys.get(id);
+  if (!key) { key = 'plinth|' + id; plinthKeys.set(id, key); }
+  drawStamp(ctx, key, s.x, s.y + P.plinth.drop, t, paintPlinth, id, THEME.stamp.plinth);
+}
+
+const plinthKeys = new Map();
+/** NK-190: the plinth picture of slot id >> 1 (half = id & 1) around (0, 0). */
+function paintPlinth(c, n, id) {
+  drawPlinthAt(c, id >> 1, 0, 0, n, id & 1);
+}
+
+/** The plinth of slot `seed` drawn as shapes around (x, y) (the stamp's painter; tested). */
+export function drawPlinthAt(ctx, seed, x, y, t, half) {
   const L = P.plinth;
-  const x = s.x, y = s.y + L.drop;
   if (half) {
     const rx = L.rx - L.kerb / 2, ry = L.ry - L.kerb / 2;
     ctx.lineWidth = L.kerb;
@@ -579,8 +606,7 @@ export function drawPlinth(ctx, s, t, half = false) {
     ctx.setLineDash([]);
     return;
   }
-  let stones = plinthCache.get(s.id);
-  if (!stones) { stones = plinthStones(s.id); plinthCache.set(s.id, stones); }
+  const stones = plinthStones(seed);
   oval(ctx, x, y + L.rise, L.rx, L.ry, mix(L.side[0], L.side[1], t));
   oval(ctx, x, y, L.rx, L.ry, mix(L.mortar[0], L.mortar[1], t));
   oval(ctx, x, y, L.rx - 2, L.ry - 1.5, mix(L.top[0], L.top[1], t));

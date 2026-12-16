@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.149.1 · 2026-12-16 · Ruhigeres Bild in der Nacht
+
+- Das Dorf läuft flüssiger, besonders nachts mit vielen Mauern und Türmen. Holzstapel, Heuhaufen, Gärten, Brunnen, Marktstand, Übungsplatz, die Steinsockel unter ausgebauten Gebäuden und die Wachen auf der Mauer sind jetzt fertige Bilder. Das Spiel malt sie nicht mehr in jedem Bild Stück für Stück neu.
+- Alles sieht aus wie vorher. Pro Bild zeichnet das Spiel nachts auf Graupass (Nacht 9) etwa halb so viele Formen.
+
 ## v0.149.0 · 2026-12-16 · Die Schafe ziehen weg
 
 - Stellst du beim Bauen ein Gebäude auf den Weideplatz einer Herde auf dem Hügel, sagt das Schild unter der Vorschau „🐑 Die Schafe ziehen weg“. Du weißt es vor dem Tippen, nicht erst danach.

@@ -102,6 +102,39 @@ export function drawPuff(ctx, x, y, rx, ry, colors, t, opacity) {
   ctx.globalAlpha = before;
 }
 
+// NK-190 (60 FPS on the iPad): a still picture is painted once into a small canvas and then drawn with one drawImage.
+const stamps = [new Map(), new Map()];
+
+/** Draws the still picture `key` with its anchor at (x, y); t = 0 day .. 1 night (dusk lays the night picture over the day one).
+ *  The first time, `paint(c, n, arg)` draws it around (0, 0) in world px for n = 0 (day) or 1 (night) inside `box` [x0, y0, w, h]. */
+/** Forgets all still pictures (the map look changed). */
+export function clearStamps() {
+  stamps[0].clear(); stamps[1].clear();
+}
+
+export function drawStamp(ctx, key, x, y, t, paint, arg, box = THEME.stamp.box) {
+  const res = THEME.stamp.res;
+  const before = ctx.globalAlpha;
+  for (let n = 0; n < 2; n++) {
+    if (n ? t <= 0 : t >= 1) continue;
+    const cache = stamps[n];
+    let pic = cache.get(key);
+    if (!pic) {
+      if (cache.size >= THEME.stamp.cache) cache.clear();
+      pic = document.createElement('canvas');
+      pic.width = Math.ceil(box[2] * res); pic.height = Math.ceil(box[3] * res);
+      const c = pic.getContext('2d');
+      c.setTransform(res, 0, 0, res, -box[0] * res, -box[1] * res);
+      paint(c, n, arg);
+      pic.box = box;
+      cache.set(key, pic);
+    }
+    ctx.globalAlpha = n ? before * t : before;
+    ctx.drawImage(pic, x + pic.box[0], y + pic.box[1], pic.box[2], pic.box[3]);
+  }
+  ctx.globalAlpha = before;
+}
+
 export function oval(ctx, x, y, rx, ry, color, rotation = 0) {
   ctx.fillStyle = color;
   ctx.beginPath();
