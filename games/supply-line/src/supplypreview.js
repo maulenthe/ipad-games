@@ -54,6 +54,9 @@ export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice
   /** QA-Spaß 15.12.: the line „Erz fehlt: Das Feld ist leer …“ is a button to the next free pole (map `trail`). */
   function supplyPreview(st) {
     const out = preview(st);
+    // QA-Spaß 16.12. (Gletscher W20: „10 von 16 ♥ · Flak ›“ stood 1–4 s after the flak was built – „I nearly set a fifth
+    // flak“): while a change of the player is measured, the old head stays grey with „rechnet neu …“, no advice, no button.
+    if (out?.forecast && fc.shownKey !== fc.key) return { forecast: true, pending: true, ok: false, level: 'calc', text: out.text, keep: out.keep, cause: t('rechnet neu …'), hint: null, show: false, go: null };
     if (out?.hint && out.hint === brokenMemo.text && brokenMemo.pole) Object.assign(out, { pole: brokenMemo.pole, show: true, go: null });
     return out;
   }

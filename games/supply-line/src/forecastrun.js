@@ -94,7 +94,9 @@ export function createForecastRun(host) {
   // QA 2026-12-02 (Kupferschlucht W3): the preview forecasts the next wave instead of only reporting the last one.
   // The job plays the wave on a copy of the state in slices (at most forecast.frameMs per frame); a change of
   // buildings, upgrades or research starts a new run, the stocks refresh every refreshSeconds.
-  const fc = { job: null, key: '', of: null, check: 0, next: 0, shown: null, last: null, base: null, ref: null };
+  // QA-Spaß 16.12. (Gletscher W20: the old „10 von 16 ♥ · Flak ›“ stood 1–4 s after the build, „I nearly set a fifth
+  // flak“): shownKey = the key the shown forecast was made for; while it differs from key, a player's change is measured.
+  const fc = { job: null, key: '', jobKey: '', shownKey: '', of: null, check: 0, next: 0, shown: null, last: null, base: null, ref: null };
   function updateForecast(now) {
     const state = host.state();
     const F = CONFIG.forecast;
@@ -110,6 +112,7 @@ export function createForecastRun(host) {
         if (fc.of !== state) { fc.base = null; fc.ref = null; }
         fc.of = state; fc.key = key;
         fc.job = forecastStart(state);
+        fc.jobKey = key;
         fc.next = now + F.refreshSeconds;
       }
     }
@@ -117,7 +120,7 @@ export function createForecastRun(host) {
     if (fc.job) {
       while (!forecastStep(fc.job, F.sliceTicks) && performance.now() - t0 < F.frameMs);
       if (fc.job.done) {
-        fc.shown = forecastResult(state, fc.job); fc.job = null;
+        fc.shown = forecastResult(state, fc.job); fc.job = null; fc.shownKey = fc.jobKey;
         if (fc.base) {
           const noise = host.jump(fc.base, fc.shown, now); // main.js: the pop „+5 ♥“ (forecastjump.js)
           fc.ref = noise ? fc.base : null;
@@ -140,27 +143,29 @@ export function createForecastRun(host) {
   // QA-SOFORT 14.12. (Frostsee), 15.12. (Vorposten): the forecast waits out the build phase (sim/forecast.js); copies call
   // the wave now and a little later (CONFIG.forecast.callLeads) – the call button names what calling now costs, as a
   // range on a close wave („jetzt ✗ 0 bis −12 ♥“, sim/forecast.js callRange). Runs after each forecast.
-  const cn = { base: null, jobs: [], res: [], shown: null };
+  // QA-Spaß 16.12. (Gletscher W20: „✓ hält“ beside the old „jetzt ✗ −7 bis −8 ♥“): key = the forecast key of shown; the
+  // price of a stock refresh stays until the new one is there, the price before a player's change does not.
+  const cn = { base: null, jobs: [], res: [], shown: null, key: '', jobKey: '' };
   function updateCallNow(budgetMs) {
     const state = host.state();
-    if (!fc.shown) { Object.assign(cn, { base: null, jobs: [], res: [], shown: null }); return; }
+    if (!fc.shown) { Object.assign(cn, { base: null, jobs: [], res: [], shown: null, key: '' }); return; }
     if (cn.base !== fc.shown) {
       const jobs = CONFIG.forecast.callLeads.map((lead) => forecastStart(state, { realOnly: true, now: true, lead })).filter(Boolean);
-      Object.assign(cn, { base: fc.shown, jobs, res: [] });
+      Object.assign(cn, { base: fc.shown, jobs, res: [], jobKey: fc.key });
     }
     const t0 = performance.now();
     while (cn.jobs.length && performance.now() - t0 < budgetMs) {
       if (!forecastStep(cn.jobs[0], CONFIG.forecast.sliceTicks)) continue;
       cn.res.push(forecastResult(state, cn.jobs.shift()));
-      if (!cn.jobs.length) cn.shown = callRange(cn.res);
+      if (!cn.jobs.length) { cn.shown = callRange(cn.res); cn.key = cn.jobKey; }
     }
   }
 
-  /** The forecast of calling the next wave now (the call button's price), from the call-now copies. */
+  /** The forecast of calling the next wave now (the call button's price), from the call-now copies; null while a change is measured. */
   function callForecast() {
     const f = nextForecast();
     if (!f) return f;
-    return cn.base === f && cn.shown?.wave === f.wave ? cn.shown : null;
+    return cn.base === f && cn.key === fc.key && cn.shown?.wave === f.wave ? cn.shown : null;
   }
 
   // SL-Lead 12.12. (QA-Spaß Nordlager): the marches of sim/finale.js – base, then (with lost ♥) every wave called early, full ammo (then the supply fix, when full

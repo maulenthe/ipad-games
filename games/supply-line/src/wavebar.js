@@ -178,10 +178,11 @@ const gate = { at: '', since: 0, armed: null, ready: null, waitTap: false };
 /**
  * State of the call button for the build phase of `state`, f = callForecast() (null while it runs):
  * 'wait' (no forecast yet, at most forecast.callWaitMs), 'armed' (a defeat, the first tap was given) or null.
+ * key (QA-Spaß 16.12.): the forecast key – a build starts the wait again, so the price of the build is shown first.
  */
-export function callGate(state, f, now = performance.now()) {
+export function callGate(state, f, now = performance.now(), key = '') {
   const F = CONFIG.forecast;
-  const at = `${state.seed}|${state.wave}|${state.phase}`;
+  const at = `${state.seed}|${state.wave}|${state.phase}|${key}`;
   if (gate.at !== at) Object.assign(gate, { at, since: now, armed: null, ready: null, waitTap: false });
   if (!f && forecastable(state) && now - gate.since < F.callWaitMs) return 'wait';
   if (f && gate.ready == null) gate.ready = now; // the moment the price shows
@@ -194,9 +195,9 @@ export function callGate(state, f, now = performance.now()) {
  * after a tap in the wait the button takes no call for callSettleMs, and a call that costs at least callArmShare of
  * the lives asks twice like a defeat.
  */
-export function callTap(state, f, now = performance.now()) {
+export function callTap(state, f, now = performance.now(), key = '') {
   const F = CONFIG.forecast;
-  const g = callGate(state, f, now);
+  const g = callGate(state, f, now, key);
   if (g === 'wait') { gate.waitTap = true; return false; }
   if (gate.waitTap && gate.ready != null && now - gate.ready < F.callSettleMs) return false;
   const costly = f?.fatal || (f?.lives > 0 && f.lives >= state.lives * F.callArmShare);

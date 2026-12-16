@@ -1,0 +1,78 @@
+// QA-Spaß 16.12. (Gletscher W20, v0.359.10): after the flak was built the preview still said „10 von 16 ♥ · Flak ›“ for
+// 1–4 s („I nearly set a fifth flak“), and the call button kept the old „jetzt ✗ −7 bis −8 ♥“ beside the new „✓ hält“.
+// While a change of the player is measured, the old head stays grey with „rechnet neu …“ and the call price waits.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { playBot } from './helpers.js';
+import { applyAction } from '../src/sim/actions.js';
+import { buildingAt } from '../src/sim/buildings.js';
+import { createForecastRun } from '../src/forecastrun.js';
+import { createSupplyPreview } from '../src/supplypreview.js';
+import { callGate, previewVerdict } from '../src/wavebar.js';
+import { CONFIG } from '../src/config.js';
+
+const THIN = [['sawmill', 23, 11], ['boltshop', 20, 9], ['crossbow', 18, 8], ['crossbow', 25, 8], ['crossbow', 21, 6],
+  ['crossbow', 18, 11], ['crossbow', 25, 11], ['crossbow', 22, 6]];
+
+function run(s) {
+  return createForecastRun({ state: () => s, titleOpen: () => false, advise: () => false, coverAdvice: () => null, crossbowFix: () => null,
+    steerTrial: () => {}, jump: () => false });
+}
+
+/** Steps the forecast run like the frame loop (checkSeconds apart) until the call price is there. */
+function settle(r, t0) {
+  let now = t0;
+  for (let i = 0; i < 20000 && !r.callForecast(); i++) { now += CONFIG.forecast.checkSeconds; r.updateForecast(now); }
+  return now;
+}
+
+test('a build or upgrade hides the old forecast and the old call price until both are measured again', () => {
+  const s = playBot(THIN, { mapId: 'kupferschlucht', rules: 'campaign', untilWave: 5 });
+  s.hold = true;
+  const r = run(s);
+  let now = settle(r, 0);
+  const before = r.nextForecast();
+  assert.ok(before && r.callForecast(), 'forecast and call price are there');
+  assert.equal(r.fc.shownKey, r.fc.key);
+
+  s.gold += 500;
+  assert.ok(applyAction(s, { type: 'upgradeTower', id: buildingAt(s, 18, 8).id, path: 0 }).ok);
+  now += CONFIG.forecast.checkSeconds;
+  r.updateForecast(now);
+  assert.notEqual(r.fc.shownKey, r.fc.key, 'the new build is measured');
+  assert.equal(r.callForecast(), null, 'no call price of the state before the build');
+
+  const sp = createSupplyPreview({ fc: r.fc, cover: { shown: null }, advise: () => false, crossbowFix: () => null, duelAdvice: () => null,
+    slowStep: () => null, goldPreview: () => null, checkedNow: () => undefined, callForecast: r.callForecast })(s);
+  assert.equal(sp.level, 'calc', 'the old head is grey');
+  assert.equal(sp.text, createSupplyPreview({ fc: { shown: before }, cover: { shown: null }, advise: () => false, crossbowFix: () => null,
+    duelAdvice: () => null, slowStep: () => null, goldPreview: () => null, checkedNow: () => undefined })(s).text, 'the old head stays');
+  assert.equal(sp.cause, 'rechnet neu …');
+  assert.equal(sp.go, null, 'no button to the old advice');
+  assert.equal(sp.show, false);
+  assert.equal(previewVerdict(null, sp).level, 'wait', 'the folded line says „Prognose rechnet“');
+
+  settle(r, now);
+  assert.equal(r.fc.shownKey, r.fc.key, 'measured again');
+  assert.ok(r.callForecast(), 'the new call price is there');
+});
+
+test('a stock refresh keeps the shown forecast and call price (no flicker)', () => {
+  const s = playBot(THIN, { mapId: 'kupferschlucht', rules: 'campaign', untilWave: 5 });
+  s.hold = true;
+  const r = run(s);
+  let now = settle(r, 0);
+  now += CONFIG.forecast.refreshSeconds + CONFIG.forecast.checkSeconds;
+  r.updateForecast(now); // the refresh starts a new run with the same key
+  assert.equal(r.fc.shownKey, r.fc.key);
+  assert.ok(r.callForecast(), 'the price stays while the refresh runs');
+});
+
+test('the call button waits again after a build (forecast key in the gate)', () => {
+  const s = { seed: 7, wave: 10, phase: 'build', mapId: 'kohlental', rules: 'campaign', buildings: [{ type: 'crossbow' }] };
+  const F = CONFIG.forecast;
+  assert.equal(callGate(s, { lives: 7 }, 0, 'a'), null);
+  assert.equal(callGate(s, null, F.callWaitMs + 100, 'a'), null, 'the old wait is over');
+  assert.equal(callGate(s, null, F.callWaitMs + 200, 'b'), 'wait', 'a build: „Prognose rechnet …“ again');
+  assert.equal(callGate(s, null, 2 * F.callWaitMs + 201, 'b'), null, 'at most callWaitMs');
+});
