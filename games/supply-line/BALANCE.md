@@ -2,6 +2,18 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-16 – Balance-Agent: Gletscher W20 (v0.359.8), Endlos und Meilensteine, Forschung
+| Messung | Ergebnis | Befund |
+|---|---|---|
+| Gletscher `STAY_G` vor W20 (772 Gold), Mine + 1 / 2 / 3 / 4 / 6 Flak, dann `spendGold` | 3 ♥ · 14 ♥ · 14 ♥ · **16 ♥** · 16 ♥ (Seeds 1, 3 gleich) | Ohne Mine L20; ohne Ausbau nach W20 L22 |
+| Dasselbe mit 300 Gold weniger: 2 / 3 / 4 Flak | 10 ♥ · 14 ♥ · 16 ♥ | Mehr Flak ist immer besser, keine Gold-Wahl |
+| Endlos (`grow`, Dauerforschung): Eisenkessel · Hafenfestung · Frostsee | W65 (115 Min.) · W62–W65 · W68 (108 Min.) | Kein ♥-Verlust W10–W50, dann Klippe in 5–13 Wellen |
+| Meilenstein bevorzugt: keiner · Raubbau · Lazarett · Normteile · Kopfgeld · Kriegsanleihe | Eisenkessel 62 · 65 · 65 · 65 · 65 · 65; Hafen 62 · 62 · 65 · 62 · 65 · 62 | Wahl ändert ≤ 3 Wellen |
+| Endlos: halbes Wellengold ab W21 · `hpGrowth` 0,065 / 0,08 · `countGrowth` 0,08 · Boden 0,07 | W65 / W68 gleich · W58 · W58 / W64 · W65 / W60 | Gold nicht die Grenze; Karte voll ab W45–W50 |
+| Kriegsanleihe mit `extraction: 0.8` statt `waveGold: 0.7` | Eisenkessel W65 → W58, Hafen W62 → W58 | Der Preis zählt (Auftrag in `FEEDBACK.md`) |
+| Forschung `tech-use.mjs` (Hauptbots, Normal) | 250–1.464 FP frei am Ende, keine Weiche gewählt | Unverändert seit 14.12. (Auftrag SL 1.1 Punkt 5 offen) |
+| NK (v0.139.0, 3 Seeds, Normal): passiv · Dorf · Belagerung/Bergfried | passiv fällt N1–N6 auf allen 10 Karten; Dorf fällt auf Zitadelle, Klippe, Tiefwald, Gipfel; Belagerung und Bergfried gewinnen alle | Kein Befund |
+
 ## 2026-12-15 – v0.351.2, Vorposten `lateHp` 1,6 → 2,1 (SL-Lead, Vorschlag des Balance-Agenten übernommen)
 
 | Bot (Normal, `spend: 'mixed'`) | ohne `grow` | mit `grow` |
@@ -96,25 +108,3 @@ Hauptbot je Karte mit seinem besten Plan aus `tech-pick.mjs` (Tabelle unten), No
 **Gegenprobe:** Exerzierplatz mit +30 % Schaden statt +15 % und Feldwerkstatt mit −40 % statt −25 % ändern auf keiner der 14 Karten ein Ergebnis.
 **Folgerung:** Die Suche von `tech-pick.mjs` hängt Knoten nur hinten an; im frühen Platz sind Forschungsflügel, Hartkern und Akkord auf einzelnen Karten die bessere Wahl. Die drei Knoten der Weiche II (Feldwerkstatt, Fernversorgung, Exerzierplatz) ändern das Ergebnis nie: Sie kommen spät (Weiche II kostet 220–400 FP), die Bots bauen feste Plätze (Radius zählt nicht) und geben Gold nach fester Regel aus (Rabatt zählt kaum), und mehr Schaden ändert ♥ nicht, solange die Munition die Grenze ist. Mehr Zahl hilft hier nicht – die Weiche II braucht ein anderes Ziel (Ebenen-Umbau, Probe, Idee im BACKLOG).
 
-## 2026-12-14 – v0.341.4, Bot wählt seine Forschung selbst; Schnellträger mit Durchsatz (SL-Lead, `tests/tech-pick.mjs`)
-Hauptbot je Karte (erste Zeile `lesson-margins.mjs`, Frostsee jetzt mit `grow` wie `frostsee.test.js`: 19 ♥), Normal, Seed 1. Der Bot behält Bauliste und Ketten-Forschung und füllt die übrigen Forschungs-Plätze seiner Liste aus einem Plan (`playBot` Option `plan`). Suche: gierig je Knoten ans Ende (Sieg-♥, sonst Welle; Gleichstand: Anteil Turmzeit mit Munition +1 Punkt), dann je Weiche die andere Seite, dann jeden Knoten streichen, der nichts bringt.
-| Karte | Liste | ohne Forschung | Plan (bestes Ergebnis) |
-|---|---|---|---|
-| Kohlental | 20 ♥ | L14 | Sparmunition, Notreserve → 20 ♥ |
-| Messingküste | 20 ♥ | L14 | Depot II, Doppelschicht → 16 ♥ (gierig; die Liste mit 4 Knoten ist besser) |
-| Kupferschlucht | 18 ♥ | 18 ♥ | Sparmunition, Lastkarren → 19 ♥ |
-| Rostfluss | 17 ♥ | 17 ♥ | Lastkarren → 19 ♥ |
-| Eisenkessel | 16 ♥ | L18 | Doppelschicht, Sparmunition, Lastkarren → 20 ♥ |
-| Bergpass | 18 ♥ | L14 | Sparmunition, Lastkarren, Doppelschicht, Depot II, Notreserve → 18 ♥ |
-| Salzküste | 20 ♥ | L20 | Sparmunition, Lastkarren, Doppelschicht, Umschlaghalle → 20 ♥ |
-| Vorposten | 16 ♥ | L12 | **Schnellträger**, Sparmunition → 14 ♥ (vorher Lastkarren → 11 ♥) |
-| Hafenfestung | 15 ♥ | L20 | Lastkarren, Doppelschicht, Umschlaghalle, Fließband → 15 ♥ (ohne Sparmunition besser) |
-| Frostsee | 19 ♥ | 11 ♥ | Lastkarren, Doppelschicht, Sparmunition, Fließband → 19 ♥ |
-| Eisgang | 13 ♥ | L20 | Depot II, Sparmunition, Doppelschicht → 13 ♥ |
-| Gletscher | 12 ♥ | L24 | Sparmunition, Doppelschicht, Weitblick, Notreserve, Lastkarren → 16 ♥ |
-| Ausgeschöpft | 17 ♥ | L14 | Sparmunition, Lastkarren, Doppelschicht, Fließband → 20 ♥ |
-| Nordlager | 12 ♥ | L12 | Sparmunition, Notreserve, Meisterstufe, Fließband → 14 ♥ |
-| Polarnacht | 7 ♥ | L22 | Sparmunition, Weitblick, Notreserve, Notmunition → 13 ♥ |
-**Wahl je Knoten (15 Karten):** Sparmunition 12 · Doppelschicht 9 · Lastkarren 9 · Notreserve 5 · Fließband 4 · Depot II 3 · Umschlaghalle 2 · Weitblick 2 · Schnellträger 1 · Meisterstufe 1 · Notmunition 1 · **nie:** Forschungsflügel, Hartkern, Fernversorgung, Feldwerkstatt, Akkord, Exerzierplatz.
-**Schnellträger vorher nie gewählt** (Lastkarren 10 von 15): Depots schicken die Träger los, ein schnellerer Träger kommt nur früher an. Gleicher Plan, Lastkarren gegen Schnellträger getauscht: mit Tempo 1,3 auf 7 Karten schlechter (Frostsee 19 → 1 ♥, Ausgeschöpft 20 ♥ → L21); mit Tempo 1,6 auf 5 Karten schlechter; **mit Tempo 1,3 und Durchsatz 1,3 gleich auf 9 Karten, besser auf Vorposten (11 → 14 ♥), schlechter auf Frostsee (19 → 7 ♥) und Ausgeschöpft (20 → 18 ♥)** → gebaut. Die Listen-Bots erforschen keine Weiche: Kein Hauptbot ändert sich.
-**Folgerung:** Sparmunition ist fast Pflicht (12 von 15), sechs Weichen-Knoten sind nie die Wahl. Die Weiche II kostet 220–400 FP und kommt zu spät. Nächster Schritt: Weiche-II-Knoten und Hartkern mit `tech-pick.mjs` nachmessen; der Umbau in Ebenen (Sparmunition als Wahl) ist eine Probe auf einer Karte.
