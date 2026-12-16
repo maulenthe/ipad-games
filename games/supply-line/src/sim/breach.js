@@ -795,7 +795,13 @@ export function airCause(before, s, lost) {
     if (!top || n > top.n) top = { type, n };
   }
   if (!top || lives < B.airShare * lost) return null;
-  return { type: top.type, lives, of: lost };
+  // QA-Spaß 16.12. (Kohlental W11): the mean HP the air enemies had at the gate and the mean damage each one took
+  // (a fallen one took all) – „Flieger kommen mit 47 von 68 HP an“, „Luftschutz 1 von 3“ (supplypreview.js airGuardLine)
+  const a = s.stats?.airArrive;
+  const b = before?.stats?.airArrive;
+  const d = (k) => (a?.[k] ?? 0) - (b?.[k] ?? 0);
+  const arrive = d('at') > 0 && d('n') > 0 ? { hp: Math.round(d('hp') / d('at')), max: Math.round(d('max') / d('n')), took: (d('max') - d('hp')) / d('n') } : null;
+  return { type: top.type, lives, of: lost, arrive };
 }
 
 /** „Flieger brechen durch“ – the folded verdict of the preview (airCause). */

@@ -4,7 +4,7 @@
 // player sees before the first air wave where a flak by the shore hits. Drawn by render.js after the ways.
 import { CONFIG } from './config.js';
 import { THEME } from './theme.js';
-import { TERRAIN, airOf } from './sim/map.js';
+import { TERRAIN, airOf, getMap } from './sim/map.js';
 import { def, centerOf, getNetwork } from './sim/network.js';
 import { towerStats, towerRange } from './sim/towers.js';
 
@@ -50,6 +50,25 @@ export function flakRings(state) {
     out.push({ x: c.x, y: c.y, r: towerRange(state, b, t), ready: net.online(b) && (b.input?.[t.ammo] ?? 0) >= t.ammoPerShot });
   }
   return out;
+}
+
+/**
+ * QA-Spaß 16.12. (Kohlental W11: „Eine Armbrust an der Linie ändert nichts, das ich sehe“): the air-cover towers whose
+ * ring reaches the air route – „Luftschutz 1 von 3“ in the preview. 0 without an air route.
+ */
+export function airGuards(state, map = getMap(state.mapId)) {
+  const s = airOf(state, map) ? airSamples(map) : null;
+  if (!s) return 0;
+  let k = 0;
+  for (const g of flakRings(state)) {
+    const r2 = g.r * g.r + 1e-9;
+    for (let i = 0; i < s.length; i += 2) {
+      const dx = s[i] - g.x;
+      const dy = s[i + 1] - g.y;
+      if (dx * dx + dy * dy <= r2) { k++; break; }
+    }
+  }
+  return k;
 }
 
 /** Cover per sample (Uint8Array): 0 = no flak, 1 = only flak without shrapnel or network, 2 = a supplied flak. */

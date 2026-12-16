@@ -5,7 +5,7 @@ import { getNetwork, def, centerOf } from './network.js';
 import { capOf, ammoUse } from './tech.js';
 import { towerStats, towerRange, armsMul, statsFor } from './towers.js';
 import { rateFactor, ammoFactor } from './service.js';
-import { recordKill, recordEarn, recordLeak, recordArmor, recordDealt, recordFire, recordBroodBurn } from './stats.js';
+import { recordKill, recordEarn, recordLeak, recordAir, recordArmor, recordDealt, recordFire, recordBroodBurn } from './stats.js';
 import { bossFp } from './milestones.js';
 import { talentMul } from './talents.js';
 import { modMul } from './modifiers.js';
@@ -31,6 +31,7 @@ export function spawnEnemy(state, type, hpMul, pos = 0, route = 0) {
     enemy.maxShield = enemy.shield;
   }
   state.enemies.push(enemy);
+  recordAir(state, enemy, false);
   return enemy;
 }
 
@@ -114,6 +115,7 @@ export function stepEnemies(state, dt) {
       state.lives = Math.max(0, state.lives - d.leak);
       state.stats.leaked += 1;
       recordLeak(state, e.type, before - state.lives, e.brood);
+      recordAir(state, e, true);
       recordGateLeak(state, exitRoute(map, e.route), before - state.lives);
       continue;
     }

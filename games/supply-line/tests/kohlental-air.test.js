@@ -75,3 +75,46 @@ test('Kohlental campaign: the line costs lives when ignored, 3 crossbows there p
   assert.ok(mixed.phase === 'won' && mixed.lives >= CONFIG.economy.startLives * CONFIG.campaign.stars.lives, `mixed ${mixed.lives} ♥ keeps the star`);
   assert.equal(playBot(PASSIVE, { mapId: K, rules: 'campaign', spend: true }).phase, 'lost');
 });
+
+test('Kohlental W11 (QA-Spaß 16.12.): every crossbow at the line moves a number – guards, need and arrival HP', async () => {
+  const { forecastRun } = await import('../src/sim/forecast.js');
+  const { applyAction } = await import('../src/sim/actions.js');
+  const { airGuards } = await import('../src/airview.js');
+  const { airGuardLine } = await import('../src/supplypreview.js');
+  const lines = [];
+  const hp = [];
+  for (const spots of [[], [[17, 13]], [[17, 13], [17, 11]]]) {
+    const s = playBot([...LAB_K.slice(0, 34), ['depot', 15, 13]], { mapId: K, rules: 'campaign', untilWave: 10 });
+    stepLearn(s);
+    s.gold += 1000;
+    for (const [col, row] of spots) assert.ok(applyAction(s, { type: 'build', building: 'crossbow', col, row }).ok);
+    assert.equal(airGuards(s), spots.length);
+    const f = forecastRun(s);
+    assert.ok(f.air?.arrive, `W11 with ${spots.length} crossbows: flyers break through`);
+    hp.push(f.air.arrive.hp);
+    lines.push(airGuardLine(s, f.air));
+  }
+  assert.ok(hp[0] > hp[1] && hp[1] > hp[2], `arrival HP falls with each guard: ${hp}`);
+  assert.match(lines[0], /^Luftschutz 0 · Flieger kommen mit \d+ von \d+ HP an$/);
+  assert.match(lines[1], /^Luftschutz 1 von ≈3 · /, lines[1]);
+  assert.match(lines[2], /^Luftschutz 2 von ≈3 · /, lines[2]);
+  // the third crossbow holds the wave, as the line said
+  const s = playBot([...LAB_K.slice(0, 34), ['depot', 15, 13]], { mapId: K, rules: 'campaign', untilWave: 10 });
+  stepLearn(s);
+  s.gold += 1000;
+  for (const [col, row] of [[17, 13], [17, 11], [16, 13]]) applyAction(s, { type: 'build', building: 'crossbow', col, row });
+  assert.equal(forecastRun(s).lives, 0);
+});
+
+test('air arrival: spawns count the full HP, the gate the HP left; a fallen flyer took all', async () => {
+  const { recordAir } = await import('../src/sim/stats.js');
+  const { airCause } = await import('../src/sim/breach.js');
+  const s = createState(1, K, 'normal', 'campaign');
+  const before = structuredClone(s);
+  for (let i = 0; i < 2; i++) recordAir(s, { type: 'flyer', hp: 60, maxHp: 60 }, false);
+  recordAir(s, { type: 'flyer', hp: 20, maxHp: 60 }, true);
+  recordAir(s, { type: 'runner', hp: 20, maxHp: 60 }, true); // ground enemies do not count
+  s.stats.livesBy = { flyer: 1 };
+  const air = airCause(before, s, 1);
+  assert.deepEqual(air.arrive, { hp: 20, max: 60, took: 50 });
+});

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.368.0 – 2026-12-16 · Kohlental: Jede Armbrust an der roten Linie zählt
+- **Die Vorschau zählt jetzt den Luftschutz.** Brechen Flieger durch, steht unter dem Grund eine neue Zeile, z. B. „Luftschutz 1 von ≈3 · Flieger kommen mit 44 von 68 HP an“. Luftschutz sind die Türme, deren Kreis die rote Linie trifft.
+- **Jede Armbrust an der Linie bewegt eine Zahl.** Ohne Turm kommen die Flieger mit 68 von 68 HP an, mit einer Armbrust mit 44, mit zwei mit 33. Mit drei Armbrüsten hält Welle 11. So siehst du vorher, ob du 2 oder 5 Armbrüste brauchst und was dich die 2 ♥ kosten.
+- „von ≈3“ ist eine Schätzung aus dem Schaden je Turm. Sie steht nur auf Karten ohne Flak. Auf den Winterkarten zählt die Zeile die Flak und nennt die HP, ohne Schätzung.
+- Nur Anzeige. Regeln, Bots und Balance bleiben gleich.
+
 ## v0.367.1 – 2026-12-16 · Bergpass: Die Kante ist gewachsen, die Kuppen sind Schichten
 - **Die Felskante am Bergpass läuft nicht mehr schnurgerade.** Sie springt Feld für Feld ein Stück vor und zurück, die Felsblöcke sind kleiner und unterschiedlich groß. Der Schatten darunter folgt der Kante. Sie liest sich jetzt als gewachsener Hang, nicht als Mauer.
 - **Oben ist es etwas dunkler als im Tal.** Die Steinheide auf der Hochebene ist einen Hauch dunkler als die grüne Wiese unten. So trennt man oben und unten noch schneller.

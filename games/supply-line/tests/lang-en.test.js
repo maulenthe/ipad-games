@@ -61,3 +61,13 @@ test('campaign texts in English: star chips, head, challenges, records', () => {
   assert.equal(recordText({ wave: 15, won: true, lives: 12, total: 15 }), 'Victory with 12 lives');
 });
 
+
+test('air cover line of the preview in English (Kohlental, QA-Spaß 16.12.)', async () => {
+  const { createState } = await import('../src/sim/state.js');
+  const { airGuardLine } = await import('../src/supplypreview.js');
+  const s = createState(1, 'kohlental', 'normal', 'campaign');
+  s.learned = { ...s.learned, airway: true };
+  const line = airGuardLine(s, { type: 'flyer', arrive: { hp: 44, max: 68, took: 24.5 } });
+  assert.equal(line, 'Air cover 0 · Flyers arrive with 44 of 68 HP');
+  assert.doesNotMatch(line, GERMAN);
+});

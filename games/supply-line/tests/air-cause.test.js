@@ -19,7 +19,7 @@ test('air rule: air enemies with at least half the lost lives are the cause', ()
   recordLeak(s, 'flyer', 3);
   recordLeak(s, 'airship', 2);
   recordLeak(s, 'runner', 4);
-  assert.deepEqual(airCause(null, s, 9), { type: 'flyer', lives: 5, of: 9 }, 'flyers and airships together');
+  assert.deepEqual(airCause(null, s, 9), { type: 'flyer', lives: 5, of: 9, arrive: null }, 'flyers and airships together (no arrival HP recorded)');
   assert.equal(airCause(null, s, 11), null, '5 of 11 is not the cause');
   const before = JSON.parse(JSON.stringify(s));
   recordLeak(s, 'flyer', 1);

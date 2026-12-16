@@ -10,7 +10,24 @@ import { forecastable } from './sim/forecast.js';
 import { forecastAmmoCause, armorWord, stormLine, broodLine, broodAct, airWord, airName } from './sim/breach.js';
 import { supplyStep, stepTarget } from './netplan.js';
 import { poleToShow } from './sim/chainplan.js';
-import { airTower } from './airview.js';
+import { airTower, airGuards } from './airview.js';
+
+/**
+ * QA-Spaß 16.12. (Kohlental W11: „Ich weiß nicht, ob ich 2 oder 5 Armbrüste brauche“): the towers that guard the air
+ * route (airGuards) and the HP the flyers arrive with (breach.js airCause). The need carries the damage per guard
+ * (a fallen flyer counts in full) to the full HP – only where every tower that hits flyers is a guard (no flak on the
+ * map; Kohlental W11 measured: 1 guard ≈3, 2 guards ≈3, 3 hold). null without arrival data.
+ */
+export function airGuardLine(st, air) {
+  const a = air?.arrive;
+  if (!a) return null;
+  const n = airGuards(st);
+  const per = n > 0 ? a.took / n : 0;
+  const need = per > 0 && !CONFIG.buildings.flak.maps.includes(st.mapId) ? Math.ceil(a.max / per - 1e-6) : 0;
+  const guard = need > n ? t('Luftschutz {n} von ≈{m}', { n, m: need }) : t('Luftschutz {n}', { n });
+  const enemies = CONFIG.enemies[air.type].plural ?? CONFIG.enemies[air.type].name;
+  return `${guard} · ${t('{enemies} kommen mit {hp} von {max} HP an', { enemies, hp: a.hp, max: a.max })}`;
+}
 
 /** „Flieger brechen durch · Flakwerk braucht Eisen“ – flyers are the cause and the works of the flak lacks an input. */
 export function starveWord(air, starve) {
@@ -141,6 +158,9 @@ export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice
             const tw = counterTower(st, f.air.type);
             if (airTower(st, CONFIG.buildings[tw]) && isUnlocked(st, tw)) Object.assign(out, { show: true, pole: { tower: tw, air: true, field: true }, go: `${CONFIG.buildings[tw].short} ›` });
           }
+          // QA-Spaß 16.12. (Kohlental W11: „18 von 20 ♥ · Flieger brechen durch“ before and after a crossbow at the line):
+          // every guard moves a number – „Luftschutz 1 von ≈3 · Flieger kommen mit 44 von 68 HP an“.
+          if (!f.starve) out.guard = airGuardLine(st, f.air);
           // QA-Spaß 16.12. (Gletscher W20: „Flak ›“ and beside it „Dein Gold kann die Welle halten · Baue aus oder baue
           // neu“ – two advices, one without a target): the button is the one advice.
           if (out.pole) out.gold = null;

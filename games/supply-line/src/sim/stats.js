@@ -204,6 +204,16 @@ export function recordLeak(state, type, lives, brood = null) {
   if (brood) { const w = (state.stats.waveBrood ??= {}); w[brood] = (w[brood] ?? 0) + lives; }
 }
 
+/**
+ * QA-Spaß 16.12. (Kohlental W11: „Ich weiß nicht, ob ich 2 oder 5 Armbrüste brauche“): air enemy `e` came (leaked
+ * false: n, max HP) or reached the gate (at, HP left). breach.js airCause turns it into „kommen mit 47 von 68 HP an“.
+ */
+export function recordAir(state, e, leaked) {
+  if (!CONFIG.enemies[e.type].air) return;
+  const a = (state.stats.airArrive ??= { n: 0, max: 0, at: 0, hp: 0 });
+  if (leaked) { a.at++; a.hp += Math.max(0, e.hp); } else { a.n++; a.max += e.maxHp; }
+}
+
 /** The enemy type that cost the most lives: { type, name, lives } or null. Ties: config order. */
 export function topLeak(stats) {
   let best = null;

@@ -76,11 +76,13 @@ export function previewNodes([label, items, piers, ratio, cover, more, supply0, 
         // QA 2026-12-02 (Kohlental W6/W7): a forecast with lost lives names the cause first.
         ...condLine(supply),
         ...(supply.cause ? [el('small', { class: 'need' }, supply.cause)] : []),
+        ...(supply.guard ? [el('small', { class: 'need' }, supply.guard)] : []),
         ...(supply.need ? [needBarEl(supply.need)] : []),
         // v0.108.0: on Normal the forecast has no step (hint null) – no empty line, no „null“.
         ...(supply.hint ? [el('small', { class: 'act' }, supply.hint)] : []))
       : el('span', { class: `chip supply ${supply.ok ? 'ok' : supply.level ?? 'low'}` },
         el('b', {}, supply.text), ...jumpBadge(supply), ...keepBar(supply), ...condLine(supply), ...(supply.cause ? [el('small', { class: 'act' }, supply.cause)] : []),
+        ...(supply.guard ? [el('small', {}, supply.guard)] : []),
         ...(supply.hint ? [el('small', {}, supply.hint)] : []))] : []),
     // POLISH 1.1 (CEO 03.12., Kohlental W10): idle gold as upgrades holds the wave – a tap shows the first tower.
     ...(supply?.gold ? [supply.gold.id != null ? el('button', { class: 'chip supply go ok goldplan', 'aria-label': supply.gold.text, onclick: () => handlers.onAlertTap?.(supply.gold.id) },
