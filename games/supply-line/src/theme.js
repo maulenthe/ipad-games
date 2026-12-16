@@ -787,7 +787,9 @@ THEME.scenery.coastDay = THEME.scenery.mountainDay; // ART Y step 3: one chapter
 // Sizes in tiles unless `px`. 0 path: a solid trodden line; 1 cart road: dark dam, copper on top; 2 track: gravel bed
 // with an edge and a drop shadow, sleepers, two brass rails. cutGap: the bed is open over a cut (saboteur).
 const DAY_WAY = {
-  path: { color: '#7a6646', a: 0.7, w: 0.08 },
+  // POLISH (Art 16.12., Kohlental W9 at start zoom): the trodden path read only at second glance (1.95 : 1 on the lit
+  // meadow). Darker earth (≥ 2.8 : 1 on every day ground, still lighter than the dam) and never thinner than minPx screen px.
+  path: { color: '#644f34', a: 0.85, w: 0.08, minPx: 3 },
   dam: { color: '#4a3826', a: 0.9, w: 0.13, metal: '#c8743c', metalPx: 3 },
   bed: { color: '#6f675c', w: 0.30, edge: '#4c453c', edgeA: 0.5, edgePx: 1, drop: 0.04,
     sleeper: '#3a2d20', sleeperPx: 2, sleeperLen: 0.24, every: 0.25, rail: '#d4a24c', railPx: 1.5, apart: 0.14 },

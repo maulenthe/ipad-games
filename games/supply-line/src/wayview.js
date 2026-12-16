@@ -251,7 +251,7 @@ function dayWay(ctx, w, stage, s, e, T, px, a) {
     const P = day.path;
     ctx.globalAlpha = a * P.a;
     ctx.strokeStyle = P.color;
-    ctx.lineWidth = P.w * T;
+    ctx.lineWidth = Math.max(P.w * T, P.minPx * px);
     wline(ctx, w, s, e, T);
   } else if (stage === 1) {
     const D = day.dam;

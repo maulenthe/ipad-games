@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.368.1 – 2026-12-16 · Die Trampelpfade deines Netzes sieht man bei Tag sofort
+- **Bei Tag sind die schmalen Pfade (erste Wegstufe) jetzt dunkle Erde statt hellbraun.** Auf der Wiese im Kohlental sah man sie zwischen den Werkstätten erst beim zweiten Blick. Gemessen bei Welle 9 auf Start-Zoom: Kontrast zur Wiese 1,95 : 1 → 2,9 : 1. Der Pfad bleibt heller als der Damm (zweite Stufe) und das Gleis.
+- **Ein Pfad ist nie dünner als 3 Bildpunkte,** auch weit herausgezoomt. Gilt auf allen Tag-Karten von Kapitel I und II (Wiese, Berg, Küste); die Winterkarten behalten ihre Fußspuren im Schnee.
+- Prüfwerkzeug für den App Store: `tests/lang-sweep.mjs` öffnet auf allen 15 Karten (Mitte und Ende, auch Endlos) die Vorschau und das Fenster jedes Gebäudes und sucht deutsche Reste im Englischen, abgeschnittene Texte und Konsolenfehler. Heute: 0 Befunde in Deutsch und Englisch.
+
 ## v0.368.0 – 2026-12-16 · Kohlental: Jede Armbrust an der roten Linie zählt
 - **Die Vorschau zählt jetzt den Luftschutz.** Brechen Flieger durch, steht unter dem Grund eine neue Zeile, z. B. „Luftschutz 1 von ≈3 · Flieger kommen mit 44 von 68 HP an“. Luftschutz sind die Türme, deren Kreis die rote Linie trifft.
 - **Jede Armbrust an der Linie bewegt eine Zahl.** Ohne Turm kommen die Flieger mit 68 von 68 HP an, mit einer Armbrust mit 44, mit zwei mit 33. Mit drei Armbrüsten hält Welle 11. So siehst du vorher, ob du 2 oder 5 Armbrüste brauchst und was dich die 2 ♥ kosten.

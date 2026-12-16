@@ -335,8 +335,12 @@ test('AA1: path, dam and track read on every day ground; metal always on a dark 
     const W = B.way;
     assert.ok(W, `${look} has day ways`);
     const g = B.ground;
-    assert.ok(contrast(mix(g, W.path.color, W.path.a), g) >= 1.8, `${look}: path : ground ≥ 1.8`);
+    // POLISH (Art 16.12.): the path reads at first glance (≥ 2.5 : 1), stays below the dam and is ≥ 3 screen px wide.
+    const path = mix(g, W.path.color, W.path.a);
+    assert.ok(contrast(path, g) >= 2.5, `${look}: path : ground ≥ 2.5`);
     const dam = mix(g, W.dam.color, W.dam.a);
+    assert.ok(contrast(path, g) < contrast(dam, g), `${look}: the path stays lighter than the dam`);
+    assert.ok(W.path.minPx >= 3, `${look}: the path is at least 3 screen px`);
     assert.ok(contrast(dam, g) >= 3, `${look}: dam : ground ≥ 3`);
     assert.ok(contrast(W.dam.metal, W.dam.color) >= 3.1, `${look}: copper : dam ≈ 3.2`);
     assert.ok(contrast(W.bed.rail, W.bed.color) >= 2.4, `${look}: brass : bed ≥ 2.4`);
