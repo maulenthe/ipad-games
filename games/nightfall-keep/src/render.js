@@ -20,7 +20,7 @@ import { fortress } from './sim/fortress.js';
 import { crewSpot, bowmanPose, drawBowman, fightSince, drawFightRing, drawFightFlash } from './tower-crew.js';
 import { drawVillageProps, drawSlotTrades, drawDamage, drawRuin, ruinSigns, drawPlinth, nextFields, drawNextFields, chimneyTop, drawChimneyStack, drawChimneySmoke, windGust } from './village-props.js';
 import { drillSpots, drillOffset, drawCarts, drawVillagers, homeLight, morningSmoke } from './village-life.js';
-import { drawAnimals } from './village-animals.js';
+import { drawAnimals, herdLeaves } from './village-animals.js';
 import { drawWater } from './water.js';
 import { createTrailPainter } from './render-trails.js';
 import { createYardPainter, yardBanners } from './keep-yard.js';
@@ -1027,6 +1027,8 @@ export function createRenderer(canvas) {
       const lift = ground?.active && ground.effect === 'range' ? ground.amount : 0;
       const radius = baseRange ? baseRange + bonus + lift : CONFIG.placement.spacing / 2;
       if (ground?.active) drawBadge(x, y - 58, '✓ ' + ground.label + ' +' + ground.amount + ' ' + ground.unit, z, THEME.ui.text, THEME.ui.panel);
+      // NK-184: building on a hill pasture sends its flock away – say it before the tap (only a sign, no cost).
+      if (kind !== 'wall' && herdLeaves(state, terrain, x, y)) drawBadge(x, y + THEME.herdSign.below, '🐑 Die Schafe ziehen weg', z, THEME.ui.text, THEME.ui.panel);
       ctx.strokeStyle = A.select;
       ctx.fillStyle = alpha(A.select, 0.14);
       ctx.lineWidth = 3 / z;

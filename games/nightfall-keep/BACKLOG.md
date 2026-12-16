@@ -172,9 +172,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 104. ~~**NK-186 Schild an der Spornspitze (v0.146.0, QA-Spaß 16.12.)**~~ – erledigt: `spurSpot(state, h)` in `sim/placement.js` (äußerster freier Turmplatz auf dem Sporn, Schritte `CONFIG.placement.spurSteps`), `hillAim` exportiert; Schild mit Nadel und Stab (`THEME.signs.spur`, Cache je Hügel in `render-signs.js`); Kamm `hillCrest`/`paintCrest` in `landscape.js` (`THEME.hillCrest`). Test `hill-spur.test.js`.
 105. ~~**NK-187 Felsfelder (v0.147.0, 3.0 Punkt 2/6)**~~ – erledigt: `rockReach`/`rockGap`/`inRocks` in `sim/terrain.js` (Werte `CONFIG.map.rockLobes`, nie über den alten Kreis) für Boden, Steinmetz-Bedarf, offene Wiese und Wege (`blockedAt`); Bild `rockField`/`paintRockField`/`rockOutline` in `landscape.js` (`THEME.rockField`), Vorschau-Ring. Balance gleich (Normal, Seeds 1–4). Test `rock-field.test.js`.
 106. ~~**NK-188 Goldader und Moortümpel gewachsen (v0.148.0, 3.0 Punkt 2/6)**~~ – erledigt: `poolReach`/`poolGap`/`inPools` und `oreReach`/`oreGap` in `sim/terrain.js` (Werte `CONFIG.map.poolLobes`/`oreLobes`, nie über den alten Kreis) für Boden, Minen-Bedarf (`NEEDS[type].gap`), Wege (`blockedAt`) und `edgeGap`; `edgeDistance` gelöscht. Bild: `paintOreVein` in `landscape.js` (die Ader war vorher gar nicht gemalt), Tümpel `pool` in `moor.js` über `poolOutline`; Vorschau-Ring `oreOutline`. Tests in `moor.test.js`.
-102. **NK-184 Herde im Bau-Geist (QA-Spaß 16.12., Idee):** Steht der Bau-Geist auf dem Weideplatz eines Hügels, sagt die Vorschau „Schafe ziehen weg“. Nur, wenn es ohne neue Rat-Zeile geht.
+102. ~~**NK-184 Herde im Bau-Geist (v0.149.0, QA-Spaß 16.12.)**~~ – erledigt: `herdLeaves(state, T, x, y)` in `village-animals.js` (gleiche Regel wie `free`: `THEME.village.clearBuilding` + `animals.spread` um den Weideplatz `hx, hy`), Schild unter der Vorschau in `render.js` (`THEME.herdSign`); Test in `hill-face.test.js`. Keine Rat-Zeile.
 
-### Übergabenotiz (2026-12-16, v0.148.0)
+### Übergabenotiz (2026-12-16, v0.149.0)
 
 - **Wald, Hügel, Fels, Tümpel, Goldader:** Rand = `forestReach`/`hillReach`/`rockReach`/`poolReach`/`oreReach(c, a)`; Abstände `…Gap`; Pfade `…Outline`. Nie `r` direkt für den Rand nehmen (nur Berge sind noch Kreise). Hügel brauchen das Original-Array aus der Karte (Sporn-Richtung über `WeakMap`), keine Kopie `[x, y, r]`. Hügel-Schild auf `spurSpot` (Nadel = bester Turmplatz), Kamm `hillCrest`.
 - **Gelände:** `paintLandscape` malt einmal ins statische Bild (Hügel-Gesicht `hillFace`, Herde `hillSheep`); Küste `coast.js`, Moor `moor.js`, Winter `frost.js`, Herbst `autumn.js`, Flussaue `ford.js`. Farben `THEME.looks.<look>`.
@@ -185,7 +185,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 - **Werkzeug:** `window.__game.start(map, seed)`, Bot aus `tests/helpers.js` im Browser per `import()`; `npm test` dauert über 8 Minuten (NK allein mit `--test-concurrency`).
 - **Leistung:** Nacht 9 Graupass je Bild ≈ 1200 Flächen, 950 Ellipsen, 470 Bilder (Zähler per Playwright); Headless = Software-Raster, auf dem iPad prüfen, bevor mehr Schmuck kommt.
 - **Anleitung:** Karte weicht dem Ziel des Schritts aus (`guideLift`); neue Schritte brauchen nur `selector` oder eine Stelle. **Kampf lesbar:** kämpfender Turm = `fightSince(state, s) >= 0` (`tower-crew.js`), Ring vor den Gebäuden, Blitz danach.
-- Nächstes: NK-184 (Herde im Bau-Geist), dann Punkt 3/6 weiter (Dorf wächst sichtbar); Balance offen für Mauritz: Normal-Hälfte 2 härter? (NK-161).
+- Nächstes: Punkt 3/6 weiter (Dorf wächst sichtbar, z. B. Wege werden mit Nutzung breiter prüfen) oder Berge als gewachsene Form; Balance offen für Mauritz: Normal-Hälfte 2 härter? (NK-161).
 
 ## Frühere Prüfpunkte
 

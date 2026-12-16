@@ -91,11 +91,17 @@ export function hillSheep(state, T) {
     for (let k = 0; k < A.perHill; k++) {
       const r = (k + 0.5) / A.perHill; const a = rnd(i, 170 + k) * Math.PI * 2;
       const px = x + Math.cos(a) * A.spread * r; const py = y + Math.sin(a) * A.spread * r * 0.6;
-      hillFlock.push({ id: 1000 + hillFlock.length, hill: i, px, py, fx: px + (x - px) * 0.5, fy: py + (y - py) * 0.5,
+      hillFlock.push({ id: 1000 + hillFlock.length, hill: i, hx: x, hy: y, px, py, fx: px + (x - px) * 0.5, fy: py + (y - py) * 0.5,
         heading: rnd(i, 180 + k) * Math.PI, phase: rnd(i, 190 + k) * Math.PI * 2, delay: rnd(i, 200 + k) * A.lag });
     }
   });
   return hillFlock;
+}
+
+/** NK-184 (QA-Spaß 16.12.): true when a new building at (x, y) takes a hill flock's pasture – the same rule that keeps
+ *  the flock off built ground (`free` in village-props.js), so the build preview can say so before the tap. */
+export function herdLeaves(state, T, x, y) {
+  return hillSheep(state, T).some((sh) => Math.hypot(sh.hx - x, sh.hy - y) < THEME.village.clearBuilding + A.spread);
 }
 
 const smooth = (k) => k * k * (3 - 2 * k);

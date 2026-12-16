@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.149.0 · 2026-12-16 · Die Schafe ziehen weg
+
+- Stellst du beim Bauen ein Gebäude auf den Weideplatz einer Herde auf dem Hügel, sagt das Schild unter der Vorschau „🐑 Die Schafe ziehen weg“. Du weißt es vor dem Tippen, nicht erst danach.
+- Das Schild erscheint genau dort, wo die Herde wirklich geht. Ein Schritt daneben bleibt sie.
+
 ## v0.148.0 · 2026-12-16 · Goldader und Moortümpel
 
 - Die Goldader liegt jetzt sichtbar in der Landschaft: graue Steine mit goldenen Adern, Goldkörner im Geröll und am Tag ein Funkeln. Du siehst sofort, wo die Mine hingehört.

@@ -400,6 +400,8 @@ export const THEME = {
   // pebbles on the rim (rim = share of the reach, pebble size px), and the floor layers' alpha.
   rockField: { stones: 5, big: 0.4, small: 0.2, along: 0.62, side: 0.14, pebbles: 8, rim: [0.72, 0.9], pebble: [3, 5.5],
     shadowAlpha: 0.22, floorAlpha: 0.5, screeAlpha: 0.35, litAlpha: 0.3 },
+  // NK-184 the sign under a build preview that takes a hill pasture (world px below the preview's centre)
+  herdSign: { below: 54 },
   // NK-188 gold vein (landscape.js paintOreVein): stones along the seam like a rock field, gold seam width × stone size,
   // nuggets in the scree, glints `glintLift` px above the ground on the lit side (by day only).
   oreVein: { stones: 4, big: 0.42, small: 0.24, along: 0.55, side: 0.12, pebbles: 6, rim: [0.68, 0.88], pebble: [2.5, 4.5],

@@ -68,3 +68,21 @@ test('hill sheep: a flock grazes on a free hill trail, leaves when a building ta
     if (OT.look === 'alpine' || OT.look === 'winter') assert.equal(hillSheep(other, OT).length, 0, map);
   }
 });
+
+test('NK-184: the build preview says "the sheep leave" exactly where a building sends a hill flock away', async () => {
+  const { createState } = await import('../src/sim/state.js');
+  const { terrainOf } = await import('../src/sim/terrain.js');
+  const { hillSheep, herdLeaves } = await import('../src/village-animals.js');
+  const state = createState(1, 'normal', 'graupass');
+  const T = terrainOf(state);
+  const { hill, hx, hy } = hillSheep(state, T)[0];
+  const reach = THEME.village.clearBuilding + THEME.life.animals.spread;
+  assert.equal(herdLeaves(state, T, hx, hy), true);
+  assert.equal(herdLeaves(state, T, hx + reach + 2, hy), false);
+  // The sign tells the truth: a building just inside the reach takes the pasture, one just outside leaves it.
+  const slot = { id: 999, x: hx + reach + 2, y: hy, building: { type: 'tower', level: 1 } };
+  state.slots.push(slot);
+  assert.ok(hillSheep(state, T).some((s) => s.hill === hill), 'flock stays beside a building outside the reach');
+  slot.x = hx + reach - 2;
+  assert.ok(!hillSheep(state, T).some((s) => s.hill === hill), 'flock leaves a building inside the reach');
+});
