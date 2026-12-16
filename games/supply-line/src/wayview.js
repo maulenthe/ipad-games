@@ -5,7 +5,7 @@
 // Every map draws them since v0.134.0 (a map with `ways: false` draws nothing here; render.js then draws its carriers).
 import { CONFIG } from './config.js';
 import { def } from './sim/network.js';
-import { getMap, TERRAIN } from './sim/map.js';
+import { getMap, TERRAIN, riverOn } from './sim/map.js';
 import { waysOn, waysRev, wayFrom } from './sim/ways.js';
 import { goodToken, drawGoodIcon } from './icons.js';
 import { mergeTokens } from './marks.js';
@@ -13,7 +13,7 @@ import { THEME, biomeOf } from './theme.js';
 import { WAY_COLORS } from './way-theme.js';
 import { softPuff } from './fxview.js';
 import { ringGap, isRingNode } from './nodeview.js';
-import { wayPath, pathLengths, pathAt, tracePath } from './waypath.js';
+import { wayLine, pathLengths, pathAt, tracePath } from './waypath.js';
 
 const W = CONFIG.ways;
 const A = CONFIG.anim;
@@ -51,6 +51,7 @@ function rebuild(state) {
     const mark = ringGap(b.type) === null ? 1 : 2; // ART I3: a way docks at the ring of a node, not at its tile edge
     for (let r = b.row; r < b.row + s; r++) for (let c = b.col; c < b.col + s; c++) if (c >= 0 && r >= 0 && c < cols && r < rows) { occ[r * cols + c] = mark; own[r * cols + c] = b.id + 1; }
   }
+  const wet = riverOn(map, state); // like a delivery (sim/map.js supplyClear): a bend never crosses water
   const list = [];
   const byPair = new Map();
   for (const key in state.ways ?? {}) {
@@ -64,10 +65,11 @@ function rebuild(state) {
     const slen = Math.hypot(bx - ax, by - ay);
     if (slen < 0.5) continue;
     const ux = (bx - ax) / slen, uy = (by - ay) / slen;
-    // ART AI: the 45° piece starts at the node end (depot, HQ); between two of the same kind at the smaller id.
+    // ART AI: the 45° piece starts at the node end (depot, HQ); depot to depot or HQ stays straight (wayLine).
     const hubA = isHub(a.type), hubB = isHub(b.type);
-    const blocked = (c, r) => c < 0 || r < 0 || c >= cols || r >= rows || (own[r * cols + c] !== 0 && own[r * cols + c] !== ia + 1 && own[r * cols + c] !== ib + 1);
-    const pts = wayPath(ax, ay, bx, by, hubA === hubB ? ia < ib : hubA, blocked, state.ways[key]);
+    const blocked = (c, r) => c < 0 || r < 0 || c >= cols || r >= rows || (wet && map.wetAt(c, r)) || (own[r * cols + c] !== 0 && own[r * cols + c] !== ia + 1 && own[r * cols + c] !== ib + 1);
+    const link = !!(def(a.type).depot && def(b.type).depot);
+    const pts = wayLine(ax, ay, bx, by, link, hubA === hubB ? ia < ib : hubA, blocked, state.ways[key]);
     const L = pathLengths(pts);
     const len = L[L.length - 1];
     // Visible intervals [from, to, alpha] along the drawn line a → b: hidden on building tiles, dimmed on the enemy path.

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.360.1 – 2026-12-16 · Saboteure kappen die Linie, die du siehst
+- **Wege zwischen zwei Depots oder Depot und HQ bleiben gerade.** Seit v0.360.0 knickten auch diese Verbindungen. Saboteure und Störsender suchen aber die gerade Linie zwischen den beiden Depots, und die Netz-Ansicht zeigt sie gerade. So lag die Stelle, an der ein Saboteur kappt, bis zu 2 Felder neben dem gezeichneten Weg. Jetzt ist die Verbindung, die du siehst, die Verbindung, die angegriffen wird. Wege von Werken und Türmen zum Depot knicken weiter am Depot.
+- **Ein Weg knickt nie über Wasser.** Liegt der Bogen im Fluss oder Fjord, nimmt der Weg die andere Form oder bleibt gerade – wie die Lieferung selbst, die nur über Brücken geht.
+- Gemessen: Hätte die Polarnacht die geknickte Linie für Saboteure genommen, hätten sie die Verbindung zum Vorposten gekappt statt die Depot-Kette am Ufer, und die gewohnte Verteidigung hätte in Welle 22 verloren (vorher Sieg mit 7 ♥). Darum folgt das Bild der Regel, nicht umgekehrt. Balance unverändert.
+
 ## v0.360.0 – 2026-12-16 · Das Netz fährt Linie
 - **Die Wege sehen jetzt aus wie ein Gleisplan.** Bisher lief jeder Weg schief und gerade von Gebäude zu Gebäude; am HQ sah das Netz aus wie ein Speichenrad (Kohlental Welle 9: 9 Wege in 9 Winkeln). Jetzt verlässt ein Weg das HQ oder Depot waagrecht, senkrecht oder in 45°, macht einen runden Bogen und läuft dann gerade in das Gebäude – wie ein Gleisanschluss.
 - **Pfad, Damm und Gleis folgen dem Bogen**, auch Schwellen, Schienen und die Fußspuren im Schnee. Das Gleis nimmt einen weiteren Bogen als der Pfad.

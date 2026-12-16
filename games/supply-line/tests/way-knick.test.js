@@ -1,8 +1,9 @@
 // ART AI „Ein Weg fährt Linie“ (Art 16.12.): a way is drawn straight, or as a 45° piece at the node end and a straight
 // piece into the other building, with a round bend. Only the picture: the sim keeps the straight line.
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { wayPath, pathLengths, pathAt } from '../src/waypath.js';
+import { wayPath, wayLine, pathLengths, pathAt } from '../src/waypath.js';
 import { CONFIG } from '../src/config.js';
 
 const K = CONFIG.ways.knick;
@@ -68,4 +69,20 @@ test('pathAt: point and direction by length along the line (share t of the strai
   assert.ok(Math.abs(o.ux - Math.SQRT1_2) < 1e-6 && Math.abs(o.uy - Math.SQRT1_2) < 1e-6, '45° at the start');
   pathAt(p, L, L.at(-1) / 2, o);
   assert.ok(o.x > 3 && o.x < 9 && Math.abs(o.y - 3) < 1e-6, 'the middle lies on the straight piece');
+});
+
+// Lead 16.12. (v0.361.0): a bent depot link moved the Polarnacht saboteurs from the depot chain to the Vorposten link
+// (bot BRIDGE_P: won with 7 ♥ → lost in W22). The sim cuts the straight line, so the picture keeps it straight.
+test('a depot link (depot or HQ at both ends) stays straight – the line saboteurs and jammers act on', () => {
+  assert.deepEqual(wayLine(10, 10, 16, 12, true, true), [10, 10, 16, 12]);
+  assert.deepEqual(wayLine(10, 10, 16, 12, false, true), wayPath(10, 10, 16, 12, true), 'a workshop way bends at the node');
+});
+
+test('wayview: depot links straight, water blocks a bend like a foreign building', () => {
+  const src = readFileSync(new URL('../src/wayview.js', import.meta.url), 'utf8');
+  assert.match(src, /const link = !!\(def\(a\.type\)\.depot && def\(b\.type\)\.depot\);\n\s+const pts = wayLine\(ax, ay, bx, by, link,/);
+  assert.match(src, /\(wet && map\.wetAt\(c, r\)\)/);
+  // the bend takes the other form when the knee of the first lies in water
+  const pond = (c, r) => c === 2 && r === 2;
+  assert.equal(wayPath(0.5, 0.5, 6.5, 2.5, true, pond)[3], 0.5, 'straight east first, 45° at the far end');
 });

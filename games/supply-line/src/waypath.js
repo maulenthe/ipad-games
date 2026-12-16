@@ -27,6 +27,15 @@ export function wayPath(ax, ay, bx, by, hubAtA, blocked = () => false, stage = 0
   return straight;
 }
 
+/**
+ * Lead 16.12. (v0.361.0): the line of a way. A way between two network nodes (depot, HQ – `link`) is a depot link:
+ * saboteurs and jammers act on its straight line (sim/sabotage.js, sim/jammer.js) and the network view draws it
+ * straight, so it stays straight. Every other way bends at its node end (wayPath).
+ */
+export function wayLine(ax, ay, bx, by, link, hubAtA, blocked, stage) {
+  return link ? [ax, ay, bx, by] : wayPath(ax, ay, bx, by, hubAtA, blocked, stage);
+}
+
 /** True when the piece p → q crosses a blocked tile (sampled every K.step tiles). */
 function crosses(px, py, qx, qy, blocked) {
   const len = Math.hypot(qx - px, qy - py);
