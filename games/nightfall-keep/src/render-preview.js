@@ -4,6 +4,7 @@ import { synergyText } from './drawing.js';
 import { THEME, alpha } from './theme.js';
 import { buildRadius, siteNeed, siteRule } from './sim/terrain.js';
 import { drawWallLine } from './render-walls.js';
+import { forestOutline } from './landscape.js';
 
 const A = THEME.accent;
 const TAU = Math.PI * 2;
@@ -26,12 +27,16 @@ export function createPreviewPainter(ctx, { glow, drawBadge }) {
     ctx.lineDashOffset = -now * 12;
     ctx.strokeStyle = alpha(A.select, 0.8);
     ctx.lineWidth = 3 / z;
-    for (const [x, y, r0] of circles) {
+    const forest = need?.circles === 'forests';
+    for (const c of circles) {
+      const [x, y, r0] = c;
       const r = r0 + pad;
       if (Math.hypot(x, y) - r > buildRadius(state)) continue;
       // Taken hills stay quiet (one tower per hill is enough to read).
       if (hills && state.slots.some(s => s.building && !s.building.ruined && s.kind !== 'wall' && Math.hypot(s.x - x, s.y - y) < r)) continue;
-      ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke();
+      if (forest) forestOutline(ctx, c, 1, 0, 0, pad); // NK-182: the ring follows the forest's bays
+      else { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); }
+      ctx.stroke();
       if (x < sheetEdge && (!p || Math.hypot(p.x - x, p.y - y) > r)) {
         drawBadge(x, y - r * 0.55, text, z, THEME.ui.text, alpha(THEME.ui.panel, 0.92));
       }

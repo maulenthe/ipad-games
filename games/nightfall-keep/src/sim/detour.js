@@ -2,7 +2,7 @@
 // Pure and deterministic; computed by day whenever walls change and stored on the road (state.paths).
 import { CONFIG } from '../config.js';
 import { isRoadBarrier } from './rules.js';
-import { distToPolyline } from './terrain.js';
+import { distToPolyline, inForest } from './terrain.js';
 
 const W = CONFIG.walls;
 
@@ -39,7 +39,8 @@ export function blockedAt(terrain, segments, x, y) {
   for (const road of terrain.roads) if (distToPolyline(road.pts, x, y) < W.roadHalf) return false;
   for (const [cx, cy, , , r] of segments) if (r && Math.hypot(x - cx, y - cy) < r) return true;
   if (distToPolyline(terrain.river.pts, x, y) < terrain.river.width / 2) return true;
-  for (const list of [terrain.rocks, terrain.mountains, terrain.forests, terrain.pools]) {
+  if (inForest(terrain.forests, x, y)) return true;
+  for (const list of [terrain.rocks, terrain.mountains, terrain.pools]) {
     for (const [cx, cy, r] of list ?? []) if (Math.hypot(x - cx, y - cy) < r) return true;
   }
   return Math.hypot(x, y) < CONFIG.map.castle.radius;

@@ -60,12 +60,41 @@ function edgeDistance(circles, x, y) {
   return best;
 }
 
+/** NK-182: how far forest f = [x, y, r] reaches from its centre in direction a (radians); between (1 − depth) × r and r. */
+export function forestReach(f, a) {
+  const L = CONFIG.map.forestLobes;
+  let w = 0;
+  L.waves.forEach(([k, weight], i) => { w += weight * Math.sin(k * a + f[0] * (0.011 + i * 0.004) + f[1] * (0.017 - i * 0.005)); });
+  return f[2] * (1 - L.depth * (1 - w) / 2);
+}
+
+/** NK-182: distance from (x, y) to the edge of the nearest forest, measured along its ray (negative = inside). */
+export function forestGap(forests, x, y) {
+  let best = Infinity;
+  for (const f of forests) {
+    const d = Math.hypot(x - f[0], y - f[1]);
+    if (d - f[2] < best) best = Math.min(best, d - forestReach(f, Math.atan2(y - f[1], x - f[0]))); // reach ≤ r
+  }
+  return best;
+}
+
+/** NK-182: true inside a forest's edge (fast: the circle and its inner core decide most points without the waves). */
+export function inForest(forests, x, y) {
+  const core = 1 - CONFIG.map.forestLobes.depth;
+  for (const f of forests) {
+    const d = Math.hypot(x - f[0], y - f[1]);
+    if (d >= f[2]) continue;
+    if (d < f[2] * core || d < forestReach(f, Math.atan2(y - f[1], x - f[0]))) return true;
+  }
+  return false;
+}
+
 /** Ground type at a point: water (river, sea or bog pool), rock, forest, hill or meadow. */
 export function groundAt(terrain, x, y) {
   if (distToPolyline(terrain.river.pts, x, y) < terrain.river.width / 2) return 'water';
   if (terrain.pools && edgeDistance(terrain.pools, x, y) < 0) return 'water';
   if (edgeDistance(terrain.rocks, x, y) < 0) return 'rock';
-  if (edgeDistance(terrain.forests, x, y) < 0) return 'forest';
+  if (inForest(terrain.forests, x, y)) return 'forest';
   if (edgeDistance(terrain.hills, x, y) < 0) return 'hill';
   return 'meadow';
 }
@@ -89,7 +118,7 @@ export function siteExists(terrain, type) {
 
 function isOpen(terrain, x, y) {
   const r = terrain.openRadius;
-  return groundAt(terrain, x, y) === 'meadow' && edgeDistance(terrain.forests, x, y) >= r
+  return groundAt(terrain, x, y) === 'meadow' && forestGap(terrain.forests, x, y) >= r
     && edgeDistance(terrain.rocks, x, y) >= r && distToPolyline(terrain.river.pts, x, y) >= r + terrain.river.width / 2;
 }
 
@@ -137,7 +166,8 @@ export function checkGround(state, terrain, type, x, y) {
   if (pool < terrain.footprint) return 'Zu nah am Tümpel.';
   if (roadNear(state.paths, x, y, terrain.roadClearance)) return 'Halte die Straße frei.';
   const need = NEEDS[type];
-  if (need && edgeDistance(terrain[need.circles] ?? [], x, y) > terrain.nearRadius) {
+  const circles = terrain[need?.circles] ?? [];
+  if (need && (need.circles === 'forests' ? forestGap(circles, x, y) : edgeDistance(circles, x, y)) > terrain.nearRadius) {
     return CONFIG.buildings[type].name + ' braucht einen Platz ' + need.label + '.';
   }
   return null;

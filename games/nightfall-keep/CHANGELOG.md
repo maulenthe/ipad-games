@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.144.0 · 2026-12-16 · Wälder mit Buchten
+
+- Wälder sind keine runden Scheiben mehr. Ihr Rand hat Buchten und Zungen, jeder Wald hat seine eigene Form.
+- In einer Bucht ist freie Wiese: Dort darfst du bauen, und Gegner gehen hindurch. Das Spiel prüft den Wald jetzt genau dort, wo du ihn siehst.
+- Beim Holzfäller folgt der gestrichelte Ring „✓ Baue am Waldrand“ dem echten Waldrand. Laub im Herbst und Schneewehen im Winter liegen am neuen Rand.
+
 ## v0.143.1 · 2026-12-16 · Die Anleitung gibt den Knopf frei
 
 - In der ersten Nacht lag die Karte der Anleitung genau über dem Knopf „Bauen“. Ein Tipp auf „Bauen“ traf „Tutorial überspringen“ und beendete die Anleitung. Jetzt rückt die Karte über den Knopf, den der Schritt nennt, und über die markierte Wiese. Der Knopf ist frei.

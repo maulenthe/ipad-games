@@ -4,7 +4,7 @@
 // Draws only, never changes state. The layout is cached and rebuilt only when the village changes.
 import { THEME, mix, alpha } from './theme.js';
 import { oval, drawPool, lightPool, drawPuff } from './drawing.js';
-import { groundAt, distToPolyline } from './sim/terrain.js';
+import { groundAt, distToPolyline, forestGap } from './sim/terrain.js';
 import { rebuildCostOf } from './sim/rules.js';
 import { col, pal, rnd, villageLanes } from './landscape.js';
 import { tradeProps, drawTrade, drawStall } from './village-trades.js';
@@ -113,7 +113,7 @@ function layout(state, T) {
       // Stumps lead from the woodcutter to the nearest forest edge: he has been cutting there.
       let best = null; let bestD = Infinity;
       for (const f of T.forests) {
-        const d = Math.hypot(f[0] - s.x, f[1] - s.y) - f[2];
+        const d = forestGap([f], s.x, s.y);
         if (d < bestD) { bestD = d; best = f; }
       }
       if (best && bestD < P.stumpReach) {

@@ -2,7 +2,7 @@
 // Draws only, never changes state. Everything is derived from config and the slots.
 import { THEME, mix, alpha } from './theme.js';
 import { oval } from './drawing.js';
-import { groundAt, distToPolyline, iceRoad, roadCrossings } from './sim/terrain.js';
+import { groundAt, distToPolyline, iceRoad, roadCrossings, forestReach, forestGap } from './sim/terrain.js';
 import { linkedPairs } from './sim/synergies.js';
 import { paintCoast } from './coast.js';
 import { paintBoardwalks, paintMoor, paintPeat } from './moor.js';
@@ -103,6 +103,24 @@ export function blob(c, x, y, r, seed, fresh = true) {
     pts.push([x + Math.cos(a) * r * w, y + Math.sin(a) * r * w * 0.9]);
   }
   if (fresh) c.beginPath();
+  c.moveTo((pts[n - 1][0] + pts[0][0]) / 2, (pts[n - 1][1] + pts[0][1]) / 2);
+  for (let i = 0; i < n; i++) {
+    const [px, py] = pts[i]; const [qx, qy] = pts[(i + 1) % n];
+    c.quadraticCurveTo(px, py, (px + qx) / 2, (py + qy) / 2);
+  }
+  c.closePath();
+}
+
+/** NK-182: the outline of forest f = [x, y, r] with its bays and tongues (`forestReach`), scaled by k, widened by pad,
+ *  moved by (dx, dy). */
+export function forestOutline(c, f, k = 1, dx = 0, dy = 0, pad = 0) {
+  const n = 36;
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    const a = i / n * TAU; const d = forestReach(f, a) * k + pad;
+    pts.push([f[0] + dx + Math.cos(a) * d, f[1] + dy + Math.sin(a) * d]);
+  }
+  c.beginPath();
   c.moveTo((pts[n - 1][0] + pts[0][0]) / 2, (pts[n - 1][1] + pts[0][1]) / 2);
   for (let i = 0; i < n; i++) {
     const [px, py] = pts[i]; const [qx, qy] = pts[(i + 1) % n];
@@ -646,9 +664,9 @@ export function paintLandscape(c, state, T, b, t, pal, live = false) {
   });
 
   // Forests: a shady floor, then trees in natural clumps and a rim of bushes, ferns and mushrooms, back to front.
-  T.forests.forEach(([fx, fy, r], i) => {
+  T.forests.forEach((f) => {
     c.fillStyle = col('hillShade', t, 0.38);
-    blob(c, fx + r * 0.04, fy + r * 0.08, r * 1.04, i + 50);
+    forestOutline(c, f, 1.04, f[2] * 0.04, f[2] * 0.08);
     c.fill();
   });
   for (const [x, y, s, kind, sway] of forestPlants(state, T)) {
@@ -663,9 +681,10 @@ export function paintLandscape(c, state, T, b, t, pal, live = false) {
 export function edgeGap(T, roads, x, y) {
   const M = THEME.meadowCalm;
   let d = Math.abs(distToPolyline(T.river.pts, x, y) - T.river.width / 2 - M.bank);
-  for (const set of [T.forests, T.hills, T.rocks, T.pools ?? []]) {
+  for (const set of [T.hills, T.rocks, T.pools ?? []]) {
     for (const [cx, cy, r] of set) d = Math.min(d, Math.abs(Math.hypot(x - cx, y - cy) - r));
   }
+  for (const f of T.forests) d = Math.min(d, Math.abs(forestGap([f], x, y)));
   for (const road of roads) d = Math.min(d, Math.abs(distToPolyline(road, x, y) - M.roadEdge));
   return d;
 }
@@ -797,11 +816,12 @@ export function forestPlants(state, T) {
   plants = [];
   const alpine = T.look === 'alpine';
   const roads = state.paths.map((p) => p.pts.map((q) => [q.x, q.y]));
-  T.forests.forEach(([fx, fy, r], i) => {
+  T.forests.forEach((f, i) => {
+    const [fx, fy, r] = f;
     if (!alpine) {
       for (let a = 0; a < TAU; a += 26 / r) {
         const j = i * 997 + Math.round(a * 100);
-        const d = r + 4 + rnd(j, 1) * 14; const x = fx + Math.cos(a) * d; const y = fy + Math.sin(a) * d * 0.95;
+        const d = forestReach(f, a) + 4 + rnd(j, 1) * 14; const x = fx + Math.cos(a) * d; const y = fy + Math.sin(a) * d;
         const roll = rnd(j, 2);
         if (roads.some((road) => distToPolyline(road, x, y) < 22) || groundAt(T, x, y) === 'water') continue;
         plants.push([x, y, roll < 0.45 ? 7 + rnd(j, 3) * 4 : 5 + rnd(j, 3) * 2, roll < 0.45 ? 'bush' : roll < 0.85 ? 'fern' : 'mushroom']);
@@ -814,10 +834,11 @@ export function forestPlants(state, T) {
       for (let gx = -r + (row % 2) * 13.5; gx <= r; gx += 27) {
         const j = i * 1000 + (gx + r) * 7 + gy;
         const x = fx + gx + (rnd(j, 1) - 0.5) * 18; const y = fy + gy + (rnd(j, 2) - 0.5) * 16;
-        if (Math.hypot(x - fx, y - fy) > r - 6 + rnd(j, 3) * 14) continue;
+        const reach = forestReach(f, Math.atan2(y - fy, x - fx));
+        if (Math.hypot(x - fx, y - fy) > reach - 6 + rnd(j, 3) * 14) continue;
         if (alpine && rnd(j, 6) < 0.4) continue; // few, dark pines on the mountain
         const clump = Math.sin(x * G.wave + i * 1.7) * Math.cos(y * G.wave * 0.9 + i * 2.3);
-        if (!alpine && clump > G.glade && Math.hypot(x - fx, y - fy) < r * 0.8) {
+        if (!alpine && clump > G.glade && Math.hypot(x - fx, y - fy) < reach * 0.8) {
           if (rnd(j, 7) < 0.5) plants.push([x, y, 6, rnd(j, 8) < 0.7 ? 'fern' : 'mushroom']);
           continue;
         }

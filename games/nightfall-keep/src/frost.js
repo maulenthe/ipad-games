@@ -5,7 +5,7 @@
 import { THEME } from './theme.js';
 import { oval } from './drawing.js';
 import { CONFIG } from './config.js';
-import { groundAt, distToPolyline } from './sim/terrain.js';
+import { groundAt, distToPolyline, forestReach } from './sim/terrain.js';
 import { riverCurve } from './water.js';
 import { blob, col, crescent, rnd, smoothPath } from './landscape.js';
 
@@ -21,7 +21,9 @@ function leeSpots(T) {
   const F = THEME.frost;
   const spots = [[0, 0, F.keepLee, 'keep']];
   T.hills.forEach(([x, y, r]) => spots.push([x, y, r, 'hill']));
-  T.forests.forEach(([x, y, r]) => { spots.push([x, y, r, 'forest']); spots.push([x, y, r * 0.8, 'forest']); });
+  // NK-182: a forest's lee starts at its edge downwind (bays and tongues).
+  const wind = Math.atan2(F.wind[1], F.wind[0]);
+  T.forests.forEach((f) => { const r = forestReach(f, wind); spots.push([f[0], f[1], r, 'forest']); spots.push([f[0], f[1], r * 0.8, 'forest']); });
   return spots;
 }
 

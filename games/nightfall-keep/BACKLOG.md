@@ -165,18 +165,20 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 99. ~~**NK-181 Hügel mit Gesicht (v0.143.0, 3.0 Punkt 2/6)**~~ – erledigt: `hillFace([x, y, r], i)` in `landscape.js` (Höhenlinien auf der Schattenseite, Grasstriche, Steine, Schafpfad; `paintHillFace` mit multiply/screen), Herde je freiem Hügel (`hillSheep` in `village-animals.js`, `THEME.life.animals.perHill`). Werte `THEME.hillFace`. Test `hill-face.test.js`.
 
-### Übergabenotiz (2026-12-16, v0.143.1)
+100. ~~**NK-182 Wälder mit Buchten (v0.144.0, 3.0 Punkt 2/6)**~~ – erledigt: `forestReach(f, a)`/`forestGap` in `sim/terrain.js` (Rand nur nach innen, Werte `CONFIG.map.forestLobes`), gilt für Boden, Waldrand-Bedarf, Wege (`detour.js`) und Bild (`forestOutline` in `landscape.js`, Bauvorschau, Herbst, Winter, Baumstümpfe). Test `forest-edge.test.js`.
 
+### Übergabenotiz (2026-12-16, v0.144.0)
+
+- **Wald:** Rand = `forestReach(f, a)` (Buchten, nie über den Kreis hinaus); für Abstände `forestGap`, für Pfade `forestOutline`. Nie wieder `r` direkt für Waldränder nehmen.
 - **Gelände:** `paintLandscape` malt einmal ins statische Bild (Hügel-Gesicht `hillFace`, Herde `hillSheep`); Küste `coast.js`, Moor `moor.js`, Winter `frost.js`, Herbst `autumn.js`, Flussaue `ford.js`. Farben `THEME.looks.<look>`.
 - **Bergfried:** Stufe = `castleProjectLevel`; Werte `CONFIG.castle`; Fenster `openKeep`; Burghof `keep-yard.js`. **Festung:** `fortress(state).closed`; `ringChoices` nur auf Knopfdruck (bis 700 ms).
 - **Schilder:** alle über `drawBadge` (`render-signs.js`): `freeRow`, links vom offenen Fenster, über den unteren Knöpfen, unter HUD-Kästen.
 - **Gebäude-Details:** Boden-Props in `layout` (`village-props.js`); hohe Dinge vor dem Gebäude (Wache, Stand, Schild) in `village-trades.js`, gezeichnet nach dem Gebäude (`drawSlotTrades`). Figuren auf Bildern über Anteile der Bildgröße (`THEME.towerCrew.spots`); Schütze `tower-crew.js`.
 - **Mauern:** Stein und Holz = je ein Bild je Mauer (`wallPic`); Holzmauern zeichnen im Gebäude-Durchgang (`depthKey`), Steinmauern in Streifen (`stoneStrips`, `drawStoneUpTo`).
 - **Werkzeug:** `window.__game.start(map, seed)`, Bot aus `tests/helpers.js` im Browser per `import()`; `npm test` dauert über 8 Minuten (NK allein mit `--test-concurrency`).
-- **Leistung:** Headless-Messungen sind Software-Raster; auf dem iPad prüfen, bevor mehr Schmuck kommt.
-- **Anleitung:** Karte weicht dem Ziel des Schritts aus (`guideLift`); neue Schritte brauchen nur `selector` oder eine Stelle.
-- **Kampf lesbar:** kämpfender Turm = `fightSince(state, s) >= 0` (`tower-crew.js`), Ring vor den Gebäuden, Blitz danach.
-- Nächstes: Hof-Bauer entfällt (Bewohner mit Strohhut arbeiten schon auf den Feldern). Optik weiter nach 3.0 Punkt 6; Balance offen für Mauritz: Normal-Hälfte 2 härter? (NK-161).
+- **Leistung:** Nacht 9 Graupass je Bild ≈ 1200 Flächen, 950 Ellipsen, 470 Bilder (Zähler per Playwright); Headless = Software-Raster, auf dem iPad prüfen, bevor mehr Schmuck kommt.
+- **Anleitung:** Karte weicht dem Ziel des Schritts aus (`guideLift`); neue Schritte brauchen nur `selector` oder eine Stelle. **Kampf lesbar:** kämpfender Turm = `fightSince(state, s) >= 0` (`tower-crew.js`), Ring vor den Gebäuden, Blitz danach.
+- Nächstes: Lesbarkeit – im vollen Dorf stehen bis zu 15 Schilder „▲ 🪙 Preis“ (Nacht 7, Graupass); nur die nötigsten zeigen? Optik weiter nach 3.0 Punkt 6; Balance offen für Mauritz: Normal-Hälfte 2 härter? (NK-161).
 
 ## Frühere Prüfpunkte
 

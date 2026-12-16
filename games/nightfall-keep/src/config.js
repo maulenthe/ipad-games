@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.143.1',
+  version: '0.144.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -384,6 +384,9 @@ export const CONFIG = {
     slotRadius: 26, // drawn radius
     arriveEpsilon: 0.5, // px: a raider this close to its stop point has arrived (float safety)
     tapRadius: 40, // touch tolerance, world units
+    // NK-182: a forest is no circle – its edge runs in bays and tongues. Reach at angle a = r × (1 − depth × (1 − w) / 2),
+    // w = Σ weight × sin(k × a + phase) (weights sum to 1, phases from the forest's position). Shrinks only: never more forest than the circle.
+    forestLobes: { depth: 0.3, waves: [[2, 0.5], [3, 0.32], [5, 0.18]] },
     enemyCardSeconds: 4, // a tapped enemy's card stays this long (night)
   },
 

@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createState } from '../src/sim/state.js';
-import { distToPolyline, groundAt, terrainOf } from '../src/sim/terrain.js';
+import { distToPolyline, forestReach, groundAt, terrainOf } from '../src/sim/terrain.js';
 import { THEME } from '../src/theme.js';
 import { CONFIG } from '../src/config.js';
 import { frostOutside, frostSpots } from '../src/frost.js';
@@ -25,7 +25,8 @@ test('frost: drifts lie on open snow, never on a road or the brook', () => {
 test('frost: drifts lie in the lee of an obstacle, few per picture, never in a regular pattern', () => {
   const F = THEME.frost;
   const { drifts } = frostSpots(T, roads, T.buildRadius * 2.4);
-  const obstacles = [[0, 0, F.keepLee], ...T.hills, ...T.forests];
+  const wind = Math.atan2(F.wind[1], F.wind[0]);
+  const obstacles = [[0, 0, F.keepLee], ...T.hills, ...T.forests.map((f) => [f[0], f[1], forestReach(f, wind)])];
   for (const [x, y, s] of drifts) {
     const lee = obstacles.some(([ox, oy, r]) => {
       const dx = x - ox; const dy = y - oy;

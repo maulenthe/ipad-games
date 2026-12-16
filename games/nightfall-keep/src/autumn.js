@@ -4,7 +4,7 @@
 import { THEME } from './theme.js';
 import { oval } from './drawing.js';
 import { CONFIG } from './config.js';
-import { groundAt, distToPolyline } from './sim/terrain.js';
+import { groundAt, distToPolyline, forestReach } from './sim/terrain.js';
 import { col, rnd } from './landscape.js';
 
 const TAU = Math.PI * 2;
@@ -27,14 +27,14 @@ export function leafSpots(T, roads, reach) {
     && distToPolyline(T.river.pts, x, y) > T.river.width / 2 + gap;
   const spots = { carpets: [], loose: [], heaps: [] };
   // The wind piles leaves on the rim of forests, at the foot of hills and beside rocks.
-  const rims = [...T.forests.map((f) => [...f, A.perForest, 1]), ...T.hills.map((h) => [...h, A.perHill, 0.85]),
+  const rims = [...T.forests.map((f) => [...f, A.perForest, 1, f]), ...T.hills.map((h) => [...h, A.perHill, 0.85]),
     ...T.rocks.map((r) => [...r, A.perRock, 1])];
-  rims.forEach(([fx, fy, r, n, foot], i) => {
+  rims.forEach(([fx, fy, r, n, foot, forest], i) => {
     if (Math.hypot(fx, fy) - r > reach) return;
     for (let k = 0; k < n; k++) {
       const a = rnd(i * 13 + k, 91) * TAU;
       const cr = A.carpetR[0] + rnd(i * 13 + k, 92) * (A.carpetR[1] - A.carpetR[0]);
-      const d = r * foot + rnd(i * 13 + k, 93) * A.rim;
+      const d = (forest ? forestReach(forest, a) : r) * foot + rnd(i * 13 + k, 93) * A.rim;
       const x = fx + Math.cos(a) * d; const y = fy + Math.sin(a) * d * 0.85;
       if (open(x, y, A.clearRoad + cr * 0.4)) spots.carpets.push([x, y, cr]);
     }
