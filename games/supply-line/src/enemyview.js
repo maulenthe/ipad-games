@@ -230,6 +230,96 @@ function stillBody(ctx, type, c, x, y, r, shadow, phase = 0) {
   } else windupFace(ctx, c, x, y, r); // runner
 }
 
+/**
+ * ART AK1 (Art 16.12.) „Der Tross trägt seine Beute offen“: a wind-up cart of dark iron (amber lower edge like every
+ * ground enemy), two brass-rimmed gear wheels that turn, 3 open crates with bolts in the goods colour, a rope across
+ * and the runner's brass key at the rear (ART M1). Side view; the bow points along `shipDir` (set per wagon by
+ * enemypass.js). No red, no violet: it costs no ♥.
+ */
+const GEAR_PTS = 24; // 6 teeth × 4 corners
+const CRATES = [-0.62, 0, 0.62]; // x of the 3 crates (× r)
+function drawConvoy(ctx, c, x, y, r, phase) {
+  const W = CONFIG.anim.windup;
+  const line = Math.max(1, r * 0.1);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(shipDir, 1);
+  // key at the rear (against the heading), behind the bed: shaft out of the bed, a bit that turns about the shaft
+  if (r >= W.minKeyPx) {
+    const cos = Math.cos(phase * W.keyTurns * TAU);
+    const kx = -r * 1.1;
+    const ky = r * 0.22;
+    const kh = r * 0.35 * cos;
+    ctx.strokeStyle = c.brass;
+    ctx.lineWidth = Math.max(1, r * W.keyW);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-r * 1.0, ky); ctx.lineTo(kx, ky);
+    for (let k = 1; k >= -1; k -= 2) {
+      ctx.moveTo(kx, ky); ctx.lineTo(kx - r * 0.06, ky + k * kh); ctx.lineTo(kx + r * 0.06, ky + k * kh); ctx.lineTo(kx, ky);
+    }
+    ctx.stroke();
+  }
+  // two gear wheels (Ø 0.7 r, 6 teeth), turning like the old spokes
+  const roll = phase * 6;
+  ctx.fillStyle = c.wheel;
+  ctx.strokeStyle = c.brass;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (const k of [-0.55, 0.55]) {
+    const wx = k * r;
+    const wy = r * 0.5;
+    for (let i = 0; i < GEAR_PTS; i++) {
+      const a = roll + (i / GEAR_PTS) * TAU;
+      const rad = r * (i % 4 < 2 ? 0.35 : 0.27);
+      if (i) ctx.lineTo(wx + Math.cos(a) * rad, wy + Math.sin(a) * rad);
+      else ctx.moveTo(wx + Math.cos(a) * rad, wy + Math.sin(a) * rad);
+    }
+    ctx.closePath();
+  }
+  ctx.fill(); ctx.stroke();
+  // crates first (they stand on the bed), each with 3 bolts sticking out
+  ctx.strokeStyle = THEME.outline;
+  ctx.lineWidth = line;
+  ctx.lineJoin = 'round';
+  ctx.fillStyle = c.crate;
+  for (const k of CRATES) {
+    const top = k ? -r * 0.4 : -r * 0.54;
+    ctx.fillRect(k * r - r * 0.3, top, r * 0.6, r * 0.42 - top);
+    ctx.strokeRect(k * r - r * 0.3, top, r * 0.6, r * 0.42 - top);
+  }
+  ctx.strokeStyle = c.bolt;
+  ctx.lineWidth = 1.5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  for (const k of CRATES) {
+    const top = k ? -r * 0.4 : -r * 0.54;
+    for (const b of [-0.14, 0, 0.14]) {
+      const bx = k * r + b * r;
+      ctx.moveTo(bx, top + r * 0.04); ctx.lineTo(bx + r * 0.12, top - r * 0.27);
+    }
+  }
+  ctx.stroke();
+  ctx.strokeStyle = c.rope;
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(-r * 0.95, -r * 0.2); ctx.quadraticCurveTo(0, -r * 0.34, r * 0.95, -r * 0.2); ctx.stroke();
+  // iron bed: outline, amber lower edge, a faint light on top
+  ctx.strokeStyle = THEME.outline;
+  ctx.lineWidth = line;
+  ctx.fillStyle = c.body;
+  ctx.fillRect(-r * 1.05, r * 0.02, r * 2.1, r * 0.42);
+  ctx.strokeRect(-r * 1.05, r * 0.02, r * 2.1, r * 0.42);
+  ctx.lineCap = 'butt';
+  ctx.strokeStyle = c.edge;
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(-r * 1.05, r * 0.43); ctx.lineTo(r * 1.05, r * 0.43); ctx.stroke();
+  ctx.strokeStyle = c.light;
+  ctx.globalAlpha *= c.lightA;
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(-r * 1.0, r * 0.06); ctx.lineTo(r * 1.0, r * 0.06); ctx.stroke();
+  ctx.restore();
+}
+
 /** Types with a still part as stamp: the moving parts are drawn by drawEnemyShape around it. */
 const BEETLE_LEGS = [-0.6, 0, 0.6]; // x of the three leg pairs (× r)
 const STILL = new Set(['swarm', 'flyer', 'healer', 'shield', 'beetle', 'runner']);
@@ -331,35 +421,7 @@ export function drawEnemyShape(ctx, type, x, y, r, phase = 0, flash = 0, shadow 
     ctx.stroke();
     ctx.restore();
   } else if (type === 'convoy') {
-    // Probe Tross: supply wagon – wide bed, canvas tarp with ropes, two spoked wheels that turn (ART: a cart, not a fighter)
-    const roll = phase * 6;
-    ctx.fillStyle = c.plate;
-    for (const k of [-0.55, 0.55]) {
-      ctx.beginPath(); ctx.arc(x + k * r, y + r * 0.5, r * 0.34, 0, TAU); ctx.fill();
-    }
-    ctx.strokeStyle = c.core;
-    ctx.lineWidth = Math.max(1, r * 0.07);
-    ctx.beginPath();
-    for (const k of [-0.55, 0.55]) {
-      const wx = x + k * r, wy = y + r * 0.5;
-      ctx.moveTo(wx + Math.cos(roll) * r * 0.26, wy + Math.sin(roll) * r * 0.26); ctx.lineTo(wx - Math.cos(roll) * r * 0.26, wy - Math.sin(roll) * r * 0.26);
-    }
-    ctx.stroke();
-    ctx.strokeStyle = THEME.outline;
-    ctx.lineWidth = Math.max(1.5, r * 0.12);
-    ctx.fillStyle = c.body;
-    ctx.fillRect(x - r * 1.05, y + r * 0.02, r * 2.1, r * 0.4);
-    ctx.strokeRect(x - r * 1.05, y + r * 0.02, r * 2.1, r * 0.4);
-    ctx.fillStyle = c.core;
-    ctx.beginPath();
-    ctx.moveTo(x - r * 0.95, y + r * 0.02);
-    ctx.bezierCurveTo(x - r * 0.95, y - r * 1.0, x + r * 0.95, y - r * 1.0, x + r * 0.95, y + r * 0.02);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = c.rope;
-    ctx.lineWidth = Math.max(1, r * 0.08);
-    ctx.beginPath();
-    for (const k of [-0.45, 0, 0.45]) { ctx.moveTo(x + k * r, y - r * (k === 0 ? 0.72 : 0.6)); ctx.lineTo(x + k * r * 1.1, y + r * 0.02); }
-    ctx.stroke();
+    drawConvoy(ctx, c, x, y, r, phase);
   } else if (type === 'saboteur') {
     // SL-052 (ART E1): pointed triangle, point to the front (up); the pincer is drawn by netfoes.js towards its target
     ctx.fillStyle = c.body;

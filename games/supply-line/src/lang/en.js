@@ -1314,9 +1314,9 @@ export const EN = {
     'Saboteure in Welle {w}': 'Saboteurs in wave {w}',
     'Turm an der Kreuzung, Ziel „Netz“.': 'Tower at the crossing, target “Net”.',
     // Probe „Feindlicher Tross“ (enemy supply)
-    'Tross durch': 'Supply through',
-    'Tross gefallen': 'Supply down',
-    '+{n} Bolzen': '+{n} bolts',
+    '⚠ Tross durch · Welle {w} +{p} %': '⚠ Supply through · wave {w} +{p} %',
+    '✓ +{n} Bolzen · Welle {w} −{p} %': '✓ +{n} bolts · wave {w} −{p} %',
+    '✓ Tross gefallen · Welle {w} −{p} %': '✓ Supply down · wave {w} −{p} %',
     'Tross unterwegs: fällt er, hat Welle {w} −{p} %': 'Supply wagon on the way: if it falls, wave {w} has −{p} %',
     'Kommt er durch: +{p} % Lebenspunkte.': 'If it gets through: +{p} % HP.',
     'Welle {w}: {pct} Lebenspunkte durch den Tross': 'Wave {w}: {pct} HP from the supply wagon',

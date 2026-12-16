@@ -17,7 +17,7 @@ import { createPennants } from './pennantview.js';
 import { buildPose, drawCorners, easeInOut } from './buildfx.js';
 import { createSettle } from './settleview.js';
 import { softPuff, noteFx, drawScorch, drawParticles, drawFalls, airLift, drawBounceMarks } from './fxview.js';
-import { drawPuddles, drawMines, drawShells, drawFx } from './shotview.js';
+import { drawPuddles, drawMines, drawShells, drawFx, lootPulse } from './shotview.js';
 import { drawShadow, drawHqPlate, drawSelection } from './sitemarks.js';
 import { createUpgradeFx } from './upgradefx.js';
 import { createGhostView } from './ghostview.js';
@@ -640,7 +640,7 @@ export function createRenderer(canvas) {
       // Its home goes along: with a demolition (P2) the link goes out.
       const age = settle.see(state, b, net.homeOf.get(b.id), now);
       const up = d.tower ? upgradeAnim(b, now) : null;
-      const pose = up ? null : buildPose(age);
+      const pose = up ? null : buildPose(age) ?? (b.type === 'hq' && !b.outpost ? lootPulse(state, zoomNow) : null); // ART AK3
       // P1.5: one look at the path after it lands; R1 „Gewehr ab“: between waves every tower rests towards the path
       // (flak keeps watching the sky).
       const swing = !waveNow && (pose ? pose.detail != null : b.type !== 'flak') ? settle.restAim(b.id) : undefined;
@@ -1068,7 +1068,7 @@ export function createRenderer(canvas) {
     setEnemyLook({ ship: 1 });
     drawFalls(ctx, T, now, drawEnemyShape); // ART B3.5: shot flyers fall onto their shadow
     drawShells(ctx, state, T, zoomNow);
-    drawFx(ctx, state, T, zoomNow, frameNo, airIds);
+    drawFx(ctx, state, T, zoomNow, frameNo, airIds, signQ);
     drawParticles(ctx, T, now);
     drawBounceMarks(ctx, state, T, now, !!map.day); // ART T2: „prallt ab“ at the tower
   }

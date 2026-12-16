@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **v0.367.0 – ART AK „Der Tross trägt seine Beute offen“ (AK1 → AK3 → AK2, ganz):** Trosswagen als Aufzieh-Karren (`drawConvoy` in `enemyview.js`, Farben `THEME.enemies.convoy`, Richtung wie das Luftschiff über `headingOf`), Radspuren (`drawRuts` in `enemypass.js`), Beute-Moment (`drawLoot`/`lootPulse` in `shotview.js`, HQ-Puls als Pose in `render.js`, Schild Z1 über `signQ`). Werte `CONFIG.anim.fx.ruts`/`loot`. Test `convoy-look.test.js`, Bild `tests/shot-convoy.mjs <png> de 18 0.5` (4. Wert = Bild nach dem Fall). Prüfung: Art.
 > **v0.366.0 – Kohlental: Flieger nehmen nicht den Pfad (QA-Spaß 16.12. erste Partie, Punkte 1+2):** Luftweg der Winterkarten jetzt auf Karte 1 (Spalte 19), nur Kampagne und erst nach der Karte „Neu: Flieger“ (W10) – `airOf` in `sim/map.js`, alle Nutzer des Luftwegs gehen darüber. Ohne Flak zählen Armbrüste als Luftschutz (`airTower`), Rat „Armbrüste an die rote Linie“ (`airway`-Zeile in `counters.flyer`), ohne Netz zur Linie wählt „Armbrust ›“ das Depot (`airNear`). Zugeklappte Vorschau „neu: Flieger“. Finale 6 → 3 Flieger. Bots `LAB_K_AIR` 18 ♥ (neuer Hauptbot in `lesson-margins.mjs`) / `LAB_K` 15 ♥ (`BALANCE.md`), Test `kohlental-air.test.js`, Bild `tests/shot-kohlen-air.mjs`. Punkt 3 (Karte 10/10 schließt nach 10 s) bewusst nicht: die Finger bleiben bis zur Geste, der Wellen-Knopf bleibt.
 > **v0.365.0 – Tross im Eisenkessel (QA 16.12. „Sichtbarer machen“, ENTSCHEIDUNGEN 07.12.):** Kein neues System: die Regel der Hafenfestung (Spaß-Tor Ja 05.12.) jetzt auf Karte 5. Wagen W5 S, W9 N, W12 ×2, W10 +4 Schild (sonst kippt die Leiter); Lernkarte nach W4. Messung `tests/convoy-c1-try.mjs` (`BALANCE.md`), Bild `tests/shot-convoy.mjs`. `forecast-steady.test.js` misst jetzt W14 (W13 ist nicht mehr knapp).
 > **Nächstes Item:** Feature-Runde abwarten. CSO 16.12.: **keine neue Probe in SL** (auch nicht „Ein Plan mit Preis“) vor dem nächsten Urteil von Mauritz. Bis dahin: QA-Befunde zu bestehenden Regeln, Fehler, Code-Atlas. Kandidat danach: „der kleinste Plan, der hält“ (Nordlager). Kurs (2) „länger“ erfüllt; Kurs (3) gemessen (HQ- und Depot-Weiche passen auf keine weitere Karte).
@@ -68,6 +69,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- ART AK: Trosswagen als Aufzieh-Karren mit Bolzen-Kisten, Radspur, Beute fliegt zum HQ, Schild Z1 – v0.367.0
 - Erste Partie: letzte Tutorial-Karte mit Zoomen/Verschieben (Finger-Hinweis auch auf Kohlental), 2 Flieger allein in Kohlental W11 (QA 16.12. „Sichtbarer machen“) – v0.364.0
 - Endfenster bei Ursache Panzerung: Gegenrat statt „Baue N Armbrüste“, keine zweite Zeile (QA-SOFORT 16.12.) – v0.363.1
 - Forschung: 7 nie gewählte Knoten gelöscht, eine Weiche bleibt, jeder Knoten auf ≥ 1 Karte im besten Plan (`tech-pick.mjs`, CEO 16.12.) – v0.363.0

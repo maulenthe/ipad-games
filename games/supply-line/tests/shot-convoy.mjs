@@ -1,12 +1,13 @@
 // Feindlicher Tross on Eisenkessel (16.12.): bot BOTH_E after wave 4, the card „Neu: Feindlicher Tross“ is due, then
 // wave 5 runs until the wagon is on the south front. One picture.
-// node games/supply-line/tests/shot-convoy.mjs [out.png] [lang] [seconds into wave 5]
+// node games/supply-line/tests/shot-convoy.mjs [out.png] [lang] [seconds into wave 5] [fall]
+// fall (ART AK3): the wagon falls, the picture is taken `fall` s later between the wagon and the HQ (e.g. 0.5).
 import { startServer } from '../../../scripts/serve.mjs';
 import { serialize } from '../src/sim/save-format.js';
 import { playBot } from './helpers.js';
 import { BOTH_E } from './bots-eisen.js';
 
-const [out = 'convoy.png', lang = 'de', secs = '14'] = process.argv.slice(2);
+const [out = 'convoy.png', lang = 'de', secs = '14', fall] = process.argv.slice(2);
 const s = playBot(BOTH_E, { untilWave: 4, mapId: 'eisenkessel', rules: 'campaign', spend: true });
 s.mode = 'campaign';
 const save = serialize(s);
@@ -42,7 +43,20 @@ try {
     return w ? `${w.x.toFixed(1)},${w.y.toFixed(1)} hp ${Math.round(w.hp)}` : 'no wagon';
   });
   console.log('wagon', at);
-  await page.waitForTimeout(400);
+  if (fall) {
+    const where = await page.evaluate(async () => {
+      const g = window.__game;
+      const { damageEnemy } = await import('./src/sim/combat.js');
+      const w = g.state.enemies.find((e) => e.type === 'convoy' && e.hp > 0);
+      if (!w) return 'no wagon';
+      const hq = g.state.buildings.find((b) => b.type === 'hq');
+      g.cam.x = ((w.x + hq.col + 1) / 2) * 48; g.cam.y = ((w.y + hq.row + 1) / 2 - 0.8) * 48; g.cam.zoom = 1;
+      damageEnemy(g.state, w, 1e6, null, 99);
+      return `fell at ${w.x.toFixed(1)},${w.y.toFixed(1)}, HQ ${hq.col},${hq.row}`;
+    });
+    console.log(where);
+    await page.waitForTimeout(Number(fall) * 1000);
+  } else await page.waitForTimeout(400);
   await page.screenshot({ path: out });
   console.log(out, errors.length ? `errors: ${errors.join(' | ')}` : 'no console errors');
 } finally {

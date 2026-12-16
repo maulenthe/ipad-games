@@ -128,6 +128,13 @@ export const ANIM = {
   // puffStops: soft edge of every smoke puff (F1) – [position of the radius, opacity].
   fx: {
     maxParts: 40, minZoom: 0.7, puffPx: 64, puffStops: [[0, 1], [0.3, 0.85], [0.6, 0.4], [1, 0]],
+    // ART AK (Art 16.12.) Tross: ruts = 2 lines `len` tiles behind the wagon in `steps` fading pieces, `gap` tiles off
+    // the path centre, `w` tiles wide. loot = the fall: crates pop (`pop` s, scale ×popScale), `n` bolt goods (Ø 2·good
+    // tiles) fly an arc (`arc` tiles above the line) to the HQ in `fly` s, `stagger` s apart, fading the last `fade` s;
+    // the HQ pulses ×pulseScale for `pulse` s when they land. Under `minZoom` no flight, only the sign.
+    ruts: { len: 1.5, steps: 6, gap: 0.1, w: 0.035 },
+    loot: { pop: 0.12, popScale: 1.15, n: 3, good: 0.11, fly: 0.9, stagger: 0.08, arc: 1.5, fade: 0.15, pulse: 0.2,
+      pulseScale: 1.06, minZoom: 0.6 },
     spark: { n: 3, len: 0.1, fly: 0.25, life: 0.2 },
     // ART T „Panzer spricht“ (tiles, s): share r of a hit the armour eats → Abprall (r ≥ bounce), Kratzer, Durchschlag
     // (r < scratch). Abprall: a ricochet streak at ±`angle` rad off the impact direction plus a ping ring, no body

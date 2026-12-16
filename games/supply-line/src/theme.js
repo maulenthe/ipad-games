@@ -479,8 +479,10 @@ export const THEME = {
     leviathan: { body: '#4f5560', core: '#e5604f', plate: '#d4a24c' },
     // Kapitel III: armoured air ship – warm envelope with ribs, dark gondola, brass fins (flies: soft shadow below).
     airship: { body: '#b8705a', core: '#3e2f2a', plate: '#e2b39a', fin: '#d4a24c' },
-    // Probe Tross: olive wagon bed, canvas tarp, dark wheels – the enemy's supply, not a fighter (no red, no violet).
-    convoy: { body: '#6f7a4c', core: '#d8c99a', plate: '#34332e', rope: '#8a6a3c' },
+    // ART AK1 (Art 16.12.): a wind-up cart of dark iron with an amber lower edge, brass gear wheels and key, 3 open
+    // crates of bolts in the goods colour; track = the two ruts behind it (AK2, enemypass.js).
+    convoy: { body: '#3a342c', edge: '#f08a3c', light: '#f1ede4', lightA: 0.14, wheel: '#2a2620', brass: '#d4a24c',
+      crate: '#8b5e3c', bolt: '#d9b98a', rope: '#8a6a3c', track: '#2a1d14', trackA: 0.25 },
     // SL-052 net enemies (ART.md E1: violet attacks the network). Saboteur = pointed triangle with a pincer,
     // Sappeur = flat half dome with a drill in front (plate = drill grooves), Störsender = circle with an antenna.
     saboteur: { body: '#8e6bb8', core: '#e2d1f2' },

@@ -10,8 +10,6 @@ const A = CONFIG.anim;
 const TAU = Math.PI * 2;
 const easeOut = (x) => 1 - (1 - x) * (1 - x) * (1 - x);
 const READY_TEXT = t('bereit');
-const CONVOY_THROUGH = t('Tross durch');
-const CONVOY_DOWN = t('Tross gefallen');
 const BROOD_FADE = A.broodBurn.fade;
 
 export function drawPuddles(ctx, state, T, now) {
@@ -78,7 +76,7 @@ export function drawShells(ctx, state, T, zoomNow) {
 }
 
 /** Shots and short effects of state.fx; frameNo seeds the Tesla zigzag, airIds = living flyers (bolts aim at the lifted body). */
-export function drawFx(ctx, state, T, zoomNow, frameNo, airIds) {
+export function drawFx(ctx, state, T, zoomNow, frameNo, airIds, signs) {
   ctx.lineCap = 'round';
   for (const f of state.fx) {
     const a = Math.max(0, f.ttl / f.max);
@@ -217,18 +215,100 @@ export function drawFx(ctx, state, T, zoomNow, frameNo, airIds) {
       ctx.textAlign = 'center';
       ctx.fillText(t('🔥 {n} Brut verbrannt', { n: f.n }), f.x * T, (f.y - 0.9) * T);
     } else if (f.kind === 'convoy') {
-      // Probe Tross: a wagon fell (green ring, „+15 Bolzen“) or got through (warm ring at the gate, „Tross durch“).
+      // Probe Tross: a wagon fell (green ring, ART AK3: crates pop, 3 bolts fly to the HQ) or got through (warm ring).
+      // The words stand on a plate sign (ART Z1, `signs`).
       const p = 1 - a;
       ctx.globalAlpha = a * 0.9;
       ctx.strokeStyle = f.ok ? THEME.ok : THEME.warn;
       ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(f.x * T, f.y * T, T * (0.5 + 0.6 * easeOut(p)), 0, TAU); ctx.stroke();
-      ctx.fillStyle = ctx.strokeStyle;
-      ctx.font = `700 ${Math.round(T * 0.28)}px ${THEME.font}`;
-      ctx.textAlign = 'center';
-      ctx.fillText(f.ok ? (f.n > 0 ? t('+{n} Bolzen', { n: f.n }) : CONVOY_DOWN) : CONVOY_THROUGH, f.x * T, (f.y - 0.9 - p * 0.3) * T);
+      if (f.ok && f.n > 0 && zoomNow >= A.fx.loot.minZoom) drawLoot(ctx, state, f, T);
+      if (signs) {
+        const w = state.wave + 1;
+        const pct = Math.round(CONFIG.enemies.convoy.convoy.shift * 100);
+        const text = !f.ok ? t('⚠ Tross durch · Welle {w} +{p} %', { w, p: pct })
+          : f.n > 0 ? t('✓ +{n} Bolzen · Welle {w} −{p} %', { n: f.n, w, p: pct }) : t('✓ Tross gefallen · Welle {w} −{p} %', { w, p: pct });
+        signs.push({ text, mark: f.ok ? '✓' : '⚠', kind: f.ok ? 'good' : 'lack', x: f.x * T, y: f.y * T, r: T * 0.5, alpha: Math.min(1, a * 3), up: true, key: `convoy${f.x.toFixed(1)}|${f.y.toFixed(1)}` });
+      }
     }
   }
   ctx.globalAlpha = 1;
   ctx.lineCap = 'butt';
+}
+
+const easeInOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
+const CRATE_X = [-0.62, 0, 0.62]; // the wagon's crates (× its radius, enemyview.js drawConvoy)
+const lootPose = { alpha: 1, dy: 0, scale: 1, shadowOff: 1, shadowA: 1, corners: null, dust: null, link: null, detail: null };
+
+/** The HQ a convoy's loot flies to (world tiles, centre) or null. */
+function lootHome(state) {
+  const hq = state.buildings.find((b) => b.type === 'hq' && !b.outpost);
+  if (!hq) return null;
+  const n = CONFIG.buildings.hq.size / 2;
+  return { x: hq.col + n, y: hq.row + n };
+}
+
+/**
+ * ART AK3 (Art 16.12.) „Beute-Moment“: the 3 crates pop open (scale 1 → popScale, fading), then 3 bolt goods fly an
+ * arc from the crates to the HQ, ease-in-out, `stagger` s apart, and fade out as they land. Off screen they leave
+ * the picture towards the HQ (the canvas cuts them). Pure drawing of a state.fx entry.
+ */
+function drawLoot(ctx, state, f, T) {
+  const L = A.fx.loot;
+  const home = lootHome(state);
+  if (!home) return;
+  const c = THEME.enemies.convoy;
+  const age = f.max - f.ttl;
+  const r = CONFIG.enemies.convoy.radius;
+  if (age < L.pop) {
+    const k = age / L.pop;
+    const sc = 1 + (L.popScale - 1) * k;
+    ctx.globalAlpha = 1 - k;
+    ctx.fillStyle = c.crate;
+    ctx.strokeStyle = THEME.outline;
+    ctx.lineWidth = 1.5;
+    for (const dx of CRATE_X) {
+      const w = r * 0.6 * sc * T;
+      const h = r * 0.42 * sc * T;
+      const cx = (f.x + dx * r) * T;
+      const cy = (f.y - r * 0.2) * T;
+      ctx.fillRect(cx - w / 2, cy - h / 2, w, h);
+      ctx.strokeRect(cx - w / 2, cy - h / 2, w, h);
+    }
+  }
+  ctx.fillStyle = c.bolt;
+  ctx.strokeStyle = THEME.outline;
+  ctx.lineWidth = 1;
+  for (let i = 0; i < L.n; i++) {
+    const k = (age - L.pop - i * L.stagger) / L.fly;
+    if (k < 0 || k >= 1) continue;
+    const e = easeInOut(k);
+    const x0 = f.x + CRATE_X[i % CRATE_X.length] * r;
+    const y0 = f.y - r * 0.4;
+    // quadratic arc: the control point 2 × arc above the middle puts the apex `arc` tiles above the straight line
+    const mx = (x0 + home.x) / 2;
+    const my = (y0 + home.y) / 2 - 2 * L.arc;
+    const u = 1 - e;
+    const gx = u * u * x0 + 2 * u * e * mx + e * e * home.x;
+    const gy = u * u * y0 + 2 * u * e * my + e * e * home.y;
+    ctx.globalAlpha = Math.min(1, ((1 - k) * L.fly) / L.fade);
+    ctx.beginPath(); ctx.arc(gx * T, gy * T, L.good * T, 0, TAU); ctx.fill(); ctx.stroke();
+  }
+}
+
+/**
+ * ART AK3: the HQ's pose while the loot lands (scale 1 → pulseScale → 1 over `pulse` s after the first good
+ * arrives), or null. render.js draws the HQ with it like a landing piece.
+ */
+export function lootPulse(state, zoomNow) {
+  const L = A.fx.loot;
+  if (zoomNow < L.minZoom) return null;
+  for (const f of state.fx) {
+    if (f.kind !== 'convoy' || !f.ok || !(f.n > 0)) continue;
+    const k = (f.max - f.ttl - L.pop - L.fly) / L.pulse;
+    if (k < 0 || k >= 1) continue;
+    lootPose.scale = 1 + (L.pulseScale - 1) * Math.sin(k * Math.PI);
+    return lootPose;
+  }
+  return null;
 }

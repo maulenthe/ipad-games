@@ -112,6 +112,10 @@ export function createEnemyPass(ctx, { zoom, cull, signs, smoke, smokeA }) {
       if (e.slowT > 0) softPuff(ctx, x, y, r * 2.2, smokeA(), smoke()); // smoke ("Rauch") around slowed enemies, soft (ART F1)
       const ship = e.type === 'airship';
       if (ship) setEnemyLook({ ship: headingOf(e) });
+      else if (e.type === 'convoy') { // ART AK: the cart faces its way and leaves two ruts on the path
+        setEnemyLook({ ship: headingOf(e) });
+        drawRuts(state, e, T, y - e.y * T + r * 0.6);
+      }
       if (tumble) { // the body tilts to and fro (trudeln)
         ctx.save();
         ctx.translate(x, y);
@@ -143,6 +147,40 @@ export function createEnemyPass(ctx, { zoom, cull, signs, smoke, smokeA }) {
         bar(ctx, x - w, y - r - 13, w * 2, 3, e.shield / e.maxShield, THEME.shieldRing);
       }
     }
+  }
+
+  /**
+   * ART AK2 (Art 16.12.): two ruts behind the supply wagon on its path, RUT.len tiles long, fading linearly to 0 –
+   * in a column the wagon is found at a glance. dy: screen offset of the wheels below the path point (world px).
+   */
+  function drawRuts(state, e, T, dy) {
+    const R = A.fx.ruts;
+    const c = THEME.enemies.convoy;
+    const map = getMap(state.mapId);
+    pointOnPath(map, e.pos, trailPt, e.route);
+    let px = trailPt.x;
+    let py = trailPt.y;
+    ctx.strokeStyle = c.track;
+    ctx.lineWidth = Math.max(1, T * R.w);
+    ctx.lineCap = 'round';
+    for (let i = 1; i <= R.steps; i++) {
+      const d = e.pos - (R.len * i) / R.steps;
+      if (d < 0) break;
+      pointOnPath(map, d, trailPt, e.route);
+      const len = Math.hypot(trailPt.x - px, trailPt.y - py) || 1;
+      const ox = (-(trailPt.y - py) / len) * R.gap;
+      const oy = ((trailPt.x - px) / len) * R.gap;
+      ctx.globalAlpha = c.trackA * (1 - (i - 0.5) / R.steps);
+      ctx.beginPath();
+      for (const k of [-1, 1]) {
+        ctx.moveTo((px + k * ox) * T, (py + k * oy) * T + dy);
+        ctx.lineTo((trailPt.x + k * ox) * T, (trailPt.y + k * oy) * T + dy);
+      }
+      ctx.stroke();
+      px = trailPt.x; py = trailPt.y;
+    }
+    ctx.globalAlpha = 1;
+    ctx.lineCap = 'butt';
   }
 
   /**

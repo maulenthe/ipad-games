@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.367.0 – 2026-12-16 · Der Tross trägt seine Beute offen
+- **Der Trosswagen sieht jetzt aus wie ein feindlicher Aufzieh-Karren:** dunkles Eisen mit oranger Unterkante, Zahnräder mit Messingrand und hinten derselbe Messing-Schlüssel wie bei den Läufern. Vorher sah er aus wie ein Bauernwagen der Landschaft.
+- **Man sieht, was er geladen hat:** 3 offene Kisten voller Bolzen, in der Farbe der Bolzen in deinem Netz. Das lohnt sich zu jagen – stelle die Türme am Pfadende auf „Stärkster“.
+- **Hinter dem Wagen liegen 2 Radspuren auf dem Pfad.** In einer langen Kolonne findest du ihn mit einem Blick.
+- **Fällt der Wagen, springen die Kisten auf** und 3 Bolzen fliegen im Bogen zu deinem HQ. Das HQ zuckt kurz, wenn sie ankommen. Ein grünes Schild sagt „✓ +15 Bolzen · Welle 6 −10 %“. Kommt er durch, sagt ein oranges Schild „⚠ Tross durch · Welle 6 +10 %“. Nur Bild: Regeln und Balance bleiben gleich.
+
 ## v0.366.0 – 2026-12-16 · Kohlental: Flieger nehmen nicht den Pfad
 - **Ab Welle 11 fliegen die Flieger im Kohlental eine eigene Linie.** Nach Welle 10 erklärt die Karte „Neu: Flieger“: Sie kommen oben herein, fliegen über die rote Strichlinie in Spalte 19 zum Ausgang und kommen an deinem HQ nicht vorbei. Vorher flogen sie den Pfad entlang in deine Armbrüste, und du musstest nichts tun.
 - **Die Antwort ist eine Netz-Frage:** Baue ein Depot zur Linie und Armbrüste daran. Wo eine versorgte Armbrust die Linie trifft, steht ein Kreuz. Eine Armbrust im Bau zeigt „Luftweg +N Felder“.
