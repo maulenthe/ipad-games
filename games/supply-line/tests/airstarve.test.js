@@ -3,7 +3,7 @@
 // counts what the works really makes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { playBot, DT } from './helpers.js';
+import { playBot, DT, spendGold } from './helpers.js';
 import { STAY_G } from './bots-glacier.js';
 import { chainPlan } from '../src/sim/chainplan.js';
 import { applyAction } from '../src/sim/actions.js';
@@ -151,4 +151,30 @@ test('airSpot: null without an air route or for a ground tower', () => {
   const pre = JSON.parse(PRE);
   assert.equal(airSpot(pre, 'crossbow'), null);
   assert.equal(airSpot({ ...pre, mapId: 'kohlental' }, 'flak'), null);
+});
+
+// Balance 16.12.: more flak is always better at W20 – the gold has no second use. The „Flak-Plan“ probe (from 17.12.)
+// may name only the full way here (mine + 4 flak), no sham choice between lives now and gold for the finale.
+test('Gletscher W20–W22: mine + 4 flak lose no life, mine + 2 flak end with ≤ 14 ♥ (upgrades after)', () => {
+  const run = (k) => {
+    const t = JSON.parse(PRE);
+    const spot = forecastRun(t).starve.spot;
+    assert.ok(applyAction(t, { type: 'build', building: 'mine', col: spot.col, row: spot.row }).ok);
+    for (let i = 0; i < k; i++) {
+      const at = airSpot(t, 'flak');
+      assert.ok(at && applyAction(t, { type: 'build', building: 'flak', col: at.col, row: at.row }).ok, `flak ${i + 1}`);
+    }
+    const lives = {};
+    for (let i = 0; !isOver(t) && t.wave <= 22; i++) {
+      if (t.wave >= 20 && i % Math.round(1 / DT) === 0) spendGold(t, 0);
+      step(t, DT);
+      if (t.phase === 'build') lives[t.wave] = t.lives;
+    }
+    return lives;
+  };
+  const four = run(4);
+  assert.equal(four[20], 16, JSON.stringify(four));
+  assert.equal(four[22], 16, JSON.stringify(four));
+  const two = run(2);
+  assert.ok(two[22] <= 14, JSON.stringify(two));
 });
