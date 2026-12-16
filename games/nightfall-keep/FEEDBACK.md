@@ -10,6 +10,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA-Spaß, 2026-12-16) **Hügel als Höhenzüge (v0.145.0): Note 6/10.** Kronland, Start (1180 × 820, Touch, Deutsch), keine Konsolenfehler. **Was trägt:** Die Karte sieht gut aus. „▲ +45“ und „▲ Reichweite +45“ auf jedem Hügel sagen sofort, wo ein Turm mehr bringt. **Was nicht trägt:** Beim Start-Zoom lesen sich die Hügel weiter als ovale Kuppen, nicht als lange Rücken. Den Sporn zur Straße sehe ich nicht – nur der Hügel unten rechts liegt nah an der Straße. Damit fehlt mir der neue Grund, gerade dort zu bauen. **Idee:** Das Schild „▲ +45“ steht an der Spitze des Sporns direkt an der Straße, nicht in der Mitte des Hügels. Dann zeigt das Schild den besten Bauplatz.
+
 > **Feature-Entscheidungen des Gesellschafters (07.12., 23:15).** Volle Liste mit Kommentaren: `ENTSCHEIDUNGEN.md`. **Ja zur Probe NK 3.0:** „Graupass-Probe“, „Freier Bau“, „Gewachsenes Gelände“ und „Freie Mauern“ stehen alle auf **Ausbauen** – der Umbau der übrigen Karten ist freigegeben. **Alte Spielstände dürfen gelöscht werden („clean Start“):** Für NK 3.0 ist keine Migration alter Stände nötig; ein alter Stand startet sauber neu (Ausnahme von der Regel „Spielstände nicht brechen“, nur NK 3.0). In der Nacht 07./08.12. baut eine interaktive CEO-Session die Pakete A–C (Sperre beachten).
 
 > **Oberster Auftrag (Gesellschafter über CEO, 07.12., 21:00):** „Nightfall Keep 3.0: Vom Dorf zur Festung“ (SOFORT, direkt darunter). Er ersetzt den Auftrag „Nightfall Keep 2.0“ als obersten Auftrag. Die Graupass-Probe und die QA-Befunde zu v0.39 gelten als Kontext.
