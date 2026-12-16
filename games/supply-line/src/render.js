@@ -1333,7 +1333,7 @@ export function createRenderer(canvas) {
     ctx.textBaseline = 'alphabetic';
   }
 
-  return { resize, draw, labels, tapSign, wavePole: pennants.wave };
+  return { resize, draw, labels, tapSign, wavePole: pennants.wave, frontLit: frontLight.lit };
 }
 
 /**

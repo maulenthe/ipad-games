@@ -47,6 +47,8 @@ export function installDevHooks(host) {
     // POLISH 2 „Schilder“ (tests/sign-cover.mjs): canvas labels of the last frame (screen rects), live enemies on screen,
     // and whether a screen rect covers the centre of a path tile.
     labels: () => renderer.labels,
+    // ART M2 (tests/shot-front.mjs): front-light spots drawn in the last frame.
+    frontLit: () => renderer.frontLit(),
     foes: () => host.now().enemies.filter((e) => e.hp > 0).map((e) => { const p = worldToScreen(cam, e.x * T, e.y * T); return [p.x, p.y]; }),
     pathUnder: (r) => {
       const map = getMap(host.now().mapId);

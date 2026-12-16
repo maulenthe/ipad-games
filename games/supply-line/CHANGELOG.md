@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.360.2 – 2026-12-16 · Messung vor dem nächsten Plan
+- **Im Spiel ändert sich nichts.** Gemessen für die nächste Probe „Ein Plan mit Preis“: Auf Vorposten, Nordlager und Eisgang lohnt es sich vor dem Finale nie, Gold für später zu sparen – es gibt danach nichts mehr, was es kauft. Auf dem Nordlager hält aber schon **ein** Ausbau (Mörser auf Stufe 3, 320 Gold) das Finale so gut wie der ganze Plan, den der Ausblick heute nennt (1.200–1.720 Gold). Die nächste Probe nennt darum den kleinsten Plan, der hält.
+- Das Licht an der Front (Polarnacht) brennt bei fast jedem Bild des Gefechts; die Prüfung zählt die Lichtflecke jetzt mit.
+
 ## v0.360.1 – 2026-12-16 · Saboteure kappen die Linie, die du siehst
 - **Wege zwischen zwei Depots oder Depot und HQ bleiben gerade.** Seit v0.360.0 knickten auch diese Verbindungen. Saboteure und Störsender suchen aber die gerade Linie zwischen den beiden Depots, und die Netz-Ansicht zeigt sie gerade. So lag die Stelle, an der ein Saboteur kappt, bis zu 2 Felder neben dem gezeichneten Weg. Jetzt ist die Verbindung, die du siehst, die Verbindung, die angegriffen wird. Wege von Werken und Türmen zum Depot knicken weiter am Depot.
 - **Ein Weg knickt nie über Wasser.** Liegt der Bogen im Fluss oder Fjord, nimmt der Weg die andere Form oder bleibt gerade – wie die Lieferung selbst, die nur über Brücken geht.

@@ -2,6 +2,17 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-16 – „Ein Plan mit Preis“: Zwei Wege vor dem Finale (SL-Lead, `tests/twoways-try.mjs`, Seed 1, gemessen, nicht gebaut)
+Bot baut bis zur ersten Welle, danach spart der Spieler. Je Welle: „voll“ = heutiger Gold-Plan (bester Finale-Pfad), „billig“ = die ersten k Ausbauten dieses Plans, die kleinste Zahl, die das Finale hält; „später“ = billig jetzt, der Rest eine Welle später als neuer Plan.
+| Karte, Welle | Gold | ohne Bau | voll | billig | später |
+|---|---|---|---|---|---|
+| Vorposten `LINK_V` W18 | 596 | L22 | 8 Ausbauten, 560 → −10 ♥ | – (1–7 verlieren) | – |
+| Vorposten W19 | 1.164 | L22 | 11, 740 → −5 ♥ | 7, 480 → −14 ♥ (9: −2 ♥, 8: L22) | W20 +4 → L22 |
+| Vorposten W20 | 1.913 | L22 | 11, 740 → **L22** | 7, 480 → −13 ♥ | W21 +4 → −5 ♥ |
+| Nordlager `EAST_N` W21–W23 | 800–1.865 | −7 ♥ / L25 | 2–6 Ausbauten, 600–1.720 → hält | **1 Ausbau, 320 → hält** | hält |
+| Eisgang `BRIDGE_E` W22–W25 | 350–2.388 | L26 | kein Ausbau mehr frei | – | – |
+Befund: (1) **Das gesparte Gold zählt später nicht.** Der Plan endet bei ≈ 740 Gold (Vorposten) – danach gibt es auf den Finale-Pfaden nichts mehr zu kaufen; 700–1.400 Gold bleiben liegen. Eisgang: kein Ausbau mehr frei. Eine Zeile mit zwei Wegen („billig, Gold für später“ gegen „sicher“) hätte auf keiner der drei Karten einen zweiten Nutzen. (2) **Nordlager: ein Ausbau reicht.** Mörser auf Stufe 3 (320 Gold) hält das Finale wie der ganze Plan; der Ausblick nennt heute 1.200–1.720 Gold. (3) **Vorposten springt:** 7 Ausbauten halten, 8 fallen, 9 halten besser als 11; in W20 verliert der ganze Plan, 7 Ausbauten halten – der Ausblick zeigt dort heute keinen Ausbau-Weg. Folge für die Probe: nicht zwei Wege, sondern **der kleinste Plan, der hält** (Ausbau für Ausbau von klein nach groß gerechnet). Auf dem Vorposten ist jede Zahl wackelig (Grenzfall), auf dem Nordlager eindeutig.
+
 ## 2026-12-16 – Endlos: Preis der Gold-Meilensteine (SL-Lead, `tests/milestone-price-try.mjs`, gemessen, nicht gebaut)
 Eisenkessel `BOTH_E`, Endlos mit `grow` und Dauerforschung, je Zeile ein Meilenstein bevorzugt (danach Reihenfolge des Pools). Seeds 1–3 gleich.
 | Bevorzugt | Ende | ohne Minus |

@@ -38,10 +38,16 @@ try {
     const shots = g.state.fx.filter((f) => f.kind === 'shot' || f.kind === 'flak');
     g.cam.zoom = z; g.cam.x = shots.reduce((a, f) => a + f.x, 0) / shots.length * T; g.cam.y = shots.reduce((a, f) => a + f.y, 0) / shots.length * T;
   }, [Number(zoom), T]);
-  await page.waitForTimeout(1500);
+  // 4 s of frames: how often a spot burns, and the most at once (a still frame is a lottery at 90 ms per spot)
+  const seen = await page.evaluate(() => new Promise((done) => {
+    const n = []; const t0 = performance.now();
+    const step = () => { n.push(window.__game.frontLit()); if (performance.now() - t0 < 4000) requestAnimationFrame(step); else done(n); };
+    requestAnimationFrame(step);
+  }));
+  console.log(`4 s: ${seen.length} frames, ${seen.filter((x) => x > 0).length} with light, max ${Math.max(...seen)} spots`);
   await page.screenshot({ path: out });
-  const st = await page.evaluate(() => { const g = window.__game.state; return [g.wave, g.enemies.filter((e) => e.hp > 0).length, g.fx.length]; });
-  console.log(`wave ${st[0]}, ${st[1]} foes, ${st[2]} fx | errors: ${errors.length ? errors.join(' | ') : 'none'}`);
+  const st = await page.evaluate(() => { const g = window.__game.state; return [g.wave, g.enemies.filter((e) => e.hp > 0).length, g.fx.length, window.__game.frontLit()]; });
+  console.log(`wave ${st[0]}, ${st[1]} foes, ${st[2]} fx, ${st[3]} light spots | errors: ${errors.length ? errors.join(' | ') : 'none'}`);
 } finally {
   await browser.close();
   server.close();

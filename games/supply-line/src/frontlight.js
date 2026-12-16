@@ -52,6 +52,7 @@ export function createFrontLight() {
   const seen = new WeakSet();
   const sprites = new Map(); // colour -> canvas
   let known = null;
+  let lit = 0; // spots drawn in the last frame (tests/shot-front.mjs, Prüfung M)
 
   function sprite(color) {
     let c = sprites.get(color);
@@ -126,6 +127,7 @@ export function createFrontLight() {
    * nothing; zoomed out on a dark map the shots are still noted, so zooming in never shows a burst of old ones.
    */
   function draw(ctx, state, T, now, zoom, speed, dark) {
+    lit = 0;
     if (dark < F().minDark) return;
     note(state, now, speed);
     if (!frontLightOn(dark, zoom)) return;
@@ -140,9 +142,10 @@ export function createFrontLight() {
       const r = F()[s.kind].r * T;
       ctx.globalAlpha = look.alpha * (1 - age / s.dur);
       ctx.drawImage(img, s.x * T - r, s.y * T - r, r * 2, r * 2);
+      lit++;
     }
     if (open) ctx.restore();
   }
 
-  return { draw, note, spots };
+  return { draw, note, spots, lit: () => lit };
 }
