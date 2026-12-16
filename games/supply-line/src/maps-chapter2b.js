@@ -273,9 +273,9 @@ export const CHAPTER_2B = {
           tip: 'Ein Turm zwischen zwei Fronten trifft beide. Die Südfront braucht zuerst ein Depot. Für den dritten Stern darf kein Tor mehr als 2 ♥ verlieren.',
         },
         {
-          // Probe „Feindlicher Tross“ (04.12.): the card comes before the first wagon (wave 4).
+          // Feindlicher Tross (Probe 04.12., since 16.12. also on Eisenkessel): the card comes before the first wagon (wave 4).
           id: 'convoy', opens: [], when: { after: 3 }, locked: 'Kommt nach Welle 3.',
-          title: 'Probe: Feindlicher Tross', icon: 'convoy',
+          title: 'Feindlicher Tross', icon: 'convoy',
           text: 'Auch der Gegner hat Nachschub. Ein langsamer Trosswagen fährt mit manchen Wellen. Er kostet kein ♥. Kommt er durch, hat die nächste Welle +10 % Lebenspunkte. Fällt er, bekommst du Gold und 15 Bolzen ins HQ, und die nächste Welle hat −10 %.',
           tipHead: 'So geht’s:',
           tip: 'Stelle Türme am Pfadende auf „Stärkster“. Dann schießen sie auf den Wagen, aber weniger auf die Läufer.',
@@ -378,7 +378,7 @@ export const CHAPTER_2B_EN = {
         text: 'Enemies land at 3 piers. Each path has its own gate. The wave preview counts the enemies per front.',
         tipHead: 'How to:', tip: 'A tower between two fronts hits both. The south front needs a depot first. For the third star no gate may lose more than 2 ♥.',
       }, {
-        locked: 'Comes after wave 3.', title: 'Trial: Enemy supply',
+        locked: 'Comes after wave 3.', title: 'Enemy supply',
         text: 'The enemy has supplies too. A slow supply wagon rides with some waves. It costs no ♥. If it gets through, the next wave has +10 % HP. If it falls, you get gold and 15 bolts in the HQ, and the next wave has −10 %.',
         tipHead: 'How to:', tip: 'Set towers near the path end to “Strongest”. They shoot at the wagon then, but less at the runners.',
       }, {

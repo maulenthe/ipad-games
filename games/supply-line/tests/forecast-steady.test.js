@@ -51,9 +51,10 @@ test('steadyJoin: a defeat in some rounds reads „knapp · Niederlage möglich�
   assert.equal(callCost(shown), 'jetzt ✗ Niederlage möglich');
 });
 
-/** Eisenkessel after W12 (BOTH_E), towers taken down until the waiting forecast costs lives: a close wave. */
+/** Eisenkessel after W13 (BOTH_E), towers taken down until the waiting forecast costs lives: a close wave. */
 function closeState() {
-  const s = playBot(BOTH_E, { mapId: 'eisenkessel', rules: 'campaign', spend: true, grow: true, untilWave: 12 });
+  // Tross 16.12. (wagons in W9 and W12, shields in W10): W13 is no longer close, W14 is.
+  const s = playBot(BOTH_E, { mapId: 'eisenkessel', rules: 'campaign', spend: true, grow: true, untilWave: 13 });
   for (let i = 0; i < 12; i++) {
     const j = forecastStart(s);
     while (!forecastStep(j, 1000));
@@ -89,7 +90,7 @@ function watch(s, seconds) {
 /** True when a text comes back after another one stood in between (A → B → A). */
 const flips = (list) => list.some((x, i) => i > 0 && x !== list[i - 1] && list.slice(0, i - 1).includes(x));
 
-test('Eisenkessel W13, close: without a tap neither the head nor the call price flips back and forth', () => {
+test('Eisenkessel W14, close: without a tap neither the head nor the call price flips back and forth', () => {
   const steady = watch(closeState(), 28);
   assert.ok(steady.calls.length > 20, `the call price is there (${steady.calls.length} s)`);
   assert.equal(new Set(steady.heads).size, 1, steady.heads.join(' | '));

@@ -2,6 +2,17 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-16 – v0.365.0, Feindlicher Tross im Eisenkessel (SL-Lead, `tests/convoy-c1-try.mjs`, Seeds 1–2 gleich)
+Wagen W5 (Süd), W9 (Nord), W12 (2, beide Fronten); W10 +4 Schildträger; `hp` bleibt 1,1.
+| Bot | vorher | Tross | alle Wagen durch (`WAGON_HP=1e6`) |
+|---|---|---|---|
+| BOTH_E Normal | 16 ♥ | 16 ♥ (3 ✓, 1 ✗) | 3 ♥ |
+| LEAN_E Normal | 18 ♥ | 17 ♥ | 3 ♥ |
+| BOTH_E / LEAN_E Eisern | 6 / 8 ♥ | 6 / 7 ♥ | – |
+| BOTH_E / LEAN_E Leicht | 30 ♥ | 30 ♥ (4 ✓) | – |
+| NORTH_E / PASSIVE_E | L15 / L3 | L15 / L3 | – |
+Verworfen: ohne Schildträger in W10 macht ein gefangener W9-Wagen den Eisenkessel zur leichtesten Karte von Kapitel I (BOTH_E 20 ♥, `ladder.test.js`); `hp` 1,15–1,3 oder `lateHp` 1,8–2,0 kippen dagegen sprunghaft (LEAN_E 4–15 ♥, Eisern verliert). Wagen in W10 statt W9 entscheidet nichts (gleich mit und ohne Wagen).
+
 ## 2026-12-16 – v0.363.0, Forschung: jeder Knoten hat einen Grund (SL-Lead, `tests/tech-pick.mjs`, Seed 1, Normal)
 Der Hauptbot behält seine Bauliste; die Forschung wählt `tech-pick.mjs` selbst (gierig, dann jede Weiche gedreht, dann jeder Knoten ohne Nutzen gestrichen). Vorher (v0.362.0) nie im Plan: Forschungsflügel, Hartkern, Feldwerkstatt, Akkord, Fernversorgung, Exerzierplatz → gelöscht. Danach fiel Notmunition aus jedem Plan (Polarnacht: Lastkarren + Doppelschicht + Fließband halten ohne sie 13 ♥) → gelöscht.
 | Knoten | Karten im Plan (von 15) |

@@ -318,9 +318,14 @@ export const CHAPTER_1 = {
       hp: 1.1, // SL-026 (was 0.85 → 0.9); CEO 05.12.: ranks + Verbund. Own face 08.12. (pinwheel): 1.04 → 1.1 – the cauldron towers reach both fronts (BOTH_E 16 ♥)
       // Chain B last: its tip ("ore behind the north front, coal behind the south front") is the one shown.
       startTech: ['chainC', 'chainD', 'chainB'],
+      // Feindlicher Tross (ENTSCHEIDUNGEN 07.12.: „sichtbarer machen“; rule of Hafenfestung, Spaß-Tor Ja 05.12.): a wagon in
+      // W5 (south front), W9 (north front) and two in W12 (5th field = front). The wagon of W9 decides W10, which gets
+      // 4 shield bearers more (else a caught wagon makes the finale of chapter I the easiest map, tests/ladder.test.js).
+      // tests/convoy-c1-try.mjs: BOTH_E 16 ♥, LEAN_E 17 ♥ (before 16/18); with wagons nobody can stop both 3 ♥.
       waves: [
-        1, 2, 3, { wave: 4, add: [['flyer', 4, 1.2, 8]] }, 5, { wave: 6, add: [['beetle', 2, 2.4, 8]] }, 7,
-        { wave: 8, add: [['shield', 4, 1.6, 8]] }, 9, 10, 11, 12, 13, 14,
+        1, 2, 3, { wave: 4, add: [['flyer', 4, 1.2, 8]] }, { wave: 5, add: [['convoy', 1, 1, 0, 1]] },
+        { wave: 6, add: [['beetle', 2, 2.4, 8]] }, 7, { wave: 8, add: [['shield', 4, 1.6, 8]] },
+        { wave: 9, add: [['convoy', 1, 1, 0, 0]] }, { wave: 10, add: [['shield', 4, 1.6, 8]] }, 11, { wave: 12, add: [['convoy', 2, 3, 0]] }, 13, 14,
         { wave: 15, add: [['colossus', 2, 10, 20], ['leviathan', 1, 1, 34]] },
       ],
       // Kurs 2 „Karten länger“ (14.12., Gesellschafter 07.12.: chapter I 15–18 waves): three late waves before the
@@ -342,6 +347,14 @@ export const CHAPTER_1 = {
           text: 'Gegner kommen auf 2 Pfaden. Jeder Pfad hat sein eigenes Tor. Die Wellenvorschau zählt die Gegner je Front.',
           tipHead: 'So geht’s:',
           tip: 'Beide Fronten laufen am HQ vorbei: oben die Nordfront, unten die Südfront. Ein Turm direkt neben dem HQ erreicht beide.',
+        },
+        {
+          // Feindlicher Tross (16.12.): the card comes before the first wagon (wave 5).
+          id: 'convoy', opens: [], when: { after: 4 }, locked: 'Kommt nach Welle 4.',
+          title: 'Neu: Feindlicher Tross', icon: 'convoy',
+          text: 'Auch der Gegner hat Nachschub. Ein langsamer Trosswagen fährt mit den Wellen 5, 9 und 12. Er kostet kein ♥. Kommt er durch, hat die nächste Welle +10 % Lebenspunkte. Fällt er, bekommst du Gold und 15 Bolzen ins HQ, und die nächste Welle hat −10 %.',
+          tipHead: 'So geht’s:',
+          tip: 'Der erste Wagen fährt über die Südfront. Stelle Türme am Pfadende auf „Stärkster“, dann schießen sie auf den Wagen.',
         },
         {
           // Kurs 2 (14.12.): the storm rule of Hafenfestung („bleibt“, CEO 09.12.) – the card comes before the first storm.

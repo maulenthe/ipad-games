@@ -170,3 +170,30 @@ test('Eisenkessel is longer (Kurs 2, 14.12.): 18 waves, W15 storms the south gat
   assert.deepEqual(card.when, { after: 14 });
   assert.ok(CONFIG.enemies[card.icon]);
 });
+
+test('Eisenkessel brings the Tross into chapter I (ENTSCHEIDUNGEN 07.12. „sichtbarer machen“): the wagon decides W10', () => {
+  const ctx = { rules: 'campaign', mapId: K5 };
+  const wagons = (num) => wavePreview(num, 2, ctx).find((e) => e.type === 'convoy')?.byRoute ?? [0, 0];
+  assert.deepEqual(wagons(5), [0, 1], 'W5: one wagon on the south front');
+  assert.deepEqual(wagons(9), [1, 0], 'W9: one wagon on the north front');
+  assert.equal(wagons(12)[0] + wagons(12)[1], 2);
+  assert.deepEqual(wagons(4), [0, 0]);
+  // The card comes before the first wagon and is the first convoy card of the campaign (Hafenfestung is later).
+  const card = CONFIG.maps[K5].campaign.learn.find((l) => l.id === 'convoy');
+  assert.deepEqual(card.when, { after: 4 });
+  assert.ok(card.title.startsWith('Neu:') && CONFIG.enemies[card.icon]);
+  assert.ok(CONFIG.campaign.order.indexOf(K5) < CONFIG.campaign.order.indexOf('hafenfestung'));
+  // The main bot catches most wagons and keeps (almost) all lives; with wagons nobody can stop it loses far more.
+  const both = playBot(BOTH_E, { mapId: K5, rules: 'campaign', spend: true });
+  assert.equal(both.phase, 'won');
+  assert.ok(both.stats.convoyCaught >= 3, `${both.stats.convoyCaught} wagons caught`);
+  const hp = CONFIG.enemies.convoy.hp;
+  CONFIG.enemies.convoy.hp = 1e6;
+  try {
+    const through = playBot(BOTH_E, { mapId: K5, rules: 'campaign', spend: true });
+    assert.equal(through.stats.convoyPassed, 4);
+    assert.ok(through.phase === 'lost' || through.lives <= both.lives - 10, `all wagons through: ${through.phase} ${through.lives} ♥ (caught: ${both.lives} ♥)`);
+  } finally {
+    CONFIG.enemies.convoy.hp = hp;
+  }
+});

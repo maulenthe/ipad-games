@@ -68,7 +68,7 @@ test('a wagon that falls pays gold, brings its load to the HQ and makes the next
   assert.ok(Math.abs(s.waveHp / t.waveHp - C.convoy.minMul) < 1e-9);
 });
 
-test('Hafenfestung: wagons in waves 4 (north), 8 (south) and two in 12; no other map has one', () => {
+test('Hafenfestung: wagons in waves 4 (north), 8 (south) and two in 12; besides Eisenkessel (16.12.) no other map has one', () => {
   const ctx = { mapId: ID, rules: 'campaign' };
   const routes = getMap(ID).routes.length;
   const at = (n) => {
@@ -85,7 +85,7 @@ test('Hafenfestung: wagons in waves 4 (north), 8 (south) and two in 12; no other
   assert.deepEqual(at(12), [0, 1]);
   assert.equal(convoyCount(wavePreview(12, routes, ctx)), 2);
   for (const id of CONFIG.campaign.order) {
-    if (id === ID) continue;
+    if (id === ID || id === 'eisenkessel') continue; // Eisenkessel: tests/eisenkessel.test.js
     const c = { mapId: id, rules: 'campaign' };
     for (let n = 1; n <= (CONFIG.maps[id].campaign?.waves.length ?? 0); n++) {
       assert.equal(waveGroups(n, c).some((g) => isConvoy(g.type)), false, `${id} wave ${n}`);

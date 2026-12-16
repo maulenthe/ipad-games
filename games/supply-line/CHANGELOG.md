@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.365.0 – 2026-12-16 · Der Tross kommt schon im Eisenkessel
+- **Der feindliche Trosswagen fährt jetzt schon auf Karte 5 (Eisenkessel), nicht erst auf Karte 10.** Ein langsamer Wagen fährt mit den Wellen 5 (Südfront), 9 (Nordfront) und 12 (beide Fronten). Er kostet kein ♥. Fällt er, bekommst du Gold und 15 Bolzen ins HQ, und die nächste Welle hat −10 % Lebenspunkte. Kommt er durch, hat sie +10 %. Nach Welle 4 erklärt die Karte „Neu: Feindlicher Tross“ die Regel.
+- **Der Wagen in Welle 9 entscheidet Welle 10.** Welle 10 hat jetzt 4 Schildträger mehr. Fällt der Wagen, verlierst du dort wenig. Kommt er durch, wird Welle 10 sehr teuer. Gemessen: Hauptbot 16 ♥ wie vorher; lässt er jeden Wagen durch, bleiben nur 3 ♥. Leicht und Eisern bleiben gewinnbar (30 ♥ und 6 ♥).
+- Auf der Hafenfestung heißt die Karte jetzt „Feindlicher Tross“ (ohne „Probe“).
+
 ## v0.364.0 – 2026-12-16 · Erste Partie: Gesten und Flieger
 - **Die letzte Tutorial-Karte zeigt Zoomen und Verschieben.** Neben der Karte erscheinen zwei Finger: einer zieht die Karte, zwei spreizen zum Zoomen. Die Finger gehen weg, sobald du es einmal probiert hast. Vorher kam dieser Hinweis erst ab Karte 2. Das Tutorial hat weiter 10 Schritte.
 - **Im Kohlental kommen die ersten Flieger in Welle 11, allein.** Zwei Flieger folgen nach den Bodentruppen. Die Vorschau markiert sie mit „neu · fliegt“. Vorher kamen Flieger erst in der letzten Welle, gemischt mit dem Boss. Die Bots behalten ihre Leben (Hauptbot 16 ♥, nur Armbrüste 8 ♥).
