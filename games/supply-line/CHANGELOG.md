@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.359.10 – 2026-12-16 · Ein Rat neben „Flak ›“
+- **Gletscher vor Welle 20: Neben „Flak ›“ (oder „Mine ›“) steht kein zweiter Rat mehr.** Vorher stand darunter zusätzlich „Dein Gold kann die Welle halten · Baue aus oder baue neu“ – ein Rat ohne Ziel. Führt die Vorschau mit einem Knopf zu einem Bauplatz, ist dieser Knopf der eine Rat.
+
 ## v0.359.9 – 2026-12-16 · Die Prognose nennt ihre Bedingung
 - **„Prognose: 3 von 16 ♥ bleiben“ neben „jetzt ✗ Niederlage“ widerspricht sich nicht mehr.** Kostet früh rufen mehr als die Prognose, steht unter der Prognose zuerst „mit deinen Türmen, wenn du die Bauphase abwartest“, dann die Ursache. Kostet früh rufen gleich viel, bleibt die Zeile weg. Wie schon bei „✓ hält“ (v0.359.7).
 

@@ -131,6 +131,9 @@ export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice
             const tw = counterTower(st, f.air.type);
             if (CONFIG.buildings[tw]?.tower?.air && isUnlocked(st, tw)) Object.assign(out, { show: true, pole: { tower: tw, air: true, field: true }, go: `${CONFIG.buildings[tw].short} ›` });
           }
+          // QA-Spaß 16.12. (Gletscher W20: „Flak ›“ and beside it „Dein Gold kann die Welle halten · Baue aus oder baue
+          // neu“ – two advices, one without a target): the button is the one advice.
+          if (out.pole) out.gold = null;
         }
         // QA-SOFORT 16.12. (Gletscher W20: „14 von 16 ♥ bleiben“ beside „jetzt ✗ Niederlage“): when calling now costs more,
         // the condition stands first, as at „✓ hält“.
