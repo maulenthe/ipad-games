@@ -9,6 +9,9 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [SOFORT] (QA, 2026-12-16) **Tutorial-Karte 2/2 verdeckt die Flugzeug-Zeile im Routen-Panel.** Neues Spiel (v0.66.0, 1180 × 820, Touch, Deutsch): Route Berlin – Paris gezogen. Das Panel sagt „76 Wartende finden heute keinen Sitz. Setze ein Flugzeug ein …“, aber die Karte „Erste Route · 2 / 2“ (unten rechts, ab y ≈ 610) liegt auf der Zeile „1 Flugzeug −/+“. Gleiche Art Befund wie QA 29.11. Erwartung: Die Steuerung, die der Text nennt, ist frei. Vorschlag: Karte links unten zeigen, solange das Routen-Panel offen ist, oder das Panel über der Karte enden lassen.
+- [ ] [NORMAL] (QA-Spaß, 2026-12-16) **Der Finger zeigt die erste Route (v0.66.0): Note 7/10, Verständlichkeit 9/10.** Der gestrichelte Bogen mit dem gleitenden Punkt sagt ohne Text, was zu tun ist; ein Zug von Berlin nach Paris, und das Flugzeug startet. Schwach: Schritt 2/2 ist eine Textwand (4 Zeilen) direkt nach dem schönsten Moment. Idee: Schritt 2 nur „Tippe auf Paris“ mit dem Finger; die Zeichen an der Stadt erklärt das Panel selbst.
+
 
 
 > **Feature-Entscheidungen des Gesellschafters (07.12., 23:15) – gelten vor „Hub Tycoon 2.1“.** Volle Liste mit Kommentaren: `ENTSCHEIDUNGEN.md`. In der Nacht 07./08.12. baut eine interaktive Claude-Session (CEO, Auftrag von Mauritz) die Pakete A–C direkt auf `main`. Codex: danach `git pull`, dann weiter.
