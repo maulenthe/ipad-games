@@ -9,6 +9,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA-Spaß, 2026-12-16) **Ziehen zeigt Sitze vorher und nachher (v0.65.1): Note 7/10, Verständlichkeit 8/10.** Gespielt per Playwright (1180 × 820, echte Touch-Gesten, `tests/plane-drag-touch.mjs`): Flugzeug aus dem Hangar auf London – Paris gezogen. Keine Konsolenfehler. **Was trägt:** „Sitze je Tag 0 → 686 · Nachfrage 972 · reicht noch nicht“ ist kein Widerspruch mehr. Ich sehe sofort: Ein zweites Flugzeug lohnt sich hier. **Was nicht trägt:** (1) Während ich ziehe, steht unten „Kein Flugzeug auf dieser Route“. Das liest sich wie ein Fehler, obwohl ich gerade eins hinsetze. (2) „nicht“ steht allein in der zweiten Zeile der Kopfzeile. **Idee:** Die Zeile beim Ziehen nennt die Lücke als Zahl: „fehlen noch 286 Sitze ≈ 1 Turboprop“. Dann ist das nächste Ziel klar.
+
 
 > **Feature-Entscheidungen des Gesellschafters (07.12., 23:15) – gelten vor „Hub Tycoon 2.1“.** Volle Liste mit Kommentaren: `ENTSCHEIDUNGEN.md`. In der Nacht 07./08.12. baut eine interaktive Claude-Session (CEO, Auftrag von Mauritz) die Pakete A–C direkt auf `main`. Codex: danach `git pull`, dann weiter.
 
