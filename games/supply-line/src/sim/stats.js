@@ -595,7 +595,8 @@ export function endTips(m, breach) {
   if (!breach) return [m.tip, m.tip2].filter(Boolean);
   // QA 2026-12-02: „kein Turm“ already says „Baue Armbrüste direkt am Pfad“ – no second tower tip.
   // QA-SOFORT 15.12. (Gletscher W20): „air“ names the flyers and their counter – the leak tip would say it twice.
-  if (breach.reason === 'ammo' || breach.reason === 'none' || breach.reason === 'air') return [];
+  // QA-SOFORT 16.12. (Polarnacht W16): the armour box names the counter – the leak tip would say it a second time.
+  if (breach.reason === 'ammo' || breach.reason === 'none' || breach.reason === 'air' || breach.armor) return [];
   const t = m.tipKind === 'ammo' ? m.tip2 : m.tip;
   // Clean-Pass (QA 2026-12-03): the box already asks for more towers or upgrades – a tip with the same
   // generic counter („Baue mehr Türme direkt am Pfad …“, the challenge limit) says nothing new.

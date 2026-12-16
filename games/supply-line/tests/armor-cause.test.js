@@ -7,7 +7,7 @@ import { CONFIG } from '../src/config.js';
 import { EN } from '../src/lang/en.js';
 import { forecastRun } from '../src/sim/forecast.js';
 import { forecastAmmoCause, breachReport } from '../src/sim/breach.js';
-import { armorCut } from '../src/sim/stats.js';
+import { armorCut, summarize, mergeIdle, endTips } from '../src/sim/stats.js';
 import { step } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 import { previewVerdict } from '../src/wavebar.js';
@@ -48,6 +48,13 @@ test('Vorposten W12 with bare crossbows: preview and defeat name „Bolzen prall
   assert.match(r.text, /Panzerung schluckte \d+ % des Schadens deiner Armbrüste/);
   assert.match(r.text, /„Durchschlag“ an deinen Armbrüsten/);
   assert.equal(r.reason, 'power', 'the gold line of the end window stays (Ausbauten)');
+  // QA-SOFORT 16.12. (Polarnacht W16): the free gold joins the armour step, never as „Baue 6 Armbrüste“; no second line.
+  const m = summarize(s);
+  assert.ok(m.idle?.towers > 0, 'gold for crossbows was left');
+  const box = mergeIdle(r, m.idle).text;
+  assert.doesNotMatch(box, /\d+ Armbrüste|eine Armbrust/);
+  assert.match(box, /„Durchschlag“ an deinen Armbrüsten oder Türme mit schweren Treffern – du hattest \d+ Gold übrig\./);
+  assert.deepEqual(endTips(m, r), [], 'no second counter line under the box');
 });
 
 test('after „Durchschlag“ on every crossbow the armour is no cause any more', () => {

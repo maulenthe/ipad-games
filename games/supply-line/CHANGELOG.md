@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.363.1 – 2026-12-16 · Endfenster: Rat gegen Panzerung ohne Widerspruch
+- **Verlierst du an Panzerung, rät das Endfenster nicht mehr zu mehr Armbrüsten.** Vorher stand im Kasten „Bolzen prallen ab … Baue 6 Armbrüste direkt am Pfad“ und darunter „Baue Dampfmörser oder Armbrüste mit ‚Durchschlag‘“. Jetzt sagt der Kasten nur den Gegenrat und das freie Gold: „Baue ‚Durchschlag‘ an deinen Armbrüsten oder Türme mit schweren Treffern – du hattest 783 Gold übrig.“ Die zweite Zeile fällt weg.
+
 ## v0.363.0 – 2026-12-16 · Forschung: jeder Knoten zählt
 - **Sieben Forschungsknoten sind weg:** Forschungsflügel, Hartkern, Feldwerkstatt, Akkord, Fernversorgung, Exerzierplatz und Notmunition. Ein Bot, der seine Forschung selbst wählt, hat sie auf keiner der 15 Karten genommen. Der Grund: Forschungspunkte, Gold und Schaden sind selten die Grenze, Munition ist es.
 - **Eine Weiche bleibt: Schnellträger oder Lastkarren (100 FP).** Fließband, Weitblick und Umschlaghalle sind jetzt normale Knoten. Du kannst alle drei erforschen, keiner schließt einen anderen. Die Lernkarte auf der Messingküste und der Kopf des Forschungsfensters sagen das neu.

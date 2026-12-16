@@ -672,7 +672,9 @@ function causeReport(state, needs = null, prefer = null) {
     const cause = t('Die Panzerung schluckte {p} % des Schadens deiner {towers}.', { p: Math.round(armor.share * 100), towers: towersName });
     const act = armor.up ? t('Baue „{up}“ an deinen {towers} oder Türme mit schweren Treffern.', { up: armor.up, towers: CONFIG.front.dative[armor.type] ?? towersName })
       : t('Baue Türme mit schweren Treffern.');
-    return { ...base, reason: 'power', armor, title: t('Durchbruch: {what}', { what: low(armorWord(armor)) }), text: `${cause} ${spare}${act}`, cause, act, fixed: capped };
+    // QA-SOFORT 16.12. (Polarnacht W16): the free gold must not turn into „Baue 6 Armbrüste“ (idleStep) – more bolts
+    // bounce off, too. The armour step stays; the gold joins it („– du hattest 783 Gold übrig“).
+    return { ...base, reason: 'power', armor, title: t('Durchbruch: {what}', { what: low(armorWord(armor)) }), text: `${cause} ${spare}${act}`, cause, act, fixed: true };
   }
   // QA-SOFORT 15.12. (Gletscher W20): flyers cost most lives – the window names them and their counter, like the
   // preview (forecast airCause) and the leak line, not „Türme zu schwach · Baue 6 Armbrüste“.

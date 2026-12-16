@@ -69,6 +69,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- Endfenster bei Ursache Panzerung: Gegenrat statt „Baue N Armbrüste“, keine zweite Zeile (QA-SOFORT 16.12.) – v0.363.1
 - Forschung: 7 nie gewählte Knoten gelöscht, eine Weiche bleibt, jeder Knoten auf ≥ 1 Karte im besten Plan (`tech-pick.mjs`, CEO 16.12.) – v0.363.0
 - Bergpass bei Tag: Steinheide oben, Hang als Rampe, Felskante in 2 Reihen mit Schatten, Kuppen als Schichten (ART AJ) – v0.361.0
 - Prognose und Preis „jetzt“ halten die Spanne der letzten Rechnungen, kein Hin und Her ohne Tipp (`steadyJoin`, Test `forecast-steady.test.js`) – v0.360.5
