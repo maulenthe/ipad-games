@@ -9,6 +9,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA-Spaß, 2026-12-17) **Rat bei Wartenden ohne Sitz (v0.66.2): Note 7/10, Verständlichkeit 7/10.** Gespielt per Playwright (1180 × 820, Touch): Smoke-Stand Berlin–Paris, dann Tag 13–23 bei 1×. Keine Konsolenfehler. **Was trägt:** Der Rat nennt eine Tat mit Preis und Wirkung: „Lease unten ein Flugzeug (Turboprop, heute 15 Tsd. €, +349 Sitze pro Tag)“. Ich weiß sofort, was ich tun soll. **Was nicht trägt:** „unten“ ist unklar: Im Routenfenster ist der Bereich „Flugzeug einsetzen“ bei 1180 × 820 abgeschnitten, unten links steht die Karte „Turboprop · Kauf oder Leasing“, und im Fenster steht „Bei Kauf +349 Sitze“. Lease, Kauf oder Leasing – drei Wörter für eine Tat. Die Wartenden wachsen von 262 auf 441, die Kasse von 160 auf 232 Tsd. €, und das Spiel drängt mich nicht. **Idee:** Der Rat ist selbst ein Knopf „Turboprop leasen · 15 Tsd. €“, der genau das tut.
+
 
 
 
