@@ -3,6 +3,7 @@
 // the day plate's flyer look); ui.js draws the wave preview icons with drawEnemyShape.
 import { CONFIG } from './config.js';
 import { THEME } from './theme.js';
+import { stamp } from './stamp.js';
 
 const TAU = Math.PI * 2;
 
@@ -89,39 +90,39 @@ function drawBossBody(ctx, type, x, y, r, phase, shadow) {
 }
 
 /**
- * Enemy silhouette centred at (x, y) with radius r (also used for wave-preview icons).
- * shadow false: air enemies without their ground shadow (a falling flyer draws its shadow on the ground itself).
- */
-/**
  * ART M1 (Art 07.12.): body of the runner and of the shield bearer as a wind-up automaton – a dark face disc with a
  * red rim (red was the biggest area on the map), a brass eye and a brass key on top that turns with `phase`
  * (CONFIG.anim.windup). Pure drawing, no state.
  */
-export function windupBody(ctx, c, x, y, r, phase = 0) {
+function windupKey(ctx, c, x, y, r, phase) {
   const W = CONFIG.anim.windup;
-  // key first: it stands behind the head
+  // the key stands behind the head: it is drawn first
   if (r >= W.minKeyPx && c.key) {
     const a = phase * W.keyTurns * TAU;
     const kr = r * W.keyR;
     const kw = Math.max(1, r * W.keyW);
     const ky = y + r * W.keyDy;
-    ctx.save();
-    ctx.strokeStyle = c.key;
+    ctx.strokeStyle = c.key; // no save/restore per enemy (D3): the head sets its own style after the key
     ctx.lineWidth = kw;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(x, y - r * 0.75); ctx.lineTo(x, ky); // the shaft into the head
     // two wings of the key, turning (seen from the front they only grow narrower)
     const cos = Math.cos(a);
-    for (const k of [1, -1]) {
+    for (let k = 1; k >= -1; k -= 2) {
       ctx.moveTo(x, ky);
       ctx.lineTo(x + k * kr * cos, ky - kr * 0.5);
       ctx.lineTo(x + k * kr * cos, ky + kr * 0.5);
       ctx.lineTo(x, ky);
     }
     ctx.stroke();
-    ctx.restore();
+    ctx.lineCap = 'butt';
   }
+}
+
+/** ART M1: the still head of the wind-up body (rim, face disc, eye) – drawn over the key. */
+function windupFace(ctx, c, x, y, r) {
+  const W = CONFIG.anim.windup;
   ctx.strokeStyle = THEME.outline;
   ctx.lineWidth = Math.max(1.5, r * 0.15);
   ctx.fillStyle = c.body;
@@ -132,14 +133,40 @@ export function windupBody(ctx, c, x, y, r, phase = 0) {
   ctx.beginPath(); ctx.arc(x, y + r * W.eyeDy, r * W.eye, 0, TAU); ctx.fill();
 }
 
-export function drawEnemyShape(ctx, type, x, y, r, phase = 0, flash = 0, shadow = true) {
-  const c = THEME.enemies[type];
+// D3 Leistung, Scheibe 3 (16.12.): the still part of a common body (no phase in it) is a stamp (stamp.js): one
+// drawImage instead of 3–7 vector calls per enemy and frame. Moving parts (legs, key, wings, propeller) stay vectors
+// in the same order. Stamps are on only in the enemy pass (enemypass.js); icons, falls and zooming draw vectors.
+const still = { type: '', c: null, r: 0, m: 0 }; // the body paintStill draws (no closure per enemy)
+const stillKeys = new Map(); // type -> { r, air, key } (no new key string per enemy and frame)
+
+/** Margin around the centre that holds the still part (world px): shield plate, flyer shadow, outline. */
+const stillMargin = (type, r) => (type === 'flyer' ? r * 3 : r * 1.5 + 2);
+
+function stillKey(type, r) {
+  let k = stillKeys.get(type);
+  if (!k || k.r !== r || k.air !== dayAir) {
+    const D = type === 'flyer' && dayAir;
+    k = { r, air: dayAir, key: `e|${type}|${r}|${D ? `${D.outline}|${D.outlineW}|${D.shadowA}|${D.shadow}` : ''}` };
+    stillKeys.set(type, k);
+  }
+  return k.key;
+}
+
+function drawStill(ctx, type, c, x, y, r) {
+  const m = stillMargin(type, r);
+  still.type = type; still.c = c; still.r = r; still.m = m;
+  stamp(ctx, stillKey(type, r), x - m, y - m, 2 * m, 2 * m, paintStill);
+}
+
+function paintStill(g, ox, oy) {
+  stillBody(g, still.type, still.c, ox + still.m, oy + still.m, still.r, true);
+}
+
+/** The still part of a body centred at (x, y). shadow: the flyer's ground shadow; phase: its blinking edge when singed. */
+function stillBody(ctx, type, c, x, y, r, shadow, phase = 0) {
   ctx.strokeStyle = THEME.outline;
   ctx.lineWidth = Math.max(1.5, r * 0.15);
   if (type === 'swarm') {
-    const w = r * (1.1 + Math.sin(phase * 30) * 0.25);
-    ctx.fillStyle = c.wing;
-    ctx.beginPath(); ctx.ellipse(x, y - r * 0.2, w, r * 0.45, 0, 0, TAU); ctx.fill();
     ctx.fillStyle = c.body;
     ctx.beginPath();
     ctx.moveTo(x, y - r); ctx.lineTo(x + r * 0.8, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r * 0.8, y);
@@ -176,9 +203,81 @@ export function drawEnemyShape(ctx, type, x, y, r, phase = 0, flash = 0, shadow 
     ctx.strokeStyle = c.spine; // the spine along the flight, instead of a brass core
     ctx.lineWidth = c.spineW * t;
     ctx.beginPath(); ctx.moveTo(x, y - r * 0.05 - (c.spineL / 2) * t); ctx.lineTo(x, y - r * 0.05 + (c.spineL / 2) * t); ctx.stroke();
-    const spin = Math.sin(phase * 25);
-    ctx.fillStyle = c.wing;
-    ctx.beginPath(); ctx.ellipse(x, y - r * 1.05, r * 1.1 * Math.abs(spin) + r * 0.15, r * 0.14, 0, 0, TAU); ctx.fill();
+  } else if (type === 'healer') {
+    // healer: pale round body with a green cross
+    ctx.fillStyle = c.body;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = c.core;
+    ctx.fillRect(x - r * 0.14, y - r * 0.55, r * 0.28, r * 1.1);
+    ctx.fillRect(x - r * 0.55, y - r * 0.14, r * 1.1, r * 0.28);
+  } else if (type === 'shield') {
+    // shield bearer: wind-up head (ART M1) carrying a curved plate in front
+    windupFace(ctx, c, x, y, r);
+    ctx.strokeStyle = THEME.shieldRing;
+    ctx.lineWidth = Math.max(2, r * 0.25);
+    ctx.beginPath(); ctx.arc(x, y, r * 1.25, -0.9, 0.9); ctx.stroke();
+  } else if (type === 'beetle') {
+    // armoured beetle: wide half dome with plate lines (the six short legs move: drawEnemyShape)
+    ctx.fillStyle = c.body;
+    ctx.lineWidth = Math.max(1.5, r * 0.12);
+    ctx.beginPath(); ctx.ellipse(x, y + r * 0.25, r * 1.05, r * 0.95, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = c.plate;
+    ctx.lineWidth = Math.max(1, r * 0.1);
+    ctx.beginPath();
+    ctx.moveTo(x, y - r * 0.68); ctx.lineTo(x, y + r * 0.2);
+    ctx.moveTo(x - r * 0.75, y - r * 0.15); ctx.quadraticCurveTo(x, y - r * 0.55, x + r * 0.75, y - r * 0.15);
+    ctx.stroke();
+  } else windupFace(ctx, c, x, y, r); // runner
+}
+
+/** Types with a still part as stamp: the moving parts are drawn by drawEnemyShape around it. */
+const BEETLE_LEGS = [-0.6, 0, 0.6]; // x of the three leg pairs (× r)
+const STILL = new Set(['swarm', 'flyer', 'healer', 'shield', 'beetle', 'runner']);
+
+/**
+ * Enemy silhouette centred at (x, y) with radius r (also used for wave-preview icons).
+ * shadow false: air enemies without their ground shadow (a falling flyer draws its shadow on the ground itself).
+ */
+export function drawEnemyShape(ctx, type, x, y, r, phase = 0, flash = 0, shadow = true) {
+  const c = THEME.enemies[type];
+  ctx.strokeStyle = THEME.outline;
+  ctx.lineWidth = Math.max(1.5, r * 0.15);
+  if (STILL.has(type)) {
+    if (type === 'swarm') { // wings behind the body
+      const w = r * (1.1 + Math.sin(phase * 30) * 0.25);
+      ctx.fillStyle = c.wing;
+      ctx.beginPath(); ctx.ellipse(x, y - r * 0.2, w, r * 0.45, 0, 0, TAU); ctx.fill();
+    } else if (type === 'beetle') { // six short legs behind the dome
+      const step = Math.sin(phase * 8) * r * 0.12;
+      ctx.strokeStyle = c.core;
+      ctx.lineWidth = Math.max(1.5, r * 0.14);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (const k of BEETLE_LEGS) {
+        const s2 = k === 0 ? -step : step;
+        ctx.moveTo(x + k * r, y + r * 0.2); ctx.lineTo(x + k * r * 1.3 + s2, y + r * 0.75);
+      }
+      ctx.stroke();
+      ctx.lineCap = 'butt';
+    } else if (type === 'runner') { // runner: round automaton with two little legs
+      const step = Math.sin(phase * 10) * r * 0.25;
+      ctx.strokeStyle = c.body;
+      ctx.lineWidth = Math.max(1.5, r * 0.22);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x - r * 0.35, y + r * 0.6); ctx.lineTo(x - r * 0.35 + step, y + r * 1.15);
+      ctx.moveTo(x + r * 0.35, y + r * 0.6); ctx.lineTo(x + r * 0.35 - step, y + r * 1.15);
+      ctx.stroke();
+      ctx.lineCap = 'butt';
+    }
+    if (type === 'runner' || type === 'shield') windupKey(ctx, c, x, y, r, phase);
+    if (type === 'flyer' && (singed || !shadow)) stillBody(ctx, type, c, x, y, r, shadow, phase); // blinking edge, falls: vectors
+    else drawStill(ctx, type, c, x, y, r);
+    if (type === 'flyer') {
+      const spin = Math.sin(phase * 25);
+      ctx.fillStyle = c.wing;
+      ctx.beginPath(); ctx.ellipse(x, y - r * 1.05, r * 1.1 * Math.abs(spin) + r * 0.15, r * 0.14, 0, 0, TAU); ctx.fill();
+    }
   } else if (type === 'colossus' || type === 'leviathan') {
     drawBossBody(ctx, type, x, y, r, phase, shadow);
   } else if (type === 'airship') {
@@ -302,54 +401,6 @@ export function drawEnemyShape(ctx, type, x, y, r, phase = 0, flash = 0, shadow 
     ctx.fillStyle = c.core;
     ctx.beginPath(); ctx.arc(x, y - r * 1.3, r * 0.22, 0, TAU); ctx.fill();
     ctx.beginPath(); ctx.arc(x, y + r * 0.25, r * 0.28, 0, TAU); ctx.fill();
-  } else if (type === 'healer') {
-    // healer: pale round body with a green cross
-    ctx.fillStyle = c.body;
-    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = c.core;
-    ctx.fillRect(x - r * 0.14, y - r * 0.55, r * 0.28, r * 1.1);
-    ctx.fillRect(x - r * 0.55, y - r * 0.14, r * 1.1, r * 0.28);
-  } else if (type === 'shield') {
-    // shield bearer: wind-up body (ART M1) carrying a curved plate in front
-    windupBody(ctx, c, x, y, r, phase);
-    ctx.strokeStyle = THEME.shieldRing;
-    ctx.lineWidth = Math.max(2, r * 0.25);
-    ctx.beginPath(); ctx.arc(x, y, r * 1.25, -0.9, 0.9); ctx.stroke();
-  } else if (type === 'beetle') {
-    // armoured beetle: wide half dome with plate lines and six short legs (ART.md)
-    const step = Math.sin(phase * 8) * r * 0.12;
-    ctx.strokeStyle = c.core;
-    ctx.lineWidth = Math.max(1.5, r * 0.14);
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    for (const k of [-0.6, 0, 0.6]) {
-      const s2 = k === 0 ? -step : step;
-      ctx.moveTo(x + k * r, y + r * 0.2); ctx.lineTo(x + k * r * 1.3 + s2, y + r * 0.75);
-    }
-    ctx.stroke();
-    ctx.lineCap = 'butt';
-    ctx.fillStyle = c.body;
-    ctx.strokeStyle = THEME.outline;
-    ctx.lineWidth = Math.max(1.5, r * 0.12);
-    ctx.beginPath(); ctx.ellipse(x, y + r * 0.25, r * 1.05, r * 0.95, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = c.plate;
-    ctx.lineWidth = Math.max(1, r * 0.1);
-    ctx.beginPath();
-    ctx.moveTo(x, y - r * 0.68); ctx.lineTo(x, y + r * 0.2);
-    ctx.moveTo(x - r * 0.75, y - r * 0.15); ctx.quadraticCurveTo(x, y - r * 0.55, x + r * 0.75, y - r * 0.15);
-    ctx.stroke();
-  } else {
-    // runner: round automaton with two little legs
-    const step = Math.sin(phase * 10) * r * 0.25;
-    ctx.strokeStyle = c.body;
-    ctx.lineWidth = Math.max(1.5, r * 0.22);
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(x - r * 0.35, y + r * 0.6); ctx.lineTo(x - r * 0.35 + step, y + r * 1.15);
-    ctx.moveTo(x + r * 0.35, y + r * 0.6); ctx.lineTo(x + r * 0.35 - step, y + r * 1.15);
-    ctx.stroke();
-    ctx.lineCap = 'butt';
-    windupBody(ctx, c, x, y, r, phase);
   }
   if (flash > 0) {
     ctx.save();

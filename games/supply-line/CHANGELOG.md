@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.359.8 – 2026-12-16 · Viele Gegner, ruhiges Bild
+- **Volle Wellen kosten weniger Kraft.** Das Spiel malt den festen Körper eines Gegners (Kopf der Läufer und Schildträger, Schwarm, Käfer-Panzer, Flieger, Heiler) jetzt einmal und setzt ihn danach nur noch ein. Beine, Aufzugschlüssel, Flügel und Propeller bewegen sich weiter wie bisher. Das Bild sieht gleich aus.
+- Gemessen auf dem Eisenkessel in Welle 15 (63 Gegner, Retina, Chromium ohne Grafikkarte): Gegner je Bild 2,5 → 1,3 ms, das ganze Bild 9,9 → 8,2 ms.
+
 ## v0.359.7 – 2026-12-16 · Die Vorschau bleibt bei den Fliegern
 - **Gletscher vor Welle 20: Nach der ersten Flak sagt die Vorschau weiter „Flieger brechen durch · baue Flak“.** Vorher sprang sie auf „Granaten fehlen“ und zeigte nur leere Mörser. Die Flieger kosteten aber alle Leben. Eine Gießerei mehr hätte nicht geholfen (gemessen: −11 ♥), eine zweite und dritte Flak helfen (−2 ♥, dann ohne Verlust). Die Granaten stehen weiter unter „Details“.
 - **„✓ hält“ nennt jetzt immer die Bedingung.** Hält die Welle trotz leerer Türme, steht zuerst „mit deinen Türmen, wenn du die Bauphase abwartest“. So passt die Vorschau zum Knopf „jetzt ✗ Niederlage“ darunter.

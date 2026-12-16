@@ -10,6 +10,7 @@ import { getMap, pointOnPath } from './sim/map.js';
 import { drawEnemyShape, setEnemyLook } from './enemyview.js';
 import { softPuff, airLift } from './fxview.js';
 import { bar } from './gaugeview.js';
+import { stampsOn } from './stamp.js';
 
 const A = CONFIG.anim;
 const TAU = Math.PI * 2;
@@ -118,7 +119,9 @@ export function createEnemyPass(ctx, { zoom, cull, signs, smoke, smokeA }) {
         ctx.translate(-x, -y);
       }
       if (tumble) setEnemyLook({ tumble: true }); // ART V1: grey cloth, blinking edge
+      stampsOn(!tumble); // D3 Leistung, Scheibe 3: still body parts as stamps (enemyview.js); a tilted body draws vectors
       drawEnemyShape(ctx, e.type, x, y, r, time + e.id, hitIds.get(e.id) ?? 0);
+      stampsOn(false);
       if (tumble) {
         setEnemyLook({ tumble: false });
         ctx.restore();
