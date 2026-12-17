@@ -32,7 +32,8 @@ test('Kohlental W8: all upgrades bought, the forecast loses – new crossbows wi
   assert.match(normal.note, /Mehr Armbrüste und mehr Bolzen/);
   const easy = goldPlanView(f, g, true);
   assert.equal(easy.id, null, 'no tower to show – the builds do not stand yet');
-  assert.match(easy.note, /^\+1 Armbrust, \+\d Sägewerke, \+\d Werkstätten, \d+ Ausbauten \(\d+ Gold\) · dann ohne Verlust$/);
+  // QA 17.12. (trim): the crossbow with its chain holds alone – the upgrades of the whole plan fall away
+  assert.match(easy.note, /^\+1 Armbrust, \+\d Sägewerke, \+\d Werkstätten \(\d+ Gold\) · dann ohne Verlust$/);
 });
 
 test('a plan of upgrades that holds stays first (ties keep the earlier mode)', () => {

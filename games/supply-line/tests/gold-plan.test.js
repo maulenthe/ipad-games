@@ -5,7 +5,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { playBot, SOLID } from './helpers.js';
 import { forecastRun } from '../src/sim/forecast.js';
-import { goldPlanState, goldPlanBest, goldPlanBetter } from '../src/sim/trial.js';
+import { goldPlanState, goldPlanBest, goldPlanBetter, goldPlanRun, goldPlanTrim, goldPlanTrimNext, goldPlanTrimTake } from '../src/sim/trial.js';
+import { CONFIG } from '../src/config.js';
 import { goldPlanView } from '../src/wavebar.js';
 import { tr } from '../src/i18n.js';
 import { breachGold } from '../src/netplan.js';
@@ -79,4 +80,31 @@ test('the defeat window names the same gold plan as the preview (power and ammo,
   assert.equal(breachGold(range, gold), range);
   assert.equal(breachGold(power, null), power);
   assert.equal(tr('en', 'Dein Gold hätte die Welle gehalten: {note}.', { note: 'n' }), 'Your gold would have held the wave: n.');
+});
+
+// QA 17.12. (Kohlental W5: „8 Ausbauten (260 Gold)“, after 4 the forecast said „✓ hält“): the plan stops where it holds.
+test('the gold plan names the smallest plan that does as well as spending all the gold', () => {
+  const s = wall(16);
+  let full = null;
+  for (const m of CONFIG.goldPlan.modes) { const g = goldPlanRun(s, m); if (goldPlanBetter(full, g)) full = g; }
+  const g = goldPlanBest(s);
+  assert.ok(!g.res.fatal && g.res.lives <= full.res.lives, `trimmed ${g.res.lives} ♥ vs. full ${full.res.lives} ♥`);
+  assert.ok(g.plan.ups.length < full.plan.ups.length && g.plan.cost < full.plan.cost,
+    `${g.plan.ups.length} ups (${g.plan.cost} Gold) vs. ${full.plan.ups.length} (${full.plan.cost} Gold)`);
+  const less = goldPlanRun(s, g.plan.mode, null, g.plan.ups.length - 1);
+  assert.ok(goldPlanBetter(less, g), 'one upgrade less does worse');
+  assert.deepEqual(g.plan.ups, full.plan.ups.slice(0, g.plan.ups.length), 'the first upgrades of the same plan');
+});
+
+test('trim search: halves the upgrades and keeps the smallest plan that does as well', () => {
+  const g = (n, lives, fatal = false) => ({ plan: { mode: 'focus', ups: Array(n).fill({ id: 1, path: 0 }), builds: [] }, res: { lives, fatal } });
+  const t = goldPlanTrim(g(8, 0));
+  const tried = [];
+  for (let n = goldPlanTrimNext(t); n != null; n = goldPlanTrimNext(t)) { tried.push(n); goldPlanTrimTake(t, n, g(n, n >= 3 ? 0 : 4)); }
+  assert.deepEqual(tried, [4, 2, 3]);
+  assert.equal(t.g.plan.ups.length, 3);
+  assert.equal(goldPlanTrim(g(1, 0)), null, 'one upgrade: nothing to trim');
+  assert.equal(goldPlanTrim(null), null);
+  const b = goldPlanTrim({ plan: { mode: 3, ups: [{ id: 1, path: 0 }], builds: ['crossbow'] }, res: { lives: 0, fatal: false } });
+  assert.equal(goldPlanTrimNext(b), 0, 'a plan that builds may drop all upgrades');
 });

@@ -4,7 +4,7 @@
 import { CONFIG } from './config.js';
 import { t, low } from './i18n.js';
 import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult, fireStep, callRange, steadyJoin } from './sim/forecast.js';
-import { trialStep, trialSteps, trialStart, trialStepJob, trialResult, trialBetter, duelFireSteps, duelBetter, firePrice, goldPlanStart, goldPlanBetter } from './sim/trial.js';
+import { trialStep, trialSteps, trialStart, trialStepJob, trialResult, trialBetter, duelFireSteps, duelBetter, firePrice, goldPlanStart, goldPlanBetter, goldPlanTrim, goldPlanTrimNext, goldPlanTrimTake } from './sim/trial.js';
 import { ammoBalance, forecastNext, starveBalance, rootBalance } from './sim/supply.js';
 import { forecastAmmoCause } from './sim/breach.js';
 import { supplyStep } from './netplan.js';
@@ -266,30 +266,43 @@ const fc = { job: null, key: '', jobKey: '', shownKey: '', of: null, check: 0, n
   // POLISH 1.1 (CEO 03.12., Kohlental W10): a forecast with lost lives and idle gold – the next wave on copies with the
   // gold spent on upgrades (sim/trial.js, one copy per CONFIG.goldPlan.modes), stepped in slices after the other trials.
   // best: the better { plan, res } so far; shown: the result of the last finished round (stays while a new one runs).
-  const gp = { key: '', base: null, modes: [], job: null, best: null, shown: null };
+  // QA 17.12. (Kohlental W5): trim – after the modes the best plan shrinks to the fewest upgrades that do as well.
+  const gp = { key: '', base: null, modes: [], job: null, best: null, trim: null, shown: null };
   function updateGoldPlan(budgetMs) {
     const state = host.state();
     const f = nextForecast();
     const key = f && f.lives > 0 ? fc.key : '';
-    if (key !== gp.key) Object.assign(gp, { key, base: null, modes: [], job: null, best: null, shown: null });
+    if (key !== gp.key) Object.assign(gp, { key, base: null, modes: [], job: null, best: null, trim: null, shown: null });
     if (!key) return;
-    if (gp.base !== f && !gp.job && !gp.modes.length) {
+    if (gp.base !== f && !gp.job && !gp.modes.length && !gp.trim) {
       gp.base = f;
       gp.best = null;
       gp.modes = [...CONFIG.goldPlan.modes];
     }
+    const done = () => { gp.shown = { base: f, g: gp.trim ? gp.trim.g : gp.best }; gp.trim = null; };
     const t0 = performance.now();
     while (performance.now() - t0 < budgetMs) {
       if (!gp.job) {
+        if (gp.trim) {
+          const n = goldPlanTrimNext(gp.trim);
+          if (n == null) { done(); return; }
+          gp.job = goldPlanStart(state, gp.trim.mode, f.needs, n);
+          if (gp.job) gp.job.cap = n;
+          else goldPlanTrimTake(gp.trim, n, null);
+          continue;
+        }
         if (!gp.modes.length) return;
         gp.job = goldPlanStart(state, gp.modes.shift(), f.needs); // QA-SOFORT 17.12.: plans that build size their chain by it
-        if (!gp.job) { if (!gp.modes.length) gp.shown = { base: f, g: gp.best }; continue; }
+        if (!gp.job && !gp.modes.length) { gp.trim = goldPlanTrim(gp.best); if (!gp.trim) done(); }
+        continue;
       }
       if (!trialStepJob(gp.job, CONFIG.forecast.sliceTicks)) continue;
       const g = { plan: gp.job.plan, res: trialResult(gp.job) };
+      const cap = gp.job.cap;
       gp.job = null;
+      if (gp.trim) { goldPlanTrimTake(gp.trim, cap, g); continue; }
       if (goldPlanBetter(gp.best, g)) gp.best = g;
-      if (!gp.modes.length) gp.shown = { base: f, g: gp.best };
+      if (!gp.modes.length) { gp.trim = goldPlanTrim(gp.best); if (!gp.trim) done(); }
     }
   }
 

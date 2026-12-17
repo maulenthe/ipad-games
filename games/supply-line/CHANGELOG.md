@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.371.4 – 2026-12-17 · Der Gold-Plan nennt den kleinsten Preis
+- **Wellen-Vorschau, Zeile „Dein Gold hält die Welle“:** Der Plan nennt jetzt die kleinste Zahl an Ausbauten, die die Welle genauso gut hält. Vorher gab er dein ganzes Gold aus. Beispiel Kohlental W10: 12 Ausbauten (390 Gold) statt 16 (520 Gold), Ergebnis gleich. Was übrig bleibt, kannst du für die nächste Welle sparen.
+- Hält schon eine neue Armbrust mit ihrer Kette die Welle, nennt der Plan nur diese Bauten, ohne Ausbauten dazu.
+- Die Zeile erscheint etwas später, weil die Vorschau dafür ein paar Kopien mehr rechnet. Regeln, Gegner und Balance bleiben gleich.
+
 ## v0.371.3 – 2026-12-17 · Erst „hält“, wenn auch „jetzt“ feststeht
 - **Wellen-Vorschau nach „Weiterspielen“ und nach jedem Bau:** Die Vorschau sagt „Prognose rechnet …“, bis auch der Preis für „jetzt rufen“ feststeht. Vorher stand etwa 2 Sekunden lang „✓ hält“, und erst danach kamen „wenn du wartest“ und „jetzt −4 bis −6 ♥“. Wer früh hinsah, rief die Welle zu früh.
 - Steht schon fest, dass die Welle verloren geht („Niederlage“), zeigt die Vorschau das sofort.

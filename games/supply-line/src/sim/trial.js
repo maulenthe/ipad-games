@@ -265,19 +265,19 @@ export function duelStep(state, base, fix, wave) {
  * with the lowest tier first.
  * Returns { s, ups: [{ id, path }], cost, towers } (towers: how many towers get an upgrade) or null.
  */
-export function goldPlanState(state, mode = 'focus', only = null, needs = null) {
+export function goldPlanState(state, mode = 'focus', only = null, needs = null, cap = CONFIG.goldPlan.maxUps) {
   const s = JSON.parse(JSON.stringify(state));
   const gold = s.gold;
   const grow = typeof mode === 'number'; // a number: plan 'grow' with at most that many new crossbows
   const builds = grow ? growBuilds(s, needs, mode) : [];
   const ups = [];
-  for (let n = 0; n < CONFIG.goldPlan.maxUps; n++) {
+  for (let n = 0; n < cap; n++) { // cap: the first ups of the same plan (the picks are deterministic) – goldPlanTrim
     const up = bestUpgrade(s, true, grow ? 'focus' : mode, only); // only: one path (SL-Lead 12.12., Ausblick aufs Finale)
     if (!up || !applyAction(s, { type: 'upgradeTower', id: up.id, path: up.path }).ok) break;
     ups.push({ id: up.id, path: up.path });
   }
   if (!ups.length && !builds.length) return null;
-  return { s, ups, builds, cost: Math.round(gold - s.gold), towers: new Set(ups.map((u) => u.id)).size };
+  return { s, mode, ups, builds, cost: Math.round(gold - s.gold), towers: new Set(ups.map((u) => u.id)).size };
 }
 
 /**
@@ -310,16 +310,16 @@ function growBuilds(s, needs, max) {
 }
 
 /** POLISH 1.1: starts the forecast job of the gold plan ({ job, s, plan }), or null without an affordable upgrade. */
-export function goldPlanStart(state, mode = 'focus', needs = null) {
-  const plan = goldPlanState(state, mode, null, needs);
+export function goldPlanStart(state, mode = 'focus', needs = null, cap) {
+  const plan = goldPlanState(state, mode, null, needs, cap);
   if (!plan) return null;
   const job = forecastStart(plan.s, { realOnly: true });
   return job ? { job, s: plan.s, plan } : null;
 }
 
 /** POLISH 1.1: in one go (tests): { plan, res } – res is the forecast with the plan – or null. */
-export function goldPlanRun(state, mode = 'focus', needs = null) {
-  const t = goldPlanStart(state, mode, needs);
+export function goldPlanRun(state, mode = 'focus', needs = null, cap) {
+  const t = goldPlanStart(state, mode, needs, cap);
   if (!t) return null;
   while (!trialStepJob(t, 1000));
   return { plan: t.plan, res: trialResult(t) };
@@ -333,12 +333,35 @@ export function goldPlanBetter(a, b) {
   return b.res.lives < a.res.lives;
 }
 
-/** POLISH 1.1: in one go (tests): the best plan of CONFIG.goldPlan.modes, or null. */
+/**
+ * QA 17.12. (Kohlental W5: „8 Ausbauten an 2 Türmen (260 Gold) · dann ohne Verlust“ – after 4 upgrades at 1 tower
+ * (130 Gold) the forecast already said „✓ hält“): the plan stops where it holds as well as the whole plan. A search over
+ * the number of upgrades (the first n of the same plan, builds stay): { mode, lo, hi, g } – g: the smallest plan known to
+ * do as well, hi its upgrades. null when there is nothing to trim.
+ */
+export function goldPlanTrim(g) {
+  const n = g?.plan?.ups.length ?? 0;
+  const lo = g?.plan?.builds?.length ? 0 : 1;
+  return n > lo ? { mode: g.plan.mode, lo, hi: n, g } : null;
+}
+
+/** The next number of upgrades to try, or null when the search is done (t.g is the plan). */
+export const goldPlanTrimNext = (t) => (t.lo < t.hi ? Math.floor((t.lo + t.hi) / 2) : null);
+
+/** Takes the result of the plan with n upgrades: as good as the whole plan (not lost, no more ♥) → the new upper end. */
+export function goldPlanTrimTake(t, n, g) {
+  if (g?.res && !goldPlanBetter(g, t.g)) Object.assign(t, { hi: n, g });
+  else t.lo = n + 1;
+}
+
+/** POLISH 1.1: in one go (tests): the best plan of CONFIG.goldPlan.modes, trimmed to the smallest that does as well, or null. */
 export function goldPlanBest(state, needs = null) {
   let best = null;
   for (const m of CONFIG.goldPlan.modes) {
     const g = goldPlanRun(state, m, needs);
     if (goldPlanBetter(best, g)) best = g;
   }
-  return best;
+  const t = goldPlanTrim(best);
+  for (let n = t && goldPlanTrimNext(t); n != null; n = goldPlanTrimNext(t)) goldPlanTrimTake(t, n, goldPlanRun(state, t.mode, needs, n));
+  return t ? t.g : best;
 }
