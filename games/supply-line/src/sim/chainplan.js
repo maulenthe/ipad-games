@@ -12,20 +12,49 @@ import { getMap, supplyClear, riverOn } from './map.js';
 
 const RICH = 1e9; // gold of the planning copy – the plan never fails for gold, the price is the gold it used
 
-/** Free tiles for `type` (network ignored), with the distance to the network: 0 = inside, else tiles to cover. */
-function spots(s, type) {
-  const map = getMap(s.mapId);
+/**
+ * QA-SOFORT 17.12. (Nordlager W4: „Kette bauen ✓“, then the flak stood empty for good): a map with a second HQ has two
+ * networks until a depot links them. The plan stays in the network of one HQ (`hq`, see chainAnchor): { has(b), covers(col,
+ * row) } – a building in it, a tile it covers. hq null: the whole network (one HQ, or no anchor).
+ */
+function scope(s, hq) {
   const net = getNetwork(s);
-  const nodes = s.buildings.filter((b) => depotStats(b) && net.online(b)).map((b) => ({ c: centerOf(b), r: netRadius(s, b) }));
-  const hq = s.buildings.find((b) => def(b.type).fixed);
-  const home = hq ? centerOf(hq) : { x: map.cols / 2, y: map.rows / 2 };
+  if (hq == null) return { has: (b) => net.online(b), covers: (col, row) => net.covered(col, row) };
+  const linked = (id) => !!net.route(id, hq);
+  // a size-1 building that is no depot, for homesOf (the covering depots, rivers counted)
+  const probe = { id: -1, type: 'crossbow', col: 0, row: 0 };
+  return {
+    has: (b) => { const h = net.homeOf.get(b.id); return h != null && linked(h); },
+    covers: (col, row) => { probe.col = col; probe.row = row; return net.homesOf(probe).some(linked); },
+  };
+}
+
+/**
+ * The HQ whose network the chain of `tower` belongs to on a map with more than one HQ: the network at tile `at` (where the
+ * tower goes), else of a tower of this type that stands, else of the first HQ. null with one HQ.
+ */
+export function chainAnchor(state, tower, at = null) {
+  const hqs = state.buildings.filter((b) => b.type === 'hq');
+  if (hqs.length < 2) return null;
+  const net = getNetwork(state);
+  const of = (b) => { const h = b && net.homeOf.get(b.id); return h == null ? null : hqs.find((q) => net.route(h, q.id))?.id ?? null; };
+  return (at && of(net.depotAt(at.col + 0.5, at.row + 0.5))) ?? of(state.buildings.find((b) => b.type === tower && net.online(b))) ?? hqs[0].id;
+}
+
+/** Free tiles for `type` (network ignored), with the distance to the network of `hq`: 0 = inside, else tiles to cover. */
+function spots(s, type, hq = null) {
+  const map = getMap(s.mapId);
+  const sc = scope(s, hq);
+  const nodes = s.buildings.filter((b) => depotStats(b) && sc.has(b)).map((b) => ({ c: centerOf(b), r: netRadius(s, b) }));
+  const hqb = hq != null ? s.buildings.find((b) => b.id === hq) : s.buildings.find((b) => def(b.type).fixed);
+  const home = hqb ? centerOf(hqb) : { x: map.cols / 2, y: map.rows / 2 };
   const out = [];
   for (let row = 0; row < map.rows; row++) {
     for (let col = 0; col < map.cols; col++) {
       if (!checkPlacement(s, type, col, row, false).ok) continue;
       const x = col + 0.5;
       const y = row + 0.5;
-      const gap = net.covered(col, row) ? 0 : Math.min(...nodes.map((n) => Math.hypot(n.c.x - x, n.c.y - y) - n.r));
+      const gap = sc.covers(col, row) ? 0 : Math.min(...nodes.map((n) => Math.hypot(n.c.x - x, n.c.y - y) - n.r));
       out.push({ col, row, gap, home: Math.hypot(home.x - x, home.y - y) });
     }
   }
@@ -37,23 +66,23 @@ function spots(s, type) {
  * over free depot tiles, each within a depot radius of the last and not across water – Rostfluss goes over the
  * bridge). false when that takes more than maxDepots.
  */
-function bridge(s, col, row, steps) {
+function bridge(s, col, row, steps, hq = null) {
+  if (scope(s, hq).covers(col, row)) return true;
   const net = getNetwork(s);
-  if (net.covered(col, row)) return true;
   const map = getMap(s.mapId);
   // QA 15.12. (Gletscher): a map that marks its way with poles (`trail`) is planned over the poles first – the
   // ghosts stand where the poles stand. Only when the poles do not reach the field, any free tile counts.
   const poles = map.trail ? new Set(map.trail.map(([c, r]) => r * map.cols + c)) : null;
-  return (poles && bridgeOver(s, col, row, steps, net, map, poles)) || bridgeOver(s, col, row, steps, net, map, null);
+  return (poles && bridgeOver(s, col, row, steps, net, map, poles, hq)) || bridgeOver(s, col, row, steps, net, map, null, hq);
 }
 
 /** The breadth-first search of bridge() – new depots only on tiles in `only` (besides the network), when given. */
-function bridgeOver(s, col, row, steps, net, map, only) {
+function bridgeOver(s, col, row, steps, net, map, only, hq) {
   const clear = riverOn(map, s) ? (a, b) => supplyClear(map, a.x, a.y, b.x, b.y, s) : () => true;
   const R = netRadius(s, { type: 'depot' });
   const goal = { x: col + 0.5, y: row + 0.5 };
   const free = new Map();
-  for (const sp of spots(s, 'depot')) if (!only || sp.gap === 0 || only.has(sp.row * map.cols + sp.col)) free.set(sp.row * map.cols + sp.col, sp);
+  for (const sp of spots(s, 'depot', hq)) if (!only || sp.gap === 0 || only.has(sp.row * map.cols + sp.col)) free.set(sp.row * map.cols + sp.col, sp);
   const at = (sp) => ({ x: sp.col + 0.5, y: sp.row + 0.5 });
   let frontier = [...free.values()].filter((sp) => sp.gap === 0);
   const from = new Map(frontier.map((sp) => [sp, null]));
@@ -63,7 +92,7 @@ function bridgeOver(s, col, row, steps, net, map, only) {
     if (done) {
       const path = [];
       for (let sp = done; sp; sp = from.get(sp)) path.unshift(sp);
-      return path.every((sp) => add(s, 'depot', sp.col, sp.row, steps)) && getNetwork(s).covered(col, row);
+      return path.every((sp) => add(s, 'depot', sp.col, sp.row, steps)) && scope(s, hq).covers(col, row);
     }
     const next = [];
     for (const sp of frontier) {
@@ -91,29 +120,32 @@ function add(s, type, col, row, steps) {
  * The plan for tower `tower` in `state`: { good, steps: [{ type, col, row }], cost, reason } – steps in build order
  * (depots before the building they reach), cost in gold. reason: why the chain cannot be planned (research missing,
  * no free field), then steps holds what could be planned. null when the chain stands (nothing missing).
+ * at: the tile the tower goes to – with two HQs the chain is planned in that network (chainAnchor).
  */
-export function chainPlan(state, tower) {
+export function chainPlan(state, tower, at = null) {
   const good = def(tower)?.tower?.ammo;
-  if (!good || !missingLink(state, good)) return null;
+  const hq = good ? chainAnchor(state, tower, at) : null;
+  const has = (x) => (hq == null ? null : scope(x, hq).has);
+  if (!good || !missingLink(state, good, has(state))) return null;
   const P = CONFIG.chainPlan;
   const steps = [];
   let reason = null;
   let s = JSON.parse(JSON.stringify(state));
   s.gold = RICH;
   for (let i = 0; i < P.maxSteps; i++) {
-    const link = missingLink(s, good);
+    const link = missingLink(s, good, has(s));
     if (!link) break;
     if (link.offline) {
       // the maker stands outside the network: depots to it
-      const b = s.buildings.find((x) => x.type === link.maker && x.status !== 'depleted');
-      if (!b || !bridge(s, b.col, b.row, steps)) { reason = P.tooFar; break; }
+      const b = s.buildings.find((x) => x.type === link.maker && x.status !== 'depleted' && !getNetwork(s).online(x));
+      if (!b || !bridge(s, b.col, b.row, steps, hq)) { reason = P.tooFar; break; }
       continue;
     }
     // research or a lesson card not yet open: the plan stops with the same words as a build would
     const stage = learnBlock(s, link.maker);
     if (stage) { reason = stage.locked; break; }
     if (!isUnlocked(s, link.maker)) { reason = t('Erforsche zuerst „{name}“', { name: CONFIG.tech.nodes[def(link.maker).tech]?.name ?? '' }); break; }
-    const list = spots(s, link.maker);
+    const list = spots(s, link.maker, hq);
     if (!list.length) { reason = P.noField; break; }
     // inside the network first (nearest the HQ), else the field the fewest depots reach. A river may block the
     // nearest field (Rostfluss): the next fields are tried on copies until the depots reach one.
@@ -122,7 +154,7 @@ export function chainPlan(state, tower) {
     for (const sp of list.slice(0, P.tries)) {
       const c = JSON.parse(JSON.stringify(s));
       const more = [];
-      if (bridge(c, sp.col, sp.row, more) && add(c, link.maker, sp.col, sp.row, more)) { hit = { c, more }; break; }
+      if (bridge(c, sp.col, sp.row, more, hq) && add(c, link.maker, sp.col, sp.row, more)) { hit = { c, more }; break; }
     }
     if (!hit) { reason = P.tooFar; break; }
     s = hit.c;

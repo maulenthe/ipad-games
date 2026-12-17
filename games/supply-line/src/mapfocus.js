@@ -151,7 +151,8 @@ export function createMapFocus(deps) {
   function onSupply(pole) {
     const state = deps.state();
     // QA-Spaß 15.12. (Gletscher W20): „Flak ›“ – the flak on the tile with the most open air route, pinned when its chain stands.
-    if (pole?.air) pole = { ...pole, ...airSpot(state, pole.tower), pin: !chainPlan(state, pole.tower) };
+    // QA-SOFORT 17.12. (Nordlager W4): the chain is planned for that tile – with two HQs in the flak's camp.
+    if (pole?.air) { const at = airSpot(state, pole.tower); pole = { ...pole, ...at, pin: !chainPlan(state, pole.tower, at) }; }
     // Kohlental (QA-Spaß 16.12.): no tile in the network reaches the air route – the depot comes first, at the line.
     const near = pole?.air && pole.col == null ? airNear(state) : null;
     // QA-SOFORT 17.12.: the depot stands pinned on the tile the air need counts with (src/airneed.js).
@@ -165,7 +166,8 @@ export function createMapFocus(deps) {
     if (!pole || pole.col == null) { deps.showDryTowers(); return; }
     // QA-SOFORT 17.12. (W1): „Kette + Armbrust ›“ builds the bolt chain as „Kette bauen“ does, then pins the crossbow on the
     // best free tile again (the chain may stand on the tile picked before).
-    if (pole.chain) { deps.pick({ tool: pole.tower }); deps.buildChainPlan(); pole = { ...pole, ...trialSpot(state, pole.tower, pole.route) }; }
+    // QA-SOFORT 17.12. (Nordlager): the pinned crossbow puts the chain into its camp (main.js shownPlan).
+    if (pole.chain) { deps.pick({ tool: pole.tower }); deps.pinGhost(pole.col, pole.row); deps.buildChainPlan(); pole = { ...pole, ...trialSpot(state, pole.tower, pole.route) }; }
     // QA-Spaß 15.12. (Gletscher W17, „Erz fehlt“): „Zeigen ›“ does what a tap on the pole does – glide there, wave its
     // pennant once (ART AG2) and choose the tower whose Kettenplan runs over the poles.
     deps.pick({ tool: pole.tower, ghost: null, selectedId: null });

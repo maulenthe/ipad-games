@@ -85,7 +85,10 @@ export function createForecastRun(host) {
     if (f) { bal.next = forecastNext(f); bal.nextWave = f.wave; }
     // QA-SOFORT 15.12. (Gletscher W20: „Schrapnell reicht“, then 7 flak stood empty): when the works of this ammo gets
     // too little of an input, the bar counts what it really made in the forecast, not what its recipe could make.
-    return starveBalance(bal, f?.starve);
+    // QA-SOFORT 17.12. (Nordlager W4: „Schrapnell reicht“, the flak stood 52 s empty): towers of this type empty in the
+    // forecast, their works short of an input – the bar counts what it really made, as for a starving air works.
+    const dry = f?.empty?.type === type && f.empty.good ? { maker: f.empty.maker, good: f.empty.good, made: f.empty.made ?? 0 } : null;
+    return starveBalance(bal, f?.starve ?? dry);
   }
 
   /** SL-041: the forecast of the next wave, or null while it runs. */

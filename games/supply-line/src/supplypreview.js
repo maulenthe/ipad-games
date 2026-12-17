@@ -116,7 +116,7 @@ export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice
     const key = `${st.mapId}|${st.netRev}|${st.buildings.length}|${route}`;
     if (spotMemo.key !== key) {
       const spot = isUnlocked(st, 'crossbow') ? trialSpot(st, 'crossbow', route) : null;
-      const plan = spot ? chainPlan(st, 'crossbow') : null;
+      const plan = spot ? chainPlan(st, 'crossbow', spot) : null;
       Object.assign(spotMemo, { key, spot, chain: plan?.steps.length && !plan.reason ? plan : null });
     }
     return spotMemo;

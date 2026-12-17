@@ -11,7 +11,7 @@ import { techModel, labRate, anyResearchable } from './techmodel.js';
 import { applyAction } from './sim/actions.js';
 import { supplyOffers, defaultSupply, deliveryLine, deliveryWhat, deliveryName, deliveryPlan, worthText } from './sim/front.js';
 import { checkPlacement, buildingAt, isUnlocked, isAvailable } from './sim/buildings.js';
-import { chainPlan, poleTap, servedText, servedTowers } from './sim/chainplan.js';
+import { chainPlan, chainAnchor, poleTap, servedText, servedTowers } from './sim/chainplan.js';
 import { poleNear } from './pennantview.js';
 import { getNetwork, def, centerOf, linkHit } from './sim/network.js';
 import { sabotageAlert, thawAlert, convoyAlert, netHint } from './threatalerts.js'; // Code-Umbau Scheibe 9
@@ -53,7 +53,7 @@ import { normalizeStars, nextMap, isGuided, menuDifficulty, endlessGoal } from '
 import { arsenalFill } from './sim/logistics.js';
 import { watchStores } from './storewatch.js';
 import { challengeOf, challengeText, buildLimit } from './sim/challenge.js';
-import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
+import { placementPreview, confirmPlace, buildTap, coversBuildable, airSpot } from './placement.js';
 import { feedCause } from './feedcause.js';
 import { depotSuggestions, suggestionText, stageGain, freshSpots, spotsLabel } from './netplan.js';
 import { createInfoModel, fmtNum, goodName, toolNote } from './infomodel.js';
@@ -535,10 +535,16 @@ function build(col, row) {
  * after every change of the network.
  */
 let planMemo = { key: '', plan: null };
+let airAt = { key: '', at: null };
 function shownPlan() {
   if (!tool || !def(tool).tower || isOver(state)) return null;
-  const key = `${tool}|${state.netRev}|${state.buildings.length}|${state.wave}|${state.mapId}`;
-  if (planMemo.key !== key || planMemo.of !== state) planMemo = { key, of: state, plan: chainPlan(state, tool) };
+  const base = `${tool}|${state.netRev}|${state.buildings.length}|${state.wave}|${state.mapId}`;
+  // QA-SOFORT 17.12. (Nordlager W4): with two HQs the chain goes into the network of the tower – at the ghost, else at the
+  // tile „Flak ›“ picks (an air tower), else where towers of this type stand (sim/chainplan.js chainAnchor).
+  if (airAt.key !== base || airAt.of !== state) airAt = { key: base, of: state, at: def(tool).tower.air && state.buildings.filter((b) => b.type === 'hq').length > 1 ? airSpot(state, tool) : null };
+  const at = ghost && !ghost.off && ghost.type === tool ? ghost : airAt.at;
+  const key = `${base}|${chainAnchor(state, tool, at)}`;
+  if (planMemo.key !== key || planMemo.of !== state) planMemo = { key, of: state, plan: chainPlan(state, tool, at) };
   return planMemo.plan;
 }
 function chainPlanView() {

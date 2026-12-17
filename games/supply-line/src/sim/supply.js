@@ -37,12 +37,12 @@ function isAmmo(g) {
 }
 
 /** Per-minute recipe rates of all online producers (plus planned ones: one type or a list of types). */
-function producers(state, extra) {
+function producers(state, extra, has = null) {
   const net = getNetwork(state);
   const list = [];
   for (const b of state.buildings) {
-    // SL-055 map 8: an extractor on a worked-out field makes nothing.
-    if (def(b.type).recipe && net.online(b) && b.status !== 'depleted') list.push({ r: def(b.type).recipe, perMin: 60 / recipeTime(state, b) });
+    // SL-055 map 8: an extractor on a worked-out field makes nothing. has: only buildings of one network (chainplan.js).
+    if (def(b.type).recipe && net.online(b) && b.status !== 'depleted' && (!has || has(b))) list.push({ r: def(b.type).recipe, perMin: 60 / recipeTime(state, b) });
   }
   for (const extraType of Array.isArray(extra) ? extra : [extra]) {
     if (!extraType || !def(extraType).recipe) continue;
@@ -341,16 +341,19 @@ export function chainStages(towerType) {
  * QA 2026-12-01: the first missing link of the chain behind ammo good g. Walks from the ammo to the raw goods
  * through the online producers. Returns { good, maker, offline, depleted } – no online maker of `good` exists
  * (offline: one stands outside the network; depleted: its field is worked out, SL-055) – or null when every link of the chain stands in the network.
+ * QA-SOFORT 17.12. (Nordlager W4): has = only producers of one network (the camp of the tower, sim/chainplan.js) count;
+ * a maker in the other camp is missing here, not offline.
  */
-export function missingLink(state, g) {
-  const list = producers(state, null);
+export function missingLink(state, g, has = null) {
+  const list = producers(state, null, has);
+  const net = has ? getNetwork(state) : null;
   const walk = (good, depth) => {
     if (depth > 6) return null;
     const makers = list.filter((p) => p.r.out[good]);
     if (!makers.length) {
       const maker = Object.keys(CONFIG.buildings).find((t) => CONFIG.buildings[t].recipe?.out[good]);
       if (!maker) return null;
-      const offline = state.buildings.some((b) => b.type === maker && b.status !== 'depleted');
+      const offline = state.buildings.some((b) => b.type === maker && b.status !== 'depleted' && !net?.online(b));
       const link = { good, maker, offline };
       if (!offline && state.buildings.some((b) => b.type === maker && b.status === 'depleted')) link.depleted = true;
       return link;

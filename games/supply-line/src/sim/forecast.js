@@ -214,6 +214,11 @@ export function forecastResult(state, job) {
   // QA 07.12. (Frostsee W8): towers that stand (almost) the whole wave empty, and why at their maker.
   res.emptyIds = emptyIds(c, res.waveTime);
   res.empty = emptyCause(state, job.s, res.emptyIds);
+  // QA-SOFORT 17.12. (Nordlager W4: „Schrapnell reicht“ beside a flak 52 s empty): what the works really made per minute.
+  if (res.empty?.good) {
+    const g = def(res.empty.type).tower.ammo;
+    res.empty.made = Math.round(((job.s.stats?.made?.[g] ?? 0) - (job.made0[g] ?? 0)) / Math.max(1e-9, (job.ticks * DT) / 60));
+  }
   const worst = state.buildings.find((b) => b.id === c.id);
   const good = c.ammo ?? (worst ? def(worst.type).tower?.ammo : null);
   if (!good) return res;

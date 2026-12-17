@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.371.5 – 2026-12-17 · Die Kette bleibt in einem Lager
+- **Kettenplan auf Karten mit Vorposten (Nordlager, Vorposten, Polarnacht):** Der Plan baut die ganze Kette im Lager des Turms. Vorher stand ein Teil am HQ und ein Teil am Vorposten. Ohne Depot zwischen den Lagern kam nichts an. Beispiel Nordlager W4: „Flak ›“ baute für 250 Gold eine Kette, die Flak blieb trotzdem leer und die Welle kostete −5 ♥. Jetzt steht alles am Vorposten, die Flak schießt nach etwa 20–50 Sekunden, und W4 kostet kein ♥.
+- Ziehst du den Turm ins andere Lager, plant der Kettenplan dort neu. Ein Werk im anderen Lager zählt nicht, weil seine Güter hier nicht ankommen.
+- **Leiste unten beim Bau einer Flak:** Steht die Flak in der Prognose leer, weil ihr Werk zu wenig bekommt, sagt die Leiste „zu wenig“ und „Flakwerk bekommt zu wenig Gas“. Vorher stand dort „Schrapnell reicht“.
+- Regeln, Gegner und Balance bleiben gleich.
+
 ## v0.371.4 – 2026-12-17 · Der Gold-Plan nennt den kleinsten Preis
 - **Wellen-Vorschau, Zeile „Dein Gold hält die Welle“:** Der Plan nennt jetzt die kleinste Zahl an Ausbauten, die die Welle genauso gut hält. Vorher gab er dein ganzes Gold aus. Beispiel Kohlental W10: 12 Ausbauten (390 Gold) statt 16 (520 Gold), Ergebnis gleich. Was übrig bleibt, kannst du für die nächste Welle sparen.
 - Hält schon eine neue Armbrust mit ihrer Kette die Welle, nennt der Plan nur diese Bauten, ohne Ausbauten dazu.
