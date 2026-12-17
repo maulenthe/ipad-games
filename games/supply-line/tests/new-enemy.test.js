@@ -39,7 +39,7 @@ test('Clean-Pass: the Panzerkäfer is no tip card on Kohlental W8; its preview l
   s.phase = 'build';
   assert.ok(!tipCandidates(s).some((t) => t.id.startsWith('enemy:')), 'no enemy tip');
   const line = enemyLine(s, 'beetle');
-  assert.equal(line, 'Panzerung 4 · kostet 2 ♥ · baue Armbrüste mit „Durchschlag“');
+  assert.equal(line, 'Panzerung 4 · 2 ♥ am Tor · baue Armbrüste mit „Durchschlag“');
   assert.doesNotMatch(line, /Mörser/);
 });
 
@@ -57,7 +57,7 @@ test('Clean-Pass: the preview line of every new type is short and names only tow
       }
     }
   }
-  assert.deepEqual(enemyTraits('colossus'), ['Panzerung 4', 'kostet 5 ♥']);
+  assert.deepEqual(enemyTraits('colossus'), ['Panzerung 4', '5 ♥ am Tor']);
   assert.deepEqual(enemyTraits('flyer'), ['fliegt']);
   assert.deepEqual(enemyTraits('swarm'), ['schnell']);
 });

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
-import { placeSigns, chipAt } from '../src/platesigns.js';
+import { placeSigns, chipAt, buildingSignAt } from '../src/platesigns.js';
 
 const hit = (r, a) => !(r.right <= a.left || r.left >= a.right || r.bottom <= a.top || r.top >= a.bottom);
 const box = (x, y, n = 48) => ({ left: x - n / 2, top: y - n / 2, right: x + n / 2, bottom: y + n / 2 });
@@ -65,5 +65,15 @@ test('ART Z (Art 13.12.): the ghost sign at the finger stands above the ghost, c
     assert.equal(out[0], p, 'placed first');
     assert.ok(!p.chip, `text at zoom ${zoom}`);
     assert.ok(p.rect.bottom <= 500 - 24, 'above the ghost although the HQ is above it');
+  }
+});
+
+test('POLISH (QA 16.12., Gletscher W20): a tap on the ⚠ sign of an empty tower – chip or text – names that tower', () => {
+  const dry = (x, y, id) => ({ ...sign(x, y, 'lack', `dry${id}`), id });
+  for (const zoom of [1, CONFIG.mapSigns.chipZoom - 0.05]) {
+    const out = placeSigns([dry(300, 300, 7), sign(700, 300)], opts({ zoom }));
+    const [a, b] = out;
+    assert.equal(buildingSignAt(out, (a.rect.left + a.rect.right) / 2, (a.rect.top + a.rect.bottom) / 2), 7);
+    assert.equal(buildingSignAt(out, (b.rect.left + b.rect.right) / 2, (b.rect.top + b.rect.bottom) / 2), null, 'a sign without building');
   }
 });

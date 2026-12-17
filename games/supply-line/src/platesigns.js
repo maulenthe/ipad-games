@@ -137,6 +137,17 @@ export function drawSigns(ctx, placed, toWorld, z) {
 
 /** The key of the chip under screen point (x, y), or null (ART Z3: a tap on a chip shows its text). */
 export function chipAt(placed, x, y) {
-  for (const p of placed) if (p.chip && x >= p.rect.left && x <= p.rect.right && y >= p.rect.top && y <= p.rect.bottom) return p.sign.key;
+  for (const p of placed) if (p.chip && inRect(p.rect, x, y)) return p.sign.key;
   return null;
 }
+
+/**
+ * POLISH (QA 16.12., Gletscher W20: „Tipp auf ⚠ – kein Fenster, kein Text“): the building of the sign under (x, y),
+ * chip or text, for signs that name one (`id`), or null.
+ */
+export function buildingSignAt(placed, x, y) {
+  for (const p of placed) if (p.sign.id != null && inRect(p.rect, x, y)) return p.sign.id;
+  return null;
+}
+
+const inRect = (r, x, y) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;

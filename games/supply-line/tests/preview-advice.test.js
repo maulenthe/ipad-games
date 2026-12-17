@@ -12,7 +12,7 @@ test('without advice a new enemy shows only its traits, a plain runner „Standa
   const s = createState(1, 'kohlental', 'normal', 'campaign');
   assert.equal(enemyLine(s, 'runner', false), 'Standardgegner');
   s.wave = 7;
-  assert.equal(enemyLine(s, 'beetle', false), 'Panzerung 4 · kostet 2 ♥');
+  assert.equal(enemyLine(s, 'beetle', false), 'Panzerung 4 · 2 ♥ am Tor');
   assert.doesNotMatch(enemyLine(s, 'runner', false), /baue/);
 });
 

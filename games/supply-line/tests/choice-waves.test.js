@@ -28,11 +28,11 @@ test('surge: a known type in far greater numbers is marked once, like a new type
 
 test('the line names the danger in words first – the problem, not the answer (DE and EN)', () => {
   const s = createState(1, 'salzkueste', 'normal', 'campaign');
-  assert.equal(threatLine(s, 'beetle', false), 'Bolzen prallen ab · Panzerung 4 · kostet 2 ♥');
+  assert.equal(threatLine(s, 'beetle', false), 'Bolzen prallen ab · Panzerung 4 · 2 ♥ am Tor');
   assert.equal(threatLine(s, 'swarm', false), 'Einzelschüsse kommen nicht nach');
   // QA 07.12. (Frostsee W8): an air type names the towers of the map that hit it, and no line names a build.
-  assert.equal(threatLine(s, 'airship', false), 'nur Armbrüste treffen es · Panzerung 3 · kostet 2 ♥');
-  assert.equal(threatLine(s, 'beetle', true), 'Bolzen prallen ab · Panzerung 4 · kostet 2 ♥', 'with advice: still no build');
+  assert.equal(threatLine(s, 'airship', false), 'nur Armbrüste treffen es · Panzerung 3 · 2 ♥ am Tor');
+  assert.equal(threatLine(s, 'beetle', true), 'Bolzen prallen ab · Panzerung 4 · 2 ♥ am Tor', 'with advice: still no build');
   const frost = createState(1, 'frostsee', 'normal', 'campaign');
   assert.equal(threatLine(frost, 'flyer', true), 'nur Armbrüste und Flak treffen sie');
   const coal = createState(1, 'kohlental', 'normal', 'campaign');

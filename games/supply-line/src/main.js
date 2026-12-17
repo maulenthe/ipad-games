@@ -635,7 +635,9 @@ function confirmBuild() {
 const touch = attachInput(canvas, {
   onTap(x, y) {
     if (isOver(state)) return;
-    if (renderer.tapSign(x, y, performance.now() / 1000)) return; // ART Z3: a sign chip shows its text
+    const sign = renderer.tapSign(x, y, performance.now() / 1000); // ART Z3: a sign chip shows its text
+    if (sign?.select != null) { tool = null; ghost = null; selectedId = sign.select; return; } // POLISH (QA 16.12.): ⚠ → its tower
+    if (sign) return;
     if (!tool && netOverlay && tapLink(x, y)) return;
     if (tool) {
       const { col, row } = tileAt(x, y);

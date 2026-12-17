@@ -6,7 +6,7 @@
 import { CONFIG } from './config.js';
 import { THEME } from './theme.js';
 import { fitRect } from './signfit.js';
-import { placeSigns, drawSigns, chipAt } from './platesigns.js';
+import { placeSigns, drawSigns, chipAt, buildingSignAt } from './platesigns.js';
 
 export function createSignLayer(ctx) {
   // POLISH 2 „Schilder“ (QA 05.–06.12.): map labels (ghost „8 Turmplätze“, gap „Kein Weg zum HQ“) are drawn last, over
@@ -133,8 +133,13 @@ export function createSignLayer(ctx) {
     for (const p of signsShown) labels.push({ text: p.sign.text, chip: p.chip, ...p.rect });
   }
 
-  /** ART Z3: a tap on a sign chip shows its text for CONFIG.mapSigns.tapSeconds; true when a chip was hit. */
+  /**
+   * ART Z3: a tap on a sign chip shows its text for CONFIG.mapSigns.tapSeconds; true when a chip was hit.
+   * POLISH (QA 16.12.): a sign of a building (⚠ „leer“) selects it – { select: id }.
+   */
   function tapSign(x, y, now) {
+    const id = buildingSignAt(signsShown, x, y);
+    if (id != null) return { select: id };
     const key = chipAt(signsShown, x, y);
     if (key == null) return false;
     signOpen.key = key;

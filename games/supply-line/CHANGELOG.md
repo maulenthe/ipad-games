@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.371.11 – 2026-12-17 · Das ⚠ führt zum Turm
+- **Leere Türme zeigen:** Nach „Zeigen ›“ oder „Ursache zeigen ›“ stehen an den leeren Türmen ⚠-Schilder („⚠ 69 s leer“). Ein Tipp auf so ein Schild öffnet jetzt das Fenster dieses Turms, auch wenn das Schild weit herausgezoomt nur ein kleiner Knopf ist. Vorher geschah nichts, und die Markierung war weg.
+- **Wellen-Vorschau:** Bei Gegnern, die mehr als ein Leben kosten, steht jetzt „2 ♥ am Tor“ statt „kostet 2 ♥“ (Englisch „2 ♥ at the gate“). Direkt neben „Prognose: ✓ hält“ las sich „kostet 2 ♥“ wie ein Verlust in dieser Welle.
+- Regeln, Gegner und Balance bleiben gleich.
+
 ## v0.371.10 – 2026-12-17 · Das Gold sagt, wie viel reicht
 - **Wellen-Vorschau auf Normal und Eisern:** Kann dein Gold die Welle mit Ausbauten halten, steht dort jetzt, wie viele Ausbauten an welcher Turmart reichen und was sie kosten, z. B. „Armbrust: 1 Ausbau (20 Gold) – tippe auf einen Turm“. Vorher stand nur „Baue aus oder baue neu“. Im Nordlager verlor so eine neue Partie Welle 8 mit 659 Gold in der Kasse, obwohl ein Ausbau für 20 Gold Welle 6 ohne Verlust hielt. Welchen Turm du ausbaust, wählst du weiter selbst; die Prognose rechnet jeden Ausbau nach.
 - Regeln, Gegner und Balance bleiben gleich.

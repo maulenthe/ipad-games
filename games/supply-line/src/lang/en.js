@@ -273,7 +273,7 @@ export const EN = {
         ],
       },
     },
-    preview: { trait: { air: 'flies', fast: 'fast', armor: 'Armor {n}', shield: 'Shield {n}', heal: 'heals neighbours', cut: 'cuts a link', jam: 'jams a depot', slow: 'stops carriers', convoy: 'costs no ♥ · loot', leak: 'costs {n} ♥', plain: 'standard enemy' },
+    preview: { trait: { air: 'flies', fast: 'fast', armor: 'Armor {n}', shield: 'Shield {n}', heal: 'heals neighbours', cut: 'cuts a link', jam: 'jams a depot', slow: 'stops carriers', convoy: 'costs no ♥ · loot', leak: '{n} ♥ at the gate', plain: 'standard enemy' },
       surgeDanger: { runner: 'more than ever before' },
       danger: { swarm: 'single shots fall behind', beetle: 'bolts bounce off',
         shield: 'the shield soaks the first hits' },

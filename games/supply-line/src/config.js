@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.371.10',
+  version: '0.371.11',
 };
 
 export const CONFIG = {
@@ -724,7 +724,8 @@ export const CONFIG = {
     // names the problem and the place (Tap = Zeigen) – the supply puzzle is the player's decision (Grundsatz 2).
     adviceOn: ['easy'],
     // Clean-Pass 2026-12-03 (QA): a new enemy type gets one line under its row (traits from its values + counter).
-    trait: { air: 'fliegt', fast: 'schnell', fastSpeed: 2, armor: 'Panzerung {n}', shield: 'Schild {n}', heal: 'heilt Nachbarn', cut: 'kappt eine Verbindung', jam: 'legt ein Depot lahm', slow: 'hält Träger an', convoy: 'kostet kein ♥ · Beute', leak: 'kostet {n} ♥', plain: 'Standardgegner' },
+    // POLISH (QA 17.12., Nordlager W5): „kostet 2 ♥“ next to „✓ hält“ read as a forecast – the leak is what a breach at the gate costs.
+    trait: { air: 'fliegt', fast: 'schnell', fastSpeed: 2, armor: 'Panzerung {n}', shield: 'Schild {n}', heal: 'heilt Nachbarn', cut: 'kappt eine Verbindung', jam: 'legt ein Depot lahm', slow: 'hält Träger an', convoy: 'kostet kein ♥ · Beute', leak: '{n} ♥ am Tor', plain: 'Standardgegner' },
     // Ernte 08.12. („Keine Welle ohne Wahl“, CEO: „Neu: 7 Panzerkäfer – Bolzen prallen ab“): the line of a new type or a
     // surge (sim/waves.js surgeTypes: ≥ ratio × and ≥ min more than in any earlier wave) starts with its danger in
     // words – the problem, not the answer (the answer is the player's choice).

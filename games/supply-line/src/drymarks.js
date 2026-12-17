@@ -29,7 +29,7 @@ export function drawDryMarks(ctx, state, dry, T, now, signs) {
     ctx.setLineDash([T * 0.2, T * 0.14]);
     ctx.beginPath(); ctx.arc(x, y, T * (0.62 + 0.06 * pulse), 0, Math.PI * 2); ctx.stroke();
     ctx.setLineDash([]);
-    signs.push({ text: `⚠ ${t('{n} s leer', { n: secs })}`, mark: '⚠', kind: 'lack', x, y, r: T * 0.7, alpha: fade, key: `dry${id}` });
+    signs.push({ text: `⚠ ${t('{n} s leer', { n: secs })}`, mark: '⚠', kind: 'lack', x, y, r: T * 0.7, alpha: fade, key: `dry${id}`, id });
   }
   // QA 2026-12-02 (Rostfluss W5): the free tile for the advised depot – dashed square in the network colour, „+ Depot“.
   if (dry.spot) {
