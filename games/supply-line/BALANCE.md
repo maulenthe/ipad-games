@@ -2,6 +2,20 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-17 – Balance-Agent: Kohlental mit Luftweg (v0.368.5), alle Karten × Schwierigkeit, Erschwernisse, Forschung
+Kampagne, Hauptbot je Karte aus `lesson-margins.mjs`, Zeile 1 mit Seeds 1–5, sonst Seed 1 oder 1–2 (alle Seeds gleich). „Bau-Stopp ab Wn“ = ab Welle n kein Gold mehr ausgeben.
+| Messung | Ergebnis | Befund |
+|---|---|---|
+| Kohlental `LAB_K_AIR` · `LAB_K` blind · `SOLID` · passiv (Leicht / Normal / Eisern) | 28 · 25 · 25 · L4 / 18 · 15 · 10 · L3 / 8 · 5 · L14 · L2; 21–24 Min. | Die Linie lohnt auf jeder Stufe 3 ♥ |
+| Kohlental: Woher kommen die ♥-Verluste? `hpRamp` 1,14 → 1,10 / 1,08, `hp` 0,95; 2 statt 3 Flieger im Finale | Hauptbot immer 18 ♥; blind 13–15 ♥; Finale mit 2 Fliegern: blind 16 ♥ | Nur Flieger kosten ♥: W11 −2 für jeden Bot (der Hauptbot baut die Linie erst nach W11, Listenplatz 40), Finale blind −3 |
+| Ausbau: ohne · Türme zuerst · gemischt (Normal) | Kohlental 16 · 18 · 15 (Leicht 28 · 28 · 25); ohne Ausbau verlieren 10 von 14 Karten; Salzküste 20 · 20 · L18 | Ausbau ist nötig, außer auf Karte 1 und der Salzküste |
+| Alle 15 Karten, Hauptbot (Normal / Eisern / Leicht) | Kap. I 16–20, II 15–20, III 7–19 ♥ / Polarnacht L22, sonst 2–10 ♥ / 12 Karten 30 ♥ ohne Verlust, Kohlental 28 ♥ | Wie 15.12.; Dauer Kap. I 21–28, II/III 28–44 Min. |
+| Späte Wellen: Bau-Stopp ab W12 / W15 / W20 | Kohlental 2 ♥ · Eisenkessel `BOTH_E` L18 · Salzküste L23 | Späte Wellen fragen. Gold „am Ende“ (Eisenkessel 1.475) ist das Kopfgeld des Finales |
+| Erschwernisse: verlorene Karten (von 15) | Ohne Forschung ×1,5: 11 · Schnellere Gegner ×1,3: 7 · Knappe Rohstoffe ×1,4: 7 · Teurere Depots ×1,2: 5 · Kurze Bauphase ×1,2: 3 · Zähe Bosse ×1,2: 1 | Die Reihenfolge der Punkte passt. Salzküste, Kupferschlucht, Rostfluss: 5 von 6 kosten 0 ♥ |
+| Forschung: eigener Plan · nur Freischaltung · nur Sparmunition | 15 · 3 · 8 Karten gewonnen | Forschung ist nötig; Sparmunition trägt am meisten |
+| HT v0.67.0 (Seeds 1, 3, 7): passiv · ruhig · aktiv · überdehnt | Europanetz 0★ · 1★ · 3★ · Pleite (15 Min.), Alpenkreuz gleich (21 Min.) | Kein Befund. NK seit 16.12. nur Bild-Änderungen |
+Kein Auftrag: kein klarer Befund. Hinweis zum Bot: `LAB_K_AIR` mit der Linie an Platz 34 (wie in `kohlental-air.test.js`) wäre der Spieler, der die Karte nach W9 liest.
+
 ## 2026-12-16 – v0.366.0, Kohlental mit Luftweg (SL-Lead, `tests/kohlen-air-try.mjs`, Seed 1, Kampagne)
 QA-Spaß 16.12. (erste Partie 6/10): „Die Flieger in W11 sind keine Entscheidung.“ Luftweg Spalte 19 ab der Karte nach W10, nur Kampagne (`airOf`). `LAB_K` ignoriert die Linie, `LAB_K_AIR` baut Depot (15,13) + 3 Armbrüste mit „Langer Lauf“ (Listenplatz 40; ist jetzt Hauptbot in `lesson-margins.mjs`).
 
@@ -88,25 +102,4 @@ Kampagne, Hauptbot je Karte aus `lesson-margins.mjs`; Vorposten mit `spend: 'mix
 | Mit Wachstum | – | gleich: Kupfer 18, Eisenkessel 16, Hafen 15, Polarnacht 7 ♥; Gletscher `ICE_G` 12 → 16 ♥ | gleich; Gletscher 2 → 6 ♥ | Gletscher 246 |
 | Partiedauer Hauptbot | Kapitel I 20–26 Min. | Kapitel II/III 33–44 Min. | gleich | – |
 Befund: Im verbundenen Netz am Vorposten fragen W15–W22 nichts (ab W19 alle 15 Türme auf Stufe 2, +600 Gold je Welle). Mit `lateHp` 2,1 braucht jede Linie das Gold (Auftrag in `FEEDBACK.md`). Kante: 2,0 wie heute, 2,3 auch `LINK_V` + W nur 4 ♥.
-Ältere Messungen (v0.341.3 und davor): Git-Historie dieser Datei.
-
-## 2026-12-15 – Nordlager länger: 25 → 28 gemessen, nicht gebaut (SL-Lead, `tests/late-map-try.mjs` Modi `m0`/`m1`/`idle`)
-Normal, Seeds 1–3 gleich. Spätwellen: Luftschiffe, Saboteure, Käfer, Flieger, ein Koloss in W22 (Liste im Commit). `m0` = Hauptbot `EAST_N` mit Stufe 3 (harte Linie).
-| `lateHp` · Felder | Stufe 3 hart | breit | nur Forschung | ohne letzten Wald | Eisern |
-|---|---|---|---|---|---|
-| heute (25 W, 1,7) | **12 ♥**, 37 Min. | L25 | L25 (2.465 Gold) | L25 (W22 −6) | 2 ♥ |
-| 28 W · 1,3 | 14 ♥, 40 Min. | L28 | L28 | L27 (W26 −6) | 4 ♥ |
-| 28 W · 1,4 / 1,45 / 1,5 | 14 ♥ / L28 / L28 | L27 / L28 / L27 | L28 / L27 / L27 | L27 / L28 / L27 | 4 ♥ / L28 / L28 |
-| 28 W · 1,4, Wald 0,9–0,97 | L27–L28 | L26–L27 | L26–L27 | L27 | L27–L28 |
-| 28 W · Rampe bis W24, 1,4 / 1,55 | L28 / L27 | L27 / L27 | L27 / L26 | L27 / **1 ♥** | L28 / L27 |
-Befund: Die Gasse tötet jede Spätwelle (auch Koloss W22, Saboteure, Käfer); es zählt nur die HP-Rampe am Ende. Darum ist 28 W eine Klippe: alle Linien fallen in W26–W28 zugleich, oder (1,3) nur der Hauptbot hält und die Lektion „ohne letzten Wald“ fällt erst W26 statt W22 (`nordlager.test.js` will W15 → W23 ≥ 4 ♥ Verlust). Weniger Wald trifft den Hauptbot vor dem Ohne-Wald-Bot. Nordlager bleibt bei 25 Wellen (Kapitel III 25–28, Ziel 25–30 erfüllt). Mehr Tiefe hier braucht eine Regel, keine Wellen.
-
-## 2026-12-15 – v0.350.0, Vorposten: Öl am Vorposten, Kolosse W19–W21, `lateHp` 0,7 → 1,6 (SL-Lead, `tests/vor-east-try.mjs`)
-Normal, Seed 1 (Seed 2 gleich). „Flammen W“ = `SPLIT_F` (nur Westöl), „W+O“ = `SPLIT_FE` (Ost-Öl 22,13 2×1 am Vorposten).
-| `lateHp` · Kolosse | Verbunden | Flammen W | W+O (mit Nachbau) | still ab W16 | Herausforderung |
-|---|---|---|---|---|---|
-| 0,7 · ohne (alt) | 16 ♥, 1.848 Gold | 14 ♥ | 20 ♥ | 16 ♥ | 12 ♥ |
-| 1,5 · W19–W21 | 16 ♥ | L19 | 11 ♥ | 3 ♥ | 12 ♥ |
-| **1,6 · W19–W21** | **16 ♥, 38 Min.** | **L19** | **6 ♥ (20 ♥), 43 Min.** | **L22** | **12 ♥** |
-| 1,7 / 1,8 · W19–W21 | 16 ♥ | L18 | L22 (20 ♥) | L22 | 12 ♥ |
-Gewählt 1,6: Stillstand fällt, beide Lektionen gewinnen, Leicht 30 ♥, passiv L3. Nur Armbrüste getrennt (`SPLIT_V`) fallen W16.
+Ältere Messungen (Nordlager länger, v0.350.0 und davor): Git-Historie dieser Datei.
