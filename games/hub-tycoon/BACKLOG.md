@@ -9,7 +9,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Ri
 - **v0.69.0 Preis vor Flugzeug:** `priceFix(state, route)` in `sim/price-advice.js` = bester Normaltag-Preis als `setPrice`-Knopf.
 - **Befund Wirtschaft (offen, Grundsatzfrage an Mauritz):** Selbst beim besten Preis senkt der zweite Turboprop auf Berlin–Paris den Tagesgewinn (43 → 14 Tsd. €), ein volles Flugzeug zahlt sich in 2–4 Tagen ab, die passive Airline hortet Geld. Lösung braucht höhere Flugzeugpreise oder niedrigere Margen – nicht ohne seine Wahl.
 - **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat; Umbenennen nur mit Migration. `render.js` „showOpeningPair“ nutzt `CONFIG.tutorial.cities` auch in Kapiteln – prüfen. Knopf „Weiter“ im letzten Tutorial-Schritt beendet das Tutorial – evtl. „Fertig“.
-- **Offen:** Ziehen, Finger und Rat-Knöpfe am echten iPad prüfen (HT-101). CEO-Vorgabe: alte SOFORT-Aufträge (29.11.–07.12.) bis 18.12. schließen oder zerlegen. Nächstes: oberster offener Auftrag in `FEEDBACK.md`, sonst HT-104 (Mittelspiel).
+- **Offen:** Ziehen, Finger und Rat-Knöpfe am echten iPad prüfen (HT-101). Alte SOFORT-Aufträge sind seit 17.12. geschlossen und auf HT-101–111/„Später“ verteilt. Nächstes: oberster offener Auftrag in `FEEDBACK.md`, sonst HT-104 (Mittelspiel).
 
 ## Jetzt
 
@@ -104,6 +104,7 @@ Reihenfolge: Spaß der ersten 15 Minuten → Mittelspiel → Inhalte → Politur
 - Tag und Nacht über der Karte (ruhig, alle 7 Tage). Wetter als dünne Wolkenschicht.
 - Flugzeug-Bilder je Typ in Routenfarbe. Sanfte Schatten unter fliegenden Flugzeugen.
 - Hauptmenü mit lebender Karte (Flugzeuge fliegen im Hintergrund).
+- Ein eigenes Icon für jede Ressource und jeden Effekt (Rest des Info-Passes vom 29.11.).
 
 **App-Vorbereitung**
 - Englisch: alle Texte in eine Sprachdatei, Zahlen und Währung je Sprache. Witzige Texte brauchen eine eigene englische Fassung.
