@@ -1,19 +1,22 @@
 // Kohlental air route (QA-Spaß 16.12.): bot LAB_K after wave 10 (no crossbow at the line, or `air` = LAB_K_AIR with
 // its battery), the card „Neu: Flieger“ is due. Prints card, folded line and preview; one picture of the build phase.
 // node games/supply-line/tests/shot-kohlen-air.mjs [out.png] [lang] [blind|air|tap|one] (tap: blind, then „Armbrust ›“;
-// one: a depot and 1 crossbow at the line – „Luftschutz 1 von ≈3“ in the open preview; zero: the depot only – „Luftschutz 0 von ≈3“)
+// one: a depot and 1 crossbow at the line – „Luftschutz 1 von ≈3“ in the open preview; zero: the depot only – „Luftschutz 0 von ≈3“;
+// held: a depot and 3 crossbows on the tiles „Armbrust ›“ picks – „✓ hält“ with „✓ Luftschutz 3 · Flieger fallen vor dem Tor“)
 import { startServer } from '../../../scripts/serve.mjs';
 import { serialize } from '../src/sim/save-format.js';
 import { playBot, LAB_K, LAB_K_AIR } from './helpers.js';
 import { stepLearn } from '../src/sim/learn.js';
 import { applyAction } from '../src/sim/actions.js';
+import { airSpot } from '../src/placement.js';
 
 const [out = 'kohlen-air.png', lang = 'de', kind = 'blind'] = process.argv.slice(2);
 const s = playBot(kind === 'air' ? LAB_K_AIR : LAB_K, { untilWave: 10, mapId: 'kohlental', rules: 'campaign', spend: true });
-if (kind === 'one' || kind === 'zero') {
+if (kind === 'one' || kind === 'zero' || kind === 'held') {
   stepLearn(s);
-  s.gold += 200;
-  for (const [building, col, row] of [['depot', 15, 13], ['crossbow', 17, 13]].slice(0, kind === 'zero' ? 1 : 2)) applyAction(s, { type: 'build', building, col, row });
+  s.gold += kind === 'held' ? 400 : 200;
+  for (const [building, col, row] of [['depot', 15, 13], ['crossbow', 17, 13]].slice(0, kind === 'one' ? 2 : 1)) applyAction(s, { type: 'build', building, col, row });
+  for (let k = 0; kind === 'held' && k < 3; k++) { const p = airSpot(s, 'crossbow'); applyAction(s, { type: 'build', building: 'crossbow', col: p.col, row: p.row }); }
 }
 s.mode = 'campaign';
 const save = serialize(s);
@@ -42,7 +45,7 @@ try {
   await page.waitForTimeout(6000); // the forecast runs
   console.log('mini:', await page.evaluate(() => document.querySelector('.preview-mini')?.innerText.replace(/\s+/g, ' ') ?? '-'));
   console.log('preview:', await page.evaluate(() => document.querySelector('.preview')?.innerText.replace(/\s+/g, ' ').slice(0, 400) ?? '-'));
-  if (kind === 'one') {
+  if (kind === 'one' || kind === 'held') {
     await page.evaluate(() => document.querySelector('.preview-mini')?.click());
     await page.waitForTimeout(400);
     console.log('open:', await page.evaluate(() => document.querySelector('.preview')?.innerText.replace(/\s+/g, ' ').slice(0, 400) ?? '-'));

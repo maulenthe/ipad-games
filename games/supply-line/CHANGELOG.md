@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.368.4 – 2026-12-17 · Kohlental: Du siehst, dass dein Luftschutz hält
+- **Hält die nächste Welle, bleibt die Luftschutz-Zeile stehen: „✓ Luftschutz 3 · Flieger fallen vor dem Tor“.** Vorher verschwand sie, sobald die Prognose auf „✓ hält“ sprang. Du sahst also nicht, dass deine Armbrüste an der roten Linie die Welle halten.
+- Die Zeile steht nur, wenn in der nächsten Welle Flieger kommen und mindestens ein Turm die Fluglinie schützt. Auf Karten mit Flak bleibt alles wie bisher.
+- Nur Anzeige. Regeln, Bots und Balance bleiben gleich.
+
 ## v0.368.3 – 2026-12-17 · Kohlental: Das Ziel im Luftschutz läuft nicht mehr weg
 - **„Luftschutz 0 von ≈3“ steht schon, bevor du die erste Armbrust an die rote Linie baust.** Vorher stand bei 0 Armbrüsten nur „Luftschutz 0“, ohne Ziel.
 - **Die Zahl hinter „von“ bleibt gleich, wenn du die Plätze nimmst, die „Armbrust ›“ zeigt.** Die Vorschau spielt Welle 11 jetzt mit 1, 2, 3 … zusätzlichen Armbrüsten auf genau diesen Plätzen durch und nennt die kleinste Zahl, bei der die Flieger kein ♥ kosten. Vorher rechnete sie aus dem Schaden der Türme, die schon stehen – nach der dritten Armbrust sprang das Ziel von 3 auf 4.

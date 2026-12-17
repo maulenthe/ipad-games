@@ -11,6 +11,7 @@ import { forecastAmmoCause, armorWord, stormLine, broodLine, broodAct, airWord, 
 import { supplyStep, stepTarget } from './netplan.js';
 import { poleToShow } from './sim/chainplan.js';
 import { airTower, airGuards } from './airview.js';
+import { waveGroups } from './sim/waves.js';
 
 /**
  * QA-Spaß 16.12. (Kohlental W11: „Ich weiß nicht, ob ich 2 oder 5 Armbrüste brauche“): the towers that guard the air
@@ -26,6 +27,21 @@ export function airGuardLine(st, air, need = null) {
   const guard = need > n ? t('Luftschutz {n} von ≈{m}', { n, m: need }) : t('Luftschutz {n}', { n });
   const enemies = CONFIG.enemies[air.type].plural ?? CONFIG.enemies[air.type].name;
   return `${guard} · ${t('{enemies} kommen mit {hp} von {max} HP an', { enemies, hp: a.hp, max: a.max })}`;
+}
+
+/**
+ * QA-Spaß 17.12. (Kohlental W11, Punkt 2: „Hält die Welle, verschwindet die Luftschutz-Zeile. Ich sehe meinen Lohn
+ * nicht.“): a wave that holds and brings air enemies keeps the line – „✓ Luftschutz 3 · Flieger fallen vor dem Tor“.
+ * Only on maps without flak, as the need (src/airneed.js); null without air enemies in the next wave or without guards.
+ */
+export function airHeldLine(st) {
+  if (CONFIG.buildings.flak.maps.includes(st.mapId)) return null;
+  let top = null;
+  for (const g of waveGroups(st.wave + 1, st)) if (CONFIG.enemies[g.type].air && (!top || g.count > top.count)) top = g;
+  const n = top ? airGuards(st) : 0;
+  if (!n) return null;
+  const e = CONFIG.enemies[top.type];
+  return `✓ ${t('Luftschutz {n}', { n })} · ${t('{enemies} fallen vor dem Tor', { enemies: e.plural ?? e.name })}`;
 }
 
 /** „Flieger brechen durch · Flakwerk braucht Eisen“ – flyers are the cause and the works of the flak lacks an input. */
@@ -171,9 +187,10 @@ export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice
       // The head says so in ♥ terms; the dry share is the one small line, and no build step is offered.
       const holds = holdsView(f);
       // QA-SOFORT 16.12. (Gletscher W21: „✓ hält“ beside „jetzt ✗ Niederlage“): the condition first, then the dry share.
-      if (holds) return { ok: true, short: false, level: null, text: holds.text, keep: 1, cond, cause: holds.cause, hint: null, need: null, show: false, forecast: true, go: null };
+      const guard = airHeldLine(st) ?? undefined;
+      if (holds) return { ok: true, short: false, level: null, text: holds.text, keep: 1, cond, cause: holds.cause, guard, hint: null, need: null, show: false, forecast: true, go: null };
       // Art 2026-12-03 (Rostfluss W12): „1 % leer“ is amber, red only from CONFIG.preview.forecastLowShare.
-      return { ok: f.ok, short: !f.ok, level: forecastLevel(f), text: forecastLine(f), cond: f.ok ? cond : undefined, hint, need, show: !f.ok && !!f.list?.length, forecast: true, go: goLabel(st, fire ? null : sstep) };
+      return { ok: f.ok, short: !f.ok, level: forecastLevel(f), text: forecastLine(f), cond: f.ok ? cond : undefined, guard, hint, need, show: !f.ok && !!f.list?.length, forecast: true, go: goLabel(st, fire ? null : sstep) };
     }
     // QA 08.12. (Eisenkessel W14): the forecast of the new build phase still runs – say so, not the last wave's line.
     if (forecastable(st)) return { pending: true, ok: false, short: false, level: 'wait', text: t('Prognose rechnet …'), hint: null, show: false };

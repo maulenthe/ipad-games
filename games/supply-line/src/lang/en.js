@@ -1489,6 +1489,7 @@ export const EN = {
     '{enemies} brechen durch': '{enemies} break through',
     'Luftschutz {n} von ≈{m}': 'Air cover {n} of ≈{m}',
     'Luftschutz {n}': 'Air cover {n}',
+    '{enemies} fallen vor dem Tor': '{enemies} fall before the gate',
     '{enemies} kommen mit {hp} von {max} HP an': '{enemies} arrive with {hp} of {max} HP',
     '{enemies} kosteten {n} von {of} verlorenen ♥.': '{enemies} cost {n} of {of} lost ♥.',
     'Durchbruch: {enemies} · {fix}': 'Breach: {enemies} · {fix}',

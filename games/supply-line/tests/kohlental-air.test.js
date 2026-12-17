@@ -125,6 +125,31 @@ test('Kohlental W10 → W11 (QA-SOFORT 17.12.): the need shows at 0 guards and s
   assert.equal(airNeedRun(far, 'crossbow'), null);
 });
 
+test('Kohlental W11 holds (QA-Spaß 17.12., Punkt 2): the air line stays as the reward – „✓ Luftschutz 3 · Flieger fallen vor dem Tor“', async () => {
+  const { forecastRun } = await import('../src/sim/forecast.js');
+  const { applyAction } = await import('../src/sim/actions.js');
+  const { createSupplyPreview, airHeldLine } = await import('../src/supplypreview.js');
+  const { tr } = await import('../src/i18n.js');
+  const s = playBot([...LAB_K.slice(0, 34), ['depot', 15, 13]], { mapId: K, rules: 'campaign', untilWave: 10 });
+  stepLearn(s);
+  s.gold += 1000;
+  for (let k = 0; k < 3; k++) {
+    const p = airSpot(s, 'crossbow');
+    assert.ok(applyAction(s, { type: 'build', building: 'crossbow', col: p.col, row: p.row }).ok);
+  }
+  const f = forecastRun(s);
+  assert.equal(f.lives, 0, 'three guards hold W11');
+  const sp = createSupplyPreview({ fc: { shown: f }, cover: { shown: null }, advise: () => false, crossbowFix: () => null,
+    duelAdvice: () => null, slowStep: () => null, goldPreview: () => null, checkedNow: () => undefined })(s);
+  assert.match(sp.text, /✓ hält|hält/, sp.text);
+  assert.equal(sp.guard, '✓ Luftschutz 3 · Flieger fallen vor dem Tor');
+  assert.equal(`✓ ${tr('en', 'Luftschutz {n}', { n: 3 })} · ${tr('en', '{enemies} fallen vor dem Tor', { enemies: 'Flyers' })}`, '✓ Air cover 3 · Flyers fall before the gate');
+  // before the card (no air route) and on a flak map: no line
+  const pre = playBot([...LAB_K.slice(0, 34), ['depot', 15, 13]], { mapId: K, rules: 'campaign', untilWave: 10 });
+  assert.equal(airHeldLine(pre), null);
+  assert.equal(airHeldLine({ ...s, mapId: 'frostsee' }), null);
+});
+
 test('air arrival: spawns count the full HP, the gate the HP left; a fallen flyer took all', async () => {
   const { recordAir } = await import('../src/sim/stats.js');
   const { airCause } = await import('../src/sim/breach.js');
