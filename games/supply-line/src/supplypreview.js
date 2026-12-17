@@ -180,7 +180,9 @@ export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice
           // pins it on the free tile that covers the most open air route (main.js onSupplyTap → placement.js airSpot).
           else {
             const tw = counterTower(st, f.air.type);
-            if (airTower(st, CONFIG.buildings[tw]) && isUnlocked(st, tw)) Object.assign(out, { show: true, pole: { tower: tw, air: true, field: true }, go: `${CONFIG.buildings[tw].short} ›` });
+            // POLISH (QA 17.12., Kohlental W11): no network tile reaches the line – the button names what it picks, „Depot ›“.
+            const first = airNeed()?.depot ? 'depot' : tw;
+            if (airTower(st, CONFIG.buildings[tw]) && isUnlocked(st, tw)) Object.assign(out, { show: true, pole: { tower: tw, air: true, field: true }, go: `${CONFIG.buildings[first].short ?? CONFIG.buildings[first].name} ›` });
           }
           // QA-Spaß 16.12. (Kohlental W11: „18 von 20 ♥ · Flieger brechen durch“ before and after a crossbow at the line):
           // every guard moves a number – „Luftschutz 1 von ≈3 · Flieger kommen mit 44 von 68 HP an“.

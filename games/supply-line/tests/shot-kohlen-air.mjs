@@ -2,7 +2,7 @@
 // its battery), the card „Neu: Flieger“ is due. Prints card, folded line and preview; one picture of the build phase.
 // node games/supply-line/tests/shot-kohlen-air.mjs [out.png] [lang] [blind|air|tap|one] (tap: blind, then „Armbrust ›“;
 // card: blind with the card „Neu: Flieger“ open (after wave 9); one: a depot and 1 crossbow at the line – „Luftschutz 1 von ≈3“ in the open preview; zero: the depot only – „Luftschutz 0 von ≈3“;
-// far (QA-SOFORT 17.12.): after wave 10, no depot at the line – „Luftschutz 0 von ≈3 · Depot + 3 Armbrüste ≈ 190 Gold“, then „Armbrust ›“ pins the depot;
+// far (QA-SOFORT 17.12.): after wave 10, no depot at the line – „Luftschutz 0 von ≈3 · Depot + 3 Armbrüste ≈ 190 Gold“, then „Depot ›“ pins the depot;
 // held: a depot and 3 crossbows on the tiles „Armbrust ›“ picks – „✓ hält“ with „✓ Luftschutz 3 · Flieger fallen vor dem Tor“)
 import { startServer } from '../../../scripts/serve.mjs';
 import { serialize } from '../src/sim/save-format.js';
@@ -56,7 +56,7 @@ try {
   if (kind === 'tap' || kind === 'far') {
     if (kind === 'tap') await page.evaluate(() => [...document.querySelectorAll('.preview-mini, .preview button')].find((x) => x.classList.contains('preview-mini'))?.click());
     await page.waitForTimeout(300);
-    await page.evaluate(() => [...document.querySelectorAll('.preview button, .preview .go')].find((x) => /Armbrust ›|Crossbow ›/.test(x.textContent))?.click());
+    await page.evaluate(() => [...document.querySelectorAll('.preview button, .preview .go')].find((x) => /Armbrust ›|Crossbow ›|Depot ›/.test(x.textContent))?.click());
     await page.waitForTimeout(1500);
     console.log('ghost:', await page.evaluate(() => JSON.stringify(window.__game.ghost ?? null)?.slice(0, 200)));
   }

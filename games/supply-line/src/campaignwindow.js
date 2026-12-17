@@ -180,10 +180,9 @@ export function openCampaignWindow(host, back, choice = null) {
     head.textContent = `${t('Gewinne eine Karte, dann ist die nächste frei.')} ${starHead(maps[0].lives[id])}`;
     // ART H2.1: „★ 17 / 45“ at the top right – the stars of the chosen difficulty; the rule as its title.
     const got = maps.reduce((n, m) => n + countMarks(m.marks[id]), 0);
-    // QA 07.12. (like the main menu, menuStars): no star on this level yet – the level with the most stars and its name.
-    const best = got ? null : levels.map((l) => ({ l, n: maps.reduce((k, m) => k + countMarks(m.marks[l.id]), 0) }))
-      .reduce((x, y) => (y.n > (x?.n ?? 0) ? y : x), null);
-    starTotal.textContent = best ? `★ ${best.n} / ${maps.length * 3} · ${best.l.name}` : `★ ${got} / ${maps.length * 3}`;
+    // POLISH (QA 16.12., after the first victory on Leicht: „★ 2 / 45 · Leicht“ over „★ 0 / 15“ and „Normal“): the head
+    // counts the chosen level and names it, like the chapter lines; the stars of the other levels stand on their buttons.
+    starTotal.textContent = `★ ${got} / ${maps.length * 3} · ${levels.find((x) => x.id === id).name}`;
     starTotal.title = head.textContent;
     chapterHeads(maps, id).forEach((h, k) => {
       const c = chapters[k];

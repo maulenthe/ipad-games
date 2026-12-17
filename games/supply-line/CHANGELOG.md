@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.368.8 – 2026-12-17 · Der Knopf sagt, was er baut
+- **Kohlental, Flieger-Linie ohne Depot:** Erreicht noch kein Feld deines Netzes die rote Linie, heißt der Knopf in der Vorschau jetzt „Depot ›“ statt „Armbrust ›“. Ein Tipp wählt das Depot und legt es mit „Bauen“ an die Linie. Steht das Depot, heißt der Knopf wieder „Armbrust ›“.
+- **Feldzug: eine Sternzahl je Stufe.** Nach dem ersten Sieg auf Leicht stand oben „★ 2 / 45 · Leicht“, darunter im Kapitel „★ 0 / 15“ und am Start „Normal“. Jetzt zählt der Kopf die gewählte Stufe und nennt sie („★ 0 / 45 · Normal“) wie die Kapitel. Die Sterne der anderen Stufen stehen auf ihren Knöpfen.
+- Regeln, Gegner und Balance bleiben gleich.
+
 ## v0.368.7 – 2026-12-17 · Eine Welle, eine Zahl
 - **Die Vorschau und der Wellen-Knopf nennen dieselbe Zahl.** Vorher standen für dieselbe Welle drei Angaben da, z. B. zugeklappt „−1 ♥“, am Knopf „0 bis −1 ♥“, offen „knapp · 0 bis −1 ♥“. Jetzt sagen die zugeklappte Zeile, die offene Prognose und der Knopf dieselbe Zahl in denselben Worten. Kostet sofortiges Rufen mehr als Warten, zeigt der Knopf weiter seinen eigenen, höheren Preis.
 - **„✗“ am Wellen-Knopf nur noch bei einer Niederlage.** Ein Verlust ohne Niederlage steht gelb da: „jetzt −2 ♥“. Rot mit „✗“ bleibt nur „jetzt ✗ Niederlage“.

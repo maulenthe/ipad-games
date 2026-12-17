@@ -226,6 +226,12 @@ test('Kohlental W11 without a depot at the line (QA-SOFORT 17.12.): the goal sho
   const f = forecastRun(s);
   const price = CONFIG.buildings.depot.cost + 3 * CONFIG.buildings.crossbow.cost;
   assert.equal(airGuardLine(s, f.air, a.need, a.depot), `Luftschutz 0 von ≈3 · Depot + 3 Armbrüste ≈ ${price} Gold`);
+  // POLISH (QA 17.12.): the button names what it picks – „Depot ›“, not „Armbrust ›“; with the depot it is „Armbrust ›“
+  const { createSupplyPreview } = await import('../src/supplypreview.js');
+  const host = (an) => createSupplyPreview({ fc: { shown: f }, cover: { shown: null }, advise: () => false, crossbowFix: () => null,
+    duelAdvice: () => null, slowStep: () => null, goldPreview: () => null, checkedNow: () => undefined, airNeed: () => an });
+  assert.equal(host(a)(s).go, 'Depot ›');
+  assert.equal(host({ need: 3, depot: false })(s).go, 'Armbrust ›');
   // „Armbrust ›“ pins the depot on the same tile: who builds it sees the same goal, now without the depot
   s.gold += 1000;
   const p = airDepotSpot(s);
