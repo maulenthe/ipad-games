@@ -137,7 +137,7 @@ const cam = createCamera({
 
 const renderer = createRenderer(canvas);
 const camView = createCamView(cam, { now: () => ({ state, selectedId }) }); // Code-Umbau Scheibe 8
-const { view, rectOf, freeArea, resetCamera, hudCover, gapLabelBox, frameNet, revealSelection, glideTo, stepGlide, startIntro } = camView;
+const { view, rectOf, freeArea, resetCamera, hudCover, gapLabelBox, frameNet, revealSelection, revealAir, glideTo, stepGlide, startIntro } = camView;
 // Code-Atlas Scheibe 25: tutorial steps, coach card, route view and the seen tips live in coachflow.js.
 const coach = createCoachFlow({ now: () => ({ state, meta, tool, speed, ghost }), ui: () => ui, cam, camView, dispatch: (a) => dispatch(a),
   saveMeta: () => saver.saveMeta(meta), dropTool: () => { tool = null; }, playedBefore: () => playedBefore() });
@@ -1129,6 +1129,7 @@ function updateUI() {
   ui.setChainPlan(chainPlanView());
   ui.setInfo(info.infoModel());
   revealSelection();
+  revealAir();
   const boss = watch.updateBossBar();
   if (boss) watch.bossEntrance(boss);
   updateBanner(!!boss);

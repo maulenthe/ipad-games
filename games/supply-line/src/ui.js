@@ -384,10 +384,14 @@ export function createUI(root, handlers) {
     const btn = root.querySelector('.wave-btn');
     if (!btn) return;
     btn.classList.remove('stack');
-    if (!btn.classList.contains('running')) return;
+    btn.style.maxWidth = '';
     const a = btn.getBoundingClientRect();
     const b = buildBar.getBoundingClientRect();
-    if (b.width > 0 && waveMeetsBar(a, b, CONFIG.camera.freeMargin)) btn.classList.add('stack');
+    if (!(b.width > 0 && waveMeetsBar(a, b, CONFIG.camera.freeMargin))) return;
+    if (btn.classList.contains('running')) btn.classList.add('stack');
+    // POLISH (17.12., Rostfluss with Arsenal): a long line before the call („+60 Gold · Arsenal: Bolzen 0/64 · jetzt
+    // −5 ♥ · sonst in 0:58“) made the button reach over „Kupfermine“ – a tap there called the wave. It wraps instead.
+    else btn.style.maxWidth = `${Math.floor(a.right - b.right - CONFIG.camera.freeMargin)}px`;
   }
   // POLISH 2 (QA 04.12., Bergpass): „Auswahl aufheben“ never lies on „Forschung“ – slim (✕) or above the bar.
   function fitCancel() {

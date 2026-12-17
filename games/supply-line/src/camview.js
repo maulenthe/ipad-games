@@ -5,6 +5,8 @@ import { def } from './sim/network.js';
 import { TERRAIN, getMap } from './sim/map.js';
 import { setViewport, worldToScreen, clampCamera, fitRowsView, revealLeftOf, fitBoxView, clearView, zoomTries, belowBar, startRows } from './engine/camera.js';
 import { netGaps } from './netgap.js';
+import { airHidden } from './airview.js';
+import { waveGroups, waveCount } from './sim/waves.js';
 
 const T = CONFIG.world.tile;
 
@@ -14,6 +16,7 @@ export function createCamView(cam, host) {
   const sync = () => ({ state, selectedId } = host.now());
   let glide = null; // { from, to, t0, hold, dur, home } – camera views { x, y, zoom }; touch input cancels it
   let revealedId = null; // the selection the camera already moved for (once per selection: the player may pan back)
+  let airShown = ''; // map|wave the camera already moved the air route out from under the preview for (revealAir)
   const view = () => ({ x: cam.x, y: cam.y, zoom: cam.zoom });
   const startView = () => getMap(state.mapId).camera;
 
@@ -187,6 +190,27 @@ export function createCamView(cam, host) {
     if (x !== at.x) glideTo({ x, y: at.y, zoom: at.zoom });
   }
 
+  /**
+   * POLISH (QA 17.12., Kohlental W10): before a wave with flyers the open air route („Armbrüste an die rote Linie“)
+   * lay under the open wave preview; the player saw it only after „Armbrust ›“. Once per wave the camera glides it
+   * left of the preview – not while a panel is open or another glide runs (the player may pan back).
+   */
+  function revealAir() {
+    const key = `${state.mapId}|${state.wave}`;
+    if (airShown === key || state.phase !== 'build' || selectedId != null || glide) return;
+    const panel = rectOf('.preview');
+    if (!panel) return;
+    airShown = key;
+    const num = state.wave + 1;
+    if (num > waveCount(state) || !waveGroups(num, state).some((g) => CONFIG.enemies[g.type]?.air)) return;
+    const m = CONFIG.camera.freeMargin;
+    const free = { left: m, top: (rectOf('.hud-bar')?.bottom ?? 0) + m, right: cam.viewW, bottom: (rectOf('.build-bar')?.top ?? cam.viewH) - m };
+    const hid = airHidden(state, getMap(state.mapId), cam, panel, free);
+    if (!hid) return;
+    const x = revealLeftOf(cam, hid.x0 - T, hid.x1 + T, panel.left, CONFIG.camera.panelGap); // a tile beside the line
+    if (x !== cam.x) glideTo({ x, y: cam.y, zoom: cam.zoom });
+  }
+
   // --- Camera glide (QA): overview at the match start, tap on the alarm arrow ---------------
   /** home: the glide ends on the start view measured when the hold ends (homeView). */
     function glideTo(to, hold = 0, dur = CONFIG.camera.glideSeconds, home = false) {
@@ -239,6 +263,6 @@ export function createCamView(cam, host) {
   return {
     view, rectOf, freeArea, gliding: () => !!glide, stopGlide: () => { glide = null; },
     resetCamera: fresh(resetCamera), hudCover: fresh(hudCover), gapLabelBox: fresh(gapLabelBox), frameNet: fresh(frameNet),
-    revealSelection: fresh(revealSelection), glideTo, homeView: fresh(homeView), stepGlide: fresh(stepGlide), startIntro: fresh(startIntro),
+    revealSelection: fresh(revealSelection), revealAir: fresh(revealAir), glideTo, homeView: fresh(homeView), stepGlide: fresh(stepGlide), startIntro: fresh(startIntro),
   };
 }

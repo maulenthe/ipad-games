@@ -99,6 +99,30 @@ export function airShare(map, rings) {
   return k / cover.length;
 }
 
+/**
+ * POLISH (QA 17.12., Kohlental W10: „die rote Linie liegt bei offener Vorschau fast ganz unter dem Panel“): the open
+ * air route hides under the screen rect `panel` and no open stretch shows left of it in `free` (screen rect between top
+ * bar and build bar; the panel does not count). Returns
+ * the x span of the hidden stretch in world px { x0, x1 } (camera.js revealLeftOf moves it out), else null.
+ * cam: { x, y, zoom, viewW, viewH }. Only the samples no air tower reaches count: a covered route needs no look.
+ */
+export function airHidden(state, map, cam, panel, free) {
+  const s = airOf(state, map) ? airSamples(map) : null;
+  if (!s) return null;
+  const T = CONFIG.world.tile;
+  const cover = airCover(map, flakRings(state));
+  let x0 = Infinity, x1 = -Infinity;
+  for (let i = 0; i < cover.length; i++) {
+    if (cover[i]) continue;
+    const sx = (s[i * 2] * T - cam.x) * cam.zoom + cam.viewW / 2;
+    const sy = (s[i * 2 + 1] * T - cam.y) * cam.zoom + cam.viewH / 2;
+    if (sy < free.top || sy > free.bottom) continue;
+    if (sx >= free.left && sx <= Math.min(free.right, panel.left)) return null; // an open stretch shows already
+    if (sx >= panel.left && sx <= panel.right && sy >= panel.top && sy <= panel.bottom) { x0 = Math.min(x0, s[i * 2] * T); x1 = Math.max(x1, s[i * 2] * T); }
+  }
+  return x1 >= x0 ? { x0, x1 } : null;
+}
+
 /** Whole tiles of air route a new flak at (cx, cy) with range r adds (samples no flak reaches yet). 0 without air. */
 export function airGain(state, map, cx, cy, r) {
   const s = airSamples(map);

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.371.12 – 2026-12-18 · Die rote Linie liegt frei
+- **Flieger-Linie sichtbar:** Kommt in der nächsten Welle ein Flieger und liegt die rote Strichlinie ganz unter der offenen Wellen-Vorschau, schiebt die Kamera die Linie einmal je Welle links neben die Vorschau. Vorher sah man auf Kohlental vor Welle 11 die Linie erst nach „Armbrust ›“, obwohl die Vorschau „Armbrüste an die rote Linie“ sagt. Ziehst du die Karte zurück, bleibt sie dort.
+- **Kein Ruf aus Versehen:** Mit einem Arsenal, das noch nicht voll ist, war der Knopf „Welle rufen“ so breit, dass er über dem letzten Bau-Knopf lag (Rostfluss: „Kupfermine“). Ein Tipp auf die Kupfermine rief die Welle. Der Text bricht jetzt in zwei Zeilen um, und der Knopf endet vor der Bauleiste.
+- Regeln, Gegner und Balance bleiben gleich.
+
 ## v0.371.11 – 2026-12-17 · Das ⚠ führt zum Turm
 - **Leere Türme zeigen:** Nach „Zeigen ›“ oder „Ursache zeigen ›“ stehen an den leeren Türmen ⚠-Schilder („⚠ 69 s leer“). Ein Tipp auf so ein Schild öffnet jetzt das Fenster dieses Turms, auch wenn das Schild weit herausgezoomt nur ein kleiner Knopf ist. Vorher geschah nichts, und die Markierung war weg.
 - **Wellen-Vorschau:** Bei Gegnern, die mehr als ein Leben kosten, steht jetzt „2 ♥ am Tor“ statt „kostet 2 ♥“ (Englisch „2 ♥ at the gate“). Direkt neben „Prognose: ✓ hält“ las sich „kostet 2 ♥“ wie ein Verlust in dieser Welle.
