@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.149.3 · 2026-12-17 · Ruhigeres Dorf am Tag
+
+- Weniger goldene Marken im Dorf. Kann ein Gebäude ausgebaut werden, trägt nur das Gebäude dieser Art nahe der Burg ein Schild „▲ 🪙 Preis“. Die kleinen runden „▲“ an den anderen Gebäuden sind weg (Graupass Nacht 6: vorher 15 Marken).
+- Die anderen Gebäude zeigen es weiter am goldenen Stein vorne im Ring. Ein Tipp auf ein Gebäude zeigt den Ausbau wie bisher.
+
 ## v0.149.2 · 2026-12-16 · Tore, Pforten und Schafe als fertige Bilder
 
 - Das Dorf läuft nachts noch etwas flüssiger. Die Tore (Holztor, Torhaus aus Stein, Wehrtor), die kleinen Pforten in der Mauer und die Schafe sind jetzt fertige Bilder. Das Spiel malt sie nicht mehr in jedem Bild Stück für Stück neu.

@@ -133,8 +133,8 @@ export function createSignPainter(ctx) {
 
   /** QA 15.12.: "▲ 🪙 price" beside each building whose next stage fits the gold – away from its lane, outside the red
    * plunder ring, after the warnings so it yields to them. A tag the HUD would cover is left out.
-   * NK-183: of the buildings of one kind at one price only the one nearest the keep names the price; the others carry a
-   * small gold "▲" (a full village showed up to 15 equal tags). */
+   * NK-183: of the buildings of one kind at one price only the one nearest the keep names the price.
+   * NK-192: the others carry no tag – their gold ring mark (drawReadyMark) is enough; the small "▲" pips cluttered the village. */
   function drawReadyTags(state, z) {
     if (state.phase !== 'day') return;
     const T = THEME.readyTag;
@@ -156,10 +156,11 @@ export function createSignPainter(ctx) {
     ctx.font = `700 ${fs}px ${THEME.font}`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const [s, price] of ready) {
+      if (leads.get(s.building.type + '|' + price) !== s) continue;
       const lane = lanes.find(l => l.seed === s.id);
       const side = lane && lane.cx > s.x ? -1 : 1;
-      const text = leads.get(s.building.type + '|' + price) === s ? '▲ 🪙 ' + price : '▲';
-      const w = text === '▲' ? h : ctx.measureText(text).width + fs * 0.9;
+      const text = '▲ 🪙 ' + price;
+      const w = ctx.measureText(text).width + fs * 0.9;
       const x = s.x + side * (out + T.gap + w / 2);
       if (belowCovers(covers, x, s.y, w, h, T.gap) !== s.y) continue;
       const y = freeRow(signs, x, s.y, w, h, T.gap);

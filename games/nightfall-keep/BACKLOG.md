@@ -177,7 +177,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 107. ~~**NK-190 Ruhigeres Bild (v0.149.1, 60 FPS)**~~ – erledigt: `drawStamp`/`clearStamps` in `drawing.js` (Bild je Schlüssel und Tag/Nacht, Dämmerung legt Nacht darüber, `THEME.stamp`); stille Boden-Props (`STILL`, `drawProp` in `village-props.js`), Sockel (`drawPlinthAt`) und Mauerwachen (`paintGuard`, `guard.steps`) als Bilder; `useLook` leert den Vorrat. Graupass Nacht 9 je Bild: Ellipsen 809 → 400, Flächen 1055 → 629. Tests `stamp.test.js`.
 108. ~~**NK-191 Tore, Pforten, Schafe als Bilder (v0.149.2, 60 FPS)**~~ – erledigt: `paintGate` (Schlüssel Stufe, Schaden, Steinmuster `gateSeed`; Glut und Fackeln live), `paintPostern` (Laterne live), `sheepKey`/`paintSheep` (Blick, Liegen, `legs` × `heads` Stufen). Graupass Nacht 9 je Bild: Flächen 651 → 361, Linien 177 → 90, Ellipsen 431 → 311. Test `still-walls.test.js`.
 
-### Übergabenotiz (2026-12-16, v0.149.2)
+109. ~~**NK-192 Ruhige Ausbau-Marken (v0.149.3, Lesbarkeit)**~~ – erledigt: `drawReadyTags` in `render-signs.js` malt nur noch das Schild der Gruppe (Art × Preis, nahe der Burg); die runden „▲“ fallen weg, `drawReadyMark` bleibt. Test in `sign-edge.test.js`. Dazu `FEEDBACK.md`: Stand-Verlauf → Stand je Punkt (Vorgabe CEO: SOFORT bis 18.12. schließen oder zerlegen).
+
+### Übergabenotiz (2026-12-17, v0.149.3)
 
 - **Gelände-Ränder:** `forestReach`/`hillReach`/`rockReach`/`poolReach`/`oreReach(c, a)`, Pfade `…Outline`; nie `r` direkt (nur Berge sind Kreise). Hügel brauchen das Original-Array (Sporn über `WeakMap`). Bild einmal in `paintLandscape`; Looks in `coast.js`, `moor.js`, `frost.js`, `autumn.js`, `ford.js`.
 - **Bergfried/Festung:** Stufe `castleProjectLevel`, Werte `CONFIG.castle`, Fenster `openKeep`; `fortress(state).closed`, `ringChoices` nur auf Knopfdruck.
@@ -186,7 +188,8 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 - **Leistung (60 FPS):** Was still steht, als Bild mit `drawStamp` (Props, Sockel, Wachen, Tore, Pforten, Schafe). Graupass Nacht 9 je Bild ≈ 360 Flächen, 310 Ellipsen, 530 Bilder. Messskript: Playwright, Canvas-Aufrufe je Aufrufer zählen. Headless = Software-Raster; auf dem iPad prüfen.
 - **Werkzeug:** `window.__game.start(map, seed)`, Bot aus `tests/helpers.js` per `import()`; NK-Tests allein mit `--test-concurrency=8`.
 - **CSO 16.12.:** keine neue Probe vor dem Urteil von Mauritz; 25 Versionen fast nur Optik. Darum jetzt Leistung statt Schmuck.
-- Nächstes: Fackeln/Glühwürmchen/Wege (`laneStroke`) sparen, sonst Balance NK-161 (Normal-Hälfte 2 härter?) – Frage für Mauritz.
+- **Messung 17.12.** (Graupass Nacht 9, je Bild): rund 560 Flächen + Linien; größte Rest-Posten Dorfboden (Kiesel, Trittsteine, Laternen ≈ 105 + 38 Wege), Fackel-Props (19 × 5), Mauerfackeln. JS je Bild headless 9–14 ms, Abschalten des Wald-Winds ohne messbaren Unterschied – weiteres Sparen nur nach einer Messung auf dem iPad.
+- Nächstes: NK 3.0 ist in allen 8 Punkten gebaut (Stand je Punkt in `FEEDBACK.md`), es fehlt nur das Urteil von Mauritz. Bis dahin keine neue Optik-Scheibe; nur Befunde aus QA/CEO oder Mauritz.
 
 ## Frühere Prüfpunkte
 
