@@ -9,10 +9,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-
-
-
-
+- [ ] [NORMAL] (QA-Spaß, 2026-12-17) **Rat bei Wartenden: Preis vor Flugzeug (v0.69.0): Note 7/10, Verständlichkeit 8/10.** Gespielt per Playwright (1180 × 820, Touch, Deutsch): Smoke-Start Berlin–Paris, 220 Wartende in Berlin ergänzt (wie `price-queue-measure.mjs`), Route geöffnet, „Preis auf 235 € erhöhen“ getippt, 60 s weitergespielt. Keine Konsolenfehler. **Was trägt:** Der blaue Knopf sagt, was er tut und bringt („+35.323 € → +54.048 €“). Nach dem Tipp steht 235 €, der Gewinn springt auf +51.228 €, und der Rat sagt danach offen: „Ein geleaster Turboprop bringt +349 Sitze pro Tag, senkt aber den Gewinn.“ Das ist eine echte Wahl mit Zahl. **Was nicht trägt:** Unter „Fluggäste“ steht „Gewinn bis 54.283 €“ – ich verstehe nicht, wozu diese Zahl gehört. Der Flugzeug-Knopf sieht mit und ohne Empfehlung fast gleich aus (weiß mit Rand). **Idee:** „Gewinn bis …“ in die Preis-Zeile („mit bestem Preis: +54.283 €“), und den abgeratenen Flugzeug-Knopf sichtbar grau mit „senkt Gewinn −29.497 €/Tag“.
 
 > **Feature-Entscheidungen des Gesellschafters (07.12., 23:15) – gelten vor „Hub Tycoon 2.1“.** Volle Liste mit Kommentaren: `ENTSCHEIDUNGEN.md`. In der Nacht 07./08.12. baut eine interaktive Claude-Session (CEO, Auftrag von Mauritz) die Pakete A–C direkt auf `main`. Codex: danach `git pull`, dann weiter.
 
