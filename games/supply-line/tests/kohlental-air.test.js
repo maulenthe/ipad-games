@@ -152,10 +152,10 @@ test('Kohlental W10 → W11 (QA-SOFORT 17.12.): the need shows at 0 guards and s
   const f = forecastRun(s);
   assert.equal(f.air, null, 'the third guard holds, as the line said');
   assert.equal(f.lives, 0);
-  // no tile in the network reaches the line: no need (the preview leads to a depot first)
+  // no tile in the network reaches the line: the copies put the depot first (QA-SOFORT 17.12., test below)
   const far = playBot(LAB_K.slice(0, 34), { mapId: K, rules: 'campaign', untilWave: 10 });
   stepLearn(far);
-  assert.equal(airNeedRun(far, 'crossbow'), null);
+  assert.equal(airNeedRun(far, 'crossbow'), 3);
 });
 
 test('Kohlental W11 holds (QA-Spaß 17.12., Punkt 2): the air line stays as the reward – „✓ Luftschutz 3 · Flieger fallen vor dem Tor“', async () => {
@@ -194,4 +194,42 @@ test('air arrival: spawns count the full HP, the gate the HP left; a fallen flye
   s.stats.livesBy = { flyer: 1 };
   const air = airCause(before, s, 1);
   assert.deepEqual(air.arrive, { hp: 20, max: 60, took: 50 });
+});
+
+test('Kohlental card „Neu: Flieger“ (QA-SOFORT 17.12.): with too little gold the card says the way in two steps', async () => {
+  const { stageTip } = await import('../src/sim/learn.js');
+  const card = CONFIG.maps[K].campaign.learn.find((st) => st.id === 'airway');
+  const price = CONFIG.buildings.depot.cost + 3 * CONFIG.buildings.crossbow.cost;
+  const s = playBot(LAB_K, { mapId: K, rules: 'campaign', untilWave: 9 });
+  assert.ok(s.gold < price, `the bot has ${s.gold} gold after W9`);
+  const poor = stageTip(s, card);
+  assert.match(poor.tip, /^Dein Gold reicht noch nicht für die Linie\. Halte zuerst Welle 10 am Pfad\. Danach: /);
+  assert.ok(poor.tip.includes(`Depot + 3 Armbrüste an der Linie ≈ ${price} Gold`), poor.tip);
+  assert.equal(card.tip.startsWith('Jetzt'), true, 'the config card stays');
+  s.gold = price;
+  assert.equal(stageTip(s, card), card, 'the gold pays the line: „Jetzt …“');
+  const { EN } = await import('../src/lang/en.js');
+  assert.ok(JSON.stringify(EN).includes(`Hold wave 10 at the path first. Then: depot + 3 crossbows at the line ≈ ${price} gold.`));
+});
+
+test('Kohlental W11 without a depot at the line (QA-SOFORT 17.12.): the goal shows with the depot and its price', async () => {
+  const { airNeedFull } = await import('../src/airneed.js');
+  const { applyAction } = await import('../src/sim/actions.js');
+  const { forecastRun } = await import('../src/sim/forecast.js');
+  const { airGuardLine } = await import('../src/supplypreview.js');
+  const { airDepotSpot } = await import('../src/placement.js');
+  const s = playBot(LAB_K.slice(0, 34), { mapId: K, rules: 'campaign', untilWave: 10 });
+  stepLearn(s);
+  assert.equal(airSpot(s, 'crossbow'), null, 'no network tile reaches the line');
+  const a = airNeedFull(s, 'crossbow');
+  assert.deepEqual(a, { need: 3, depot: true });
+  const f = forecastRun(s);
+  const price = CONFIG.buildings.depot.cost + 3 * CONFIG.buildings.crossbow.cost;
+  assert.equal(airGuardLine(s, f.air, a.need, a.depot), `Luftschutz 0 von ≈3 · Depot + 3 Armbrüste ≈ ${price} Gold`);
+  // „Armbrust ›“ pins the depot on the same tile: who builds it sees the same goal, now without the depot
+  s.gold += 1000;
+  const p = airDepotSpot(s);
+  assert.ok(applyAction(s, { type: 'build', building: 'depot', col: p.col, row: p.row }).ok);
+  assert.deepEqual(airNeedFull(s, 'crossbow'), { need: 3, depot: false });
+  assert.match(airGuardLine(s, f.air, 3, false), /^Luftschutz 0 von ≈3 · Flieger kommen mit/);
 });

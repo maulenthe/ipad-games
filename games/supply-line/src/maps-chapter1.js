@@ -110,6 +110,10 @@ export const CHAPTER_1 = {
           text: 'Ab Welle 11 fliegen Flieger über die rote Strichlinie zum Ausgang, nicht über den Pfad. An deinem HQ kommen sie nicht vorbei.',
           tipHead: 'Wann?',
           tip: 'Jetzt, nicht erst vor Welle 11: Depot + 3 Armbrüste an der Linie ≈ 190 Gold. Ein Kreuz zeigt, wo eine Armbrust die Linie trifft.',
+          // QA-SOFORT 17.12. (64 Gold after W9 with the bot LAB_K): while the gold does not pay the line, the card says
+          // the way in two steps – W10 needs the gold at the path (sim/learn.js stageTip).
+          price: ['depot', 'crossbow', 'crossbow', 'crossbow'],
+          tipPoor: 'Dein Gold reicht noch nicht für die Linie. Halte zuerst Welle 10 am Pfad. Danach: Depot + 3 Armbrüste an der Linie ≈ 190 Gold. Jede Armbrust dort schwächt die Flieger.',
         },
       ],
     },

@@ -180,6 +180,26 @@ export function airNear(state) {
 }
 
 /**
+ * QA-SOFORT 17.12. (Kohlental W11 without a depot at the line: „Luftschutz 0“ without a goal): the free depot tile whose
+ * centre lies nearest to airNear – where „Armbrust ›“ pins the depot, and where src/airneed.js puts it on its copies.
+ * Ties: upper row, left column. { col, row } or null.
+ */
+export function airDepotSpot(state) {
+  const near = airNear(state);
+  if (!near) return null;
+  const map = getMap(state.mapId);
+  const half = def('depot').size / 2;
+  let best = null;
+  for (let row = 0; row < map.rows; row++) {
+    for (let col = 0; col < map.cols; col++) {
+      const d = Math.hypot(col + half - near.x, row + half - near.y);
+      if ((!best || d < best.d - 1e-9) && checkPlacement(state, 'depot', col, row).ok) best = { col, row, d };
+    }
+  }
+  return best && { col: best.col, row: best.row };
+}
+
+/**
  * SL-030: screen spot of the ✓ button for a pinned preview whose tile rectangle spans a..b (screen px).
  * Prefers the right side of the building, then the left, then above; always inside the free screen area.
  * Returns { x, y, w, h, ok, cost, breaks } (x, y = top-left corner; breaks: QA 2026-12-01, the button warns

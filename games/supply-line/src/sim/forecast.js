@@ -17,11 +17,14 @@ import { getNetwork } from './network.js';
 
 const DT = 1 / CONFIG.sim.tickRate;
 
-/** True when a forecast makes sense: build phase with a next wave and at least one tower. */
+/**
+ * True when a forecast makes sense: build phase with a next wave. QA-SOFORT 17.12. (Rostfluss W2 without a tower:
+ * „Munition reicht“ and no ✗ at the wave button, then W2 −11 ♥ and defeat in W3): also without a tower – the enemies
+ * walk to the gate and the forecast counts the lives.
+ */
 export function forecastable(state) {
   if (state.phase !== 'build' || state.wave < CONFIG.forecast.fromWave) return false;
-  if (state.wave >= waveCount(state) && !state.endless) return false;
-  return state.buildings.some((b) => def(b.type).tower);
+  return state.wave < waveCount(state) || !!state.endless;
 }
 
 /**

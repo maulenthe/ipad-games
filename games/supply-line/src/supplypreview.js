@@ -12,6 +12,7 @@ import { supplyStep, stepTarget } from './netplan.js';
 import { poleToShow } from './sim/chainplan.js';
 import { airTower, airGuards } from './airview.js';
 import { waveGroups } from './sim/waves.js';
+import { buildCost } from './sim/talents.js';
 
 /**
  * QA-Spaß 16.12. (Kohlental W11: „Ich weiß nicht, ob ich 2 oder 5 Armbrüste brauche“): the towers that guard the air
@@ -20,11 +21,19 @@ import { waveGroups } from './sim/waves.js';
  * „Armbrust ›“ picks (src/airneed.js) – it shows from 0 guards on and stays when the player takes those tiles.
  * null without arrival data.
  */
-export function airGuardLine(st, air, need = null) {
+export function airGuardLine(st, air, need = null, depot = false) {
   const a = air?.arrive;
   if (!a) return null;
   const n = airGuards(st);
   const guard = need > n ? t('Luftschutz {n} von ≈{m}', { n, m: need }) : t('Luftschutz {n}', { n });
+  // QA-SOFORT 17.12. (Kohlental W11 without a depot at the line): the goal and its price – „Depot + 3 Armbrüste ≈ 190 Gold“.
+  if (depot && need > n) {
+    const type = counterTower(st, air.type);
+    const k = need - n;
+    const towers = k > 1 ? CONFIG.breach.plural[type] ?? CONFIG.buildings[type].name : CONFIG.buildings[type].name;
+    const cost = buildCost(st, 'depot') + k * buildCost(st, type);
+    return `${guard} · ${t('Depot + {k} {towers} ≈ {cost} Gold', { k, towers: low(towers), cost })}`;
+  }
   const enemies = CONFIG.enemies[air.type].plural ?? CONFIG.enemies[air.type].name;
   return `${guard} · ${t('{enemies} kommen mit {hp} von {max} HP an', { enemies, hp: a.hp, max: a.max })}`;
 }
@@ -175,11 +184,13 @@ export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice
           }
           // QA-Spaß 16.12. (Kohlental W11: „18 von 20 ♥ · Flieger brechen durch“ before and after a crossbow at the line):
           // every guard moves a number – „Luftschutz 1 von ≈3 · Flieger kommen mit 44 von 68 HP an“.
-          if (!f.starve) out.guard = airGuardLine(st, f.air, airNeed());
+          if (!f.starve) { const an = airNeed(); out.guard = airGuardLine(st, f.air, an?.need, an?.depot); }
           // QA-Spaß 16.12. (Gletscher W20: „Flak ›“ and beside it „Dein Gold kann die Welle halten · Baue aus oder baue
           // neu“ – two advices, one without a target): the button is the one advice.
           if (out.pole) out.gold = null;
         }
+        // QA-SOFORT 17.12. (Rostfluss W2 without a tower: „Munition reicht“): no tower stands – that is the cause.
+        if (!f.demand && !st.buildings.some((b) => CONFIG.buildings[b.type].tower)) Object.assign(out, { cause: t('Kein Turm am Pfad · jeder Gegner kostet ♥'), detail: null, hint: null, need: null });
         if (cond) out.cond = cond; // QA-SOFORT 16.12. (Gletscher W20: „14 von 16 ♥ bleiben“ beside „jetzt ✗ Niederlage“)
         return out;
       }

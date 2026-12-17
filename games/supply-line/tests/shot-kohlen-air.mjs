@@ -2,6 +2,7 @@
 // its battery), the card „Neu: Flieger“ is due. Prints card, folded line and preview; one picture of the build phase.
 // node games/supply-line/tests/shot-kohlen-air.mjs [out.png] [lang] [blind|air|tap|one] (tap: blind, then „Armbrust ›“;
 // card: blind with the card „Neu: Flieger“ open (after wave 9); one: a depot and 1 crossbow at the line – „Luftschutz 1 von ≈3“ in the open preview; zero: the depot only – „Luftschutz 0 von ≈3“;
+// far (QA-SOFORT 17.12.): after wave 10, no depot at the line – „Luftschutz 0 von ≈3 · Depot + 3 Armbrüste ≈ 190 Gold“, then „Armbrust ›“ pins the depot;
 // held: a depot and 3 crossbows on the tiles „Armbrust ›“ picks – „✓ hält“ with „✓ Luftschutz 3 · Flieger fallen vor dem Tor“)
 import { startServer } from '../../../scripts/serve.mjs';
 import { serialize } from '../src/sim/save-format.js';
@@ -11,14 +12,15 @@ import { applyAction } from '../src/sim/actions.js';
 import { airSpot } from '../src/placement.js';
 
 const [out = 'kohlen-air.png', lang = 'de', kind = 'blind'] = process.argv.slice(2);
-const s = playBot(kind === 'air' ? LAB_K_AIR : LAB_K, { untilWave: ['one', 'zero', 'held'].includes(kind) ? 10 : 9, mapId: 'kohlental', rules: 'campaign', spend: true });
+const s = playBot(kind === 'air' ? LAB_K_AIR : LAB_K, { untilWave: ['one', 'zero', 'held', 'far'].includes(kind) ? 10 : 9, mapId: 'kohlental', rules: 'campaign', spend: true });
+if (kind === 'far') stepLearn(s);
 if (kind === 'one' || kind === 'zero' || kind === 'held') {
   stepLearn(s);
   s.gold += kind === 'held' ? 400 : 200;
   for (const [building, col, row] of [['depot', 15, 13], ['crossbow', 17, 13]].slice(0, kind === 'one' ? 2 : 1)) applyAction(s, { type: 'build', building, col, row });
   for (let k = 0; kind === 'held' && k < 3; k++) { const p = airSpot(s, 'crossbow'); applyAction(s, { type: 'build', building: 'crossbow', col: p.col, row: p.row }); }
 }
-if (!['one', 'zero', 'held'].includes(kind)) delete s.learned.airway; // the card opens in the page
+if (!['one', 'zero', 'held', 'far'].includes(kind)) delete s.learned.airway; // the card opens in the page
 s.mode = 'campaign';
 const save = serialize(s);
 let pw;
@@ -46,13 +48,13 @@ try {
   await page.waitForTimeout(6000); // the forecast runs
   console.log('mini:', await page.evaluate(() => document.querySelector('.preview-mini')?.innerText.replace(/\s+/g, ' ') ?? '-'));
   console.log('preview:', await page.evaluate(() => document.querySelector('.preview')?.innerText.replace(/\s+/g, ' ').slice(0, 400) ?? '-'));
-  if (kind === 'one' || kind === 'held') {
+  if (kind === 'one' || kind === 'held' || kind === 'far') {
     await page.evaluate(() => document.querySelector('.preview-mini')?.click());
     await page.waitForTimeout(400);
     console.log('open:', await page.evaluate(() => document.querySelector('.preview')?.innerText.replace(/\s+/g, ' ').slice(0, 400) ?? '-'));
   }
-  if (kind === 'tap') {
-    await page.evaluate(() => [...document.querySelectorAll('.preview-mini, .preview button')].find((x) => x.classList.contains('preview-mini'))?.click());
+  if (kind === 'tap' || kind === 'far') {
+    if (kind === 'tap') await page.evaluate(() => [...document.querySelectorAll('.preview-mini, .preview button')].find((x) => x.classList.contains('preview-mini'))?.click());
     await page.waitForTimeout(300);
     await page.evaluate(() => [...document.querySelectorAll('.preview button, .preview .go')].find((x) => /Armbrust ›|Crossbow ›/.test(x.textContent))?.click());
     await page.waitForTimeout(1500);

@@ -5,8 +5,19 @@
 // Opened stages stay open (state.learned), even if the trigger building is torn down later.
 import { CONFIG } from '../config.js';
 import { t } from '../i18n.js';
+import { buildCost } from './talents.js';
 
 const NONE = [];
+
+/**
+ * QA-SOFORT 17.12. (Kohlental after W9: „Jetzt … ≈ 190 Gold“, the player had 64): a stage with `price` (building types)
+ * and `tipPoor` shows tipPoor while the gold now does not pay the price.
+ */
+export function stageTip(state, stage) {
+  if (!stage.tipPoor || !stage.price) return stage;
+  const cost = stage.price.reduce((sum, type) => sum + buildCost(state, type), 0);
+  return (state.gold ?? 0) >= cost ? stage : { ...stage, tip: stage.tipPoor };
+}
 
 /** Stages of this match (only campaign maps with a `learn` list have any). */
 export function learnStages(state) {

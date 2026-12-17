@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.368.6 – 2026-12-17 · Die Vorschau warnt ohne Turm, die Flieger-Karte rechnet mit deinem Gold
+- **Ohne Turm am Pfad warnt die Vorschau jetzt.** Vorher stand nach einer Welle ohne Turm „Munition reicht“, und der Wellen-Knopf zeigte keinen Preis. Jetzt rechnet die Prognose auch ohne Turm: „Prognose: 1 von 12 ♥ bleibt · Kein Turm am Pfad · jeder Gegner kostet ♥“, und am Knopf steht „jetzt ✗ −11 ♥“.
+- **Kohlental, Karte „Neu: Flieger“:** Reicht dein Gold nicht für die Linie, sagt die Karte den Weg in zwei Schritten: „Halte zuerst Welle 10 am Pfad. Danach: Depot + 3 Armbrüste an der Linie ≈ 190 Gold.“ Mit genug Gold bleibt „Jetzt, nicht erst vor Welle 11“.
+- **Kohlental, Welle 11 ohne Depot an der Linie:** Die Vorschau nennt das Ziel schon jetzt mit Preis: „Luftschutz 0 von ≈3 · Depot + 3 Armbrüste ≈ 190 Gold“. „Armbrust ›“ setzt das Depot als Vorschlag genau auf den Platz, mit dem die Prognose rechnet – ein Tipp auf „Bauen“ genügt.
+- Regeln, Gegner und Balance bleiben gleich.
+
 ## v0.368.5 – 2026-12-17 · Kohlental: Die Flieger kündigen sich eine Welle früher an
 - **Die Karte „Neu: Flieger“ kommt jetzt nach Welle 9, nicht nach Welle 10.** Die Flieger kommen weiter erst in Welle 11. Du hast also eine ganze Bauphase mehr, um die rote Linie zu sichern.
 - **Die Karte nennt den Preis:** „Jetzt, nicht erst vor Welle 11: Depot + 3 Armbrüste an der Linie ≈ 190 Gold.“ Vorher kam die Karte, wenn dein Gold nur noch für ein Depot und eine Armbrust reichte.

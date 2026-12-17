@@ -40,7 +40,7 @@ import { ammoBalance } from './sim/supply.js';
 import { createFlowSampler } from './flow.js';
 import { createSoonLines } from './soonlines.js';
 import { createProbeLayers } from './probelayers.js';
-import { learnBlock, learnStages } from './sim/learn.js';
+import { learnBlock, learnStages, stageTip } from './sim/learn.js';
 import { stepAt, rewind, initialProgress, waveDimmed, waveLocked, lockText, placeReason } from './tutorial.js';
 import { bannerFor, mapAlert, enemyAdvise } from './hints.js';
 import { createPanHint, panHintDue, panHintBottom, panHintYields, mapFits } from './panhint.js';
@@ -54,7 +54,7 @@ import { normalizeStars, nextMap, isGuided, menuDifficulty, endlessGoal } from '
 import { arsenalFill } from './sim/logistics.js';
 import { watchStores } from './storewatch.js';
 import { challengeOf, challengeText, buildLimit } from './sim/challenge.js';
-import { placementPreview, confirmPlace, buildTap, coversBuildable, airSpot, airNear } from './placement.js';
+import { placementPreview, confirmPlace, buildTap, coversBuildable, airSpot, airNear, airDepotSpot } from './placement.js';
 import { feedCause } from './feedcause.js';
 import { depotSuggestions, suggestionText, stageGain, freshSpots, spotsLabel } from './netplan.js';
 import { createInfoModel, fmtNum, goodName, toolNote } from './infomodel.js';
@@ -433,7 +433,13 @@ const ui = createUI(document.getElementById('ui'), {
     if (pole?.air) pole = { ...pole, ...airSpot(state, pole.tower), pin: !chainPlan(state, pole.tower) };
     // Kohlental (QA-Spaß 16.12.): no tile in the network reaches the air route – the depot comes first, at the line.
     const near = pole?.air && pole.col == null ? airNear(state) : null;
-    if (near) { tool = 'depot'; ghost = null; selectedId = null; glideTo({ x: near.x * T, y: near.y * T, zoom: cam.zoom }); return; }
+    // QA-SOFORT 17.12.: the depot stands pinned on the tile the air need counts with (src/airneed.js).
+    if (near) {
+      tool = 'depot'; ghost = null; selectedId = null; glideTo({ x: near.x * T, y: near.y * T, zoom: cam.zoom });
+      const spot = airDepotSpot(state);
+      if (spot) pinGhost(spot.col, spot.row);
+      return;
+    }
     if (!pole || pole.col == null) { showDryTowers(); return; }
     // QA-Spaß 15.12. (Gletscher W17, „Erz fehlt“): „Zeigen ›“ does what a tap on the pole does – glide there, wave its
     // pennant once (ART AG2) and choose the tower whose Kettenplan runs over the poles.
@@ -1008,7 +1014,7 @@ function updateLearn() {
   const stage = learnStages(state).filter((st) => state.learned[st.id]).pop();
   if (stage) {
     if (stage.slopeFlash || (state.mapId === 'bergpass' && stage.id === 'pass')) slopeFlashAt = performance.now() / 1000;
-    ui.showUnlock(stage, researchFirst(stage) ?? stageReserve(state, stage, recipeTime));
+    ui.showUnlock(stageTip(state, stage), researchFirst(stage) ?? stageReserve(state, stage, recipeTime));
   }
 }
 

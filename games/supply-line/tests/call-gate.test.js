@@ -8,7 +8,7 @@ import { callGate, callTap } from '../src/wavebar.js';
 import { t } from '../src/i18n.js';
 
 const F = CONFIG.forecast;
-// a build phase with a tower: the forecast runs (sim/forecast.js forecastable)
+// a build phase: the forecast runs (sim/forecast.js forecastable; with or without a tower since QA-SOFORT 17.12.)
 const build = (wave, seed = 1) => ({ seed, wave, phase: 'build', mapId: 'kohlental', rules: 'campaign', buildings: [{ type: 'crossbow' }] });
 
 test('no forecast yet: the tap does not call, the button says „Prognose rechnet …“ – at most callWaitMs', () => {
@@ -33,8 +33,8 @@ test('„✗ Niederlage“: the first tap arms, the second within callArmMs call
   assert.equal(callTap(build(21, 2), { lives: 6 }, 10000), true, 'a loss of lives (not the match) calls at once');
 });
 
-test('no tower (no forecast at all) and the wave phase never wait', () => {
-  assert.equal(callTap({ ...build(3, 3), buildings: [] }, null, 0), true);
+test('the wave phase never waits; without a tower the button waits for the forecast too (QA-SOFORT 17.12., Rostfluss W2)', () => {
+  assert.equal(callTap({ ...build(3, 3), buildings: [] }, null, 0), false, 'no tower: the forecast counts the lives first');
   assert.equal(callGate({ ...build(3, 4), phase: 'wave' }, null, 0), null);
 });
 

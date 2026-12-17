@@ -297,14 +297,17 @@ const fc = { job: null, key: '', jobKey: '', shownKey: '', of: null, check: 0, n
     const t0 = performance.now();
     while (an.job && performance.now() - t0 < budgetMs) {
       if (!airNeedStep(an.job, CONFIG.forecast.sliceTicks)) continue;
-      an.shown = { wave: state.wave + 1, need: an.job.need };
+      an.shown = { wave: state.wave + 1, need: an.job.need, depot: an.job.depot };
       an.job = null;
     }
   }
 
-  /** QA-SOFORT 17.12.: the guards that hold the next wave against air enemies, or null (unknown, or none of 6 more hold). */
+  /**
+   * QA-SOFORT 17.12.: { need, depot } – the guards that hold the next wave against air enemies (need null: unknown, or none
+   * of 6 more hold), depot: they need the depot at the line first. null while unknown.
+   */
   function airNeed() {
-    return an.shown?.need ?? null;
+    return an.shown ? { need: an.shown.need, depot: an.shown.depot } : null;
   }
 
   /** POLISH 1.1: the gold plan chip of the preview ({ id, text, note }) or null. */

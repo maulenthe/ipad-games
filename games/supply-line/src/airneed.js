@@ -3,10 +3,12 @@
 // Copies of the state get one guard more at a time, each on the tile „Armbrust ›“ picks (placement.js airSpot), and play
 // the next wave like the forecast. m = the guards now + the fewest extra guards whose wave loses no ♥ to air enemies.
 // Who builds on the suggested tiles sees the same m from 0 guards on. Stepped in slices by forecastrun.js.
+// QA-SOFORT 17.12. (no depot at the line: „Luftschutz 0“ without a goal): when no network tile reaches the line, the
+// copies first get the depot „Armbrust ›“ pins (placement.js airDepotSpot); the job then says depot: true.
 import { CONFIG } from './config.js';
 import { applyAction } from './sim/actions.js';
 import { forecastStart, forecastStep } from './sim/forecast.js';
-import { airSpot } from './placement.js';
+import { airSpot, airDepotSpot } from './placement.js';
 import { airGuards } from './airview.js';
 
 /** Lives the air enemies took between copy `a` and copy `b` (stats.livesBy). */
@@ -18,19 +20,22 @@ function airLives(a, b) {
   return n;
 }
 
-/** Builds one guard of `type` on `base` at the airSpot tile; false when there is no tile. Gold plays no part. */
-function addGuard(base, type) {
+/** Builds `type` on `base` at the tile `spot(base)` gives; false when there is none. Gold plays no part. */
+function addAt(base, type, spot) {
   const gold = base.gold;
   base.gold = Number.MAX_SAFE_INTEGER / 2;
-  const p = airSpot(base, type);
+  const p = spot(base);
   const ok = !!p && applyAction(base, { type: 'build', building: type, col: p.col, row: p.row }).ok;
   base.gold = gold;
   return ok;
 }
+const addGuard = (base, type) => addAt(base, type, (b) => airSpot(b, type));
 
-/** Starts the job for guards of `type`: { base, have, extra, job, s, need, done }. need: null until found. */
+/** Starts the job for guards of `type`: { base, have, extra, depot, job, s, need, done }. need: null until found. */
 export function airNeedStart(state, type) {
-  return { base: JSON.parse(JSON.stringify(state)), type, have: airGuards(state), extra: 0, job: null, s: null, need: null, done: false };
+  const base = JSON.parse(JSON.stringify(state));
+  const depot = !airSpot(base, type) && addAt(base, 'depot', airDepotSpot) && !!airSpot(base, type);
+  return { base, type, have: airGuards(state), extra: 0, depot, job: null, s: null, need: null, done: false };
 }
 
 /** Advances the job by at most n ticks; true when done (need found, or no tile / CONFIG.airNeed.maxExtra reached). */
@@ -53,7 +58,12 @@ export function airNeedStep(an, n) {
 
 /** In one go (tests, tools): the guards that hold the next wave against air enemies, or null. */
 export function airNeedRun(state, type) {
+  return airNeedFull(state, type).need;
+}
+
+/** In one go: { need, depot } – depot: the guards need the depot of airDepotSpot first. */
+export function airNeedFull(state, type) {
   const an = airNeedStart(state, type);
   while (!airNeedStep(an, 1000));
-  return an.need;
+  return { need: an.need, depot: an.depot };
 }
