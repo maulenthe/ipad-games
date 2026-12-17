@@ -3,13 +3,13 @@
 Regeln: Oberstes Item in „Jetzt“ zuerst. Pro Session **ein** Item fertig und rund (Akzeptanzkriterien erfüllt, Tests grün).
 Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Richtung steht in `VISION.md` → „Richtung 2.0“. Sie ist verbindlich.
 
-## Übergabenotiz (2026-12-17, HT-Reserve, v0.68.0)
+## Übergabenotiz (2026-12-17, HT-Reserve, v0.69.0)
 
-- **v0.68.0 Rat weiß, wann es reicht (QA 17.12.):** `routeWeek` liefert `clearDays` (Tage bis alle Wartenden der Route geflogen sind; `null` = Schlange wächst). `queueClears(plan)` in `sim/price-advice.js`: Abbau ≤ `CONFIG.queueAdvice.clearDays` (3) und kein Terminal voll → Rat ohne Knopf. Sonst trägt `queuePlaneOffer` `profitBefore/After`, der Knopf zeigt „Gewinn pro Tag … → …“. Test in `terminal-forecast.test.js`. Kein State-Umbau.
-- **v0.67.0 Rat als Knopf:** `unseatedFix` macht aus dem Angebot eine `addPlane`-Aktion (Hangar → Leasing → kein Knopf).
-- **Befund Wirtschaft (offen, Grundsatzfrage an Mauritz):** Ein volles Flugzeug zahlt sich in 2–4 Tagen ab; die passive Airline hortet Geld. Der neue Knopf zeigt es: Ein zweiter Turboprop auf Berlin–Paris senkt den Tagesgewinn (35 → 16 Tsd. €). Lösung braucht höhere Flugzeugpreise oder niedrigere Margen – nicht ohne seine Wahl.
+- **v0.69.0 Preis vor Flugzeug (QA 17.12.):** `priceFix(state, route)` in `sim/price-advice.js` liefert den teureren Preis mit dem höchsten Normaltag-Gewinn als `setPrice`-Knopf (sonst `null`). `planeLoses(offer)`: Flugzeug senkt den Gewinn. Routenfenster: Preis-Knopf blau vorn, wenn das Flugzeug verliert oder nicht bezahlbar ist; Flugzeug-Knopf dann grau. Test in `terminal-forecast.test.js`. Kein State-Umbau.
+- **v0.68.0 Rat weiß, wann es reicht:** `clearDays` in `routeWeek`, `queueClears(plan)` → Rat ohne Knopf.
+- **Befund Wirtschaft (offen, Grundsatzfrage an Mauritz):** Selbst beim besten Preis senkt der zweite Turboprop auf Berlin–Paris den Tagesgewinn (43 → 14 Tsd. €), ein volles Flugzeug zahlt sich in 2–4 Tagen ab, die passive Airline hortet Geld. Lösung braucht höhere Flugzeugpreise oder niedrigere Margen – nicht ohne seine Wahl.
 - **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat; Umbenennen nur mit Migration. `render.js` „showOpeningPair“ nutzt `CONFIG.tutorial.cities` auch in Kapiteln – prüfen. Knopf „Weiter“ im letzten Tutorial-Schritt beendet das Tutorial – evtl. „Fertig“.
-- **Offen:** Ziehen, Finger und Rat-Knopf am echten iPad prüfen (HT-101). Nächstes: oberster offener Auftrag in `FEEDBACK.md` (SOFORT D: Kampagne, Hubs, Flugzeugtypen, Tutorial, Hauptmenü …), sonst HT-104 (Mittelspiel).
+- **Offen:** Ziehen, Finger und Rat-Knöpfe am echten iPad prüfen (HT-101). CEO-Vorgabe: alte SOFORT-Aufträge (29.11.–07.12.) bis 18.12. schließen oder zerlegen. Nächstes: oberster offener Auftrag in `FEEDBACK.md`, sonst HT-104 (Mittelspiel).
 
 ## Jetzt
 
@@ -126,6 +126,7 @@ _(vom CEO im Push vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- **v0.69.0 – Preis vor Flugzeug:** Senkt das angebotene Flugzeug den Gewinn, steht „Preis auf … € erhöhen“ blau vorn, das Flugzeug grau darunter.
 - **v0.67.0 – Rat als Knopf:** „Turboprop leasen · 15 Tsd. €“ bzw. „… einsetzen · aus dem Hangar“ unter dem Sitz-Rat, ein Tipp führt ihn aus.
 - **v0.66.1 – Tutorial-Karte frei:** Rechtes Panel endet über der Karte (gemessene Höhe); Schritt 2 nur „Tippe auf Paris …“.
 - **v0.66.0 – Finger zeigt die erste Geste:** Gestrichelter Bogen + gleitender Finger bis zur ersten Berührung; Schritt 2 tippt auf die Zielstadt.

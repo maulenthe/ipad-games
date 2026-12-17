@@ -2,7 +2,7 @@
 import { days, int, money } from './format.js';
 import { CONFIG } from '../config.js';
 import { canServe, planeCosts, planeUnlocked } from './fleet.js';
-import { fleetForecast } from './route-forecast.js';
+import { fleetForecast, priceForecast } from './route-forecast.js';
 
 const ticket = value => `${int(value)} €`;
 
@@ -48,10 +48,14 @@ export const queueClears = plan => plan.unseated > 0 && !plan.fullTerminals.leng
  * Route verdict for passengers without a seat: name only the steps the player can take now.
  * With `clearDays` the queue clears by itself, so the verdict says when instead of offering a plane.
  */
-export function unseatedAdvice(unseated, offer, clearDays = null) {
+export function unseatedAdvice(unseated, offer, clearDays = null, priceFirst = false) {
   const head = `${int(unseated)} Wartende finden heute keinen Sitz.`;
   if (clearDays) return `${head} Mit den Flugzeugen von heute fliegen alle innerhalb von ${days(clearDays, true)} ab. Ein weiteres Flugzeug ist nicht nötig.`;
+  if (priceFirst && planeLoses(offer)) return `${head} Ein höherer Preis bringt mehr Gewinn als ein weiteres Flugzeug.`;
   const seats = offer ? `+${int(offer.seats)} Sitze pro Tag` : '';
+  if (planeLoses(offer) && (offer.kind === 'hangar' || offer.affordable)) {
+    return `${head} Ein ${offer.kind === 'hangar' ? `${offer.name} aus dem Hangar` : `geleaster ${offer.name}`} bringt ${seats}, senkt aber den Gewinn.`;
+  }
   if (offer?.kind === 'hangar') return `${head} Ein ${offer.name} aus dem Hangar bringt ${seats}. Oder erhöhe den Preis.`;
   if (offer?.affordable) return `${head} Ein geleaster ${offer.name} bringt ${seats}. Oder erhöhe den Preis.`;
   if (offer) return `${head} Erhöhe den Preis. Später hilft ein weiteres Flugzeug (${offer.name}, heute ${money(offer.signing)}).`;
@@ -70,6 +74,19 @@ export function unseatedFix(routeId, offer) {
     return { label: `${offer.name} leasen · ${money(offer.signing)}`, effect, action: { type: 'addPlane', routeId, planeType: offer.type, leased: true } };
   }
   return null;
+}
+
+/** The aircraft on offer earns less per day than the route earns without it. */
+export const planeLoses = offer => !!offer && offer.profitAfter < offer.profitBefore;
+
+/** The dearer ticket with the highest profit on a normal day, as one tap; null when today's price is already best. */
+export function priceFix(state, route) {
+  const rows = priceForecast(state, route);
+  const now = rows.find(row => row.price === route.price);
+  const best = rows.reduce((top, row) => row.profit > top.profit ? row : top);
+  if (!now || best.price <= route.price || best.profit <= now.profit) return null;
+  return { label: `Preis auf ${ticket(best.ticket)} erhöhen`, effect: `Gewinn pro Tag ${signedEuro(now.profit)} → ${signedEuro(best.profit)}`,
+    action: { type: 'setPrice', routeId: route.id, price: best.price } };
 }
 
 /** Only claim a full route when the forecast actually fills its total seats. */

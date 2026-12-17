@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.69.0 · 2026-12-17 · Der Rat sagt, was mehr bringt
+
+- Finden Wartende keinen Sitz und würde ein weiteres Flugzeug den Gewinn senken, steht jetzt der Preis vorn: „Ein höherer Preis bringt mehr Gewinn als ein weiteres Flugzeug.“ Der blaue Knopf darunter sagt genau, was er tut: „Preis auf 220 € erhöhen · Gewinn pro Tag +35.323 € → +43.563 €“. Ein Tipp setzt den Preis.
+- Das Flugzeug bleibt als grauer Knopf darunter, mit seiner Wirkung auf den Gewinn. Du kannst es weiter wählen, zum Beispiel wenn ein Terminal voll ist.
+- Gibt es keinen besseren Preis, sagt der Rat es offen: „Ein geleaster Turboprop bringt +349 Sitze pro Tag, senkt aber den Gewinn.“ Der Knopf ist dann grau.
+- Reicht das Geld nicht für ein Flugzeug, gibt es jetzt trotzdem einen Knopf: den besseren Preis.
+
 ## v0.68.0 · 2026-12-17 · Der Rat weiß, wann es reicht
 
 - Fliegen die Wartenden mit deinen Flugzeugen in wenigen Tagen alle ab, sagt das Routenfenster das jetzt: „43 Wartende finden heute keinen Sitz. Mit den Flugzeugen von heute fliegen alle innerhalb von 2 Tagen ab. Ein weiteres Flugzeug ist nicht nötig.“ Dann gibt es keinen Knopf, der dich zum nächsten Flugzeug lockt.

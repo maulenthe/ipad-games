@@ -231,9 +231,10 @@ test('the seat warning names only steps the player can take now', async () => {
   const offer = queuePlaneOffer(state, route);
   assert.equal(offer.kind, 'lease');
   assert.ok(offer.affordable, 'the first lease fits the start cash');
-  assert.match(unseatedAdvice(54, offer), /^54 Wartende finden heute keinen Sitz\. Ein geleaster Turboprop bringt \+\d+ Sitze pro Tag\. Oder erhöhe den Preis\.$/);
-  assert.doesNotMatch(unseatedAdvice(54, offer), /unten|Lease /, 'one verb, no pointer to a hidden part of the panel');
-  assert.doesNotMatch(unseatedAdvice(54, offer), /Hangar/);
+  const gains = { ...offer, profitAfter: offer.profitBefore + 1 };
+  assert.match(unseatedAdvice(54, gains), /^54 Wartende finden heute keinen Sitz\. Ein geleaster Turboprop bringt \+\d+ Sitze pro Tag\. Oder erhöhe den Preis\.$/);
+  assert.doesNotMatch(unseatedAdvice(54, gains), /unten|Lease /, 'one verb, no pointer to a hidden part of the panel');
+  assert.doesNotMatch(unseatedAdvice(54, gains), /Hangar/);
   // Too little money: only the price helps now.
   state.cash = 0;
   assert.match(unseatedAdvice(54, queuePlaneOffer(state, route)), /Erhöhe den Preis\. Später hilft ein weiteres Flugzeug/);
@@ -312,4 +313,46 @@ test('a queue the planes of today fly away soon gets no plane button; otherwise 
   state.airports.BER.full = false;
   state.airports.BER.waiting = [];
   assert.equal(routeForecast(state, route).clearDays, 0);
+});
+
+test('when the offered plane lowers the profit, a dearer ticket leads and the plane follows in grey', async () => {
+  const { createNewGame: realGame } = await import('../src/sim/state.js');
+  const { planeLoses, priceFix, unseatedAdvice, unseatedFix } = await import('../src/sim/price-advice.js');
+  const state = realGame('free', 1);
+  const { routeId } = act(state, { type: 'openRoute', a: 'BER', b: 'PAR' });
+  act(state, { type: 'addPlane', routeId, planeType: 'turboprop' });
+  const route = state.routes.find(item => item.id === routeId);
+  addWaiting(state.airports.BER, 'PAR', 'PAR', 220, state.day);
+  const plan = routeForecast(state, route);
+  const offer = queuePlaneOffer(state, route);
+  assert.ok(plan.unseated > 0 && unseatedFix(routeId, offer), 'the plane is in reach');
+  assert.ok(planeLoses(offer), 'a second turboprop on Berlin–Paris lowers the profit per day');
+  const dearer = priceFix(state, route);
+  assert.ok(dearer.action.price > route.price);
+  const best = priceForecast(state, route).reduce((top, row) => row.profit > top.profit ? row : top);
+  assert.equal(dearer.action.price, best.price, 'the button quotes the best price of the plan');
+  assert.match(dearer.effect, /^Gewinn pro Tag \+[\d.]+ € → \+[\d.]+ €$/);
+  assert.match(unseatedAdvice(plan.unseated, offer, null, true), /Ein höherer Preis bringt mehr Gewinn als ein weiteres Flugzeug\.$/);
+  assert.match(unseatedAdvice(plan.unseated, offer), /bringt \+\d+ Sitze pro Tag, senkt aber den Gewinn\.$/, 'without a better price the advice still names the loss');
+  // The panel: price button blue first, plane button grey below.
+  const original = globalThis.document;
+  const originalImage = globalThis.Image;
+  globalThis.Image = class { constructor() { this.complete = false; } };
+  const ctx = new Proxy({}, { get: (obj, key) => obj[key] ?? (() => {}), set: (obj, key, value) => { obj[key] = value; return true; } });
+  globalThis.document = { createElement: () => ({ style: {}, children: [], setAttribute(key, value) { this[key] = value; },
+    addEventListener() {}, append(...children) { this.children.push(...children); }, getContext() { return ctx; } }) };
+  try {
+    const flat = nodes => nodes.flatMap(node => node && typeof node === 'object' ? [node, ...flat(node.children ?? [])] : []);
+    const buttons = flat(routePanel(state, route.id, {})[1]()).filter(node => 'data-advice-price' in node || 'data-advice-fix' in node);
+    assert.deepEqual(buttons.map(node => 'data-advice-price' in node), [true, false], 'price first, plane second');
+    assert.match(buttons[0].className, /accent/);
+    assert.doesNotMatch(buttons[1].className, /accent/);
+  } finally {
+    if (original === undefined) delete globalThis.document; else globalThis.document = original;
+    if (originalImage === undefined) delete globalThis.Image; else globalThis.Image = originalImage;
+  }
+  // One tap sets the price; then today's price is best and the price button is gone.
+  act(state, dearer.action);
+  assert.equal(route.price, best.price);
+  assert.equal(priceFix(state, route), null);
 });
