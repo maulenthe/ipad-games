@@ -565,6 +565,12 @@ function buildChainPlan() {
     if (st.type === 'depot') applyAction(state, { type: 'setStore', id: r.id, on: true }); // as build(): a depot of the player stores
   }
   if (!ghost?.pinned) ghost = null; // POLISH (QA 12.12., Salzküste W8): the pinned tower stays, ✓ builds it (refreshGhost)
+  // QA-SOFORT 17.12. (Nordlager W4: after „Flak ›“ and „Kette bauen ✓“ no flak, no „✓ Bauen“): an air tower without a
+  // pinned ghost stands pinned on the tile „Flak ›“ picks, now that the chain stands (the chain never lies on it).
+  if (!ghost && def(tool).tower.air && buildCost(state, tool) <= state.gold) {
+    const at = airSpot(state, tool);
+    if (at?.col != null) { pinGhost(at.col, at.row); focus.glideFree(at.col + 0.5, at.row + 0.5); }
+  }
   // QA-Spaß 15.12. (Gletscher W3, 6 Gold left): the toast said „now place the tower“ – it did not fit. Say what is short
   // and what the chain does meanwhile (it fills the HQ store, so the ammo is there when the tower stands).
   // QA-SOFORT 15.12. (Gletscher W17): 7 mortars stand empty – the chain supplies them, no new tower is missing.
@@ -791,7 +797,7 @@ const dry = createDryTowers({ state: () => state, selectedId: () => selectedId, 
   advise: () => advise(), duelAdvice: () => duelAdvice(), goldPreview, slowStep, showJammer: () => focus.showJammer(), pick });
 const { showDryTowers, showCause, showsCause, dryMarkView } = dry;
 // Code-Atlas Scheibe 41: where a „Zeigen ›“ leads (warning line, supply button, cause button, gaps) lives in mapfocus.js.
-const focus = createMapFocus({ state: () => state, tool: () => tool, pick, pinGhost, ui: () => ui, cam, glideTo, glideToEntry,
+const focus = createMapFocus({ state: () => state, tool: () => tool, pick, pinGhost, ui: () => ui, cam, glideTo, freeArea, glideToEntry,
   jammerSpot: () => soonLines.jammerSpot(), showDryTowers, buildChainPlan, openThaw,
   wavePole: (c, r) => renderer.wavePole(c, r, performance.now() / 1000) });
 

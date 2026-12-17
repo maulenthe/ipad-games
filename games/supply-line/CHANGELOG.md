@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.371.9 – 2026-12-17 · Nach der Kette steht der Turm bereit
+- **Flak über die Wellen-Vorschau (z. B. Nordlager W4):** Nach „Flak ›“ und „Kette bauen ✓“ steht die Flak jetzt als Vorschau auf einem freien Feld am Luftweg, mit „✓ Bauen 90“. Ein Tipp baut sie. Vorher stand nur „Kette gebaut: Jetzt den Turm setzen“ da, und du musstest selbst ein Feld am Vorposten suchen. Wer nur den Knöpfen folgte, rief die Welle mit Kette, aber ohne Turm.
+- **Kamera:** Ein Knopf der Wellen-Vorschau („Armbrust ›“, „Flak ›“ usw.) zeigt den Platz jetzt in der Mitte der freien Karte, über der offenen Vorschau. Vorher lag der Vorposten im Nordlager unter der Vorschau.
+- Regeln, Gegner und Balance bleiben gleich.
+
 ## v0.371.8 – 2026-12-17 · Eine Lektion nach der anderen
 - **Erste Partie (Kohlental und alle Karten mit Lernkarten):** Die Karte „Neu: Depot“ kommt vor Welle 1 erst, wenn die Vorschau „✓ hält“ sagt. Vorher kam sie direkt nach der ersten Armbrust und klappte die Vorschau zu, und du hast den nächsten Schritt „Armbrust ›“ nicht gesehen. Rufst du die Welle früher, kommt die Karte nach der Welle mit der Bilanz.
 - **Kettenplan:** Hat die Kette viele Bauten (z. B. Flak im Nordlager, 5 Bauten), steht der Knopf „Kette bauen ✓“ jetzt in einer eigenen Zeile. Vorher ragte seine Schrift über den Rand des Fensters.

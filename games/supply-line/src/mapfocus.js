@@ -12,19 +12,22 @@ import { threatJam, convoyRoute } from './threatalerts.js';
 import { netGaps, gapFor, gapAlert, gapCostsStar } from './netgap.js';
 import { feedCause } from './feedcause.js';
 import { airSpot, airNear, airDepotSpot } from './placement.js';
+import { fitBoxView } from './engine/camera.js';
 
 /**
  * deps: state(), tool(), pick({ tool, ghost, selectedId }) (sets main's values), pinGhost(col, row), ui(), cam, glideTo,
- * glideToEntry(route), jammerSpot(), showDryTowers(), buildChainPlan(), openThaw(), wavePole(col, row).
+ * freeArea(), glideToEntry(route), jammerSpot(), showDryTowers(), buildChainPlan(), openThaw(), wavePole(col, row).
  */
 export function createMapFocus(deps) {
-  const { cam, glideTo } = deps;
+  const { cam, glideTo, freeArea } = deps;
   const T = CONFIG.world.tile;
   let peekUntil = 0; // QA-Spaß 04.12. (Saboteur): „Zeigen ›“ at a link shows the network view for a moment
   let gapFix = null; // POLISH 4: { id, ashore, col, row } – the depot of a way back fixGap pinned
 
   /** The camera glides to tile coordinates (x, y), the zoom stays. */
   const glide = (x, y) => glideTo({ x: x * T, y: y * T, zoom: cam.zoom });
+  /** QA-SOFORT 17.12. (Nordlager W4: the outpost lay under the open wave preview): tile (x, y) in the middle of the free map. */
+  const glideFree = (x, y) => glideTo(fitBoxView(cam, { x0: x * T, y0: y * T, x1: x * T, y1: y * T }, freeArea(), cam.zoom));
 
   /** QA-Spaß 04.12.: glide to a depot link and show the network view for CONFIG.settings.netPeek seconds. */
   function showLink(key) {
@@ -171,10 +174,10 @@ export function createMapFocus(deps) {
     // QA-Spaß 15.12. (Gletscher W17, „Erz fehlt“): „Zeigen ›“ does what a tap on the pole does – glide there, wave its
     // pennant once (ART AG2) and choose the tower whose Kettenplan runs over the poles.
     deps.pick({ tool: pole.tower, ghost: null, selectedId: null });
-    glide(pole.col + 0.5, pole.row + 0.5);
+    glideFree(pole.col + 0.5, pole.row + 0.5); // the preview stays open after its button
     if (!pole.field) deps.wavePole(pole.col, pole.row); // field: a free tile (sim/airstarve.js)
     if (pole.pin) deps.pinGhost(pole.col, pole.row);
   }
 
-  return { onAlert, onSupply, fixCause, fixGap, showJammer, gapLine, gapAt, afterBuild, peeking: () => performance.now() < peekUntil };
+  return { onAlert, onSupply, fixCause, fixGap, showJammer, gapLine, gapAt, afterBuild, glideFree, peeking: () => performance.now() < peekUntil };
 }

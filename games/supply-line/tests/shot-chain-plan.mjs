@@ -49,8 +49,10 @@ try {
   await page.screenshot({ path: out });
   const n0 = await page.evaluate(() => window.__game.state.buildings.length);
   await page.evaluate(() => document.querySelector('.tool-plan .plan-go')?.click());
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(1500);
   console.log('built', (await page.evaluate(() => window.__game.state.buildings.length)) - n0, 'plan after', await read());
+  // QA-SOFORT 17.12. (Nordlager W4): after the chain an air tower stands pinned with „✓ Bauen“.
+  console.log('confirm after', await page.evaluate(() => document.querySelector('button.confirm:not(.hidden)')?.innerText.replace(/\s+/g, ' ') ?? null));
   console.log(errors.length ? `errors: ${errors.join(' | ')}` : 'no console errors');
 } finally {
   await browser.close();

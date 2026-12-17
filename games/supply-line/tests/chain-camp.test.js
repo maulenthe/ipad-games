@@ -120,3 +120,18 @@ test('Nordlager: the root of a starving flak works stands in the camp of that wo
     assert.equal(camp(r.spot), camp(hungry), `${starving}: the gas well in the camp of the hungry works`);
   }
 });
+
+// QA-SOFORT 17.12. (Nordlager W4, v0.371.7): after „Kette bauen ✓“ there was no flak ghost and no „✓ Bauen 90“ – the
+// player had to find a free tile at the Vorposten. main.js buildChainPlan pins the air tower on airSpot after the chain.
+test('Nordlager: after the flak chain airSpot names a free flak tile in the camp of the chain', () => {
+  const s = start();
+  const at = airSpot(s, 'flak');
+  const plan = chainPlan(s, 'flak', at);
+  const camps = buildPlan(s, plan);
+  const spot = airSpot(s, 'flak');
+  assert.ok(spot, 'a tile to pin the flak on');
+  assert.equal(plan.steps.some((st) => st.col === spot.col && st.row === spot.row), false, 'not on a building of the chain');
+  assert.equal(chainAnchor(s, 'flak', spot), [...camps][0], 'in the camp of the chain');
+  assert.ok(applyAction(s, { type: 'build', building: 'flak', col: spot.col, row: spot.row }).ok);
+  assert.equal(forecastRun(s).empty?.type === 'flak', false, 'the pinned flak fires');
+});
