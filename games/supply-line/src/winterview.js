@@ -137,10 +137,35 @@ export function drawWinterTracks(g, lines, T, path, K = W.tracks) {
     g.stroke();
   };
   const track = mixHex(path, K.color, K.alpha);
-  // A wide stroke in track colour, then a slightly narrower one in path colour: two lines remain at ±off.
-  for (const pts of lines) stroke(pts, K.off * 2 * T + K.width, track);
-  for (const pts of lines) stroke(pts, K.off * 2 * T - K.width, path);
+  if (K.lip) {
+    // ART AM (QA 17.12.): a groove, not a line – rime on the groove wall that faces the sun (the lip shows below and
+    // right of the dark line, so a groove running with the light has none). Lip first, the dark groove over it.
+    const L = K.lip;
+    const ruts = lines.flatMap((pts) => [offsetLine(pts, K.off), offsetLine(pts, -K.off)]);
+    g.save();
+    g.translate(L.shift, L.shift);
+    for (const pts of ruts) stroke(pts, K.width, mixHex(path, L.color, L.alpha));
+    g.restore();
+    for (const pts of ruts) stroke(pts, K.width, track);
+  } else {
+    // A wide stroke in track colour, then a slightly narrower one in path colour: two lines remain at ±off.
+    for (const pts of lines) stroke(pts, K.off * 2 * T + K.width, track);
+    for (const pts of lines) stroke(pts, K.off * 2 * T - K.width, path);
+  }
   g.lineCap = 'butt';
+}
+
+/** A polyline moved sideways by o tiles (left of the walking direction for o > 0), mitred at the corners. */
+export function offsetLine(pts, o) {
+  const normal = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(a[1] - b[1]) / l, (b[0] - a[0]) / l]; };
+  return pts.map((p, i) => {
+    const n1 = normal(pts[Math.max(0, i - 1)], pts[Math.max(1, i)]);
+    const n2 = i < pts.length - 1 ? normal(p, pts[i + 1]) : n1;
+    const mx = n1[0] + n2[0];
+    const my = n1[1] + n2[1];
+    const k = o / (mx * n1[0] + my * n1[1] || 1);
+    return [p[0] + mx * k, p[1] + my * k];
+  });
 }
 
 /** Ice (ART B3.2): snow drifts on the ice, a still gloss stripe, cracks with a light edge, a snow band at the shore. */

@@ -6,6 +6,7 @@ import { CONFIG } from '../src/config.js';
 import { THEME, biomeOf } from '../src/theme.js';
 import { getMap, gatesOf, TERRAIN } from '../src/sim/map.js';
 import { gravelGrains, snowWallParts } from '../src/terrainview.js';
+import { offsetLine } from '../src/winterview.js';
 
 const lin = (v) => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
 const rgb = (hex) => { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
@@ -36,7 +37,12 @@ test('AM1: the sledge way – path ±2 L* against the grey band with all grains,
   assert.ok(Math.abs(lstar(withGrains) - lstar('#4a413b')) <= 2, 'path brightness ±2 L* against v0.370');
   assert.ok(contrast(D.ground, D.path) >= 3.5, 'ground : path ≥ 3.5 : 1 (Q2)');
   assert.ok(contrast(THEME.enemies.runner.body, D.path) >= 2.5, 'runner : path ≥ 2.5 : 1 (Q2)');
-  assert.ok(lstar(mix(D.path, G.tracks.color, G.tracks.alpha)) < lstar(D.path), 'tracks never lighter than the path');
+  const K = G.tracks;
+  const groove = mix(mix(D.path, K.color, K.alpha), mix(D.path, K.lip.color, K.lip.alpha), K.lip.shift / (K.width + K.lip.shift));
+  assert.ok(lstar(groove) < lstar(D.path), 'a groove with its rime lip is never lighter than the path');
+  assert.ok(K.lip.shift <= 2, 'rime lip ≤ 2 px (larger reads as a hit)');
+  const withRuts = mix(withGrains, groove, (2 * (K.width + K.lip.shift)) / (0.82 * T));
+  assert.ok(Math.abs(lstar(withRuts) - lstar('#4a413b')) <= 2, `path with grooves ±2 L* against v0.370: ${lstar(withRuts).toFixed(1)}`);
   assert.equal(G.curb, undefined, 'the edge stays the snow band');
   for (const id of chapterThree) {
     const map = getMap(id);
@@ -62,4 +68,18 @@ test('AM2: shadow only on top and left edges, clods never on the walking surface
       assert.ok(s.r * 2 >= A.clod.d[0] - 1e-9 && s.r * 2 <= A.clod.d[1] + 1e-9, `${id}: clod size`);
     }
   }
+});
+
+test('AM (QA 17.12.): the grooves run at ±off beside the way, also around corners', () => {
+  const pts = [[1.5, 1.5], [5.5, 1.5], [5.5, 6.5], [9.5, 10.5]];
+  const near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-9;
+  const L = offsetLine(pts, 0.2);
+  assert.ok(near(L[0], [1.5, 1.7]) && near(L[1], [5.3, 1.7]), JSON.stringify(L));
+  // Every point sits 0.2 from the (endless) line of its incoming and outgoing segment – also the mitred outer corner.
+  const lineDist = (p, a, b) => Math.abs((b[0] - a[0]) * (a[1] - p[1]) - (a[0] - p[0]) * (b[1] - a[1])) / Math.hypot(b[0] - a[0], b[1] - a[1]);
+  for (const [i, p] of L.entries()) {
+    if (i > 0) assert.ok(Math.abs(lineDist(p, pts[i - 1], pts[i]) - 0.2) < 1e-9, `point ${i} in`);
+    if (i < pts.length - 1) assert.ok(Math.abs(lineDist(p, pts[i], pts[i + 1]) - 0.2) < 1e-9, `point ${i} out`);
+  }
+  assert.ok(offsetLine(pts, -0.2).every((p, i) => near([(p[0] + L[i][0]) / 2, (p[1] + L[i][1]) / 2], pts[i])), 'both sides mirror');
 });

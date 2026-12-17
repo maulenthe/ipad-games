@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.371.2 – 2026-12-17 · Kufenspuren, die man sieht
+- **Kapitel III bei Tag (Frostsee, Eisgang, Gletscher, Nordlager):** Die zwei Kufenspuren auf der Schlittenbahn sind jetzt Rillen: eine dunkle Rille und darunter eine helle Reifkante, wo die Sonne in die Rille fällt. So siehst du die Spuren auch beim Start-Zoom und mitten im Spiel, nicht erst ganz nah.
+- **Schneewall:** Die helle Krone ist doppelt so breit (3 statt 1,5 Punkte). Der Weg liegt sichtbar zwischen zwei Wällen im Schnee.
+- Im Mittel bleibt der Weg so hell wie vorher; Läufer und Pfeile bleiben klar. Regeln, Gegner und Balance bleiben gleich.
+
 ## v0.371.1 – 2026-12-17 · Aufgeräumt: Wohin „Zeigen ›“ führt
 - **Unter der Haube:** Alles, was ein Knopf „Zeigen ›“ tut (Warnzeile, Knopf in der Wellen-Vorschau wie „Armbrust ›“ oder „Kette + Armbrust ›“, „Ursache zeigen ›“ im Turmfenster, „Depot setzen ›“ an einer Lücke im Netz), steht jetzt in einer eigenen Datei. Das Hauptprogramm ist 137 Zeilen kürzer (1.330 statt 1.467) und hat wieder Platz für neue Inhalte.
 - Für dich ändert sich nichts: Jeder Knopf führt an dieselbe Stelle wie vorher. Neu geprüft: Nach „Depot setzen ›“ an einem langen Rückweg steht das nächste Depot gleich wieder bereit.

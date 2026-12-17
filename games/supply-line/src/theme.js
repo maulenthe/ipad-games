@@ -39,8 +39,10 @@ const COALWAY = { light: '#6e5638', lightA: 0.50, dark: '#24211e', darkA: 0.55, 
 // snow clods (half discs, Ø d tiles, flat side on the path edge) every gap tiles with a shadow `drop` tiles to the
 // bottom right. Edge points every `step` tiles; none at a gate (gateGap), over water, a bridge or an ice ford.
 const WINTERWAY = { light: '#e9eef2', lightA: 0.45, dark: '#2a2420', darkA: 0.5, nLight: 4, nDark: 3, size: [1.5, 2], reach: 0.34,
-  tracks: { color: '#2a2420', alpha: 0.5, width: 2, off: 0.20 },
-  wall: { step: 0.25, gateGap: 1.2, shadow: 'rgba(40,55,90,0.30)', shadowW: 0.06, sun: 0.3, light: 'rgba(255,255,255,0.55)', lightW: 1.5,
+  // QA 17.12. (5/10: „2 px dunkel auf dunklem Lehm, bei Zoom 0,6–1,4 fast weg“): a groove 3.5 px with rime on the lit
+  // wall (lip: shift px down-right, under the groove). The groove as a whole stays darker than the path (AM limit).
+  tracks: { color: '#2a2420', alpha: 0.85, width: 3.5, off: 0.20, lip: { color: '#e9eef2', alpha: 0.3, shift: 1.5 } },
+  wall: { step: 0.25, gateGap: 1.2, shadow: 'rgba(40,55,90,0.30)', shadowW: 0.06, sun: 0.3, light: 'rgba(255,255,255,0.55)', lightW: 3,
     crown: 0.05, clod: { color: '#f1f4f6', d: [0.14, 0.22], gap: [1.5, 3], drop: 0.03 } } };
 const BIOMES = {
   coal: {
