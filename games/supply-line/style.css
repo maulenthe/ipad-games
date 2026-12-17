@@ -1402,13 +1402,13 @@ textarea {
 .tool-plan { margin: var(--space-2) auto var(--space-1); width: 340px; border-top: 1px solid var(--line); padding-top: var(--space-2); }
 .tool-plan.hidden { display: none; }
 .tool-info .tool-plan span.plan-head { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-label); color: var(--text); margin: 0; }
-.tool-info .tool-plan span.plan-row { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-1); color: var(--text); }
+.tool-info .tool-plan span.plan-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-1); color: var(--text); } /* POLISH QA 17.12.: 5 icons push the button out */
 .tool-info .tool-plan span.plan-icons { display: flex; gap: var(--space-2); margin: 0; }
 .tool-plan .plan-icons i { position: relative; display: inline-flex; }
 .tool-plan .plan-icons small { position: absolute; right: -4px; bottom: -4px; font-size: var(--fs-micro); font-weight: 700; color: var(--text); }
 .tool-plan .plan-row b { font-size: var(--fs-label); white-space: nowrap; }
 .tool-info:has(.tool-plan:not(.hidden)) .bal-fix { display: none; } /* the plan names the whole chain with its depots */
-.tool-plan .plan-go { margin-left: auto; min-height: 44px; padding: 0 var(--space-4); pointer-events: auto; white-space: nowrap; }
+.tool-plan .plan-go { flex: none; margin-left: auto; min-height: 44px; padding: 0 var(--space-4); pointer-events: auto; white-space: nowrap; }
 /* QA 15.12. (Gletscher): a locked plan button keeps a solid ground, only its text is quiet – the road must not show through. */
 .tool-plan .plan-go.off { background: var(--panel-solid); color: var(--muted); border-style: dashed; }
 .tool-plan .plan-why { display: block; font-size: var(--fs-micro); color: var(--warn); margin-top: var(--space-1); }

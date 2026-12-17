@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.371.8 – 2026-12-17 · Eine Lektion nach der anderen
+- **Erste Partie (Kohlental und alle Karten mit Lernkarten):** Die Karte „Neu: Depot“ kommt vor Welle 1 erst, wenn die Vorschau „✓ hält“ sagt. Vorher kam sie direkt nach der ersten Armbrust und klappte die Vorschau zu, und du hast den nächsten Schritt „Armbrust ›“ nicht gesehen. Rufst du die Welle früher, kommt die Karte nach der Welle mit der Bilanz.
+- **Kettenplan:** Hat die Kette viele Bauten (z. B. Flak im Nordlager, 5 Bauten), steht der Knopf „Kette bauen ✓“ jetzt in einer eigenen Zeile. Vorher ragte seine Schrift über den Rand des Fensters.
+- **Kohlerevier bei Tag:** Die Grasbüschel am Feldweg stehen in ungleichem Abstand, sind verschieden lang und verschieden weit gefächert; jedes vierte hat nur zwei Halme. Der Rand sieht wie Gras aus, nicht wie eine Naht „v v v“.
+- Regeln, Gegner und Balance bleiben gleich.
+
 ## v0.371.7 – 2026-12-17 · Der Nachschub-Knopf baut im richtigen Lager
 - **Karten mit Vorposten (Nordlager, Vorposten, Polarnacht):** Bekommt ein Flakwerk zu wenig Gas oder Eisen, nennt die Vorschau das fehlende Gebäude mit einem Knopf (z. B. „Gasbohrung ›“). Dieser Knopf legt das Gebäude jetzt in das Lager des Flakwerks, das wartet. Vorher lag es oft am anderen Lager, und das Flakwerk bekam trotzdem nichts.
 - Regeln, Gegner und Balance bleiben gleich.

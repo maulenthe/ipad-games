@@ -63,3 +63,18 @@ test('AL2: tufts on the curb of every chapter I map – never on a path, at a ga
     assert.ok(new Set(spots.map((s) => (s.x + s.y).toFixed(2))).size > spots.length * 0.5, `${id}: never on a grid`);
   }
 });
+
+test('POLISH Art 17.12.: tufts are no seam – wider and uneven gaps, length and fan vary per tuft, some have 2 strokes', () => {
+  const A = G.tuft;
+  assert.deepEqual(A.gap, [0.8, 1.8]);
+  assert.ok(A.lenMin >= 0.08 && A.len <= 0.14 && A.lenMin < A.len, 'length 0.08–0.14 tiles');
+  assert.ok(A.fan[0] >= 20 && A.fan[1] <= 35 && A.fan[0] < A.fan[1], 'fan ±20–35°');
+  assert.equal(A.pairEvery, 4);
+  const spots = tuftSpots(getMap('kohlental'), G);
+  const steps = new Set();
+  for (let i = 1; i < spots.length; i++) {
+    const d = Math.hypot(spots[i].x - spots[i - 1].x, spots[i].y - spots[i - 1].y);
+    if (d < A.gap[1] + 0.01) steps.add(d.toFixed(1));
+  }
+  assert.ok(steps.size >= 6, `gaps along the path: ${[...steps].join(' ')}`);
+});

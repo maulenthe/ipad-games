@@ -31,7 +31,9 @@ const COALWAY = { light: '#6e5638', lightA: 0.50, dark: '#24211e', darkA: 0.55, 
   tracks: { color: '#3a2b1c', alpha: 0.35, width: 1.5, off: 0.20 }, curb: '#7f9a58', curbW: 0.07, curbShadow: 'rgba(60,45,25,0.35)',
   // ART AL2: a grass tuft of 3 strokes (len tiles, w px, fanned ± fan degrees away from the path) every gap tiles on both
   // edges, its foot on the grass curb; never at a gate (gateGap tiles), over water, a bridge or on another path line.
-  tuft: { color: '#6a8a4a', len: 0.12, w: 1.5, fan: 30, gap: [0.6, 1.0], gateGap: 1.2 } };
+  // POLISH Art 17.12. (Kohlental W9: „v v v“ – a seam, no grass): gap, length (lenMin–len) and fan per tuft from tileHash,
+  // every `pairEvery`-th tuft only 2 strokes.
+  tuft: { color: '#6a8a4a', len: 0.14, lenMin: 0.08, w: 1.5, fan: [20, 35], pairEvery: 4, gap: [0.8, 1.8], gateGap: 1.2 } };
 // ART AM „Eine festgefahrene Schlittenbahn, in den Schnee geschnitten“ (Art 17.12., chapter III by day): the keys of
 // GRAVEL without a curb (the edge stays the snow band) – rime and snow clods (light, ≤ 2 px), grit (dark), two deep
 // runner tracks. AM2 `wall`: the snow band becomes a wall – a blue shadow band inside the path on the edges whose wall

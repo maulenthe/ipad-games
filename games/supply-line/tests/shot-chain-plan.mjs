@@ -39,6 +39,13 @@ try {
   await page.waitForTimeout(800);
   const read = () => page.evaluate(() => document.querySelector('.tool-plan:not(.hidden)')?.textContent ?? null);
   console.log('plan', await read());
+  // POLISH QA 17.12. (Nordlager W4, flak): the button stood past the right edge of the plan.
+  console.log('overflow px', await page.evaluate(() => {
+    const p = document.querySelector('.tool-plan')?.getBoundingClientRect();
+    const b = document.querySelector('.tool-plan .plan-go')?.getBoundingClientRect();
+    const g = document.querySelector('.tool-plan .plan-go');
+    return p && b ? [Math.round(b.right - p.right), g.scrollWidth - g.clientWidth] : null; // [past the plan, text past the button]
+  }));
   await page.screenshot({ path: out });
   const n0 = await page.evaluate(() => window.__game.state.buildings.length);
   await page.evaluate(() => document.querySelector('.tool-plan .plan-go')?.click());

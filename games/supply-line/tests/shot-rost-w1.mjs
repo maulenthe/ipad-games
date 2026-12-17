@@ -41,6 +41,8 @@ try {
     await page.evaluate(() => [...document.querySelectorAll('.preview button, .preview .sgo')].find((x) => /Armbrust ›|Crossbow ›/.test(x.textContent))?.click());
     await page.waitForTimeout(1500);
     console.log('built:', await page.evaluate(() => window.__game.state.buildings.map((b) => b.type).join(',')));
+    // POLISH QA 17.12. (Kohlental W1): „Neu: Depot“ waits until the forecast says „✓ hält“ (taps 3: shown after the 2nd crossbow).
+    console.log('card:', await page.evaluate(() => document.querySelector('.unlock-card:not(.hidden) b')?.textContent ?? '-'));
   }
   console.log('call:', await page.evaluate(() => [...document.querySelectorAll('button')].find((x) => /Welle|wave/i.test(x.textContent) && /Gold|♥/.test(x.textContent))?.innerText.replace(/\s+/g, ' ') ?? '-'));
   console.log('ghost:', await page.evaluate(() => JSON.stringify(window.__game.ghost ?? null)?.slice(0, 200)));

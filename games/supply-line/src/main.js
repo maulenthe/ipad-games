@@ -878,13 +878,18 @@ let availableCache = null;
 // it explains the same step). A new match or a loaded save starts silently.
 let learnKey = null;
 let slopeFlashAt = -Infinity;
+/** The shown forecast of the next wave costs no ♥ („✓ hält“). */
+const holdsNext = () => { const f = nextForecast(); return !!f && !f.fatal && f.lives === 0; };
 function updateLearn() {
   const head = `${state.seed}|${state.mapId}`;
   const key = `${head}|${Object.keys(state.learned ?? {}).join()}`;
   if (key === learnKey) return;
   const silent = !learnKey || !learnKey.startsWith(`${head}|`);
-  learnKey = key;
   ui.setLearn({ research: !!learnBlock(state, 'research') });
+  // POLISH QA 17.12. (Kohlental W1: „Neu: Depot“ came right after the first crossbow and folded the preview – two lessons
+  // at once): before wave 1 the card waits until the forecast says „✓ hält“; a called wave queues it for the report.
+  if (!silent && !tutorialActive() && state.phase === 'build' && state.wave === 0 && !holdsNext()) return;
+  learnKey = key;
   if (silent || tutorialActive()) return;
   const stage = learnStages(state).filter((st) => state.learned[st.id]).pop();
   if (stage) {

@@ -569,19 +569,22 @@ export function edgeSpots(map, foot, gap, gateGap, len, seeds = [137, 131]) {
 
 function drawTufts(g, map, T, G) {
   const A = G.tuft;
-  const a = (A.fan * Math.PI) / 180;
   g.strokeStyle = A.color;
   g.lineWidth = A.w;
   g.lineCap = 'round';
   g.beginPath();
-  for (const s of tuftSpots(map, G)) {
-    for (const r of [-a, 0, a]) {
+  tuftSpots(map, G).forEach((s, i) => {
+    const cx = Math.floor(s.x * 4);
+    const cy = Math.floor(s.y * 4);
+    const len = A.lenMin + tileHash(cx, cy, 171) * (A.len - A.lenMin);
+    const a = ((A.fan[0] + tileHash(cx, cy, 173) * (A.fan[1] - A.fan[0])) * Math.PI) / 180;
+    for (const r of i % A.pairEvery === A.pairEvery - 1 ? [-a / 2, a / 2] : [-a, 0, a]) {
       const dx = s.nx * Math.cos(r) - s.ny * Math.sin(r);
       const dy = s.nx * Math.sin(r) + s.ny * Math.cos(r);
       g.moveTo(s.x * T, s.y * T);
-      g.lineTo((s.x + dx * A.len) * T, (s.y + dy * A.len) * T);
+      g.lineTo((s.x + dx * len) * T, (s.y + dy * len) * T);
     }
-  }
+  });
   g.stroke();
   g.lineCap = 'butt';
 }
