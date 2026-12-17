@@ -75,7 +75,9 @@ export function waveGainLines(state, b) {
   out.push([t('Welle {n}', { n: s.history.at(-1).wave }), dmg, ['damage']]);
   if (fire?.id === b.id) out.push([t('Brand'), t('{n} Gegner zugleich', { n: fire.foes }), ['burn']]);
   if (b.type in per) {
-    const own = t('{n} Schaden', { n: fmtNum(per[b.type]) });
+    // POLISH (QA 13.12.): with a second type the row names both („Flammenwerfer 10,7 · Armbrust 4,4“), so it does not read
+    // as the value of this one tower
+    const own = other ? `${def(b.type).name} ${fmtNum(per[b.type])}` : t('{n} Schaden', { n: fmtNum(per[b.type]) });
     out.push([t('Je Gold'), other ? `${own} · ${def(other).name} ${fmtNum(per[other])}` : own, ['damage']]);
   }
   return out;

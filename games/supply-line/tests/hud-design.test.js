@@ -35,7 +35,8 @@ test('top bar: resources left, the wave block alone in the middle, three buttons
 });
 
 test('upgrade card: the tier name is a line under the name, the button carries only the price', () => {
-  assert.match(ui, /box\.append\(el\('div', \{ class: 'psub' \}, p\.next\.name\)\)/);
+  // POLISH (QA 12.12.): empty when the value row below carries the same word („Durchschlag 0 → 4“)
+  assert.match(ui, /box\.append\(el\('div', \{ class: 'psub' \}, same \? '' : p\.next\.name\)\)/);
   assert.match(ui, /onclick: \(\) => handlers\.onTowerUpgrade\(id, i\),\s*\}, costs\[i\] = el\('span', \{ class: 'cost' \}\)\)\);/);
   assert.match(hud, /\.ctl-label \{ text-transform: none;/);
 });

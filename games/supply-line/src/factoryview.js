@@ -2,7 +2,7 @@
 // [input icon + stock bar] + [input …] → [output icon + stock bar], the rate once under the arrow.
 // The time per cycle and the recipe amounts wait behind „Details“. Pure: no DOM, no state access.
 import { CONFIG } from './config.js';
-import { t, LOCALE } from './i18n.js';
+import { t, LOCALE, low } from './i18n.js';
 
 const DEC = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
 
@@ -83,6 +83,7 @@ export function factoryWayView(w) {
     };
   };
   // What a way brings here: measured output against the full pace. Below `full` the factory waits for input.
+  const word = (g) => low(name(g)); // POLISH (QA 09.12.): goods inside an English sentence in lower case
   const gain = (way, tier) => {
     if (w.made === null) return { kind: 'none', text: P.measuring };
     const next = pace(tier);
@@ -92,12 +93,12 @@ export function factoryWayView(w) {
     if (tier.speed) {
       // Balance 10.12. (Ausgeschöpft): the field gives the same raw goods either way – Tempo moves output earlier, and the
       // late waves miss it. A warning, not a gain.
-      if (full && w.finite) return { kind: 'warn', text: t('Hier: gleich viel {good} aus dem Feld, nur früher – es versiegt', { good: name(out) }) };
-      return full ? { kind: 'rate', text: t('Hier: bis +{n} {good}/min, braucht +{m} {raw}/min', { n: n(next.out - now.out), good: name(out), m: n(next.in[0] - now.in[0]), raw: name(ins[0]) }) }
-        : { kind: 'none', text: t('Hier: kaum mehr – das Werk wartet auf {raw}', { raw: name(ins[0]) }) };
+      if (full && w.finite) return { kind: 'warn', text: t('Hier: gleich viel {good} aus dem Feld, nur früher – es versiegt', { good: word(out) }) };
+      return full ? { kind: 'rate', text: t('Hier: bis +{n} {good}/min, braucht +{m} {raw}/min', { n: n(next.out - now.out), good: word(out), m: n(next.in[0] - now.in[0]), raw: word(ins[0]) }) }
+        : { kind: 'none', text: t('Hier: kaum mehr – das Werk wartet auf {raw}', { raw: word(ins[0]) }) };
     }
-    return full ? { kind: 'none', text: t('Hier: spart {m} {raw}/min, gleich viel {good}', { m: n(now.in[0] - next.in[0]), raw: name(ins[0]), good: name(out) }) }
-      : { kind: 'rate', text: t('Hier: +{n} {good}/min aus demselben {raw}', { n: n(Math.min(next.out, (w.made * paid(cur)) / paid(tier)) - w.made), good: name(out), raw: name(ins[0]) }) };
+    return full ? { kind: 'none', text: t('Hier: spart {m} {raw}/min, gleich viel {good}', { m: n(now.in[0] - next.in[0]), raw: word(ins[0]), good: word(out) }) }
+      : { kind: 'rate', text: t('Hier: +{n} {good}/min aus demselben {raw}', { n: n(Math.min(next.out, (w.made * paid(cur)) / paid(tier)) - w.made), good: word(out), raw: word(ins[0]) }) };
   };
   const stages = 1 + W[w.branch ?? 0].tiers.length;
   const tier = W[w.branch ?? 0].tiers[w.level - 1];

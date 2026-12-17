@@ -24,7 +24,7 @@ export const BUILDINGS = {
         { radius: 6, throughput: 16, reach: 1, cost: 140, tech: 'depot2' },
         { radius: 7, throughput: 22, reach: 2, cost: 320, tech: 'depot2' },
       ] },
-      { name: 'Zeughaus', icon: '✦', desc: 'Alle Türme außer der Armbrust treffen härter. Das Netz bleibt klein.', skip: ['crossbow'], tiers: [
+      { name: 'Zeughaus', icon: '✦', desc: 'Schwere Türme (alle außer der Armbrust) treffen härter. Das Netz bleibt klein.', skip: ['crossbow'], tiers: [
         { radius: 4, throughput: 8, arms: 0.15, cost: 80, tech: null },
         { radius: 4, throughput: 10, arms: 0.3, cost: 140, tech: 'depot2' },
         { radius: 4, throughput: 12, arms: 0.45, cost: 320, tech: 'depot2' },

@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.370.3 – 2026-12-17 · Die Fenster sagen es genau
+- **Weg am HQ, Depot und Werk:** Nach dem Ausbau steht der gewählte Weg in der Meldung, z. B. „✦ Zeughaus · Stufe II“ oder „▦ Arsenal · Stufe III“, nicht nur „Auf Stufe II ausgebaut“.
+- **Depot-Lager:** Ist das Lager aus, heißt der Knopf „Lager einschalten“, und der Text sagt „Das Lager ist aus. Alle Munition geht direkt an die Türme.“ Vorher las sich „Lager aus“ wie „Lager voll“.
+- **Turm-Fenster, „Je Gold“:** Die Zeile nennt beide Türme, z. B. „Flammenwerfer 10,7 · Armbrust 4,4“. So liest sie sich nicht mehr als Wert dieses einen Turms.
+- **Ausbau-Karten:** Heißt die Stufe wie der Wert darunter (z. B. „Durchschlag“ über „Durchschlag 0 → 4“), steht das Wort nur einmal.
+- **Zeughaus:** Die Beschreibung nennt dieselbe Gruppe wie die Zahl: „Schwere Türme (alle außer der Armbrust) treffen härter.“
+- **Schild nach der Welle:** „⌂ 3 · nächstes Haus in 2 Wellen“ statt „nächstes in 2 Wellen“.
+- **Englisch:** „gold“ und Güter wie „wood“ und „bolts“ mitten im Satz klein, „+20 % damage“ überall mit Leerzeichen, und die Boss-Zeile sagt „damage each time it passes“ statt „per pass“.
+- Regeln, Gegner und Balance bleiben gleich.
+
 ## v0.370.2 – 2026-12-17 · Die Mine sagt, wann es reicht
 - **Gletscher, „Mine ›“:** Die Karte der Mine sagte „Schrapnell reicht“ und daneben „Flakwerk bekommt zu wenig Eisen“. Das las sich als Widerspruch. Jetzt steht „reicht mit diesem Bau“ und darunter „heute: Flakwerk bekommt zu wenig Eisen“. So sieht man: Heute fehlt das Eisen, mit der Mine reicht es. Auch auf Englisch („enough with this build“, „today: …“).
 - Regeln, Gegner und Balance bleiben gleich.

@@ -40,11 +40,11 @@ export function reportParts(m, onAlertTap) {
   return parts;
 }
 
-/** QA-Spaß 09.12.: „ · ⌂ 2 · nächstes in 1 Welle“ (or „ · ⌂ neu bewohnt“) after a held wave; '' without homes. */
+/** QA-Spaß 09.12.: „ · ⌂ 2 · nächstes Haus in 1 Welle“ (or „ · ⌂ neu bewohnt“) after a held wave; '' without homes. */
 export function homeChip(h) {
   if (!h) return '';
   if (h.fresh) return t(' · ⌂ neu bewohnt');
-  return h.next === 1 ? t(' · ⌂ {n} · nächstes in 1 Welle', { n: h.n }) : t(' · ⌂ {n} · nächstes in {k} Wellen', { n: h.n, k: h.next });
+  return h.next === 1 ? t(' · ⌂ {n} · nächstes Haus in 1 Welle', { n: h.n }) : t(' · ⌂ {n} · nächstes Haus in {k} Wellen', { n: h.n, k: h.next });
 }
 
 /** Bars: gold earned per wave (the last wave in gold), a red mark on waves that cost lives; empty slots for the waves to come. */

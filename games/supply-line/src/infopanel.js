@@ -8,6 +8,7 @@ import { hasIcon } from './icons.js';
 import { stripCss } from './hallview.js';
 import { fmt, costParts, iconCanvas, chainView, pathLayout, goodIcon, upgradeTree, demolishIcon, upChainRow, deltaList, DEC,
   TOWER_HEAD_LINES, DETAILS_LABEL } from './ui.js';
+import { mainDeltaRow } from './uiparts.js';
 
 /**
  * info = the panel element (ui.js places it); host = { handlers, syncMini, tuckReport }.
@@ -329,7 +330,9 @@ export function createInfoPanel(info, host) {
           const box = el('div', { class: `path${layout.done[i] ? ` done${p.nodes.length > 3 ? ' deep' : ''}` : layout.wide[i] ? ' wide' : ''}` },
             el('div', { class: 'path-head' }, el('b', {}, p.name), upgradeTree(p, i)));
           if (p.next) {
-            box.append(el('div', { class: 'psub' }, p.next.name));
+            // POLISH (QA 12.12., „Pierce“ twice): the tier name stays out when the value row below has the same word
+            const same = p.delta && mainDeltaRow(p.delta.rows)?.label.toLowerCase() === p.next.name.toLowerCase();
+            box.append(el('div', { class: 'psub' }, same ? '' : p.next.name));
             const chainEl = upChainRow(p.chain);
             // A known chain balance replaces the ammo chip – also when it suffices (Art 2026-12-02: no extra line).
             // Clean-Pass 2026-12-03: every slot exists in both paths (empty .dslot), so headline, bar, extra row,

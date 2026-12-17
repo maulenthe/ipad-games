@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.370.2',
+  version: '0.370.3',
 };
 
 export const CONFIG = {
@@ -667,7 +667,8 @@ export const CONFIG = {
       pathName: 'Netz', radiusLabel: 'Netzradius', radiusUnit: 'Felder', throughputLabel: 'Durchsatz', throughputUnit: 'Güter/s',
       // Depot store (Gesellschafter 07.12.): numbers per ammo good, one sentence what the store does.
       storeLabel: 'Lager', storeUnit: 'je Munition', storeNone: 'Kein Turm an diesem Depot. Das Lager bleibt leer.',
-      storeOn: 'Lager an', storeOff: 'Lager aus', storeOffTip: 'Das Lager nimmt nichts mehr an. Der Rest geht an die Türme.',
+      // POLISH (QA 09.12.): off, the button names the action, the text the state („Lager aus“ read as „Lager voll“)
+      storeOn: 'Lager an', storeOff: 'Lager einschalten', storeOffTip: 'Das Lager ist aus. Alle Munition geht direkt an die Türme.',
       storeTip: 'Füllt sich in ruhiger Zeit. Versorgt die Türme an diesem Depot zuerst.',
       hqStoreTip: 'Überschuss aller Werke. Depots und Türme holen hier nach.', // HQ-Lager im gleichen Bild (Paket C)
       armsLabel: 'Schwere Türme', armsUnit: '% Schaden', // Probe „HQ mit Weiche“: the Zeughaus bonus

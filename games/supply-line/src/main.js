@@ -480,16 +480,18 @@ const ui = createUI(document.getElementById('ui'), {
   onUpgrade(id, branch = 0) {
     // QA-Spaß 09.12. (Weiche 7/10): the tower spots a land stage of a way opens stay marked after the purchase
     const b = state.buildings.find((x) => x.id === id);
+    // POLISH (QA 09.12., HQ mit Weiche): the toast names the way the player took („✦ Zeughaus · Stufe II“)
+    const done = (level, w) => ui.showToast(w ? t('{way} · Stufe {n}', { way: `${w.icon} ${w.name}`, n: ROMAN[level] }) : t('Auf Stufe {n} ausgebaut', { n: ROMAN[level] }));
     if (b && def(b.type).recipe) { // Probe „Werk mit Weiche“: Tempo or Sparwerk
       const f = dispatch({ type: 'upgradeFactory', id, branch });
-      if (f.ok) ui.showToast(t('Auf Stufe {n} ausgebaut', { n: ROMAN[f.level] }));
+      if (f.ok) done(f.level, b.branch != null ? CONFIG.factoryWays[b.branch] : null);
       return;
     }
     const way = b && (b.branch != null || depotBranching(state, b)) ? b.branch ?? branch : null;
     const gain = way == null ? null : stageGain(state, b, way);
     const r = dispatch({ type: 'upgradeDepot', id, branch, spots: gain?.spots });
     if (!r.ok) return;
-    ui.showToast(t('Auf Stufe {n} ausgebaut', { n: ROMAN[r.level] }));
+    done(r.level, b.branch != null ? def(b.type).branches?.[b.branch] : null);
   },
   onLandChip() {
     const spots = landSpots();

@@ -24,7 +24,7 @@ test('bossHit: the hard line hits the colossus harder, the wide line does not', 
   assert.ok(sharp.passTo > sharp.passFrom * 1.5, `${sharp.passFrom} → ${sharp.passTo} per pass`);
   assert.match(bossLine(sharp).text, /^Gegen Dampfkoloss \(Panzerung 4\): ≈ [\d.]+ → [\d.]+ Schaden je Durchgang \(je Treffer 14 → 30\) · 1,9× so lange im Feuer$/);
   assert.equal(tr('en', 'Gegen {name} (Panzerung {a}): ≈ {pf} → {pt} Schaden je Durchgang', { name: 'steam colossus', a: 4, pf: '631', pt: '1,049' }),
-    'Against the steam colossus (armor 4): ≈ 631 → 1,049 damage per pass');
+    'Against the steam colossus (armor 4): ≈ 631 → 1,049 damage each time it passes');
   const hail = bossHit(s, 'crossbow', [1, 2], 1); // Bolzenhagel: more targets, the same bolt
   assert.equal(hail.hitTo, hail.hitFrom);
   const big = bossHit(s, 'mortar', [2, 1], 0); // Großkaliber

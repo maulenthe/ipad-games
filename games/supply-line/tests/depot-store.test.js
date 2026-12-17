@@ -112,7 +112,7 @@ test('the panel shows the store in numbers and the next stage as before → afte
     now: { radius: 3, throughput: 4, store: 12 }, next: { level: 2, cost: 50, radius: 4, throughput: 8, store: 24, tech: null } };
   const v = depotView({ ...base, store: { cap: 12, on: true, goods: [['bolts', 8]] } });
   assert.equal(v.store.button, 'Lager an');
-  assert.equal(depotView({ ...base, store: { cap: 12, on: false, goods: [] } }).store.button, 'Lager aus');
+  assert.equal(depotView({ ...base, store: { cap: 12, on: false, goods: [] } }).store.button, 'Lager einschalten');
   assert.deepEqual(v.store.rows, [{ good: 'bolts', text: '8 / 12' }]);
   assert.equal(v.store.label, 'Lager');
   assert.deepEqual(v.next.rows.at(-1), { key: 'store', label: 'Lager', from: 12, to: 24, unit: 'je Munition' });

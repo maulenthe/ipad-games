@@ -56,9 +56,9 @@ test('panel: „Welle n“ names the fire, „Je Gold“ compares with the best 
   assert.equal(fire[0], t('Brand'));
   assert.match(fire[1], /^9 /);
   assert.equal(per[0], t('Je Gold'));
-  assert.match(per[1], /6[,.]2 .* · .* 3[,.]5/);
+  assert.match(per[1], /^\D+ 6[,.]2 · \D+ 3[,.]5$/, 'POLISH QA 13.12.: both values carry their tower name');
   const cross = waveGainLines(s, s.buildings[1]);
-  assert.match(cross[1][1], /3[,.]5 .* · .* 6[,.]2/, 'own type first');
+  assert.match(cross[1][1], /^\D+ 3[,.]5 · \D+ 6[,.]2$/, 'own type first');
   assert.equal(cross.length, 2, 'only the fire tower names the fire');
   s.buildings.push(tower(4, 'mortar', 150)); // built after the wave
   assert.deepEqual(waveGainLines(s, s.buildings[3]), []);

@@ -534,5 +534,5 @@ export function goldPlanView(base, g, advice = true) {
   const ups = plan.ups.length === 1 ? t('1 Ausbau') : t('{n} Ausbauten', { n: plan.ups.length });
   const where = plan.towers === 1 ? t('an 1 Turm') : t('an {n} Türmen', { n: plan.towers });
   const then = res.lives === 0 ? t('dann ohne Verlust') : t('dann −{n} ♥', { n: res.lives });
-  return { id: plan.ups[0].id, text, note: `${ups} ${where} (${int(plan.cost)} Gold) · ${then}` };
+  return { id: plan.ups[0].id, text, note: `${ups} ${where} (${t('{n} Gold', { n: int(plan.cost) })}) · ${then}` };
 }

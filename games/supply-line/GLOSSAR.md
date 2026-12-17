@@ -155,6 +155,7 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 
 | Begriff | English | Bedeutung | Nicht verwenden |
 |---|---|---|---|
+| **Schwere Türme** | Heavy towers | Alle Türme außer der Armbrust. Das Zeughaus (Weg des HQ) macht ihren Schaden größer. | Große Türme, Kanonen |
 | **Welle** | Wave | Gruppe von Gegnern, die nacheinander den Pfad entlanglaufen. | Angriff, Runde |
 | **Bauphase** | Build phase | Zeit zwischen zwei Wellen. Ein Countdown läuft. Fabriken arbeiten weiter. | Pause |
 | **Welle rufen** | Call wave | Die nächste Welle vor Ablauf des Countdowns starten. | Welle starten (im Spieltext) |

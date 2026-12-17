@@ -135,7 +135,7 @@ test('homes: a new home shows „Neu bewohnt“ for 3 s (past the chip); homes o
   // the chip and the rule in the report (ui.js), both languages
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/reportview.js', import.meta.url), 'utf8');
   const en = readFileSync(new URL('../src/lang/en.js', import.meta.url), 'utf8');
-  for (const de of [' · ⌂ neu bewohnt', ' · ⌂ {n} · nächstes in 1 Welle', ' · ⌂ {n} · nächstes in {k} Wellen', '⌂ Alle {k} Wellen ohne Verlust zieht eine Familie in ein Haus nahe dem HQ.']) {
+  for (const de of [' · ⌂ neu bewohnt', ' · ⌂ {n} · nächstes Haus in 1 Welle', ' · ⌂ {n} · nächstes Haus in {k} Wellen', '⌂ Alle {k} Wellen ohne Verlust zieht eine Familie in ein Haus nahe dem HQ.']) {
     assert.ok(ui.includes(`'${de}'`), de);
     assert.ok(en.includes(`'${de}':`), `EN: ${de}`);
   }
