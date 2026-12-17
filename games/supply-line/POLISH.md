@@ -5,6 +5,7 @@ Eine Zeile je Befund (verwandte Befunde in einer Zeile). Volltexte mit Messwerte
 Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = größte Wirkung). Format: `- [ ] (Quelle, Datum) Befund – Vorschlag`
 
 ## Offen
+- [ ] (Art, 2026-12-17) Eisenkessel W5 (v0.368.9, 1180 × 820, `shot-convoy.mjs … de 18`): Das Front-Schild „Südfront“ liegt unter der Bauleiste, man liest nur „lfront“. – Vorschlag: Front-Schilder wie Tor-Schilder an den freien Rand über der Bauleiste rücken (Z2).
 - [ ] (QA, 2026-12-17) Kohlental W10 mit echtem Gold (v0.368.7, Bot `LAB_K`, 89 Gold): Nach dem Depot (49 Gold) bietet die Vorschau weiter „Armbrust ›“ an; ein Tipp zeigt nur „Nicht genug Gold (50 benötigt)“. – Vorschlag: „Armbrust ›“ grau mit „fehlt 1 Gold“, oder die Zeile nennt, was dein Gold heute zahlt.
 - [ ] (QA, 2026-12-17) Kohlental W10 (v0.368.7): Die Vorschau sagt „Prognose: knapp · −7 bis −8 ♥“. Bei 8 von 20 ♥ ist das nicht knapp. – Vorschlag: „knapp“ nur, wenn die Spanne 0 enthält (z. B. „0 bis −1 ♥“).
 - [ ] (QA, 2026-12-17) Kohlental nach W10 (v0.368.7): Die Zeile steht einige Sekunden als „Luftschutz 0 · Flieger kommen mit 68 von 68 HP an“ und springt dann auf „Luftschutz 0 von ≈3 · Depot + 3 Armbrüste ≈ 190 Gold“. – Vorschlag: Bis das Ziel da ist „von … rechnet“ zeigen, damit die Zeile nicht springt.
