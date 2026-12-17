@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { CONFIG } from '../src/config.js';
 import { addWaiting, capacity } from '../src/sim/demand.js';
 import { fleetForecast, priceForecast, routeForecast } from '../src/sim/route-forecast.js';
 import { routeProfit } from '../src/sim/finance.js';
@@ -272,4 +273,43 @@ test('the seat advice is one tap: the button leases exactly the quoted plane and
   state.cash = 0;
   assert.equal(unseatedFix(routeId, queuePlaneOffer(state, route)), null);
   assert.equal(unseatedFix(routeId, null), null);
+});
+
+test('a queue the planes of today fly away soon gets no plane button; otherwise the button shows its profit effect', async () => {
+  const { createNewGame: realGame } = await import('../src/sim/state.js');
+  const { queueClears, unseatedAdvice, unseatedFix } = await import('../src/sim/price-advice.js');
+  const state = realGame('free', 1);
+  const { routeId } = act(state, { type: 'openRoute', a: 'BER', b: 'PAR' });
+  act(state, { type: 'addPlane', routeId, planeType: 'turboprop' });
+  const route = state.routes.find(item => item.id === routeId);
+  state.airports.BER.waiting = [];
+  state.airports.PAR.waiting = [];
+  addWaiting(state.airports.BER, 'PAR', 'PAR', capacity('BER', state) - 10, state.day);
+  // One plane, demand above its seats: the queue never shrinks, so the button offers a plane and its effect.
+  const tight = routeForecast(state, route);
+  assert.ok(tight.unseated > 0);
+  assert.equal(tight.clearDays, null, 'more travellers arrive than seats leave');
+  assert.equal(queueClears(tight), false);
+  const offer = queuePlaneOffer(state, route);
+  const { before, after } = fleetForecast(state, route, offer.type, { leased: true });
+  assert.equal(offer.profitBefore, before.profit);
+  assert.equal(offer.profitAfter, after.profit);
+  const fix = unseatedFix(routeId, offer);
+  assert.match(fix.effect, /^Gewinn pro Tag [+−][\d.]+ € → [+−][\d.]+ €$/);
+  // Second plane: free seats every day, the queue is gone within the limit.
+  act(state, fix.action);
+  const eased = routeForecast(state, route);
+  assert.ok(eased.unseated > 0, 'some still wait today');
+  assert.ok(eased.clearDays >= 2 && eased.clearDays <= CONFIG.queueAdvice.clearDays);
+  assert.equal(queueClears(eased), true);
+  const text = unseatedAdvice(eased.unseated, null, eased.clearDays);
+  assert.match(text, /fliegen alle innerhalb von \d Tagen ab\. Ein weiteres Flugzeug ist nicht nötig\.$/);
+  assert.doesNotMatch(text, /leasen|Hangar|Preis/);
+  // A full terminal loses travellers meanwhile: then the plane offer stays.
+  state.airports.BER.full = true;
+  assert.equal(queueClears(routeForecast(state, route)), false);
+  // Nobody waiting: nothing to clear.
+  state.airports.BER.full = false;
+  state.airports.BER.waiting = [];
+  assert.equal(routeForecast(state, route).clearDays, 0);
 });

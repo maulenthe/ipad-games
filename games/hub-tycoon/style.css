@@ -107,6 +107,7 @@ canvas#game { position: fixed; inset: 0; display: block; touch-action: none; }
 .btn.accent { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-white); }
 .btn.ghost { background: transparent; box-shadow: none; color: var(--c-inkSoft); }
 .btn.wide { display: block; width: 100%; margin: 10px 0 0; }
+.btn .btn-sub { display: block; margin-top: 2px; font-size: 13px; font-weight: 500; opacity: .85; }
 .btn.danger { border-color: var(--c-danger); color: var(--c-danger); box-shadow: none; }
 .btn:disabled { opacity: .4; }
 
@@ -604,7 +605,7 @@ textarea {
 .calc { display: grid; grid-template-columns: 1fr auto auto; gap: 5px 14px; align-items: baseline; margin: 0 0 10px; font-size: 15px; }
 .calc > b, .calc > small { text-align: right; white-space: nowrap; }
 .calc small { color: var(--c-inkSoft); font-size: 12px; }
-.calc .calc-note { grid-column: 1 / -1; margin-top: -5px; text-align: left; }
+.calc .calc-note { grid-column: 1 / -1; margin-top: -5px; text-align: left; white-space: normal; }
 .calc .calc-total { padding-top: 5px; border-top: 1px solid var(--c-panelLine); font-size: 17px; font-weight: 800; }
 .calc b.bad { color: var(--c-danger); }
 .calc b.good { color: var(--c-good); }

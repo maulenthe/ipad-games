@@ -89,8 +89,20 @@ function routeWeek(state, route, planes, price = route.price) {
   const queued = Math.floor(Math.min(waitA, Math.max(0, seats / 2 - boardedA)) + Math.min(waitB, Math.max(0, seats / 2 - boardedB)));
   return { price, ticket, demand, diverted, seats, load: seats ? Math.round(100 * passengers / seats) : 0, passengers,
     fullTerminals: fullRouteTerminals(state, route), waiting: waitA + waitB, queued, unseated: waitA + waitB - queued,
+    clearDays: clearDays([[waitA, seats / 2 - boardedA], [waitB, seats / 2 - boardedB]]),
     flights: Math.round(flights), flightCosts, fixed, revenue, costs, profit: revenue - costs,
     todayProfit: revenue + queued * ticket - costs };
+}
+
+/** Days until everyone waiting has flown with these seats: 0 = nobody waits, null = the queue never shrinks. */
+function clearDays(directions) {
+  let most = 0;
+  for (const [waiting, spare] of directions) {
+    if (waiting <= 0) continue;
+    if (spare <= 0) return null;
+    most = Math.max(most, Math.ceil(waiting / spare));
+  }
+  return most;
 }
 
 /** Forecast for the route as it flies now. */

@@ -1,5 +1,5 @@
 // Player-facing advice based only on the route's price forecasts.
-import { int, money } from './format.js';
+import { days, int, money } from './format.js';
 import { CONFIG } from '../config.js';
 import { canServe, planeCosts, planeUnlocked } from './fleet.js';
 import { fleetForecast } from './route-forecast.js';
@@ -26,7 +26,8 @@ export function queuePlaneOffer(state, route) {
   const idle = state.planes.find(plane => plane.route === null && canServe(route, CONFIG.planes[plane.type]));
   if (idle) {
     const { before, after } = fleetForecast(state, route, idle.type, { idle });
-    return { type: idle.type, name: CONFIG.planes[idle.type].name, seats: after.seats - before.seats, kind: 'hangar' };
+    return { type: idle.type, name: CONFIG.planes[idle.type].name, seats: after.seats - before.seats, kind: 'hangar',
+      profitBefore: before.profit, profitAfter: after.profit };
   }
   const candidates = Object.entries(CONFIG.planes)
     .filter(([, model]) => planeUnlocked(state, model) && canServe(route, model))
@@ -36,12 +37,20 @@ export function queuePlaneOffer(state, route) {
   const { before, after } = fleetForecast(state, route, type, { leased: true });
   const { signing, leaseWeek, maintenance } = planeCosts(state, type);
   return { type, name: model.name, seats: after.seats - before.seats, kind: 'lease', signing,
-    perDay: leaseWeek + maintenance, affordable: state.cash >= signing };
+    perDay: leaseWeek + maintenance, affordable: state.cash >= signing, profitBefore: before.profit, profitAfter: after.profit };
 }
 
-/** Route verdict for passengers without a seat: name only the steps the player can take now. */
-export function unseatedAdvice(unseated, offer) {
+/** The planes of today fly the queue away soon (and no terminal overflows meanwhile): no extra plane needed. */
+export const queueClears = plan => plan.unseated > 0 && !plan.fullTerminals.length
+  && plan.clearDays !== null && plan.clearDays <= CONFIG.queueAdvice.clearDays;
+
+/**
+ * Route verdict for passengers without a seat: name only the steps the player can take now.
+ * With `clearDays` the queue clears by itself, so the verdict says when instead of offering a plane.
+ */
+export function unseatedAdvice(unseated, offer, clearDays = null) {
   const head = `${int(unseated)} Wartende finden heute keinen Sitz.`;
+  if (clearDays) return `${head} Mit den Flugzeugen von heute fliegen alle innerhalb von ${days(clearDays, true)} ab. Ein weiteres Flugzeug ist nicht nötig.`;
   const seats = offer ? `+${int(offer.seats)} Sitze pro Tag` : '';
   if (offer?.kind === 'hangar') return `${head} Ein ${offer.name} aus dem Hangar bringt ${seats}. Oder erhöhe den Preis.`;
   if (offer?.affordable) return `${head} Ein geleaster ${offer.name} bringt ${seats}. Oder erhöhe den Preis.`;
@@ -49,13 +58,16 @@ export function unseatedAdvice(unseated, offer) {
   return `${head} Erhöhe den Preis.`;
 }
 
-/** The advice as one tap: the action and its button label, or null when no plane is in reach today. */
+const signedEuro = n => (n < 0 ? '−' : '+') + int(Math.abs(n)) + ' €';
+
+/** The advice as one tap: the action, its button label and its effect on the route's profit, or null when no plane is in reach today. */
 export function unseatedFix(routeId, offer) {
+  const effect = offer && `Gewinn pro Tag ${signedEuro(offer.profitBefore)} → ${signedEuro(offer.profitAfter)}`;
   if (offer?.kind === 'hangar') {
-    return { label: `${offer.name} einsetzen · aus dem Hangar`, action: { type: 'addPlane', routeId, planeType: offer.type } };
+    return { label: `${offer.name} einsetzen · aus dem Hangar`, effect, action: { type: 'addPlane', routeId, planeType: offer.type } };
   }
   if (offer?.affordable) {
-    return { label: `${offer.name} leasen · ${money(offer.signing)}`, action: { type: 'addPlane', routeId, planeType: offer.type, leased: true } };
+    return { label: `${offer.name} leasen · ${money(offer.signing)}`, effect, action: { type: 'addPlane', routeId, planeType: offer.type, leased: true } };
   }
   return null;
 }

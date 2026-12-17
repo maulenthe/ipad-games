@@ -22,7 +22,7 @@ import { fanFactor, rewardText, wishesAt, wishText } from './sim/wishes.js';
 import { nextHop } from './sim/network.js';
 import { row, exactPrice, routeName, planePreview, signed } from './panel-kit.js';
 import { rivalCard } from './price-panel.js';
-import { queuePlaneOffer, unseatedAdvice, unseatedFix } from './sim/price-advice.js';
+import { queueClears, queuePlaneOffer, unseatedAdvice, unseatedFix } from './sim/price-advice.js';
 
 function symbol(cityId) {
   return symbolIcon(cityId);
@@ -252,7 +252,8 @@ export function routePanel(state, routeId, ctx) {
   const upcoming = rivalNotice(state);
   const rivalWeeks = upcoming && pairKey(r.a, r.b) === pairKey(upcoming.a, upcoming.b) ? upcoming.weeks : null;
   const weeklySeats = seatsPerWeek(r, planes, state);
-  const offer = planes.length && plan.unseated ? queuePlaneOffer(state, r) : null;
+  const clears = queueClears(plan);
+  const offer = planes.length && plan.unseated && !clears ? queuePlaneOffer(state, r) : null;
   const key = JSON.stringify([r.id, offer, fleet.map((p) => [p.id, p.type, p.leased, p.pending?.id, p.refit, p.canMove]), openDetails.has('route'),
     options, wAB, wBA, lw, ctx.confirmClose, demand, weeklySeats, state.development.upgrades, r.price, plan, fullAt, monthNo, monthly, rival, rivalWeeks, diverted,
     rivalDaysLeft(state)]);
@@ -260,7 +261,7 @@ export function routePanel(state, routeId, ctx) {
     const waiting = wAB + wBA;
     // One verdict for the route: do the seats fit the demand?
     const verdict = planes.length === 0 ? ['bad', 'Kein Flugzeug. Hier wartet man vergeblich.']
-      : plan.unseated ? ['warn', unseatedAdvice(plan.unseated, offer)]
+      : plan.unseated ? [clears ? '' : 'warn', unseatedAdvice(plan.unseated, offer, clears ? plan.clearDays : null)]
       : fullAt ? ['warn', `Terminal ${CITY[fullAt].name} ist voll: Neue Reisende gehen verloren. Auf dieser Route hat jeder Wartende einen Sitz.`]
       : SEAT_VERDICT[seatVerdict(weeklySeats, demand)];
     const fix = plan.unseated ? unseatedFix(r.id, offer) : null;
@@ -273,7 +274,8 @@ export function routePanel(state, routeId, ctx) {
         el('span', { class: 'big' }, int(waiting)), ' warten',
         el('span', { class: 'muted' }, ` · ${int(dist)} km · ${int(demand)} wollen pro Tag fliegen`)),
       el('p', { class: 'route-verdict ' + verdict[0] }, verdict[1]),
-      fix ? el('button', { class: 'btn wide accent', 'data-advice-fix': '', onclick: () => ctx.dispatch(fix.action) }, fix.label) : null,
+      fix ? el('button', { class: 'btn wide accent', 'data-advice-fix': '', onclick: () => ctx.dispatch(fix.action) },
+        fix.label, el('small', { class: 'btn-sub' }, fix.effect)) : null,
       planes.length ? routeCalc(plan, lw) : null,
       el('button', { class: 'btn wide', 'data-price-preview': '', onclick: () => ctx.openPrice(r.id) },
         `Ticketpreis ändern · ${exactPrice(plan.ticket)}`),

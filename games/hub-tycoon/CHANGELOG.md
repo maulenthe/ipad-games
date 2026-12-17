@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.68.0 · 2026-12-17 · Der Rat weiß, wann es reicht
+
+- Fliegen die Wartenden mit deinen Flugzeugen in wenigen Tagen alle ab, sagt das Routenfenster das jetzt: „43 Wartende finden heute keinen Sitz. Mit den Flugzeugen von heute fliegen alle innerhalb von 2 Tagen ab. Ein weiteres Flugzeug ist nicht nötig.“ Dann gibt es keinen Knopf, der dich zum nächsten Flugzeug lockt.
+- Bietet der Rat ein Flugzeug an, zeigt der Knopf vorher, was es mit dem Gewinn macht: „Turboprop leasen · 15 Tsd. €“ und darunter „Gewinn pro Tag +35.323 € → +15.546 €“. So siehst du, ob es sich lohnt oder ob ein höherer Preis besser ist.
+- Ist ein Terminal voll, bleibt das Angebot: Dort gehen sonst Reisende verloren.
+- Die Zeile unter „Fluggäste“ ist nicht mehr abgeschnitten; sie bricht um.
+
 ## v0.67.0 · 2026-12-17 · Der Rat ist ein Knopf
 
 - Finden Wartende keinen Sitz, steht direkt unter dem Rat ein Knopf: „Turboprop leasen · 15 Tsd. €“. Ein Tipp least genau dieses Flugzeug und setzt es auf die Route. Du musst nichts mehr unten im Fenster suchen.
