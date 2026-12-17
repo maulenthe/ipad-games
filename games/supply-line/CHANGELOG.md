@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.369.1 – 2026-12-17 · Die Vorschau sagt nur, was stimmt
+- **„knapp“ heißt jetzt wirklich knapp:** Nur wenn die Welle vielleicht gar kein ♥ kostet, steht „Prognose: knapp · 0 bis −2 ♥“. Kostet sie sicher Leben, steht nur die Zahl: „Prognose: −7 bis −8 ♥“.
+- **Der Knopf nennt, was dein Gold noch nicht bezahlt:** Reicht das Gold nicht für den vorgeschlagenen Bau, steht grau „Armbrust › · fehlt 1 Gold“. Ein Tipp zeigt weiter den Platz.
+- **Kohlental, Luftschutz:** Solange das Spiel das Ziel noch rechnet, steht „Luftschutz 0 · Ziel rechnet …“. Die Zeile springt nicht mehr von „Flieger kommen mit 68 von 68 HP an“ auf das Ziel. Der Knopf heißt von Anfang an „Depot ›“, wenn das Depot zuerst kommt.
+- **Welle 1:** Läufer sind in der ersten Welle „neu“, nicht mehr „mehr als je zuvor“. Kommen später viel mehr Läufer, sagt die Vorschau es weiter.
+- **Eisenkessel:** Der Name „Südfront“ steht nicht mehr halb unter der Bauleiste, sondern ganz darüber.
+- Regeln, Gegner und Balance bleiben gleich.
+
 ## v0.369.0 – 2026-12-17 · Ein Feldweg, über den die Kohle fuhr
 - **Kapitel I bei Tag (Kohlental, Messingküste, Kupferschlucht, Rostfluss, Eisenkessel):** Der Weg der Gegner ist kein glatter brauner Balken mehr, sondern ein Feldweg: dunkler Lehm mit Erdklumpen und Kohlestaub, zwei Radspuren je Bahn und ein grüner Grasrand statt der Randlinie.
 - **Grasbüschel** stehen an beiden Rändern des Wegs, nie auf dem Weg, nie am Tor und nie an Wasser oder Brücke.

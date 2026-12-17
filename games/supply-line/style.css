@@ -1488,6 +1488,7 @@ textarea {
    built like the warning card. .sgo must not take the generic `.chip span { flex: 1 }` (it took half the row). */
 .preview .chip.supply.go b { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .preview .chip.supply.go .sgo { flex: 0 0 auto; margin-left: auto; color: var(--brass); font-weight: 600; font-size: var(--fs-label); white-space: nowrap; }
+.preview .chip.supply.go .sgo.poor { color: var(--muted); font-weight: 500; } /* POLISH (QA 17.12.): the gold does not pay it yet */
 .preview .chip.supply.go:active { filter: brightness(1.2); }
 /* Ernte 07.12.: the change of the forecast after the last build („+5 ♥“) beside the head, for a few seconds. */
 /* the head gives up its growth while the badge stands beside it (one line: head, badge, „Zeigen ›“) */

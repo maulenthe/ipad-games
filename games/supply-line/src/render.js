@@ -38,6 +38,7 @@ import { t } from './i18n.js';
 import { applyCamera } from './engine/camera.js';
 import { beginStamps, stamp, stampsOn } from './stamp.js';
 import { createGroundCache } from './groundcache.js';
+import { pillY } from './gatesign.js';
 import { getMap, TERRAIN } from './sim/map.js';
 import { getNetwork, def, centerOf, netRadius, linkMid } from './sim/network.js';
 import { gapText } from './netgap.js';
@@ -1031,7 +1032,7 @@ export function createRenderer(canvas) {
     drawAirway(ctx, state, map, T, cam.zoom, now, view.ghost); // Luftweg + flak cover (QA-Spaß 05.12.)
     if (view.showNet) drawNetwork(state, getNetwork(state), view, T, vr, map);
     drawCover(view.cover, T);
-    drawPierNames(map, view.signRoutes, T, cam);
+    drawPierNames(map, view.signRoutes, T, cam, view.labelBox);
     drawStormMarks(state, map, T, now);
   }
 
@@ -1155,14 +1156,6 @@ export function createRenderer(canvas) {
       if (label) labelQ.push({ gap: true, prio: 1, text: label, x: x + s / 2, y: pillY(y - size * 1.05, size * 0.75, cam, box), edge: THEME.danger, size });
     }
     ctx.restore();
-  }
-
-  /** World y of a map label of half height h (world units), moved into the screen band box { top, bottom } (px). */
-  function pillY(y, h, cam, box) {
-    if (!box || !cam) return y;
-    const top = cam.y + (box.top - cam.viewH / 2) / cam.zoom + h;
-    const bottom = cam.y + (box.bottom - cam.viewH / 2) / cam.zoom - h;
-    return bottom < top ? y : Math.min(bottom, Math.max(top, y));
   }
 
   /** Netz verständlich Teil 3: towers whose ammo runs out soon carry „~40 s“ in amber above them. */

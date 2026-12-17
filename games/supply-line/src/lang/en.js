@@ -274,7 +274,8 @@ export const EN = {
       },
     },
     preview: { trait: { air: 'flies', fast: 'fast', armor: 'Armor {n}', shield: 'Shield {n}', heal: 'heals neighbours', cut: 'cuts a link', jam: 'jams a depot', slow: 'stops carriers', convoy: 'costs no ♥ · loot', leak: 'costs {n} ♥', plain: 'standard enemy' },
-      danger: { runner: 'more than ever before', swarm: 'single shots fall behind', beetle: 'bolts bounce off',
+      surgeDanger: { runner: 'more than ever before' },
+      danger: { swarm: 'single shots fall behind', beetle: 'bolts bounce off',
         shield: 'the shield soaks the first hits' },
       dangerAir: { flyer: 'only {list} hit them', airship: 'only {list} hit it' } },
     // Plural names in build advice („+3 Sägewerke“, sim/supply.js fixPart).
@@ -1490,6 +1491,8 @@ export const EN = {
     '{enemies} brechen durch': '{enemies} break through',
     'Luftschutz {n} von ≈{m}': 'Air cover {n} of ≈{m}',
     'Luftschutz {n}': 'Air cover {n}',
+    'Ziel rechnet …': 'goal computing …',
+    '{name} › · fehlt {n} Gold': '{name} › · {n} gold short',
     'Depot + {k} {towers} ≈ {cost} Gold': 'depot + {k} {towers} ≈ {cost} gold',
     '{enemies} fallen vor dem Tor': '{enemies} fall before the gate',
     '{enemies} kommen mit {hp} von {max} HP an': '{enemies} arrive with {hp} of {max} HP',

@@ -307,7 +307,8 @@ const fc = { job: null, key: '', jobKey: '', shownKey: '', of: null, check: 0, n
    * of 6 more hold), depot: they need the depot at the line first. null while unknown.
    */
   function airNeed() {
-    return an.shown ? { need: an.shown.need, depot: an.shown.depot } : null;
+    if (an.shown) return { need: an.shown.need, depot: an.shown.depot };
+    return an.job ? { need: null, depot: an.job.depot, pending: true } : null; // POLISH (QA 17.12.): measured, no goal yet
   }
 
   /** POLISH 1.1: the gold plan chip of the preview ({ id, text, note }) or null. */

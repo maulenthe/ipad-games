@@ -148,8 +148,9 @@ export function createCamView(cam, host) {
   }
 
   /** QA 2026-12-05 (Eisgang W8): screen band for the gap labels on the map – under the top bar, above the build bar. */
+  // POLISH (Art 17.12., Eisenkessel W5): the front names on maps with piers use the same band.
   function gapLabelBox() {
-    if (!netGaps(state).some((g) => g.spot)) return null;
+    if (!getMap(state.mapId).piers && !netGaps(state).some((g) => g.spot)) return null;
     const m = CONFIG.camera.freeMargin;
     const bottoms = ['.build-tabs', '.build-bar'].map((sel) => rectOf(sel)?.top ?? cam.viewH);
     return { top: (rectOf('.hud-bar')?.bottom ?? 0) + m, bottom: Math.min(cam.viewH, ...bottoms) - m };

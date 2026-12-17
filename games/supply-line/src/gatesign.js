@@ -110,3 +110,11 @@ export function signHalfW(textW, kind = 'gate') {
   const parts = 2 * (S.pad + S.border) + S.arrow + S.gap + (kind === 'entry' ? 0 : S.heart + S.gap);
   return Math.ceil((parts + textW) / 2);
 }
+
+/** World y of a map label of half height h (world units), moved into the screen band box { top, bottom } (px). */
+export function pillY(y, h, cam, box) {
+  if (!box || !cam) return y;
+  const top = cam.y + (box.top - cam.viewH / 2) / cam.zoom + h;
+  const bottom = cam.y + (box.bottom - cam.viewH / 2) / cam.zoom - h;
+  return bottom < top ? y : Math.min(bottom, Math.max(top, y));
+}

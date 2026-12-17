@@ -23,7 +23,7 @@ export function createFreshMarks(host) {
         else if (surge.includes(it.type)) it.surge = true;
         else continue;
         advise ??= host.advise();
-        it.line = threatLine(state, it.type, advise);
+        it.line = threatLine(state, it.type, advise, !!it.surge);
       }
       return items;
     },

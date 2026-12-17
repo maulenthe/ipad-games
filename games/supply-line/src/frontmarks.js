@@ -4,15 +4,16 @@ import { CONFIG } from './config.js';
 import { THEME } from './theme.js';
 import { gateSpot, exitRoute } from './sim/map.js';
 import { waveStorms } from './sim/waves.js';
-import { pierLabelX } from './gatesign.js';
+import { pierLabelX, pillY } from './gatesign.js';
 
 export function createFrontMarks(ctx, { zoom, gapPill }) {
   /**
    * Pier names (maps with several routes; the wave preview counts the enemies per pier). QA 2026-12-02 (Eisenkessel):
    * every front has one readable name. A route whose entrance has a sign at the screen edge (signRoutes) shows no
-   * name on the map; else the name stands whole inside the view (pierLabelX).
+   * name on the map; else the name stands whole inside the view (pierLabelX). POLISH (Art 17.12., Eisenkessel W5: only
+   * „lfront“ showed under the build bar): box = the screen band between top bar and build bar – the name stays in it.
    */
-  function drawPierNames(map, signRoutes, T, cam) {
+  function drawPierNames(map, signRoutes, T, cam, box) {
     if (!map.piers) return;
     const half = cam.viewW / 2 / cam.zoom;
     const margin = CONFIG.gateSign.labelMargin / cam.zoom;
@@ -21,6 +22,7 @@ export function createFrontMarks(ctx, { zoom, gapPill }) {
     ctx.font = `700 ${Math.round(Math.max(T * 0.36, CONFIG.gateSign.labelPx / cam.zoom))}px ${THEME.font}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+    const h = Math.max(T * 0.36, CONFIG.gateSign.labelPx / cam.zoom) * 0.6;
     // ART Y (13.12.): by day the light name gets a dark halo – it stands on meadow and on water.
     const halo = map.day ? THEME.pierHalo : null;
     if (halo) { ctx.strokeStyle = halo.color; ctx.lineWidth = halo.w / cam.zoom; ctx.lineJoin = 'round'; }
@@ -28,8 +30,9 @@ export function createFrontMarks(ctx, { zoom, gapPill }) {
       if (signRoutes?.includes(route)) return;
       const halfW = ctx.measureText(p.name).width / 2;
       const x = pierLabelX(p.label[0] * T, halfW, cam.x - half + margin, cam.x + half - margin);
-      if (halo) ctx.strokeText(p.name, x, p.label[1] * T);
-      ctx.fillText(p.name, x, p.label[1] * T);
+      const y = pillY(p.label[1] * T, h, cam, box);
+      if (halo) ctx.strokeText(p.name, x, y);
+      ctx.fillText(p.name, x, y);
     });
     ctx.textBaseline = 'alphabetic';
   }

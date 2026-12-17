@@ -28,7 +28,7 @@ test('the preview asks for advice only outside the tutorial and with a forecast 
   // Erstspieler-Pass 2026-12-03: … and never an upgrade path while upgrades are locked (first-match.test.js).
   // QA 04.12.: … and never a tower while the forecast says the ammo runs short (dry, qa-dry-cut.test.js).
   assert.match(main, /enemyAdvise\(tutorialActive\(\), forecastLoss\(state\), duelAdvice\(\) || nextForecast\(\)\?\.air,\s*!!learnBlock\(state, 'upgrade'\), !!\(fc\.shown && fc\.shown\.wave === state\.wave \+ 1 && !fc\.shown\.ok\)\)/);
-  assert.match(main, /threatLine\(state, it\.type, advise\)/); // Ernte 08.12.: enemyLine with the danger first (hints.js)
+  assert.match(main, /threatLine\(state, it\.type, advise, !!it\.surge\)/); // Ernte 08.12.: enemyLine with the danger first (hints.js)
   assert.match(main, /fc\.shown\.lives > 0/);
 });
 

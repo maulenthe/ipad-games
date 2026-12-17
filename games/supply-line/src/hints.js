@@ -165,8 +165,9 @@ export function enemyLine(state, type, advise = true) {
  * Ernte 08.12. („Keine Welle ohne Wahl“): the line of a new or surging type in the preview – its danger in words first
  * (CONFIG.preview.danger), then its traits and, with advice, the counter. Types without a danger text keep enemyLine.
  */
-export function threatLine(state, type, advise = true) {
-  const danger = CONFIG.preview.dangerAir?.[type] ? airDanger(state, type) : CONFIG.preview.danger[type];
+export function threatLine(state, type, advise = true, surge = false) {
+  const P = CONFIG.preview;
+  const danger = P.dangerAir?.[type] ? airDanger(state, type) : (surge && P.surgeDanger[type]) || P.danger[type];
   if (!danger) return enemyLine(state, type, advise);
   // The danger already says „fliegt“ and „schnell“ in other words – the line keeps the numbers.
   // QA 07.12. (Frostsee W8: „baue Flak“ led into a defeat): the line names the danger only, never a build – the

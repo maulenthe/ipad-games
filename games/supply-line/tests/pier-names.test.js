@@ -29,7 +29,7 @@ test('the map name stands whole inside the view', () => {
 
 test('render draws the pier names each frame with the sign routes from main', () => {
   const render = readFileSync(new URL('../src/render.js', import.meta.url), 'utf8');
-  assert.match(render, /drawPierNames\(map, view\.signRoutes, T, cam\);/);
+  assert.match(render, /drawPierNames\(map, view\.signRoutes, T, cam, view\.labelBox\);/); // Art 17.12.: in the band above the build bar
   assert.doesNotMatch(render, /for \(const p of map\.piers\) g\.fillText/);
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   const watch = readFileSync(new URL('../src/mapwatch.js', import.meta.url), 'utf8'); // Code-Atlas Scheibe 15

@@ -22,10 +22,13 @@ import { trialSpot } from './sim/trial.js';
  * „Armbrust ›“ picks (src/airneed.js) – it shows from 0 guards on and stays when the player takes those tiles.
  * null without arrival data.
  */
-export function airGuardLine(st, air, need = null, depot = false) {
+export function airGuardLine(st, air, need = null, depot = false, pending = false) {
   const a = air?.arrive;
   if (!a) return null;
   const n = airGuards(st);
+  // POLISH (QA 17.12., Kohlental after W10: the line jumped from „… kommen mit 68 von 68 HP an“ to the goal): while the
+  // need is measured the line says so.
+  if (pending) return `${t('Luftschutz {n}', { n })} · ${t('Ziel rechnet …')}`;
   const guard = need > n ? t('Luftschutz {n} von ≈{m}', { n, m: need }) : t('Luftschutz {n}', { n });
   // QA-SOFORT 17.12. (Kohlental W11 without a depot at the line): the goal and its price – „Depot + 3 Armbrüste ≈ 190 Gold“.
   if (depot && need > n) {
@@ -52,6 +55,16 @@ export function airHeldLine(st) {
   if (!n) return null;
   const e = CONFIG.enemies[top.type];
   return `✓ ${t('Luftschutz {n}', { n })} · ${t('{enemies} fallen vor dem Tor', { enemies: e.plural ?? e.name })}`;
+}
+
+/**
+ * POLISH (QA 17.12., Kohlental W10 with 89 gold: after the depot „Armbrust ›“ led to „Nicht genug Gold (50 benötigt)“):
+ * the button word of a build the gold does not pay yet names the gap – „Armbrust › · fehlt 10 Gold“ (poor: grey).
+ */
+export function buildGo(st, type) {
+  const name = CONFIG.buildings[type].short ?? CONFIG.buildings[type].name;
+  const short = buildCost(st, type) - st.gold;
+  return short > 0 ? { go: t('{name} › · fehlt {n} Gold', { name, n: Math.ceil(short) }), poor: true } : { go: `${name} ›` };
 }
 
 /** „Flieger brechen durch · Flakwerk braucht Eisen“ – flyers are the cause and the works of the flak lacks an input. */
@@ -184,18 +197,18 @@ export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice
           // QA-SOFORT 15.12. (Gletscher W20, v0.358.5): 7 flak stood empty – the works gets no iron. The line names the
           // works and its input, „Mine ›“ glides to a free tile for the root of the chain and chooses it (sim/airstarve.js).
           if (f.starve) Object.assign(out, { cause: starveWord(f.air, f.starve), show: true, pole: f.starve.spot ? { ...f.starve.spot, field: true } : null,
-            go: f.starve.spot ? `${CONFIG.buildings[f.starve.root].short ?? CONFIG.buildings[f.starve.root].name} ›` : null });
+            ...(f.starve.spot ? buildGo(st, f.starve.root) : { go: null }) });
           // QA-Spaß 15.12. (Gletscher W20, „Zeigen ›“ at „baue Flak“ only moved the map): „Flak ›“ chooses the flak and
           // pins it on the free tile that covers the most open air route (main.js onSupplyTap → placement.js airSpot).
           else {
             const tw = counterTower(st, f.air.type);
             // POLISH (QA 17.12., Kohlental W11): no network tile reaches the line – the button names what it picks, „Depot ›“.
             const first = airNeed()?.depot ? 'depot' : tw;
-            if (airTower(st, CONFIG.buildings[tw]) && isUnlocked(st, tw)) Object.assign(out, { show: true, pole: { tower: tw, air: true, field: true }, go: `${CONFIG.buildings[first].short ?? CONFIG.buildings[first].name} ›` });
+            if (airTower(st, CONFIG.buildings[tw]) && isUnlocked(st, tw)) Object.assign(out, { show: true, pole: { tower: tw, air: true, field: true }, ...buildGo(st, first) });
           }
           // QA-Spaß 16.12. (Kohlental W11: „18 von 20 ♥ · Flieger brechen durch“ before and after a crossbow at the line):
           // every guard moves a number – „Luftschutz 1 von ≈3 · Flieger kommen mit 44 von 68 HP an“.
-          if (!f.starve) { const an = airNeed(); out.guard = airGuardLine(st, f.air, an?.need, an?.depot); }
+          if (!f.starve) { const an = airNeed(); out.guard = airGuardLine(st, f.air, an?.need, an?.depot, an?.pending); }
           // QA-Spaß 16.12. (Gletscher W20: „Flak ›“ and beside it „Dein Gold kann die Welle halten · Baue aus oder baue
           // neu“ – two advices, one without a target): the button is the one advice.
           if (out.pole) out.gold = null;
@@ -206,7 +219,7 @@ export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice
         if (!f.demand && !st.buildings.some((b) => CONFIG.buildings[b.type].tower)) {
           Object.assign(out, { noTower: true, cause: t('Kein Turm am Pfad · jeder Gegner kostet ♥'), detail: null, hint: null, need: null, gold: null });
           const spot = pathSpot(st);
-          if (spot) Object.assign(out, { show: true, pole: { ...spot, tower: 'crossbow', field: true, pin: true }, go: `${CONFIG.buildings.crossbow.short ?? CONFIG.buildings.crossbow.name} ›` });
+          if (spot) Object.assign(out, { show: true, pole: { ...spot, tower: 'crossbow', field: true, pin: true }, ...buildGo(st, 'crossbow') });
         }
         if (cond) out.cond = cond; // QA-SOFORT 16.12. (Gletscher W20: „14 von 16 ♥ bleiben“ beside „jetzt ✗ Niederlage“)
         return out;

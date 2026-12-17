@@ -284,8 +284,10 @@ export function livesLeft(f, lives) {
 export function forecastHead(f, lives) {
   // QA-SOFORT 16.12. (Kohlental W8): a close wave lands on both sides from round to round – one verdict with the range
   // (sim/forecast.js steadyJoin), the same words as the call button („knapp: 0 bis −2 ♥“).
+  // POLISH (QA 17.12., Kohlental W10: „knapp · −7 bis −8 ♥“ is no close call): „knapp“ only when the range holds 0 ♥.
   if (f?.low != null && !f.lowFatal && (f.fatal || f.low < f.lives)) {
-    return f.fatal ? t('Prognose: knapp · Niederlage möglich') : t('Prognose: knapp · {a} bis −{n} ♥', { a: f.low ? `−${f.low}` : '0', n: f.lives });
+    if (f.fatal) return t('Prognose: knapp · Niederlage möglich');
+    return f.low ? t('Prognose: {text}', { text: lossText(f) }) : t('Prognose: knapp · {a} bis −{n} ♥', { a: '0', n: f.lives });
   }
   const rest = livesLeft(f, lives);
   return rest ? t('Prognose: {text}', { text: rest.text }) : forecastLine(f);

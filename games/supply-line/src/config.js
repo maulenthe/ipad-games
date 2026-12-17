@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.369.0',
+  version: '0.369.1',
 };
 
 export const CONFIG = {
@@ -728,7 +728,10 @@ export const CONFIG = {
     // surge (sim/waves.js surgeTypes: ≥ ratio × and ≥ min more than in any earlier wave) starts with its danger in
     // words – the problem, not the answer (the answer is the player's choice).
     surge: { ratio: 1.6, min: 4 },
-    danger: { runner: 'mehr als je zuvor', swarm: 'Einzelschüsse kommen nicht nach', beetle: 'Bolzen prallen ab',
+    // POLISH (QA 17.12., Rostfluss W1: „Läufer NEU · mehr als je zuvor“ – there is no „before“ in wave 1): a danger
+    // that only a surge has.
+    surgeDanger: { runner: 'mehr als je zuvor' },
+    danger: { swarm: 'Einzelschüsse kommen nicht nach', beetle: 'Bolzen prallen ab',
       shield: 'der Schild schluckt die ersten Treffer' },
     // QA 07.12. (Frostsee W8: „Armbrüste treffen die Flieger doch“): an air type names the towers of this map that hit
     // it („nur Armbrüste und Flak treffen sie“) – the danger, not a build. Without a ground-only tower: the old line.
