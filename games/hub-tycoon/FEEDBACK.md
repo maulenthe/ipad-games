@@ -9,6 +9,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA-Spaß, 2026-12-17) **Der Rat ist ein Knopf (v0.67.0): Note 7/10, Verständlichkeit 8/10.** Gespielt per Playwright (1180 × 820, Touch, Deutsch): freies Spiel, Route Berlin – Paris mit 1 Turboprop, 400 Wartende in Berlin. Keine Konsolenfehler. **Was trägt:** Der Rat und der Knopf stehen zusammen: „440 Wartende finden heute keinen Sitz …“ und darunter „Turboprop leasen · 15 Tsd. €“. Ein Tipp, und das Flugzeug fliegt auf der Route (Kasse −15 Tsd. €). Ich musste nichts suchen. **Was nicht trägt:** (1) Nach dem Leasen steht der Rat weiter da: „243 Wartende finden heute keinen Sitz · Ein geleaster Turboprop bringt +348 Sitze“, mit demselben Knopf. Der Plan sagt aber „698 Sitze pro Tag · 58 % voll“. Ich weiß nicht, ob ein drittes Flugzeug lohnt; der Knopf lädt zum zweiten Tipp ein. (2) Die Unterzeile bei „Fluggäste“ ist rechts abgeschnitten: „… heute +205 Wartende, Gew…“. **Idee:** Ist der Plan schon unter 70 % voll, sagt der Rat, wann sich der Stau mit den Flugzeugen von heute auflöst, statt ein weiteres Flugzeug anzubieten, und der Knopf zeigt vorher die Wirkung auf den Gewinn: „+1 Turboprop: Gewinn +15.726 € → … €“.
+
 
 
 
