@@ -1493,6 +1493,8 @@ export const EN = {
     'Luftschutz {n}': 'Air cover {n}',
     'Ziel rechnet …': 'goal computing …',
     '{name} › · fehlt {n} Gold': '{name} › · {n} gold short',
+    'Kette + {name} ›': 'Chain + {name} ›',
+    'Kette + {name} › · fehlt {n} Gold': 'Chain + {name} › · {n} gold short',
     'Depot + {k} {towers} ≈ {cost} Gold': 'depot + {k} {towers} ≈ {cost} gold',
     '{enemies} fallen vor dem Tor': '{enemies} fall before the gate',
     '{enemies} kommen mit {hp} von {max} HP an': '{enemies} arrive with {hp} of {max} HP',

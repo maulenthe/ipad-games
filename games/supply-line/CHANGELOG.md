@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.370.0 – 2026-12-17 · Der erste Knopf hält Welle 1
+- **Neue Partie, vor Welle 1:** Fehlen im Netz noch Bolzen, heißt der Knopf der Vorschau „Kette + Armbrust ›“. Ein Tipp baut zuerst die Kette (Sägewerk und Bolzenwerkstatt, wie „Kette bauen“) und legt dann die Armbrust an den besten Platz am Pfad. Mit „Bauen ✓“ steht sie. So ist die Armbrust in Welle 2 nicht mehr leer.
+- **Der Knopf bleibt, bis die Welle hält:** In den ersten drei Wellen steht nach der ersten Armbrust weiter „Armbrust ›“, solange „Reichweite fehlt“ Leben kostet. Auf Karten mit zwei Fronten zeigt er die Front ohne Turm (Messingküste: Süd). Gemessen auf Kohlental, Messingküste und Rostfluss: Kette + 2 Armbrüste halten Welle 1 ohne Verlust.
+- Reicht das Gold nicht, steht grau „Kette + Armbrust › · fehlt N Gold“. Ab Welle 4 nennt die Vorschau auf Normal und Eisern wieder nur Problem und Ort.
+- Regeln, Gegner und Balance bleiben gleich.
+
 ## v0.369.1 – 2026-12-17 · Die Vorschau sagt nur, was stimmt
 - **„knapp“ heißt jetzt wirklich knapp:** Nur wenn die Welle vielleicht gar kein ♥ kostet, steht „Prognose: knapp · 0 bis −2 ♥“. Kostet sie sicher Leben, steht nur die Zahl: „Prognose: −7 bis −8 ♥“.
 - **Der Knopf nennt, was dein Gold noch nicht bezahlt:** Reicht das Gold nicht für den vorgeschlagenen Bau, steht grau „Armbrust › · fehlt 1 Gold“. Ein Tipp zeigt weiter den Platz.

@@ -9,7 +9,7 @@ import { isUnlocked } from './sim/buildings.js';
 import { forecastable } from './sim/forecast.js';
 import { forecastAmmoCause, armorWord, stormLine, broodLine, broodAct, airWord, airName } from './sim/breach.js';
 import { supplyStep, stepTarget } from './netplan.js';
-import { poleToShow } from './sim/chainplan.js';
+import { poleToShow, chainPlan } from './sim/chainplan.js';
 import { airTower, airGuards } from './airview.js';
 import { waveGroups } from './sim/waves.js';
 import { buildCost } from './sim/talents.js';
@@ -67,6 +67,13 @@ export function buildGo(st, type) {
   return short > 0 ? { go: t('{name} › · fehlt {n} Gold', { name, n: Math.ceil(short) }), poor: true } : { go: `${name} ›` };
 }
 
+/** QA-SOFORT 17.12.: the button of a crossbow whose bolt chain is still missing – „Kette + Armbrust ›“ (chain price + tower). */
+export function chainGo(st, chainCost) {
+  const name = CONFIG.buildings.crossbow.short ?? CONFIG.buildings.crossbow.name;
+  const short = chainCost + buildCost(st, 'crossbow') - st.gold;
+  return short > 0 ? { go: t('Kette + {name} › · fehlt {n} Gold', { name, n: Math.ceil(short) }), poor: true } : { go: t('Kette + {name} ›', { name }) };
+}
+
 /** „Flieger brechen durch · Flakwerk braucht Eisen“ – flyers are the cause and the works of the flak lacks an input. */
 export function starveWord(air, starve) {
   return `${airName(air)} · ${t('{maker} braucht {good}', { maker: CONFIG.buildings[starve.maker].name, good: low(CONFIG.goods[starve.good]?.name ?? starve.good) })}`; // POLISH 15.12.: „needs iron“
@@ -100,12 +107,19 @@ export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice
     return brokenMemo.text;
   }
 
-  /** The crossbow tile of „Armbrust ›“ without a tower (trialSpot), cached per network. */
-  const spotMemo = { key: '', spot: null };
-  function pathSpot(st) {
-    const key = `${st.mapId}|${st.netRev}|${st.buildings.length}`;
-    if (spotMemo.key !== key) Object.assign(spotMemo, { key, spot: isUnlocked(st, 'crossbow') ? trialSpot(st, 'crossbow') : null });
-    return spotMemo.spot;
+  /**
+   * The crossbow tile of „Armbrust ›“ (trialSpot; route: only that front) and the bolt chain it still needs (chainPlan:
+   * steps and price, null when bolts reach the network or the chain cannot be planned), cached per network.
+   */
+  const spotMemo = { key: '', spot: null, chain: null };
+  function pathSpot(st, route = null) {
+    const key = `${st.mapId}|${st.netRev}|${st.buildings.length}|${route}`;
+    if (spotMemo.key !== key) {
+      const spot = isUnlocked(st, 'crossbow') ? trialSpot(st, 'crossbow', route) : null;
+      const plan = spot ? chainPlan(st, 'crossbow') : null;
+      Object.assign(spotMemo, { key, spot, chain: plan?.steps.length && !plan.reason ? plan : null });
+    }
+    return spotMemo;
   }
 
   /** POLISH 1: „Bolzen fehlen nur 10 % der Zeit“ – the dry share of a forecast whose cause is the firepower. */
@@ -216,10 +230,16 @@ export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice
         // QA-SOFORT 17.12. (Rostfluss W2 without a tower: „Munition reicht“): no tower stands – that is the cause.
         // QA-SOFORT 17.12. (Rostfluss W1, v0.368.7: „Ich weiß nicht, wo ich bauen soll“): „Armbrust ›“ pins a crossbow on
         // the free network tile that reaches the most path (sim/trial.js trialSpot), as „Armbrust ›“ at the air line does.
-        if (!f.demand && !st.buildings.some((b) => CONFIG.buildings[b.type].tower)) {
-          Object.assign(out, { noTower: true, cause: t('Kein Turm am Pfad · jeder Gegner kostet ♥'), detail: null, hint: null, need: null, gold: null });
-          const spot = pathSpot(st);
-          if (spot) Object.assign(out, { show: true, pole: { ...spot, tower: 'crossbow', field: true, pin: true }, ...buildGo(st, 'crossbow') });
+        const noTower = !f.demand && !st.buildings.some((b) => CONFIG.buildings[b.type].tower);
+        if (noTower) Object.assign(out, { noTower: true, cause: t('Kein Turm am Pfad · jeder Gegner kostet ♥'), detail: null, hint: null, need: null, gold: null });
+        // QA-SOFORT 17.12. (Kohlental W1, v0.369.1: after „Armbrust ›“ stood „✗ Reichweite fehlt · −4 ♥“ without a button, and
+        // the crossbow was empty in W2): in the first waves (coverEarly) the button stays while the reach is low and points
+        // to the weakest front (cover.route); without bolts in the network it builds the chain first – „Kette + Armbrust ›“.
+        const low = cover.shown?.low && !out.go && !out.pole && st.wave + 1 <= CONFIG.preview.coverEarly.untilWave;
+        if (noTower || low) {
+          const { spot, chain } = pathSpot(st, noTower ? null : cover.shown.route);
+          if (spot) Object.assign(out, { show: true, gold: null, pole: { ...spot, tower: 'crossbow', field: true, pin: true, chain: !!chain, route: noTower ? null : cover.shown.route },
+            ...(chain ? chainGo(st, chain.cost) : buildGo(st, 'crossbow')) });
         }
         if (cond) out.cond = cond; // QA-SOFORT 16.12. (Gletscher W20: „14 von 16 ♥ bleiben“ beside „jetzt ✗ Niederlage“)
         return out;

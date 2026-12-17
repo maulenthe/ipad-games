@@ -36,7 +36,7 @@ test('Rostfluss W1 without a tower: warning, price and „Armbrust ›“ before
     duelAdvice: () => null, slowStep: () => null, goldPreview: () => null, checkedNow: () => undefined });
   const out = run(s);
   assert.equal(out.cause, 'Kein Turm am Pfad · jeder Gegner kostet ♥');
-  assert.equal(out.go, 'Armbrust ›');
+  assert.equal(out.go, 'Kette + Armbrust ›'); // QA-SOFORT 17.12.: no bolts in the network yet (first-chain.test.js)
   assert.equal(out.pole.tower, 'crossbow');
   assert.ok(checkPlacement(s, 'crossbow', out.pole.col, out.pole.row).ok);
   assert.match(previewVerdict(null, out).text, /^✗ Kein Turm am Pfad · /);

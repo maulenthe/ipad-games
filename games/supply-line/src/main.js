@@ -46,7 +46,7 @@ import { bannerFor, mapAlert, enemyAdvise } from './hints.js';
 import { createPanHint, panHintDue, panHintBottom, panHintYields, mapFits } from './panhint.js';
 import { idleTail, restOffer } from './sim/idletail.js';
 import { waveReport, idleGold, dryText } from './sim/stats.js';
-import { trialStep } from './sim/trial.js';
+import { trialStep, trialSpot } from './sim/trial.js';
 import { getMap, gateSpot, entrySpot } from './sim/map.js';
 import { normalizeBest, recordOf } from './records.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
@@ -441,6 +441,9 @@ const ui = createUI(document.getElementById('ui'), {
       return;
     }
     if (!pole || pole.col == null) { showDryTowers(); return; }
+    // QA-SOFORT 17.12. (W1): „Kette + Armbrust ›“ builds the bolt chain as „Kette bauen“ does, then pins the crossbow on the
+    // best free tile again (the chain may stand on the tile picked before).
+    if (pole.chain) { tool = pole.tower; buildChainPlan(); pole = { ...pole, ...trialSpot(state, pole.tower, pole.route) }; }
     // QA-Spaß 15.12. (Gletscher W17, „Erz fehlt“): „Zeigen ›“ does what a tap on the pole does – glide there, wave its
     // pennant once (ART AG2) and choose the tower whose Kettenplan runs over the poles.
     tool = pole.tower; ghost = null; selectedId = null;
