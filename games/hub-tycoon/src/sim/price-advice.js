@@ -26,7 +26,7 @@ export function queuePlaneOffer(state, route) {
   const idle = state.planes.find(plane => plane.route === null && canServe(route, CONFIG.planes[plane.type]));
   if (idle) {
     const { before, after } = fleetForecast(state, route, idle.type, { idle });
-    return { name: CONFIG.planes[idle.type].name, seats: after.seats - before.seats, kind: 'hangar' };
+    return { type: idle.type, name: CONFIG.planes[idle.type].name, seats: after.seats - before.seats, kind: 'hangar' };
   }
   const candidates = Object.entries(CONFIG.planes)
     .filter(([, model]) => planeUnlocked(state, model) && canServe(route, model))
@@ -35,7 +35,7 @@ export function queuePlaneOffer(state, route) {
   const [type, model] = candidates[0];
   const { before, after } = fleetForecast(state, route, type, { leased: true });
   const { signing, leaseWeek, maintenance } = planeCosts(state, type);
-  return { name: model.name, seats: after.seats - before.seats, kind: 'lease', signing,
+  return { type, name: model.name, seats: after.seats - before.seats, kind: 'lease', signing,
     perDay: leaseWeek + maintenance, affordable: state.cash >= signing };
 }
 
@@ -43,10 +43,21 @@ export function queuePlaneOffer(state, route) {
 export function unseatedAdvice(unseated, offer) {
   const head = `${int(unseated)} Wartende finden heute keinen Sitz.`;
   const seats = offer ? `+${int(offer.seats)} Sitze pro Tag` : '';
-  if (offer?.kind === 'hangar') return `${head} Setze ein Flugzeug aus dem Hangar ein (${offer.name}, ${seats}) oder erhöhe den Preis.`;
-  if (offer?.affordable) return `${head} Lease unten ein Flugzeug (${offer.name}, heute ${money(offer.signing)}, ${seats}) oder erhöhe den Preis.`;
+  if (offer?.kind === 'hangar') return `${head} Ein ${offer.name} aus dem Hangar bringt ${seats}. Oder erhöhe den Preis.`;
+  if (offer?.affordable) return `${head} Ein geleaster ${offer.name} bringt ${seats}. Oder erhöhe den Preis.`;
   if (offer) return `${head} Erhöhe den Preis. Später hilft ein weiteres Flugzeug (${offer.name}, heute ${money(offer.signing)}).`;
   return `${head} Erhöhe den Preis.`;
+}
+
+/** The advice as one tap: the action and its button label, or null when no plane is in reach today. */
+export function unseatedFix(routeId, offer) {
+  if (offer?.kind === 'hangar') {
+    return { label: `${offer.name} einsetzen · aus dem Hangar`, action: { type: 'addPlane', routeId, planeType: offer.type } };
+  }
+  if (offer?.affordable) {
+    return { label: `${offer.name} leasen · ${money(offer.signing)}`, action: { type: 'addPlane', routeId, planeType: offer.type, leased: true } };
+  }
+  return null;
 }
 
 /** Only claim a full route when the forecast actually fills its total seats. */

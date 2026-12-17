@@ -3,14 +3,13 @@
 Regeln: Oberstes Item in „Jetzt“ zuerst. Pro Session **ein** Item fertig und rund (Akzeptanzkriterien erfüllt, Tests grün).
 Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Richtung steht in `VISION.md` → „Richtung 2.0“. Sie ist verbindlich.
 
-## Übergabenotiz (2026-12-16, HT-Reserve, v0.66.2)
+## Übergabenotiz (2026-12-17, HT-Reserve, v0.67.0)
 
-- **v0.66.2 Rat bei fehlenden Sitzen (QA 16.12.):** `unseatedAdvice` in `sim/price-advice.js` baut das Urteil im Routenfenster aus `queuePlaneOffer` (Hangar → Leasing → nur Preis); `panels.js` rechnet das Angebot einmal und führt es im Panel-Schlüssel. Getestet in `terminal-forecast.test.js`. Kein State-Umbau.
-- **v0.66.1 Tutorial-Karte frei (QA 16.12.):** `tutorialText` in `tutorial.js` füllt den Kartentext (Schritt 2 nennt die Stadt, auf die der Finger tippt; getestet). `ui.showTutorial` misst die Kartenhöhe nur bei Änderung und setzt `--guide-h`; `style.css` lässt das rechte Panel darüber enden. Kein State-Umbau.
-- **v0.66.0 Finger zeigt die Geste:** `tutorialGesture`/`gestureFrame` in `tutorial.js`, Zeichnen in `render.js`, Werte in `CONFIG.tutorial.gesture`, Sichtbarkeit in `main.js` (`view.gesture`).
-- **Befund Wirtschaft (offen, Grundsatzfrage an Mauritz):** Ein volles Flugzeug zahlt sich in 2–4 Tagen ab; die passive Airline hortet Geld. Lösung braucht höhere Flugzeugpreise oder niedrigere Margen – nicht ohne seine Wahl.
-- **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat; Umbenennen nur mit Migration. `render.js` „showOpeningPair“ nutzt `CONFIG.tutorial.cities` auch in Kapiteln – prüfen. Knopf „Weiter“ im letzten Tutorial-Schritt beendet das Tutorial (wie „überspringen“) – evtl. „Fertig“.
-- **Offen:** Ziehen und Finger am echten iPad prüfen, HT-101 iPad-Gegenprobe. Nächstes: oberster offener Auftrag in `FEEDBACK.md` (SOFORT D: Kampagne, Hubs, Flugzeugtypen, Tutorial, Hauptmenü …), sonst HT-104 (Mittelspiel).
+- **v0.67.0 Rat als Knopf (QA 17.12.):** `unseatedFix(routeId, offer)` in `sim/price-advice.js` macht aus `queuePlaneOffer` eine `addPlane`-Aktion mit Beschriftung (Hangar → Leasing → kein Knopf). `panels.js` zeigt sie unter dem Urteil (`data-advice-fix`). Test in `terminal-forecast.test.js` (Knopf kostet, was er sagt). Kein State-Umbau.
+- **v0.66.2 Rat bei fehlenden Sitzen:** `unseatedAdvice` nennt nur, was jetzt geht. **v0.66.0–v0.66.1:** Finger zeigt die Geste, Tutorial-Karte frei.
+- **Befund Wirtschaft (offen, Grundsatzfrage an Mauritz):** Ein volles Flugzeug zahlt sich in 2–4 Tagen ab; die passive Airline hortet Geld (QA 17.12.: „das Spiel drängt mich nicht“). Lösung braucht höhere Flugzeugpreise oder niedrigere Margen – nicht ohne seine Wahl.
+- **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat; Umbenennen nur mit Migration. `render.js` „showOpeningPair“ nutzt `CONFIG.tutorial.cities` auch in Kapiteln – prüfen. Knopf „Weiter“ im letzten Tutorial-Schritt beendet das Tutorial – evtl. „Fertig“.
+- **Offen:** Ziehen, Finger und Rat-Knopf am echten iPad prüfen (HT-101). Nächstes: oberster offener Auftrag in `FEEDBACK.md` (SOFORT D: Kampagne, Hubs, Flugzeugtypen, Tutorial, Hauptmenü …), sonst HT-104 (Mittelspiel).
 
 ## Jetzt
 
@@ -127,6 +126,7 @@ _(vom CEO im Push vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- **v0.67.0 – Rat als Knopf:** „Turboprop leasen · 15 Tsd. €“ bzw. „… einsetzen · aus dem Hangar“ unter dem Sitz-Rat, ein Tipp führt ihn aus.
 - **v0.66.1 – Tutorial-Karte frei:** Rechtes Panel endet über der Karte (gemessene Höhe); Schritt 2 nur „Tippe auf Paris …“.
 - **v0.66.0 – Finger zeigt die erste Geste:** Gestrichelter Bogen + gleitender Finger bis zur ersten Berührung; Schritt 2 tippt auf die Zielstadt.
 - **v0.65.2 – Ziehen nennt die Lücke:** Zweite Zeile beim Ziehen „Es fehlen noch N Sitze ≈ k × Typ“; Touch-Probe ohne Fehler-Toast im Bild.

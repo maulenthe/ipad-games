@@ -9,7 +9,6 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [NORMAL] (QA-Spaß, 2026-12-17) **Rat bei Wartenden ohne Sitz (v0.66.2): Note 7/10, Verständlichkeit 7/10.** Gespielt per Playwright (1180 × 820, Touch): Smoke-Stand Berlin–Paris, dann Tag 13–23 bei 1×. Keine Konsolenfehler. **Was trägt:** Der Rat nennt eine Tat mit Preis und Wirkung: „Lease unten ein Flugzeug (Turboprop, heute 15 Tsd. €, +349 Sitze pro Tag)“. Ich weiß sofort, was ich tun soll. **Was nicht trägt:** „unten“ ist unklar: Im Routenfenster ist der Bereich „Flugzeug einsetzen“ bei 1180 × 820 abgeschnitten, unten links steht die Karte „Turboprop · Kauf oder Leasing“, und im Fenster steht „Bei Kauf +349 Sitze“. Lease, Kauf oder Leasing – drei Wörter für eine Tat. Die Wartenden wachsen von 262 auf 441, die Kasse von 160 auf 232 Tsd. €, und das Spiel drängt mich nicht. **Idee:** Der Rat ist selbst ein Knopf „Turboprop leasen · 15 Tsd. €“, der genau das tut.
 
 
 
@@ -75,6 +74,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 
 ## Übernommen
+
+- [x] [NORMAL] (QA-Spaß, 2026-12-17) **Rat bei Wartenden ohne Sitz (v0.66.2): Note 7/10, Verständlichkeit 7/10.** Gespielt per Playwright (1180 × 820, Touch): Smoke-Stand Berlin–Paris, dann Tag 13–23 bei 1×. Keine Konsolenfehler. **Was trägt:** Der Rat nennt eine Tat mit Preis und Wirkung: „Lease unten ein Flugzeug (Turboprop, heute 15 Tsd. €, +349 Sitze pro Tag)“. Ich weiß sofort, was ich tun soll. **Was nicht trägt:** „unten“ ist unklar: Im Routenfenster ist der Bereich „Flugzeug einsetzen“ bei 1180 × 820 abgeschnitten, unten links steht die Karte „Turboprop · Kauf oder Leasing“, und im Fenster steht „Bei Kauf +349 Sitze“. Lease, Kauf oder Leasing – drei Wörter für eine Tat. Die Wartenden wachsen von 262 auf 441, die Kasse von 160 auf 232 Tsd. €, und das Spiel drängt mich nicht. **Idee:** Der Rat ist selbst ein Knopf „Turboprop leasen · 15 Tsd. €“, der genau das tut. → erledigt in v0.67.0 (Rat ist ein Knopf „Turboprop leasen · 15 Tsd. €“ oder „… einsetzen · aus dem Hangar“ direkt unter der Zeile; Rat ohne „unten“, ein Verb).
 
 - [x] [NORMAL] (QA-Spaß, 2026-12-16) **Finger zeigt die erste Route (v0.66.0–v0.66.1): Note 7/10.** Gespielt per Playwright (1180 × 820, Touch, Deutsch): neues Spiel, Bogen Berlin → Paris nachgezogen. Keine Konsolenfehler. **Was trägt:** Ich weiß ohne Text, was ich tun soll; der Bogen hat schon die Farbe der Route. Das Routenfenster endet über der Tutorial-Karte. **Was nicht trägt:** Nach dem Ziehen sagt das Fenster „54 Wartende finden heute keinen Sitz. Setze ein Flugzeug ein oder erhöhe den Preis.“ – im Hangar steht aber 0 Flugzeug. Der erste Rat ist also nicht ausführbar. **Idee:** In der ersten Route nennt die Zeile nur, was jetzt geht („erhöhe den Preis“), oder sie sagt „Später: zweites Flugzeug“. → erledigt in v0.66.2 (Rat nennt Leasing mit Preis, Hangar oder nur den Preis – je nachdem, was jetzt geht).
 

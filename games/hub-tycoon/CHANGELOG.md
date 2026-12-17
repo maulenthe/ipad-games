@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.67.0 · 2026-12-17 · Der Rat ist ein Knopf
+
+- Finden Wartende keinen Sitz, steht direkt unter dem Rat ein Knopf: „Turboprop leasen · 15 Tsd. €“. Ein Tipp least genau dieses Flugzeug und setzt es auf die Route. Du musst nichts mehr unten im Fenster suchen.
+- Steht ein passendes Flugzeug im Hangar, heißt der Knopf „Turboprop einsetzen · aus dem Hangar“ und kostet nichts.
+- Der Rat sagt jetzt in einem Wort, was der Knopf tut: „Ein geleaster Turboprop bringt +349 Sitze pro Tag. Oder erhöhe den Preis.“ Das unklare „Lease unten“ ist weg.
+- Reicht das Geld nicht, gibt es keinen Knopf; der Rat nennt dann nur den Preis.
+
 ## v0.66.2 · 2026-12-16 · Der Rat passt zum Hangar
 
 - Finden Wartende keinen Sitz, nennt das Routenfenster nur noch, was jetzt geht: „Lease unten ein Flugzeug (Turboprop, heute 15.000 €, +349 Sitze pro Tag) oder erhöhe den Preis.“

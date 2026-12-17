@@ -22,7 +22,7 @@ import { fanFactor, rewardText, wishesAt, wishText } from './sim/wishes.js';
 import { nextHop } from './sim/network.js';
 import { row, exactPrice, routeName, planePreview, signed } from './panel-kit.js';
 import { rivalCard } from './price-panel.js';
-import { queuePlaneOffer, unseatedAdvice } from './sim/price-advice.js';
+import { queuePlaneOffer, unseatedAdvice, unseatedFix } from './sim/price-advice.js';
 
 function symbol(cityId) {
   return symbolIcon(cityId);
@@ -263,6 +263,7 @@ export function routePanel(state, routeId, ctx) {
       : plan.unseated ? ['warn', unseatedAdvice(plan.unseated, offer)]
       : fullAt ? ['warn', `Terminal ${CITY[fullAt].name} ist voll: Neue Reisende gehen verloren. Auf dieser Route hat jeder Wartende einen Sitz.`]
       : SEAT_VERDICT[seatVerdict(weeklySeats, demand)];
+    const fix = plan.unseated ? unseatedFix(r.id, offer) : null;
     return [
       el('div', { class: 'side-head' },
         el('span', { class: 'swatch', style: `background:${routeColor(r)}` }),
@@ -272,6 +273,7 @@ export function routePanel(state, routeId, ctx) {
         el('span', { class: 'big' }, int(waiting)), ' warten',
         el('span', { class: 'muted' }, ` · ${int(dist)} km · ${int(demand)} wollen pro Tag fliegen`)),
       el('p', { class: 'route-verdict ' + verdict[0] }, verdict[1]),
+      fix ? el('button', { class: 'btn wide accent', 'data-advice-fix': '', onclick: () => ctx.dispatch(fix.action) }, fix.label) : null,
       planes.length ? routeCalc(plan, lw) : null,
       el('button', { class: 'btn wide', 'data-price-preview': '', onclick: () => ctx.openPrice(r.id) },
         `Ticketpreis ändern · ${exactPrice(plan.ticket)}`),

@@ -6,6 +6,7 @@ import { routeProfit } from '../src/sim/finance.js';
 import { pricePanel } from '../src/price-panel.js';
 import { queueHint, queuePlaneOffer, queueSummary } from '../src/sim/price-advice.js';
 import { createPlane, planeCosts } from '../src/sim/fleet.js';
+import { money } from '../src/sim/format.js';
 import { routePanel } from '../src/panels.js';
 import { createNewGame } from './funded.js';
 import { act, runDays } from './helpers.js';
@@ -229,13 +230,46 @@ test('the seat warning names only steps the player can take now', async () => {
   const offer = queuePlaneOffer(state, route);
   assert.equal(offer.kind, 'lease');
   assert.ok(offer.affordable, 'the first lease fits the start cash');
-  assert.match(unseatedAdvice(54, offer), /^54 Wartende finden heute keinen Sitz\. Lease unten ein Flugzeug \(Turboprop, heute .+, \+\d+ Sitze pro Tag\) oder erhöhe den Preis\.$/);
+  assert.match(unseatedAdvice(54, offer), /^54 Wartende finden heute keinen Sitz\. Ein geleaster Turboprop bringt \+\d+ Sitze pro Tag\. Oder erhöhe den Preis\.$/);
+  assert.doesNotMatch(unseatedAdvice(54, offer), /unten|Lease /, 'one verb, no pointer to a hidden part of the panel');
   assert.doesNotMatch(unseatedAdvice(54, offer), /Hangar/);
   // Too little money: only the price helps now.
   state.cash = 0;
   assert.match(unseatedAdvice(54, queuePlaneOffer(state, route)), /Erhöhe den Preis\. Später hilft ein weiteres Flugzeug/);
   // An idle plane in the hangar comes first.
   state.planes.push(createPlane(99, 'turboprop', state.day));
-  assert.match(unseatedAdvice(54, queuePlaneOffer(state, route)), /aus dem Hangar ein \(Turboprop/);
+  assert.match(unseatedAdvice(54, queuePlaneOffer(state, route)), /Ein Turboprop aus dem Hangar bringt \+\d+ Sitze/);
   assert.equal(unseatedAdvice(54, null), '54 Wartende finden heute keinen Sitz. Erhöhe den Preis.');
+});
+
+test('the seat advice is one tap: the button leases exactly the quoted plane and adds its seats', async () => {
+  const { createNewGame: realGame } = await import('../src/sim/state.js');
+  const { unseatedFix } = await import('../src/sim/price-advice.js');
+  const state = realGame('free', 1);
+  const { routeId } = act(state, { type: 'openRoute', a: 'BER', b: 'PAR' });
+  act(state, { type: 'addPlane', routeId, planeType: 'turboprop' });
+  const route = state.routes.find(item => item.id === routeId);
+  const offer = queuePlaneOffer(state, route);
+  const fix = unseatedFix(routeId, offer);
+  assert.equal(fix.label, `Turboprop leasen · ${money(offer.signing)}`);
+  const cash = state.cash;
+  const before = state.planes.length;
+  act(state, fix.action);
+  assert.equal(state.planes.length, before + 1);
+  const added = state.planes.at(-1);
+  assert.equal(added.route, routeId);
+  assert.equal(added.leased, true);
+  assert.equal(cash - state.cash, offer.signing, 'the button costs what it says');
+  // Hangar plane: the button deploys it, no lease.
+  state.planes.push(createPlane(99, 'turboprop', state.day));
+  const hangar = unseatedFix(routeId, queuePlaneOffer(state, route));
+  assert.equal(hangar.label, 'Turboprop einsetzen · aus dem Hangar');
+  const cash2 = state.cash;
+  act(state, hangar.action);
+  assert.equal(state.planes.find(plane => plane.id === 99).route, routeId);
+  assert.equal(state.cash, cash2);
+  // No money, no plane in reach: no button.
+  state.cash = 0;
+  assert.equal(unseatedFix(routeId, queuePlaneOffer(state, route)), null);
+  assert.equal(unseatedFix(routeId, null), null);
 });
