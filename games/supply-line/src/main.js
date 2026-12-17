@@ -796,7 +796,7 @@ function updateValidGrid() {
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
 
 // Code-Umbau (Scheibe 6): the forecast run lives in forecastrun.js; the names stay the same here.
-const { fc, gp, duel, updateForecast, nextForecast, callForecast, forecastNeeds, forecastLoss, ammoLoss, toolBalance, wantedStep, checkedNow, goldPreview, finalePreview, finaleFor, duelFix, duelAdvice, slowStep } = createForecastRun({
+const { fc, gp, duel, airNeed, updateForecast, nextForecast, callForecast, forecastNeeds, forecastLoss, ammoLoss, toolBalance, wantedStep, checkedNow, goldPreview, finalePreview, finaleFor, duelFix, duelAdvice, slowStep } = createForecastRun({
   state: () => state,
   titleOpen: () => ui.isTitleOpen(),
   advise: () => advise(),
@@ -1122,7 +1122,7 @@ function withJump(sp) {
 // Code-Atlas Scheibe 15/16: front break, path coverage, edge signs and the alarm (src/mapwatch.js).
 const mapWatch = createMapWatch(ui, cam, () => state);
 const { front, cover, alarm } = mapWatch;
-const supplyPreview = createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice, slowStep, goldPreview, checkedNow, callForecast });
+const supplyPreview = createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice, slowStep, goldPreview, checkedNow, callForecast, airNeed });
 
 /** Camera glides to the gate of exit route `route`; the view shows the last stretch of the path before it. */
 function glideToGate(route) {

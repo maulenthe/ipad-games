@@ -14,16 +14,15 @@ import { airTower, airGuards } from './airview.js';
 
 /**
  * QA-Spaß 16.12. (Kohlental W11: „Ich weiß nicht, ob ich 2 oder 5 Armbrüste brauche“): the towers that guard the air
- * route (airGuards) and the HP the flyers arrive with (breach.js airCause). The need carries the damage per guard
- * (a fallen flyer counts in full) to the full HP – only where every tower that hits flyers is a guard (no flak on the
- * map; Kohlental W11 measured: 1 guard ≈3, 2 guards ≈3, 3 hold). null without arrival data.
+ * route (airGuards) and the HP the flyers arrive with (breach.js airCause). QA-SOFORT 17.12. (W10 → W11: „3 von ≈4“
+ * after the third crossbow): need = the guards that hold the wave, played on copies with one guard more on each tile
+ * „Armbrust ›“ picks (src/airneed.js) – it shows from 0 guards on and stays when the player takes those tiles.
+ * null without arrival data.
  */
-export function airGuardLine(st, air) {
+export function airGuardLine(st, air, need = null) {
   const a = air?.arrive;
   if (!a) return null;
   const n = airGuards(st);
-  const per = n > 0 ? a.took / n : 0;
-  const need = per > 0 && !CONFIG.buildings.flak.maps.includes(st.mapId) ? Math.ceil(a.max / per - 1e-6) : 0;
   const guard = need > n ? t('Luftschutz {n} von ≈{m}', { n, m: need }) : t('Luftschutz {n}', { n });
   const enemies = CONFIG.enemies[air.type].plural ?? CONFIG.enemies[air.type].name;
   return `${guard} · ${t('{enemies} kommen mit {hp} von {max} HP an', { enemies, hp: a.hp, max: a.max })}`;
@@ -42,10 +41,10 @@ function airAmmo(st, air) {
 /**
  * deps: fc (forecast run state, `fc.shown`), cover (map watch, `cover.shown`), advise() (build steps on this
  * difficulty), crossbowFix(), duelAdvice(), slowStep(st, f), goldPreview(f), checkedNow(), callForecast() (the price of calling
- * now, forecastrun.js; null while it runs).
+ * now, forecastrun.js; null while it runs), airNeed() (the guards that hold the air, src/airneed.js; null unknown).
  * Returns supplyPreview(st) – the preview's supply line for the next wave, or null.
  */
-export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice, slowStep, goldPreview, checkedNow, callForecast }) {
+export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice, slowStep, goldPreview, checkedNow, callForecast, airNeed = () => null }) {
   /** QA 04.12.: the cause text when the chain of `good` has a worked-out or unlinked maker, else null. */
   const brokenMemo = { key: '', text: null, pole: null };
   function brokenChain(st, good) {
@@ -160,7 +159,7 @@ export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice
           }
           // QA-Spaß 16.12. (Kohlental W11: „18 von 20 ♥ · Flieger brechen durch“ before and after a crossbow at the line):
           // every guard moves a number – „Luftschutz 1 von ≈3 · Flieger kommen mit 44 von 68 HP an“.
-          if (!f.starve) out.guard = airGuardLine(st, f.air);
+          if (!f.starve) out.guard = airGuardLine(st, f.air, airNeed());
           // QA-Spaß 16.12. (Gletscher W20: „Flak ›“ and beside it „Dein Gold kann die Welle halten · Baue aus oder baue
           // neu“ – two advices, one without a target): the button is the one advice.
           if (out.pole) out.gold = null;

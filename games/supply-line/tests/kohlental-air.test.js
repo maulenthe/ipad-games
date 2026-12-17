@@ -76,7 +76,7 @@ test('Kohlental campaign: the line costs lives when ignored, 3 crossbows there p
   assert.equal(playBot(PASSIVE, { mapId: K, rules: 'campaign', spend: true }).phase, 'lost');
 });
 
-test('Kohlental W11 (QA-Spaß 16.12.): every crossbow at the line moves a number – guards, need and arrival HP', async () => {
+test('Kohlental W11 (QA-Spaß 16.12.): every crossbow at the line moves a number – guards and arrival HP', async () => {
   const { forecastRun } = await import('../src/sim/forecast.js');
   const { applyAction } = await import('../src/sim/actions.js');
   const { airGuards } = await import('../src/airview.js');
@@ -92,18 +92,37 @@ test('Kohlental W11 (QA-Spaß 16.12.): every crossbow at the line moves a number
     const f = forecastRun(s);
     assert.ok(f.air?.arrive, `W11 with ${spots.length} crossbows: flyers break through`);
     hp.push(f.air.arrive.hp);
-    lines.push(airGuardLine(s, f.air));
+    lines.push(airGuardLine(s, f.air, 3));
   }
   assert.ok(hp[0] > hp[1] && hp[1] > hp[2], `arrival HP falls with each guard: ${hp}`);
-  assert.match(lines[0], /^Luftschutz 0 · Flieger kommen mit \d+ von \d+ HP an$/);
-  assert.match(lines[1], /^Luftschutz 1 von ≈3 · /, lines[1]);
+  assert.match(lines[0], /^Luftschutz 0 von ≈3 · Flieger kommen mit \d+ von \d+ HP an$/);
   assert.match(lines[2], /^Luftschutz 2 von ≈3 · /, lines[2]);
-  // the third crossbow holds the wave, as the line said
+  const s = playBot([...LAB_K.slice(0, 34), ['depot', 15, 13]], { mapId: K, rules: 'campaign', untilWave: 10 });
+  assert.equal(airGuardLine(s, { type: 'flyer', arrive: { hp: 40, max: 68, took: 28 } }), 'Luftschutz 0 · Flieger kommen mit 40 von 68 HP an', 'need unknown: no estimate');
+});
+
+test('Kohlental W10 → W11 (QA-SOFORT 17.12.): the need shows at 0 guards and stays on the tiles „Armbrust ›“ picks', async () => {
+  const { forecastRun } = await import('../src/sim/forecast.js');
+  const { applyAction } = await import('../src/sim/actions.js');
+  const { airNeedRun } = await import('../src/airneed.js');
   const s = playBot([...LAB_K.slice(0, 34), ['depot', 15, 13]], { mapId: K, rules: 'campaign', untilWave: 10 });
   stepLearn(s);
   s.gold += 1000;
-  for (const [col, row] of [[17, 13], [17, 11], [16, 13]]) applyAction(s, { type: 'build', building: 'crossbow', col, row });
-  assert.equal(forecastRun(s).lives, 0);
+  const needs = [];
+  for (let k = 0; k < 3; k++) {
+    assert.ok(forecastRun(s).air, `${k} guards: the flyers still break through`);
+    needs.push(airNeedRun(s, 'crossbow'));
+    const p = airSpot(s, 'crossbow');
+    assert.ok(applyAction(s, { type: 'build', building: 'crossbow', col: p.col, row: p.row }).ok);
+  }
+  assert.deepEqual(needs, [3, 3, 3], 'the target does not run away');
+  const f = forecastRun(s);
+  assert.equal(f.air, null, 'the third guard holds, as the line said');
+  assert.equal(f.lives, 0);
+  // no tile in the network reaches the line: no need (the preview leads to a depot first)
+  const far = playBot(LAB_K.slice(0, 34), { mapId: K, rules: 'campaign', untilWave: 10 });
+  stepLearn(far);
+  assert.equal(airNeedRun(far, 'crossbow'), null);
 });
 
 test('air arrival: spawns count the full HP, the gate the HP left; a fallen flyer took all', async () => {

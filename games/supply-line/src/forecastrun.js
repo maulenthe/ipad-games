@@ -9,6 +9,9 @@ import { ammoBalance, forecastNext, starveBalance, rootBalance } from './sim/sup
 import { forecastAmmoCause } from './sim/breach.js';
 import { supplyStep } from './netplan.js';
 import { fireFirst, goldPlanView, finaleView, finaleUpLine, finaleBusy } from './wavebar.js';
+import { airNeedStart, airNeedStep } from './airneed.js';
+import { counterTower } from './sim/stats.js';
+import { airTower } from './airview.js';
 import { finaleWave, marchStart, marchStep, marchResult, marchBetter, finalePlan, finaleAmmo, finaleSupply } from './sim/finale.js';
 
 export function createForecastRun(host) {
@@ -140,6 +143,7 @@ const fc = { job: null, key: '', jobKey: '', shownKey: '', of: null, check: 0, n
     if (!fc.job) updateCallNow(F.frameMs - (performance.now() - t0)); // QA-SOFORT 14.12.: the call button's „jetzt“
     // CEO 2026-12-02: the trial of the build advice gets what is left of the frame budget.
     if (!fc.job) updateTrial(F.frameMs - (performance.now() - t0));
+    if (!fc.job) updateAirNeed(F.frameMs - (performance.now() - t0)); // QA-SOFORT 17.12.: „Luftschutz 0 von ≈3“
     if (!fc.job) updateDuel(F.frameMs - (performance.now() - t0)); // SL-042
     if (!fc.job) host.steerTrial(F.frameMs - (performance.now() - t0)); // CEO 06.12.: ★ question (Frostsee)
     if (!fc.job) updateGoldPlan(F.frameMs - (performance.now() - t0)); // POLISH 1.1: idle gold as upgrades
@@ -279,6 +283,30 @@ const fc = { job: null, key: '', jobKey: '', shownKey: '', of: null, check: 0, n
     }
   }
 
+  // QA-SOFORT 17.12. (Kohlental W10 → W11): the guards that hold the next wave against air enemies (src/airneed.js), one
+  // guard more per copy on the tiles „Armbrust ›“ picks. Only on maps without flak (there the crossbows are the guards)
+  // and when air enemies cost lives. shown: { wave, need } of the last finished job – it stays while a build is measured.
+  const an = { key: '', job: null, shown: null };
+  function updateAirNeed(budgetMs) {
+    const state = host.state();
+    const f = nextForecast();
+    const type = f?.air && !f.starve && !CONFIG.buildings.flak.maps.includes(state.mapId) ? counterTower(state, f.air.type) : null;
+    const key = type && airTower(state, CONFIG.buildings[type]) ? fc.key : '';
+    if (an.shown && an.shown.wave !== state.wave + 1) an.shown = null;
+    if (key !== an.key) { an.key = key; an.job = key ? airNeedStart(state, type) : null; }
+    const t0 = performance.now();
+    while (an.job && performance.now() - t0 < budgetMs) {
+      if (!airNeedStep(an.job, CONFIG.forecast.sliceTicks)) continue;
+      an.shown = { wave: state.wave + 1, need: an.job.need };
+      an.job = null;
+    }
+  }
+
+  /** QA-SOFORT 17.12.: the guards that hold the next wave against air enemies, or null (unknown, or none of 6 more hold). */
+  function airNeed() {
+    return an.shown?.need ?? null;
+  }
+
   /** POLISH 1.1: the gold plan chip of the preview ({ id, text, note }) or null. */
   function goldPreview(f, advice = host.advise()) {
     if (!gp.shown || gp.shown.base.wave !== f.wave) return null;
@@ -392,5 +420,5 @@ const fc = { job: null, key: '', jobKey: '', shownKey: '', of: null, check: 0, n
     return fireFirst(duel.verdict, duel.price);
   }
 
-  return { fc, gp, duel, updateForecast, nextForecast, callForecast, forecastNeeds, forecastLoss, ammoLoss, toolBalance, wantedStep, checkedNow, goldPreview, finalePreview, finaleFor, duelFix, duelAdvice, slowStep };
+  return { fc, gp, duel, airNeed, updateForecast, nextForecast, callForecast, forecastNeeds, forecastLoss, ammoLoss, toolBalance, wantedStep, checkedNow, goldPreview, finalePreview, finaleFor, duelFix, duelAdvice, slowStep };
 }

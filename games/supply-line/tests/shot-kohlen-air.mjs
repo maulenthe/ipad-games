@@ -1,7 +1,7 @@
 // Kohlental air route (QA-Spaß 16.12.): bot LAB_K after wave 10 (no crossbow at the line, or `air` = LAB_K_AIR with
 // its battery), the card „Neu: Flieger“ is due. Prints card, folded line and preview; one picture of the build phase.
 // node games/supply-line/tests/shot-kohlen-air.mjs [out.png] [lang] [blind|air|tap|one] (tap: blind, then „Armbrust ›“;
-// one: a depot and 1 crossbow at the line – „Luftschutz 1 von ≈3“ in the open preview)
+// one: a depot and 1 crossbow at the line – „Luftschutz 1 von ≈3“ in the open preview; zero: the depot only – „Luftschutz 0 von ≈3“)
 import { startServer } from '../../../scripts/serve.mjs';
 import { serialize } from '../src/sim/save-format.js';
 import { playBot, LAB_K, LAB_K_AIR } from './helpers.js';
@@ -10,10 +10,10 @@ import { applyAction } from '../src/sim/actions.js';
 
 const [out = 'kohlen-air.png', lang = 'de', kind = 'blind'] = process.argv.slice(2);
 const s = playBot(kind === 'air' ? LAB_K_AIR : LAB_K, { untilWave: 10, mapId: 'kohlental', rules: 'campaign', spend: true });
-if (kind === 'one') {
+if (kind === 'one' || kind === 'zero') {
   stepLearn(s);
   s.gold += 200;
-  for (const [building, col, row] of [['depot', 15, 13], ['crossbow', 17, 13]]) applyAction(s, { type: 'build', building, col, row });
+  for (const [building, col, row] of [['depot', 15, 13], ['crossbow', 17, 13]].slice(0, kind === 'zero' ? 1 : 2)) applyAction(s, { type: 'build', building, col, row });
 }
 s.mode = 'campaign';
 const save = serialize(s);

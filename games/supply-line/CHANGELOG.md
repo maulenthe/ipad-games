@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.368.3 – 2026-12-17 · Kohlental: Das Ziel im Luftschutz läuft nicht mehr weg
+- **„Luftschutz 0 von ≈3“ steht schon, bevor du die erste Armbrust an die rote Linie baust.** Vorher stand bei 0 Armbrüsten nur „Luftschutz 0“, ohne Ziel.
+- **Die Zahl hinter „von“ bleibt gleich, wenn du die Plätze nimmst, die „Armbrust ›“ zeigt.** Die Vorschau spielt Welle 11 jetzt mit 1, 2, 3 … zusätzlichen Armbrüsten auf genau diesen Plätzen durch und nennt die kleinste Zahl, bei der die Flieger kein ♥ kosten. Vorher rechnete sie aus dem Schaden der Türme, die schon stehen – nach der dritten Armbrust sprang das Ziel von 3 auf 4.
+- Baust du an anderen Plätzen, rechnet die Vorschau neu und nennt das neue Ziel.
+- Nur Anzeige. Regeln, Bots und Balance bleiben gleich.
+
 ## v0.368.2 – 2026-12-17 · Kein Tipp geht mehr verloren
 - **Der Knopf „Welle rufen“ wird grau, solange er nach einem Bau neu rechnet.** Vorher sah er bereit aus, nahm aber direkt nach einem Bau zwei Tipps ohne Antwort. Jetzt steht „Prognose rechnet …“, und ein Tipp in dieser Zeit lässt den Knopf kurz aufleuchten. Ist der Preis des Baus da, bleibt der Knopf noch 1 Sekunde grau, damit du den Preis siehst. Danach ruft ein Tipp die Welle.
 - **Ein Tipp auf die zugeklappte Vorschau schließt eine offene Karte und öffnet die Vorschau in einem Schritt.** Vorher schloss der erste Tipp nur die Karte, und die Zeile schien nicht zu reagieren.
