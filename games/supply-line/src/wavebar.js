@@ -70,6 +70,7 @@ export function previewVerdict(cover, supply) {
     if (supply.storm) return { level: 'low', text: `✗ ${stormWord(supply.storm)} · ${loss}` };
     if (supply.brood) return { level: 'low', text: `✗ ${broodWord(supply.brood)} · ${loss}` }; // QA 09.12. (Polarnacht W25)
     if (supply.air) return { level: 'low', text: `✗ ${airName(supply.air)} · ${loss}` }; // QA-SOFORT 15.12. (Gletscher W20)
+    if (supply.noTower) return { level: 'low', text: `✗ ${t('Kein Turm am Pfad')} · ${loss}` }; // QA-SOFORT 17.12. (Rostfluss W1)
     const what = supply.short ? ammoWord(good, false) : supply.armor ?? (cover?.low ? t('Reichweite fehlt') : t('Türme zu schwach'));
     return { level: 'low', text: `✗ ${what} · ${loss}` };
   }

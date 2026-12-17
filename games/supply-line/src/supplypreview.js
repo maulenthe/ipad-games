@@ -13,6 +13,7 @@ import { poleToShow } from './sim/chainplan.js';
 import { airTower, airGuards } from './airview.js';
 import { waveGroups } from './sim/waves.js';
 import { buildCost } from './sim/talents.js';
+import { trialSpot } from './sim/trial.js';
 
 /**
  * QA-Spaß 16.12. (Kohlental W11: „Ich weiß nicht, ob ich 2 oder 5 Armbrüste brauche“): the towers that guard the air
@@ -84,6 +85,14 @@ export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice
       brokenMemo.pole = link?.depleted ? poleToShow(st) : null;
     }
     return brokenMemo.text;
+  }
+
+  /** The crossbow tile of „Armbrust ›“ without a tower (trialSpot), cached per network. */
+  const spotMemo = { key: '', spot: null };
+  function pathSpot(st) {
+    const key = `${st.mapId}|${st.netRev}|${st.buildings.length}`;
+    if (spotMemo.key !== key) Object.assign(spotMemo, { key, spot: isUnlocked(st, 'crossbow') ? trialSpot(st, 'crossbow') : null });
+    return spotMemo.spot;
   }
 
   /** POLISH 1: „Bolzen fehlen nur 10 % der Zeit“ – the dry share of a forecast whose cause is the firepower. */
@@ -192,7 +201,13 @@ export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice
           if (out.pole) out.gold = null;
         }
         // QA-SOFORT 17.12. (Rostfluss W2 without a tower: „Munition reicht“): no tower stands – that is the cause.
-        if (!f.demand && !st.buildings.some((b) => CONFIG.buildings[b.type].tower)) Object.assign(out, { cause: t('Kein Turm am Pfad · jeder Gegner kostet ♥'), detail: null, hint: null, need: null });
+        // QA-SOFORT 17.12. (Rostfluss W1, v0.368.7: „Ich weiß nicht, wo ich bauen soll“): „Armbrust ›“ pins a crossbow on
+        // the free network tile that reaches the most path (sim/trial.js trialSpot), as „Armbrust ›“ at the air line does.
+        if (!f.demand && !st.buildings.some((b) => CONFIG.buildings[b.type].tower)) {
+          Object.assign(out, { noTower: true, cause: t('Kein Turm am Pfad · jeder Gegner kostet ♥'), detail: null, hint: null, need: null, gold: null });
+          const spot = pathSpot(st);
+          if (spot) Object.assign(out, { show: true, pole: { ...spot, tower: 'crossbow', field: true, pin: true }, go: `${CONFIG.buildings.crossbow.short ?? CONFIG.buildings.crossbow.name} ›` });
+        }
         if (cond) out.cond = cond; // QA-SOFORT 16.12. (Gletscher W20: „14 von 16 ♥ bleiben“ beside „jetzt ✗ Niederlage“)
         return out;
       }

@@ -115,9 +115,11 @@ test('Prognose in Scheiben: Ergebnis gleich, Schlüssel ändert sich mit dem Aus
   assert.notEqual(forecastKey(s), key);
 });
 
-test('Keine Prognose vor Welle 1, in einer Welle und ohne Turm', () => {
+// QA-SOFORT 17.12. (Rostfluss W1 without a tower: the warning came only after the first loss): the forecast runs from
+// the build phase before wave 1 on.
+test('Prognose schon vor Welle 1, keine in einer Welle', () => {
   const s = playBot([], { ...opts(0), maxSeconds: 1 });
-  assert.equal(forecastable(s), false);
+  assert.equal(forecastable(s), true);
   const w = playBot(THIN, opts(2));
   startWave(w);
   assert.equal(forecastable(w), false);

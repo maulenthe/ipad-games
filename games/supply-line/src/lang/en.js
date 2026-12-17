@@ -971,6 +971,7 @@ export const EN = {
     'Munition reicht · zu wenig Reichweite (rote Strecke)': 'Ammo holds · too little range (red stretch)',
     'Munition reicht · Türme zu schwach': 'Ammo holds · towers too weak',
     'Kein Turm am Pfad · jeder Gegner kostet ♥': 'No tower at the path · every enemy costs ♥',
+    'Kein Turm am Pfad': 'No tower at the path',
     'Türme zu schwach, Bolzen knapp: {step}': 'Towers too weak, bolts short: {step}',
     'Munition reicht · Türme zu schwach: {step}': 'Ammo holds · towers too weak: {step}',
     'Braucht ca. {need} {good}/min, du machst {made}': 'Needs about {need} {good}/min, you make {made}',

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.368.9 – 2026-12-17 · Die Warnung kommt vor der ersten Welle
+- **Neue Partie ohne Turm:** Die Vorschau warnt jetzt schon vor Welle 1, nicht erst nach dem ersten Verlust. Sie zeigt „Prognose: 12 von 20 ♥ bleiben · Kein Turm am Pfad · jeder Gegner kostet ♥“, zugeklappt „✗ Kein Turm am Pfad · −8 ♥“, und der Knopf nennt den Preis („jetzt −8 ♥“).
+- **„Armbrust ›“ in der Warnung:** Ein Tipp wählt die Armbrust und legt sie mit „Bauen“ auf das freie Feld deines Netzes, das am meisten Pfad erreicht.
+- In der ersten Partie (Anleitung) bleibt die Karte der Anleitung der einzige Rat, bis die Welle frei ist. Regeln, Gegner und Balance bleiben gleich.
+
 ## v0.368.8 – 2026-12-17 · Der Knopf sagt, was er baut
 - **Kohlental, Flieger-Linie ohne Depot:** Erreicht noch kein Feld deines Netzes die rote Linie, heißt der Knopf in der Vorschau jetzt „Depot ›“ statt „Armbrust ›“. Ein Tipp wählt das Depot und legt es mit „Bauen“ an die Linie. Steht das Depot, heißt der Knopf wieder „Armbrust ›“.
 - **Feldzug: eine Sternzahl je Stufe.** Nach dem ersten Sieg auf Leicht stand oben „★ 2 / 45 · Leicht“, darunter im Kapitel „★ 0 / 15“ und am Start „Normal“. Jetzt zählt der Kopf die gewählte Stufe und nennt sie („★ 0 / 45 · Normal“) wie die Kapitel. Die Sterne der anderen Stufen stehen auf ihren Knöpfen.

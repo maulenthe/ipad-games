@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.368.8',
+  version: '0.368.9',
 };
 
 export const CONFIG = {
@@ -770,7 +770,7 @@ export const CONFIG = {
   // lift/rise: tiles above the building centre at the start / risen by the end, fontPx/subPx/outlinePx: screen px,
   // badgeSeconds: the badge in the preview head („Prognose: … +5 ♥“).
   forecastJump: { seconds: 2.4, popIn: 0.18, lift: 0.7, rise: 0.6, fontPx: 24, subPx: 14, outlinePx: 4, badgeSeconds: 5, minMade: 1, minDry: 2, infoScale: 0.8, stageLift: 0.7 }, // minMade/infoScale: grey answer without ♥ change (QA-Spaß 07.12.); minDry: % of the dry share below = noise (QA 09.12.); stageLift: tiles higher after a tower upgrade (over „Stufe II“, POLISH 5)
-  forecast: { fromWave: 1, sliceTicks: 20, frameMs: 4, checkSeconds: 0.25, refreshSeconds: 3, maxTicks: 12000,
+  forecast: { fromWave: 0, sliceTicks: 20, frameMs: 4, checkSeconds: 0.25, refreshSeconds: 3, maxTicks: 12000,
     // QA 07.12. (Frostsee W8): a tower empty for at least this share of the forecast wave counts as „leer“ – the
     // preview names the cause at its maker („Flak leer – Flakwerk bekommt zu wenig Eisen“), a build pop says so.
     emptyShare: 0.8,

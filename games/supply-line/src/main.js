@@ -1163,8 +1163,10 @@ function updateWaveButton() {
       ui.setWave(g === 'armed' ? t('Nochmal tippen: Welle {n} rufen', { n: state.wave + 1 }) : call, `${t('+{gold} Gold', { gold: fmt(bonus) })}${fill} · ${g === 'wait' ? t('Prognose rechnet …') : when}`, true, !state.hold && state.countdown < 10, null, callCost(callForecast(), nextForecast()));
     }
     const piers = getMap(state.mapId).piers;
+    // QA-SOFORT 17.12.: the forecast runs before wave 1 now; while the tutorial locks the wave, its card is the one advice.
+    const locked = tutorialActive() && waveLocked(meta.tutorial, state.phase);
     defeat.note();
-    ui.setPreview(t('Welle {n}', { n: state.wave + 1 }), fresh.mark(wavePreview(state.wave + 1, piers ? piers.length : 1, state)), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), advise() ? coverView() : plainCover(coverView()), countChange(state.wave + 1, state), withJump(supplyPreview(state)), steer.steerPreview(state), finalePreview());
+    ui.setPreview(t('Welle {n}', { n: state.wave + 1 }), fresh.mark(wavePreview(state.wave + 1, piers ? piers.length : 1, state)), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), advise() ? coverView() : plainCover(coverView()), countChange(state.wave + 1, state), locked ? null : withJump(supplyPreview(state)), steer.steerPreview(state), finalePreview());
   } else if (state.phase === 'wave') {
     // Spielgefühl (v0.46.0): the bar fills as the wave melts; a tap shows the enemy closest to the gate.
     const p = waveProgress(state);
