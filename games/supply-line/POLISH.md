@@ -6,8 +6,8 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
-- [ ] (QA, 2026-12-17) Kohlental neue Partie, Vorschau zu Welle 2 (v0.369.0): Sie sagt „zu wenig Reichweite · Baue eine Armbrust näher am Pfad · 249 Gold frei: das reicht für 4 Armbrüste“, aber ohne „Armbrust ›“; vor Welle 1 gab es den Knopf. – Vorschlag: Bei „zu wenig Reichweite“ denselben Knopf „Armbrust ›“ zeigen.
-- [ ] (QA, 2026-12-17) Neue Partie Kohlental und Messingküste (v0.369.0): Oben steht „Tipp: Baue ein Sägewerk auf Wald“, rechts gleichzeitig „Armbrust ›“ in der Vorschau. Zwei erste Schritte auf einmal. – Vorschlag: Bis ein Sägewerk steht, nennt nur eine Stelle den ersten Schritt.
+- [x] (QA, 2026-12-17) Kohlental neue Partie, Vorschau zu Welle 2 (v0.369.0): Sie sagt „zu wenig Reichweite · Baue eine Armbrust näher am Pfad · 249 Gold frei: das reicht für 4 Armbrüste“, aber ohne „Armbrust ›“; vor Welle 1 gab es den Knopf. – Vorschlag: Bei „zu wenig Reichweite“ denselben Knopf „Armbrust ›“ zeigen. → erledigt in v0.370.0 (W1–W3 bei „Reichweite fehlt“; geprüft v0.370.1, `tests/first-steps-try.mjs`)
+- [x] (QA, 2026-12-17) Neue Partie Kohlental und Messingküste (v0.369.0): Oben steht „Tipp: Baue ein Sägewerk auf Wald“, rechts gleichzeitig „Armbrust ›“ in der Vorschau. Zwei erste Schritte auf einmal. – Vorschlag: Bis ein Sägewerk steht, nennt nur eine Stelle den ersten Schritt. → erledigt in v0.370.1 (Tipps warten, solange die Vorschau den ersten Turm setzt; `hints.js PIN_QUIET`)
 
 - [x] (Art, 2026-12-17) Eisenkessel W5 (v0.368.9, 1180 × 820, `shot-convoy.mjs … de 18`): Das Front-Schild „Südfront“ liegt unter der Bauleiste, man liest nur „lfront“. – Vorschlag: Front-Schilder wie Tor-Schilder an den freien Rand über der Bauleiste rücken (Z2). → erledigt in v0.369.1
 - [x] (QA, 2026-12-17) Kohlental W10 mit echtem Gold (v0.368.7, Bot `LAB_K`, 89 Gold): Nach dem Depot (49 Gold) bietet die Vorschau weiter „Armbrust ›“ an; ein Tipp zeigt nur „Nicht genug Gold (50 benötigt)“. – Vorschlag: „Armbrust ›“ grau mit „fehlt 1 Gold“, oder die Zeile nennt, was dein Gold heute zahlt. → erledigt in v0.369.1

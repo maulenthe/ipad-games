@@ -943,6 +943,7 @@ function updateBanner(bossAlive) {
     // QA 2026-11-30: no tip while a card (wave report, stage card) is open – one message after the other.
     tool, tipsOn: meta.tipsOn, seen: meta.tipsSeen, quiet: tutorialActive() || ui.cardOpen() || bossAlive, front: front.shown,
     loss: state.phase === 'build' && forecastLoss(state),
+    pin: state.phase === 'build' && previewPin,
     // Erstspieler-Pass: the tip „Du hast … Gold übrig“ – towers, or the supply first when the forecast says it runs short
     guided: isGuided(meta.stars, state) ? (ammoLoss() ? 'supply' : 'towers') : false,
   });
@@ -1118,6 +1119,7 @@ function forecastJumped(base, shown, now) {
 // Code-Atlas Scheibe 37: the steps the preview named and the breach report after a defeat (defeatnotes.js).
 const defeat = createDefeatNotes({ state: () => state, duelAdvice, duelType: () => duel.price?.type ?? null, nextForecast, slowStep, goldPreview,
   goldPlanCost: () => gp.shown.g.plan.cost, lastForecast: () => fc.last });
+let previewPin = false; // the preview shows „Armbrust ›“ / „Kette + Armbrust ›“ (set in the HUD update)
 let callBonus = 0; // QA 07.12.: gold of the early call, shown in the wave banner
 
 /** Ernte 07.12.: the preview carries the last ♥ change („+5 ♥“) a few seconds; a grey answer only pops at the building (QA 09.12.). */
@@ -1169,7 +1171,9 @@ function updateWaveButton() {
     // QA-SOFORT 17.12.: the forecast runs before wave 1 now; while the tutorial locks the wave, its card is the one advice.
     const locked = tutorialActive() && waveLocked(meta.tutorial, state.phase);
     defeat.note();
-    ui.setPreview(t('Welle {n}', { n: state.wave + 1 }), fresh.mark(wavePreview(state.wave + 1, piers ? piers.length : 1, state)), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), advise() ? coverView() : plainCover(coverView()), countChange(state.wave + 1, state), locked ? null : withJump(supplyPreview(state)), steer.steerPreview(state), finalePreview());
+    const sp = locked ? null : withJump(supplyPreview(state));
+    previewPin = !!sp?.pole?.pin; // POLISH QA 17.12.: the first-step tips wait while this button stands (hints.js PIN_QUIET)
+    ui.setPreview(t('Welle {n}', { n: state.wave + 1 }), fresh.mark(wavePreview(state.wave + 1, piers ? piers.length : 1, state)), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), advise() ? coverView() : plainCover(coverView()), countChange(state.wave + 1, state), sp, steer.steerPreview(state), finalePreview());
   } else if (state.phase === 'wave') {
     // Spielgefühl (v0.46.0): the bar fills as the wave melts; a tap shows the enemy closest to the gate.
     const p = waveProgress(state);

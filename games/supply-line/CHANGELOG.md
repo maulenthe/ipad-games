@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.370.1 – 2026-12-17 · Ein erster Schritt, nicht zwei
+- **Neue Partie:** Zeigt die Vorschau „Kette + Armbrust ›“ oder „Armbrust ›“, wartet der Tipp oben („Baue ein Sägewerk auf Wald“, „Baue Armbrüste am Pfad“, „Rufe die Welle früher“). Eine Stelle nennt den ersten Schritt. Ohne diesen Knopf kommen die Tipps wie bisher.
+- **Welle 2 mit „Reichweite fehlt“:** Der Knopf „Armbrust ›“ steht seit v0.370.0 auch dort (geprüft auf Kohlental und Messingküste, Deutsch und Englisch).
+- Regeln, Gegner und Balance bleiben gleich.
+
 ## v0.370.0 – 2026-12-17 · Der erste Knopf hält Welle 1
 - **Neue Partie, vor Welle 1:** Fehlen im Netz noch Bolzen, heißt der Knopf der Vorschau „Kette + Armbrust ›“. Ein Tipp baut zuerst die Kette (Sägewerk und Bolzenwerkstatt, wie „Kette bauen“) und legt dann die Armbrust an den besten Platz am Pfad. Mit „Bauen ✓“ steht sie. So ist die Armbrust in Welle 2 nicht mehr leer.
 - **Der Knopf bleibt, bis die Welle hält:** In den ersten drei Wellen steht nach der ersten Armbrust weiter „Armbrust ›“, solange „Reichweite fehlt“ Leben kostet. Auf Karten mit zwei Fronten zeigt er die Front ohne Turm (Messingküste: Süd). Gemessen auf Kohlental, Messingküste und Rostfluss: Kette + 2 Armbrüste halten Welle 1 ohne Verlust.

@@ -281,17 +281,24 @@ export function tipCandidates(state, tool = null, guided = false) {
 export const LOSS_QUIET = ['upgrade'];
 
 /**
+ * POLISH (QA 17.12., Kohlental and Messingküste new match: „Tipp: Baue ein Sägewerk auf Wald“ beside „Kette + Armbrust ›“ –
+ * two first steps at once): the first-step tips wait while the wave preview shows its button that pins the first tower.
+ */
+export const PIN_QUIET = ['sawmill', 'boltshop', 'crossbow', 'call'];
+
+/**
  * The banner content: a warning, else the first unseen tip, else null.
  * opts: { tool, tipsOn, seen: { [id]: true }, quiet, front, loss } – quiet hides tips (tutorial running), front: see warning(),
- * loss: the forecast of the next wave costs lives.
+ * loss: the forecast of the next wave costs lives, pin: the preview shows „Armbrust ›“ / „Kette + Armbrust ›“ (PIN_QUIET).
  */
-export function bannerFor(state, { tool = null, tipsOn = true, seen = {}, quiet = false, front = null, loss = false, guided = false } = {}) {
+export function bannerFor(state, { tool = null, tipsOn = true, seen = {}, quiet = false, front = null, loss = false, pin = false, guided = false } = {}) {
   const warn = warning(state, front);
   if (warn) return warn;
   if (!tipsOn || quiet) return null;
   // Clean-Pass 2026-12-03 (CEO, Eisenkessel W10): with a forecast loss the wave preview names the one step –
   // the general tip „Tippe auf einen Turm und baue ihn aus“ waits (LOSS_QUIET), so one advice stands, not two.
-  const tip = tipCandidates(state, tool, guided).find((t) => !seen[t.id] && !(loss && LOSS_QUIET.includes(t.id)));
+  const tip = tipCandidates(state, tool, guided).find((t) => !seen[t.id] && !(loss && LOSS_QUIET.includes(t.id))
+    && !(pin && PIN_QUIET.includes(t.id.split(':')[0])));
   if (!tip) return null;
   return { kind: 'tip', id: tip.id, text: tip.id.startsWith('enemy:') ? tip.text : t('Tipp: {text}', { text: tip.text }) };
 }
