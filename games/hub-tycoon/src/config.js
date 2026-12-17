@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.70.0',
+  version: '0.70.1',
 };
 
 const BERLIN_PARIS = {
@@ -209,7 +209,12 @@ export const CONFIG = {
   // Ticket price per route in percent of the normal price. One rule: 10 % dearer → 10 % fewer passengers.
   pricing: { min: 70, max: 150, step: 10, normal: 100, demandPerPercent: 1 },
   // Route advice: a queue the planes of today fly away within this many days needs no extra plane.
-  queueAdvice: { clearDays: 3 },
+  queueAdvice: {
+    clearDays: 3,
+    // A plane whose profit effect stays below this share of the route's profit (or below marginalMin euros) is neutral, not advised (QA 17.12.).
+    marginalShare: 0.05,
+    marginalMin: 1_000,
+  },
   competition: {
     name: 'Nordlicht Air',
     modes: ['free', 'alpine'],

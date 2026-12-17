@@ -5,7 +5,7 @@ import { addWaiting, capacity } from '../src/sim/demand.js';
 import { fleetForecast, priceForecast, routeForecast } from '../src/sim/route-forecast.js';
 import { routeProfit } from '../src/sim/finance.js';
 import { pricePanel } from '../src/price-panel.js';
-import { planeLoses, queueHint, queuePlaneOffer, queueSummary } from '../src/sim/price-advice.js';
+import { planeHelps, planeLoses, planeMarginal, queueHint, queuePlaneOffer, queueSummary } from '../src/sim/price-advice.js';
 import { createPlane, planeCosts } from '../src/sim/fleet.js';
 import { int, money } from '../src/sim/format.js';
 import { routePanel } from '../src/panels.js';
@@ -232,7 +232,7 @@ test('the seat warning names only steps the player can take now', async () => {
   const offer = queuePlaneOffer(state, route);
   assert.equal(offer.kind, 'lease');
   assert.ok(offer.affordable, 'the first lease fits the start cash');
-  const gains = { ...offer, profitAfter: offer.profitBefore + 1 };
+  const gains = { ...offer, profitAfter: offer.profitBefore + 20_000 };
   assert.match(unseatedAdvice(54, gains), /^54 Wartende finden heute keinen Sitz\. Ein geleaster Turboprop bringt \+\d+ Sitze pro Tag\. Oder erhöhe den Preis\.$/);
   assert.doesNotMatch(unseatedAdvice(54, gains), /unten|Lease /, 'one verb, no pointer to a hidden part of the panel');
   assert.doesNotMatch(unseatedAdvice(54, gains), /Hangar/);
@@ -359,4 +359,35 @@ test('when the offered plane lowers the profit, a dearer ticket leads and the pl
   act(state, dearer.action);
   assert.equal(route.price, best.price);
   assert.equal(priceFix(state, route), null);
+});
+
+test('a plane that barely changes the profit is neutral: no blue advice, no grey warning, the same verdict on both sides of zero', async () => {
+  const { createNewGame: realGame } = await import('../src/sim/state.js');
+  const { unseatedAdvice, unseatedFix } = await import('../src/sim/price-advice.js');
+  const state = realGame('free', 1);
+  const { routeId } = act(state, { type: 'openRoute', a: 'BER', b: 'PAR' });
+  act(state, { type: 'addPlane', routeId, planeType: 'turboprop' });
+  const route = state.routes.find(item => item.id === routeId);
+  const base = queuePlaneOffer(state, route);
+  // QA 17.12.: the same route swung between −1.237 € and +1.283 € within hours.
+  const at = (profitBefore, profitAfter) => ({ ...base, profitBefore, profitAfter });
+  const minus = at(35_323, 34_086);
+  const plus = at(35_323, 36_606);
+  for (const offer of [minus, plus]) {
+    assert.equal(planeMarginal(offer), true);
+    assert.equal(planeHelps(offer), false, 'no blue button for a coin flip');
+    assert.match(unseatedAdvice(54, offer), /bringt \+\d+ Sitze pro Tag, ändert den Gewinn aber kaum\.$/);
+  }
+  assert.equal(unseatedFix(routeId, minus).effect, 'lohnt sich kaum · Gewinn pro Tag −1.237 €');
+  assert.equal(unseatedFix(routeId, plus).effect, 'lohnt sich kaum · Gewinn pro Tag +1.283 €');
+  // Clear effects keep their colour: a gain above 5 % is advised, a loss above 5 % is named.
+  assert.equal(planeHelps(at(35_323, 40_000)), true);
+  const loss = at(35_323, 30_000);
+  assert.equal(planeMarginal(loss), false);
+  assert.equal(unseatedFix(routeId, loss).effect, 'senkt den Gewinn um 5.323 € pro Tag');
+  // Near zero profit the floor applies: ±999 € is still neutral, 1.000 € is not.
+  assert.equal(planeMarginal(at(200, 1_199)), true);
+  assert.equal(planeHelps(at(200, 1_200)), true);
+  assert.equal(planeMarginal(null), false);
+  assert.equal(planeHelps(null), false);
 });

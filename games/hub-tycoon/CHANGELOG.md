@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.70.1 · 2026-12-17 · Kleine Wirkung, ruhiger Knopf
+
+- Ändert ein weiteres Flugzeug den Gewinn kaum (weniger als 5 % oder weniger als 1.000 € pro Tag), ist sein Knopf jetzt neutral grau und sagt es offen: „lohnt sich kaum · Gewinn pro Tag +1.283 €“. Der Rat darüber sagt: „bringt +349 Sitze pro Tag, ändert den Gewinn aber kaum.“
+- Damit springt der Knopf nicht mehr nach wenigen Spielstunden zwischen Blau („tu es“) und Grau („lass es“). Blau ist ein Flugzeug nur noch bei einem klaren Plus.
+
 ## v0.70.0 · 2026-12-17 · Grau heißt: kostet Gewinn
 
 - Senkt ein weiteres Flugzeug den Gewinn, ist sein Knopf im Routenfenster jetzt sichtbar grau und sagt die Zahl: „Turboprop leasen · 15 Tsd. €“ und darunter „senkt den Gewinn um 29.497 € pro Tag“. Der blaue Knopf darüber ist die Empfehlung.

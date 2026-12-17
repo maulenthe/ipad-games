@@ -53,8 +53,9 @@ export function unseatedAdvice(unseated, offer, clearDays = null, priceFirst = f
   if (clearDays) return `${head} Mit den Flugzeugen von heute fliegen alle innerhalb von ${days(clearDays, true)} ab. Ein weiteres Flugzeug ist nicht nötig.`;
   if (priceFirst && planeLoses(offer)) return `${head} Ein höherer Preis bringt mehr Gewinn als ein weiteres Flugzeug.`;
   const seats = offer ? `+${int(offer.seats)} Sitze pro Tag` : '';
-  if (planeLoses(offer) && (offer.kind === 'hangar' || offer.affordable)) {
-    return `${head} Ein ${offer.kind === 'hangar' ? `${offer.name} aus dem Hangar` : `geleaster ${offer.name}`} bringt ${seats}, senkt aber den Gewinn.`;
+  if (!planeHelps(offer) && offer && (offer.kind === 'hangar' || offer.affordable)) {
+    const plane = offer.kind === 'hangar' ? `${offer.name} aus dem Hangar` : `geleaster ${offer.name}`;
+    return `${head} Ein ${plane} bringt ${seats}, ${planeMarginal(offer) ? 'ändert den Gewinn aber kaum' : 'senkt aber den Gewinn'}.`;
   }
   if (offer?.kind === 'hangar') return `${head} Ein ${offer.name} aus dem Hangar bringt ${seats}. Oder erhöhe den Preis.`;
   if (offer?.affordable) return `${head} Ein geleaster ${offer.name} bringt ${seats}. Oder erhöhe den Preis.`;
@@ -66,7 +67,9 @@ const signedEuro = n => (n < 0 ? '−' : '+') + int(Math.abs(n)) + ' €';
 
 /** The advice as one tap: the action, its button label and its effect on the route's profit, or null when no plane is in reach today. */
 export function unseatedFix(routeId, offer) {
-  const effect = !offer ? null : planeLoses(offer)
+  const effect = !offer ? null : planeMarginal(offer)
+    ? `lohnt sich kaum · Gewinn pro Tag ${signedEuro(offer.profitAfter - offer.profitBefore)}`
+    : planeLoses(offer)
     ? `senkt den Gewinn um ${int(offer.profitBefore - offer.profitAfter)} € pro Tag`
     : `Gewinn pro Tag ${signedEuro(offer.profitBefore)} → ${signedEuro(offer.profitAfter)}`;
   if (offer?.kind === 'hangar') {
@@ -80,6 +83,16 @@ export function unseatedFix(routeId, offer) {
 
 /** The aircraft on offer earns less per day than the route earns without it. */
 export const planeLoses = offer => !!offer && offer.profitAfter < offer.profitBefore;
+
+/** The plane changes the profit per day by less than a few percent: too small to advise for or against it. */
+export function planeMarginal(offer) {
+  if (!offer) return false;
+  const { marginalShare, marginalMin } = CONFIG.queueAdvice;
+  return Math.abs(offer.profitAfter - offer.profitBefore) < Math.max(marginalMin, marginalShare * Math.abs(offer.profitBefore));
+}
+
+/** Only a clear gain makes the plane the advised (blue) step. */
+export const planeHelps = offer => !!offer && !planeLoses(offer) && !planeMarginal(offer);
 
 /** The dearer ticket with the highest profit on a normal day, as one tap; null when today's price is already best. */
 export function priceFix(state, route) {

@@ -3,9 +3,10 @@
 Regeln: Oberstes Item in „Jetzt“ zuerst. Pro Session **ein** Item fertig und rund (Akzeptanzkriterien erfüllt, Tests grün).
 Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Richtung steht in `VISION.md` → „Richtung 2.0“. Sie ist verbindlich.
 
-## Übergabenotiz (2026-12-17, HT-Reserve, v0.70.0)
+## Übergabenotiz (2026-12-17, HT-Reserve, v0.70.1)
 
-- **v0.70.0 (QA 17.12.):** `unseatedFix` nennt bei `planeLoses(offer)` den Verlust („senkt den Gewinn um … € pro Tag“); `adviceButton` in `panels.js` setzt dann `.btn.dim` (grau, `style.css`). `routeCalc`: Heute-Bonus (`plan.todayProfit`) als Notiz unter „Gewinn“ statt unter „Fluggäste“. Tests in `terminal-forecast.test.js`. Kein State-Umbau.
+- **v0.70.1 (QA 17.12.):** `planeMarginal(offer)` in `sim/price-advice.js`: Wirkung < `queueAdvice.marginalShare` (5 %) des Gewinns oder < `marginalMin` (1.000 €) → Knopf grau „lohnt sich kaum · Gewinn pro Tag ±…“, Rat „ändert den Gewinn aber kaum“. `planeHelps` = Blau nur bei klarem Plus. Test in `terminal-forecast.test.js`.
+- **v0.70.0:** Verlust-Knopf grau (`.btn.dim`), Heute-Bonus als Notiz unter „Gewinn“.
 - **v0.69.0 Preis vor Flugzeug:** `priceFix(state, route)` in `sim/price-advice.js` = bester Normaltag-Preis als `setPrice`-Knopf.
 - **Befund Wirtschaft (offen, Grundsatzfrage an Mauritz):** Selbst beim besten Preis senkt der zweite Turboprop auf Berlin–Paris den Tagesgewinn (43 → 14 Tsd. €), ein volles Flugzeug zahlt sich in 2–4 Tagen ab, die passive Airline hortet Geld. Lösung braucht höhere Flugzeugpreise oder niedrigere Margen – nicht ohne seine Wahl.
 - **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat; Umbenennen nur mit Migration. `render.js` „showOpeningPair“ nutzt `CONFIG.tutorial.cities` auch in Kapiteln – prüfen. Knopf „Weiter“ im letzten Tutorial-Schritt beendet das Tutorial – evtl. „Fertig“.
@@ -127,6 +128,7 @@ _(vom CEO im Push vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- **v0.70.1 – Kleine Wirkung, ruhiger Knopf:** Flugzeug mit weniger als 5 % (mind. 1.000 €) Gewinnwirkung ist neutral grau „lohnt sich kaum“; kein Farbwechsel mehr bei ±1 Tsd. €.
 - **v0.70.0 – Grau heißt: kostet Gewinn:** Abgeratener Flugzeug-Knopf `.btn.dim` mit „senkt den Gewinn um … € pro Tag“; Heute-Bonus als Notiz unter dem Gewinn.
 - **v0.69.0 – Preis vor Flugzeug:** Senkt das angebotene Flugzeug den Gewinn, steht „Preis auf … € erhöhen“ blau vorn, das Flugzeug grau darunter.
 - **v0.67.0 – Rat als Knopf:** „Turboprop leasen · 15 Tsd. €“ bzw. „… einsetzen · aus dem Hangar“ unter dem Sitz-Rat, ein Tipp führt ihn aus.

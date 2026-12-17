@@ -22,7 +22,7 @@ import { fanFactor, rewardText, wishesAt, wishText } from './sim/wishes.js';
 import { nextHop } from './sim/network.js';
 import { row, exactPrice, routeName, planePreview, signed } from './panel-kit.js';
 import { rivalCard } from './price-panel.js';
-import { planeLoses, priceFix, queueClears, queuePlaneOffer, unseatedAdvice, unseatedFix } from './sim/price-advice.js';
+import { planeHelps, planeLoses, priceFix, queueClears, queuePlaneOffer, unseatedAdvice, unseatedFix } from './sim/price-advice.js';
 
 function symbol(cityId) {
   return symbolIcon(cityId);
@@ -268,7 +268,7 @@ export function routePanel(state, routeId, ctx) {
       : plan.unseated ? [clears ? '' : 'warn', unseatedAdvice(plan.unseated, offer, clears ? plan.clearDays : null, !!dearer)]
       : fullAt ? ['warn', `Terminal ${CITY[fullAt].name} ist voll: Neue Reisende gehen verloren. Auf dieser Route hat jeder Wartende einen Sitz.`]
       : SEAT_VERDICT[seatVerdict(weeklySeats, demand)];
-    // accent: the advised step (blue); otherwise the step that lowers the profit (grey).
+    // accent: the advised step (blue); a plane that lowers the profit or barely changes it stays grey.
     const adviceButton = (step, accent) => el('button', { class: 'btn wide ' + (accent ? 'accent' : 'dim'),
       [step.action.type === 'setPrice' ? 'data-advice-price' : 'data-advice-fix']: '', onclick: () => ctx.dispatch(step.action) },
       step.label, el('small', { class: 'btn-sub' }, step.effect));
@@ -282,7 +282,7 @@ export function routePanel(state, routeId, ctx) {
         el('span', { class: 'muted' }, ` · ${int(dist)} km · ${int(demand)} wollen pro Tag fliegen`)),
       el('p', { class: 'route-verdict ' + verdict[0] }, verdict[1]),
       dearer ? adviceButton(dearer, true) : null,
-      fix ? adviceButton(fix, !planeLoses(offer)) : null,
+      fix ? adviceButton(fix, planeHelps(offer)) : null,
       planes.length ? routeCalc(plan, lw) : null,
       el('button', { class: 'btn wide', 'data-price-preview': '', onclick: () => ctx.openPrice(r.id) },
         `Ticketpreis ändern · ${exactPrice(plan.ticket)}`),
