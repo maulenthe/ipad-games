@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.370.2 – 2026-12-17 · Die Mine sagt, wann es reicht
+- **Gletscher, „Mine ›“:** Die Karte der Mine sagte „Schrapnell reicht“ und daneben „Flakwerk bekommt zu wenig Eisen“. Das las sich als Widerspruch. Jetzt steht „reicht mit diesem Bau“ und darunter „heute: Flakwerk bekommt zu wenig Eisen“. So sieht man: Heute fehlt das Eisen, mit der Mine reicht es. Auch auf Englisch („enough with this build“, „today: …“).
+- Regeln, Gegner und Balance bleiben gleich.
+
 ## v0.370.1 – 2026-12-17 · Ein erster Schritt, nicht zwei
 - **Neue Partie:** Zeigt die Vorschau „Kette + Armbrust ›“ oder „Armbrust ›“, wartet der Tipp oben („Baue ein Sägewerk auf Wald“, „Baue Armbrüste am Pfad“, „Rufe die Welle früher“). Eine Stelle nennt den ersten Schritt. Ohne diesen Knopf kommen die Tipps wie bisher.
 - **Welle 2 mit „Reichweite fehlt“:** Der Knopf „Armbrust ›“ steht seit v0.370.0 auch dort (geprüft auf Kohlental und Messingküste, Deutsch und Englisch).

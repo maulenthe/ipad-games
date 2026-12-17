@@ -71,13 +71,17 @@ export function renderBalance(box, b) {
   ];
   // QA 2026-12-01: no need yet (no tower of this ammo) is grey, not a green „reicht“.
   const idle = needTo === 0;
+  // the build in hand (not a tower) lifts a starving works to enough
+  const fixes = !b.tower && !!b.starve && madeTo > b.made && !short && !idle;
   // QA 2026-12-02: the forecast of the next wave shows no empty tower → the stocks carry it: amber „knapp“, not red.
   const tight = balanceLevel(b) === 'tight';
   // QA 2026-12-02: the one-line hint (.slim) keeps „Bolzen“ and hides „pro Minute“.
   const head = el('div', { class: 'bal-head' }, goodIcon(b.good, 16), el('span', {}, unit, el('i', { class: 'pm' }, t(' pro Minute'))),
-    el('em', {}, tight ? t('knapp') : short ? t('zu wenig') : idle ? t('noch kein Bedarf') : t('reicht')));
+    el('em', {}, tight ? t('knapp') : short ? t('zu wenig') : idle ? t('noch kein Bedarf') : fixes ? t('reicht mit diesem Bau') : t('reicht')));
   if (!b.tower && b.newMade <= b.made && b.missing) head.append(el('small', {}, t('kein Zuwachs: {what} fehlt', { what: b.missing })));
-  if (b.starve) head.append(el('small', {}, b.starve)); // QA-SOFORT 15.12. (Gletscher W20): „Flakwerk bekommt zu wenig Eisen“
+  // QA-SOFORT 15.12. (Gletscher W20): „Flakwerk bekommt zu wenig Eisen“. POLISH (QA 16.12., after „Mine ›“: „Schrapnell
+  // reicht“ beside it read as a contradiction): the planned build closes the gap – the shortage is today's.
+  if (b.starve) head.append(el('small', {}, fixes ? t('heute: {text}', { text: b.starve }) : b.starve));
   // QA 2026-12-01: when short, one line says what closes the gap and how much it brings (sim/supply.js fixFor).
   if (short && b.fix) {
     const closes = madeTo + b.fix.gain >= needTo;

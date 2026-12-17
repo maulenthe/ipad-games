@@ -591,6 +591,8 @@ export const EN = {
     'leer': 'empty',
     'leer in W{n}': 'empty in W{n}',
     'kein Zuwachs: {what} fehlt': 'no gain: {what} missing',
+    'reicht mit diesem Bau': 'enough with this build',
+    'heute: {text}': 'today: {text}',
     'reicht noch nicht': 'not enough yet',
     'Prognose Welle {n}: hält. Auf Dauer zu wenig.': 'Forecast wave {n}: holds. Too little in the long run.',
     '{cost} Gold, fehlen {lack}': '{cost} gold, {lack} missing',

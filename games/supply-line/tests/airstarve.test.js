@@ -178,3 +178,17 @@ test('Gletscher W20–W22: mine + 4 flak lose no life, mine + 2 flak end with �
   const two = run(2);
   assert.ok(two[22] <= 14, JSON.stringify(two));
 });
+
+// POLISH (QA 16.12., Gletscher W20 after „Mine ›“: „Schrapnell reicht“ beside „Flakwerk bekommt zu wenig Eisen“ read as
+// a contradiction): the mine card says the mine closes the gap and that the shortage is today's.
+test('mine card under „Mine ›“: „reicht mit diesem Bau · heute: Flakwerk bekommt zu wenig Eisen“', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../src/uiparts.js', import.meta.url), 'utf8');
+  assert.match(src, /const fixes = !b\.tower && !!b\.starve && madeTo > b\.made && !short && !idle;/);
+  assert.match(src, /fixes \? t\('reicht mit diesem Bau'\) : t\('reicht'\)/);
+  assert.match(src, /fixes \? t\('heute: \{text\}', \{ text: b\.starve \}\) : b\.starve/);
+  const pre = JSON.parse(PRE);
+  const f = forecastRun(pre);
+  const bal = rootBalance({ ...ammoBalance(pre, 'mine', f.needs, 'flak'), next: forecastNext(f) }, f.starve);
+  assert.ok(!bal.tower && bal.starve && bal.newMade > bal.made && bal.need <= bal.newMade, 'this card takes the new words');
+});
