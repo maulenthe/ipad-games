@@ -2,7 +2,7 @@
 // out of main.js. main.js hands in the forecast run and the map watch; the texts and rules stay as they were.
 import { CONFIG } from './config.js';
 import { t, low } from './i18n.js';
-import { forecastLine, forecastLevel, forecastHead, barLevel, needBar, livesCause, emptyLine, FORECAST_OK_HINT, holdsView } from './wavebar.js';
+import { forecastLine, forecastLevel, forecastHead, barLevel, needBar, livesCause, emptyLine, FORECAST_OK_HINT, holdsView, lossText } from './wavebar.js';
 import { missingLink, linkAdvice } from './sim/supply.js';
 import { supplyCheck, supplyLine, counterTower } from './sim/stats.js';
 import { isUnlocked } from './sim/buildings.js';
@@ -153,7 +153,7 @@ export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice
         // front (Normal and Eisern name no build step) the cause stands in front, as in the defeat window.
         const front = f.ok || powerFirst || !!empty || (!gold && !hint);
         // HUD-Entwurf (CEO 09.12.): the lives left as a bar under the head (share 0..1), like the ammo bar of a tower.
-        const out = { ok: false, short: ammo, armor: powerFirst && !cover.shown?.low ? weak : null, lives: f.lives, level: 'low', text: forecastHead(f, st.lives), keep: st.lives > 0 ? Math.max(0, st.lives - f.lives) / st.lives : 0,
+        const out = { ok: false, short: ammo, armor: powerFirst && !cover.shown?.low ? weak : null, lives: f.lives, loss: lossText(f), level: 'low', text: forecastHead(f, st.lives), keep: st.lives > 0 ? Math.max(0, st.lives - f.lives) / st.lives : 0,
           cause: front ? cause : null, detail: front ? null : fire && !gold ? `${cause} · ${sstep.text}` : `${cause}${step2}`, hint: f.ok || gold ? null : hint,
           need, show: !f.ok && !!f.list?.length, forecast: true, fire: !!fire && !gold, go: goLabel(st, fire || gold ? null : sstep), gold };
         // QA 08.12. (Hafenfestung W18): a storm that costs the lives at its gate is the cause in front („Sturm am Nordtor: 36

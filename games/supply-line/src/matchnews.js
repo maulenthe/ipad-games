@@ -1,6 +1,5 @@
 // Match news (moved out of main.js updateUI, Code-Atlas Scheibe 4b): one toast per event of a match – a field runs
-// dry, a saboteur cuts a link, a sapper jams a depot, a jammer stops carriers, the first rank-up, the ice breaks, a
-// convoy wagon falls or gets through. Each event is told once per state object, so a new match starts fresh.
+// dry, a saboteur cuts a link, a sapper jams a depot, a jammer stops carriers, the first rank-up, the ice breaks. Each event is told once per state object, so a new match starts fresh.
 import { CONFIG } from './config.js';
 import { t, low } from './i18n.js';
 import { newlyEmpty } from './sim/reserves.js';
@@ -13,7 +12,6 @@ const jamsSeen = new WeakMap(); // SL-052 Sappeur: jammed depots already told, p
 const slowSeen = new WeakMap(); // SL-052 Störsender: slowed carriers already told, per state object
 const ranksSeen = new WeakMap(); // SL-053: rank-ups already told, per state object
 const thawSeen = new WeakMap(); // map 12 „Eisgang“: the break of the ice already told, per state object
-const convoySeen = new WeakMap(); // Probe Tross: wagons caught/through already told, per state object
 
 /** host = { toast (ui.showToast), modalOpen (ui.isModalOpen), openThaw } – called once per UI update. */
 export function tellNews(state, host) {
@@ -67,15 +65,6 @@ export function tellNews(state, host) {
         : t('Das Eis ist gebrochen. Nur die Brücken führen noch über den Fluss.'), 4800, n > 0, true);
   }
   thawSeen.set(state, thawNow);
-  // Probe Tross: one toast per wagon that fell or got through.
-  const cv = (state.stats.convoyCaught ?? 0) * 1000 + (state.stats.convoyPassed ?? 0);
-  const cvSeen = convoySeen.get(state) ?? cv;
-  if (cv !== cvSeen) {
-    const p = Math.round(CONFIG.enemies.convoy.convoy.shift * 100);
-    const caught = Math.floor(cv / 1000) > Math.floor(cvSeen / 1000);
-    host.toast(caught
-      ? t('Trosswagen gefallen: Beute ins HQ. Die nächste Welle hat −{p} % Lebenspunkte.', { p })
-      : t('Ein Trosswagen ist durchgekommen. Die nächste Welle hat +{p} % Lebenspunkte.', { p }), 4200, false, true);
-  }
-  convoySeen.set(state, cv);
+  // POLISH (QA 16.12., Eisenkessel W5): a convoy wagon that falls or gets through tells it on its plate sign at the wagon
+  // (shotview.js „✓ +15 Bolzen · Welle 6 −10 %“) – no second toast with the same words.
 }

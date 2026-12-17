@@ -1396,7 +1396,7 @@ export function createUI(root, handlers) {
       lastWave = key;
       waveTitle.textContent = title;
       // QA 08.12. (Eisenkessel W14): the price of calling now stands in red beside the bonus (callCost).
-      waveSub.replaceChildren(cost ? sub.replace(/ · [^·]*$/, '') : sub, ...(cost ? [' · ', el('b', { class: 'wcost' }, cost)] : []));
+      waveSub.replaceChildren(cost ? sub.replace(/ · [^·]*$/, '') : sub, ...(cost ? [' · ', el('b', { class: cost.includes('✗') ? 'wcost' : 'wcost soft' }, cost)] : []));
       waveBtn.disabled = !enabled;
       waveBtn.classList.toggle('urgent', !!urgent);
       waveBtn.classList.toggle('running', pct >= 0);

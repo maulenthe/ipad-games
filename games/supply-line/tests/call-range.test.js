@@ -44,5 +44,5 @@ test('Frostsee W12 (FLAK_F): the button names the range of calling now, and each
   });
   const f = callRange(res);
   assert.ok(f.low < f.lives, `a close wave shows a range, not one number (${f.low}–${f.lives})`);
-  assert.match(callCost(f), /^jetzt ✗ (0|−\d+) bis −\d+ ♥$/);
+  assert.match(callCost(f), /^jetzt (0|−\d+) bis −\d+ ♥$/);
 });

@@ -65,12 +65,13 @@ export function previewVerdict(cover, supply) {
   if (supply?.pending) return { level: 'wait', text: `… ${t('Prognose rechnet')}` };
   const good = supply?.need?.good ?? null;
   if (supply?.lives > 0) {
+    const loss = supply.loss ?? `−${supply.lives} ♥`; // POLISH QA 17.12.: the same number as head and call button
     // QA 08.12. (Hafenfestung W18): a storm names its gate („✗ Sturm Nordtor · −15 ♥“), before the ammo
-    if (supply.storm) return { level: 'low', text: `✗ ${stormWord(supply.storm)} · −${supply.lives} ♥` };
-    if (supply.brood) return { level: 'low', text: `✗ ${broodWord(supply.brood)} · −${supply.lives} ♥` }; // QA 09.12. (Polarnacht W25)
-    if (supply.air) return { level: 'low', text: `✗ ${airName(supply.air)} · −${supply.lives} ♥` }; // QA-SOFORT 15.12. (Gletscher W20)
+    if (supply.storm) return { level: 'low', text: `✗ ${stormWord(supply.storm)} · ${loss}` };
+    if (supply.brood) return { level: 'low', text: `✗ ${broodWord(supply.brood)} · ${loss}` }; // QA 09.12. (Polarnacht W25)
+    if (supply.air) return { level: 'low', text: `✗ ${airName(supply.air)} · ${loss}` }; // QA-SOFORT 15.12. (Gletscher W20)
     const what = supply.short ? ammoWord(good, false) : supply.armor ?? (cover?.low ? t('Reichweite fehlt') : t('Türme zu schwach'));
-    return { level: 'low', text: `✗ ${what} · −${supply.lives} ♥` };
+    return { level: 'low', text: `✗ ${what} · ${loss}` };
   }
   if (supply && !supply.ok) return { level: 'fair', text: `! ${supply.forecast ? ammoWord(good, true) : t('Munition knapp')}` };
   if (cover?.low) return { level: 'fair', text: `! ${t('Reichweite knapp')}` };
@@ -162,15 +163,27 @@ export function chainFirst(fix, lower = false) {
 }
 
 /**
- * QA 08.12. (Eisenkessel W14, „sofort rufen kostet alle ♥“): the price of calling now on the wave button, beside the
- * bonus – „jetzt ✗ −18 ♥“ or „jetzt ✗ Niederlage“. f: forecast of the next wave or null. null when it costs no life.
+ * POLISH (QA 17.12., Kohlental W10: „✗ … −1 ♥“, „0 bis −1 ♥“ and „knapp · 0 bis −1 ♥“ for one wave): one loss in the same
+ * words at the folded line, the open head and the call button – „−3 ♥“, „0 bis −2 ♥“, „Niederlage“ or „Niederlage möglich“.
  */
-export function callCost(f) {
+export function lossText(f) {
+  const range = f.low != null && !f.lowFatal;
+  if (f.fatal) return range ? t('Niederlage möglich') : low(t('Niederlage'));
+  return range && f.low < f.lives ? t('{a} bis −{n} ♥', { a: f.low ? `−${f.low}` : '0', n: f.lives }) : `−${f.lives} ♥`;
+}
+
+/**
+ * QA 08.12. (Eisenkessel W14, „sofort rufen kostet alle ♥“): the price of calling now on the wave button, beside the
+ * bonus – „jetzt −18 ♥“ or „jetzt ✗ Niederlage“. f: forecast of calling now or null. null when it costs no life.
+ * wait (POLISH QA 17.12.): the forecast of the preview – when calling now costs no more, the button shows its number.
+ * POLISH (QA 15.12., Gletscher W20: „✓ hält“ over „jetzt ✗ −2 bis −8 ♥“ – the ✗ read as defeat): ✗ only at a defeat.
+ */
+export function callCost(f, wait = null) {
   if (!f || !(f.lives > 0)) return null;
+  const g = wait?.lives > 0 && !f.fatal && f.lives <= wait.lives ? wait : f;
   // QA-SOFORT 14.12.: a close wave shows the range of the call-now copies (sim/forecast.js callRange: low, lowFatal)
-  if (f.fatal) return f.low == null || f.lowFatal ? t('jetzt ✗ Niederlage') : t('jetzt ✗ Niederlage möglich');
-  if (f.low != null && f.low < f.lives) return t('jetzt ✗ {a} bis −{n} ♥', { a: f.low ? `−${f.low}` : '0', n: f.lives });
-  return t('jetzt ✗ −{n} ♥', { n: f.lives });
+  if (g.fatal) return g.low == null || g.lowFatal ? t('jetzt ✗ Niederlage') : t('jetzt ✗ Niederlage möglich');
+  return t('jetzt {loss}', { loss: lossText(g) });
 }
 
 // QA-SOFORT 14.12. (Hafenfestung W14, Frostsee W12): the call button waits for the forecast and asks twice at a defeat.

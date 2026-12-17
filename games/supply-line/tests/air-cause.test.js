@@ -44,7 +44,7 @@ test('Gletscher STAY_G W17, chain to the north vein, then no build: preview and 
   assert.equal(out.cause, 'Flieger brechen durch · Flakwerk braucht Eisen');
   assert.equal(out.hint, null, 'no crossbow advice beside it');
   assert.equal(out.need, null, 'no ammo bar beside it (QA 15.12.: „Bolzen/min 300 von 1.108“ was a second recipe)');
-  assert.equal(previewVerdict(null, out).text, `✗ Flieger brechen durch · −${f.lives} ♥`);
+  assert.equal(previewVerdict(null, out).text, `✗ Flieger brechen durch · ${f.fatal ? 'Niederlage' : `−${f.lives} ♥`}`); // POLISH QA 17.12.: the words of the head
   // QA-Spaß 16.12.: beside „Mine ›“ / „Flak ›“ no second advice „Dein Gold kann die Welle halten“
   const gold = { id: null, text: 'Dein Gold kann die Welle halten', note: 'Baue aus oder baue neu' };
   const withGold = createSupplyPreview({ fc: { shown: f }, cover: { shown: null }, advise: () => false, crossbowFix: () => null,

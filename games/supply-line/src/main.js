@@ -1160,7 +1160,7 @@ function updateWaveButton() {
       watchStores(state);
       const ars = arsenalFill(state), g = callGate(state, callForecast(), undefined, fc.key); // g (QA-SOFORT 14.12.): „Prognose rechnet …“, „Nochmal tippen“ at a defeat
       const fill = ars && ars.have < ars.cap ? ` · ${t('Arsenal: {goods}', { goods: ars.goods.map((x) => (x.have >= x.cap ? `${goodName(x.good)} ✓` : `${goodName(x.good)} ${fmt(x.have)}/${fmt(x.cap)}`)).join(' · ') })}` : '';
-      ui.setWave(g === 'armed' ? t('Nochmal tippen: Welle {n} rufen', { n: state.wave + 1 }) : call, `${t('+{gold} Gold', { gold: fmt(bonus) })}${fill} · ${g === 'wait' ? t('Prognose rechnet …') : when}`, true, !state.hold && state.countdown < 10, null, callCost(callForecast()));
+      ui.setWave(g === 'armed' ? t('Nochmal tippen: Welle {n} rufen', { n: state.wave + 1 }) : call, `${t('+{gold} Gold', { gold: fmt(bonus) })}${fill} · ${g === 'wait' ? t('Prognose rechnet …') : when}`, true, !state.hold && state.countdown < 10, null, callCost(callForecast(), nextForecast()));
     }
     const piers = getMap(state.mapId).piers;
     defeat.note();
@@ -1300,7 +1300,9 @@ function openMilestone() {
 
 // Code-Atlas Scheibe 38: „neu“ and „mehr“ in the wave preview live in freshmarks.js. Clean-Pass 2026-12-03 (QA): the
 // counter only with a forecast loss and never in the tutorial; SL-042: a proven fire step in the preview is the one advice.
-const fresh = createFreshMarks({ state: () => state, advise: () => enemyAdvise(tutorialActive(), forecastLoss(state), duelAdvice(),
+// POLISH (QA 17.12., Kohlental W10): flyers named as the cause in the head („Flieger brechen durch · Armbrüste an die rote
+// Linie“) – the row „Flieger“ keeps „fliegt“ without the same advice again.
+const fresh = createFreshMarks({ state: () => state, advise: () => enemyAdvise(tutorialActive(), forecastLoss(state), duelAdvice() || nextForecast()?.air,
   !!learnBlock(state, 'upgrade'), !!(fc.shown && fc.shown.wave === state.wave + 1 && !fc.shown.ok)) });
 
 /** SL-024 part 2: where the front broke after a defeat (defeatnotes.js); hoisted for the end flow. */

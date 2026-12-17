@@ -13,7 +13,7 @@ test('Rostfluss W2 without a tower: the forecast counts the lives, the button an
   assert.ok(forecastable(s));
   const f = forecastRun(s);
   assert.ok(f.lives > 0, `W2 costs ${f.lives} ♥`);
-  assert.match(callCost(f), /^jetzt ✗ (−\d+ ♥|Niederlage)$/);
+  assert.match(callCost(f), /^jetzt (−\d+ ♥|✗ Niederlage)$/);
   const run = createSupplyPreview({ fc: { shown: f }, cover: { shown: null }, advise: () => false, crossbowFix: () => null,
     duelAdvice: () => null, slowStep: () => null, goldPreview: () => null, checkedNow: () => undefined });
   const out = run(s);

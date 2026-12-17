@@ -25,7 +25,7 @@ test('steadyJoin: rounds on both sides of a close wave become one range that sta
   }
   assert.equal(seen[0], 'Prognose: ✓ hält');
   assert.deepEqual(new Set(seen.slice(1)), new Set(['Prognose: knapp · 0 bis −2 ♥']), seen.join(' | '));
-  assert.equal(callCost(shown), 'jetzt ✗ 0 bis −2 ♥', 'the call button names the same range');
+  assert.equal(callCost(shown), 'jetzt 0 bis −2 ♥', 'the call button names the same range');
 });
 
 test('steadyJoin: a real change still comes through (stocks filled after a wave), a small narrowing does not', () => {

@@ -398,6 +398,7 @@ textarea {
 .wave-btn b { font-size: var(--fs-headline); color: var(--gold); }
 .wave-btn span { color: var(--muted); font-variant-numeric: tabular-nums; }
 .wave-btn span b.wcost { font-size: inherit; color: var(--danger); } /* QA 08.12.: the price of calling now */
+.wave-btn span b.wcost.soft { color: var(--warn); } /* POLISH QA 15.12.: a loss without defeat is amber, no ✗ */
 .wave-btn { transition: opacity .25s ease-out, background-color .25s ease-out, border-color .25s ease-out; }
 .wave-btn:active { transform: scale(.97); }
 .wave-btn:disabled { border-color: var(--line); background: linear-gradient(var(--panel), var(--panel)), var(--bg); }

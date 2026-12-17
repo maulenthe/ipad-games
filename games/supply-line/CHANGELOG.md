@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.368.7 – 2026-12-17 · Eine Welle, eine Zahl
+- **Die Vorschau und der Wellen-Knopf nennen dieselbe Zahl.** Vorher standen für dieselbe Welle drei Angaben da, z. B. zugeklappt „−1 ♥“, am Knopf „0 bis −1 ♥“, offen „knapp · 0 bis −1 ♥“. Jetzt sagen die zugeklappte Zeile, die offene Prognose und der Knopf dieselbe Zahl in denselben Worten. Kostet sofortiges Rufen mehr als Warten, zeigt der Knopf weiter seinen eigenen, höheren Preis.
+- **„✗“ am Wellen-Knopf nur noch bei einer Niederlage.** Ein Verlust ohne Niederlage steht gelb da: „jetzt −2 ♥“. Rot mit „✗“ bleibt nur „jetzt ✗ Niederlage“.
+- **Ein Rat nur einmal:** Nennt die Prognose die Flieger als Grund („Flieger brechen durch · Armbrüste an die rote Linie“), sagt die Zeile „Flieger“ in der Liste nur noch „fliegt“.
+- **Trosswagen:** Fällt ein Wagen oder kommt er durch, sagt das nur noch das Schild am Wagen. Die Meldung oben mit denselben Worten ist weg.
+- Regeln, Gegner und Balance bleiben gleich.
+
 ## v0.368.6 – 2026-12-17 · Die Vorschau warnt ohne Turm, die Flieger-Karte rechnet mit deinem Gold
 - **Ohne Turm am Pfad warnt die Vorschau jetzt.** Vorher stand nach einer Welle ohne Turm „Munition reicht“, und der Wellen-Knopf zeigte keinen Preis. Jetzt rechnet die Prognose auch ohne Turm: „Prognose: 1 von 12 ♥ bleibt · Kein Turm am Pfad · jeder Gegner kostet ♥“, und am Knopf steht „jetzt ✗ −11 ♥“.
 - **Kohlental, Karte „Neu: Flieger“:** Reicht dein Gold nicht für die Linie, sagt die Karte den Weg in zwei Schritten: „Halte zuerst Welle 10 am Pfad. Danach: Depot + 3 Armbrüste an der Linie ≈ 190 Gold.“ Mit genug Gold bleibt „Jetzt, nicht erst vor Welle 11“.
