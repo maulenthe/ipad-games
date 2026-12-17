@@ -527,12 +527,26 @@ export function goldPlanView(base, g, advice = true) {
   if (!advice) {
     const can = res.lives === 0 ? t('Dein Gold kann die Welle halten')
       : rescue ? t('Dein Gold kann die Niederlage verhindern') : t('Dein Gold kann {n} ♥ retten', { n: saved });
-    return { id: null, text: can, note: t('Baue aus oder baue neu – die Prognose rechnet jeden Bau nach.') };
+    // QA-SOFORT 17.12. (Kohlental W8): when only new towers help (all upgrades bought), the note says so.
+    const note = !plan.builds?.length ? t('Baue aus oder baue neu – die Prognose rechnet jeden Bau nach.')
+      : plan.builds.some((x) => x !== 'crossbow') ? t('Mehr Armbrüste und mehr Bolzen – die Prognose rechnet jeden Bau nach.')
+        : t('Mehr Armbrüste – die Prognose rechnet jeden Bau nach.');
+    return { id: null, text: can, note };
   }
   const text = res.lives === 0 ? t('Dein Gold hält die Welle')
     : rescue ? t('Dein Gold verhindert die Niederlage') : t('Dein Gold rettet {n} ♥', { n: saved });
   const ups = plan.ups.length === 1 ? t('1 Ausbau') : t('{n} Ausbauten', { n: plan.ups.length });
-  const where = plan.towers === 1 ? t('an 1 Turm') : t('an {n} Türmen', { n: plan.towers });
   const then = res.lives === 0 ? t('dann ohne Verlust') : t('dann −{n} ♥', { n: res.lives });
-  return { id: plan.ups[0].id, text, note: `${ups} ${where} (${t('{n} Gold', { n: int(plan.cost) })}) · ${then}` };
+  const gold = t('{n} Gold', { n: int(plan.cost) });
+  // QA-SOFORT 17.12. (Kohlental W8): a plan that builds („+2 Armbrüste, +3 Sägewerke, +2 Werkstätten, 4 Ausbauten“) has
+  // no tower to show yet – the chip names the builds and the player places them.
+  if (plan.builds?.length) {
+    const types = [...new Set(plan.builds)];
+    const parts = types.map((x) => [x, plan.builds.filter((y) => y === x).length])
+      .map(([x, n]) => (x === 'crossbow' ? (n === 1 ? t('+1 Armbrust') : t('+{n} Armbrüste', { n })) : low(fixPart(x, n))));
+    if (plan.ups.length) parts.push(ups);
+    return { id: null, text, note: `${parts.join(', ')} (${gold}) · ${then}` };
+  }
+  const where = plan.towers === 1 ? t('an 1 Turm') : t('an {n} Türmen', { n: plan.towers });
+  return { id: plan.ups[0].id, text, note: `${ups} ${where} (${gold}) · ${then}` };
 }

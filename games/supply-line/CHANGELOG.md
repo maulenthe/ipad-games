@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.370.4 – 2026-12-17 · Das Gold kennt auch neue Türme
+- **Vorschau, wenn alle Ausbauten gekauft sind:** Die Vorschau prüft jetzt auch neue Armbrüste mit ihrer Bolzen-Kette, nicht nur Ausbauten. Kohlental Welle 8 mit zwei voll ausgebauten Armbrüsten und 878 Gold: Statt nur „Niederlage“ steht jetzt „Dein Gold kann die Welle halten · Mehr Armbrüste und mehr Bolzen“.
+- **Auf Leicht** nennt die Zeile den kleinsten Plan, der hält, mit Preis, z. B. „+1 Armbrust, +3 Sägewerke, +2 Werkstätten, 4 Ausbauten (360 Gold) · dann ohne Verlust“. Wo du baust, wählst du selbst.
+- „Mehr Bolzen allein rettet kein ♥“ steht dann hinter „Details“: Bolzen allein helfen nicht, Türme mit Bolzen schon.
+- Regeln, Gegner und Balance bleiben gleich.
+
 ## v0.370.3 – 2026-12-17 · Die Fenster sagen es genau
 - **Weg am HQ, Depot und Werk:** Nach dem Ausbau steht der gewählte Weg in der Meldung, z. B. „✦ Zeughaus · Stufe II“ oder „▦ Arsenal · Stufe III“, nicht nur „Auf Stufe II ausgebaut“.
 - **Depot-Lager:** Ist das Lager aus, heißt der Knopf „Lager einschalten“, und der Text sagt „Das Lager ist aus. Alle Munition geht direkt an die Türme.“ Vorher las sich „Lager aus“ wie „Lager voll“.

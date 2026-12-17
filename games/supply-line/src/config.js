@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.370.3',
+  version: '0.370.4',
 };
 
 export const CONFIG = {
@@ -754,10 +754,12 @@ export const CONFIG = {
   // modes: the plans the preview tries (sim/trial.js), the better forecast wins. minSaved: the plan shows only when
   // it saves at least this share of the lost lives (or turns a lost match into a held one).
   // idleShare: the defeat window repeats the plan when at least this share of its gold was still unspent.
+  // QA-SOFORT 17.12. (Kohlental W8): a number is the plan 'grow' – at most that many new crossbows with the bolt factories
+  // they need, the rest as upgrades. Smallest first: of two plans that hold, the preview keeps the first.
   // POLISH 1.5 (CEO 03.12.): the one-time gesture hint from map 2 on (panhint.js). delay: seconds of calm before it shows.
   // gap: px between the hint and the top of the build bar's tab row (CEO 07.12.: it covered the tabs).
   panHint: { seconds: 8, delay: 1.5, gap: 16 },
-  goldPlan: { maxUps: 30, modes: ['focus', 'spread'], minSaved: 0.5, idleShare: 0.5 },
+  goldPlan: { maxUps: 30, modes: ['focus', 'spread', 1, 3, 8], minSaved: 0.5, idleShare: 0.5 },
   // SL-Lead 12.12. (QA-Spaß Nordlager): Ausblick aufs Finale (sim/finale.js) – probe on `maps`. From `ahead` waves before
   // the last one the preview plays every wave up to the end on copies: without more builds, with full ammo, and with
   // today's gold on each of `paths`. maxTicks caps one march (40 min of match time); goldStep: gold bucket of the key.

@@ -12,6 +12,7 @@ import { checkTowerUpgrade, upgradeValue, tiersOf, towerStats, towerRange, nextT
 import { waveGroups } from './waves.js';
 import { buildCost } from './talents.js';
 import { forecastStart, forecastStep, forecastResult } from './forecast.js';
+import { ammoBalance } from './supply.js';
 
 const B = CONFIG.breach;
 // SL-042: 'supply' builds only the factories of the ammo fix, 'tesla' one Tesla coil (shield bearers).
@@ -264,30 +265,61 @@ export function duelStep(state, base, fix, wave) {
  * with the lowest tier first.
  * Returns { s, ups: [{ id, path }], cost, towers } (towers: how many towers get an upgrade) or null.
  */
-export function goldPlanState(state, mode = 'focus', only = null) {
+export function goldPlanState(state, mode = 'focus', only = null, needs = null) {
   const s = JSON.parse(JSON.stringify(state));
   const gold = s.gold;
+  const grow = typeof mode === 'number'; // a number: plan 'grow' with at most that many new crossbows
+  const builds = grow ? growBuilds(s, needs, mode) : [];
   const ups = [];
   for (let n = 0; n < CONFIG.goldPlan.maxUps; n++) {
-    const up = bestUpgrade(s, true, mode, only); // only: one path (SL-Lead 12.12., Ausblick aufs Finale)
+    const up = bestUpgrade(s, true, grow ? 'focus' : mode, only); // only: one path (SL-Lead 12.12., Ausblick aufs Finale)
     if (!up || !applyAction(s, { type: 'upgradeTower', id: up.id, path: up.path }).ok) break;
     ups.push({ id: up.id, path: up.path });
   }
-  if (!ups.length) return null;
-  return { s, ups, cost: Math.round(gold - s.gold), towers: new Set(ups.map((u) => u.id)).size };
+  if (!ups.length && !builds.length) return null;
+  return { s, ups, builds, cost: Math.round(gold - s.gold), towers: new Set(ups.map((u) => u.id)).size };
+}
+
+/**
+ * QA-SOFORT 17.12. (Kohlental W8, Normal: „Niederlage“, 878 Gold, 2 crossbows at their last tier – no gold line): the
+ * upgrades were all bought, but 4 more crossbows with a second bolt chain held the wave. Gold plan 'grow' (mode = the
+ * most new crossbows, CONFIG.goldPlan.modes) builds crossbows on trialSpot, each with the factories its bolts still need (ammoBalance fix, factories nearest the HQ),
+ * while the real gold pays both; the rest goes to upgrades. Returns the types built.
+ * needs: ammo per minute the forecast measured with full supply (forecast needs) – the estimate of a tower firing all the
+ * time asks for twice the factories. It grows with the estimate as the plan adds crossbows.
+ */
+function growBuilds(s, needs, max) {
+  const good = def('crossbow').tower.ammo;
+  const est0 = ammoBalance(s, 'crossbow')?.need || 1;
+  const out = [];
+  for (let n = 0; n < max; n++) {
+    const now = needs?.[good] == null ? null : { [good]: (needs[good] * ammoBalance(s, 'crossbow').need) / est0 };
+    const fix = ammoBalance(s, 'crossbow', now)?.fix;
+    if (s.gold < buildCost(s, 'crossbow') + (fix?.cost ?? 0)) break;
+    const spot = trialSpot(s, 'crossbow');
+    if (!spot || !applyAction(s, { type: 'build', building: 'crossbow', col: spot.col, row: spot.row }).ok) break;
+    out.push('crossbow');
+    fix?.types.forEach((t, i) => {
+      for (let k = 0; k < fix.counts[i]; k++) {
+        const at = factorySpot(s, t);
+        if (at && applyAction(s, { type: 'build', building: t, col: at.col, row: at.row }).ok) out.push(t);
+      }
+    });
+  }
+  return out;
 }
 
 /** POLISH 1.1: starts the forecast job of the gold plan ({ job, s, plan }), or null without an affordable upgrade. */
-export function goldPlanStart(state, mode = 'focus') {
-  const plan = goldPlanState(state, mode);
+export function goldPlanStart(state, mode = 'focus', needs = null) {
+  const plan = goldPlanState(state, mode, null, needs);
   if (!plan) return null;
   const job = forecastStart(plan.s, { realOnly: true });
   return job ? { job, s: plan.s, plan } : null;
 }
 
 /** POLISH 1.1: in one go (tests): { plan, res } – res is the forecast with the plan – or null. */
-export function goldPlanRun(state, mode = 'focus') {
-  const t = goldPlanStart(state, mode);
+export function goldPlanRun(state, mode = 'focus', needs = null) {
+  const t = goldPlanStart(state, mode, needs);
   if (!t) return null;
   while (!trialStepJob(t, 1000));
   return { plan: t.plan, res: trialResult(t) };
@@ -302,10 +334,10 @@ export function goldPlanBetter(a, b) {
 }
 
 /** POLISH 1.1: in one go (tests): the best plan of CONFIG.goldPlan.modes, or null. */
-export function goldPlanBest(state) {
+export function goldPlanBest(state, needs = null) {
   let best = null;
   for (const m of CONFIG.goldPlan.modes) {
-    const g = goldPlanRun(state, m);
+    const g = goldPlanRun(state, m, needs);
     if (goldPlanBetter(best, g)) best = g;
   }
   return best;

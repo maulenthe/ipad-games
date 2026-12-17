@@ -272,7 +272,7 @@ const fc = { job: null, key: '', jobKey: '', shownKey: '', of: null, check: 0, n
     while (performance.now() - t0 < budgetMs) {
       if (!gp.job) {
         if (!gp.modes.length) return;
-        gp.job = goldPlanStart(state, gp.modes.shift());
+        gp.job = goldPlanStart(state, gp.modes.shift(), f.needs); // QA-SOFORT 17.12.: plans that build size their chain by it
         if (!gp.job) { if (!gp.modes.length) gp.shown = { base: f, g: gp.best }; continue; }
       }
       if (!trialStepJob(gp.job, CONFIG.forecast.sliceTicks)) continue;
