@@ -6,6 +6,8 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-17) Kohlental W5 (v0.370.2): Der Gold-Plan sagt „Turm › · 8 Ausbauten an 2 Türmen (260 Gold) · dann ohne Verlust“. Nach 4 Ausbauten an 1 Turm (130 Gold) steht schon „✓ hält“. Der Plan nennt den doppelten Preis. – Vorschlag: Der Plan hört auf, sobald die Prognose „✓ hält“ sagt.
+- [ ] (QA, 2026-12-17) Kohlental W5 (v0.370.2): Offen sagt die Vorschau „Prognose: 4 von 15 ♥ bleiben“, zugeklappt und am Wellen-Knopf steht „−11 ♥“. Zwei Schreibweisen für dieselbe Zahl. – Vorschlag: überall „−11 ♥“ (die Herzen oben zeigen den Rest).
 - [x] (QA, 2026-12-17) Kohlental neue Partie, Vorschau zu Welle 2 (v0.369.0): Sie sagt „zu wenig Reichweite · Baue eine Armbrust näher am Pfad · 249 Gold frei: das reicht für 4 Armbrüste“, aber ohne „Armbrust ›“; vor Welle 1 gab es den Knopf. – Vorschlag: Bei „zu wenig Reichweite“ denselben Knopf „Armbrust ›“ zeigen. → erledigt in v0.370.0 (W1–W3 bei „Reichweite fehlt“; geprüft v0.370.1, `tests/first-steps-try.mjs`)
 - [x] (QA, 2026-12-17) Neue Partie Kohlental und Messingküste (v0.369.0): Oben steht „Tipp: Baue ein Sägewerk auf Wald“, rechts gleichzeitig „Armbrust ›“ in der Vorschau. Zwei erste Schritte auf einmal. – Vorschlag: Bis ein Sägewerk steht, nennt nur eine Stelle den ersten Schritt. → erledigt in v0.370.1 (Tipps warten, solange die Vorschau den ersten Turm setzt; `hints.js PIN_QUIET`)
 
