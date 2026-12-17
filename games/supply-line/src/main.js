@@ -13,9 +13,8 @@ import { supplyOffers, defaultSupply, deliveryLine, deliveryWhat, deliveryName, 
 import { checkPlacement, buildingAt, isUnlocked, isAvailable } from './sim/buildings.js';
 import { chainPlan, poleTap, servedText, servedTowers } from './sim/chainplan.js';
 import { poleNear } from './pennantview.js';
-import { getNetwork, def, centerOf, linkHit, linkMid } from './sim/network.js';
-import { isConvoy } from './sim/convoy.js';
-import { threatJam, sabotageAlert, thawAlert, convoyRoute, convoyAlert, netHint } from './threatalerts.js'; // Code-Umbau Scheibe 9
+import { getNetwork, def, centerOf, linkHit } from './sim/network.js';
+import { sabotageAlert, thawAlert, convoyAlert, netHint } from './threatalerts.js'; // Code-Umbau Scheibe 9
 import { buildCost } from './sim/talents.js';
 import { depotBranching, hasTech, recipeTime, techCost } from './sim/tech.js';
 import { stageReserve } from './sim/reserves.js';
@@ -46,7 +45,7 @@ import { bannerFor, mapAlert, enemyAdvise } from './hints.js';
 import { createPanHint, panHintDue, panHintBottom, panHintYields, mapFits } from './panhint.js';
 import { idleTail, restOffer } from './sim/idletail.js';
 import { waveReport, idleGold, dryText } from './sim/stats.js';
-import { trialStep, trialSpot } from './sim/trial.js';
+import { trialStep } from './sim/trial.js';
 import { getMap, gateSpot, entrySpot } from './sim/map.js';
 import { normalizeBest, recordOf } from './records.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
@@ -54,12 +53,12 @@ import { normalizeStars, nextMap, isGuided, menuDifficulty, endlessGoal } from '
 import { arsenalFill } from './sim/logistics.js';
 import { watchStores } from './storewatch.js';
 import { challengeOf, challengeText, buildLimit } from './sim/challenge.js';
-import { placementPreview, confirmPlace, buildTap, coversBuildable, airSpot, airNear, airDepotSpot } from './placement.js';
+import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
 import { feedCause } from './feedcause.js';
 import { depotSuggestions, suggestionText, stageGain, freshSpots, spotsLabel } from './netplan.js';
 import { createInfoModel, fmtNum, goodName, toolNote } from './infomodel.js';
 import { createForecastRun } from './forecastrun.js';
-import { netGaps, gapFor, gapAlert, gapCostsStar } from './netgap.js';
+import { netGaps, gapCostsStar } from './netgap.js';
 import { createCamView } from './camview.js';
 import { createCoachFlow } from './coachflow.js';
 import { createSupplyPreview } from './supplypreview.js';
@@ -72,6 +71,7 @@ import { createTitleCam } from './titlecam.js';
 import { createFreshMarks } from './freshmarks.js';
 import { fieldsOpenedBy } from './sim/fields.js';
 import { createDryTowers } from './drytowers.js';
+import { createMapFocus } from './mapfocus.js';
 import { flagPose, arrowLoud, goldShown, homeCount, homeProgress } from './heldfx.js';
 
 applyTheme(document.documentElement);
@@ -85,6 +85,8 @@ let speedBeforeModal = 1;
 let tool = null; // building type being placed
 let ghost = null; // placement preview (src/placement.js): follows the finger while dragging, pinned after a tap (SL-030)
 let selectedId = null;
+/** Sets tool, ghost and selection for the modules that lead the eye (drytowers.js, mapfocus.js); a missing key stays. */
+const pick = (o) => { if ('tool' in o) tool = o.tool; if ('ghost' in o) ghost = o.ghost; if ('selectedId' in o) selectedId = o.selectedId; };
 let validGrid = null;
 // QA-Spaß 09.12. (Weiche 7/10: „nach der Wahl suche ich die neuen Turmplätze selbst“): the tower spots of the last land
 // stage of a way (netplan.js freshSpots, onUpgrade, landSpots). QA 09.12.: kept in the state (state.landKept), so a
@@ -97,7 +99,6 @@ let flagPhase = 0; // the flag's wave phase (it waves faster for a moment withou
 let flagLast = 0;
 let endShown = false;
 let netOverlay = false;
-let netPeekUntil = 0; // QA-Spaß 04.12. (Saboteur): „Zeigen ›“ at a link shows the network view for a moment
 let linkHintShown = false; // SL-050: the lock hint of the network view, once per visit
 let devOn = false; // developer overlay (menu)
 const perf = { simMs: 0, renderMs: 0, frameMs: 0, fps: 60, lastFrame: 0, lastText: 0 };
@@ -402,23 +403,7 @@ const ui = createUI(document.getElementById('ui'), {
       ui.showToast(t('Tippe auf den Punkt zwischen zwei Depots, um die Verbindung zu sperren.'));
     }
   },
-  /** Art 2026-11-30: tap on the warning line – the camera shows the tower, its panel gives the advice. */
-  // Also the wave report: „Zeigen ›“ at the bottleneck goes to the tower that stood empty longest.
-  onAlertTap(id) {
-    if (typeof id === 'string' && id.startsWith('link:')) { showLink(id.slice(5)); return; }
-    if (id === 'gap:') { fixGap(null); return; }
-    if (id === 'shore:') { openThaw(); return; }
-    if (id === 'convoy:') { showConvoy(); return; }
-    if (id === 'jammer:') { showJammer(); return; }
-    if (id === 'jamzone:') { showJamZone(); return; }
-    const b = state.buildings.find((x) => x.id === id);
-    if (!b) return;
-    tool = null;
-    ghost = null;
-    selectedId = b.id;
-    const c = centerOf(b);
-    glideTo({ x: c.x * T, y: c.y * T, zoom: cam.zoom });
-  },
+  onAlertTap(id) { focus.onAlert(id); }, // Code-Atlas Scheibe 41: „Zeigen ›“ targets in mapfocus.js
   onBossTap(id) { // ART E3.1: tap on the boss bar – the camera glides to that boss
     const e = state.enemies.find((x) => x.id === id && x.hp > 0);
     if (e) glideTo({ x: e.x * T, y: e.y * T, zoom: cam.zoom }, 0, CONFIG.anim.boss.glideSeconds);
@@ -428,29 +413,7 @@ const ui = createUI(document.getElementById('ui'), {
     glideToGate(alarm.gate ?? 0);
   },
   onGateSign(route, kind) { if (kind === 'entry') glideToEntry(route); else glideToGate(route); },
-  onSupplyTap(pole) {
-    // QA-Spaß 15.12. (Gletscher W20): „Flak ›“ – the flak on the tile with the most open air route, pinned when its chain stands.
-    if (pole?.air) pole = { ...pole, ...airSpot(state, pole.tower), pin: !chainPlan(state, pole.tower) };
-    // Kohlental (QA-Spaß 16.12.): no tile in the network reaches the air route – the depot comes first, at the line.
-    const near = pole?.air && pole.col == null ? airNear(state) : null;
-    // QA-SOFORT 17.12.: the depot stands pinned on the tile the air need counts with (src/airneed.js).
-    if (near) {
-      tool = 'depot'; ghost = null; selectedId = null; glideTo({ x: near.x * T, y: near.y * T, zoom: cam.zoom });
-      const spot = airDepotSpot(state);
-      if (spot) pinGhost(spot.col, spot.row);
-      return;
-    }
-    if (!pole || pole.col == null) { showDryTowers(); return; }
-    // QA-SOFORT 17.12. (W1): „Kette + Armbrust ›“ builds the bolt chain as „Kette bauen“ does, then pins the crossbow on the
-    // best free tile again (the chain may stand on the tile picked before).
-    if (pole.chain) { tool = pole.tower; buildChainPlan(); pole = { ...pole, ...trialSpot(state, pole.tower, pole.route) }; }
-    // QA-Spaß 15.12. (Gletscher W17, „Erz fehlt“): „Zeigen ›“ does what a tap on the pole does – glide there, wave its
-    // pennant once (ART AG2) and choose the tower whose Kettenplan runs over the poles.
-    tool = pole.tower; ghost = null; selectedId = null;
-    glideTo({ x: (pole.col + 0.5) * T, y: (pole.row + 0.5) * T, zoom: cam.zoom });
-    if (!pole.field) renderer.wavePole(pole.col, pole.row, performance.now() / 1000); // field: a free tile (sim/airstarve.js)
-    if (pole.pin) pinGhost(pole.col, pole.row);
-  },
+  onSupplyTap(pole) { focus.onSupply(pole); },
   /** QA-Spaß 06.12. (Frostsee): ★ from the wave preview – this works first, the rivals lose their ★. */
   onSteer(id, rivals) {
     for (const r of rivals ?? []) dispatch({ type: 'setPriority', id: r, high: false });
@@ -462,7 +425,7 @@ const ui = createUI(document.getElementById('ui'), {
       : t('★ Vorrang: {name} bekommt jetzt zuerst Nachschub', { name }), trial ? CONFIG.steerTrial.toastMs : undefined);
   },
   onShowCause() { showCause(); },
-  onFixGap() { fixCause(selectedId); },
+  onFixGap() { focus.fixCause(selectedId); },
   onToggleDev() { devOn = !devOn; if (!devOn) ui.setDev(null); },
   getTechModel: () => techModel(state, labRate(state, flow)),
   onResearch(node) {
@@ -560,10 +523,9 @@ function build(col, row) {
   const r = dispatch({ type: 'build', building: tool, col, row });
   if (r.ok && tool === 'depot') applyAction(state, { type: 'setStore', id: r.id, on: true }); // a depot of the player stores from the start
   // POLISH 4 (QA 06.12., Eisgang W7): the player built the depot the way back pointed at – pin the next one.
-  const chained = r.ok && tool === 'depot' && gapFix?.col === col && gapFix?.row === row;
+  const chained = r.ok && focus.gapAt(tool, col, row);
   if (r.ok && state.gold < buildCost(state, tool)) tool = null; // out of money -> leave build mode
-  if (chained) nextGapDepot();
-  else if (r.ok) gapFix = null;
+  if (r.ok) focus.afterBuild(chained);
   return r;
 }
 
@@ -647,7 +609,7 @@ function confirmBuild() {
   const was = ghost;
   const r = build(col, row);
   if (!r.ok) return;
-  if (ghost === was) ghost = null; // POLISH 4: a way back may have pinned its next depot (nextGapDepot)
+  if (ghost === was) ghost = null; // POLISH 4: a way back may have pinned its next depot (mapfocus.js afterBuild)
   // QA-Spaß 04.12.: a new bond says what it brings – fire rate and the shared magazine (load per trip).
   const nb = bondOn(state) ? state.buildings.at(-1) : null;
   const n = nb && nb.type === type ? bondCount(state, nb) : 0;
@@ -820,9 +782,12 @@ const { fc, gp, duel, airNeed, updateForecast, nextForecast, callForecast, forec
 const steer = createSteerView({ state: () => state, fc });
 // Code-Atlas Scheibe 40: „Zeigen ›“ for empty towers, their marks and the tap on a node advice live in drytowers.js.
 const dry = createDryTowers({ state: () => state, selectedId: () => selectedId, ui: () => ui, cam, glideTo, freeArea, fc,
-  advise: () => advise(), duelAdvice: () => duelAdvice(), goldPreview, slowStep, showJammer: () => showJammer(),
-  pick: (o) => { if ('tool' in o) tool = o.tool; if ('ghost' in o) ghost = o.ghost; if ('selectedId' in o) selectedId = o.selectedId; } });
+  advise: () => advise(), duelAdvice: () => duelAdvice(), goldPreview, slowStep, showJammer: () => focus.showJammer(), pick });
 const { showDryTowers, showCause, showsCause, dryMarkView } = dry;
+// Code-Atlas Scheibe 41: where a „Zeigen ›“ leads (warning line, supply button, cause button, gaps) lives in mapfocus.js.
+const focus = createMapFocus({ state: () => state, tool: () => tool, pick, pinGhost, ui: () => ui, cam, glideTo, glideToEntry,
+  jammerSpot: () => soonLines.jammerSpot(), showDryTowers, buildChainPlan, openThaw,
+  wavePole: (c, r) => renderer.wavePole(c, r, performance.now() / 1000) });
 
 // Code-Atlas Scheibe 4a: the info panel models live in infomodel.js; main.js lends them the running match.
 const info = createInfoModel({
@@ -838,108 +803,6 @@ const info = createInfoModel({
  * stands in its panel under „Munition“; a warning about another tower stays on the map.
  */
 let quietUntil = 0; // QA 2026-12-03: no build tempo note before this time (the endless toast stays readable)
-/** QA-Spaß 04.12.: glide to a depot link and show the network view for CONFIG.settings.netPeek seconds. */
-function showLink(key) {
-  const l = getNetwork(state).links.find((x) => x.key === key);
-  if (!l) return;
-  tool = null;
-  ghost = null;
-  const m = linkMid(l);
-  glideTo({ x: m.x * T, y: m.y * T, zoom: cam.zoom });
-  netPeekUntil = performance.now() + CONFIG.settings.netPeek * 1000;
-}
-
-/** „Zeigen ›“ of the jammer line: the first way in the radio hole (network view), else the entry of the jammers. */
-function showJamZone() {
-  const z = threatJam(state);
-  if (!z) return;
-  if (z.links.length) { showLink(z.links[0]); return; }
-  glideToEntry(z.routes[0] ?? 0);
-}
-
-/** Probe Tross: glide to the living wagon, in the build phase to the entry of the next wagon's path. */
-function showConvoy() {
-  const e = state.enemies.find((x) => x.hp > 0 && isConvoy(x.type));
-  if (e) { tool = null; ghost = null; glideTo({ x: e.x * T, y: e.y * T, zoom: cam.zoom }); return; }
-  const r = convoyRoute(state, state.wave + 1);
-  if (r >= 0) glideToEntry(r);
-}
-
-/** Netz verständlich Teil 1: one map line for the gaps of the network; „Depot setzen ›“ pins the ghost depot. */
-function gapLine() {
-  const gaps = netGaps(state);
-  const a = gapAlert(gaps, gaps.length > 0 && gapCostsStar(state));
-  // Eisgang-Entscheidungskarte: a cut-off bank opens the card with both ways (Brücken-Weg or Ufer aufgeben).
-  return a ? { kind: 'warn', id: 'gap', focus: a.ashore ? 'shore:' : 'gap:', text: a.text, act: a.act } : null;
-}
-
-/**
- * The button under the panel head: a building without a route places the ghost depot (fixGap); a factory, the lab
- * or the hall that waits goes to the place of its step (feedcause.js): the build tool of the missing maker, the
- * busy node's panel, or the ghost depot of a maker outside the network.
- */
-function fixCause(id) {
-  const b = id != null ? state.buildings.find((x) => x.id === id) : null;
-  const target = b && getNetwork(state).online(b) ? feedCause(state, b)?.target : null;
-  if (!target) { fixGap(id); return; }
-  if (target.gap != null) { fixGap(target.gap); return; }
-  if (target.jammer) { showJammer(); return; }
-  if (target.tool) {
-    if (!isAvailable(state, target.tool)) return;
-    // Not researched yet: research opens at its node (the step names the maker, the tree says what it costs).
-    if (!isUnlocked(state, target.tool)) { ui.openResearch(def(target.tool).tech); return; }
-    selectedId = null;
-    ghost = null;
-    tool = target.tool;
-    return;
-  }
-  const node = state.buildings.find((x) => x.id === target.id);
-  if (!node) return;
-  selectedId = node.id;
-  const c = centerOf(node);
-  glideTo({ x: c.x * T, y: c.y * T, zoom: cam.zoom });
-}
-
-// Netz verständlich Teil 1: „Depot setzen ›“ – the depot tool with the preview pinned on the ghost of the building's gap
-// (or the first gap). The player still confirms with ✓ (SL-030).
-function fixGap(id) {
-  const gaps = netGaps(state).filter((g) => g.spot);
-  const b = id != null ? state.buildings.find((x) => x.id === id) : null;
-  pinGap((b && gapFor(state, b)) || gaps[0], b?.id ?? null);
-}
-
-/** Depot tool on, preview pinned on the gap's next depot, the camera glides there. */
-function pinGap(gap, id) {
-  if (!gap?.spot) return;
-  if (!isAvailable(state, 'depot') || !isUnlocked(state, 'depot')) return;
-  selectedId = null;
-  tool = 'depot';
-  pinGhost(gap.spot.col, gap.spot.row);
-  gapFix = { id, ashore: !!gap.ashore, col: gap.spot.col, row: gap.spot.row };
-  glideTo({ x: (gap.spot.col + 0.5) * T, y: (gap.spot.row + 0.5) * T, zoom: cam.zoom });
-}
-
-/**
- * POLISH 4 (QA 06.12., Eisgang W7): a way back needs several depots, but only the first one stood as a preview. After
- * that depot the next mark of the same gap is pinned (while the depot tool is still on, i.e. the gold reaches).
- */
-let gapFix = null; // { id, ashore, col, row } – the depot of a way back fixGap pinned
-function nextGapDepot() {
-  const was = gapFix;
-  gapFix = null;
-  if (tool !== 'depot') return;
-  const b = was.id != null ? state.buildings.find((x) => x.id === was.id) : null;
-  pinGap(b ? gapFor(state, b) : netGaps(state).find((g) => g.spot && g.ashore === was.ashore), b?.id ?? null);
-}
-
-function showJammer() {
-  const h = soonLines.jammerSpot();
-  if (!h) return;
-  tool = null;
-  ghost = null;
-  glideTo({ x: h.x * T, y: h.y * T, zoom: cam.zoom });
-}
-
 function updateBanner(bossAlive) {
   let model = bannerFor(state, {
     // QA 2026-11-30: no tip while a card (wave report, stage card) is open – one message after the other.
@@ -955,7 +818,7 @@ function updateBanner(bossAlive) {
   // QA-Spaß 04.12. (Probe Saboteur, Note 6): a cut link and the saboteurs' next target get the line with „Zeigen ›“.
   if (!model || model.kind === 'tip') model = sabotageAlert(state) ?? model;
   // Netz verständlich (Gesellschafter 03.12.): a building without a route to the HQ, then ammo that runs out soon.
-  if (!model || model.kind === 'tip') model = gapLine() ?? soonLines.radioLine() ?? soonLines.soonLine() ?? model;
+  if (!model || model.kind === 'tip') model = focus.gapLine() ?? soonLines.radioLine() ?? soonLines.soonLine() ?? model;
   if (!model || model.kind === 'tip') model = thawAlert(state) ?? model; // map 12: the ways over the ice before the thaw
   if (!model || model.kind === 'tip') model = convoyAlert(state) ?? model; // Probe Tross: after the own supply
   // Clean-Pass 2026-12-03 (CEO 4): one card at a time – while the tutorial card speaks, the warning waits
@@ -1297,7 +1160,7 @@ function abandonBank() {
  */
 function openThaw() {
   const m = thawCard(state);
-  if (m) ui.openThaw(m.card, () => fixGap(m.first), abandonBank);
+  if (m) ui.openThaw(m.card, () => focus.fixGap(m.first), abandonBank);
 }
 
 /** SLC-019: the milestone window (milestoneline.js); a pick takes the bonus. */
@@ -1374,7 +1237,7 @@ const loop = createLoop({
     toolFit();
     if (show) renderer.draw(show, cam, { showNet: false, fields: false, time: show.time, now: performance.now() / 1000 });
     else {
-      const netShown = !!tool || netOverlay || performance.now() < netPeekUntil;
+      const netShown = !!tool || netOverlay || focus.peeking();
       // Probe views draw inside renderer.draw in their ART layer (A „Ebenen“): under the warnings.
       const now = performance.now() / 1000;
       const sinceHeld = held.since(now);

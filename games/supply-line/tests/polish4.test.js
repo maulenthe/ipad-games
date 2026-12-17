@@ -21,8 +21,9 @@ test('every milestone has a drawn icon (no glyph that is too small to read)', ()
 });
 
 test('a built depot of the way back pins the next one; ✓ keeps the new pin', () => {
+  // Code-Atlas Scheibe 41: the way back lives in mapfocus.js (behaviour: mapfocus.test.js).
   const main = read('src/main.js');
-  assert.match(main, /if \(chained\) nextGapDepot\(\);/);
+  assert.match(main, /if \(r\.ok\) focus\.afterBuild\(chained\);/);
   assert.match(main, /if \(ghost === was\) ghost = null;/);
-  assert.match(main, /function nextGapDepot\(\)/);
+  assert.match(read('src/mapfocus.js'), /function afterBuild\(chained\)/);
 });

@@ -41,6 +41,9 @@ test('Code-Atlas: main.js stays at 1500 lines or less – tutorial flow in coach
   assert.match(main, /import \{ createEndFlow \} from '\.\/endflow\.js';/);
   assert.match(main, /const held = createHeldMoment\(\{ state: \(\) => state, cam, ui: \(\) => ui \}\);/);
   assert.match(main, /import \{ createDefeatNotes \} from '\.\/defeatnotes\.js';/);
+  // Scheibe 41 (17.12.): where a „Zeigen ›“ leads – warning line, supply button, cause button, gaps of the network.
+  assert.match(main, /const focus = createMapFocus\(\{/);
+  assert.doesNotMatch(main, /function (showLink|showJamZone|showConvoy|fixCause|fixGap|pinGap|nextGapDepot|showJammer|gapLine)\(|let gapFix|netPeekUntil/);
   assert.doesNotMatch(main, /function updateTutorial|window\.__game = |function supplyPreview|function steerPreview|function updateSteerTrial|function openEndScreen|function updateRecord|function replayView|let endStars|function updateHeld|function homesNow|let held = |function noteFire|let slowNote|let goldNote|let breach = |function updateSoon|function soonLine|function radioLine|const probeLayers|function devFrame|function showcaseFrame|function driftCamera|function freshMarked/);
 });
 

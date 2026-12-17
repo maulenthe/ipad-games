@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.371.1 – 2026-12-17 · Aufgeräumt: Wohin „Zeigen ›“ führt
+- **Unter der Haube:** Alles, was ein Knopf „Zeigen ›“ tut (Warnzeile, Knopf in der Wellen-Vorschau wie „Armbrust ›“ oder „Kette + Armbrust ›“, „Ursache zeigen ›“ im Turmfenster, „Depot setzen ›“ an einer Lücke im Netz), steht jetzt in einer eigenen Datei. Das Hauptprogramm ist 137 Zeilen kürzer (1.330 statt 1.467) und hat wieder Platz für neue Inhalte.
+- Für dich ändert sich nichts: Jeder Knopf führt an dieselbe Stelle wie vorher. Neu geprüft: Nach „Depot setzen ›“ an einem langen Rückweg steht das nächste Depot gleich wieder bereit.
+
 ## v0.371.0 – 2026-12-17 · Eine Schlittenbahn im Schnee
 - **Kapitel III bei Tag (Frostsee, Eisgang, Gletscher, Nordlager):** Der Weg der Gegner ist kein graues Band mehr, sondern eine festgefahrene Schlittenbahn: warmer, gefrorener Lehm, Reif und Splitt, zwei tiefe Kufenspuren.
 - **Schneewall:** Links und rechts liegt ein geräumter Wall mit heller Krone und Schneeklumpen. An der oberen und linken Kante wirft der Wall einen blauen Schatten auf den Weg – der Weg liegt *im* Schnee.
