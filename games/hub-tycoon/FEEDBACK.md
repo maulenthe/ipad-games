@@ -8,6 +8,7 @@ Der Game-Agent prüft diese Datei vor jedem Arbeitspaket (siehe `CLAUDE.md` → 
 Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
+- [ ] [NORMAL] (QA-Spaß, 2026-12-17) **Rat mit Wirkung auf den Gewinn (v0.68.0): Note 6/10, Verständlichkeit 7/10.** Gespielt per Playwright (1180 × 820, Touch, Deutsch): neue Partie, Route Berlin – Paris, Tag 2. Keine Konsolenfehler. **Was trägt:** Der Knopf zeigt vorher die Wirkung: „Turboprop leasen · 15 Tsd. € · Gewinn pro Tag +35.323 € → +32.286 €“. Das ist ehrlich, und die Zahl ist gut lesbar. **Was nicht trägt:** Der Rat darüber sagt „220 Wartende finden heute keinen Sitz. Ein geleaster Turboprop bringt +349 Sitze pro Tag. Oder erhöhe den Preis.“, und der Knopf ist blau wie eine Empfehlung. Die Zahl im Knopf sagt aber: Der Gewinn sinkt um 3 Tsd. € pro Tag. Rat und Zahl widersprechen sich; ich weiß nicht, ob ich tippen soll. **Idee:** Sinkt der Gewinn mit dem Flugzeug, steht der Preis vorn („Erhöhe den Preis auf … € · Gewinn +… €“ als blauer Knopf) und das Flugzeug grau darunter. Steigt er, bleibt es wie heute.
 
 
 
