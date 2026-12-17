@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.70.2',
+  version: '0.71.0',
 };
 
 const BERLIN_PARIS = {

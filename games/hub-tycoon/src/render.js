@@ -5,7 +5,7 @@ import { boardingCues } from './sim/boarding-cues.js';
 import { openingGoal } from './sim/early-game.js';
 import { drawSprite, loadSprite, planeSpriteNames, rivalPlaneSpriteName, terminalSpriteName } from './sprites.js';
 import { CONFIG } from './config.js';
-import { colorWash, disk, drawAirportFacilities, drawPlaneSymbol } from './drawing.js';
+import { cityBlocks, colorWash, disk, drawAirportFacilities, drawPlaneSymbol } from './drawing.js';
 import { THEME } from './theme.js';
 import { gestureFrame } from './tutorial.js';
 import { applyCamera, worldToScreen } from './engine/camera.js';
@@ -32,6 +32,8 @@ const landPaths = LAND.map((poly) => poly.map(([lon, lat]) => project(lon, lat))
 const atlanticPaths = ATLANTIC_LAND.map(poly => poly.map(([lon, lat]) => project(lon, lat)));
 const atlanticLabel = project(CONFIG.map.atlanticLabel.lon, CONFIG.map.atlanticLabel.lat);
 const waterPaths = WATER.map((poly) => poly.map(([lon, lat]) => project(lon, lat)));
+const AREA = THEME.cityArea;
+const blocksOf = new Map(); // city id -> house blocks (fixed per city)
 
 export function airportRadius(id, terminal = 0) {
   return RADIUS[CITY[id].size] + terminal * THEME.radius.terminalStep;
@@ -64,6 +66,9 @@ export function createRenderer(canvas) {
   let boarding = [];
   let mapKey = '';
   let dpr = 1;
+  // Town areas: when each city was first drawn, so a new city fades in (render state only).
+  const areaSince = new Map();
+  let areaState = null;
 
   function resize(w, h) {
     dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -86,8 +91,64 @@ export function createRenderer(canvas) {
     c.closePath();
   }
 
-  function renderMapLayer(cam, atlantic) {
-    const key = `${atlantic}|${cam.x}|${cam.y}|${cam.zoom}|${mapLayer.width}|${mapLayer.height}`;
+  function landPath(c, atlantic) {
+    c.beginPath();
+    for (const p of landPaths) polyPath(c, p);
+    if (atlantic) for (const p of atlanticPaths) polyPath(c, p);
+  }
+
+  /** Opacity of a city's town area: 0 → 1 in fadeMs (ease-out) after it first appears, at once with reduced motion. */
+  function areaAlpha(id, now) {
+    const t = (now - areaSince.get(id)) / AREA.fadeMs;
+    return t >= 1 || reducedMotion.matches ? 1 : 1 - (1 - Math.max(0, t)) ** 3;
+  }
+
+  /** The cities of a new game show their areas at once; a city unlocked later fades in. */
+  function trackAreas(state, now) {
+    const first = areaState !== state;
+    if (first) { areaState = state; areaSince.clear(); }
+    let fading = 0;
+    for (const id of state.unlocked) {
+      if (!areaSince.has(id)) areaSince.set(id, first ? -Infinity : now);
+      if (areaAlpha(id, now) < 1) fading = now;
+    }
+    return `${state.unlocked.length}|${fading}`;
+  }
+
+  // Town areas (Art 17.12.): a soft disc by city size with a few house blocks, on land only, under everything else.
+  function drawCityAreas(c, px, state, now) {
+    c.save();
+    landPath(c, state.mode === 'transatlantic');
+    c.clip();
+    c.fillStyle = K.cityArea;
+    c.globalAlpha = AREA.alpha;
+    c.beginPath(); // one path for all settled areas: overlaps do not darken
+    for (const id of state.unlocked) {
+      const city = CITY[id];
+      if (areaAlpha(id, now) < 1) continue;
+      c.moveTo(city.x + AREA.diameter[city.size] / 2 * px, city.y);
+      c.arc(city.x, city.y, AREA.diameter[city.size] / 2 * px, 0, Math.PI * 2);
+    }
+    c.fill();
+    for (const id of state.unlocked) {
+      const city = CITY[id];
+      const alpha = areaAlpha(id, now);
+      if (alpha < 1) {
+        c.fillStyle = K.cityArea;
+        c.globalAlpha = AREA.alpha * alpha;
+        c.beginPath(); c.arc(city.x, city.y, AREA.diameter[city.size] / 2 * px, 0, Math.PI * 2); c.fill();
+      }
+      if (!blocksOf.has(id)) blocksOf.set(id, cityBlocks(id, city.size));
+      c.fillStyle = K.cityBlock;
+      c.globalAlpha = alpha;
+      for (const b of blocksOf.get(id)) c.fillRect(city.x + b.x * px, city.y + b.y * px, b.w * px, b.h * px);
+    }
+    c.restore();
+  }
+
+  function renderMapLayer(cam, state, now) {
+    const atlantic = state.mode === 'transatlantic';
+    const key = `${atlantic}|${cam.x}|${cam.y}|${cam.zoom}|${mapLayer.width}|${mapLayer.height}|${trackAreas(state, now)}`;
     if (key === mapKey) return;
     mapKey = key;
     const c = mctx;
@@ -99,14 +160,14 @@ export function createRenderer(canvas) {
     const { minX, minY, maxX, maxY } = atlantic ? ATLANTIC_BOUNDS : MAP_BOUNDS;
     drawChartGrid(c, px, atlantic ? CONFIG.map.atlanticExtent : CONFIG.map.extent);
     c.lineJoin = 'round';
-    c.beginPath();
-    for (const p of landPaths) polyPath(c, p);
-    if (atlantic) for (const p of atlanticPaths) polyPath(c, p);
+    landPath(c, atlantic);
     c.strokeStyle = K.coastShelf;
     c.lineWidth = L.coastShelf * px;
     c.stroke();
     c.fillStyle = colorWash(c, minX, maxY, maxX, minY, K.landLight, K.landShade);
     c.fill();
+    drawCityAreas(c, px, state, now);
+    landPath(c, atlantic);
     c.strokeStyle = K.coast;
     c.lineWidth = L.coast * px;
     c.stroke();
@@ -671,7 +732,7 @@ export function createRenderer(canvas) {
   }
 
   function draw(state, cam, view, now = 0) {
-    renderMapLayer(cam, state.mode === 'transatlantic');
+    renderMapLayer(cam, state, now);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(mapLayer, 0, 0);
     applyCamera(ctx, cam, dpr);

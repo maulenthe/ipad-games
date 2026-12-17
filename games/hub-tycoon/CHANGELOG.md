@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.71.0 · 2026-12-17 · Städte mit Gewicht
+
+- Jede Stadt liegt jetzt auf einer eigenen, weichen Stadtfläche mit kleinen Häuserblöcken – wie der Stadtplan auf einer Bahnkarte. Große Städte wie London und Paris haben die größte Fläche, kleine Städte die kleinste. So siehst du auf einen Blick, wo viele Menschen wohnen.
+- Die Fläche bleibt leise und liegt ganz unten: Linien, Flugzeuge und Wartende stehen immer darüber.
+- Eine neue Stadt blendet ihre Fläche sanft ein (300 ms, bei reduzierter Bewegung sofort).
+
 ## v0.70.2 · 2026-12-17 · Der graue Knopf sagt, warum
 
 - Viele Wartende und trotzdem weniger Gewinn mit einem weiteren Flugzeug? Der Rat nennt jetzt den Grund: „Bei 180 € wollen nur 403 pro Tag fliegen, 349 Sitze gibt es schon. Ein geleaster Turboprop bringt +349 Sitze, aber nur +54 Fluggäste pro Tag: Er senkt den Gewinn.“

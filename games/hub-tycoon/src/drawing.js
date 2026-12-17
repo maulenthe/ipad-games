@@ -3,6 +3,38 @@ import { drawSprite } from './sprites.js';
 
 const K = THEME.color;
 const TAU = Math.PI * 2;
+const AREA = THEME.cityArea;
+
+/**
+ * House blocks of a town area as screen-px offsets from the city centre: 2 + 2 × size blocks (+1 by hash, at most 8),
+ * on a street grid, nearest the centre first. Fixed per city: the same id gives the same plan (Art 17.12.).
+ */
+export function cityBlocks(id, size) {
+  let seed = 2166136261;
+  for (const ch of id) seed = Math.imul(seed ^ ch.charCodeAt(0), 16777619);
+  const random = () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const { blockGrid: g, blockMin, blockMax, blockInner } = AREA;
+  const radius = AREA.diameter[size] / 2;
+  const reach = radius - blockMax; // a block never touches the edge of the area
+  const inner = radius * blockInner; // keep the city symbol free
+  const cells = [];
+  for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) {
+    const d = Math.hypot(i * g, j * g);
+    if (d >= inner && d <= reach) cells.push({ i, j, order: d + random() * g });
+  }
+  cells.sort((a, b) => a.order - b.order);
+  const count = Math.min(8, 2 + 2 * size + (random() < 0.5 ? 1 : 0), cells.length);
+  return cells.slice(0, count).map(({ i, j }) => {
+    const w = blockMin + random() * (blockMax - blockMin);
+    const h = blockMin + random() * (blockMax - blockMin);
+    return { x: i * g - w / 2, y: j * g - h / 2, w, h };
+  });
+}
 
 export function disk(ctx, x, y, radius, fill, stroke, width) {
   ctx.beginPath();
