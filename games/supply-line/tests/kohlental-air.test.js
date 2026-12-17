@@ -1,6 +1,6 @@
 // QA-Spaß 16.12. (erste Partie, 6/10): „Die Flieger in W11 sind keine Entscheidung. Sie fliegen in meine Armbrüste.“
 // Kohlental gets the air route of the winter maps – only in the campaign, only after the card „Neu: Flieger“ (after
-// wave 10). It comes down column 19, far from the HQ; the crossbows count as air cover (no flak on this map).
+// wave 9 since QA-Spaß 17.12.). It comes down column 19, far from the HQ; the crossbows count as air cover (no flak on this map).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
@@ -9,24 +9,57 @@ import { getMap, airOf } from '../src/sim/map.js';
 import { stepLearn } from '../src/sim/learn.js';
 import { airTower, flakRings } from '../src/airview.js';
 import { placementPreview, airSpot, airNear } from '../src/placement.js';
-import { playBot, LAB_K, LAB_K_AIR, PASSIVE } from './helpers.js';
+import { playBot, LAB_K, LAB_K_AIR, AIR_K, PASSIVE } from './helpers.js';
 
 const K = 'kohlental';
 
-test('Kohlental: the air route opens with its card after wave 10, only in the campaign', () => {
+test('Kohlental: the air route opens with its card after wave 9, only in the campaign', () => {
   assert.ok(getMap(K).air, 'the map has the route');
   assert.equal(airOf(createState(1, K, 'normal', 'classic')), null, 'classic keeps the flyers on the lane');
   const s = createState(1, K, 'normal', 'campaign');
   assert.equal(airOf(s), null, 'not before the card');
-  s.wave = 10;
+  s.wave = 8;
   s.phase = 'build';
   stepLearn(s);
-  assert.ok(s.learned.airway, 'the card opens after wave 10');
+  assert.ok(!s.learned.airway, 'not after wave 8');
+  s.wave = 9;
+  stepLearn(s);
+  assert.ok(s.learned.airway, 'the card opens after wave 9');
   assert.equal(airOf(s), getMap(K).air);
   const card = CONFIG.maps[K].campaign.learn.find((st) => st.id === 'airway');
   assert.match(card.text, /Welle 11/);
   // the winter maps keep their route in every mode
   assert.ok(airOf(createState(1, 'frostsee', 'normal', 'classic')));
+});
+
+test('Kohlental card „Neu: Flieger“ (QA-Spaß 17.12.): one build phase before the first flyers, with the price of the line', async () => {
+  const { waveGroups } = await import('../src/sim/waves.js');
+  const s = createState(1, K, 'normal', 'campaign');
+  const air = (w) => waveGroups(w, s).some((g) => CONFIG.enemies[g.type].air);
+  assert.ok(!air(10) && air(11), 'wave 10 has no flyers: only the warning moves, not the rule');
+  const card = CONFIG.maps[K].campaign.learn.find((st) => st.id === 'airway');
+  const price = CONFIG.buildings.depot.cost + 3 * CONFIG.buildings.crossbow.cost;
+  assert.ok(card.tip.includes(`Depot + 3 Armbrüste an der Linie ≈ ${price} Gold`), card.tip);
+  const { EN } = await import('../src/lang/en.js');
+  const en = JSON.stringify(EN);
+  assert.ok(en.includes(`depot + 3 crossbows at the line ≈ ${price} gold`) && en.includes('Comes after wave 9.'));
+});
+
+test('Kohlental (QA-Spaß 17.12.): the line in the W10 build phase costs nothing in W10 and saves lives in W11', () => {
+  // AIR_K right after the depot at (13,14) – the bot builds it in the build phase of wave 10, before the sawmill there.
+  const early = [...LAB_K.slice(0, 34), ...AIR_K, ...LAB_K.slice(34)];
+  for (const difficulty of ['easy', 'normal']) {
+    const at = (orders) => {
+      const lives = {};
+      const r = playBot(orders, { mapId: K, rules: 'campaign', difficulty, spend: true, onWave: (st) => { lives[st.wave] = st.lives; } });
+      return { lives, end: r.lives, won: r.phase === 'won' };
+    };
+    const a = at(early);
+    const b = at(LAB_K_AIR);
+    assert.equal(a.lives[10], a.lives[9], `${difficulty}: no life lost in W10`);
+    assert.ok(a.lives[10] - a.lives[11] < b.lives[10] - b.lives[11], `${difficulty}: W11 early −${a.lives[10] - a.lives[11]} ♥, late −${b.lives[10] - b.lives[11]} ♥`);
+    assert.ok(a.won && a.end >= b.end, `${difficulty}: early ${a.end} ♥, late ${b.end} ♥`);
+  }
 });
 
 test('Kohlental: crossbows guard the air route (no flak here), on the winter maps only the flak counts', () => {

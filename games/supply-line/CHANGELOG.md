@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.368.5 – 2026-12-17 · Kohlental: Die Flieger kündigen sich eine Welle früher an
+- **Die Karte „Neu: Flieger“ kommt jetzt nach Welle 9, nicht nach Welle 10.** Die Flieger kommen weiter erst in Welle 11. Du hast also eine ganze Bauphase mehr, um die rote Linie zu sichern.
+- **Die Karte nennt den Preis:** „Jetzt, nicht erst vor Welle 11: Depot + 3 Armbrüste an der Linie ≈ 190 Gold.“ Vorher kam die Karte, wenn dein Gold nur noch für ein Depot und eine Armbrust reichte.
+- Gemessen: Baust du die Linie schon vor Welle 10, kostet Welle 10 nichts, und Welle 11 kostet 1 ♥ statt 2 ♥ (auf Leicht 0 ♥). Alles Gold für Welle 11 aufzusparen kostet dagegen 7 ♥ in Welle 10 – darum sagt die Karte „jetzt bauen“, nicht „sparen“.
+- Regeln, Gegner und Balance bleiben gleich.
+
 ## v0.368.4 – 2026-12-17 · Kohlental: Du siehst, dass dein Luftschutz hält
 - **Hält die nächste Welle, bleibt die Luftschutz-Zeile stehen: „✓ Luftschutz 3 · Flieger fallen vor dem Tor“.** Vorher verschwand sie, sobald die Prognose auf „✓ hält“ sprang. Du sahst also nicht, dass deine Armbrüste an der roten Linie die Welle halten.
 - Die Zeile steht nur, wenn in der nächsten Welle Flieger kommen und mindestens ein Turm die Fluglinie schützt. Auf Karten mit Flak bleibt alles wie bisher.

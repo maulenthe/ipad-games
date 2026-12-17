@@ -100,12 +100,16 @@ export const CHAPTER_1 = {
           tip: 'Ein Verbund spart Fahrten durch volle Depots. Ist sein Weg gekappt, stehen alle seine Türme zugleich leer.',
         },
         {
-          // QA-Spaß 16.12.: the card opens the air route (sim/map.js airOf) in the build phase before the 2 flyers of wave 11.
-          id: 'airway', opens: [], when: { after: 10 }, locked: 'Kommt nach Welle 10.',
+          // QA-Spaß 16.12.: the card opens the air route (sim/map.js airOf). QA-Spaß 17.12. („W11 kostet immer ♥, die
+          // Entscheidung kommt zu spät“): after wave 9, one build phase before – wave 10 has no flyers, so only the warning
+          // moves. Measured (tests/kohlen-air-try.mjs): line in the W10 build phase −1 ♥ in W11 (Leicht 0), line before W11
+          // −2 ♥, saving all gold through W10 −7 ♥ in W10 – so the tip says „start now“, not „save“. Price = depot + 3
+          // crossbows (airneed.js names ≈3 from the depot at 15,13); kohlental-air.test.js checks it against the costs.
+          id: 'airway', opens: [], when: { after: 9 }, locked: 'Kommt nach Welle 9.',
           title: 'Neu: Flieger', icon: 'crossbow',
           text: 'Ab Welle 11 fliegen Flieger über die rote Strichlinie zum Ausgang, nicht über den Pfad. An deinem HQ kommen sie nicht vorbei.',
-          tipHead: 'So geht’s:',
-          tip: 'Baue ein Depot und Armbrüste an die Linie. Ein Kreuz zeigt, wo eine versorgte Armbrust die Linie trifft.',
+          tipHead: 'Wann?',
+          tip: 'Jetzt, nicht erst vor Welle 11: Depot + 3 Armbrüste an der Linie ≈ 190 Gold. Ein Kreuz zeigt, wo eine Armbrust die Linie trifft.',
         },
       ],
     },

@@ -1,5 +1,5 @@
 // Messung (SL-Lead 16.12., QA-Spaß 16.12. „Flieger sind keine Entscheidung“): Kohlental mit Luftweg (Spalte 19, ab der
-// Karte nach Welle 10). LAB_K ignoriert die Linie, LAB_K_AIR baut Depot + 3 Armbrüste mit „Langer Lauf“ daran.
+// Karte nach Welle 9 seit 17.12.). LAB_K ignoriert die Linie, LAB_K_AIR baut Depot + 3 Armbrüste mit „Langer Lauf“ daran.
 // node tests/kohlen-air-try.mjs [column] – column overrides the air route (e.g. 17) for a comparison
 import { CONFIG } from '../src/config.js';
 const c0 = process.argv[2];

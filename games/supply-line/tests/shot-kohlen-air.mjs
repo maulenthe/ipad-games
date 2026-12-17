@@ -1,7 +1,7 @@
-// Kohlental air route (QA-Spaß 16.12.): bot LAB_K after wave 10 (no crossbow at the line, or `air` = LAB_K_AIR with
+// Kohlental air route (QA-Spaß 16.12.): bot LAB_K after wave 9 (card, since 17.12.) or 10 (one/zero/held) (no crossbow at the line, or `air` = LAB_K_AIR with
 // its battery), the card „Neu: Flieger“ is due. Prints card, folded line and preview; one picture of the build phase.
 // node games/supply-line/tests/shot-kohlen-air.mjs [out.png] [lang] [blind|air|tap|one] (tap: blind, then „Armbrust ›“;
-// one: a depot and 1 crossbow at the line – „Luftschutz 1 von ≈3“ in the open preview; zero: the depot only – „Luftschutz 0 von ≈3“;
+// card: blind with the card „Neu: Flieger“ open (after wave 9); one: a depot and 1 crossbow at the line – „Luftschutz 1 von ≈3“ in the open preview; zero: the depot only – „Luftschutz 0 von ≈3“;
 // held: a depot and 3 crossbows on the tiles „Armbrust ›“ picks – „✓ hält“ with „✓ Luftschutz 3 · Flieger fallen vor dem Tor“)
 import { startServer } from '../../../scripts/serve.mjs';
 import { serialize } from '../src/sim/save-format.js';
@@ -11,13 +11,14 @@ import { applyAction } from '../src/sim/actions.js';
 import { airSpot } from '../src/placement.js';
 
 const [out = 'kohlen-air.png', lang = 'de', kind = 'blind'] = process.argv.slice(2);
-const s = playBot(kind === 'air' ? LAB_K_AIR : LAB_K, { untilWave: 10, mapId: 'kohlental', rules: 'campaign', spend: true });
+const s = playBot(kind === 'air' ? LAB_K_AIR : LAB_K, { untilWave: ['one', 'zero', 'held'].includes(kind) ? 10 : 9, mapId: 'kohlental', rules: 'campaign', spend: true });
 if (kind === 'one' || kind === 'zero' || kind === 'held') {
   stepLearn(s);
   s.gold += kind === 'held' ? 400 : 200;
   for (const [building, col, row] of [['depot', 15, 13], ['crossbow', 17, 13]].slice(0, kind === 'one' ? 2 : 1)) applyAction(s, { type: 'build', building, col, row });
   for (let k = 0; kind === 'held' && k < 3; k++) { const p = airSpot(s, 'crossbow'); applyAction(s, { type: 'build', building: 'crossbow', col: p.col, row: p.row }); }
 }
+if (!['one', 'zero', 'held'].includes(kind)) delete s.learned.airway; // the card opens in the page
 s.mode = 'campaign';
 const save = serialize(s);
 let pw;
@@ -39,9 +40,9 @@ try {
   await page.waitForFunction(() => !!window.__game);
   await page.evaluate(() => [...document.querySelectorAll('button')].find((x) => /Weiterspielen|Continue/.test(x.textContent))?.click());
   await page.waitForTimeout(1200);
-  const card = await page.evaluate(() => document.querySelector('.card, .modal')?.innerText ?? '');
+  const card = await page.evaluate(() => document.querySelector('.unlock-card:not(.hidden), .card, .modal')?.innerText ?? '');
   console.log('card:', card.replace(/\s+/g, ' ').slice(0, 400));
-  for (let i = 0; i < 3; i++) await page.evaluate(() => document.querySelector('.card .btn.primary, .modal .btn.primary')?.click());
+  for (let i = 0; i < 3 && kind !== 'card'; i++) await page.evaluate(() => document.querySelector('.card .btn.primary, .modal .btn.primary')?.click());
   await page.waitForTimeout(6000); // the forecast runs
   console.log('mini:', await page.evaluate(() => document.querySelector('.preview-mini')?.innerText.replace(/\s+/g, ' ') ?? '-'));
   console.log('preview:', await page.evaluate(() => document.querySelector('.preview')?.innerText.replace(/\s+/g, ' ').slice(0, 400) ?? '-'));
