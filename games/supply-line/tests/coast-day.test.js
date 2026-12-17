@@ -23,7 +23,7 @@ test('AE1: every chapter II day map has the gravel way', () => {
   assert.deepEqual(chapterTwo.sort(), ['ausgeschoepft', 'bergpass', 'hafenfestung', 'salzkueste', 'vorposten']);
   for (const id of chapterTwo) assert.ok(biomeOf(getMap(id).look).gravel, id);
   assert.equal(biomeOf('day').gravel.curb, '#7f9a58', 'chapter I: an earth way with a grass curb (ART AL1)');
-  assert.equal(biomeOf('winterDay').gravel, undefined, 'chapter III keeps its clay tracks');
+  assert.equal(biomeOf('winterDay').gravel.curb, undefined, 'chapter III: a sledge way in the snow band, no curb (ART AM1)');
 });
 
 test('AE1: ≤ 10 grains per tile, within reach of the middle, path brightness ±3 L*, walkers stay readable', () => {

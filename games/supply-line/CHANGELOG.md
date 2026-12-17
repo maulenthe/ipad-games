@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.371.0 – 2026-12-17 · Eine Schlittenbahn im Schnee
+- **Kapitel III bei Tag (Frostsee, Eisgang, Gletscher, Nordlager):** Der Weg der Gegner ist kein graues Band mehr, sondern eine festgefahrene Schlittenbahn: warmer, gefrorener Lehm, Reif und Splitt, zwei tiefe Kufenspuren.
+- **Schneewall:** Links und rechts liegt ein geräumter Wall mit heller Krone und Schneeklumpen. An der oberen und linken Kante wirft der Wall einen blauen Schatten auf den Weg – der Weg liegt *im* Schnee.
+- Nicht an Toren, Brücken und Eis-Furten. Die Helligkeit des Wegs bleibt gleich, Läufer und Pfeile bleiben klar. Die Polarnacht bleibt Nacht.
+- Regeln, Gegner und Balance bleiben gleich.
+
 ## v0.370.4 – 2026-12-17 · Das Gold kennt auch neue Türme
 - **Vorschau, wenn alle Ausbauten gekauft sind:** Die Vorschau prüft jetzt auch neue Armbrüste mit ihrer Bolzen-Kette, nicht nur Ausbauten. Kohlental Welle 8 mit zwei voll ausgebauten Armbrüsten und 878 Gold: Statt nur „Niederlage“ steht jetzt „Dein Gold kann die Welle halten · Mehr Armbrüste und mehr Bolzen“.
 - **Auf Leicht** nennt die Zeile den kleinsten Plan, der hält, mit Preis, z. B. „+1 Armbrust, +3 Sägewerke, +2 Werkstätten, 4 Ausbauten (360 Gold) · dann ohne Verlust“. Wo du baust, wählst du selbst.

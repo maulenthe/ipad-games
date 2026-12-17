@@ -415,11 +415,12 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
     for (const pts of map.lines) line(pts, w, gravel.curb);
   } else for (const pts of map.lines) line(pts, T * 0.96, biome.pathEdge);
   for (const pts of map.lines) line(pts, T * 0.82, biome.path);
-  if (winter) drawWinterTracks(g, map.lines, T, biome.path); // ART B3.1: frozen clay with two wheel tracks
+  // ART B3.1: frozen clay with two wheel tracks; AE1/AL1/AM1 by day with the way's own tracks
+  if (winter || gravel) drawWinterTracks(g, map.lines, T, biome.path, gravel?.tracks);
   if (gravel) {
-    drawWinterTracks(g, map.lines, T, biome.path, gravel.tracks);
     drawGravel(g, map, T, gravel);
     if (gravel.tuft) drawTufts(g, map, T, gravel);
+    if (gravel.wall) drawSnowWall(g, map, T, gravel.wall); // ART AM2
   }
   // SL-028 (Mini Metro): instead of a centre dash, quiet chevrons every few tiles show where enemies walk. The cache
   // holds them at their quiet strength (ART R1.1); drawPathArrows lays the rest over them while the road is not still.
@@ -522,6 +523,15 @@ function drawGravel(g, map, T, G) {
  */
 export function tuftSpots(map, G) {
   const A = G.tuft;
+  return edgeSpots(map, 0.41 + G.curbW * 0.8, A.gap, A.gateGap, A.len); // on the curb, just outside the path fill
+}
+
+/**
+ * Points on both edges of every path line, `foot` tiles from the middle, every gap[0]–gap[1] tiles (tileHash, seeds per
+ * side); none near a gate, at the water or a bridge, off the map, or where another path line lies within `foot` (or
+ * within `len` further out). Returns [{ x, y, nx, ny }] in tiles, n = outward. Used by AL2 tufts and the AM2 snow wall.
+ */
+export function edgeSpots(map, foot, gap, gateGap, len, seeds = [137, 131]) {
   const segs = [];
   for (const pts of map.lines) for (let i = 1; i < pts.length; i++) segs.push([...pts[i - 1], ...pts[i]]);
   const dist = (x, y) => Math.min(...segs.map(([x0, y0, x1, y1]) => {
@@ -530,7 +540,6 @@ export function tuftSpots(map, G) {
     const t = Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy || 1)));
     return Math.hypot(x - x0 - dx * t, y - y0 - dy * t);
   }));
-  const foot = 0.41 + G.curbW * 0.8; // on the curb, just outside the path fill
   const gates = gatesOf(map);
   const wet = (c, r) => { const t = map.terrainAt(c, r); return t === TERRAIN.water || t === TERRAIN.bridge || isWaterNear(map, c, r); };
   const out = [];
@@ -543,13 +552,13 @@ export function tuftSpots(map, G) {
       const nx = -uy * side;
       const ny = ux * side;
       let k = 0;
-      for (let d = A.gap[0] / 2; d < l; d += A.gap[0] + tileHash(si, k, side > 0 ? 131 : 137) * (A.gap[1] - A.gap[0]), k++) {
+      for (let d = gap[0] / 2; d < l; d += gap[0] + tileHash(si, k, seeds[(side + 1) / 2]) * (gap[1] - gap[0]), k++) {
         const x = x0 + ux * d + nx * foot;
         const y = y0 + uy * d + ny * foot;
         if (x < 0.2 || y < 0.2 || x > map.cols - 0.2 || y > map.rows - 0.2) continue;
         if (wet(Math.floor(x0 + ux * d), Math.floor(y0 + uy * d)) || wet(Math.floor(x), Math.floor(y))) continue;
-        if (gates.some((gt) => Math.hypot(gt.x - x, gt.y - y) < A.gateGap)) continue;
-        if (dist(x, y) < foot - 0.01 || dist(x + nx * A.len, y + ny * A.len) < foot + A.len - 0.02) continue;
+        if (gates.some((gt) => Math.hypot(gt.x - x, gt.y - y) < gateGap)) continue;
+        if (dist(x, y) < foot - 0.01 || dist(x + nx * len, y + ny * len) < foot + len - 0.02) continue;
         out.push({ x, y, nx, ny });
       }
     }
@@ -574,6 +583,53 @@ function drawTufts(g, map, T, G) {
   }
   g.stroke();
   g.lineCap = 'butt';
+}
+
+/**
+ * ART AM2: the snow band of chapter III by day becomes a wall – a shadow band inside the path where the wall shades the
+ * sun (top and left edges), a light crown on every edge, snow clods with a shadow. One stroke or fill per part, so
+ * overlapping pieces never darken (canvas paints the union of a path once). A = biome gravel `wall`.
+ */
+export function snowWallParts(map, A) {
+  const edge = edgeSpots(map, 0.41, [A.step, A.step], A.gateGap, 0.1);
+  const C = A.clod;
+  const clods = edgeSpots(map, 0.41, C.gap, A.gateGap, C.d[1], [151, 157])
+    .map((s, i) => ({ ...s, r: (C.d[0] + tileHash(Math.floor(s.x), Math.floor(s.y), 161 + (i % 3)) * (C.d[1] - C.d[0])) / 2 }));
+  return { edge, shade: edge.filter((s) => s.nx + s.ny < -A.sun * Math.SQRT2), clods };
+}
+
+function drawSnowWall(g, map, T, A) {
+  const { edge, shade, clods } = snowWallParts(map, A);
+  const piece = (list, off, w, color) => {
+    g.strokeStyle = color;
+    g.lineWidth = w;
+    g.beginPath();
+    for (const s of list) {
+      const x = (s.x + s.nx * off) * T;
+      const y = (s.y + s.ny * off) * T;
+      const h = (A.step / 2) * T; // along the edge: u = (-ny, nx)
+      g.moveTo(x + s.ny * h, y - s.nx * h);
+      g.lineTo(x - s.ny * h, y + s.nx * h);
+    }
+    g.stroke();
+  };
+  g.lineCap = 'butt';
+  piece(shade, -A.shadowW / 2, A.shadowW * T, A.shadow);
+  piece(edge, A.crown, A.lightW, A.light);
+  const C = A.clod;
+  for (const [color, dx] of [[A.shadow, C.drop], [C.color, 0]]) {
+    g.fillStyle = color;
+    g.beginPath();
+    for (const s of clods) {
+      const a = Math.atan2(s.ny, s.nx);
+      const x = (s.x + dx) * T;
+      const y = (s.y + dx) * T;
+      g.moveTo(x, y);
+      g.arc(x, y, s.r * T, a - Math.PI / 2, a + Math.PI / 2);
+      g.closePath();
+    }
+    g.fill();
+  }
 }
 
 /** SL-028: the path chevrons of a map as subpaths of `g` (a context or a Path2D), world px at tile size T. */

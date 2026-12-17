@@ -32,6 +32,16 @@ const COALWAY = { light: '#6e5638', lightA: 0.50, dark: '#24211e', darkA: 0.55, 
   // ART AL2: a grass tuft of 3 strokes (len tiles, w px, fanned ± fan degrees away from the path) every gap tiles on both
   // edges, its foot on the grass curb; never at a gate (gateGap tiles), over water, a bridge or on another path line.
   tuft: { color: '#6a8a4a', len: 0.12, w: 1.5, fan: 30, gap: [0.6, 1.0], gateGap: 1.2 } };
+// ART AM „Eine festgefahrene Schlittenbahn, in den Schnee geschnitten“ (Art 17.12., chapter III by day): the keys of
+// GRAVEL without a curb (the edge stays the snow band) – rime and snow clods (light, ≤ 2 px), grit (dark), two deep
+// runner tracks. AM2 `wall`: the snow band becomes a wall – a blue shadow band inside the path on the edges whose wall
+// shades the sun from the top left (n·(1,1) < -sun), a light crown `crown` tiles outside the path edge (all edges), and
+// snow clods (half discs, Ø d tiles, flat side on the path edge) every gap tiles with a shadow `drop` tiles to the
+// bottom right. Edge points every `step` tiles; none at a gate (gateGap), over water, a bridge or an ice ford.
+const WINTERWAY = { light: '#e9eef2', lightA: 0.45, dark: '#2a2420', darkA: 0.5, nLight: 4, nDark: 3, size: [1.5, 2], reach: 0.34,
+  tracks: { color: '#2a2420', alpha: 0.5, width: 2, off: 0.20 },
+  wall: { step: 0.25, gateGap: 1.2, shadow: 'rgba(40,55,90,0.30)', shadowW: 0.06, sun: 0.3, light: 'rgba(255,255,255,0.55)', lightW: 1.5,
+    crown: 0.05, clod: { color: '#f1f4f6', d: [0.14, 0.22], gap: [1.5, 3], drop: 0.03 } } };
 const BIOMES = {
   coal: {
     ground: '#1b211d', patch: ['rgba(127,191,154,0.015)', 'rgba(0,0,0,0.03)'], patchAlpha: 1, path: '#4a3a2a', pathEdge: '#5c4a36',
@@ -186,7 +196,8 @@ const BIOMES = {
   // On snow the network is the clean snow (ground one step lighter than Q3), outside lies a cool blue veil (dusk), and
   // a snow edge marks the border of the network (rim, ART AG1; the poles of 12.12. stood like nails on the snow).
   winterDay: {
-    ground: '#cdd5de', patch: ['#cdd5de', '#cdd5de'], patchAlpha: 0, path: '#4a413b', pathEdge: 'rgba(241,244,246,0.6)',
+    ground: '#cdd5de', patch: ['#cdd5de', '#cdd5de'], patchAlpha: 0, path: '#4c4038', gravel: WINTERWAY, // ART AM1: clay, not asphalt
+    pathEdge: 'rgba(241,244,246,0.6)',
     terrain: { forest: ['#6f8580', '#4d6660'], water: ['#a9c3d6', 'rgba(93,116,135,0.5)'] },
     feature: { kind: 'drifts', color: 'rgba(255,255,255,0.35)', lee: null, share: 0.06, len: [1.5, 1.5], width: 2 }, // Q3: no lee line
     light: { glow: '#ffc06a', glowA: 0, blend: 'color', dusk: '#a9b5c3', duskA: 0.30, pathShare: 0.5,
