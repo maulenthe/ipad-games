@@ -22,7 +22,7 @@ const RES = [TERRAIN.forest, TERRAIN.ore, TERRAIN.coal, TERRAIN.oil, TERRAIN.cop
 test('AE1: every chapter II day map has the gravel way', () => {
   assert.deepEqual(chapterTwo.sort(), ['ausgeschoepft', 'bergpass', 'hafenfestung', 'salzkueste', 'vorposten']);
   for (const id of chapterTwo) assert.ok(biomeOf(getMap(id).look).gravel, id);
-  assert.equal(biomeOf('day').gravel, undefined, 'chapter I keeps its earth path');
+  assert.equal(biomeOf('day').gravel.curb, '#7f9a58', 'chapter I: an earth way with a grass curb (ART AL1)');
   assert.equal(biomeOf('winterDay').gravel, undefined, 'chapter III keeps its clay tracks');
 });
 

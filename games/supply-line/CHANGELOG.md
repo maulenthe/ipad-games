@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.369.0 – 2026-12-17 · Ein Feldweg, über den die Kohle fuhr
+- **Kapitel I bei Tag (Kohlental, Messingküste, Kupferschlucht, Rostfluss, Eisenkessel):** Der Weg der Gegner ist kein glatter brauner Balken mehr, sondern ein Feldweg: dunkler Lehm mit Erdklumpen und Kohlestaub, zwei Radspuren je Bahn und ein grüner Grasrand statt der Randlinie.
+- **Grasbüschel** stehen an beiden Rändern des Wegs, nie auf dem Weg, nie am Tor und nie an Wasser oder Brücke.
+- Der Weg ist so hell wie vorher, Läufer und Gegner sind so gut zu sehen wie vorher. Regeln, Gegner und Balance bleiben gleich.
+
 ## v0.368.9 – 2026-12-17 · Die Warnung kommt vor der ersten Welle
 - **Neue Partie ohne Turm:** Die Vorschau warnt jetzt schon vor Welle 1, nicht erst nach dem ersten Verlust. Sie zeigt „Prognose: 12 von 20 ♥ bleiben · Kein Turm am Pfad · jeder Gegner kostet ♥“, zugeklappt „✗ Kein Turm am Pfad · −8 ♥“, und der Knopf nennt den Preis („jetzt −8 ♥“).
 - **„Armbrust ›“ in der Warnung:** Ein Tipp wählt die Armbrust und legt sie mit „Bauen“ auf das freie Feld deines Netzes, das am meisten Pfad erreicht.

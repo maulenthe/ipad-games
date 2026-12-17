@@ -419,6 +419,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
   if (gravel) {
     drawWinterTracks(g, map.lines, T, biome.path, gravel.tracks);
     drawGravel(g, map, T, gravel);
+    if (gravel.tuft) drawTufts(g, map, T, gravel);
   }
   // SL-028 (Mini Metro): instead of a centre dash, quiet chevrons every few tiles show where enemies walk. The cache
   // holds them at their quiet strength (ART R1.1); drawPathArrows lays the rest over them while the road is not still.
@@ -511,6 +512,68 @@ function drawGravel(g, map, T, G) {
     g.fill();
   }
   g.globalAlpha = 1;
+}
+
+/**
+ * ART AL2: grass tufts on both edges of the path (chapter I by day). Walks every path line, a foot every gap[0]–gap[1]
+ * tiles (tileHash) on the grass curb; leaves out feet near a gate, on a tile at the water or a bridge, off the map or
+ * nearer than the curb to another path line (junctions, inner corners). G = biome gravel with `tuft`.
+ * Returns [{ x, y, nx, ny }] in tiles, n = outward.
+ */
+export function tuftSpots(map, G) {
+  const A = G.tuft;
+  const segs = [];
+  for (const pts of map.lines) for (let i = 1; i < pts.length; i++) segs.push([...pts[i - 1], ...pts[i]]);
+  const dist = (x, y) => Math.min(...segs.map(([x0, y0, x1, y1]) => {
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    const t = Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy || 1)));
+    return Math.hypot(x - x0 - dx * t, y - y0 - dy * t);
+  }));
+  const foot = 0.41 + G.curbW * 0.8; // on the curb, just outside the path fill
+  const gates = gatesOf(map);
+  const wet = (c, r) => { const t = map.terrainAt(c, r); return t === TERRAIN.water || t === TERRAIN.bridge || isWaterNear(map, c, r); };
+  const out = [];
+  segs.forEach(([x0, y0, x1, y1], si) => {
+    const l = Math.hypot(x1 - x0, y1 - y0);
+    if (!l) return;
+    const ux = (x1 - x0) / l;
+    const uy = (y1 - y0) / l;
+    for (const side of [-1, 1]) {
+      const nx = -uy * side;
+      const ny = ux * side;
+      let k = 0;
+      for (let d = A.gap[0] / 2; d < l; d += A.gap[0] + tileHash(si, k, side > 0 ? 131 : 137) * (A.gap[1] - A.gap[0]), k++) {
+        const x = x0 + ux * d + nx * foot;
+        const y = y0 + uy * d + ny * foot;
+        if (x < 0.2 || y < 0.2 || x > map.cols - 0.2 || y > map.rows - 0.2) continue;
+        if (wet(Math.floor(x0 + ux * d), Math.floor(y0 + uy * d)) || wet(Math.floor(x), Math.floor(y))) continue;
+        if (gates.some((gt) => Math.hypot(gt.x - x, gt.y - y) < A.gateGap)) continue;
+        if (dist(x, y) < foot - 0.01 || dist(x + nx * A.len, y + ny * A.len) < foot + A.len - 0.02) continue;
+        out.push({ x, y, nx, ny });
+      }
+    }
+  });
+  return out;
+}
+
+function drawTufts(g, map, T, G) {
+  const A = G.tuft;
+  const a = (A.fan * Math.PI) / 180;
+  g.strokeStyle = A.color;
+  g.lineWidth = A.w;
+  g.lineCap = 'round';
+  g.beginPath();
+  for (const s of tuftSpots(map, G)) {
+    for (const r of [-a, 0, a]) {
+      const dx = s.nx * Math.cos(r) - s.ny * Math.sin(r);
+      const dy = s.nx * Math.sin(r) + s.ny * Math.cos(r);
+      g.moveTo(s.x * T, s.y * T);
+      g.lineTo((s.x + dx * A.len) * T, (s.y + dy * A.len) * T);
+    }
+  }
+  g.stroke();
+  g.lineCap = 'butt';
 }
 
 /** SL-028: the path chevrons of a map as subpaths of `g` (a context or a Path2D), world px at tile size T. */

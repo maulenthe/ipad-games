@@ -25,6 +25,13 @@ const DOMES = { kind: 'domes', apart: 4.5, radius: [1.4, 2.0], wobble: 0.12, kno
 // on each side with a 1 px shadow to the bottom right (the way lies lower than the meadow).
 const GRAVEL = { light: '#6b6255', lightA: 0.55, dark: '#2f2a24', darkA: 0.5, nLight: 6, nDark: 3, size: [1.5, 2.5], reach: 0.36,
   tracks: { color: '#2f2a24', alpha: 0.30, width: 1, off: 0.18 }, curb: '#8a8172', curbW: 0.06, curbShadow: 'rgba(58,52,45,0.4)' };
+// ART AL1 „Ein Feldweg, über den die Kohle fuhr“ (Art 17.12., chapter I by day): the same keys as GRAVEL – clods of earth
+// (light), coal dust ≤ 2.5 px (dark, never a deposit), two wheel tracks per lane, a grass curb instead of the edge line.
+const COALWAY = { light: '#6e5638', lightA: 0.50, dark: '#24211e', darkA: 0.55, nLight: 5, nDark: 4, size: [1.5, 2.5], reach: 0.36,
+  tracks: { color: '#3a2b1c', alpha: 0.35, width: 1.5, off: 0.20 }, curb: '#7f9a58', curbW: 0.07, curbShadow: 'rgba(60,45,25,0.35)',
+  // ART AL2: a grass tuft of 3 strokes (len tiles, w px, fanned ± fan degrees away from the path) every gap tiles on both
+  // edges, its foot on the grass curb; never at a gate (gateGap tiles), over water, a bridge or on another path line.
+  tuft: { color: '#6a8a4a', len: 0.12, w: 1.5, fan: 30, gap: [0.6, 1.0], gateGap: 1.2 } };
 const BIOMES = {
   coal: {
     ground: '#1b211d', patch: ['rgba(127,191,154,0.015)', 'rgba(0,0,0,0.03)'], patchAlpha: 1, path: '#4a3a2a', pathEdge: '#5c4a36',
@@ -123,6 +130,7 @@ const BIOMES = {
     // chapter I in warm cast iron (II and III keep THEME.socket).
     deck: { fill: '#6b5539', joint: '#4a3a26', light: '#8a7252', size: 0.84, radius: 0.08, joints: 3, gap: 0.21, shadow: [0.08, 0.10], up: 0.04, shadowCol: 'rgba(40,48,20,0.30)' },
     socket: { plate: '#463f38', gearPlate: '#4c443c' },
+    gravel: COALWAY,
   },
   // ART Y step 2 (Q3 Spalte II „klarer Morgen“, only mountain maps in CONFIG.dayPlate): sage rock, gravel path, pines,
   // contour rings around the domes (#4a5a52 @ 0.22, 1 px). The map keeps its biome `mountain` (slopes, domes, peak).
