@@ -78,3 +78,34 @@ test('growth rings: an active airline sees its cities grow, the cities it does n
     if (!state.routes.some(r => r.a === id || r.b === id)) assert.equal(cityRings(cityPassengers(state, id)), 0, `${id}: unserved, no ring`);
   }
 });
+
+test('way to the next ring: the suggested new route with one aircraft carries more travellers for the city', async () => {
+  const { playBot, runDays, act } = await import('./helpers.js');
+  const { cityPassengers } = await import('../src/sim/airport.js');
+  const { ringRoute } = await import('../src/sim/route-forecast.js');
+  const { routeOpeningCost, routeOpeningReason } = await import('../src/sim/actions.js');
+  const base = playBot({ routes: [['LON', 'PAR']], days: 14, expand: false }); // 2 player days
+  const offer = ringRoute(base, 'LON');
+  assert.ok(offer && offer.gain > 0, 'a city with room to grow gets a route offer');
+  assert.ok(!base.routes.some(r => [r.a, r.b].includes(offer.to) && [r.a, r.b].includes('LON')), 'only a route that does not exist yet');
+  assert.equal(routeOpeningReason({ ...base, cash: Infinity }, 'LON', offer.to), null, 'the route can open');
+  assert.equal(offer.cost, routeOpeningCost(base), 'the offer shows the real opening price');
+
+  const stay = structuredClone(base);
+  const grow = structuredClone(base);
+  const { routeId } = act(grow, { type: 'openRoute', a: 'LON', b: offer.to });
+  act(grow, { type: 'addPlane', routeId, planeType: offer.type });
+  runDays(stay, 21); // 3 player days: the new aircraft is in its rhythm
+  runDays(grow, 21);
+  const more = cityPassengers(grow, 'LON') - cityPassengers(stay, 'LON');
+  assert.ok(more >= offer.gain * 0.6, `the forecast holds: +${offer.gain} forecast, +${more} flown`);
+});
+
+test('way to the next ring: no offer when no new route can open from the city', async () => {
+  const { ringRoute } = await import('../src/sim/route-forecast.js');
+  const { createState } = await import('../src/sim/state.js');
+  const { act } = await import('./helpers.js');
+  const state = createState(1);
+  for (const to of state.unlocked) if (to !== 'LON') act(state, { type: 'openRoute', a: 'LON', b: to });
+  assert.equal(ringRoute(state, 'LON'), null, 'London already flies everywhere');
+});

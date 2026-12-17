@@ -161,7 +161,7 @@ export function createRenderer(canvas) {
       for (const b of blocksOf.get(id)) c.fillRect(city.x + b.x * px, city.y + b.y * px, b.w * px, b.h * px);
     }
     // Growth rings: one ring outside the area for each step of travellers my airline carries here per day.
-    c.strokeStyle = K.cityBlock;
+    c.strokeStyle = K.cityRing;
     c.lineWidth = AREA.ringWidth * px;
     for (const id of state.unlocked) {
       const city = CITY[id];

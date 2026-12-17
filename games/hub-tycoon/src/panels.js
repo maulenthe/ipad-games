@@ -10,11 +10,11 @@ import { acquisitionQuote } from './sim/acquisition.js';
 import { canServe, planeCosts, planeName, planeResale, planeUnlocked, seatsPerWeek } from './sim/fleet.js';
 import { planesOnRoute, routeById, waitingFor } from './sim/state.js';
 import { money, int, span } from './sim/format.js';
-import { cityPassengers, ringText, upgradePrice } from './sim/airport.js';
+import { cityPassengers, cityRings, ringText, upgradePrice } from './sim/airport.js';
 import { routeProfit } from './sim/finance.js';
 import { chapterIncludes } from './sim/scenarios.js';
 import { featureRestriction, featureUnlocked } from './sim/progress.js';
-import { fleetForecast, hubForecast, routeForecast, seatVerdict } from './sim/route-forecast.js';
+import { fleetForecast, hubForecast, ringRoute, routeForecast, seatVerdict } from './sim/route-forecast.js';
 import { rivalDaysLeft, rivalNotice, rivalOnRoute } from './sim/competition.js';
 import { airportUpgradeEffect, weeklyTravellers } from './sim/investments.js';
 import { connectionBonus } from './sim/city-rhythm.js';
@@ -346,6 +346,41 @@ function airportUpgradeCard(state, city, upgrade, dispatch) {
     price !== null && !available ? el('small', {}, 'Zu wenig Geld') : null));
 }
 
+// The best route to the next ring, once per player day and network (QA 17.12.); the panel refreshes five times a second.
+let ringMemo = { key: '', offer: null };
+function ringOffer(state, id) {
+  const key = [id, state.lastDay, state.routes.length, state.planes.length, state.unlocked.length, state.hubs.length].join('|');
+  if (ringMemo.key !== key) ringMemo = { key, offer: ringRoute(state, id) };
+  return ringMemo.offer;
+}
+
+/** The city itself (QA 17.12.): size, travellers, its rings on the map and the next route that brings it closer to a ring. */
+function cityGrowth(state, id, travellers, served, ring, ctx) {
+  const steps = CONFIG.ui.cityRings;
+  const n = cityRings(served);
+  const sizeName = { 1: 'Kleine Stadt', 2: 'Mittlere Stadt', 3: 'Großstadt' }[CITY[id].size];
+  const glyph = el('span', { class: 'ring-glyph', role: 'img', 'aria-label': `${n} von ${steps.length} Ringen` });
+  glyph.innerHTML = `<svg viewBox="0 0 40 40"><circle class="ring-core" cx="20" cy="20" r="7"/>${
+    steps.map((_, i) => `<circle class="${i < n ? 'on' : ''}" cx="20" cy="20" r="${10 + 3 * i}"/>`).join('')}</svg>`;
+  const flown = state.routes.some(r => r.a === id || r.b === id);
+  return el('div', { class: 'city-growth' },
+    el('div', { class: 'city-growth-head' }, glyph,
+      el('span', {}, el('b', {}, `${CITY[id].name}, ${sizeName}`),
+        el('small', {}, `${int(travellers)} Reisende pro Tag starten hier. Sie verteilen sich auf alle Ziele deines Netzes.`))),
+    flown ? el('small', {}, ringText(served)) : null,
+    flown && n < steps.length ? el('div', { class: 'meter', 'aria-hidden': 'true' },
+      el('div', { class: 'meter-fill', style: `width:${Math.min(100, 100 * served / steps[n])}%` })) : null,
+    ring ? el('button', {
+      class: 'btn airport-upgrade', disabled: state.cash >= ring.cost ? null : '',
+      onclick: () => ctx.openRoute(id, ring.to),
+    },
+    el('span', { class: 'airport-upgrade-copy' },
+      el('b', {}, `Neue Route nach ${CITY[ring.to].name}`),
+      el('small', {}, `1 × ${CONFIG.planes[ring.type].name}: etwa +${int(ring.gain)} Fluggäste pro Tag hier.`)),
+    el('span', { class: 'airport-upgrade-price' }, money(ring.cost),
+      el('small', {}, state.cash >= ring.cost ? 'Flugzeug extra' : 'Zu wenig Geld'))) : null);
+}
+
 export function airportPanel(state, id, ctx) {
   const ap = state.airports[id];
   if (!ap) return null;
@@ -382,10 +417,10 @@ export function airportPanel(state, id, ctx) {
   const hubLock = featureRestriction(state, 'hubs');
   const travellers = weeklyTravellers(state, id);
   const served = cityPassengers(state, id);
-  const key = JSON.stringify([id, relief?.kind, openDetails.has('airport'), airportLock, hubLock, total, transfers, cap, travellers, served, ap.upgrades,
+  const ring = routes.length && cityRings(served) < CONFIG.ui.cityRings.length ? ringOffer(state, id) : null;
+  const key = JSON.stringify([id, relief?.kind, openDetails.has('airport'), airportLock, hubLock, total, transfers, cap, travellers, served, ring, ring && state.cash >= ring.cost, ap.upgrades,
     upgrades.map(u => u.available), [...groups], state.routes.length, state.planes.length, state.hubs, full, overloadDaysLeft, hub,
     state.cash >= N.hubCost, bonus, wishes.map(wish => [wish.id, wish.arrived, wish.due - state.lastDay, rewardText(state, wish)]), fans]);
-  const sizeName = { 1: 'Kleine Stadt', 2: 'Mittlere Stadt', 3: 'Großstadt' }[c.size];
   const most = Math.max(1, ...groups.values());
   const build = () => [
     el('div', { class: 'side-head' },
@@ -426,8 +461,7 @@ export function airportPanel(state, id, ctx) {
             style: `width:${Math.min(100, 100 * n / most)}%` })));
       })),
     transfers > 0 ? el('p', { class: 'muted' }, `${int(transfers)} Umsteiger warten hier auf den nächsten Flug. Sie steigen um, bis sie am Ziel sind.`) : null,
-    el('p', { class: 'muted' }, `${sizeName}: ${int(travellers)} Reisende pro Tag starten hier. Sie verteilen sich auf alle Ziele deines Netzes.`),
-    routes.length ? el('p', { class: 'muted' }, ringText(served)) : null,
+    cityGrowth(state, id, travellers, served, ring, ctx),
     CONFIG.cityQuips[id] ? el('p', { class: 'quip' }, '„' + CONFIG.cityQuips[id] + '“') : null,
     details('airport', 'Ausbau und Hub',
       airportPicture(state, id),

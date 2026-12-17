@@ -362,6 +362,19 @@ textarea {
 .airport-effect strong, .airport-upgrade-price { white-space: nowrap; }
 .airport-upgrade-price { display: grid; justify-items: end; font-size: 15px; font-weight: 700; }
 
+/* City and its growth rings (QA 17.12.): one block, so its lines never read as part of the queue above. */
+.city-growth { margin: 10px 0; padding-top: 10px; border-top: 1px solid var(--c-panelLine); display: grid; gap: 4px; }
+.city-growth > small { font-size: 13px; color: var(--c-inkSoft); }
+.city-growth .meter { height: 6px; margin: 2px 0 6px; }
+.city-growth .meter-fill { background: var(--c-cityRing); }
+.city-growth-head { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 8px; }
+.city-growth-head > span:last-child { display: grid; gap: 1px; }
+.city-growth-head small { font-size: 13px; color: var(--c-inkSoft); }
+.ring-glyph svg { display: block; width: 44px; height: 44px; }
+.ring-glyph circle { fill: none; stroke: var(--c-panelLine); stroke-width: 2; }
+.ring-glyph circle.on { stroke: var(--c-cityRing); stroke-width: 2.5; }
+.ring-glyph .ring-core { fill: var(--c-cityArea); stroke: none; }
+
 /* --- First route --- */
 .guide {
   position: absolute; bottom: calc(var(--safe-b) + 14px); right: calc(var(--safe-r) + 14px);

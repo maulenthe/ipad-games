@@ -286,11 +286,7 @@ attachInput(canvas, {
     if (view.planeDrag) { endPlaneDrag(); return; }
     const d = view.drag;
     view.drag = null;
-    if (!d?.target) return;
-    const opened = dispatch({ type: 'openRoute', a: d.from, b: d.target });
-    if (!opened.ok) return;
-    saver.save(state);
-    select({ kind: 'route', id: opened.routeId });
+    if (d?.target) openRoute(d.from, d.target);
   },
   onPan: (dx, dy) => panBy(cam, dx, dy),
   onZoom: (x, y, f) => zoomAt(cam, x, y, f),
@@ -458,8 +454,17 @@ function selectionScreenX(s) {
   return worldToScreen(cam, (CITY[r.a].x + CITY[r.b].x) / 2, 0).x;
 }
 
+/** Open a route (drag or the ring offer in the airport panel) and show its panel. */
+function openRoute(a, b) {
+  const opened = dispatch({ type: 'openRoute', a, b });
+  if (!opened.ok) return;
+  saver.save(state);
+  select({ kind: 'route', id: opened.routeId });
+}
+
 const panelCtx = {
   dispatch,
+  openRoute,
   close: () => select(null),
   openPrice(routeId) {
     const route = routeById(state, routeId);

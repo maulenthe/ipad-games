@@ -13,6 +13,7 @@ export const THEME = {
     landShade: '#d8dfc4',
     cityArea: '#d8d1b8', // soft town area under a city (Art 17.12.: contrast to land ≤ 1.15 : 1)
     cityBlock: '#c8c0a4', // house blocks inside the town area
+    cityRing: '#a3987a', // growth rings around a town area (QA 17.12.: visible at start zoom, still calm)
     coast: '#a7b6a2',
     coastShelf: '#b9ced0',
     runway: '#6d7d88',
@@ -63,7 +64,7 @@ export const THEME = {
     airportOutline: 2.5,
   },
   // Town areas on the map (Art 17.12.): screen px at any zoom, like the city symbols.
-  cityArea: { alpha: 0.6, diameter: { 1: 56, 2: 80, 3: 110 }, blockMin: 6, blockMax: 10, blockGrid: 12, blockInner: 0.35, fadeMs: 300, ringGap: 6, ringWidth: 2 },
+  cityArea: { alpha: 0.6, diameter: { 1: 56, 2: 80, 3: 110 }, blockMin: 6, blockMax: 10, blockGrid: 12, blockInner: 0.35, fadeMs: 300, ringGap: 8, ringWidth: 3 },
   radius: { panel: 18, button: 12, terminalStep: 1.8, wishBadge: 14 },
 };
 

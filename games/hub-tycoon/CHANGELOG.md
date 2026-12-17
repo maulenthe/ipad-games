@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.73.0 · 2026-12-17 · Der Weg zum nächsten Ring
+
+- Das Flughafenfenster zeigt jetzt, wie die Stadt zum nächsten Ring kommt: „Neue Route nach London · 1 × Turboprop: etwa +686 Fluggäste pro Tag hier“, mit Preis. Ein Tipp öffnet die Route und zeigt sie dir. Das Spiel rechnet dafür jede mögliche neue Route durch, Umsteiger eingeschlossen, und nennt die beste.
+- Ein Balken zeigt, wie weit die Stadt noch vom nächsten Ring entfernt ist. Ein kleines Ringbild zeigt die Ringe, die sie schon hat.
+- Größe der Stadt und Reisende stehen jetzt in einem eigenen Block mit dem Namen der Stadt. Sie lesen sich nicht mehr wie eine Zeile über das letzte Ziel in der Warteliste.
+- Die Ringe auf der Karte sind kräftiger und liegen weiter von der Stadtfläche weg. Du siehst sie auch ohne Zoom.
+
 ## v0.72.0 · 2026-12-17 · Deine Städte wachsen
 
 - Um jede Stadt, die du bedienst, liegen jetzt Ringe – wie Jahresringe. Der erste Ring kommt mit den ersten Fluggästen, weitere ab 500, 1.500 und 3.000 Fluggästen pro Tag. So zeigt die Karte deinen Erfolg auf einen Blick.

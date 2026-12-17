@@ -2,7 +2,8 @@ import { CONFIG } from '../config.js';
 import { weeklySlotFee } from './network-cost.js';
 import { CITY, distanceKm } from './geo.js';
 import { int } from './format.js';
-import { canServe, legFuelCost, planeCosts, planeName, seatsPerWeek } from './fleet.js';
+import { canServe, legFuelCost, planeCosts, planeName, planeUnlocked, seatsPerWeek } from './fleet.js';
+import { routeOpeningCost, routeOpeningReason } from './actions.js';
 import { fare } from './flights.js';
 import { capacity, transferFactor, uncontestedDemand, weeklyDemand } from './demand.js';
 import { dearerPercent, rivalOnRoute } from './competition.js';
@@ -138,6 +139,40 @@ export function fleetForecast(state, route, type, { idle = null, leased = false 
   const projected = { ...state, planes: [...state.planes.filter(plane => plane !== idle), aircraft] };
   const before = routeWeek(state, route, planes);
   return { before, after: routeWeek(projected, route, [...planes, aircraft]) };
+}
+
+/** Passengers per day a network carries to and from `city` (the same boarding rule as `routeWeek`). */
+function cityFlow(network, city) {
+  const flows = legFlows(network);
+  let pax = 0;
+  for (const route of network.routes) {
+    if (route.a !== city && route.b !== city) continue;
+    const seats = seatsPerWeek(route, routeFleet(network, route), network);
+    pax += Math.min(seats / 2, flows.get(route.a + '>' + route.b) ?? 0) + Math.min(seats / 2, flows.get(route.b + '>' + route.a) ?? 0);
+  }
+  return pax;
+}
+
+/**
+ * The way to the next growth ring (QA 17.12.): the new route from `city` with one aircraft of the smallest
+ * model that reaches, which adds the most carried travellers there per day (transfers and shifts in the network included).
+ * Returns { to, gain, type, cost } or null when no new route from here adds travellers.
+ */
+export function ringRoute(state, city) {
+  const before = cityFlow(state, city);
+  const unlimited = { ...state, cash: Infinity };
+  const models = Object.entries(CONFIG.planes).filter(([, model]) => planeUnlocked(state, model)).sort(([, a], [, b]) => a.seats - b.seats);
+  let best = null;
+  for (const to of state.unlocked) {
+    if (routeOpeningReason(unlimited, city, to)) continue;
+    const route = { id: -1, a: city, b: to, price: CONFIG.pricing.normal };
+    const type = models.find(([, model]) => canServe(route, model))?.[0];
+    if (!type) continue;
+    const projected = { ...state, routes: [...state.routes, route], planes: [...state.planes, { type, route: -1, pendingRoute: null }] };
+    const gain = Math.round(cityFlow(projected, city) - before);
+    if (gain > (best?.gain ?? 0)) best = { to, gain, type };
+  }
+  return best && { ...best, cost: routeOpeningCost(state) };
 }
 
 /** One word for the seats of a route: 'tight' (too few), 'fits' or 'empty' (many free seats). */
