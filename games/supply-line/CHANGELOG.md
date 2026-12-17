@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.371.6 – 2026-12-17 · Die Schlittenbahn ist kein Gleis mehr
+- **Kapitel III bei Tag (Frostsee, Eisgang, Gletscher, Nordlager):** Die Kufenspuren auf dem Weg der Gegner sehen jetzt aus wie Spuren von Schlitten, nicht wie Schienen. Die helle Kante an jeder Spur ist weg. Die Spuren sind nur dunkel und kommen in Stücken mit Lücken. Jedes Stück liegt etwas versetzt und etwas schräg.
+- Auf einem Teil des Wegs fährt ein zweiter, schwächerer Schlitten daneben. Seine Spuren kreuzen die ersten flach.
+- In einer Kurve fahren die Spuren eng. Vor dem Tor laufen sie aus.
+- Regeln, Gegner und Balance bleiben gleich.
+
 ## v0.371.5 – 2026-12-17 · Die Kette bleibt in einem Lager
 - **Kettenplan auf Karten mit Vorposten (Nordlager, Vorposten, Polarnacht):** Der Plan baut die ganze Kette im Lager des Turms. Vorher stand ein Teil am HQ und ein Teil am Vorposten. Ohne Depot zwischen den Lagern kam nichts an. Beispiel Nordlager W4: „Flak ›“ baute für 250 Gold eine Kette, die Flak blieb trotzdem leer und die Welle kostete −5 ♥. Jetzt steht alles am Vorposten, die Flak schießt nach etwa 20–50 Sekunden, und W4 kostet kein ♥.
 - Ziehst du den Turm ins andere Lager, plant der Kettenplan dort neu. Ein Werk im anderen Lager zählt nicht, weil seine Güter hier nicht ankommen.

@@ -5,7 +5,8 @@
 // train at the map edge and snow fences beside the path.
 // Pure parts (iceHoleOf, crackOf) are tested without a DOM.
 import { THEME, biomeOf, mixHex } from './theme.js';
-import { TERRAIN } from './sim/map.js';
+import { TERRAIN, gatesOf } from './sim/map.js';
+import { tileHash } from './mountainview.js';
 import { tileNoise } from './biomeview.js';
 import { landmarkOf } from './sim/landmark.js';
 import { drawShores } from './shoreview.js';
@@ -137,35 +138,147 @@ export function drawWinterTracks(g, lines, T, path, K = W.tracks) {
     g.stroke();
   };
   const track = mixHex(path, K.color, K.alpha);
-  if (K.lip) {
-    // ART AM (QA 17.12.): a groove, not a line – rime on the groove wall that faces the sun (the lip shows below and
-    // right of the dark line, so a groove running with the light has none). Lip first, the dark groove over it.
-    const L = K.lip;
-    const ruts = lines.flatMap((pts) => [offsetLine(pts, K.off), offsetLine(pts, -K.off)]);
-    g.save();
-    g.translate(L.shift, L.shift);
-    for (const pts of ruts) stroke(pts, K.width, mixHex(path, L.color, L.alpha));
-    g.restore();
-    for (const pts of ruts) stroke(pts, K.width, track);
-  } else {
-    // A wide stroke in track colour, then a slightly narrower one in path colour: two lines remain at ±off.
-    for (const pts of lines) stroke(pts, K.off * 2 * T + K.width, track);
-    for (const pts of lines) stroke(pts, K.off * 2 * T - K.width, path);
-  }
+  // A wide stroke in track colour, then a slightly narrower one in path colour: two lines remain at ±off.
+  for (const pts of lines) stroke(pts, K.off * 2 * T + K.width, track);
+  for (const pts of lines) stroke(pts, K.off * 2 * T - K.width, path);
   g.lineCap = 'butt';
 }
 
-/** A polyline moved sideways by o tiles (left of the walking direction for o > 0), mitred at the corners. */
-export function offsetLine(pts, o) {
-  const normal = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(a[1] - b[1]) / l, (b[0] - a[0]) / l]; };
-  return pts.map((p, i) => {
-    const n1 = normal(pts[Math.max(0, i - 1)], pts[Math.max(1, i)]);
-    const n2 = i < pts.length - 1 ? normal(p, pts[i + 1]) : n1;
-    const mx = n1[0] + n2[0];
-    const my = n1[1] + n2[1];
-    const k = o / (mx * n1[0] + my * n1[1] || 1);
-    return [p[0] + mx * k, p[1] + my * k];
+/**
+ * ART AN „Spuren fahren, sie liegen nicht“ (Art 17.12., chapter III by day): runner tracks of sledges, never a rail.
+ * Pairs `gauge` tiles apart in pieces (both tracks lift off together, ends ≤ `ends` apart), each piece moved sideways
+ * by ≤ `sway` and running ≤ `skew` aslant; the way's bends are cut by `cut` tiles (a sledge drives tight). A second,
+ * fainter pair (K.second) runs on sections of the way, shifted to one side, so tracks cross flat. AN2: both fade out
+ * linearly within `fade` tiles of a gate and of a bridge or ice ford under the way. All from tileHash (terrain cache).
+ * Returns [{ pts: [[x, y]], fade: [0..1 per point], alpha, width }] in tiles, the faint pair first.
+ */
+export function sledTracks(map, K) {
+  const gates = gatesOf(map);
+  const S2 = K.second;
+  const step = 0.1;
+  const lerp = (r, h) => r[0] + (r[1] - r[0]) * h;
+  const out = [];
+  map.lines.forEach((raw, li) => {
+    const pts = cutCorners(raw, K.cut);
+    const at = [0];
+    for (let i = 1; i < pts.length; i++) at.push(at[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const len = at[at.length - 1];
+    const nrm = (i) => { const l = at[i + 1] - at[i] || 1; return [(pts[i][1] - pts[i + 1][1]) / l, (pts[i + 1][0] - pts[i][0]) / l]; };
+    // Position and offset direction at s (mitred at a bend, so a track keeps its distance around it).
+    const place = (s) => {
+      let i = 0;
+      while (i < pts.length - 2 && at[i + 1] < s) i++;
+      const t = (s - at[i]) / (at[i + 1] - at[i] || 1);
+      let n = nrm(i);
+      if (Math.abs(s - at[i + 1]) < 1e-9 && i < pts.length - 2) {
+        const n2 = nrm(i + 1);
+        const m = [n[0] + n2[0], n[1] + n2[1]];
+        const k = 1 / (m[0] * n[0] + m[1] * n[1] || 1);
+        n = [m[0] * k, m[1] * k];
+      }
+      return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t, n];
+    };
+    // AN2: along-the-way distance to the nearest water or bridge under the middle of the way.
+    const wet = [];
+    for (let s = 0; s <= len; s += step) {
+      const [x, y] = place(s);
+      const tr = map.terrainAt(Math.floor(x), Math.floor(y));
+      if (tr === TERRAIN.water || tr === TERRAIN.bridge) wet.push(s);
+    }
+    const fadeAt = (s, x, y) => {
+      let d = Infinity;
+      for (const w of wet) d = Math.min(d, Math.abs(w - s));
+      for (const gt of gates) d = Math.min(d, Math.hypot(gt.x - x, gt.y - y));
+      return Math.max(0, Math.min(1, d / K.fade));
+    };
+    const track = (a, b, off, alpha, width) => {
+      if (b - a < step) return;
+      const ss = [a];
+      for (let s = Math.ceil(a / step) * step; s < b; s += step) if (s > a + 1e-6) ss.push(s);
+      for (let i = 1; i < at.length - 1; i++) if (at[i] > a && at[i] < b) ss.push(at[i]);
+      ss.push(b);
+      ss.sort((p, q) => p - q);
+      const p = { pts: [], fade: [], alpha, width };
+      for (const s of ss) {
+        const [x, y, n] = place(s);
+        const o = off((s - a) / (b - a));
+        p.pts.push([x + n[0] * o, y + n[1] * o]);
+        p.fade.push(fadeAt(s, x, y));
+      }
+      out.push(p);
+    };
+    // One pair along the way: pieces of P.piece tiles with gaps of P.gap; base(k) = sideways shift of piece k.
+    const pair = (P, seed, alpha, width, base, on = () => true) => {
+      for (let s = 0, k = 0; s < len; k++) {
+        const h = (j) => tileHash(li, k, seed + j);
+        const L = lerp(P.piece, h(0));
+        if (on(s)) {
+          const o = base(h);
+          const sk = (h(2) * 2 - 1) * K.skew;
+          for (const side of [-1, 1]) {
+            const a = s + h(side < 0 ? 3 : 4) * K.ends;
+            const b = Math.min(len, s + L) - h(side < 0 ? 5 : 6) * K.ends;
+            track(a, b, (t) => o + sk * t + (side * K.gauge) / 2, alpha, width);
+          }
+        }
+        s += L + lerp(P.gap, h(1));
+      }
+    };
+    // AN1.4: the second pair on sections of S2.on tiles, every other one (which first: per line), shifted to one side.
+    const sections = [];
+    for (let s = 0, k = 0; s < len; k++) { const e = s + lerp(S2.on, tileHash(li, k, 201)); sections.push([s, e]); s = e; }
+    const first = tileHash(li, 0, 202) < 0.5 ? 0 : 1;
+    const side = tileHash(li, 0, 203) < 0.5 ? -1 : 1;
+    pair(S2, 211, S2.alpha, S2.width, (h) => side * lerp(S2.shift, h(7)),
+      (s) => sections.findIndex(([p, q]) => s >= p && s < q) % 2 === first);
+    pair(K, 181, K.alpha, K.width, (h) => (h(7) * 2 - 1) * K.sway);
   });
+  return out;
+}
+
+/** A polyline whose bends are cut so the cut passes `cut` tiles inside each corner (never more than half a leg). */
+function cutCorners(pts, cut) {
+  const out = [pts[0]];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [p, q, r] = [pts[i - 1], pts[i], pts[i + 1]];
+    const l1 = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const l2 = Math.hypot(r[0] - q[0], r[1] - q[1]);
+    const u1 = [(q[0] - p[0]) / (l1 || 1), (q[1] - p[1]) / (l1 || 1)];
+    const u2 = [(r[0] - q[0]) / (l2 || 1), (r[1] - q[1]) / (l2 || 1)];
+    const half = Math.hypot(u2[0] - u1[0], u2[1] - u1[1]) / 2; // sin of half the turn
+    if (half < 0.05) { out.push(q); continue; }
+    const a = Math.min(cut / half, l1 / 2, l2 / 2);
+    out.push([q[0] - u1[0] * a, q[1] - u1[1] * a], [q[0] + u2[0] * a, q[1] + u2[1] * a]);
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+}
+
+/** Draws sledTracks into the terrain cache: opaque colours mixed into the path, round ends, faded pieces in steps. */
+export function drawSledTracks(g, map, T, path, K) {
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+  const seg = (pts, a, b) => {
+    g.beginPath();
+    g.moveTo(pts[a][0] * T, pts[a][1] * T);
+    for (let i = a + 1; i <= b; i++) g.lineTo(pts[i][0] * T, pts[i][1] * T);
+    g.stroke();
+  };
+  for (const p of sledTracks(map, K)) {
+    g.lineWidth = p.width;
+    if (p.fade.every((f) => f >= 1)) {
+      g.strokeStyle = mixHex(path, K.color, p.alpha);
+      seg(p.pts, 0, p.pts.length - 1);
+      continue;
+    }
+    for (let i = 1; i < p.pts.length; i++) {
+      const f = (p.fade[i - 1] + p.fade[i]) / 2;
+      if (f < 0.02) continue;
+      g.strokeStyle = mixHex(path, K.color, p.alpha * f);
+      seg(p.pts, i - 1, i);
+    }
+  }
+  g.lineCap = 'butt';
 }
 
 /** Ice (ART B3.2): snow drifts on the ice, a still gloss stripe, cracks with a light edge, a snow band at the shore. */

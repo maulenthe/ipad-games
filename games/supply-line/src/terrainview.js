@@ -7,7 +7,7 @@ import { drawFieldFills, fieldSurface, forestLook, drawCanopy, drawGroundParts, 
 import { drawBiomeStatic } from './biomeview.js';
 import { drawSeaDepth, drawGlints, drawQuayShade, drawBarges } from './seaview.js';
 import { drawSaltGarden } from './saltview.js';
-import { drawPines, drawWinterPathEdge, drawWinterTracks, drawWinterStatic, setWinterLook } from './winterview.js';
+import { drawPines, drawWinterPathEdge, drawWinterTracks, drawSledTracks, drawWinterStatic, setWinterLook } from './winterview.js';
 import { drawScenery } from './sceneryview.js';
 import { drawFields, drawTips, tipSpots, drawPastures, drawMarram } from './farmview.js';
 import { THEME, biomeOf, tint } from './theme.js';
@@ -416,7 +416,8 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
   } else for (const pts of map.lines) line(pts, T * 0.96, biome.pathEdge);
   for (const pts of map.lines) line(pts, T * 0.82, biome.path);
   // ART B3.1: frozen clay with two wheel tracks; AE1/AL1/AM1 by day with the way's own tracks
-  if (winter || gravel) drawWinterTracks(g, map.lines, T, biome.path, gravel?.tracks);
+  if (gravel?.tracks.second) drawSledTracks(g, map, T, biome.path, gravel.tracks); // ART AN: chapter III by day
+  else if (winter || gravel) drawWinterTracks(g, map.lines, T, biome.path, gravel?.tracks);
   if (gravel) {
     drawGravel(g, map, T, gravel);
     if (gravel.tuft) drawTufts(g, map, T, gravel);

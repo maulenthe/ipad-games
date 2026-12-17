@@ -6,7 +6,7 @@ import { CONFIG } from '../src/config.js';
 import { THEME, biomeOf } from '../src/theme.js';
 import { getMap, gatesOf, TERRAIN } from '../src/sim/map.js';
 import { gravelGrains, snowWallParts } from '../src/terrainview.js';
-import { offsetLine } from '../src/winterview.js';
+import { sledTracks } from '../src/winterview.js';
 
 const lin = (v) => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
 const rgb = (hex) => { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
@@ -38,11 +38,10 @@ test('AM1: the sledge way – path ±2 L* against the grey band with all grains,
   assert.ok(contrast(D.ground, D.path) >= 3.5, 'ground : path ≥ 3.5 : 1 (Q2)');
   assert.ok(contrast(THEME.enemies.runner.body, D.path) >= 2.5, 'runner : path ≥ 2.5 : 1 (Q2)');
   const K = G.tracks;
-  const groove = mix(mix(D.path, K.color, K.alpha), mix(D.path, K.lip.color, K.lip.alpha), K.lip.shift / (K.width + K.lip.shift));
-  assert.ok(lstar(groove) < lstar(D.path), 'a groove with its rime lip is never lighter than the path');
-  assert.ok(K.lip.shift <= 2, 'rime lip ≤ 2 px (larger reads as a hit)');
-  const withRuts = mix(withGrains, groove, (2 * (K.width + K.lip.shift)) / (0.82 * T));
-  assert.ok(Math.abs(lstar(withRuts) - lstar('#4a413b')) <= 2, `path with grooves ±2 L* against v0.370: ${lstar(withRuts).toFixed(1)}`);
+  const rut = mix(D.path, K.color, K.alpha);
+  assert.ok(lstar(rut) < lstar(D.path) - 8, 'a runner track is plainly darker than the clay (AN1.1)');
+  const withRuts = mix(withGrains, rut, 0.12);
+  assert.ok(Math.abs(lstar(withRuts) - lstar('#4a413b')) <= 2, `path with tracks ±2 L* against v0.370: ${lstar(withRuts).toFixed(1)}`);
   assert.equal(G.curb, undefined, 'the edge stays the snow band');
   for (const id of chapterThree) {
     const map = getMap(id);
@@ -70,16 +69,43 @@ test('AM2: shadow only on top and left edges, clods never on the walking surface
   }
 });
 
-test('AM (QA 17.12.): the grooves run at ±off beside the way, also around corners', () => {
-  const pts = [[1.5, 1.5], [5.5, 1.5], [5.5, 6.5], [9.5, 10.5]];
-  const near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-9;
-  const L = offsetLine(pts, 0.2);
-  assert.ok(near(L[0], [1.5, 1.7]) && near(L[1], [5.3, 1.7]), JSON.stringify(L));
-  // Every point sits 0.2 from the (endless) line of its incoming and outgoing segment – also the mitred outer corner.
-  const lineDist = (p, a, b) => Math.abs((b[0] - a[0]) * (a[1] - p[1]) - (a[0] - p[0]) * (b[1] - a[1])) / Math.hypot(b[0] - a[0], b[1] - a[1]);
-  for (const [i, p] of L.entries()) {
-    if (i > 0) assert.ok(Math.abs(lineDist(p, pts[i - 1], pts[i]) - 0.2) < 1e-9, `point ${i} in`);
-    if (i < pts.length - 1) assert.ok(Math.abs(lineDist(p, pts[i], pts[i + 1]) - 0.2) < 1e-9, `point ${i} out`);
+// ART AN „Spuren fahren, sie liegen nicht“ (Art 17.12., 19:37): no rail – dark only, in pieces, swaying, two runs.
+test('AN1: tracks are dark only, in pieces ≤ 2 tiles, never straight in a row, ≤ 12 % of the path, on the walking surface', () => {
+  const K = G.tracks;
+  const T = CONFIG.world.tile;
+  assert.equal(K.lip, undefined, 'no light lip (reads as a rail head)');
+  for (const id of chapterThree) {
+    const map = getMap(id);
+    const segs = segsOf(map);
+    const way = segs.reduce((a, [x0, y0, x1, y1]) => a + Math.hypot(x1 - x0, y1 - y0), 0);
+    const P = sledTracks(map, K);
+    let area = 0;
+    let second = 0;
+    const offs = [];
+    for (const p of P) {
+      const len = p.pts.slice(1).reduce((a, q, i) => a + Math.hypot(q[0] - p.pts[i][0], q[1] - p.pts[i][1]), 0);
+      assert.ok(len <= 2 + 1e-9, `${id}: a track runs ${len.toFixed(2)} tiles without a gap`);
+      area += (len * p.width) / T + Math.PI * (p.width / T / 2) ** 2;
+      if (p.alpha < K.alpha) second += len;
+      for (const q of p.pts) assert.ok(distTo(segs, q[0], q[1]) + p.width / T / 2 < 0.41, `${id}: a track off the walking surface`);
+      if (p.alpha === K.alpha) offs.push(distTo(segs, p.pts[0][0], p.pts[0][1]));
+    }
+    assert.ok(area / (way * 0.82) <= 0.12, `${id}: tracks ${(100 * area / (way * 0.82)).toFixed(1)} % of the path`);
+    assert.ok(second > 0.1 * way && second < 0.6 * way, `${id}: the second run on part of the way (${(second / way).toFixed(2)})`);
+    const spread = Math.max(...offs) - Math.min(...offs);
+    assert.ok(spread >= 0.06, `${id}: pieces sway sideways (${spread.toFixed(3)})`);
   }
-  assert.ok(offsetLine(pts, -0.2).every((p, i) => near([(p[0] + L[i][0]) / 2, (p[1] + L[i][1]) / 2], pts[i])), 'both sides mirror');
+});
+
+test('AN2: tracks fade out at the gate and start full at the map edge', () => {
+  for (const id of chapterThree) {
+    const map = getMap(id);
+    const gate = gatesOf(map)[0];
+    for (const p of sledTracks(map, G.tracks)) p.pts.forEach((q, i) => {
+      const d = Math.hypot(q[0] - gate.x, q[1] - gate.y);
+      if (d < 0.6) assert.ok(p.fade[i] < 0.7, `${id}: a track at the gate`);
+    });
+    const P = sledTracks(map, G.tracks).filter((p) => p.alpha === G.tracks.alpha);
+    assert.ok(P.slice(0, 2).every((p) => p.fade[0] === 1), `${id}: full at the map edge`);
+  }
 });

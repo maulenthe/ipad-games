@@ -39,9 +39,14 @@ const COALWAY = { light: '#6e5638', lightA: 0.50, dark: '#24211e', darkA: 0.55, 
 // snow clods (half discs, Ø d tiles, flat side on the path edge) every gap tiles with a shadow `drop` tiles to the
 // bottom right. Edge points every `step` tiles; none at a gate (gateGap), over water, a bridge or an ice ford.
 const WINTERWAY = { light: '#e9eef2', lightA: 0.45, dark: '#2a2420', darkA: 0.5, nLight: 4, nDark: 3, size: [1.5, 2], reach: 0.34,
-  // QA 17.12. (5/10: „2 px dunkel auf dunklem Lehm, bei Zoom 0,6–1,4 fast weg“): a groove 3.5 px with rime on the lit
-  // wall (lip: shift px down-right, under the groove). The groove as a whole stays darker than the path (AM limit).
-  tracks: { color: '#2a2420', alpha: 0.85, width: 3.5, off: 0.20, lip: { color: '#e9eef2', alpha: 0.3, shift: 1.5 } },
+  // ART AN „Spuren fahren, sie liegen nicht“ (Art 17.12., 19:37; winterview.js sledTracks): only dark, no rime lip
+  // (light in a groove reads as a rail head). Pieces `piece` tiles with gaps `gap`, a pair `gauge` apart, ends ≤ `ends`
+  // apart, sway ≤ ±`sway`, aslant ≤ `skew`, bends cut by `cut`; fade out within `fade` tiles of a gate, bridge or ford.
+  // `second`: a fainter pair shifted `shift` to one side on every other section of `on` tiles. Its gaps are wider and
+  // it is 2 px (AN gives 0.5–1.2 tile pieces, no gap): so all tracks stay ≤ 12 % of the path (AN limit, snow-way.test.js).
+  tracks: { color: '#2a2420', alpha: 0.70, width: 2.5, gauge: 0.30, piece: [0.8, 1.8], gap: [0.15, 0.5], ends: 0.1,
+    sway: 0.06, skew: 0.04, cut: 0.1, fade: 1,
+    second: { alpha: 0.35, width: 2, shift: [0.08, 0.12], piece: [0.5, 1.2], gap: [0.6, 1.4], on: [1.5, 3.5] } },
   wall: { step: 0.25, gateGap: 1.2, shadow: 'rgba(40,55,90,0.30)', shadowW: 0.06, sun: 0.3, light: 'rgba(255,255,255,0.55)', lightW: 3,
     crown: 0.05, clod: { color: '#f1f4f6', d: [0.14, 0.22], gap: [1.5, 3], drop: 0.03 } } };
 const BIOMES = {
