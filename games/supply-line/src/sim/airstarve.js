@@ -9,6 +9,7 @@ import { checkPlacement } from './buildings.js';
 import { buildRoom } from './challenge.js';
 import { getMap } from './map.js';
 import { recipeTime } from './tech.js';
+import { chainAnchor, scope } from './chainplan.js';
 
 const DEPTH = 4; // flak works ← iron ← smelter ← ore ← mine
 
@@ -31,16 +32,21 @@ function shortInput(s, maker) {
   return good;
 }
 
-/** The free tile in the network for one more `type`, nearest to one that stands (else to the works); null: none. */
+/**
+ * The free tile in the network for one more `type`, nearest to one that stands (else to the works); null: none.
+ * Two HQs (Nordlager, Vorposten, Polarnacht): only in the camp of the works – a mine in the other camp feeds nothing.
+ */
 function spotFor(state, type, near) {
   if (buildRoom(state, type) <= 0) return null;
-  const same = state.buildings.filter((b) => b.type === type && b.status !== 'depleted');
+  const hq = chainAnchor(state, near.type, near);
+  const sc = hq == null ? null : scope(state, hq);
+  const same = state.buildings.filter((b) => b.type === type && b.status !== 'depleted' && (!sc || sc.has(b)));
   const ref = same.length ? same : [near];
   const map = getMap(state.mapId);
   let best = null;
   for (let row = 0; row < map.rows; row++) {
     for (let col = 0; col < map.cols; col++) {
-      if (!checkPlacement(state, type, col, row).ok) continue;
+      if (!checkPlacement(state, type, col, row).ok || (sc && !sc.covers(col, row))) continue;
       const d = Math.min(...ref.map((b) => Math.hypot(b.col - col, b.row - row)));
       if (!best || d < best.d) best = { col, row, d };
     }
@@ -60,12 +66,14 @@ export function airStarve(state, s, made0, minutes, needs) {
   const ammo = tower && def(tower).tower.ammo;
   const maker = ammo && makerOf(ammo);
   if (!maker || !(minutes > 0)) return null;
-  const works = state.buildings.find((b) => b.type === maker);
-  if (!works) return null; // no works at all: the chain plan of the flak answers („baue Flak“ shows its ghosts)
+  if (!state.buildings.some((b) => b.type === maker)) return null; // no works: the chain plan of the flak answers
   const made = Math.round(((s.stats?.made?.[ammo] ?? 0) - (made0?.[ammo] ?? 0)) / minutes);
   if (made >= (needs?.[ammo] ?? 0)) return null;
   const good = shortInput(s, maker);
   if (!good) return null;
+  // The works that waits most for `good` (with two HQs it names the camp where the root must stand).
+  const hungry = s.buildings.filter((b) => b.type === maker).sort((a, b) => (a.input?.[good] ?? 0) - (b.input?.[good] ?? 0))[0];
+  const works = state.buildings.find((b) => b.id === hungry?.id) ?? state.buildings.find((b) => b.type === maker);
   // Down the chain: the maker of the missing good lacks an input itself → one level deeper; else one more of it.
   let root = makerOf(good);
   const path = [[maker, good]]; // [works, the input it waits for] from the air works down to the root

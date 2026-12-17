@@ -94,3 +94,29 @@ test('a flak empty in the forecast: the bar counts what its works really made �
   assert.notEqual(balanceLevel(bal), 'ok');
   assert.match(bal.starve, /Flakwerk bekommt zu wenig Gas/);
 });
+
+// v0.371.5 left open: „Gasbohrung ›“ under a starving flak (airstarve.js spotFor) still chose the tile nearest to any
+// gas well – with two HQs often in the other camp, where it feeds nothing. Now: the camp of the works that waits.
+test('Nordlager: the root of a starving flak works stands in the camp of that works', async () => {
+  const { airStarve } = await import('../src/sim/airstarve.js');
+  for (const starving of ['east', 'west']) {
+    const s = start();
+    const hq = s.buildings.find((b) => b.type === 'hq');
+    buildPlan(s, chainPlan(s, 'flak', airSpot(s, 'flak')));
+    const [east] = s.buildings.filter((b) => b.type === 'flakworks');
+    buildPlan(s, chainPlan(s, 'flak', { col: hq.col + 2, row: hq.row }));
+    const west = s.buildings.filter((b) => b.type === 'flakworks').find((b) => b !== east);
+    const hungry = starving === 'east' ? east : west;
+    const fed = hungry === east ? west : east;
+    const camp = (b) => chainAnchor(s, 'flakworks', b);
+    assert.notEqual(camp(hungry), camp(fed));
+    const well = s.buildings.find((b) => b.type === 'gaswell' && camp(b) === camp(hungry));
+    assert.ok(applyAction(s, { type: 'demolish', id: well.id }).ok);
+    hungry.input = {};
+    fed.input = { gas: 5, iron: 5 };
+    const r = airStarve(s, s, {}, 1, { flak: 999 });
+    assert.equal(r?.root, 'gaswell', JSON.stringify(r));
+    assert.ok(r.spot, 'a tile for the gas well');
+    assert.equal(camp(r.spot), camp(hungry), `${starving}: the gas well in the camp of the hungry works`);
+  }
+});

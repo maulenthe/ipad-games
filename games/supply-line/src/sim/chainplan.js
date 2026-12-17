@@ -17,7 +17,7 @@ const RICH = 1e9; // gold of the planning copy – the plan never fails for gold
  * networks until a depot links them. The plan stays in the network of one HQ (`hq`, see chainAnchor): { has(b), covers(col,
  * row) } – a building in it, a tile it covers. hq null: the whole network (one HQ, or no anchor).
  */
-function scope(s, hq) {
+export function scope(s, hq) {
   const net = getNetwork(s);
   if (hq == null) return { has: (b) => net.online(b), covers: (col, row) => net.covered(col, row) };
   const linked = (id) => !!net.route(id, hq);

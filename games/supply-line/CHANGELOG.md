@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.371.7 – 2026-12-17 · Der Nachschub-Knopf baut im richtigen Lager
+- **Karten mit Vorposten (Nordlager, Vorposten, Polarnacht):** Bekommt ein Flakwerk zu wenig Gas oder Eisen, nennt die Vorschau das fehlende Gebäude mit einem Knopf (z. B. „Gasbohrung ›“). Dieser Knopf legt das Gebäude jetzt in das Lager des Flakwerks, das wartet. Vorher lag es oft am anderen Lager, und das Flakwerk bekam trotzdem nichts.
+- Regeln, Gegner und Balance bleiben gleich.
+
 ## v0.371.6 – 2026-12-17 · Die Schlittenbahn ist kein Gleis mehr
 - **Kapitel III bei Tag (Frostsee, Eisgang, Gletscher, Nordlager):** Die Kufenspuren auf dem Weg der Gegner sehen jetzt aus wie Spuren von Schlitten, nicht wie Schienen. Die helle Kante an jeder Spur ist weg. Die Spuren sind nur dunkel und kommen in Stücken mit Lücken. Jedes Stück liegt etwas versetzt und etwas schräg.
 - Auf einem Teil des Wegs fährt ein zweiter, schwächerer Schlitten daneben. Seine Spuren kreuzen die ersten flach.
