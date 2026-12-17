@@ -509,6 +509,19 @@ export function fireFirst(step, price) {
   return t('Hilft jetzt am meisten: Ausbau „{tier}“ ({tower}, {cost} Gold). Tippe dazu auf den Turm.', { tier: price.name, tower, cost: price.cost });
 }
 
+/** Normal note of a plan of upgrades: „Armbrust: 1 Ausbau (20 Gold) – tippe auf einen Turm. …“ (one tower type). */
+function upNote(plan) {
+  const ups = plan.ups.length === 1 ? t('1 Ausbau') : t('{n} Ausbauten', { n: plan.ups.length });
+  const gold = t('{n} Gold', { n: int(plan.cost) });
+  const types = [...new Set(plan.ups.map((u) => plan.s?.buildings.find((b) => b.id === u.id)?.type))];
+  if (types.length !== 1 || !types[0]) {
+    const where = plan.towers === 1 ? t('an 1 Turm') : t('an {n} Türmen', { n: plan.towers });
+    return t('{ups} {where} ({gold}) – tippe auf einen Turm. Die Prognose rechnet jeden Ausbau nach.', { ups, where, gold });
+  }
+  const d = CONFIG.buildings[types[0]];
+  return t('{tower}: {ups} ({gold}) – tippe auf einen Turm. Die Prognose rechnet jeden Ausbau nach.', { tower: d.short ?? d.name, ups, gold });
+}
+
 /**
  * POLISH 1.1 (CEO 03.12., „Welle 10 auf Kohlental ist eine Wand“): the idle gold as upgrades, with the forecast it
  * gives. base: forecast without a build, g: { plan, res } of the gold plan (sim/trial.js). Shown only when the plan
@@ -528,7 +541,9 @@ export function goldPlanView(base, g, advice = true) {
     const can = res.lives === 0 ? t('Dein Gold kann die Welle halten')
       : rescue ? t('Dein Gold kann die Niederlage verhindern') : t('Dein Gold kann {n} ♥ retten', { n: saved });
     // QA-SOFORT 17.12. (Kohlental W8): when only new towers help (all upgrades bought), the note says so.
-    const note = !plan.builds?.length ? t('Baue aus oder baue neu – die Prognose rechnet jeden Bau nach.')
+    // QA-Spaß 17.12. (Nordlager W5–W8, Normal: „Baue aus oder baue neu“, no button – lost with 659 Gold idle, while one
+    // crossbow upgrade for 20 Gold held W6): a plan of upgrades names how many, the price and the tower type, not where.
+    const note = !plan.builds?.length ? upNote(plan)
       : plan.builds.some((x) => x !== 'crossbow') ? t('Mehr Armbrüste und mehr Bolzen – die Prognose rechnet jeden Bau nach.')
         : t('Mehr Armbrüste – die Prognose rechnet jeden Bau nach.');
     return { id: null, text: can, note };

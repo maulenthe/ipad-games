@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.371.10 – 2026-12-17 · Das Gold sagt, wie viel reicht
+- **Wellen-Vorschau auf Normal und Eisern:** Kann dein Gold die Welle mit Ausbauten halten, steht dort jetzt, wie viele Ausbauten an welcher Turmart reichen und was sie kosten, z. B. „Armbrust: 1 Ausbau (20 Gold) – tippe auf einen Turm“. Vorher stand nur „Baue aus oder baue neu“. Im Nordlager verlor so eine neue Partie Welle 8 mit 659 Gold in der Kasse, obwohl ein Ausbau für 20 Gold Welle 6 ohne Verlust hielt. Welchen Turm du ausbaust, wählst du weiter selbst; die Prognose rechnet jeden Ausbau nach.
+- Regeln, Gegner und Balance bleiben gleich.
+
 ## v0.371.9 – 2026-12-17 · Nach der Kette steht der Turm bereit
 - **Flak über die Wellen-Vorschau (z. B. Nordlager W4):** Nach „Flak ›“ und „Kette bauen ✓“ steht die Flak jetzt als Vorschau auf einem freien Feld am Luftweg, mit „✓ Bauen 90“. Ein Tipp baut sie. Vorher stand nur „Kette gebaut: Jetzt den Turm setzen“ da, und du musstest selbst ein Feld am Vorposten suchen. Wer nur den Knöpfen folgte, rief die Welle mit Kette, aber ohne Turm.
 - **Kamera:** Ein Knopf der Wellen-Vorschau („Armbrust ›“, „Flak ›“ usw.) zeigt den Platz jetzt in der Mitte der freien Karte, über der offenen Vorschau. Vorher lag der Vorposten im Nordlager unter der Vorschau.

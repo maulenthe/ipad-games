@@ -33,10 +33,26 @@ try {
       console.log(`W${w}.${k} banner: ${banner}`);
       await page.evaluate(() => document.querySelector('.preview-mini')?.click());
       await page.waitForTimeout(400);
-      console.log(`W${w}.${k} preview: ${await text(page, '.preview')}`);
+      const shown = await text(page, '.preview');
+      console.log(`W${w}.${k} preview: ${shown}`);
+      // QA-Spaß 17.12. (Nordlager W8: „Niederlage“, no button): the gold plan behind „Dein Gold kann …“ on Normal.
+      if (process.env.SAVE_DIR && k === 0) {
+        const { writeFileSync } = await import('node:fs');
+        writeFileSync(`${process.env.SAVE_DIR}/w${w}.json`, await page.evaluate(() => JSON.stringify(window.__game.state)));
+      }
+      if (/Dein Gold kann|Your gold can/.test(shown)) {
+        console.log(`W${w}.${k} gold plan: ${await page.evaluate(async () => {
+          const { goldPlanBest } = await import('./src/sim/trial.js');
+          const s = window.__game.state;
+          const g = goldPlanBest(s);
+          return g ? `${s.gold} Gold · ${g.plan.ups.length} ups on ${g.plan.towers} towers, builds ${g.plan.builds.join('+') || '-'}, ${g.plan.cost} Gold → ${g.res.fatal ? 'lost' : `−${g.res.lives} ♥`}` : 'none';
+        })}`);
+      }
       const go = await page.evaluate(() => { const b = [...document.querySelectorAll('.preview .sgo')].find((x) => /›/.test(x.textContent) && !x.classList.contains('poor')); b?.click(); return b?.textContent ?? null; });
       if (!go) break;
       await page.waitForTimeout(1200);
+      // „Flak ›“ (Nordlager W4): the chain plan first („Kette bauen ✓“), then the pinned tower.
+      if (await page.evaluate(() => { const b = document.querySelector('.tool-plan:not(.hidden) .plan-go'); b?.click(); return !!b; })) await page.waitForTimeout(1500);
       await page.evaluate(() => document.querySelector('button.confirm:not(.hidden)')?.click());
       await page.waitForTimeout(600);
       console.log(`W${w}.${k} tapped ${go} → ${await page.evaluate(() => window.__game.state.buildings.map((b) => b.type).join(','))}`);

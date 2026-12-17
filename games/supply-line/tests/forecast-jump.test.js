@@ -50,7 +50,9 @@ test('gold chip on Normal: what the gold can do, no plan and no tower', () => {
   const v = goldPlanView(base, { plan, res: { lives: 4, fatal: false } }, false);
   assert.equal(v.id, null);
   assert.equal(v.text, 'Dein Gold kann 6 ♥ retten');
-  assert.doesNotMatch(v.note, /Ausbau|Turm\b/, 'no build step on Normal');
+  // QA-Spaß 17.12. (Nordlager W8, lost with 659 Gold idle): the note names how many upgrades and their price, never
+  // which tower (gold-note.test.js) – the player still picks the tower.
+  assert.equal(v.note, '1 Ausbau an 1 Turm (25 Gold) – tippe auf einen Turm. Die Prognose rechnet jeden Ausbau nach.');
   assert.equal(goldPlanView(base, { plan, res: { lives: 0, fatal: false } }, false).text, 'Dein Gold kann die Welle halten');
   assert.equal(goldPlanView({ ...base, fatal: true }, { plan, res: { lives: 3, fatal: false } }, false).text, 'Dein Gold kann die Niederlage verhindern');
   // Leicht keeps the plan with the tower to tap.
