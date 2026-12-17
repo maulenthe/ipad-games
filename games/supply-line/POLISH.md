@@ -6,6 +6,7 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-17) Nordlager W5 (v0.371.7, Deutsch): In der Vorschau steht bei „Panzerkäfer ×2“ „Bolzen prallen ab · Panzerung 4 · kostet 2 ♥“, direkt darunter „Prognose: ✓ hält“. „kostet 2 ♥“ liest sich wie eine Prognose und widerspricht dem „hält“. – Vorschlag: „2 ♥ je Durchbruch“.
 - [ ] (QA, 2026-12-17) Gletscher W10 (v0.371.3, Bot `ICE_G`, Englisch): Nach „Forecast running“ sagt der Wellen-Knopf „now −6 ♥“, 2 s später „now −4 to −6 ♥“. Nach einem Ausbau „now −4 ♥“, dann „now −2 to −4 ♥“. Die Zahl ändert sich noch einmal, nachdem sie erschienen ist. – Vorschlag: „jetzt“ erst zeigen, wenn die Spanne fertig ist (bis dahin „rechnet …“).
 - [ ] (QA, 2026-12-17) Nordlager W4, Kettenplan Schrapnell (v0.371.3, Deutsch, 1180 × 820): Der Knopf „Kette bauen ✓“ ragt rechts über den Rand des Kettenplan-Fensters hinaus (bis fast an die Wellen-Vorschau). – Vorschlag: Knopf in eine eigene Zeile unter „5 Bauten · 250 Gold“ oder Fenster breiter.
 - [ ] (QA, 2026-12-17) Kohlental neue Partie W1 (v0.371.3, Englisch): Direkt nach der ersten Armbrust aus „Chain + Crossbow ›“ öffnet die Karte „New: Depot“, und die Vorschau klappt zu („× Range missing · −4 ♥“). Den nächsten Schritt „Crossbow › · 4 ♥ saved“ sehe ich erst nach „Got it“. Zwei Lektionen auf einmal. – Vorschlag: Die Depot-Karte erst nach Welle 1 oder nach „✓ hält“ zeigen.
