@@ -184,6 +184,16 @@ const fc = { job: null, key: '', jobKey: '', shownKey: '', of: null, check: 0, n
     return cn.key === fc.key && cn.shown?.wave === f.wave ? cn.shown : null; // the last range stays while the next round runs
   }
 
+  /**
+   * QA 17.12. (Gletscher W10 after „Weiterspielen“: the folded preview said „✓ hält“ for ≈ 2 s, then „✓ hält, wenn du
+   * wartest“ and „jetzt −4 bis −6 ♥“ – „whoever looks early reads ‚hält‘ and calls“): true while the first call price of
+   * the shown forecast is still measured. A defeat needs no price; a round without call copies is not pending.
+   */
+  function callPending() {
+    const f = nextForecast();
+    return !!f && !f.fatal && cn.key !== fc.key && (cn.round !== fc.round || cn.jobs.length > 0);
+  }
+
   // SL-Lead 12.12. (QA-Spaß Nordlager): the marches of sim/finale.js – base, then (with lost ♥) every wave called early, full ammo (then the supply fix, when full
   // ammo turns it) and one gold plan per CONFIG.finale.paths – stepped in slices after all other trials. shown: the last finished outlook of this wave
   // (stays while a new one runs after a build).
@@ -424,5 +434,5 @@ const fc = { job: null, key: '', jobKey: '', shownKey: '', of: null, check: 0, n
     return fireFirst(duel.verdict, duel.price);
   }
 
-  return { fc, gp, duel, airNeed, updateForecast, nextForecast, callForecast, forecastNeeds, forecastLoss, ammoLoss, toolBalance, wantedStep, checkedNow, goldPreview, finalePreview, finaleFor, duelFix, duelAdvice, slowStep };
+  return { fc, gp, duel, airNeed, updateForecast, nextForecast, callForecast, callPending, forecastNeeds, forecastLoss, ammoLoss, toolBalance, wantedStep, checkedNow, goldPreview, finalePreview, finaleFor, duelFix, duelAdvice, slowStep };
 }

@@ -87,10 +87,10 @@ function airAmmo(st, air) {
 /**
  * deps: fc (forecast run state, `fc.shown`), cover (map watch, `cover.shown`), advise() (build steps on this
  * difficulty), crossbowFix(), duelAdvice(), slowStep(st, f), goldPreview(f), checkedNow(), callForecast() (the price of calling
- * now, forecastrun.js; null while it runs), airNeed() (the guards that hold the air, src/airneed.js; null unknown).
+ * now, forecastrun.js; null while it runs), callPending() (true while that price is first measured), airNeed() (the guards that hold the air, src/airneed.js; null unknown).
  * Returns supplyPreview(st) – the preview's supply line for the next wave, or null.
  */
-export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice, slowStep, goldPreview, checkedNow, callForecast, airNeed = () => null }) {
+export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice, slowStep, goldPreview, checkedNow, callForecast, callPending = () => false, airNeed = () => null }) {
   /** QA 04.12.: the cause text when the chain of `good` has a worked-out or unlinked maker, else null. */
   const brokenMemo = { key: '', text: null, pole: null };
   function brokenChain(st, good) {
@@ -134,7 +134,8 @@ export function createSupplyPreview({ fc, cover, advise, crossbowFix, duelAdvice
     const out = preview(st);
     // QA-Spaß 16.12. (Gletscher W20: „10 von 16 ♥ · Flak ›“ stood 1–4 s after the flak was built – „I nearly set a fifth
     // flak“): while a change of the player is measured, the old head stays grey with „rechnet neu …“, no advice, no button.
-    if (out?.forecast && fc.shownKey !== fc.key) return { forecast: true, pending: true, ok: false, level: 'calc', text: out.text, keep: out.keep, cause: t('rechnet neu …'), hint: null, show: false, go: null };
+    // QA 17.12. (Gletscher W10): the same while the call price is still measured – „✓ hält“ without „jetzt −4 ♥“ read as safe.
+    if (out?.forecast && (fc.shownKey !== fc.key || callPending())) return { forecast: true, pending: true, ok: false, level: 'calc', text: out.text, keep: out.keep, cause: t('rechnet neu …'), hint: null, show: false, go: null };
     if (out?.hint && out.hint === brokenMemo.text && brokenMemo.pole) Object.assign(out, { pole: brokenMemo.pole, show: true, go: null });
     return out;
   }

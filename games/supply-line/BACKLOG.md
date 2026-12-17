@@ -71,6 +71,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- Vorschau wartet auf den Ruf-Preis (`callPending` in `forecastrun.js`, QA 17.12. Gletscher W10: 2 s „✓ hält“ ohne „jetzt −4 ♥“) – v0.371.3
 - Code-Atlas Scheibe 41: „Zeigen ›“-Ziele in `mapfocus.js`, `main.js` 1.467 → 1.330 – v0.371.1
 - ART AM: Kapitel III bei Tag mit Schlittenbahn (Lehm, Reif, Splitt, Kufenspuren) und Schneewall (Schatten oben/links, Lichtkrone, Klumpen) – v0.371.0
 - ART AL: Kapitel I bei Tag mit Feldweg (Erdklumpen, Kohlestaub, Radspuren, Grasnarbe) und Grasbüscheln am Rand – v0.369.0

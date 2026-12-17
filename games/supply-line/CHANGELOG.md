@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.371.3 – 2026-12-17 · Erst „hält“, wenn auch „jetzt“ feststeht
+- **Wellen-Vorschau nach „Weiterspielen“ und nach jedem Bau:** Die Vorschau sagt „Prognose rechnet …“, bis auch der Preis für „jetzt rufen“ feststeht. Vorher stand etwa 2 Sekunden lang „✓ hält“, und erst danach kamen „wenn du wartest“ und „jetzt −4 bis −6 ♥“. Wer früh hinsah, rief die Welle zu früh.
+- Steht schon fest, dass die Welle verloren geht („Niederlage“), zeigt die Vorschau das sofort.
+- Regeln, Gegner und Balance bleiben gleich.
+
 ## v0.371.2 – 2026-12-17 · Kufenspuren, die man sieht
 - **Kapitel III bei Tag (Frostsee, Eisgang, Gletscher, Nordlager):** Die zwei Kufenspuren auf der Schlittenbahn sind jetzt Rillen: eine dunkle Rille und darunter eine helle Reifkante, wo die Sonne in die Rille fällt. So siehst du die Spuren auch beim Start-Zoom und mitten im Spiel, nicht erst ganz nah.
 - **Schneewall:** Die helle Krone ist doppelt so breit (3 statt 1,5 Punkte). Der Weg liegt sichtbar zwischen zwei Wällen im Schnee.

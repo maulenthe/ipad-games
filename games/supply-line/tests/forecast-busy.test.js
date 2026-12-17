@@ -85,3 +85,33 @@ test('the call button waits again after a build (forecast key in the gate)', () 
   assert.equal(callGate(s, null, F.callWaitMs + 200, 'b'), 'wait', 'a build: „Prognose rechnet …“ again');
   assert.equal(callGate(s, null, 2 * F.callWaitMs + 201, 'b'), null, 'at most callWaitMs');
 });
+
+// QA 17.12. (Gletscher W10 after „Weiterspielen“, v0.371.0): for ≈ 2 s the folded preview said „✓ hält“ while the call
+// button still said „Prognose rechnet …“; then „✓ hält, wenn du wartest“ and „jetzt −4 bis −6 ♥“. The preview waits for
+// the call price too.
+test('the preview says „Prognose rechnet“ until the call price of the first forecast is there', () => {
+  const s = playBot(THIN, { mapId: 'kupferschlucht', rules: 'campaign', untilWave: 5 });
+  s.hold = true;
+  const r = run(s);
+  const frameMs = CONFIG.forecast.frameMs;
+  CONFIG.forecast.frameMs = 0; // one slice per frame, no time left for the call copies in the frame the forecast ends
+  let now = 0;
+  try {
+    for (let i = 0; i < 20000 && !r.nextForecast(); i++) { now += CONFIG.forecast.checkSeconds; r.updateForecast(now); }
+  } finally { CONFIG.forecast.frameMs = frameMs; }
+  assert.ok(r.nextForecast(), 'the forecast is there');
+  assert.equal(r.fc.shownKey, r.fc.key);
+  assert.equal(r.callForecast(), null, 'the call price is not');
+  assert.equal(r.callPending(), true);
+  const preview = () => createSupplyPreview({ fc: r.fc, cover: { shown: null }, advise: () => false, crossbowFix: () => null, duelAdvice: () => null,
+    slowStep: () => null, goldPreview: () => null, checkedNow: () => undefined, callForecast: r.callForecast, callPending: r.callPending })(s);
+  const sp = preview();
+  assert.equal(sp.pending, true);
+  assert.equal(sp.go, null, 'no button yet');
+  assert.equal(previewVerdict(null, sp).level, 'wait', 'the folded line says „Prognose rechnet“, not „✓ hält“');
+
+  settle(r, now);
+  assert.ok(r.callForecast(), 'the call price is there');
+  assert.equal(r.callPending(), false);
+  assert.notEqual(preview().pending, true, 'the forecast shows');
+});
