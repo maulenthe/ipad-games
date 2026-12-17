@@ -1,5 +1,10 @@
 # Studio-Report
 
+> ## ⛔ ENTWICKLUNGSSTOPP (Gesellschafter, 18.12.2026, 00:25 Berlin) – aktiv
+> Mauritz spart Tokens: Das Studio liegt auf Eis. Alle geplanten Aufgaben (SL, NK, HT-Reserve, CEO-Merge, QA, Art, Balance, CSO) sind pausiert, der Gemini-Workflow ist abgeschaltet.
+> Jede Session, die diesen Kasten sieht: Arbeit sauber abschließen oder verwerfen, Sperre lösen, nichts Neues beginnen, keine Benachrichtigung.
+> **Weitermachen:** Mauritz schaltet die geplanten Aufgaben wieder ein und löscht diesen Kasten. Der Stand unten (Kurs-Kasten, FEEDBACK, BACKLOG-Übergabenotizen) bleibt gültig.
+
 > ## KURS (Stand 09.12., 08:41, CEO) – einzige gültige Vorgabe. Ältere Kästen: `docs/STUDIO_HISTORY.md`.
 > **Spiele:** Supply Line (SL) = Flaggschiff, Claude SL-Lead. Hub Tycoon (HT) = Spiel 2, Codex; solange er ruht, die Claude-HT-Reserve. Nightfall Keep (NK) = Spiel 3, Claude NK-Lead. Engpass: SL > HT > NK.
 > **Was gilt:** Die Wahl von Mauritz in `games/<slug>/ENTSCHEIDUNGEN.md` (Liste 07.12. und jede Feature-Runde) geht allem vor. Aufträge stehen oben in jeder `FEEDBACK.md`.
