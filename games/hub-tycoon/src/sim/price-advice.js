@@ -27,7 +27,7 @@ export function queuePlaneOffer(state, route) {
   if (idle) {
     const { before, after } = fleetForecast(state, route, idle.type, { idle });
     return { type: idle.type, name: CONFIG.planes[idle.type].name, seats: after.seats - before.seats, kind: 'hangar',
-      profitBefore: before.profit, profitAfter: after.profit };
+      ...gain(before, after) };
   }
   const candidates = Object.entries(CONFIG.planes)
     .filter(([, model]) => planeUnlocked(state, model) && canServe(route, model))
@@ -37,8 +37,20 @@ export function queuePlaneOffer(state, route) {
   const { before, after } = fleetForecast(state, route, type, { leased: true });
   const { signing, leaseWeek, maintenance } = planeCosts(state, type);
   return { type, name: model.name, seats: after.seats - before.seats, kind: 'lease', signing,
-    perDay: leaseWeek + maintenance, affordable: state.cash >= signing, profitBefore: before.profit, profitAfter: after.profit };
+    perDay: leaseWeek + maintenance, affordable: state.cash >= signing, ...gain(before, after) };
 }
+
+/** What the extra plane changes per day: profit, extra passengers, and the ticket and demand that limit them. */
+const gain = (before, after) => ({ profitBefore: before.profit, profitAfter: after.profit,
+  passengers: after.passengers - before.passengers, ticket: before.ticket, demand: before.demand, seatsNow: before.seats });
+
+/** The extra plane flies more than half empty: the demand at today's price, not the seats, limits the route (QA 17.12.). */
+const halfEmpty = offer => offer.passengers * 2 < offer.seats;
+
+/** "nur +18 Fluggäste pro Tag bei 235 €": why a plane with many seats does not pay. */
+const extraPassengers = offer => `${passengerGain(offer)} pro Tag bei ${ticket(offer.ticket)}`;
+const passengerGain = offer => offer.passengers <= 0 ? 'kein Fluggast mehr'
+  : `${halfEmpty(offer) ? 'nur ' : ''}+${int(offer.passengers)} Fluggäste`;
 
 /** The planes of today fly the queue away soon (and no terminal overflows meanwhile): no extra plane needed. */
 export const queueClears = plan => plan.unseated > 0 && !plan.fullTerminals.length
@@ -55,7 +67,13 @@ export function unseatedAdvice(unseated, offer, clearDays = null, priceFirst = f
   const seats = offer ? `+${int(offer.seats)} Sitze pro Tag` : '';
   if (!planeHelps(offer) && offer && (offer.kind === 'hangar' || offer.affordable)) {
     const plane = offer.kind === 'hangar' ? `${offer.name} aus dem Hangar` : `geleaster ${offer.name}`;
-    return `${head} Ein ${plane} bringt ${seats}, ${planeMarginal(offer) ? 'ändert den Gewinn aber kaum' : 'senkt aber den Gewinn'}.`;
+    const marginal = planeMarginal(offer);
+    if (halfEmpty(offer)) {
+      return `${head} Bei ${ticket(offer.ticket)} wollen nur ${int(offer.demand)} pro Tag fliegen, ${int(offer.seatsNow)} Sitze gibt es schon. `
+        + `Ein ${plane} bringt +${int(offer.seats)} Sitze, aber ${passengerGain(offer).replace('kein ', 'keinen ')} pro Tag: `
+        + `${marginal ? 'Der Gewinn ändert sich kaum' : 'Er senkt den Gewinn'}.`;
+    }
+    return `${head} Ein ${plane} bringt ${seats}, ${marginal ? 'ändert den Gewinn aber kaum' : 'senkt aber den Gewinn'}.`;
   }
   if (offer?.kind === 'hangar') return `${head} Ein ${offer.name} aus dem Hangar bringt ${seats}. Oder erhöhe den Preis.`;
   if (offer?.affordable) return `${head} Ein geleaster ${offer.name} bringt ${seats}. Oder erhöhe den Preis.`;
@@ -68,9 +86,9 @@ const signedEuro = n => (n < 0 ? '−' : '+') + int(Math.abs(n)) + ' €';
 /** The advice as one tap: the action, its button label and its effect on the route's profit, or null when no plane is in reach today. */
 export function unseatedFix(routeId, offer) {
   const effect = !offer ? null : planeMarginal(offer)
-    ? `lohnt sich kaum · Gewinn pro Tag ${signedEuro(offer.profitAfter - offer.profitBefore)}`
+    ? `${extraPassengers(offer)} · lohnt sich kaum: Gewinn ${signedEuro(offer.profitAfter - offer.profitBefore)}`
     : planeLoses(offer)
-    ? `senkt den Gewinn um ${int(offer.profitBefore - offer.profitAfter)} € pro Tag`
+    ? `${extraPassengers(offer)} · senkt den Gewinn um ${int(offer.profitBefore - offer.profitAfter)} €`
     : `Gewinn pro Tag ${signedEuro(offer.profitBefore)} → ${signedEuro(offer.profitAfter)}`;
   if (offer?.kind === 'hangar') {
     return { label: `${offer.name} einsetzen · aus dem Hangar`, effect, action: { type: 'addPlane', routeId, planeType: offer.type } };

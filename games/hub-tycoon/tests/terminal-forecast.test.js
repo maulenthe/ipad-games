@@ -297,7 +297,7 @@ test('a queue the planes of today fly away soon gets no plane button; otherwise 
   assert.equal(offer.profitBefore, before.profit);
   assert.equal(offer.profitAfter, after.profit);
   const fix = unseatedFix(routeId, offer);
-  assert.match(fix.effect, planeLoses(offer) ? /^senkt den Gewinn um [\d.]+ € pro Tag$/ : /^Gewinn pro Tag [+−][\d.]+ € → [+−][\d.]+ €$/);
+  assert.match(fix.effect, planeLoses(offer) ? /^(nur \+[\d.]+ Fluggäste|\+[\d.]+ Fluggäste|kein Fluggast mehr) pro Tag bei [\d.]+ € · senkt den Gewinn um [\d.]+ €$/ : /^Gewinn pro Tag [+−][\d.]+ € → [+−][\d.]+ €$/);
   // Second plane: free seats every day, the queue is gone within the limit.
   act(state, fix.action);
   const eased = routeForecast(state, route);
@@ -334,7 +334,12 @@ test('when the offered plane lowers the profit, a dearer ticket leads and the pl
   assert.equal(dearer.action.price, best.price, 'the button quotes the best price of the plan');
   assert.match(dearer.effect, /^Gewinn pro Tag \+[\d.]+ € → \+[\d.]+ €$/);
   assert.match(unseatedAdvice(plan.unseated, offer, null, true), /Ein höherer Preis bringt mehr Gewinn als ein weiteres Flugzeug\.$/);
-  assert.match(unseatedAdvice(plan.unseated, offer), /bringt \+\d+ Sitze pro Tag, senkt aber den Gewinn\.$/, 'without a better price the advice still names the loss');
+  // QA 17.12.: many waiting and still a loss reads like a bug, so the advice names the limit: demand at today's price.
+  assert.ok(offer.passengers * 2 < offer.seats, 'the second turboprop flies more than half empty');
+  assert.equal(unseatedAdvice(plan.unseated, offer), `${int(plan.unseated)} Wartende finden heute keinen Sitz. `
+    + `Bei ${int(offer.ticket)} € wollen nur ${int(offer.demand)} pro Tag fliegen, ${int(offer.seatsNow)} Sitze gibt es schon. `
+    + `Ein geleaster Turboprop bringt +${int(offer.seats)} Sitze, aber nur +${int(offer.passengers)} Fluggäste pro Tag: Er senkt den Gewinn.`,
+    'without a better price the advice still names the loss and its reason');
   // The panel: price button blue first, plane button grey below.
   const original = globalThis.document;
   const originalImage = globalThis.Image;
@@ -350,7 +355,7 @@ test('when the offered plane lowers the profit, a dearer ticket leads and the pl
     assert.doesNotMatch(buttons[1].className, /accent/);
     assert.match(buttons[1].className, /\bdim\b/, 'the plane that lowers the profit looks grey');
     const loss = offer.profitBefore - offer.profitAfter;
-    assert.equal(unseatedFix(routeId, offer).effect, `senkt den Gewinn um ${int(loss)} € pro Tag`);
+    assert.equal(unseatedFix(routeId, offer).effect, `nur +${int(offer.passengers)} Fluggäste pro Tag bei ${int(offer.ticket)} € · senkt den Gewinn um ${int(loss)} €`);
   } finally {
     if (original === undefined) delete globalThis.document; else globalThis.document = original;
     if (originalImage === undefined) delete globalThis.Image; else globalThis.Image = originalImage;
@@ -376,15 +381,22 @@ test('a plane that barely changes the profit is neutral: no blue advice, no grey
   for (const offer of [minus, plus]) {
     assert.equal(planeMarginal(offer), true);
     assert.equal(planeHelps(offer), false, 'no blue button for a coin flip');
-    assert.match(unseatedAdvice(54, offer), /bringt \+\d+ Sitze pro Tag, ändert den Gewinn aber kaum\.$/);
+    assert.match(unseatedAdvice(54, offer), /aber nur \+\d+ Fluggäste pro Tag: Der Gewinn ändert sich kaum\.$/);
+    // A plane that fills its seats has no demand limit to name.
+    assert.match(unseatedAdvice(54, { ...offer, passengers: offer.seats }), /bringt \+\d+ Sitze pro Tag, ändert den Gewinn aber kaum\.$/);
   }
-  assert.equal(unseatedFix(routeId, minus).effect, 'lohnt sich kaum · Gewinn pro Tag −1.237 €');
-  assert.equal(unseatedFix(routeId, plus).effect, 'lohnt sich kaum · Gewinn pro Tag +1.283 €');
+  const pax = `nur +${int(base.passengers)} Fluggäste pro Tag bei ${int(base.ticket)} €`;
+  assert.equal(unseatedFix(routeId, minus).effect, `${pax} · lohnt sich kaum: Gewinn −1.237 €`);
+  assert.equal(unseatedFix(routeId, plus).effect, `${pax} · lohnt sich kaum: Gewinn +1.283 €`);
   // Clear effects keep their colour: a gain above 5 % is advised, a loss above 5 % is named.
   assert.equal(planeHelps(at(35_323, 40_000)), true);
   const loss = at(35_323, 30_000);
   assert.equal(planeMarginal(loss), false);
-  assert.equal(unseatedFix(routeId, loss).effect, 'senkt den Gewinn um 5.323 € pro Tag');
+  assert.equal(unseatedFix(routeId, loss).effect, `${pax} · senkt den Gewinn um 5.323 €`);
+  // No extra traveller at all: say so in words, not "+0".
+  const none = { ...loss, passengers: 0 };
+  assert.equal(unseatedFix(routeId, none).effect, `kein Fluggast mehr pro Tag bei ${int(base.ticket)} € · senkt den Gewinn um 5.323 €`);
+  assert.match(unseatedAdvice(54, none), /bringt \+\d+ Sitze, aber keinen Fluggast mehr pro Tag: Er senkt den Gewinn\.$/);
   // Near zero profit the floor applies: ±999 € is still neutral, 1.000 € is not.
   assert.equal(planeMarginal(at(200, 1_199)), true);
   assert.equal(planeHelps(at(200, 1_200)), true);

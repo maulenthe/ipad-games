@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.70.2 · 2026-12-17 · Der graue Knopf sagt, warum
+
+- Viele Wartende und trotzdem weniger Gewinn mit einem weiteren Flugzeug? Der Rat nennt jetzt den Grund: „Bei 180 € wollen nur 403 pro Tag fliegen, 349 Sitze gibt es schon. Ein geleaster Turboprop bringt +349 Sitze, aber nur +54 Fluggäste pro Tag: Er senkt den Gewinn.“
+- Der graue Knopf sagt dasselbe in einer Zeile: „nur +54 Fluggäste pro Tag bei 180 € · senkt den Gewinn um 19.777 €“. Fliegt gar kein weiterer Gast mit, steht dort „kein Fluggast mehr pro Tag“.
+- Die Wartenden sind ein Stau von heute. Ob sich ein Flugzeug lohnt, entscheidet die Nachfrage an einem normalen Tag beim aktuellen Preis.
+
 ## v0.70.1 · 2026-12-17 · Kleine Wirkung, ruhiger Knopf
 
 - Ändert ein weiteres Flugzeug den Gewinn kaum (weniger als 5 % oder weniger als 1.000 € pro Tag), ist sein Knopf jetzt neutral grau und sagt es offen: „lohnt sich kaum · Gewinn pro Tag +1.283 €“. Der Rat darüber sagt: „bringt +349 Sitze pro Tag, ändert den Gewinn aber kaum.“
