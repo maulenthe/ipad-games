@@ -205,8 +205,7 @@ function routeCalc(plan, lw) {
   return el('div', { class: 'calc', role: 'table', 'aria-label': 'Rechnung der Route pro Tag' },
     el('span', {}), el('small', {}, 'Plan'), el('small', {}, 'Gestern'),
     el('span', {}, 'Fluggäste'), cell(int(plan.passengers)), last(() => int(lw.pax)),
-    note(`${int(plan.seats)} Sitze pro Tag · ${plan.load} % voll`
-      + (plan.queued ? ` · heute +${int(plan.queued)} Wartende, Gewinn bis ${exactPrice(plan.todayProfit)}` : '')),
+    note(`${int(plan.seats)} Sitze pro Tag · ${plan.load} % voll`),
     el('span', {}, 'Umsatz'), cell(exactPrice(plan.revenue)), last(() => exactPrice(lw.revenue)),
     note(`Fluggäste × Ticket ${exactPrice(plan.ticket)}`),
     el('span', {}, 'Flugkosten'), cell(euro(-plan.flightCosts)), last(() => euro(-lw.fuel)),
@@ -215,7 +214,9 @@ function routeCalc(plan, lw) {
     note('Flugzeuge und Route, auch ohne Flug'),
     el('span', { class: 'calc-total' }, 'Gewinn'),
     cell(euro(plan.profit), 'calc-total ' + tone(plan.profit)),
-    last(() => euro(lastProfit), () => 'calc-total ' + tone(lastProfit)));
+    last(() => euro(lastProfit), () => 'calc-total ' + tone(lastProfit)),
+    // Today the waiting travellers fly on top of the normal day: say so under the profit, not under the passengers.
+    plan.queued ? note(`Nur heute: +${int(plan.queued)} Wartende fliegen mit · Gewinn heute bis ${euro(plan.todayProfit)}`) : null);
 }
 
 const SEAT_VERDICT = {
@@ -267,7 +268,8 @@ export function routePanel(state, routeId, ctx) {
       : plan.unseated ? [clears ? '' : 'warn', unseatedAdvice(plan.unseated, offer, clears ? plan.clearDays : null, !!dearer)]
       : fullAt ? ['warn', `Terminal ${CITY[fullAt].name} ist voll: Neue Reisende gehen verloren. Auf dieser Route hat jeder Wartende einen Sitz.`]
       : SEAT_VERDICT[seatVerdict(weeklySeats, demand)];
-    const adviceButton = (step, accent) => el('button', { class: 'btn wide' + (accent ? ' accent' : ''),
+    // accent: the advised step (blue); otherwise the step that lowers the profit (grey).
+    const adviceButton = (step, accent) => el('button', { class: 'btn wide ' + (accent ? 'accent' : 'dim'),
       [step.action.type === 'setPrice' ? 'data-advice-price' : 'data-advice-fix']: '', onclick: () => ctx.dispatch(step.action) },
       step.label, el('small', { class: 'btn-sub' }, step.effect));
     return [

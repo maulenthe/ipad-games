@@ -66,7 +66,9 @@ const signedEuro = n => (n < 0 ? '−' : '+') + int(Math.abs(n)) + ' €';
 
 /** The advice as one tap: the action, its button label and its effect on the route's profit, or null when no plane is in reach today. */
 export function unseatedFix(routeId, offer) {
-  const effect = offer && `Gewinn pro Tag ${signedEuro(offer.profitBefore)} → ${signedEuro(offer.profitAfter)}`;
+  const effect = !offer ? null : planeLoses(offer)
+    ? `senkt den Gewinn um ${int(offer.profitBefore - offer.profitAfter)} € pro Tag`
+    : `Gewinn pro Tag ${signedEuro(offer.profitBefore)} → ${signedEuro(offer.profitAfter)}`;
   if (offer?.kind === 'hangar') {
     return { label: `${offer.name} einsetzen · aus dem Hangar`, effect, action: { type: 'addPlane', routeId, planeType: offer.type } };
   }

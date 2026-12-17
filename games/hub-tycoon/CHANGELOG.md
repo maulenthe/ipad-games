@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.70.0 · 2026-12-17 · Grau heißt: kostet Gewinn
+
+- Senkt ein weiteres Flugzeug den Gewinn, ist sein Knopf im Routenfenster jetzt sichtbar grau und sagt die Zahl: „Turboprop leasen · 15 Tsd. €“ und darunter „senkt den Gewinn um 29.497 € pro Tag“. Der blaue Knopf darüber ist die Empfehlung.
+- Die unklare Zeile „Gewinn bis …“ unter „Fluggäste“ ist weg. Fliegen heute zusätzlich Wartende mit, steht es jetzt unter dem Gewinn: „Nur heute: +2 Wartende fliegen mit · Gewinn heute bis +54.518 €“. So ist klar: Das ist ein Bonus für heute, nicht der normale Tag.
+
 ## v0.69.0 · 2026-12-17 · Der Rat sagt, was mehr bringt
 
 - Finden Wartende keinen Sitz und würde ein weiteres Flugzeug den Gewinn senken, steht jetzt der Preis vorn: „Ein höherer Preis bringt mehr Gewinn als ein weiteres Flugzeug.“ Der blaue Knopf darunter sagt genau, was er tut: „Preis auf 220 € erhöhen · Gewinn pro Tag +35.323 € → +43.563 €“. Ein Tipp setzt den Preis.

@@ -5,9 +5,9 @@ import { addWaiting, capacity } from '../src/sim/demand.js';
 import { fleetForecast, priceForecast, routeForecast } from '../src/sim/route-forecast.js';
 import { routeProfit } from '../src/sim/finance.js';
 import { pricePanel } from '../src/price-panel.js';
-import { queueHint, queuePlaneOffer, queueSummary } from '../src/sim/price-advice.js';
+import { planeLoses, queueHint, queuePlaneOffer, queueSummary } from '../src/sim/price-advice.js';
 import { createPlane, planeCosts } from '../src/sim/fleet.js';
-import { money } from '../src/sim/format.js';
+import { int, money } from '../src/sim/format.js';
 import { routePanel } from '../src/panels.js';
 import { createNewGame } from './funded.js';
 import { act, runDays } from './helpers.js';
@@ -111,7 +111,8 @@ test('the route plan adds the waiting passengers for today and names those witho
     addWaiting(state.airports.BER, 'PAR', 'PAR', Math.floor(capacity('BER', state) / 2), state.day);
     const collect = nodes => nodes.flatMap(node => typeof node === 'string' ? [node] : node?.children ? collect(node.children) : []).join(' ');
     const text = collect(routePanel(state, route.id, {})[1]());
-    assert.match(text, /heute \+\d+ Wartende, Gewinn bis/);
+    assert.match(text, /Nur heute: \+\d+ Wartende fliegen mit · Gewinn heute bis [+−][\d.]+ €/);
+    assert.doesNotMatch(text, /Wartende, Gewinn bis/, 'the today line sits under the profit, not under the passengers');
     assert.doesNotMatch(text, /Terminal Berlin ist voll/);
     addWaiting(state.airports.BER, 'PAR', 'PAR', capacity('BER', state), state.day);
     assert.match(collect(routePanel(state, route.id, {})[1]()), /Wartende finden heute keinen Sitz/);
@@ -296,7 +297,7 @@ test('a queue the planes of today fly away soon gets no plane button; otherwise 
   assert.equal(offer.profitBefore, before.profit);
   assert.equal(offer.profitAfter, after.profit);
   const fix = unseatedFix(routeId, offer);
-  assert.match(fix.effect, /^Gewinn pro Tag [+−][\d.]+ € → [+−][\d.]+ €$/);
+  assert.match(fix.effect, planeLoses(offer) ? /^senkt den Gewinn um [\d.]+ € pro Tag$/ : /^Gewinn pro Tag [+−][\d.]+ € → [+−][\d.]+ €$/);
   // Second plane: free seats every day, the queue is gone within the limit.
   act(state, fix.action);
   const eased = routeForecast(state, route);
@@ -317,7 +318,7 @@ test('a queue the planes of today fly away soon gets no plane button; otherwise 
 
 test('when the offered plane lowers the profit, a dearer ticket leads and the plane follows in grey', async () => {
   const { createNewGame: realGame } = await import('../src/sim/state.js');
-  const { planeLoses, priceFix, unseatedAdvice, unseatedFix } = await import('../src/sim/price-advice.js');
+  const { priceFix, unseatedAdvice, unseatedFix } = await import('../src/sim/price-advice.js');
   const state = realGame('free', 1);
   const { routeId } = act(state, { type: 'openRoute', a: 'BER', b: 'PAR' });
   act(state, { type: 'addPlane', routeId, planeType: 'turboprop' });
@@ -347,6 +348,9 @@ test('when the offered plane lowers the profit, a dearer ticket leads and the pl
     assert.deepEqual(buttons.map(node => 'data-advice-price' in node), [true, false], 'price first, plane second');
     assert.match(buttons[0].className, /accent/);
     assert.doesNotMatch(buttons[1].className, /accent/);
+    assert.match(buttons[1].className, /\bdim\b/, 'the plane that lowers the profit looks grey');
+    const loss = offer.profitBefore - offer.profitAfter;
+    assert.equal(unseatedFix(routeId, offer).effect, `senkt den Gewinn um ${int(loss)} € pro Tag`);
   } finally {
     if (original === undefined) delete globalThis.document; else globalThis.document = original;
     if (originalImage === undefined) delete globalThis.Image; else globalThis.Image = originalImage;
