@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.71.0',
+  version: '0.72.0',
 };
 
 const BERLIN_PARIS = {
@@ -425,6 +425,7 @@ export const CONFIG = {
   routeColorCount: 8, // route colours themselves live in theme.js
   ui: {
     airportHitPx: 34,
+    cityRings: [1, 500, 1500, 3000], // carried travellers per day of the player for ring 1–4 around a city on the map (QA 17.12.)
     airportBuildFadeMs: 300, // a new airport part fades into the panel picture
     placeFlashMs: 1400, // a tapped free place in the airport picture highlights its upgrade card this long
     routeHitPx: 22,

@@ -3,15 +3,16 @@
 Regeln: Oberstes Item in „Jetzt“ zuerst. Pro Session **ein** Item fertig und rund (Akzeptanzkriterien erfüllt, Tests grün).
 Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Richtung steht in `VISION.md` → „Richtung 2.0“. Sie ist verbindlich.
 
-## Übergabenotiz (2026-12-17, HT-Reserve, v0.71.0)
+## Übergabenotiz (2026-12-17, HT-Reserve, v0.72.0)
 
+- **v0.72.0 (QA 17.12.):** Ringe um die Stadtfläche. `cityPassengers(state, id)` (Summe `route.lastWeek.pax` aller Routen der Stadt = Fluggäste am letzten Spielertag), `cityRings(pax)` und `ringText(pax)` in `sim/airport.js`, Stufen `CONFIG.ui.cityRings` [1, 500, 1.500, 3.000]. Render: `ringsOf`/`ringVersion` in `render.js` `trackAreas` (Karten-Cache-Schlüssel), Zeichnen in `drawCityAreas`, Werte `THEME.cityArea.ringGap/ringWidth`. Tests in `city-area.test.js` (inkl. Bot: Ringe wachsen in 20 Min.).
 - **v0.71.0 (Art 17.12.):** Stadtflächen in `render.js` `drawCityAreas` (Karten-Cache, auf Land geclippt, eine Füllung für alle Flächen), Blöcke aus `cityBlocks(id, size)` in `drawing.js`, Werte in `THEME.cityArea`. Neue Stadt: 300 ms Einblenden über `areaSince` (nur Render-Zustand). Test `city-area.test.js`.
 - **v0.70.2 (QA 17.12.):** `queuePlaneOffer` liefert zusätzlich `passengers` (Zusatz-Fluggäste pro Tag), `ticket`, `demand`, `seatsNow`. Fliegt das Zusatz-Flugzeug mehr als halb leer, nennen Rat und grauer Knopf die Grenze: „nur +54 Fluggäste pro Tag bei 180 € · senkt den Gewinn um …“. Test in `terminal-forecast.test.js`.
 - **v0.70.1 (QA 17.12.):** `planeMarginal(offer)` in `sim/price-advice.js`: Wirkung < `queueAdvice.marginalShare` (5 %) des Gewinns oder < `marginalMin` (1.000 €) → Knopf grau „lohnt sich kaum · Gewinn pro Tag ±…“, Rat „ändert den Gewinn aber kaum“. `planeHelps` = Blau nur bei klarem Plus. Test in `terminal-forecast.test.js`.
 - **v0.69.0 Preis vor Flugzeug:** `priceFix(state, route)` in `sim/price-advice.js` = bester Normaltag-Preis als `setPrice`-Knopf.
 - **Befund Wirtschaft (offen, Grundsatzfrage an Mauritz):** Selbst beim besten Preis senkt der zweite Turboprop auf Berlin–Paris den Tagesgewinn (43 → 14 Tsd. €), ein volles Flugzeug zahlt sich in 2–4 Tagen ab, die passive Airline hortet Geld. Lösung braucht höhere Flugzeugpreise oder niedrigere Margen – nicht ohne seine Wahl.
 - **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat; Umbenennen nur mit Migration. `render.js` „showOpeningPair“ nutzt `CONFIG.tutorial.cities` auch in Kapiteln – prüfen. Knopf „Weiter“ im letzten Tutorial-Schritt beendet das Tutorial – evtl. „Fertig“.
-- **Offen:** Ziehen, Finger und Rat-Knöpfe am echten iPad prüfen (HT-101). Alte SOFORT-Aufträge sind seit 17.12. geschlossen und auf HT-101–111/„Später“ verteilt. Nächstes: oberster offener Auftrag in `FEEDBACK.md`, sonst HT-104 (Mittelspiel).
+- **Offen:** Ziehen, Finger und Rat-Knöpfe am echten iPad prüfen (HT-101). Alte SOFORT-Aufträge sind seit 17.12. geschlossen und auf HT-101–111/„Später“ verteilt. Nächstes: Balance-Auftrag 30.11. in `FEEDBACK.md` (Messung von v0.25, zuerst neu messen; hängt am Befund Wirtschaft), sonst HT-104 (Mittelspiel).
 
 ## Jetzt
 
@@ -129,6 +130,7 @@ _(vom CEO im Push vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- **v0.72.0 – Deine Städte wachsen:** Bis zu 4 Ringe um die Stadtfläche nach geflogenen Fluggästen pro Tag; Flughafenfenster nennt Zahl und nächsten Ring.
 - **v0.71.0 – Städte mit Gewicht:** Weiche Stadtfläche (56/80/110 px nach Stadtgröße) mit 4–8 Häuserblöcken unter jeder Stadt; neue Stadt blendet in 300 ms ein.
 - **v0.70.2 – Der graue Knopf sagt, warum:** Rat und grauer Flugzeug-Knopf nennen Zusatz-Fluggäste, Preis, Nachfrage und vorhandene Sitze.
 - **v0.70.1 – Kleine Wirkung, ruhiger Knopf:** Flugzeug mit weniger als 5 % (mind. 1.000 €) Gewinnwirkung ist neutral grau „lohnt sich kaum“; kein Farbwechsel mehr bei ±1 Tsd. €.

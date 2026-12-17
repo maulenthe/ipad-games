@@ -12,6 +12,7 @@ import { applyCamera, worldToScreen } from './engine/camera.js';
 import { LAND, ATLANTIC_LAND, WATER } from './mapdata.js';
 import { CITY, ATLANTIC_BOUNDS, MAP_BOUNDS, project, arcControl, arcPoint, distanceKm } from './sim/geo.js';
 import { capacity, queueStatus } from './sim/demand.js';
+import { cityPassengers, cityRings } from './sim/airport.js';
 import { connectionBonus, nextCityAnnouncement } from './sim/city-rhythm.js';
 import { fanFactor, wishTimeLeft } from './sim/wishes.js';
 import { drawCitySymbol } from './shapes.js';
@@ -68,6 +69,9 @@ export function createRenderer(canvas) {
   let dpr = 1;
   // Town areas: when each city was first drawn, so a new city fades in (render state only).
   const areaSince = new Map();
+  // Growth rings (QA 17.12.): rings drawn per city and when the newest one appeared, so it fades in (render state only).
+  const ringsOf = new Map(); // city id -> { n, since }
+  let ringVersion = 0;
   let areaState = null;
 
   function resize(w, h) {
@@ -97,22 +101,35 @@ export function createRenderer(canvas) {
     if (atlantic) for (const p of atlanticPaths) polyPath(c, p);
   }
 
-  /** Opacity of a city's town area: 0 → 1 in fadeMs (ease-out) after it first appears, at once with reduced motion. */
-  function areaAlpha(id, now) {
-    const t = (now - areaSince.get(id)) / AREA.fadeMs;
+  /** Opacity of something that appeared at `since`: 0 → 1 in fadeMs (ease-out), at once with reduced motion. */
+  function fadeIn(since, now) {
+    const t = (now - since) / AREA.fadeMs;
     return t >= 1 || reducedMotion.matches ? 1 : 1 - (1 - Math.max(0, t)) ** 3;
+  }
+
+  function areaAlpha(id, now) {
+    return fadeIn(areaSince.get(id), now);
   }
 
   /** The cities of a new game show their areas at once; a city unlocked later fades in. */
   function trackAreas(state, now) {
     const first = areaState !== state;
-    if (first) { areaState = state; areaSince.clear(); }
+    if (first) { areaState = state; areaSince.clear(); ringsOf.clear(); }
     let fading = 0;
     for (const id of state.unlocked) {
       if (!areaSince.has(id)) areaSince.set(id, first ? -Infinity : now);
       if (areaAlpha(id, now) < 1) fading = now;
+      const n = cityRings(cityPassengers(state, id));
+      const rings = ringsOf.get(id);
+      if (!rings) ringsOf.set(id, { n, since: -Infinity });
+      else if (rings.n !== n) {
+        rings.since = n > rings.n ? now : -Infinity; // a new ring fades in, a lost one goes at once
+        rings.n = n;
+        ringVersion++;
+      }
+      if (fadeIn(ringsOf.get(id).since, now) < 1) fading = now;
     }
-    return `${state.unlocked.length}|${fading}`;
+    return `${state.unlocked.length}|${fading}|${ringVersion}`;
   }
 
   // Town areas (Art 17.12.): a soft disc by city size with a few house blocks, on land only, under everything else.
@@ -142,6 +159,19 @@ export function createRenderer(canvas) {
       c.fillStyle = K.cityBlock;
       c.globalAlpha = alpha;
       for (const b of blocksOf.get(id)) c.fillRect(city.x + b.x * px, city.y + b.y * px, b.w * px, b.h * px);
+    }
+    // Growth rings: one ring outside the area for each step of travellers my airline carries here per day.
+    c.strokeStyle = K.cityBlock;
+    c.lineWidth = AREA.ringWidth * px;
+    for (const id of state.unlocked) {
+      const city = CITY[id];
+      const { n, since } = ringsOf.get(id);
+      for (let i = 0; i < n; i++) {
+        c.globalAlpha = areaAlpha(id, now) * (i === n - 1 ? fadeIn(since, now) : 1);
+        c.beginPath();
+        c.arc(city.x, city.y, (AREA.diameter[city.size] / 2 + AREA.ringGap * (i + 1)) * px, 0, Math.PI * 2);
+        c.stroke();
+      }
     }
     c.restore();
   }

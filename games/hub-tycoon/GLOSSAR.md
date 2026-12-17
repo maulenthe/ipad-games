@@ -9,6 +9,7 @@ Feste Begriffe im Spiel und in der Doku. Verwende jeden Begriff nur in dieser Be
 | **Route** | Feste Verbindung zwischen zwei Städten. Du eröffnest sie per Ziehen. Kostet eine **Eröffnungsgebühr** und eine **Slotgebühr** pro Tag. |
 | **Flugzeug** | Fliegt eine Route hin und her. Typen: **Turboprop** (50 Sitze), **Narrowbody** (150 Sitze), **Widebody** (300 Sitze). |
 | **Landerecht** | Erlaubnis für eine Route über den Atlantik. Das Kapitel „Transatlantik“ hat 2 Landerechte. |
+| **Ring** | Kreis um die Stadtfläche auf der Karte. Zeigt, wie viele Fluggäste deine Airline hier pro Tag fliegt: 1 Ring ab dem ersten Fluggast, dann ab 500, 1.500 und 3.000. Eine Stadt ohne Ring bedienst du noch nicht. |
 | **Wunsch** | Eine Gruppe Reisender will bis zu einer Frist von einer Stadt in eine andere. Erfüllt bringt einen Lohn, verpasst kostet nichts. Nur im freien Spiel. |
 | **Fans** | Eine Stadt, in die du einen Wunsch erfüllt hast. Ab dort reisen für immer 20 % mehr Menschen. Einmal je Stadt, Zeichen ♥. |
 | **Zubringer** | Kurze Route, die Reisende zu einem Hub bringt. Dort steigen sie in die Langstrecke um. |

@@ -10,7 +10,7 @@ import { acquisitionQuote } from './sim/acquisition.js';
 import { canServe, planeCosts, planeName, planeResale, planeUnlocked, seatsPerWeek } from './sim/fleet.js';
 import { planesOnRoute, routeById, waitingFor } from './sim/state.js';
 import { money, int, span } from './sim/format.js';
-import { upgradePrice } from './sim/airport.js';
+import { cityPassengers, ringText, upgradePrice } from './sim/airport.js';
 import { routeProfit } from './sim/finance.js';
 import { chapterIncludes } from './sim/scenarios.js';
 import { featureRestriction, featureUnlocked } from './sim/progress.js';
@@ -381,7 +381,8 @@ export function airportPanel(state, id, ctx) {
   const relief = crowded ? upgrades.find(upgrade => upgrade.kind === 'terminal' && upgrade.price !== null) ?? null : null;
   const hubLock = featureRestriction(state, 'hubs');
   const travellers = weeklyTravellers(state, id);
-  const key = JSON.stringify([id, relief?.kind, openDetails.has('airport'), airportLock, hubLock, total, transfers, cap, travellers, ap.upgrades,
+  const served = cityPassengers(state, id);
+  const key = JSON.stringify([id, relief?.kind, openDetails.has('airport'), airportLock, hubLock, total, transfers, cap, travellers, served, ap.upgrades,
     upgrades.map(u => u.available), [...groups], state.routes.length, state.planes.length, state.hubs, full, overloadDaysLeft, hub,
     state.cash >= N.hubCost, bonus, wishes.map(wish => [wish.id, wish.arrived, wish.due - state.lastDay, rewardText(state, wish)]), fans]);
   const sizeName = { 1: 'Kleine Stadt', 2: 'Mittlere Stadt', 3: 'Großstadt' }[c.size];
@@ -426,6 +427,7 @@ export function airportPanel(state, id, ctx) {
       })),
     transfers > 0 ? el('p', { class: 'muted' }, `${int(transfers)} Umsteiger warten hier auf den nächsten Flug. Sie steigen um, bis sie am Ziel sind.`) : null,
     el('p', { class: 'muted' }, `${sizeName}: ${int(travellers)} Reisende pro Tag starten hier. Sie verteilen sich auf alle Ziele deines Netzes.`),
+    routes.length ? el('p', { class: 'muted' }, ringText(served)) : null,
     CONFIG.cityQuips[id] ? el('p', { class: 'quip' }, '„' + CONFIG.cityQuips[id] + '“') : null,
     details('airport', 'Ausbau und Hub',
       airportPicture(state, id),

@@ -63,7 +63,7 @@ export const THEME = {
     airportOutline: 2.5,
   },
   // Town areas on the map (Art 17.12.): screen px at any zoom, like the city symbols.
-  cityArea: { alpha: 0.6, diameter: { 1: 56, 2: 80, 3: 110 }, blockMin: 6, blockMax: 10, blockGrid: 12, blockInner: 0.35, fadeMs: 300 },
+  cityArea: { alpha: 0.6, diameter: { 1: 56, 2: 80, 3: 110 }, blockMin: 6, blockMax: 10, blockGrid: 12, blockInner: 0.35, fadeMs: 300, ringGap: 6, ringWidth: 2 },
   radius: { panel: 18, button: 12, terminalStep: 1.8, wishBadge: 14 },
 };
 

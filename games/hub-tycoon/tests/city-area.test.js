@@ -37,3 +37,44 @@ test('town areas stay quiet: area on land at most 1.15 : 1 contrast', () => {
     assert.ok((light + 0.05) / (dark + 0.05) <= 1.15, `area on ${land}`);
   }
 });
+
+test('growth rings: carried travellers per day of all routes of a city give 0–4 rings', async () => {
+  const { cityPassengers, cityRings, ringText } = await import('../src/sim/airport.js');
+  const steps = CONFIG.ui.cityRings;
+  const state = { routes: [
+    { a: 'LON', b: 'PAR', lastWeek: { pax: 700 } },
+    { a: 'AMS', b: 'LON', lastWeek: { pax: 900 } },
+    { a: 'BER', b: 'PAR', lastWeek: null },
+  ] };
+  assert.equal(cityPassengers(state, 'LON'), 1600, 'both routes of London count');
+  assert.equal(cityPassengers(state, 'BER'), 0, 'a new route without a full day counts nothing');
+  assert.equal(cityPassengers(state, 'MUC'), 0, 'an unserved city has no travellers');
+  assert.equal(cityRings(0), 0, 'an unserved city has no ring');
+  for (const [i, min] of steps.entries()) {
+    assert.equal(cityRings(min), i + 1, `ring ${i + 1} at ${min}`);
+    if (min > 1) assert.equal(cityRings(min - 1), i, `no ring ${i + 1} below ${min}`);
+  }
+  assert.equal(cityRings(1e9), steps.length, 'never more rings than steps');
+  assert.match(ringText(0), /Ring auf der Karte/);
+  assert.match(ringText(1600), /1\.600 Fluggäste pro Tag: 3 Ringe.*Ring 4 ab 3\.000/);
+  assert.match(ringText(steps.at(-1)), /Maximum/);
+});
+
+test('growth rings: an active airline sees its cities grow, the cities it does not serve stay bare', async () => {
+  const { playMinutes } = await import('./bots.js');
+  const { cityPassengers, cityRings } = await import('../src/sim/airport.js');
+  const ringsAt = seconds => {
+    const { state } = playMinutes({ seconds, seed: 1 });
+    return Object.fromEntries(state.unlocked.map(id => [id, cityRings(cityPassengers(state, id))]));
+  };
+  const early = ringsAt(120);
+  const later = ringsAt(1200);
+  const total = rings => Object.values(rings).reduce((a, b) => a + b, 0);
+  assert.ok(total(later) >= total(early) + 6, `rings grow: ${total(early)} → ${total(later)}`);
+  assert.ok(Object.values(later).some(n => n >= 3), 'a busy city earns 3 or more rings in 20 minutes');
+  assert.ok(Object.values(later).some(n => n <= 1), 'small or new cities still have room to grow');
+  const { state } = playMinutes({ seconds: 120, seed: 1 });
+  for (const id of state.unlocked) {
+    if (!state.routes.some(r => r.a === id || r.b === id)) assert.equal(cityRings(cityPassengers(state, id)), 0, `${id}: unserved, no ring`);
+  }
+});

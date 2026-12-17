@@ -37,6 +37,7 @@ Optionaler **Nachtmodus** später (dunkles Kartenpapier), nicht im ersten Releas
 
 - Flughäfen: weiße Kreise mit Anthrazit-Rand (Größe nach Stadtgröße S/M/L), Name in kleinem, sauberem Label daneben.
 - Stadtflächen (v0.71): Unter jeder Stadt liegt ein weicher Kreis ohne Kontur (`cityArea` `#d8d1b8` @ 0,6, Kontrast zum Land ≤ 1,15 : 1; Ø 56/80/110 px nach Stadtgröße) mit 4–8 Häuserblöcken (`cityBlock` `#c8c0a4`, 6–10 px, fest je Stadt). Nur auf Land, unterste Ebene im Karten-Cache. Neue Stadt blendet in 300 ms ein.
+- Ringe (v0.72): Außen um die Stadtfläche bis zu 4 Ringe in `cityBlock` (2 px, Abstand 6 px), je nach geflogenen Fluggästen pro Tag (`CONFIG.ui.cityRings`). Ein neuer Ring blendet in 300 ms ein, ein verlorener geht sofort. Kein Rot, keine Dauerbewegung.
   Hubs bekommen einen doppelten Ring.
 - Routen: weiche Bögen (quadratische Kurven), Linienstärke 6 px, abgerundete Enden; mehrere Routen zwischen Gebieten nebeneinander versetzt.
 - Flugzeuge: Turboprop, Narrowbody und Widebody haben je ein Bild aus der Draufsicht. Auf der Karte dreht sich die Nase zur Flugrichtung. Ein kleiner Punkt am Heck zeigt die Routenfarbe. Der Flugzeugtyp bestimmt die Größe im Flug. Ein Schatten hebt jedes Flugzeug vom Kartenpapier ab. Die Flottenleiste zeigt größere Bilder.

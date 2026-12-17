@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.72.0 · 2026-12-17 · Deine Städte wachsen
+
+- Um jede Stadt, die du bedienst, liegen jetzt Ringe – wie Jahresringe. Der erste Ring kommt mit den ersten Fluggästen, weitere ab 500, 1.500 und 3.000 Fluggästen pro Tag. So zeigt die Karte deinen Erfolg auf einen Blick.
+- Eine Stadt ohne Ring bedienst du noch nicht. Dort wartet Wachstum.
+- Ein neuer Ring blendet sanft ein (300 ms, bei reduzierter Bewegung sofort).
+- Das Flughafenfenster sagt, was die Ringe zählen: „Du fliegst hier 1.700 Fluggäste pro Tag: 3 Ringe um die Stadt. Ring 4 ab 3.000 pro Tag.“
+
 ## v0.71.0 · 2026-12-17 · Städte mit Gewicht
 
 - Jede Stadt liegt jetzt auf einer eigenen, weichen Stadtfläche mit kleinen Häuserblöcken – wie der Stadtplan auf einer Bahnkarte. Große Städte wie London und Paris haben die größte Fläche, kleine Städte die kleinste. So siehst du auf einen Blick, wo viele Menschen wohnen.
