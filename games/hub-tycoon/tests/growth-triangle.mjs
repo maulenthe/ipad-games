@@ -5,6 +5,7 @@ import { capacity } from '../src/sim/demand.js';
 import { applyAction, routeOpeningCost } from '../src/sim/actions.js';
 import { canServe } from '../src/sim/fleet.js';
 import { companyValueBreakdown } from '../src/sim/finance.js';
+import { upgradePrice } from '../src/sim/airport.js';
 
 const dt = 1 / CONFIG.sim.tickRate;
 const endDay = 52 * 7 * CONFIG.time.daysPerWeek;
@@ -24,10 +25,12 @@ function baseline(seed) {
 }
 for (const seed of [1, 7, 23]) {
   const original = baseline(seed);
-  for (const grow of [false, true]) {
+  for (const variant of ['triangle', 'grow', 'grow-upgrade']) {
+    const grow = variant !== 'triangle';
     const state = structuredClone(original);
     let lastDay = -1;
     let beforeLoss = null;
+    let terminalUpgrades = 0;
     const connected = () => new Set(state.routes.flatMap(route => [route.a, route.b]));
     while (state.day < endDay && !isOver(state)) {
       if (grow && Math.floor(state.day) !== lastDay) {
@@ -39,6 +42,17 @@ for (const seed of [1, 7, 23]) {
           const opened = act(state, { type: 'openRoute', a: 'PAR', b: extra });
           act(state, { type: 'addPlane', routeId: opened.routeId, planeType: 'turboprop' });
         }
+        if (variant === 'grow-upgrade') {
+          for (const city of state.unlocked) {
+            const airport = state.airports[city];
+            const cost = upgradePrice(city, airport.upgrades, 'terminal');
+            if (cost !== null && state.cash >= 600_000 + cost
+                && waitingTotal(airport) >= capacity(city, state) * 0.7) {
+              const result = applyAction(state, { type: 'upgradeAirport', city, kind: 'terminal' });
+              if (result.ok) terminalUpgrades++;
+            }
+          }
+        }
       }
       step(state, dt);
       if (!beforeLoss && state.day >= 350) {
@@ -48,7 +62,7 @@ for (const seed of [1, 7, 23]) {
           connected: connected().size, unlocked: state.unlocked.length };
       }
     }
-    console.log(JSON.stringify({ seed, grow, targetDays: endDay, reachedDays: state.day,
+    console.log(JSON.stringify({ seed, variant, terminalUpgrades, targetDays: endDay, reachedDays: state.day,
       value: companyValueBreakdown(state).total, cash: state.cash, reputation: state.reputation,
       routes: state.routes.length, delivered: state.stats.delivered, gaveUp: state.stats.gaveUp,
       rejected: state.stats.rejected, beforeLoss, over: state.over }));
