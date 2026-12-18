@@ -1,9 +1,9 @@
 // Controlled comparison: both runs start from the same artificially funded triangle.
 import { CONFIG } from '../src/config.js';
 import { createState, step, isOver, waitingTotal } from '../src/sim/state.js';
-import { capacity } from '../src/sim/demand.js';
+import { capacity, weeklyDemand } from '../src/sim/demand.js';
 import { applyAction, routeOpeningCost } from '../src/sim/actions.js';
-import { canServe } from '../src/sim/fleet.js';
+import { canServe, seatsPerWeek } from '../src/sim/fleet.js';
 import { companyValueBreakdown } from '../src/sim/finance.js';
 import { upgradePrice } from '../src/sim/airport.js';
 
@@ -25,7 +25,7 @@ function baseline(seed) {
 }
 for (const seed of [1, 7, 23]) {
   const original = baseline(seed);
-  for (const variant of ['triangle', 'grow', 'grow-upgrade', 'grow-upgrade-fleet', 'grow-upgrade-capped']) {
+  for (const variant of ['triangle', 'grow', 'grow-upgrade', 'grow-upgrade-fleet', 'grow-upgrade-capped', 'grow-upgrade-demand']) {
     const grow = variant !== 'triangle';
     const state = structuredClone(original);
     let lastDay = -1;
@@ -43,7 +43,7 @@ for (const seed of [1, 7, 23]) {
           const opened = act(state, { type: 'openRoute', a: 'PAR', b: extra });
           act(state, { type: 'addPlane', routeId: opened.routeId, planeType: 'turboprop' });
         }
-        if (variant === 'grow-upgrade' || variant === 'grow-upgrade-fleet' || variant === 'grow-upgrade-capped') {
+        if (['grow-upgrade', 'grow-upgrade-fleet', 'grow-upgrade-capped', 'grow-upgrade-demand'].includes(variant)) {
           for (const city of state.unlocked) {
             const airport = state.airports[city];
             const cost = upgradePrice(city, airport.upgrades, 'terminal');
@@ -54,12 +54,17 @@ for (const seed of [1, 7, 23]) {
             }
           }
         }
-        if ((variant === 'grow-upgrade-fleet' || variant === 'grow-upgrade-capped')
+        if (['grow-upgrade-fleet', 'grow-upgrade-capped', 'grow-upgrade-demand'].includes(variant)
             && state.cash >= 600_000 + CONFIG.planes.turboprop.price) {
           let best = null;
           for (const route of state.routes) {
             if (!canServe(route, CONFIG.planes.turboprop)) continue;
             if (variant === 'grow-upgrade-capped' && state.planes.filter(plane => plane.route === route.id).length >= 2) continue;
+            if (variant === 'grow-upgrade-demand') {
+              const planes = state.planes.filter(plane => plane.route === route.id);
+              const demand = weeklyDemand(state, route.a, route.b, route.price) + weeklyDemand(state, route.b, route.a, route.price);
+              if (seatsPerWeek(route, planes, state) >= demand * 0.9) continue;
+            }
             const waiting = [[route.a, route.b], [route.b, route.a]].reduce((total, [from, to]) =>
               total + state.airports[from].waiting.filter(group => group.next === to).reduce((sum, group) => sum + group.n, 0), 0);
             if (waiting >= 100 && (!best || waiting > best.waiting)) best = { route, waiting };
