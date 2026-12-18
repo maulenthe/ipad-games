@@ -21,7 +21,7 @@ export function deserialize(json) {
       || !Number.isFinite(state.world.rows) || state.world.rows <= 0
       || !Number.isFinite(state.gold) || !Number.isFinite(state.lives)
       || !['enemies', 'carriers', 'shells', 'spawnQueue', 'mines', 'puddles', 'fx'].every(key => Array.isArray(state[key]))
-      || !['enemies', 'carriers'].every(key => state[key].every(objectEntry))
+      || !['enemies', 'carriers', 'shells', 'spawnQueue', 'mines', 'puddles', 'fx'].every(key => state[key].every(objectEntry))
       || !['tech', 'stats'].every(key => state[key] && typeof state[key] === 'object' && !Array.isArray(state[key]))) {
     throw new Error('Unvollständiger Spielstand');
   }
