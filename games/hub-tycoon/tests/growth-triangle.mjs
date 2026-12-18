@@ -1,0 +1,47 @@
+// Controlled comparison: both runs start from the same artificially funded triangle.
+import { CONFIG } from '../src/config.js';
+import { createState, step, isOver } from '../src/sim/state.js';
+import { applyAction, routeOpeningCost } from '../src/sim/actions.js';
+import { canServe } from '../src/sim/fleet.js';
+import { companyValueBreakdown } from '../src/sim/finance.js';
+
+const dt = 1 / CONFIG.sim.tickRate;
+const endDay = 52 * 7 * CONFIG.time.daysPerWeek;
+function act(state, action) {
+  const result = applyAction(state, action);
+  if (!result.ok) throw new Error(`${action.type}: ${result.reason ?? JSON.stringify(result)}`);
+  return result;
+}
+function baseline(seed) {
+  const state = createState(seed);
+  state.cash = 3_000_000; // Artificial funding isolates the network, not the opening.
+  for (const [a, b, type] of [['BER', 'PAR', 'turboprop'], ['LON', 'PAR', 'narrow'], ['BER', 'LON', 'narrow']]) {
+    const route = act(state, { type: 'openRoute', a, b });
+    act(state, { type: 'addPlane', routeId: route.routeId, planeType: type });
+  }
+  return state;
+}
+for (const seed of [1, 7, 23]) {
+  const original = baseline(seed);
+  for (const grow of [false, true]) {
+    const state = structuredClone(original);
+    let lastDay = -1;
+    const connected = () => new Set(state.routes.flatMap(route => [route.a, route.b]));
+    while (state.day < endDay && !isOver(state)) {
+      if (grow && Math.floor(state.day) !== lastDay) {
+        lastDay = Math.floor(state.day);
+        const nodes = connected();
+        const extra = state.unlocked.find(city => !nodes.has(city) && canServe({ a: 'PAR', b: city }, CONFIG.planes.turboprop));
+        const price = routeOpeningCost(state) + CONFIG.planes.turboprop.price;
+        if (extra && state.cash >= 600_000 + price) {
+          const opened = act(state, { type: 'openRoute', a: 'PAR', b: extra });
+          act(state, { type: 'addPlane', routeId: opened.routeId, planeType: 'turboprop' });
+        }
+      }
+      step(state, dt);
+    }
+    console.log(JSON.stringify({ seed, grow, targetDays: endDay, reachedDays: state.day,
+      value: companyValueBreakdown(state).total, cash: state.cash, reputation: state.reputation,
+      routes: state.routes.length, delivered: state.stats.delivered, over: state.over }));
+  }
+}
