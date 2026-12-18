@@ -22,6 +22,9 @@ export function deserialize(json) {
       || !state.world
       || !Number.isFinite(state.world.cols) || state.world.cols <= 0
       || !Number.isFinite(state.world.rows) || state.world.rows <= 0
+      || !state.buildings.every(building => building.col >= 0 && building.row >= 0
+        && building.col + CONFIG.buildings[building.type].size <= state.world.cols
+        && building.row + CONFIG.buildings[building.type].size <= state.world.rows)
       || !Number.isFinite(state.gold) || !Number.isFinite(state.lives)
       || !['enemies', 'carriers', 'shells', 'spawnQueue', 'mines', 'puddles', 'fx'].every(key => Array.isArray(state[key]))
       || !['enemies', 'carriers', 'shells', 'spawnQueue', 'mines', 'puddles', 'fx'].every(key => state[key].every(objectEntry))

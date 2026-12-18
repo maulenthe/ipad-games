@@ -233,3 +233,20 @@ test('a building with damaged coordinates falls back to the playable backup', ()
   device.setItem('supply-line:save', JSON.stringify(current));
   assert.equal(saver.load().gold, current.gold);
 });
+
+test('a building outside the map does not hide the playable backup', () => {
+  const device = memory();
+  const saver = createSaver('supply-line', createStorage(() => device));
+  const previous = createState(18);
+  const current = createState(18);
+  current.gold += 10;
+  assert.equal(saver.save(previous), true);
+  assert.equal(saver.save(current), true);
+  for (const [field, value] of [['col', -1], ['row', -1], ['col', current.world.cols], ['row', current.world.rows]]) {
+    const buildings = current.buildings.map(building => ({ ...building, [field]: value }));
+    device.setItem('supply-line:save', JSON.stringify({ ...current, buildings }));
+    assert.equal(saver.load().gold, previous.gold, `${field} ${value} falls back`);
+  }
+  device.setItem('supply-line:save', JSON.stringify(current));
+  assert.equal(saver.load().gold, current.gold);
+});
