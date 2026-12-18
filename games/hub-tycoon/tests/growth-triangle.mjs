@@ -25,12 +25,13 @@ function baseline(seed) {
 }
 for (const seed of [1, 7, 23]) {
   const original = baseline(seed);
-  for (const variant of ['triangle', 'grow', 'grow-upgrade']) {
+  for (const variant of ['triangle', 'grow', 'grow-upgrade', 'grow-upgrade-fleet']) {
     const grow = variant !== 'triangle';
     const state = structuredClone(original);
     let lastDay = -1;
     let beforeLoss = null;
     let terminalUpgrades = 0;
+    let addedPlanes = 0;
     const connected = () => new Set(state.routes.flatMap(route => [route.a, route.b]));
     while (state.day < endDay && !isOver(state)) {
       if (grow && Math.floor(state.day) !== lastDay) {
@@ -42,7 +43,7 @@ for (const seed of [1, 7, 23]) {
           const opened = act(state, { type: 'openRoute', a: 'PAR', b: extra });
           act(state, { type: 'addPlane', routeId: opened.routeId, planeType: 'turboprop' });
         }
-        if (variant === 'grow-upgrade') {
+        if (variant === 'grow-upgrade' || variant === 'grow-upgrade-fleet') {
           for (const city of state.unlocked) {
             const airport = state.airports[city];
             const cost = upgradePrice(city, airport.upgrades, 'terminal');
@@ -53,6 +54,16 @@ for (const seed of [1, 7, 23]) {
             }
           }
         }
+        if (variant === 'grow-upgrade-fleet' && state.cash >= 600_000 + CONFIG.planes.turboprop.price) {
+          let best = null;
+          for (const route of state.routes) {
+            if (!canServe(route, CONFIG.planes.turboprop)) continue;
+            const waiting = [[route.a, route.b], [route.b, route.a]].reduce((total, [from, to]) =>
+              total + state.airports[from].waiting.filter(group => group.next === to).reduce((sum, group) => sum + group.n, 0), 0);
+            if (waiting >= 100 && (!best || waiting > best.waiting)) best = { route, waiting };
+          }
+          if (best && applyAction(state, { type: 'addPlane', routeId: best.route.id, planeType: 'turboprop' }).ok) addedPlanes++;
+        }
       }
       step(state, dt);
       if (!beforeLoss && state.day >= 350) {
@@ -62,7 +73,7 @@ for (const seed of [1, 7, 23]) {
           connected: connected().size, unlocked: state.unlocked.length };
       }
     }
-    console.log(JSON.stringify({ seed, variant, terminalUpgrades, targetDays: endDay, reachedDays: state.day,
+    console.log(JSON.stringify({ seed, variant, terminalUpgrades, addedPlanes, targetDays: endDay, reachedDays: state.day,
       value: companyValueBreakdown(state).total, cash: state.cash, reputation: state.reputation,
       routes: state.routes.length, delivered: state.stats.delivered, gaveUp: state.stats.gaveUp,
       rejected: state.stats.rejected, beforeLoss, over: state.over }));
