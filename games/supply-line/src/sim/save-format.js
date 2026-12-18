@@ -1,6 +1,7 @@
 // Pure (de)serialisation – testable in Node.
 import { migrate } from './migrate.js';
 import { applyModifiers } from './modifiers.js';
+import { CONFIG } from '../config.js';
 
 export function serialize(state) {
   return JSON.stringify(state);
@@ -16,6 +17,7 @@ export function deserialize(json) {
   // Core collections and fields are needed to continue; a partial save must not mask a good backup.
   if (!Array.isArray(state.buildings)
       || !state.buildings.every(objectEntry)
+      || !state.buildings.every(building => typeof building.type === 'string' && Object.hasOwn(CONFIG.buildings, building.type))
       || !state.world
       || !Number.isFinite(state.world.cols) || state.world.cols <= 0
       || !Number.isFinite(state.world.rows) || state.world.rows <= 0

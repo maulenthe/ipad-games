@@ -197,3 +197,20 @@ test('invalid wave and effect entries do not hide a playable backup', () => {
   device.setItem('supply-line:save', JSON.stringify(current));
   assert.equal(saver.load().gold, current.gold, 'valid current save remains preferred');
 });
+
+test('an unknown building type falls back to the playable backup', () => {
+  const device = memory();
+  const saver = createSaver('supply-line', createStorage(() => device));
+  const previous = createState(15);
+  const current = createState(15);
+  current.gold += 10;
+  assert.equal(saver.save(previous), true);
+  assert.equal(saver.save(current), true);
+  for (const type of [undefined, null, 42, 'missing-building', '__proto__']) {
+    const buildings = current.buildings.map(building => ({ ...building, type }));
+    device.setItem('supply-line:save', JSON.stringify({ ...current, buildings }));
+    assert.equal(saver.load().gold, previous.gold, `${String(type)} falls back`);
+  }
+  device.setItem('supply-line:save', JSON.stringify(current));
+  assert.equal(saver.load().gold, current.gold);
+});

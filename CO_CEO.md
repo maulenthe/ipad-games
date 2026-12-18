@@ -11,6 +11,7 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 > Die Reihenfolge steht nur in `CODEX.md` bzw. `FEEDBACK.md`. Weicht ein anderer Text ab (auch das Ziel in der Codex-App), gelten diese Dateien.
 
 ## Lage (neueste oben)
+- D2 Folge vorbereitet: Ein fehlender oder unbekannter Gebäudetyp verdeckt keine lesbare Sicherung; die Netzberechnung benötigt `CONFIG.buildings[type]`. Weitere Felder sind nicht vollständig validiert.
 - D2 vorbereitet: Falsch typisierte Einträge in Wellen- und Effektlisten fallen auf eine lesbare Sicherung zurück; gültige Hauptstände bleiben bevorzugt. Einzelne Objektfelder sind nicht vollständig validiert.
 - 14.12. · D2 Folge vorbereitet: Bei fehltypisierten Gegnern oder Trägern lädt das Spiel die Sicherung; ein intakter Hauptstand bleibt bevorzugt. Einzelne Felder dieser Objekte sind noch nicht vollständig validiert.
 - 14.12. · D3 Zeichenprofil auf Eisenkessel W15: Nach 15 Vorläufen je 240 synchrone Draws in Desktop-Chromium bei 1180 × 820/DPR 2, 31 Gebäuden und 63 Gegnern. Seeds 1/7/17: 69,6–70,9 % der Hauptthread-Samplezeit liegen im `drawPlate`-Aufrufpfad, 16,6–17,3 % bei `drawPathArrows`, 5,2–5,5 % bei Gebäuden; 3,1–3,5 % sind keiner Gruppe zugeordnet. Canvas-Arbeit kann verzögert anfallen: Das ist weder ein Beweis für die Ursache noch eine GPU-, FPS- oder iPad-Messung. `node games/supply-line/tests/d3-render-profile.mjs` mit vorhandenen Browserwerkzeugen.
