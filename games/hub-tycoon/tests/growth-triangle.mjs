@@ -1,6 +1,7 @@
 // Controlled comparison: both runs start from the same artificially funded triangle.
 import { CONFIG } from '../src/config.js';
-import { createState, step, isOver } from '../src/sim/state.js';
+import { createState, step, isOver, waitingTotal } from '../src/sim/state.js';
+import { capacity } from '../src/sim/demand.js';
 import { applyAction, routeOpeningCost } from '../src/sim/actions.js';
 import { canServe } from '../src/sim/fleet.js';
 import { companyValueBreakdown } from '../src/sim/finance.js';
@@ -26,6 +27,7 @@ for (const seed of [1, 7, 23]) {
   for (const grow of [false, true]) {
     const state = structuredClone(original);
     let lastDay = -1;
+    let beforeLoss = null;
     const connected = () => new Set(state.routes.flatMap(route => [route.a, route.b]));
     while (state.day < endDay && !isOver(state)) {
       if (grow && Math.floor(state.day) !== lastDay) {
@@ -39,9 +41,16 @@ for (const seed of [1, 7, 23]) {
         }
       }
       step(state, dt);
+      if (!beforeLoss && state.day >= 350) {
+        beforeLoss = { reputation: state.reputation, delivered: state.stats.delivered,
+          gaveUp: state.stats.gaveUp, rejected: state.stats.rejected,
+          fullAirports: state.unlocked.filter(city => waitingTotal(state.airports[city]) >= capacity(city, state)).length,
+          connected: connected().size, unlocked: state.unlocked.length };
+      }
     }
     console.log(JSON.stringify({ seed, grow, targetDays: endDay, reachedDays: state.day,
       value: companyValueBreakdown(state).total, cash: state.cash, reputation: state.reputation,
-      routes: state.routes.length, delivered: state.stats.delivered, over: state.over }));
+      routes: state.routes.length, delivered: state.stats.delivered, gaveUp: state.stats.gaveUp,
+      rejected: state.stats.rejected, beforeLoss, over: state.over }));
   }
 }
