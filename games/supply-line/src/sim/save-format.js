@@ -18,6 +18,7 @@ export function deserialize(json) {
   if (!Array.isArray(state.buildings)
       || !state.buildings.every(objectEntry)
       || !state.buildings.every(building => typeof building.type === 'string' && Object.hasOwn(CONFIG.buildings, building.type))
+      || !state.buildings.every(building => Number.isInteger(building.col) && Number.isInteger(building.row))
       || !state.world
       || !Number.isFinite(state.world.cols) || state.world.cols <= 0
       || !Number.isFinite(state.world.rows) || state.world.rows <= 0

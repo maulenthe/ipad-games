@@ -214,3 +214,22 @@ test('an unknown building type falls back to the playable backup', () => {
   device.setItem('supply-line:save', JSON.stringify(current));
   assert.equal(saver.load().gold, current.gold);
 });
+
+test('a building with damaged coordinates falls back to the playable backup', () => {
+  const device = memory();
+  const saver = createSaver('supply-line', createStorage(() => device));
+  const previous = createState(16);
+  const current = createState(16);
+  current.gold += 10;
+  assert.equal(saver.save(previous), true);
+  assert.equal(saver.save(current), true);
+  for (const field of ['col', 'row']) {
+    for (const value of [undefined, null, '2', 1.5]) {
+      const buildings = current.buildings.map(building => ({ ...building, [field]: value }));
+      device.setItem('supply-line:save', JSON.stringify({ ...current, buildings }));
+      assert.equal(saver.load().gold, previous.gold, `${field} ${String(value)} falls back`);
+    }
+  }
+  device.setItem('supply-line:save', JSON.stringify(current));
+  assert.equal(saver.load().gold, current.gold);
+});
