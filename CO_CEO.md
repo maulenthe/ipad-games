@@ -11,6 +11,7 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 > Die Reihenfolge steht nur in `CODEX.md` bzw. `FEEDBACK.md`. Weicht ein anderer Text ab (auch das Ziel in der Codex-App), gelten diese Dateien.
 
 ## Lage (neueste oben)
+- D6 Vorposten, Normal, Seeds 1–5: Verbund-Bot verliert mit Saboteuren in W22 bei vier Schnitten (39,8 Spielminuten); mit gleich vielen Läufern gewinnt er mit 12 Leben (39,3 Minuten), ohne diese Gegner mit 14 Leben. Läufer unterscheiden sich auch in Werten und schneiden keine Wege; kein isolierter Wirkungsnachweis und keine menschliche Partie. Nachbau: `node games/supply-line/tests/d6-vorposten.mjs`.
 - D2 Folge vorbereitet: Ein fehlender oder unbekannter Gebäudetyp verdeckt keine lesbare Sicherung; die Netzberechnung benötigt `CONFIG.buildings[type]`. Weitere Felder sind nicht vollständig validiert.
 - D2 Folge: Beschädigte Gebäudekoordinaten verdecken das Backup nicht mehr; gültige Hauptstände und historische Stabilitätsfälle laden weiter. Koordinaten außerhalb der Karte werden noch nicht geprüft.
 - D2 vorbereitet: Falsch typisierte Einträge in Wellen- und Effektlisten fallen auf eine lesbare Sicherung zurück; gültige Hauptstände bleiben bevorzugt. Einzelne Objektfelder sind nicht vollständig validiert.

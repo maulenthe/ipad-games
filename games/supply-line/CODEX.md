@@ -14,6 +14,7 @@ SLC-030 Bergpass (#94, #97, #99: Steigung, Seilbahn, Steigungsband) und SLC-031 
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
+- D6 Vorposten erneute Botmessung: Seeds 1–5 verlieren mit Saboteuren in W22 bei vier Schnitten; Ersatz durch gleich viele Läufer gewinnt mit 12 Leben. Unterschiedliche Gegnerwerte verhindern einen isolierten Sabotagevergleich.
 - D2 Folge vorbereitet: Gebäude mit fehlendem oder unbekanntem Typ fallen nach Migration auf das Backup zurück; die Netzberechnung benötigt eine bekannte Definition. Weitere Gebäudefelder bleiben offen.
 - D2 Folge: Fehlende oder nicht ganzzahlige Gebäudekoordinaten fallen ebenfalls auf das Backup zurück. Speicher- und historische Stabilitätstests grün; Grenzen und weitere Felder sind nicht vollständig geprüft.
 - D2 Wellenlisten vorbereitet: Falsch typisierte Projektile, Spawn-Einträge, Minen, Pfützen und Effekte verdecken kein lesbares Backup. Inhaltliche Validierung einzelner Objekte bleibt offen.
