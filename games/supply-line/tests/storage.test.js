@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createStorage } from '../src/engine/storage.js';
 import { createSaver } from '../src/engine/save.js';
 import { createState } from '../src/sim/state.js';
+import { CONFIG } from '../src/config.js';
 import { langInputs } from '../src/lang/pick.js';
 
 function memory() {
@@ -247,6 +248,13 @@ test('a building outside the map does not hide the playable backup', () => {
     device.setItem('supply-line:save', JSON.stringify({ ...current, buildings }));
     assert.equal(saver.load().gold, previous.gold, `${field} ${value} falls back`);
   }
+  const edge = structuredClone(current);
+  const b = edge.buildings[0];
+  const size = CONFIG.buildings[b.type].size;
+  b.col = edge.world.cols - size;
+  b.row = edge.world.rows - size;
+  device.setItem('supply-line:save', JSON.stringify(edge));
+  assert.equal(saver.load().gold, current.gold, 'a building ending exactly at the map edge remains loadable');
   device.setItem('supply-line:save', JSON.stringify(current));
   assert.equal(saver.load().gold, current.gold);
 });
