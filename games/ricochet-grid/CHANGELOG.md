@@ -1,5 +1,10 @@
 # Changelog Ricochet Grid
 
+## v0.9.1 – 2026-12-20
+- **Das Ende steht auf Glas:** Sieg und Niederlage zeigen ihre Zahlen auf einer eigenen Glasplatte, nichts vom Feld scheint mehr durch die Schrift. Nach einer Niederlage leuchtet am kleinen Rahmen die Seite am hellsten, von der der meiste Schaden kam.
+- **Der Baum lässt den Kern frei:** Der Reiter „Baum“ ist niedriger. Der Kern bleibt ganz sichtbar.
+- **Aufstellung:** Name, Wirkung und Verkauf eines Moduls stehen direkt unter den Modul-Zeichen statt eng unter den Einheiten.
+
 ## v0.9.0 – 2026-12-20
 - **Die Wette wechselt:** In geraden Wellen ab Welle 6 setzt du auf „+1 Elite“ statt auf „+30 % Gegner“. Die Vorschau zählt die Elite sofort mit.
 - **Flüssiges Bild:** Laufen Wellen zu langsam, zeichnet das Spiel von selbst mit weniger Bildpunkten. Kleine Gegner haben einen engeren Lichthof – 250 Gegner kosten deutlich weniger.

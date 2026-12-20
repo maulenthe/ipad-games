@@ -108,21 +108,21 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .btn.wager.on small { color: var(--ember-hot); }
 .btn.wager:active { background: var(--ember); color: var(--void); }
 
-.dock.tall { grid-template-rows: 26px 332px; }
+.dock.tall { grid-template-rows: 26px 272px; }
 .dock.tall .squad, .dock.tall .go { justify-content: flex-end; gap: 12px; }
 .sum.high { opacity: 0; }
-.tree { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.tree { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .branches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.branch { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.twigs { position: relative; width: 216px; height: 222px; }
+.branch { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.twigs { position: relative; width: 216px; height: 194px; }
 .twigs svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .twigs line { stroke: var(--grid-hi); stroke-width: 1.5; stroke-dasharray: 3 5; }
 .twigs line.open { stroke: var(--ion-dim); stroke-dasharray: none; }
 .twigs line.on { stroke: var(--ion); stroke-dasharray: none; }
-.node { --b: 6px; position: absolute; width: 48px; height: 48px; display: grid; place-items: center; border: 1px solid var(--ion-dim); background: var(--void-2);
+.node { --b: 6px; position: absolute; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--ion-dim); background: var(--void-2);
   clip-path: polygon(var(--b) 0, 100% 0, 100% calc(100% - var(--b)), calc(100% - var(--b)) 100%, 0 100%, 0 var(--b)); transition: transform 120ms var(--ease-out); }
 .node:active { transform: scale(.94); }
-.node img { width: 32px; height: 32px; margin-top: -4px; }
+.node img { width: 30px; height: 30px; margin-top: -4px; }
 .node.locked { border-color: var(--grid-hi); border-style: dashed; }
 .node.locked img { opacity: .3; }
 .node.has { border-color: var(--ion); }
@@ -132,7 +132,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .node .lv i { width: 7px; height: 2px; background: var(--grid-hi); }
 .node .lv i.on { background: var(--ion-hot); }
 .node.can:not(.sel) { border-color: var(--volt); }
-.detail { display: grid; grid-template-columns: 40px 1fr auto auto; align-items: center; gap: 14px; min-height: 56px; padding: 0 4px 0 8px; border-top: 1px solid var(--grid-hi); }
+.detail { display: grid; grid-template-columns: 40px 1fr auto auto; align-items: center; gap: 14px; min-height: 52px; padding: 0 4px 0 8px; border-top: 1px solid var(--grid-hi); }
 .detail img { width: 40px; height: 40px; }
 .detail h3 { font-size: 13px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; }
 .detail p { font-size: 13.5px; color: var(--ink-dim); margin-top: 2px; }
@@ -150,8 +150,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .set .bonus { font-size: 12.5px; color: var(--ink-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .set.on .bonus { color: var(--ink); }
 .set.on .label { color: var(--ion); }
-/* More than four rows of modules: the list scrolls. */
-.mods { display: flex; flex-wrap: wrap; gap: 4px; align-content: flex-start; overflow-y: auto; touch-action: pan-y; scrollbar-width: none; }
+/* More than four rows of modules: the list scrolls. Below it the selected module with its sale. */
+.kit { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
+.about { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding-top: 8px; border-top: 1px solid var(--grid-hi); }
+.mods { flex: 1; min-height: 0; display: flex; flex-wrap: wrap; gap: 4px; align-content: flex-start; overflow-y: auto; touch-action: pan-y; scrollbar-width: none; }
 .mods::-webkit-scrollbar { display: none; }
 .chip { --line: var(--ion-dim); width: 44px; height: 44px; display: grid; place-items: center; position: relative; border: 1px solid var(--line); }
 .chip img { width: 32px; height: 32px; }
@@ -312,14 +314,20 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .news { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .news .new { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--ion); }
 .version { position: absolute; right: 18px; bottom: 12px; font-size: 11px; letter-spacing: .16em; color: var(--ink-dim); }
-/* Where the core was hit: a small frame with one ember number per side. */
+/* End of a run: one sheet of glass in the middle; a lost run has an ember line. */
+.sheet { --b: 14px; display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 36px 52px 32px; }
+.sheet.fell { --line: rgba(255, 122, 26, .45); }
+.sheet.fell::before { background: var(--ember); }
+/* Where the core was hit: a small frame with one ember number per side; the side itself glows with its share. */
 .hits { position: relative; width: 180px; height: 126px; border: 1px solid var(--grid-hi); margin: 14px 44px; }
-.hits::after { content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px; border: 1px solid var(--ion-dim); transform: rotate(45deg); }
+.hits svg { position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; margin: -10px; fill: none; stroke: var(--ion-dim); stroke-width: 1.2; }
 .hits span { position: absolute; font-family: var(--num); font-size: 22px; color: var(--ember); }
-.hits .n { left: 50%; top: -34px; transform: translateX(-50%); } .hits .s { left: 50%; bottom: -34px; transform: translateX(-50%); }
-.hits .e { right: -44px; top: 50%; transform: translateY(-50%); } .hits .w { left: -44px; top: 50%; transform: translateY(-50%); }
+.hits span.n { left: 50%; top: -34px; transform: translateX(-50%); } .hits span.s { left: 50%; bottom: -34px; transform: translateX(-50%); }
+.hits span.e { right: -44px; top: 50%; transform: translateY(-50%); } .hits span.w { left: -44px; top: 50%; transform: translateY(-50%); }
 .hits span.zero { color: var(--grid-hi); }
 .hits i { position: absolute; background: var(--ember); }
+.hits i.n { left: -1px; right: -1px; top: -2px; height: 3px; } .hits i.s { left: -1px; right: -1px; bottom: -2px; height: 3px; }
+.hits i.e { top: -1px; bottom: -1px; right: -2px; width: 3px; } .hits i.w { top: -1px; bottom: -1px; left: -2px; width: 3px; }
 
 .rotate-hint { display: none; position: fixed; inset: 0; z-index: 10; background: var(--void); color: var(--ink); align-items: center; justify-content: center; letter-spacing: .12em; }
 @media (orientation: portrait) { .rotate-hint { display: flex; } }

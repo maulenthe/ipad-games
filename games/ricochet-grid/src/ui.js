@@ -98,11 +98,15 @@ export function createUi(root, { iconUrl, act }) {
       return `<div class="set${level ? ' on' : ''}"><span class="label">${set.name} <b>${n}</b></span><span class="marks">${marks}</span>
         <span class="bonus">${value ? `${value} ${set.text}` : `ab ${set.at[0]}: ${set.text}`}</span></div>`;
     }).join('');
-    // One sign per module (a run may hold twenty and more); a tap shows name, effect and sale value on the left.
+    // One sign per module (a run may hold twenty and more); a tap shows name, effect and sale value below them.
     const mods = state.modules.map((mod, i) => `<button class="chip rare-${CONFIG.modules[mod.id].rarity}${i === selMod ? ' sel' : ''}" data-act="module" data-arg="${i}" aria-label="${CONFIG.modules[mod.id].name}">
         <img src="${iconUrl('mod', mod.id, 32)}" alt="">${mod.id === 'stock' ? `<b>${mod.value}</b>` : ''}</button>`).join('');
+    // The selected module: name, effect and sale value right below the signs.
+    const mod = state.modules[selMod], value = mod ? moduleValue(state, mod) : -1;
+    const about = mod ? `<div class="about"><p class="hint"><b>${CONFIG.modules[mod.id].name}</b> ${CONFIG.modules[mod.id].text}</p>
+        ${value >= 0 ? `<button class="btn" data-act="sellModule" data-arg="${selMod}">Verkaufen <span class="num">+${value}</span></button>` : ''}</div>` : '';
     return `<div class="loadout"><div class="sets">${sets}</div>
-      <div class="mods">${mods || '<p class="hint">Noch kein Modul. Module stehen im Shop zwischen den Einheiten.</p>'}</div></div>`;
+      <div class="kit"><div class="mods">${mods || '<p class="hint">Noch kein Modul. Module stehen im Shop zwischen den Einheiten.</p>'}</div>${about}</div></div>`;
   }
 
   /** Leitstand and mirror walls are set on the field itself; one line says how. */
@@ -122,10 +126,10 @@ export function createUi(root, { iconUrl, act }) {
 
   /** Tab "Baum": three branches as trees with paths and locks, below them the selected node with before → after. */
   function tree(state, selNode) {
-    const T = CONFIG.tree, X = (i) => 14 + T.cols[i] * 70, Y = (i) => T.rows[i] * 58;
+    const T = CONFIG.tree, X = (i) => 16 + T.cols[i] * 70, Y = (i) => T.rows[i] * 50;
     const branches = Object.entries(T.branches).map(([key, branch]) => {
       const links = branch.nodes.map((node, i) => (T.parent[i] < 0 ? '' :
-        `<line x1="${X(T.parent[i]) + 24}" y1="${Y(T.parent[i]) + 24}" x2="${X(i) + 24}" y2="${Y(i) + 24}" class="${nodeLevel(state, node.id) ? 'on' : nodeOpen(state, node.id) ? 'open' : ''}"/>`)).join('');
+        `<line x1="${X(T.parent[i]) + 22}" y1="${Y(T.parent[i]) + 22}" x2="${X(i) + 22}" y2="${Y(i) + 22}" class="${nodeLevel(state, node.id) ? 'on' : nodeOpen(state, node.id) ? 'open' : ''}"/>`)).join('');
       const nodes = branch.nodes.map((node, i) => {
         const level = nodeLevel(state, node.id), max = nodeMax(node), open = nodeOpen(state, node.id);
         const cls = `${open ? '' : ' locked'}${level ? ' has' : ''}${level >= max ? ' max' : ''}${node.id === selNode ? ' sel' : ''}${open && canUpgrade(state, node.id) ? ' can' : ''}`;
@@ -133,7 +137,7 @@ export function createUi(root, { iconUrl, act }) {
         return `<button class="node${cls}" style="left:${X(i)}px;top:${Y(i)}px" data-act="node" data-tab="${node.id}" aria-label="${node.name}">
           <img src="${iconUrl('node', node.id, 32)}" alt=""><span class="lv">${lv}</span></button>`;
       }).join('');
-      return `<div class="branch"><span class="label">${branch.name}</span><div class="twigs"><svg viewBox="0 0 216 222">${links}</svg>${nodes}</div></div>`;
+      return `<div class="branch"><span class="label">${branch.name}</span><div class="twigs"><svg viewBox="0 0 216 194">${links}</svg>${nodes}</div></div>`;
     }).join('');
     const { node } = nodeInfo(selNode), level = nodeLevel(state, node.id), max = nodeMax(node), cost = nodeCost(state, node.id);
     const parent = nodeParent(node.id);
@@ -201,7 +205,7 @@ export function createUi(root, { iconUrl, act }) {
           ? `<button class="slot full${u.id === view.selected ? ' sel' : ''}" data-act="select" data-arg="${u.id}" aria-label="${CONFIG.units[u.type].name} ${ROMAN[u.tier]}"><img src="${iconUrl('unit', u.type, 64, u.tier)}" alt="">${pips(u)}</button>`
           : '<div class="slot"></div>';
       }).join('');
-      const sel = state.units.find(u => u.id === view.selected), mod = state.modules[view.module];
+      const sel = state.units.find(u => u.id === view.selected);
       const def = waveDef(state.wave, state.danger);
       const boss = Object.keys(def.mix).find(t => CONFIG.enemies[t].boss);
       // The wager adds one elite (even waves from wave 6) or more of everything; the preview counts it in.
@@ -210,14 +214,10 @@ export function createUi(root, { iconUrl, act }) {
       const foes = Object.keys(mix).map(t => `<span class="foe"><img src="${iconUrl('enemy', t, 28)}" alt="${CONFIG.enemies[t].name}">${CONFIG.enemies[t].boss ? mix[t] : Math.ceil(mix[t] * more)}</span>`).join('');
       const compass = [...def.edges].map(c => `<i class="${c.toLowerCase()}"></i>`).join('');
       const cost = rerollCost(state);
-      // What the left column says about the selection: a unit, a module, or how to look at a path.
+      // What the left column says: the sale of the selected unit, or how to look at a path.
       let info = view.tab === 'loadout' ? `<p class="hint">${howToPlace(state)}</p>`
         : state.wave <= 2 && !(view.guide && state.wave === 1) ? '<p class="hint">Tippe eine Einheit an: Du siehst ihre Bahn.</p>' : '';
       if (sel) info = `<button class="btn" data-act="sell" data-arg="${sel.id}">Verkaufen <span class="num">+${sellValue(state, sel)}</span></button>`;
-      else if (mod) {
-        const value = moduleValue(state, mod);
-        info = `<p class="hint"><b>${CONFIG.modules[mod.id].name}</b> ${CONFIG.modules[mod.id].text}</p>${value >= 0 ? `<button class="btn" data-act="sellModule" data-arg="${view.module}">Verkaufen <span class="num">+${value}</span></button>` : ''}`;
-      }
       const tab = (id, name, n) => `<button class="tab${view.tab === id ? ' on' : ''}" data-act="tab" data-tab="${id}">${name}${n === undefined ? '' : ` <b>${n}</b>`}</button>`;
       dock.innerHTML = `
         <div class="head"><span class="label">Einheiten <b>${state.units.length}</b>/${slotCount(state)}</span></div>
@@ -342,11 +342,13 @@ export function createUi(root, { iconUrl, act }) {
     /** End of a run. `result` = what the run paid into the archive and what it opened (sim/meta.js finishRun). */
     end(state, result) {
       const won = state.phase === 'won', h = state.stats.hitsFrom;
-      const side = (c, i) => `<span class="${c}${h[i] ? '' : ' zero'}">${h[i]}</span>`;
+      const most = Math.max(1, ...h);
+      // One side of the small frame: its number, and an ember line that is as bright as its share of the damage.
+      const side = (c, i) => `<span class="${c}${h[i] ? '' : ' zero'}">${h[i]}</span>${h[i] ? `<i class="${c}" style="opacity:${(0.3 + 0.7 * h[i] / most).toFixed(2)}"></i>` : ''}`;
       const news = result.cores.map(id => `<span class="new">Neuer Kern: ${CONFIG.cores[id].name}</span>`).join('')
         + (result.danger > 0 ? `<span class="new">Gefahr ${result.danger} ist offen</span>` : '')
         + (result.record ? '<span class="new">Rekord im Endlos-Modus</span>' : '');
-      overlay(`<h2 class="${won ? '' : 'fell'}">${won ? 'Kern gehalten' : 'Kern gefallen'}</h2>
+      overlay(`<div class="panel sheet${won ? '' : ' fell'}"><h2 class="${won ? '' : 'fell'}">${won ? 'Kern gehalten' : 'Kern gefallen'}</h2>
         <div class="facts">
           <div class="stat"><span class="label">Welle</span><span class="num">${state.wave}<i>${state.endless ? '' : `/${CONFIG.waves}`}</i></span></div>
           <div class="stat"><span class="label">Integrität</span><span class="num">${Math.ceil(state.core.hp)}</span></div>
@@ -355,8 +357,8 @@ export function createUi(root, { iconUrl, act }) {
         </div>
         ${news ? `<div class="news">${news}</div>` : ''}
         ${won ? '' : `<span class="label">Schaden am Kern nach Seite</span>
-        <div class="hits">${side('n', 0)}${side('e', 1)}${side('s', 2)}${side('w', 3)}</div>`}
-        <div class="row"><button class="btn main pulse" data-act="new">Neue Partie</button>${won ? '<button class="btn" data-act="endless">Endlos weiter</button>' : ''}<button class="btn" data-act="quit">Zum Titel</button></div>`);
+        <div class="hits">${side('n', 0)}${side('e', 1)}${side('s', 2)}${side('w', 3)}<svg viewBox="0 0 20 20"><polygon points="10,1.5 17.4,5.75 17.4,14.25 10,18.5 2.6,14.25 2.6,5.75"/></svg></div>`}
+        <div class="row"><button class="btn main pulse" data-act="new">Neue Partie</button>${won ? '<button class="btn" data-act="endless">Endlos weiter</button>' : ''}<button class="btn" data-act="quit">Zum Titel</button></div></div>`);
     },
     /** Something broke: the game is paused, the save is safe. */
     error() {
