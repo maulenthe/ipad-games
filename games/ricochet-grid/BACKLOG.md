@@ -2,12 +2,13 @@
 
 ## Jetzt
 
-**Übergabenotiz (RG-Lead, 20.12., 06:50):** v0.9.0: die Versions-Leiter aus `VISION.md` ist durchgebaut (12 Einheiten, 43 Module, 10 Gegner + 2 Bosse, 6 Kerne, Gefahr 0–5, Archiv, Endlos, geführte erste Partie). Der SOFORT-Auftrag steht unter „Übernommen“.
-Aufbau: Zahlen laufen über `state.rt.m` (`sim/mods.js` `recalc`: Kern + Archiv + Module + Karten + Sets + Baum). Wellen: `waveDef(wave, danger)` (`sim/waves.js`, auch Endlos und Wette `wagerKind`). Dauer-Fortschritt: `sim/meta.js`, gespeichert über `saver.loadMeta/saveMeta`. `SAVE_VERSION` 6.
-Balance (32 Seeds, `tests/balance.test.js`, `tests/meta.test.js`): passiv fällt W4–5; Zufalls-Bot gewinnt nie; guter Bot gewinnt 9/32 mit Median 35 Integrität, verliert Gefahr 3. Je Kern (16 Seeds): Prisma 7, Magnet 3, Bankhaus 2, Spiegel 2, Pendel 2, Glutkern 8 Siege – der Bot spielt die Kerne nicht gezielt. Hebel: `hpGrowth2`, `speedGrowth` (sehr stark), `waveTable`, `coreGun`.
-Dauer (Bot): Welle 1 31 s, Welle 20 85–97 s, alle Wellen 16,5 Minuten; vor Welle 20 bleiben 10–13 Licht.
-Bildrate (Playwright, Chromium ohne Grafikkarte, 1180 × 820, 250 Gegner, 6 Einheiten): Sim 0,09 ms je Schritt; Bild 19 FPS bei doppelter Auflösung, 44 FPS nach dem automatischen Schritt auf einfache Auflösung (`config.render`). **Am iPad nicht gemessen** – dort zeichnet die Grafikkarte.
-`npm test` für alle Spiele dauert 12 Minuten: während der Arbeit nur `node --test "games/ricochet-grid/tests/*.test.js"` (16 s); den vollen Lauf in einem `git worktree` im Hintergrund.
+**Übergabenotiz (RG-Lead, 20.12., 08:30):** v0.10.2. Die Versions-Leiter aus `VISION.md` ist durchgebaut (12 Einheiten, 43 Module, 10 Gegner + 2 Bosse, 6 Kerne, Gefahr 0–5, Archiv, Endlos, geführte erste Partie). Kein offener Auftrag.
+Letzte Session (v0.9.1–v0.10.2), Politur aus Spielersicht: Ende auf einer Glasplatte mit Schaden je Seite, Baum lässt den Kern frei, Level-up mit Vorher → Nachher (`perkGain`), Leitstand dreht die Acht des Webers, fünf Angebote ohne abgeschnittene Karten (`.dock.many`), Lichtwelle an Bande und Innenring (Ereignis `wall`).
+Aufbau: Zahlen laufen über `state.rt.m` (`sim/mods.js` `recalc`: Kern + Archiv + Module + Karten + Sets + Baum). Wellen: `waveDef(wave, danger)` (`sim/waves.js`). Dauer-Fortschritt: `sim/meta.js`. `SAVE_VERSION` 7 (v7: Acht des Webers liegt entlang `u.ha`).
+Balance (32 Seeds, `tests/balance.test.js`, `tests/meta.test.js`), unverändert: passiv fällt W4–5; Zufalls-Bot gewinnt nie; guter Bot gewinnt 9/32 mit Median 35 Integrität, verliert Gefahr 3. Vor Welle 20 bleiben 0–18 Licht. Höchstens 77 Gegner zugleich (Welle 19). Hebel: `hpGrowth2`, `speedGrowth` (sehr stark), `waveTable`, `coreGun`.
+Smoke prüft jetzt alle 55 Karten bei 4 und 5 Angeboten auf Überlauf und die Level-up-Karten. Grenzfälle ohne Befund (Playwright, 1180 × 820 und 1366 × 1024): alle Wellen × Gefahr 0/5 × Wette, 43 Module, Endlos Welle 37, fünfstellige Zahlen.
+Bildrate (Chromium ohne Grafikkarte, 250 Gegner): Sim 0,09 ms je Schritt; Bild 19 FPS doppelte, 44 FPS einfache Auflösung (`config.render` schaltet von selbst). **Am iPad nicht gemessen.** Schrift am iPad („Avenir Next“) hat andere Breiten als im Test-Browser: Karten bei fünf Angeboten am Gerät ansehen.
+`npm test` für alle Spiele dauert 11 Minuten: während der Arbeit nur `node --test "games/ricochet-grid/tests/*.test.js"` (17 s); den vollen Lauf in einem `git worktree` im Hintergrund.
 
 - RG-006 Bildrate am iPad messen (Welle 18–20, Endlos ab Welle 25); bei unter 60 FPS: Bloom-freie Sprites für Schwarm, Wände als ein Pfad je Einheit
 - RG-007 Balance nach der ersten Rückmeldung von Mauritz (Gefahr 0 in 3–6 Versuchen?), Bot je Kern
