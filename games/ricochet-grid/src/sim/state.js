@@ -5,7 +5,7 @@ import { seedRng, random } from '../engine/rng.js';
 import { rollShop } from './shop.js';
 import { recalc } from './mods.js';
 
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 export const EDGES = 'NESW';
 
 function pool(n, make) {
@@ -35,6 +35,7 @@ export function createRuntime() {
     dropScale: 1,
     m: {},             // effect deltas from modules, perks and sets (sim/mods.js)
     shield: 0,         // core hits the shield still takes this wave
+    gunCd: 0,          // Glutkern: ticks until the core fires again
     bounces: 0,        // bounces this wave (dynamo)
     lightMul: 1,       // wager: light from this wave counts more …
     lightBank: 0,      // … fractions wait here
@@ -99,7 +100,8 @@ export function lineReach(u, inset = 0) {
 /** Sets the values of a unit from its tier and the effect table `m` (sim/mods.js). */
 export function equip(u, m) {
   const def = CONFIG.units[u.type];
-  let dmg = 1 + (m['dmg.all'] || 0), spd = 1 + (m['speed.all'] || 0);
+  // Deltas for all units, for the kind of path (cores) and for every keyword of the unit add up.
+  let dmg = 1 + (m['dmg.all'] || 0) + (m[`dmg@${def.path}`] || 0), spd = 1 + (m['speed.all'] || 0) + (m[`speed@${def.path}`] || 0);
   for (const tag of def.tags) { dmg += m[`dmg.${tag}`] || 0; spd += m[`speed.${tag}`] || 0; }
   u.power = CONFIG.tier.power[u.tier - 1] * Math.max(0.1, dmg);
   u.spd = def.speed * CONFIG.tier.speed[u.tier - 1] * Math.max(0.2, spd);
@@ -136,12 +138,22 @@ export function placeAtHome(u) {
   u.px = u.wx = u.x; u.py = u.wy = u.y; u.cd = 0; u.hot = false; u.bank = 0; u.boost = 0;
 }
 
-export function createState(seed = 1, { demo = false } = {}) {
+/** Unit slots of the run (the core "Bankhaus" has fewer). */
+export function slotCount(state) { return CONFIG.cores[state.kind].slots || CONFIG.slots; }
+
+/**
+ * A new run. `core` = id in CONFIG.cores, `danger` = 0–5, `archive` = lasting boni bought in the archive (id -> level).
+ * All three are plain data on the state, so a run plays the same from its save.
+ */
+export function createState(seed = 1, { demo = false, core = 'prisma', danger = 0, archive = {} } = {}) {
   const state = {
     saveVersion: SAVE_VERSION,
     seed, rng: seedRng(Math.imul(seed, 0x9e3779b1) ^ 0x85ebca6b), // small seeds must not give similar runs
     phase: 'shop',           // shop | wave | level | won | lost
     wave: 1,
+    kind: core, danger, archive: { ...archive },
+    endless: false,          // the player went on after wave 20
+    banked: 0,               // core splinters this run has already paid into the archive (sim/meta.js)
     light: CONFIG.start.light,
     core: { hp: CONFIG.core.hp, maxHp: CONFIG.core.hp },
     units: [], nextId: 1,
@@ -160,7 +172,9 @@ export function createState(seed = 1, { demo = false } = {}) {
     demo,
   };
   state.rt = createRuntime();
-  state.units.push(makeUnit(state, CONFIG.start.unit));
+  recalc(state);
+  state.light += state.rt.m.startLight || 0;
+  for (const type of CONFIG.cores[core].start || [CONFIG.start.unit]) state.units.push(makeUnit(state, type));
   recalc(state);
   rollShop(state);
   return state;

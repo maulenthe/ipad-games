@@ -6,6 +6,8 @@ import { setCount, setLevel, placeable } from './sim/mods.js';
 import { nodeLevel, nodeMax, nodeCost, nodeOpen, nodeParent, nodeInfo, canUpgrade } from './sim/tree.js';
 import { levelCost } from './sim/step.js';
 import { waveDef } from './sim/waves.js';
+import { slotCount } from './sim/state.js';
+import { coreOpen, dangerOpen, archiveCost } from './sim/meta.js';
 
 const ROMAN = ['', 'I', 'II', 'III', 'IV'];
 const LOCK_ICON = '<svg viewBox="0 0 18 18"><rect x="3.5" y="8" width="11" height="7.5"/><path d="M6 8V5.5a3 3 0 0 1 6 0V8"/></svg>';
@@ -14,7 +16,7 @@ const pct = (v) => `${v > 0 ? '+' : ''}${Math.round(v * 100)} %`;
 export function createUi(root, { iconUrl, act }) {
   root.innerHTML = `
     <div class="hud" hidden>
-      <div class="stat stat-wave"><span class="label">Welle</span><span class="num"><b></b><i></i></span></div>
+      <div class="stat stat-wave"><span class="label">Welle</span><span class="num"><b></b><i></i></span><span class="risk"></span></div>
       <div class="stat stat-core"><span class="label">Kern</span><span class="num"><b></b><i></i></span></div>
       <div class="stat stat-light"><span class="label">Licht</span><span class="num"></span><span class="xp"><i></i></span></div>
     </div>
@@ -30,7 +32,8 @@ export function createUi(root, { iconUrl, act }) {
   const hud = $('.hud'), dock = $('.dock'), controls = $('.controls'), layer = $('.layer'), banner = $('.banner'), sum = $('.sum');
   const waveNum = $('.stat-wave b'), waveOf = $('.stat-wave i'), coreNum = $('.stat-core b'), coreOf = $('.stat-core i');
   const lightNum = $('.stat-light .num'), xpBar = $('.xp i');
-  const shown = { wave: -1, hp: -1, max: -1, light: -1, xp: -1 };
+  const shown = { wave: -1, hp: -1, max: -1, light: -1, xp: -1, risk: -1 };
+  const riskPips = $('.risk');
   let pulseTimer = 0;
 
   root.addEventListener('click', (e) => {
@@ -147,7 +150,9 @@ export function createUi(root, { iconUrl, act }) {
 
     /** Per frame: only touches the DOM when a number changed. */
     frame(state, fx) {
-      if (state.wave !== shown.wave) { shown.wave = state.wave; waveNum.textContent = state.wave; waveOf.textContent = `/${CONFIG.waves}`; }
+      if (state.wave !== shown.wave) { shown.wave = state.wave; waveNum.textContent = state.wave; waveOf.textContent = state.endless ? '∞' : `/${CONFIG.waves}`; }
+      // Danger level of the run: one ember mark per level under the wave.
+      if (state.danger !== shown.risk) { shown.risk = state.danger; riskPips.innerHTML = '<i></i>'.repeat(state.danger); }
       const hp = Math.ceil(state.core.hp), max = state.core.maxHp;
       if (hp !== shown.hp || max !== shown.max) {
         shown.hp = hp; shown.max = max;
@@ -183,14 +188,14 @@ export function createUi(root, { iconUrl, act }) {
      * `fresh` plays the card entrance (new offers).
      */
     shop(state, view, fresh) {
-      const slots = Array.from({ length: CONFIG.slots }, (_, i) => {
+      const slots = Array.from({ length: slotCount(state) }, (_, i) => {
         const u = state.units[i];
         return u
           ? `<button class="slot full${u.id === view.selected ? ' sel' : ''}" data-act="select" data-arg="${u.id}" aria-label="${CONFIG.units[u.type].name} ${ROMAN[u.tier]}"><img src="${iconUrl('unit', u.type, 64, u.tier)}" alt="">${pips(u)}</button>`
           : '<div class="slot"></div>';
       }).join('');
       const sel = state.units.find(u => u.id === view.selected), mod = state.modules[view.module];
-      const def = waveDef(state.wave);
+      const def = waveDef(state.wave, state.danger);
       const boss = Object.keys(def.mix).find(t => CONFIG.enemies[t].boss);
       const more = state.wager ? 1 + CONFIG.wager.enemies : 1;
       const foes = Object.keys(def.mix).map(t => `<span class="foe"><img src="${iconUrl('enemy', t, 28)}" alt="${CONFIG.enemies[t].name}">${CONFIG.enemies[t].boss ? def.mix[t] : Math.ceil(def.mix[t] * more)}</span>`).join('');
@@ -205,7 +210,7 @@ export function createUi(root, { iconUrl, act }) {
       }
       const tab = (id, name, n) => `<button class="tab${view.tab === id ? ' on' : ''}" data-act="tab" data-tab="${id}">${name}${n === undefined ? '' : ` <b>${n}</b>`}</button>`;
       dock.innerHTML = `
-        <div class="head"><span class="label">Einheiten <b>${state.units.length}</b>/${CONFIG.slots}</span></div>
+        <div class="head"><span class="label">Einheiten <b>${state.units.length}</b>/${slotCount(state)}</span></div>
         <div class="head tabs">${tab('shop', 'Shop')}${tab('tree', 'Baum')}${tab('loadout', 'Aufstellung', state.modules.length)}
           ${view.tab === 'shop' ? `<button class="btn small${cost > state.light ? ' off' : ''}" data-act="reroll">Neu würfeln <span class="num">${cost}</span></button>` : ''}</div>
         <div class="head"><span class="label${boss ? ' boss' : ''}">${boss ? CONFIG.enemies[boss].name : 'Nächste Welle'}</span><span class="compass">${compass}</span></div>
@@ -245,7 +250,7 @@ export function createUi(root, { iconUrl, act }) {
     },
 
     banner(state) {
-      const boss = Object.keys(waveDef(state.wave).mix).find(t => CONFIG.enemies[t].boss);
+      const boss = Object.keys(waveDef(state.wave, state.danger).mix).find(t => CONFIG.enemies[t].boss);
       banner.querySelector('.label').textContent = boss ? CONFIG.enemies[boss].name : 'Welle';
       banner.classList.toggle('boss', !!boss);
       banner.querySelector('.num').textContent = state.wave;
@@ -263,27 +268,73 @@ export function createUi(root, { iconUrl, act }) {
       overlay(`<span class="label">Level ${state.level - state.picks + 1}</span><div class="perks">${cards}</div>`, 'dim levelup');
     },
 
-    title(hasSave) {
+    /**
+     * Title: the six cores as contour cards, the danger level, one button to play.
+     * `meta` = lasting progress, `pick` = { core, danger } of the next run.
+     */
+    title(hasSave, meta, pick) {
+      const D = CONFIG.danger.rules, open = coreOpen(meta, pick.core), top = open ? dangerOpen(meta, pick.core) : 0;
+      const cores = Object.keys(CONFIG.cores).map(id => {
+        const c = CONFIG.cores[id], free = coreOpen(meta, id), best = meta.cores[id] ? meta.cores[id].best : -1;
+        const won = Array.from({ length: D.length + 1 }, (_, k) => `<i class="${k <= best ? 'on' : ''}"></i>`).join('');
+        return `<button class="core${id === pick.core ? ' sel' : ''}${free ? '' : ' locked'}" data-act="core" data-tab="${id}">
+          <img src="${iconUrl('core', id, 56)}" alt=""><span class="label">${c.name}</span>${free ? `<span class="won">${won}</span>` : LOCK_ICON}</button>`;
+      }).join('');
+      const core = CONFIG.cores[pick.core];
+      const what = open ? `<span class="plus">${core.plus}</span><span class="minus">${core.minus}</span>` : `<span class="need">${CONFIG.feats[core.need].text}</span>`;
+      const levels = Array.from({ length: D.length + 1 }, (_, k) => `<button class="lvl${k === pick.danger ? ' sel' : ''}${k > top ? ' locked' : ''}" data-act="danger" data-arg="${k}">${k}</button>`).join('');
+      const rule = pick.danger ? D[pick.danger - 1].text : 'Die Grundregeln.';
       overlay(`<h1 class="title">Ricochet Grid</h1>
-        <div class="row">${hasSave ? '<button class="btn main pulse" data-act="resume">Weiter</button><button class="btn" data-act="new">Neue Partie</button>'
-          : '<button class="btn main pulse" data-act="new">Spielen</button>'}</div>
-        <span class="version">v${CONFIG.version}</span>`, 'apart');
+        <div class="cores">${cores}</div>
+        <p class="what">${what}</p>
+        <div class="risk-row"><span class="label">Gefahr</span><div class="lvls">${levels}</div><span class="rule">${rule}</span></div>
+        <div class="row">${hasSave ? '<button class="btn main pulse" data-act="resume">Weiter</button>' : ''}
+          <button class="btn${hasSave ? '' : ' main pulse'}${open ? '' : ' off'}" data-act="new">${hasSave ? 'Neue Partie' : 'Spielen'}</button>
+          <button class="btn" data-act="archive">Archiv <span class="num shard">${meta.shards}</span></button></div>
+        <span class="version">v${CONFIG.version}</span>`, 'menu');
     },
-    pause() {
-      overlay(`<h2>Pause</h2><div class="row"><button class="btn main" data-act="pause">Weiter</button><button class="btn" data-act="quit">Zum Titel</button></div>`);
+
+    /** Archive: lasting boni for core splinters. One row per item: level, now → next, price. */
+    archive(meta) {
+      const items = Object.keys(CONFIG.archive.items).map(id => {
+        const item = CONFIG.archive.items[id], level = meta.archive[id] || 0, cost = archiveCost(meta, id);
+        const val = (n) => (item.pct ? pct(item.step * n) : `+${item.step * n}`);
+        const lv = item.costs.map((_, k) => `<i class="${k < level ? 'on' : ''}"></i>`).join('');
+        const delta = item.costs.length === 1 ? (level ? 'offen' : '') : cost < 0 ? val(level) : `${level ? val(level) : '0'} → <b>${val(level + 1)}</b>`;
+        return `<button class="item${cost < 0 ? ' max' : meta.shards < cost ? ' poor' : ''}" data-act="buyArchive" data-tab="${id}">
+          <img src="${iconUrl('archive', id, 32)}" alt=""><span class="name">${item.name}<span class="lv">${lv}</span></span>
+          <span class="what">${item.text}</span><span class="delta num">${delta}</span>
+          ${cost < 0 ? '' : `<span class="price num shard">${cost}</span>`}</button>`;
+      }).join('');
+      overlay(`<div class="arch-head"><h2>Archiv</h2><div class="stat"><span class="label">Kern-Splitter</span><span class="num shard">${meta.shards}</span></div></div>
+        <div class="items">${items}</div>
+        <div class="row"><button class="btn main" data-act="back">Zurück</button></div>`, 'dim arch');
     },
-    end(state) {
+
+    pause(state) {
+      const risk = state && state.danger ? `, Gefahr ${state.danger}` : '';
+      overlay(`<h2>Pause</h2>${state ? `<span class="label">Kern ${CONFIG.cores[state.kind].name}${risk}</span>` : ''}
+        <div class="row"><button class="btn main" data-act="pause">Weiter</button><button class="btn" data-act="quit">Zum Titel</button></div>`);
+    },
+
+    /** End of a run. `result` = what the run paid into the archive and what it opened (sim/meta.js finishRun). */
+    end(state, result) {
       const won = state.phase === 'won', h = state.stats.hitsFrom;
       const side = (c, i) => `<span class="${c}${h[i] ? '' : ' zero'}">${h[i]}</span>`;
+      const news = result.cores.map(id => `<span class="new">Neuer Kern: ${CONFIG.cores[id].name}</span>`).join('')
+        + (result.danger > 0 ? `<span class="new">Gefahr ${result.danger} ist offen</span>` : '')
+        + (result.record ? '<span class="new">Rekord im Endlos-Modus</span>' : '');
       overlay(`<h2 class="${won ? '' : 'fell'}">${won ? 'Kern gehalten' : 'Kern gefallen'}</h2>
         <div class="facts">
-          <div class="stat"><span class="label">Welle</span><span class="num">${state.wave}<i>/${CONFIG.waves}</i></span></div>
+          <div class="stat"><span class="label">Welle</span><span class="num">${state.wave}<i>${state.endless ? '' : `/${CONFIG.waves}`}</i></span></div>
           <div class="stat"><span class="label">Integrität</span><span class="num">${Math.ceil(state.core.hp)}</span></div>
           <div class="stat"><span class="label">Gegner</span><span class="num">${state.stats.kills}</span></div>
+          <div class="stat"><span class="label">Kern-Splitter</span><span class="num shard">+${result.gain || state.banked}</span></div>
         </div>
-        <span class="label">Schaden am Kern nach Seite</span>
-        <div class="hits">${side('n', 0)}${side('e', 1)}${side('s', 2)}${side('w', 3)}</div>
-        <div class="row"><button class="btn main pulse" data-act="new">Neue Partie</button><button class="btn" data-act="quit">Zum Titel</button></div>`);
+        ${news ? `<div class="news">${news}</div>` : ''}
+        ${won ? '' : `<span class="label">Schaden am Kern nach Seite</span>
+        <div class="hits">${side('n', 0)}${side('e', 1)}${side('s', 2)}${side('w', 3)}</div>`}
+        <div class="row"><button class="btn main pulse" data-act="new">Neue Partie</button>${won ? '<button class="btn" data-act="endless">Endlos weiter</button>' : ''}<button class="btn" data-act="quit">Zum Titel</button></div>`);
     },
     /** Something broke: the game is paused, the save is safe. */
     error() {

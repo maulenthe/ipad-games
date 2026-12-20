@@ -20,6 +20,8 @@ export function setLevel(tag, count) {
 export function recalc(state) {
   const m = {};
   const add = (fx, n = 1) => { for (const key of Object.keys(fx)) m[key] = (m[key] || 0) + fx[key] * n; };
+  add(CONFIG.cores[state.kind].fx);
+  for (const id of Object.keys(state.archive)) { const item = CONFIG.archive.items[id]; if (item) add({ [item.fx]: item.step }, state.archive[id]); }
   for (const mod of state.modules) add(CONFIG.modules[mod.id].fx);
   for (const id of Object.keys(state.perks)) add(CONFIG.perks[id].fx, state.perks[id]);
   addTree(state, add);
@@ -46,6 +48,6 @@ export function interestCap(state) { return CONFIG.economy.interestCap + (state.
 export function sellShare(state) { return Math.min(1, CONFIG.economy.sellShare + (state.rt.m.sellShare || 0)); }
 
 /** Light the player needs saved for one point of interest. */
-export function interestPer(state) { return Math.max(5, CONFIG.economy.interestPer - (state.rt.m.interestPer || 0)); }
+export function interestPer(state) { return Math.max(4, CONFIG.economy.interestPer - (state.rt.m.interestPer || 0)); }
 /** How many units the player may place by hand (the first units in the list). */
 export function placeable(state) { return state.rt.m.place || 0; }

@@ -12,6 +12,8 @@ const STEPS = {
   3: (s) => ({ ...s, tree: {}, bands: [] }),
   // v5: the module "Letztes Licht" remembers that it has saved the core.
   4: (s) => ({ ...s, revived: false }),
+  // v6: cores, danger levels, archive boni, endless mode.
+  5: (s) => ({ ...s, kind: 'prisma', danger: 0, archive: {}, endless: false, banked: 0 }),
 };
 
 export function migrate(data) {

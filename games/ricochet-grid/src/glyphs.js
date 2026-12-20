@@ -63,6 +63,27 @@ export const NODE_GLYPH = {
   sold: (c) => { poly(c, [-4, -10, 2, -2, -4, 6, -10, -2]); poly(c, [5, -4, 10, 2, 5, 8, 0, 2]); },
 };
 
+// The mark inside the hexagon of each core (24 px raster, the hexagon itself is drawn by the caller).
+export const CORE_MARK = {
+  prisma: (c) => poly(c, [0, -5.5, 4.8, 2.8, -4.8, 2.8]),
+  magnet: (c) => { c.moveTo(4.2, -3.6); c.arc(0, 0, 5.5, -0.72, 0.72, true); },
+  pendel: (c) => { poly(c, [-6.5, 0, 6.5, 0], false); poly(c, [-3.5, -3, -6.5, 0, -3.5, 3], false); poly(c, [3.5, -3, 6.5, 0, 3.5, 3], false); },
+  bank: (c) => poly(c, [0, -6, 4, 0, 0, 6, -4, 0]),
+  spiegel: (c) => { poly(c, [-4.5, 4.5, 4.5, -4.5], false); poly(c, [-5.5, -2, -1, -2], false); },
+  glut: (c) => { ring(c, 0, 0, 2); for (let i = 0; i < 3; i++) { const a = -Math.PI / 2 + (i * TAU) / 3; poly(c, [Math.cos(a) * 4, Math.sin(a) * 4, Math.cos(a) * 6.5, Math.sin(a) * 6.5], false); } },
+};
+// Archive items.
+export const ARCHIVE_GLYPH = {
+  edge: (c) => UNIT_GLYPH.splitter(c),
+  drive: (c) => NODE_GLYPH.tempo(c),
+  hull: (c) => KEY_GLYPH.kern(c),
+  pull: (c) => UNIT_GLYPH.collector(c),
+  seed: (c) => KEY_GLYPH.licht(c),
+  cap: (c) => NODE_GLYPH.deckel(c),
+  vault: (c) => { poly(c, [-9, -9, 9, -9, 9, 9, -9, 9]); ring(c, 0, 0, 4); poly(c, [0, -4, 0, -7], false); },
+  fourth: (c) => { for (let i = 0; i < 4; i++) poly(c, [-10.5 + i * 6, -8, -6 + i * 6, -8, -6 + i * 6, 8, -10.5 + i * 6, 8]); },
+};
+
 /** Tier marks II–IV: one to three short strokes under the sign (centre at 0/0, 24 px raster). */
 export function tierMarks(c, tier, y = 0) {
   const n = tier - 1;

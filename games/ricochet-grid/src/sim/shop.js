@@ -1,14 +1,36 @@
 // The workshop: offers (units and modules), prices, buying, merging, selling.
 import { CONFIG } from '../config.js';
 import { random } from '../engine/rng.js';
-import { makeUnit, placeAtHome } from './state.js';
+import { makeUnit, placeAtHome, slotCount } from './state.js';
 import { recalc, sellShare } from './mods.js';
 
 const TOP = 1 << (CONFIG.tier.max - 1); // parts of a tier IV unit
 
 function inflate(state, price, cut = 0) {
-  const m = state.rt.m;
-  return Math.round(price * (1 + CONFIG.economy.inflation * (state.wave - 1)) * Math.max(0.3, 1 - (m.discount || 0) - cut));
+  const m = state.rt.m, dear = state.danger >= 2 ? 1 + CONFIG.danger.price : 1;
+  return Math.round(price * (1 + CONFIG.economy.inflation * (state.wave - 1)) * dear * Math.max(0.3, 1 - (m.discount || 0) - cut));
+}
+
+const pools = new Map();
+/** Unit types the shop of a core draws from: banned types are out, favoured types are in several times. */
+function unitPool(kind) {
+  if (!pools.has(kind)) {
+    const core = CONFIG.cores[kind], list = [];
+    for (const t of Object.keys(CONFIG.units)) {
+      if (core.ban && core.ban.includes(t)) continue;
+      for (let n = (core.bias && core.bias[t]) || 1; n > 0; n--) list.push(t);
+    }
+    pools.set(kind, list);
+  }
+  return pools.get(kind);
+}
+
+/** The guided first offers, fitted to the core: its own start unit as the twin, no banned type. */
+function firstOffer(state, i) {
+  const core = CONFIG.cores[state.kind], t = CONFIG.start.offers[i];
+  if (!t) return null;
+  if (core.ban && core.ban.includes(t)) return core.swap;
+  return t === CONFIG.start.unit && core.start ? core.start[0] : t;
 }
 
 /** Price of a unit type in the current wave (prices rise with the wave). */
@@ -31,7 +53,9 @@ export function moduleValue(state, mod) {
 }
 
 function pickModule(state) {
-  const ids = Object.keys(CONFIG.modules).filter(id => !(CONFIG.modules[id].once && state.modules.some(m => m.id === id)));
+  // Legendary modules wait in the archive ("Tresor") until the player has opened it.
+  const ids = Object.keys(CONFIG.modules).filter(id => !(CONFIG.modules[id].once && state.modules.some(m => m.id === id))
+    && (CONFIG.modules[id].rarity < 3 || state.rt.m.legend));
   let total = 0;
   const weight = (id) => { const r = CONFIG.rarity[CONFIG.modules[id].rarity]; return Math.max(0, r.base + r.perWave * state.wave); };
   for (const id of ids) total += weight(id);
@@ -44,12 +68,12 @@ export function offerCount(state) { return Math.max(2, CONFIG.shop.offers + (sta
 
 /** Fills the offers. A locked offer stays where it is. */
 export function rollShop(state) {
-  const types = Object.keys(CONFIG.units);
+  const types = unitPool(state.kind);
   const { offers, lock } = state.shop;
   offers.length = offerCount(state);
   for (let i = 0; i < offers.length; i++) {
     if (i === lock && offers[i] && !offers[i].sold) continue;
-    const fixed = state.wave === 1 && state.shop.rerolls === 0 && CONFIG.start.offers[i];
+    const fixed = state.wave === 1 && state.shop.rerolls === 0 && firstOffer(state, i);
     if (!fixed && random(state) < CONFIG.shop.moduleShare) {
       const id = pickModule(state);
       offers[i] = { kind: 'mod', type: id, price: inflate(state, CONFIG.modules[id].price), sold: false };
@@ -88,7 +112,10 @@ export function tierOf(copies) {
 
 /** The unit a bought `type` would merge into, or undefined (not owned, or already complete). */
 export function mergeTarget(state, type) {
-  return state.units.find(u => u.type === type && u.copies < TOP);
+  // With two units of a type (core "Pendel") the part goes to the one that has fewer.
+  let target;
+  for (const u of state.units) if (u.type === type && u.copies < TOP && (!target || u.copies < target.copies)) target = u;
+  return target;
 }
 
 export function owned(state, type) {
@@ -99,7 +126,7 @@ export function canBuy(state, i) {
   const offer = state.shop.offers[i];
   if (!offer || offer.sold || state.light < offer.price) return false;
   if (offer.kind === 'mod') return true;
-  return owned(state, offer.type) ? !!mergeTarget(state, offer.type) : state.units.length < CONFIG.slots;
+  return owned(state, offer.type) ? !!mergeTarget(state, offer.type) : state.units.length < slotCount(state);
 }
 
 /** Tier a unit of `type` reaches when the player buys one more part (0 = no new tier with this part). */

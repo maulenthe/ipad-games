@@ -36,4 +36,10 @@
 | Leitstand | Knoten im Ast Bahn. Je Stufe setzt du 2 Einheiten selbst (Start und Richtung). |
 | Bande | Spiegelwand im Feld. Einheiten prallen ab, Gegner laufen darum herum. |
 | Innenring | Ring um den Kern. Abpraller prallen daran ab. |
+| Kern-Art | Einer von sechs Kernen: Prisma, Magnet, Pendel, Bankhaus, Spiegel, Glutkern. Du wählst ihn auf dem Titel. |
+| Gefahr | Stufe 0 bis 5. Jede Stufe bringt eine Regel dazu. Ein Sieg öffnet die nächste Stufe. |
+| Kern-Splitter | Dauerhafte Währung. Jede Partie bringt sie. Du gibst sie im Archiv aus. |
+| Archiv | Dauerhafte Boni zwischen den Partien. |
+| Tresor | Archiv-Eintrag. Öffnet die legendären Module im Shop. |
+| Endlos | Die Partie nach dem Sieg in Welle 20. Sie endet erst, wenn der Kern fällt. |
 | Sold | Licht nach jeder Welle (Knoten im Ast Wirtschaft). |

@@ -1,7 +1,7 @@
 // Bots for balance tests. A bot is a function (state) => void that acts in the workshop through applyAction.
 import { applyAction } from '../src/sim/actions.js';
 import { step } from '../src/sim/step.js';
-import { createState } from '../src/sim/state.js';
+import { createState, slotCount } from '../src/sim/state.js';
 import { CONFIG } from '../src/config.js';
 import { random } from '../src/engine/rng.js';
 import { canBuy, owned, rerollCost } from '../src/sim/shop.js';
@@ -37,21 +37,22 @@ export function goodBot(prefer = ['orbiter', 'weaver', 'hunter', 'gunner', 'shut
       applyAction(state, { type: 'pick', i: state.cards.indexOf(want) });
     }
     const tags = () => new Set(state.units.flatMap(u => CONFIG.units[u.type].tags));
+    const slots = slotCount(state); // the board is "standing" two slots before it is full, "full" one slot before
     for (let n = 0; n < 30; n++) {
       const open = state.shop.offers.map((o, i) => ({ o, i })).filter(({ i }) => canBuy(state, i));
       const units = open.filter(({ o }) => o.kind === 'unit');
-      const fresh = units.filter(({ o }) => !owned(state, o.type) && !(helper(o.type) && state.units.length < 5))
+      const fresh = units.filter(({ o }) => !owned(state, o.type) && !(helper(o.type) && state.units.length < slots - 1))
         .sort((a, b) => prefer.indexOf(a.o.type) - prefer.indexOf(b.o.type));
       const parts = units.filter(({ o }) => owned(state, o.type)).sort((a, b) => prefer.indexOf(a.o.type) - prefer.indexOf(b.o.type));
       // A module is worth it when the board is standing and the module has a keyword of the board (or none: pure power).
       const have = tags();
       // It never takes a module that costs a large part of the core or an offer of the shop.
-      const mods = open.filter(({ o }) => o.kind === 'mod' && state.units.length >= 4 && o.type !== 'loan' && o.type !== 'stock'
+      const mods = open.filter(({ o }) => o.kind === 'mod' && state.units.length >= slots - 2 && o.type !== 'loan' && o.type !== 'stock'
         && !((CONFIG.modules[o.type].fx.coreHp || 0) < -12) && !((CONFIG.modules[o.type].fx.offers || 0) < 0)
         && (CONFIG.modules[o.type].tags.length === 0 || CONFIG.modules[o.type].tags.some(t => have.has(t) || t === 'kern' || t === 'licht')));
       const pick = fresh[0] ?? parts[0] ?? mods[0];
       // The tree takes what is left on a full board: power first, then interest (cheap nodes first).
-      const node = state.units.length >= 5 && !pick && tree.find(id => canUpgrade(state, id) && state.light - nodeCost(state, id) >= 10);
+      const node = state.units.length >= slots - 1 && !pick && tree.find(id => canUpgrade(state, id) && state.light - nodeCost(state, id) >= 10);
       if (pick) applyAction(state, { type: 'buy', i: pick.i });
       else if (node) applyAction(state, { type: 'tree', id: node });
       else if (state.light >= rerollCost(state) + 16) applyAction(state, { type: 'reroll' });
@@ -60,9 +61,9 @@ export function goodBot(prefer = ['orbiter', 'weaver', 'hunter', 'gunner', 'shut
   };
 }
 
-/** Plays a whole run. Returns { won, wave, hp, light, hpByWave }. */
-export function playRun(seed, bot, { maxTicks = 60 * 240 } = {}) {
-  const state = createState(seed);
+/** Plays a whole run (options: core, danger, archive). Returns { won, wave, hp, light, hpByWave }. */
+export function playRun(seed, bot, { maxTicks = 60 * 240, core = 'prisma', danger = 0, archive = {} } = {}) {
+  const state = createState(seed, { core, danger, archive });
   const hpByWave = [];
   while (state.phase === 'shop' || state.phase === 'level') {
     bot(state);

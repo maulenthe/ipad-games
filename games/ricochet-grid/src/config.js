@@ -2,7 +2,7 @@
 // Distances are field pixels (the field is 1200 × 840), speeds are pixels per second, times are seconds.
 
 export const CONFIG = {
-  version: '0.6.5',
+  version: '0.7.0',
   tickRate: 60,
 
   field: { w: 1200, h: 840, cell: 40 },
@@ -273,6 +273,56 @@ export const CONFIG = {
   homeArea: { top: 0.06, bottom: 0.6, side: 0.04 },
   // Wager before a wave: more enemies for more light from this wave.
   wager: { enemies: 0.3, light: 0.5 },
+
+  // Six cores (like characters): a strong advantage, a clear drawback. Two are free; `need` names the feat that opens one.
+  // `start` = units of a new run (default: one start unit) · `ban` = types the shop never offers · `bias` = types it offers more often.
+  // fx = effect deltas (sim/mods.js). `@path` keys count for units on that kind of path (bounce, orbit, line, eight).
+  cores: {
+    prisma: { name: 'Prisma', plus: 'Ausgewogen.', minus: 'Kein Nachteil.', fx: {} },
+    magnet: { name: 'Magnet', plus: 'Doppelter Sammel-Radius.', minus: '−15 % Schaden.', fx: { collect: 1, 'dmg.all': -0.15 } },
+    pendel: { name: 'Pendel', need: 'boss', plus: 'Zwei Pendler zum Start. Achsen: +60 % Tempo.', minus: 'Alle anderen: −15 % Schaden.',
+      start: ['shuttle', 'shuttle'], bias: { shuttle: 3, lancer: 4 },
+      fx: { 'speed@line': 0.6, 'dmg@bounce': -0.15, 'dmg@orbit': -0.15, 'dmg@eight': -0.15 } },
+    bank: { name: 'Bankhaus', need: 'rich', plus: 'Doppelte Zinsen.', minus: 'Nur 4 Plätze.', slots: 4, fx: { interestCap: 5, interestPer: 5 } },
+    spiegel: { name: 'Spiegel', need: 'win', plus: 'Zwei Banden gratis. Abpraller +20 % Schaden.', minus: 'Kein Orbiter, kein Pulsar.', ban: ['orbiter', 'pulsar'], swap: 'hunter', fx: { walls: 2, 'dmg.abprall': 0.2 } },
+    glut: { name: 'Glutkern', need: 'danger', plus: 'Der Kern schießt selbst.', minus: 'Halbe Integrität.', fx: { coreHp: -50, coreGun: 1 } },
+  },
+  feats: {
+    boss: { text: 'Besiege den Rammbock', wave: 10 },
+    rich: { text: 'Sammle 300 Licht in einer Partie', light: 300 },
+    win: { text: 'Gewinne eine Partie' },
+    danger: { text: 'Gewinne auf Gefahr 1' },
+  },
+  // Glutkern: the core fires at the nearest enemy. The shot grows with the wave.
+  coreGun: { range: 260, every: 0.8, shot: 4, speed: 700, growth: 0.09 },
+  // Danger levels 1–5: every level adds one rule to the ones below it. A level opens with a win one level lower (per core).
+  danger: {
+    rules: [
+      { name: 'Mehr Elite', text: 'Ab Welle 6 kommt in jeder Welle eine Elite dazu.' },
+      { name: 'Teuerung', text: 'Der Shop ist 15 % teurer.' },
+      { name: 'Eile', text: 'Gegner sind 12 % schneller.' },
+      { name: 'Zähigkeit', text: 'Gegner halten 25 % mehr aus.' },
+      { name: 'Doppelspitze', text: 'Welle 10 und 20 bringen einen zweiten Boss.' },
+    ],
+    eliteFrom: 6, price: 0.15, speed: 0.12, hp: 0.25,
+  },
+  // Endless (after a win): the last five waves repeat with more enemies; every fifth wave brings a boss.
+  endless: { rows: 5, more: 0.15, bossEvery: 5, winAdd: 2, winMax: 70 },
+  // Archive (lasting progress): core splinters from every run buy small boni. No value rises by more than 15 %.
+  // Splinters = cleared waves × perWave × (1 + danger × dangerShare), plus `win` for a won run.
+  archive: {
+    perWave: 1, win: 15, dangerShare: 0.5,
+    items: {
+      edge: { name: 'Schliff', text: 'Schaden', fx: 'dmg.all', step: 0.03, pct: true, costs: [10, 20, 35, 55] },
+      drive: { name: 'Antrieb', text: 'Tempo', fx: 'speed.all', step: 0.03, pct: true, costs: [10, 20, 35] },
+      hull: { name: 'Fassung', text: 'Integrität', fx: 'coreHp', step: 5, costs: [10, 20, 35] },
+      pull: { name: 'Sog', text: 'Sammel-Radius', fx: 'collect', step: 0.05, pct: true, costs: [8, 16, 28] },
+      seed: { name: 'Startlicht', text: 'Licht zum Start', fx: 'startLight', step: 3, costs: [8, 16, 28] },
+      cap: { name: 'Zinsfuß', text: 'Zins-Deckel', fx: 'interestCap', step: 1, costs: [15, 30] },
+      vault: { name: 'Tresor', text: 'Legendäre Module im Shop', fx: 'legend', step: 1, costs: [40] },
+      fourth: { name: 'Vierte Karte', text: 'Karten je Level-up', fx: 'cards', step: 1, costs: [45] },
+    },
+  },
 
   // Title screen: a quiet show match behind the title.
   demo: { units: ['runner', 'orbiter', 'gunner', 'runner'], wave: 4 },

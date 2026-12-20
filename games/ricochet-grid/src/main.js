@@ -8,6 +8,7 @@ import { recalc, placeable } from './sim/mods.js';
 import { respaceOrbit, mergeTarget } from './sim/shop.js';
 import { step, beginWave } from './sim/step.js';
 import { setEmitter } from './sim/events.js';
+import { finishRun, coreOpen, dangerOpen, buyArchive } from './sim/meta.js';
 import { createRenderer, HANDLE } from './render.js';
 import { createFx } from './fx.js';
 import { createUi } from './ui.js';
@@ -18,6 +19,9 @@ const fx = createFx();
 const saver = createSaver(CONFIG.save.slug);
 setEmitter(fx.on);
 
+const meta = saver.loadMeta();        // lasting progress: archive, open cores, records
+const pick = { ...meta.last };        // core and danger level of the next run
+const NONE = { gain: 0, cores: [], danger: -1, record: false };
 let state = null;
 let mode = 'title';      // title | game
 let speed = 1, paused = false, time = 0, lastFrame = performance.now(), endTimer = 0;
@@ -44,16 +48,23 @@ function toTitle() {
   fx.reset();
   state = demoState();
   ui.setMode('title');
-  ui.title(!!saver.load());
+  ui.title(!!saver.load(), meta, pick);
 }
 
 function startGame(loaded) {
   clearTimeout(endTimer);
   mode = 'game'; paused = false;
   fx.reset();
-  state = loaded ?? createState((Math.random() * 1e9) | 0);
+  if (!loaded) { // the choice on the title is the start of the next run, too
+    if (!coreOpen(meta, pick.core)) pick.core = 'prisma';
+    pick.danger = Math.min(pick.danger, dangerOpen(meta, pick.core));
+    meta.last = { ...pick };
+    saver.saveMeta(meta);
+  }
+  state = loaded ?? createState((Math.random() * 1e9) | 0, { core: pick.core, danger: pick.danger, archive: meta.archive });
   ui.clear();
-  if (state.phase === 'level') enterLevel(); else enterShop();
+  if (state.phase === 'won') { ui.setMode('end'); ui.end(state, NONE); } // a won run waits for "Endlos" or a new run
+  else if (state.phase === 'level') enterLevel(); else enterShop();
 }
 
 function enterShop() {
@@ -78,7 +89,17 @@ function dispatch(action) {
 
 function act(name, arg, el) {
   switch (name) {
-    case 'new': saver.clear(); startGame(null); break;
+    case 'new': if (!coreOpen(meta, pick.core)) break; saver.clear(); startGame(null); break;
+    // Title: core and danger of the next run, the archive.
+    case 'core': pick.core = arg; pick.danger = Math.min(pick.danger, coreOpen(meta, arg) ? dangerOpen(meta, arg) : 0); ui.title(!!saver.load(), meta, pick); break;
+    case 'danger': if (arg <= dangerOpen(meta, pick.core)) { pick.danger = arg; ui.title(!!saver.load(), meta, pick); } break;
+    case 'archive': ui.archive(meta); break;
+    case 'buyArchive': if (buyArchive(meta, arg)) { saver.saveMeta(meta); ui.archive(meta); } break;
+    case 'back': ui.title(!!saver.load(), meta, pick); break;
+    case 'endless':
+      if (!dispatch({ type: 'endless' })) break;
+      if (state.phase === 'level') enterLevel(); else enterShop();
+      break;
     case 'resume': startGame(saver.load()); break;
     case 'quit': toTitle(); break;
     case 'reload': location.reload(); break;
@@ -115,7 +136,7 @@ function act(name, arg, el) {
     case 'pause':
       if (mode !== 'game' || state.phase !== 'wave') break;
       paused = !paused;
-      if (paused) ui.pause(); else ui.clear();
+      if (paused) ui.pause(state); else ui.clear();
       break;
   }
 }
@@ -124,9 +145,12 @@ function phaseChanged() {
   if (mode === 'title') { beginWave(state); return; }
   if (state.phase === 'shop') { enterShop(); return; }
   if (state.phase === 'level') { enterLevel(); return; }
-  saver.clear();
+  // The run is over (or won): its core splinters go to the archive at once. A won run stays saved – it may go on.
+  const result = finishRun(meta, state);
+  saver.saveMeta(meta);
+  if (state.phase === 'won') saver.save(state); else saver.clear();
   ui.setMode('end');
-  endTimer = setTimeout(() => ui.end(state), state.phase === 'lost' ? 900 : 400);
+  endTimer = setTimeout(() => ui.end(state, result), state.phase === 'lost' ? 900 : 400);
 }
 
 const loop = createLoop({
@@ -228,8 +252,15 @@ toTitle();
 loop.start();
 
 // Debug and smoke hook (scripts/smoke.mjs). Side-effect free for players.
-window.__game = { get state() { return state; }, act, fx, ui, get paused() { return paused; } };
+window.__game = { get state() { return state; }, act, fx, ui, meta, pick, get paused() { return paused; } };
 window.__smoke = () => {
+  // Title: six cores, six danger levels; the archive lists its eight items and leads back.
+  if (document.querySelectorAll('.core').length !== 6 || document.querySelectorAll('.lvl').length !== 6) throw new Error('The title does not show six cores and six danger levels');
+  document.querySelector('[data-act="archive"]').click();
+  if (document.querySelectorAll('.item').length !== 8) throw new Error('The archive does not show eight items');
+  document.querySelector('[data-act="back"]').click();
+  if (!document.querySelector('.title')) throw new Error('The archive does not lead back to the title');
+  pick.core = 'prisma'; pick.danger = 0;
   act('new');
   if (state.phase !== 'shop' || state.units.length !== 1) throw new Error('A new run must open the workshop with one unit');
   // The first offers hold a twin of the start unit: its card must show the merge with before -> after.

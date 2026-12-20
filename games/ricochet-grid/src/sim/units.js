@@ -285,6 +285,25 @@ export function unitActs(state, u, slot) {
   }
 }
 
+/** Glutkern: the core fires at the nearest enemy in its reach. */
+export function coreFires(state) {
+  const rt = state.rt, G = CONFIG.coreGun;
+  if (--rt.gunCd > 0) return;
+  let nearest = null, best = G.range * G.range;
+  for (let i = 0; i < rt.top; i++) {
+    const e = rt.enemies[i];
+    if (!e.alive) continue;
+    const dx = e.x - CX, dy = e.y - CY, d2 = dx * dx + dy * dy;
+    if (d2 < best) { best = d2; nearest = e; }
+  }
+  if (!nearest) { rt.gunCd = 0; return; }
+  const m = rt.m, ang = Math.atan2(nearest.y - CY, nearest.x - CX);
+  rt.gunCd = Math.round((G.every / Math.max(0.2, 1 + (m.rate || 0))) * CONFIG.tickRate);
+  const dmg = G.shot * (1 + G.growth * (state.wave - 1)) * Math.max(0.1, 1 + (m['dmg.all'] || 0)) * Math.max(0.1, 1 + (m.shot || 0));
+  fire(state, CX, CY, ang, G.speed, dmg, CONFIG.shotLife, m.pierce || 0, 0);
+  emit('shot', CX, CY, ang, -1);
+}
+
 /** Walls of light and anchor fields burn every enemy that touches them (one burn per unit and check). */
 export function burn(state) {
   const rt = state.rt;

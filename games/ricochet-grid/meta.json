@@ -2,6 +2,6 @@
   "slug": "ricochet-grid",
   "title": "Ricochet Grid",
   "tagline": "Verteidige den Kern mit Licht-Einheiten, die über das Gitter jagen und am Rand abprallen.",
-  "version": "0.6.5",
-  "status": "Im Bau – Spiel 4 (v0.6: zehn Gegner, Endboss, 43 Module)"
+  "version": "0.7.0",
+  "status": "Im Bau – Spiel 4 (v0.7: sechs Kerne, Archiv, Gefahr 0–5, Endlos)"
 }

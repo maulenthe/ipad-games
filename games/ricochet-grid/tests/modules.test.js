@@ -32,8 +32,8 @@ test('43 modules in four rarities; legendary modules come from wave 9 on only', 
   const legend = Object.keys(M).filter(id => M[id].rarity === 3);
   assert.equal(legend.length, 3);
   assert.ok(legend.every(id => M[id].once));
-  const seen = (wave) => {
-    const s = createState(9);
+  const seen = (wave, archive = { vault: 1 }) => {
+    const s = createState(9, { archive });
     s.wave = wave; s.light = 0;
     const got = new Set();
     for (let i = 0; i < 400; i++) { rollShop(s); for (const o of s.shop.offers) if (o.kind === 'mod') got.add(o.type); }
@@ -41,6 +41,7 @@ test('43 modules in four rarities; legendary modules come from wave 9 on only', 
   };
   assert.equal(seen(8), 0);
   assert.ok(seen(16) >= 2);
+  assert.equal(seen(16, {}), 0, 'legendary modules wait in the archive until the Tresor is open');
 });
 
 test('Kurve: a bouncer turns as it flies and keeps its speed; the preview follows the curve', () => {

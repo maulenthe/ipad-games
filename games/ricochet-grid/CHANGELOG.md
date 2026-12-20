@@ -1,5 +1,12 @@
 # Changelog Ricochet Grid
 
+## v0.7.0 – 2026-12-20
+- **Sechs Kerne:** Prisma (ausgewogen) und Magnet (doppelter Sammel-Radius, −20 % Schaden) sind frei. Pendel, Bankhaus, Spiegel und Glutkern öffnen sich durch Erfolge: Rammbock besiegen, 300 Licht in einer Partie sammeln, gewinnen, auf Gefahr 1 gewinnen. Jeder Kern hat einen starken Vorteil und einen klaren Nachteil.
+- **Gefahr 0–5:** Ein Sieg öffnet die nächste Stufe für diesen Kern. Jede Stufe bringt eine Regel dazu: mehr Elite, teurerer Shop, schnellere Gegner, zähere Gegner, ein zweiter Boss. Der Titel zeigt je Kern die höchste geschaffte Stufe.
+- **Archiv:** Jede Partie bringt Kern-Splitter, mehr für späte Wellen und höhere Gefahr. Im Archiv kaufst du kleine dauerhafte Boni (höchstens +15 %), den Tresor (legendäre Module im Shop) und die vierte Karte beim Level-up.
+- **Endlos:** Nach dem Sieg geht die Partie auf Wunsch weiter. Die Wellen wachsen, jede fünfte bringt einen Boss. Der Rekord zählt je Kern.
+- **Titel:** Die sechs Kerne als Karten über dem Kern der Schau-Partie, darunter Gefahr und ein Knopf.
+
 ## v0.6.5 – 2026-12-20
 - **16 neue Module, jetzt 43.** Bahn-Form: **Kurve** (Abpraller fliegen Bögen, die Vorschau zeigt sie) und **Zielsuche**. Abprall: **Aufladung** (jeder Abprall macht den nächsten Stoß härter) und **Zwillingsfunke** (zwei Funken je Abprall). Dazu Echo, Fernrohr, Zunder, Resonanz, Bollwerk.
 - **Wirtschaft:** Goldrand (Licht am Rand ist mehr wert), Zehnt (Zins schon je 8 Licht), Schlussverkauf (billiger, ein Angebot weniger), Versicherung (Licht nach einer Welle mit Treffer).

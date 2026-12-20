@@ -2,7 +2,7 @@
 // drawing a line three times with 'lighter' – no shadowBlur and no filter inside the frame loop (ART.md).
 import { CONFIG } from './config.js';
 import { THEME } from './theme.js';
-import { UNIT_GLYPH, ENEMY_GLYPH, ENEMY_LINE, KEY_GLYPH, NODE_GLYPH, hexagon, tierMarks } from './glyphs.js';
+import { UNIT_GLYPH, ENEMY_GLYPH, ENEMY_LINE, KEY_GLYPH, NODE_GLYPH, CORE_MARK, ARCHIVE_GLYPH, hexagon, tierMarks } from './glyphs.js';
 import { advance, touch } from './sim/units.js';
 import { placeable } from './sim/mods.js';
 import { nodeInfo } from './sim/tree.js';
@@ -143,7 +143,7 @@ export function createRenderer(canvas) {
     // Workshop: the edges of the next wave glow, three chevrons point inwards.
     if (shop) {
       const pulse = 0.55 + 0.25 * Math.sin(time * 2.2);
-      const edges = waveDef(state.wave).edges;
+      const edges = waveDef(state.wave, state.danger).edges;
       ctx.beginPath();
       for (let i = 0; i < edges.length; i++) {
         const e = EDGES.indexOf(edges[i]);
@@ -189,8 +189,10 @@ export function createRenderer(canvas) {
     const r = CONFIG.core.r;
     const breath = 0.5 + 0.5 * Math.sin((time * TAU) / 3);
     const dead = state.phase === 'lost';
-    if (!dead) {
-      ctx.beginPath(); hexagon(ctx, CX, CY, r * (0.42 + 0.1 * breath));
+    if (!dead) { // the mark of the core breathes (Prisma: a small hexagon, as before)
+      ctx.beginPath();
+      if (state.kind === 'prisma') hexagon(ctx, CX, CY, r * (0.42 + 0.1 * breath));
+      else { const z = 2 + 0.25 * breath; ctx.translate(CX, CY); ctx.scale(z, z); CORE_MARK[state.kind](ctx); ctx.setTransform(k, 0, 0, k, ox, oy); }
       ctx.strokeStyle = THEME.ion; ctx.globalAlpha = 0.25 + 0.35 * breath; ctx.lineWidth = 1.5; ctx.stroke();
       ctx.globalAlpha = 1;
     }
@@ -492,7 +494,7 @@ export function createRenderer(canvas) {
     const c = document.createElement('canvas');
     c.width = c.height = px * 2;
     const g = c.getContext('2d');
-    const enemy = kind === 'enemy', mod = kind === 'mod', node = kind === 'node', r = enemy ? CONFIG.enemies[type].r : 12;
+    const enemy = kind === 'enemy', mod = kind === 'mod', node = kind === 'node', core = kind === 'core', r = enemy ? CONFIG.enemies[type].r : 12;
     const zoom = (px * 2 * 0.3) / Math.max(r, 9);
     const boss = enemy && CONFIG.enemies[type].rose;
     const tag = mod ? CONFIG.modules[type].tags[0] ?? 'none' : node && nodeInfo(type).branch === 'geld' ? 'licht' : '';
@@ -506,6 +508,8 @@ export function createRenderer(canvas) {
     if (tier > 1) tierMarks(g, tier, 17);
     if (mod) KEY_GLYPH[tag](g);
     else if (node) NODE_GLYPH[type](g);
+    else if (core) { hexagon(g, 0, 0, 11.5); CORE_MARK[type](g); }
+    else if (kind === 'archive') ARCHIVE_GLYPH[type](g);
     else { g.rotate(-Math.PI / 2); if (enemy) ENEMY_GLYPH[type](g, r); else UNIT_GLYPH[type](g); }
     g.strokeStyle = color; g.lineWidth = line; g.shadowColor = color; g.shadowBlur = px * 0.3;
     g.stroke(); g.shadowBlur = 0; g.strokeStyle = hot; g.lineWidth = line * 0.4; g.stroke();

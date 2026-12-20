@@ -1,11 +1,12 @@
 // Every player action goes through applyAction(state, action) and returns true when it took effect.
 import { buy, sell, sellModule, reroll, toggleLock } from './shop.js';
-import { beginWave, pick, toShop } from './step.js';
+import { beginWave, pick, toShop, goEndless } from './step.js';
 import { upgrade } from './tree.js';
 import { placeUnit, placeBand } from './place.js';
 
 export function applyAction(state, action) {
   if (state.phase === 'level') return action.type === 'pick' ? pick(state, action.i) : false;
+  if (state.phase === 'won') return action.type === 'endless' ? goEndless(state) : false;
   if (state.phase !== 'shop') return false;
   switch (action.type) {
     case 'buy': return buy(state, action.i);

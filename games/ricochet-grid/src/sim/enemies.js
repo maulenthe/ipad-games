@@ -21,9 +21,9 @@ export function spawnAt(state, type, x, y, edge) {
   e.x = e.px = Math.min(W, Math.max(0, x)); e.y = e.py = Math.min(H, Math.max(0, y));
   const d = Math.hypot(CX - e.x, CY - e.y) || 1;
   e.dx = (CX - e.x) / d; e.dy = (CY - e.y) / d;
-  const grow = hpFactor(state.wave);
+  const grow = hpFactor(state.wave, state.danger);
   e.maxHp = e.hp = Math.ceil(def.hp * (def.boss ? 1 + (grow - 1) * CONFIG.bossGrowth : grow));
-  e.speed = def.speed * (1 + CONFIG.speedGrowth * (state.wave - 1)); e.r = def.r; e.flash = 0; e.burnt = 0; e.slowUntil = 0;
+  e.speed = def.speed * (1 + CONFIG.speedGrowth * (state.wave - 1)) * (state.danger >= 3 ? 1 + CONFIG.danger.speed : 1); e.r = def.r; e.flash = 0; e.burnt = 0; e.slowUntil = 0;
   e.mode = 0; e.timer = Math.round((def.wait || 0) * CONFIG.tickRate); e.charges = 0; e.struck = false;
   e.stuck = 0; e.detour = false; e.leap = !!def.leap; e.par = -1; e.carry = 0;
   e.spin = random(state) * Math.PI * 2;

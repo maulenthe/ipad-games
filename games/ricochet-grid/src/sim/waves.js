@@ -3,20 +3,42 @@ import { CONFIG } from '../config.js';
 import { random } from '../engine/rng.js';
 import { EDGES } from './state.js';
 
-export function waveDef(wave) {
-  const table = CONFIG.waveTable;
-  return table[Math.min(wave, table.length) - 1];
+const made = new Map(); // wave × danger -> row built from the table
+
+/**
+ * Row of a wave: { win, edges, mix }. Waves 1–20 come from the table; danger adds elites (level 1) and a second
+ * boss (level 5); endless waves repeat the last rows with more enemies and a boss every fifth wave.
+ */
+export function waveDef(wave, danger = 0) {
+  const table = CONFIG.waveTable, D = CONFIG.danger, X = CONFIG.endless;
+  if (wave <= table.length && !danger) return table[wave - 1];
+  const key = wave * 8 + danger;
+  if (made.has(key)) return made.get(key);
+  const past = wave - table.length;
+  const base = past > 0 ? table[table.length - 1 - X.rows + ((past - 1) % X.rows)] : table[wave - 1];
+  const mix = { ...base.mix };
+  let win = base.win;
+  if (past > 0) {
+    for (const t of Object.keys(mix)) mix[t] = Math.ceil(mix[t] * (1 + X.more * past));
+    win = Math.min(X.winMax, win + X.winAdd * past);
+    if (past % X.bossEvery === 0) { if (past % (2 * X.bossEvery) === 0) mix.anticore = 1; else mix.ram = 2; }
+  }
+  if (danger >= 1 && wave >= D.eliteFrom) mix.elite = (mix.elite || 0) + 1;
+  if (danger >= 5) { if (mix.ram) mix.ram++; if (mix.anticore) mix.ram = (mix.ram || 0) + 1; }
+  const row = { win, edges: base.edges, mix };
+  made.set(key, row);
+  return row;
 }
 
 /** Life factor of enemies in a wave. */
-export function hpFactor(wave) {
+export function hpFactor(wave, danger = 0) {
   const n = wave - 1;
-  return 1 + CONFIG.hpGrowth * n + CONFIG.hpGrowth2 * n * n;
+  return (1 + CONFIG.hpGrowth * n + CONFIG.hpGrowth2 * n * n) * (danger >= 4 ? 1 + CONFIG.danger.hp : 1);
 }
 
 /** Share of the normal drop chance in a wave, so that the wave stays inside its light budget. */
-export function dropScale(wave) {
-  const def = waveDef(wave), E = CONFIG.enemies;
+export function dropScale(wave, danger = 0) {
+  const def = waveDef(wave, danger), E = CONFIG.enemies;
   let sum = 0;
   for (const t of Object.keys(def.mix)) {
     if (E[t].bonus) continue; // an elite always drops its light, on top of the budget
@@ -37,7 +59,7 @@ export function edgePoint(edge, t, out) {
 
 /** List of { tick, type, edge, t } sorted by tick. Swarm enemies arrive in clumps. */
 export function planWave(state) {
-  const def = waveDef(state.wave);
+  const def = waveDef(state.wave, state.danger);
   const edges = [...def.edges].map(c => EDGES.indexOf(c));
   const ticks = def.win * CONFIG.tickRate;
   const plan = [];
