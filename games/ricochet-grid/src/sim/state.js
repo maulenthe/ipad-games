@@ -19,7 +19,8 @@ export function createRuntime() {
   return {
     enemies: pool(P.enemies, () => ({ alive: false, type: 'runner', x: 0, y: 0, px: 0, py: 0, dx: 0, dy: 0,
       hp: 0, maxHp: 0, speed: 0, r: 0, edge: 0, flash: 0, spin: 0, burnt: 0,
-      slowUntil: 0, mode: 0, timer: 0, charges: 0, struck: false, stuck: 0, detour: false, hitAt: new Int32Array(CONFIG.slots * 2) })),
+      slowUntil: 0, mode: 0, timer: 0, charges: 0, struck: false, stuck: 0, detour: false,
+      leap: false, par: -1, carry: 0, ring: 0, hitAt: new Int32Array(CONFIG.slots * 2) })),
     alive: 0,          // living enemies
     top: 0,            // highest used enemy index + 1
     shards: pool(P.shards, () => ({ alive: false, x: 0, y: 0, val: 0, born: 0 })),
@@ -37,6 +38,9 @@ export function createRuntime() {
     bounces: 0,        // bounces this wave (dynamo)
     lightMul: 1,       // wager: light from this wave counts more …
     lightBank: 0,      // … fractions wait here
+    inset: 0,          // Gegen-Kern: the frame has moved in by this much
+    jams: new Float32Array(24), jamN: 0,        // where the Störer stand (x/y pairs) …
+    jammed: new Uint8Array(CONFIG.slots),      // … and which units they slow right now
   };
 }
 
@@ -84,11 +88,11 @@ export function eightPoint(u, t) {
 }
 
 /** Half length of a line path: from the core along the axis to the frame. */
-export function lineReach(u) {
+export function lineReach(u, inset = 0) {
   const def = CONFIG.units[u.type];
   const { w, h } = CONFIG.field;
   const c = Math.abs(Math.cos(u.ha)), s = Math.abs(Math.sin(u.ha));
-  return Math.min(c > 1e-9 ? (w / 2 - def.r) / c : Infinity, s > 1e-9 ? (h / 2 - def.r) / s : Infinity);
+  return Math.min(c > 1e-9 ? (w / 2 - def.r - inset) / c : Infinity, s > 1e-9 ? (h / 2 - def.r - inset) / s : Infinity);
 }
 
 /** Sets the values of a unit from its tier and the effect table `m` (sim/mods.js). */

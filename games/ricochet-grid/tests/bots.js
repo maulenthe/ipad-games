@@ -29,7 +29,8 @@ export function randomBot(seed = 7) {
 export function goodBot(prefer = ['orbiter', 'weaver', 'hunter', 'gunner', 'shuttle', 'pulsar', 'runner', 'splitter', 'tracer', 'lancer', 'anchor', 'collector']) {
   const helper = (t) => t === 'anchor' || t === 'collector';
   const perks = ['dmg', 'speed', 'hull', 'rate', 'heal', 'burn', 'reach', 'cap', 'cash'];
-  const tree = ['schaden', 'tempo', 'deckel', 'huelle', 'takt', 'prall', 'umlauf', 'schild', 'kaliber', 'satz', 'sold', 'sog', 'dornen', 'glut'];
+  const tree = ['schaden', 'tempo', 'deckel', 'huelle', 'takt', 'prall', 'umlauf', 'schild', 'kaliber', 'satz', 'sold', 'sog', 'dornen', 'glut',
+    'rabatt', 'guss', 'suche', 'lese', 'wurf', 'einsatz', 'fuenf'];
   return (state) => {
     while (state.phase === 'level') {
       const want = state.core.hp < 0.5 * state.core.maxHp && state.cards.includes('heal') ? 'heal' : perks.find(id => state.cards.includes(id));

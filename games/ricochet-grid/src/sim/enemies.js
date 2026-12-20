@@ -23,13 +23,19 @@ export function spawnAt(state, type, x, y, edge) {
   e.dx = (CX - e.x) / d; e.dy = (CY - e.y) / d;
   const grow = hpFactor(state.wave);
   e.maxHp = e.hp = Math.ceil(def.hp * (def.boss ? 1 + (grow - 1) * CONFIG.bossGrowth : grow));
-  e.speed = def.speed; e.r = def.r; e.flash = 0; e.burnt = 0; e.slowUntil = 0;
+  e.speed = def.speed * (1 + CONFIG.speedGrowth * (state.wave - 1)); e.r = def.r; e.flash = 0; e.burnt = 0; e.slowUntil = 0;
   e.mode = 0; e.timer = Math.round((def.wait || 0) * CONFIG.tickRate); e.charges = 0; e.struck = false;
-  e.stuck = 0; e.detour = false;
+  e.stuck = 0; e.detour = false; e.leap = !!def.leap; e.par = -1; e.carry = 0;
   e.spin = random(state) * Math.PI * 2;
   e.hitAt.fill(-9999);
   rt.alive++;
   if (i >= rt.top) rt.top = i + 1;
+  if (def.bag) e.timer = -1; // a thief has no target yet
+  if (def.sats) { // the Gegen-Kern circles the core: its place is an angle and a distance
+    e.spin = Math.atan2(e.y - CY, e.x - CX); e.ring = d;
+    e.timer = Math.round(def.callEvery * CONFIG.tickRate);
+    callSats(state, e, i);
+  }
   return e;
 }
 
@@ -42,15 +48,28 @@ export function spawn(state, plan) {
   spawnAt(state, plan.type, point.x, point.y, plan.edge);
 }
 
+/** Fills the ring of satellites around the Gegen-Kern `e` (pool index `at`). */
+function callSats(state, e, at) {
+  const def = CONFIG.enemies[e.type];
+  for (let k = e.charges; k < def.sats; k++) {
+    const sat = spawnAt(state, 'sat', e.x, e.y, e.edge);
+    if (!sat) return;
+    sat.par = at; sat.spin = (k / def.sats) * Math.PI * 2;
+    e.charges++;
+  }
+}
+
 function dropLight(state, e) {
   const def = CONFIG.enemies[e.type];
-  const rt = state.rt, chance = def.lightChance * rt.dropScale;
-  if (chance < 1 && random(state) >= chance) return;
+  const rt = state.rt, chance = def.bonus ? 1 : def.lightChance * rt.dropScale;
+  // A thief drops its loot in any case; its own light follows the chance of the wave.
+  const val = e.carry + (chance < 1 && random(state) >= chance ? 0 : def.light);
+  if (val <= 0) return;
   let i = 0;
   while (i < rt.shards.length && rt.shards[i].alive) i++;
-  if (i === rt.shards.length) { rt.shards[0].val += def.light; return; } // pool full: the light is not lost
+  if (i === rt.shards.length) { rt.shards[0].val += val; return; } // pool full: the light is not lost
   const s = rt.shards[i];
-  s.alive = true; s.x = e.x; s.y = e.y; s.val = def.light; s.born = rt.waveTick;
+  s.alive = true; s.x = e.x; s.y = e.y; s.val = val; s.born = rt.waveTick;
   if (i >= rt.shardTop) rt.shardTop = i + 1;
 }
 
@@ -64,14 +83,30 @@ export function hurt(state, e, dmg, ang, burn = false) {
     dmg *= 1 - def.shield;
     if (!burn) emit('block', e.x, e.y, ang, 0);
   }
+  // Gegen-Kern: while a satellite lives, most of every blow is lost.
+  if (def.sats && e.charges > 0) dmg *= def.guarded;
   // Notstrom: a core in danger makes every blow harder.
   if (state.rt.m.surge && state.core.hp < state.core.maxHp * CONFIG.core.surgeBelow) dmg *= 1 + state.rt.m.surge;
   e.hp -= dmg;
   e.flash = burn ? 2 : 4;
-  if (e.hp > 0) { if (!burn) emit('hit', e.x, e.y, ang, 0); return; }
+  if (e.hp > 0) {
+    if (!burn) emit('hit', e.x, e.y, ang, 0);
+    // Every quarter of its life lost: the frame closes in by one step and the satellites return.
+    if (def.stages && e.mode < def.stages && e.hp <= e.maxHp * (1 - (e.mode + 1) / (def.stages + 1))) {
+      e.mode++;
+      state.rt.inset = e.mode * CONFIG.shrink;
+      callSats(state, e, state.rt.enemies.indexOf(e));
+      emit('shrink', e.x, e.y, e.mode, state.rt.inset);
+    }
+    return;
+  }
   e.alive = false;
   state.rt.alive--;
   state.stats.kills++;
+  if (e.par >= 0) { // a satellite falls: its Gegen-Kern loses cover
+    const boss = state.rt.enemies[e.par];
+    if (boss.alive && boss.charges > 0) boss.charges--;
+  }
   dropLight(state, e);
   emit(def.boss ? 'bossDown' : 'kill', e.x, e.y, ang, e.r);
   if (def.split) { // two halves walk on, side by side
@@ -133,13 +168,75 @@ function moveBoss(state, e, def) {
   }
 }
 
+/** The Gegen-Kern circles the core and spirals in. It calls help in turns; at the core it strikes once and is gone. */
+function moveAnticore(state, e, def) {
+  const rt = state.rt;
+  e.ring -= (e.ring > def.hold ? def.sink * 30 : def.sink) * DT; // it comes in fast, then sinks slowly
+  e.spin += def.turn * DT;
+  // It stays inside the frame it has closed itself (so every path can still reach it).
+  const lo = e.ring > def.hold ? 0 : rt.inset + e.r + 10;
+  e.x = Math.min(W - lo, Math.max(lo, CX + Math.cos(e.spin) * e.ring));
+  e.y = Math.min(H - lo, Math.max(lo, CY + Math.sin(e.spin) * e.ring));
+  e.dx = -Math.sin(e.spin); e.dy = Math.cos(e.spin);
+  if (--e.timer <= 0) {
+    e.timer = Math.round(def.callEvery * CONFIG.tickRate);
+    const type = def.call[Math.floor(rt.waveTick / e.timer) % def.call.length];
+    for (let k = 0; k < def.callCount && rt.alive < CONFIG.pool.enemies - 8; k++) {
+      spawnAt(state, type, e.x + (random(state) - 0.5) * 90, e.y + (random(state) - 0.5) * 90, e.edge);
+    }
+    emit('bossStop', e.x, e.y, e.edge, 0);
+  }
+  if (e.ring < CONFIG.core.r + e.r) { e.alive = false; rt.alive--; hitCore(state, e, def.hit); }
+}
+
+/** A thief walks to the nearest light, takes it, and flees to the frame with a full bag. Returns false while it has nothing to do. */
+function moveThief(state, e, def, dist) {
+  const rt = state.rt;
+  if (e.mode === 0) {
+    let s = e.timer >= 0 ? rt.shards[e.timer] : null;
+    if (!s || !s.alive) { // look for the nearest light (only when the last target is gone)
+      let best = Infinity;
+      e.timer = -1; s = null;
+      for (let i = 0; i < rt.shardTop; i++) {
+        const o = rt.shards[i];
+        if (!o.alive) continue;
+        const d2 = (o.x - e.x) * (o.x - e.x) + (o.y - e.y) * (o.y - e.y);
+        if (d2 < best) { best = d2; e.timer = i; s = o; }
+      }
+    }
+    if (s) {
+      const dx = s.x - e.x, dy = s.y - e.y, d = Math.hypot(dx, dy) || 1;
+      if (d < e.r + dist) { s.alive = false; e.carry += s.val; e.timer = -1; emit('steal', s.x, s.y, 0, s.val); if (++e.charges >= def.bag) e.mode = 1; }
+      else { e.dx = dx / d; e.dy = dy / d; e.x += e.dx * dist; e.y += e.dy * dist; }
+      return true;
+    }
+    if (!e.carry) { // nothing to take: it walks to the core like everyone else
+      const d = Math.hypot(CX - e.x, CY - e.y) || 1;
+      e.dx = (CX - e.x) / d; e.dy = (CY - e.y) / d;
+      return false;
+    }
+    e.mode = 1;
+  }
+  if (e.mode === 1) { // away from the core, straight to the frame
+    const d = Math.hypot(e.x - CX, e.y - CY) || 1;
+    e.dx = (e.x - CX) / d; e.dy = (e.y - CY) / d; e.mode = 2;
+  }
+  e.x += e.dx * dist; e.y += e.dy * dist;
+  if (e.x < 0 || e.x > W || e.y < 0 || e.y > H) {
+    e.alive = false; rt.alive--;
+    state.last.stolen += e.carry;
+    emit('stolen', e.x, e.y, 0, e.carry);
+  }
+  return true;
+}
+
 /**
  * Mirror walls: an enemy that walks into one slides along it to the nearer end. Returns true when it did.
  * An enemy that has slid for too long breaks through (so a closed ring of walls can never hold a wave forever).
  */
 function walkAround(state, e, dist) {
   const B = CONFIG.band;
-  if (e.stuck >= B.stuck) return false;
+  if (e.stuck >= B.stuck || e.leap) return false;
   for (let b = 0; b < state.bands.length; b++) {
     const band = state.bands[b], ang = band.a * B.step, tx = Math.cos(ang), ty = Math.sin(ang);
     let along = (e.x - band.x) * tx + (e.y - band.y) * ty;
@@ -158,6 +255,7 @@ function walkAround(state, e, dist) {
 export function moveEnemies(state) {
   const rt = state.rt;
   const coreR = CONFIG.core.r;
+  rt.jamN = 0;
   // Anchor fields slow enemies; the strongest field counts.
   let fields = 0;
   for (const u of state.units) {
@@ -171,12 +269,26 @@ export function moveEnemies(state) {
     const def = CONFIG.enemies[e.type];
     e.px = e.x; e.py = e.y;
     if (e.flash > 0) e.flash--;
+    if (def.sats) { moveAnticore(state, e, def); continue; }
     if (def.boss) { moveBoss(state, e, def); continue; }
+    if (e.par >= 0) { // a satellite rides around its Gegen-Kern; without it, it heads for the core
+      const boss = rt.enemies[e.par], bd = CONFIG.enemies[boss.type];
+      if (boss.alive && bd.sats) {
+        e.spin += bd.satTurn * DT;
+        e.x = boss.x + Math.cos(e.spin) * bd.satRing; e.y = boss.y + Math.sin(e.spin) * bd.satRing;
+        continue;
+      }
+      e.par = -1;
+      const d = Math.hypot(CX - e.x, CY - e.y) || 1;
+      e.dx = (CX - e.x) / d; e.dy = (CY - e.y) / d;
+    }
+    if (def.jam && rt.jamN < rt.jams.length / 2) { rt.jams[rt.jamN * 2] = e.x; rt.jams[rt.jamN * 2 + 1] = e.y; rt.jamN++; }
     let keep = e.slowUntil > rt.waveTick ? CONFIG.slowShare : 1;
     for (let f = 0; f < fields; f++) {
       const dx = e.x - fieldX[f], dy = e.y - fieldY[f];
       if (dx * dx + dy * dy < fieldR2[f] && fieldKeep[f] < keep) keep = fieldKeep[f];
     }
+    if (def.bag && moveThief(state, e, def, e.speed * keep * DT)) continue;
     if (!walkAround(state, e, e.speed * keep * DT)) {
       if (e.detour) { // past the wall: head for the core again
         const d = Math.hypot(CX - e.x, CY - e.y) || 1;

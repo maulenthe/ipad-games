@@ -25,6 +25,7 @@ export function createFx() {
     lost: 9,
     gained: 0,          // light collected since the HUD last looked (for the counter pulse)
     thin: false,        // true at 2× speed: half the particles
+    inset: 0,           // how far the frame has closed in (eased towards state.rt.inset)
   };
 
   function burst(n, x, y, ang, spread, lo, hi, kind, life) {
@@ -64,7 +65,10 @@ export function createFx() {
       case 'block': burst(3, x, y, a + Math.PI, 1.4, 120, 260, 1, 0.16); break;
       case 'bossStop': burst(14, x, y, INWARD[a], 2.2, 80, 300, 3, 0.4); break;
       case 'bossDown': fx.freeze = 0.09; fx.boom = 0; fx.boomX = x; fx.boomY = y; burst(70, x, y, 0, Math.PI * 2, 100, 620, 3, 0.9); break;
-      case 'waveStart': fx.ring = 0; fx.trailCount = 0; break;
+      case 'waveStart': fx.ring = 0; fx.trailCount = 0; fx.inset = 0; break;
+      case 'steal': burst(4, x, y, 0, Math.PI * 2, 40, 140, 2, 0.3); break;
+      case 'stolen': burst(8, x, y, 0, Math.PI * 2, 60, 200, 2, 0.4); break;
+      case 'shrink': fx.boom = 0; fx.boomX = x; fx.boomY = y; fx.coreHit = 0.12; break; // the frame flashes, no jolt
       case 'lost': fx.lost = 0; burst(60, x, y, 0, Math.PI * 2, 80, 520, 1, 0.9); break;
     }
   };
@@ -78,6 +82,7 @@ export function createFx() {
     }
     fx.trailHead = (fx.trailHead + 1) % TRAIL;
     if (fx.trailCount < TRAIL) fx.trailCount++;
+    fx.inset += (state.rt.inset - fx.inset) * 0.1;
   };
 
   /** Once per frame with real seconds. */
@@ -102,7 +107,7 @@ export function createFx() {
     for (const f of fx.flies) f.t = 9;
     for (const p of fx.pulses) p.t = 9;
     for (const b of fx.beams) b.t = 9;
-    fx.boom = 9; fx.freeze = 0;
+    fx.boom = 9; fx.freeze = 0; fx.inset = 0;
   };
   fx.core = { x: CX, y: CY };
   return fx;

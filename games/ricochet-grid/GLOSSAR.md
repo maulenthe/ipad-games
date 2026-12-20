@@ -12,7 +12,14 @@
 | Stufe | Stärke einer Einheit, I bis IV. Striche unter dem Zeichen. |
 | Verschmelzen | Gleiche Einheiten werden eine stärkere Einheit. |
 | Teil | Eine gekaufte gleiche Einheit. 2 Teile = Stufe II, 4 = III, 8 = IV. |
-| Boss | Großer Gegner in Rosa. Welle 10 und 20: der Rammbock. |
+| Boss | Großer Gegner in Rosa. Welle 10: der Rammbock. Welle 20: der Gegen-Kern. |
+| Gegen-Kern | Boss der Welle 20. Kreist um den Kern, rückt den Rahmen nach innen. |
+| Trabant | Kleiner Ring am Gegen-Kern. Solange einer lebt, verliert der Gegen-Kern nur 30 % des Schadens. |
+| Springer | Gegner. Springt über Lichtwände und Banden. |
+| Löscher | Gegner. Löscht Lichtwände in seinem Kreis. |
+| Störer | Gegner. Einheiten in seinem Kreis sind langsamer. |
+| Dieb | Gegner. Stiehlt liegendes Licht und flieht zum Rand. |
+| Elite | Großer Gegner in Rosa. Lässt immer viel Licht fallen. |
 | Feld | Der Kreis um den Anker. Gegner darin sind langsamer. |
 | Faden | Die Linie zwischen Weber und Kern. Sie schneidet Gegner. |
 | Lichtwand | Die Spur des Spurlegers. Sie steht 5 Sekunden und brennt Gegner. |

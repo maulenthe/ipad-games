@@ -19,6 +19,7 @@ export function dropScale(wave) {
   const def = waveDef(wave), E = CONFIG.enemies;
   let sum = 0;
   for (const t of Object.keys(def.mix)) {
+    if (E[t].bonus) continue; // an elite always drops its light, on top of the budget
     const d = E[t], kids = d.split ? 2 * E[d.split].light * E[d.split].lightChance : 0;
     sum += def.mix[t] * (d.light * d.lightChance + kids);
   }
@@ -47,7 +48,7 @@ export function planWave(state) {
     const groups = Math.ceil(count / clump);
     for (let g = 0; g < groups; g++) {
       // Even spacing with a little jitter: the wave swells steadily, heavy enemies come in the later two thirds.
-      const from = type === 'brute' || type === 'shield' ? 0.3 : 0;
+      const from = CONFIG.enemies[type].late || 0;
       // A boss arrives early; a second one follows in the middle of the wave.
       if (CONFIG.enemies[type].boss) { plan.push({ tick: Math.floor(ticks * (0.08 + 0.45 * g)), type, edge: edges[Math.floor(random(state) * edges.length)], t: 0.25 + 0.5 * random(state), clump: false }); continue; }
       const at = from + (1 - from) * ((g + random(state) * 0.8) / groups);

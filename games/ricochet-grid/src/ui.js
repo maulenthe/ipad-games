@@ -224,7 +224,7 @@ export function createUi(root, { iconUrl, act }) {
       const last = state.last;
       const part = (label, n, sign = '+') => (n ? `<span class="label">${label}<span class="num">${sign}${n}</span></span>` : '');
       sum.innerHTML = last ? part('Gesammelt', last.collected) + part('Nachlese', last.swept) + part('Zins', last.interest)
-        + part('Bonus', last.extra) + part('Kredit', last.loan, '−') : '';
+        + part('Bonus', last.extra) + part('Kredit', last.loan, '−') + part('Gestohlen', last.stolen, '−') : '';
     },
 
     /** Bought: the card flies to its slot (a module: to its tab) in 220 ms, the target flashes white. Call after shop(). */

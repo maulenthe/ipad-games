@@ -1,5 +1,11 @@
 # Changelog Ricochet Grid
 
+## v0.6.0 – 2026-12-20
+- **Fünf neue Gegner**, jeder fragt eine andere Antwort ab: Der **Springer** springt über Lichtwände und Banden. Der **Löscher** löscht Lichtwände in seinem Kreis. Der **Störer** bremst Einheiten in seinem Kreis (sie flackern). Der **Dieb** läuft zu liegendem Licht, nimmt bis zu vier Stücke und flieht zum Rand; fällt er vorher, bleibt die Beute liegen. Die **Elite** ist groß, zäh und rosa; ihr Licht fällt immer.
+- **Endboss „Gegen-Kern“ in Welle 20:** ein eigener Kern, der um deinen Kern kreist und langsam näher kommt. Seine drei Trabanten fangen den größten Teil jedes Treffers ab. Bei jedem verlorenen Viertel rückt der Rahmen nach innen und die Trabanten kehren zurück. Erreicht er den Kern, schlägt er einmal hart zu.
+- Die Wellen 7 bis 20 sind neu gemischt. Gegner werden von Welle zu Welle etwas schneller.
+- Die Werkstatt zeigt gestohlenes Licht der letzten Welle. Heilung fällt kleiner aus (Flicken +4, Hülle +3, Reparatur +2).
+
 ## v0.5.0 – 2026-12-20
 - **Fähigkeitsbaum:** Reiter „Baum“ mit drei Ästen (Bahn, Kraft, Wirtschaft), je acht Knoten mit bis zu drei Stufen. Ein Knoten öffnet sich, wenn sein Vorgänger eine Stufe hat. Unten steht für den gewählten Knoten Vorher → Nachher und der Preis.
 - **Leitstand:** Je Stufe setzt du zwei Einheiten selbst. Im Reiter „Aufstellung“ ziehst du die Einheit an ihren Start und ihre Spitze in die Richtung. Die Bahn-Vorschau folgt dem Finger.

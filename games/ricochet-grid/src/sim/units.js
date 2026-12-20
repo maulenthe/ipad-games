@@ -80,24 +80,29 @@ function bounced(state, u, slot, side, x, y) {
 }
 
 export function moveUnit(state, u, slot) {
-  const def = CONFIG.units[u.type];
+  const def = CONFIG.units[u.type], rt = state.rt;
   u.px = u.x; u.py = u.y;
-  // Schwungrad: a short push after every bounce.
-  const push = u.boost > 0 ? (u.boost--, 1 + state.rt.m.bounceBoost) : 1;
+  // Schwungrad: a short push after every bounce. A Störer nearby takes most of the speed.
+  let push = u.boost > 0 ? (u.boost--, 1 + rt.m.bounceBoost) : 1;
+  rt.jammed[slot] = 0;
+  for (let j = 0; j < rt.jamN; j++) {
+    const dx = rt.jams[j * 2] - u.x, dy = rt.jams[j * 2 + 1] - u.y;
+    if (dx * dx + dy * dy < JAM2) { rt.jammed[slot] = 1; push *= CONFIG.jamShare; break; }
+  }
   if (def.path === 'orbit') {
-    u.oa += (u.spd / u.orbit) * DT;
+    u.oa += (u.spd / u.orbit) * push * DT;
     u.x = CX + Math.cos(u.oa) * u.orbit;
     u.y = CY + Math.sin(u.oa) * u.orbit;
     u.ang = u.oa + Math.PI / 2;
   } else if (def.path === 'line') {
-    const reach = lineReach(u);
+    const I = rt.inset, reach = lineReach(u, I);
     u.s += u.dir * u.spd * push * DT;
-    if (u.s > reach || u.s < -reach) {
-      u.s = u.dir * (2 * reach - Math.abs(u.s));
+    if (u.s * u.dir > reach) { // past the end of its axis (far past it when the frame has just closed in: then it only turns)
+      if (u.s * u.dir - reach < u.spd * push * DT + 1e-6) u.s = u.dir * (2 * reach - Math.abs(u.s));
       u.dir = -u.dir;
       const ex = CX + Math.cos(u.ha) * -u.dir * reach, ey = CY + Math.sin(u.ha) * -u.dir * reach;
-      const side = ey < def.r + 1 ? 0 : ey > H - def.r - 1 ? 2 : ex > CX ? 1 : 3;
-      bounced(state, u, slot, side, side === 1 ? W : side === 3 ? 0 : ex, side === 0 ? 0 : side === 2 ? H : ey);
+      const side = ey < I + def.r + 1 ? 0 : ey > H - I - def.r - 1 ? 2 : ex > CX ? 1 : 3;
+      bounced(state, u, slot, side, side === 1 ? W - I : side === 3 ? I : ex, side === 0 ? I : side === 2 ? H - I : ey);
     }
     u.x = CX + Math.cos(u.ha) * u.s;
     u.y = CY + Math.sin(u.ha) * u.s;
@@ -105,7 +110,7 @@ export function moveUnit(state, u, slot) {
   } else if (def.path === 'eight') {
     // Constant speed along the curve: the angle advances by speed / |dP/dt|.
     const dx = -Math.sin(u.oa) * def.eightW, dy = Math.cos(2 * u.oa) * def.eightH * 2;
-    u.oa += (u.spd / Math.max(40, Math.hypot(dx, dy))) * DT;
+    u.oa += (u.spd * push / Math.max(40, Math.hypot(dx, dy))) * DT;
     eightPoint(u, u.oa);
   } else {
     const side = advance(u, state, push);
@@ -113,6 +118,7 @@ export function moveUnit(state, u, slot) {
     u.ang = Math.atan2(u.vy, u.vx);
   }
 }
+const JAM2 = CONFIG.enemies.jammer.jam * CONFIG.enemies.jammer.jam;
 
 /** Where the last advance() touched something. */
 export const touch = { x: 0, y: 0 };
@@ -122,13 +128,15 @@ export const touch = { x: 0, y: 0 };
  * Returns what it touched (0–3 frame edge N E S W, 4 mirror wall, 5 inner ring) or -1. The path preview uses the same code.
  */
 export function advance(u, state, push = 1) {
-  const r = CONFIG.units[u.type].r, ox = u.x, oy = u.y;
+  const I = state.rt.inset, r = CONFIG.units[u.type].r + I, ox = u.x, oy = u.y;
   let side = -1;
   u.x += u.vx * push * DT; u.y += u.vy * push * DT;
-  if (u.x < r) { u.x = 2 * r - u.x; u.vx = -u.vx; side = 3; touch.x = 0; touch.y = u.y; }
-  else if (u.x > W - r) { u.x = 2 * (W - r) - u.x; u.vx = -u.vx; side = 1; touch.x = W; touch.y = u.y; }
-  if (u.y < r) { u.y = 2 * r - u.y; u.vy = -u.vy; side = 0; touch.x = u.x; touch.y = 0; }
-  else if (u.y > H - r) { u.y = 2 * (H - r) - u.y; u.vy = -u.vy; side = 2; touch.x = u.x; touch.y = H; }
+  // A unit turns back at the frame. Far outside (the frame has just closed in) it only turns and flies back in.
+  const sx = Math.abs(u.vx) * push * DT + 1e-6, sy = Math.abs(u.vy) * push * DT + 1e-6;
+  if (u.x < r && u.vx < 0) { if (r - u.x < sx) u.x = 2 * r - u.x; u.vx = -u.vx; side = 3; touch.x = I; touch.y = u.y; }
+  else if (u.x > W - r && u.vx > 0) { if (u.x - W + r < sx) u.x = 2 * (W - r) - u.x; u.vx = -u.vx; side = 1; touch.x = W - I; touch.y = u.y; }
+  if (u.y < r && u.vy < 0) { if (r - u.y < sy) u.y = 2 * r - u.y; u.vy = -u.vy; side = 0; touch.x = u.x; touch.y = I; }
+  else if (u.y > H - r && u.vy > 0) { if (u.y - H + r < sy) u.y = 2 * (H - r) - u.y; u.vy = -u.vy; side = 2; touch.x = u.x; touch.y = H - I; }
   for (let b = 0; b < state.bands.length; b++) {
     const band = state.bands[b], ang = band.a * CONFIG.band.step, tx = Math.cos(ang), ty = Math.sin(ang);
     const d0 = (oy - band.y) * tx - (ox - band.x) * ty, d1 = (u.y - band.y) * tx - (u.x - band.x) * ty; // signed distance to the wall line
@@ -265,14 +273,25 @@ export function unitActs(state, u, slot) {
 export function burn(state) {
   const rt = state.rt;
   if (rt.waveTick % CONFIG.wall.check !== 0) return;
-  for (let i = 0; i < rt.top; i++) rt.enemies[i].burnt = 0;
+  for (let i = 0; i < rt.top; i++) {
+    const e = rt.enemies[i], reach = e.alive ? CONFIG.enemies[e.type].erase : 0;
+    e.burnt = 0;
+    if (!reach) continue;
+    // Löscher: every wall of light in its reach goes out.
+    for (let w = 0; w < rt.walls.length; w++) {
+      const seg = rt.walls[w];
+      if (seg.until <= rt.waveTick) continue;
+      const dx = (seg.x1 + seg.x2) / 2 - e.x, dy = (seg.y1 + seg.y2) / 2 - e.y;
+      if (dx * dx + dy * dy < reach * reach) { seg.until = rt.waveTick; emit('erase', seg.x1, seg.y1, 0, 0); }
+    }
+  }
   for (let w = 0; w < rt.walls.length; w++) {
     const seg = rt.walls[w];
     if (seg.until <= rt.waveTick) continue;
     const bit = 1 << seg.slot;
     for (let i = 0; i < rt.top; i++) {
       const e = rt.enemies[i];
-      if (!e.alive || e.burnt & bit) continue;
+      if (!e.alive || e.leap || e.burnt & bit) continue; // a Springer leaps over the wall
       const reach = e.r + 3;
       if (segDist2(e.x, e.y, seg.x1, seg.y1, seg.x2, seg.y2) > reach * reach) continue;
       e.burnt |= bit;

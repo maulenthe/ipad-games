@@ -15,7 +15,7 @@ const CX = W / 2, CY = H / 2, TAU = Math.PI * 2;
 const SEGMENTS = 20;               // integrity ring
 const RIPPLE_TIME = 0.2, RIPPLE_RUN = 120;
 const PART_COLOR = [THEME.ember, THEME.ion, THEME.volt, THEME.rose];
-const FACES = { runner: 1, divider: 1, half: 1, shield: 1, ram: 1 }; // enemies that look where they walk
+const FACES = { runner: 1, divider: 1, half: 1, shield: 1, ram: 1, jumper: 1, thief: 1 }; // enemies that look where they walk
 export const path = new Float32Array(16); // scratch: preview polyline (x/y pairs)
 const probe = { type: 'weaver', x: 0, y: 0, ang: 0 }; // scratch: a point on the figure of eight
 
@@ -68,7 +68,7 @@ export function createRenderer(canvas) {
     for (const t of Object.keys(UNIT_GLYPH)) s.unit[t] = sprite(28, 2.2, THEME.ion, THEME.ionHot, UNIT_GLYPH[t]);
     for (const t of Object.keys(ENEMY_GLYPH)) {
       const r = CONFIG.enemies[t].r;
-      const boss = CONFIG.enemies[t].boss;
+      const boss = CONFIG.enemies[t].rose; // rose = elite and bosses only
       s.enemy[t] = sprite(r + 14, ENEMY_LINE[t], boss ? THEME.rose : THEME.ember, boss ? '#ffd0e2' : THEME.emberHot, (g) => ENEMY_GLYPH[t](g, r));
       s.flash[t] = sprite(r + 14, ENEMY_LINE[t] + 1, '#ffffff', '#ffffff', (g) => ENEMY_GLYPH[t](g, r));
     }
@@ -129,9 +129,13 @@ export function createRenderer(canvas) {
     ctx.globalAlpha = 1;
   }
 
-  function drawFrame(state, fx, time, shop) {
+  function drawFrame(state, fx, time, shop, I) {
     ctx.beginPath(); ctx.rect(1, 1, W - 2, H - 2);
     glowStroke(THEME.ionDim, THEME.ionDim, 1.5);
+    if (I > 0.5) { // Gegen-Kern: the frame has closed in
+      ctx.beginPath(); ctx.rect(1 + I, 1 + I, W - 2 - 2 * I, H - 2 - 2 * I);
+      glowStroke(THEME.rose, '#ffd0e2', 1.6, 0.9);
+    }
     // Workshop: the edges of the next wave glow, three chevrons point inwards.
     if (shop) {
       const pulse = 0.55 + 0.25 * Math.sin(time * 2.2);
@@ -157,12 +161,12 @@ export function createRenderer(canvas) {
     for (const r of fx.ripples) {
       if (r.t >= RIPPLE_TIME) continue;
       const p = r.t / RIPPLE_TIME, run = RIPPLE_RUN * (1 - (1 - p) * (1 - p)), horiz = r.side === 0 || r.side === 2;
-      const x = Math.min(W - 1, Math.max(1, r.x)), y = Math.min(H - 1, Math.max(1, r.y));
+      const lo = 1 + I, x = Math.min(W - lo, Math.max(lo, r.x)), y = Math.min(H - lo, Math.max(lo, r.y));
       ctx.beginPath();
-      for (const dir of [-1, 1]) {
+      for (let dir = -1; dir <= 1; dir += 2) {
         const a = run * dir, b = (run - 46 * (1 - p)) * dir;
-        if (horiz) { ctx.moveTo(clamp(x + a, 1, W - 1), y); ctx.lineTo(clamp(x + b, 1, W - 1), y); }
-        else { ctx.moveTo(x, clamp(y + a, 1, H - 1)); ctx.lineTo(x, clamp(y + b, 1, H - 1)); }
+        if (horiz) { ctx.moveTo(clamp(x + a, lo, W - lo), y); ctx.lineTo(clamp(x + b, lo, W - lo), y); }
+        else { ctx.moveTo(x, clamp(y + a, lo, H - lo)); ctx.lineTo(x, clamp(y + b, lo, H - lo)); }
       }
       glowStroke(THEME.ion, THEME.ionHot, 3, 1 - p);
       ctx.globalAlpha = (1 - p) * (1 - p);
@@ -325,9 +329,14 @@ export function createRenderer(canvas) {
     ox += sx * k; oy += sy * k;
     ctx.setTransform(k, 0, 0, k, ox, oy);
     ctx.lineJoin = ctx.lineCap = 'round';
+    const I = wave ? fx.inset : 0;
+    if (I > 0.5) { // the lost rim of the field goes dark
+      ctx.fillStyle = 'rgba(4,6,11,0.6)';
+      ctx.fillRect(0, 0, W, I); ctx.fillRect(0, H - I, W, I); ctx.fillRect(0, I, I, H - 2 * I); ctx.fillRect(W - I, I, I, H - 2 * I);
+    }
     ctx.globalCompositeOperation = 'lighter';
 
-    drawFrame(state, fx, time, opts.shop);
+    drawFrame(state, fx, time, opts.shop, I);
     // Wave start: a ring of light runs from the core across the grid.
     if (fx.ring < 0.5) {
       const p = fx.ring / 0.5;
@@ -412,25 +421,34 @@ export function createRenderer(canvas) {
       }
       ctx.strokeStyle = THEME.ion; ctx.globalAlpha = 0.3; ctx.lineWidth = 5; ctx.stroke();
       ctx.strokeStyle = THEME.ionHot; ctx.globalAlpha = 1; ctx.lineWidth = 1.6; ctx.stroke();
-      // Enemies never stand still: they turn slowly, heavy ones breathe.
+      // Enemies never stand still: they turn slowly, heavy ones breathe, a Springer hops.
       for (let i = 0; i < rt.top; i++) {
         const e = rt.enemies[i];
         if (!e.alive) continue;
+        const def = CONFIG.enemies[e.type];
         const x = e.px + (e.x - e.px) * alpha, y = e.py + (e.y - e.py) * alpha;
-        const ang = FACES[e.type] ? Math.atan2(e.dy, e.dx) + (e.type === 'ram' ? 0 : Math.sin(time * 5 + e.spin) * 0.18) : e.spin + time * 0.7;
-        const size = e.type === 'brute' || e.type === 'ram' ? 1 + 0.05 * Math.sin(time * 2.4 + e.spin) : 1;
-        if (e.type === 'ram') { // boss: its lane before the charge, its life as an arc
+        const ang = FACES[e.type] ? Math.atan2(e.dy, e.dx) + (def.boss ? 0 : Math.sin(time * 5 + e.spin) * 0.18) : def.sats ? time * 0.3 : e.spin + time * 0.7;
+        const size = def.leap ? 1 + 0.22 * Math.abs(Math.sin(time * 7 + e.spin)) : def.r > 16 ? 1 + 0.05 * Math.sin(time * 2.4 + e.spin) : 1;
+        if (def.boss || def.jam || def.erase) {
           ctx.setTransform(k, 0, 0, k, ox, oy);
-          if (e.mode === 0) {
+          if (def.charge && e.mode === 0) { // Rammbock: its lane before the charge
             ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + e.dx * 1500, y + e.dy * 1500);
             ctx.setLineDash([10, 12]); ctx.lineDashOffset = -time * 60;
-            ctx.strokeStyle = THEME.rose; ctx.globalAlpha = 0.25 + 0.5 * (1 - e.timer / (CONFIG.enemies.ram.wait * CONFIG.tickRate)); ctx.lineWidth = 2; ctx.stroke();
+            ctx.strokeStyle = THEME.rose; ctx.globalAlpha = 0.25 + 0.5 * (1 - e.timer / (def.wait * CONFIG.tickRate)); ctx.lineWidth = 2; ctx.stroke();
             ctx.setLineDash([]); ctx.globalAlpha = 1;
           }
-          ctx.beginPath(); ctx.arc(x, y, e.r + 12, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.001, e.hp / e.maxHp));
-          glowStroke(THEME.rose, THEME.rose, 2.4, 0.9);
+          if (def.boss) { // life as an arc
+            ctx.beginPath(); ctx.arc(x, y, e.r + 12, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.001, e.hp / e.maxHp));
+            glowStroke(THEME.rose, THEME.rose, 2.4, 0.9);
+          } else { // Störer and Löscher: how far they reach
+            ctx.beginPath(); ctx.arc(x, y, def.jam || def.erase, 0, TAU);
+            ctx.setLineDash(def.jam ? [2, 9] : [14, 10]); ctx.lineDashOffset = time * (def.jam ? 30 : -12);
+            ctx.strokeStyle = THEME.ember; ctx.globalAlpha = 0.45; ctx.lineWidth = 1.4; ctx.stroke();
+            ctx.setLineDash([]); ctx.globalAlpha = 1;
+          }
         }
         put(e.flash > 0 ? sprites.flash[e.type] : sprites.enemy[e.type], x, y, ang, size);
+        if (e.carry > 0) put(sprites.shard, x, y, time * 3, 0.9); // a thief with its loot
       }
     }
     // Splinters.
@@ -446,12 +464,16 @@ export function createRenderer(canvas) {
     }
 
     drawCore(state, fx, time);
-    for (const u of state.units) {
+    for (let i = 0; i < state.units.length; i++) {
+      const u = state.units[i];
       const x = u.px + (u.x - u.px) * alpha, y = u.py + (u.y - u.py) * alpha;
+      // In reach of a Störer a unit flickers.
+      ctx.globalAlpha = wave && rt.jammed[i] ? 0.45 + 0.25 * Math.sin(time * 40) : 1;
       put(sprites.unit[u.type], x, y, u.ang, CONFIG.tier.speed[u.tier - 1]);
       if (u.type === 'orbiter' && u.tier === CONFIG.tier.max) put(sprites.unit[u.type], 2 * CX - x, 2 * CY - y, u.ang + Math.PI, CONFIG.tier.speed[u.tier - 1]);
       if (u.tier > 1) put(sprites.tier[u.tier], x, y + 21, 0, 1);
     }
+    ctx.globalAlpha = 1;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
     ox = fox; oy = foy;
@@ -467,7 +489,7 @@ export function createRenderer(canvas) {
     const g = c.getContext('2d');
     const enemy = kind === 'enemy', mod = kind === 'mod', node = kind === 'node', r = enemy ? CONFIG.enemies[type].r : 12;
     const zoom = (px * 2 * 0.3) / Math.max(r, 9);
-    const boss = enemy && CONFIG.enemies[type].boss;
+    const boss = enemy && CONFIG.enemies[type].rose;
     const tag = mod ? CONFIG.modules[type].tags[0] ?? 'none' : node && nodeInfo(type).branch === 'geld' ? 'licht' : '';
     // Colour means something: ion = mine, ember = enemy, rose = boss, volt = light (modules of the economy).
     const color = boss ? THEME.rose : enemy ? THEME.ember : tag === 'licht' ? THEME.volt : THEME.ion;

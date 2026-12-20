@@ -85,8 +85,22 @@ export const ENEMY_GLYPH = {
   shield: (c, r) => { c.moveTo(r * 0.62, -r * 1.02); c.arc(0, 0, r * 1.2, -1.02, 1.02); ring(c, -r * 0.25, 0, r * 0.3); },
   // Rammbock: a heavy wedge with a second wedge inside.
   ram: (c, r) => { poly(c, [r, 0, -r * 0.2, -r * 0.92, -r * 0.85, -r * 0.92, -r * 0.2, 0, -r * 0.85, r * 0.92, -r * 0.2, r * 0.92]); poly(c, [r * 0.42, 0, -r * 0.1, -r * 0.42, -r * 0.1, r * 0.42]); },
+  // Springer: two chevrons, one behind the other.
+  jumper: (c, r) => { poly(c, [-r * 0.9, -r * 0.85, 0, 0, -r * 0.9, r * 0.85], false); poly(c, [0.1 * r, -r * 0.85, r, 0, 0.1 * r, r * 0.85], false); },
+  // Löscher: a circle with a stroke through it.
+  eraser: (c, r) => { ring(c, 0, 0, r * 0.82); poly(c, [-r * 0.95, r * 0.95, r * 0.95, -r * 0.95], false); },
+  // Störer: a square with a jagged line inside.
+  jammer: (c, r) => { poly(c, [-r * 0.85, -r * 0.85, r * 0.85, -r * 0.85, r * 0.85, r * 0.85, -r * 0.85, r * 0.85]); poly(c, [-r * 0.5, 0, -r * 0.17, -r * 0.42, r * 0.17, r * 0.42, r * 0.5, 0], false); },
+  // Dieb: a dart with a notch.
+  thief: (c, r) => poly(c, [r * 1.15, 0, -r * 0.95, -r * 0.8, -r * 0.3, 0, -r * 0.95, r * 0.8]),
+  // Elite: a hexagon inside a hexagon.
+  elite: (c, r) => { hexagon(c, 0, 0, r, 0); hexagon(c, 0, 0, r * 0.52, Math.PI / 6); },
+  // Gegen-Kern: the core of the other side – a hexagon on its point with a second one inside.
+  anticore: (c, r) => { hexagon(c, 0, 0, r); hexagon(c, 0, 0, r * 0.46); },
+  sat: (c, r) => ring(c, 0, 0, r * 0.8),
 };
-export const ENEMY_LINE = { runner: 2, brute: 3.5, swarm: 2.4, divider: 2, half: 2, shield: 2.4, ram: 3.5 };
+export const ENEMY_LINE = { runner: 2, brute: 3.5, swarm: 2.4, divider: 2, half: 2, shield: 2.4, ram: 3.5,
+  jumper: 2, eraser: 2.4, jammer: 2.2, thief: 2, elite: 3, anticore: 3.5, sat: 2.2 };
 
 export function hexagon(ctx, x, y, r, rot = -Math.PI / 2) {
   ctx.moveTo(x + Math.cos(rot) * r, y + Math.sin(rot) * r);
