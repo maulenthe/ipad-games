@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.82.0 · 2026-12-20 · Die Kaufvorschau sagt, wie sicher sie ist
+
+- **Eine Spanne statt einer scheinbar genauen Zahl.** Das Kauf-Fenster zeigt jetzt „+31 bis +46 Tsd. € Gewinn pro Tag“ und „Verdient in 4 bis 5 Tagen“. Die untere Zahl gilt für die Nachfrage von heute. Die obere gilt, wenn dein Ruf durch die neuen Sitze auf den besten Wert steigt.
+- Früher stand dort nur die untere Zahl. Sie war oft zu niedrig (London–Paris: angesagt 62 Tsd. €, wirklich 81 Tsd. € pro Tag).
+- Ist dein Ruf schon sehr gut, bleibt es bei einer Zahl.
+- **Volles Terminal:** Das Kauf-Fenster warnt jetzt selbst: „Terminal London ist voll: Dort gehen Reisende verloren, der Gewinn kann niedriger sein.“ Die Zahlen rechnen das volle Terminal nicht ein.
+- Gemessen in einer laufenden Partie: In 85 % der Käufe und mehr landet der echte Gewinn in der Spanne, mit höchstens 15 % des Umsatzes der Route Abstand.
+
 ## v0.81.0 · 2026-12-20 · Auch das Alpenkreuz ist hart
 
 - **Alpenkreuz hat jetzt die knappe Wirtschaft der ersten beiden Level:** Startgeld 200.000 € (vorher 450.000 €), Leasing 10 % des Kaufpreises pro Tag, Tickets 20 % billiger, Meilensteine zahlen ein Viertel, Messe und Flaute im Wechsel. Sternziele 27.000 / 36.000 / 45.000 Passagiere.

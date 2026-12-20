@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.81.0',
+  version: '0.82.0',
 };
 
 // Hard rules (Gesellschafter 20.12.): little money, dear leasing, demand that swings. One set for every chapter of the career.
@@ -221,6 +221,8 @@ export const CONFIG = {
   },
   // Ticket price per route in percent of the normal price. One rule: 10 % dearer → 10 % fewer passengers.
   pricing: { min: 70, max: 150, step: 10, normal: 100, demandPerPercent: 1 },
+  // Purchase preview: the two ends of the forecast are shown as a span when they differ by this much.
+  acquisition: { spanMin: 1_000, spanShare: 0.05 },
   // Route advice: a queue the planes of today fly away within this many days needs no extra plane.
   queueAdvice: {
     clearDays: 3,

@@ -36,9 +36,10 @@ export function legFlows(state) {
 const withPrice = (state, route, price) => price === route.price ? state
   : { ...state, routes: state.routes.map(r => r.id === route.id ? { ...r, price } : r) };
 
-export function weeklyRouteMarket(state, route, price = route.price) {
+/** `bestCase`: the travellers of a day with the best reputation (the upper end of a forecast). */
+export function weeklyRouteMarket(state, route, price = route.price, bestCase = false) {
   const { a, b } = route;
-  const market = withPrice(state, route, price);
+  const market = withPrice(bestCase ? { ...state, reputation: CONFIG.reputation.max } : state, route, price);
   const flows = legFlows(market);
   const fromA = flows.get(a + '>' + b) ?? 0;
   const fromB = flows.get(b + '>' + a) ?? 0;
@@ -63,7 +64,7 @@ export function fullRouteTerminals(state, route) {
  * passengers × ticket = revenue · flights × cost per flight = flight costs · aircraft + route = fixed costs.
  * `profit` is an ordinary day; `todayProfit` adds the passengers already waiting who fit into free seats.
  */
-function routeWeek(state, route, planes, price = route.price) {
+function routeWeek(state, route, planes, price = route.price, bestCase = false) {
   const distance = distanceKm(route.a, route.b);
   const seats = seatsPerWeek(route, planes, state);
   let fixed = weeklySlotFee(state);
@@ -82,7 +83,7 @@ function routeWeek(state, route, planes, price = route.price) {
   flightCosts = Math.round(flightCosts);
   // One price per flight when all aircraft of the route cost the same; null for a mixed fleet.
   const flightCost = legCosts.size === 1 ? [...legCosts][0] : null;
-  const { fromA, fromB, demand, diverted } = weeklyRouteMarket(state, route, price);
+  const { fromA, fromB, demand, diverted } = weeklyRouteMarket(state, route, price, bestCase);
   const boardedA = Math.min(seats / 2, fromA);
   const boardedB = Math.min(seats / 2, fromB);
   const passengers = Math.round(boardedA + boardedB);
@@ -143,7 +144,11 @@ export function fleetForecast(state, route, type, { idle = null, leased = false 
   const planes = routeFleet(state, route);
   const projected = { ...state, planes: [...state.planes.filter(plane => plane !== idle), aircraft] };
   const before = routeWeek(state, route, planes);
-  return { before, after: routeWeek(projected, route, [...planes, aircraft]) };
+  // `after`: the day with the reputation of today. `best`: the same fleet once the reputation is at its best.
+  // More seats lift the reputation, so reality lies between both. A full terminal is not in the numbers:
+  // `after.fullTerminals` names it and the panel warns.
+  return { before, after: routeWeek(projected, route, [...planes, aircraft]),
+    best: routeWeek(projected, route, [...planes, aircraft], route.price, true) };
 }
 
 /** Passengers per day a network carries to and from `city` (the same boarding rule as `routeWeek`). */

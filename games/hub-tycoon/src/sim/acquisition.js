@@ -24,7 +24,9 @@ export function acquisitionQuote(state, type, route = null) {
       // Profit of the route per day before → after, its load, and the days until the gain has earned today's price.
       before: plan?.before.profit ?? null, after: plan?.after.profit ?? null,
       loadBefore: plan?.before.load ?? null, loadAfter: plan?.after.load ?? null,
-      payback: gain > 0 ? Math.ceil(today / gain) : null };
+      payback: gain > 0 ? Math.ceil(today / gain) : null,
+      // The honest forecast is a span (CEO 20.12.): from the day as it is today to the day with the best reputation.
+      ...span(plan, today) };
   });
   const [buy, lease] = choices;
   const buyLong = buy.today + buy.weekly * weeks - resaleAtAge(type, weeks);
@@ -35,6 +37,14 @@ export function acquisitionQuote(state, type, route = null) {
   const recommend = pick ? (pick.leased ? 'lease' : 'buy') : null;
   const ranking = route ? [] : routeGains(state, type);
   return { choices, recommend, weeks, route, ranking, best: ranking[0] ?? null, worst: ranking.length > 1 ? ranking.at(-1) : null };
+}
+
+/** Upper end of the forecast. It equals the lower end when the reputation is at its best and no terminal is full. */
+function span(plan, today) {
+  if (!plan) return { afterBest: null, gainBest: null, paybackBest: null, fullTerminals: [] };
+  const afterBest = Math.max(plan.after.profit, plan.best.profit);
+  const gainBest = afterBest - plan.before.profit;
+  return { afterBest, gainBest, paybackBest: gainBest > 0 ? Math.ceil(today / gainBest) : null, fullTerminals: plan.after.fullTerminals };
 }
 
 /** Cash change of the last day after all costs and the loan payment; null before the first day. */

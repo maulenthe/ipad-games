@@ -3,15 +3,15 @@
 Regeln: Oberstes Item in „Jetzt“ zuerst. Pro Session **ein** Item fertig und rund (Akzeptanzkriterien erfüllt, Tests grün).
 Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Richtung steht in `VISION.md` → „Richtung 2.0“. Sie ist verbindlich.
 
-## Übergabenotiz (2026-12-20, HT-Reserve, v0.81.0)
+## Übergabenotiz (2026-12-20, HT-Reserve, v0.82.0)
 
-- **Auftrag CEO 20.12. (zweite Session):** erledigt (1) Weniger Information v0.79.0, (2) Karriere v0.80.0, (3) harte Wirtschaft **teilweise** v0.81.0 (Alpenkreuz, Anlass ≤ 41 s). **Offen:** (3) Freies Spiel und Transatlantik, (4) Kaufvorschau ehrlich (Abweichung ≤ 15 % oder Spanne), (5) Touch-Skripte.
-- **v0.81.0:** Ein Regelsatz `HARD` in `config.js` für Berlin–Paris, Europanetz, Alpenkreuz; `rulesFor(state)` in `sim/rules.js` ist die einzige Abfrage. Schwankungen `everyDays: 7` (Ansage → Lauf → nächste Ansage ohne Pause). Schranken in `tests/hard-chapters.test.js`: lazy ≤ 72 % des Ziels, aktiver Leasing-Bot besteht 8/8/7 von 8 Partien, nie 3 Sterne, längste Zeit ohne Anlass ≤ 60 s (gemessen 40–41 s; Anlass = Ereignis oder Bot-Aktion).
-- **Freies Spiel – gemessen mit `HARD` (20 Min., 4 Seeds), nicht übernommen:** lazy endet mit 600–740 Tsd. € Kasse, der Leasing-Bot geht in 2 von 4 Partien pleite. Braucht ein eigenes Konzept (Ziel oder steigende Kosten), nicht nur dieselben Zahlen.
-- **Transatlantik – gemessen mit `HARD`, nicht übernommen:** Ein einziger gekaufter Widebody endet mit 6,4 Mio € Kasse und 14.198 Atlantik-Passagieren; der Netz-Bot fällt unter den Direkt-Bot (21.102 gegen 28.233). Braucht eigene Werte (Startgeld, Widebody) und neue Bots in `tests/transatlantic.test.js`.
-- **Der aktive Bot selbst** handelt im Schnitt seltener als alle 60 s (längste Pause 60–214 s). Gemessen ist der Anlass, nicht die Handlung.
+- **Auftrag CEO 20.12. (zweite Session):** erledigt (1) Weniger Information v0.79.0, (2) Karriere v0.80.0, (3) harte Wirtschaft **teilweise** v0.81.0, (4) Kaufvorschau als Spanne v0.82.0. **Offen in `FEEDBACK.md`:** harte Wirtschaft im Freien Spiel und in Transatlantik; Terminal-Grenze in der Vorschau; Touch-Skripte `tests/*-touch.mjs`.
+- **v0.82.0 Spanne:** `fleetForecast` liefert `after` (Ruf von heute) und `best` (Ruf 100, `bestCase` in `routeWeek`/`weeklyRouteMarket`). `acquisitionQuote`: `afterBest`, `gainBest`, `paybackBest`, `fullTerminals`. Fenster: `range()` in `acquisitionPanel`, Schwelle `CONFIG.acquisition`. Schranke `tests/forecast-span.test.js`.
+- **Messung Spanne (75 Käufe, 3 Bot-Partien ohne Schwankungen):** 69 landen in der Spanne ± 15 % des Routen-Umsatzes, schlechtester Fall 23,5 %, Mittel 4–9 %. „15 % des Gewinns“ ist nicht erreichbar: Der Gewinn ist die kleine Differenz zweier großer Zahlen.
+- **Verworfen:** ein Modell für volle Terminals (engste Route drosselt die Stadt). Es lag im Test schlechter als ohne (Plan 248, ohne 279, wirklich 300 Fluggäste). Die Vorschau warnt deshalb nur.
+- **v0.81.0:** Regelsatz `HARD` für Berlin–Paris, Europanetz, Alpenkreuz; `rulesFor(state)`; Schranken `tests/hard-chapters.test.js`. Freies Spiel und Transatlantik mit `HARD` gemessen und nicht übernommen (lazy wird reich, Leasing-Bot pleite; ein Widebody bringt 6,4 Mio €).
 - **UI-Review vorher → nachher:** Kopfleiste und Karte 27 → 32, Route 22 → 30, Flughafen 23 → 31, Finanzen 26 → 30, Ruf 27 → 31, Level-Ende 24 → 33, Karriere 21 → 32.
-- **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat. Touch-Skripte sind veraltet. SAVE_VERSION 33.
+- **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat. SAVE_VERSION 33.
 
 ## Jetzt
 

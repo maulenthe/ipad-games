@@ -127,24 +127,37 @@ export function acquisitionPanel(state, { planeType, routeId }, { choose, pick, 
   }
   const [buy] = choices;
   const short = choices.some(c => c.affordable && c.short && c.gain > 0);
+  // A forecast with two ends (CEO 20.12.): the demand of today … the demand with the best reputation.
+  const wide = (low, high) => high - low >= Math.max(CONFIG.acquisition.spanMin, CONFIG.acquisition.spanShare * Math.abs(low));
+  // A span is an estimate: from 10,000 € on it is shown in thousands ("+31 bis +46 Tsd. €").
+  const thousands = n => (n > 0 ? '+' : n < 0 ? '−' : '') + int(Math.abs(n) / 1000);
+  const range = (low, high) => !wide(low, high) ? euro(low)
+    : Math.min(Math.abs(low), Math.abs(high)) >= 10_000 ? `${thousands(low)} bis ${thousands(high)} Tsd. €` : `${euro(low)} bis ${euro(high)}`;
+  const spans = choices.some(c => c.gain !== null && wide(c.gain, c.gainBest));
   return [
     head,
     route ? el('div', { class: 'acquisition-on' }, ...routeLine(route),
       buy.loadBefore === null ? null : el('span', { class: 'muted' }, `Sitze voll: ${buy.loadBefore} % → ${buy.loadAfter} %`))
       : el('p', { class: 'muted' }, 'Du hast noch keine Route für dieses Flugzeug. Es wartet im Hangar.'),
-    el('div', { class: 'acquisition-choices' }, ...choices.map(({ leased, today, weekly, gain, before, after, payback, affordable }) => {
+    el('div', { class: 'acquisition-choices' }, ...choices.map(({ leased, today, weekly, gain, gainBest, before, after, afterBest, payback, paybackBest, affordable }) => {
       const label = leased ? 'Leasen' : 'Kaufen';
       const accent = recommend === (leased ? 'lease' : 'buy') ? ' accent' : '';
       return el('section', { class: 'acquisition-choice' },
         el('h3', {}, label),
-        gain === null ? null : el('div', { class: 'acquisition-gain ' + (gain < 0 ? 'bad' : 'good') }, euro(gain), el('small', {}, 'Gewinn pro Tag')),
-        gain === null ? null : el('div', { class: 'acquisition-before' }, el('small', {}, 'Diese Route pro Tag'), el('b', {}, `${euro(before)} → ${euro(after)}`)),
+        gain === null ? null : el('div', { class: 'acquisition-gain ' + (gainBest < 0 ? 'bad' : gain < 0 ? '' : 'good') + (wide(gain, gainBest) ? ' span' : '') },
+          range(gain, gainBest), el('small', {}, 'Gewinn pro Tag')),
+        gain === null ? null : el('div', { class: 'acquisition-before' }, el('small', {}, 'Diese Route pro Tag'), el('b', {}, `${euro(before)} → ${range(after, afterBest)}`)),
         row(leased ? 'Jeden Tag' : 'Preis', leased ? exactPrice(weekly) : exactPrice(today)),
         gain === null ? null : el('p', { class: 'route-verdict ' + (payback === null ? 'warn' : 'good') },
-          payback === null ? 'Verdient sich auf dieser Route nicht.' : `Verdient in ${days(payback, true)}.`),
+          paybackBest === null ? 'Verdient sich auf dieser Route nicht.'
+            : payback === null ? `Verdient sich erst bei bestem Ruf: in ${days(paybackBest, true)}.`
+              : paybackBest < payback ? `Verdient in ${int(paybackBest)} bis ${days(payback, true)}.` : `Verdient in ${days(payback, true)}.`),
         el('button', { class: 'btn wide' + accent, disabled: affordable ? null : '', onclick: () => choose(leased) },
           affordable ? `${label} · ${exactPrice(today)}` : `Zu wenig Geld · ${exactPrice(today)}`));
     })),
+    spans ? el('p', { class: 'muted' }, 'Von–bis: von der Nachfrage heute bis zum besten Ruf.') : null,
+    buy.fullTerminals.length ? el('p', { class: 'route-verdict warn' },
+      `Terminal ${buy.fullTerminals.map(id => CITY[id].name).join(' und ')} ist voll: Dort gehen Reisende verloren, der Gewinn kann niedriger sein.`) : null,
     short ? el('p', { class: 'route-verdict bad' }, 'Der Kauf leert die Kasse: Morgen fehlt Geld.') : null,
     el('button', { class: 'btn wide', onclick: close }, 'Abbrechen'),
   ];
