@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { playRun, passive, randomBot, goodBot } from './bots.js';
 import { CONFIG } from '../src/config.js';
 
-const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8];
+const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
 test('the passive bot (buys nothing) falls by wave 6', () => {
   for (const seed of SEEDS) {
@@ -13,18 +13,24 @@ test('the passive bot (buys nothing) falls by wave 6', () => {
   }
 });
 
-test('the good bot wins most runs, but not untouched', () => {
-  const runs = SEEDS.map(seed => playRun(seed, goodBot()));
-  const wins = runs.filter(r => r.won);
-  assert.ok(wins.length >= 6, `wins ${wins.length}/8`);
-  const mean = wins.reduce((a, r) => a + r.hp, 0) / wins.length;
-  assert.ok(mean < 0.7 * CONFIG.core.hp, `mean integrity ${mean}`);
+test('the random bot never wins and falls by wave 15', () => {
+  for (const seed of SEEDS) {
+    const r = playRun(seed, randomBot(seed));
+    assert.ok(!r.won && r.wave <= 15, `seed ${seed}: wave ${r.wave}`);
+  }
 });
 
-test('the random bot does clearly worse than the good bot', () => {
-  const good = SEEDS.filter(seed => playRun(seed, goodBot()).won).length;
-  const rand = SEEDS.filter(seed => playRun(seed, randomBot(seed)).won).length;
-  assert.ok(rand <= good - 3, `random ${rand}, good ${good}`);
+test('the good bot wins some runs, never untouched: a win ends below 40 % integrity', () => {
+  const runs = SEEDS.map(seed => playRun(seed, goodBot()));
+  const wins = runs.filter(r => r.won);
+  assert.ok(wins.length >= 3 && wins.length <= 9, `wins ${wins.length}/${SEEDS.length}`);
+  for (const r of wins) assert.ok(r.hp < 0.4 * CONFIG.core.hp, `integrity ${r.hp}`);
+  assert.ok(runs.filter(r => r.won || r.wave >= 10).length >= 8, 'most runs reach the boss');
+});
+
+test('light stays scarce: a winning run ends with little left', () => {
+  const wins = SEEDS.map(seed => playRun(seed, goodBot())).filter(r => r.won);
+  for (const r of wins) assert.ok(r.light < 120, `light left ${r.light}`);
 });
 
 test('a whole run ends and is fast', () => {

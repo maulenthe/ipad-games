@@ -4,7 +4,7 @@ import { CONFIG } from '../config.js';
 import { seedRng, random } from '../engine/rng.js';
 import { rollShop } from './shop.js';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 export const EDGES = 'NESW';
 
 function pool(n, make) {
@@ -17,18 +17,20 @@ export function createRuntime() {
   const P = CONFIG.pool;
   return {
     enemies: pool(P.enemies, () => ({ alive: false, type: 'runner', x: 0, y: 0, px: 0, py: 0, dx: 0, dy: 0,
-      hp: 0, maxHp: 0, speed: 0, r: 0, edge: 0, flash: 0, spin: 0, burnt: 0, hitAt: new Int32Array(CONFIG.slots) })),
+      hp: 0, maxHp: 0, speed: 0, r: 0, edge: 0, flash: 0, spin: 0, burnt: 0,
+      slowUntil: 0, mode: 0, timer: 0, charges: 0, struck: false, hitAt: new Int32Array(CONFIG.slots * 2) })),
     alive: 0,          // living enemies
     top: 0,            // highest used enemy index + 1
     shards: pool(P.shards, () => ({ alive: false, x: 0, y: 0, val: 0, born: 0 })),
     shardTop: 0,
-    shots: pool(P.shots, () => ({ alive: false, x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0, dmg: 0, life: 0 })),
+    shots: pool(P.shots, () => ({ alive: false, x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0, dmg: 0, life: 0, pierce: 0, bounces: 0, last: -1 })),
     // Light walls of the tracers: a ring buffer of segments, each burns until tick `until`.
     walls: pool(P.walls, () => ({ until: 0, born: 0, x1: 0, y1: 0, x2: 0, y2: 0, dmg: 0, slot: 0 })),
     wallAt: 0,
     spawns: [],        // planned arrivals of the running wave, sorted by tick
     spawnAt: 0,
     waveTick: 0,
+    dropScale: 1,
   };
 }
 
@@ -36,15 +38,19 @@ export function createRuntime() {
 export function makeUnit(state, type) {
   const def = CONFIG.units[type];
   const { w, h } = CONFIG.field;
-  const u = { id: state.nextId++, type, tier: 1, paid: 0, hx: 0, hy: 0, ha: 0,
-    x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0, ang: 0, cd: 0, oa: 0, s: 0, dir: 1, wx: 0, wy: 0, power: 1, spd: 0 };
+  const u = { id: state.nextId++, type, tier: 1, copies: 1, paid: 0, hx: 0, hy: 0, ha: 0,
+    x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0, ang: 0, cd: 0, oa: 0, s: 0, dir: 1, wx: 0, wy: 0, power: 1, spd: 0, hot: false, bank: 0 };
   if (def.path === 'orbit') {
     u.ha = random(state) * Math.PI * 2; // respaceOrbit() spreads the ring evenly afterwards
   } else if (def.path === 'line') {
     // Standard axis: the first shuttle runs west–east, the next north–south, and so on in turn.
-    const flat = state.units.filter(o => CONFIG.units[o.type].path === 'line' && Math.abs(Math.cos(o.ha)) > 0.7).length;
-    const steep = state.units.filter(o => CONFIG.units[o.type].path === 'line').length - flat;
-    u.ha = flat <= steep ? 0 : Math.PI / 2;
+    // Lancers take the two diagonals of the field the same way.
+    const same = state.units.filter(o => o.type === type);
+    const diag = Math.atan2(h, w);
+    const pair = def.diagonal ? [diag, Math.PI - diag] : [0, Math.PI / 2];
+    const onFirst = same.filter(o => Math.abs(o.ha - pair[0]) < 1e-9).length;
+    u.ha = onFirst <= same.length - onFirst ? pair[0] : pair[1];
+
   } else {
     const quad = Math.floor(random(state) * 4) * Math.PI / 2;
     const lo = Math.asin(CONFIG.minSlope), hi = Math.PI / 2 - lo;
@@ -55,6 +61,15 @@ export function makeUnit(state, type) {
   }
   placeAtHome(u);
   return u;
+}
+
+/** Puts a weaver on its figure of eight at angle `t` (it crosses the core at a quarter turn). */
+export function eightPoint(u, t) {
+  const def = CONFIG.units[u.type];
+  const { w, h } = CONFIG.field;
+  u.x = w / 2 + Math.cos(t) * def.eightW;
+  u.y = h / 2 + Math.sin(t) * Math.cos(t) * def.eightH * 2;
+  u.ang = Math.atan2(Math.cos(2 * t) * def.eightH * 2, -Math.sin(t) * def.eightW);
 }
 
 /** Half length of a line path: from the core along the axis to the frame. */
@@ -83,12 +98,15 @@ export function placeAtHome(u) {
     u.x = w / 2 + Math.cos(u.ha) * u.s;
     u.y = h / 2 + Math.sin(u.ha) * u.s;
     u.ang = u.dir > 0 ? u.ha : u.ha + Math.PI;
+  } else if (def.path === 'eight') {
+    u.oa = 0;
+    eightPoint(u, 0);
   } else {
     u.x = u.hx; u.y = u.hy; u.ang = u.ha;
   }
   u.vx = Math.cos(u.ang) * u.spd;
   u.vy = Math.sin(u.ang) * u.spd;
-  u.px = u.wx = u.x; u.py = u.wy = u.y; u.cd = 0;
+  u.px = u.wx = u.x; u.py = u.wy = u.y; u.cd = 0; u.hot = false; u.bank = 0;
 }
 
 export function createState(seed = 1, { demo = false } = {}) {

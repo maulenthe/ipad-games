@@ -2,6 +2,6 @@
   "slug": "ricochet-grid",
   "title": "Ricochet Grid",
   "tagline": "Verteidige den Kern mit Licht-Einheiten, die über das Gitter jagen und am Rand abprallen.",
-  "version": "0.2.0",
-  "status": "Im Bau – Spiel 4 (v0.2: sieben Einheiten, Verschmelzen)"
+  "version": "0.3.0",
+  "status": "Im Bau – Spiel 4 (v0.3: 12 Einheiten, 20 Wellen, Boss)"
 }

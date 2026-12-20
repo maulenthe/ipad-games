@@ -16,6 +16,9 @@ export function createFx() {
     parts: Array.from({ length: PARTS }, () => ({ life: 0, max: 1, x: 0, y: 0, vx: 0, vy: 0, kind: 0 })), partAt: 0,
     flies: Array.from({ length: FLIES }, () => ({ t: 9, x: 0, y: 0, slot: 0 })), flyAt: 0,
     pulses: Array.from({ length: 8 }, () => ({ t: 9, x: 0, y: 0, r: 0 })), pulseAt: 0,
+    beams: Array.from({ length: 8 }, () => ({ t: 9, x: 0, y: 0, ang: 0, len: 0 })), beamAt: 0,
+    freeze: 0,          // seconds the picture stands still (boss falls)
+    boom: 9, boomX: 0, boomY: 0,
     ring: 9,            // seconds since the wave-start ring left the core
     coreHit: 9,         // seconds since the core was hit
     hitAng: 0,
@@ -35,7 +38,7 @@ export function createFx() {
     }
   }
 
-  /** Listener for sim/events.js. kind 0 = ember, 1 = ion, 2 = volt. */
+  /** Listener for sim/events.js. Particle kind 0 = ember, 1 = ion, 2 = volt, 3 = rose. */
   fx.on = (kind, x, y, a, b) => {
     switch (kind) {
       case 'bounce': {
@@ -56,6 +59,10 @@ export function createFx() {
         break;
       }
       case 'pulse': { const p = fx.pulses[fx.pulseAt]; fx.pulseAt = (fx.pulseAt + 1) % 8; p.t = 0; p.x = x; p.y = y; p.r = a; break; }
+      case 'beam': { const b2 = fx.beams[fx.beamAt]; fx.beamAt = (fx.beamAt + 1) % 8; b2.t = 0; b2.x = x; b2.y = y; b2.ang = a; b2.len = b; break; }
+      case 'block': burst(3, x, y, a + Math.PI, 1.4, 120, 260, 1, 0.16); break;
+      case 'bossStop': burst(14, x, y, INWARD[a], 2.2, 80, 300, 3, 0.4); break;
+      case 'bossDown': fx.freeze = 0.09; fx.boom = 0; fx.boomX = x; fx.boomY = y; burst(70, x, y, 0, Math.PI * 2, 100, 620, 3, 0.9); break;
       case 'waveStart': fx.ring = 0; fx.trailCount = 0; break;
       case 'lost': fx.lost = 0; burst(60, x, y, 0, Math.PI * 2, 80, 520, 1, 0.9); break;
     }
@@ -78,6 +85,8 @@ export function createFx() {
     for (const r of fx.ripples) r.t += dt;
     for (const f of fx.flies) f.t += dt;
     for (const p of fx.pulses) p.t += dt;
+    for (const b of fx.beams) b.t += dt;
+    fx.boom += dt;
     for (const p of fx.parts) {
       if (p.life <= 0) continue;
       p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt;
@@ -91,6 +100,8 @@ export function createFx() {
     for (const r of fx.ripples) r.t = 9;
     for (const f of fx.flies) f.t = 9;
     for (const p of fx.pulses) p.t = 9;
+    for (const b of fx.beams) b.t = 9;
+    fx.boom = 9; fx.freeze = 0;
   };
   fx.core = { x: CX, y: CY };
   return fx;

@@ -1,0 +1,253 @@
+// What units do in one tick: move on their path, hit, shoot, burn, collect.
+import { CONFIG } from '../config.js';
+import { emit } from './events.js';
+import { lineReach, eightPoint } from './state.js';
+import { hurt } from './enemies.js';
+
+const DT = 1 / CONFIG.tickRate;
+const { w: W, h: H } = CONFIG.field;
+const CX = W / 2, CY = H / 2;
+const INWARD = [Math.PI / 2, Math.PI, -Math.PI / 2, 0]; // direction into the field per edge N E S W
+const PAUSE = CONFIG.ramPause * CONFIG.tickRate;
+const MAX = CONFIG.tier.max;
+
+function fire(state, x, y, ang, speed, dmg, life, pierce, bounces) {
+  const rt = state.rt;
+  for (let i = 0; i < rt.shots.length; i++) {
+    const s = rt.shots[i];
+    if (s.alive) continue;
+    s.alive = true; s.x = s.px = x; s.y = s.py = y;
+    s.vx = Math.cos(ang) * speed; s.vy = Math.sin(ang) * speed;
+    s.dmg = dmg; s.life = life; s.pierce = pierce; s.bounces = bounces; s.last = -1;
+    return;
+  }
+}
+
+function wall(state, slot, x1, y1, x2, y2, dps, life) {
+  const rt = state.rt, seg = rt.walls[rt.wallAt];
+  rt.wallAt = (rt.wallAt + 1) % rt.walls.length;
+  seg.x1 = x1; seg.y1 = y1; seg.x2 = x2; seg.y2 = y2;
+  seg.born = rt.waveTick; seg.until = rt.waveTick + life * CONFIG.tickRate;
+  seg.dmg = dps * (CONFIG.wall.check / CONFIG.tickRate); seg.slot = slot;
+}
+
+/** Squared distance of point p to the segment a–b. */
+function segDist2(px, py, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay;
+  let t = ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1);
+  t = t < 0 ? 0 : t > 1 ? 1 : t;
+  const qx = px - (ax + dx * t), qy = py - (ay + dy * t);
+  return qx * qx + qy * qy;
+}
+
+/** A unit touched the frame at edge `side`. */
+function bounced(state, u, slot, side, x, y) {
+  const def = CONFIG.units[u.type];
+  emit('bounce', x, y, side, slot);
+  if (u.type === 'runner' && u.tier === MAX) u.hot = true;
+  if (def.fan) { // splitter: a fan of splinters back into the field
+    for (let i = 0; i < def.fan; i++) {
+      const ang = INWARD[side] + def.fanSpread * (i / (def.fan - 1) - 0.5);
+      fire(state, u.x, u.y, ang, def.shotSpeed, def.shot * u.power, def.shotLife, 0, u.tier === MAX ? 1 : 0);
+    }
+  }
+}
+
+export function moveUnit(state, u, slot) {
+  const def = CONFIG.units[u.type];
+  u.px = u.x; u.py = u.y;
+  if (def.path === 'orbit') {
+    u.oa += (u.spd / def.orbit) * DT;
+    u.x = CX + Math.cos(u.oa) * def.orbit;
+    u.y = CY + Math.sin(u.oa) * def.orbit;
+    u.ang = u.oa + Math.PI / 2;
+  } else if (def.path === 'line') {
+    const reach = lineReach(u);
+    u.s += u.dir * u.spd * DT;
+    if (u.s > reach || u.s < -reach) {
+      u.s = u.dir * (2 * reach - Math.abs(u.s));
+      u.dir = -u.dir;
+      const ex = CX + Math.cos(u.ha) * -u.dir * reach, ey = CY + Math.sin(u.ha) * -u.dir * reach;
+      const side = ey < def.r + 1 ? 0 : ey > H - def.r - 1 ? 2 : ex > CX ? 1 : 3;
+      bounced(state, u, slot, side, side === 1 ? W : side === 3 ? 0 : ex, side === 0 ? 0 : side === 2 ? H : ey);
+    }
+    u.x = CX + Math.cos(u.ha) * u.s;
+    u.y = CY + Math.sin(u.ha) * u.s;
+    u.ang = u.dir > 0 ? u.ha : u.ha + Math.PI;
+  } else if (def.path === 'eight') {
+    // Constant speed along the curve: the angle advances by speed / |dP/dt|.
+    const dx = -Math.sin(u.oa) * def.eightW, dy = Math.cos(2 * u.oa) * def.eightH * 2;
+    u.oa += (u.spd / Math.max(40, Math.hypot(dx, dy))) * DT;
+    eightPoint(u, u.oa);
+  } else {
+    u.x += u.vx * DT; u.y += u.vy * DT;
+    const r = def.r;
+    if (u.x < r) { u.x = 2 * r - u.x; u.vx = -u.vx; bounced(state, u, slot, 3, 0, u.y); }
+    else if (u.x > W - r) { u.x = 2 * (W - r) - u.x; u.vx = -u.vx; bounced(state, u, slot, 1, W, u.y); }
+    if (u.y < r) { u.y = 2 * r - u.y; u.vy = -u.vy; bounced(state, u, slot, 0, u.x, 0); }
+    else if (u.y > H - r) { u.y = 2 * (H - r) - u.y; u.vy = -u.vy; bounced(state, u, slot, 2, u.x, H); }
+    u.ang = Math.atan2(u.vy, u.vx);
+  }
+}
+
+export function unitActs(state, u, slot) {
+  const def = CONFIG.units[u.type];
+  const rt = state.rt, top = u.tier === MAX;
+  const sense = def.range || def.pulseRadius || (def.seek ? def.seek * (top ? 2 : 1) : 0);
+  // Orbiter IV: a twin on the far side of the ring hits with its own pause (second half of hitAt).
+  const twin = top && u.type === 'orbiter';
+  let nearest = null, best = sense * sense;
+  for (let i = 0; i < rt.top; i++) {
+    const e = rt.enemies[i];
+    if (!e.alive) continue;
+    const dx = e.x - u.x, dy = e.y - u.y, d2 = dx * dx + dy * dy;
+    if (def.ram) {
+      const reach = def.reach + e.r;
+      if (d2 < reach * reach && rt.waveTick - e.hitAt[slot] >= PAUSE) {
+        e.hitAt[slot] = rt.waveTick;
+        hurt(state, e, def.ram * u.power * (u.hot ? CONFIG.chargedFactor : 1), u.ang);
+        u.hot = false;
+        continue;
+      }
+      if (twin) {
+        const tx = e.x - (2 * CX - u.x), ty = e.y - (2 * CY - u.y);
+        if (tx * tx + ty * ty < reach * reach && rt.waveTick - e.hitAt[slot + CONFIG.slots] >= PAUSE) {
+          e.hitAt[slot + CONFIG.slots] = rt.waveTick;
+          hurt(state, e, def.ram * u.power, u.ang + Math.PI);
+          continue;
+        }
+      }
+    }
+    if (def.cut) { // weaver: the thread between unit and core cuts (IV: a mirrored second thread)
+      const reach = e.r + CONFIG.cutWidth;
+      const hit = segDist2(e.x, e.y, CX, CY, u.x, u.y) < reach * reach
+        || (top && segDist2(e.x, e.y, CX, CY, 2 * CX - u.x, 2 * CY - u.y) < reach * reach);
+      if (hit && rt.waveTick - e.hitAt[slot] >= PAUSE) {
+        e.hitAt[slot] = rt.waveTick;
+        hurt(state, e, def.cut * u.power, u.ang);
+        continue;
+      }
+    }
+    if (d2 < best) { best = d2; nearest = e; }
+  }
+  u.cd -= DT;
+  if (def.range && u.cd <= 0 && nearest) { // gunner: one shot at the nearest enemy
+    u.cd = def.fireEvery;
+    const ang = Math.atan2(nearest.y - u.y, nearest.x - u.x);
+    fire(state, u.x, u.y, ang, def.shotSpeed, def.shot * u.power, CONFIG.shotLife, top ? CONFIG.pierce : 0, 0);
+    emit('shot', u.x, u.y, ang, slot);
+  } else if (def.pulse && u.cd <= 0 && nearest) { // pulsar: a shock wave hits everything around it
+    u.cd = def.pulseEvery;
+    const r2 = def.pulseRadius * def.pulseRadius;
+    for (let i = 0; i < rt.top; i++) {
+      const e = rt.enemies[i];
+      if (!e.alive) continue;
+      const dx = e.x - u.x, dy = e.y - u.y;
+      if (dx * dx + dy * dy >= r2) continue;
+      if (top) e.slowUntil = rt.waveTick + CONFIG.slowTime * CONFIG.tickRate;
+      hurt(state, e, def.pulse * u.power, Math.atan2(dy, dx));
+    }
+    emit('pulse', u.x, u.y, def.pulseRadius, slot);
+  } else if (def.beam && u.cd <= 0) { // lancer: a beam along its way, through everything (it waits for a target)
+    let any = false;
+    for (let dir = 0; dir < (top ? 2 : 1); dir++) {
+      const ang = u.ang + dir * Math.PI, bx = u.x + Math.cos(ang) * def.beamLen, by = u.y + Math.sin(ang) * def.beamLen;
+      let hits = 0;
+      for (let i = 0; i < rt.top; i++) {
+        const e = rt.enemies[i];
+        if (!e.alive) continue;
+        const reach = e.r + CONFIG.beamWidth;
+        if (segDist2(e.x, e.y, u.x, u.y, bx, by) < reach * reach) { hits++; hurt(state, e, def.beam * u.power, ang); }
+      }
+      if (hits) { any = true; emit('beam', u.x, u.y, ang, def.beamLen); }
+    }
+    if (any) u.cd = def.beamEvery;
+  } else if (def.seek && nearest) { // hunter: turns towards its prey, but only so fast
+    const want = Math.atan2(nearest.y - u.y, nearest.x - u.x);
+    let diff = want - Math.atan2(u.vy, u.vx);
+    diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+    const step = def.turn * (top ? 2 : 1) * DT, turn = diff > step ? step : diff < -step ? -step : diff;
+    const c = Math.cos(turn), s = Math.sin(turn), vx = u.vx * c - u.vy * s;
+    u.vy = u.vx * s + u.vy * c; u.vx = vx;
+  }
+  // Walls of light: the tracer always, the shuttle at tier IV. Every few ticks the way since the last point.
+  if (def.burn && (def.path !== 'line' || top) && rt.waveTick % CONFIG.wall.every === 0) {
+    const jump = Math.abs(u.x - u.wx) + Math.abs(u.y - u.wy) > u.spd * DT * CONFIG.wall.every * 1.5;
+    if (!jump) wall(state, slot, u.wx, u.wy, u.x, u.y, def.burn * u.power, def.wallLife * (top && u.type === 'tracer' ? 2 : 1));
+    u.wx = u.x; u.wy = u.y;
+  }
+  // Light on the path is collected in passing. The collector reaches far and adds a share on top.
+  const reach = def.collect || CONFIG.collectRadius, cr = reach * reach;
+  for (let i = 0; i < rt.shardTop; i++) {
+    const s = rt.shards[i];
+    if (!s.alive) continue;
+    const dx = s.x - u.x, dy = s.y - u.y;
+    if (dx * dx + dy * dy > cr) continue;
+    s.alive = false;
+    let val = s.val;
+    if (def.bonus) { u.bank += val * def.bonus[u.tier - 1]; const extra = Math.floor(u.bank); u.bank -= extra; val += extra; }
+    state.light += val;
+    state.last.collected += val;
+    state.stats.collected += val;
+    emit('collect', s.x, s.y, slot, val);
+  }
+}
+
+/** Walls of light and anchor fields burn every enemy that touches them (one burn per unit and check). */
+export function burn(state) {
+  const rt = state.rt;
+  if (rt.waveTick % CONFIG.wall.check !== 0) return;
+  for (let i = 0; i < rt.top; i++) rt.enemies[i].burnt = 0;
+  for (let w = 0; w < rt.walls.length; w++) {
+    const seg = rt.walls[w];
+    if (seg.until <= rt.waveTick) continue;
+    const bit = 1 << seg.slot;
+    for (let i = 0; i < rt.top; i++) {
+      const e = rt.enemies[i];
+      if (!e.alive || e.burnt & bit) continue;
+      const reach = e.r + 3;
+      if (segDist2(e.x, e.y, seg.x1, seg.y1, seg.x2, seg.y2) > reach * reach) continue;
+      e.burnt |= bit;
+      hurt(state, e, seg.dmg, Math.atan2(e.dy, e.dx) + Math.PI, true);
+    }
+  }
+  for (let k = 0; k < state.units.length; k++) {
+    const u = state.units[k], def = CONFIG.units[u.type];
+    if (!def.field || u.tier < MAX) continue;
+    const r2 = def.field * def.field, dmg = def.fieldBurn * u.power * (CONFIG.wall.check / CONFIG.tickRate);
+    for (let i = 0; i < rt.top; i++) {
+      const e = rt.enemies[i];
+      if (!e.alive) continue;
+      const dx = e.x - u.x, dy = e.y - u.y;
+      if (dx * dx + dy * dy < r2) hurt(state, e, dmg, Math.atan2(dy, dx), true);
+    }
+  }
+}
+
+export function moveShots(state) {
+  const rt = state.rt;
+  for (const s of rt.shots) {
+    if (!s.alive) continue;
+    s.px = s.x; s.py = s.y;
+    s.x += s.vx * DT; s.y += s.vy * DT; s.life -= DT;
+    if (s.x < 0 || s.y < 0 || s.x > W || s.y > H) {
+      if (s.bounces > 0) { // splitter IV: one bounce off the frame
+        s.bounces--;
+        if (s.x < 0 || s.x > W) { s.vx = -s.vx; s.x = s.x < 0 ? -s.x : 2 * W - s.x; }
+        if (s.y < 0 || s.y > H) { s.vy = -s.vy; s.y = s.y < 0 ? -s.y : 2 * H - s.y; }
+        s.life += 0.5;
+      } else s.alive = false;
+    }
+    if (s.life <= 0) s.alive = false;
+    if (!s.alive) continue;
+    for (let i = 0; i < rt.top; i++) {
+      const e = rt.enemies[i];
+      if (!e.alive || i === s.last) continue;
+      const dx = e.x - s.x, dy = e.y - s.y, reach = e.r + 5;
+      if (dx * dx + dy * dy < reach * reach) {
+        hurt(state, e, s.dmg, Math.atan2(s.vy, s.vx));
+        if (s.pierce > 0) { s.pierce--; s.last = i; } else { s.alive = false; break; }
+      }
+    }
+  }
+}

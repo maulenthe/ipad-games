@@ -17,6 +17,11 @@ export const UNIT_GLYPH = {
   tracer: (c) => { poly(c, [12, 0, -3, -7.5, -3, 7.5]); poly(c, [-7.5, -6, -7.5, 6], false); poly(c, [-11.5, -6, -11.5, 6], false); },
   splitter: (c) => { for (let i = 0; i < 3; i++) { const a = (i * Math.PI) / 3; poly(c, [Math.cos(a) * 11, Math.sin(a) * 11, -Math.cos(a) * 11, -Math.sin(a) * 11], false); } },
   pulsar: (c) => { ring(c, 0, 0, 10); ring(c, 0, 0, 4.5); },
+  lancer: (c) => { poly(c, [13, 0, -11, -4.5, -11, 4.5]); poly(c, [-11, 0, -4, 0], false); },
+  weaver: (c) => { c.moveTo(0, 0); c.bezierCurveTo(5, -9, 13, -7, 13, 0); c.bezierCurveTo(13, 7, 5, 9, 0, 0); c.bezierCurveTo(-5, -9, -13, -7, -13, 0); c.bezierCurveTo(-13, 7, -5, 9, 0, 0); },
+  hunter: (c) => { poly(c, [-9, -8, 12, 0, -9, 8], false); poly(c, [-9, -8, -3, -3], false); poly(c, [-9, 8, -3, 3], false); },
+  anchor: (c) => poly(c, [11, 0, 0, -11, -11, 0, 0, 11]),
+  collector: (c) => { c.moveTo(7.5, -6.5); c.arc(0, 0, 10, -0.72, 0.72, true); ring(c, 0, 0, 1.8); },
 };
 
 /** Tier marks II–IV: one to three short strokes under the sign (centre at 0/0, 24 px raster). */
@@ -34,8 +39,15 @@ export const ENEMY_GLYPH = {
     poly(c, p);
   },
   swarm: (c, r) => ring(c, 0, 0, r * 0.55),
+  // Teiler: two joined diamonds, side by side across its way.
+  divider: (c, r) => { poly(c, [0, 0, r * 0.55, -r * 0.55, 0, -r * 1.1, -r * 0.55, -r * 0.55]); poly(c, [0, 0, r * 0.55, r * 0.55, 0, r * 1.1, -r * 0.55, r * 0.55]); },
+  half: (c, r) => poly(c, [r, 0, 0, -r, -r, 0, 0, r]),
+  // Schildträger: an arc in front of a point.
+  shield: (c, r) => { c.moveTo(r * 0.62, -r * 1.02); c.arc(0, 0, r * 1.2, -1.02, 1.02); ring(c, -r * 0.25, 0, r * 0.3); },
+  // Rammbock: a heavy wedge with a second wedge inside.
+  ram: (c, r) => { poly(c, [r, 0, -r * 0.2, -r * 0.92, -r * 0.85, -r * 0.92, -r * 0.2, 0, -r * 0.85, r * 0.92, -r * 0.2, r * 0.92]); poly(c, [r * 0.42, 0, -r * 0.1, -r * 0.42, -r * 0.1, r * 0.42]); },
 };
-export const ENEMY_LINE = { runner: 2, brute: 3.5, swarm: 2.4 };
+export const ENEMY_LINE = { runner: 2, brute: 3.5, swarm: 2.4, divider: 2, half: 2, shield: 2.4, ram: 3.5 };
 
 export function hexagon(ctx, x, y, r, rot = -Math.PI / 2) {
   ctx.moveTo(x + Math.cos(rot) * r, y + Math.sin(rot) * r);

@@ -5,14 +5,16 @@ import { THEME } from './theme.js';
 import { UNIT_GLYPH, ENEMY_GLYPH, ENEMY_LINE, hexagon, tierMarks } from './glyphs.js';
 import { TRAIL } from './fx.js';
 import { waveDef } from './sim/waves.js';
-import { EDGES, lineReach } from './sim/state.js';
+import { EDGES, lineReach, eightPoint } from './sim/state.js';
 
 const { w: W, h: H, cell: CELL } = CONFIG.field;
 const CX = W / 2, CY = H / 2, TAU = Math.PI * 2;
 const SEGMENTS = 20;               // integrity ring
 const RIPPLE_TIME = 0.2, RIPPLE_RUN = 120;
-const PART_COLOR = [THEME.ember, THEME.ion, THEME.volt];
+const PART_COLOR = [THEME.ember, THEME.ion, THEME.volt, THEME.rose];
+const FACES = { runner: 1, divider: 1, half: 1, shield: 1, ram: 1 }; // enemies that look where they walk
 export const path = new Float32Array(16); // scratch: preview polyline (x/y pairs)
+const probe = { type: 'weaver', x: 0, y: 0, ang: 0 }; // scratch: a point on the figure of eight
 
 /** First bounces of a bouncer from its home. Fills `path` with x/y pairs, returns the number of points. */
 export function previewPath(u, bounces = 3) {
@@ -60,7 +62,8 @@ export function createRenderer(canvas) {
     for (const t of Object.keys(UNIT_GLYPH)) s.unit[t] = sprite(28, 2.2, THEME.ion, THEME.ionHot, UNIT_GLYPH[t]);
     for (const t of Object.keys(ENEMY_GLYPH)) {
       const r = CONFIG.enemies[t].r;
-      s.enemy[t] = sprite(r + 14, ENEMY_LINE[t], THEME.ember, THEME.emberHot, (g) => ENEMY_GLYPH[t](g, r));
+      const boss = CONFIG.enemies[t].boss;
+      s.enemy[t] = sprite(r + 14, ENEMY_LINE[t], boss ? THEME.rose : THEME.ember, boss ? '#ffd0e2' : THEME.emberHot, (g) => ENEMY_GLYPH[t](g, r));
       s.flash[t] = sprite(r + 14, ENEMY_LINE[t] + 1, '#ffffff', '#ffffff', (g) => ENEMY_GLYPH[t](g, r));
     }
     s.shard = sprite(12, 1.6, THEME.volt, '#fff6d0', (g) => { g.moveTo(0, -5); g.lineTo(3.6, 0); g.lineTo(0, 5); g.lineTo(-3.6, 0); g.closePath(); });
@@ -220,9 +223,17 @@ export function createRenderer(canvas) {
       const def = CONFIG.units[u.type], on = u.id === selected;
       ctx.beginPath();
       ctx.setLineDash([7, 9]); ctx.lineDashOffset = -time * 26;
-      ctx.strokeStyle = on ? THEME.ion : THEME.ionDim; ctx.lineWidth = on ? 2 : 1.5; ctx.globalAlpha = on ? 1 : 0.9;
+      ctx.strokeStyle = on ? THEME.ion : THEME.ionDim; ctx.lineWidth = on ? 2 : 1.2; ctx.globalAlpha = on ? 1 : selected === null ? 0.9 : 0.45;
       let n = 0;
-      if (def.path === 'orbit') { ctx.arc(CX, CY, def.orbit, 0, TAU); } else if (def.path === 'line') {
+      if (on && (def.field || def.seek || def.pulseRadius || def.range)) { // selected: how far it reaches
+        ctx.arc(u.x, u.y, def.field || def.seek || def.pulseRadius || def.range, 0, TAU);
+        ctx.stroke(); ctx.beginPath();
+      }
+      if (def.path === 'orbit') { ctx.arc(CX, CY, def.orbit, 0, TAU); } else if (def.path === 'eight') {
+        for (let i = 0; i <= 64; i++) { eightPoint(probe, (i / 64) * TAU); if (i) ctx.lineTo(probe.x, probe.y); else ctx.moveTo(probe.x, probe.y); }
+      } else if (def.seek) { // a hunter goes where the prey is: only its first stretch is certain
+        ctx.moveTo(u.hx, u.hy); ctx.lineTo(u.hx + Math.cos(u.ha) * 90, u.hy + Math.sin(u.ha) * 90);
+      } else if (def.path === 'line') {
         const reach = lineReach(u), c = Math.cos(u.ha), sn = Math.sin(u.ha);
         path[0] = CX - c * reach; path[1] = CY - sn * reach; path[2] = CX + c * reach; path[3] = CY + sn * reach;
         ctx.moveTo(path[0], path[1]); ctx.lineTo(path[2], path[3]);
@@ -272,6 +283,12 @@ export function createRenderer(canvas) {
       ctx.beginPath(); ctx.arc(CX, CY, 40 + 700 * (1 - (1 - p) * (1 - p)), 0, TAU);
       glowStroke(THEME.ion, THEME.ionHot, 2, 1 - p);
     }
+    // A boss falls: a wave runs over the grid from where it stood.
+    if (fx.boom < 0.9) {
+      const p = fx.boom / 0.9;
+      ctx.beginPath(); ctx.arc(fx.boomX, fx.boomY, 30 + 1100 * (1 - (1 - p) * (1 - p)), 0, TAU);
+      glowStroke(THEME.rose, '#ffd0e2', 3, 1 - p);
+    }
     if (opts.shop) drawPreview(state, time, opts.selected);
 
     // Light on the field.
@@ -314,6 +331,26 @@ export function createRenderer(canvas) {
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.25 + 0.75 * (1 - (1 - q) * (1 - q))), 0, TAU);
         glowStroke(THEME.ion, THEME.ionHot, 2, 1 - q);
       }
+      // Lancer beams: a hot line that fades at once.
+      for (const b of fx.beams) {
+        if (b.t >= 0.16) continue;
+        ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(b.x + Math.cos(b.ang) * b.len, b.y + Math.sin(b.ang) * b.len);
+        glowStroke(THEME.ion, THEME.ionHot, 3, 1 - b.t / 0.16);
+      }
+      for (const u of state.units) {
+        const def = CONFIG.units[u.type];
+        const x = u.px + (u.x - u.px) * alpha, y = u.py + (u.y - u.py) * alpha;
+        if (def.cut) { // weaver: the thread to the core
+          ctx.beginPath(); ctx.moveTo(CX, CY); ctx.lineTo(x, y);
+          if (u.tier === CONFIG.tier.max) { ctx.moveTo(CX, CY); ctx.lineTo(2 * CX - x, 2 * CY - y); }
+          glowStroke(THEME.ion, THEME.ionHot, 1.4, 0.85);
+        } else if (def.field) { // anchor: the slowing field as a quiet turning ring
+          ctx.beginPath(); ctx.arc(x, y, def.field, 0, TAU);
+          ctx.setLineDash([3, 11]); ctx.lineDashOffset = time * 18;
+          ctx.strokeStyle = THEME.ion; ctx.globalAlpha = 0.5; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.setLineDash([]); ctx.globalAlpha = 1;
+        }
+      }
       // Shots: short hot lines.
       ctx.beginPath();
       for (const s of rt.shots) {
@@ -328,14 +365,25 @@ export function createRenderer(canvas) {
         const e = rt.enemies[i];
         if (!e.alive) continue;
         const x = e.px + (e.x - e.px) * alpha, y = e.py + (e.y - e.py) * alpha;
-        const ang = e.type === 'runner' ? Math.atan2(e.dy, e.dx) + Math.sin(time * 5 + e.spin) * 0.18 : e.spin + time * 0.7;
-        const size = e.type === 'brute' ? 1 + 0.05 * Math.sin(time * 2.4 + e.spin) : 1;
+        const ang = FACES[e.type] ? Math.atan2(e.dy, e.dx) + (e.type === 'ram' ? 0 : Math.sin(time * 5 + e.spin) * 0.18) : e.spin + time * 0.7;
+        const size = e.type === 'brute' || e.type === 'ram' ? 1 + 0.05 * Math.sin(time * 2.4 + e.spin) : 1;
+        if (e.type === 'ram') { // boss: its lane before the charge, its life as an arc
+          ctx.setTransform(k, 0, 0, k, ox, oy);
+          if (e.mode === 0) {
+            ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + e.dx * 1500, y + e.dy * 1500);
+            ctx.setLineDash([10, 12]); ctx.lineDashOffset = -time * 60;
+            ctx.strokeStyle = THEME.rose; ctx.globalAlpha = 0.25 + 0.5 * (1 - e.timer / (CONFIG.enemies.ram.wait * CONFIG.tickRate)); ctx.lineWidth = 2; ctx.stroke();
+            ctx.setLineDash([]); ctx.globalAlpha = 1;
+          }
+          ctx.beginPath(); ctx.arc(x, y, e.r + 12, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.001, e.hp / e.maxHp));
+          glowStroke(THEME.rose, THEME.rose, 2.4, 0.9);
+        }
         put(e.flash > 0 ? sprites.flash[e.type] : sprites.enemy[e.type], x, y, ang, size);
       }
     }
     // Splinters.
     ctx.setTransform(k, 0, 0, k, ox, oy);
-    for (let c = 0; c < 3; c++) {
+    for (let c = 0; c < PART_COLOR.length; c++) {
       ctx.beginPath();
       for (const p of fx.parts) {
         if (p.life <= 0 || p.kind !== c) continue;
@@ -349,6 +397,7 @@ export function createRenderer(canvas) {
     for (const u of state.units) {
       const x = u.px + (u.x - u.px) * alpha, y = u.py + (u.y - u.py) * alpha;
       put(sprites.unit[u.type], x, y, u.ang, CONFIG.tier.speed[u.tier - 1]);
+      if (u.type === 'orbiter' && u.tier === CONFIG.tier.max) put(sprites.unit[u.type], 2 * CX - x, 2 * CY - y, u.ang + Math.PI, CONFIG.tier.speed[u.tier - 1]);
       if (u.tier > 1) put(sprites.tier[u.tier], x, y + 21, 0, 1);
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -366,8 +415,9 @@ export function createRenderer(canvas) {
     const g = c.getContext('2d');
     const enemy = kind === 'enemy', r = enemy ? CONFIG.enemies[type].r : 12;
     const zoom = (px * 2 * 0.3) / Math.max(r, 9);
-    const color = enemy ? THEME.ember : THEME.ion, hot = enemy ? THEME.emberHot : THEME.ionHot;
-    const line = (enemy ? ENEMY_LINE[type] + 1 : 4) * (px / 32) / zoom;
+    const boss = enemy && CONFIG.enemies[type].boss;
+    const color = boss ? THEME.rose : enemy ? THEME.ember : THEME.ion, hot = boss ? '#ffd0e2' : enemy ? THEME.emberHot : THEME.ionHot;
+    const line = (enemy ? Math.min(3.4, ENEMY_LINE[type] + 1) : 4) * (px / 32) / zoom;
     g.lineJoin = g.lineCap = 'round';
     g.translate(px, tier > 1 ? px * 0.86 : px); g.scale(zoom, zoom);
     g.beginPath();

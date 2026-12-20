@@ -1,5 +1,14 @@
 # Changelog Ricochet Grid
 
+## v0.3.0 – 2026-12-20
+- **20 Wellen** statt 10. Welle 10 bringt den **Rammbock**: Er stößt von Rand zu Rand, zeigt seine Bahn vorher als rote Linie und ruft bei jedem Halt einen Schwarm. Welle 20: zwei davon.
+- **Zwölf Einheiten:** neu sind Lanze (pendelt schräg, ihr Strahl durchdringt), Weber (Achter-Bahn, sein Faden zum Kern schneidet), Jäger (lenkt auf Gegner), Anker (sein Feld bremst) und Sammler (sammelt weit und mehrt das Licht).
+- **Stufe IV hat eine eigene Wirkung** je Einheit, zum Beispiel: Der Orbiter bekommt einen Zwilling gegenüber, die Achse des Pendlers brennt, Splitter prallen einmal ab.
+- **Teile statt warten:** Jede gleiche Einheit ist ein Teil. 2 Teile = Stufe II, 4 = III, 8 = IV. Die Striche im Platz zeigen, wie viele Teile fehlen. Volle Plätze blockieren das Verschmelzen nicht mehr.
+- **Neue Gegner:** Teiler (zerfällt in zwei Hälften) und Schildträger (von vorn fast unverwundbar – triff ihn von der Seite oder von hinten).
+- **Licht ist knapp:** Große Wellen lassen je Gegner weniger Licht fallen.
+- Tippst du eine Einheit an, siehst du ihre Reichweite; die anderen Bahnen treten zurück.
+
 ## v0.2.0 – 2026-12-20
 - **Verschmelzen:** Kaufst du eine Einheit, die du schon hast, verschmelzen beide zur nächsten Stufe (I → II → III → IV). Die Karte zeigt vorher, was daraus wird („Rammen 10 → 22“). Das geht auch mit vollen Plätzen.
 - **Vier neue Einheiten:** Pendler (jagt auf einer Achse durch die Mitte), Spurleger (zieht eine brennende Lichtwand), Splitter (wirft bei jedem Abprall sieben Splitter), Pulsar (kreist weit und sendet Schockwellen).

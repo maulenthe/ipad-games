@@ -90,7 +90,7 @@ function act(name, arg, el) {
       if (!dispatch({ type: 'startWave' })) break;
       selected = null;
       ui.setMode('wave', speed);
-      ui.banner(state.wave);
+      ui.banner(state);
       break;
     case 'speed': speed = speed === 1 ? 2 : 1; fx.thin = speed === 2; ui.setMode('wave', speed); break;
     case 'pause':
@@ -113,7 +113,7 @@ const loop = createLoop({
   tickRate: CONFIG.tickRate,
   getSpeed: () => (paused ? 0 : speed),
   update() {
-    if (state.phase !== 'wave') return;
+    if (state.phase !== 'wave' || fx.freeze > 0) return;
     step(state);
     fx.tick(state);
     if (state.phase !== 'wave') phaseChanged();
@@ -121,7 +121,8 @@ const loop = createLoop({
   render(alpha) {
     const now = performance.now(), dt = Math.min(0.1, (now - lastFrame) / 1000);
     lastFrame = now;
-    if (!paused) { time += dt; fx.update(dt * (state.phase === 'wave' ? speed : 1)); }
+    if (fx.freeze > 0) fx.freeze -= dt; // a boss falls: the picture holds its breath for 90 ms
+    else if (!paused) { time += dt; fx.update(dt * (state.phase === 'wave' ? speed : 1)); }
     view.shop = mode === 'game' && state.phase === 'shop';
     view.selected = selected;
     renderer.render(state, fx, state.phase === 'wave' && !paused ? alpha : 1, time, view);

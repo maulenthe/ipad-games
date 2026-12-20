@@ -4,7 +4,7 @@ import { step } from '../src/sim/step.js';
 import { createState } from '../src/sim/state.js';
 import { CONFIG } from '../src/config.js';
 import { random } from '../src/engine/rng.js';
-import { canBuy, mergeTarget, rerollCost } from '../src/sim/shop.js';
+import { canBuy, owned, rerollCost } from '../src/sim/shop.js';
 
 export const passive = () => {};
 
@@ -20,20 +20,22 @@ export function randomBot(seed = 7) {
 }
 
 /**
- * A sensible player: merges first, then fills the slots with a mix, rerolls with spare light to find twins.
- * `prefer` orders the unit types for free slots.
+ * A sensible player: fighters first (a second path beats a stronger unit while enemies fall to one hit),
+ * then parts for the units it owns; helpers (anchor, collector) only on a board that can fight;
+ * spare light goes into rerolls to find parts.
  */
-export function goodBot(prefer = ['orbiter', 'shuttle', 'gunner', 'pulsar', 'tracer', 'splitter', 'runner']) {
+export function goodBot(prefer = ['orbiter', 'weaver', 'hunter', 'gunner', 'shuttle', 'pulsar', 'runner', 'splitter', 'tracer', 'lancer', 'anchor', 'collector']) {
+  const helper = (t) => t === 'anchor' || t === 'collector';
   return (state) => {
-    for (let n = 0; n < 24; n++) {
-      const count = (t) => state.units.filter(u => u.type === t).length;
+    for (let n = 0; n < 30; n++) {
       const open = state.shop.offers.map((o, i) => ({ o, i })).filter(({ i }) => canBuy(state, i));
-      if (open.length) {
-        // Bodies first: early enemies fall to one hit, so a second path beats a stronger unit.
-        const merge = state.units.length >= 4 && open.find(({ o }) => mergeTarget(state, o.type));
-        open.sort((a, b) => (count(a.o.type) - count(b.o.type)) || (prefer.indexOf(a.o.type) - prefer.indexOf(b.o.type)));
-        applyAction(state, { type: 'buy', i: (merge || open[0]).i });
-      } else if (state.light >= rerollCost(state) + 14) applyAction(state, { type: 'reroll' });
+      const fresh = open.filter(({ o }) => !owned(state, o.type) && !(helper(o.type) && state.units.length < 5))
+        .sort((a, b) => prefer.indexOf(a.o.type) - prefer.indexOf(b.o.type));
+      // Parts for the strongest fighters first.
+      const parts = open.filter(({ o }) => owned(state, o.type)).sort((a, b) => prefer.indexOf(a.o.type) - prefer.indexOf(b.o.type));
+      const pick = fresh[0] ?? parts[0];
+      if (pick) applyAction(state, { type: 'buy', i: pick.i });
+      else if (state.light >= rerollCost(state) + 16) applyAction(state, { type: 'reroll' });
       else break;
     }
   };

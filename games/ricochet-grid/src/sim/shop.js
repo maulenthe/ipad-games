@@ -41,36 +41,56 @@ export function respaceOrbit(state) {
   for (const ring of rings.values()) ring.forEach((u, i) => { u.ha = ring[0].ha + (Math.PI * 2 * i) / ring.length; placeAtHome(u); });
 }
 
-/** The unit a new tier-I unit of `type` would merge with, or undefined. */
+/**
+ * Equal units merge: every bought twin is one more part of the same unit.
+ * 2 parts = tier II, 4 = III, 8 = IV (two units of a tier make the next tier, and no slot is needed to wait).
+ */
+export function tierOf(copies) {
+  return Math.min(CONFIG.tier.max, 1 + Math.floor(Math.log2(copies)));
+}
+
+/** The unit a bought `type` would merge into, or undefined (not owned, or already complete). */
 export function mergeTarget(state, type) {
-  return state.units.find(u => u.type === type && u.tier === 1);
+  return state.units.find(u => u.type === type && u.copies < 1 << (CONFIG.tier.max - 1));
+}
+
+export function owned(state, type) {
+  return state.units.some(u => u.type === type);
 }
 
 export function canBuy(state, i) {
   const offer = state.shop.offers[i];
   return !!offer && !offer.sold && state.light >= offer.price
-    && (state.units.length < CONFIG.slots || !!mergeTarget(state, offer.type));
+    && (owned(state, offer.type) ? !!mergeTarget(state, offer.type) : state.units.length < CONFIG.slots);
 }
 
-/** Tier a unit of `type` ends on when the player buys one more (0 = no merge). Twins may chain. */
+/** Tier a unit of `type` reaches when the player buys one more part (0 = no new tier with this part). */
 export function mergeResult(state, type) {
-  if (!mergeTarget(state, type)) return 0;
-  let tier = 2;
-  while (tier < CONFIG.tier.max && state.units.filter(u => u.type === type && u.tier === tier).length >= 1) tier++;
-  return tier;
+  const twin = mergeTarget(state, type);
+  if (!twin) return 0;
+  const next = tierOf(twin.copies + 1);
+  return next > twin.tier ? next : 0;
+}
+
+const STATS = [['shot', 'Schuss'], ['burn', 'Brand'], ['pulse', 'Welle'], ['beam', 'Strahl'], ['cut', 'Schnitt']];
+function mainStat(def) {
+  if (def.slow) return 'slow';
+  if (def.bonus) return 'bonus';
+  const hit = STATS.find(([key]) => def[key] > (def.ram || 0));
+  return hit ? hit[0] : 'ram';
 }
 
 /** Name of the main number of a unit type. */
 export function powerLabel(type) {
-  const def = CONFIG.units[type];
-  return def.ram >= (def.shot || 0) && def.ram ? 'Rammen' : def.shot ? 'Schuss' : def.burn ? 'Brand' : 'Welle';
+  const key = mainStat(CONFIG.units[type]);
+  return key === 'slow' ? 'Bremse' : key === 'bonus' ? 'Zugabe' : key === 'ram' ? 'Rammen' : STATS.find(([k]) => k === key)[1];
 }
 
-/** Main number of a unit type at a tier (for before → after on the card). */
+/** Main number of a unit type at a tier as text (for before → after on the card). */
 export function powerOf(type, tier) {
-  const def = CONFIG.units[type];
-  const base = def.ram >= (def.shot || 0) && def.ram ? def.ram : def.shot || def.burn || def.pulse;
-  return Math.round(base * CONFIG.tier.power[tier - 1]);
+  const def = CONFIG.units[type], key = mainStat(def);
+  if (key === 'slow' || key === 'bonus') return `${Math.round(def[key][tier - 1] * 100)} %`;
+  return Math.round(def[key] * CONFIG.tier.power[tier - 1]);
 }
 
 export function buy(state, i) {
@@ -79,20 +99,14 @@ export function buy(state, i) {
   state.light -= offer.price;
   offer.sold = true;
   if (state.shop.lock === i) state.shop.lock = -1;
-  let twin = mergeTarget(state, offer.type);
+  const twin = mergeTarget(state, offer.type);
   if (!twin) {
     const unit = makeUnit(state, offer.type);
     unit.paid = offer.price;
     state.units.push(unit);
   } else {
-    // Two equal units of the same tier merge; the result may merge again with a waiting twin.
-    twin.tier++; twin.paid += offer.price;
-    for (;;) {
-      const other = state.units.find(u => u !== twin && u.type === twin.type && u.tier === twin.tier);
-      if (!other || twin.tier >= CONFIG.tier.max) break;
-      state.units.splice(state.units.indexOf(other), 1);
-      twin.tier++; twin.paid += other.paid;
-    }
+    twin.copies++; twin.paid += offer.price;
+    twin.tier = tierOf(twin.copies);
     placeAtHome(twin);
   }
   respaceOrbit(state);
