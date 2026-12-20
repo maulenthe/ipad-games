@@ -15,6 +15,7 @@ export function createFx() {
     ripples: Array.from({ length: RIPPLES }, () => ({ t: 9, x: 0, y: 0, side: 0 })), rippleAt: 0,
     parts: Array.from({ length: PARTS }, () => ({ life: 0, max: 1, x: 0, y: 0, vx: 0, vy: 0, kind: 0 })), partAt: 0,
     flies: Array.from({ length: FLIES }, () => ({ t: 9, x: 0, y: 0, slot: 0 })), flyAt: 0,
+    pulses: Array.from({ length: 8 }, () => ({ t: 9, x: 0, y: 0, r: 0 })), pulseAt: 0,
     ring: 9,            // seconds since the wave-start ring left the core
     coreHit: 9,         // seconds since the core was hit
     hitAng: 0,
@@ -54,6 +55,7 @@ export function createFx() {
         if (kind === 'collect') fx.gained += b;
         break;
       }
+      case 'pulse': { const p = fx.pulses[fx.pulseAt]; fx.pulseAt = (fx.pulseAt + 1) % 8; p.t = 0; p.x = x; p.y = y; p.r = a; break; }
       case 'waveStart': fx.ring = 0; fx.trailCount = 0; break;
       case 'lost': fx.lost = 0; burst(60, x, y, 0, Math.PI * 2, 80, 520, 1, 0.9); break;
     }
@@ -75,6 +77,7 @@ export function createFx() {
     fx.ring += dt; fx.coreHit += dt; fx.lost += dt;
     for (const r of fx.ripples) r.t += dt;
     for (const f of fx.flies) f.t += dt;
+    for (const p of fx.pulses) p.t += dt;
     for (const p of fx.parts) {
       if (p.life <= 0) continue;
       p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt;
@@ -87,6 +90,7 @@ export function createFx() {
     for (const p of fx.parts) p.life = 0;
     for (const r of fx.ripples) r.t = 9;
     for (const f of fx.flies) f.t = 9;
+    for (const p of fx.pulses) p.t = 9;
   };
   fx.core = { x: CX, y: CY };
   return fx;

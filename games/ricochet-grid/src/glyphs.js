@@ -13,7 +13,17 @@ export const UNIT_GLYPH = {
   runner: (c) => poly(c, [12, 0, -9, -7.5, -9, 7.5]),
   orbiter: (c) => ring(c, 0, 0, 9),
   gunner: (c) => { poly(c, [12, 0, 0, -8.5, -12, 0, 0, 8.5]); ring(c, 0, 0, 1.6); },
+  shuttle: (c) => { poly(c, [5, -7, 12, 0, 5, 7], false); poly(c, [-5, -7, -12, 0, -5, 7], false); poly(c, [-12, 0, 12, 0], false); },
+  tracer: (c) => { poly(c, [12, 0, -3, -7.5, -3, 7.5]); poly(c, [-7.5, -6, -7.5, 6], false); poly(c, [-11.5, -6, -11.5, 6], false); },
+  splitter: (c) => { for (let i = 0; i < 3; i++) { const a = (i * Math.PI) / 3; poly(c, [Math.cos(a) * 11, Math.sin(a) * 11, -Math.cos(a) * 11, -Math.sin(a) * 11], false); } },
+  pulsar: (c) => { ring(c, 0, 0, 10); ring(c, 0, 0, 4.5); },
 };
+
+/** Tier marks II–IV: one to three short strokes under the sign (centre at 0/0, 24 px raster). */
+export function tierMarks(c, tier, y = 0) {
+  const n = tier - 1;
+  for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * 7; c.moveTo(x - 2.2, y); c.lineTo(x + 2.2, y); }
+}
 
 // Enemy signs are drawn at their real size (radius r of the enemy).
 export const ENEMY_GLYPH = {

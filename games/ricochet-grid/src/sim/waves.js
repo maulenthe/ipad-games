@@ -10,7 +10,8 @@ export function waveDef(wave) {
 
 /** Life factor of enemies in a wave. */
 export function hpFactor(wave) {
-  return 1 + CONFIG.hpGrowth * (wave - 1);
+  const n = wave - 1;
+  return 1 + CONFIG.hpGrowth * n + CONFIG.hpGrowth2 * n * n;
 }
 
 /** A point on an edge (0 N, 1 E, 2 S, 3 W) at share t of its length. */

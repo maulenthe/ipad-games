@@ -4,7 +4,7 @@ import { createLoop } from './engine/loop.js';
 import { createSaver } from './engine/save.js';
 import { createState, makeUnit } from './sim/state.js';
 import { applyAction, openShop } from './sim/actions.js';
-import { respaceOrbit } from './sim/shop.js';
+import { respaceOrbit, mergeTarget } from './sim/shop.js';
 import { step, beginWave } from './sim/step.js';
 import { setEmitter } from './sim/events.js';
 import { createRenderer } from './render.js';
@@ -74,10 +74,12 @@ function act(name, arg, el) {
     case 'quit': toTitle(); break;
     case 'reload': location.reload(); break;
     case 'buy': {
-      const from = el.getBoundingClientRect(), html = el.innerHTML, slot = state.units.length;
+      const from = el?.getBoundingClientRect(), html = el?.innerHTML;
+      const twin = mergeTarget(state, state.shop.offers[arg]?.type);
       if (!dispatch({ type: 'buy', i: arg })) break;
+      const slot = twin ? state.units.indexOf(twin) : state.units.length - 1;
       ui.shop(state, selected, false);
-      ui.flyToSlot(from, html, slot);
+      if (from) ui.flyToSlot(from, html, slot);
       break;
     }
     case 'sell': if (dispatch({ type: 'sell', id: arg })) { selected = null; ui.shop(state, selected, false); } break;
@@ -166,10 +168,16 @@ window.__game = { get state() { return state; }, act, fx, get paused() { return 
 window.__smoke = () => {
   act('new');
   if (state.phase !== 'shop' || state.units.length !== 1) throw new Error('A new run must open the workshop with one unit');
-  const card = document.querySelector('.card:not(.poor)');
+  // The first offers hold a twin of the start unit: its card must show the merge with before -> after.
+  const merge = document.querySelector('.card.merge .gain');
+  if (!merge || !merge.textContent.includes('→')) throw new Error('The merge card does not show before and after');
+  const card = document.querySelector('.card:not(.poor):not(.merge)');
   if (!card) throw new Error('The first workshop shows nothing the player can pay');
   card.click();
   if (state.units.length !== 2) throw new Error('Buying a unit did not fill a slot');
+  state.light = 99;
+  document.querySelector('.card.merge').click();
+  if (state.units.length !== 2 || !state.units.some(u => u.tier === 2)) throw new Error('Buying a twin did not merge');
   document.querySelector('[data-act="start"]').click();
   if (state.phase !== 'wave') throw new Error('The wave did not start');
   act('speed');

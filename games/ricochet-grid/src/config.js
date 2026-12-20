@@ -2,7 +2,7 @@
 // Distances are field pixels (the field is 1200 × 840), speeds are pixels per second, times are seconds.
 
 export const CONFIG = {
-  version: '0.1.0',
+  version: '0.2.0',
   tickRate: 60,
 
   field: { w: 1200, h: 840, cell: 40 },
@@ -13,10 +13,11 @@ export const CONFIG = {
   waves: 10,
 
   // Pools (fixed size, nothing is allocated during a wave).
-  pool: { enemies: 320, shards: 400, shots: 96 },
+  pool: { enemies: 320, shards: 400, shots: 160, walls: 300 },
 
   units: {
-    // path: 'bounce' = straight line, reflects at the frame · 'orbit' = circle around the core
+    // path: 'bounce' = straight line, reflects at the frame · 'orbit' = circle around the core ·
+    //       'line' = through the core from frame to frame and back
     runner: { name: 'Läufer', path: 'bounce', tags: ['abprall'], price: 8, r: 14, reach: 24, speed: 600, ram: 10,
       text: 'Rammt, was auf seiner Bahn liegt.' },
     orbiter: { name: 'Orbiter', path: 'orbit', tags: ['orbit'], price: 10, r: 14, reach: 24, speed: 200, orbit: 104, ram: 10,
@@ -24,7 +25,21 @@ export const CONFIG = {
     gunner: { name: 'Schütze', path: 'bounce', tags: ['abprall', 'schuss'], price: 12, r: 14, reach: 0, speed: 120, ram: 0,
       range: 250, fireEvery: 0.8, shot: 8, shotSpeed: 760,
       text: 'Feuert auf den nächsten Gegner.' },
+    shuttle: { name: 'Pendler', path: 'line', tags: ['abprall'], price: 12, r: 14, reach: 18, speed: 760, ram: 8,
+      text: 'Jagt durch die Mitte, hin und her.' },
+    tracer: { name: 'Spurleger', path: 'bounce', tags: ['abprall', 'spur'], price: 12, r: 14, reach: 0, speed: 340, ram: 0,
+      burn: 14, wallLife: 5,
+      text: 'Zieht eine Lichtwand. Sie brennt.' },
+    splitter: { name: 'Splitter', path: 'bounce', tags: ['abprall', 'schuss'], price: 11, r: 14, reach: 24, speed: 420, ram: 4,
+      fan: 7, fanSpread: 1.5, shot: 8, shotSpeed: 520, shotLife: 1,
+      text: 'Jeder Abprall wirft sieben Splitter.' },
+    pulsar: { name: 'Pulsar', path: 'orbit', tags: ['orbit'], price: 13, r: 14, reach: 0, speed: 200, orbit: 190, ram: 0,
+      pulse: 5, pulseRadius: 120, pulseEvery: 1.6,
+      text: 'Kreist weit und sendet Schockwellen.' },
   },
+  // Two equal units of the same tier merge. Factors per tier I–IV.
+  tier: { power: [1, 2.2, 4.8, 10.5], speed: [1, 1.08, 1.16, 1.25], max: 4 },
+  wall: { every: 5, check: 6 },   // ticks between two wall segments · ticks between two burn checks
   // The same enemy is hit again by the same unit only after this pause (one pass = one hit).
   ramPause: 0.3,
   collectRadius: 46,
@@ -39,7 +54,8 @@ export const CONFIG = {
   },
   swarmClump: 6,        // swarm enemies arrive in clumps of this size
   swarmSpread: 34,      // radius of one clump
-  hpGrowth: 0.06,       // enemy life grows by this share per wave after wave 1
+  hpGrowth: 0.06,       // enemy life grows by this share per wave after wave 1 …
+  hpGrowth2: 0.012,     // … plus this share times the square of the waves passed
 
   // One row per wave: spawn window in seconds, edges (N E S W), enemies by type.
   waveTable: [

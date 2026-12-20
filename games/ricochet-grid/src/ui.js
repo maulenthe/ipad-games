@@ -1,9 +1,10 @@
 // DOM layer over the canvas: HUD, workshop dock, title, pause and end screens.
 // It reads the state and reports taps through `on.act(name, data)`; it never changes the state.
 import { CONFIG } from './config.js';
-import { rerollCost, sellValue } from './sim/shop.js';
+import { rerollCost, sellValue, canBuy, mergeResult, powerOf, powerLabel } from './sim/shop.js';
 import { waveDef } from './sim/waves.js';
 
+const ROMAN = ['', 'I', 'II', 'III', 'IV'];
 const LOCK_ICON = '<svg viewBox="0 0 18 18"><rect x="3.5" y="8" width="11" height="7.5"/><path d="M6 8V5.5a3 3 0 0 1 6 0V8"/></svg>';
 
 export function createUi(root, { iconUrl, act }) {
@@ -74,18 +75,22 @@ export function createUi(root, { iconUrl, act }) {
       const slots = Array.from({ length: CONFIG.slots }, (_, i) => {
         const u = state.units[i];
         return u
-          ? `<button class="slot full${u.id === selected ? ' sel' : ''}" data-act="select" data-arg="${u.id}" aria-label="${CONFIG.units[u.type].name}"><img src="${iconUrl('unit', u.type)}" alt=""></button>`
+          ? `<button class="slot full${u.id === selected ? ' sel' : ''}" data-act="select" data-arg="${u.id}" aria-label="${CONFIG.units[u.type].name} ${ROMAN[u.tier]}"><img src="${iconUrl('unit', u.type, 64, u.tier)}" alt=""></button>`
           : '<div class="slot"></div>';
       }).join('');
       const sel = state.units.find(u => u.id === selected);
       const cards = state.shop.offers.map((o, i) => {
-        const def = CONFIG.units[o.type];
-        const cls = `${o.sold ? ' sold' : ''}${!o.sold && (o.price > state.light || full) ? ' poor' : ''}${state.shop.lock === i ? ' locked' : ''}`;
+        const def = CONFIG.units[o.type], to = o.sold ? 0 : mergeResult(state, o.type);
+        const cls = `${o.sold ? ' sold' : ''}${!o.sold && !canBuy(state, i) ? ' poor' : ''}${state.shop.lock === i ? ' locked' : ''}${to ? ' merge' : ''}`;
+        // A twin is waiting: the card shows what the merge makes of it.
+        const body = to
+          ? `<p class="gain"><span class="label">Stufe</span><b>I → ${ROMAN[to]}</b><span class="label">${powerLabel(o.type)}</span><b>${powerOf(o.type, 1)} → ${powerOf(o.type, to)}</b></p>`
+          : `<p>${def.text}</p>`;
         return `<article class="card${cls}" data-act="buy" data-arg="${i}">
           <button class="lock" data-act="lock" data-arg="${i}" aria-label="Angebot sperren">${LOCK_ICON}</button>
-          <img src="${iconUrl('unit', o.type)}" alt="">
-          <h3>${def.name}</h3><p>${def.text}</p>
-          <div class="foot"><div class="tags">${def.tags.map(t => `<span>${t}</span>`).join('')}</div><div class="price">${o.price}</div></div>
+          <img src="${iconUrl('unit', o.type, 64, to || 1)}" alt="">
+          <h3>${def.name}</h3>${body}
+          <div class="foot"><div class="tags">${to ? '<span class="hot">Verschmelzen</span>' : def.tags.map(t => `<span>${t}</span>`).join('')}</div><div class="price">${o.price}</div></div>
         </article>`;
       }).join('');
       const def = waveDef(state.wave);

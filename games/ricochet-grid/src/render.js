@@ -2,10 +2,10 @@
 // drawing a line three times with 'lighter' – no shadowBlur and no filter inside the frame loop (ART.md).
 import { CONFIG } from './config.js';
 import { THEME } from './theme.js';
-import { UNIT_GLYPH, ENEMY_GLYPH, ENEMY_LINE, hexagon } from './glyphs.js';
+import { UNIT_GLYPH, ENEMY_GLYPH, ENEMY_LINE, hexagon, tierMarks } from './glyphs.js';
 import { TRAIL } from './fx.js';
 import { waveDef } from './sim/waves.js';
-import { EDGES } from './sim/state.js';
+import { EDGES, lineReach } from './sim/state.js';
 
 const { w: W, h: H, cell: CELL } = CONFIG.field;
 const CX = W / 2, CY = H / 2, TAU = Math.PI * 2;
@@ -55,7 +55,8 @@ export function createRenderer(canvas) {
   }
 
   function buildSprites() {
-    const s = { unit: {}, enemy: {}, flash: {} };
+    const s = { unit: {}, enemy: {}, flash: {}, tier: [] };
+    for (let t = 2; t <= CONFIG.tier.max; t++) s.tier[t] = sprite(18, 2, THEME.ion, THEME.ionHot, (g) => tierMarks(g, t));
     for (const t of Object.keys(UNIT_GLYPH)) s.unit[t] = sprite(28, 2.2, THEME.ion, THEME.ionHot, UNIT_GLYPH[t]);
     for (const t of Object.keys(ENEMY_GLYPH)) {
       const r = CONFIG.enemies[t].r;
@@ -132,9 +133,10 @@ export function createRenderer(canvas) {
         const horiz = e === 0 || e === 2, at = e === 0 ? 1 : e === 2 ? H - 1 : e === 1 ? W - 1 : 1;
         if (horiz) { ctx.moveTo(W * 0.08, at); ctx.lineTo(W * 0.92, at); } else { ctx.moveTo(at, H * 0.08); ctx.lineTo(at, H * 0.92); }
         const inx = e === 3 ? 1 : e === 1 ? -1 : 0, iny = e === 0 ? 1 : e === 2 ? -1 : 0;
-        for (let c = 0; c < 3; c++) {
-          const d = 16 + c * 11 + ((time * 14) % 11);
-          const mx = horiz ? CX : at + inx * d, my = horiz ? at + iny * d : CY;
+        // Two groups of three chevrons per edge, at 30 % and 70 % of its length (the middle belongs to the HUD).
+        for (let c = 0; c < 6; c++) {
+          const d = 16 + (c % 3) * 11 + ((time * 14) % 11), share = c < 3 ? 0.3 : 0.7;
+          const mx = horiz ? W * share : at + inx * d, my = horiz ? at + iny * d : H * share;
           ctx.moveTo(mx - (horiz ? 9 : inx * 6), my - (horiz ? iny * 6 : 9));
           ctx.lineTo(mx, my);
           ctx.lineTo(mx + (horiz ? 9 : -inx * 6), my + (horiz ? -iny * 6 : 9));
@@ -218,13 +220,20 @@ export function createRenderer(canvas) {
       const def = CONFIG.units[u.type], on = u.id === selected;
       ctx.beginPath();
       ctx.setLineDash([7, 9]); ctx.lineDashOffset = -time * 26;
+      ctx.strokeStyle = on ? THEME.ion : THEME.ionDim; ctx.lineWidth = on ? 2 : 1.5; ctx.globalAlpha = on ? 1 : 0.9;
       let n = 0;
-      if (def.path === 'orbit') { ctx.arc(CX, CY, def.orbit, 0, TAU); } else {
+      if (def.path === 'orbit') { ctx.arc(CX, CY, def.orbit, 0, TAU); } else if (def.path === 'line') {
+        const reach = lineReach(u), c = Math.cos(u.ha), sn = Math.sin(u.ha);
+        path[0] = CX - c * reach; path[1] = CY - sn * reach; path[2] = CX + c * reach; path[3] = CY + sn * reach;
+        ctx.moveTo(path[0], path[1]); ctx.lineTo(path[2], path[3]);
+        ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = on ? THEME.ionHot : THEME.ion;
+        for (let i = 0; i < 2; i++) { ctx.beginPath(); ctx.arc(path[i * 2], path[i * 2 + 1], 3.2, 0, TAU); ctx.fill(); }
+        ctx.beginPath();
+      } else {
         n = previewPath(u);
         ctx.moveTo(path[0], path[1]);
         for (let i = 1; i < n; i++) ctx.lineTo(path[i * 2], path[i * 2 + 1]);
       }
-      ctx.strokeStyle = on ? THEME.ion : THEME.ionDim; ctx.lineWidth = on ? 2 : 1.5; ctx.globalAlpha = on ? 1 : 0.9;
       ctx.stroke();
       ctx.setLineDash([]);
       // A small dot at every bounce.
@@ -284,6 +293,27 @@ export function createRenderer(canvas) {
     if (wave) {
       ctx.setTransform(k, 0, 0, k, ox, oy);
       drawTrails(state, fx, alpha);
+      // Walls of light: steady, then flickering in the last fifth of their life.
+      for (let pass = 0; pass < 2; pass++) {
+        ctx.beginPath();
+        for (let i = 0; i < rt.walls.length; i++) {
+          const w = rt.walls[i], left = w.until - rt.waveTick;
+          if (left <= 0) continue;
+          const late = left < (w.until - w.born) * 0.2;
+          if (late !== (pass === 1) || (late && Math.sin(time * 46 + i * 2.1) < 0)) continue;
+          ctx.moveTo(w.x1, w.y1); ctx.lineTo(w.x2, w.y2);
+        }
+        ctx.strokeStyle = THEME.ion; ctx.globalAlpha = pass ? 0.12 : 0.2; ctx.lineWidth = 7; ctx.stroke();
+        ctx.globalAlpha = pass ? 0.6 : 0.95; ctx.lineWidth = 2; ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      // Shock waves of the pulsars.
+      for (const p of fx.pulses) {
+        if (p.t >= 0.32) continue;
+        const q = p.t / 0.32;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.25 + 0.75 * (1 - (1 - q) * (1 - q))), 0, TAU);
+        glowStroke(THEME.ion, THEME.ionHot, 2, 1 - q);
+      }
       // Shots: short hot lines.
       ctx.beginPath();
       for (const s of rt.shots) {
@@ -318,7 +348,8 @@ export function createRenderer(canvas) {
     drawCore(state, fx, time);
     for (const u of state.units) {
       const x = u.px + (u.x - u.px) * alpha, y = u.py + (u.y - u.py) * alpha;
-      put(sprites.unit[u.type], x, y, u.ang, 1);
+      put(sprites.unit[u.type], x, y, u.ang, CONFIG.tier.speed[u.tier - 1]);
+      if (u.tier > 1) put(sprites.tier[u.tier], x, y + 21, 0, 1);
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
@@ -327,20 +358,24 @@ export function createRenderer(canvas) {
 
   /** Icon of a unit or enemy as a data URL for the DOM (same sign as on the field, pointing up). */
   const icons = new Map();
-  function iconUrl(kind, type, px = 64) {
-    const key = `${kind}:${type}:${px}`;
+  function iconUrl(kind, type, px = 64, tier = 1) {
+    const key = `${kind}:${type}:${px}:${tier}`;
     if (icons.has(key)) return icons.get(key);
     const c = document.createElement('canvas');
     c.width = c.height = px * 2;
     const g = c.getContext('2d');
     const enemy = kind === 'enemy', r = enemy ? CONFIG.enemies[type].r : 12;
     const zoom = (px * 2 * 0.3) / Math.max(r, 9);
-    g.translate(px, px); g.rotate(-Math.PI / 2); g.scale(zoom, zoom);
-    g.lineJoin = g.lineCap = 'round';
     const color = enemy ? THEME.ember : THEME.ion, hot = enemy ? THEME.emberHot : THEME.ionHot;
-    g.strokeStyle = color; g.lineWidth = (enemy ? ENEMY_LINE[type] + 1 : 4) / zoom * (px / 32) ; g.shadowColor = color; g.shadowBlur = px * 0.3;
-    g.beginPath(); if (enemy) ENEMY_GLYPH[type](g, r); else UNIT_GLYPH[type](g);
-    g.stroke(); g.shadowBlur = 0; g.strokeStyle = hot; g.lineWidth *= 0.4; g.stroke();
+    const line = (enemy ? ENEMY_LINE[type] + 1 : 4) * (px / 32) / zoom;
+    g.lineJoin = g.lineCap = 'round';
+    g.translate(px, tier > 1 ? px * 0.86 : px); g.scale(zoom, zoom);
+    g.beginPath();
+    if (tier > 1) tierMarks(g, tier, 17);
+    g.rotate(-Math.PI / 2);
+    if (enemy) ENEMY_GLYPH[type](g, r); else UNIT_GLYPH[type](g);
+    g.strokeStyle = color; g.lineWidth = line; g.shadowColor = color; g.shadowBlur = px * 0.3;
+    g.stroke(); g.shadowBlur = 0; g.strokeStyle = hot; g.lineWidth = line * 0.4; g.stroke();
     const url = c.toDataURL();
     icons.set(key, url);
     return url;

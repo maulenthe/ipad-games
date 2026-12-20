@@ -4,6 +4,7 @@ import { step } from '../src/sim/step.js';
 import { createState } from '../src/sim/state.js';
 import { CONFIG } from '../src/config.js';
 import { random } from '../src/engine/rng.js';
+import { canBuy, mergeTarget, rerollCost } from '../src/sim/shop.js';
 
 export const passive = () => {};
 
@@ -18,15 +19,22 @@ export function randomBot(seed = 7) {
   };
 }
 
-/** A sensible player: fills the slots, prefers a mix, keeps nothing back. `prefer` orders the unit types. */
-export function goodBot(prefer = ['orbiter', 'gunner', 'runner']) {
+/**
+ * A sensible player: merges first, then fills the slots with a mix, rerolls with spare light to find twins.
+ * `prefer` orders the unit types for free slots.
+ */
+export function goodBot(prefer = ['orbiter', 'shuttle', 'gunner', 'pulsar', 'tracer', 'splitter', 'runner']) {
   return (state) => {
-    for (let n = 0; n < 8; n++) {
+    for (let n = 0; n < 24; n++) {
       const count = (t) => state.units.filter(u => u.type === t).length;
-      const open = state.shop.offers.map((o, i) => ({ o, i })).filter(({ o }) => !o.sold && o.price <= state.light);
-      if (!open.length || state.units.length >= CONFIG.slots) break;
-      open.sort((a, b) => (count(a.o.type) - count(b.o.type)) || (prefer.indexOf(a.o.type) - prefer.indexOf(b.o.type)));
-      applyAction(state, { type: 'buy', i: open[0].i });
+      const open = state.shop.offers.map((o, i) => ({ o, i })).filter(({ i }) => canBuy(state, i));
+      if (open.length) {
+        // Bodies first: early enemies fall to one hit, so a second path beats a stronger unit.
+        const merge = state.units.length >= 4 && open.find(({ o }) => mergeTarget(state, o.type));
+        open.sort((a, b) => (count(a.o.type) - count(b.o.type)) || (prefer.indexOf(a.o.type) - prefer.indexOf(b.o.type)));
+        applyAction(state, { type: 'buy', i: (merge || open[0]).i });
+      } else if (state.light >= rerollCost(state) + 14) applyAction(state, { type: 'reroll' });
+      else break;
     }
   };
 }
