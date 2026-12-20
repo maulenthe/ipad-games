@@ -19,7 +19,7 @@ const dE = (a, b) => Math.hypot(...lab(a).map((v, i) => v - lab(b)[i]));
 
 test('Jede Kettenfarbe hat ΔE ≥ 20 zu jeder anderen und zu Messing', () => {
   const list = Object.entries(THEME.chain);
-  assert.equal(list.length, 6);
+  assert.equal(list.length, 7); // A–F and G (powder, 20.12.)
   for (let i = 0; i < list.length; i++) {
     assert.ok(dE(list[i][1], THEME.brass) >= 20, `${list[i][0]}–Messing ${dE(list[i][1], THEME.brass).toFixed(1)}`);
     for (let j = i + 1; j < list.length; j++) {
@@ -39,7 +39,7 @@ test('Jeder Turm hat einen Kettenbuchstaben, jede Halle mindestens eine Kette', 
 
 test('Ketten folgen den Gütern bis zum Turm', () => {
   assert.deepEqual(chainsOf(null, 'boltshop'), ['A']);
-  assert.deepEqual(chainsOf(null, 'sawmill'), ['A']);
+  assert.deepEqual(chainsOf(null, 'sawmill'), ['A', 'G'], 'wood feeds bolts and powder');
   assert.deepEqual(chainsOf(null, 'smelter'), ['B', 'F']);
   assert.deepEqual(chainsOf(null, 'refinery'), ['C']);
   assert.deepEqual(chainsOf(null, 'winder'), ['D']);

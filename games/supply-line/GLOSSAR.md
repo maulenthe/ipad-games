@@ -22,6 +22,9 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | Gasbohrung (nur am Eis), Gas (Kette F) | Gas well, gas |
 | Flakwerk, Schrapnell (Munition der Flak) | Flak works, shrapnel |
 | Flak (Turm F: trifft nur Flieger, alle im Sprengradius) | Flak |
+| Pulver (Ware der Kette G, aus Holz + Kohle) | Powder |
+| Pulvermühle (Kette G) | Powder mill |
+| Kanone (Turm G: die Kugel fliegt gerade durch alle Gegner einer Reihe, nur Boden) | Cannon |
 | Sprengradius (Flak) | Burst radius |
 | Trudeln (Kartenregel: Flieger weichen jedem zweiten Bolzen aus, nach einem Flak-Treffer trudeln sie und jeder Bolzen trifft; nicht verwechseln mit Sperrfeuer, Mörser-Stufe 3) | Tumbling |
 | Luftweg (Abkürzung der Flieger über den See, Frostsee) | Air route |

@@ -101,6 +101,18 @@ export function drawFx(ctx, state, T, zoomNow, frameNo, airIds, signs) {
         }
         ctx.stroke();
       }
+    } else if (f.kind === 'ball') {
+      // Chain G cannon: the ball flies straight to the end of its range; a pale powder trail fades behind it
+      const q = 1 - a;
+      const bx = (f.x + (f.x2 - f.x) * q) * T;
+      const by = (f.y + (f.y2 - f.y) * q) * T;
+      ctx.globalAlpha = 0.45 * a;
+      ctx.strokeStyle = THEME.goods.powder;
+      ctx.lineWidth = T * 0.14;
+      ctx.beginPath(); ctx.moveTo(f.x * T, f.y * T); ctx.lineTo(bx, by); ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = THEME.steelDark;
+      ctx.beginPath(); ctx.arc(bx, by, T * 0.11, 0, TAU); ctx.fill();
     } else if (f.kind === 'pulse' || f.kind === 'heal') {
       ctx.globalAlpha = a * 0.7;
       ctx.strokeStyle = f.kind === 'pulse' ? THEME.bolt : THEME.heal;

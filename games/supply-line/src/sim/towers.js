@@ -119,7 +119,8 @@ export function damagePerMinute(s) {
  */
 export function towerPower(s) {
   const W = U.power;
-  let area = 1 + ((s.splash ?? 0) + (s.burst ?? 0)) * W.splash + (s.cone ?? 0) * W.cone + (s.pulse ? W.pulse : 0); // burst: flak (chain F)
+  let area = 1 + ((s.splash ?? 0) + (s.burst ?? 0)) * W.splash + (s.cone ?? 0) * W.cone + (s.pulse ? W.pulse : 0) // burst: flak (chain F)
+    + (s.line ?? 0) * W.line; // line: the row a cannon ball flies through (chain G)
   if (s.mine) area += W.mine;
   if (s.puddle) area += W.puddle;
   let control = 1 + (s.pierce ?? 0) * W.pierce + Math.max(0, (s.shieldMul ?? 1) - 1) * W.shield;
@@ -152,6 +153,7 @@ const DELTA_ROWS = [
   ['range', t('Reichweite'), (s) => s.range],
   ['splash', t('Fläche'), (s) => s.splash],
   ['burst', t('Sprengradius'), (s) => s.burst],
+  ['line', t('Reihenbreite'), (s) => (s.line ? s.line * 2 : 0)], // chain G: width of the row the ball hits, in tiles
   ['pierce', t('Durchschlag'), (s) => s.pierce],
   ['multi', t('Ziele'), (s) => s.multi],
   ['chain', t('Sprünge'), (s) => s.chain],

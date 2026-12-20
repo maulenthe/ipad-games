@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.375.0',
+  version: '0.376.0',
 };
 
 export const CONFIG = {
@@ -421,7 +421,7 @@ export const CONFIG = {
     master: { afterWave: 3, costMul: 1.5, mul: { damage: 2.2, burnDps: 2.2, acidDps: 2.2, ammoPerShot: 2 },
       name: 'Meisterstück', desc: 'Schaden ×2,2. Jeder Schuss braucht doppelte Munition.', effect: 'Schaden ×2,2, Munition ×2' },
     // SL-026 "Wirkung" (towerPower): extra targets per field of splash/cone, bonus for control effects.
-    power: { splash: 1, cone: 1, pulse: 1, mine: 0.5, puddle: 0.5, pierce: 0.05, shield: 0.15, slowSeconds: 2, stun: 1.5, burnSeconds: 4 },
+    power: { line: 2, splash: 1, cone: 1, pulse: 1, mine: 0.5, puddle: 0.5, pierce: 0.05, shield: 0.15, slowSeconds: 2, stun: 1.5, burnSeconds: 4 },
   },
 
   // --- Goods ---------------------------------------------------------------
@@ -439,6 +439,7 @@ export const CONFIG = {
     salt: { name: 'Salz' },
     acid: { name: 'Säure' },
     gas: { name: 'Gas' }, // chain F (Kapitel III): gas wells by the ice
+    powder: { name: 'Pulver', one: 'Pulver' }, // chain G (20.12.): wood + coal
     flak: { name: 'Schrapnell', one: 'Schrapnell' }, // short: the link advice „Baue ein Flakwerk für Schrapnell“ fits 32 characters
   },
 
@@ -487,8 +488,8 @@ export const CONFIG = {
   // Build bar: tabs (VISION §11) and their buildings in order.
   buildTabs: [
     { id: 'rohstoffe', name: 'Rohstoffe', items: ['sawmill', 'mine', 'colliery', 'pump', 'coppermine', 'saline', 'gaswell'] },
-    { id: 'verarbeitung', name: 'Verarbeitung', items: ['boltshop', 'smelter', 'foundry', 'refinery', 'winder', 'acidworks', 'flakworks'] },
-    { id: 'tuerme', name: 'Türme', items: ['crossbow', 'mortar', 'flamer', 'tesla', 'signal', 'servicehall', 'acidSprayer', 'flak'] },
+    { id: 'verarbeitung', name: 'Verarbeitung', items: ['boltshop', 'smelter', 'foundry', 'refinery', 'winder', 'acidworks', 'flakworks', 'powdermill'] },
+    { id: 'tuerme', name: 'Türme', items: ['crossbow', 'mortar', 'flamer', 'tesla', 'signal', 'servicehall', 'acidSprayer', 'flak', 'cannon'] },
     { id: 'logistik', name: 'Netz', items: ['depot', 'lab'] },
   ],
   // Clean-Pass (QA 2026-12-03): up to flatMax buildings on offer stand in one row without tabs (src/buildbar.js).
@@ -571,6 +572,7 @@ export const CONFIG = {
       chainC: { branch: 'industrie', name: 'Kette C: Brandöl', cost: 100, requires: ['chainB'], desc: 'Schaltet Ölpumpe, Raffinerie und Flammenwerfer frei.' },
       chainE: { branch: 'industrie', name: 'Kette E: Säure', cost: 40, requires: ['chainB'], desc: 'Schaltet Saline, Säurewerk und Säurewerfer frei.' },
       chainF: { branch: 'industrie', name: 'Kette F: Flak', cost: 40, requires: ['chainB'], desc: 'Schaltet Gasbohrung, Flakwerk und Flak frei.' },
+      chainG: { branch: 'industrie', name: 'Kette G: Pulver', cost: 80, requires: ['chainB'], desc: 'Schaltet Pulvermühle und Kanone frei. Die Kanone schießt durch alle Gegner in einer Reihe.' },
       chainD: { branch: 'industrie', name: 'Kette D: Spulen', cost: 140, requires: ['chainC'], desc: 'Schaltet Kupfermine, Wickelei und Tesla-Spule frei.' },
       depot2: { branch: 'logistik', name: 'Depot II', cost: 60, requires: [], desc: 'Baue Depots und HQ auf Stufe II aus: größerer Netzradius, doppelter Durchsatz.' },
       storage: { branch: 'logistik', name: 'Lagerhaus', cost: 80, requires: ['depot2'], desc: 'Das HQ lagert 400 statt 200 je Gut.' },

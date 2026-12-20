@@ -782,6 +782,31 @@ function drawShape(ctx, type, x, y, s, b, time, aim) {
       ctx.beginPath(); ctx.arc(cx, cy, s * 0.06, 0, TAU); ctx.fill();
       break;
     }
+    case 'cannon': {
+      // Tower G (20.12.): round socket, one long dark barrel on a carriage that turns with the aim, a powder-violet
+      // band at the breech (path A: thicker barrel; path B: longer barrel, III a second band).
+      const a = aim ?? (b ? b.aim : -Math.PI / 2);
+      const ups = b?.ups ?? [0, 0];
+      towerSocket(ctx, cx, cy, s, ups, 0.4, 0);
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(a);
+      const reach = ups[1] >= 2 ? 0.5 : 0.44;
+      const w = ups[0] >= 1 ? 0.2 : 0.16;
+      const kick = -towerKick * CONFIG.anim.fx.air.recoil * kickSize * s;
+      ctx.fillStyle = THEME.copper; // carriage
+      ctx.fillRect(-s * 0.2, -s * 0.16, s * 0.3, s * 0.32);
+      ctx.fillStyle = THEME.steelDark;
+      ctx.beginPath(); ctx.roundRect(kick - s * 0.14, -s * w / 2, s * (reach + 0.14), s * w, s * 0.05); ctx.fill();
+      ctx.strokeStyle = THEME.outline; ctx.lineWidth = Math.max(1, s * 0.02); ctx.stroke();
+      ctx.fillStyle = THEME.steelLight;
+      ctx.fillRect(kick + s * (reach - 0.05), -s * (w / 2 + 0.015), s * 0.05, s * (w + 0.03)); // muzzle ring
+      ctx.fillStyle = THEME.goods.powder; // the colour of the ammunition as one accent at the weapon
+      ctx.fillRect(kick - s * 0.08, -s * w / 2, s * 0.06, s * w);
+      if (ups[1] >= 3) ctx.fillRect(kick + s * 0.08, -s * w / 2, s * 0.05, s * w);
+      ctx.restore();
+      break;
+    }
     case 'acidSprayer': {
       // Tower E (ART D3): hexagon socket (stage), a dark-glass bulb with acid (path A) and a fan nozzle (path B).
       const a = aim ?? (b ? b.aim : -Math.PI / 2);

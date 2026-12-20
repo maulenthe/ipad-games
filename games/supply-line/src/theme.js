@@ -464,6 +464,7 @@ export const THEME = {
     grenades: '#5b6068', oil: '#1e1e22', fireoil: '#f08a3c', copper: '#c8743c', coils: '#e0a06a',
     salt: '#ece6d6', acid: '#b5cf3c', // chain E (ART D3: the acid colour is the accent of the acid sprayer)
     gas: '#8fc3e0', flak: '#9aa35e', // chain F (ART D3: the olive shell is the accent of the flak)
+    powder: '#b48ae0', // chain G (20.12.): powder violet-grey, the accent of the cannon
   },
   // Goods icons (src/icons.js) and carrier tokens on the map.
   icons: {
@@ -875,7 +876,7 @@ THEME.factory = {
   frost: { rime: '#dfe6ee', rimeA: 0.6, cap: 0.035, capFrom: 0.45, band: 0.05, bandA: 0.35, ice: '#c9d3dc', iceA: 0.55,
     iceW: 0.05, iceL: 0.08, iceAt: [0.18, 0.42, 0.66], smokeRise: 0.6 },
 };
-THEME.chain = { A: '#e8c8a0', B: '#8a94a4', C: '#f08a3c', D: '#5fb0f0', E: '#b5cf3c', F: '#9aa35e' };
+THEME.chain = { A: '#e8c8a0', B: '#8a94a4', C: '#f08a3c', D: '#5fb0f0', E: '#b5cf3c', F: '#9aa35e', G: '#b48ae0' };
 // SLC-022 Feldzug-Karte, values from ART.md H2 (Art 05.12., 13:37) – the campaign is a model railway board.
 // node = ring box in px (THEME.role.node.r × node = ring radius); pad = room for the chapter title (top) and the map
 // names (bottom); picA/picLocked = title picture opacity (locked also grey); shade = dark veil, vignette = edge of every

@@ -29,6 +29,7 @@ export const FACTORY_SPOTS = {
   winder: HALL,
   acidworks: HALL,
   flakworks: HALL,
+  powdermill: HALL,
   lab: { light: [0.5, 0.62], smoke: null, lab: true },
 };
 /**

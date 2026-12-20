@@ -232,6 +232,10 @@ Befund v0.248.0 Kohlental W3 (1180 × 820, Bot `SOLID`, Tag gegen Nacht): Tag is
 - **Tipp:** Tipp auf die Scheibe → Pille mit rotem Rand am Zeichen: Icon, fetter Kopf („Holz fehlt.“), ein Satz, ein Knopf. Die Scheibe des offenen Tipps hat einen hellen Rand. **HUD:** Leiste „Fehlt gerade“ unter Gold und Leben, höchstens 3 Waren, gleiche Scheibe (44 px Tippfläche), Zahl ab 2 Gebäuden.
 - Ersetzt im Clean-Pass „Ein Turm ohne Munition hat genau ein rotes Zeichen: das Warnschild“ durch: genau ein rotes Zeichen, die Bedarfs-Scheibe.
 
+### AP. Kette G: Pulver und Kanone (SL-Lead, 20.12., v0.376.0)
+- **Farbe:** Pulver-Violett `#b48ae0` (`THEME.goods.powder`, `THEME.chain.G`; ΔE ≥ 20 zu allen Ketten und zu Messing, `chain-colors.test.js`). **Ware:** kleines Fass mit zwei dunklen Reifen. **Pulvermühle:** Halle mit Fass-Zeichen.
+- **Kanone:** runder Sockel, Kupfer-Lafette, ein langes dunkles Rohr mit hellem Mündungsring, ein violettes Band am Verschluss (die Munitionsfarbe als einziger Akzent). Kaliber I: dickeres Rohr. Drill II: längeres Rohr, III: zweites Band. **Schuss:** dunkle Kugel fliegt gerade bis ans Ende der Reichweite, dahinter eine blasse violette Spur, 0,22 s.
+
 ## Palette (`src/theme.js`)
 
 | Rolle | Farbe | Hex |

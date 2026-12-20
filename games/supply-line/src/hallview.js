@@ -11,11 +11,11 @@ const H = THEME.role.hall;
 const TAU = Math.PI * 2;
 
 /** ART I2: the chain letter of every tower. */
-export const CHAIN_OF_TOWER = { crossbow: 'A', mortar: 'B', flamer: 'C', tesla: 'D', acidSprayer: 'E', flak: 'F' };
-const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+export const CHAIN_OF_TOWER = { crossbow: 'A', mortar: 'B', flamer: 'C', tesla: 'D', acidSprayer: 'E', flak: 'F', cannon: 'G' };
+const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
 
 /** Processing buildings drawn as a hall (ART I1 „Verarbeitung“). */
-export const HALLS = new Set(['boltshop', 'smelter', 'foundry', 'refinery', 'acidworks', 'flakworks', 'winder']);
+export const HALLS = new Set(['boltshop', 'smelter', 'foundry', 'refinery', 'acidworks', 'flakworks', 'winder', 'powdermill']);
 
 export function hallKind(type) {
   return HALLS.has(type);
@@ -225,6 +225,15 @@ function flask(ctx, fx, fy, r) {
   ctx.fill();
 }
 
+/** Chain G powder mill: a powder keg with two hoops. */
+function keg(ctx, fx, fy, r) {
+  ctx.fillStyle = B();
+  ctx.beginPath(); ctx.roundRect(fx - r * 0.6, fy - r * 0.8, r * 1.2, r * 1.6, r * 0.35); ctx.fill();
+  ctx.fillStyle = THEME.shade;
+  ctx.fillRect(fx - r * 0.6, fy - r * 0.4, r * 1.2, r * 0.16);
+  ctx.fillRect(fx - r * 0.6, fy + r * 0.24, r * 1.2, r * 0.16);
+}
+
 function shellRing(ctx, fx, fy, r) {
   ctx.strokeStyle = B();
   ctx.lineWidth = r * 0.3;
@@ -253,6 +262,7 @@ export function hallFeature(type, glow = 0.5) {
     case 'refinery': return tank;
     case 'acidworks': return flask;
     case 'flakworks': return shellRing;
+    case 'powdermill': return keg;
     case 'winder': return spool;
     default: return () => {};
   }

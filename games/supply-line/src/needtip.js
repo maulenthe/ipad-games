@@ -34,7 +34,7 @@ export function needTip(state, b) {
   // A tower whose chain has a gap: one tap plans the whole chain (not only the next link).
   const plan = feed?.kind === 'chain' ? chainPlan(state, b.type) : null;
   if (plan?.steps.length && !plan.reason) {
-    return { ...tip, step: t('Die Kette für {good} ist nicht komplett.', { good: CONFIG.goods[good].name }), act: t('Kette bauen ›'), go: { chain: b.type } };
+    return { ...tip, step: t('Die Kette ist nicht komplett.'), act: t('Kette bauen ›'), go: { chain: b.type } };
   }
   if (plan?.reason) return { ...tip, step: plan.reason, act: null, go: null };
   if (tip.step) return tip;

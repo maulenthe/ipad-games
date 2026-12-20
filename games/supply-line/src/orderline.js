@@ -51,7 +51,7 @@ export function createOrderLine(root) {
       key = k;
       line.classList.toggle('hidden', !m);
       if (!m) return;
-      line.className = `order-line ${m.state}`;
+      line.className = `order-line ${m.state}${m.state === 'wait' && !m.count ? ' nobar' : ''}`; // lean: no empty bar before the wave
       text.textContent = m.text;
       count.textContent = m.state === 'done' ? '✓' : m.state === 'failed' ? t('verfehlt') : m.count;
       pay.textContent = m.pay;

@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.376.0 – 2026-12-20 · Kette G: Pulver und Kanone
+- **Neue Kette auf dem Eisenkessel:** Erforsche „Kette G: Pulver“ (80 FP, nach Kette B). Die **Pulvermühle** macht aus 1 Holz und 1 Kohle 2 Pulver. Die **Kanone** verschießt Pulver.
+- **Die Kanone schießt durch die Reihe:** Ihre Kugel fliegt gerade bis ans Ende der Reichweite (6 Felder) und trifft jeden Gegner am Boden, der in dieser Reihe läuft. An einem geraden Stück Pfad trifft ein Schuss viele Gegner, in einer Kurve nur wenige. Flieger trifft sie nicht.
+- **Dein Nachschub wird enger:** Die Mühle nimmt Holz von den Bolzen und Kohle vom Eisen. Du teilst beides auf oder baust mehr Sägewerke und Zechen. Eine Mühle versorgt etwa zwei Kanonen.
+- Zwei Ausbaupfade: „Kaliber“ (mehr Schaden, mehr Durchschlag) und „Drill“ (schneller, weiter, breitere Reihe). Das Turmfenster zeigt die Reihenbreite.
+- Gemessen: Der Test-Spieler mit zwei Kanonen ab Welle 9 behält auf dem Eisenkessel 19 statt 16 Leben (ohne Druck-Faktor).
+- **Schlanker:** Die Auftrags-Zeile zeigt vor der Welle keinen leeren Balken mehr. Der Tipp am roten Zeichen ist kürzer („Bolzen fehlen. Die Kette ist nicht komplett.“).
+
 ## v0.375.0 – 2026-12-20 · Normal fordert dich
 - **Normal ist schwerer:** Auf „Normal“ haben die Gegner jetzt je Karte mehr Lebenspunkte: Kohlental +18 %, Messingküste +30 %, Kupferschlucht +9 %, Rostfluss +20 %, Eisenkessel +14 %, Bergpass +26 %, Salzküste +15 %, Vorposten +2,5 %, Hafenfestung +10 %, Frostsee +20 %, Eisgang +14 %, Gletscher +10 %, Nordlager +8 %, Polarnacht +6 %. Ein guter Plan gewinnt weiter, aber knapp: Der Test-Spieler behält auf 13 von 15 Karten höchstens 7 von 20 Leben (vorher meist 15 bis 20). Wer nur zwei Türme baut, verliert in Welle 3 oder 4.
 - Das gilt für neue Partien. Eine laufende Partie behält ihre Gegner. „Leicht“ und „Eisern“ bleiben, wie sie waren.

@@ -357,7 +357,7 @@ export const CHAPTER_1 = {
       // crossbows in the north blade alone fall to the first storm (W15). Partien laufen 22 → 26 Minuten.
       late: [[['shield', 24, 0.6, 6, 1]], [['flyer', 16, 0.4, 4]], [['beetle', 14, 0.9, 6, 0]]],
       lateHp: 1.6,
-      tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve', ...SWITCHES], // Balance 2026-12-01: no 'masterwork' – the campaign stops at tier 2. Balance 2026-12-02: no 'storage'/'depot3' (the bots measured no gain)
+      tech: ['doubleShift', 'chainG', 'depot2', 'service', 'ammoEff', 'reserve', ...SWITCHES], // Balance 2026-12-01: no 'masterwork' – the campaign stops at tier 2. Balance 2026-12-02: no 'storage'/'depot3' (the bots measured no gain)
       // Third star: towers in the cauldron beside the HQ reach both fronts – place them well instead of building many.
       // Own face 08.12.: 8 towers in the cauldron (LEAN_E) win with 18 lives, the same 8 in the blades (one front each)
       // only with 3; the usual plan (BOTH_E, 12 towers) breaks the limit.

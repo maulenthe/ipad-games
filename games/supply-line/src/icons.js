@@ -361,6 +361,15 @@ DRAW.flak = (ctx, size) => {
   ctx.fillRect(-size * 0.14, size * 0.16, size * 0.28, size * 0.07);
 };
 TECH.chainF = (ctx, size) => DRAW.flak(ctx, size);
+// Chain G: powder = a small keg in powder violet with two dark hoops.
+DRAW.powder = (ctx, size) => {
+  ctx.fillStyle = THEME.goods.powder;
+  ctx.beginPath(); ctx.roundRect(-size * 0.2, -size * 0.28, size * 0.4, size * 0.56, size * 0.12); ctx.fill();
+  ctx.fillStyle = THEME.steelDark;
+  ctx.fillRect(-size * 0.2, -size * 0.14, size * 0.4, size * 0.06);
+  ctx.fillRect(-size * 0.2, size * 0.08, size * 0.4, size * 0.06);
+};
+TECH.chainG = (ctx, size) => DRAW.powder(ctx, size);
 
 /** True when a research node has its own icon (test: every node in CONFIG.tech has one). */
 export function hasTechIcon(id) {

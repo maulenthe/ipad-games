@@ -317,6 +317,11 @@ export function stepTowers(state, dt) {
       fireBurst(state, b, t, c, target);
       continue;
     }
+    if (t.line) {
+      consumeAmmo(state, b, t.ammo, t.ammoPerShot);
+      fireLine(state, b, t, c, target, range);
+      continue;
+    }
     if (t.splash) {
       consumeAmmo(state, b, t.ammo, t.ammoPerShot);
       // Lob a shell to where the target will be when it lands.
@@ -387,6 +392,28 @@ function fireBurst(state, b, t, c, target) {
     damageEnemy(state, e, t.damage, b, t.pierce);
   }
   pushFx(state, { kind: 'flak', x: c.x, y: c.y, x2: bx, y2: by, r: t.burst, ttl: 0.35, max: 0.35 });
+}
+
+/**
+ * Chain G cannon: the ball flies straight from the tower through the target to the end of the range. Every ground
+ * enemy within `line` tiles of that way takes the full damage (armour counts per hit, `pierce` ignores some).
+ * Returns the number of enemies hit.
+ */
+export function fireLine(state, b, t, c, target, range) {
+  const d = Math.hypot(target.x - c.x, target.y - c.y) || 1;
+  const ux = (target.x - c.x) / d;
+  const uy = (target.y - c.y) / d;
+  b.aim = Math.atan2(uy, ux);
+  hitList.length = 0;
+  for (const e of state.enemies) {
+    if (e.hp <= 0 || isAir(e)) continue;
+    const along = (e.x - c.x) * ux + (e.y - c.y) * uy;
+    if (along < 0 || along > range) continue;
+    if (Math.abs((e.x - c.x) * uy - (e.y - c.y) * ux) <= t.line) hitList.push(e);
+  }
+  for (const e of hitList) damageEnemy(state, e, t.damage, b, t.pierce);
+  pushFx(state, { kind: 'ball', x: c.x, y: c.y, x2: c.x + ux * range, y2: c.y + uy * range, ttl: 0.22, max: 0.22 });
+  return hitList.length;
 }
 
 /** Tesla: lightning hits the target and jumps to the nearest unhit enemies (air included). */

@@ -229,6 +229,26 @@ export const BUILDINGS = {
         { name: 'Zwillingsrohr', cost: 260, desc: 'Schießt doppelt so schnell.', mul: { interval: 0.5 } },
       ] },
     ] },
+  // --- Chain G (Gesellschafter 20.12., „Mehr Ketten“): wood and coal become powder. The mill takes wood from the bolt
+  // chain and coal from the iron chain – the player splits both. The cannon shoots straight: its ball flies through
+  // every ground enemy in a row (`line` = half width of the row in tiles), so it pays at a straight stretch of the path.
+  powdermill: { name: 'Pulvermühle', short: 'Mühle', size: 1, cost: 60, category: 'verarbeitung', tech: 'chainG', maps: ['eisenkessel'],
+    recipe: { in: { wood: 1, coal: 1 }, out: { powder: 2 }, time: 4 }, inCap: { wood: 4, coal: 4 }, outCap: 8, hint: '1 Holz + 1 Kohle → 2 Pulver' },
+  cannon: { name: 'Kanone', short: 'Kanone', size: 1, cost: 100, category: 'tuerme', tech: 'chainG', maps: ['eisenkessel'],
+    tower: { range: 6, interval: 2.4, damage: 26, line: 0.45, pierce: 2, ammo: 'powder', ammoPerShot: 1, ground: true },
+    inCap: { powder: 6 }, hint: '1 Pulver pro Schuss. Die Kugel fliegt gerade durch alle Gegner in einer Reihe',
+    paths: [
+      { name: 'Kaliber', tiers: [
+        { name: 'Schwere Kugel', cost: 45, desc: 'Schaden +40 %.', mul: { damage: 1.4 } },
+        { name: 'Hartkern', cost: 90, desc: 'Schaden +25 %. Ignoriert 3 weitere Panzerung.', add: { pierce: 3 }, mul: { damage: 1.25 } },
+        { name: 'Belagerungsrohr', cost: 300, desc: 'Schaden ×2,5. Langsamer, 2 Pulver pro Schuss.', mul: { damage: 2.5 }, set: { interval: 3, ammoPerShot: 2 } },
+      ] },
+      { name: 'Drill', tiers: [
+        { name: 'Schnellladen', cost: 40, desc: 'Schießt 25 % schneller.', mul: { interval: 0.8 } },
+        { name: 'Langes Rohr', cost: 70, desc: 'Reichweite +1,5 Felder.', add: { range: 1.5 } },
+        { name: 'Kettenkugel', cost: 280, desc: 'Die Kugel trifft eine doppelt so breite Reihe.', mul: { line: 2 } },
+      ] },
+    ] },
   // --- Chain D (VISION §5), unlocked by research "chainD" ---
   coppermine: {
     name: 'Kupfermine', short: 'Kupfermine', size: 1, cost: 45, category: 'rohstoffe', tech: 'chainD',

@@ -56,6 +56,7 @@ export const EN = {
         chainC: { name: 'Chain C: Fire oil', desc: 'Unlocks oil pump, refinery and flamethrower.' },
         chainE: { name: 'Chain E: Acid', desc: 'Unlocks saltworks, acid works and acid sprayer.' },
         chainF: { name: 'Chain F: Flak', desc: 'Unlocks gas well, flak works and flak.' },
+        chainG: { name: 'Chain G: Powder', desc: 'Unlocks powder mill and cannon. The cannon shoots through every enemy in a row.' },
         chainD: { name: 'Chain D: Coils', desc: 'Unlocks copper mine, coil works and tesla coil.' },
         depot2: { name: 'Depot II', desc: 'Upgrade depots and HQ to level II: larger network radius, double throughput.' },
         storage: { name: 'Warehouse', desc: 'The HQ stores 400 instead of 200 of each good.' },
@@ -89,6 +90,7 @@ export const EN = {
       salt: { name: 'Salt' },
       acid: { name: 'Acid' },
       gas: { name: 'Gas' },
+      powder: { name: 'Powder', one: 'powder' },
       flak: { name: 'Shrapnel', one: 'shrapnel' },
     },
     panel: {
@@ -128,6 +130,11 @@ export const EN = {
       ] },
       gaswell: { name: 'Gas well', short: 'Gas well', coastalText: 'Only by the ice', hint: 'By the ice. 1 gas per 3 s' },
       flakworks: { name: 'Flak works', short: 'Flak works', hint: '1 gas + 1 iron → 4 shrapnel' },
+      powdermill: { name: 'Powder mill', short: 'Mill', hint: '1 wood + 1 coal → 2 powder' },
+      cannon: { name: 'Cannon', short: 'Cannon', hint: '1 powder per shot. The ball flies straight through every enemy in a row', paths: [
+        { name: 'Calibre', tiers: [{ name: 'Heavy ball', desc: 'Damage +40 %.' }, { name: 'Hard core', desc: 'Damage +25 %. Ignores 3 more armour.' }, { name: 'Siege barrel', desc: 'Damage ×2.5. Slower, 2 powder per shot.' }] },
+        { name: 'Drill', tiers: [{ name: 'Quick loading', desc: 'Fires 25 % faster.' }, { name: 'Long barrel', desc: 'Range +1.5 tiles.' }, { name: 'Chain shot', desc: 'The ball hits a row twice as wide.' }] },
+      ] },
       flak: { name: 'Flak', short: 'Flak', hint: '1 shrapnel per shot. Hits only flyers, but every one nearby', paths: [
         { name: 'Fuse', tiers: [{ name: 'Time fuse', desc: 'Burst radius +0.4 tiles. Damage +25 %.' }, { name: 'Splinter casing', desc: 'Damage +40 %. Ignores 2 more armour.' }, { name: 'Heavy flak', desc: 'Damage ×2.2, burst radius +0.4. Slower.' }] },
         { name: 'Mount', tiers: [{ name: 'Swivel mount', desc: 'Fires 43 % faster.' }, { name: 'Long barrels', desc: 'Range +1.2 tiles.' }, { name: 'Twin barrel', desc: 'Fires twice as fast.' }] },
@@ -1545,7 +1552,7 @@ export const EN = {
     '{n} ♥ gerettet': '{n} ♥ saved',
     // Bedarf sichtbar (Gesellschafter 20.12.): HUD row and tip of the red sign
     'Fehlt gerade': 'Missing now',
-    'Die Kette für {good} ist nicht komplett.': 'The chain for {good} is not complete.',
+    'Die Kette ist nicht komplett.': 'The chain is not complete.',
     'Kette bauen ›': 'Build chain ›',
     'Depot ›': 'Depot ›',
     'Die Kette liefert zu wenig {good}.': 'The chain delivers too little {good}.',
@@ -1562,6 +1569,7 @@ export const EN = {
     'Das baust du: {tower}': 'Build this: {tower}',
     'Munition: {maker} macht {good} aus {inputs}.': 'Ammo: the {maker} makes {good} from {inputs}.',
     'Nur beim Start': 'Only at the start',
+    'Reihenbreite': 'Row width',
     // Wellen-Aufträge (Gesellschafter 20.12.): the order line in the HUD
     'Auftrag': 'Order',
     'Lagere {n} {good} im HQ': 'Store {n} {good} in the HQ',

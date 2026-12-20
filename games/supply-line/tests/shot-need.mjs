@@ -1,7 +1,8 @@
 // Bedarf sichtbar (Gesellschafter 20.12.): new match, a crossbow and a bolt workshop without a chain – every building
 // that lacks a good shows it as a red sign, the HUD lists them under „Fehlt gerade“. One picture; `tap` = 1 taps the
 // first sign of the HUD row before the picture (the tip with its button), 2 also taps the button of the tip.
-// `wave` = 1: the HQ starts without bolts and wave 1 runs (a crossbow stands empty in a wave).
+// `wave` = 1: the HQ starts without bolts and wave 1 runs (a crossbow stands empty in a wave); 2: wave 1 is played
+// fast, the picture shows the build phase before wave 2.
 // node games/supply-line/tests/shot-need.mjs [out.png] [lang] [map] [tap] [types] [wave]
 import { startServer } from '../../../scripts/serve.mjs';
 
@@ -42,6 +43,14 @@ try {
       const g = window.__game;
       for (const b of g.state.buildings) { if (b.type === 'hq') b.store.bolts = 0; if (b.type === 'crossbow') b.input.bolts = 0; }
       g.dispatch({ type: 'startWave' });
+    });
+  }
+  if (wave === '2') { // wave 1 played fast: the build phase before wave 2 (wave order, report chip and „Fehlt gerade“ together)
+    await page.evaluate(async () => {
+      const { step } = await import('./src/sim/state.js');
+      const g = window.__game;
+      g.dispatch({ type: 'startWave' });
+      while (g.state.phase === 'wave') step(g.state, 0.05);
     });
   }
   await page.waitForTimeout(5000);

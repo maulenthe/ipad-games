@@ -1933,6 +1933,7 @@ textarea {
 .order-line .ol-count:empty { display: none; }
 .order-line .ol-pay { font-style: normal; color: var(--gold); }
 .order-line.wait .ol-bar { opacity: .55; }
+.order-line.nobar .ol-bar { display: none; }
 .order-line.done { border-color: var(--good); }
 .order-line.done .ol-bar i { background: var(--good); }
 .order-line.done .ol-count { color: var(--good); }

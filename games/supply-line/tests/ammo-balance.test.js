@@ -49,7 +49,7 @@ test('Kohlental: sawmill + workshop make 60 bolts a minute, each crossbow needs 
 test('guide: every ammo tower has a chain row that follows the recipes from raw producer to tower', () => {
   const B = CONFIG.buildings;
   const towers = Object.keys(B).filter((t) => B[t].tower?.ammo);
-  assert.deepEqual(towers.map((t) => chainStages(t).length), [5, 7, 5, 5, 7, 5]); // flak (chain F, 5th) needs iron like the mortar
+  assert.deepEqual(towers.map((t) => chainStages(t).length), [5, 7, 5, 5, 7, 5, 5]); // flak (chain F) needs iron like the mortar; the cannon (chain G) takes wood + coal
   for (const t of towers) {
     const st = chainStages(t);
     assert.ok(st[0].b.every((id) => Object.keys(B[id].recipe.in).length === 0), `${t}: starts with raw producers`);
