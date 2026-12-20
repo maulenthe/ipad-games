@@ -66,6 +66,7 @@
     { slug: 'supply-line',    colors: ['#1d2b22', '#7fd18b'] },
     { slug: 'nightfall-keep', colors: ['#1b2340', '#f2b84b'] },
     { slug: 'hub-tycoon',     colors: ['#14232e', '#5cc8ff'] },
+    { slug: 'ricochet-grid',  colors: ['#05070d', '#7df9ff'] },
   ];
 
   function art([bg, accent], slug) {
@@ -77,6 +78,10 @@
       'supply-line': `<path d="M-10 110 C80 110 90 40 170 40 S260 110 350 100" stroke="${accent}" stroke-width="10" fill="none" stroke-dasharray="2 14" stroke-linecap="round"/>
         <rect x="40" y="70" width="34" height="34" rx="6" fill="${accent}" opacity=".8"/>
         <circle cx="230" cy="62" r="16" fill="none" stroke="${accent}" stroke-width="5"/>`,
+      'ricochet-grid': `<path d="M0 30H320M0 60H320M0 90H320M0 120H320M40 0V150M80 0V150M120 0V150M160 0V150M200 0V150M240 0V150M280 0V150" stroke="#12263a" stroke-width="1"/>
+        <path d="M20 130 L120 20 L210 118 L300 40" stroke="${accent}" stroke-width="3" fill="none" stroke-linejoin="round" opacity=".9"/>
+        <circle cx="160" cy="75" r="14" fill="none" stroke="#eaffff" stroke-width="2.5"/><circle cx="160" cy="75" r="4" fill="#eaffff"/>
+        <path d="M262 100 l9 -14 l9 14 z" fill="none" stroke="#ff7a1a" stroke-width="2.5"/><path d="M52 44 l8 -12 l8 12 z" fill="none" stroke="#ff7a1a" stroke-width="2.5"/>`,
       'hub-tycoon': `<path d="M60 110 L170 50 L280 95" stroke="${accent}" stroke-width="6" fill="none" stroke-linecap="round"/>
         <path d="M170 50 L200 130" stroke="#f26b6b" stroke-width="6" fill="none" stroke-linecap="round"/>
         <circle cx="60" cy="110" r="10" fill="#fff"/><circle cx="170" cy="50" r="13" fill="#fff"/>
@@ -106,6 +111,7 @@
     NK: { slug: 'nightfall-keep', color: '#f2b84b' },
     SL: { slug: 'supply-line', color: '#7fd18b' },
     HT: { slug: 'hub-tycoon', color: '#5cc8ff' },
+    RG: { slug: 'ricochet-grid', color: '#7df9ff' },
     CEO: { slug: null, color: '#c9a7ff' },
   };
   const LOCK_MAX_MS = 3 * 3600 * 1000;

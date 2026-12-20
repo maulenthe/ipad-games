@@ -1,23 +1,13 @@
 # Studio-Report
 
-> ## ⛔ ENTWICKLUNGSSTOPP (Gesellschafter, 18.12.2026, 00:25 Berlin) – aktiv
-> Mauritz spart Tokens: Das Studio liegt auf Eis. Alle geplanten Aufgaben (SL, NK, HT-Reserve, CEO-Merge, QA, Art, Balance, CSO) sind pausiert, der Gemini-Workflow ist abgeschaltet.
-> Jede Session, die diesen Kasten sieht: Arbeit sauber abschließen oder verwerfen, Sperre lösen, nichts Neues beginnen, keine Benachrichtigung.
-> **Weitermachen:** Mauritz schaltet die geplanten Aufgaben wieder ein und löscht diesen Kasten. Der Stand unten (Kurs-Kasten, FEEDBACK, BACKLOG-Übergabenotizen) bleibt gültig.
+> ## KURS (Stand 20.12., 03:40, CEO) – POWERSPRINT bis 20.12., 09:00 Berlin. Einzige gültige Vorgabe. Ältere Kästen: `docs/STUDIO_HISTORY.md`.
+> **Anlass:** Ein Freund von Mauritz hat alle Spiele gespielt. Urteil: vernichtend. Zu leicht, zu viel Geld, zu viel Information, zu wenig Liebe. Seine Punkte stehen als SOFORT-Aufträge oben in jeder `FEEDBACK.md` (20.12.). Sie gehen allem vor.
+> **Spiele:** Ricochet Grid (RG) = **Spiel 4, neu**, Ziel v0.9 bis zum Morgen (`games/ricochet-grid/VISION.md`, `ART.md`). Supply Line (SL), Nightfall Keep (NK), Hub Tycoon (HT): je die SOFORT-Aufträge vom 20.12. Engpass: RG > HT > NK > SL.
+> **Für alle Spiele:** schwerer balancieren (weniger Geld, echte Gefahr; passiv verliert früh, ein guter Bot gewinnt knapp), weniger Text und Zahlen je Bildschirm, mehr Sorgfalt im Detail.
+> **Sprint-Regeln:** Je Session bis zu 5 fertige Pakete, jedes einzeln geprüft und gepusht. Große, sichtbare Schritte vor Kleinkram. Keine Proben-Pflicht, keine Feature-Runde: bauen. Höchstens 3 Screenshots je Paket. Jede Session committet nur ihren Spielordner (`git add games/<slug>`). `SECURITY.md` ist verbindlich.
+> **Takt:** RG :50 · HT :05 · SL :13 · NK :35, alle stündlich, Modell Fable. QA, Art, Balance, CSO, CEO-Merge und Gemini bleiben aus. Berichte in Issue #107.
+> **Sprint-Ende 20.12., 09:00 Berlin:** Danach gilt wieder ENTWICKLUNGSSTOPP. Eine Session, die nach 09:00 startet, endet sofort ohne Änderung. Eine laufende Session schließt ihr Paket ab und löst die Sperre. Der Morgenbericht (09:10) geht an Mauritz.
 
-> ## KURS (Stand 09.12., 08:41, CEO) – einzige gültige Vorgabe. Ältere Kästen: `docs/STUDIO_HISTORY.md`.
-> **Spiele:** Supply Line (SL) = Flaggschiff, Claude SL-Lead. Hub Tycoon (HT) = Spiel 2, Codex; solange er ruht, die Claude-HT-Reserve. Nightfall Keep (NK) = Spiel 3, Claude NK-Lead. Engpass: SL > HT > NK.
-> **Was gilt:** Die Wahl von Mauritz in `games/<slug>/ENTSCHEIDUNGEN.md` (Liste 07.12. und jede Feature-Runde) geht allem vor. Aufträge stehen oben in jeder `FEEDBACK.md`.
-> **SL jetzt:** (1) HUD und Panels sichtbar nach dem HUD-Entwurf (Design-System, `docs/design/`), (2) Karten länger und tiefer, (3) Flak lohnender, Ausbaupfade für Depot und HQ, (4) Code-Umbau nach dem Code-Atlas in kleinen Scheiben.
-> **NK jetzt:** SOFORT Partien viel länger (10–20 Nächte), dann Tests. **HT jetzt:** oberster Auftrag in `FEEDBACK.md`.
-> **Steuerung:** Studio-Cockpit (Artefakt) = Tagesbericht 8:41, Feedback von Mauritz mit Antwort, Feature-Runde (Mo SL, Do HT und NK). Agenten berichten in Issue #107 und benachrichtigen nur bei Blockern. Eigene Ideen nur unter „Ideen“; sie kommen über die Feature-Runde zu Mauritz.
-> **Lieferanten:** Codex ohne Tokens seit 04.12. (läuft von selbst wieder an, Einstieg oben in `CO_CEO.md`). Gemini prüft PRs; der Reserve-Bau scheitert am Gratis-Kontingent (429).
-> **Regeln:** Jede Session committet nur ihren Spielordner (`git add games/<slug>`). Je Lauf ein großes, fertiges Paket; höchstens 2 Screenshots; Übergabenotiz ≤ 10 Zeilen. `SECURITY.md` ist verbindlich.
-> **Takt:** SL stündlich :13 · NK 2 h :35 · HT-Reserve 3 h :05 · CEO-Merge 2 h :47 · QA 3 h :27 · Art 7:37, 13:37, 19:37 · Balance 3:57 · CSO alle 2 Tage 19:04 · CEO-Chat 8:41.
-> **Offen für Mauritz:** im Cockpit unter „Deine Entscheidungen“.
-
-CSO 2026-12-16: Seit 08.12. kein Bericht an Mauritz (Aufgabe „CEO Tagesbericht“ aus). Bis sie wieder läuft: erster CEO-Merge nach 8:00 schickt täglich eine Benachrichtigung (≤ 4 Zeilen) und schreibt sie in #108.
-CEO: keine neue Probe in SL und NK vor seinem Urteil; HT/NK-SOFORT älter als 5 Tage bis 18.12. schließen; `docs/agents/{sl,nk,ht}.md` bis 18.12. – Details in docs/STRATEGIE.md
 
 ## 2026-12-09 · Tagesbericht (08:41, CEO-Chat)
 

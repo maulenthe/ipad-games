@@ -506,3 +506,16 @@ Vision und Backlog je Spiel sind definiert.
 3. Jede Spielregel bekommt einen Test, jede Balancing-Zahl gehört in `config.js`.
 
 **Fragen an den Gesellschafter:** keine – erst spielen, dann reden.
+
+## Kurs-Kasten bis 20.12.2026 (abgelöst durch den Powersprint)
+
+> ## KURS (Stand 09.12., 08:41, CEO) – einzige gültige Vorgabe. Ältere Kästen: `docs/STUDIO_HISTORY.md`.
+> **Spiele:** Supply Line (SL) = Flaggschiff, Claude SL-Lead. Hub Tycoon (HT) = Spiel 2, Codex; solange er ruht, die Claude-HT-Reserve. Nightfall Keep (NK) = Spiel 3, Claude NK-Lead. Engpass: SL > HT > NK.
+> **Was gilt:** Die Wahl von Mauritz in `games/<slug>/ENTSCHEIDUNGEN.md` (Liste 07.12. und jede Feature-Runde) geht allem vor. Aufträge stehen oben in jeder `FEEDBACK.md`.
+> **SL jetzt:** (1) HUD und Panels sichtbar nach dem HUD-Entwurf (Design-System, `docs/design/`), (2) Karten länger und tiefer, (3) Flak lohnender, Ausbaupfade für Depot und HQ, (4) Code-Umbau nach dem Code-Atlas in kleinen Scheiben.
+> **NK jetzt:** SOFORT Partien viel länger (10–20 Nächte), dann Tests. **HT jetzt:** oberster Auftrag in `FEEDBACK.md`.
+> **Steuerung:** Studio-Cockpit (Artefakt) = Tagesbericht 8:41, Feedback von Mauritz mit Antwort, Feature-Runde (Mo SL, Do HT und NK). Agenten berichten in Issue #107 und benachrichtigen nur bei Blockern. Eigene Ideen nur unter „Ideen“; sie kommen über die Feature-Runde zu Mauritz.
+> **Lieferanten:** Codex ohne Tokens seit 04.12. (läuft von selbst wieder an, Einstieg oben in `CO_CEO.md`). Gemini prüft PRs; der Reserve-Bau scheitert am Gratis-Kontingent (429).
+> **Regeln:** Jede Session committet nur ihren Spielordner (`git add games/<slug>`). Je Lauf ein großes, fertiges Paket; höchstens 2 Screenshots; Übergabenotiz ≤ 10 Zeilen. `SECURITY.md` ist verbindlich.
+> **Takt:** SL stündlich :13 · NK 2 h :35 · HT-Reserve 3 h :05 · CEO-Merge 2 h :47 · QA 3 h :27 · Art 7:37, 13:37, 19:37 · Balance 3:57 · CSO alle 2 Tage 19:04 · CEO-Chat 8:41.
+> **Offen für Mauritz:** im Cockpit unter „Deine Entscheidungen“.

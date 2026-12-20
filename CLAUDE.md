@@ -3,7 +3,7 @@
 Dieses Repo ist ein kleines Spielestudio mit Strategiespielen fürs iPad.
 Es läuft weitgehend autonom: KI-Agenten entwickeln die Spiele in geplanten Sessions weiter.
 
-> **Studio (Stand 2026-12-07):** Supply Line = Flaggschiff (Claude + Codex). Hub Tycoon = Spiel 2 (Codex per PR). Nightfall Keep = Spiel 3 (Claude, NK-Lead, seit 07.12.). Details im Kurs-Kasten oben in `STUDIO_REPORT.md`.
+> **Studio (Stand 2026-12-20):** Supply Line = Flaggschiff. Hub Tycoon = Spiel 2 (Codex ruht, Claude-HT-Reserve baut). Nightfall Keep = Spiel 3 (Claude, NK-Lead). **Ricochet Grid = Spiel 4 (Claude, RG-Lead, seit 20.12.).** Details im Kurs-Kasten oben in `STUDIO_REPORT.md`.
 
 ## Rollen
 
@@ -22,6 +22,7 @@ Spiele und Kürzel:
 | `supply-line` | Supply Line | SL (aktiv) |
 | `nightfall-keep` | Nightfall Keep | NK (Spiel 3, Claude seit 07.12.) |
 | `hub-tycoon` | Hub Tycoon | HT (Spiel 2, Codex) |
+| `ricochet-grid` | Ricochet Grid | RG (Spiel 4, Claude seit 20.12.) |
 
 ## Ablauf einer Game-Session (verbindlich)
 
@@ -119,7 +120,7 @@ weiter ändern; Konflikte löst der CEO beim Merge. Codex pflegt weder `CHANGELO
 2. **Jedes Feature braucht eine echte Entscheidung** – einen Trade-off, keinen Automatismus.
 3. **Lesbarkeit vor Effekten:** Der Spieler muss auf einen Blick sehen, was passiert und warum.
 4. **Progression mit Gefühl:** Upgrades müssen spürbar sein und durch Spielen verdient werden.
-5. **Partien von 45–90 Minuten** mit Tiefe, jederzeit pausierbar, Autosave. Progression über **Upgrade-Bäume innerhalb der Partie**.
+5. **Partien von 45–90 Minuten** mit Tiefe, jederzeit pausierbar, Autosave. Progression über **Upgrade-Bäume innerhalb der Partie**. Ausnahme Ricochet Grid (Gesellschafter 20.12.): 20 Wellen in 20–25 Minuten, dazu Dauer-Fortschritt zwischen den Partien.
 6. **Stil:** minimalistisch-flach, je Spiel eigene Art Direction (`ART.md`), dezente Effekte, kein Audio, geführte erste Partie.
 7. **Qualität:** durchdacht, stabil, umfangreich, liebevoll gestaltet – Details in `STANDARDS.md`.
 8. **Spielerperspektive:** Prüfe jede Änderung als Spieler. Weiß ich, was ich tun soll, was eine Aktion kostet und bringt, und warum ich gewinne oder verliere?
