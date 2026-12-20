@@ -181,11 +181,20 @@ export function createRenderer(canvas) {
     for (const r of fx.ripples) {
       if (r.t >= RIPPLE_TIME) continue;
       const p = r.t / RIPPLE_TIME, run = RIPPLE_RUN * (1 - (1 - p) * (1 - p)), horiz = r.side === 0 || r.side === 2;
-      const lo = 1 + I, x = Math.min(W - lo, Math.max(lo, r.x)), y = Math.min(H - lo, Math.max(lo, r.y));
+      const band = r.side === 4 ? state.bands[r.wall] : null;
+      if (r.side === 4 && !band) continue;
+      const lo = 1 + I, x = r.side > 3 ? r.x : Math.min(W - lo, Math.max(lo, r.x)), y = r.side > 3 ? r.y : Math.min(H - lo, Math.max(lo, r.y));
       ctx.beginPath();
       for (let dir = -1; dir <= 1; dir += 2) {
         const a = run * dir, b = (run - 46 * (1 - p)) * dir;
-        if (horiz) { ctx.moveTo(clamp(x + a, lo, W - lo), y); ctx.lineTo(clamp(x + b, lo, W - lo), y); }
+        if (band) { // a mirror wall: the wave runs along the wall and ends at its ends
+          const ang = band.a * CONFIG.band.step, tx = Math.cos(ang), ty = Math.sin(ang), half = CONFIG.band.len / 2;
+          const s = (x - band.x) * tx + (y - band.y) * ty, sa = clamp(s + a, -half, half), sb = clamp(s + b, -half, half);
+          ctx.moveTo(band.x + tx * sa, band.y + ty * sa); ctx.lineTo(band.x + tx * sb, band.y + ty * sb);
+        } else if (r.side === 5) { // the inner ring: the wave runs along the ring
+          const R = CONFIG.innerRing, th = Math.atan2(y - CY, x - CX);
+          ctx.moveTo(CX + Math.cos(th + a / R) * R, CY + Math.sin(th + a / R) * R); ctx.arc(CX, CY, R, th + a / R, th + b / R, dir > 0);
+        } else if (horiz) { ctx.moveTo(clamp(x + a, lo, W - lo), y); ctx.lineTo(clamp(x + b, lo, W - lo), y); }
         else { ctx.moveTo(x, clamp(y + a, lo, H - lo)); ctx.lineTo(x, clamp(y + b, lo, H - lo)); }
       }
       glowStroke(THEME.ion, THEME.ionHot, 3, 1 - p);

@@ -14,7 +14,7 @@ export function createFx() {
   const fx = {
     trail: new Float32Array(CONFIG.slots * TRAIL * 2),
     trailHead: 0, trailCount: 0,
-    ripples: Array.from({ length: RIPPLES }, () => ({ t: 9, x: 0, y: 0, side: 0 })), rippleAt: 0,
+    ripples: Array.from({ length: RIPPLES }, () => ({ t: 9, x: 0, y: 0, side: 0, wall: 0 })), rippleAt: 0,
     parts: Array.from({ length: PARTS }, () => ({ life: 0, max: 1, x: 0, y: 0, vx: 0, vy: 0, kind: 0 })), partAt: 0,
     flies: Array.from({ length: FLIES }, () => ({ t: 9, x: 0, y: 0, slot: 0 })), flyAt: 0,
     pulses: Array.from({ length: 8 }, () => ({ t: 9, x: 0, y: 0, r: 0 })), pulseAt: 0,
@@ -49,10 +49,18 @@ export function createFx() {
   fx.on = (kind, x, y, a, b) => {
     switch (kind) {
       case 'bounce': {
+        if (a > 3) break; // a mirror wall or the inner ring: 'wall' follows with the wall itself
         const r = fx.ripples[fx.rippleAt];
         fx.rippleAt = (fx.rippleAt + 1) % RIPPLES;
         r.t = 0; r.x = x; r.y = y; r.side = a;
         burst(3, x, y, INWARD[a], 1.6, 60, 200, 1, 0.25);
+        break;
+      }
+      case 'wall': { // a = 4: mirror wall `b` · a = 5: inner ring. The wave runs along the wall, sparks fly to all sides.
+        const r = fx.ripples[fx.rippleAt];
+        fx.rippleAt = (fx.rippleAt + 1) % RIPPLES;
+        r.t = 0; r.x = x; r.y = y; r.side = a; r.wall = b;
+        burst(3, x, y, 0, Math.PI * 2, 60, 200, 1, 0.25);
         break;
       }
       case 'hit': burst(2, x, y, a, 1.2, 80, 220, 0, 0.18); break;

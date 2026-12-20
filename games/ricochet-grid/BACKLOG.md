@@ -16,7 +16,6 @@ Bildrate (Playwright, Chromium ohne Grafikkarte, 1180 × 820, 250 Gegner, 6 Einh
 ## Ideen
 
 - Am Ende einer Sieg-Partie bleiben 30–130 Licht übrig (Ziel VISION: unter 30). Der Bot spart; prüfen, ob ein Mensch alles ausgibt.
-- Banden werfen eine eigene kleine Welle auf dem Band, wenn eine Einheit abprallt (heute nur Funken).
 
 ## Erledigt
 
@@ -34,3 +33,4 @@ Bildrate (Playwright, Chromium ohne Grafikkarte, 1180 × 820, 250 Gegner, 6 Einh
 - RG-010 Level-up-Karten zeigen Vorher → Nachher (v0.9.2)
 - RG-011 Leitstand dreht die Acht des Webers, `SAVE_VERSION` 7 (v0.10.0)
 - RG-012 Fünf Angebote im Shop ohne abgeschnittene Karten, Smoke prüft alle 55 Karten (v0.10.1)
+- RG-013 Lichtwelle an Bande und Innenring statt am falschen Ort (v0.10.2)

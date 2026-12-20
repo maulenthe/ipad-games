@@ -52,11 +52,12 @@ export function gain(state, val, x, y, slot, xp = true) {
   emit('collect', x, y, slot, val);
 }
 
-/** A unit touched the frame at edge `side`. */
-function bounced(state, u, slot, side, x, y) {
+/** A unit touched the frame at edge `side` (0–3), mirror wall `wall` (side 4) or the inner ring (side 5). */
+function bounced(state, u, slot, side, x, y, wall) {
   const def = CONFIG.units[u.type];
   const rt = state.rt, m = rt.m;
   emit('bounce', x, y, side, slot);
+  if (side > 3) emit('wall', x, y, side, wall); // the wave runs along the wall or the ring, not along the frame
   if (u.type === 'runner' && u.tier === MAX) u.hot = true;
   if (def.tags.includes('abprall')) { // modules with the keyword "Abprall" answer every bounce
     if (m.bounceBoost) u.boost = CONFIG.bounce.boostTime * CONFIG.tickRate;
@@ -120,14 +121,14 @@ export function moveUnit(state, u, slot) {
     eightPoint(u, u.oa);
   } else {
     const side = advance(u, state, push);
-    if (side >= 0) bounced(state, u, slot, side, touch.x, touch.y);
+    if (side >= 0) bounced(state, u, slot, side, touch.x, touch.y, touch.wall);
     u.ang = Math.atan2(u.vy, u.vx);
   }
 }
 const JAM2 = CONFIG.enemies.jammer.jam * CONFIG.enemies.jammer.jam;
 
 /** Where the last advance() touched something. */
-export const touch = { x: 0, y: 0 };
+export const touch = { x: 0, y: 0, wall: 0 };
 
 /**
  * Moves a bouncer by one tick: frame, mirror walls and the inner ring turn it back.
@@ -158,7 +159,7 @@ export function advance(u, state, push = 1) {
     u.x += 2 * d1 * ty; u.y -= 2 * d1 * tx;
     const vn = u.vy * tx - u.vx * ty;
     u.vx += 2 * vn * ty; u.vy -= 2 * vn * tx;
-    side = 4; touch.x = px; touch.y = py;
+    side = 4; touch.x = px; touch.y = py; touch.wall = b;
   }
   if (state.rt.m.innerRing) {
     const R = CONFIG.innerRing, d0 = Math.hypot(ox - CX, oy - CY), d1 = Math.hypot(u.x - CX, u.y - CY);

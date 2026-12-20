@@ -1,5 +1,9 @@
 # Changelog Ricochet Grid
 
+## v0.10.2 – 2026-12-20
+- **Banden und Innenring leuchten wie der Rahmen:** Prallt eine Einheit an einer Bande ab, läuft die Lichtwelle die Bande entlang bis zu ihren Enden. Am Innenring läuft sie den Ring entlang. Funken fliegen vom Treffpunkt weg.
+- Behoben: Die Welle stand bisher als senkrechter Strich mitten im Feld, egal wie die Bande lag.
+
 ## v0.10.1 – 2026-12-20
 - **Fünf Angebote passen:** Mit dem Baum-Knoten „Fünftes Angebot“ waren die Karten zu schmal – Preis und Wirkung fielen aus der Karte. Jetzt stehen fünf schmalere Karten in einer etwas höheren Werkstatt, jede mit Name, Wirkung, Schlagwort und Preis.
 

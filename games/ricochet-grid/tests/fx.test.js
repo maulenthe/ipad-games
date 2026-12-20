@@ -49,3 +49,17 @@ test('guided first run: one short sentence each for path, shop and merging', () 
   for (const text of CONFIG.guide) assert.ok(text.length <= 60 && text.split(' ').length <= 10, text);
   assert.match(CONFIG.guide[0], /Bahn/); assert.match(CONFIG.guide[1], /Kaufe/); assert.match(CONFIG.guide[2], /verschmelzen/);
 });
+
+test('a bounce at a mirror wall or at the inner ring makes one wave at that wall, with sparks that fly', () => {
+  for (const [side, wall] of [[4, 2], [5, 0]]) {
+    const fx = createFx();
+    fx.on('bounce', 500, 300, side, 0); // the frame wave stays away: this is not the frame
+    assert.ok(fx.ripples.every(r => r.t > 1) && fx.parts.every(p => !(p.life > 0)), 'no wave at the frame, no sparks yet');
+    fx.on('wall', 500, 300, side, wall);
+    const live = fx.ripples.filter(r => r.t === 0);
+    assert.equal(live.length, 1);
+    assert.deepEqual([live[0].x, live[0].y, live[0].side, live[0].wall], [500, 300, side, wall]);
+    const sparks = fx.parts.filter(p => p.life > 0);
+    assert.ok(sparks.length >= 1 && sparks.every(p => Number.isFinite(p.vx) && Number.isFinite(p.vy)), 'sparks have a direction');
+  }
+});

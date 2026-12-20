@@ -112,10 +112,12 @@ test('mirror walls: a tree level gives a wall; units bounce off it, the preview 
   beginWave(s);
   s.rt.spawns = [{ tick: 1e9, type: 'runner', edge: 0, t: 0.5 }];
   let where = null;
-  setEmitter((kind, x, y, side) => { if (kind === 'bounce' && !where) where = { x, y, side }; });
+  let wave = null;
+  setEmitter((kind, x, y, side, n) => { if (kind === 'bounce' && !where) where = { x, y, side }; if (kind === 'wall' && !wave) wave = { x, side, n }; });
   for (let i = 0; i < 60 && !where; i++) step(s);
   setEmitter(null);
   assert.ok(where && where.side === 4 && Math.abs(where.x - 500) < 1);
+  assert.deepEqual(wave, { x: where.x, side: 4, n: 0 }, 'the effect layer learns which wall was hit');
   assert.ok(u.vx < 0, 'it flies back');
   // An enemy on the far side walks around the wall and still reaches the core.
   const b = s.bands[0];
