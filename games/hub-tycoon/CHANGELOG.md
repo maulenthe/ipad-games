@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.74.0 · 2026-12-20 · Jede Zahl stimmt
+
+- **Die Wochenbilanz rechnet jetzt vor deinen Augen.** Oben steht die Kasse: Anfang → Ende. Darunter stehen die Posten, die sie verändert haben: Gewinn, Gekauft, Verkauft, Kredit. Die Posten ergeben genau die Änderung der Kasse.
+- **Woher der Gewinn kommt:** jede Route mit ihrem Gewinn, dann Verwaltung, Hubs, Zinsen und Flugzeuge im Hangar, dann Prämien. Die Summe ist der Gewinn, auf den Euro. Früher ergaben die Routen zusammen eine andere Zahl als der Gewinn, ohne Erklärung.
+- Alle Beträge der Bilanz stehen in ganzen Euro. Früher waren sie auf Tausend gerundet, und die Summe passte oft nicht (Beispiel: 7,83 − 3,46 − 2,64 + 0,11 Mio € stand neben „Gewinn 1,85 Mio €“).
+- **Monatsbilanz:** Prämien zählen jetzt zum Gewinn. Früher fehlten sie (Beispiel: 5.819.465 € statt 6.902.465 €). Der Gewinn des Monats ist jetzt die Summe seiner 28 Tage.
+- **Rechnung der Route:** „Flüge × Preis je Flug“ ergibt jetzt genau die Flugkosten (Beispiel Berlin–London: früher „7 Flüge × 2.700 €“, jetzt „6,5 Flüge × 2.910 €“ = 18.915 €).
+- **Hangar:** Ein Flugzeug im Hangar zeigt jetzt, was es wirklich pro Tag kostet (geleaster Turboprop: 11.000 € statt 6.000 €, weil die Wartung fehlte).
+- Eine Route, die du in der Woche schließt, bleibt mit ihren Zahlen in der Bilanz dieser Woche.
+- Weniger auf einen Blick: Passagiere, Umsatz, Flugkosten und Fixkosten stehen hinter „Mehr Zahlen“.
+
 ## v0.73.0 · 2026-12-17 · Der Weg zum nächsten Ring
 
 - Das Flughafenfenster zeigt jetzt, wie die Stadt zum nächsten Ring kommt: „Neue Route nach London · 1 × Turboprop: etwa +686 Fluggäste pro Tag hier“, mit Preis. Ein Tipp öffnet die Route und zeigt sie dir. Das Spiel rechnet dafür jede mögliche neue Route durch, Umsteiger eingeschlossen, und nennt die beste.

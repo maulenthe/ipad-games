@@ -17,6 +17,12 @@ import { chapterRestriction, oceanSlots } from './scenarios.js';
 
 const fail = (reason) => ({ ok: false, reason });
 
+/** A purchase: the money leaves the account and the day's ledger notes it as an investment. */
+function invest(state, amount) {
+  state.cash -= amount;
+  state.week.invest += amount;
+}
+
 
 /** Every open route makes the next one more expensive: a wide network needs a plan. */
 export function routeOpeningCost(state) {
@@ -49,7 +55,7 @@ function openRoute(state, { a, b }) {
   const reason = routeOpeningReason(state, a, b);
   if (reason) return fail(reason);
   const cost = routeOpeningCost(state);
-  state.cash -= cost;
+  invest(state, cost);
   const used = new Set(state.routes.map((r) => r.colorIndex));
   let colorIndex = 0;
   while (used.has(colorIndex) && colorIndex < CONFIG.routeColorCount) colorIndex++;
@@ -81,6 +87,7 @@ function closeRoute(state, { routeId }) {
     if (plane.pendingRoute === routeId) plane.pendingRoute = null;
   }
   recordYearRoute(state.year, route, route.week);
+  state.closedRoutes.push({ id: route.id, a: route.a, b: route.b, colorIndex: route.colorIndex, month: route.month });
   state.routes = state.routes.filter((r) => r.id !== routeId);
   // Passengers waiting for a destination that is no longer served stay until they give up.
   return { ok: true };
@@ -105,7 +112,7 @@ function buyPlane(state, { planeType = 'narrow', leased = false }) {
   const { purchase, signing } = planeCosts(state, planeType);
   const cost = leased ? signing : purchase;
   if (state.cash < cost) return fail(`Zu wenig Geld (${T.name} kostet jetzt ${money(cost)})`);
-  state.cash -= cost;
+  invest(state, cost);
   const plane = createPlane(state.nextId++, planeType, state.day, leased);
   if (!leased) plane.acquiredDay = state.day;
   state.planes.push(plane);
@@ -167,7 +174,9 @@ function sellPlane(state, { planeId }) {
     : state.planes.find((p) => p.route === null);
   if (!plane) return fail('Kein freies Flugzeug im Hangar');
   if (plane.route !== null) return fail('Erst von der Route abziehen');
-  state.cash += planeResale(state, plane);
+  const resale = planeResale(state, plane);
+  state.cash += resale;
+  state.week.sales += resale;
   state.planes = state.planes.filter((p) => p !== plane);
   return { ok: true };
 }
@@ -190,7 +199,7 @@ function upgradeAirport(state, { city, kind }) {
   if (price === null) return fail('Höchste Stufe erreicht');
   if (price > state.cash) return fail('Zu wenig Geld für diesen Ausbau');
   airport.upgrades[kind]++;
-  state.cash -= price;
+  invest(state, price);
   if (kind === 'terminal') {
     const waiting = waitingTotal(airport);
     const max = capacity(city, state);
@@ -211,7 +220,7 @@ function makeHub(state, { city }) {
   if (routes < N.hubMinRoutes) return fail(`Ein Hub braucht mindestens ${N.hubMinRoutes} Routen`);
   if (state.airports[city].upgrades.terminal < CONFIG.airports.hubTerminalLevel) return fail('Baue zuerst das Terminal aus');
   if (state.cash < N.hubCost) return fail(`Zu wenig Geld (Hub kostet ${money(N.hubCost)})`);
-  state.cash -= N.hubCost;
+  invest(state, N.hubCost);
   state.hubs.push(city);
   return { ok: true };
 }
@@ -230,6 +239,7 @@ function takeLoan(state) {
   if (state.loanBalance > 0) return fail('Zahle zuerst deinen laufenden Kredit zurück.');
   state.loanBalance = CONFIG.economy.loan.amount;
   state.cash += state.loanBalance;
+  state.week.loan += state.loanBalance;
   return { ok: true };
 }
 

@@ -17,11 +17,13 @@ import { initYearReport, settleYearWeek } from './year-report.js';
 import { createProgress } from './progress.js';
 import { createWishes } from './wishes.js';
 
-export const SAVE_VERSION = 31;
+export const SAVE_VERSION = 32;
 const DAY_EPS = 1e-6; // float drift of the accumulated day counter
 
 function emptyWeek() {
-  return { revenue: 0, bonus: 0, fuel: 0, maintenance: 0, leasing: 0, slots: 0, hubs: 0, overhead: 0, loanInterest: 0, loanPrincipal: 0, delivered: 0, gaveUp: 0, rejected: 0, transfers: 0 };
+  // invest, sales and loan are cash movements outside the profit: purchases, sold aircraft, a loan paid out.
+  return { revenue: 0, bonus: 0, fuel: 0, maintenance: 0, leasing: 0, slots: 0, hubs: 0, overhead: 0, loanInterest: 0, loanPrincipal: 0,
+    invest: 0, sales: 0, loan: 0, delivered: 0, gaveUp: 0, rejected: 0, transfers: 0 };
 }
 
 export function emptyRouteStats() {
@@ -77,6 +79,7 @@ export function createState(seed = Date.now(), mode = 'free', quietStart = false
     nextUnlockDay: rhythm ? CONFIG.cities.rhythm.firstDay : CONFIG.cities.unlockEveryDays,
     airports,
     routes: [],
+    closedRoutes: [], // routes closed in the running report period: their numbers stay in the report
     competition: null,
     competitionPlan: null,
     rivalBackOn: 0, // day of the player when a beaten rival looks for a new route
@@ -234,7 +237,7 @@ export function weekSettlement(state) {
 export function monthSettlement(state) {
   const m = state.month;
   m.profit = m.revenue + (m.bonus ?? 0) - m.fuel - m.maintenance - m.leasing - m.slots - m.hubs - m.overhead - m.loanInterest;
-  const routes = state.routes.map((r) => {
+  const routes = [...state.routes, ...state.closedRoutes].map((r) => {
     const s = r.month;
     const costs = s.fuel + s.fixed;
     return {
@@ -244,8 +247,10 @@ export function monthSettlement(state) {
     };
   });
   for (const r of state.routes) r.month = emptyRouteStats();
+  state.closedRoutes = [];
   state.monthNo += 1;
-  state.lastMonth = { no: state.monthNo, totals: m, routes };
+  // cashEnd: the account at the moment of the report, so the report can show start → end.
+  state.lastMonth = { no: state.monthNo, totals: m, routes, cashEnd: state.cash };
   state.month = emptyWeek();
   const sign = m.profit >= 0 ? '+' : '−';
   pushEvent(state, `Wochenbilanz ${state.monthNo}: ${sign}${Math.round(Math.abs(m.profit) / 1000).toLocaleString('de-DE')} Tsd. €`);

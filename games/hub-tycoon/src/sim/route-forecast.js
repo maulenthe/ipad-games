@@ -67,16 +67,21 @@ function routeWeek(state, route, planes, price = route.price) {
   const distance = distanceKm(route.a, route.b);
   const seats = seatsPerWeek(route, planes, state);
   let fixed = weeklySlotFee(state);
-  let flights = 0;
+  let tenths = 0; // flights in tenths, so flights × cost per flight is exactly the flight costs the player sees
   let flightCosts = 0;
+  const legCosts = new Set();
   for (const plane of planes) {
     const { maintenance, leaseWeek } = planeCosts(state, plane.type, route);
-    const legs = seatsPerWeek(route, [plane], state) / CONFIG.planes[plane.type].seats;
+    const legs = Math.round(10 * seatsPerWeek(route, [plane], state) / CONFIG.planes[plane.type].seats);
+    const legCost = legFuelCost(state, plane.type, distance);
     fixed += maintenance + (plane.leased ? leaseWeek : 0);
-    flights += legs;
-    flightCosts += legs * legFuelCost(state, plane.type, distance);
+    tenths += legs;
+    flightCosts += legs * legCost / 10;
+    legCosts.add(legCost);
   }
   flightCosts = Math.round(flightCosts);
+  // One price per flight when all aircraft of the route cost the same; null for a mixed fleet.
+  const flightCost = legCosts.size === 1 ? [...legCosts][0] : null;
   const { fromA, fromB, demand, diverted } = weeklyRouteMarket(state, route, price);
   const boardedA = Math.min(seats / 2, fromA);
   const boardedB = Math.min(seats / 2, fromB);
@@ -91,7 +96,7 @@ function routeWeek(state, route, planes, price = route.price) {
   return { price, ticket, demand, diverted, seats, load: seats ? Math.round(100 * passengers / seats) : 0, passengers,
     fullTerminals: fullRouteTerminals(state, route), waiting: waitA + waitB, queued, unseated: waitA + waitB - queued,
     clearDays: clearDays([[waitA, seats / 2 - boardedA], [waitB, seats / 2 - boardedB]]),
-    flights: Math.round(flights), flightCosts, fixed, revenue, costs, profit: revenue - costs,
+    flights: tenths / 10, flightCost, flightCosts, fixed, revenue, costs, profit: revenue - costs,
     todayProfit: revenue + queued * ticket - costs };
 }
 

@@ -9,7 +9,7 @@ import { capacity, queueStatus } from './sim/demand.js';
 import { acquisitionQuote } from './sim/acquisition.js';
 import { canServe, planeCosts, planeName, planeResale, planeUnlocked, seatsPerWeek } from './sim/fleet.js';
 import { planesOnRoute, routeById, waitingFor } from './sim/state.js';
-import { money, int, span } from './sim/format.js';
+import { money, int, span, decimal } from './sim/format.js';
 import { cityPassengers, cityRings, ringText, upgradePrice } from './sim/airport.js';
 import { routeProfit } from './sim/finance.js';
 import { chapterIncludes } from './sim/scenarios.js';
@@ -20,7 +20,8 @@ import { airportUpgradeEffect, weeklyTravellers } from './sim/investments.js';
 import { connectionBonus } from './sim/city-rhythm.js';
 import { fanFactor, rewardText, wishesAt, wishText } from './sim/wishes.js';
 import { nextHop } from './sim/network.js';
-import { row, exactPrice, routeName, planePreview, signed } from './panel-kit.js';
+import { hangarCost } from './sim/statement.js';
+import { row, exactPrice, routeName, planePreview, signed, details, openDetails } from './panel-kit.js';
 import { rivalCard } from './price-panel.js';
 import { planeHelps, planeLoses, priceFix, queueClears, queuePlaneOffer, unseatedAdvice, unseatedFix } from './sim/price-advice.js';
 
@@ -30,16 +31,8 @@ function symbol(cityId) {
 
 const models = Object.entries(CONFIG.planes);
 
-// Open "Details" sections survive the rebuild of a panel.
-const openDetails = new Set();
 // The first visit of an airport shows "Ausbau und Hub" open, so the picture with the free places is in view.
 const seenAirports = new Set();
-
-function details(id, label, ...content) {
-  const node = el('details', { class: 'more', open: openDetails.has(id) ? '' : null }, el('summary', {}, label), ...content);
-  node.addEventListener('toggle', () => { if (node.open) openDetails.add(id); else openDetails.delete(id); });
-  return node;
-}
 
 function fleetOptions(state, route = null) {
   return models.filter(([type]) => type === 'turboprop' || featureUnlocked(state, 'jets')).map(([type, model]) => {
@@ -149,11 +142,11 @@ export function hangarPanel(state, retire, close) {
     el('h2', {}, 'Hangar'),
     ...state.planes.filter((plane) => plane.route === null).map((plane) => {
       const model = CONFIG.planes[plane.type];
-      const { leaseWeek } = planeCosts(state, plane.type);
       const resale = planeResale(state, plane);
+      const cost = `Kostet ${exactPrice(hangarCost(state, plane))} pro Tag`;
       return el('div', { class: 'row' },
         el('div', {}, el('b', {}, '„' + planeName(plane) + '“ · ' + model.name),
-          el('p', { class: 'muted' }, plane.leased ? money(leaseWeek) + ' Leasingrate pro Tag' : money(resale) + ' bei Verkauf')),
+          el('p', { class: 'muted' }, plane.leased ? cost : `${cost} · ${exactPrice(resale)} bei Verkauf`)),
         el('button', { class: 'btn', onclick: () => retire(plane) }, plane.leased ? 'Zurückgeben' : 'Verkaufen'));
     }),
     el('button', { class: 'btn wide', onclick: close }, 'Schließen'),
@@ -200,7 +193,6 @@ function routeCalc(plan, lw) {
   const last = (value, cls) => cell(lw ? value() : '–', lw ? cls?.() : null);
   const note = (text) => el('small', { class: 'calc-note' }, text);
   const euro = (n) => signed(n, exactPrice);
-  const perFlight = plan.flights ? Math.round(plan.flightCosts / plan.flights / 10) * 10 : 0;
   const lastProfit = lw ? routeProfit(lw) : 0;
   return el('div', { class: 'calc', role: 'table', 'aria-label': 'Rechnung der Route pro Tag' },
     el('span', {}), el('small', {}, 'Plan'), el('small', {}, 'Gestern'),
@@ -209,7 +201,7 @@ function routeCalc(plan, lw) {
     el('span', {}, 'Umsatz'), cell(exactPrice(plan.revenue)), last(() => exactPrice(lw.revenue)),
     note(`Fluggäste × Ticket ${exactPrice(plan.ticket)}`),
     el('span', {}, 'Flugkosten'), cell(euro(-plan.flightCosts)), last(() => euro(-lw.fuel)),
-    note(`${int(plan.flights)} Flüge × ${exactPrice(perFlight)}`),
+    note(decimal(plan.flights) + ' Flüge' + (plan.flightCost === null ? '' : ` × ${exactPrice(plan.flightCost)}`)),
     el('span', {}, 'Fixkosten'), cell(euro(-plan.fixed)), last(() => euro(-lw.fixed)),
     note('Flugzeuge und Route, auch ohne Flug'),
     el('span', { class: 'calc-total' }, 'Gewinn'),
@@ -503,8 +495,7 @@ export function fleetBar(state, ctx) {
     hangar.length > 1 ? el('button', { class: 'btn fleet-model ghost', onclick: ctx.openHangar }, 'Hangar öffnen')
       : sell ? el('button', { class: 'btn fleet-model ghost', onclick: () => ctx.retirePlane(sell) },
       el('b', {}, CONFIG.planes[sell.type].name + (sell.leased ? ' zurückgeben' : ' verkaufen')),
-      el('small', {}, sell.leased ? 'Spart ' + money(planeCosts(state, sell.type).leaseWeek) + ' pro Tag'
-        : '+' + money(sellValue))) : null,
+      el('small', {}, (sell.leased ? 'Spart ' : `+${money(sellValue)} · spart `) + money(hangarCost(state, sell)) + ' pro Tag')) : null,
   ];
   return [key, build];
 }

@@ -10,7 +10,8 @@ import { bankruptcyCause, companyValueBreakdown, loanPayment, weeklyLeasing, wee
 import { chapterRestriction } from './sim/scenarios.js';
 import { developmentImpacts } from './sim/route-forecast.js';
 import { routeProfitAdvice } from './sim/report-advice.js';
-import { row, exactPrice, routeName, signed } from './panel-kit.js';
+import { row, exactPrice, routeName, signed, details } from './panel-kit.js';
+import { monthStatement, yearStatement } from './sim/statement.js';
 
 function reportTabs(active, show) {
   return el('div', { class: 'report-tabs', role: 'group', 'aria-label': 'Bilanzzeitraum' },
@@ -19,51 +20,45 @@ function reportTabs(active, show) {
         onclick: () => show(period) }, name)));
 }
 
+const swatch = route => el('i', { class: 'swatch', style: 'background:' + THEME.routes[route.colorIndex % THEME.routes.length] });
+const euro = n => (n > 0 ? '+' : n < 0 ? '−' : '') + exactPrice(Math.abs(n));
+const tone = n => n < 0 ? 'bad' : 'good';
+
 export function yearReport(state, ctx, closed = false) {
-  const year = closed ? state.lastYear : state.year;
-  const first = (year.number - 1) * CONFIG.time.weeksPerYear;
-  const empty = year.lastWeek < year.firstWeek;
-  const firstWeek = year.firstWeek - first;
-  const lastWeek = year.lastWeek - first;
-  const period = 'Tag ' + firstWeek + (firstWeek === lastWeek ? '' : ' bis ' + lastWeek);
-  const profit = year.revenue - year.costs;
-  const growth = year.endValue - year.startValue;
-  const routes = Object.values(year.routes).sort((a, b) => (b.revenue - b.costs) - (a.revenue - a.costs) || a.id - b.id);
-  const scale = Math.max(1, year.revenue, year.costs);
-  const routeResult = (label, route) => {
-    const result = route.revenue - route.costs;
-    return el('div', { class: 'year-route' },
-      el('span', { class: 'muted' }, label),
-      el('b', {}, el('i', { class: 'swatch', style: 'background:' + THEME.routes[route.colorIndex % THEME.routes.length] }),
-        routeName(route)), el('span', { class: result < 0 ? 'year-loss' : 'year-profit' }, money(result)));
-  };
+  const y = yearStatement(closed ? state.lastYear : state.year);
+  const period = 'Tag ' + y.firstDay + (y.firstDay === y.lastDay ? '' : ' bis ' + y.lastDay);
+  const routeResult = (label, route) => el('div', { class: 'year-route' },
+    el('span', { class: 'muted' }, label),
+    el('b', {}, swatch(route), routeName(route)),
+    el('span', { class: route.profit < 0 ? 'year-loss' : 'year-profit' }, euro(route.profit)));
   return [
-    el('h2', {}, 'Monatsbilanz · Monat ' + year.number),
+    el('h2', {}, 'Monatsbilanz · Monat ' + y.number),
     reportTabs('year', ctx.show),
     state.lastYear ? el('div', { class: 'report-tabs year-select', role: 'group', 'aria-label': 'Monat wählen' },
       el('button', { class: 'btn' + (closed ? '' : ' accent'), 'aria-pressed': String(!closed), onclick: () => ctx.show('year') }, 'Laufender Monat'),
       el('button', { class: 'btn' + (closed ? ' accent' : ''), 'aria-pressed': String(closed), onclick: () => ctx.show('closed') },
         'Abschluss Monat ' + state.lastYear.number)) : null,
-    empty ? el('p', {}, 'Der erste Tagesabschluss füllt diese Übersicht.') : el('div', { class: 'year-report' },
+    y.empty ? el('p', {}, 'Der erste Tagesabschluss füllt diese Übersicht.') : el('div', { class: 'year-report statement' },
       el('p', { class: 'muted' }, period + (closed ? '' : ' · bisher')),
-      row('Umsatz', money(year.revenue)),
-      el('progress', { class: 'year-revenue', max: scale, value: year.revenue, 'aria-label': 'Umsatz' }),
-      row('Betriebskosten', money(year.costs)),
-      el('progress', { class: 'year-costs', max: scale, value: year.costs, 'aria-label': 'Betriebskosten' }),
-      row(profit < 0 ? 'Verlust' : 'Gewinn', money(profit), profit < 0 ? 'bad total' : 'good total'),
-      el('h4', { class: 'report-h' }, 'Unternehmenswert'),
-      row(money(year.startValue) + ' → ' + money(year.endValue), money(growth), growth < 0 ? 'bad' : 'good'),
-      routes.length ? el('div', { class: 'year-routes' },
-        routeResult(routes.length === 1 ? 'Einzige Route' : 'Beste Route', routes[0]),
-        routes.length > 1 ? routeResult('Schwächste Route', routes.at(-1)) : null) : null),
+      row('Umsatz', euro(y.revenue)),
+      y.bonus ? row('Prämien', euro(y.bonus)) : null,
+      row('Kosten', euro(-y.costs)),
+      row(y.profit < 0 ? 'Verlust' : 'Gewinn', euro(y.profit), tone(y.profit) + ' total'),
+      row('Unternehmenswert', exactPrice(y.startValue) + ' → ' + exactPrice(y.endValue), tone(y.growth)),
+      y.best ? el('div', { class: 'year-routes' },
+        routeResult(y.worst ? 'Beste Route' : 'Einzige Route', y.best),
+        y.worst ? routeResult('Schwächste Route', y.worst) : null) : null),
     el('button', { class: 'btn wide accent', onclick: ctx.closeModal }, 'Weiterspielen'),
   ];
 }
 
-/** Monthly report (modal content). */
+const NETWORK_LINES = { hangar: 'Flugzeuge im Hangar', overhead: 'Verwaltung', hubs: 'Hubs', interest: 'Zinsen' };
+const FIXED_PARTS = { planes: 'Flugzeuge', routes: 'Routen', hubs: 'Hubs', overhead: 'Verwaltung', interest: 'Zinsen' };
+const CASH_LINES = { profit: 'Gewinn', invest: 'Gekauft', sales: 'Verkauft', loan: 'Kredit erhalten', principal: 'Kredit getilgt' };
+
+/** The report of the last seven days (modal content). Every number comes from `monthStatement`. */
 export function monthReport(state, ctx) {
-  const m = state.lastMonth;
-  if (!m) {
+  if (!state.lastMonth) {
     return [
       el('h2', {}, 'Wochenbilanz'),
       reportTabs('month', ctx.show),
@@ -71,42 +66,46 @@ export function monthReport(state, ctx) {
       el('button', { class: 'btn wide', onclick: ctx.closeModal }, 'Schließen'),
     ];
   }
-  const t = m.totals;
-  const fixedParts = [['Flugzeuge', t.maintenance + (t.leasing ?? 0)], ['Routen', t.slots], ['Hubs', t.hubs ?? 0],
-    ['Verwaltung', t.overhead], ['Zinsen', t.loanInterest ?? 0]];
-  const fixed = fixedParts.reduce((sum, [, n]) => sum + n, 0);
-  const routes = [...m.routes].sort((a, b) => b.profit - a.profit);
-  const weakest = routes.length > 1 ? routes[routes.length - 1].id : null;
-  const last = routes.at(-1);
+  const m = monthStatement(state.lastMonth);
+  const last = m.routes.at(-1);
   const advice = last && routeById(state, last.id)
     ? routeProfitAdvice(last, state.planes.filter(plane => plane.pendingRoute === last.id
       || (plane.route === last.id && plane.pendingRoute === null)).length) : null;
-  const scale = Math.max(1, ...routes.map(({ profit }) => Math.abs(profit)));
+  const scale = Math.max(1, ...m.routes.map(({ profit }) => Math.abs(profit)));
   return [
     el('h2', {}, `Wochenbilanz ${m.no}`),
     reportTabs('month', ctx.show),
-    el('p', { class: 'muted' }, `Letzte ${CONFIG.report.weeksPerMonth} Tage · ${int(t.delivered)} Passagiere am Ziel · ${int(t.transfers ?? 0)} Umstiege`),
-    row('Umsatz', money(t.revenue)),
-    row('Flugkosten', `−${money(t.fuel)}`),
-    row('Fixkosten', `−${money(fixed)}`),
-    el('p', { class: 'muted' }, 'Fixkosten: ' + fixedParts.filter(([, n]) => n).map(([name, n]) => `${name} ${money(n)}`).join(' · ')),
-    t.bonus ? row('Prämien für Meilensteine', money(t.bonus)) : null,
-    row(t.profit < 0 ? 'Verlust' : 'Gewinn', money(t.profit), t.profit < 0 ? 'bad total' : 'good total'),
-    t.loanPrincipal ? el('p', { class: 'muted' }, `Dazu ${money(t.loanPrincipal)} Kredit getilgt.`) : null,
-    el('h4', { class: 'report-h' }, 'Routen nach Gewinn'),
-    el('div', { class: 'report' },
-      el('div', { class: 'report-row head' }, el('span', {}, 'Route'), el('span', {}, 'Pass.'), el('span', {}, 'Ausl.'), el('span', {}, 'Gewinn')),
-      ...routes.map((r) => el('div', { class: `report-row ${r.id === weakest ? 'weak' : ''}` },
-        el('span', { class: 'report-name' },
-          el('i', { class: 'swatch', style: `background:${THEME.routes[r.colorIndex % THEME.routes.length]}` }),
-          `${CITY[r.a].name} – ${CITY[r.b].name}`,
-          r.id === weakest ? el('em', {}, 'schwächste') : null),
-        el('span', {}, int(r.pax)),
-        el('span', {}, `${Math.round(r.load * 100)} %`),
-        el('b', { class: r.profit < 0 ? 'neg' : '' }, money(r.profit),
-          el('meter', { class: 'profit-meter' + (r.profit < 0 ? ' neg' : ''), min: 0, max: scale,
-            value: Math.abs(r.profit), 'aria-hidden': 'true' }))))),
-    advice ? el('p', { class: 'muted' }, advice) : null,
+    el('div', { class: 'statement' },
+      // The account first: where it started, what changed it, where it stands.
+      m.cashStart === null ? null : el('div', { class: 'cash-flow' },
+        el('span', {}, 'Kasse'),
+        el('b', {}, exactPrice(m.cashStart), el('i', { 'aria-hidden': 'true' }, ' → '), exactPrice(m.cashEnd))),
+      ...m.cashLines.map(([key, amount]) => row(key === 'profit' && amount < 0 ? 'Verlust' : CASH_LINES[key], euro(amount),
+        key === 'profit' ? tone(amount) + ' total' : '')),
+      el('h4', { class: 'report-h' }, 'Woher der Gewinn kommt'),
+      ...m.routes.map(r => el('div', { class: 'statement-route' },
+        el('span', { class: 'report-name' }, swatch(r), routeName(r)),
+        el('span', { class: 'profit-bar' + (r.profit < 0 ? ' neg' : ''), 'aria-hidden': 'true' },
+          el('i', { style: `transform:scaleX(${Math.abs(r.profit) / scale})` })),
+        el('b', { class: r.profit < 0 ? 'neg' : '' }, euro(r.profit)))),
+      ...m.network.map(([key, amount]) => row(NETWORK_LINES[key], euro(-amount))),
+      m.bonus ? row('Prämien', euro(m.bonus)) : null,
+      row(m.profit < 0 ? 'Verlust' : 'Gewinn', euro(m.profit), tone(m.profit) + ' total'),
+      advice ? el('p', { class: 'muted' }, advice) : null,
+      details('month', 'Mehr Zahlen',
+        row('Passagiere am Ziel', int(m.delivered)),
+        m.transfers ? row('Umstiege', int(m.transfers)) : null,
+        row('Umsatz', euro(m.revenue)),
+        row('Flugkosten', euro(-m.flightCosts)),
+        row('Fixkosten', euro(-m.fixed)),
+        ...m.fixedParts.map(([key, amount]) => row('davon ' + FIXED_PARTS[key], euro(-amount), 'sub')),
+        el('div', { class: 'report' },
+          el('div', { class: 'report-row head' }, el('span', {}, 'Route'), el('span', {}, 'Fluggäste'), el('span', {}, 'Sitze voll'), el('span', {}, 'Umsatz')),
+          ...m.routes.map(r => el('div', { class: 'report-row' },
+            el('span', { class: 'report-name' }, swatch(r), routeName(r)),
+            el('span', {}, int(r.pax)),
+            el('span', {}, `${Math.round(r.load * 100)} %`),
+            el('span', {}, exactPrice(r.revenue))))))),
     el('button', { class: 'btn wide accent', onclick: ctx.closeModal }, 'Weiterspielen'),
   ];
 }

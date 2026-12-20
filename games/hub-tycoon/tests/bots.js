@@ -140,7 +140,7 @@ const TURNS = { active: activeTurn, passive: passiveTurn, settled: settledTurn, 
  * Play `seconds` of real time at 1×. Returns the state, the cash at the end of every minute,
  * the list of bot actions with their time and the first time each event happened.
  */
-export function playMinutes({ strategy = 'active', seconds = 600, seed = 1, mode = 'free', financing = 'buy' } = {}) {
+export function playMinutes({ strategy = 'active', seconds = 600, seed = 1, mode = 'free', financing = 'buy', observe = null } = {}) {
   const state = createNewGame(mode, seed);
   const turn = TURNS[strategy];
   const log = [];
@@ -148,6 +148,7 @@ export function playMinutes({ strategy = 'active', seconds = 600, seed = 1, mode
   const profitByDay = [];
   const first = { landing: null, profitWeek: null, secondPlane: null, upgrade: null };
   const startCash = state.cash;
+  observe?.(state, 'start', 0);
   let seen = 0;
   const steps = Math.round(seconds / DT);
   const think = Math.round(THINK_SECONDS / DT);
@@ -155,8 +156,10 @@ export function playMinutes({ strategy = 'active', seconds = 600, seed = 1, mode
   for (let i = 0; i < steps && !isOver(state); i++) {
     const t = i * DT;
     if (i % think === 0) {
+      const cashBefore = state.cash;
       if (strategy === 'active') activeTurn(state, log, financing);
       else turn(state, log);
+      observe?.(state, 'turn', state.cash - cashBefore);
       for (; seen < log.length; seen++) {
         log[seen].t = t;
         if (log[seen].type === 'upgradeAirport' && first.upgrade === null) first.upgrade = t;
@@ -164,6 +167,7 @@ export function playMinutes({ strategy = 'active', seconds = 600, seed = 1, mode
       if (first.secondPlane === null && state.planes.filter(plane => plane.route !== null).length >= 2) first.secondPlane = t;
     }
     step(state, DT);
+    observe?.(state, 'step', 0);
     if (first.landing === null && state.week.revenue + (state.lastWeek?.revenue ?? 0) > 0) first.landing = t;
     if (first.profitWeek === null && state.lastWeek && state.lastWeek.profit > 0) first.profitWeek = t;
     if (state.lastWeek && state.lastWeek !== profitByDay.at(-1)) profitByDay.push(state.lastWeek);

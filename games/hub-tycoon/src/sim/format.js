@@ -14,6 +14,11 @@ export function int(n) {
   return Math.round(n).toLocaleString('de-DE');
 }
 
+/** At most one decimal: 13.6 -> "13,6", 14 -> "14". */
+export function decimal(n) {
+  return n.toLocaleString('de-DE', { maximumFractionDigits: 1 });
+}
+
 /** The player's clock for a simulation day count: { day: 1…, hour: 0–23 } (see CONFIG.time). */
 export function clock(simDays) {
   const { daysPerWeek, hoursPerDay } = CONFIG.time;

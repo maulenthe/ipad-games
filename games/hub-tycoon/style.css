@@ -268,6 +268,21 @@ textarea {
 .row.total { font-size: 17px; border-bottom: none; }
 .report-h { margin: 16px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--c-inkSoft); }
 .report { font-variant-numeric: tabular-nums; font-size: 15px; }
+.statement { font-variant-numeric: tabular-nums; }
+.statement .row b { white-space: nowrap; }
+.statement .row.sub { padding: 2px 0 2px 14px; border-bottom: 0; font-size: 14px; color: var(--c-inkSoft); }
+.statement .row.sub b { font-weight: 500; }
+.cash-flow { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 4px 0 8px; }
+.cash-flow span { color: var(--c-inkSoft); }
+.cash-flow b { font-size: 24px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
+.cash-flow i { font-style: normal; font-weight: 500; color: var(--c-inkSoft); }
+.statement-route { display: grid; grid-template-columns: minmax(0, 1fr) 96px 104px; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--c-panelLine); }
+.statement-route b { text-align: right; white-space: nowrap; }
+.statement-route b.neg { color: var(--c-danger); }
+.profit-bar { display: block; height: 6px; border-radius: 3px; background: var(--c-panelLine); overflow: hidden; }
+.profit-bar i { display: block; height: 100%; border-radius: 3px; background: var(--c-good); transform-origin: left; }
+.profit-bar.neg i { background: var(--c-danger); }
+.statement .report-h { margin-top: 14px; font-size: 14px; text-transform: none; letter-spacing: 0; }
 .report-tabs { display: flex; gap: 8px; margin-bottom: 10px; }
 .report-tabs .btn { flex: 1; }
 .year-select .btn { font-size: 14px; }
@@ -279,7 +294,7 @@ textarea {
 .year-profit { color: var(--c-good); }
 .year-loss { color: var(--c-danger); }
 .year-route .swatch { margin-right: 7px; vertical-align: middle; }
-.report-row { display: grid; grid-template-columns: 1fr 56px 52px 92px; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--c-panelLine); }
+.report-row { display: grid; grid-template-columns: 1fr 72px 72px 96px; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--c-panelLine); }
 .report-row > :not(:first-child) { text-align: right; }
 .report-row.head { font-size: 13px; color: var(--c-inkSoft); }
 .report-row.weak { color: var(--c-danger); }

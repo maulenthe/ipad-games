@@ -3,15 +3,13 @@
 Regeln: Oberstes Item in „Jetzt“ zuerst. Pro Session **ein** Item fertig und rund (Akzeptanzkriterien erfüllt, Tests grün).
 Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Richtung steht in `VISION.md` → „Richtung 2.0“. Sie ist verbindlich.
 
-## Übergabenotiz (2026-12-17, HT-Reserve, v0.73.0)
+## Übergabenotiz (2026-12-20, HT-Reserve, v0.74.0)
 
-- **v0.73.0 (QA 17.12.):** Weg zum nächsten Ring. `ringRoute(state, city)` in `sim/route-forecast.js`: jede mögliche neue Route der Stadt mit 1 Flugzeug (kleinstes Modell mit Reichweite) durchgerechnet (`cityFlow` = gleiche Einstiegsregel wie `routeWeek`, Umsteiger dabei), beste Zunahme → `{ to, gain, type, cost }`. Panel: `cityGrowth` in `panels.js` (Ringbild, Balken, Knopf → `ctx.openRoute`, neu in `main.js`, auch fürs Ziehen), Memo je Spielertag. Karte: Farbe `cityRing`, Ring 3 px/Abstand 8 px. Tests in `city-area.test.js` (Prognose trifft die Simulation ±40 %).
-- **v0.72.0:** Ringe um die Stadtfläche: `cityPassengers`, `cityRings`, `ringText` in `sim/airport.js`, Stufen `CONFIG.ui.cityRings` [1, 500, 1.500, 3.000].
-- **v0.70.1/v0.70.2/v0.69.0:** Rat zum Flugzeug in `sim/price-advice.js` (`planeMarginal`, `queuePlaneOffer`, `priceFix`).
-- **Befund Wirtschaft (offen, Grundsatzfrage an Mauritz):** Selbst beim besten Preis senkt der zweite Turboprop auf Berlin–Paris den Tagesgewinn (43 → 14 Tsd. €), ein volles Flugzeug zahlt sich in 2–4 Tagen ab, die passive Airline hortet Geld. Lösung braucht höhere Flugzeugpreise oder niedrigere Margen – nicht ohne seine Wahl.
-- **Idee (nicht gebaut):** Die Ring-Route wählt die größte Zunahme, nicht die beste pro Euro (Narrowbody nach Madrid schlägt Turboprop nach Amsterdam). Falls QA das stört: Zunahme je Euro (Route + Flugzeug) vergleichen.
-- **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat; Umbenennen nur mit Migration. Knopf „Weiter“ im letzten Tutorial-Schritt beendet das Tutorial – evtl. „Fertig“.
-- **Offen:** Ziehen, Finger und Rat-Knöpfe am echten iPad prüfen (HT-101). Nächstes: Balance-Auftrag 30.11. in `FEEDBACK.md` (Messung von v0.25, zuerst neu messen; hängt am Befund Wirtschaft), sonst HT-104 (Mittelspiel).
+- **Powersprint 20.12.:** Die sieben SOFORT-Aufträge in `FEEDBACK.md` gehen allem vor. Erledigt: (1) Zahlen (v0.74.0).
+- **v0.74.0 Zahlen:** `sim/statement.js` (`monthStatement`, `yearStatement`, `cashChange`, `hangarCost`) ist die einzige Quelle der Berichte; `report-panels.js` zeigt nur an. Ledger neu: `invest`, `sales`, `loan` (über `invest()` in `actions.js`), `year.bonus`, `state.closedRoutes`, `lastMonth.cashEnd`. SAVE_VERSION 32. Schranke: `tests/numbers.test.js` (jeder Tag: Kasse = Posten; Bericht = Summe der Tage; Plan der Route = Produkt seiner Zeilen).
+- **Bekannt, nicht behoben:** Der Plan einer Route nimmt freie Terminals an. Sind Terminals voll, liegt der Plan-Gewinn bis 35 % über dem echten (Messung Alpenkreuz, Leasing-Bot). Das Fenster warnt nur mit Text.
+- **UI rechnet noch selbst (kleine Summen):** `financePanel` (Rate = Tilgung + Zinsen, Resttage), `reputationPanel`, `cashVerdict`, `scenarioResult` (fehlende Passagiere).
+- **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat.
 
 ## Jetzt
 

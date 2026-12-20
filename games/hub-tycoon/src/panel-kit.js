@@ -27,3 +27,12 @@ export function planePreview(type, size, sprite = planeSpriteNames[type], color 
 export function signed(value, format) {
   return (value > 0 ? '+' : '') + format(value);
 }
+
+// Open "Details" sections survive the rebuild of a panel.
+export const openDetails = new Set();
+
+export function details(id, label, ...content) {
+  const node = el('details', { class: 'more', open: openDetails.has(id) ? '' : null }, el('summary', {}, label), ...content);
+  node.addEventListener('toggle', () => { if (node.open) openDetails.add(id); else openDetails.delete(id); });
+  return node;
+}

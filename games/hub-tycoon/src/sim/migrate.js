@@ -18,6 +18,15 @@ import { createWishes } from './wishes.js';
 const LEGACY_ARRIVALS_PER_DAY = 4; // rhythm saves before v0.40 counted four arrival ticks per day
 
 const STEPS = {
+  // v31 -> v32: the ledger notes purchases, sales and the loan; the year notes rewards; closed routes stay in the report.
+  31: (s) => {
+    for (const ledger of [s.week, s.month, s.lastWeek, s.lastMonth?.totals]) {
+      if (ledger) Object.assign(ledger, { invest: ledger.invest ?? 0, sales: ledger.sales ?? 0, loan: ledger.loan ?? 0 });
+    }
+    for (const year of [s.year, s.lastYear]) if (year) year.bonus ??= 0;
+    s.closedRoutes = [];
+    return s;
+  },
   // v30 -> v31: a fulfilled wish gives its destination fans (more travellers). Old games start without fans.
   30: (s) => {
     if (s.wishes) s.wishes.fans = [];

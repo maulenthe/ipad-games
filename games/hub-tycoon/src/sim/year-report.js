@@ -12,6 +12,7 @@ function newYearReport(previousWeek, value) {
     startValue: value,
     endValue: value,
     revenue: 0,
+    bonus: 0, // milestone, city and wish rewards: part of the profit, not of the ticket revenue
     costs: 0,
     routes: {},
   };
@@ -39,6 +40,7 @@ export function settleYearWeek(state, week, ledger) {
   if (week < year.firstWeek || week <= year.lastWeek) return;
   year.lastWeek = week;
   year.revenue += ledger.revenue;
+  year.bonus += ledger.bonus ?? 0;
   year.costs += costFields.reduce((sum, key) => sum + ledger[key], 0);
   year.endValue = state.company.history.at(-1).value;
   for (const route of state.routes) recordYearRoute(year, route, route.lastWeek);
