@@ -1,4 +1,5 @@
 import { queueView } from './queueview.js';
+import { waitingLines } from './sim/queue-symbols.js';
 import { freeSpan, pickQueueRow } from './queue-hit.js';
 import { boardingCues } from './sim/boarding-cues.js';
 // Drawing only – never mutates game state. Style: "Streckennetz auf Kartenpapier" (ART.md).
@@ -25,7 +26,7 @@ const L = THEME.line;
 const RADIUS = { 1: 9, 2: 11, 3: 13.5 }; // screen px by city size
 const NEW_CITY_DAYS = 4; // pulse + fade-in duration of a new city
 const CHECK_DAYS = 0.3; // how long the income of a landing stays visible
-const QUEUE_WIDTH = (CONFIG.ui.queueDestinations + 1) * CONFIG.ui.queueSymbolSpacing; // screen pixels
+const QUEUE_WIDTH = CONFIG.ui.queueReserveBlocks * (CONFIG.ui.queueDotsPerRow * CONFIG.ui.queueDotPitch + CONFIG.ui.queueBlockGap); // screen pixels
 const tmp = { x: 0, y: 0, angle: 0 };
 const previewPoint = { x: 0, y: 0, angle: 0 };
 
@@ -623,20 +624,48 @@ export function createRenderer(canvas) {
       let record = queues.get(ap);
       if (!record || record.tick !== state.tick || record.cap !== cap) {
         const status = queueStatus(ap, cap, state.rhythm);
-        record = { tick: state.tick, cap, status, view: queueView(status, cap) };
+        const lines = waitingLines(state, id);
+        record = { tick: state.tick, cap, status, lines, view: queueView(lines, status, cap) };
         queues.set(ap, record);
       }
       if (c.x < left || c.x > right || c.y < top || c.y > bottom) continue;
       // Left of the city the row ends at the city, so it never reaches into a neighbour's line.
       const queueEnd = onRight ? null : c.x - r - 5 * px;
-      drawQueue(id, record.status, record.view, onRight ? lx : free.left + 9 * px, queueEnd, c.x, c.y, rr, bottom - CONFIG.camera.hudBottom * px, px);
+      drawQueue(id, record, onRight ? lx : free.left + 9 * px, queueEnd, c.x, c.y, rr, bottom - CONFIG.camera.hudBottom * px, px);
     }
   }
 
-  function drawQueue(cityId, status, view, x0, xEnd, cityX, cityY, cityRadius, bottomLimit, px) {
+  function queueColor(colorIndex) {
+    return colorIndex === null ? K.danger : colorIndex < 0 ? K.inkSoft : THEME.routes[colorIndex % THEME.routes.length];
+  }
+
+  /** One dot: filled = a full group of travellers, open = fewer. A white edge keeps it readable on land, sea and lines. */
+  function queueDot(x, y, color, px, open = false) {
+    const radius = CONFIG.ui.queueDotRadius * px;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fillStyle = K.white;
+    ctx.fill();
+    if (open) {
+      ctx.lineWidth = 1.4 * px;
+      ctx.strokeStyle = color;
+      ctx.stroke();
+      return;
+    }
+    ctx.lineWidth = 2 * px;
+    ctx.strokeStyle = K.white;
+    ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  function drawQueue(cityId, { status, lines, view }, x0, xEnd, cityX, cityY, cityRadius, bottomLimit, px) {
     if (!status.waiting) return;
     const u = CONFIG.ui;
-    if (xEnd !== null) x0 = Math.max(x0, xEnd - (view.symbols.length + (view.overflow ? 1 : 0)) * u.queueSymbolSpacing * px);
+    const pitch = u.queueDotPitch * px;
+    const gap = u.queueBlockGap * px;
+    const width = view.columns * pitch + Math.max(0, view.blocks.length - 1) * gap;
+    if (xEnd !== null) x0 = Math.max(x0, xEnd - width);
     // A single arc makes terminal pressure visible without a large table on the map.
     const ring = cityRadius + u.queueRingOffset * px;
     ctx.strokeStyle = K.inkFaint;
@@ -644,24 +673,24 @@ export function createRenderer(canvas) {
     ctx.beginPath(); ctx.arc(cityX, cityY, ring, 0, Math.PI * 2); ctx.stroke();
     ctx.strokeStyle = view.full ? K.queueAlert : K.accent;
     ctx.beginPath(); ctx.arc(cityX, cityY, ring, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * view.fill); ctx.stroke();
-    const rowY = cityY + 22 * px <= bottomLimit ? cityY + 18 * px : cityY - 18 * px;
-    const count = view.symbols.length + (view.overflow ? 1 : 0);
-    if (count) queueRows.push({ city: cityId, left: x0 - 5 * px,
-      right: x0 + count * u.queueSymbolSpacing * px + 5 * px, y: rowY, halfHeight: 12 * px });
+    if (!view.blocks.length) return;
+    // Below the name, or above it when the rows would run under the fleet bar.
+    const height = (view.rows - 1) * pitch;
+    const below = cityY + 16 * px + height + 6 * px <= bottomLimit;
+    const rowY = below ? cityY + 16 * px : cityY - 16 * px - height;
+    queueRows.push({ city: cityId, left: x0 - 8 * px, right: x0 + width + 8 * px, y: rowY + height / 2, halfHeight: height / 2 + 12 * px });
     const origins = boarding.length ? new Map() : null;
     if (origins) queueOrigins.set(cityId, origins);
-    view.symbols.forEach((dest, index) => {
-      const x = x0 + index * u.queueSymbolSpacing * px + u.queueSymbolRadius * px;
-      if (origins && !origins.has(dest)) origins.set(dest, { x, y: rowY });
-      disk(ctx, x, rowY, u.queueDiscRadius * px, K.white, K.inkFaint, px);
-      drawCitySymbol(ctx, dest, x, rowY, u.queueSymbolRadius * px);
+    let x = x0 + pitch / 2;
+    view.blocks.forEach((block, index) => {
+      const color = queueColor(block.colorIndex);
+      if (origins && lines[index]?.next) origins.set(lines[index].next, { x, y: rowY });
+      const dots = block.full + (block.part ? 1 : 0);
+      for (let i = 0; i < dots; i++) {
+        queueDot(x + (i % u.queueDotsPerRow) * pitch, rowY + Math.floor(i / u.queueDotsPerRow) * pitch, color, px, i >= block.full);
+      }
+      x += block.columns * pitch + gap;
     });
-    if (view.overflow) {
-      ctx.font = `700 ${u.queueCountPx * px}px ${THEME.font}`;
-      ctx.textAlign = 'left';
-      ctx.fillStyle = K.ink;
-      ctx.fillText('+', x0 + view.symbols.length * u.queueSymbolSpacing * px, rowY + 5 * px);
-    }
   }
 
   function updateBoarding(state, now) {
@@ -687,13 +716,13 @@ export function createRenderer(canvas) {
       if (!plane || !CITY[cue.from] || !CITY[cue.dest]) continue;
       const t = Math.max(0, Math.min(1, (now - cue.start) / CONFIG.ui.boardingCueMs));
       arcPoint(plane.from, plane.to, ease(plane.t), tmp);
-      const start = queueOrigins.get(cue.from)?.get(cue.dest) ?? CITY[cue.from];
+      const start = queueOrigins.get(cue.from)?.get(plane.to) ?? CITY[cue.from];
       const x = start.x + (tmp.x - start.x) * t;
       const y = start.y + (tmp.y - start.y) * t;
+      const route = state.routes.find(item => item.id === plane.route);
       ctx.save();
       ctx.globalAlpha = 1 - t;
-      disk(ctx, x, y, CONFIG.ui.queueDiscRadius * px, K.white, K.inkFaint, px);
-      drawCitySymbol(ctx, cue.dest, x, y, CONFIG.ui.queueSymbolRadius * px);
+      queueDot(x, y, route ? routeColor(route) : K.inkSoft, px);
       ctx.restore();
     }
   }

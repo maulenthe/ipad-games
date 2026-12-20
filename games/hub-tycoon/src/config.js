@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.75.0',
+  version: '0.76.0',
 };
 
 const BERLIN_PARIS = {
@@ -431,14 +431,17 @@ export const CONFIG = {
     routeHitPx: 22,
     planeHitPx: 30, // a finger this close to an aircraft picks it up (drag it onto another route)
     planeSpritePx: { turboprop: 34, narrow: 46, widebody: 50 },
-    queueDestinations: 6,
-    queueSymbolSpacing: 28, // compact row: one symbol represents up to ten passengers
-    queuePassengersPerSymbol: 10,
+    queueDestinations: 6, // blocks of dots next to a city; more routes share the last block
+    queuePassengersPerSymbol: 10, // one dot on the map = ten waiting travellers
+    queueDotsPerRow: 5, // rows of five, like the pips of a die
+    queueMaxRows: 8, // a block shows at most 8 rows (400 travellers)
+    queueDotRadius: 3.2, // screen px
+    queueDotPitch: 8, // distance of two dots
+    queueBlockGap: 7, // distance of two blocks
+    waitingListRows: 6, // destinations in the airport panel; the rest is one line
+    queueReserveBlocks: 4, // room for this many full blocks decides the side of the city label
     boardingCueMs: 650,
     boardingCueLimit: 3,
-    queueSymbolRadius: 10,
-    queueDiscRadius: 13, // white disc behind each anthracite destination symbol (Art 06.12.)
-    queueCountPx: 14,
     reachRingMs: 1600, // Transatlantik: reachable cities glow this long after the edge jump
     queueRingOffset: 6,
     queueRingWidth: 3,

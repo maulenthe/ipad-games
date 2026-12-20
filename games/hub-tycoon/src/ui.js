@@ -240,7 +240,7 @@ export function createUI(root, handlers) {
       el('h2', {}, 'So spielst du'),
       line('1', 'Ziehe mit dem Finger von Stadt zu Stadt. So eröffnest du eine Route. Ein freies Flugzeug startet sofort.'),
       line('2', 'Tippe auf eine Route. Setze dort weitere Flugzeuge ein oder verschiebe sie.'),
-      line('3', 'Die Figuren an einer Stadt warten auf ihren Flug. Das Symbol zeigt ihre Zielstadt.'),
+      line('3', `Die Punkte an einer Stadt sind Wartende: ein Punkt = ${CONFIG.ui.queuePassengersPerSymbol}. Die Farbe ist die Farbe der Route, mit der sie fliegen.`),
       line('4', 'Ein roter Rahmen bedeutet: Das Terminal ist voll. Setze mehr Flugzeuge ein oder baue das Terminal aus.'),
       line('★', 'Meilensteine bringen Geld und neue Werkzeuge: Ausbau, größere Flugzeuge und Hubs.'),
       line('€', 'Jede Route zeigt ihre Rechnung: Fluggäste × Ticket, minus Flugkosten und Fixkosten. Ändere den Ticketpreis jederzeit.'),

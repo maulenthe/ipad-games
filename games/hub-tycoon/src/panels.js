@@ -21,6 +21,8 @@ import { connectionBonus } from './sim/city-rhythm.js';
 import { fanFactor, rewardText, wishesAt, wishText } from './sim/wishes.js';
 import { nextHop } from './sim/network.js';
 import { hangarCost } from './sim/statement.js';
+import { waitingLines } from './sim/queue-symbols.js';
+import { THEME } from './theme.js';
 import { row, exactPrice, routeName, planePreview, signed, details, openDetails } from './panel-kit.js';
 import { rivalCard } from './price-panel.js';
 import { planeHelps, planeLoses, priceFix, queueClears, queuePlaneOffer, unseatedAdvice, unseatedFix } from './sim/price-advice.js';
@@ -382,22 +384,22 @@ function cityGrowth(state, id, travellers, served, ring, ctx) {
 export function airportPanel(state, id, ctx) {
   const ap = state.airports[id];
   if (!ap) return null;
+  const U = CONFIG.ui;
   if (!seenAirports.has(id)) { seenAirports.add(id); openDetails.add('airport'); }
   const c = CITY[id];
   const N = CONFIG.network;
   const cap = capacity(id, state);
-  const { waiting: total, transfers, full, overloadDaysLeft } = queueStatus(ap, cap, state.rhythm);
+  const { waiting: total, full, overloadDaysLeft } = queueStatus(ap, cap, state.rhythm);
   const connection = ap.connection;
   const bonus = connection ? connectionBonus(state, connection) : null;
   const wishes = wishesAt(state, id);
   const fans = fanFactor(state, id) > 1;
-  const groups = new Map(); // "dest|next" -> n
-  const changing = new Map(); // … of these, passengers who change planes here
-  for (const b of ap.waiting) {
-    const k = `${b.dest}|${b.next}`;
-    groups.set(k, (groups.get(k) ?? 0) + b.n);
-    if (b.transfer) changing.set(k, (changing.get(k) ?? 0) + b.n);
-  }
+  // The short list (Gesellschafter 20.12.): colour of the route, destination, number. The largest groups first.
+  const lines = waitingLines(state, id);
+  const waitingRows = lines.flatMap(line => line.destinations.map(({ dest, n }) => ({ dest, n, next: line.next, colorIndex: line.colorIndex })))
+    .sort((a, b) => b.n - a.n || a.dest.localeCompare(b.dest));
+  const listed = waitingRows.slice(0, U.waitingListRows);
+  const others = waitingRows.slice(U.waitingListRows).reduce((sum, { n }) => sum + n, 0);
   const routes = state.routes.filter((r) => r.a === id || r.b === id);
   const hub = state.hubs.includes(id);
   const A = CONFIG.airports;
@@ -416,10 +418,11 @@ export function airportPanel(state, id, ctx) {
   const travellers = weeklyTravellers(state, id);
   const served = cityPassengers(state, id);
   const ring = routes.length && cityRings(served) < CONFIG.ui.cityRings.length ? ringOffer(state, id) : null;
-  const key = JSON.stringify([id, relief?.kind, openDetails.has('airport'), airportLock, hubLock, total, transfers, cap, travellers, served, ring, ring && state.cash >= ring.cost, ap.upgrades,
-    upgrades.map(u => u.available), [...groups], state.routes.length, state.planes.length, state.hubs, full, overloadDaysLeft, hub,
+  const key = JSON.stringify([id, relief?.kind, openDetails.has('airport'), airportLock, hubLock, total, cap, travellers, served, ring, ring && state.cash >= ring.cost, ap.upgrades,
+    upgrades.map(u => u.available), waitingRows, state.routes.length, state.planes.length, state.hubs, full, overloadDaysLeft, hub,
     state.cash >= N.hubCost, bonus, wishes.map(wish => [wish.id, wish.arrived, wish.due - state.lastDay, rewardText(state, wish)]), fans]);
-  const most = Math.max(1, ...groups.values());
+  const dot = colorIndex => el('i', { class: 'queue-dot' + (colorIndex === null ? ' no-route' : ''),
+    style: colorIndex === null ? null : `background:${THEME.routes[colorIndex % THEME.routes.length]}` });
   const build = () => [
     el('div', { class: 'side-head' },
       symbol(id),
@@ -430,7 +433,6 @@ export function airportPanel(state, id, ctx) {
       el('span', { class: 'muted' }, ` · ${int(cap)} Plätze`)),
     el('div', { class: 'meter' }, el('div', { class: `meter-fill ${full ? 'bad' : total / cap > 0.7 ? 'warn' : ''}`, style: `width:${Math.min(100, (100 * total) / cap)}%` })),
     fans ? el('small', { class: 'fan-note' }, `♥ Fans seit einem erfüllten Wunsch: +${Math.round(CONFIG.wishes.fanDemand * 100)}\u00a0% Reisende ab hier.`) : null,
-    total ? el('small', { class: 'muted' }, `Auf der Karte: ein Symbol für bis zu ${CONFIG.ui.queuePassengersPerSymbol}; + steht für weitere.`) : null,
     full ? el('p', { class: 'warn-text' }, overloadDaysLeft === 0
       ? 'Terminal voll. Die Reputation sinkt. ' + fullHint
       : `Terminal voll. Noch ${span(overloadDaysLeft)} bis zum Rufverlust. ` + fullHint) : null,
@@ -445,20 +447,16 @@ export function airportPanel(state, id, ctx) {
       el('span', {}, `Bring alle in ${span(wish.due - state.lastDay, true)} ans Ziel. Lohn: ${rewardText(state, wish).replace(/ (?=€|%)/g, '\u00a0')}. Verpasst kostet nichts.`),
       nextHop(state, id, wish.to) ? null
         : el('small', {}, `Noch kein Weg nach ${CITY[wish.to].name}: Ziehe eine Route dorthin.`))),
-    groups.size === 0
+    waitingRows.length === 0
       ? el('p', { class: 'muted' }, routes.length ? 'Niemand wartet.' : 'Ziehe eine Route von hier zu einer anderen Stadt.')
-      : el('div', { class: 'destinations' }, ...[...groups].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, n]) => {
-        const [dest, next] = k.split('|');
-        return el('div', { class: 'destination-queue' },
-          el('div', { class: 'row' },
-            el('span', {}, symbol(dest), el('span', { class: 'destination-name' }, CITY[dest].name,
-              next !== dest ? el('small', { class: 'via' }, `über ${CITY[next].name}`) : null,
-              changing.has(k) ? el('small', { class: 'via' }, `${int(changing.get(k))} Umsteiger`) : null)),
-            el('b', {}, int(n))),
-          el('div', { class: 'meter', 'aria-hidden': 'true' }, el('div', { class: 'meter-fill',
-            style: `width:${Math.min(100, 100 * n / most)}%` })));
-      })),
-    transfers > 0 ? el('p', { class: 'muted' }, `${int(transfers)} Umsteiger warten hier auf den nächsten Flug. Sie steigen um, bis sie am Ziel sind.`) : null,
+      : el('div', { class: 'destinations' },
+        ...listed.map(({ dest, n, next, colorIndex }) => el('div', { class: 'row' },
+          el('span', {}, dot(colorIndex), el('span', { class: 'destination-name' }, CITY[dest].name,
+            next === null ? el('small', { class: 'via no-route' }, 'keine Route')
+              : next !== dest ? el('small', { class: 'via' }, `über ${CITY[next].name}`) : null)),
+          el('b', {}, int(n)))),
+        others ? el('div', { class: 'row' }, el('span', { class: 'muted' }, 'weitere Ziele'), el('b', {}, int(others))) : null,
+        el('small', { class: 'muted dot-legend' }, el('i', { class: 'queue-dot legend' }), ` = ${U.queuePassengersPerSymbol} Wartende auf der Karte`)),
     cityGrowth(state, id, travellers, served, ring, ctx),
     CONFIG.cityQuips[id] ? el('p', { class: 'quip' }, '„' + CONFIG.cityQuips[id] + '“') : null,
     details('airport', 'Ausbau und Hub',

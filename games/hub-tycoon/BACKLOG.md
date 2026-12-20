@@ -3,14 +3,14 @@
 Regeln: Oberstes Item in „Jetzt“ zuerst. Pro Session **ein** Item fertig und rund (Akzeptanzkriterien erfüllt, Tests grün).
 Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Richtung steht in `VISION.md` → „Richtung 2.0“. Sie ist verbindlich.
 
-## Übergabenotiz (2026-12-20, HT-Reserve, v0.75.0)
+## Übergabenotiz (2026-12-20, HT-Reserve, v0.76.0)
 
-- **Powersprint 20.12.:** Die sieben SOFORT-Aufträge in `FEEDBACK.md` gehen allem vor. Erledigt: (1) Zahlen (v0.74.0), (2) Flugzeugkauf (v0.75.0).
-- **v0.75.0 Kauf:** `acquisitionQuote(state, type, route)` rechnet nur noch für die gewählte Route (`before`, `after`, `loadBefore/After`, `payback` in Tagen) und liefert ohne Route `ranking`, `best`, `worst` (`routeGains`). `acquisitionPanel` in `panels.js`: erst Routenwahl (`pick`), dann zwei Karten. `main.js` `openAcquisition`: Kauf aus der Flottenleiste nimmt die auf der Karte gewählte Route.
-- **v0.74.0 Zahlen:** `sim/statement.js` ist die einzige Quelle der Berichte. Ledger: `invest`, `sales`, `loan`, `year.bonus`, `state.closedRoutes`, `lastMonth.cashEnd`. SAVE_VERSION 32. Schranke: `tests/numbers.test.js`.
-- **Bekannt, nicht behoben:** Der Plan einer Route rechnet mit der Nachfrage von heute. Steigt danach die Reputation (mehr Sitze → besserer Ruf → mehr Reisende), verdient das Flugzeug mehr als angesagt (Messung London–Paris: Plan 62 Tsd. €, wirklich 81 Tsd. € pro Tag). Volle Terminals: Plan bis 35 % zu hoch.
-- **UI rechnet noch selbst (kleine Summen):** `financePanel`, `reputationPanel`, `scenarioResult`.
-- **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat. Die Touch-Skripte `tests/*-touch.mjs` kennen das neue Kauf-Fenster nicht.
+- **Powersprint 20.12.:** Die sieben SOFORT-Aufträge in `FEEDBACK.md` gehen allem vor. Erledigt: (1) Zahlen (v0.74.0), (2) Flugzeugkauf (v0.75.0), (3) Wartende als Punkte (v0.76.0).
+- **v0.76.0 Punkte:** `waitingLines(state, city)` und `queueDots` in `sim/queue-symbols.js` (Gruppe = nächste Route, ohne Route `colorIndex: null`), Layout `queueView(lines, status, cap)` in `queueview.js`, Zeichnen `drawQueue`/`queueDot` in `render.js`, Liste in `airportPanel` (`waitingRows`, höchstens `CONFIG.ui.waitingListRows`). Werte `CONFIG.ui.queueDot…`. Auslegung: „Farbe des Ziels“ = Farbe der Route zum nächsten Halt (Städte haben keine eigene Farbe). `ART.md` angepasst.
+- **v0.75.0 Kauf:** `acquisitionQuote(state, type, route)` rechnet für die gewählte Route, ohne Route `best`/`worst`.
+- **v0.74.0 Zahlen:** `sim/statement.js` ist die einzige Quelle der Berichte. SAVE_VERSION 32. Schranke: `tests/numbers.test.js`.
+- **Bekannt, nicht behoben:** Der Plan einer Route rechnet mit der Nachfrage von heute (Ruf steigt später → mehr Gewinn als angesagt; volle Terminals → bis 35 % weniger).
+- **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat. Die Touch-Skripte `tests/*-touch.mjs` kennen Kauf-Fenster und Punkte nicht.
 
 ## Jetzt
 

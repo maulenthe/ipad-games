@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.76.0 · 2026-12-20 · Wer wartet, und wohin?
+
+- **Wartende sind jetzt Punkte in der Farbe ihrer Route.** Ein Punkt = 10 Wartende. Die Punkte stehen in Fünfer-Reihen wie die Augen eines Würfels: Zwei volle Reihen sind 100 Wartende. Ein offener Punkt steht für weniger als 10.
+- Die Farbe ist die Farbe der Route, mit der sie fliegen. So siehst du auf der Karte, welche Route mehr Flugzeuge braucht. Auf der Karte steht dazu kein Text.
+- **Rote offene Punkte** sind Wartende ohne Route, zum Beispiel in einer neuen Stadt.
+- **Ein Tipp auf den Flughafen zeigt die kurze Liste:** Farbe, Ziel, Zahl. Umsteiger zeigen „über Paris“, Wartende ohne Route zeigen „keine Route“ in Rot. Die Liste ergibt zusammen genau die Zahl der Wartenden.
+- Weg sind die grauen Ziel-Symbole in der Reihe, das „+“ für weitere, die Balken je Ziel und zwei Erklär-Sätze im Flughafenfenster.
+
 ## v0.75.0 · 2026-12-20 · Lohnt sich das Flugzeug?
 
 - **Erst die Route, dann der Kauf.** Tippst du unten auf ein Flugzeug, fragt das Spiel: „Auf welcher Route soll es fliegen?“ Es zeigt die Route, auf der das Flugzeug am meisten bringt, und die Route, auf der es am wenigsten bringt – mit dem Gewinn pro Tag. Weitere Routen stehen hinter einem Tipp.

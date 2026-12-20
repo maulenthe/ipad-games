@@ -44,7 +44,7 @@ Optionaler **Nachtmodus** später (dunkles Kartenpapier), nicht im ersten Releas
 - Flughafen-Bild (v0.58): Oben in „Ausbau und Hub“ steht der ganze Flughafen auf einer Platte (Grasrand `grass`, Beton `concrete`, gelber Rollweg `taxiway`). Feste Plätze: Terminal-Sprite der Stufe hinten links, Hub-Turm hinten rechts, Stadtwerbung rechts, Startbahnen vorn (Canvas, eine je Stufe). Ungebautes ist ein gestrichelter Umriss mit Namen. Neues blendet in 300 ms ein, bei reduzierter Bewegung sofort. Fehlt ein Terminal-Bild, zeichnet Canvas einen Block in Stufengröße.
 - Flugzeugkarten im Routen-Panel zeigen Typ, Sitze und Reichweite oben. Darunter stehen die drei Wochenwerte in einer Zeile.
 - Finanzierung: Kaufs- und Leasingkarte zeigen die Kosten nebeneinander. Der Balken vergleicht zwölf Wochen. Auf der Route markiert „Leasing“ das Flugzeug.
-- Passagiere: Ziel-Symbole stehen in einer Reihe neben der Stadt, in Anthrazit `#2b2d31` auf weißer Scheibe. Die Form allein steht für die Zielstadt. Farbe gibt es nur für Linien (Art, 06.12.).
+- Passagiere (Gesellschafter 20.12., ersetzt Art 06.12.): Wartende stehen als Punkte neben der Stadt, ein Punkt = 10 Wartende, in Fünfer-Reihen wie die Augen eines Würfels. Die Farbe ist die Farbe der Route, mit der sie fliegen. Ein offener Punkt steht für weniger als 10. Rote offene Punkte: Wartende ohne Route. Je Route ein Block, höchstens 6 Blöcke (der letzte grau für alle weiteren), höchstens 8 Reihen. Kein Text auf der Karte; die Zahlen stehen im Flughafenfenster (Farbe, Ziel, Zahl).
 - Überfüllung: Der rote Rahmen pulsiert und trägt die Aufschrift „Voll“. Bei reduzierter Bewegung steht der Rahmen still. Das Flughafen-Panel nennt die verbleibenden Tage bis zum Rufverlust.
 
 ## Bewegung (dezent)
