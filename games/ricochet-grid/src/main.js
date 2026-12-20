@@ -5,7 +5,7 @@ import { createSaver } from './engine/save.js';
 import { createState, makeUnit } from './sim/state.js';
 import { applyAction } from './sim/actions.js';
 import { recalc, placeable } from './sim/mods.js';
-import { respaceOrbit, mergeTarget } from './sim/shop.js';
+import { respaceOrbit, mergeTarget, boardBlock } from './sim/shop.js';
 import { step, beginWave } from './sim/step.js';
 import { setEmitter } from './sim/events.js';
 import { finishRun, coreOpen, dangerOpen, buyArchive } from './sim/meta.js';
@@ -107,7 +107,7 @@ function act(name, arg, el) {
     case 'buy': {
       const from = el?.getBoundingClientRect(), html = el?.innerHTML, offer = state.shop.offers[arg];
       const twin = offer?.kind === 'unit' ? mergeTarget(state, offer.type) : null, tier = twin ? twin.tier : 0;
-      if (!dispatch({ type: 'buy', i: arg })) break;
+      if (!dispatch({ type: 'buy', i: arg })) { if (offer && !offer.sold && boardBlock(state, offer) === 'slots') ui.deny(); break; }
       const slot = offer.kind === 'mod' ? -1 : twin ? state.units.indexOf(twin) : state.units.length - 1;
       if (twin) fx.merge(slot, twin.tier > tier);
       ui.shop(state, view, false);
@@ -299,6 +299,17 @@ window.__smoke = () => {
     for (const c of document.querySelectorAll('.card')) if (c.scrollHeight > c.clientHeight + 1 || c.scrollWidth > c.clientWidth + 1) throw new Error(`The card of ${c.querySelector('h3').textContent} cuts its content with ${n} offers`);
   }
   state.shop.offers = kept;
+  ui.shop(state, view, false);
+  // A full board: a new unit says "Plätze voll", its price is not struck, and a tap lets the slots answer.
+  const squad = state.units;
+  state.units = Array.from({ length: 6 }, (_, k) => ({ ...squad[0], id: 900 + k, type: Object.keys(CONFIG.units)[k], tier: 1, copies: 1 }));
+  state.shop.offers = [{ kind: 'unit', type: Object.keys(CONFIG.units)[7], price: 1, sold: false }];
+  ui.shop(state, view, false);
+  const full = document.querySelector('.card.blocked:not(.poor) .warn');
+  if (!full || full.textContent !== 'Plätze voll') throw new Error('A new unit on a full board does not say why it cannot be bought');
+  document.querySelector('.card').click();
+  if (state.units.length !== 6 || !document.querySelector('.slots.deny')) throw new Error('A tap on a blocked card must change nothing and let the slots answer');
+  state.units = squad; state.shop.offers = kept;
   ui.shop(state, view, false);
   // Level-up: every card shows its value now -> after the pick.
   ui.level({ ...state, cards: ['hull', 'cash', 'dmg'] });

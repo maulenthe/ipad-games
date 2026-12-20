@@ -6,7 +6,7 @@ import { createState, makeUnit } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 import { step, beginWave, levelCost, hurt, perkGain } from '../src/sim/step.js';
 import { setEmitter } from '../src/sim/events.js';
-import { rollShop, rerollCost, sellValue, moduleValue, respaceOrbit } from '../src/sim/shop.js';
+import { rollShop, rerollCost, sellValue, moduleValue, respaceOrbit, boardBlock, canBuy } from '../src/sim/shop.js';
 import { recalc, setCount, setLevel, interestCap } from '../src/sim/mods.js';
 import { serialize, deserialize } from '../src/sim/save-format.js';
 import { spawnAt } from '../src/sim/enemies.js';
@@ -285,4 +285,22 @@ test('a level-up card shows what its pick does: the value now and the value afte
     assert.ok(Math.abs(read() - then) < 1e-9, `${id}: shown ${then}, got ${read()}`);
     assert.notEqual(then, now, id);
   }
+});
+
+test('A full board blocks a new unit for its slots, not for its price; parts and modules stay open', () => {
+  const s = shop(['runner', 'orbiter', 'gunner', 'tracer', 'weaver', 'hunter']);
+  const offer = (kind, type) => (s.shop.offers[0] = { kind, type, price: 10, sold: false });
+  assert.equal(boardBlock(s, offer('unit', 'pulsar')), 'slots');
+  assert.equal(canBuy(s, 0), false, 'light alone does not buy a seventh unit');
+  assert.equal(boardBlock(s, offer('unit', 'runner')), '', 'a part merges without a slot');
+  assert.ok(canBuy(s, 0));
+  assert.equal(boardBlock(s, offer('mod', 'spring')), '');
+  s.units[0].copies = 1 << (CONFIG.tier.max - 1);
+  assert.equal(boardBlock(s, offer('unit', 'runner')), 'done', 'a complete unit takes no more parts');
+  assert.equal(canBuy(s, 0), false);
+  // Selling one unit opens the slot again.
+  assert.ok(applyAction(s, { type: 'sell', id: s.units[5].id }));
+  assert.equal(boardBlock(s, offer('unit', 'pulsar')), '');
+  s.light = 9;
+  assert.equal(canBuy(s, 0), false, 'a free slot does not pay the price');
 });

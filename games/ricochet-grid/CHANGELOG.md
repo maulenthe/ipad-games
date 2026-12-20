@@ -1,5 +1,9 @@
 # Changelog Ricochet Grid
 
+## v0.10.3 – 2026-12-20
+- **Die Karte sagt, warum sie nicht geht:** Sind alle Plätze belegt, trägt eine neue Einheit im Shop die Marke „Plätze voll“. Ihr Preis ist nicht mehr durchgestrichen – durchgestrichen heißt nur noch „zu wenig Licht“. Tippst du die Karte trotzdem an, leuchten deine Plätze kurz orange: Verkaufe eine Einheit, dann ist Platz.
+- Eine Einheit auf Stufe IV nimmt keine Teile mehr; ihre Karte sagt „Stufe IV erreicht“.
+
 ## v0.10.2 – 2026-12-20
 - **Banden und Innenring leuchten wie der Rahmen:** Prallt eine Einheit an einer Bande ab, läuft die Lichtwelle die Bande entlang bis zu ihren Enden. Am Innenring läuft sie den Ring entlang. Funken fliegen vom Treffpunkt weg.
 - Behoben: Die Welle stand bisher als senkrechter Strich mitten im Feld, egal wie die Bande lag.

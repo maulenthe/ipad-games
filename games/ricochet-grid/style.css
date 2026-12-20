@@ -186,6 +186,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .slot.sel { border-color: var(--ion-hot); background: rgba(92, 242, 255, .1); }
 .slot::after { content: ""; position: absolute; inset: 0; background: var(--ion-hot); opacity: 0; pointer-events: none; }
 .slot.flash::after { animation: flash 320ms var(--ease-out); }
+.slots.deny .slot.full::after { background: var(--ember); animation: deny 320ms var(--ease-out); }
+@keyframes deny { 0% { opacity: .55; } 100% { opacity: 0; } }
 @keyframes flash { 0% { opacity: .9; } 100% { opacity: 0; } }
 .squad { display: flex; flex-direction: column; justify-content: space-between; }
 .hint { color: var(--ink-dim); font-size: 13px; line-height: 1.35; }
@@ -223,7 +225,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .banner.boss .num { color: var(--rose); }
 .price { font-family: var(--num); font-variant-numeric: tabular-nums; font-size: 26px; font-weight: 300; line-height: 1; color: var(--volt); }
 .card.poor .price { color: var(--ink-dim); text-decoration: line-through; }
-.card.poor img, .card.poor h3 { opacity: .55; }
+.card.poor img, .card.poor h3, .card.blocked img, .card.blocked h3 { opacity: .55; }
+/* No room on the board: the price is not struck (the light is there), an ember mark names the reason. */
+.card.blocked:not(.poor) .price { color: var(--ink-dim); }
+.tags .warn { color: var(--ember); border-color: var(--ember); filter: none; }
 .card.sold { --line: var(--grid-hi); pointer-events: none; }
 .card.sold > * { visibility: hidden; }
 .card.locked { --line: var(--ion-hot); }

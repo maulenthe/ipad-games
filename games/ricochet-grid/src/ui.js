@@ -1,7 +1,7 @@
 // DOM layer over the canvas: HUD, workshop dock, level-up cards, title, pause and end screens.
 // It reads the state and reports taps through `act(name, arg, element)`; it never changes the state.
 import { CONFIG } from './config.js';
-import { rerollCost, sellValue, moduleValue, canBuy, mergeResult, mergeTarget, owned, powerOf, powerLabel } from './sim/shop.js';
+import { rerollCost, sellValue, moduleValue, boardBlock, mergeResult, mergeTarget, owned, powerOf, powerLabel } from './sim/shop.js';
 import { setCount, setLevel, placeable } from './sim/mods.js';
 import { nodeLevel, nodeMax, nodeCost, nodeOpen, nodeParent, nodeInfo, canUpgrade } from './sim/tree.js';
 import { levelCost, perkGain } from './sim/step.js';
@@ -67,7 +67,9 @@ export function createUi(root, { iconUrl, act }) {
   function offerCard(state, o, i) {
     const unit = o.kind === 'unit', def = unit ? CONFIG.units[o.type] : CONFIG.modules[o.type];
     const twin = unit && !o.sold ? mergeTarget(state, o.type) : null, to = unit && !o.sold ? mergeResult(state, o.type) : 0;
-    const cls = `${o.sold ? ' sold' : ''}${!o.sold && !canBuy(state, i) ? ' poor' : ''}${state.shop.lock === i ? ' locked' : ''}`
+    // Two reasons a card cannot be bought, shown apart: too little light (price struck) or no room on the board (a mark says why).
+    const block = o.sold ? '' : boardBlock(state, o);
+    const cls = `${o.sold ? ' sold' : ''}${!o.sold && state.light < o.price ? ' poor' : ''}${block ? ' blocked' : ''}${state.shop.lock === i ? ' locked' : ''}`
       + `${to ? ' merge' : ''}${unit ? '' : ` rare-${def.rarity}`}`;
     // The player owns this unit: the card shows what one more part does (new tier, or parts on the way).
     let body = `<p>${def.text}</p>`, tag = tagMarks(state, def.tags, !unit || !owned(state, o.type));
@@ -80,6 +82,7 @@ export function createUi(root, { iconUrl, act }) {
       body = `<p class="gain"><span class="label">Stufe ${ROMAN[twin.tier + 1]}</span><b>${twin.copies + 1} / ${1 << twin.tier}</b></p><p class="special">Teile für die nächste Stufe.</p>`;
       tag = '<span class="hot">Teil</span>';
     }
+    if (block) tag = `<span class="warn">${block === 'slots' ? 'Plätze voll' : 'Stufe IV erreicht'}</span>`;
     const icon = unit ? iconUrl('unit', o.type, 64, to || (twin ? twin.tier : 1)) : iconUrl('mod', o.type);
     return `<article class="card${cls}" data-act="buy" data-arg="${i}">
       <button class="lock" data-act="lock" data-arg="${i}" aria-label="Angebot sperren">${LOCK_ICON}</button>
@@ -248,7 +251,7 @@ export function createUi(root, { iconUrl, act }) {
       coach.hidden = !text;
       if (text) {
         coach.textContent = text;
-        const u = state.units[0], card = dock.querySelector(state.wave === 3 ? '.card.merge, .card:not(.sold)' : '.card:not(.sold):not(.poor)') || dock.querySelector('.card');
+        const u = state.units[0], card = dock.querySelector(state.wave === 3 ? '.card.merge, .card:not(.sold)' : '.card:not(.sold):not(.poor):not(.blocked)') || dock.querySelector('.card');
         const box = root.getBoundingClientRect(), at = card ? card.getBoundingClientRect() : box;
         // Wave 1: beside the first unit on the field. Waves 2 and 3: above the card it means (in place of the wave summary).
         const x = state.wave === 1 ? u.x * scale + 34 : at.left - box.left, y = state.wave === 1 ? u.y * scale - 21 : at.top - box.top - 62;
@@ -274,6 +277,14 @@ export function createUi(root, { iconUrl, act }) {
       ghost.style.transform = `translate(${to.left - fromRect.left}px, ${to.top - fromRect.top}px) scale(${s})`;
       ghost.style.opacity = '0.2';
       setTimeout(() => { ghost.remove(); slot.classList.add('flash'); }, 220);
+    },
+
+    /** A tap on an offer the full board cannot take: the slots answer in ember – the way out is to sell one. */
+    deny() {
+      const slots = dock.querySelector('.slots');
+      slots.classList.remove('deny');
+      slots.getBoundingClientRect(); // a second tap starts the flash again
+      slots.classList.add('deny');
     },
 
     banner(state) {

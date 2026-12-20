@@ -122,11 +122,16 @@ export function owned(state, type) {
   return state.units.some(u => u.type === type);
 }
 
+/** Why the board cannot take an offer, whatever the light: 'slots' (no free slot), 'done' (its unit is complete) or ''. */
+export function boardBlock(state, offer) {
+  if (offer.kind !== 'unit') return '';
+  if (owned(state, offer.type)) return mergeTarget(state, offer.type) ? '' : 'done';
+  return state.units.length < slotCount(state) ? '' : 'slots';
+}
+
 export function canBuy(state, i) {
   const offer = state.shop.offers[i];
-  if (!offer || offer.sold || state.light < offer.price) return false;
-  if (offer.kind === 'mod') return true;
-  return owned(state, offer.type) ? !!mergeTarget(state, offer.type) : state.units.length < slotCount(state);
+  return !!offer && !offer.sold && state.light >= offer.price && !boardBlock(state, offer);
 }
 
 /** Tier a unit of `type` reaches when the player buys one more part (0 = no new tier with this part). */
