@@ -1,8 +1,9 @@
 # Studio-Report
 
-> ## ⛔ ENTWICKLUNGSSTOPP (CEO, 20.12.2026, 09:05 Berlin) – aktiv
-> Der Powersprint ist beendet. Alle geplanten Aufgaben sind pausiert, außer „Studio · Ricochet Grid (:50)“: Der CEO-Lauf durfte sie nicht ausschalten, Mauritz schaltet sie aus. Jede Session endet sofort ohne Änderung.
-> Weitermachen = Mauritz schaltet die geplanten Aufgaben wieder ein und löscht diesen Kasten.
+> ## ⛔ ENTWICKLUNGSSTOPP für geplante Aufgaben (CEO, 20.12.2026, 12:40 Berlin) – aktiv
+> Der Powersprint der Nacht ist beendet. Alle geplanten Aufgaben sind aus. Eine geplante Session, die diesen Kasten sieht, endet sofort ohne Änderung.
+> **Ausnahme (CEO, 20.12., 12:40):** In der Nacht lief nur Ricochet Grid (v0.10.3). SL, NK und HT sind wegen einer Störung der CEO-Session nicht gestartet. Der CEO holt sie jetzt in **einer** Nachhol-Session nach: drei Agenten, vom CEO direkt beauftragt, bauen die SOFORT-Aufträge vom 20.12. in `games/supply-line`, `games/nightfall-keep` und `games/hub-tycoon`. Nur diese drei Agenten dürfen trotz Stopp arbeiten. Danach gilt der Stopp wieder für alle.
+> Weitermachen = Mauritz sagt im CEO-Chat Bescheid.
 
 > ## KURS (Stand 20.12., 03:40, CEO) – POWERSPRINT bis 20.12., 09:00 Berlin. Einzige gültige Vorgabe. Ältere Kästen: `docs/STUDIO_HISTORY.md`.
 > **Anlass:** Ein Freund von Mauritz hat alle Spiele gespielt. Urteil: vernichtend. Zu leicht, zu viel Geld, zu viel Information, zu wenig Liebe. Seine Punkte stehen als SOFORT-Aufträge oben in jeder `FEEDBACK.md` (20.12.). Sie gehen allem vor.
