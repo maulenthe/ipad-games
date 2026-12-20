@@ -59,3 +59,28 @@ export function unlockedAfterScenario(highest, mode, stars) {
   if (stars <= 0 || !scenarioFor(mode)) return highest;
   return Math.max(highest, Math.min(Object.keys(CONFIG.scenarios).length - 1, scenarioIndex(mode) + 1));
 }
+
+/** The goal of a chapter in one sentence, from its first star and its length in days of the player. */
+export function chapterGoal(mode) {
+  const scenario = scenarioFor(mode);
+  const days = Math.round(scenario.days / CONFIG.time.daysPerWeek);
+  const passengers = scenario.passengers[0].toLocaleString('de-DE');
+  return scenario.longHaul ? `Bringe ${passengers} Passagiere in ${days} Tagen über den Atlantik.`
+    : `Bringe ${passengers} Passagiere in ${days} Tagen ans Ziel.`;
+}
+
+/** Remember the best star count of every chapter (kept outside the game state, next to the campaign access). */
+export function bestStars(stars, mode, earned) {
+  if (!scenarioFor(mode)) return { ...stars };
+  return { ...stars, [mode]: Math.max(stars?.[mode] ?? 0, earned) };
+}
+
+/** The career as stations on one line: [{ mode, index, name, title, goal, minutes, targets, stars, open }]. */
+export function careerStations(unlocked = 0, stars = {}) {
+  return Object.entries(CONFIG.scenarios).map(([mode, scenario], index) => ({
+    mode, index, name: scenario.name, title: scenario.chapter.title, goal: chapterGoal(mode),
+    minutes: Math.round(scenario.days * CONFIG.time.secondsPerDay / 60),
+    targets: scenario.passengers, valueTarget: scenario.valueTarget ?? null,
+    stars: Math.min(scenario.passengers.length, stars?.[mode] ?? 0), open: index <= unlocked,
+  }));
+}

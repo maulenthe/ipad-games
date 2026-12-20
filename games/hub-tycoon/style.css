@@ -468,25 +468,49 @@ textarea {
 }
 
 .home-art { display: block; width: 100%; height: auto; margin: 4px 0 14px; border-radius: 12px; }
-.scenario-targets { padding-left: 24px; line-height: 1.6; }
 
-.scenario-panel { width: min(1120px, 94vw); }
-.scenario-select { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.scenario-panel { width: min(960px, 94vw); }
+/* Career: the chapters as stations on one flight line (ART.md: route network on map paper). */
+.career { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 18px 0 22px; }
+.career-line { position: absolute; inset: 8px 12% auto; height: 72px; pointer-events: none; }
+.career-line svg { width: 100%; height: 100%; overflow: visible; }
+.career-line path { fill: none; stroke: var(--c-inkFaint); stroke-width: 6; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.career-station { position: relative; display: grid; justify-items: center; gap: 6px; padding: 4px 6px 10px; border: 0; background: none; color: var(--c-ink); font: inherit; cursor: pointer; }
+.career-station b { font-size: 17px; }
+.career-station small { font-size: 13px; color: var(--c-inkSoft); max-width: 20ch; text-align: center; line-height: 1.3; }
+.career-sign { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: var(--c-white); border: 5px solid var(--station, var(--c-ink)); box-shadow: 0 4px 14px var(--c-shadow); transition: transform .14s cubic-bezier(0.23, 1, 0.32, 1); }
+.career-sign .ico { color: var(--c-ink); }
+.career-station:active .career-sign { transform: scale(0.96); }
+.career-station.locked { cursor: default; }
+.career-station.locked .career-sign { border-color: var(--c-panelLine); box-shadow: none; }
+.career-station.locked .career-sign .ico, .career-station.locked b { color: var(--c-inkSoft); }
+.career-sign.large { width: 132px; height: 132px; border-width: 7px; }
+.chapter-panel { width: min(440px, 92vw); }
+.chapter-start { display: grid; justify-items: center; gap: 8px; margin-bottom: 16px; text-align: center; }
+.chapter-start h2 { margin: 6px 0 0; }
+.chapter-goal { margin: 0; font-size: 18px; max-width: 26ch; }
+.chapter-stars { display: flex; gap: 8px; margin: 6px 0; }
+.chapter-stars > span { display: grid; justify-items: center; gap: 2px; min-width: 92px; padding: 8px 6px; border-radius: 12px; background: var(--c-paper); font-variant-numeric: tabular-nums; }
+.chapter-stars small { font-size: 12px; color: var(--c-inkSoft); }
+/* End of a chapter: a small moment. The stars arrive one after the other, once. */
+.result-moment { display: grid; justify-items: center; gap: 4px; margin-bottom: 14px; text-align: center; }
+.result-moment h2 { margin: 6px 0 0; }
+.result-stars { display: flex; gap: 6px; color: var(--c-panelLine); }
+.result-stars span { display: inline-flex; }
+.result-stars .ico { color: inherit; }
+.result-stars .earned { color: var(--c-gold); animation: star-in .32s cubic-bezier(0.23, 1, 0.32, 1) both; animation-delay: calc(var(--i) * 80ms + 120ms); }
+.result-stars .earned svg { fill: currentColor; }
+.result-number { margin: 0; font-size: 18px; }
+.result-number b { font-size: 34px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+@keyframes star-in { from { opacity: 0; transform: scale(0.9) translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .result-stars .earned { animation: none; } }
+@media (max-width: 700px) { .career { grid-template-columns: repeat(2, minmax(0, 1fr)); } .career-line { display: none; } }
 @media (max-width: 1020px) {
-  .scenario-select { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 520px) {
-  .scenario-select { grid-template-columns: 1fr; }
 }
-.scenario-select section {
   display: flex; flex-direction: column; border: 1px solid var(--c-panelLine); border-radius: var(--r-panel); padding: 12px;
 }
-.scenario-select section .btn { margin-top: auto; }
-.scenario-select section .scenario-targets { margin-bottom: 12px; padding-inline-start: 17px; }
-.scenario-select h3 { margin: 0; }
-.scenario-select .chapter-ready { border-color: var(--c-hintLine); }
-.chapter-label { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; color: var(--c-inkSoft); font-size: 13px; }
-.chapter-tools { color: var(--c-ink); font-weight: 600; }
 
 /* Scenario board, report bars and connected development paths. */
 .scenario-objective {
@@ -583,7 +607,6 @@ textarea {
   content: ''; position: absolute; left: 22px; bottom: 100%; height: 14px;
   border-left: 2px solid var(--c-hintLine);
 }
-.scenario-lock { display: flex; align-items: center; gap: 6px; }
 
 .panel.decision-panel { width: min(710px, 92vw); }
 .choice-metrics { padding: 2px 10px; border-radius: var(--r-panel); background: var(--c-paper); }

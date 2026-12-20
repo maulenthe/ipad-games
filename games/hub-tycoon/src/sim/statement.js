@@ -86,12 +86,13 @@ export function reputationStatement(state) {
 export function resultStatement(progress, loss = false) {
   const { delivered, targets, value = null, valueTarget = null } = progress;
   const stars = loss ? 0 : progress.stars;
-  return {
-    name: progress.name, delivered, stars, value, valueTarget,
-    targets: targets.map((target, index) => ({
+  const all = targets.map((target, index) => ({
       target, earned: index < stars,
       missing: Math.max(0, target - delivered),
       valueMissing: valueTarget !== null && index === targets.length - 1 ? Math.max(0, valueTarget - value) : 0,
-    })),
-  };
+  }));
+  // `next`: the first star that is still missing, with its number (1–3); null with all stars.
+  const nextIndex = all.findIndex(target => !target.earned);
+  return { name: progress.name, delivered, stars, value, valueTarget, targets: all,
+    next: nextIndex < 0 ? null : { star: nextIndex + 1, ...all[nextIndex] } };
 }

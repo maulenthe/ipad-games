@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.80.0 · 2026-12-20 · Karriere mit Liebe
+
+- **Die Karriere ist jetzt eine Karte mit Stationen.** Vier Stationen liegen auf einer Fluglinie: Berlin–Paris, Europanetz, Alpenkreuz, Transatlantik. Jede Station hat ihr Zeichen, einen Satz Ziel und drei Sterne. Deine besten Sterne bleiben gespeichert.
+- Eine gesperrte Station zeigt ein Schloss. Ein Stern im Level davor öffnet sie.
+- **Level-Start:** ein Bild, ein Satz („Bringe 4.400 Passagiere in 8 Tagen ans Ziel.“), die drei Sternziele, ein Knopf „Starten“. Früher standen dort sechs Textblöcke je Level.
+- **Level-Ende:** ein kleiner Moment. Die Sterne kommen nacheinander, darunter steht eine große Zahl und ein Satz: was für den nächsten Stern fehlt. Dann „Weiter“, „Noch einmal“ oder „Karriere“. Die Liste mit Unternehmenswert, Gewinn und Reputation ist weg.
+- Im Hauptmenü heißt der Knopf jetzt „Karriere“.
+
 ## v0.79.0 · 2026-12-20 · Drei Zahlen je Bildschirm
 
 - **Kopfleiste:** nur noch Kasse, Gewinn pro Tag und Ziel. Ein Tipp auf den Gewinn öffnet die Bilanz. Datum, Unternehmenswert und Reputation sind aus der Leiste. Die Reputation meldet sich dort erst, wenn sie unter 40 fällt. Der Unternehmenswert steht in den Finanzen.

@@ -11,7 +11,7 @@ import { chapterRestriction } from './sim/scenarios.js';
 import { developmentImpacts } from './sim/route-forecast.js';
 import { routeProfitAdvice } from './sim/report-advice.js';
 import { row, exactPrice, routeName, signed, details, keyNumbers, euro } from './panel-kit.js';
-import { financeStatement, monthStatement, reputationStatement, yearStatement } from './sim/statement.js';
+import { financeStatement, monthStatement, reputationStatement, resultStatement, yearStatement } from './sim/statement.js';
 
 function reportTabs(active, show) {
   return el('div', { class: 'report-tabs', role: 'group', 'aria-label': 'Bilanzzeitraum' },
@@ -109,32 +109,24 @@ export function monthReport(state, ctx) {
   ];
 }
 
-export function scenarioResult(state, progress, { retry, next, nextLocked, loss, menu }) {
-  const { name, delivered, stars, targets, value, valueTarget } = progress;
+/** The end of a chapter as a small moment: three stars, one number, the way on. Numbers from `resultStatement`. */
+export function scenarioResult(state, progress, { retry, next, nextName, loss, career }) {
+  const r = resultStatement(progress, Boolean(loss));
+  const label = progress.passengerLabel ?? 'Passagiere';
+  const missing = r.next && [r.next.missing ? int(r.next.missing) + ' ' + label : null,
+    r.next.valueMissing ? exactPrice(r.next.valueMissing) + ' Unternehmenswert' : null].filter(Boolean).join(' und ');
   return [
-    el('h2', {}, stars ? 'Kapitel geschafft' : 'Kapitel beendet'),
-    el('p', {}, name + ' · ' + stars + ' von ' + targets.length + ' Sternen'),
-    loss ? el('p', { class: 'warn-text' }, loss) : null,
-    row(progress.passengerLabel ?? 'Passagiere am Ziel', int(delivered)),
-    valueTarget ? row('Unternehmenswert', exactPrice(value)) : null,
-    el('ul', { class: 'result-targets' }, ...targets.map((target, i) => {
-      const missing = Math.max(0, target - delivered);
-      const valueMissing = valueTarget && i === targets.length - 1 ? Math.max(0, valueTarget - value) : 0;
-      const earned = !loss && i < stars;
-      return el('li', {},
-        el('strong', {}, el('span', { class: earned ? 'result-star earned' : 'result-star', 'aria-hidden': 'true' },
-          icon('star', 16)), ' Stern ' + (i + 1) + ' · ' + int(target)),
-        el('span', {}, loss ? 'Nicht gewertet' : missing || valueMissing
-          ? 'Es fehlen ' + [missing ? int(missing) + ' Passagiere' : null,
-            valueMissing ? exactPrice(valueMissing) + ' Unternehmenswert' : null].filter(Boolean).join(' und ')
-          : 'Erreicht'));
-    })),
-    state.lastWeek ? row('Gewinn gestern', money(state.lastWeek.profit), state.lastWeek.profit < 0 ? 'bad' : 'good') : null,
-    row('Reputation', int(state.reputation) + ' / ' + CONFIG.reputation.max),
-    el('button', { class: 'btn wide accent', onclick: retry }, 'Noch einmal spielen'),
-    next ? el('button', { class: 'btn wide', onclick: next }, 'Nächstes Kapitel spielen') : null,
-    nextLocked ? el('p', { class: 'muted' }, 'Erreiche einen Stern, um das nächste Kapitel freizuschalten.') : null,
-    el('button', { class: 'btn wide', onclick: menu }, 'Hauptmenü'),
+    el('div', { class: 'result-moment' + (r.stars ? '' : ' none') },
+      el('div', { class: 'result-stars', role: 'img', 'aria-label': r.stars + ' von ' + r.targets.length + ' Sternen' },
+        ...r.targets.map((target, i) => el('span', { class: target.earned ? 'earned' : '', style: `--i:${i}`, 'aria-hidden': 'true' }, icon('star', 56)))),
+      el('h2', {}, loss ? 'Kapitel verloren' : r.stars ? r.name + ' geschafft' : 'Ziel verfehlt'),
+      el('p', { class: 'result-number' }, el('b', {}, int(r.delivered)), ' ' + label),
+      loss ? el('p', { class: 'warn-text' }, loss)
+        : r.next ? el('p', { class: 'muted' }, `Für Stern ${r.next.star} fehlen ${missing}.`)
+          : el('p', { class: 'muted' }, 'Alle Sterne. Besser geht es nicht.')),
+    next ? el('button', { class: 'btn wide accent', onclick: next }, 'Weiter: ' + nextName) : null,
+    el('button', { class: 'btn wide' + (next ? '' : ' accent'), onclick: retry }, 'Noch einmal'),
+    el('button', { class: 'btn wide', onclick: career }, 'Karriere'),
   ];
 }
 

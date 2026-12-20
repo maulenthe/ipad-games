@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { applyAction } from '../src/sim/actions.js';
 import { createState, step, SAVE_VERSION } from '../src/sim/state.js';
-import { scenarioProgress, unlockedAfterScenario } from '../src/sim/scenarios.js';
+import { bestStars, careerStations, scenarioProgress, unlockedAfterScenario } from '../src/sim/scenarios.js';
+import { resultStatement } from '../src/sim/statement.js';
 import { runDays } from './helpers.js';
 import { tutorialSteps, tutorialTarget } from '../src/tutorial.js';
 import { nextHop } from '../src/sim/network.js';
@@ -148,4 +149,42 @@ test('an unfinished v13 Alpenkreuz keeps its old deadline and airport schedule',
   assert.equal(scenarioProgress(loaded).remaining, CONFIG.scenarios.alpine.legacyDays - 200);
   assert.equal(loaded.gentleDemand, undefined);
   assert.equal(loaded.secondsPerDay, CONFIG.time.secondsPerDay);
+});
+
+test('the career shows every chapter as a station with one sentence, its stars and its lock (Gesellschafter 20.12.)', () => {
+  const stations = careerStations(1, { scenario: 2, network: 9 });
+  assert.deepEqual(stations.map(station => station.mode), Object.keys(CONFIG.scenarios));
+  assert.deepEqual(stations.map(station => station.open), [true, true, false, false]);
+  assert.deepEqual(stations.map(station => station.stars), [2, 3, 0, 0], 'never more stars than the chapter has');
+  const first = stations[0];
+  assert.equal(first.goal, `Bringe ${CONFIG.scenario.passengers[0].toLocaleString('de-DE')} Passagiere in ${CONFIG.scenario.days / CONFIG.time.daysPerWeek} Tagen ans Ziel.`);
+  assert.match(stations[3].goal, /über den Atlantik\.$/);
+  for (const station of stations) {
+    assert.equal(station.goal.split('. ').length, 1, 'one sentence');
+    assert.deepEqual(station.targets, CONFIG.scenarios[station.mode].passengers);
+    assert.ok(station.minutes >= 6 && station.minutes <= 25);
+  }
+  assert.deepEqual(careerStations().map(station => station.open), [true, false, false, false]);
+});
+
+test('the best star count of a chapter is kept and never falls', () => {
+  let stars = bestStars(undefined, 'scenario', 1);
+  stars = bestStars(stars, 'scenario', 3);
+  stars = bestStars(stars, 'scenario', 0);
+  stars = bestStars(stars, 'network', 2);
+  assert.deepEqual(stars, { scenario: 3, network: 2 });
+  assert.deepEqual(bestStars(stars, 'free', 3), stars, 'the free game has no stars');
+});
+
+test('the end of a chapter names the next star and what is missing for it', () => {
+  const state = createState(1, 'alpine');
+  const [one, two] = CONFIG.scenarios.alpine.passengers;
+  state.stats.delivered = one + 10;
+  const result = resultStatement(scenarioProgress(state));
+  assert.equal(result.stars, 1);
+  assert.deepEqual([result.next.star, result.next.missing], [2, two - one - 10]);
+  state.stats.delivered = 10 * two;
+  const top = resultStatement(scenarioProgress(state));
+  assert.equal(top.next === null, top.stars === 3);
+  assert.equal(resultStatement(scenarioProgress(state), true).next.star, 1, 'a lost chapter starts again at the first star');
 });

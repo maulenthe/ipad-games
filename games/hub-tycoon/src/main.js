@@ -18,7 +18,7 @@ import { monthReport, yearReport, developmentPanel, reputationPanel, scenarioRes
 import { pricePanel } from './price-panel.js';
 import { canServe, idlePlaneFor, planeName } from './sim/fleet.js';
 import { dropForecast, dropLine, dropNotice } from './sim/route-forecast.js';
-import { scenarioFor, scenarioIndex, scenarioProgress, unlockedAfterScenario } from './sim/scenarios.js';
+import { bestStars, scenarioFor, scenarioIndex, scenarioProgress, unlockedAfterScenario } from './sim/scenarios.js';
 import { bankruptcyWarning, companyValueBreakdown } from './sim/finance.js';
 import { rivalNotice } from './sim/competition.js';
 import { openingGoal } from './sim/early-game.js';
@@ -197,7 +197,7 @@ const ui = createUI(document.getElementById('ui'), {
   onNewGame(mode, profile) { newGame(mode, profile); refreshSpeed(); },
   sessionInfo: () => ({ started, canResume: started && !isOver(state),
     progress: dateText() + ' · ' + (scenarioFor(state.mode)?.name ?? 'Freies Spiel'),
-    unlockedScenario: meta.unlockedScenario }),
+    unlockedScenario: meta.unlockedScenario, stars: meta.stars ?? {} }),
   debugEnabled: () => devOverlay,
   onDevelopment: openDevelopment,
   onLens,
@@ -594,15 +594,16 @@ function showGameOver() {
     const modes = Object.keys(CONFIG.scenarios);
     const index = scenarioIndex(mode);
     meta.unlockedScenario = unlockedAfterScenario(meta.unlockedScenario, mode, progress.stars);
+    meta.stars = bestStars(meta.stars, mode, progress.stars);
     saver.saveMeta(meta);
     const next = modes[index + 1];
     const restart = (choice) => { ui.closeModal(); newGame(choice); refreshSpeed(); };
     ui.openLockedModal(...scenarioResult(state, progress, {
       retry: () => restart(mode),
       next: next && index < meta.unlockedScenario ? () => restart(next) : null,
-      nextLocked: Boolean(next && index >= meta.unlockedScenario),
+      nextName: next ? CONFIG.scenarios[next].name : null,
       loss: completed ? null : why,
-      menu: ui.openMenu,
+      career: ui.openScenarios,
     }));
     return;
   }

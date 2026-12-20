@@ -5,6 +5,8 @@ import { int, money, days, span } from './sim/format.js';
 import { CITY } from './sim/geo.js';
 import { symbolIcon } from './shapes.js';
 import { arrivalCoveredByNotice } from './sim/city-rhythm.js';
+import { careerStations } from './sim/scenarios.js';
+import { THEME } from './theme.js';
 
 export const el = (tag, attrs = {}, ...children) => {
   const n = document.createElement(tag);
@@ -33,6 +35,11 @@ const ICONS = {
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   zoomIn: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20M7.5 10.5h6M10.5 7.5v6"/>',
   zoomOut: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20M7.5 10.5h6"/>',
+  // One sign per chapter of the career: first route, network, alpine hub, ocean.
+  scenario: '<circle cx="5" cy="16" r="2.5"/><circle cx="19" cy="8" r="2.5"/><path d="M7 14.5Q11 7 16.6 7.6"/>',
+  network: '<circle cx="5" cy="17" r="2.3"/><circle cx="19" cy="17" r="2.3"/><circle cx="12" cy="6" r="2.3"/><path d="M7.2 17h9.6M6.2 15l4.6-7M17.8 15l-4.6-7"/>',
+  alpine: '<path d="M2.5 19l6-10 3.5 5.5 2.5-3.5 7 8z"/><path d="M8.5 9l1.6 2.6M14.5 11l1.4 2"/>',
+  transatlantic: '<path d="M2.5 17c2-1.6 3.6-1.6 5.6 0s3.6 1.6 5.6 0 3.6-1.6 5.6 0M4 11Q12 1 20 11"/><circle cx="4" cy="11" r="1.4"/><circle cx="20" cy="11" r="1.4"/>',
 };
 
 export function icon(name, size = 20) {
@@ -180,7 +187,7 @@ export function createUI(root, handlers) {
         el('div', { class: 'home-actions' },
           ...(canResume ? [menuButton('Weiterspielen', closeModal, true)] : []),
           menuButton('Neues Spiel', () => confirmNewGame('free'), !canResume),
-          menuButton('Kampagne', openScenarios),
+          menuButton('Karriere', openScenarios),
           menuButton('Anleitung', openHelp),
           menuButton('Einstellungen', openSettings))),
     );
@@ -198,24 +205,47 @@ export function createUI(root, handlers) {
     );
   }
 
+  const starRow = (earned, total = 3, size = 18) => el('span', { class: 'objective-stars', role: 'img', 'aria-label': earned + ' von ' + total + ' Sternen' },
+    ...Array.from({ length: total }, (_, i) => el('span', { class: i < earned ? 'earned' : '', 'aria-hidden': 'true' }, icon('star', size))));
+
+  /** The career: the chapters as stations on one flight line (Gesellschafter 20.12.). A tap on a station shows its start. */
   function openScenarios() {
-    const { unlockedScenario } = handlers.sessionInfo();
-    const choices = Object.entries(CONFIG.scenarios).map(([mode, { name, days, passengers, passengerLabel = 'Passagiere', valueTarget, intro, chapter }], index) =>
-      el('section', { class: index <= unlockedScenario ? 'chapter-ready' : 'chapter-locked' },
-        el('div', { class: 'chapter-label' }, icon(index <= unlockedScenario ? 'plane' : 'lock', 16),
-          'Kapitel ' + (index + 1) + ' · ' + chapter.title),
-        el('h3', {}, name),
-        el('p', {}, intro),
-        el('p', { class: 'chapter-tools' }, chapter.tools),
-        el('p', { class: 'muted' }, 'Ca. ' + Math.round(days * CONFIG.time.secondsPerDay / 60) + ' Min. bei 1×'),
-        el('ul', { class: 'scenario-targets' }, ...passengers.map((count, index) =>
-          el('li', {}, (index + 1) + ' ' + (index ? 'Sterne' : 'Stern') + ' · ' + int(count) + ' ' + passengerLabel,
-            index === passengers.length - 1 && valueTarget ? el('small', {}, ' + ' + money(valueTarget) + ' Unternehmenswert') : null))),
-        index <= unlockedScenario
-          ? menuButton(name + ' spielen', () => confirmNewGame(mode), true)
-          : el('p', { class: 'muted scenario-lock' }, 'Erreiche im vorigen Kapitel einen Stern.')));
-    showMenuPanel(el('h2', {}, 'Kampagne'), el('div', { class: 'scenario-select' }, ...choices), menuButton('Zurück', openMenu));
+    const { unlockedScenario, stars } = handlers.sessionInfo();
+    const stations = careerStations(unlockedScenario, stars);
+    const line = el('div', { class: 'career-line', 'aria-hidden': 'true' });
+    line.innerHTML = '<svg viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M0 14 Q 25 -2 50 10 T 100 6"/></svg>';
+    showMenuPanel(
+      el('h2', {}, 'Karriere'),
+      el('div', { class: 'career' }, line, ...stations.map((station) => el('button', {
+        class: 'career-station' + (station.open ? '' : ' locked') + (station.stars ? ' done' : ''),
+        style: `--station:${THEME.routes[station.index % THEME.routes.length]}`,
+        disabled: station.open ? null : '', onclick: () => openChapter(station),
+        'aria-label': `${station.name}. ${station.open ? station.goal : 'Noch gesperrt.'}`,
+      },
+      el('span', { class: 'career-sign' }, icon(station.open ? station.mode : 'lock', 34)),
+      el('b', {}, station.name),
+      station.open ? starRow(station.stars) : null,
+      station.open ? el('small', {}, station.goal)
+        : station.index === unlockedScenario + 1 ? el('small', {}, 'Ein Stern im Level davor öffnet es.') : null))),
+      menuButton('Zurück', openMenu));
     modal.firstElementChild.classList.add('scenario-panel');
+  }
+
+  /** The start of a chapter: one picture, one sentence, the three star goals. */
+  function openChapter(station) {
+    const { canResume } = handlers.sessionInfo();
+    showMenuPanel(
+      el('div', { class: 'chapter-start', style: `--station:${THEME.routes[station.index % THEME.routes.length]}` },
+        el('span', { class: 'career-sign large' }, icon(station.mode, 72)),
+        el('h2', {}, station.name),
+        el('p', { class: 'chapter-goal' }, station.goal),
+        el('div', { class: 'chapter-stars' }, ...station.targets.map((target, i) => el('span', { class: i < station.stars ? 'earned' : '' },
+          starRow(i + 1, i + 1, 15), el('b', {}, int(target)),
+          i === station.targets.length - 1 && station.valueTarget ? el('small', {}, '+ ' + money(station.valueTarget) + ' Wert') : null))),
+        canResume ? el('small', { class: 'muted' }, 'Der laufende Spielstand wird ersetzt.') : null),
+      menuButton(`Starten · etwa ${station.minutes} Minuten`, () => { closeModal(); handlers.onNewGame(station.mode, 'classic'); }, true),
+      menuButton('Zurück', openScenarios));
+    modal.firstElementChild.classList.add('chapter-panel');
   }
 
   function openSettings() {
@@ -286,6 +316,7 @@ export function createUI(root, handlers) {
 
   return {
     openMenu,
+    openScenarios,
     showToast,
     openModal,
     openDecisionModal(...content) {
