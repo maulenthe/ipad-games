@@ -18,3 +18,9 @@
 | Lichtwand | Die Spur des Spurlegers. Sie steht 5 Sekunden und brennt Gegner. |
 | Werkstatt | Die Pause zwischen zwei Wellen: kaufen, verkaufen, neu würfeln, sperren. |
 | Welle | Ein Angriff. Die Werkstatt zeigt Gegner und Seite der nächsten Welle. |
+| Modul | Ein Gegenstand aus dem Shop. Er ändert Werte, oft mit einem Preis. Keine Platz-Grenze. |
+| Schlagwort | Abprall, Spur, Orbit, Schuss, Kern, Licht. Verbindet Einheiten und Module. |
+| Set | Alle Teile mit demselben Schlagwort. Bonus bei 2, 4 und 6 Teilen. |
+| Level | Eingesammeltes Licht zählt als Erfahrung. Je Level 1 aus 3 Karten. |
+| Wette | Vor der Welle: +30 % Gegner für +50 % Licht aus dieser Welle. |
+| Schild | Fängt Treffer am Kern ab. Bögen über dem Kern zeigen, wie viele. |

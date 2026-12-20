@@ -6,6 +6,7 @@ import { applyAction, openShop } from '../src/sim/actions.js';
 import { step, beginWave, hurt } from '../src/sim/step.js';
 import { setEmitter } from '../src/sim/events.js';
 import { rerollCost, sellValue } from '../src/sim/shop.js';
+import { recalc } from '../src/sim/mods.js';
 import { serialize, deserialize } from '../src/sim/save-format.js';
 import { previewPath, path } from '../src/render.js';
 import { random } from '../src/engine/rng.js';
@@ -16,6 +17,7 @@ const { w: W, h: H } = CONFIG.field;
 function arena(types) {
   const s = createState(5);
   s.units = types.map(t => makeUnit(s, t));
+  recalc(s);
   beginWave(s);
   s.rt.spawns = [{ tick: 1e9, type: 'runner', edge: 0, t: 0.5 }]; // keeps the wave open
   return s;
@@ -131,12 +133,17 @@ test('shop: buy fills a slot, costs light and stops at six; sell pays half; rero
   assert.ok(applyAction(s, { type: 'reroll' }));
   assert.equal(rerollCost(s), c0 + CONFIG.shop.rerollStep);
   assert.equal(s.shop.offers[1], kept);
-  while (s.units.length < CONFIG.slots) { applyAction(s, { type: 'reroll' }); applyAction(s, { type: 'buy', i: 0 }); }
-  applyAction(s, { type: 'reroll' });
+  for (const type of ['gunner', 'shuttle', 'tracer', 'pulsar']) {
+    s.shop.offers[0] = { kind: 'unit', type, price: 1, sold: false };
+    assert.ok(applyAction(s, { type: 'buy', i: 0 }));
+  }
+  assert.equal(s.units.length, CONFIG.slots);
+  s.shop.offers[0] = { kind: 'unit', type: 'weaver', price: 1, sold: false };
   assert.equal(applyAction(s, { type: 'buy', i: 0 }), false, 'no free slot');
   const unit = s.units[1], before = s.light;
   assert.ok(applyAction(s, { type: 'sell', id: unit.id }));
-  assert.equal(s.light, before + sellValue(unit));
+  assert.equal(s.light, before + sellValue(s, unit));
+  assert.equal(sellValue(s, unit), Math.floor(unit.paid * CONFIG.economy.sellShare));
   assert.equal(s.units.length, CONFIG.slots - 1);
   s.light = 0;
   assert.equal(applyAction(s, { type: 'reroll' }), false);
@@ -151,7 +158,8 @@ test('same seed and same actions give the same run', () => {
     for (let w = 0; w < 3 && s.phase === 'shop'; w++) {
       applyAction(s, { type: 'startWave' });
       while (s.phase === 'wave') step(s);
-      if (s.phase === 'shop') { openShop(s); applyAction(s, { type: 'buy', i: 1 }); }
+      while (s.phase === 'level') applyAction(s, { type: 'pick', i: 0 });
+      if (s.phase === 'shop') applyAction(s, { type: 'buy', i: 1 });
     }
     return serialize(s);
   };
@@ -171,14 +179,16 @@ test('a save comes back as the same workshop and plays on', () => {
 test('fuzz: 2000 random actions never break the state', () => {
   const s0 = { rng: 12345 };
   let s = createState(4);
-  const kinds = ['buy', 'sell', 'reroll', 'lock', 'startWave', 'nonsense'];
+  const kinds = ['buy', 'buy', 'sell', 'sellModule', 'reroll', 'lock', 'wager', 'pick', 'startWave', 'nonsense'];
   for (let n = 0; n < 2000; n++) {
     const type = kinds[Math.floor(random(s0) * kinds.length)];
     const ids = s.units.map(u => u.id);
-    applyAction(s, { type, i: Math.floor(random(s0) * 6) - 1, id: ids[Math.floor(random(s0) * (ids.length + 1))] });
+    applyAction(s, { type, i: Math.floor(random(s0) * 6) - 1, id: ids[Math.floor(random(s0) * (ids.length + 1))], on: random(s0) < 0.5 });
+    if (s.phase === 'level') applyAction(s, { type: 'pick', i: Math.floor(random(s0) * 3) });
     for (let i = 0; i < 40; i++) step(s);
     if (s.phase === 'shop' && random(s0) < 0.2) openShop(s);
     assert.ok(s.light >= 0 && Number.isFinite(s.light));
+    assert.ok(s.core.hp <= s.core.maxHp && Number.isFinite(s.core.hp) && s.core.maxHp >= 10);
     assert.ok(s.units.length <= CONFIG.slots);
     for (const u of s.units) assert.ok(Number.isFinite(u.x + u.y));
     JSON.parse(serialize(s));

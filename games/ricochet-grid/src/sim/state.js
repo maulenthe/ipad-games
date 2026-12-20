@@ -3,8 +3,9 @@
 import { CONFIG } from '../config.js';
 import { seedRng, random } from '../engine/rng.js';
 import { rollShop } from './shop.js';
+import { recalc } from './mods.js';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 export const EDGES = 'NESW';
 
 function pool(n, make) {
@@ -31,6 +32,11 @@ export function createRuntime() {
     spawnAt: 0,
     waveTick: 0,
     dropScale: 1,
+    m: {},             // effect deltas from modules, perks and sets (sim/mods.js)
+    shield: 0,         // core hits the shield still takes this wave
+    bounces: 0,        // bounces this wave (dynamo)
+    lightMul: 1,       // wager: light from this wave counts more …
+    lightBank: 0,      // … fractions wait here
   };
 }
 
@@ -39,7 +45,9 @@ export function makeUnit(state, type) {
   const def = CONFIG.units[type];
   const { w, h } = CONFIG.field;
   const u = { id: state.nextId++, type, tier: 1, copies: 1, paid: 0, hx: 0, hy: 0, ha: 0,
-    x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0, ang: 0, cd: 0, oa: 0, s: 0, dir: 1, wx: 0, wy: 0, power: 1, spd: 0, hot: false, bank: 0 };
+    x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0, ang: 0, cd: 0, oa: 0, s: 0, dir: 1, wx: 0, wy: 0, power: 1, spd: 0, hot: false, bank: 0,
+    shotMul: 1, burnMul: 1, rate: 1, orbit: 0, boost: 0 };
+  equip(u, state.rt ? state.rt.m : {});
   if (def.path === 'orbit') {
     u.ha = random(state) * Math.PI * 2; // respaceOrbit() spreads the ring evenly afterwards
   } else if (def.path === 'line') {
@@ -80,16 +88,27 @@ export function lineReach(u) {
   return Math.min(c > 1e-9 ? (w / 2 - def.r) / c : Infinity, s > 1e-9 ? (h / 2 - def.r) / s : Infinity);
 }
 
-/** Puts a unit on its start point (before every wave and in the workshop) and sets its tier values. */
+/** Sets the values of a unit from its tier and the effect table `m` (sim/mods.js). */
+export function equip(u, m) {
+  const def = CONFIG.units[u.type];
+  let dmg = 1 + (m['dmg.all'] || 0), spd = 1 + (m['speed.all'] || 0);
+  for (const tag of def.tags) { dmg += m[`dmg.${tag}`] || 0; spd += m[`speed.${tag}`] || 0; }
+  u.power = CONFIG.tier.power[u.tier - 1] * Math.max(0.1, dmg);
+  u.spd = def.speed * CONFIG.tier.speed[u.tier - 1] * Math.max(0.2, spd);
+  u.shotMul = Math.max(0.1, 1 + (m.shot || 0));
+  u.burnMul = Math.max(0.1, 1 + (m.burn || 0));
+  u.rate = Math.max(0.2, 1 + (m.rate || 0));
+  u.orbit = def.orbit ? def.orbit * Math.min(1.8, Math.max(0.5, 1 + (m.orbitR || 0))) : 0;
+}
+
+/** Puts a unit on its start point (before every wave and in the workshop). */
 export function placeAtHome(u) {
   const def = CONFIG.units[u.type];
   const { w, h } = CONFIG.field;
-  u.power = CONFIG.tier.power[u.tier - 1];
-  u.spd = def.speed * CONFIG.tier.speed[u.tier - 1];
   if (def.path === 'orbit') {
     u.oa = u.ha;
-    u.x = w / 2 + Math.cos(u.ha) * def.orbit;
-    u.y = h / 2 + Math.sin(u.ha) * def.orbit;
+    u.x = w / 2 + Math.cos(u.ha) * u.orbit;
+    u.y = h / 2 + Math.sin(u.ha) * u.orbit;
     u.ang = u.ha + Math.PI / 2;
   } else if (def.path === 'line') {
     // Starts at the upper end of its axis (the workshop dock covers the lower third).
@@ -106,26 +125,32 @@ export function placeAtHome(u) {
   }
   u.vx = Math.cos(u.ang) * u.spd;
   u.vy = Math.sin(u.ang) * u.spd;
-  u.px = u.wx = u.x; u.py = u.wy = u.y; u.cd = 0; u.hot = false; u.bank = 0;
+  u.px = u.wx = u.x; u.py = u.wy = u.y; u.cd = 0; u.hot = false; u.bank = 0; u.boost = 0;
 }
 
 export function createState(seed = 1, { demo = false } = {}) {
   const state = {
     saveVersion: SAVE_VERSION,
     seed, rng: seedRng(Math.imul(seed, 0x9e3779b1) ^ 0x85ebca6b), // small seeds must not give similar runs
-    phase: 'shop',           // shop | wave | won | lost
+    phase: 'shop',           // shop | wave | level | won | lost
     wave: 1,
     light: CONFIG.start.light,
     core: { hp: CONFIG.core.hp, maxHp: CONFIG.core.hp },
     units: [], nextId: 1,
+    modules: [],             // { id, paid, value } – value only for the stock
+    perks: {},               // level-up cards taken: id -> count
+    xp: 0, level: 0, picks: 0, cards: [],
+    loans: [],               // waves left to pay, one entry per loan
+    wager: false,
     shop: { offers: [], rerolls: 0, lock: -1 },
     // What the last wave brought (shown in the workshop).
     last: null,
     stats: { kills: 0, collected: 0, hitsFrom: [0, 0, 0, 0] },
     demo,
   };
-  state.units.push(makeUnit(state, CONFIG.start.unit));
-  rollShop(state);
   state.rt = createRuntime();
+  state.units.push(makeUnit(state, CONFIG.start.unit));
+  recalc(state);
+  rollShop(state);
   return state;
 }

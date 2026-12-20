@@ -6,6 +6,7 @@ import { applyAction } from '../src/sim/actions.js';
 import { step, beginWave } from '../src/sim/step.js';
 import { setEmitter } from '../src/sim/events.js';
 import { mergeResult, powerOf, respaceOrbit } from '../src/sim/shop.js';
+import { recalc } from '../src/sim/mods.js';
 import { serialize, deserialize } from '../src/sim/save-format.js';
 import { hurt, spawnAt } from '../src/sim/enemies.js';
 import { dropScale, waveDef } from '../src/sim/waves.js';
@@ -17,6 +18,7 @@ function arena(types) {
   s.units = [];
   for (const t of types) s.units.push(makeUnit(s, t));
   respaceOrbit(s);
+  recalc(s);
   beginWave(s);
   s.rt.spawns = [{ tick: 1e9, type: 'runner', edge: 0, t: 0.5 }];
   return s;
@@ -30,7 +32,7 @@ function addEnemy(s, type, x, y, hp) {
   return e;
 }
 /** Puts the offer `type` on the table at slot 0 for a price of 1. */
-function offer(s, type) { s.shop.offers[0] = { type, price: 1, sold: false }; }
+function offer(s, type) { s.shop.offers[0] = { kind: 'unit', type, price: 1, sold: false }; }
 
 test('equal units merge: 2 parts = tier II, 4 = III, 8 = IV – also with all slots full', () => {
   const s = createState(2);
@@ -49,7 +51,8 @@ test('equal units merge: 2 parts = tier II, 4 = III, 8 = IV – also with all sl
   }
   assert.deepEqual(tiers, [2, 2, 3, 3, 3, 3, 4]);
   assert.equal(s.units.length, 6);
-  assert.equal(runner.power, CONFIG.tier.power[3]);
+  // Four of the six units carry the keyword "Abprall": the set adds its second bonus on top of the tier.
+  assert.ok(Math.abs(runner.power - CONFIG.tier.power[3] * (1 + CONFIG.sets.abprall.values[1])) < 1e-9);
   assert.equal(runner.paid, 7, 'every part counts for the sale');
   offer(s, 'runner');
   assert.equal(applyAction(s, { type: 'buy', i: 0 }), false, 'tier IV is the end');
@@ -254,7 +257,7 @@ test('light is scarce: big waves drop less per enemy, small waves drop in full',
 test('tier IV: the orbiter gets a twin on the far side of the ring', () => {
   const s = arena(['orbiter']);
   const u = s.units[0];
-  u.copies = 8; u.tier = 4; placeAtHome(u);
+  u.copies = 8; u.tier = 4; recalc(s);
   const far = addEnemy(s, 'brute', W - u.x, H - u.y, 1000);
   step(s);
   assert.equal(far.hp, 1000 - CONFIG.units.orbiter.ram * CONFIG.tier.power[3]);

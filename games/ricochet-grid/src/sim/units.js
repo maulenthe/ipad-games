@@ -40,15 +40,41 @@ function segDist2(px, py, ax, ay, bx, by) {
   return qx * qx + qy * qy;
 }
 
+/** Adds light to the player (wager: light of this wave counts more; collected light is experience). */
+export function gain(state, val, x, y, slot, xp = true) {
+  const rt = state.rt;
+  if (rt.lightMul > 1) { rt.lightBank += val * (rt.lightMul - 1); const extra = Math.floor(rt.lightBank); rt.lightBank -= extra; val += extra; }
+  state.light += val;
+  state.last.collected += val;
+  state.stats.collected += val;
+  if (xp) state.xp += val;
+  emit('collect', x, y, slot, val);
+}
+
 /** A unit touched the frame at edge `side`. */
 function bounced(state, u, slot, side, x, y) {
   const def = CONFIG.units[u.type];
+  const rt = state.rt, m = rt.m;
   emit('bounce', x, y, side, slot);
   if (u.type === 'runner' && u.tier === MAX) u.hot = true;
+  if (def.tags.includes('abprall')) { // modules with the keyword "Abprall" answer every bounce
+    if (m.bounceBoost) u.boost = CONFIG.bounce.boostTime * CONFIG.tickRate;
+    if (m.dynamo && ++rt.bounces % CONFIG.bounce.dynamoEvery === 0) gain(state, m.dynamo, u.x, u.y, slot, false);
+    if (m.bounceShock) {
+      const r2 = CONFIG.bounce.shockRadius * CONFIG.bounce.shockRadius;
+      for (let i = 0; i < rt.top; i++) {
+        const e = rt.enemies[i];
+        if (!e.alive) continue;
+        const dx = e.x - u.x, dy = e.y - u.y;
+        if (dx * dx + dy * dy < r2) hurt(state, e, m.bounceShock, Math.atan2(dy, dx));
+      }
+      emit('pulse', u.x, u.y, CONFIG.bounce.shockRadius, slot);
+    }
+  }
   if (def.fan) { // splitter: a fan of splinters back into the field
     for (let i = 0; i < def.fan; i++) {
       const ang = INWARD[side] + def.fanSpread * (i / (def.fan - 1) - 0.5);
-      fire(state, u.x, u.y, ang, def.shotSpeed, def.shot * u.power, def.shotLife, 0, u.tier === MAX ? 1 : 0);
+      fire(state, u.x, u.y, ang, def.shotSpeed, def.shot * u.power * u.shotMul, def.shotLife, m.pierce || 0, u.tier === MAX ? 1 : 0);
     }
   }
 }
@@ -56,14 +82,16 @@ function bounced(state, u, slot, side, x, y) {
 export function moveUnit(state, u, slot) {
   const def = CONFIG.units[u.type];
   u.px = u.x; u.py = u.y;
+  // Schwungrad: a short push after every bounce.
+  const push = u.boost > 0 ? (u.boost--, 1 + state.rt.m.bounceBoost) : 1;
   if (def.path === 'orbit') {
-    u.oa += (u.spd / def.orbit) * DT;
-    u.x = CX + Math.cos(u.oa) * def.orbit;
-    u.y = CY + Math.sin(u.oa) * def.orbit;
+    u.oa += (u.spd / u.orbit) * DT;
+    u.x = CX + Math.cos(u.oa) * u.orbit;
+    u.y = CY + Math.sin(u.oa) * u.orbit;
     u.ang = u.oa + Math.PI / 2;
   } else if (def.path === 'line') {
     const reach = lineReach(u);
-    u.s += u.dir * u.spd * DT;
+    u.s += u.dir * u.spd * push * DT;
     if (u.s > reach || u.s < -reach) {
       u.s = u.dir * (2 * reach - Math.abs(u.s));
       u.dir = -u.dir;
@@ -80,7 +108,7 @@ export function moveUnit(state, u, slot) {
     u.oa += (u.spd / Math.max(40, Math.hypot(dx, dy))) * DT;
     eightPoint(u, u.oa);
   } else {
-    u.x += u.vx * DT; u.y += u.vy * DT;
+    u.x += u.vx * push * DT; u.y += u.vy * push * DT;
     const r = def.r;
     if (u.x < r) { u.x = 2 * r - u.x; u.vx = -u.vx; bounced(state, u, slot, 3, 0, u.y); }
     else if (u.x > W - r) { u.x = 2 * (W - r) - u.x; u.vx = -u.vx; bounced(state, u, slot, 1, W, u.y); }
@@ -92,7 +120,7 @@ export function moveUnit(state, u, slot) {
 
 export function unitActs(state, u, slot) {
   const def = CONFIG.units[u.type];
-  const rt = state.rt, top = u.tier === MAX;
+  const rt = state.rt, m = rt.m, top = u.tier === MAX;
   const sense = def.range || def.pulseRadius || (def.seek ? def.seek * (top ? 2 : 1) : 0);
   // Orbiter IV: a twin on the far side of the ring hits with its own pause (second half of hitAt).
   const twin = top && u.type === 'orbiter';
@@ -132,12 +160,12 @@ export function unitActs(state, u, slot) {
   }
   u.cd -= DT;
   if (def.range && u.cd <= 0 && nearest) { // gunner: one shot at the nearest enemy
-    u.cd = def.fireEvery;
+    u.cd = def.fireEvery / u.rate;
     const ang = Math.atan2(nearest.y - u.y, nearest.x - u.x);
-    fire(state, u.x, u.y, ang, def.shotSpeed, def.shot * u.power, CONFIG.shotLife, top ? CONFIG.pierce : 0, 0);
+    fire(state, u.x, u.y, ang, def.shotSpeed, def.shot * u.power * u.shotMul, CONFIG.shotLife, (top ? CONFIG.pierce : 0) + (m.pierce || 0), 0);
     emit('shot', u.x, u.y, ang, slot);
   } else if (def.pulse && u.cd <= 0 && nearest) { // pulsar: a shock wave hits everything around it
-    u.cd = def.pulseEvery;
+    u.cd = def.pulseEvery / u.rate;
     const r2 = def.pulseRadius * def.pulseRadius;
     for (let i = 0; i < rt.top; i++) {
       const e = rt.enemies[i];
@@ -157,11 +185,11 @@ export function unitActs(state, u, slot) {
         const e = rt.enemies[i];
         if (!e.alive) continue;
         const reach = e.r + CONFIG.beamWidth;
-        if (segDist2(e.x, e.y, u.x, u.y, bx, by) < reach * reach) { hits++; hurt(state, e, def.beam * u.power, ang); }
+        if (segDist2(e.x, e.y, u.x, u.y, bx, by) < reach * reach) { hits++; hurt(state, e, def.beam * u.power * u.shotMul, ang); }
       }
       if (hits) { any = true; emit('beam', u.x, u.y, ang, def.beamLen); }
     }
-    if (any) u.cd = def.beamEvery;
+    if (any) u.cd = def.beamEvery / u.rate;
   } else if (def.seek && nearest) { // hunter: turns towards its prey, but only so fast
     const want = Math.atan2(nearest.y - u.y, nearest.x - u.x);
     let diff = want - Math.atan2(u.vy, u.vx);
@@ -170,14 +198,18 @@ export function unitActs(state, u, slot) {
     const c = Math.cos(turn), s = Math.sin(turn), vx = u.vx * c - u.vy * s;
     u.vy = u.vx * s + u.vy * c; u.vx = vx;
   }
-  // Walls of light: the tracer always, the shuttle at tier IV. Every few ticks the way since the last point.
-  if (def.burn && (def.path !== 'line' || top) && rt.waveTick % CONFIG.wall.every === 0) {
-    const jump = Math.abs(u.x - u.wx) + Math.abs(u.y - u.wy) > u.spd * DT * CONFIG.wall.every * 1.5;
-    if (!jump) wall(state, slot, u.wx, u.wy, u.x, u.y, def.burn * u.power, def.wallLife * (top && u.type === 'tracer' ? 2 : 1));
+  // Walls of light: the tracer always, the shuttle at tier IV, every bouncer with the module "Nachbild".
+  if (rt.waveTick % CONFIG.wall.every === 0) {
+    const own = def.burn && (def.path !== 'line' || top), after = !own && m.afterimage && def.tags.includes('abprall');
+    if (own || after) {
+      const jump = Math.abs(u.x - u.wx) + Math.abs(u.y - u.wy) > u.spd * DT * CONFIG.wall.every * 2.5;
+      const life = own ? def.wallLife * (top && u.type === 'tracer' ? 2 : 1) * (1 + (m.wallLife || 0)) : CONFIG.bounce.afterLife;
+      if (!jump) wall(state, slot, u.wx, u.wy, u.x, u.y, (own ? def.burn * u.power : m.afterimage) * u.burnMul, life);
+    }
     u.wx = u.x; u.wy = u.y;
   }
   // Light on the path is collected in passing. The collector reaches far and adds a share on top.
-  const reach = def.collect || CONFIG.collectRadius, cr = reach * reach;
+  const reach = (def.collect || CONFIG.collectRadius) * (1 + (m.collect || 0)), cr = reach * reach;
   for (let i = 0; i < rt.shardTop; i++) {
     const s = rt.shards[i];
     if (!s.alive) continue;
@@ -186,10 +218,7 @@ export function unitActs(state, u, slot) {
     s.alive = false;
     let val = s.val;
     if (def.bonus) { u.bank += val * def.bonus[u.tier - 1]; const extra = Math.floor(u.bank); u.bank -= extra; val += extra; }
-    state.light += val;
-    state.last.collected += val;
-    state.stats.collected += val;
-    emit('collect', s.x, s.y, slot, val);
+    gain(state, val, s.x, s.y, slot);
   }
 }
 
@@ -214,7 +243,7 @@ export function burn(state) {
   for (let k = 0; k < state.units.length; k++) {
     const u = state.units[k], def = CONFIG.units[u.type];
     if (!def.field || u.tier < MAX) continue;
-    const r2 = def.field * def.field, dmg = def.fieldBurn * u.power * (CONFIG.wall.check / CONFIG.tickRate);
+    const r2 = def.field * def.field, dmg = def.fieldBurn * u.power * u.burnMul * (CONFIG.wall.check / CONFIG.tickRate);
     for (let i = 0; i < rt.top; i++) {
       const e = rt.enemies[i];
       if (!e.alive) continue;

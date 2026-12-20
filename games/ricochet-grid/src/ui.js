@@ -1,36 +1,41 @@
-// DOM layer over the canvas: HUD, workshop dock, title, pause and end screens.
-// It reads the state and reports taps through `on.act(name, data)`; it never changes the state.
+// DOM layer over the canvas: HUD, workshop dock, level-up cards, title, pause and end screens.
+// It reads the state and reports taps through `act(name, arg, element)`; it never changes the state.
 import { CONFIG } from './config.js';
-import { rerollCost, sellValue, canBuy, mergeResult, mergeTarget, powerOf, powerLabel } from './sim/shop.js';
+import { rerollCost, sellValue, moduleValue, canBuy, mergeResult, mergeTarget, owned, powerOf, powerLabel } from './sim/shop.js';
+import { setCount, setLevel } from './sim/mods.js';
+import { levelCost } from './sim/step.js';
 import { waveDef } from './sim/waves.js';
 
 const ROMAN = ['', 'I', 'II', 'III', 'IV'];
 const LOCK_ICON = '<svg viewBox="0 0 18 18"><rect x="3.5" y="8" width="11" height="7.5"/><path d="M6 8V5.5a3 3 0 0 1 6 0V8"/></svg>';
+const pct = (v) => `${v > 0 ? '+' : ''}${Math.round(v * 100)} %`;
 
 export function createUi(root, { iconUrl, act }) {
   root.innerHTML = `
     <div class="hud" hidden>
       <div class="stat stat-wave"><span class="label">Welle</span><span class="num"><b></b><i></i></span></div>
-      <div class="stat stat-core"><span class="label">Kern</span><span class="num"></span></div>
-      <div class="stat stat-light"><span class="label">Licht</span><span class="num"></span></div>
+      <div class="stat stat-core"><span class="label">Kern</span><span class="num"><b></b><i></i></span></div>
+      <div class="stat stat-light"><span class="label">Licht</span><span class="num"></span><span class="xp"><i></i></span></div>
     </div>
     <div class="banner"><span class="label">Welle</span><span class="num"></span></div>
     <div class="controls" hidden>
       <button class="btn" data-act="speed" aria-label="Tempo"></button>
       <button class="btn" data-act="pause" aria-label="Pause"><span class="bars"></span></button>
     </div>
+    <div class="sum away"></div>
     <section class="dock panel away"></section>
     <div class="layer"></div>`;
   const $ = (sel) => root.querySelector(sel);
-  const hud = $('.hud'), dock = $('.dock'), controls = $('.controls'), layer = $('.layer'), banner = $('.banner');
-  const waveNum = $('.stat-wave b'), waveOf = $('.stat-wave i'), coreNum = $('.stat-core .num'), lightNum = $('.stat-light .num');
-  const shown = { wave: -1, hp: -1, light: -1 };
+  const hud = $('.hud'), dock = $('.dock'), controls = $('.controls'), layer = $('.layer'), banner = $('.banner'), sum = $('.sum');
+  const waveNum = $('.stat-wave b'), waveOf = $('.stat-wave i'), coreNum = $('.stat-core b'), coreOf = $('.stat-core i');
+  const lightNum = $('.stat-light .num'), xpBar = $('.xp i');
+  const shown = { wave: -1, hp: -1, max: -1, light: -1, xp: -1 };
   let pulseTimer = 0;
 
   root.addEventListener('click', (e) => {
     const el = e.target.closest('[data-act]');
     if (!el || !root.contains(el)) return;
-    act(el.dataset.act, el.dataset.arg === undefined ? undefined : Number(el.dataset.arg), el);
+    act(el.dataset.act, el.dataset.arg === undefined ? el.dataset.tab : Number(el.dataset.arg), el);
   });
 
   function overlay(html, cls = 'dim') {
@@ -44,6 +49,55 @@ export function createUi(root, { iconUrl, act }) {
     return `<span class="pips">${'<i class="on"></i>'.repeat(have)}${'<i></i>'.repeat(need - have)}</span>`;
   }
 
+  /** Keyword marks of an offer with the size of the set after the purchase; a mark glows when a set bonus starts. */
+  function tagMarks(state, tags, adds) {
+    return tags.map(t => {
+      const now = setCount(state, t), then = now + (adds ? 1 : 0);
+      const hot = adds && setLevel(t, then) > setLevel(t, now);
+      return `<span class="${hot ? 'hot' : ''}">${CONFIG.sets[t].name} ${then}</span>`;
+    }).join('');
+  }
+
+  function offerCard(state, o, i) {
+    const unit = o.kind === 'unit', def = unit ? CONFIG.units[o.type] : CONFIG.modules[o.type];
+    const twin = unit && !o.sold ? mergeTarget(state, o.type) : null, to = unit && !o.sold ? mergeResult(state, o.type) : 0;
+    const cls = `${o.sold ? ' sold' : ''}${!o.sold && !canBuy(state, i) ? ' poor' : ''}${state.shop.lock === i ? ' locked' : ''}`
+      + `${to ? ' merge' : ''}${unit ? '' : ` rare-${def.rarity}`}`;
+    // The player owns this unit: the card shows what one more part does (new tier, or parts on the way).
+    let body = `<p>${def.text}</p>`, tag = tagMarks(state, def.tags, !unit || !owned(state, o.type));
+    if (to) {
+      body = to === CONFIG.tier.max
+        ? `<p class="gain"><span class="label">Stufe</span><b>${ROMAN[twin.tier]} → IV</b></p><p class="special">${def.special}</p>`
+        : `<p class="gain"><span class="label">Stufe</span><b>${ROMAN[twin.tier]} → ${ROMAN[to]}</b><span class="label">${powerLabel(o.type)}</span><b>${powerOf(o.type, twin.tier)} → ${powerOf(o.type, to)}</b></p>`;
+      tag = '<span class="hot">Verschmelzen</span>';
+    } else if (twin) {
+      body = `<p class="gain"><span class="label">Stufe ${ROMAN[twin.tier + 1]}</span><b>${twin.copies + 1} / ${1 << twin.tier}</b></p><p class="special">Teile für die nächste Stufe.</p>`;
+      tag = '<span class="hot">Teil</span>';
+    }
+    const icon = unit ? iconUrl('unit', o.type, 64, to || (twin ? twin.tier : 1)) : iconUrl('mod', o.type);
+    return `<article class="card${cls}" data-act="buy" data-arg="${i}">
+      <button class="lock" data-act="lock" data-arg="${i}" aria-label="Angebot sperren">${LOCK_ICON}</button>
+      <img src="${icon}" alt="">
+      <h3>${def.name}</h3>${body}
+      <div class="foot"><div class="tags">${tag}</div><div class="price${o.deal ? ' deal' : ''}">${o.price}</div></div>
+    </article>`;
+  }
+
+  /** Tab "Aufstellung": the six keyword sets and every module the player owns. */
+  function loadout(state, selMod) {
+    const sets = Object.keys(CONFIG.sets).map(t => {
+      const set = CONFIG.sets[t], n = setCount(state, t), level = setLevel(t, n);
+      const marks = set.at.map((at, k) => `<i class="${k < level ? 'on' : ''}">${at}</i>`).join('');
+      const value = level ? (set.flat ? `+${set.values[level - 1]}` : pct(set.values[level - 1])) : '';
+      return `<div class="set${level ? ' on' : ''}"><span class="label">${set.name} <b>${n}</b></span><span class="marks">${marks}</span>
+        <span class="bonus">${value ? `${value} ${set.text}` : `ab ${set.at[0]}: ${set.text}`}</span></div>`;
+    }).join('');
+    const mods = state.modules.map((mod, i) => `<button class="chip rare-${CONFIG.modules[mod.id].rarity}${i === selMod ? ' sel' : ''}" data-act="module" data-arg="${i}">
+        <img src="${iconUrl('mod', mod.id, 28)}" alt="">${CONFIG.modules[mod.id].name}${mod.id === 'stock' ? ` <b>${mod.value}</b>` : ''}</button>`).join('');
+    return `<div class="loadout"><div class="sets">${sets}</div>
+      <div class="mods">${mods || '<p class="hint">Noch kein Modul. Module stehen im Shop zwischen den Einheiten.</p>'}</div></div>`;
+  }
+
   const ui = {
     /** Puts the DOM layer exactly on the field. */
     layout(view) {
@@ -54,8 +108,12 @@ export function createUi(root, { iconUrl, act }) {
     /** Per frame: only touches the DOM when a number changed. */
     frame(state, fx) {
       if (state.wave !== shown.wave) { shown.wave = state.wave; waveNum.textContent = state.wave; waveOf.textContent = `/${CONFIG.waves}`; }
-      const hp = Math.ceil((state.core.hp / state.core.maxHp) * 100);
-      if (hp !== shown.hp) { shown.hp = hp; coreNum.textContent = hp; coreNum.classList.toggle('low', hp <= 30); }
+      const hp = Math.ceil(state.core.hp), max = state.core.maxHp;
+      if (hp !== shown.hp || max !== shown.max) {
+        shown.hp = hp; shown.max = max;
+        coreNum.textContent = hp; coreOf.textContent = max === CONFIG.core.hp ? '' : `/${max}`;
+        coreNum.classList.toggle('low', hp <= max * 0.3);
+      }
       if (state.light !== shown.light) {
         const up = state.light > shown.light && shown.light >= 0;
         shown.light = state.light; lightNum.textContent = state.light;
@@ -66,78 +124,69 @@ export function createUi(root, { iconUrl, act }) {
           pulseTimer = setTimeout(() => lightNum.classList.remove('up'), 40);
         }
       }
+      // Collected light is experience: a thin line under the counter fills up to the next level.
+      const xp = Math.min(1, state.xp / levelCost(state.level + 1));
+      if (xp !== shown.xp) { shown.xp = xp; xpBar.style.transform = `scaleX(${xp})`; }
     },
 
-    /** Shows the HUD parts that belong to the phase. `mode`: title | shop | wave */
+    /** Shows the HUD parts that belong to the phase. `mode`: title | shop | wave | level | end */
     setMode(mode, speed = 1) {
       hud.hidden = mode === 'title';
       controls.hidden = mode !== 'wave';
       dock.classList.toggle('away', mode !== 'shop');
+      sum.classList.toggle('away', mode !== 'shop');
       controls.firstElementChild.textContent = `${speed}×`;
     },
 
-    /** Rebuilds the workshop. `fresh` plays the card entrance (new offers). */
-    shop(state, selected, fresh) {
-      const full = state.units.length >= CONFIG.slots;
+    /**
+     * Rebuilds the workshop. `view`: { selected (unit id), tab ('shop' | 'loadout'), module (index) }.
+     * `fresh` plays the card entrance (new offers).
+     */
+    shop(state, view, fresh) {
       const slots = Array.from({ length: CONFIG.slots }, (_, i) => {
         const u = state.units[i];
         return u
-          ? `<button class="slot full${u.id === selected ? ' sel' : ''}" data-act="select" data-arg="${u.id}" aria-label="${CONFIG.units[u.type].name} ${ROMAN[u.tier]}"><img src="${iconUrl('unit', u.type, 64, u.tier)}" alt="">${pips(u)}</button>`
+          ? `<button class="slot full${u.id === view.selected ? ' sel' : ''}" data-act="select" data-arg="${u.id}" aria-label="${CONFIG.units[u.type].name} ${ROMAN[u.tier]}"><img src="${iconUrl('unit', u.type, 64, u.tier)}" alt="">${pips(u)}</button>`
           : '<div class="slot"></div>';
       }).join('');
-      const sel = state.units.find(u => u.id === selected);
-      const cards = state.shop.offers.map((o, i) => {
-        const def = CONFIG.units[o.type], twin = o.sold ? null : mergeTarget(state, o.type), to = o.sold ? 0 : mergeResult(state, o.type);
-        const cls = `${o.sold ? ' sold' : ''}${!o.sold && !canBuy(state, i) ? ' poor' : ''}${state.shop.lock === i ? ' locked' : ''}${to ? ' merge' : ''}`;
-        // The player owns this unit: the card shows what one more part does (new tier, or parts on the way).
-        let body = `<p>${def.text}</p>`, tag = def.tags.map(t => `<span>${t}</span>`).join('');
-        if (to) {
-          body = to === CONFIG.tier.max
-            ? `<p class="gain"><span class="label">Stufe</span><b>${ROMAN[twin.tier]} → IV</b></p><p class="special">${def.special}</p>`
-            : `<p class="gain"><span class="label">Stufe</span><b>${ROMAN[twin.tier]} → ${ROMAN[to]}</b><span class="label">${powerLabel(o.type)}</span><b>${powerOf(o.type, twin.tier)} → ${powerOf(o.type, to)}</b></p>`;
-          tag = '<span class="hot">Verschmelzen</span>';
-        } else if (twin) {
-          const need = 1 << twin.tier; // parts for the next tier
-          body = `<p class="gain"><span class="label">Stufe ${ROMAN[twin.tier + 1]}</span><b>${twin.copies + 1} / ${need}</b></p><p class="special">Teile für die nächste Stufe.</p>`;
-          tag = '<span class="hot">Teil</span>';
-        }
-        return `<article class="card${cls}" data-act="buy" data-arg="${i}">
-          <button class="lock" data-act="lock" data-arg="${i}" aria-label="Angebot sperren">${LOCK_ICON}</button>
-          <img src="${iconUrl('unit', o.type, 64, to || (twin ? twin.tier : 1))}" alt="">
-          <h3>${def.name}</h3>${body}
-          <div class="foot"><div class="tags">${tag}</div><div class="price">${o.price}</div></div>
-        </article>`;
-      }).join('');
+      const sel = state.units.find(u => u.id === view.selected), mod = state.modules[view.module];
       const def = waveDef(state.wave);
-      const foes = Object.keys(def.mix).map(t => `<span class="foe"><img src="${iconUrl('enemy', t, 28)}" alt="${CONFIG.enemies[t].name}">${def.mix[t]}</span>`).join('');
       const boss = Object.keys(def.mix).find(t => CONFIG.enemies[t].boss);
+      const more = state.wager ? 1 + CONFIG.wager.enemies : 1;
+      const foes = Object.keys(def.mix).map(t => `<span class="foe"><img src="${iconUrl('enemy', t, 28)}" alt="${CONFIG.enemies[t].name}">${CONFIG.enemies[t].boss ? def.mix[t] : Math.ceil(def.mix[t] * more)}</span>`).join('');
       const compass = [...def.edges].map(c => `<i class="${c.toLowerCase()}"></i>`).join('');
-      const last = state.last;
-      const sum = last ? `<div class="sum">
-          <span class="label">Gesammelt<span class="num">+${last.collected}</span></span>
-          <span class="label">Nachlese<span class="num">+${last.swept}</span></span>
-          <span class="label">Zins<span class="num">+${last.interest}</span></span></div>` : '';
       const cost = rerollCost(state);
+      // What the left column says about the selection: a unit, a module, or how to look at a path.
+      let info = state.wave <= 2 ? '<p class="hint">Tippe eine Einheit an: Du siehst ihre Bahn.</p>' : '';
+      if (sel) info = `<button class="btn" data-act="sell" data-arg="${sel.id}">Verkaufen <span class="num">+${sellValue(state, sel)}</span></button>`;
+      else if (mod) {
+        const value = moduleValue(state, mod);
+        info = `<p class="hint">${CONFIG.modules[mod.id].text}</p>${value >= 0 ? `<button class="btn" data-act="sellModule" data-arg="${view.module}">Verkaufen <span class="num">+${value}</span></button>` : ''}`;
+      }
+      const tab = (id, name, n) => `<button class="tab${view.tab === id ? ' on' : ''}" data-act="tab" data-tab="${id}">${name}${n === undefined ? '' : ` <b>${n}</b>`}</button>`;
       dock.innerHTML = `
-        <div class="head"><span class="label">Aufstellung <b>${state.units.length}</b>/${CONFIG.slots}</span></div>
-        <div class="head"><span class="label">Werkstatt</span>${sum}</div>
+        <div class="head"><span class="label">Einheiten <b>${state.units.length}</b>/${CONFIG.slots}</span></div>
+        <div class="head tabs">${tab('shop', 'Shop')}${tab('loadout', 'Aufstellung', state.modules.length)}
+          ${view.tab === 'shop' ? `<button class="btn small${cost > state.light ? ' off' : ''}" data-act="reroll">Neu würfeln <span class="num">${cost}</span></button>` : ''}</div>
         <div class="head"><span class="label${boss ? ' boss' : ''}">${boss ? CONFIG.enemies[boss].name : 'Nächste Welle'}</span><span class="compass">${compass}</span></div>
-        <div class="squad"><div class="slots">${slots}</div>
-          ${sel ? `<button class="btn" data-act="sell" data-arg="${sel.id}">Verkaufen <span class="num">+${sellValue(sel)}</span></button>`
-            : '<p class="hint">Tippe eine Einheit an: Du siehst ihre Bahn.</p>'}
-        </div>
-        <div class="cards">${cards}</div>
+        <div class="squad"><div class="slots">${slots}</div>${info}</div>
+        ${view.tab === 'shop' ? `<div class="cards">${state.shop.offers.map((o, i) => offerCard(state, o, i)).join('')}</div>` : loadout(state, view.module)}
         <div class="go">
           <div class="next">${foes}</div>
-          <button class="btn${cost > state.light ? ' off' : ''}" data-act="reroll">Neu würfeln <span class="num">${cost}</span></button>
+          <button class="btn wager${state.wager ? ' on' : ''}" data-act="wager"><span>Wette</span><small>${pct(CONFIG.wager.enemies)} Gegner · ${pct(CONFIG.wager.light)} Licht</small></button>
           <button class="btn main pulse" data-act="start">Welle starten</button>
         </div>`;
       dock.classList.toggle('fresh', !!fresh);
+      // What the last wave brought, as one quiet line above the dock.
+      const last = state.last;
+      const part = (label, n, sign = '+') => (n ? `<span class="label">${label}<span class="num">${sign}${n}</span></span>` : '');
+      sum.innerHTML = last ? part('Gesammelt', last.collected) + part('Nachlese', last.swept) + part('Zins', last.interest)
+        + part('Bonus', last.extra) + part('Kredit', last.loan, '−') : '';
     },
 
-    /** Bought: the card flies to its slot in 220 ms, the slot flashes white. Call after shop(). */
+    /** Bought: the card flies to its slot (a module: to its tab) in 220 ms, the target flashes white. Call after shop(). */
     flyToSlot(fromRect, html, slotIndex) {
-      const slot = dock.querySelectorAll('.slot')[slotIndex];
+      const slot = slotIndex < 0 ? dock.querySelectorAll('.tab')[1] : dock.querySelectorAll('.slot')[slotIndex];
       if (!slot) return;
       const to = slot.getBoundingClientRect();
       const ghost = document.createElement('article');
@@ -146,7 +195,7 @@ export function createUi(root, { iconUrl, act }) {
       ghost.style.cssText = `left:${fromRect.left}px;top:${fromRect.top}px;width:${fromRect.width}px;height:${fromRect.height}px`;
       document.body.appendChild(ghost);
       ghost.getBoundingClientRect(); // start value is on screen before the move begins
-      const s = to.width / fromRect.width;
+      const s = Math.min(to.width, to.height) / fromRect.width;
       ghost.style.transform = `translate(${to.left - fromRect.left}px, ${to.top - fromRect.top}px) scale(${s})`;
       ghost.style.opacity = '0.2';
       setTimeout(() => { ghost.remove(); slot.classList.add('flash'); }, 220);
@@ -160,6 +209,15 @@ export function createUi(root, { iconUrl, act }) {
       banner.classList.remove('show');
       banner.getBoundingClientRect();
       banner.classList.add('show');
+    },
+
+    /** Level-up: one of three cards, one tap. */
+    level(state) {
+      const cards = state.cards.map((id, i) => {
+        const p = CONFIG.perks[id];
+        return `<button class="perk" data-act="pick" data-arg="${i}"><span class="label">${p.name}</span><span class="num">${p.value}</span><span class="what">${p.text}</span></button>`;
+      }).join('');
+      overlay(`<span class="label">Level ${state.level - state.picks + 1}</span><div class="perks">${cards}</div>`, 'dim levelup');
     },
 
     title(hasSave) {
@@ -177,7 +235,7 @@ export function createUi(root, { iconUrl, act }) {
       overlay(`<h2 class="${won ? '' : 'fell'}">${won ? 'Kern gehalten' : 'Kern gefallen'}</h2>
         <div class="facts">
           <div class="stat"><span class="label">Welle</span><span class="num">${state.wave}<i>/${CONFIG.waves}</i></span></div>
-          <div class="stat"><span class="label">Integrität</span><span class="num">${Math.ceil((state.core.hp / state.core.maxHp) * 100)}</span></div>
+          <div class="stat"><span class="label">Integrität</span><span class="num">${Math.ceil(state.core.hp)}</span></div>
           <div class="stat"><span class="label">Gegner</span><span class="num">${state.stats.kills}</span></div>
         </div>
         <span class="label">Schaden am Kern nach Seite</span>

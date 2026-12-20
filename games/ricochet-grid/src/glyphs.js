@@ -24,6 +24,17 @@ export const UNIT_GLYPH = {
   collector: (c) => { c.moveTo(7.5, -6.5); c.arc(0, 0, 10, -0.72, 0.72, true); ring(c, 0, 0, 1.8); },
 };
 
+// Module signs: one per keyword (the first keyword of a module), a bolt for modules without one.
+export const KEY_GLYPH = {
+  abprall: (c) => { poly(c, [-10, -8, 0, 6, 10, -8], false); poly(c, [-11, 9, 11, 9], false); },
+  spur: (c) => { poly(c, [-10, -6, 10, -6], false); poly(c, [-10, 0, 4, 0], false); poly(c, [-10, 6, -2, 6], false); },
+  orbit: (c) => { ring(c, 0, 0, 8); ring(c, 8, 0, 2.4); },
+  schuss: (c) => { poly(c, [-11, 0, 3, 0], false); poly(c, [3, -5.5, 11, 0, 3, 5.5]); },
+  kern: (c) => hexagon(c, 0, 0, 10, 0),
+  licht: (c) => poly(c, [0, -11, 7.5, 0, 0, 11, -7.5, 0]),
+  none: (c) => poly(c, [3, -11, -6, 1.5, 1, 1.5, -3, 11], false),
+};
+
 /** Tier marks II–IV: one to three short strokes under the sign (centre at 0/0, 24 px raster). */
 export function tierMarks(c, tier, y = 0) {
   const n = tier - 1;

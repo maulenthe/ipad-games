@@ -1,5 +1,14 @@
 # Changelog Ricochet Grid
 
+## v0.4.0 – 2026-12-20
+- **27 Module** im Shop, ohne Platz-Grenze. Jedes hat einen Vorteil und oft einen Preis („Abpraller +20 % Tempo, −10 % Schaden“). Seltenere Module kommen in späten Wellen öfter.
+- **Schlagworte und Sets:** Abprall, Spur, Orbit, Schuss, Kern, Licht. Jede Karte zeigt, wie viele Teile des Schlagworts du danach hast. Bei 2, 4 und 6 Teilen gibt es einen Bonus. Der Reiter „Aufstellung“ zeigt alle Sets und Module.
+- **Wirtschaft:** Sparbuch (höherer Zins-Deckel), Prämie (Licht für eine Welle ohne Treffer), Recycler (voller Verkaufspreis), Hehler (ein Angebot zum halben Preis, Würfeln teurer), Dynamo (Licht aus Abprallern), Kredit (sofort 40 Licht, 10 Wellen lang −6) und Aktie (Wert schwankt, Verkauf jederzeit).
+- **Level-up:** Eingesammeltes Licht ist Erfahrung (die Linie unter dem Licht-Zähler). Je Level wählst du nach der Welle 1 aus 3 Karten, mit einem Tipp.
+- **Wette:** Vor jeder Welle kannst du +30 % Gegner wählen und bekommst +50 % Licht aus dieser Welle.
+- **Kern-Module:** Schild (fängt Treffer ab, sichtbar als Bögen über dem Kern), Dornen, Notstrom, Reparatur, Panzerung.
+- Der Kern zeigt jetzt sein Leben als Zahl; späte Wellen sind dichter und zäher.
+
 ## v0.3.0 – 2026-12-20
 - **20 Wellen** statt 10. Welle 10 bringt den **Rammbock**: Er stößt von Rand zu Rand, zeigt seine Bahn vorher als rote Linie und ruft bei jedem Halt einen Schwarm. Welle 20: zwei davon.
 - **Zwölf Einheiten:** neu sind Lanze (pendelt schräg, ihr Strahl durchdringt), Weber (Achter-Bahn, sein Faden zum Kern schneidet), Jäger (lenkt auf Gegner), Anker (sein Feld bremst) und Sammler (sammelt weit und mehrt das Licht).

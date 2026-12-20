@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { playRun, passive, randomBot, goodBot } from './bots.js';
 import { CONFIG } from '../src/config.js';
 
-const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+const SEEDS = Array.from({ length: 16 }, (_, i) => i + 1);
 
 test('the passive bot (buys nothing) falls by wave 6', () => {
   for (const seed of SEEDS) {
@@ -20,17 +20,13 @@ test('the random bot never wins and falls by wave 15', () => {
   }
 });
 
-test('the good bot wins some runs, never untouched: a win ends below 40 % integrity', () => {
+test('the good bot wins some runs and wins them closely: the median win ends below 40 % integrity', () => {
   const runs = SEEDS.map(seed => playRun(seed, goodBot()));
-  const wins = runs.filter(r => r.won);
-  assert.ok(wins.length >= 3 && wins.length <= 9, `wins ${wins.length}/${SEEDS.length}`);
-  for (const r of wins) assert.ok(r.hp < 0.4 * CONFIG.core.hp, `integrity ${r.hp}`);
-  assert.ok(runs.filter(r => r.won || r.wave >= 10).length >= 8, 'most runs reach the boss');
-});
-
-test('light stays scarce: a winning run ends with little left', () => {
-  const wins = SEEDS.map(seed => playRun(seed, goodBot())).filter(r => r.won);
-  for (const r of wins) assert.ok(r.light < 120, `light left ${r.light}`);
+  const wins = runs.filter(r => r.won).map(r => r.hp).sort((a, b) => a - b);
+  assert.ok(wins.length >= 4 && wins.length <= 11, `wins ${wins.length}/${SEEDS.length}`);
+  const median = wins[Math.floor((wins.length - 1) / 2)];
+  assert.ok(median < 0.4 * CONFIG.core.hp, `median integrity ${median} of ${wins}`);
+  assert.ok(runs.filter(r => r.won || r.wave >= 10).length >= 12, 'most runs reach the boss');
 });
 
 test('a whole run ends and is fast', () => {

@@ -63,6 +63,8 @@ export function hurt(state, e, dmg, ang, burn = false) {
     dmg *= 1 - def.shield;
     if (!burn) emit('block', e.x, e.y, ang, 0);
   }
+  // Notstrom: a core in danger makes every blow harder.
+  if (state.rt.m.surge && state.core.hp < state.core.maxHp * CONFIG.core.surgeBelow) dmg *= 1 + state.rt.m.surge;
   e.hp -= dmg;
   e.flash = burn ? 2 : 4;
   if (e.hp > 0) { if (!burn) emit('hit', e.x, e.y, ang, 0); return; }
@@ -79,6 +81,18 @@ export function hurt(state, e, dmg, ang, burn = false) {
 }
 
 function hitCore(state, e, hit) {
+  const rt = state.rt, m = rt.m;
+  if (m.thorns) { // Dornen: every hit on the core answers with a shock wave
+    const r2 = CONFIG.core.thornsRadius * CONFIG.core.thornsRadius;
+    for (let i = 0; i < rt.top; i++) {
+      const o = rt.enemies[i];
+      if (!o.alive || o === e) continue;
+      const dx = o.x - CX, dy = o.y - CY;
+      if (dx * dx + dy * dy < r2) hurt(state, o, m.thorns, Math.atan2(dy, dx));
+    }
+    emit('pulse', CX, CY, CONFIG.core.thornsRadius, -1);
+  }
+  if (rt.shield > 0) { rt.shield--; emit('shielded', e.x, e.y, Math.atan2(e.y - CY, e.x - CX), rt.shield); return; }
   if (!state.demo) {
     state.core.hp = Math.max(0, state.core.hp - hit);
     state.last.damage += hit;

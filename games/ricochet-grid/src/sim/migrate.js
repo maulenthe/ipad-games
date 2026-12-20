@@ -5,6 +5,9 @@ import { SAVE_VERSION } from './state.js';
 const STEPS = {
   // v2: a unit counts its parts (2 = tier II, 4 = III, 8 = IV).
   1: (s) => ({ ...s, units: s.units.map(u => ({ ...u, copies: 1 << (u.tier - 1) })) }),
+  // v3: modules, level-up perks, loans, wager; offers know their kind.
+  2: (s) => ({ ...s, modules: [], perks: {}, xp: 0, level: 0, picks: 0, cards: [], loans: [], wager: false,
+    shop: { ...s.shop, offers: s.shop.offers.map(o => ({ kind: 'unit', ...o })) } }),
 };
 
 export function migrate(data) {

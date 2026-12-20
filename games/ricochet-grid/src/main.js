@@ -3,7 +3,8 @@ import { CONFIG } from './config.js';
 import { createLoop } from './engine/loop.js';
 import { createSaver } from './engine/save.js';
 import { createState, makeUnit } from './sim/state.js';
-import { applyAction, openShop } from './sim/actions.js';
+import { applyAction } from './sim/actions.js';
+import { recalc } from './sim/mods.js';
 import { respaceOrbit, mergeTarget } from './sim/shop.js';
 import { step, beginWave } from './sim/step.js';
 import { setEmitter } from './sim/events.js';
@@ -19,8 +20,9 @@ setEmitter(fx.on);
 
 let state = null;
 let mode = 'title';      // title | game
-let speed = 1, paused = false, selected = null, time = 0, lastFrame = performance.now(), endTimer = 0;
-const view = { shop: false, selected: null };
+let speed = 1, paused = false, time = 0, lastFrame = performance.now(), endTimer = 0;
+// What the workshop shows: selected unit (id), tab, selected module (index).
+const view = { shop: false, selected: null, tab: 'shop', module: -1 };
 
 const ui = createUi(document.getElementById('ui'), { iconUrl: renderer.iconUrl, act });
 
@@ -30,6 +32,7 @@ function demoState() {
   s.units = [];
   for (const t of CONFIG.demo.units) s.units.push(makeUnit(s, t));
   respaceOrbit(s);
+  recalc(s);
   s.wave = CONFIG.demo.wave;
   beginWave(s);
   return s;
@@ -37,7 +40,7 @@ function demoState() {
 
 function toTitle() {
   clearTimeout(endTimer);
-  mode = 'title'; paused = false; speed = 1; fx.thin = false; selected = null;
+  mode = 'title'; paused = false; speed = 1; fx.thin = false; view.selected = null;
   fx.reset();
   state = demoState();
   ui.setMode('title');
@@ -46,19 +49,25 @@ function toTitle() {
 
 function startGame(loaded) {
   clearTimeout(endTimer);
-  mode = 'game'; paused = false; selected = null;
+  mode = 'game'; paused = false;
   fx.reset();
   state = loaded ?? createState((Math.random() * 1e9) | 0);
   ui.clear();
-  enterShop(false);
+  if (state.phase === 'level') enterLevel(); else enterShop();
 }
 
-function enterShop(reopen) {
-  if (reopen) openShop(state);
-  selected = null;
+function enterShop() {
+  view.selected = null; view.module = -1; view.tab = 'shop';
   saver.save(state);
-  ui.shop(state, selected, true);
+  ui.clear();
+  ui.shop(state, view, true);
   ui.setMode('shop', speed);
+}
+
+function enterLevel() {
+  saver.save(state);
+  ui.setMode('level', speed);
+  ui.level(state);
 }
 
 function dispatch(action) {
@@ -74,21 +83,29 @@ function act(name, arg, el) {
     case 'quit': toTitle(); break;
     case 'reload': location.reload(); break;
     case 'buy': {
-      const from = el?.getBoundingClientRect(), html = el?.innerHTML;
-      const twin = mergeTarget(state, state.shop.offers[arg]?.type);
+      const from = el?.getBoundingClientRect(), html = el?.innerHTML, offer = state.shop.offers[arg];
+      const twin = offer?.kind === 'unit' ? mergeTarget(state, offer.type) : null;
       if (!dispatch({ type: 'buy', i: arg })) break;
-      const slot = twin ? state.units.indexOf(twin) : state.units.length - 1;
-      ui.shop(state, selected, false);
+      const slot = offer.kind === 'mod' ? -1 : twin ? state.units.indexOf(twin) : state.units.length - 1;
+      ui.shop(state, view, false);
       if (from) ui.flyToSlot(from, html, slot);
       break;
     }
-    case 'sell': if (dispatch({ type: 'sell', id: arg })) { selected = null; ui.shop(state, selected, false); } break;
-    case 'reroll': if (dispatch({ type: 'reroll' })) ui.shop(state, selected, true); break;
-    case 'lock': if (dispatch({ type: 'lock', i: arg })) ui.shop(state, selected, false); break;
-    case 'select': selected = selected === arg ? null : arg; ui.shop(state, selected, false); break;
+    case 'sell': if (dispatch({ type: 'sell', id: arg })) { view.selected = null; ui.shop(state, view, false); } break;
+    case 'sellModule': if (dispatch({ type: 'sellModule', i: arg })) { view.module = -1; ui.shop(state, view, false); } break;
+    case 'reroll': if (dispatch({ type: 'reroll' })) ui.shop(state, view, true); break;
+    case 'lock': if (dispatch({ type: 'lock', i: arg })) ui.shop(state, view, false); break;
+    case 'wager': if (dispatch({ type: 'wager', on: !state.wager })) ui.shop(state, view, false); break;
+    case 'select': view.selected = view.selected === arg ? null : arg; view.module = -1; ui.shop(state, view, false); break;
+    case 'module': view.module = view.module === arg ? -1 : arg; view.selected = null; ui.shop(state, view, false); break;
+    case 'tab': view.tab = arg; view.module = -1; ui.shop(state, view, false); break;
+    case 'pick':
+      if (!dispatch({ type: 'pick', i: arg })) break;
+      if (state.phase === 'level') ui.level(state); else enterShop();
+      break;
     case 'start':
       if (!dispatch({ type: 'startWave' })) break;
-      selected = null;
+      view.selected = null;
       ui.setMode('wave', speed);
       ui.banner(state);
       break;
@@ -103,7 +120,8 @@ function act(name, arg, el) {
 
 function phaseChanged() {
   if (mode === 'title') { beginWave(state); return; }
-  if (state.phase === 'shop') { enterShop(true); return; }
+  if (state.phase === 'shop') { enterShop(); return; }
+  if (state.phase === 'level') { enterLevel(); return; }
   saver.clear();
   ui.setMode('end');
   endTimer = setTimeout(() => ui.end(state), state.phase === 'lost' ? 900 : 400);
@@ -124,7 +142,6 @@ const loop = createLoop({
     if (fx.freeze > 0) fx.freeze -= dt; // a boss falls: the picture holds its breath for 90 ms
     else if (!paused) { time += dt; fx.update(dt * (state.phase === 'wave' ? speed : 1)); }
     view.shop = mode === 'game' && state.phase === 'shop';
-    view.selected = selected;
     renderer.render(state, fx, state.phase === 'wave' && !paused ? alpha : 1, time, view);
     if (mode === 'game') ui.frame(state, fx);
   },
@@ -139,7 +156,7 @@ canvas.addEventListener('pointerdown', (e) => {
   if (mode !== 'game' || state.phase !== 'shop') return;
   const v = renderer.view, x = (e.clientX - v.x) / v.scale, y = (e.clientY - v.y) / v.scale;
   const hit = state.units.find(u => Math.hypot(u.x - x, u.y - y) < 34);
-  if (hit || selected !== null) act('select', hit ? hit.id : selected);
+  if (hit || view.selected !== null) act('select', hit ? hit.id : view.selected);
 });
 canvas.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
 document.addEventListener('gesturestart', (e) => e.preventDefault());
@@ -165,7 +182,7 @@ toTitle();
 loop.start();
 
 // Debug and smoke hook (scripts/smoke.mjs). Side-effect free for players.
-window.__game = { get state() { return state; }, act, fx, get paused() { return paused; } };
+window.__game = { get state() { return state; }, act, fx, ui, get paused() { return paused; } };
 window.__smoke = () => {
   act('new');
   if (state.phase !== 'shop' || state.units.length !== 1) throw new Error('A new run must open the workshop with one unit');
@@ -179,6 +196,17 @@ window.__smoke = () => {
   state.light = 99;
   document.querySelector('.card.merge').click();
   if (state.units.length !== 2 || !state.units.some(u => u.tier === 2)) throw new Error('Buying a twin did not merge');
+  // A module: the card names its keyword with the new size of the set; the tab "Aufstellung" lists it.
+  state.shop.offers[0] = { kind: 'mod', type: 'spring', price: 1, sold: false };
+  ui.shop(state, view, false);
+  if (!document.querySelector('.card .tags')?.textContent.includes('Abprall')) throw new Error('The module card does not name its keyword');
+  document.querySelector('.card').click();
+  if (state.modules.length !== 1) throw new Error('Buying a module did not add it');
+  document.querySelectorAll('.tab')[1].click();
+  if (document.querySelectorAll('.set').length !== 6 || document.querySelectorAll('.chip').length !== 1) throw new Error('The tab "Aufstellung" does not show six sets and the module');
+  document.querySelectorAll('.tab')[0].click();
+  document.querySelector('[data-act="wager"]').click();
+  if (!state.wager) throw new Error('The wager did not switch on');
   document.querySelector('[data-act="start"]').click();
   if (state.phase !== 'wave') throw new Error('The wave did not start');
   act('speed');

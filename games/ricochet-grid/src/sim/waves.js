@@ -41,7 +41,8 @@ export function planWave(state) {
   const ticks = def.win * CONFIG.tickRate;
   const plan = [];
   for (const type of Object.keys(def.mix)) {
-    const count = def.mix[type];
+    // Wager: more of everything except bosses.
+    const count = state.wager && !CONFIG.enemies[type].boss ? Math.ceil(def.mix[type] * (1 + CONFIG.wager.enemies)) : def.mix[type];
     const clump = type === 'swarm' ? CONFIG.swarmClump : 1;
     const groups = Math.ceil(count / clump);
     for (let g = 0; g < groups; g++) {

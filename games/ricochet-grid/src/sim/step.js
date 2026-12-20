@@ -5,6 +5,9 @@ import { placeAtHome } from './state.js';
 import { planWave, dropScale } from './waves.js';
 import { spawn, moveEnemies } from './enemies.js';
 import { moveUnit, unitActs, burn, moveShots } from './units.js';
+import { rollShop } from './shop.js';
+import { recalc, interestCap } from './mods.js';
+import { random } from '../engine/rng.js';
 
 export { hurt } from './enemies.js';
 
@@ -20,14 +23,52 @@ export function beginWave(state) {
   rt.alive = 0; rt.top = 0; rt.shardTop = 0; rt.spawnAt = 0; rt.waveTick = 0;
   rt.spawns = planWave(state);
   rt.dropScale = dropScale(state.wave);
+  rt.shield = rt.m.shield || 0; rt.bounces = 0; rt.lightBank = 0;
+  rt.lightMul = state.wager ? 1 + CONFIG.wager.light : 1;
   for (const u of state.units) placeAtHome(u);
-  state.last = { wave: state.wave, collected: 0, swept: 0, interest: 0, damage: 0 };
+  state.last = { wave: state.wave, collected: 0, swept: 0, interest: 0, extra: 0, damage: 0 };
   state.phase = 'wave';
   emit('waveStart', CX, CY, state.wave, 0);
 }
 
+/** Level n costs base + step × n collected light. */
+export function levelCost(level) {
+  return CONFIG.level.base + CONFIG.level.step * level;
+}
+
+/** Opens the workshop: fresh offers, reroll price back to the start. */
+export function toShop(state) {
+  state.phase = 'shop';
+  state.shop.rerolls = 0;
+  rollShop(state);
+}
+
+/** Three different level-up cards. */
+function dealCards(state) {
+  const ids = Object.keys(CONFIG.perks);
+  state.cards = [];
+  while (state.cards.length < CONFIG.level.cards) {
+    const id = ids[Math.floor(random(state) * ids.length)];
+    if (!state.cards.includes(id)) state.cards.push(id);
+  }
+}
+
+/** The player takes level-up card `i`. */
+export function pick(state, i) {
+  const id = state.cards[i];
+  if (state.phase !== 'level' || !id) return false;
+  const perk = CONFIG.perks[id];
+  state.perks[id] = (state.perks[id] || 0) + 1;
+  recalc(state);
+  if (perk.heal) state.core.hp = Math.min(state.core.maxHp, state.core.hp + perk.heal);
+  if (perk.cash) state.light += perk.cash;
+  state.picks--;
+  if (state.picks > 0) dealCards(state); else { state.cards = []; toShop(state); }
+  return true;
+}
+
 function endWave(state) {
-  const rt = state.rt;
+  const rt = state.rt, m = rt.m;
   const eco = CONFIG.economy;
   // Collector IV: the core pulls in everything that is left.
   const full = state.units.some(u => u.type === 'collector' && u.tier === CONFIG.tier.max);
@@ -38,15 +79,37 @@ function endWave(state) {
   }
   for (const s of rt.shots) s.alive = false;
   for (const w of rt.walls) w.until = 0;
-  const swept = Math.floor(left * (full ? 1 : eco.sweepShare));
-  const interest = Math.min(eco.interestCap, Math.floor((state.light + swept) / eco.interestPer));
-  state.light += swept + interest;
-  state.last.swept = swept; state.last.left = left; state.last.interest = interest;
-  for (const u of state.units) placeAtHome(u);
+  const last = state.last, clean = last.damage === 0;
+  const swept = Math.floor(left * (full ? 1 : eco.sweepShare) * rt.lightMul);
+  // Set "Licht" pays every wave; the bounty pays for a wave without a hit.
+  const extra = (m.waveLight || 0) + (clean ? m.bounty || 0 : 0);
+  const interest = Math.min(interestCap(state), Math.floor((state.light + swept) / eco.interestPer));
+  state.light += swept + interest + extra;
+  last.swept = swept; last.left = left; last.interest = interest; last.extra += extra;
+  // Loans take their rate (never more than the player has); the stock moves.
+  let paid = 0;
+  for (let i = state.loans.length - 1; i >= 0; i--) {
+    const pay = Math.min(state.light, CONFIG.loan.pay);
+    state.light -= pay; paid += pay;
+    if (--state.loans[i] <= 0) {
+      state.loans.splice(i, 1);
+      state.modules.splice(state.modules.findIndex(x => x.id === 'loan'), 1);
+    }
+  }
+  last.loan = paid;
+  for (const mod of state.modules) {
+    if (mod.id === 'stock') mod.value = Math.max(1, Math.round(mod.value * (CONFIG.stock.low + random(state) * (CONFIG.stock.high - CONFIG.stock.low))));
+  }
+  if (clean && m.repair) state.core.hp = Math.min(state.core.maxHp, state.core.hp + m.repair);
+  state.wager = false;
+  recalc(state);
   emit('waveEnd', CX, CY, state.wave, swept);
   if (state.wave >= CONFIG.waves && !state.demo) { state.phase = 'won'; return; }
-  if (!state.demo) state.wave++;
-  state.phase = 'shop';
+  if (state.demo) { state.phase = 'shop'; return; }
+  state.wave++;
+  // Collected light was experience: every level reached gives one card to pick.
+  while (state.xp >= levelCost(state.level + 1)) { state.xp -= levelCost(state.level + 1); state.level++; state.picks++; }
+  if (state.picks > 0) { state.phase = 'level'; dealCards(state); } else toShop(state);
 }
 
 /** Advances a running wave by one tick. Does nothing in any other phase. */

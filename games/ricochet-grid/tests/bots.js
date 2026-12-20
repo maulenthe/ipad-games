@@ -1,5 +1,5 @@
 // Bots for balance tests. A bot is a function (state) => void that acts in the workshop through applyAction.
-import { applyAction, openShop } from '../src/sim/actions.js';
+import { applyAction } from '../src/sim/actions.js';
 import { step } from '../src/sim/step.js';
 import { createState } from '../src/sim/state.js';
 import { CONFIG } from '../src/config.js';
@@ -12,6 +12,7 @@ export const passive = () => {};
 export function randomBot(seed = 7) {
   const own = { rng: seed };
   return (state) => {
+    while (state.phase === 'level') applyAction(state, { type: 'pick', i: Math.floor(random(own) * 3) });
     for (let n = 0; n < 6; n++) {
       const i = Math.floor(random(own) * (CONFIG.shop.offers + 1));
       if (i === CONFIG.shop.offers) { if (random(own) < 0.3) applyAction(state, { type: 'reroll' }); } else applyAction(state, { type: 'buy', i });
@@ -22,18 +23,28 @@ export function randomBot(seed = 7) {
 /**
  * A sensible player: fighters first (a second path beats a stronger unit while enemies fall to one hit),
  * then parts for the units it owns; helpers (anchor, collector) only on a board that can fight;
- * spare light goes into rerolls to find parts.
+ * modules that fit its board; spare light goes into rerolls to find parts.
  */
 export function goodBot(prefer = ['orbiter', 'weaver', 'hunter', 'gunner', 'shuttle', 'pulsar', 'runner', 'splitter', 'tracer', 'lancer', 'anchor', 'collector']) {
   const helper = (t) => t === 'anchor' || t === 'collector';
+  const perks = ['dmg', 'speed', 'hull', 'rate', 'heal', 'burn', 'reach', 'cap', 'cash'];
   return (state) => {
+    while (state.phase === 'level') {
+      const want = state.core.hp < 0.5 * state.core.maxHp && state.cards.includes('heal') ? 'heal' : perks.find(id => state.cards.includes(id));
+      applyAction(state, { type: 'pick', i: state.cards.indexOf(want) });
+    }
+    const tags = () => new Set(state.units.flatMap(u => CONFIG.units[u.type].tags));
     for (let n = 0; n < 30; n++) {
       const open = state.shop.offers.map((o, i) => ({ o, i })).filter(({ i }) => canBuy(state, i));
-      const fresh = open.filter(({ o }) => !owned(state, o.type) && !(helper(o.type) && state.units.length < 5))
+      const units = open.filter(({ o }) => o.kind === 'unit');
+      const fresh = units.filter(({ o }) => !owned(state, o.type) && !(helper(o.type) && state.units.length < 5))
         .sort((a, b) => prefer.indexOf(a.o.type) - prefer.indexOf(b.o.type));
-      // Parts for the strongest fighters first.
-      const parts = open.filter(({ o }) => owned(state, o.type)).sort((a, b) => prefer.indexOf(a.o.type) - prefer.indexOf(b.o.type));
-      const pick = fresh[0] ?? parts[0];
+      const parts = units.filter(({ o }) => owned(state, o.type)).sort((a, b) => prefer.indexOf(a.o.type) - prefer.indexOf(b.o.type));
+      // A module is worth it when the board is standing and the module has a keyword of the board (or none: pure power).
+      const have = tags();
+      const mods = open.filter(({ o }) => o.kind === 'mod' && state.units.length >= 4 && o.type !== 'loan' && o.type !== 'stock'
+        && (CONFIG.modules[o.type].tags.length === 0 || CONFIG.modules[o.type].tags.some(t => have.has(t) || t === 'kern' || t === 'licht')));
+      const pick = fresh[0] ?? parts[0] ?? mods[0];
       if (pick) applyAction(state, { type: 'buy', i: pick.i });
       else if (state.light >= rerollCost(state) + 16) applyAction(state, { type: 'reroll' });
       else break;
@@ -45,14 +56,14 @@ export function goodBot(prefer = ['orbiter', 'weaver', 'hunter', 'gunner', 'shut
 export function playRun(seed, bot, { maxTicks = 60 * 240 } = {}) {
   const state = createState(seed);
   const hpByWave = [];
-  while (state.phase === 'shop') {
+  while (state.phase === 'shop' || state.phase === 'level') {
     bot(state);
+    while (state.phase === 'level') applyAction(state, { type: 'pick', i: 0 });
     applyAction(state, { type: 'startWave' });
     let guard = 0;
     while (state.phase === 'wave' && guard++ < maxTicks) step(state);
     if (state.phase === 'wave') throw new Error(`Welle ${state.wave} endet nicht`);
     hpByWave.push(state.core.hp);
-    if (state.phase === 'shop') openShop(state);
   }
   return { won: state.phase === 'won', wave: state.wave, hp: state.core.hp, light: state.light, hpByWave, state };
 }

@@ -2,11 +2,10 @@
 // Distances are field pixels (the field is 1200 × 840), speeds are pixels per second, times are seconds.
 
 export const CONFIG = {
-  version: '0.3.0',
+  version: '0.4.0',
   tickRate: 60,
 
   field: { w: 1200, h: 840, cell: 40 },
-  core: { r: 30, hp: 100 },
   slots: 6,
   // The first workshop always shows these offers (a guided start: every path type is on the table).
   start: { light: 12, unit: 'runner', offers: ['orbiter', 'runner', 'gunner', 'runner'] },
@@ -77,13 +76,13 @@ export const CONFIG = {
     // Schildträger: blows from the front lose most of their force (blow against its walking direction).
     shield: { name: 'Schildträger', hp: 18, speed: 22, r: 11, hit: 6, light: 2, lightChance: 1, shield: 0.8, front: -0.25 },
     // Boss of wave 10: charges from frame to frame, calls a swarm at every stop.
-    ram: { name: 'Rammbock', boss: true, hp: 280, speed: 0, charge: 250, r: 36, hit: 5, light: 20, lightChance: 1,
+    ram: { name: 'Rammbock', boss: true, hp: 260, speed: 0, charge: 250, r: 36, hit: 4, light: 20, lightChance: 1,
       wait: 1.6, miss: 230, missStep: 70, call: 'swarm', callCount: 10 },
   },
   swarmClump: 6,        // swarm enemies arrive in clumps of this size
   swarmSpread: 34,      // radius of one clump
   hpGrowth: 0.06,       // enemy life grows by this share per wave after wave 1 …
-  hpGrowth2: 0.006,     // … plus this share times the square of the waves passed
+  hpGrowth2: 0.011,     // … plus this share times the square of the waves passed
   bossGrowth: 0.5,      // bosses use this share of the growth (their life is set by hand)
   slowShare: 0.5,       // pulsar IV: enemies walk at this share of their speed …
   slowTime: 2,          // … for this many seconds
@@ -100,16 +99,16 @@ export const CONFIG = {
     { win: 30, edges: 'NESW', mix: { runner: 20, shield: 4, brute: 2 } },
     { win: 32, edges: 'NESW', mix: { runner: 18, swarm: 42, divider: 6, brute: 3 } },
     { win: 34, edges: 'NESW', mix: { ram: 1, runner: 16, swarm: 30 } },
-    { win: 34, edges: 'NS', mix: { runner: 22, shield: 6, brute: 4 } },
-    { win: 36, edges: 'NESW', mix: { runner: 22, swarm: 54, divider: 8 } },
-    { win: 38, edges: 'WE', mix: { runner: 26, brute: 8, shield: 7 } },
-    { win: 40, edges: 'NESW', mix: { runner: 28, swarm: 66, divider: 10, brute: 4 } },
-    { win: 42, edges: 'NESW', mix: { runner: 30, shield: 11, brute: 8 } },
-    { win: 44, edges: 'NESW', mix: { runner: 34, swarm: 84, divider: 12, shield: 7 } },
-    { win: 46, edges: 'NESW', mix: { runner: 38, brute: 13, shield: 12 } },
-    { win: 48, edges: 'NESW', mix: { runner: 40, swarm: 100, divider: 16, brute: 8 } },
-    { win: 50, edges: 'NESW', mix: { runner: 46, swarm: 80, shield: 16, divider: 13, brute: 10 } },
-    { win: 52, edges: 'NESW', mix: { ram: 2, runner: 34, swarm: 60, shield: 8 } },
+    { win: 34, edges: 'NS', mix: { runner: 30, shield: 9, brute: 6 } },
+    { win: 36, edges: 'NESW', mix: { runner: 32, swarm: 78, divider: 12 } },
+    { win: 38, edges: 'WE', mix: { runner: 38, brute: 12, shield: 11 } },
+    { win: 40, edges: 'NESW', mix: { runner: 42, swarm: 96, divider: 16, brute: 7 } },
+    { win: 42, edges: 'NESW', mix: { runner: 46, shield: 18, brute: 12 } },
+    { win: 44, edges: 'NESW', mix: { runner: 52, swarm: 126, divider: 18, shield: 11 } },
+    { win: 46, edges: 'NESW', mix: { runner: 58, brute: 20, shield: 18 } },
+    { win: 48, edges: 'NESW', mix: { runner: 60, swarm: 150, divider: 24, brute: 12 } },
+    { win: 50, edges: 'NESW', mix: { runner: 70, swarm: 120, shield: 24, divider: 20, brute: 16 } },
+    { win: 52, edges: 'NESW', mix: { ram: 2, runner: 52, swarm: 90, shield: 12 } },
   ],
 
   economy: {
@@ -121,7 +120,72 @@ export const CONFIG = {
     sellShare: 0.5,
     inflation: 0.06,     // prices rise by this share per wave
   },
-  shop: { offers: 4, rerollBase: 2, rerollStep: 1 },
+  shop: { offers: 4, rerollBase: 2, rerollStep: 1, moduleShare: 0.45, hehlerCut: 0.5 },
+
+  // Keywords tie units and modules together. A set counts every unit type and every module with the keyword.
+  // Bonus at 2 / 4 / 6 parts (the values are effect deltas, see sim/mods.js).
+  sets: {
+    abprall: { name: 'Abprall', at: [2, 4, 6], fx: 'dmg.abprall', values: [0.1, 0.25, 0.45], text: 'Abpraller-Schaden' },
+    spur: { name: 'Spur', at: [2, 4, 6], fx: 'burn', values: [0.15, 0.35, 0.6], text: 'Brand der Wände' },
+    orbit: { name: 'Orbit', at: [2, 4, 6], fx: 'speed.orbit', values: [0.1, 0.2, 0.35], text: 'Orbit-Tempo' },
+    schuss: { name: 'Schuss', at: [2, 4, 6], fx: 'rate', values: [0.1, 0.2, 0.35], text: 'Feuerrate' },
+    kern: { name: 'Kern', at: [2, 4, 6], fx: 'coreHp', values: [6, 14, 24], text: 'Integrität', flat: true },
+    licht: { name: 'Licht', at: [2, 4, 6], fx: 'waveLight', values: [2, 5, 9], text: 'Licht je Welle', flat: true },
+  },
+
+  // Modules: one advantage, often a price. rarity 0 common · 1 rare · 2 epic. fx = effect deltas (sim/mods.js).
+  // once = the player can own it only once.
+  modules: {
+    spring: { name: 'Federrahmen', tags: ['abprall'], rarity: 0, price: 14, fx: { 'speed.abprall': 0.2, 'dmg.abprall': -0.1 }, text: 'Abpraller +20 % Tempo, −10 % Schaden.' },
+    force: { name: 'Wucht', tags: ['abprall'], rarity: 0, price: 16, fx: { 'dmg.abprall': 0.25, 'speed.abprall': -0.1 }, text: 'Abpraller +25 % Schaden, −10 % Tempo.' },
+    shock: { name: 'Prallwelle', tags: ['abprall'], rarity: 1, price: 22, fx: { bounceShock: 6 }, text: 'Jeder Abprall: Schockwelle, 6 Schaden.' },
+    fly: { name: 'Schwungrad', tags: ['abprall'], rarity: 1, price: 20, fx: { bounceBoost: 0.5 }, text: 'Nach einem Abprall 1 s lang +50 % Tempo.' },
+    dynamo: { name: 'Dynamo', tags: ['abprall', 'licht'], rarity: 0, price: 15, fx: { dynamo: 1 }, text: '+1 Licht je 20 Abpraller.' },
+    glow: { name: 'Glutspur', tags: ['spur'], rarity: 0, price: 14, fx: { burn: 0.4 }, text: 'Lichtwände brennen 40 % stärker.' },
+    linger: { name: 'Langes Glühen', tags: ['spur'], rarity: 0, price: 12, fx: { wallLife: 0.5 }, text: 'Lichtwände stehen 50 % länger.' },
+    after: { name: 'Nachbild', tags: ['spur'], rarity: 1, price: 22, once: true, fx: { afterimage: 4 }, text: 'Jeder Abpraller zieht eine kurze Lichtwand.' },
+    tight: { name: 'Enger Orbit', tags: ['orbit'], rarity: 0, price: 12, fx: { orbitR: -0.2, 'dmg.orbit': 0.2 }, text: 'Ringe 20 % enger, Orbit +20 % Schaden.' },
+    wide: { name: 'Weiter Orbit', tags: ['orbit'], rarity: 0, price: 12, fx: { orbitR: 0.25, 'speed.orbit': 0.15 }, text: 'Ringe 25 % weiter, Orbit +15 % Tempo.' },
+    mass: { name: 'Schwungmasse', tags: ['orbit'], rarity: 1, price: 20, fx: { 'speed.orbit': 0.35, coreHp: -10 }, text: 'Orbit +35 % Tempo. Kern −10 Integrität.' },
+    rapid: { name: 'Schnellfeuer', tags: ['schuss'], rarity: 0, price: 16, fx: { rate: 0.25, shot: -0.15 }, text: '+25 % Feuerrate, Schüsse −15 % Schaden.' },
+    hollow: { name: 'Hohlspitze', tags: ['schuss'], rarity: 0, price: 16, fx: { shot: 0.3 }, text: 'Schüsse, Splitter und Strahl +30 % Schaden.' },
+    lens: { name: 'Prisma-Linse', tags: ['schuss'], rarity: 2, price: 30, once: true, fx: { pierce: 1 }, text: 'Schüsse durchdringen einen Gegner mehr.' },
+    plate: { name: 'Panzerung', tags: ['kern'], rarity: 0, price: 14, fx: { coreHp: 12 }, text: 'Kern +12 Integrität.' },
+    guard: { name: 'Schild', tags: ['kern'], rarity: 1, price: 24, fx: { shield: 2 }, text: 'Der Kern fängt je Welle 2 Treffer ab.' },
+    thorns: { name: 'Dornen', tags: ['kern'], rarity: 1, price: 20, fx: { thorns: 12 }, text: 'Treffer am Kern: Schockwelle, 12 Schaden.' },
+    surge: { name: 'Notstrom', tags: ['kern'], rarity: 2, price: 28, once: true, fx: { surge: 0.4 }, text: 'Unter 30 % Integrität: +40 % Schaden.' },
+    repair: { name: 'Reparatur', tags: ['kern'], rarity: 1, price: 22, fx: { repair: 3 }, text: '+3 Integrität nach einer Welle ohne Treffer.' },
+    savings: { name: 'Sparbuch', tags: ['licht'], rarity: 0, price: 14, fx: { interestCap: 5 }, text: 'Zins-Deckel +5.' },
+    bounty: { name: 'Prämie', tags: ['licht'], rarity: 0, price: 12, fx: { bounty: 6 }, text: '+6 Licht für eine Welle ohne Treffer.' },
+    recycler: { name: 'Recycler', tags: ['licht'], rarity: 0, price: 10, once: true, fx: { sellShare: 0.5 }, text: 'Verkauf bringt den vollen Preis.' },
+    fence: { name: 'Hehler', tags: ['licht'], rarity: 1, price: 18, once: true, fx: { deal: 1, rerollAdd: 2 }, text: 'Ein Angebot zum halben Preis. Würfeln +2.' },
+    loan: { name: 'Kredit', tags: ['licht'], rarity: 0, price: 0, fx: {}, text: 'Sofort +40 Licht. 10 Wellen lang −6 je Welle.' },
+    stock: { name: 'Aktie', tags: ['licht'], rarity: 1, price: 20, fx: {}, text: 'Wert schwankt je Welle: −20 bis +35 %.' },
+    magnet: { name: 'Magnet', tags: ['licht'], rarity: 0, price: 12, fx: { collect: 0.6 }, text: 'Sammel-Radius +60 %.' },
+    overclock: { name: 'Übertakt', tags: [], rarity: 2, price: 30, once: true, fx: { 'dmg.all': 0.2, 'speed.all': 0.2, coreHp: -25 }, text: 'Alles +20 % Schaden und Tempo. Kern −25.' },
+  },
+  loan: { gain: 40, pay: 6, waves: 10 },
+  stock: { low: 0.8, high: 1.35 },
+  // Weight of each rarity in the shop: base + perWave × wave (epic from wave 4).
+  rarity: [{ base: 100, perWave: 0 }, { base: 14, perWave: 4 }, { base: -6, perWave: 2 }],
+  bounce: { shockRadius: 70, boostTime: 1, dynamoEvery: 20, afterLife: 1 },
+  core: { r: 30, hp: 100, thornsRadius: 150, surgeBelow: 0.3 },
+
+  // Level-up: collected light is experience. Level n costs base + step × n. Each level: 1 of 3 cards, free.
+  level: { base: 14, step: 10, cards: 3 },
+  perks: {
+    dmg: { name: 'Schärfe', fx: { 'dmg.all': 0.06 }, text: 'Schaden', value: '+6 %' },
+    speed: { name: 'Antrieb', fx: { 'speed.all': 0.06 }, text: 'Tempo', value: '+6 %' },
+    rate: { name: 'Takt', fx: { rate: 0.1 }, text: 'Feuerrate', value: '+10 %' },
+    burn: { name: 'Glut', fx: { burn: 0.15 }, text: 'Brand', value: '+15 %' },
+    hull: { name: 'Hülle', fx: { coreHp: 5 }, text: 'Integrität', value: '+5' },
+    reach: { name: 'Sog', fx: { collect: 0.2 }, text: 'Sammel-Radius', value: '+20 %' },
+    cap: { name: 'Zinsfuß', fx: { interestCap: 1 }, text: 'Zins-Deckel', value: '+1' },
+    heal: { name: 'Flicken', fx: {}, heal: 6, text: 'Integrität jetzt', value: '+6' },
+    cash: { name: 'Fund', fx: {}, cash: 8, text: 'Licht jetzt', value: '+8' },
+  },
+  // Wager before a wave: more enemies for more light from this wave.
+  wager: { enemies: 0.3, light: 0.5 },
 
   // Title screen: a quiet show match behind the title.
   demo: { units: ['runner', 'orbiter', 'gunner', 'runner'], wave: 4 },

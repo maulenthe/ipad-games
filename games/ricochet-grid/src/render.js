@@ -2,7 +2,7 @@
 // drawing a line three times with 'lighter' – no shadowBlur and no filter inside the frame loop (ART.md).
 import { CONFIG } from './config.js';
 import { THEME } from './theme.js';
-import { UNIT_GLYPH, ENEMY_GLYPH, ENEMY_LINE, hexagon, tierMarks } from './glyphs.js';
+import { UNIT_GLYPH, ENEMY_GLYPH, ENEMY_LINE, KEY_GLYPH, hexagon, tierMarks } from './glyphs.js';
 import { TRAIL } from './fx.js';
 import { waveDef } from './sim/waves.js';
 import { EDGES, lineReach, eightPoint } from './sim/state.js';
@@ -192,6 +192,13 @@ export function createRenderer(canvas) {
     ctx.beginPath();
     for (let i = 0; i < alive; i++) { const a = -Math.PI / 2 + i * span; ctx.moveTo(CX + Math.cos(a + gap) * 46, CY + Math.sin(a + gap) * 46); ctx.arc(CX, CY, 46, a + gap, a + span - gap); }
     glowStroke(THEME.ion, THEME.ion, 2.4, alive <= SEGMENTS * 0.3 ? 0.65 + 0.35 * Math.sin(time * 9) : 0.9);
+    // Shield: one short hot arc per hit it still takes this wave (in the workshop: per hit of the next wave).
+    const shield = state.phase === 'wave' ? state.rt.shield : state.rt.m.shield || 0;
+    if (shield > 0) {
+      ctx.beginPath();
+      for (let i = 0; i < shield; i++) { const a = -Math.PI / 2 + (i - (shield - 1) / 2) * 0.5; ctx.moveTo(CX + Math.cos(a - 0.18) * 56, CY + Math.sin(a - 0.18) * 56); ctx.arc(CX, CY, 56, a - 0.18, a + 0.18); }
+      glowStroke(THEME.ionHot, THEME.ionHot, 2, 0.9);
+    }
   }
 
   function drawTrails(state, fx, alpha) {
@@ -229,7 +236,7 @@ export function createRenderer(canvas) {
         ctx.arc(u.x, u.y, def.field || def.seek || def.pulseRadius || def.range, 0, TAU);
         ctx.stroke(); ctx.beginPath();
       }
-      if (def.path === 'orbit') { ctx.arc(CX, CY, def.orbit, 0, TAU); } else if (def.path === 'eight') {
+      if (def.path === 'orbit') { ctx.arc(CX, CY, u.orbit, 0, TAU); } else if (def.path === 'eight') {
         for (let i = 0; i <= 64; i++) { eightPoint(probe, (i / 64) * TAU); if (i) ctx.lineTo(probe.x, probe.y); else ctx.moveTo(probe.x, probe.y); }
       } else if (def.seek) { // a hunter goes where the prey is: only its first stretch is certain
         ctx.moveTo(u.hx, u.hy); ctx.lineTo(u.hx + Math.cos(u.ha) * 90, u.hy + Math.sin(u.ha) * 90);
@@ -413,17 +420,19 @@ export function createRenderer(canvas) {
     const c = document.createElement('canvas');
     c.width = c.height = px * 2;
     const g = c.getContext('2d');
-    const enemy = kind === 'enemy', r = enemy ? CONFIG.enemies[type].r : 12;
+    const enemy = kind === 'enemy', mod = kind === 'mod', r = enemy ? CONFIG.enemies[type].r : 12;
     const zoom = (px * 2 * 0.3) / Math.max(r, 9);
-    const boss = enemy && CONFIG.enemies[type].boss;
-    const color = boss ? THEME.rose : enemy ? THEME.ember : THEME.ion, hot = boss ? '#ffd0e2' : enemy ? THEME.emberHot : THEME.ionHot;
+    const boss = enemy && CONFIG.enemies[type].boss, tag = mod ? CONFIG.modules[type].tags[0] ?? 'none' : '';
+    // Colour means something: ion = mine, ember = enemy, rose = boss, volt = light (modules of the economy).
+    const color = boss ? THEME.rose : enemy ? THEME.ember : tag === 'licht' ? THEME.volt : THEME.ion;
+    const hot = boss ? '#ffd0e2' : enemy ? THEME.emberHot : tag === 'licht' ? '#fff6d0' : THEME.ionHot;
     const line = (enemy ? Math.min(3.4, ENEMY_LINE[type] + 1) : 4) * (px / 32) / zoom;
     g.lineJoin = g.lineCap = 'round';
     g.translate(px, tier > 1 ? px * 0.86 : px); g.scale(zoom, zoom);
     g.beginPath();
     if (tier > 1) tierMarks(g, tier, 17);
-    g.rotate(-Math.PI / 2);
-    if (enemy) ENEMY_GLYPH[type](g, r); else UNIT_GLYPH[type](g);
+    if (mod) KEY_GLYPH[tag](g);
+    else { g.rotate(-Math.PI / 2); if (enemy) ENEMY_GLYPH[type](g, r); else UNIT_GLYPH[type](g); }
     g.strokeStyle = color; g.lineWidth = line; g.shadowColor = color; g.shadowBlur = px * 0.3;
     g.stroke(); g.shadowBlur = 0; g.strokeStyle = hot; g.lineWidth = line * 0.4; g.stroke();
     const url = c.toDataURL();

@@ -60,6 +60,7 @@ export function createFx() {
       }
       case 'pulse': { const p = fx.pulses[fx.pulseAt]; fx.pulseAt = (fx.pulseAt + 1) % 8; p.t = 0; p.x = x; p.y = y; p.r = a; break; }
       case 'beam': { const b2 = fx.beams[fx.beamAt]; fx.beamAt = (fx.beamAt + 1) % 8; b2.t = 0; b2.x = x; b2.y = y; b2.ang = a; b2.len = b; break; }
+      case 'shielded': burst(10, x, y, a, 2.6, 100, 300, 1, 0.3); break;
       case 'block': burst(3, x, y, a + Math.PI, 1.4, 120, 260, 1, 0.16); break;
       case 'bossStop': burst(14, x, y, INWARD[a], 2.2, 80, 300, 3, 0.4); break;
       case 'bossDown': fx.freeze = 0.09; fx.boom = 0; fx.boomX = x; fx.boomY = y; burst(70, x, y, 0, Math.PI * 2, 100, 620, 3, 0.9); break;

@@ -1,19 +1,39 @@
-// The workshop: offers, prices, buying and selling.
+// The workshop: offers (units and modules), prices, buying, merging, selling.
 import { CONFIG } from '../config.js';
 import { random } from '../engine/rng.js';
 import { makeUnit, placeAtHome } from './state.js';
+import { recalc, sellShare } from './mods.js';
+
+const TOP = 1 << (CONFIG.tier.max - 1); // parts of a tier IV unit
+
+function inflate(state, price) {
+  return Math.round(price * (1 + CONFIG.economy.inflation * (state.wave - 1)));
+}
 
 /** Price of a unit type in the current wave (prices rise with the wave). */
-export function priceOf(state, type) {
-  return Math.round(CONFIG.units[type].price * (1 + CONFIG.economy.inflation * (state.wave - 1)));
-}
+export function priceOf(state, type) { return inflate(state, CONFIG.units[type].price); }
 
 export function rerollCost(state) {
-  return CONFIG.shop.rerollBase + CONFIG.shop.rerollStep * state.shop.rerolls;
+  return CONFIG.shop.rerollBase + CONFIG.shop.rerollStep * state.shop.rerolls + (state.rt.m.rerollAdd || 0);
 }
 
-export function sellValue(unit) {
-  return Math.floor(unit.paid * CONFIG.economy.sellShare);
+export function sellValue(state, unit) { return Math.floor(unit.paid * sellShare(state)); }
+
+/** What a module brings when sold: the stock its value, a loan nothing (it cannot be sold), others their share. */
+export function moduleValue(state, mod) {
+  if (mod.id === 'stock') return mod.value;
+  if (mod.id === 'loan') return -1;
+  return Math.floor(mod.paid * sellShare(state));
+}
+
+function pickModule(state) {
+  const ids = Object.keys(CONFIG.modules).filter(id => !(CONFIG.modules[id].once && state.modules.some(m => m.id === id)));
+  let total = 0;
+  const weight = (id) => { const r = CONFIG.rarity[CONFIG.modules[id].rarity]; return Math.max(0, r.base + r.perWave * state.wave); };
+  for (const id of ids) total += weight(id);
+  let roll = random(state) * total;
+  for (const id of ids) { roll -= weight(id); if (roll < 0) return id; }
+  return ids[ids.length - 1];
 }
 
 /** Fills the offers. A locked offer stays where it is. */
@@ -23,10 +43,20 @@ export function rollShop(state) {
   for (let i = 0; i < CONFIG.shop.offers; i++) {
     if (i === lock && offers[i] && !offers[i].sold) continue;
     const fixed = state.wave === 1 && state.shop.rerolls === 0 && CONFIG.start.offers[i];
-    const type = fixed || types[Math.floor(random(state) * types.length)];
-    offers[i] = { type, price: priceOf(state, type), sold: false };
+    if (!fixed && random(state) < CONFIG.shop.moduleShare) {
+      const id = pickModule(state);
+      offers[i] = { kind: 'mod', type: id, price: inflate(state, CONFIG.modules[id].price), sold: false };
+    } else {
+      const type = fixed || types[Math.floor(random(state) * types.length)];
+      offers[i] = { kind: 'unit', type, price: priceOf(state, type), sold: false };
+    }
   }
   if (lock >= 0 && offers[lock].sold) state.shop.lock = -1;
+  // Hehler: one offer of this roll at half price.
+  if (state.rt.m.deal) {
+    const open = offers.filter((o, i) => i !== state.shop.lock && o.price > 1);
+    if (open.length) { const o = open[Math.floor(random(state) * open.length)]; o.price = Math.ceil(o.price * CONFIG.shop.hehlerCut); o.deal = true; }
+  }
 }
 
 /** Units on the same ring keep even distance on it. */
@@ -51,7 +81,7 @@ export function tierOf(copies) {
 
 /** The unit a bought `type` would merge into, or undefined (not owned, or already complete). */
 export function mergeTarget(state, type) {
-  return state.units.find(u => u.type === type && u.copies < 1 << (CONFIG.tier.max - 1));
+  return state.units.find(u => u.type === type && u.copies < TOP);
 }
 
 export function owned(state, type) {
@@ -60,8 +90,9 @@ export function owned(state, type) {
 
 export function canBuy(state, i) {
   const offer = state.shop.offers[i];
-  return !!offer && !offer.sold && state.light >= offer.price
-    && (owned(state, offer.type) ? !!mergeTarget(state, offer.type) : state.units.length < CONFIG.slots);
+  if (!offer || offer.sold || state.light < offer.price) return false;
+  if (offer.kind === 'mod') return true;
+  return owned(state, offer.type) ? !!mergeTarget(state, offer.type) : state.units.length < CONFIG.slots;
 }
 
 /** Tier a unit of `type` reaches when the player buys one more part (0 = no new tier with this part). */
@@ -99,26 +130,42 @@ export function buy(state, i) {
   state.light -= offer.price;
   offer.sold = true;
   if (state.shop.lock === i) state.shop.lock = -1;
-  const twin = mergeTarget(state, offer.type);
-  if (!twin) {
-    const unit = makeUnit(state, offer.type);
-    unit.paid = offer.price;
-    state.units.push(unit);
+  if (offer.kind === 'mod') {
+    state.modules.push({ id: offer.type, paid: offer.price, value: offer.price });
+    if (offer.type === 'loan') { state.light += CONFIG.loan.gain; state.loans.push(CONFIG.loan.waves); }
   } else {
-    twin.copies++; twin.paid += offer.price;
-    twin.tier = tierOf(twin.copies);
-    placeAtHome(twin);
+    const twin = mergeTarget(state, offer.type);
+    if (!twin) {
+      const unit = makeUnit(state, offer.type);
+      unit.paid = offer.price;
+      state.units.push(unit);
+    } else {
+      twin.copies++; twin.paid += offer.price;
+      twin.tier = tierOf(twin.copies);
+    }
+    respaceOrbit(state);
   }
-  respaceOrbit(state);
+  recalc(state);
   return true;
 }
 
 export function sell(state, id) {
   const at = state.units.findIndex(u => u.id === id);
   if (at < 0) return false;
-  state.light += sellValue(state.units[at]);
+  state.light += sellValue(state, state.units[at]);
   state.units.splice(at, 1);
   respaceOrbit(state);
+  recalc(state);
+  return true;
+}
+
+/** Sells the module at index `i` of state.modules. A loan stays until it is paid. */
+export function sellModule(state, i) {
+  const mod = state.modules[i];
+  if (!mod || moduleValue(state, mod) < 0) return false;
+  state.light += moduleValue(state, mod);
+  state.modules.splice(i, 1);
+  recalc(state);
   return true;
 }
 
