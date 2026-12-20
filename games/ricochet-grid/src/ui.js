@@ -5,7 +5,7 @@ import { rerollCost, sellValue, moduleValue, canBuy, mergeResult, mergeTarget, o
 import { setCount, setLevel, placeable } from './sim/mods.js';
 import { nodeLevel, nodeMax, nodeCost, nodeOpen, nodeParent, nodeInfo, canUpgrade } from './sim/tree.js';
 import { levelCost } from './sim/step.js';
-import { waveDef } from './sim/waves.js';
+import { waveDef, wagerKind } from './sim/waves.js';
 import { slotCount } from './sim/state.js';
 import { coreOpen, dangerOpen, archiveCost } from './sim/meta.js';
 
@@ -204,13 +204,15 @@ export function createUi(root, { iconUrl, act }) {
       const sel = state.units.find(u => u.id === view.selected), mod = state.modules[view.module];
       const def = waveDef(state.wave, state.danger);
       const boss = Object.keys(def.mix).find(t => CONFIG.enemies[t].boss);
-      const more = state.wager ? 1 + CONFIG.wager.enemies : 1;
-      const foes = Object.keys(def.mix).map(t => `<span class="foe"><img src="${iconUrl('enemy', t, 28)}" alt="${CONFIG.enemies[t].name}">${CONFIG.enemies[t].boss ? def.mix[t] : Math.ceil(def.mix[t] * more)}</span>`).join('');
+      // The wager adds one elite (even waves from wave 6) or more of everything; the preview counts it in.
+      const elite = wagerKind(state.wave) === 'elite', more = state.wager && !elite ? 1 + CONFIG.wager.enemies : 1;
+      const mix = state.wager && elite ? { ...def.mix, elite: (def.mix.elite || 0) + 1 } : def.mix;
+      const foes = Object.keys(mix).map(t => `<span class="foe"><img src="${iconUrl('enemy', t, 28)}" alt="${CONFIG.enemies[t].name}">${CONFIG.enemies[t].boss ? mix[t] : Math.ceil(mix[t] * more)}</span>`).join('');
       const compass = [...def.edges].map(c => `<i class="${c.toLowerCase()}"></i>`).join('');
       const cost = rerollCost(state);
       // What the left column says about the selection: a unit, a module, or how to look at a path.
       let info = view.tab === 'loadout' ? `<p class="hint">${howToPlace(state)}</p>`
-        : state.wave <= 2 ? '<p class="hint">Tippe eine Einheit an: Du siehst ihre Bahn.</p>' : '';
+        : state.wave <= 2 && !(view.guide && state.wave === 1) ? '<p class="hint">Tippe eine Einheit an: Du siehst ihre Bahn.</p>' : '';
       if (sel) info = `<button class="btn" data-act="sell" data-arg="${sel.id}">Verkaufen <span class="num">+${sellValue(state, sel)}</span></button>`;
       else if (mod) {
         const value = moduleValue(state, mod);
@@ -227,7 +229,7 @@ export function createUi(root, { iconUrl, act }) {
           : view.tab === 'tree' ? tree(state, view.node) : loadout(state, view.module)}
         <div class="go">
           <div class="next">${foes}</div>
-          <button class="btn wager${state.wager ? ' on' : ''}" data-act="wager"><span>Wette</span><small>${pct(CONFIG.wager.enemies)} Gegner · ${pct(CONFIG.wager.light)} Licht</small></button>
+          <button class="btn wager${state.wager ? ' on' : ''}" data-act="wager"><span>Wette</span><small>${elite ? '+1 Elite' : `${pct(CONFIG.wager.enemies)} Gegner`} · ${pct(CONFIG.wager.light)} Licht</small></button>
           <button class="btn main pulse" data-act="start">Welle starten</button>
         </div>`;
       dock.classList.toggle('fresh', !!fresh);

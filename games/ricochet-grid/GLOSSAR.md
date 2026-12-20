@@ -29,7 +29,7 @@
 | Schlagwort | Abprall, Spur, Orbit, Schuss, Kern, Licht. Verbindet Einheiten und Module. |
 | Set | Alle Teile mit demselben Schlagwort. Bonus bei 2, 4 und 6 Teilen. |
 | Level | Eingesammeltes Licht zählt als Erfahrung. Je Level 1 aus 3 Karten. |
-| Wette | Vor der Welle: +30 % Gegner für +50 % Licht aus dieser Welle. |
+| Wette | Vor der Welle: +30 % Gegner (in geraden Wellen ab Welle 6: +1 Elite) für +50 % Licht aus dieser Welle. |
 | Schild | Fängt Treffer am Kern ab. Bögen über dem Kern zeigen, wie viele. |
 | Baum | Fähigkeitsbaum in der Partie: Äste Bahn, Kraft, Wirtschaft. Bezahlt mit Licht. |
 | Knoten | Ein Feld im Baum mit bis zu 3 Stufen. Öffnet sich, wenn der Vorgänger eine Stufe hat. |

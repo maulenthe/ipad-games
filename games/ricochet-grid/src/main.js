@@ -24,7 +24,7 @@ const pick = { ...meta.last };        // core and danger level of the next run
 const NONE = { gain: 0, cores: [], danger: -1, record: false };
 let state = null;
 let mode = 'title';      // title | game
-let speed = 1, paused = false, time = 0, lastFrame = performance.now(), endTimer = 0;
+let speed = 1, paused = false, time = 0, lastFrame = performance.now(), endTimer = 0, slowFrames = 0;
 // What the workshop shows: selected unit (id), tab, selected module (index).
 const view = { shop: false, selected: null, tab: 'shop', module: -1, node: 'tempo', guide: false };
 
@@ -167,6 +167,9 @@ const loop = createLoop({
   render(alpha) {
     const now = performance.now(), dt = Math.min(0.1, (now - lastFrame) / 1000);
     lastFrame = now;
+    // Slow frames in a running wave, many in a row: the canvas draws with fewer pixels from now on.
+    if (state.phase === 'wave' && !paused && dt * 1000 > CONFIG.render.slow) { if (++slowFrames >= CONFIG.render.frames) { slowFrames = 0; if (renderer.lower()) ui.layout(renderer.view); } }
+    else slowFrames = 0;
     if (fx.freeze > 0) fx.freeze -= dt; // a boss falls: the picture holds its breath for 90 ms
     else if (!paused) { time += dt; fx.update(dt * (state.phase === 'wave' ? speed : 1)); }
     view.shop = mode === 'game' && state.phase === 'shop';

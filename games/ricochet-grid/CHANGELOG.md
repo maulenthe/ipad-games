@@ -1,5 +1,11 @@
 # Changelog Ricochet Grid
 
+## v0.9.0 – 2026-12-20
+- **Die Wette wechselt:** In geraden Wellen ab Welle 6 setzt du auf „+1 Elite“ statt auf „+30 % Gegner“. Die Vorschau zählt die Elite sofort mit.
+- **Flüssiges Bild:** Laufen Wellen zu langsam, zeichnet das Spiel von selbst mit weniger Bildpunkten. Kleine Gegner haben einen engeren Lichthof – 250 Gegner kosten deutlich weniger.
+- **Endboss:** Der Gegen-Kern ist etwas schwächer, kommt aber schneller näher. Welle 20 dauert jetzt rund 90 Sekunden.
+- In der ersten Werkstatt steht nur noch ein Hinweis: der Satz an deiner Einheit.
+
 ## v0.8.0 – 2026-12-20
 - **Geführte erste Partie:** Vor Welle 1, 2 und 3 steht je ein Satz direkt am Objekt – an deiner Einheit (die Bahn), an einer Karte (der Shop), an der Verschmelz-Karte.
 - **Jedes Modul hat ein eigenes Zeichen.** 43 Linien-Icons statt sechs. Der Reiter „Aufstellung“ zeigt deine Module als Zeichen; ein Tipp nennt Name, Wirkung und Verkaufswert. Mehr als 28 Module lassen sich scrollen.

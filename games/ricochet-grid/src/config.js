@@ -2,7 +2,7 @@
 // Distances are field pixels (the field is 1200 × 840), speeds are pixels per second, times are seconds.
 
 export const CONFIG = {
-  version: '0.8.0',
+  version: '0.9.0',
   tickRate: 60,
 
   field: { w: 1200, h: 840, cell: 40 },
@@ -90,8 +90,8 @@ export const CONFIG = {
       wait: 1.6, miss: 230, missStep: 70, call: 'swarm', callCount: 10 },
     // Boss of wave 20: a core of its own. It circles the core and spirals in; its satellites take most of every blow;
     // at each quarter of its life the frame closes in by one step and the satellites return.
-    anticore: { name: 'Gegen-Kern', boss: true, rose: true, hp: 1500, speed: 0, r: 34, hit: 60, light: 30, lightChance: 1,
-      hold: 330, sink: 2.2, turn: 0.16, sats: 3, satRing: 62, satTurn: 1.5, guarded: 0.3, stages: 3,
+    anticore: { name: 'Gegen-Kern', boss: true, rose: true, hp: 1300, speed: 0, r: 34, hit: 60, light: 30, lightChance: 1,
+      hold: 330, sink: 2.7, turn: 0.16, sats: 3, satRing: 62, satTurn: 1.5, guarded: 0.3, stages: 3,
       callEvery: 5, call: ['runner', 'swarm', 'half'], callCount: 6 },
     sat: { name: 'Trabant', rose: true, hp: 30, speed: 34, r: 8, hit: 5, light: 0, lightChance: 0 },
   },
@@ -272,7 +272,8 @@ export const CONFIG = {
   // Units may start in the upper part of the field only: the workshop dock covers the rest.
   homeArea: { top: 0.06, bottom: 0.6, side: 0.04 },
   // Wager before a wave: more enemies for more light from this wave.
-  wager: { enemies: 0.3, light: 0.5 },
+  // From wave `eliteFrom` on, every even wave offers an elite instead (its light always falls).
+  wager: { enemies: 0.3, light: 0.5, eliteFrom: 6 },
 
   // Six cores (like characters): a strong advantage, a clear drawback. Two are free; `need` names the feat that opens one.
   // `start` = units of a new run (default: one start unit) · `ban` = types the shop never offers · `bias` = types it offers more often.
@@ -324,6 +325,9 @@ export const CONFIG = {
     },
   },
 
+  // Picture: device pixel ratios the canvas may use, best first. When a wave runs slower than `slow` ms per frame
+  // for `frames` frames in a row, the canvas steps down once (60 FPS goes before sharpness).
+  render: { sharp: [2, 1.5, 1], slow: 21, frames: 90 },
   // Guided first run: one sentence per workshop before waves 1–3 (path, shop, merging), shown at the thing itself.
   guide: [
     'Deine Einheit jagt auf dieser Bahn. Was sie trifft, fällt.',

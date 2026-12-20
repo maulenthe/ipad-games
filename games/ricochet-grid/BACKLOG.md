@@ -2,14 +2,16 @@
 
 ## Jetzt
 
-**Übergabenotiz (RG-Lead, 20.12., 06:40):** v0.8.0: geführte erste Partie (`config.guide`, `ui.shop` → `.coach`, nur wenn `meta.runs === 0`), eigene Modul-Zeichen (`glyphs.js` `MOD_GLYPH`), Licht-Zahlen und Verschmelzen in `fx.js` (`nums`, `merge`). v0.7.0 ist komplett (VISION „v0.7“). Kerne: `config.cores` (fx mit `@pfad`-Schlüsseln, `ban`, `bias`, `slots`), `createState(seed, { core, danger, archive })`, `slotCount(state)`. Gefahr und Endlos: `waveDef(wave, danger)` baut die Zeile (`sim/waves.js`). Dauer-Fortschritt: `sim/meta.js` (`finishRun`, `buyArchive`, `readMeta`), gespeichert über `saver.loadMeta/saveMeta`; `SAVE_VERSION` 6.
-Alle Zahlen-Änderungen laufen über `state.rt.m` (`sim/mods.js` `recalc`: Kern + Archiv + Module + Karten + Sets + Baum). Neue Wirkung = Schlüssel in `fx` + eine Stelle in der Sim.
-Gegner: `sim/enemies.js` (`moveThief`, `moveAnticore`), Löscher/Springer in `units.js` `burn()`, Störer über `rt.jams`. Gegen-Kern rückt `rt.inset` ein.
-Balance (32 Seeds, `tests/balance.test.js`): passiv fällt W4–5; Zufalls-Bot gewinnt nie; guter Bot gewinnt etwa 10/32, Median unter 40, verliert Gefahr 3. Die Läufe streuen stark. Hebel: `hpGrowth2`, `speedGrowth` (sehr stark), `waveTable`, Heilung.
-Nächster Schritt v0.9: FPS-Messung mit 250 Gegnern, Balance je Kern, Wörter in der Werkstatt zählen (ART-Prüfliste: höchstens 60).
-`npm test` für alle Spiele dauert 12 Minuten: während der Arbeit nur `node --test "games/ricochet-grid/tests/*.test.js"`; den vollen Lauf in einem `git worktree` im Hintergrund.
+**Übergabenotiz (RG-Lead, 20.12., 06:50):** v0.9.0: die Versions-Leiter aus `VISION.md` ist durchgebaut (12 Einheiten, 43 Module, 10 Gegner + 2 Bosse, 6 Kerne, Gefahr 0–5, Archiv, Endlos, geführte erste Partie). Der SOFORT-Auftrag steht unter „Übernommen“.
+Aufbau: Zahlen laufen über `state.rt.m` (`sim/mods.js` `recalc`: Kern + Archiv + Module + Karten + Sets + Baum). Wellen: `waveDef(wave, danger)` (`sim/waves.js`, auch Endlos und Wette `wagerKind`). Dauer-Fortschritt: `sim/meta.js`, gespeichert über `saver.loadMeta/saveMeta`. `SAVE_VERSION` 6.
+Balance (32 Seeds, `tests/balance.test.js`, `tests/meta.test.js`): passiv fällt W4–5; Zufalls-Bot gewinnt nie; guter Bot gewinnt 9/32 mit Median 35 Integrität, verliert Gefahr 3. Je Kern (16 Seeds): Prisma 7, Magnet 3, Bankhaus 2, Spiegel 2, Pendel 2, Glutkern 8 Siege – der Bot spielt die Kerne nicht gezielt. Hebel: `hpGrowth2`, `speedGrowth` (sehr stark), `waveTable`, `coreGun`.
+Dauer (Bot): Welle 1 31 s, Welle 20 85–97 s, alle Wellen 16,5 Minuten; vor Welle 20 bleiben 10–13 Licht.
+Bildrate (Playwright, Chromium ohne Grafikkarte, 1180 × 820, 250 Gegner, 6 Einheiten): Sim 0,09 ms je Schritt; Bild 19 FPS bei doppelter Auflösung, 44 FPS nach dem automatischen Schritt auf einfache Auflösung (`config.render`). **Am iPad nicht gemessen** – dort zeichnet die Grafikkarte.
+`npm test` für alle Spiele dauert 12 Minuten: während der Arbeit nur `node --test "games/ricochet-grid/tests/*.test.js"` (16 s); den vollen Lauf in einem `git worktree` im Hintergrund.
 
-- RG-005 v0.9 Politur, geführte erste Partie, Balance, 60 FPS
+- RG-006 Bildrate am iPad messen (Welle 18–20, Endlos ab Welle 25); bei unter 60 FPS: Bloom-freie Sprites für Schwarm, Wände als ein Pfad je Einheit
+- RG-007 Balance nach der ersten Rückmeldung von Mauritz (Gefahr 0 in 3–6 Versuchen?), Bot je Kern
+- RG-008 Werkstatt: Wörter je Bild unter 60 halten (Stand: 53 in Welle 1, 57 in Welle 2)
 
 ## Ideen
 
@@ -28,3 +30,4 @@ Nächster Schritt v0.9: FPS-Messung mit 250 Gegnern, Balance je Kern, Wörter in
 - RG-004b 16 neue Module (43), legendäre Module, Kurve mit Vorschau (v0.6.5)
 - RG-004c Sechs Kerne, Gefahr 0–5, Archiv, Endlos, Titel mit Kern-Wähler (v0.7.0)
 - RG-005a Geführte erste Partie, 43 Modul-Zeichen, Licht-Zahlen, Verschmelz-Bewegung (v0.8.0)
+- RG-005b Wette mit Elite, Bild passt Auflösung an, Endboss kürzer, Balance-Schranken (v0.9.0)

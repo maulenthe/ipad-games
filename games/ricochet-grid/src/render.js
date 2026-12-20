@@ -55,7 +55,7 @@ export function createRenderer(canvas) {
   let sprites = null;
   const view = { x: 0, y: 0, w: 0, h: 0, scale: 1 }; // field rectangle in CSS px (for the DOM layer)
 
-  function sprite(half, line, color, hot, draw) {
+  function sprite(half, line, color, hot, draw, blur = 12) {
     const px = Math.ceil(half * 2 * k);
     const c = document.createElement('canvas');
     c.width = c.height = px;
@@ -64,8 +64,8 @@ export function createRenderer(canvas) {
     g.lineJoin = g.lineCap = 'round';
     g.strokeStyle = color; g.lineWidth = line; g.shadowColor = color;
     g.beginPath(); draw(g);
-    g.shadowBlur = 12 * k; g.stroke();
-    g.shadowBlur = 5 * k; g.stroke();
+    g.shadowBlur = blur * k; g.stroke();
+    g.shadowBlur = blur * 0.42 * k; g.stroke();
     g.shadowBlur = 0; g.strokeStyle = hot; g.lineWidth = line * 0.45; g.stroke();
     return { c, half };
   }
@@ -77,8 +77,10 @@ export function createRenderer(canvas) {
     for (const t of Object.keys(ENEMY_GLYPH)) {
       const r = CONFIG.enemies[t].r;
       const boss = CONFIG.enemies[t].rose; // rose = elite and bosses only
-      s.enemy[t] = sprite(r + 14, ENEMY_LINE[t], boss ? THEME.rose : THEME.ember, boss ? '#ffd0e2' : THEME.emberHot, (g) => ENEMY_GLYPH[t](g, r));
-      s.flash[t] = sprite(r + 14, ENEMY_LINE[t] + 1, '#ffffff', '#ffffff', (g) => ENEMY_GLYPH[t](g, r));
+      // Small enemies come in hundreds: a tighter glow keeps their sprites small (fill rate at 250 enemies).
+      const blur = r < 10 ? 6 : 12, half = r < 10 ? r * 1.2 + 8 : r + 14;
+      s.enemy[t] = sprite(half, ENEMY_LINE[t], boss ? THEME.rose : THEME.ember, boss ? '#ffd0e2' : THEME.emberHot, (g) => ENEMY_GLYPH[t](g, r), blur);
+      s.flash[t] = sprite(half, ENEMY_LINE[t] + 1, '#ffffff', '#ffffff', (g) => ENEMY_GLYPH[t](g, r), blur);
     }
     s.shard = sprite(12, 1.6, THEME.volt, '#fff6d0', (g) => { g.moveTo(0, -5); g.lineTo(3.6, 0); g.lineTo(0, 5); g.lineTo(-3.6, 0); g.closePath(); });
     s.spark = sprite(16, 3, THEME.ionHot, '#ffffff', (g) => { g.moveTo(0, 0); g.lineTo(0.01, 0); });
@@ -108,8 +110,18 @@ export function createRenderer(canvas) {
     return c;
   }
 
+  let sharp = CONFIG.render.sharp[0]; // highest device pixel ratio the canvas uses (lowered when frames get slow)
+  /** Frames are slow: draw with fewer pixels. Returns false when there is nothing left to lower. */
+  function lower() {
+    const next = CONFIG.render.sharp.find(v => v < Math.min(sharp, window.devicePixelRatio || 1));
+    if (!next) return false;
+    sharp = next;
+    resize();
+    return true;
+  }
+
   function resize() {
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(sharp, window.devicePixelRatio || 1);
     const vw = window.innerWidth, vh = window.innerHeight;
     pw = canvas.width = Math.round(vw * dpr); ph = canvas.height = Math.round(vh * dpr);
     const scale = Math.min(vw / W, vh / H);
@@ -544,7 +556,7 @@ export function createRenderer(canvas) {
   }
 
   resize();
-  return { render, resize, view, iconUrl };
+  return { render, resize, lower, view, iconUrl };
 }
 
 function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
