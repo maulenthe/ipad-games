@@ -2,6 +2,31 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-20 – v0.375.0, „zu leicht, zu viel Gold“: Druck je Karte auf Normal (SL-Lead, `tests/hard-try.mjs`, Seed 1, Kampagne)
+Auftrag des Gesellschafters: Hauptbot ≤ ein Drittel der ♥ (≤ 7 von 20), passiv verliert vor der Hälfte, ≤ 150 Gold ungenutzt. „vorher“ = Bot der Lektions-Tests ohne Faktor. „nachher“ = Partie, wie das Spiel sie startet (`CONFIG.pressure`); der Bot holt seine Wellen-Aufträge ab und gibt freies Gold aus (`hardBot`).
+| Karte (Hauptbot) | vorher ♥ · Gold beim letzten Ruf | Faktor | nachher ♥ · Gold beim letzten Ruf |
+|---|---|---|---|
+| kohlental (`air`) | 18 · 11 | × 1,18 | 7 · 19 |
+| messingkueste (`B`) | 20 · 17 | × 1,3 | 3 · 15 |
+| kupferschlucht (`tesla`) | 18 · 39 | × 1,092 | 4 · 77 |
+| rostfluss (`bridge`) | 17 · 1 | × 1,2 | 17 · 1 |
+| eisenkessel (`both`) | 16 · 105 | × 1,14 | 5 · 12 |
+| bergpass (`fuß`) | 18 · 457 | × 1,26 | 4 · 560 |
+| salzkueste (`acid`) | 20 · 7 | × 1,15 | 4 · 8 |
+| vorposten (`link`) | 16 · 18 | × 1,025 | 4 · 10 |
+| hafenfestung (`all`) | 15 · 14 | × 1,1 | 5 · 4 |
+| frostsee (`flak`) | 19 · 30 | × 1,2 | 6 · 27 |
+| eisgang (`bridge`) | 15 · 0 | × 1,14 | 4 · 11 |
+| gletscher (`ice`) | 12 · 896 | × 1,096 | 6 · 4 |
+| ausgeschoepft (`main`) | 17 · 21 | × 1 | 20 · 21 |
+| nordlager (`east`) | 12 · 7 | × 1,08 | 6 · 248 |
+| polarnacht (`bridge`) | 7 · 122 | × 1,06 | 5 · 64 |
+**Passiv** (2 Türme, keine Kette): verliert vorher und nachher überall in W3–W4. **Leicht** (kein Faktor): 12 Karten 30 ♥, Kohlental 28, Hafenfestung und Nordlager 27. **Eisern** (kein Faktor): wie 17.12.
+**So gemessen:** `hard-try.mjs find` spielt je Karte die Faktoren 1,00–1,60 in Schritten von 0,02 (an der Kante 0,004). Die Karten kippen sprunghaft und nicht gleichmäßig (Salzküste × 1,14: 19 ♥, × 1,144: Niederlage W23, × 1,15: 4 ♥). Ein gemeinsamer Faktor geht nicht: × 1,1 lässt 8 von 15 Hauptbots verlieren.
+**Offen:** Rostfluss (ab × 1,276 Niederlage in W10, knapp darunter 13 ♥ – × 1,2 gewählt) und Ausgeschöpft (jeder Faktor über 1 leert die Wälder: 20 ♥ oder Niederlage) haben kein Band. Bergpass und Nordlager lassen Gold liegen (Depot-Grenze der Herausforderung, Stufen-Grenze des Bots). Eisern hat jetzt auf 14 Karten schwächere Gegner als Normal, aber nur 10 ♥.
+**Gold obendrauf:** Die Bots der Lektions-Tests rufen nie früh und holen keine Aufträge. Rufbonus bei sofortigem Ruf jeder Welle: Kohlental 628 Gold auf 2.602 (24 %), Frostsee 1.592 auf 9.764 – bleibt (er trägt die Arsenal-Lektion am Bergpass, `arsenal-moment.test.js`). Auftrags-Belohnung halbiert (5 + 2 je Welle statt 10 + 3): Kohlental höchstens 300 statt 470; mit 10 + 3 gewann ein Bot mit Aufträgen auf 9 Karten 1–4 ♥ mehr.
+Schranke: `hard.test.js` (Band je Karte, passiv, Gold beim letzten Ruf, Aufträge ≤ 12 % des Golds). Die Lektions-Tests der Karten spielen weiter ohne Faktor (`playBot` ohne `hard`): Sie prüfen die Lektion, nicht den Druck.
+
 ## 2026-12-17 – Balance-Agent: Kohlental mit Luftweg (v0.368.5), alle Karten × Schwierigkeit, Erschwernisse, Forschung
 Kampagne, Hauptbot je Karte aus `lesson-margins.mjs`, Zeile 1 mit Seeds 1–5, sonst Seed 1 oder 1–2 (alle Seeds gleich). „Bau-Stopp ab Wn“ = ab Welle n kein Gold mehr ausgeben.
 | Messung | Ergebnis | Befund |
@@ -90,16 +115,3 @@ Befund: Der Balance-Befund stimmt im Kern – das Minus „Gold am Wellenende“
 | `SPLIT_V` (getrennt, nur Armbrüste) | – | L19 |
 
 Passiv L3, Leicht `LINK_V` 30 ♥. Geprüft in `vorposten.test.js`, `late-waves.test.js`, `choice-waves.test.js` (Hauptbot `link` in `lesson-margins.mjs` jetzt mit `grow`).
-
-## 2026-12-15 – Balance-Agent: Vorposten nach v0.350.0 und alle Karten × Schwierigkeit (`playBot`, Seeds 1–5 gleich)
-Kampagne, Hauptbot je Karte aus `lesson-margins.mjs`; Vorposten mit `spend: 'mixed'`, „+ W“ = mit `grow`.
-| Messung | Leicht | Normal | Eisern | Gold am Ende (Normal) |
-|---|---|---|---|---|
-| Vorposten `LINK_V` / + W | 30 ♥ | 16 ♥ / 16 ♥ (Verluste nur W8, W14) | 6 ♥ | 2.064 (W19 208) / 184 |
-| Vorposten `SPLIT_FE` / + W · `SPLIT_F` · `SPLIT_V` · passiv | 30 ♥ · L21 · L18 · L4 | 6 / 20 ♥ · L19 · L16 · L3 | L22 · L18 · L14 · L3 | 2.447 / 233 |
-| Vorposten `lateHp` 2,1: `LINK_V` / + W · `SPLIT_FE` + W · still ab W16 | 30 / 30 ♥ · 30 ♥ · 5 ♥ | L22 / 16 ♥ · 5 ♥ · L21 | L22 / 6 ♥ · L22 · L21 | 1.898 / 279 |
-| Hauptbot, 15 Karten | alle 27–30 ♥ | alle gewinnen, 7–20 ♥ | 2–10 ♥, Polarnacht `BRIDGE_P` L22 | Gletscher 1.338, Hafen 949 |
-| Mit Wachstum | – | gleich: Kupfer 18, Eisenkessel 16, Hafen 15, Polarnacht 7 ♥; Gletscher `ICE_G` 12 → 16 ♥ | gleich; Gletscher 2 → 6 ♥ | Gletscher 246 |
-| Partiedauer Hauptbot | Kapitel I 20–26 Min. | Kapitel II/III 33–44 Min. | gleich | – |
-Befund: Im verbundenen Netz am Vorposten fragen W15–W22 nichts (ab W19 alle 15 Türme auf Stufe 2, +600 Gold je Welle). Mit `lateHp` 2,1 braucht jede Linie das Gold (Auftrag in `FEEDBACK.md`). Kante: 2,0 wie heute, 2,3 auch `LINK_V` + W nur 4 ♥.
-Ältere Messungen (Nordlager länger, v0.350.0 und davor): Git-Historie dieser Datei.

@@ -80,7 +80,13 @@ import { flagPose, arrowLoud, goldShown, homeCount, homeProgress } from './heldf
 applyTheme(document.documentElement);
 const canvas = document.getElementById('game');
 const saver = createSaver(GAME.slug);
-let state = saver.load() ?? createState(Date.now(), CONFIG.defaultMap, CONFIG.difficulty.default, 'campaign');
+/** A new match of the game: the state with the pressure of its map and level (Schwerer, 20.12.; sim/difficulty.js). */
+function freshMatch(...args) {
+  const s = createState(...args);
+  applyAction(s, { type: 'pressure' });
+  return s;
+}
+let state = saver.load() ?? freshMatch(Date.now(), CONFIG.defaultMap, CONFIG.difficulty.default, 'campaign');
 let speed = 1;
 let speedBeforeModal = 1;
 
@@ -224,7 +230,7 @@ function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.d
   ui.setEndMap(false);
   const id = withTutorial ? CONFIG.tutorialMap : (CONFIG.maps[mapId] ? mapId : CONFIG.defaultMap);
   const guideLevel = Object.keys(meta.stars).length ? CONFIG.difficulty.default : menuDifficulty(meta);
-  state = createState(Date.now(), id, withTutorial ? guideLevel : difficulty, 'campaign', modifiers);
+  state = freshMatch(Date.now(), id, withTutorial ? guideLevel : difficulty, 'campaign', modifiers);
   // SLC-022 Feldzug-Karte (probe): one delivery from a won neighbour map as the start bonus. 'auto' = the delivery of
   // the map played last, else the best one (the „Weiter“ of the end screen brings the map just won); null = none.
   let delivery = withTutorial ? null : pickSupply(id, supply);

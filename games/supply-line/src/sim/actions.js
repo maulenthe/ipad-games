@@ -19,6 +19,7 @@ import { applySupply, useKit } from './front.js';
 import { takeMilestone } from './milestones.js';
 import { freezeNew } from './coldoil.js';
 import { claimOrder, rollOrder } from './orders.js';
+import { pressureOf } from './difficulty.js';
 
 /** Refund for demolishing building b (70 % of everything invested, incl. upgrades). */
 export function refundFor(b) {
@@ -158,6 +159,10 @@ function runAction(state, action) {
       b.target = action.mode;
       return { ok: true };
     }
+    case 'pressure': // Schwerer: a new match takes the pressure of its map and level (only at tick 0)
+      if (state.tick !== 0) return { ok: false, reason: t('Nur beim Start') };
+      state.pressure = pressureOf(state);
+      return { ok: true, pressure: state.pressure };
     case 'claimOrder':
       return claimOrder(state); // Wellen-Aufträge: the reward of the order met in the last wave
     case 'milestone':

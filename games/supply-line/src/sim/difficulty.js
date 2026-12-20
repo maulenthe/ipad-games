@@ -19,7 +19,13 @@ export function level(id) {
 /** SL-029: enemy HP factor of the difficulty for this match (the campaign can differ from endless). */
 export function levelHp(state) {
   const l = level(state.difficulty);
-  return state.rules === 'campaign' ? l.campaignHp : l.hp;
+  return (state.rules === 'campaign' ? l.campaignHp : l.hp) * (state.pressure ?? 1); // pressure: Schwerer (20.12.), set at the start
+}
+
+/** Schwerer (Gesellschafter 20.12.): the pressure of a new match on this map and level (CONFIG.pressure), 1 = none. */
+export function pressureOf(state) {
+  const P = CONFIG.pressure;
+  return state.rules === 'campaign' && P.levels.includes(state.difficulty) ? P.maps[state.mapId] ?? 1 : 1;
 }
 
 /** Start lives of the match (end screen chart, "flawless" tip). */

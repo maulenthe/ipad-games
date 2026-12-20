@@ -63,7 +63,7 @@ export function createCoachFlow(host) {
       if (!lesson) ui.setCoach(null);
       // QA 2026-11-30: a new stage card is read in the build phase – the countdown stands until „Verstanden“.
       // Erstspieler-Pass 2026-12-03: in the guided first match the countdown always waits for the player.
-      const hold = state.phase === 'build' && (lesson || ui.stagePending() || (CONFIG.tutorial.guided.hold && isGuided(meta.stars, state)));
+      const hold = state.phase === 'build' && (ui.stagePending() || (CONFIG.tutorial.guided.hold && isGuided(meta.stars, state)) || lesson);
       if (hold !== !!state.hold) dispatch({ type: 'hold', on: hold });
       return;
     }

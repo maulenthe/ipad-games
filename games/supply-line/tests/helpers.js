@@ -28,8 +28,11 @@ export function run(state, seconds) {
  */
 // SL-055 (map 8, finite fields): retire – tear down worked-out extractors (once per second);
 // cap – { type: n }: a build order of that type waits while n of them stand (a player who keeps the challenge).
-export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend = false, mapId = 'kohlental', difficulty = 'normal', rules = 'classic', onWave = null, modifiers = [], endless = false, retire = false, cap = null, supply = null, tierCap = null, milestone = null, deep = null, grow = false, each = null, keepLab = false, way = 0, plan = null } = {}) {
+export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend = false, mapId = 'kohlental', difficulty = 'normal', rules = 'classic', onWave = null, modifiers = [], endless = false, retire = false, cap = null, supply = null, tierCap = null, milestone = null, deep = null, grow = false, each = null, keepLab = false, way = 0, plan = null, hard = false } = {}) {
   const s = createState(seed, mapId, difficulty, rules, modifiers);
+  // Schwerer (20.12.): hard – the match as the game starts it, with the pressure of its map (CONFIG.pressure). The lesson
+  // tests of the maps play without it (their numbers are the base the pressure is measured on).
+  if (hard) applyAction(s, { type: 'pressure' });
   // SLC-022: supply = [from, stars] – the start delivery of a won neighbour map (campaign only).
   if (supply && !applyAction(s, { type: 'supply', from: supply[0], stars: supply[1] }).ok) throw new Error(`Lieferung abgelehnt: ${supply}`);
   untilWave ??= waveCount(s);

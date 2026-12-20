@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.374.0',
+  version: '0.375.0',
 };
 
 export const CONFIG = {
@@ -517,6 +517,16 @@ export const CONFIG = {
   // QA-SOFORT 17.12. (Kohlental W11): „Luftschutz n von ≈m“ tries at most this many extra guards (src/airneed.js)
   airNeed: { maxExtra: 6 },
   // chainMax: depots the thaw card (Eisgang) counts for the way back – more than the map shows at once.
+  // Schwerer (Gesellschafter 20.12., „zu leicht“): enemy HP × per map on the levels in `levels`, set when a match starts
+  // (action `pressure`, state.pressure; a running save keeps its own). Measured with tests/hard-try.mjs so that the main
+  // bot of the map, which claims its wave orders and spends its spare gold, wins with at most a third of its lives;
+  // tests/hard.test.js is the barrier. The lesson tests of the maps play without the factor (helpers.js playBot `hard`).
+  // Two maps have no such factor (BALANCE.md 20.12.): Rostfluss falls in wave 10 from × 1.276 on and keeps 13 ♥ just
+  // below it (× 1.2: 17 ♥); Ausgeschöpft runs out of wood with any factor above 1 (20 ♥ or defeat). Eisern keeps its
+  // enemies: with 10 lives the bots would lose every map.
+  pressure: { levels: ['normal'],
+    maps: { kohlental: 1.18, messingkueste: 1.3, kupferschlucht: 1.092, rostfluss: 1.2, eisenkessel: 1.14, bergpass: 1.26, salzkueste: 1.15,
+      vorposten: 1.025, hafenfestung: 1.1, frostsee: 1.2, eisgang: 1.14, gletscher: 1.096, ausgeschoepft: 1, nordlager: 1.08, polarnacht: 1.06 } },
   // Flugzeuge erklären (Gesellschafter 20.12., airlesson.js): the lesson opens when the first air wave of the match is
   // one of the next `ahead` waves (Kohlental: with the air route, after wave 9); finder: its frame on the map in tiles.
   airLesson: { ahead: 2, finder: 3 },
@@ -526,9 +536,11 @@ export const CONFIG = {
   // the towers fire. kills: `share` of the next wave's enemies (at least `min`) for the least used open tower type.
   // fed: from minTowers towers on; a tower that stands empty for drySeconds breaks it. reward: small against the
   // wave bonus (15 + 5 per wave) – gold in steps of 5, research points for the kinds in fpKinds (more industry).
+  // 20.12. (tests/hard-try.mjs normal all 1): with 10 + 3 per wave a bot that claims its orders won 1–4 ♥ more on 9
+  // maps – halved to 5 + 2 per wave (FP 5 + 1).
   orders: { fromWave: 2, kinds: ['clean', 'stock', 'kills', 'fed'],
     stock: { min: 30, gain: 20, room: 0.8 }, kills: { share: 0.2, min: 3 }, fed: { minTowers: 3, drySeconds: 2 },
-    reward: { gold: { base: 10, perWave: 3 }, fp: { base: 8, perWave: 1.5 }, fpKinds: ['stock'] } },
+    reward: { gold: { base: 5, perWave: 2 }, fp: { base: 5, perWave: 1 }, fpKinds: ['stock'] } },
   // Bedarf sichtbar (Gesellschafter 20.12.): the red sign over a building that lacks a good (sim/need.js, needview.js).
   // max: goods in the HUD row „Fehlt gerade“; checkSeconds: how often the list is read; holdSeconds: a need shows
   // after it held this long (no flicker between two deliveries); px: sign size on screen, never smaller; tap: hit

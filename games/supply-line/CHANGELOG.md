@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.375.0 – 2026-12-20 · Normal fordert dich
+- **Normal ist schwerer:** Auf „Normal“ haben die Gegner jetzt je Karte mehr Lebenspunkte: Kohlental +18 %, Messingküste +30 %, Kupferschlucht +9 %, Rostfluss +20 %, Eisenkessel +14 %, Bergpass +26 %, Salzküste +15 %, Vorposten +2,5 %, Hafenfestung +10 %, Frostsee +20 %, Eisgang +14 %, Gletscher +10 %, Nordlager +8 %, Polarnacht +6 %. Ein guter Plan gewinnt weiter, aber knapp: Der Test-Spieler behält auf 13 von 15 Karten höchstens 7 von 20 Leben (vorher meist 15 bis 20). Wer nur zwei Türme baut, verliert in Welle 3 oder 4.
+- Das gilt für neue Partien. Eine laufende Partie behält ihre Gegner. „Leicht“ und „Eisern“ bleiben, wie sie waren.
+- **Aufträge zahlen knapper:** Ein erfüllter Wellen-Auftrag bringt jetzt 10 Gold in Welle 2 und 25 Gold in Welle 10 (vorher 20 und 40), der Vorrat-Auftrag 7 FP in Welle 2 (vorher 11). So bleibt Gold knapp.
+- Noch offen: Rostfluss und Ausgeschöpft sind noch nicht knapp. Die Messung aller Karten steht in `BALANCE.md`.
+
 ## v0.374.0 – 2026-12-20 · Flieger in drei Schritten erklärt
 - **Geführte Lektion vor den ersten Fliegern:** Zwei Wellen bevor zum ersten Mal Flieger kommen (Kohlental: nach Welle 9), führt dich die Karte links unten durch drei kurze Schritte, jeder mit Bild und einem Rahmen auf der Karte. 1. „Neu: Flieger“: Sie fliegen über die rote Strichlinie, nicht über den Pfad. 2. Welche Türme sie treffen und welche nur den Boden treffen. 3. Was du baust und was dieser Turm braucht, z. B. „Flakwerk macht Schrapnell aus Gas + Eisen“. Der letzte Knopf („Armbrust ›“ oder „Flak ›“) wählt den Turm und legt ihn an die Linie. Der Countdown wartet, solange die Lektion offen ist.
 - Die Lektion kommt einmal auf einer Karte ohne Flak und einmal auf der ersten Karte mit Flak. „Überspringen“ beendet sie. Auf dem Kohlental ersetzt sie beim ersten Mal die Text-Karte „Neu: Flieger“.

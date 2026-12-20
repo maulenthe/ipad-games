@@ -17,7 +17,7 @@ import { stepSappers } from './sapper.js';
 import { poolMagazines } from './bonds.js';
 import { stepOrder, endOrder } from './orders.js';
 
-export const SAVE_VERSION = 48;
+export const SAVE_VERSION = 49;
 
 /**
  * rules (SL-021): 'campaign' = the short map of the campaign (its waves and research, see
@@ -48,6 +48,7 @@ export function createState(seed = Date.now(), mapId = CONFIG.defaultMap, diffic
     milestones: [], // SLC-019: endless bonuses taken (ids of CONFIG.milestones.pool), see sim/milestones.js
     techLevel: {}, // SLC-018: levels of the repeatable research nodes (endless only), see sim/tech.js techLevel
     milestoneOffer: null, // SLC-019: { wave, ids } while the player picks one
+    pressure: 1, // Schwerer: enemy HP × of this match, set by the action `pressure` at its start (CONFIG.pressure)
     order: null, // Wellen-Aufträge: the order of the next / running wave, see sim/orders.js
     orderPay: null, // … and the reward of the last met order until `claimOrder` pays it
     learned: {}, // opened learning stages on campaign maps: { id: true } (SL-022)

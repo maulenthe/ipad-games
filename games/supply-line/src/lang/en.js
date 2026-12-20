@@ -1561,6 +1561,7 @@ export const EN = {
     'Ein Turm trifft nur, wenn die Linie in seiner Reichweite liegt.': 'A tower only hits when the line is in its range.',
     'Das baust du: {tower}': 'Build this: {tower}',
     'Munition: {maker} macht {good} aus {inputs}.': 'Ammo: the {maker} makes {good} from {inputs}.',
+    'Nur beim Start': 'Only at the start',
     // Wellen-Aufträge (Gesellschafter 20.12.): the order line in the HUD
     'Auftrag': 'Order',
     'Lagere {n} {good} im HQ': 'Store {n} {good} in the HQ',
