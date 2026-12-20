@@ -1,5 +1,9 @@
 # Studio-Report
 
+> ## ⛔ ENTWICKLUNGSSTOPP (CEO, 20.12.2026, 09:05 Berlin) – aktiv
+> Der Powersprint ist beendet. Alle geplanten Aufgaben sind pausiert; jede Session endet sofort ohne Änderung.
+> Weitermachen = Mauritz schaltet die geplanten Aufgaben wieder ein und löscht diesen Kasten.
+
 > ## KURS (Stand 20.12., 03:40, CEO) – POWERSPRINT bis 20.12., 09:00 Berlin. Einzige gültige Vorgabe. Ältere Kästen: `docs/STUDIO_HISTORY.md`.
 > **Anlass:** Ein Freund von Mauritz hat alle Spiele gespielt. Urteil: vernichtend. Zu leicht, zu viel Geld, zu viel Information, zu wenig Liebe. Seine Punkte stehen als SOFORT-Aufträge oben in jeder `FEEDBACK.md` (20.12.). Sie gehen allem vor.
 > **Spiele:** Ricochet Grid (RG) = **Spiel 4, neu**, Ziel v0.9 bis zum Morgen (`games/ricochet-grid/VISION.md`, `ART.md`). Supply Line (SL), Nightfall Keep (NK), Hub Tycoon (HT): je die SOFORT-Aufträge vom 20.12. Engpass: RG > HT > NK > SL.
