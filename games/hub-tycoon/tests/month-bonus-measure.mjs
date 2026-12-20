@@ -9,4 +9,4 @@ state.cash += state.week.bonus;
 state.day = CONFIG.time.daysPerWeek;
 weekSettlement(state);
 console.log(JSON.stringify({ bonus: state.lastWeek.bonus, dailyProfit: state.lastWeek.profit,
-  monthProfit: state.year.revenue - state.year.costs }));
+  monthProfit: state.year.revenue + state.year.bonus - state.year.costs }));

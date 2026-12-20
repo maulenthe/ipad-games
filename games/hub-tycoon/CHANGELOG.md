@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.73.1 · 2026-12-20 · Prämien in der Monatsbilanz
+
+- Erhaltene Meilensteinprämien zählen zum Gewinn in der Monatsbilanz. Bei älteren Spielständen weist die Bilanz darauf hin, dass frühere Prämien fehlen können.
+
 ## v0.73.0 · 2026-12-17 · Der Weg zum nächsten Ring
 
 - Das Flughafenfenster zeigt jetzt, wie die Stadt zum nächsten Ring kommt: „Neue Route nach London · 1 × Turboprop: etwa +686 Fluggäste pro Tag hier“, mit Preis. Ein Tipp öffnet die Route und zeigt sie dir. Das Spiel rechnet dafür jede mögliche neue Route durch, Umsteiger eingeschlossen, und nennt die beste.

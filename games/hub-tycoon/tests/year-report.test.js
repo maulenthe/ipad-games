@@ -17,6 +17,30 @@ function settle(state, week) {
   weekSettlement(state);
 }
 
+test('month includes milestone bonuses in the sum of daily operating profits', () => {
+  const state = createState(2);
+  state.week.bonus = 10_000;
+  state.cash += state.week.bonus;
+  settle(state, 1);
+  assert.equal(state.year.bonus, 10_000);
+  assert.equal(state.year.revenue + state.year.bonus - state.year.costs, state.lastWeek.profit);
+  assert.equal(state.year.bonusComplete, true);
+});
+
+test('v31 reports mark old bonus totals as incomplete and keep later bonuses', () => {
+  const state = createState(2);
+  state.saveVersion = 31;
+  delete state.year.bonus;
+  delete state.year.bonusComplete;
+  const loaded = deserialize(serialize(state));
+  assert.equal(loaded.year.bonusComplete, false);
+  loaded.week.bonus = 1500;
+  settle(loaded, 1);
+  assert.equal(loaded.year.bonus, 1500);
+  assert.equal(loaded.year.bonusComplete, false);
+  assert.deepEqual(deserialize(serialize(loaded)), loaded);
+});
+
 test('year-to-date totals include the registered costs and company value', () => {
   const state = createState(2);
   const route = open(state, 'LON', 'PAR');

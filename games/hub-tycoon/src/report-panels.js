@@ -26,7 +26,7 @@ export function yearReport(state, ctx, closed = false) {
   const firstWeek = year.firstWeek - first;
   const lastWeek = year.lastWeek - first;
   const period = 'Tag ' + firstWeek + (firstWeek === lastWeek ? '' : ' bis ' + lastWeek);
-  const profit = year.revenue - year.costs;
+  const profit = year.revenue + year.bonus - year.costs;
   const growth = year.endValue - year.startValue;
   const routes = Object.values(year.routes).sort((a, b) => (b.revenue - b.costs) - (a.revenue - a.costs) || a.id - b.id);
   const scale = Math.max(1, year.revenue, year.costs);
@@ -47,6 +47,8 @@ export function yearReport(state, ctx, closed = false) {
     empty ? el('p', {}, 'Der erste Tagesabschluss füllt diese Übersicht.') : el('div', { class: 'year-report' },
       el('p', { class: 'muted' }, period + (closed ? '' : ' · bisher')),
       row('Umsatz', money(year.revenue)),
+      year.bonus ? row('Prämien für Meilensteine', money(year.bonus)) : null,
+      !year.bonusComplete ? el('p', { class: 'muted' }, 'Ältere Prämien sind in dieser Bilanz nicht enthalten.') : null,
       el('progress', { class: 'year-revenue', max: scale, value: year.revenue, 'aria-label': 'Umsatz' }),
       row('Betriebskosten', money(year.costs)),
       el('progress', { class: 'year-costs', max: scale, value: year.costs, 'aria-label': 'Betriebskosten' }),

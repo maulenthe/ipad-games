@@ -18,6 +18,14 @@ import { createWishes } from './wishes.js';
 const LEGACY_ARRIVALS_PER_DAY = 4; // rhythm saves before v0.40 counted four arrival ticks per day
 
 const STEPS = {
+  // Earlier reports did not record bonuses, so their past totals cannot be reconstructed.
+  31: (s) => {
+    for (const report of [s.year, s.lastYear]) if (report && !Object.hasOwn(report, 'bonus')) {
+      report.bonus = 0;
+      report.bonusComplete = false;
+    }
+    return s;
+  },
   // v30 -> v31: a fulfilled wish gives its destination fans (more travellers). Old games start without fans.
   30: (s) => {
     if (s.wishes) s.wishes.fans = [];
