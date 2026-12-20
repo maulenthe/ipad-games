@@ -18,6 +18,7 @@ import { strandedIds } from './thaw.js';
 import { applySupply, useKit } from './front.js';
 import { takeMilestone } from './milestones.js';
 import { freezeNew } from './coldoil.js';
+import { claimOrder, rollOrder } from './orders.js';
 
 /** Refund for demolishing building b (70 % of everything invested, incl. upgrades). */
 export function refundFor(b) {
@@ -40,7 +41,9 @@ export function applyAction(state, action) {
 
 function runAction(state, action) {
   if (action.type === 'endless') {
-    return continueEndless(state) ? { ok: true } : { ok: false, reason: t('Endlos geht erst nach dem Sieg') };
+    if (!continueEndless(state)) return { ok: false, reason: t('Endlos geht erst nach dem Sieg') };
+    rollOrder(state); // Wellen-Aufträge: the first endless wave has its order too
+    return { ok: true };
   }
   if (isOver(state) && action.type !== 'noop') return { ok: false, reason: t('Die Partie ist vorbei') };
   switch (action.type) {
@@ -155,6 +158,8 @@ function runAction(state, action) {
       b.target = action.mode;
       return { ok: true };
     }
+    case 'claimOrder':
+      return claimOrder(state); // Wellen-Aufträge: the reward of the order met in the last wave
     case 'milestone':
       return takeMilestone(state, action.id); // SLC-019
     case 'hold': {

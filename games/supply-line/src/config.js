@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.372.0',
+  version: '0.373.0',
 };
 
 export const CONFIG = {
@@ -517,6 +517,15 @@ export const CONFIG = {
   // QA-SOFORT 17.12. (Kohlental W11): „Luftschutz n von ≈m“ tries at most this many extra guards (src/airneed.js)
   airNeed: { maxExtra: 6 },
   // chainMax: depots the thaw card (Eisgang) counts for the way back – more than the map shows at once.
+  // Wellen-Aufträge (Gesellschafter 20.12., sim/orders.js): one small order before every wave from `fromWave` on.
+  // kinds: order of the offers. stock: the HQ holds `gain` units more of the main ammo at the end of the wave than
+  // before it (at least `min`), offered while that fits into `room` of the HQ store – the chain must make more than
+  // the towers fire. kills: `share` of the next wave's enemies (at least `min`) for the least used open tower type.
+  // fed: from minTowers towers on; a tower that stands empty for drySeconds breaks it. reward: small against the
+  // wave bonus (15 + 5 per wave) – gold in steps of 5, research points for the kinds in fpKinds (more industry).
+  orders: { fromWave: 2, kinds: ['clean', 'stock', 'kills', 'fed'],
+    stock: { min: 30, gain: 20, room: 0.8 }, kills: { share: 0.2, min: 3 }, fed: { minTowers: 3, drySeconds: 2 },
+    reward: { gold: { base: 10, perWave: 3 }, fp: { base: 8, perWave: 1.5 }, fpKinds: ['stock'] } },
   // Bedarf sichtbar (Gesellschafter 20.12.): the red sign over a building that lacks a good (sim/need.js, needview.js).
   // max: goods in the HUD row „Fehlt gerade“; checkSeconds: how often the list is read; holdSeconds: a need shows
   // after it held this long (no flicker between two deliveries); px: sign size on screen, never smaller; tap: hit

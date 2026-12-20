@@ -73,6 +73,7 @@ import { fieldsOpenedBy } from './sim/fields.js';
 import { createDryTowers } from './drytowers.js';
 import { createMapFocus } from './mapfocus.js';
 import { createNeedFlow } from './needflow.js';
+import { createOrderLine, orderModel, rewardText } from './orderline.js';
 import { flagPose, arrowLoud, goldShown, homeCount, homeProgress } from './heldfx.js';
 
 applyTheme(document.documentElement);
@@ -808,6 +809,8 @@ const focus = createMapFocus({ state: () => state, tool: () => tool, pick, pinGh
 // Bedarf sichtbar (Gesellschafter 20.12.): the red signs, the HUD row „Fehlt gerade“ and the tip of a sign (needflow.js).
 const needFlow = createNeedFlow(document.getElementById('ui'), { state: () => state, cam, glideTo, pick, fixCause: (id) => focus.fixCause(id) });
 
+const orderLine = createOrderLine(document.getElementById('ui')); // Wellen-Aufträge: the order of the wave, one HUD line
+
 // Code-Atlas Scheibe 4a: the info panel models live in infomodel.js; main.js lends them the running match.
 const info = createInfoModel({
   now: () => ({ state, selectedId, tool }),
@@ -1090,6 +1093,8 @@ function onPhaseChange() {
     ui.showBanner(t('Welle {n}', { n: state.wave }), `${names}${bonus}`, CONFIG.anim.bannerSeconds * 1000);
   }
   if (state.phase === 'build' && prevPhase === 'wave') {
+    // Wellen-Aufträge (Gesellschafter 20.12.): the game claims the reward of a met order for the player (sim/orders.js).
+    if (state.orderPay) { const pay = rewardText(state.orderPay); if (dispatch({ type: 'claimOrder' }).ok) ui.showToast(t('Auftrag erfüllt: {pay}', { pay }), 2600, false, true); }
     // SL-024: wave report instead of a short toast (not during the tutorial – it has its own cards).
     const rep = waveReport(state);
     const starLost = watch.starLostWave() === state.wave; // QA 2026-12-02: the report names the lost star
@@ -1113,6 +1118,7 @@ function onPhaseChange() {
 function updateUI() {
   flow.sample(state);
   needFlow.update(performance.now() / 1000);
+  orderLine.set(orderModel(state));
   const heldAge = held.update(performance.now() / 1000);
   mapWatch.updateFront(performance.now() / 1000);
   mapWatch.screenFoes();

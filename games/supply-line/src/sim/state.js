@@ -15,8 +15,9 @@ import { initReserves } from './reserves.js';
 import { stepSabotage } from './sabotage.js';
 import { stepSappers } from './sapper.js';
 import { poolMagazines } from './bonds.js';
+import { stepOrder, endOrder } from './orders.js';
 
-export const SAVE_VERSION = 47;
+export const SAVE_VERSION = 48;
 
 /**
  * rules (SL-021): 'campaign' = the short map of the campaign (its waves and research, see
@@ -47,6 +48,8 @@ export function createState(seed = Date.now(), mapId = CONFIG.defaultMap, diffic
     milestones: [], // SLC-019: endless bonuses taken (ids of CONFIG.milestones.pool), see sim/milestones.js
     techLevel: {}, // SLC-018: levels of the repeatable research nodes (endless only), see sim/tech.js techLevel
     milestoneOffer: null, // SLC-019: { wave, ids } while the player picks one
+    order: null, // Wellen-Aufträge: the order of the next / running wave, see sim/orders.js
+    orderPay: null, // … and the reward of the last met order until `claimOrder` pays it
     learned: {}, // opened learning stages on campaign maps: { id: true } (SL-022)
     challenge: { broken: false, wave: 0 }, // map challenge = third star (src/sim/challenge.js)
     phase: 'build', // build | wave | won | lost (in endless mode the match ends with 'lost')
@@ -96,6 +99,7 @@ export function isOver(state) {
 /** Advance the simulation by dt seconds. Must stay deterministic. */
 export function step(state, dt) {
   if (isOver(state)) return;
+  const was = state.phase;
   state.tick += 1;
   state.time += dt;
   stepLearn(state);
@@ -113,6 +117,8 @@ export function step(state, dt) {
   stepShells(state, dt);
   stepMines(state, dt);
   stepPuddles(state, dt);
+  stepOrder(state);
   checkWaveEnd(state);
+  if (was === 'wave' && state.phase !== 'wave') endOrder(state); // Wellen-Aufträge: settle this wave's order, roll the next
   stepFx(state, dt);
 }

@@ -1920,3 +1920,27 @@ textarea {
 .lack-tip .lack-t canvas { vertical-align: -4px; margin-right: var(--space-2); }
 .lack-tip .btn { flex: none; min-height: 44px; min-width: 44px; padding: 0 var(--space-4); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .lack-bar { animation: none; } }
+/* Wellen-Aufträge (Gesellschafter 20.12.): the order of the wave, one line under the HUD bar, left. The bar fills with
+   transform only. The report chip and „Fehlt gerade“ step down under it; the open report covers it. */
+.order-line { position: absolute; left: calc(var(--safe-l) + 12px); top: calc(var(--safe-t) + 74px); z-index: 6; display: flex; align-items: center; gap: var(--space-2);
+  height: 36px; max-width: 420px; padding: 0 var(--space-3); box-sizing: border-box; border-radius: var(--radius-m); background: var(--panel); border: 1px solid var(--line);
+  color: var(--text); font-size: var(--fs-label); font-weight: 600; white-space: nowrap; transition: border-color .2s cubic-bezier(0.23, 1, 0.32, 1); }
+.order-line .ol-tag { color: var(--brass); }
+.order-line .ol-text { overflow: hidden; text-overflow: ellipsis; }
+.order-line .ol-bar { flex: none; width: 64px; height: 6px; border-radius: var(--radius-round); background: var(--subtle); overflow: hidden; }
+.order-line .ol-bar i { display: block; height: 100%; background: var(--brass); transform-origin: left; transition: transform .25s cubic-bezier(0.23, 1, 0.32, 1); }
+.order-line .ol-count { font-variant-numeric: tabular-nums; color: var(--muted); }
+.order-line .ol-count:empty { display: none; }
+.order-line .ol-pay { font-style: normal; color: var(--gold); }
+.order-line.wait .ol-bar { opacity: .55; }
+.order-line.done { border-color: var(--good); }
+.order-line.done .ol-bar i { background: var(--good); }
+.order-line.done .ol-count { color: var(--good); }
+.order-line.failed { color: var(--muted); }
+.order-line.failed .ol-tag, .order-line.failed .ol-pay { color: var(--muted); }
+.order-line.failed .ol-pay { text-decoration: line-through; }
+.wave-report:not(.hidden) ~ .order-line { display: none; }
+#ui:has(.order-line:not(.hidden)) .report-chip, #ui:has(.order-line:not(.hidden)) .lack-bar { top: calc(var(--safe-t) + 118px); }
+#ui:has(.order-line:not(.hidden)) .report-chip:not(.hidden) ~ .lack-bar { top: calc(var(--safe-t) + 170px); }
+#ui:has(.wave-report:not(.hidden)) .report-chip { top: calc(var(--safe-t) + 74px); }
+@media (prefers-reduced-motion: reduce) { .order-line, .order-line .ol-bar i { transition: none; } }

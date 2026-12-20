@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.373.0 – 2026-12-20 · Jede Welle hat einen Auftrag
+- **Wellen-Aufträge:** Ab Welle 2 bekommst du vor jeder Welle einen kleinen Auftrag für diese Welle. Er steht oben links als eine Zeile mit Balken und Belohnung. Es gibt vier Arten: „Halte die Welle ohne Verlust“, „Kein Turm steht leer“, „Beende die Welle mit 40 Bolzen im HQ“ und „Dampfmörser: besiege 6 Gegner“ (für die Turmart, die du am wenigsten nutzt).
+- **Belohnung:** Erfüllst du den Auftrag, bekommst du am Ende der Welle etwas Gold (Welle 2: 20, Welle 10: 40) oder Forschungspunkte (Vorrat im HQ: Welle 2: 11 FP). Das ist weniger als die Wellen-Prämie, aber du merkst es. Verfehlst du den Auftrag, verlierst du nichts.
+- **Deine Wahl:** Jeder Auftrag fragt, wohin dein Gold geht. Für den Vorrat im HQ brauchst du mehr Werke, als deine Türme verbrauchen. Für „ohne Verlust“ brauchst du mehr Türme. Der Auftrag passt zur Karte und zu deinem Stand: Er nennt deine Haupt-Munition, und „Kein Turm steht leer“ kommt erst mit 3 Türmen.
+- Die Zeile zeigt den Stand: Der Balken füllt sich, „12/40“ zählt mit, ✓ heißt erfüllt, „verfehlt“ heißt verfehlt. Gegner und Balance bleiben gleich.
+
 ## v0.372.0 – 2026-12-20 · Du siehst, was fehlt
 - **Ein rotes Zeichen für alles, was fehlt:** Fehlt einem Turm die Munition oder einer Fabrik ihr Rohstoff, steht jetzt über dem Gebäude ein rotes Zeichen mit der Ware als Bild (Holz, Bolzen, Erz …). Es pulsiert. Es steht nur da, wenn wirklich etwas fehlt: Wartet eine Werkstatt nur auf die nächste Fuhre, bleibt sie ruhig. Das alte ⚠ am Turm und der gelbe Punkt an der Fabrik sind weg.
 - **Ein Tipp zeigt den Weg:** Tippe auf das Zeichen. Du liest einen Satz und siehst einen Knopf, z. B. „Holz fehlt. Baue ein Sägewerk auf einem Waldfeld. · Bauen ›“ oder „Bolzen fehlen. Die Kette für Bolzen ist nicht komplett. · Kette bauen ›“. Der Knopf wählt das richtige Gebäude oder plant die ganze Kette.

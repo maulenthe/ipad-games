@@ -1549,5 +1549,14 @@ export const EN = {
     'Kette bauen ›': 'Build chain ›',
     'Depot ›': 'Depot ›',
     'Die Kette liefert zu wenig {good}.': 'The chain delivers too little {good}.',
+    // Wellen-Aufträge (Gesellschafter 20.12.): the order line in the HUD
+    'Auftrag': 'Order',
+    'Beende die Welle mit {n} {good} im HQ': 'End the wave with {n} {good} in the HQ',
+    '{tower}: besiege {n} Gegner': '{tower}: defeat {n} enemies',
+    'Kein Turm steht leer': 'No tower runs empty',
+    'Halte die Welle ohne Verlust': 'Hold the wave without a loss',
+    'verfehlt': 'missed',
+    'Auftrag erfüllt: {pay}': 'Order met: {pay}',
+    'Kein Auftrag erfüllt': 'No order met',
   },
 };

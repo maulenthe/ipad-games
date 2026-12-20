@@ -10,6 +10,8 @@ import { stepChallenge } from './challenge.js';
 import { dropWays } from './ways.js';
 
 const STEPS = {
+  // v47 -> v48: Wellen-Aufträge (Gesellschafter 20.12.). A running match has no order yet; the next wave end rolls one.
+  47: (s) => { s.order ??= null; s.orderPay ??= null; return s; },
   // v36 -> v37: the Tagesbefehl is gone (Gesellschafter 07.12.). A daily match goes on as an ordinary match.
   36: (s) => { delete s.daily; return s; },
   // v35 -> v36: the Seilbahn is gone (Gesellschafter 07.12.). A cableway is torn down like a demolish (70 % back), its

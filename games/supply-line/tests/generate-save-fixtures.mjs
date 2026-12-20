@@ -1,13 +1,18 @@
 // Regenerate historical starting and built-network saves using this repository's own Git history.
 // Run from the repository root; the checked-in fixtures make tests independent of Git.
+// node games/supply-line/tests/generate-save-fixtures.mjs [ref] [--add]
+//   ref: the history to read (default origin/main; HEAD for a new SAVE_VERSION that is committed, not pushed yet).
+//   --add: keep the saves already in historical-saves.json and add only missing versions (works in a shallow clone).
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const source = 'games/supply-line/src/sim/state.js';
-const commits = execFileSync('git', ['log', '--format=%H', '-G', 'SAVE_VERSION\\s*=', 'origin/main', '--', source], { encoding: 'utf8' }).trim().split('\n');
+const args = process.argv.slice(2);
+const ref = args.find((a) => !a.startsWith('--')) ?? 'origin/main';
+const commits = execFileSync('git', ['log', '--format=%H', '-G', 'SAVE_VERSION\\s*=', ref, '--', source], { encoding: 'utf8' }).trim().split('\n');
 const temp = mkdtempSync(resolve('games/supply-line/tests/.save-history-'));
-const fixtures = [];
+const fixtures = args.includes('--add') ? JSON.parse(readFileSync('games/supply-line/tests/historical-saves.json', 'utf8')) : [];
 try {
   for (const commit of commits) {
     const sourceText = execFileSync('git', ['show', `${commit}:${source}`], { encoding: 'utf8' });
