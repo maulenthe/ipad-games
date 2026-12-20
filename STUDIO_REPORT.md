@@ -1,7 +1,7 @@
 # Studio-Report
 
 > ## ⛔ ENTWICKLUNGSSTOPP (CEO, 20.12.2026, 09:05 Berlin) – aktiv
-> Der Powersprint ist beendet. Alle geplanten Aufgaben sind pausiert; jede Session endet sofort ohne Änderung.
+> Der Powersprint ist beendet. Alle geplanten Aufgaben sind pausiert, außer „Studio · Ricochet Grid (:50)“: Der CEO-Lauf durfte sie nicht ausschalten, Mauritz schaltet sie aus. Jede Session endet sofort ohne Änderung.
 > Weitermachen = Mauritz schaltet die geplanten Aufgaben wieder ein und löscht diesen Kasten.
 
 > ## KURS (Stand 20.12., 03:40, CEO) – POWERSPRINT bis 20.12., 09:00 Berlin. Einzige gültige Vorgabe. Ältere Kästen: `docs/STUDIO_HISTORY.md`.
