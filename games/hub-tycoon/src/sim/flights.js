@@ -16,6 +16,14 @@ export function fare(distKm, price = CONFIG.pricing.normal, profile = 'classic')
   return Math.round(base * price / 100 * CONFIG.profiles[profile].fare / E.fareStep) * E.fareStep;
 }
 
+/** The ticket in this game: a hard chapter sells at a lower price level (`rules.fare`, price war). */
+export function ticketPrice(state, distKm, price = CONFIG.pricing.normal) {
+  const E = CONFIG.economy;
+  const level = CONFIG.scenarios[state.mode]?.rules?.fare ?? 1;
+  return level === 1 ? fare(distKm, price, state.profile)
+    : Math.round((E.fareBase + E.farePerKm * distKm) * price / 100 * CONFIG.profiles[state.profile].fare * level / E.fareStep) * E.fareStep;
+}
+
 export function onboard(plane) {
   let n = 0;
   for (const l of plane.load) n += l.n;
@@ -75,7 +83,7 @@ function arrive(state, plane) {
   let revenue = 0;
   let rep = 0;
   for (const l of plane.load) {
-    const legFare = fare(legKm, l.price, state.profile);
+    const legFare = ticketPrice(state, legKm, l.price);
     deplaned += l.n;
     revenue += l.n * legFare;
     if (l.dest === at) {

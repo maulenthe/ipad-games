@@ -4,7 +4,7 @@ import { CITY, distanceKm } from './geo.js';
 import { int } from './format.js';
 import { canServe, legFuelCost, planeCosts, planeName, planeUnlocked, seatsPerWeek } from './fleet.js';
 import { routeOpeningCost, routeOpeningReason } from './actions.js';
-import { fare } from './flights.js';
+import { ticketPrice } from './flights.js';
 import { capacity, transferFactor, uncontestedDemand, weeklyDemand } from './demand.js';
 import { dearerPercent, rivalOnRoute } from './competition.js';
 import { planesOnRoute, waitingFor, waitingTotal } from './state.js';
@@ -86,7 +86,7 @@ function routeWeek(state, route, planes, price = route.price) {
   const boardedA = Math.min(seats / 2, fromA);
   const boardedB = Math.min(seats / 2, fromB);
   const passengers = Math.round(boardedA + boardedB);
-  const ticket = fare(distance, price, state.profile);
+  const ticket = ticketPrice(state, distance, price);
   const revenue = passengers * ticket;
   const costs = flightCosts + fixed;
   // Passengers already waiting pay once: they fill the seats the plan leaves free, today only.

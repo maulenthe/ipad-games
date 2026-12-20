@@ -55,7 +55,7 @@ export function recordMilestones(state) {
   if (!progress) return [];
   const reached = [];
   while (progress.milestone < LADDER.length && state.stats.delivered >= LADDER[progress.milestone].passengers) {
-    const step = LADDER[progress.milestone];
+    const step = { ...LADDER[progress.milestone], reward: milestoneReward(state, LADDER[progress.milestone]) };
     progress.milestone += 1;
     state.cash += step.reward;
     state.week.bonus = (state.week.bonus ?? 0) + step.reward;
@@ -64,7 +64,12 @@ export function recordMilestones(state) {
   return reached;
 }
 
+/** A hard chapter pays a smaller share of every milestone (`rules.rewardShare`), down to praise only. */
+export function milestoneReward(state, step) {
+  return Math.round(step.reward * (CONFIG.scenarios[state.mode]?.rules?.rewardShare ?? 1));
+}
+
 export function milestoneText(step, gated) {
   const news = gated && step.unlock ? ' ' + CONFIG.unlockNews[step.unlock] : '';
-  return step.title + ' · +' + money(step.reward) + '. ' + step.praise + news;
+  return step.title + (step.reward ? ' · +' + money(step.reward) : '') + '. ' + step.praise + news;
 }

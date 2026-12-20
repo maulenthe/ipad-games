@@ -16,8 +16,9 @@ import { initCompany, loanPayment, recordCompanyValue, routeProfit, weakestRoute
 import { initYearReport, settleYearWeek } from './year-report.js';
 import { createProgress } from './progress.js';
 import { createWishes } from './wishes.js';
+import { createSwings } from './swings.js';
 
-export const SAVE_VERSION = 32;
+export const SAVE_VERSION = 33;
 const DAY_EPS = 1e-6; // float drift of the accumulated day counter
 
 function emptyWeek() {
@@ -84,6 +85,7 @@ export function createState(seed = Date.now(), mode = 'free', quietStart = false
     competitionPlan: null,
     rivalBackOn: 0, // day of the player when a beaten rival looks for a new route
     wishes: quietStart && !scenario ? createWishes() : null, // passenger wishes, free game only
+    swings: createSwings(mode), // demand swings, only in chapters with `rules.swings`
     planes: aircraft ? [createPlane(1, aircraft, 0)] : [],
     hubs: [], // city ids with hub status
     nextId: aircraft ? 2 : 1,

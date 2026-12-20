@@ -50,7 +50,7 @@ export function loanPayment(balance) {
 }
 
 export function weeklyLeasing(state) {
-  return state.planes.reduce((sum, plane) => sum + (plane.leased ? weeklyLeaseFee(plane.type) : 0), 0);
+  return state.planes.reduce((sum, plane) => sum + (plane.leased ? weeklyLeaseFee(plane.type, state) : 0), 0);
 }
 
 export function routeProfit({ revenue, fuel, fixed }) {

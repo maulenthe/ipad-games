@@ -22,6 +22,7 @@ import { fanFactor, rewardText, wishesAt, wishText } from './sim/wishes.js';
 import { nextHop } from './sim/network.js';
 import { hangarCost } from './sim/statement.js';
 import { waitingLines } from './sim/queue-symbols.js';
+import { currentSwing, swingText } from './sim/swings.js';
 import { THEME } from './theme.js';
 import { row, exactPrice, routeName, planePreview, signed, details, openDetails } from './panel-kit.js';
 import { rivalCard } from './price-panel.js';
@@ -92,6 +93,14 @@ function modelButton(option, action, ctx, plan = null) {
 }
 
 const euro = n => (n > 0 ? '+' : n < 0 ? '−' : '') + exactPrice(Math.abs(n));
+
+/** The demand swing that touches one of `cities`, as one line: announced ("in 5 Std.") or running ("noch 1 Tag"). */
+function swingNote(state, cities) {
+  const swing = currentSwing(state);
+  if (!swing || !cities.includes(swing.city)) return null;
+  const when = state.lastDay < swing.from ? `in ${span(swing.from - state.lastDay, true)}` : `noch ${span(swing.until - state.lastDay)}`;
+  return el('p', { class: 'route-verdict ' + (swing.factor > 1 ? 'good' : 'warn'), 'data-swing': '' }, `${swingText(swing)} · ${when}`);
+}
 
 /**
  * Buy or lease (Gesellschafter 20.12.: „lohnt es sich?“). The player picks the route first; then both ways show
@@ -260,7 +269,7 @@ export function routePanel(state, routeId, ctx) {
   const dearer = planes.length && plan.unseated && !clears && (!fix || planeLoses(offer)) ? priceFix(state, r) : null;
   const key = JSON.stringify([r.id, offer, dearer?.action.price, fleet.map((p) => [p.id, p.type, p.leased, p.pending?.id, p.refit, p.canMove]), openDetails.has('route'),
     options, wAB, wBA, lw, ctx.confirmClose, demand, weeklySeats, state.development.upgrades, r.price, plan, fullAt, monthNo, monthly, rival, rivalWeeks, diverted,
-    rivalDaysLeft(state)]);
+    rivalDaysLeft(state), currentSwing(state) && state.lastDay]);
   const build = () => {
     const waiting = wAB + wBA;
     // One verdict for the route: do the seats fit the demand?
@@ -281,6 +290,7 @@ export function routePanel(state, routeId, ctx) {
         el('span', { class: 'big' }, int(waiting)), ' warten',
         el('span', { class: 'muted' }, ` · ${int(dist)} km · ${int(demand)} wollen pro Tag fliegen`)),
       el('p', { class: 'route-verdict ' + verdict[0] }, verdict[1]),
+      swingNote(state, [r.a, r.b]),
       dearer ? adviceButton(dearer, true) : null,
       fix ? adviceButton(fix, planeHelps(offer)) : null,
       planes.length ? routeCalc(plan, lw) : null,
@@ -420,7 +430,8 @@ export function airportPanel(state, id, ctx) {
   const ring = routes.length && cityRings(served) < CONFIG.ui.cityRings.length ? ringOffer(state, id) : null;
   const key = JSON.stringify([id, relief?.kind, openDetails.has('airport'), airportLock, hubLock, total, cap, travellers, served, ring, ring && state.cash >= ring.cost, ap.upgrades,
     upgrades.map(u => u.available), waitingRows, state.routes.length, state.planes.length, state.hubs, full, overloadDaysLeft, hub,
-    state.cash >= N.hubCost, bonus, wishes.map(wish => [wish.id, wish.arrived, wish.due - state.lastDay, rewardText(state, wish)]), fans]);
+    state.cash >= N.hubCost, bonus, wishes.map(wish => [wish.id, wish.arrived, wish.due - state.lastDay, rewardText(state, wish)]), fans,
+    currentSwing(state)?.city === id && state.lastDay]);
   const dot = colorIndex => el('i', { class: 'queue-dot' + (colorIndex === null ? ' no-route' : ''),
     style: colorIndex === null ? null : `background:${THEME.routes[colorIndex % THEME.routes.length]}` });
   const build = () => [
@@ -432,6 +443,7 @@ export function airportPanel(state, id, ctx) {
       el('span', { class: 'big' }, int(total)), ' warten',
       el('span', { class: 'muted' }, ` · ${int(cap)} Plätze`)),
     el('div', { class: 'meter' }, el('div', { class: `meter-fill ${full ? 'bad' : total / cap > 0.7 ? 'warn' : ''}`, style: `width:${Math.min(100, (100 * total) / cap)}%` })),
+    swingNote(state, [id]),
     fans ? el('small', { class: 'fan-note' }, `♥ Fans seit einem erfüllten Wunsch: +${Math.round(CONFIG.wishes.fanDemand * 100)}\u00a0% Reisende ab hier.`) : null,
     full ? el('p', { class: 'warn-text' }, overloadDaysLeft === 0
       ? 'Terminal voll. Die Reputation sinkt. ' + fullHint

@@ -618,6 +618,15 @@ export function createRenderer(canvas) {
         ctx.fillText('♥', onRight ? lx + labelWidth + 4 * px : lx - 4 * px, c.y);
         ctx.textAlign = 'left';
       }
+      const swing = state.swings?.current;
+      if (swing?.city === id) { // demand swing: an arrow next to the name, faint while it is only announced
+        const shift = (fanFactor(state, id) > 1 ? 20 : 4) * px;
+        ctx.fillStyle = swing.factor > 1 ? K.goodInk : K.danger;
+        if (state.lastDay < swing.from) ctx.globalAlpha *= 0.45;
+        ctx.textAlign = onRight ? 'left' : 'right';
+        ctx.fillText(swing.factor > 1 ? '▲' : '▼', onRight ? lx + labelWidth + shift : lx - shift, c.y);
+        ctx.textAlign = 'left';
+      }
       ctx.globalAlpha = 1;
 
       const cap = capacity(id, state);

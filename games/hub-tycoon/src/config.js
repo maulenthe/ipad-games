@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.76.0',
+  version: '0.77.0',
 };
 
 const BERLIN_PARIS = {
@@ -11,11 +11,19 @@ const BERLIN_PARIS = {
   cities: ['BER', 'PAR'],
   aircraft: 'turboprop',
   days: 56, // eight weeks take about 7.5 minutes at 1×
-  startCash: 120_000,
+  startCash: 80_000,
   extraCities: 1,
-  passengers: [1_500, 3_200, 5_000],
-  intro: 'Verbinde Berlin mit Paris. Setze den Turboprop aus deinem Hangar ein.',
+  passengers: [4_400, 5_800, 7_000], // lazy play fails, the active bot passes narrowly (tests/hard-chapters.test.js)
+  intro: 'Verbinde Berlin mit Paris. Das Geld ist knapp, Leasing ist teuer, und die Nachfrage schwankt.',
   chapter: { title: 'Erster Linienflug', tools: 'Direktflüge und Turboprops', features: [] },
+  // Hard chapter (Gesellschafter 20.12.): little money, dear leasing, demand that swings.
+  rules: {
+    fare: 0.8, // price war: tickets at 80 % of the normal level
+    leaseRate: 0.1, // share of the price per day of the player (free game: fleet.lease.weeklyRate)
+    rewardShare: 0.25, // share of every milestone reward
+    // Simulation days: 7 = one day of the player. One swing at a time, announced `leadDays` before it starts.
+    swings: { firstDay: 7, everyDays: 8, leadDays: 2, lastDays: 5, up: 1.6, down: 0.55 },
+  },
 };
 
 export const CONFIG = {
@@ -56,11 +64,17 @@ export const CONFIG = {
       cities: ['BER', 'LON', 'PAR'],
       aircraft: 'turboprop',
       days: 112, // 16 weeks, about 15 minutes at 1×
-      startCash: 300_000,
+      startCash: 150_000,
       extraCities: 5,
-      passengers: [12_000, 25_000, 40_000],
-      intro: 'Baue ein tragfähiges Netz aus Berlin, London und Paris. Weitere Städte kommen nach und nach dazu.',
+      passengers: [34_000, 42_000, 50_000],
+      intro: 'Baue ein Netz aus Berlin, London und Paris. Neue Städte kommen dazu. Stelle deine Flugzeuge um, wenn die Nachfrage schwankt.',
       chapter: { title: 'Ein Netz für Europa', tools: 'Umsteigen und größere Flugzeuge', features: ['transfers', 'jets'] },
+      rules: {
+        fare: 0.8,
+        leaseRate: 0.1,
+        rewardShare: 0.25,
+        swings: { firstDay: 7, everyDays: 8, leadDays: 2, lastDays: 5, up: 1.6, down: 0.55 },
+      },
     },
     alpine: {
       name: 'Alpenkreuz',

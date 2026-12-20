@@ -9,6 +9,7 @@ import { isHub, itineraries, nextHop, routeBetween } from './network.js';
 import { cityArrivalText, newConnection, nextCity, openConnection, updateConnection } from './city-rhythm.js';
 import { divertedDemand } from './competition.js';
 import { fanFactor, updateWishes, wishById } from './wishes.js';
+import { swingFactor, updateSwings } from './swings.js';
 
 const D = CONFIG.demand;
 const R = CONFIG.reputation;
@@ -53,7 +54,7 @@ export function uncontestedDemand(state, a, b, price = CONFIG.pricing.normal) {
   const local = (1 + (state.airports[a]?.upgrades.marketing ?? 0) * CONFIG.airports.marketingDemand) * fanFactor(state, a);
   const premium = price > CONFIG.pricing.normal && hasDevelopment(state, 'premium') ? nodes.premium.factor : 1;
   const factor = priceDemand(price) * CONFIG.profiles[state.profile].demand * marketing * premium;
-  return pairVolume(state, a, b) * cityShare(state, a) * growth * rep * factor * local;
+  return pairVolume(state, a, b) * cityShare(state, a) * growth * rep * factor * local * swingFactor(state, a, b);
 }
 
 /** Expected bookings for the player, per week and direction. */
@@ -174,6 +175,7 @@ function unlockNext(state) {
 
 export function dailyUpdate(state) {
   updateWishes(state);
+  updateSwings(state);
   for (const id of state.unlocked) {
     const ap = state.airports[id];
     patience(state, ap, id);

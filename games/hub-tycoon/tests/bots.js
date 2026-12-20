@@ -86,6 +86,22 @@ function activeTurn(state, log, financing = 'buy') {
     const cost = upgradePrice(city, airport.upgrades, 'terminal');
     if (cost !== null && state.cash >= cost + routeCost && act({ type: 'upgradeAirport', city, kind: 'terminal' }, {}).ok) return;
   }
+  // Re-plan: a route with far too many seats gives an aircraft to a route that lacks seats, or returns a leased one.
+  for (const route of state.routes) {
+    const planes = planesOn(state, route).filter(plane => plane.pendingRoute === null);
+    if (planes.length < 2 || coverage(state, route) * (planes.length - 1) / planes.length < 1.15) continue;
+    const plane = planes.find(item => item.leased) ?? planes[0];
+    const short = state.routes.find(other => other !== route && coverage(state, other) < 0.8 && canServe(other, CONFIG.planes[plane.type]));
+    if (short) { act({ type: 'movePlane', planeId: plane.id, routeId: short.id }, {}); return; }
+    if (plane.leased && plane.mode !== 'air') {
+      plane.route = route.id;
+      if (applyAction(state, { type: 'unassignPlane', routeId: route.id }).ok) {
+        const parked = state.planes.find(item => item.route === null && item.leased);
+        if (parked) act({ type: 'sellPlane', planeId: parked.id }, {});
+      }
+      return;
+    }
+  }
   // A lease-first player preserves liquidity and stops taking new contracts once ten planes are flying.
   if (leased && state.planes.length >= 10) return;
   // Grow: every existing route is covered -> open the best new route, otherwise add an aircraft where people wait.
@@ -134,7 +150,23 @@ function overstretchedTurn(state, log) {
   if (idle && state.routes.length) applyAction(state, { type: 'assignPlane', routeId: state.routes[0].id, planeId: idle.id });
 }
 
-const TURNS = { active: activeTurn, passive: passiveTurn, settled: settledTurn, overstretched: overstretchedTurn, idle: () => {} };
+/** „Lease 2 Flugzeuge und warte“ (Gesellschafter 20.12.): first route, starter aircraft, two leased aircraft, then nothing. */
+function lazyTurn(state, log) {
+  if (state.planes.length >= 3) return;
+  if (!state.routes.length) { activeTurn(state, log, 'lease'); return; }
+  // A second start city gets its own route when the money allows it, otherwise the aircraft joins the first route.
+  const candidate = bestNewRoute(state);
+  const fresh = candidate && state.routes.every(route => ![route.a, route.b].includes(candidate.a) || ![route.a, route.b].includes(candidate.b));
+  const signing = planeCosts(state, STARTER).signing;
+  let routeId = state.routes[0].id;
+  if (fresh && state.unlocked.length > 2 && state.routes.length < 2 && state.cash >= routeOpeningCost(state) + signing) {
+    const opened = applyAction(state, { type: 'openRoute', a: candidate.a, b: candidate.b });
+    if (opened.ok) { routeId = opened.routeId; log.push({ type: 'openRoute' }); }
+  }
+  if (applyAction(state, { type: 'addPlane', routeId, planeType: STARTER, leased: true }).ok) log.push({ type: 'addPlane' });
+}
+
+const TURNS = { lazy: lazyTurn, active: activeTurn, passive: passiveTurn, settled: settledTurn, overstretched: overstretchedTurn, idle: () => {} };
 
 /**
  * Play `seconds` of real time at 1×. Returns the state, the cash at the end of every minute,

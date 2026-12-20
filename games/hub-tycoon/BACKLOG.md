@@ -3,13 +3,14 @@
 Regeln: Oberstes Item in „Jetzt“ zuerst. Pro Session **ein** Item fertig und rund (Akzeptanzkriterien erfüllt, Tests grün).
 Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Richtung steht in `VISION.md` → „Richtung 2.0“. Sie ist verbindlich.
 
-## Übergabenotiz (2026-12-20, HT-Reserve, v0.76.0)
+## Übergabenotiz (2026-12-20, HT-Reserve, v0.77.0)
 
-- **Powersprint 20.12.:** Die sieben SOFORT-Aufträge in `FEEDBACK.md` gehen allem vor. Erledigt: (1) Zahlen (v0.74.0), (2) Flugzeugkauf (v0.75.0), (3) Wartende als Punkte (v0.76.0).
-- **v0.76.0 Punkte:** `waitingLines(state, city)` und `queueDots` in `sim/queue-symbols.js` (Gruppe = nächste Route, ohne Route `colorIndex: null`), Layout `queueView(lines, status, cap)` in `queueview.js`, Zeichnen `drawQueue`/`queueDot` in `render.js`, Liste in `airportPanel` (`waitingRows`, höchstens `CONFIG.ui.waitingListRows`). Werte `CONFIG.ui.queueDot…`. Auslegung: „Farbe des Ziels“ = Farbe der Route zum nächsten Halt (Städte haben keine eigene Farbe). `ART.md` angepasst.
-- **v0.75.0 Kauf:** `acquisitionQuote(state, type, route)` rechnet für die gewählte Route, ohne Route `best`/`worst`.
-- **v0.74.0 Zahlen:** `sim/statement.js` ist die einzige Quelle der Berichte. SAVE_VERSION 32. Schranke: `tests/numbers.test.js`.
-- **Bekannt, nicht behoben:** Der Plan einer Route rechnet mit der Nachfrage von heute (Ruf steigt später → mehr Gewinn als angesagt; volle Terminals → bis 35 % weniger).
+- **Powersprint 20.12.:** Erledigt: (1) Zahlen v0.74.0, (2) Flugzeugkauf v0.75.0, (3) Wartende als Punkte v0.76.0, (7) Level 1 und 2 hart v0.77.0. **Offen in `FEEDBACK.md`:** (4) Weniger Information, (5) Karriere mit Liebe, (6) Hangar.
+- **v0.77.0 harte Kapitel:** `rules` je Kapitel in `config.js` (`fare`, `leaseRate`, `rewardShare`, `swings`). Sim: `sim/swings.js` (`state.swings`, täglich `updateSwings`, `swingFactor` in `uncontestedDemand`), `ticketPrice(state, …)` in `flights.js`, `weeklyLeaseFee(type, state)`, `milestoneReward`. SAVE_VERSION 33. UI: Pfeil am Stadtnamen (`render.js`), `swingNote` in `panels.js`. Bots: `lazy` (lease 2 und warte) und Umplanen im aktiven Bot (`tests/bots.js`). Schranke: `tests/hard-chapters.test.js`.
+- **Messung (8 Seeds, Leasing-Bot):** L1 lazy 1.363–1.528 (Pleite), passiv 2.740, aktiv 4.486–6.849. L2 lazy 19.116–21.381, passiv 10.890, aktiv 37.101–48.667. Längste Pause des aktiven Bots 104–112 s (L1) und 60–98 s (L2): das 60-Sekunden-Ziel ist nur teilweise erreicht.
+- **Nicht gemessen:** ob ein Mensch 3 Sterne schafft (kein Bot erreicht sie). Der Kauf-Bot scheitert in beiden Leveln (3.300 und 21.700): Kaufen lohnt sich in 8 bzw. 16 Tagen kaum.
+- **Freies Spiel, Alpenkreuz, Transatlantik** haben die alte, reiche Wirtschaft (aktiver Bot: 7,8 Mio € Umsatz pro Woche). Dieselben Regeln dort brauchen neue Bot-Schranken.
+- **Bekannt:** Der Plan einer Route kennt eine angekündigte Schwankung erst, wenn sie läuft. `sim/statement.js` ist die einzige Quelle der Berichte.
 - **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat. Die Touch-Skripte `tests/*-touch.mjs` kennen Kauf-Fenster und Punkte nicht.
 
 ## Jetzt

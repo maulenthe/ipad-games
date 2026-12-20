@@ -104,6 +104,7 @@ test('the welcome bonus shrinks every day and a late city costs no reputation', 
 
   const active = createNewGame('network', 17);
   const idle = createNewGame('network', 17);
+  for (const state of [active, idle]) state.swings = null; // this test is about the city alone, not about demand swings
   for (const state of [active, idle]) runDays(state, rhythm.firstDay + 2);
   const { dest, due } = active.airports.AMS.connection;
   assert.equal(waitingTotal(active.airports.AMS), 2 * rhythm.passengersPerDay);

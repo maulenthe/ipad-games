@@ -14,10 +14,19 @@ import { initYearReport } from './year-report.js';
 import { cityArrivalText } from './city-rhythm.js';
 import { CITIES } from './geo.js';
 import { createWishes } from './wishes.js';
+import { createSwings } from './swings.js';
 
 const LEGACY_ARRIVALS_PER_DAY = 4; // rhythm saves before v0.40 counted four arrival ticks per day
 
 const STEPS = {
+  // v32 -> v33: demand swings in the first chapters. A running chapter gets its first swing a few days from now.
+  32: (s) => {
+    if (s.swings === undefined) {
+      s.swings = createSwings(s.mode);
+      if (s.swings) s.swings.nextDay += s.lastDay;
+    }
+    return s;
+  },
   // v31 -> v32: the ledger notes purchases, sales and the loan; the year notes rewards; closed routes stay in the report.
   31: (s) => {
     for (const ledger of [s.week, s.month, s.lastWeek, s.lastMonth?.totals]) {

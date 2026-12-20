@@ -11,14 +11,12 @@ test('Europanetz rewards continued growth beyond a settled four-aircraft network
   for (const seed of [1, 3, 7]) {
     const seconds = CONFIG.scenarios.network.days * CONFIG.time.secondsPerDay + 1;
     const settled = playMinutes({ mode: 'network', strategy: 'settled', seed, seconds });
-    const active = playMinutes({ mode: 'network', strategy: 'active', seed, seconds });
-    assert.equal(settled.state.routes.length, 3);
-    assert.equal(settled.state.planes.length, 4);
-    assert.ok(settled.log.every(action => action.t <= 240), 'the settled player stops within four minutes');
-    assert.ok(settled.state.routes.every(route => settled.state.planes.some(plane => plane.route === route.id)));
-    assert.ok(settled.state.over.stars <= 2, 'a settled network does not earn three stars');
-    assert.equal(active.state.over.stars, 3, 'active growth earns three stars');
-    assert.ok(active.state.stats.delivered > settled.state.stats.delivered);
+    const active = playMinutes({ mode: 'network', strategy: 'active', financing: 'lease', seed, seconds });
+    assert.ok(settled.state.routes.length <= 3 && settled.state.planes.length <= 4);
+    assert.ok(settled.log.every(action => action.t <= 600), 'the settled player stops within ten minutes (money is tight)');
+    assert.equal(settled.state.over.stars ?? 0, 0, 'a settled network earns no star in the hard chapter');
+    assert.ok(active.state.over.stars >= 1, 'active growth passes the chapter');
+    assert.ok(active.state.stats.delivered > 1.5 * settled.state.stats.delivered);
     assert.ok(active.cashByMinute.length >= 10 && settled.cashByMinute.length >= 10);
     assert.ok([...active.cashByMinute, ...settled.cashByMinute].every(Number.isFinite));
   }

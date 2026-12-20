@@ -20,8 +20,10 @@ export function planeName(plane) {
   return names[(plane.id * 7) % names.length];
 }
 
-export function weeklyLeaseFee(type) {
-  return Math.round(CONFIG.planes[type].price * CONFIG.fleet.lease.weeklyRate);
+/** Lease rate per day of the player. A chapter can set its own, dearer rate (`rules.leaseRate`). */
+export function weeklyLeaseFee(type, state = null) {
+  const rate = CONFIG.scenarios[state?.mode]?.rules?.leaseRate ?? CONFIG.fleet.lease.weeklyRate;
+  return Math.round(CONFIG.planes[type].price * rate);
 }
 
 export function legFuelCost(state, type, distance) {
@@ -50,7 +52,7 @@ export function planeCosts(state, type) {
   const maintenance = Math.round(model.maintenancePerWeek * factor);
   return {
     purchase: model.price,
-    signing: Math.round(model.price * lease.signingRate), leaseWeek: weeklyLeaseFee(type),
+    signing: Math.round(model.price * lease.signingRate), leaseWeek: weeklyLeaseFee(type, state),
     maintenance,
   };
 }

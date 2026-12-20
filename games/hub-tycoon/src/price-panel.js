@@ -8,7 +8,7 @@ import { money, int, days, span } from './sim/format.js';
 import { priceForecast, rivalChoice } from './sim/route-forecast.js';
 import { queuePlaneOffer, queueSummary } from './sim/price-advice.js';
 import { dearerPercent, rivalDaysLeft, rivalOnRoute, rivalPrice } from './sim/competition.js';
-import { fare } from './sim/flights.js';
+import { ticketPrice } from './sim/flights.js';
 import { row, exactPrice, routeName, planePreview, signed } from './panel-kit.js';
 
 const P = CONFIG.pricing;
@@ -79,7 +79,7 @@ export function rivalCard(state, route, { diverted = null, weeks = null } = {}) 
       planePreview(C.model, 84, rivalPlaneSpriteName, THEME.color.rival),
       el('div', { class: 'rival-tickets' },
         row(C.name, exactPrice(theirs)),
-        row('Dein Ticket', exactPrice(fare(distanceKm(route.a, route.b), route.price, state.profile))))),
+        row('Dein Ticket', exactPrice(ticketPrice(state, distanceKm(route.a, route.b), route.price))))),
     el('small', {}, effect),
     el('div', { class: 'rival-beat', role: 'img', 'aria-label': `${C.beatDays - left} von ${C.beatDays} Tagen geschafft` },
       ...Array.from({ length: C.beatDays }, (_, i) => el('span', { class: i < C.beatDays - left ? 'done' : '' }))),

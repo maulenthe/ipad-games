@@ -225,7 +225,8 @@ test('a version 24 save continues with the new clock and economy without errors'
 });
 
 test('chapters: active play earns three stars, one lonely aircraft does not, idle play earns none', () => {
-  for (const mode of ['scenario', 'network', 'alpine']) {
+  // Berlin–Paris and Europanetz are hard chapters with their own bounds: tests/hard-chapters.test.js.
+  for (const mode of ['alpine']) {
     const seconds = CONFIG.scenarios[mode].days * SECONDS + 30;
     const active = playMinutes({ strategy: 'active', seconds, mode, seed: 3 }).state;
     assert.equal(active.over?.reason, 'scenario', mode);

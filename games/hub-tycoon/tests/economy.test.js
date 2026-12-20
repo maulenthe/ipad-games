@@ -103,7 +103,8 @@ test('the loan is open from the first day: 200,000 € for 20 equal weekly rates
 
 test('balance: active play wins every chapter and the free game, passive play does not', () => {
   const value = ({ state }) => companyValueBreakdown(state).total;
-  for (const mode of ['scenario', 'network', 'alpine']) {
+  // Berlin–Paris and Europanetz are hard chapters with their own bounds: tests/hard-chapters.test.js.
+  for (const mode of ['alpine']) {
     const active = playMinutes({ strategy: 'active', mode, seconds: 1800 });
     const passive = playMinutes({ strategy: 'passive', mode, seconds: 1800 });
     assert.equal(active.state.over.reason, 'scenario', mode);

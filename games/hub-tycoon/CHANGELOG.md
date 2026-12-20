@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.77.0 · 2026-12-20 · Level 1 und 2 sind hart
+
+- **„Leasen und fertig“ geht nicht mehr.** In Berlin–Paris und im Europanetz ist das Geld knapp: Startgeld 80.000 € (vorher 120.000 €) und 150.000 € (vorher 300.000 €). Leasing kostet pro Tag 10 % des Kaufpreises (vorher 4 %). Die Tickets sind 20 % billiger. Meilensteine zahlen ein Viertel.
+- Ein geleastes Flugzeug lohnt sich nur noch, wenn es gut gefüllt ist. Wer in Berlin–Paris zwei Flugzeuge least und wartet, ist nach wenigen Tagen pleite.
+- **Die Nachfrage schwankt.** Etwa jede Minute trifft eine „Messe“ (+60 % Reisende) oder eine „Flaute“ (−45 %) eine deiner Städte. Das Spiel kündigt sie vorher an. Ein grüner oder roter Pfeil steht neben dem Stadtnamen, die Fenster von Stadt und Route nennen die Dauer. Du antwortest mit Sitzen (Flugzeug verschieben, in den Hangar stellen, leasen) oder mit dem Ticketpreis.
+- **Neue Sternziele:** Berlin–Paris 4.400 / 5.800 / 7.000 Passagiere (vorher 1.500 / 3.200 / 5.000). Europanetz 34.000 / 42.000 / 50.000 (vorher 12.000 / 25.000 / 40.000).
+- Gemessen mit Bots (8 Partien je Level): „Lease 2 Flugzeuge und warte“ schafft 1.400–1.500 von 4.400 und 19.000–21.000 von 34.000. Der aktive Bot schafft 4.500–6.800 und 37.000–49.000: immer einen Stern, oft zwei, nie drei.
+- Alpenkreuz, Transatlantik und das Freie Spiel sind unverändert.
+
 ## v0.76.0 · 2026-12-20 · Wer wartet, und wohin?
 
 - **Wartende sind jetzt Punkte in der Farbe ihrer Route.** Ein Punkt = 10 Wartende. Die Punkte stehen in Fünfer-Reihen wie die Augen eines Würfels: Zwei volle Reihen sind 100 Wartende. Ein offener Punkt steht für weniger als 10.
