@@ -536,6 +536,7 @@ export function createUI(root, handlers) {
   let openFor = null; // label of the wave the open state belongs to
   let autoFor = null; // label of the wave whose ✗ opened the preview by itself
   let finaleFor = null; // SL-Lead 12.12.: label of the wave whose lost finale opened the preview
+  let aheadFor = null; // … and of the wave whose warning „Welle N: Flieger“ opened it
   let steerFor = null; // QA-Spaß 06.12.: label of the wave whose ★ question opened the preview
   // QA 2026-12-01: only one panel on the right. While a building panel is open, the preview is one line
   // above the wave button; a tap closes the panel and shows the whole preview again.
@@ -1354,10 +1355,10 @@ export function createUI(root, handlers) {
     /** cover: { seconds, low, route } from coverageHint (QA 2026-12-01: "In Reichweite 12 s je Gegner") or null. */
     /** more: { count, diff, ratio } from countChange (QA 2026-12-01: „Gegner 34 (+6)“, more enemies need more ammo) or null. */
     /** supply: { ok, text } from supplyCheck/supplyLine (QA 2026-12-01: the preview warns about the supply, too) or null. */
-    setPreview(label, items, piers = null, ratio = null, cover = null, more = null, supply = null, steer = null, finale = null) {
-      previewArgs = [label, items, piers, ratio, cover, more, supply, steer, finale];
+    setPreview(label, items, piers = null, ratio = null, cover = null, more = null, supply = null, steer = null, finale = null, ahead = null) {
+      previewArgs = [label, items, piers, ratio, cover, more, supply, steer, finale, ahead];
       const sec = coverSeconds(cover);
-      const key = JSON.stringify([label, items, piers, ratio, sec, cover?.low, cover?.level, cover?.advice, cover?.route, cover?.gold, cover?.ammoFix, cover && String(cover.checked), more, supply, steer, finale, previewMore]);
+      const key = JSON.stringify([label, items, piers, ratio, sec, cover?.low, cover?.level, cover?.advice, cover?.route, cover?.gold, cover?.ammoFix, cover && String(cover.checked), more, supply, steer, finale, ahead, previewMore]);
       if (key === lastPreview) return;
       lastPreview = key;
       // UX-Pass U4: one line „Welle 10 · 36 Läufer · ✓ hält“; a new wave starts folded, ✗ opens it once.
@@ -1368,6 +1369,7 @@ export function createUI(root, handlers) {
       if (steer && steerFor !== label) { steerFor = label; previewOpen = true; }
       // SL-Lead 12.12. (QA-Spaß Nordlager: „Die Vorschau sagt ✓ hält – ich glaube ihr“): a lost finale opens it once, too.
       if (finale?.level === 'low' && finaleFor !== label) { finaleFor = label; previewOpen = true; }
+      if (ahead && aheadFor !== label) { aheadFor = label; previewOpen = true; } // Flugzeuge erklären: the warning one wave before opens it once
       miniData = items?.length ? { label, count: previewCount(items), boss: items.some((it) => CONFIG.enemies[it.type]?.boss), fresh: items.find((it) => it.fresh)?.type ?? null, verdict } : null;
       syncMini();
       if (!items || !items.length) { preview.classList.add('hidden'); return; }

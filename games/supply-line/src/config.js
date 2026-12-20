@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.373.0',
+  version: '0.374.0',
 };
 
 export const CONFIG = {
@@ -517,6 +517,9 @@ export const CONFIG = {
   // QA-SOFORT 17.12. (Kohlental W11): „Luftschutz n von ≈m“ tries at most this many extra guards (src/airneed.js)
   airNeed: { maxExtra: 6 },
   // chainMax: depots the thaw card (Eisgang) counts for the way back – more than the map shows at once.
+  // Flugzeuge erklären (Gesellschafter 20.12., airlesson.js): the lesson opens when the first air wave of the match is
+  // one of the next `ahead` waves (Kohlental: with the air route, after wave 9); finder: its frame on the map in tiles.
+  airLesson: { ahead: 2, finder: 3 },
   // Wellen-Aufträge (Gesellschafter 20.12., sim/orders.js): one small order before every wave from `fromWave` on.
   // kinds: order of the offers. stock: the HQ holds `gain` units more of the main ammo at the end of the wave than
   // before it (at least `min`), offered while that fits into `room` of the HQ store – the chain must make more than

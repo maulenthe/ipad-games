@@ -74,6 +74,7 @@ import { createDryTowers } from './drytowers.js';
 import { createMapFocus } from './mapfocus.js';
 import { createNeedFlow } from './needflow.js';
 import { createOrderLine, orderModel, rewardText } from './orderline.js';
+import { createAirLesson, airAhead } from './airlesson.js';
 import { flagPose, arrowLoud, goldShown, homeCount, homeProgress } from './heldfx.js';
 
 applyTheme(document.documentElement);
@@ -142,7 +143,7 @@ const camView = createCamView(cam, { now: () => ({ state, selectedId }) }); // C
 const { view, rectOf, freeArea, resetCamera, hudCover, gapLabelBox, frameNet, revealSelection, revealAir, glideTo, stepGlide, startIntro } = camView;
 // Code-Atlas Scheibe 25: tutorial steps, coach card, route view and the seen tips live in coachflow.js.
 const coach = createCoachFlow({ now: () => ({ state, meta, tool, speed, ghost }), ui: () => ui, cam, camView, dispatch: (a) => dispatch(a),
-  saveMeta: () => saver.saveMeta(meta), dropTool: () => { tool = null; }, playedBefore: () => playedBefore() });
+  saveMeta: () => saver.saveMeta(meta), dropTool: () => { tool = null; }, playedBefore: () => playedBefore(), lessonOpen: () => airLesson.open() });
 const { active: tutorialActive, set: setTutorial, markTipSeen, update: updateTutorial } = coach;
 // Code-Atlas Scheibe 36: the moment of a held wave (light, coins, report, homes) lives in heldmoment.js.
 const held = createHeldMoment({ state: () => state, cam, ui: () => ui });
@@ -349,10 +350,12 @@ const ui = createUI(document.getElementById('ui'), {
   onTipClose(id) { markTipSeen(id); },
   goalText: (g) => goalText(state, g), // Code-Umbau Scheibe 10: goalview.js
   onCoachNext() {
+    if (airLesson.next()) return; // the flyer lesson shares the coach card
     if (typeof meta.tutorial !== 'number' || !stepAt(meta.tutorial)?.next) return;
     setTutorial(meta.tutorial + 1);
   },
   onCoachSkip() {
+    if (airLesson.skip()) return;
     setTutorial('done');
     ui.showToast(t('Tutorial übersprungen. Du startest es im Menü neu.'), 2600);
   },
@@ -810,6 +813,16 @@ const focus = createMapFocus({ state: () => state, tool: () => tool, pick, pinGh
 const needFlow = createNeedFlow(document.getElementById('ui'), { state: () => state, cam, glideTo, pick, fixCause: (id) => focus.fixCause(id) });
 
 const orderLine = createOrderLine(document.getElementById('ui')); // Wellen-Aufträge: the order of the wave, one HUD line
+// Flugzeuge erklären (Gesellschafter 20.12.): three guided steps before the first air wave a player meets (airlesson.js).
+const airLesson = createAirLesson({ state: () => state, seen: (k) => !!meta.tipsSeen[k], markSeen: (k) => markTipSeen(k), ui: () => ui,
+  blocked: () => tutorialActive() || isOver(state) || ui.isModalOpen() || ui.cardOpen() || ui.isTitleOpen(),
+  rectOf: ([c, r, w, h]) => { const a = worldToScreen(cam, c * T, r * T); return { x: a.x, y: a.y, w: w * T * cam.zoom, h: h * T * cam.zoom }; },
+  glide: (x, y) => focus.glideFree(x, y),
+  build: (pole) => {
+    if (!isUnlocked(state, pole.tower)) ui.openResearch(def(pole.tower).tech);
+    else if (pole.air) focus.onSupply(pole); // the tower (or the depot first) pinned at the air line, as „Flak ›“ in the preview
+    else pick({ tool: pole.tower, ghost: null, selectedId: null });
+  } });
 
 // Code-Atlas Scheibe 4a: the info panel models live in infomodel.js; main.js lends them the running match.
 const info = createInfoModel({
@@ -908,7 +921,7 @@ function updateLearn() {
   learnKey = key;
   if (silent || tutorialActive()) return;
   const stage = learnStages(state).filter((st) => state.learned[st.id]).pop();
-  if (stage) {
+  if (stage && !airLesson.replaces(state, stage.id)) { // the flyer lesson says „Neu: Flieger“ in three guided steps
     if (stage.slopeFlash || (state.mapId === 'bergpass' && stage.id === 'pass')) slopeFlashAt = performance.now() / 1000;
     ui.showUnlock(stageTip(state, stage), researchFirst(stage) ?? stageReserve(state, stage, recipeTime));
   }
@@ -1065,7 +1078,7 @@ function updateWaveButton() {
     defeat.note();
     const sp = locked ? null : withJump(supplyPreview(state));
     previewPin = !!sp?.pole?.pin; // POLISH QA 17.12.: the first-step tips wait while this button stands (hints.js PIN_QUIET)
-    ui.setPreview(t('Welle {n}', { n: state.wave + 1 }), fresh.mark(wavePreview(state.wave + 1, piers ? piers.length : 1, state)), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), advise() ? coverView() : plainCover(coverView()), countChange(state.wave + 1, state), sp, steer.steerPreview(state), finalePreview());
+    ui.setPreview(t('Welle {n}', { n: state.wave + 1 }), fresh.mark(wavePreview(state.wave + 1, piers ? piers.length : 1, state)), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), advise() ? coverView() : plainCover(coverView()), countChange(state.wave + 1, state), sp, steer.steerPreview(state), finalePreview(), locked ? null : airAhead(state));
   } else if (state.phase === 'wave') {
     // Spielgefühl (v0.46.0): the bar fills as the wave melts; a tap shows the enemy closest to the gate.
     const p = waveProgress(state);
@@ -1146,6 +1159,7 @@ function updateUI() {
   if (boss) watch.bossEntrance(boss);
   updateBanner(!!boss);
   updateTutorial();
+  airLesson.update();
 
   // POLISH QA 16.12. (Kohlental W10, two taps after a build without an answer): grey while the button takes no call.
   const busy = state.phase === 'build' && ['wait', 'settle'].includes(callGate(state, callForecast(), undefined, fc.key));

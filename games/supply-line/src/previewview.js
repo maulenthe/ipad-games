@@ -10,11 +10,11 @@ import { enemyIcon, jumpBadge, keepBar, needBarEl, COVER_ADVICE, PREVIEW_MORE, p
 const condLine = (supply) => (supply.cond ? [el('small', {}, supply.cond)] : []);
 
 /**
- * args: the arguments of ui.setPreview [label, items, piers, ratio, cover, more, supply, steer, finale].
+ * args: the arguments of ui.setPreview [label, items, piers, ratio, cover, more, supply, steer, finale, ahead].
  * open: the „Details“ part is open. onFold: a tap on the head. onMore: a tap on „Details“.
  * Returns { split, nodes } (split: several fronts, one count column each).
  */
-export function previewNodes([label, items, piers, ratio, cover, more, supply0, steer, finale], { handlers, open, onFold, onMore }) {
+export function previewNodes([label, items, piers, ratio, cover, more, supply0, steer, finale, ahead], { handlers, open, onFold, onMore }) {
   // QA-Spaß 13.12.: beside a finale that does not hold clean, the forecast names its scope („Diese Welle: ✓ hält“).
   const supply = supply0 && finale && finale.level !== 'ok' ? { ...supply0, text: scopedHead(supply0.text) } : supply0;
   const sec = coverSeconds(cover);
@@ -67,6 +67,9 @@ export function previewNodes([label, items, piers, ratio, cover, more, supply0, 
       // Clean-Pass 2026-12-03 (QA): what the new type does and its counter, once, under its row.
       return it.line ? [chip, el('small', { class: 'new-line' }, it.line)] : [chip];
     }),
+    // Flugzeuge erklären (Gesellschafter 20.12.): one wave before the first air wave the preview warns – „Flieger · Welle 11“.
+    ...(ahead ? [el('span', { class: 'chip is-new ahead' }, enemyIcon(ahead.type), el('span', { class: 'nm' }, CONFIG.enemies[ahead.type].name, el('em', { class: 'new' }, t('Welle {n}', { n: ahead.ahead })))),
+      el('small', { class: 'new-line' }, ahead.line)] : []),
     // QA 2026-12-01: supply is the core of the game – did the ammo last in the last wave?
     // Spielgefühl (v0.65.0): with empty towers the line is a button – „Zeigen ›“ marks them on the map.
     ...(supply ? [supply.show

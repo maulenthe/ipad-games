@@ -1,7 +1,7 @@
 // Wellen-Aufträge (Gesellschafter 20.12.): before every wave the match hands out one small order for that wave, fitted
 // to the map and the state of the network. Met = a small reward (gold or research points), missed = nothing lost.
 // Every order asks for a choice: more chain or more defence.
-//   stock – „Beende die Welle mit 40 Bolzen im HQ“: more of the main ammo in the HQ stores than today (the chain
+//   stock – „Lagere 40 Bolzen im HQ“: more of the main ammo in the HQ stores than today (the chain
 //           must make more than the towers fire)
 //   clean – „Halte die Welle ohne Verlust“: no life lost in the wave
 //   kills – „Dampfmörser: besiege 6 Gegner“: kills of the tower type the player uses least (a second chain)

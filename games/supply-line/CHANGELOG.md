@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.374.0 – 2026-12-20 · Flieger in drei Schritten erklärt
+- **Geführte Lektion vor den ersten Fliegern:** Zwei Wellen bevor zum ersten Mal Flieger kommen (Kohlental: nach Welle 9), führt dich die Karte links unten durch drei kurze Schritte, jeder mit Bild und einem Rahmen auf der Karte. 1. „Neu: Flieger“: Sie fliegen über die rote Strichlinie, nicht über den Pfad. 2. Welche Türme sie treffen und welche nur den Boden treffen. 3. Was du baust und was dieser Turm braucht, z. B. „Flakwerk macht Schrapnell aus Gas + Eisen“. Der letzte Knopf („Armbrust ›“ oder „Flak ›“) wählt den Turm und legt ihn an die Linie. Der Countdown wartet, solange die Lektion offen ist.
+- Die Lektion kommt einmal auf einer Karte ohne Flak und einmal auf der ersten Karte mit Flak. „Überspringen“ beendet sie. Auf dem Kohlental ersetzt sie beim ersten Mal die Text-Karte „Neu: Flieger“.
+- **Warnung in der Wellen-Vorschau:** Eine Welle vor den ersten Fliegern steht in der Vorschau eine Zeile „Flieger · Welle 11“ mit dem Rat in wenigen Worten. Die Vorschau klappt dafür einmal auf.
+- **Auftrag kürzer:** Der Vorrat-Auftrag heißt jetzt „Lagere 40 Bolzen im HQ“. Vorher war der Text in der Zeile abgeschnitten.
+- Regeln, Gegner und Balance bleiben gleich.
+
 ## v0.373.0 – 2026-12-20 · Jede Welle hat einen Auftrag
 - **Wellen-Aufträge:** Ab Welle 2 bekommst du vor jeder Welle einen kleinen Auftrag für diese Welle. Er steht oben links als eine Zeile mit Balken und Belohnung. Es gibt vier Arten: „Halte die Welle ohne Verlust“, „Kein Turm steht leer“, „Beende die Welle mit 40 Bolzen im HQ“ und „Dampfmörser: besiege 6 Gegner“ (für die Turmart, die du am wenigsten nutzt).
 - **Belohnung:** Erfüllst du den Auftrag, bekommst du am Ende der Welle etwas Gold (Welle 2: 20, Welle 10: 40) oder Forschungspunkte (Vorrat im HQ: Welle 2: 11 FP). Das ist weniger als die Wellen-Prämie, aber du merkst es. Verfehlst du den Auftrag, verlierst du nichts.

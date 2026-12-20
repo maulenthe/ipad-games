@@ -3,7 +3,7 @@ import { CONFIG } from './config.js';
 import { keyParts } from './tutorial.js';
 import { t } from './i18n.js';
 import { el } from './dom.js';
-import { iconCanvas, rectsMeet } from './uiparts.js';
+import { iconCanvas, enemyIcon, rectsMeet } from './uiparts.js';
 
 /** Builds the coach elements into root. handlers: onCoachNext, onCoachSkip. */
 export function createCoach(root, handlers) {
@@ -163,8 +163,9 @@ export function createCoach(root, handlers) {
     setTimeout(() => box.remove(), AT.sparkLife * 1000 + 50);
   }
   function drawSign(sign) {
-    coachSign.className = `coach-sign${sign ? (sign.kind === 'building' ? '' : ` ${sign.kind}`) : ' hidden'}`;
-    coachSign.replaceChildren(...(sign?.kind === 'building' ? [iconCanvas(sign.type, 22)] : []));
+    const pic = sign?.kind === 'building' || sign?.kind === 'enemy'; // a drawn picture; other kinds are CSS signs
+    coachSign.className = `coach-sign${sign ? (pic ? '' : ` ${sign.kind}`) : ' hidden'}`;
+    coachSign.replaceChildren(...(sign?.kind === 'building' ? [iconCanvas(sign.type, 22)] : sign?.kind === 'enemy' ? [enemyIcon(sign.type, 22)] : []));
   }
   return { coach, setCoach, corners, armPx, AT };
 }

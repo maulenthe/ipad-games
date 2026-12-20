@@ -184,7 +184,7 @@ test('HUD line: German and English words for every kind, the count only in its w
   assert.equal(orderModel(s), null);
   s.buildings.find((b) => b.type === 'hq').store.bolts = 12;
   s.order = { wave: 2, kind: 'stock', good: 'bolts', need: 40, got: 0, failed: false, done: false, reward: { fp: 11 } };
-  assert.deepEqual(orderModel(s), { key: '2|stock|wait|12/40', text: 'Beende die Welle mit 40 Bolzen im HQ', pay: '+11 FP', share: 0.3, state: 'wait', count: '12/40' });
+  assert.deepEqual(orderModel(s), { key: '2|stock|wait|12/40', text: 'Lagere 40 Bolzen im HQ', pay: '+11 FP', share: 0.3, state: 'wait', count: '12/40' });
   s.order = { wave: 2, kind: 'kills', tower: 'crossbow', need: 5, got: 0, failed: false, done: false, reward: { gold: 15 } };
   assert.equal(orderModel(s).count, '', 'a kills order counts only in its wave');
   s.phase = 'wave'; s.wave = 2; s.order.got = 2;
@@ -197,6 +197,6 @@ test('HUD line: German and English words for every kind, the count only in its w
   assert.equal(orderText({ kind: 'clean' }), 'Halte die Welle ohne Verlust');
   assert.equal(orderText({ kind: 'fed' }), 'Kein Turm steht leer');
   assert.equal(rewardText({ gold: 20 }), '+20 Gold');
-  for (const de of ['Beende die Welle mit {n} {good} im HQ', '{tower}: besiege {n} Gegner', 'Kein Turm steht leer', 'Halte die Welle ohne Verlust', 'Auftrag', 'verfehlt',
+  for (const de of ['Lagere {n} {good} im HQ', '{tower}: besiege {n} Gegner', 'Kein Turm steht leer', 'Halte die Welle ohne Verlust', 'Auftrag', 'verfehlt',
     '+{n} FP', '+{n} Gold', 'Auftrag erfüllt: {pay}', 'Kein Auftrag erfüllt']) assert.ok(EN.text[de], `English for „${de}“`);
 });

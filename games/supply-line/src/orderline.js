@@ -5,9 +5,9 @@ import { t } from './i18n.js';
 import { el } from './dom.js';
 import { orderProgress, hqStock } from './sim/orders.js';
 
-/** „Beende die Welle mit 40 Bolzen im HQ“ – what order o asks for, one short line. */
+/** „Lagere 40 Bolzen im HQ“ – what order o asks for, one short line. */
 export function orderText(o) {
-  if (o.kind === 'stock') return t('Beende die Welle mit {n} {good} im HQ', { n: o.need, good: CONFIG.goods[o.good].name });
+  if (o.kind === 'stock') return t('Lagere {n} {good} im HQ', { n: o.need, good: CONFIG.goods[o.good].name });
   if (o.kind === 'kills') return t('{tower}: besiege {n} Gegner', { tower: CONFIG.buildings[o.tower].name, n: o.need });
   if (o.kind === 'fed') return t('Kein Turm steht leer');
   return t('Halte die Welle ohne Verlust');

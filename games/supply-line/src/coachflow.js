@@ -2,7 +2,7 @@
 // the countdown hold in sync, feeds the coach card and runs the route view of step 1 (Art 2026-12-01).
 // createCoachFlow(host) → { active, set, markTipSeen, update, fresh }
 //   host: { now: () => ({ state, meta, tool, speed, ghost }), ui: () => ui, cam, camView, dispatch, saveMeta,
-//           dropTool, playedBefore }
+//           dropTool, playedBefore, lessonOpen? }
 //   fresh(): a new match – the route view ends, the finder waits for the HQ lamp again (ART O2).
 import { CONFIG } from './config.js';
 import { isOver } from './sim/state.js';
@@ -58,10 +58,12 @@ export function createCoachFlow(host) {
     const ui = host.ui();
     if (!active()) {
       if (routeView !== null) leaveRouteView(); // „Überspringen“ in step 1
-      ui.setCoach(null);
+      // Flugzeuge erklären (20.12.): the flyer lesson uses the coach card after the tutorial – it sets the card itself.
+      const lesson = !!host.lessonOpen?.();
+      if (!lesson) ui.setCoach(null);
       // QA 2026-11-30: a new stage card is read in the build phase – the countdown stands until „Verstanden“.
       // Erstspieler-Pass 2026-12-03: in the guided first match the countdown always waits for the player.
-      const hold = state.phase === 'build' && (ui.stagePending() || (CONFIG.tutorial.guided.hold && isGuided(meta.stars, state)));
+      const hold = state.phase === 'build' && (lesson || ui.stagePending() || (CONFIG.tutorial.guided.hold && isGuided(meta.stars, state)));
       if (hold !== !!state.hold) dispatch({ type: 'hold', on: hold });
       return;
     }
