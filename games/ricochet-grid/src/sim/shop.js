@@ -40,7 +40,7 @@ function pickModule(state) {
   return ids[ids.length - 1];
 }
 
-export function offerCount(state) { return CONFIG.shop.offers + (state.rt.m.offers || 0); }
+export function offerCount(state) { return Math.max(2, CONFIG.shop.offers + (state.rt.m.offers || 0)); }
 
 /** Fills the offers. A locked offer stays where it is. */
 export function rollShop(state) {

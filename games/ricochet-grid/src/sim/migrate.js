@@ -10,6 +10,8 @@ const STEPS = {
     shop: { ...s.shop, offers: s.shop.offers.map(o => ({ kind: 'unit', ...o })) } }),
   // v4: skill tree and mirror walls.
   3: (s) => ({ ...s, tree: {}, bands: [] }),
+  // v5: the module "Letztes Licht" remembers that it has saved the core.
+  4: (s) => ({ ...s, revived: false }),
 };
 
 export function migrate(data) {

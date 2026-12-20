@@ -45,7 +45,9 @@ export function goodBot(prefer = ['orbiter', 'weaver', 'hunter', 'gunner', 'shut
       const parts = units.filter(({ o }) => owned(state, o.type)).sort((a, b) => prefer.indexOf(a.o.type) - prefer.indexOf(b.o.type));
       // A module is worth it when the board is standing and the module has a keyword of the board (or none: pure power).
       const have = tags();
+      // It never takes a module that costs a large part of the core or an offer of the shop.
       const mods = open.filter(({ o }) => o.kind === 'mod' && state.units.length >= 4 && o.type !== 'loan' && o.type !== 'stock'
+        && !((CONFIG.modules[o.type].fx.coreHp || 0) < -12) && !((CONFIG.modules[o.type].fx.offers || 0) < 0)
         && (CONFIG.modules[o.type].tags.length === 0 || CONFIG.modules[o.type].tags.some(t => have.has(t) || t === 'kern' || t === 'licht')));
       const pick = fresh[0] ?? parts[0] ?? mods[0];
       // The tree takes what is left on a full board: power first, then interest (cheap nodes first).

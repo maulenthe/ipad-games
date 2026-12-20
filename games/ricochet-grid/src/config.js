@@ -2,7 +2,7 @@
 // Distances are field pixels (the field is 1200 × 840), speeds are pixels per second, times are seconds.
 
 export const CONFIG = {
-  version: '0.6.0',
+  version: '0.6.5',
   tickRate: 60,
 
   field: { w: 1200, h: 840, cell: 40 },
@@ -100,7 +100,7 @@ export const CONFIG = {
   swarmClump: 6,        // swarm enemies arrive in clumps of this size
   swarmSpread: 34,      // radius of one clump
   hpGrowth: 0.06,       // enemy life grows by this share per wave after wave 1 …
-  hpGrowth2: 0.0098,     // … plus this share times the square of the waves passed
+  hpGrowth2: 0.009,     // … plus this share times the square of the waves passed
   speedGrowth: 0.005,   // enemies walk faster by this share per wave after wave 1
   bossGrowth: 0.5,      // bosses use this share of the growth (their life is set by hand)
   slowShare: 0.5,       // pulsar IV: enemies walk at this share of their speed …
@@ -152,7 +152,7 @@ export const CONFIG = {
     licht: { name: 'Licht', at: [2, 4, 6], fx: 'waveLight', values: [2, 5, 9], text: 'Licht je Welle', flat: true },
   },
 
-  // Modules: one advantage, often a price. rarity 0 common · 1 rare · 2 epic. fx = effect deltas (sim/mods.js).
+  // Modules: one advantage, often a price. rarity 0 common · 1 rare · 2 epic · 3 legendary. fx = effect deltas (sim/mods.js).
   // once = the player can own it only once.
   modules: {
     spring: { name: 'Federrahmen', tags: ['abprall'], rarity: 0, price: 14, fx: { 'speed.abprall': 0.2, 'dmg.abprall': -0.1 }, text: 'Abpraller +20 % Tempo, −10 % Schaden.' },
@@ -181,14 +181,34 @@ export const CONFIG = {
     loan: { name: 'Kredit', tags: ['licht'], rarity: 0, price: 0, fx: {}, text: 'Sofort +40 Licht. 10 Wellen lang −6 je Welle.' },
     stock: { name: 'Aktie', tags: ['licht'], rarity: 1, price: 20, fx: {}, text: 'Wert schwankt je Welle: −20 bis +35 %.' },
     magnet: { name: 'Magnet', tags: ['licht'], rarity: 0, price: 12, fx: { collect: 0.6 }, text: 'Sammel-Radius +60 %.' },
+    // v0.6.5 – path shape and bounce effects.
+    curve: { name: 'Kurve', tags: ['abprall'], rarity: 1, price: 20, once: true, fx: { curve: 0.55, 'dmg.abprall': 0.15 }, text: 'Abpraller fliegen Kurven. +15 % Schaden.' },
+    seeker: { name: 'Zielsuche', tags: ['abprall'], rarity: 1, price: 22, fx: { homing: 0.5, 'speed.abprall': -0.1 }, text: 'Abpraller lenken zu Gegnern. −10 % Tempo.' },
+    stack: { name: 'Aufladung', tags: ['abprall'], rarity: 1, price: 22, once: true, fx: { stack: 0.3 }, text: 'Je Abprall +30 % auf den nächsten Stoß (bis 4).' },
+    twin: { name: 'Zwillingsfunke', tags: ['abprall', 'schuss'], rarity: 2, price: 30, once: true, fx: { twin: 5 }, text: 'Jeder Abprall wirft zwei Funken nach vorn.' },
+    echo: { name: 'Echo', tags: ['schuss'], rarity: 1, price: 24, fx: { echo: 0.25 }, text: 'Jeder vierte Schuss des Schützen fällt doppelt.' },
+    scope: { name: 'Fernrohr', tags: ['schuss'], rarity: 0, price: 14, fx: { range: 0.3, rate: -0.1 }, text: '+30 % Reichweite, −10 % Feuerrate.' },
+    tinder: { name: 'Zunder', tags: ['spur'], rarity: 2, price: 28, once: true, fx: { wallSlow: 1 }, text: 'Lichtwände bremsen Gegner 1 s lang.' },
+    resonance: { name: 'Resonanz', tags: ['orbit'], rarity: 1, price: 20, fx: { pulseR: 0.25, 'speed.orbit': -0.1 }, text: 'Schockwellen 25 % weiter. Orbit −10 % Tempo.' },
+    bulwark: { name: 'Bollwerk', tags: ['kern'], rarity: 2, price: 26, once: true, fx: { coreHp: 20, 'speed.all': -0.08 }, text: 'Kern +20 Integrität. Alles −8 % Tempo.' },
+    rim: { name: 'Goldrand', tags: ['licht'], rarity: 2, price: 26, once: true, fx: { edgeLight: 1 }, text: 'Gegner nah am Rand lassen +1 Licht fallen.' },
+    tithe: { name: 'Zehnt', tags: ['licht'], rarity: 1, price: 18, once: true, fx: { interestPer: 2, waveLight: -1 }, text: 'Zins schon je 8 Licht. −1 Licht je Welle.' },
+    sale: { name: 'Schlussverkauf', tags: ['licht'], rarity: 1, price: 16, once: true, fx: { discount: 0.12, offers: -1 }, text: 'Alles 12 % billiger. Ein Angebot weniger.' },
+    insurance: { name: 'Versicherung', tags: ['licht'], rarity: 0, price: 12, fx: { insure: 4 }, text: '+4 Licht nach einer Welle mit Kern-Treffer.' },
+    // Legendary (rarity 3): one of a kind, late in a run.
+    lastlight: { name: 'Letztes Licht', tags: ['kern'], rarity: 3, price: 40, once: true, fx: { revive: 1 }, text: 'Einmal fällt der Kern nicht. Er schlägt zurück.' },
+    glass: { name: 'Glaskanone', tags: [], rarity: 3, price: 38, once: true, fx: { 'dmg.all': 0.5, coreHp: -50 }, text: 'Alles +50 % Schaden. Kern −50.' },
+    jackpot: { name: 'Hauptgewinn', tags: ['licht'], rarity: 3, price: 36, once: true, fx: { wagerLight: 1, coreHp: -15 }, text: 'Wette: +100 % Licht mehr. Kern −15.' },
     overclock: { name: 'Übertakt', tags: [], rarity: 2, price: 30, once: true, fx: { 'dmg.all': 0.2, 'speed.all': 0.2, coreHp: -25 }, text: 'Alles +20 % Schaden und Tempo. Kern −25.' },
   },
   loan: { gain: 40, pay: 6, waves: 10 },
   stock: { low: 0.8, high: 1.35 },
-  // Weight of each rarity in the shop: base + perWave × wave (epic from wave 4).
-  rarity: [{ base: 100, perWave: 0 }, { base: 14, perWave: 4 }, { base: -6, perWave: 2 }],
-  bounce: { shockRadius: 70, boostTime: 1, dynamoEvery: 20, afterLife: 1 },
-  core: { r: 30, hp: 100, thornsRadius: 150, surgeBelow: 0.3 },
+  // Weight of each rarity in the shop: base + perWave × wave (epic from wave 4, legendary from wave 9).
+  rarity: [{ base: 100, perWave: 0 }, { base: 14, perWave: 4 }, { base: -6, perWave: 2 }, { base: -12, perWave: 1.5 }],
+  bounce: { shockRadius: 70, boostTime: 1, dynamoEvery: 20, afterLife: 1, stackMax: 4,
+    twinSpread: 0.45, twinSpeed: 460, twinLife: 0.7 },
+  core: { r: 30, hp: 100, thornsRadius: 150, surgeBelow: 0.3, reviveShare: 0.25, reviveBlast: 80, reviveRadius: 320 },
+  edgeBand: 130,        // module "Goldrand": this close to the frame counts as "at the rim"
 
   // Level-up: collected light is experience. Level n costs base + step × n. Each level: 1 of 3 cards, free.
   level: { base: 14, step: 10, cards: 3 },

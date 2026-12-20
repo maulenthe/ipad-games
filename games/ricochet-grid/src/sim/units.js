@@ -3,6 +3,7 @@ import { CONFIG } from '../config.js';
 import { emit } from './events.js';
 import { lineReach, eightPoint } from './state.js';
 import { hurt } from './enemies.js';
+import { random } from '../engine/rng.js';
 
 const DT = 1 / CONFIG.tickRate;
 const { w: W, h: H } = CONFIG.field;
@@ -59,6 +60,11 @@ function bounced(state, u, slot, side, x, y) {
   if (u.type === 'runner' && u.tier === MAX) u.hot = true;
   if (def.tags.includes('abprall')) { // modules with the keyword "Abprall" answer every bounce
     if (m.bounceBoost) u.boost = CONFIG.bounce.boostTime * CONFIG.tickRate;
+    if (m.stack && rt.stacks[slot] < CONFIG.bounce.stackMax) rt.stacks[slot]++;
+    if (m.twin) { // Zwillingsfunke: two sparks fly on, left and right of the new course
+      const B = CONFIG.bounce, ang = def.path === 'line' ? u.ang + Math.PI : Math.atan2(u.vy, u.vx);
+      for (let k = -1; k <= 1; k += 2) fire(state, u.x, u.y, ang + k * B.twinSpread, B.twinSpeed, m.twin * u.power * u.shotMul, B.twinLife, 0, 0);
+    }
     if (m.dynamo && ++rt.bounces % CONFIG.bounce.dynamoEvery === 0) gain(state, m.dynamo, u.x, u.y, slot, false);
     if (m.bounceShock) {
       const r2 = CONFIG.bounce.shockRadius * CONFIG.bounce.shockRadius;
@@ -130,6 +136,11 @@ export const touch = { x: 0, y: 0 };
 export function advance(u, state, push = 1) {
   const I = state.rt.inset, r = CONFIG.units[u.type].r + I, ox = u.x, oy = u.y;
   let side = -1;
+  const curve = state.rt.m.curve;
+  if (curve) { // module "Kurve": the course turns a little every tick
+    const c = Math.cos(curve * push * DT), s = Math.sin(curve * push * DT), vx = u.vx * c - u.vy * s;
+    u.vy = u.vx * s + u.vy * c; u.vx = vx;
+  }
   u.x += u.vx * push * DT; u.y += u.vy * push * DT;
   // A unit turns back at the frame. Far outside (the frame has just closed in) it only turns and flies back in.
   const sx = Math.abs(u.vx) * push * DT + 1e-6, sy = Math.abs(u.vy) * push * DT + 1e-6;
@@ -166,7 +177,8 @@ export function unitActs(state, u, slot) {
   const rt = state.rt, m = rt.m, top = u.tier === MAX;
   // Tree node "Zielsuche": every bouncer without a nose of its own looks a short way for prey.
   const homing = m.homing && def.path === 'bounce' && !def.seek ? m.homing : 0;
-  const sense = def.range || def.pulseRadius || (def.seek ? def.seek * (top ? 2 : 1) : homing ? CONFIG.homingReach : 0);
+  const far = 1 + (m.range || 0), pulseR = def.pulseRadius ? def.pulseRadius * (1 + (m.pulseR || 0)) : 0;
+  const sense = def.range * far || pulseR || (def.seek ? def.seek * (top ? 2 : 1) : homing ? CONFIG.homingReach : 0);
   // Orbiter IV: a twin on the far side of the ring hits with its own pause (second half of hitAt).
   const twin = top && u.type === 'orbiter';
   let nearest = null, best = sense * sense;
@@ -178,8 +190,9 @@ export function unitActs(state, u, slot) {
       const reach = def.reach + e.r;
       if (d2 < reach * reach && rt.waveTick - e.hitAt[slot] >= PAUSE) {
         e.hitAt[slot] = rt.waveTick;
-        hurt(state, e, def.ram * u.power * (u.hot ? CONFIG.chargedFactor : 1), u.ang);
-        u.hot = false;
+        // Aufladung: every bounce since the last blow makes this one harder.
+        hurt(state, e, def.ram * u.power * (u.hot ? CONFIG.chargedFactor : 1) * (1 + (m.stack || 0) * rt.stacks[slot]), u.ang);
+        u.hot = false; rt.stacks[slot] = 0;
         continue;
       }
       if (twin) {
@@ -207,11 +220,14 @@ export function unitActs(state, u, slot) {
   if (def.range && u.cd <= 0 && nearest) { // gunner: one shot at the nearest enemy
     u.cd = def.fireEvery / u.rate;
     const ang = Math.atan2(nearest.y - u.y, nearest.x - u.x);
-    fire(state, u.x, u.y, ang, def.shotSpeed, def.shot * u.power * u.shotMul, CONFIG.shotLife, (top ? CONFIG.pierce : 0) + (m.pierce || 0), 0);
+    // Echo: some shots fall twice (the second one a little to the side).
+    for (let k = m.echo && random(state) < m.echo ? 1 : 0; k >= 0; k--) {
+      fire(state, u.x, u.y, ang + k * 0.12, def.shotSpeed, def.shot * u.power * u.shotMul, CONFIG.shotLife * far, (top ? CONFIG.pierce : 0) + (m.pierce || 0), 0);
+    }
     emit('shot', u.x, u.y, ang, slot);
   } else if (def.pulse && u.cd <= 0 && nearest) { // pulsar: a shock wave hits everything around it
     u.cd = def.pulseEvery / u.rate;
-    const r2 = def.pulseRadius * def.pulseRadius;
+    const r2 = pulseR * pulseR;
     for (let i = 0; i < rt.top; i++) {
       const e = rt.enemies[i];
       if (!e.alive) continue;
@@ -220,11 +236,11 @@ export function unitActs(state, u, slot) {
       if (top) e.slowUntil = rt.waveTick + CONFIG.slowTime * CONFIG.tickRate;
       hurt(state, e, def.pulse * u.power, Math.atan2(dy, dx));
     }
-    emit('pulse', u.x, u.y, def.pulseRadius, slot);
+    emit('pulse', u.x, u.y, pulseR, slot);
   } else if (def.beam && u.cd <= 0) { // lancer: a beam along its way, through everything (it waits for a target)
     let any = false;
     for (let dir = 0; dir < (top ? 2 : 1); dir++) {
-      const ang = u.ang + dir * Math.PI, bx = u.x + Math.cos(ang) * def.beamLen, by = u.y + Math.sin(ang) * def.beamLen;
+      const len = def.beamLen * far, ang = u.ang + dir * Math.PI, bx = u.x + Math.cos(ang) * len, by = u.y + Math.sin(ang) * len;
       let hits = 0;
       for (let i = 0; i < rt.top; i++) {
         const e = rt.enemies[i];
@@ -232,7 +248,7 @@ export function unitActs(state, u, slot) {
         const reach = e.r + CONFIG.beamWidth;
         if (segDist2(e.x, e.y, u.x, u.y, bx, by) < reach * reach) { hits++; hurt(state, e, def.beam * u.power * u.shotMul, ang); }
       }
-      if (hits) { any = true; emit('beam', u.x, u.y, ang, def.beamLen); }
+      if (hits) { any = true; emit('beam', u.x, u.y, ang, len); }
     }
     if (any) u.cd = def.beamEvery / u.rate;
   }
@@ -285,6 +301,7 @@ export function burn(state) {
       if (dx * dx + dy * dy < reach * reach) { seg.until = rt.waveTick; emit('erase', seg.x1, seg.y1, 0, 0); }
     }
   }
+  const slow = (rt.m.wallSlow || 0) * CONFIG.tickRate;
   for (let w = 0; w < rt.walls.length; w++) {
     const seg = rt.walls[w];
     if (seg.until <= rt.waveTick) continue;
@@ -295,6 +312,7 @@ export function burn(state) {
       const reach = e.r + 3;
       if (segDist2(e.x, e.y, seg.x1, seg.y1, seg.x2, seg.y2) > reach * reach) continue;
       e.burnt |= bit;
+      if (slow) e.slowUntil = rt.waveTick + slow; // Zunder: the wall holds on to what it burns
       hurt(state, e, seg.dmg, Math.atan2(e.dy, e.dx) + Math.PI, true);
     }
   }

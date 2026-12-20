@@ -16,7 +16,8 @@ const SEGMENTS = 20;               // integrity ring
 const RIPPLE_TIME = 0.2, RIPPLE_RUN = 120;
 const PART_COLOR = [THEME.ember, THEME.ion, THEME.volt, THEME.rose];
 const FACES = { runner: 1, divider: 1, half: 1, shield: 1, ram: 1, jumper: 1, thief: 1 }; // enemies that look where they walk
-export const path = new Float32Array(16); // scratch: preview polyline (x/y pairs)
+export const path = new Float32Array(256); // scratch: preview polyline (x/y pairs)
+const marks = new Uint8Array(128);         // 1 = this point of the preview is a bounce
 const probe = { type: 'weaver', x: 0, y: 0, ang: 0 }; // scratch: a point on the figure of eight
 
 const ghost = { type: 'runner', x: 0, y: 0, vx: 0, vy: 0 }; // scratch: a unit that runs ahead for the preview
@@ -30,11 +31,14 @@ export function previewPath(u, state, bounces = 3) {
   ghost.type = u.type; ghost.x = u.hx; ghost.y = u.hy;
   ghost.vx = Math.cos(u.ha) * u.spd; ghost.vy = Math.sin(u.ha) * u.spd;
   let n = 0, done = 0, stub = 0;
+  const bent = !!state.rt.m.curve; // a curved course needs points between the bounces
+  marks.fill(0);
   path[n++] = ghost.x; path[n++] = ghost.y;
   for (let i = 0; i < 900 && n < path.length - 2; i++) {
     const side = advance(ghost, state);
     if (done > bounces - 1 && (stub += u.spd / CONFIG.tickRate) > 70) break; // a short stub shows where it goes after the last bounce
-    if (side >= 0) { path[n++] = touch.x; path[n++] = touch.y; done++; }
+    if (side >= 0) { marks[n / 2] = 1; path[n++] = touch.x; path[n++] = touch.y; done++; }
+    else if (bent && i % 8 === 7) { path[n++] = ghost.x; path[n++] = ghost.y; }
   }
   path[n++] = ghost.x; path[n++] = ghost.y;
   return n / 2;
@@ -281,7 +285,8 @@ export function createRenderer(canvas) {
       ctx.strokeStyle = on ? THEME.ion : THEME.ionDim; ctx.lineWidth = on ? 2 : 1.2; ctx.globalAlpha = on ? 1 : selected === null ? 0.9 : 0.45;
       let n = 0;
       if (on && (def.field || def.seek || def.pulseRadius || def.range)) { // selected: how far it reaches
-        ctx.arc(u.x, u.y, def.field || def.seek || def.pulseRadius || def.range, 0, TAU);
+        const m = state.rt.m;
+        ctx.arc(u.x, u.y, def.field || def.seek || (def.pulseRadius ? def.pulseRadius * (1 + (m.pulseR || 0)) : def.range * (1 + (m.range || 0))), 0, TAU);
         ctx.stroke(); ctx.beginPath();
       }
       if (def.path === 'orbit') { ctx.arc(CX, CY, u.orbit, 0, TAU); } else if (def.path === 'eight') {
@@ -304,7 +309,7 @@ export function createRenderer(canvas) {
       ctx.setLineDash([]);
       // A small dot at every bounce.
       ctx.fillStyle = on ? THEME.ionHot : THEME.ion;
-      for (let i = 1; i < n - 1; i++) { ctx.beginPath(); ctx.arc(path[i * 2], path[i * 2 + 1], 3.2, 0, TAU); ctx.fill(); }
+      for (let i = 1; i < n - 1; i++) { if (!marks[i]) continue; ctx.beginPath(); ctx.arc(path[i * 2], path[i * 2 + 1], 3.2, 0, TAU); ctx.fill(); }
       ctx.globalAlpha = 1;
       if (on) {
         ctx.beginPath(); ctx.arc(u.x, u.y, 24, 0, TAU);

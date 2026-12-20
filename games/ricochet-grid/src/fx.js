@@ -66,6 +66,7 @@ export function createFx() {
       case 'bossStop': burst(14, x, y, INWARD[a], 2.2, 80, 300, 3, 0.4); break;
       case 'bossDown': fx.freeze = 0.09; fx.boom = 0; fx.boomX = x; fx.boomY = y; burst(70, x, y, 0, Math.PI * 2, 100, 620, 3, 0.9); break;
       case 'waveStart': fx.ring = 0; fx.trailCount = 0; fx.inset = 0; break;
+      case 'revive': fx.ring = 0; burst(40, x, y, 0, Math.PI * 2, 120, 520, 1, 0.7); break;
       case 'steal': burst(4, x, y, 0, Math.PI * 2, 40, 140, 2, 0.3); break;
       case 'stolen': burst(8, x, y, 0, Math.PI * 2, 60, 200, 2, 0.4); break;
       case 'shrink': fx.boom = 0; fx.boomX = x; fx.boomY = y; fx.coreHit = 0.12; break; // the frame flashes, no jolt

@@ -63,8 +63,10 @@ function dropLight(state, e) {
   const def = CONFIG.enemies[e.type];
   const rt = state.rt, chance = def.bonus ? 1 : def.lightChance * rt.dropScale;
   // A thief drops its loot in any case; its own light follows the chance of the wave.
-  const val = e.carry + (chance < 1 && random(state) >= chance ? 0 : def.light);
+  let val = e.carry + (chance < 1 && random(state) >= chance ? 0 : def.light);
   if (val <= 0) return;
+  // Goldrand: light that falls close to the frame is worth more.
+  if (rt.m.edgeLight && Math.min(e.x, W - e.x, e.y, H - e.y) < CONFIG.edgeBand) val += rt.m.edgeLight;
   let i = 0;
   while (i < rt.shards.length && rt.shards[i].alive) i++;
   if (i === rt.shards.length) { rt.shards[0].val += val; return; } // pool full: the light is not lost
@@ -130,6 +132,20 @@ function hitCore(state, e, hit) {
   }
   if (rt.shield > 0) { rt.shield--; emit('shielded', e.x, e.y, Math.atan2(e.y - CY, e.x - CX), rt.shield); return; }
   if (!state.demo) {
+    if (state.core.hp <= hit && m.revive && !state.revived) { // Letztes Licht: once, the core does not fall – it strikes back
+      state.revived = true;
+      hit = 0;
+      state.core.hp = Math.ceil(state.core.maxHp * CONFIG.core.reviveShare);
+      const r2 = CONFIG.core.reviveRadius * CONFIG.core.reviveRadius;
+      for (let i = 0; i < rt.top; i++) {
+        const o = rt.enemies[i];
+        if (!o.alive || o === e) continue;
+        const dx = o.x - CX, dy = o.y - CY;
+        if (dx * dx + dy * dy < r2) hurt(state, o, CONFIG.enemies[o.type].boss ? CONFIG.core.reviveBlast : o.maxHp, Math.atan2(dy, dx));
+      }
+      emit('pulse', CX, CY, CONFIG.core.reviveRadius, -1);
+      emit('revive', CX, CY, 0, 0);
+    }
     state.core.hp = Math.max(0, state.core.hp - hit);
     state.last.damage += hit;
     state.stats.hitsFrom[e.edge] += hit;

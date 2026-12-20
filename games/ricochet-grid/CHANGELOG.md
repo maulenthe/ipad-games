@@ -1,5 +1,11 @@
 # Changelog Ricochet Grid
 
+## v0.6.5 – 2026-12-20
+- **16 neue Module, jetzt 43.** Bahn-Form: **Kurve** (Abpraller fliegen Bögen, die Vorschau zeigt sie) und **Zielsuche**. Abprall: **Aufladung** (jeder Abprall macht den nächsten Stoß härter) und **Zwillingsfunke** (zwei Funken je Abprall). Dazu Echo, Fernrohr, Zunder, Resonanz, Bollwerk.
+- **Wirtschaft:** Goldrand (Licht am Rand ist mehr wert), Zehnt (Zins schon je 8 Licht), Schlussverkauf (billiger, ein Angebot weniger), Versicherung (Licht nach einer Welle mit Treffer).
+- **Legendäre Module** mit rosa Linie, ab Welle 9: **Letztes Licht** (einmal fällt der Kern nicht, er schlägt zurück), **Glaskanone** (+50 % Schaden, Kern −50), **Hauptgewinn** (die Wette bringt doppelt).
+- Die Linie einer Karte zeigt jetzt ihre Seltenheit: matt, Cyan, Gold, Rosa.
+
 ## v0.6.0 – 2026-12-20
 - **Fünf neue Gegner**, jeder fragt eine andere Antwort ab: Der **Springer** springt über Lichtwände und Banden. Der **Löscher** löscht Lichtwände in seinem Kreis. Der **Störer** bremst Einheiten in seinem Kreis (sie flackern). Der **Dieb** läuft zu liegendem Licht, nimmt bis zu vier Stücke und flieht zum Rand; fällt er vorher, bleibt die Beute liegen. Die **Elite** ist groß, zäh und rosa; ihr Licht fällt immer.
 - **Endboss „Gegen-Kern“ in Welle 20:** ein eigener Kern, der um deinen Kern kreist und langsam näher kommt. Seine drei Trabanten fangen den größten Teil jedes Treffers ab. Bei jedem verlorenen Viertel rückt der Rahmen nach innen und die Trabanten kehren zurück. Erreicht er den Kern, schlägt er einmal hart zu.

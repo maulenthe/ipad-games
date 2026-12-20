@@ -260,9 +260,10 @@ test('a save from before the modules (v2) loads and plays on', () => {
 
 test('every module and every perk has a text and only known effect keys and keywords', () => {
   const known = new Set(['dmg.all', 'speed.all', 'shot', 'burn', 'rate', 'wallLife', 'collect', 'pierce', 'orbitR', 'coreHp', 'shield', 'thorns',
-    'surge', 'repair', 'interestCap', 'bounty', 'sellShare', 'deal', 'rerollAdd', 'bounceShock', 'bounceBoost', 'dynamo', 'afterimage', 'waveLight']);
+    'surge', 'repair', 'interestCap', 'bounty', 'sellShare', 'deal', 'rerollAdd', 'bounceShock', 'bounceBoost', 'dynamo', 'afterimage', 'waveLight',
+    'curve', 'homing', 'stack', 'twin', 'echo', 'range', 'wallSlow', 'pulseR', 'edgeLight', 'interestPer', 'discount', 'offers', 'insure', 'revive', 'wagerLight']);
   for (const tag of Object.keys(CONFIG.sets)) { known.add(`dmg.${tag}`); known.add(`speed.${tag}`); }
-  assert.ok(Object.keys(M).length >= 25);
+  assert.ok(Object.keys(M).length >= 40, 'VISION: 40 modules or more');
   for (const [id, mod] of Object.entries(M)) {
     assert.ok(mod.text.length > 5 && mod.text.length <= 48, `${id}: ${mod.text.length} characters`);
     for (const key of Object.keys(mod.fx)) assert.ok(known.has(key), `${id}: ${key}`);

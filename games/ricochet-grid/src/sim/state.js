@@ -5,7 +5,7 @@ import { seedRng, random } from '../engine/rng.js';
 import { rollShop } from './shop.js';
 import { recalc } from './mods.js';
 
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 export const EDGES = 'NESW';
 
 function pool(n, make) {
@@ -41,6 +41,7 @@ export function createRuntime() {
     inset: 0,          // Gegen-Kern: the frame has moved in by this much
     jams: new Float32Array(24), jamN: 0,        // where the Störer stand (x/y pairs) …
     jammed: new Uint8Array(CONFIG.slots),      // … and which units they slow right now
+    stacks: new Uint8Array(CONFIG.slots),      // module "Aufladung": bounces since the last blow, per unit
   };
 }
 
@@ -151,6 +152,7 @@ export function createState(seed = 1, { demo = false } = {}) {
     tree: {},                // skill tree: node id -> level
     bands: [],               // mirror walls: { x, y, a } with the angle in steps of CONFIG.band.step
     wager: false,
+    revived: false,          // module "Letztes Licht" has saved the core once
     shop: { offers: [], rerolls: 0, lock: -1 },
     // What the last wave brought (shown in the workshop).
     last: null,

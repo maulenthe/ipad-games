@@ -23,7 +23,7 @@ export function beginWave(state) {
   rt.alive = 0; rt.top = 0; rt.shardTop = 0; rt.spawnAt = 0; rt.waveTick = 0;
   rt.spawns = planWave(state);
   rt.dropScale = dropScale(state.wave);
-  rt.shield = rt.m.shield || 0; rt.bounces = 0; rt.lightBank = 0; rt.inset = 0; rt.jamN = 0; rt.jammed.fill(0);
+  rt.shield = rt.m.shield || 0; rt.bounces = 0; rt.lightBank = 0; rt.inset = 0; rt.jamN = 0; rt.jammed.fill(0); rt.stacks.fill(0);
   rt.lightMul = state.wager ? 1 + CONFIG.wager.light + (rt.m.wagerLight || 0) : 1;
   for (const u of state.units) placeAtHome(u);
   state.last = { wave: state.wave, collected: 0, swept: 0, interest: 0, extra: 0, damage: 0, stolen: 0 };
@@ -82,7 +82,8 @@ function endWave(state) {
   const last = state.last, clean = last.damage === 0;
   const swept = Math.floor(left * (full ? 1 : Math.min(1, eco.sweepShare + (m.sweep || 0))) * rt.lightMul);
   // Set "Licht" pays every wave; the bounty pays for a wave without a hit.
-  const extra = (m.waveLight || 0) + (clean ? m.bounty || 0 : 0);
+  // The insurance pays for a wave with a hit. A module may cost light every wave (never below zero).
+  const extra = Math.max(-(state.light + swept), (m.waveLight || 0) + (clean ? m.bounty || 0 : m.insure || 0));
   const interest = Math.min(interestCap(state), Math.floor((state.light + swept) / interestPer(state)));
   state.light += swept + interest + extra;
   last.swept = swept; last.left = left; last.interest = interest; last.extra += extra;
