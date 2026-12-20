@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { createState, makeUnit } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
-import { step, beginWave, levelCost, hurt } from '../src/sim/step.js';
+import { step, beginWave, levelCost, hurt, perkGain } from '../src/sim/step.js';
 import { setEmitter } from '../src/sim/events.js';
 import { rollShop, rerollCost, sellValue, moduleValue, respaceOrbit } from '../src/sim/shop.js';
 import { recalc, setCount, setLevel, interestCap } from '../src/sim/mods.js';
@@ -271,4 +271,18 @@ test('every module and every perk has a text and only known effect keys and keyw
   }
   for (const [id, perk] of Object.entries(CONFIG.perks)) for (const key of Object.keys(perk.fx)) assert.ok(known.has(key), `${id}: ${key}`);
   for (const set of Object.values(CONFIG.sets)) assert.ok(known.has(set.fx));
+});
+
+test('a level-up card shows what its pick does: the value now and the value after', () => {
+  for (const id of Object.keys(CONFIG.perks)) {
+    const s = createState(5), perk = CONFIG.perks[id], key = Object.keys(perk.fx)[0];
+    s.phase = 'level'; s.picks = 1; s.cards = [id];
+    s.core.hp = s.core.maxHp - 2; // a heal never lifts the core above its full integrity
+    const read = () => (perk.heal ? s.core.hp : perk.cash ? s.light : key === 'coreHp' ? s.core.maxHp : key === 'interestCap' ? interestCap(s) : s.rt.m[key] || 0);
+    const [now, then] = perkGain(s, id);
+    assert.equal(now, read(), id);
+    assert.ok(applyAction(s, { type: 'pick', i: 0 }));
+    assert.ok(Math.abs(read() - then) < 1e-9, `${id}: shown ${then}, got ${read()}`);
+    assert.notEqual(then, now, id);
+  }
 });

@@ -4,7 +4,7 @@ import { CONFIG } from './config.js';
 import { rerollCost, sellValue, moduleValue, canBuy, mergeResult, mergeTarget, owned, powerOf, powerLabel } from './sim/shop.js';
 import { setCount, setLevel, placeable } from './sim/mods.js';
 import { nodeLevel, nodeMax, nodeCost, nodeOpen, nodeParent, nodeInfo, canUpgrade } from './sim/tree.js';
-import { levelCost } from './sim/step.js';
+import { levelCost, perkGain } from './sim/step.js';
 import { waveDef, wagerKind } from './sim/waves.js';
 import { slotCount } from './sim/state.js';
 import { coreOpen, dangerOpen, archiveCost } from './sim/meta.js';
@@ -281,11 +281,12 @@ export function createUi(root, { iconUrl, act }) {
       banner.classList.add('show');
     },
 
-    /** Level-up: one of three cards, one tap. */
+    /** Level-up: one of three cards, one tap. Every card shows its value now → after the pick. */
     level(state) {
       const cards = state.cards.map((id, i) => {
-        const p = CONFIG.perks[id];
-        return `<button class="perk" data-act="pick" data-arg="${i}"><span class="label">${p.name}</span><span class="num">${p.value}</span><span class="what">${p.text}</span></button>`;
+        const p = CONFIG.perks[id], [now, then] = perkGain(state, id), show = (v) => (p.value.includes('%') ? pct(v) : Math.ceil(v));
+        return `<button class="perk" data-act="pick" data-arg="${i}"><span class="label">${p.name}</span><span class="num">${p.value}</span>
+          <span class="what">${p.text}<span class="delta num">${show(now)} → <b>${show(then)}</b></span></span></button>`;
       }).join('');
       overlay(`<span class="label">Level ${state.level - state.picks + 1}</span><div class="perks">${cards}</div>`, 'dim levelup');
     },

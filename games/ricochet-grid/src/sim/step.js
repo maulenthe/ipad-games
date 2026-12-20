@@ -53,6 +53,15 @@ function dealCards(state) {
   }
 }
 
+/** What level-up card `id` changes, as the player reads it: [value now, value after the pick]. */
+export function perkGain(state, id) {
+  const perk = CONFIG.perks[id], key = Object.keys(perk.fx)[0];
+  if (perk.heal) return [state.core.hp, Math.min(state.core.maxHp, state.core.hp + perk.heal)];
+  if (perk.cash) return [state.light, state.light + perk.cash];
+  const now = key === 'coreHp' ? state.core.maxHp : key === 'interestCap' ? interestCap(state) : state.rt.m[key] || 0;
+  return [now, now + perk.fx[key]];
+}
+
 /** The player takes level-up card `i`. */
 export function pick(state, i) {
   const id = state.cards[i];

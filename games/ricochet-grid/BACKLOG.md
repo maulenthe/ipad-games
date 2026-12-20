@@ -32,3 +32,4 @@ Bildrate (Playwright, Chromium ohne Grafikkarte, 1180 × 820, 250 Gegner, 6 Einh
 - RG-005a Geführte erste Partie, 43 Modul-Zeichen, Licht-Zahlen, Verschmelz-Bewegung (v0.8.0)
 - RG-005b Wette mit Elite, Bild passt Auflösung an, Endboss kürzer, Balance-Schranken (v0.9.0)
 - RG-009 Ende auf Glas mit Schaden je Seite, Baum lässt den Kern frei, Modul-Auskunft unter den Zeichen (v0.9.1)
+- RG-010 Level-up-Karten zeigen Vorher → Nachher (v0.9.2)

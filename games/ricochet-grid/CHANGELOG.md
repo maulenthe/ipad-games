@@ -1,5 +1,8 @@
 # Changelog Ricochet Grid
 
+## v0.9.2 – 2026-12-20
+- **Level-up zeigt Vorher → Nachher:** Jede Karte nennt unter ihrem Wert den Stand jetzt und den Stand nach der Wahl, zum Beispiel „Schaden +12 % → +18 %“ oder „Integrität 71 → 75“.
+
 ## v0.9.1 – 2026-12-20
 - **Das Ende steht auf Glas:** Sieg und Niederlage zeigen ihre Zahlen auf einer eigenen Glasplatte, nichts vom Feld scheint mehr durch die Schrift. Nach einer Niederlage leuchtet am kleinen Rahmen die Seite am hellsten, von der der meiste Schaden kam.
 - **Der Baum lässt den Kern frei:** Der Reiter „Baum“ ist niedriger. Der Kern bleibt ganz sichtbar.

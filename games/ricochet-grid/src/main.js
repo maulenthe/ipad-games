@@ -292,6 +292,10 @@ window.__smoke = () => {
   document.querySelectorAll('.tab')[2].click();
   if (document.querySelectorAll('.set').length !== 6 || document.querySelectorAll('.chip').length !== 1) throw new Error('The tab "Aufstellung" does not show six sets and the module');
   document.querySelectorAll('.tab')[0].click();
+  // Level-up: every card shows its value now -> after the pick.
+  ui.level({ ...state, cards: ['hull', 'cash', 'dmg'] });
+  if ([...document.querySelectorAll('.perk .delta')].filter(d => d.textContent.includes('→')).length !== 3) throw new Error('The level-up cards do not show before and after');
+  ui.clear();
   document.querySelector('[data-act="wager"]').click();
   if (!state.wager) throw new Error('The wager did not switch on');
   document.querySelector('[data-act="start"]').click();
