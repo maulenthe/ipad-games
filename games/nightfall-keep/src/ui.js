@@ -365,7 +365,9 @@ export function createUI(root, handlers) {
       const w = wallConfirm.offsetWidth || 190; const h = wallConfirm.offsetHeight || 56;
       const right = (sheet.classList.contains('hidden') || sheet.classList.contains('tool') ? cam.viewW : sheet.offsetLeft) - pad - w;
       const x = Math.round(Math.max(pad, Math.min(right, at.x - w / 2)));
-      const y = Math.round(at.y + below + h > cam.viewH - pad ? at.y - below - h : Math.max(hudBottom + pad, at.y + below));
+      // Never on the low bar that says what the wall does: above the wall's end when there is no room below.
+      const floor = (sheet.classList.contains('tool') && !sheet.classList.contains('hidden') ? sheet.offsetTop : cam.viewH) - pad;
+      const y = Math.round(at.y + below + h > floor ? Math.min(floor - h, at.y - below - h) : Math.max(hudBottom + pad, at.y + below));
       key = x + '|' + y + '|' + cost;
       if (key !== wallKey) {
         wallYes.textContent = '✓ ' + cost + ' Gold';
@@ -870,6 +872,8 @@ export function createUI(root, handlers) {
     setDrawing(on) { sheet.classList.toggle('away', on); },
     setWallConfirm,
     isToolBar: () => sheet.classList.contains('tool'),
+    /** Screen y where the low bar begins (the map is free above it). */
+    toolBarTop: () => sheet.offsetTop,
     sheetWidth: () => sheet.offsetWidth,
     setAttackEdges(edges) {
       attackEdges.classList.toggle('hidden', edges.length === 0);

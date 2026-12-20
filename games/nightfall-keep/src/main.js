@@ -525,6 +525,10 @@ attachInput(canvas, {
       closes: (plan.lines.findLast(line => line.closes?.length)?.closes ?? []).filter(c => state.slots[c.slot]?.building),
       fortress: { gates: !fortress(state).closed && ring.closed ? ring.walls.length : 0 } });
     ui.openPlacement(state, placement);
+    // The whole drawn wall stays in sight above the low bar (its end and ✓/✕ never hide under it).
+    const free = { left: CONFIG.camera.gapView.side / 2, top: ui.hudBottom() + CONFIG.placement.wallLine.confirm.below,
+      right: cam.viewW - CONFIG.camera.gapView.side / 2, bottom: ui.toolBarTop() - CONFIG.placement.wallLine.confirm.below * 2 };
+    for (const p of [points[0], points.at(-1)]) panToShow(cam, p.x, p.y, free);
     if (plan.lines.some(line => line.ring)) showGaps(placement.closes);
   },
   onTap(x, y) {

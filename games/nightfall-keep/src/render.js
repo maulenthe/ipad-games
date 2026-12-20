@@ -1046,7 +1046,8 @@ export function createRenderer(canvas) {
       ctx.strokeStyle = A.select;
       ctx.fillStyle = alpha(A.select, 0.14);
       ctx.lineWidth = 3 / z;
-      ctx.beginPath(); ctx.arc(x, y, radius, 0, TAU); ctx.fill(); ctx.stroke();
+      // A wall drawn with the finger shows itself: no ring on its first gate (Gegenprobe 20.12.).
+      if (!view.placement.wallLines) { ctx.beginPath(); ctx.arc(x, y, radius, 0, TAU); ctx.fill(); ctx.stroke(); }
       if (kind === 'wall' && !view.placement.wallLine) drawWallGhost(x, y, ux, uy, z); // a drawn wall shows itself
       else { ctx.beginPath(); ctx.arc(x, y, CONFIG.map.slotRadius, 0, TAU); ctx.stroke(); }
       drawLinks(x, y, links, z, type);

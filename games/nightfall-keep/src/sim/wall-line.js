@@ -20,12 +20,13 @@ export function intersection(a, b, c, d) {
 const NO_ROAD = 'Die Mauer muss eine freie Straße in deinem Dorf kreuzen.';
 const SPACING = 'Halte Abstand zu anderen Gebäuden.';
 const ROAD_TAKEN = 'Hier steht schon etwas an der Straße. Ziehe die Mauer bis an das Ende der anderen Mauer.';
+const GATE_ROOM = 'Ein Gebäude steht zu nah an der Straße. Das Tor in der Mauer braucht Platz.';
 const TOO_SHORT = 'Die Mauer ist zu kurz. Ziehe weiter.';
 const TOO_LONG = 'Die Mauer ist zu lang. Halte kurz an für eine Ecke.';
 const NO_GOLD = 'Nicht genug Gold für diesen Mauerzug.';
 
 // Why a drawn wall is red, in three words (the label beside the finger).
-const SHORT = new Map([[NO_ROAD, 'Straße nicht frei'], [SPACING, 'Gebäude zu nah'], [ROAD_TAKEN, 'Straße schon gesperrt'],
+const SHORT = new Map([[NO_ROAD, 'Straße nicht frei'], [SPACING, 'Gebäude zu nah'], [ROAD_TAKEN, 'Straße schon gesperrt'], [GATE_ROOM, 'Tor braucht Platz'],
   [TOO_SHORT, 'Noch zu kurz'], [TOO_LONG, 'Mauer zu lang'], [NO_GOLD, 'Zu wenig Gold'], ['Halte Abstand zur Burg.', 'Burg zu nah'],
   ['Baue am Tag.', 'Nur am Tag'], ['Ein Gebäude steht im Weg.', 'Gebäude im Weg'], ['Hier steht schon eine Mauer.', 'Hier steht Mauer'],
   ['Dein Dorf hat die Baugrenze erreicht.', 'Baugrenze ist erreicht']]);
@@ -60,12 +61,17 @@ export function planWallLine(state, start, end, quick = false) {
     if (!point) continue;
     crossed = true;
     const { site, reason } = inspectSite(virtual, 'palisade', point.x, point.y);
-    if (!site) { blocked = reason; continue; }
+    if (!site) {
+      // Too close to something: another road defence (join its end) or a building (the gate needs room) – say which.
+      const wall = reason === SPACING && state.slots.some(s => s.building && s.kind === 'wall' && Math.hypot(s.x - point.x, s.y - point.y) < CONFIG.placement.spacing);
+      blocked = reason === SPACING ? (wall ? ROAD_TAKEN : GATE_ROOM) : reason;
+      continue;
+    }
     sites.push(site);
     virtual.slots.push({ ...site, id: -sites.length, building: { type: 'palisade' } });
   }
   // Over a road that already has a wall: join its end instead (the plan says why).
-  if (crossed && !sites.length) return { reason: blocked === SPACING ? ROAD_TAKEN : blocked ?? NO_ROAD, roadBlocked: true };
+  if (crossed && !sites.length) return { reason: blocked ?? NO_ROAD, roadBlocked: true };
   // Without a road the line is a ring wall: it only closes the ways around the walls on the roads.
   const ring = !sites.length;
   if (ring) {

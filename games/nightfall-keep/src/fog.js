@@ -64,7 +64,7 @@ function bank(t) {
   const cv = document.createElement('canvas');
   cv.width = cv.height = n;
   const c = cv.getContext('2d');
-  const [r, g, b] = T.color[t];
+  const [r, g, b] = T.bankColor[t];
   const wash = c.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
   wash.addColorStop(0, `rgba(${r},${g},${b},${T.bankCore})`);
   wash.addColorStop(0.55, `rgba(${r},${g},${b},${T.bankCore * 0.45})`);

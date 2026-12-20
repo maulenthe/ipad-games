@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.153.1 · 2026-12-20 · Gegenprobe: Mauer-Vorschau frei, Nebel als Wolken
+
+- Nach dem Ziehen einer Mauer rückt die Karte so, dass die ganze Mauer über der Leiste unten zu sehen ist. ✓ und ✕ stehen nie mehr auf dem Text der Leiste.
+- Steht ein Gebäude zu nah an der Straße, sagt die Mauer jetzt den wahren Grund: „Tor braucht Platz“ (vorher: „Ziehe die Mauer bis an das Ende der anderen Mauer“).
+- Der Nebel am Kartenrand hat helle Nebelbänke in drei Reihen. Er liest sich als ziehende Wolken, nicht als graue Fläche.
+- Der gelbe Ring auf einer gezogenen Mauer ist weg.
+
 ## v0.153.0 · 2026-12-20 · Schwerer: weniger Gold, mehr Gefahr
 
 - **Weniger Gold.** Die Burg bringt am Morgen 26 statt 30 Gold.

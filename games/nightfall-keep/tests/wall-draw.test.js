@@ -6,6 +6,7 @@ import { createState } from '../src/sim/state.js';
 import { applyAction, planWallPath } from '../src/sim/actions.js';
 import { planWallLine, shortReason, wallCost } from '../src/sim/wall-line.js';
 import { edgePoint, snapWallPoint } from '../src/sim/wall-snap.js';
+import { pointOnPath } from '../src/sim/map.js';
 import { beginDraft, draftPoints, holdDraft, moveDraft } from '../src/wall-draft.js';
 import { attachInput } from '../src/engine/input.js';
 
@@ -113,6 +114,14 @@ test('a piece that cannot stand is red with a reason of three words, and nothing
   assert.equal(draft.why, 'Halte Abstand zur Burg.');
   for (const text of ['Noch zu kurz', 'Zu wenig Gold', 'Gebäude im Weg', 'Zu weit draußen', draft.reason]) assert.ok(text.split(' ').length <= 3);
   assert.equal(shortReason('Ein Gebäude steht im Weg.'), 'Gebäude im Weg');
+  // Gegenprobe 20.12.: a tower close to a road leaves no room for the gate – the reason names the building, not "another wall".
+  const tight = village();
+  const road = tight.paths[0];
+  const at = pointOnPath(road, road.length - 200);
+  assert.ok(applyAction(tight, { type: 'place', building: 'archer', x: at.x - at.uy * 50, y: at.y + at.ux * 50 }).ok);
+  const across = planWallLine(tight, { x: at.x - at.uy * 120, y: at.y + at.ux * 120 }, { x: at.x + at.uy * 120, y: at.y - at.ux * 120 }, true);
+  assert.match(across.reason, /Tor in der Mauer braucht Platz/);
+  assert.equal(shortReason(across.reason), 'Tor braucht Platz');
   // All or nothing: a good first piece with a bad second one builds nothing and costs nothing.
   const before = JSON.stringify(state);
   const result = applyAction(state, { type: 'buildWallPath', points: [{ x: -260, y: -120 }, { x: -260, y: 20 }, { x: 40, y: 20 }] });
