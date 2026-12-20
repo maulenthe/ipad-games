@@ -26,7 +26,7 @@ let state = null;
 let mode = 'title';      // title | game
 let speed = 1, paused = false, time = 0, lastFrame = performance.now(), endTimer = 0;
 // What the workshop shows: selected unit (id), tab, selected module (index).
-const view = { shop: false, selected: null, tab: 'shop', module: -1, node: 'tempo' };
+const view = { shop: false, selected: null, tab: 'shop', module: -1, node: 'tempo', guide: false };
 
 const ui = createUi(document.getElementById('ui'), { iconUrl: renderer.iconUrl, act });
 
@@ -62,6 +62,7 @@ function startGame(loaded) {
     saver.saveMeta(meta);
   }
   state = loaded ?? createState((Math.random() * 1e9) | 0, { core: pick.core, danger: pick.danger, archive: meta.archive });
+  view.guide = meta.runs === 0; // the first run explains path, shop and merging
   ui.clear();
   if (state.phase === 'won') { ui.setMode('end'); ui.end(state, NONE); } // a won run waits for "Endlos" or a new run
   else if (state.phase === 'level') enterLevel(); else enterShop();
@@ -105,9 +106,10 @@ function act(name, arg, el) {
     case 'reload': location.reload(); break;
     case 'buy': {
       const from = el?.getBoundingClientRect(), html = el?.innerHTML, offer = state.shop.offers[arg];
-      const twin = offer?.kind === 'unit' ? mergeTarget(state, offer.type) : null;
+      const twin = offer?.kind === 'unit' ? mergeTarget(state, offer.type) : null, tier = twin ? twin.tier : 0;
       if (!dispatch({ type: 'buy', i: arg })) break;
       const slot = offer.kind === 'mod' ? -1 : twin ? state.units.indexOf(twin) : state.units.length - 1;
+      if (twin) fx.merge(slot, twin.tier > tier);
       ui.shop(state, view, false);
       if (from) ui.flyToSlot(from, html, slot);
       break;

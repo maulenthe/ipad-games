@@ -2,11 +2,11 @@
 // drawing a line three times with 'lighter' – no shadowBlur and no filter inside the frame loop (ART.md).
 import { CONFIG } from './config.js';
 import { THEME } from './theme.js';
-import { UNIT_GLYPH, ENEMY_GLYPH, ENEMY_LINE, KEY_GLYPH, NODE_GLYPH, CORE_MARK, ARCHIVE_GLYPH, hexagon, tierMarks } from './glyphs.js';
+import { UNIT_GLYPH, ENEMY_GLYPH, ENEMY_LINE, KEY_GLYPH, MOD_GLYPH, NODE_GLYPH, CORE_MARK, ARCHIVE_GLYPH, hexagon, tierMarks } from './glyphs.js';
 import { advance, touch } from './sim/units.js';
 import { placeable } from './sim/mods.js';
 import { nodeInfo } from './sim/tree.js';
-import { TRAIL } from './fx.js';
+import { TRAIL, NUM_TIME } from './fx.js';
 import { waveDef } from './sim/waves.js';
 import { EDGES, lineReach, eightPoint } from './sim/state.js';
 
@@ -21,6 +21,10 @@ const marks = new Uint8Array(128);         // 1 = this point of the preview is a
 const probe = { type: 'weaver', x: 0, y: 0, ang: 0 }; // scratch: a point on the figure of eight
 
 const ghost = { type: 'runner', x: 0, y: 0, vx: 0, vy: 0 }; // scratch: a unit that runs ahead for the preview
+const COUNTER_X = W - 64, COUNTER_Y = 54;      // where the light counter of the HUD sits (field px)
+const NUM_FONT = `300 20px ${THEME.fontNum}`;
+const NUM_TEXT = Array.from({ length: 100 }, (_, i) => `+${i}`); // no string is built per frame
+const numText = (v) => NUM_TEXT[v < 100 ? v | 0 : 99];
 export const HANDLE = 64;          // distance of the aim handle from a unit (Leitstand)
 
 /**
@@ -476,9 +480,30 @@ export function createRenderer(canvas) {
       const x = u.px + (u.x - u.px) * alpha, y = u.py + (u.y - u.py) * alpha;
       // In reach of a Störer a unit flickers.
       ctx.globalAlpha = wave && rt.jammed[i] ? 0.45 + 0.25 * Math.sin(time * 40) : 1;
+      if (i === fx.mergeSlot && fx.mergeT < 0.3) { // a part arrives: two signs pull into one
+        const p = fx.mergeT / 0.3, d = 30 * (1 - p) * (1 - p);
+        ctx.globalAlpha = 0.25 + 0.5 * p;
+        put(sprites.unit[u.type], x - d, y, u.ang, 1); put(sprites.unit[u.type], x + d, y, u.ang, 1);
+        ctx.globalAlpha = 1;
+        if (fx.mergeUp) { // a new tier: a ring runs outwards
+          ctx.setTransform(k, 0, 0, k, ox, oy);
+          ctx.beginPath(); ctx.arc(x, y, 18 + 60 * (1 - (1 - p) * (1 - p)), 0, TAU);
+          glowStroke(THEME.ion, THEME.ionHot, 2, 1 - p);
+        }
+      }
       put(sprites.unit[u.type], x, y, u.ang, CONFIG.tier.speed[u.tier - 1]);
       if (u.type === 'orbiter' && u.tier === CONFIG.tier.max) put(sprites.unit[u.type], 2 * CX - x, 2 * CY - y, u.ang + Math.PI, CONFIG.tier.speed[u.tier - 1]);
       if (u.tier > 1) put(sprites.tier[u.tier], x, y + 21, 0, 1);
+    }
+    ctx.globalAlpha = 1;
+    // Collected light flies to the counter as a number (top right of the field).
+    ctx.setTransform(k, 0, 0, k, fox, foy);
+    ctx.fillStyle = THEME.volt; ctx.font = NUM_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const n of fx.nums) {
+      if (n.t >= NUM_TIME) continue;
+      const p = n.t / NUM_TIME, e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; // slow, fast, slow
+      ctx.globalAlpha = p < 0.15 ? p / 0.15 : 1 - 0.6 * e;
+      ctx.fillText(numText(n.val), n.x + (COUNTER_X - n.x) * e, n.y - 18 * (1 - e) + (COUNTER_Y - n.y) * e);
     }
     ctx.globalAlpha = 1;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -506,7 +531,7 @@ export function createRenderer(canvas) {
     g.translate(px, tier > 1 ? px * 0.86 : px); g.scale(zoom, zoom);
     g.beginPath();
     if (tier > 1) tierMarks(g, tier, 17);
-    if (mod) KEY_GLYPH[tag](g);
+    if (mod) (MOD_GLYPH[type] || KEY_GLYPH[tag])(g);
     else if (node) NODE_GLYPH[type](g);
     else if (core) { hexagon(g, 0, 0, 11.5); CORE_MARK[type](g); }
     else if (kind === 'archive') ARCHIVE_GLYPH[type](g);

@@ -26,6 +26,7 @@ export function createUi(root, { iconUrl, act }) {
       <button class="btn" data-act="pause" aria-label="Pause"><span class="bars"></span></button>
     </div>
     <div class="sum away"></div>
+    <p class="coach" hidden></p>
     <section class="dock panel away"></section>
     <div class="layer"></div>`;
   const $ = (sel) => root.querySelector(sel);
@@ -33,7 +34,8 @@ export function createUi(root, { iconUrl, act }) {
   const waveNum = $('.stat-wave b'), waveOf = $('.stat-wave i'), coreNum = $('.stat-core b'), coreOf = $('.stat-core i');
   const lightNum = $('.stat-light .num'), xpBar = $('.xp i');
   const shown = { wave: -1, hp: -1, max: -1, light: -1, xp: -1, risk: -1 };
-  const riskPips = $('.risk');
+  const riskPips = $('.risk'), coach = $('.coach');
+  let scale = 1;
   let pulseTimer = 0;
 
   root.addEventListener('click', (e) => {
@@ -96,15 +98,19 @@ export function createUi(root, { iconUrl, act }) {
       return `<div class="set${level ? ' on' : ''}"><span class="label">${set.name} <b>${n}</b></span><span class="marks">${marks}</span>
         <span class="bonus">${value ? `${value} ${set.text}` : `ab ${set.at[0]}: ${set.text}`}</span></div>`;
     }).join('');
-    const mods = state.modules.map((mod, i) => `<button class="chip rare-${CONFIG.modules[mod.id].rarity}${i === selMod ? ' sel' : ''}" data-act="module" data-arg="${i}">
-        <img src="${iconUrl('mod', mod.id, 28)}" alt="">${CONFIG.modules[mod.id].name}${mod.id === 'stock' ? ` <b>${mod.value}</b>` : ''}</button>`).join('');
-    // Leitstand and mirror walls are set on the field itself; one line says how.
+    // One sign per module (a run may hold twenty and more); a tap shows name, effect and sale value on the left.
+    const mods = state.modules.map((mod, i) => `<button class="chip rare-${CONFIG.modules[mod.id].rarity}${i === selMod ? ' sel' : ''}" data-act="module" data-arg="${i}" aria-label="${CONFIG.modules[mod.id].name}">
+        <img src="${iconUrl('mod', mod.id, 32)}" alt="">${mod.id === 'stock' ? `<b>${mod.value}</b>` : ''}</button>`).join('');
+    return `<div class="loadout"><div class="sets">${sets}</div>
+      <div class="mods">${mods || '<p class="hint">Noch kein Modul. Module stehen im Shop zwischen den Einheiten.</p>'}</div></div>`;
+  }
+
+  /** Leitstand and mirror walls are set on the field itself; one line says how. */
+  function howToPlace(state) {
     const free = Math.min(placeable(state), state.units.length), walls = state.bands.length;
-    const how = free || walls
+    return free || walls
       ? `${free ? `Ziehe Einheit 1${free > 1 ? `–${free}` : ''} oder ihre Spitze.` : ''}${walls ? ' Ziehe eine Bande, tippe zum Drehen.' : ''}`
       : 'Leitstand und Banden im Baum: Bahnen selbst setzen.';
-    return `<div class="loadout"><div class="sets">${sets}</div>
-      <div class="mods">${mods || '<p class="hint">Noch kein Modul. Module stehen im Shop zwischen den Einheiten.</p>'}<p class="hint how">${how}</p></div></div>`;
   }
 
   /** Value of a tree node at a level, as the player reads it. */
@@ -146,6 +152,7 @@ export function createUi(root, { iconUrl, act }) {
     layout(view) {
       root.style.left = `${view.x}px`; root.style.top = `${view.y}px`;
       root.style.width = `${view.w}px`; root.style.height = `${view.h}px`;
+      scale = view.scale;
     },
 
     /** Per frame: only touches the DOM when a number changed. */
@@ -160,14 +167,13 @@ export function createUi(root, { iconUrl, act }) {
         coreNum.classList.toggle('low', hp <= max * 0.3);
       }
       if (state.light !== shown.light) {
-        const up = state.light > shown.light && shown.light >= 0;
         shown.light = state.light; lightNum.textContent = state.light;
-        if (up && fx.gained > 0) { // collected light: the counter jumps and settles
-          fx.gained = 0;
-          lightNum.classList.add('up');
-          clearTimeout(pulseTimer);
-          pulseTimer = setTimeout(() => lightNum.classList.remove('up'), 40);
-        }
+      }
+      if (fx.gained > 0) { // a number of collected light has arrived: the counter jumps and settles
+        fx.gained = 0;
+        lightNum.classList.add('up');
+        clearTimeout(pulseTimer);
+        pulseTimer = setTimeout(() => lightNum.classList.remove('up'), 40);
       }
       // Collected light is experience: a thin line under the counter fills up to the next level.
       const xp = Math.min(1, state.xp / levelCost(state.level + 1));
@@ -181,6 +187,7 @@ export function createUi(root, { iconUrl, act }) {
       dock.classList.toggle('away', mode !== 'shop');
       sum.classList.toggle('away', mode !== 'shop');
       controls.firstElementChild.textContent = `${speed}×`;
+      if (mode !== 'shop') coach.hidden = true;
     },
 
     /**
@@ -202,11 +209,12 @@ export function createUi(root, { iconUrl, act }) {
       const compass = [...def.edges].map(c => `<i class="${c.toLowerCase()}"></i>`).join('');
       const cost = rerollCost(state);
       // What the left column says about the selection: a unit, a module, or how to look at a path.
-      let info = state.wave <= 2 ? '<p class="hint">Tippe eine Einheit an: Du siehst ihre Bahn.</p>' : '';
+      let info = view.tab === 'loadout' ? `<p class="hint">${howToPlace(state)}</p>`
+        : state.wave <= 2 ? '<p class="hint">Tippe eine Einheit an: Du siehst ihre Bahn.</p>' : '';
       if (sel) info = `<button class="btn" data-act="sell" data-arg="${sel.id}">Verkaufen <span class="num">+${sellValue(state, sel)}</span></button>`;
       else if (mod) {
         const value = moduleValue(state, mod);
-        info = `<p class="hint">${CONFIG.modules[mod.id].text}</p>${value >= 0 ? `<button class="btn" data-act="sellModule" data-arg="${view.module}">Verkaufen <span class="num">+${value}</span></button>` : ''}`;
+        info = `<p class="hint"><b>${CONFIG.modules[mod.id].name}</b> ${CONFIG.modules[mod.id].text}</p>${value >= 0 ? `<button class="btn" data-act="sellModule" data-arg="${view.module}">Verkaufen <span class="num">+${value}</span></button>` : ''}`;
       }
       const tab = (id, name, n) => `<button class="tab${view.tab === id ? ' on' : ''}" data-act="tab" data-tab="${id}">${name}${n === undefined ? '' : ` <b>${n}</b>`}</button>`;
       dock.innerHTML = `
@@ -228,7 +236,19 @@ export function createUi(root, { iconUrl, act }) {
       // What the last wave brought, as one quiet line above the dock.
       const last = state.last;
       const part = (label, n, sign = '+') => (n ? `<span class="label">${label}<span class="num">${sign}${n}</span></span>` : '');
-      sum.innerHTML = last ? part('Gesammelt', last.collected) + part('Nachlese', last.swept) + part('Zins', last.interest)
+      // First run, waves 1–3: one sentence at the thing it is about – path, shop, merging.
+      const text = view.guide && view.tab === 'shop' ? CONFIG.guide[state.wave - 1] : null;
+      coach.hidden = !text;
+      if (text) {
+        coach.textContent = text;
+        const u = state.units[0], card = dock.querySelector(state.wave === 3 ? '.card.merge, .card:not(.sold)' : '.card:not(.sold):not(.poor)') || dock.querySelector('.card');
+        const box = root.getBoundingClientRect(), at = card ? card.getBoundingClientRect() : box;
+        // Wave 1: beside the first unit on the field. Waves 2 and 3: above the card it means (in place of the wave summary).
+        const x = state.wave === 1 ? u.x * scale + 34 : at.left - box.left, y = state.wave === 1 ? u.y * scale - 21 : at.top - box.top - 62;
+        coach.className = `coach ${state.wave === 1 ? 'side' : 'down'}`;
+        coach.style.transform = `translate(${Math.round(Math.min(x, box.width - 330))}px, ${Math.round(y)}px)`;
+      }
+      sum.innerHTML = text && state.wave > 1 ? '' : last ? part('Gesammelt', last.collected) + part('Nachlese', last.swept) + part('Zins', last.interest)
         + part('Bonus', last.extra) + part('Kredit', last.loan, '−') + part('Gestohlen', last.stolen, '−') : '';
     },
 

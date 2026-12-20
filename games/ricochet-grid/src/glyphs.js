@@ -63,6 +63,65 @@ export const NODE_GLYPH = {
   sold: (c) => { poly(c, [-4, -10, 2, -2, -4, 6, -10, -2]); poly(c, [5, -4, 10, 2, 5, 8, 0, 2]); },
 };
 
+function arc(ctx, x, y, r, a0, a1) { ctx.moveTo(x + Math.cos(a0) * r, y + Math.sin(a0) * r); ctx.arc(x, y, r, a0, a1); }
+const line = (c, x1, y1, x2, y2) => { c.moveTo(x1, y1); c.lineTo(x2, y2); };
+const DIAMOND = [0, -11, 7.5, 0, 0, 11, -7.5, 0];
+const bolt = (c, k = 1) => poly(c, [3 * k, -11 * k, -6 * k, 1.5 * k, 1 * k, 1.5 * k, -3 * k, 11 * k], false);
+
+// Every module has a sign of its own (24 px raster). The colour still says the family: volt = economy, ion = the rest.
+export const MOD_GLYPH = {
+  // Abprall
+  spring: (c) => poly(c, [-10, 7, -6, -7, -2, 7, 2, -7, 6, 7, 10, -7], false),
+  force: (c) => { poly(c, [-9, -8, 3, 0, -9, 8], false); line(c, 8, -9, 8, 9); },
+  shock: (c) => { line(c, -11, 8, 11, 8); arc(c, 0, 8, 5, Math.PI, TAU); arc(c, 0, 8, 10.5, Math.PI, TAU); },
+  fly: (c) => { ring(c, 0, 0, 9.5); for (let i = 0; i < 3; i++) { const a = (i * TAU) / 3 - Math.PI / 2; line(c, 0, 0, Math.cos(a) * 9.5, Math.sin(a) * 9.5); } },
+  dynamo: (c) => { ring(c, 0, 0, 10); bolt(c, 0.55); },
+  curve: (c) => { c.moveTo(-9, 9); c.quadraticCurveTo(-9, -7, 7, -7); poly(c, [3, -11, 8, -7, 3, -3], false); },
+  seeker: (c) => { ring(c, 0, 0, 6.5); ring(c, 0, 0, 1.5); for (let i = 0; i < 4; i++) { const a = (i * TAU) / 4 + Math.PI / 4; line(c, Math.cos(a) * 8.5, Math.sin(a) * 8.5, Math.cos(a) * 12, Math.sin(a) * 12); } },
+  stack: (c) => { for (let i = 0; i < 3; i++) poly(c, [-7, 9 - i * 6.5, 0, 4 - i * 6.5, 7, 9 - i * 6.5], false); },
+  twin: (c) => { poly(c, [-6, -10, -2.5, -5, -6, 0, -9.5, -5]); poly(c, [6, -10, 9.5, -5, 6, 0, 2.5, -5]); poly(c, [-4, 2, 0, 9, 4, 2], false); },
+  // Spur
+  glow: (c) => { poly(c, [-10, -1, -5, -7, 0, -1, 5, -7, 10, -1], false); line(c, -10, 6, 10, 6); },
+  linger: (c) => { line(c, -11, 6, 11, 6); ring(c, 0, -3.5, 6); poly(c, [0, -7, 0, -3.5, 3, -3.5], false); },
+  after: (c) => { poly(c, [11, 0, 3, -6, 3, 6]); poly(c, [0, -5, -5, 0, 0, 5], false); poly(c, [-6, -4, -10, 0, -6, 4], false); },
+  tinder: (c) => { line(c, -11, 7, 11, 7); poly(c, [0, -9, -5, -4, 0, 1], false); poly(c, [7, -9, 2, -4, 7, 1], false); line(c, -9, -9, -9, 1); },
+  // Orbit
+  tight: (c) => { ring(c, 0, 0, 5); for (let i = 0; i < 4; i++) { const a = (i * TAU) / 4; line(c, Math.cos(a) * 8, Math.sin(a) * 8, Math.cos(a) * 11.5, Math.sin(a) * 11.5); } },
+  wide: (c) => { ring(c, 0, 0, 10.5); ring(c, 0, 0, 2.5); },
+  mass: (c) => { ring(c, 0, 0, 8); ring(c, 8, 0, 3.2); ring(c, -8, 0, 1.2); },
+  resonance: (c) => { ring(c, 0, 0, 2.5); for (const r of [6.5, 11]) { arc(c, 0, 0, r, -0.8, 0.8); arc(c, 0, 0, r, Math.PI - 0.8, Math.PI + 0.8); } },
+  // Schuss
+  rapid: (c) => NODE_GLYPH.takt(c),
+  hollow: (c) => { poly(c, [-10, -5, 3, -5, 10.5, 0, 3, 5, -10, 5]); ring(c, 1.5, 0, 1.6); },
+  lens: (c) => { c.moveTo(0, -10.5); c.quadraticCurveTo(8, 0, 0, 10.5); c.quadraticCurveTo(-8, 0, 0, -10.5); line(c, -11.5, 0, 11.5, 0); },
+  echo: (c) => { line(c, -11, -4.5, 4, -4.5); poly(c, [4, -8.5, 10, -4.5, 4, -0.5], false); line(c, -11, 5, -2, 5); poly(c, [-2, 2, 2.5, 5, -2, 8], false); },
+  scope: (c) => { ring(c, 4, 0, 7); line(c, -11.5, 0, -3, 0); line(c, 4, -3, 4, 3); line(c, 1, 0, 7, 0); },
+  // Kern
+  plate: (c) => { hexagon(c, 0, 0, 11, 0); hexagon(c, 0, 0, 6.5, 0); },
+  guard: (c) => NODE_GLYPH.schild(c),
+  thorns: (c) => NODE_GLYPH.dornen(c),
+  surge: (c) => { hexagon(c, 0, 0, 11, 0); bolt(c, 0.55); },
+  repair: (c) => { hexagon(c, 0, 0, 11, 0); line(c, -4.5, 0, 4.5, 0); line(c, 0, -4.5, 0, 4.5); },
+  bulwark: (c) => { hexagon(c, 0, 0, 6.5, 0); poly(c, [-8, -9, -11.5, -9, -11.5, 9, -8, 9], false); poly(c, [8, -9, 11.5, -9, 11.5, 9, 8, 9], false); },
+  lastlight: (c) => { hexagon(c, 0, 0, 4, 0); for (let i = 0; i < 6; i++) { const a = (i * TAU) / 6; line(c, Math.cos(a) * 6.5, Math.sin(a) * 6.5, Math.cos(a) * 11.5, Math.sin(a) * 11.5); } },
+  // Licht
+  savings: (c) => NODE_GLYPH.deckel(c),
+  bounty: (c) => { poly(c, [0, -11, 5, -4.5, 0, 2, -5, -4.5]); poly(c, [-7, 6, -2, 10.5, 8, 3], false); },
+  recycler: (c) => { arc(c, 0, 0, 8.5, 0.5, Math.PI - 0.3); arc(c, 0, 0, 8.5, Math.PI + 0.5, TAU - 0.3); poly(c, [-11.5, 0, -8.2, 3.2, -4.5, 0.4], false); poly(c, [11.5, 0, 8.2, -3.2, 4.5, -0.4], false); },
+  fence: (c) => { poly(c, [-1, -11, -8.5, 0, -1, 11], false); line(c, 3, -11, 3, 11); line(c, 7.5, -6, 7.5, 6); },
+  loan: (c) => { poly(c, [0, -11, 5, -5, 0, 1, -5, -5]); line(c, 0, 3.5, 0, 11); poly(c, [-3.5, 7.5, 0, 11, 3.5, 7.5], false); },
+  stock: (c) => { poly(c, [-10.5, 7, -4, 0, 0.5, 4.5, 9.5, -6.5], false); poly(c, [4, -7.5, 10, -7.5, 10, -1.5], false); },
+  magnet: (c) => { c.moveTo(-6.5, 9); c.lineTo(-6.5, -2); c.arc(0, -2, 6.5, Math.PI, 0); c.lineTo(6.5, 9); line(c, -10, 5, -3, 5); line(c, 3, 5, 10, 5); },
+  rim: (c) => { poly(c, [-10.5, -10.5, 10.5, -10.5, 10.5, 10.5, -10.5, 10.5]); poly(c, [5, -8.5, 8, -4.5, 5, -0.5, 2, -4.5]); },
+  tithe: (c) => NODE_GLYPH.satz(c),
+  sale: (c) => NODE_GLYPH.rabatt(c),
+  insurance: (c) => { arc(c, 0, -1, 10, Math.PI, TAU); c.closePath(); line(c, 0, -1, 0, 8); arc(c, 2.5, 8, 2.5, 0, Math.PI); },
+  jackpot: (c) => { for (const x of [-7.5, 0, 7.5]) poly(c, [x, -5.5, x + 3.2, 0, x, 5.5, x - 3.2, 0]); line(c, -11, 10, 11, 10); },
+  // No keyword
+  overclock: (c) => bolt(c),
+  glass: (c) => { poly(c, [0, -11, 10.5, 9, -10.5, 9]); poly(c, [0, -11, -2.5, -2, 2, 2, -1, 9], false); },
+};
+
 // The mark inside the hexagon of each core (24 px raster, the hexagon itself is drawn by the caller).
 export const CORE_MARK = {
   prisma: (c) => poly(c, [0, -5.5, 4.8, 2.8, -4.8, 2.8]),

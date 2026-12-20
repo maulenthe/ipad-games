@@ -2,7 +2,7 @@
 // Distances are field pixels (the field is 1200 × 840), speeds are pixels per second, times are seconds.
 
 export const CONFIG = {
-  version: '0.7.0',
+  version: '0.8.0',
   tickRate: 60,
 
   field: { w: 1200, h: 840, cell: 40 },
@@ -324,6 +324,12 @@ export const CONFIG = {
     },
   },
 
+  // Guided first run: one sentence per workshop before waves 1–3 (path, shop, merging), shown at the thing itself.
+  guide: [
+    'Deine Einheit jagt auf dieser Bahn. Was sie trifft, fällt.',
+    'Kaufe eine zweite Bahn. Licht ist knapp.',
+    'Zwei gleiche Einheiten verschmelzen zur nächsten Stufe.',
+  ],
   // Title screen: a quiet show match behind the title.
   demo: { units: ['runner', 'orbiter', 'gunner', 'runner'], wave: 4 },
   save: { slug: 'ricochet-grid' },

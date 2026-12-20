@@ -192,3 +192,15 @@ test('a save of version 4 loads: the core has not been saved by Letztes Licht ye
   assert.equal(s.revived, false);
   assert.equal(migrate({ ...old }).revived, false);
 });
+
+test('every module has a sign of its own', async () => {
+  const { MOD_GLYPH } = await import('../src/glyphs.js');
+  const calls = [];
+  const ctx = new Proxy({}, { get: (_, name) => (...args) => { calls.push(name); assert.ok(args.every(Number.isFinite) || name === 'arc', `${name}(${args})`); } });
+  for (const id of Object.keys(M)) {
+    assert.equal(typeof MOD_GLYPH[id], 'function', id);
+    calls.length = 0;
+    MOD_GLYPH[id](ctx);
+    assert.ok(calls.length >= 2, `${id} draws something`);
+  }
+});

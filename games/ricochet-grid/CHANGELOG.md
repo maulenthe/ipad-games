@@ -1,5 +1,12 @@
 # Changelog Ricochet Grid
 
+## v0.8.0 – 2026-12-20
+- **Geführte erste Partie:** Vor Welle 1, 2 und 3 steht je ein Satz direkt am Objekt – an deiner Einheit (die Bahn), an einer Karte (der Shop), an der Verschmelz-Karte.
+- **Jedes Modul hat ein eigenes Zeichen.** 43 Linien-Icons statt sechs. Der Reiter „Aufstellung“ zeigt deine Module als Zeichen; ein Tipp nennt Name, Wirkung und Verkaufswert. Mehr als 28 Module lassen sich scrollen.
+- **Licht fliegt zum Zähler:** Eingesammeltes Licht steigt als Zahl von der Einheit zum Licht-Zähler, der Zähler zuckt beim Eintreffen.
+- **Verschmelzen:** Zwei Zeichen ziehen auf dem Feld ineinander. Bei einer neuen Stufe läuft ein Ring nach außen.
+- Ein Treffer am Kern bricht Splitter aus dem Integritäts-Ring.
+
 ## v0.7.0 – 2026-12-20
 - **Sechs Kerne:** Prisma (ausgewogen) und Magnet (doppelter Sammel-Radius, −20 % Schaden) sind frei. Pendel, Bankhaus, Spiegel und Glutkern öffnen sich durch Erfolge: Rammbock besiegen, 300 Licht in einer Partie sammeln, gewinnen, auf Gefahr 1 gewinnen. Jeder Kern hat einen starken Vorteil und einen klaren Nachteil.
 - **Gefahr 0–5:** Ein Sieg öffnet die nächste Stufe für diesen Kern. Jede Stufe bringt eine Regel dazu: mehr Elite, teurerer Shop, schnellere Gegner, zähere Gegner, ein zweiter Boss. Der Titel zeigt je Kern die höchste geschaffte Stufe.
