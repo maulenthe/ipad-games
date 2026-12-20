@@ -7,7 +7,7 @@ import { airportPicture } from './airport-view.js';
 import { CITY, distanceKm, pairKey } from './sim/geo.js';
 import { capacity, queueStatus } from './sim/demand.js';
 import { acquisitionQuote } from './sim/acquisition.js';
-import { canServe, planeCosts, planeName, planeResale, planeUnlocked, seatsPerWeek } from './sim/fleet.js';
+import { canServe, planeCosts, planeName, planeResale, planeUnlocked, seatsPerWeek, TO_HANGAR } from './sim/fleet.js';
 import { planesOnRoute, routeById, waitingFor } from './sim/state.js';
 import { money, int, span, decimal, days } from './sim/format.js';
 import { cityPassengers, cityRings, ringText, upgradePrice } from './sim/airport.js';
@@ -160,10 +160,10 @@ export function hangarPanel(state, retire, close) {
     ...state.planes.filter((plane) => plane.route === null).map((plane) => {
       const model = CONFIG.planes[plane.type];
       const resale = planeResale(state, plane);
-      const cost = `Kostet ${exactPrice(hangarCost(state, plane))} pro Tag`;
+      const cost = hangarCost(state, plane);
       return el('div', { class: 'row' },
         el('div', {}, el('b', {}, '„' + planeName(plane) + '“ · ' + model.name),
-          el('p', { class: 'muted' }, plane.leased ? cost : `${cost} · ${exactPrice(resale)} bei Verkauf`)),
+          el('p', { class: 'muted' }, plane.leased ? `Kostet ${exactPrice(cost)} Leasing pro Tag` : `Kostet nichts · ${exactPrice(resale)} bei Verkauf`)),
         el('button', { class: 'btn', onclick: () => retire(plane) }, plane.leased ? 'Zurückgeben' : 'Verkaufen'));
     }),
     el('button', { class: 'btn wide', onclick: close }, 'Schließen'),
@@ -209,7 +209,6 @@ function routeCalc(plan, lw) {
   const tone = (n) => n < 0 ? 'bad' : 'good';
   const last = (value, cls) => cell(lw ? value() : '–', lw ? cls?.() : null);
   const note = (text) => el('small', { class: 'calc-note' }, text);
-  const euro = (n) => signed(n, exactPrice);
   const lastProfit = lw ? routeProfit(lw) : 0;
   return el('div', { class: 'calc', role: 'table', 'aria-label': 'Rechnung der Route pro Tag' },
     el('span', {}), el('small', {}, 'Plan'), el('small', {}, 'Gestern'),
@@ -247,6 +246,8 @@ export function routePanel(state, routeId, ctx) {
     type: p.type,
     leased: p.leased,
     pending: routeById(state, p.pendingRoute),
+    toHangar: p.pendingRoute === TO_HANGAR,
+    hangarCost: hangarCost(state, p),
     refit: p.mode === 'refit',
     canMove: p.pendingRoute === null && state.routes.some((q) => q !== r && canServe(q, CONFIG.planes[p.type])),
   }));
@@ -267,7 +268,7 @@ export function routePanel(state, routeId, ctx) {
   const fix = plan.unseated ? unseatedFix(r.id, offer) : null;
   // A dearer ticket leads when the plane on offer is out of reach or lowers the profit.
   const dearer = planes.length && plan.unseated && !clears && (!fix || planeLoses(offer)) ? priceFix(state, r) : null;
-  const key = JSON.stringify([r.id, offer, dearer?.action.price, fleet.map((p) => [p.id, p.type, p.leased, p.pending?.id, p.refit, p.canMove]), openDetails.has('route'),
+  const key = JSON.stringify([r.id, offer, dearer?.action.price, fleet.map((p) => [p.id, p.type, p.leased, p.pending?.id, p.toHangar, p.refit, p.canMove]), openDetails.has('route'),
     options, wAB, wBA, lw, ctx.confirmClose, demand, weeklySeats, state.development.upgrades, r.price, plan, fullAt, monthNo, monthly, rival, rivalWeeks, diverted,
     rivalDaysLeft(state), currentSwing(state) && state.lastDay]);
   const build = () => {
@@ -298,16 +299,20 @@ export function routePanel(state, routeId, ctx) {
         `Ticketpreis ändern · ${exactPrice(plan.ticket)}`),
       rival ? rivalCard(state, r, { diverted }) : rivalWeeks !== null ? rivalCard(state, r, { weeks: rivalWeeks }) : null,
       el('div', { class: 'planes' },
-        el('div', { class: 'plane-count' }, el('span', { class: 'big' }, String(planes.length)), ` ${planes.length === 1 ? 'Flugzeug' : 'Flugzeuge'}`),
-        el('button', { class: 'btn', 'aria-label': 'Ein Flugzeug in den Hangar stellen',
-          onclick: () => ctx.dispatch({ type: 'unassignPlane', routeId: r.id }), disabled: planes.length === 0 ? '' : null }, '－')),
-      ...fleet.map((p) => el('div', { class: 'row fleet-plane' },
+        el('div', { class: 'plane-count' }, el('span', { class: 'big' }, String(planes.length)), ` ${planes.length === 1 ? 'Flugzeug' : 'Flugzeuge'}`)),
+      ...fleet.map((p) => el('div', { class: 'fleet-plane' },
         el('div', {}, el('b', {}, `„${p.name}“`), el('span', { class: 'muted' }, '\u00a0· ' + CONFIG.planes[p.type].name),
           p.leased ? el('span', { class: 'badge lease-badge' }, 'Leasing') : null,
-          p.pending ? el('div', { class: 'muted' }, `Nach Landung: ${routeName(p.pending)}`)
+          p.toHangar ? el('div', { class: 'muted' }, 'Nach der Landung: Hangar')
+            : p.pending ? el('div', { class: 'muted' }, `Nach Landung: ${routeName(p.pending)}`)
             : p.refit ? el('div', { class: 'muted' }, 'In Umrüstung') : null),
-        p.canMove ? el('button', { class: 'btn', 'aria-label': `${p.name} verschieben`,
-          onclick: () => ctx.openMove(p.id) }, 'Verschieben') : null)),
+        p.pending || p.toHangar ? null : el('div', { class: 'fleet-plane-actions' },
+          p.canMove ? el('button', { class: 'btn', 'aria-label': `${p.name} verschieben`,
+            onclick: () => ctx.openMove(p.id) }, 'Verschieben') : null,
+          // One tap parks exactly this aircraft: no flights, no maintenance; a leased one keeps its rate.
+          el('button', { class: 'btn', 'data-park': '', 'aria-label': `${p.name} in den Hangar stellen`,
+            onclick: () => ctx.dispatch({ type: 'unassignPlane', planeId: p.id }) },
+          'In den Hangar', el('small', { class: 'btn-sub' }, p.hangarCost ? `kostet dort ${money(p.hangarCost)} pro Tag` : 'kostet dort nichts'))))),
       el('h4', { id: 'route-forecast-title' }, 'Flugzeug einsetzen · pro Tag'),
       el('div', { class: 'fleet-choices route-models' }, ...options.map(option => {
         const idle = option.idle ? state.planes.find(plane => plane.route === null && plane.type === option.type) : null;
@@ -511,7 +516,7 @@ export function fleetBar(state, ctx) {
     hangar.length > 1 ? el('button', { class: 'btn fleet-model ghost', onclick: ctx.openHangar }, 'Hangar öffnen')
       : sell ? el('button', { class: 'btn fleet-model ghost', onclick: () => ctx.retirePlane(sell) },
       el('b', {}, CONFIG.planes[sell.type].name + (sell.leased ? ' zurückgeben' : ' verkaufen')),
-      el('small', {}, (sell.leased ? 'Spart ' : `+${money(sellValue)} · spart `) + money(hangarCost(state, sell)) + ' pro Tag')) : null,
+      el('small', {}, sell.leased ? `Spart ${money(hangarCost(state, sell))} pro Tag` : '+' + money(sellValue))) : null,
   ];
   return [key, build];
 }

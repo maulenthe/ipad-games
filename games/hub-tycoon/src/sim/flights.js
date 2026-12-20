@@ -5,7 +5,7 @@ import { crossesAtlantic, distanceKm } from './geo.js';
 import { noteHappy, noteUnhappy, pushEvent, routeAdd, routeById } from './state.js';
 import { nextHop } from './network.js';
 import { addWaiting } from './demand.js';
-import { legFuelCost, placePlane } from './fleet.js';
+import { legFuelCost, parkPlane, placePlane, TO_HANGAR } from './fleet.js';
 import { milestoneText, recordMilestones } from './progress.js';
 import { wishArrived, wishById } from './wishes.js';
 
@@ -130,9 +130,11 @@ function arrive(state, plane) {
   plane.wait = CONFIG.planes[plane.type].turnaroundDays;
   plane.lastRevenue = revenue;
   if (plane.pendingRoute !== null) {
+    const toHangar = plane.pendingRoute === TO_HANGAR;
     const target = routeById(state, plane.pendingRoute);
     plane.pendingRoute = null;
-    if (target) placePlane(state, plane, target, true);
+    if (toHangar) parkPlane(plane);
+    else if (target) placePlane(state, plane, target, true);
   }
 }
 

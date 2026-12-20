@@ -152,6 +152,9 @@ function dispatch(action) {
   if (result.ok && action.type === 'movePlane') {
     ui.showToast(result.afterLanding ? 'Wechselt die Route nach der Landung.' : 'Flugzeug wird umgerüstet.');
   }
+  if (result.ok && action.type === 'unassignPlane') {
+    ui.showToast(result.afterLanding ? 'Geht nach der Landung in den Hangar.' : 'Steht im Hangar. Ziehe es von dort auf eine Route.');
+  }
   if (result.ok && ['buyPlane', 'addPlane', 'assignPlane', 'unassignPlane', 'sellPlane', 'movePlane'].includes(action.type)) {
     updatePanels();
   }

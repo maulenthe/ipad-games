@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
+import { planeCosts } from '../src/sim/fleet.js';
 import { applyAction } from '../src/sim/actions.js';
 import { createState, SAVE_VERSION } from '../src/sim/state.js';
 import { weekSettlement } from './funded.js';
@@ -78,7 +79,8 @@ test('marketing multiplies premium demand and the fleet branch unlocks a widebod
   assert.equal(buy(s, 'contract').ok, true);
   s.day = CONFIG.time.daysPerWeek;
   weekSettlement(s);
-  assert.equal(s.lastWeek.maintenance, Math.round(CONFIG.planes.widebody.maintenancePerWeek * nodes.contract.factor));
+  assert.equal(s.lastWeek.maintenance, 0, 'an aircraft in the hangar needs no maintenance');
+  assert.equal(planeCosts(s, 'widebody').maintenance, Math.round(CONFIG.planes.widebody.maintenancePerWeek * nodes.contract.factor));
 });
 
 test('old saves inherit milestones from delivered passengers without losing their fleet', () => {

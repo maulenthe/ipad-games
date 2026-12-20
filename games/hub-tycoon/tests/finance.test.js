@@ -158,11 +158,12 @@ test('an idle lease can be the largest loss and the warning keeps the closed wee
   const leased = state.planes.at(-1);
   assert.equal(leased.leased, true);
   assert.equal(leased.route, null);
-  const { maintenance, leaseWeek } = planeCosts(state, leased.type, null);
+  const { leaseWeek } = planeCosts(state, leased.type, null);
   routeAdd(state.routes[0], 'revenue', 100_000);
   state.day = CONFIG.time.daysPerWeek;
   weekSettlement(state);
-  const expected = { kind: 'hangar', id: leased.id, type: leased.type, loss: maintenance + leaseWeek };
+  // In the hangar only the lease rate runs (Gesellschafter 20.12.).
+  const expected = { kind: 'hangar', id: leased.id, type: leased.type, loss: leaseWeek };
   assert.deepEqual(bankruptcyCause(state), expected);
   act(state, { type: 'sellPlane', planeId: leased.id });
   assert.deepEqual(bankruptcyCause(deserialize(serialize(state))), expected);

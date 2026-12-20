@@ -52,8 +52,7 @@ export function yearStatement(year) {
   };
 }
 
-/** What an aircraft in the hangar costs per day of the player: maintenance, and the lease rate when it is leased. */
+/** What an aircraft in the hangar costs per day of the player: its lease rate. An own aircraft costs nothing there. */
 export function hangarCost(state, plane) {
-  const { maintenance, leaseWeek } = planeCosts(state, plane.type);
-  return maintenance + (plane.leased ? leaseWeek : 0);
+  return plane.leased ? planeCosts(state, plane.type).leaseWeek : 0;
 }

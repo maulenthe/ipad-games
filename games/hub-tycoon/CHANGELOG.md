@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.78.0 · 2026-12-20 · Ab in den Hangar
+
+- **Jedes Flugzeug hat im Fenster der Route seinen eigenen Knopf „In den Hangar“.** Ein Tipp stellt genau dieses Flugzeug ab. Der Knopf sagt vorher, was es dort kostet.
+- **Im Hangar kostet ein Flugzeug keine Flüge und keine Wartung.** Ein geleastes Flugzeug zahlt dort weiter seine Leasingrate. Ein eigenes Flugzeug kostet dort nichts. Früher lief die Wartung im Hangar weiter (Turboprop: 5.000 € pro Tag).
+- Ist das Flugzeug gerade in der Luft, landet es zuerst. Seine Fluggäste kommen an, dann rollt es in den Hangar. Früher verschwand es mitten im Flug, und die Fluggäste waren weg.
+- Aus dem Hangar setzt du es später auf jede Route in Reichweite: unten aus der Flottenleiste ziehen oder im Fenster der Route „Aus Hangar“ tippen. Das kostet nichts.
+- So überstehst du eine Flaute: Flugzeug parken, bei der nächsten Messe wieder einsetzen.
+- Der alte Knopf „−“ ist weg. Die Rechnung der Route zeigt Minus-Beträge jetzt mit dem richtigen Minuszeichen.
+
 ## v0.77.0 · 2026-12-20 · Level 1 und 2 sind hart
 
 - **„Leasen und fertig“ geht nicht mehr.** In Berlin–Paris und im Europanetz ist das Geld knapp: Startgeld 80.000 € (vorher 120.000 €) und 150.000 € (vorher 300.000 €). Leasing kostet pro Tag 10 % des Kaufpreises (vorher 4 %). Die Tickets sind 20 % billiger. Meilensteine zahlen ein Viertel.

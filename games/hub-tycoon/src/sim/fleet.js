@@ -9,6 +9,19 @@ import { turnaroundFactor } from './airport.js';
 
 const AGE_EPS = 1e-6; // float drift of the accumulated day counter
 
+/** `pendingRoute` of an aircraft that goes to the hangar after its landing (route ids start at 1). */
+export const TO_HANGAR = 0;
+
+/** Take an aircraft off its route. It stands in the hangar: no flights, no maintenance, the lease rate runs on. */
+export function parkPlane(plane) {
+  plane.route = null;
+  plane.pendingRoute = null;
+  plane.mode = 'ground';
+  plane.t = 0;
+  plane.wait = 0;
+  plane.load = [];
+}
+
 export function createPlane(id, type, day, leased = false) {
   return { groundSince: day, acquiredDay: null, id, type, leased, route: null, from: null, to: null,
     mode: 'ground', t: 0, wait: 0, load: [], pendingRoute: null };

@@ -141,7 +141,7 @@ test('eine geschlossene Route bleibt mit ihren Zahlen in der Wochenbilanz', () =
   const keep = act(state, { type: 'openRoute', a: 'LON', b: 'PAR' }).routeId;
   const drop = act(state, { type: 'openRoute', a: 'BER', b: 'PAR' }).routeId;
   act(state, { type: 'addPlane', routeId: keep });
-  act(state, { type: 'addPlane', routeId: drop });
+  act(state, { type: 'addPlane', routeId: drop, planeType: 'turboprop', leased: true });
   runDays(state, 3 * CONFIG.time.daysPerWeek);
   act(state, { type: 'closeRoute', routeId: drop });
   runDays(state, 4 * CONFIG.time.daysPerWeek);
@@ -150,7 +150,7 @@ test('eine geschlossene Route bleibt mit ihren Zahlen in der Wochenbilanz', () =
   assert.ok(m.routes.find(route => route.id === drop).revenue > 0);
   assert.equal(sum(m.routes, route => route.revenue), m.revenue);
   assert.equal(m.routesProfit - m.networkCosts + m.bonus, m.profit);
-  // The parked aircraft is the hangar line: four days of its fixed costs.
+  // The parked leased aircraft is the hangar line: four days of its lease rate (no maintenance in the hangar).
   const parked = state.planes.find(plane => plane.route === null);
   assert.deepEqual(m.network.find(([key]) => key === 'hangar'), ['hangar', 4 * hangarCost(state, parked)]);
   assert.deepEqual(state.closedRoutes, []);

@@ -161,7 +161,8 @@ export function chargeFixedCosts(state) {
   for (const p of state.planes) {
     const route = p.route !== null ? routeById(state, p.route) : null;
     const { maintenance, leaseWeek } = planeCosts(state, p.type, route);
-    const upkeep = dailyShare(maintenance, day);
+    // In the hangar an aircraft needs no maintenance; its lease rate runs on (Gesellschafter 20.12.).
+    const upkeep = route ? dailyShare(maintenance, day) : 0;
     const rent = p.leased ? dailyShare(leaseWeek, day) : 0;
     w.maintenance += upkeep;
     w.leasing += rent;
@@ -185,8 +186,7 @@ export function weekSettlement(state) {
   let hangarLoss = null;
   for (const p of state.planes) {
     if (p.route !== null) continue;
-    const { maintenance, leaseWeek } = planeCosts(state, p.type, null);
-    const fixed = maintenance + (p.leased ? leaseWeek : 0);
+    const fixed = p.leased ? planeCosts(state, p.type, null).leaseWeek : 0;
     if (fixed > (hangarLoss?.loss ?? 0)) hangarLoss = { kind: 'hangar', id: p.id, type: p.type, loss: fixed };
   }
   const payment = loanPayment(state.loanBalance);

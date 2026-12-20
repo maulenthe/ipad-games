@@ -3,15 +3,14 @@
 Regeln: Oberstes Item in „Jetzt“ zuerst. Pro Session **ein** Item fertig und rund (Akzeptanzkriterien erfüllt, Tests grün).
 Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Richtung steht in `VISION.md` → „Richtung 2.0“. Sie ist verbindlich.
 
-## Übergabenotiz (2026-12-20, HT-Reserve, v0.77.0)
+## Übergabenotiz (2026-12-20, HT-Reserve, v0.78.0)
 
-- **Powersprint 20.12.:** Erledigt: (1) Zahlen v0.74.0, (2) Flugzeugkauf v0.75.0, (3) Wartende als Punkte v0.76.0, (7) Level 1 und 2 hart v0.77.0. **Offen in `FEEDBACK.md`:** (4) Weniger Information, (5) Karriere mit Liebe, (6) Hangar.
-- **v0.77.0 harte Kapitel:** `rules` je Kapitel in `config.js` (`fare`, `leaseRate`, `rewardShare`, `swings`). Sim: `sim/swings.js` (`state.swings`, täglich `updateSwings`, `swingFactor` in `uncontestedDemand`), `ticketPrice(state, …)` in `flights.js`, `weeklyLeaseFee(type, state)`, `milestoneReward`. SAVE_VERSION 33. UI: Pfeil am Stadtnamen (`render.js`), `swingNote` in `panels.js`. Bots: `lazy` (lease 2 und warte) und Umplanen im aktiven Bot (`tests/bots.js`). Schranke: `tests/hard-chapters.test.js`.
-- **Messung (8 Seeds, Leasing-Bot):** L1 lazy 1.363–1.528 (Pleite), passiv 2.740, aktiv 4.486–6.849. L2 lazy 19.116–21.381, passiv 10.890, aktiv 37.101–48.667. Längste Pause des aktiven Bots 104–112 s (L1) und 60–98 s (L2): das 60-Sekunden-Ziel ist nur teilweise erreicht.
-- **Nicht gemessen:** ob ein Mensch 3 Sterne schafft (kein Bot erreicht sie). Der Kauf-Bot scheitert in beiden Leveln (3.300 und 21.700): Kaufen lohnt sich in 8 bzw. 16 Tagen kaum.
-- **Freies Spiel, Alpenkreuz, Transatlantik** haben die alte, reiche Wirtschaft (aktiver Bot: 7,8 Mio € Umsatz pro Woche). Dieselben Regeln dort brauchen neue Bot-Schranken.
-- **Bekannt:** Der Plan einer Route kennt eine angekündigte Schwankung erst, wenn sie läuft. `sim/statement.js` ist die einzige Quelle der Berichte.
-- **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat. Die Touch-Skripte `tests/*-touch.mjs` kennen Kauf-Fenster und Punkte nicht.
+- **Powersprint 20.12.:** Erledigt: (1) Zahlen v0.74.0, (2) Flugzeugkauf v0.75.0, (3) Wartende als Punkte v0.76.0, (7) Level 1 und 2 hart v0.77.0, (6) Hangar v0.78.0. **Offen in `FEEDBACK.md`:** (4) Weniger Information, mehr Liebe (alle Bildschirme, mit `ui-review` vorher/nachher) und (5) Karriere mit Liebe. Schon entschlackt: Wochenbilanz, Kauf-Fenster, Warteliste im Flughafenfenster. Noch voll: Fenster der Route (Rechnung Plan/Gestern, Rat-Texte), Block „Stadt“ im Flughafenfenster, Kampagnen-Auswahl (`openScenarios` in `ui.js`), Kopfleiste (Ziel fehlt).
+- **v0.78.0 Hangar:** `unassignPlane` nimmt `planeId`; in der Luft `pendingRoute = TO_HANGAR` (0), `arrive` parkt nach der Landung (`parkPlane` in `fleet.js`). Im Hangar keine Wartung (`chargeFixedCosts`), `hangarCost` = Leasingrate. Tests `hangar.test.js`.
+- **v0.77.0 harte Kapitel:** `rules` je Kapitel (`fare`, `leaseRate`, `rewardShare`, `swings`), `sim/swings.js`, SAVE_VERSION 33, Schranke `tests/hard-chapters.test.js`. Messung (8 Seeds, Ziel 4.400 / 34.000): lazy 1.363–1.528 (Pleite) / 19.116–21.381; aktiv 4.486–6.849 / 36.594–48.667. Längste Pause des aktiven Bots 60–112 s.
+- **Nicht gemessen:** ob ein Mensch 3 Sterne schafft. Freies Spiel, Alpenkreuz und Transatlantik haben die alte, reiche Wirtschaft.
+- **Bekannt:** Der Plan einer Route rechnet mit der Nachfrage von heute (Ruf, angekündigte Schwankung und volle Terminals fehlen). `sim/statement.js` ist die einzige Quelle der Berichte.
+- **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat. Die Touch-Skripte `tests/*-touch.mjs` kennen Kauf-Fenster, Punkte und Hangar-Knopf nicht.
 
 ## Jetzt
 

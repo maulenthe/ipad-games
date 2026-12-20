@@ -7,7 +7,7 @@ import { emptyRouteStats, planesOnRoute, routeById } from './state.js';
 import { money } from './format.js';
 import { onboard } from './flights.js';
 import { featureRestriction, featureUnlocked } from './progress.js';
-import { canServe, createPlane, idlePlaneFor, placePlane, planeCosts, planeResale, planeUnlocked } from './fleet.js';
+import { canServe, createPlane, idlePlaneFor, parkPlane, placePlane, planeCosts, planeResale, planeUnlocked, TO_HANGAR } from './fleet.js';
 
 import { upgradePrice } from './airport.js';
 import { addWaiting, capacity } from './demand.js';
@@ -93,15 +93,6 @@ function closeRoute(state, { routeId }) {
   return { ok: true };
 }
 
-function parkPlane(plane) {
-  plane.route = null;
-  plane.pendingRoute = null;
-  plane.mode = 'ground';
-  plane.t = 0;
-  plane.wait = 0;
-  plane.load = []; // passengers on board are re-booked (lost to us)
-}
-
 function buyPlane(state, { planeType = 'narrow', leased = false }) {
   if (!Object.hasOwn(CONFIG.planes, planeType)) return fail('Unbekannter Flugzeugtyp');
   if (typeof leased !== 'boolean') return fail('Wähle Kauf oder Leasing.');
@@ -159,13 +150,26 @@ function addPlane(state, { routeId, planeType = 'narrow', leased = false }) {
   return assignPlane(state, { routeId, planeId: bought.planeId });
 }
 
-function unassignPlane(state, { routeId }) {
-  const planes = planesOnRoute(state, routeId);
-  if (planes.length === 0) return fail('Kein Flugzeug auf dieser Route');
-  // Prefer a plane on the ground, then the emptiest one.
-  planes.sort((p, q) => (p.mode === 'air' ? 1 : 0) - (q.mode === 'air' ? 1 : 0) || onboard(p) - onboard(q));
-  parkPlane(planes[0]);
-  return { ok: true, planeId: planes[0].id };
+/**
+ * Park an aircraft in the hangar (Gesellschafter 20.12.). With `planeId` exactly that aircraft, else one of `routeId`:
+ * a plane on the ground first, then the emptiest one. An aircraft in the air lands first, so no passenger is lost.
+ */
+function unassignPlane(state, { routeId, planeId }) {
+  let plane;
+  if (planeId != null) {
+    plane = state.planes.find((p) => p.id === planeId);
+    if (!plane || plane.route === null) return fail('Flugzeug auf der Route nicht gefunden');
+  } else {
+    const planes = planesOnRoute(state, routeId).filter((p) => p.pendingRoute !== TO_HANGAR);
+    if (planes.length === 0) return fail('Kein Flugzeug auf dieser Route');
+    planes.sort((p, q) => (p.mode === 'air' ? 1 : 0) - (q.mode === 'air' ? 1 : 0) || onboard(p) - onboard(q));
+    plane = planes[0];
+  }
+  if (plane.pendingRoute === TO_HANGAR) return fail('Flugzeug geht schon in den Hangar');
+  const afterLanding = plane.mode === 'air';
+  if (afterLanding) plane.pendingRoute = TO_HANGAR;
+  else parkPlane(plane);
+  return { ok: true, planeId: plane.id, afterLanding };
 }
 
 function sellPlane(state, { planeId }) {

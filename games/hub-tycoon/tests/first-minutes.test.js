@@ -143,7 +143,11 @@ test('fixed costs run daily and seven shares are exactly one weekly rate', () =>
   const state = createNewGame('free', 9);
   const cash = state.cash;
   runDays(state, 1);
-  assert.equal(cash - state.cash, dailyShare(CONFIG.planes.turboprop.maintenancePerWeek, 1) + dailyShare(CONFIG.economy.overheadPerWeek, 1));
+  assert.equal(cash - state.cash, dailyShare(CONFIG.economy.overheadPerWeek, 1), 'the starter aircraft in the hangar costs nothing');
+  const flying = createNewGame('free', 9);
+  act(flying, { type: 'assignPlane', routeId: act(flying, { type: 'openRoute', a: 'BER', b: 'PAR' }).routeId });
+  runDays(flying, 1);
+  assert.equal(flying.week.maintenance, dailyShare(CONFIG.planes.turboprop.maintenancePerWeek, 1));
 });
 
 test('milestones pay once, praise and unlock the next tool in a new free game', () => {
