@@ -65,11 +65,9 @@ export const ANIM = {
       leviathan: { every: 0.6, life: 1.1, size: 0.42, alpha: 0.35, sides: true } },
     scorch: { size: 1.2, life: 6 } },
   turnSpeed: 9, // max tower turn speed
-  // Art 2026-11-30: tower ammo gauge in screen px at any zoom (bar with dark outline, warning sign).
-  // Art 2026-12-03 (Clean-Pass): an empty tower has one red sign only – the red badge, no pulsing ring.
-  // Art 2026-12-01: the warning sign is a badge outside the top right corner (centre on the corner),
-  // `warn` screen px wide, at most `badgeMax` of the tower size on screen, never under `badgeMin` px.
-  ammoGauge: { barW: 32, barH: 5, warn: 18, badgeMax: 0.6, badgeMin: 16 },
+  // Art 2026-11-30: tower ammo gauge in screen px at any zoom (bar with dark outline).
+  // Bedarf sichtbar (Gesellschafter 20.12.): an empty tower has one red sign only – the need sign (CONFIG.need).
+  ammoGauge: { barW: 32, barH: 5 },
   // Spielgefühl 2026-11-30: end screen stars appear one after another (seconds), a new star pops.
   starReveal: { lead: 0.25, step: 0.45 },
   // ART H3.2 end window (s): window 0–0.25, stage picture 0.25–0.6, star i snaps in at star0 + i × starGap (pop long,

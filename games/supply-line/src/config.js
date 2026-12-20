@@ -14,7 +14,7 @@ import { ANIM } from './config/anim.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.371.12',
+  version: '0.372.0',
 };
 
 export const CONFIG = {
@@ -517,6 +517,11 @@ export const CONFIG = {
   // QA-SOFORT 17.12. (Kohlental W11): „Luftschutz n von ≈m“ tries at most this many extra guards (src/airneed.js)
   airNeed: { maxExtra: 6 },
   // chainMax: depots the thaw card (Eisgang) counts for the way back – more than the map shows at once.
+  // Bedarf sichtbar (Gesellschafter 20.12.): the red sign over a building that lacks a good (sim/need.js, needview.js).
+  // max: goods in the HUD row „Fehlt gerade“; checkSeconds: how often the list is read; holdSeconds: a need shows
+  // after it held this long (no flicker between two deliveries); px: sign size on screen, never smaller; tap: hit
+  // radius in screen px (44 px target); pulse: seconds per beat; lift: sign centre above the building top, in sign radii.
+  need: { max: 3, checkSeconds: 0.25, holdSeconds: 0.75, px: 30, maxK: 2.2, tap: 22, pulse: 1.4, lift: 0.3, tipTop: 72 }, // tipTop: the tip never stands over the HUD bar
   netGap: { maxGaps: 3, chainMax: 8, reachExtra: 1, dash: 0.22, gap: 0.16, line: 0.07, label: 0.3, pulse: 1.4 },
   // Netz verständlich Teil 3: warn before a tower runs dry. A tower whose ammo falls (measured over `window` s, at least
   // `minSeconds` of data) and lasts at most `seconds` more gets „Munition reicht ~N s“; below `minLeft` s it says

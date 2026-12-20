@@ -48,6 +48,9 @@ import { hqCap } from './sim/tech.js';
 import { hqGoods } from './sim/buildings.js';
 import { goodToken, drawGoodIcon } from './icons.js';
 import { statusMark, chipShown, mergeTokens, offsetLine } from './marks.js';
+import { drawNeeds } from './needview.js';
+
+const NO_NEEDS = [];
 import { lodOf, kickGain } from './lod.js';
 import { mapPlan, PLAN } from './mapplan.js';
 import { createFrontMarks } from './frontmarks.js';
@@ -245,8 +248,8 @@ export function createRenderer(canvas) {
 
   /**
    * SL-028: status chip in a top corner of a building. Never smaller on screen than
-   * CONFIG.anim.statusMark.px. Amber = waits for an input (its icon), dark with a full bar =
-   * store full (its icon), red X = not in the network, grey = paused.
+   * CONFIG.anim.statusMark.px. Dark with a full bar = store full (its icon), red X = not in the network,
+   * grey = paused. A missing good is no chip: the need sign stands above the building (needview.js).
    */
   function statusChip(x, y, s, mark, now, side) {
     const M = CONFIG.anim.statusMark;
@@ -256,18 +259,9 @@ export function createRenderer(canvas) {
     const r = Math.min(10 * k0, s * M.maxShare / 2);
     const k = r / 10;
     const px = 1 / zoomNow;
-    const halo = (M.edgePx - 1) * px;
     const cx = side === 'left' ? x + r - px : x + s - r + px;
     const cy = y + r - px;
-    const fill = mark.kind === 'offline' ? THEME.danger : mark.kind === 'noInput' ? THEME.warn : mark.kind === 'paused' || mark.kind === 'depleted' || mark.kind === 'frozen' ? THEME.muted : THEME.panel;
-    if (mark.kind === 'noInput') {
-      // Soft halo: the building asks for something.
-      const p = 0.5 + 0.5 * Math.sin((now / M.pulse) * TAU);
-      ctx.globalAlpha = 0.18 + 0.22 * p;
-      ctx.fillStyle = THEME.warn;
-      ctx.beginPath(); ctx.arc(cx, cy, r + halo * (0.6 + 0.4 * p), 0, TAU); ctx.fill();
-      ctx.globalAlpha = 1;
-    }
+    const fill = mark.kind === 'offline' ? THEME.danger : mark.kind === 'paused' || mark.kind === 'depleted' || mark.kind === 'frozen' ? THEME.muted : THEME.panel;
     ctx.fillStyle = fill;
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill();
     ctx.strokeStyle = mark.kind === 'outputFull' ? THEME.brass : THEME.outline;
@@ -626,7 +620,7 @@ export function createRenderer(canvas) {
 
   function drawBuildings(state, view, T, time, now, dt) {
     waveNow = state.phase === 'wave';
-    gauges.begin(zoomNow, lodNow, waveNow);
+    gauges.begin(zoomNow, lodNow);
     frameNo = settle.begin();
     settle.drawSinking(state, T, now, time, zoomNow, smokeCol);
     const net = getNetwork(state);
@@ -695,7 +689,7 @@ export function createRenderer(canvas) {
     // ART P2 „Abriss“: a building gone since the last frame lifts and fades, then a dust ring (settle.drawSinking).
     settle.sweep(state, now, (id) => { depotFlares.delete(id); gauges.forget(id); });
     drawPrioRide(ctx, T, now); // ART K1: the light dot of the last Vorrang switch
-    gauges.drawBadges();
+    drawNeeds(ctx, view.needs ?? NO_NEEDS, T, zoomNow, lodNow, now, view.needOpen); // Bedarf sichtbar: the one sign for a missing good
   }
 
   /**

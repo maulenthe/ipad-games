@@ -32,7 +32,8 @@ test('a chip means „act here“: store full only in the network view', async (
   const full = statusMark({ type: 'boltshop', status: 'outputFull', output: { bolts: 12 } });
   assert.equal(chipShown(full, false), false);
   assert.equal(chipShown(full, true), true);
-  assert.equal(chipShown(statusMark({ type: 'boltshop', status: 'noInput', input: { wood: 0 } }), false), true);
+  // Bedarf sichtbar (20.12.): a waiting factory has no chip – the red need sign speaks (sim/need.js)
+  assert.equal(chipShown(statusMark({ type: 'boltshop', status: 'noInput', input: { wood: 0 } }), true), false);
   assert.equal(chipShown(statusMark({ type: 'boltshop', status: 'offline' }), false), true);
   assert.equal(chipShown(null, true), false);
 });

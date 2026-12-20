@@ -1543,5 +1543,11 @@ export const EN = {
     '{n} neue Turmplätze ›': '{n} new tower spots ›',
     // POLISH 15.12.: preview head after a build
     '{n} ♥ gerettet': '{n} ♥ saved',
+    // Bedarf sichtbar (Gesellschafter 20.12.): HUD row and tip of the red sign
+    'Fehlt gerade': 'Missing now',
+    'Die Kette für {good} ist nicht komplett.': 'The chain for {good} is not complete.',
+    'Kette bauen ›': 'Build chain ›',
+    'Depot ›': 'Depot ›',
+    'Die Kette liefert zu wenig {good}.': 'The chain delivers too little {good}.',
   },
 };

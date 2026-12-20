@@ -29,7 +29,7 @@ test('a dry tower has one red sign: no reach ring, no tower ring, no empty ring'
   assert.doesNotMatch(body, /setLineDash/, 'no dashed reach ring');
   assert.equal((body.match(/ctx\.arc\(/g) || []).length, 1, 'only the clip arcs, no ring around the tower');
   assert.doesNotMatch(gauge, /ctx\.arc\(/, 'the ammo gauge draws no empty ring');
-  assert.match(gauge, /badges\.push\(/, 'the badge stays');
+  assert.doesNotMatch(gaugeSrc, /badges/, 'the one sign is the need sign (needview.js)');
   assert.equal(CONFIG.front.look.ringAlpha, undefined);
   assert.equal(CONFIG.anim.ammoGauge.emptyPulse, undefined);
 });

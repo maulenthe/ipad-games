@@ -225,6 +225,13 @@ Befund v0.248.0 Kohlental W3 (1180 × 820, Bot `SOLID`, Tag gegen Nacht): Tag is
 **Prüfung AN:** `node tests/shot-day.mjs frost de 10 frostsee` und `node tests/shot-foes.mjs eisgang ./bots-eis.js BRIDGE_E 11 <out.png> 1`: (1) Pixel-Schnitt quer über den Pfad an 3 Stellen: kein Wert über Lehm + 4 L* außer Reif. (2) Ein Tester nennt den Pfad „Schlittenbahn“, „Spur“ oder „Weg“, nicht „Gleis“, „Schiene“ oder „Straße“ – auch auf Frostsee neben dem echten Gleis. (3) Läufer und Pfeile klar wie heute.
 **Reihenfolge für den Lead:** AN1 Punkte 1–3 (Lippe raus, Stücke, Schlingern; ein Bild prüfen) → Punkt 4 → AN2. Keine Bilder.
 
+### AO. Bedarf: ein Zeichen für „hier fehlt eine Ware“ (SL-Lead, 20.12., Auftrag des Gesellschafters; gebaut in v0.372.0, `src/needview.js`, `CONFIG.need`)
+- **Form:** dunkle Scheibe (`panelSolid`) mit rotem Rand (`danger`), Ø 30 px auf dem Bildschirm bei jedem Zoom, die Ware als Icon in ihrer Farbe. Sie sitzt mittig auf der Oberkante des eigenen Gebäudes (der Nachbar darüber bleibt frei).
+- **Bewegung:** ein roter Ring wächst alle 1,4 s aus dem Rand und verblasst. Die Scheibe selbst steht still.
+- **Ein Zeichen:** Es ersetzt das ⚠-Abzeichen am Turm und den gelben Chip „wartet auf Ware“ an der Fabrik. Rotes ✕ (nicht im Netz), Pause, ❄ und „Feld leer“ bleiben Chips. Auf Abstand (ART N2) trägt nur das dringendste Gebäude einer Gruppe die Scheibe, die anderen einen roten Punkt.
+- **Tipp:** Tipp auf die Scheibe → Pille mit rotem Rand am Zeichen: Icon, fetter Kopf („Holz fehlt.“), ein Satz, ein Knopf. Die Scheibe des offenen Tipps hat einen hellen Rand. **HUD:** Leiste „Fehlt gerade“ unter Gold und Leben, höchstens 3 Waren, gleiche Scheibe (44 px Tippfläche), Zahl ab 2 Gebäuden.
+- Ersetzt im Clean-Pass „Ein Turm ohne Munition hat genau ein rotes Zeichen: das Warnschild“ durch: genau ein rotes Zeichen, die Bedarfs-Scheibe.
+
 ## Palette (`src/theme.js`)
 
 | Rolle | Farbe | Hex |

@@ -32,10 +32,12 @@ export function statusMark(b) {
 
 /**
  * Art 2026-12-02: a chip on the map means „act here“. „Lager voll“ (outputFull) needs no action: it shows as a
- * brass store bar and gets a chip only in the network view. Waiting for a good, offline and paused keep the chip.
+ * brass store bar and gets a chip only in the network view. Offline and paused keep the chip.
+ * Bedarf sichtbar (Gesellschafter 20.12.): a factory that waits for a good has no chip – the red need sign speaks,
+ * and only when the good is really missing (sim/need.js).
  */
 export function chipShown(mark, showNet) {
-  return !!mark && (mark.kind !== 'outputFull' || !!showNet);
+  return !!mark && mark.kind !== 'noInput' && (mark.kind !== 'outputFull' || !!showNet);
 }
 
 /**
@@ -48,17 +50,6 @@ export function ammoComing(state, b) {
   if (!d.tower || state.phase === 'wave') return false;
   if (b.status !== 'noAmmo' && b.status !== 'lowAmmo') return false;
   return (b.incoming?.[d.tower.ammo] ?? 0) > 0;
-}
-
-/**
- * Art 2026-12-01: ammo warning badge of a tower. s = tower size in world px, zoom = camera zoom,
- * G = CONFIG.anim.ammoGauge. Returns the badge width in world px: about `warn` screen px, at most
- * `badgeMax` of the tower on screen (the tower symbol stays visible), never under `badgeMin` screen px.
- * The centre sits on the top right corner, so the badge covers at most a quarter of the tower.
- */
-export function warnBadgeSize(s, zoom, G) {
-  const fit = Math.min(G.badgeMax * s, Math.max(G.warn / zoom, G.warn));
-  return Math.max(fit, G.badgeMin / zoom);
 }
 
 /**

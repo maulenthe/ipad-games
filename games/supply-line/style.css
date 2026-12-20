@@ -1899,3 +1899,24 @@ textarea {
 /* Build tabs: the open tab is part of the bar (same ground, brass frame), the others sit back like closed tiles. */
 .build-tabs .tab { background: var(--panel-solid); font-weight: 400; }
 .build-tabs .tab.active { border-color: var(--brass); color: var(--text); font-weight: 600; background: var(--panel); box-shadow: none; }
+/* Bedarf sichtbar (Gesellschafter 20.12.): the HUD row „Fehlt gerade“ under the bar, left – at most 3 goods, each a
+   44 px tap target with the red rim of the sign on the map. It steps under the report chip and hides behind the report. */
+.lack-bar { position: absolute; left: calc(var(--safe-l) + 12px); top: calc(var(--safe-t) + 74px); z-index: 6; display: flex; align-items: center; gap: var(--space-2);
+  padding: 0 var(--space-2) 0 var(--space-3); border-radius: var(--radius-m); background: var(--panel); border: 1px solid var(--line);
+  color: var(--muted); font-size: var(--fs-label); font-weight: 600; animation: fadein .2s cubic-bezier(0.23, 1, 0.32, 1); }
+.report-chip:not(.hidden) ~ .lack-bar { top: calc(var(--safe-t) + 126px); }
+.wave-report:not(.hidden) ~ .lack-bar { display: none; }
+.lack-ico { position: relative; width: 44px; height: 44px; padding: 0; border: 0; background: none; display: grid; place-items: center; cursor: pointer; }
+.lack-ico::before { content: ''; position: absolute; inset: 5px; border-radius: var(--radius-round); background: var(--panel-solid); box-shadow: inset 0 0 0 2px var(--danger); }
+.lack-ico canvas { position: relative; }
+.lack-ico b { position: absolute; right: 0; top: 0; min-width: 16px; height: 16px; padding: 0 var(--space-1); box-sizing: border-box; border-radius: var(--radius-round);
+  background: var(--danger); color: var(--panel-solid); font-size: var(--fs-micro); line-height: 16px; text-align: center; }
+.lack-ico:active { transform: scale(.94); }
+/* The tip of one sign: one sentence, one button. It stands at its sign (needflow.js sets the transform every frame). */
+.lack-tip { position: absolute; left: 0; top: 0; z-index: 7; display: flex; align-items: center; gap: var(--space-3); max-width: 420px;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3); border-radius: var(--radius-m); background: var(--panel); border: 1.5px solid var(--danger);
+  color: var(--text); font-size: var(--fs-body); line-height: 1.3; will-change: transform; }
+.lack-tip .lack-t { flex: 1; min-width: 0; }
+.lack-tip .lack-t canvas { vertical-align: -4px; margin-right: var(--space-2); }
+.lack-tip .btn { flex: none; min-height: 44px; min-width: 44px; padding: 0 var(--space-4); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .lack-bar { animation: none; } }

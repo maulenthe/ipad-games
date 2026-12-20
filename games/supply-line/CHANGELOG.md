@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.372.0 – 2026-12-20 · Du siehst, was fehlt
+- **Ein rotes Zeichen für alles, was fehlt:** Fehlt einem Turm die Munition oder einer Fabrik ihr Rohstoff, steht jetzt über dem Gebäude ein rotes Zeichen mit der Ware als Bild (Holz, Bolzen, Erz …). Es pulsiert. Es steht nur da, wenn wirklich etwas fehlt: Wartet eine Werkstatt nur auf die nächste Fuhre, bleibt sie ruhig. Das alte ⚠ am Turm und der gelbe Punkt an der Fabrik sind weg.
+- **Ein Tipp zeigt den Weg:** Tippe auf das Zeichen. Du liest einen Satz und siehst einen Knopf, z. B. „Holz fehlt. Baue ein Sägewerk auf einem Waldfeld. · Bauen ›“ oder „Bolzen fehlen. Die Kette für Bolzen ist nicht komplett. · Kette bauen ›“. Der Knopf wählt das richtige Gebäude oder plant die ganze Kette.
+- **„Fehlt gerade“ oben links:** Unter Gold und Leben steht eine kleine Leiste mit höchstens 3 Waren. Fehlt eine Ware an mehreren Gebäuden, steht die Zahl daran. Ein Tipp auf eine Ware fährt die Karte zum Gebäude und öffnet den Tipp. Fehlt nichts, ist die Leiste weg.
+- Regeln, Gegner und Balance bleiben gleich.
+
 ## v0.371.12 – 2026-12-18 · Die rote Linie liegt frei
 - **Flieger-Linie sichtbar:** Kommt in der nächsten Welle ein Flieger und liegt die rote Strichlinie ganz unter der offenen Wellen-Vorschau, schiebt die Kamera die Linie einmal je Welle links neben die Vorschau. Vorher sah man auf Kohlental vor Welle 11 die Linie erst nach „Armbrust ›“, obwohl die Vorschau „Armbrüste an die rote Linie“ sagt. Ziehst du die Karte zurück, bleibt sie dort.
 - **Kein Ruf aus Versehen:** Mit einem Arsenal, das noch nicht voll ist, war der Knopf „Welle rufen“ so breit, dass er über dem letzten Bau-Knopf lag (Rostfluss: „Kupfermine“). Ein Tipp auf die Kupfermine rief die Welle. Der Text bricht jetzt in zwei Zeilen um, und der Knopf endet vor der Bauleiste.

@@ -72,6 +72,7 @@ import { createFreshMarks } from './freshmarks.js';
 import { fieldsOpenedBy } from './sim/fields.js';
 import { createDryTowers } from './drytowers.js';
 import { createMapFocus } from './mapfocus.js';
+import { createNeedFlow } from './needflow.js';
 import { flagPose, arrowLoud, goldShown, homeCount, homeProgress } from './heldfx.js';
 
 applyTheme(document.documentElement);
@@ -639,6 +640,8 @@ const touch = attachInput(canvas, {
     if (sign?.select != null) { tool = null; ghost = null; selectedId = sign.select; return; } // POLISH (QA 16.12.): ⚠ → its tower
     if (sign) return;
     if (!tool && netOverlay && tapLink(x, y)) return;
+    // Bedarf sichtbar: a red sign shows its tip; any other tap closes the tip. In build mode the tap belongs to the tool.
+    if (tool) needFlow.close(); else if (needFlow.tap(x, y)) return;
     if (tool) {
       const { col, row } = tileAt(x, y);
       const t = buildTap(state, col, row);
@@ -802,6 +805,8 @@ const { showDryTowers, showCause, showsCause, dryMarkView } = dry;
 const focus = createMapFocus({ state: () => state, tool: () => tool, pick, pinGhost, ui: () => ui, cam, glideTo, freeArea, glideToEntry,
   jammerSpot: () => soonLines.jammerSpot(), showDryTowers, buildChainPlan, openThaw,
   wavePole: (c, r) => renderer.wavePole(c, r, performance.now() / 1000) });
+// Bedarf sichtbar (Gesellschafter 20.12.): the red signs, the HUD row „Fehlt gerade“ and the tip of a sign (needflow.js).
+const needFlow = createNeedFlow(document.getElementById('ui'), { state: () => state, cam, glideTo, pick, fixCause: (id) => focus.fixCause(id) });
 
 // Code-Atlas Scheibe 4a: the info panel models live in infomodel.js; main.js lends them the running match.
 const info = createInfoModel({
@@ -1107,6 +1112,7 @@ function onPhaseChange() {
 
 function updateUI() {
   flow.sample(state);
+  needFlow.update(performance.now() / 1000);
   const heldAge = held.update(performance.now() / 1000);
   mapWatch.updateFront(performance.now() / 1000);
   mapWatch.screenFoes();
@@ -1264,7 +1270,7 @@ const loop = createLoop({
       const flag = flagPose(state.phase, sinceHeld, now - waveStartAt);
       flagPhase += Math.min(0.1, Math.max(0, now - flagLast)) * flag.flutter * (speed ? 1 : 0); // stands still in a pause
       flagLast = now;
-      renderer.draw(state, cam, { flag: flag.lift, flagPhase, arrows: arrowLoud(state.phase, sinceHeld, now - waveStartAt), homes: held.homes(now), fireTag: held.fireTag(now), valid: validGrid, showNet: netShown, selectedId, tool, ghost, plan: shownPlan()?.steps ?? null, suggest, supply, wayGain: info.wayView(), landSpots: landSpots(), breach: breachView(), breachPlate: !ui.isModalOpen(), front: front.shown, cover: cover.shown, touching: touch.working(), dry: dryMarkView(now), gaps: netGaps(state), gapStar: gapCostsStar(state), labelBox: gapLabelBox(), soon: soonLines.list(), signRoutes: mapWatch.view.signed, avoid: mapWatch.view.avoid, speed, time: state.time, now, layers: probeViews.at(now) });
+      renderer.draw(state, cam, { flag: flag.lift, flagPhase, arrows: arrowLoud(state.phase, sinceHeld, now - waveStartAt), homes: held.homes(now), fireTag: held.fireTag(now), valid: validGrid, showNet: netShown, selectedId, tool, ghost, plan: shownPlan()?.steps ?? null, suggest, supply, wayGain: info.wayView(), landSpots: landSpots(), breach: breachView(), breachPlate: !ui.isModalOpen(), front: front.shown, cover: cover.shown, touching: touch.working(), dry: dryMarkView(now), needs: needFlow.list(), needOpen: needFlow.openId(), gaps: netGaps(state), gapStar: gapCostsStar(state), labelBox: gapLabelBox(), soon: soonLines.list(), signRoutes: mapWatch.view.signed, avoid: mapWatch.view.avoid, speed, time: state.time, now, layers: probeViews.at(now) });
     }
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },

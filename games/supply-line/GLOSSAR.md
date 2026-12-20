@@ -79,6 +79,7 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | **Umweg** | Detour | Ist ein Depot auf dem Weg ausgelastet, fährt der Träger über freie Depots (höchstens 2 Depots länger). | Ausweichroute |
 | **Durchsatz** | Throughput | Lieferungen pro Sekunde, die ein Depot schafft. | Kapazität, Bandbreite |
 | **Auslastung** | Load | Genutzter Anteil des Durchsatzes in %. | Last |
+| **Fehlt gerade** | Missing now | Eine Ware fehlt einem Gebäude wirklich: Sie ist weder unterwegs noch im Netz vorhanden (Turm in der Welle: leer). Rotes Zeichen mit der Ware über dem Gebäude, Leiste „Fehlt gerade“ im HUD (`sim/need.js`). | Mangel, Bedarf (im Spieltext) |
 | **Engpass** | Bottleneck | Ein Depot schafft nicht alle Lieferungen. Anzeige rot. | Stau |
 | **Überlastet** | Overloaded | Ein Depot oder das HQ schafft keine weiteren Lieferungen (Auslastung voll). Zeile „Engpass“ im Turm-Panel rot (statt der Zeile „Nachschub“): „Engpass · HQ ausbauen“. **Ausgelastet** = fast voll, orange. | voll (liest sich wie „gut gefüllt“) |
 | **Lieferweg** | Delivery route | Die Linie vom Hersteller über die Depots zu einem Turm. Erscheint, wenn du den Turm antippst. | Route |
