@@ -73,7 +73,7 @@ function bounced(state, u, slot, side, x, y) {
   }
   if (def.fan) { // splitter: a fan of splinters back into the field
     for (let i = 0; i < def.fan; i++) {
-      const ang = INWARD[side] + def.fanSpread * (i / (def.fan - 1) - 0.5);
+      const ang = (side < 4 ? INWARD[side] : Math.atan2(u.vy, u.vx)) + def.fanSpread * (i / (def.fan - 1) - 0.5);
       fire(state, u.x, u.y, ang, def.shotSpeed, def.shot * u.power * u.shotMul, def.shotLife, m.pierce || 0, u.tier === MAX ? 1 : 0);
     }
   }
@@ -108,20 +108,57 @@ export function moveUnit(state, u, slot) {
     u.oa += (u.spd / Math.max(40, Math.hypot(dx, dy))) * DT;
     eightPoint(u, u.oa);
   } else {
-    u.x += u.vx * push * DT; u.y += u.vy * push * DT;
-    const r = def.r;
-    if (u.x < r) { u.x = 2 * r - u.x; u.vx = -u.vx; bounced(state, u, slot, 3, 0, u.y); }
-    else if (u.x > W - r) { u.x = 2 * (W - r) - u.x; u.vx = -u.vx; bounced(state, u, slot, 1, W, u.y); }
-    if (u.y < r) { u.y = 2 * r - u.y; u.vy = -u.vy; bounced(state, u, slot, 0, u.x, 0); }
-    else if (u.y > H - r) { u.y = 2 * (H - r) - u.y; u.vy = -u.vy; bounced(state, u, slot, 2, u.x, H); }
+    const side = advance(u, state, push);
+    if (side >= 0) bounced(state, u, slot, side, touch.x, touch.y);
     u.ang = Math.atan2(u.vy, u.vx);
   }
+}
+
+/** Where the last advance() touched something. */
+export const touch = { x: 0, y: 0 };
+
+/**
+ * Moves a bouncer by one tick: frame, mirror walls and the inner ring turn it back.
+ * Returns what it touched (0–3 frame edge N E S W, 4 mirror wall, 5 inner ring) or -1. The path preview uses the same code.
+ */
+export function advance(u, state, push = 1) {
+  const r = CONFIG.units[u.type].r, ox = u.x, oy = u.y;
+  let side = -1;
+  u.x += u.vx * push * DT; u.y += u.vy * push * DT;
+  if (u.x < r) { u.x = 2 * r - u.x; u.vx = -u.vx; side = 3; touch.x = 0; touch.y = u.y; }
+  else if (u.x > W - r) { u.x = 2 * (W - r) - u.x; u.vx = -u.vx; side = 1; touch.x = W; touch.y = u.y; }
+  if (u.y < r) { u.y = 2 * r - u.y; u.vy = -u.vy; side = 0; touch.x = u.x; touch.y = 0; }
+  else if (u.y > H - r) { u.y = 2 * (H - r) - u.y; u.vy = -u.vy; side = 2; touch.x = u.x; touch.y = H; }
+  for (let b = 0; b < state.bands.length; b++) {
+    const band = state.bands[b], ang = band.a * CONFIG.band.step, tx = Math.cos(ang), ty = Math.sin(ang);
+    const d0 = (oy - band.y) * tx - (ox - band.x) * ty, d1 = (u.y - band.y) * tx - (u.x - band.x) * ty; // signed distance to the wall line
+    if (d0 * d1 >= 0) continue;
+    const f = d0 / (d0 - d1), px = ox + (u.x - ox) * f, py = oy + (u.y - oy) * f;
+    if (Math.abs((px - band.x) * tx + (py - band.y) * ty) > CONFIG.band.len / 2) continue;
+    // Mirror position and speed at the wall (normal = (-ty, tx)).
+    u.x += 2 * d1 * ty; u.y -= 2 * d1 * tx;
+    const vn = u.vy * tx - u.vx * ty;
+    u.vx += 2 * vn * ty; u.vy -= 2 * vn * tx;
+    side = 4; touch.x = px; touch.y = py;
+  }
+  if (state.rt.m.innerRing) {
+    const R = CONFIG.innerRing, d0 = Math.hypot(ox - CX, oy - CY), d1 = Math.hypot(u.x - CX, u.y - CY);
+    if ((d0 - R) * (d1 - R) < 0) { // crossed the ring: back to where it was, speed mirrored at the ring
+      const nx = (u.x - CX) / (d1 || 1), ny = (u.y - CY) / (d1 || 1), vn = u.vx * nx + u.vy * ny;
+      u.vx -= 2 * vn * nx; u.vy -= 2 * vn * ny;
+      u.x = ox; u.y = oy;
+      side = 5; touch.x = CX + nx * R; touch.y = CY + ny * R;
+    }
+  }
+  return side;
 }
 
 export function unitActs(state, u, slot) {
   const def = CONFIG.units[u.type];
   const rt = state.rt, m = rt.m, top = u.tier === MAX;
-  const sense = def.range || def.pulseRadius || (def.seek ? def.seek * (top ? 2 : 1) : 0);
+  // Tree node "Zielsuche": every bouncer without a nose of its own looks a short way for prey.
+  const homing = m.homing && def.path === 'bounce' && !def.seek ? m.homing : 0;
+  const sense = def.range || def.pulseRadius || (def.seek ? def.seek * (top ? 2 : 1) : homing ? CONFIG.homingReach : 0);
   // Orbiter IV: a twin on the far side of the ring hits with its own pause (second half of hitAt).
   const twin = top && u.type === 'orbiter';
   let nearest = null, best = sense * sense;
@@ -190,11 +227,13 @@ export function unitActs(state, u, slot) {
       if (hits) { any = true; emit('beam', u.x, u.y, ang, def.beamLen); }
     }
     if (any) u.cd = def.beamEvery / u.rate;
-  } else if (def.seek && nearest) { // hunter: turns towards its prey, but only so fast
+  }
+  if ((def.seek || homing) && nearest && best < (def.seek ? sense * sense : CONFIG.homingReach * CONFIG.homingReach)) {
+    // Hunter (and every bouncer with "Zielsuche"): turns towards its prey, but only so fast.
     const want = Math.atan2(nearest.y - u.y, nearest.x - u.x);
     let diff = want - Math.atan2(u.vy, u.vx);
     diff = Math.atan2(Math.sin(diff), Math.cos(diff));
-    const step = def.turn * (top ? 2 : 1) * DT, turn = diff > step ? step : diff < -step ? -step : diff;
+    const step = (def.seek ? def.turn * (top ? 2 : 1) : homing) * DT, turn = diff > step ? step : diff < -step ? -step : diff;
     const c = Math.cos(turn), s = Math.sin(turn), vx = u.vx * c - u.vy * s;
     u.vy = u.vx * s + u.vy * c; u.vx = vx;
   }

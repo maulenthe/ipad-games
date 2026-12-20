@@ -5,6 +5,7 @@ import { createState } from '../src/sim/state.js';
 import { CONFIG } from '../src/config.js';
 import { random } from '../src/engine/rng.js';
 import { canBuy, owned, rerollCost } from '../src/sim/shop.js';
+import { canUpgrade, nodeCost } from '../src/sim/tree.js';
 
 export const passive = () => {};
 
@@ -28,6 +29,7 @@ export function randomBot(seed = 7) {
 export function goodBot(prefer = ['orbiter', 'weaver', 'hunter', 'gunner', 'shuttle', 'pulsar', 'runner', 'splitter', 'tracer', 'lancer', 'anchor', 'collector']) {
   const helper = (t) => t === 'anchor' || t === 'collector';
   const perks = ['dmg', 'speed', 'hull', 'rate', 'heal', 'burn', 'reach', 'cap', 'cash'];
+  const tree = ['schaden', 'tempo', 'deckel', 'huelle', 'takt', 'prall', 'umlauf', 'schild', 'kaliber', 'satz', 'sold', 'sog', 'dornen', 'glut'];
   return (state) => {
     while (state.phase === 'level') {
       const want = state.core.hp < 0.5 * state.core.maxHp && state.cards.includes('heal') ? 'heal' : perks.find(id => state.cards.includes(id));
@@ -45,7 +47,10 @@ export function goodBot(prefer = ['orbiter', 'weaver', 'hunter', 'gunner', 'shut
       const mods = open.filter(({ o }) => o.kind === 'mod' && state.units.length >= 4 && o.type !== 'loan' && o.type !== 'stock'
         && (CONFIG.modules[o.type].tags.length === 0 || CONFIG.modules[o.type].tags.some(t => have.has(t) || t === 'kern' || t === 'licht')));
       const pick = fresh[0] ?? parts[0] ?? mods[0];
+      // The tree takes what is left on a full board: power first, then interest (cheap nodes first).
+      const node = state.units.length >= 5 && !pick && tree.find(id => canUpgrade(state, id) && state.light - nodeCost(state, id) >= 10);
       if (pick) applyAction(state, { type: 'buy', i: pick.i });
+      else if (node) applyAction(state, { type: 'tree', id: node });
       else if (state.light >= rerollCost(state) + 16) applyAction(state, { type: 'reroll' });
       else break;
     }

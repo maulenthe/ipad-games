@@ -5,7 +5,7 @@ import { seedRng, random } from '../engine/rng.js';
 import { rollShop } from './shop.js';
 import { recalc } from './mods.js';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 export const EDGES = 'NESW';
 
 function pool(n, make) {
@@ -19,7 +19,7 @@ export function createRuntime() {
   return {
     enemies: pool(P.enemies, () => ({ alive: false, type: 'runner', x: 0, y: 0, px: 0, py: 0, dx: 0, dy: 0,
       hp: 0, maxHp: 0, speed: 0, r: 0, edge: 0, flash: 0, spin: 0, burnt: 0,
-      slowUntil: 0, mode: 0, timer: 0, charges: 0, struck: false, hitAt: new Int32Array(CONFIG.slots * 2) })),
+      slowUntil: 0, mode: 0, timer: 0, charges: 0, struck: false, stuck: 0, detour: false, hitAt: new Int32Array(CONFIG.slots * 2) })),
     alive: 0,          // living enemies
     top: 0,            // highest used enemy index + 1
     shards: pool(P.shards, () => ({ alive: false, x: 0, y: 0, val: 0, born: 0 })),
@@ -66,6 +66,9 @@ export function makeUnit(state, type) {
     // Homes stay in the upper part of the field: the workshop dock covers the lower third.
     u.hx = w * (0.15 + 0.7 * random(state));
     u.hy = h * (0.16 + 0.42 * random(state));
+    // Never inside the inner ring by chance (the player may put a unit there with the Leitstand).
+    const d = Math.hypot(u.hx - w / 2, u.hy - h / 2), keep = CONFIG.innerRing + 40;
+    if (d < keep) { u.hx = w / 2 + ((u.hx - w / 2) / (d || 1)) * keep; u.hy = Math.max(h * 0.1, h / 2 + ((u.hy - h / 2) / (d || 1)) * keep); }
   }
   placeAtHome(u);
   return u;
@@ -141,6 +144,8 @@ export function createState(seed = 1, { demo = false } = {}) {
     perks: {},               // level-up cards taken: id -> count
     xp: 0, level: 0, picks: 0, cards: [],
     loans: [],               // waves left to pay, one entry per loan
+    tree: {},                // skill tree: node id -> level
+    bands: [],               // mirror walls: { x, y, a } with the angle in steps of CONFIG.band.step
     wager: false,
     shop: { offers: [], rerolls: 0, lock: -1 },
     // What the last wave brought (shown in the workshop).

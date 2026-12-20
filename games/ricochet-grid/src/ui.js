@@ -2,7 +2,8 @@
 // It reads the state and reports taps through `act(name, arg, element)`; it never changes the state.
 import { CONFIG } from './config.js';
 import { rerollCost, sellValue, moduleValue, canBuy, mergeResult, mergeTarget, owned, powerOf, powerLabel } from './sim/shop.js';
-import { setCount, setLevel } from './sim/mods.js';
+import { setCount, setLevel, placeable } from './sim/mods.js';
+import { nodeLevel, nodeMax, nodeCost, nodeOpen, nodeParent, nodeInfo, canUpgrade } from './sim/tree.js';
 import { levelCost } from './sim/step.js';
 import { waveDef } from './sim/waves.js';
 
@@ -94,8 +95,47 @@ export function createUi(root, { iconUrl, act }) {
     }).join('');
     const mods = state.modules.map((mod, i) => `<button class="chip rare-${CONFIG.modules[mod.id].rarity}${i === selMod ? ' sel' : ''}" data-act="module" data-arg="${i}">
         <img src="${iconUrl('mod', mod.id, 28)}" alt="">${CONFIG.modules[mod.id].name}${mod.id === 'stock' ? ` <b>${mod.value}</b>` : ''}</button>`).join('');
+    // Leitstand and mirror walls are set on the field itself; one line says how.
+    const free = Math.min(placeable(state), state.units.length), walls = state.bands.length;
+    const how = free || walls
+      ? `${free ? `Ziehe Einheit 1${free > 1 ? `–${free}` : ''} oder ihre Spitze.` : ''}${walls ? ' Ziehe eine Bande, tippe zum Drehen.' : ''}`
+      : 'Leitstand und Banden im Baum: Bahnen selbst setzen.';
     return `<div class="loadout"><div class="sets">${sets}</div>
-      <div class="mods">${mods || '<p class="hint">Noch kein Modul. Module stehen im Shop zwischen den Einheiten.</p>'}</div></div>`;
+      <div class="mods">${mods || '<p class="hint">Noch kein Modul. Module stehen im Shop zwischen den Einheiten.</p>'}<p class="hint how">${how}</p></div></div>`;
+  }
+
+  /** Value of a tree node at a level, as the player reads it. */
+  function nodeValue(node, level) {
+    const v = node.step * level;
+    if (node.pct) return pct(v);
+    return `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}`;
+  }
+
+  /** Tab "Baum": three branches as trees with paths and locks, below them the selected node with before → after. */
+  function tree(state, selNode) {
+    const T = CONFIG.tree, X = (i) => 14 + T.cols[i] * 70, Y = (i) => T.rows[i] * 58;
+    const branches = Object.entries(T.branches).map(([key, branch]) => {
+      const links = branch.nodes.map((node, i) => (T.parent[i] < 0 ? '' :
+        `<line x1="${X(T.parent[i]) + 24}" y1="${Y(T.parent[i]) + 24}" x2="${X(i) + 24}" y2="${Y(i) + 24}" class="${nodeLevel(state, node.id) ? 'on' : nodeOpen(state, node.id) ? 'open' : ''}"/>`)).join('');
+      const nodes = branch.nodes.map((node, i) => {
+        const level = nodeLevel(state, node.id), max = nodeMax(node), open = nodeOpen(state, node.id);
+        const cls = `${open ? '' : ' locked'}${level ? ' has' : ''}${level >= max ? ' max' : ''}${node.id === selNode ? ' sel' : ''}${open && canUpgrade(state, node.id) ? ' can' : ''}`;
+        const lv = Array.from({ length: max }, (_, k) => `<i class="${k < level ? 'on' : ''}"></i>`).join('');
+        return `<button class="node${cls}" style="left:${X(i)}px;top:${Y(i)}px" data-act="node" data-tab="${node.id}" aria-label="${node.name}">
+          <img src="${iconUrl('node', node.id, 32)}" alt=""><span class="lv">${lv}</span></button>`;
+      }).join('');
+      return `<div class="branch"><span class="label">${branch.name}</span><div class="twigs"><svg viewBox="0 0 216 222">${links}</svg>${nodes}</div></div>`;
+    }).join('');
+    const { node } = nodeInfo(selNode), level = nodeLevel(state, node.id), max = nodeMax(node), cost = nodeCost(state, node.id);
+    const parent = nodeParent(node.id);
+    const action = cost < 0 ? '<span class="label">Voll ausgebaut</span>'
+      : !nodeOpen(state, node.id) ? `<span class="label">Erst: ${parent.name}</span>`
+        : `<button class="btn${state.light < cost ? ' off' : ''}" data-act="upgrade" data-tab="${node.id}">Ausbauen <span class="num">${cost}</span></button>`;
+    return `<div class="tree"><div class="branches">${branches}</div>
+      <div class="detail"><img src="${iconUrl('node', node.id, 32)}" alt="">
+        <div class="what"><h3>${node.name} <span class="label">${level}/${max}</span></h3><p>${node.text}</p></div>
+        <div class="delta num">${nodeValue(node, level)}${cost < 0 ? '' : ` → <b>${nodeValue(node, level + 1)}</b>`}</div>
+        ${action}</div></div>`;
   }
 
   const ui = {
@@ -139,7 +179,7 @@ export function createUi(root, { iconUrl, act }) {
     },
 
     /**
-     * Rebuilds the workshop. `view`: { selected (unit id), tab ('shop' | 'loadout'), module (index) }.
+     * Rebuilds the workshop. `view`: { selected (unit id), tab ('shop' | 'tree' | 'loadout'), module (index), node (tree node id) }.
      * `fresh` plays the card entrance (new offers).
      */
     shop(state, view, fresh) {
@@ -166,17 +206,20 @@ export function createUi(root, { iconUrl, act }) {
       const tab = (id, name, n) => `<button class="tab${view.tab === id ? ' on' : ''}" data-act="tab" data-tab="${id}">${name}${n === undefined ? '' : ` <b>${n}</b>`}</button>`;
       dock.innerHTML = `
         <div class="head"><span class="label">Einheiten <b>${state.units.length}</b>/${CONFIG.slots}</span></div>
-        <div class="head tabs">${tab('shop', 'Shop')}${tab('loadout', 'Aufstellung', state.modules.length)}
+        <div class="head tabs">${tab('shop', 'Shop')}${tab('tree', 'Baum')}${tab('loadout', 'Aufstellung', state.modules.length)}
           ${view.tab === 'shop' ? `<button class="btn small${cost > state.light ? ' off' : ''}" data-act="reroll">Neu würfeln <span class="num">${cost}</span></button>` : ''}</div>
         <div class="head"><span class="label${boss ? ' boss' : ''}">${boss ? CONFIG.enemies[boss].name : 'Nächste Welle'}</span><span class="compass">${compass}</span></div>
         <div class="squad"><div class="slots">${slots}</div>${info}</div>
-        ${view.tab === 'shop' ? `<div class="cards">${state.shop.offers.map((o, i) => offerCard(state, o, i)).join('')}</div>` : loadout(state, view.module)}
+        ${view.tab === 'shop' ? `<div class="cards">${state.shop.offers.map((o, i) => offerCard(state, o, i)).join('')}</div>`
+          : view.tab === 'tree' ? tree(state, view.node) : loadout(state, view.module)}
         <div class="go">
           <div class="next">${foes}</div>
           <button class="btn wager${state.wager ? ' on' : ''}" data-act="wager"><span>Wette</span><small>${pct(CONFIG.wager.enemies)} Gegner · ${pct(CONFIG.wager.light)} Licht</small></button>
           <button class="btn main pulse" data-act="start">Welle starten</button>
         </div>`;
       dock.classList.toggle('fresh', !!fresh);
+      dock.classList.toggle('tall', view.tab === 'tree');
+      sum.classList.toggle('high', view.tab === 'tree');
       // What the last wave brought, as one quiet line above the dock.
       const last = state.last;
       const part = (label, n, sign = '+') => (n ? `<span class="label">${label}<span class="num">${sign}${n}</span></span>` : '');
@@ -186,7 +229,7 @@ export function createUi(root, { iconUrl, act }) {
 
     /** Bought: the card flies to its slot (a module: to its tab) in 220 ms, the target flashes white. Call after shop(). */
     flyToSlot(fromRect, html, slotIndex) {
-      const slot = slotIndex < 0 ? dock.querySelectorAll('.tab')[1] : dock.querySelectorAll('.slot')[slotIndex];
+      const slot = slotIndex < 0 ? dock.querySelectorAll('.tab')[2] : dock.querySelectorAll('.slot')[slotIndex];
       if (!slot) return;
       const to = slot.getBoundingClientRect();
       const ghost = document.createElement('article');

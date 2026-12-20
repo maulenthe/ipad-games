@@ -35,6 +35,34 @@ export const KEY_GLYPH = {
   none: (c) => poly(c, [3, -11, -6, 1.5, 1, 1.5, -3, 11], false),
 };
 
+// Signs of the tree nodes (by node id). Where a unit or keyword sign says it already, it is used again.
+export const NODE_GLYPH = {
+  tempo: (c) => { poly(c, [-9, -7, -2, 0, -9, 7], false); poly(c, [1, -7, 8, 0, 1, 7], false); },
+  leit: (c) => { ring(c, 0, 0, 6.5); poly(c, [0, -12, 0, -8], false); poly(c, [0, 8, 0, 12], false); poly(c, [-12, 0, -8, 0], false); poly(c, [8, 0, 12, 0], false); },
+  sog: (c) => UNIT_GLYPH.collector(c),
+  bande: (c) => { poly(c, [-10, 9, 10, -9], false); poly(c, [-9, -6, -1, 0, 3, -9], false); },
+  prall: (c) => KEY_GLYPH.abprall(c),
+  umlauf: (c) => KEY_GLYPH.orbit(c),
+  ring: (c) => { ring(c, 0, 0, 10); hexagon(c, 0, 0, 4.5, 0); },
+  suche: (c) => UNIT_GLYPH.hunter(c),
+  schaden: (c) => UNIT_GLYPH.splitter(c),
+  takt: (c) => { poly(c, [-11, -5, -1, -5], false); poly(c, [-11, 0, 5, 0], false); poly(c, [-11, 5, -1, 5], false); poly(c, [5, -5, 11, 0, 5, 5], false); },
+  huelle: (c) => KEY_GLYPH.kern(c),
+  kaliber: (c) => UNIT_GLYPH.gunner(c),
+  glut: (c) => KEY_GLYPH.spur(c),
+  schild: (c) => { c.moveTo(-9.5, -5); c.arc(0, 4, 11, Math.PI + 0.5, -0.5); ring(c, 0, 5, 2.2); },
+  guss: (c) => { poly(c, [-8, -7, 8, -7], false); poly(c, [-8, 0, 8, 0], false); poly(c, [-8, 7, 8, 7], false); },
+  dornen: (c) => { hexagon(c, 0, 0, 5.5, 0); for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3 + Math.PI / 6; poly(c, [Math.cos(a) * 8, Math.sin(a) * 8, Math.cos(a) * 12, Math.sin(a) * 12], false); } },
+  deckel: (c) => { KEY_GLYPH.licht(c); poly(c, [-10, -11, 10, -11], false); },
+  satz: (c) => { poly(c, [-8, 9, 8, -9], false); ring(c, -6, -6, 3); ring(c, 6, 6, 3); },
+  rabatt: (c) => { poly(c, [-11, 0, -3, -8, 11, -8, 11, 8, -3, 8]); ring(c, 4, 0, 2); },
+  einsatz: (c) => { poly(c, [0, -11, 6, -3, 0, 5, -6, -3]); poly(c, [-8, 10, 8, 10], false); },
+  wurf: (c) => { poly(c, [-9, -9, 9, -9, 9, 9, -9, 9]); ring(c, -4, -4, 1); ring(c, 4, 4, 1); ring(c, 0, 0, 1); },
+  lese: (c) => { ring(c, 0, 0, 3.5); poly(c, [-11, -11, -5, -5], false); poly(c, [11, -11, 5, -5], false); poly(c, [-11, 11, -5, 5], false); poly(c, [11, 11, 5, 5], false); },
+  fuenf: (c) => { for (let i = 0; i < 5; i++) poly(c, [-10 + i * 5, -8, -10 + i * 5, 8], false); },
+  sold: (c) => { poly(c, [-4, -10, 2, -2, -4, 6, -10, -2]); poly(c, [5, -4, 10, 2, 5, 8, 0, 2]); },
+};
+
 /** Tier marks II–IV: one to three short strokes under the sign (centre at 0/0, 24 px raster). */
 export function tierMarks(c, tier, y = 0) {
   const n = tier - 1;

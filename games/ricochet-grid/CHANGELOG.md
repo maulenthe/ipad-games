@@ -1,5 +1,13 @@
 # Changelog Ricochet Grid
 
+## v0.5.0 – 2026-12-20
+- **Fähigkeitsbaum:** Reiter „Baum“ mit drei Ästen (Bahn, Kraft, Wirtschaft), je acht Knoten mit bis zu drei Stufen. Ein Knoten öffnet sich, wenn sein Vorgänger eine Stufe hat. Unten steht für den gewählten Knoten Vorher → Nachher und der Preis.
+- **Leitstand:** Je Stufe setzt du zwei Einheiten selbst. Im Reiter „Aufstellung“ ziehst du die Einheit an ihren Start und ihre Spitze in die Richtung. Die Bahn-Vorschau folgt dem Finger.
+- **Banden:** Spiegelwände im Feld. Einheiten prallen daran ab, Gegner laufen darum herum. Ziehen verschiebt, Tippen dreht um 15°.
+- **Innenring und Zielsuche:** Abpraller prallen an einem Ring um den Kern ab – eine Einheit im Ring bleibt im Ring. Mit Zielsuche lenken Abpraller leicht auf Gegner.
+- **Wirtschafts-Ast:** höherer Zins-Deckel, besserer Zins-Satz, Rabatt, günstiges Würfeln, mehr Nachlese, mehr aus der Wette, fünftes Angebot, Sold je Welle.
+- Die Bahn-Vorschau rechnet jetzt mit Banden und Innenring. Späte Wellen sind stärker, der Kern lässt sich weniger hoch polstern.
+
 ## v0.4.0 – 2026-12-20
 - **27 Module** im Shop, ohne Platz-Grenze. Jedes hat einen Vorteil und oft einen Preis („Abpraller +20 % Tempo, −10 % Schaden“). Seltenere Module kommen in späten Wellen öfter.
 - **Schlagworte und Sets:** Abprall, Spur, Orbit, Schuss, Kern, Licht. Jede Karte zeigt, wie viele Teile des Schlagworts du danach hast. Bei 2, 4 und 6 Teilen gibt es einen Bonus. Der Reiter „Aufstellung“ zeigt alle Sets und Module.

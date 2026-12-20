@@ -6,7 +6,7 @@ import { planWave, dropScale } from './waves.js';
 import { spawn, moveEnemies } from './enemies.js';
 import { moveUnit, unitActs, burn, moveShots } from './units.js';
 import { rollShop } from './shop.js';
-import { recalc, interestCap } from './mods.js';
+import { recalc, interestCap, interestPer } from './mods.js';
 import { random } from '../engine/rng.js';
 
 export { hurt } from './enemies.js';
@@ -24,7 +24,7 @@ export function beginWave(state) {
   rt.spawns = planWave(state);
   rt.dropScale = dropScale(state.wave);
   rt.shield = rt.m.shield || 0; rt.bounces = 0; rt.lightBank = 0;
-  rt.lightMul = state.wager ? 1 + CONFIG.wager.light : 1;
+  rt.lightMul = state.wager ? 1 + CONFIG.wager.light + (rt.m.wagerLight || 0) : 1;
   for (const u of state.units) placeAtHome(u);
   state.last = { wave: state.wave, collected: 0, swept: 0, interest: 0, extra: 0, damage: 0 };
   state.phase = 'wave';
@@ -80,10 +80,10 @@ function endWave(state) {
   for (const s of rt.shots) s.alive = false;
   for (const w of rt.walls) w.until = 0;
   const last = state.last, clean = last.damage === 0;
-  const swept = Math.floor(left * (full ? 1 : eco.sweepShare) * rt.lightMul);
+  const swept = Math.floor(left * (full ? 1 : Math.min(1, eco.sweepShare + (m.sweep || 0))) * rt.lightMul);
   // Set "Licht" pays every wave; the bounty pays for a wave without a hit.
   const extra = (m.waveLight || 0) + (clean ? m.bounty || 0 : 0);
-  const interest = Math.min(interestCap(state), Math.floor((state.light + swept) / eco.interestPer));
+  const interest = Math.min(interestCap(state), Math.floor((state.light + swept) / interestPer(state)));
   state.light += swept + interest + extra;
   last.swept = swept; last.left = left; last.interest = interest; last.extra += extra;
   // Loans take their rate (never more than the player has); the stock moves.

@@ -6,15 +6,19 @@ import { recalc, sellShare } from './mods.js';
 
 const TOP = 1 << (CONFIG.tier.max - 1); // parts of a tier IV unit
 
-function inflate(state, price) {
-  return Math.round(price * (1 + CONFIG.economy.inflation * (state.wave - 1)));
+function inflate(state, price, cut = 0) {
+  const m = state.rt.m;
+  return Math.round(price * (1 + CONFIG.economy.inflation * (state.wave - 1)) * Math.max(0.3, 1 - (m.discount || 0) - cut));
 }
 
 /** Price of a unit type in the current wave (prices rise with the wave). */
-export function priceOf(state, type) { return inflate(state, CONFIG.units[type].price); }
+export function priceOf(state, type) {
+  // Tree node "Guss": parts for a unit the player owns are cheaper.
+  return inflate(state, CONFIG.units[type].price, owned(state, type) ? state.rt.m.partDiscount || 0 : 0);
+}
 
 export function rerollCost(state) {
-  return CONFIG.shop.rerollBase + CONFIG.shop.rerollStep * state.shop.rerolls + (state.rt.m.rerollAdd || 0);
+  return Math.max(0, CONFIG.shop.rerollBase + CONFIG.shop.rerollStep * state.shop.rerolls + (state.rt.m.rerollAdd || 0));
 }
 
 export function sellValue(state, unit) { return Math.floor(unit.paid * sellShare(state)); }
@@ -36,11 +40,14 @@ function pickModule(state) {
   return ids[ids.length - 1];
 }
 
+export function offerCount(state) { return CONFIG.shop.offers + (state.rt.m.offers || 0); }
+
 /** Fills the offers. A locked offer stays where it is. */
 export function rollShop(state) {
   const types = Object.keys(CONFIG.units);
   const { offers, lock } = state.shop;
-  for (let i = 0; i < CONFIG.shop.offers; i++) {
+  offers.length = offerCount(state);
+  for (let i = 0; i < offers.length; i++) {
     if (i === lock && offers[i] && !offers[i].sold) continue;
     const fixed = state.wave === 1 && state.shop.rerolls === 0 && CONFIG.start.offers[i];
     if (!fixed && random(state) < CONFIG.shop.moduleShare) {

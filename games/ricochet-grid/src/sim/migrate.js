@@ -8,6 +8,8 @@ const STEPS = {
   // v3: modules, level-up perks, loans, wager; offers know their kind.
   2: (s) => ({ ...s, modules: [], perks: {}, xp: 0, level: 0, picks: 0, cards: [], loans: [], wager: false,
     shop: { ...s.shop, offers: s.shop.offers.map(o => ({ kind: 'unit', ...o })) } }),
+  // v4: skill tree and mirror walls.
+  3: (s) => ({ ...s, tree: {}, bands: [] }),
 };
 
 export function migrate(data) {

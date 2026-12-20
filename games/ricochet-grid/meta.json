@@ -2,6 +2,6 @@
   "slug": "ricochet-grid",
   "title": "Ricochet Grid",
   "tagline": "Verteidige den Kern mit Licht-Einheiten, die über das Gitter jagen und am Rand abprallen.",
-  "version": "0.4.0",
-  "status": "Im Bau – Spiel 4 (v0.4: 27 Module, Sets, Level-up, Wette)"
+  "version": "0.5.0",
+  "status": "Im Bau – Spiel 4 (v0.5: Baum, Leitstand, Banden)"
 }

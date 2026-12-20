@@ -57,9 +57,9 @@ test('the path preview shows the real first bounce', () => {
   const copy = { ...u };
   for (let i = 0; i < 600 && !seen; i++) step(s);
   setEmitter(null);
-  assert.ok(previewPath(copy) >= 4 && seen);
-  // Point 1 of the preview is the first bounce; the unit is there within one tick of travel.
-  const reach = CONFIG.units.runner.speed / CONFIG.tickRate + 1;
+  assert.ok(previewPath(copy, s) >= 4 && seen);
+  // Point 1 of the preview is the touch point on the frame; the unit (radius r) is there within one tick of travel.
+  const reach = CONFIG.units.runner.speed / CONFIG.tickRate + 1 + CONFIG.units.runner.r;
   assert.ok(Math.hypot(path[2] - first.x, path[3] - first.y) <= reach, `preview ${path[2]}/${path[3]} vs ${first.x}/${first.y}`);
 });
 

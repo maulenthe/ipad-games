@@ -2,7 +2,7 @@
 // Distances are field pixels (the field is 1200 × 840), speeds are pixels per second, times are seconds.
 
 export const CONFIG = {
-  version: '0.4.0',
+  version: '0.5.0',
   tickRate: 60,
 
   field: { w: 1200, h: 840, cell: 40 },
@@ -103,12 +103,12 @@ export const CONFIG = {
     { win: 36, edges: 'NESW', mix: { runner: 32, swarm: 78, divider: 12 } },
     { win: 38, edges: 'WE', mix: { runner: 38, brute: 12, shield: 11 } },
     { win: 40, edges: 'NESW', mix: { runner: 42, swarm: 96, divider: 16, brute: 7 } },
-    { win: 42, edges: 'NESW', mix: { runner: 46, shield: 18, brute: 12 } },
-    { win: 44, edges: 'NESW', mix: { runner: 52, swarm: 126, divider: 18, shield: 11 } },
-    { win: 46, edges: 'NESW', mix: { runner: 58, brute: 20, shield: 18 } },
-    { win: 48, edges: 'NESW', mix: { runner: 60, swarm: 150, divider: 24, brute: 12 } },
-    { win: 50, edges: 'NESW', mix: { runner: 70, swarm: 120, shield: 24, divider: 20, brute: 16 } },
-    { win: 52, edges: 'NESW', mix: { ram: 2, runner: 52, swarm: 90, shield: 12 } },
+    { win: 42, edges: 'NESW', mix: { runner: 52, shield: 22, brute: 14 } },
+    { win: 44, edges: 'NESW', mix: { runner: 60, swarm: 140, divider: 22, shield: 14 } },
+    { win: 46, edges: 'NESW', mix: { runner: 68, brute: 24, shield: 22 } },
+    { win: 48, edges: 'NESW', mix: { runner: 72, swarm: 170, divider: 28, brute: 16 } },
+    { win: 50, edges: 'NESW', mix: { runner: 84, swarm: 140, shield: 30, divider: 24, brute: 20 } },
+    { win: 52, edges: 'NESW', mix: { ram: 2, runner: 62, swarm: 110, shield: 16 } },
   ],
 
   economy: {
@@ -150,7 +150,7 @@ export const CONFIG = {
     rapid: { name: 'Schnellfeuer', tags: ['schuss'], rarity: 0, price: 16, fx: { rate: 0.25, shot: -0.15 }, text: '+25 % Feuerrate, Schüsse −15 % Schaden.' },
     hollow: { name: 'Hohlspitze', tags: ['schuss'], rarity: 0, price: 16, fx: { shot: 0.3 }, text: 'Schüsse, Splitter und Strahl +30 % Schaden.' },
     lens: { name: 'Prisma-Linse', tags: ['schuss'], rarity: 2, price: 30, once: true, fx: { pierce: 1 }, text: 'Schüsse durchdringen einen Gegner mehr.' },
-    plate: { name: 'Panzerung', tags: ['kern'], rarity: 0, price: 14, fx: { coreHp: 12 }, text: 'Kern +12 Integrität.' },
+    plate: { name: 'Panzerung', tags: ['kern'], rarity: 0, price: 14, once: true, fx: { coreHp: 12 }, text: 'Kern +12 Integrität.' },
     guard: { name: 'Schild', tags: ['kern'], rarity: 1, price: 24, fx: { shield: 2 }, text: 'Der Kern fängt je Welle 2 Treffer ab.' },
     thorns: { name: 'Dornen', tags: ['kern'], rarity: 1, price: 20, fx: { thorns: 12 }, text: 'Treffer am Kern: Schockwelle, 12 Schaden.' },
     surge: { name: 'Notstrom', tags: ['kern'], rarity: 2, price: 28, once: true, fx: { surge: 0.4 }, text: 'Unter 30 % Integrität: +40 % Schaden.' },
@@ -178,12 +178,60 @@ export const CONFIG = {
     speed: { name: 'Antrieb', fx: { 'speed.all': 0.06 }, text: 'Tempo', value: '+6 %' },
     rate: { name: 'Takt', fx: { rate: 0.1 }, text: 'Feuerrate', value: '+10 %' },
     burn: { name: 'Glut', fx: { burn: 0.15 }, text: 'Brand', value: '+15 %' },
-    hull: { name: 'Hülle', fx: { coreHp: 5 }, text: 'Integrität', value: '+5' },
+    hull: { name: 'Hülle', fx: { coreHp: 4 }, text: 'Integrität', value: '+4' },
     reach: { name: 'Sog', fx: { collect: 0.2 }, text: 'Sammel-Radius', value: '+20 %' },
     cap: { name: 'Zinsfuß', fx: { interestCap: 1 }, text: 'Zins-Deckel', value: '+1' },
     heal: { name: 'Flicken', fx: {}, heal: 6, text: 'Integrität jetzt', value: '+6' },
     cash: { name: 'Fund', fx: {}, cash: 8, text: 'Licht jetzt', value: '+8' },
   },
+  // Skill tree inside a run: three branches, eight nodes each, paid with light.
+  // A node opens when its parent has one level. Shape of a branch (rows top to bottom): 1 – 2 – 3 – 2 nodes.
+  // fx/step: every level adds `step` to the effect key (sim/mods.js). pct = shown as per cent.
+  tree: {
+    costs: [[8, 14, 22], [12, 20, 30], [16, 26, 38], [24, 36, 50]], // price of level 1–3 by row
+    rows: [0, 1, 1, 2, 2, 2, 3, 3],
+    cols: [1, 0.5, 1.5, 0, 1, 2, 0, 2],
+    parent: [-1, 0, 0, 1, 1, 2, 3, 5],
+    branches: {
+      bahn: { name: 'Bahn', nodes: [
+        { id: 'tempo', name: 'Tempo', fx: 'speed.all', step: 0.04, pct: true, text: 'Tempo aller Einheiten' },
+        { id: 'leit', name: 'Leitstand', fx: 'place', step: 2, text: 'Einheiten frei setzbar' },
+        { id: 'sog', name: 'Sog', fx: 'collect', step: 0.15, pct: true, text: 'Sammel-Radius' },
+        { id: 'bande', name: 'Banden', fx: 'walls', step: 1, text: 'Spiegelwände im Feld' },
+        { id: 'prall', name: 'Abprall-Kraft', fx: 'dmg.abprall', step: 0.06, pct: true, text: 'Schaden der Abpraller' },
+        { id: 'umlauf', name: 'Umlauf', fx: 'speed.orbit', step: 0.06, pct: true, text: 'Tempo im Orbit' },
+        { id: 'ring', name: 'Innenring', fx: 'innerRing', step: 1, max: 1, text: 'Ring um den Kern: Abpraller prallen ab' },
+        { id: 'suche', name: 'Zielsuche', fx: 'homing', step: 0.25, text: 'Abpraller lenken zu Gegnern' },
+      ] },
+      kraft: { name: 'Kraft', nodes: [
+        { id: 'schaden', name: 'Schaden', fx: 'dmg.all', step: 0.05, pct: true, text: 'Schaden aller Einheiten' },
+        { id: 'takt', name: 'Takt', fx: 'rate', step: 0.06, pct: true, text: 'Feuerrate' },
+        { id: 'huelle', name: 'Hülle', fx: 'coreHp', step: 6, text: 'Integrität des Kerns' },
+        { id: 'kaliber', name: 'Kaliber', fx: 'shot', step: 0.08, pct: true, text: 'Schaden von Schuss und Strahl' },
+        { id: 'glut', name: 'Glut', fx: 'wallLife', step: 0.15, pct: true, text: 'Dauer der Lichtwände' },
+        { id: 'schild', name: 'Schild', fx: 'shield', step: 1, text: 'Treffer, die der Kern je Welle abfängt' },
+        { id: 'guss', name: 'Guss', fx: 'partDiscount', step: 0.08, pct: true, text: 'Rabatt auf Teile eigener Einheiten' },
+        { id: 'dornen', name: 'Dornen', fx: 'thorns', step: 4, text: 'Schockwelle bei Treffer am Kern' },
+      ] },
+      geld: { name: 'Wirtschaft', nodes: [
+        { id: 'deckel', name: 'Zins-Deckel', fx: 'interestCap', step: 2, text: 'höchster Zins je Welle' },
+        { id: 'satz', name: 'Zins-Satz', fx: 'interestPer', step: 1, text: 'weniger Licht je Zins-Punkt' },
+        { id: 'rabatt', name: 'Rabatt', fx: 'discount', step: 0.04, pct: true, text: 'Rabatt im Shop' },
+        { id: 'einsatz', name: 'Einsatz', fx: 'wagerLight', step: 0.15, pct: true, text: 'mehr Licht aus der Wette' },
+        { id: 'wurf', name: 'Wurf', fx: 'rerollAdd', step: -1, text: 'Preis für Neu würfeln' },
+        { id: 'lese', name: 'Nachlese', fx: 'sweep', step: 0.17, pct: true, text: 'mehr vom Rest-Licht' },
+        { id: 'fuenf', name: 'Fünftes Angebot', fx: 'offers', step: 1, max: 1, text: 'Angebote im Shop' },
+        { id: 'sold', name: 'Sold', fx: 'waveLight', step: 2, text: 'Licht nach jeder Welle' },
+      ] },
+    },
+  },
+  // Mirror walls ("Banden"): units bounce off them, enemies walk around. Angle in steps.
+  band: { len: 150, step: Math.PI / 12, coreGap: 130, margin: 40, stuck: 3,
+    spots: [[-270, -170, 3], [270, -170, -3], [0, -240, 0], [-360, 60, 6]] }, // default place (dx, dy from the core, angle steps)
+  innerRing: 170,       // radius of the ring of the tree node "Innenring"
+  homingReach: 170,     // tree node "Zielsuche": bouncers look this far
+  // Units may start in the upper part of the field only: the workshop dock covers the rest.
+  homeArea: { top: 0.06, bottom: 0.6, side: 0.04 },
   // Wager before a wave: more enemies for more light from this wave.
   wager: { enemies: 0.3, light: 0.5 },
 

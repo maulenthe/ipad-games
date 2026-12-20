@@ -4,11 +4,11 @@ import { createLoop } from './engine/loop.js';
 import { createSaver } from './engine/save.js';
 import { createState, makeUnit } from './sim/state.js';
 import { applyAction } from './sim/actions.js';
-import { recalc } from './sim/mods.js';
+import { recalc, placeable } from './sim/mods.js';
 import { respaceOrbit, mergeTarget } from './sim/shop.js';
 import { step, beginWave } from './sim/step.js';
 import { setEmitter } from './sim/events.js';
-import { createRenderer } from './render.js';
+import { createRenderer, HANDLE } from './render.js';
 import { createFx } from './fx.js';
 import { createUi } from './ui.js';
 
@@ -22,7 +22,7 @@ let state = null;
 let mode = 'title';      // title | game
 let speed = 1, paused = false, time = 0, lastFrame = performance.now(), endTimer = 0;
 // What the workshop shows: selected unit (id), tab, selected module (index).
-const view = { shop: false, selected: null, tab: 'shop', module: -1 };
+const view = { shop: false, selected: null, tab: 'shop', module: -1, node: 'tempo' };
 
 const ui = createUi(document.getElementById('ui'), { iconUrl: renderer.iconUrl, act });
 
@@ -99,6 +99,8 @@ function act(name, arg, el) {
     case 'select': view.selected = view.selected === arg ? null : arg; view.module = -1; ui.shop(state, view, false); break;
     case 'module': view.module = view.module === arg ? -1 : arg; view.selected = null; ui.shop(state, view, false); break;
     case 'tab': view.tab = arg; view.module = -1; ui.shop(state, view, false); break;
+    case 'node': view.node = arg; ui.shop(state, view, false); break;
+    case 'upgrade': if (dispatch({ type: 'tree', id: arg })) ui.shop(state, view, false); break;
     case 'pick':
       if (!dispatch({ type: 'pick', i: arg })) break;
       if (state.phase === 'level') ui.level(state); else enterShop();
@@ -151,13 +153,57 @@ function resize() { renderer.resize(); ui.layout(renderer.view); }
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', resize);
 
-// Workshop: a tap on a unit on the field selects it (its path lights up).
+// Workshop: a tap on a unit on the field selects it (its path lights up). In the tab "Aufstellung" the player
+// drags the units the Leitstand has freed, their aim grips and the mirror walls; a tap turns a wall by one step.
+let grab = null; // { kind: 'unit' | 'aim' | 'band' | 'none', id, i, x, y, moved }
+function fieldPoint(e) {
+  const v = renderer.view;
+  return { x: (e.clientX - v.x) / v.scale, y: (e.clientY - v.y) / v.scale };
+}
 canvas.addEventListener('pointerdown', (e) => {
   if (mode !== 'game' || state.phase !== 'shop') return;
-  const v = renderer.view, x = (e.clientX - v.x) / v.scale, y = (e.clientY - v.y) / v.scale;
-  const hit = state.units.find(u => Math.hypot(u.x - x, u.y - y) < 34);
-  if (hit || view.selected !== null) act('select', hit ? hit.id : view.selected);
+  const p = fieldPoint(e);
+  grab = { kind: 'none', id: null, i: -1, x: p.x, y: p.y, moved: false };
+  if (view.tab === 'loadout') {
+    const i = state.bands.findIndex(b => Math.hypot(b.x - p.x, b.y - p.y) < 36);
+    if (i >= 0) { grab.kind = 'band'; grab.i = i; }
+    else {
+      for (let k = 0; k < Math.min(placeable(state), state.units.length); k++) {
+        const u = state.units[k], path = CONFIG.units[u.type].path;
+        if (path === 'eight') continue;
+        const aim = path === 'bounce' && Math.hypot(u.x + Math.cos(u.ha) * HANDLE - p.x, u.y + Math.sin(u.ha) * HANDLE - p.y) < 30;
+        if (aim || Math.hypot(u.x - p.x, u.y - p.y) < 34) { grab.kind = aim ? 'aim' : 'unit'; grab.id = u.id; break; }
+      }
+    }
+  }
+  canvas.setPointerCapture?.(e.pointerId);
 });
+canvas.addEventListener('pointermove', (e) => {
+  if (!grab || grab.kind === 'none' || state.phase !== 'shop') return;
+  const p = fieldPoint(e);
+  if (!grab.moved && Math.hypot(p.x - grab.x, p.y - grab.y) < 8) return;
+  grab.moved = true;
+  // The thing is the finger: every move goes straight into the state (the save follows when the finger lifts).
+  if (grab.kind === 'band') applyAction(state, { type: 'band', i: grab.i, x: p.x, y: p.y });
+  else if (grab.kind === 'unit') applyAction(state, { type: 'place', id: grab.id, x: p.x, y: p.y });
+  else {
+    const u = state.units.find(o => o.id === grab.id);
+    applyAction(state, { type: 'place', id: grab.id, a: Math.atan2(p.y - u.hy, p.x - u.hx) });
+  }
+  if (grab.id !== null && view.selected !== grab.id) { view.selected = grab.id; view.module = -1; ui.shop(state, view, false); }
+});
+function release() {
+  if (!grab) return;
+  const g = grab;
+  grab = null;
+  if (mode !== 'game' || state.phase !== 'shop') return;
+  if (g.moved) { saver.save(state); return; }
+  if (g.kind === 'band') { dispatch({ type: 'band', i: g.i, a: state.bands[g.i].a + 1 }); return; }
+  const hit = state.units.find(u => Math.hypot(u.x - g.x, u.y - g.y) < 34);
+  if (hit || view.selected !== null) act('select', hit ? hit.id : view.selected);
+}
+canvas.addEventListener('pointerup', release);
+canvas.addEventListener('pointercancel', release);
 canvas.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
 document.addEventListener('gesturestart', (e) => e.preventDefault());
 
@@ -202,7 +248,12 @@ window.__smoke = () => {
   if (!document.querySelector('.card .tags')?.textContent.includes('Abprall')) throw new Error('The module card does not name its keyword');
   document.querySelector('.card').click();
   if (state.modules.length !== 1) throw new Error('Buying a module did not add it');
+  // The tree: 24 nodes, the first node shows before -> after and can be bought.
   document.querySelectorAll('.tab')[1].click();
+  if (document.querySelectorAll('.node').length !== 24 || !document.querySelector('.detail .delta')?.textContent.includes('→')) throw new Error('The tree does not show 24 nodes and the gain of the selected one');
+  document.querySelector('.detail [data-act="upgrade"]').click();
+  if (!state.tree.tempo) throw new Error('Buying a tree level did not work');
+  document.querySelectorAll('.tab')[2].click();
   if (document.querySelectorAll('.set').length !== 6 || document.querySelectorAll('.chip').length !== 1) throw new Error('The tab "Aufstellung" does not show six sets and the module');
   document.querySelectorAll('.tab')[0].click();
   document.querySelector('[data-act="wager"]').click();

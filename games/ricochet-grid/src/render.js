@@ -2,7 +2,10 @@
 // drawing a line three times with 'lighter' – no shadowBlur and no filter inside the frame loop (ART.md).
 import { CONFIG } from './config.js';
 import { THEME } from './theme.js';
-import { UNIT_GLYPH, ENEMY_GLYPH, ENEMY_LINE, KEY_GLYPH, hexagon, tierMarks } from './glyphs.js';
+import { UNIT_GLYPH, ENEMY_GLYPH, ENEMY_LINE, KEY_GLYPH, NODE_GLYPH, hexagon, tierMarks } from './glyphs.js';
+import { advance, touch } from './sim/units.js';
+import { placeable } from './sim/mods.js';
+import { nodeInfo } from './sim/tree.js';
 import { TRAIL } from './fx.js';
 import { waveDef } from './sim/waves.js';
 import { EDGES, lineReach, eightPoint } from './sim/state.js';
@@ -16,21 +19,24 @@ const FACES = { runner: 1, divider: 1, half: 1, shield: 1, ram: 1 }; // enemies 
 export const path = new Float32Array(16); // scratch: preview polyline (x/y pairs)
 const probe = { type: 'weaver', x: 0, y: 0, ang: 0 }; // scratch: a point on the figure of eight
 
-/** First bounces of a bouncer from its home. Fills `path` with x/y pairs, returns the number of points. */
-export function previewPath(u, bounces = 3) {
-  const def = CONFIG.units[u.type];
-  let x = u.hx, y = u.hy, vx = Math.cos(u.ha), vy = Math.sin(u.ha), n = 0;
-  const r = def.r;
-  path[n++] = x; path[n++] = y;
-  for (let b = 0; b <= bounces; b++) {
-    const tx = vx > 0 ? (W - r - x) / vx : (r - x) / vx;
-    const ty = vy > 0 ? (H - r - y) / vy : (r - y) / vy;
-    let t = Math.min(tx, ty);
-    if (b === bounces) t = Math.min(t, 70); // a short stub shows where it goes after the last bounce
-    x += vx * t; y += vy * t;
-    path[n++] = x; path[n++] = y;
-    if (tx < ty) vx = -vx; else vy = -vy;
+const ghost = { type: 'runner', x: 0, y: 0, vx: 0, vy: 0 }; // scratch: a unit that runs ahead for the preview
+export const HANDLE = 64;          // distance of the aim handle from a unit (Leitstand)
+
+/**
+ * First bounces of a bouncer from its home, with the same code the sim moves it (frame, mirror walls, inner ring).
+ * Fills `path` with x/y pairs, returns the number of points.
+ */
+export function previewPath(u, state, bounces = 3) {
+  ghost.type = u.type; ghost.x = u.hx; ghost.y = u.hy;
+  ghost.vx = Math.cos(u.ha) * u.spd; ghost.vy = Math.sin(u.ha) * u.spd;
+  let n = 0, done = 0, stub = 0;
+  path[n++] = ghost.x; path[n++] = ghost.y;
+  for (let i = 0; i < 900 && n < path.length - 2; i++) {
+    const side = advance(ghost, state);
+    if (done > bounces - 1 && (stub += u.spd / CONFIG.tickRate) > 70) break; // a short stub shows where it goes after the last bounce
+    if (side >= 0) { path[n++] = touch.x; path[n++] = touch.y; done++; }
   }
+  path[n++] = ghost.x; path[n++] = ghost.y;
   return n / 2;
 }
 
@@ -225,6 +231,44 @@ export function createRenderer(canvas) {
     ctx.globalAlpha = 1; ctx.lineCap = 'round';
   }
 
+  /** Mirror walls and the inner ring (they belong to the field in every phase). */
+  function drawBands(state, place) {
+    const B = CONFIG.band;
+    if (state.rt.m.innerRing) {
+      ctx.beginPath(); ctx.arc(CX, CY, CONFIG.innerRing, 0, TAU);
+      glowStroke(THEME.ionDim, THEME.ion, 1.2, 0.8);
+    }
+    if (!state.bands.length) return;
+    ctx.beginPath();
+    for (const b of state.bands) {
+      const a = b.a * B.step, tx = Math.cos(a) * B.len / 2, ty = Math.sin(a) * B.len / 2;
+      ctx.moveTo(b.x - tx, b.y - ty); ctx.lineTo(b.x + tx, b.y + ty);
+    }
+    glowStroke(THEME.ion, THEME.ionHot, 2.6);
+    if (place) { // a grip in the middle: drag to move, tap to turn
+      ctx.beginPath();
+      for (const b of state.bands) { ctx.moveTo(b.x + 13, b.y); ctx.arc(b.x, b.y, 13, 0, TAU); }
+      ctx.strokeStyle = THEME.ionHot; ctx.lineWidth = 1.4; ctx.stroke();
+    }
+  }
+
+  /** Leitstand: the units the player may set get a grip – a ring on the unit, a small ring ahead for the direction. */
+  function drawGrips(state) {
+    const n = Math.min(placeable(state), state.units.length);
+    ctx.strokeStyle = THEME.ionHot; ctx.lineWidth = 1.4;
+    for (let i = 0; i < n; i++) {
+      const u = state.units[i], def = CONFIG.units[u.type];
+      if (def.path === 'eight') continue;
+      ctx.beginPath(); ctx.moveTo(u.x + 24, u.y); ctx.arc(u.x, u.y, 24, 0, TAU);
+      if (def.path === 'bounce') {
+        const hx = u.x + Math.cos(u.ha) * HANDLE, hy = u.y + Math.sin(u.ha) * HANDLE;
+        ctx.moveTo(u.x + Math.cos(u.ha) * 24, u.y + Math.sin(u.ha) * 24); ctx.lineTo(hx - Math.cos(u.ha) * 9, hy - Math.sin(u.ha) * 9);
+        ctx.moveTo(hx + 9, hy); ctx.arc(hx, hy, 9, 0, TAU);
+      }
+      ctx.stroke();
+    }
+  }
+
   function drawPreview(state, time, selected) {
     for (const u of state.units) {
       const def = CONFIG.units[u.type], on = u.id === selected;
@@ -248,7 +292,7 @@ export function createRenderer(canvas) {
         for (let i = 0; i < 2; i++) { ctx.beginPath(); ctx.arc(path[i * 2], path[i * 2 + 1], 3.2, 0, TAU); ctx.fill(); }
         ctx.beginPath();
       } else {
-        n = previewPath(u);
+        n = previewPath(u, state);
         ctx.moveTo(path[0], path[1]);
         for (let i = 1; i < n; i++) ctx.lineTo(path[i * 2], path[i * 2 + 1]);
       }
@@ -296,7 +340,8 @@ export function createRenderer(canvas) {
       ctx.beginPath(); ctx.arc(fx.boomX, fx.boomY, 30 + 1100 * (1 - (1 - p) * (1 - p)), 0, TAU);
       glowStroke(THEME.rose, '#ffd0e2', 3, 1 - p);
     }
-    if (opts.shop) drawPreview(state, time, opts.selected);
+    drawBands(state, opts.shop && opts.tab === 'loadout');
+    if (opts.shop) { drawPreview(state, time, opts.selected); if (opts.tab === 'loadout') drawGrips(state); }
 
     // Light on the field.
     for (let i = 0; i < rt.shardTop; i++) {
@@ -420,9 +465,10 @@ export function createRenderer(canvas) {
     const c = document.createElement('canvas');
     c.width = c.height = px * 2;
     const g = c.getContext('2d');
-    const enemy = kind === 'enemy', mod = kind === 'mod', r = enemy ? CONFIG.enemies[type].r : 12;
+    const enemy = kind === 'enemy', mod = kind === 'mod', node = kind === 'node', r = enemy ? CONFIG.enemies[type].r : 12;
     const zoom = (px * 2 * 0.3) / Math.max(r, 9);
-    const boss = enemy && CONFIG.enemies[type].boss, tag = mod ? CONFIG.modules[type].tags[0] ?? 'none' : '';
+    const boss = enemy && CONFIG.enemies[type].boss;
+    const tag = mod ? CONFIG.modules[type].tags[0] ?? 'none' : node && nodeInfo(type).branch === 'geld' ? 'licht' : '';
     // Colour means something: ion = mine, ember = enemy, rose = boss, volt = light (modules of the economy).
     const color = boss ? THEME.rose : enemy ? THEME.ember : tag === 'licht' ? THEME.volt : THEME.ion;
     const hot = boss ? '#ffd0e2' : enemy ? THEME.emberHot : tag === 'licht' ? '#fff6d0' : THEME.ionHot;
@@ -432,6 +478,7 @@ export function createRenderer(canvas) {
     g.beginPath();
     if (tier > 1) tierMarks(g, tier, 17);
     if (mod) KEY_GLYPH[tag](g);
+    else if (node) NODE_GLYPH[type](g);
     else { g.rotate(-Math.PI / 2); if (enemy) ENEMY_GLYPH[type](g, r); else UNIT_GLYPH[type](g); }
     g.strokeStyle = color; g.lineWidth = line; g.shadowColor = color; g.shadowBlur = px * 0.3;
     g.stroke(); g.shadowBlur = 0; g.strokeStyle = hot; g.lineWidth = line * 0.4; g.stroke();
