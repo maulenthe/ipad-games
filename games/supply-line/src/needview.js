@@ -1,5 +1,5 @@
 // Bedarf sichtbar (Gesellschafter 20.12.): the one sign for „this building lacks a good“ – a dark disc with a red rim
-// on the top edge of the building, the good as its icon, a red ring that beats. It replaces the ⚠ badge of a hungry tower and the
+// just above the top edge of the building, the good as its icon, a red ring that beats. It replaces the ⚠ badge of a hungry tower and the
 // amber chip of a waiting factory. Draws only; the list comes from needflow.js (rule: sim/need.js).
 import { CONFIG } from './config.js';
 import { THEME } from './theme.js';
@@ -12,7 +12,7 @@ const xs = [], ys = [], one = [], since = [], sign = []; // reused per frame (AR
 
 /**
  * Pure: centre and radius of the sign of building b in world px (T = tile in px). Never smaller on screen than
- * CONFIG.need.px; it sits on the top edge of its own building (the neighbour above stays free).
+ * CONFIG.need.px; it sits just above the top edge, so its own building stays visible.
  */
 export function needSpot(b, T, zoom) {
   const N = CONFIG.need;

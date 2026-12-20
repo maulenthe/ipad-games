@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.376.1 – 2026-12-20 · Gegenprobe als neuer Spieler: schlanker
+- **Das rote Zeichen ist kleiner und sitzt höher:** 24 statt 30 Pixel, knapp über dem Gebäude. Vorher verdeckte es in der Übersicht fast den ganzen Turm. Die Tippfläche bleibt gleich groß.
+- Geprüft auf dem Kohlental als neuer Spieler: Zum Start steht nichts Neues im Bild. Der Auftrag kommt ab Welle 2 als eine Zeile. „Fehlt gerade“ steht nur da, wenn etwas fehlt.
+- Regeln, Gegner und Balance bleiben gleich.
+
 ## v0.376.0 – 2026-12-20 · Kette G: Pulver und Kanone
 - **Neue Kette auf dem Eisenkessel:** Erforsche „Kette G: Pulver“ (80 FP, nach Kette B). Die **Pulvermühle** macht aus 1 Holz und 1 Kohle 2 Pulver. Die **Kanone** verschießt Pulver.
 - **Die Kanone schießt durch die Reihe:** Ihre Kugel fliegt gerade bis ans Ende der Reichweite (6 Felder) und trifft jeden Gegner am Boden, der in dieser Reihe läuft. An einem geraden Stück Pfad trifft ein Schuss viele Gegner, in einer Kurve nur wenige. Flieger trifft sie nicht.
