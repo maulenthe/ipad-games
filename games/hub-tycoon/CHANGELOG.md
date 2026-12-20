@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.81.0 · 2026-12-20 · Auch das Alpenkreuz ist hart
+
+- **Alpenkreuz hat jetzt die knappe Wirtschaft der ersten beiden Level:** Startgeld 200.000 € (vorher 450.000 €), Leasing 10 % des Kaufpreises pro Tag, Tickets 20 % billiger, Meilensteine zahlen ein Viertel, Messe und Flaute im Wechsel. Sternziele 27.000 / 36.000 / 45.000 Passagiere.
+- **Jede Minute ein Anlass:** In allen drei harten Leveln folgt jetzt eine Schwankung direkt auf die andere. Spätestens alle 41 Sekunden passiert etwas, auf das du antworten kannst: Messe, Flaute, neue Stadt.
+- **Berlin–Paris:** neue Sternziele 4.000 / 5.200 / 6.400 (vorher 4.400 / 5.800 / 7.000), weil die Schwankungen jetzt dichter kommen.
+- Gemessen mit Bots (8 Partien je Level, Ziel = erster Stern): „Lease 2 Flugzeuge und warte“ schafft 1.400–1.500 von 4.000, 19.300–21.200 von 34.000 und 14.700–18.900 von 27.000. Der aktive Bot schafft 4.300–4.600, 37.000–47.400 und 23.400–41.700. Im Alpenkreuz besteht er 7 von 8 Partien. Drei Sterne holt er nie.
+- Transatlantik und das Freie Spiel haben noch die alte Wirtschaft.
+
 ## v0.80.0 · 2026-12-20 · Karriere mit Liebe
 
 - **Die Karriere ist jetzt eine Karte mit Stationen.** Vier Stationen liegen auf einer Fluglinie: Berlin–Paris, Europanetz, Alpenkreuz, Transatlantik. Jede Station hat ihr Zeichen, einen Satz Ziel und drei Sterne. Deine besten Sterne bleiben gespeichert.

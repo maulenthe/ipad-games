@@ -3,15 +3,15 @@
 Regeln: Oberstes Item in „Jetzt“ zuerst. Pro Session **ein** Item fertig und rund (Akzeptanzkriterien erfüllt, Tests grün).
 Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Richtung steht in `VISION.md` → „Richtung 2.0“. Sie ist verbindlich.
 
-## Übergabenotiz (2026-12-20, HT-Reserve, v0.80.0)
+## Übergabenotiz (2026-12-20, HT-Reserve, v0.81.0)
 
-- **Auftrag CEO 20.12. (zweite Session):** erledigt (1) Weniger Information v0.79.0, (2) Karriere mit Liebe v0.80.0. **Offen:** (3) harte Wirtschaft überall (Freies Spiel, Alpenkreuz, Transatlantik) + Leerlauf des aktiven Bots ≤ 60 s, (4) Kaufvorschau ehrlich (Abweichung ≤ 15 % oder Spanne), (5) Touch-Skripte `tests/*-touch.mjs`.
-- **v0.80.0 Karriere:** `careerStations`, `chapterGoal`, `bestStars` in `sim/scenarios.js`; `meta.stars` je Kapitel (`main.js` `showGameOver`). `openScenarios` und `openChapter` in `ui.js` (Zeichen = Icons `scenario`, `network`, `alpine`, `transatlantic`). `scenarioResult` in `report-panels.js` zeigt `resultStatement` (Sterne, Zahl, nächster Stern). Sterne blenden mit `star-in` ein (320 ms, 80 ms Abstand, bei reduzierter Bewegung sofort).
-- **v0.79.0 schlank:** `keyNumbers` (drei Kacheln je Fenster), Kopfleiste Kasse · Gewinn · Ziel, `financeStatement`, `reputationStatement`.
-- **UI-Review (1180 × 820, vorher → nachher):** Kopfleiste und Karte 27 → 32, Route 22 → 30, Flughafen 23 → 31, Finanzen 26 → 30, Ruf 27 → 31, Level-Ende 24 → 33, Karriere 21 → 32. Finanzen, Ruf und Level-Start nur als Text geprüft, nicht als Bild.
-- **Seit v0.74–v0.78:** Berichte aus `sim/statement.js`, Kauf-Fenster je Route, Wartende als Punkte, harte Kapitel 1 und 2 (`rules`, `sim/swings.js`), Hangar. SAVE_VERSION 33.
-- **Bekannt:** Der Plan einer Route rechnet mit der Nachfrage von heute. Freies Spiel, Alpenkreuz, Transatlantik haben die alte, reiche Wirtschaft. Die Stationen haben Zeichen, keine gemalten Bilder (kein Bild-Auftrag gestellt).
-- **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat. Touch-Skripte sind veraltet.
+- **Auftrag CEO 20.12. (zweite Session):** erledigt (1) Weniger Information v0.79.0, (2) Karriere v0.80.0, (3) harte Wirtschaft **teilweise** v0.81.0 (Alpenkreuz, Anlass ≤ 41 s). **Offen:** (3) Freies Spiel und Transatlantik, (4) Kaufvorschau ehrlich (Abweichung ≤ 15 % oder Spanne), (5) Touch-Skripte.
+- **v0.81.0:** Ein Regelsatz `HARD` in `config.js` für Berlin–Paris, Europanetz, Alpenkreuz; `rulesFor(state)` in `sim/rules.js` ist die einzige Abfrage. Schwankungen `everyDays: 7` (Ansage → Lauf → nächste Ansage ohne Pause). Schranken in `tests/hard-chapters.test.js`: lazy ≤ 72 % des Ziels, aktiver Leasing-Bot besteht 8/8/7 von 8 Partien, nie 3 Sterne, längste Zeit ohne Anlass ≤ 60 s (gemessen 40–41 s; Anlass = Ereignis oder Bot-Aktion).
+- **Freies Spiel – gemessen mit `HARD` (20 Min., 4 Seeds), nicht übernommen:** lazy endet mit 600–740 Tsd. € Kasse, der Leasing-Bot geht in 2 von 4 Partien pleite. Braucht ein eigenes Konzept (Ziel oder steigende Kosten), nicht nur dieselben Zahlen.
+- **Transatlantik – gemessen mit `HARD`, nicht übernommen:** Ein einziger gekaufter Widebody endet mit 6,4 Mio € Kasse und 14.198 Atlantik-Passagieren; der Netz-Bot fällt unter den Direkt-Bot (21.102 gegen 28.233). Braucht eigene Werte (Startgeld, Widebody) und neue Bots in `tests/transatlantic.test.js`.
+- **Der aktive Bot selbst** handelt im Schnitt seltener als alle 60 s (längste Pause 60–214 s). Gemessen ist der Anlass, nicht die Handlung.
+- **UI-Review vorher → nachher:** Kopfleiste und Karte 27 → 32, Route 22 → 30, Flughafen 23 → 31, Finanzen 26 → 30, Ruf 27 → 31, Level-Ende 24 → 33, Karriere 21 → 32.
+- **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat. Touch-Skripte sind veraltet. SAVE_VERSION 33.
 
 ## Jetzt
 

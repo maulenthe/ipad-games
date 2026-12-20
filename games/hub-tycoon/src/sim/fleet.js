@@ -1,5 +1,6 @@
 // Shared fleet rules for actions, flight updates and the route panel.
 import { CONFIG } from '../config.js';
+import { rulesFor } from './rules.js';
 import { hasDevelopment } from './development.js';
 import { distanceKm } from './geo.js';
 import { waitingFor } from './state.js';
@@ -35,7 +36,7 @@ export function planeName(plane) {
 
 /** Lease rate per day of the player. A chapter can set its own, dearer rate (`rules.leaseRate`). */
 export function weeklyLeaseFee(type, state = null) {
-  const rate = CONFIG.scenarios[state?.mode]?.rules?.leaseRate ?? CONFIG.fleet.lease.weeklyRate;
+  const rate = rulesFor(state)?.leaseRate ?? CONFIG.fleet.lease.weeklyRate;
   return Math.round(CONFIG.planes[type].price * rate);
 }
 

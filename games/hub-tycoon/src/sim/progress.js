@@ -2,6 +2,7 @@
 // One ladder decides when a system appears, so the first minutes only need three verbs:
 // connect, set aircraft, expand. Pure, no DOM.
 import { CONFIG } from '../config.js';
+import { rulesFor } from './rules.js';
 import { int, money } from './format.js';
 import { chapterRestriction } from './scenarios.js';
 
@@ -66,7 +67,7 @@ export function recordMilestones(state) {
 
 /** A hard chapter pays a smaller share of every milestone (`rules.rewardShare`), down to praise only. */
 export function milestoneReward(state, step) {
-  return Math.round(step.reward * (CONFIG.scenarios[state.mode]?.rules?.rewardShare ?? 1));
+  return Math.round(step.reward * (rulesFor(state)?.rewardShare ?? 1));
 }
 
 export function milestoneText(step, gated) {

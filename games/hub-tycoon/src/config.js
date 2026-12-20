@@ -3,7 +3,17 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.80.0',
+  version: '0.81.0',
+};
+
+// Hard rules (Gesellschafter 20.12.): little money, dear leasing, demand that swings. One set for every chapter of the career.
+const HARD = {
+  fare: 0.8, // price war: tickets at 80 % of the normal level
+  leaseRate: 0.1, // share of the price per day of the player (open economy: fleet.lease.weeklyRate)
+  rewardShare: 0.25, // share of every milestone reward
+  // Simulation days: 7 = one day of the player. One swing at a time, announced `leadDays` before it starts.
+  // A new swing is announced every 7 days: the player has a decision at least once a minute.
+  swings: { firstDay: 7, everyDays: 7, leadDays: 2, lastDays: 5, up: 1.6, down: 0.55 },
 };
 
 const BERLIN_PARIS = {
@@ -13,17 +23,10 @@ const BERLIN_PARIS = {
   days: 56, // eight weeks take about 7.5 minutes at 1×
   startCash: 80_000,
   extraCities: 1,
-  passengers: [4_400, 5_800, 7_000], // lazy play fails, the active bot passes narrowly (tests/hard-chapters.test.js)
+  passengers: [4_000, 5_200, 6_400], // lazy play fails, the active bot passes narrowly (tests/hard-chapters.test.js)
   intro: 'Verbinde Berlin mit Paris. Das Geld ist knapp, Leasing ist teuer, und die Nachfrage schwankt.',
   chapter: { title: 'Erster Linienflug', tools: 'Direktflüge und Turboprops', features: [] },
-  // Hard chapter (Gesellschafter 20.12.): little money, dear leasing, demand that swings.
-  rules: {
-    fare: 0.8, // price war: tickets at 80 % of the normal level
-    leaseRate: 0.1, // share of the price per day of the player (free game: fleet.lease.weeklyRate)
-    rewardShare: 0.25, // share of every milestone reward
-    // Simulation days: 7 = one day of the player. One swing at a time, announced `leadDays` before it starts.
-    swings: { firstDay: 7, everyDays: 8, leadDays: 2, lastDays: 5, up: 1.6, down: 0.55 },
-  },
+  rules: HARD,
 };
 
 export const CONFIG = {
@@ -69,12 +72,7 @@ export const CONFIG = {
       passengers: [34_000, 42_000, 50_000],
       intro: 'Baue ein Netz aus Berlin, London und Paris. Neue Städte kommen dazu. Stelle deine Flugzeuge um, wenn die Nachfrage schwankt.',
       chapter: { title: 'Ein Netz für Europa', tools: 'Umsteigen und größere Flugzeuge', features: ['transfers', 'jets'] },
-      rules: {
-        fare: 0.8,
-        leaseRate: 0.1,
-        rewardShare: 0.25,
-        swings: { firstDay: 7, everyDays: 8, leadDays: 2, lastDays: 5, up: 1.6, down: 0.55 },
-      },
+      rules: HARD,
     },
     alpine: {
       name: 'Alpenkreuz',
@@ -82,14 +80,15 @@ export const CONFIG = {
       aircraft: 'turboprop',
       days: 154, // 22 weeks, about 20 minutes at 1×
       legacyDays: 665, // preserve the deadline of games started before v0.16
-      startCash: 450_000,
+      startCash: 200_000,
       extraCities: 6,
-      passengers: [15_000, 30_000, 48_000],
-      intro: 'Verbinde vier Städte rund um die Alpen. Erreiche höhere Sternziele als im Europanetz.',
+      passengers: [27_000, 36_000, 45_000],
+      intro: 'Verbinde vier Städte rund um die Alpen. Das Geld ist knapp, und Nordlicht Air fliegt mit.',
       chapter: {
         title: 'Drehkreuz in den Alpen', tools: 'Flughafenausbau, Hub, Finanzen und Konkurrenz',
         features: ['transfers', 'jets', 'airports', 'finance'],
       },
+      rules: HARD,
     },
     // Transatlantik (Auftrag D2): three cities on each side, only a Widebody crosses the ocean,
     // and the chapter grants two landing rights – the scarce resource. Feeders to a hub fill the long haul.

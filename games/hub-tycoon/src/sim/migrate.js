@@ -22,7 +22,7 @@ const STEPS = {
   // v32 -> v33: demand swings in the first chapters. A running chapter gets its first swing a few days from now.
   32: (s) => {
     if (s.swings === undefined) {
-      s.swings = createSwings(s.mode);
+      s.swings = createSwings(s);
       if (s.swings) s.swings.nextDay += s.lastDay;
     }
     return s;

@@ -1,5 +1,6 @@
 // Aircraft movement, boarding and delivery.
 import { CONFIG } from '../config.js';
+import { rulesFor } from './rules.js';
 import { recordPassengers } from './development.js';
 import { crossesAtlantic, distanceKm } from './geo.js';
 import { noteHappy, noteUnhappy, pushEvent, routeAdd, routeById } from './state.js';
@@ -19,7 +20,7 @@ export function fare(distKm, price = CONFIG.pricing.normal, profile = 'classic')
 /** The ticket in this game: a hard chapter sells at a lower price level (`rules.fare`, price war). */
 export function ticketPrice(state, distKm, price = CONFIG.pricing.normal) {
   const E = CONFIG.economy;
-  const level = CONFIG.scenarios[state.mode]?.rules?.fare ?? 1;
+  const level = rulesFor(state)?.fare ?? 1;
   return level === 1 ? fare(distKm, price, state.profile)
     : Math.round((E.fareBase + E.farePerKm * distKm) * price / 100 * CONFIG.profiles[state.profile].fare * level / E.fareStep) * E.fareStep;
 }

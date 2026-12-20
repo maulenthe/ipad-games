@@ -85,7 +85,7 @@ export function createState(seed = Date.now(), mode = 'free', quietStart = false
     competitionPlan: null,
     rivalBackOn: 0, // day of the player when a beaten rival looks for a new route
     wishes: quietStart && !scenario ? createWishes() : null, // passenger wishes, free game only
-    swings: createSwings(mode), // demand swings, only in chapters with `rules.swings`
+    swings: null, // demand swings, set below for games with `rules.swings`
     planes: aircraft ? [createPlane(1, aircraft, 0)] : [],
     hubs: [], // city ids with hub status
     nextId: aircraft ? 2 : 1,
@@ -106,6 +106,7 @@ export function createState(seed = Date.now(), mode = 'free', quietStart = false
     addWaiting(airports[a], b, b, scenario.longHaul.waitingAtStart, 0);
     addWaiting(airports[b], a, a, scenario.longHaul.waitingAtStart, 0);
   }
+  state.swings = createSwings(state);
   return initYearReport(initCompany(state, scenario?.valueTarget));
 }
 

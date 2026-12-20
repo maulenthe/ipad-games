@@ -1,17 +1,17 @@
 // Demand swings in a chapter (Gesellschafter 20.12.: „Nachfrage schwankt, Ereignisse zwingen zum Umbauen“).
 // One swing at a time: a served city gets more or fewer travellers for a few days. It is announced before it starts.
 // The player answers with seats (move, park, lease an aircraft) or with the ticket price. Pure, no DOM.
-import { CONFIG } from '../config.js';
+import { rulesFor } from './rules.js';
 import { pick, random } from '../engine/rng.js';
 import { CITY } from './geo.js';
 import { pushEvent } from './state.js';
 import { span } from './format.js';
 
-const rulesOf = state => CONFIG.scenarios[state.mode]?.rules?.swings ?? null;
+const rulesOf = state => rulesFor(state)?.swings ?? null;
 
 /** The first swing of a chapter with swings; null in every other game. */
-export function createSwings(mode) {
-  const rules = CONFIG.scenarios[mode]?.rules?.swings;
+export function createSwings(state) {
+  const rules = rulesOf(state);
   return rules ? { current: null, nextDay: rules.firstDay, lastUp: null } : null;
 }
 
