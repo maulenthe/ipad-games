@@ -1,0 +1,16 @@
+// Saves. When the state shape changes: 1. raise SAVE_VERSION in state.js, 2. add a step here (N-1 -> N),
+// 3. add a test with an old save in tests/.
+import { SAVE_VERSION } from './state.js';
+
+const STEPS = {};
+
+export function migrate(data) {
+  let s = data;
+  while (s.saveVersion < SAVE_VERSION) {
+    const stepFn = STEPS[s.saveVersion];
+    if (!stepFn) throw new Error(`Spielstand-Version ${s.saveVersion} ist unbekannt`);
+    s = { ...stepFn(s), saveVersion: s.saveVersion + 1 };
+  }
+  if (s.saveVersion > SAVE_VERSION) throw new Error('Spielstand stammt aus einer neueren Version');
+  return s;
+}
