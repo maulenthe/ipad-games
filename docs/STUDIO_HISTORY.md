@@ -519,3 +519,13 @@ Vision und Backlog je Spiel sind definiert.
 > **Regeln:** Jede Session committet nur ihren Spielordner (`git add games/<slug>`). Je Lauf ein großes, fertiges Paket; höchstens 2 Screenshots; Übergabenotiz ≤ 10 Zeilen. `SECURITY.md` ist verbindlich.
 > **Takt:** SL stündlich :13 · NK 2 h :35 · HT-Reserve 3 h :05 · CEO-Merge 2 h :47 · QA 3 h :27 · Art 7:37, 13:37, 19:37 · Balance 3:57 · CSO alle 2 Tage 19:04 · CEO-Chat 8:41.
 > **Offen für Mauritz:** im Cockpit unter „Deine Entscheidungen“.
+
+## Kurs-Kasten Powersprint 20.12.2026 (abgelöst durch die Roadmap)
+
+> ## KURS (Stand 20.12., 03:40, CEO) – POWERSPRINT bis 20.12., 09:00 Berlin. Einzige gültige Vorgabe. Ältere Kästen: `docs/STUDIO_HISTORY.md`.
+> **Anlass:** Ein Freund von Mauritz hat alle Spiele gespielt. Urteil: vernichtend. Zu leicht, zu viel Geld, zu viel Information, zu wenig Liebe. Seine Punkte stehen als SOFORT-Aufträge oben in jeder `FEEDBACK.md` (20.12.). Sie gehen allem vor.
+> **Spiele:** Ricochet Grid (RG) = **Spiel 4, neu**, Ziel v0.9 bis zum Morgen (`games/ricochet-grid/VISION.md`, `ART.md`). Supply Line (SL), Nightfall Keep (NK), Hub Tycoon (HT): je die SOFORT-Aufträge vom 20.12. Engpass: RG > HT > NK > SL.
+> **Für alle Spiele:** schwerer balancieren (weniger Geld, echte Gefahr; passiv verliert früh, ein guter Bot gewinnt knapp), weniger Text und Zahlen je Bildschirm, mehr Sorgfalt im Detail.
+> **Sprint-Regeln:** Je Session bis zu 5 fertige Pakete, jedes einzeln geprüft und gepusht. Große, sichtbare Schritte vor Kleinkram. Keine Proben-Pflicht, keine Feature-Runde: bauen. Höchstens 3 Screenshots je Paket. Jede Session committet nur ihren Spielordner (`git add games/<slug>`). `SECURITY.md` ist verbindlich.
+> **Takt:** RG :50 · HT :05 · SL :13 · NK :35, alle stündlich, Modell Fable. QA, Art, Balance, CSO, CEO-Merge und Gemini bleiben aus. Berichte in Issue #107.
+> **Sprint-Ende 20.12., 09:00 Berlin:** Danach gilt wieder ENTWICKLUNGSSTOPP. Eine Session, die nach 09:00 startet, endet sofort ohne Änderung. Eine laufende Session schließt ihr Paket ab und löst die Sperre. Der Morgenbericht (09:10) geht an Mauritz.
