@@ -33,3 +33,4 @@ Bildrate (Playwright, Chromium ohne Grafikkarte, 1180 × 820, 250 Gegner, 6 Einh
 - RG-009 Ende auf Glas mit Schaden je Seite, Baum lässt den Kern frei, Modul-Auskunft unter den Zeichen (v0.9.1)
 - RG-010 Level-up-Karten zeigen Vorher → Nachher (v0.9.2)
 - RG-011 Leitstand dreht die Acht des Webers, `SAVE_VERSION` 7 (v0.10.0)
+- RG-012 Fünf Angebote im Shop ohne abgeschnittene Karten, Smoke prüft alle 55 Karten (v0.10.1)

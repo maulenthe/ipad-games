@@ -235,6 +235,10 @@ export function createUi(root, { iconUrl, act }) {
         </div>`;
       dock.classList.toggle('fresh', !!fresh);
       dock.classList.toggle('tall', view.tab === 'tree');
+      // More than four offers: narrower cards in a higher dock, so that every card keeps its text and its price.
+      const many = view.tab === 'shop' && state.shop.offers.length > 4;
+      dock.classList.toggle('many', many);
+      sum.classList.toggle('lift', many);
       sum.classList.toggle('high', view.tab === 'tree');
       // What the last wave brought, as one quiet line above the dock.
       const last = state.last;

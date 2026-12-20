@@ -291,6 +291,15 @@ window.__smoke = () => {
   document.querySelectorAll('.tab')[2].click();
   if (document.querySelectorAll('.set').length !== 6 || document.querySelectorAll('.chip').length !== 1) throw new Error('The tab "Aufstellung" does not show six sets and the module');
   document.querySelectorAll('.tab')[0].click();
+  // No card cuts its content: every unit and every module, with four and with five offers.
+  const kept = state.shop.offers, all = [...Object.keys(CONFIG.units).map(type => ({ kind: 'unit', type })), ...Object.keys(CONFIG.modules).map(type => ({ kind: 'mod', type }))];
+  for (const n of [4, 5]) for (let i = 0; i < all.length; i += n) {
+    state.shop.offers = Array.from({ length: n }, (_, k) => ({ ...all[(i + k) % all.length], price: 188, sold: false }));
+    ui.shop(state, view, false);
+    for (const c of document.querySelectorAll('.card')) if (c.scrollHeight > c.clientHeight + 1 || c.scrollWidth > c.clientWidth + 1) throw new Error(`The card of ${c.querySelector('h3').textContent} cuts its content with ${n} offers`);
+  }
+  state.shop.offers = kept;
+  ui.shop(state, view, false);
   // Level-up: every card shows its value now -> after the pick.
   ui.level({ ...state, cards: ['hull', 'cash', 'dmg'] });
   if ([...document.querySelectorAll('.perk .delta')].filter(d => d.textContent.includes('→')).length !== 3) throw new Error('The level-up cards do not show before and after');

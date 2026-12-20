@@ -234,6 +234,19 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .dock.fresh .card:nth-child(2) { animation-delay: 40ms; }
 .dock.fresh .card:nth-child(3) { animation-delay: 80ms; }
 .dock.fresh .card:nth-child(4) { animation-delay: 120ms; }
+.dock.fresh .card:nth-child(5) { animation-delay: 160ms; }
+/* Five offers (tree node "Fünftes Angebot"): narrower cards in a higher dock – name, effect and price stay whole. */
+.dock.many { grid-template-rows: 26px 232px; }
+.sum.lift { transform: translateY(-32px); }
+.many .cards { gap: 8px; }
+.many .card { flex: 1 1 0; min-width: 0; height: 232px; padding: 10px; }
+.many .card img { width: 52px; height: 52px; margin-left: -4px; }
+.many .card h3 { font-size: 11px; letter-spacing: .02em; overflow-wrap: anywhere; }
+.many .card .gain { grid-template-columns: 1fr; gap: 0; }
+.many .card .gain b { text-align: left; margin-bottom: 3px; }
+.many .card p { font-size: 13px; }
+.many .card .foot { flex-wrap: wrap; gap: 6px 4px; }
+.many .card .price { margin-left: auto; font-size: 24px; }
 @keyframes card-in { from { opacity: 0; transform: translateY(10px) scale(.97); } }
 .ghost { position: fixed; z-index: 5; pointer-events: none; margin: 0; transition: transform 220ms var(--ease-move), opacity 220ms var(--ease-move); transform-origin: 0 0; }
 

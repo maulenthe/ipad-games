@@ -1,5 +1,8 @@
 # Changelog Ricochet Grid
 
+## v0.10.1 – 2026-12-20
+- **Fünf Angebote passen:** Mit dem Baum-Knoten „Fünftes Angebot“ waren die Karten zu schmal – Preis und Wirkung fielen aus der Karte. Jetzt stehen fünf schmalere Karten in einer etwas höheren Werkstatt, jede mit Name, Wirkung, Schlagwort und Preis.
+
 ## v0.10.0 – 2026-12-20
 - **Der Leitstand dreht die Acht des Webers:** Ziehe den Weber im Reiter „Aufstellung“ um den Kern. Seine Acht dreht sich mit, der Faden schneidet dort, wo die Gegner kommen – zum Beispiel Nord–Süd statt West–Ost.
 - Alte Spielstände behalten die Acht von West nach Ost.
