@@ -36,3 +36,12 @@ export function details(id, label, ...content) {
   node.addEventListener('toggle', () => { if (node.open) openDetails.add(id); else openDetails.delete(id); });
   return node;
 }
+
+/** Up to three key numbers of a panel, side by side: [label, value, tone?]. Everything else waits behind a tap. */
+export function keyNumbers(...items) {
+  return el('div', { class: 'key-numbers' }, ...items.filter(Boolean).map(([label, value, tone]) =>
+    el('div', { class: 'key-number ' + (tone ?? '') }, el('b', {}, value), el('small', {}, label))));
+}
+
+/** Money with a real minus sign and a plus for gains: "+12.300 €", "−4.000 €". */
+export const euro = n => (n > 0 ? '+' : n < 0 ? '−' : '') + exactPrice(Math.abs(n));

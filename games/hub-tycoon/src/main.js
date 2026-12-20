@@ -407,16 +407,14 @@ function updateHud(notice = cityNotice(state)) {
     meta.freeCompanyBest = state.company.best;
     saver.saveMeta(meta);
   }
-  const goal = nextMilestone(state);
-  const delivered = int(state.stats.delivered);
-  // At most six elements. The company value appears together with the finance tools.
+  // Three things in the top bar (Gesellschafter 20.12.): account, profit, goal. A chapter shows its goal in the card below.
+  const goal = scenarioFor(state.mode) ? null : nextMilestone(state);
   ui.setResources([
-    ...(featureUnlocked(state, 'finance') ? [['chart', money(companyValueBreakdown(state).total), 'company-value', state.company.history]] : []),
     ['cash', money(state.cash), state.cash < 0 ? 'bad' : '', warning],
-    ['', lw ? `${lw.profit >= 0 ? '+' : ''}${money(lw.profit)} / Tag` : '– / Tag', lw && lw.profit < 0 ? 'hud-weekly bad small' : 'hud-weekly small'],
-    ['pax', goal ? delivered + ' / ' + int(goal.passengers) : delivered],
-    ['rep', `${rep}`, rep < 25 ? 'bad' : ''],
-    ['date', dateText()],
+    ['profit', lw ? `${lw.profit >= 0 ? '+' : '−'}${money(Math.abs(lw.profit))}` : '–', lw && lw.profit < 0 ? 'bad' : ''],
+    ...(goal ? [['pax', int(state.stats.delivered) + ' / ' + int(goal.passengers)]] : []),
+    // The reputation only speaks up when it is in danger.
+    ...(rep < CONFIG.ui.reputationWarn ? [['rep', `${rep}`, 'bad']] : []),
   ]);
   return warning;
 }
@@ -627,6 +625,7 @@ function openFinance(confirm) {
       ui.closeModal();
       select({ kind: 'route', id });
     },
+    showCompany: () => ui.openModal(...companyPanel(state, meta.freeCompanyBest, ui.closeModal)),
     request() {
       if (!confirm) { openFinance(true); return; }
       if (dispatch({ type: 'takeLoan' }).ok) {

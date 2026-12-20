@@ -3,15 +3,15 @@ import { CONFIG } from './config.js';
 import { el, icon, valueChart } from './ui.js';
 import { THEME } from './theme.js';
 import { CITY } from './sim/geo.js';
-import { routeById, serviceQuote } from './sim/state.js';
+import { routeById } from './sim/state.js';
 import { money, int, days } from './sim/format.js';
 import { developmentReason, hasDevelopment } from './sim/development.js';
-import { bankruptcyCause, companyValueBreakdown, loanPayment, weeklyLeasing, weeklyOverhead } from './sim/finance.js';
+import { bankruptcyCause, companyValueBreakdown } from './sim/finance.js';
 import { chapterRestriction } from './sim/scenarios.js';
 import { developmentImpacts } from './sim/route-forecast.js';
 import { routeProfitAdvice } from './sim/report-advice.js';
-import { row, exactPrice, routeName, signed, details } from './panel-kit.js';
-import { monthStatement, yearStatement } from './sim/statement.js';
+import { row, exactPrice, routeName, signed, details, keyNumbers, euro } from './panel-kit.js';
+import { financeStatement, monthStatement, reputationStatement, yearStatement } from './sim/statement.js';
 
 function reportTabs(active, show) {
   return el('div', { class: 'report-tabs', role: 'group', 'aria-label': 'Bilanzzeitraum' },
@@ -21,7 +21,6 @@ function reportTabs(active, show) {
 }
 
 const swatch = route => el('i', { class: 'swatch', style: 'background:' + THEME.routes[route.colorIndex % THEME.routes.length] });
-const euro = n => (n > 0 ? '+' : n < 0 ? '−' : '') + exactPrice(Math.abs(n));
 const tone = n => n < 0 ? 'bad' : 'good';
 
 export function yearReport(state, ctx, closed = false) {
@@ -186,42 +185,39 @@ function financeWarning(state, forecast, showRoute) {
       ? el('button', { class: 'btn wide', onclick: () => showRoute(cause.id) }, 'Zur Route') : null);
 }
 
-export function financePanel(state, { confirm, forecast, request, close, showRoute }) {
-  const { amount, termWeeks } = CONFIG.economy.loan;
-  const loan = state.loanBalance;
+export function financePanel(state, { confirm, forecast, request, close, showRoute, showCompany }) {
+  const f = financeStatement(state);
+  const { loan } = f;
   const restriction = chapterRestriction(state, 'finance');
-  const leasing = weeklyLeasing(state);
-  const payment = loanPayment(loan || amount);
-  const perWeek = payment.principal + payment.interest;
   return [
     el('h2', {}, confirm ? 'Kredit aufnehmen?' : 'Finanzen'),
-    el('p', {}, CONFIG.profiles[state.profile].name),
-    row('Kasse', money(state.cash), state.cash < 0 ? 'bad' : ''),
-    row('Verwaltung pro Tag', money(weeklyOverhead())),
-    leasing ? row('Leasingraten pro Tag', money(leasing)) : null,
-    forecast !== null ? financeWarning(state, forecast, showRoute) : null,
+    confirm ? null : keyNumbers(
+      ['Kasse', money(f.cash), f.cash < 0 ? 'bad' : ''],
+      ['Gewinn gestern', f.profit === null ? '–' : euro(f.profit), f.profit < 0 ? 'bad' : 'good'],
+      ['Unternehmenswert', money(f.value)]),
+    confirm ? null : forecast !== null ? financeWarning(state, forecast, showRoute) : null,
+    confirm || !showCompany ? null : el('button', { class: 'btn wide', onclick: showCompany }, 'Unternehmenswert ansehen'),
     el('h3', {}, 'Kredit'),
-    restriction ? el('p', { class: 'muted' }, restriction) : row(loan ? 'Restschuld' : 'Kreditbetrag', money(loan || amount)),
-    restriction ? null : row('Rate pro Tag', money(perWeek)),
-    restriction ? null : el('p', { class: 'muted' }, loan
-      ? `Davon ${money(payment.principal)} Tilgung und ${money(payment.interest)} Zinsen. Noch ${Math.ceil(loan / payment.principal)} Tage.`
-      : `Die Bank leiht dir einmal ${money(amount)}. Du zahlst ${termWeeks} Tage lang ${money(perWeek)} pro Tag zurück: ${money(payment.principal)} Tilgung und ${money(payment.interest)} Zinsen. Ein Kredit lohnt sich, wenn ein neues Flugzeug mehr als ${money(perWeek)} pro Tag bringt.`),
-    !loan && !restriction ? el('button', { class: 'btn wide accent', onclick: request }, confirm ? 'Kredit verbindlich aufnehmen' : 'Kredit aufnehmen') : null,
+    restriction ? el('p', { class: 'muted' }, restriction) : row(loan.running ? 'Restschuld' : 'Die Bank leiht dir', money(loan.balance)),
+    restriction ? null : row('Rate pro Tag', money(loan.perDay)),
+    restriction ? null : row(loan.running ? 'Läuft noch' : 'Laufzeit', days(loan.daysLeft)),
+    !loan.running && !restriction ? el('button', { class: 'btn wide accent', onclick: request }, confirm ? 'Kredit verbindlich aufnehmen' : 'Kredit aufnehmen') : null,
     el('button', { class: 'btn wide', onclick: close }, confirm ? 'Abbrechen' : 'Schließen'),
   ];
 }
 
 export function reputationPanel(state, close) {
-  const quote = serviceQuote(state);
-  const airports = state.unlocked.filter((id) => state.airports[id].full);
-  const refused = (state.week.gaveUp ?? 0) + (state.week.rejected ?? 0);
+  const r = reputationStatement(state);
   return [
     el('h2', {}, 'Reputation'),
-    row('Reputation', int(state.reputation) + ' / ' + CONFIG.reputation.max),
-    row('Service-Quote', quote === null ? 'Noch keine Daten' : int(quote * 100) + ' %'),
-    row('Heute aufgegeben oder abgewiesen', int(refused)),
-    el('p', {}, airports.length ? 'Volle Terminals: ' + airports.map((id) => CITY[id].name).join(', ') + '.' : 'Kein Terminal ist voll.'),
-    el('p', {}, 'Ankünfte stärken die Reputation. Lange Wartezeiten und überfüllte Terminals schwächen sie.'),
+    keyNumbers(
+      ['von ' + r.max, int(r.reputation), r.reputation < CONFIG.ui.reputationWarn ? 'bad' : ''],
+      ['kommen gut an', r.quote === null ? '–' : r.quote + ' %'],
+      ['heute verloren', int(r.lost), r.lost ? 'bad' : '']),
+    el('div', { class: 'meter' }, el('div', { class: 'meter-fill' + (r.reputation < CONFIG.ui.reputationWarn ? ' bad' : ''), style: `width:${100 * r.reputation / r.max}%` })),
+    el('p', { class: r.full.length ? 'warn-text' : 'muted' }, r.full.length
+      ? 'Volle Terminals: ' + r.full.map((id) => CITY[id].name).join(', ') + '. Dort gehen Reisende verloren.'
+      : 'Wer ankommt, hebt den Ruf. Wer zu lange wartet, senkt ihn.'),
     el('button', { class: 'btn wide accent', onclick: close }, 'Schließen'),
   ];
 }

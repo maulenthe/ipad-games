@@ -12,7 +12,9 @@ import { migrate } from '../src/sim/migrate.js';
 import { weeklySlotFee } from '../src/sim/network-cost.js';
 import { routeForecast } from '../src/sim/route-forecast.js';
 import { createNewGame, createState, planesOnRoute, SAVE_VERSION } from '../src/sim/state.js';
-import { cashChange, hangarCost, monthStatement, yearStatement } from '../src/sim/statement.js';
+import { cashChange, financeStatement, hangarCost, monthStatement, reputationStatement, resultStatement, yearStatement } from '../src/sim/statement.js';
+import { loanPayment } from '../src/sim/finance.js';
+import { scenarioProgress } from '../src/sim/scenarios.js';
 
 const sum = (list, pick) => list.reduce((total, item) => total + pick(item), 0);
 
@@ -221,4 +223,42 @@ test('die Berichtsfenster rechnen nicht selbst: Sie zeigen nur die Zahlen aus si
   assert.doesNotMatch(reports, /\.totals\b|\.(maintenance|leasing|slots|overhead|loanInterest|fuel)\b/);
   assert.match(reports, /monthStatement\(/);
   assert.match(reports, /yearStatement\(/);
+});
+
+test('Finanzen, Ruf und Level-Ende zeigen Zahlen aus sim/statement.js', () => {
+  const { state } = record({ mode: 'free', financing: 'buy', seconds: 480, seed: 4 });
+  const f = financeStatement(state);
+  assert.deepEqual([f.cash, f.profit, f.value], [state.cash, state.lastWeek.profit, companyValueBreakdown(state).total]);
+  const offer = loanPayment(CONFIG.economy.loan.amount);
+  assert.deepEqual(f.loan, { running: false, balance: CONFIG.economy.loan.amount, perDay: offer.principal + offer.interest,
+    principal: offer.principal, interest: offer.interest, daysLeft: CONFIG.economy.loan.termWeeks });
+  state.progress.gated = false;
+  act(state, { type: 'takeLoan' });
+  runDays(state, 3 * CONFIG.time.daysPerWeek);
+  const running = financeStatement(state).loan;
+  assert.equal(running.running, true);
+  assert.equal(running.balance, state.loanBalance);
+  assert.equal(running.daysLeft, CONFIG.economy.loan.termWeeks - 3, 'three rates are paid');
+  assert.equal(running.daysLeft * running.principal, state.loanBalance);
+
+  const r = reputationStatement(state);
+  assert.equal(r.reputation, Math.round(state.reputation));
+  assert.equal(r.lost, state.week.gaveUp + state.week.rejected);
+  assert.ok(r.quote >= 0 && r.quote <= 100);
+  assert.deepEqual(r.full, state.unlocked.filter(id => state.airports[id].full));
+  assert.equal(reputationStatement(createNewGame('free', 1)).quote, null, 'no quote before the first passengers');
+
+  const chapter = createNewGame('network', 1);
+  chapter.stats.delivered = CONFIG.scenarios.network.passengers[0] + 500;
+  const result = resultStatement(scenarioProgress(chapter));
+  assert.equal(result.stars, 1);
+  assert.deepEqual(result.targets.map(t => [t.earned, t.missing]),
+    CONFIG.scenarios.network.passengers.map((target, i) => [i === 0, Math.max(0, target - chapter.stats.delivered)]));
+  assert.equal(resultStatement(scenarioProgress(chapter), true).stars, 0, 'a lost game earns no star');
+
+  const source = readFileSync(new URL('../src/report-panels.js', import.meta.url), 'utf8');
+  for (const name of ['financePanel', 'reputationPanel']) {
+    const body = source.slice(source.indexOf('export function ' + name)).split('\nexport function ')[0];
+    assert.doesNotMatch(body, /loanPayment|serviceQuote|weeklyLeasing|\.gaveUp|\.rejected/, name + ' rechnet nicht selbst');
+  }
 });

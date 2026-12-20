@@ -2,6 +2,8 @@
 // Rule: every total is the sum of the lines above it, in whole euros.
 import { CONFIG } from '../config.js';
 import { planeCosts } from './fleet.js';
+import { companyValueBreakdown, loanPayment } from './finance.js';
+import { serviceQuote } from './state.js';
 
 /** Change of the account that a ledger (day or report period) explains: profit, loan, purchases and sales. */
 export function cashChange(ledger) {
@@ -55,4 +57,41 @@ export function yearStatement(year) {
 /** What an aircraft in the hangar costs per day of the player: its lease rate. An own aircraft costs nothing there. */
 export function hangarCost(state, plane) {
   return plane.leased ? planeCosts(state, plane.type).leaseWeek : 0;
+}
+
+/** The finance panel: three numbers on top and the loan as it would be taken or as it runs. */
+export function financeStatement(state) {
+  const { amount, termWeeks } = CONFIG.economy.loan;
+  const balance = state.loanBalance;
+  const { principal, interest } = loanPayment(balance || amount);
+  return {
+    cash: state.cash, profit: state.lastWeek?.profit ?? null, value: companyValueBreakdown(state).total,
+    loan: { running: balance > 0, balance: balance || amount, perDay: principal + interest, principal, interest,
+      daysLeft: balance > 0 ? Math.ceil(balance / principal) : termWeeks },
+  };
+}
+
+/** The reputation panel: reputation, service quote in percent (null before the first passengers), travellers lost today. */
+export function reputationStatement(state) {
+  const quote = serviceQuote(state);
+  return {
+    reputation: Math.round(state.reputation), max: CONFIG.reputation.max,
+    quote: quote === null ? null : Math.round(quote * 100),
+    lost: (state.week.gaveUp ?? 0) + (state.week.rejected ?? 0),
+    full: state.unlocked.filter(id => state.airports[id].full),
+  };
+}
+
+/** The end of a chapter: every star with what is still missing for it. A lost game (`loss`) earns no star. */
+export function resultStatement(progress, loss = false) {
+  const { delivered, targets, value = null, valueTarget = null } = progress;
+  const stars = loss ? 0 : progress.stars;
+  return {
+    name: progress.name, delivered, stars, value, valueTarget,
+    targets: targets.map((target, index) => ({
+      target, earned: index < stars,
+      missing: Math.max(0, target - delivered),
+      valueMissing: valueTarget !== null && index === targets.length - 1 ? Math.max(0, valueTarget - value) : 0,
+    })),
+  };
 }

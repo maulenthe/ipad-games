@@ -339,8 +339,9 @@ export function createUI(root, handlers) {
       lastResources = key;
       resources.replaceChildren(...items.map(([ico, value, cls, detail]) => {
         // Company value and cash can show the same amount: a small word tells them apart.
-        const label = { chart: 'Wert', cash: 'Kasse' }[ico];
-        const content = [ico ? icon(ico) : null, label ? el('small', { class: 'res-label' }, label) : null, el('b', {}, String(value))];
+        const label = { cash: 'Kasse', profit: 'pro Tag', rep: 'Ruf' }[ico];
+        const content = [ico && ico !== 'profit' ? icon(ico) : null, ico === 'profit' ? null : label ? el('small', { class: 'res-label' }, label) : null,
+          el('b', {}, String(value)), ico === 'profit' ? el('small', { class: 'res-label' }, label) : null];
         const className = `res ${cls ?? ''}`;
         if (ico === 'chart') {
           return el('button', { class: className + ' resource-button', 'aria-label': 'Unternehmenswert ' + value,
@@ -355,6 +356,10 @@ export function createUI(root, handlers) {
             'aria-label': 'Finanzen · Kasse ' + value + warning, onclick: handlers.onFinance }, ...content,
           atRisk ? el('span', { class: 'finance-count', 'aria-hidden': 'true' }, `Pleite in ${weeks} Tg.`) : null,
           atRisk ? el('span', { class: 'finance-chevron', 'aria-hidden': 'true' }, '›') : null);
+        }
+        if (ico === 'profit') {
+          return el('button', { class: className + ' resource-button', 'aria-label': 'Gewinn gestern ' + value + '. Bilanz öffnen',
+            onclick: () => handlers.onReport?.() }, ...content);
         }
         if (ico === 'rep') {
           return el('button', { class: className + ' resource-button',

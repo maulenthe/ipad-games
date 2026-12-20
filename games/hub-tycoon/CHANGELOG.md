@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.79.0 · 2026-12-20 · Drei Zahlen je Bildschirm
+
+- **Kopfleiste:** nur noch Kasse, Gewinn pro Tag und Ziel. Ein Tipp auf den Gewinn öffnet die Bilanz. Datum, Unternehmenswert und Reputation sind aus der Leiste. Die Reputation meldet sich dort erst, wenn sie unter 40 fällt. Der Unternehmenswert steht in den Finanzen.
+- **Route:** oben drei Zahlen – Gewinn pro Tag, Sitze voll, Wartende. Darunter ein Satz und höchstens zwei Knöpfe mit dem nächsten Schritt. Die Rechnung „Plan und Gestern“ steht hinter „Rechnung und Details“.
+- **Flughafen:** oben drei Zahlen – Wartende von Plätzen, Fluggäste pro Tag, Ringe. Dann die kurze Warteliste und ein Vorschlag für die nächste Route. Stadt-Text, Bild, Ausbau und Hub stehen hinter einem Tipp und klappen nicht mehr von selbst auf.
+- **Finanzen:** Kasse, Gewinn gestern, Unternehmenswert. Der Kredit steht in drei Zeilen statt in einem Absatz.
+- **Reputation:** Reputation, „kommen gut an“ in Prozent, „heute verloren“. Ein Satz statt zwei Absätzen.
+- **Flottenleiste:** je Flugzeug zwei Zeilen statt drei.
+- Gestrichen: rund 15 Erklär-Sätze und doppelte Zahlen.
+
 ## v0.78.0 · 2026-12-20 · Ab in den Hangar
 
 - **Jedes Flugzeug hat im Fenster der Route seinen eigenen Knopf „In den Hangar“.** Ein Tipp stellt genau dieses Flugzeug ab. Der Knopf sagt vorher, was es dort kostet.

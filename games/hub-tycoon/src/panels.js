@@ -12,7 +12,6 @@ import { planesOnRoute, routeById, waitingFor } from './sim/state.js';
 import { money, int, span, decimal, days } from './sim/format.js';
 import { cityPassengers, cityRings, ringText, upgradePrice } from './sim/airport.js';
 import { routeProfit } from './sim/finance.js';
-import { chapterIncludes } from './sim/scenarios.js';
 import { featureRestriction, featureUnlocked } from './sim/progress.js';
 import { fleetForecast, hubForecast, ringRoute, routeForecast, seatVerdict } from './sim/route-forecast.js';
 import { rivalDaysLeft, rivalNotice, rivalOnRoute } from './sim/competition.js';
@@ -24,7 +23,7 @@ import { hangarCost } from './sim/statement.js';
 import { waitingLines } from './sim/queue-symbols.js';
 import { currentSwing, swingText } from './sim/swings.js';
 import { THEME } from './theme.js';
-import { row, exactPrice, routeName, planePreview, signed, details, openDetails } from './panel-kit.js';
+import { row, exactPrice, routeName, planePreview, signed, details, openDetails, keyNumbers, euro } from './panel-kit.js';
 import { rivalCard } from './price-panel.js';
 import { planeHelps, planeLoses, priceFix, queueClears, queuePlaneOffer, unseatedAdvice, unseatedFix } from './sim/price-advice.js';
 
@@ -34,8 +33,6 @@ function symbol(cityId) {
 
 const models = Object.entries(CONFIG.planes);
 
-// The first visit of an airport shows "Ausbau und Hub" open, so the picture with the free places is in view.
-const seenAirports = new Set();
 
 function fleetOptions(state, route = null) {
   return models.filter(([type]) => type === 'turboprop' || featureUnlocked(state, 'jets')).map(([type, model]) => {
@@ -88,11 +85,11 @@ function modelButton(option, action, ctx, plan = null) {
     onclick: choose }, planePreview(type, 96),
     el('span', { class: 'fleet-model-label' },
       el('b', {}, model.name),
-      el('small', {}, `${int(model.seats)} Sitze · ${int(model.range)} km`),
-      el('small', {}, detail)));
+      el('small', {}, enabled ? `${int(model.seats)} Sitze · ${int(model.range)} km` : detail)));
 }
 
-const euro = n => (n > 0 ? '+' : n < 0 ? '−' : '') + exactPrice(Math.abs(n));
+/** The first sentence of an advice: the panel shows the finding, the button below it shows the remedy. */
+const firstSentence = text => text.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? text;
 
 /** The demand swing that touches one of `cities`, as one line: announced ("in 5 Std.") or running ("noch 1 Tag"). */
 function swingNote(state, cities) {
@@ -287,14 +284,15 @@ export function routePanel(state, routeId, ctx) {
         el('span', { class: 'swatch', style: `background:${routeColor(r)}` }),
         el('h3', {}, routeName(r)),
         el('button', { class: 'btn close', onclick: ctx.close }, '✕')),
-      el('div', { class: 'route-status' },
-        el('span', { class: 'big' }, int(waiting)), ' warten',
-        el('span', { class: 'muted' }, ` · ${int(dist)} km · ${int(demand)} wollen pro Tag fliegen`)),
-      el('p', { class: 'route-verdict ' + verdict[0] }, verdict[1]),
+      // Three numbers (Gesellschafter 20.12.): what the route earns, how full it flies, who waits. The calculation is one tap away.
+      keyNumbers(
+        ['Gewinn pro Tag', planes.length ? euro(plan.profit) : '–', planes.length ? (plan.profit < 0 ? 'bad' : 'good') : ''],
+        ['Sitze voll', planes.length ? plan.load + ' %' : '–'],
+        ['warten', int(waiting), plan.unseated && !clears ? 'bad' : '']),
+      el('p', { class: 'route-verdict ' + verdict[0] }, firstSentence(verdict[1])),
       swingNote(state, [r.a, r.b]),
       dearer ? adviceButton(dearer, true) : null,
       fix ? adviceButton(fix, planeHelps(offer)) : null,
-      planes.length ? routeCalc(plan, lw) : null,
       el('button', { class: 'btn wide', 'data-price-preview': '', onclick: () => ctx.openPrice(r.id) },
         `Ticketpreis ändern · ${exactPrice(plan.ticket)}`),
       rival ? rivalCard(state, r, { diverted }) : rivalWeeks !== null ? rivalCard(state, r, { weeks: rivalWeeks }) : null,
@@ -312,17 +310,20 @@ export function routePanel(state, routeId, ctx) {
           // One tap parks exactly this aircraft: no flights, no maintenance; a leased one keeps its rate.
           el('button', { class: 'btn', 'data-park': '', 'aria-label': `${p.name} in den Hangar stellen`,
             onclick: () => ctx.dispatch({ type: 'unassignPlane', planeId: p.id }) },
-          'In den Hangar', el('small', { class: 'btn-sub' }, p.hangarCost ? `kostet dort ${money(p.hangarCost)} pro Tag` : 'kostet dort nichts'))))),
+          'In den Hangar', p.hangarCost ? el('small', { class: 'btn-sub' }, `${money(p.hangarCost)}/Tag`) : null)))),
       el('h4', { id: 'route-forecast-title' }, 'Flugzeug einsetzen · pro Tag'),
       el('div', { class: 'fleet-choices route-models' }, ...options.map(option => {
         const idle = option.idle ? state.planes.find(plane => plane.route === null && plane.type === option.type) : null;
         const plan = option.enabled ? fleetForecast(state, r, option.type, { idle, leased: option.quoteLease }) : null;
         return modelButton(option, { type: 'addPlane', routeId: r.id }, ctx, plan);
       })),
-      details('route', 'Details',
-        el('div', { class: 'row' }, el('span', {}, `${CITY[r.a].name} → ${CITY[r.b].name}`), el('b', {}, int(wAB))),
-        el('div', { class: 'row' }, el('span', {}, `${CITY[r.b].name} → ${CITY[r.a].name}`), el('b', {}, int(wBA))),
-        chapterIncludes(state, 'transfers') ? el('p', { class: 'muted' }, 'Zählt auch Umsteiger, die mit dieser Route weiterfliegen.') : null,
+      details('route', 'Rechnung und Details',
+        verdict[1] !== firstSentence(verdict[1]) ? el('p', { class: 'muted' }, verdict[1]) : null,
+        planes.length ? routeCalc(plan, lw) : null,
+        row('Wollen pro Tag fliegen', int(demand)),
+        row('Strecke', `${int(dist)} km`),
+        el('div', { class: 'row' }, el('span', {}, `Warten ${CITY[r.a].name} → ${CITY[r.b].name}`), el('b', {}, int(wAB))),
+        el('div', { class: 'row' }, el('span', {}, `Warten ${CITY[r.b].name} → ${CITY[r.a].name}`), el('b', {}, int(wBA))),
         lw?.transfers > 0 ? row('Umsteiger gestern', `${int(lw.transfers)} (${Math.round((100 * lw.transfers) / Math.max(1, lw.boarded))} %)`) : null,
         monthly ? routeMonth(monthNo, monthly) : null,
         ctx.confirmClose
@@ -370,7 +371,7 @@ function ringOffer(state, id) {
 }
 
 /** The city itself (QA 17.12.): size, travellers, its rings on the map and the next route that brings it closer to a ring. */
-function cityGrowth(state, id, travellers, served, ring, ctx) {
+function cityGrowth(state, id, travellers, served) {
   const steps = CONFIG.ui.cityRings;
   const n = cityRings(served);
   const sizeName = { 1: 'Kleine Stadt', 2: 'Mittlere Stadt', 3: 'Großstadt' }[CITY[id].size];
@@ -381,26 +382,29 @@ function cityGrowth(state, id, travellers, served, ring, ctx) {
   return el('div', { class: 'city-growth' },
     el('div', { class: 'city-growth-head' }, glyph,
       el('span', {}, el('b', {}, `${CITY[id].name}, ${sizeName}`),
-        el('small', {}, `${int(travellers)} Reisende pro Tag starten hier. Sie verteilen sich auf alle Ziele deines Netzes.`))),
+        el('small', {}, `${int(travellers)} Reisende pro Tag starten hier.`))),
     flown ? el('small', {}, ringText(served)) : null,
     flown && n < steps.length ? el('div', { class: 'meter', 'aria-hidden': 'true' },
-      el('div', { class: 'meter-fill', style: `width:${Math.min(100, 100 * served / steps[n])}%` })) : null,
-    ring ? el('button', {
-      class: 'btn airport-upgrade', disabled: state.cash >= ring.cost ? null : '',
-      onclick: () => ctx.openRoute(id, ring.to),
-    },
-    el('span', { class: 'airport-upgrade-copy' },
-      el('b', {}, `Neue Route nach ${CITY[ring.to].name}`),
-      el('small', {}, `1 × ${CONFIG.planes[ring.type].name}: etwa +${int(ring.gain)} Fluggäste pro Tag hier.`)),
-    el('span', { class: 'airport-upgrade-price' }, money(ring.cost),
-      el('small', {}, state.cash >= ring.cost ? 'Flugzeug extra' : 'Zu wenig Geld'))) : null);
+      el('div', { class: 'meter-fill', style: `width:${Math.min(100, 100 * served / steps[n])}%` })) : null);
+}
+
+/** The one next step for a city: the new route that brings it closest to its next ring, with price and effect. */
+function ringButton(state, id, ring, ctx) {
+  return el('button', {
+    class: 'btn airport-upgrade', disabled: state.cash >= ring.cost ? null : '',
+    onclick: () => ctx.openRoute(id, ring.to),
+  },
+  el('span', { class: 'airport-upgrade-copy' },
+    el('b', {}, `Neue Route nach ${CITY[ring.to].name}`),
+    el('small', {}, `+${int(ring.gain)} Fluggäste pro Tag`)),
+  el('span', { class: 'airport-upgrade-price' }, money(ring.cost),
+    state.cash >= ring.cost ? null : el('small', {}, 'Zu wenig Geld')));
 }
 
 export function airportPanel(state, id, ctx) {
   const ap = state.airports[id];
   if (!ap) return null;
   const U = CONFIG.ui;
-  if (!seenAirports.has(id)) { seenAirports.add(id); openDetails.add('airport'); }
   const c = CITY[id];
   const N = CONFIG.network;
   const cap = capacity(id, state);
@@ -444,12 +448,12 @@ export function airportPanel(state, id, ctx) {
       symbol(id),
       el('h3', {}, c.name, hub ? el('span', { class: 'badge' }, 'Hub') : null),
       el('button', { class: 'btn close', onclick: ctx.close }, '✕')),
-    el('div', { class: 'route-status' },
-      el('span', { class: 'big' }, int(total)), ' warten',
-      el('span', { class: 'muted' }, ` · ${int(cap)} Plätze`)),
+    keyNumbers(
+      [`von ${int(cap)} Plätzen`, int(total), full ? 'bad' : ''],
+      ['Fluggäste pro Tag', int(served)],
+      ['Ringe', `${cityRings(served)} / ${CONFIG.ui.cityRings.length}`]),
     el('div', { class: 'meter' }, el('div', { class: `meter-fill ${full ? 'bad' : total / cap > 0.7 ? 'warn' : ''}`, style: `width:${Math.min(100, (100 * total) / cap)}%` })),
     swingNote(state, [id]),
-    fans ? el('small', { class: 'fan-note' }, `♥ Fans seit einem erfüllten Wunsch: +${Math.round(CONFIG.wishes.fanDemand * 100)}\u00a0% Reisende ab hier.`) : null,
     full ? el('p', { class: 'warn-text' }, overloadDaysLeft === 0
       ? 'Terminal voll. Die Reputation sinkt. ' + fullHint
       : `Terminal voll. Noch ${span(overloadDaysLeft)} bis zum Rufverlust. ` + fullHint) : null,
@@ -474,19 +478,20 @@ export function airportPanel(state, id, ctx) {
           el('b', {}, int(n)))),
         others ? el('div', { class: 'row' }, el('span', { class: 'muted' }, 'weitere Ziele'), el('b', {}, int(others))) : null,
         el('small', { class: 'muted dot-legend' }, el('i', { class: 'queue-dot legend' }), ` = ${U.queuePassengersPerSymbol} Wartende auf der Karte`)),
-    cityGrowth(state, id, travellers, served, ring, ctx),
-    CONFIG.cityQuips[id] ? el('p', { class: 'quip' }, '„' + CONFIG.cityQuips[id] + '“') : null,
-    details('airport', 'Ausbau und Hub',
+    ring ? ringButton(state, id, ring, ctx) : null,
+    details('airport', 'Stadt, Ausbau und Hub',
+      cityGrowth(state, id, travellers, served),
+      fans ? el('small', { class: 'fan-note' }, `♥ Fans seit einem erfüllten Wunsch: +${Math.round(CONFIG.wishes.fanDemand * 100)}\u00a0% Reisende ab hier.`) : null,
+      CONFIG.cityQuips[id] ? el('p', { class: 'quip' }, '„' + CONFIG.cityQuips[id] + '“') : null,
       airportPicture(state, id),
       el('h4', {}, 'Ausbau'),
-      airportLock ? el('p', { class: 'muted', 'data-upgrade': 'runway marketing' }, airportLock)
-        : el('p', { class: 'muted' }, 'Der Ausbau macht diese eine Stadt stärker: mehr Platz, mehr Flüge, mehr Reisende.'),
+      airportLock ? el('p', { class: 'muted', 'data-upgrade': 'runway marketing' }, airportLock) : null,
       ...upgrades.filter(upgrade => upgrade !== relief).map(upgrade => airportUpgradeCard(state, id, upgrade, ctx.dispatch)),
       el('h4', {}, 'Hub'),
       hubLock ? el('p', { class: 'muted', 'data-upgrade': 'hub' }, hubLock) : hub
         ? el('p', {}, `${c.name} ist dein Umsteige-Knoten: doppelt so viele Umsteiger und +${Math.round(N.hubCapacityBonus * 100)} % Plätze. Gebühr: ${money(N.hubFeePerWeek)} pro Tag.`)
         : el('div', { 'data-upgrade': 'hub' },
-          el('p', { class: 'muted' }, 'Ein Hub macht die Stadt zum Umsteige-Knoten für das ganze Netz: Doppelt so viele Reisende steigen hier um. Jeder Umsteiger zahlt je Flug ein Ticket.'),
+          el('p', { class: 'muted' }, 'Ein Hub verdoppelt die Umsteiger in dieser Stadt.'),
           canHub ? hubComparison(state, id)
             : el('p', { class: 'muted' }, `Ein Hub braucht ${N.hubMinRoutes} Routen und Terminal-Stufe ${A.hubTerminalLevel}.`),
           el('button', {

@@ -3,14 +3,14 @@
 Regeln: Oberstes Item in „Jetzt“ zuerst. Pro Session **ein** Item fertig und rund (Akzeptanzkriterien erfüllt, Tests grün).
 Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Richtung steht in `VISION.md` → „Richtung 2.0“. Sie ist verbindlich.
 
-## Übergabenotiz (2026-12-20, HT-Reserve, v0.78.0)
+## Übergabenotiz (2026-12-20, HT-Reserve, v0.79.0)
 
-- **Powersprint 20.12.:** Erledigt: (1) Zahlen v0.74.0, (2) Flugzeugkauf v0.75.0, (3) Wartende als Punkte v0.76.0, (7) Level 1 und 2 hart v0.77.0, (6) Hangar v0.78.0. **Offen in `FEEDBACK.md`:** (4) Weniger Information, mehr Liebe (alle Bildschirme, mit `ui-review` vorher/nachher) und (5) Karriere mit Liebe. Schon entschlackt: Wochenbilanz, Kauf-Fenster, Warteliste im Flughafenfenster. Noch voll: Fenster der Route (Rechnung Plan/Gestern, Rat-Texte), Block „Stadt“ im Flughafenfenster, Kampagnen-Auswahl (`openScenarios` in `ui.js`), Kopfleiste (Ziel fehlt).
-- **v0.78.0 Hangar:** `unassignPlane` nimmt `planeId`; in der Luft `pendingRoute = TO_HANGAR` (0), `arrive` parkt nach der Landung (`parkPlane` in `fleet.js`). Im Hangar keine Wartung (`chargeFixedCosts`), `hangarCost` = Leasingrate. Tests `hangar.test.js`.
-- **v0.77.0 harte Kapitel:** `rules` je Kapitel (`fare`, `leaseRate`, `rewardShare`, `swings`), `sim/swings.js`, SAVE_VERSION 33, Schranke `tests/hard-chapters.test.js`. Messung (8 Seeds, Ziel 4.400 / 34.000): lazy 1.363–1.528 (Pleite) / 19.116–21.381; aktiv 4.486–6.849 / 36.594–48.667. Längste Pause des aktiven Bots 60–112 s.
-- **Nicht gemessen:** ob ein Mensch 3 Sterne schafft. Freies Spiel, Alpenkreuz und Transatlantik haben die alte, reiche Wirtschaft.
-- **Bekannt:** Der Plan einer Route rechnet mit der Nachfrage von heute (Ruf, angekündigte Schwankung und volle Terminals fehlen). `sim/statement.js` ist die einzige Quelle der Berichte.
-- **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat. Die Touch-Skripte `tests/*-touch.mjs` kennen Kauf-Fenster, Punkte und Hangar-Knopf nicht.
+- **Auftrag CEO 20.12. (zweite Session):** (1) Weniger Information – erledigt v0.79.0. Danach: (2) Karriere mit Liebe, (3) harte Wirtschaft überall + Leerlauf ≤ 60 s, (4) Kaufvorschau ehrlich (Abweichung ≤ 15 %), (5) Touch-Skripte.
+- **v0.79.0 schlank:** `keyNumbers` und `euro` in `panel-kit.js` (drei Kacheln je Fenster). Kopfleiste in `updateHud` (`main.js`): Kasse, Gewinn (`profit`, öffnet Bilanz), Ziel (nur Freies Spiel; Kapitel zeigen das Ziel in der Karte darunter), Ruf erst unter `CONFIG.ui.reputationWarn`. `routePanel`/`airportPanel` in `panels.js`: Kacheln, `firstSentence` des Urteils, Rest in `details`. `financeStatement`, `reputationStatement`, `resultStatement` in `sim/statement.js`; `scenarioResult` nutzt `resultStatement` erst mit dem Karriere-Paket.
+- **UI-Review (1180 × 820, vorher → nachher):** Kopfleiste und Karte 27 → 32, Route 22 → 30, Flughafen 23 → 31, Finanzen 26 → 30, Ruf 27 → 31 (Finanzen und Ruf nur als Text geprüft, nicht als Bild). Level-Ende 24, noch nicht angefasst.
+- **Seit v0.74–v0.78:** Berichte aus `sim/statement.js`, Kauf-Fenster je Route, Wartende als Punkte, harte Kapitel 1 und 2 (`rules`, `sim/swings.js`), Hangar (`TO_HANGAR`). SAVE_VERSION 33.
+- **Bekannt:** Der Plan einer Route rechnet mit der Nachfrage von heute. Freies Spiel, Alpenkreuz, Transatlantik haben die alte, reiche Wirtschaft.
+- **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat. Touch-Skripte `tests/*-touch.mjs` sind veraltet.
 
 ## Jetzt
 
