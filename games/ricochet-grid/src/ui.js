@@ -192,6 +192,7 @@ export function createUi(root, { iconUrl, act }) {
       sum.classList.toggle('away', mode !== 'shop');
       controls.firstElementChild.textContent = `${speed}×`;
       if (mode !== 'shop') coach.hidden = true;
+      if (mode !== 'wave') banner.classList.remove('show'); // a wave left early takes its number with it
     },
 
     /**

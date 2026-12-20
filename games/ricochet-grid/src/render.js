@@ -18,7 +18,7 @@ const PART_COLOR = [THEME.ember, THEME.ion, THEME.volt, THEME.rose];
 const FACES = { runner: 1, divider: 1, half: 1, shield: 1, ram: 1, jumper: 1, thief: 1 }; // enemies that look where they walk
 export const path = new Float32Array(256); // scratch: preview polyline (x/y pairs)
 const marks = new Uint8Array(128);         // 1 = this point of the preview is a bounce
-const probe = { type: 'weaver', x: 0, y: 0, ang: 0 }; // scratch: a point on the figure of eight
+const probe = { type: 'weaver', x: 0, y: 0, ang: 0, ha: 0 }; // scratch: a point on the figure of eight
 
 const ghost = { type: 'runner', x: 0, y: 0, vx: 0, vy: 0 }; // scratch: a unit that runs ahead for the preview
 const COUNTER_X = W - 64, COUNTER_Y = 54;      // where the light counter of the HUD sits (field px)
@@ -284,7 +284,6 @@ export function createRenderer(canvas) {
     ctx.strokeStyle = THEME.ionHot; ctx.lineWidth = 1.4;
     for (let i = 0; i < n; i++) {
       const u = state.units[i], def = CONFIG.units[u.type];
-      if (def.path === 'eight') continue;
       ctx.beginPath(); ctx.moveTo(u.x + 24, u.y); ctx.arc(u.x, u.y, 24, 0, TAU);
       if (def.path === 'bounce') {
         const hx = u.x + Math.cos(u.ha) * HANDLE, hy = u.y + Math.sin(u.ha) * HANDLE;
@@ -308,6 +307,7 @@ export function createRenderer(canvas) {
         ctx.stroke(); ctx.beginPath();
       }
       if (def.path === 'orbit') { ctx.arc(CX, CY, u.orbit, 0, TAU); } else if (def.path === 'eight') {
+        probe.ha = u.ha;
         for (let i = 0; i <= 64; i++) { eightPoint(probe, (i / 64) * TAU); if (i) ctx.lineTo(probe.x, probe.y); else ctx.moveTo(probe.x, probe.y); }
       } else if (def.seek) { // a hunter goes where the prey is: only its first stretch is certain
         ctx.moveTo(u.hx, u.hy); ctx.lineTo(u.hx + Math.cos(u.ha) * 90, u.hy + Math.sin(u.ha) * 90);

@@ -5,7 +5,7 @@ import { seedRng, random } from '../engine/rng.js';
 import { rollShop } from './shop.js';
 import { recalc } from './mods.js';
 
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 export const EDGES = 'NESW';
 
 function pool(n, make) {
@@ -76,17 +76,23 @@ export function makeUnit(state, type) {
     const d = Math.hypot(u.hx - w / 2, u.hy - h / 2), keep = CONFIG.innerRing + 40;
     if (d < keep) { u.hx = w / 2 + ((u.hx - w / 2) / (d || 1)) * keep; u.hy = Math.max(h * 0.1, h / 2 + ((u.hy - h / 2) / (d || 1)) * keep); }
   }
+  if (def.path === 'eight') u.ha = 0; // the eight lies west–east until the player turns it
   placeAtHome(u);
   return u;
 }
 
-/** Puts a weaver on its figure of eight at angle `t` (it crosses the core at a quarter turn). */
+/**
+ * Puts a weaver on its figure of eight at angle `t` (it crosses the core at a quarter turn).
+ * The eight lies along the home angle `u.ha` of the unit: 0 = west–east (Leitstand turns it).
+ */
 export function eightPoint(u, t) {
   const def = CONFIG.units[u.type];
   const { w, h } = CONFIG.field;
-  u.x = w / 2 + Math.cos(t) * def.eightW;
-  u.y = h / 2 + Math.sin(t) * Math.cos(t) * def.eightH * 2;
-  u.ang = Math.atan2(Math.cos(2 * t) * def.eightH * 2, -Math.sin(t) * def.eightW);
+  const ex = Math.cos(t) * def.eightW, ey = Math.sin(t) * Math.cos(t) * def.eightH * 2;
+  const c = Math.cos(u.ha), s = Math.sin(u.ha);
+  u.x = w / 2 + ex * c - ey * s;
+  u.y = h / 2 + ex * s + ey * c;
+  u.ang = Math.atan2(Math.cos(2 * t) * def.eightH * 2, -Math.sin(t) * def.eightW) + u.ha;
 }
 
 /** Half length of a line path: from the core along the axis to the frame. */

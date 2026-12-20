@@ -1,5 +1,10 @@
 # Changelog Ricochet Grid
 
+## v0.10.0 – 2026-12-20
+- **Der Leitstand dreht die Acht des Webers:** Ziehe den Weber im Reiter „Aufstellung“ um den Kern. Seine Acht dreht sich mit, der Faden schneidet dort, wo die Gegner kommen – zum Beispiel Nord–Süd statt West–Ost.
+- Alte Spielstände behalten die Acht von West nach Ost.
+- Behoben: Wer eine Welle in der ersten Sekunde verließ, sah ihre große Zahl noch auf dem Titel oder in der Werkstatt.
+
 ## v0.9.2 – 2026-12-20
 - **Level-up zeigt Vorher → Nachher:** Jede Karte nennt unter ihrem Wert den Stand jetzt und den Stand nach der Wahl, zum Beispiel „Schaden +12 % → +18 %“ oder „Integrität 71 → 75“.
 

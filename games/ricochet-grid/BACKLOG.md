@@ -16,7 +16,6 @@ Bildrate (Playwright, Chromium ohne Grafikkarte, 1180 × 820, 250 Gegner, 6 Einh
 ## Ideen
 
 - Am Ende einer Sieg-Partie bleiben 30–130 Licht übrig (Ziel VISION: unter 30). Der Bot spart; prüfen, ob ein Mensch alles ausgibt.
-- Einheit auf der Acht (Weber) per Leitstand drehen.
 - Banden werfen eine eigene kleine Welle auf dem Band, wenn eine Einheit abprallt (heute nur Funken).
 
 ## Erledigt
@@ -33,3 +32,4 @@ Bildrate (Playwright, Chromium ohne Grafikkarte, 1180 × 820, 250 Gegner, 6 Einh
 - RG-005b Wette mit Elite, Bild passt Auflösung an, Endboss kürzer, Balance-Schranken (v0.9.0)
 - RG-009 Ende auf Glas mit Schaden je Seite, Baum lässt den Kern frei, Modul-Auskunft unter den Zeichen (v0.9.1)
 - RG-010 Level-up-Karten zeigen Vorher → Nachher (v0.9.2)
+- RG-011 Leitstand dreht die Acht des Webers, `SAVE_VERSION` 7 (v0.10.0)

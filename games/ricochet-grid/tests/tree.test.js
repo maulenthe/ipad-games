@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
-import { createState, makeUnit } from '../src/sim/state.js';
+import { createState, makeUnit, SAVE_VERSION } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 import { step, beginWave } from '../src/sim/step.js';
 import { setEmitter } from '../src/sim/events.js';
@@ -196,4 +196,36 @@ test('a save from before the tree (v3) loads; a save with tree and walls comes b
   const up = deserialize(JSON.stringify(old));
   assert.deepEqual(up.tree, {});
   assert.deepEqual(up.bands, []);
+});
+
+test('Leitstand turns the figure of eight of a weaver; the unit starts under the finger, the thread still cuts', () => {
+  const s = shop(['weaver']);
+  const [u] = s.units;
+  assert.equal(u.ha, 0, 'a new eight lies west–east');
+  assert.equal(applyAction(s, { type: 'place', id: u.id, x: W / 2, y: H / 2 - 200 }), false, 'no Leitstand yet');
+  buy(s, 'tempo', 'leit');
+  assert.ok(applyAction(s, { type: 'place', id: u.id, x: W / 2, y: H / 2 - 200 }));
+  assert.ok(Math.abs(u.x - W / 2) < 1e-6 && Math.abs(u.y - (H / 2 - CONFIG.units.weaver.eightW)) < 1e-6, 'the start of the eight points north');
+  // The whole wave runs on the turned eight: far north and south, close to the west–east axis, through the core.
+  applyAction(s, { type: 'startWave' });
+  s.rt.spawns = [{ tick: 1e9, type: 'runner', edge: 0, t: 0.5 }]; // nobody comes: the wave keeps running
+  let minY = H, maxY = 0, maxDx = 0, minCore = 1e9;
+  for (let i = 0; i < 60 * 8 && s.phase === 'wave'; i++) {
+    step(s);
+    minY = Math.min(minY, u.y); maxY = Math.max(maxY, u.y); maxDx = Math.max(maxDx, Math.abs(u.x - W / 2));
+    minCore = Math.min(minCore, Math.hypot(u.x - W / 2, u.y - H / 2));
+  }
+  assert.ok(minY < H / 2 - CONFIG.units.weaver.eightW + 2 && maxY > H / 2 + CONFIG.units.weaver.eightW - 2, 'full height');
+  assert.ok(maxDx <= CONFIG.units.weaver.eightH + 1e-6 && minCore < 12, 'narrow, through the core');
+});
+
+test('a save of v6 keeps the west–east eight of its weavers', () => {
+  const s = shop(['weaver', 'runner']);
+  const old = JSON.parse(serialize(s));
+  old.saveVersion = 6; old.units[0].ha = 2.5; old.units[1].ha = 1.25;
+  const up = deserialize(JSON.stringify(old));
+  assert.equal(up.saveVersion, SAVE_VERSION);
+  assert.equal(up.units[0].ha, 0);
+  assert.equal(up.units[1].ha, 1.25, 'other units keep their direction');
+  assert.ok(Math.abs(up.units[0].x - (W / 2 + CONFIG.units.weaver.eightW)) < 1e-6);
 });

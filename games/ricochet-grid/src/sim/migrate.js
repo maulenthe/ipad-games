@@ -1,6 +1,7 @@
 // Saves. When the state shape changes: 1. raise SAVE_VERSION in state.js, 2. add a step here (N-1 -> N),
 // 3. add a test with an old save in tests/.
 import { SAVE_VERSION } from './state.js';
+import { CONFIG } from '../config.js';
 
 const STEPS = {
   // v2: a unit counts its parts (2 = tier II, 4 = III, 8 = IV).
@@ -14,6 +15,8 @@ const STEPS = {
   4: (s) => ({ ...s, revived: false }),
   // v6: cores, danger levels, archive boni, endless mode.
   5: (s) => ({ ...s, kind: 'prisma', danger: 0, archive: {}, endless: false, banked: 0 }),
+  // v7: the figure of eight lies along the home angle of its unit; old weavers keep their west–east eight.
+  6: (s) => ({ ...s, units: s.units.map(u => (CONFIG.units[u.type]?.path === 'eight' ? { ...u, ha: 0 } : u)) }),
 };
 
 export function migrate(data) {

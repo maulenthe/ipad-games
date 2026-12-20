@@ -199,7 +199,6 @@ canvas.addEventListener('pointerdown', (e) => {
     else {
       for (let k = 0; k < Math.min(placeable(state), state.units.length); k++) {
         const u = state.units[k], path = CONFIG.units[u.type].path;
-        if (path === 'eight') continue;
         const aim = path === 'bounce' && Math.hypot(u.x + Math.cos(u.ha) * HANDLE - p.x, u.y + Math.sin(u.ha) * HANDLE - p.y) < 30;
         if (aim || Math.hypot(u.x - p.x, u.y - p.y) < 34) { grab.kind = aim ? 'aim' : 'unit'; grab.id = u.id; break; }
       }

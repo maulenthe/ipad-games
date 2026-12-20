@@ -10,14 +10,13 @@ const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 
 /**
  * Sets the start of the unit `id`. Bouncers take a point (x, y) and a direction `a` (either may be undefined);
- * units on a ring or an axis turn towards the point (their path is fixed around the core).
+ * units on a ring, an axis or the figure of eight turn towards the point (their path is fixed around the core).
  * Only the first units in the list are free – two per level of the Leitstand.
  */
 export function placeUnit(state, id, x, y, a) {
   const at = state.units.findIndex(u => u.id === id);
   if (at < 0 || at >= placeable(state)) return false;
   const u = state.units[at], def = CONFIG.units[u.type], area = CONFIG.homeArea;
-  if (def.path === 'eight') return false; // the figure of eight has one shape only
   const hasPoint = Number.isFinite(x) && Number.isFinite(y);
   if (def.path === 'bounce') {
     if (hasPoint) { u.hx = clamp(x, W * area.side, W * (1 - area.side)); u.hy = clamp(y, H * area.top, H * area.bottom); }
@@ -25,6 +24,7 @@ export function placeUnit(state, id, x, y, a) {
   } else if (hasPoint) {
     const ang = Math.atan2(y - CY, x - CX);
     if (def.path === 'line') u.ha = ang < 0 ? ang + Math.PI : ang; // an axis has no direction: keep it in [0, π)
+    else if (def.path === 'eight') u.ha = ang; // the eight turns as a whole, its start lies under the finger
     else { u.ha = ang; rotateRing(state, u); }
   } else return false;
   placeAtHome(u);
