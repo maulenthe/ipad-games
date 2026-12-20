@@ -16,7 +16,7 @@ import { pickAirport, pickRoute } from './picking.js';
 import { routePanel, airportPanel, fleetBar, movePanel, acquisitionPanel, hangarPanel } from './panels.js';
 import { monthReport, yearReport, developmentPanel, reputationPanel, scenarioResult, financePanel, companyPanel } from './report-panels.js';
 import { pricePanel } from './price-panel.js';
-import { idlePlaneFor, planeName } from './sim/fleet.js';
+import { canServe, idlePlaneFor, planeName } from './sim/fleet.js';
 import { dropForecast, dropLine, dropNotice } from './sim/route-forecast.js';
 import { scenarioFor, scenarioIndex, scenarioProgress, unlockedAfterScenario } from './sim/scenarios.js';
 import { bankruptcyWarning, companyValueBreakdown } from './sim/finance.js';
@@ -480,8 +480,12 @@ const panelCtx = {
   },
   askClose: () => { view.confirmClose = true; },
   openMove: (planeId) => ui.openModal(...movePanel(state, planeId, { dispatch, closeModal: ui.closeModal })),
-  openAcquisition(action) {
+  openAcquisition(intent) {
+    // From the fleet bar the aircraft goes to the route that is selected on the map, if it can fly there.
+    const shown = intent.type === 'buyPlane' && view.selected?.kind === 'route' ? routeById(state, view.selected.id) : null;
+    const action = shown && canServe(shown, CONFIG.planes[intent.planeType]) ? { ...intent, type: 'addPlane', routeId: shown.id } : intent;
     ui.openModal(...acquisitionPanel(state, action, {
+      pick: (routeId) => panelCtx.openAcquisition({ type: 'addPlane', routeId, planeType: action.planeType }),
       choose(leased) {
         if (dispatch({ ...action, leased }).ok) {
           saver.save(state);

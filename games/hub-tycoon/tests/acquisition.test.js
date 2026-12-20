@@ -6,7 +6,8 @@ import { applyAction } from '../src/sim/actions.js';
 import { createNewGame } from '../src/sim/state.js';
 import { serialize, deserialize } from '../src/sim/save-format.js';
 import { playMinutes } from './bots.js';
-import { companyValueBreakdown } from '../src/sim/finance.js';
+import { companyValueBreakdown, routeProfit } from '../src/sim/finance.js';
+import { routeForecast } from '../src/sim/route-forecast.js';
 import { runDays } from './helpers.js';
 
 test('both choices quote actual costs and can lease before finance unlocks', () => {
@@ -43,19 +44,71 @@ test('purchase and cautious leasing both operate through thirty weeks; inactivit
   assert.ok(value(buy) > 1.5 * value(passive), `${value(buy)} against ${value(passive)}`);
 });
 
-test('a plane for the hangar shows its gain on the route where it helps most', () => {
+test('without a route the quote names the best and the weakest route; with a route it shows exactly that route (Gesellschafter 20.12.)', () => {
   const state = createNewGame('free', 4);
   state.routes = [];
   state.planes = [];
-  assert.equal(acquisitionQuote(state, 'turboprop').choices[0].gain, null, 'no route: nothing to estimate');
+  const empty = acquisitionQuote(state, 'turboprop');
+  assert.equal(empty.choices[0].gain, null, 'no route: nothing to estimate');
+  assert.deepEqual([empty.best, empty.worst], [null, null]);
   const [a, b, c] = state.unlocked;
   state.cash = 10_000_000;
-  for (const [x, y] of [[a, b], [a, c]]) assert.ok(applyAction(state, { type: 'openRoute', a: x, b: y }).ok);
-  const quote = acquisitionQuote(state, 'turboprop');
+  for (const [x, y] of [[a, b], [a, c], [b, c]]) assert.ok(applyAction(state, { type: 'openRoute', a: x, b: y }).ok);
+  const open = acquisitionQuote(state, 'turboprop');
+  assert.equal(open.route, null, 'no route is chosen for the player');
+  assert.equal(open.choices[0].gain, null);
   const gains = state.routes.map(route => acquisitionQuote(state, 'turboprop', route).choices[0].gain);
-  assert.equal(quote.route, state.routes[gains.indexOf(Math.max(...gains))]);
-  assert.equal(quote.choices[0].gain, Math.max(...gains));
-  assert.ok(quote.choices[1].gain < quote.choices[0].gain, 'leasing costs more per day');
+  assert.equal(open.ranking.length, 3);
+  assert.equal(open.best.route, state.routes[gains.indexOf(Math.max(...gains))]);
+  assert.equal(open.best.gain, Math.max(...gains));
+  assert.equal(open.worst.route, state.routes[gains.indexOf(Math.min(...gains))]);
+  assert.equal(open.worst.gain, Math.min(...gains));
+  for (const route of state.routes) {
+    const quote = acquisitionQuote(state, 'turboprop', route);
+    assert.equal(quote.route, route);
+    const [buy, lease] = quote.choices;
+    assert.equal(buy.gain, buy.after - buy.before);
+    assert.ok(lease.gain < buy.gain, 'leasing costs more per day');
+    assert.equal(buy.before, routeForecast(state, route).profit, 'before = the plan of the route panel');
+  }
+});
+
+test('the quote of a route is what the route then earns: plan after the purchase and the days that follow', () => {
+  const state = createNewGame('free', 4);
+  const routeId = applyAction(state, { type: 'openRoute', a: 'LON', b: 'PAR' }).routeId;
+  assert.ok(applyAction(state, { type: 'assignPlane', routeId }).ok);
+  state.cash = 1_000_000;
+  assert.ok(applyAction(state, { type: 'addPlane', routeId, planeType: 'turboprop' }).ok);
+  // Two aircraft carry the demand: the reputation settles, so the demand of today is the demand of next week.
+  runDays(state, 12 * CONFIG.time.daysPerWeek);
+  const route = state.routes[0];
+  const [buy, lease] = acquisitionQuote(state, 'turboprop', route).choices;
+  assert.equal(buy.payback, buy.gain > 0 ? Math.ceil(CONFIG.planes.turboprop.price / buy.gain) : null, 'days until the price is earned');
+  assert.equal(lease.payback, lease.gain > 0 ? Math.ceil(lease.today / lease.gain) : null);
+  assert.ok(buy.loadAfter < buy.loadBefore, 'more seats for the same travellers: the aircraft fly emptier');
+  assert.ok(applyAction(state, { type: 'addPlane', routeId, planeType: 'turboprop' }).ok);
+  assert.equal(routeForecast(state, route).profit, buy.after, 'the route panel shows the quoted profit after the purchase');
+  // The day ledger of the next days (the source of the reports) lands near the quote; the first days fly the old queue away.
+  runDays(state, 2 * CONFIG.time.daysPerWeek);
+  let earned = 0;
+  const days = 5;
+  for (let day = 0; day < days; day++) {
+    runDays(state, CONFIG.time.daysPerWeek);
+    earned += routeProfit(route.lastWeek);
+  }
+  assert.ok(Math.abs(earned / days - buy.after) <= 0.1 * buy.after, `quoted ${buy.after}, earned ${Math.round(earned / days)} per day`);
+});
+
+test('payback: a gain earns the price in whole days; no gain never does', () => {
+  const state = createNewGame('free', 4);
+  const routeId = applyAction(state, { type: 'openRoute', a: 'LON', b: 'PAR' }).routeId;
+  assert.ok(applyAction(state, { type: 'assignPlane', routeId }).ok);
+  runDays(state, 2 * CONFIG.time.daysPerWeek);
+  state.cash = 1_000_000;
+  const [buy] = acquisitionQuote(state, 'turboprop', state.routes[0]).choices;
+  assert.ok(buy.gain > 0);
+  assert.equal(buy.payback, Math.ceil(CONFIG.planes.turboprop.price / buy.gain));
+  assert.ok(buy.payback * buy.gain >= buy.today && (buy.payback - 1) * buy.gain < buy.today);
 });
 
 test('a way that loses money is never recommended; the cash after the deal is shown (QA 09.12.)', () => {

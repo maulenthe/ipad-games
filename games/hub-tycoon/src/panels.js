@@ -9,7 +9,7 @@ import { capacity, queueStatus } from './sim/demand.js';
 import { acquisitionQuote } from './sim/acquisition.js';
 import { canServe, planeCosts, planeName, planeResale, planeUnlocked, seatsPerWeek } from './sim/fleet.js';
 import { planesOnRoute, routeById, waitingFor } from './sim/state.js';
-import { money, int, span, decimal } from './sim/format.js';
+import { money, int, span, decimal, days } from './sim/format.js';
 import { cityPassengers, cityRings, ringText, upgradePrice } from './sim/airport.js';
 import { routeProfit } from './sim/finance.js';
 import { chapterIncludes } from './sim/scenarios.js';
@@ -89,53 +89,59 @@ function modelButton(option, action, ctx, plan = null) {
       el('small', {}, detail)));
 }
 
-export function acquisitionPanel(state, { planeType, routeId }, { choose, close }) {
+const euro = n => (n > 0 ? '+' : n < 0 ? '−' : '') + exactPrice(Math.abs(n));
+
+/**
+ * Buy or lease (Gesellschafter 20.12.: „lohnt es sich?“). The player picks the route first; then both ways show
+ * exactly that route: profit per day before → after, how full the seats are, the days until the price is earned.
+ */
+export function acquisitionPanel(state, { planeType, routeId }, { choose, pick, close }) {
   const model = CONFIG.planes[planeType];
   const route = routeById(state, routeId);
-  const { choices, recommend, weeks, route: target } = acquisitionQuote(state, planeType, route);
-  const where = () => !route && target ? el('small', { class: 'muted' }, 'auf ' + routeName(target)) : null;
-  const advice = {
-    lease: 'Leasing schont deine Kasse und kostet dafür jeden Tag mehr.',
-    buy: `Kaufen ist über ${weeks} Tage günstiger und das Flugzeug gehört dir.`,
-    none: choices.some(c => c.affordable && c.short && c.gain > 0)
-      ? 'Sonst fehlt morgen Geld. Mach erst dein Netz profitabel, dann kauf das Flugzeug.'
-      : choices.some(c => c.affordable)
-        ? 'Hier bringt ein weiteres Flugzeug kein Plus. Eröffne lieber eine neue Route.'
-        : 'Für beide Wege fehlt dir Geld.',
-  }[recommend ?? 'none'];
+  const { choices, recommend, ranking, best, worst } = acquisitionQuote(state, planeType, route);
+  const head = el('div', { class: 'acquisition-model' }, planePreview(planeType, 136),
+    el('div', {}, el('h2', {}, model.name), el('p', { class: 'muted' }, `${int(model.seats)} Sitze · ${int(model.range)} km`)));
+  const routeLine = (r) => [el('span', { class: 'swatch', style: `background:${routeColor(r)}` }), el('b', {}, routeName(r))];
+  if (!route && ranking.length) {
+    // No route chosen: the best and the weakest route for this aircraft, the others behind one tap.
+    const offer = ({ route: r, gain }, label) => el('button', { class: 'btn acquisition-route', onclick: () => pick(r.id) },
+      el('span', { class: 'acquisition-route-name' }, ...routeLine(r), label ? el('small', {}, label) : null),
+      el('span', { class: 'acquisition-gain ' + (gain < 0 ? 'bad' : 'good') }, euro(gain), el('small', {}, 'pro Tag')));
+    const rest = ranking.slice(1, -1);
+    return [
+      head,
+      el('p', {}, 'Auf welcher Route soll es fliegen?'),
+      offer(best, worst ? 'bringt am meisten' : null),
+      worst ? offer(worst, 'bringt am wenigsten') : null,
+      rest.length ? details('acquisition-routes', `${rest.length} weitere ${rest.length === 1 ? 'Route' : 'Routen'}`, ...rest.map(entry => offer(entry))) : null,
+      el('button', { class: 'btn wide', onclick: close }, 'Abbrechen'),
+    ];
+  }
+  const [buy] = choices;
+  const short = choices.some(c => c.affordable && c.short && c.gain > 0);
   return [
-    el('h2', {}, model.name + ' · Kauf oder Leasing'),
-    el('div', { class: 'acquisition-model' }, planePreview(planeType, 136),
-      el('div', {}, el('b', {}, `${int(model.seats)} Sitze · ${int(model.range)} km`),
-        el('p', { class: 'muted' }, (route ? routeName(route) : 'Flugzeug für den Hangar') + ' · Kasse ' + exactPrice(state.cash)))),
-    el('div', { class: 'acquisition-choices' }, ...choices.map(({ leased, today, weekly, gain, cashAfter, nextDay, short, affordable }) => {
+    head,
+    route ? el('div', { class: 'acquisition-on' }, ...routeLine(route),
+      buy.loadBefore === null ? null : el('span', { class: 'muted' }, `Sitze voll: ${buy.loadBefore} % → ${buy.loadAfter} %`))
+      : el('p', { class: 'muted' }, 'Du hast noch keine Route für dieses Flugzeug. Es wartet im Hangar.'),
+    el('div', { class: 'acquisition-choices' }, ...choices.map(({ leased, today, weekly, gain, before, after, payback, affordable }) => {
       const label = leased ? 'Leasen' : 'Kaufen';
       const accent = recommend === (leased ? 'lease' : 'buy') ? ' accent' : '';
       return el('section', { class: 'acquisition-choice' },
         el('h3', {}, label),
-        row('Heute', exactPrice(today)),
-        row('Kasse danach', exactPrice(cashAfter), short || cashAfter < 0 ? 'bad' : null),
-        affordable && nextDay !== null ? cashVerdict(cashAfter, nextDay, short) : null,
-        row('Pro Tag', exactPrice(weekly)),
-        row('Bringt pro Tag', gain === null ? 'Erst auf einer Route' : signed(gain, money), gain < 0 ? 'bad' : 'good'),
-        where(),
+        gain === null ? null : el('div', { class: 'acquisition-gain ' + (gain < 0 ? 'bad' : 'good') }, euro(gain), el('small', {}, 'Gewinn pro Tag')),
+        gain === null ? null : el('div', { class: 'acquisition-before' }, el('small', {}, 'Diese Route pro Tag'), el('b', {}, `${euro(before)} → ${euro(after)}`)),
+        row(leased ? 'Jeden Tag' : 'Preis', leased ? exactPrice(weekly) : exactPrice(today)),
+        gain === null ? null : el('p', { class: 'route-verdict ' + (payback === null ? 'warn' : 'good') },
+          payback === null ? 'Verdient sich auf dieser Route nicht.' : `Verdient in ${days(payback, true)}.`),
         el('button', { class: 'btn wide' + accent, disabled: affordable ? null : '', onclick: () => choose(leased) },
-          affordable ? label : 'Zu wenig Geld'));
+          affordable ? `${label} · ${exactPrice(today)}` : `Zu wenig Geld · ${exactPrice(today)}`));
     })),
-    el('p', { class: 'muted' }, advice),
+    short ? el('p', { class: 'route-verdict bad' }, 'Der Kauf leert die Kasse: Morgen fehlt Geld.') : null,
     el('button', { class: 'btn wide', onclick: close }, 'Abbrechen'),
   ];
 }
 
-/** Answers „Is the red cash a danger?“ with tomorrow's result of the whole network (QA-Spaß 09.12.). */
-function cashVerdict(cashAfter, nextDay, short) {
-  const [cls, text] = short ? ['bad', 'Morgen fehlt Geld: Die Kasse fällt unter null.']
-    : nextDay >= 0 ? ['good', `Dein Netz bringt danach ${signed(nextDay, exactPrice)} am Tag. Die Fixkosten sind gedeckt.`]
-      : ['warn', `Dein Netz verliert danach ${exactPrice(-nextDay)} am Tag. Die Kasse reicht für ${days(Math.floor(cashAfter / -nextDay))}.`];
-  return el('p', { class: 'route-verdict ' + cls }, text);
-}
-
-const days = n => n === 1 ? '1 Tag' : int(n) + ' Tage';
 
 export function hangarPanel(state, retire, close) {
   return [

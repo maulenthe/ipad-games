@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.75.0 · 2026-12-20 · Lohnt sich das Flugzeug?
+
+- **Erst die Route, dann der Kauf.** Tippst du unten auf ein Flugzeug, fragt das Spiel: „Auf welcher Route soll es fliegen?“ Es zeigt die Route, auf der das Flugzeug am meisten bringt, und die Route, auf der es am wenigsten bringt – mit dem Gewinn pro Tag. Weitere Routen stehen hinter einem Tipp.
+- Ist auf der Karte schon eine Route gewählt, gilt die Rechnung sofort für diese Route. Früher rechnete das Fenster still mit einer Route, die es selbst ausgesucht hatte.
+- **Kaufen und Leasen zeigen je drei Zahlen für genau diese Route:** Gewinn pro Tag (groß, grün oder rot), Gewinn der Route vorher → nachher, und „Verdient in 14 Tagen“. Bringt das Flugzeug dort kein Plus, steht da: „Verdient sich auf dieser Route nicht.“
+- Oben steht, wie voll die Sitze danach sind (Beispiel: 100 % → 73 %).
+- Die Rechnung ist dieselbe wie im Fenster der Route. Nach dem Kauf zeigt die Route genau den Gewinn, den das Kauf-Fenster genannt hat.
+- Weg sind: „Kasse danach“, „Pro Tag“, der Vergleich über 12 Tage und drei Hinweis-Sätze. Nur die Warnung „Morgen fehlt Geld“ bleibt.
+
 ## v0.74.0 · 2026-12-20 · Jede Zahl stimmt
 
 - **Die Wochenbilanz rechnet jetzt vor deinen Augen.** Oben steht die Kasse: Anfang → Ende. Darunter stehen die Posten, die sie verändert haben: Gewinn, Gekauft, Verkauft, Kredit. Die Posten ergeben genau die Änderung der Kasse.

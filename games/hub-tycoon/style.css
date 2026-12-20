@@ -343,6 +343,22 @@ textarea {
 .acquisition-choice { min-width: 0; padding: 10px; border: 1px solid var(--c-panelLine); border-radius: var(--r-panel); }
 .acquisition-choice h3 { margin: 0 0 8px; }
 .acquisition-choice .row { gap: 5px; }
+.acquisition-model h2 { margin: 0; }
+.acquisition-on { display: flex; align-items: center; gap: 8px; margin: 4px 0 10px; }
+.acquisition-on .muted { margin-left: auto; }
+.acquisition-gain { display: flex; flex-direction: column; font-size: 26px; font-weight: 800; letter-spacing: -.01em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.acquisition-gain small { font-size: 13px; font-weight: 500; letter-spacing: 0; color: var(--c-inkSoft); }
+.acquisition-gain.good { color: var(--c-good); }
+.acquisition-gain.bad { color: var(--c-danger); }
+.acquisition-choice .acquisition-gain { margin-bottom: 6px; }
+.acquisition-choice .route-verdict { margin: 6px 0 8px; }
+.acquisition-before { display: flex; flex-direction: column; padding: 6px 0; border-block: 1px solid var(--c-panelLine); font-variant-numeric: tabular-nums; }
+.acquisition-before small { color: var(--c-inkSoft); }
+.btn.acquisition-route { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 64px; margin-bottom: 8px; padding: 10px 14px; text-align: left; }
+.acquisition-route-name { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.acquisition-route-name small { flex-basis: 100%; font-weight: 500; color: var(--c-inkSoft); }
+.btn.acquisition-route .acquisition-gain { align-items: flex-end; font-size: 20px; }
+.panel:has(.acquisition-route) { width: min(480px, 92vw); }
 .acquisition-choice .row b { white-space: nowrap; }
 .acquisition-value {
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
