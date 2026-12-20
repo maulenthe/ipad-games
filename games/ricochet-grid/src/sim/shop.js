@@ -1,7 +1,7 @@
 // The workshop: offers (units and modules), prices, buying, merging, selling.
 import { CONFIG } from '../config.js';
 import { random } from '../engine/rng.js';
-import { makeUnit, placeAtHome, slotCount } from './state.js';
+import { makeUnit, placeAtHome, slotCount, unlocked } from './state.js';
 import { recalc, sellShare } from './mods.js';
 
 const TOP = 1 << (CONFIG.tier.max - 1); // parts of a tier IV unit
@@ -73,8 +73,9 @@ export function rollShop(state) {
   offers.length = offerCount(state);
   for (let i = 0; i < offers.length; i++) {
     if (i === lock && offers[i] && !offers[i].sold) continue;
-    const fixed = state.wave === 1 && state.shop.rerolls === 0 && firstOffer(state, i);
-    if (!fixed && random(state) < CONFIG.shop.moduleShare) {
+    // The first shop the player sees is a guided one (in the first run it opens one wave later).
+    const fixed = state.wave === (state.intro ? CONFIG.intro.shop : 1) && state.shop.rerolls === 0 && firstOffer(state, i);
+    if (!fixed && unlocked(state, 'mods') && random(state) < CONFIG.shop.moduleShare) {
       const id = pickModule(state);
       offers[i] = { kind: 'mod', type: id, price: inflate(state, CONFIG.modules[id].price), sold: false };
     } else {
@@ -129,9 +130,28 @@ export function boardBlock(state, offer) {
   return state.units.length < slotCount(state) ? '' : 'slots';
 }
 
+/**
+ * Buying help in the first waves: the one unit offer that fits the board best. A merge beats a role the board
+ * misses, that beats one more part; what the player can pay comes first, the cheaper offer wins a tie.
+ * Returns { i, why: 'merge' | 'role' | 'more' } or null (no unit on offer that the board can take).
+ */
+export function fitOffer(state) {
+  if (state.wave > CONFIG.fitUntil || !unlocked(state, 'shop')) return null;
+  const have = new Set(state.units.map(u => CONFIG.units[u.type].role));
+  let best = null, top = -1;
+  state.shop.offers.forEach((o, i) => {
+    if (o.sold || o.kind !== 'unit' || boardBlock(state, o)) return;
+    const role = CONFIG.units[o.type].role;
+    const why = mergeResult(state, o.type) ? 'merge' : have.has(role) ? 'more' : 'role';
+    const score = (state.light >= o.price ? 1000 : 0) + (why === 'merge' ? 300 : why === 'role' ? 200 - 10 * CONFIG.roleNeed.indexOf(role) : 100) - o.price / 100;
+    if (score > top) { top = score; best = { i, why }; }
+  });
+  return best;
+}
+
 export function canBuy(state, i) {
   const offer = state.shop.offers[i];
-  return !!offer && !offer.sold && state.light >= offer.price && !boardBlock(state, offer);
+  return !!offer && !offer.sold && state.light >= offer.price && !boardBlock(state, offer) && unlocked(state, 'shop');
 }
 
 /** Tier a unit of `type` reaches when the player buys one more part (0 = no new tier with this part). */
@@ -210,7 +230,7 @@ export function sellModule(state, i) {
 
 export function reroll(state) {
   const cost = rerollCost(state);
-  if (state.light < cost) return false;
+  if (state.light < cost || !unlocked(state, 'shop')) return false;
   state.light -= cost;
   state.shop.rerolls++;
   rollShop(state);

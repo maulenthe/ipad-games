@@ -25,7 +25,7 @@ export function waveDef(wave, danger = 0) {
   }
   if (danger >= 1 && wave >= D.eliteFrom) mix.elite = (mix.elite || 0) + 1;
   if (danger >= 5) { if (mix.ram) mix.ram++; if (mix.anticore) mix.ram = (mix.ram || 0) + 1; }
-  const row = { win, edges: base.edges, mix };
+  const row = { ...base, win, mix };
   made.set(key, row);
   return row;
 }

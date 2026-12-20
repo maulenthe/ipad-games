@@ -1,5 +1,16 @@
 # Changelog Ricochet Grid
 
+## v0.11.0 – 2026-12-20 · „Ich spiele“
+- **Du zielst:** Zieh in der Werkstatt an einer Einheit. Ihre Bahn folgt dem Finger, mit den ersten drei Abprallern. Das geht von Anfang an, ohne Ausbau. Orbiter, Pendler, Lanze und Weber drehst du genauso.
+- **Du schnippst:** Berühre in der Welle eine Einheit und zieh. Die Zeit läuft langsam, ein Pfeil zeigt die neue Bahn. Lass los: Die Einheit jagt los, 1,2 Sekunden lang schneller und mit 2,5-fachem Schaden. Ein Schnipp kostet 1 Fokus (drei Striche unter dem Kern; Fokus lädt sich mit der Zeit und durch Treffer). Loslassen ohne Ziehen kostet nichts.
+- **Kern-Puls:** Tippe auf den Kern. Eine Schockwelle trifft alle Gegner im Umkreis und wirft sie zurück. Der Ring um den Kern zeigt, wann der Puls wieder bereit ist (20 Sekunden).
+- **Erste Partie Schritt für Schritt:** Der Titel zeigt nur „Spielen“. Erst zielen, dann die Welle, dann einmal schnippen und einmal den Kern-Puls zünden – das Spiel wartet auf jede Geste. Der Shop kommt in Welle 2, Module in Welle 3, der Baum in Welle 5. Wette und Banden kommen in der zweiten Partie; Kerne, Gefahr und Archiv nach dem ersten Sieg oder der dritten Partie.
+- **Kaufhilfe:** Jede Einheit zeigt ihre Rolle (Nahschutz, Fläche, Jäger, Wirtschaft). In den Wellen 1–5 trägt ein Angebot die Marke „Passt“ und sagt warum (verschmilzt, Rolle fehlt). Die Karten sind flacher, das Feld ist größer.
+- **Größer und voller:** Einheiten und Gegner sind etwa 1,6-mal so groß, Spuren breiter und länger, Splitter größer. Welle 1 bringt 14 schwache, schnelle Gegner von zwei Seiten und dauert höchstens 25 Sekunden. In den Wellen 1–6 kommen mehr, dafür schwächere Gegner; in den Wellen 1–3 treffen sie den Kern nur halb so hart.
+- **Warum verloren:** Das Endbild zeigt am Rahmen, durch welche Abschnitte die Gegner kamen, und nennt den Gegner mit dem meisten Schaden samt einem Satz Rat.
+- **Leitstand neu:** Der Baum-Knoten gibt jetzt den Startpunkt frei und zeigt zwei Abpraller mehr in der Vorschau (Zielen kann jede Einheit ohne ihn).
+- Balance neu: mehr Gegner in den Wellen 4–9, Gegner werden später zäher und schneller. Wer zielt und schnippt, gewinnt etwa jede zweite Partie auf Gefahr 0; wer nur kauft, fast nie.
+
 ## v0.10.3 – 2026-12-20
 - **Die Karte sagt, warum sie nicht geht:** Sind alle Plätze belegt, trägt eine neue Einheit im Shop die Marke „Plätze voll“. Ihr Preis ist nicht mehr durchgestrichen – durchgestrichen heißt nur noch „zu wenig Licht“. Tippst du die Karte trotzdem an, leuchten deine Plätze kurz orange: Verkaufe eine Einheit, dann ist Platz.
 - Eine Einheit auf Stufe IV nimmt keine Teile mehr; ihre Karte sagt „Stufe IV erreicht“.

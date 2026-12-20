@@ -94,6 +94,7 @@ test('the gunner shoots the nearest enemy in range and nothing outside', () => {
 
 test('an enemy at the core costs integrity and is counted by its side', () => {
   const s = arena([]);
+  s.wave = 7; // a wave whose enemies hit the core in full (the first three hurt it less)
   addEnemy(s, 'runner', W / 2 - CONFIG.core.r - 12, H / 2);
   for (let i = 0; i < 60; i++) step(s);
   assert.equal(s.core.hp, CONFIG.core.hp - CONFIG.enemies.runner.hit);

@@ -44,10 +44,12 @@ test('a bought part pulls two signs into one; reset clears everything', () => {
   assert.ok(fx.mergeT > 1);
 });
 
-test('guided first run: one short sentence each for path, shop and merging', () => {
-  assert.equal(CONFIG.guide.length, 3);
-  for (const text of CONFIG.guide) assert.ok(text.length <= 60 && text.split(' ').length <= 10, text);
-  assert.match(CONFIG.guide[0], /Bahn/); assert.match(CONFIG.guide[1], /Kaufe/); assert.match(CONFIG.guide[2], /verschmelzen/);
+test('guided first run: one short sentence per step – aim, start, flick, core pulse, shop, modules, tree', () => {
+  for (const key of ['aim', 'go', 'flick', 'pulse', 'shop', 'mods', 'tree']) {
+    const text = CONFIG.guide[key];
+    assert.ok(text && text.length <= 45 && text.split(' ').length <= 7, key);
+  }
+  assert.match(CONFIG.guide.aim, /Zieh/); assert.match(CONFIG.guide.flick, /Schnippen/); assert.match(CONFIG.guide.pulse, /Kern/);
 });
 
 test('a bounce at a mirror wall or at the inner ring makes one wave at that wall, with sparks that fly', () => {

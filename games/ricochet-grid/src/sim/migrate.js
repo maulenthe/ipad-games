@@ -17,6 +17,8 @@ const STEPS = {
   5: (s) => ({ ...s, kind: 'prisma', danger: 0, archive: {}, endless: false, banked: 0 }),
   // v7: the figure of eight lies along the home angle of its unit; old weavers keep their west–east eight.
   6: (s) => ({ ...s, units: s.units.map(u => (CONFIG.units[u.type]?.path === 'eight' ? { ...u, ha: 0 } : u)) }),
+  // v8: the first run opens step by step (old saves are past that); the end screen counts leaks and damage by type.
+  7: (s) => ({ ...s, intro: false, stats: { ...s.stats, leak: new Array(4 * CONFIG.leakParts).fill(0), by: {}, flicks: 0 } }),
 };
 
 export function migrate(data) {

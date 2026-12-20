@@ -1,7 +1,7 @@
 // One fixed time step of a running wave (60 Hz). Pure game logic, no DOM.
 import { CONFIG } from '../config.js';
 import { emit } from './events.js';
-import { placeAtHome } from './state.js';
+import { placeAtHome, unlocked } from './state.js';
 import { planWave, dropScale } from './waves.js';
 import { spawn, moveEnemies } from './enemies.js';
 import { moveUnit, unitActs, burn, moveShots, coreFires } from './units.js';
@@ -24,6 +24,7 @@ export function beginWave(state) {
   rt.spawns = planWave(state);
   rt.dropScale = dropScale(state.wave, state.danger);
   rt.shield = rt.m.shield || 0; rt.bounces = 0; rt.lightBank = 0; rt.inset = 0; rt.gunCd = 0; rt.jamN = 0; rt.jammed.fill(0); rt.stacks.fill(0);
+  rt.focus = CONFIG.focus.max; rt.held = -1; rt.heldFor = 0; rt.pace = 1; rt.clock = 0; rt.pulseCd = 0;
   rt.lightMul = state.wager ? 1 + CONFIG.wager.light + (rt.m.wagerLight || 0) : 1;
   for (const u of state.units) placeAtHome(u);
   state.last = { wave: state.wave, collected: 0, swept: 0, interest: 0, extra: 0, damage: 0, stolen: 0 };
@@ -122,7 +123,8 @@ function endWave(state) {
 /** On to the next wave: collected light was experience, every level reached gives one card to pick. */
 function nextWave(state) {
   state.wave++;
-  while (state.xp >= levelCost(state.level + 1)) { state.xp -= levelCost(state.level + 1); state.level++; state.picks++; }
+  // First run: the level-up cards wait for their wave (the light collected until then still counts).
+  while (unlocked(state, 'cards') && state.xp >= levelCost(state.level + 1)) { state.xp -= levelCost(state.level + 1); state.level++; state.picks++; }
   if (state.picks > 0) { state.phase = 'level'; dealCards(state); } else toShop(state);
 }
 
@@ -137,7 +139,18 @@ export function goEndless(state) {
 /** Advances a running wave by one tick. Does nothing in any other phase. */
 export function step(state) {
   if (state.phase !== 'wave') return;
-  const rt = state.rt;
+  const rt = state.rt, F = CONFIG.flick;
+  // The finger holds a unit: time eases down to a crawl (and back up when it lets go). The sim keeps its fixed
+  // step and skips ticks, so slow motion is part of the game logic; the picture blends with `rt.clock`.
+  if (rt.held >= 0 && ++rt.heldFor > F.hold * CONFIG.tickRate) rt.held = -1;
+  const pace = rt.held >= 0 ? F.slow : 1;
+  rt.pace += (pace - rt.pace) * F.ease;
+  if (Math.abs(pace - rt.pace) < 0.01) { rt.pace = pace; if (pace === 1) rt.clock = 0; }
+  rt.clock += rt.pace;
+  if (rt.clock < 1) return;
+  rt.clock -= 1;
+  if (rt.pulseCd > 0) rt.pulseCd--;
+  if (rt.focus < CONFIG.focus.max) rt.focus = Math.min(CONFIG.focus.max, rt.focus + CONFIG.focus.perSecond / CONFIG.tickRate);
   while (rt.spawnAt < rt.spawns.length && rt.spawns[rt.spawnAt].tick <= rt.waveTick) spawn(state, rt.spawns[rt.spawnAt++]);
   for (let i = 0; i < state.units.length; i++) { moveUnit(state, state.units[i], i); unitActs(state, state.units[i], i); }
   if (rt.m.coreGun) coreFires(state);

@@ -11,7 +11,7 @@ import { priceOf, rollShop, canBuy } from '../src/sim/shop.js';
 import { waveDef, hpFactor } from '../src/sim/waves.js';
 import { serialize, deserialize } from '../src/sim/save-format.js';
 import { newMeta, readMeta, coreOpen, dangerOpen, earned, finishRun, archiveCost, buyArchive } from '../src/sim/meta.js';
-import { playRun, goodBot } from './bots.js';
+import { playRun, goodBot, pilot } from './bots.js';
 
 const { w: W, h: H } = CONFIG.field;
 const CX = W / 2, CY = H / 2, HZ = CONFIG.tickRate, A = CONFIG.archive;
@@ -233,15 +233,19 @@ test('stored progress is repaired: broken or foreign data gives a fresh archive'
   assert.deepEqual(again, m);
 });
 
-test('the good bot loses at danger 3', () => {
-  let wins = 0;
-  for (let seed = 1; seed <= 12; seed++) if (playRun(seed, goodBot(), { danger: 3 }).won) wins++;
-  assert.ok(wins <= 1, `${wins} wins at danger 3`);
+test('danger bites: the good bot with hands wins at most half its runs at danger 3 and none at danger 5', () => {
+  let three = 0, five = 0;
+  for (let seed = 1; seed <= 12; seed++) {
+    if (playRun(seed, goodBot(), { danger: 3, hands: pilot() }).won) three++;
+    if (playRun(seed, goodBot(), { danger: 5, hands: pilot() }).won) five++;
+  }
+  assert.ok(three <= 6, `${three} wins at danger 3`);
+  assert.ok(five <= 1, `${five} wins at danger 5`);
 });
 
 test('no core is hopeless and none is a free win (good bot, 8 seeds each)', () => {
   for (const core of ['magnet', 'pendel', 'bank', 'spiegel', 'glut']) {
-    const runs = Array.from({ length: 8 }, (_, i) => playRun(i + 1, goodBot(), { core }));
+    const runs = Array.from({ length: 8 }, (_, i) => playRun(i + 1, goodBot(), { core, hands: pilot() }));
     const reach = runs.map(r => (r.won ? CONFIG.waves + 1 : r.wave)).sort((a, b) => a - b);
     assert.ok(reach[4] >= 9, `${core}: median run ends in wave ${reach[4]}`);
     assert.ok(runs.filter(r => r.won).length <= 6, `${core}: ${runs.filter(r => r.won).length} wins of 8`);

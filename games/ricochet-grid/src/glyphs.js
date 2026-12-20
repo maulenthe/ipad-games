@@ -144,6 +144,14 @@ export const ARCHIVE_GLYPH = {
 };
 
 /** Tier marks II–IV: one to three short strokes under the sign (centre at 0/0, 24 px raster). */
+/** Roles of the units (shop cards): close guard = arc around a point, area = fan, hunter = cross hairs, economy = splinter. */
+export const ROLE_GLYPH = {
+  nah: (c) => { ring(c, 0, 0, 3); arc(c, 0, 0, 10, -2.4, -0.74); arc(c, 0, 0, 10, 0.74, 2.4); },
+  flaeche: (c) => { for (const a of [-0.9, -0.3, 0.3, 0.9]) { c.moveTo(Math.sin(a) * 3, 8 - Math.cos(a) * 3); c.lineTo(Math.sin(a) * 17, 8 - Math.cos(a) * 17); } },
+  jagd: (c) => { ring(c, 0, 0, 7); c.moveTo(0, -12); c.lineTo(0, -4); c.moveTo(0, 4); c.lineTo(0, 12); c.moveTo(-12, 0); c.lineTo(-4, 0); c.moveTo(4, 0); c.lineTo(12, 0); },
+  licht: (c) => { poly(c, [0, -11, 7, 0, 0, 11, -7, 0]); },
+};
+
 export function tierMarks(c, tier, y = 0) {
   const n = tier - 1;
   for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * 7; c.moveTo(x - 2.2, y); c.lineTo(x + 2.2, y); }

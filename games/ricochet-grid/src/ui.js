@@ -1,13 +1,13 @@
 // DOM layer over the canvas: HUD, workshop dock, level-up cards, title, pause and end screens.
 // It reads the state and reports taps through `act(name, arg, element)`; it never changes the state.
 import { CONFIG } from './config.js';
-import { rerollCost, sellValue, moduleValue, boardBlock, mergeResult, mergeTarget, owned, powerOf, powerLabel } from './sim/shop.js';
+import { rerollCost, sellValue, moduleValue, boardBlock, mergeResult, mergeTarget, owned, powerOf, powerLabel, fitOffer } from './sim/shop.js';
 import { setCount, setLevel, placeable } from './sim/mods.js';
 import { nodeLevel, nodeMax, nodeCost, nodeOpen, nodeParent, nodeInfo, canUpgrade } from './sim/tree.js';
 import { levelCost, perkGain } from './sim/step.js';
 import { waveDef, wagerKind } from './sim/waves.js';
-import { slotCount } from './sim/state.js';
-import { coreOpen, dangerOpen, archiveCost } from './sim/meta.js';
+import { slotCount, unlocked } from './sim/state.js';
+import { coreOpen, dangerOpen, archiveCost, menuOpen } from './sim/meta.js';
 
 const ROMAN = ['', 'I', 'II', 'III', 'IV'];
 const LOCK_ICON = '<svg viewBox="0 0 18 18"><rect x="3.5" y="8" width="11" height="7.5"/><path d="M6 8V5.5a3 3 0 0 1 6 0V8"/></svg>';
@@ -64,7 +64,7 @@ export function createUi(root, { iconUrl, act }) {
     }).join('');
   }
 
-  function offerCard(state, o, i) {
+  function offerCard(state, o, i, fit) {
     const unit = o.kind === 'unit', def = unit ? CONFIG.units[o.type] : CONFIG.modules[o.type];
     const twin = unit && !o.sold ? mergeTarget(state, o.type) : null, to = unit && !o.sold ? mergeResult(state, o.type) : 0;
     // Two reasons a card cannot be bought, shown apart: too little light (price struck) or no room on the board (a mark says why).
@@ -83,11 +83,14 @@ export function createUi(root, { iconUrl, act }) {
       tag = '<span class="hot">Teil</span>';
     }
     if (block) tag = `<span class="warn">${block === 'slots' ? 'Plätze voll' : 'Stufe IV erreicht'}</span>`;
+    // Buying help (waves 1–5): one offer carries the mark and says why it fits this board.
+    else if (fit && fit.i === i) tag = `<span class="fit">${fit.why === 'merge' ? 'Passt: verschmilzt' : fit.why === 'role' ? `Passt: ${CONFIG.roles[def.role].name} fehlt` : 'Passt jetzt'}</span>`;
+    // The role of a unit as a sign beside its name: close guard, area, hunter, economy.
+    const role = unit ? `<span class="role"><img src="${iconUrl('role', def.role, 16)}" alt="">${CONFIG.roles[def.role].name}</span>` : '';
     const icon = unit ? iconUrl('unit', o.type, 64, to || (twin ? twin.tier : 1)) : iconUrl('mod', o.type);
-    return `<article class="card${cls}" data-act="buy" data-arg="${i}">
+    return `<article class="card${cls}${fit && fit.i === i ? ' fits' : ''}" data-act="buy" data-arg="${i}">
       <button class="lock" data-act="lock" data-arg="${i}" aria-label="Angebot sperren">${LOCK_ICON}</button>
-      <img src="${icon}" alt="">
-      <h3>${def.name}</h3>${body}
+      <div class="top"><img src="${icon}" alt=""><div><h3>${def.name}</h3>${role}</div></div>${body}
       <div class="foot"><div class="tags">${tag}</div><div class="price${o.deal ? ' deal' : ''}">${o.price}</div></div>
     </article>`;
   }
@@ -117,7 +120,7 @@ export function createUi(root, { iconUrl, act }) {
     const free = Math.min(placeable(state), state.units.length), walls = state.bands.length;
     return free || walls
       ? `${free ? `Ziehe Einheit 1${free > 1 ? `–${free}` : ''} oder ihre Spitze.` : ''}${walls ? ' Ziehe eine Bande, tippe zum Drehen.' : ''}`
-      : 'Leitstand und Banden im Baum: Bahnen selbst setzen.';
+      : 'Ziehe an einer Einheit: Du zielst. Der Leitstand im Baum gibt den Startpunkt frei.';
   }
 
   /** Value of a tree node at a level, as the player reads it. */
@@ -194,7 +197,7 @@ export function createUi(root, { iconUrl, act }) {
       dock.classList.toggle('away', mode !== 'shop');
       sum.classList.toggle('away', mode !== 'shop');
       controls.firstElementChild.textContent = `${speed}×`;
-      if (mode !== 'shop') coach.hidden = true;
+      if (mode !== 'shop' && mode !== 'wave') coach.hidden = true;
       if (mode !== 'wave') banner.classList.remove('show'); // a wave left early takes its number with it
     },
 
@@ -220,21 +223,26 @@ export function createUi(root, { iconUrl, act }) {
       const cost = rerollCost(state);
       // What the left column says: the sale of the selected unit, or how to look at a path.
       let info = view.tab === 'loadout' ? `<p class="hint">${howToPlace(state)}</p>`
-        : state.wave <= 2 && !(view.guide && state.wave === 1) ? '<p class="hint">Tippe eine Einheit an: Du siehst ihre Bahn.</p>' : '';
+        : state.wave <= 3 && !view.say ? '<p class="hint">Zieh an einer Einheit: Du zielst.</p>' : '';
       if (sel) info = `<button class="btn" data-act="sell" data-arg="${sel.id}">Verkaufen <span class="num">+${sellValue(state, sel)}</span></button>`;
-      const tab = (id, name, n) => `<button class="tab${view.tab === id ? ' on' : ''}" data-act="tab" data-tab="${id}">${name}${n === undefined ? '' : ` <b>${n}</b>`}</button>`;
-      dock.innerHTML = `
+      // First run: a tab appears with the wave that opens it, and glows in that workshop.
+      const tab = (id, name, key, n) => (!unlocked(state, key) ? '' : `<button class="tab${view.tab === id ? ' on' : ''}${state.intro && state.wave === CONFIG.intro[key] && view.tab !== id ? ' new' : ''}" data-act="tab" data-tab="${id}">${name}${n === undefined ? '' : ` <b>${n}</b>`}</button>`);
+      const fit = fitOffer(state), bare = !unlocked(state, 'shop');
+      const start = `<button class="btn main pulse${view.say && view.say.to === 'unit' ? ' off' : ''}" data-act="start">Welle starten</button>`;
+      // First workshop of the first run: nothing to buy yet – the field, the unit and one button.
+      dock.classList.toggle('bare', bare);
+      dock.innerHTML = bare ? `<div class="go"><div class="next"><span class="label">Welle 1</span>${foes}</div>${start}</div>` : `
         <div class="head"><span class="label">Einheiten <b>${state.units.length}</b>/${slotCount(state)}</span></div>
-        <div class="head tabs">${tab('shop', 'Shop')}${tab('tree', 'Baum')}${tab('loadout', 'Aufstellung', state.modules.length)}
+        <div class="head tabs">${tab('shop', 'Shop', 'shop')}${tab('tree', 'Baum', 'tree')}${tab('loadout', 'Aufstellung', 'mods', state.modules.length)}
           ${view.tab === 'shop' ? `<button class="btn small${cost > state.light ? ' off' : ''}" data-act="reroll">Neu würfeln <span class="num">${cost}</span></button>` : ''}</div>
         <div class="head"><span class="label${boss ? ' boss' : ''}">${boss ? CONFIG.enemies[boss].name : 'Nächste Welle'}</span><span class="compass">${compass}</span></div>
         <div class="squad"><div class="slots">${slots}</div>${info}</div>
-        ${view.tab === 'shop' ? `<div class="cards">${state.shop.offers.map((o, i) => offerCard(state, o, i)).join('')}</div>`
+        ${view.tab === 'shop' ? `<div class="cards">${state.shop.offers.map((o, i) => offerCard(state, o, i, fit)).join('')}</div>`
           : view.tab === 'tree' ? tree(state, view.node) : loadout(state, view.module)}
         <div class="go">
           <div class="next">${foes}</div>
-          <button class="btn wager${state.wager ? ' on' : ''}" data-act="wager"><span>Wette</span><small>${elite ? '+1 Elite' : `${pct(CONFIG.wager.enemies)} Gegner`} · ${pct(CONFIG.wager.light)} Licht</small></button>
-          <button class="btn main pulse" data-act="start">Welle starten</button>
+          ${unlocked(state, 'wager') ? `<button class="btn wager${state.wager ? ' on' : ''}" data-act="wager"><span>Wette</span><small>${elite ? '+1 Elite' : `${pct(CONFIG.wager.enemies)} Gegner`} · ${pct(CONFIG.wager.light)} Licht</small></button>` : ''}
+          ${start}
         </div>`;
       dock.classList.toggle('fresh', !!fresh);
       dock.classList.toggle('tall', view.tab === 'tree');
@@ -246,20 +254,32 @@ export function createUi(root, { iconUrl, act }) {
       // What the last wave brought, as one quiet line above the dock.
       const last = state.last;
       const part = (label, n, sign = '+') => (n ? `<span class="label">${label}<span class="num">${sign}${n}</span></span>` : '');
-      // First run, waves 1–3: one sentence at the thing it is about – path, shop, merging.
-      const text = view.guide && view.tab === 'shop' ? CONFIG.guide[state.wave - 1] : null;
+      // First run: one sentence at the thing it is about – the unit, the start button, a card, a new tab.
+      const say = view.say && (view.tab === 'shop' || bare) ? view.say : null, text = say && say.text;
       coach.hidden = !text;
       if (text) {
-        coach.textContent = text;
-        const u = state.units[0], card = dock.querySelector(state.wave === 3 ? '.card.merge, .card:not(.sold)' : '.card:not(.sold):not(.poor):not(.blocked)') || dock.querySelector('.card');
-        const box = root.getBoundingClientRect(), at = card ? card.getBoundingClientRect() : box;
-        // Wave 1: beside the first unit on the field. Waves 2 and 3: above the card it means (in place of the wave summary).
-        const x = state.wave === 1 ? u.x * scale + 34 : at.left - box.left, y = state.wave === 1 ? u.y * scale - 21 : at.top - box.top - 62;
-        coach.className = `coach ${state.wave === 1 ? 'side' : 'down'}`;
-        coach.style.transform = `translate(${Math.round(Math.min(x, box.width - 330))}px, ${Math.round(y)}px)`;
+        const u = state.units[0], sel = { start: '[data-act="start"]', card: '.card.fits, .card:not(.sold):not(.poor):not(.blocked)', 'tab-tree': '[data-tab="tree"]', 'tab-loadout': '[data-tab="loadout"]' }[say.to];
+        const el = sel && dock.querySelector(sel), box = root.getBoundingClientRect(), at = el ? el.getBoundingClientRect() : box;
+        if (say.to === 'unit' || !el) ui.say(text, u.x, u.y);
+        else { // above the thing it means (in place of the wave summary)
+          coach.textContent = text;
+          coach.className = 'coach down';
+          coach.style.transform = `translate(${Math.round(Math.min(at.left - box.left, box.width - 330))}px, ${Math.round(at.top - box.top - 62)}px)`;
+        }
       }
-      sum.innerHTML = text && state.wave > 1 ? '' : last ? part('Gesammelt', last.collected) + part('Nachlese', last.swept) + part('Zins', last.interest)
+      sum.innerHTML = text ? '' : last ? part('Gesammelt', last.collected) + part('Nachlese', last.swept) + part('Zins', last.interest)
         + part('Bonus', last.extra) + part('Kredit', last.loan, '−') + part('Gestohlen', last.stolen, '−') : '';
+    },
+
+    /** Guided first run: one sentence beside the point (x, y) of the field; `null` takes it away. */
+    say(text, x, y) {
+      coach.hidden = !text;
+      if (!text) return;
+      coach.textContent = text;
+      coach.className = 'coach side';
+      const left = x * scale + 62 > root.clientWidth - 330; // near the right rim the plate sits left of the point
+      coach.classList.toggle('left', left);
+      coach.style.transform = `translate(${Math.round(left ? x * scale - 62 - coach.offsetWidth : x * scale + 62)}px, ${Math.round(y * scale - 21)}px)`;
     },
 
     /** Bought: the card flies to its slot (a module: to its tab) in 220 ms, the target flashes white. Call after shop(). */
@@ -312,6 +332,13 @@ export function createUi(root, { iconUrl, act }) {
      * `meta` = lasting progress, `pick` = { core, danger } of the next run.
      */
     title(hasSave, meta, pick) {
+      if (!menuOpen(meta)) { // the first runs: the title is the game itself and one button
+        overlay(`<h1 class="title">Ricochet Grid</h1>
+          <div class="row">${hasSave ? '<button class="btn main pulse" data-act="resume">Weiter</button>' : ''}
+            <button class="btn${hasSave ? '' : ' main pulse'}" data-act="new">${hasSave ? 'Neue Partie' : 'Spielen'}</button></div>
+          <span class="version">v${CONFIG.version}</span>`, 'menu first');
+        return;
+      }
       const D = CONFIG.danger.rules, open = coreOpen(meta, pick.core), top = open ? dangerOpen(meta, pick.core) : 0;
       const cores = Object.keys(CONFIG.cores).map(id => {
         const c = CONFIG.cores[id], free = coreOpen(meta, id), best = meta.cores[id] ? meta.cores[id].best : -1;
@@ -358,10 +385,17 @@ export function createUi(root, { iconUrl, act }) {
 
     /** End of a run. `result` = what the run paid into the archive and what it opened (sim/meta.js finishRun). */
     end(state, result) {
-      const won = state.phase === 'won', h = state.stats.hitsFrom;
-      const most = Math.max(1, ...h);
-      // One side of the small frame: its number, and an ember line that is as bright as its share of the damage.
-      const side = (c, i) => `<span class="${c}${h[i] ? '' : ' zero'}">${h[i]}</span>${h[i] ? `<i class="${c}" style="opacity:${(0.3 + 0.7 * h[i] / most).toFixed(2)}"></i>` : ''}`;
+      const won = state.phase === 'won', h = state.stats.hitsFrom, leak = state.stats.leak, n = CONFIG.leakParts;
+      const most = Math.max(1, ...leak);
+      // The small frame: the damage of each side as a number, and a mark on every section the enemies came through
+      // (as bright as its share of the damage).
+      const side = (c, i) => `<span class="${c}${h[i] ? '' : ' zero'}">${h[i]}</span>` + Array.from({ length: n }, (_, k) => {
+        const v = leak[i * n + k], from = (100 * k) / n + 2, len = 100 / n - 4;
+        return v ? `<i class="${c}" style="opacity:${(0.3 + 0.7 * v / most).toFixed(2)};${i % 2 ? `top:${from}%;height:${len}%` : `left:${from}%;width:${len}%`}"></i>` : '';
+      }).join('');
+      // Who did the most damage, and one sentence of advice against it.
+      const worst = Object.keys(state.stats.by).sort((a, b) => state.stats.by[b] - state.stats.by[a])[0];
+      const why = worst ? `<div class="why"><img src="${iconUrl('enemy', worst, 28)}" alt=""><span class="num">${state.stats.by[worst]}</span><p><b>${CONFIG.enemies[worst].name}</b> ${CONFIG.advice[worst]}</p></div>` : '';
       const news = result.cores.map(id => `<span class="new">Neuer Kern: ${CONFIG.cores[id].name}</span>`).join('')
         + (result.danger > 0 ? `<span class="new">Gefahr ${result.danger} ist offen</span>` : '')
         + (result.record ? '<span class="new">Rekord im Endlos-Modus</span>' : '');
@@ -373,8 +407,8 @@ export function createUi(root, { iconUrl, act }) {
           <div class="stat"><span class="label">Kern-Splitter</span><span class="num shard">+${result.gain || state.banked}</span></div>
         </div>
         ${news ? `<div class="news">${news}</div>` : ''}
-        ${won ? '' : `<span class="label">Schaden am Kern nach Seite</span>
-        <div class="hits">${side('n', 0)}${side('e', 1)}${side('s', 2)}${side('w', 3)}<svg viewBox="0 0 20 20"><polygon points="10,1.5 17.4,5.75 17.4,14.25 10,18.5 2.6,14.25 2.6,5.75"/></svg></div>`}
+        ${won ? '' : `<span class="label">Hier kamen sie durch</span>
+        <div class="hits">${side('n', 0)}${side('e', 1)}${side('s', 2)}${side('w', 3)}<svg viewBox="0 0 20 20"><polygon points="10,1.5 17.4,5.75 17.4,14.25 10,18.5 2.6,14.25 2.6,5.75"/></svg></div>${why}`}
         <div class="row"><button class="btn main pulse" data-act="new">Neue Partie</button>${won ? '<button class="btn" data-act="endless">Endlos weiter</button>' : ''}<button class="btn" data-act="quit">Zum Titel</button></div></div>`);
     },
     /** Something broke: the game is paused, the save is safe. */

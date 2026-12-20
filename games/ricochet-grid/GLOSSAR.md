@@ -43,3 +43,9 @@
 | Tresor | Archiv-Eintrag. Öffnet die legendären Module im Shop. |
 | Endlos | Die Partie nach dem Sieg in Welle 20. Sie endet erst, wenn der Kern fällt. |
 | Sold | Licht nach jeder Welle (Knoten im Ast Wirtschaft). |
+| Zielen | In der Werkstatt an einer Einheit ziehen. Die Bahn folgt dem Finger. |
+| Schnippen | In der Welle eine Einheit berühren und ziehen. Loslassen gibt die neue Richtung und einen Schub. Kostet 1 Fokus. |
+| Fokus | Drei Speicher unter dem Kern. Ein Schnipp kostet einen. Zeit und Treffer laden sie. |
+| Kern-Puls | Tipp auf den Kern: Schockwelle, die Gegner trifft und zurückwirft. Lädt 20 Sekunden. |
+| Rolle | Aufgabe einer Einheit: Nahschutz, Fläche, Jäger oder Wirtschaft. Steht als Zeichen auf der Shop-Karte. |
+| Passt | Marke im Shop (Welle 1–5): das Angebot, das deinem Bau jetzt am meisten hilft. |

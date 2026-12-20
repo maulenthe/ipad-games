@@ -1,4 +1,4 @@
-// Setting things by hand in the workshop: start of a unit (tree node "Leitstand") and mirror walls.
+// Setting things by hand in the workshop: aim of every unit, start point (tree node "Leitstand") and mirror walls.
 import { CONFIG } from '../config.js';
 import { placeAtHome } from './state.js';
 import { placeable } from './mods.js';
@@ -9,17 +9,19 @@ const CX = W / 2, CY = H / 2;
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 
 /**
- * Sets the start of the unit `id`. Bouncers take a point (x, y) and a direction `a` (either may be undefined);
- * units on a ring, an axis or the figure of eight turn towards the point (their path is fixed around the core).
- * Only the first units in the list are free – two per level of the Leitstand.
+ * Aims the unit `id`. Bouncers take a direction `a` and – when the Leitstand has freed them (the first units in the
+ * list, two per level) – a start point (x, y). Units on a ring, an axis or the figure of eight turn towards the
+ * point (their path is fixed around the core).
  */
 export function placeUnit(state, id, x, y, a) {
   const at = state.units.findIndex(u => u.id === id);
-  if (at < 0 || at >= placeable(state)) return false;
+  if (at < 0) return false;
   const u = state.units[at], def = CONFIG.units[u.type], area = CONFIG.homeArea;
   const hasPoint = Number.isFinite(x) && Number.isFinite(y);
   if (def.path === 'bounce') {
-    if (hasPoint) { u.hx = clamp(x, W * area.side, W * (1 - area.side)); u.hy = clamp(y, H * area.top, H * area.bottom); }
+    const free = hasPoint && at < placeable(state);
+    if (!free && !Number.isFinite(a)) return false;
+    if (free) { u.hx = clamp(x, W * area.side, W * (1 - area.side)); u.hy = clamp(y, H * area.top, H * area.bottom); }
     if (Number.isFinite(a)) u.ha = a;
   } else if (hasPoint) {
     const ang = Math.atan2(y - CY, x - CX);

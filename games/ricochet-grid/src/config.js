@@ -2,7 +2,7 @@
 // Distances are field pixels (the field is 1200 × 840), speeds are pixels per second, times are seconds.
 
 export const CONFIG = {
-  version: '0.10.3',
+  version: '0.11.0',
   tickRate: 60,
 
   field: { w: 1200, h: 840, cell: 40 },
@@ -18,37 +18,37 @@ export const CONFIG = {
     // path: 'bounce' = straight line, reflects at the frame · 'orbit' = circle around the core ·
     //       'line' = through the core from frame to frame and back · 'eight' = figure of eight through the core
     // special = what tier IV adds (one sentence on the card).
-    runner: { name: 'Läufer', path: 'bounce', tags: ['abprall'], price: 8, r: 14, reach: 24, speed: 600, ram: 10,
+    runner: { name: 'Läufer', role: 'jagd', path: 'bounce', tags: ['abprall'], price: 8, r: 22, reach: 36, speed: 600, ram: 10,
       text: 'Rammt, was auf seiner Bahn liegt.', special: 'Nach jedem Abprall trifft er doppelt.' },
-    orbiter: { name: 'Orbiter', path: 'orbit', tags: ['orbit'], price: 10, r: 14, reach: 24, speed: 200, orbit: 104, ram: 10,
+    orbiter: { name: 'Orbiter', role: 'nah', path: 'orbit', tags: ['orbit'], price: 10, r: 22, reach: 36, speed: 200, orbit: 104, ram: 10,
       text: 'Kreist um den Kern und rammt.', special: 'Ein Zwilling kreist gegenüber.' },
-    gunner: { name: 'Schütze', path: 'bounce', tags: ['abprall', 'schuss'], price: 12, r: 14, reach: 0, speed: 120, ram: 0,
+    gunner: { name: 'Schütze', role: 'jagd', path: 'bounce', tags: ['abprall', 'schuss'], price: 12, r: 22, reach: 0, speed: 120, ram: 0,
       range: 250, fireEvery: 0.8, shot: 8, shotSpeed: 760,
       text: 'Feuert auf den nächsten Gegner.', special: 'Schüsse durchdringen zwei Gegner.' },
-    shuttle: { name: 'Pendler', path: 'line', tags: ['abprall'], price: 12, r: 14, reach: 18, speed: 760, ram: 8,
+    shuttle: { name: 'Pendler', role: 'jagd', path: 'line', tags: ['abprall'], price: 12, r: 22, reach: 28, speed: 760, ram: 8,
       text: 'Jagt durch die Mitte, hin und her.', special: 'Seine Achse brennt als Lichtwand.', burn: 5, wallLife: 1.4 },
-    tracer: { name: 'Spurleger', path: 'bounce', tags: ['abprall', 'spur'], price: 12, r: 14, reach: 0, speed: 340, ram: 0,
+    tracer: { name: 'Spurleger', role: 'flaeche', path: 'bounce', tags: ['abprall', 'spur'], price: 12, r: 22, reach: 0, speed: 340, ram: 0,
       burn: 14, wallLife: 5,
       text: 'Zieht eine Lichtwand. Sie brennt.', special: 'Wände stehen doppelt so lang.' },
-    splitter: { name: 'Splitter', path: 'bounce', tags: ['abprall', 'schuss'], price: 11, r: 14, reach: 24, speed: 420, ram: 4,
+    splitter: { name: 'Splitter', role: 'flaeche', path: 'bounce', tags: ['abprall', 'schuss'], price: 11, r: 22, reach: 36, speed: 420, ram: 4,
       fan: 7, fanSpread: 1.5, shot: 8, shotSpeed: 520, shotLife: 1,
       text: 'Jeder Abprall wirft sieben Splitter.', special: 'Splitter prallen einmal am Rand ab.' },
-    pulsar: { name: 'Pulsar', path: 'orbit', tags: ['orbit'], price: 13, r: 14, reach: 0, speed: 200, orbit: 190, ram: 0,
+    pulsar: { name: 'Pulsar', role: 'flaeche', path: 'orbit', tags: ['orbit'], price: 13, r: 22, reach: 0, speed: 200, orbit: 190, ram: 0,
       pulse: 5, pulseRadius: 120, pulseEvery: 1.6,
       text: 'Kreist weit und sendet Schockwellen.', special: 'Schockwellen bremsen 2 Sekunden.' },
-    lancer: { name: 'Lanze', path: 'line', diagonal: true, tags: ['abprall', 'schuss'], price: 13, r: 14, reach: 0, speed: 380, ram: 0,
+    lancer: { name: 'Lanze', role: 'flaeche', path: 'line', diagonal: true, tags: ['abprall', 'schuss'], price: 13, r: 22, reach: 0, speed: 380, ram: 0,
       beam: 9, beamLen: 520, beamEvery: 0.8,
       text: 'Pendelt schräg. Ihr Strahl durchdringt.', special: 'Strahl nach vorn und nach hinten.' },
-    weaver: { name: 'Weber', path: 'eight', tags: ['kern'], price: 14, r: 14, reach: 0, speed: 330, ram: 0,
+    weaver: { name: 'Weber', role: 'nah', path: 'eight', tags: ['kern'], price: 14, r: 22, reach: 0, speed: 330, ram: 0,
       cut: 7, eightW: 250, eightH: 150,
       text: 'Sein Faden zum Kern schneidet.', special: 'Ein zweiter Faden spiegelt den ersten.' },
-    hunter: { name: 'Jäger', path: 'bounce', tags: ['abprall'], price: 14, r: 14, reach: 24, speed: 340, ram: 9,
+    hunter: { name: 'Jäger', role: 'jagd', path: 'bounce', tags: ['abprall'], price: 14, r: 22, reach: 36, speed: 340, ram: 9,
       seek: 260, turn: 1.8,
       text: 'Lenkt auf Gegner in seiner Nähe.', special: 'Spürt doppelt so weit und wendet schneller.' },
-    anchor: { name: 'Anker', path: 'bounce', tags: ['kern'], price: 11, r: 14, reach: 0, speed: 24, ram: 0,
+    anchor: { name: 'Anker', role: 'nah', path: 'bounce', tags: ['kern'], price: 11, r: 22, reach: 0, speed: 24, ram: 0,
       field: 150, slow: [0.4, 0.5, 0.6, 0.7], fieldBurn: 5,
       text: 'Sein Feld bremst Gegner.', special: 'Das Feld brennt.' },
-    collector: { name: 'Sammler', path: 'bounce', tags: ['abprall', 'licht'], price: 10, r: 14, reach: 24, speed: 400, ram: 3,
+    collector: { name: 'Sammler', role: 'licht', path: 'bounce', tags: ['abprall', 'licht'], price: 10, r: 22, reach: 36, speed: 400, ram: 3,
       collect: 130, bonus: [0.25, 0.4, 0.55, 0.7],
       text: 'Sammelt weit und mehrt das Licht.', special: 'Die Nachlese zählt voll.' },
   },
@@ -67,56 +67,58 @@ export const CONFIG = {
   shotLife: 0.6,
 
   enemies: {
-    runner: { name: 'Läufer', hp: 8, speed: 30, r: 9, hit: 4, light: 1, lightChance: 1 },
-    brute: { name: 'Brocken', hp: 48, speed: 16, r: 17, hit: 10, light: 4, lightChance: 1, late: 0.3 },
-    swarm: { name: 'Schwarm', hp: 2, speed: 24, r: 5, hit: 2, light: 1, lightChance: 0.3 },
+    runner: { name: 'Läufer', hp: 8, speed: 30, r: 14, hit: 4, light: 1, lightChance: 1 },
+    brute: { name: 'Brocken', hp: 48, speed: 16, r: 27, hit: 10, light: 4, lightChance: 1, late: 0.3 },
+    swarm: { name: 'Schwarm', hp: 2, speed: 24, r: 8, hit: 2, light: 1, lightChance: 0.3 },
     // Teiler: breaks into two halves that walk on.
-    divider: { name: 'Teiler', hp: 16, speed: 22, r: 12, hit: 5, light: 1, lightChance: 1, split: 'half', splitGap: 14 },
-    half: { name: 'Hälfte', hp: 6, speed: 34, r: 7, hit: 2, light: 1, lightChance: 0.5 },
+    divider: { name: 'Teiler', hp: 16, speed: 22, r: 19, hit: 5, light: 1, lightChance: 1, split: 'half', splitGap: 14 },
+    half: { name: 'Hälfte', hp: 6, speed: 34, r: 11, hit: 2, light: 1, lightChance: 0.5 },
     // Schildträger: blows from the front lose most of their force (blow against its walking direction).
-    shield: { name: 'Schildträger', hp: 18, speed: 22, r: 11, hit: 6, light: 2, lightChance: 1, shield: 0.8, front: -0.25, late: 0.3 },
+    shield: { name: 'Schildträger', hp: 18, speed: 22, r: 18, hit: 6, light: 2, lightChance: 1, shield: 0.8, front: -0.25, late: 0.3 },
     // Springer: leaps over walls of light and mirror walls (nothing on the ground stops it).
-    jumper: { name: 'Springer', hp: 7, speed: 38, r: 8, hit: 4, light: 1, lightChance: 1, leap: true },
+    jumper: { name: 'Springer', hp: 7, speed: 38, r: 13, hit: 4, light: 1, lightChance: 1, leap: true },
     // Löscher: puts out every wall of light in its reach.
-    eraser: { name: 'Löscher', hp: 22, speed: 18, r: 13, hit: 5, light: 3, lightChance: 1, erase: 95, late: 0.25 },
+    eraser: { name: 'Löscher', hp: 22, speed: 18, r: 21, hit: 5, light: 3, lightChance: 1, erase: 95, late: 0.25 },
     // Störer: units in its reach lose most of their speed.
-    jammer: { name: 'Störer', hp: 20, speed: 20, r: 12, hit: 5, light: 3, lightChance: 1, jam: 130, late: 0.25 },
+    jammer: { name: 'Störer', hp: 20, speed: 20, r: 19, hit: 5, light: 3, lightChance: 1, jam: 130, late: 0.25 },
     // Dieb: walks to lying light, takes up to `bag` pieces and flees to the frame. Its loot falls when it dies.
-    thief: { name: 'Dieb', hp: 14, speed: 62, r: 9, hit: 2, light: 1, lightChance: 1, bag: 4, late: 0.45 },
+    thief: { name: 'Dieb', hp: 14, speed: 62, r: 14, hit: 2, light: 1, lightChance: 1, bag: 4, late: 0.45 },
     // Elite: large and slow; its light always falls (it is not part of the wave budget).
-    elite: { name: 'Elite', rose: true, hp: 110, speed: 13, r: 22, hit: 16, light: 9, lightChance: 1, bonus: true, late: 0.4 },
+    elite: { name: 'Elite', rose: true, hp: 110, speed: 13, r: 35, hit: 16, light: 9, lightChance: 1, bonus: true, late: 0.4 },
     // Boss of wave 10: charges from frame to frame, calls a swarm at every stop.
-    ram: { name: 'Rammbock', boss: true, rose: true, hp: 260, speed: 0, charge: 250, r: 36, hit: 4, light: 20, lightChance: 1,
+    ram: { name: 'Rammbock', boss: true, rose: true, hp: 260, speed: 0, charge: 250, r: 50, hit: 4, light: 20, lightChance: 1,
       wait: 1.6, miss: 230, missStep: 70, call: 'swarm', callCount: 10 },
     // Boss of wave 20: a core of its own. It circles the core and spirals in; its satellites take most of every blow;
     // at each quarter of its life the frame closes in by one step and the satellites return.
-    anticore: { name: 'Gegen-Kern', boss: true, rose: true, hp: 1300, speed: 0, r: 34, hit: 60, light: 30, lightChance: 1,
+    anticore: { name: 'Gegen-Kern', boss: true, rose: true, hp: 1300, speed: 0, r: 48, hit: 60, light: 30, lightChance: 1,
       hold: 330, sink: 2.7, turn: 0.16, sats: 3, satRing: 62, satTurn: 1.5, guarded: 0.3, stages: 3,
       callEvery: 5, call: ['runner', 'swarm', 'half'], callCount: 6 },
-    sat: { name: 'Trabant', rose: true, hp: 30, speed: 34, r: 8, hit: 5, light: 0, lightChance: 0 },
+    sat: { name: 'Trabant', rose: true, hp: 30, speed: 34, r: 13, hit: 5, light: 0, lightChance: 0 },
   },
   shrink: 55,           // Gegen-Kern: every stage moves the frame in by this much on all four sides
   jamShare: 0.45,       // units in reach of a Störer keep this share of their speed
   swarmClump: 6,        // swarm enemies arrive in clumps of this size
   swarmSpread: 34,      // radius of one clump
-  hpGrowth: 0.06,       // enemy life grows by this share per wave after wave 1 …
-  hpGrowth2: 0.009,     // … plus this share times the square of the waves passed
-  speedGrowth: 0.005,   // enemies walk faster by this share per wave after wave 1
+  hpGrowth: 0.1,       // enemy life grows by this share per wave after wave 1 …
+  hpGrowth2: 0.025,     // … plus this share times the square of the waves passed
+  speedGrowth: 0.009,   // enemies walk faster by this share per wave after wave 1
   bossGrowth: 0.5,      // bosses use this share of the growth (their life is set by hand)
   slowShare: 0.5,       // pulsar IV: enemies walk at this share of their speed …
   slowTime: 2,          // … for this many seconds
 
   // One row per wave: spawn window in seconds, edges (N E S W), enemies by type.
   waveTable: [
-    { win: 16, edges: 'W', mix: { runner: 7 } },
-    { win: 18, edges: 'WE', mix: { runner: 11 } },
-    { win: 20, edges: 'N', mix: { runner: 8, swarm: 12 } },
-    { win: 22, edges: 'WE', mix: { runner: 12, brute: 2 } },
-    { win: 24, edges: 'NS', mix: { runner: 10, swarm: 18, brute: 1 } },
-    { win: 26, edges: 'NEW', mix: { runner: 16, divider: 3 } },
-    { win: 28, edges: 'ESW', mix: { runner: 12, swarm: 30, brute: 3, jumper: 4 } },
-    { win: 30, edges: 'NESW', mix: { runner: 18, shield: 4, brute: 2, thief: 1 } },
-    { win: 32, edges: 'NESW', mix: { runner: 16, swarm: 42, divider: 6, brute: 3, jammer: 2 } },
+    // hp / rush / hit: the first waves bring more enemies that are weaker and faster and hurt the core less
+    // (there is something to hit from second 3, and a beginner survives his first mistakes).
+    { win: 9, edges: 'WE', mix: { runner: 14 }, hp: 0.6, rush: 1.5, hit: 0.5 },
+    { win: 14, edges: 'NS', mix: { runner: 20, swarm: 12 }, hp: 0.65, rush: 1.35, hit: 0.5 },
+    { win: 18, edges: 'NEW', mix: { runner: 20, swarm: 30 }, hp: 0.7, rush: 1.2, hit: 0.75 },
+    { win: 22, edges: 'WE', mix: { runner: 26, brute: 4 }, hp: 0.75 },
+    { win: 24, edges: 'NSW', mix: { runner: 20, swarm: 48, brute: 3 }, hp: 0.75 },
+    { win: 26, edges: 'NEW', mix: { runner: 34, divider: 7 }, hp: 0.8 },
+    { win: 28, edges: 'ESW', mix: { runner: 16, swarm: 42, brute: 4, jumper: 6 } },
+    { win: 30, edges: 'NESW', mix: { runner: 26, shield: 6, brute: 3, thief: 1 } },
+    { win: 32, edges: 'NESW', mix: { runner: 22, swarm: 54, divider: 8, brute: 4, jammer: 2 } },
     { win: 34, edges: 'NESW', mix: { ram: 1, runner: 16, swarm: 30 } },
     { win: 34, edges: 'NS', mix: { runner: 24, shield: 8, brute: 5, eraser: 2, thief: 2 } },
     { win: 36, edges: 'NESW', mix: { runner: 26, swarm: 70, divider: 10, jumper: 8, elite: 1 } },
@@ -207,7 +209,7 @@ export const CONFIG = {
   rarity: [{ base: 100, perWave: 0 }, { base: 14, perWave: 4 }, { base: -6, perWave: 2 }, { base: -12, perWave: 1.5 }],
   bounce: { shockRadius: 70, boostTime: 1, dynamoEvery: 20, afterLife: 1, stackMax: 4,
     twinSpread: 0.45, twinSpeed: 460, twinLife: 0.7 },
-  core: { r: 30, hp: 100, thornsRadius: 150, surgeBelow: 0.3, reviveShare: 0.25, reviveBlast: 80, reviveRadius: 320 },
+  core: { r: 38, hp: 100, thornsRadius: 150, surgeBelow: 0.3, reviveShare: 0.25, reviveBlast: 80, reviveRadius: 320 },
   edgeBand: 130,        // module "Goldrand": this close to the frame counts as "at the rim"
 
   // Level-up: collected light is experience. Level n costs base + step × n. Each level: 1 of 3 cards, free.
@@ -234,7 +236,7 @@ export const CONFIG = {
     branches: {
       bahn: { name: 'Bahn', nodes: [
         { id: 'tempo', name: 'Tempo', fx: 'speed.all', step: 0.04, pct: true, text: 'Tempo aller Einheiten' },
-        { id: 'leit', name: 'Leitstand', fx: 'place', step: 2, text: 'Einheiten frei setzbar' },
+        { id: 'leit', name: 'Leitstand', fx: 'place', step: 2, text: 'Start frei setzen, Vorschau +2 Abpraller' },
         { id: 'sog', name: 'Sog', fx: 'collect', step: 0.15, pct: true, text: 'Sammel-Radius' },
         { id: 'bande', name: 'Banden', fx: 'walls', step: 1, text: 'Spiegelwände im Feld' },
         { id: 'prall', name: 'Abprall-Kraft', fx: 'dmg.abprall', step: 0.06, pct: true, text: 'Schaden der Abpraller' },
@@ -328,12 +330,54 @@ export const CONFIG = {
   // Picture: device pixel ratios the canvas may use, best first. When a wave runs slower than `slow` ms per frame
   // for `frames` frames in a row, the canvas steps down once (60 FPS goes before sharpness).
   render: { sharp: [2, 1.5, 1], slow: 21, frames: 90 },
-  // Guided first run: one sentence per workshop before waves 1–3 (path, shop, merging), shown at the thing itself.
-  guide: [
-    'Deine Einheit jagt auf dieser Bahn. Was sie trifft, fällt.',
-    'Kaufe eine zweite Bahn. Licht ist knapp.',
-    'Zwei gleiche Einheiten verschmelzen zur nächsten Stufe.',
-  ],
+  // Focus: three stores at the core. One flick costs one; kills and time fill them again.
+  focus: { max: 3, perSecond: 0.16, perKill: 0.02 },
+  // Flick (in a wave): touch a unit and drag. While the finger holds, time runs at `slow` (it eases in by `ease` per tick,
+  // and lets go by itself after `hold` seconds). Letting go sets the new course and gives a push: `time` seconds of
+  // `speed` × pace and `dmg` × damage. `catch` = how far from a unit a finger still takes it, `min` = shortest drag that counts (field px).
+  flick: { slow: 0.15, ease: 0.3, hold: 4, time: 1.2, speed: 1.6, dmg: 2.5, catch: 90, min: 26 },
+  // Core pulse: a tap on the core throws back and hurts every enemy within `radius`. Damage grows with the wave.
+  pulse: { radius: 240, dmg: 12, growth: 0.15, push: 170, pushTime: 0.25, cooldown: 20 },
+  // Aiming in the workshop: bounces the path preview shows (the Leitstand adds one per freed unit).
+  aim: { bounces: 3, catch: 70 },
+  // First run ever: one thing at a time. A part opens with the wave named here (99 = not in the first run).
+  intro: { shop: 2, cards: 3, mods: 3, tree: 5, wager: 99, bands: 99 },
+  // Roles of the units (the sign on every shop card). `need` = the order in which a young board misses them.
+  roles: {
+    nah: { name: 'Nahschutz' }, flaeche: { name: 'Fläche' }, jagd: { name: 'Jäger' }, licht: { name: 'Wirtschaft' },
+  },
+  roleNeed: ['jagd', 'nah', 'flaeche', 'licht'],
+  menuRuns: 3,          // the title shows cores, danger and archive after the first win or this many runs
+  fitUntil: 5,          // waves 1–5: one offer carries the mark "passt"
+  // End screen: every edge has this many sections that remember the damage that came through them.
+  leakParts: 3,
+  advice: {
+    runner: 'Läufer kommen in Reihen: Lege eine Bahn quer durch ihren Weg.',
+    swarm: 'Schwärme brauchen Fläche: Spurleger, Splitter oder Pulsar.',
+    brute: 'Brocken halten viel aus: Verschmilz eine Einheit und schnippe sie hinein.',
+    divider: 'Teiler zerfallen: Halte den Kern-Puls für die Hälften bereit.',
+    half: 'Teiler zerfallen: Halte den Kern-Puls für die Hälften bereit.',
+    shield: 'Schilde halten vorn: Triff Schildträger von hinten.',
+    jumper: 'Springer überspringen Bahnen: Ein Orbiter am Kern fängt sie.',
+    eraser: 'Löscher löschen Lichtwände: Schnippe eine Einheit zuerst auf sie.',
+    jammer: 'Störer bremsen Einheiten: Triff sie aus der Ferne.',
+    thief: 'Diebe sind schnell: Sammle Licht früh ein.',
+    elite: 'Die Elite ist zäh: Spare Fokus und Kern-Puls für sie.',
+    ram: 'Der Rammbock zeigt seine Bahn: Räume den Schwarm mit dem Kern-Puls.',
+    anticore: 'Der Gegen-Kern hat Trabanten: Schnippe zuerst auf sie.',
+    sat: 'Der Gegen-Kern hat Trabanten: Schnippe zuerst auf sie.',
+  },
+  // Guided first run: one short sentence at the thing itself. The player makes every gesture once.
+  guide: {
+    aim: 'Zieh an der Einheit: Du zielst.',
+    go: 'Starte die Welle.',
+    flick: 'Berühre die Einheit und zieh: Schnippen.',
+    pulse: 'Tippe auf den Kern: Kern-Puls.',
+    shop: 'Kaufe eine zweite Bahn.',
+    mods: 'Neu: Module. Sie ändern Regeln.',
+    merge: 'Zwei gleiche verschmelzen.',
+    tree: 'Neu: der Baum. Dauerhafte Stärke.',
+  },
   // Title screen: a quiet show match behind the title.
   demo: { units: ['runner', 'orbiter', 'gunner', 'runner'], wave: 4 },
   save: { slug: 'ricochet-grid' },

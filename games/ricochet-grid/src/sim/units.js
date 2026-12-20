@@ -1,7 +1,7 @@
 // What units do in one tick: move on their path, hit, shoot, burn, collect.
 import { CONFIG } from '../config.js';
 import { emit } from './events.js';
-import { lineReach, eightPoint } from './state.js';
+import { lineReach, eightPoint, equip } from './state.js';
 import { hurt } from './enemies.js';
 import { random } from '../engine/rng.js';
 
@@ -91,16 +91,18 @@ export function moveUnit(state, u, slot) {
   u.px = u.x; u.py = u.y;
   // Schwungrad: a short push after every bounce. A Störer nearby takes most of the speed.
   let push = u.boost > 0 ? (u.boost--, 1 + rt.m.bounceBoost) : 1;
+  // Flicked by the player: faster and harder until the push runs out.
+  if (u.kick > 0) { push *= CONFIG.flick.speed; if (--u.kick === 0) equip(u, rt.m); }
   rt.jammed[slot] = 0;
   for (let j = 0; j < rt.jamN; j++) {
     const dx = rt.jams[j * 2] - u.x, dy = rt.jams[j * 2 + 1] - u.y;
     if (dx * dx + dy * dy < JAM2) { rt.jammed[slot] = 1; push *= CONFIG.jamShare; break; }
   }
   if (def.path === 'orbit') {
-    u.oa += (u.spd / u.orbit) * push * DT;
+    u.oa += u.dir * (u.spd / u.orbit) * push * DT;
     u.x = CX + Math.cos(u.oa) * u.orbit;
     u.y = CY + Math.sin(u.oa) * u.orbit;
-    u.ang = u.oa + Math.PI / 2;
+    u.ang = u.oa + u.dir * Math.PI / 2;
   } else if (def.path === 'line') {
     const I = rt.inset, reach = lineReach(u, I);
     u.s += u.dir * u.spd * push * DT;
@@ -117,8 +119,9 @@ export function moveUnit(state, u, slot) {
   } else if (def.path === 'eight') {
     // Constant speed along the curve: the angle advances by speed / |dP/dt|.
     const dx = -Math.sin(u.oa) * def.eightW, dy = Math.cos(2 * u.oa) * def.eightH * 2;
-    u.oa += (u.spd * push / Math.max(40, Math.hypot(dx, dy))) * DT;
+    u.oa += u.dir * (u.spd * push / Math.max(40, Math.hypot(dx, dy))) * DT;
     eightPoint(u, u.oa);
+    if (u.dir < 0) u.ang += Math.PI;
   } else {
     const side = advance(u, state, push);
     if (side >= 0) bounced(state, u, slot, side, touch.x, touch.y, touch.wall);

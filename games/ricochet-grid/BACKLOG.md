@@ -2,14 +2,16 @@
 
 ## Jetzt
 
-**Übergabenotiz (RG-Lead, 20.12., 09:00):** v0.10.3. Die Versions-Leiter aus `VISION.md` ist durchgebaut (12 Einheiten, 43 Module, 10 Gegner + 2 Bosse, 6 Kerne, Gefahr 0–5, Archiv, Endlos, geführte erste Partie). Kein offener Auftrag. Der Powersprint endet 20.12., 09:00: danach gilt der ENTWICKLUNGSSTOPP.
-Letzte Session (v0.10.3), Befund aus dem Bild der Werkstatt in Welle 11: Bei vollem Feld sahen neue Einheiten aus wie „zu teuer“. Jetzt trennt die Karte beide Gründe (`boardBlock` in `sim/shop.js`: `slots`, `done`; Klasse `.blocked` neben `.poor`), ein Tipp lässt die Plätze orange aufleuchten (`ui.deny`).
-Aufbau: Zahlen laufen über `state.rt.m` (`sim/mods.js` `recalc`: Kern + Archiv + Module + Karten + Sets + Baum). Wellen: `waveDef(wave, danger)` (`sim/waves.js`). Dauer-Fortschritt: `sim/meta.js`. `SAVE_VERSION` 7.
-Balance (32 Seeds, `tests/balance.test.js`, `tests/meta.test.js`), unverändert: passiv fällt W4–5; Zufalls-Bot gewinnt nie; guter Bot gewinnt 9/32 mit Median 35 Integrität, verliert Gefahr 3. Hebel: `hpGrowth2`, `speedGrowth` (sehr stark), `waveTable`, `coreGun`.
-Offen aus der Sicht: Der Shop bietet weiter Einheiten an, die das volle Feld nicht nimmt (in Welle 11 oft 1–2 von 4 Karten). Das ist gewollt hart (verkaufen oder würfeln), aber Mauritz soll es am Gerät beurteilen → RG-007.
-Bildrate (Chromium ohne Grafikkarte, 250 Gegner): Bild 19 FPS doppelte, 44 FPS einfache Auflösung (`config.render` schaltet von selbst). **Am iPad nicht gemessen.** Schrift am iPad („Avenir Next“) hat andere Breiten: Karten bei fünf Angeboten am Gerät ansehen.
-`npm test` für alle Spiele dauert 11 Minuten: während der Arbeit nur `node --test "games/ricochet-grid/tests/*.test.js"` (17 s).
+**Übergabenotiz (RG-Lead, 20.12., M1):** v0.11.0 „Ich spiele“. Neu: Zielen in der Werkstatt (`place` für jede Einheit, `sim/place.js`), Schnippen und Kern-Puls in der Welle (`sim/play.js`: `grab`, `flick`, `drop`, `pulse` über `applyAction`), Zeitlupe als Faktor im Sim-Schritt (`rt.pace`, `rt.clock` in `step()`; das Bild blendet mit `rt.clock`).
+Erste Partie: `state.intro` + `unlocked(state, was)` (`CONFIG.intro`); Titel: `menuOpen(meta)`. Gesten-Lektionen (`lesson()` in `main.js`) halten die Welle an, bis der Spieler schnippt bzw. den Kern-Puls zündet. Kaufhilfe: `fitOffer` (`sim/shop.js`). Endbild: `stats.leak` (12 Rand-Abschnitte), `stats.by`. `SAVE_VERSION` 8.
+Balance (32 Seeds, Bot `goodBot` + `pilot` = eine Geste je 1,5 s): passiv fällt W4; nur schnippen ohne Kauf W6–8; guter Bot mit Händen 16/32, ohne Hände 5/32; Gefahr 3: 4/12, Gefahr 5: 0/12. Hebel: `hpGrowth2`, `speedGrowth`, `flick.dmg`, `focus.perSecond`.
+Offen: Siege sind noch nicht knapp (Median 78 Integrität) → RG-016. Zielen/Schnippen nur in Chromium mit künstlichen Touch-Ereignissen geprüft, nicht am iPad → RG-015. Kein Ton (kommt als eigenes Paket).
+Tests: `node --test "games/ricochet-grid/tests/*.test.js"` (40 s), Abnahme-Skript siehe Bericht.
 
+- RG-015 Gefühl am iPad: Fang-Feld (90 Feld-px), Zeitlupe 15 %, kürzester Zug 26 px, Finger verdeckt die Einheit? Nach Rückmeldung von Mauritz einstellen (`CONFIG.flick`)
+- RG-016 Siege knapper machen (Median unter 50 Integrität), Gefahr 1–5 für Spieler mit Händen neu staffeln
+- RG-017 Ton (erzeugte Klänge): Abprall, Schnipp, Kern-Puls, Treffer – eigenes Paket, Regel „kein Audio“ ist für RG aufgehoben (Gesellschafter 20.12.)
+- RG-018 Radius von Orbiter und Pulsar beim Zielen einstellbar (heute: Lage auf dem Ring)
 - RG-006 Bildrate am iPad messen (Welle 18–20, Endlos ab Welle 25); bei unter 60 FPS: Bloom-freie Sprites für Schwarm, Wände als ein Pfad je Einheit
 - RG-007 Balance nach der ersten Rückmeldung von Mauritz (Gefahr 0 in 3–6 Versuchen?), Bot je Kern
 - RG-008 Werkstatt: Wörter je Bild unter 60 halten (Stand: 53 in Welle 1, 57 in Welle 2)
@@ -35,4 +37,5 @@ Bildrate (Chromium ohne Grafikkarte, 250 Gegner): Bild 19 FPS doppelte, 44 FPS e
 - RG-011 Leitstand dreht die Acht des Webers, `SAVE_VERSION` 7 (v0.10.0)
 - RG-012 Fünf Angebote im Shop ohne abgeschnittene Karten, Smoke prüft alle 55 Karten (v0.10.1)
 - RG-013 Lichtwelle an Bande und Innenring statt am falschen Ort (v0.10.2)
+- M1 „Ich spiele“: Zielen, Schnippen, Kern-Puls, schrittweise freischalten, Kaufhilfe, größer und voller, warum verloren (v0.11.0)
 - RG-014 Volles Feld: Karte nennt „Plätze voll“ statt durchgestrichenem Preis, Plätze antworten auf den Tipp (v0.10.3)

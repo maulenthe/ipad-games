@@ -2,7 +2,7 @@
 // drawing a line three times with 'lighter' – no shadowBlur and no filter inside the frame loop (ART.md).
 import { CONFIG } from './config.js';
 import { THEME } from './theme.js';
-import { UNIT_GLYPH, ENEMY_GLYPH, ENEMY_LINE, KEY_GLYPH, MOD_GLYPH, NODE_GLYPH, CORE_MARK, ARCHIVE_GLYPH, hexagon, tierMarks } from './glyphs.js';
+import { ROLE_GLYPH, UNIT_GLYPH, ENEMY_GLYPH, ENEMY_LINE, KEY_GLYPH, MOD_GLYPH, NODE_GLYPH, CORE_MARK, ARCHIVE_GLYPH, hexagon, tierMarks } from './glyphs.js';
 import { advance, touch } from './sim/units.js';
 import { placeable } from './sim/mods.js';
 import { nodeInfo } from './sim/tree.js';
@@ -25,15 +25,18 @@ const COUNTER_X = W - 64, COUNTER_Y = 54;      // where the light counter of the
 const NUM_FONT = `300 20px ${THEME.fontNum}`;
 const NUM_TEXT = Array.from({ length: 100 }, (_, i) => `+${i}`); // no string is built per frame
 const numText = (v) => NUM_TEXT[v < 100 ? v | 0 : 99];
-export const HANDLE = 64;          // distance of the aim handle from a unit (Leitstand)
+export const HANDLE = 84;          // distance of the aim handle from a unit (Leitstand)
+const ZOOM = CONFIG.units.runner.r / 14; // signs of the units are drawn this much larger than their 24 px raster
+const CORE = CONFIG.core.r, RING = CORE + 16, P = CONFIG.pulse, F = CONFIG.flick;
 
 /**
- * First bounces of a bouncer from its home, with the same code the sim moves it (frame, mirror walls, inner ring).
+ * First bounces of a bouncer, with the same code the sim moves it (frame, mirror walls, inner ring).
+ * From its home by default, or from (x, y) in direction `a` (a flick in a wave).
  * Fills `path` with x/y pairs, returns the number of points.
  */
-export function previewPath(u, state, bounces = 3) {
-  ghost.type = u.type; ghost.x = u.hx; ghost.y = u.hy;
-  ghost.vx = Math.cos(u.ha) * u.spd; ghost.vy = Math.sin(u.ha) * u.spd;
+export function previewPath(u, state, bounces = 3, x = u.hx, y = u.hy, a = u.ha) {
+  ghost.type = u.type; ghost.x = x; ghost.y = y;
+  ghost.vx = Math.cos(a) * u.spd; ghost.vy = Math.sin(a) * u.spd;
   let n = 0, done = 0, stub = 0;
   const bent = !!state.rt.m.curve; // a curved course needs points between the bounces
   marks.fill(0);
@@ -55,12 +58,13 @@ export function createRenderer(canvas) {
   let sprites = null;
   const view = { x: 0, y: 0, w: 0, h: 0, scale: 1 }; // field rectangle in CSS px (for the DOM layer)
 
-  function sprite(half, line, color, hot, draw, blur = 12) {
+  function sprite(half, line, color, hot, draw, blur = 12, zoom = 1) {
+    half *= zoom; line /= zoom;
     const px = Math.ceil(half * 2 * k);
     const c = document.createElement('canvas');
     c.width = c.height = px;
     const g = c.getContext('2d');
-    g.translate(px / 2, px / 2); g.scale(k, k);
+    g.translate(px / 2, px / 2); g.scale(k * zoom, k * zoom);
     g.lineJoin = g.lineCap = 'round';
     g.strokeStyle = color; g.lineWidth = line; g.shadowColor = color;
     g.beginPath(); draw(g);
@@ -72,8 +76,8 @@ export function createRenderer(canvas) {
 
   function buildSprites() {
     const s = { unit: {}, enemy: {}, flash: {}, tier: [] };
-    for (let t = 2; t <= CONFIG.tier.max; t++) s.tier[t] = sprite(18, 2, THEME.ion, THEME.ionHot, (g) => tierMarks(g, t));
-    for (const t of Object.keys(UNIT_GLYPH)) s.unit[t] = sprite(28, 2.2, THEME.ion, THEME.ionHot, UNIT_GLYPH[t]);
+    for (let t = 2; t <= CONFIG.tier.max; t++) s.tier[t] = sprite(18, 2.6, THEME.ion, THEME.ionHot, (g) => tierMarks(g, t), 12, ZOOM);
+    for (const t of Object.keys(UNIT_GLYPH)) s.unit[t] = sprite(28, 3, THEME.ion, THEME.ionHot, UNIT_GLYPH[t], 14, ZOOM);
     for (const t of Object.keys(ENEMY_GLYPH)) {
       const r = CONFIG.enemies[t].r;
       const boss = CONFIG.enemies[t].rose; // rose = elite and bosses only
@@ -82,7 +86,7 @@ export function createRenderer(canvas) {
       s.enemy[t] = sprite(half, ENEMY_LINE[t], boss ? THEME.rose : THEME.ember, boss ? '#ffd0e2' : THEME.emberHot, (g) => ENEMY_GLYPH[t](g, r), blur);
       s.flash[t] = sprite(half, ENEMY_LINE[t] + 1, '#ffffff', '#ffffff', (g) => ENEMY_GLYPH[t](g, r), blur);
     }
-    s.shard = sprite(12, 1.6, THEME.volt, '#fff6d0', (g) => { g.moveTo(0, -5); g.lineTo(3.6, 0); g.lineTo(0, 5); g.lineTo(-3.6, 0); g.closePath(); });
+    s.shard = sprite(12, 2.2, THEME.volt, '#fff6d0', (g) => { g.moveTo(0, -5); g.lineTo(3.6, 0); g.lineTo(0, 5); g.lineTo(-3.6, 0); g.closePath(); }, 12, 1.5);
     s.spark = sprite(16, 3, THEME.ionHot, '#ffffff', (g) => { g.moveTo(0, 0); g.lineTo(0.01, 0); });
     return s;
   }
@@ -211,13 +215,13 @@ export function createRenderer(canvas) {
   }
 
   function drawCore(state, fx, time) {
-    const r = CONFIG.core.r;
+    const r = CORE;
     const breath = 0.5 + 0.5 * Math.sin((time * TAU) / 3);
     const dead = state.phase === 'lost';
     if (!dead) { // the mark of the core breathes (Prisma: a small hexagon, as before)
       ctx.beginPath();
       if (state.kind === 'prisma') hexagon(ctx, CX, CY, r * (0.42 + 0.1 * breath));
-      else { const z = 2 + 0.25 * breath; ctx.translate(CX, CY); ctx.scale(z, z); CORE_MARK[state.kind](ctx); ctx.setTransform(k, 0, 0, k, ox, oy); }
+      else { const z = 2.5 + 0.3 * breath; ctx.translate(CX, CY); ctx.scale(z, z); CORE_MARK[state.kind](ctx); ctx.setTransform(k, 0, 0, k, ox, oy); }
       ctx.strokeStyle = THEME.ion; ctx.globalAlpha = 0.25 + 0.35 * breath; ctx.lineWidth = 1.5; ctx.stroke();
       ctx.globalAlpha = 1;
     }
@@ -227,18 +231,34 @@ export function createRenderer(canvas) {
     const alive = Math.ceil((state.core.hp / state.core.maxHp) * SEGMENTS), gap = 0.07, span = TAU / SEGMENTS;
     ctx.lineWidth = 3;
     ctx.beginPath();
-    for (let i = alive; i < SEGMENTS; i++) { const a = -Math.PI / 2 + i * span; ctx.moveTo(CX + Math.cos(a + gap) * 46, CY + Math.sin(a + gap) * 46); ctx.arc(CX, CY, 46, a + gap, a + span - gap); }
+    for (let i = alive; i < SEGMENTS; i++) { const a = -Math.PI / 2 + i * span; ctx.moveTo(CX + Math.cos(a + gap) * RING, CY + Math.sin(a + gap) * RING); ctx.arc(CX, CY, RING, a + gap, a + span - gap); }
     ctx.strokeStyle = fx.coreHit < 0.4 ? THEME.ember : THEME.gridHi;
     ctx.globalAlpha = fx.coreHit < 0.4 ? 1 - fx.coreHit / 0.5 : 1; ctx.stroke(); ctx.globalAlpha = 1;
     ctx.beginPath();
-    for (let i = 0; i < alive; i++) { const a = -Math.PI / 2 + i * span; ctx.moveTo(CX + Math.cos(a + gap) * 46, CY + Math.sin(a + gap) * 46); ctx.arc(CX, CY, 46, a + gap, a + span - gap); }
-    glowStroke(THEME.ion, THEME.ion, 2.4, alive <= SEGMENTS * 0.3 ? 0.65 + 0.35 * Math.sin(time * 9) : 0.9);
+    for (let i = 0; i < alive; i++) { const a = -Math.PI / 2 + i * span; ctx.moveTo(CX + Math.cos(a + gap) * RING, CY + Math.sin(a + gap) * RING); ctx.arc(CX, CY, RING, a + gap, a + span - gap); }
+    glowStroke(THEME.ion, THEME.ion, 3, alive <= SEGMENTS * 0.3 ? 0.65 + 0.35 * Math.sin(time * 9) : 0.9);
     // Shield: one short hot arc per hit it still takes this wave (in the workshop: per hit of the next wave).
     const shield = state.phase === 'wave' ? state.rt.shield : state.rt.m.shield || 0;
     if (shield > 0) {
       ctx.beginPath();
-      for (let i = 0; i < shield; i++) { const a = -Math.PI / 2 + (i - (shield - 1) / 2) * 0.5; ctx.moveTo(CX + Math.cos(a - 0.18) * 56, CY + Math.sin(a - 0.18) * 56); ctx.arc(CX, CY, 56, a - 0.18, a + 0.18); }
+      for (let i = 0; i < shield; i++) { const a = -Math.PI / 2 + (i - (shield - 1) / 2) * 0.5; ctx.moveTo(CX + Math.cos(a - 0.18) * (RING + 22), CY + Math.sin(a - 0.18) * (RING + 22)); ctx.arc(CX, CY, RING + 22, a - 0.18, a + 0.18); }
       glowStroke(THEME.ionHot, THEME.ionHot, 2, 0.9);
+    }
+    if (dead || state.demo) return;
+    // Core pulse: a thin ring fills while it loads; ready, it stands whole and breathes.
+    const load = state.phase === 'wave' ? 1 - state.rt.pulseCd / (P.cooldown * CONFIG.tickRate) : 1;
+    ctx.beginPath(); ctx.arc(CX, CY, RING + 11, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.001, load));
+    if (load >= 1) glowStroke(THEME.ion, THEME.ionHot, 1.6, 0.55 + 0.35 * breath);
+    else { ctx.strokeStyle = THEME.ionDim; ctx.lineWidth = 1.6; ctx.stroke(); }
+    // Focus: three strokes below the core, one per flick in store (the one that loads shows how far it is).
+    const focus = state.phase === 'wave' ? state.rt.focus : CONFIG.focus.max, no = fx.denied < 0.3;
+    for (let i = 0; i < CONFIG.focus.max; i++) {
+      const a = Math.PI / 2 + (1 - i) * 0.36, fill = clamp(focus - i, 0, 1);
+      ctx.beginPath(); ctx.arc(CX, CY, RING + 34, a - 0.14, a + 0.14);
+      ctx.strokeStyle = no ? THEME.ember : THEME.gridHi; ctx.lineWidth = 5; ctx.stroke();
+      if (fill <= 0) continue;
+      ctx.beginPath(); ctx.arc(CX, CY, RING + 34, a + 0.14 - 0.28 * fill, a + 0.14);
+      if (fill >= 1) glowStroke(THEME.ion, THEME.ionHot, 5, 1); else { ctx.strokeStyle = THEME.ionDim; ctx.lineWidth = 5; ctx.stroke(); }
     }
   }
 
@@ -257,10 +277,10 @@ export function createRenderer(canvas) {
           lx = fx.trail[base + at]; ly = fx.trail[base + at + 1];
           ctx.lineTo(lx, ly);
         }
-        const a = 0.6 * (1 - j / TRAIL);
-        ctx.strokeStyle = THEME.ion;
-        ctx.globalAlpha = a * 0.22; ctx.lineWidth = 7; ctx.stroke();
-        ctx.globalAlpha = a; ctx.lineWidth = 1.8; ctx.stroke();
+        const a = 0.7 * (1 - j / TRAIL), hot = u.kick > 0 ? 1.8 : 1; // a flicked unit draws a hot, wide trail
+        ctx.strokeStyle = hot > 1 ? THEME.ionHot : THEME.ion;
+        ctx.globalAlpha = a * 0.2; ctx.lineWidth = 14 * hot; ctx.stroke();
+        ctx.globalAlpha = a; ctx.lineWidth = 3.2 * hot; ctx.stroke();
       }
     }
     ctx.globalAlpha = 1; ctx.lineCap = 'round';
@@ -293,14 +313,59 @@ export function createRenderer(canvas) {
     ctx.strokeStyle = THEME.ionHot; ctx.lineWidth = 1.4;
     for (let i = 0; i < n; i++) {
       const u = state.units[i], def = CONFIG.units[u.type];
-      ctx.beginPath(); ctx.moveTo(u.x + 24, u.y); ctx.arc(u.x, u.y, 24, 0, TAU);
+      ctx.beginPath(); ctx.moveTo(u.x + 36, u.y); ctx.arc(u.x, u.y, 36, 0, TAU);
       if (def.path === 'bounce') {
         const hx = u.x + Math.cos(u.ha) * HANDLE, hy = u.y + Math.sin(u.ha) * HANDLE;
-        ctx.moveTo(u.x + Math.cos(u.ha) * 24, u.y + Math.sin(u.ha) * 24); ctx.lineTo(hx - Math.cos(u.ha) * 9, hy - Math.sin(u.ha) * 9);
+        ctx.moveTo(u.x + Math.cos(u.ha) * 36, u.y + Math.sin(u.ha) * 36); ctx.lineTo(hx - Math.cos(u.ha) * 9, hy - Math.sin(u.ha) * 9);
         ctx.moveTo(hx + 9, hy); ctx.arc(hx, hy, 9, 0, TAU);
       }
       ctx.stroke();
     }
+  }
+
+  /**
+   * A flick in the making: the held unit, the finger and the course the unit takes when the finger lifts –
+   * a hot line with its first bounces. Too short a drag shows only the ring (letting go there costs nothing).
+   */
+  function drawFlick(state, f, alpha) {
+    const u = state.units.find(o => o.id === f.id);
+    if (!u) return;
+    const x = u.px + (u.x - u.px) * alpha, y = u.py + (u.y - u.py) * alpha, def = CONFIG.units[u.type];
+    const a = Math.atan2(f.y - y, f.x - x);
+    ctx.beginPath(); ctx.arc(x, y, 40, 0, TAU);
+    glowStroke(THEME.ion, THEME.ionHot, 2, 0.9);
+    if (!f.ok) return;
+    ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * 40, y + Math.sin(a) * 40);
+    let ex = f.x, ey = f.y, ea = a;
+    if (def.path === 'bounce') {
+      const n = previewPath(u, state, CONFIG.aim.bounces, x, y, a);
+      for (let i = 1; i < n; i++) ctx.lineTo(path[i * 2], path[i * 2 + 1]);
+      ex = path[n * 2 - 2]; ey = path[n * 2 - 1]; ea = Math.atan2(ey - path[n * 2 - 3], ex - path[n * 2 - 4]);
+      glowStroke(THEME.ion, THEME.ionHot, 2.6, 0.95);
+      ctx.fillStyle = THEME.ionHot;
+      for (let i = 1; i < n - 1; i++) { if (!marks[i]) continue; ctx.beginPath(); ctx.arc(path[i * 2], path[i * 2 + 1], 6, 0, TAU); ctx.fill(); }
+    } else { // a unit on a fixed path: the arrow shows which way round it will go
+      const s = Math.sin(a), c = Math.cos(a);
+      const fwd = def.path === 'orbit' ? Math.atan2(y - CY, x - CX) + Math.PI / 2 : def.path === 'line' ? u.ha : u.dir > 0 ? u.ang : u.ang + Math.PI;
+      ea = Math.cos(fwd) * c + Math.sin(fwd) * s >= 0 ? fwd : fwd + Math.PI;
+      ex = x + Math.cos(ea) * 130; ey = y + Math.sin(ea) * 130;
+      ctx.moveTo(x + Math.cos(ea) * 40, y + Math.sin(ea) * 40); ctx.lineTo(ex, ey);
+      glowStroke(THEME.ion, THEME.ionHot, 2.6, 0.95);
+    }
+    ctx.beginPath(); // arrow head at the end of the shown course
+    ctx.moveTo(ex - Math.cos(ea - 0.5) * 20, ey - Math.sin(ea - 0.5) * 20); ctx.lineTo(ex, ey); ctx.lineTo(ex - Math.cos(ea + 0.5) * 20, ey - Math.sin(ea + 0.5) * 20);
+    glowStroke(THEME.ion, THEME.ionHot, 2.6, 0.95);
+    ctx.beginPath(); ctx.arc(f.x, f.y, 26, 0, TAU); // where the finger is
+    ctx.strokeStyle = THEME.ionHot; ctx.globalAlpha = 0.5; ctx.lineWidth = 1.5; ctx.stroke(); ctx.globalAlpha = 1;
+  }
+
+  /** Guided first run: a ring shows the gesture – it travels from a to b (drag) or closes in on one point (tap). */
+  function drawHint(h, time) {
+    const p = (time % 1.5) / 1.5, e = p < 0.2 ? 0 : Math.min(1, (p - 0.2) / 0.6), q = 1 - (1 - e) * (1 - e);
+    const x = h.x0 + (h.x1 - h.x0) * q, y = h.y0 + (h.y1 - h.y0) * q, tap = h.x0 === h.x1 && h.y0 === h.y1;
+    if (!tap) { ctx.beginPath(); ctx.moveTo(h.x0, h.y0); ctx.lineTo(x, y); glowStroke(THEME.ion, THEME.ionHot, 2, 0.7 * (1 - p * p)); }
+    ctx.beginPath(); ctx.arc(x, y, tap ? 60 - 30 * q : 24, 0, TAU);
+    glowStroke(THEME.ionHot, THEME.ionHot, 2.4, p < 0.1 ? p / 0.1 : 1 - p * p);
   }
 
   function drawPreview(state, time, selected) {
@@ -308,7 +373,7 @@ export function createRenderer(canvas) {
       const def = CONFIG.units[u.type], on = u.id === selected;
       ctx.beginPath();
       ctx.setLineDash([7, 9]); ctx.lineDashOffset = -time * 26;
-      ctx.strokeStyle = on ? THEME.ion : THEME.ionDim; ctx.lineWidth = on ? 2 : 1.2; ctx.globalAlpha = on ? 1 : selected === null ? 0.9 : 0.45;
+      ctx.strokeStyle = on ? THEME.ion : THEME.ionDim; ctx.lineWidth = on ? 3 : 2; ctx.globalAlpha = on ? 1 : selected === null ? 0.9 : 0.45;
       let n = 0;
       if (on && (def.field || def.seek || def.pulseRadius || def.range)) { // selected: how far it reaches
         const m = state.rt.m;
@@ -328,7 +393,7 @@ export function createRenderer(canvas) {
         for (let i = 0; i < 2; i++) { ctx.beginPath(); ctx.arc(path[i * 2], path[i * 2 + 1], 3.2, 0, TAU); ctx.fill(); }
         ctx.beginPath();
       } else {
-        n = previewPath(u, state);
+        n = previewPath(u, state, CONFIG.aim.bounces + placeable(state));
         ctx.moveTo(path[0], path[1]);
         for (let i = 1; i < n; i++) ctx.lineTo(path[i * 2], path[i * 2 + 1]);
       }
@@ -336,10 +401,10 @@ export function createRenderer(canvas) {
       ctx.setLineDash([]);
       // A small dot at every bounce.
       ctx.fillStyle = on ? THEME.ionHot : THEME.ion;
-      for (let i = 1; i < n - 1; i++) { if (!marks[i]) continue; ctx.beginPath(); ctx.arc(path[i * 2], path[i * 2 + 1], 3.2, 0, TAU); ctx.fill(); }
+      for (let i = 1; i < n - 1; i++) { if (!marks[i]) continue; ctx.beginPath(); ctx.arc(path[i * 2], path[i * 2 + 1], on ? 5 : 3.6, 0, TAU); ctx.fill(); }
       ctx.globalAlpha = 1;
       if (on) {
-        ctx.beginPath(); ctx.arc(u.x, u.y, 24, 0, TAU);
+        ctx.beginPath(); ctx.arc(u.x, u.y, 36, 0, TAU);
         ctx.strokeStyle = THEME.ionHot; ctx.lineWidth = 1.2; ctx.stroke();
       }
     }
@@ -369,6 +434,10 @@ export function createRenderer(canvas) {
     ctx.globalCompositeOperation = 'lighter';
 
     drawFrame(state, fx, time, opts.shop, I);
+    if (wave && rt.pace < 1) { // slow motion: the frame of the field stands in hot light
+      ctx.beginPath(); ctx.rect(5, 5, W - 10, H - 10);
+      glowStroke(THEME.ion, THEME.ionHot, 2, (1 - rt.pace) * 0.8);
+    }
     // Wave start: a ring of light runs from the core across the grid.
     if (fx.ring < 0.5) {
       const p = fx.ring / 0.5;
@@ -382,7 +451,14 @@ export function createRenderer(canvas) {
       glowStroke(THEME.rose, '#ffd0e2', 3, 1 - p);
     }
     drawBands(state, opts.shop && opts.tab === 'loadout');
-    if (opts.shop) { drawPreview(state, time, opts.selected); if (opts.tab === 'loadout') drawGrips(state); }
+    if (opts.shop) {
+      drawPreview(state, time, opts.selected);
+      if (opts.tab === 'loadout') drawGrips(state);
+      if (opts.aim) { // where the finger is while it aims
+        ctx.beginPath(); ctx.arc(opts.aim.x, opts.aim.y, 26, 0, TAU);
+        ctx.strokeStyle = THEME.ionHot; ctx.globalAlpha = 0.5; ctx.lineWidth = 1.5; ctx.stroke(); ctx.globalAlpha = 1;
+      }
+    }
 
     // Light on the field.
     for (let i = 0; i < rt.shardTop; i++) {
@@ -489,32 +565,41 @@ export function createRenderer(canvas) {
       ctx.beginPath();
       for (const p of fx.parts) {
         if (p.life <= 0 || p.kind !== c) continue;
-        const len = 0.05 * (p.life / p.max);
+        const len = 0.07 * (p.life / p.max);
         ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * len, p.y - p.vy * len);
       }
-      ctx.strokeStyle = PART_COLOR[c]; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.strokeStyle = PART_COLOR[c]; ctx.lineWidth = 2.6; ctx.stroke();
     }
 
     drawCore(state, fx, time);
+    // Core pulse: a hot ring runs out to the edge of its reach.
+    if (fx.blast < 0.38) {
+      const q = fx.blast / 0.38, e = 1 - (1 - q) * (1 - q) * (1 - q);
+      ctx.beginPath(); ctx.arc(CX, CY, CORE + (P.radius - CORE) * e, 0, TAU);
+      glowStroke(THEME.ion, THEME.ionHot, 5 * (1 - q) + 1.5, 1 - q * q);
+    }
+    if (opts.flick) drawFlick(state, opts.flick, alpha);
+    if (opts.hint) drawHint(opts.hint, time);
     for (let i = 0; i < state.units.length; i++) {
       const u = state.units[i];
       const x = u.px + (u.x - u.px) * alpha, y = u.py + (u.y - u.py) * alpha;
       // In reach of a Störer a unit flickers.
       ctx.globalAlpha = wave && rt.jammed[i] ? 0.45 + 0.25 * Math.sin(time * 40) : 1;
       if (i === fx.mergeSlot && fx.mergeT < 0.3) { // a part arrives: two signs pull into one
-        const p = fx.mergeT / 0.3, d = 30 * (1 - p) * (1 - p);
+        const p = fx.mergeT / 0.3, d = 46 * (1 - p) * (1 - p);
         ctx.globalAlpha = 0.25 + 0.5 * p;
         put(sprites.unit[u.type], x - d, y, u.ang, 1); put(sprites.unit[u.type], x + d, y, u.ang, 1);
         ctx.globalAlpha = 1;
         if (fx.mergeUp) { // a new tier: a ring runs outwards
           ctx.setTransform(k, 0, 0, k, ox, oy);
-          ctx.beginPath(); ctx.arc(x, y, 18 + 60 * (1 - (1 - p) * (1 - p)), 0, TAU);
+          ctx.beginPath(); ctx.arc(x, y, 28 + 90 * (1 - (1 - p) * (1 - p)), 0, TAU);
           glowStroke(THEME.ion, THEME.ionHot, 2, 1 - p);
         }
       }
       put(sprites.unit[u.type], x, y, u.ang, CONFIG.tier.speed[u.tier - 1]);
+      if (wave && u.kick > 0) put(sprites.unit[u.type], x, y, u.ang, CONFIG.tier.speed[u.tier - 1] * 1.18); // flicked: the sign burns brighter
       if (u.type === 'orbiter' && u.tier === CONFIG.tier.max) put(sprites.unit[u.type], 2 * CX - x, 2 * CY - y, u.ang + Math.PI, CONFIG.tier.speed[u.tier - 1]);
-      if (u.tier > 1) put(sprites.tier[u.tier], x, y + 21, 0, 1);
+      if (u.tier > 1) put(sprites.tier[u.tier], x, y + 21 * ZOOM, 0, 1);
     }
     ctx.globalAlpha = 1;
     // Collected light flies to the counter as a number (top right of the field).
@@ -545,14 +630,15 @@ export function createRenderer(canvas) {
     const boss = enemy && CONFIG.enemies[type].rose;
     const tag = mod ? CONFIG.modules[type].tags[0] ?? 'none' : node && nodeInfo(type).branch === 'geld' ? 'licht' : '';
     // Colour means something: ion = mine, ember = enemy, rose = boss, volt = light (modules of the economy).
-    const color = boss ? THEME.rose : enemy ? THEME.ember : tag === 'licht' ? THEME.volt : THEME.ion;
+    const color = boss ? THEME.rose : enemy ? THEME.ember : tag === 'licht' || type === 'licht' ? THEME.volt : THEME.ion;
     const hot = boss ? '#ffd0e2' : enemy ? THEME.emberHot : tag === 'licht' ? '#fff6d0' : THEME.ionHot;
     const line = (enemy ? Math.min(3.4, ENEMY_LINE[type] + 1) : 4) * (px / 32) / zoom;
     g.lineJoin = g.lineCap = 'round';
     g.translate(px, tier > 1 ? px * 0.86 : px); g.scale(zoom, zoom);
     g.beginPath();
     if (tier > 1) tierMarks(g, tier, 17);
-    if (mod) (MOD_GLYPH[type] || KEY_GLYPH[tag])(g);
+    if (kind === 'role') ROLE_GLYPH[type](g);
+    else if (mod) (MOD_GLYPH[type] || KEY_GLYPH[tag])(g);
     else if (node) NODE_GLYPH[type](g);
     else if (core) { hexagon(g, 0, 0, 11.5); CORE_MARK[type](g); }
     else if (kind === 'archive') ARCHIVE_GLYPH[type](g);

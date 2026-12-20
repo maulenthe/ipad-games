@@ -4,11 +4,11 @@ Stand 20.12.2026. Quelle: Idee eines Freundes von Mauritz, 20 Antworten von Maur
 
 ## Das Spiel in einem Satz
 
-Du verteidigst einen leuchtenden Kern in der Mitte des Bildschirms mit bis zu sechs Licht-Einheiten, die auf festen Bahnen über das Gitter jagen und am Bildschirmrand abprallen. Zwischen den Wellen kaufst, verschmilzt und wirtschaftest du wie in einem Roguelite-Shop.
+Du verteidigst einen leuchtenden Kern in der Mitte des Bildschirms mit bis zu sechs Licht-Einheiten, die auf festen Bahnen über das Gitter jagen und am Bildschirmrand abprallen. **Du spielst selbst mit (Gesellschafter, 20.12., M1):** Du zielst jede Einheit vor der Welle, schnippst sie in der Welle auf neue Bahnen und zündest den Kern-Puls. Zwischen den Wellen kaufst, verschmilzt und wirtschaftest du wie in einem Roguelite-Shop.
 
 ## Säulen
 
-1. **Die Bahn ist die Waffe.** Jede Einheit hat eine eigene Bahn. Wo die Bahnen liegen, entscheidet über Sieg und Niederlage. Der Spieler sieht jede Bahn vor der Welle als feine Linie.
+1. **Die Bahn ist die Waffe – und der Spieler führt sie.** Jede Einheit hat eine eigene Bahn. **Zielen:** In der Werkstatt dreht Ziehen an einer Einheit ihre Bahn (Linie mit den ersten 3 Abprallern), ohne Ausbau. **Schnippen:** In der Welle berührt der Spieler eine Einheit und zieht; die Zeit läuft mit 15 %, Loslassen gibt die neue Richtung und einen kurzen Schub (mehr Tempo, mehr Schaden). Kostet 1 **Fokus** (3 Speicher, lädt über Zeit und Treffer). **Kern-Puls:** Tipp auf den Kern, Schockwelle mit Rückstoß, 20 s Abklingzeit. Der Spieler hat in jeder Sekunde etwas zu tun und versteht es ohne Text.
 2. **Bauen wie im Roguelite-Shop.** Nach jeder Welle: kaufen, verschmelzen, neu würfeln, sperren, verkaufen. Jede Partie wird ein anderer Bau.
 3. **Wirtschaften lohnt sich.** Licht ist knapp. Wer früh in Wirtschaft steckt, ist später reich, aber jetzt schwach. Diese Spannung trägt jede Welle.
 4. **Schön und klar.** Neon-Linien auf dunklem Gitter (siehe `ART.md`). Wenig Text, große Zahlen, jede Wahl zeigt Vorher → Nachher.
@@ -16,10 +16,13 @@ Du verteidigst einen leuchtenden Kern in der Mitte des Bildschirms mit bis zu se
 
 ## Ablauf einer Partie
 
-- 20 Wellen, zusammen 20 bis 25 Minuten. Welle 1 dauert 30 s, Welle 20 etwa 75 s.
+- 20 Wellen, zusammen 20 bis 25 Minuten. Welle 1 dauert höchstens 25 s (viele schwache Gegner, ab Sekunde 3 ist etwas los), Welle 20 etwa 75 s.
+- **Schrittweise freischalten (erste Partie):** Werkstatt 1 nur zielen und starten; Shop ab Welle 2; Module und Level-up-Karten ab Welle 3; Baum ab Welle 5. Wette und Banden ab Partie 2. Kern-Wahl, Gefahr und Archiv nach dem ersten Sieg oder der dritten Partie; bis dahin zeigt der Titel nur „Spielen“. Die erste Partie wartet, bis der Spieler jede Geste einmal selbst gemacht hat.
+- **Kaufhilfe:** Jede Shop-Karte zeigt die Rolle der Einheit; in den Wellen 1–5 trägt ein Angebot die Marke „Passt“. Keine Karte hat mehr als 12 Wörter.
+- **Größe:** Einheiten 44 px, Läufer-Gegner 28 px Durchmesser (Feld 1200 × 840).
 - Welle 10: Boss. Welle 20: Endboss. Nach dem Sieg wahlweise **Endlos** weiter (Rekord je Kern).
 - Gegner kommen von allen vier Rändern und laufen zum Kern. Jeder Gegner am Kern kostet Integrität. Integrität 0 = verloren.
-- Gefühl: ausgewogen und fesselnd, nie überladen. Wellen 1–5 sind ruhig (man sieht jeder Bahn zu), ab Welle 12 dicht, aber immer lesbar. Höchstens etwa 250 Gegner gleichzeitig.
+- Gefühl: ausgewogen und fesselnd, nie überladen. Wellen 1–5 sind übersichtlich, aber nie leer (der Spieler schnippt ab der ersten Welle), ab Welle 12 dicht, aber immer lesbar. Höchstens etwa 250 Gegner gleichzeitig.
 - Tempo-Knopf 1× / 2×, Pause jederzeit, Autosave zwischen den Wellen und beim Verlassen.
 - Phasen: **Welle** → (Level-up-Karten, wenn verdient) → **Werkstatt** (Reiter: Shop · Baum · Aufstellung) → Knopf „Welle starten“.
 
@@ -44,7 +47,7 @@ Du verteidigst einen leuchtenden Kern in der Mitte des Bildschirms mit bis zu se
 | Sammler | Abpraller | schwach, sammelt Licht im weiten Umkreis, +Licht | Wirtschaft |
 
 - **Einfluss auf die Bahn kommt über Käufe** (Wahl von Mauritz: alle vier Wege):
-  1. **Winkel und Start wählen:** Ohne Upgrade startet eine Einheit zufällig bzw. auf ihrer Standard-Bahn. Der Baum-Knoten „Leitstand“ schaltet je Stufe für 2 Plätze frei, dass der Spieler im Reiter „Aufstellung“ Startpunkt und Richtung per Ziehen setzt.
+  1. **Winkel und Start wählen:** Die Richtung jeder Einheit setzt der Spieler von Anfang an durch Ziehen (M1). Der Baum-Knoten „Leitstand“ gibt je Stufe für 2 Plätze zusätzlich den Startpunkt frei (Reiter „Aufstellung“) und verlängert die Bahn-Vorschau um 2 Abpraller; früher: Startpunkt und Richtung per Ziehen setzt.
   2. **Bahn-Form ändern:** Module wie „Kurve“ (Bahn krümmt sich), „Zielsuche“ (lenkt leicht zu Gegnern), „Enger Orbit“ / „Weiter Orbit“, „Innenring“ (Abpraller prallen zusätzlich an einem Ring um den Kern ab).
   3. **Abprall-Effekte:** bei jedem Abprall Schockwelle, Tempo-Schub, Teilung in zwei kleine Kopien für kurze Zeit, Schadens-Stapel bis zum nächsten Treffer, +1 Licht.
   4. **Banden:** kaufbare Spiegelwände. Der Spieler stellt sie im Reiter „Aufstellung“ ins Feld (drehen in 15°-Schritten). Einheiten prallen daran ab, Gegner laufen darum herum. Höchstens 4.
@@ -86,8 +89,8 @@ Du verteidigst einen leuchtenden Kern in der Mitte des Bildschirms mit bis zu se
 
 ## Bedienung und Format
 
-- iPad im Querformat (1180 × 820 und 1366 × 1024), Touch. In der Welle: nur zusehen, Tempo, Pause. In der Werkstatt: tippen und ziehen. Tap-Ziele ≥ 44 px.
-- Geführte erste Partie: Welle 1–3 erklären in je einem Satz Bahn, Shop und Verschmelzen, direkt am Objekt.
+- iPad im Querformat (1180 × 820 und 1366 × 1024), Touch. In der Welle: Einheit berühren und ziehen (Schnippen), Tipp auf den Kern (Kern-Puls), Tempo, Pause. In der Werkstatt: an einer Einheit ziehen (Zielen), tippen (kaufen, wählen). Fang-Feld um eine Einheit ≥ 60 px. Tap-Ziele ≥ 44 px.
+- Geführte erste Partie: je ein kurzer Satz und ein Ring, der die Geste zeigt, direkt am Objekt – Zielen, Welle starten, Schnippen, Kern-Puls, Shop, Module, Baum. Das Spiel wartet auf die Geste.
 - Deutsch. Kein Audio. Keine Namen oder Figuren aus fremden Werken.
 
 ## Technik (zusätzlich zu `CLAUDE.md`)

@@ -86,6 +86,7 @@ test('core modules: Panzerung adds integrity at once, Übertakt cuts it, the shi
   give(s, 'guard');
   s.units = []; recalc(s);
   arena(s);
+  s.wave = 7; // a wave whose enemies hit the core in full (the first three hurt it less)
   const hp = s.core.hp;
   for (let k = 0; k < 3; k++) spawnAt(s, 'runner', W / 2 - 45, H / 2 + k, 3);
   for (let i = 0; i < 40; i++) step(s);
@@ -198,6 +199,7 @@ test('the stock moves every wave inside its band and sells for its value', () =>
 test('collected light is experience: a level gives one of three cards, the card changes the numbers', () => {
   const s = shop(['orbiter']);
   arena(s);
+  s.rt.dropScale = 1; // every enemy drops its light (the first waves hold more enemies than their light budget pays)
   const u = s.units[0];
   const need = levelCost(1) + levelCost(2);
   for (let k = 0; k < Math.ceil(need / CONFIG.enemies.brute.light); k++) {

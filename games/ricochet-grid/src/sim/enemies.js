@@ -2,12 +2,13 @@
 import { CONFIG } from '../config.js';
 import { random } from '../engine/rng.js';
 import { emit } from './events.js';
-import { hpFactor, edgePoint } from './waves.js';
+import { hpFactor, edgePoint, waveDef } from './waves.js';
 
 const DT = 1 / CONFIG.tickRate;
 const { w: W, h: H } = CONFIG.field;
 const CX = W / 2, CY = H / 2;
 const point = { x: 0, y: 0 };
+const KB = Math.round(CONFIG.pulse.pushTime * CONFIG.tickRate); // ticks a thrown enemy flies
 
 /** Puts one enemy of `type` on the field. Returns it, or null when the pool is full. */
 export function spawnAt(state, type, x, y, edge) {
@@ -17,13 +18,15 @@ export function spawnAt(state, type, x, y, edge) {
   if (i === rt.enemies.length) return null;
   const def = CONFIG.enemies[type];
   const e = rt.enemies[i];
-  e.alive = true; e.type = type; e.edge = edge;
+  e.alive = true; e.type = type; e.edge = edge; e.kb = 0;
   e.x = e.px = Math.min(W, Math.max(0, x)); e.y = e.py = Math.min(H, Math.max(0, y));
   const d = Math.hypot(CX - e.x, CY - e.y) || 1;
   e.dx = (CX - e.x) / d; e.dy = (CY - e.y) / d;
-  const grow = hpFactor(state.wave, state.danger);
+  // Which section of the frame it came through (the end screen marks the leaks).
+  e.seg = edge * CONFIG.leakParts + Math.min(CONFIG.leakParts - 1, Math.floor((edge % 2 ? e.y / H : e.x / W) * CONFIG.leakParts));
+  const row = waveDef(state.wave, state.danger), grow = hpFactor(state.wave, state.danger) * (row.hp || 1);
   e.maxHp = e.hp = Math.ceil(def.hp * (def.boss ? 1 + (grow - 1) * CONFIG.bossGrowth : grow));
-  e.speed = def.speed * (1 + CONFIG.speedGrowth * (state.wave - 1)) * (state.danger >= 3 ? 1 + CONFIG.danger.speed : 1); e.r = def.r; e.flash = 0; e.burnt = 0; e.slowUntil = 0;
+  e.speed = def.speed * (1 + CONFIG.speedGrowth * (state.wave - 1)) * (state.danger >= 3 ? 1 + CONFIG.danger.speed : 1) * (row.rush || 1); e.r = def.r; e.flash = 0; e.burnt = 0; e.slowUntil = 0;
   e.mode = 0; e.timer = Math.round((def.wait || 0) * CONFIG.tickRate); e.charges = 0; e.struck = false;
   e.stuck = 0; e.detour = false; e.leap = !!def.leap; e.par = -1; e.carry = 0;
   e.spin = random(state) * Math.PI * 2;
@@ -105,6 +108,7 @@ export function hurt(state, e, dmg, ang, burn = false) {
   e.alive = false;
   state.rt.alive--;
   state.stats.kills++;
+  if (state.rt.focus < CONFIG.focus.max) state.rt.focus = Math.min(CONFIG.focus.max, state.rt.focus + CONFIG.focus.perKill);
   if (e.par >= 0) { // a satellite falls: its Gegen-Kern loses cover
     const boss = state.rt.enemies[e.par];
     if (boss.alive && boss.charges > 0) boss.charges--;
@@ -149,6 +153,8 @@ function hitCore(state, e, hit) {
     state.core.hp = Math.max(0, state.core.hp - hit);
     state.last.damage += hit;
     state.stats.hitsFrom[e.edge] += hit;
+    state.stats.leak[e.seg] += hit;
+    state.stats.by[e.type] = (state.stats.by[e.type] || 0) + hit;
   }
   emit('coreHit', e.x, e.y, Math.atan2(e.y - CY, e.x - CX), hit);
 }
@@ -285,6 +291,12 @@ export function moveEnemies(state) {
     const def = CONFIG.enemies[e.type];
     e.px = e.x; e.py = e.y;
     if (e.flash > 0) e.flash--;
+    if (e.kb > 0) { // thrown back by the core pulse: fast at first, then slower; afterwards it heads for the core again
+      const d = Math.hypot(e.x - CX, e.y - CY) || 1, v = (CONFIG.pulse.push * 2 * e.kb) / (KB * (KB + 1));
+      e.x = Math.min(W, Math.max(0, e.x + ((e.x - CX) / d) * v)); e.y = Math.min(H, Math.max(0, e.y + ((e.y - CY) / d) * v));
+      if (--e.kb === 0) { const n = Math.hypot(CX - e.x, CY - e.y) || 1; e.dx = (CX - e.x) / n; e.dy = (CY - e.y) / n; }
+      continue;
+    }
     if (def.sats) { moveAnticore(state, e, def); continue; }
     if (def.boss) { moveBoss(state, e, def); continue; }
     if (e.par >= 0) { // a satellite rides around its Gegen-Kern; without it, it heads for the core
@@ -316,7 +328,7 @@ export function moveEnemies(state) {
     if (dx * dx + dy * dy < reach * reach) {
       e.alive = false;
       rt.alive--;
-      hitCore(state, e, def.hit);
+      hitCore(state, e, def.hit * (waveDef(state.wave, state.danger).hit || 1));
     }
   }
 }

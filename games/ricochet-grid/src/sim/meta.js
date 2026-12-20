@@ -30,6 +30,11 @@ export function readMeta(data) {
   return meta;
 }
 
+/** The title shows cores, danger levels and the archive after the first win or a few runs; until then: one button. */
+export function menuOpen(meta) {
+  return !!meta.feats.win || meta.runs >= CONFIG.menuRuns;
+}
+
 export function coreOpen(meta, id) {
   const need = CONFIG.cores[id].need;
   return !need || !!meta.feats[need];

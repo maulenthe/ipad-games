@@ -5,7 +5,7 @@ import { seedRng, random } from '../engine/rng.js';
 import { rollShop } from './shop.js';
 import { recalc } from './mods.js';
 
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 export const EDGES = 'NESW';
 
 function pool(n, make) {
@@ -20,7 +20,7 @@ export function createRuntime() {
     enemies: pool(P.enemies, () => ({ alive: false, type: 'runner', x: 0, y: 0, px: 0, py: 0, dx: 0, dy: 0,
       hp: 0, maxHp: 0, speed: 0, r: 0, edge: 0, flash: 0, spin: 0, burnt: 0,
       slowUntil: 0, mode: 0, timer: 0, charges: 0, struck: false, stuck: 0, detour: false,
-      leap: false, par: -1, carry: 0, ring: 0, hitAt: new Int32Array(CONFIG.slots * 2) })),
+      leap: false, par: -1, carry: 0, ring: 0, seg: 0, kb: 0, hitAt: new Int32Array(CONFIG.slots * 2) })),
     alive: 0,          // living enemies
     top: 0,            // highest used enemy index + 1
     shards: pool(P.shards, () => ({ alive: false, x: 0, y: 0, val: 0, born: 0 })),
@@ -43,6 +43,10 @@ export function createRuntime() {
     jams: new Float32Array(24), jamN: 0,        // where the Störer stand (x/y pairs) …
     jammed: new Uint8Array(CONFIG.slots),      // … and which units they slow right now
     stacks: new Uint8Array(CONFIG.slots),      // module "Aufladung": bounces since the last blow, per unit
+    focus: CONFIG.focus.max,                   // stores for flicks (fractions fill up)
+    held: -1, heldFor: 0,                      // id of the unit the finger holds · ticks it has held it
+    pace: 1, clock: 0,                         // share of real time the wave runs at · fraction of the next sim tick
+    pulseCd: 0,                                // ticks until the core pulse is ready again
   };
 }
 
@@ -52,7 +56,7 @@ export function makeUnit(state, type) {
   const { w, h } = CONFIG.field;
   const u = { id: state.nextId++, type, tier: 1, copies: 1, paid: 0, hx: 0, hy: 0, ha: 0,
     x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0, ang: 0, cd: 0, oa: 0, s: 0, dir: 1, wx: 0, wy: 0, power: 1, spd: 0, hot: false, bank: 0,
-    shotMul: 1, burnMul: 1, rate: 1, orbit: 0, boost: 0 };
+    shotMul: 1, burnMul: 1, rate: 1, orbit: 0, boost: 0, kick: 0 };
   equip(u, state.rt ? state.rt.m : {});
   if (def.path === 'orbit') {
     u.ha = random(state) * Math.PI * 2; // respaceOrbit() spreads the ring evenly afterwards
@@ -121,6 +125,7 @@ export function equip(u, m) {
 export function placeAtHome(u) {
   const def = CONFIG.units[u.type];
   const { w, h } = CONFIG.field;
+  u.dir = 1;
   if (def.path === 'orbit') {
     u.oa = u.ha;
     u.x = w / 2 + Math.cos(u.ha) * u.orbit;
@@ -141,7 +146,17 @@ export function placeAtHome(u) {
   }
   u.vx = Math.cos(u.ang) * u.spd;
   u.vy = Math.sin(u.ang) * u.spd;
-  u.px = u.wx = u.x; u.py = u.wy = u.y; u.cd = 0; u.hot = false; u.bank = 0; u.boost = 0;
+  u.px = u.wx = u.x; u.py = u.wy = u.y; u.cd = 0; u.hot = false; u.bank = 0; u.boost = 0; u.kick = 0;
+}
+
+/** Counters of a run. `leak` = damage at the core by the section of the frame the enemy came from, `by` = by enemy type. */
+export function newStats() {
+  return { kills: 0, collected: 0, hitsFrom: [0, 0, 0, 0], leak: new Array(4 * CONFIG.leakParts).fill(0), by: {}, flicks: 0 };
+}
+
+/** The first run opens its parts one by one: `what` is a key of CONFIG.intro. Every later run has everything. */
+export function unlocked(state, what) {
+  return !state.intro || state.wave >= CONFIG.intro[what];
 }
 
 /** Unit slots of the run (the core "Bankhaus" has fewer). */
@@ -151,13 +166,14 @@ export function slotCount(state) { return CONFIG.cores[state.kind].slots || CONF
  * A new run. `core` = id in CONFIG.cores, `danger` = 0–5, `archive` = lasting boni bought in the archive (id -> level).
  * All three are plain data on the state, so a run plays the same from its save.
  */
-export function createState(seed = 1, { demo = false, core = 'prisma', danger = 0, archive = {} } = {}) {
+export function createState(seed = 1, { demo = false, core = 'prisma', danger = 0, archive = {}, intro = false } = {}) {
   const state = {
     saveVersion: SAVE_VERSION,
     seed, rng: seedRng(Math.imul(seed, 0x9e3779b1) ^ 0x85ebca6b), // small seeds must not give similar runs
     phase: 'shop',           // shop | wave | level | won | lost
     wave: 1,
     kind: core, danger, archive: { ...archive },
+    intro,                   // the first run ever: parts of the game open wave by wave (CONFIG.intro)
     endless: false,          // the player went on after wave 20
     banked: 0,               // core splinters this run has already paid into the archive (sim/meta.js)
     light: CONFIG.start.light,
@@ -174,7 +190,7 @@ export function createState(seed = 1, { demo = false, core = 'prisma', danger = 
     shop: { offers: [], rerolls: 0, lock: -1 },
     // What the last wave brought (shown in the workshop).
     last: null,
-    stats: { kills: 0, collected: 0, hitsFrom: [0, 0, 0, 0] },
+    stats: newStats(),
     demo,
   };
   state.rt = createRuntime();

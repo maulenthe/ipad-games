@@ -96,6 +96,7 @@ test('Dieb: its loot falls when it dies; with no light on the field it walks to 
   assert.equal(dropped[0].val, 3);
 
   const s2 = arena();
+  s2.wave = 7; // a wave whose enemies hit the core in full
   const t2 = spawnAt(s2, 'thief', 20, CY, 3);
   for (let i = 0; i < 30 * HZ && t2.alive; i++) step(s2);
   assert.equal(s2.core.hp, s2.core.maxHp - CONFIG.enemies.thief.hit);

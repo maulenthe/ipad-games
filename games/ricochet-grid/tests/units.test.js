@@ -83,7 +83,7 @@ test('the shuttle runs through the core from frame to frame; the first runs west
     minX = Math.min(minX, a.x); maxX = Math.max(maxX, a.x);
   }
   setEmitter(null);
-  assert.ok(minCore < 10 && minX < 20 && maxX > W - 20 && bounces >= 3);
+  assert.ok(minCore < 10 && minX < 30 && maxX > W - 30 && bounces >= 3);
 });
 
 test('a wall of light burns an enemy that stands in it, and fades', () => {
@@ -154,7 +154,7 @@ test('the weaver crosses the core on its figure of eight; its thread cuts once p
   const s = arena(['weaver']);
   const u = s.units[0];
   let minCore = 1e9, maxX = 0;
-  const e = addEnemy(s, 'brute', W / 2 + 60, H / 2);
+  const e = addEnemy(s, 'brute', W / 2 + 90, H / 2);
   let hits = 0, last = e.hp;
   for (let i = 0; i < 900; i++) {
     step(s);
@@ -197,7 +197,7 @@ test('the anchor field slows enemies inside it and no one outside', () => {
 test('the collector reaches far and adds its share on top', () => {
   const s = arena(['collector']);
   const u = s.units[0];
-  s.light = 0;
+  s.light = 0; s.rt.dropScale = 1;
   for (let k = 0; k < 8; k++) {
     const e = addEnemy(s, 'brute', u.x + 100, u.y + k);
     hurt(s, e, 1e6, 0);
@@ -244,7 +244,7 @@ test('the Rammbock charges from frame to frame, strikes the core once per pass a
 });
 
 test('light is scarce: big waves drop less per enemy, small waves drop in full', () => {
-  assert.equal(dropScale(1), 1);
+  assert.ok(dropScale(1) < 1 && dropScale(1) > 0.7, 'wave 1 brings many weak enemies for about the same light');
   const b = CONFIG.economy.budget;
   for (const wave of [12, 16, 20]) {
     const def = waveDef(wave);

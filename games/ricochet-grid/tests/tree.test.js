@@ -67,10 +67,13 @@ test('tree levels change the numbers: speed, damage, core, interest, shop', () =
   assert.equal(nodeCost(s, 'fuenf'), -1, 'one level only');
 });
 
-test('Leitstand: two units per level may be set by hand; the others stay where they are', () => {
+test('Leitstand: two units per level may be moved by hand; every unit can be aimed without it', () => {
   const s = shop(['runner', 'gunner', 'tracer']);
   const [a, b, c] = s.units;
-  assert.equal(applyAction(s, { type: 'place', id: a.id, x: 300, y: 200, a: 1 }), false, 'no Leitstand yet');
+  const home = [a.hx, a.hy];
+  assert.ok(applyAction(s, { type: 'place', id: a.id, x: 300, y: 200, a: 1 }), 'aiming is free from the start');
+  assert.deepEqual([a.hx, a.hy, a.ha], [...home, 1], 'without the Leitstand the start point stays');
+  assert.equal(applyAction(s, { type: 'place', id: a.id, x: 300, y: 200 }), false, 'a point alone moves nothing yet');
   buy(s, 'tempo', 'leit');
   assert.equal(placeable(s), 2);
   assert.ok(applyAction(s, { type: 'place', id: a.id, x: 300, y: 200, a: 1 }));
@@ -78,6 +81,7 @@ test('Leitstand: two units per level may be set by hand; the others stay where t
   assert.ok(applyAction(s, { type: 'place', id: b.id, a: 2 }), 'direction only');
   assert.equal(b.ha, 2);
   assert.equal(applyAction(s, { type: 'place', id: c.id, x: 300, y: 200 }), false, 'the third unit needs level 2');
+  assert.ok(applyAction(s, { type: 'place', id: c.id, a: 0.7 }) && c.ha === 0.7, 'but it can be aimed');
   // The start stays in the upper part of the field (the dock covers the rest) and inside the frame.
   applyAction(s, { type: 'place', id: a.id, x: -50, y: 5000 });
   assert.ok(a.hx >= 0 && a.hy <= H * CONFIG.homeArea.bottom);
@@ -200,12 +204,10 @@ test('a save from before the tree (v3) loads; a save with tree and walls comes b
   assert.deepEqual(up.bands, []);
 });
 
-test('Leitstand turns the figure of eight of a weaver; the unit starts under the finger, the thread still cuts', () => {
+test('aiming turns the figure of eight of a weaver; the unit starts under the finger, the thread still cuts', () => {
   const s = shop(['weaver']);
   const [u] = s.units;
   assert.equal(u.ha, 0, 'a new eight lies west–east');
-  assert.equal(applyAction(s, { type: 'place', id: u.id, x: W / 2, y: H / 2 - 200 }), false, 'no Leitstand yet');
-  buy(s, 'tempo', 'leit');
   assert.ok(applyAction(s, { type: 'place', id: u.id, x: W / 2, y: H / 2 - 200 }));
   assert.ok(Math.abs(u.x - W / 2) < 1e-6 && Math.abs(u.y - (H / 2 - CONFIG.units.weaver.eightW)) < 1e-6, 'the start of the eight points north');
   // The whole wave runs on the turned eight: far north and south, close to the west–east axis, through the core.

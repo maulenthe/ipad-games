@@ -3,7 +3,7 @@
 // All pools have a fixed size (ART.md: never more than 400 particles).
 import { CONFIG } from './config.js';
 
-export const TRAIL = 36;          // ticks of trail per unit (0.6 s)
+export const TRAIL = 54;          // ticks of trail per unit (0.9 s)
 const PARTS = 400, RIPPLES = 24, FLIES = 64, NUMS = 10;
 const SLOTS = CONFIG.slots;        // index SLOTS = the core (light it pulls in at the end of a wave)
 export const NUM_TIME = 0.6;       // seconds a number needs to fly to the counter
@@ -20,6 +20,8 @@ export function createFx() {
     pulses: Array.from({ length: 8 }, () => ({ t: 9, x: 0, y: 0, r: 0 })), pulseAt: 0,
     beams: Array.from({ length: 8 }, () => ({ t: 9, x: 0, y: 0, ang: 0, len: 0 })), beamAt: 0,
     freeze: 0,          // seconds the picture stands still (boss falls)
+    blast: 9,           // seconds since the core pulse went off
+    denied: 9,          // seconds since the player wanted a flick without focus
     boom: 9, boomX: 0, boomY: 0,
     ring: 9,            // seconds since the wave-start ring left the core
     coreHit: 9,         // seconds since the core was hit
@@ -64,7 +66,7 @@ export function createFx() {
         break;
       }
       case 'hit': burst(2, x, y, a, 1.2, 80, 220, 0, 0.18); break;
-      case 'kill': burst(6 + Math.min(4, b / 4 | 0), x, y, a, 1.5, 90, 340, 0, 0.3); break;
+      case 'kill': burst(7 + Math.min(5, b / 5 | 0), x, y, a, 1.5, 120, 460, 0, 0.36); break;
       case 'coreHit': // the frame flashes, the struck side of the integrity ring breaks into splinters
         fx.coreHit = 0; fx.hitAng = a; burst(8, x, y, a, 2.4, 80, 260, 0, 0.4);
         burst(5, CX + Math.cos(a) * 46, CY + Math.sin(a) * 46, a, 1.8, 60, 220, 0, 0.35);
@@ -84,6 +86,12 @@ export function createFx() {
       case 'block': burst(3, x, y, a + Math.PI, 1.4, 120, 260, 1, 0.16); break;
       case 'bossStop': burst(14, x, y, INWARD[a], 2.2, 80, 300, 3, 0.4); break;
       case 'bossDown': fx.freeze = 0.09; fx.boom = 0; fx.boomX = x; fx.boomY = y; burst(70, x, y, 0, Math.PI * 2, 100, 620, 3, 0.9); break;
+      case 'flick': { // a flicked unit leaves a ring and a fan of sparks along its new course
+        const p = fx.pulses[fx.pulseAt]; fx.pulseAt = (fx.pulseAt + 1) % 8; p.t = 0; p.x = x; p.y = y; p.r = 80;
+        burst(14, x, y, a, 0.7, 260, 760, 1, 0.35);
+        break;
+      }
+      case 'corePulse': fx.blast = 0; burst(36, x, y, 0, Math.PI * 2, 300, 900, 1, 0.45); break;
       case 'waveStart': fx.ring = 0; fx.trailCount = 0; fx.inset = 0; break;
       case 'revive': fx.ring = 0; burst(40, x, y, 0, Math.PI * 2, 120, 520, 1, 0.7); break;
       case 'steal': burst(4, x, y, 0, Math.PI * 2, 40, 140, 2, 0.3); break;
@@ -112,7 +120,7 @@ export function createFx() {
     for (const f of fx.flies) f.t += dt;
     for (const p of fx.pulses) p.t += dt;
     for (const b of fx.beams) b.t += dt;
-    fx.boom += dt; fx.mergeT += dt;
+    fx.boom += dt; fx.mergeT += dt; fx.blast += dt; fx.denied += dt;
     for (let k = 0; k <= SLOTS; k++) { // a moment after the first piece: one number for all of it
       if (fx.acc[k] === 0 || (fx.accT[k] -= dt) > 0) continue;
       const n = fx.nums[fx.numAt];
@@ -139,7 +147,7 @@ export function createFx() {
     for (const f of fx.flies) f.t = 9;
     for (const p of fx.pulses) p.t = 9;
     for (const b of fx.beams) b.t = 9;
-    fx.boom = 9; fx.freeze = 0; fx.inset = 0; fx.mergeT = 9;
+    fx.boom = 9; fx.freeze = 0; fx.inset = 0; fx.mergeT = 9; fx.blast = fx.denied = 9;
     for (const n of fx.nums) n.t = 9;
     fx.acc.fill(0);
   };
