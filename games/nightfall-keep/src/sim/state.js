@@ -63,14 +63,21 @@ export function step(state, dt) {
   if (state.phase !== 'night') return;
   state.time += dt;
   state.nightReport.elapsed += dt;
-  const fastTail = state.campaign === 'endless' && state.nightReport.elapsed >= CONFIG.nights.fastTailAfter;
-  const approach = approachSteps(state);
-  const ticks = Math.max(approach, fastTail ? CONFIG.nights.fastTailSteps : 1);
   stepNight(state, dt);
-  for (let i = 1; i < ticks && state.phase === 'night'; i++) {
-    if (approach > 1 && approachSteps(state) !== approach) break;
-    stepNight(state, dt);
-  }
+}
+
+/** How much faster the clock may run while nothing happens on screen (the march to the camps, short marches in Steinkrone,
+ * the long tail of an endless night). 1 = normal. The loop eases towards it (main.js): the game never jumps between speeds. */
+export function timeLapse(state) {
+  if (state.phase !== 'night') return 1;
+  const fastTail = state.campaign === 'endless' && state.nightReport.elapsed >= CONFIG.nights.fastTailAfter;
+  return Math.max(approachSteps(state), fastTail ? CONFIG.nights.fastTailSteps : 1);
+}
+
+/** The clock's time-lapse factor `dt` seconds later: it speeds up slowly and slows down fast, so nothing on screen jumps. */
+export function easeLapse(lapse, target, dt) {
+  const { rise, fall } = CONFIG.nights.approach;
+  return lapse + (target - lapse) * Math.min(1, dt / (target > lapse ? rise : fall));
 }
 
 /** Run the same ticks a spectator gets at 1×, without waiting between them. */

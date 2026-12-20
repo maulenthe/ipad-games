@@ -298,10 +298,6 @@ export function approachSteps(state) {
   return canAdvanceCitadel(state) ? CONFIG.nights.approach.steps : 1;
 }
 
-export function canAdvanceApproach(state) {
-  return approachSteps(state) > 1;
-}
-
 /** In Steinkrone, advance short marches between fights at a faster pace. */
 function canAdvanceCitadel(state) {
   if (state.campaign !== 'citadel' || !state.wave.next) return false;

@@ -1,7 +1,8 @@
 import { buildingDef } from './sim/rules.js';
 import { slotLinks, synergyBonus } from './sim/synergies.js';
-import { loadSprite, drawSprite, drawBuildingSprite, buildingSpriteName, houseSpriteName, troopSpriteName, setSpriteNight } from './sprites.js';
+import { loadSprite, drawSprite, drawBuildingSprite, buildingSpriteName, houseSpriteName, troopSpriteName, setSpriteNight, setSpriteScale, warmSprite } from './sprites.js';
 import { createBattlePainter } from './render-battle.js';
+import { shownEnemies, stepPose, troopBetween } from './motion.js';
 import { createPreviewPainter } from './render-preview.js';
 // Drawing only – never mutates game state. Colours come from theme.js (ART.md: pastel fairy-tale realm).
 import { CONFIG } from './config.js';
@@ -36,6 +37,9 @@ const FIREFLIES = 26;
 const CLOUDS = 4;
 const easeOut = (t) => 1 - (1 - t) * (1 - t);
 const tmp = { x: 0, y: 0, ux: 0, uy: 0 };
+
+const troopAt = { x: 0, y: 0 };
+const troopPose = { lift: 0, tilt: 0 };
 
 export function createRenderer(canvas) {
   const castleSprite = loadSprite('keep-castle');
@@ -560,28 +564,33 @@ export function createRenderer(canvas) {
   }
 
   /** Where a troop is drawn: on its yard by day (NK-080), at its sim position at night; it walks between both. */
-  function troopPlace(t, spots, now, dt) {
+  function troopPlace(t, spots, now, dt, step) {
     const spot = spots?.get(t.id);
-    let tx = t.x; let ty = t.y;
+    troopBetween(t, step, troopAt);
+    let tx = troopAt.x; let ty = troopAt.y;
     if (spot) { const [dx, dy] = drillOffset(t.id, now); tx = spot[0] + dx; ty = spot[1] + dy; }
     let p = shown.get(t.id);
     if (!p) { p = { x: tx, y: ty }; shown.set(t.id, p); }
     const d = Math.hypot(tx - p.x, ty - p.y);
     const reach = THEME.life.walk * dt;
+    if (d <= THEME.motion.snap) p.walk = (p.walk ?? 0) + Math.min(d, reach);
     if (d <= reach || d > THEME.life.snap) { p.x = tx; p.y = ty; } else { p.x += (tx - p.x) / d * reach; p.y += (ty - p.y) / d * reach; }
     return p;
   }
 
-  function drawTroops(state, terrain, now, dt) {
+  function drawTroops(state, terrain, now, dt, step) {
     const size = THEME.troopSpriteSize;
     const spots = state.phase === 'day' ? drillSpots(state, terrain) : null;
     for (const t of state.troops) {
-      const { x, y } = troopPlace(t, spots, now, dt);
+      const p = troopPlace(t, spots, now, dt, step);
+      const { x, y } = p;
       ctx.globalAlpha = t.retreat ? 0.55 : 1;
       shadow(x + 2, y + 8, 10, 4);
       const path = state.slots[t.home]?.building?.path;
       const sprite = loadSprite(troopSpriteName(path));
-      const drawn = drawSprite(ctx, sprite, x, y + 8 - size / 2, size);
+      // Troops on the march take steps as far as they walk (the shadow stays on the ground).
+      const lift = state.phase === 'night' ? stepPose(p.walk ?? 0, size / 2, troopPose).lift : 0;
+      const drawn = drawSprite(ctx, sprite, x, y + 8 - size / 2 - lift, size);
       if (!drawn) drawTroopFallback(t, x, y);
       if (drawn && t.hit > 0) strikeLines(ctx, x, y - 8, t.hit, CONFIG.fx.hitFlash, A.flash);
       if (t.guard) {
@@ -905,6 +914,7 @@ export function createRenderer(canvas) {
     ctx.fillStyle = P.bg;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     applyCamera(ctx, cam, dpr);
+    setSpriteScale(z * dpr);
 
     ensureStatic(state);
     const terrain = terrainOf(state);
@@ -980,6 +990,7 @@ export function createRenderer(canvas) {
     if (front === depthSlots.length) { drawStoneUpTo(keepKey, now); drawCastle(state, now); }
     drawStoneUpTo(Infinity, now);
     setSpriteNight(0);
+    if (blend < 0.01) warmSprite();
     if (state.phase === 'night') for (const s of state.slots) { const t = fightSince(state, s); if (t >= 0) drawFightFlash(ctx, s, t, z); }
     // NK 3.0 point 4: a closed fortress flies a banner over every gate (the guards there shoot).
     const closed = state.phase === 'night' ? state.nightReport?.fortress : state.phase === 'day' && fortress(state).closed;
@@ -1042,9 +1053,10 @@ export function createRenderer(canvas) {
       drawLinks(sel.x, sel.y, slotLinks(state, sel), z, sel.building?.type);
     }
     drawRally(state, view.rally, sel, z);
-    drawTroops(state, terrain, now, dt);
-    drawEnemies(state, blend, now);
-    drawProjectiles(state, blend);
+    const step = view.alpha ?? 1; // how far the picture is between the last two sim steps
+    drawTroops(state, terrain, now, dt, step);
+    drawEnemies(state, shownEnemies(state, step, dt), blend, now);
+    drawProjectiles(state, blend, step, 1 / CONFIG.sim.tickRate);
     drawStrikes(state, z);
     drawFx(state);
     // QA 13.12.: a hurt gate under attack names its LP – the damage shows at the wall, before a house falls.

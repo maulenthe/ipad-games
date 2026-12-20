@@ -1,6 +1,7 @@
 // The battle: enemy figures (sprites when loaded, painted silhouettes otherwise), missiles, fire and effects.
 // Draws only, never changes state.
 import { CONFIG } from './config.js';
+import { stepPose } from './motion.js';
 import { drawSprite, loadSprite, enemySpriteName } from './sprites.js';
 import { oval, softLight, strikeLines, drawPool, lightPool } from './drawing.js';
 import { THEME, alpha } from './theme.js';
@@ -9,6 +10,8 @@ const A = THEME.accent;
 const TAU = Math.PI * 2;
 const calm = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 const bearers = [];
+const pose = { lift: 0, tilt: 0 };
+const FLAP = THEME.motion.flap;
 
 /** NK-131: the enemies that carry a torch – every `T.every`-th by id of the kinds in `T.carry`, every boss of those kinds;
  * at most `T.max`, fleeing ones too (their light fades with them). Fills and returns `out`. */
@@ -26,13 +29,14 @@ export function createBattlePainter(ctx, { P, shadow, hpBar }) {
   const enemySprites = Object.fromEntries(Object.keys(THEME.enemySpriteSize).map(type =>
     [type, loadSprite(enemySpriteName(type))]));
 
-  function drawEnemies(state, blend, now) {
+  /** `enemies`: the figures as shown this frame (motion.js `shownEnemies`: between sim steps, with `walk`). */
+  function drawEnemies(state, enemies, blend, now) {
     const T = THEME.enemyTorch;
     const cold = blend > 0.05 ? lightPool(T.color) : null;
-    if (cold) torchBearers(state.enemies, T, bearers);
+    if (cold) torchBearers(enemies, T, bearers);
     // NK-131: the torch light falls on the road first, so the figures stand in it.
     if (cold) for (const e of bearers) drawPool(ctx, e.x, e.y + T.drop, T.rx * torchScale(e), T.ry * torchScale(e), T.pool * blend * fadeOf(e) * torchFlicker(e, now), cold);
-    for (const e of state.enemies) {
+    for (const e of enemies) {
       const def = CONFIG.enemies[e.type];
       // A fleeing vanguard fades out as it runs (QA 09.12.).
       const fade = fadeOf(e);
@@ -53,7 +57,13 @@ export function createBattlePainter(ctx, { P, shadow, hpBar }) {
       if (cold) drawPool(ctx, e.x, e.y + light.enemyOffset, radius, radius * 0.7, light.enemyOpacity * blend * fade, cold);
       if (sprite?.complete && sprite.naturalWidth > 0) {
         ctx.save();
-        ctx.translate(e.x, e.y);
+        // The step follows the distance walked (no sliding feet); the shadow stays on the ground. Flyers flap instead.
+        if (def.flying) ctx.translate(e.x, e.y + (calm ? 0 : Math.sin(now * FLAP[0] + e.id) * FLAP[1]));
+        else {
+          stepPose(calm ? 0 : e.walk ?? 0, body, pose);
+          ctx.translate(e.x, e.y - pose.lift);
+          ctx.rotate(pose.tilt);
+        }
         // The supplied silhouettes look left. Mirror horizontally as they travel right.
         if (e.ux > 0) ctx.scale(-1, 1);
         drawSprite(ctx, sprite, 0, -6, size);
@@ -249,7 +259,9 @@ export function createBattlePainter(ctx, { P, shadow, hpBar }) {
     ctx.stroke();
     oval(ctx, x, y, body * 0.15, body * 0.15, A.gold);
   }
-  function drawProjectiles(state, blend) {
+  /** Arrows fly between sim steps too: `alpha` (0..1) of the last step is shown. */
+  function drawProjectiles(state, blend, alpha = 1, dt = 0) {
+    const back = (1 - alpha) * dt;
     ctx.strokeStyle = blend > 0.5 ? A.arrowShaft : THEME.ui.text;
     ctx.lineWidth = 2.5;
     ctx.lineCap = 'round';
@@ -257,8 +269,9 @@ export function createBattlePainter(ctx, { P, shadow, hpBar }) {
     for (const p of state.projectiles) {
       const dx = p.tx - p.x; const dy = p.ty - p.y;
       const d = Math.hypot(dx, dy) || 1;
-      ctx.moveTo(p.x, p.y);
-      ctx.lineTo(p.x - (dx / d) * 12, p.y - (dy / d) * 12);
+      const x = p.x - (dx / d) * p.speed * back; const y = p.y - (dy / d) * p.speed * back;
+      ctx.moveTo(x, y);
+      ctx.lineTo(x - (dx / d) * 12, y - (dy / d) * 12);
     }
     ctx.stroke();
   }

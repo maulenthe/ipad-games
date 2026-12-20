@@ -80,16 +80,39 @@ export function setSpriteNight(amount) {
   night = amount;
 }
 
+let scale = 2;
+/** Device pixels per world unit this frame (zoom × pixel ratio): decides whether the small copy of a picture is sharp enough. */
+export function setSpriteScale(amount) {
+  scale = amount;
+}
+
+const small = new WeakMap();
+/** A small copy of a sprite, made once (Gesellschafter 20.12., smooth frames): the files are 1024 px, the figures 40–200 px on
+ * screen. Shrinking the big file in every frame costs time and flickers at the edges; the copy is shrunk once, with care. */
+function smallCopy(image) {
+  let copy = small.get(image);
+  if (copy) return copy;
+  const n = Math.min(THEME.nightSprite.size, image.naturalWidth);
+  copy = document.createElement('canvas');
+  copy.width = copy.height = n;
+  const c = copy.getContext('2d');
+  c.imageSmoothingQuality = 'high';
+  c.drawImage(image, 0, 0, n, n);
+  small.set(image, copy);
+  return copy;
+}
+
 /** A moonlit copy of a sprite, made once: the picture multiplied with moon blue (darker at the roof, lighter at the foot). */
 function moonlitCopy(image) {
   let copy = moonlit.get(image);
   if (copy) return copy;
-  const { top, foot, size } = THEME.nightSprite;
-  const n = Math.min(size, image.naturalWidth);
+  const { top, foot } = THEME.nightSprite;
+  const day = smallCopy(image);
+  const n = day.width;
   copy = document.createElement('canvas');
   copy.width = copy.height = n;
   const c = copy.getContext('2d');
-  c.drawImage(image, 0, 0, n, n);
+  c.drawImage(day, 0, 0);
   c.globalCompositeOperation = 'multiply';
   const moon = c.createLinearGradient(0, 0, 0, n);
   moon.addColorStop(0, top);
@@ -98,21 +121,33 @@ function moonlitCopy(image) {
   c.fillRect(0, 0, n, n);
   // Multiply also tints the empty corners: cut the copy back to the picture's own outline.
   c.globalCompositeOperation = 'destination-in';
-  c.drawImage(image, 0, 0, n, n);
+  c.drawImage(day, 0, 0);
   moonlit.set(image, copy);
   return copy;
 }
 
 export function drawSprite(ctx, image, x, y, size) {
   if (!image.complete || image.naturalWidth === 0) return false;
-  ctx.drawImage(image, x - size / 2, y - size / 2, size, size);
+  // Deep night: the moonlit copy covers the day picture completely – draw only the copy.
+  if (night < 0.99) {
+    // The small copy as long as it is sharp enough on screen; zoomed in close, the full file.
+    const sharp = size * scale <= THEME.nightSprite.size * THEME.nightSprite.stretch;
+    ctx.drawImage(sharp ? smallCopy(image) : image, x - size / 2, y - size / 2, size, size);
+  }
   if (night > 0.01) {
     const opacity = ctx.globalAlpha;
-    ctx.globalAlpha = opacity * night;
+    ctx.globalAlpha = night < 0.99 ? opacity * night : opacity;
     ctx.drawImage(moonlitCopy(image), x - size / 2, y - size / 2, size, size);
     ctx.globalAlpha = opacity;
-  }
+  } else if (!moonlit.has(image)) waiting = image;
   return true;
+}
+
+let waiting = null;
+/** Once per frame by day: makes one moonlit copy ahead of the night, so dusk does not stall on a dozen new pictures. */
+export function warmSprite() {
+  if (waiting) moonlitCopy(waiting);
+  waiting = null;
 }
 
 /** A missing specialization falls back to its base sprite, then to the caller's drawing. Returns the drawn picture's name ('' if none). */

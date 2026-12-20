@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.151.0 · 2026-12-20 · Bewegung flüssig
+
+- **Gegner und Truppen gleiten nicht mehr ruckweise.** Das Spiel rechnet 20-mal in der Sekunde, das Bild zeigt 60 Bilder. Bisher stand jede Figur in zwei von drei Bildern still und sprang im dritten. Jetzt zeigt jedes Bild die Figur zwischen ihren letzten zwei Positionen. Pfeile fliegen genauso.
+- **Schritte statt Rutschen.** Gegner und Truppen heben sich bei jedem Schritt leicht und neigen sich. Der Schritt folgt der Strecke, die die Figur wirklich geht. Wer steht, macht keinen Schritt. Fledermäuse flattern.
+- **Kein Knäuel mehr.** Stehen mehrere Gegner auf demselben Fleck (vor einer Mauer, im Zug), treten sie weich auseinander.
+- **Der Zeitraffer springt nicht mehr.** Der Anmarsch und die ruhigen Märsche in Steinkrone liefen schlagartig 8-fach und wieder 1-fach (in einer Nacht in Steinkrone 120 Wechsel). Jetzt wird die Uhr weich schneller und weich langsamer.
+- **Die Dämmerung ruckelt weniger.** Gebäude, Gegner und Truppen werden aus kleinen fertigen Kopien gezeichnet statt in jedem Bild aus der großen Bilddatei verkleinert. In tiefer Nacht zeichnet das Spiel je Gebäude ein Bild statt zwei.
+- Messung (Graupass Nacht 10, 1180 × 820, ohne Grafikkarte): Dämmerung im Mittel 22 → 13,5 ms je Bild, Bilder über 25 ms 48 → 1–2. Nacht im Mittel 8,5 ms. Stehende Bilder einer laufenden Figur 43 % → 0,2 %.
+
 ## v0.150.0 · 2026-12-20 · Mauern ziehen: direkt und genau
 
 - **Die Mauer folgt dem Finger.** Wähle „Palisade“ und ziehe. Die Mauer liegt sofort unter dem Finger und geht mit ihm mit. Neben dem Finger (nicht darunter) stehen Länge und Preis, zum Beispiel „30 Schritt · 20 Gold“.

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { drawSprite, setSpriteNight } from '../src/sprites.js';
+import { drawSprite, setSpriteNight, setSpriteScale } from '../src/sprites.js';
 import { drawPool, lightPool, warmPool } from '../src/drawing.js';
 import { torchBearers } from '../src/render-battle.js';
 import { THEME } from '../src/theme.js';
@@ -26,26 +26,38 @@ function withCanvas(fn) {
   }
 }
 
-test('NK-113: by night a building sprite gets a moonlit copy on top; by day it is drawn once', () => {
+test('NK-113: by night a building sprite gets a moonlit copy on top; by day it is drawn once, from a small copy', () => {
   withCanvas(made => {
     const image = { complete: true, naturalWidth: 1024 };
     const { ctx, calls } = recorder();
     drawSprite(ctx, image, 0, 0, 64);
     assert.equal(calls.length, 1, 'by day only the picture');
+    assert.equal(calls[0].image, made[0], 'the small copy, not the 1024 px file (Gesellschafter 20.12.)');
+    assert.equal(made[0].width, THEME.nightSprite.size);
     setSpriteNight(0.6);
     try {
       drawSprite(ctx, image, 0, 0, 64);
       drawSprite(ctx, image, 10, 0, 64);
     } finally { setSpriteNight(0); }
     assert.equal(calls.length, 5);
-    assert.notEqual(calls[2].image, image, 'the second picture is the moonlit copy');
+    assert.notEqual(calls[2].image, calls[1].image, 'the second picture is the moonlit copy');
     assert.equal(calls[2].image, calls[4].image, 'the copy is made once and reused');
-    assert.equal(made.length, 1);
-    assert.equal(made[0].width, THEME.nightSprite.size, 'the copy is small (not the full 1024 px)');
+    assert.equal(made.length, 2, 'one small day copy, one moonlit copy');
+    assert.equal(made[1].width, THEME.nightSprite.size, 'the copy is small (not the full 1024 px)');
     assert.equal(calls[2].alpha, 0.6);
     assert.equal(ctx.globalAlpha, 1, 'the opacity is restored');
     drawSprite(ctx, image, 0, 0, 64);
     assert.equal(calls.length, 6, 'enemies and troops drawn after the buildings stay in full colour');
+    // Deep night: the moonlit copy alone (it covers the day picture).
+    setSpriteNight(1);
+    try { drawSprite(ctx, image, 0, 0, 64); } finally { setSpriteNight(0); }
+    assert.equal(calls.length, 7);
+    assert.equal(calls[6].image, made[1]);
+    assert.equal(calls[6].alpha, 1);
+    // Zoomed in close, the small copy would blur: the full file is drawn.
+    setSpriteScale(8);
+    try { drawSprite(ctx, image, 0, 0, 64); } finally { setSpriteScale(2); }
+    assert.equal(calls[7].image, image);
   });
 });
 
@@ -108,7 +120,7 @@ test('NK-122: the moonlit copy multiplies the picture with moon blue and is cut 
     if (original === undefined) delete globalThis.document;
     else globalThis.document = original;
   }
-  assert.deepEqual(ops, [['image', 'source-over'], ['fill', 'multiply'], ['image', 'destination-in']],
+  assert.deepEqual(ops, [['image', 'source-over'], ['image', 'source-over'], ['fill', 'multiply'], ['image', 'destination-in']], // small day copy first
     'no flat blue veil and no blue square around the picture');
   for (const key of ['top', 'foot']) assert.match(THEME.nightSprite[key], /^#[0-9a-f]{6}$/, 'moon blue as a colour, not an opacity');
 });

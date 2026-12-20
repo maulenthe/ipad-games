@@ -5,17 +5,18 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
-> **Stand 20.12. (v0.150.0):** Powersprint. Vier SOFORT-Aufträge vom 20.12. in `FEEDBACK.md` „Offen“, in dieser Reihenfolge: Mauern ziehen (erledigt v0.150.0), Bewegung flüssig, Nebel statt Kartenende, Schwerer. Erledigte Items bis v0.149.3: `BACKLOG_ARCHIV.md`.
+> **Stand 20.12. (v0.151.0):** Powersprint. SOFORT-Aufträge vom 20.12.: Mauern ziehen (erledigt v0.150.0), Bewegung flüssig (erledigt v0.151.0), offen: Nebel statt Kartenende, Schwerer. Erledigte Items bis v0.149.3: `BACKLOG_ARCHIV.md`.
 
-### Übergabenotiz (2026-12-20, v0.150.0)
+### Übergabenotiz (2026-12-20, v0.151.0)
 
-- **Mauer ziehen:** Entwurf unter dem Finger in `src/wall-draft.js` (`beginDraft`/`moveDraft`/`holdDraft`/`draftPoints`, nur Ansicht). Einrasten in `src/sim/wall-snap.js` (`snapWallPoint`), Bau als Ganzes über `applyAction({ type: 'buildWallPath', points })`, Vorschau `planWallPath` (baut auf einer Kopie). Werte: `CONFIG.placement.wallLine`.
-- **Eingabe:** `input.js` meldet `onDragHold` (Finger ruht 350 ms), `onPress`/`onPressEnd` (Ring vor dem langen Druck, 600 ms). Während des Ziehens rechnet nur `planWallLine(…, quick)` (ohne Umwege); die Umwege kommen beim Loslassen.
-- **Leiste:** Mauer-Werkzeug und Mauer-Vorschau sind `.sheet.tool` (unten); ✓/✕ `ui.setWallConfirm` am Mauerende.
-- **Gelände-Ränder:** `forestReach`/`hillReach`/`rockReach`/`poolReach`/`oreReach(c, a)`; nie `r` direkt. Bild einmal in `paintLandscape`.
-- **Leistung:** Was still steht, als Bild mit `drawStamp`. Headless = Software-Raster; auf dem iPad prüfen.
+- **Bewegung:** `src/motion.js` hält je Gegner eine Ansicht (`Object.create(e)` mit eigenem `x`, `y`, `walk`); `rememberPositions(state)` vor jedem Sim-Schritt (main.js), `shownEnemies(state, alpha, dt)` im Renderer. Schritt-Pose `stepPose`, Werte `THEME.motion`. Der Renderer liest Gegner nur noch über diese Ansichten.
+- **Uhr:** `step` macht genau einen Sim-Schritt. Zeitraffer = `timeLapse(state)` (Ziel) + `easeLapse` (weich), angewandt in `getSpeed` der Schleife. Die Sim-Ergebnisse sind gleich geblieben.
+- **Bilder:** `drawSprite` zeichnet aus kleinen Kopien (256 px, `smallCopy`), nah herangezoomt aus der Datei; tiefe Nacht nur die Mondkopie; `warmSprite` baut Mondkopien am Tag vor.
+- **Messen:** Playwright, `requestAnimationFrame` umhüllen (JS-Zeit je Bild), zwei Nächte nacheinander (kalt/warm). Headless = Software-Raster; unter Last mit `nice -n -15` messen. Rest-Spitze in der Dämmerung: zwei volle Geländebilder + Kronen doppelt.
+- **Mauer ziehen:** `src/wall-draft.js` (Entwurf), `src/sim/wall-snap.js` (Einrasten), `applyAction({ type: 'buildWallPath', points })`, `planWallPath`. Eingabe: `onDragHold`, `onPress`/`onPressEnd` in `input.js`. Leiste `.sheet.tool`, ✓/✕ `ui.setWallConfirm`.
+- **Gelände-Ränder:** `forestReach`/`hillReach`/`rockReach`/`poolReach`/`oreReach(c, a)`; nie `r` direkt.
 - **Werkzeug:** `window.__game.start(map, seed)`, Bot aus `tests/helpers.js`; NK-Tests allein mit `--test-concurrency=8` (der Tempo-Test in `rules.test.js` kann unter Last rot sein: allein wiederholen).
-- **Nächstes:** Auftrag 2 „Bewegung flüssig“ (erst messen), dann Nebel, dann Schwerer.
+- **Nächstes:** Auftrag 3 „Nebel statt Kartenende“, dann 4 „Schwerer“.
 
 ## Frühere Prüfpunkte
 

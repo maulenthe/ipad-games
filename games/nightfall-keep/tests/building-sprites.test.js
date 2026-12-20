@@ -56,6 +56,9 @@ test('a missing upgrade image uses the base sprite and shared callers reuse a lo
       this.naturalWidth = 1024;
     }
   };
+  // The picture is drawn from its small copy (v0.151): the copy remembers which file it was made from.
+  const originalDocument = globalThis.document;
+  globalThis.document = { createElement: () => { const copy = { getContext: () => ({ drawImage(image) { copy.src = image.src; } }) }; return copy; } };
   try {
     await Promise.all(['tower-archer', 'tower-archer-longbow', 'tower-archer-ballista'].map(spriteReady));
     assert.equal(loadSprite('tower-archer'), loadSprite('tower-archer'));
@@ -68,6 +71,8 @@ test('a missing upgrade image uses the base sprite and shared callers reuse a lo
     assert.equal(drawBuildingSprite(ctx, 'mason', null, 0, 0, 64), '');
   } finally {
     globalThis.fetch = originalFetch;
+    if (originalDocument === undefined) delete globalThis.document;
+    else globalThis.document = originalDocument;
     if (originalImage === undefined) delete globalThis.Image;
     else globalThis.Image = originalImage;
   }

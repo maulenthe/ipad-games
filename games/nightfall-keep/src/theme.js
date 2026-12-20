@@ -469,7 +469,7 @@ export const THEME = {
     flicker: 0.06, stops: [[0, 1], [0.15, 0.82], [0.3, 0.55], [0.45, 0.32], [0.6, 0.16], [0.75, 0.06], [0.9, 0.015], [1, 0]] },
   // Moonlight on building pictures: the picture is multiplied with a blue that is darker at the roof than at the foot,
   // so roofs and walls go blue-grey but keep their shading (not a flat blue veil).
-  nightSprite: { top: '#45549a', foot: '#7279ad', size: 256 },
+  nightSprite: { top: '#45549a', foot: '#7279ad', size: 256, stretch: 1.25 }, // size: px of the small day and moonlit copies; day uses the copy up to size × stretch px on screen
   // Wooden wall line: upright pointed stakes (world px), drawn back to front.
   // NK-173: palisade logs `width` px thick every `gap` px, `rings` bark rings each, every `knot`-th log lashed at the rails;
   // a log of darker wood by chance `darkLog`; grass tufts at the outer foot every `tuftStep` px.
@@ -520,6 +520,10 @@ export const THEME = {
     strip: 56, stripSlope: 0.35 },
   ringPlan: { width: 7, dash: 14, color: '#f3e2b8' }, // NK-157: the rest of the chosen ring, dashed on screen
   hit: { shake: 2.5, swings: 3, door: '#d8452f', doorAlpha: 0.35 }, // NK-120: hit buildings shake, a hit gate's door glows red
+  // Smooth motion (motion.js): a move longer than `snap` px in one step is a jump, not a slide. Figures closer than `gap` px step
+  // apart (eased with `aside` per second, skipped above `crowd` figures). The step: one footfall every body × `stride` px,
+  // lifted by body × `lift`, tilted by `tilt` rad – tied to the distance walked, so feet never slide.
+  motion: { snap: 60, gap: 15, aside: 6, crowd: 140, stride: 0.6, lift: 0.085, tilt: 0.045, flap: [9, 2.2] },
   dayNightSeconds: 2, // soft palette blend between day and night
 };
 

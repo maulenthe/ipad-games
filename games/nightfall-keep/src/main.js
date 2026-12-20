@@ -1,9 +1,9 @@
 // Wiring: state <-> loop <-> input <-> render <-> UI <-> save.
 import { offscreenAttacks } from './attack-view.js';
-import { canAdvanceApproach } from './sim/combat.js';
 import { CONFIG, GAME } from './config.js';
 import { enemyAt, enemyInfo } from './sim/enemy-info.js';
-import { createState, step } from './sim/state.js';
+import { createState, easeLapse, step, timeLapse } from './sim/state.js';
+import { rememberPositions } from './motion.js';
 import { applyAction, planWallPath, rallyReason } from './sim/actions.js';
 import { hasDecree } from './sim/council.js';
 import { mapBounds, nightViewBounds, pointOnPath, villageBounds } from './sim/map.js';
@@ -637,6 +637,8 @@ function updateAttackEdges(guiding) {
   ui.setAttackEdges(attackEdges);
 }
 
+let lapse = 1; // current time-lapse factor of the clock (eased towards timeLapse(state))
+let lapseAt = 0;
 let debugOn = false;
 let fpsFrames = 0;
 let fpsT0 = performance.now();
@@ -644,13 +646,21 @@ let simMs = 0;
 
 const loop = createLoop({
   tickRate: CONFIG.sim.tickRate,
-  getSpeed: () => speed,
+  // The clock eases into and out of the time lapse (quiet marches): no jump between speeds.
+  getSpeed: () => {
+    const now = performance.now() / 1000;
+    const dt = Math.min(0.1, now - lapseAt);
+    lapseAt = now;
+    lapse = easeLapse(lapse, speed > 0 ? timeLapse(state) : 1, dt);
+    return speed * lapse;
+  },
   update: (dt) => {
     const t0 = debugOn ? performance.now() : 0;
+    rememberPositions(state);
     step(state, dt);
     if (debugOn) simMs += performance.now() - t0;
   },
-  render: () => {
+  render: (alpha) => {
     if (errorOpen) return;
     if (state.phase !== lastPhase) { const prev = lastPhase; lastPhase = state.phase; onPhaseChange(prev); }
     const items = [['🪙', fmt(state.gold)], ['🌙', nightLabel(state)]];
@@ -668,7 +678,7 @@ const loop = createLoop({
     if (lesson) { ui.setLesson(state, lesson, bare); frameLesson(lesson); }
     else ui.setScout(state, hidden ? null : scout.find(({ fresh, answer }) => fresh && answer) ?? null);
     ui.update(state, { hint: open ? `${open.count} ${open.count === 1 ? CONFIG.enemies[open.type].name : CONFIG.enemies[open.type].plural} · Baue ${CONFIG.buildings[open.answer.building].name}` : '',
-      approach: speed > 0 && canAdvanceApproach(state),
+      approach: lapse > 1.5,
       bare: guided ? [] : bare,
       guiding: Boolean(currentGuide()), guideEvent: currentGuide()?.event, guideBuilding: Boolean(currentGuide()?.building) });
     updateGuide();
@@ -679,7 +689,7 @@ const loop = createLoop({
     if (roadFocus && (roadFocus.until < t0 / 1000 || state.phase !== 'day')) roadFocus = null;
     const drawnEnd = placement?.wallLines && !placement.draft ? placement.wallLines.at(-1).end : null;
     ui.setWallConfirm(drawnEnd && worldToScreen(cam, drawnEnd.x, drawnEnd.y), placement?.wallCost, cam);
-    renderer.draw(state, cam, { selectedSlot, now: t0 / 1000, placement, rally, press, pressSeconds: LONG_PRESS_MS / 1000, attackEdges, hudBottom: ui.hudBottom(), covers: ui.coverRects(), weak, roadFocus, sheetEdge, modal: ui.isModalOpen() });
+    renderer.draw(state, cam, { selectedSlot, now: t0 / 1000, alpha: speed > 0 ? alpha : 1, placement, rally, press, pressSeconds: LONG_PRESS_MS / 1000, attackEdges, hudBottom: ui.hudBottom(), covers: ui.coverRects(), weak, roadFocus, sheetEdge, modal: ui.isModalOpen() });
     if (debugOn) {
       fpsFrames++;
       const t1 = performance.now();

@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.150.0',
+  version: '0.151.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -711,7 +711,8 @@ export const CONFIG = {
       reportNights: 6,
       // NK-092: more towers alone must not hold forever: from this night every enemy gets this much more HP per night.
       hpFromNight: 20, hpPerNight: 0.05 },
-    approach: { steps: 4, maxEnemies: 2, preludeSteps: 8 }, // preludeSteps (NK-115): time lapse until the first enemy reaches its camp
+    approach: { steps: 4, maxEnemies: 2, preludeSteps: 10, // preludeSteps (NK-115): time lapse until the first enemy reaches its camp
+      rise: 0.5, fall: 0.25 }, // seconds: the clock speeds up this slowly and slows down this fast (no jumps between speeds)
     fastTailAfter: 42,
     fastTailSteps: 2,
     spawnInterval: 1.4, // seconds between enemies of a group
