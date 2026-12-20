@@ -2,7 +2,7 @@
 
 ## v0.73.1 · 2026-12-20 · Prämien in der Monatsbilanz
 
-- Erhaltene Meilensteinprämien zählen zum Gewinn in der Monatsbilanz. Bei älteren Spielständen weist die Bilanz darauf hin, dass frühere Prämien fehlen können.
+- Erhaltene Prämien zählen zum Gewinn in der Monatsbilanz. Bei älteren Spielständen weist die Bilanz darauf hin, dass frühere Prämien fehlen können.
 
 ## v0.73.0 · 2026-12-17 · Der Weg zum nächsten Ring
 

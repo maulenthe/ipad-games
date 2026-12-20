@@ -4,6 +4,7 @@ import { CONFIG } from '../src/config.js';
 import { companyValueBreakdown } from '../src/sim/finance.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
 import { createState, SAVE_VERSION } from '../src/sim/state.js';
+import { createProgress, recordMilestones } from '../src/sim/progress.js';
 import { weekSettlement } from './funded.js';
 import { act } from './helpers.js';
 
@@ -39,6 +40,23 @@ test('v31 reports mark old bonus totals as incomplete and keep later bonuses', (
   assert.equal(loaded.year.bonus, 1500);
   assert.equal(loaded.year.bonusComplete, false);
   assert.deepEqual(deserialize(serialize(loaded)), loaded);
+});
+
+test('a real milestone remains in the closed month and matches daily profit', () => {
+  const state = createState(2);
+  state.progress = createProgress();
+  state.stats.delivered = CONFIG.milestones[0].passengers;
+  const reached = recordMilestones(state);
+  assert.ok(reached.length > 0);
+  let dailyProfit = 0;
+  for (let week = 1; week <= CONFIG.time.weeksPerYear; week++) {
+    settle(state, week);
+    dailyProfit += state.lastWeek.profit;
+  }
+  assert.equal(state.lastYear.bonus, reached.reduce((sum, step) => sum + step.reward, 0));
+  assert.equal(state.lastYear.revenue + state.lastYear.bonus - state.lastYear.costs, dailyProfit);
+  assert.equal(state.year.bonus, 0);
+  assert.equal(state.year.bonusComplete, true);
 });
 
 test('year-to-date totals include the registered costs and company value', () => {
