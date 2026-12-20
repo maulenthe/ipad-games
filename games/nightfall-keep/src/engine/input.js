@@ -7,11 +7,15 @@
 //   onDragStart(x, y)    – return true to "claim" the drag (e.g. drawing a route);
 //                          otherwise the drag pans the camera via onPan
 //   onDragMove(x, y), onDragEnd(x, y) – only for claimed drags
+//   onDragHold(x, y)     – the finger rests during a claimed drag (once per rest)
+//   onPress(x, y), onPressEnd() – a finger is down and may become a long press; ended by lift, move or the long press itself
 //   onPan(dx, dy)        – camera pan
 //   onZoom(x, y, factor) – pinch or wheel zoom around (x, y)
 
 const TAP_SLOP = 10;       // px a finger may move and still count as a tap
-const LONG_PRESS_MS = 450;
+export const LONG_PRESS_MS = 600; // long enough that a resting finger sees the ring first
+const HOLD_MS = 350;       // a rest this long during a claimed drag
+const HOLD_SLOP = 8;       // px the finger may tremble while it rests
 
 export function attachInput(el, h) {
   const pointers = new Map();
@@ -26,7 +30,23 @@ export function attachInput(el, h) {
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   };
 
-  function clearLong() { clearTimeout(longTimer); longTimer = 0; }
+  let holdTimer = 0;
+  let holdAt = null;
+  let last = null;
+
+  function clearLong() {
+    if (longTimer) h.onPressEnd?.();
+    clearTimeout(longTimer); longTimer = 0;
+  }
+  function clearHold() { clearTimeout(holdTimer); holdTimer = 0; }
+  // The rest timer starts again whenever the finger leaves the spot it rested on.
+  function watchHold(p) {
+    last = p;
+    if (holdAt && Math.hypot(p.x - holdAt.x, p.y - holdAt.y) <= HOLD_SLOP) return;
+    holdAt = p;
+    clearHold();
+    holdTimer = setTimeout(() => { if (mode === 'drag') h.onDragHold?.(last.x, last.y); }, HOLD_MS);
+  }
 
   function pinchState() {
     const [a, b] = [...pointers.values()];
@@ -45,10 +65,14 @@ export function attachInput(el, h) {
       start = p;
       clearLong();
       longTimer = setTimeout(() => {
+        longTimer = 0;
+        h.onPressEnd?.();
         if (mode === 'pending') { mode = 'idle'; h.onLongPress?.(start.x, start.y); }
       }, LONG_PRESS_MS);
+      h.onPress?.(p.x, p.y);
     } else if (pointers.size === 2) {
       clearLong();
+      clearHold();
       if (mode === 'drag') h.onDragEnd?.(start.x, start.y);
       mode = 'pinch';
       const s = pinchState();
@@ -67,10 +91,10 @@ export function attachInput(el, h) {
       clearLong();
       mode = h.onDragStart?.(start.x, start.y) ? 'drag' : 'pan';
       if (mode === 'pan') h.onPan?.(p.x - start.x, p.y - start.y);
-      else h.onDragMove?.(p.x, p.y);
+      else { holdAt = null; watchHold(p); h.onDragMove?.(p.x, p.y); }
       return;
     }
-    if (mode === 'drag') h.onDragMove?.(p.x, p.y);
+    if (mode === 'drag') { watchHold(p); h.onDragMove?.(p.x, p.y); }
     else if (mode === 'pan') h.onPan?.(p.x - prev.x, p.y - prev.y);
     else if (mode === 'pinch' && pointers.size === 2) {
       const s = pinchState();
@@ -86,6 +110,7 @@ export function attachInput(el, h) {
     const p = pos(e);
     pointers.delete(e.pointerId);
     clearLong();
+    clearHold();
     if (mode === 'pending' && e.type === 'pointerup') h.onTap?.(p.x, p.y);
     else if (mode === 'drag') h.onDragEnd?.(p.x, p.y);
     if (pointers.size === 0) mode = 'idle';

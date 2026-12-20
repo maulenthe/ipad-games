@@ -107,5 +107,79 @@ export function createPreviewPainter(ctx, { glow, drawBadge }) {
     ctx.restore();
   }
 
-  return { drawGroundChoices, drawPairSpots, drawRingPlan, drawWallGhost, drawWallLineGhost };
+  /** A piece that cannot stand: a red dashed line with a dark rim. */
+  function drawRedPiece(a, b, z) {
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (const [color, w, dash] of [[A.ghostRim, 14, null], [A.preview, 8, [14, 12]]]) {
+      ctx.strokeStyle = color; ctx.lineWidth = w / Math.min(1, z);
+      ctx.setLineDash(dash ?? []);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /** The wall under the finger (wall-draft.js): fixed pieces, the live piece (red when it cannot stand), corner posts,
+   * the snap point with its ring, and beside the finger – never under it – length and price or the reason. */
+  function drawWallDraft(draft, cam, z, blend, now) {
+    const { pts, end, finger, reason } = draft;
+    const W = CONFIG.placement.wallLine;
+    const from = pts.at(-1);
+    for (let i = 1; i < pts.length; i++) drawWallLineGhost({ start: pts[i - 1], end: pts[i] }, z, blend);
+    const live = Math.hypot(end.x - from.x, end.y - from.y);
+    if (reason) drawRedPiece(from, end, z);
+    else if (live >= 1) drawWallLineGhost({ start: from, end }, z, blend);
+    ctx.save();
+    // A straight angle shows its ray beyond the finger.
+    if (end.snap === 'angle' && live > 1) {
+      const ux = (end.x - from.x) / live; const uy = (end.y - from.y) / live;
+      ctx.setLineDash([6 / z, 8 / z]);
+      ctx.strokeStyle = alpha(A.select, 0.9); ctx.lineWidth = 2.5 / z;
+      ctx.beginPath(); ctx.moveTo(end.x, end.y); ctx.lineTo(end.x + ux * 90 / z, end.y + uy * 90 / z); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    // Corners: a post each; the newest one pops.
+    for (let i = 0; i < pts.length; i++) {
+      const pop = i === pts.length - 1 && i > 0 ? Math.max(0, 1 - (now - draft.cornerAt) / 0.3) : 0;
+      ctx.beginPath(); ctx.arc(pts[i].x, pts[i].y, (7 + 9 * pop) / Math.min(1, z), 0, TAU);
+      ctx.fillStyle = A.select; ctx.fill();
+      ctx.strokeStyle = A.ghostRim; ctx.lineWidth = 2.5 / z; ctx.stroke();
+    }
+    // The snap point: a ring wider than the fingertip, so the hold shows around the finger.
+    if (end.snap && end.snap !== 'angle') {
+      const pop = Math.max(0, 1 - (now - draft.snapAt) / 0.16);
+      ctx.beginPath(); ctx.arc(end.x, end.y, (W.fingerSnap + 4) / z * (1 + 0.35 * pop), 0, TAU);
+      ctx.strokeStyle = A.ghostRim; ctx.lineWidth = 6 / z; ctx.stroke();
+      ctx.strokeStyle = A.select; ctx.lineWidth = 3.5 / z; ctx.stroke();
+      ctx.beginPath(); ctx.arc(end.x, end.y, 5 / z, 0, TAU); ctx.fillStyle = A.select; ctx.fill();
+    }
+    ctx.restore();
+    // The label: above the finger; near the top edge beside it.
+    const L = W.label;
+    const high = finger.y < L.top;
+    const sx = high ? finger.x + (finger.x > cam.viewW / 2 ? -L.side : L.side) : finger.x;
+    const sy = high ? finger.y : finger.y - L.up;
+    const x = (sx - cam.viewW / 2) / z + cam.x; const y = (sy - cam.viewH / 2) / z + cam.y;
+    if (reason) drawBadge(x, y, '✕ ' + reason, z, THEME.ui.nightText, THEME.ui.danger);
+    else {
+      const text = Math.round(draft.length / W.stepLength) + ' Schritt · ' + draft.cost + ' Gold' + (end.label ? ' · ' + end.label : '');
+      drawBadge(x, y, text, z, THEME.ui.text, THEME.ui.panel);
+    }
+  }
+
+  /** Long press on a wall piece: the ring fills around the finger until the piece comes down. */
+  function drawHoldRing(press, z, now, seconds) {
+    const { delay, radius } = CONFIG.placement.wallLine.holdRing;
+    const t = (now - press.t - delay) / (seconds - delay);
+    if (t <= 0) return;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(press.x, press.y, radius / z, 0, TAU);
+    ctx.strokeStyle = alpha(A.ghostRim, 0.55); ctx.lineWidth = 9 / z; ctx.stroke();
+    ctx.beginPath(); ctx.arc(press.x, press.y, radius / z, -TAU / 4, -TAU / 4 + TAU * Math.min(1, t));
+    ctx.strokeStyle = A.preview; ctx.lineWidth = 6 / z; ctx.stroke();
+    ctx.restore();
+  }
+
+  return { drawGroundChoices, drawPairSpots, drawRingPlan, drawWallGhost, drawWallLineGhost, drawWallDraft, drawHoldRing };
 }

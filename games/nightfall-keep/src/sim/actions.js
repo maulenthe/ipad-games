@@ -55,9 +55,32 @@ function slotFrom(state, id) {
   return Number.isInteger(id) ? state.slots[id] : undefined;
 }
 
+/** Read-only: a drawn wall with corners (`points`, world), piece by piece on a copy of the state.
+ * Returns { lines, cost } with one planWallLine result per piece, or { reason, at } with the first piece that cannot stand. */
+export function planWallPath(state, points) {
+  const { maxCorners } = CONFIG.placement.wallLine;
+  if (!Array.isArray(points) || points.length < 2 || points.length > maxCorners + 2) return { reason: 'Ziehe eine Mauer mit höchstens ' + maxCorners + ' Ecken.', at: 0 };
+  const trial = structuredClone(state);
+  const lines = [];
+  for (let i = 1; i < points.length; i++) {
+    const plan = planWallLine(trial, points[i - 1], points[i]);
+    const result = plan.reason ? plan : applyAction(trial, { type: 'buildWallLine', start: plan.start, end: plan.end });
+    if (result.reason) return { reason: result.reason, at: i - 1 };
+    lines.push(plan);
+  }
+  return { lines, cost: state.gold - trial.gold };
+}
+
 export function applyAction(state, action) {
   if (!action || typeof action !== 'object') return fail('Ungültige Aktion');
   switch (action.type) {
+    case 'buildWallPath': {
+      // All pieces or none: the plan has built them on a copy.
+      const plan = planWallPath(state, action.points);
+      if (plan.reason) return fail(plan.reason);
+      const slots = plan.lines.flatMap(({ start, end }) => applyAction(state, { type: 'buildWallLine', start, end }).slots);
+      return { ok: true, slot: slots[0], slots, cost: plan.cost };
+    }
     case 'buildWallLine': {
       if (closedReason(state, 'palisade')) return fail(closedReason(state, 'palisade'));
       const plan = planWallLine(state, action.start, action.end);

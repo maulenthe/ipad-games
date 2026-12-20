@@ -242,6 +242,19 @@ button.goal-keep:active { transform: scale(.97); }
   box-shadow: 0 6px 20px var(--shadow);
   animation: slide-in .2s ease-out;
 }
+.sheet { transition: transform .2s cubic-bezier(0.23, 1, 0.32, 1), opacity .2s cubic-bezier(0.23, 1, 0.32, 1); }
+.sheet.away { transform: translateX(calc(100% + 30px)); opacity: 0; pointer-events: none; }
+/* The wall tool: a low bar between the build button and the night button */
+.sheet.tool { top: auto; right: auto; bottom: calc(var(--safe-b) + 14px); left: calc(var(--safe-l) + 190px); width: min(560px, calc(100% - 560px)); padding: 10px 14px; }
+.sheet.tool p { margin: 4px 0 0; font-size: 15px; }
+.sheet.tool .sheet-head { margin-bottom: 0; }
+.sheet.tool .sheet-head h3 { font-size: 17px; }
+.sheet.tool.away { transform: translateY(calc(100% + 30px)); }
+/* ✓ and ✕ beside a drawn wall (placed by transform every frame) */
+.wall-confirm { position: absolute; left: 0; top: 0; display: flex; gap: 8px; will-change: transform; }
+.wall-confirm.hidden { display: none; }
+.wall-confirm .btn { min-width: 56px; min-height: 56px; font-size: 20px; box-shadow: 0 4px 14px var(--shadow); }
+.wall-confirm .btn.accent { background: var(--accent); color: var(--accent-text); border-color: var(--accent); white-space: nowrap; }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
 .sheet-head h3 { margin: 0; font-size: 20px; }
 .option {

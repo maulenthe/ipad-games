@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.149.3',
+  version: '0.150.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -25,7 +25,16 @@ export const CONFIG = {
       suggestHalf: 100, suggestSteps: [0, 60, -40, 120], // the lesson's ghost wall: half length, road shifts tried in order
       markOut: 170, markSeconds: 6, // lesson and warning mark the road this far beyond the wall, this long
       towerSide: 70, // before the wall opens, the warning offers a tower this far beside the road
-      snap: 30 }, // a wall end this close to another wall's end joins it (rings close without a gap)
+      snap: 30, // a wall end this close to another wall's end joins it (rings close without a gap)
+      // Drawing with the finger (Gesellschafter 20.12.): the end snaps to wall ends, gate posts and building edges within `snap`
+      // (at least fingerSnap screen px), and to 0°/45°/90° from the last piece within `angle` degrees (pieces from angleFrom long).
+      fingerSnap: 26, angle: 7, angleFrom: 40, edgeGap: 2, // a wall at a building ends this far outside buildingBlock
+      maxCorners: 8, // corners in one drawn wall (a pause sets one; so does every maxLength)
+      stepLength: 10, // the label counts the length in Schritt: world units per Schritt
+      label: { up: 84, side: 120, top: 150 }, // screen px: the label stands this far above the finger, beside it near the top edge
+      confirm: { below: 62, pad: 10 }, // screen px: ✓ and ✕ stand this far below the wall's end, this far inside the screen
+      holdRing: { delay: 0.15, radius: 40 }, // long press on a wall: the ring shows after this many seconds, this wide (screen px)
+      pieceReach: 22 }, // a long press this close to a wall line takes that piece (world units)
     frontDistance: 190, // road distance from the keep where the guide suggests the first defences
   },
   // A standing mage tower shows the weakest attacked road by day: the most enemy LP per point of damage per second.

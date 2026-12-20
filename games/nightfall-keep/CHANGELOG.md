@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.150.0 · 2026-12-20 · Mauern ziehen: direkt und genau
+
+- **Die Mauer folgt dem Finger.** Wähle „Palisade“ und ziehe. Die Mauer liegt sofort unter dem Finger und geht mit ihm mit. Neben dem Finger (nicht darunter) stehen Länge und Preis, zum Beispiel „30 Schritt · 20 Gold“.
+- **Sie rastet ein.** An Mauerenden, an den Pfosten von Toren und einzelnen Palisaden, am Rand von Türmen und Häusern, und an geraden Winkeln (gerade, 45°, 90° zur letzten Strecke). Ein gelber Ring zeigt den Einrast-Punkt. Das Schild nennt ihn („Mauerende“, „Bogenturm“, „45°“).
+- **Ecken.** Halte den Finger kurz still: Die Mauer bekommt eine Ecke und geht von dort weiter. Eine sehr lange Mauer bekommt von selbst eine Ecke. Sie reißt nicht mehr ab.
+- **Erst ✓ baut.** Nach dem Loslassen steht die Mauer als Vorschau. Am Mauerende stehen ✕ und „✓ Preis“. Danach bleibt das Mauer-Werkzeug offen: Die nächste Mauer beginnt sofort.
+- **Rot heißt nein, mit Grund.** Kann ein Stück nicht stehen, ist es rot und sagt warum: „Burg zu nah“, „Gebäude im Weg“, „Zu wenig Gold“.
+- **Abreißen:** Drücke lange auf eine Mauer. Ein Ring füllt sich um den Finger, dann ist das Stück weg (halber Grundpreis zurück).
+- Das Mauer-Werkzeug ist jetzt eine flache Leiste unten. Vorher lag ein großes Fenster über dem rechten Drittel der Karte, dort konnte man keine Mauer beginnen.
+
 ## v0.149.3 · 2026-12-17 · Ruhigeres Dorf am Tag
 
 - Weniger goldene Marken im Dorf. Kann ein Gebäude ausgebaut werden, trägt nur das Gebäude dieser Art nahe der Burg ein Schild „▲ 🪙 Preis“. Die kleinen runden „▲“ an den anderen Gebäuden sind weg (Graupass Nacht 6: vorher 15 Marken).

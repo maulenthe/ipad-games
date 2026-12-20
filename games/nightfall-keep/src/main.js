@@ -4,11 +4,13 @@ import { canAdvanceApproach } from './sim/combat.js';
 import { CONFIG, GAME } from './config.js';
 import { enemyAt, enemyInfo } from './sim/enemy-info.js';
 import { createState, step } from './sim/state.js';
-import { applyAction, rallyReason } from './sim/actions.js';
+import { applyAction, planWallPath, rallyReason } from './sim/actions.js';
 import { hasDecree } from './sim/council.js';
 import { mapBounds, nightViewBounds, pointOnPath, villageBounds } from './sim/map.js';
 import { createLoop } from './engine/loop.js';
-import { attachInput } from './engine/input.js';
+import { attachInput, LONG_PRESS_MS } from './engine/input.js';
+import { beginDraft, draftPoints, holdDraft, moveDraft } from './wall-draft.js';
+import { distToSegment } from './sim/detour.js';
 import { createCamera, setViewport, fitBounds, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera, panToShow } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
@@ -243,8 +245,9 @@ const ui = createUI(document.getElementById('ui'), {
   onConfirmPlacement() {
     if (!placement?.preview) return;
     const { slotId, type, preview } = placement;
-    const action = placement.wallLine
-      ? { type: 'buildWallLine', start: placement.wallLine.start, end: placement.wallLine.end }
+    const drawn = placement.wallLines && !currentGuide();
+    const action = placement.wallLines ? { type: 'buildWallPath', points: placement.wallPoints }
+      : placement.wallLine ? { type: 'buildWallLine', start: placement.wallLine.start, end: placement.wallLine.end }
       : slotId === null
       ? { type: 'place', building: type, x: preview.x, y: preview.y }
       : { type: 'relocate', slot: slotId, x: preview.x, y: preview.y };
@@ -256,10 +259,14 @@ const ui = createUI(document.getElementById('ui'), {
       if (placement.wallLine && roadFocus?.gap) roadFocus = null;
       if (placement.wallLine && !wasClosed && ring.closed) ui.showToast(`🏰 Die Festung ist geschlossen! Wachen schießen von ${ring.walls.length} Toren.`);
       placement = null;
-      selectSlot(currentGuide() ? null : result.slot);
+      // A wall drawn with the finger: stay in the wall tool, the next wall starts right away.
+      if (drawn) { pickBuilding('palisade'); ui.showToast('Mauer gebaut · −' + result.cost + ' Gold'); }
+      else selectSlot(currentGuide() ? null : result.slot);
       save();
-    }
+    } else ui.showToast(result.reason);
   },
+  // ✕ beside a drawn wall: the wall goes, the wall tool stays.
+  onCancelWall() { pickBuilding('palisade'); },
   onDemolish(slot) {
     const result = dispatch({ type: 'demolish', slot });
     if (result.ok) { selectSlot(null); ui.showToast('Abriss · +' + result.refund + ' Gold'); save(); }
@@ -450,36 +457,71 @@ function previewAt(w) {
   ui.openPlacement(state, placement);
 }
 
+/** The wall piece under a long press: a drawn wall near its line, or a single palisade or gate near its middle. */
+function wallPieceAt(w) {
+  const reach = CONFIG.placement.wallLine.pieceReach / Math.min(1, cam.zoom);
+  let best = null; let bestD = reach;
+  for (const s of state.slots) {
+    if (!s.building || s.kind !== 'wall') continue;
+    const l = s.wallLine;
+    const d = l ? distToSegment(l.start.x, l.start.y, l.end.x, l.end.y, w.x, w.y) : Math.hypot(s.x - w.x, s.y - w.y) - CONFIG.walls.postHalf / 2;
+    if (d < bestD) { best = s; bestD = d; }
+  }
+  return best;
+}
+let press = null; // { x, y, t } world point and time while a finger rests on a wall piece (the ring before the piece comes down)
+
 attachInput(canvas, {
+  onPress(x, y) {
+    const w = screenToWorld(cam, x, y);
+    press = state.phase === 'day' && !rally && !ui.isModalOpen() && wallPieceAt(w) ? { x: w.x, y: w.y, t: performance.now() / 1000 } : null;
+  },
+  onPressEnd() { press = null; },
+  // Long press on a wall piece tears it down (every part of the drawn wall).
+  onLongPress(x, y) {
+    if (state.phase !== 'day' || rally || ui.isModalOpen()) return;
+    const piece = wallPieceAt(screenToWorld(cam, x, y));
+    if (!piece) return;
+    let refund = 0;
+    for (const id of piece.wallLine?.parts ?? [piece.id]) {
+      const result = dispatch({ type: 'demolish', slot: id });
+      if (result.ok) refund += result.refund;
+    }
+    if (placement?.type === 'palisade') pickBuilding('palisade'); else selectSlot(null);
+    ui.showToast('Mauer abgerissen · +' + refund + ' Gold');
+    save();
+  },
   onDragStart(x, y) {
     if (state.phase !== 'day' || !placement || placement.type !== 'palisade' || placement.slotId !== null) return false;
-    placement.lineStart = screenToWorld(cam, x, y);
+    Object.assign(placement, { draft: beginDraft(state, cam, x, y), wallLine: null, wallLines: null, preview: null, detours: null, closes: [], links: [], fortress: null, blocked: null });
+    ui.setDrawing(true);
     return true;
   },
   onDragMove(x, y) {
-    if (!placement?.lineStart) return;
-    const line = planWallLine(state, placement.lineStart, screenToWorld(cam, x, y));
-    placement.wallLine = line.reason ? null : line;
-    placement.preview = line.sites?.[0] ?? null;
-    placement.detours = line.detours ?? null;
-    placement.closes = line.closes ?? [];
-    placement.links = [];
-    placement.fortress = null;
-    ui.openPlacement(state, placement);
+    if (placement?.draft) moveDraft(state, cam, placement.draft, x, y, performance.now() / 1000);
   },
-  onDragEnd(x, y) {
-    if (!placement?.lineStart) return;
-    const line = planWallLine(state, placement.lineStart, screenToWorld(cam, x, y));
-    placement.wallLine = line.reason ? null : line;
-    placement.preview = line.sites?.[0] ?? null;
-    placement.detours = line.detours ?? null;
-    placement.closes = line.closes ?? [];
-    placement.links = [];
-    delete placement.lineStart;
-    placement.fortress = line.reason ? null : { gates: closesRing(state, line) };
-    if (line.reason) ui.showToast(line.reason);
+  onDragHold() {
+    if (placement?.draft) holdDraft(state, placement.draft, performance.now() / 1000);
+  },
+  onDragEnd() {
+    if (!placement?.draft) return;
+    const points = draftPoints(placement.draft);
+    const why = placement.draft.why;
+    delete placement.draft;
+    ui.setDrawing(false);
+    const plan = points ? planWallPath(state, points) : { reason: why ?? 'Ziehe die Mauer ein Stück weiter.' };
+    if (plan.reason) { ui.showToast(plan.reason); ui.openPlacement(state, placement); return; }
+    if (why) ui.showToast(why); // the last piece was red: the wall ends at the corner before it
+    const after = structuredClone(state);
+    applyAction(after, { type: 'buildWallPath', points });
+    const ring = fortress(after);
+    Object.assign(placement, { wallLines: plan.lines, wallPoints: points, wallCost: plan.cost, wallLine: plan.lines[0], preview: plan.lines[0].sites[0],
+      detours: plan.lines.flatMap(line => line.detours ?? []), 
+      // Ways around walls that stand today (a later piece also sees the pieces before it, which do not stand yet).
+      closes: (plan.lines.findLast(line => line.closes?.length)?.closes ?? []).filter(c => state.slots[c.slot]?.building),
+      fortress: { gates: !fortress(state).closed && ring.closed ? ring.walls.length : 0 } });
     ui.openPlacement(state, placement);
-    if (line.ring) showGaps(placement.closes);
+    if (plan.lines.some(line => line.ring)) showGaps(placement.closes);
   },
   onTap(x, y) {
     const w = screenToWorld(cam, x, y);
@@ -497,7 +539,7 @@ attachInput(canvas, {
       return;
     }
     if (placement) {
-      placement.wallLine = null;
+      placement.wallLine = null; placement.wallLines = null; delete placement.wallCost;
       previewPlacement(x, y);
       return;
     }
@@ -633,9 +675,11 @@ const loop = createLoop({
     const guiding = Boolean(currentGuide());
     updateAttackEdges(guiding);
     const t0 = performance.now();
-    const sheetEdge = placement || ui.isSheetOpen() ? cam.x + (cam.viewW / 2 - CONFIG.camera.sheetRight) / cam.zoom : Infinity; // world x where the build panel starts
+    const sheetEdge = (placement || ui.isSheetOpen()) && !ui.isToolBar() ? cam.x + (cam.viewW / 2 - CONFIG.camera.sheetRight) / cam.zoom : Infinity; // world x where the build panel starts
     if (roadFocus && (roadFocus.until < t0 / 1000 || state.phase !== 'day')) roadFocus = null;
-    renderer.draw(state, cam, { selectedSlot, now: t0 / 1000, placement, rally, attackEdges, hudBottom: ui.hudBottom(), covers: ui.coverRects(), weak, roadFocus, sheetEdge, modal: ui.isModalOpen() });
+    const drawnEnd = placement?.wallLines && !placement.draft ? placement.wallLines.at(-1).end : null;
+    ui.setWallConfirm(drawnEnd && worldToScreen(cam, drawnEnd.x, drawnEnd.y), placement?.wallCost, cam);
+    renderer.draw(state, cam, { selectedSlot, now: t0 / 1000, placement, rally, press, pressSeconds: LONG_PRESS_MS / 1000, attackEdges, hudBottom: ui.hudBottom(), covers: ui.coverRects(), weak, roadFocus, sheetEdge, modal: ui.isModalOpen() });
     if (debugOn) {
       fpsFrames++;
       const t1 = performance.now();

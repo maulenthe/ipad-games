@@ -351,6 +351,32 @@ export function createUI(root, handlers) {
   const sheet = el('div', { class: 'sheet hidden' });
   root.append(sheet);
 
+  // ✓ and ✕ beside a drawn wall: the wall is only built by ✓.
+  const wallNo = el('button', { class: 'btn', onclick: () => handlers.onCancelWall(), 'aria-label': 'Mauer verwerfen' }, '✕');
+  const wallYes = el('button', { class: 'btn accent', onclick: () => handlers.onConfirmPlacement(), 'aria-label': 'Mauer bauen' });
+  const wallConfirm = el('div', { class: 'wall-confirm hidden' }, wallNo, wallYes);
+  root.append(wallConfirm);
+  let wallKey = '';
+  /** `at`: screen point of the drawn wall's end, or null. The buttons stand below it (above near the bottom), inside the screen and beside the sheet. */
+  function setWallConfirm(at, cost, cam) {
+    const { below, pad } = CONFIG.placement.wallLine.confirm;
+    let key = '';
+    if (at) {
+      const w = wallConfirm.offsetWidth || 190; const h = wallConfirm.offsetHeight || 56;
+      const right = (sheet.classList.contains('hidden') || sheet.classList.contains('tool') ? cam.viewW : sheet.offsetLeft) - pad - w;
+      const x = Math.round(Math.max(pad, Math.min(right, at.x - w / 2)));
+      const y = Math.round(at.y + below + h > cam.viewH - pad ? at.y - below - h : Math.max(hudBottom + pad, at.y + below));
+      key = x + '|' + y + '|' + cost;
+      if (key !== wallKey) {
+        wallYes.textContent = '✓ ' + cost + ' Gold';
+        wallConfirm.style.transform = `translate(${x}px,${y}px)`;
+      }
+    }
+    if (key === wallKey) return;
+    wallConfirm.classList.toggle('hidden', !at);
+    wallKey = key;
+  }
+
   function statLine(state, type, level, path) {
     const def = buildingDef(type, level, path);
     const parts = [];
@@ -385,7 +411,7 @@ export function createUI(root, handlers) {
   function buildSheet(title, ...body) {
     const close = el('button', { class: 'btn sheet-close', onclick: handlers.onCloseSlot, 'aria-label': 'Schließen' }, '✕');
     sheet.replaceChildren(el('div', { class: 'sheet-head' }, el('h3', {}, title), close), ...body);
-    sheet.classList.remove('hidden');
+    sheet.classList.remove('hidden', 'tool');
   }
 
   function buildingIcon(type, def, path = null) {
@@ -515,7 +541,15 @@ export function createUI(root, handlers) {
     const { type, slotId, preview, wallLine, links = [] } = placement;
     const def = CONFIG.buildings[type];
     const base = buildCostOf(state,type);
-    const cost = wallLine?.cost ?? (slotId === null ? base : Math.ceil(base * CONFIG.placement.moveFactor));
+    const cost = placement.wallCost ?? wallLine?.cost ?? (slotId === null ? base : Math.ceil(base * CONFIG.placement.moveFactor));
+    // The wall tool before the first wall: a small card, so the map stays free for the finger.
+    // The wall tool: a low bar at the bottom, so the map stays free for the finger.
+    if (def.slot === 'wall' && !preview && !placement.blocked) {
+      buildSheet('Mauer ziehen · ab ' + cost + ' Gold',
+        el('p', {}, 'Ziehe mit dem Finger. Halte kurz an für eine Ecke. Tippe auf eine Straße für eine einzelne ' + def.name + '. Lange drücken reißt eine Mauer ab.'));
+      sheet.classList.add('tool');
+      return;
+    }
     const synergy = CONFIG.synergies.bonuses[type];
     const terrain = terrainOf(state);
     const instruction = def.slot === 'wall' ? 'Ziehe eine Mauer über Straßen oder tippe auf eine Straße. Ohne Straße schließt sie den Ring.'
@@ -537,11 +571,18 @@ export function createUI(root, handlers) {
       ? [el('p', { class: 'opt-stat effect-lead ground-on' }, `🏰 Schließt die Festung: Wachen schießen von ${keep.gates} Toren (${bow.damage[0]}–${bow.damage.at(-1)} Schaden je Pfeil).`)]
       : keep.left ? [el('p', { class: 'opt-stat effect-lead' }, `🧱 Festung: noch ${keep.left} Mauern · zusammen ${keep.cost} Gold.`)] : [];
     if (keep?.choices?.length > 1) fort.unshift(...ringOptions(state, keep));
+    // A wall drawn with the finger: what it does, in the low bar. ✓ and ✕ stand at the wall.
+    if (placement.wallLines) {
+      const lines = [...fort, ...closes, ...detourLines(state, placement.detours)];
+      buildSheet('Mauer prüfen · ' + cost + ' Gold', ...(lines.length ? lines : [el('p', {}, '✓ baut die Mauer. Ziehe neu, um sie zu ändern.')]));
+      sheet.classList.add('tool');
+      return;
+    }
     buildSheet(ring ? 'Ringmauer bauen' : def.name + (slotId === null ? ' bauen' : ' versetzen'),
       ...fort,
       ...(ring ? closes.length ? closes : fort.length ? [] : [el('p', { class: 'opt-stat effect-lead' },
         'Noch kein Weg herum zu schließen. Die Ringmauer wirkt, wenn Gegner um eine Mauer gehen, und sie schließt die Festung.')] : []),
-      el('p', {}, wallLine ? 'Prüfe den Mauerzug. Ziehe neu, um ihn zu ändern.'
+      el('p', {}, wallLine ? 'Prüfe den Mauerzug. ✓ baut ihn. Ziehe neu, um ihn zu ändern.'
         : preview ? 'Prüfe die Vorschau. Ziehe oder tippe, um sie zu ändern.' : instruction),
       ...(placement.blocked ? [el('p', { class: 'opt-blocked' }, '✕ ' + placement.blocked.reason)] : []),
       ...(preview ? detourLines(state, placement.detours) : []),
@@ -636,7 +677,7 @@ export function createUI(root, handlers) {
       )));
     }
     sheet.replaceChildren(el('div', { class: 'sheet-head' }, el('h3', {}, title), close), ...body);
-    sheet.classList.remove('hidden');
+    sheet.classList.remove('hidden', 'tool');
   }
 
   /** Tap on the keep: its stage, its numbers and how it grows. */
@@ -825,6 +866,10 @@ export function createUI(root, handlers) {
     showCouncil,
     showError,
     isSheetOpen: () => !sheet.classList.contains('hidden'),
+    /** While the finger draws a wall the sheet moves out of the way. */
+    setDrawing(on) { sheet.classList.toggle('away', on); },
+    setWallConfirm,
+    isToolBar: () => sheet.classList.contains('tool'),
     sheetWidth: () => sheet.offsetWidth,
     setAttackEdges(edges) {
       attackEdges.classList.toggle('hidden', edges.length === 0);

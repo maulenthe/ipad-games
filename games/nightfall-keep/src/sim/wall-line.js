@@ -20,14 +20,32 @@ export function intersection(a, b, c, d) {
 const NO_ROAD = 'Die Mauer muss eine freie Straße in deinem Dorf kreuzen.';
 const SPACING = 'Halte Abstand zu anderen Gebäuden.';
 const ROAD_TAKEN = 'Hier steht schon etwas an der Straße. Ziehe die Mauer bis an das Ende der anderen Mauer.';
+const TOO_SHORT = 'Die Mauer ist zu kurz. Ziehe weiter.';
+const TOO_LONG = 'Die Mauer ist zu lang. Halte kurz an für eine Ecke.';
+const NO_GOLD = 'Nicht genug Gold für diesen Mauerzug.';
 
-/** Read-only preview, including all validated road intersections and their total cost. */
-export function planWallLine(state, start, end) {
+// Why a drawn wall is red, in three words (the label beside the finger).
+const SHORT = new Map([[NO_ROAD, 'Straße nicht frei'], [SPACING, 'Gebäude zu nah'], [ROAD_TAKEN, 'Straße schon gesperrt'],
+  [TOO_SHORT, 'Noch zu kurz'], [TOO_LONG, 'Mauer zu lang'], [NO_GOLD, 'Zu wenig Gold'], ['Halte Abstand zur Burg.', 'Burg zu nah'],
+  ['Baue am Tag.', 'Nur am Tag'], ['Ein Gebäude steht im Weg.', 'Gebäude im Weg'], ['Hier steht schon eine Mauer.', 'Hier steht Mauer'],
+  ['Dein Dorf hat die Baugrenze erreicht.', 'Baugrenze ist erreicht']]);
+export const shortReason = (reason) => SHORT.get(reason) ?? (reason.startsWith('Baue näher') ? 'Zu weit draußen' : 'Hier nicht möglich');
+
+/** A drawn wall costs by its length, at least one palisade. */
+export function wallCost(state, length) {
+  const each = buildCostOf(state, 'palisade');
+  return Math.max(each, Math.ceil(each * length / CONFIG.placement.wallLine.lengthPerPalisade));
+}
+
+/** Read-only preview, including all validated road intersections and their total cost.
+ * `quick` leaves out the ways around (detours, closes): the check for every finger move while drawing. */
+export function planWallLine(state, start, end, quick = false) {
   const limits = CONFIG.placement.wallLine;
   if (!start || !end || ![start.x, start.y, end.x, end.y].every(Number.isFinite)) return { reason: 'Ziehe eine Mauer über eine Straße.' };
   start = snapToWallEnd(state, start); end = snapToWallEnd(state, end);
   const length = Math.hypot(end.x - start.x, end.y - start.y);
-  if (length < limits.minLength || length > limits.maxLength) return { reason: 'Ziehe eine kürzere oder längere Mauer.' };
+  if (length < limits.minLength) return { reason: TOO_SHORT };
+  if (length > limits.maxLength) return { reason: TOO_LONG };
   const dx = end.x - start.x, dy = end.y - start.y;
   const t = Math.max(0, Math.min(1, -(start.x * dx + start.y * dy) / (length * length)));
   if (Math.hypot(start.x + t * dx, start.y + t * dy) < CONFIG.map.castle.radius + CONFIG.placement.castleMargin) {
@@ -55,13 +73,11 @@ export function planWallLine(state, start, end) {
     if (reason) return { reason };
     sites.push({ x: (start.x + end.x) / 2, y: (start.y + end.y) / 2, kind: 'wall', pathId: null, d: null, ux: dy / length, uy: -dx / length });
   }
-  // A drawn wall costs by its length, at least one palisade.
-  const each = buildCostOf(state, 'palisade');
-  const cost = Math.max(each, Math.ceil(each * length / limits.lengthPerPalisade));
+  const cost = wallCost(state, length);
   if (state.slots.filter(slot => slot.building).length + sites.length > CONFIG.placement.maxBuildings) return { reason: 'Dein Dorf hat die Baugrenze erreicht.' };
-  if (state.gold < cost) return { reason: 'Nicht genug Gold für diesen Mauerzug.' };
-  if (ring) return { start, end, sites, cost, ring, detours: [], closes: ringEffect(state, sites[0], { start, end }) };
-  return { start, end, sites, cost, detours: wallEffect(state, sites, { start, end }) };
+  if (state.gold < cost) return { reason: NO_GOLD };
+  if (ring) return { start, end, sites, cost, ring, detours: [], closes: quick ? [] : ringEffect(state, sites[0], { start, end }) };
+  return { start, end, sites, cost, detours: quick ? [] : wallEffect(state, sites, { start, end }) };
 }
 
 /** A wall end close to the end of a drawn wall joins it, so a ring closes without a gap. */
