@@ -132,6 +132,20 @@ export const villageBot = {
   },
 };
 
+/** The wall mistake (Gesellschafter 20.12.): the same good village, but no wall across the roads. */
+export const noWallBot = {
+  day(state) {
+    rebuild(state);
+    council(state);
+    towers(state, 1);
+    if (state.night <= 2) houses(state, 2);
+    towers(state, Math.min(3, state.night + 1));
+    houses(state, Math.min(8, 2 * state.night));
+    if (state.night > 3) upgradeAll(state, 'archer', 'longbow', 60);
+    siegeExtras(state);
+  },
+};
+
 const COUNCIL_ORDER = ['tax', 'armory', 'trade', 'blessing', 'builders', 'guard', 'spring', 'volleys', 'charter'];
 function council(state) {
   for (const id of COUNCIL_ORDER) if (applyAction(state, { type: 'buyDecree', id }).reason === 'Nicht genug Kronpunkte') break;

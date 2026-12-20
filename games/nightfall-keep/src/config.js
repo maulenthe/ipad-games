@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.152.0',
+  version: '0.153.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -56,11 +56,13 @@ export const CONFIG = {
   difficulty: {
     easy: { name: 'Leicht', enemies: 0.8, desc: 'Weniger gewöhnliche Gegner pro Nacht.' },
     normal: { name: 'Normal', enemies: 1, desc: 'Gegnerzahl wie bisher.' },
-    hard: { name: 'Anspruchsvoll', enemies: 1.25, desc: 'Mehr gewöhnliche Gegner pro Nacht.' },
+    hard: { name: 'Anspruchsvoll', enemies: 1.12, desc: 'Mehr gewöhnliche Gegner pro Nacht.' },
   },
   // Every map has its own grown terrain, roads and starting village. Roads run from outside to the keep.
+  // `pressure` (Gesellschafter 20.12., "zu leicht"): ordinary enemies per group on this map, on top of the difficulty. Measured with the
+  // bots (BALANCE.md): the good village wins, but the keep is hit and buildings fall; the same village without walls loses.
   campaigns: {
-    short: { name: 'Kronland', objective: 'Überstehe zwölf Nächte.', nights: 12,
+    short: { name: 'Kronland', pressure: 1.4, objective: 'Überstehe zwölf Nächte.', nights: 12,
       story: 'Ein kleines Dorf am Fluss braucht eine Burg. Hier lernst du Bauen, Mauern und den Kronrat.',
       // The learning map: each lesson opens new buildings on the day before its night (others are open from the start).
       lessons: [
@@ -83,7 +85,7 @@ export const CONFIG = {
         rocks: [[180, -330, 38], [-270, 140, 38], [520, -250, 50]],
         mountains: [[-1000, -850, 240], [650, -1050, 230], [1100, -150, 200], [-1180, -380, 190]],
       } },
-    graupass: { name: 'Graupass', objective: 'Baue dein Dorf und halte zwölf Nächte. Am Ende kommt der Nachtkönig.', nights: 12, startingGoldBonus: 50,
+    graupass: { name: 'Graupass', pressure: 1.05, objective: 'Baue dein Dorf und halte zwölf Nächte. Am Ende kommt der Nachtkönig.', nights: 12, startingGoldBonus: 50,
       story: 'Zwischen zwei Bergen liegt ein Pass mit einem Bach. Wer ihn hält, schützt das Tal.',
       // The first day shows the wall line: a ghost wall across tonight's road waits for "Bestätigen".
       lessons: [{ night: 1, buildings: ['palisade'], title: 'Neu: Mauerzug',
@@ -111,6 +113,7 @@ export const CONFIG = {
         mountains: [[-760, -760, 260], [-300, -900, 240], [700, -820, 280], [-820, 760, 260], [760, 780, 280], [250, 950, 220]],
       } },
     citadel: {
+      pressure: 1.8,
       name: 'Steinkrone', objective: 'Baue die Burg bis zum Ende der vierzehnten Nacht auf Stufe 3 aus.', nights: 14,
       targetLevel: 3, startingGoldBonus: 20,
       story: 'Im Herbst ziehen die Plünderer zur Schlucht. Auf dem Felsen soll eine Steinburg stehen.',
@@ -127,7 +130,7 @@ export const CONFIG = {
         ore: [[70, -325, 34]],
         mountains: [[-150, -860, 320], [450, -900, 300], [950, -450, 260], [-1050, -300, 230], [1050, 950, 220], [250, 1080, 220]],
       } },
-    ford: { name: 'Weidenfurt', objective: 'Halte die Furt vierzehn Nächte.', nights: 14, startingGoldBonus: 80, // Balance 15.12.: 40 lost every line on "Anspruchsvoll"
+    ford: { name: 'Weidenfurt', pressure: 1.15, objective: 'Halte die Furt vierzehn Nächte.', nights: 14, startingGoldBonus: 80, // Balance 15.12.: 40 lost every line on "Anspruchsvoll"
       story: 'Ein breiter Fluss teilt das Tal. Rammböcke kommen schon in der zweiten Nacht über die Furt.',
       start: [{ type: 'house', x: -100, y: -110 }, { type: 'house', x: -110, y: 120 }],
       waves: [
@@ -154,7 +157,7 @@ export const CONFIG = {
         rocks: [[-290, -150, 38], [390, 150, 45], [-40, -330, 40]],
         mountains: [[-1100, -1000, 260], [700, -1100, 260], [1150, -700, 220], [-1150, 1050, 240], [700, 1150, 240]],
       } },
-    moor: { name: 'Nebelmoor', objective: 'Halte fünfzehn Nächte im Moor.', nights: 15, startingGoldBonus: 80,
+    moor: { name: 'Nebelmoor', pressure: 1.0, objective: 'Halte fünfzehn Nächte im Moor.', nights: 15, startingGoldBonus: 80,
       story: 'Im Moor steigt jeden Abend Nebel. Fledermäuse fliegen über jede Mauer – hier zählen die Türme.',
       start: [{ type: 'house', x: -90, y: -100 }, { type: 'archer', x: 120, y: -130 }],
       waves: [
@@ -186,7 +189,7 @@ export const CONFIG = {
           [-620, 480, 46], [440, 700, 46], [380, -480, 44]],
         mountains: [[-1100, -900, 250], [800, -1050, 260], [1150, 950, 240], [-1150, -250, 200]],
       } },
-    frost: { name: 'Frostmark', objective: 'Überstehe sechzehn Winternächte und den Nachtkönig.', nights: 16, startingGoldBonus: 60,
+    frost: { name: 'Frostmark', pressure: 1.05, objective: 'Überstehe sechzehn Winternächte und den Nachtkönig.', nights: 16, startingGoldBonus: 60,
       story: 'Der Winter kommt früh. Wolfsrudel und Oger ziehen über den Schnee, in der letzten Nacht der Nachtkönig.',
       start: [{ type: 'house', x: -90, y: -100 }],
       waves: [
@@ -216,7 +219,7 @@ export const CONFIG = {
         ore: [[80, -300, 32]],
         mountains: [[-1000, -1050, 260], [1150, -500, 220], [-1150, 1000, 240], [700, 1150, 240], [1150, 600, 200]],
       } },
-    heath: { name: 'Rabenhöhe', objective: 'Halte sechzehn Nächte auf der Heide.', nights: 16, startingGoldBonus: 60,
+    heath: { name: 'Rabenhöhe', pressure: 1.05, objective: 'Halte sechzehn Nächte auf der Heide.', nights: 16, startingGoldBonus: 60,
       story: 'Auf der Heide stehen viele Hügel. Schamanen heilen die Plünderer – ein Turm auf dem Hügel sieht sie zuerst.',
       start: [{ type: 'house', x: -140, y: 60 }, { type: 'archer', x: 150, y: -150 }], // NK-099: the house stands off the Hügelpfad
       waves: [
@@ -245,7 +248,7 @@ export const CONFIG = {
         rocks: [[260, -40, 40], [80, 330, 38], [-380, -120, 40]],
         mountains: [[-1150, -1050, 260], [300, -1150, 240], [1150, -200, 200], [-1150, 900, 240], [800, 1150, 240]],
       } },
-    cliff: { name: 'Klippenwacht', objective: 'Halte achtzehn Nächte auf der Klippe.', nights: 18, startingGoldBonus: 70,
+    cliff: { name: 'Klippenwacht', pressure: 0.95, objective: 'Halte achtzehn Nächte auf der Klippe.', nights: 18, startingGoldBonus: 70,
       story: 'Das Dorf steht auf einer Klippe am Meer. Viel Fels, wenig Platz – und schon in der zweiten Nacht kommt ein Oger.',
       start: [{ type: 'house', x: -110, y: 100 }, { type: 'archer', x: -150, y: -120 }],
       waves: [
@@ -274,7 +277,7 @@ export const CONFIG = {
         view: { maxX: 420 }, // the day view frames the cliff and a strip of sea (villageBounds)
         mountains: [[-1150, -1100, 240], [-1200, 1100, 240]],
       } },
-    deepwood: { name: 'Dornwald', objective: 'Halte achtzehn Nächte im Wald.', nights: 18, startingGoldBonus: 80,
+    deepwood: { name: 'Dornwald', pressure: 0.85, objective: 'Halte achtzehn Nächte im Wald.', nights: 18, startingGoldBonus: 80,
       story: 'Tief im Wald ist jede Wiese kostbar. Wolfsrudel kommen schnell zwischen den Bäumen, Fledermäuse von oben.',
       start: [{ type: 'house', x: -90, y: 110 }, { type: 'archer', x: 130, y: -120 }],
       waves: [
@@ -305,7 +308,7 @@ export const CONFIG = {
         rocks: [[100, 300, 35], [-160, -280, 35]],
         mountains: [[-1150, -1150, 220], [1150, -1000, 220], [1150, 1100, 220]],
       } },
-    summit: { name: 'Nachtzinne', objective: 'Halte zwanzig Nächte auf dem Berg. Am Ende kommt die Finsternis.', nights: 20, startingGoldBonus: 100,
+    summit: { name: 'Nachtzinne', pressure: 1.2, objective: 'Halte zwanzig Nächte auf dem Berg. Am Ende kommt die Finsternis.', nights: 20, startingGoldBonus: 100,
       story: 'Das Ende des Wegs: die Burg auf dem Pass. Vier Straßen führen herauf. In der zwölften Nacht kommt die Schattenhydra, in der sechzehnten der Nachtkönig, in der letzten die Finsternis.',
       epilogue: 'Die Finsternis ist fort. Auf allen zehn Karten brennen wieder die Lichter im Dorf.',
       start: [{ type: 'house', x: -110, y: 110 }, { type: 'archer', x: 150, y: -140 }, { type: 'farm', x: 120, y: 160 }],
@@ -453,7 +456,7 @@ export const CONFIG = {
   // --- Economy ----------------------------------------------------------
   economy: {
     startGold: 50,
-    castleIncome: 30, // gold every morning
+    castleIncome: 26, // gold every morning (Gesellschafter 20.12. "zu viel Gold": 30 → 26)
     rebuildFactor: 0.5, // ruins cost this fraction of the build cost
   },
 
@@ -705,6 +708,9 @@ export const CONFIG = {
   // dirs: number of different roads attacked; groups are sent along every chosen road.
   nights: {
     victoryNight: 30,
+    // Gesellschafter 20.12.: whoever reaches the keep hits it this much harder. A wall that holds the enemy in the towers' range now decides
+    // the night; a village without walls pays for it (bot test "the wall mistake").
+    keepDamage: 1.3,
     campaignAssaults: {
       short: { rounds: [1, 8, 8, 9, 10, 11, 13, 14, 17, 20, 21, 23], interval: 14,
         shieldFormation: { firstNight: 5, count: 3, spacing: 0.25 } },

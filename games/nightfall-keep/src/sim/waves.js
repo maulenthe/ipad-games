@@ -79,7 +79,8 @@ export function planNight(state, n) {
   ids.sort((a, b) => (state.paths[b].opens === n) - (state.paths[a].opens === n));
   const early = n < N.nextActNight;
   const endlessScale = state.campaign === 'endless' ? endlessPressure(n) : 0;
-  const difficulty = (CONFIG.difficulty[state.difficulty] ?? CONFIG.difficulty.normal).enemies;
+  // Gesellschafter 20.12. ("zu leicht"): every map has its own pressure on top of the difficulty (ordinary enemies per group).
+  const difficulty = (CONFIG.difficulty[state.difficulty] ?? CONFIG.difficulty.normal).enemies * (CONFIG.campaigns[state.campaign]?.pressure ?? 1);
   const groupGap = early ? N.groupGap : N.laterGroupGap;
   const roads = ids.slice(0, Math.min(def.dirs, ids.length));
   // NK-097: the first attack over any road (after night 1) is a vanguard. Remember the night of each road's first attack.

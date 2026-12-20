@@ -199,7 +199,7 @@ function stepEnemies(state, dt) {
       if (e.cd <= 0) {
         e.cd = def.interval;
         if (e.target.kind === 'castle') {
-          const damage = raidHit(state, e.pathId, def.damage);
+          const damage = raidHit(state, e.pathId, def.damage * CONFIG.nights.keepDamage);
           noteDamage(state, e.pathId, Math.min(state.castle.hp, damage));
           state.castle.hp -= damage;
           state.castle.hit = CONFIG.fx.hitFlash;

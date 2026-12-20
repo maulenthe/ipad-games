@@ -2,6 +2,26 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-20 – v0.153.0, „Schwerer“ (Gesellschafter: zu viel Gold, zu wenig Gefahr), Normal, Seeds 1–4, alle Karten
+
+Hebel: `economy.castleIncome` 30 → 26 · `nights.keepDamage` 1,3 (neu: Schaden an der Burg) · `campaigns.<karte>.pressure` (neu: Gegner je Gruppe) · `difficulty.hard.enemies` 1,25 → 1,12.
+Wert je Karte: tiefste Burg-LP in % je Seed / verlorene Gebäude. „ohne Mauer“ = `noWallBot` (gleiches Dorf, keine Straßenmauer).
+
+| Karte | Druck | vorher gut (v0.152) | gut (`siegeBot`, Steinkrone `citadelBot`) | ohne Mauer | passiv fällt |
+|---|---|---|---|---|---|
+| Kronland | 1,4 | 100 % / 0 | 4/4 · 100, 80, 100, 100 / 0–6 | 4/4 · 100 % | N1 |
+| Graupass | 1,05 | 100 % / 2–6 | 4/4 · 70, 88, 37, 67 / 7–14 | 3/4 (fällt N7) · 50–86 | N1 |
+| Steinkrone | 1,8 | 98–100 / 5–6 | 4/4 · 76–81 / 4 | 4/4 · 100 % (Türme reichen) | N4 |
+| Weidenfurt | 1,15 | 100 % / 0–3 | 4/4 · 19, 80, 68, 68 / 9–11 | 1/4 (N8–11) | N1 |
+| Nebelmoor | 1,0 | 89–100 / 7–12 | 4/4 · 100, 86, 90, 90 / 9–14 | 1/4 (N5–6) | N1 |
+| Frostmark | 1,05 | 100 % / 3–6 | 4/4 · 100, 100, 91, 97 / 1–11 | 4/4 · 21–67 | N1 |
+| Rabenhöhe | 1,05 | 97–100 / 0–1 | 4/4 · 96–100 / 1–5 | 4/4 · 68–71 | N1 |
+| Klippenwacht | 0,95 | 98–100 / 4–15 | 4/4 · 94–100 / 7–15 | 4/4 · 69–100 | N1–3 |
+| Dornwald | 0,85 | 3/4 · 2–71 | 4/4 · 84, 68, 80, 25 / 2–6 | 4/4 · 92–100 / 8–11 | N1–3 |
+| Nachtzinne | 1,2 | 65–100 / 1–12 | 4/4 · 100, 54, 100, 76 / 5–15 | 2/4 (N4, N12) | N1 |
+
+Befund: Das gute Dorf gewinnt 40/40, die Burg wird auf jeder Karte getroffen. Der Mauerfehler kostet auf 7 Karten (4 Karten mit Niederlagen, 3 mit deutlich tieferer Burg). **Offen (NK-191):** Steinkrone, Dornwald und Kronland bestrafen ein Dorf ohne Mauern nicht; Frostmark, Rabenhöhe und Klippenwacht sind für das gute Dorf noch nicht „knapp“ (Burg ≥ 91 %). Die Karten kippen steil: Graupass 1,05 → 1,15 = 0/4 Siege; mehr Druck nur mit Messung. `keepBot` (früher Burgbau) fällt in 5 von 20 Partien (Graupass 2, Furt, Klippe, Nachtzinne): früher Burgbau ist ein Risiko. Furt „Anspruchsvoll“: `siegeBot` 1 von 5.
+
 ## 2026-12-16 – v0.147.0, NK-187 Felsfelder (NK-Lead), Normal, Seeds 1–4, alle Karten
 
 Vorher (v0.146.0) und nachher gleich: passiv 0/4 auf jeder Karte; `siegeBot` 4/4 überall, Dornwald 3/4. Die Felsfläche wird kleiner (nie über den alten Kreis), Wege und Steinmetz-Plätze ändern sich kaum.

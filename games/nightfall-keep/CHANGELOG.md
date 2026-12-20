@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.153.0 · 2026-12-20 · Schwerer: weniger Gold, mehr Gefahr
+
+- **Weniger Gold.** Die Burg bringt am Morgen 26 statt 30 Gold.
+- **Mehr Gegner je Karte.** Jede Karte hat jetzt ihren eigenen Druck: Kronland +40 %, Steinkrone +80 %, Nachtzinne +20 %, Weidenfurt +15 %, Graupass, Frostmark und Rabenhöhe +5 %. Klippenwacht und Dornwald waren schon knapp und bekommen etwas weniger Gegner (−5 % und −15 %), weil das Gold fehlt.
+- **Die Burg ist verwundbar.** Wer bis zur Burg durchkommt, trifft sie 30 % härter. Eine Mauer, die den Gegner im Schussfeld der Türme hält, entscheidet jetzt die Nacht.
+- **Was das heißt:** Ein gutes Dorf gewinnt weiter jede Karte, aber die Burg wird getroffen (tiefster Stand je nach Karte 19–100 % statt fast immer 100 %) und es fallen Gebäude. Ein Dorf ohne Mauern verliert auf Graupass, Weidenfurt, Nebelmoor und Nachtzinne. Wer nichts baut, fällt auf fast jeder Karte in der ersten Nacht.
+- „Anspruchsvoll“ liegt jetzt 12 % über Normal (vorher 25 % über dem alten, leichteren Normal).
+
 ## v0.152.0 · 2026-12-20 · Nebel statt Kartenende
 
 - **Die Karte hat keine Kante mehr.** Zum Rand hin verschwindet das Land in weichem Nebel: am Tag hell, in der Nacht dunkel. Wälder, Hügel und Berge am Rand stehen als Schatten im Dunst.
