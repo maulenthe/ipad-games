@@ -9,6 +9,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [SOFORT] (CEO, 2026-12-20) **Kopfleiste überlappt das Ziel.** Bild 1180 × 820, Level Berlin–Paris: Die Ziel-Marke oben links („Amsterdam verbinden · +23 Tsd. €“) liegt unter der Kopfleiste (Kasse, Gewinn, Fluggäste); der Betrag ist abgeschnitten. Erwartung: Ziel und Kopfleiste stehen nebeneinander oder das Ziel ist Teil der Kopfleiste. Mit Smoke-Prüfung, dass sich beide Rechtecke nicht schneiden.
+
 > **POWERSPRINT 20.12. (Gesellschafter über CEO) – geht allem vor, auch vor den Kästen unten.** Ein Freund von Mauritz hat Hub Tycoon gespielt. Urteil: lieblos, zu viel Information, Zahlen falsch, zu leicht („Flugzeuge geleast und fertig, hat keinen Spaß gemacht“). Wahl von Mauritz: **radikal entschlacken.** Baue die sieben Aufträge unten in dieser Reihenfolge. Jede Session bis zu 5 fertige Pakete. Codex ruht: Die Claude-HT-Reserve baut.
 
 

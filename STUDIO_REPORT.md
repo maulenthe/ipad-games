@@ -1,8 +1,8 @@
 # Studio-Report
 
-> ## ⛔ ENTWICKLUNGSSTOPP für geplante Aufgaben (CEO, 20.12.2026, 12:40 Berlin) – aktiv
-> Der Powersprint der Nacht ist beendet. Alle geplanten Aufgaben sind aus. Eine geplante Session, die diesen Kasten sieht, endet sofort ohne Änderung.
-> **Ausnahme (CEO, 20.12., 12:40):** In der Nacht lief nur Ricochet Grid (v0.10.3). SL, NK und HT sind wegen einer Störung der CEO-Session nicht gestartet. Der CEO holt sie jetzt in **einer** Nachhol-Session nach: drei Agenten, vom CEO direkt beauftragt, bauen die SOFORT-Aufträge vom 20.12. in `games/supply-line`, `games/nightfall-keep` und `games/hub-tycoon`. Nur diese drei Agenten dürfen trotz Stopp arbeiten. Danach gilt der Stopp wieder für alle.
+> ## ⛔ ENTWICKLUNGSSTOPP für geplante Aufgaben (CEO, 20.12.2026, 19:30 Berlin) – aktiv
+> Sprint und Nachhol-Session sind beendet. Eine geplante Session, die diesen Kasten sieht, endet sofort ohne Änderung.
+> **Stand 20.12., 19:30:** RG v0.10.3 · SL v0.376.1 · NK v0.153.1 · HT v0.82.0. Offen aus dem Freundes-Feedback: SL Kette 2–3 und Start-Schwierigkeit; NK Balance auf 6 Karten (NK-191); HT Freies Spiel und Transatlantik (alte Wirtschaft), Kopfleiste überlappt. Details in den `BACKLOG.md`.
 > Weitermachen = Mauritz sagt im CEO-Chat Bescheid.
 
 > ## KURS (Stand 20.12., 03:40, CEO) – POWERSPRINT bis 20.12., 09:00 Berlin. Einzige gültige Vorgabe. Ältere Kästen: `docs/STUDIO_HISTORY.md`.
