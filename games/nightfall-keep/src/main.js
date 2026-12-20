@@ -6,12 +6,13 @@ import { createState, easeLapse, step, timeLapse } from './sim/state.js';
 import { rememberPositions } from './motion.js';
 import { applyAction, planWallPath, rallyReason } from './sim/actions.js';
 import { hasDecree } from './sim/council.js';
-import { mapBounds, nightViewBounds, pointOnPath, villageBounds } from './sim/map.js';
+import { nightViewBounds, pointOnPath, villageBounds } from './sim/map.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput, LONG_PRESS_MS } from './engine/input.js';
 import { beginDraft, draftPoints, holdDraft, moveDraft } from './wall-draft.js';
 import { distToSegment } from './sim/detour.js';
-import { createCamera, setViewport, fitBounds, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera, panToShow } from './engine/camera.js';
+import { createCamera, setViewport, fitBounds, screenToWorld, worldToScreen, dragBy, settleCamera, zoomAt, clampCamera, panToShow } from './engine/camera.js';
+import { fogBounds } from './fog.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
 import { createUI, fmt } from './ui.js';
@@ -65,13 +66,15 @@ let placement = null;
 let rally = null; // { slot, preview, blocked } while the player marks a rally point
 let lastPhase = state.phase;
 
-const mb = mapBounds();
+// The view ends in the fog (fog.js): the camera stops before it begins; the map has no bare edge.
 const cam = createCamera({
   x: 0, y: 0,
   minZoom: CONFIG.camera.minZoom,
   maxZoom: CONFIG.camera.maxZoom,
-  bounds: mb,
+  bounds: fogBounds(state.paths),
 });
+let panning = false; // fingers on the map: the view may be pulled past its bounds and settles after they lift
+let frameAt = 0;
 
 function fitCamera(showAttacks = state.phase === 'night') {
   const { fitMargin, hudTop, hudBottom } = CONFIG.camera;
@@ -133,6 +136,7 @@ function setState(next) {
   placement = null;
   rally = null;
   state = next;
+  cam.bounds = fogBounds(state.paths);
   lastPhase = state.phase;
   selectSlot(null);
   renderer.reset();
@@ -557,7 +561,9 @@ attachInput(canvas, {
       selectSlot(null);
     }
   },
-  onPan: (dx, dy) => panBy(cam, dx, dy),
+  onPanStart() { panning = true; },
+  onPanEnd() { panning = false; },
+  onPan: (dx, dy) => dragBy(cam, dx, dy, CONFIG.camera.rubber, CONFIG.camera.give),
   onZoom: (x, y, f) => zoomAt(cam, x, y, f),
 });
 
@@ -685,6 +691,8 @@ const loop = createLoop({
     const guiding = Boolean(currentGuide());
     updateAttackEdges(guiding);
     const t0 = performance.now();
+    if (!panning) settleCamera(cam, Math.min(0.1, (t0 - frameAt) / 1000), CONFIG.camera.settle);
+    frameAt = t0;
     const sheetEdge = (placement || ui.isSheetOpen()) && !ui.isToolBar() ? cam.x + (cam.viewW / 2 - CONFIG.camera.sheetRight) / cam.zoom : Infinity; // world x where the build panel starts
     if (roadFocus && (roadFocus.until < t0 / 1000 || state.phase !== 'day')) roadFocus = null;
     const drawnEnd = placement?.wallLines && !placement.draft ? placement.wallLines.at(-1).end : null;

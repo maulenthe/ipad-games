@@ -2,6 +2,7 @@ import { buildingDef } from './sim/rules.js';
 import { slotLinks, synergyBonus } from './sim/synergies.js';
 import { loadSprite, drawSprite, drawBuildingSprite, buildingSpriteName, houseSpriteName, troopSpriteName, setSpriteNight, setSpriteScale, warmSprite } from './sprites.js';
 import { createBattlePainter } from './render-battle.js';
+import { drawFog } from './fog.js';
 import { shownEnemies, stepPose, troopBetween } from './motion.js';
 import { createPreviewPainter } from './render-preview.js';
 // Drawing only – never mutates game state. Colours come from theme.js (ART.md: pastel fairy-tale realm).
@@ -1059,6 +1060,8 @@ export function createRenderer(canvas) {
     drawProjectiles(state, blend, step, 1 / CONFIG.sim.tickRate);
     drawStrikes(state, z);
     drawFx(state);
+    // The fog lies over land and figures (they walk out of it); signs stay readable on top.
+    drawFog(ctx, state.paths, viewRect, now, blend);
     // QA 13.12.: a hurt gate under attack names its LP – the damage shows at the wall, before a house falls.
     if (state.phase === 'night') {
       for (const g of gatesUnderAttack(state)) drawBadge(g.x, g.y - THEME.wall.hpLift, '🛡 Tor ' + g.hp + ' LP', z, THEME.ui.nightText, THEME.ui.danger);

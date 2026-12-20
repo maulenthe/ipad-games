@@ -40,6 +40,32 @@ export function panBy(cam, dxScreen, dyScreen) {
   clampCamera(cam);
 }
 
+/** Finger pan: inside the bounds 1:1; past them the view follows only `rubber` of the way, at most `give` screen px (then it stops). */
+export function dragBy(cam, dxScreen, dyScreen, rubber, give) {
+  if (!cam.bounds) { panBy(cam, dxScreen, dyScreen); return; }
+  const { minX, minY, maxX, maxY } = cam.bounds;
+  const pull = (v, d, min, max) => {
+    let n = v + d;
+    if (n > max) n = Math.max(v, max) + (n - Math.max(v, max)) * rubber;
+    else if (n < min) n = Math.min(v, min) + (n - Math.min(v, min)) * rubber;
+    return Math.max(min - give / cam.zoom, Math.min(max + give / cam.zoom, n));
+  };
+  cam.x = pull(cam.x, -dxScreen / cam.zoom, minX, maxX);
+  cam.y = pull(cam.y, -dyScreen / cam.zoom, minY, maxY);
+}
+
+/** After the finger lifts: a view pulled past its bounds comes back, fast and without a jump. Returns true while it moves. */
+export function settleCamera(cam, dt, rate) {
+  if (!cam.bounds) return false;
+  const { minX, minY, maxX, maxY } = cam.bounds;
+  const tx = Math.max(minX, Math.min(maxX, cam.x)); const ty = Math.max(minY, Math.min(maxY, cam.y));
+  if (tx === cam.x && ty === cam.y) return false;
+  const k = Math.min(1, dt * rate);
+  cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k;
+  if (Math.abs(tx - cam.x) < 0.5 && Math.abs(ty - cam.y) < 0.5) { cam.x = tx; cam.y = ty; }
+  return true;
+}
+
 /** Zoom by factor while keeping the world point under (sx, sy) fixed. */
 export function zoomAt(cam, sx, sy, factor) {
   const before = screenToWorld(cam, sx, sy);

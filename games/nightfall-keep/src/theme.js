@@ -520,6 +520,12 @@ export const THEME = {
     strip: 56, stripSlope: 0.35 },
   ringPlan: { width: 7, dash: 14, color: '#f3e2b8' }, // NK-157: the rest of the chosen ring, dashed on screen
   hit: { shake: 2.5, swings: 3, door: '#d8452f', doorAlpha: 0.35 }, // NK-120: hit buildings shake, a hit gate's door glows red
+  // Fog at the map edge (fog.js): colour day/night = the background, so the veil ends in it without a seam. The veil is one small picture
+  // (`veilSize` px for the whole map, reaching `beyond` past the edge). `banks` soft clouds of `bank` world px radius (flattened by `flat`)
+  // drift along the rim at `drift` px/s, `rim` px inside the fog's start, in rows `rows` apart, swaying `sway` px (`breathe` rad/s).
+  // An enemy is fully visible after `emerge` px of road.
+  fog: { color: [[207, 214, 208], [25, 36, 54]], veilSize: 256, beyond: 200, bankSize: 128, bankCore: 0.5,
+    banks: 36, bank: [190, 330], flat: 0.62, drift: 7, rim: 40, rows: 70, sway: 26, breathe: 0.12, emerge: 110 },
   // Smooth motion (motion.js): a move longer than `snap` px in one step is a jump, not a slide. Figures closer than `gap` px step
   // apart (eased with `aside` per second, skipped above `crowd` figures). The step: one footfall every body × `stride` px,
   // lifted by body × `lift`, tilted by `tilt` rad – tied to the distance walked, so feet never slide.

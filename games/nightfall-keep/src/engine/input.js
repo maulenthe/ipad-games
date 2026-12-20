@@ -10,6 +10,7 @@
 //   onDragHold(x, y)     – the finger rests during a claimed drag (once per rest)
 //   onPress(x, y), onPressEnd() – a finger is down and may become a long press; ended by lift, move or the long press itself
 //   onPan(dx, dy)        – camera pan
+//   onPanStart(), onPanEnd() – fingers on / off the map while panning or pinching (the view may settle after the end)
 //   onZoom(x, y, factor) – pinch or wheel zoom around (x, y)
 
 const TAP_SLOP = 10;       // px a finger may move and still count as a tap
@@ -74,6 +75,7 @@ export function attachInput(el, h) {
       clearLong();
       clearHold();
       if (mode === 'drag') h.onDragEnd?.(start.x, start.y);
+      if (mode !== 'pan') h.onPanStart?.();
       mode = 'pinch';
       const s = pinchState();
       pinchDist = s.dist;
@@ -90,7 +92,7 @@ export function attachInput(el, h) {
     if (mode === 'pending' && Math.hypot(p.x - start.x, p.y - start.y) > TAP_SLOP) {
       clearLong();
       mode = h.onDragStart?.(start.x, start.y) ? 'drag' : 'pan';
-      if (mode === 'pan') h.onPan?.(p.x - start.x, p.y - start.y);
+      if (mode === 'pan') { h.onPanStart?.(); h.onPan?.(p.x - start.x, p.y - start.y); }
       else { holdAt = null; watchHold(p); h.onDragMove?.(p.x, p.y); }
       return;
     }
@@ -113,6 +115,7 @@ export function attachInput(el, h) {
     clearHold();
     if (mode === 'pending' && e.type === 'pointerup') h.onTap?.(p.x, p.y);
     else if (mode === 'drag') h.onDragEnd?.(p.x, p.y);
+    if (mode === 'pan' || mode === 'pinch') h.onPanEnd?.();
     if (pointers.size === 0) mode = 'idle';
     else if (mode === 'pinch') mode = 'idle'; // lifting one finger ends the pinch
   }

@@ -142,7 +142,9 @@ export function createBattlePainter(ctx, { P, shadow, hpBar }) {
   }
 
   function fadeOf(e) {
-    return e.flee != null ? Math.max(0, e.flee / CONFIG.nights.vanguardFlee) : 1;
+    if (e.flee != null) return Math.max(0, e.flee / CONFIG.nights.vanguardFlee);
+    // Out of the fog: the first steps on the road fade in.
+    return e.d < THEME.fog.emerge ? Math.max(0.05, e.d / THEME.fog.emerge) : 1;
   }
 
   function torchScale(e) {

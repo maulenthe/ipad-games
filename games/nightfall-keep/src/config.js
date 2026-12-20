@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.151.0',
+  version: '0.152.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -369,6 +369,8 @@ export const CONFIG = {
     speeds: [0, 1, 2, 3],
   },
   camera: {
+    // The finger may pull the view past its bounds: only `rubber` of the way, at most `give` screen px; let go and it comes back at `settle` per second.
+    rubber: 0.2, give: 90, settle: 12,
     minZoom: 0.3,
     maxZoom: 2.5,
     villageShare: 0.9, // share of the build radius the day view frames
@@ -387,6 +389,10 @@ export const CONFIG = {
   // --- Map --------------------------------------------------------------
   map: {
     half: 1250, // the world reaches this far from the keep in every direction
+    // Fog instead of a map edge (Gesellschafter 20.12., fog.js): it begins `lead` before the nearest road start (never later than `depth`
+    // before the edge), is complete `depth` further out, bends round the corners with radius `corner`; the camera centre stops `camera` before it begins
+    // (so about a fifth of the screen is fog at the stop, never the whole view).
+    fog: { depth: 300, lead: 60, corner: 420, camera: 100 },
     castle: { radius: 44 },
     entryDistance: 260, // road distance from the keep where the day preview marks the attack
     attackEntranceOffset: 30, // marker in front of the road entrance

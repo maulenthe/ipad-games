@@ -30,6 +30,8 @@ Bilderbuch-Stil bleibt, aber liebevoller: Das Gelände ist gemalt, nicht gekache
 - **Kampagne im Menü:** Jede Karte zeigt ein kleines gemaltes Bild ihres Geländes (`mapThumb` in `menu-art.js`, einmal gemalt), gesperrte Karten halb entsättigt.
 - **Lesbarkeit geht vor:** Gegner, Angriffswege und Mauerschaden bleiben über dem Gelände klar.
 
+- **Nebel am Kartenrand** (v0.152, `src/fog.js`, `THEME.fog`): Die Karte hat keine Kante. Das Land läuft in einen weichen Schleier in der Hintergrundfarbe aus (Tag `#cfd6d0`, Nacht `#192436`), mit runden Ecken; weiche Nebelbänke ziehen langsam am Rand entlang. Berge und Wald am Rand bleiben als Schatten im Dunst lesbar. Gegner treten aus dem Nebel. Keine harte Linie, keine Dauerbewegung im Dorf.
+
 **Leitbild für v1.0: Bilderbuch-Märchen.** Nutze weiche, verspielte Formen in kräftigen Farben.
 Am Tag bleibt das Reich einladend. Nachts zeigen warmes Licht und klare Silhouetten, wo gekämpft wird.
 Das Hauptmenü zeigt den aktuellen Spielstand vor der Karte. Die Illustration zeigt eine Insel mit Burg, Turm, Häusern und Palisade. Die Illustration erhält ihre Proportionen. Hinter der Insel bleiben Mond und Sterne sichtbar.

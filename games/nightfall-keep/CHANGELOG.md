@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.152.0 · 2026-12-20 · Nebel statt Kartenende
+
+- **Die Karte hat keine Kante mehr.** Zum Rand hin verschwindet das Land in weichem Nebel: am Tag hell, in der Nacht dunkel. Wälder, Hügel und Berge am Rand stehen als Schatten im Dunst.
+- **Der Nebel zieht.** Weiche Nebelbänke wandern langsam am Rand entlang.
+- **Gegner kommen aus dem Nebel.** Jede Straße beginnt im Nebel. Die Gegner werden auf den ersten Schritten sichtbar, statt plötzlich auf der Wiese zu stehen.
+- **Die Kamera stoppt weich.** Du kannst die Karte nicht mehr bis an eine graue Fläche schieben. Am Rand folgt sie dem Finger noch ein kleines Stück mit Widerstand und kommt beim Loslassen zurück.
+- Der Nebel kostet keine Bildrate: Im normalen Blick auf das Dorf wird er gar nicht gezeichnet (am Rand gemessen: 6,4 ms je Bild wie ohne Nebel).
+
 ## v0.151.0 · 2026-12-20 · Bewegung flüssig
 
 - **Gegner und Truppen gleiten nicht mehr ruckweise.** Das Spiel rechnet 20-mal in der Sekunde, das Bild zeigt 60 Bilder. Bisher stand jede Figur in zwei von drei Bildern still und sprang im dritten. Jetzt zeigt jedes Bild die Figur zwischen ihren letzten zwei Positionen. Pfeile fliegen genauso.
