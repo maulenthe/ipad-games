@@ -2,6 +2,7 @@
 //
 // Usage: node scripts/shots.mjs <slug> [scene ...]       (default: all scenes)
 //        node scripts/shots.mjs <slug> --dpr 2            (sharp images for Mauritz)
+//        node scripts/shots.mjs <slug> --vp 1180x660      (other viewport; 1180x660 = iPad Safari with tab bar)
 //
 // Scenes live in games/<slug>/scenes.mjs: `export default { name: async (page) => { ... } }`.
 // Each scene starts from a fresh page (iPad 1180x820, touch) and is shot after it returns.
@@ -15,7 +16,10 @@ const args = process.argv.slice(2);
 const slug = args[0];
 const dprAt = args.indexOf('--dpr');
 const dpr = dprAt > 0 ? Number(args[dprAt + 1]) || 1 : 1;
-const only = args.slice(1).filter((a, i, all) => a !== '--dpr' && all[i - 1] !== '--dpr');
+const vpAt = args.indexOf('--vp');
+const [vw, vh] = vpAt > 0 ? args[vpAt + 1].split('x').map(Number) : [1180, 820];
+const flags = ['--dpr', '--vp'];
+const only = args.slice(1).filter((a, i, all) => !flags.includes(a) && !flags.includes(all[i - 1]));
 if (!slug || !existsSync(new URL(`../games/${slug}/index.html`, import.meta.url))) {
   console.error('Aufruf: node scripts/shots.mjs <slug> [szene ...] [--dpr 2]'); process.exit(1);
 }
@@ -33,7 +37,7 @@ const browser = await chromium.launch();
 let failed = 0;
 for (const name of names) {
   if (!scenes[name]) { console.log(`?    ${name}: keine solche Szene`); failed++; continue; }
-  const ctx = await browser.newContext({ viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true, deviceScaleFactor: dpr });
+  const ctx = await browser.newContext({ viewport: { width: vw, height: vh }, hasTouch: true, isMobile: true, deviceScaleFactor: dpr });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
