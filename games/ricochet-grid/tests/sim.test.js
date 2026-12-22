@@ -119,6 +119,22 @@ test('light: units collect on their path, the core sweeps the rest at half value
   assert.equal(s.light, 20 + light + s.last.swept + s.last.interest);
 });
 
+// v0.15: after a reroll the workshop showed the same card four times. Random offers are now all different – for every
+// core (Pendel favours the Pendler four times over) and with boosts in the mix.
+test('shop: the four offers of a roll are all different, after every reroll', () => {
+  for (const core of Object.keys(CONFIG.cores)) {
+    for (let seed = 1; seed <= 20; seed++) {
+      const s = createState(seed, { core });
+      s.wave = 6; s.light = 1e6;
+      for (let n = 0; n < 12; n++) {
+        assert.ok(applyAction(s, { type: 'reroll' }));
+        const types = s.shop.offers.map(o => o.type);
+        assert.equal(new Set(types).size, types.length, `${core} seed ${seed}: ${types}`);
+      }
+    }
+  }
+});
+
 test('shop: buy fills a slot, costs light and stops at six; sell pays half, the last unit stays; reroll gets dearer', () => {
   const s = createState(3);
   s.light = 1000;

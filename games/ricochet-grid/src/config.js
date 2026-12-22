@@ -2,7 +2,7 @@
 // Distances are field pixels (the field is 1200 × 840), speeds are pixels per second, times are seconds.
 
 export const CONFIG = {
-  version: '0.14.0',
+  version: '0.15.0',
   tickRate: 60,
 
   field: { w: 1200, h: 840, cell: 40 },
@@ -58,27 +58,27 @@ export const CONFIG = {
   orbitRange: [80, 330],
 
   enemies: {
-    runner: { name: 'Läufer', hp: 8, speed: 30, r: 14, hit: 4, light: 1, lightChance: 1 },
-    brute: { name: 'Brocken', hp: 48, speed: 16, r: 27, hit: 10, light: 4, lightChance: 1, late: 0.3 },
+    runner: { name: 'Läufer', hp: 8, speed: 30, r: 14, hit: 5, light: 1, lightChance: 1 },
+    brute: { name: 'Brocken', hp: 48, speed: 19, r: 27, hit: 14, light: 4, lightChance: 1, late: 0.3 },
     swarm: { name: 'Schwarm', hp: 2, speed: 24, r: 8, hit: 2, light: 1, lightChance: 0.3 },
     // Teiler: breaks into two halves that walk on.
-    divider: { name: 'Teiler', hp: 16, speed: 22, r: 19, hit: 5, light: 1, lightChance: 1, split: 'half', splitGap: 14 },
+    divider: { name: 'Teiler', hp: 16, speed: 22, r: 19, hit: 6, light: 1, lightChance: 1, split: 'half', splitGap: 14 },
     half: { name: 'Hälfte', hp: 6, speed: 34, r: 11, hit: 2, light: 1, lightChance: 0.5 },
     // Schildträger: blows from the front lose most of their force (blow against its walking direction).
-    shield: { name: 'Schildträger', hp: 18, speed: 22, r: 18, hit: 6, light: 2, lightChance: 1, shield: 0.8, front: -0.25, late: 0.3 },
+    shield: { name: 'Schildträger', hp: 18, speed: 22, r: 18, hit: 8, light: 2, lightChance: 1, shield: 0.8, front: -0.25, late: 0.3 },
     // Springer: leaps over walls of light and mirror walls (nothing on the ground stops it).
-    jumper: { name: 'Springer', hp: 7, speed: 38, r: 13, hit: 4, light: 1, lightChance: 1, leap: true },
+    jumper: { name: 'Springer', hp: 7, speed: 38, r: 13, hit: 5, light: 1, lightChance: 1, leap: true },
     // Löscher: puts out every wall of light in its reach.
-    eraser: { name: 'Löscher', hp: 22, speed: 18, r: 21, hit: 5, light: 3, lightChance: 1, erase: 95, late: 0.25 },
+    eraser: { name: 'Löscher', hp: 22, speed: 20, r: 21, hit: 5, light: 3, lightChance: 1, erase: 95, late: 0.25 },
     // Störer: units in its reach lose most of their speed.
     jammer: { name: 'Störer', hp: 20, speed: 20, r: 19, hit: 5, light: 3, lightChance: 1, jam: 130, late: 0.25 },
     // Dieb: walks to lying light, takes up to `bag` pieces and flees to the frame. Its loot falls when it dies.
     thief: { name: 'Dieb', hp: 14, speed: 62, r: 14, hit: 2, light: 1, lightChance: 1, bag: 4, late: 0.45 },
     // Elite: large and slow; its light always falls (it is not part of the wave budget).
-    elite: { name: 'Elite', rose: true, hp: 110, speed: 13, r: 35, hit: 16, light: 9, lightChance: 1, bonus: true, late: 0.4 },
+    elite: { name: 'Elite', rose: true, hp: 110, speed: 16, r: 35, hit: 22, light: 9, lightChance: 1, bonus: true, late: 0.4 },
     // Boss of wave 10: charges from frame to frame, calls a swarm at every stop.
     ram: { name: 'Rammbock', boss: true, rose: true, hp: 260, speed: 0, charge: 250, r: 50, hit: 4, light: 20, lightChance: 1,
-      wait: 1.6, miss: 230, missStep: 70, call: 'swarm', callCount: 10 },
+      wait: 1.6, miss: 230, missStep: 70, call: 'swarm', callCount: 6 },
     // Boss of wave 20: a core of its own. It circles the core and spirals in; its satellites take most of every blow;
     // at each quarter of its life the frame closes in by one step and the satellites return.
     anticore: { name: 'Gegen-Kern', boss: true, rose: true, hp: 1300, speed: 0, r: 48, hit: 60, light: 30, lightChance: 1,
@@ -86,10 +86,19 @@ export const CONFIG = {
       callEvery: 5, call: ['runner', 'swarm', 'half'], callCount: 6 },
     sat: { name: 'Trabant', rose: true, hp: 30, speed: 34, r: 13, hit: 5, light: 0, lightChance: 0 },
   },
+  // Picture of the enemies (v0.15): far ones are quiet lines (`dim`), they burn fully inside `near` px of the core.
+  // Tough kinds (life ≥ `lifeFrom`) show what is left as an arc once hit. Flock members are small points joined into
+  // one shape (no line across a gap of `flockGap` px). A boss shows its life along the bottom (`bossBar` px long).
+  // Under the core number (top `hudY` px, `hudW` px either side of the middle) enemies are faint.
+  look: { dim: 0.42, far: 560, near: 240, lifeFrom: 40, flockDot: 0.7, flockGap: 120, bossBar: 520, bossBarY: 26, hudY: 96, hudW: 150, hudDim: 0.35 },
   shrink: 55,           // Gegen-Kern: every stage moves the frame in by this much on all four sides
   jamShare: 0.45,       // units in reach of a Störer keep this share of their speed
-  swarmClump: 6,        // swarm enemies arrive in clumps of this size
-  swarmSpread: 34,      // radius of one clump
+  // A swarm arrives as one flock: `size` members on a ring of radius `spread`, walking side by side (one shape).
+  flock: { size: 6, spread: 26 },
+  // Enemies enter between these shares of an edge; on the top edge they keep out of the gap under the core number.
+  entry: [0.14, 0.86], hudGap: [0.32, 0.68],
+  // v0.15: few enemies with meaning instead of a field full of outlines: each one is `tough` times tougher per wave.
+  tough: 0.008,
   hpGrowth: 0.1,       // enemy life grows by this share per wave after wave 1 …
   hpGrowth2: 0.034,     // … plus this share times the square of the waves passed
   speedGrowth: 0.009,   // enemies walk faster by this share per wave after wave 1
@@ -101,26 +110,26 @@ export const CONFIG = {
   waveTable: [
     // hp / rush / hit: the first waves bring more enemies that are weaker and faster and hurt the core less
     // (there is something to hit from second 3, and a beginner survives his first mistakes).
-    { win: 9, edges: 'WE', mix: { runner: 14 }, hp: 0.6, rush: 1.5, hit: 0.5 },
-    { win: 14, edges: 'NS', mix: { runner: 20, swarm: 12 }, hp: 0.65, rush: 1.35, hit: 0.5 },
-    { win: 18, edges: 'NEW', mix: { runner: 20, swarm: 30 }, hp: 0.7, rush: 1.2, hit: 0.75 },
-    { win: 22, edges: 'WE', mix: { runner: 26, brute: 4 }, hp: 0.75 },
-    { win: 24, edges: 'NSW', mix: { runner: 20, swarm: 48, brute: 3 }, hp: 0.75 },
-    { win: 26, edges: 'NEW', mix: { runner: 34, divider: 7 }, hp: 0.8 },
-    { win: 28, edges: 'ESW', mix: { runner: 16, swarm: 42, brute: 4, jumper: 6 } },
-    { win: 30, edges: 'NESW', mix: { runner: 26, shield: 6, brute: 3, thief: 1 } },
-    { win: 32, edges: 'NESW', mix: { runner: 22, swarm: 54, divider: 8, brute: 4, jammer: 2 } },
-    { win: 34, edges: 'NESW', mix: { ram: 1, runner: 16, swarm: 30 } },
-    { win: 34, edges: 'NS', mix: { runner: 24, shield: 8, brute: 5, eraser: 2, thief: 2 } },
-    { win: 36, edges: 'NESW', mix: { runner: 26, swarm: 70, divider: 10, jumper: 8, elite: 1 } },
-    { win: 38, edges: 'WE', mix: { runner: 34, brute: 12, shield: 11, jammer: 4 } },
-    { win: 40, edges: 'NESW', mix: { runner: 38, swarm: 96, divider: 16, brute: 7, eraser: 4, thief: 2 } },
-    { win: 42, edges: 'NESW', mix: { runner: 46, shield: 22, brute: 14, jumper: 14, elite: 1 } },
-    { win: 44, edges: 'NESW', mix: { runner: 54, swarm: 140, divider: 22, shield: 14, jammer: 5 } },
-    { win: 46, edges: 'NESW', mix: { runner: 60, brute: 24, shield: 22, eraser: 6, thief: 3, elite: 1 } },
-    { win: 48, edges: 'NESW', mix: { runner: 64, swarm: 170, divider: 28, brute: 16, jumper: 20, jammer: 4 } },
-    { win: 50, edges: 'NESW', mix: { runner: 76, swarm: 140, shield: 30, divider: 24, brute: 20, eraser: 5, elite: 2 } },
-    { win: 52, edges: 'NESW', mix: { anticore: 1, runner: 50, swarm: 100, shield: 14, jumper: 12 } },
+    { win: 9, edges: 'WE', mix: { runner: 12 }, hp: 0.6, rush: 1.5, hit: 0.5 },
+    { win: 11, edges: 'NS', mix: { runner: 12, swarm: 12 }, hp: 0.65, rush: 1.35, hit: 0.5 },
+    { win: 13, edges: 'NEW', mix: { runner: 12, swarm: 18 }, hp: 0.7, rush: 1.2, hit: 0.75 },
+    { win: 15, edges: 'WE', mix: { runner: 14, brute: 3 }, hp: 0.75 },
+    { win: 16, edges: 'NSW', mix: { runner: 12, swarm: 24, brute: 2 }, hp: 0.75 },
+    { win: 18, edges: 'NEW', mix: { runner: 16, divider: 5 }, hp: 0.8 },
+    { win: 19, edges: 'ESW', mix: { runner: 10, swarm: 24, brute: 3, jumper: 4 } },
+    { win: 20, edges: 'NESW', mix: { runner: 14, shield: 5, brute: 3, thief: 1 } },
+    { win: 22, edges: 'NESW', mix: { runner: 12, swarm: 24, divider: 5, brute: 3, jammer: 2 } },
+    { win: 24, edges: 'NESW', mix: { ram: 1, runner: 6 } },
+    { win: 24, edges: 'NS', mix: { runner: 12, shield: 6, brute: 4, eraser: 2, thief: 2 } },
+    { win: 25, edges: 'NESW', mix: { runner: 12, swarm: 30, divider: 6, jumper: 5, elite: 1 } },
+    { win: 26, edges: 'WE', mix: { runner: 14, brute: 7, shield: 7, jammer: 3 } },
+    { win: 27, edges: 'NESW', mix: { runner: 14, swarm: 36, divider: 8, brute: 4, eraser: 3, thief: 2 } },
+    { win: 28, edges: 'NESW', mix: { runner: 16, shield: 10, brute: 8, jumper: 8, elite: 1 } },
+    { win: 30, edges: 'NESW', mix: { runner: 16, swarm: 42, divider: 10, shield: 8, jammer: 3 } },
+    { win: 31, edges: 'NESW', mix: { runner: 18, brute: 10, shield: 9, eraser: 4, thief: 2, elite: 1 } },
+    { win: 32, edges: 'NESW', mix: { runner: 18, swarm: 48, divider: 10, brute: 8, jumper: 10, jammer: 3 } },
+    { win: 34, edges: 'NESW', mix: { runner: 20, swarm: 36, shield: 12, divider: 10, brute: 10, eraser: 3, elite: 2 } },
+    { win: 36, edges: 'NESW', mix: { anticore: 1, runner: 8, swarm: 12, shield: 4 } },
   ],
 
   economy: {
@@ -189,7 +198,7 @@ export const CONFIG = {
     pendel: { name: 'Pendel', need: 'boss', plus: 'Zwei Pendler zum Start, +60 % Tempo.', minus: 'Alle anderen: −15 % Schaden.',
       start: ['shuttle', 'shuttle'], bias: { shuttle: 4 },
       fx: { 'speed@line': 0.6, 'dmg@bounce': -0.15, 'dmg@orbit': -0.15, 'dmg@eight': -0.15 } },
-    bank: { name: 'Bankhaus', need: 'rich', plus: 'Doppelte Zinsen.', minus: 'Nur 4 Plätze.', slots: 4, fx: { interestCap: 5, interestPer: 5 } },
+    bank: { name: 'Bankhaus', need: 'rich', plus: 'Mehr Zinsen: 1 je 7 Licht, bis 10.', minus: 'Nur 4 Plätze.', slots: 4, fx: { interestCap: 5, interestPer: 3 } },
     spiegel: { name: 'Spiegel', need: 'win', plus: 'Abpraller +30 % Schaden.', minus: 'Kein Orbiter, kein Pulsar.', ban: ['orbiter', 'pulsar'], swap: 'gunner', fx: { 'dmg@bounce': 0.3 } },
     glut: { name: 'Glutkern', need: 'danger', plus: 'Der Kern schießt selbst.', minus: 'Der Kern hält nur halb so viel aus.', fx: { coreHp: -50, coreGun: 1 } },
   },

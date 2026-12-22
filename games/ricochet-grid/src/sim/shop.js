@@ -54,25 +54,31 @@ export function rerollCost(state) {
 
 export function sellValue(unit) { return Math.floor(unit.paid * CONFIG.economy.sellShare); }
 
-function pickModule(state) {
-  const ids = Object.keys(CONFIG.modules).filter(id => { const d = CONFIG.modules[id];
-    return !(d.once && state.modules.some(m => m.id === id)) && state.wave >= (d.from || 0); });
-  return ids[Math.floor(random(state) * ids.length)];
+/** A random entry of `list` that is not on offer yet (`used`); undefined when every one is. */
+function pickNew(state, list, used) {
+  const left = list.filter(t => !used.includes(t));
+  return left.length ? left[Math.floor(random(state) * left.length)] : undefined;
 }
 
-/** Fills the offers. */
+function moduleIds(state) {
+  return Object.keys(CONFIG.modules).filter(id => { const d = CONFIG.modules[id];
+    return !(d.once && state.modules.some(m => m.id === id)) && state.wave >= (d.from || 0); });
+}
+
+/** Fills the offers. Random offers are all different (the guided first shop may show its twin twice). */
 export function rollShop(state) {
-  const types = unitPool(state.kind), offers = state.shop.offers;
+  const types = unitPool(state.kind), offers = state.shop.offers, used = [];
   offers.length = CONFIG.shop.offers;
   for (let i = 0; i < offers.length; i++) {
     // The first shop the player sees is a guided one (in the first run it opens one wave later).
     const fixed = state.wave === (state.intro ? CONFIG.intro.shop : 1) && state.shop.rerolls === 0 && firstOffer(state, i);
-    if (!fixed && unlocked(state, 'mods') && random(state) < CONFIG.shop.moduleShare) {
-      const id = pickModule(state);
+    const id = !fixed && unlocked(state, 'mods') && random(state) < CONFIG.shop.moduleShare && pickNew(state, moduleIds(state), used);
+    if (id) {
       offers[i] = { kind: 'mod', type: id, price: inflate(state, CONFIG.modules[id].price), sold: false };
     } else {
-      offers[i] = { kind: 'unit', type: fixed || types[Math.floor(random(state) * types.length)], price: 0, sold: false };
+      offers[i] = { kind: 'unit', type: fixed || pickNew(state, types, used) || types[0], price: 0, sold: false };
     }
+    used.push(offers[i].type);
   }
   repriceShop(state);
 }

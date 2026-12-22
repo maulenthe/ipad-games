@@ -2,11 +2,13 @@
 
 ## Jetzt
 
-**Übergabenotiz (RG-Lead, 23.12., v0.14 Klang und Wucht):** Klang: `src/sound.js` (Web Audio, nichts geladen). `createMixer` = Stimmen-Budget ohne Web Audio (14 Stimmen, je Art `max` und `gap`, Lautstärke / √Dichte, `prio` stiehlt die älteste Stimme); `createSound` baut den Graph erst in `unlock()` (Tipp, iOS-Regel), Kette: Stimmen → Tiefpass (Zeitlupe 900 Hz) → Master → Kompressor. Stumm in `localStorage` `ricochet-grid:mute`, nicht im Spielstand. Alle Töne als Tabelle in `CONFIG.sound.tones`.
-Wucht nur im Bild (`fx.js`): Sim meldet `big` (schwerer Treffer gegen Arten mit ≥ 40 Grund-Leben, ≥ 30 % des Lebens) → Hit-Stop 40/55 ms höchstens alle 0,5 s, Zahl höchstens alle 0,22 s; Ruck (`fx.jolt*`) bei Kern-Treffer, Boss-Tod, Kern-Puls. Hit-Stop hält `loop.update` an, die Sim bleibt deterministisch. Boss-Warnung: `bossAhead` (waves.js) in `main.js`, Bild `drawWarn`.
-Haptik: `src/haptics.js` `createBuzz` → `webkit.messageHandlers.haptic.postMessage(kind)` (spätere App-Hülle), sonst `navigator.vibrate`. Titel-Schau bleibt stumm (`on()` in main.js).
-Offen: Klang am iPad hören (Lautstärke-Mischung, `CONFIG.sound`), Haptik in der App-Hülle anschließen; Szene `workshop` zeigt nach `reroll` viermal dieselbe Karte (prüfen).
-Tests: `node --test "games/ricochet-grid/tests/*.test.js"`, `node scripts/shots.mjs ricochet-grid --vp 1180x660` (Szene `wave` druckt die Bildzeit, Szene `impact` zeigt Wucht).
+**Übergabenotiz (RG-Lead, 23.12., v0.15 Lesbarkeit und Kurve):** Wellen-Tabelle neu (`CONFIG.waveTable`, ~¼ der Gegner, Fenster kürzer). Zähigkeit: `CONFIG.tough` (×(1 + tough·(Welle−1)) auf das Leben) ist der Balance-Hebel; `hit` von Läufer, Brocken, Schildträger, Teiler, Springer, Elite höher.
+Schwarm = Verband: `spawnFlock` (enemies.js), Plan-Zeile `flock: n`, Glieder tragen `grp`/`k`, gleiche Richtung. Bild: render.js sammelt je `grp` und zieht eine weiche Schleife (kein Sechseck = Brocken). Rammbock und Gegen-Kern rufen Verbände.
+Lesbarkeit: `near()` (render.js) dimmt Gegner nach Abstand zum Kern, `CONFIG.look`; Lebensbogen ab 40 Grund-Leben; Boss-Linie unten. `entryT` (waves.js) hält oben die Lücke unter der Kern-Zahl frei (`CONFIG.hudGap`).
+Shop: `rollShop` zieht keine Art doppelt (`pickNew`), Test in sim.test.js. Bankhaus: `interestPer 3` (1 je 7).
+Balance ist chaotisch: jede Änderung am RNG-Verbrauch verschiebt die Siege um ±4 von 32. Immer über 96 Seeds gegenmessen (Stand: 38/96, Median-Kern 50). Median-Schranke läuft über 64 Seeds.
+Offen: Gefühl am iPad (dimmen zu stark?), Welle 17 ist die häufigste Endstation, Gefahr 1–5 neu staffeln (RG-016).
+Tests: `node --test "games/ricochet-grid/tests/*.test.js"`, Szenen `poster` (Welle 15), `wave` (Welle 18 + Bildzeit), `boss`.
 
 - RG-015 Gefühl am iPad: Fang-Feld (140 Bildschirm-px), Zeitlupe 15 %, kürzester Zug 22 px, Finger verdeckt die Einheit? Nach Rückmeldung von Mauritz einstellen (`CONFIG.flick`)
 - RG-016 Siege knapper machen (Median unter 50 Integrität), Gefahr 1–5 für Spieler mit Händen neu staffeln

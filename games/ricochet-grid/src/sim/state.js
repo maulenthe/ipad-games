@@ -20,7 +20,7 @@ export function createRuntime() {
     enemies: pool(P.enemies, () => ({ alive: false, type: 'runner', x: 0, y: 0, px: 0, py: 0, dx: 0, dy: 0,
       hp: 0, maxHp: 0, speed: 0, r: 0, edge: 0, flash: 0, spin: 0, burnt: 0,
       slowUntil: 0, mode: 0, timer: 0, charges: 0, struck: false,
-      leap: false, par: -1, carry: 0, ring: 0, seg: 0, kb: 0, hitAt: new Int32Array(CONFIG.slots * 2) })),
+      leap: false, par: -1, carry: 0, ring: 0, seg: 0, kb: 0, grp: 0, k: 0, hitAt: new Int32Array(CONFIG.slots * 2) })),
     alive: 0,          // living enemies
     top: 0,            // highest used enemy index + 1
     shards: pool(P.shards, () => ({ alive: false, x: 0, y: 0, val: 0, born: 0 })),
@@ -30,6 +30,7 @@ export function createRuntime() {
     walls: pool(P.walls, () => ({ until: 0, born: 0, x1: 0, y1: 0, x2: 0, y2: 0, dmg: 0, slot: 0 })),
     wallAt: 0,
     spawns: [],        // planned arrivals of the running wave, sorted by tick
+    flocks: 0,         // flocks called in this wave (ids for `grp`)
     spawnAt: 0,
     waveTick: 0,
     dropScale: 1,

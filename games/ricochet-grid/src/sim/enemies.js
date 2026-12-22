@@ -28,7 +28,7 @@ export function spawnAt(state, type, x, y, edge) {
   e.maxHp = e.hp = Math.ceil(def.hp * (def.boss ? 1 + (grow - 1) * CONFIG.bossGrowth : grow));
   e.speed = def.speed * (1 + CONFIG.speedGrowth * (state.wave - 1)) * (state.danger >= 3 ? 1 + CONFIG.danger.speed : 1) * (row.rush || 1); e.r = def.r; e.flash = 0; e.burnt = 0; e.slowUntil = 0;
   e.mode = 0; e.timer = Math.round((def.wait || 0) * CONFIG.tickRate); e.charges = 0; e.struck = false;
-  e.leap = !!def.leap; e.par = -1; e.carry = 0;
+  e.leap = !!def.leap; e.par = -1; e.carry = 0; e.grp = 0; e.k = 0;
   e.spin = random(state) * Math.PI * 2;
   e.hitAt.fill(-9999);
   rt.alive++;
@@ -44,11 +44,25 @@ export function spawnAt(state, type, x, y, edge) {
 
 export function spawn(state, plan) {
   edgePoint(plan.edge, plan.t, point);
-  if (plan.clump) { // a loose clump around the entry point
-    point.x += (random(state) - 0.5) * 2 * CONFIG.swarmSpread;
-    point.y += (random(state) - 0.5) * 2 * CONFIG.swarmSpread;
+  if (plan.flock) spawnFlock(state, plan.type, point.x, point.y, plan.flock, plan.edge);
+  else spawnAt(state, plan.type, point.x, point.y, plan.edge);
+}
+
+/**
+ * A flock: `n` enemies on a ring around (x, y), moved inside the frame, all walking the same way (from the middle of
+ * the ring to the core). They keep their shape, so the picture can draw them as one (members share `grp`, `k` = place).
+ */
+export function spawnFlock(state, type, x, y, n, edge) {
+  const rt = state.rt, R = CONFIG.flock.spread, m = R + 4;
+  x = Math.min(W - m, Math.max(m, x)); y = Math.min(H - m, Math.max(m, y));
+  const d = Math.hypot(CX - x, CY - y) || 1, dx = (CX - x) / d, dy = (CY - y) / d, turn = random(state) * Math.PI * 2;
+  const grp = ++rt.flocks;
+  for (let k = 0; k < n; k++) {
+    const a = turn + (k / n) * Math.PI * 2;
+    const e = spawnAt(state, type, x + Math.cos(a) * R, y + Math.sin(a) * R, edge);
+    if (!e) return;
+    e.dx = dx; e.dy = dy; e.grp = grp; e.k = k;
   }
-  spawnAt(state, plan.type, point.x, point.y, plan.edge);
 }
 
 /** Fills the ring of satellites around the Gegen-Kern `e` (pool index `at`). */
@@ -182,9 +196,7 @@ function moveBoss(state, e, def) {
     e.mode = 0; e.timer = Math.round(def.wait * CONFIG.tickRate); e.charges++; e.struck = false;
     e.edge = e.x <= e.r ? 3 : e.x >= W - e.r ? 1 : e.y <= e.r ? 0 : 2;
     emit('bossStop', e.x, e.y, e.edge, 0);
-    for (let k = 0; k < def.callCount && rt.alive < CONFIG.pool.enemies - 8; k++) {
-      spawnAt(state, def.call, e.x + (random(state) - 0.5) * 120, e.y + (random(state) - 0.5) * 120, e.edge);
-    }
+    if (rt.alive < CONFIG.pool.enemies - 8) spawnFlock(state, def.call, e.x, e.y, def.callCount, e.edge);
   }
 }
 
@@ -201,7 +213,8 @@ function moveAnticore(state, e, def) {
   if (--e.timer <= 0) {
     e.timer = Math.round(def.callEvery * CONFIG.tickRate);
     const type = def.call[Math.floor(rt.waveTick / e.timer) % def.call.length];
-    for (let k = 0; k < def.callCount && rt.alive < CONFIG.pool.enemies - 8; k++) {
+    if (type === 'swarm' && rt.alive < CONFIG.pool.enemies - 8) spawnFlock(state, type, e.x, e.y, def.callCount, e.edge);
+    else for (let k = 0; k < def.callCount && rt.alive < CONFIG.pool.enemies - 8; k++) {
       spawnAt(state, type, e.x + (random(state) - 0.5) * 90, e.y + (random(state) - 0.5) * 90, e.edge);
     }
     emit('bossStop', e.x, e.y, e.edge, 0);

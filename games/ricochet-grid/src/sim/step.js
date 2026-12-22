@@ -19,7 +19,7 @@ export function beginWave(state) {
   for (const s of rt.shots) s.alive = false;
   for (const w of rt.walls) w.until = 0;
   rt.wallAt = 0;
-  rt.alive = 0; rt.top = 0; rt.shardTop = 0; rt.spawnAt = 0; rt.waveTick = 0;
+  rt.alive = 0; rt.top = 0; rt.flocks = 0; rt.shardTop = 0; rt.spawnAt = 0; rt.waveTick = 0;
   rt.spawns = planWave(state);
   rt.dropScale = dropScale(state.wave, state.danger);
   rt.shield = rt.m.shield || 0; rt.inset = 0; rt.gunCd = 0; rt.jamN = 0; rt.jammed.fill(0);

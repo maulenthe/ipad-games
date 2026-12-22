@@ -4,9 +4,10 @@ import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { createState, makeUnit } from '../src/sim/state.js';
 import { step, beginWave, hurt } from '../src/sim/step.js';
-import { spawnAt } from '../src/sim/enemies.js';
+import { spawnAt, spawnFlock } from '../src/sim/enemies.js';
 import { recalc } from '../src/sim/mods.js';
-import { dropScale, planWave } from '../src/sim/waves.js';
+import { dropScale, planWave, waveDef } from '../src/sim/waves.js';
+import { near } from '../src/render.js';
 
 const { w: W, h: H } = CONFIG.field;
 const CX = W / 2, CY = H / 2, HZ = CONFIG.tickRate;
@@ -198,4 +199,54 @@ test('a shuttle turns back at the frame that has closed in', () => {
     step(s);
     if (i > HZ) assert.ok(u.x >= lo - 1e-6 && u.x <= W - lo + 1e-6, `shuttle at ${u.x}`);
   }
+});
+
+// v0.15 "Lesbarkeit": few enemies with meaning instead of a field full of outlines.
+test('a late wave shows at most 40 threats at once (a flock counts once); the boss waves bring only a few guards', async () => {
+  const { playRun, goodBot, pilot } = await import('./bots.js');
+  const most = Array(21).fill(0), grps = new Set();
+  for (const seed of [1, 2, 3]) {
+    const hands = pilot();
+    playRun(seed, goodBot(), { hands: (st) => {
+      hands(st);
+      let n = 0; grps.clear();
+      for (let i = 0; i < st.rt.top; i++) { const e = st.rt.enemies[i]; if (e.alive) { if (e.grp) grps.add(e.grp); else n++; } }
+      most[st.wave] = Math.max(most[st.wave], n + grps.size);
+    } });
+  }
+  assert.ok(Math.max(...most) <= 40, `most threats at once by wave: ${most.slice(1)}`);
+  for (let wave = 11; wave <= 19; wave++) {
+    const s = createState(4);
+    s.wave = wave;
+    assert.ok(planWave(s).filter(r => r.type === 'swarm').every(r => r.flock === CONFIG.flock.size), 'a swarm arrives as whole flocks');
+  }
+  for (const wave of [10, 20]) {
+    const mix = waveDef(wave).mix, guards = Object.entries(mix).filter(([t]) => !CONFIG.enemies[t].boss).reduce((a, [, n]) => a + n, 0);
+    assert.ok(guards <= 24, `wave ${wave}: ${guards} besides the boss`);
+  }
+});
+
+test('a flock keeps its shape: members on a ring inside the frame, one group, all walking the same way', () => {
+  const s = arena();
+  spawnFlock(s, 'swarm', 300, 0, 6, 0);
+  const m = s.rt.enemies.filter(e => e.alive && e.type === 'swarm');
+  assert.equal(m.length, 6);
+  assert.ok(m.every(e => e.grp === m[0].grp && e.grp > 0 && e.dx === m[0].dx && e.dy === m[0].dy));
+  assert.deepEqual(m.map(e => e.k).sort(), [0, 1, 2, 3, 4, 5]);
+  assert.ok(m.every(e => e.y > 0), 'the ring is inside the frame, not squashed on the edge');
+  const gap = () => Math.hypot(m[0].x - m[3].x, m[0].y - m[3].y), before = gap();
+  for (let i = 0; i < 120; i++) step(s);
+  assert.ok(Math.abs(gap() - before) < 0.01, 'the shape holds while it walks');
+  spawnFlock(s, 'swarm', 900, 0, 6, 0);
+  assert.ok(s.rt.enemies.some(e => e.alive && e.grp && e.grp !== m[0].grp), 'the next flock is another group');
+});
+
+test('nothing enters under the core number; far enemies are quiet, near ones burn', () => {
+  const s = createState(9);
+  for (let wave = 1; wave <= 19; wave++) {
+    s.wave = wave;
+    for (const r of planWave(s)) if (r.edge === 0) assert.ok(r.t < CONFIG.hudGap[0] || r.t > CONFIG.hudGap[1], `wave ${wave} t ${r.t}`);
+  }
+  assert.ok(near(CX + 100, CY) === 1 && near(40, 40) === CONFIG.look.dim);
+  assert.ok(near(CX, 40) < CONFIG.look.dim, 'faint under the core number');
 });

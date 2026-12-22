@@ -57,10 +57,10 @@ test('Magnet: twice the collect radius, less damage. Pendel: shuttles are fast a
   assert.ok(count.shuttle > 2 * count.runner, JSON.stringify(count));
 });
 
-test('Bankhaus: double interest, four slots. Spiegel: stronger bouncers, no orbit units in the shop', () => {
+test('Bankhaus: more interest, four slots. Spiegel: stronger bouncers, no orbit units in the shop', () => {
   const bank = createState(5, { core: 'bank' });
-  assert.equal(interestCap(bank), 2 * CONFIG.economy.interestCap);
-  assert.equal(interestPer(bank), CONFIG.economy.interestPer / 2);
+  assert.equal(interestCap(bank), 2 * CONFIG.economy.interestCap); // v0.15: up to 10, one per 7 light (was 5)
+  assert.equal(interestPer(bank), 7);
   assert.equal(slotCount(bank), 4);
   bank.light = 999;
   for (const t of ['gunner', 'tracer', 'weaver']) { bank.shop.offers[0] = { kind: 'unit', type: t, price: 1, sold: false }; assert.ok(applyAction(bank, { type: 'buy', i: 0 }), t); }

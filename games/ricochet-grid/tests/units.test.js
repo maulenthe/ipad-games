@@ -180,7 +180,7 @@ test('the Rammbock charges from frame to frame, strikes the core once per pass a
 test('light is scarce: big waves drop less per enemy, small waves drop in full', () => {
   assert.ok(dropScale(1) < 1 && dropScale(1) > 0.7, 'wave 1 brings many weak enemies for about the same light');
   const b = CONFIG.economy.budget;
-  for (const wave of [12, 16, 20]) {
+  for (const wave of [12, 16, 19]) { // wave 20 is the boss and a few guards (v0.15): it drops what it has
     const def = waveDef(wave);
     assert.ok(dropScale(wave) < 1, `wave ${wave}`);
     assert.ok(Object.keys(def.mix).length >= 3);

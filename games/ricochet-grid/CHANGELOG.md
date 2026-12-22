@@ -1,5 +1,16 @@
 # Changelog Ricochet Grid
 
+## v0.15.0 – 2026-12-23 · Lesbarkeit und Kurve
+- **Weniger Gegner, jeder zählt:** Späte Wellen bringen ein Viertel der Gegner von früher, dafür sind sie zäher und treffen den Kern härter. Auch in Welle 18 sind selten mehr als 40 Gegner zugleich auf dem Feld.
+- **Gefahr auf einen Blick:** Gegner am Rand sind leise Linien. Je näher sie dem Kern kommen, desto heller brennen sie. Die zwei, drei echten Gefahren stechen heraus.
+- **Schwärme sind ein Verband:** Ein Schwarm kommt als Ring aus kleinen Punkten und zieht geschlossen auf den Kern zu, wie eine Form. Fällt ein Punkt, wird der Ring kleiner.
+- **Was noch übrig ist:** Brocken und Elite zeigen nach dem ersten Treffer einen Bogen mit ihrem Rest-Leben.
+- **Der Boss ist ein Ereignis:** In Welle 10 und 20 kommt der Boss fast allein. Sein Leben läuft zusätzlich als rosa Linie unten über das Feld.
+- **Die Kern-Zahl bleibt frei:** Oben in der Mitte kommt kein Gegner mehr herein. Läuft doch einer darunter, ist er nur schwach zu sehen.
+- **Knapper und kürzer:** Wellen sind kürzer, eine Partie dauert etwa 15–20 Minuten. Ein Sieg auf Gefahr 0 ist knapp; rechne mit ein paar Versuchen.
+- **Bankhaus:** Zinsen jetzt 1 je 7 Licht, bis 10 je Welle (vorher 1 je 5 Licht, das war zu stark).
+- **Behoben:** Nach „Neu“ zeigte die Werkstatt manchmal dieselbe Karte mehrmals. Jetzt sind alle vier Angebote verschieden.
+
 ## v0.14.0 – 2026-12-23 · Klang und Wucht
 - **Das Spiel klingt:** Jeder Abprall ist ein heller, kurzer Ton. Jede Einheit hat ihre eigene Tonhöhe, zusammen klingen sie wie ein Glockenspiel. Treffer ticken leise, fallende Gegner klingen wie Glas.
 - **Wichtiges hörst du immer:** Ein Treffer am Kern ist ein tiefer Puls, der Kern-Puls ein dumpfer Stoß. Kaufen, ein neuer Stern, Wellen-Start, Sieg und Niederlage haben je ein eigenes Motiv. Bei vielen Treffern zugleich wird es leiser, nicht lauter.

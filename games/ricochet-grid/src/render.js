@@ -31,6 +31,12 @@ const NUM_TEXT = Array.from({ length: 100 }, (_, i) => `+${i}`); // no string is
 const numText = (v) => NUM_TEXT[v < 100 ? v | 0 : 99];
 const ZOOM = CONFIG.units.runner.r / 14; // signs of the units are drawn this much larger than their 24 px raster
 const CORE = CONFIG.core.r, RING = CORE + 16, P = CONFIG.pulse, F = CONFIG.flick;
+const LOOK = CONFIG.look;
+// scratch: the members of each flock on the field, by place on its ring (a flock is drawn as one shape)
+const FLOCKS = 64, MEMBERS = 8;
+const flockX = new Float32Array(FLOCKS * MEMBERS), flockY = new Float32Array(FLOCKS * MEMBERS), flockMask = new Uint8Array(FLOCKS);
+const ring = new Int16Array(MEMBERS);
+let mx = 0, my = 0; // scratch: a midpoint of a flock loop
 
 /**
  * First bounces of a bouncer, with the same code the sim moves it.
@@ -609,7 +615,10 @@ export function createRenderer(canvas) {
       }
       ctx.strokeStyle = THEME.ion; ctx.globalAlpha = 0.3; ctx.lineWidth = 5; ctx.stroke();
       ctx.strokeStyle = THEME.ionHot; ctx.globalAlpha = 1; ctx.lineWidth = 1.6; ctx.stroke();
-      // Enemies never stand still: they turn slowly, heavy ones breathe, a Springer hops.
+      // Enemies never stand still: they turn slowly, heavy ones breathe, a Springer hops. Far ones are quiet lines, near
+      // ones burn (the two or three real dangers stand out); elite and bosses always burn.
+      flockMask.fill(0);
+      let boss = null;
       for (let i = 0; i < rt.top; i++) {
         const e = rt.enemies[i];
         if (!e.alive) continue;
@@ -617,6 +626,8 @@ export function createRenderer(canvas) {
         const x = e.px + (e.x - e.px) * alpha, y = e.py + (e.y - e.py) * alpha;
         const ang = FACES[e.type] ? Math.atan2(e.dy, e.dx) + (def.boss ? 0 : Math.sin(time * 5 + e.spin) * 0.18) : def.sats ? time * 0.3 : e.spin + time * 0.7;
         const size = def.leap ? 1 + 0.22 * Math.abs(Math.sin(time * 7 + e.spin)) : def.r > 16 ? 1 + 0.05 * Math.sin(time * 2.4 + e.spin) : 1;
+        const light = def.rose ? Math.min(1, near(x, y) / LOOK.dim) : near(x, y); // rose stays full, except under the core number
+        if (def.boss && !boss) boss = e;
         if (def.boss || def.jam || def.erase) {
           ctx.setTransform(k, 0, 0, k, ox, oy);
           if (def.charge && e.mode === 0) { // Rammbock: its lane before the charge
@@ -631,12 +642,55 @@ export function createRenderer(canvas) {
           } else { // Störer and Löscher: how far they reach
             ctx.beginPath(); ctx.arc(x, y, def.jam || def.erase, 0, TAU);
             ctx.setLineDash(def.jam ? [2, 9] : [14, 10]); ctx.lineDashOffset = time * (def.jam ? 30 : -12);
-            ctx.strokeStyle = THEME.ember; ctx.globalAlpha = 0.45; ctx.lineWidth = 1.4; ctx.stroke();
+            ctx.strokeStyle = THEME.ember; ctx.globalAlpha = 0.45 * light; ctx.lineWidth = 1.4; ctx.stroke();
             ctx.setLineDash([]); ctx.globalAlpha = 1;
           }
+        } else if (def.hp >= LOOK.lifeFrom && e.hp < e.maxHp) { // a tough one that took a blow: what is left, as an arc
+          ctx.setTransform(k, 0, 0, k, ox, oy);
+          ctx.beginPath(); ctx.arc(x, y, e.r + 8, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.001, e.hp / e.maxHp));
+          ctx.strokeStyle = def.rose ? THEME.rose : THEME.emberHot; ctx.globalAlpha = 0.8 * light; ctx.lineWidth = 2; ctx.stroke();
         }
-        put(e.flash > 0 ? sprites.flash[e.type] : sprites.enemy[e.type], x, y, ang, size);
+        if (e.grp) { // a flock member: remember its place on the ring, draw it as a small point
+          const g = e.grp % FLOCKS, at = g * MEMBERS + (e.k % MEMBERS);
+          flockX[at] = x; flockY[at] = y; flockMask[g] |= 1 << (e.k % MEMBERS);
+        }
+        ctx.globalAlpha = light;
+        put(e.flash > 0 ? sprites.flash[e.type] : sprites.enemy[e.type], x, y, ang, e.grp ? LOOK.flockDot * size : size);
         if (e.carry > 0) put(sprites.shard, x, y, time * 3, 0.9); // a thief with its loot
+      }
+      ctx.globalAlpha = 1;
+      // Flocks: one soft loop through the members in the order of their ring (not a hexagon: that is the Brocken).
+      // A member that fell far behind breaks the loop into plain lines.
+      ctx.setTransform(k, 0, 0, k, ox, oy);
+      for (let g = 0; g < FLOCKS; g++) {
+        const m = flockMask[g];
+        if (!m || !(m & (m - 1))) continue; // none or one left: no shape
+        let n = 0, cx = 0, cy = 0, whole = true, prev = -1, first = -1;
+        for (let j = 0; j < MEMBERS; j++) {
+          if (!(m & (1 << j))) continue;
+          const at = g * MEMBERS + j;
+          ring[n++] = at; cx += flockX[at]; cy += flockY[at];
+          if (prev >= 0 && Math.abs(flockX[at] - flockX[prev]) + Math.abs(flockY[at] - flockY[prev]) > LOOK.flockGap) whole = false;
+          if (first < 0) first = at;
+          prev = at;
+        }
+        if (Math.abs(flockX[first] - flockX[prev]) + Math.abs(flockY[first] - flockY[prev]) > LOOK.flockGap) whole = false;
+        ctx.beginPath();
+        if (whole && n > 2) { // smooth: through the midpoints, the members are the bends
+          const mid = (i) => { const a = ring[i % n], b = ring[(i + 1) % n]; mx = (flockX[a] + flockX[b]) / 2; my = (flockY[a] + flockY[b]) / 2; };
+          mid(0); ctx.moveTo(mx, my);
+          for (let i = 1; i <= n; i++) { const at = ring[i % n]; mid(i); ctx.quadraticCurveTo(flockX[at], flockY[at], mx, my); }
+        } else {
+          for (let i = 0; i < n; i++) (i ? ctx.lineTo : ctx.moveTo).call(ctx, flockX[ring[i]], flockY[ring[i]]);
+        }
+        glowStroke(THEME.ember, THEME.emberHot, 1.4, near(cx / n, cy / n));
+      }
+      if (boss) { // a boss is an event: its life also runs as a long rose line along the bottom of the field
+        const L = LOOK.bossBar, y = H - LOOK.bossBarY, share = Math.max(0, boss.hp / boss.maxHp);
+        ctx.beginPath(); ctx.moveTo(CX - L / 2, y); ctx.lineTo(CX + L / 2, y);
+        ctx.strokeStyle = THEME.rose; ctx.globalAlpha = 0.2; ctx.lineWidth = 2; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(CX - L / 2, y); ctx.lineTo(CX - L / 2 + L * share, y);
+        glowStroke(THEME.rose, '#ffd0e2', 3, 1);
       }
     }
     // Splinters.
@@ -750,6 +804,13 @@ export function createRenderer(canvas) {
 }
 
 function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+
+/** How strongly an enemy at (x, y) burns: quiet far out, full near the core; faint under the core number of the HUD. */
+export function near(x, y) {
+  const d = Math.hypot(x - CX, y - CY);
+  const q = LOOK.dim + (1 - LOOK.dim) * clamp((LOOK.far - d) / (LOOK.far - LOOK.near), 0, 1);
+  return y < LOOK.hudY && Math.abs(x - CX) < LOOK.hudW ? q * LOOK.hudDim : q;
+}
 
 // Shop cards: a small running preview of a unit on its path (a mini field, drawn while the workshop is open).
 const MINI_TAIL = 16, MINI_STEP = 0.035;
