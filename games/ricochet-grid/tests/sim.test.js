@@ -119,7 +119,7 @@ test('light: units collect on their path, the core sweeps the rest at half value
   assert.equal(s.light, 20 + light + s.last.swept + s.last.interest);
 });
 
-test('shop: buy fills a slot, costs light and stops at six; sell pays half; reroll gets dearer; lock keeps an offer', () => {
+test('shop: buy fills a slot, costs light and stops at six; sell pays half, the last unit stays; reroll gets dearer', () => {
   const s = createState(3);
   s.light = 1000;
   assert.deepEqual(s.shop.offers.map(o => o.type), CONFIG.start.offers, 'guided first offers');
@@ -128,12 +128,9 @@ test('shop: buy fills a slot, costs light and stops at six; sell pays half; rero
   assert.equal(s.light, 1000 - price);
   assert.equal(s.units.length, 2);
   assert.equal(applyAction(s, { type: 'buy', i: 0 }), false, 'sold');
-  assert.ok(applyAction(s, { type: 'lock', i: 1 }));
-  const kept = s.shop.offers[1];
   const c0 = rerollCost(s);
   assert.ok(applyAction(s, { type: 'reroll' }));
   assert.equal(rerollCost(s), c0 + CONFIG.shop.rerollStep);
-  assert.equal(s.shop.offers[1], kept);
   for (const type of ['gunner', 'shuttle', 'tracer', 'pulsar']) {
     s.shop.offers[0] = { kind: 'unit', type, price: 1, sold: false };
     assert.ok(applyAction(s, { type: 'buy', i: 0 }));
@@ -143,13 +140,15 @@ test('shop: buy fills a slot, costs light and stops at six; sell pays half; rero
   assert.equal(applyAction(s, { type: 'buy', i: 0 }), false, 'no free slot');
   const unit = s.units[1], before = s.light;
   assert.ok(applyAction(s, { type: 'sell', id: unit.id }));
-  assert.equal(s.light, before + sellValue(s, unit));
-  assert.equal(sellValue(s, unit), Math.floor(unit.paid * CONFIG.economy.sellShare));
+  assert.equal(s.light, before + sellValue(unit));
+  assert.equal(sellValue(unit), Math.floor(unit.paid * CONFIG.economy.sellShare));
   assert.equal(s.units.length, CONFIG.slots - 1);
   s.light = 0;
   assert.equal(applyAction(s, { type: 'reroll' }), false);
   openShop(s);
   assert.equal(rerollCost(s), CONFIG.shop.rerollBase);
+  s.units = [s.units[0]];
+  assert.equal(applyAction(s, { type: 'sell', id: s.units[0].id }), false, 'the last unit stays');
 });
 
 test('same seed and same actions give the same run', () => {
@@ -159,7 +158,6 @@ test('same seed and same actions give the same run', () => {
     for (let w = 0; w < 3 && s.phase === 'shop'; w++) {
       applyAction(s, { type: 'startWave' });
       while (s.phase === 'wave') step(s);
-      while (s.phase === 'level') applyAction(s, { type: 'pick', i: 0 });
       if (s.phase === 'shop') applyAction(s, { type: 'buy', i: 1 });
     }
     return serialize(s);
@@ -180,12 +178,13 @@ test('a save comes back as the same workshop and plays on', () => {
 test('fuzz: 2000 random actions never break the state', () => {
   const s0 = { rng: 12345 };
   let s = createState(4);
-  const kinds = ['buy', 'buy', 'sell', 'sellModule', 'reroll', 'lock', 'wager', 'pick', 'startWave', 'nonsense'];
+  const kinds = ['buy', 'buy', 'sell', 'reroll', 'tree', 'place', 'startWave', 'grab', 'flick', 'nonsense'];
+  const nodes = Object.values(CONFIG.tree).flatMap(b => b.nodes.map(x => x.id));
   for (let n = 0; n < 2000; n++) {
     const type = kinds[Math.floor(random(s0) * kinds.length)];
     const ids = s.units.map(u => u.id);
-    applyAction(s, { type, i: Math.floor(random(s0) * 6) - 1, id: ids[Math.floor(random(s0) * (ids.length + 1))], on: random(s0) < 0.5 });
-    if (s.phase === 'level') applyAction(s, { type: 'pick', i: Math.floor(random(s0) * 3) });
+    const id = type === 'tree' ? nodes[Math.floor(random(s0) * nodes.length)] : ids[Math.floor(random(s0) * (ids.length + 1))];
+    applyAction(s, { type, i: Math.floor(random(s0) * 6) - 1, id, x: random(s0) * 1400 - 100, y: random(s0) * 1000 - 80 });
     for (let i = 0; i < 40; i++) step(s);
     if (s.phase === 'shop' && random(s0) < 0.2) openShop(s);
     assert.ok(s.light >= 0 && Number.isFinite(s.light));

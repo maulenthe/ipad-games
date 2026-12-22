@@ -3,6 +3,7 @@
 import { migrate } from './migrate.js';
 import { createRuntime } from './state.js';
 import { recalc } from './mods.js';
+import { rollShop } from './shop.js';
 
 export function serialize(state) {
   return JSON.stringify(state, (key, value) => (key === 'rt' ? undefined : value));
@@ -14,5 +15,6 @@ export function deserialize(json) {
   const state = migrate(data);
   state.rt = createRuntime();
   recalc(state);
+  if (state.phase === 'shop' && !state.shop.offers.length) rollShop(state); // a migrated save deals its offers anew
   return state;
 }

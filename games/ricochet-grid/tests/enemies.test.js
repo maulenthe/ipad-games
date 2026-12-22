@@ -199,17 +199,3 @@ test('a shuttle turns back at the frame that has closed in', () => {
     if (i > HZ) assert.ok(u.x >= lo - 1e-6 && u.x <= W - lo + 1e-6, `shuttle at ${u.x}`);
   }
 });
-
-test('wager: even waves from wave 6 on add one elite, the other waves add 30 % enemies; bosses never multiply', async () => {
-  const { wagerKind } = await import('../src/sim/waves.js');
-  assert.equal(wagerKind(4), 'more'); assert.equal(wagerKind(6), 'elite'); assert.equal(wagerKind(7), 'more'); assert.equal(wagerKind(12), 'elite');
-  const count = (wave, wager) => { const s = createState(3); s.wave = wave; s.wager = wager; const n = {}; for (const p of planWave(s)) n[p.type] = (n[p.type] || 0) + 1; return n; };
-  const plain6 = count(6, false), bet6 = count(6, true);
-  assert.equal(bet6.elite, 1);
-  assert.equal(bet6.runner, plain6.runner, 'an elite wager adds nothing else');
-  assert.equal(count(12, true).elite, CONFIG.waveTable[11].mix.elite + 1);
-  const plain7 = count(7, false), bet7 = count(7, true);
-  assert.equal(bet7.runner, Math.ceil(plain7.runner * (1 + CONFIG.wager.enemies)));
-  assert.equal(bet7.elite, undefined);
-  assert.equal(count(10, true).ram, 1);
-});

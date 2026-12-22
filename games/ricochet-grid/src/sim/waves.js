@@ -57,24 +57,14 @@ export function edgePoint(edge, t, out) {
   return out;
 }
 
-/** What the wager of a wave adds: 'elite' (one elite on top) or 'more' (more of everything). */
-export function wagerKind(wave) {
-  return wave >= CONFIG.wager.eliteFrom && wave % 2 === 0 ? 'elite' : 'more';
-}
-
 /** List of { tick, type, edge, t } sorted by tick. Swarm enemies arrive in clumps. */
 export function planWave(state) {
   const def = waveDef(state.wave, state.danger);
   const edges = [...def.edges].map(c => EDGES.indexOf(c));
   const ticks = def.win * CONFIG.tickRate;
   const plan = [];
-  const elite = state.wager && wagerKind(state.wave) === 'elite', more = state.wager && !elite;
-  const types = Object.keys(def.mix);
-  if (elite && !def.mix.elite) types.push('elite');
-  for (const type of types) {
-    // Wager: one elite on top, or more of everything except bosses.
-    const base = def.mix[type] || 0;
-    const count = type === 'elite' && elite ? base + 1 : more && !CONFIG.enemies[type].boss ? Math.ceil(base * (1 + CONFIG.wager.enemies)) : base;
+  for (const type of Object.keys(def.mix)) {
+    const count = def.mix[type];
     const clump = type === 'swarm' ? CONFIG.swarmClump : 1;
     const groups = Math.ceil(count / clump);
     for (let g = 0; g < groups; g++) {

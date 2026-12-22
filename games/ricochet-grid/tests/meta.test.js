@@ -10,11 +10,11 @@ import { recalc, interestCap, interestPer } from '../src/sim/mods.js';
 import { priceOf, rollShop, canBuy } from '../src/sim/shop.js';
 import { waveDef, hpFactor } from '../src/sim/waves.js';
 import { serialize, deserialize } from '../src/sim/save-format.js';
-import { newMeta, readMeta, coreOpen, dangerOpen, earned, finishRun, archiveCost, buyArchive } from '../src/sim/meta.js';
+import { newMeta, readMeta, coreOpen, dangerOpen, finishRun } from '../src/sim/meta.js';
 import { playRun, goodBot, pilot } from './bots.js';
 
 const { w: W, h: H } = CONFIG.field;
-const CX = W / 2, CY = H / 2, HZ = CONFIG.tickRate, A = CONFIG.archive;
+const CX = W / 2, CY = H / 2, HZ = CONFIG.tickRate;
 
 test('six cores: two are free, four open through feats; each has one advantage and one drawback', () => {
   const ids = Object.keys(CONFIG.cores), meta = newMeta();
@@ -31,7 +31,7 @@ test('six cores: two are free, four open through feats; each has one advantage a
   }
 });
 
-test('Magnet: twice the collect radius, less damage. Pendel: shuttles and lancers are fast and strong, the rest is weaker', () => {
+test('Magnet: twice the collect radius, less damage. Pendel: shuttles are fast and strong, the rest is weaker', () => {
   const plain = createState(4), mag = createState(4, { core: 'magnet' });
   assert.equal(mag.rt.m.collect, 1);
   assert.ok(Math.abs(mag.units[0].power - plain.units[0].power * 0.85) < 1e-9);
@@ -39,35 +39,35 @@ test('Magnet: twice the collect radius, less damage. Pendel: shuttles and lancer
   assert.deepEqual(pen.units.map(u => u.type), ['shuttle', 'shuttle']);
   assert.ok(Math.abs(pen.units[0].ha - pen.units[1].ha) > 1, 'the two shuttles hold two axes');
   assert.ok(Math.abs(pen.units[0].spd - CONFIG.units.shuttle.speed * 1.6) < 1e-9);
-  // A part goes to the shuttle that has fewer parts.
+  // A star goes to the weaker shuttle.
   pen.light = 99;
   const at = pen.shop.offers.findIndex(o => o.type === 'shuttle');
   assert.ok(applyAction(pen, { type: 'buy', i: at }));
   pen.shop.offers[0] = { kind: 'unit', type: 'shuttle', price: 1, sold: false };
   assert.ok(applyAction(pen, { type: 'buy', i: 0 }));
-  assert.deepEqual(pen.units.map(u => u.copies), [2, 2]);
+  assert.deepEqual(pen.units.map(u => u.tier), [2, 2]);
   pen.units.push(makeUnit(pen, 'runner'));
   recalc(pen);
   assert.ok(Math.abs(pen.units[0].power / CONFIG.tier.power[1] - pen.units[2].power - 0.15) < 1e-9, 'the rest −15 %');
-  // The first workshop offers a twin of its start unit; later offers favour the two axis units.
+  // The first workshop offers a twin of its start unit; later offers favour shuttles.
   assert.ok(pen.shop.offers.some(o => o.type === 'shuttle'));
   const count = {};
   pen.wave = 3;
   for (let i = 0; i < 300; i++) { rollShop(pen); for (const o of pen.shop.offers) if (o.kind === 'unit') count[o.type] = (count[o.type] || 0) + 1; }
-  assert.ok(count.shuttle > 2 * count.runner && count.lancer > 2 * count.runner, JSON.stringify(count));
+  assert.ok(count.shuttle > 2 * count.runner, JSON.stringify(count));
 });
 
-test('Bankhaus: double interest, four slots. Spiegel: two mirror walls, no orbit units in the shop', () => {
+test('Bankhaus: double interest, four slots. Spiegel: stronger bouncers, no orbit units in the shop', () => {
   const bank = createState(5, { core: 'bank' });
   assert.equal(interestCap(bank), 2 * CONFIG.economy.interestCap);
   assert.equal(interestPer(bank), CONFIG.economy.interestPer / 2);
   assert.equal(slotCount(bank), 4);
   bank.light = 999;
   for (const t of ['gunner', 'tracer', 'weaver']) { bank.shop.offers[0] = { kind: 'unit', type: t, price: 1, sold: false }; assert.ok(applyAction(bank, { type: 'buy', i: 0 }), t); }
-  bank.shop.offers[0] = { kind: 'unit', type: 'hunter', price: 1, sold: false };
+  bank.shop.offers[0] = { kind: 'unit', type: 'anchor', price: 1, sold: false };
   assert.equal(canBuy(bank, 0), false, 'the fifth unit has no slot');
   const sp = createState(5, { core: 'spiegel' });
-  assert.equal(sp.bands.length, 2);
+  assert.ok(Math.abs(sp.units[0].power - 1.3) < 1e-9);
   assert.ok(sp.shop.offers.every(o => o.type !== 'orbiter'));
   sp.wave = 4;
   for (let i = 0; i < 300; i++) { rollShop(sp); assert.ok(sp.shop.offers.every(o => o.type !== 'orbiter' && o.type !== 'pulsar')); }
@@ -137,95 +137,49 @@ test('a danger level opens with a win one level lower, per core; the menu knows 
   assert.equal(dangerOpen(meta, 'prisma'), 5);
 });
 
-test('core splinters: more for later waves and for danger; a run is paid once', () => {
-  const lost = createState(1);
-  lost.wave = 8; lost.phase = 'lost';
-  assert.equal(earned(lost), 7 * A.perWave);
-  const hard = createState(1, { danger: 2 });
-  hard.wave = 8; hard.phase = 'lost';
-  assert.equal(earned(hard), Math.round(7 * A.perWave * (1 + 2 * A.dangerShare)));
-  const meta = newMeta();
-  assert.equal(finishRun(meta, lost).gain, 7);
-  assert.equal(finishRun(meta, lost).gain, 0, 'the same run pays nothing twice');
-  assert.equal(meta.shards, 7);
-  assert.equal(meta.runs, 1);
-  const rich = createState(1);
-  rich.wave = 3; rich.phase = 'lost'; rich.stats.collected = CONFIG.feats.rich.light;
-  assert.deepEqual(finishRun(meta, rich).cores, ['bank']);
-  const demo = createState(1, { demo: true });
-  demo.wave = 9; demo.phase = 'lost';
-  assert.equal(finishRun(meta, demo).gain, 0);
-});
-
 test('endless: after the win the run goes on, waves grow, every fifth wave brings a boss, the record counts per core', () => {
   const s = createState(2);
   s.wave = CONFIG.waves; s.phase = 'won';
   const meta = newMeta();
-  const first = finishRun(meta, s).gain;
-  assert.equal(first, CONFIG.waves * A.perWave + A.win);
+  finishRun(meta, s);
+  assert.equal(meta.runs, 1);
   assert.equal(applyAction(s, { type: 'buy', i: 0 }), false, 'a won run takes no other action');
   assert.ok(applyAction(s, { type: 'endless' }));
   assert.equal(s.endless, true);
   assert.equal(s.wave, CONFIG.waves + 1);
-  assert.ok(s.phase === 'shop' || s.phase === 'level');
+  assert.equal(s.phase, 'shop');
   const w21 = waveDef(21), w15 = CONFIG.waveTable[14]; // waves 15–19 repeat
   assert.ok(w21.mix.runner > w15.mix.runner);
   assert.deepEqual(Object.keys(w21.mix), Object.keys(w15.mix));
   assert.equal(waveDef(25).mix.ram, 2);
   assert.equal(waveDef(30).mix.anticore, 1);
   assert.ok(hpFactor(25) > hpFactor(20));
-  // The run falls in wave 23: two more waves are paid, the record is 22.
+  // The run falls in wave 23: it counts once, the record is 22.
   s.wave = 23; s.phase = 'lost';
   const out = finishRun(meta, s);
-  assert.equal(out.gain, 2 * A.perWave);
+  assert.equal(meta.runs, 1);
   assert.equal(out.record, true);
   assert.equal(meta.cores.prisma.endless, 22);
   assert.equal(meta.cores.prisma.best, 0);
 });
 
-test('archive: levels cost splinters, boni reach the run, no value rises by more than 15 %', () => {
-  const meta = newMeta();
-  assert.equal(buyArchive(meta, 'edge'), false, 'no splinters, no purchase');
-  meta.shards = 1000;
-  for (const id of Object.keys(A.items)) {
-    const item = A.items[id];
-    while (archiveCost(meta, id) >= 0) assert.ok(buyArchive(meta, id));
-    assert.equal(meta.archive[id], item.costs.length);
-    assert.equal(buyArchive(meta, id), false, 'complete');
-    if (item.pct) assert.ok(item.step * item.costs.length <= 0.15 + 1e-9, id);
-  }
-  assert.ok(A.items.hull.step * A.items.hull.costs.length <= 0.15 * CONFIG.core.hp);
-  const s = createState(7, { archive: meta.archive }), plain = createState(7);
-  assert.equal(s.core.maxHp, plain.core.maxHp + 15);
-  assert.equal(s.light, plain.light + 9);
-  assert.ok(Math.abs(s.units[0].power - 1.12) < 1e-9);
-  assert.equal(interestCap(s), interestCap(plain) + 2);
-  // Vierte Karte: four cards at a level-up.
-  s.xp = 999; s.wave = 2; s.units = []; recalc(s); beginWave(s); s.rt.spawns = [];
-  step(s);
-  assert.equal(s.phase, 'level');
-  assert.equal(s.cards.length, CONFIG.level.cards + 1);
-  // The save carries core, danger and archive.
-  const back = deserialize(serialize(createState(7, { core: 'magnet', danger: 2, archive: { hull: 2 } })));
-  assert.equal(back.kind, 'magnet'); assert.equal(back.danger, 2); assert.equal(back.core.maxHp, CONFIG.core.hp + 10);
-});
-
 test('a save of version 5 loads as a Prisma run at danger 0', () => {
   const old = JSON.parse(serialize(createState(8)));
-  for (const key of ['kind', 'danger', 'archive', 'endless', 'banked']) delete old[key];
+  for (const key of ['kind', 'danger', 'endless', 'booked']) delete old[key];
   old.saveVersion = 5;
   const s = deserialize(JSON.stringify(old));
   assert.equal(s.saveVersion, SAVE_VERSION);
-  assert.equal(s.kind, 'prisma'); assert.equal(s.danger, 0); assert.deepEqual(s.archive, {}); assert.equal(s.endless, false);
+  assert.equal(s.kind, 'prisma'); assert.equal(s.danger, 0); assert.equal(s.archive, undefined); assert.equal(s.endless, false);
   assert.ok(applyAction(s, { type: 'startWave' }));
 });
 
-test('stored progress is repaired: broken or foreign data gives a fresh archive', () => {
+test('stored progress is repaired: broken or foreign data gives fresh progress; the old archive is dropped', () => {
   assert.deepEqual(readMeta(null), newMeta());
   assert.deepEqual(readMeta({ v: 99, shards: 5 }), newMeta());
-  const m = readMeta({ v: 1, shards: 12.7, archive: { edge: 99, nope: 2 }, cores: { prisma: { best: 2, endless: 24 }, x: {} }, feats: { win: 1, hack: 1 }, last: { core: 'glut', danger: 4 } });
-  assert.equal(m.shards, 12);
-  assert.deepEqual(m.archive, { edge: A.items.edge.costs.length });
+  const m = readMeta({ v: 1, shards: 12.7, archive: { edge: 99, nope: 2 }, runs: 4, cores: { prisma: { best: 2, endless: 24 }, x: {} }, feats: { win: 1, hack: 1 }, last: { core: 'glut', danger: 4 } });
+  assert.equal(m.shards, undefined);
+  assert.equal(m.archive, undefined);
+  assert.equal(m.runs, 4, 'what the player has done stays');
   assert.deepEqual(m.cores, { prisma: { best: 2, endless: 24 } });
   assert.deepEqual(m.feats, { win: true });
   assert.deepEqual(m.last, { core: 'prisma', danger: 0 }, 'a locked core is never the last choice');

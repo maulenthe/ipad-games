@@ -3,23 +3,21 @@ import { CONFIG } from '../config.js';
 import { emit } from './events.js';
 import { lineReach, eightPoint, equip } from './state.js';
 import { hurt } from './enemies.js';
-import { random } from '../engine/rng.js';
 
 const DT = 1 / CONFIG.tickRate;
 const { w: W, h: H } = CONFIG.field;
 const CX = W / 2, CY = H / 2;
-const INWARD = [Math.PI / 2, Math.PI, -Math.PI / 2, 0]; // direction into the field per edge N E S W
 const PAUSE = CONFIG.ramPause * CONFIG.tickRate;
 const MAX = CONFIG.tier.max;
 
-function fire(state, x, y, ang, speed, dmg, life, pierce, bounces) {
+function fire(state, x, y, ang, speed, dmg, life, pierce) {
   const rt = state.rt;
   for (let i = 0; i < rt.shots.length; i++) {
     const s = rt.shots[i];
     if (s.alive) continue;
     s.alive = true; s.x = s.px = x; s.y = s.py = y;
     s.vx = Math.cos(ang) * speed; s.vy = Math.sin(ang) * speed;
-    s.dmg = dmg; s.life = life; s.pierce = pierce; s.bounces = bounces; s.last = -1;
+    s.dmg = dmg; s.life = life; s.pierce = pierce; s.last = -1;
     return;
   }
 }
@@ -41,56 +39,37 @@ function segDist2(px, py, ax, ay, bx, by) {
   return qx * qx + qy * qy;
 }
 
-/** Adds light to the player (wager: light of this wave counts more; collected light is experience). */
-export function gain(state, val, x, y, slot, xp = true) {
-  const rt = state.rt;
-  if (rt.lightMul > 1) { rt.lightBank += val * (rt.lightMul - 1); const extra = Math.floor(rt.lightBank); rt.lightBank -= extra; val += extra; }
+/** Adds light to the player (collected light is experience, too). */
+export function gain(state, val, x, y, slot) {
   state.light += val;
   state.last.collected += val;
   state.stats.collected += val;
-  if (xp) state.xp += val;
+  state.xp += val;
   emit('collect', x, y, slot, val);
 }
 
-/** A unit touched the frame at edge `side` (0–3), mirror wall `wall` (side 4) or the inner ring (side 5). */
-function bounced(state, u, slot, side, x, y, wall) {
-  const def = CONFIG.units[u.type];
-  const rt = state.rt, m = rt.m;
+/** A unit touched the frame at edge `side` (0–3). */
+function bounced(state, u, slot, side, x, y) {
+  const rt = state.rt, shock = rt.m.bounceShock;
   emit('bounce', x, y, side, slot);
-  if (side > 3) emit('wall', x, y, side, wall); // the wave runs along the wall or the ring, not along the frame
   if (u.type === 'runner' && u.tier === MAX) u.hot = true;
-  if (def.tags.includes('abprall')) { // modules with the keyword "Abprall" answer every bounce
-    if (m.bounceBoost) u.boost = CONFIG.bounce.boostTime * CONFIG.tickRate;
-    if (m.stack && rt.stacks[slot] < CONFIG.bounce.stackMax) rt.stacks[slot]++;
-    if (m.twin) { // Zwillingsfunke: two sparks fly on, left and right of the new course
-      const B = CONFIG.bounce, ang = def.path === 'line' ? u.ang + Math.PI : Math.atan2(u.vy, u.vx);
-      for (let k = -1; k <= 1; k += 2) fire(state, u.x, u.y, ang + k * B.twinSpread, B.twinSpeed, m.twin * u.power * u.shotMul, B.twinLife, 0, 0);
+  if (shock) { // boost "Prallwelle": every bounce hurts what stands close
+    const r2 = CONFIG.bounce.shockRadius * CONFIG.bounce.shockRadius;
+    for (let i = 0; i < rt.top; i++) {
+      const e = rt.enemies[i];
+      if (!e.alive) continue;
+      const dx = e.x - u.x, dy = e.y - u.y;
+      if (dx * dx + dy * dy < r2) hurt(state, e, shock, Math.atan2(dy, dx));
     }
-    if (m.dynamo && ++rt.bounces % CONFIG.bounce.dynamoEvery === 0) gain(state, m.dynamo, u.x, u.y, slot, false);
-    if (m.bounceShock) {
-      const r2 = CONFIG.bounce.shockRadius * CONFIG.bounce.shockRadius;
-      for (let i = 0; i < rt.top; i++) {
-        const e = rt.enemies[i];
-        if (!e.alive) continue;
-        const dx = e.x - u.x, dy = e.y - u.y;
-        if (dx * dx + dy * dy < r2) hurt(state, e, m.bounceShock, Math.atan2(dy, dx));
-      }
-      emit('pulse', u.x, u.y, CONFIG.bounce.shockRadius, slot);
-    }
-  }
-  if (def.fan) { // splitter: a fan of splinters back into the field
-    for (let i = 0; i < def.fan; i++) {
-      const ang = (side < 4 ? INWARD[side] : Math.atan2(u.vy, u.vx)) + def.fanSpread * (i / (def.fan - 1) - 0.5);
-      fire(state, u.x, u.y, ang, def.shotSpeed, def.shot * u.power * u.shotMul, def.shotLife, m.pierce || 0, u.tier === MAX ? 1 : 0);
-    }
+    emit('pulse', u.x, u.y, CONFIG.bounce.shockRadius, slot);
   }
 }
 
 export function moveUnit(state, u, slot) {
   const def = CONFIG.units[u.type], rt = state.rt;
   u.px = u.x; u.py = u.y;
-  // Schwungrad: a short push after every bounce. A Störer nearby takes most of the speed.
-  let push = u.boost > 0 ? (u.boost--, 1 + rt.m.bounceBoost) : 1;
+  // A Störer nearby takes most of the speed.
+  let push = 1;
   // Flicked by the player: faster and harder until the push runs out.
   if (u.kick > 0) { push *= CONFIG.flick.speed; if (--u.kick === 0) equip(u, rt.m); }
   rt.jammed[slot] = 0;
@@ -124,27 +103,22 @@ export function moveUnit(state, u, slot) {
     if (u.dir < 0) u.ang += Math.PI;
   } else {
     const side = advance(u, state, push);
-    if (side >= 0) bounced(state, u, slot, side, touch.x, touch.y, touch.wall);
+    if (side >= 0) bounced(state, u, slot, side, touch.x, touch.y);
     u.ang = Math.atan2(u.vy, u.vx);
   }
 }
 const JAM2 = CONFIG.enemies.jammer.jam * CONFIG.enemies.jammer.jam;
 
 /** Where the last advance() touched something. */
-export const touch = { x: 0, y: 0, wall: 0 };
+export const touch = { x: 0, y: 0 };
 
 /**
- * Moves a bouncer by one tick: frame, mirror walls and the inner ring turn it back.
- * Returns what it touched (0–3 frame edge N E S W, 4 mirror wall, 5 inner ring) or -1. The path preview uses the same code.
+ * Moves a bouncer by one tick: the frame turns it back.
+ * Returns the edge it touched (0–3 = N E S W) or -1. The path preview uses the same code.
  */
 export function advance(u, state, push = 1) {
-  const I = state.rt.inset, r = CONFIG.units[u.type].r + I, ox = u.x, oy = u.y;
+  const I = state.rt.inset, r = CONFIG.units[u.type].r + I;
   let side = -1;
-  const curve = state.rt.m.curve;
-  if (curve) { // module "Kurve": the course turns a little every tick
-    const c = Math.cos(curve * push * DT), s = Math.sin(curve * push * DT), vx = u.vx * c - u.vy * s;
-    u.vy = u.vx * s + u.vy * c; u.vx = vx;
-  }
   u.x += u.vx * push * DT; u.y += u.vy * push * DT;
   // A unit turns back at the frame. Far outside (the frame has just closed in) it only turns and flies back in.
   const sx = Math.abs(u.vx) * push * DT + 1e-6, sy = Math.abs(u.vy) * push * DT + 1e-6;
@@ -152,38 +126,14 @@ export function advance(u, state, push = 1) {
   else if (u.x > W - r && u.vx > 0) { if (u.x - W + r < sx) u.x = 2 * (W - r) - u.x; u.vx = -u.vx; side = 1; touch.x = W - I; touch.y = u.y; }
   if (u.y < r && u.vy < 0) { if (r - u.y < sy) u.y = 2 * r - u.y; u.vy = -u.vy; side = 0; touch.x = u.x; touch.y = I; }
   else if (u.y > H - r && u.vy > 0) { if (u.y - H + r < sy) u.y = 2 * (H - r) - u.y; u.vy = -u.vy; side = 2; touch.x = u.x; touch.y = H - I; }
-  for (let b = 0; b < state.bands.length; b++) {
-    const band = state.bands[b], ang = band.a * CONFIG.band.step, tx = Math.cos(ang), ty = Math.sin(ang);
-    const d0 = (oy - band.y) * tx - (ox - band.x) * ty, d1 = (u.y - band.y) * tx - (u.x - band.x) * ty; // signed distance to the wall line
-    if (d0 * d1 >= 0) continue;
-    const f = d0 / (d0 - d1), px = ox + (u.x - ox) * f, py = oy + (u.y - oy) * f;
-    if (Math.abs((px - band.x) * tx + (py - band.y) * ty) > CONFIG.band.len / 2) continue;
-    // Mirror position and speed at the wall (normal = (-ty, tx)).
-    u.x += 2 * d1 * ty; u.y -= 2 * d1 * tx;
-    const vn = u.vy * tx - u.vx * ty;
-    u.vx += 2 * vn * ty; u.vy -= 2 * vn * tx;
-    side = 4; touch.x = px; touch.y = py; touch.wall = b;
-  }
-  if (state.rt.m.innerRing) {
-    const R = CONFIG.innerRing, d0 = Math.hypot(ox - CX, oy - CY), d1 = Math.hypot(u.x - CX, u.y - CY);
-    if ((d0 - R) * (d1 - R) < 0) { // crossed the ring: back to where it was, speed mirrored at the ring
-      const nx = (u.x - CX) / (d1 || 1), ny = (u.y - CY) / (d1 || 1), vn = u.vx * nx + u.vy * ny;
-      u.vx -= 2 * vn * nx; u.vy -= 2 * vn * ny;
-      u.x = ox; u.y = oy;
-      side = 5; touch.x = CX + nx * R; touch.y = CY + ny * R;
-    }
-  }
   return side;
 }
 
 export function unitActs(state, u, slot) {
   const def = CONFIG.units[u.type];
   const rt = state.rt, m = rt.m, top = u.tier === MAX;
-  // Tree node "Zielsuche": every bouncer without a nose of its own looks a short way for prey.
-  const homing = m.homing && def.path === 'bounce' && !def.seek ? m.homing : 0;
-  const far = 1 + (m.range || 0), pulseR = def.pulseRadius ? def.pulseRadius * (1 + (m.pulseR || 0)) : 0;
-  const sense = def.range * far || pulseR || (def.seek ? def.seek * (top ? 2 : 1) : homing ? CONFIG.homingReach : 0);
-  // Orbiter IV: a twin on the far side of the ring hits with its own pause (second half of hitAt).
+  const sense = def.range || def.pulseRadius || 0;
+  // Orbiter ★★★★: a twin on the far side of the ring hits with its own pause (second half of hitAt).
   const twin = top && u.type === 'orbiter';
   let nearest = null, best = sense * sense;
   for (let i = 0; i < rt.top; i++) {
@@ -194,9 +144,8 @@ export function unitActs(state, u, slot) {
       const reach = def.reach + e.r;
       if (d2 < reach * reach && rt.waveTick - e.hitAt[slot] >= PAUSE) {
         e.hitAt[slot] = rt.waveTick;
-        // Aufladung: every bounce since the last blow makes this one harder.
-        hurt(state, e, def.ram * u.power * (u.hot ? CONFIG.chargedFactor : 1) * (1 + (m.stack || 0) * rt.stacks[slot]), u.ang);
-        u.hot = false; rt.stacks[slot] = 0;
+        hurt(state, e, def.ram * u.power * (u.hot ? CONFIG.chargedFactor : 1), u.ang);
+        u.hot = false;
         continue;
       }
       if (twin) {
@@ -208,7 +157,7 @@ export function unitActs(state, u, slot) {
         }
       }
     }
-    if (def.cut) { // weaver: the thread between unit and core cuts (IV: a mirrored second thread)
+    if (def.cut) { // weaver: the thread between unit and core cuts (★★★★: a mirrored second thread)
       const reach = e.r + CONFIG.cutWidth;
       const hit = segDist2(e.x, e.y, CX, CY, u.x, u.y) < reach * reach
         || (top && segDist2(e.x, e.y, CX, CY, 2 * CX - u.x, 2 * CY - u.y) < reach * reach);
@@ -224,14 +173,11 @@ export function unitActs(state, u, slot) {
   if (def.range && u.cd <= 0 && nearest) { // gunner: one shot at the nearest enemy
     u.cd = def.fireEvery / u.rate;
     const ang = Math.atan2(nearest.y - u.y, nearest.x - u.x);
-    // Echo: some shots fall twice (the second one a little to the side).
-    for (let k = m.echo && random(state) < m.echo ? 1 : 0; k >= 0; k--) {
-      fire(state, u.x, u.y, ang + k * 0.12, def.shotSpeed, def.shot * u.power * u.shotMul, CONFIG.shotLife * far, (top ? CONFIG.pierce : 0) + (m.pierce || 0), 0);
-    }
+    fire(state, u.x, u.y, ang, def.shotSpeed, def.shot * u.power * u.shotMul, CONFIG.shotLife, top ? CONFIG.pierce : 0);
     emit('shot', u.x, u.y, ang, slot);
   } else if (def.pulse && u.cd <= 0 && nearest) { // pulsar: a shock wave hits everything around it
     u.cd = def.pulseEvery / u.rate;
-    const r2 = pulseR * pulseR;
+    const r2 = sense * sense;
     for (let i = 0; i < rt.top; i++) {
       const e = rt.enemies[i];
       if (!e.alive) continue;
@@ -240,52 +186,26 @@ export function unitActs(state, u, slot) {
       if (top) e.slowUntil = rt.waveTick + CONFIG.slowTime * CONFIG.tickRate;
       hurt(state, e, def.pulse * u.power, Math.atan2(dy, dx));
     }
-    emit('pulse', u.x, u.y, pulseR, slot);
-  } else if (def.beam && u.cd <= 0) { // lancer: a beam along its way, through everything (it waits for a target)
-    let any = false;
-    for (let dir = 0; dir < (top ? 2 : 1); dir++) {
-      const len = def.beamLen * far, ang = u.ang + dir * Math.PI, bx = u.x + Math.cos(ang) * len, by = u.y + Math.sin(ang) * len;
-      let hits = 0;
-      for (let i = 0; i < rt.top; i++) {
-        const e = rt.enemies[i];
-        if (!e.alive) continue;
-        const reach = e.r + CONFIG.beamWidth;
-        if (segDist2(e.x, e.y, u.x, u.y, bx, by) < reach * reach) { hits++; hurt(state, e, def.beam * u.power * u.shotMul, ang); }
-      }
-      if (hits) { any = true; emit('beam', u.x, u.y, ang, len); }
-    }
-    if (any) u.cd = def.beamEvery / u.rate;
+    emit('pulse', u.x, u.y, sense, slot);
   }
-  if ((def.seek || homing) && nearest && best < (def.seek ? sense * sense : CONFIG.homingReach * CONFIG.homingReach)) {
-    // Hunter (and every bouncer with "Zielsuche"): turns towards its prey, but only so fast.
-    const want = Math.atan2(nearest.y - u.y, nearest.x - u.x);
-    let diff = want - Math.atan2(u.vy, u.vx);
-    diff = Math.atan2(Math.sin(diff), Math.cos(diff));
-    const step = (def.seek ? def.turn * (top ? 2 : 1) : homing) * DT, turn = diff > step ? step : diff < -step ? -step : diff;
-    const c = Math.cos(turn), s = Math.sin(turn), vx = u.vx * c - u.vy * s;
-    u.vy = u.vx * s + u.vy * c; u.vx = vx;
-  }
-  // Walls of light: the tracer always, the shuttle at tier IV, every bouncer with the module "Nachbild".
+  // Walls of light: the tracer always, the shuttle at ★★★★.
   if (rt.waveTick % CONFIG.wall.every === 0) {
-    const own = def.burn && (def.path !== 'line' || top), after = !own && m.afterimage && def.tags.includes('abprall');
-    if (own || after) {
+    if (def.burn && (def.path !== 'line' || top)) {
       const jump = Math.abs(u.x - u.wx) + Math.abs(u.y - u.wy) > u.spd * DT * CONFIG.wall.every * 2.5;
-      const life = own ? def.wallLife * (top && u.type === 'tracer' ? 2 : 1) * (1 + (m.wallLife || 0)) : CONFIG.bounce.afterLife;
-      if (!jump) wall(state, slot, u.wx, u.wy, u.x, u.y, (own ? def.burn * u.power : m.afterimage) * u.burnMul, life);
+      const life = def.wallLife * (top && u.type === 'tracer' ? 2 : 1);
+      if (!jump) wall(state, slot, u.wx, u.wy, u.x, u.y, def.burn * u.power * u.burnMul, life);
     }
     u.wx = u.x; u.wy = u.y;
   }
-  // Light on the path is collected in passing. The collector reaches far and adds a share on top.
-  const reach = (def.collect || CONFIG.collectRadius) * (1 + (m.collect || 0)), cr = reach * reach;
+  // Light on the path is collected in passing.
+  const reach = CONFIG.collectRadius * (1 + (m.collect || 0)), cr = reach * reach;
   for (let i = 0; i < rt.shardTop; i++) {
     const s = rt.shards[i];
     if (!s.alive) continue;
     const dx = s.x - u.x, dy = s.y - u.y;
     if (dx * dx + dy * dy > cr) continue;
     s.alive = false;
-    let val = s.val;
-    if (def.bonus) { u.bank += val * def.bonus[u.tier - 1]; const extra = Math.floor(u.bank); u.bank -= extra; val += extra; }
-    gain(state, val, s.x, s.y, slot);
+    gain(state, s.val, s.x, s.y, slot);
   }
 }
 
@@ -304,7 +224,7 @@ export function coreFires(state) {
   const m = rt.m, ang = Math.atan2(nearest.y - CY, nearest.x - CX);
   rt.gunCd = Math.round((G.every / Math.max(0.2, 1 + (m.rate || 0))) * CONFIG.tickRate);
   const dmg = G.shot * (1 + G.growth * (state.wave - 1)) * Math.max(0.1, 1 + (m['dmg.all'] || 0)) * Math.max(0.1, 1 + (m.shot || 0));
-  fire(state, CX, CY, ang, G.speed, dmg, CONFIG.shotLife, m.pierce || 0, 0);
+  fire(state, CX, CY, ang, G.speed, dmg, CONFIG.shotLife, 0);
   emit('shot', CX, CY, ang, -1);
 }
 
@@ -324,7 +244,6 @@ export function burn(state) {
       if (dx * dx + dy * dy < reach * reach) { seg.until = rt.waveTick; emit('erase', seg.x1, seg.y1, 0, 0); }
     }
   }
-  const slow = (rt.m.wallSlow || 0) * CONFIG.tickRate;
   for (let w = 0; w < rt.walls.length; w++) {
     const seg = rt.walls[w];
     if (seg.until <= rt.waveTick) continue;
@@ -335,7 +254,6 @@ export function burn(state) {
       const reach = e.r + 3;
       if (segDist2(e.x, e.y, seg.x1, seg.y1, seg.x2, seg.y2) > reach * reach) continue;
       e.burnt |= bit;
-      if (slow) e.slowUntil = rt.waveTick + slow; // Zunder: the wall holds on to what it burns
       hurt(state, e, seg.dmg, Math.atan2(e.dy, e.dx) + Math.PI, true);
     }
   }
@@ -358,15 +276,7 @@ export function moveShots(state) {
     if (!s.alive) continue;
     s.px = s.x; s.py = s.y;
     s.x += s.vx * DT; s.y += s.vy * DT; s.life -= DT;
-    if (s.x < 0 || s.y < 0 || s.x > W || s.y > H) {
-      if (s.bounces > 0) { // splitter IV: one bounce off the frame
-        s.bounces--;
-        if (s.x < 0 || s.x > W) { s.vx = -s.vx; s.x = s.x < 0 ? -s.x : 2 * W - s.x; }
-        if (s.y < 0 || s.y > H) { s.vy = -s.vy; s.y = s.y < 0 ? -s.y : 2 * H - s.y; }
-        s.life += 0.5;
-      } else s.alive = false;
-    }
-    if (s.life <= 0) s.alive = false;
+    if (s.x < 0 || s.y < 0 || s.x > W || s.y > H || s.life <= 0) s.alive = false;
     if (!s.alive) continue;
     for (let i = 0; i < rt.top; i++) {
       const e = rt.enemies[i];

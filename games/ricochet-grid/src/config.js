@@ -2,7 +2,7 @@
 // Distances are field pixels (the field is 1200 × 840), speeds are pixels per second, times are seconds.
 
 export const CONFIG = {
-  version: '0.11.0',
+  version: '0.12.0',
   tickRate: 60,
 
   field: { w: 1200, h: 840, cell: 40 },
@@ -17,54 +17,45 @@ export const CONFIG = {
   units: {
     // path: 'bounce' = straight line, reflects at the frame · 'orbit' = circle around the core ·
     //       'line' = through the core from frame to frame and back · 'eight' = figure of eight through the core
-    // special = what tier IV adds (one sentence on the card).
-    runner: { name: 'Läufer', role: 'jagd', path: 'bounce', tags: ['abprall'], price: 8, r: 22, reach: 36, speed: 600, ram: 10,
-      text: 'Rammt, was auf seiner Bahn liegt.', special: 'Nach jedem Abprall trifft er doppelt.' },
-    orbiter: { name: 'Orbiter', role: 'nah', path: 'orbit', tags: ['orbit'], price: 10, r: 22, reach: 36, speed: 200, orbit: 104, ram: 10,
-      text: 'Kreist um den Kern und rammt.', special: 'Ein Zwilling kreist gegenüber.' },
-    gunner: { name: 'Schütze', role: 'jagd', path: 'bounce', tags: ['abprall', 'schuss'], price: 12, r: 22, reach: 0, speed: 120, ram: 0,
+    // text = the one sentence on the card · special = what ★★★★ adds · how = how a drag steers it (card detail).
+    runner: { name: 'Läufer', path: 'bounce', price: 8, r: 22, reach: 36, speed: 600, ram: 10,
+      text: 'Rammt alles auf seiner Bahn.', special: 'Nach jedem Abprall trifft er doppelt.', how: 'Ziehen gibt die Richtung.' },
+    orbiter: { name: 'Orbiter', path: 'orbit', price: 10, r: 22, reach: 36, speed: 200, orbit: 104, ram: 10,
+      text: 'Kreist um den Kern und rammt.', special: 'Ein Zwilling kreist gegenüber.', how: 'Ziehen ändert den Kreis.' },
+    gunner: { name: 'Schütze', path: 'bounce', price: 12, r: 22, reach: 0, speed: 120, ram: 0,
       range: 250, fireEvery: 0.8, shot: 8, shotSpeed: 760,
-      text: 'Feuert auf den nächsten Gegner.', special: 'Schüsse durchdringen zwei Gegner.' },
-    shuttle: { name: 'Pendler', role: 'jagd', path: 'line', tags: ['abprall'], price: 12, r: 22, reach: 28, speed: 760, ram: 8,
-      text: 'Jagt durch die Mitte, hin und her.', special: 'Seine Achse brennt als Lichtwand.', burn: 5, wallLife: 1.4 },
-    tracer: { name: 'Spurleger', role: 'flaeche', path: 'bounce', tags: ['abprall', 'spur'], price: 12, r: 22, reach: 0, speed: 340, ram: 0,
+      text: 'Schießt auf den nächsten Gegner.', special: 'Schüsse durchdringen zwei Gegner.', how: 'Ziehen gibt die Richtung.' },
+    shuttle: { name: 'Pendler', path: 'line', price: 12, r: 22, reach: 28, speed: 760, ram: 8,
+      text: 'Pendelt quer durch den Kern.', special: 'Seine Bahn brennt als Lichtwand.', burn: 5, wallLife: 1.4, how: 'Ziehen dreht die Bahn.' },
+    tracer: { name: 'Spurleger', path: 'bounce', price: 12, r: 22, reach: 0, speed: 340, ram: 0,
       burn: 14, wallLife: 5,
-      text: 'Zieht eine Lichtwand. Sie brennt.', special: 'Wände stehen doppelt so lang.' },
-    splitter: { name: 'Splitter', role: 'flaeche', path: 'bounce', tags: ['abprall', 'schuss'], price: 11, r: 22, reach: 36, speed: 420, ram: 4,
-      fan: 7, fanSpread: 1.5, shot: 8, shotSpeed: 520, shotLife: 1,
-      text: 'Jeder Abprall wirft sieben Splitter.', special: 'Splitter prallen einmal am Rand ab.' },
-    pulsar: { name: 'Pulsar', role: 'flaeche', path: 'orbit', tags: ['orbit'], price: 13, r: 22, reach: 0, speed: 200, orbit: 190, ram: 0,
+      text: 'Zieht eine Lichtwand, die brennt.', special: 'Wände stehen doppelt so lang.', how: 'Ziehen gibt die Richtung.' },
+    pulsar: { name: 'Pulsar', path: 'orbit', price: 13, r: 22, reach: 0, speed: 200, orbit: 190, ram: 0,
       pulse: 5, pulseRadius: 120, pulseEvery: 1.6,
-      text: 'Kreist weit und sendet Schockwellen.', special: 'Schockwellen bremsen 2 Sekunden.' },
-    lancer: { name: 'Lanze', role: 'flaeche', path: 'line', diagonal: true, tags: ['abprall', 'schuss'], price: 13, r: 22, reach: 0, speed: 380, ram: 0,
-      beam: 9, beamLen: 520, beamEvery: 0.8,
-      text: 'Pendelt schräg. Ihr Strahl durchdringt.', special: 'Strahl nach vorn und nach hinten.' },
-    weaver: { name: 'Weber', role: 'nah', path: 'eight', tags: ['kern'], price: 14, r: 22, reach: 0, speed: 330, ram: 0,
+      text: 'Kreist weit und sendet Schockwellen.', special: 'Schockwellen bremsen 2 Sekunden.', how: 'Ziehen ändert den Kreis.' },
+    weaver: { name: 'Weber', path: 'eight', price: 14, r: 22, reach: 0, speed: 330, ram: 0,
       cut: 7, eightW: 250, eightH: 150,
-      text: 'Sein Faden zum Kern schneidet.', special: 'Ein zweiter Faden spiegelt den ersten.' },
-    hunter: { name: 'Jäger', role: 'jagd', path: 'bounce', tags: ['abprall'], price: 14, r: 22, reach: 36, speed: 340, ram: 9,
-      seek: 260, turn: 1.8,
-      text: 'Lenkt auf Gegner in seiner Nähe.', special: 'Spürt doppelt so weit und wendet schneller.' },
-    anchor: { name: 'Anker', role: 'nah', path: 'bounce', tags: ['kern'], price: 11, r: 22, reach: 0, speed: 24, ram: 0,
+      text: 'Sein Faden zum Kern schneidet.', special: 'Ein zweiter Faden spiegelt den ersten.', how: 'Ziehen dreht die Acht.' },
+    // steer 'move': a drag sets the anchor down where the finger is (it barely moves by itself).
+    anchor: { name: 'Anker', path: 'bounce', steer: 'move', price: 11, r: 22, reach: 0, speed: 24, ram: 0,
       field: 150, slow: [0.4, 0.5, 0.6, 0.7], fieldBurn: 5,
-      text: 'Sein Feld bremst Gegner.', special: 'Das Feld brennt.' },
-    collector: { name: 'Sammler', role: 'licht', path: 'bounce', tags: ['abprall', 'licht'], price: 10, r: 22, reach: 36, speed: 400, ram: 3,
-      collect: 130, bonus: [0.25, 0.4, 0.55, 0.7],
-      text: 'Sammelt weit und mehrt das Licht.', special: 'Die Nachlese zählt voll.' },
+      text: 'Sein Feld bremst Gegner.', special: 'Das Feld brennt.', how: 'Ziehen versetzt ihn.' },
   },
-  // Two equal units of the same tier merge. Factors per tier I–IV.
-  tier: { power: [1, 2.2, 4.8, 10.5], speed: [1, 1.08, 1.16, 1.25], max: 4 },
+  // Stars: buying a unit the player owns makes it one star stronger (★ → ★★★★). Factors per star 1–4;
+  // `cost` = price factor of the next star (★★ costs one unit, ★★★ two, ★★★★ four).
+  tier: { power: [1, 2.2, 4.8, 10.5], speed: [1, 1.08, 1.16, 1.25], cost: [1, 2, 4], max: 4 },
   wall: { every: 5, check: 6 },   // ticks between two wall segments · ticks between two burn checks
   // The same enemy is hit again by the same unit only after this pause (one pass = one hit).
   ramPause: 0.3,
   collectRadius: 46,
-  chargedFactor: 2,     // runner IV: the first hit after a bounce
-  pierce: 2,            // gunner IV: enemies a shot passes through
-  beamWidth: 12,        // half width of the lancer beam
+  chargedFactor: 2,     // runner ★★★★: the first hit after a bounce
+  pierce: 2,            // gunner ★★★★: enemies a shot passes through
   cutWidth: 4,          // half width of the weaver thread
   // New bouncers never start on a flat path: |sin| and |cos| of the start angle stay above this value.
   minSlope: 0.3,
   shotLife: 0.6,
+  // Orbits: a drag sets the radius of the circle between these values (field px).
+  orbitRange: [80, 330],
 
   enemies: {
     runner: { name: 'Läufer', hp: 8, speed: 30, r: 14, hit: 4, light: 1, lightChance: 1 },
@@ -100,7 +91,7 @@ export const CONFIG = {
   swarmClump: 6,        // swarm enemies arrive in clumps of this size
   swarmSpread: 34,      // radius of one clump
   hpGrowth: 0.1,       // enemy life grows by this share per wave after wave 1 …
-  hpGrowth2: 0.025,     // … plus this share times the square of the waves passed
+  hpGrowth2: 0.034,     // … plus this share times the square of the waves passed
   speedGrowth: 0.009,   // enemies walk faster by this share per wave after wave 1
   bossGrowth: 0.5,      // bosses use this share of the growth (their life is set by hand)
   slowShare: 0.5,       // pulsar IV: enemies walk at this share of their speed …
@@ -137,158 +128,70 @@ export const CONFIG = {
     budget: { base: 9, perWave: 2.4 },
     sweepShare: 0.5,     // the core pulls in the light that is left after a wave, at this share
     interestPer: 10,     // +1 light per this much saved light …
-    interestCap: 5,      // … up to this cap
+    interestCap: 5,      // … up to this many per wave
     sellShare: 0.5,
     inflation: 0.06,     // prices rise by this share per wave
   },
-  shop: { offers: 4, rerollBase: 2, rerollStep: 1, moduleShare: 0.45, hehlerCut: 0.5 },
+  shop: { offers: 4, rerollBase: 2, rerollStep: 1, moduleShare: 0.35 },
 
-  // Keywords tie units and modules together. A set counts every unit type and every module with the keyword.
-  // Bonus at 2 / 4 / 6 parts (the values are effect deltas, see sim/mods.js).
-  sets: {
-    abprall: { name: 'Abprall', at: [2, 4, 6], fx: 'dmg.abprall', values: [0.1, 0.25, 0.45], text: 'Abpraller-Schaden' },
-    spur: { name: 'Spur', at: [2, 4, 6], fx: 'burn', values: [0.15, 0.35, 0.6], text: 'Brand der Wände' },
-    orbit: { name: 'Orbit', at: [2, 4, 6], fx: 'speed.orbit', values: [0.1, 0.2, 0.35], text: 'Orbit-Tempo' },
-    schuss: { name: 'Schuss', at: [2, 4, 6], fx: 'rate', values: [0.1, 0.2, 0.35], text: 'Feuerrate' },
-    kern: { name: 'Kern', at: [2, 4, 6], fx: 'coreHp', values: [6, 14, 24], text: 'Integrität', flat: true },
-    licht: { name: 'Licht', at: [2, 4, 6], fx: 'waveLight', values: [2, 5, 9], text: 'Licht je Welle', flat: true },
-  },
-
-  // Modules: one advantage, often a price. rarity 0 common · 1 rare · 2 epic · 3 legendary. fx = effect deltas (sim/mods.js).
-  // once = the player can own it only once.
+  // Boosts ("Verstärkungen"): twelve, one plain effect each. fx = effect deltas (sim/mods.js); `@path` keys count
+  // for units on that kind of path. once = the player can own it only once · from = first wave it can be offered.
   modules: {
-    spring: { name: 'Federrahmen', tags: ['abprall'], rarity: 0, price: 14, fx: { 'speed.abprall': 0.2, 'dmg.abprall': -0.1 }, text: 'Abpraller +20 % Tempo, −10 % Schaden.' },
-    force: { name: 'Wucht', tags: ['abprall'], rarity: 0, price: 16, fx: { 'dmg.abprall': 0.25, 'speed.abprall': -0.1 }, text: 'Abpraller +25 % Schaden, −10 % Tempo.' },
-    shock: { name: 'Prallwelle', tags: ['abprall'], rarity: 1, price: 22, fx: { bounceShock: 6 }, text: 'Jeder Abprall: Schockwelle, 6 Schaden.' },
-    fly: { name: 'Schwungrad', tags: ['abprall'], rarity: 1, price: 20, fx: { bounceBoost: 0.5 }, text: 'Nach einem Abprall 1 s lang +50 % Tempo.' },
-    dynamo: { name: 'Dynamo', tags: ['abprall', 'licht'], rarity: 0, price: 15, fx: { dynamo: 1 }, text: '+1 Licht je 20 Abpraller.' },
-    glow: { name: 'Glutspur', tags: ['spur'], rarity: 0, price: 14, fx: { burn: 0.4 }, text: 'Lichtwände brennen 40 % stärker.' },
-    linger: { name: 'Langes Glühen', tags: ['spur'], rarity: 0, price: 12, fx: { wallLife: 0.5 }, text: 'Lichtwände stehen 50 % länger.' },
-    after: { name: 'Nachbild', tags: ['spur'], rarity: 1, price: 22, once: true, fx: { afterimage: 4 }, text: 'Jeder Abpraller zieht eine kurze Lichtwand.' },
-    tight: { name: 'Enger Orbit', tags: ['orbit'], rarity: 0, price: 12, fx: { orbitR: -0.2, 'dmg.orbit': 0.2 }, text: 'Ringe 20 % enger, Orbit +20 % Schaden.' },
-    wide: { name: 'Weiter Orbit', tags: ['orbit'], rarity: 0, price: 12, fx: { orbitR: 0.25, 'speed.orbit': 0.15 }, text: 'Ringe 25 % weiter, Orbit +15 % Tempo.' },
-    mass: { name: 'Schwungmasse', tags: ['orbit'], rarity: 1, price: 20, fx: { 'speed.orbit': 0.35, coreHp: -10 }, text: 'Orbit +35 % Tempo. Kern −10 Integrität.' },
-    rapid: { name: 'Schnellfeuer', tags: ['schuss'], rarity: 0, price: 16, fx: { rate: 0.25, shot: -0.15 }, text: '+25 % Feuerrate, Schüsse −15 % Schaden.' },
-    hollow: { name: 'Hohlspitze', tags: ['schuss'], rarity: 0, price: 16, fx: { shot: 0.3 }, text: 'Schüsse, Splitter und Strahl +30 % Schaden.' },
-    lens: { name: 'Prisma-Linse', tags: ['schuss'], rarity: 2, price: 30, once: true, fx: { pierce: 1 }, text: 'Schüsse durchdringen einen Gegner mehr.' },
-    plate: { name: 'Panzerung', tags: ['kern'], rarity: 0, price: 14, once: true, fx: { coreHp: 12 }, text: 'Kern +12 Integrität.' },
-    guard: { name: 'Schild', tags: ['kern'], rarity: 1, price: 24, fx: { shield: 2 }, text: 'Der Kern fängt je Welle 2 Treffer ab.' },
-    thorns: { name: 'Dornen', tags: ['kern'], rarity: 1, price: 20, fx: { thorns: 12 }, text: 'Treffer am Kern: Schockwelle, 12 Schaden.' },
-    surge: { name: 'Notstrom', tags: ['kern'], rarity: 2, price: 28, once: true, fx: { surge: 0.4 }, text: 'Unter 30 % Integrität: +40 % Schaden.' },
-    repair: { name: 'Reparatur', tags: ['kern'], rarity: 1, price: 22, fx: { repair: 2 }, text: '+2 Integrität nach einer Welle ohne Treffer.' },
-    savings: { name: 'Sparbuch', tags: ['licht'], rarity: 0, price: 14, fx: { interestCap: 5 }, text: 'Zins-Deckel +5.' },
-    bounty: { name: 'Prämie', tags: ['licht'], rarity: 0, price: 12, fx: { bounty: 6 }, text: '+6 Licht für eine Welle ohne Treffer.' },
-    recycler: { name: 'Recycler', tags: ['licht'], rarity: 0, price: 10, once: true, fx: { sellShare: 0.5 }, text: 'Verkauf bringt den vollen Preis.' },
-    fence: { name: 'Hehler', tags: ['licht'], rarity: 1, price: 18, once: true, fx: { deal: 1, rerollAdd: 2 }, text: 'Ein Angebot zum halben Preis. Würfeln +2.' },
-    loan: { name: 'Kredit', tags: ['licht'], rarity: 0, price: 0, fx: {}, text: 'Sofort +40 Licht. 10 Wellen lang −6 je Welle.' },
-    stock: { name: 'Aktie', tags: ['licht'], rarity: 1, price: 20, fx: {}, text: 'Wert schwankt je Welle: −20 bis +35 %.' },
-    magnet: { name: 'Magnet', tags: ['licht'], rarity: 0, price: 12, fx: { collect: 0.6 }, text: 'Sammel-Radius +60 %.' },
-    // v0.6.5 – path shape and bounce effects.
-    curve: { name: 'Kurve', tags: ['abprall'], rarity: 1, price: 20, once: true, fx: { curve: 0.55, 'dmg.abprall': 0.15 }, text: 'Abpraller fliegen Kurven. +15 % Schaden.' },
-    seeker: { name: 'Zielsuche', tags: ['abprall'], rarity: 1, price: 22, fx: { homing: 0.5, 'speed.abprall': -0.1 }, text: 'Abpraller lenken zu Gegnern. −10 % Tempo.' },
-    stack: { name: 'Aufladung', tags: ['abprall'], rarity: 1, price: 22, once: true, fx: { stack: 0.3 }, text: 'Je Abprall +30 % auf den nächsten Stoß (bis 4).' },
-    twin: { name: 'Zwillingsfunke', tags: ['abprall', 'schuss'], rarity: 2, price: 30, once: true, fx: { twin: 5 }, text: 'Jeder Abprall wirft zwei Funken nach vorn.' },
-    echo: { name: 'Echo', tags: ['schuss'], rarity: 1, price: 24, fx: { echo: 0.25 }, text: 'Jeder vierte Schuss des Schützen fällt doppelt.' },
-    scope: { name: 'Fernrohr', tags: ['schuss'], rarity: 0, price: 14, fx: { range: 0.3, rate: -0.1 }, text: '+30 % Reichweite, −10 % Feuerrate.' },
-    tinder: { name: 'Zunder', tags: ['spur'], rarity: 2, price: 28, once: true, fx: { wallSlow: 1 }, text: 'Lichtwände bremsen Gegner 1 s lang.' },
-    resonance: { name: 'Resonanz', tags: ['orbit'], rarity: 1, price: 20, fx: { pulseR: 0.25, 'speed.orbit': -0.1 }, text: 'Schockwellen 25 % weiter. Orbit −10 % Tempo.' },
-    bulwark: { name: 'Bollwerk', tags: ['kern'], rarity: 2, price: 26, once: true, fx: { coreHp: 20, 'speed.all': -0.08 }, text: 'Kern +20 Integrität. Alles −8 % Tempo.' },
-    rim: { name: 'Goldrand', tags: ['licht'], rarity: 2, price: 26, once: true, fx: { edgeLight: 1 }, text: 'Gegner nah am Rand lassen +1 Licht fallen.' },
-    tithe: { name: 'Zehnt', tags: ['licht'], rarity: 1, price: 18, once: true, fx: { interestPer: 2, waveLight: -1 }, text: 'Zins schon je 8 Licht. −1 Licht je Welle.' },
-    sale: { name: 'Schlussverkauf', tags: ['licht'], rarity: 1, price: 16, once: true, fx: { discount: 0.12, offers: -1 }, text: 'Alles 12 % billiger. Ein Angebot weniger.' },
-    insurance: { name: 'Versicherung', tags: ['licht'], rarity: 0, price: 12, fx: { insure: 4 }, text: '+4 Licht nach einer Welle mit Kern-Treffer.' },
-    // Legendary (rarity 3): one of a kind, late in a run.
-    lastlight: { name: 'Letztes Licht', tags: ['kern'], rarity: 3, price: 40, once: true, fx: { revive: 1 }, text: 'Einmal fällt der Kern nicht. Er schlägt zurück.' },
-    glass: { name: 'Glaskanone', tags: [], rarity: 3, price: 38, once: true, fx: { 'dmg.all': 0.5, coreHp: -50 }, text: 'Alles +50 % Schaden. Kern −50.' },
-    jackpot: { name: 'Hauptgewinn', tags: ['licht'], rarity: 3, price: 36, once: true, fx: { wagerLight: 1, coreHp: -15 }, text: 'Wette: +100 % Licht mehr. Kern −15.' },
-    overclock: { name: 'Übertakt', tags: [], rarity: 2, price: 30, once: true, fx: { 'dmg.all': 0.2, 'speed.all': 0.2, coreHp: -25 }, text: 'Alles +20 % Schaden und Tempo. Kern −25.' },
+    force: { name: 'Wucht', price: 16, fx: { 'dmg@bounce': 0.25 }, text: 'Abpraller treffen 25 % härter.' },
+    spring: { name: 'Federn', price: 14, fx: { 'speed@bounce': 0.2 }, text: 'Abpraller fliegen 20 % schneller.' },
+    shock: { name: 'Prallwelle', price: 22, fx: { bounceShock: 6 }, text: 'Jeder Abprall sendet eine Schockwelle.' },
+    glow: { name: 'Glut', price: 14, fx: { burn: 0.4 }, text: 'Lichtwände brennen 40 % stärker.' },
+    swing: { name: 'Schwung', price: 14, fx: { 'speed@orbit': 0.3 }, text: 'Kreisende Einheiten 30 % schneller.' },
+    hollow: { name: 'Hohlspitze', price: 16, fx: { shot: 0.3 }, text: 'Schüsse treffen 30 % härter.' },
+    rapid: { name: 'Schnellfeuer', price: 16, fx: { rate: 0.25 }, text: 'Alle feuern 25 % öfter.' },
+    plate: { name: 'Panzer', price: 14, once: true, fx: { coreHp: 15 }, text: 'Der Kern hält 15 mehr aus.' },
+    guard: { name: 'Schild', price: 24, fx: { shield: 2 }, text: 'Kern blockt 2 Treffer je Welle.' },
+    thorns: { name: 'Dornen', price: 20, fx: { thorns: 12 }, text: 'Treffer am Kern schlagen zurück.' },
+    magnet: { name: 'Magnet', price: 12, fx: { collect: 0.6 }, text: 'Sammelt Licht 60 % weiter.' },
+    lastlight: { name: 'Letztes Licht', price: 40, once: true, from: 8, fx: { revive: 1 }, text: 'Einmal fällt der Kern nicht.' },
   },
-  loan: { gain: 40, pay: 6, waves: 10 },
-  stock: { low: 0.8, high: 1.35 },
-  // Weight of each rarity in the shop: base + perWave × wave (epic from wave 4, legendary from wave 9).
-  rarity: [{ base: 100, perWave: 0 }, { base: 14, perWave: 4 }, { base: -6, perWave: 2 }, { base: -12, perWave: 1.5 }],
-  bounce: { shockRadius: 70, boostTime: 1, dynamoEvery: 20, afterLife: 1, stackMax: 4,
-    twinSpread: 0.45, twinSpeed: 460, twinLife: 0.7 },
-  core: { r: 38, hp: 100, thornsRadius: 150, surgeBelow: 0.3, reviveShare: 0.25, reviveBlast: 80, reviveRadius: 320 },
-  edgeBand: 130,        // module "Goldrand": this close to the frame counts as "at the rim"
+  bounce: { shockRadius: 70 },
+  core: { r: 38, hp: 100, thornsRadius: 150, reviveShare: 0.25, reviveBlast: 80, reviveRadius: 320 },
 
-  // Level-up: collected light is experience. Level n costs base + step × n. Each level: 1 of 3 cards, free.
-  level: { base: 14, step: 10, cards: 3 },
-  perks: {
-    dmg: { name: 'Schärfe', fx: { 'dmg.all': 0.06 }, text: 'Schaden', value: '+6 %' },
-    speed: { name: 'Antrieb', fx: { 'speed.all': 0.06 }, text: 'Tempo', value: '+6 %' },
-    rate: { name: 'Takt', fx: { rate: 0.1 }, text: 'Feuerrate', value: '+10 %' },
-    burn: { name: 'Glut', fx: { burn: 0.15 }, text: 'Brand', value: '+15 %' },
-    hull: { name: 'Hülle', fx: { coreHp: 3 }, text: 'Integrität', value: '+3' },
-    reach: { name: 'Sog', fx: { collect: 0.2 }, text: 'Sammel-Radius', value: '+20 %' },
-    cap: { name: 'Zinsfuß', fx: { interestCap: 1 }, text: 'Zins-Deckel', value: '+1' },
-    heal: { name: 'Flicken', fx: {}, heal: 4, text: 'Integrität jetzt', value: '+4' },
-    cash: { name: 'Fund', fx: {}, cash: 8, text: 'Licht jetzt', value: '+8' },
-  },
-  // Skill tree inside a run: three branches, eight nodes each, paid with light.
-  // A node opens when its parent has one level. Shape of a branch (rows top to bottom): 1 – 2 – 3 – 2 nodes.
-  // fx/step: every level adds `step` to the effect key (sim/mods.js). pct = shown as per cent.
+  // Collected light is experience. Level n costs base + step × n; every level gives one free point for the tree.
+  level: { base: 20, step: 14 },
+  // The tree of a run: three branches of four nodes. A node opens when the one above it is taken; one point each.
+  // Every node is one sentence with one number (fx = effect delta, sim/mods.js).
   tree: {
-    costs: [[8, 14, 22], [12, 20, 30], [16, 26, 38], [24, 36, 50]], // price of level 1–3 by row
-    rows: [0, 1, 1, 2, 2, 2, 3, 3],
-    cols: [1, 0.5, 1.5, 0, 1, 2, 0, 2],
-    parent: [-1, 0, 0, 1, 1, 2, 3, 5],
-    branches: {
-      bahn: { name: 'Bahn', nodes: [
-        { id: 'tempo', name: 'Tempo', fx: 'speed.all', step: 0.04, pct: true, text: 'Tempo aller Einheiten' },
-        { id: 'leit', name: 'Leitstand', fx: 'place', step: 2, text: 'Start frei setzen, Vorschau +2 Abpraller' },
-        { id: 'sog', name: 'Sog', fx: 'collect', step: 0.15, pct: true, text: 'Sammel-Radius' },
-        { id: 'bande', name: 'Banden', fx: 'walls', step: 1, text: 'Spiegelwände im Feld' },
-        { id: 'prall', name: 'Abprall-Kraft', fx: 'dmg.abprall', step: 0.06, pct: true, text: 'Schaden der Abpraller' },
-        { id: 'umlauf', name: 'Umlauf', fx: 'speed.orbit', step: 0.06, pct: true, text: 'Tempo im Orbit' },
-        { id: 'ring', name: 'Innenring', fx: 'innerRing', step: 1, max: 1, text: 'Ring um den Kern: Abpraller prallen ab' },
-        { id: 'suche', name: 'Zielsuche', fx: 'homing', step: 0.25, text: 'Abpraller lenken zu Gegnern' },
-      ] },
-      kraft: { name: 'Kraft', nodes: [
-        { id: 'schaden', name: 'Schaden', fx: 'dmg.all', step: 0.05, pct: true, text: 'Schaden aller Einheiten' },
-        { id: 'takt', name: 'Takt', fx: 'rate', step: 0.06, pct: true, text: 'Feuerrate' },
-        { id: 'huelle', name: 'Hülle', fx: 'coreHp', step: 6, text: 'Integrität des Kerns' },
-        { id: 'kaliber', name: 'Kaliber', fx: 'shot', step: 0.08, pct: true, text: 'Schaden von Schuss und Strahl' },
-        { id: 'glut', name: 'Glut', fx: 'wallLife', step: 0.15, pct: true, text: 'Dauer der Lichtwände' },
-        { id: 'schild', name: 'Schild', fx: 'shield', step: 1, text: 'Treffer, die der Kern je Welle abfängt' },
-        { id: 'guss', name: 'Guss', fx: 'partDiscount', step: 0.08, pct: true, text: 'Rabatt auf Teile eigener Einheiten' },
-        { id: 'dornen', name: 'Dornen', fx: 'thorns', step: 4, text: 'Schockwelle bei Treffer am Kern' },
-      ] },
-      geld: { name: 'Wirtschaft', nodes: [
-        { id: 'deckel', name: 'Zins-Deckel', fx: 'interestCap', step: 2, text: 'höchster Zins je Welle' },
-        { id: 'satz', name: 'Zins-Satz', fx: 'interestPer', step: 1, text: 'weniger Licht je Zins-Punkt' },
-        { id: 'rabatt', name: 'Rabatt', fx: 'discount', step: 0.04, pct: true, text: 'Rabatt im Shop' },
-        { id: 'einsatz', name: 'Einsatz', fx: 'wagerLight', step: 0.15, pct: true, text: 'mehr Licht aus der Wette' },
-        { id: 'wurf', name: 'Wurf', fx: 'rerollAdd', step: -1, text: 'Preis für Neu würfeln' },
-        { id: 'lese', name: 'Nachlese', fx: 'sweep', step: 0.17, pct: true, text: 'mehr vom Rest-Licht' },
-        { id: 'fuenf', name: 'Fünftes Angebot', fx: 'offers', step: 1, max: 1, text: 'Angebote im Shop' },
-        { id: 'sold', name: 'Sold', fx: 'waveLight', step: 2, text: 'Licht nach jeder Welle' },
-      ] },
-    },
+    kraft: { name: 'Kraft', nodes: [
+      { id: 'schaden', fx: { 'dmg.all': 0.1 }, text: '+10 % Schaden' },
+      { id: 'takt', fx: { rate: 0.15 }, text: '+15 % Feuerrate' },
+      { id: 'glut', fx: { burn: 0.3 }, text: 'Lichtwände +30 % Brand' },
+      { id: 'wucht', fx: { 'dmg.all': 0.15 }, text: '+15 % Schaden' },
+    ] },
+    tempo: { name: 'Tempo', nodes: [
+      { id: 'tempo', fx: { 'speed.all': 0.1 }, text: '+10 % Tempo' },
+      { id: 'sog', fx: { collect: 0.5 }, text: 'Sammelt Licht 50 % weiter' },
+      { id: 'lenken', fx: { focusRate: 0.5 }, text: 'Lenken lädt 50 % schneller' },
+      { id: 'puls', fx: { pulseRate: 0.3 }, text: 'Kern-Puls lädt 30 % schneller' },
+    ] },
+    kern: { name: 'Kern', nodes: [
+      { id: 'huelle', fx: { coreHp: 15 }, text: 'Kern hält 15 mehr aus' },
+      { id: 'sold', fx: { waveLight: 2 }, text: '+2 Licht nach jeder Welle' },
+      { id: 'zins', fx: { interestCap: 5 }, text: 'Zinsen bis 10 statt 5' },
+      { id: 'schild', fx: { shield: 1 }, text: 'Kern blockt 1 Treffer je Welle' },
+    ] },
   },
-  // Mirror walls ("Banden"): units bounce off them, enemies walk around. Angle in steps.
-  band: { len: 150, step: Math.PI / 12, coreGap: 130, margin: 40, stuck: 3,
-    spots: [[-270, -170, 3], [270, -170, -3], [0, -240, 0], [-360, 60, 6]] }, // default place (dx, dy from the core, angle steps)
-  innerRing: 170,       // radius of the ring of the tree node "Innenring"
-  homingReach: 170,     // tree node "Zielsuche": bouncers look this far
   // Units may start in the upper part of the field only: the workshop dock covers the rest.
   homeArea: { top: 0.06, bottom: 0.6, side: 0.04 },
-  // Wager before a wave: more enemies for more light from this wave.
-  // From wave `eliteFrom` on, every even wave offers an elite instead (its light always falls).
-  wager: { enemies: 0.3, light: 0.5, eliteFrom: 6 },
 
   // Six cores (like characters): a strong advantage, a clear drawback. Two are free; `need` names the feat that opens one.
   // `start` = units of a new run (default: one start unit) · `ban` = types the shop never offers · `bias` = types it offers more often.
   // fx = effect deltas (sim/mods.js). `@path` keys count for units on that kind of path (bounce, orbit, line, eight).
   cores: {
     prisma: { name: 'Prisma', plus: 'Ausgewogen.', minus: 'Kein Nachteil.', fx: {} },
-    magnet: { name: 'Magnet', plus: 'Doppelter Sammel-Radius.', minus: '−15 % Schaden.', fx: { collect: 1, 'dmg.all': -0.15 } },
-    pendel: { name: 'Pendel', need: 'boss', plus: 'Zwei Pendler zum Start. Achsen: +60 % Tempo.', minus: 'Alle anderen: −15 % Schaden.',
-      start: ['shuttle', 'shuttle'], bias: { shuttle: 3, lancer: 4 },
+    magnet: { name: 'Magnet', plus: 'Doppelte Sammel-Weite.', minus: '−15 % Schaden.', fx: { collect: 1, 'dmg.all': -0.15 } },
+    pendel: { name: 'Pendel', need: 'boss', plus: 'Zwei Pendler zum Start, +60 % Tempo.', minus: 'Alle anderen: −15 % Schaden.',
+      start: ['shuttle', 'shuttle'], bias: { shuttle: 4 },
       fx: { 'speed@line': 0.6, 'dmg@bounce': -0.15, 'dmg@orbit': -0.15, 'dmg@eight': -0.15 } },
     bank: { name: 'Bankhaus', need: 'rich', plus: 'Doppelte Zinsen.', minus: 'Nur 4 Plätze.', slots: 4, fx: { interestCap: 5, interestPer: 5 } },
-    spiegel: { name: 'Spiegel', need: 'win', plus: 'Zwei Banden gratis. Abpraller +20 % Schaden.', minus: 'Kein Orbiter, kein Pulsar.', ban: ['orbiter', 'pulsar'], swap: 'hunter', fx: { walls: 2, 'dmg.abprall': 0.2 } },
-    glut: { name: 'Glutkern', need: 'danger', plus: 'Der Kern schießt selbst.', minus: 'Halbe Integrität.', fx: { coreHp: -50, coreGun: 1 } },
+    spiegel: { name: 'Spiegel', need: 'win', plus: 'Abpraller +30 % Schaden.', minus: 'Kein Orbiter, kein Pulsar.', ban: ['orbiter', 'pulsar'], swap: 'gunner', fx: { 'dmg@bounce': 0.3 } },
+    glut: { name: 'Glutkern', need: 'danger', plus: 'Der Kern schießt selbst.', minus: 'Der Kern hält nur halb so viel aus.', fx: { coreHp: -50, coreGun: 1 } },
   },
   feats: {
     boss: { text: 'Besiege den Rammbock', wave: 10 },
@@ -302,81 +205,58 @@ export const CONFIG = {
   danger: {
     rules: [
       { name: 'Mehr Elite', text: 'Ab Welle 6 kommt in jeder Welle eine Elite dazu.' },
-      { name: 'Teuerung', text: 'Der Shop ist 15 % teurer.' },
+      { name: 'Teurer', text: 'Der Shop ist 15 % teurer.' },
       { name: 'Eile', text: 'Gegner sind 12 % schneller.' },
-      { name: 'Zähigkeit', text: 'Gegner halten 25 % mehr aus.' },
+      { name: 'Zähigkeit', text: 'Gegner halten 35 % mehr aus.' },
       { name: 'Doppelspitze', text: 'Welle 10 und 20 bringen einen zweiten Boss.' },
     ],
-    eliteFrom: 6, price: 0.15, speed: 0.12, hp: 0.25,
+    eliteFrom: 6, price: 0.15, speed: 0.12, hp: 0.35,
   },
   // Endless (after a win): the last five waves repeat with more enemies; every fifth wave brings a boss.
   endless: { rows: 5, more: 0.15, bossEvery: 5, winAdd: 2, winMax: 70 },
-  // Archive (lasting progress): core splinters from every run buy small boni. No value rises by more than 15 %.
-  // Splinters = cleared waves × perWave × (1 + danger × dangerShare), plus `win` for a won run.
-  archive: {
-    perWave: 1, win: 15, dangerShare: 0.5,
-    items: {
-      edge: { name: 'Schliff', text: 'Schaden', fx: 'dmg.all', step: 0.03, pct: true, costs: [10, 20, 35, 55] },
-      drive: { name: 'Antrieb', text: 'Tempo', fx: 'speed.all', step: 0.03, pct: true, costs: [10, 20, 35] },
-      hull: { name: 'Fassung', text: 'Integrität', fx: 'coreHp', step: 5, costs: [10, 20, 35] },
-      pull: { name: 'Sog', text: 'Sammel-Radius', fx: 'collect', step: 0.05, pct: true, costs: [8, 16, 28] },
-      seed: { name: 'Startlicht', text: 'Licht zum Start', fx: 'startLight', step: 3, costs: [8, 16, 28] },
-      cap: { name: 'Zinsfuß', text: 'Zins-Deckel', fx: 'interestCap', step: 1, costs: [15, 30] },
-      vault: { name: 'Tresor', text: 'Legendäre Module im Shop', fx: 'legend', step: 1, costs: [40] },
-      fourth: { name: 'Vierte Karte', text: 'Karten je Level-up', fx: 'cards', step: 1, costs: [45] },
-    },
-  },
-
   // Picture: device pixel ratios the canvas may use, best first. When a wave runs slower than `slow` ms per frame
   // for `frames` frames in a row, the canvas steps down once (60 FPS goes before sharpness).
   render: { sharp: [2, 1.5, 1], slow: 21, frames: 90 },
-  // Focus: three stores at the core. One flick costs one; kills and time fill them again.
+  // Steering: three charges at the core. One steer costs one; kills and time fill them again.
   focus: { max: 3, perSecond: 0.16, perKill: 0.02 },
-  // Flick (in a wave): touch a unit and drag. While the finger holds, time runs at `slow` (it eases in by `ease` per tick,
-  // and lets go by itself after `hold` seconds). Letting go sets the new course and gives a push: `time` seconds of
-  // `speed` × pace and `dmg` × damage. `catch` = how far from a unit a finger still takes it, `min` = shortest drag that counts (field px).
-  flick: { slow: 0.15, ease: 0.3, hold: 4, time: 1.2, speed: 1.6, dmg: 2.5, catch: 90, min: 26 },
+  // Steer (in a wave): touch near a unit and drag. While the finger holds, time runs at `slow` (it eases in by `ease` per
+  // tick, and lets go by itself after `hold` seconds). Letting go sets the new course and gives a push: `time` seconds of
+  // `speed` × pace and `dmg` × damage. `catch` = how far from a unit a finger still takes it (screen px, the nearest unit
+  // wins), `min` = shortest drag that counts (screen px).
+  flick: { slow: 0.15, ease: 0.3, hold: 4, time: 1.2, speed: 1.6, dmg: 2.5, catch: 140, min: 22 },
   // Core pulse: a tap on the core throws back and hurts every enemy within `radius`. Damage grows with the wave.
   pulse: { radius: 240, dmg: 12, growth: 0.15, push: 170, pushTime: 0.25, cooldown: 20 },
-  // Aiming in the workshop: bounces the path preview shows (the Leitstand adds one per freed unit).
-  aim: { bounces: 3, catch: 70 },
-  // First run ever: one thing at a time. A part opens with the wave named here (99 = not in the first run).
-  intro: { shop: 2, cards: 3, mods: 3, tree: 5, wager: 99, bands: 99 },
-  // Roles of the units (the sign on every shop card). `need` = the order in which a young board misses them.
-  roles: {
-    nah: { name: 'Nahschutz' }, flaeche: { name: 'Fläche' }, jagd: { name: 'Jäger' }, licht: { name: 'Wirtschaft' },
-  },
-  roleNeed: ['jagd', 'nah', 'flaeche', 'licht'],
-  menuRuns: 3,          // the title shows cores, danger and archive after the first win or this many runs
-  fitUntil: 5,          // waves 1–5: one offer carries the mark "passt"
+  // Aiming in the workshop: bounces the path preview shows, reach of a finger (screen px).
+  aim: { bounces: 3, catch: 140 },
+  // First run ever: one thing at a time. A part opens with the wave named here.
+  intro: { shop: 2, mods: 3, tree: 4 },
+  menuRuns: 3,          // the title shows cores and danger after the first win or this many runs
   // End screen: every edge has this many sections that remember the damage that came through them.
   leakParts: 3,
   advice: {
-    runner: 'Läufer kommen in Reihen: Lege eine Bahn quer durch ihren Weg.',
-    swarm: 'Schwärme brauchen Fläche: Spurleger, Splitter oder Pulsar.',
-    brute: 'Brocken halten viel aus: Verschmilz eine Einheit und schnippe sie hinein.',
-    divider: 'Teiler zerfallen: Halte den Kern-Puls für die Hälften bereit.',
-    half: 'Teiler zerfallen: Halte den Kern-Puls für die Hälften bereit.',
-    shield: 'Schilde halten vorn: Triff Schildträger von hinten.',
-    jumper: 'Springer überspringen Bahnen: Ein Orbiter am Kern fängt sie.',
-    eraser: 'Löscher löschen Lichtwände: Schnippe eine Einheit zuerst auf sie.',
+    runner: 'Läufer kommen in Reihen: Leg eine Bahn quer davor.',
+    swarm: 'Schwärme brauchen Fläche: Spurleger oder Pulsar.',
+    brute: 'Brocken halten viel aus: Lenk eine starke Einheit hinein.',
+    divider: 'Teiler zerfallen: Halte den Kern-Puls bereit.',
+    half: 'Teiler zerfallen: Halte den Kern-Puls bereit.',
+    shield: 'Schildträger halten vorn: Triff sie von hinten.',
+    jumper: 'Springer überspringen Lichtwände: Ein Orbiter fängt sie.',
+    eraser: 'Löscher löschen Lichtwände: Lenk eine Einheit auf sie.',
     jammer: 'Störer bremsen Einheiten: Triff sie aus der Ferne.',
     thief: 'Diebe sind schnell: Sammle Licht früh ein.',
-    elite: 'Die Elite ist zäh: Spare Fokus und Kern-Puls für sie.',
-    ram: 'Der Rammbock zeigt seine Bahn: Räume den Schwarm mit dem Kern-Puls.',
-    anticore: 'Der Gegen-Kern hat Trabanten: Schnippe zuerst auf sie.',
-    sat: 'Der Gegen-Kern hat Trabanten: Schnippe zuerst auf sie.',
+    elite: 'Die Elite ist zäh: Spar den Kern-Puls für sie.',
+    ram: 'Der Rammbock zeigt seine Bahn: Weich ihm aus.',
+    anticore: 'Der Gegen-Kern hat Trabanten: Triff zuerst sie.',
+    sat: 'Der Gegen-Kern hat Trabanten: Triff zuerst sie.',
   },
   // Guided first run: one short sentence at the thing itself. The player makes every gesture once.
   guide: {
     aim: 'Zieh an der Einheit: Du zielst.',
     go: 'Starte die Welle.',
-    flick: 'Berühre die Einheit und zieh: Schnippen.',
-    pulse: 'Tippe auf den Kern: Kern-Puls.',
-    shop: 'Kaufe eine zweite Bahn.',
-    mods: 'Neu: Module. Sie ändern Regeln.',
-    merge: 'Zwei gleiche verschmelzen.',
-    tree: 'Neu: der Baum. Dauerhafte Stärke.',
+    flick: 'Zieh an der Einheit: Du lenkst.',
+    pulse: 'Tippe auf den Kern.',
+    shop: 'Kauf eine zweite Einheit.',
+    tree: 'Ein Punkt für den Baum.',
   },
   // Title screen: a quiet show match behind the title.
   demo: { units: ['runner', 'orbiter', 'gunner', 'runner'], wave: 4 },

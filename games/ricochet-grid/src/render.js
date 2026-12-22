@@ -2,10 +2,9 @@
 // drawing a line three times with 'lighter' – no shadowBlur and no filter inside the frame loop (ART.md).
 import { CONFIG } from './config.js';
 import { THEME } from './theme.js';
-import { ROLE_GLYPH, UNIT_GLYPH, ENEMY_GLYPH, ENEMY_LINE, KEY_GLYPH, MOD_GLYPH, NODE_GLYPH, CORE_MARK, ARCHIVE_GLYPH, hexagon, tierMarks } from './glyphs.js';
+import { UNIT_GLYPH, ENEMY_GLYPH, ENEMY_LINE, MOD_GLYPH, NODE_GLYPH, CORE_MARK, hexagon, tierMarks } from './glyphs.js';
 import { advance, touch } from './sim/units.js';
-import { placeable } from './sim/mods.js';
-import { nodeInfo } from './sim/tree.js';
+import { steerUnit, steerKind } from './sim/place.js';
 import { TRAIL, NUM_TIME } from './fx.js';
 import { waveDef } from './sim/waves.js';
 import { EDGES, lineReach, eightPoint } from './sim/state.js';
@@ -21,16 +20,17 @@ const marks = new Uint8Array(128);         // 1 = this point of the preview is a
 const probe = { type: 'weaver', x: 0, y: 0, ang: 0, ha: 0 }; // scratch: a point on the figure of eight
 
 const ghost = { type: 'runner', x: 0, y: 0, vx: 0, vy: 0 }; // scratch: a unit that runs ahead for the preview
+// scratch: a copy of a held unit, steered to where the finger points (the new course is drawn before the finger lifts)
+const steered = { type: 'runner', tier: 1, x: 0, y: 0, px: 0, py: 0, hx: 0, hy: 0, ha: 0, hr: 0, oa: 0, s: 0, dir: 1, ang: 0, spd: 0, vx: 0, vy: 0, orbit: 0 };
 const COUNTER_X = W - 64, COUNTER_Y = 54;      // where the light counter of the HUD sits (field px)
 const NUM_FONT = `300 20px ${THEME.fontNum}`;
 const NUM_TEXT = Array.from({ length: 100 }, (_, i) => `+${i}`); // no string is built per frame
 const numText = (v) => NUM_TEXT[v < 100 ? v | 0 : 99];
-export const HANDLE = 84;          // distance of the aim handle from a unit (Leitstand)
 const ZOOM = CONFIG.units.runner.r / 14; // signs of the units are drawn this much larger than their 24 px raster
 const CORE = CONFIG.core.r, RING = CORE + 16, P = CONFIG.pulse, F = CONFIG.flick;
 
 /**
- * First bounces of a bouncer, with the same code the sim moves it (frame, mirror walls, inner ring).
+ * First bounces of a bouncer, with the same code the sim moves it.
  * From its home by default, or from (x, y) in direction `a` (a flick in a wave).
  * Fills `path` with x/y pairs, returns the number of points.
  */
@@ -38,14 +38,12 @@ export function previewPath(u, state, bounces = 3, x = u.hx, y = u.hy, a = u.ha)
   ghost.type = u.type; ghost.x = x; ghost.y = y;
   ghost.vx = Math.cos(a) * u.spd; ghost.vy = Math.sin(a) * u.spd;
   let n = 0, done = 0, stub = 0;
-  const bent = !!state.rt.m.curve; // a curved course needs points between the bounces
   marks.fill(0);
   path[n++] = ghost.x; path[n++] = ghost.y;
   for (let i = 0; i < 900 && n < path.length - 2; i++) {
     const side = advance(ghost, state);
     if (done > bounces - 1 && (stub += u.spd / CONFIG.tickRate) > 70) break; // a short stub shows where it goes after the last bounce
     if (side >= 0) { marks[n / 2] = 1; path[n++] = touch.x; path[n++] = touch.y; done++; }
-    else if (bent && i % 8 === 7) { path[n++] = ghost.x; path[n++] = ghost.y; }
   }
   path[n++] = ghost.x; path[n++] = ghost.y;
   return n / 2;
@@ -185,20 +183,11 @@ export function createRenderer(canvas) {
     for (const r of fx.ripples) {
       if (r.t >= RIPPLE_TIME) continue;
       const p = r.t / RIPPLE_TIME, run = RIPPLE_RUN * (1 - (1 - p) * (1 - p)), horiz = r.side === 0 || r.side === 2;
-      const band = r.side === 4 ? state.bands[r.wall] : null;
-      if (r.side === 4 && !band) continue;
-      const lo = 1 + I, x = r.side > 3 ? r.x : Math.min(W - lo, Math.max(lo, r.x)), y = r.side > 3 ? r.y : Math.min(H - lo, Math.max(lo, r.y));
+      const lo = 1 + I, x = Math.min(W - lo, Math.max(lo, r.x)), y = Math.min(H - lo, Math.max(lo, r.y));
       ctx.beginPath();
       for (let dir = -1; dir <= 1; dir += 2) {
         const a = run * dir, b = (run - 46 * (1 - p)) * dir;
-        if (band) { // a mirror wall: the wave runs along the wall and ends at its ends
-          const ang = band.a * CONFIG.band.step, tx = Math.cos(ang), ty = Math.sin(ang), half = CONFIG.band.len / 2;
-          const s = (x - band.x) * tx + (y - band.y) * ty, sa = clamp(s + a, -half, half), sb = clamp(s + b, -half, half);
-          ctx.moveTo(band.x + tx * sa, band.y + ty * sa); ctx.lineTo(band.x + tx * sb, band.y + ty * sb);
-        } else if (r.side === 5) { // the inner ring: the wave runs along the ring
-          const R = CONFIG.innerRing, th = Math.atan2(y - CY, x - CX);
-          ctx.moveTo(CX + Math.cos(th + a / R) * R, CY + Math.sin(th + a / R) * R); ctx.arc(CX, CY, R, th + a / R, th + b / R, dir > 0);
-        } else if (horiz) { ctx.moveTo(clamp(x + a, lo, W - lo), y); ctx.lineTo(clamp(x + b, lo, W - lo), y); }
+        if (horiz) { ctx.moveTo(clamp(x + a, lo, W - lo), y); ctx.lineTo(clamp(x + b, lo, W - lo), y); }
         else { ctx.moveTo(x, clamp(y + a, lo, H - lo)); ctx.lineTo(x, clamp(y + b, lo, H - lo)); }
       }
       glowStroke(THEME.ion, THEME.ionHot, 3, 1 - p);
@@ -246,7 +235,7 @@ export function createRenderer(canvas) {
     }
     if (dead || state.demo) return;
     // Core pulse: a thin ring fills while it loads; ready, it stands whole and breathes.
-    const load = state.phase === 'wave' ? 1 - state.rt.pulseCd / (P.cooldown * CONFIG.tickRate) : 1;
+    const load = state.phase === 'wave' ? 1 - state.rt.pulseCd / ((P.cooldown / (1 + (state.rt.m.pulseRate || 0))) * CONFIG.tickRate) : 1;
     ctx.beginPath(); ctx.arc(CX, CY, RING + 11, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.001, load));
     if (load >= 1) glowStroke(THEME.ion, THEME.ionHot, 1.6, 0.55 + 0.35 * breath);
     else { ctx.strokeStyle = THEME.ionDim; ctx.lineWidth = 1.6; ctx.stroke(); }
@@ -286,76 +275,64 @@ export function createRenderer(canvas) {
     ctx.globalAlpha = 1; ctx.lineCap = 'round';
   }
 
-  /** Mirror walls and the inner ring (they belong to the field in every phase). */
-  function drawBands(state, place) {
-    const B = CONFIG.band;
-    if (state.rt.m.innerRing) {
-      ctx.beginPath(); ctx.arc(CX, CY, CONFIG.innerRing, 0, TAU);
-      glowStroke(THEME.ionDim, THEME.ion, 1.2, 0.8);
+  /** The path of a unit as a polyline into `path` (from its home, or from where it is: `here`). Returns the point count. */
+  function tracePath(state, u, here) {
+    const def = CONFIG.units[u.type];
+    marks.fill(0);
+    if (def.path === 'orbit') {
+      for (let i = 0; i <= 64; i++) { path[i * 2] = CX + Math.cos((i / 64) * TAU) * u.orbit; path[i * 2 + 1] = CY + Math.sin((i / 64) * TAU) * u.orbit; }
+      return 65;
     }
-    if (!state.bands.length) return;
-    ctx.beginPath();
-    for (const b of state.bands) {
-      const a = b.a * B.step, tx = Math.cos(a) * B.len / 2, ty = Math.sin(a) * B.len / 2;
-      ctx.moveTo(b.x - tx, b.y - ty); ctx.lineTo(b.x + tx, b.y + ty);
+    if (def.path === 'eight') {
+      probe.ha = u.ha;
+      for (let i = 0; i <= 64; i++) { eightPoint(probe, (i / 64) * TAU); path[i * 2] = probe.x; path[i * 2 + 1] = probe.y; }
+      return 65;
     }
-    glowStroke(THEME.ion, THEME.ionHot, 2.6);
-    if (place) { // a grip in the middle: drag to move, tap to turn
-      ctx.beginPath();
-      for (const b of state.bands) { ctx.moveTo(b.x + 13, b.y); ctx.arc(b.x, b.y, 13, 0, TAU); }
-      ctx.strokeStyle = THEME.ionHot; ctx.lineWidth = 1.4; ctx.stroke();
+    if (def.path === 'line') {
+      const reach = lineReach(u), c = Math.cos(u.ha), sn = Math.sin(u.ha);
+      path[0] = CX - c * reach; path[1] = CY - sn * reach; path[2] = CX + c * reach; path[3] = CY + sn * reach;
+      marks[0] = marks[1] = 1;
+      return 2;
     }
+    if (steerKind(u.type) === 'move') { // the anchor: its field
+      for (let i = 0; i <= 64; i++) { path[i * 2] = u.x + Math.cos((i / 64) * TAU) * def.field; path[i * 2 + 1] = u.y + Math.sin((i / 64) * TAU) * def.field; }
+      return 65;
+    }
+    return here ? previewPath(u, state, CONFIG.aim.bounces, u.x, u.y, Math.atan2(u.vy, u.vx)) : previewPath(u, state, CONFIG.aim.bounces);
   }
 
-  /** Leitstand: the units the player may set get a grip – a ring on the unit, a small ring ahead for the direction. */
-  function drawGrips(state) {
-    const n = Math.min(placeable(state), state.units.length);
-    ctx.strokeStyle = THEME.ionHot; ctx.lineWidth = 1.4;
-    for (let i = 0; i < n; i++) {
-      const u = state.units[i], def = CONFIG.units[u.type];
-      ctx.beginPath(); ctx.moveTo(u.x + 36, u.y); ctx.arc(u.x, u.y, 36, 0, TAU);
-      if (def.path === 'bounce') {
-        const hx = u.x + Math.cos(u.ha) * HANDLE, hy = u.y + Math.sin(u.ha) * HANDLE;
-        ctx.moveTo(u.x + Math.cos(u.ha) * 36, u.y + Math.sin(u.ha) * 36); ctx.lineTo(hx - Math.cos(u.ha) * 9, hy - Math.sin(u.ha) * 9);
-        ctx.moveTo(hx + 9, hy); ctx.arc(hx, hy, 9, 0, TAU);
-      }
-      ctx.stroke();
-    }
+  function strokePath(n) {
+    ctx.beginPath(); ctx.moveTo(path[0], path[1]);
+    for (let i = 1; i < n; i++) ctx.lineTo(path[i * 2], path[i * 2 + 1]);
   }
 
   /**
-   * A flick in the making: the held unit, the finger and the course the unit takes when the finger lifts –
-   * a hot line with its first bounces. Too short a drag shows only the ring (letting go there costs nothing).
+   * A steer in the making: a ring at the held unit (it glows), the finger, and the new course of the unit when the
+   * finger lifts – a hot line. Too short a drag shows only the ring (letting go there costs nothing).
    */
   function drawFlick(state, f, alpha) {
     const u = state.units.find(o => o.id === f.id);
     if (!u) return;
-    const x = u.px + (u.x - u.px) * alpha, y = u.py + (u.y - u.py) * alpha, def = CONFIG.units[u.type];
-    const a = Math.atan2(f.y - y, f.x - x);
-    ctx.beginPath(); ctx.arc(x, y, 40, 0, TAU);
-    glowStroke(THEME.ion, THEME.ionHot, 2, 0.9);
+    const x = u.px + (u.x - u.px) * alpha, y = u.py + (u.y - u.py) * alpha;
+    ctx.beginPath(); ctx.arc(x, y, 44, 0, TAU);
+    glowStroke(THEME.ion, THEME.ionHot, 2.4, 1);
+    put(sprites.unit[u.type], x, y, u.ang, CONFIG.tier.speed[u.tier - 1] * 1.25); // the held unit burns brighter
+    ctx.setTransform(k, 0, 0, k, ox, oy);
     if (!f.ok) return;
-    ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * 40, y + Math.sin(a) * 40);
-    let ex = f.x, ey = f.y, ea = a;
-    if (def.path === 'bounce') {
-      const n = previewPath(u, state, CONFIG.aim.bounces, x, y, a);
-      for (let i = 1; i < n; i++) ctx.lineTo(path[i * 2], path[i * 2 + 1]);
-      ex = path[n * 2 - 2]; ey = path[n * 2 - 1]; ea = Math.atan2(ey - path[n * 2 - 3], ex - path[n * 2 - 4]);
-      glowStroke(THEME.ion, THEME.ionHot, 2.6, 0.95);
-      ctx.fillStyle = THEME.ionHot;
-      for (let i = 1; i < n - 1; i++) { if (!marks[i]) continue; ctx.beginPath(); ctx.arc(path[i * 2], path[i * 2 + 1], 6, 0, TAU); ctx.fill(); }
-    } else { // a unit on a fixed path: the arrow shows which way round it will go
-      const s = Math.sin(a), c = Math.cos(a);
-      const fwd = def.path === 'orbit' ? Math.atan2(y - CY, x - CX) + Math.PI / 2 : def.path === 'line' ? u.ha : u.dir > 0 ? u.ang : u.ang + Math.PI;
-      ea = Math.cos(fwd) * c + Math.sin(fwd) * s >= 0 ? fwd : fwd + Math.PI;
-      ex = x + Math.cos(ea) * 130; ey = y + Math.sin(ea) * 130;
-      ctx.moveTo(x + Math.cos(ea) * 40, y + Math.sin(ea) * 40); ctx.lineTo(ex, ey);
+    for (const key in steered) steered[key] = u[key];
+    steerUnit(steered, f.x, f.y, true);
+    const n = tracePath(state, steered, true);
+    strokePath(n);
+    glowStroke(THEME.ion, THEME.ionHot, 2.6, 0.95);
+    ctx.fillStyle = THEME.ionHot;
+    for (let i = 1; i < n - 1; i++) { if (!marks[i]) continue; ctx.beginPath(); ctx.arc(path[i * 2], path[i * 2 + 1], 6, 0, TAU); ctx.fill(); }
+    if (steerKind(u.type) !== 'aim') { // where the unit will be, and which way it runs
+      const a = steered.ang, ex = steered.x + Math.cos(a) * 46, ey = steered.y + Math.sin(a) * 46;
+      ctx.beginPath(); ctx.moveTo(steered.x, steered.y); ctx.lineTo(ex, ey);
+      ctx.moveTo(ex - Math.cos(a - 0.5) * 16, ey - Math.sin(a - 0.5) * 16); ctx.lineTo(ex, ey); ctx.lineTo(ex - Math.cos(a + 0.5) * 16, ey - Math.sin(a + 0.5) * 16);
       glowStroke(THEME.ion, THEME.ionHot, 2.6, 0.95);
     }
-    ctx.beginPath(); // arrow head at the end of the shown course
-    ctx.moveTo(ex - Math.cos(ea - 0.5) * 20, ey - Math.sin(ea - 0.5) * 20); ctx.lineTo(ex, ey); ctx.lineTo(ex - Math.cos(ea + 0.5) * 20, ey - Math.sin(ea + 0.5) * 20);
-    glowStroke(THEME.ion, THEME.ionHot, 2.6, 0.95);
-    ctx.beginPath(); ctx.arc(f.x, f.y, 26, 0, TAU); // where the finger is
+    ctx.beginPath(); ctx.arc(f.x, f.y, 26, 0, TAU); // where the finger points
     ctx.strokeStyle = THEME.ionHot; ctx.globalAlpha = 0.5; ctx.lineWidth = 1.5; ctx.stroke(); ctx.globalAlpha = 1;
   }
 
@@ -371,37 +348,18 @@ export function createRenderer(canvas) {
   function drawPreview(state, time, selected) {
     for (const u of state.units) {
       const def = CONFIG.units[u.type], on = u.id === selected;
-      ctx.beginPath();
       ctx.setLineDash([7, 9]); ctx.lineDashOffset = -time * 26;
       ctx.strokeStyle = on ? THEME.ion : THEME.ionDim; ctx.lineWidth = on ? 3 : 2; ctx.globalAlpha = on ? 1 : selected === null ? 0.9 : 0.45;
-      let n = 0;
-      if (on && (def.field || def.seek || def.pulseRadius || def.range)) { // selected: how far it reaches
-        const m = state.rt.m;
-        ctx.arc(u.x, u.y, def.field || def.seek || (def.pulseRadius ? def.pulseRadius * (1 + (m.pulseR || 0)) : def.range * (1 + (m.range || 0))), 0, TAU);
-        ctx.stroke(); ctx.beginPath();
+      if (on && (def.pulseRadius || def.range)) { // selected: how far it reaches
+        ctx.beginPath(); ctx.arc(u.x, u.y, def.pulseRadius || def.range, 0, TAU); ctx.stroke();
       }
-      if (def.path === 'orbit') { ctx.arc(CX, CY, u.orbit, 0, TAU); } else if (def.path === 'eight') {
-        probe.ha = u.ha;
-        for (let i = 0; i <= 64; i++) { eightPoint(probe, (i / 64) * TAU); if (i) ctx.lineTo(probe.x, probe.y); else ctx.moveTo(probe.x, probe.y); }
-      } else if (def.seek) { // a hunter goes where the prey is: only its first stretch is certain
-        ctx.moveTo(u.hx, u.hy); ctx.lineTo(u.hx + Math.cos(u.ha) * 90, u.hy + Math.sin(u.ha) * 90);
-      } else if (def.path === 'line') {
-        const reach = lineReach(u), c = Math.cos(u.ha), sn = Math.sin(u.ha);
-        path[0] = CX - c * reach; path[1] = CY - sn * reach; path[2] = CX + c * reach; path[3] = CY + sn * reach;
-        ctx.moveTo(path[0], path[1]); ctx.lineTo(path[2], path[3]);
-        ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = on ? THEME.ionHot : THEME.ion;
-        for (let i = 0; i < 2; i++) { ctx.beginPath(); ctx.arc(path[i * 2], path[i * 2 + 1], 3.2, 0, TAU); ctx.fill(); }
-        ctx.beginPath();
-      } else {
-        n = previewPath(u, state, CONFIG.aim.bounces + placeable(state));
-        ctx.moveTo(path[0], path[1]);
-        for (let i = 1; i < n; i++) ctx.lineTo(path[i * 2], path[i * 2 + 1]);
-      }
+      const n = tracePath(state, u, false);
+      strokePath(n);
       ctx.stroke();
       ctx.setLineDash([]);
-      // A small dot at every bounce.
+      // A small dot at every bounce (and at both ends of an axis).
       ctx.fillStyle = on ? THEME.ionHot : THEME.ion;
-      for (let i = 1; i < n - 1; i++) { if (!marks[i]) continue; ctx.beginPath(); ctx.arc(path[i * 2], path[i * 2 + 1], on ? 5 : 3.6, 0, TAU); ctx.fill(); }
+      for (let i = 0; i < n; i++) { if (!marks[i]) continue; ctx.beginPath(); ctx.arc(path[i * 2], path[i * 2 + 1], on ? 5 : 3.6, 0, TAU); ctx.fill(); }
       ctx.globalAlpha = 1;
       if (on) {
         ctx.beginPath(); ctx.arc(u.x, u.y, 36, 0, TAU);
@@ -450,10 +408,8 @@ export function createRenderer(canvas) {
       ctx.beginPath(); ctx.arc(fx.boomX, fx.boomY, 30 + 1100 * (1 - (1 - p) * (1 - p)), 0, TAU);
       glowStroke(THEME.rose, '#ffd0e2', 3, 1 - p);
     }
-    drawBands(state, opts.shop && opts.tab === 'loadout');
     if (opts.shop) {
       drawPreview(state, time, opts.selected);
-      if (opts.tab === 'loadout') drawGrips(state);
       if (opts.aim) { // where the finger is while it aims
         ctx.beginPath(); ctx.arc(opts.aim.x, opts.aim.y, 26, 0, TAU);
         ctx.strokeStyle = THEME.ionHot; ctx.globalAlpha = 0.5; ctx.lineWidth = 1.5; ctx.stroke(); ctx.globalAlpha = 1;
@@ -499,12 +455,6 @@ export function createRenderer(canvas) {
         const q = p.t / 0.32;
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.25 + 0.75 * (1 - (1 - q) * (1 - q))), 0, TAU);
         glowStroke(THEME.ion, THEME.ionHot, 2, 1 - q);
-      }
-      // Lancer beams: a hot line that fades at once.
-      for (const b of fx.beams) {
-        if (b.t >= 0.16) continue;
-        ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(b.x + Math.cos(b.ang) * b.len, b.y + Math.sin(b.ang) * b.len);
-        glowStroke(THEME.ion, THEME.ionHot, 3, 1 - b.t / 0.16);
       }
       for (const u of state.units) {
         const def = CONFIG.units[u.type];
@@ -628,20 +578,18 @@ export function createRenderer(canvas) {
     const enemy = kind === 'enemy', mod = kind === 'mod', node = kind === 'node', core = kind === 'core', r = enemy ? CONFIG.enemies[type].r : 12;
     const zoom = (px * 2 * 0.3) / Math.max(r, 9);
     const boss = enemy && CONFIG.enemies[type].rose;
-    const tag = mod ? CONFIG.modules[type].tags[0] ?? 'none' : node && nodeInfo(type).branch === 'geld' ? 'licht' : '';
-    // Colour means something: ion = mine, ember = enemy, rose = boss, volt = light (modules of the economy).
-    const color = boss ? THEME.rose : enemy ? THEME.ember : tag === 'licht' || type === 'licht' ? THEME.volt : THEME.ion;
-    const hot = boss ? '#ffd0e2' : enemy ? THEME.emberHot : tag === 'licht' ? '#fff6d0' : THEME.ionHot;
+    // Colour means something: ion = mine, ember = enemy, rose = boss, volt = light.
+    const gold = (mod && type === 'magnet') || (node && (type === 'sold' || type === 'zins' || type === 'sog'));
+    const color = boss ? THEME.rose : enemy ? THEME.ember : gold ? THEME.volt : THEME.ion;
+    const hot = boss ? '#ffd0e2' : enemy ? THEME.emberHot : gold ? '#fff6d0' : THEME.ionHot;
     const line = (enemy ? Math.min(3.4, ENEMY_LINE[type] + 1) : 4) * (px / 32) / zoom;
     g.lineJoin = g.lineCap = 'round';
     g.translate(px, tier > 1 ? px * 0.86 : px); g.scale(zoom, zoom);
     g.beginPath();
     if (tier > 1) tierMarks(g, tier, 17);
-    if (kind === 'role') ROLE_GLYPH[type](g);
-    else if (mod) (MOD_GLYPH[type] || KEY_GLYPH[tag])(g);
+    if (mod) MOD_GLYPH[type](g);
     else if (node) NODE_GLYPH[type](g);
     else if (core) { hexagon(g, 0, 0, 11.5); CORE_MARK[type](g); }
-    else if (kind === 'archive') ARCHIVE_GLYPH[type](g);
     else { g.rotate(-Math.PI / 2); if (enemy) ENEMY_GLYPH[type](g, r); else UNIT_GLYPH[type](g); }
     g.strokeStyle = color; g.lineWidth = line; g.shadowColor = color; g.shadowBlur = px * 0.3;
     g.stroke(); g.shadowBlur = 0; g.strokeStyle = hot; g.lineWidth = line * 0.4; g.stroke();

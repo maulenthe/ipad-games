@@ -1,77 +1,70 @@
 # Ricochet Grid – Vision (verbindlich)
 
-Stand 20.12.2026. Quelle: Idee eines Freundes von Mauritz, 20 Antworten von Mauritz (20.12., 03:30). Diese Datei geht vor allen eigenen Ideen des Agenten. Offene Details entscheidet der RG-Lead im Sinn dieser Datei.
+Stand 22.12.2026 (v0.12). Quelle: Idee eines Freundes von Mauritz, 20 Antworten von Mauritz (20.12., 03:30). Diese Datei geht vor allen eigenen Ideen des Agenten. Offene Details entscheidet der RG-Lead im Sinn dieser Datei.
 
 ## Das Spiel in einem Satz
 
-Du verteidigst einen leuchtenden Kern in der Mitte des Bildschirms mit bis zu sechs Licht-Einheiten, die auf festen Bahnen über das Gitter jagen und am Bildschirmrand abprallen. **Du spielst selbst mit (Gesellschafter, 20.12., M1):** Du zielst jede Einheit vor der Welle, schnippst sie in der Welle auf neue Bahnen und zündest den Kern-Puls. Zwischen den Wellen kaufst, verschmilzt und wirtschaftest du wie in einem Roguelite-Shop.
+Du verteidigst einen leuchtenden Kern in der Mitte des Bildschirms mit bis zu sechs Licht-Einheiten, die auf festen Bahnen über das Gitter jagen und am Rand abprallen. **Du lenkst sie selbst:** vor der Welle legst du jede Bahn fest, in der Welle ziehst du jede Einheit auf eine neue Bahn und zündest den Kern-Puls. Zwischen den Wellen kaufst du Einheiten und Verstärkungen.
+
+> **Leitlinie seit v0.12 (Mauritz, 22.12.):** einfach, klar, schön. Jedes Element auf dem Bildschirm muss ein neuer Spieler ohne Erklärung verstehen – und jetzt brauchen. Die Rechnung darf im Hintergrund laufen (wie bei Brotato), die Oberfläche bleibt schlicht. Keine Fachwörter, kein Satz über 10 Wörter, die Werkstatt hat höchstens 40 Wörter.
 
 ## Säulen
 
-1. **Die Bahn ist die Waffe – und der Spieler führt sie.** Jede Einheit hat eine eigene Bahn. **Zielen:** In der Werkstatt dreht Ziehen an einer Einheit ihre Bahn (Linie mit den ersten 3 Abprallern), ohne Ausbau. **Schnippen:** In der Welle berührt der Spieler eine Einheit und zieht; die Zeit läuft mit 15 %, Loslassen gibt die neue Richtung und einen kurzen Schub (mehr Tempo, mehr Schaden). Kostet 1 **Fokus** (3 Speicher, lädt über Zeit und Treffer). **Kern-Puls:** Tipp auf den Kern, Schockwelle mit Rückstoß, 20 s Abklingzeit. Der Spieler hat in jeder Sekunde etwas zu tun und versteht es ohne Text.
-2. **Bauen wie im Roguelite-Shop.** Nach jeder Welle: kaufen, verschmelzen, neu würfeln, sperren, verkaufen. Jede Partie wird ein anderer Bau.
-3. **Wirtschaften lohnt sich.** Licht ist knapp. Wer früh in Wirtschaft steckt, ist später reich, aber jetzt schwach. Diese Spannung trägt jede Welle.
-4. **Schön und klar.** Neon-Linien auf dunklem Gitter (siehe `ART.md`). Wenig Text, große Zahlen, jede Wahl zeigt Vorher → Nachher.
+1. **Die Bahn ist die Waffe – und der Spieler lenkt sie.** In der Werkstatt legt Ziehen an einer Einheit ihre Bahn fest. In der Welle greift ein Finger die **nächste Einheit im Umkreis von 140 px** (man muss das Zeichen nicht treffen); die Zeit läuft mit 15 %, die neue Bahn ist als Linie sichtbar, Loslassen lenkt die Einheit und gibt ihr einen kurzen Schub. Kostet eine von drei Ladungen (sichtbar unter dem Kern, laden über Zeit und Treffer). **Kern-Puls:** Tipp auf den Kern, 20 s Pause.
+2. **Ein Weg zu wachsen.** Der Shop (Einheiten und Verstärkungen, alles mit Licht) und ein Baum (Punkte aus gesammeltem Licht). Sonst nichts.
+3. **Sparen lohnt sich.** Licht ist knapp; gespartes Licht bringt Zinsen. Das Spiel sagt es in einer Zeile.
+4. **Schön und klar.** Neon-Linien auf dunklem Gitter (siehe `ART.md`). Wenig Text, große Zahlen.
 5. **Hart, aber fair.** Der erste Sieg braucht mehrere Versuche. Niederlagen sind lesbar: Der Spieler weiß, wo der Kern getroffen wurde.
 
 ## Ablauf einer Partie
 
-- 20 Wellen, zusammen 20 bis 25 Minuten. Welle 1 dauert höchstens 25 s (viele schwache Gegner, ab Sekunde 3 ist etwas los), Welle 20 etwa 75 s.
-- **Schrittweise freischalten (erste Partie):** Werkstatt 1 nur zielen und starten; Shop ab Welle 2; Module und Level-up-Karten ab Welle 3; Baum ab Welle 5. Wette und Banden ab Partie 2. Kern-Wahl, Gefahr und Archiv nach dem ersten Sieg oder der dritten Partie; bis dahin zeigt der Titel nur „Spielen“. Die erste Partie wartet, bis der Spieler jede Geste einmal selbst gemacht hat.
-- **Kaufhilfe:** Jede Shop-Karte zeigt die Rolle der Einheit; in den Wellen 1–5 trägt ein Angebot die Marke „Passt“. Keine Karte hat mehr als 12 Wörter.
-- **Größe:** Einheiten 44 px, Läufer-Gegner 28 px Durchmesser (Feld 1200 × 840).
-- Welle 10: Boss. Welle 20: Endboss. Nach dem Sieg wahlweise **Endlos** weiter (Rekord je Kern).
-- Gegner kommen von allen vier Rändern und laufen zum Kern. Jeder Gegner am Kern kostet Integrität. Integrität 0 = verloren.
-- Gefühl: ausgewogen und fesselnd, nie überladen. Wellen 1–5 sind übersichtlich, aber nie leer (der Spieler schnippt ab der ersten Welle), ab Welle 12 dicht, aber immer lesbar. Höchstens etwa 250 Gegner gleichzeitig.
-- Tempo-Knopf 1× / 2×, Pause jederzeit, Autosave zwischen den Wellen und beim Verlassen.
-- Phasen: **Welle** → (Level-up-Karten, wenn verdient) → **Werkstatt** (Reiter: Shop · Baum · Aufstellung) → Knopf „Welle starten“.
+- 20 Wellen, zusammen 20 bis 25 Minuten. Welle 1 dauert höchstens 25 s, Welle 20 etwa 75 s. Welle 10: Boss. Welle 20: Endboss. Nach dem Sieg wahlweise **Endlos** weiter.
+- **Erste Partie, Schritt für Schritt:** Werkstatt 1 nur zielen und starten; Shop ab Welle 2; Verstärkungen ab Welle 3; Baum ab Welle 4. Kern-Wahl und Gefahr nach dem ersten Sieg oder der dritten Partie; bis dahin zeigt der Titel nur „Spielen“. Die erste Partie wartet, bis der Spieler jede Geste einmal gemacht hat.
+- Phasen: **Welle** → **Werkstatt** (ein Bildschirm) → „Welle starten“.
+- Tempo 1× / 2×, Pause jederzeit, Autosave zwischen den Wellen und beim Verlassen.
+
+## Werkstatt (ein Bildschirm)
+
+- **Links** deine Einheiten (6 Plätze, Sterne darunter) und darunter die Zeichen deiner Verstärkungen. **Mitte** 4 Angebote. **Rechts** die nächste Welle (Gegner-Zeichen mit Anzahl), „Neu“ (neue Angebote, Preis steigt), „Baum“ (leuchtet gold bei einem freien Punkt) und groß „Welle starten“ – immer an derselben Stelle unten rechts.
+- **Eine Karte zeigt nur:** Zeichen, Name, einen Satz Wirkung, Preis. Keine Marken, keine Tabellen.
+- **Tipp auf eine Karte** zeigt darüber die Zahlen (vorher → nachher), wie man die Einheit lenkt, und „Kaufen“. Ein zweiter Tipp auf die Karte kauft auch.
+- **Tipp auf eine eigene Einheit** zeigt ihre Zahl und „Verkaufen“ (die Hälfte zurück; die letzte Einheit bleibt).
+- Über der Werkstatt steht in einer Zeile, was die letzte Welle brachte: „+21 Licht“, „+3 Licht Zinsen – spar, dann bekommst du mehr“, „+1 Baum-Punkt“.
+- Alles passt bei 1180 × 660 (Safari mit Tab-Leiste), 1180 × 820 und 1366 × 1024 ganz auf den Bildschirm.
 
 ## Einheiten
 
-- Höchstens **6 Plätze**. Zwei gleiche Einheiten gleicher Stufe **verschmelzen** zur nächsten Stufe (I → II → III → IV). Stufe IV schaltet die Spezialwirkung des Typs frei.
-- Jeder Typ hat eine feste Bahn-Art und eine eigene Schadens-Art. Ziel für v0.9: **12 Typen**. Richtwerte, Feinheiten setzt die Balance:
+- Höchstens **6 Plätze**. Kaufst du eine Einheit, die du schon hast, wird sie **stärker: ★ → ★★ → ★★★ → ★★★★** (etwa doppelt so stark je Stern). ★★ kostet eine Einheit, ★★★ zwei, ★★★★ vier. ★★★★ bringt die Spezialwirkung.
+- **8 Typen, jeder klar verschieden, jeder lenkbar:**
 
-| Typ | Bahn | Schaden | Rolle |
+| Typ | Bahn | Wirkung | Lenken (ziehen) |
 |---|---|---|---|
-| Läufer | Abpraller: gerade, prallt am Rand ab | Rammen | billig, schnell |
-| Spurleger | Abpraller | Lichtwand hinter sich, brennt Gegner | Fläche sperren |
-| Splitter | Abpraller | bei jedem Abprall Fächer aus Splittern | Rand-Kontrolle |
-| Schütze | langsamer Abpraller | feuert auf den nächsten Gegner | verlässlich |
-| Orbiter | Kreis um den Kern | Rammen | letzter Schutz |
-| Pulsar | Kreis um den Kern | Schockwelle alle paar Sekunden | Schwärme |
-| Pendler | Linie durch die Mitte, hin und her | Rammen mit hohem Tempo | eine Achse halten |
-| Lanze | Pendler auf der Diagonale | Strahl nach vorn, durchdringt | Reihen |
-| Weber | Achter-Bahn um den Kern | Lichtfaden zwischen sich und Kern schneidet | Nahfeld |
-| Jäger | halb frei, lenkt begrenzt zu Gegnern | Rammen | Ausreißer fangen |
-| Anker | driftet sehr langsam | Feld, das Gegner bremst | Zeit kaufen |
-| Sammler | Abpraller | schwach, sammelt Licht im weiten Umkreis, +Licht | Wirtschaft |
+| Läufer | Abpraller | rammt | Richtung |
+| Schütze | langsamer Abpraller | schießt auf den nächsten Gegner | Richtung |
+| Spurleger | Abpraller | Lichtwand, die brennt | Richtung |
+| Orbiter | Kreis um den Kern | rammt | nach außen/innen = Kreis, seitlich = Drehrichtung |
+| Pulsar | weiter Kreis | Schockwellen | wie Orbiter |
+| Pendler | Linie durch den Kern | rammt sehr schnell | dreht die Linie |
+| Weber | Acht um den Kern | Faden zum Kern schneidet | dreht die Acht |
+| Anker | steht fast still | Feld bremst Gegner | versetzt ihn |
 
-- **Einfluss auf die Bahn kommt über Käufe** (Wahl von Mauritz: alle vier Wege):
-  1. **Winkel und Start wählen:** Die Richtung jeder Einheit setzt der Spieler von Anfang an durch Ziehen (M1). Der Baum-Knoten „Leitstand“ gibt je Stufe für 2 Plätze zusätzlich den Startpunkt frei (Reiter „Aufstellung“) und verlängert die Bahn-Vorschau um 2 Abpraller; früher: Startpunkt und Richtung per Ziehen setzt.
-  2. **Bahn-Form ändern:** Module wie „Kurve“ (Bahn krümmt sich), „Zielsuche“ (lenkt leicht zu Gegnern), „Enger Orbit“ / „Weiter Orbit“, „Innenring“ (Abpraller prallen zusätzlich an einem Ring um den Kern ab).
-  3. **Abprall-Effekte:** bei jedem Abprall Schockwelle, Tempo-Schub, Teilung in zwei kleine Kopien für kurze Zeit, Schadens-Stapel bis zum nächsten Treffer, +1 Licht.
-  4. **Banden:** kaufbare Spiegelwände. Der Spieler stellt sie im Reiter „Aufstellung“ ins Feld (drehen in 15°-Schritten). Einheiten prallen daran ab, Gegner laufen darum herum. Höchstens 4.
+- Gestrichen in v0.12 (zu ähnlich): Splitter, Lanze, Jäger, Sammler. Alte Spielstände bekommen den nächsten Typ.
 
-## Module (Gegenstände)
+## Verstärkungen (12)
 
-- Ziel v0.9: **40 oder mehr**. Keine Platz-Grenze. Stufen: gewöhnlich, selten, episch, legendär (späte Wellen bieten höhere Stufen häufiger).
-- Jedes Modul hat **einen Vorteil und oft einen Preis** („+25 % Tempo aller Abpraller, −10 % Schaden“). Reine Plus-Module sind klein.
-- Schlagworte verbinden Module und Einheiten zu Bauten: *Abprall*, *Spur*, *Orbit*, *Schuss*, *Licht* (Wirtschaft), *Kern*. Der Shop zeigt, wie viele Teile eines Schlagworts der Spieler schon hat. Sets geben Boni bei 2 / 4 / 6 Teilen.
+Je eine einfache Wirkung ohne Haken, kein Platz nötig: Wucht, Federn, Prallwelle (Abpraller) · Glut (Lichtwände) · Schwung (Kreise) · Hohlspitze, Schnellfeuer (Schüsse) · Panzer, Schild, Dornen, Letztes Licht (Kern, Letztes Licht ab Welle 8) · Magnet (Licht).
 
-## Wirtschaft (Wunsch von Mauritz: viel, kreativ)
+## Baum
 
-- **Eine Währung: Licht.** Gegner lassen Licht-Splitter fallen. Einheiten sammeln sie beim Überfahren ein (die Bahn zählt also doppelt). Am Ende der Welle zieht der Kern den Rest ein, aber nur zur Hälfte.
-- **Zinsen:** nach jeder Welle +1 Licht je 10 gespartes Licht, Deckel 5. Baum und Module heben Satz und Deckel.
-- **Anlagen (Module mit Schlagwort *Licht*):** Dynamo (+Licht je 20 Abpraller), Prämie (+Licht für eine Welle ohne Kern-Schaden), Sparbuch (höherer Zins-Deckel), Recycler (Verkauf zum vollen Preis), Hehler (ein Angebot je Shop zum halben Preis, aber Neu-Würfeln kostet mehr), Kredit (sofort 40 Licht, dafür 10 Wellen lang −6), Aktie (kaufen, Wert schwankt je Welle um −20 bis +35 %, jederzeit verkaufen).
-- **Wette vor der Welle:** Der Spieler darf die nächste Welle verschärfen („+30 % Gegner“ oder „Elite dabei“) und bekommt dafür +50 % Licht aus dieser Welle. Eine echte Wahl in jeder Werkstatt.
-- **Shop:** 4 Angebote (Einheiten und Module gemischt). Neu würfeln kostet steigend, je Welle zurückgesetzt. Ein Angebot sperren. Verkauf bringt 50 %. Preise steigen mit der Welle (Teuerung).
-- **Fähigkeitsbaum in der Partie:** drei Äste, je 8 Knoten mit je bis zu 3 Stufen, bezahlt mit Licht, steigende Preise.
-  - **Bahn:** Leitstand, Tempo, Banden-Plätze, Abprall-Kraft, Innenring, Sammel-Radius.
-  - **Kraft:** Schaden, Feuerrate, Spur-Dauer, Kern-Integrität, Kern-Schild, Verschmelz-Rabatt.
-  - **Wirtschaft:** Zins-Satz, Zins-Deckel, Shop-Rabatt, fünftes Angebot, günstiges Würfeln, Nachlese (Rest am Wellen-Ende zu 100 %), Wett-Bonus.
-  - Der Baum ist als Baum sichtbar (Pfade, Sperren, Preis, Vorher → Nachher).
-- **Level-up:** Eingesammeltes Licht zählt zugleich als Erfahrung. Je Level nach der Welle **1 aus 3 Werte-Karten**, kostenlos. Schnell: ein Tipp.
-- Ziel der Balance: Licht ist immer knapper als die Wünsche. Am Ende einer Sieg-Partie bleiben unter 30 Licht übrig.
+- Drei Äste × vier Knoten, von oben nach unten: **Kraft** (+10 % Schaden, +15 % Feuerrate, Lichtwände +30 % Brand, +15 % Schaden), **Tempo** (+10 % Tempo, Sammelt Licht 50 % weiter, Lenken lädt 50 % schneller, Kern-Puls lädt 30 % schneller), **Kern** (Kern hält 15 mehr aus, +2 Licht nach jeder Welle, Zinsen bis 10 statt 5, Kern blockt 1 Treffer je Welle).
+- **Punkte:** Gesammeltes Licht ist zugleich Erfahrung (dünne Linie unter dem Licht-Zähler). Jede volle Linie gibt am Wellen-Ende einen Punkt. Ein Punkt = ein Knoten. Etwa 6–7 Punkte je Partie: Man wählt.
+
+## Wirtschaft (im Hintergrund)
+
+- **Eine Währung: Licht.** Gegner lassen Licht fallen, Einheiten sammeln es auf ihrer Bahn. Am Ende der Welle zieht der Kern den Rest zur Hälfte ein.
+- **Zinsen:** +1 Licht je 10 gespartes Licht, höchstens 5 je Welle (Baum: 10).
+- Preise steigen leise mit der Welle. Neue Angebote kosten 2, dann jedes Mal 1 mehr (je Welle zurückgesetzt).
+- Gestrichen in v0.12: Level-up-Karten, Schlagworte und Sets, Wette, Kredit, Aktie, Hehler, Sperren, Spiegelwände, Innenring, Leitstand, Seltenheit, Archiv mit Kern-Splittern.
 
 ## Gegner
 
@@ -80,18 +73,17 @@ Du verteidigst einen leuchtenden Kern in der Mitte des Bildschirms mit bis zu se
 - Boss Welle 10: „Rammbock“ – läuft in geraden Stößen von Rand zu Rand, ruft Schwärme. Boss Welle 20: „Gegen-Kern“ – eigener Kern mit eigenen Orbitern, schrumpft die Spielfläche in Stufen.
 - Die Vorschau in der Werkstatt zeigt die Gegner-Typen der nächsten Welle als Icons mit Richtung (welcher Rand).
 
-## Kerne, Dauer-Fortschritt, Gefahr
+## Kerne und Gefahr
 
-- **6 Kerne** (wie Charaktere): starker Vorteil, klarer Nachteil. Zwei sind frei, vier werden durch Siege und Erfolge frei. Beispiele: *Prisma* (ausgewogen), *Pendel* (nur Pendler und Lanzen im Shop, +60 % Tempo), *Magnet* (doppelter Sammel-Radius, −20 % Schaden), *Bankhaus* (doppelte Zinsen, 4 statt 6 Plätze), *Spiegel* (2 Banden gratis, Orbiter verboten), *Glutkern* (Kern schießt selbst, Integrität halbiert).
-- **Dauer-Fortschritt („Archiv“):** Jede Partie bringt Kern-Splitter (mehr für spätere Wellen und höhere Gefahr). Im Archiv kauft der Spieler kleine dauerhafte Boni (höchstens +10 bis +15 % je Wert) und neue Angebote für den Shop. Das Spiel bleibt auch mit vollem Archiv hart.
-- **Gefahrstufen 0–5:** Nach dem ersten Sieg mit einem Kern öffnet Stufe 1 usw. Jede Stufe bringt eine Zusatzregel (mehr Elite, teurerer Shop, schnellere Gegner, zweiter Boss …). Das Menü zeigt je Kern die höchste geschaffte Stufe.
-- **Schwierigkeit (Wahl von Mauritz: hart):** Gefahr 0 ist für einen neuen Spieler in 3 bis 6 Versuchen schaffbar. Schranken als Bot-Tests: Der passive Bot (kauft nichts) fällt bis Welle 6. Der Zufalls-Bot fällt vor Welle 15. Der gute Bot gewinnt Gefahr 0 knapp (Integrität unter 40 %) und verliert Gefahr 3.
+- **6 Kerne** (wie Charaktere): ein Vorteil, ein Nachteil. Zwei sind frei, vier öffnen sich durch Erfolge: *Prisma* (ausgewogen), *Magnet* (doppelte Sammel-Weite, −15 % Schaden), *Pendel* (zwei Pendler, +60 % Tempo, der Rest schwächer), *Bankhaus* (doppelte Zinsen, 4 Plätze), *Spiegel* (Abpraller +30 %, keine Kreise), *Glutkern* (Kern schießt, halbe Stärke).
+- **Gefahr 0–5:** Ein Sieg öffnet die nächste Stufe; jede Stufe bringt eine Regel (mehr Elite, teurer, schneller, zäher, zweiter Boss).
+- **Schranken als Bot-Tests:** Der passive Bot fällt bis Welle 5. Der Zufalls-Bot gewinnt nie. Der gute Bot mit Händen gewinnt etwa die Hälfte auf Gefahr 0, höchstens die Hälfte auf Gefahr 3, (fast) nie auf Gefahr 5.
 
 ## Bedienung und Format
 
-- iPad im Querformat (1180 × 820 und 1366 × 1024), Touch. In der Welle: Einheit berühren und ziehen (Schnippen), Tipp auf den Kern (Kern-Puls), Tempo, Pause. In der Werkstatt: an einer Einheit ziehen (Zielen), tippen (kaufen, wählen). Fang-Feld um eine Einheit ≥ 60 px. Tap-Ziele ≥ 44 px.
-- Geführte erste Partie: je ein kurzer Satz und ein Ring, der die Geste zeigt, direkt am Objekt – Zielen, Welle starten, Schnippen, Kern-Puls, Shop, Module, Baum. Das Spiel wartet auf die Geste.
-- Deutsch. Kein Audio. Keine Namen oder Figuren aus fremden Werken.
+- iPad quer (1180 × 660 in Safari mit Tab-Leiste, 1180 × 820, 1366 × 1024) und iPhone quer, Touch. Tap-Ziele ≥ 44 px.
+- Geführte erste Partie: je ein kurzer Satz und ein Ring, der die Geste zeigt – Zielen, Welle starten, Lenken, Kern-Puls, Shop, Baum.
+- Deutsch. Erzeugte Klänge erlaubt (mit Stumm-Schalter). Keine Namen oder Figuren aus fremden Werken.
 
 ## Technik (zusätzlich zu `CLAUDE.md`)
 
@@ -108,3 +100,4 @@ Du verteidigst einen leuchtenden Kern in der Mitte des Bildschirms mit bis zu se
 - v0.5 Baum, Wirtschaft komplett, Aufstellung und Banden, 8 Einheiten, 25 Module.
 - v0.7 12 Einheiten, 40 Module, 10 Gegner, Endboss, Kerne, Archiv, Gefahrstufen.
 - **v0.9** Politur: Optik und Spielgefühl nach `ART.md`, geführte erste Partie, Balance-Schranken grün, 60 FPS, keine bekannten Fehler.
+- **v0.12** Aufräumen: eine Werkstatt, ein Fortschritts-System (Shop + Baum), 8 Einheiten, alle lenkbar, 12 Verstärkungen.

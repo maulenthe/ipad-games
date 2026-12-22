@@ -2,19 +2,18 @@
 
 ## Jetzt
 
-**Übergabenotiz (RG-Lead, 20.12., M1):** v0.11.0 „Ich spiele“. Neu: Zielen in der Werkstatt (`place` für jede Einheit, `sim/place.js`), Schnippen und Kern-Puls in der Welle (`sim/play.js`: `grab`, `flick`, `drop`, `pulse` über `applyAction`), Zeitlupe als Faktor im Sim-Schritt (`rt.pace`, `rt.clock` in `step()`; das Bild blendet mit `rt.clock`).
-Erste Partie: `state.intro` + `unlocked(state, was)` (`CONFIG.intro`); Titel: `menuOpen(meta)`. Gesten-Lektionen (`lesson()` in `main.js`) halten die Welle an, bis der Spieler schnippt bzw. den Kern-Puls zündet. Kaufhilfe: `fitOffer` (`sim/shop.js`). Endbild: `stats.leak` (12 Rand-Abschnitte), `stats.by`. `SAVE_VERSION` 8.
-Balance (32 Seeds, Bot `goodBot` + `pilot` = eine Geste je 1,5 s): passiv fällt W4; nur schnippen ohne Kauf W6–8; guter Bot mit Händen 16/32, ohne Hände 5/32; Gefahr 3: 4/12, Gefahr 5: 0/12. Hebel: `hpGrowth2`, `speedGrowth`, `flick.dmg`, `focus.perSecond`.
-Offen: Siege sind noch nicht knapp (Median 78 Integrität) → RG-016. Zielen/Schnippen nur in Chromium mit künstlichen Touch-Ereignissen geprüft, nicht am iPad → RG-015. Kein Ton (kommt als eigenes Paket).
-Tests: `node --test "games/ricochet-grid/tests/*.test.js"` (40 s), Abnahme-Skript siehe Bericht.
+**Übergabenotiz (RG-Lead, 22.12., v0.12 Aufräumen):** Ein Fortschritt: Shop (`sim/shop.js`: Sterne über `starTarget`, Preis = Preis × `tier.cost`) und Baum (`sim/tree.js`: 3 × 4 Knoten, `state.points` aus `xp`/`levelCost` in `nextWave`). Lenken für alle Einheiten: `steerUnit(u, x, y, wave)` in `sim/place.js` (Werkstatt `place`, Welle `flick {x, y}`); `render.js` zeichnet die neue Bahn über eine gelenkte Kopie (`steered`, `tracePath`).
+UI: `#ui` deckt das ganze Fenster; Werkstatt = ein Dock (`ui.shop`), Leiste darüber (`infoStrip`: Karte, Einheit oder Wellen-Bilanz), Baum als Overlay (`ui.tree`). Greifen: nächste Einheit im Umkreis `CONFIG.flick.catch` = 140 Bildschirm-px, Ziehen ist relativ (Ziel = Einheit + Fingerweg). `SAVE_VERSION` 9 (`to9` in `migrate.js`).
+Balance (32 Seeds): passiv W4, nur Hände W7–8, Zufall 0 Siege (4 über W14, max W20), guter Bot + Hände 17/32 (Median Kern 81), ohne Hände 4/32. Hebel: `hpGrowth2` 0,034, `CONFIG.level`, Baum-Werte. Gefahr 5: 0/12.
+Offen: Gefühl des Greifens am iPad (RG-015); iPhone quer nur in Chromium geprüft; Ton (RG-017).
+Tests: `node --test "games/ricochet-grid/tests/*.test.js"` (32 s), `node scripts/shots.mjs ricochet-grid --vp 1180x660`.
 
-- RG-015 Gefühl am iPad: Fang-Feld (90 Feld-px), Zeitlupe 15 %, kürzester Zug 26 px, Finger verdeckt die Einheit? Nach Rückmeldung von Mauritz einstellen (`CONFIG.flick`)
+- RG-015 Gefühl am iPad: Fang-Feld (140 Bildschirm-px), Zeitlupe 15 %, kürzester Zug 22 px, Finger verdeckt die Einheit? Nach Rückmeldung von Mauritz einstellen (`CONFIG.flick`)
 - RG-016 Siege knapper machen (Median unter 50 Integrität), Gefahr 1–5 für Spieler mit Händen neu staffeln
 - RG-017 Ton (erzeugte Klänge): Abprall, Schnipp, Kern-Puls, Treffer – eigenes Paket, Regel „kein Audio“ ist für RG aufgehoben (Gesellschafter 20.12.)
-- RG-018 Radius von Orbiter und Pulsar beim Zielen einstellbar (heute: Lage auf dem Ring)
 - RG-006 Bildrate am iPad messen (Welle 18–20, Endlos ab Welle 25); bei unter 60 FPS: Bloom-freie Sprites für Schwarm, Wände als ein Pfad je Einheit
 - RG-007 Balance nach der ersten Rückmeldung von Mauritz (Gefahr 0 in 3–6 Versuchen?), Bot je Kern
-- RG-008 Werkstatt: Wörter je Bild unter 60 halten (Stand: 53 in Welle 1, 57 in Welle 2)
+- RG-008 Werkstatt: höchstens 40 Wörter (Stand v0.12: 34–36, Smoke prüft es)
 
 ## Ideen
 

@@ -4,12 +4,12 @@ import { createLoop } from './engine/loop.js';
 import { createSaver } from './engine/save.js';
 import { createState, makeUnit } from './sim/state.js';
 import { applyAction } from './sim/actions.js';
-import { recalc, placeable } from './sim/mods.js';
-import { respaceOrbit, mergeTarget, boardBlock } from './sim/shop.js';
+import { recalc } from './sim/mods.js';
+import { respaceOrbit, starTarget, boardBlock } from './sim/shop.js';
 import { step, beginWave } from './sim/step.js';
 import { setEmitter } from './sim/events.js';
-import { finishRun, coreOpen, dangerOpen, buyArchive, menuOpen } from './sim/meta.js';
-import { createRenderer, HANDLE } from './render.js';
+import { finishRun, coreOpen, dangerOpen, menuOpen } from './sim/meta.js';
+import { createRenderer } from './render.js';
 import { createFx } from './fx.js';
 import { createUi } from './ui.js';
 
@@ -19,18 +19,18 @@ const fx = createFx();
 const saver = createSaver(CONFIG.save.slug);
 setEmitter(fx.on);
 
-const meta = saver.loadMeta();        // lasting progress: archive, open cores, records
+const meta = saver.loadMeta();        // lasting progress: open cores, records
 const pick = { ...meta.last };        // core and danger level of the next run
-const NONE = { gain: 0, cores: [], danger: -1, record: false };
+const NONE = { cores: [], danger: -1, record: false };
 let state = null;
 let mode = 'title';      // title | game
 let speed = 1, paused = false, time = 0, lastFrame = performance.now(), endTimer = 0, slowFrames = 0;
-// What the workshop shows: selected unit (id), tab, selected module (index).
-const view = { shop: false, selected: null, tab: 'shop', module: -1, node: 'tempo', guide: false,
-  say: null,     // guided first run, workshop: { text, to: 'unit' | 'start' | 'card' | 'tab-tree' | 'tab-loadout' }
+// What the workshop shows: the selected unit (id) or the selected offer (index), the tree.
+const view = { shop: false, selected: null, offer: -1, tree: false, guide: false,
+  say: null,     // guided first run, workshop: { text, to: 'unit' | 'start' | 'card' | 'tree' }
   step: '',      // guided first run, wave: the gesture the wave waits for ('flick' | 'pulse' | '')
-  flick: null,   // a flick in the making: { id, x, y (finger, field px), ok }
-  aim: null,     // workshop: where the finger is while it aims a unit
+  flick: null,   // a steer in the making: { id, x, y (target, field px), ok }
+  aim: null,     // workshop: where the target is while the finger aims a unit
   hint: null };  // a ring that shows a gesture: { x0, y0, x1, y1 }
 const teach = { aim: true, flick: true, pulse: true }; // gestures the player has made once (the first run waits for each)
 const CX = CONFIG.field.w / 2, CY = CONFIG.field.h / 2, HINT = { x0: 0, y0: 0, x1: 0, y1: 0 };
@@ -51,7 +51,7 @@ function demoState() {
 
 function toTitle() {
   clearTimeout(endTimer);
-  mode = 'title'; paused = false; speed = 1; fx.thin = false; view.selected = null;
+  mode = 'title'; paused = false; speed = 1; fx.thin = false; view.selected = null; view.offer = -1; view.tree = false;
   fx.reset();
   state = demoState();
   ui.setMode('title');
@@ -69,17 +69,17 @@ function startGame(loaded) {
     meta.last = { ...pick };
     saver.saveMeta(meta);
   }
-  state = loaded ?? createState((Math.random() * 1e9) | 0, { core: pick.core, danger: pick.danger, archive: meta.archive, intro: meta.runs === 0 });
+  state = loaded ?? createState((Math.random() * 1e9) | 0, { core: pick.core, danger: pick.danger, intro: meta.runs === 0 });
   view.guide = state.intro; // the first run opens the game step by step: the player makes every gesture once
   teach.aim = teach.flick = teach.pulse = !state.intro || state.wave > 1;
   view.step = ''; view.flick = null; view.hint = null;
   ui.clear();
   if (state.phase === 'won') { ui.setMode('end'); ui.end(state, NONE); } // a won run waits for "Endlos" or a new run
-  else if (state.phase === 'level') enterLevel(); else enterShop();
+  else enterShop();
 }
 
 function enterShop() {
-  view.selected = null; view.module = -1; view.tab = 'shop';
+  view.selected = null; view.offer = -1; view.tree = false;
   saver.save(state);
   ui.clear();
   showShop(true);
@@ -91,14 +91,13 @@ function showShop(fresh) {
   const G = CONFIG.guide, I = CONFIG.intro, w = state.wave;
   view.say = !view.guide ? null
     : w < I.shop ? (teach.aim ? { text: G.go, to: 'start' } : { text: G.aim, to: 'unit' })
-      : w === I.shop && state.units.length < 2 ? { text: G.shop, to: 'card' }
-        : w === I.mods && !state.modules.length ? { text: G.mods, to: 'tab-loadout' }
-          : w === I.tree && !Object.keys(state.tree).length ? { text: G.tree, to: 'tab-tree' } : null;
+      : w === I.shop && state.units.length < 2 && view.offer < 0 ? { text: G.shop, to: 'card' }
+        : w >= I.tree && state.points > 0 && !Object.keys(state.tree).length ? { text: G.tree, to: 'tree' } : null;
   ui.shop(state, view, fresh);
 }
 
 /**
- * Guided first run: the wave stands still until the player has made the gesture it is about – one flick, one core pulse.
+ * Guided first run: the wave stands still until the player has made the gesture it is about – one steer, one core pulse.
  * Returns the gesture it waits for, or ''.
  */
 function lesson() {
@@ -127,62 +126,50 @@ function lesson() {
   return want;
 }
 
-function enterLevel() {
-  saver.save(state);
-  ui.setMode('level', speed);
-  ui.level(state);
-}
-
 function dispatch(action) {
   const ok = applyAction(state, action);
   if (ok && action.type !== 'startWave') saver.save(state); // a save always holds the workshop before a wave
   return ok;
 }
 
-function act(name, arg, el) {
+/** Buys offer `i`; the card flies to its slot. */
+function buyOffer(i) {
+  const card = document.querySelector(`.card[data-arg="${i}"]`), from = card?.getBoundingClientRect(), html = card?.innerHTML;
+  const offer = state.shop.offers[i], twin = offer?.kind === 'unit' ? starTarget(state, offer.type) : null;
+  if (!dispatch({ type: 'buy', i })) { if (offer && !offer.sold && boardBlock(state, offer) === 'slots') ui.deny(); return; }
+  const slot = offer.kind === 'mod' ? -1 : twin ? state.units.indexOf(twin) : state.units.length - 1;
+  if (twin) fx.merge(slot, true);
+  view.offer = -1;
+  showShop(false);
+  if (from) ui.flyToSlot(from, html, slot);
+}
+
+function act(name, arg) {
   switch (name) {
     case 'new': if (!coreOpen(meta, pick.core)) break; saver.clear(); startGame(null); break;
-    // Title: core and danger of the next run, the archive.
+    // Title: core and danger of the next run.
     case 'core': pick.core = arg; pick.danger = Math.min(pick.danger, coreOpen(meta, arg) ? dangerOpen(meta, arg) : 0); ui.title(!!saver.load(), meta, pick); break;
     case 'danger': if (arg <= dangerOpen(meta, pick.core)) { pick.danger = arg; ui.title(!!saver.load(), meta, pick); } break;
-    case 'archive': ui.archive(meta); break;
-    case 'buyArchive': if (buyArchive(meta, arg)) { saver.saveMeta(meta); ui.archive(meta); } break;
-    case 'back': ui.title(!!saver.load(), meta, pick); break;
-    case 'endless':
-      if (!dispatch({ type: 'endless' })) break;
-      if (state.phase === 'level') enterLevel(); else enterShop();
-      break;
+    case 'endless': if (dispatch({ type: 'endless' })) enterShop(); break;
     case 'resume': startGame(saver.load()); break;
     case 'quit': toTitle(); break;
     case 'reload': location.reload(); break;
-    case 'buy': {
-      const from = el?.getBoundingClientRect(), html = el?.innerHTML, offer = state.shop.offers[arg];
-      const twin = offer?.kind === 'unit' ? mergeTarget(state, offer.type) : null, tier = twin ? twin.tier : 0;
-      if (!dispatch({ type: 'buy', i: arg })) { if (offer && !offer.sold && boardBlock(state, offer) === 'slots') ui.deny(); break; }
-      const slot = offer.kind === 'mod' ? -1 : twin ? state.units.indexOf(twin) : state.units.length - 1;
-      if (twin) fx.merge(slot, twin.tier > tier);
-      showShop(false);
-      if (from) ui.flyToSlot(from, html, slot);
+    // A tap on a card shows what it brings; a second tap (or "Kaufen") buys it.
+    case 'offer':
+      if (view.offer === arg) { buyOffer(arg); break; }
+      view.offer = arg; view.selected = null; showShop(false);
       break;
-    }
-    case 'sell': if (dispatch({ type: 'sell', id: arg })) { view.selected = null; ui.shop(state, view, false); } break;
-    case 'sellModule': if (dispatch({ type: 'sellModule', i: arg })) { view.module = -1; ui.shop(state, view, false); } break;
-    case 'reroll': if (dispatch({ type: 'reroll' })) showShop(true); break;
-    case 'lock': if (dispatch({ type: 'lock', i: arg })) ui.shop(state, view, false); break;
-    case 'wager': if (dispatch({ type: 'wager', on: !state.wager })) ui.shop(state, view, false); break;
-    case 'select': view.selected = view.selected === arg ? null : arg; view.module = -1; ui.shop(state, view, false); break;
-    case 'module': view.module = view.module === arg ? -1 : arg; view.selected = null; ui.shop(state, view, false); break;
-    case 'tab': view.tab = arg; view.module = -1; showShop(false); break;
-    case 'node': view.node = arg; ui.shop(state, view, false); break;
-    case 'upgrade': if (dispatch({ type: 'tree', id: arg })) showShop(false); break;
-    case 'pick':
-      if (!dispatch({ type: 'pick', i: arg })) break;
-      if (state.phase === 'level') ui.level(state); else enterShop();
-      break;
+    case 'buy': buyOffer(arg); break;
+    case 'sell': if (dispatch({ type: 'sell', id: arg })) { view.selected = null; showShop(false); } break;
+    case 'reroll': if (dispatch({ type: 'reroll' })) { view.offer = -1; showShop(true); } break;
+    case 'select': view.selected = view.selected === arg ? null : arg; view.offer = -1; showShop(false); break;
+    case 'tree': view.tree = true; ui.tree(state); break;
+    case 'node': if (dispatch({ type: 'tree', id: arg })) ui.tree(state); break;
+    case 'closeTree': view.tree = false; ui.clear(); showShop(false); break;
     case 'start':
       if (view.guide && !teach.aim) break; // first run: aim once before the first wave
       if (!dispatch({ type: 'startWave' })) break;
-      view.selected = null; view.hint = null;
+      view.selected = null; view.offer = -1; view.hint = null;
       ui.say(null);
       ui.setMode('wave', speed);
       ui.banner(state);
@@ -200,8 +187,7 @@ function phaseChanged() {
   view.flick = null; view.hint = null; view.step = '';
   if (mode === 'title') { beginWave(state); return; }
   if (state.phase === 'shop') { enterShop(); return; }
-  if (state.phase === 'level') { enterLevel(); return; }
-  // The run is over (or won): its core splinters go to the archive at once. A won run stays saved – it may go on.
+  // The run is over (or won). A won run stays saved – it may go on.
   const result = finishRun(meta, state);
   saver.saveMeta(meta);
   if (state.phase === 'won') saver.save(state); else saver.clear();
@@ -211,7 +197,7 @@ function phaseChanged() {
 
 const loop = createLoop({
   tickRate: CONFIG.tickRate,
-  getSpeed: () => (paused ? 0 : state.rt.held >= 0 ? 1 : speed), // a flick is aimed at normal speed
+  getSpeed: () => (paused ? 0 : state.rt.held >= 0 ? 1 : speed), // a steer is aimed at normal speed
   update() {
     if (state.phase !== 'wave' || fx.freeze > 0) return;
     if (mode === 'game' && lesson()) return;
@@ -245,76 +231,66 @@ function resize() { renderer.resize(); ui.layout(renderer.view); }
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', resize);
 
-// The field under the finger. Workshop: dragging at a unit aims it (the path follows the finger); a tap selects it.
-// In the tab "Aufstellung" the player also moves the units the Leitstand has freed and the mirror walls (a tap turns
-// a wall by one step). Wave: touching a unit and dragging is a flick (time slows while the finger holds), a tap
-// on the core fires the core pulse.
-let grab = null; // { kind: 'turn' | 'unit' | 'aim' | 'band' | 'none', id, i, x, y, moved }
+// The field under the finger. A finger takes the nearest unit within reach (CONFIG.flick.catch, screen px) – it does
+// not have to hit the sign. Dragging moves a target point with the finger, starting at the unit: the unit is steered
+// towards that point (sim/place.js). Workshop: that is its start; a tap selects it. Wave: time slows while the finger
+// holds, letting go steers the unit and gives it a push; a tap on the core fires the core pulse.
+let grab = null; // workshop: { id, x, y (finger down), ux, uy (unit there), moved }
 function fieldPoint(e) {
   const v = renderer.view;
   return { x: (e.clientX - v.x) / v.scale, y: (e.clientY - v.y) / v.scale };
 }
-function nearestUnit(p, reach) {
+const reach = (px) => px / renderer.view.scale; // screen px -> field px
+function nearestUnit(p, r) {
   let best = null;
-  for (const u of state.units) { const d = Math.hypot(u.x - p.x, u.y - p.y); if (d < reach) { reach = d; best = u; } }
+  for (const u of state.units) { const d = Math.hypot(u.x - p.x, u.y - p.y); if (d < r) { r = d; best = u; } }
   return best;
 }
 function waveDown(p) {
-  const core = Math.hypot(p.x - CX, p.y - CY), u = view.step === 'pulse' ? null : nearestUnit(p, CONFIG.flick.catch);
-  if (core < CONFIG.core.r + (u ? 12 : 44)) { // the core itself always wins; around it, a unit in reach goes first
+  const core = Math.hypot(p.x - CX, p.y - CY), u = view.step === 'pulse' ? null : nearestUnit(p, reach(CONFIG.flick.catch));
+  // The core itself wins when the finger is on it; around it, a unit in reach goes first.
+  if (core < CONFIG.core.r + (u && Math.hypot(u.x - p.x, u.y - p.y) < core ? 4 : 44)) {
     if (view.step !== 'flick' && applyAction(state, { type: 'pulse' })) teach.pulse = true;
     return;
   }
   if (!u) return;
   if (!applyAction(state, { type: 'grab', id: u.id })) { fx.denied = 0; return; }
-  view.flick = { id: u.id, x: p.x, y: p.y, ok: false };
+  view.flick = { id: u.id, x: u.x, y: u.y, ok: false, x0: p.x, y0: p.y };
 }
 canvas.addEventListener('pointerdown', (e) => {
-  if (mode !== 'game' || paused) return;
+  if (mode !== 'game' || paused || view.tree) return;
   const p = fieldPoint(e);
   try { canvas.setPointerCapture(e.pointerId); } catch { /* a pointer that is already gone */ }
   if (state.phase === 'wave') { waveDown(p); return; }
   if (state.phase !== 'shop') return;
-  grab = { kind: 'none', id: null, i: -1, x: p.x, y: p.y, moved: false };
-  if (view.tab === 'loadout') {
-    const i = state.bands.findIndex(b => Math.hypot(b.x - p.x, b.y - p.y) < 40);
-    if (i >= 0) { grab.kind = 'band'; grab.i = i; }
-    else {
-      for (let k = 0; k < Math.min(placeable(state), state.units.length); k++) {
-        const u = state.units[k], path = CONFIG.units[u.type].path;
-        const aim = path === 'bounce' && Math.hypot(u.x + Math.cos(u.ha) * HANDLE - p.x, u.y + Math.sin(u.ha) * HANDLE - p.y) < 34;
-        if (aim || Math.hypot(u.x - p.x, u.y - p.y) < 44) { grab.kind = aim ? 'aim' : 'unit'; grab.id = u.id; break; }
-      }
-    }
-  }
-  if (grab.kind === 'none') { const u = nearestUnit(p, CONFIG.aim.catch); if (u) { grab.kind = 'turn'; grab.id = u.id; } }
+  const u = nearestUnit(p, reach(CONFIG.aim.catch));
+  grab = { id: u ? u.id : null, x: p.x, y: p.y, ux: u ? u.x : 0, uy: u ? u.y : 0, moved: false };
 });
 canvas.addEventListener('pointermove', (e) => {
   const p = fieldPoint(e);
-  if (view.flick) { // the arrow is the finger: nothing eases, nothing lags
-    const u = state.units.find(o => o.id === view.flick.id);
-    view.flick.x = p.x; view.flick.y = p.y;
-    view.flick.ok = !!u && Math.hypot(p.x - u.x, p.y - u.y) >= CONFIG.flick.min;
+  if (view.flick) { // the target is the finger, shifted onto the unit: nothing eases, nothing lags
+    const f = view.flick, u = state.units.find(o => o.id === f.id), dx = p.x - f.x0, dy = p.y - f.y0;
+    if (!u) return;
+    f.x = u.x + dx; f.y = u.y + dy;
+    f.ok = Math.hypot(dx, dy) >= reach(CONFIG.flick.min);
     return;
   }
-  if (!grab || grab.kind === 'none' || state.phase !== 'shop') return;
-  if (!grab.moved && Math.hypot(p.x - grab.x, p.y - grab.y) < 8) return;
+  if (!grab || grab.id === null || state.phase !== 'shop') return;
+  const dx = p.x - grab.x, dy = p.y - grab.y;
+  if (!grab.moved && Math.hypot(dx, dy) < reach(8)) return;
   grab.moved = true;
-  // The thing is the finger: every move goes straight into the state (the save follows when the finger lifts).
-  const u = state.units.find(o => o.id === grab.id);
-  if (grab.kind === 'band') applyAction(state, { type: 'band', i: grab.i, x: p.x, y: p.y });
-  else if (grab.kind === 'unit') applyAction(state, { type: 'place', id: grab.id, x: p.x, y: p.y });
-  else if (grab.kind === 'aim' || CONFIG.units[u.type].path === 'bounce') applyAction(state, { type: 'place', id: grab.id, a: Math.atan2(p.y - u.hy, p.x - u.hx) });
-  else applyAction(state, { type: 'place', id: grab.id, x: p.x, y: p.y });
-  view.aim = grab.kind === 'turn' ? p : null;
-  if (grab.id !== null && view.selected !== grab.id) { view.selected = grab.id; view.module = -1; ui.shop(state, view, false); }  if (view.aim && view.say && view.say.to === 'unit') ui.say(null); // the sentence steps aside for the finger
+  // The start follows the finger: every move goes straight into the state (the save follows when the finger lifts).
+  view.aim = { x: grab.ux + dx, y: grab.uy + dy };
+  applyAction(state, { type: 'place', id: grab.id, x: view.aim.x, y: view.aim.y });
+  if (view.selected !== grab.id) { view.selected = grab.id; view.offer = -1; showShop(false); }
+  if (view.say && view.say.to === 'unit') ui.say(null); // the sentence steps aside for the finger
 });
 function release(e) {
-  if (view.flick) { // let go: far enough from the unit it is a flick, else nothing happens and nothing is spent
-    const f = view.flick, u = state.units.find(o => o.id === f.id);
+  if (view.flick) { // let go: a drag steers, a touch without a drag costs nothing
+    const f = view.flick;
     view.flick = null;
     if (state.phase !== 'wave') return;
-    if (e.type === 'pointerup' && f.ok && u && applyAction(state, { type: 'flick', a: Math.atan2(f.y - u.y, f.x - u.x) })) teach.flick = true;
+    if (e.type === 'pointerup' && f.ok && applyAction(state, { type: 'flick', x: f.x, y: f.y })) teach.flick = true;
     else applyAction(state, { type: 'drop' });
     return;
   }
@@ -324,12 +300,10 @@ function release(e) {
   if (mode !== 'game' || state.phase !== 'shop') return;
   if (g.moved) {
     saver.save(state);
-    if (g.kind === 'turn' && !teach.aim) { teach.aim = true; showShop(false); }
+    if (!teach.aim) { teach.aim = true; showShop(false); }
     return;
   }
-  if (g.kind === 'band') { dispatch({ type: 'band', i: g.i, a: state.bands[g.i].a + 1 }); return; }
-  const hit = nearestUnit(g, 44);
-  if (hit || view.selected !== null) act('select', hit ? hit.id : view.selected);
+  if (g.id !== null || view.selected !== null) act('select', g.id ?? view.selected);
 }
 canvas.addEventListener('pointerup', release);
 canvas.addEventListener('pointercancel', release);
@@ -357,108 +331,101 @@ toTitle();
 loop.start();
 
 // Debug and smoke hook (scripts/smoke.mjs). Side-effect free for players.
-window.__game = { get state() { return state; }, act, fx, ui, meta, pick, get paused() { return paused; } };
+window.__game = { get state() { return state; }, act, fx, ui, meta, pick, view, get paused() { return paused; } };
 window.__smoke = () => {
   const fail = (text) => { throw new Error(text); };
   const touch = (type, x, y) => { const v = renderer.view; canvas.dispatchEvent(new PointerEvent(type, { clientX: v.x + x * v.scale, clientY: v.y + y * v.scale, pointerId: 1, bubbles: true })); };
   const words = (el) => el.textContent.split(/\s+/).filter(w => /\p{L}/u.test(w)).length;
+  // Layout box in the window (offsets, so an entrance animation in flight does not count).
+  const inside = (el) => { let x = 0, y = 0; for (let o = el; o; o = o.offsetParent) { x += o.offsetLeft; y += o.offsetTop; }
+    return x >= 0 && y >= 0 && x + el.offsetWidth <= innerWidth + 0.5 && y + el.offsetHeight <= innerHeight + 0.5; };
+  const off = 100 / renderer.view.scale; // 100 screen px in field px: a finger near the unit, not on it
   // The first run: the title is one button; the first workshop is the field, the unit and the way into the wave.
-  if (document.querySelector('.core') || document.querySelector('[data-act="archive"]') || !document.querySelector('[data-act="new"]')) fail('The first title must show nothing but "Spielen"');
+  if (document.querySelector('.core') || !document.querySelector('[data-act="new"]')) fail('The first title must show nothing but "Spielen"');
   document.querySelector('[data-act="new"]').click();
-  if (!state.intro || !document.querySelector('.dock.bare') || document.querySelector('.card') || document.querySelector('.tab')) fail('The first workshop must not show a shop');
+  if (!state.intro || !document.querySelector('.dock.bare') || document.querySelector('.card')) fail('The first workshop must not show a shop');
   document.querySelector('[data-act="start"]').click();
   if (state.phase !== 'shop') fail('The first wave must wait until the player has aimed once');
-  const first = state.units[0], was = first.ha;
-  touch('pointerdown', first.x, first.y); touch('pointermove', first.x + 60, first.y + 120); touch('pointerup', first.x + 60, first.y + 120);
-  if (first.ha === was || Math.abs(first.ha - Math.atan2(120, 60)) > 1e-6) fail('Dragging at a unit did not aim it');
+  // Aiming: the finger lands 100 px beside the unit and drags – the start direction follows the drag.
+  const first = state.units[0];
+  touch('pointerdown', first.x + off, first.y); touch('pointermove', first.x + off + 60, first.y + 120); touch('pointerup', first.x + off + 60, first.y + 120);
+  if (Math.abs(first.ha - Math.atan2(120, 60)) > 1e-6) fail('Dragging near a unit did not aim it');
   document.querySelector('[data-act="start"]').click();
   if (state.phase !== 'wave') fail('The wave did not start after aiming');
-  // In the wave: touch and drag is a flick (time slows while the finger holds), a tap on the core is the core pulse.
+  // In the wave: touch near a unit and drag steers it (time slows while the finger holds), a tap on the core is the core pulse.
   for (let i = 0; i < 120; i++) step(state);
-  touch('pointerdown', first.x + 20, first.y + 20);
-  if (state.rt.held !== first.id) fail('Touching a unit in a wave did not take it');
+  const x0 = first.x - off * 0.7, y0 = first.y + off * 0.7;
+  touch('pointerdown', x0, y0);
+  if (state.rt.held !== first.id) fail('Touching near a unit in a wave did not take it');
   for (let i = 0; i < 20; i++) step(state);
   if (state.rt.pace > 0.3) fail('Time did not slow down while the finger held a unit');
-  touch('pointermove', first.x + 150, first.y); touch('pointerup', first.x + 150, first.y);
-  if (!(first.kick > 0) || state.rt.focus > CONFIG.focus.max - 0.9 || state.rt.held !== -1) fail('Letting go did not flick the unit');
+  touch('pointermove', x0 + 150, y0); touch('pointerup', x0 + 150, y0);
+  if (!(first.kick > 0) || state.rt.focus > CONFIG.focus.max - 0.9 || state.rt.held !== -1 || Math.abs(first.ang) > 1e-6) fail('Letting go did not steer the unit along the drag');
   touch('pointerdown', first.x, first.y); touch('pointerup', first.x, first.y);
   if (state.rt.focus < 1.9 || state.rt.held !== -1) fail('A touch without a drag must cost nothing');
   touch('pointerdown', CX, CY); touch('pointerup', CX, CY);
   if (!(state.rt.pulseCd > 0)) fail('A tap on the core did not fire the core pulse');
-  // The second workshop of the first run: units only, one offer carries the mark, no tree, no wager.
+  // The second workshop of the first run: four offers, no tree yet; everything fits the window.
   state.rt.spawns.length = state.rt.spawnAt;
   for (const e of state.rt.enemies) e.alive = false;
   state.rt.alive = 0;
   for (let i = 0; i < 40 && state.phase === 'wave'; i++) step(state);
   phaseChanged();
-  if (state.phase !== 'shop' || document.querySelectorAll('.card').length !== 4 || document.querySelectorAll('.card.fits').length !== 1) fail('The second workshop must show four offers, one of them marked');
-  if (document.querySelector('[data-tab="tree"]') || document.querySelector('[data-tab="loadout"]') || document.querySelector('[data-act="wager"]')) fail('Tree, modules and wager must wait in the first run');
-  if (!document.querySelector('.card .role img')) fail('A unit card must show the role of the unit');
-  // After three runs the title opens: six cores, six danger levels; the archive lists its eight items and leads back.
+  if (state.phase !== 'shop' || document.querySelectorAll('.card').length !== 4) fail('The second workshop must show four offers');
+  if (document.querySelector('[data-act="tree"]')) fail('The tree must wait in the first run');
+  for (const el of document.querySelectorAll('.dock, .dock .btn, .card, .info, .hud .stat')) if (!inside(el)) fail(`${el.className} runs out of the window (${innerWidth} × ${innerHeight})`);
+  const said = words(document.querySelector('.dock')) + words(document.querySelector('.hud')) + words(document.querySelector('.info'));
+  if (said > 40) fail(`The workshop has ${said} words (at most 40)`);
+  // After three runs the title opens: six cores, six danger levels.
   meta.runs = 3;
   act('quit');
-  if (document.querySelectorAll('.core').length !== 6 || document.querySelectorAll('.lvl').length !== 6) throw new Error('The title does not show six cores and six danger levels');
-  document.querySelector('[data-act="archive"]').click();
-  if (document.querySelectorAll('.item').length !== 8) throw new Error('The archive does not show eight items');
-  document.querySelector('[data-act="back"]').click();
-  if (!document.querySelector('.title')) throw new Error('The archive does not lead back to the title');
+  if (document.querySelectorAll('.core').length !== 6 || document.querySelectorAll('.lvl').length !== 6) fail('The title does not show six cores and six danger levels');
   pick.core = 'prisma'; pick.danger = 0;
   act('new');
-  if (state.phase !== 'shop' || state.units.length !== 1) throw new Error('A new run must open the workshop with one unit');
-  // The first offers hold a twin of the start unit: its card must show the merge with before -> after.
-  const merge = document.querySelector('.card.merge .gain');
-  if (!merge || !merge.textContent.includes('→')) throw new Error('The merge card does not show before and after');
-  const card = document.querySelector('.card:not(.poor):not(.merge)');
-  if (!card) throw new Error('The first workshop shows nothing the player can pay');
-  card.click();
-  if (state.units.length !== 2) throw new Error('Buying a unit did not fill a slot');
+  if (state.phase !== 'shop' || state.units.length !== 1) fail('A new run must open the workshop with one unit');
+  // A card: sign, name, one sentence, price – no marks. A tap shows the numbers, a second tap buys.
+  const plain = document.querySelector('.card:not(.up):not(.poor)');
+  if (!plain || plain.querySelector('.tags, .role, .lock') || plain.querySelectorAll('p').length !== 1) fail('A card must show sign, name, one sentence and price only');
+  const units = state.units.length, i0 = Number(plain.dataset.arg);
+  plain.click();
+  if (state.units.length !== units || !document.querySelector('.info [data-act="buy"]')) fail('The first tap on a card must show it, not buy it');
+  document.querySelector(`.card[data-arg="${i0}"]`).click();
+  if (state.units.length !== units + 1) fail('The second tap on a card did not buy it');
+  // One more of a unit the player owns: the card says ★★ and one sentence; buying makes the unit stronger.
   state.light = 99;
-  document.querySelector('.card.merge').click();
-  if (state.units.length !== 2 || !state.units.some(u => u.tier === 2)) throw new Error('Buying a twin did not merge');
-  // A module: the card names its keyword with the new size of the set; the tab "Aufstellung" lists it.
-  state.shop.offers[0] = { kind: 'mod', type: 'spring', price: 1, sold: false };
-  ui.shop(state, view, false);
-  if (!document.querySelector('.card .tags')?.textContent.includes('Abprall')) throw new Error('The module card does not name its keyword');
-  document.querySelector('.card').click();
-  if (state.modules.length !== 1) throw new Error('Buying a module did not add it');
-  // The tree: 24 nodes, the first node shows before -> after and can be bought.
-  document.querySelectorAll('.tab')[1].click();
-  if (document.querySelectorAll('.node').length !== 24 || !document.querySelector('.detail .delta')?.textContent.includes('→')) throw new Error('The tree does not show 24 nodes and the gain of the selected one');
-  document.querySelector('.detail [data-act="upgrade"]').click();
-  if (!state.tree.tempo) throw new Error('Buying a tree level did not work');
-  document.querySelectorAll('.tab')[2].click();
-  if (document.querySelectorAll('.set').length !== 6 || document.querySelectorAll('.chip').length !== 1) throw new Error('The tab "Aufstellung" does not show six sets and the module');
-  document.querySelectorAll('.tab')[0].click();
-  // No card cuts its content: every unit and every module, with four and with five offers.
+  const up = document.querySelector('.card.up');
+  if (!up || !up.textContent.includes('★★') || /verschmel/i.test(document.body.textContent)) fail('The card of an owned unit must say ★★ (and never "verschmelzen")');
+  up.click(); document.querySelector('.info [data-act="buy"]').click();
+  if (!state.units.some(u => u.tier === 2)) fail('Buying an owned unit did not give it a star');
+  // No card cuts its content or talks too much: every unit and every boost.
   const kept = state.shop.offers, all = [...Object.keys(CONFIG.units).map(type => ({ kind: 'unit', type })), ...Object.keys(CONFIG.modules).map(type => ({ kind: 'mod', type }))];
-  for (const n of [4, 5]) for (let i = 0; i < all.length; i += n) {
-    state.shop.offers = Array.from({ length: n }, (_, k) => ({ ...all[(i + k) % all.length], price: 188, sold: false }));
+  for (let i = 0; i < all.length; i += 4) {
+    state.shop.offers = Array.from({ length: 4 }, (_, k) => ({ ...all[(i + k) % all.length], price: 188, sold: false }));
     ui.shop(state, view, false);
     for (const c of document.querySelectorAll('.card')) {
-      if (c.scrollHeight > c.clientHeight + 1 || c.scrollWidth > c.clientWidth + 1) fail(`The card of ${c.querySelector('h3').textContent} cuts its content with ${n} offers (${c.scrollWidth}/${c.clientWidth} × ${c.scrollHeight}/${c.clientHeight})`);
-      if (words(c) > 12) fail(`The card of ${c.querySelector('h3').textContent} has ${words(c)} words (at most 12)`);
+      if (c.scrollHeight > c.clientHeight + 1 || c.scrollWidth > c.clientWidth + 1) fail(`The card of ${c.querySelector('h3').textContent} cuts its content (${c.scrollWidth}/${c.clientWidth} × ${c.scrollHeight}/${c.clientHeight})`);
+      if (words(c) > 7) fail(`The card of ${c.querySelector('h3').textContent} has ${words(c)} words (at most 7)`);
     }
   }
   state.shop.offers = kept;
-  ui.shop(state, view, false);
-  // A full board: a new unit says "Plätze voll", its price is not struck, and a tap lets the slots answer.
+  // A full board: a new unit says why it cannot be bought, and a tap lets the slots answer.
   const squad = state.units;
-  state.units = Array.from({ length: 6 }, (_, k) => ({ ...squad[0], id: 900 + k, type: Object.keys(CONFIG.units)[k], tier: 1, copies: 1 }));
+  state.units = Array.from({ length: 6 }, (_, k) => ({ ...squad[0], id: 900 + k, type: Object.keys(CONFIG.units)[k], tier: 1 }));
   state.shop.offers = [{ kind: 'unit', type: Object.keys(CONFIG.units)[7], price: 1, sold: false }];
-  ui.shop(state, view, false);
-  const full = document.querySelector('.card.blocked:not(.poor) .warn');
-  if (!full || full.textContent !== 'Plätze voll') throw new Error('A new unit on a full board does not say why it cannot be bought');
-  document.querySelector('.card').click();
-  if (state.units.length !== 6 || !document.querySelector('.slots.deny')) throw new Error('A tap on a blocked card must change nothing and let the slots answer');
+  view.offer = -1; ui.shop(state, view, false);
+  if (!document.querySelector('.card.blocked .warn')) fail('A new unit on a full board does not say why it cannot be bought');
+  act('buy', 0);
+  if (state.units.length !== 6 || !document.querySelector('.slots.deny')) fail('A tap on a blocked card must change nothing and let the slots answer');
   state.units = squad; state.shop.offers = kept;
-  ui.shop(state, view, false);
-  // Level-up: every card shows its value now -> after the pick.
-  ui.level({ ...state, cards: ['hull', 'cash', 'dmg'] });
-  if ([...document.querySelectorAll('.perk .delta')].filter(d => d.textContent.includes('→')).length !== 3) throw new Error('The level-up cards do not show before and after');
-  ui.clear();
-  document.querySelector('[data-act="wager"]').click();
-  if (!state.wager) throw new Error('The wager did not switch on');
+  // The tree: three branches of four nodes; a free point takes the first node of a branch.
+  state.points = 1;
+  showShop(false);
+  document.querySelector('[data-act="tree"]').click();
+  if (document.querySelectorAll('.node').length !== 12 || document.querySelectorAll('.node.can').length !== 3) fail('The tree must show 12 nodes, 3 of them open');
+  document.querySelector('.node.can').click();
+  if (state.points !== 0 || Object.keys(state.tree).length !== 1) fail('Taking a node did not spend the point');
+  document.querySelector('[data-act="closeTree"]').click();
   document.querySelector('[data-act="start"]').click();
-  if (state.phase !== 'wave') throw new Error('The wave did not start');
+  if (state.phase !== 'wave') fail('The wave did not start');
   act('speed');
 };

@@ -5,57 +5,45 @@ import { createState, slotCount } from '../src/sim/state.js';
 import { CONFIG } from '../src/config.js';
 import { random } from '../src/engine/rng.js';
 import { canBuy, owned, rerollCost } from '../src/sim/shop.js';
-import { canUpgrade, nodeCost } from '../src/sim/tree.js';
+import { canTake } from '../src/sim/tree.js';
+import { steerKind } from '../src/sim/place.js';
 import { waveDef } from '../src/sim/waves.js';
 
 export const passive = () => {};
+const NODES = Object.values(CONFIG.tree).flatMap(b => b.nodes.map(n => n.id));
 
-/** Buys whatever a coin says, never plans. Uses its own RNG stream so the game seed stays untouched. */
+/** Buys whatever a coin says, never plans; takes a random open tree node. Uses its own RNG stream so the game seed stays untouched. */
 export function randomBot(seed = 7) {
   const own = { rng: seed };
   return (state) => {
-    while (state.phase === 'level') applyAction(state, { type: 'pick', i: Math.floor(random(own) * 3) });
     for (let n = 0; n < 6; n++) {
       const i = Math.floor(random(own) * (CONFIG.shop.offers + 1));
       if (i === CONFIG.shop.offers) { if (random(own) < 0.3) applyAction(state, { type: 'reroll' }); } else applyAction(state, { type: 'buy', i });
     }
+    const open = NODES.filter(id => canTake(state, id));
+    if (open.length) applyAction(state, { type: 'tree', id: open[Math.floor(random(own) * open.length)] });
   };
 }
 
 /**
  * A sensible player: fighters first (a second path beats a stronger unit while enemies fall to one hit),
- * then parts for the units it owns; helpers (anchor, collector) only on a board that can fight;
- * modules that fit its board; spare light goes into rerolls to find parts.
+ * then stars for the units it owns; the anchor only on a board that can fight; boosts on a standing board;
+ * spare light goes into new offers. Tree points: damage first, then the core.
  */
-export function goodBot(prefer = ['orbiter', 'weaver', 'hunter', 'gunner', 'shuttle', 'pulsar', 'runner', 'splitter', 'tracer', 'lancer', 'anchor', 'collector']) {
-  const helper = (t) => t === 'anchor' || t === 'collector';
-  const perks = ['dmg', 'speed', 'hull', 'rate', 'heal', 'burn', 'reach', 'cap', 'cash'];
-  const tree = ['schaden', 'tempo', 'deckel', 'huelle', 'takt', 'prall', 'umlauf', 'schild', 'kaliber', 'satz', 'sold', 'sog', 'dornen', 'glut',
-    'rabatt', 'guss', 'suche', 'lese', 'wurf', 'einsatz', 'fuenf'];
+export function goodBot(prefer = ['orbiter', 'weaver', 'gunner', 'shuttle', 'pulsar', 'runner', 'tracer', 'anchor']) {
+  const tree = ['schaden', 'huelle', 'tempo', 'takt', 'sold', 'wucht', 'zins', 'schild', 'glut', 'sog', 'lenken', 'puls'];
   return (state) => {
-    while (state.phase === 'level') {
-      const want = state.core.hp < 0.5 * state.core.maxHp && state.cards.includes('heal') ? 'heal' : perks.find(id => state.cards.includes(id));
-      applyAction(state, { type: 'pick', i: state.cards.indexOf(want) });
-    }
-    const tags = () => new Set(state.units.flatMap(u => CONFIG.units[u.type].tags));
-    const slots = slotCount(state); // the board is "standing" two slots before it is full, "full" one slot before
+    for (const id of tree) applyAction(state, { type: 'tree', id });
+    const slots = slotCount(state); // the board is "standing" two slots before it is full
     for (let n = 0; n < 30; n++) {
       const open = state.shop.offers.map((o, i) => ({ o, i })).filter(({ i }) => canBuy(state, i));
       const units = open.filter(({ o }) => o.kind === 'unit');
-      const fresh = units.filter(({ o }) => !owned(state, o.type) && !(helper(o.type) && state.units.length < slots - 1))
+      const fresh = units.filter(({ o }) => !owned(state, o.type) && !(o.type === 'anchor' && state.units.length < slots - 1))
         .sort((a, b) => prefer.indexOf(a.o.type) - prefer.indexOf(b.o.type));
       const parts = units.filter(({ o }) => owned(state, o.type)).sort((a, b) => prefer.indexOf(a.o.type) - prefer.indexOf(b.o.type));
-      // A module is worth it when the board is standing and the module has a keyword of the board (or none: pure power).
-      const have = tags();
-      // It never takes a module that costs a large part of the core or an offer of the shop.
-      const mods = open.filter(({ o }) => o.kind === 'mod' && state.units.length >= slots - 2 && o.type !== 'loan' && o.type !== 'stock'
-        && !((CONFIG.modules[o.type].fx.coreHp || 0) < -12) && !((CONFIG.modules[o.type].fx.offers || 0) < 0)
-        && (CONFIG.modules[o.type].tags.length === 0 || CONFIG.modules[o.type].tags.some(t => have.has(t) || t === 'kern' || t === 'licht')));
+      const mods = open.filter(({ o }) => o.kind === 'mod' && state.units.length >= slots - 2);
       const pick = fresh[0] ?? parts[0] ?? mods[0];
-      // The tree takes what is left on a full board: power first, then interest (cheap nodes first).
-      const node = state.units.length >= slots - 1 && !pick && tree.find(id => canUpgrade(state, id) && state.light - nodeCost(state, id) >= 10);
       if (pick) applyAction(state, { type: 'buy', i: pick.i });
-      else if (node) applyAction(state, { type: 'tree', id: node });
       else if (state.light >= rerollCost(state) + 16) applyAction(state, { type: 'reroll' });
       else break;
     }
@@ -69,9 +57,9 @@ const ENTRY = { N: [CX, 0], E: [CONFIG.field.w, CY], S: [CX, CONFIG.field.h], W:
 export function aimAll(state) {
   const edges = [...waveDef(state.wave, state.danger).edges];
   state.units.forEach((u, k) => {
-    if (CONFIG.units[u.type].path !== 'bounce') return;
+    if (steerKind(u.type) !== 'aim') return;
     const [x, y] = ENTRY[edges[k % edges.length]];
-    applyAction(state, { type: 'place', id: u.id, a: Math.atan2(y - u.hy, x - u.hx) });
+    applyAction(state, { type: 'place', id: u.id, x, y });
   });
 }
 
@@ -97,17 +85,16 @@ export function pilot(every = 90) {
     if (rt.focus < 1 || !near.alive) return;
     const dist = (u) => Math.hypot(u.x - near.x, u.y - near.y) + (CONFIG.units[u.type].path === 'bounce' ? 0 : 2000);
     const u = state.units.filter(o => !(o.kick > 0)).sort((a, b) => dist(a) - dist(b))[0];
-    if (u && applyAction(state, { type: 'grab', id: u.id })) applyAction(state, { type: 'flick', a: Math.atan2(near.y - u.y, near.x - u.x) });
+    if (u && applyAction(state, { type: 'grab', id: u.id })) applyAction(state, { type: 'flick', x: near.x, y: near.y });
   };
 }
 
-/** Plays a whole run (options: core, danger, archive, hands = pilot for the waves). Returns { won, wave, hp, light, hpByWave }. */
-export function playRun(seed, bot, { maxTicks = 60 * 240, core = 'prisma', danger = 0, archive = {}, hands = null, intro = false } = {}) {
-  const state = createState(seed, { core, danger, archive, intro });
+/** Plays a whole run (options: core, danger, hands = pilot for the waves). Returns { won, wave, hp, light, hpByWave }. */
+export function playRun(seed, bot, { maxTicks = 60 * 240, core = 'prisma', danger = 0, hands = null, intro = false } = {}) {
+  const state = createState(seed, { core, danger, intro });
   const hpByWave = [], ticks = [];
-  while (state.phase === 'shop' || state.phase === 'level') {
+  while (state.phase === 'shop') {
     bot(state);
-    while (state.phase === 'level') applyAction(state, { type: 'pick', i: 0 });
     if (hands) aimAll(state);
     applyAction(state, { type: 'startWave' });
     let guard = 0;

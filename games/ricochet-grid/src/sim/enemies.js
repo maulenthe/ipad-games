@@ -28,7 +28,7 @@ export function spawnAt(state, type, x, y, edge) {
   e.maxHp = e.hp = Math.ceil(def.hp * (def.boss ? 1 + (grow - 1) * CONFIG.bossGrowth : grow));
   e.speed = def.speed * (1 + CONFIG.speedGrowth * (state.wave - 1)) * (state.danger >= 3 ? 1 + CONFIG.danger.speed : 1) * (row.rush || 1); e.r = def.r; e.flash = 0; e.burnt = 0; e.slowUntil = 0;
   e.mode = 0; e.timer = Math.round((def.wait || 0) * CONFIG.tickRate); e.charges = 0; e.struck = false;
-  e.stuck = 0; e.detour = false; e.leap = !!def.leap; e.par = -1; e.carry = 0;
+  e.leap = !!def.leap; e.par = -1; e.carry = 0;
   e.spin = random(state) * Math.PI * 2;
   e.hitAt.fill(-9999);
   rt.alive++;
@@ -68,8 +68,6 @@ function dropLight(state, e) {
   // A thief drops its loot in any case; its own light follows the chance of the wave.
   let val = e.carry + (chance < 1 && random(state) >= chance ? 0 : def.light);
   if (val <= 0) return;
-  // Goldrand: light that falls close to the frame is worth more.
-  if (rt.m.edgeLight && Math.min(e.x, W - e.x, e.y, H - e.y) < CONFIG.edgeBand) val += rt.m.edgeLight;
   let i = 0;
   while (i < rt.shards.length && rt.shards[i].alive) i++;
   if (i === rt.shards.length) { rt.shards[0].val += val; return; } // pool full: the light is not lost
@@ -90,8 +88,6 @@ export function hurt(state, e, dmg, ang, burn = false) {
   }
   // Gegen-Kern: while a satellite lives, most of every blow is lost.
   if (def.sats && e.charges > 0) dmg *= def.guarded;
-  // Notstrom: a core in danger makes every blow harder.
-  if (state.rt.m.surge && state.core.hp < state.core.maxHp * CONFIG.core.surgeBelow) dmg *= 1 + state.rt.m.surge;
   e.hp -= dmg;
   e.flash = burn ? 2 : 4;
   if (e.hp > 0) {
@@ -252,28 +248,6 @@ function moveThief(state, e, def, dist) {
   return true;
 }
 
-/**
- * Mirror walls: an enemy that walks into one slides along it to the nearer end. Returns true when it did.
- * An enemy that has slid for too long breaks through (so a closed ring of walls can never hold a wave forever).
- */
-function walkAround(state, e, dist) {
-  const B = CONFIG.band;
-  if (e.stuck >= B.stuck || e.leap) return false;
-  for (let b = 0; b < state.bands.length; b++) {
-    const band = state.bands[b], ang = band.a * B.step, tx = Math.cos(ang), ty = Math.sin(ang);
-    let along = (e.x - band.x) * tx + (e.y - band.y) * ty;
-    const end = along >= 0 ? 1 : -1;
-    along = along > B.len / 2 ? B.len / 2 : along < -B.len / 2 ? -B.len / 2 : along;
-    const dx = e.x - (band.x + tx * along), dy = e.y - (band.y + ty * along), d = Math.hypot(dx, dy), gap = e.r + 7;
-    if (d >= gap || e.dx * dx + e.dy * dy >= 0) continue; // not at the wall, or walking away from it
-    e.x += tx * end * dist + (dx / (d || 1)) * (gap - d) * 0.2;
-    e.y += ty * end * dist + (dy / (d || 1)) * (gap - d) * 0.2;
-    e.stuck += DT; e.detour = true;
-    return true;
-  }
-  return false;
-}
-
 export function moveEnemies(state) {
   const rt = state.rt;
   const coreR = CONFIG.core.r;
@@ -317,13 +291,7 @@ export function moveEnemies(state) {
       if (dx * dx + dy * dy < fieldR2[f] && fieldKeep[f] < keep) keep = fieldKeep[f];
     }
     if (def.bag && moveThief(state, e, def, e.speed * keep * DT)) continue;
-    if (!walkAround(state, e, e.speed * keep * DT)) {
-      if (e.detour) { // past the wall: head for the core again
-        const d = Math.hypot(CX - e.x, CY - e.y) || 1;
-        e.dx = (CX - e.x) / d; e.dy = (CY - e.y) / d; e.detour = false;
-      }
-      e.x += e.dx * e.speed * keep * DT; e.y += e.dy * e.speed * keep * DT;
-    }
+    e.x += e.dx * e.speed * keep * DT; e.y += e.dy * e.speed * keep * DT;
     const dx = CX - e.x, dy = CY - e.y, reach = coreR + e.r;
     if (dx * dx + dy * dy < reach * reach) {
       e.alive = false;

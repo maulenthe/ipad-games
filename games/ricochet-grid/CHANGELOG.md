@@ -1,5 +1,18 @@
 # Changelog Ricochet Grid
 
+## v0.12.0 – 2026-12-22 · Aufräumen: einfach, klar, schön
+- **Alles passt auf den Bildschirm**, auch in Safari mit Tab-Leiste. „Welle starten“ steht immer groß unten rechts.
+- **Die Werkstatt ist ein Bildschirm:** links deine Einheiten, Mitte vier Angebote, rechts die nächste Welle und der Start. Keine Reiter mehr.
+- **Eine Karte zeigt nur Zeichen, Name, einen Satz und den Preis.** Tippst du sie an, siehst du darüber die Zahlen und „Kaufen“. Ein zweiter Tipp kauft auch.
+- **Sterne statt Verschmelzen:** Kaufst du eine Einheit, die du schon hast, bekommt sie einen Stern (★ → ★★). Bis ★★★★.
+- **Ein Baum statt Karten:** Gesammeltes Licht füllt die Linie unter dem Licht-Zähler. Ist sie voll, bekommst du einen Punkt, und der Baum-Knopf leuchtet gold. Drei Äste mit je vier Knoten, jeder ein kurzer Satz.
+- **Leichter greifen:** Tippe einfach in die Nähe einer Einheit (etwa zwei Finger breit). Sie leuchtet auf, ein Ring zeigt den Griff. Ein schneller Wisch reicht.
+- **Alle Einheiten lassen sich lenken:** Orbiter und Pulsar ziehst du auf einen größeren oder kleineren Kreis (seitlich: andere Richtung). Pendler und Weber drehst du. Den Anker setzt du ab, wo du willst. Die neue Bahn siehst du, bevor du loslässt. Das geht auch in der Werkstatt.
+- **Zinsen in einem Satz:** Nach der Welle steht über der Werkstatt, was sie brachte, z. B. „+3 Licht Zinsen – spar, dann bekommst du mehr“.
+- **Weniger ist mehr:** 8 klare Einheiten statt 12 (Splitter, Lanze, Jäger und Sammler sind weg), 12 einfache Verstärkungen statt 43 Module. Weg sind auch Level-up-Karten, Schlagworte, Wette, Kredit, Aktie, Sperren, Spiegelwände und das Archiv.
+- Dein Spielstand bleibt: Gestrichene Einheiten werden zur ähnlichsten, gestrichene Module zahlen ihren Preis zurück, Karten und alte Baum-Stufen werden Punkte.
+- Balance: Gegner werden in späten Wellen etwas zäher; Gefahr 4 und 5 ist härter (Gegner halten 35 % mehr aus).
+
 ## v0.11.0 – 2026-12-20 · „Ich spiele“
 - **Du zielst:** Zieh in der Werkstatt an einer Einheit. Ihre Bahn folgt dem Finger, mit den ersten drei Abprallern. Das geht von Anfang an, ohne Ausbau. Orbiter, Pendler, Lanze und Weber drehst du genauso.
 - **Du schnippst:** Berühre in der Welle eine Einheit und zieh. Die Zeit läuft langsam, ein Pfeil zeigt die neue Bahn. Lass los: Die Einheit jagt los, 1,2 Sekunden lang schneller und mit 2,5-fachem Schaden. Ein Schnipp kostet 1 Fokus (drei Striche unter dem Kern; Fokus lädt sich mit der Zeit und durch Treffer). Loslassen ohne Ziehen kostet nichts.

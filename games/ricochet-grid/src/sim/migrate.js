@@ -19,7 +19,30 @@ const STEPS = {
   6: (s) => ({ ...s, units: s.units.map(u => (CONFIG.units[u.type]?.path === 'eight' ? { ...u, ha: 0 } : u)) }),
   // v8: the first run opens step by step (old saves are past that); the end screen counts leaks and damage by type.
   7: (s) => ({ ...s, intro: false, stats: { ...s.stats, leak: new Array(4 * CONFIG.leakParts).fill(0), by: {}, flicks: 0 } }),
+  8: to9,
 };
+
+/**
+ * v9 (v0.12 clean-up): stars instead of parts, eight unit types, twelve boosts, a tree paid with points.
+ * Gone: level-up cards, sets, wager, loan, stock, mirror walls, archive. Nothing the player paid is lost:
+ * a removed unit type becomes its closest kept type, a removed boost pays back its price, every card and every
+ * old tree level becomes one point for the new tree. The offers are dealt anew on load.
+ */
+const TYPE9 = { splitter: 'gunner', lancer: 'shuttle', hunter: 'runner', collector: 'runner' };
+function to9(s) {
+  let refund = 0;
+  const modules = [];
+  for (const mod of s.modules || []) {
+    if (CONFIG.modules[mod.id]) modules.push({ id: mod.id });
+    else if (mod.id !== 'loan') refund += mod.id === 'stock' ? mod.value || 0 : mod.paid || 0;
+  }
+  const count = (o) => Object.values(o || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+  const points = Math.min(12, count(s.perks) + (s.picks || 0) + count(s.tree));
+  const units = (s.units || []).map(({ copies: _c, bank: _b, boost: _o, ...u }) => ({ ...u, type: TYPE9[u.type] || u.type, hr: 0 }));
+  const { perks: _p, cards: _k, picks: _i, loans: _l, wager: _w, bands: _d, archive: _a, banked, ...keep } = s;
+  return { ...keep, units, modules, light: (s.light || 0) + refund, points, tree: {}, booked: banked > 0,
+    phase: s.phase === 'level' ? 'shop' : s.phase, shop: { offers: [], rerolls: s.shop ? s.shop.rerolls || 0 : 0 } };
+}
 
 export function migrate(data) {
   let s = data;

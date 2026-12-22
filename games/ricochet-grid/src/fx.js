@@ -14,11 +14,10 @@ export function createFx() {
   const fx = {
     trail: new Float32Array(CONFIG.slots * TRAIL * 2),
     trailHead: 0, trailCount: 0,
-    ripples: Array.from({ length: RIPPLES }, () => ({ t: 9, x: 0, y: 0, side: 0, wall: 0 })), rippleAt: 0,
+    ripples: Array.from({ length: RIPPLES }, () => ({ t: 9, x: 0, y: 0, side: 0 })), rippleAt: 0,
     parts: Array.from({ length: PARTS }, () => ({ life: 0, max: 1, x: 0, y: 0, vx: 0, vy: 0, kind: 0 })), partAt: 0,
     flies: Array.from({ length: FLIES }, () => ({ t: 9, x: 0, y: 0, slot: 0 })), flyAt: 0,
     pulses: Array.from({ length: 8 }, () => ({ t: 9, x: 0, y: 0, r: 0 })), pulseAt: 0,
-    beams: Array.from({ length: 8 }, () => ({ t: 9, x: 0, y: 0, ang: 0, len: 0 })), beamAt: 0,
     freeze: 0,          // seconds the picture stands still (boss falls)
     blast: 9,           // seconds since the core pulse went off
     denied: 9,          // seconds since the player wanted a flick without focus
@@ -51,18 +50,10 @@ export function createFx() {
   fx.on = (kind, x, y, a, b) => {
     switch (kind) {
       case 'bounce': {
-        if (a > 3) break; // a mirror wall or the inner ring: 'wall' follows with the wall itself
         const r = fx.ripples[fx.rippleAt];
         fx.rippleAt = (fx.rippleAt + 1) % RIPPLES;
         r.t = 0; r.x = x; r.y = y; r.side = a;
         burst(3, x, y, INWARD[a], 1.6, 60, 200, 1, 0.25);
-        break;
-      }
-      case 'wall': { // a = 4: mirror wall `b` · a = 5: inner ring. The wave runs along the wall, sparks fly to all sides.
-        const r = fx.ripples[fx.rippleAt];
-        fx.rippleAt = (fx.rippleAt + 1) % RIPPLES;
-        r.t = 0; r.x = x; r.y = y; r.side = a; r.wall = b;
-        burst(3, x, y, 0, Math.PI * 2, 60, 200, 1, 0.25);
         break;
       }
       case 'hit': burst(2, x, y, a, 1.2, 80, 220, 0, 0.18); break;
@@ -81,7 +72,6 @@ export function createFx() {
         break;
       }
       case 'pulse': { const p = fx.pulses[fx.pulseAt]; fx.pulseAt = (fx.pulseAt + 1) % 8; p.t = 0; p.x = x; p.y = y; p.r = a; break; }
-      case 'beam': { const b2 = fx.beams[fx.beamAt]; fx.beamAt = (fx.beamAt + 1) % 8; b2.t = 0; b2.x = x; b2.y = y; b2.ang = a; b2.len = b; break; }
       case 'shielded': burst(10, x, y, a, 2.6, 100, 300, 1, 0.3); break;
       case 'block': burst(3, x, y, a + Math.PI, 1.4, 120, 260, 1, 0.16); break;
       case 'bossStop': burst(14, x, y, INWARD[a], 2.2, 80, 300, 3, 0.4); break;
@@ -119,7 +109,6 @@ export function createFx() {
     for (const r of fx.ripples) r.t += dt;
     for (const f of fx.flies) f.t += dt;
     for (const p of fx.pulses) p.t += dt;
-    for (const b of fx.beams) b.t += dt;
     fx.boom += dt; fx.mergeT += dt; fx.blast += dt; fx.denied += dt;
     for (let k = 0; k <= SLOTS; k++) { // a moment after the first piece: one number for all of it
       if (fx.acc[k] === 0 || (fx.accT[k] -= dt) > 0) continue;
@@ -146,7 +135,6 @@ export function createFx() {
     for (const r of fx.ripples) r.t = 9;
     for (const f of fx.flies) f.t = 9;
     for (const p of fx.pulses) p.t = 9;
-    for (const b of fx.beams) b.t = 9;
     fx.boom = 9; fx.freeze = 0; fx.inset = 0; fx.mergeT = 9; fx.blast = fx.denied = 9;
     for (const n of fx.nums) n.t = 9;
     fx.acc.fill(0);

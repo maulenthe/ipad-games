@@ -1,13 +1,14 @@
-// What the player does inside a running wave: flick a unit (grab → drag → let go) and fire the core pulse.
+// What the player does inside a running wave: steer a unit (grab → drag → let go) and fire the core pulse.
 // Everything runs through applyAction, so a wave plays the same from the same actions.
 import { CONFIG } from '../config.js';
 import { emit } from './events.js';
 import { hurt } from './enemies.js';
+import { steerUnit } from './place.js';
 
 const F = CONFIG.flick, P = CONFIG.pulse, T = CONFIG.tickRate;
 const CX = CONFIG.field.w / 2, CY = CONFIG.field.h / 2;
 
-/** The finger takes unit `id`: time slows down (sim/step.js) until flick() or drop(). Needs one store of focus. */
+/** The finger takes unit `id`: time slows down (sim/step.js) until flick() or drop(). Needs one charge. */
 export function grab(state, id) {
   const rt = state.rt;
   if (rt.focus < 1 || !state.units.some(u => u.id === id)) return false;
@@ -15,7 +16,7 @@ export function grab(state, id) {
   return true;
 }
 
-/** The finger lets go without a flick: time runs on, nothing is spent. */
+/** The finger lets go without a drag: time runs on, nothing is spent. */
 export function drop(state) {
   if (state.rt.held < 0) return false;
   state.rt.held = -1;
@@ -23,23 +24,18 @@ export function drop(state) {
 }
 
 /**
- * The held unit takes the direction `a` and a push (faster and harder for a short time). Costs one store of focus.
- * A bouncer flies exactly where the player points; units on a ring, an axis or the eight keep their path and
- * take the side of it the player points to.
+ * The held unit is steered towards the point (x, y) (sim/place.js: a bouncer flies there, a ring changes its circle,
+ * an axis or the eight turns, the anchor moves there) and takes a push: faster and harder for a short time. Costs one charge.
  */
-export function flick(state, a) {
+export function flick(state, x, y) {
   const rt = state.rt, u = state.units.find(o => o.id === rt.held);
-  if (!u || !Number.isFinite(a) || rt.focus < 1) return false;
-  const path = CONFIG.units[u.type].path, c = Math.cos(a), s = Math.sin(a);
-  if (path === 'bounce') { u.vx = c * u.spd; u.vy = s * u.spd; u.ang = a; }
-  else if (path === 'orbit') u.dir = (u.x - CX) * s - (u.y - CY) * c >= 0 ? 1 : -1;
-  else if (path === 'line') u.dir = Math.cos(u.ha) * c + Math.sin(u.ha) * s >= 0 ? 1 : -1;
-  else { const fwd = u.dir > 0 ? u.ang : u.ang + Math.PI; u.dir = Math.cos(fwd) * c + Math.sin(fwd) * s >= 0 ? 1 : -1; }
+  if (!u || !Number.isFinite(x) || !Number.isFinite(y) || rt.focus < 1) return false;
+  steerUnit(u, x, y, true);
   if (!(u.kick > 0)) u.power *= F.dmg; // moveUnit() takes the push away again (equip)
   u.kick = Math.round(F.time * T);
   rt.focus -= 1; rt.held = -1;
   state.stats.flicks++;
-  emit('flick', u.x, u.y, a, state.units.indexOf(u));
+  emit('flick', u.x, u.y, u.ang, state.units.indexOf(u));
   return true;
 }
 
@@ -47,7 +43,7 @@ export function flick(state, a) {
 export function corePulse(state) {
   const rt = state.rt;
   if (rt.pulseCd > 0) return false;
-  rt.pulseCd = Math.round(P.cooldown * T);
+  rt.pulseCd = Math.round((P.cooldown / (1 + (rt.m.pulseRate || 0))) * T);
   const dmg = P.dmg * (1 + P.growth * (state.wave - 1)), top = rt.top; // halves born from this blow are not hit again
   for (let i = 0; i < top; i++) {
     const e = rt.enemies[i];

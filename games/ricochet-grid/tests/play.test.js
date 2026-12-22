@@ -8,7 +8,10 @@ import { applyAction } from '../src/sim/actions.js';
 import { step, beginWave } from '../src/sim/step.js';
 import { spawnAt } from '../src/sim/enemies.js';
 import { recalc } from '../src/sim/mods.js';
-import { fitOffer, respaceOrbit, rollShop } from '../src/sim/shop.js';
+import { placeAtHome } from '../src/sim/state.js';
+
+const placeAtHomeAll = (s) => { for (const u of s.units) placeAtHome(u); };
+import { respaceOrbit, rollShop } from '../src/sim/shop.js';
 import { waveDef, planWave } from '../src/sim/waves.js';
 import { serialize, deserialize } from '../src/sim/save-format.js';
 import { newMeta, menuOpen } from '../src/sim/meta.js';
@@ -16,6 +19,9 @@ import { setEmitter } from '../src/sim/events.js';
 import { playRun, passive, goodBot, pilot } from './bots.js';
 
 const { w: W, h: H } = CONFIG.field, CX = W / 2, CY = H / 2, F = CONFIG.flick, P = CONFIG.pulse, T = CONFIG.tickRate;
+
+/** A point 200 px from unit `u` in direction `a` (where a finger drags to). */
+const toward = (u, a) => ({ x: u.x + Math.cos(a) * 200, y: u.y + Math.sin(a) * 200 });
 
 /** A running wave with the given units and no enemies of its own. */
 function arena(types = ['runner']) {
@@ -29,30 +35,35 @@ function arena(types = ['runner']) {
   return s;
 }
 
-test('aiming: every unit takes a direction in the workshop from the first wave, without any upgrade', () => {
+test('aiming: every unit is steered in the workshop by a point – direction, circle, axis, eight or place', () => {
   const s = createState(3);
   const u = s.units[0], home = [u.hx, u.hy];
-  assert.ok(applyAction(s, { type: 'place', id: u.id, a: 0.5 }));
-  assert.equal(u.ha, 0.5);
-  assert.deepEqual([u.hx, u.hy], home, 'the start point stays (the Leitstand frees it)');
+  assert.ok(applyAction(s, { type: 'place', id: u.id, ...toward(u, 0.5) }));
+  assert.ok(Math.abs(u.ha - 0.5) < 1e-9);
+  assert.deepEqual([u.hx, u.hy], home, 'a bouncer keeps its start point');
   applyAction(s, { type: 'startWave' });
   step(s);
   assert.ok(Math.abs(Math.atan2(u.vy, u.vx) - 0.5) < 1e-9, 'the wave starts in the aimed direction');
-  // Units on a fixed path turn towards the point under the finger.
   const t = createState(3);
-  t.units = [makeUnit(t, 'shuttle'), makeUnit(t, 'orbiter')];
+  t.units = [makeUnit(t, 'shuttle'), makeUnit(t, 'orbiter'), makeUnit(t, 'anchor')];
   recalc(t);
-  assert.ok(applyAction(t, { type: 'place', id: t.units[0].id, x: CX + 100, y: CY + 100 }));
-  assert.ok(Math.abs(t.units[0].ha - Math.PI / 4) < 1e-9, 'the axis of a shuttle');
-  assert.ok(applyAction(t, { type: 'place', id: t.units[1].id, x: CX, y: CY - 300 }));
-  assert.ok(Math.abs(t.units[1].x - CX) < 1e-6 && t.units[1].y < CY, 'the place of an orbiter on its ring');
+  const [sh, o, an] = t.units;
+  assert.ok(applyAction(t, { type: 'place', id: sh.id, x: CX + 100, y: CY + 100 }));
+  assert.ok(Math.abs(sh.ha - Math.PI / 4) < 1e-9, 'the axis of a shuttle');
+  assert.ok(applyAction(t, { type: 'place', id: o.id, x: CX, y: CY - 250 }));
+  assert.ok(Math.abs(o.x - CX) < 1e-6 && Math.abs(o.y - (CY - 250)) < 1e-6, 'the orbiter takes the circle under the finger');
+  assert.ok(applyAction(t, { type: 'place', id: o.id, x: CX, y: CY - 900 }));
+  assert.equal(o.orbit, CONFIG.orbitRange[1], 'circles stay inside their range');
+  assert.ok(applyAction(t, { type: 'place', id: an.id, x: 300, y: 200 }));
+  assert.deepEqual([an.x, an.y], [300, 200], 'the anchor is set down where the finger is');
+  assert.equal(applyAction(t, { type: 'place', id: o.id }), false, 'a place needs a point');
 });
 
 test('flick: grab slows time, letting go sets the course, costs one focus and gives a push for a short time', () => {
   const s = arena();
   const u = s.units[0], power = u.power;
   assert.equal(s.rt.focus, CONFIG.focus.max);
-  assert.equal(applyAction(s, { type: 'flick', a: 1 }), false, 'nothing is held');
+  assert.equal(applyAction(s, { type: 'flick', ...toward(u, 1) }), false, 'nothing is held');
   assert.ok(applyAction(s, { type: 'grab', id: u.id }));
   // Time eases down: the first ticks still run, then about 15 of 100 calls move the wave.
   for (let i = 0; i < 30; i++) step(s);
@@ -60,7 +71,7 @@ test('flick: grab slows time, letting go sets the course, costs one focus and gi
   const before = s.rt.waveTick;
   for (let i = 0; i < 100; i++) step(s);
   assert.ok(Math.abs(s.rt.waveTick - before - 100 * F.slow) <= 1, `ticks ${s.rt.waveTick - before}`);
-  assert.ok(applyAction(s, { type: 'flick', a: Math.PI / 3 }));
+  assert.ok(applyAction(s, { type: 'flick', ...toward(u, Math.PI / 3) }));
   assert.equal(s.rt.held, -1);
   assert.ok(s.rt.focus < CONFIG.focus.max && s.rt.focus > CONFIG.focus.max - 1.1);
   assert.ok(Math.abs(Math.atan2(u.vy, u.vx) - Math.PI / 3) < 1e-9, 'new course');
@@ -81,7 +92,7 @@ test('flick: a flicked blow hurts more than a normal one', () => {
     const s = arena();
     const u = s.units[0];
     u.x = 300; u.y = 300; u.vx = u.spd; u.vy = 0;
-    if (flicked) { applyAction(s, { type: 'grab', id: u.id }); applyAction(s, { type: 'flick', a: 0 }); }
+    if (flicked) { applyAction(s, { type: 'grab', id: u.id }); applyAction(s, { type: 'flick', ...toward(u, 0) }); }
     const e = spawnAt(s, 'elite', 420, 300, 3);
     const hp = e.hp;
     for (let i = 0; i < 20; i++) step(s);
@@ -93,7 +104,7 @@ test('flick: a flicked blow hurts more than a normal one', () => {
 test('flick: focus has three stores, fills over time and by kills; without focus nothing can be grabbed; drop is free', () => {
   const s = arena();
   const u = s.units[0];
-  for (let k = 0; k < CONFIG.focus.max; k++) { assert.ok(applyAction(s, { type: 'grab', id: u.id })); assert.ok(applyAction(s, { type: 'flick', a: k })); }
+  for (let k = 0; k < CONFIG.focus.max; k++) { assert.ok(applyAction(s, { type: 'grab', id: u.id })); assert.ok(applyAction(s, { type: 'flick', ...toward(u, k) })); }
   assert.ok(s.rt.focus < 1e-9);
   assert.equal(applyAction(s, { type: 'grab', id: u.id }), false, 'empty');
   for (let i = 0; i < T; i++) step(s);
@@ -114,33 +125,48 @@ test('flick: focus has three stores, fills over time and by kills; without focus
   assert.equal(s.rt.held, -1);
 });
 
-test('flick: units on a ring, an axis and the eight keep their path and take the side the player points to', () => {
-  const s = arena(['orbiter', 'shuttle', 'weaver']);
-  const [o, sh, w] = s.units;
-  s.rt.focus = 3;
+test('steer in a wave: every unit can be steered – a ring changes its circle and way round, an axis and the eight turn, the anchor moves', () => {
+  const s = arena(['orbiter', 'shuttle', 'weaver', 'anchor', 'gunner']);
+  const [o, sh, w, an, g] = s.units;
+  s.rt.focus = 3; s.rt.m = {};
   step(s);
-  const turn = (u, a) => { applyAction(s, { type: 'grab', id: u.id }); return applyAction(s, { type: 'flick', a }); };
+  const steer = (u, x, y) => { s.rt.focus = 3; applyAction(s, { type: 'grab', id: u.id }); return applyAction(s, { type: 'flick', x, y }); };
+  // Straight out: a wider circle, the same way round.
+  const r = Math.hypot(o.x - CX, o.y - CY), out = { x: CX + (o.x - CX) * 2, y: CY + (o.y - CY) * 2 };
+  assert.ok(steer(o, out.x, out.y));
+  assert.equal(o.dir, 1);
+  assert.ok(Math.abs(o.orbit - 2 * r) < 1e-6 && Math.abs(Math.hypot(o.x - CX, o.y - CY) - 2 * r) < 1e-6, 'on the new circle at once');
+  for (let i = 0; i < 20; i++) step(s);
+  assert.ok(Math.abs(Math.hypot(o.x - CX, o.y - CY) - 2 * r) < 1e-6, 'and it stays there');
+  // Sideways against its course: the other way round.
   const oa = o.oa;
-  assert.ok(turn(o, o.ang + Math.PI)); // against its course
+  assert.ok(steer(o, o.x - Math.cos(o.ang) * 60, o.y - Math.sin(o.ang) * 60));
   assert.equal(o.dir, -1);
   for (let i = 0; i < 20; i++) step(s);
   assert.ok(o.oa < oa, 'the orbiter runs the other way round');
-  assert.ok(Math.abs(Math.hypot(o.x - CX, o.y - CY) - o.orbit) < 1e-6, 'and stays on its ring');
-  const dir = sh.dir;
-  assert.ok(turn(sh, sh.ang + Math.PI));
-  assert.equal(sh.dir, -dir);
-  assert.ok(turn(w, w.ang + Math.PI));
-  assert.equal(w.dir, -1);
+  // The next wave starts on the circle of the workshop again.
+  placeAtHomeAll(s);
+  assert.equal(o.orbit, CONFIG.units.orbiter.orbit);
+  beginWave(s);
+  assert.ok(steer(sh, CX, CY - 300));
+  assert.ok(Math.abs(sh.ha - Math.PI / 2) < 1e-9, 'the shuttle now runs north–south');
+  assert.ok(Math.abs(Math.atan2(sh.y - CY, sh.x - CX) - Math.PI / 2) < 1e-6 || Math.abs(Math.atan2(sh.y - CY, sh.x - CX) + Math.PI / 2) < 1e-6, 'on its new axis');
+  assert.ok(steer(w, CX + 100, CY + 100));
+  assert.ok(Math.abs(w.ha - Math.PI / 4) < 1e-9, 'the eight turns');
+  assert.ok(steer(an, 900, 150));
+  assert.deepEqual([an.x, an.y], [900, 150], 'the anchor moves');
+  assert.ok(steer(g, g.x, g.y + 100));
+  assert.ok(Math.abs(Math.atan2(g.vy, g.vx) - Math.PI / 2) < 1e-9, 'a gunner takes the new direction');
 });
 
 test('the same actions at the same ticks give the same wave (flicks and pulses are part of the sim)', () => {
   const run = () => {
     const s = createState(9);
-    applyAction(s, { type: 'place', id: s.units[0].id, a: 2.2 });
+    applyAction(s, { type: 'place', id: s.units[0].id, ...toward(s.units[0], 2.2) });
     applyAction(s, { type: 'startWave' });
     for (let i = 0; i < 900 && s.phase === 'wave'; i++) {
       if (i === 100) applyAction(s, { type: 'grab', id: s.units[0].id });
-      if (i === 160) applyAction(s, { type: 'flick', a: 0.4 });
+      if (i === 160) applyAction(s, { type: 'flick', x: 400, y: 100 });
       if (i === 400) applyAction(s, { type: 'pulse' });
       step(s);
     }
@@ -174,36 +200,23 @@ test('core pulse: hurts and throws back every enemy in reach, then needs about 2
   assert.ok(P.cooldown >= 15 && P.cooldown <= 25);
 });
 
-test('first run: one thing at a time – shop from wave 2, modules and cards from wave 3, tree from wave 5, no wager, no bands', () => {
+test('first run: one thing at a time – shop from wave 2, boosts from wave 3, tree from wave 4', () => {
   const s = createState(4, { intro: true });
   assert.equal(applyAction(s, { type: 'buy', i: 0 }), false, 'workshop 1: aim and start, nothing to buy');
   assert.equal(applyAction(s, { type: 'reroll' }), false);
-  assert.equal(applyAction(s, { type: 'wager', on: true }), false);
-  assert.equal(fitOffer(s), null);
   s.wave = 2; s.light = 500;
   rollShop(s);
   assert.deepEqual(s.shop.offers.map(o => o.type), CONFIG.start.offers, 'the guided offers wait for the first shop');
-  for (let n = 0; n < 12; n++) { applyAction(s, { type: 'reroll' }); assert.ok(s.shop.offers.every(o => o.kind === 'unit'), 'no modules yet'); }
+  for (let n = 0; n < 12; n++) { applyAction(s, { type: 'reroll' }); assert.ok(s.shop.offers.every(o => o.kind === 'unit'), 'no boosts yet'); }
   assert.ok(applyAction(s, { type: 'buy', i: 0 }));
+  s.points = 1;
   assert.equal(applyAction(s, { type: 'tree', id: 'tempo' }), false, 'no tree yet');
-  s.wave = 5;
-  assert.ok(unlocked(s, 'mods') && unlocked(s, 'cards'));
+  s.wave = 4;
+  assert.ok(unlocked(s, 'mods') && unlocked(s, 'tree'));
   assert.ok(applyAction(s, { type: 'tree', id: 'tempo' }));
-  s.tree.leit = 1; s.light = 500;
-  assert.equal(applyAction(s, { type: 'tree', id: 'bande' }), false, 'mirror walls come with the second run');
-  assert.equal(applyAction(s, { type: 'wager', on: true }), false);
-  // Level-up cards wait, the light that was collected still counts.
-  const t = createState(4, { intro: true });
-  t.xp = 500;
-  applyAction(t, { type: 'startWave' });
-  t.rt.spawns = [];
-  step(t);
-  assert.equal(t.phase, 'shop', 'no cards after wave 1');
-  assert.equal(t.xp, 500);
   // Every later run has everything from the start.
   const full = createState(4);
-  assert.ok(applyAction(full, { type: 'wager', on: true }));
-  full.light = 500;
+  full.points = 1;
   assert.ok(applyAction(full, { type: 'tree', id: 'tempo' }));
 });
 
@@ -221,30 +234,6 @@ test('title: only "Spielen" until the first win or the third run', () => {
   meta.runs = 3;
   assert.equal(menuOpen(meta), true);
   assert.equal(menuOpen({ ...newMeta(), feats: { win: true } }), true);
-});
-
-test('buying help: in waves 1–5 exactly one offer fits – a merge first, then a missing role, then the cheaper one', () => {
-  const s = createState(6);
-  const offer = (type, price = 5) => ({ kind: 'unit', type, price, sold: false });
-  s.light = 50;
-  s.shop.offers = [offer('gunner'), offer('orbiter'), offer('runner'), { kind: 'mod', type: 'spring', price: 1, sold: false }];
-  assert.deepEqual(fitOffer(s), { i: 2, why: 'merge' }, 'a twin of the start unit');
-  s.shop.offers[2].sold = true;
-  assert.deepEqual(fitOffer(s), { i: 1, why: 'role' }, 'the board has a hunter: close guard is missing');
-  s.shop.offers[1] = offer('hunter', 4);
-  assert.deepEqual(fitOffer(s), { i: 1, why: 'more' }, 'same role twice: the cheaper one');
-  s.light = 0;
-  assert.equal(fitOffer(s).i, 1, 'too little light: the mark shows what to save for');
-  s.shop.offers = [{ kind: 'mod', type: 'spring', price: 1, sold: false }];
-  assert.equal(fitOffer(s), null, 'never a module');
-  s.shop.offers = [offer('gunner')];
-  s.wave = CONFIG.fitUntil + 1;
-  assert.equal(fitOffer(s), null, 'from wave 6 the player decides alone');
-  // Every unit has a role with a name; no card text is long.
-  for (const def of Object.values(CONFIG.units)) {
-    assert.ok(CONFIG.roles[def.role], def.name);
-    assert.ok(def.text.split(' ').length <= 7, def.text);
-  }
 });
 
 test('bigger and fuller: wave 1 has more, weaker enemies; five are on the field by second 3; a passive player sees it end within 25 s', () => {
