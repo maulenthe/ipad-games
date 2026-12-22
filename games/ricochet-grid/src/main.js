@@ -25,6 +25,7 @@ const NONE = { cores: [], danger: -1, record: false };
 let state = null;
 let mode = 'title';      // title | game
 let speed = 1, paused = false, time = 0, lastFrame = performance.now(), endTimer = 0, slowFrames = 0;
+let endShow = null; // the end scene is running: shows the end sheet at once
 // What the workshop shows: the selected unit (id) or the selected offer (index), the tree.
 const view = { shop: false, selected: null, offer: -1, tree: false, guide: false,
   say: null,     // guided first run, workshop: { text, to: 'unit' | 'start' | 'card' | 'tree' }
@@ -35,7 +36,7 @@ const view = { shop: false, selected: null, offer: -1, tree: false, guide: false
 const teach = { aim: true, flick: true, pulse: true }; // gestures the player has made once (the first run waits for each)
 const CX = CONFIG.field.w / 2, CY = CONFIG.field.h / 2, HINT = { x0: 0, y0: 0, x1: 0, y1: 0 };
 
-const ui = createUi(document.getElementById('ui'), { iconUrl: renderer.iconUrl, act });
+const ui = createUi(document.getElementById('ui'), { iconUrl: renderer.iconUrl, drawMini: renderer.drawMini, act });
 
 /** A quiet show match behind the title: the core cannot fall, the wave repeats. */
 function demoState() {
@@ -50,7 +51,7 @@ function demoState() {
 }
 
 function toTitle() {
-  clearTimeout(endTimer);
+  clearTimeout(endTimer); endShow = null;
   mode = 'title'; paused = false; speed = 1; fx.thin = false; view.selected = null; view.offer = -1; view.tree = false;
   fx.reset();
   state = demoState();
@@ -59,7 +60,7 @@ function toTitle() {
 }
 
 function startGame(loaded) {
-  clearTimeout(endTimer);
+  clearTimeout(endTimer); endShow = null;
   mode = 'game'; paused = false;
   fx.reset();
   if (!loaded) { // the choice on the title is the start of the next run, too
@@ -79,6 +80,7 @@ function startGame(loaded) {
 }
 
 function enterShop() {
+  fx.finaleOn = false;
   view.selected = null; view.offer = -1; view.tree = false;
   saver.save(state);
   ui.clear();
@@ -192,7 +194,11 @@ function phaseChanged() {
   saver.saveMeta(meta);
   if (state.phase === 'won') saver.save(state); else saver.clear();
   ui.setMode('end');
-  endTimer = setTimeout(() => ui.end(state, result), state.phase === 'lost' ? 900 : 400);
+  // A short scene (CONFIG.finale) before the end sheet; a tap skips it.
+  const won = state.phase === 'won';
+  fx.finale = 0; fx.finaleWon = won; fx.finaleOn = true;
+  endShow = () => { clearTimeout(endTimer); endShow = null; fx.finale = Math.max(fx.finale, 1.4); ui.end(state, result); };
+  endTimer = setTimeout(endShow, CONFIG.finale[won ? 'won' : 'lost'] * 1000);
 }
 
 const loop = createLoop({
@@ -223,7 +229,7 @@ const loop = createLoop({
     // Slow motion runs fractions of a sim tick: the picture blends with the clock of the sim.
     const rt = state.rt, run = state.phase === 'wave' && !paused && !view.step;
     renderer.render(state, fx, !run ? 1 : rt.pace < 1 ? Math.min(1, rt.clock + alpha * rt.pace) : alpha, time, view);
-    if (mode === 'game') ui.frame(state, fx);
+    if (mode === 'game') ui.frame(state, fx, time);
   },
 });
 
@@ -258,6 +264,7 @@ function waveDown(p) {
   view.flick = { id: u.id, x: u.x, y: u.y, ok: false, x0: p.x, y0: p.y };
 }
 canvas.addEventListener('pointerdown', (e) => {
+  if (endShow) { endShow(); return; } // a tap skips the end scene
   if (mode !== 'game' || paused || view.tree) return;
   const p = fieldPoint(e);
   try { canvas.setPointerCapture(e.pointerId); } catch { /* a pointer that is already gone */ }

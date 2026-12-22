@@ -51,3 +51,13 @@ test('guided first run: one short sentence per step – aim, start, steer, core 
   }
   assert.match(CONFIG.guide.aim, /Zieh/); assert.match(CONFIG.guide.flick, /lenkst/); assert.match(CONFIG.guide.pulse, /Kern/);
 });
+
+test('end scene: shorter than two seconds, its clock runs with the frames, a new run clears it', () => {
+  assert.ok(CONFIG.finale.won < 2 && CONFIG.finale.lost < 2);
+  const fx = createFx();
+  fx.finale = 0; fx.finaleOn = true;
+  fx.update(0.5);
+  assert.equal(fx.finale, 0.5);
+  fx.reset();
+  assert.equal(fx.finaleOn, false);
+});

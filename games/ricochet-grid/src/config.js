@@ -2,7 +2,7 @@
 // Distances are field pixels (the field is 1200 × 840), speeds are pixels per second, times are seconds.
 
 export const CONFIG = {
-  version: '0.12.0',
+  version: '0.13.0',
   tickRate: 60,
 
   field: { w: 1200, h: 840, cell: 40 },
@@ -216,7 +216,10 @@ export const CONFIG = {
   endless: { rows: 5, more: 0.15, bossEvery: 5, winAdd: 2, winMax: 70 },
   // Picture: device pixel ratios the canvas may use, best first. When a wave runs slower than `slow` ms per frame
   // for `frames` frames in a row, the canvas steps down once (60 FPS goes before sharpness).
-  render: { sharp: [2, 1.5, 1], slow: 21, frames: 90 },
+  render: { sharp: [2, 1.5, 1], slow: 21, frames: 90,
+    // Soft glow of the field: trails, walls and units drawn once more into a buffer of 1/`glowRes` size, laid over
+    // with 'lighter' (alpha `glow`), and a second time `mirror` px lower as their reflection in the glass (`mirrorAlpha`).
+    glowRes: 4, glow: 0.7, mirror: 12, mirrorAlpha: 0.14 },
   // Steering: three charges at the core. One steer costs one; kills and time fill them again.
   focus: { max: 3, perSecond: 0.16, perKill: 0.02 },
   // Steer (in a wave): touch near a unit and drag. While the finger holds, time runs at `slow` (it eases in by `ease` per
@@ -259,6 +262,7 @@ export const CONFIG = {
     tree: 'Ein Punkt für den Baum.',
   },
   // Title screen: a quiet show match behind the title.
+  finale: { won: 1.4, lost: 1.6 }, // seconds of the end scene before the end sheet (a tap skips it)
   demo: { units: ['runner', 'orbiter', 'gunner', 'runner'], wave: 4 },
   save: { slug: 'ricochet-grid' },
 };

@@ -3,7 +3,7 @@
 // All pools have a fixed size (ART.md: never more than 400 particles).
 import { CONFIG } from './config.js';
 
-export const TRAIL = 54;          // ticks of trail per unit (0.9 s)
+export const TRAIL = 72;          // ticks of trail per unit (1.2 s)
 const PARTS = 400, RIPPLES = 24, FLIES = 64, NUMS = 10;
 const SLOTS = CONFIG.slots;        // index SLOTS = the core (light it pulls in at the end of a wave)
 export const NUM_TIME = 0.6;       // seconds a number needs to fly to the counter
@@ -26,6 +26,7 @@ export function createFx() {
     coreHit: 9,         // seconds since the core was hit
     hitAng: 0,
     lost: 9,
+    finale: 9, finaleWon: false, finaleOn: false, // seconds since the run ended (the end scene), and how
     gained: 0,          // light collected since the HUD last looked (for the counter pulse)
     thin: false,        // true at 2× speed: half the particles
     inset: 0,           // how far the frame has closed in (eased towards state.rt.inset)
@@ -105,7 +106,7 @@ export function createFx() {
 
   /** Once per frame with real seconds. */
   fx.update = (dt) => {
-    fx.ring += dt; fx.coreHit += dt; fx.lost += dt;
+    fx.ring += dt; fx.coreHit += dt; fx.lost += dt; fx.finale += dt;
     for (const r of fx.ripples) r.t += dt;
     for (const f of fx.flies) f.t += dt;
     for (const p of fx.pulses) p.t += dt;
@@ -130,7 +131,7 @@ export function createFx() {
   };
 
   fx.reset = () => {
-    fx.trailCount = 0; fx.ring = fx.coreHit = fx.lost = 9; fx.gained = 0;
+    fx.trailCount = 0; fx.ring = fx.coreHit = fx.lost = fx.finale = 9; fx.gained = 0; fx.finaleOn = false;
     for (const p of fx.parts) p.life = 0;
     for (const r of fx.ripples) r.t = 9;
     for (const f of fx.flies) f.t = 9;

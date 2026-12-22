@@ -36,7 +36,7 @@ Drei Prüfsätze für jedes Element:
 ## Schrift
 
 - Keine fremden Fonts. Stapel für Titel und Labels: `"Avenir Next", "Futura", "Helvetica Neue", system-ui, sans-serif`. Zahlen: `"DIN Alternate", "Avenir Next", system-ui, sans-serif` mit `font-variant-numeric: tabular-nums`.
-- Labels: Versalien, `letter-spacing: .16em`, Größe 11–13 px, Farbe `--ink-dim`. Titel: Versalien, Gewicht 500, `letter-spacing: .22em`.
+- Versalien (`letter-spacing: .16em`, 12 px, `--ink-dim`) nur für das kleine Label über einer großen Zahl (HUD, Wellen-Banner, Endbild) und für den Titel „RICOCHET GRID“. Alles andere – Knöpfe, Kartennamen, Überschriften, Ast-Namen – in normaler Schreibweise, Gewicht 500, Zeichenabstand nahe 0 (v0.13, Unslop-Audit).
 - Große Zahlen (Licht, Welle, Integrität): Gewicht 300, 28–44 px. Die Zahl ist das Bild; das Label steht klein darüber.
 - Fließtext höchstens zwei Zeilen je Karte, 15 px, Gewicht 400, normaler Zeichenabstand.
 
@@ -44,7 +44,7 @@ Drei Prüfsätze für jedes Element:
 
 - **Panels:** `--void-2` mit 78 % Deckkraft und `backdrop-filter: blur(10px)`, Haarlinie 1 px in `--ion` mit 35 % Deckkraft. **Abgeschrägte Ecken** (10 px Fase über `clip-path`) statt Rundungen. Oben links eine 24 px lange helle Akzentlinie (`--ion`), sonst kein Schmuck.
 - **Knöpfe:** Kontur 1 px `--ion`, Text `--ion`, Fase 6 px. Gedrückt: gefüllt `--ion`, Text `--void`. Hauptknopf („Welle starten“): gefüllt `--ion-hot`, Text `--void`, leiser Puls der Kontur (2 s).
-- **Karten im Shop:** hochkant, oben das Linien-Icon groß (64 px), darunter Name (Versalien), ein Satz Wirkung, unten Preis. Keine Marken. Vorher → Nachher (Sterne, Zahl) erst nach Tipp, in der Leiste über der Werkstatt.
+- **Karten im Shop:** hochkant, oben ein Mini-Feld (48 px hoch), in dem die Einheit auf ihrer Bahn läuft (★★ größer und heller; Verstärkung: ihr Zeichen), darunter Name, ein Satz Wirkung, unten Preis. Keine Marken. Vorher → Nachher (Sterne, Zahl) erst nach Tipp, in der Leiste über der Werkstatt.
 - **Icons:** nur Linien, 2 px Strich, runde Enden, aus 24 px-Raster. Jede Einheit hat ein **Zeichen** (Glyph), das im Feld und im Shop gleich aussieht: Läufer = spitzes Dreieck, Spurleger = Dreieck mit Doppelstrich, Schütze = Raute mit Punkt, Orbiter = Ring, Pulsar = Doppelring, Pendler = Doppelpfeil, Weber = liegende Acht, Anker = Quadrat auf der Spitze. Sterne ★★–★★★★: in der Werkstatt als Zeichen „★“ unter dem Platz, im Feld 1–3 kurze Striche unter dem Zeichen.
 - **Abstände:** 8-px-Raster. Panels 16 px innen, Karten 12 px, Abstand zwischen Karten 12 px. Viel Luft: Ein Bildschirm ist höchstens zu zwei Dritteln gefüllt.
 

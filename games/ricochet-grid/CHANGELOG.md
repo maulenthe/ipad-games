@@ -1,5 +1,15 @@
 # Changelog Ricochet Grid
 
+## v0.13.0 – 2026-12-22 · Neon
+- **Das Feld leuchtet:** Deine Einheiten ziehen lange, weich auslaufende Lichtbänder. Sie spiegeln sich leicht im dunklen Glasboden. Das Gitter wird zur Mitte hin heller.
+- **Abprall und Treffer:** Am Rahmen blitzt es heller, wo eine Einheit abprallt. Gegner zerspringen in glühende Splitter.
+- **Karten zeigen die Einheit in Bewegung:** Oben auf jeder Karte läuft die Einheit auf ihrer Bahn. Eine Karte mit ★★ zeigt sie größer und heller.
+- **Der Baum ist ein Schaltkreis:** Jeder Knoten ist ein Kontakt. Gekaufte Knoten leuchten, und die Leitung leuchtet bis dorthin. Der nächste Knoten, den du nehmen kannst, pulsiert leise gold.
+- **Wellen-Start:** Ein Lichtring mit Nachhall läuft vom Kern über das Feld.
+- **Ende einer Partie:** Gewonnen: zwei Lichtringe laufen über das Feld. Verloren: das Feld wird dunkel, ein glühender Ring zieht sich um den Kern zusammen. Unter 2 Sekunden, ein Tipp überspringt es.
+- **Ruhigere Schrift:** Knöpfe, Karten und Überschriften in normaler Schreibweise statt in Großbuchstaben. Großbuchstaben nur noch über den großen Zahlen und im Titel.
+- **Zinsen kürzer:** „+3 Zinsen fürs Sparen“. Der Baum-Knopf blinkt nicht mehr, er hat nur einen goldenen Rand.
+
 ## v0.12.0 – 2026-12-22 · Aufräumen: einfach, klar, schön
 - **Alles passt auf den Bildschirm**, auch in Safari mit Tab-Leiste. „Welle starten“ steht immer groß unten rechts.
 - **Die Werkstatt ist ein Bildschirm:** links deine Einheiten, Mitte vier Angebote, rechts die nächste Welle und der Start. Keine Reiter mehr.

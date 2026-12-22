@@ -14,6 +14,7 @@ const CX = W / 2, CY = H / 2, TAU = Math.PI * 2;
 const SEGMENTS = 20;               // integrity ring
 const RIPPLE_TIME = 0.2, RIPPLE_RUN = 120;
 const PART_COLOR = [THEME.ember, THEME.ion, THEME.volt, THEME.rose];
+const PART_HOT = [THEME.emberHot, THEME.ionHot, '#fff6d0', '#ffd0e2'];
 const FACES = { runner: 1, divider: 1, half: 1, shield: 1, ram: 1, jumper: 1, thief: 1 }; // enemies that look where they walk
 export const path = new Float32Array(256); // scratch: preview polyline (x/y pairs)
 const marks = new Uint8Array(128);         // 1 = this point of the preview is a bounce
@@ -95,13 +96,29 @@ export function createRenderer(canvas) {
     const g = c.getContext('2d');
     g.fillStyle = THEME.void; g.fillRect(0, 0, pw, ph);
     g.setTransform(k, 0, 0, k, ox, oy);
-    // Fine grid, every fifth line brighter.
-    for (const [every, color] of [[1, THEME.grid], [5, THEME.gridHi]]) {
-      g.beginPath();
-      for (let i = 0; i * CELL <= W; i += every) { g.moveTo(i * CELL, 0); g.lineTo(i * CELL, H); }
-      for (let j = 0; j * CELL <= H; j += every) { g.moveTo(0, j * CELL); g.lineTo(W, j * CELL); }
-      g.strokeStyle = color; g.lineWidth = 1 / k; g.stroke();
-    }
+    // Dark glass: a faint sheen falls diagonally across the plate.
+    const sheen = g.createLinearGradient(0, 0, W * 0.6, H);
+    sheen.addColorStop(0, 'rgba(120,200,230,0.035)'); sheen.addColorStop(0.45, 'rgba(120,200,230,0)');
+    sheen.addColorStop(0.62, 'rgba(120,200,230,0.02)'); sheen.addColorStop(1, 'rgba(120,200,230,0)');
+    g.fillStyle = sheen; g.fillRect(0, 0, W, H);
+    // Grid with depth: faint at the rim, brighter towards the core (a second, lit grid masked by a radial fade).
+    const lines = (ctx, every, color, width) => {
+      ctx.beginPath();
+      for (let i = 0; i * CELL <= W; i += every) { ctx.moveTo(i * CELL, 0); ctx.lineTo(i * CELL, H); }
+      for (let j = 0; j * CELL <= H; j += every) { ctx.moveTo(0, j * CELL); ctx.lineTo(W, j * CELL); }
+      ctx.strokeStyle = color; ctx.lineWidth = width / k; ctx.stroke();
+    };
+    lines(g, 1, THEME.grid, 1); lines(g, 5, THEME.gridHi, 1);
+    const lit = document.createElement('canvas');
+    lit.width = pw; lit.height = ph;
+    const l = lit.getContext('2d');
+    l.setTransform(k, 0, 0, k, ox, oy);
+    lines(l, 1, THEME.gridHi, 1); lines(l, 5, '#2b5f86', 1.2);
+    const fade = l.createRadialGradient(CX, CY, 60, CX, CY, 560);
+    fade.addColorStop(0, 'rgba(0,0,0,1)'); fade.addColorStop(1, 'rgba(0,0,0,0)');
+    l.globalCompositeOperation = 'destination-in'; l.fillStyle = fade; l.fillRect(0, 0, W, H);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'lighter'; g.drawImage(lit, 0, 0);
+    g.globalCompositeOperation = 'source-over'; g.setTransform(k, 0, 0, k, ox, oy);
     // Soft halo around the core, vignette towards the frame.
     const halo = g.createRadialGradient(CX, CY, 0, CX, CY, 360);
     halo.addColorStop(0, 'rgba(92,242,255,0.10)'); halo.addColorStop(1, 'rgba(92,242,255,0)');
@@ -112,11 +129,74 @@ export function createRenderer(canvas) {
     return c;
   }
 
+  // The soft glow of the field: a small buffer, drawn each frame and laid over the picture (ART.md: bloom in 1/4 size).
+  const G = CONFIG.render;
+  const glow = document.createElement('canvas'), gctx = glow.getContext('2d');
+  let gk = 1, glowOn = true;
+  function sizeGlow() {
+    glow.width = Math.max(1, Math.ceil(pw / G.glowRes)); glow.height = Math.max(1, Math.ceil(ph / G.glowRes));
+    gk = k / G.glowRes;
+  }
+
+  /** Draws the glowing things of this frame into the small buffer: trails, light walls, units, the core. */
+  function fillGlow(state, fx, alpha, wave) {
+    const g = gctx;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+    g.clearRect(0, 0, glow.width, glow.height);
+    g.setTransform(gk, 0, 0, gk, ox / G.glowRes, oy / G.glowRes);
+    g.globalCompositeOperation = 'lighter'; g.lineCap = g.lineJoin = 'round';
+    g.strokeStyle = THEME.ion;
+    const n = wave ? fx.trailCount : 0;
+    for (let i = 0; i < state.units.length; i++) {
+      const u = state.units[i], base = i * TRAIL * 2;
+      let lx = u.px + (u.x - u.px) * alpha, ly = u.py + (u.y - u.py) * alpha;
+      g.fillStyle = THEME.ion; g.globalAlpha = 0.9;
+      g.beginPath(); g.arc(lx, ly, 22, 0, TAU); g.fill();
+      for (let j = 0; j < n; j += 8) { // bands of eight ticks: the buffer is small, the bands do not show
+        g.beginPath(); g.moveTo(lx, ly);
+        for (let q = j; q < Math.min(n, j + 8); q++) {
+          const at = ((fx.trailHead - 1 - q + TRAIL * 2) % TRAIL) * 2;
+          lx = fx.trail[base + at]; ly = fx.trail[base + at + 1];
+          g.lineTo(lx, ly);
+        }
+        const f = 1 - j / TRAIL;
+        g.globalAlpha = 0.55 * f * f; g.lineWidth = 26; g.stroke();
+      }
+    }
+    if (wave) {
+      const rt = state.rt;
+      g.beginPath();
+      for (let i = 0; i < rt.walls.length; i++) { const w = rt.walls[i]; if (w.until > rt.waveTick) { g.moveTo(w.x1, w.y1); g.lineTo(w.x2, w.y2); } }
+      g.globalAlpha = 0.45; g.lineWidth = 18; g.stroke();
+    }
+    g.beginPath(); hexagon(g, CX, CY, CORE);
+    g.strokeStyle = state.phase === 'lost' ? THEME.ember : THEME.ion; g.globalAlpha = 0.7; g.lineWidth = 16; g.stroke();
+    g.globalAlpha = 1;
+  }
+
+  /**
+   * Lays the buffer over the field in one pass. The reflection in the glass is folded into the small buffer first
+   * (the buffer drawn onto itself, lower and fainter), so the big picture is touched only once.
+   */
+  function putGlow() {
+    const r = G.glowRes, sx = ox / r, sy = oy / r, sw = (W * k) / r, sh = (H * k) / r;
+    gctx.setTransform(1, 0, 0, 1, 0, 0);
+    gctx.globalAlpha = G.mirrorAlpha / G.glow;
+    gctx.drawImage(glow, 0, (G.mirror * k) / r);
+    gctx.globalAlpha = 1;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = G.glow;
+    ctx.drawImage(glow, sx, sy, sw, sh, ox, oy, W * k, H * k);
+    ctx.globalAlpha = 1;
+    ctx.setTransform(k, 0, 0, k, ox, oy);
+  }
+
   let sharp = CONFIG.render.sharp[0]; // highest device pixel ratio the canvas uses (lowered when frames get slow)
-  /** Frames are slow: draw with fewer pixels. Returns false when there is nothing left to lower. */
+  /** Frames are slow: draw with fewer pixels, at last without the soft glow. Returns false when there is nothing left to lower. */
   function lower() {
     const next = CONFIG.render.sharp.find(v => v < Math.min(sharp, window.devicePixelRatio || 1));
-    if (!next) return false;
+    if (!next) { const had = glowOn; glowOn = false; return had; } // last step: the soft glow goes, the lines stay
     sharp = next;
     resize();
     return true;
@@ -133,6 +213,7 @@ export function createRenderer(canvas) {
     ox = view.x * dpr; oy = view.y * dpr;
     bg = buildBackground();
     sprites = buildSprites();
+    sizeGlow();
   }
 
   function put(sp, x, y, ang, size = 1) {
@@ -192,7 +273,7 @@ export function createRenderer(canvas) {
       }
       glowStroke(THEME.ion, THEME.ionHot, 3, 1 - p);
       ctx.globalAlpha = (1 - p) * (1 - p);
-      put(sprites.spark, x, y, 0, 1 + p);
+      put(sprites.spark, x, y, 0, 2.4 - p);
       ctx.setTransform(k, 0, 0, k, ox, oy);
       ctx.globalAlpha = 1;
     }
@@ -266,10 +347,12 @@ export function createRenderer(canvas) {
           lx = fx.trail[base + at]; ly = fx.trail[base + at + 1];
           ctx.lineTo(lx, ly);
         }
-        const a = 0.7 * (1 - j / TRAIL), hot = u.kick > 0 ? 1.8 : 1; // a flicked unit draws a hot, wide trail
-        ctx.strokeStyle = hot > 1 ? THEME.ionHot : THEME.ion;
-        ctx.globalAlpha = a * 0.2; ctx.lineWidth = 14 * hot; ctx.stroke();
-        ctx.globalAlpha = a; ctx.lineWidth = 3.2 * hot; ctx.stroke();
+        // A long band of light: it thins and fades out softly; the hot core line only in its first half.
+        const f = 1 - j / TRAIL, a = 0.75 * f * f, w = 0.45 + 0.55 * f, hot = u.kick > 0 ? 1.8 : 1; // a flicked unit: hot and wide
+        ctx.strokeStyle = THEME.ion;
+        ctx.globalAlpha = a * 0.16; ctx.lineWidth = 16 * w * hot; ctx.stroke();
+        ctx.globalAlpha = a * 0.5; ctx.lineWidth = 6 * w * hot; ctx.stroke();
+        if (f > 0.5) { ctx.strokeStyle = THEME.ionHot; ctx.globalAlpha = a; ctx.lineWidth = 1.8 * w * hot; ctx.stroke(); }
       }
     }
     ctx.globalAlpha = 1; ctx.lineCap = 'round';
@@ -336,6 +419,32 @@ export function createRenderer(canvas) {
     ctx.strokeStyle = THEME.ionHot; ctx.globalAlpha = 0.5; ctx.lineWidth = 1.5; ctx.stroke(); ctx.globalAlpha = 1;
   }
 
+  /**
+   * The end of a run, in under two seconds. Held: two rings of light run from the core over the whole field and the
+   * frame lights up. Fallen: the field goes dark from the rim, an ember ring closes in on the core.
+   */
+  function drawFinale(fx, time) {
+    const t = fx.finale;
+    if (fx.finaleWon) {
+      for (let r = 0; r < 2; r++) {
+        const p = clamp((t - r * 0.25) / 1.1, 0, 1);
+        if (p <= 0 || p >= 1) continue;
+        ctx.beginPath(); ctx.arc(CX, CY, CORE + 820 * (1 - (1 - p) * (1 - p)), 0, TAU);
+        glowStroke(r ? THEME.volt : THEME.ion, r ? '#fff6d0' : THEME.ionHot, 3, 1 - p);
+      }
+      ctx.beginPath(); ctx.rect(3, 3, W - 6, H - 6);
+      glowStroke(THEME.ion, THEME.ionHot, 2.4, clamp(t / 0.3, 0, 1) * (0.6 + 0.2 * Math.sin(time * 6)));
+      return;
+    }
+    const p = clamp(t / 1.3, 0, 1), e = p * p * (3 - 2 * p);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = THEME.void; ctx.globalAlpha = 0.55 * e;
+    ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'lighter';
+    ctx.beginPath(); ctx.arc(CX, CY, CORE + 700 * (1 - e), 0, TAU);
+    glowStroke(THEME.ember, THEME.emberHot, 2.6, 0.9 * (1 - p * 0.6));
+  }
+
   /** Guided first run: a ring shows the gesture – it travels from a to b (drag) or closes in on one point (tap). */
   function drawHint(h, time) {
     const p = (time % 1.5) / 1.5, e = p < 0.2 ? 0 : Math.min(1, (p - 0.2) / 0.6), q = 1 - (1 - e) * (1 - e);
@@ -390,17 +499,19 @@ export function createRenderer(canvas) {
       ctx.fillRect(0, 0, W, I); ctx.fillRect(0, H - I, W, I); ctx.fillRect(0, I, I, H - 2 * I); ctx.fillRect(W - I, I, I, H - 2 * I);
     }
     ctx.globalCompositeOperation = 'lighter';
+    if (glowOn) { fillGlow(state, fx, alpha, wave); putGlow(); }
 
     drawFrame(state, fx, time, opts.shop, I);
     if (wave && rt.pace < 1) { // slow motion: the frame of the field stands in hot light
       ctx.beginPath(); ctx.rect(5, 5, W - 10, H - 10);
       glowStroke(THEME.ion, THEME.ionHot, 2, (1 - rt.pace) * 0.8);
     }
-    // Wave start: a ring of light runs from the core across the grid.
-    if (fx.ring < 0.5) {
-      const p = fx.ring / 0.5;
-      ctx.beginPath(); ctx.arc(CX, CY, 40 + 700 * (1 - (1 - p) * (1 - p)), 0, TAU);
-      glowStroke(THEME.ion, THEME.ionHot, 2, 1 - p);
+    // Wave start: a ring of light runs from the core across the grid, a wide faint echo follows it.
+    for (let r = 0; r < 2; r++) {
+      const p = (fx.ring - r * 0.1) / 0.6;
+      if (p <= 0 || p >= 1) continue;
+      ctx.beginPath(); ctx.arc(CX, CY, 40 + 760 * (1 - (1 - p) * (1 - p)), 0, TAU);
+      glowStroke(THEME.ion, THEME.ionHot, r ? 5 : 2, (1 - p) * (r ? 0.35 : 1));
     }
     // A boss falls: a wave runs over the grid from where it stood.
     if (fx.boom < 0.9) {
@@ -518,9 +629,11 @@ export function createRenderer(canvas) {
         const len = 0.07 * (p.life / p.max);
         ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * len, p.y - p.vy * len);
       }
-      ctx.strokeStyle = PART_COLOR[c]; ctx.lineWidth = 2.6; ctx.stroke();
+      ctx.strokeStyle = PART_COLOR[c]; ctx.globalAlpha = 0.22; ctx.lineWidth = 7; ctx.stroke();
+      ctx.strokeStyle = PART_HOT[c]; ctx.globalAlpha = 1; ctx.lineWidth = 1.8; ctx.stroke();
     }
 
+    if (fx.finaleOn) drawFinale(fx, time);
     drawCore(state, fx, time);
     // Core pulse: a hot ring runs out to the edge of its reach.
     if (fx.blast < 0.38) {
@@ -599,7 +712,51 @@ export function createRenderer(canvas) {
   }
 
   resize();
-  return { render, resize, lower, view, iconUrl };
+  return { render, resize, lower, view, iconUrl, drawMini };
 }
 
 function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+
+// Shop cards: a small running preview of a unit on its path (a mini field, drawn while the workshop is open).
+const MINI_TAIL = 16, MINI_STEP = 0.035;
+const mini = new Float32Array((MINI_TAIL + 1) * 2); // scratch: the unit now and where it was
+const tri = (v) => { const f = v - Math.floor(v); return f < 0.5 ? f * 2 : 2 - f * 2; }; // 0..1..0
+/** Where a unit of `type` is at time t in a box w × h (into mini[i*2], mini[i*2+1]). */
+function miniAt(type, t, w, h, i) {
+  const def = CONFIG.units[type], cx = w / 2, cy = h / 2, m = 14;
+  let x = cx, y = cy;
+  if (def.path === 'orbit') { const a = t * 1.6, r = h * (def.orbit > 150 ? 0.38 : 0.3); x = cx + Math.cos(a) * r * 1.6; y = cy + Math.sin(a) * r; }
+  else if (def.path === 'eight') { const a = t * 1.5; x = cx + Math.sin(a) * w * 0.34; y = cy + Math.sin(2 * a) * h * 0.3; }
+  else if (def.path === 'line') { x = m + tri(t * 0.55) * (w - 2 * m); }
+  else if (def.steer === 'move') { x = cx + Math.sin(t * 0.7) * w * 0.12; }
+  else { const v = 0.25 + Math.min(1, def.speed / 600) * 0.3; x = m + tri(t * v) * (w - 2 * m); y = m + tri(t * v * 1.9 + 0.3) * (h - 2 * m); }
+  mini[i * 2] = x; mini[i * 2 + 1] = y;
+}
+
+/** One frame of a card preview. `c` = canvas (its size in device px), `dpr` = device px per CSS px. */
+function drawMini(c, type, tier, t, dpr) {
+  const g = c.getContext('2d'), w = c.width / dpr, h = c.height / dpr, def = CONFIG.units[type];
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  g.clearRect(0, 0, c.width, c.height);
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.lineCap = g.lineJoin = 'round';
+  g.globalCompositeOperation = 'lighter';
+  const big = 1 + 0.2 * (tier - 1), hot = tier > 1; // a stronger version: larger and brighter
+  if (def.path !== 'bounce' && def.steer !== 'move') { g.beginPath(); hexagon(g, w / 2, h / 2, 6); g.strokeStyle = THEME.ionDim; g.lineWidth = 1.5; g.stroke(); }
+  for (let i = 0; i <= MINI_TAIL; i++) miniAt(type, t - i * MINI_STEP * (type === 'tracer' ? 2.5 : 1), w, h, i);
+  for (let i = 0; i < MINI_TAIL; i++) { // the trail: a band that fades out
+    const f = 1 - i / MINI_TAIL;
+    g.beginPath(); g.moveTo(mini[i * 2], mini[i * 2 + 1]); g.lineTo(mini[i * 2 + 2], mini[i * 2 + 3]);
+    g.strokeStyle = THEME.ion; g.globalAlpha = 0.18 * f; g.lineWidth = 9 * big; g.stroke();
+    g.globalAlpha = (hot ? 0.95 : 0.7) * f * f; g.lineWidth = 2.2 * big; g.stroke();
+  }
+  if (def.field) { g.beginPath(); g.arc(mini[0], mini[1], h * 0.38, 0, TAU); g.strokeStyle = THEME.ion; g.globalAlpha = 0.35; g.lineWidth = 1; g.stroke(); }
+  const ang = Math.atan2(mini[1] - mini[3], mini[0] - mini[2]), z = 0.72 * big;
+  g.translate(mini[0], mini[1]); g.rotate(ang); g.scale(z, z);
+  g.beginPath(); UNIT_GLYPH[type](g);
+  g.strokeStyle = THEME.ion;
+  g.globalAlpha = hot ? 0.28 : 0.16; g.lineWidth = 9; g.stroke();
+  g.globalAlpha = hot ? 0.5 : 0.32; g.lineWidth = 4.5; g.stroke();
+  g.strokeStyle = THEME.ionHot; g.globalAlpha = 1; g.lineWidth = hot ? 2.4 : 1.8; g.stroke();
+  g.globalAlpha = 1;
+}

@@ -14,7 +14,7 @@ const stars = (n) => '★'.repeat(n);
 const nb = (text) => text.replace(/ %/g, '\u00a0%'); // a number keeps its per cent sign on its line
 const UNIT_WORD = { ram: 'Rammen', shot: 'Schuss', burn: 'Brand', pulse: 'Welle', cut: 'Schnitt', slow: 'Bremse' };
 
-export function createUi(root, { iconUrl, act }) {
+export function createUi(root, { iconUrl, drawMini, act }) {
   root.innerHTML = `
     <div class="hud" hidden>
       <div class="stat stat-wave"><span class="label">Welle</span><span class="num"><b></b><i></i></span><span class="risk"></span></div>
@@ -37,7 +37,7 @@ export function createUi(root, { iconUrl, act }) {
   const shown = { wave: -1, hp: -1, max: -1, light: -1, xp: -1, risk: -1 };
   const riskPips = $('.risk'), coach = $('.coach');
   const field = { x: 0, y: 0, scale: 1 };
-  let pulseTimer = 0;
+  let pulseTimer = 0, minis = [], dpr = 1;
 
   root.addEventListener('click', (e) => {
     const el = e.target.closest('[data-act]');
@@ -62,9 +62,10 @@ export function createUi(root, { iconUrl, act }) {
     const twin = unit && !o.sold ? starTarget(state, o.type) : null, tier = twin ? twin.tier + 1 : 1;
     const cls = `${o.sold ? ' sold' : ''}${!o.sold && state.light < o.price ? ' poor' : ''}${!o.sold && boardBlock(state, o) ? ' blocked' : ''}`
       + `${twin ? ' up' : ''}${unit ? '' : ' boost'}${sel ? ' sel' : ''}`;
-    const icon = unit ? iconUrl('unit', o.type, 64) : iconUrl('mod', o.type);
+    // A unit runs on its path in a small field at the top of its card; a boost shows its sign.
+    const top = unit ? `<canvas class="mini" data-type="${o.type}" data-tier="${tier}"></canvas>` : `<img src="${iconUrl('mod', o.type)}" alt="">`;
     return `<button class="card${cls}" data-act="offer" data-arg="${i}">
-      <img src="${icon}" alt=""><h3>${def.name}${unit ? ` <span class="stars">${stars(tier)}</span>` : ''}</h3>
+      ${top}<h3>${def.name}${unit ? ` <span class="stars">${stars(tier)}</span>` : ''}</h3>
       ${cardText(state, o, def, twin)}<span class="price">${o.price}</span></button>`;
   }
 
@@ -99,7 +100,7 @@ export function createUi(root, { iconUrl, act }) {
     if (!last) return '';
     const got = last.collected + last.swept;
     return `<p class="sum">${got ? `<span><b class="num">+${got}</b> Licht</span>` : ''}
-      ${last.interest ? `<span><b class="num">+${last.interest}</b> Licht Zinsen – spar, dann bekommst du mehr</span>` : ''}
+      ${last.interest ? `<span><b class="num">+${last.interest}</b> Zinsen fürs Sparen</span>` : ''}
       ${last.extra ? `<span><b class="num">+${last.extra}</b> Licht vom Baum</span>` : ''}
       ${last.points ? `<span class="pt"><b class="num">+${last.points}</b> Baum-Punkt</span>` : ''}</p>`;
   }
@@ -108,8 +109,9 @@ export function createUi(root, { iconUrl, act }) {
     /** Remembers where the field lies in the window (plates point at things on the field). */
     layout(view) { field.x = view.x; field.y = view.y; field.scale = view.scale; },
 
-    /** Per frame: only touches the DOM when a number changed. */
-    frame(state, fx) {
+    /** Per frame: only touches the DOM when a number changed (and runs the previews on the cards while the workshop is open). */
+    frame(state, fx, time) {
+      if (minis.length && !dock.classList.contains('away')) for (const c of minis) drawMini(c, c.dataset.type, +c.dataset.tier, time, dpr);
       if (state.wave !== shown.wave) { shown.wave = state.wave; waveNum.textContent = state.wave; waveOf.textContent = state.endless ? '∞' : `/${CONFIG.waves}`; }
       if (state.danger !== shown.risk) { shown.risk = state.danger; riskPips.innerHTML = '<i></i>'.repeat(state.danger); }
       const hp = Math.ceil(state.core.hp), max = state.core.maxHp;
@@ -171,6 +173,9 @@ export function createUi(root, { iconUrl, act }) {
           ${start}
         </div>`;
       dock.classList.toggle('fresh', !!fresh);
+      minis = [...dock.querySelectorAll('canvas.mini')];
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      for (const c of minis) { c.width = Math.round(c.clientWidth * dpr); c.height = Math.round(c.clientHeight * dpr); }
       info.innerHTML = bare ? '' : infoStrip(state, view);
       info.classList.toggle('detail', view.offer >= 0 || view.selected !== null);
       root.style.setProperty('--dock', `${dock.offsetHeight}px`); // the strip sits right above the dock
@@ -237,7 +242,7 @@ export function createUi(root, { iconUrl, act }) {
 
     /** The tree: three branches of four nodes, top to bottom. A tap on an open node takes it for one point. */
     tree(state) {
-      const branches = Object.values(CONFIG.tree).map(b => `<div class="branch"><span class="label">${b.name}</span>${b.nodes.map(n => {
+      const branches = Object.values(CONFIG.tree).map(b => `<div class="branch" style="--lit:${b.nodes.filter(n => hasNode(state, n.id)).length}"><span class="label">${b.name}</span>${b.nodes.map(n => {
         const has = hasNode(state, n.id), open = nodeOpen(state, n.id), can = canTake(state, n.id);
         return `<button class="node${has ? ' has' : open ? ' open' : ' locked'}${can ? ' can' : ''}" data-act="node" data-tab="${n.id}">
           <img src="${iconUrl('node', n.id, 32)}" alt=""><span>${nb(n.text)}</span></button>`;

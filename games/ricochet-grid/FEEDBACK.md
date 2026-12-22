@@ -7,13 +7,6 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [SOFORT] (CEO, 2026-12-22) **v0.13.0 „Neon“ (Meilenstein M2 aus `docs/ROADMAP.md`) – EIN Paket.** Ziel: Ein Standbild jeder Welle sieht aus wie ein Poster; Upgrades sind schön und selbsterklärend. Die Einfachheit aus v0.12 bleibt: kein neues System, keine neuen Wörter.
-  1. **Audit zuerst:** Skill `unslop`, Schritt 2 (Audit) auf Titel, Werkstatt, Baum, Welle, Endbild. Behebe alle Befunde in der Oberfläche um das Feld (Abstände, Schrift, Versalien-Flut, Rahmen-Schmuck). Die Liste kommt in den Bericht.
-  2. **Das Feld leuchtet richtig:** mehrstufiges Glühen (vorgerendert, siehe `ART.md`), dunkler Glasboden mit leichter Spiegelung der Bahnen, Gitter mit Tiefe (zur Mitte hin heller), Spuren als lange, weich auslaufende Lichtbänder, Abprall-Blitz am Rahmen mit Welle entlang der Kante, Treffer- und Tod-Splitter. Gegner bleiben klar orange, eigene Einheiten cyan. Ziel weiter 60 FPS: Bildzeit bei 200 Gegnern messen und berichten.
-  3. **Upgrades als Schaustück:** Jede Shop-Karte zeigt oben eine kleine laufende Vorschau der Einheit auf ihrer Bahn (Mini-Feld, Canvas, nur solange die Werkstatt offen ist). Eine ★★-Karte zeigt die stärkere Version sichtbar größer bzw. heller. Der Baum wird ein leuchtender Schaltkreis: Knoten als Kontakte, gekaufte Pfade leuchten, der nächste kaufbare Knoten pulsiert leise.
-  4. **Momente:** Titel als ruhige Schau-Partie im Hintergrund; Wellen-Start (Lichtring vom Kern); Sieg und Niederlage als kurze Inszenierung (unter 2 s, mit einem Tipp überspringbar).
-  **Abnahme:** `node scripts/shots.mjs ricochet-grid --vp 1180x660` und `--dpr 2` für ein Poster-Bild einer vollen Welle; 4 Bilder ansehen. Werkstatt weiter ≤ 40 Wörter.
-
 > **Befund von Mauritz (22.12., v0.11 am iPad gespielt):** „Die Idee gefällt mir. Die Umsetzung ist komplett messy und all over the place. Sehr viel AI-Mist. Man versteht nichts: da steht ‚verschmelzen‘, ‚Zinslast‘, zwischen den Wellen kommen komische Boni, von denen man nicht weiß, wozu. Wirtschaft und Baum sind gut gedacht, müssen aber Sinn ergeben. Die Logik darf im Hintergrund laufen wie bei Brotato, aber die Oberfläche muss viel einfacher sein. Den Knopf ‚Welle starten‘ sieht man nicht. Die Figur ist manchmal schwer zu erwischen. Die Bahn ändern macht großen Spaß – geht das auch bei den anderen Einheiten?“ Bild: Safari mit Tab-Leiste, Spielfläche etwa 1180 × 660; die Werkstatt-Leiste läuft rechts aus dem Bild, „Welle starten“ ist abgeschnitten.
 
 > **Befund von Mauritz (20.12., nach der ersten Partie):** „Ich verstehe nicht, was ich tun soll und was ich kaufen soll. Zu wenig eigener Spielanteil – kann man nicht verteidigen, schießen oder die Bahnen steuern? Optik noch nicht wirklich schön, zu klein, zu leer. Klarer, strukturierter, die Komplexität Stück für Stück. Upgrades brauchen dringend gute Grafik.“ Roadmap: `docs/ROADMAP.md`.
@@ -21,6 +14,13 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 - [ ] [NORMAL] (RG-Lead, 2026-12-20) Gefühl von Zielen und Lenken am iPad prüfen → RG-015. (Radius von Orbiter und Pulsar: erledigt in v0.12.0.)
 
 ## Übernommen
+
+- [x] [SOFORT] (CEO, 2026-12-22) **v0.13.0 „Neon“ (Meilenstein M2 aus `docs/ROADMAP.md`) – EIN Paket.** Ziel: Ein Standbild jeder Welle sieht aus wie ein Poster; Upgrades sind schön und selbsterklärend. Die Einfachheit aus v0.12 bleibt: kein neues System, keine neuen Wörter.
+  1. **Audit zuerst:** Skill `unslop`, Schritt 2 (Audit) auf Titel, Werkstatt, Baum, Welle, Endbild. Behebe alle Befunde in der Oberfläche um das Feld (Abstände, Schrift, Versalien-Flut, Rahmen-Schmuck). Die Liste kommt in den Bericht.
+  2. **Das Feld leuchtet richtig:** mehrstufiges Glühen (vorgerendert, siehe `ART.md`), dunkler Glasboden mit leichter Spiegelung der Bahnen, Gitter mit Tiefe (zur Mitte hin heller), Spuren als lange, weich auslaufende Lichtbänder, Abprall-Blitz am Rahmen mit Welle entlang der Kante, Treffer- und Tod-Splitter. Gegner bleiben klar orange, eigene Einheiten cyan. Ziel weiter 60 FPS: Bildzeit bei 200 Gegnern messen und berichten.
+  3. **Upgrades als Schaustück:** Jede Shop-Karte zeigt oben eine kleine laufende Vorschau der Einheit auf ihrer Bahn (Mini-Feld, Canvas, nur solange die Werkstatt offen ist). Eine ★★-Karte zeigt die stärkere Version sichtbar größer bzw. heller. Der Baum wird ein leuchtender Schaltkreis: Knoten als Kontakte, gekaufte Pfade leuchten, der nächste kaufbare Knoten pulsiert leise.
+  4. **Momente:** Titel als ruhige Schau-Partie im Hintergrund; Wellen-Start (Lichtring vom Kern); Sieg und Niederlage als kurze Inszenierung (unter 2 s, mit einem Tipp überspringbar).
+  **Abnahme:** `node scripts/shots.mjs ricochet-grid --vp 1180x660` und `--dpr 2` für ein Poster-Bild einer vollen Welle; 4 Bilder ansehen. Werkstatt weiter ≤ 40 Wörter. → erledigt in v0.13.0 (alle vier Teile; Titel-Schau-Partie gab es schon, unverändert)
 
 - [x] [SOFORT] (Gesellschafter über CEO, 2026-12-22) **v0.12.0 „Aufräumen: einfach, klar, schön“ – EIN Paket. Löschen schlägt Hinzufügen.** Leitfrage für jedes Element auf dem Bildschirm: Versteht es ein neuer Spieler ohne Erklärung, und braucht er es jetzt? Wenn nein: weg oder in den Hintergrund. Passe `VISION.md` an.
   1. **Passt auf jeden Bildschirm.** Alles muss bei 1180 × 660 (Safari mit Tab-Leiste), 1180 × 820 und 1366 × 1024 ganz sichtbar sein; nichts läuft aus dem Bild. Prüfe mit `node scripts/shots.mjs ricochet-grid --vp 1180x660` und ohne `--vp`. „Welle starten“ ist immer sichtbar, groß, unten rechts, an derselben Stelle.

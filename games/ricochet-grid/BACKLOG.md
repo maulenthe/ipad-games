@@ -2,11 +2,12 @@
 
 ## Jetzt
 
-**Übergabenotiz (RG-Lead, 22.12., v0.12 Aufräumen):** Ein Fortschritt: Shop (`sim/shop.js`: Sterne über `starTarget`, Preis = Preis × `tier.cost`) und Baum (`sim/tree.js`: 3 × 4 Knoten, `state.points` aus `xp`/`levelCost` in `nextWave`). Lenken für alle Einheiten: `steerUnit(u, x, y, wave)` in `sim/place.js` (Werkstatt `place`, Welle `flick {x, y}`); `render.js` zeichnet die neue Bahn über eine gelenkte Kopie (`steered`, `tracePath`).
-UI: `#ui` deckt das ganze Fenster; Werkstatt = ein Dock (`ui.shop`), Leiste darüber (`infoStrip`: Karte, Einheit oder Wellen-Bilanz), Baum als Overlay (`ui.tree`). Greifen: nächste Einheit im Umkreis `CONFIG.flick.catch` = 140 Bildschirm-px, Ziehen ist relativ (Ziel = Einheit + Fingerweg). `SAVE_VERSION` 9 (`to9` in `migrate.js`).
-Balance (32 Seeds): passiv W4, nur Hände W7–8, Zufall 0 Siege (4 über W14, max W20), guter Bot + Hände 17/32 (Median Kern 81), ohne Hände 4/32. Hebel: `hpGrowth2` 0,034, `CONFIG.level`, Baum-Werte. Gefahr 5: 0/12.
-Offen: Gefühl des Greifens am iPad (RG-015); iPhone quer nur in Chromium geprüft; Ton (RG-017).
-Tests: `node --test "games/ricochet-grid/tests/*.test.js"` (32 s), `node scripts/shots.mjs ricochet-grid --vp 1180x660`.
+**Übergabenotiz (RG-Lead, 22.12., v0.13 Neon):** Glühen: `render.js` zeichnet Spuren, Lichtwände, Einheiten und Kern je Frame in einen Puffer in ¼-Größe (`fillGlow`), faltet die Spiegelung hinein und legt ihn einmal über das Feld (`putGlow`). Werte in `CONFIG.render` (`glowRes`, `glow`, `mirror`, `mirrorAlpha`). Bei langsamen Frames fällt nach der kleinsten Auflösung als letzte Stufe das Glühen weg (`lower`).
+Hintergrund: Gitter mit Tiefe (zweites, helles Gitter mit radialer Maske) und Glas-Schimmer, einmal offscreen. Spur 72 Ticks (`fx.js TRAIL`), drei Striche je Band.
+Karten: `<canvas class="mini">`, `drawMini` (render.js, analytische Bahnen ohne Zustand), gezeichnet in `ui.frame` nur bei offener Werkstatt. Baum: `--lit` je Ast, Leitung als `::after`. Ende: `fx.finale`/`finaleOn`, Dauer `CONFIG.finale`, Tipp ruft `endShow`.
+Bildzeit (Szene `wave`, 1180×660, ~210 Gegner, Headless-Chromium mit Software-Grafik): JS-Median 0,9–1,2 → 1,3–2,3 ms; bei DPR 2 sinkt die Bildzahl dort von 110 auf 44–69 je 2 s (Füllrate in Software). Am iPad messen (RG-006).
+Offen: Gefühl des Greifens am iPad (RG-015); Ton (RG-017).
+Tests: `node --test "games/ricochet-grid/tests/*.test.js"`, `node scripts/shots.mjs ricochet-grid --vp 1180x660` (Szene `wave` druckt die Bildzeit).
 
 - RG-015 Gefühl am iPad: Fang-Feld (140 Bildschirm-px), Zeitlupe 15 %, kürzester Zug 22 px, Finger verdeckt die Einheit? Nach Rückmeldung von Mauritz einstellen (`CONFIG.flick`)
 - RG-016 Siege knapper machen (Median unter 50 Integrität), Gefahr 1–5 für Spieler mit Händen neu staffeln
