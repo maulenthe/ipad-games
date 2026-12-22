@@ -22,6 +22,21 @@ Stand 20.12.2026, 23:00. Quelle: 16 Antworten von Mauritz (20.12.). Diese Datei 
 5. **Sparregeln je Session:** nur die Tests des eigenen Spiels (`node --test "games/<slug>/tests/*.test.js"`); die volle Suite läuft nur in der CI. Höchstens 400 Zeilen Doku lesen. Eine Version je Paket, keine Kette von Patch-Versionen. Kein Bericht über 4 Zeilen.
 6. **Prüfung:** Der CEO sieht sich jedes Paket in zwei Bildern an, bevor er Mauritz ruft. Was er nicht geprüft hat, sagt er dazu.
 
+## Priorisierung (CEO, 22.12., nach v0.13)
+
+Bewertet nach Wirkung auf „macht Spaß und fühlt sich fertig an“ je Token. Reihenfolge der nächsten großen Schritte:
+
+| # | Schritt | Warum jetzt | Version |
+|---|---|---|---|
+| 1 | **M3 Klang und Wucht** | Größter Sprung im Gefühl für wenig Code: Ton, Treffer, Boss-Momente. Ein stilles Spiel wirkt unfertig. | v0.14 |
+| 2 | **M4a Lesbarkeit und Kurve** | Ab Welle 10 ist das Feld voller Gegner-Umrisse (Poster-Bild v0.13): weniger, dafür bedeutsamere Gegner; klare Bosse; erster Sieg in 3–6 Versuchen. | v0.15 |
+| 3 | **M4b Wiederspielwert** | Kerne mit eigenem Bau, Freischalten über Partien, Gefahrstufen sichtbar – der Grund für „noch eine Runde“. | v0.16 |
+| 4 | **M5a App-fertig im Web** | iPhone quer, Englisch, offline (Service Worker), Icon. Alles ohne Mac machbar. | v0.17 |
+| 5 | **M5b Xcode-Hülle + TestFlight** | Braucht Mauritz am Mac und das Apple-Konto. | v0.9-Beta |
+| 6 | **M6 Store** | Seite, Video, Einreichung. | v1.0 |
+
+Regel: Kommt Feedback von Mauritz, geht es vor. Nightfall Keep bleibt bis zu seinem Test liegen.
+
 ## Ricochet Grid – Meilensteine
 
 Befund von Mauritz (20.12.): „Ich verstehe nicht, was ich tun und kaufen soll. Zu wenig eigener Anteil. Noch nicht schön genug, zu klein, zu leer. Upgrades brauchen dringend gute Grafik. Klarer, strukturierter, Komplexität Stück für Stück.“
