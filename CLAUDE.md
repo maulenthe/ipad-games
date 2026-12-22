@@ -58,7 +58,7 @@ Der Skill `game-session` setzt ihn in Befehle um. Ein Hook führt vor jedem `git
 - `src/config.js` = alle Werte und Version. `src/sim/` = deterministische Logik ohne DOM, Zufall nur über `src/engine/rng.js`, Aktionen nur über `applyAction(state, action)`. `src/render.js` zeichnet nur. `src/ui.js` = DOM. `src/engine/` = Loop, Input, Kamera, Speichern.
 - Jede neue Regel bekommt einen Test (`node:test`). Balance über Bot-Tests als Schranke; eine gelockerte Schranke nennt der Bericht mit alt → neu.
 - **Ponytail** (`.claude/skills/ponytail/SKILL.md`): kleinste vollständige Änderung, keine Vorrat-Abstraktion, Löschen schlägt Hinzufügen. Nie kürzen bei Tests, Migration, Schutz vor Datenverlust, Lesbarkeit für den Spieler.
-- Vor UI-Arbeit Skill `frontend-design`, vor Animation und Gesten Skill `game-feel`, für Spieltests Skill `ui-review`. `ART.md` des Spiels geht vor.
+- Vor UI-Arbeit Skill `frontend-design` und das Audit aus Skill `unslop` (gegen KI-Optik: Fachwörter, Schmuck, Zufalls-Abstände), vor Animation und Gesten Skill `game-feel`, für Spieltests Skill `ui-review`. `ART.md` des Spiels geht vor.
 - Bild-KI: Wünsche in `games/<slug>/assets/requests.json` (höchstens 8 je Lauf, Mauritz zahlt je Bild), Canvas-Ersatz, bis das Bild da ist.
 - 60 FPS am iPad, keine Allokation je Frame in heißen Schleifen.
 - Code und Kommentare Englisch; Spieltexte und Doku Deutsch, kurze Sätze nach `STANDARDS.md` §10.

@@ -65,4 +65,5 @@ Nightfall Keep als zweites Spiel zur Marktreife, mit der App-Hülle und den Rege
 
 ## Setup
 - Am Mac in Claude Code die Anthropic-Plugins `claude-code-setup` (empfiehlt Hooks, Skills, Subagenten für dieses Repo) und `claude-md-management` (hält `CLAUDE.md` schlank) installieren und einmal laufen lassen. Der CEO übernimmt nur geprüfte Vorschläge (`SECURITY.md`).
-- Im Repo vorhanden und genutzt: `frontend-design`, `game-feel`, `ui-review`, `ponytail`, `game-session`.
+- Im Repo vorhanden und genutzt: `frontend-design`, `unslop`, `game-feel`, `ui-review`, `ponytail`, `game-session`.
+- Geprüft und verworfen (22.12.): Astryx und 21st.dev (React-Bausteine, passen nicht zu Canvas ohne Abhängigkeiten), Hairline (Maus-Effekte, das iPad hat keine Maus). Hallmark (Webseiten-Design) erst für die Store-Seite in M6.
