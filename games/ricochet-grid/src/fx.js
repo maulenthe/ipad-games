@@ -4,9 +4,11 @@
 import { CONFIG } from './config.js';
 
 export const TRAIL = 72;          // ticks of trail per unit (1.2 s)
-const PARTS = 400, RIPPLES = 24, FLIES = 64, NUMS = 10;
+const PARTS = 400, RIPPLES = 24, FLIES = 64, NUMS = 10, DMGS = 6;
+const F = CONFIG.feel;
 const SLOTS = CONFIG.slots;        // index SLOTS = the core (light it pulls in at the end of a wave)
 export const NUM_TIME = 0.6;       // seconds a number needs to fly to the counter
+export const DMG_TIME = 0.55;      // seconds a number splinter of a heavy blow stays
 const CX = CONFIG.field.w / 2, CY = CONFIG.field.h / 2;
 const INWARD = [Math.PI / 2, Math.PI, -Math.PI / 2, 0]; // direction into the field per edge N E S W
 
@@ -18,7 +20,11 @@ export function createFx() {
     parts: Array.from({ length: PARTS }, () => ({ life: 0, max: 1, x: 0, y: 0, vx: 0, vy: 0, kind: 0 })), partAt: 0,
     flies: Array.from({ length: FLIES }, () => ({ t: 9, x: 0, y: 0, slot: 0 })), flyAt: 0,
     pulses: Array.from({ length: 8 }, () => ({ t: 9, x: 0, y: 0, r: 0 })), pulseAt: 0,
-    freeze: 0,          // seconds the picture stands still (boss falls)
+    freeze: 0,          // seconds the picture stands still (heavy blow, boss falls)
+    sinceStop: 9, sinceNum: 9, // seconds since the last stand-still and the last number splinter
+    joltT: 9, joltLen: 1, joltAmp: 0, joltAng: 0, // the picture is pushed `joltAmp` px towards `joltAng`, fading over `joltLen` s
+    warnT: 9, warnX: 0, warnY: 0, warnEdge: 0, // a boss is about to arrive here
+    dmgs: Array.from({ length: DMGS }, () => ({ t: 9, x: 0, y: 0, text: '' })), dmgAt: 0,
     blast: 9,           // seconds since the core pulse went off
     denied: 9,          // seconds since the player wanted a flick without focus
     boom: 9, boomX: 0, boomY: 0,
@@ -47,6 +53,8 @@ export function createFx() {
     }
   }
 
+  function jolt(kind, ang) { const [amp, len] = F.jolt[kind]; fx.joltT = 0; fx.joltAmp = amp; fx.joltLen = len; fx.joltAng = ang; }
+
   /** Listener for sim/events.js. Particle kind 0 = ember, 1 = ion, 2 = volt, 3 = rose. */
   fx.on = (kind, x, y, a, b) => {
     switch (kind) {
@@ -60,7 +68,7 @@ export function createFx() {
       case 'hit': burst(2, x, y, a, 1.2, 80, 220, 0, 0.18); break;
       case 'kill': burst(7 + Math.min(5, b / 5 | 0), x, y, a, 1.5, 120, 460, 0, 0.36); break;
       case 'coreHit': // the frame flashes, the struck side of the integrity ring breaks into splinters
-        fx.coreHit = 0; fx.hitAng = a; burst(8, x, y, a, 2.4, 80, 260, 0, 0.4);
+        fx.coreHit = 0; fx.hitAng = a; jolt('coreHit', a); burst(8, x, y, a, 2.4, 80, 260, 0, 0.4);
         burst(5, CX + Math.cos(a) * 46, CY + Math.sin(a) * 46, a, 1.8, 60, 220, 0, 0.35);
         break;
       case 'collect': case 'sweep': {
@@ -76,13 +84,23 @@ export function createFx() {
       case 'shielded': burst(10, x, y, a, 2.6, 100, 300, 1, 0.3); break;
       case 'block': burst(3, x, y, a + Math.PI, 1.4, 120, 260, 1, 0.16); break;
       case 'bossStop': burst(14, x, y, INWARD[a], 2.2, 80, 300, 3, 0.4); break;
-      case 'bossDown': fx.freeze = 0.09; fx.boom = 0; fx.boomX = x; fx.boomY = y; burst(70, x, y, 0, Math.PI * 2, 100, 620, 3, 0.9); break;
+      case 'big': { // a heavy blow: a short stand-still, now and then its number
+        if (fx.sinceStop >= F.stopGap) { fx.sinceStop = 0; fx.freeze = Math.max(fx.freeze, b ? F.bossStop : F.stop); }
+        if (fx.sinceNum >= F.numGap) {
+          fx.sinceNum = 0;
+          const n = fx.dmgs[fx.dmgAt]; fx.dmgAt = (fx.dmgAt + 1) % DMGS;
+          n.t = 0; n.x = x; n.y = y - 24; n.text = String(Math.round(a));
+        }
+        break;
+      }
+      case 'bossWarn': fx.warnT = 0; fx.warnX = x; fx.warnY = y; fx.warnEdge = a; break;
+      case 'bossDown': fx.freeze = F.bossDown; jolt('bossDown', Math.atan2(CY - y, CX - x)); fx.warnT = 9; fx.boom = 0; fx.boomX = x; fx.boomY = y; burst(70, x, y, 0, Math.PI * 2, 100, 620, 3, 0.9); break;
       case 'flick': { // a flicked unit leaves a ring and a fan of sparks along its new course
         const p = fx.pulses[fx.pulseAt]; fx.pulseAt = (fx.pulseAt + 1) % 8; p.t = 0; p.x = x; p.y = y; p.r = 80;
         burst(14, x, y, a, 0.7, 260, 760, 1, 0.35);
         break;
       }
-      case 'corePulse': fx.blast = 0; burst(36, x, y, 0, Math.PI * 2, 300, 900, 1, 0.45); break;
+      case 'corePulse': fx.blast = 0; jolt('corePulse', Math.PI / 2); burst(36, x, y, 0, Math.PI * 2, 300, 900, 1, 0.45); break;
       case 'waveStart': fx.ring = 0; fx.trailCount = 0; fx.inset = 0; break;
       case 'revive': fx.ring = 0; burst(40, x, y, 0, Math.PI * 2, 120, 520, 1, 0.7); break;
       case 'steal': burst(4, x, y, 0, Math.PI * 2, 40, 140, 2, 0.3); break;
@@ -111,6 +129,8 @@ export function createFx() {
     for (const f of fx.flies) f.t += dt;
     for (const p of fx.pulses) p.t += dt;
     fx.boom += dt; fx.mergeT += dt; fx.blast += dt; fx.denied += dt;
+    fx.sinceStop += dt; fx.sinceNum += dt; fx.joltT += dt; fx.warnT += dt;
+    for (const n of fx.dmgs) n.t += dt;
     for (let k = 0; k <= SLOTS; k++) { // a moment after the first piece: one number for all of it
       if (fx.acc[k] === 0 || (fx.accT[k] -= dt) > 0) continue;
       const n = fx.nums[fx.numAt];
@@ -138,6 +158,8 @@ export function createFx() {
     for (const p of fx.pulses) p.t = 9;
     fx.boom = 9; fx.freeze = 0; fx.inset = 0; fx.mergeT = 9; fx.blast = fx.denied = 9;
     for (const n of fx.nums) n.t = 9;
+    for (const n of fx.dmgs) n.t = 9;
+    fx.sinceStop = fx.sinceNum = fx.joltT = fx.warnT = 9;
     fx.acc.fill(0);
   };
   /** A part went into the unit in `slot` (`up` = it reached a new tier). */

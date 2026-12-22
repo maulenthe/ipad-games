@@ -21,6 +21,7 @@ export function createUi(root, { iconUrl, drawMini, act }) {
       <div class="stat stat-core"><span class="label">Kern</span><span class="num"><b></b><i></i></span></div>
       <div class="stat stat-light"><span class="label">Licht</span><span class="num"></span><span class="xp"><i></i></span></div>
     </div>
+    <button class="sound" data-act="sound" aria-label="Ton" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="cross" d="M16 9l6 6M22 9l-6 6"/></svg></button>
     <div class="banner"><span class="label">Welle</span><span class="num"></span></div>
     <div class="controls" hidden>
       <button class="btn" data-act="speed" aria-label="Tempo"></button>
@@ -31,7 +32,7 @@ export function createUi(root, { iconUrl, drawMini, act }) {
     <section class="dock panel away"></section>
     <div class="layer"></div>`;
   const $ = (sel) => root.querySelector(sel);
-  const hud = $('.hud'), dock = $('.dock'), controls = $('.controls'), layer = $('.layer'), banner = $('.banner'), info = $('.info');
+  const soundBtn = $('.sound'), hud = $('.hud'), dock = $('.dock'), controls = $('.controls'), layer = $('.layer'), banner = $('.banner'), info = $('.info');
   const waveNum = $('.stat-wave b'), waveOf = $('.stat-wave i'), coreNum = $('.stat-core b'), coreOf = $('.stat-core i');
   const lightNum = $('.stat-light .num'), xpBar = $('.xp i');
   const shown = { wave: -1, hp: -1, max: -1, light: -1, xp: -1, risk: -1 };
@@ -132,9 +133,12 @@ export function createUi(root, { iconUrl, drawMini, act }) {
       if (xp !== shown.xp) { shown.xp = xp; xpBar.style.transform = `scaleX(${xp})`; }
     },
 
+    /** The sound switch shows whether the game is silent. */
+    sound(muted) { soundBtn.classList.toggle('muted', muted); soundBtn.setAttribute('aria-pressed', String(!muted)); },
+
     /** Shows the HUD parts that belong to the phase. `mode`: title | shop | wave | end */
     setMode(mode, speed = 1) {
-      hud.hidden = mode === 'title';
+      hud.hidden = soundBtn.hidden = mode === 'title';
       controls.hidden = mode !== 'wave';
       dock.classList.toggle('away', mode !== 'shop');
       info.classList.toggle('away', mode !== 'shop');

@@ -12,12 +12,31 @@ import { finishRun, coreOpen, dangerOpen, menuOpen } from './sim/meta.js';
 import { createRenderer } from './render.js';
 import { createFx } from './fx.js';
 import { createUi } from './ui.js';
+import { createSound } from './sound.js';
+import { createBuzz } from './haptics.js';
+import { bossAhead, edgePoint } from './sim/waves.js';
 
 const canvas = document.getElementById('game');
 const renderer = createRenderer(canvas);
 const fx = createFx();
 const saver = createSaver(CONFIG.save.slug);
-setEmitter(fx.on);
+const store = (() => { try { return window.localStorage; } catch { return null; } })();
+const sound = createSound({ storage: store, makeContext: () => {
+  const C = window.AudioContext || window.webkitAudioContext;
+  try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch { /* older Safari */ } // the ring switch silences it
+  return C ? new C() : null;
+} });
+const buzz = createBuzz();
+// Every event of the sim goes to the picture; in a real run also to the sound and the haptics (the title stays quiet).
+function on(kind, x, y, a, b) {
+  fx.on(kind, x, y, a, b);
+  if (mode !== 'game') return;
+  sound.on(kind, x, y, a, b);
+  buzz(kind);
+}
+setEmitter(on);
+const WARN_TICKS = Math.round(CONFIG.feel.warn * CONFIG.tickRate), gate = { x: 0, y: 0 };
+let warned = -1; // spawn index of the boss that was announced
 
 const meta = saver.loadMeta();        // lasting progress: open cores, records
 const pick = { ...meta.last };        // core and danger level of the next run
@@ -37,6 +56,7 @@ const teach = { aim: true, flick: true, pulse: true }; // gestures the player ha
 const CX = CONFIG.field.w / 2, CY = CONFIG.field.h / 2, HINT = { x0: 0, y0: 0, x1: 0, y1: 0 };
 
 const ui = createUi(document.getElementById('ui'), { iconUrl: renderer.iconUrl, drawMini: renderer.drawMini, act });
+ui.sound(sound.muted);
 
 /** A quiet show match behind the title: the core cannot fall, the wave repeats. */
 function demoState() {
@@ -139,6 +159,8 @@ function buyOffer(i) {
   const card = document.querySelector(`.card[data-arg="${i}"]`), from = card?.getBoundingClientRect(), html = card?.innerHTML;
   const offer = state.shop.offers[i], twin = offer?.kind === 'unit' ? starTarget(state, offer.type) : null;
   if (!dispatch({ type: 'buy', i })) { if (offer && !offer.sold && boardBlock(state, offer) === 'slots') ui.deny(); return; }
+  sound.play(twin ? 'star' : 'buy');
+  if (twin) buzz('star');
   const slot = offer.kind === 'mod' ? -1 : twin ? state.units.indexOf(twin) : state.units.length - 1;
   if (twin) fx.merge(slot, true);
   view.offer = -1;
@@ -166,7 +188,8 @@ function act(name, arg) {
     case 'reroll': if (dispatch({ type: 'reroll' })) { view.offer = -1; showShop(true); } break;
     case 'select': view.selected = view.selected === arg ? null : arg; view.offer = -1; showShop(false); break;
     case 'tree': view.tree = true; ui.tree(state); break;
-    case 'node': if (dispatch({ type: 'tree', id: arg })) ui.tree(state); break;
+    case 'node': if (dispatch({ type: 'tree', id: arg })) { sound.play('buy'); ui.tree(state); } break;
+    case 'sound': sound.unlock(); sound.setMuted(!sound.muted); ui.sound(sound.muted); break;
     case 'closeTree': view.tree = false; ui.clear(); showShop(false); break;
     case 'start':
       if (view.guide && !teach.aim) break; // first run: aim once before the first wave
@@ -196,6 +219,7 @@ function phaseChanged() {
   ui.setMode('end');
   // A short scene (CONFIG.finale) before the end sheet; a tap skips it.
   const won = state.phase === 'won';
+  if (won) sound.play('won');
   fx.finale = 0; fx.finaleWon = won; fx.finaleOn = true;
   endShow = () => { clearTimeout(endTimer); endShow = null; fx.finale = Math.max(fx.finale, 1.4); ui.end(state, result); };
   endTimer = setTimeout(endShow, CONFIG.finale[won ? 'won' : 'lost'] * 1000);
@@ -208,7 +232,11 @@ const loop = createLoop({
     if (state.phase !== 'wave' || fx.freeze > 0) return;
     if (mode === 'game' && lesson()) return;
     const tick = state.rt.waveTick;
+    if (tick === 0) warned = -1;
     step(state);
+    // A boss is about to arrive: one second of warning at its gate.
+    const b = state.phase === 'wave' ? bossAhead(state, WARN_TICKS) : -1;
+    if (b >= 0 && b !== warned) { warned = b; const p = state.rt.spawns[b]; edgePoint(p.edge, p.t, gate); on('bossWarn', gate.x, gate.y, p.edge, 0); }
     if (state.rt.waveTick !== tick) fx.tick(state); // slow motion skips sim ticks: the trails keep their length
     if (state.phase !== 'wave') phaseChanged();
   },
@@ -230,6 +258,9 @@ const loop = createLoop({
     const rt = state.rt, run = state.phase === 'wave' && !paused && !view.step;
     renderer.render(state, fx, !run ? 1 : rt.pace < 1 ? Math.min(1, rt.clock + alpha * rt.pace) : alpha, time, view);
     if (mode === 'game') ui.frame(state, fx, time);
+    // The ground swells with the wave (how much of it has arrived); a held unit muffles every tone.
+    const loud = mode === 'game' && state.phase === 'wave' && !paused, D = CONFIG.sound.drone;
+    sound.frame(loud ? D.base + D.swell * Math.min(1, rt.spawnAt / Math.max(1, rt.spawns.length)) : 0, loud && rt.held >= 0);
   },
 });
 
@@ -319,8 +350,11 @@ document.addEventListener('gesturestart', (e) => e.preventDefault());
 
 // The app goes to the background: pause a running wave (the save already holds the workshop before it).
 document.addEventListener('visibilitychange', () => {
+  if (document.hidden) sound.suspend();
   if (document.hidden && mode === 'game' && state.phase === 'wave' && !paused) act('pause');
 });
+// Audio may only start inside a touch (iOS): every touch makes sure it runs.
+for (const type of ['pointerdown', 'touchend', 'keydown']) window.addEventListener(type, () => sound.unlock(), { capture: true, passive: true });
 
 // No unhandled errors (STANDARDS §2): pause, tell the player, offer the last save.
 let failed = false;
@@ -338,7 +372,7 @@ toTitle();
 loop.start();
 
 // Debug and smoke hook (scripts/smoke.mjs). Side-effect free for players.
-window.__game = { get state() { return state; }, act, fx, ui, meta, pick, view, get paused() { return paused; } };
+window.__game = { get state() { return state; }, act, fx, ui, meta, pick, view, sound, get paused() { return paused; } };
 window.__smoke = () => {
   const fail = (text) => { throw new Error(text); };
   const touch = (type, x, y) => { const v = renderer.view; canvas.dispatchEvent(new PointerEvent(type, { clientX: v.x + x * v.scale, clientY: v.y + y * v.scale, pointerId: 1, bubbles: true })); };

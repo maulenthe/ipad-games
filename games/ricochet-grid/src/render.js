@@ -5,7 +5,7 @@ import { THEME } from './theme.js';
 import { UNIT_GLYPH, ENEMY_GLYPH, ENEMY_LINE, MOD_GLYPH, NODE_GLYPH, CORE_MARK, hexagon, tierMarks } from './glyphs.js';
 import { advance, touch } from './sim/units.js';
 import { steerUnit, steerKind } from './sim/place.js';
-import { TRAIL, NUM_TIME } from './fx.js';
+import { TRAIL, NUM_TIME, DMG_TIME } from './fx.js';
 import { waveDef } from './sim/waves.js';
 import { EDGES, lineReach, eightPoint } from './sim/state.js';
 
@@ -24,7 +24,9 @@ const ghost = { type: 'runner', x: 0, y: 0, vx: 0, vy: 0 }; // scratch: a unit t
 // scratch: a copy of a held unit, steered to where the finger points (the new course is drawn before the finger lifts)
 const steered = { type: 'runner', tier: 1, x: 0, y: 0, px: 0, py: 0, hx: 0, hy: 0, ha: 0, hr: 0, oa: 0, s: 0, dir: 1, ang: 0, spd: 0, vx: 0, vy: 0, orbit: 0 };
 const COUNTER_X = W - 64, COUNTER_Y = 54;      // where the light counter of the HUD sits (field px)
-const NUM_FONT = `300 20px ${THEME.fontNum}`;
+const NUM_FONT = `300 20px ${THEME.fontNum}`, DMG_FONT = `400 26px ${THEME.fontNum}`;
+const INWARD = [Math.PI / 2, Math.PI, -Math.PI / 2, 0]; // direction into the field per edge N E S W
+const WARN = CONFIG.feel.warn;
 const NUM_TEXT = Array.from({ length: 100 }, (_, i) => `+${i}`); // no string is built per frame
 const numText = (v) => NUM_TEXT[v < 100 ? v | 0 : 99];
 const ZOOM = CONFIG.units.runner.r / 14; // signs of the units are drawn this much larger than their 24 px raster
@@ -223,6 +225,22 @@ export function createRenderer(canvas) {
   }
 
   /** Strokes the current path three times: wide and faint, medium, sharp. */
+  /** A boss arrives in a moment: its gate on the frame burns rose, three arrows point into the field. */
+  function drawWarn(fx, time) {
+    const p = Math.min(1, fx.warnT / WARN), fade = fx.warnT > WARN ? 1 - (fx.warnT - WARN) / 0.25 : 1;
+    const beat = 0.55 + 0.45 * Math.cos(time * TAU * 3), a = INWARD[fx.warnEdge], c = Math.cos(a), s = Math.sin(a);
+    const len = 60 + 120 * (1 - (1 - p) * (1 - p)), x = fx.warnX + c * 8, y = fx.warnY + s * 8; // just inside the frame
+    ctx.beginPath(); ctx.moveTo(x - s * len, y + c * len); ctx.lineTo(x + s * len, y - c * len);
+    glowStroke(THEME.rose, '#ffd0e2', 4, fade * (0.6 + 0.4 * beat));
+    for (let i = 0; i < 3; i++) { // chevrons, the front one lights first
+      const d = 34 + i * 30, w = 26 - i * 5, on = Math.max(0, Math.min(1, p * 4 - i));
+      if (!on) continue;
+      const tx = x + c * d, ty = y + s * d;
+      ctx.beginPath(); ctx.moveTo(tx - c * 12 - s * w, ty - s * 12 + c * w); ctx.lineTo(tx, ty); ctx.lineTo(tx - c * 12 + s * w, ty - s * 12 - c * w);
+      glowStroke(THEME.rose, '#ffd0e2', 2.5, fade * on * (0.4 + 0.6 * beat));
+    }
+  }
+
   function glowStroke(color, hot, width, alpha = 1) {
     ctx.strokeStyle = color;
     ctx.globalAlpha = 0.08 * alpha; ctx.lineWidth = width * 5; ctx.stroke();
@@ -486,9 +504,9 @@ export function createRenderer(canvas) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
     ctx.drawImage(bg, 0, 0);
-    // Core hit: the picture jolts by at most 6 px for 120 ms.
+    // Core hit, boss falls, core pulse: the picture jolts once (at most 6 px, ART.md) and settles.
     let sx = 0, sy = 0;
-    if (fx.coreHit < 0.12) { const amp = 6 * (1 - fx.coreHit / 0.12); sx = Math.cos(fx.hitAng) * amp; sy = Math.sin(fx.hitAng) * amp; }
+    if (fx.joltT < fx.joltLen) { const q = 1 - fx.joltT / fx.joltLen, amp = fx.joltAmp * q * q; sx = Math.cos(fx.joltAng) * amp; sy = Math.sin(fx.joltAng) * amp; }
     const fox = ox, foy = oy;
     ox += sx * k; oy += sy * k;
     ctx.setTransform(k, 0, 0, k, ox, oy);
@@ -519,6 +537,7 @@ export function createRenderer(canvas) {
       ctx.beginPath(); ctx.arc(fx.boomX, fx.boomY, 30 + 1100 * (1 - (1 - p) * (1 - p)), 0, TAU);
       glowStroke(THEME.rose, '#ffd0e2', 3, 1 - p);
     }
+    if (wave && fx.warnT < WARN + 0.25) drawWarn(fx, time);
     if (opts.shop) {
       drawPreview(state, time, opts.selected);
       if (opts.aim) { // where the finger is while it aims
@@ -640,6 +659,11 @@ export function createRenderer(canvas) {
       const q = fx.blast / 0.38, e = 1 - (1 - q) * (1 - q) * (1 - q);
       ctx.beginPath(); ctx.arc(CX, CY, CORE + (P.radius - CORE) * e, 0, TAU);
       glowStroke(THEME.ion, THEME.ionHot, 5 * (1 - q) + 1.5, 1 - q * q);
+      // Behind the front: a band of pressed light, and an echo a moment later.
+      const R = CORE + (P.radius - CORE) * e, band = 10 + 50 * (1 - q);
+      ctx.beginPath(); ctx.arc(CX, CY, R, 0, TAU); ctx.arc(CX, CY, Math.max(CORE, R - band), 0, TAU, true);
+      ctx.fillStyle = THEME.ion; ctx.globalAlpha = 0.16 * (1 - q); ctx.fill(); ctx.globalAlpha = 1;
+      if (q > 0.2) { ctx.beginPath(); ctx.arc(CX, CY, CORE + (P.radius - CORE) * 0.82 * e, 0, TAU); glowStroke(THEME.ion, THEME.ionHot, 1, 0.5 * (1 - q)); }
     }
     if (opts.flick) drawFlick(state, opts.flick, alpha);
     if (opts.hint) drawHint(opts.hint, time);
@@ -673,6 +697,16 @@ export function createRenderer(canvas) {
       const p = n.t / NUM_TIME, e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; // slow, fast, slow
       ctx.globalAlpha = p < 0.15 ? p / 0.15 : 1 - 0.6 * e;
       ctx.fillText(numText(n.val), n.x + (COUNTER_X - n.x) * e, n.y - 18 * (1 - e) + (COUNTER_Y - n.y) * e);
+    }
+    ctx.globalAlpha = 1;
+    // Heavy blows: their number jumps out of the enemy and rises (few: fx.js lets one through every 0.2 s).
+    for (const n of fx.dmgs) {
+      if (n.t >= DMG_TIME) continue;
+      if (ctx.font !== DMG_FONT) { ctx.font = DMG_FONT; ctx.fillStyle = THEME.ionHot; }
+      const p = n.t / DMG_TIME, z = p < 0.15 ? 1.3 - 2 * p : 1;
+      ctx.globalAlpha = p < 0.6 ? 1 : (1 - p) / 0.4;
+      ctx.setTransform(k * z, 0, 0, k * z, fox + n.x * k, foy + (n.y - 30 * (1 - (1 - p) * (1 - p))) * k);
+      ctx.fillText(n.text, 0, 0);
     }
     ctx.globalAlpha = 1;
     ctx.setTransform(1, 0, 0, 1, 0, 0);

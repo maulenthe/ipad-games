@@ -2,16 +2,15 @@
 
 ## Jetzt
 
-**Übergabenotiz (RG-Lead, 22.12., v0.13 Neon):** Glühen: `render.js` zeichnet Spuren, Lichtwände, Einheiten und Kern je Frame in einen Puffer in ¼-Größe (`fillGlow`), faltet die Spiegelung hinein und legt ihn einmal über das Feld (`putGlow`). Werte in `CONFIG.render` (`glowRes`, `glow`, `mirror`, `mirrorAlpha`). Bei langsamen Frames fällt nach der kleinsten Auflösung als letzte Stufe das Glühen weg (`lower`).
-Hintergrund: Gitter mit Tiefe (zweites, helles Gitter mit radialer Maske) und Glas-Schimmer, einmal offscreen. Spur 72 Ticks (`fx.js TRAIL`), drei Striche je Band.
-Karten: `<canvas class="mini">`, `drawMini` (render.js, analytische Bahnen ohne Zustand), gezeichnet in `ui.frame` nur bei offener Werkstatt. Baum: `--lit` je Ast, Leitung als `::after`. Ende: `fx.finale`/`finaleOn`, Dauer `CONFIG.finale`, Tipp ruft `endShow`.
-Bildzeit (Szene `wave`, 1180×660, ~210 Gegner, Headless-Chromium mit Software-Grafik): JS-Median 0,9–1,2 → 1,3–2,3 ms; bei DPR 2 sinkt die Bildzahl dort von 110 auf 44–69 je 2 s (Füllrate in Software). Am iPad messen (RG-006).
-Offen: Gefühl des Greifens am iPad (RG-015); Ton (RG-017).
-Tests: `node --test "games/ricochet-grid/tests/*.test.js"`, `node scripts/shots.mjs ricochet-grid --vp 1180x660` (Szene `wave` druckt die Bildzeit).
+**Übergabenotiz (RG-Lead, 23.12., v0.14 Klang und Wucht):** Klang: `src/sound.js` (Web Audio, nichts geladen). `createMixer` = Stimmen-Budget ohne Web Audio (14 Stimmen, je Art `max` und `gap`, Lautstärke / √Dichte, `prio` stiehlt die älteste Stimme); `createSound` baut den Graph erst in `unlock()` (Tipp, iOS-Regel), Kette: Stimmen → Tiefpass (Zeitlupe 900 Hz) → Master → Kompressor. Stumm in `localStorage` `ricochet-grid:mute`, nicht im Spielstand. Alle Töne als Tabelle in `CONFIG.sound.tones`.
+Wucht nur im Bild (`fx.js`): Sim meldet `big` (schwerer Treffer gegen Arten mit ≥ 40 Grund-Leben, ≥ 30 % des Lebens) → Hit-Stop 40/55 ms höchstens alle 0,5 s, Zahl höchstens alle 0,22 s; Ruck (`fx.jolt*`) bei Kern-Treffer, Boss-Tod, Kern-Puls. Hit-Stop hält `loop.update` an, die Sim bleibt deterministisch. Boss-Warnung: `bossAhead` (waves.js) in `main.js`, Bild `drawWarn`.
+Haptik: `src/haptics.js` `createBuzz` → `webkit.messageHandlers.haptic.postMessage(kind)` (spätere App-Hülle), sonst `navigator.vibrate`. Titel-Schau bleibt stumm (`on()` in main.js).
+Offen: Klang am iPad hören (Lautstärke-Mischung, `CONFIG.sound`), Haptik in der App-Hülle anschließen; Szene `workshop` zeigt nach `reroll` viermal dieselbe Karte (prüfen).
+Tests: `node --test "games/ricochet-grid/tests/*.test.js"`, `node scripts/shots.mjs ricochet-grid --vp 1180x660` (Szene `wave` druckt die Bildzeit, Szene `impact` zeigt Wucht).
 
 - RG-015 Gefühl am iPad: Fang-Feld (140 Bildschirm-px), Zeitlupe 15 %, kürzester Zug 22 px, Finger verdeckt die Einheit? Nach Rückmeldung von Mauritz einstellen (`CONFIG.flick`)
 - RG-016 Siege knapper machen (Median unter 50 Integrität), Gefahr 1–5 für Spieler mit Händen neu staffeln
-- RG-017 Ton (erzeugte Klänge): Abprall, Schnipp, Kern-Puls, Treffer – eigenes Paket, Regel „kein Audio“ ist für RG aufgehoben (Gesellschafter 20.12.)
+- RG-017 Klang am iPad abhören und nachmischen (`CONFIG.sound`), Rückmeldung von Mauritz
 - RG-006 Bildrate am iPad messen (Welle 18–20, Endlos ab Welle 25); bei unter 60 FPS: Bloom-freie Sprites für Schwarm, Wände als ein Pfad je Einheit
 - RG-007 Balance nach der ersten Rückmeldung von Mauritz (Gefahr 0 in 3–6 Versuchen?), Bot je Kern
 - RG-008 Werkstatt: höchstens 40 Wörter (Stand v0.12: 34–36, Smoke prüft es)
@@ -37,5 +36,6 @@ Tests: `node --test "games/ricochet-grid/tests/*.test.js"`, `node scripts/shots.
 - RG-011 Leitstand dreht die Acht des Webers, `SAVE_VERSION` 7 (v0.10.0)
 - RG-012 Fünf Angebote im Shop ohne abgeschnittene Karten, Smoke prüft alle 55 Karten (v0.10.1)
 - RG-013 Lichtwelle an Bande und Innenring statt am falschen Ort (v0.10.2)
+- M3 „Klang und Wucht“: erzeugte Töne mit Stimmen-Budget, Stumm-Schalter, Hit-Stop, Ruck, Boss-Warnung, `buzz(kind)` (v0.14.0)
 - M1 „Ich spiele“: Zielen, Schnippen, Kern-Puls, schrittweise freischalten, Kaufhilfe, größer und voller, warum verloren (v0.11.0)
 - RG-014 Volles Feld: Karte nennt „Plätze voll“ statt durchgestrichenem Preis, Plätze antworten auf den Tipp (v0.10.3)

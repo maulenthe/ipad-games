@@ -49,6 +49,17 @@ export function dropScale(wave, danger = 0) {
   return Math.min(1, (b.base + b.perWave * wave) / sum);
 }
 
+/** Index of the next boss in the spawn plan that arrives within `ticks`, or -1 (the plan is sorted by tick). */
+export function bossAhead(state, ticks) {
+  const rt = state.rt;
+  for (let i = rt.spawnAt; i < rt.spawns.length; i++) {
+    const p = rt.spawns[i];
+    if (p.tick > rt.waveTick + ticks) return -1;
+    if (CONFIG.enemies[p.type].boss) return i;
+  }
+  return -1;
+}
+
 /** A point on an edge (0 N, 1 E, 2 S, 3 W) at share t of its length. */
 export function edgePoint(edge, t, out) {
   const { w, h } = CONFIG.field;

@@ -1,4 +1,4 @@
-// Scenes for `node scripts/shots.mjs ricochet-grid` (v0.13: workshop with running card previews, a full wave as poster, tree as circuit, end scene).
+// Scenes for `node scripts/shots.mjs ricochet-grid` (v0.14: weight – boss warning at the gate, a heavy blow's number, the core pulse's pressure wave).
 // Each scene gets a fresh page with an empty save; window.__game is the debug hook from src/main.js.
 // A run after the first one (no guided start), in wave 4 with a few units, boosts, light and one tree point.
 const run = (page) => page.evaluate(() => {
@@ -64,6 +64,22 @@ export default {
     }));
     const v = ms.out.sort((a, b) => a - b), med = v[v.length >> 1], p95 = v[Math.floor(v.length * 0.95)];
     console.log(`     Bildzeit: Median ${med.toFixed(2)} ms, p95 ${p95.toFixed(2)} ms, ${v.length} Frames, ${ms.alive} Gegner`);
+  },
+  // Weight (v0.14): a Rammbock arrives in a moment (its gate burns rose), a heavy blow shows its number, the core pulse runs out.
+  impact: async (page) => {
+    await run(page);
+    await page.evaluate(() => document.querySelector('[data-act="start"]').click());
+    await page.waitForTimeout(1500);
+    await page.evaluate(async () => {
+      const { spawnAt } = await import('./src/sim/enemies.js');
+      const g = window.__game, s = g.state, rt = s.rt;
+      rt.spawns.splice(rt.spawnAt, 0, { tick: rt.waveTick + 45, type: 'ram', edge: 1, t: 0.4, clump: false });
+      const b = spawnAt(s, 'brute', 820, 250, 0);
+      if (b) g.fx.on('big', b.x, b.y, 148, 0);
+    });
+    await page.waitForTimeout(300);
+    await touch(page, 'pointerdown', 600, 420); await touch(page, 'pointerup', 600, 420);
+    await page.waitForTimeout(110);
   },
   // The run falls: the end scene halfway (field goes dark, an ember ring closes in).
   fallen: async (page) => {

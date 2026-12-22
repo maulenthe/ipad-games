@@ -1,5 +1,14 @@
 # Changelog Ricochet Grid
 
+## v0.14.0 – 2026-12-23 · Klang und Wucht
+- **Das Spiel klingt:** Jeder Abprall ist ein heller, kurzer Ton. Jede Einheit hat ihre eigene Tonhöhe, zusammen klingen sie wie ein Glockenspiel. Treffer ticken leise, fallende Gegner klingen wie Glas.
+- **Wichtiges hörst du immer:** Ein Treffer am Kern ist ein tiefer Puls, der Kern-Puls ein dumpfer Stoß. Kaufen, ein neuer Stern, Wellen-Start, Sieg und Niederlage haben je ein eigenes Motiv. Bei vielen Treffern zugleich wird es leiser, nicht lauter.
+- **Lenken klingt anders:** Hältst du eine Einheit, klingt alles gedämpft wie unter Wasser, ein leiser Ton liegt darunter. Loslassen gibt einen hellen Schnipp.
+- **Eine leise Grundfläche** liegt unter jeder Welle und schwillt an, je mehr Gegner kommen.
+- **Ton aus:** Das Lautsprecher-Zeichen oben rechts schaltet den Ton aus und an. Das Spiel merkt es sich. Der Ton startet erst nach deinem ersten Tipp. Der Stumm-Schalter am iPhone gilt auch.
+- **Wucht:** Ein schwerer Treffer gegen einen Brocken, die Elite oder einen Boss lässt das Bild kurz stehen, seine Zahl springt heraus. Am Kern-Puls läuft eine Druckwelle mit Nachhall, das Bild ruckt leicht.
+- **Ein Boss kündigt sich an:** Eine Sekunde vorher brennt sein Tor am Rand rosa, Pfeile zeigen ins Feld, ein tiefer Ton warnt dich. Fällt der Boss, ruckt das Bild von ihm weg.
+
 ## v0.13.0 – 2026-12-22 · Neon
 - **Das Feld leuchtet:** Deine Einheiten ziehen lange, weich auslaufende Lichtbänder. Sie spiegeln sich leicht im dunklen Glasboden. Das Gitter wird zur Mitte hin heller.
 - **Abprall und Treffer:** Am Rahmen blitzt es heller, wo eine Einheit abprallt. Gegner zerspringen in glühende Splitter.

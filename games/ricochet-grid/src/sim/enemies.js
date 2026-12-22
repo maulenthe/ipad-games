@@ -88,6 +88,8 @@ export function hurt(state, e, dmg, ang, burn = false) {
   }
   // Gegen-Kern: while a satellite lives, most of every blow is lost.
   if (def.sats && e.charges > 0) dmg *= def.guarded;
+  // A heavy blow (a large share of the life of a tough kind: Brocken, Elite, bosses): the picture and the sound give it weight.
+  if (!burn && def.hp >= CONFIG.feel.hp && dmg >= e.maxHp * CONFIG.feel.share) emit('big', e.x, e.y, dmg, def.boss ? 1 : 0);
   e.hp -= dmg;
   e.flash = burn ? 2 : 4;
   if (e.hp > 0) {

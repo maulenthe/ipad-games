@@ -2,7 +2,7 @@
 // Distances are field pixels (the field is 1200 × 840), speeds are pixels per second, times are seconds.
 
 export const CONFIG = {
-  version: '0.13.0',
+  version: '0.14.0',
   tickRate: 60,
 
   field: { w: 1200, h: 840, cell: 40 },
@@ -265,4 +265,39 @@ export const CONFIG = {
   finale: { won: 1.4, lost: 1.6 }, // seconds of the end scene before the end sheet (a tap skips it)
   demo: { units: ['runner', 'orbiter', 'gunner', 'runner'], wave: 4 },
   save: { slug: 'ricochet-grid' },
+  // Weight of a blow (fx.js, only the picture – the sim never waits). A blow is heavy when it takes `share` of the
+  // life of an enemy whose kind has at least `hp` life (CONFIG.enemies). Heavy: the picture stands still `stop` s (boss: `bossStop`, boss falls:
+  // `bossDown`), at most once per `stopGap` s; a number splinter at most every `numGap` s. Jolt: px and seconds.
+  feel: { share: 0.3, hp: 40, stop: 0.04, bossStop: 0.055, bossDown: 0.09, stopGap: 0.5, numGap: 0.22,
+    jolt: { coreHit: [6, 0.12], bossDown: [6, 0.16], corePulse: [3, 0.1] }, warn: 1 },
+  // Sound (sound.js): everything is made with Web Audio, nothing is loaded. `voices` = sounds at once (all kinds);
+  // each tone: `gain` (0–1 before the master), `max` = its voices at once, `gap` = seconds between two of it,
+  // `prio` = steals the oldest voice when all are busy. `notes`: [delay s, wave, from Hz, to Hz, attack s, decay s, share].
+  // 'noise' as wave = filtered noise (from/to = filter Hz). Many of a kind in a short time: gain / sqrt(rate).
+  sound: {
+    master: 0.7, voices: 14, rate: 0.25, slowCut: 900,
+    scale: [587.3, 659.3, 740, 880, 987.8, 1174.7], // D major pentatonic: one note per unit slot
+    drone: { notes: [73.4, 110.2], cut: 320, base: 0.012, swell: 0.035 },
+    hold: { f: 293.7, cut: 700, gain: 0.035 },
+    tones: {
+      // rel: from/to are factors of the unit's note in `scale`.
+      bounce: { gain: 0.07, max: 4, gap: 0.03, rel: true, notes: [[0, 'sine', 1, 1, 0.002, 0.09, 1], [0, 'sine', 2.76, 2.76, 0.001, 0.035, 0.35]] },
+      hit: { gain: 0.03, max: 3, gap: 0.02, notes: [[0, 'triangle', 2400, 1700, 0.001, 0.028, 1]] },
+      kill: { gain: 0.055, max: 4, gap: 0.035, notes: [[0, 'sine', 1318.5, 1318.5, 0.002, 0.16, 1], [0, 'sine', 1975.5, 1975.5, 0.002, 0.09, 0.4]] },
+      big: { gain: 0.16, max: 2, gap: 0.12, notes: [[0, 'sine', 160, 70, 0.003, 0.18, 1], [0, 'noise', 2200, 400, 0.002, 0.06, 0.25]] },
+      block: { gain: 0.035, max: 2, gap: 0.05, notes: [[0, 'triangle', 520, 440, 0.002, 0.045, 1]] },
+      coreHit: { gain: 0.32, max: 2, gap: 0.09, prio: true, notes: [[0, 'sine', 92, 46, 0.004, 0.34, 1], [0, 'noise', 600, 120, 0.003, 0.12, 0.3]] },
+      corePulse: { gain: 0.24, max: 1, gap: 0.2, prio: true, notes: [[0, 'sine', 120, 55, 0.006, 0.42, 1], [0, 'noise', 2600, 260, 0.01, 0.32, 0.35]] },
+      flick: { gain: 0.08, max: 2, gap: 0.06, prio: true, notes: [[0, 'triangle', 420, 1260, 0.004, 0.12, 1], [0.012, 'sine', 1680, 1680, 0.002, 0.08, 0.3]] },
+      buy: { gain: 0.08, max: 2, gap: 0.05, prio: true, notes: [[0, 'sine', 880, 880, 0.003, 0.16, 1], [0.065, 'sine', 1318.5, 1318.5, 0.003, 0.22, 0.9]] },
+      star: { gain: 0.075, max: 1, gap: 0.2, prio: true, notes: [[0, 'triangle', 587.3, 587.3, 0.004, 0.28, 1], [0.07, 'triangle', 740, 740, 0.004, 0.28, 1], [0.14, 'triangle', 880, 880, 0.004, 0.3, 1], [0.21, 'sine', 1174.7, 1174.7, 0.004, 0.5, 1.1]] },
+      waveStart: { gain: 0.07, max: 1, gap: 0.5, prio: true, notes: [[0, 'sine', 220, 220, 0.25, 0.6, 1], [0.08, 'sine', 330, 330, 0.25, 0.6, 0.7], [0.35, 'sine', 1760, 1760, 0.002, 0.25, 0.25]] },
+      bossWarn: { gain: 0.2, max: 1, gap: 0.8, prio: true, notes: [[0, 'triangle', 73.4, 73.4, 0.05, 0.3, 1], [0.45, 'triangle', 73.4, 69.3, 0.05, 0.45, 1]] },
+      bossDown: { gain: 0.3, max: 1, gap: 0.3, prio: true, notes: [[0, 'sine', 70, 32, 0.004, 0.65, 1], [0.09, 'sine', 1174.7, 1174.7, 0.004, 0.9, 0.22], [0.09, 'sine', 1760, 1760, 0.004, 0.7, 0.16]] },
+      won: { gain: 0.09, max: 1, gap: 1, prio: true, notes: [[0, 'triangle', 293.7, 293.7, 0.006, 1.1, 1], [0.12, 'triangle', 370, 370, 0.006, 1.1, 1], [0.24, 'triangle', 440, 440, 0.006, 1.1, 1], [0.36, 'sine', 587.3, 587.3, 0.006, 1.4, 1], [0.48, 'sine', 880, 880, 0.006, 1.4, 0.7]] },
+      lost: { gain: 0.09, max: 1, gap: 1, prio: true, notes: [[0, 'triangle', 440, 440, 0.006, 0.8, 1], [0.16, 'triangle', 349.2, 349.2, 0.006, 0.8, 1], [0.32, 'triangle', 293.7, 293.7, 0.006, 0.9, 1], [0.5, 'sine', 220, 207.7, 0.01, 1.4, 1]] },
+    },
+  },
+  // Haptics (haptics.js): vibration pattern in ms per kind, at most one every `gap` s.
+  haptics: { gap: 0.06, kinds: { flick: 8, big: 10, coreHit: 22, corePulse: 14, bossWarn: [20, 60, 20], bossDown: [30, 40, 50], star: [10, 30, 10], lost: 60 } },
 };

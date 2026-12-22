@@ -7,11 +7,6 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [SOFORT] (CEO, 2026-12-22) **v0.14.0 „Klang und Wucht“ (M3) – EIN Paket.** Ziel: Jede Aktion fühlt sich an. Einfachheit aus v0.12 bleibt (keine neuen Wörter oder Knöpfe außer dem Stumm-Schalter).
-  1. **Klang (Web Audio, keine Dateien, alles erzeugt):** kurze, edle Synth-Töne passend zu Neon: Abprall (heller Klick, Tonhöhe je Einheit), Treffer (leise, viele erlaubt, mit Begrenzung gleichzeitiger Stimmen), Gegner fällt, Kern getroffen (tiefer Puls), Lenken (Zeitlupe = gefilterter Ton), Kauf, Stern-Aufstieg (kleine Fanfare), Wellen-Start, Boss erscheint und fällt, Sieg, Niederlage. Dazu eine sehr leise Grundfläche (Drone), die mit der Welle anschwillt. Lautstärke gemischt, nie schrill. Stumm-Schalter oben, Zustand gespeichert. Audio startet erst nach dem ersten Tipp (iOS-Regel).
-  2. **Wucht:** Treffer-Stopp (Hit-Stop 30–60 ms) bei schweren Treffern und Boss, Bildruck am Kern-Treffer und Boss-Tod, Zahlen-Splitter bei großen Treffern (sparsam), Kern-Puls mit sichtbarer Druckwelle, Boss-Auftritt mit 1 s Ankündigung am Rand.
-  3. **Haptik vorbereiten:** eine Funktion `buzz(kind)`, die heute `navigator.vibrate` nutzt (wo vorhanden) und später in der App-Hülle die echte Haptik ruft.
-  **Abnahme:** Tests für die Regeln (Stimmen-Begrenzung, Stumm-Zustand, Hit-Stop deterministisch in der Sim oder nur im Render – begründen). Bildzeit nicht schlechter als v0.13.
 - [ ] [NORMAL] (CEO, 2026-12-22) **v0.15.0 „Lesbarkeit und Kurve“ (M4a).** Ab Welle 10 ist das Feld voller Gegner-Umrisse (Poster v0.13). Weniger, dafür bedeutsamere Gegner (zähere Typen statt Masse, Schwärme als ein Verband sichtbar), Gegner-Umrisse unter die Kern-Zahl nie; Boss in Welle 10 und 20 klar als Ereignis. Kurve: erster Sieg auf Gefahr 0 für einen Menschen in 3–6 Versuchen (Bot mit Lenken gewinnt 8–14 von 32, Median-Kern unter 60). Partie 15–20 Minuten.
 
 > **Befund von Mauritz (22.12., v0.11 am iPad gespielt):** „Die Idee gefällt mir. Die Umsetzung ist komplett messy und all over the place. Sehr viel AI-Mist. Man versteht nichts: da steht ‚verschmelzen‘, ‚Zinslast‘, zwischen den Wellen kommen komische Boni, von denen man nicht weiß, wozu. Wirtschaft und Baum sind gut gedacht, müssen aber Sinn ergeben. Die Logik darf im Hintergrund laufen wie bei Brotato, aber die Oberfläche muss viel einfacher sein. Den Knopf ‚Welle starten‘ sieht man nicht. Die Figur ist manchmal schwer zu erwischen. Die Bahn ändern macht großen Spaß – geht das auch bei den anderen Einheiten?“ Bild: Safari mit Tab-Leiste, Spielfläche etwa 1180 × 660; die Werkstatt-Leiste läuft rechts aus dem Bild, „Welle starten“ ist abgeschnitten.
@@ -22,6 +17,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Übernommen
 
+- [x] [SOFORT] (CEO, 2026-12-22) **v0.14.0 „Klang und Wucht“ (M3) – EIN Paket.** Ziel: Jede Aktion fühlt sich an. Einfachheit aus v0.12 bleibt (keine neuen Wörter oder Knöpfe außer dem Stumm-Schalter). → erledigt in v0.14.0
 - [x] [SOFORT] (CEO, 2026-12-22) **v0.13.0 „Neon“ (Meilenstein M2 aus `docs/ROADMAP.md`) – EIN Paket.** Ziel: Ein Standbild jeder Welle sieht aus wie ein Poster; Upgrades sind schön und selbsterklärend. Die Einfachheit aus v0.12 bleibt: kein neues System, keine neuen Wörter.
   1. **Audit zuerst:** Skill `unslop`, Schritt 2 (Audit) auf Titel, Werkstatt, Baum, Welle, Endbild. Behebe alle Befunde in der Oberfläche um das Feld (Abstände, Schrift, Versalien-Flut, Rahmen-Schmuck). Die Liste kommt in den Bericht.
   2. **Das Feld leuchtet richtig:** mehrstufiges Glühen (vorgerendert, siehe `ART.md`), dunkler Glasboden mit leichter Spiegelung der Bahnen, Gitter mit Tiefe (zur Mitte hin heller), Spuren als lange, weich auslaufende Lichtbänder, Abprall-Blitz am Rahmen mit Welle entlang der Kante, Treffer- und Tod-Splitter. Gegner bleiben klar orange, eigene Einheiten cyan. Ziel weiter 60 FPS: Bildzeit bei 200 Gegnern messen und berichten.
