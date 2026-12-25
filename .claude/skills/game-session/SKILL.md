@@ -5,7 +5,7 @@ description: Fester Ablauf einer Game-Session im Studio (Sperre, Sync, Prüfen, 
 
 # Game-Session
 
-Verbindlich bleibt `CLAUDE.md` („Ablauf einer Game-Session“). Dieser Skill macht den Ablauf zu festen Befehlen. `<slug>` = `ricochet-grid`, `nightfall-keep`, `supply-line` oder `hub-tycoon`; `XX` = RG, NK, SL oder HT.
+Verbindlich bleibt `CLAUDE.md` („Ablauf einer Game-Session“). Dieser Skill macht den Ablauf zu festen Befehlen. `<slug>` = `ricochet-grid`, `railhold`, `nightfall-keep` oder `hub-tycoon`; `XX` = RG, RH, NK oder HT.
 
 1. **Stopp prüfen:** `head -12 STUDIO_REPORT.md`. Aktiver ENTWICKLUNGSSTOPP → sofort beenden.
 2. **Sperre:** `node .claude/skills/game-session/session.mjs lock <slug>`. Exit 3 → mit „Andere Session aktiv“ beenden. Sonst:

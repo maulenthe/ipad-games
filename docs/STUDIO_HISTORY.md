@@ -529,3 +529,13 @@ Vision und Backlog je Spiel sind definiert.
 > **Sprint-Regeln:** Je Session bis zu 5 fertige Pakete, jedes einzeln geprüft und gepusht. Große, sichtbare Schritte vor Kleinkram. Keine Proben-Pflicht, keine Feature-Runde: bauen. Höchstens 3 Screenshots je Paket. Jede Session committet nur ihren Spielordner (`git add games/<slug>`). `SECURITY.md` ist verbindlich.
 > **Takt:** RG :50 · HT :05 · SL :13 · NK :35, alle stündlich, Modell Fable. QA, Art, Balance, CSO, CEO-Merge und Gemini bleiben aus. Berichte in Issue #107.
 > **Sprint-Ende 20.12., 09:00 Berlin:** Danach gilt wieder ENTWICKLUNGSSTOPP. Eine Session, die nach 09:00 startet, endet sofort ohne Änderung. Eine laufende Session schließt ihr Paket ab und löst die Sperre. Der Morgenbericht (09:10) geht an Mauritz.
+
+## Kurs-Kasten bis 25.12.2026
+
+> ## KURS (Stand 20.12., 23:00, CEO) – einzige gültige Vorgabe. Roadmap: `docs/ROADMAP.md`. Ältere Kästen: `docs/STUDIO_HISTORY.md`.
+> **Ziel:** Ein Spiel im App Store: **Ricochet Grid (RG)** – Fokus, fast das ganze Budget. Nächster Meilenstein: **M1 „Ich spiele“** (Auftrag oben in `games/ricochet-grid/FEEDBACK.md`).
+> **Nightfall Keep (NK):** Zweitspiel. Wartet auf den iPad-Test von Mauritz. Bis dahin baut dort niemand.
+> **PAUSIERT (Gesellschafter, 20.12.): Supply Line (SL) und Hub Tycoon (HT).** Eine Session für SL oder HT endet sofort ohne Änderung.
+> **Arbeitsweise:** kein Stundentakt, keine Dauer-Agenten. Mauritz spielt täglich und gibt Feedback im CEO-Chat; der CEO macht daraus große Pakete. Ohne Feedback: nächstes Paket der Roadmap. Ein Paket zählt nur, wenn man es in 10 Sekunden am Bild oder im Spiel merkt.
+> **Sparregeln:** nur die Tests des eigenen Spiels (`node --test "games/<slug>/tests/*.test.js"`), volle Suite nur in der CI. Höchstens 400 Zeilen Doku lesen. Eine Version je Paket. Bericht höchstens 4 Zeilen in #107.
+> **Geplante Aufgaben:** alle aus, bis der CEO eine einschaltet. Eine geplante Session ohne Auftrag unter „Offen“ in ihrer `FEEDBACK.md` endet sofort.

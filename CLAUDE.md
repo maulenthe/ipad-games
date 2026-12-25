@@ -2,7 +2,7 @@
 
 Kleines Spielestudio für Strategiespiele auf iPad (und iPhone). Claude baut die Spiele, der Gesellschafter Mauritz spielt, gibt Feedback und entscheidet.
 
-> **Stand 21.12.2026:** **Ricochet Grid (RG) = Fokus-Spiel, Ziel App Store** – Roadmap in `docs/ROADMAP.md`. Nightfall Keep (NK) = Zweitspiel, wartet auf den Test von Mauritz. **Supply Line (SL) und Hub Tycoon (HT) sind pausiert.** Kein Stundentakt: Der CEO beauftragt große Pakete. Aktueller Kurs: Kasten oben in `STUDIO_REPORT.md`.
+> **Stand 25.12.2026:** Vier Spiele aktiv: Ricochet Grid (RG), Railhold (RH, neu), Nightfall Keep (NK), Hub Tycoon (HT). **Supply Line (SL) ist eingefroren** (Railhold ist der Neubau). Kein Stundentakt: Der CEO beauftragt große Pakete. Aktueller Kurs: Kasten oben in `STUDIO_REPORT.md`.
 
 | Rolle | Wer | Aufgabe |
 |---|---|---|
@@ -14,10 +14,11 @@ Kleines Spielestudio für Strategiespiele auf iPad (und iPhone). Claude baut die
 |---|---|---|
 | `ricochet-grid` | Ricochet Grid | RG |
 | `nightfall-keep` | Nightfall Keep | NK |
-| `supply-line` | Supply Line | SL (pausiert) |
-| `hub-tycoon` | Hub Tycoon | HT (pausiert) |
+| `hub-tycoon` | Hub Tycoon | HT |
+| `railhold` | Railhold | RH (Spiel 5, seit 25.12.) |
+| `supply-line` | Supply Line | SL (eingefroren) |
 
-Codex und Gemini ruhen. Ihre Regeln stehen in `AGENTS.md`; nur lesen, wenn ein `codex/…`- oder `gemini/…`-PR offen ist.
+Codex liefert Pull Requests auf eigener Spur (`games/<slug>/CODEX.md`, Regeln in `AGENTS.md`); Dateien unter „Dateien in Arbeit“ fasst Claude nicht an. Gemini prüft jeden PR per Kommentar.
 
 ## Ablauf einer Game-Session
 

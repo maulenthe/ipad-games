@@ -9,6 +9,18 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+> **Antworten von Mauritz (25.12., v0.153 gespielt):** „Mauern gehen gut.“ Es fehlen **Entscheidungen am Tag** und **Klarheit**. Wahl: Angriffsseite ist morgens bekannt, Bergfried mit 5 Stufen, nachts Mauerabschnitte antippen und Truppen hinschicken, 12 Nächte in etwa 40 Minuten. Erstes Update: „Aufräumen, verschönern und alles, was bei größere Burg steht.“
+
+- [ ] [SOFORT] (Gesellschafter über CEO, 2026-12-25) **v0.154.0 „Vom Holzturm zur Festung“ – EIN Paket.** Das Mauer-Ziehen bleibt, wie es ist. `VISION.md` anpassen.
+  1. **Klarheit: aufräumen.** Kopfleiste nur Gold, Nacht x/12, Burg-Leben. Unten höchstens 5 Bau-Knöpfe. Je Fenster höchstens 3 Zahlen, der Rest auf Tipp. Mach zuerst das Audit aus dem Skill `unslop`; lösche Systeme und Texte, die keine Entscheidung tragen. Alles passt bei 1180 × 660 (Safari mit Tab-Leiste).
+  2. **Die Angriffsseite ist morgens bekannt.** Am Tag zeigt die Karte rot, aus welcher Richtung (später aus zwei Richtungen) der Feind kommt, wie stark und mit welchem Typ. Das Gold reicht nie für beides: diese Seite sichern oder Wirtschaft und Bergfried ausbauen. Die Wahl steht am Morgen in einem Satz im Bild.
+  3. **Bergfried mit 5 Stufen:** Holzturm → Palisadenburg → Steinturm → Burg → Festung. Jede Stufe verändert das Bild deutlich (Umriss, Höhe, Fahnen, Licht) und schaltet genau eine neue Sache frei. Die Karte zeigt vorher, was kommt.
+  4. **Mehr Burg:** Tore, Ecktürme und Mauern wachsen in der Optik mit dem Bergfried mit. Das Dorf füllt sich sichtbar.
+  5. **Truppen schicken.** Nachts einen Mauerabschnitt antippen: Der nächste freie Trupp läuft hin, sein Weg ist sichtbar, der Abschnitt zeigt seine Besatzung. Bedrohte Abschnitte pulsieren. Höchstens 5 Trupps.
+  6. **12 Nächte, etwa 40 Minuten.** Jede dritte Nacht ein besonderer Angriff, Nacht 12 ein Boss.
+  Bilder: höchstens 8 neue über `assets/requests.json` (zuerst die fünf Bergfried-Stufen, gleiche Ansicht, gleiches Licht), mit Canvas-Ersatz. Reicht die Zeit nicht: 1, 2, 3 und 5 zuerst, Rest als Auftrag hinterlassen.
+  **Balance:** Wer die Angriffsseite ignoriert, fällt bis Nacht 5; wer nur verteidigt, fällt gegen den Boss; der gute Bot gewinnt knapp.
+
 > **Stand 20.12. (v0.153.0):** Die vier SOFORT-Aufträge vom Powersprint sind gebaut (unten unter „Übernommen“). Offen ist nur der Rest aus „Schwerer“: Backlog NK-191.
 
 

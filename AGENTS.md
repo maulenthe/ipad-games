@@ -3,6 +3,8 @@
 Dieses Repo ist ein Spielestudio für iPad-Strategiespiele. Die Studio-Regeln stehen in `CLAUDE.md`, der Qualitätsstandard in `STANDARDS.md`.
 Beide gelten auch für dich. Zusätzlich gilt:
 
+> **STAND 25.12.2026 (Gesellschafter über CEO) – gilt vor allem anderen in dieser Datei:** Supply Line ist **eingefroren**, dort nichts mehr bauen. Deine Spur ist **Hub Tycoon**: `games/hub-tycoon/CODEX.md`, von oben nach unten, Branch `codex/ht-…`, Pull Request gegen `main`. Claude baut den Kern von HT direkt auf `main`; ändere nur die Dateien deiner Spur und den einen Aufruf, der sie einbindet. CHANGELOG und Version trägt der CEO nach dem Merge ein. Tests: `node --test "games/hub-tycoon/tests/*.test.js"`, `npm run guard`, `npm run smoke -- hub-tycoon`; die volle Suite läuft in der CI. Danach folgt eine Spur in Railhold.
+
 > **Stand 2026-12-04 (Gesellschafter):** **Hub Tycoon entwickelst du als Spiel 2** (eigene Codex-Aufgabe, Branches `codex/ht-…`). **Nightfall Keep baut seit 07.12. Claude (Gesellschafter): Die NK-Aufgabe in der Codex-App bitte beenden, keine `codex/nk-…`-PRs mehr.** In Hub Tycoon pflegst du CHANGELOG, BACKLOG und Version selbst (dort pusht kein anderer Agent).
 > **Stand 2026-12-08 (Gesellschafter): Wenn du nach einer Pause wieder läufst,** haben Reserven weitergebaut: In HT die Claude-Reserve (direkt auf `main`), in deiner SL-Spur Gemini (Items mit „(Gemini, Datum)“ in `CODEX.md`). Setze immer auf dem neuesten `origin/main` auf, lies die Übergabenotiz neu und überspringe markierte Items. Dein erster PR schaltet beide Reserven automatisch ab.
 > Alle Agenten arbeiten an **Supply Line**. Du bist dort **Co-Entwickler** mit einer eigenen Spur in `games/supply-line/CODEX.md`.

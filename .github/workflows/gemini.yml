@@ -12,8 +12,7 @@ name: Gemini (Review und Reserve)
 on:
   pull_request:
     types: [opened, reopened, ready_for_review]
-  schedule:
-    - cron: '20 1 * * *' # 02:20 Berlin
+  # Nightly reserve is off (CEO, 2026-12-25): Supply Line is frozen. Manual start stays possible.
   workflow_dispatch:
 
 permissions:

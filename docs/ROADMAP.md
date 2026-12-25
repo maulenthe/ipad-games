@@ -2,6 +2,19 @@
 
 Stand 20.12.2026, 23:00. Quelle: 16 Antworten von Mauritz (20.12.). Diese Datei sagt, **was** das Studio baut und in welcher Reihenfolge. Der Kurs-Kasten in `STUDIO_REPORT.md` verweist hierher. Der CEO pflegt sie nach jedem Feedback von Mauritz.
 
+
+## Aktueller Plan (CEO, 25.12.) – gilt vor den Abschnitten darunter
+
+Mauritz will Fortschritt in allen Spielen. Ricochet Grid bleibt der erste Kandidat für den App Store, aber erst, wenn es wirklich Spaß macht.
+
+| Spiel | Großes Update jetzt | Danach |
+|---|---|---|
+| Ricochet Grid | v0.16 „Du bist der Kern“: Kern bewegen, Waffen und Werte, Farbe je Typ | mehr Einheiten und Gegner, dann App-fertig (iPhone, Englisch, offline) |
+| Railhold (neu) | v0.1 „Die erste Linie“: Mini Metro trifft Tower Defense | v0.3 drei Waren und Plünderer, v0.5 gemalte Optik komplett |
+| Nightfall Keep | v0.154 „Vom Holzturm zur Festung“: Klarheit, Angriffsseite, Bergfried in 5 Stufen | besondere Angriffe, mehr Karten |
+| Hub Tycoon | v0.83 „Bevor es überläuft“: Netz zuerst, rote Ringe, Reiseplakat; Codex baut die Karriere | Level 5 und 6 mit Flughafenbau |
+| Supply Line | eingefroren | – |
+
 ## Ziel
 
 **Ein Spiel im App Store: Ricochet Grid.** Einmalkauf, keine Werbung, kein Tracking. iPad und iPhone im Querformat. Zeitrahmen: 2 bis 3 Monate. Maßstab: Der Freund von Mauritz spielt freiwillig eine zweite Partie.

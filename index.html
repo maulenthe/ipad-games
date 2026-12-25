@@ -67,6 +67,7 @@
     { slug: 'nightfall-keep', colors: ['#1b2340', '#f2b84b'] },
     { slug: 'hub-tycoon',     colors: ['#14232e', '#5cc8ff'] },
     { slug: 'ricochet-grid',  colors: ['#05070d', '#7df9ff'] },
+    { slug: 'railhold',       colors: ['#A9B79B', '#E9A820'] },
   ];
 
   function art([bg, accent], slug) {
@@ -78,6 +79,9 @@
       'supply-line': `<path d="M-10 110 C80 110 90 40 170 40 S260 110 350 100" stroke="${accent}" stroke-width="10" fill="none" stroke-dasharray="2 14" stroke-linecap="round"/>
         <rect x="40" y="70" width="34" height="34" rx="6" fill="${accent}" opacity=".8"/>
         <circle cx="230" cy="62" r="16" fill="none" stroke="${accent}" stroke-width="5"/>`,
+      'railhold': `<path d="M0 118 Q80 92 170 112 T340 100 V150 H0 Z" fill="#8fa083"/><path d="M0 132 Q120 112 220 130 T340 124 V150 H0 Z" fill="#6E7F78"/>
+        <path d="M40 40 H120 L170 90 H280" stroke="#F6F1E4" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 40 H120 L170 90 H280" stroke="${accent}" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="40" cy="40" r="13" fill="#F6F1E4" stroke="#2A2B2E" stroke-width="4"/><rect x="134" y="54" width="22" height="22" fill="#F6F1E4" stroke="#2A2B2E" stroke-width="4"/><path d="M280 74 l15 27 h-30 z" fill="#F6F1E4" stroke="#2A2B2E" stroke-width="4"/>`,
       'ricochet-grid': `<path d="M0 30H320M0 60H320M0 90H320M0 120H320M40 0V150M80 0V150M120 0V150M160 0V150M200 0V150M240 0V150M280 0V150" stroke="#12263a" stroke-width="1"/>
         <path d="M20 130 L120 20 L210 118 L300 40" stroke="${accent}" stroke-width="3" fill="none" stroke-linejoin="round" opacity=".9"/>
         <circle cx="160" cy="75" r="14" fill="none" stroke="#eaffff" stroke-width="2.5"/><circle cx="160" cy="75" r="4" fill="#eaffff"/>
@@ -112,6 +116,7 @@
     SL: { slug: 'supply-line', color: '#7fd18b' },
     HT: { slug: 'hub-tycoon', color: '#5cc8ff' },
     RG: { slug: 'ricochet-grid', color: '#7df9ff' },
+    RH: { slug: 'railhold', color: '#E9A820' },
     CEO: { slug: null, color: '#c9a7ff' },
   };
   const LOCK_MAX_MS = 3 * 3600 * 1000;

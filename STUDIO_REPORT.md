@@ -1,12 +1,13 @@
 # Studio-Report
 
-> ## KURS (Stand 20.12., 23:00, CEO) – einzige gültige Vorgabe. Roadmap: `docs/ROADMAP.md`. Ältere Kästen: `docs/STUDIO_HISTORY.md`.
-> **Ziel:** Ein Spiel im App Store: **Ricochet Grid (RG)** – Fokus, fast das ganze Budget. Nächster Meilenstein: **M1 „Ich spiele“** (Auftrag oben in `games/ricochet-grid/FEEDBACK.md`).
-> **Nightfall Keep (NK):** Zweitspiel. Wartet auf den iPad-Test von Mauritz. Bis dahin baut dort niemand.
-> **PAUSIERT (Gesellschafter, 20.12.): Supply Line (SL) und Hub Tycoon (HT).** Eine Session für SL oder HT endet sofort ohne Änderung.
-> **Arbeitsweise:** kein Stundentakt, keine Dauer-Agenten. Mauritz spielt täglich und gibt Feedback im CEO-Chat; der CEO macht daraus große Pakete. Ohne Feedback: nächstes Paket der Roadmap. Ein Paket zählt nur, wenn man es in 10 Sekunden am Bild oder im Spiel merkt.
-> **Sparregeln:** nur die Tests des eigenen Spiels (`node --test "games/<slug>/tests/*.test.js"`), volle Suite nur in der CI. Höchstens 400 Zeilen Doku lesen. Eine Version je Paket. Bericht höchstens 4 Zeilen in #107.
-> **Geplante Aufgaben:** alle aus, bis der CEO eine einschaltet. Eine geplante Session ohne Auftrag unter „Offen“ in ihrer `FEEDBACK.md` endet sofort.
+> ## KURS (Stand 25.12., CEO) – einzige gültige Vorgabe. Roadmap: `docs/ROADMAP.md`. Ältere Kästen: `docs/STUDIO_HISTORY.md`.
+> **Gesellschafter, 25.12.:** „Wir brauchen jetzt bei allen Spielen wirklich Fortschritt“ und „major upgrades each“. Jedes aktive Spiel bekommt EIN großes Update nach seinen Antworten (oben in jeder `FEEDBACK.md`).
+> **Aktiv:** Ricochet Grid (RG) v0.16 „Du bist der Kern“ · Railhold (RH, **Spiel 5, neu**) v0.1 „Die erste Linie“ · Nightfall Keep (NK) v0.154 „Vom Holzturm zur Festung“ · Hub Tycoon (HT) v0.83 „Bevor es überläuft“.
+> **Eingefroren:** Supply Line (SL) bleibt spielbar, wie es ist. Railhold ist der radikale Neubau. Eine Session für SL endet sofort ohne Änderung.
+> **Lieferanten:** Claude baut den Kern aller Spiele. Codex hat eine eigene Spur in HT (`games/hub-tycoon/CODEX.md`), nach RH v0.1 auch in Railhold; Mauritz startet Codex selbst. Gemini prüft jeden PR.
+> **Arbeitsweise:** kein Stundentakt. Ein Paket zählt nur, wenn man es in 10 Sekunden am Bild oder im Spiel merkt.
+> **Sparregeln:** nur die Tests des eigenen Spiels, volle Suite nur in der CI. Höchstens 400 Zeilen Doku lesen. Eine Version je Paket. Bericht höchstens 4 Zeilen in #107.
+> **Geplante Aufgaben:** alle aus, bis der CEO eine einschaltet.
 
 
 ## 2026-12-09 · Tagesbericht (08:41, CEO-Chat)

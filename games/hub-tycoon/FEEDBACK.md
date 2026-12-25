@@ -9,6 +9,17 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+> **Antworten von Mauritz (25.12., v0.82 gespielt):** „Noch zu viel, und die Karriere sieht noch lame aus.“ Spaß sollen Netz, Wirtschaft und Flughafenbau zusammen machen, **nacheinander freigeschaltet**. Verloren wird durch **überfüllte Flughäfen**. Look: **klares Reiseplakat**. Karriere: **der eigene Flughafen wächst**. Die Frage zum sichtbaren Geld blieb offen; der CEO entscheidet: nur Kasse und Gewinn je Route.
+
+- [ ] [SOFORT] (Gesellschafter über CEO, 2026-12-25) **v0.83.0 „Bevor es überläuft“ – EIN Paket (Claude-HT-Reserve).** `VISION.md` anpassen.
+  1. **Netz zuerst.** Flughäfen füllen sich sichtbar. Wird einer zu voll, läuft um ihn ein roter Ring ab; läuft er voll, ist das Level verloren. Entspannt sich der Andrang, läuft der Ring zurück. Pleite als Niederlage entfällt; ohne Geld kann man nur nichts kaufen.
+  2. **Mit dem Finger.** Von Flughafen zu Flughafen ziehen = Route. Flugzeug antippen und auf eine andere Route ziehen = umsetzen. Kein Fenster nötig.
+  3. **Nacheinander freischalten.** Level 1–2 nur Netz (Flugzeuge kommen als Belohnung am Wochenende: 1 aus 2). Ab Level 3 Geld: Kasse und Gewinn je Route, Flugzeuge kaufen. Ab Level 5 Flughafen ausbauen (Terminal, zweite Bahn). Baue Level 1–4 fertig; Level 5–6 als Auftrag, wenn die Zeit fehlt.
+  4. **Weg damit:** Preise einstellen (das Spiel wählt sie), Leasing, Ruf, Finanz-Fenster, Rechnungen auf Karten. Löschen, nicht verstecken.
+  5. **Look „Klares Reiseplakat“:** wenige warme Farbflächen, große ruhige Formen, eine kräftige Farbe je Route, klare Schrift. `ART.md` neu schreiben, Skills `frontend-design` und Audit aus `unslop` zuerst. Der SOFORT-Punkt „Kopfleiste überlappt das Ziel“ erledigt sich mit.
+  Freies Spiel und alte Szenarien, die nicht zu den neuen Regeln passen, verschwinden aus dem Menü, bis sie umgebaut sind. Der Karriere-Bildschirm gehört Codex (`CODEX.md`); du änderst dort nur das Nötigste.
+  **Balance:** Wer nach der ersten Route wartet, verliert Level 1 in unter 3 Minuten; der aktive Bot schafft jedes Level, aber nie ohne rote Ringe; alle 20 Sekunden gibt es etwas Sinnvolles zu tun.
+
 - [ ] [SOFORT] (CEO, 2026-12-20) **Kopfleiste überlappt das Ziel.** Bild 1180 × 820, Level Berlin–Paris: Die Ziel-Marke oben links („Amsterdam verbinden · +23 Tsd. €“) liegt unter der Kopfleiste (Kasse, Gewinn, Fluggäste); der Betrag ist abgeschnitten. Erwartung: Ziel und Kopfleiste stehen nebeneinander oder das Ziel ist Teil der Kopfleiste. Mit Smoke-Prüfung, dass sich beide Rechtecke nicht schneiden.
 
 > **POWERSPRINT 20.12. (Gesellschafter über CEO) – geht allem vor, auch vor den Kästen unten.** Ein Freund von Mauritz hat Hub Tycoon gespielt. Urteil: lieblos, zu viel Information, Zahlen falsch, zu leicht („Flugzeuge geleast und fertig, hat keinen Spaß gemacht“). Wahl von Mauritz: **radikal entschlacken.** Baue die sieben Aufträge unten in dieser Reihenfolge. Jede Session bis zu 5 fertige Pakete. Codex ruht: Die Claude-HT-Reserve baut.
