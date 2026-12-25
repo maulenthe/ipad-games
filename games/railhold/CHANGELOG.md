@@ -1,5 +1,8 @@
 # Changelog Railhold
 
+## v0.1.1 – 2026-12-25 – Gemalt
+- Das Tal, die Türme, die Depots, das Tor und das Titelbild sind jetzt gemalt.
+
 ## v0.1.0 – 2026-12-25 – Die erste Linie
 - Zieh mit dem Finger eine Linie vom Depot zum Turm. Sie rastet ein, der Zug fährt los, der Turm erwacht und schießt.
 - Zieh ein Linienende weiter oder zurück. Greif in eine Linie und biege sie zu einem Turm. Alles ist kostenlos, die Zeit läuft dabei langsam.

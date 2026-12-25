@@ -1,6 +1,6 @@
 // All numbers of Railhold. World units = CSS px at 1180 x 660 (iPad Safari with tab bar).
 export const CONFIG = {
-  version: '0.1.0',
+  version: '0.1.1',
   slug: 'railhold',
   tickRate: 30,
   world: { w: 1180, h: 660 },

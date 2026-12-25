@@ -183,9 +183,9 @@ export function paintSprites(scale, sheets) {
   };
   const { bolt, shell } = CONFIG.wares, t = sheets?.towers, d = sheets?.depots;
   return {
-    bolt: make(BUILD.bolt, 84, t?.[0], 60), shell: make(BUILD.shell, 84, t?.[1], 54),
-    depotbolt: make((g) => BUILD.depot(g, bolt.color, bolt.dark), 96, d?.[0], 58), depotshell: make((g) => BUILD.depot(g, shell.color, shell.dark), 96, d?.[1], 58),
-    gate: make(BUILD.gate, 120, d?.[3], 88),
+    bolt: make(BUILD.bolt, 84, t?.[0], 62), shell: make(BUILD.shell, 84, t?.[1], 48),
+    depotbolt: make((g) => BUILD.depot(g, bolt.color, bolt.dark), 96, d?.[0], 46), depotshell: make((g) => BUILD.depot(g, shell.color, shell.dark), 96, d?.[1], 46),
+    gate: make(BUILD.gate, 120, d?.[3], 66),
   };
 }
 
