@@ -1,0 +1,89 @@
+:root {
+  --paper: #F6F1E4; --ink: #2A2B2E; --soft: rgba(42, 43, 46, .62); --saffron: #E9A820;
+  --out: cubic-bezier(.23, 1, .32, 1);
+  --edge: max(16px, env(safe-area-inset-left)); --edge-r: max(16px, env(safe-area-inset-right));
+}
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; background: #A9B79B; color: var(--ink); font: 500 17px/1.35 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif; -webkit-user-select: none; user-select: none; overscroll-behavior: none; }
+canvas { display: block; }
+#valley, #game { position: fixed; inset: 0; width: 100%; height: 100%; }
+#game { touch-action: none; }
+#ui { position: fixed; inset: 0; pointer-events: none; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; touch-action: none; transition: transform 140ms var(--out), opacity 200ms var(--out); }
+button:active { transform: scale(.96); }
+button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* Journey: 17 attacks are 17 stops, a small train shows where you are. */
+.bar { position: absolute; top: max(10px, env(safe-area-inset-top)); left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 18px; height: 40px; padding: 0 18px 0 16px; background: var(--paper); border-radius: 8px; transition: opacity 250ms var(--out); }
+.clock { min-width: 46px; font-size: 21px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.clock.soon { color: #B3261E; }
+.clock:empty { display: none; }
+.way { position: relative; display: flex; gap: 12px; align-items: center; height: 24px; padding-left: 22px; }
+.way::before { content: ""; position: absolute; left: 6px; right: 6px; top: 10px; height: 4px; border-radius: 2px; background: rgba(42, 43, 46, .2); }
+.way i { position: relative; width: 12px; height: 12px; border-radius: 50%; border: 3px solid #A8A69C; background: var(--paper); }
+.way i.past { border-color: var(--ink); background: var(--ink); }
+.marker { position: absolute; left: 11px; top: 0; }
+
+.ctl { position: absolute; top: max(8px, env(safe-area-inset-top)); right: var(--edge-r); display: flex; gap: 8px; }
+.ctl > * { pointer-events: auto; }
+.round { width: 44px; height: 44px; border-radius: 50%; background: var(--paper); font-weight: 650; display: grid; place-items: center; }
+.round[data-icon]::before { content: ""; width: 15px; height: 16px; background: var(--ink); clip-path: polygon(0 0, 34% 0, 34% 100%, 0 100%, 0 0, 66% 0, 100% 0, 100% 100%, 66% 100%, 66% 0); }
+.round[data-icon="go"]::before { clip-path: polygon(8% 0, 100% 50%, 8% 100%); }
+.ctl .text { height: 44px; padding: 0 16px; border-radius: 8px; background: var(--paper); font-weight: 600; opacity: 0; pointer-events: none; }
+.paused .ctl .text { opacity: 1; pointer-events: auto; }
+
+.tray { position: absolute; bottom: max(8px, env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; display: flex; gap: 8px; transition: opacity 250ms var(--out); }
+.slot { pointer-events: auto; display: flex; align-items: center; gap: 4px; height: 50px; padding: 0 16px 0 8px; border-radius: 8px; background: var(--paper); }
+.slot[hidden] { display: none; }
+.slot b { font-size: 21px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.slot.none canvas { opacity: .35; } .slot.none b { color: var(--soft); }
+.slot.armed { outline: 4px solid var(--saffron); }
+.slot.shake { animation: shake 280ms var(--out); }
+@keyframes shake { 25% { transform: translateX(-7px); } 60% { transform: translateX(5px); } }
+
+#ui:not(.live) .bar, #ui:not(.live) .tray, #ui:not(.live) .ctl { opacity: 0; pointer-events: none; }
+#ui:not(.live) .ctl > *, #ui:not(.live) .slot { pointer-events: none; }
+
+.cut { position: absolute; left: 0; top: 0; height: 44px; padding: 0 16px; border-radius: 8px; background: var(--ink); color: var(--paper); font-weight: 600; opacity: 0; white-space: nowrap; }
+.cut:active { transform: none; opacity: .8; }
+.cut.on { opacity: 1; pointer-events: auto; }
+.toast { position: absolute; bottom: 72px; left: 50%; translate: -50% 0; padding: 8px 16px; border-radius: 8px; background: var(--ink); color: var(--paper); opacity: 0; transform: translateY(8px); transition: opacity 180ms var(--out), transform 180ms var(--out); }
+.toast.on { opacity: 1; transform: none; }
+
+h1 { font-size: clamp(56px, 9.4vw, 116px); font-weight: 700; letter-spacing: -.045em; line-height: .95; }
+.title { position: absolute; right: 7vw; top: 50%; translate: 0 -50%; opacity: 0; transition: opacity 500ms var(--out), transform 500ms var(--out); transform: translateY(-10px); }
+.title.on { opacity: 1; transform: none; }
+.title p { margin-top: 16px; font-size: 24px; }
+
+.sheet { position: absolute; inset: 0; display: grid; place-content: center; opacity: 0; transition: opacity 220ms var(--out); }
+.sheet.on { opacity: 1; pointer-events: auto; }
+.sheet.reward { background: rgba(42, 43, 46, .5); gap: 24px; }
+.ask { color: var(--paper); font-size: 30px; font-weight: 650; letter-spacing: -.02em; text-align: center; }
+.tickets { display: flex; gap: 28px; }
+/* A ticket: paper with two punched notches where the picture meets the text. */
+.ticket { width: 324px; padding: 12px 12px 22px; text-align: left; background: var(--paper); border-radius: 6px; transform: translateY(26px) scale(.96); transition: transform 320ms var(--out);
+  -webkit-mask: radial-gradient(circle 11px at 0 200px, #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 200px, #0000 97%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 11px at 0 200px, #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 200px, #0000 97%, #000) right / 51% 100% no-repeat; }
+.sheet.on .ticket { transform: none; }
+.sheet.on .ticket + .ticket { transition-delay: 60ms; }
+.sheet.on .ticket:active { transform: scale(.97); transition: transform 120ms var(--out); }
+.sheet.on .ticket.taken { transform: translateY(-14px) scale(1.02); transition: transform 130ms var(--out); }
+.ticket canvas { border-radius: 3px; }
+.ticket h2 { margin: 30px 8px 4px; font-size: 27px; font-weight: 650; letter-spacing: -.02em; }
+.ticket p { margin: 0 8px; min-height: 2.7em; color: var(--soft); }
+
+.sheet.resume, .sheet.won, .sheet.lost { place-content: center start; padding-left: 8vw; background: linear-gradient(90deg, rgba(246, 241, 228, .94) 30%, rgba(246, 241, 228, 0) 75%); }
+.sheet.lost { background: linear-gradient(90deg, rgba(246, 241, 228, .94) 30%, rgba(29, 27, 38, .45) 80%); }
+.sheet.resume[data-art], .sheet.won[data-art] { background: linear-gradient(90deg, rgba(246, 241, 228, .9) 25%, rgba(246, 241, 228, 0) 60%), var(--art) center / cover; }
+.panel { max-width: 560px; display: flex; flex-direction: column; align-items: flex-start; }
+.panel h1 { font-size: clamp(52px, 7vw, 84px); }
+.panel p { margin: 18px 0 0; font-size: 20px; max-width: 26em; }
+.panel .small { margin-top: 6px; font-size: 17px; color: var(--soft); }
+.panel .main { margin-top: 32px; height: 58px; padding: 0 30px; border-radius: 8px; background: var(--ink); color: var(--paper); font-size: 20px; font-weight: 600; }
+.panel .text { margin-top: 8px; height: 48px; font-weight: 600; text-decoration: underline; text-underline-offset: 5px; }
+
+#rotate { display: none; }
+@media (orientation: portrait) { #rotate { display: grid; place-items: center; position: fixed; inset: 0; background: var(--paper); font-size: 22px; } }
+.trouble { position: fixed; left: 50%; bottom: 24px; translate: -50% 0; display: flex; gap: 20px; align-items: center; padding: 14px 20px; border-radius: 8px; background: var(--ink); color: var(--paper); }
+.trouble button { min-height: 44px; text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) { .ticket, .title, .toast { transition-property: opacity; transform: none; } .slot.shake { animation: none; } }

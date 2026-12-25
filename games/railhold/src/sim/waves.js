@@ -1,0 +1,48 @@
+// Attacks. The next one is planned as soon as the last one starts, so the player always knows the side.
+import { CONFIG } from '../config.js';
+import { randInt, pick, random } from '../engine/rng.js';
+
+const ALL = Object.keys(CONFIG.roads);
+
+export function planWave(s, n) {
+  const w = CONFIG.waves;
+  const nRoads = n >= w.count ? 4 : n >= 12 ? 3 : n >= 6 ? 2 : 1;
+  const last = s.plan ? s.plan.groups[0].road : null;
+  const roads = [];
+  // The first two attacks come where the first two towers stand; afterwards the side always changes.
+  if (n <= 2) roads.push(n === 1 ? 'nw' : 'sw');
+  while (roads.length < nRoads) {
+    const r = pick(s, ALL);
+    if (roads.includes(r) || (r === last && roads.length === 0)) continue;
+    roads.push(r);
+  }
+  const total = Math.round(w.startCount + n * w.countGrow);
+  const groups = roads.map((road, i) => {
+    // The first road carries the main blow, the others a smaller one.
+    const share = nRoads === 1 ? 1 : i === 0 ? w.main : w.side;
+    const g = { road, runner: Math.max(2, Math.round(total * share)), swarm: 0, brute: 0 };
+    if (n >= 4) g.brute = Math.floor((n - 1) / (i === 0 ? 3 : 5));
+    if (n >= 10) { g.swarm = Math.round(g.runner * 1.1); g.runner = Math.round(g.runner * 0.55); }
+    return g;
+  });
+  return { n, groups, hp: 1 + (n - 1) * w.hpGrow };
+}
+
+export const groupSize = (g) => g.runner + g.swarm + g.brute;
+
+/** Puts the planned attack into the spawn list: small loose packs with gaps. */
+export function startWave(s) {
+  const p = s.plan;
+  for (const g of p.groups) {
+    let t = s.t + random(s) * 1.5;
+    const list = [];
+    for (let i = 0; i < g.runner; i++) list.push('runner');
+    for (let i = 0; i < g.swarm; i++) list.push('swarm');
+    for (let i = 0; i < g.brute; i++) list.splice(randInt(s, 1, list.length), 0, 'brute');
+    for (const kind of list) {
+      s.spawns.push({ t, road: g.road, kind, hp: p.hp });
+      t += kind === 'swarm' ? 0.28 : kind === 'brute' ? 1.6 : 0.75;
+    }
+  }
+  s.spawns.sort((a, b) => a.t - b.t);
+}
