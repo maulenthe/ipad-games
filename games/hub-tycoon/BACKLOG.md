@@ -1,131 +1,25 @@
 # Hub Tycoon – Backlog
 
-Regeln: Oberstes Item in „Jetzt“ zuerst. Pro Session **ein** Item fertig und rund (Akzeptanzkriterien erfüllt, Tests grün).
-Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Richtung steht in `VISION.md` → „Richtung 2.0“. Sie ist verbindlich.
+Regeln: Oberstes Item in „Jetzt“ zuerst. Richtung: `VISION.md`.
 
-## Übergabenotiz (2026-12-20, HT-Reserve, v0.82.0)
+## Übergabenotiz (2026-12-25, HT-Reserve, v0.83.0)
 
-- **Auftrag CEO 20.12. (zweite Session):** erledigt (1) Weniger Information v0.79.0, (2) Karriere v0.80.0, (3) harte Wirtschaft **teilweise** v0.81.0, (4) Kaufvorschau als Spanne v0.82.0. **Offen in `FEEDBACK.md`:** harte Wirtschaft im Freien Spiel und in Transatlantik; Terminal-Grenze in der Vorschau; Touch-Skripte `tests/*-touch.mjs`.
-- **v0.82.0 Spanne:** `fleetForecast` liefert `after` (Ruf von heute) und `best` (Ruf 100, `bestCase` in `routeWeek`/`weeklyRouteMarket`). `acquisitionQuote`: `afterBest`, `gainBest`, `paybackBest`, `fullTerminals`. Fenster: `range()` in `acquisitionPanel`, Schwelle `CONFIG.acquisition`. Schranke `tests/forecast-span.test.js`.
-- **Messung Spanne (75 Käufe, 3 Bot-Partien ohne Schwankungen):** 69 landen in der Spanne ± 15 % des Routen-Umsatzes, schlechtester Fall 23,5 %, Mittel 4–9 %. „15 % des Gewinns“ ist nicht erreichbar: Der Gewinn ist die kleine Differenz zweier großer Zahlen.
-- **Verworfen:** ein Modell für volle Terminals (engste Route drosselt die Stadt). Es lag im Test schlechter als ohne (Plan 248, ohne 279, wirklich 300 Fluggäste). Die Vorschau warnt deshalb nur.
-- **v0.81.0:** Regelsatz `HARD` für Berlin–Paris, Europanetz, Alpenkreuz; `rulesFor(state)`; Schranken `tests/hard-chapters.test.js`. Freies Spiel und Transatlantik mit `HARD` gemessen und nicht übernommen (lazy wird reich, Leasing-Bot pleite; ein Widebody bringt 6,4 Mio €).
-- **UI-Review vorher → nachher:** Kopfleiste und Karte 27 → 32, Route 22 → 30, Flughafen 23 → 31, Finanzen 26 → 30, Ruf 27 → 31, Level-Ende 24 → 33, Karriere 21 → 32.
-- **Schuld:** week/month/year im Code heißen beim Spieler Tag/Woche/Monat. SAVE_VERSION 33.
+- **Neuer Kern:** `src/sim/` hat nur noch `state`, `actions`, `network`, `levels`, `geo`, `migrate`, `save-format`. Alte Wirtschaft samt Tests, Bildern und Freiem Spiel ist gelöscht.
+- **Werte und Level** stehen in `CONFIG.levels`. Ein neues Level = ein Eintrag; Reihenfolge = Karriere. Die ids sind die alten, damit Sterne bleiben.
+- **Karriere für Codex:** `careerLevels(career)` in `src/sim/levels.js` liefert `{ levels: [{ id, title, goal, stars, done, open }], next }`. Einbau in `openCareer()` (`src/ui.js`), Start über `on.start(id)`.
+- **Hallen-Platz** (rechts, links, unter dem Flughafen) rechnet `fitLevel` in `src/view.js` einmal je Level.
+- **Prüfen:** `node scripts/shots.mjs hub-tycoon --vp 1180x660 touch lose win` spielt mit echten Touch-Ereignissen (`win` braucht 2–4 Minuten).
+- SAVE_VERSION 34; laufende Partien vor v0.83 verfallen, Sterne bleiben (Test).
 
 ## Jetzt
 
-Reihenfolge: Spaß der ersten 15 Minuten → Mittelspiel → Inhalte → Politur.
-
-### HT-101 Gegenprobe am iPad und Feinschliff der ersten 10 Minuten (M)
-- **Terminal-Touch 14.12., v0.61.5:** Bei 70 % Füllung und ausreichender Reserve wurde Londons Terminal nach 241 s per Touch für 100.000 € ausgebaut, die Stufe geprüft. 20 Aktionen in 600 s, längste Pause 32 s, 20.481 Reisende, 8 Flugzeuge, 1.409.163 € Kasse, Ruf 95,3; keine Seitenfehler. Vergleichslauf mit Ausbau erst bei vollem Terminal: kein Ausbau, 17.954 Reisende, 7 Flugzeuge, 1.392.250 € Kasse, Ruf 90,1. Die Strategien wählten danach unterschiedliche Aktionen: kein isolierter Kausalvergleich. Echte iPad-Gegenprobe offen. Nachbau: `HT_PROBE_AIRPORT=1 HT_REQUIRE_ACTIVE=1 node games/hub-tycoon/tests/ten-minute-touch.mjs`.
-**Nutzen:** Die ersten 10 Minuten fühlen sich auf dem echten Gerät so an, wie die Bots es messen.
-- **Aktiver Touch-Lauf 14.12., v0.61.2:** Zehn Minuten bei 1×, 1180 × 820: 20 bestätigte Routen-, Leasing- und Preisentscheidungen, längste Pause 32 s, zweites Flugzeug nach 91 s. Ende: 17.854 Reisende, 7 Flugzeuge, 1.388.961 € Kasse, Ruf 87,7; keine Browserfehler. Preisoptimierung berücksichtigt nur prognostizierte Verbesserungen ab 500 €/Tag. Flughafenausbauten und Mauritz’ iPad-Gegenprobe bleiben offen; der Lauf belegt eine Strategie, keine menschliche Spielweise.
-- **Touch-Überdehnung 13.12., v0.61.2:** Bei 1× drei Routen nach 0/31/61 s per Touch gezogen, zweites Flugzeug nach 91 s geleast, danach keine Eingriffe. Nach 10 Min. 5.091 Reisende, 406.652 € Kasse, Ruf 1,0; keine Browserfehler. Die letzte Entscheidungslücke beträgt rund 509 s: Dies ist keine aktive Zehn-Minuten-Probe und keine iPad-Gegenprobe. Nachbau: `tests/ten-minute-touch.mjs`.
-- **Messung:** Das Touch-Skript berechnet die längste Pause einschließlich der Zeit nach der letzten Aktion; mit `HT_REQUIRE_ACTIVE=1` schlägt ein Lauf fehl, der nicht zehn Minuten dauert oder 45 Sekunden überschreitet. Der aktive Ablauf nach Sekunde 91 fehlt weiterhin.
-- **Bot-Befund 13.12., v0.61.1:** `node games/hub-tycoon/tests/ten-minute-measure.mjs` (Seeds 1/7/23, je gleich): Aktiver Bot setzt das zweite Flugzeug nach 78 s ein; Ziel sind 90–180 s. Nach 10 Min. aktiv 25.638 Reisende, 13 Flugzeuge, 82.349 €; passiv 7.290 Reisende, 1 Flugzeug, 621.900 €. Geldkurven stehen im Skript-Ausgang. Das ist kein menschlicher Spieltest und belegt keine Entscheidungslücken.
-- **Entscheidungsabstand:** Im selben aktiven Botlauf beträgt die längste Pause zwischen protokollierten Entscheidungen 78 s (Ziel höchstens 45 s). Das beschreibt das Botverhalten, nicht die Verfügbarkeit anderer sinnvoller Aktionen.
-- **Touch-Probe 13.12., v0.61.1, 1180 × 820:** Zehn Minuten bei 1×, Berlin–Paris per Touch gezogen, zweites Flugzeug nach zwei Minuten geleast, danach keine weiteren Aktionen. Ende: 5.900 Reisende, 676.906 € Kasse, keine Seitenfehler. Diese wenig aktive Einzelpartie belegt weder den 45-Sekunden-Rhythmus noch die iPad-Gegenprobe durch Mauritz; beides bleibt offen.
-- Mauritz spielt 10 Minuten „Neues Spiel“. Jeder Punkt aus seinem Feedback steht als Auftrag in `FEEDBACK.md`.
-- Ein Playwright-Lauf spielt 10 Minuten bei 1× mit Tippen und Ziehen (nicht mit `dispatch`) und endet ohne Fehler.
-- Zwischen zwei sinnvollen Entscheidungen liegen in Minute 1 bis 10 höchstens 45 Sekunden (Messung im Lauf).
-- Das zweite Flugzeug kommt nach 1,5 bis 3 Minuten. Falls Mauritz es zu früh findet: Startgeld senken, nicht das Tempo.
-
-### HT-102 Warteschlange als Figuren-Reihe wie in Mini Metro (M)
-- **Stand v0.61.6:** Bis zu sechs Zielblöcke mit je bis zu zehn Reisenden, Plus bei weiteren, roter Voll-Ring, Einsteigezeichen (bei reduzierter Bewegung aus) und bestehende Landemünze. Flughafenfenster erklärt die Rundung und zeigt genaue Zahlen.
-- **Leistung:** Synthetisch, 18 Städte/40 Flugzeuge, 1180 × 820, DPR 2: Overlay 58–60 FPS (5 Messpunkte), Render 1,21–1,67 ms. Vergleich davor 60 FPS, Render 1,30–2,20 ms; Einzelmessung in Desktop-Chromium, kein iPad und keine Garantie von durchgehend 60 FPS. Nachbau: `tests/queue-performance.mjs`.
-- **Touch-Probe:** 600 s bei 1×, 20 Aktionen, längste Pause 31 s, 20.415 Reisende, 8 Flugzeuge und 1.398.583 €; Londoner Terminal nach 241 s ausgebaut, keine Browserfehler. Vorheriger Lauf: 20.481 Reisende und 1.409.163 €; Einzelpartien, kein isolierter Wirkungsnachweis. Die Prüfung auf echtem iPad und durchgehend 60 FPS bleibt offen.
-**Nutzen:** Ich sehe auf einen Blick, wo es brennt, ohne ein Panel zu öffnen.
-- Jede Stadt zeigt eine Reihe aus Ziel-Symbolen (1 Symbol = 10 Passagiere) statt des Kastens mit Balken.
-- Ein Ring um die Stadt füllt sich, wenn das Terminal voll ist. Er ist das einzige rote Element auf der Karte.
-- Beim Einsteigen wandern Symbole sichtbar zum Flugzeug, beim Aussteigen fliegt eine Münze zur Kasse.
-- 60 FPS mit 18 Städten und 40 Flugzeugen (Messung im Entwickler-Overlay).
-
-### HT-104 Mittelspiel kalibrieren: Minute 10 bis 30 (L)
-**Nutzen:** Nach dem Start bleibt das Geld knapp genug für echte Entscheidungen und üppig genug für tolle Käufe.
-- Der aktive Bot hat nach 20 Minuten 12 bis 20 Flugzeuge und nach 30 Minuten 18 bis 30 (heute: 28 nach 30 Minuten).
-- Ein Narrowbody lohnt sich auf einer vollen Route messbar mehr als zwei Turboprops (Test).
-- Gates begrenzen spürbar: Ein Flughafen mit 3 Routen und 6 Flugzeugen braucht den Gate-Ausbau (Test).
-- Neuer Bot „Überdehnt im Mittelspiel“ (10 Routen, 6 Flugzeuge) verliert innerhalb von 10 Minuten Ruf oder Geld.
-
-### HT-106 Kopfleiste und Meldungen nach §4a (S)
-**Nutzen:** Der Bildschirm bleibt ruhig. Ich sehe nur, was ich jetzt brauche.
-- Höchstens eine Meldung zur Zeit an einem festen Platz (Hinweis, Wochenband und Toast teilen sich einen Platz; die Stadt-Frist ersetzt den Hinweis schon seit v0.42.0).
-- Die Karte gleitet in 0,4 Sekunden zum neuen Ausschnitt, wenn eine Stadt erscheint (heute: Sprung).
-- Die Kasse zeigt den Wochenstand als kleinen Pfeil. Ein Tipp öffnet eine Bilanz mit 5 Zeilen.
-- Monats- und Jahresbilanz erscheinen erst mit dem Meilenstein „Finanzen“.
-- Der Smoke-Test zählt die Elemente der Kopfleiste (≤ 6) und prüft, dass keine zwei Meldungen überlappen.
-
-### HT-107 Der nächste Meilenstein als Ziel-Karte (S)
-**Nutzen:** Ich weiß immer, worauf ich hinarbeite und was ich dafür bekomme.
-- Ein Tipp auf die Passagierzahl zeigt die Leiter: erreichte Stufen, nächste Stufe mit Belohnung und neuem Werkzeug.
-- Beim Erreichen pulsiert das neue Werkzeug einmal (zum Beispiel der Ausbau-Knopf einer Stadt).
-- Ein neues Werkzeug erklärt sich beim ersten Öffnen mit einem Satz (Daten in `config.js`).
-
-### HT-108 Kapitel neu spielen und einstellen (M)
-**Nutzen:** Die Kampagne führt in 4 kurzen Kapiteln durch alle Werkzeuge und fühlt sich fair an.
-- Jedes Kapitel ist einmal von Hand gespielt (Playwright-Lauf mit Bild). Die Sternziele passen: 1 Stern mit einfachem Spiel, 3 Sterne mit gutem Netz.
-- Jedes Kapitel dauert 7 bis 20 Minuten bei 1×. Das Menü nennt die Dauer.
-- Die Zielkarte verdeckt keine Startstadt (offener QA-Befund Alpenkreuz).
-- Transatlantik: Ein Widebody allein reicht für 2 Sterne, der dritte Stern braucht eine zweite Entscheidung (Test vorhanden, Werte prüfen).
-
-### HT-109 Code: alte Schalter zusammenlegen (M)
-**Nutzen:** Neue Regeln brauchen eine Stelle im Code statt vier. Das Spiel bleibt stabil.
-- `quietStart`, `rhythm` und `chapterRules` sind durch ein Feld `rules` ersetzt (Migration mit Test, alte Stände laufen).
-- `panels.js` ist in drei Dateien geteilt: Route, Flughafen, Fenster. Keine Datei über 400 Zeilen.
-- `demand.js` hat nur noch einen Ankunftsweg (die Tages-Welle der Sandbox entfällt, Tests ziehen um).
-- `npm test` und der Fuzz-Test bleiben grün. Kein Verhalten ändert sich für neue Spiele.
-
-### HT-110 Ausbau mit sichtbarer Wirkung (M)
-**Nutzen:** Ein Kauf fühlt sich sofort gut an: Ich sehe den Flughafen wachsen.
-- Jede Terminal-Stufe, Gates, Startbahn, Lounge und Hangar zeichnen sich sichtbar an der Stadt (Canvas, mit Bild als Ersatz). Das Panel zeigt den Flughafen als ein Bild (offene Art-Befunde zum Stadt-Panel).
-- Nach dem Kauf wächst der Flughafen in 0,5 Sekunden und der neue Wert blinkt einmal.
-- „Stadtwerbung“ hat 3 Stufen und zeigt „Reisende je Woche: vorher → nachher“.
-- Die Ausbauwahl nennt für jede Option die Wirkung in einer Zahl.
-
-### HT-111 Ende mit Gefühl: Ergebnis und „Noch einmal“ (S)
-**Nutzen:** Eine Niederlage erklärt sich selbst und macht Lust auf die nächste Partie.
-- Das Endfenster zeigt den Grund in einem Satz, 3 Zahlen (Passagiere, Flugzeuge, Wochen) und den Bestwert.
-- Ein Verlauf der Kasse als kleines Diagramm zeigt den Moment des Absturzes.
-- „Noch einmal“ startet sofort ein neues Spiel.
-
-## Später
-
-**Inhalte**
-- Alle 24 Städte Europas mit Größen, Sprüchen und Symbolen. Zweite Karte „Nordamerika“ als spätes Kapitel.
-- Ereignisse: Ferien, Messe, Streik, Nebel (je eine sichtbare Regel und eine Frist).
-- Vierter Flugzeugtyp (Regionaljet, 90 Sitze) zwischen Turboprop und Narrowbody.
-- Kampagne mit 8 Kapiteln: je Kapitel ein Werkzeug und ein eigenes Ziel (nicht nur Passagiere).
-
-**Ausbau-Tiefe**
-- Airline-Profil als späte Wahl (Billig oder Premium) bei 30.000 Passagieren, mit sichtbarer Wirkung auf Flugzeuge und Figuren.
-- Hubs mit eigenen Stufen (Umsteigezeit, Kapazität). Zweite Konkurrenz-Airline im späten freien Spiel.
-- Airline-Entwicklung als sichtbarer Baum mit 12 Knoten.
-
-**Optik**
-- Tag und Nacht über der Karte (ruhig, alle 7 Tage). Wetter als dünne Wolkenschicht.
-- Flugzeug-Bilder je Typ in Routenfarbe. Sanfte Schatten unter fliegenden Flugzeugen.
-- Hauptmenü mit lebender Karte (Flugzeuge fliegen im Hintergrund).
-- Ein eigenes Icon für jede Ressource und jeden Effekt (Rest des Info-Passes vom 29.11.).
-
-**App-Vorbereitung**
-- Englisch: alle Texte in eine Sprachdatei, Zahlen und Währung je Sprache. Witzige Texte brauchen eine eigene englische Fassung.
-- App-Speicher (Capacitor Preferences statt localStorage), Pause beim Wechsel der App, Safe Areas am iPad mit Home-Balken.
-- Store-Paket: Icon, 5 Bilder, kurzer Film der ersten 30 Sekunden.
-- Bildschirm-Prüfung wie in Supply Line (automatisch: Überlappung, Schriftgröße, Tap-Ziele).
+### HT-C1 Karriere „Dein Flughafen wächst“ (Codex, siehe `CODEX.md`)
+### HT-111 Level 5 und 6 mit Flughafenbau (siehe `FEEDBACK.md`)
 
 ## Ideen
 
-_(vom CEO im Push vorgeschlagen, noch nicht priorisiert)_
-
-- **Sichtbare Passagiere mit Geschichte.** Tippe auf eine Figur: „Oma Erna fliegt zum Enkel nach Lissabon.“ Jede zehnte Figur hat einen Namen und einen Satz. Kommt sie an, erscheint ein Herz. Das gibt dem Netz ein Gesicht.
-- **Die Ansage.** Vor jedem zehnten Flug steht eine kurze Kabinen-Ansage im Wochenband („Wir bitten um Verständnis: Der Tomatensaft ist aus.“). Der Spieler sammelt die Ansagen in einem Heft.
-- **Tagesflug.** Jeden Tag dieselbe Startlage für alle (fester Seed): 10 Minuten, ein Ziel, ein Ergebnis als kurzer Code zum Teilen. Ohne Server.
-- **Lieblingsflugzeug.** Ein Flugzeug sammelt Flüge und bekommt Aufkleber (100, 500, 1.000 Flüge). Ein altes Flugzeug zu verkaufen tut dann ein wenig weh – eine echte Entscheidung mit Gefühl.
-- **Der Rivale mit Charakter.** Nordlicht Air schickt freche Postkarten („Schöne Route. Wäre schade drum.“). Wer den Rivalen von einer Route verdrängt, bekommt dessen Flugzeug günstig.
-- **Gewitterfront.** Eine Wolke zieht langsam über die Karte. Routen darunter fliegen langsamer. Der Spieler lenkt um oder wartet – Mini Metro kennt so etwas nicht.
-- **Nachtflug-Modus.** Die Karte wird dunkel, Städte leuchten, Flugzeuge ziehen Lichtspuren. Nachts ist die Nachfrage klein, aber Fracht bringt Geld.
-- Kamera: Doppeltipp auf eine Stadt zoomt hin. „Alles zeigen“-Knopf, wenn neue Städte außerhalb des Bildes erscheinen.
+- Beim Ziehen über mehrere Flughäfen gleich mehrere Routen anlegen.
+- Endlos-Modus nach Level 6: Wie lange hältst du durch?
 
 ## Erledigt
 

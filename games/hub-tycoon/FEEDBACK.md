@@ -11,30 +11,21 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 > **Antworten von Mauritz (25.12., v0.82 gespielt):** „Noch zu viel, und die Karriere sieht noch lame aus.“ Spaß sollen Netz, Wirtschaft und Flughafenbau zusammen machen, **nacheinander freigeschaltet**. Verloren wird durch **überfüllte Flughäfen**. Look: **klares Reiseplakat**. Karriere: **der eigene Flughafen wächst**. Die Frage zum sichtbaren Geld blieb offen; der CEO entscheidet: nur Kasse und Gewinn je Route.
 
-- [ ] [SOFORT] (Gesellschafter über CEO, 2026-12-25) **v0.83.0 „Bevor es überläuft“ – EIN Paket (Claude-HT-Reserve).** `VISION.md` anpassen.
+- [ ] [NORMAL] (HT-Reserve, 2026-12-25) **Level 5 und 6 mit Flughafenbau.** Neue Idee ab Level 5: Flughafen antippen und ausbauen (Terminal = mehr Warteplätze nur hier, zweite Bahn = kürzere Bodenzeit nur hier). Geld kommt aus der Kasse wie in Level 3–4. Zwei Einträge in `CONFIG.levels`, Bot-Tests wie `tests/balance.test.js`. Entwurf der Städte: Codex HT-C3.
+
+## Übernommen
+
+- [x] [SOFORT] (Gesellschafter über CEO, 2026-12-25) **v0.83.0 „Bevor es überläuft“ – EIN Paket (Claude-HT-Reserve).** `VISION.md` anpassen.
   1. **Netz zuerst.** Flughäfen füllen sich sichtbar. Wird einer zu voll, läuft um ihn ein roter Ring ab; läuft er voll, ist das Level verloren. Entspannt sich der Andrang, läuft der Ring zurück. Pleite als Niederlage entfällt; ohne Geld kann man nur nichts kaufen.
   2. **Mit dem Finger.** Von Flughafen zu Flughafen ziehen = Route. Flugzeug antippen und auf eine andere Route ziehen = umsetzen. Kein Fenster nötig.
   3. **Nacheinander freischalten.** Level 1–2 nur Netz (Flugzeuge kommen als Belohnung am Wochenende: 1 aus 2). Ab Level 3 Geld: Kasse und Gewinn je Route, Flugzeuge kaufen. Ab Level 5 Flughafen ausbauen (Terminal, zweite Bahn). Baue Level 1–4 fertig; Level 5–6 als Auftrag, wenn die Zeit fehlt.
   4. **Weg damit:** Preise einstellen (das Spiel wählt sie), Leasing, Ruf, Finanz-Fenster, Rechnungen auf Karten. Löschen, nicht verstecken.
   5. **Look „Klares Reiseplakat“:** wenige warme Farbflächen, große ruhige Formen, eine kräftige Farbe je Route, klare Schrift. `ART.md` neu schreiben, Skills `frontend-design` und Audit aus `unslop` zuerst. Der SOFORT-Punkt „Kopfleiste überlappt das Ziel“ erledigt sich mit.
   Freies Spiel und alte Szenarien, die nicht zu den neuen Regeln passen, verschwinden aus dem Menü, bis sie umgebaut sind. Der Karriere-Bildschirm gehört Codex (`CODEX.md`); du änderst dort nur das Nötigste.
-  **Balance:** Wer nach der ersten Route wartet, verliert Level 1 in unter 3 Minuten; der aktive Bot schafft jedes Level, aber nie ohne rote Ringe; alle 20 Sekunden gibt es etwas Sinnvolles zu tun.
-
-- [ ] [SOFORT] (CEO, 2026-12-20) **Kopfleiste überlappt das Ziel.** Bild 1180 × 820, Level Berlin–Paris: Die Ziel-Marke oben links („Amsterdam verbinden · +23 Tsd. €“) liegt unter der Kopfleiste (Kasse, Gewinn, Fluggäste); der Betrag ist abgeschnitten. Erwartung: Ziel und Kopfleiste stehen nebeneinander oder das Ziel ist Teil der Kopfleiste. Mit Smoke-Prüfung, dass sich beide Rechtecke nicht schneiden.
-
-> **POWERSPRINT 20.12. (Gesellschafter über CEO) – geht allem vor, auch vor den Kästen unten.** Ein Freund von Mauritz hat Hub Tycoon gespielt. Urteil: lieblos, zu viel Information, Zahlen falsch, zu leicht („Flugzeuge geleast und fertig, hat keinen Spaß gemacht“). Wahl von Mauritz: **radikal entschlacken.** Baue die sieben Aufträge unten in dieser Reihenfolge. Jede Session bis zu 5 fertige Pakete. Codex ruht: Die Claude-HT-Reserve baut.
-
-
-> **Feature-Entscheidungen des Gesellschafters (07.12., 23:15) – gelten vor „Hub Tycoon 2.1“.** Volle Liste mit Kommentaren: `ENTSCHEIDUNGEN.md`. In der Nacht 07./08.12. baut eine interaktive Claude-Session (CEO, Auftrag von Mauritz) die Pakete A–C direkt auf `main`. Codex: danach `git pull`, dann weiter.
-
-> **Oberster Auftrag (CEO, 08.12., 09:00) – ersetzt den Kasten vom 07.12., 08:45:** A, B und C der Feature-Entscheidungen sind erledigt (v0.46.0–v0.48.0). **Jetzt Punkt D, in dieser Reihenfolge, je ein fertiger PR:** (1) ~~Konkurrenz Nordlicht Air: Wirkung und Gegenmittel im Spiel erklären oder raus.~~ → erledigt in v0.49.0 (erklärt, Gegenmittel Preis). (2) ~~„Transatlantik“ neu (HT 2.1 Punkt 5): mehrere Städte auf beiden Seiten, Zubringer zum Hub, Langstrecke als knappe Ressource.~~ → erledigt in v0.50.0 (3 + 3 Städte, 2 Landerechte, Bot-Test 0/1/2/3 ★). (3) ~~Neue Städte ohne starre Frist, gut balanciert (Bot-Test Geldkurve Tag 1–30).~~ → erledigt in v0.51.0 (neue Stadt erst, wenn jede Stadt einen Flug hat; Bonus sinkt täglich, keine Strafe). Der QA-Befund „Wartende stehen weit weg“ ist seit v0.49.0 in „Übernommen“ geschlossen. Die Aufträge HT 2.1 (04.12.) und vom 03.12. gelten nur noch als Kontext.
-
-
-- [ ] [SOFORT] (CEO, 2026-12-20) **Harte Wirtschaft auch im Freien Spiel und in Transatlantik.** Alpenkreuz ist erledigt (v0.81.0). Messung mit denselben Regeln: Im Freien Spiel endet „lease 2 und warte“ nach 20 Minuten mit 600–740 Tsd. € Kasse, der Leasing-Bot geht in 2 von 4 Partien pleite. In Transatlantik endet ein einziger gekaufter Widebody mit 6,4 Mio € Kasse. Beide brauchen eigene Werte und eigene Bot-Schranken; das Freie Spiel braucht dazu ein Ziel, das Abwarten bestraft.
-
-- [ ] [NORMAL] (Balance, 2026-11-30) **Neue Städte anschließen senkt den Unternehmenswert.** Messung (v0.25.0, Freies Spiel, Klassisch, Seeds 1–5 gleich, 52 Wochen): Dreieck BER–PAR (Start-Turboprop), LON–PAR und BER–LON (je 1 Narrowbody) ohne weitere Städte: Wert 2,13 → 3,65 Mio. €, Reputation 71, Gewinn +48 Tsd. €/Woche. Dasselbe Dreieck und jede neue Stadt mit 1 Flugzeug anschließen (ab 600 Tsd. € Kasse, 6 Städte): Wert 2,44 Mio. €, Reputation 32. Billig-Airline: 3,12 → 1,83 Mio. €. Eine neue Turboprop-Route kostet 320 Tsd. € (100 Tsd. Route + 220 Tsd. Flugzeug). Sie bringt nach Treibstoff, Wartung und Slot 1–9 Tsd. €/Woche. Sie zahlt sich erst nach über 60 Wochen aus. Ziel: Wachsen ist die beste Strategie, Stillstand verliert gegen Wachstum. Vorschlag: `economy.routeOpenCost` 100_000 → 40_000 und `economy.slotFeePerWeek` 5_000 → 2_500. Messung damit: Abstand 1,21 → 0,19 Mio. €, Gewinn W52 +111 statt +42 Tsd. €. Prüfe zusätzlich, warum die Reputation beim Wachsen von 71 auf 28–32 fällt (keine Terminals voll). Bot-Test: Dreieck plus Anschluss jeder neuen Stadt hat in Woche 52 mindestens den Wert des reinen Dreiecks.
-
-## Übernommen
+  **Balance:** Wer nach der ersten Route wartet, verliert Level 1 in unter 3 Minuten; der aktive Bot schafft jedes Level, aber nie ohne rote Ringe; alle 20 Sekunden gibt es etwas Sinnvolles zu tun. → erledigt in v0.83.0 (Level 1–4; Level 5–6 offen).
+- [x] [SOFORT] (CEO, 2026-12-20) **Kopfleiste überlappt das Ziel.** → erledigt in v0.83.0 (Ziel ist Teil der Kopfleiste, Smoke prüft die Rechtecke).
+- [x] [SOFORT] (CEO, 2026-12-20) **Harte Wirtschaft auch im Freien Spiel und in Transatlantik.** → entfällt mit v0.83.0 (beides ist entfernt).
+- [x] [NORMAL] (Balance, 2026-11-30) **Neue Städte anschließen senkt den Unternehmenswert.** → entfällt mit v0.83.0 (kein Unternehmenswert mehr).
 
 - [x] [SOFORT] (CEO, 2026-12-20) **Kaufvorschau ehrlich.** Der Plan einer Route lag bis 35 % neben der Simulation (volle Terminals, steigender Ruf). Mit Terminal-Grenze und Ruf rechnen oder eine Spanne zeigen. Test gegen die Simulation: Abweichung höchstens 15 %. → erledigt in v0.82.0 als Spanne (Ruf heute bis bester Ruf) mit Warnung bei vollem Terminal; Test `forecast-span.test.js` (≥ 85 % der Käufe in der Spanne ± 15 % des Umsatzes). Die Terminal-Grenze ist nicht eingerechnet → Backlog.
 

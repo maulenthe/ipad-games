@@ -1,4 +1,4 @@
-// Persistence: localStorage (guarded) + portable export/import codes.
+// Persistence: localStorage (guarded).
 // The pure serialise/deserialise functions live in src/sim/save-format.js
 // so they can be unit-tested in Node.
 
@@ -37,17 +37,10 @@ export function createSaver(slug) {
       }
       return null;
     },
-    /** Load only the backup slot (used after an error). */
-    loadBackup() {
-      try {
-        const raw = storage()?.getItem(backupKey);
-        return raw ? deserialize(raw) : null;
-      } catch { return null; }
-    },
     clear() {
       try { storage()?.removeItem(key); storage()?.removeItem(backupKey); } catch { /* ignore */ }
     },
-    /** Persistent meta-progression (survives "Neues Spiel"). */
+    /** Persistent meta-progression (stars, survives every level). */
     loadMeta(fallback) {
       try {
         const raw = storage()?.getItem(metaKey);
@@ -57,24 +50,5 @@ export function createSaver(slug) {
     saveMeta(meta) {
       try { storage()?.setItem(metaKey, JSON.stringify(meta)); } catch { /* ignore */ }
     },
-    exportCode(state) {
-      return toBase64(serialize(state));
-    },
-    importCode(code) {
-      return deserialize(fromBase64(code.trim()));
-    },
   };
-}
-
-function toBase64(str) {
-  const bytes = new TextEncoder().encode(str);
-  let bin = '';
-  for (const b of bytes) bin += String.fromCharCode(b);
-  return btoa(bin);
-}
-
-function fromBase64(code) {
-  const bin = atob(code);
-  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-  return new TextDecoder().decode(bytes);
 }

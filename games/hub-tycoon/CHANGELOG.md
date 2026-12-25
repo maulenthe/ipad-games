@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.83.0 · 2026-12-25 · Bevor es überläuft
+
+- **Ein neues Spiel im alten Namen.** Flughäfen füllen sich sichtbar mit Reisenden. Ist eine Halle zu voll, läuft um den Flughafen ein roter Ring. Ist er voll, hast du verloren. Hilfst du rechtzeitig, läuft er zurück.
+- **Alles mit dem Finger auf der Karte.** Zieh von Stadt zu Stadt: Die Route steht, ein freies Flugzeug startet sofort. Zieh ein Flugzeug auf eine andere Route: Es fliegt dort weiter.
+- **Vier Level, je eine neue Idee.** Erste Linien, Messezeit (ein Andrang mit Ankündigung), Jetzt zählt die Kasse (Geld und Flugzeuge kaufen), Sommer am Mittelmeer (weite Wege, Jumbo).
+- **Wochenende:** Wähle eine von zwei Belohnungen, etwa zwei Propeller oder einen schnellen Jet.
+- **Sterne für Ruhe:** Je weniger voll der vollste Ring wurde, desto mehr Sterne.
+- **Neuer Look:** ein klares Reiseplakat, jedes Level in eigenen Farben.
+- **Weg sind** Ticketpreise, Leasing, Ruf, Kredite, Finanz-Fenster, Konkurrenz, Transatlantik und das Freie Spiel. Laufende Partien enden damit. Deine Sterne bleiben.
+
 ## v0.82.0 · 2026-12-20 · Die Kaufvorschau sagt, wie sicher sie ist
 
 - **Eine Spanne statt einer scheinbar genauen Zahl.** Das Kauf-Fenster zeigt jetzt „+31 bis +46 Tsd. € Gewinn pro Tag“ und „Verdient in 4 bis 5 Tagen“. Die untere Zahl gilt für die Nachfrage von heute. Die obere gilt, wenn dein Ruf durch die neuen Sitze auf den besten Wert steigt.
