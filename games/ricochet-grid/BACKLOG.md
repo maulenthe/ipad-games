@@ -2,27 +2,24 @@
 
 ## Jetzt
 
-**Übergabenotiz (RG-Lead, 23.12., v0.15 Lesbarkeit und Kurve):** Wellen-Tabelle neu (`CONFIG.waveTable`, ~¼ der Gegner, Fenster kürzer). Zähigkeit: `CONFIG.tough` (×(1 + tough·(Welle−1)) auf das Leben) ist der Balance-Hebel; `hit` von Läufer, Brocken, Schildträger, Teiler, Springer, Elite höher.
-Schwarm = Verband: `spawnFlock` (enemies.js), Plan-Zeile `flock: n`, Glieder tragen `grp`/`k`, gleiche Richtung. Bild: render.js sammelt je `grp` und zieht eine weiche Schleife (kein Sechseck = Brocken). Rammbock und Gegen-Kern rufen Verbände.
-Lesbarkeit: `near()` (render.js) dimmt Gegner nach Abstand zum Kern, `CONFIG.look`; Lebensbogen ab 40 Grund-Leben; Boss-Linie unten. `entryT` (waves.js) hält oben die Lücke unter der Kern-Zahl frei (`CONFIG.hudGap`).
-Shop: `rollShop` zieht keine Art doppelt (`pickNew`), Test in sim.test.js. Bankhaus: `interestPer 3` (1 je 7).
-Balance ist chaotisch: jede Änderung am RNG-Verbrauch verschiebt die Siege um ±4 von 32. Immer über 96 Seeds gegenmessen (Stand: 38/96, Median-Kern 50). Median-Schranke läuft über 64 Seeds.
-Offen: Gefühl am iPad (dimmen zu stark?), Welle 17 ist die häufigste Endstation, Gefahr 1–5 neu staffeln (RG-016).
-Tests: `node --test "games/ricochet-grid/tests/*.test.js"`, Szenen `poster` (Welle 15), `wave` (Welle 18 + Bildzeit), `boss`.
+**Übergabenotiz (RG-Lead, 25.12., v0.16 Du bist der Kern):** Sim neu: `core.js` (Laufen, Licht, Treffer), `enemies.js` (Tabelle `AI` je Verhalten, `announce` → `arrive`), `units.js` (Bahnen am Kern), `mods.js` (`values` = sechs Werte). Weg: tree, place, play, Zeitlupe, 2×-Tempo.
+Finger: `engine/stick.js` (reine Logik, Tests in core.test.js), Gefühl in `CONFIG.stick` und `CONFIG.core.grip/stop/speed`.
+Balance: Hebel `hpGrowth`, `hpGrowth2`, `waveTable`. Stand über 96 Seeds: guter Bot 29 Siege, meist Ende in Welle 9, 15, 17. Der Bot trifft fast nie Jäger, ein Mensch schon: nach Rückmeldung nachstellen.
+SAVE_VERSION 10: ältere Partien werden verworfen (`migrate` gibt null), Meta bleibt.
+Szenen: `wave3`, `wave12`, `shop`, `perf` (Bildzeit), `finger` (3 Wellen mit echten Touch-Ereignissen, 90 s), `check` (Smoke in beliebiger Fenstergröße).
 
-- RG-015 Gefühl am iPad: Fang-Feld (140 Bildschirm-px), Zeitlupe 15 %, kürzester Zug 22 px, Finger verdeckt die Einheit? Nach Rückmeldung von Mauritz einstellen (`CONFIG.flick`)
-- RG-016 Siege knapper machen (Median unter 50 Integrität), Gefahr 1–5 für Spieler mit Händen neu staffeln
-- RG-017 Klang am iPad abhören und nachmischen (`CONFIG.sound`), Rückmeldung von Mauritz
-- RG-006 Bildrate am iPad messen (Welle 18–20, Endlos ab Welle 25); bei unter 60 FPS: Bloom-freie Sprites für Schwarm, Wände als ein Pfad je Einheit
-- RG-007 Balance nach der ersten Rückmeldung von Mauritz (Gefahr 0 in 3–6 Versuchen?), Bot je Kern
-- RG-008 Werkstatt: höchstens 40 Wörter (Stand v0.12: 34–36, Smoke prüft es)
+- RG-018 Laufgefühl am iPad einstellen: Tempo 300, Stick-Weg 44 px, Totzone 5 px; Bildrate in Welle 18 messen
+- RG-019 Härte nach der ersten Rückmeldung (Mensch gegen Bot), Welle 9 ist eine Stufe
+- RG-020 Kerne angleichen: Bankhaus und Spiegel gewinnen mit dem Bot 16 von 24, Prisma 6 von 24
+- RG-017 Klang am iPad abhören und nachmischen (`CONFIG.sound`), neu: Licht-Tonleiter, Ticken der letzten 5 Sekunden
 
 ## Ideen
 
-- Am Ende einer Sieg-Partie bleiben 30–130 Licht übrig (Ziel VISION: unter 30). Der Bot spart; prüfen, ob ein Mensch alles ausgibt.
+- Mehr Gegenstände mit eigener Wirkung (nach dem Spaß-Test), Einheiten-Kombinationen
 
 ## Erledigt
 
+- v0.16 Du bist der Kern (v0.16.0); damit hinfällig: RG-006, RG-007, RG-008, RG-015, RG-016
 - RG-001 v0.1 Kern-Schleife (v0.1.0)
 - RG-002a Verschmelzen I–IV, Pendler, Spurleger, Splitter, Pulsar (v0.2.0)
 - RG-002b 20 Wellen, Rammbock, 12 Einheiten, Stufe-IV-Wirkungen, Teiler, Schildträger (v0.3.0)

@@ -3,7 +3,7 @@
 // gap per kind, quieter when many come at once) and has no Web Audio in it, so the tests can run it.
 import { CONFIG } from './config.js';
 
-const S = CONFIG.sound, W = CONFIG.field.w, OPEN = 18000;
+const S = CONFIG.sound, W = CONFIG.field.w;
 
 /** Seconds a tone sounds (its last note fades out). */
 export function toneLength(T) {
@@ -48,24 +48,19 @@ export function createSound({ storage = null, makeContext = null, key = `${CONFI
   let muted = false;
   try { muted = storage?.getItem(key) === '1'; } catch { /* no storage: sound on */ }
   const mixer = createMixer();
-  let ctx = null, out = null, sfx = null, cut = null, droneGain = null, holdGain = null, noise = null;
-  let drone = -1, held = false;
+  let ctx = null, out = null, sfx = null, droneGain = null, noise = null;
+  let drone = -1, row = 0, rowT = -9; // light picked up in a row: how many, and when
 
   function build() {
     const comp = ctx.createDynamicsCompressor(); // a soft ceiling: many tones at once never clip
     comp.threshold.value = -18; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.15;
     comp.connect(ctx.destination);
     out = ctx.createGain(); out.gain.value = muted ? 0 : S.master; out.connect(comp);
-    cut = ctx.createBiquadFilter(); cut.type = 'lowpass'; cut.frequency.value = OPEN; cut.Q.value = 0.7; cut.connect(out);
-    sfx = ctx.createGain(); sfx.connect(cut);
+    sfx = ctx.createGain(); sfx.connect(out);
     // Ground: two low sines under a closed filter, always running, silent until a wave lets it swell.
     const dl = ctx.createBiquadFilter(); dl.type = 'lowpass'; dl.frequency.value = S.drone.cut;
     droneGain = ctx.createGain(); droneGain.gain.value = 0; dl.connect(droneGain); droneGain.connect(out);
     for (const f of S.drone.notes) { const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f; o.connect(dl); o.start(); }
-    // Slow motion: a soft held note, and every other tone sounds through a closed filter.
-    const hl = ctx.createBiquadFilter(); hl.type = 'lowpass'; hl.frequency.value = S.hold.cut;
-    holdGain = ctx.createGain(); holdGain.gain.value = 0; hl.connect(holdGain); holdGain.connect(out);
-    const h = ctx.createOscillator(); h.type = 'triangle'; h.frequency.value = S.hold.f; h.connect(hl); h.start();
     noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.5), ctx.sampleRate);
     const d = noise.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -127,23 +122,23 @@ export function createSound({ storage = null, makeContext = null, key = `${CONFI
     on(kind, x, y, a, b) {
       switch (kind) {
         case 'bounce': api.play('bounce', x, b); break;
-        case 'shielded': api.play('block', x); break;
-        case 'bossStop': api.play('big', x); break;
-        case 'hit': case 'kill': case 'big': case 'block': case 'coreHit': case 'corePulse': case 'flick':
-        case 'waveStart': case 'bossWarn': case 'bossDown': case 'lost': case 'won':
+        case 'collect': { // one piece after the other climbs the scale
+          if (!ctx) break;
+          row = ctx.currentTime - rowT < 0.7 ? Math.min(row + 1, S.scale.length - 1) : 0;
+          rowT = ctx.currentTime;
+          api.play('collect', x, row);
+          break;
+        }
+        case 'bossStop': case 'dash': api.play('big', x); break;
+        case 'aim': api.play('block', x); break;
+        case 'hit': case 'kill': case 'big': case 'coreHit': case 'tick': case 'waveStart': case 'bossWarn': case 'bossDown': case 'lost': case 'won':
           api.play(kind, x); break;
       }
     },
-    /** Every frame: `level` = loudness of the ground (0 = off), `slow` = the finger holds a unit. */
-    frame(level, slow) {
-      if (!ctx) return;
-      const t = ctx.currentTime;
-      if (Math.abs(level - drone) > 0.001) { drone = level; droneGain.gain.setTargetAtTime(level, t, 0.4); }
-      if (slow !== held) {
-        held = slow;
-        cut.frequency.setTargetAtTime(slow ? S.slowCut : OPEN, t, 0.06);
-        holdGain.gain.setTargetAtTime(slow ? S.hold.gain : 0, t, slow ? 0.08 : 0.15);
-      }
+    /** Every frame: `level` = loudness of the ground (0 = off). */
+    frame(level) {
+      if (!ctx || Math.abs(level - drone) <= 0.001) return;
+      drone = level; droneGain.gain.setTargetAtTime(level, ctx.currentTime, 0.4);
     },
   };
   return api;

@@ -1,319 +1,251 @@
-// Enemies: arrival, walking, the boss, damage and death.
+// Enemies: the announced arrival, how each kind hunts the core, bosses, bolts, damage and death.
 import { CONFIG } from '../config.js';
 import { random } from '../engine/rng.js';
 import { emit } from './events.js';
-import { hpFactor, edgePoint, waveDef } from './waves.js';
+import { hpFactor, waveDef } from './waves.js';
+import { hitCore } from './core.js';
 
-const DT = 1 / CONFIG.tickRate;
+const T = CONFIG.tickRate, DT = 1 / T, C = CONFIG.core;
 const { w: W, h: H } = CONFIG.field;
-const CX = W / 2, CY = H / 2;
-const point = { x: 0, y: 0 };
-const KB = Math.round(CONFIG.pulse.pushTime * CONFIG.tickRate); // ticks a thrown enemy flies
+const TAU = Math.PI * 2, M = CONFIG.mark;
+const KB = Math.round(C.shoveTime * T); // ticks a thrown enemy flies
+const ticks = (s) => Math.round(s * T);
+
+/** A sign on the field: `n` enemies of `type` arrive here in a moment – inside the field or at the frame, never on top of the core. */
+export function announce(state, type, n = 1) {
+  const rt = state.rt, me = rt.me, boss = CONFIG.enemies[type].boss, I = rt.inset + 24;
+  const mark = rt.marks.find(o => !o.alive);
+  if (!mark) return null;
+  let bx = 0, by = 0, far = -1;
+  for (let i = 0; i < 6; i++) { // the first spot that is clear of the core; else the farthest one tried
+    let x = I + random(state) * (W - 2 * I), y = I + random(state) * (H - 2 * I);
+    if (boss || random(state) < M.edge) { const s = Math.floor(random(state) * 4); if (s === 0) y = I; else if (s === 1) x = W - I; else if (s === 2) y = H - I; else x = I; }
+    const d = Math.hypot(x - me.x, y - me.y);
+    if (d > far) { far = d; bx = x; by = y; }
+    if (d > M.clear * (boss ? 1.5 : 1)) break;
+  }
+  mark.alive = true; mark.x = bx; mark.y = by; mark.type = type; mark.n = n; mark.born = rt.waveTick; mark.at = rt.waveTick + ticks(M.time);
+  return mark;
+}
+
+/** Signs whose time has come turn into enemies. */
+export function arrive(state) {
+  const rt = state.rt;
+  for (const m of rt.marks) {
+    if (!m.alive || m.at > rt.waveTick) continue;
+    m.alive = false;
+    pack(state, m.type, m.x, m.y, m.n);
+  }
+}
+
+/** `n` enemies on a small ring around (x, y). */
+function pack(state, type, x, y, n) {
+  const R = n > 1 ? CONFIG.enemies[type].r + n * 3 : 0;
+  for (let k = 0; k < n; k++) { const a = (k / n) * TAU; if (!spawnAt(state, type, x + Math.cos(a) * R, y + Math.sin(a) * R)) return; }
+}
 
 /** Puts one enemy of `type` on the field. Returns it, or null when the pool is full. */
-export function spawnAt(state, type, x, y, edge) {
+export function spawnAt(state, type, x, y) {
   const rt = state.rt;
   let i = 0;
   while (i < rt.enemies.length && rt.enemies[i].alive) i++;
   if (i === rt.enemies.length) return null;
-  const def = CONFIG.enemies[type];
-  const e = rt.enemies[i];
-  e.alive = true; e.type = type; e.edge = edge; e.kb = 0;
-  e.x = e.px = Math.min(W, Math.max(0, x)); e.y = e.py = Math.min(H, Math.max(0, y));
-  const d = Math.hypot(CX - e.x, CY - e.y) || 1;
-  e.dx = (CX - e.x) / d; e.dy = (CY - e.y) / d;
-  // Which section of the frame it came through (the end screen marks the leaks).
-  e.seg = edge * CONFIG.leakParts + Math.min(CONFIG.leakParts - 1, Math.floor((edge % 2 ? e.y / H : e.x / W) * CONFIG.leakParts));
-  const row = waveDef(state.wave, state.danger), grow = hpFactor(state.wave, state.danger) * (row.hp || 1);
+  const def = CONFIG.enemies[type], e = rt.enemies[i], row = waveDef(state.wave, state.danger);
+  const grow = hpFactor(state.wave, state.danger) * (row.hp || 1);
+  e.alive = true; e.type = type; e.r = def.r;
+  e.x = e.px = Math.min(W - 6, Math.max(6, x)); e.y = e.py = Math.min(H - 6, Math.max(6, y));
+  const d = Math.hypot(rt.me.x - e.x, rt.me.y - e.y) || 1;
+  e.dx = (rt.me.x - e.x) / d; e.dy = (rt.me.y - e.y) / d;
   e.maxHp = e.hp = Math.ceil(def.hp * (def.boss ? 1 + (grow - 1) * CONFIG.bossGrowth : grow));
-  e.speed = def.speed * (1 + CONFIG.speedGrowth * (state.wave - 1)) * (state.danger >= 3 ? 1 + CONFIG.danger.speed : 1) * (row.rush || 1); e.r = def.r; e.flash = 0; e.burnt = 0; e.slowUntil = 0;
-  e.mode = 0; e.timer = Math.round((def.wait || 0) * CONFIG.tickRate); e.charges = 0; e.struck = false;
-  e.leap = !!def.leap; e.par = -1; e.carry = 0; e.grp = 0; e.k = 0;
-  e.spin = random(state) * Math.PI * 2;
+  if (def.boss && state.endless) e.maxHp = e.hp = Math.ceil(def.hp * (1 + 0.2 * (state.wave - CONFIG.waves)));
+  e.speed = def.speed * (1 + CONFIG.speedGrowth * (state.wave - 1)) * (state.danger >= 3 ? 1 + CONFIG.danger.speed : 1) * (def.boss ? 1 : 1 + CONFIG.mixed * (random(state) - 0.5));
+  e.flash = e.burnt = e.slowUntil = e.mode = e.kb = 0;
+  e.spin = random(state) * TAU;
+  // First bolt after most of a pause; a charger may charge at once; the Rammbock waits with its lane shown.
+  e.timer = def.every ? ticks(def.every * (0.6 + 0.4 * random(state))) : def.wait ? ticks(def.wait) : 0;
+  e.call = def.callEvery ? ticks(def.callEvery) : 0;
   e.hitAt.fill(-9999);
   rt.alive++;
   if (i >= rt.top) rt.top = i + 1;
-  if (def.bag) e.timer = -1; // a thief has no target yet
-  if (def.sats) { // the Gegen-Kern circles the core: its place is an angle and a distance
-    e.spin = Math.atan2(e.y - CY, e.x - CX); e.ring = d;
-    e.timer = Math.round(def.callEvery * CONFIG.tickRate);
-    callSats(state, e, i);
-  }
   return e;
 }
 
-export function spawn(state, plan) {
-  edgePoint(plan.edge, plan.t, point);
-  if (plan.flock) spawnFlock(state, plan.type, point.x, point.y, plan.flock, plan.edge);
-  else spawnAt(state, plan.type, point.x, point.y, plan.edge);
-}
-
-/**
- * A flock: `n` enemies on a ring around (x, y), moved inside the frame, all walking the same way (from the middle of
- * the ring to the core). They keep their shape, so the picture can draw them as one (members share `grp`, `k` = place).
- */
-export function spawnFlock(state, type, x, y, n, edge) {
-  const rt = state.rt, R = CONFIG.flock.spread, m = R + 4;
-  x = Math.min(W - m, Math.max(m, x)); y = Math.min(H - m, Math.max(m, y));
-  const d = Math.hypot(CX - x, CY - y) || 1, dx = (CX - x) / d, dy = (CY - y) / d, turn = random(state) * Math.PI * 2;
-  const grp = ++rt.flocks;
-  for (let k = 0; k < n; k++) {
-    const a = turn + (k / n) * Math.PI * 2;
-    const e = spawnAt(state, type, x + Math.cos(a) * R, y + Math.sin(a) * R, edge);
-    if (!e) return;
-    e.dx = dx; e.dy = dy; e.grp = grp; e.k = k;
-  }
-}
-
-/** Fills the ring of satellites around the Gegen-Kern `e` (pool index `at`). */
-function callSats(state, e, at) {
-  const def = CONFIG.enemies[e.type];
-  for (let k = e.charges; k < def.sats; k++) {
-    const sat = spawnAt(state, 'sat', e.x, e.y, e.edge);
-    if (!sat) return;
-    sat.par = at; sat.spin = (k / def.sats) * Math.PI * 2;
-    e.charges++;
-  }
-}
-
 function dropLight(state, e) {
-  const def = CONFIG.enemies[e.type];
-  const rt = state.rt, chance = def.bonus ? 1 : def.lightChance * rt.dropScale;
-  // A thief drops its loot in any case; its own light follows the chance of the wave.
-  let val = e.carry + (chance < 1 && random(state) >= chance ? 0 : def.light);
-  if (val <= 0) return;
+  const def = CONFIG.enemies[e.type], rt = state.rt;
+  const chance = def.bonus || def.boss ? 1 : def.lightChance * rt.dropScale;
+  if (chance < 1 && random(state) >= chance) return;
   let i = 0;
   while (i < rt.shards.length && rt.shards[i].alive) i++;
-  if (i === rt.shards.length) { rt.shards[0].val += val; return; } // pool full: the light is not lost
+  if (i === rt.shards.length) { rt.shards[0].val += def.light; return; } // pool full: the light is not lost
   const s = rt.shards[i];
-  s.alive = true; s.x = e.x; s.y = e.y; s.val = val; s.born = rt.waveTick;
+  s.alive = true; s.x = s.px = e.x; s.y = s.py = e.y; s.val = def.light; s.born = rt.waveTick; s.pull = 0;
   if (i >= rt.shardTop) rt.shardTop = i + 1;
 }
 
 /**
- * Damage to one enemy. `ang` is the direction the blow travels (for the splinters and for shields).
+ * Damage to one enemy. `ang` = direction the blow travels (splinters, push), `knock` = px it is pushed,
  * `burn` = quiet damage over time (no hit spark).
  */
-export function hurt(state, e, dmg, ang, burn = false) {
-  const def = CONFIG.enemies[e.type];
-  if (def.shield && Math.cos(ang) * e.dx + Math.sin(ang) * e.dy < def.front) { // blow against its walking direction
-    dmg *= 1 - def.shield;
-    if (!burn) emit('block', e.x, e.y, ang, 0);
-  }
-  // Gegen-Kern: while a satellite lives, most of every blow is lost.
-  if (def.sats && e.charges > 0) dmg *= def.guarded;
-  // A heavy blow (a large share of the life of a tough kind: Brocken, Elite, bosses): the picture and the sound give it weight.
+export function hurt(state, e, dmg, ang, knock = 0, burn = false) {
+  const def = CONFIG.enemies[e.type], rt = state.rt;
+  // A heavy blow (a large share of the life of a tough kind): the picture and the sound give it weight.
   if (!burn && def.hp >= CONFIG.feel.hp && dmg >= e.maxHp * CONFIG.feel.share) emit('big', e.x, e.y, dmg, def.boss ? 1 : 0);
   e.hp -= dmg;
   e.flash = burn ? 2 : 4;
   if (e.hp > 0) {
     if (!burn) emit('hit', e.x, e.y, ang, 0);
-    // Every quarter of its life lost: the frame closes in by one step and the satellites return.
+    if (knock && !def.boss && e.mode === 0) { const k = knock * Math.min(1, 16 / e.r); e.x += Math.cos(ang) * k; e.y += Math.sin(ang) * k; }
+    // Gegen-Kern: with every quarter of its life lost the frame closes in by one step.
     if (def.stages && e.mode < def.stages && e.hp <= e.maxHp * (1 - (e.mode + 1) / (def.stages + 1))) {
       e.mode++;
-      state.rt.inset = e.mode * CONFIG.shrink;
-      callSats(state, e, state.rt.enemies.indexOf(e));
-      emit('shrink', e.x, e.y, e.mode, state.rt.inset);
+      rt.inset = e.mode * CONFIG.shrink;
+      emit('shrink', e.x, e.y, e.mode, rt.inset);
     }
     return;
   }
   e.alive = false;
-  state.rt.alive--;
+  rt.alive--;
   state.stats.kills++;
-  if (state.rt.focus < CONFIG.focus.max) state.rt.focus = Math.min(CONFIG.focus.max, state.rt.focus + CONFIG.focus.perKill);
-  if (e.par >= 0) { // a satellite falls: its Gegen-Kern loses cover
-    const boss = state.rt.enemies[e.par];
-    if (boss.alive && boss.charges > 0) boss.charges--;
-  }
   dropLight(state, e);
   emit(def.boss ? 'bossDown' : 'kill', e.x, e.y, ang, e.r);
-  if (def.split) { // two halves walk on, side by side
+  if (def.split) { // two halves run on, side by side
     const nx = -e.dy * def.splitGap, ny = e.dx * def.splitGap;
-    spawnAt(state, def.split, e.x + nx, e.y + ny, e.edge);
-    spawnAt(state, def.split, e.x - nx, e.y - ny, e.edge);
+    spawnAt(state, def.split, e.x + nx, e.y + ny);
+    spawnAt(state, def.split, e.x - nx, e.y - ny);
+  }
+  // The last boss falls: the wave is won a moment later.
+  if (def.boss && !rt.enemies.some(o => o.alive && CONFIG.enemies[o.type].boss) && !rt.marks.some(o => o.alive && CONFIG.enemies[o.type].boss)) {
+    rt.endTick = Math.min(rt.endTick, rt.waveTick + ticks(1.5));
   }
 }
 
-function hitCore(state, e, hit) {
-  const rt = state.rt, m = rt.m;
-  if (m.thorns) { // Dornen: every hit on the core answers with a shock wave
-    const r2 = CONFIG.core.thornsRadius * CONFIG.core.thornsRadius;
-    for (let i = 0; i < rt.top; i++) {
-      const o = rt.enemies[i];
-      if (!o.alive || o === e) continue;
-      const dx = o.x - CX, dy = o.y - CY;
-      if (dx * dx + dy * dy < r2) hurt(state, o, m.thorns, Math.atan2(dy, dx));
-    }
-    emit('pulse', CX, CY, CONFIG.core.thornsRadius, -1);
-  }
-  if (rt.shield > 0) { rt.shield--; emit('shielded', e.x, e.y, Math.atan2(e.y - CY, e.x - CX), rt.shield); return; }
-  if (!state.demo) {
-    if (state.core.hp <= hit && m.revive && !state.revived) { // Letztes Licht: once, the core does not fall – it strikes back
-      state.revived = true;
-      hit = 0;
-      state.core.hp = Math.ceil(state.core.maxHp * CONFIG.core.reviveShare);
-      const r2 = CONFIG.core.reviveRadius * CONFIG.core.reviveRadius;
-      for (let i = 0; i < rt.top; i++) {
-        const o = rt.enemies[i];
-        if (!o.alive || o === e) continue;
-        const dx = o.x - CX, dy = o.y - CY;
-        if (dx * dx + dy * dy < r2) hurt(state, o, CONFIG.enemies[o.type].boss ? CONFIG.core.reviveBlast : o.maxHp, Math.atan2(dy, dx));
-      }
-      emit('pulse', CX, CY, CONFIG.core.reviveRadius, -1);
-      emit('revive', CX, CY, 0, 0);
-    }
-    state.core.hp = Math.max(0, state.core.hp - hit);
-    state.last.damage += hit;
-    state.stats.hitsFrom[e.edge] += hit;
-    state.stats.leak[e.seg] += hit;
-    state.stats.by[e.type] = (state.stats.by[e.type] || 0) + hit;
-  }
-  emit('coreHit', e.x, e.y, Math.atan2(e.y - CY, e.x - CX), hit);
+function bolt(state, e, ang, dmg) {
+  const b = state.rt.bolts.find(o => !o.alive), v = CONFIG.bolt.speed;
+  if (!b) return;
+  b.alive = true; b.type = e.type; b.dmg = dmg; b.life = CONFIG.bolt.life;
+  b.x = b.px = e.x + Math.cos(ang) * e.r; b.y = b.py = e.y + Math.sin(ang) * e.r;
+  b.vx = Math.cos(ang) * v; b.vy = Math.sin(ang) * v;
+}
+function boltRing(state, e, def) {
+  const a0 = random(state) * TAU;
+  for (let k = 0; k < def.ring; k++) bolt(state, e, a0 + (k / def.ring) * TAU, def.bolt);
 }
 
-/** The boss waits at the frame, calls a swarm, then charges in a straight line to the far side. */
-function moveBoss(state, e, def) {
-  const rt = state.rt;
-  if (e.mode === 0) {
-    if (!e.struck) { // aim once at the start of the wait, so the player sees the lane before the charge
-      // Past the core at first; every charge passes closer, the later ones go through it.
-      const miss = Math.max(0, def.miss - def.missStep * e.charges) * (random(state) < 0.5 ? -1 : 1);
-      const d = Math.hypot(CX - e.x, CY - e.y) || 1, ang = Math.atan2(CY - e.y, CX - e.x) + Math.asin(Math.min(0.9, miss / d));
-      e.dx = Math.cos(ang); e.dy = Math.sin(ang);
-      e.struck = true;
-    }
-    if (--e.timer > 0) return;
-    e.mode = 1; e.struck = false;
-    emit('bossCharge', e.x, e.y, Math.atan2(e.dy, e.dx), 0);
-    return;
-  }
-  e.x += e.dx * def.charge * DT; e.y += e.dy * def.charge * DT;
-  const dx = CX - e.x, dy = CY - e.y, reach = CONFIG.core.r + e.r;
-  if (!e.struck && dx * dx + dy * dy < reach * reach) { e.struck = true; hitCore(state, e, def.hit); }
-  if (e.x < e.r || e.x > W - e.r || e.y < e.r || e.y > H - e.r) {
-    if (e.dx * (e.x - CX) + e.dy * (e.y - CY) <= 0) return; // still on its way in from the frame
-    e.x = Math.min(W - e.r, Math.max(e.r, e.x)); e.y = Math.min(H - e.r, Math.max(e.r, e.y));
-    e.mode = 0; e.timer = Math.round(def.wait * CONFIG.tickRate); e.charges++; e.struck = false;
-    e.edge = e.x <= e.r ? 3 : e.x >= W - e.r ? 1 : e.y <= e.r ? 0 : 2;
-    emit('bossStop', e.x, e.y, e.edge, 0);
-    if (rt.alive < CONFIG.pool.enemies - 8) spawnFlock(state, def.call, e.x, e.y, def.callCount, e.edge);
+export function moveBolts(state) {
+  const { bolts, me } = state.rt, reach = CONFIG.bolt.r + C.hitR;
+  for (const b of bolts) {
+    if (!b.alive) continue;
+    b.px = b.x; b.py = b.y;
+    b.x += b.vx * DT; b.y += b.vy * DT; b.life -= DT;
+    if (b.life <= 0 || b.x < 0 || b.y < 0 || b.x > W || b.y > H) { b.alive = false; continue; }
+    const dx = b.x - me.x, dy = b.y - me.y;
+    if (dx * dx + dy * dy < reach * reach && hitCore(state, b.dmg, b.type, b.x, b.y)) b.alive = false;
   }
 }
 
-/** The Gegen-Kern circles the core and spirals in. It calls help in turns; at the core it strikes once and is gone. */
-function moveAnticore(state, e, def) {
-  const rt = state.rt;
-  e.ring -= (e.ring > def.hold ? def.sink * 30 : def.sink) * DT; // it comes in fast, then sinks slowly
-  e.spin += def.turn * DT;
-  // It stays inside the frame it has closed itself (so every path can still reach it).
-  const lo = e.ring > def.hold ? 0 : rt.inset + e.r + 10;
-  e.x = Math.min(W - lo, Math.max(lo, CX + Math.cos(e.spin) * e.ring));
-  e.y = Math.min(H - lo, Math.max(lo, CY + Math.sin(e.spin) * e.ring));
-  e.dx = -Math.sin(e.spin); e.dy = Math.cos(e.spin);
-  if (--e.timer <= 0) {
-    e.timer = Math.round(def.callEvery * CONFIG.tickRate);
-    const type = def.call[Math.floor(rt.waveTick / e.timer) % def.call.length];
-    if (type === 'swarm' && rt.alive < CONFIG.pool.enemies - 8) spawnFlock(state, type, e.x, e.y, def.callCount, e.edge);
-    else for (let k = 0; k < def.callCount && rt.alive < CONFIG.pool.enemies - 8; k++) {
-      spawnAt(state, type, e.x + (random(state) - 0.5) * 90, e.y + (random(state) - 0.5) * 90, e.edge);
+// How each kind moves. `v` = way it can walk this tick, `d` = distance to the core; e.dx/e.dy point where it looks.
+const AI = {
+  hunt(state, e, def, v) {
+    e.x += e.dx * v; e.y += e.dy * v;
+    if (def.ring && --e.timer <= 0) { e.timer = ticks(def.every); boltRing(state, e, def); }
+  },
+  /** Stürmer: 0 walks · 1 stands and shows its lane (locked: step aside) · 2 dashes · 3 rests. */
+  charge(state, e, def, v, d) {
+    if (e.timer > 0) e.timer--;
+    if (e.mode === 0) {
+      e.x += e.dx * v; e.y += e.dy * v;
+      if (d < def.from) { e.mode = 1; e.timer = ticks(def.aim); emit('aim', e.x, e.y, 0, 0); }
+    } else if (e.mode === 1) { if (!e.timer) { e.mode = 2; e.timer = ticks(def.dashTime); emit('dash', e.x, e.y, Math.atan2(e.dy, e.dx), 0); } }
+    else if (e.mode === 2) { e.x += e.dx * def.dash * DT; e.y += e.dy * def.dash * DT; if (!e.timer) { e.mode = 3; e.timer = ticks(def.rest); } }
+    else if (!e.timer) e.mode = 0;
+  },
+  /** Werfer: keeps its distance, circles, throws one slow bolt. It swells before it throws (render.js reads e.timer). */
+  shoot(state, e, def, v, d) {
+    const [near, far] = def.keep;
+    if (d > far) { e.x += e.dx * v; e.y += e.dy * v; } else if (d < near) { e.x -= e.dx * v; e.y -= e.dy * v; } else {
+      const s = e.spin > Math.PI ? 0.5 : -0.5;
+      e.x -= e.dy * v * s; e.y += e.dx * v * s;
     }
-    emit('bossStop', e.x, e.y, e.edge, 0);
-  }
-  if (e.ring < CONFIG.core.r + e.r) { e.alive = false; rt.alive--; hitCore(state, e, def.hit); }
-}
-
-/** A thief walks to the nearest light, takes it, and flees to the frame with a full bag. Returns false while it has nothing to do. */
-function moveThief(state, e, def, dist) {
-  const rt = state.rt;
-  if (e.mode === 0) {
-    let s = e.timer >= 0 ? rt.shards[e.timer] : null;
-    if (!s || !s.alive) { // look for the nearest light (only when the last target is gone)
-      let best = Infinity;
-      e.timer = -1; s = null;
-      for (let i = 0; i < rt.shardTop; i++) {
-        const o = rt.shards[i];
-        if (!o.alive) continue;
-        const d2 = (o.x - e.x) * (o.x - e.x) + (o.y - e.y) * (o.y - e.y);
-        if (d2 < best) { best = d2; e.timer = i; s = o; }
-      }
+    if (--e.timer <= 0) { e.timer = ticks(def.every); bolt(state, e, Math.atan2(e.dy, e.dx), def.bolt); emit('throw', e.x, e.y, 0, 0); }
+  },
+  /** Rammbock: stands with its lane shown (it follows the core, then locks), charges to the far side, calls a swarm. */
+  ram(state, e, def) {
+    const rt = state.rt;
+    if (e.mode === 0) {
+      if (--e.timer > 0) return;
+      e.mode = 1;
+      emit('dash', e.x, e.y, Math.atan2(e.dy, e.dx), 0);
+      return;
     }
-    if (s) {
-      const dx = s.x - e.x, dy = s.y - e.y, d = Math.hypot(dx, dy) || 1;
-      if (d < e.r + dist) { s.alive = false; e.carry += s.val; e.timer = -1; emit('steal', s.x, s.y, 0, s.val); if (++e.charges >= def.bag) e.mode = 1; }
-      else { e.dx = dx / d; e.dy = dy / d; e.x += e.dx * dist; e.y += e.dy * dist; }
-      return true;
+    e.x += e.dx * def.charge * DT; e.y += e.dy * def.charge * DT;
+    const lo = e.r;
+    if ((e.x < lo && e.dx < 0) || (e.x > W - lo && e.dx > 0) || (e.y < lo && e.dy < 0) || (e.y > H - lo && e.dy > 0)) {
+      e.x = Math.min(W - lo, Math.max(lo, e.x)); e.y = Math.min(H - lo, Math.max(lo, e.y));
+      e.mode = 0; e.timer = ticks(def.wait);
+      emit('bossStop', e.x, e.y, Math.atan2(H / 2 - e.y, W / 2 - e.x), 0);
+      if (e.hp < e.maxHp / 2) boltRing(state, e, def);
+      if (rt.alive < CONFIG.pool.enemies / 2) pack(state, def.call, e.x, e.y, def.callCount);
     }
-    if (!e.carry) { // nothing to take: it walks to the core like everyone else
-      const d = Math.hypot(CX - e.x, CY - e.y) || 1;
-      e.dx = (CX - e.x) / d; e.dy = (CY - e.y) / d;
-      return false;
+  },
+  /** Gegen-Kern: walks at the core, throws a turning spiral, calls help in turns. */
+  anticore(state, e, def, v) {
+    const rt = state.rt;
+    e.x += e.dx * v; e.y += e.dy * v;
+    if (--e.timer <= 0) {
+      e.timer = ticks(def.every); e.spin += def.spin;
+      for (let k = 0; k < def.arms; k++) bolt(state, e, e.spin + (k / def.arms) * TAU, def.bolt);
     }
-    e.mode = 1;
-  }
-  if (e.mode === 1) { // away from the core, straight to the frame
-    const d = Math.hypot(e.x - CX, e.y - CY) || 1;
-    e.dx = (e.x - CX) / d; e.dy = (e.y - CY) / d; e.mode = 2;
-  }
-  e.x += e.dx * dist; e.y += e.dy * dist;
-  if (e.x < 0 || e.x > W || e.y < 0 || e.y > H) {
-    e.alive = false; rt.alive--;
-    state.last.stolen += e.carry;
-    emit('stolen', e.x, e.y, 0, e.carry);
-  }
-  return true;
-}
+    if (--e.call <= 0) {
+      e.call = ticks(def.callEvery);
+      const k = Math.floor(rt.waveTick / e.call) % def.call.length;
+      if (rt.alive < CONFIG.pool.enemies / 2) announce(state, def.call[k], def.callCount[k]);
+      emit('bossStop', e.x, e.y, 0, 0);
+    }
+  },
+};
+/** True while an enemy has fixed its direction (a dash you can step out of). */
+const locked = (e, def) => (def.ai === 'charge' && (e.mode === 1 || e.mode === 2)) || (def.ai === 'ram' && (e.mode === 1 || e.timer < ticks(def.lock)));
 
 export function moveEnemies(state) {
-  const rt = state.rt;
-  const coreR = CONFIG.core.r;
-  rt.jamN = 0;
-  // Anchor fields slow enemies; the strongest field counts.
-  let fields = 0;
-  for (const u of state.units) {
-    const def = CONFIG.units[u.type];
-    if (!def.field) continue;
-    fieldX[fields] = u.x; fieldY[fields] = u.y; fieldR2[fields] = def.field * def.field; fieldKeep[fields++] = 1 - def.slow[u.tier - 1];
-  }
+  const rt = state.rt, me = rt.me, I = rt.inset;
+  const anchor = state.units.find(u => CONFIG.units[u.type].field), field = anchor ? CONFIG.units[anchor.type] : null;
   for (let i = 0; i < rt.top; i++) {
     const e = rt.enemies[i];
     if (!e.alive) continue;
     const def = CONFIG.enemies[e.type];
     e.px = e.x; e.py = e.y;
     if (e.flash > 0) e.flash--;
-    if (e.kb > 0) { // thrown back by the core pulse: fast at first, then slower; afterwards it heads for the core again
-      const d = Math.hypot(e.x - CX, e.y - CY) || 1, v = (CONFIG.pulse.push * 2 * e.kb) / (KB * (KB + 1));
-      e.x = Math.min(W, Math.max(0, e.x + ((e.x - CX) / d) * v)); e.y = Math.min(H, Math.max(0, e.y + ((e.y - CY) / d) * v));
-      if (--e.kb === 0) { const n = Math.hypot(CX - e.x, CY - e.y) || 1; e.dx = (CX - e.x) / n; e.dy = (CY - e.y) / n; }
-      continue;
+    const mx = me.x - e.x, my = me.y - e.y, d = Math.hypot(mx, my) || 1;
+    if (e.kb > 0) { // thrown back by a hit on the core: fast at first, then slower
+      const v = (C.shovePush * 2 * e.kb) / (KB * (KB + 1));
+      e.x -= (mx / d) * v; e.y -= (my / d) * v; e.kb--;
+      if (def.ai === 'charge') { e.mode = 3; e.timer = ticks(0.5); }
+    } else {
+      if (!locked(e, def)) { e.dx = mx / d; e.dy = my / d; }
+      let keep = e.slowUntil > rt.waveTick ? CONFIG.slowShare : 1;
+      if (field && !def.boss) { const ax = e.x - anchor.x, ay = e.y - anchor.y; if (ax * ax + ay * ay < field.field * field.field) keep = Math.min(keep, 1 - field.slow[anchor.tier - 1]); }
+      AI[def.ai](state, e, def, e.speed * keep * DT, d);
     }
-    if (def.sats) { moveAnticore(state, e, def); continue; }
-    if (def.boss) { moveBoss(state, e, def); continue; }
-    if (e.par >= 0) { // a satellite rides around its Gegen-Kern; without it, it heads for the core
-      const boss = rt.enemies[e.par], bd = CONFIG.enemies[boss.type];
-      if (boss.alive && bd.sats) {
-        e.spin += bd.satTurn * DT;
-        e.x = boss.x + Math.cos(e.spin) * bd.satRing; e.y = boss.y + Math.sin(e.spin) * bd.satRing;
-        continue;
-      }
-      e.par = -1;
-      const d = Math.hypot(CX - e.x, CY - e.y) || 1;
-      e.dx = (CX - e.x) / d; e.dy = (CY - e.y) / d;
-    }
-    if (def.jam && rt.jamN < rt.jams.length / 2) { rt.jams[rt.jamN * 2] = e.x; rt.jams[rt.jamN * 2 + 1] = e.y; rt.jamN++; }
-    let keep = e.slowUntil > rt.waveTick ? CONFIG.slowShare : 1;
-    for (let f = 0; f < fields; f++) {
-      const dx = e.x - fieldX[f], dy = e.y - fieldY[f];
-      if (dx * dx + dy * dy < fieldR2[f] && fieldKeep[f] < keep) keep = fieldKeep[f];
-    }
-    if (def.bag && moveThief(state, e, def, e.speed * keep * DT)) continue;
-    e.x += e.dx * e.speed * keep * DT; e.y += e.dy * e.speed * keep * DT;
-    const dx = CX - e.x, dy = CY - e.y, reach = coreR + e.r;
-    if (dx * dx + dy * dy < reach * reach) {
-      e.alive = false;
-      rt.alive--;
-      hitCore(state, e, def.hit * (waveDef(state.wave, state.danger).hit || 1));
+    const lo = def.boss ? e.r : I + 6;
+    if (e.x < lo) e.x = lo; else if (e.x > W - lo) e.x = W - lo;
+    if (e.y < lo) e.y = lo; else if (e.y > H - lo) e.y = H - lo;
+    const reach = C.hitR + e.r * 0.85, hx = me.x - e.x, hy = me.y - e.y;
+    if (me.safe === 0 && hx * hx + hy * hy < reach * reach) hitCore(state, def.hit, e.type, e.x, e.y);
+  }
+  // A pack never melts into one point: overlapping enemies push each other apart (each pair every second tick).
+  for (let i = rt.waveTick & 1; i < rt.top; i += 2) {
+    const a = rt.enemies[i];
+    if (!a.alive) continue;
+    for (let j = 0; j < rt.top; j++) {
+      const b = rt.enemies[j];
+      if (j === i || !b.alive) continue;
+      const min = (a.r + b.r) * 0.9, dx = b.x - a.x;
+      if (dx > min || dx < -min) continue;
+      const dy = b.y - a.y, d2 = dx * dx + dy * dy;
+      if (d2 >= min * min) continue;
+      const d = Math.sqrt(d2) || 1, push = ((min - d) / d) * CONFIG.apart * 0.5, heavy = a.r / (a.r + b.r); // the big one stays
+      if (!CONFIG.enemies[a.type].boss) { a.x -= (dx || 0.1) * push * (1 - heavy) * 2; a.y -= dy * push * (1 - heavy) * 2; }
+      if (!CONFIG.enemies[b.type].boss) { b.x += (dx || 0.1) * push * heavy * 2; b.y += dy * push * heavy * 2; }
     }
   }
 }
-const fieldX = new Float32Array(CONFIG.slots), fieldY = new Float32Array(CONFIG.slots);
-const fieldR2 = new Float32Array(CONFIG.slots), fieldKeep = new Float32Array(CONFIG.slots);

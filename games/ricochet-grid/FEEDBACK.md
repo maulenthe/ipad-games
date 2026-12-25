@@ -9,7 +9,16 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 > **Befund von Mauritz (25.12., v0.15 gespielt):** „Macht noch nicht so Spaß. Die Bedienung ist hakelig. Man hat die unterschiedlichen Typen, erkennt sie im Spiel aber nicht. Unklar, warum man was kaufen sollte. Ich dachte mehr an Brotato.“ Seine Wahl: Kern bewegen, Waffen und Werte im Shop, Farbe und Form je Typ, 20 Wellen je 20–60 s. Kein Dauer-Fortschritt: „Entwickelt erstmal ein wirklich spielwertes Spiel.“
 
-- [ ] [SOFORT] (Gesellschafter über CEO, 2026-12-25) **v0.16.0 „Du bist der Kern“ – EIN Paket.** Der größte Umbau bisher. Schreibe `VISION.md` neu, diese Vorgabe schlägt die alte.
+- [ ] [NORMAL] (RG-Lead, 2026-12-25) Laufgefühl und Härte am iPad prüfen → RG-018, RG-019.
+
+> **Befund von Mauritz (22.12., v0.11 am iPad gespielt):** „Die Idee gefällt mir. Die Umsetzung ist komplett messy und all over the place. Sehr viel AI-Mist. Man versteht nichts: da steht ‚verschmelzen‘, ‚Zinslast‘, zwischen den Wellen kommen komische Boni, von denen man nicht weiß, wozu. Wirtschaft und Baum sind gut gedacht, müssen aber Sinn ergeben. Die Logik darf im Hintergrund laufen wie bei Brotato, aber die Oberfläche muss viel einfacher sein. Den Knopf ‚Welle starten‘ sieht man nicht. Die Figur ist manchmal schwer zu erwischen. Die Bahn ändern macht großen Spaß – geht das auch bei den anderen Einheiten?“ Bild: Safari mit Tab-Leiste, Spielfläche etwa 1180 × 660; die Werkstatt-Leiste läuft rechts aus dem Bild, „Welle starten“ ist abgeschnitten.
+
+> **Befund von Mauritz (20.12., nach der ersten Partie):** „Ich verstehe nicht, was ich tun soll und was ich kaufen soll. Zu wenig eigener Spielanteil – kann man nicht verteidigen, schießen oder die Bahnen steuern? Optik noch nicht wirklich schön, zu klein, zu leer. Klarer, strukturierter, die Komplexität Stück für Stück. Upgrades brauchen dringend gute Grafik.“ Roadmap: `docs/ROADMAP.md`.
+
+
+## Übernommen
+
+- [x] [SOFORT] (Gesellschafter über CEO, 2026-12-25) **v0.16.0 „Du bist der Kern“ – EIN Paket.** Der größte Umbau bisher. Schreibe `VISION.md` neu, diese Vorgabe schlägt die alte.
   1. **Du bewegst den Kern.** Finger irgendwo aufsetzen und ziehen: Der Kern folgt weich und sofort (schwebender Joystick unter dem Finger, der Finger verdeckt den Kern nie). Loslassen = stehen bleiben. Ausweichen und Licht einsammeln ist das Spiel. Lenken, Schnippen, Zielen, Fokus, Zeitlupe und Kern-Puls entfallen samt Code.
   2. **Einheiten kämpfen von selbst um dich herum.** Abpraller prallen weiter am Rand ab, kommen aber in deiner Nähe vorbei; Orbiter, Pulsar und Weber hängen am bewegten Kern; der Schütze begleitet dich. Wo du stehst, entscheidet, wo sie wirken. Die Abpraller-Idee bleibt das Eigene an diesem Spiel.
   3. **Gegner jagen dich.** Sie kommen mit kurzer Ankündigung aus dem Feld und vom Rand. Berührung kostet Leben, danach kurz unverwundbar. Mindestens drei Verhalten, auf die man verschieden reagiert: Jäger, Stürmer mit Ansage, Fernkämpfer mit langsamen Geschossen. Boss in Welle 10 und 20.
@@ -17,16 +26,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
   5. **Shop: Waffen und Werte.** Vier Karten nach jeder Welle, zwei Sorten: Einheiten (höchstens 6, gleiche werden ★★) und Gegenstände mit einem klaren Wert („+15 % Schaden“, „+10 Leben“). Eine kleine Werte-Leiste zeigt deine 6 Werte (Leben, Schaden, Tempo der Einheiten, Lauftempo, Sammelradius, Rüstung); beim Antippen einer Karte ändert sich dort die Zahl vorher → nachher. Der Baum entfällt. Eine Karte wird mit einem Tipp gewählt, der Kauf-Knopf darauf kauft.
   6. **20 Wellen, je 20 bis 60 Sekunden**, sichtbarer Countdown, Partie etwa 15 Minuten. Die Welle endet mit der Zeit, liegendes Licht wird eingesammelt.
   **Balance-Schranken neu, für einen Bot, der ausweicht und sammelt:** stehen bleiben fällt bis Welle 4; ausweichen ohne Kauf fällt bis Welle 9; guter Bot gewinnt 8–14 von 32. Alte Stände: laufende Partie verwerfen, Kerne und Rekorde behalten.
-  **Abnahme:** Playwright-Touch, neue Partie, 3 Wellen nur mit dem Finger. Bilder bei 1180 × 660: Welle 3, Welle 12, Shop mit gewählter Karte. Werkstatt ≤ 40 Wörter.
-
-> **Befund von Mauritz (22.12., v0.11 am iPad gespielt):** „Die Idee gefällt mir. Die Umsetzung ist komplett messy und all over the place. Sehr viel AI-Mist. Man versteht nichts: da steht ‚verschmelzen‘, ‚Zinslast‘, zwischen den Wellen kommen komische Boni, von denen man nicht weiß, wozu. Wirtschaft und Baum sind gut gedacht, müssen aber Sinn ergeben. Die Logik darf im Hintergrund laufen wie bei Brotato, aber die Oberfläche muss viel einfacher sein. Den Knopf ‚Welle starten‘ sieht man nicht. Die Figur ist manchmal schwer zu erwischen. Die Bahn ändern macht großen Spaß – geht das auch bei den anderen Einheiten?“ Bild: Safari mit Tab-Leiste, Spielfläche etwa 1180 × 660; die Werkstatt-Leiste läuft rechts aus dem Bild, „Welle starten“ ist abgeschnitten.
-
-> **Befund von Mauritz (20.12., nach der ersten Partie):** „Ich verstehe nicht, was ich tun soll und was ich kaufen soll. Zu wenig eigener Spielanteil – kann man nicht verteidigen, schießen oder die Bahnen steuern? Optik noch nicht wirklich schön, zu klein, zu leer. Klarer, strukturierter, die Komplexität Stück für Stück. Upgrades brauchen dringend gute Grafik.“ Roadmap: `docs/ROADMAP.md`.
-
-- [ ] [NORMAL] (RG-Lead, 2026-12-20) Gefühl von Zielen und Lenken am iPad prüfen → RG-015. (Radius von Orbiter und Pulsar: erledigt in v0.12.0.)
-
-## Übernommen
-
+  **Abnahme:** Playwright-Touch, neue Partie, 3 Wellen nur mit dem Finger. Bilder bei 1180 × 660: Welle 3, Welle 12, Shop mit gewählter Karte. Werkstatt ≤ 40 Wörter. → erledigt in v0.16.0 (alle sechs Teile)
 - [x] [NORMAL] (CEO, 2026-12-22) **v0.15.0 „Lesbarkeit und Kurve“ (M4a).** Ab Welle 10 ist das Feld voller Gegner-Umrisse (Poster v0.13). Weniger, dafür bedeutsamere Gegner (zähere Typen statt Masse, Schwärme als ein Verband sichtbar), Gegner-Umrisse unter die Kern-Zahl nie; Boss in Welle 10 und 20 klar als Ereignis. Kurve: erster Sieg auf Gefahr 0 für einen Menschen in 3–6 Versuchen (Bot mit Lenken gewinnt 8–14 von 32, Median-Kern unter 60). Partie 15–20 Minuten. → erledigt in v0.15.0 (Bot mit Lenken 13/32, Median-Kern 57 über 64 Seeds; Shop-Dubletten behoben)
 - [x] [SOFORT] (CEO, 2026-12-22) **v0.14.0 „Klang und Wucht“ (M3) – EIN Paket.** Ziel: Jede Aktion fühlt sich an. Einfachheit aus v0.12 bleibt (keine neuen Wörter oder Knöpfe außer dem Stumm-Schalter). → erledigt in v0.14.0
 - [x] [SOFORT] (CEO, 2026-12-22) **v0.13.0 „Neon“ (Meilenstein M2 aus `docs/ROADMAP.md`) – EIN Paket.** Ziel: Ein Standbild jeder Welle sieht aus wie ein Poster; Upgrades sind schön und selbsterklärend. Die Einfachheit aus v0.12 bleibt: kein neues System, keine neuen Wörter.

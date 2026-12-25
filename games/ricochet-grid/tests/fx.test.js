@@ -1,63 +1,24 @@
-// Effects outside the game state (src/fx.js) and the guided first run.
+// Effects outside the sim: counters, trails, the end scene, the sentences of the first run.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createFx, CORE_TRAIL, TRAIL } from '../src/fx.js';
+import { createState } from '../src/sim/state.js';
 import { CONFIG } from '../src/config.js';
-import { createFx, NUM_TIME } from '../src/fx.js';
 
-test('collected light of one unit within a moment flies to the counter as one number; the counter jumps when it arrives', () => {
-  const fx = createFx();
-  fx.on('collect', 100, 100, 2, 1);
-  fx.on('collect', 120, 100, 2, 3);
-  fx.on('collect', 500, 300, 4, 2);
-  fx.update(0.1);
-  assert.ok(fx.nums.every(n => n.t >= NUM_TIME), 'not yet: more light may follow');
-  fx.update(0.2);
-  const flying = fx.nums.filter(n => n.t < NUM_TIME);
-  assert.deepEqual(flying.map(n => n.val).sort(), [2, 4]);
-  assert.equal(fx.gained, 0);
-  fx.update(NUM_TIME);
-  assert.equal(fx.gained, 6);
-  // The light the core pulls in at the end of a wave is one number from the core.
-  fx.on('sweep', 10, 10, 0, 5); fx.on('sweep', 900, 700, 0, 2);
-  fx.update(0.3);
-  const n = fx.nums.find(o => o.t < NUM_TIME);
-  assert.equal(n.val, 7);
-  assert.equal(n.x, CONFIG.field.w / 2);
+test('light makes the counter jump; the trails hold the units and the core; reset clears everything', () => {
+  const fx = createFx(), s = createState(1);
+  fx.on('collect', 10, 10, 0, 3); assert.equal(fx.gained, 3); assert.equal(fx.took, 0);
+  s.rt.me.x = 77; fx.tick(s);
+  assert.equal(fx.trail[CORE_TRAIL * TRAIL * 2], 77);
+  fx.on('lost', 0, 0, 0, 0); fx.reset();
+  assert.equal(fx.gained, 0); assert.equal(fx.trailCount, 0); assert.ok(fx.parts.every(p => p.life <= 0));
 });
 
-test('never more numbers than the pool holds: an old number arrives at once', () => {
-  const fx = createFx();
-  let sum = 0;
-  for (let i = 0; i < 40; i++) { fx.on('collect', 50, 50, i % CONFIG.slots, 1); sum++; fx.update(0.26); }
-  fx.update(NUM_TIME + 0.3);
-  assert.equal(fx.gained, sum, 'no light is lost on the way to the counter');
+test('first run: three short sentences', () => {
+  assert.equal(Object.keys(CONFIG.guide).length, 3);
+  for (const t of Object.values(CONFIG.guide)) assert.ok(t.split(' ').length <= 7, t);
 });
 
-test('a bought part pulls two signs into one; reset clears everything', () => {
-  const fx = createFx();
-  fx.merge(3, true);
-  assert.equal(fx.mergeSlot, 3); assert.equal(fx.mergeT, 0); assert.equal(fx.mergeUp, true);
-  fx.on('collect', 1, 1, 0, 9);
-  fx.reset();
-  fx.update(1);
-  assert.equal(fx.gained, 0);
-  assert.ok(fx.mergeT > 1);
-});
-
-test('guided first run: one short sentence per step – aim, start, steer, core pulse, shop, tree', () => {
-  for (const key of ['aim', 'go', 'flick', 'pulse', 'shop', 'tree']) {
-    const text = CONFIG.guide[key];
-    assert.ok(text && text.length <= 45 && text.split(' ').length <= 7, key);
-  }
-  assert.match(CONFIG.guide.aim, /Zieh/); assert.match(CONFIG.guide.flick, /lenkst/); assert.match(CONFIG.guide.pulse, /Kern/);
-});
-
-test('end scene: shorter than two seconds, its clock runs with the frames, a new run clears it', () => {
+test('the end scene is shorter than two seconds', () => {
   assert.ok(CONFIG.finale.won < 2 && CONFIG.finale.lost < 2);
-  const fx = createFx();
-  fx.finale = 0; fx.finaleOn = true;
-  fx.update(0.5);
-  assert.equal(fx.finale, 0.5);
-  fx.reset();
-  assert.equal(fx.finaleOn, false);
 });

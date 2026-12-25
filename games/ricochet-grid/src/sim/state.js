@@ -1,12 +1,12 @@
 // Game state. Everything a save needs is plain data on the state; the pools of a running wave live in
-// `state.rt` (runtime) and are rebuilt on load. A save always holds the workshop before a wave.
+// `state.rt` (runtime) and are rebuilt on load. A save always holds the shop before a wave.
 import { CONFIG } from '../config.js';
-import { seedRng, random } from '../engine/rng.js';
+import { seedRng } from '../engine/rng.js';
 import { rollShop } from './shop.js';
 import { recalc } from './mods.js';
 
-export const SAVE_VERSION = 9;
-export const EDGES = 'NESW';
+export const SAVE_VERSION = 10;
+const { w: W, h: H } = CONFIG.field;
 
 function pool(n, make) {
   const list = new Array(n);
@@ -17,175 +17,108 @@ function pool(n, make) {
 export function createRuntime() {
   const P = CONFIG.pool;
   return {
+    // The core on the field: place, speed, ticks it cannot be hit. `stick` = where the finger pulls (length 0–1).
+    me: { x: W / 2, y: H / 2, px: W / 2, py: H / 2, vx: 0, vy: 0, safe: 0 },
+    stick: { x: 0, y: 0 },
     enemies: pool(P.enemies, () => ({ alive: false, type: 'runner', x: 0, y: 0, px: 0, py: 0, dx: 0, dy: 0,
-      hp: 0, maxHp: 0, speed: 0, r: 0, edge: 0, flash: 0, spin: 0, burnt: 0,
-      slowUntil: 0, mode: 0, timer: 0, charges: 0, struck: false,
-      leap: false, par: -1, carry: 0, ring: 0, seg: 0, kb: 0, grp: 0, k: 0, hitAt: new Int32Array(CONFIG.slots * 2) })),
+      hp: 0, maxHp: 0, speed: 0, r: 0, flash: 0, spin: 0, burnt: 0,
+      slowUntil: 0, mode: 0, timer: 0, call: 0, kb: 0, hitAt: new Int32Array(CONFIG.slots * 2) })),
     alive: 0,          // living enemies
     top: 0,            // highest used enemy index + 1
-    shards: pool(P.shards, () => ({ alive: false, x: 0, y: 0, val: 0, born: 0 })),
+    shards: pool(P.shards, () => ({ alive: false, x: 0, y: 0, px: 0, py: 0, val: 0, born: 0, pull: 0 })),
     shardTop: 0,
-    shots: pool(P.shots, () => ({ alive: false, x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0, dmg: 0, life: 0, pierce: 0, bounces: 0, last: -1 })),
+    shots: pool(P.shots, () => ({ alive: false, x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0, dmg: 0, life: 0, pierce: 0, last: -1, slot: 0 })),
+    // Bolts of the enemies: slow, they hurt the core.
+    bolts: pool(P.bolts, () => ({ alive: false, x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0, dmg: 0, life: 0, type: 'shooter' })),
     // Light walls of the tracers: a ring buffer of segments, each burns until tick `until`.
     walls: pool(P.walls, () => ({ until: 0, born: 0, x1: 0, y1: 0, x2: 0, y2: 0, dmg: 0, slot: 0 })),
     wallAt: 0,
+    marks: pool(P.marks, () => ({ alive: false, x: 0, y: 0, type: 'runner', n: 1, at: 0, born: 0 })), // announced arrivals
     spawns: [],        // planned arrivals of the running wave, sorted by tick
-    flocks: 0,         // flocks called in this wave (ids for `grp`)
     spawnAt: 0,
     waveTick: 0,
+    endTick: 0,        // the wave ends here
     dropScale: 1,
-    m: {},             // effect deltas from the core, boosts and the tree (sim/mods.js)
-    shield: 0,         // core hits the shield still takes this wave
+    m: {},             // sums of all effects (sim/mods.js)
     gunCd: 0,          // Glutkern: ticks until the core fires again
     inset: 0,          // Gegen-Kern: the frame has moved in by this much
-    jams: new Float32Array(24), jamN: 0,        // where the Störer stand (x/y pairs) …
-    jammed: new Uint8Array(CONFIG.slots),      // … and which units they slow right now
-    focus: CONFIG.focus.max,                   // charges for steering (fractions fill up)
-    held: -1, heldFor: 0,                      // id of the unit the finger holds · ticks it has held it
-    pace: 1, clock: 0,                         // share of real time the wave runs at · fraction of the next sim tick
-    pulseCd: 0,                                // ticks until the core pulse is ready again
   };
 }
 
-/** A new unit of `type` with a seeded home position and start angle (the player sees the path before the wave). */
+/** A new unit of `type`. Its place on the field is set at the start of every wave. */
 export function makeUnit(state, type) {
-  const def = CONFIG.units[type];
-  const { w, h } = CONFIG.field;
-  const u = { id: state.nextId++, type, tier: 1, paid: 0, hx: 0, hy: 0, ha: 0, hr: 0,
-    x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0, ang: 0, cd: 0, oa: 0, s: 0, dir: 1, wx: 0, wy: 0, power: 1, spd: 0, hot: false, bank: 0,
-    shotMul: 1, burnMul: 1, rate: 1, orbit: 0, kick: 0 };
+  const u = { id: state.nextId++, type, tier: 1, paid: 0,
+    x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0, ang: 0, cd: 0, oa: 0, ha: 0, dir: 1, wx: 0, wy: 0,
+    power: 1, spd: 0, rate: 1, hot: false };
   equip(u, state.rt ? state.rt.m : {});
-  if (def.path === 'orbit') {
-    u.ha = random(state) * Math.PI * 2; // respaceOrbit() spreads the ring evenly afterwards
-  } else if (def.path === 'line') {
-    // Standard axis: the first shuttle runs west–east, the next north–south, and so on in turn.
-    // Lancers take the two diagonals of the field the same way.
-    const same = state.units.filter(o => o.type === type);
-    const diag = Math.atan2(h, w);
-    const pair = def.diagonal ? [diag, Math.PI - diag] : [0, Math.PI / 2];
-    const onFirst = same.filter(o => Math.abs(o.ha - pair[0]) < 1e-9).length;
-    u.ha = onFirst <= same.length - onFirst ? pair[0] : pair[1];
-
-  } else {
-    const quad = Math.floor(random(state) * 4) * Math.PI / 2;
-    const lo = Math.asin(CONFIG.minSlope), hi = Math.PI / 2 - lo;
-    u.ha = quad + lo + random(state) * (hi - lo);
-    // Homes stay in the upper part of the field: the workshop dock covers the lower third.
-    u.hx = w * (0.15 + 0.7 * random(state));
-    u.hy = h * (0.16 + 0.42 * random(state));
-    // Never close to the core by chance.
-    const d = Math.hypot(u.hx - w / 2, u.hy - h / 2), keep = 210;
-    if (d < keep) { u.hx = w / 2 + ((u.hx - w / 2) / (d || 1)) * keep; u.hy = Math.max(h * 0.1, h / 2 + ((u.hy - h / 2) / (d || 1)) * keep); }
-  }
-  if (def.path === 'eight') u.ha = 0; // the eight lies west–east until the player turns it
-  placeAtHome(u);
   return u;
 }
 
-/**
- * Puts a weaver on its figure of eight at angle `t` (it crosses the core at a quarter turn).
- * The eight lies along the home angle `u.ha` of the unit: 0 = west–east (Leitstand turns it).
- */
-export function eightPoint(u, t) {
-  const def = CONFIG.units[u.type];
-  const { w, h } = CONFIG.field;
-  const ex = Math.cos(t) * def.eightW, ey = Math.sin(t) * Math.cos(t) * def.eightH * 2;
-  const c = Math.cos(u.ha), s = Math.sin(u.ha);
-  u.x = w / 2 + ex * c - ey * s;
-  u.y = h / 2 + ex * s + ey * c;
-  u.ang = Math.atan2(Math.cos(2 * t) * def.eightH * 2, -Math.sin(t) * def.eightW) + u.ha;
-}
-
-/** Half length of a line path: from the core along the axis to the frame. */
-export function lineReach(u, inset = 0) {
-  const def = CONFIG.units[u.type];
-  const { w, h } = CONFIG.field;
-  const c = Math.abs(Math.cos(u.ha)), s = Math.abs(Math.sin(u.ha));
-  return Math.min(c > 1e-9 ? (w / 2 - def.r - inset) / c : Infinity, s > 1e-9 ? (h / 2 - def.r - inset) / s : Infinity);
-}
-
-/** Sets the values of a unit from its tier and the effect table `m` (sim/mods.js). */
+/** Sets the values of a unit from its tier and the effect sums `m` (sim/mods.js). */
 export function equip(u, m) {
+  const def = CONFIG.units[u.type], speed = 1 + (m.speed || 0) + (m[`speed@${def.path}`] || 0);
+  u.power = CONFIG.tier.power[u.tier - 1] * Math.max(0.1, 1 + (m.dmg || 0) + (m[`dmg@${def.path}`] || 0));
+  u.spd = def.speed * CONFIG.tier.speed[u.tier - 1] * Math.max(0.2, speed);
+  u.rate = Math.max(0.2, speed); // unit speed: they fly faster and fire more often
+}
+
+/** Puts a weaver on its figure of eight around (cx, cy) at angle `t` (it crosses the core at a quarter turn). */
+export function eightPoint(u, t, cx, cy) {
   const def = CONFIG.units[u.type];
-  // Deltas for all units and for the kind of path add up.
-  const dmg = 1 + (m['dmg.all'] || 0) + (m[`dmg@${def.path}`] || 0), spd = 1 + (m['speed.all'] || 0) + (m[`speed@${def.path}`] || 0);
-  u.power = CONFIG.tier.power[u.tier - 1] * Math.max(0.1, dmg);
-  u.spd = def.speed * CONFIG.tier.speed[u.tier - 1] * Math.max(0.2, spd);
-  u.shotMul = Math.max(0.1, 1 + (m.shot || 0));
-  u.burnMul = Math.max(0.1, 1 + (m.burn || 0));
-  u.rate = Math.max(0.2, 1 + (m.rate || 0));
+  u.x = cx + Math.cos(t) * def.eightW;
+  u.y = cy + Math.sin(2 * t) * def.eightH;
+  u.ang = Math.atan2(Math.cos(2 * t) * def.eightH * 2, -Math.sin(t) * def.eightW);
 }
 
-/** Puts a unit on its start point (before every wave and in the workshop). */
-export function placeAtHome(u) {
-  const def = CONFIG.units[u.type];
-  const { w, h } = CONFIG.field;
-  u.dir = 1;
-  u.orbit = def.orbit ? u.hr || def.orbit : 0; // the player may set the circle (u.hr), a wave may change it for a while
-  if (def.path === 'orbit') {
-    u.oa = u.ha;
-    u.x = w / 2 + Math.cos(u.ha) * u.orbit;
-    u.y = h / 2 + Math.sin(u.ha) * u.orbit;
-    u.ang = u.ha + Math.PI / 2;
-  } else if (def.path === 'line') {
-    // Starts at the upper end of its axis (the workshop dock covers the lower third).
-    u.dir = Math.sin(u.ha) > 0 ? 1 : -1;
-    u.s = -u.dir * lineReach(u);
-    u.x = w / 2 + Math.cos(u.ha) * u.s;
-    u.y = h / 2 + Math.sin(u.ha) * u.s;
-    u.ang = u.dir > 0 ? u.ha : u.ha + Math.PI;
-  } else if (def.path === 'eight') {
-    u.oa = 0;
-    eightPoint(u, 0);
-  } else {
-    u.x = u.hx; u.y = u.hy; u.ang = u.ha;
-  }
-  u.vx = Math.cos(u.ang) * u.spd;
-  u.vy = Math.sin(u.ang) * u.spd;
-  u.px = u.wx = u.x; u.py = u.wy = u.y; u.cd = 0; u.hot = false; u.kick = 0;
+/** Start of a wave: unit `i` of `n` stands around the core. */
+export function placeUnit(u, i, n, me) {
+  const def = CONFIG.units[u.type], a = -Math.PI / 2 + (i / Math.max(1, n)) * Math.PI * 2 + 0.6;
+  const d = def.orbit || (def.path === 'bounce' ? 60 : 40);
+  u.oa = def.path === 'eight' ? Math.PI / 2 : def.path === 'lunge' ? 0 : a;
+  u.ha = u.ang = a; u.dir = 1; u.cd = 0; u.hot = false;
+  u.x = me.x + Math.cos(a) * d; u.y = me.y + Math.sin(a) * d;
+  if (def.path === 'lunge' || def.path === 'eight') { u.x = me.x; u.y = me.y; }
+  u.vx = Math.cos(a) * u.spd; u.vy = Math.sin(a) * u.spd;
+  u.px = u.wx = u.x; u.py = u.wy = u.y;
 }
 
-/** Counters of a run. `leak` = damage at the core by the section of the frame the enemy came from, `by` = by enemy type. */
-export function newStats() {
-  return { kills: 0, collected: 0, hitsFrom: [0, 0, 0, 0], leak: new Array(4 * CONFIG.leakParts).fill(0), by: {}, flicks: 0 };
-}
-
-/** The first run opens its parts one by one: `what` is a key of CONFIG.intro. Every later run has everything. */
-export function unlocked(state, what) {
-  return !state.intro || state.wave >= CONFIG.intro[what];
-}
+/** Counters of a run. `by` = damage at the core by enemy type. */
+export function newStats() { return { kills: 0, collected: 0, by: {} }; }
 
 /** Unit slots of the run (the core "Bankhaus" has fewer). */
 export function slotCount(state) { return CONFIG.cores[state.kind].slots || CONFIG.slots; }
 
+/** Puts a unit on the board: one of a kind, a second one makes it a star stronger. Returns the unit. */
+export function addUnit(state, type) {
+  const twin = state.units.find(u => u.type === type);
+  if (twin) { twin.tier = Math.min(CONFIG.tier.max, twin.tier + 1); return twin; }
+  const u = makeUnit(state, type);
+  state.units.push(u);
+  return u;
+}
+
 /** A new run. `core` = id in CONFIG.cores, `danger` = 0–5. Both are plain data on the state, so a run plays the same from its save. */
-export function createState(seed = 1, { demo = false, core = 'prisma', danger = 0, intro = false } = {}) {
+export function createState(seed = 1, { demo = false, core = 'prisma', danger = 0 } = {}) {
   const state = {
     saveVersion: SAVE_VERSION,
     seed, rng: seedRng(Math.imul(seed, 0x9e3779b1) ^ 0x85ebca6b), // small seeds must not give similar runs
     phase: 'shop',           // shop | wave | won | lost
     wave: 1,
     kind: core, danger,
-    intro,                   // the first run ever: parts of the game open wave by wave (CONFIG.intro)
     endless: false,          // the player went on after wave 20
     booked: false,           // the end of this run is counted in the lasting progress (sim/meta.js)
     light: CONFIG.start.light,
     core: { hp: CONFIG.core.hp, maxHp: CONFIG.core.hp },
     units: [], nextId: 1,
-    modules: [],             // boosts: { id }
-    xp: 0, level: 0,         // collected light is experience; every level gives one point …
-    points: 0,               // … to spend in the tree
-    tree: {},                // taken tree nodes: id -> 1
-    revived: false,          // boost "Letztes Licht" has saved the core once
+    items: [],               // ids of the items bought, in order
     shop: { offers: [], rerolls: 0 },
-    // What the last wave brought (shown in the workshop).
-    last: null,
+    last: null,              // what the last wave brought (shown in the shop)
     stats: newStats(),
     demo,
   };
   state.rt = createRuntime();
   recalc(state);
-  for (const type of CONFIG.cores[core].start || [CONFIG.start.unit]) state.units.push(makeUnit(state, type));
+  for (const type of CONFIG.cores[core].start || [CONFIG.start.unit]) addUnit(state, type);
   recalc(state);
   rollShop(state);
   return state;

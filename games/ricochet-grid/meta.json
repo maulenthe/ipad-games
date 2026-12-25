@@ -1,7 +1,7 @@
 {
   "slug": "ricochet-grid",
   "title": "Ricochet Grid",
-  "tagline": "Verteidige den Kern mit Licht-Einheiten, die über das Gitter jagen und am Rand abprallen.",
-  "version": "0.15.0",
-  "status": "Spielbar – Fokus-Spiel (v0.12: eine Werkstatt, Sterne, ein Baum, alle Einheiten lenkbar)"
+  "tagline": "Lauf als leuchtender Kern durch die Gegnermassen, deine Licht-Einheiten kämpfen um dich herum.",
+  "version": "0.16.0",
+  "status": "Spielbar – Fokus-Spiel (v0.16: Du bist der Kern)"
 }

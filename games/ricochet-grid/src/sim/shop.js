@@ -1,7 +1,7 @@
-// The workshop: offers (units and boosts), prices, buying, stars, selling.
+// The shop after a wave: four offers (units and items), prices, buying, stars, selling.
 import { CONFIG } from '../config.js';
 import { random } from '../engine/rng.js';
-import { makeUnit, placeAtHome, slotCount, unlocked } from './state.js';
+import { addUnit, slotCount } from './state.js';
 import { recalc } from './mods.js';
 
 const MAX = CONFIG.tier.max;
@@ -11,113 +11,68 @@ function inflate(state, price) {
   return Math.round(price * (1 + CONFIG.economy.inflation * (state.wave - 1)) * dear);
 }
 
-const pools = new Map();
-/** Unit types the shop of a core draws from: banned types are out, favoured types are in several times. */
-function unitPool(kind) {
-  if (!pools.has(kind)) {
-    const core = CONFIG.cores[kind], list = [];
-    for (const t of Object.keys(CONFIG.units)) {
-      if (core.ban && core.ban.includes(t)) continue;
-      for (let n = (core.bias && core.bias[t]) || 1; n > 0; n--) list.push(t);
-    }
-    pools.set(kind, list);
+export function owned(state, type) { return state.units.find(u => u.type === type); }
+
+/** Unit types worth offering: on a full board only stars for units the player owns; favoured types are in several times. */
+function unitPool(state) {
+  const core = CONFIG.cores[state.kind], full = state.units.length >= slotCount(state), list = [];
+  for (const t of Object.keys(CONFIG.units)) {
+    const u = owned(state, t);
+    if ((core.ban && core.ban.includes(t)) || (u ? u.tier >= MAX : full)) continue;
+    for (let n = (core.bias && core.bias[t]) || 1; n > 0; n--) list.push(t);
   }
-  return pools.get(kind);
+  return list;
 }
-
-/** The guided first offers, fitted to the core: its own start unit as the twin, no banned type. */
-function firstOffer(state, i) {
-  const core = CONFIG.cores[state.kind], t = CONFIG.start.offers[i];
-  if (!t) return null;
-  if (core.ban && core.ban.includes(t)) return core.swap;
-  return t === CONFIG.start.unit && core.start ? core.start[0] : t;
-}
-
-/** The unit a bought `type` would make stronger (the weakest one of that type below ★★★★), or undefined. */
-export function starTarget(state, type) {
-  let target;
-  for (const u of state.units) if (u.type === type && u.tier < MAX && (!target || u.tier < target.tier)) target = u;
-  return target;
-}
-
-export function owned(state, type) { return state.units.some(u => u.type === type); }
 
 /** Price of a unit type now: a new unit costs its price, one more star costs the price times the star factor. */
 export function priceOf(state, type) {
-  const twin = starTarget(state, type);
-  return inflate(state, CONFIG.units[type].price * (twin ? CONFIG.tier.cost[twin.tier - 1] : 1));
+  const u = owned(state, type);
+  return inflate(state, CONFIG.units[type].price * (u ? CONFIG.tier.cost[Math.min(MAX - 1, u.tier) - 1] : 1));
 }
 
-export function rerollCost(state) {
-  return CONFIG.shop.rerollBase + CONFIG.shop.rerollStep * state.shop.rerolls;
-}
-
+export function rerollCost(state) { return CONFIG.shop.rerollBase + CONFIG.shop.rerollStep * state.shop.rerolls; }
 export function sellValue(unit) { return Math.floor(unit.paid * CONFIG.economy.sellShare); }
 
-/** A random entry of `list` that is not on offer yet (`used`); undefined when every one is. */
-function pickNew(state, list, used) {
+function pick(state, list, used) {
   const left = list.filter(t => !used.includes(t));
   return left.length ? left[Math.floor(random(state) * left.length)] : undefined;
 }
 
-function moduleIds(state) {
-  return Object.keys(CONFIG.modules).filter(id => { const d = CONFIG.modules[id];
-    return !(d.once && state.modules.some(m => m.id === id)) && state.wave >= (d.from || 0); });
-}
-
-/** Fills the offers. Random offers are all different (the guided first shop may show its twin twice). */
+/** Fills the offers, all different: the first is a unit, the last an item, the two between are drawn. The first shop is a set one. */
 export function rollShop(state) {
-  const types = unitPool(state.kind), offers = state.shop.offers, used = [];
-  offers.length = CONFIG.shop.offers;
-  for (let i = 0; i < offers.length; i++) {
-    // The first shop the player sees is a guided one (in the first run it opens one wave later).
-    const fixed = state.wave === (state.intro ? CONFIG.intro.shop : 1) && state.shop.rerolls === 0 && firstOffer(state, i);
-    const id = !fixed && unlocked(state, 'mods') && random(state) < CONFIG.shop.moduleShare && pickNew(state, moduleIds(state), used);
-    if (id) {
-      offers[i] = { kind: 'mod', type: id, price: inflate(state, CONFIG.modules[id].price), sold: false };
-    } else {
-      offers[i] = { kind: 'unit', type: fixed || pickNew(state, types, used) || types[0], price: 0, sold: false };
+  const units = unitPool(state), items = Object.keys(CONFIG.items), used = [], n = CONFIG.shop.offers, core = CONFIG.cores[state.kind];
+  state.shop.offers = Array.from({ length: n }, (_, i) => {
+    let type = state.wave === 2 && !state.shop.rerolls ? CONFIG.start.offers[i] : undefined;
+    if (type && core.ban && core.ban.includes(type)) type = core.swap === CONFIG.start.offers[2] ? 'weaver' : core.swap;
+    if (!type) {
+      const item = i === n - 1 || (i > 0 && random(state) < CONFIG.shop.itemShare);
+      type = (!item && pick(state, units, used)) || pick(state, items, used);
     }
-    used.push(offers[i].type);
-  }
-  repriceShop(state);
-}
-
-/** Unit offers cost what one more star costs right now (buying the first of two equal offers makes the second dearer). */
-export function repriceShop(state) {
-  for (const o of state.shop.offers) if (o.kind === 'unit' && !o.sold) o.price = priceOf(state, o.type);
-}
-
-/** Units on the same circle keep even distance on it. */
-export function respaceOrbit(state) {
-  const rings = new Map();
-  for (const u of state.units) {
-    if (CONFIG.units[u.type].path !== 'orbit') continue;
-    const key = Math.round(u.orbit);
-    if (!rings.has(key)) rings.set(key, []);
-    rings.get(key).push(u);
-  }
-  for (const ring of rings.values()) ring.forEach((u, i) => { u.ha = ring[0].ha + (Math.PI * 2 * i) / ring.length; placeAtHome(u); });
+    used.push(type);
+    return CONFIG.units[type] ? { kind: 'unit', type, price: priceOf(state, type), sold: false }
+      : { kind: 'item', type, price: inflate(state, CONFIG.items[type].price), sold: false };
+  });
 }
 
 /** Why the board cannot take an offer, whatever the light: 'slots' (no free slot), 'done' (★★★★ reached) or ''. */
 export function boardBlock(state, offer) {
   if (offer.kind !== 'unit') return '';
-  if (owned(state, offer.type)) return starTarget(state, offer.type) ? '' : 'done';
+  const u = owned(state, offer.type);
+  if (u) return u.tier < MAX ? '' : 'done';
   return state.units.length < slotCount(state) ? '' : 'slots';
 }
 
 export function canBuy(state, i) {
   const offer = state.shop.offers[i];
-  return !!offer && !offer.sold && state.light >= offer.price && !boardBlock(state, offer) && unlocked(state, 'shop');
+  return !!offer && !offer.sold && state.light >= offer.price && !boardBlock(state, offer);
 }
 
-/** Number of the main value of a unit type at `tier` stars (for before → after in the card detail). */
-export function powerOf(type, tier) {
+/** Main number of a unit type at `tier` stars with the player's damage (anchor: how much it slows). */
+export function powerOf(state, type, tier) {
   const def = CONFIG.units[type];
   if (def.slow) return `${Math.round(def.slow[tier - 1] * 100)} %`;
-  const base = def.ram || def.shot || def.burn || def.pulse || def.cut;
-  return Math.round(base * CONFIG.tier.power[tier - 1]);
+  const m = state.rt.m, dmg = Math.max(0.1, 1 + (m.dmg || 0) + (m[`dmg@${def.path}`] || 0));
+  return Math.round((def.ram || def.shot || def.burn || def.pulse || def.cut) * CONFIG.tier.power[tier - 1] * dmg);
 }
 
 export function buy(state, i) {
@@ -125,18 +80,9 @@ export function buy(state, i) {
   const offer = state.shop.offers[i];
   state.light -= offer.price;
   offer.sold = true;
-  if (offer.kind === 'mod') state.modules.push({ id: offer.type });
-  else {
-    const twin = starTarget(state, offer.type);
-    if (twin) { twin.tier++; twin.paid += offer.price; } else {
-      const unit = makeUnit(state, offer.type);
-      unit.paid = offer.price;
-      state.units.push(unit);
-    }
-    respaceOrbit(state);
-  }
+  if (offer.kind === 'item') state.items.push(offer.type);
+  else addUnit(state, offer.type).paid += offer.price;
   recalc(state);
-  repriceShop(state);
   return true;
 }
 
@@ -145,15 +91,13 @@ export function sell(state, id) {
   if (at < 0 || state.units.length < 2) return false; // the last unit stays
   state.light += sellValue(state.units[at]);
   state.units.splice(at, 1);
-  respaceOrbit(state);
-  recalc(state);
-  repriceShop(state);
+  for (const o of state.shop.offers) if (o.kind === 'unit' && !o.sold) o.price = priceOf(state, o.type);
   return true;
 }
 
 export function reroll(state) {
   const cost = rerollCost(state);
-  if (state.light < cost || !unlocked(state, 'shop')) return false;
+  if (state.light < cost) return false;
   state.light -= cost;
   state.shop.rerolls++;
   rollShop(state);

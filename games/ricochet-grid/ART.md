@@ -1,6 +1,6 @@
 # Ricochet Grid – Art Direction (verbindlich)
 
-Stand 20.12.2026 (CEO). Wunsch von Mauritz: schlicht, anspruchsvoll, „durchdesigned“, Neon-Linien auf dunklem Gitter wie in einem Lichtrenner-Film. Wir zitieren kein fremdes Werk: keine Namen, keine Figuren, keine Logos. Diese Datei ist das Design-System. Wer UI baut, lädt zusätzlich die Skills `frontend-design` und `game-feel`; bei Widerspruch gilt diese Datei.
+Stand 25.12.2026 (v0.16: Farbe und Form je Typ). Wunsch von Mauritz: schlicht, anspruchsvoll, „durchdesigned“, Neon-Linien auf dunklem Gitter wie in einem Lichtrenner-Film. Wir zitieren kein fremdes Werk: keine Namen, keine Figuren, keine Logos. Diese Datei ist das Design-System. Wer UI baut, lädt zusätzlich die Skills `frontend-design` und `game-feel`; bei Widerspruch gilt diese Datei.
 
 ## Leitbild: „Licht auf Glas“
 
@@ -8,7 +8,7 @@ Der Bildschirm ist eine schwarze Glasplatte. Alles, was lebt, ist eine Linie aus
 
 Drei Prüfsätze für jedes Element:
 1. **Linie statt Fläche.** Lässt es sich als Kontur zeichnen? Dann als Kontur.
-2. **Eine Farbe, eine Bedeutung.** Cyan = meins. Orange = Gefahr. Gold = Licht (Währung). Weiß = heiß (Kern, Treffer, Auswahl).
+2. **Eine Farbe, eine Bedeutung.** Orange = Gefahr. Gold = Licht (Währung). Weiß-Cyan = du (Kern, Auswahl, UI). Kalte Neonfarben = deine Einheiten, je Typ eine.
 3. **Weniger.** Was der Spieler in dieser Sekunde nicht braucht, ist unsichtbar.
 
 ## Farben (Tokens in `src/theme.js` und als CSS-Variablen in `style.css`)
@@ -19,7 +19,8 @@ Drei Prüfsätze für jedes Element:
 | `--void-2` | `#0a101a` | Flächen von Panels (mit 78 % Deckkraft) |
 | `--grid` | `#0f1d2e` | feine Gitterlinien (1 px) |
 | `--grid-hi` | `#1a3552` | jede fünfte Gitterlinie |
-| `--ion` | `#5cf2ff` | meine Einheiten, Spuren, aktive UI |
+| `--ion` | `#5cf2ff` | Kern, Lebensring, aktive UI |
+| `--u-<typ>` | siehe unten | Einheiten: Zeichen, Spur, Name und Linie der Karte |
 | `--ion-hot` | `#eaffff` | Kern der Linie, Kern, Auswahl |
 | `--ion-dim` | `#1f6f80` | Bahn-Vorschau, inaktive UI-Linien |
 | `--ember` | `#ff7a1a` | Gegner, Schaden am Kern, Warnung |
@@ -29,8 +30,9 @@ Drei Prüfsätze für jedes Element:
 | `--ink` | `#cfe9f2` | Text |
 | `--ink-dim` | `#6f8a99` | Nebentext, Einheiten von Zahlen |
 
-- Auf dem Spielfeld leuchten nie mehr als diese drei Farbfamilien zugleich: Ion, Ember, Volt. Rose nur für Elite und Boss.
-- Karten im Shop: neue Einheit = Linie `--ion-dim`, Stern für eine eigene Einheit und Verstärkung = `--ion`, gewählt = `--ion-hot`. Keine farbigen Flächen.
+- **Einheiten-Farben** (`THEME.unit` = `--u-…`): Läufer `#35e2ff`, Orbiter `#4dff88`, Schütze `#5b8cff`, Pendler `#9dff2e`, Spurleger `#a865ff`, Pulsar `#f58bff`, Weber `#f1f6ff`, Anker `#16cfa6`. Nie Orange, Rot, Rosa oder Gold: Ein Test misst den Abstand.
+- Rose nur für Elite und Boss.
+- Karten im Shop: Name und Linie unter der Vorschau in der Farbe der Einheit, gewählt = `--ion-hot`. Gegenstände in `--ink` mit Cyan-Zeichen. In der Werte-Liste: besser = `--ion`, schlechter = `--ember`.
 - Kontrast: Text `--ink` auf `--void-2` ≥ 7:1. Preise in `--volt`, zu teuer = `--ink-dim` mit Strich.
 
 ## Schrift
@@ -44,19 +46,19 @@ Drei Prüfsätze für jedes Element:
 
 - **Panels:** `--void-2` mit 78 % Deckkraft und `backdrop-filter: blur(10px)`, Haarlinie 1 px in `--ion` mit 35 % Deckkraft. **Abgeschrägte Ecken** (10 px Fase über `clip-path`) statt Rundungen. Oben links eine 24 px lange helle Akzentlinie (`--ion`), sonst kein Schmuck.
 - **Knöpfe:** Kontur 1 px `--ion`, Text `--ion`, Fase 6 px. Gedrückt: gefüllt `--ion`, Text `--void`. Hauptknopf („Welle starten“): gefüllt `--ion-hot`, Text `--void`, leiser Puls der Kontur (2 s).
-- **Karten im Shop:** hochkant, oben ein Mini-Feld (48 px hoch), in dem die Einheit auf ihrer Bahn läuft (★★ größer und heller; Verstärkung: ihr Zeichen), darunter Name, ein Satz Wirkung, unten Preis. Keine Marken. Vorher → Nachher (Sterne, Zahl) erst nach Tipp, in der Leiste über der Werkstatt.
-- **Icons:** nur Linien, 2 px Strich, runde Enden, aus 24 px-Raster. Jede Einheit hat ein **Zeichen** (Glyph), das im Feld und im Shop gleich aussieht: Läufer = spitzes Dreieck, Spurleger = Dreieck mit Doppelstrich, Schütze = Raute mit Punkt, Orbiter = Ring, Pulsar = Doppelring, Pendler = Doppelpfeil, Weber = liegende Acht, Anker = Quadrat auf der Spitze. Sterne ★★–★★★★: in der Werkstatt als Zeichen „★“ unter dem Platz, im Feld 1–3 kurze Striche unter dem Zeichen.
+- **Karten im Shop:** hochkant, oben ein Mini-Feld, in dem die Einheit am Kern gegen Gegner arbeitet (Gegenstand: großes Zeichen), darunter Name mit Sternen, ein Satz, eine Zahl, Preis. Gewählt: Der Preis wird zum Kauf-Knopf. Keine Marken.
+- **Icons:** nur Linien, 2 px Strich, runde Enden, aus 24 px-Raster. Jede Einheit hat ein **Zeichen** (Glyph), das im Feld und im Shop gleich aussieht: Läufer = Pfeilspitze mit Kerbe, Orbiter = Sägeblatt, Schütze = Geschütz mit Rohr, Pendler = Doppelpfeil, Spurleger = breiter Winkel, Pulsar = Doppelring, Weber = liegende Acht, Anker = Raute mit Kreuz. Der Körper ist dunkel mit einem Hauch der Farbe, damit die Silhouette vor Spuren steht. Sterne: 1–3 kurze Striche unter dem Zeichen.
 - **Abstände:** 8-px-Raster. Panels 16 px innen, Karten 12 px, Abstand zwischen Karten 12 px. Viel Luft: Ein Bildschirm ist höchstens zu zwei Dritteln gefüllt.
 
 ## Spielfeld
 
-- **Grund:** `--void`. Gitter 40 px in `--grid`, jede fünfte Linie `--grid-hi`. Um den Kern ein weicher Lichthof (radial, `--ion` 10 % → 0 %), zum Rand eine leichte Vignette. Das Gitter wird einmal in ein Offscreen-Canvas gezeichnet.
+- **Grund:** `--void`. Gitter 40 px in `--grid`, jede fünfte Linie `--grid-hi`. Der weiche Lichthof wandert mit dem Kern, zum Rand eine leichte Vignette. Das Gitter wird einmal in ein Offscreen-Canvas gezeichnet.
 - **Rahmen:** Der Bildschirmrand ist eine feine Lichtlinie (`--ion-dim`). **Wo eine Einheit abprallt, leuchtet der Rahmen dort auf** und eine kleine Welle läuft 120 px weit nach beiden Seiten den Rand entlang (200 ms). Das ist das Markenzeichen.
-- **Kern:** Sechseck-Kontur in `--ion-hot`, innen ein ruhiger Puls (Atem, 3 s). Integrität als Ring aus Segmenten um den Kern. Schaden: Segment springt auf `--ember`, zerbricht in Splitter.
-- **Einheiten:** Zeichen als Kontur in `--ion`, heller Kern-Strich `--ion-hot`, Größe 22–28 px. Dahinter eine **Spur**: Linie, die über 0,6 s von 60 % auf 0 % Deckkraft fällt. Spurleger: Spur bleibt als stehende Lichtwand (2 px, flackert in den letzten 20 % ihrer Dauer).
-- **Gegner:** Konturen in `--ember`: Läufer = kleines Dreieck, Brocken = dickes Sechseck, Schwarm = Ring aus kleinen Punkten, verbunden zu einer weichen Schleife (ein Verband, eine Form), Teiler = zwei verbundene Rauten, Schildträger = Bogen vor einem Punkt, Löscher = Kreis mit Strich. Sie drehen sich langsam oder „atmen“; sie stehen nie starr. **Gefahr nach Nähe (v0.15):** am Rand leise (42 % Deckkraft), nahe am Kern voll; Rose (Elite, Boss) immer voll. Zähe Arten zeigen nach dem ersten Treffer ihr Rest-Leben als Bogen; ein Boss zusätzlich als rosa Linie unten. Unter der Kern-Zahl kein Gegner in voller Stärke.
-- **Licht-Splitter:** kleine Rauten in `--volt`, funkeln, fliegen beim Einsammeln in einer Kurve zur Einheit und dann als Zahl zum Zähler.
-- **Bahn-Vorschau (Werkstatt):** gestrichelte Linie in `--ion-dim`, die ersten 3 Abpraller, an jedem Abprall ein kleiner Punkt.
+- **Kern (du):** gefülltes Sechseck in `--ion-hot`, neigt sich in die Laufrichtung, kurzer weißer Schweif, kleiner Winkel zeigt die Richtung. Leben als Ring (unter 30 % `--ember`). Gestrichelter Goldkreis = Sammelradius. Treffer: Aufblitzen in `--ember`, Stoßring, danach Blinken, solange er unverwundbar ist. Licht nimmt er mit kurzem Gold-Blitz auf.
+- **Einheiten:** Zeichen in ihrer Farbe, liegen immer oben und addieren sich nicht auf. Spur je Typ: Läufer langes Band, Orbiter kurzer Bogen, Pendler zwei Schienen, Spurleger stehende Wand, Pulsar Punkte, Weber Faden zum Kern, Schütze Schüsse, Anker Kreis.
+- **Gegner:** Konturen in `--ember` mit dunklem Körper: Jäger = Dreieck, Schwarm = kleine Ringe, Brocken = dickes Sechseck, Teiler = zwei Rauten, Stürmer = Pfeil mit Balken, Werfer = offener Ring mit Kugel. **Ankündigung:** Kreuz mit Ring, der sich schließt. Stürmer und Rammbock zeigen ihre Bahn als Band, das sich füllt. Werfer und Elite schwellen vor dem Wurf an. Kugeln: weiß-orange Punkte. Ferne Gegner sind etwas leiser (78 %). Boss: rosa Lebenslinie unten.
+- **Licht:** kleine Rauten in `--volt`, funkeln, blinken vor dem Verlöschen, fliegen zum Kern.
+- **Stick:** dünner Ring und Punkt unter dem Finger, nur solange er liegt. Liegt der Finger auf dem Kern, zeigt ein heller Ring, wo er ist.
 
 ## Glühen ohne teure Filter (Pflicht)
 
@@ -67,11 +69,12 @@ Drei Prüfsätze für jedes Element:
 ## Bewegung und Rückmeldung (mit Skill `game-feel`)
 
 - UI: nur `transform` und `opacity`. Einblenden 180 ms `cubic-bezier(.2,.8,.2,1)`, Ausblenden 120 ms. Shop-Karten kommen versetzt (40 ms). Alles ist unterbrechbar.
-- Kauf: Karte fliegt in 220 ms zu ihrem Platz, der Platz blitzt weiß. Verschmelzen: zwei Zeichen ziehen ineinander, ein Ring läuft nach außen, die Stufen-Striche zählen hoch.
+- Kauf: Karte fliegt in 220 ms zu ihrem Platz, der Platz blitzt weiß. 
 - Treffer: 60 ms weißer Blitz am Gegner. Tod: 6–10 Linien-Splitter fliegen in Laufrichtung der Einheit weg (300 ms).
 - Kern getroffen: Rahmen blitzt `--ember`, Bild ruckt höchstens 6 px für 120 ms. Boss stirbt: 90 ms Stillstand, dann eine Gitter-Welle vom Boss aus.
 - Wellen-Start: Ein Lichtring läuft vom Kern über das Gitter (500 ms), die Zahl der Welle steht 1 s groß und dünn in der Mitte.
-- Grenze: nie mehr als 400 Partikel. Bei 2× Tempo halbe Partikelzahl.
+- Kein Stillstand und kein Ruck durch eigene Treffer, während der Spieler läuft (nur wenn ein Boss fällt).
+- Grenze: nie mehr als 400 Partikel.
 
 ## Titelbild und Icon
 
@@ -82,6 +85,6 @@ Drei Prüfsätze für jedes Element:
 ## Prüfliste vor jedem Push mit sichtbarer Änderung
 
 1. Screenshot 1180 × 820: Sieht das Standbild wie ein Poster aus? Gibt es eine gefüllte Fläche oder eine Rundung, die nicht hierher gehört?
-2. Zähle Farben im Feld: Ion, Ember, Volt (+ Rose nur bei Elite/Boss).
-3. Zähle Wörter im Bild: Welle höchstens 12, Werkstatt höchstens 60.
+2. Decke die Namen ab: Erkennst du jede Einheit an Farbe und Form? Ist alles Orange ein Gegner?
+3. Zähle Wörter im Bild: Welle höchstens 12, Shop höchstens 40.
 4. Jedes Tap-Ziel ≥ 44 px. Jede Wahl zeigt Preis und Vorher → Nachher.

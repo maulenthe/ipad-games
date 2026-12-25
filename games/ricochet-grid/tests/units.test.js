@@ -1,198 +1,93 @@
+// What each unit type does around the moving core.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
-import { createState, makeUnit, placeAtHome } from '../src/sim/state.js';
-import { applyAction } from '../src/sim/actions.js';
-import { step, beginWave } from '../src/sim/step.js';
-import { setEmitter } from '../src/sim/events.js';
-import { powerOf, priceOf, respaceOrbit } from '../src/sim/shop.js';
+import { THEME } from '../src/theme.js';
+import { UNIT_GLYPH } from '../src/glyphs.js';
+import { createState, addUnit, placeUnit } from '../src/sim/state.js';
 import { recalc } from '../src/sim/mods.js';
-import { serialize, deserialize } from '../src/sim/save-format.js';
-import { hurt, spawnAt } from '../src/sim/enemies.js';
-import { dropScale, waveDef } from '../src/sim/waves.js';
+import { applyAction } from '../src/sim/actions.js';
+import { beginWave, step } from '../src/sim/step.js';
+import { spawnAt } from '../src/sim/enemies.js';
 
-const { w: W, h: H } = CONFIG.field;
-
-function arena(types) {
-  const s = createState(5);
+/** A wave with one unit of `type`; enemies placed by hand stand still. */
+function lone(type, tier = 1) {
+  const s = createState(3);
   s.units = [];
-  for (const t of types) s.units.push(makeUnit(s, t));
-  respaceOrbit(s);
-  recalc(s);
-  beginWave(s);
-  s.rt.spawns = [{ tick: 1e9, type: 'runner', edge: 0, t: 0.5 }];
-  return s;
+  const u = addUnit(s, type); u.tier = tier;
+  recalc(s); beginWave(s);
+  s.rt.spawns = [];
+  return { s, u, me: s.rt.me, foe: (dx, dy, kind = 'brute') => { const e = spawnAt(s, kind, s.rt.me.x + dx, s.rt.me.y + dy); e.speed = 0; e.hp = e.maxHp = 1e6; return e; } };
 }
-function addEnemy(s, type, x, y, hp) {
-  const e = s.rt.enemies[s.rt.top++];
-  const def = CONFIG.enemies[type];
-  Object.assign(e, { alive: true, type, x, y, px: x, py: y, hp: hp ?? def.hp, maxHp: hp ?? def.hp, speed: 0, r: def.r, edge: 3, flash: 0, dx: 1, dy: 0 });
-  e.hitAt.fill(-9999);
-  s.rt.alive++;
-  return e;
-}
-/** Puts the offer `type` on the table at slot 0 for a price of 1. */
-function offer(s, type) { s.shop.offers[0] = { kind: 'unit', type, price: 1, sold: false }; }
+const run = (s, n, each) => { for (let i = 0; i < n; i++) { step(s); if (each) each(i); } };
+const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
-test('stars: buying a unit the player owns makes it one star stronger, up to ★★★★ – also with all slots full', () => {
-  const s = createState(2);
-  s.light = 500;
-  s.units = [];
-  for (const t of ['runner', 'orbiter', 'gunner', 'shuttle', 'tracer', 'pulsar']) s.units.push(makeUnit(s, t));
-  s.shop.offers[0] = { kind: 'unit', type: 'weaver', price: 1, sold: false };
-  assert.equal(applyAction(s, { type: 'buy', i: 0 }), false, 'no slot and not owned');
-  const runner = s.units[0], tiers = [], prices = [];
-  for (let n = 0; n < 3; n++) {
-    offer(s, 'runner');
-    prices.push(priceOf(s, 'runner'));
-    assert.ok(applyAction(s, { type: 'buy', i: 0 }));
-    tiers.push(runner.tier);
-  }
-  assert.deepEqual(tiers, [2, 3, 4]);
-  assert.deepEqual(prices, [1, 2, 4].map(k => k * CONFIG.units.runner.price), 'one more star costs one, two, four units');
-  assert.equal(s.units.length, 6);
-  assert.ok(Math.abs(runner.power - CONFIG.tier.power[3]) < 1e-9);
-  assert.equal(runner.paid, 3, 'every star counts for the sale');
-  offer(s, 'runner');
-  assert.equal(applyAction(s, { type: 'buy', i: 0 }), false, '★★★★ is the end');
-  assert.ok(powerOf('runner', 2) > 2 * powerOf('runner', 1), 'a star is worth more than a second unit');
-  for (const type of Object.keys(CONFIG.units)) for (let t = 1; t <= 4; t++) assert.ok(!String(powerOf(type, t)).includes('NaN'), `${type} ${t}`);
+test('bouncers stay inside the frame and pass close by the core wherever it stands', () => {
+  const { s, u, me } = lone('runner');
+  me.x = 260; me.y = 640; placeUnit(u, 0, 1, me);
+  let near = 0, was = false;
+  run(s, 1000, () => {
+    assert.ok(u.x >= 0 && u.y >= 0 && u.x <= CONFIG.field.w && u.y <= CONFIG.field.h);
+    const close = d(u, me) < 130; if (close && !was) near++; was = close;
+  });
+  assert.ok(near >= 8, `${near} passes in 17 s`);
 });
 
-test('the shuttle runs through the core from frame to frame; the first runs west–east, the second north–south', () => {
-  const s = arena(['shuttle', 'shuttle']);
-  const [a, b] = s.units;
-  assert.ok(Math.abs(Math.cos(a.ha)) > 0.99 && Math.abs(Math.sin(b.ha)) > 0.99);
-  let minCore = 1e9, minX = 1e9, maxX = -1e9, bounces = 0;
-  setEmitter((kind, x, y, side, slot) => { if (kind === 'bounce' && slot === 0) { bounces++; assert.ok(side === 1 || side === 3); } });
-  for (let i = 0; i < 400; i++) {
-    step(s);
-    minCore = Math.min(minCore, Math.hypot(a.x - W / 2, a.y - H / 2));
-    minX = Math.min(minX, a.x); maxX = Math.max(maxX, a.x);
-  }
-  setEmitter(null);
-  assert.ok(minCore < 10 && minX < 30 && maxX > W - 30 && bounces >= 3);
-});
-
-test('a wall of light burns an enemy that stands in it, and fades', () => {
-  const s = arena(['tracer']);
-  const u = s.units[0];
-  // The enemy waits a little ahead on the path.
-  const e = addEnemy(s, 'brute', u.x + u.vx * 0.3, u.y + u.vy * 0.3, 1000);
-  for (let i = 0; i < 60; i++) step(s);
-  const afterPass = e.hp;
-  assert.ok(afterPass < 1000, 'burnt while the wall stands');
-  for (let i = 0; i < CONFIG.units.tracer.wallLife * 60 + 30; i++) step(s);
-  const faded = e.hp;
-  for (let i = 0; i < 60; i++) step(s);
-  // The tracer may come back; without a new wall on the enemy nothing burns any more.
-  const near = s.rt.walls.some(wl => wl.until > s.rt.waveTick && Math.hypot((wl.x1 + wl.x2) / 2 - e.x, (wl.y1 + wl.y2) / 2 - e.y) < 60);
-  if (!near) assert.equal(e.hp, faded);
-  assert.ok(faded <= afterPass);
-});
-
-test('the pulsar waits for an enemy, then its shock wave hits everything around it', () => {
-  const s = arena(['pulsar']);
-  const u = s.units[0];
-  for (let i = 0; i < 200; i++) step(s);
-  const a = addEnemy(s, 'brute', u.x + 30, u.y), b = addEnemy(s, 'brute', u.x - 40, u.y + 20);
-  const far = addEnemy(s, 'brute', W / 2, H / 2 + 5);
-  far.speed = 0;
-  step(s);
-  const dmg = CONFIG.units.pulsar.pulse;
-  assert.equal(a.hp, CONFIG.enemies.brute.hp - dmg);
-  assert.equal(b.hp, CONFIG.enemies.brute.hp - dmg);
-  assert.equal(far.hp, CONFIG.enemies.brute.hp);
-});
-
-test('units on the same ring keep even distance, rings do not disturb each other', () => {
-  const s = arena(['orbiter', 'pulsar', 'orbiter', 'orbiter']);
-  const ring = s.units.filter(u => u.type === 'orbiter').map(u => u.ha);
-  assert.ok(Math.abs((ring[1] - ring[0]) - (Math.PI * 2) / 3) < 1e-9 && Math.abs((ring[2] - ring[1]) - (Math.PI * 2) / 3) < 1e-9);
-  placeAtHome(s.units[1]);
-  assert.ok(Math.abs(Math.hypot(s.units[1].x - W / 2, s.units[1].y - H / 2) - CONFIG.units.pulsar.orbit) < 1e-6);
-});
-
-test('the weaver crosses the core on its figure of eight; its thread cuts once per pass', () => {
-  const s = arena(['weaver']);
-  const u = s.units[0];
-  let minCore = 1e9, maxX = 0;
-  const e = addEnemy(s, 'brute', W / 2 + 90, H / 2);
-  let hits = 0, last = e.hp;
-  for (let i = 0; i < 900; i++) {
-    step(s);
-    minCore = Math.min(minCore, Math.hypot(u.x - W / 2, u.y - H / 2));
-    maxX = Math.max(maxX, Math.abs(u.x - W / 2));
-    if (e.hp < last) { hits++; assert.equal(last - e.hp, CONFIG.units.weaver.cut); last = e.hp; }
-  }
-  assert.ok(minCore < 12 && maxX > CONFIG.units.weaver.eightW - 2);
-  assert.ok(hits >= 2 && hits < 30, `cuts ${hits}`);
-});
-
-test('the anchor field slows enemies inside it and no one outside', () => {
-  const s = arena(['anchor']);
-  const u = s.units[0];
-  const inside = addEnemy(s, 'runner', u.x + 40, u.y), outside = addEnemy(s, 'runner', u.x + 400 > W ? u.x - 400 : u.x + 400, u.y);
-  inside.speed = outside.speed = 30;
-  const x0 = inside.x, x1 = outside.x;
-  step(s);
-  const keep = 1 - CONFIG.units.anchor.slow[0];
-  assert.ok(Math.abs(Math.abs(inside.x - x0) - (30 / 60) * keep) < 1e-6);
-  assert.ok(Math.abs(Math.abs(outside.x - x1) - 30 / 60) < 1e-6);
-});
-
-test('the Teiler breaks into two halves that walk on', () => {
-  const s = arena([]);
-  const e = addEnemy(s, 'divider', 200, 200);
-  e.dx = 1; e.dy = 0;
-  hurt(s, e, 1e6, 0);
-  const halves = s.rt.enemies.filter(x => x.alive && x.type === 'half');
-  assert.equal(halves.length, 2);
-  assert.equal(s.rt.alive, 2);
-  assert.ok(Math.abs(halves[0].y - halves[1].y) > 10, 'side by side');
-});
-
-test('the Schildträger shrugs off a blow from the front and takes one from behind', () => {
-  const s = arena([]);
-  const e = addEnemy(s, 'shield', 200, H / 2, 1000);
-  e.dx = 1; e.dy = 0; // walks east
-  hurt(s, e, 100, Math.PI); // the blow travels west: head-on
-  assert.ok(Math.abs(e.hp - (1000 - 100 * (1 - CONFIG.enemies.shield.shield))) < 1e-9);
-  hurt(s, e, 100, 0);       // the blow travels east: from behind
-  assert.ok(Math.abs(e.hp - (1000 - 100 * (1 - CONFIG.enemies.shield.shield) - 100)) < 1e-9);
-});
-
-test('the Rammbock charges from frame to frame, strikes the core once per pass and calls a swarm at every stop', () => {
-  const s = arena([]);
-  s.wave = 10;
-  const boss = spawnAt(s, 'ram', 0, H / 2, 3);
-  boss.charges = 9; // late charges aim straight through the core
-  let stops = 0;
-  setEmitter((kind) => { if (kind === 'bossStop') stops++; });
-  for (let i = 0; i < 60 * 18 && stops < 2; i++) step(s);
-  setEmitter(null);
-  assert.equal(stops, 2);
-  assert.equal(CONFIG.core.hp - s.core.hp >= 2 * CONFIG.enemies.ram.hit, true, 'one strike per pass (plus the swarm)');
-  assert.ok(s.rt.enemies.some(x => x.alive && x.type === 'swarm') || s.core.hp < CONFIG.core.hp - 2 * CONFIG.enemies.ram.hit);
-  assert.ok(boss.alive && boss.x >= boss.r - 1e-6 && boss.x <= W - boss.r + 1e-6);
-});
-
-test('light is scarce: big waves drop less per enemy, small waves drop in full', () => {
-  assert.ok(dropScale(1) < 1 && dropScale(1) > 0.7, 'wave 1 brings many weak enemies for about the same light');
-  const b = CONFIG.economy.budget;
-  for (const wave of [12, 16, 19]) { // wave 20 is the boss and a few guards (v0.15): it drops what it has
-    const def = waveDef(wave);
-    assert.ok(dropScale(wave) < 1, `wave ${wave}`);
-    assert.ok(Object.keys(def.mix).length >= 3);
-    assert.ok(dropScale(wave) * 1000 > 1 && b.base + b.perWave * wave > 0);
+test('Orbiter, Pulsar, Weber hang on the moving core; the Schütze goes along; the Anker trails behind', () => {
+  for (const type of ['orbiter', 'pulsar', 'weaver', 'gunner', 'anchor']) {
+    const { s, u, me } = lone(type), def = CONFIG.units[type];
+    applyAction(s, { type: 'move', x: -1, y: 0.3 });
+    run(s, 80);
+    const far = type === 'anchor' ? 230 : def.orbit ? def.orbit + 1 : type === 'weaver' ? Math.hypot(def.eightW, def.eightH) : 120;
+    assert.ok(d(u, me) <= far, `${type} ${d(u, me)} px away`);
   }
 });
 
-test('tier IV: the orbiter gets a twin on the far side of the ring', () => {
-  const s = arena(['orbiter']);
-  const u = s.units[0];
-  u.copies = 8; u.tier = 4; recalc(s);
-  const far = addEnemy(s, 'brute', W - u.x, H - u.y, 1000);
-  step(s);
-  assert.equal(far.hp, 1000 - CONFIG.units.orbiter.ram * CONFIG.tier.power[3]);
+test('the Pendler lunges at the nearest enemy and comes back', () => {
+  const { s, u, me, foe } = lone('shuttle'), e = foe(0, 230);
+  let out = 0;
+  run(s, 180, () => { out = Math.max(out, d(u, me)); });
+  assert.ok(e.hp < e.maxHp); assert.ok(out > 250 && out <= CONFIG.units.shuttle.out + 1);
+});
+
+test('one touch is one hit; the Schütze shoots only in range; the Weber cuts with its thread; the Pulsar strikes all around', () => {
+  const r = lone('orbiter'), e = r.foe(Math.cos(r.u.oa) * CONFIG.units.orbiter.orbit, Math.sin(r.u.oa) * CONFIG.units.orbiter.orbit);
+  run(r.s, CONFIG.ramPause * 60 - 2);
+  assert.equal(e.maxHp - e.hp, CONFIG.units.orbiter.ram, 'touching it for a while is one hit');
+  const g = lone('gunner'), near = g.foe(200, 0), far = g.foe(560, 0);
+  run(g.s, 120); assert.ok(near.hp < near.maxHp); assert.equal(far.hp, far.maxHp);
+  const w = lone('weaver'), c = w.foe(70, 0);
+  run(w.s, 200); assert.ok(c.hp < c.maxHp);
+  const p = lone('pulsar'), a = p.foe(60, 0), b = p.foe(0, 60);
+  run(p.s, 240); assert.ok(a.hp < a.maxHp && b.hp < b.maxHp);
+});
+
+test('the wall of the Spurleger burns and fades; the circle of the Anker slows', () => {
+  const t = lone('tracer');
+  run(t.s, 60);
+  const w = t.s.rt.walls.find(o => o.until > t.s.rt.waveTick);
+  const e = t.foe(0, 0); e.x = w.x1; e.y = w.y1; run(t.s, 12);
+  assert.ok(e.hp < e.maxHp);
+  assert.ok(w.until - w.born <= CONFIG.units.tracer.wallLife * 60);
+  const walk = (type) => { const { s, me } = lone(type), o = spawnAt(s, 'brute', me.x + 150, me.y); o.speed = 60; run(s, 40); return me.x + 150 - o.x; };
+  assert.ok(walk('anchor') < walk('gunner') * 0.8);
+});
+
+test('stars: two of a kind become one that is stronger; ★★★★ adds its own effect', () => {
+  const s = createState(1);
+  const u = s.units[0]; addUnit(s, 'runner'); recalc(s);
+  assert.equal(s.units.length, 1); assert.equal(u.tier, 2); assert.equal(u.power, CONFIG.tier.power[1]);
+  const twin = lone('orbiter', 4), a = twin.foe(CONFIG.units.orbiter.orbit, 0), b = twin.foe(-CONFIG.units.orbiter.orbit, 0);
+  run(twin.s, 12); // a quarter turn at most: only a twin can have reached the other side as well
+  assert.ok(a.hp < a.maxHp || b.hp < b.maxHp);
+});
+
+test('every type has a colour and a silhouette of its own – none looks like an enemy or like light', () => {
+  const types = Object.keys(CONFIG.units), rgb = (c) => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+  assert.equal(new Set(types.map(t => String(UNIT_GLYPH[t]))).size, 8);
+  const gap = (a, b) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i]));
+  for (const a of types) {
+    for (const foe of [THEME.ember, THEME.rose, THEME.volt]) assert.ok(gap(THEME.unit[a], foe) > 100, `${a} looks like ${foe}`);
+    for (const b of types) if (a !== b) assert.ok(gap(THEME.unit[a], THEME.unit[b]) > 70, `${a} and ${b}`);
+  }
 });

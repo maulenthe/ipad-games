@@ -1,23 +1,35 @@
-// Everything that changes numbers: the core, boosts and the tree add up to one table of effect deltas
-// `state.rt.m` (key -> sum). Units read their own values from it through equip().
+// Everything that changes numbers: the core and the items add up to one table of sums `state.rt.m`.
+// The six values the player sees (CONFIG.values) come from the same table.
 import { CONFIG } from '../config.js';
-import { equip, placeAtHome } from './state.js';
-import { addTree } from './tree.js';
+import { equip } from './state.js';
 
-/** Rebuilds the effect table and every value that depends on it. Call after any change of units, boosts or the tree. */
-export function recalc(state) {
+function sums(state, extra) {
   const m = {};
   const add = (fx) => { for (const key of Object.keys(fx)) m[key] = (m[key] || 0) + fx[key]; };
   add(CONFIG.cores[state.kind].fx);
-  for (const mod of state.modules) add(CONFIG.modules[mod.id].fx);
-  addTree(state, add);
-  state.rt.m = m;
-  // The core grows and shrinks with its boosts; new strength arrives full, lost strength is cut off.
-  const max = Math.max(10, CONFIG.core.hp + (m.coreHp || 0)), grown = max - state.core.maxHp;
-  state.core.maxHp = max;
-  state.core.hp = grown > 0 ? state.core.hp + grown : Math.min(state.core.hp, max);
-  for (const u of state.units) { equip(u, m); placeAtHome(u); }
+  for (const id of state.items) add(CONFIG.items[id].fx);
+  if (extra) add(CONFIG.items[extra].fx);
   return m;
+}
+
+/** Rebuilds the sums and every value that depends on them. Call after any change of units or items. */
+export function recalc(state) {
+  const m = state.rt.m = sums(state);
+  const max = Math.max(10, CONFIG.core.hp + (m.hp || 0)), grown = max - state.core.maxHp;
+  state.core.maxHp = max;
+  state.core.hp = Math.max(1, Math.min(max, state.core.hp + Math.max(0, grown)));
+  for (const u of state.units) equip(u, m);
+  return m;
+}
+
+/** The six values as shown in the shop; `item` = id of an item to add (for before → after). */
+export function values(state, item) {
+  const m = item ? sums(state, item) : state.rt.m, out = {};
+  for (const key of Object.keys(CONFIG.values)) {
+    const v = CONFIG.values[key];
+    out[key] = v.pct ? Math.round((m[key] || 0) * 100) : v.base + (m[key] || 0);
+  }
+  return out;
 }
 
 export function interestCap(state) { return CONFIG.economy.interestCap + (state.rt.m.interestCap || 0); }

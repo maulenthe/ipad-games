@@ -1,4 +1,4 @@
-// Sound, weight and haptics (v0.14): voice budget, mute switch, start only after a touch, hit-stop outside the sim.
+// Sound, weight and haptics (v0.14): voice budget, mute switch, start only after a touch, no hit-stop while you steer.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
@@ -6,8 +6,8 @@ import { createMixer, createSound, toneLength } from '../src/sound.js';
 import { createBuzz } from '../src/haptics.js';
 import { createFx } from '../src/fx.js';
 import { createState } from '../src/sim/state.js';
-import { beginWave, hurt } from '../src/sim/step.js';
-import { spawnAt } from '../src/sim/enemies.js';
+import { beginWave } from '../src/sim/step.js';
+import { spawnAt, hurt } from '../src/sim/enemies.js';
 import { bossAhead } from '../src/sim/waves.js';
 import { setEmitter } from '../src/sim/events.js';
 import { serialize } from '../src/sim/save-format.js';
@@ -35,7 +35,7 @@ test('every tone is short and never loud: under 2 s, gain at most 0.35, the stea
     assert.ok(T.gain <= 0.35, `${kind} too loud`);
     for (const n of T.notes) assert.ok(n[4] >= 0.001, `${kind}: an attack under 1 ms clicks`);
   }
-  for (const kind of ['bounce', 'hit', 'kill', 'block', 'big']) assert.ok(toneLength(S.tones[kind]) < 0.2, `${kind} sounds very often and must be short`);
+  for (const kind of ['bounce', 'hit', 'kill', 'block', 'big', 'collect', 'tick']) assert.ok(toneLength(S.tones[kind]) < 0.2, `${kind} sounds very often and must be short`);
   for (const f of S.scale) assert.ok(f * 2.76 < 4000, 'the bright partial of a bounce stays below 4 kHz (never shrill)');
 });
 
@@ -113,56 +113,42 @@ test('a heavy blow is reported by the sim; small blows and burns are not', () =>
   const seen = [];
   setEmitter((kind, x, y, a, b) => { if (kind === 'big') seen.push([a, b]); });
   try {
-    const brute = spawnAt(s, 'brute', 300, 300, 0);
+    const brute = spawnAt(s, 'brute', 300, 300);
     hurt(s, brute, brute.maxHp * 0.1, 0);
-    hurt(s, brute, brute.maxHp * 0.5, 0, true);
+    hurt(s, brute, brute.maxHp * 0.5, 0, 0, true);
     assert.equal(seen.length, 0, 'a scratch and a burn have no weight');
     hurt(s, brute, brute.maxHp * 0.4, 0);
     assert.equal(seen.length, 1); assert.equal(seen[0][1], 0);
-    const swarm = spawnAt(s, 'swarm', 400, 300, 0);
+    const swarm = spawnAt(s, 'swarm', 400, 300);
     hurt(s, swarm, 999, 0);
     assert.equal(seen.length, 1, 'a swarm enemy is too small for a heavy blow');
-    const ram = spawnAt(s, 'ram', 500, 0, 0);
+    const ram = spawnAt(s, 'ram', 500, 0);
     hurt(s, ram, ram.maxHp * 0.35, 0);
     assert.deepEqual(seen[1], [ram.maxHp * 0.35, 1], 'a boss blow says so');
   } finally { setEmitter(null); }
 });
 
-test('hit-stop lives in the picture: short, at most every half second, the sim never waits for it', () => {
+test('the picture never stops while the player steers – only when a boss falls; numbers of heavy blows are few', () => {
   const fx = createFx(), F = CONFIG.feel;
-  fx.on('big', 100, 100, 55, 0);
-  assert.equal(fx.freeze, F.stop);
-  assert.ok(F.stop >= 0.03 && F.stop <= 0.06 && F.bossStop >= 0.03 && F.bossStop <= 0.06);
-  fx.freeze = 0;
-  fx.on('big', 100, 100, 55, 1);
-  assert.equal(fx.freeze, 0, 'a second heavy blow at once does not stop the picture again');
-  fx.update(F.stopGap);
-  fx.on('big', 100, 100, 80, 1);
-  assert.equal(fx.freeze, F.bossStop);
-  // Number splinters: few, each with its number.
-  const shown = fx.dmgs.filter(n => n.t < 1).map(n => n.text);
-  assert.deepEqual(shown, ['55', '80']);
-  // A boss falls: the picture holds its breath and jolts away from it, never more than 6 px (ART.md).
+  fx.on('big', 100, 100, 55, 0); fx.on('big', 100, 100, 56, 1); fx.on('coreHit', 100, 100, 0, 9);
+  assert.equal(fx.freeze, 0, 'a stop in the middle of a run would feel like a stutter');
+  fx.update(F.numGap); fx.on('big', 100, 100, 80, 1);
+  assert.deepEqual(fx.dmgs.filter(n => n.t < 1).map(n => n.text), ['55', '80']);
   fx.on('bossDown', 200, 420, 0, 50);
-  assert.equal(fx.freeze, F.bossDown); assert.equal(fx.joltT, 0);
-  assert.ok(Math.abs(fx.joltAng) < 1e-9, 'the boss stood left of the core: the picture moves right');
+  assert.equal(fx.freeze, F.bossDown); assert.ok(F.bossDown <= 0.1);
+  assert.ok(Math.abs(fx.joltAng) < 1e-9, 'the boss stood left of the middle: the picture moves right');
   for (const [amp] of Object.values(F.jolt)) assert.ok(amp <= 6);
   fx.reset();
   assert.equal(fx.dmgs.filter(n => n.t < 1).length, 0);
 });
 
-test('a boss is announced one second before it arrives, at its gate', () => {
+test('a boss is announced one second before its sign appears', () => {
   const s = createState(6);
   beginWave(s);
   s.rt.spawnAt = 0; s.rt.waveTick = 100;
-  s.rt.spawns = [{ tick: 120, type: 'runner', edge: 0, t: 0.5 }, { tick: 150, type: 'ram', edge: 1, t: 0.3 }, { tick: 400, type: 'ram', edge: 2, t: 0.5 }];
+  s.rt.spawns = [{ tick: 120, type: 'runner', n: 1 }, { tick: 150, type: 'ram', n: 1 }];
   assert.equal(bossAhead(s, 30), -1, 'too early');
   assert.equal(bossAhead(s, 60), 1);
-  s.rt.spawnAt = 2; s.rt.waveTick = 360;
-  assert.equal(bossAhead(s, 60), 2);
-  const fx = createFx();
-  fx.on('bossWarn', 1200, 252, 1, 0);
-  assert.equal(fx.warnT, 0); assert.equal(fx.warnEdge, 1);
 });
 
 test('buzz(kind): the shell first, else vibrate, never twice within the gap, unknown kinds do nothing', () => {
@@ -170,7 +156,7 @@ test('buzz(kind): the shell first, else vibrate, never twice within the gap, unk
   const buzz = createBuzz({ nav: { vibrate: (p) => calls.push(p) }, shell: () => null });
   assert.equal(buzz('coreHit', 1), true);
   assert.deepEqual(calls, [CONFIG.haptics.kinds.coreHit]);
-  assert.equal(buzz('flick', 1.01), false, 'too close');
+  assert.equal(buzz('big', 1.01), false, 'too close');
   assert.equal(buzz('hit', 5), false, 'a plain hit never buzzes');
   const sent = [];
   const shell = createBuzz({ nav: { vibrate: () => calls.push('x') }, shell: () => ({ postMessage: (k) => sent.push(k) }) });

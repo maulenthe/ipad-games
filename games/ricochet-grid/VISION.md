@@ -1,103 +1,78 @@
 # Ricochet Grid – Vision (verbindlich)
 
-Stand 22.12.2026 (v0.12). Quelle: Idee eines Freundes von Mauritz, 20 Antworten von Mauritz (20.12., 03:30). Diese Datei geht vor allen eigenen Ideen des Agenten. Offene Details entscheidet der RG-Lead im Sinn dieser Datei.
+Stand 25.12.2026 (v0.16). Vorgabe von Mauritz nach v0.15: „Ich dachte mehr an Brotato.“ Diese Datei ersetzt alle früheren Fassungen. Offene Details entscheidet der RG-Lead in ihrem Sinn.
 
 ## Das Spiel in einem Satz
 
-Du verteidigst einen leuchtenden Kern in der Mitte des Bildschirms mit bis zu sechs Licht-Einheiten, die auf festen Bahnen über das Gitter jagen und am Rand abprallen. **Du lenkst sie selbst:** vor der Welle legst du jede Bahn fest, in der Welle ziehst du jede Einheit auf eine neue Bahn und zündest den Kern-Puls. Zwischen den Wellen kaufst du Einheiten und Verstärkungen.
-
-> **Leitlinie seit v0.12 (Mauritz, 22.12.):** einfach, klar, schön. Jedes Element auf dem Bildschirm muss ein neuer Spieler ohne Erklärung verstehen – und jetzt brauchen. Die Rechnung darf im Hintergrund laufen (wie bei Brotato), die Oberfläche bleibt schlicht. Keine Fachwörter, kein Satz über 10 Wörter, die Werkstatt hat höchstens 40 Wörter.
+**Du bist der Kern:** Du läufst mit einem Finger durch die Gegnermassen und sammelst Licht, deine Einheiten kämpfen von selbst um dich herum, und nach jeder Welle kaufst du Einheiten und Gegenstände.
 
 ## Säulen
 
-1. **Die Bahn ist die Waffe – und der Spieler lenkt sie.** In der Werkstatt legt Ziehen an einer Einheit ihre Bahn fest. In der Welle greift ein Finger die **nächste Einheit im Umkreis von 140 px** (man muss das Zeichen nicht treffen); die Zeit läuft mit 15 %, die neue Bahn ist als Linie sichtbar, Loslassen lenkt die Einheit und gibt ihr einen kurzen Schub. Kostet eine von drei Ladungen (sichtbar unter dem Kern, laden über Zeit und Treffer). **Kern-Puls:** Tipp auf den Kern, 20 s Pause.
-2. **Ein Weg zu wachsen.** Der Shop (Einheiten und Verstärkungen, alles mit Licht) und ein Baum (Punkte aus gesammeltem Licht). Sonst nichts.
-3. **Sparen lohnt sich.** Licht ist knapp; gespartes Licht bringt Zinsen. Das Spiel sagt es in einer Zeile.
-4. **Schön und klar.** Neon-Linien auf dunklem Gitter (siehe `ART.md`). Wenig Text, große Zahlen.
-5. **Hart, aber fair.** Der erste Sieg braucht mehrere Versuche. Niederlagen sind lesbar: Der Spieler weiß, wo der Kern getroffen wurde.
+1. **Bewegen ist das Spiel.** Finger irgendwo aufsetzen und ziehen, der Kern läuft sofort. Loslassen heißt stehen. Mehr Bedienung gibt es in der Welle nicht (Mauritz: „Nein, das reicht“).
+2. **Wo du stehst, entscheidet, wo sie wirken.** Alle Einheiten hängen am Kern oder kehren zu ihm zurück. Eigen an diesem Spiel: Abpraller prallen am Rand ab und schneiden dicht an dir vorbei.
+3. **Man erkennt jeden Typ in einer halben Sekunde.** Eigene Farbe, Silhouette und Spur, im Feld und auf der Karte gleich.
+4. **Man weiß, warum man kauft.** Einheiten zeigen sich bei der Arbeit, Gegenstände nennen ihren Wert, die Werte-Liste zeigt vorher → nachher.
+5. **Hart, aber fair.** Jede Gefahr kündigt sich an. Der erste Sieg braucht mehrere Versuche.
 
-## Ablauf einer Partie
+Kein Dauer-Fortschritt über Partien außer den vorhandenen Kernen und Gefahr-Stufen, bis eine einzelne Partie Spaß macht.
 
-- 20 Wellen, zusammen 20 bis 25 Minuten. Welle 1 dauert höchstens 25 s, Welle 20 etwa 75 s. Welle 10: Boss. Welle 20: Endboss. Nach dem Sieg wahlweise **Endlos** weiter.
-- **Erste Partie, Schritt für Schritt:** Werkstatt 1 nur zielen und starten; Shop ab Welle 2; Verstärkungen ab Welle 3; Baum ab Welle 4. Kern-Wahl und Gefahr nach dem ersten Sieg oder der dritten Partie; bis dahin zeigt der Titel nur „Spielen“. Die erste Partie wartet, bis der Spieler jede Geste einmal gemacht hat.
-- Phasen: **Welle** → **Werkstatt** (ein Bildschirm) → „Welle starten“.
-- Tempo 1× / 2×, Pause jederzeit, Autosave zwischen den Wellen und beim Verlassen.
+## Ablauf
 
-## Werkstatt (ein Bildschirm)
+- **20 Wellen, 20 bis 60 Sekunden**, sichtbarer Countdown, zusammen etwa 12 Minuten im Feld, mit Shop etwa 15. Welle 10 und 20: Boss.
+- „Spielen“ führt direkt ins Feld. Die Welle endet mit der Zeit; fällt der Boss, endet sie sofort. Restliche Gegner zerfallen, liegendes Licht wird eingesammelt.
+- Jede Welle beginnt mit vollem Leben. Danach Shop, dann „Welle n“.
+- Pause jederzeit, Autosave vor jeder Welle.
+- Erste Partie: drei Sätze (ziehen, Licht sammeln, Karte antippen). Die erste Welle wartet auf den Finger.
 
-- **Links** deine Einheiten (6 Plätze, Sterne darunter) und darunter die Zeichen deiner Verstärkungen. **Mitte** 4 Angebote. **Rechts** die nächste Welle (Gegner-Zeichen mit Anzahl), „Neu“ (neue Angebote, Preis steigt), „Baum“ (leuchtet gold bei einem freien Punkt) und groß „Welle starten“ – immer an derselben Stelle unten rechts.
-- **Eine Karte zeigt nur:** Zeichen, Name, einen Satz Wirkung, Preis. Keine Marken, keine Tabellen.
-- **Tipp auf eine Karte** zeigt darüber die Zahlen (vorher → nachher), wie man die Einheit lenkt, und „Kaufen“. Ein zweiter Tipp auf die Karte kauft auch.
-- **Tipp auf eine eigene Einheit** zeigt ihre Zahl und „Verkaufen“ (die Hälfte zurück; die letzte Einheit bleibt).
-- Über der Werkstatt steht in einer Zeile, was die letzte Welle brachte: „+21 Licht“, „+3 Licht Zinsen – spar, dann bekommst du mehr“, „+1 Baum-Punkt“.
-- Alles passt bei 1180 × 660 (Safari mit Tab-Leiste), 1180 × 820 und 1366 × 1024 ganz auf den Bildschirm.
+## Kern
 
-## Einheiten
+- 100 Leben, 300 px/s. Eine Berührung oder Kugel kostet Leben, danach 0,7 s unverwundbar; der Treffer wirft die Gegner in der Nähe zurück.
+- Licht im Sammelradius fliegt zum Kern. Liegen gelassenes Licht verlischt nach 9 Sekunden (die letzten 2,5 blinkt es).
+- Der Stick erscheint unter dem Finger. Ein zweiter Finger ändert nichts. Läuft der Kern unter den Finger, zeigt ihn ein Ring.
 
-- Höchstens **6 Plätze**. Kaufst du eine Einheit, die du schon hast, wird sie **stärker: ★ → ★★ → ★★★ → ★★★★** (etwa doppelt so stark je Stern). ★★ kostet eine Einheit, ★★★ zwei, ★★★★ vier. ★★★★ bringt die Spezialwirkung.
-- **8 Typen, jeder klar verschieden, jeder lenkbar:**
+## Einheiten (höchstens 6, gleiche werden ★★ bis ★★★★)
 
-| Typ | Bahn | Wirkung | Lenken (ziehen) |
-|---|---|---|---|
-| Läufer | Abpraller | rammt | Richtung |
-| Schütze | langsamer Abpraller | schießt auf den nächsten Gegner | Richtung |
-| Spurleger | Abpraller | Lichtwand, die brennt | Richtung |
-| Orbiter | Kreis um den Kern | rammt | nach außen/innen = Kreis, seitlich = Drehrichtung |
-| Pulsar | weiter Kreis | Schockwellen | wie Orbiter |
-| Pendler | Linie durch den Kern | rammt sehr schnell | dreht die Linie |
-| Weber | Acht um den Kern | Faden zum Kern schneidet | dreht die Acht |
-| Anker | steht fast still | Feld bremst Gegner | versetzt ihn |
+| Typ | Farbe | Bahn | Wirkung | ★★★★ |
+|---|---|---|---|---|
+| Läufer | Cyan | prallt ab, zielt am Rand zum Kern | rammt | nach Abprall doppelt hart |
+| Orbiter | Grün | enger Kreis um den Kern | rammt, stößt weg | Zwilling gegenüber |
+| Schütze | Blau | läuft neben dir | schießt auf den nächsten Gegner | durchdringt zwei |
+| Pendler | Limette | stößt zum nächsten Gegner und zurück | rammt | Bahn brennt |
+| Spurleger | Violett | prallt ab | Spur brennt 3 s | Spur bleibt länger |
+| Pulsar | Orchidee | weiter Kreis um den Kern | Schockwellen | bremsen |
+| Weber | Weiß | Acht um den Kern | Faden zum Kern schneidet | zweiter Faden |
+| Anker | Petrol | folgt dir langsam | Kreis bremst Gegner | Kreis brennt |
 
-- Gestrichen in v0.12 (zu ähnlich): Splitter, Lanze, Jäger, Sammler. Alte Spielstände bekommen den nächsten Typ.
+## Shop
 
-## Verstärkungen (12)
-
-Je eine einfache Wirkung ohne Haken, kein Platz nötig: Wucht, Federn, Prallwelle (Abpraller) · Glut (Lichtwände) · Schwung (Kreise) · Hohlspitze, Schnellfeuer (Schüsse) · Panzer, Schild, Dornen, Letztes Licht (Kern, Letztes Licht ab Welle 8) · Magnet (Licht).
-
-## Baum
-
-- Drei Äste × vier Knoten, von oben nach unten: **Kraft** (+10 % Schaden, +15 % Feuerrate, Lichtwände +30 % Brand, +15 % Schaden), **Tempo** (+10 % Tempo, Sammelt Licht 50 % weiter, Lenken lädt 50 % schneller, Kern-Puls lädt 30 % schneller), **Kern** (Kern hält 15 mehr aus, +2 Licht nach jeder Welle, Zinsen bis 10 statt 5, Kern blockt 1 Treffer je Welle).
-- **Punkte:** Gesammeltes Licht ist zugleich Erfahrung (dünne Linie unter dem Licht-Zähler). Jede volle Linie gibt am Wellen-Ende einen Punkt. Ein Punkt = ein Knoten. Etwa 6–7 Punkte je Partie: Man wählt.
-
-## Wirtschaft (im Hintergrund)
-
-- **Eine Währung: Licht.** Gegner lassen Licht fallen, Einheiten sammeln es auf ihrer Bahn. Am Ende der Welle zieht der Kern den Rest zur Hälfte ein.
-- **Zinsen:** +1 Licht je 10 gespartes Licht, höchstens 5 je Welle (Baum: 10).
-- Preise steigen leise mit der Welle. Neue Angebote kosten 2, dann jedes Mal 1 mehr (je Welle zurückgesetzt).
-- Gestrichen in v0.12: Level-up-Karten, Schlagworte und Sets, Wette, Kredit, Aktie, Hehler, Sperren, Spiegelwände, Innenring, Leitstand, Seltenheit, Archiv mit Kern-Splittern.
+- Vier Karten, immer mindestens eine Einheit und ein Gegenstand, alle verschieden. Bei vollen Plätzen nur Sterne für eigene Einheiten.
+- **Ein Tipp wählt**, der Knopf auf der Karte kauft. „Neu“ mischt (2 Licht, dann je 1 mehr). Eigene Einheit antippen: verkaufen (halber Preis).
+- **Sechs Werte:** Leben, Schaden, Einheiten-Tempo (fliegen und feuern), Lauftempo, Sammelradius, Rüstung (zieht ihre Zahl von jedem Treffer ab).
+- **12 Gegenstände** mit ein oder zwei klaren Werten. Wer mehr gibt, nimmt auch etwas („+30 % Schaden, −15 Leben“).
+- Höchstens 40 Wörter. Alles passt bei 1180 × 660, 1180 × 820, 1366 × 1024 und iPhone quer.
+- Licht ist die einzige Währung. Gespartes Licht bringt still Zinsen (1 je 10, höchstens 5).
 
 ## Gegner
 
-- Ziel v0.9: **10 Typen** und **2 Bosse**. Jeder Typ fragt eine andere Antwort ab:
-  Läufer (schnell, schwach), Brocken (langsam, zäh), Schwarm (viele winzige), Teiler (zerfällt in zwei), Springer (springt über Spuren), Schildträger (Schild nach vorn, von hinten verwundbar – gut für Abpraller), Löscher (löscht Lichtspuren in seinem Umkreis), Störer (bremst Einheiten in der Nähe), Dieb (stiehlt liegendes Licht und flieht), Elite (groß, lässt viel Licht fallen).
-- Boss Welle 10: „Rammbock“ – läuft in geraden Stößen von Rand zu Rand, ruft Schwärme. Boss Welle 20: „Gegen-Kern“ – eigener Kern mit eigenen Orbitern, schrumpft die Spielfläche in Stufen.
-- Die Vorschau in der Werkstatt zeigt die Gegner-Typen der nächsten Welle als Icons mit Richtung (welcher Rand).
+Orange bis Rot. Sie kommen vom Rand und aus dem Feld, immer 0,85 s vorher angekündigt und nie dicht am Kern.
+
+| Gegner | Verhalten | Antwort |
+|---|---|---|
+| Jäger, Schwarm, Brocken, Teiler | laufen dir nach (schnell/viele/zäh/zerfällt) | Bögen laufen |
+| Stürmer | bleibt stehen, zeigt seine Bahn, stößt zu, ruht | zur Seite |
+| Werfer | hält Abstand, wirft langsame Kugeln | quer laufen |
+| Elite (Rosa) | läuft langsam, wirft Kugeln im Kreis | durch die Lücke |
+| Rammbock (Welle 10) | rammt quer durchs Feld, ruft Schwärme | Bahn lesen |
+| Gegen-Kern (Welle 20) | Spirale aus Kugeln, rückt den Rahmen nach innen | mitlaufen |
 
 ## Kerne und Gefahr
 
-- **6 Kerne** (wie Charaktere): ein Vorteil, ein Nachteil. Zwei sind frei, vier öffnen sich durch Erfolge: *Prisma* (ausgewogen), *Magnet* (doppelte Sammel-Weite, −15 % Schaden), *Pendel* (zwei Pendler, +60 % Tempo, der Rest schwächer), *Bankhaus* (doppelte Zinsen, 4 Plätze), *Spiegel* (Abpraller +30 %, keine Kreise), *Glutkern* (Kern schießt, halbe Stärke).
-- **Gefahr 0–5:** Ein Sieg öffnet die nächste Stufe; jede Stufe bringt eine Regel (mehr Elite, teurer, schneller, zäher, zweiter Boss).
-- **Schranken als Bot-Tests:** Der passive Bot fällt bis Welle 5. Der Zufalls-Bot gewinnt nie. Der gute Bot mit Händen gewinnt etwa die Hälfte auf Gefahr 0, höchstens die Hälfte auf Gefahr 3, (fast) nie auf Gefahr 5.
+Sechs Kerne (Prisma, Magnet frei; Pendel, Bankhaus, Spiegel, Glutkern über Erfolge) und Gefahr 0–5 wie bisher.
 
-## Bedienung und Format
+## Schranken als Bot-Tests
 
-- iPad quer (1180 × 660 in Safari mit Tab-Leiste, 1180 × 820, 1366 × 1024) und iPhone quer, Touch. Tap-Ziele ≥ 44 px.
-- Geführte erste Partie: je ein kurzer Satz und ein Ring, der die Geste zeigt – Zielen, Welle starten, Lenken, Kern-Puls, Shop, Baum.
-- Deutsch. Erzeugte Klänge erlaubt (mit Stumm-Schalter). Keine Namen oder Figuren aus fremden Werken.
+Stehen bleiben fällt in Welle 2–4. Ausweichen ohne Kauf fällt bis Welle 9. Der gute Bot gewinnt 8–14 von 32, auf Gefahr 5 (fast) nie.
 
-## Technik (zusätzlich zu `CLAUDE.md`)
+## Technik
 
-- Deterministische Sim in `src/sim/` mit festem Zeitschritt (60 Hz), Zufall nur über `engine/rng.js`. Alles über `applyAction`. Render interpoliert zwischen Sim-Schritten.
-- Viele Objekte: feste Pools (keine Allokation je Frame), Raum-Gitter für Treffer, Spuren als Ring-Puffer.
-- Grafik nur live gezeichnet (Canvas 2D). Kein `shadowBlur` und kein `ctx.filter` in der Schleife; Glühen über vorgerenderte Sprites und `globalCompositeOperation = 'lighter'` (siehe `ART.md`).
-- Ziel 60 FPS auf dem iPad bei 250 Gegnern, 6 Einheiten und vollen Spuren. Messung mit Playwright im Bericht.
-- Engine (Loop, Input, Save, RNG) als Kopie aus `games/nightfall-keep/src/engine/` beginnen und anpassen.
-
-## Versionen
-
-- v0.1 Kern-Schleife spielbar (Kern, 3 Einheiten, 3 Gegner, Wellen, Shop einfach).
-- v0.3 alle Bahn-Arten, Verschmelzen, 20 Wellen, Boss 10.
-- v0.5 Baum, Wirtschaft komplett, Aufstellung und Banden, 8 Einheiten, 25 Module.
-- v0.7 12 Einheiten, 40 Module, 10 Gegner, Endboss, Kerne, Archiv, Gefahrstufen.
-- **v0.9** Politur: Optik und Spielgefühl nach `ART.md`, geführte erste Partie, Balance-Schranken grün, 60 FPS, keine bekannten Fehler.
-- **v0.12** Aufräumen: eine Werkstatt, ein Fortschritts-System (Shop + Baum), 8 Einheiten, alle lenkbar, 12 Verstärkungen.
+Deterministische Sim mit 60 Hz in `src/sim/`, Zufall nur über `engine/rng.js`, alles über `applyAction` (`move` = Zug des Fingers). Feste Pools, keine Allokation je Frame, 60 FPS am iPad. Glühen über Sprites und `lighter`, kein `shadowBlur` in der Schleife. Während der Spieler läuft, bleibt das Bild nie stehen.

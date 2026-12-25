@@ -1,5 +1,16 @@
 # Changelog Ricochet Grid
 
+## v0.16.0 – 2026-12-25 · Du bist der Kern
+- **Du läufst selbst:** Leg den Finger irgendwo auf und zieh. Der Kern läuft sofort los und bleibt stehen, wenn du loslässt. Weich aus und sammle Licht. Lenken, Zielen, Kern-Puls und Zeitlupe gibt es nicht mehr.
+- **Deine Einheiten kämpfen von selbst um dich herum:** Läufer prallen weiter am Rand ab und schneiden dicht an dir vorbei. Orbiter, Pulsar und Weber hängen an dir, der Schütze läuft neben dir, der Pendler stößt zum nächsten Gegner zu.
+- **Gegner jagen dich:** Ein Kreuz am Boden zeigt, wo sie gleich stehen. Jäger laufen dir nach. Stürmer zeigen ihre Bahn und stoßen dann zu. Werfer werfen langsame Kugeln. Nach einem Treffer bist du kurz unverwundbar.
+- **Zwei neue Boss-Kämpfe:** Der Rammbock rast quer durchs Feld. Der Gegen-Kern wirft eine Spirale und rückt den Rahmen nach innen.
+- **Jeder Typ hat seine Farbe, seine Form und seine Spur**, im Feld und auf der Karte gleich. Orange ist immer ein Gegner.
+- **Neuer Shop:** Vier große Karten. Einheiten zeigen sich bei der Arbeit, Gegenstände nennen ihren Wert („+15 % Schaden“). Tippe eine Karte an, dann siehst du bei deinen sechs Werten vorher und nachher. Der Baum ist weg.
+- **20 Wellen, je 20 bis 60 Sekunden, mit Countdown.** Eine Partie dauert etwa 15 Minuten. Jede Welle beginnt mit vollem Leben.
+- **Liegendes Licht verlischt** nach neun Sekunden. Was am Ende noch liegt, bekommst du.
+- Eine laufende Partie aus v0.15 geht nicht weiter. Deine Kerne, Gefahr-Stufen und Rekorde bleiben.
+
 ## v0.15.0 – 2026-12-23 · Lesbarkeit und Kurve
 - **Weniger Gegner, jeder zählt:** Späte Wellen bringen ein Viertel der Gegner von früher, dafür sind sie zäher und treffen den Kern härter. Auch in Welle 18 sind selten mehr als 40 Gegner zugleich auf dem Feld.
 - **Gefahr auf einen Blick:** Gegner am Rand sind leise Linien. Je näher sie dem Kern kommen, desto heller brennen sie. Die zwei, drei echten Gefahren stechen heraus.

@@ -1,106 +1,99 @@
-// Bots for balance tests. A bot is a function (state) => void that acts in the workshop through applyAction.
+// Bots for balance tests: hands (called before every tick of a wave) and shoppers (called once per shop).
 import { applyAction } from '../src/sim/actions.js';
 import { step } from '../src/sim/step.js';
 import { createState, slotCount } from '../src/sim/state.js';
 import { CONFIG } from '../src/config.js';
 import { random } from '../src/engine/rng.js';
 import { canBuy, owned, rerollCost } from '../src/sim/shop.js';
-import { canTake } from '../src/sim/tree.js';
-import { steerKind } from '../src/sim/place.js';
-import { waveDef } from '../src/sim/waves.js';
 
-export const passive = () => {};
-const NODES = Object.values(CONFIG.tree).flatMap(b => b.nodes.map(n => n.id));
+const { w: W, h: H } = CONFIG.field;
 
-/** Buys whatever a coin says, never plans; takes a random open tree node. Uses its own RNG stream so the game seed stays untouched. */
-export function randomBot(seed = 7) {
+export const noShop = () => {};
+export const stand = () => {};
+
+/** Buys whatever a coin says, never plans. Uses its own RNG stream so the game seed stays untouched. */
+export function randomShop(seed = 7) {
   const own = { rng: seed };
   return (state) => {
     for (let n = 0; n < 6; n++) {
       const i = Math.floor(random(own) * (CONFIG.shop.offers + 1));
       if (i === CONFIG.shop.offers) { if (random(own) < 0.3) applyAction(state, { type: 'reroll' }); } else applyAction(state, { type: 'buy', i });
     }
-    const open = NODES.filter(id => canTake(state, id));
-    if (open.length) applyAction(state, { type: 'tree', id: open[Math.floor(random(own) * open.length)] });
   };
 }
 
-/**
- * A sensible player: fighters first (a second path beats a stronger unit while enemies fall to one hit),
- * then stars for the units it owns; the anchor only on a board that can fight; boosts on a standing board;
- * spare light goes into new offers. Tree points: damage first, then the core.
- */
-export function goodBot(prefer = ['orbiter', 'weaver', 'gunner', 'shuttle', 'pulsar', 'runner', 'tracer', 'anchor']) {
-  const tree = ['schaden', 'huelle', 'tempo', 'takt', 'sold', 'wucht', 'zins', 'schild', 'glut', 'sog', 'lenken', 'puls'];
+/** A sensible shopper: new units first, then stars, then items that help it kill or live; spare light rolls new offers. */
+export function goodShop(prefer = ['orbiter', 'gunner', 'weaver', 'pulsar', 'runner', 'shuttle', 'tracer', 'anchor']) {
+  const items = ['force', 'lens', 'plate', 'heart', 'spring', 'giant', 'boots', 'glass', 'sprint', 'lead', 'rush', 'magnet'];
   return (state) => {
-    for (const id of tree) applyAction(state, { type: 'tree', id });
-    const slots = slotCount(state); // the board is "standing" two slots before it is full
-    for (let n = 0; n < 30; n++) {
+    for (let n = 0; n < 40; n++) {
       const open = state.shop.offers.map((o, i) => ({ o, i })).filter(({ i }) => canBuy(state, i));
-      const units = open.filter(({ o }) => o.kind === 'unit');
-      const fresh = units.filter(({ o }) => !owned(state, o.type) && !(o.type === 'anchor' && state.units.length < slots - 1))
-        .sort((a, b) => prefer.indexOf(a.o.type) - prefer.indexOf(b.o.type));
-      const parts = units.filter(({ o }) => owned(state, o.type)).sort((a, b) => prefer.indexOf(a.o.type) - prefer.indexOf(b.o.type));
-      const mods = open.filter(({ o }) => o.kind === 'mod' && state.units.length >= slots - 2);
-      const pick = fresh[0] ?? parts[0] ?? mods[0];
+      const by = (list, key) => list.sort((a, b) => key.indexOf(a.o.type) - key.indexOf(b.o.type))[0];
+      const fresh = by(open.filter(({ o }) => o.kind === 'unit' && !owned(state, o.type) && !(o.type === 'anchor' && state.units.length < 4)), prefer);
+      const star = by(open.filter(({ o }) => o.kind === 'unit' && owned(state, o.type)), prefer);
+      const item = state.units.length >= Math.min(3, slotCount(state)) && by(open.filter(({ o }) => o.kind === 'item'), items);
+      const pick = fresh || star || item;
       if (pick) applyAction(state, { type: 'buy', i: pick.i });
-      else if (state.light >= rerollCost(state) + 16) applyAction(state, { type: 'reroll' });
+      else if (state.light >= rerollCost(state) + 14) applyAction(state, { type: 'reroll' });
       else break;
     }
   };
 }
 
-const CX = CONFIG.field.w / 2, CY = CONFIG.field.h / 2;
-const ENTRY = { N: [CX, 0], E: [CONFIG.field.w, CY], S: [CX, CONFIG.field.h], W: [0, CY] };
-
-/** Before a wave: every bouncer points at the middle of an edge the wave comes from (one unit per edge in turn). */
-export function aimAll(state) {
-  const edges = [...waveDef(state.wave, state.danger).edges];
-  state.units.forEach((u, k) => {
-    if (steerKind(u.type) !== 'aim') return;
-    const [x, y] = ENTRY[edges[k % edges.length]];
-    applyAction(state, { type: 'place', id: u.id, x, y });
-  });
-}
-
 /**
- * Hands of a player inside a wave, called before every tick. Every `every` ticks (a human needs time to see and
- * drag) it flicks the bouncer nearest to the enemy that is closest to the core, straight at it, and fires the
- * core pulse when three enemies are in reach or one is about to hit.
+ * Hands of a player: every `every` ticks (a human sees, then moves) it looks in 16 directions and at standing still and
+ * runs where the next half second is safest; light nearby pulls. `greed` = 0 only dodges.
  */
-export function pilot(every = 90) {
+export function runner(every = 10, greed = 1) {
   return (state) => {
-    const rt = state.rt;
+    const rt = state.rt, me = rt.me;
     if (rt.waveTick % every) return;
-    let near = null, nd = Infinity, close = 0;
-    for (let i = 0; i < rt.top; i++) {
-      const e = rt.enemies[i];
-      if (!e.alive) continue;
-      const d = Math.hypot(e.x - CX, e.y - CY);
-      if (d < nd) { nd = d; near = e; }
-      if (d < CONFIG.pulse.radius * 0.8) close++;
+    const v = CONFIG.core.speed * (1 + (rt.m.move || 0));
+    let bx = 0, by = 0, best = Infinity;
+    for (let k = 0; k <= 16; k++) {
+      const a = (k / 16) * Math.PI * 2, sx = k === 16 ? 0 : Math.cos(a), sy = k === 16 ? 0 : Math.sin(a);
+      let cost = 0;
+      for (const t of [0.18, 0.45]) {
+        const x = me.x + sx * v * t, y = me.y + sy * v * t, lo = rt.inset + 26;
+        if (x < lo || y < lo || x > W - lo || y > H - lo) cost += 6;
+        const wall = Math.min(x - rt.inset, y - rt.inset, W - rt.inset - x, H - rt.inset - y);
+        if (wall < 130) cost += (130 - wall) / 60;
+        for (let i = 0; i < rt.top; i++) {
+          const e = rt.enemies[i];
+          if (!e.alive) continue;
+          const def = CONFIG.enemies[e.type], run = e.mode && def.dash ? def.dash : def.charge && e.mode ? def.charge : e.speed;
+          const ex = e.x + e.dx * run * t, ey = e.y + e.dy * run * t, d = Math.hypot(ex - x, ey - y) - e.r;
+          if (d < 170) cost += (170 - d) * (170 - d) / 9000 + (d < 26 ? 8 : 0);
+          if (((def.ai === 'charge' && e.mode === 1) || def.ai === 'ram')) { // out of the lane
+            const lx = x - e.x, ly = y - e.y, along = lx * e.dx + ly * e.dy, off = Math.abs(lx * e.dy - ly * e.dx);
+            if (along > 0 && along < (def.ai === 'ram' ? 1400 : 420) && off < e.r + 40) cost += 5;
+          }
+        }
+        for (const b of rt.bolts) if (b.alive) { const d = Math.hypot(b.x + b.vx * t - x, b.y + b.vy * t - y); if (d < 60) cost += (60 - d) / 8; }
+      }
+      if (greed) for (let i = 0; i < rt.shardTop; i++) {
+        const s = rt.shards[i];
+        if (!s.alive || s.pull) continue;
+        const d = Math.hypot(s.x - me.x - sx * 60, s.y - me.y - sy * 60);
+        cost -= greed * Math.min(4, s.val) * 40 / (60 + d);
+      }
+      if (cost < best) { best = cost; bx = sx; by = sy; }
     }
-    if (!near) return;
-    if (rt.pulseCd <= 0 && (close >= 3 || nd < CONFIG.core.r + 70)) applyAction(state, { type: 'pulse' });
-    if (rt.focus < 1 || !near.alive) return;
-    const dist = (u) => Math.hypot(u.x - near.x, u.y - near.y) + (CONFIG.units[u.type].path === 'bounce' ? 0 : 2000);
-    const u = state.units.filter(o => !(o.kick > 0)).sort((a, b) => dist(a) - dist(b))[0];
-    if (u && applyAction(state, { type: 'grab', id: u.id })) applyAction(state, { type: 'flick', x: near.x, y: near.y });
+    applyAction(state, { type: 'move', x: bx, y: by });
   };
 }
 
-/** Plays a whole run (options: core, danger, hands = pilot for the waves). Returns { won, wave, hp, light, hpByWave }. */
-export function playRun(seed, bot, { maxTicks = 60 * 240, core = 'prisma', danger = 0, hands = null, intro = false } = {}) {
-  const state = createState(seed, { core, danger, intro });
-  const hpByWave = [], ticks = [];
+/** Plays a whole run. Returns { won, wave, seconds, light, state, damage (per wave) }. */
+export function playRun(seed, shop, hands, { core = 'prisma', danger = 0 } = {}) {
+  const state = createState(seed, { core, danger });
+  let ticks = 0;
+  const damage = [], alive = [];
   while (state.phase === 'shop') {
-    bot(state);
-    if (hands) aimAll(state);
+    if (state.wave > 1) shop(state);
     applyAction(state, { type: 'startWave' });
-    let guard = 0;
-    while (state.phase === 'wave' && guard++ < maxTicks) { if (hands) hands(state); step(state); }
-    if (state.phase === 'wave') throw new Error(`Welle ${state.wave} endet nicht`);
-    hpByWave.push(state.core.hp); ticks.push(guard);
+    let most = 0;
+    while (state.phase === 'wave') { hands(state); step(state); ticks++; if (state.rt.alive > most) most = state.rt.alive; }
+    damage.push(state.last.damage); alive.push(most);
   }
-  return { won: state.phase === 'won', wave: state.wave, hp: state.core.hp, light: state.light, hpByWave, ticks, state };
+  return { won: state.phase === 'won', wave: state.wave, seconds: ticks / CONFIG.tickRate, light: state.light, damage, alive, state };
 }
