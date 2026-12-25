@@ -5,45 +5,39 @@ import { planWallLine, lineMates, lineReason } from './wall-line.js';
 import { CONFIG } from '../config.js';
 import { startNight } from './day.js';
 import { buildPaths } from './map.js';
-import { groundAt, terrainOf } from './terrain.js';
-import { buildCostOf, rebuildCostOf, refitCostOf, maxHpOf, castleMaxHp, upgradeOptions } from './rules.js';
+import { isOpen, buildRadius, terrainOf } from './terrain.js';
+import { buildCostOf, rebuildCostOf, maxHpOf, castleMaxHp, upgradeOptions } from './rules.js';
 import { councilReason } from './council.js';
-import { onBarracksBuilt, refreshTroopHp } from './troops.js';
+import { barracksSlots, onBarracksBuilt, postSquad, refreshTroopHp, sectionOf, squadFor } from './troops.js';
 import { finishBattle } from './state.js';
-import { buildingNight } from './campaign.js';
+import { closedReason, nextStage, settlerSite, upgradeClosed } from './keep.js';
 
 const fail = (reason) => ({ ok: false, reason });
 // An emptied site keeps its id so saves and running reports stay valid; reuse it.
 const freeId = (state) => state.slots.find(s => !s.building)?.id ?? state.slots.length;
-function newBuilding(state, type) {
+export function newBuilding(state, type) {
   const hp = maxHpOf(state, type);
   return { type, level: 1, path: null, hp, maxHp: hp, cd: 0, hit: 0, ruined: false, since: state.night }; // since: lanes wear in (landscape.js)
 }
-/** Kronland opens buildings night by night; null when this one is open. */
-function closedReason(state, type) {
-  const night = buildingNight(state, type);
-  return state.night < night ? CONFIG.buildings[type].name + ' öffnet sich vor Nacht ' + night + '.' : null;
-}
-
-/** Base cost (without realm modifiers) – kept for tests and simple callers. */
-export function buildCost(type) {
-  return CONFIG.buildings[type].cost;
-}
-
-export function rebuildCost(type) {
-  return Math.ceil(CONFIG.buildings[type].cost * CONFIG.economy.rebuildFactor);
+/** v0.154: the keep's new stage brings settlers. They build on free ground off the roads; the older settlers' buildings grow a level. */
+export function settle(state, stage) {
+  const terrain = terrainOf(state);
+  for (const { building } of state.slots) {
+    if (!building || !CONFIG.buildings[building.type].settler || building.ruined || building.level >= 3) continue;
+    building.level += 1;
+    building.path = CONFIG.settlers[building.type][0];
+    building.hp = building.maxHp = maxHpOf(state, building.type, building.level, building.path);
+  }
+  for (const type of CONFIG.castle.stages[stage].settlers ?? []) {
+    const free = (x, y) => (type !== 'farm' || isOpen(terrain, x, y)) && Boolean(inspectSite(state, type, x, y).site);
+    const site = settlerSite(state, free, buildRadius(state));
+    if (!site) continue;
+    const id = freeId(state);
+    state.slots[id] = { ...inspectSite(state, type, site.x, site.y).site, id, building: newBuilding(state, type) };
+  }
 }
 
 const roads = (state) => buildPaths(terrainOf(state), state.slots);
-
-/** Why troops of this barracks cannot hold (x, y), or null. */
-export function rallyReason(state, slot, x, y) {
-  if (!Number.isFinite(x) || !Number.isFinite(y)) return 'Wähle einen Ort auf der Karte.';
-  if (Math.hypot(x - slot.x, y - slot.y) > CONFIG.troops.rallyRange) return 'Zu weit von der Kaserne.';
-  const ground = groundAt(terrainOf(state), x, y);
-  if (ground === 'water' || ground === 'rock' || ground === 'forest') return 'Truppen brauchen offenen Boden.';
-  return null;
-}
 
 function clearWallLine(state, slot) {
   for (const id of slot.wallLine?.parts ?? []) {
@@ -107,7 +101,9 @@ export function applyAction(state, action) {
     }
     case 'place': {
       const type = action.building;
+      if (CONFIG.buildings[type]?.settler) return fail('Das bauen deine Siedler selbst.');
       if (closedReason(state, type)) return fail(closedReason(state, type));
+      if (type === 'barracks' && barracksSlots(state).length >= CONFIG.troops.maxSquads) return fail('Mehr als ' + CONFIG.troops.maxSquads + ' Trupps führst du nicht.');
       const { site, reason } = inspectSite(state, type, action.x, action.y);
       if (reason) return fail(reason);
       if (state.slots.filter(s => s.building).length >= CONFIG.placement.maxBuildings) return fail('Dein Dorf hat die Baugrenze erreicht.');
@@ -133,7 +129,7 @@ export function applyAction(state, action) {
       if (state.gold < cost) return fail('Nicht genug Gold.');
       state.gold -= cost;
       clearWallLine(state, slot);
-      delete slot.rally;
+      delete slot.post;
       building.since = state.night; // a new lane to the new place
       const dx = site.x - slot.x, dy = site.y - slot.y;
       Object.assign(slot, site);
@@ -148,6 +144,7 @@ export function applyAction(state, action) {
       const slot = slotFrom(state, action.slot);
       const building = slot?.building;
       if (!building) return fail('Wähle ein Gebäude.');
+      if (CONFIG.buildings[building.type].settler) return fail('Hier wohnen Siedler.');
       const refund = building.ruined ? 0 : Math.floor(CONFIG.buildings[building.type].cost * CONFIG.placement.refundFactor);
       slot.building = null;
       clearWallLine(state, slot);
@@ -157,24 +154,6 @@ export function applyAction(state, action) {
       refreshMaxHp(state);
       return { ok: true, refund };
     }
-    case 'refit': {
-      if (state.phase !== 'day') return fail('Rüste am Tag um.');
-      const slot = slotFrom(state, action.slot);
-      const building = slot?.building;
-      if (!building || building.ruined || building.level < 2) return fail('Wähle ein intaktes Gebäude ab Stufe 2.');
-      const paths = CONFIG.upgrades[building.type];
-      if (!Object.hasOwn(paths, action.path) || action.path === building.path) return fail('Wähle den anderen Pfad.');
-      const reason = lineReason(state, slot);
-      if (reason) return fail(reason);
-      const mates = lineMates(state, slot);
-      const cost = refitCostOf(building, action.path) * mates.length;
-      if (state.gold < cost) return fail('Nicht genug Gold.');
-      state.gold -= cost;
-      for (const mate of mates) mate.building.path = action.path;
-      refreshMaxHp(state);
-      if (building.type === 'barracks') refreshTroopHp(state, slot);
-      return { ok: true };
-    }
     case 'upgrade': {
       if (state.phase !== 'day') return fail('Upgrades gehen nur bei Tag');
       const slot = slotFrom(state, action.slot);
@@ -183,6 +162,8 @@ export function applyAction(state, action) {
       if (b.level >= 3) return fail('Dieses Gebäude hat bereits Stufe 3');
       const option = upgradeOptions(state, b).find((entry) => entry.path === action.path);
       if (!option) return fail('Wähle einen verfügbaren Pfad');
+      const closed = upgradeClosed(state, b.type, option.level, option.path);
+      if (closed) return fail(closed);
       const reason = lineReason(state, slot);
       if (reason) return fail(reason);
       const mates = lineMates(state, slot);
@@ -208,16 +189,27 @@ export function applyAction(state, action) {
       refreshMaxHp(state);
       return { ok: true };
     }
-    case 'setRally': {
-      // Troops of this barracks hold the marked point at night. Without coordinates the point is removed.
-      if (state.phase !== 'day') return fail('Setze den Sammelpunkt am Tag.');
-      const slot = slotFrom(state, action.slot);
-      if (slot?.building?.type !== 'barracks' || slot.building.ruined) return fail('Wähle eine intakte Kaserne.');
-      if (action.x === undefined) { delete slot.rally; return { ok: true }; }
-      const reason = rallyReason(state, slot, action.x, action.y);
+    case 'upgradeKeep': {
+      if (state.phase !== 'day') return fail('Baue den Bergfried am Tag aus.');
+      const next = nextStage(state);
+      if (!next) return fail('Der Bergfried ist voll ausgebaut.');
+      if (state.gold < next.cost) return fail('Nicht genug Gold');
+      state.gold -= next.cost;
+      state.castle.stage = next.stage;
+      refreshMaxHp(state);
+      settle(state, next.stage);
+      state.paths = roads(state); // new houses can close a way around a wall
+      return { ok: true, stage: next.stage };
+    }
+    case 'sendSquad': {
+      // The nearest free squad runs to this wall section and holds it.
+      if (state.phase !== 'day' && state.phase !== 'night') return fail('Das geht jetzt nicht.');
+      const section = Number.isInteger(action.slot) ? sectionOf(state, action.slot) : null;
+      if (section === null) return fail('Tippe auf eine Mauer an einer Straße.');
+      const { squad, reason } = squadFor(state, section);
       if (reason) return fail(reason);
-      slot.rally = { x: action.x, y: action.y };
-      return { ok: true };
+      postSquad(state, squad, section);
+      return { ok: true, squad: squad.id, section };
     }
     case 'startNight': {
       if (state.phase !== 'day') return fail('Die Nacht läuft schon');
@@ -243,7 +235,7 @@ export function applyAction(state, action) {
   }
 }
 
-/** Resource buildings change max HP right away (by day); current HP scales along. */
+/** A new keep stage changes its LP right away; current LP scale along. */
 function refreshMaxHp(state) {
   for (const s of state.slots) {
     const b = s.building;

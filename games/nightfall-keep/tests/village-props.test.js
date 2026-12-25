@@ -5,7 +5,7 @@ import { createState } from '../src/sim/state.js';
 import { terrainOf, distToPolyline, groundAt } from '../src/sim/terrain.js';
 import { THEME } from '../src/theme.js';
 import { CONFIG } from '../src/config.js';
-import { villageProps, windGust, chimneyTop, smokePuff, nextFields, ruinParts, onRuinColumn, drawDamage, ruinSigns } from '../src/village-props.js';
+import { villageProps, windGust, chimneyTop, smokePuff, ruinParts, onRuinColumn, drawDamage, ruinSigns } from '../src/village-props.js';
 import { place } from './helpers.js';
 import { villageLanes, laneWear, laneWidth } from '../src/landscape.js';
 import { serialize, deserialize } from '../src/sim/save-format.js';
@@ -68,8 +68,7 @@ test('NK-128: fields and fence grow with the farm, one more hay stack per level'
   };
   const before = look();
   assert.equal(before.outer, F.outer);
-  applyAction(s, { type: 'upgrade', slot: farm.id, path: Object.keys(CONFIG.upgrades.farm)[0] });
-  assert.equal(s.slots[farm.id].building.level, 2);
+  Object.assign(s.slots[farm.id].building, { level: 2, path: CONFIG.settlers.farm[0] }); // it grows with the keep
   const after = look();
   assert.equal(after.outer, F.outer + F.grow, 'plots reach further');
   assert.ok(after.fence > before.fence + F.grow / 2, 'fence moves out');
@@ -223,23 +222,6 @@ test('NK-129: a plain house has a fruit tree behind it, a market none', () => {
   s.gold = 999;
   assert.ok(applyAction(s, { type: 'upgrade', slot: house.id, path: 'market' }).ok);
   assert.equal(trees().length, 0, 'the market square has no orchard');
-});
-
-test('NK-130: a selected farm shows its next level before the upgrade – the same fence and plots it gets', () => {
-  const s = village();
-  const T = terrainOf(s);
-  const farm = place(s, 'farm', { x: 200, y: -40 });
-  const F = THEME.village.field;
-  const next = nextFields(s, T, farm);
-  assert.equal(next.fence, THEME.village.fenceRadius + F.grow);
-  assert.ok(next.plots.length > 0 && next.plots.every(p => p.outer === F.outer + F.grow));
-  applyAction(s, { type: 'upgrade', slot: farm.id, path: Object.keys(CONFIG.upgrades.farm)[0] });
-  const after = villageProps(s, T).filter(p => p.slot === farm.id && (p.kind === 'field' || p.kind === 'sprouts') && p.outer === F.outer + F.grow);
-  assert.equal(after.length, next.plots.length, 'the preview promised exactly the plots that grew');
-  // Not for other buildings, and not at the top level.
-  assert.equal(nextFields(s, T, place(s, 'house', { x: -130, y: 70 })), null);
-  s.slots[farm.id].building.level = 3;
-  assert.equal(nextFields(s, T, s.slots[farm.id]), null);
 });
 
 test('NK-153: a ruin is a burnt house – footing with one open side, two posts, rubble in front, embers inside, same parts for the same seed', () => {

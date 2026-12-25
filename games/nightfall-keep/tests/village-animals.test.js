@@ -23,7 +23,7 @@ test('a farm keeps a flock on open ground beside its fields; each level adds a s
     assert.ok(['meadow', 'hill'].includes(groundAt(T, sh.px, sh.py)), 'the pasture is open ground');
     for (const road of T.roads) assert.ok(distToPolyline(road.pts, sh.px, sh.py) > THEME.village.clearRoad, 'no sheep on a road');
   }
-  assert.ok(applyAction(s, { type: 'upgrade', slot: farm.id, path: 'estate' }).ok);
+  Object.assign(farm.building, { level: 2, path: 'estate' }); // it grows with the keep
   flock = sheep(s, T);
   assert.equal(flock.length, A.perFarm[1], 'the bigger farm has one sheep more');
 });

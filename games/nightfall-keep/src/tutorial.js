@@ -53,7 +53,7 @@ export function roadFront(state) {
 export function buildTarget(state, building) {
   const front = roadFront(state);
   if (building !== 'archer') return findSite(state, building, { x: -front.x * 0.6, y: -front.y * 0.6 });
-  return findSite(state, building, { x: front.x - front.uy * 70, y: front.y + front.ux * 70 });
+  return findSite(state, building, { x: front.x - front.uy * 80 + front.ux * 40, y: front.y + front.ux * 80 + front.uy * 40 });
 }
 
 export function firstTip(meta, id) {

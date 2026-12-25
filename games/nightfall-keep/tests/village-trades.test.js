@@ -7,7 +7,7 @@ import { applyAction } from '../src/sim/actions.js';
 import { THEME } from '../src/theme.js';
 import { villageProps, slotTrades } from '../src/village-props.js';
 import { tradePose, pacePose } from '../src/village-trades.js';
-import { place, spot } from './helpers.js';
+import { openAll, place, spot } from './helpers.js';
 
 const TR = THEME.village.trades;
 const village = () => { const s = createState(7, 'normal', 'graupass'); s.gold = 9999; return s; };
@@ -55,6 +55,7 @@ test('a market has a stall, crates and one buyer more per level; a plain house h
   const [stall] = propsOf(s, h, 'stall');
   assert.ok(stall && near(stall, h), 'stall by the market');
   assert.ok(propsOf(s, h, 'crates').length === 1);
+  openAll(s);
   assert.equal(propsOf(s, h, 'buyer').length, 2);
   assert.ok(applyAction(s, { type: 'upgrade', slot: h.id, path: 'market' }).ok);
   const buyers = propsOf(s, h, 'buyer');

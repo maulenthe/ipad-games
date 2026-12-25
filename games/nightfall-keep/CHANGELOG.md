@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.154.0 · 2026-12-26 · Vom Holzturm zur Festung
+
+- **Morgens weißt du, woher der Feind kommt.** Eine Seite der Karte leuchtet rot. Ein Schild zeigt die Seite, die Gegner und ihre Zahl. Ab Nacht 6 kommen sie von zwei Seiten.
+- **Die Frage am Morgen:** „Sichern oder ausbauen? Dein Gold reicht nur für eines.“ Zwei Knöpfe zeigen Preis und Wirkung. Der Balken sagt, wie gut die bedrohte Seite geschützt ist.
+- **Der Bergfried wächst in fünf Stufen:** Holzturm, Palisadenburg, Steinturm, Burg, Festung. Jede Stufe hat ein neues Bild und öffnet genau eine Sache: Kaserne, Steinmauer, Magierturm, Meisterstufe. Tippe auf den Bergfried: Du siehst alle fünf.
+- **Dein Dorf füllt sich.** Mit jeder Stufe ziehen Siedler ein und bauen Höfe, Holzfäller, Steinmetz und Mine. Sie kosten nichts und reparieren sich selbst. Tore tragen Fahnen, ab der Burg haben Steinmauern Ecktürme.
+- **Schicke deine Trupps.** Tippe nachts auf eine Mauer: Der nächste freie Trupp läuft hin. Du siehst seinen Weg und wie viele Soldaten die Mauer hält. Bedrohte Mauern pulsieren rot. Du führst höchstens fünf Trupps.
+- **Zwölf Nächte auf jeder Karte.** Jede dritte Nacht ist besonders (zum Beispiel Wolfsnacht oder Rammbocksturm). In Nacht 12 kommt ein Endgegner mit Rüstung. Nur Türme auf Stufe 3 treffen ihn richtig.
+- **Aufgeräumt.** Oben stehen nur Gold, Nacht und Burg. Unten sind fünf Bau-Knöpfe. Die Morgenbilanz zeigt drei Zahlen, der Rest liegt hinter „Mehr zur Nacht“.
+- **Weg sind:** Vorhut und Plünderung, Sammelpunkte, Zielkasten, Kundschafter-Karte, Umrüsten, Feuerfalle und Wachtor. Höfe, Holzfäller, Steinmetz und Mine baust du nicht mehr selbst.
+- **Alte Spielstände** laufen weiter: Verschwundene Gebäude bekommst du voll in Gold zurück, der Steinmetz wird zur passenden Bergfried-Stufe.
+
 ## v0.153.1 · 2026-12-20 · Gegenprobe: Mauer-Vorschau frei, Nebel als Wolken
 
 - Nach dem Ziehen einer Mauer rückt die Karte so, dass die ganze Mauer über der Leiste unten zu sehen ist. ✓ und ✕ stehen nie mehr auf dem Text der Leiste.

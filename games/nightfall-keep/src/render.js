@@ -1,6 +1,6 @@
 import { buildingDef } from './sim/rules.js';
 import { slotLinks, synergyBonus } from './sim/synergies.js';
-import { loadSprite, drawSprite, drawBuildingSprite, buildingSpriteName, houseSpriteName, troopSpriteName, setSpriteNight, setSpriteScale, warmSprite } from './sprites.js';
+import { loadSprite, drawSprite, drawBuildingSprite, houseSpriteName, keepSpriteName, troopSpriteName, setSpriteNight, setSpriteScale, warmSprite } from './sprites.js';
 import { createBattlePainter } from './render-battle.js';
 import { drawFog } from './fog.js';
 import { shownEnemies, stepPose, troopBetween } from './motion.js';
@@ -8,19 +8,20 @@ import { createPreviewPainter } from './render-preview.js';
 // Drawing only – never mutates game state. Colours come from theme.js (ART.md: pastel fairy-tale realm).
 import { CONFIG } from './config.js';
 import { oval, softLight, strikeLines, synergyText, archerBow, drawPool, lightPool, hitShake, depthOrder, depthY, drawPuff } from './drawing.js';
-import { THEME, alpha, mix, blendPalette } from './theme.js';
+import { THEME, alpha, blendPalette } from './theme.js';
 import { applyCamera } from './engine/camera.js';
 import { attackEntrance, pointOnPath, mapBounds } from './sim/map.js';
 import { createSignPainter, isRoadBarrierSlot } from './render-signs.js';
-import { castleProjectLevel } from './sim/campaign.js';
+import { keepStage } from './sim/keep.js';
+import { onPost, wallSections } from './sim/troops.js';
 import { buildRadius, terrainOf } from './sim/terrain.js';
-import { gatesUnderAttack, campThreat } from './sim/weak-point.js';
+import { campShares } from './sim/weak-point.js';
 import { detourCorner, walkersAround } from './sim/detour.js';
 import { paintLandscape, drawForestWind, drawVillageGround, drawVillageAir, drawFootprint, villageLanes } from './landscape.js';
 import { drawWallLine, drawWallBank, gateStage, wallGates, wallAlarms, wallPosterns, stoneStrips } from './render-walls.js';
 import { fortress } from './sim/fortress.js';
 import { crewSpot, bowmanPose, drawBowman, fightSince, drawFightRing, drawFightFlash } from './tower-crew.js';
-import { drawVillageProps, drawSlotTrades, drawDamage, drawRuin, ruinSigns, drawPlinth, nextFields, drawNextFields, chimneyTop, drawChimneyStack, drawChimneySmoke, windGust } from './village-props.js';
+import { drawVillageProps, drawSlotTrades, drawDamage, drawRuin, ruinSigns, drawPlinth, chimneyTop, drawChimneyStack, drawChimneySmoke, windGust } from './village-props.js';
 import { drillSpots, drillOffset, drawCarts, drawVillagers, homeLight, morningSmoke } from './village-life.js';
 import { drawAnimals, herdLeaves } from './village-animals.js';
 import { drawWater } from './water.js';
@@ -39,17 +40,17 @@ const CLOUDS = 4;
 const easeOut = (t) => 1 - (1 - t) * (1 - t);
 const tmp = { x: 0, y: 0, ux: 0, uy: 0 };
 
+const calm = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+const TOWERED_WALL = { type: 'palisade', path: 'stone', level: 3 };
 const troopAt = { x: 0, y: 0 };
 const troopPose = { lift: 0, tilt: 0 };
 
 export function createRenderer(canvas) {
-  const castleSprite = loadSprite('keep-castle');
   const campSprite = loadSprite('enemy-camp');
   let threatWave = null;
   let threats = [];
-  // The keep by stage: wooden tower, stone tower, stone castle, fortress.
-  const keepSpriteNames = ['keep-wood', 'keep-castle', 'keep-castle-2-v2', 'keep-castle-3'];
-  const keepSprites = keepSpriteNames.map(loadSprite);
+  const keepSprites = CONFIG.castle.stages.map((_, i) => loadSprite(keepSpriteName(i)));
+  const keepGrown = { stage: -1, t0: -Infinity }; // when the keep reached the stage it shows
   const ctx = canvas.getContext('2d', { alpha: false });
   let dpr = 1;
   let blend = 0; // 0 = day palette, 1 = night palette
@@ -203,8 +204,8 @@ export function createRenderer(canvas) {
     if (hit?.lanes !== lanes) { hit = { lanes, doors: wallPosterns(line, lanes, gates) }; posterns.set(line, hit); }
     return hit.doors;
   }
-  const { beginSigns, strokeDetour, drawDetours, drawPreviewBadges, drawReadyTags, drawHillSigns, drawWeakPoint, drawArrow, drawBadge } = createSignPainter(ctx);
-  const { drawEnemies, drawProjectiles, drawStrikes, drawFx } = createBattlePainter(ctx, { P, shadow, hpBar });
+  const { beginSigns, strokeDetour, drawDetours, drawAttackSigns, drawMark, drawBadge } = createSignPainter(ctx);
+  const { drawEnemies, drawProjectiles, drawFx } = createBattlePainter(ctx, { P, shadow, hpBar });
   const { drawGroundChoices, drawPairSpots, drawRingPlan, drawWallGhost, drawWallLineGhost, drawWallDraft, drawHoldRing } = createPreviewPainter(ctx, { glow, drawBadge });
   /** NK-113: warm light falls from the keep and every lit building onto the ground around its foot. Houses light up when their people are home. */
   function drawLights(state, now) {
@@ -213,7 +214,7 @@ export function createRenderer(canvas) {
     drawPool(ctx, 0, L.keepDrop, L.keepRx, L.keepRy, L.opacity * blend);
     for (const s of state.slots) {
       const b = s.building;
-      if (!b || b.ruined || s.kind === 'wall' || b.type === 'fireTrap') continue;
+      if (!b || b.ruined || s.kind === 'wall') continue;
       const lit = b.type === 'house' ? homeLight(s.id, now) : 1;
       if (lit <= 0) continue;
       const f = 1 + L.flicker * Math.sin(now * 3.1 + s.id) * Math.sin(now * 1.7 + s.id * 2);
@@ -254,8 +255,8 @@ export function createRenderer(canvas) {
     if (state.phase !== 'day' && state.phase !== 'night') return;
     const { size, roadside, glow: glowAlpha } = THEME.attackCamp;
     const setback = CONFIG.map.campBack;
-    // QA 13.12.: by day each camp sends up violet smoke, the heavier its attack the taller (`campThreat`, once per wave).
-    if (threatWave !== state.wave) { threatWave = state.wave; threats = campThreat(state); }
+    // QA 13.12.: by day each camp sends up violet smoke, the heavier its attack the taller (`campShares`, once per wave).
+    readThreats(state);
     const day = 1 - blend;
     const gust = windGust(now);
     for (let a = 0; a < state.wave.attacks.length; a++) {
@@ -283,11 +284,11 @@ export function createRenderer(canvas) {
         ctx.fillRect(cx + r * 0.57, cy - r * 0.55, r * 0.42, r * 0.25);
         oval(ctx, cx + r * 0.38, cy + r * 0.45, r * 0.12, r * 0.09, A.fire);
       }
-      if (day > 0.05) drawCampSmoke(cx, cy - size * 0.1, threats[a].share, day, gust, now, pathId);
+      if (day > 0.05) drawCampSmoke(cx, cy - size * 0.1, threats[a], day, gust, now, pathId);
       // NK-131: the camp fire burns in the enemy's cold violet – the danger shows by its light before the first figure walks.
       // QA 13.12.: by day the fire already glimmers violet, a little stronger for a heavier attack.
       const C = THEME.enemyTorch.camp;
-      const glimmer = C.opacity * blend + C.day * (0.5 + 0.5 * threats[a].share) * day;
+      const glimmer = C.opacity * blend + C.day * (0.5 + 0.5 * threats[a]) * day;
       if (glimmer > 0.05) {
         const f = 1 + 0.08 * Math.sin(now * 5 + pathId);
         drawPool(ctx, cx, cy + C.drop, C.rx * f, C.ry * f, glimmer, lightPool(THEME.enemyTorch.color));
@@ -317,37 +318,89 @@ export function createRenderer(canvas) {
 
   // --- Wave preview ------------------------------------------------------------
 
-  function drawPreviewPaths(state) {
-    if (state.phase !== 'day') return;
-    for (const atk of state.wave.attacks) {
-      const p = state.paths[atk.pathId];
-      ctx.strokeStyle = alpha(A.preview, 0.6);
-      ctx.lineWidth = 8;
-      ctx.lineCap = 'round';
-      ctx.setLineDash([18, 14]);
+  /** Each attack's share of the heaviest one, once per wave. */
+  function readThreats(state) {
+    if (threatWave !== state.wave) { threatWave = state.wave; threats = campShares(state); }
+  }
+
+  /** By day the side the enemy comes from glows red: a cone from the edge of the land to the keep, with chevrons walking inwards. */
+  function drawAttackSides(state, now) {
+    const day = 1 - blend;
+    if (state.phase !== 'day' || day < 0.02) return;
+    readThreats(state);
+    const S = THEME.attackSide;
+    for (let i = 0; i < state.wave.attacks.length; i++) {
+      const path = state.paths[state.wave.attacks[i].pathId];
+      const from = Math.max(0, path.entryD - S.out);
+      const to = path.length - CONFIG.map.castle.radius - 30;
+      const strong = 0.6 + 0.4 * (threats[i] ?? 1);
       ctx.beginPath();
-      for (let d = 40; d <= p.entryD - 40; d += 20) {
-        const q = pointOnPath(p, d, tmp);
-        if (d === 40) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y);
+      const STEPS = 18;
+      for (let k = 0; k <= 2 * STEPS + 1; k++) {
+        const side = k <= STEPS ? 1 : -1;
+        const u = (k <= STEPS ? k : 2 * STEPS + 1 - k) / STEPS;
+        const q = pointOnPath(path, from + (to - from) * u, tmp);
+        const w = (S.wide + (S.tip - S.wide) * u) * strong * side;
+        const x = q.x - q.uy * w; const y = q.y + q.ux * w;
+        if (k) ctx.lineTo(x, y); else ctx.moveTo(x, y);
       }
-      ctx.stroke();
-      // Inside the village the way goes on, fainter, up to the keep: the first tower belongs beside it.
-      const end = p.length - CONFIG.map.castle.radius - 24;
-      ctx.strokeStyle = alpha(A.preview, 0.4);
-      ctx.lineWidth = 5;
-      ctx.setLineDash([10, 12]);
-      ctx.beginPath();
-      for (let d = p.entryD; d <= end; d += 20) {
-        const q = pointOnPath(p, d, tmp);
-        if (d === p.entryD) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y);
+      ctx.closePath();
+      const a = pointOnPath(path, from, tmp); const ax = a.x; const ay = a.y;
+      const b = pointOnPath(path, to, tmp);
+      const g = ctx.createLinearGradient(ax, ay, b.x, b.y);
+      g.addColorStop(0, alpha(THEME.squad.danger, 0)); // no edge out there: the danger comes out of the land
+      g.addColorStop(0.3, alpha(THEME.squad.danger, S.far * strong * day));
+      g.addColorStop(1, alpha(THEME.squad.danger, S.near * day));
+      ctx.fillStyle = g; ctx.fill();
+      for (let c = 0; c < S.chevrons; c++) {
+        const u = ((calm ? 0.12 : now * S.speed / S.chevrons) + c / S.chevrons) % 1;
+        const q = pointOnPath(path, from + 60 + (to - from - 60) * u, tmp);
+        const size = S.size * strong * (1.5 - 0.6 * u);
+        ctx.globalAlpha = day * Math.min(1, u * 5, (1 - u) * 5);
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        for (const [color, w] of [[A.previewText, size * 0.72], [THEME.squad.danger, size * 0.42]]) {
+          ctx.strokeStyle = color; ctx.lineWidth = w;
+          ctx.beginPath();
+          ctx.moveTo(q.x - q.ux * size - q.uy * size, q.y - q.uy * size + q.ux * size);
+          ctx.lineTo(q.x, q.y);
+          ctx.lineTo(q.x - q.ux * size + q.uy * size, q.y - q.uy * size - q.ux * size);
+          ctx.stroke();
+        }
       }
-      ctx.stroke();
-      ctx.setLineDash([]);
-      const tip = pointOnPath(p, end, tmp);
-      drawArrow(tip, tip.ux, tip.uy, 14);
-      const a = attackEntrance(p, tmp);
-      drawArrow(a, a.ux, a.uy, 34);
+      ctx.globalAlpha = 1;
     }
+  }
+
+  /** At night: threatened wall sections pulse red, the way of a squad under way shows as a dashed line, a manned section carries a shield
+   * with its soldiers. The number is what the player decides with: is this wall manned? */
+  function drawSquadSigns(state, now, z) {
+    const Q = THEME.squad;
+    const pulse = 0.5 + 0.5 * Math.sin(now * Q.pulse);
+    for (const sec of wallSections(state)) {
+      const { slot, soldiers, coming, threatened } = sec;
+      const line = slot.wallLine ?? singleLine(slot);
+      if (threatened) {
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = alpha(Q.danger, (soldiers ? 0.3 : 0.4 + 0.5 * pulse) * blend);
+        ctx.lineWidth = 12 + (soldiers ? 0 : 10 * pulse);
+        ctx.beginPath(); ctx.moveTo(line.start.x, line.start.y); ctx.lineTo(line.end.x, line.end.y); ctx.stroke();
+      }
+      const frac = slot.building.hp / slot.building.maxHp;
+      if (!soldiers && !coming && !threatened) continue;
+      const n = soldiers + coming;
+      const text = n ? n + (soldiers ? n === 1 ? ' Soldat' : ' Soldaten' : ' unterwegs') : 'Unbesetzt';
+      drawBadge(slot.x, slot.y - Q.lift, text + (frac < 1 ? ' · Mauer ' + Math.round(100 * frac) + ' %' : ''), z, Q.ink, soldiers || coming ? Q.badge : THEME.ui.danger);
+    }
+    ctx.setLineDash([10 / z, 9 / z]); ctx.lineDashOffset = -now * 40 / z;
+    ctx.strokeStyle = alpha(Q.route, 0.9); ctx.lineWidth = 3.5 / z;
+    for (const home of state.slots) {
+      if (home.post == null) continue;
+      const t = state.troops.find((x) => x.home === home.id && !x.retreat);
+      if (!t || onPost(t)) continue;
+      ctx.beginPath(); ctx.moveTo(t.x, t.y); ctx.lineTo(t.postX, t.postY); ctx.stroke();
+      ctx.beginPath(); ctx.arc(t.postX, t.postY, 14, 0, TAU); ctx.stroke();
+    }
+    ctx.setLineDash([]);
   }
 
   // --- Slots and buildings ----------------------------------------------------------
@@ -439,71 +492,6 @@ export function createRenderer(canvas) {
     const line = singleLine(s);
     line.hide = wallHide(state, line, depthY(s));
     drawWallLine(ctx, line, blend, glow, s.building, [], now);
-  }
-
-  function drawGate(slot) {
-    const angle = Math.atan2(slot.ux, -slot.uy);
-    ctx.save();
-    ctx.translate(slot.x, slot.y);
-    ctx.save();
-    ctx.rotate(angle);
-    ctx.strokeStyle = P.stone;
-    ctx.lineWidth = 9;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-24, 0);
-    ctx.lineTo(24, 0);
-    ctx.stroke();
-    ctx.restore();
-    ctx.rotate(Math.sin(2 * angle) * 0.22);
-    if (!drawBuildingSprite(ctx, 'gate', slot.building.path, 0, -7, 90)) {
-      shadow(2, 9, 35, 10);
-      ctx.fillStyle = P.stone;
-      ctx.beginPath();
-      ctx.roundRect(-29, -15, 58, 29, 5);
-      ctx.fill();
-      ctx.fillStyle = A.woodDark;
-      ctx.beginPath();
-      ctx.roundRect(-12, -13, 24, 27, [10, 10, 0, 0]);
-      ctx.fill();
-      ctx.fillStyle = P.roof;
-      for (const x of [-24, 24]) {
-        ctx.beginPath();
-        ctx.moveTo(x - 11, -12);
-        ctx.lineTo(x, -28);
-        ctx.lineTo(x + 11, -12);
-        ctx.closePath();
-        ctx.fill();
-      }
-    }
-    ctx.restore();
-  }
-
-  function drawTrap(slot) {
-    const { x, y, building } = slot;
-    const def = buildingDef(building.type, building.level, building.path);
-    const charged = blend > 0.5 ? building.charges : def.charges;
-    if (charged && !building.cd) {
-      ctx.save();
-      ctx.globalAlpha = 0.72;
-      ctx.drawImage(glow, x - 34, y - 34, 68, 68);
-      ctx.restore();
-    }
-    if (!drawBuildingSprite(ctx, building.type, building.path, x, y, 60)) {
-      shadow(x + 2, y + 7, 22, 9);
-      oval(ctx, x, y + 1, 22, 14, P.stone);
-      oval(ctx, x, y, 16, 10, A.woodDark);
-      oval(ctx, x, y, 10, 6, charged ? A.fire : A.ruin);
-    }
-    for (let i = 0; i < def.charges; i++) {
-      ctx.fillStyle = i < charged ? A.light : A.ruin;
-      ctx.beginPath();
-      ctx.arc(x + (i - (def.charges - 1) / 2) * 11, y + 21, 3.8, 0, TAU);
-      ctx.fill();
-      ctx.strokeStyle = A.woodDark;
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-    }
   }
 
   function drawBarracks(x, y) {
@@ -609,38 +597,6 @@ export function createRenderer(canvas) {
     }
   }
 
-  function rallyFlag(x, y, z, color) {
-    ctx.strokeStyle = A.woodDark; ctx.lineWidth = 3 / z;
-    ctx.beginPath(); ctx.moveTo(x, y + 4); ctx.lineTo(x, y - 30); ctx.stroke();
-    ctx.fillStyle = color;
-    ctx.beginPath(); ctx.moveTo(x, y - 30); ctx.lineTo(x + 20, y - 23); ctx.lineTo(x, y - 16); ctx.closePath(); ctx.fill();
-    oval(ctx, x, y + 5, 7, 3, P.shadow);
-  }
-
-  /** Rally points: a flag by day; the chosen barracks shows its link, reach and the troops' engage circle. */
-  function drawRally(state, rally, sel, z) {
-    if (state.phase !== 'day') return;
-    for (const s of state.slots) {
-      if (s.rally && s.building?.type === 'barracks' && !s.building.ruined) rallyFlag(s.rally.x, s.rally.y, z, A.select);
-    }
-    const home = rally ? state.slots[rally.slot] : sel?.building?.type === 'barracks' ? sel : null;
-    const point = rally?.preview ?? home?.rally;
-    if (!home) return;
-    if (rally) {
-      ctx.setLineDash([12 / z, 9 / z]);
-      ctx.strokeStyle = alpha(THEME.ui.panel, 0.7); ctx.lineWidth = 3 / z;
-      ctx.beginPath(); ctx.arc(home.x, home.y, CONFIG.troops.rallyRange, 0, TAU); ctx.stroke();
-      ctx.setLineDash([]);
-    }
-    if (!point) return;
-    ctx.strokeStyle = A.select; ctx.fillStyle = alpha(A.select, 0.14); ctx.lineWidth = 3 / z;
-    ctx.beginPath(); ctx.arc(point.x, point.y, CONFIG.troops.engageRadius, 0, TAU); ctx.fill(); ctx.stroke();
-    ctx.setLineDash([6 / z, 6 / z]);
-    ctx.beginPath(); ctx.moveTo(home.x, home.y); ctx.lineTo(point.x, point.y); ctx.stroke();
-    ctx.setLineDash([]);
-    rallyFlag(point.x, point.y, z, A.gold);
-  }
-
   /** A burnt-out building: a patch of ash, two charred beams and a heap of rubble (it smoulders in drawDamage). */
   function drawBuilding(state, s, now) {
     const b = s.building;
@@ -728,8 +684,6 @@ export function createRenderer(canvas) {
       // A wall line is drawn whole by drawWallLine (its gates shake when hit); a single palisade is drawn here.
       if (!s.wallLine) drawPalisade(state, s, now);
     }
-    else if (b.type === 'gate') drawGate(s);
-    else if (b.type === 'fireTrap') drawTrap(s);
     else if (b.type === 'barracks') {
       const drawn = drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 3, 66);
       if (drawn) {
@@ -795,7 +749,9 @@ export function createRenderer(canvas) {
     const R = CONFIG.map.castle.radius;
     const K = THEME.keep;
     const flash = state.castle.hit > 0;
-    const stage = castleProjectLevel(state);
+    const stage = keepStage(state);
+    if (keepGrown.stage !== stage) { keepGrown.t0 = primed && stage > keepGrown.stage ? now : -Infinity; keepGrown.stage = stage; }
+    const grow = Math.min(1, (now - keepGrown.t0) / K.growSeconds);
     const yard = K.yard[stage];
     const yardY = R * 0.42;
     // NK-138: the yard grows with the keep – trodden earth, gravel, cobbles, flagstones – with a soft rim and banners.
@@ -805,19 +761,24 @@ export function createRenderer(canvas) {
     // NK-116: at night only the torchlight warms the yard.
     if (blend > 0.05) drawPool(ctx, 0, yardY, yard, yard * 0.6, blend * K.yardLight);
     const size = R * K.size[stage];
-    const spriteY = -size * 0.105;
+    const spriteY = -size * K.lift[stage];
     const barY = yardY + yard * 0.6 + 8;
     const sprite = keepSprites[stage];
     const sx = flash ? hitShake(state.castle.hit, CONFIG.fx.hitFlash) : 0;
-    const drawn = (drawSprite(ctx, sprite, sx, spriteY, size) && keepSpriteNames[stage])
-      || (drawSprite(ctx, castleSprite, sx, spriteY, size) && 'keep-castle');
+    // A new stage rises from the ground out of a ring of dust, a little too tall, then settles.
+    ctx.save();
+    if (grow < 1) {
+      const e = 1 - (1 - grow) ** 3;
+      ctx.translate(0, yardY + yard * 0.3); ctx.scale(0.94 + 0.06 * e, 0.55 + 0.45 * e + 0.12 * Math.sin(Math.PI * grow)); ctx.translate(0, -yardY - yard * 0.3);
+    }
+    const drawn = drawSprite(ctx, sprite, sx, spriteY, size) && keepSpriteName(stage);
     if (drawn) drawWindows(drawn, sx, spriteY, size, 1, 0, now);
     if (!drawn) {
       // Canvas keep: the same stone tower, scaled with the stage.
-      const k = K.size[stage] / K.size[1];
+      const k = K.size[stage] / K.size[2];
       ctx.save(); ctx.scale(k, k);
       const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
-      ctx.fillStyle = stage === 0 ? A.wood : P.stone;
+      ctx.fillStyle = stage < 2 ? A.wood : P.stone;
       ctx.beginPath(); ctx.roundRect(-R * 0.8, -R * 0.8, R * 1.6, R * 1.6, 8); ctx.fill();
       for (const [dx, dy] of corners) { ctx.beginPath(); ctx.arc(dx * R * 0.8, dy * R * 0.8, R * 0.34, 0, TAU); ctx.fill(); }
       ctx.fillStyle = P.roof;
@@ -827,6 +788,16 @@ export function createRenderer(canvas) {
       ctx.fillStyle = windowColor();
       ctx.beginPath(); ctx.roundRect(-R * 0.12, R * 0.08, R * 0.24, R * 0.32, [R * 0.12, R * 0.12, 0, 0]); ctx.fill();
       ctx.restore();
+    }
+    ctx.restore();
+    if (grow < 1) {
+      ctx.fillStyle = THEME.day.fog;
+      for (let i = 0; i < 14; i++) {
+        const a = i / 14 * TAU; const r = yard * (0.7 + 0.6 * grow);
+        ctx.globalAlpha = 0.75 * (1 - grow);
+        ctx.beginPath(); ctx.arc(Math.cos(a) * r, yardY + Math.sin(a) * r * 0.6 - 20 * grow, 15 + 14 * grow, 0, TAU); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
     }
     if (flash) strikeLines(ctx, 0, 0, state.castle.hit, CONFIG.fx.hitFlash, A.fire);
     for (const b of yardBannerList) if (b.front) yardPainter.drawBanner(ctx, b, now, blend);
@@ -845,13 +816,6 @@ export function createRenderer(canvas) {
       }
     }
     hpBar(0, barY, 70 + stage * 10, state.castle.hp / state.castle.maxHp);
-    if (state.campaign === 'citadel') drawCastleRank(stage, barY - 14);
-  }
-
-  function drawCastleRank(current, radius) {
-    const max = CONFIG.campaigns.citadel.targetLevel;
-    for (let i = 0; i < max; i++) oval(ctx, (i - (max - 1) / 2) * 12, radius + 27, 5, 5,
-      i < current ? A.gold : A.woodDark);
   }
 
   function drawCoins(now) {
@@ -871,7 +835,7 @@ export function createRenderer(canvas) {
   function drawRange(state, slot) {
     const b = slot.building;
     const def = b && !b.ruined ? buildingDef(b.type, b.level, b.path) : null;
-    const range = def?.range ?? def?.guardRange ?? def?.blastRadius;
+    const range = def?.range;
     if (!range) return;
     ctx.fillStyle = alpha(A.select, 0.16);
     ctx.strokeStyle = alpha(A.select, 0.9);
@@ -935,12 +899,10 @@ export function createRenderer(canvas) {
     drawAnimals(ctx, state, terrain, now, blend);
     drawCarts(ctx, state, now, blend);
     drawVillagers(ctx, state, terrain, now, blend, z, view.modal);
-    drawPreviewPaths(state);
+    drawAttackSides(state, now);
     drawAttackCamps(state, now);
     const sel = view.selectedSlot != null ? state.slots[view.selectedSlot] : null;
     if (sel) drawRange(state, sel);
-    const next = sel && state.phase === 'day' && nextFields(state, terrain, sel);
-    if (next) drawNextFields(ctx, next, z);
     if (sel) drawSelection(sel, z);
     // Draw each wall line once (it stands while one of its road sections stands).
     // A ring wall looks like the strongest wall on the roads: the ring grows with them.
@@ -962,7 +924,9 @@ export function createRenderer(canvas) {
         continue;
       }
       if (line.parts.find(id => isRoadBarrierSlot(state, id)) !== s.id) continue;
-      const b = s.pathId == null ? strongest : s.building;
+      const own = s.pathId == null ? strongest : s.building;
+      // v0.154: once the keep is a Burg, every stone wall carries corner towers.
+      const b = own?.path === 'stone' && own.level === 2 && keepStage(state) >= THEME.keep.wallTowersFrom ? TOWERED_WALL : own;
       if (!(b?.path === 'stone' && b.level >= 2)) {
         drawWallBank(ctx, line, blend, b);
         wallDepth.set(s.id, Math.max(line.start.y, line.end.y));
@@ -994,17 +958,18 @@ export function createRenderer(canvas) {
     if (blend < 0.01) warmSprite();
     if (state.phase === 'night') for (const s of state.slots) { const t = fightSince(state, s); if (t >= 0) drawFightFlash(ctx, s, t, z); }
     // NK 3.0 point 4: a closed fortress flies a banner over every gate (the guards there shoot).
-    const closed = state.phase === 'night' ? state.nightReport?.fortress : state.phase === 'day' && fortress(state).closed;
+    // v0.154: from the Palisadenburg on every gate flies the keep's banner, closed ring or not.
+    const closed = keepStage(state) > 0 || (state.phase === 'night' ? state.nightReport?.fortress : state.phase === 'day' && fortress(state).closed);
     if (closed) {
       for (const s of state.slots) {
         const b = s.building;
-        if (s.kind !== 'wall' || s.pathId == null || !b || b.ruined || b.type === 'fireTrap') continue;
+        if (s.kind !== 'wall' || s.pathId == null || !b || b.ruined) continue;
         const gate = THEME.wall.gate[gateStage(b)];
         bannerAt.x = s.x + gate.half; bannerAt.y = s.y - gate.height - THEME.wall.banner; bannerAt.i = s.id;
         yardPainter.drawBanner(ctx, bannerAt, now, blend);
       }
     }
-    drawDamage(ctx, state, now, blend, -CONFIG.map.castle.radius * THEME.keep.size[castleProjectLevel(state)] * 0.3,
+    drawDamage(ctx, state, now, blend, -CONFIG.map.castle.radius * THEME.keep.size[keepStage(state)] * 0.3,
       (id) => morningSmoke(state, id, now));
     drawChimneySmoke(ctx, chimneys, chimneyCount, now, blend);
     drawVillageAir(ctx, state, now, blend, terrain);
@@ -1035,14 +1000,14 @@ export function createRenderer(canvas) {
     if (preview) {
       const { x, y, kind, ux, uy } = preview;
       const { type, links = [] } = view.placement;
-      const baseRange = CONFIG.buildings[type].range ?? CONFIG.buildings[type].guardRange ?? CONFIG.buildings[type].blastRadius;
+      const baseRange = CONFIG.buildings[type].range;
       const bonus = links.find(({ beneficiary, rule }) => beneficiary === type && rule.effect === 'range')?.rule.amount ?? 0;
       const ground = view.placement.ground;
       const lift = ground?.active && ground.effect === 'range' ? ground.amount : 0;
       const radius = baseRange ? baseRange + bonus + lift : CONFIG.placement.spacing / 2;
       if (ground?.active) drawBadge(x, y - 58, '✓ ' + ground.label + ' +' + ground.amount + ' ' + ground.unit, z, THEME.ui.text, THEME.ui.panel);
       // NK-184: building on a hill pasture sends its flock away – say it before the tap (only a sign, no cost).
-      if (kind !== 'wall' && herdLeaves(state, terrain, x, y)) drawBadge(x, y + THEME.herdSign.below, '🐑 Die Schafe ziehen weg', z, THEME.ui.text, THEME.ui.panel);
+      if (kind !== 'wall' && herdLeaves(state, terrain, x, y)) drawBadge(x, y + THEME.herdSign.below, 'Die Schafe ziehen weg', z, THEME.ui.text, THEME.ui.panel);
       ctx.strokeStyle = A.select;
       ctx.fillStyle = alpha(A.select, 0.14);
       ctx.lineWidth = 3 / z;
@@ -1054,31 +1019,23 @@ export function createRenderer(canvas) {
     } else if (sel && state.phase === 'day') {
       drawLinks(sel.x, sel.y, slotLinks(state, sel), z, sel.building?.type);
     }
-    drawRally(state, view.rally, sel, z);
     const step = view.alpha ?? 1; // how far the picture is between the last two sim steps
     drawTroops(state, terrain, now, dt, step);
     drawEnemies(state, shownEnemies(state, step, dt), blend, now);
     drawProjectiles(state, blend, step, 1 / CONFIG.sim.tickRate);
-    drawStrikes(state, z);
     drawFx(state);
     // The fog lies over land and figures (they walk out of it); signs stay readable on top.
     drawFog(ctx, state.paths, viewRect, now, blend);
-    // QA 13.12.: a hurt gate under attack names its LP – the damage shows at the wall, before a house falls.
-    if (state.phase === 'night') {
-      for (const g of gatesUnderAttack(state)) drawBadge(g.x, g.y - THEME.wall.hpLift, '🛡 Tor ' + g.hp + ' LP', z, THEME.ui.nightText, THEME.ui.danger);
-    }
+    if (state.phase === 'night') drawSquadSigns(state, now, z);
     for (const r of ruinSigns(state)) drawBadge(r.x, r.y, r.text, z, r.poor ? THEME.ui.danger : THEME.ui.text, THEME.ui.panel);
     drawFireflies(now);
     drawCoins(now);
     // The ring goes first: road signs stay readable on top of it.
-    if (view.weak && state.phase === 'day') drawWeakPoint(view.weak, now, z);
-    if (view.roadFocus) drawWeakPoint(view.roadFocus, now, z, view.roadFocus.label, THEME.ui.danger);
+    if (view.roadFocus) drawMark(view.roadFocus, now, z, view.roadFocus.label, THEME.ui.danger);
     for (const { slot, detour } of gaps) {
-      if (detour) drawWeakPoint(detourCorner(state.slots[slot], detour), now, z, '⚠ Hier ist der Ring noch offen', THEME.ui.accentText, true);
+      if (detour) drawMark(detourCorner(state.slots[slot], detour), now, z, '⚠ Hier ist der Ring noch offen', THEME.ui.accentText, true);
     }
-    drawPreviewBadges(state, z, hudEdge, view.attackEdges);
-    drawReadyTags(state, z);
-    drawHillSigns(state, z);
+    drawAttackSigns(state, z, hudEdge, view.attackEdges);
     primed = true;
   }
 

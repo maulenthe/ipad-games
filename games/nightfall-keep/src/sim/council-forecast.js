@@ -1,7 +1,7 @@
 import { CONFIG } from '../config.js';
 import { morningIncome } from './day.js';
 import { rebuildFactor, upgradeOptions } from './rules.js';
-import { castleArrowDamage, councilGoldPerHouse, councilManaCap, councilManaRate, hasDecree, trapCooldownFactor } from './council.js';
+import { castleArrowDamage, councilGoldPerHouse, councilManaCap, councilManaRate, hasDecree, mageCooldownFactor } from './council.js';
 
 const totalIncome = ['Ertrag am Morgen', morningIncome, 'Gold'];
 const houseIncome = ['Je Haus', councilGoldPerHouse, 'Gold'];
@@ -20,7 +20,7 @@ const effects = {
   drill: [['Grundschaden der Truppen', state => 100 * (hasDecree(state, 'drill') ? CONFIG.council.nodes.drill.factor : 1), '%']],
   blessing: [manaRate, manaCap],
   spring: [manaRate],
-  embers: [['Abklingzeit der Feuerfalle', state => CONFIG.buildings.fireTrap.cooldown * trapCooldownFactor(state), 's']],
+  embers: [['Magierturm zaubert alle', state => CONFIG.buildings.mage.interval * mageCooldownFactor(state), 's']],
   reservoir: [manaCap],
 };
 

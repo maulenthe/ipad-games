@@ -3,15 +3,14 @@ import { CONFIG } from '../config.js';
 import { random } from '../engine/rng.js';
 import { attackEntrance, compassOf, pointOnPath, spawnDistance } from './map.js';
 import { buildingDef, isRoadBarrier } from './rules.js';
-import { noteDamage, raidHit, recordNightReport } from './night-report.js';
+import { noteDamage, recordNightReport } from './night-report.js';
 import { synergyBonus } from './synergies.js';
 import { morning } from './day.js';
-import { castleArrowDamage, castleRange, councilManaCap, councilManaRate, hasDecree, trapCooldownFactor } from './council.js';
+import { castleArrowDamage, castleRange, councilManaCap, councilManaRate, hasDecree, mageCooldownFactor } from './council.js';
 import { stepTroops, damageTroop, troopNear } from './troops.js';
 import { goesAround } from './detour.js';
 import { fortress, guardBow } from './fortress.js';
 import { enemyHpFactor } from './waves.js';
-import { dropLoot, lootLeft, plunderTarget, plunders, takeLoot } from './plunder.js';
 import { treadGrass } from './trails.js';
 
 const isAlive = (b) => b && !b.ruined;
@@ -39,7 +38,7 @@ function spawnEnemy(state, entry) {
   const def = CONFIG.enemies[entry.type];
   const path = state.paths[entry.pathId];
   const off = (random(state) * 2 - 1) * def.laneSpread;
-  const hp = Math.round(def.hp * enemyHpFactor(state.campaign, state.night));
+  const hp = Math.round(def.hp * enemyHpFactor(state.night, def.boss));
   const e = {
     id: state.nextId++, type: entry.type, pathId: entry.pathId,
     d: 0, off, x: 0, y: 0, ux: 0, uy: 0,
@@ -73,7 +72,6 @@ function targetValid(state, t) {
   if (!t) return false;
   if (t.kind === 'castle') return true;
   if (t.kind === 'troop') return state.troops.some((x) => x.id === t.id && !x.retreat);
-  if (t.loot) return lootLeft(state, state.slots[t.id]) > 0;
   return isAlive(state.slots[t.id].building);
 }
 
@@ -82,11 +80,6 @@ function findTarget(state, e, def, path) {
   if (wall && !goesAround(wall, def) && e.d >= wall.d - def.reach - 1) return { kind: 'slot', id: wall.slot };
   const troop = def.flying ? null : troopNear(state, e, def.reach);
   if (troop) return { kind: 'troop', id: troop.id };
-  // QA 10.12.: a vanguard goes for the gold in houses, farms and mines near its road first.
-  if (!e.way && plunders(state, e, def)) {
-    const loot = plunderTarget(state, e.x, e.y);
-    if (loot) return { kind: 'slot', id: loot.id, loot: true };
-  }
   const aggro = def.aggroRadius > 0 ? def.aggroRadius + CONFIG.map.slotRadius : 0;
   for (const s of state.slots) {
     if (!aggro || s.kind === 'wall' || !isAlive(s.building)) continue;
@@ -129,77 +122,30 @@ function healAlly(state, healer, support, dt) {
   }
 }
 
-function startFlee(e) {
-  e.flee = CONFIG.nights.vanguardFlee;
-  e.target = null; e.way = null;
-}
-
-/** QA 09.12.: once its raid share is taken, a vanguard runs away from the keep and is gone (no kill).
- * A raider with a sack of loot runs the same way (QA 10.12.).
- * Returns 0 (no flight), 1 (running away) or 2 (gone from the field). */
-function flee(state, e, def, dt) {
-  if (e.flee == null) {
-    if (!state.nightReport.retreated?.includes(e.pathId)) return 0;
-    startFlee(e);
-  }
-  const dist = Math.hypot(e.x, e.y) || 1;
-  e.ux = e.x / dist; e.uy = e.y / dist;
-  e.x += e.ux * def.speed * dt; e.y += e.uy * def.speed * dt;
-  e.flee -= dt;
-  if (e.flee > 0) return 1;
-  state.enemies.splice(state.enemies.indexOf(e), 1);
-  return 2;
-}
-
-function lootAgain(state, e) {
-  const slot = plunderTarget(state, e.x, e.y);
-  return slot ? { kind: 'slot', id: slot.id, loot: true } : null;
-}
-
-/** Off the road towards a building to plunder. True while still walking. */
-function walkToLoot(e, def, slot, dt) {
-  const dx = slot.x - e.x; const dy = slot.y - e.y;
-  const dist = Math.hypot(dx, dy) || 1;
-  const stop = def.reach + CONFIG.map.slotRadius * 0.5;
-  // Balance 13.12.: a float hair above `stop` gave a zero step forever – the night never ended.
-  if (dist - stop < CONFIG.map.arriveEpsilon) return false;
-  e.offRoad = true;
-  e.ux = dx / dist; e.uy = dy / dist;
-  const step = Math.min(dist - stop, def.speed * dt);
-  e.x += e.ux * step; e.y += e.uy * step;
-  return true;
-}
-
 function stepEnemies(state, dt) {
   for (let i = 0; i < state.enemies.length; i++) {
     const e = state.enemies[i];
     if (e.burnTime > 0) {
-      damageEnemy(state, e, e.burn * Math.min(dt, e.burnTime));
+      e.hp -= e.burn * Math.min(dt, e.burnTime); // fire eats through armour
+      if (e.hp <= 0) killEnemy(state, i);
       e.burnTime = Math.max(0, e.burnTime - dt);
       if (e.hp <= 0) { i--; continue; }
     }
     const slowed = Math.min(dt, e.slowTime ?? 0);
     if (slowed) e.slowTime = Math.max(0, e.slowTime - dt);
     const def = CONFIG.enemies[e.type];
-    const fled = flee(state, e, def, dt);
-    if (fled) { if (fled === 2) i--; continue; }
     const path = state.paths[e.pathId];
     if (def.support) healAlly(state, e, def.support, dt);
     if (e.hit > 0) e.hit -= dt;
     if (e.way) { walkAround(e, def, path, dt - slowed * (e.slow ?? 0)); continue; }
-    if (!targetValid(state, e.target)) {
-      // Off the road, a raider only looks for more loot; with none left it runs.
-      e.target = e.offRoad ? lootAgain(state, e) : findTarget(state, e, def, path);
-      if (e.offRoad && !e.target) { startFlee(e); continue; }
-    }
-    if (e.target?.loot && walkToLoot(e, def, state.slots[e.target.id], dt - slowed * (e.slow ?? 0))) continue;
+    if (!targetValid(state, e.target)) e.target = findTarget(state, e, def, path);
 
     if (e.target) {
       e.cd -= dt;
       if (e.cd <= 0) {
         e.cd = def.interval;
         if (e.target.kind === 'castle') {
-          const damage = raidHit(state, e.pathId, def.damage * CONFIG.nights.keepDamage);
+          const damage = def.damage * CONFIG.nights.keepDamage;
           noteDamage(state, e.pathId, Math.min(state.castle.hp, damage));
           state.castle.hp -= damage;
           state.castle.hit = CONFIG.fx.hitFlash;
@@ -231,14 +177,8 @@ function stepEnemies(state, dt) {
           const mult = slot.kind === 'wall' ? def.wallDamage ?? 1 : 1;
           const damage = def.damage * mult * (1 - synergyBonus(state, slot, 'armor'));
           noteDamage(state, e.pathId, Math.min(b.hp, damage), slot.id);
-          // The raider grabs one sack before the building can fall, then runs with it.
-          if (e.target.loot) { e.loot = takeLoot(state, e, slot); e.lootFrom = slot.id; }
           if (damageSlot(state, slot, damage) && slot.kind === 'wall') {
             state.nightReport.breaches.push(slot.id);
-          }
-          if (e.loot) {
-            pushFx(state, { kind: 'loot', x: slot.x, y: slot.y, gold: e.loot, t: CONFIG.fx.loot, max: CONFIG.fx.loot });
-            startFlee(e);
           }
           if (thorns) {
             damageEnemy(state, e, thorns);
@@ -286,48 +226,15 @@ export function inPrelude(state) {
   const { queue, next } = state.wave;
   if (!state.enemies.length && next >= queue.length) return false;
   for (const e of state.enemies) {
-    if (e.d >= spawnDistance(state.paths[e.pathId]) || e.flee != null || e.offRoad) return false;
+    if (e.d >= spawnDistance(state.paths[e.pathId])) return false;
   }
   return true;
 }
 
-/** Sim ticks per frame while nothing happens on screen: the march to the camps (every map), short marches between fights in Steinkrone. 1 = normal. */
+/** Sim ticks per frame while nothing happens on screen: the march to the camps. 1 = normal. */
 export function approachSteps(state) {
-  if (state.phase !== 'night' || state.projectiles.length || state.strikes.length || state.fx.length) return 1;
-  if (inPrelude(state)) return CONFIG.nights.approach.preludeSteps;
-  return canAdvanceCitadel(state) ? CONFIG.nights.approach.steps : 1;
-}
-
-/** In Steinkrone, advance short marches between fights at a faster pace. */
-function canAdvanceCitadel(state) {
-  if (state.campaign !== 'citadel' || !state.wave.next) return false;
-  const { queue, next } = state.wave;
-  const left = state.enemies.length + queue.length - next;
-  if (!left || left > CONFIG.nights.approach.maxEnemies) return false;
-  for (let i = next; i < queue.length; i++) {
-    if (CONFIG.enemies[queue[i].type].boss) return false;
-  }
-  if (!state.enemies.length) return true;
-  if (pickTarget(state, 0, 0, castleRange(state))) return false;
-  for (const enemy of state.enemies) {
-    const def = CONFIG.enemies[enemy.type];
-    if (def.boss || targetValid(state, enemy.target) || findTarget(state, enemy, def, state.paths[enemy.pathId])) return false;
-  }
-  const radiusSquared = CONFIG.troops.engageRadius ** 2;
-  for (const troop of state.troops) {
-    if (troop.retreat) continue;
-    if (troop.target != null || state.enemies.some(enemy =>
-      (enemy.x - troop.postX) ** 2 + (enemy.y - troop.postY) ** 2 <= radiusSquared)) return false;
-  }
-  for (const slot of state.slots) {
-    const b = slot.building;
-    if (!isAlive(b)) continue;
-    const def = buildingDef(b.type, b.level, b.path);
-    if (def.range && pickTarget(state, slot.x, slot.y, def.range + synergyBonus(state, slot, 'range'))) return false;
-    if (def.triggerRadius && b.charges > 0 && b.cd <= 0 && state.enemies.some(enemy => !CONFIG.enemies[enemy.type].flying
-      && (enemy.x - slot.x) ** 2 + (enemy.y - slot.y) ** 2 <= def.triggerRadius ** 2)) return false;
-  }
-  return true;
+  if (state.phase !== 'night' || state.projectiles.length || state.fx.length) return 1;
+  return inPrelude(state) ? CONFIG.nights.approach.preludeSteps : 1;
 }
 
 function shoot(state, x, y, target, def, damage = def.damage) {
@@ -359,7 +266,7 @@ function stepShooters(state, dt) {
       ? pickTarget(state, s.x, s.y, def.range + synergyBonus(state, s, 'range'))
       : null;
     if (!t) { b.cd = 0; continue; }
-    b.cd = def.interval;
+    b.cd = def.splash ? def.interval * mageCooldownFactor(state) : def.interval;
     if (guard) state.nightReport.guardShots = (state.nightReport.guardShots ?? 0) + 1;
     if (def.splash) castSplash(state, t, def);
     else shoot(state, s.x, s.y, t, def);
@@ -383,16 +290,12 @@ function killEnemy(state, i) {
   state.stats.kills += 1;
   if (CONFIG.enemies[e.type].boss) state.council.points += CONFIG.council.pointsPerBoss;
   pushFx(state, { kind: 'death', x: e.x, y: e.y, t: CONFIG.fx.death, max: CONFIG.fx.death });
-  // QA 10.12.: a raider caught with his sack drops it, and the gold flies back to its building.
-  if (e.loot) {
-    const home = state.slots[e.lootFrom];
-    pushFx(state, { kind: 'loot', back: true, x: e.x, y: e.y, tx: home?.x ?? e.x, ty: home?.y ?? e.y, gold: e.loot, t: CONFIG.fx.loot, max: CONFIG.fx.loot });
-    dropLoot(state, e);
-  }
 }
 
+/** Every hit on an armoured boss loses `armor` damage (at least 1 gets through): only strong towers wound him. */
 function damageEnemy(state, e, dmg) {
-  e.hp -= dmg;
+  const { armor } = CONFIG.enemies[e.type];
+  e.hp -= armor ? Math.max(1, dmg - armor) : dmg;
   e.hit = CONFIG.fx.hitFlash;
   if (e.hp <= 0) killEnemy(state, state.enemies.indexOf(e));
 }
@@ -451,49 +354,6 @@ function stepProjectiles(state, dt) {
   }
 }
 
-function blast(state, x, y, radius, damage) {
-  pushFx(state, { kind: 'blast', x, y, r: radius, t: CONFIG.fx.explosion, max: CONFIG.fx.explosion });
-  const radiusSquared = radius * radius;
-  let hits = 0;
-  for (let i = state.enemies.length - 1; i >= 0; i--) {
-    const enemy = state.enemies[i];
-    if ((enemy.x - x) ** 2 + (enemy.y - y) ** 2 > radiusSquared) continue;
-    damageEnemy(state, enemy, damage);
-    hits++;
-  }
-  return hits;
-}
-
-function stepTraps(state, dt) {
-  const log = state.nightReport;
-  const discount = trapCooldownFactor(state);
-  for (const { x, y, building } of state.slots) {
-    if (building?.type !== 'fireTrap' || building.ruined || building.charges <= 0) continue;
-    building.cd = Math.max(0, building.cd - dt);
-    if (building.cd > 0 || !state.enemies.length) continue;
-    const trap = buildingDef(building.type, building.level, building.path);
-    const triggered = state.enemies.some((enemy) => !CONFIG.enemies[enemy.type].flying &&
-      (enemy.x - x) ** 2 + (enemy.y - y) ** 2 <= trap.triggerRadius ** 2);
-    if (!triggered) continue;
-    const kills = state.stats.kills;
-    log.trapTriggers++;
-    log.trapHits += blast(state, x, y, trap.blastRadius, trap.damage);
-    log.trapKills += state.stats.kills - kills;
-    building.charges -= 1;
-    building.cd = trap.cooldown * discount;
-  }
-}
-
-function stepStrikes(state, dt) {
-  for (let i = state.strikes.length - 1; i >= 0; i--) {
-    const s = state.strikes[i];
-    s.t -= dt;
-    if (s.t > 0) continue;
-    state.strikes.splice(i, 1);
-    blast(state, s.x, s.y, s.radius, s.damage);
-  }
-}
-
 function stepFx(state, dt) {
   for (let i = state.fx.length - 1; i >= 0; i--) {
     state.fx[i].t -= dt;
@@ -514,18 +374,15 @@ export function stepNight(state, dt) {
   }
   const w = state.wave;
   while (w.next < w.queue.length && w.queue[w.next].t <= state.nightTime && state.enemies.length < LIM.enemies) {
-    // A vanguard that fled sends nobody else tonight.
-    if (!state.nightReport.retreated?.includes(w.queue[w.next].pathId)) spawnEnemy(state, w.queue[w.next]);
+    spawnEnemy(state, w.queue[w.next]);
     w.next += 1;
   }
   stepEnemies(state, dt);
   treadGrass(state);
   if (state.phase !== 'night') return;
-  stepTraps(state, dt);
   stepTroops(state, dt, damageEnemy);
   stepShooters(state, dt);
   stepProjectiles(state, dt);
-  stepStrikes(state, dt);
   stepFx(state, dt);
-  if (w.next >= w.queue.length && state.enemies.length === 0 && state.strikes.length === 0) morning(state);
+  if (w.next >= w.queue.length && state.enemies.length === 0) morning(state);
 }

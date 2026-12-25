@@ -5,7 +5,6 @@ import { CONFIG } from '../src/config.js';
 import { createState } from '../src/sim/state.js';
 import { checkGround, distToPolyline, groundAt, oreGap, oreReach, poolGap, poolReach, terrainOf } from '../src/sim/terrain.js';
 import { blockedAt } from '../src/sim/detour.js';
-import { rallyReason } from '../src/sim/actions.js';
 import { moorOutside, moorSpots } from '../src/moor.js';
 
 const state = createState(1, 'normal', 'moor');
@@ -21,11 +20,9 @@ test('moor: nobody builds in a bog pool or right at its edge', () => {
   assert.equal(checkGround(state, T, 'house', x, y - e - T.footprint - 6), null);
 });
 
-test('moor: enemies walk round a pool and troops do not stand in it', () => {
+test('moor: enemies walk round a pool', () => {
   const [x, y] = T.pools[0];
   assert.equal(blockedAt(T, [], x, y), true);
-  const barracks = { x: x + 40, y };
-  assert.equal(rallyReason(state, barracks, x, y), 'Truppen brauchen offenen Boden.');
 });
 
 test('moor: every pool lies clear of roads, river, forests, rocks, hills, the keep and the start buildings', () => {

@@ -61,7 +61,7 @@ test('NK-143: the heath grows heather everywhere, but gorse and birches never on
   const roads = state.paths.map((p) => p.pts.map((q) => [q.x, q.y]));
   const spots = heathSpots(T, roads, T.buildRadius * 2.4);
   assert.ok(spots.patches.length > 30 && spots.gorse.length > 5 && spots.birches.length > 3, JSON.stringify(Object.values(spots).map((l) => l.length)));
-  const village = T.buildRadius + CONFIG.castle.buildGrowth.at(-1);
+  const village = T.buildRadius + CONFIG.castle.stages.at(-1).ground;
   for (const [x, y] of [...spots.gorse, ...spots.birches]) {
     assert.ok(Math.hypot(x, y) > village, 'outside the largest village ground');
     assert.ok(roads.every((r) => distToPolyline(r, x, y) > 20), 'off the road');

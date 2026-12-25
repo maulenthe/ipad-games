@@ -7,7 +7,7 @@ import { THEME, alpha } from './theme.js';
 import { oval, drawPool } from './drawing.js';
 import { col, rnd, villageLanes, lanePoint } from './landscape.js';
 import { villageProps } from './village-props.js';
-import { castleProjectLevel } from './sim/campaign.js';
+import { keepStage } from './sim/keep.js';
 import { linkedPairs } from './sim/synergies.js';
 import { CONFIG } from './config.js';
 
@@ -63,7 +63,7 @@ export function laneRoute(state, fromId, toId) {
   for (const l of down.reverse()) for (let i = 0; i <= L.cartSteps; i++) raw.push(lanePoint(l, i / L.cartSteps));
   // The cart stays in sight: it starts and stops beside the buildings and drives round the keep's yard, not through it.
   const from = state.slots[fromId]; const to = state.slots[toId] ?? { x: 0, y: 0 }; // toId -1: the keep
-  const ring = THEME.keep.yard[castleProjectLevel(state)] + L.keepClear;
+  const ring = THEME.keep.yard[keepStage(state)] + L.keepClear;
   const pts = [];
   let lastAngle = null;
   for (const [x, y] of raw) {
@@ -93,7 +93,7 @@ export function foodCarts(state) {
   const standing = (type) => state.slots.filter((s) => s.building?.type === type && !s.building.ruined);
   const farms = standing('farm');
   const barracks = standing('barracks');
-  const key = villageLanes(state).length + '|' + castleProjectLevel(state) + '|' + farms.map((s) => s.id).join(',') + '|' + barracks.map((s) => s.id + ':' + s.x).join(',');
+  const key = villageLanes(state).length + '|' + keepStage(state) + '|' + farms.map((s) => s.id).join(',') + '|' + barracks.map((s) => s.id + ':' + s.x).join(',');
   if (key === cartKey) return carts;
   cartKey = key;
   carts = [];
@@ -167,7 +167,7 @@ let folk = [];
  */
 export function villagers(state, T) {
   const standing = state.slots.filter((s) => s.building && !s.building.ruined && s.kind !== 'wall');
-  const key = castleProjectLevel(state) + '|' + standing.map((s) => s.id + s.building.type + s.x + ',' + s.y).join(';');
+  const key = keepStage(state) + '|' + standing.map((s) => s.id + s.building.type + s.x + ',' + s.y).join(';');
   if (key === folkKey) return folk;
   folkKey = key;
   folk = [];
@@ -192,7 +192,7 @@ export function villagers(state, T) {
       const route = meet ? straightRoute(h, meet, L.greenClear) : laneRoute(state, h.id, w ? w.id : -1);
       if (route.pts.length < 2) {
         // Close neighbours (or a house beside the keep yard): the lanes are too short, so walk straight across.
-        Object.assign(route, straightRoute(h, w ?? { x: 0, y: 0 }, w ? L.doorClear : THEME.keep.yard[castleProjectLevel(state)] + L.keepClear));
+        Object.assign(route, straightRoute(h, w ?? { x: 0, y: 0 }, w ? L.doorClear : THEME.keep.yard[keepStage(state)] + L.keepClear));
       }
       const spots = w ? props.filter((p) => p.slot === w.id && p.kind === SPOT[w.building.type]) : [];
       if (spots.length) {

@@ -17,7 +17,7 @@ export function rimFactor(stage, a) {
 
 /** What the yard of `stage` is made of. Pure. */
 export function courtSurface(stage) {
-  return ['earth', 'gravel', 'cobbles', 'flagstones'][stage];
+  return ['earth', 'earth', 'gravel', 'cobbles', 'flagstones'][stage];
 }
 
 /** The banners on the rim of a yard with radii rx, ry around (0, cy): [{ x, y, front }] – `front` ones stand before the keep. Pure. */
@@ -122,7 +122,7 @@ function paintCourt(stage, rx, ry, cy, t) {
     cobbles(c, stage, rx, ry, cy, t, C.cobbleSize[1], 0.8, 1.05);
   }
   c.restore();
-  if (stage >= 2) {
+  if (stage >= 3) {
     // Curb: a ring of cut stones with a dark lower side and a light top.
     const n = Math.round((Math.PI * (rx + ry)) / 9);
     for (let i = 0; i < n; i++) {

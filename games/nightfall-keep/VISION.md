@@ -1,5 +1,16 @@
 # Nightfall Keep – Spezifikation
 
+> **Richtung 4.0 „Vom Holzturm zur Festung“ gilt ab 2026-12-26 (v0.154.0, Antworten von Mauritz vom 25.12.).** Sie schlägt 3.0, 2.0 und alle Abschnitte darunter, wo sie sich widersprechen.
+>
+> 1. **Der Tag stellt eine Frage:** Sichern oder ausbauen? Die Angriffsseite ist am Morgen bekannt (rot auf der Karte, mit Gegnern und Zahl). Das Gold reicht selten für beides. Ein Balken zeigt den Schutz der Seite.
+> 2. **Bergfried in fünf Stufen:** Holzturm → Palisadenburg (Kaserne) → Steinturm (Steinmauer) → Burg (Magierturm) → Festung (Meisterstufe). Jede Stufe öffnet genau eine Sache, bringt Gold, LP, Reichweite, Baugebiet und Siedler. Der Steinmetz baut den Bergfried nicht mehr aus.
+> 3. **Fünf Bau-Knöpfe:** Haus, Bogenturm, Mauer, Kaserne, Magierturm. Höfe, Holzfäller, Steinmetz und Mine bauen die Siedler selbst. Feuerfalle und Wachtor gibt es nicht mehr.
+> 4. **Trupps schicken:** Eine Kaserne = ein Trupp, höchstens fünf. Nachts ein Tipp auf eine Mauer schickt den nächsten freien Trupp. Bedrohte Mauern pulsieren.
+> 5. **Zwölf Nächte je Karte, etwa 40 Minuten:** Nacht 1–5 eine Seite, danach zwei. Nacht 3, 6 und 9 besondere Angriffe, Nacht 12 ein Endgegner mit Rüstung (nur Stufe 3 trifft ihn richtig).
+> 6. **Klarheit:** Oben nur Gold, Nacht, Burg. Je Fenster höchstens drei Zahlen, der Rest auf Tipp. Das Mauer-Ziehen bleibt, wie es ist.
+> 7. **Balance-Ziel:** Der gute Spieler gewinnt knapp. Wer die Angriffsseite ignoriert, fällt um Nacht 5. Wer nur verteidigt, fällt gegen den Endgegner.
+> 8. **Entfallen:** Vorhut, Plünderung, Sammelpunkte, zweiter Akt „Belagerung“, Bauten Nacht für Nacht im Kronland, Umrüsten.
+
 > **Stand v0.41.0:** Alle Karten (Kronland, Graupass, Steinkrone, Endlos) laufen auf dem 3.0-Modell. Regionen, Eroberung und Bauplätze sind entfernt; Abschnitte unten, die sie nennen, sind überholt.
 > **Richtung 3.0 gilt ab 2026-12-07** (Gesellschafter). Sie schlägt 2.0 und alle älteren Abschnitte, wo sie sich widersprechen (Sechseck-Regionen, feste Bauplätze). Tag-Nacht, Kronrat, Gegner und Truppen aus 2.0 bleiben.
 

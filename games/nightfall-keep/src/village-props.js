@@ -48,22 +48,6 @@ function farmPlots(state, T, s, level) {
   return { away, grow, plots };
 }
 
-/** NK-130 (QA 13.12.): what the next farm level adds, shown before the player taps „Ausbauen“: the new fence radius and its
- *  arc, and the plots that grow (the rest has no room and keeps its size). Null for other buildings and a farm at the top level. */
-let nextKey = '';
-let next = null;
-export function nextFields(state, T, s) {
-  const b = s?.building;
-  if (b?.type !== 'farm' || b.ruined || b.level >= 3) return null;
-  villageProps(state, T); // refreshes `key` when the village changed
-  if (nextKey !== key + '#' + s.id) {
-    nextKey = key + '#' + s.id;
-    const { away, grow, plots } = farmPlots(state, T, s, b.level + 1);
-    next = { cx: s.x, cy: s.y, fence: P.fenceRadius + grow, a0: away - 1.45, a1: away + 1.45, plots: plots.filter(p => p.grown) };
-  }
-  return next;
-}
-
 /** Rebuilds the prop layout from the buildings and their lanes. */
 function layout(state, T) {
   const list = villageLanes(state);
@@ -137,7 +121,7 @@ function layout(state, T) {
       add('stones', ...at(-6, 32), 0, s, 7);
     } else if (b.type === 'mine') {
       add('ore', ...at(-6, 30), 0, s, 6);
-    } else if (b.type === 'archer' || b.type === 'mage' || b.type === 'gate') {
+    } else if (b.type === 'archer' || b.type === 'mage') {
       for (const dx of [-1, 1]) out.push({ kind: 'torch', x: s.x + dx * P.torchSpread, y: s.y + P.torchDrop, a: 0, phase: s.id * 1.7 + dx });
       // NK-176: the archers practise at a straw target and keep an arrow barrel; a mage tower has a half ring of rune stones.
       if (b.type === 'archer') {
@@ -295,20 +279,6 @@ export function villageProps(state, T) {
   for (const s of state.slots) if (s.building && s.kind !== 'wall') k += s.id + s.building.type + s.building.level + (s.building.path ?? '') + (s.building.ruined ? 'r' : '') + s.x + ',' + s.y + ';';
   if (k !== key) { key = k; trades.clear(); props = layout(state, T); }
   return props;
-}
-
-/** NK-130: the next farm level as a preview while the farm is selected – the plots that grow, light, and a dashed fence. */
-export function drawNextFields(ctx, next, z) {
-  const N = P.nextFields;
-  const q = P.field.squash;
-  ctx.fillStyle = alpha(N.color, N.fill);
-  for (const p of next.plots) { plotPath(ctx, p, P.field.inner, p.outer, p.a0, p.a1); ctx.fill(); }
-  ctx.save();
-  ctx.setLineDash([N.dash / z, N.dash / z]);
-  ctx.lineWidth = N.width / z;
-  ctx.strokeStyle = alpha(N.color, N.line);
-  ctx.beginPath(); ctx.ellipse(next.cx, next.cy, next.fence, next.fence * q, 0, next.a0, next.a1); ctx.stroke();
-  ctx.restore();
 }
 
 // NK-190: props that never move are drawn as one picture each (`drawStamp`), not as up to 18 shapes per frame.

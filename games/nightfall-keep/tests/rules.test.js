@@ -5,31 +5,28 @@ import { CONFIG } from '../src/config.js';
 import { createState, step, SAVE_VERSION } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 import { morningIncome, morningIncomeSources } from '../src/sim/day.js';
-import { buildCostOf, buildingDef, farmSupport, rebuildCostOf, upgradeOptions } from '../src/sim/rules.js';
-import { buildRadius, terrainBonus as terrainBonusOf, terrainOf } from '../src/sim/terrain.js';
-import { inspectSite } from '../src/sim/placement.js';
+import { buildCostOf, buildingDef, rebuildCostOf, upgradeOptions } from '../src/sim/rules.js';
 import { compassOf, pointOnPath } from '../src/sim/map.js';
-import { missingPartner, pairDots, pairSpots, placementLinks, synergyBonus } from '../src/sim/synergies.js';
+import { pairDots, pairSpots, placementLinks, synergyBonus } from '../src/sim/synergies.js';
 import { councilForecast } from '../src/sim/council-forecast.js';
-import { endlessPressure, planNight, waveDef, waveTotal } from '../src/sim/waves.js';
+import { planNight } from '../src/sim/waves.js';
 import { buildingEffect, intersection, isRingWall, planWallLine } from '../src/sim/wall-line.js';
 import { detourCorner } from '../src/sim/detour.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
 import { random, randInt, pick } from '../src/engine/rng.js';
 import { troopCap, troopsMorning } from '../src/sim/troops.js';
-import { castleProjectLevel, defeatAdvice } from '../src/sim/campaign.js';
-import { castleArrowDamage, castleRange } from '../src/sim/council.js';
-import { keepForecast, keepStep } from '../src/sim/keep.js';
+import { defeatAdvice } from '../src/sim/campaign.js';
 import { recordNightReport } from '../src/sim/night-report.js';
-import { DT, front, openAll, place, runNight, spot, villageBot, siegeBot, troopBot, playGame } from './helpers.js';
+import { DT, front, goodBot, openAll, place, playGame, runNight, spot } from './helpers.js';
 
-/** A rich Graupass village by day. Its first road runs straight along y = 0 from x = 780 to the keep. */
+/** A rich Graupass village by day with a full-grown keep, so everything is open. Its first road runs straight along y = 0 from x = 780 to the keep. */
 function village(campaign = 'graupass') {
-  const state = createState(42, 'normal', campaign);
+  const state = openAll(createState(42, 'normal', campaign));
   state.gold = 1000;
   return state;
 }
 const act = (state, action) => assert.deepEqual(applyAction(state, action), { ok: true });
+const act2 = (state, action) => { const r = applyAction(state, action); assert.ok(r.ok, r.reason); return r; };
 function upgrade(state, slot, path) {
   act(state, { type: 'upgrade', slot: slot.id, path });
   return buildingDef(slot.building.type, slot.building.level, path);
@@ -63,21 +60,24 @@ test('placing costs gold, needs daylight and reports the reason when it fails', 
   assert.match(applyAction(state, { type: 'place', building: 'house', x: -60, y: 120 }).reason, /Tag/);
 });
 
-test('morning income: keep, houses, a farm beside a house, and nothing from ruins', () => {
-  const state = village();
-  const house = place(state, 'house', { x: -60, y: -120 });
-  assert.equal(morningIncome(state), CONFIG.economy.castleIncome + CONFIG.buildings.house.income);
-  place(state, 'farm', { x: -60, y: -190 });
+test('morning income: keep with its stage, houses, a house beside a settlers\u2019 farm, and nothing from ruins', () => {
+  const state = createState(42, 'normal', 'graupass');
+  state.gold = 1000;
+  act2(state, { type: 'upgradeKeep' });
+  const farm = state.slots.find(s => s.building?.type === 'farm');
+  const keep = CONFIG.economy.castleIncome + CONFIG.castle.stages[1].income;
+  assert.equal(morningIncome(state), keep);
+  const near = spot(state, 'house', { x: farm.x * 0.8, y: farm.y * 0.8 }, 90, s => Math.hypot(s.x - farm.x, s.y - farm.y) < CONFIG.synergies.distance);
+  const house = place(state, 'house', near);
   assert.equal(synergyBonus(state, house, 'income'), CONFIG.synergies.bonuses.house.amount);
+  const all = keep + CONFIG.buildings.house.income + CONFIG.synergies.bonuses.house.amount;
   const before = state.gold;
   state.wave.queue = [];
   runNight(state);
-  assert.equal(state.gold - before, state.report.income);
-  assert.equal(state.report.income, CONFIG.economy.castleIncome + CONFIG.buildings.house.income + CONFIG.synergies.bonuses.house.amount);
+  assert.deepEqual([state.gold - before, state.report.income], [all, all]);
   house.building.ruined = true;
-  assert.equal(morningIncome(state), CONFIG.economy.castleIncome);
-  const cost = rebuildCostOf(state, 'house');
-  assert.equal(cost, Math.ceil(CONFIG.buildings.house.cost * CONFIG.economy.rebuildFactor));
+  assert.equal(morningIncome(state), keep);
+  assert.equal(rebuildCostOf(state, 'house'), Math.ceil(CONFIG.buildings.house.cost * CONFIG.economy.rebuildFactor));
   act(state, { type: 'rebuild', slot: house.id });
   assert.equal(house.building.ruined, false);
 });
@@ -107,9 +107,9 @@ test('the wave preview is what attacks, and difficulty scales it', () => {
   for (const { pathId, counts } of planned) {
     assert.equal(seen[pathId].size, Object.values(counts).reduce((a, b) => a + b, 0));
   }
-  const total = d => waveTotal(planNight(createState(5, d, 'graupass'), 3));
+  const total = d => planNight(createState(5, d, 'graupass'), 3).queue.length;
   assert.ok(total('easy') < total('normal') && total('normal') < total('hard'));
-  assert.ok(planNight(createState(5, 'normal', 'short'), 4).queue.some(({ type }) => type === 'shieldbearer'));
+  assert.ok(planNight(createState(5, 'normal', 'short'), 6).queue.some(({ type }) => type === 'shieldbearer'));
 });
 
 test('a palisade stops an ogre until it breaks; a ram hits it three times as hard; bats fly over', () => {
@@ -170,18 +170,6 @@ test('the build preview tells whether a building closes the way around a wall', 
   assert.equal(state.paths[0].walls[0].detour.extra, open.extra);
   place(state, 'house', { x: 200, y: 70 });
   assert.deepEqual(state.paths[0].walls[0].detour, effect.detour);
-});
-
-test('a building without its partner says so', () => {
-  const state = village();
-  assert.equal(missingPartner(state, 'farm'), 'barracks');
-  assert.equal(missingPartner(state, 'archer'), 'palisade');
-  assert.equal(missingPartner(state, 'barracks'), null, 'no pair bonus of its own');
-  state.gold = 500;
-  const barracks = place(state, 'barracks', { x: 0, y: 0 });
-  assert.equal(missingPartner(state, 'farm'), null);
-  barracks.building.ruined = true;
-  assert.equal(missingPartner(state, 'farm'), 'barracks', 'a ruin is no partner');
 });
 
 test('raiders walk around a short wall, a long wall makes them break it, and a wall from forest to rock has no way around', () => {
@@ -268,43 +256,7 @@ test('a ring wall: a wall without a road closes the way around, joins the wall e
   const other = village();
   const house = place(other, 'house', { x: -150, y: -150 });
   assert.equal(planWallLine(other, { x: house.x - 60, y: house.y }, { x: house.x + 60, y: house.y }).reason, 'Ein Gebäude steht im Weg.');
-  assert.match(planWallLine(other, { x: -60, y: -2000 }, { x: -60, y: -1900 }).reason, /^Baue näher am Dorf\./);
-});
-
-test('NK-091: each keep stage widens the village ground (room for a second ring)', () => {
-  const state = village();
-  const base = terrainOf(state).buildRadius;
-  const growth = CONFIG.castle.buildGrowth;
-  assert.equal(buildRadius(state), base);
-  // A meadow spot just outside the village: only the distance stops the house, and the reason names the way out.
-  // (`grown` has the mason already: the spot must be free ground there.)
-  const [rx, ry] = terrainOf(state).rocks[0];
-  const grown = village();
-  place(grown, 'mason', spot(grown, 'mason', { x: rx, y: ry }, 260));
-  let outside = null;
-  for (let a = 0; a < 72 && !outside; a++) {
-    const r = base + growth[1] / 2;
-    const at = { x: Math.cos(a / 72 * Math.PI * 2) * r, y: Math.sin(a / 72 * Math.PI * 2) * r };
-    if (/^Baue näher am Dorf/.test(inspectSite(state, 'house', at.x, at.y).reason ?? '') && inspectSite(grown, 'house', at.x, at.y).site) outside = at;
-  }
-  assert.ok(outside, 'Graupass has free meadow just outside the village');
-  assert.match(inspectSite(state, 'house', outside.x, outside.y).reason, /Burgbau am Steinmetz vergrößert das Baugebiet/);
-  // Stage 1: a mason at the rocks. The spot is now village ground.
-  const mason = place(state, 'mason', spot(state, 'mason', { x: rx, y: ry }, 260));
-  assert.ok(mason, 'a mason finds a site at the rocks');
-  assert.equal(buildRadius(state), base + growth[1]);
-  assert.ok(inspectSite(state, 'house', outside.x, outside.y).site, 'the house fits after the keep grew');
-  // Stages 2 and 3: Burgbau. A ruined mason gives the ground back until it is rebuilt.
-  upgrade(state, mason, 'keep');
-  upgrade(state, mason, 'keep');
-  assert.equal(buildRadius(state), base + growth[3]);
-  mason.building.ruined = true;
-  assert.equal(buildRadius(state), base);
-  mason.building.ruined = false;
-  // A ring wall may now run where the old village ended.
-  const r = base + growth[2];
-  assert.doesNotMatch(planWallLine(state, { x: -r, y: -60 }, { x: -r, y: 60 }).reason ?? '', /näher am Dorf/);
-  assert.match(planWallLine(state, { x: -r - 200, y: -60 }, { x: -r - 200, y: 60 }).reason, /^Baue näher am Dorf\.$/);
+  assert.match(planWallLine(other, { x: -60, y: -2000 }, { x: -60, y: -1900 }).reason, /^Zu weit draußen/);
 });
 
 test('an archer tower shoots raiders in range; a shield dampens arrows; a hill adds range', () => {
@@ -376,24 +328,9 @@ test('a ballista pierces to the follower; a spike wall hurts whoever strikes it'
   assert.ok(wall.building.hp < wall.building.maxHp);
 });
 
-test('a fire trap leaves the road open, blasts ground enemies and ignores flyers', () => {
-  const state = village();
-  const trap = place(state, 'fireTrap', { x: 200, y: 0 });
-  const path = fight(state);
-  const bat = enemy(state, path, trap.d - 5, 100, 'bat');
-  step(state, DT);
-  assert.equal(bat.hp, 100);
-  assert.equal(trap.building.charges, CONFIG.buildings.fireTrap.charges);
-  const raider = enemy(state, path, trap.d - 5);
-  step(state, DT);
-  assert.equal(raider.hp, 100 - CONFIG.buildings.fireTrap.damage);
-  assert.equal(trap.building.charges, CONFIG.buildings.fireTrap.charges - 1);
-  run(state, 2);
-  assert.ok(raider.d > trap.d + 20, 'the trap does not block');
-});
-
-test('every building has two upgrade paths to level 3; wrong upgrades change nothing; refit swaps the path', () => {
-  for (const type of Object.keys(CONFIG.buildings)) {
+test('every building of the build bar has two upgrade paths to level 3; wrong upgrades change nothing', () => {
+  assert.ok(CONFIG.buildBar.length <= 5);
+  for (const type of CONFIG.buildBar) {
     const paths = Object.keys(CONFIG.upgrades[type]);
     assert.equal(paths.length, 2, type);
     for (const path of paths) assert.ok(buildingDef(type, 3, path).hp >= buildingDef(type, 2, path).hp);
@@ -402,7 +339,7 @@ test('every building has two upgrade paths to level 3; wrong upgrades change not
   const tower = place(state, 'archer', { x: -60, y: -120 });
   const before = serialize(state);
   for (const action of [{ type: 'upgrade', slot: tower.id, path: 'fire' }, { type: 'upgrade', slot: 99, path: 'longbow' },
-    { type: 'refit', slot: tower.id, path: 'ballista' }, { type: 'upgrade', slot: '0', path: 'longbow' }]) {
+{ type: 'upgrade', slot: '0', path: 'longbow' }]) {
     assert.equal(applyAction(state, action).ok, false);
   }
   assert.equal(serialize(state), before);
@@ -410,23 +347,8 @@ test('every building has two upgrade paths to level 3; wrong upgrades change not
   const longbow = upgrade(state, tower, 'longbow');
   assert.ok(Math.abs(tower.building.hp - longbow.hp / 2) <= 1, 'damage share is kept');
   assert.deepEqual(upgradeOptions(state, tower.building).map(o => o.path), ['longbow']);
-  act(state, { type: 'refit', slot: tower.id, path: 'ballista' });
-  assert.equal(tower.building.path, 'ballista');
-  upgrade(state, tower, 'ballista');
-  assert.equal(applyAction(state, { type: 'upgrade', slot: tower.id, path: 'ballista' }).ok, false);
-});
-
-test('resource buildings: lumber halves wall costs, the mason strengthens walls and the keep', () => {
-  const state = village();
-  const wall = place(state, 'palisade', { x: 200, y: 0 });
-  place(state, 'lumber', { x: -160, y: -230 });
-  assert.equal(buildCostOf(state, 'palisade'), CONFIG.buildings.palisade.cost * CONFIG.buildings.lumber.wallCostFactor);
-  const mason = place(state, 'mason', { x: 180, y: -200 });
-  assert.ok(mason, 'the mason stands at the rocks');
-  assert.equal(wall.building.maxHp, CONFIG.buildings.palisade.hp * CONFIG.buildings.mason.wallHpFactor);
-  assert.equal(state.castle.maxHp, CONFIG.castle.hp * CONFIG.buildings.mason.castleHpFactor);
-  upgrade(state, mason, 'keep');
-  assert.equal(state.castle.maxHp, Math.round(CONFIG.castle.hp * CONFIG.upgrades.mason.keep[0].castleHpFactor));
+  upgrade(state, tower, 'longbow');
+  assert.equal(applyAction(state, { type: 'upgrade', slot: tower.id, path: 'longbow' }).ok, false);
 });
 
 test('the council: a point per night, prerequisites, and decrees that change real numbers', () => {
@@ -476,7 +398,7 @@ test('a wall line: the preview is free, the line builds a palisade on every cros
   assert.equal(state.paths[0].walls.length, 0);
 });
 
-test('a wall line grows as one: stone wall, then fortified wall, refit and ruins act on the whole line', () => {
+test('a wall line grows as one: stone wall, then fortified wall; a ruin holds the whole line back', () => {
   const state = openAll(createState(1, 'normal', 'kronland'));
   state.gold = 500;
   const { slots: ids } = applyAction(state, { type: 'buildWallLine', start: { x: -200, y: 0 }, end: { x: 10, y: -210 } });
@@ -490,15 +412,11 @@ test('a wall line grows as one: stone wall, then fortified wall, refit and ruins
   assert.ok(applyAction(state, { type: 'upgrade', slot: ids[0], path: 'stone' }).ok);
   assert.deepEqual(parts.map(b => b.level), [3, 3]);
   assert.equal(buildingDef('palisade', 3, 'stone').name, 'Wehrmauer');
-  gold = state.gold;
-  assert.ok(applyAction(state, { type: 'refit', slot: ids[0], path: 'spikes' }).ok);
-  assert.ok(gold - state.gold > 0);
-  assert.deepEqual(parts.map(b => b.path), ['spikes', 'spikes']);
   // A ruin in the line holds the whole line back until it stands again.
+  for (const b of parts) b.level = 2;
   parts[1].ruined = true;
-  assert.match(applyAction(state, { type: 'refit', slot: ids[0], path: 'stone' }).reason, /Ruinen/);
+  assert.match(applyAction(state, { type: 'upgrade', slot: ids[0], path: 'stone' }).reason, /Ruinen/);
   assert.ok(applyAction(state, { type: 'rebuild', slot: ids[1] }).ok);
-  assert.ok(applyAction(state, { type: 'refit', slot: ids[0], path: 'stone' }).ok);
   // A single palisade still grows alone.
   const single = place(state, 'palisade', front(state.paths[2]));
   assert.ok(single);
@@ -518,60 +436,16 @@ test('neighbours help: a tower beside a palisade shoots further and the preview 
   assert.equal(synergyBonus(state, tower, 'range'), 0);
 });
 
-test('the village interlocks: farm beside barracks feeds a troop, miners beside a mine, barracks harden a gate', () => {
-  const { farm: feed, mine: miners, gate: guard } = CONFIG.synergies.bonuses;
+test('pair spots: before placing, every partner that would pair shows up, and each green dot is a place that pairs', () => {
   const state = village();
-  const camp = place(state, 'barracks', { x: -80, y: -150 });
-  const farm = place(state, 'farm', { x: -80, y: -230 });
-  assert.ok(camp && farm);
-  assert.equal(synergyBonus(state, farm, 'food') - terrainBonusOf(state, farm, 'food'), feed.amount);
-  assert.equal(farmSupport(state).food, buildingDef('farm', 1).food + synergyBonus(state, farm, 'food'));
-  camp.building.ruined = true;
-  assert.equal(synergyBonus(state, farm, 'food'), terrainBonusOf(state, farm, 'food'));
-  camp.building.ruined = false;
-
-  const hold = village('citadel');
-  const [ox, oy, or] = CONFIG.campaigns.citadel.terrain.ore[0];
-  const mine = place(hold, 'mine', { x: ox, y: oy + or + 30 });
-  assert.ok(mine, 'a mine fits beside the gold vein');
-  assert.equal(synergyBonus(hold, mine, 'income'), 0);
-  const home = spot(hold, 'house', { x: mine.x, y: mine.y + 70 }, 60);
-  assert.deepEqual(placementLinks(hold, 'house', home).filter(l => l.beneficiary === 'mine').map(l => l.partner.id), [mine.id]);
-  assert.ok(place(hold, 'house', home));
-  assert.equal(synergyBonus(hold, mine, 'income'), miners.amount);
-
-  const gate = place(state, 'gate', { x: 200, y: 0 });
-  assert.equal(synergyBonus(state, gate, 'armor'), 0);
-  place(state, 'barracks', { x: 200, y: 80 });
-  assert.equal(synergyBonus(state, gate, 'armor'), guard.amount);
-});
-
-test('pair spots: before placing, every partner that would pair shows up; a paired partner drops out', () => {
-  const state = village();
-  const camp = place(state, 'barracks', { x: -80, y: -150 });
-  const house = place(state, 'house', { x: 150, y: 120 });
-  assert.ok(camp && house);
-  const forFarm = pairSpots(state, 'farm');
-  // The farm gets food beside the barracks and gives the house its gold.
-  assert.deepEqual(forFarm.map(s => [s.partner.id, s.beneficiary]).sort(), [[camp.id, 'farm'], [house.id, 'house']].sort());
-  const farm = place(state, 'farm', { x: house.x + 60, y: house.y + 40 });
-  assert.ok(farm);
-  // The house has its farm now: a second farm brings it nothing.
-  assert.deepEqual(pairSpots(state, 'farm').map(s => s.partner.id), [camp.id]);
-  // Moving that very farm: the house counts as free again.
-  assert.ok(pairSpots(state, 'farm', farm.id).some(s => s.partner.id === house.id));
-  // A building without any pair rule gets no spots.
-  assert.deepEqual(pairSpots(state, 'castle'), []);
-  // Green dots: each one is free ground where the farm really pairs with the barracks.
-  const dots = pairDots(state, 'farm', pairSpots(state, 'farm'));
-  assert.ok(dots.length > 5, 'some ground beside the barracks is free');
+  const wall = place(state, 'palisade', { x: 200, y: 0 });
+  assert.deepEqual(pairSpots(state, 'archer').map(s => [s.partner.id, s.beneficiary]), [[wall.id, 'archer']]);
+  assert.deepEqual(pairSpots(state, 'castle'), [], 'no pair rule, no spots');
+  const dots = pairDots(state, 'archer', pairSpots(state, 'archer'));
+  assert.ok(dots.length > 5, 'some ground beside the wall is free');
   for (const dot of dots) {
-    assert.ok(applyAction(structuredClone(state), { type: 'place', building: 'farm', ...dot }).ok);
-    assert.ok(placementLinks(state, 'farm', dot).some(l => l.partner.id === camp.id));
-  }
-  // A palisade's dots lie on roads (it snaps onto one), and only near a partner barracks.
-  for (const dot of pairDots(state, 'palisade', pairSpots(state, 'palisade'))) {
-    assert.ok(Math.hypot(dot.x - camp.x, dot.y - camp.y) <= CONFIG.synergies.distance + CONFIG.synergies.dotStep);
+    assert.ok(applyAction(structuredClone(state), { type: 'place', building: 'archer', ...dot }).ok);
+    assert.ok(placementLinks(state, 'archer', dot).some(l => l.partner.id === wall.id));
   }
 });
 
@@ -591,7 +465,7 @@ test('the keep falls -> defeat names the road; the last night survived -> victor
 
 test('skipping a night gives exactly the result of watching it; a save in the middle of a fight continues', () => {
   const watched = createState(9, 'normal', 'short');
-  villageBot.day(watched);
+  goodBot.day(watched);
   const skipped = structuredClone(watched);
   runNight(watched);
   act(skipped, { type: 'startNight' });
@@ -602,20 +476,6 @@ test('skipping a night gives exactly the result of watching it; a save in the mi
   act(resumed, { type: 'skipNight' });
   resumed.tick = watched.tick;
   assert.deepEqual(resumed, watched);
-});
-
-test('Endlos: pressure grows from the configured night and never multiplies the boss', () => {
-  const { firstRampNight, rampPerNight, bossEvery } = CONFIG.nights.endless;
-  assert.equal(endlessPressure(firstRampNight - 1), 0);
-  assert.equal(endlessPressure(firstRampNight + 1), 2 * rampPerNight);
-  const state = createState(7, 'normal', 'endless');
-  state.firstAttack.fill(1); // every road attacked before: no vanguard (NK-097)
-  const night = firstRampNight + 3;
-  const def = waveDef(night, 'endless');
-  const base = Math.min(def.dirs, state.paths.length) * def.groups.reduce((n, g) => n + g.count, 0);
-  assert.ok(Math.abs(waveTotal(planNight(state, night)) - base * (1 + endlessPressure(night))) <= 1);
-  const late = 30 + bossEvery;
-  assert.equal(planNight(state, late).queue.filter(({ type }) => CONFIG.enemies[type].boss).length, 1);
 });
 
 test('fuzz: 1500 random actions never crash, never break invariants, and always save and load', () => {
@@ -634,7 +494,7 @@ test('fuzz: 1500 random actions never crash, never break invariants, and always 
     else if (r < 0.6) action = { type: 'rebuild', slot };
     else if (r < 0.64) action = { type: 'buildWallLine', start: { x: xy(), y: xy() }, end: { x: xy(), y: xy() } };
     else if (r < 0.7) action = { type: 'startNight' };
-    else if (r < 0.74) action = pick(fuzz, [null, {}, { type: 'nope' }, { type: 'place' }, 7, { type: 'buyDecree', id: 'tax' }, { type: 'conquer', region: 1 }]);
+    else if (r < 0.74) action = pick(fuzz, [null, {}, { type: 'nope' }, { type: 'place' }, 7, { type: 'buyDecree', id: 'tax' }, { type: 'conquer', region: 1 }, { type: 'upgradeKeep' }, { type: 'sendSquad', slot }]);
     else action = null;
     if (action === null && r >= 0.74) {
       for (let k = randInt(fuzz, 1, 120); k > 0; k--) step(s, DT);
@@ -656,42 +516,9 @@ test('fuzz: 1500 random actions never crash, never break invariants, and always 
 test('determinism and speed: the same seed plays the same game, a full campaign runs in well under 10 s', () => {
   const t0 = Date.now();
   const a = createState(11, 'normal', 'short'); const b = createState(11, 'normal', 'short');
-  playGame(a, villageBot); playGame(b, villageBot);
+  playGame(a, goodBot); playGame(b, goodBot);
   assert.deepEqual(a, b);
   assert.ok(Date.now() - t0 < 10000);
-});
-
-test('a rally point: set by day near the barracks on open ground, held at night, removed on request', () => {
-  const state = village();
-  const barracks = place(state, 'barracks', { x: 60, y: 90 });
-  const tower = place(state, 'archer', { x: -60, y: -120 });
-  assert.equal(state.troops.length, CONFIG.troops.onBuild);
-  const before = serialize(state);
-  for (const [action, reason] of [[{ slot: tower.id, x: 150, y: 20 }, /Kaserne/], [{ slot: barracks.id, x: 60 + CONFIG.troops.rallyRange + 5, y: 90 }, /weit/],
-    [{ slot: barracks.id, x: 300, y: 0 }, /offenen Boden/], [{ slot: barracks.id, x: NaN, y: 0 }, /Ort/]]) {
-    assert.match(applyAction(state, { type: 'setRally', ...action }).reason, reason);
-  }
-  assert.equal(serialize(state), before);
-  act(state, { type: 'setRally', slot: barracks.id, x: -150, y: 20 });
-  assert.deepEqual(barracks.rally, { x: -150, y: 20 });
-  assert.deepEqual(deserialize(serialize(state)), state);
-  // The attack comes over the other road: the troops still hold the marked point.
-  state.wave.attacks = [{ pathId: 0, counts: {} }];
-  fight(state);
-  for (const t of state.troops) assert.ok(Math.hypot(t.postX + 150, t.postY - 20) <= CONFIG.troops.rallySpread + 1e-9);
-  assert.match(applyAction(state, { type: 'setRally', slot: barracks.id, x: 0, y: 100 }).reason, /Tag/);
-  const e = enemy(state, state.paths[1], 780 - 150);
-  run(state, 8);
-  assert.ok(!state.enemies.includes(e), 'the troops at the rally point beat the raider');
-
-  const plain = village();
-  const home = place(plain, 'barracks', { x: 60, y: 90 });
-  act(plain, { type: 'setRally', slot: home.id, x: 150, y: 30 });
-  act(plain, { type: 'setRally', slot: home.id });
-  assert.equal(home.rally, undefined);
-  act(plain, { type: 'setRally', slot: home.id, x: 150, y: 30 });
-  assert.ok(applyAction(plain, { type: 'relocate', slot: home.id, x: -60, y: 120 }).ok);
-  assert.equal(home.rally, undefined, 'a moved barracks forgets its point');
 });
 
 test('troops: wounded soldiers rest at the barracks and return; upgrades add LP, damage and room', () => {
@@ -704,10 +531,7 @@ test('troops: wounded soldiers rest at the barracks and return; upgrades add LP,
   troopsMorning(state);
   assert.equal(state.troops.length, 4);
   troopsMorning(state);
-  assert.equal(state.troops.length, 4, 'no room without farms');
-  place(state, 'farm', { x: -60, y: 120 });
-  troopsMorning(state);
-  assert.equal(state.troops.length, 5);
+  assert.equal(state.troops.length, 4, 'the squad is full');
   const path = fight(state);
   enemy(state, path, 50); // keeps the night running, far from the troops
   const t = state.troops[0];
@@ -721,20 +545,6 @@ test('troops: wounded soldiers rest at the barracks and return; upgrades add LP,
   t.hp = 1; t.retreat = true; t.x = barracks.x; t.y = barracks.y + 30;
   run(state, 2);
   assert.equal(t.hp, 1, 'no rest at a ruined barracks');
-});
-
-test('bot test: a troop-heavy and a tower-heavy defence both hold Graupass and Frostmark on normal', () => {
-  for (const map of ['graupass', 'frost']) for (const seed of [1, 3, 7]) {
-    for (const [name, bot] of [['troops', troopBot], ['towers', siegeBot]]) {
-      const state = createState(seed, 'normal', map);
-      playGame(state, bot);
-      // 20.12. (harder): towers hold every game; troops alone hold Frostmark and fall late on Graupass seed 1 (walls and towers are the safe way).
-      assert.ok(state.phase === 'won' || (name === 'troops' && state.night > 8), `${name} ${map} ${seed} fell in night ${state.night}`);
-      const towers = state.slots.filter(s => s.building?.type === 'archer').length;
-      const barracks = state.slots.filter(s => s.building?.type === 'barracks').length;
-      assert.ok(name === 'troops' ? barracks >= 3 && towers === 0 : towers >= 4 && barracks === 0, `${name}: ${towers} towers, ${barracks} barracks`);
-    }
-  }
 });
 
 test('after a defeat the end screen names unused gold, open crown points and a tip for the cause', () => {
@@ -790,52 +600,3 @@ test('Bauhütte: ruins cost a quarter and rise again at dawn while the gold last
   assert.equal(state.report.rebuilt, undefined);
 });
 
-test('NK-126: every keep stage pays gold each morning and arms the keep (Holzturm → Festung)', () => {
-  const state = village();
-  const { castle } = CONFIG;
-  const income = () => morningIncomeSources(state).keep;
-  assert.deepEqual([income(), castleArrowDamage(state), castleRange(state)], [CONFIG.economy.castleIncome, castle.damage, castle.range]);
-  // The keep window names the way and shows before → after of the next stage.
-  assert.equal(keepStep(state).kind, 'build');
-  const row = (label) => keepForecast(state).find(r => r.label === label);
-  assert.deepEqual([row('Gold am Morgen').from, row('Gold am Morgen').to], [castle.stageIncome[0], castle.stageIncome[1]].map(g => g + CONFIG.economy.castleIncome));
-  const hpAfter = row('Burg-LP').to;
-  const [rx, ry] = terrainOf(state).rocks[0];
-  const mason = place(state, 'mason', spot(state, 'mason', { x: rx, y: ry }, 260));
-  assert.equal(state.castle.maxHp, hpAfter, 'the forecast names the castle HP the stage brings');
-  for (let stage = 1; stage <= 3; stage++) {
-    if (stage > 1) {
-      const next = keepStep(state);
-      assert.deepEqual([next.kind, next.slot], ['upgrade', mason.id]);
-      const gold = state.gold;
-      const { to } = row('Burg-LP');
-      act(state, { type: 'upgrade', slot: next.slot, path: 'keep' });
-      assert.equal(gold - state.gold, next.cost);
-      assert.equal(state.castle.maxHp, to);
-    }
-    assert.equal(castleProjectLevel(state), stage);
-    assert.equal(income(), CONFIG.economy.castleIncome + castle.stageIncome[stage]);
-    assert.equal(castleArrowDamage(state), castle.damage + castle.stageDamage[stage]);
-    assert.equal(castleRange(state), castle.range + castle.stageRange[stage]);
-    assert.ok(castle.stageIncome[stage] > castle.stageIncome[stage - 1], 'each stage is worth more than the one before');
-  }
-  // NK-127 (QA 13.12.): the first stage is a choice, not a must-buy – its gold alone pays back in no less than 7 nights.
-  assert.ok(CONFIG.buildings.mason.cost / castle.stageIncome[1] >= 7, 'Steinmetz pays back in ≥ 7 nights');
-  assert.equal(keepForecast(state), null);
-  assert.equal(keepStep(state).kind, 'done');
-  // A ruined mason takes the stage away until it is rebuilt.
-  mason.building.ruined = true;
-  assert.equal(income(), CONFIG.economy.castleIncome);
-  assert.deepEqual(keepStep(state), { kind: 'rebuild', slot: mason.id });
-  // The Festung shoots an enemy beyond the Holzturm range (the road runs straight to the keep along y = 0).
-  mason.building.ruined = false;
-  const path = fight(state);
-  state.castle.cd = 0;
-  const r = castle.range + castle.stageRange[3] / 2;
-  const e = enemy(state, path, path.length - r, 1000);
-  assert.ok(Math.abs(Math.hypot(e.x, e.y) - r) < 2, 'the enemy stands between both ranges');
-  state.enemies.forEach(x => { x.speed = 0; });
-  e.d = path.length - r; // keep it standing in place for the check
-  for (let i = 0; i < 1.5 / DT && e.hp === 1000; i++) { e.d = path.length - r; step(state, DT); }
-  assert.ok(e.hp < 1000, 'the Festung hits an enemy beyond the Holzturm range');
-});

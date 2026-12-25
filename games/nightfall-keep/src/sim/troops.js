@@ -1,19 +1,13 @@
-// Troops: trained in barracks, defend the nearest attacked road at night.
+// Troops: every barracks keeps one squad. At night the player sends it to a wall section; it holds that section until he moves it.
 import { CONFIG } from '../config.js';
-import { buildingDef, farmSupport, isRoadBarrier } from './rules.js';
+import { buildingDef, isRoadBarrier } from './rules.js';
 import { pointOnPath } from './map.js';
 import { hasDecree } from './council.js';
 
 const T = CONFIG.troops;
-const GATE = CONFIG.buildings.gate;
-const GATE_RANGE_SQUARED = GATE.guardRange ** 2;
 const tmp = { x: 0, y: 0, ux: 0, uy: 0 };
 
-export function troopCount(state) {
-  return state.troops.length;
-}
-
-function barracksSlots(state) {
+export function barracksSlots(state) {
   return state.slots.filter((s) => s.building && !s.building.ruined && s.building.type === 'barracks');
 }
 
@@ -22,7 +16,7 @@ function troopDef(slot) {
   return buildingDef('barracks', b.level, b.path);
 }
 
-/** Troops a barracks holds without food from farms; upgrades raise it. */
+/** Soldiers in the squad of a barracks; upgrades raise it. */
 export function troopCap(slot) {
   return troopDef(slot).troopCap ?? T.capPerBarracks;
 }
@@ -51,6 +45,7 @@ export function onBarracksBuilt(state, slot) {
 export function troopsMorning(state) {
   const counts = new Map();
   const guards = new Set();
+  for (const s of state.slots) delete s.post;
   for (const t of state.troops) {
     const home = state.slots[t.home];
     t.hp = t.maxHp; t.cd = 0; t.target = null; t.hit = 0; t.retreat = false;
@@ -58,58 +53,86 @@ export function troopsMorning(state) {
     if (t.guard) guards.add(t.home);
     else counts.set(t.home, (counts.get(t.home) ?? 0) + 1);
   }
-  let { food } = farmSupport(state);
-  const barracks = barracksSlots(state);
-  for (const b of barracks) {
-    const have = counts.get(b.id) ?? 0;
-    food = Math.max(0, food - Math.max(0, have - troopCap(b)));
-  }
   const recruitGuard = hasDecree(state, 'guard');
-  for (const b of barracks) {
+  for (const b of barracksSlots(state)) {
     if (recruitGuard && !guards.has(b.id)) addTroop(state, b, true);
-    let have = counts.get(b.id) ?? 0;
-    const cap = troopCap(b);
-    for (let i = 0; i < T.perMorning && (have < cap || food > 0); i++, have++) {
-      addTroop(state, b);
-      if (have >= cap) food--;
-    }
+    const have = counts.get(b.id) ?? 0;
+    for (let i = have; i < Math.min(troopCap(b), have + T.perMorning); i++) addTroop(state, b);
   }
 }
 
-/** Night start: every troop takes post behind the road slot of the attacked road nearest to its barracks. */
-export function assignPosts(state) {
-  const attacked = state.wave.attacks.map((a) => state.paths[a.pathId]);
-  const posts = attacked.map((p) => {
-    // Follow the closest standing wall to the front. Old anchors still mark a default post.
-    const wall = p.walls.find(({ slot }) => isRoadBarrier(state.slots[slot].building));
-    const d = (wall?.d ?? p.walls[0]?.d ?? p.entryD) + T.postBehindWall;
-    const pt = pointOnPath(p, d, tmp);
-    return { x: pt.x, y: pt.y, px: -pt.uy, py: pt.ux };
+/** The wall section a slot belongs to: the id of the first standing road piece of its drawn wall, or null (no road, or fallen). */
+export function sectionOf(state, slotId) {
+  const slot = state.slots[slotId];
+  if (!slot || slot.kind !== 'wall') return null;
+  const parts = slot.wallLine?.parts ?? [slotId];
+  return parts.find((id) => state.slots[id]?.pathId != null && isRoadBarrier(state.slots[id].building)) ?? null;
+}
+
+/** At his wall, or in the fight right around it; before that he is on his way. */
+export const onPost = (t) => Math.hypot(t.x - t.postX, t.y - t.postY) <= T.guardReach;
+
+/** Every wall section across a road: [{ id, slot, soldiers (on the wall), coming (on their way), threatened }]. */
+export function wallSections(state) {
+  const out = [];
+  for (const slot of state.slots) {
+    if (slot.kind !== 'wall' || sectionOf(state, slot.id) !== slot.id) continue;
+    let soldiers = 0; let coming = 0;
+    for (const t of state.troops) {
+      if (state.slots[t.home].post !== slot.id) continue;
+      if (onPost(t)) soldiers++; else coming++;
+    }
+    out.push({ id: slot.id, slot, soldiers, coming, threatened: enemiesNear(state, slot) });
+  }
+  return out;
+}
+
+function enemiesNear(state, slot) {
+  const parts = slot.wallLine?.parts ?? [slot.id];
+  return state.enemies.some((e) => parts.some((id) => {
+    const p = state.slots[id];
+    return p.pathId === e.pathId && (e.x - p.x) ** 2 + (e.y - p.y) ** 2 <= T.threatReach ** 2;
+  }));
+}
+
+/** Squads the player can send: a standing barracks with soldiers, without a post or with a post nobody threatens. */
+export function freeSquads(state) {
+  return barracksSlots(state).filter((s) => {
+    if (!state.troops.some((t) => t.home === s.id)) return false;
+    const post = s.post == null ? null : state.slots[s.post];
+    return !post || sectionOf(state, s.post) === null || !enemiesNear(state, post);
   });
-  const perHome = new Map();
+}
+
+/** The nearest free squad for a wall section, squads without a post first; { squad } or { reason }. */
+export function squadFor(state, section) {
+  const slot = state.slots[section];
+  const free = freeSquads(state).filter((s) => s.post !== section);
+  if (!free.length) {
+    if (!barracksSlots(state).length) return { reason: 'Du hast noch keinen Trupp. Baue eine Kaserne.' };
+    return { reason: barracksSlots(state).some(s => s.post === section) ? 'Kein weiterer Trupp ist frei.' : 'Alle Trupps kämpfen gerade.' };
+  }
+  const at = (s) => state.troops.find((t) => t.home === s.id);
+  const far = (s) => { const t = at(s); return Math.hypot(t.x - slot.x, t.y - slot.y) + (s.post == null ? 0 : 10000); };
+  return { squad: free.reduce((a, b) => (far(b) < far(a) ? b : a)) };
+}
+
+/** Sends a squad behind a wall section: a row along the wall, on the keep's side. */
+export function postSquad(state, home, section) {
+  const wall = state.slots[section];
+  const path = state.paths[wall.pathId];
+  const p = pointOnPath(path, wall.d + T.postBehindWall, tmp);
+  const taken = state.slots.filter((s) => s !== home && s.post === section).length;
+  home.post = section;
+  let k = 0;
   for (const t of state.troops) {
-    if (!posts.length && !state.slots[t.home].rally) continue;
-    const home = state.slots[t.home];
-    if (home.rally) {
-      // A rally point set by the player wins: the troops form a small ring around it.
-      const k = perHome.get(home) || 0;
-      perHome.set(home, k + 1);
-      t.postX = home.rally.x + Math.cos(k * 2.4) * T.rallySpread * Math.min(1, k);
-      t.postY = home.rally.y + Math.sin(k * 2.4) * T.rallySpread * Math.min(1, k);
-      t.target = null;
-      continue;
-    }
-    let best = posts[0]; let bestD = Infinity;
-    for (const p of posts) {
-      const d = (p.x - home.x) ** 2 + (p.y - home.y) ** 2;
-      if (d < bestD) { bestD = d; best = p; }
-    }
-    const k = perHome.get(best) || 0;
-    perHome.set(best, k + 1);
-    const side = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 14; // spread across the road
-    t.postX = best.x + best.px * side;
-    t.postY = best.y + best.py * side;
+    if (t.home !== home.id) continue;
+    const side = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * T.spread;
+    const back = taken * T.spread;
+    t.postX = p.x - p.uy * side + p.ux * back;
+    t.postY = p.y + p.ux * side + p.uy * back;
     t.target = null;
+    k++;
   }
 }
 
@@ -117,16 +140,12 @@ function enemyById(state, id) {
   for (const e of state.enemies) if (e.id === id) return e;
   return null;
 }
-
 /** Night step for troops. Returns nothing; damages enemies via the callback. */
 export function stepTroops(state, dt, damageEnemy) {
   if (state.troops.length === 0) return;
   const r2 = T.engageRadius * T.engageRadius;
-  const { heal } = farmSupport(state);
   const drill = hasDecree(state, 'drill') ? CONFIG.council.nodes.drill.factor : 1;
-  let gates;
   for (const t of state.troops) {
-    if (heal) t.hp = Math.min(t.maxHp, t.hp + heal * dt);
     const home = state.slots[t.home];
     const def = troopDef(home);
     const reach = def.troopReach ?? T.reach;
@@ -166,17 +185,8 @@ export function stepTroops(state, dt, damageEnemy) {
         t.cd = T.interval;
         const enemy = CONFIG.enemies[e.type];
         const bonus = enemy.mounted || enemy.boss ? def.antiHeavy ?? 1 : 1;
-        gates ??= state.slots.filter((slot) => slot.building?.type === 'gate' && !slot.building.ruined);
-        let gateBonus = 0;
-        for (const gate of gates) {
-          if ((gate.x - t.x) ** 2 + (gate.y - t.y) ** 2 <= GATE_RANGE_SQUARED) {
-            const { level, path } = gate.building;
-            gateBonus = Math.max(gateBonus, buildingDef('gate', level, path).guardDamage);
-          }
-        }
         const baseDamage = t.guard ? CONFIG.council.nodes.guard.damage : def.troopDamage ?? T.damage;
-        const damage = baseDamage + gateBonus;
-        damageEnemy(state, e, damage * bonus * drill);
+        damageEnemy(state, e, baseDamage * bonus * drill);
       }
     } else {
       t.cd = Math.min(t.cd, T.interval * 0.5);

@@ -11,7 +11,7 @@ const TAU = Math.PI * 2;
 
 /** Beyond this distance from the keep nobody ever builds: snags and plank walks only grow there. */
 export function moorOutside(T) {
-  return T.buildRadius + CONFIG.castle.buildGrowth.at(-1) + THEME.moor.villageMargin;
+  return T.buildRadius + CONFIG.castle.stages.at(-1).ground + THEME.moor.villageMargin;
 }
 
 /**

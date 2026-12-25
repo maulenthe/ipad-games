@@ -880,7 +880,7 @@ export function heathSpots(T, roads, reach) {
   const H = THEME.heath;
   const open = (x, y, clear) => (groundAt(T, x, y) === 'meadow' || groundAt(T, x, y) === 'hill')
     && !roads.some((road) => distToPolyline(road, x, y) < clear);
-  const outside = (x, y, margin = H.villageMargin) => Math.hypot(x, y) > T.buildRadius + CONFIG.castle.buildGrowth.at(-1) + margin;
+  const outside = (x, y, margin = H.villageMargin) => Math.hypot(x, y) > T.buildRadius + CONFIG.castle.stages.at(-1).ground + margin;
   const spots = { patches: [], gorse: [], birches: [] };
   const at = (i, k) => [(rnd(i, k) * 2 - 1) * reach, (rnd(i, k + 1) * 2 - 1) * reach];
   for (let i = 0; i < H.patches; i++) {

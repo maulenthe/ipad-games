@@ -5,17 +5,20 @@ Feste Begriffe des Spiels. Verwende jeden Begriff immer gleich (STANDARDS §10).
 | Begriff | Bedeutung | Nicht verwenden |
 |---|---|---|
 | **Dorf** | Der freie Boden um den Bergfried, auf dem der Spieler baut. | Reich, Königreich |
+| **Bergfried** | Das Gebäude in der Mitte. Es wächst in fünf Stufen: Holzturm, Palisadenburg, Steinturm, Burg, Festung. | Hauptgebäude |
+| **Angriffsseite** | Die Himmelsrichtung, aus der heute Nacht der Feind kommt. | Front, Lane |
+| **Schutz** | Balken: Wie gut hält diese Seite heute Nacht? | Verteidigungswert |
+| **Trupp** | Die Soldaten einer Kaserne. Der Spieler schickt sie nachts an eine Mauer. | Einheit, Squad |
+| **Siedler** | Leute, die mit dem Bergfried kommen und ihre Häuser selbst bauen. | NPC |
+| **Endgegner** | Der Gegner der letzten Nacht. Seine Rüstung schluckt schwache Treffer. | Boss |
+| **Meisterstufe** | Stufe 3 eines Gebäudes. Ab der Festung offen. | Max-Level |
 | **Burg** | Das Gebäude im Zentrum. Fällt die Burg, ist die Partie verloren. | Festung, Schloss, Basis |
-| **Sammelpunkt** | Der Ort, den die Truppen einer Kaserne in der Nacht halten. Der Spieler setzt ihn am Tag. | Treffpunkt, Posten |
 | **Straße** | Ein benannter Weg von außen zum Bergfried. Gegner kommen nur über Straßen. | Region, Route |
 | **Straße** | Der Weg, auf dem Gegner zur Burg laufen. | Pfad, Weg, Lane |
-| **Bauplatz** | Fester runder Platz für Haus oder Bogenturm. | Slot, Feld |
-| **Straßenplatz** | Fester Platz direkt auf einer Straße für eine Palisade, ein Wachtor oder eine Feuerfalle. | Mauerplatz, Torplatz |
 | **Gebäude** | Alles, was auf einem Bauplatz oder Straßenplatz steht. | Bauwerk |
 | **Haus** | Gebäude. Bringt jeden Morgen Gold. | Hütte |
 | **Bogenturm** | Gebäude. Schießt automatisch auf Gegner in Reichweite. | Turm (allein), Schützenturm |
 | **Palisade** | Gebäude auf einem Straßenplatz. Sperrt die Straße. | Mauer, Wall, Barrikade |
-| **Wachtor** | Sperrt die Straße und verstärkt nahe Truppen. Wird nach der Eroberung eines Waldes verfügbar. | Torhaus |
 | **Straßensperre** | Sammelbegriff für Palisade und Wachtor in der Nachtbilanz. | Blockade |
 | **Mauerzug** | Eine Mauer, die der Spieler frei zieht. Sie kostet nach Länge. Wo sie eine Straße kreuzt, steht eine Palisade. | Wall, Linie |
 | **Schritt** | Längenmaß einer gezogenen Mauer im Schild neben dem Finger. 16 Schritt kosten eine Palisade. | Meter, Feld |
@@ -40,12 +43,10 @@ Feste Begriffe des Spiels. Verwende jeden Begriff immer gleich (STANDARDS §10).
 | **Kaserne** | Gebäude. Bildet Truppen aus. | Lager, Barracke |
 | **Truppen** | Soldaten aus der Kaserne. Sie verteidigen nachts und erobern Regionen. | Soldaten, Einheiten |
 | **Mine** | Gebäude auf einer Goldmine. Bringt jeden Morgen viel Gold. | Bergwerk |
-| **Holzfäller** | Gebäude im Wald. Palisaden und Wachtore kosten die Hälfte. | Sägewerk |
-| **Steinmetz** | Gebäude am Steinbruch. Straßensperren und Burg haben 50 % mehr LP. | Maurer |
+| **Holzfäller** | Haus der Siedler am Waldrand. Der Spieler baut es nicht. | Sägewerk |
+| **Steinmetz** | Haus der Siedler an den Felsen. Der Spieler baut es nicht. | Maurer |
 | **Gegner** | Alle feindlichen Einheiten. | Feinde, Monster |
 | **Plünderer** | Standard-Gegner. | Räuber, Banditen |
-| **Feuerfalle** | Gebäude an einer Straße. Löst aus, wenn sich Bodengegner nähern, und trifft Gegner im Wirkungsbereich. | Glutfalle |
-| **Abklingzeit** | Wartezeit, bis eine Feuerfalle erneut auslösen kann. | Cooldown, Ladezeit |
 | **Upgrade** | Ausbau eines Gebäudes auf Stufe 2 oder 3. | — |
 | **Pfad** | Spezialisierung ab Stufe 2. Stufe 3 setzt denselben Pfad fort. | — |
 | **Magierturm** | Turm, der Gegner im Umkreis des Ziels trifft. | — |
@@ -57,6 +58,5 @@ Feste Begriffe des Spiels. Verwende jeden Begriff immer gleich (STANDARDS §10).
 | **Burgsegen** | Beschluss im Kronrat. Heilt die Burg in der Nacht automatisch und verbraucht Mana. | Heilzauber |
 | **Mana** | Lädt in der Nacht. Der Burgsegen verbraucht Mana, um die Burg zu heilen. | Zauberenergie |
 | **Boss** | Starker Gegner in Nacht 10, 20 oder 30. Bringt beim Besiegen 3 Kronpunkte. | Endgegner |
-| **Vorhut** | Der erste Angriff über eine Straße (ab Nacht 2): nur etwa 70 % der Gegner, nie ein Endgegner. Ab dem nächsten Angriff kommt die volle Stärke. Die Vorhut plündert: Jeder Plünderer nimmt einen Sack Gold aus einem Haus, Hof oder einer Mine nahe der Straße und flieht. | Spähtrupp, Vortrupp |
 | **Rammbock** | Gegner, der Mauern besonders stark beschädigt. | Belagerungsramme |
 | **Schamane** | Gegner, der andere Gegner in seiner Nähe heilt. | Heiler |

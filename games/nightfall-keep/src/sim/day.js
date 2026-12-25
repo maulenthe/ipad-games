@@ -1,24 +1,25 @@
 // Day-side rules: morning income, repairs, night transitions.
 import { CONFIG } from '../config.js';
-import { campaignGoalMet, castleProjectLevel, lastNight, victoryResult } from './campaign.js';
+import { campaignGoalMet, lastNight, victoryResult } from './campaign.js';
+import { stageDef } from './keep.js';
 import { synergyBonus } from './synergies.js';
 import { openNightReport, recordNightReport } from './night-report.js';
 import { planNight } from './waves.js';
 import { castleMaxHp, maxHpOf, buildingDef, rebuildCostOf } from './rules.js';
-import { troopsMorning, assignPosts } from './troops.js';
+import { troopsMorning } from './troops.js';
 import { councilGoldPerHouse, hasDecree } from './council.js';
 import { fadeTrails } from './trails.js';
 import { fortress } from './fortress.js';
 
 /** Gold the realm earns at the next morning, separated by source for the night report. */
 export function morningIncomeSources(state) {
-  const sources = { keep: CONFIG.economy.castleIncome + CONFIG.castle.stageIncome[castleProjectLevel(state)], houses: 0, workplaces: 0, council: 0 };
+  const sources = { keep: CONFIG.economy.castleIncome + stageDef(state).income, houses: 0, council: 0 };
   for (const slot of state.slots) {
     const building = slot.building;
     if (!building || building.ruined) continue;
-    const income = (buildingDef(building.type, building.level, building.path).income || 0) + synergyBonus(state, slot, 'income');
-    sources[building.type === 'house' ? 'houses' : 'workplaces'] += income;
-    if (building.type === 'house') sources.council += councilGoldPerHouse(state);
+    if (building.type !== 'house') continue;
+    sources.houses += buildingDef('house', building.level, building.path).income + synergyBonus(state, slot, 'income');
+    sources.council += councilGoldPerHouse(state);
   }
   const nodes = CONFIG.council.nodes;
   if (hasDecree(state, 'tax')) sources.council += nodes.tax.gold;
@@ -27,6 +28,15 @@ export function morningIncomeSources(state) {
 
 export function morningIncome(state) {
   return Object.values(morningIncomeSources(state)).reduce((sum, amount) => sum + amount, 0);
+}
+
+/** The settlers put their own houses up again; they cost the player nothing. */
+function settlersRebuild(state) {
+  for (const { building } of state.slots) {
+    if (!building?.ruined || !CONFIG.buildings[building.type].settler) continue;
+    building.ruined = false;
+    state.report.ruins--;
+  }
 }
 
 /** Bauhütte: ruins rise again at dawn while the gold lasts, in build order. */
@@ -51,12 +61,6 @@ export function startNight(state) {
   state.report = null;
   state.nightReport = openNightReport(state);
   state.nightReport.fortress = fortress(state).closed;
-  for (const { building } of state.slots) {
-    if (building?.type !== 'fireTrap' || building.ruined) continue;
-    building.charges = buildingDef(building.type, building.level, building.path).charges;
-    building.cd = 0;
-  }
-  assignPosts(state);
 }
 
 /** Night survived: repairs, income, next plan or victory. */
@@ -72,11 +76,11 @@ export function morning(state) {
   if (won) state.result = victoryResult(state);
   if (ended && !won) state.result = { objectiveMissed: true };
   recordNightReport(state, ended ? null : morningIncomeSources(state));
-  const { income, plunder } = state.report;
+  const { income } = state.report;
   if (!ended) {
-    // QA 10.12.: the vanguard's loot is missing from this morning's gold.
-    state.gold = Math.max(0, state.gold + income - (plunder?.gold ?? 0));
+    state.gold += income;
     state.stats.goldEarned += income;
+    settlersRebuild(state);
     rebuildRuins(state);
   }
   for (const s of state.slots) {
@@ -91,7 +95,6 @@ export function morning(state) {
   troopsMorning(state);
   state.castle.cd = 0;
   state.projectiles.length = 0;
-  state.strikes.length = 0;
   state.fx.length = 0;
   fadeTrails(state);
 
@@ -102,7 +105,4 @@ export function morning(state) {
   state.night = survived + 1;
   state.phase = 'day';
   state.wave = planNight(state, state.night);
-  const vanguard = state.report.vanguard;
-  const next = vanguard && state.wave.attacks.find(a => a.pathId === vanguard.pathId);
-  if (next) vanguard.tomorrow = Object.values(next.counts).reduce((a, b) => a + b, 0);
 }

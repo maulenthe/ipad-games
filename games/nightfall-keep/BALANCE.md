@@ -2,6 +2,26 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-26 – v0.154.0, „Vom Holzturm zur Festung“, Normal, Seeds 1–3
+
+Bots in `tests/helpers.js`. Wert je Seed: W = gewonnen mit tiefster Burg in %, N = Nacht der Niederlage. Seeds 1–3.
+
+| Karte | Druck | gut (`goodBot`) | Bergfried-Stufe am Ende | nur Verteidigung (`defendBot`) | ignoriert die Seite (`blindBot`) |
+|---|---|---|---|---|---|
+| Kronland | 0,7 | W 76 %, W 97 %, W 100 % | 4/4/4 | N12, N12, N12 | N4, N10, N6 |
+| Graupass | 1,2 | W 100 %, W 100 %, W 100 % | 3/3/3 | N12, N12, N12 | N5, N5, N5 |
+| Steinkrone | 1,15 | W 91 %, W 91 %, W 91 % | 4/5/5 | N12, N12, N12 | N10, N10, N10 |
+| Weidenfurt | 1,12 | W 97 %, W 77 %, W 100 % | 5/5/5 | N12, N11, N12 | N5, N5, N5 |
+| Nebelmoor | 1,55 | W 100 %, W 100 %, N5 | 5/5/3 | N12, N12, N12 | N5, N4, N3 |
+| Frostmark | 1,12 | W 100 %, W 100 %, W 97 % | 4/4/4 | N12, N12, N12 | N10, N7, N7 |
+| Rabenhöhe | 0,97 | N12, W 31 %, W 100 % | 4/5/5 | N12, N12, N12 | N5, N5, N4 |
+| Klippenwacht | 1,36 | W 3 %, W 100 %, W 100 % | 2/5/5 | N11, N12, N12 | N5, N5, N5 |
+| Dornwald | 1,33 | W 100 %, W 100 %, W 100 % | 4/5/5 | N12, N12, N12 | N11, N7, N7 |
+| Nachtzinne | 0,74 | W 100 %, W 87 %, W 100 % | 5/5/5 | N12, N12, N12 | N11, N5, N5 |
+
+Befund: Der gute Bot gewinnt 28 von 30, meist mit voller Burg und 1–19 verlorenen Gebäuden (Median 5–6): Die Karten kippen steil, „knapp“ zeigt sich an Seeds, nicht am Burg-Balken. Reine Verteidigung fällt 30 von 30 in Nacht 11 oder 12. Wer die Seite ignoriert, gewinnt nie; auf sechs Karten fällt er im Median bis Nacht 5, auf Kronland, Steinkrone, Frostmark und Dornwald später. Das Gold reicht an 28 % der offenen Morgen für beides (57 von 206). Kampfzeit bei 1×: 14–20 Minuten je Partie; mit etwa 2 Minuten je Tag rund 40 Minuten (Tageszeit ist angenommen).
+Anspruchsvoll (Faktor 1,12 → 1,08): 16 von 18 auf sechs Karten.
+
 ## 2026-12-20 – v0.153.0, „Schwerer“ (Gesellschafter: zu viel Gold, zu wenig Gefahr), Normal, Seeds 1–4, alle Karten
 
 Hebel: `economy.castleIncome` 30 → 26 · `nights.keepDamage` 1,3 (neu: Schaden an der Burg) · `campaigns.<karte>.pressure` (neu: Gegner je Gruppe) · `difficulty.hard.enemies` 1,25 → 1,12.
@@ -93,47 +113,3 @@ Versuch: späte Fledermausschwärme (Klippenwacht ab N12, Nachtzinne ab N13, 3 +
 - `siegeBot`: 1 / 200 verloren (Furt, Nacht 11; v0.81: 2). Beute je Partie 0–10 Gold (Tiefwald 9,8, Furt 6,8): Die gute Burg schützt ihre Häuser.
 - `villageBot` (kein Mauerbau an neuen Straßen): Beute bis 11 Gold je Partie (Tiefwald). Niederlagen wie vorher am Ende der Belagerung (Steinkrone, Klippenwacht, Nachtzinne).
 - Test: Frostmark Seed 11, drei Häuser an der neuen Straße → 3 Häuser geplündert, −21 Gold.
-
-## 2026-12-10 – v0.81.0, NK-101 Rabenhöhe (NK-Lead), Normal, `siegeBot`, Seeds 1–40
-
-- v0.80.1: 2 Niederlagen in Seeds 1–20 (Seed 10, 11, Nacht 5, Hügelpfad). Der Bot-Turm auf dem Westhügel stand an der Mauer und brannte jede Nacht; Gold je Morgen nur 6–32.
-- Bot-Türme 60 px hinter die Mauer (alle Karten): Rabenhöhe 0, aber Furt 5 und Klippenwacht 7 statt 1 → verworfen.
-- Westhügel von (−190, 150) nach (−230, 130) (≈ 100 px vom Hügelpfad): Rabenhöhe 0 / 40 verloren; `villageBot` 1 / 10 (Nacht 15), passiv fällt in Nacht 1–3.
-
-## 2026-12-09 – v0.80.1, NK-099 Rabenhöhe (NK-Lead), Normal, `siegeBot`, Seeds 1–20
-
-- v0.80.0: 4 Niederlagen (Seed 5, 10, 11 in Nacht 5; Seed 14 in Nacht 7). Das Start-Haus stand 66 px neben dem Hügelpfad und brannte ab Nacht 2 jede Nacht.
-- Start-Haus nach (−140, 60) (≥ 100 px von jeder Straße): 3 Niederlagen, Einkommen 49 → 56 Gold je Nacht.
-- Nacht 5 mit einem Schamanen je Straße statt zwei: 2 Niederlagen (Seed 10, 11, Nacht 5, Hügelpfad, Schildträger) → NK-101.
-
-## 2026-12-09 – v0.80.0, Vorhut plündert nur (NK-Lead), Frostmark Normal, Seeds 1–30
-
-- Fall (QA): `villageBot` bis Nacht 2, Tag 3 ohne Bau, Nacht 3.
-- v0.79.0: 7 Niederlagen, 5 davon mit Vorhut (Vorhut + bekannte Straße zugleich überfordern die Türme; jede Straße allein hält).
-- Nur Schadensgrenze (Burg nie unter 50 % durch die Vorhut): weiter 5 mit Vorhut. Vorhut 15 s später: 0 mit Vorhut, 2 ohne (gebrochene Palisade an bekannter Straße).
-- Seed 11: tiefster Stand der Burg 88/260 LP, Nacht überlebt. Passive Bots fallen auf Nebelmoor, Rabenhöhe, Klippenwacht, Dornwald jetzt in Nacht 3 statt 2, auf Nachtzinne bis Nacht 4.
-
-## 2026-12-09 – v0.79.0, NK-097 Vorhut auf jeder Straße (NK-Lead), Normal, Seeds 1–20, alle zehn Karten
-
-`siegeBot`, 200 Partien. Wert: verlorene Partien (Nacht des Falls).
-
-| Stand | Verloren | Frühe Niederlagen (≤ Nacht 5) |
-|---|---|---|
-| v0.78.0 | 15 / 200 | 5 (Frostmark 5/10/11 in Nacht 3, Rabenhöhe 5 in Nacht 4, 10 in Nacht 3) |
-| + Vorhut beim ersten Angriff je Straße | 11 / 200 | 3 (Rabenhöhe 5, 10, 11) |
-| + `siegeBot` baut in der Belagerung erst Türme, dann Häuser | 7 / 200 | 3 (Rabenhöhe 5, 10, 11) |
-
-Befund: Frostmark fiel mit Zufall in Nacht 3, wenn die ersten zwei Oger über eine Straße kamen, die noch nie angegriffen war (kein Turm dort, Gold < 15). Jetzt ist der erste Angriff je Straße ab Nacht 2 die Vorhut (70 %, kein Endgegner). Das Wachtor hilft dem Bot nicht: Es wirkt nur mit Truppen. Offen (NK-099): Rabenhöhe Seed 10/11 fällt in Nacht 3 – Hügelpfad mit Schamane bricht durch, die Bot-Häuser stehen an den Straßen und brennen ab (am Ende 0–1 Haus). Passiv fällt weiter früh (Kronland Nacht 3–4, sonst ≤ 3).
-
-## 2026-12-09 – v0.77.0, NK-088 Ringmauer (NK-Lead), Normal, Seeds 1/3/7/11
-
-`siegeBot` gegen `ringBot` (= `siegeBot` + ab Nacht 2 je Umweg eine Ringmauer vom nächsten Mauerende über die Ecke des Umwegs hinaus). Wert: Gegner um die Mauer gelaufen (ganze Partie) · niedrigste Burg-LP · Gold für den Ring.
-
-| Karte | `siegeBot` | `ringBot` |
-|---|---|---|
-| Frostmark | 71 / 50 / 57 · 122 / 230 / 218 LP | 3 / 7 / 23 · 158 / 224 / 242 LP · 30–50 Gold |
-| Rabenhöhe | 0–1 · 255–260 LP | 0 · 206–260 LP · 20–30 Gold |
-
-Befund: Der Ring wirkt gegen Wölfe (Frostmark −60 % bis −95 % Umwege) und ist billig; Kosten bleiben (10 Gold je 160 Weltpunkte). Auf der Heide laufen fast keine Gegner herum. Fehler gefunden und behoben: Dieselbe Ringmauer ließ sich mehrfach bauen. Offen: Seed 11 fällt mit beiden Bots (Frostmark Nacht 3, zwei Oger; Rabenhöhe Nacht 12) – die Bots bauen kein Wachtor.
-
-Ältere Messungen (v0.31–v0.76, vor 09.12.): Git-Verlauf dieser Datei.

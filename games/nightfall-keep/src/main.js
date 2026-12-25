@@ -4,9 +4,12 @@ import { CONFIG, GAME } from './config.js';
 import { enemyAt, enemyInfo } from './sim/enemy-info.js';
 import { createState, easeLapse, step, timeLapse } from './sim/state.js';
 import { rememberPositions } from './motion.js';
-import { applyAction, planWallPath, rallyReason } from './sim/actions.js';
-import { hasDecree } from './sim/council.js';
-import { nightViewBounds, pointOnPath, villageBounds } from './sim/map.js';
+import { applyAction, planWallPath } from './sim/actions.js';
+import { buildCostOf } from './sim/rules.js';
+import { morningChoice, sideName } from './sim/morning-choice.js';
+import { keepStage } from './sim/keep.js';
+import { sectionOf } from './sim/troops.js';
+import { nightViewBounds, pointOnPath } from './sim/map.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput, LONG_PRESS_MS } from './engine/input.js';
 import { beginDraft, draftPoints, holdDraft, moveDraft } from './wall-draft.js';
@@ -15,19 +18,18 @@ import { createCamera, setViewport, fitBounds, screenToWorld, worldToScreen, dra
 import { fogBounds } from './fog.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
-import { createUI, fmt } from './ui.js';
-import { applyCssTheme, THEME } from './theme.js';
+import { createUI } from './ui.js';
+import { applyCssTheme } from './theme.js';
 
 import { inspectSite } from './sim/placement.js';
-import { buildRadius, siteBonus, terrainOf } from './sim/terrain.js';
+import { siteBonus, terrainOf } from './sim/terrain.js';
 import { buildingEffect, planWallLine, suggestWallLine, wallEffect } from './sim/wall-line.js';
 import { detourCorner } from './sim/detour.js';
 import { fortress } from './sim/fortress.js';
 import { closesRing, leadLine, planRing, ringChoices } from './sim/ring-plan.js';
 import { pairDots, pairSpots, placementLinks } from './sim/synergies.js';
-import { buildingNight, castleProjectLevel, lessonFor, lessonSpots, nightLabel, registerResult } from './sim/campaign.js';
-import { scoutNight, waveDef } from './sim/waves.js';
-import { unguardedRoads, weakPoint } from './sim/weak-point.js';
+import { nightLabel, registerResult } from './sim/campaign.js';
+import { unguardedRoads } from './sim/weak-point.js';
 import { guideStep, advance, buildTarget, campaignUnlocked, findSite, firstTip, restartGuide, roadFront } from './tutorial.js';
 import { onRuinColumn } from './village-props.js';
 
@@ -63,7 +65,6 @@ let speed = 1;
 let speedBeforeModal = 1;
 let selectedSlot = null;
 let placement = null;
-let rally = null; // { slot, preview, blocked } while the player marks a rally point
 let lastPhase = state.phase;
 
 // The view ends in the fog (fog.js): the camera stops before it begins; the map has no bare edge.
@@ -76,10 +77,10 @@ const cam = createCamera({
 let panning = false; // fingers on the map: the view may be pulled past its bounds and settles after they lift
 let frameAt = 0;
 
-function fitCamera(showAttacks = state.phase === 'night') {
+/** The village with every side the enemy comes from tonight. */
+function fitCamera() {
   const { fitMargin, hudTop, hudBottom } = CONFIG.camera;
-  const terrain = terrainOf(state);
-  fitBounds(cam, showAttacks ? nightViewBounds(state, terrain) : villageBounds(terrain), fitMargin, hudTop, hudBottom);
+  fitBounds(cam, nightViewBounds(state, terrainOf(state)), fitMargin, hudTop, hudBottom);
 }
 
 const renderer = createRenderer(canvas);
@@ -101,40 +102,19 @@ function dispatch(action) {
     ui.showToast(guide.text);
     return { ok: false };
   }
-  const radius = buildRadius(state);
-  const stageBefore = castleProjectLevel(state);
   const result = applyAction(state, action);
   if (!result.ok && result.reason) ui.showToast(result.reason);
-  if (result.ok) {
-    progress(wanted);
-    // NK-091: a new keep stage widens the village ground; say so where the player looks.
-    const gain = Math.round(buildRadius(state) - radius);
-    const stage = castleProjectLevel(state);
-    if (gain > 0) ui.showToast(`Der Bergfried wächst: ${THEME.keep.names[stage]} · +${CONFIG.castle.stageIncome[stage] - CONFIG.castle.stageIncome[stageBefore]} Gold am Morgen · Baugebiet +${gain}`);
-    result.grown = gain > 0;
-  }
+  if (result.ok) progress(wanted);
   return result;
 }
 
 function selectSlot(id) {
-  const building = id == null ? null : state.slots[id].building;
-  if (!currentGuide() && building?.level === 1 && CONFIG.upgrades[building.type] && firstTip(meta, 'upgrade')) {
-    ui.showToast('Wähle beim ersten Upgrade einen Pfad für Stufe 2 und 3.'); saver.saveMeta(meta);
-  }
   selectedSlot = id;
   if (id == null) ui.closeSlot(); else ui.openSlot(state, state.slots[id]);
 }
 
-function openConstruction() {
-  placement = null;
-  rally = null;
-  selectSlot(null);
-  ui.openConstruction(state);
-}
-
 function setState(next) {
   placement = null;
-  rally = null;
   state = next;
   cam.bounds = fogBounds(state.paths);
   lastPhase = state.phase;
@@ -195,22 +175,6 @@ const ui = createUI(document.getElementById('ui'), {
     catch (e) { return e.message || 'Code ungültig'; }
   },
   guiding: () => Boolean(currentGuide()),
-  onConstruction: openConstruction,
-  onPickRally(slot) {
-    selectSlot(null);
-    selectedSlot = slot; // keep the barracks marked while its point is chosen
-    rally = { slot, preview: null, blocked: null };
-    ui.openRally(rally);
-  },
-  onConfirmRally() {
-    if (!rally?.preview) return;
-    const { slot, preview } = rally;
-    if (dispatch({ type: 'setRally', slot, x: preview.x, y: preview.y }).ok) { rally = null; selectSlot(slot); save(); }
-  },
-  onClearRally(slot) {
-    if (dispatch({ type: 'setRally', slot }).ok) { selectSlot(slot); save(); }
-  },
-  onCloseScout() { scoutClosed = state.campaign + state.night; },
   onShowSlot(id) {
     const slot = state.slots[id];
     if (!slot?.building) return;
@@ -218,18 +182,7 @@ const ui = createUI(document.getElementById('ui'), {
     clampCamera(cam);
     selectSlot(id);
   },
-  // Each tap on the warning shows the next unguarded road with a ready defence and its price.
-  onShowRoad() {
-    const { bare } = dayIntel();
-    if (!bare.length) return;
-    const road = bare[roadShown++ % bare.length];
-    offerDefence(road.pathId, '⚠ ' + road.name + (road.walled ? ' · Mauer, aber kein Turm' : ' · kein Turm, keine Truppen, keine Mauer'), road.walled);
-  },
-  // The morning after the vanguard: the new road, with a wall or (wall standing) a tower beside it.
-  onSecureRoad(pathId) {
-    const road = state.paths[pathId];
-    offerDefence(pathId, '⚔ ' + road.name + ' · morgen volle Stärke', road.walls.length > 0);
-  },
+  onSecure: secureSide,
   // QA 12.12.: the morning report's trail line – the camera goes to the way around the wall, the trail shows stronger.
   onShowTrail(at) {
     cam.x = at.x; cam.y = at.y;
@@ -237,15 +190,8 @@ const ui = createUI(document.getElementById('ui'), {
     roadFocus = { x: at.x, y: at.y, label: '↷ Hier liefen sie um deine Mauer', trail: true,
       until: performance.now() / 1000 + CONFIG.trails.showSeconds };
   },
-  // The new road's card, once its wall stands: a tower beside that wall (pair bonus: more range).
-  onSuggestTower(pathId) {
-    offerDefence(pathId, '⚔ ' + state.paths[pathId].name + ' · Turm an die Mauer', true);
-  },
   onPickBuilding: pickBuilding,
-  // The lesson's ghost wall: a ready wall line across tonight's road, waiting for "Bestätigen".
-  onSuggestWall(pathId = state.wave.attacks[0].pathId) {
-    offerDefence(pathId, '⚔ Angriff heute Nacht: ' + state.paths[pathId].name);
-  },
+  canCloseRing: () => state.slots.some(s => s.kind === 'wall' && s.building) && !fortress(state).closed,
   onConfirmPlacement() {
     if (!placement?.preview) return;
     const { slotId, type, preview } = placement;
@@ -261,7 +207,7 @@ const ui = createUI(document.getElementById('ui'), {
       const ring = fortress(state);
       // QA 15.12.: a new wall moves or closes the gap; the old mark goes.
       if (placement.wallLine && roadFocus?.gap) roadFocus = null;
-      if (placement.wallLine && !wasClosed && ring.closed) ui.showToast(`🏰 Die Festung ist geschlossen! Wachen schießen von ${ring.walls.length} Toren.`);
+      if (placement.wallLine && !wasClosed && ring.closed) ui.showToast(`Der Ring ist geschlossen! Wachen schießen von ${ring.walls.length} Toren.`);
       placement = null;
       // A wall drawn with the finger: stay in the wall tool, the next wall starts right away.
       if (drawn) { pickBuilding('palisade'); ui.showToast('Mauer gebaut · −' + result.cost + ' Gold'); }
@@ -270,18 +216,17 @@ const ui = createUI(document.getElementById('ui'), {
     } else ui.showToast(result.reason);
   },
   // ✕ beside a drawn wall: the wall goes, the wall tool stays.
-  onCancelWall() { pickBuilding('palisade'); },
+  onCancelWall() {
+    if (placement?.type === 'palisade' && placement.slotId === null) pickBuilding('palisade');
+    else { placement = null; selectSlot(null); }
+  },
   onDemolish(slot) {
     const result = dispatch({ type: 'demolish', slot });
     if (result.ok) { selectSlot(null); ui.showToast('Abriss · +' + result.refund + ' Gold'); save(); }
   },
-  onRefit(slot, path) {
-    if (dispatch({ type: 'refit', slot, path }).ok) { selectSlot(slot); ui.showToast('Gebäude umgerüstet.'); save(); }
-  },
   onMainAction() {
     placement = null;
-    rally = null;
-    if (state.phase === 'day') {
+      if (state.phase === 'day') {
       if (dispatch({ type: 'startNight' }).ok) {
         selectSlot(null);
         fitCamera();
@@ -296,7 +241,8 @@ const ui = createUI(document.getElementById('ui'), {
       ui.showEnd(state);
     }
   },
-  onNightReport() { ui.showNightReport(state.report, { state }); },
+  onNightReport() { if (state.report && state.phase === 'day') ui.showNightReport(state.report, { state }); },
+  onSendSquad: sendSquad,
   onCouncil() {
     selectSlot(null);
     ui.showCouncil(state);
@@ -315,17 +261,17 @@ const ui = createUI(document.getElementById('ui'), {
     const result = dispatch({ type: 'upgrade', slot, path });
     if (result.ok) {
       ui.openSlot(state, state.slots[slot]);
-      if (!result.grown) ui.showToast(`Stufe ${state.slots[slot].building.level} erreicht`);
+      ui.showToast(`Stufe ${state.slots[slot].building.level} erreicht`);
       save();
     }
   },
-  // NK 3.0 point 4: the fortress row lays the next wall of the ring as a ghost and marks the gap.
+  // NK 3.0 point 4: „Ring zeigen“ lays the next wall of the ring as a ghost and marks the gap.
   // NK-157: two rings to choose (cheap and close, or wide round the farms); `pick` switches between them in the sheet.
   onShowFortress(pick = 0) {
     const known = placement?.fortress?.choices;
     placement = null;
     const { closed, walls, gap } = fortress(state);
-    if (closed) { ui.showToast(`Die Festung ist geschlossen. Wachen schießen von ${walls.length} Toren.`); return; }
+    if (closed) { ui.showToast(`Der Ring ist geschlossen. Wachen schießen von ${walls.length} Toren.`); return; }
     const choices = known ?? ringChoices(state);
     const plan = choices[pick] ?? planRing(state);
     // QA 15.12.: goal box, sign and ghost wall all point at the same gap.
@@ -334,7 +280,7 @@ const ui = createUI(document.getElementById('ui'), {
     if (plan.gap || first) {
       const at = lead?.at ?? plan.gap;
       if (plan.lines.length) frameRing(plan.lines); else { cam.x = at.x; cam.y = at.y; clampCamera(cam); }
-      roadFocus = { x: at.x, y: at.y, label: '🧱 Lücke in der Festung', gap: true, until: performance.now() / 1000 + CONFIG.placement.wallLine.markSeconds };
+      roadFocus = { x: at.x, y: at.y, label: 'Lücke im Ring', gap: true, until: performance.now() / 1000 + CONFIG.placement.wallLine.markSeconds };
     }
     pickBuilding('palisade');
     if (!first) { ui.showToast('Ziehe eine Mauer über die Lücke.'); return; }
@@ -346,21 +292,26 @@ const ui = createUI(document.getElementById('ui'), {
         lines: plan.lines, choices, pick } });
     ui.openPlacement(state, placement);
   },
-  // NK-151: the keep row in the goal box opens the keep window with the next step.
   onShowKeep() {
+    if (currentGuide()) return;
+    placement = null;
     selectSlot(null);
     ui.openKeep(state);
   },
-  // NK-126: Burgbau straight from the keep window (the mason holds the stage).
-  onKeepUpgrade(slot) {
-    if (!dispatch({ type: 'upgrade', slot, path: 'keep' }).ok) return;
-    ui.openKeep(state);
+  // The keep grows: the view goes to it, the sheet closes, so the player sees the new castle rise.
+  onKeepUpgrade() {
+    if (!dispatch({ type: 'upgradeKeep' }).ok) return;
+    selectSlot(null);
+    cam.x = 0; cam.y = 0;
+    clampCamera(cam);
+    const { name, unlock } = CONFIG.castle.stages[keepStage(state)];
+    ui.showToast(`${name} steht. Neu: ${CONFIG.castle.unlocks[unlock].name}`, 2600);
     save();
   },
   onRebuild(slot) {
     if (dispatch({ type: 'rebuild', slot }).ok) { ui.openSlot(state, state.slots[slot]); save(); }
   },
-  onCloseSlot() { placement = null; rally = null; selectSlot(null); },
+  onCloseSlot() { placement = null; selectSlot(null); },
 });
 ui.setSpeed(speed);
 
@@ -383,19 +334,19 @@ function pickBuilding(type, slotId = null) {
   ui.openPlacement(state, placement);
 }
 
-/** Shows a road with its cheapest ready defence: a ghost wall line across it, or a tower beside it when the
- * wall already stands or is not open yet (Kronland night 1). The mark sits further out on the road the enemies take. */
-function offerDefence(pathId, label, tower = false) {
+/** The next step on the side the enemy comes from: a ghost wall across its road, or, once a wall stands, a tower behind it. */
+function secureSide(pathId) {
   const road = state.paths[pathId];
   const { frontDistance, wallLine } = CONFIG.placement;
   const front = pointOnPath(road, road.length - frontDistance);
   const out = pointOnPath(road, road.length - frontDistance - wallLine.markOut);
   cam.x = (front.x + out.x) / 2; cam.y = (front.y + out.y) / 2;
   clampCamera(cam);
-  roadFocus = { x: out.x, y: out.y, label, until: performance.now() / 1000 + wallLine.markSeconds };
-  if (tower || buildingNight(state, 'palisade') > state.night) {
+  roadFocus = { x: out.x, y: out.y, label: 'Von hier: ' + sideName(state, pathId), until: performance.now() / 1000 + wallLine.markSeconds };
+  if (road.walls.length) {
     pickBuilding('archer');
-    const site = findSite(state, 'archer', { x: front.x - front.uy * wallLine.towerSide, y: front.y + front.ux * wallLine.towerSide });
+    const behind = pointOnPath(road, road.length - frontDistance + wallLine.towerBehind);
+    const site = findSite(state, 'archer', { x: behind.x - behind.uy * wallLine.towerSide, y: behind.y + behind.ux * wallLine.towerSide });
     if (site) previewAt(site);
     return;
   }
@@ -404,6 +355,16 @@ function offerDefence(pathId, label, tower = false) {
   if (plan.reason) { ui.showToast(plan.reason); return; }
   Object.assign(placement, { wallLine: plan, preview: plan.sites[0], detours: plan.detours, links: [] });
   ui.openPlacement(state, placement);
+}
+
+/** A tap on a wall: the nearest free squad runs there (at night the most direct order the player gives). */
+function sendSquad(slotId) {
+  const result = dispatch({ type: 'sendSquad', slot: slotId });
+  if (result.ok) {
+    ui.showToast('Trupp ist unterwegs', 1100);
+    if (state.phase === 'day') selectSlot(null);
+    save();
+  }
 }
 
 const mid = ({ start, end }) => ({ x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 });
@@ -429,19 +390,6 @@ function showGaps(closes) {
   }
 }
 
-/** QA 14.12.: the card of a new road must not cover that road – pan its entrance (and ice crossing) right of the card, once a night. */
-let lessonFramed = '';
-function frameLesson(lesson) {
-  const key = state.campaign + state.night;
-  const card = lessonFramed !== key && ui.lessonRect();
-  if (!card) return;
-  lessonFramed = key;
-  const { side, top, bottom } = CONFIG.camera.lessonView;
-  const rect = { left: card.right + side, top: Math.max(CONFIG.camera.hudTop, ui.hudBottom()) + top,
-    right: cam.viewW - side, bottom: cam.viewH - bottom };
-  for (const p of lessonSpots(state, lesson)) panToShow(cam, p.x, p.y, rect);
-}
-
 function previewPlacement(x, y) {
   previewAt(screenToWorld(cam, x, y));
 }
@@ -454,7 +402,7 @@ function previewAt(w) {
   placement.ground = siteBonus(terrainOf(state), placement.type, w.x, w.y);
   placement.links = check.site ? placementLinks(state, placement.type, check.site, placement.slotId) : [];
   // A road defence shows before building whether enemies can walk around it.
-  const blocksRoad = check.site?.kind === 'wall' && CONFIG.buildings[placement.type].blocksRoad !== false;
+  const blocksRoad = check.site?.kind === 'wall';
   placement.detours = blocksRoad && placement.slotId === null ? wallEffect(state, [check.site]) : null;
   // A building in a gap beside a wall: does it close the way around?
   placement.closes = check.site && placement.slotId === null ? buildingEffect(state, placement.type, check.site) : [];
@@ -462,8 +410,8 @@ function previewAt(w) {
 }
 
 /** The wall piece under a long press: a drawn wall near its line, or a single palisade or gate near its middle. */
-function wallPieceAt(w) {
-  const reach = CONFIG.placement.wallLine.pieceReach / Math.min(1, cam.zoom);
+function wallPieceAt(w, r = CONFIG.placement.wallLine.pieceReach) {
+  const reach = r / Math.min(1, cam.zoom);
   let best = null; let bestD = reach;
   for (const s of state.slots) {
     if (!s.building || s.kind !== 'wall') continue;
@@ -478,12 +426,12 @@ let press = null; // { x, y, t } world point and time while a finger rests on a 
 attachInput(canvas, {
   onPress(x, y) {
     const w = screenToWorld(cam, x, y);
-    press = state.phase === 'day' && !rally && !ui.isModalOpen() && wallPieceAt(w) ? { x: w.x, y: w.y, t: performance.now() / 1000 } : null;
+    press = state.phase === 'day' && !ui.isModalOpen() && wallPieceAt(w) ? { x: w.x, y: w.y, t: performance.now() / 1000 } : null;
   },
   onPressEnd() { press = null; },
   // Long press on a wall piece tears it down (every part of the drawn wall).
   onLongPress(x, y) {
-    if (state.phase !== 'day' || rally || ui.isModalOpen()) return;
+    if (state.phase !== 'day' || ui.isModalOpen()) return;
     const piece = wallPieceAt(screenToWorld(cam, x, y));
     if (!piece) return;
     let refund = 0;
@@ -534,18 +482,14 @@ attachInput(canvas, {
   onTap(x, y) {
     const w = screenToWorld(cam, x, y);
     if (state.phase === 'night') {
-      // A tap on an enemy says what it is, what it does and which building answers it.
+      // A tap on a wall sends the nearest free squad; a tap on an enemy away from the walls says what it is.
+      const wall = wallPieceAt(w, CONFIG.map.tapRadius);
+      if (wall && sectionOf(state, wall.id) !== null) { sendSquad(wall.id); return; }
       const e = enemyAt(state, w.x, w.y, CONFIG.map.tapRadius / Math.min(1, cam.zoom));
       if (e) ui.showToast(enemyInfo(state, e).join('\n'), CONFIG.map.enemyCardSeconds * 1000);
       return;
     }
     if (state.phase !== 'day') return;
-    if (rally) {
-      rally.blocked = rallyReason(state, state.slots[rally.slot], w.x, w.y);
-      rally.preview = rally.blocked ? null : { x: w.x, y: w.y };
-      ui.openRally(rally);
-      return;
-    }
     if (placement) {
       placement.wallLine = null; placement.wallLines = null; delete placement.wallCost;
       previewPlacement(x, y);
@@ -553,17 +497,8 @@ attachInput(canvas, {
     }
     const s = slotAt(w.x, w.y);
     if (s) { selectSlot(s.id !== selectedSlot ? s.id : null); return; }
-    // A tap on free village ground opens the build menu.
-    const guide = currentGuide();
-    const reach = Math.hypot(w.x, w.y);
-    if (reach <= CONFIG.map.castle.radius && !guide) {
-      selectSlot(null);
-      ui.openKeep(state);
-    } else if (reach <= buildRadius(state) && !ui.isSheetOpen() && (!guide || guide.building)) {
-      openConstruction();
-    } else {
-      selectSlot(null);
-    }
+    selectSlot(null);
+    if (Math.hypot(w.x, w.y + 30) <= CONFIG.map.castle.radius * 1.6 && !currentGuide()) ui.openKeep(state);
   },
   onPanStart() { panning = true; },
   onPanEnd() { panning = false; },
@@ -577,7 +512,7 @@ function updateGuide() {
   const waiting = step?.event === 'buyDecree' && state.phase === 'night';
   // Highlight the next control: the build button, then the building card, then the marked site.
   let selector = step?.selector;
-  if (step?.building) selector = placement ? null : ui.isSheetOpen() ? '[data-build="' + step.building + '"]' : step.selector;
+  if (step?.building) selector = placement ? null : '[data-build="' + step.building + '"]';
   const point = step?.building && placement ? target() : null;
   ui.guide(step, meta.step, waiting, selector, point && worldToScreen(cam, point.x, point.y));
 }
@@ -585,21 +520,12 @@ function updateGuide() {
 function onPhaseChange(prev) {
   if (prev === 'night' && state.phase === 'day' && state.report) {
     const wasGuided = Boolean(currentGuide());
+    fitCamera(); // a new side tonight: the morning shows it
     progress('watchNight');
     let advice = '';
     if (!wasGuided && firstTip(meta, 'council')) {
-      advice = 'Du hast einen Kronpunkt. Öffne unten rechts den Kronrat und wähle einen Beschluss.';
+      advice = 'Du hast einen Kronpunkt. Öffne den Kronrat und wähle einen Beschluss.';
       saver.saveMeta(meta);
-    } else if (!wasGuided) {
-      const wave = waveDef(state.night, state.campaign);
-      const types = wave.boss ? [wave.boss, ...wave.groups.map(({ type }) => type)] : wave.groups.map(({ type }) => type);
-      // Kinds with an answer building get the scout card during the day; bosses are introduced here.
-      const introduced = types.find((type) => !CONFIG.enemies[type].answer && type !== 'raider' && firstTip(meta, 'enemy-' + type));
-      if (introduced) {
-        const { name, desc } = CONFIG.enemies[introduced];
-        advice = name + ' · ' + desc;
-        saver.saveMeta(meta);
-      }
     }
     ui.showNightReport(state.report, { advice, state });
   }
@@ -611,24 +537,23 @@ function onPhaseChange(prev) {
   save();
 }
 
-// Day intel (scout list and weak point) changes only with the planned night, the buildings and the troops.
-let scoutClosed = '';
-let roadShown = 0;
+// The morning's question changes only with the planned night, the buildings, the squads and the keep.
 let roadFocus = null;
 let intelWave = null;
 let intelKey = '';
-const NO_INTEL = { scout: [], weak: null, bare: [] };
-let intel = NO_INTEL;
+let intel = null; // { choice, bare }
 function dayIntel() {
-  let key = state.troops.length + ':';
+  let key = state.troops.length + ':' + keepStage(state) + ':' + (state.council.decrees.armory ? 1 : 0) + ':';
   for (const s of state.slots) {
     const b = s.building;
-    if (b && !b.ruined) key += s.id + b.level + (b.path ?? '') + (s.rally ? 'r' + s.rally.x + ',' + s.rally.y : '') + ';';
+    if (b && !b.ruined) key += s.id + b.type[0] + b.level + (b.path ?? '') + Math.round(s.x) + ';';
   }
   if (intelWave !== state.wave || intelKey !== key) {
     intelWave = state.wave; intelKey = key;
-    intel = { scout: scoutNight(state), weak: weakPoint(state), bare: unguardedRoads(state) };
+    const open = unguardedRoads(state);
+    intel = { choice: morningChoice(state), bare: open.length ? open.map(({ pathId }) => sideName(state, pathId)).join(' und ') + ': kein Turm' : '' };
   }
+  intel.choice.both = Boolean(intel.choice.grow) && state.gold >= intel.choice.secure + intel.choice.grow.cost;
   return intel;
 }
 
@@ -642,8 +567,8 @@ function updateAttackEdges(guiding) {
   if (key === attackViewKey && state.wave === attackViewWave) return;
   attackViewKey = key;
   attackViewWave = state.wave;
-  const active = !guiding && (state.phase === 'day' || state.phase === 'night');
-  attackEdges = active ? offscreenAttacks(state, cam, top, sheetOpen ? ui.sheetWidth() : 0) : [];
+  const active = !guiding && !sheetOpen && (state.phase === 'day' || state.phase === 'night');
+  attackEdges = active ? offscreenAttacks(state, cam, top) : [];
   ui.setAttackEdges(attackEdges);
 }
 
@@ -653,6 +578,12 @@ let debugOn = false;
 let fpsFrames = 0;
 let fpsT0 = performance.now();
 let simMs = 0;
+
+/** What ✓ costs: the drawn walls, one wall line, a new building or a move. */
+function priceOf({ type, slotId, wallCost, wallLine }) {
+  const base = buildCostOf(state, type);
+  return wallCost ?? wallLine?.cost ?? (slotId === null ? base : Math.ceil(base * CONFIG.placement.moveFactor));
+}
 
 const loop = createLoop({
   tickRate: CONFIG.sim.tickRate,
@@ -673,24 +604,11 @@ const loop = createLoop({
   render: (alpha) => {
     if (errorOpen) return;
     if (state.phase !== lastPhase) { const prev = lastPhase; lastPhase = state.phase; onPhaseChange(prev); }
-    const items = [['🪙', fmt(state.gold)], ['🌙', nightLabel(state)]];
-    if (state.troops.length || state.slots.some((s) => s.building?.type === 'barracks')) items.push(['🛡', state.troops.length]);
-    if (state.council.points > 0) items.push(['👑', fmt(state.council.points)]);
-    if (hasDecree(state, 'blessing') && state.phase === 'night') items.push(['Mana', Math.floor(state.council.mana)]);
-    const castleHp = Math.ceil(state.castle.hp);
-    items.push(['🏰', `${fmt(castleHp)}/${fmt(state.castle.maxHp)}`, [castleHp, state.castle.maxHp]]);
-    ui.setResources(items);
-    const { scout, weak, bare } = state.phase === 'day' ? dayIntel() : NO_INTEL;
-    const open = scout.find(({ answer, ready }) => answer && !ready);
-    const guided = Boolean(currentGuide());
-    const hidden = guided || state.phase !== 'day' || scoutClosed === state.campaign + state.night;
-    const lesson = hidden ? null : lessonFor(state);
-    if (lesson) { ui.setLesson(state, lesson, bare); frameLesson(lesson); }
-    else ui.setScout(state, hidden ? null : scout.find(({ fresh, answer }) => fresh && answer) ?? null);
-    ui.update(state, { hint: open ? `${open.count} ${open.count === 1 ? CONFIG.enemies[open.type].name : CONFIG.enemies[open.type].plural} · Baue ${CONFIG.buildings[open.answer.building].name}` : '',
-      approach: lapse > 1.5,
-      bare: guided ? [] : bare,
-      guiding: Boolean(currentGuide()), guideEvent: currentGuide()?.event, guideBuilding: Boolean(currentGuide()?.building) });
+    const day = state.phase === 'day';
+    const guide = currentGuide();
+    const { choice, bare } = day ? dayIntel() : { choice: null, bare: '' };
+    ui.setChoice(state, guide || placement || ui.isSheetOpen() ? null : choice);
+    ui.update(state, { approach: lapse > 1.5, bare: guide ? '' : bare, placing: placement, guideEvent: guide?.event, guideBuilding: guide?.building });
     updateGuide();
     const guiding = Boolean(currentGuide());
     updateAttackEdges(guiding);
@@ -699,9 +617,10 @@ const loop = createLoop({
     frameAt = t0;
     const sheetEdge = (placement || ui.isSheetOpen()) && !ui.isToolBar() ? cam.x + (cam.viewW / 2 - CONFIG.camera.sheetRight) / cam.zoom : Infinity; // world x where the build panel starts
     if (roadFocus && (roadFocus.until < t0 / 1000 || state.phase !== 'day')) roadFocus = null;
-    const drawnEnd = placement?.wallLines && !placement.draft ? placement.wallLines.at(-1).end : null;
-    ui.setWallConfirm(drawnEnd && worldToScreen(cam, drawnEnd.x, drawnEnd.y), placement?.wallCost, cam);
-    renderer.draw(state, cam, { selectedSlot, now: t0 / 1000, alpha: speed > 0 ? alpha : 1, placement, rally, press, pressSeconds: LONG_PRESS_MS / 1000, attackEdges, hudBottom: ui.hudBottom(), covers: ui.coverRects(), weak, roadFocus, sheetEdge, modal: ui.isModalOpen() });
+    // ✓ and ✕ stand at the end of a drawn wall or below the footprint of a building.
+    const at = !placement?.preview || placement.draft ? null : (placement.wallLines?.at(-1) ?? placement.wallLine)?.end ?? placement.preview;
+    ui.setWallConfirm(at && worldToScreen(cam, at.x, at.y), at && priceOf(placement), cam);
+    renderer.draw(state, cam, { selectedSlot, now: t0 / 1000, alpha: speed > 0 ? alpha : 1, placement, press, pressSeconds: LONG_PRESS_MS / 1000, attackEdges, hudBottom: ui.hudBottom(), covers: ui.coverRects(), roadFocus, sheetEdge, modal: ui.isModalOpen() });
     if (debugOn) {
       fpsFrames++;
       const t1 = performance.now();
@@ -727,7 +646,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // Debug/smoke hook (used by scripts/smoke.mjs). Keep side-effect free for players.
-window.__game = { get state() { return state; }, get roadFocus() { return roadFocus; }, dispatch, cam, step, selectSlot,
+window.__game = { get state() { return state; }, get roadFocus() { return roadFocus; }, dispatch, cam, step, selectSlot, finishGuide, fit: fitCamera, act: (action) => applyAction(state, action),
   start(campaign, seed = 1) { started = true; ui.closeModal(); setState(createState(seed, 'normal', campaign)); } };
 
 // Smoke run on Graupass: a small village survives night one; then the council (compact iPad) or a night with troops (large iPad).
@@ -736,7 +655,6 @@ window.__smoke = () => {
   ui.closeModal();
   if (state.phase !== 'day' || state.night !== 1 || state.stats.built) return;
   finishGuide();
-  // Graupass has every building open (Kronland opens them night by night).
   setState(createState(1, 'normal', 'graupass'));
   selectSlot(null);
   fitCamera();
@@ -764,25 +682,18 @@ window.__smoke = () => {
     if (panel.scrollHeight > panel.clientHeight + 1) throw new Error('The council tree needs scrolling at 1180 × 820');
     return;
   }
-  state.gold = Math.max(state.gold, CONFIG.buildings.barracks.cost);
-  put('barracks', { x: front.x * 0.5, y: front.y * 0.5 });
-  // A mason raises the keep to the stone castle, so the screenshot shows a grown keep.
-  state.gold += CONFIG.buildings.mason.cost + CONFIG.upgrades.mason.keep[0].cost;
-  const [rx, ry] = terrainOf(state).rocks[0];
-  put('mason', { x: rx * 0.8, y: ry * 0.8 });
-  dispatch({ type: 'upgrade', slot: state.slots.findLast(s => s.building?.type === 'mason').id, path: 'keep' });
+  // The keep grows to the Palisadenburg, a squad moves in and goes to the wall.
+  state.gold = 200;
+  if (!dispatch({ type: 'upgradeKeep' }).ok) throw new Error('The keep did not grow');
   ui.openKeep(state);
-  if (!document.querySelector('.keep-stages .now')?.textContent.includes('Steinburg')) throw new Error('The keep did not reach the stone castle');
-  const home = state.slots.findLast(s => s.building?.type === 'barracks');
-  const post = roadFront(state);
-  ui.openRally({ slot: home.id, preview: post, blocked: null });
-  if (!document.querySelector('.sheet .accent') || !dispatch({ type: 'setRally', slot: home.id, x: post.x, y: post.y }).ok) {
-    throw new Error('The rally point smoke run failed');
-  }
+  if (!document.querySelector('.keep-stages .now')?.textContent.includes('Palisadenburg')) throw new Error('The keep did not reach the Palisadenburg');
+  put('barracks', { x: front.x * 0.5, y: front.y * 0.5 });
   ui.closeSlot();
   dispatch({ type: 'startNight' });
   fitCamera();
-  if (state.phase !== 'night' || !state.troops.length || offscreenAttacks(state, cam, CONFIG.camera.hudTop, 0).length) {
+  const wall = state.slots.find(s => s.building?.type === 'palisade' && !s.building.ruined);
+  if (wall && !dispatch({ type: 'sendSquad', slot: wall.id }).ok) throw new Error('No squad went to the wall');
+  if (state.phase !== 'night' || !state.troops.length || offscreenAttacks(state, cam, CONFIG.camera.hudTop).length) {
     throw new Error('The night smoke run did not frame every attack entrance');
   }
   const dt = 1 / CONFIG.sim.tickRate;

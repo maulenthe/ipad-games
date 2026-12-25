@@ -130,8 +130,3 @@ export function guardBow(slot) {
   return { range: F.range, interval: F.interval, damage: F.damage[level - 1], projectileSpeed: F.projectileSpeed };
 }
 
-/** Day preview: what closing the ring brings, per standing gate (damage per second). */
-export function fortressFire(state) {
-  const { walls } = fortress(state);
-  return walls.reduce((sum, id) => sum + guardBow(state.slots[id]).damage / F.interval, 0);
-}

@@ -6,9 +6,10 @@ import { planNight } from './waves.js';
 import { approachSteps, stepNight } from './combat.js';
 import { openNightReport } from './night-report.js';
 import { createCouncil } from './council.js';
-import { applyAction } from './actions.js';
+import { applyAction, newBuilding } from './actions.js';
+import { inspectSite } from './placement.js';
 
-export const SAVE_VERSION = 28; // NK 3.0 started fresh at 21 (see migrate.js)
+export const SAVE_VERSION = 29; // NK 3.0 started fresh at 21 (see migrate.js)
 
 export function createState(seed = Date.now(), difficulty = 'normal', campaign = 'short') {
   if (!Object.hasOwn(CONFIG.difficulty, difficulty)) difficulty = 'normal';
@@ -28,14 +29,13 @@ export function createState(seed = Date.now(), difficulty = 'normal', campaign =
     night: 1, // the upcoming (or running) night
     gold: CONFIG.economy.startGold + (profile.startingGoldBonus ?? 0),
     council: createCouncil(),
-    castle: { hp: CONFIG.castle.hp, maxHp: CONFIG.castle.hp, cd: 0 },
+    castle: { hp: CONFIG.castle.hp, maxHp: CONFIG.castle.hp, cd: 0, stage: 0 },
     slots: [], // every building stands on its own free site
     paths: buildPaths(profile.terrain, []),
     troops: [],
     wave: null, // plan of the upcoming/running night, see waves.js
     enemies: [],
     projectiles: [],
-    strikes: [], // pending impacts inherited from legacy saves
     fx: [],
     trails: {}, // trampled grass, see trails.js
     nextId: 1,
@@ -43,10 +43,16 @@ export function createState(seed = Date.now(), difficulty = 'normal', campaign =
     castleHistory: [], // completed Endlos nights, before repairs
     stats: { kills: 0, built: 0, lost: 0, goldEarned: 0, troopsLost: 0 },
   };
-  state.firstAttack = state.paths.map(() => null); // per road: the night of its first attack (NK-097 vanguard), see waves.js
   state.nightReport = openNightReport(state);
   // The map's starting village is a gift: it costs nothing and does not count as built.
   for (const { type, x, y } of profile.start ?? []) {
+    if (CONFIG.buildings[type].settler) { // settlers who live here from the first day
+      const { site } = inspectSite(state, type, x, y);
+      const id = state.slots.length;
+      state.slots.push({ ...site, id, building: newBuilding(state, type) });
+      state.slots[id].building.since = null;
+      continue;
+    }
     state.gold += CONFIG.buildings[type].cost;
     const placed = applyAction(state, { type: 'place', building: type, x, y });
     if (!placed.ok) throw new Error('Startgebäude passt nicht: ' + type);
@@ -66,12 +72,10 @@ export function step(state, dt) {
   stepNight(state, dt);
 }
 
-/** How much faster the clock may run while nothing happens on screen (the march to the camps, short marches in Steinkrone,
- * the long tail of an endless night). 1 = normal. The loop eases towards it (main.js): the game never jumps between speeds. */
+/** How much faster the clock may run while nothing happens on screen (the march to the camps). 1 = normal.
+ * The loop eases towards it (main.js): the game never jumps between speeds. */
 export function timeLapse(state) {
-  if (state.phase !== 'night') return 1;
-  const fastTail = state.campaign === 'endless' && state.nightReport.elapsed >= CONFIG.nights.fastTailAfter;
-  return Math.max(approachSteps(state), fastTail ? CONFIG.nights.fastTailSteps : 1);
+  return state.phase === 'night' ? approachSteps(state) : 1;
 }
 
 /** The clock's time-lapse factor `dt` seconds later: it speeds up slowly and slows down fast, so nothing on screen jumps. */

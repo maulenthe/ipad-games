@@ -23,13 +23,13 @@ function paintThumb(id, w, h) {
   ctx.setTransform(scale, 0, 0, scale, w / 2, h / 2);
   const state = { paths: T.roads.map(r => ({ pts: r.pts.map(([x, y]) => ({ x, y })) })) };
   paintLandscape(ctx, state, T, b, 0, blendPalette(0));
-  const keep = loadSprite('keep-castle');
-  const drawKeep = () => drawSprite(ctx, keep, 0, -30, 220);
+  const keep = loadSprite('keep-stage-4');
+  const drawKeep = () => drawSprite(ctx, keep, 0, -30, 240);
   if (!drawKeep()) keep.addEventListener('load', drawKeep, { once: true });
   return canvas;
 }
 
-export function menuArt(outcome, { castleName = 'keep-castle', showRealm = false } = {}) {
+export function menuArt(outcome, { castleName = 'keep-stage-4', showRealm = false } = {}) {
   const canvas = document.createElement('canvas');
   canvas.className = 'home-art';
   canvas.setAttribute('aria-hidden', 'true');

@@ -12,7 +12,7 @@ const LEAVES = ['leafGold', 'leaf', 'leafRed', 'leafBrown'];
 
 /** Beyond this distance from the keep nobody ever builds: the leaf heaps lie only there. */
 export function autumnOutside(T) {
-  return T.buildRadius + CONFIG.castle.buildGrowth.at(-1) + THEME.autumn.villageMargin;
+  return T.buildRadius + CONFIG.castle.stages.at(-1).ground + THEME.autumn.villageMargin;
 }
 
 /**

@@ -7,7 +7,7 @@ import { villageProps } from '../src/village-props.js';
 import { drillSpots, foodCarts, villagers, villagerPose, homeRun, homeArrivals, startDawn, mendSmoke } from '../src/village-life.js';
 import { place } from './helpers.js';
 import { THEME } from '../src/theme.js';
-import { castleProjectLevel } from '../src/sim/campaign.js';
+import { keepStage } from '../src/sim/keep.js';
 import { CONFIG } from '../src/config.js';
 
 const village = () => { const s = createState(7, 'normal', 'graupass'); s.gold = 9999; return s; };
@@ -45,7 +45,7 @@ test('a farm sends a cart along the lanes to the nearest barracks', () => {
   const door = THEME.life.doorClear + 20;
   assert.ok(near(cart.pts[0], farm, door), 'starts beside the farm');
   assert.ok(near(cart.pts[cart.pts.length - 1], barracks, door), 'stops beside the barracks');
-  const ring = THEME.keep.yard[castleProjectLevel(s)] + THEME.life.keepClear;
+  const ring = THEME.keep.yard[keepStage(s)] + THEME.life.keepClear;
   for (const [x, y] of cart.pts) assert.ok(Math.hypot(x, y / THEME.life.ringFlat) >= ring - 1, 'drives round the keep, not through it');
   assert.ok(cart.len >= Math.hypot(farm.x - barracks.x, farm.y - barracks.y) * 0.9, 'follows the lanes');
   farm.building.ruined = true;

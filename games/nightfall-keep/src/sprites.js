@@ -6,21 +6,19 @@ let manifest;
 
 const buildings = {
   house: 'village-house', archer: 'tower-archer', mage: 'tower-mage', farm: 'farm', barracks: 'barracks-v2',
-  palisade: 'palisade', gate: 'gatehouse', fireTrap: 'fire-trap-v3', mine: 'gold-mine',
+  palisade: 'palisade', mine: 'gold-mine',
   lumber: 'lumber-camp', mason: 'stone-mason',
 };
 const paths = {
   archer: { longbow: 'tower-archer-longbow', ballista: 'tower-archer-ballista' },
   mage: { fire: 'tower-mage-fire', frost: 'tower-mage-frost' },
   house: { market: 'village-market', guild: 'village-guild' },
-  farm: { estate: 'farm-large', pantry: 'farm-storehouse' },
+  farm: { estate: 'farm-large' },
   palisade: { stone: 'wall-segment', spikes: 'palisade-spikes' },
-  gate: { watch: 'gatehouse-watch', iron: 'gatehouse-iron' },
-  fireTrap: { spread: 'fire-trap-spread', embers: 'fire-trap-embers' },
   barracks: { knights: 'barracks-knights', spears: 'barracks-spears' },
-  mine: { deep: 'gold-mine-deep', fortified: 'gold-mine-fortified' },
-  lumber: { sawmill: 'lumber-sawmill', beams: 'lumber-beams' },
-  mason: { walls: 'stone-mason-walls', keep: 'stone-mason-keep' },
+  mine: { deep: 'gold-mine-deep' },
+  lumber: { sawmill: 'lumber-sawmill' },
+  mason: { keep: 'stone-mason-keep' },
 };
 
 export function buildingSpriteName(type, path) {
@@ -29,6 +27,9 @@ export function buildingSpriteName(type, path) {
 
 // 3.0 „liebevoller“: plain houses differ by site (thatch, shingles, tiles); a missing picture falls back to the base house.
 const houseLooks = ['village-house', 'village-house-thatch', 'village-house-shingle'];
+
+/** The keep's picture, stage 0 (Holzturm) to 4 (Festung). */
+export const keepSpriteName = (stage) => 'keep-stage-' + (stage + 1);
 
 /** Look of a plain house on the site with this id (stable for the whole game). */
 export function houseSpriteName(id) {

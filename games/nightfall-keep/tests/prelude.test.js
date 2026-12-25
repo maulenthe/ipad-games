@@ -5,7 +5,7 @@ import { createState, easeLapse, step, timeLapse } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 import { inPrelude, stepNight } from '../src/sim/combat.js';
 import { spawnDistance } from '../src/sim/map.js';
-import { DT, openAll, playGame, siegeBot } from './helpers.js';
+import { DT, openAll, playGame, goodBot } from './helpers.js';
 
 const atCamp = (s) => s.enemies.some(e => e.d >= spawnDistance(s.paths[e.pathId]));
 
@@ -40,7 +40,7 @@ test('NK-115: the march to the camps runs as a time lapse – the first enemy is
 test('Gesellschafter 20.12.: the clock never jumps between speeds – a whole Steinkrone night changes pace by small steps only', () => {
   const s = createState(1, 'normal', 'citadel');
   openAll(s);
-  playGame(s, siegeBot, 4);
+  playGame(s, goodBot, 4);
   applyAction(s, { type: 'startNight' });
   const { jump } = watch(s, (state) => state.phase !== 'night', 600);
   assert.notEqual(s.phase, 'night');
@@ -53,7 +53,7 @@ test('NK-115: the time lapse only skips waiting – a night gives the same resul
   for (const map of ['graupass', 'heath', 'citadel']) {
     const a = createState(7, 'normal', map);
     openAll(a);
-    playGame(a, siegeBot, 3);
+    playGame(a, goodBot, 3);
     const b = structuredClone(a);
     applyAction(a, { type: 'startNight' });
     applyAction(b, { type: 'startNight' });

@@ -38,7 +38,6 @@ export function createBattlePainter(ctx, { P, shadow, hpBar }) {
     if (cold) for (const e of bearers) drawPool(ctx, e.x, e.y + T.drop, T.rx * torchScale(e), T.ry * torchScale(e), T.pool * blend * fadeOf(e) * torchFlicker(e, now), cold);
     for (const e of enemies) {
       const def = CONFIG.enemies[e.type];
-      // A fleeing vanguard fades out as it runs (QA 09.12.).
       const fade = fadeOf(e);
       ctx.globalAlpha = fade;
       const body = CONFIG.map.slotRadius * (def.boss ? 1.55 : e.type === 'ogre' || e.type === 'ram' ? 1.2
@@ -70,7 +69,6 @@ export function createBattlePainter(ctx, { P, shadow, hpBar }) {
         ctx.restore();
         if (e.hit > 0) strikeLines(ctx, e.x, e.y, e.hit, CONFIG.fx.hitFlash, A.fire);
         hpBar(e.x, e.y - size / 2 - 8, body, e.hp / e.maxHp);
-        if (e.loot) drawSack(e.x + body * 0.6, e.y - body * 0.2, body * 0.45);
         continue;
       }
       ctx.fillStyle = e.hit > 0 ? A.flash : P.enemy;
@@ -135,14 +133,12 @@ export function createBattlePainter(ctx, { P, shadow, hpBar }) {
       else if (e.type === 'darkness') softHalo(e.x, e.y - body * 0.45, body * 0.8);
       if (def.arrowDamageFactor !== undefined) drawShield(e, body);
       hpBar(e.x, e.y - body * 1.75, body, e.hp / e.maxHp);
-      if (e.loot) drawSack(e.x - body * 0.8, e.y - body * 0.1, body * 0.45);
     }
     ctx.globalAlpha = 1;
     if (cold) for (const e of bearers) drawTorch(e, blend, now);
   }
 
   function fadeOf(e) {
-    if (e.flee != null) return Math.max(0, e.flee / CONFIG.nights.vanguardFlee);
     // Out of the fog: the first steps on the road fade in.
     return e.d < THEME.fog.emerge ? Math.max(0.05, e.d / THEME.fog.emerge) : 1;
   }
@@ -185,20 +181,6 @@ export function createBattlePainter(ctx, { P, shadow, hpBar }) {
     ctx.quadraticCurveTo(x + r * 1.1, y - r * 0.6, x, y);
     ctx.quadraticCurveTo(x - r * 1.1, y - r * 0.6, x, y - r * 2.2);
     ctx.fill();
-  }
-
-  /** QA 10.12.: a plunderer runs off with a sack of gold. */
-  function drawSack(x, y, r) {
-    ctx.fillStyle = A.gold;
-    ctx.strokeStyle = A.woodDark;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(x - r * 0.35, y - r * 0.8);
-    ctx.quadraticCurveTo(x - r * 1.1, y + r * 0.2, x - r * 0.6, y + r * 0.8);
-    ctx.lineTo(x + r * 0.6, y + r * 0.8);
-    ctx.quadraticCurveTo(x + r * 1.1, y + r * 0.2, x + r * 0.35, y - r * 0.8);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(x - r * 0.45, y - r * 0.55); ctx.lineTo(x + r * 0.45, y - r * 0.55); ctx.stroke();
   }
 
   function drawHydraHeads(x, y, body) {
@@ -278,28 +260,6 @@ export function createBattlePainter(ctx, { P, shadow, hpBar }) {
     ctx.stroke();
   }
 
-  function drawStrikes(state, z) {
-    for (const s of state.strikes) {
-      const k = 1 - s.t / s.max;
-      ctx.strokeStyle = alpha(A.fire, 0.85);
-      ctx.lineWidth = 3 / z;
-      ctx.setLineDash([10 / z, 8 / z]);
-      ctx.beginPath(); ctx.arc(s.x, s.y, s.radius, 0, TAU); ctx.stroke();
-      ctx.setLineDash([]);
-      // A few glowing embers fall softly into the circle.
-      ctx.fillStyle = A.fire;
-      for (let i = 0; i < 7; i++) {
-        const a = i * 0.9 + s.x * 0.01;
-        const r = s.radius * (0.2 + ((i * 37) % 70) / 100);
-        const tx = s.x + Math.cos(a) * r; const ty = s.y + Math.sin(a) * r;
-        const h = (1 - k) * 160;
-        ctx.globalAlpha = 0.4 + 0.6 * k;
-        ctx.beginPath(); ctx.arc(tx - h * 0.3, ty - h, 4.5, 0, TAU); ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-    }
-  }
-
   function drawFx(state) {
     for (const f of state.fx) {
       const k = f.t / f.max;
@@ -316,22 +276,9 @@ export function createBattlePainter(ctx, { P, shadow, hpBar }) {
       } else if (f.kind === 'collapse') {
         ctx.fillStyle = alpha(THEME.day.fog, 0.6 * k);
         ctx.beginPath(); ctx.arc(f.x, f.y, 20 + (1 - k) * 30, 0, TAU); ctx.fill();
-      } else if (f.kind === 'loot') {
-        // "−5" in gold rises from the plundered building; "+5" flies from a fallen raider back to it.
-        const x = f.back ? f.tx + (f.x - f.tx) * k : f.x;
-        const y = f.back ? f.ty + (f.y - f.ty) * k - CONFIG.map.slotRadius * 1.6 * (1 - k) : f.y - CONFIG.map.slotRadius * 1.6 - (1 - k) * 34;
-        const text = (f.back ? '+' : '−') + f.gold;
-        ctx.globalAlpha = Math.min(1, k * 2);
-        ctx.font = `800 20px ${THEME.font}`;
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.lineWidth = 4; ctx.strokeStyle = A.woodDark;
-        ctx.strokeText(text, x, y);
-        ctx.fillStyle = A.gold;
-        ctx.fillText(text, x, y);
-        ctx.globalAlpha = 1;
       }
     }
   }
 
-  return { drawEnemies, drawProjectiles, drawStrikes, drawFx };
+  return { drawEnemies, drawProjectiles, drawFx };
 }

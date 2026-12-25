@@ -1,167 +1,94 @@
-// Night planning: which roads are attacked by what, and when each enemy appears.
+// Night planning: from which side the enemy comes, how strong and with whom. One plan for every map (CONFIG.nights).
 import { CONFIG } from '../config.js';
 import { random } from '../engine/rng.js';
 
-/** Waves definition of night n (1-based). Nights past the table reuse the last entry. */
-export function waveDef(n, campaign) {
-  const profile = CONFIG.campaigns[campaign];
-  if (profile?.waves) return n > profile.waves.length && profile.siege ? siegeNight(profile, n) : profile.waves[Math.min(n, profile.waves.length) - 1];
-  const list = CONFIG.nights.waves;
-  const base = list[Math.min(n, list.length) - 1];
-  const shield = CONFIG.nights.shieldbearers;
-  if (n >= shield.firstNight && n <= shield.lastNight) {
-    return { ...base, groups: [base.groups[0], { type: 'shieldbearer', count: shield.count }] };
-  }
-  if (campaign !== 'endless' || n <= list.length) return base;
-  const { bossEvery, bosses } = CONFIG.nights.endless;
-  const boss = n % bossEvery === 0 ? bosses[(n / bossEvery - 1) % bosses.length] : null;
-  return { ...base, boss };
+const N = CONFIG.nights;
+
+export function lastNight(state) {
+  return CONFIG.campaigns[state.campaign].nights ?? null; // null = Endlos
 }
 
-/**
- * Second act of a map (CONFIG siege): after the hand-made nights the last `cycle` nights come again,
- * every group grows by `ramp` per night, new enemy types join from their night and bosses come on their night.
- */
-function siegeNight({ waves, siege }, n) {
-  const late = n - waves.length;
-  const base = waves[waves.length - siege.cycle + (late - 1) % siege.cycle];
-  const grow = 1 + late * siege.ramp;
-  const groups = base.groups.map(g => ({ ...g, count: Math.round(g.count * grow) }));
-  for (const join of siege.joins) {
-    if (n >= join.night) groups.push({ type: join.type, count: join.count + Math.floor((n - join.night) * join.grow), spacing: join.spacing });
-  }
-  return { dirs: Math.max(base.dirs, siege.dirs ?? 0), groups, boss: siege.bosses?.[n] };
-}
-
-/** Second act for the HUD: how much the siege has grown in night n and the next boss night; null before the siege. */
-export function siegeInfo(campaign, n) {
+/** Night n of a map: { sides, special, boss, foe } – who joins the raiders. Every third night is special, the last one brings the boss. */
+export function nightPlan(campaign, n) {
   const map = CONFIG.campaigns[campaign];
-  if (!map?.siege || n <= map.waves.length) return null;
-  const boss = Object.keys(map.siege.bosses ?? {}).map(Number).find(night => night >= n) ?? null;
-  const late = n - map.waves.length;
-  return { grow: Math.round(100 * late * map.siege.ramp), hp: Math.round(100 * late * (map.siege.hp ?? 0)), boss };
+  const endless = !map.nights;
+  const boss = endless ? (n % N.endlessBossEvery === 0 ? map.bosses[(n / N.endlessBossEvery - 1) % map.bosses.length] : null)
+    : n === map.nights ? map.boss : null;
+  const special = !boss && n % N.specialEvery === 0 ? map.specials[(n / N.specialEvery - 1) % map.specials.length] : null;
+  return { sides: n < N.twoSidesFrom ? 1 : 2, special, boss, foe: n >= N.escortsFrom ? map.foes[n % map.foes.length] : null };
 }
 
-/** HP factor of every enemy in night n: Endlos after `hpFromNight`, a map siege with `siege.hp` per siege night, else 1. */
-export function enemyHpFactor(campaign, night) {
-  const map = CONFIG.campaigns[campaign];
-  if (map?.siege?.hp) return 1 + Math.max(0, night - map.waves.length) * map.siege.hp;
-  if (campaign !== 'endless') return 1;
-  const { hpFromNight, hpPerNight } = CONFIG.nights.endless;
-  return 1 + Math.max(0, night - hpFromNight + 1) * hpPerNight;
+/** HP factor of the enemies in night n. A boss brings his own LP; in Endlos he grows after the first one. */
+export function enemyHpFactor(night, boss = false) {
+  if (boss) return Math.max(1, night / N.endlessBossEvery);
+  return 1 + Math.max(0, night - N.hpFrom + 1) * N.hpPerNight + Math.max(0, night - N.endlessBossEvery) * N.endlessHp;
 }
 
-/** Additional ordinary enemies per group in Endlos. */
-export function endlessPressure(night) {
-  const { firstRampNight, rampPerNight, maxPressure } = CONFIG.nights.endless;
-  return Math.min(maxPressure, Math.max(0, night - firstRampNight + 1) * rampPerNight);
+/** The first night from `from` on that brings the boss. */
+export function bossNight(campaign, from) {
+  const { nights } = CONFIG.campaigns[campaign];
+  return nights ?? Math.ceil(from / N.endlessBossEvery) * N.endlessBossEvery;
 }
 
-/** NK-097: night n is the first attack over this road (not night 1): only a vanguard comes, never a boss. */
-export function isVanguard(state, pathId, n = state.night) {
-  return n > 1 && state.firstAttack?.[pathId] === n;
-}
-
-/**
- * Plans night n. Called at the start of each day so the wave preview can show it.
- * Returns { night, attacks: [{ pathId, counts: {type: n} }], queue: [{ t, pathId, type }], next }.
- */
-export function planNight(state, n) {
-  const def = waveDef(n, state.campaign);
-  const N = CONFIG.nights;
-  // Pick `dirs` distinct roads (seeded shuffle).
+/** The roads of night n, main force first. Night 2 comes back over the road of night 1. Then the enemy looks for another way in:
+ * never the same main road twice in a row, and until night `returnFrom` not the first one again (where the map has a third road).
+ * A road that opens tonight is always attacked. */
+function pickRoads(state, n, sides, first) {
   const ids = state.paths.filter((p) => p.opens <= n).map((p) => p.id);
   for (let i = ids.length - 1; i > 0; i--) {
     const j = Math.floor(random(state) * (i + 1));
     [ids[i], ids[j]] = [ids[j], ids[i]];
   }
-  // A road that opens tonight is always attacked: the card the day before promises it.
-  ids.sort((a, b) => (state.paths[b].opens === n) - (state.paths[a].opens === n));
-  const early = n < N.nextActNight;
-  const endlessScale = state.campaign === 'endless' ? endlessPressure(n) : 0;
-  // Gesellschafter 20.12. ("zu leicht"): every map has its own pressure on top of the difficulty (ordinary enemies per group).
-  const difficulty = (CONFIG.difficulty[state.difficulty] ?? CONFIG.difficulty.normal).enemies * (CONFIG.campaigns[state.campaign]?.pressure ?? 1);
-  const groupGap = early ? N.groupGap : N.laterGroupGap;
-  const roads = ids.slice(0, Math.min(def.dirs, ids.length));
-  // NK-097: the first attack over any road (after night 1) is a vanguard. Remember the night of each road's first attack.
-  const first = state.firstAttack ??= state.paths.map(() => null);
-  for (const id of roads) first[id] ??= n;
-  // The boss never comes with a vanguard, unless every attacked road is new tonight.
-  const bossRoad = roads.find(id => !isVanguard(state, id, n)) ?? roads[0];
-  roads.sort((a, b) => a - b);
-
-  const attacks = roads.map((pathId) => ({ pathId, counts: {} }));
-  const queue = [];
-  let carry = 0.5;
-  function addGroup(attack, group, start) {
-    // Round the extra enemies across the whole front instead of increasing every group at once.
-    carry += group.count * endlessScale * difficulty;
-    const extra = Math.floor(carry);
-    carry -= extra;
-    // A road on its first night sends a vanguard: a mistake there costs, but does not end the game (NK-095, NK-097).
-    const share = isVanguard(state, attack.pathId, n) ? N.newRoadShare : 1;
-    const count = Math.max(1, Math.round((Math.max(1, Math.round(group.count * difficulty)) + extra) * share));
-    const spacing = group.spacing ?? N.spawnInterval;
-    const { pathId, counts } = attack;
-    counts[group.type] = (counts[group.type] ?? 0) + count;
-    const late = share < 1 ? N.vanguardDelay : 0;
-    for (let i = 0; i < count; i++) {
-      queue.push({ t: start + late, pathId, type: group.type });
-      start += spacing;
-    }
-    return start;
+  const last = state.wave?.attacks[0]?.pathId;
+  const toBack = (id) => { const at = ids.indexOf(id); if (at >= 0) ids.push(...ids.splice(at, 1)); };
+  if (n === 2 && ids.includes(last)) ids.unshift(...ids.splice(ids.indexOf(last), 1));
+  else {
+    if (n < N.returnFrom && ids.length > 2) toBack(first);
+    toBack(last);
   }
-  const schedule = N.campaignAssaults[state.campaign];
-  const rounds = schedule?.rounds[n - 1] ?? 1;
-  const interval = schedule?.intervals?.[n] ?? schedule?.interval;
-  if (rounds > 1) {
-    const formation = schedule.shieldFormation;
-    for (let i = 0; i < rounds; i++) {
-      // Rotate the front before switching troop types. Opening patrols stay small.
-      const attack = attacks[i % attacks.length];
-      const group = def.groups[Math.floor(i / attacks.length) % def.groups.length];
-      // Reinforce the first shield attack, giving the player one road to prioritise.
-      const reinforced = group.type === 'shieldbearer' && i === attacks.length && n >= formation?.firstNight;
-      addGroup(attack, reinforced ? { type: group.type, count: formation.count, spacing: formation.spacing } : group, i * interval);
-    }
-  } else {
-    for (const attack of attacks) {
-      let t = 0;
-      for (const group of def.groups) {
-        t = addGroup(attack, group, t) + (groupGap - N.spawnInterval);
-      }
-    }
-  }
-  if (def.boss) {
-    const attack = attacks.find(({ pathId }) => pathId === bossRoad);
-    attack.counts[def.boss] = 1;
-    const arrival = rounds > 1 ? (rounds - 1) * interval : N.bossDelay;
-    queue.push({ t: arrival, pathId: bossRoad, type: def.boss });
-  }
-  queue.sort((a, b) => a.t - b.t || a.pathId - b.pathId);
-  return { night: n, attacks: attacks.filter(({ counts }) => Object.keys(counts).length), queue, next: 0 };
-}
-
-export function waveTotal(wave) {
-  return wave.queue.length;
+  const fresh = ids.findIndex(id => n > 1 && state.paths[id].opens === n);
+  if (fresh > 0) ids.unshift(...ids.splice(fresh, 1));
+  return ids.slice(0, sides);
 }
 
 /**
- * Day scout for the planned night: every enemy type with its count, whether it is new on this map
- * (not in an earlier night), its answer building and whether the village already has one standing.
+ * Plans night n at the start of the day, so the player knows the side, the strength and the kinds before he spends his gold.
+ * Returns { night, special, boss, first: main road of night 1, attacks: [{ pathId, counts: {type: n} }] (main force first), queue: [{ t, pathId, type }], next }.
  */
-export function scoutNight(state) {
-  const seen = new Set();
-  for (let n = 1; n < state.night; n++) {
-    const def = waveDef(n, state.campaign);
-    for (const { type } of def.groups) seen.add(type);
-    if (def.boss) seen.add(def.boss);
-  }
-  const totals = {};
-  for (const { counts } of state.wave.attacks) for (const type in counts) totals[type] = (totals[type] ?? 0) + counts[type];
-  return Object.entries(totals).map(([type, count]) => {
-    const answer = CONFIG.enemies[type].answer ?? null;
-    const ready = Boolean(answer) && state.slots.some(({ building }) => building?.type === answer.building && !building.ruined);
-    return { type, count, fresh: state.night > 1 && !seen.has(type), answer, ready };
+export function planNight(state, n) {
+  const plan = nightPlan(state.campaign, n);
+  const map = CONFIG.campaigns[state.campaign];
+  const difficulty = (CONFIG.difficulty[state.difficulty] ?? CONFIG.difficulty.normal).enemies;
+  const steep = Math.min(n, N.endlessBossEvery) - 1; // the curve bends up to night 12, later nights (Endlos) add the same each time
+  const budget = (N.base + N.grow * (n - 1) + N.accel * steep ** 2 + N.endlessGrow * (n - 1 - steep)) * difficulty * (map.pressure ?? 1);
+  const roads = pickRoads(state, n, plan.sides, state.wave?.first);
+  const rounds = Math.min(N.maxRounds, 1 + Math.floor(n / N.roundEvery));
+  const queue = [];
+  const attacks = roads.map((pathId, i) => {
+    const share = budget * (roads.length > 1 ? N.sideShare[i] : 1);
+    const counts = {};
+    let t = 0;
+    const add = (type, worth) => {
+      const { weight } = CONFIG.enemies[type];
+      const count = Math.max(1, Math.round(worth / weight));
+      const spacing = Math.min(N.maxSpacing, N.spacing * Math.max(1, weight), N.groupSpan / count);
+      counts[type] = (counts[type] ?? 0) + count;
+      for (let k = 0; k < count; k++) { queue.push({ t, pathId, type }); t += spacing; }
+    };
+    const other = plan.special ?? plan.foe;
+    const otherShare = plan.special ? N.specialShare : plan.foe ? N.escortShare : 0;
+    // The enemy comes in rounds: between them there is time to send a squad to the other wall.
+    for (let r = 0; r < rounds; r++) {
+      if (other) add(other, share * otherShare / rounds);
+      add('raider', share * (1 - otherShare) / rounds);
+      t += N.roundGap;
+    }
+    if (plan.boss && i === 0) {
+      counts[plan.boss] = 1;
+      queue.push({ t: Math.max(0, t - N.roundGap), pathId, type: plan.boss }); // last of all
+    }
+    return { pathId, counts };
   });
+  queue.sort((a, b) => a.t - b.t || a.pathId - b.pathId);
+  return { night: n, special: plan.special, boss: plan.boss, attacks, queue, next: 0, first: state.wave?.first ?? roads[0] };
 }

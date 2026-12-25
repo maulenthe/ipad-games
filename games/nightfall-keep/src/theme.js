@@ -333,14 +333,14 @@ export const THEME = {
       ember: '#ff7a3d', emberCore: '#ffd27a', emberGlow: 0.6, glowRx: 34, glowRy: 22, flicker: 5,
       // NK-156 by day a thin column of smoke rises `rise` world px over a ruin (seen at start zoom); a tap on it (±`hitHalf`) opens the ruin.
       column: { rise: 120, puffs: 8, speed: 0.1, lean: 16, size: [3, 9], opacity: 0.6, color: ['#77716c', '#5a5866'], hitHalf: 22, signGap: 6, signHit: 24 } } },
-  // The keep per stage (0 wooden tower .. 3 fortress): sprite size and yard radius in keep radii / world units.
+  // The keep per stage (0 Holzturm .. 4 Festung): picture size and yard radius in keep radii / world units; `lift` = how far the picture's
+  // middle stands above the site (share of its size). `growSeconds`: a new stage rises out of its dust.
   // NK-123: buildings at or below `front` keep radii (the yard centre) stand in front of the keep and are drawn after it.
-  keep: { front: 0.42, size: [4.4, 4.8, 5.2, 5.6], yard: [64, 74, 86, 98], torches: [2, 3, 4, 6], yardLight: 0.55,
-    names: ['Holzturm', 'Steinturm', 'Steinburg', 'Festung'],
+  keep: { front: 0.42, size: [3.8, 4.7, 5.3, 5.9, 6.5], lift: [0.27, 0.1, 0.22, 0.22, 0.2], growSeconds: 0.7, wallTowersFrom: 3, yard: [58, 84, 80, 96, 106], torches: [2, 3, 4, 5, 6], yardLight: 0.55,
     // NK-138 the yard grows with the keep: trodden earth → gravel → cobbles → flagstones with a cobbled border.
     // Colours are [day, night]; `wobble` = how ragged the edge is per stage; banners stand on the rim
     // (angles × π from east, + = towards the viewer); the first `banners[stage]` of them are up.
-    court: { wobble: [0.07, 0.05, 0.015, 0.012], scale: 2, banners: [0, 2, 4, 6],
+    court: { wobble: [0.07, 0.07, 0.05, 0.015, 0.012], scale: 2, banners: [0, 1, 2, 4, 6],
       bannerAt: [0.04, 0.96, -0.22, 1.22, 0.2, 0.8], pole: 30, cloth: [15, 10], wave: 1.6, waveSpeed: 3.1,
       earth: ['#d8c39b', '#46526a'], earthDark: ['#c4ab7f', '#3c475c'], straw: ['#ecd58c', '#6a6c70'],
       gravel: ['#e0d6c2', '#4f5a6e'], pebble: ['#b7ab96', '#38425a'], pebbleLight: ['#f5efe3', '#66718a'],
@@ -351,15 +351,14 @@ export const THEME = {
   // 3.0: a lane starts as a thin trodden track and wears in over `wearNights` to its full width
   // (base + perLoad × √traffic, at most max); from `rutsFrom` px it shows cart ruts and pebbles.
   lane: { base: 5, perLoad: 2.4, max: 18, fresh: 0.4, wearNights: 4, rutsFrom: 11, pebbles: 0.05 },
-  weakPoint: { color: '#6b4fa8', ink: '#fbf7ef', radius: 40 }, // the mage tower's mark on the weakest road
-  // Map signs keep `gap` screen px apart; a sign tries `tries` rows up and down. NK-141 hill sign: above the hill centre (× r), panel alpha.
-  // QA 15.12. "hier geht noch was": by day a building whose next stage fits the gold shows a small gold tag "▲ 🪙 price" (the price as in the upgrade tree)
-  // beside it, on the side away from its lane and outside a red plunder ring (`ring` × slot radius). It is part of the
-  // building, so it scales with the map (`font` world px), but stays between `minScreen` and `maxScreen` px on screen; it yields to every other sign.
-  readyTag: { font: 12, minScreen: 11, maxScreen: 15, ring: 1.5, gap: 5, gold: '#f2c46b', edge: '#6b4a1c', ink: '#3b2a12' },
-  signs: { gap: 6, tries: 4, screenMargin: 14, hillLift: 0.7, hillAlpha: 0.82, cliffGap: 50,
-    spur: { lift: 30, line: 2, pinR: 5, pin: '#e8c25a' } }, // cliffGap: a hill this close to the sea's land edge is a cliff hill (NK-142)
-  attackBadge: { reach: 300, wallGap: 0.3 }, // how far along the road the day badge of an attack sits; distance kept from a wall (× reach)
+  roadMark: { ink: '#fbf7ef', radius: 40 }, // the turning ring that shows a place on the map (gap in the ring, defence offer)
+  // v0.154 the side the enemy comes from: a red cone from the edge to the keep, chevrons that walk inwards, one sign with faces and numbers.
+  attackSide: { out: 330, wide: 150, tip: 26, near: 0.1, far: 0.5, chevrons: 4, speed: 0.16, size: 17,
+    sign: { face: 40, font: 20, pad: 10, gap: 10 } },
+  // v0.154 squads: the way to the wall, the shield on a manned section, the pulse of a threatened one.
+  squad: { route: '#e5f2ff', badge: '#33507f', ink: '#fbf7ef', lift: 46, pulse: 4.4, danger: '#e0483e' },
+  // Map signs keep `gap` screen px apart; a sign tries `tries` rows up and down.
+  signs: { gap: 6, tries: 4, screenMargin: 14 },
   attackCamp: { size: 112, roadside: 68, glow: 0.58 }, // the camp stands CONFIG.map.campBack behind the attack marker
   attackEdge: { sidePadding: 104, bottomPadding: 98, margin: 14, stack: 34 },
   troopSpriteSize: 36,
@@ -450,13 +449,13 @@ export const THEME = {
       'village-house-thatch': [[-0.317, 0.133, 0.05, 0.06], [0.183, 0.15, 0.07, 0.06], [0.233, -0.067, 0.05, 0.04]],
       'village-house-shingle': [[0.117, 0.033, 0.07, 0.07], [-0.133, 0.033, 0.04, 0.05]],
       // NK-114: the keep in every stage, barracks, market, guild and mage tower (lit all night, no one walks home to them).
-      'keep-wood': [[-0.065, -0.038, 0.022, 0.035]],
-      'keep-castle': [[-0.088, -0.081, 0.01, 0.024], [0.061, -0.081, 0.01, 0.024], [-0.285, -0.025, 0.01, 0.022], [0.25, -0.025, 0.01, 0.022],
-        [-0.159, 0.025, 0.01, 0.022], [0.116, 0.172, 0.01, 0.024]],
-      'keep-castle-2-v2': [[-0.038, -0.075, 0.02, 0.04], [0.09, -0.112, 0.01, 0.022], [-0.279, 0.056, 0.01, 0.022], [0.296, 0.056, 0.01, 0.022],
-        [0.038, 0.212, 0.01, 0.022]],
-      'keep-castle-3': [[-0.048, -0.119, 0.011, 0.025], [0.056, -0.119, 0.011, 0.025], [-0.302, 0.119, 0.01, 0.022], [0.3, 0.119, 0.01, 0.022],
-        [-0.079, 0.112, 0.011, 0.024], [0.002, 0.006, 0.01, 0.022], [0.112, 0.138, 0.01, 0.022]],
+      'keep-stage-1': [[0, -0.06, 0.06, 0.05]],
+      'keep-stage-2': [[-0.13, -0.19, 0.02, 0.025], [-0.07, -0.22, 0.02, 0.025], [0.09, -0.21, 0.02, 0.025], [0.17, -0.19, 0.02, 0.025]],
+      'keep-stage-3': [[0.08, 0.017, 0.013, 0.03], [-0.073, 0.093, 0.013, 0.03]],
+      'keep-stage-4': [[-0.11, -0.07, 0.012, 0.028], [-0.103, 0.017, 0.012, 0.028], [-0.107, 0.1, 0.012, 0.028], [-0.05, 0.13, 0.012, 0.028],
+        [0.093, -0.06, 0.012, 0.028], [0.093, 0.05, 0.012, 0.028], [0.1, 0.15, 0.012, 0.028]],
+      'keep-stage-5': [[-0.05, -0.15, 0.012, 0.028], [0, -0.18, 0.012, 0.028], [0.05, -0.15, 0.012, 0.028], [0, -0.083, 0.014, 0.03],
+        [-0.347, -0.07, 0.012, 0.028], [0.35, -0.07, 0.012, 0.028], [-0.367, 0.217, 0.012, 0.028], [0.36, 0.217, 0.012, 0.028], [0, 0.33, 0.03, 0.03]],
       'barracks-v2': [[0.02, 0.075, 0.02, 0.015], [-0.25, 0.11, 0.03, 0.05]],
       'barracks-knights': [[0.066, -0.18, 0.012, 0.03], [0.3, 0.07, 0.012, 0.025]],
       'barracks-spears': [[-0.28, 0.19, 0.015, 0.035], [0.274, 0.22, 0.015, 0.035]],

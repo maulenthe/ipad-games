@@ -5,21 +5,18 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
-> **Stand 20.12. (v0.153.0):** Die vier SOFORT-Aufträge vom 20.12. sind gebaut: Mauern ziehen (v0.150.0), Bewegung flüssig (v0.151.0), Nebel (v0.152.0), Schwerer (v0.153.0). Erledigte Items bis v0.149.3: `BACKLOG_ARCHIV.md`.
+- **NK-195 Rest aus v0.154 (nach dem Test von Mauritz):** (a) Tore je Bergfried-Stufe mit eigenem Bild (heute: Fahne ab Stufe 2, Ecktürme an Steinmauern ab Burg). (b) Kronland, Steinkrone, Frostmark und Dornwald: Wer die Angriffsseite ignoriert, fällt dort oft erst nach Nacht 5. (c) Kronrat auf die neue Länge prüfen (12 Punkte, 12 Beschlüsse). (d) Ungenutzte Bilder löschen (`keep-castle*`, `keep-wood`, `gatehouse*`, `fire-trap*`), zusammen mit ihren Einträgen in `requests*.json`, sonst bestellt die Pipeline sie neu.
 
-- **NK-191 Schwerer, zweite Runde (aus Messung 20.12., `BALANCE.md`):** (a) Steinkrone, Dornwald, Kronland: Ein Dorf ohne Mauern gewinnt dort ohne Schaden an der Burg. Mache die Mauer dort nötig (z. B. Gegner, die Türme meiden oder Gebäude angreifen). (b) Frostmark, Rabenhöhe, Klippenwacht: gutes Dorf hält die Burg ≥ 91 %. Druck in kleinen Schritten heben, je Schritt messen (Karten kippen steil). Akzeptanz: `noWallBot` verliert auf jeder Karte mindestens 1 von 3 Seeds; `siegeBot` gewinnt 3 von 3 mit tiefster Burg < 85 % in 2 von 3.
+### Übergabenotiz (2026-12-26, v0.154.0)
 
-### Übergabenotiz (2026-12-20, v0.153.0)
-
-- **Bewegung:** `src/motion.js` hält je Gegner eine Ansicht (`Object.create(e)` mit eigenem `x`, `y`, `walk`); `rememberPositions(state)` vor jedem Sim-Schritt (main.js), `shownEnemies(state, alpha, dt)` im Renderer. Schritt-Pose `stepPose`, Werte `THEME.motion`. Der Renderer liest Gegner nur noch über diese Ansichten.
-- **Uhr:** `step` macht genau einen Sim-Schritt. Zeitraffer = `timeLapse(state)` (Ziel) + `easeLapse` (weich), angewandt in `getSpeed` der Schleife. Die Sim-Ergebnisse sind gleich geblieben.
-- **Bilder:** `drawSprite` zeichnet aus kleinen Kopien (256 px, `smallCopy`), nah herangezoomt aus der Datei; tiefe Nacht nur die Mondkopie; `warmSprite` baut Mondkopien am Tag vor.
-- **Messen:** Playwright, `requestAnimationFrame` umhüllen (JS-Zeit je Bild), zwei Nächte nacheinander (kalt/warm). Headless = Software-Raster; unter Last mit `nice -n -15` messen. Rest-Spitze in der Dämmerung: zwei volle Geländebilder + Kronen doppelt.
-- **Mauer ziehen:** `src/wall-draft.js` (Entwurf), `src/sim/wall-snap.js` (Einrasten), `applyAction({ type: 'buildWallPath', points })`, `planWallPath`. Eingabe: `onDragHold`, `onPress`/`onPressEnd` in `input.js`. Leiste `.sheet.tool`, ✓/✕ `ui.setWallConfirm`.
-- **Nebel:** `src/fog.js` (`fogStart(paths)`, `fogAt`, `fogBounds` = Kameragrenze, `drawFog` nach den Figuren, vor den Schildern). Werte `CONFIG.map.fog`, `THEME.fog`. Kamera: `dragBy` (Gummiband), `settleCamera`, `onPanStart`/`onPanEnd` in `input.js`.
-- **Werkzeug:** `window.__game.start(map, seed)`, Bot aus `tests/helpers.js`; NK-Tests allein mit `--test-concurrency=8` (der Tempo-Test in `rules.test.js` kann unter Last rot sein: allein wiederholen).
-- **Balance:** Hebel `economy.castleIncome`, `nights.keepDamage`, `campaigns.<karte>.pressure` (waves.js), `difficulty`. Mehr Gegner verschiebt den Zufall: Tests mit festen Seeds neu messen. Bot `noWallBot` = Mauerfehler.
-- **Nächstes:** NK-191, danach Befunde von Mauritz (iPad: Mauern ziehen, Ruckeln, Nebel).
+- **Bergfried:** `state.castle.stage` (0–4), Werte `CONFIG.castle.stages`/`unlocks`, Logik `src/sim/keep.js`, Aktion `upgradeKeep`. Siedler: `settle()` in `actions.js`, `CONFIG.settlers`; Typen mit `settler: true` baut nur das Spiel.
+- **Nächte:** ein Plan für alle Karten in `src/sim/waves.js` (`CONFIG.nights`), je Karte nur `pressure`, `foes`, `specials`, `boss`. Stärke in Plünderer-Werten (`enemies.*.weight`).
+- **Morgenfrage:** `src/sim/morning-choice.js`; Schutz-Balken `sideDefence` in `weak-point.js` (geeicht an Bot-Nächten: unter 20 % fällt die Burg meist, ab 40 % fast nie; Endgegner-Nacht strenger).
+- **Trupps:** `sendSquad` → `slot.post` an der Kaserne; `wallSections`, `freeSquads`, `onPost` in `troops.js`; Zeichnung `drawSquadSigns` in `render.js`.
+- **Oberfläche:** `ui.setChoice`, `setBuildBar`; beim Setzen steht nur die Leiste `.sheet.tool`, ✓/✕ am Ort. Symbole in `src/icons.js`.
+- **Balance:** Bots `goodBot`, `blindBot`, `defendBot` in `tests/helpers.js`, Schranken in `tests/five-stages.test.js`. Karten kippen steil: `pressure` in Schritten von 0,05 ändern und neu messen.
+- **Bilder:** `node scripts/shots.mjs nightfall-keep --vp 1180x660`; Szene `taps` spielt die Anleitung mit echten Tipps.
+- **Migration:** v28 → v29. Bewegung, Uhr, Nebel und Mauer-Ziehen sind unverändert.
 
 ## Frühere Prüfpunkte
 

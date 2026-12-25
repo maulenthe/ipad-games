@@ -2,7 +2,7 @@
 // Pure functions over config data; the terrain is never saved.
 import { CONFIG } from '../config.js';
 import { roadNear } from './map.js';
-import { castleProjectLevel } from './campaign.js';
+import { stageDef } from './keep.js';
 
 export function terrainOf(state) {
   return CONFIG.campaigns[state.campaign].terrain;
@@ -10,13 +10,13 @@ export function terrainOf(state) {
 
 /** Build radius of the village: the map's base plus the growth of the keep stage (NK-091). */
 export function buildRadius(state) {
-  return terrainOf(state).buildRadius + CONFIG.castle.buildGrowth[castleProjectLevel(state)];
+  return terrainOf(state).buildRadius + stageDef(state).ground;
 }
 
 /** Reason for a site outside the village ground; names the way to grow it while the keep can still grow. */
 export function farReason(state) {
-  const grows = castleProjectLevel(state) < CONFIG.castle.buildGrowth.length - 1;
-  return grows ? 'Baue näher am Dorf. Burgbau am Steinmetz vergrößert das Baugebiet.' : 'Baue näher am Dorf.';
+  const grows = state.castle.stage < CONFIG.castle.stages.length - 1;
+  return grows ? 'Zu weit draußen. Der Bergfried macht das Dorf größer.' : 'Zu weit draußen.';
 }
 
 /** Distance from (x, y) to a polyline given as [[x, y], ...]. */
@@ -147,20 +147,13 @@ export function groundAt(terrain, x, y) {
 const RULES = {
   archer: { effect: 'range', ground: 'hill', amount: (t) => t.hillRange, label: 'Hügel', unit: 'Reichweite' },
   mage: { effect: 'range', ground: 'hill', amount: (t) => t.hillRange, label: 'Hügel', unit: 'Reichweite' },
-  farm: { effect: 'food', ground: 'open', amount: (t) => t.meadowFood, label: 'Offene Wiese', unit: 'Nahrung' },
 };
 const NEEDS = { lumber: { circles: 'forests', label: 'am Waldrand', gap: forestGap },
   mason: { circles: 'rocks', label: 'an den Felsen', gap: rockGap }, mine: { circles: 'ore', label: 'an einer Goldader', gap: oreGap } };
 
 export function siteRule(type) { return RULES[type] ?? null; }
-export function siteNeed(type) { return NEEDS[type] ?? null; }
-/** False when the map has no ground in reach for this building (e.g. no gold vein, no forest). */
-export function siteExists(terrain, type) {
-  const reach = terrain.buildRadius + terrain.nearRadius;
-  return !NEEDS[type] || (terrain[NEEDS[type].circles] ?? []).some(([x, y, r]) => Math.hypot(x, y) - r < reach);
-}
-
-function isOpen(terrain, x, y) {
+/** Open meadow with room around it: the settlers' farm stands here. */
+export function isOpen(terrain, x, y) {
   const r = terrain.openRadius;
   return groundAt(terrain, x, y) === 'meadow' && forestGap(terrain.forests, x, y) >= r
     && rockGap(terrain.rocks, x, y) >= r && distToPolyline(terrain.river.pts, x, y) >= r + terrain.river.width / 2;
@@ -171,19 +164,8 @@ export function siteBonus(terrain, type, x, y) {
   const rule = RULES[type];
   if (!rule) return null;
   const ground = groundAt(terrain, x, y);
-  const active = rule.ground === 'open' ? isOpen(terrain, x, y) : ground === rule.ground;
+  const active = ground === rule.ground;
   return { effect: rule.effect, amount: rule.amount(terrain), active, label: rule.label, unit: rule.unit };
-}
-
-/**
- * NK-141 (QA 14.12.): hills in reach of the village with no tower on them yet – each still offers the range bonus.
- * (The archer tower is open from night 1 on every map.)
- */
-export function freeHills(state) {
-  const terrain = terrainOf(state);
-  const reach = buildRadius(state);
-  return terrain.hills.filter((h) => Math.hypot(h[0], h[1]) - h[2] < reach
-    && !state.slots.some((s) => RULES[s.building?.type]?.ground === 'hill' && hillGap([h], s.x, s.y) < 0));
 }
 
 /** Terrain bonus of a built slot for an effect (0 off terrain maps). */
@@ -204,7 +186,7 @@ export function checkGround(state, terrain, type, x, y) {
   if (ground === 'water') return sea ? 'Hier ist das Meer.' : 'Hier fließt der Bach.';
   if (ground === 'rock') return 'Hier liegen Felsen.';
   if (ground === 'forest') return 'Hier steht Wald. Baue am Waldrand.';
-  if (oreGap(terrain.ore, x, y) < 0) return 'Hier liegt eine Goldader. Baue eine Mine daneben.';
+  if (oreGap(terrain.ore, x, y) < 0) return 'Hier liegt eine Goldader.';
   if (Math.hypot(x, y) > buildRadius(state)) return farReason(state);
   if (distToPolyline(terrain.river.pts, x, y) < terrain.river.width / 2 + terrain.footprint) return sea ? 'Zu nah am Meer.' : 'Zu nah am Bach.';
   if (pool < terrain.footprint) return 'Zu nah am Tümpel.';

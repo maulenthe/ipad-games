@@ -9,7 +9,7 @@ import { place } from './helpers.js';
 function night() {
   const state = createState(42, 'normal', 'graupass');
   state.gold = 500;
-  assert.ok(place(state, 'house', { x: -120, y: 120 }), 'a house to plunder');
+  assert.ok(place(state, 'house', { x: -120, y: 120 }), 'a house to attack');
   state.wave.queue = [];
   assert.equal(applyAction(state, { type: 'startNight' }).ok, true);
   return state;
@@ -34,16 +34,16 @@ test('a tap at night finds the nearest living enemy within reach', () => {
 test('the enemy card says kind, HP, what it does and which building answers it', () => {
   const state = night();
   const ogre = enemy(state, 200, 'ogre', 99.2);
-  assert.deepEqual(enemyInfo(state, ogre), ['Oger · 100 / 155 LP · zieht zum Bergfried', 'Antwort: Wachtor – Truppen am Wachtor treffen ihn härter']);
+  assert.deepEqual(enemyInfo(state, ogre), ['Oger · 100 / 155 LP · zieht zum Bergfried', 'Antwort: Kaserne – ein Trupp hält ihn an der Mauer fest']);
   ogre.target = { kind: 'castle' };
   assert.match(enemyInfo(state, ogre)[0], /greift den Bergfried an$/);
   const house = state.slots.find((s) => s.building?.type === 'house');
-  ogre.target = { kind: 'slot', id: house.id, loot: true };
-  assert.match(enemyInfo(state, ogre)[0], /plündert: Haus$/);
+  ogre.target = { kind: 'slot', id: house.id };
+  assert.match(enemyInfo(state, ogre)[0], /greift an: Haus$/);
   ogre.way = { slot: 0, t: 0 };
   assert.match(enemyInfo(state, ogre)[0], /um deine Mauer herum$/);
-  ogre.flee = 3;
-  assert.match(enemyInfo(state, ogre)[0], /flieht$/);
+  const king = enemy(state, 200, 'king', 100);
+  assert.match(enemyInfo(state, king)[1], /^Rüstung: .*Stufe 3/);
   const raider = enemy(state, 220, 'raider', 10);
   assert.equal(enemyInfo(state, raider).length, 1, 'no answer line for a plain raider');
 });

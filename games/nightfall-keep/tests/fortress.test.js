@@ -7,9 +7,8 @@ import { createState, step } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 import { fortress, guardBow, sheltered, wayOut } from '../src/sim/fortress.js';
 import { closesRing, leadLine, planRing, ringChoices } from '../src/sim/ring-plan.js';
-import { goalRows } from '../src/hud-goals.js';
 import { compassOf } from '../src/sim/map.js';
-import { DT, fortressBot, openAll, playGame, runNight, siegeBot, villageBot } from './helpers.js';
+import { DT, goodBot, openAll, playGame, runNight } from './helpers.js';
 
 const MAPS = Object.keys(CONFIG.campaigns);
 const village = (map = 'graupass') => { const s = openAll(createState(1, 'normal', map)); s.gold = 9999; return s; };
@@ -80,34 +79,6 @@ test('a gate that falls in the night opens the ring', () => {
   assert.equal(state.nightReport.fortress, false);
 });
 
-test('the goal box shows the fortress once a wall stands: where it is open, then closed with its gates', () => {
-  const state = village();
-  const row = () => goalRows(state).find(r => r.kind === 'fortress');
-  assert.equal(row(), undefined, 'no wall, no row');
-  const { lines } = planRing(state);
-  buildAll(state, lines.slice(0, 1));
-  assert.ok(row().open);
-  assert.match(row().values[0], /^offen/);
-  buildAll(state, lines.slice(1));
-  assert.equal(row().open, undefined);
-  assert.deepEqual(row().values, ['geschlossen', `🏹\u00a0${state.paths.length}\u00a0Tore`]);
-  assert.equal(goalRows(state, true).find(r => r.kind === 'fortress'), undefined, 'not during the first-night guide');
-});
-
-test('balance: the fortress village closes its ring on Graupass and holds every night', () => {
-  const state = createState(3, 'normal', 'graupass');
-  let closedFrom = 0, shots = 0;
-  while (state.phase === 'day') {
-    fortressBot.day(state);
-    if (!closedFrom && fortress(state).closed) closedFrom = state.night;
-    runNight(state);
-    shots += state.report?.guardShots ?? 0;
-  }
-  assert.equal(state.phase, 'won');
-  assert.ok(closedFrom && closedFrom <= 9, 'closed by night ' + closedFrom);
-  assert.ok(shots > 50, 'the guards took part: ' + shots);
-});
-
 test('the way out of an open ring runs from the keep past the gap; a closed ring has none', () => {
   const state = village();
   const { lines } = planRing(state);
@@ -125,8 +96,8 @@ test('the way out of an open ring runs from the keep past the gap; a closed ring
 test('the plan also closes the ring where houses, walled roads and rough ground crowd the gap', () => {
   for (const [map, seed] of [['ford', 3], ['moor', 2], ['heath', 1], ['cliff', 1], ['frost', 2]]) {
     const state = createState(seed, 'normal', map);
-    while (state.phase === 'day' && state.night <= 8) {
-      siegeBot.day(state);
+    while (state.phase === 'day' && state.night <= 7) {
+      goodBot.day(state);
       if (state.night >= 3) assert.ok(planRing(state).closed, `${map} ${seed}: a plan for night ${state.night}`);
       runNight(state);
     }
@@ -134,11 +105,10 @@ test('the plan also closes the ring where houses, walled roads and rough ground 
 });
 
 // NK-157: two rings to choose – cheap and close round the keep, or wide round the farms.
-// (NK-185: with ridge hills the bot's Tiefwald village fits the cheap ring – 'only' – so the Nachtzinne stands in.)
 test('the fortress offers two rings: the cheaper one shelters fewer buildings; each closes the ring as it says', () => {
-  for (const map of ['graupass', 'heath', 'summit']) {
+  for (const map of ['graupass', 'heath', 'ford']) {
     const state = createState(1, 'normal', map);
-    playGame(state, villageBot, 4);
+    playGame(state, goodBot, 4);
     assert.equal(state.phase, 'day', map);
     const choices = ringChoices(state);
     assert.deepEqual(choices.map(c => c.kind), ['near', 'far'], map + ': two rings to choose');
@@ -157,7 +127,7 @@ test('the fortress offers two rings: the cheaper one shelters fewer buildings; e
 
 test('an open ring shelters nobody yet; a closed one counts the buildings the flood from the keep reaches', () => {
   const state = createState(1, 'normal', 'graupass');
-  playGame(state, villageBot, 2);
+  playGame(state, goodBot, 2);
   state.gold = 9999;
   assert.equal(sheltered(state).inside, null);
   buildAll(state, planRing(state).lines);

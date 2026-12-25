@@ -1,6 +1,6 @@
 import { CONFIG } from '../config.js';
 import { roadNear } from './map.js';
-import { buildRadius, checkGround, farReason, groundAt, hillAim, hillReach, terrainOf } from './terrain.js';
+import { buildRadius, checkGround, farReason, terrainOf } from './terrain.js';
 
 const P = CONFIG.placement;
 
@@ -24,18 +24,4 @@ export function inspectSite(state, type, x, y, ignoreId = null) {
     return { reason: 'Halte Abstand zu anderen Gebäuden.' };
   }
   return { site: { ...point, kind } };
-}
-
-/** QA 16.12.: the best tower spot on hill h – the outermost free building spot on its spur (towards the nearest road),
- *  or null when the spur has none (no road, or road and buildings fill it). The hill sign stands here. */
-export function spurSpot(state, h) {
-  const a = hillAim(h);
-  if (a === null) return null;
-  const terrain = terrainOf(state);
-  const reach = hillReach(h, a);
-  for (const k of P.spurSteps) {
-    const x = h[0] + Math.cos(a) * reach * k; const y = h[1] + Math.sin(a) * reach * k;
-    if (groundAt(terrain, x, y) === 'hill' && inspectSite(state, 'archer', x, y).site) return { x, y };
-  }
-  return null;
 }

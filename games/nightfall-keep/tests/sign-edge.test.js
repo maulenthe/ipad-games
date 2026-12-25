@@ -3,6 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createSignPainter } from '../src/render-signs.js';
 
+globalThis.Image = class { complete = false; async decode() {} };
+globalThis.fetch = async () => ({ ok: false });
+
 function fakeCtx() {
   const boxes = [];
   const ctx = new Proxy({ boxes, measureText: (t) => ({ width: t.length * 8 }), roundRect: (x, y, w, h) => boxes.push({ x, y, w, h }) },
@@ -14,7 +17,7 @@ test('signs: an open side panel pushes every sign to its left, without a panel i
   const ctx = fakeCtx();
   const { beginSigns, drawBadge } = createSignPainter(ctx);
   beginSigns(400);
-  drawBadge(390, 100, 'Neuer Weg ab Nacht 10', 1, '#000', '#fff', { x: 390, y: 100, ux: 0, uy: 1 }, -Infinity);
+  drawBadge(390, 100, 'Lücke im Ring', 1, '#000', '#fff');
   drawBadge(500, 300, '▲ +45', 1, '#000', '#fff');
   for (const b of ctx.boxes) assert.ok(b.x + b.w <= 400, `sign ends at ${b.x + b.w}`);
   beginSigns();
@@ -56,61 +59,27 @@ test('signs: QA 15.12. – a sign under the goal box or the scout card moves jus
   assert.equal(free.y + free.h / 2, 178, 'a sign beside the box stays');
 });
 
-test('signs: QA 15.12. – "▲ 🪙 price" stands beside a building whose next stage fits the gold, away from its lane, outside the red ring', async () => {
-  const { CONFIG } = await import('../src/config.js');
-  const { THEME } = await import('../src/theme.js');
+test('signs: every attacked side gets one sign by day, with its name and a number per kind, inside the screen; none at night', async () => {
   const { createState } = await import('../src/sim/state.js');
-  const { upgradePrice } = await import('../src/sim/upgrade-tree.js');
-  const { villageLanes } = await import('../src/landscape.js');
-  const { place } = await import('./helpers.js');
-  const state = createState(42, 'normal', 'graupass');
-  state.gold = 1000;
-  const tower = place(state, 'archer', { x: -60, y: -120 });
-  const ctx = fakeCtx();
-  const { beginSigns, drawReadyTags } = createSignPainter(ctx);
-  beginSigns();
-  drawReadyTags(state, 1);
-  assert.equal(ctx.boxes.length, 2, 'one tag: dark edge and gold pill');
-  const pill = ctx.boxes[1];
-  const cx = pill.x + pill.w / 2;
-  const lane = villageLanes(state).find(l => l.seed === tower.id);
-  assert.ok(Math.sign(cx - tower.x) !== Math.sign(lane.cx - tower.x), 'the tag looks away from the lane');
-  assert.ok(Math.abs(cx - tower.x) - pill.w / 2 >= CONFIG.map.slotRadius * THEME.readyTag.ring, 'outside the plunder ring');
-  assert.equal(pill.y + pill.h / 2, tower.y, 'level with the building');
-  const fontAt = (z) => { ctx.boxes.length = 0; beginSigns(); drawReadyTags(state, z); return ctx.boxes[1].h / 1.6 * z; };
-  for (const z of [0.5, 1, 1.6, 2.6]) {
-    const px = fontAt(z);
-    assert.ok(px >= THEME.readyTag.minScreen - 1e-9 && px <= THEME.readyTag.maxScreen + 1e-9, `tag text ${px} px on screen at zoom ${z}`);
-  }
-  state.gold = upgradePrice(state, tower) - 1;
-  ctx.boxes.length = 0; beginSigns(); drawReadyTags(state, 1);
-  assert.equal(ctx.boxes.length, 0, 'no tag when the gold is short');
-  state.gold = 1000; state.phase = 'night';
-  beginSigns(); drawReadyTags(state, 1);
-  assert.equal(ctx.boxes.length, 0, 'no tag at night');
-});
-
-test('signs: NK-183/NK-192 – of equal buildings at one price only the one nearest the keep carries a tag', async () => {
-  const { createState } = await import('../src/sim/state.js');
-  const { place } = await import('./helpers.js');
-  const state = createState(42, 'normal', 'graupass');
-  state.gold = 1000;
-  const houses = [[-130, 70], [120, 100], [-60, 160]].map(([x, y]) => place(state, 'house', { x, y }));
-  const tower = place(state, 'archer', { x: -60, y: -120 });
-  assert.ok(houses.every(Boolean) && tower);
+  const { planNight } = await import('../src/sim/waves.js');
+  const { sideName } = await import('../src/sim/morning-choice.js');
+  const state = createState(1, 'normal', 'graupass');
+  state.night = 6; state.wave = planNight(state, 6);
   const texts = [];
   const ctx = fakeCtx();
   ctx.fillText = (t) => texts.push(t);
-  const { beginSigns, drawReadyTags } = createSignPainter(ctx);
-  beginSigns();
-  drawReadyTags(state, 1);
-  const priced = texts.filter((t) => t.startsWith('▲ 🪙'));
-  assert.equal(priced.length, 2, 'one price for the houses, one for the tower');
-  assert.equal(texts.length, 2, 'the two other houses carry no tag (their ring mark shows it)');
-  const nearest = houses.reduce((a, b) => (Math.hypot(a.x, a.y) < Math.hypot(b.x, b.y) ? a : b));
-  const pricedAt = texts.map((t, i) => [t, ctx.boxes[i * 2 + 1]]).filter(([t]) => t.startsWith('▲ 🪙'))
-    .map(([, b]) => [b.x + b.w / 2, b.y + b.h / 2]);
-  const beside = (s) => pricedAt.some(([x, y]) => y === s.y && Math.abs(x - s.x) < 80);
-  assert.ok(beside(nearest), 'the house nearest the keep names the price');
-  assert.equal(houses.filter(beside).length, 1);
+  const { beginSigns, drawAttackSigns } = createSignPainter(ctx);
+  const view = { left: -400, right: 400, bottom: 400 };
+  beginSigns(Infinity, view);
+  drawAttackSigns(state, 1, -300, []);
+  assert.equal(ctx.boxes.length, 2);
+  for (const b of ctx.boxes) assert.ok(b.x >= view.left && b.x + b.w <= view.right);
+  for (const a of state.wave.attacks) {
+    assert.ok(texts.includes(sideName(state, a.pathId)));
+    for (const n of Object.values(a.counts)) assert.ok(texts.includes(String(n)));
+  }
+  state.phase = 'night'; ctx.boxes.length = 0;
+  beginSigns(Infinity, view);
+  drawAttackSigns(state, 1, -300, []);
+  assert.equal(ctx.boxes.length, 0);
 });

@@ -2,45 +2,34 @@
 import { CONFIG } from './config.js';
 import { synergyText } from './drawing.js';
 import { THEME, alpha } from './theme.js';
-import { buildRadius, hillGap, siteNeed, siteRule } from './sim/terrain.js';
+import { buildRadius, hillGap, siteRule } from './sim/terrain.js';
 import { drawWallLine } from './render-walls.js';
-import { forestOutline, hillOutline, oreOutline, rockOutline } from './landscape.js';
+import { hillOutline } from './landscape.js';
 
 const A = THEME.accent;
 const TAU = Math.PI * 2;
 
 /** drawBadge(x, y, text, z, ink, fill) comes from the main renderer, so signs look the same everywhere. */
 export function createPreviewPainter(ctx, { glow, drawBadge }) {
-  /** Der Ort zählt: while a building waits for its spot, the ground it wants shows a dashed ring and a sign.
-   * Towers: every free hill with its range bonus. Lumber camp, mason, mine: the forest, rock or ore edges in reach. */
+  /** Der Ort zählt: while a tower waits for its spot, every free hill shows a dashed ring and its range bonus. */
   function drawGroundChoices(state, terrain, placement, z, now, sheetEdge) {
     const rule = siteRule(placement.type);
-    const need = siteNeed(placement.type);
-    const hills = rule?.ground === 'hill';
-    const circles = hills ? terrain.hills : need ? terrain[need.circles] : null;
-    if (!circles?.length) return;
-    const text = hills ? '▲ +' + rule.amount(terrain) + ' ' + rule.unit : '✓ Baue ' + need.label;
-    const pad = hills ? 0 : terrain.nearRadius / 2; // needs: the ring runs through the band just outside the edge
+    if (!rule) return;
     const p = placement.preview;
     ctx.save();
     ctx.setLineDash([12, 9]);
     ctx.lineDashOffset = -now * 12;
     ctx.strokeStyle = alpha(A.select, 0.8);
     ctx.lineWidth = 3 / z;
-    const forest = need?.circles === 'forests';
-    for (const c of circles) {
-      const [x, y, r0] = c;
-      const r = r0 + pad;
+    for (const c of terrain.hills) {
+      const [x, y, r] = c;
       if (Math.hypot(x, y) - r > buildRadius(state)) continue;
       // Taken hills stay quiet (one tower per hill is enough to read).
-      if (hills && state.slots.some(s => s.building && !s.building.ruined && s.kind !== 'wall' && hillGap([c], s.x, s.y) < 0)) continue;
-      if (forest) forestOutline(ctx, c, 1, 0, 0, pad); // NK-182: the ring follows the forest's bays
-      else if (hills) hillOutline(ctx, c); // NK-185: and the hill's ridge
-      else if (need?.circles === 'rocks') rockOutline(ctx, c, 1, 0, 0, pad); // NK-187: and the rock field's tongues
-      else oreOutline(ctx, c, 1, 0, 0, pad); // NK-188: and the gold vein's seam
+      if (state.slots.some(s => s.building && !s.building.ruined && s.kind !== 'wall' && hillGap([c], s.x, s.y) < 0)) continue;
+      hillOutline(ctx, c); // NK-185: the ring follows the hill's ridge
       ctx.stroke();
       if (x < sheetEdge && (!p || Math.hypot(p.x - x, p.y - y) > r)) {
-        drawBadge(x, y - r * 0.55, text, z, THEME.ui.text, alpha(THEME.ui.panel, 0.92));
+        drawBadge(x, y - r * 0.55, '▲ +' + rule.amount(terrain) + ' ' + rule.unit, z, THEME.ui.text, alpha(THEME.ui.panel, 0.92));
       }
     }
     ctx.restore();

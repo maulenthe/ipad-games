@@ -1,40 +1,71 @@
-// NK-126 "Vom Dorf zur Festung": what the next keep stage brings, and which mason builds it.
+// The keep in five stages (v0.154 "Vom Holzturm zur Festung"): what each opens, what the next one brings, and its settlers.
 import { CONFIG } from '../config.js';
-import { castleProjectLevel } from './campaign.js';
-import { castleArrowDamage, castleRange } from './council.js';
-import { buildingDef, buildCostOf, castleMaxHp, upgradeOptions } from './rules.js';
-import { buildRadius } from './terrain.js';
+import { pointOnPath } from './map.js';
 
-const hpFactorAt = (stage) => (stage ? buildingDef('mason', stage, stage > 1 ? 'keep' : null).castleHpFactor : 1);
+const K = CONFIG.castle;
 
-/** Before → after of the next keep stage, or null at the Festung. */
-export function keepForecast(state) {
-  const stage = castleProjectLevel(state);
-  const { stageIncome, stageDamage, stageRange, buildGrowth } = CONFIG.castle;
-  if (stage >= buildGrowth.length - 1) return null;
-  const step = (list) => list[stage + 1] - list[stage];
-  const hp = castleMaxHp(state);
-  return [
-    { label: 'Gold am Morgen', from: CONFIG.economy.castleIncome + stageIncome[stage], to: CONFIG.economy.castleIncome + stageIncome[stage + 1] },
-    { label: 'Schaden je Burgpfeil', from: castleArrowDamage(state), to: castleArrowDamage(state) + step(stageDamage) },
-    { label: 'Reichweite der Burg', from: castleRange(state), to: castleRange(state) + step(stageRange) },
-    { label: 'Burg-LP', from: hp, to: Math.round(hp * hpFactorAt(stage + 1) / hpFactorAt(stage)) },
-    { label: 'Baugebiet', from: buildRadius(state), to: buildRadius(state) + step(buildGrowth) },
-  ];
+/** Index of the keep's stage: 0 Holzturm … 4 Festung. */
+export function keepStage(state) {
+  return state.castle.stage;
 }
 
-/** The way to the next stage: build a mason, rebuild a ruined one, or Burgbau on a mason (slot id + cost). */
-export function keepStep(state) {
-  const masons = state.slots.filter(s => s.building?.type === 'mason');
-  const stage = castleProjectLevel(state);
-  if (stage >= CONFIG.castle.buildGrowth.length - 1) return { kind: 'done' };
-  if (!masons.some(s => !s.building.ruined)) {
-    const ruin = masons[0];
-    return ruin ? { kind: 'rebuild', slot: ruin.id } : { kind: 'build', cost: buildCostOf(state, 'mason') };
+export function stageDef(state) {
+  return K.stages[state.castle.stage];
+}
+
+/** The stage index that opens `id` (see CONFIG.castle.unlocks); 0 when nothing opens it. */
+export function unlockStage(id) {
+  return Math.max(0, K.stages.findIndex(s => s.unlock === id));
+}
+
+export function hasUnlock(state, id) {
+  return state.castle.stage >= unlockStage(id);
+}
+
+/** Why this building cannot be built yet, or null. A building without its own unlock is open from the start. */
+export function closedReason(state, type) {
+  const at = K.stages.findIndex(s => s.unlock === type);
+  return state.castle.stage < at ? `${CONFIG.buildings[type].name}: erst ab ${K.stages[at].name}.` : null;
+}
+
+/** Why this upgrade is closed, or null: stone walls and the master level wait for the keep. */
+export function upgradeClosed(state, type, level, path) {
+  const id = level >= 3 ? 'master' : type === 'palisade' && path === 'stone' ? 'stone' : null;
+  return !id || hasUnlock(state, id) ? null : 'Erst ab ' + K.stages[unlockStage(id)].name;
+}
+
+/** The next stage, or null at the Festung: { stage, name, cost, unlock, income, hp } – income and hp are what it adds. */
+export function nextStage(state) {
+  const now = stageDef(state);
+  const next = K.stages[state.castle.stage + 1];
+  if (!next) return null;
+  return { stage: state.castle.stage + 1, name: next.name, cost: next.cost, unlock: K.unlocks[next.unlock],
+    income: next.income - now.income, hp: Math.round(K.hp * next.hp) - Math.round(K.hp * now.hp) };
+}
+
+/** Distance from (x, y) to the nearest road (sampled). */
+function roadDistance(state, x, y) {
+  let best = Infinity;
+  for (const path of state.paths) {
+    for (let d = path.length; d > path.length - 520 && d > 0; d -= 20) {
+      const p = pointOnPath(path, d);
+      best = Math.min(best, Math.hypot(p.x - x, p.y - y));
+    }
   }
-  for (const slot of masons) {
-    const option = upgradeOptions(state, slot.building).find(o => o.path === 'keep');
-    if (option && option.level === stage + 1) return { kind: 'upgrade', slot: slot.id, cost: option.cost };
+  return best;
+}
+
+/** A quiet place for a settlers' building: off the roads, as near to the keep as its ground allows. `free(x, y)` = may it stand here?
+ * Looks for a place with full distance to the roads first, then with less. Null when the village is full. */
+export function settlerSite(state, free, reach) {
+  const { roadGap, near, step } = CONFIG.settlers;
+  for (const gap of [roadGap, roadGap * 0.6]) {
+    for (let r = near; r <= reach; r += step) {
+      for (let a = 0; a < 28; a++) {
+        const x = Math.round(Math.cos(a / 28 * Math.PI * 2 + r) * r); const y = Math.round(Math.sin(a / 28 * Math.PI * 2 + r) * r);
+        if (roadDistance(state, x, y) >= gap && free(x, y)) return { x, y };
+      }
+    }
   }
-  return { kind: 'blocked' }; // every mason builds walls (Mauerwerk)
+  return null;
 }

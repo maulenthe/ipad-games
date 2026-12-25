@@ -1,24 +1,11 @@
 import { buildingDef, isRoadBarrier } from './rules.js';
 import { CONFIG } from '../config.js';
-import { isVanguard } from './waves.js';
-import { plunderSummary } from './plunder.js';
 import { detourCorner } from './detour.js';
 
 export function openNightReport(state, elapsed = 0) {
   return { startKills: state.stats.kills, startLost: state.stats.lost,
     startTroopsLost: state.stats.troopsLost ?? 0, elapsed, roads: {}, buildingHits: {}, buildingHitsPartial: false, breaches: [],
-    trapsPrepared: state.slots.filter(({ building }) => building?.type === 'fireTrap' && !building.ruined).length,
-    trapTriggers: 0, trapHits: 0, trapKills: 0, detours: 0, detourWalls: {}, retreated: [], plunder: [], recovered: 0 };
-}
-
-/** QA 09.12.: a vanguard raids, it does not conquer. It never takes the keep below `1 - CONFIG.nights.vanguardRaid`
- * of its HP; the hit that reaches this mark makes the whole vanguard of that road flee (`retreated`). Returns the damage this hit may do. */
-export function raidHit(state, pathId, damage) {
-  if (!isVanguard(state, pathId)) return damage;
-  const left = Math.max(0, state.castle.hp - (1 - CONFIG.nights.vanguardRaid) * state.castle.maxHp);
-  const retreated = state.nightReport.retreated ??= [];
-  if (damage >= left && !retreated.includes(pathId)) retreated.push(pathId);
-  return Math.min(damage, left);
+    detours: 0, detourWalls: {} };
 }
 
 export function noteDamage(state, pathId, damage, slotId = null) {
@@ -72,7 +59,7 @@ export function recordNightReport(state, incomeSources = null) {
   if (state.campaign === 'endless') {
     const history = state.castleHistory;
     history.push(castleReportEntry(report));
-    if (history.length > CONFIG.nights.endless.reportNights) history.shift();
+    if (history.length > CONFIG.nights.reportNights) history.shift();
   }
 }
 
@@ -115,26 +102,7 @@ function finishNightReport(state, incomeSources) {
     walkedAround: log.detours ?? 0,
     guardShots: log.guardShots ?? 0, // NK 3.0 point 4: arrows from the gates of a closed ring
     detourAt: detourSpot(state, log.detourWalls),
-    trapsPrepared: log.trapsPrepared, trapTriggers: log.trapTriggers, trapHits: log.trapHits, trapKills: log.trapKills,
     strongest, damage: Math.round(damage),
     damagedBuildings: damagedBuildings(state), buildingHitsPartial: log.buildingHitsPartial,
-    vanguard: vanguardReport(state),
-    plunder: plunderSummary(state),
   };
-}
-
-/** QA 09.12.: the first night of a road sends a vanguard. The report says what it did on that road
- * (enemies, damage to keep and buildings); `tomorrow` (full strength) is added in the morning once the next night is planned.
- * With two vanguards in one night it names the one that hurt most. */
-function vanguardReport(state) {
-  const { roads, buildingHits } = state.nightReport;
-  const attack = state.wave.attacks.filter(a => isVanguard(state, a.pathId))
-    .sort((a, b) => (roads[b.pathId] ?? 0) - (roads[a.pathId] ?? 0))[0];
-  if (!attack) return null;
-  const path = state.paths[attack.pathId];
-  let buildings = 0;
-  for (const hits of Object.values(buildingHits)) buildings += hits[path.id] ?? 0;
-  return { pathId: path.id, name: path.name, enemies: Object.values(attack.counts).reduce((a, b) => a + b, 0),
-    keep: Math.round((roads[path.id] ?? 0) - buildings), buildings: Math.round(buildings), tomorrow: 0,
-    fled: state.nightReport.retreated?.includes(path.id) ?? false };
 }

@@ -13,7 +13,7 @@ const TAU = Math.PI * 2;
 
 /** Beyond this distance from the keep nobody ever builds: the wolf tracks run only there. */
 export function frostOutside(T) {
-  return T.buildRadius + CONFIG.castle.buildGrowth.at(-1) + THEME.frost.villageMargin;
+  return T.buildRadius + CONFIG.castle.stages.at(-1).ground + THEME.frost.villageMargin;
 }
 
 /** Where the wind leaves snow: one spot [x, y, r, kind] behind each obstacle (forest clumps, hills, the keep), on its lee side. */
