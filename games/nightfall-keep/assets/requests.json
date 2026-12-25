@@ -46,5 +46,35 @@
     "prompt": "Variante des kleinen Dorfhauses (gleiche Ansicht, gleiches Licht und gleiche Größe wie village-house): ein schmales, etwas höheres Fachwerkhaus mit steilem graublauem Holzschindeldach, einem Erker mit goldgelbem Fenster, einem Holzstapel an der Seitenwand und einem kleinen Vordach über der Tür. Genau ein Haus, sonst nichts: kein Boden, keine Bäume, keine Figuren.",
     "size": "1024x1024",
     "background": "transparent"
+  },
+  {
+    "name": "keep-stage-1",
+    "prompt": "Eine von fünf Ausbaustufen desselben Bergfrieds, alle in genau derselben schrägen Draufsicht von vorn (Tor unten in der Mitte), gleiches weiches Licht von oben links, gleicher Bilderbuch-Stil. Stufe 1 von 5, Holzturm: ein einzelner schmaler hölzerner Wachturm auf vier dicken Pfosten mit Leiter, kleiner Plattform mit Geländer und spitzem Strohdach, ein kleiner roter Wimpel. Bescheiden und schlank, kein Zaun, kein Stein. Genau ein Bauwerk, vollständig im Bild, ohne Boden, ohne Gras, ohne Bäume, ohne Figuren.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "keep-stage-2",
+    "prompt": "Eine von fünf Ausbaustufen desselben Bergfrieds, alle in genau derselben schrägen Draufsicht von vorn (Tor unten in der Mitte), gleiches weiches Licht von oben links, gleicher Bilderbuch-Stil. Stufe 2 von 5, Palisadenburg: ein breiterer quadratischer Holzturm mit Schindeldach auf einem niedrigen Erdhügel, umgeben von einem runden Ring aus angespitzten Holzpfählen mit einem hölzernen Tor vorn, zwei rote Wimpel. Alles aus Holz. Genau ein Bauwerk, vollständig im Bild, ohne Boden, ohne Gras, ohne Bäume, ohne Figuren.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "keep-stage-3",
+    "prompt": "Eine von fünf Ausbaustufen desselben Bergfrieds, alle in genau derselben schrägen Draufsicht von vorn (Tor unten in der Mitte), gleiches weiches Licht von oben links, gleicher Bilderbuch-Stil. Stufe 3 von 5, Steinturm: ein hoher runder Turm aus hellem Naturstein mit Zinnen und terrakottarotem Kegeldach, zwei goldgelb leuchtende Fenster, am Fuß eine niedrige runde Steinmauer mit Holztor, eine große rote Fahne. Genau ein Bauwerk, vollständig im Bild, ohne Boden, ohne Gras, ohne Bäume, ohne Figuren.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "keep-stage-4",
+    "prompt": "Eine von fünf Ausbaustufen desselben Bergfrieds, alle in genau derselben schrägen Draufsicht von vorn (Tor unten in der Mitte), gleiches weiches Licht von oben links, gleicher Bilderbuch-Stil. Stufe 4 von 5, Burg: ein hoher quadratischer Hauptturm aus hellem Stein mit steilem terrakottarotem Dach, davor eine Ringmauer mit Zinnen und zwei runden Ecktürmen mit roten Kegeldächern, Torhaus mit Fallgitter, viele goldgelbe Fenster, drei rote Fahnen. Genau ein Bauwerk, vollständig im Bild, ohne Boden, ohne Gras, ohne Bäume, ohne Figuren.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "keep-stage-5",
+    "prompt": "Eine von fünf Ausbaustufen desselben Bergfrieds, alle in genau derselben schrägen Draufsicht von vorn (Tor unten in der Mitte), gleiches weiches Licht von oben links, gleicher Bilderbuch-Stil. Stufe 5 von 5, Festung: eine mächtige, breite Festung mit doppelter Ringmauer aus hellem Stein, vier hohen runden Ecktürmen und einem sehr hohen Hauptturm mit goldener Dachspitze, großes Torhaus mit zwei Türmen, viele goldgelbe Fenster, fünf rot-goldene Fahnen. Deutlich größer und prächtiger als alle Stufen davor. Genau ein Bauwerk, vollständig im Bild, ohne Boden, ohne Gras, ohne Bäume, ohne Figuren.",
+    "size": "1024x1024",
+    "background": "transparent"
   }
 ]
