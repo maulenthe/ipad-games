@@ -1,6 +1,6 @@
 # Ricochet Grid – Vision (verbindlich)
 
-Stand 25.12.2026 (v0.16). Vorgabe von Mauritz nach v0.15: „Ich dachte mehr an Brotato.“ Diese Datei ersetzt alle früheren Fassungen. Offene Details entscheidet der RG-Lead in ihrem Sinn.
+Stand 26.12.2026 (v0.17, testreif für TestFlight). Vorgabe von Mauritz nach v0.15: „Ich dachte mehr an Brotato.“ Diese Datei ersetzt alle früheren Fassungen. Offene Details entscheidet der RG-Lead in ihrem Sinn. Der Stand der Testreife steht in `RELEASE.md`.
 
 ## Das Spiel in einem Satz
 
@@ -21,12 +21,24 @@ Kein Dauer-Fortschritt über Partien außer den vorhandenen Kernen und Gefahr-St
 - **20 Wellen, 20 bis 60 Sekunden**, sichtbarer Countdown, zusammen etwa 12 Minuten im Feld, mit Shop etwa 15. Welle 10 und 20: Boss.
 - „Spielen“ führt direkt ins Feld. Die Welle endet mit der Zeit; fällt der Boss, endet sie sofort. Restliche Gegner zerfallen, liegendes Licht wird eingesammelt.
 - Jede Welle beginnt mit vollem Leben. Danach Shop, dann „Welle n“.
-- Pause jederzeit, Autosave vor jeder Welle.
-- Erste Partie: drei Sätze (ziehen, Licht sammeln, Karte antippen). Die erste Welle wartet auf den Finger.
+- Pause jederzeit, Autosave vor jeder Welle. Geht die App in den Hintergrund, pausiert die Welle und der Ton schweigt.
+- **Menü** (Pause-Zeichen oben rechts, in Welle und Shop): Weiter, So spielst du, Ton, Einführung, Neu starten, Zum Titel, Version. Neustart und Einführung fragen nach.
+- **So spielst du** (Titel und Menü): fünf Karten mit bewegtem Bild (Ziel, Steuerung, Licht und Shop, Gefahren, drei Tipps) und ein Nachschlagen mit jeder Einheit, jedem Gegenstand, Gegner, Wert und Zeichen. Alle Zahlen kommen aus `config.js`.
+
+## Einführung (nur die allererste Partie; im Menü neu startbar, jederzeit überspringbar)
+
+Die Schritte sind Daten in `CONFIG.guide.steps`, die Sätze stehen in `texts.js`, die Logik in `guide.js`. Immer ein Satz, am Ding selbst:
+1. Ziel („Du bist der Kern: Überlebe 20 Wellen“, Ring am Kern), dann die erste Handlung: Ein Finger zeigt das Ziehen, die Welle wartet darauf.
+2. Wirkung: Der Läufer kämpft von selbst. Licht bekommt einen Ring. In den letzten 6 Sekunden leuchtet die Uhr.
+3. Kaufen: Ein Finger tippt auf eine bezahlbare Karte, dann auf „Kaufen“, dann auf „Welle 2 starten“. Vor dem ersten Kauf startet die Welle nicht.
+4. Gefahr: In Welle 2 bekommen die Kreuze einen Ring, danach leuchtet das Leben („Bei 0 ist die Partie vorbei“).
+- Nach 8 Sekunden ohne die verlangte Handlung zeigt sich der Schritt noch einmal deutlicher.
+- Die Partie verzeiht: Welle 1 ist nicht verlierbar, ihr Licht verlischt nicht und sie bringt mindestens 15 Licht. Bis Welle 5 kosten Treffer 30 % weniger.
+- Danach wird jede neue Gegner-Art beim ersten Auftreten einmal benannt, ebenso Zinsen und der zweite Stern.
 
 ## Kern
 
-- 100 Leben, 300 px/s. Eine Berührung oder Kugel kostet Leben, danach 0,7 s unverwundbar; der Treffer wirft die Gegner in der Nähe zurück.
+- 100 Leben (Prisma 115), 300 px/s. Eine Berührung oder Kugel kostet Leben, danach 0,7 s geschützt (blasser Kern, ein Ring läuft ab); der Treffer wirft die Gegner in der Nähe zurück.
 - Licht im Sammelradius fliegt zum Kern. Liegen gelassenes Licht verlischt nach 9 Sekunden (die letzten 2,5 blinkt es).
 - Der Stick erscheint unter dem Finger. Ein zweiter Finger ändert nichts. Läuft der Kern unter den Finger, zeigt ihn ein Ring.
 
@@ -46,8 +58,8 @@ Kein Dauer-Fortschritt über Partien außer den vorhandenen Kernen und Gefahr-St
 ## Shop
 
 - Vier Karten, immer mindestens eine Einheit und ein Gegenstand, alle verschieden. Bei vollen Plätzen nur Sterne für eigene Einheiten.
-- **Ein Tipp wählt**, der Knopf auf der Karte kauft. „Neu“ mischt (2 Licht, dann je 1 mehr). Eigene Einheit antippen: verkaufen (halber Preis).
-- **Sechs Werte:** Leben, Schaden, Einheiten-Tempo (fliegen und feuern), Lauftempo, Sammelradius, Rüstung (zieht ihre Zahl von jedem Treffer ab).
+- **Ein Tipp wählt**, der Knopf auf der Karte kauft. Eine gewählte Einheit zeigt ihren Platz auf dem Brett, ein Gegenstand seine Werte vorher → nachher. Zu teuer: Der Knopf nennt, wie viel Licht fehlt. „Neue Karten“ mischt (2 Licht, dann je 1 mehr). Eigene Einheit antippen: Was sie ist, was sie kann, verkaufen (halber Preis).
+- **Sechs Werte:** Leben, Schaden, Einheiten-Tempo (fliegen und feuern), Lauftempo, Sammelradius, Rüstung (zieht ihre Zahl von jedem Treffer ab). Jeder Wert hat eine Untergrenze (`CONFIG.values`); die Liste zeigt genau die Zahl, mit der die Simulation rechnet.
 - **12 Gegenstände** mit ein oder zwei klaren Werten. Wer mehr gibt, nimmt auch etwas („+30 % Schaden, −15 Leben“).
 - Höchstens 40 Wörter. Alles passt bei 1180 × 660, 1180 × 820, 1366 × 1024 und iPhone quer.
 - Licht ist die einzige Währung. Gespartes Licht bringt still Zinsen (1 je 10, höchstens 5).
@@ -67,12 +79,12 @@ Orange bis Rot. Sie kommen vom Rand und aus dem Feld, immer 0,85 s vorher angek�
 
 ## Kerne und Gefahr
 
-Sechs Kerne (Prisma, Magnet frei; Pendel, Bankhaus, Spiegel, Glutkern über Erfolge) und Gefahr 0–5 wie bisher.
+Sechs Kerne (Prisma, Magnet frei; Pendel, Bankhaus, Spiegel, Glutkern über Erfolge) und Gefahr 0–5. Prisma ist der Kern für Neulinge: +15 Leben, kein Nachteil. Mit dem guten Bot gewinnt jeder Kern ein Fünftel bis ein Drittel seiner Partien, Prisma am oberen Rand (Messung in `RELEASE.md`).
 
 ## Schranken als Bot-Tests
 
-Stehen bleiben fällt in Welle 2–4. Ausweichen ohne Kauf fällt bis Welle 9. Der gute Bot gewinnt 8–14 von 32, auf Gefahr 5 (fast) nie.
+Stehen bleiben fällt in Welle 2–4. Ausweichen ohne Kauf fällt bis Welle 9. Der gute Bot gewinnt 8–14 von 32, auf Gefahr 5 (fast) nie. Kein Kern ist hoffnungslos oder ein Selbstläufer (1–11 von 16).
 
 ## Technik
 
-Deterministische Sim mit 60 Hz in `src/sim/`, Zufall nur über `engine/rng.js`, alles über `applyAction` (`move` = Zug des Fingers). Feste Pools, keine Allokation je Frame, 60 FPS am iPad. Glühen über Sprites und `lighter`, kein `shadowBlur` in der Schleife. Während der Spieler läuft, bleibt das Bild nie stehen.
+Deterministische Sim mit 60 Hz in `src/sim/`, Zufall nur über `engine/rng.js`, alles über `applyAction` (`move` = Zug des Fingers). Alle Spieltexte stehen in `src/texts.js` (Zahlen aus `config.js`), kein Wort in `config.js` oder `ui.js`. Ein Spielstand wird beim Laden geprüft; ist er defekt, lädt das Backup, sonst beginnt eine neue Partie. Feste Pools, keine Allokation je Frame, 60 FPS am iPad. Glühen über Sprites und `lighter`, kein `shadowBlur` in der Schleife. Während der Spieler läuft, bleibt das Bild nie stehen.

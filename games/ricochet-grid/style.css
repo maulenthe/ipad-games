@@ -1,9 +1,10 @@
-/* Ricochet Grid – "Licht auf Glas" (ART.md). Colours mirror src/theme.js. */
+/* Ricochet Grid – "Licht auf Glas" (ART.md). Colours mirror src/theme.js.
+   Type: nothing under 13 px, running text 15 px, numbers of the HUD from 17 px. Tap targets from 44 px, 8 px apart. */
 :root {
   --void: #04060b; --void-2: #0a101a; --grid: #0f1d2e; --grid-hi: #1a3552;
   --ion: #5cf2ff; --ion-hot: #eaffff; --ion-dim: #1f6f80;
   --ember: #ff7a1a; --ember-hot: #ffd9a8; --rose: #ff2e7e; --volt: #ffd75e;
-  --ink: #cfe9f2; --ink-dim: #6f8a99;
+  --ink: #cfe9f2; --ink-dim: #7d98a7;
   /* One colour per unit type (same as THEME.unit). */
   --u-runner: #35e2ff; --u-orbiter: #4dff88; --u-gunner: #5b8cff; --u-shuttle: #9dff2e; --u-tracer: #a865ff; --u-pulsar: #f58bff; --u-weaver: #f1f6ff; --u-anchor: #16cfa6;
   --font: "Avenir Next", "Futura", "Helvetica Neue", system-ui, sans-serif;
@@ -11,25 +12,28 @@
   --ease-out: cubic-bezier(.2, .8, .2, 1);
   --ease-move: cubic-bezier(.77, 0, .175, 1);
   --line: rgba(92, 242, 255, .35);
+  /* Safe areas (notch, home bar): the DOM layer keeps clear of them, the field fills the glass. */
+  --sa-t: env(safe-area-inset-top, 0px); --sa-r: env(safe-area-inset-right, 0px); --sa-b: env(safe-area-inset-bottom, 0px); --sa-l: env(safe-area-inset-left, 0px);
 }
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; overflow: hidden; background: var(--void); color: var(--ink); font: 400 15px/1.3 var(--font);
-  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; overscroll-behavior: none; }
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
 #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
-/* The DOM layer covers the whole window; the field sits in its middle (main.js knows where). */
-#ui { position: fixed; inset: 0; pointer-events: none; }
+/* The DOM layer covers the window inside the safe areas; the field sits in its middle (main.js knows where). */
+#ui { position: fixed; top: var(--sa-t); right: var(--sa-r); bottom: var(--sa-b); left: var(--sa-l); pointer-events: none; }
 #ui > * { pointer-events: auto; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 [hidden] { display: none !important; }
 
 .label { font-size: 13px; letter-spacing: .02em; color: var(--ink-dim); white-space: nowrap; }
 /* Versalien only where a small label names a big number (HUD, wave banner, end figures) – and in the title. */
-.stat .label, .banner .label { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; }
-.label b { font-weight: 500; color: var(--ink); }
+.stat .label, .banner .label { letter-spacing: .14em; text-transform: uppercase; }
 .num { font-family: var(--num); font-variant-numeric: tabular-nums; font-weight: 300; }
+/* The sign of light: a small diamond before every amount of it (prices, purse, HUD). */
+.lt { display: inline-block; width: .44em; height: .44em; margin: 0 .42em 0 .16em; border: .1em solid currentColor; transform: rotate(45deg) skew(-12deg, -12deg); vertical-align: .16em; }
 
 /* Bevelled glass: two cut corners, hairline, one short accent line top left. */
-.panel { --b: 10px; position: relative; background-color: rgba(10, 16, 26, .78);
+.panel { --b: 10px; position: relative; background-color: rgba(10, 16, 26, .86);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid var(--line);
   background-image:
     linear-gradient(135deg, transparent calc(var(--b) * .7071 - .5px), var(--line) calc(var(--b) * .7071 - .5px), var(--line) calc(var(--b) * .7071 + 1px), transparent calc(var(--b) * .7071 + 1px)),
@@ -37,7 +41,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   clip-path: polygon(var(--b) 0, 100% 0, 100% calc(100% - var(--b)), calc(100% - var(--b)) 100%, 0 100%, 0 var(--b)); }
 .panel::before { content: ""; position: absolute; top: -1px; left: calc(var(--b) + 2px); width: 24px; height: 2px; background: var(--ion); }
 
-.btn { --b: 6px; --line: var(--ion); min-height: 44px; padding: 0 16px; display: flex; align-items: center; justify-content: center; gap: 10px;
+.btn { --b: 6px; --line: var(--ion); min-height: 44px; padding: 0 16px; display: flex; align-items: center; justify-content: center; gap: 8px;
   color: var(--ion); font-size: 15px; font-weight: 500; letter-spacing: .02em; white-space: nowrap;
   border: 1px solid var(--ion);
   background-image:
@@ -49,184 +53,202 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .btn .num { font-size: 18px; font-weight: 400; letter-spacing: 0; color: var(--volt); }
 .btn:active .num { color: var(--void); }
 .btn.off { --line: var(--ion-dim); border-color: var(--ion-dim); color: var(--ink-dim); }
-.btn.off .num { color: var(--ink-dim); text-decoration: line-through; }
-.btn.main { background: var(--ion-hot); color: var(--void); border-color: var(--ion-hot); min-height: 56px; font-size: 16px; }
-.btn.main:active { background: var(--ion); }
+.btn.off .num { color: var(--ink-dim); }
+.btn.main { background-color: var(--ion-hot); color: var(--void); border-color: var(--ion-hot); min-height: 56px; font-size: 17px; }
+.btn.main:active { background-color: var(--ion); }
 .btn.main .num { color: var(--void); }
+.btn.main.off { --line: var(--ion-dim); background-color: transparent; border-color: var(--ion-dim); color: var(--ink-dim); }
+.btn.main.off .num { color: var(--ink-dim); }
+.btn.small { --line: var(--ion-dim); border-color: var(--ion-dim); padding: 0 14px; }
+.btn.on { --line: var(--ion-hot); border-color: var(--ion-hot); color: var(--ion-hot); background-color: rgba(92, 242, 255, .12); }
+.btn.gone { visibility: hidden; }
 /* The main button breathes: a contour that fades out and back (opacity only). */
 .pulse { position: relative; }
 .pulse::after { content: ""; position: absolute; inset: -5px; border: 1px solid var(--ion-hot); pointer-events: none;
   clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px); animation: pulse 2s ease-in-out infinite; }
 @keyframes pulse { 0%, 100% { opacity: 0; } 50% { opacity: .7; } }
 
-/* HUD in a wave: life left, the clock in the middle, light right. Nothing here takes a touch except sound and pause. */
-.hud { position: absolute; left: 0; right: 0; top: 0; padding: 16px 24px; display: grid; grid-template-columns: 1fr auto 1fr; pointer-events: none !important; transition: opacity 160ms var(--ease-out); }
+/* HUD in a wave: life left, the clock in the middle, light right, the menu in the corner. Only the menu takes a touch. */
+.hud { position: absolute; left: 0; right: 0; top: 0; padding: 16px 80px 0 24px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; pointer-events: none !important; transition: opacity 160ms var(--ease-out); }
 .hud.shy { opacity: .3; }
 .stat { display: flex; flex-direction: column; gap: 2px; }
 .stat .num { font-size: 40px; line-height: 1; color: var(--ink); }
-.stat .num i { font-style: normal; font-size: 18px; color: var(--ink-dim); margin-left: 4px; }
+.stat .num b { font-weight: inherit; }
+.stat .num i:not(.lt) { font-style: normal; font-size: 18px; color: var(--ink-dim); margin-left: 4px; }
 .bar { width: 168px; height: 6px; background: var(--grid-hi); margin-top: 6px; }
 .bar i { display: block; height: 100%; background: var(--ion); transform-origin: left; transition: transform 160ms var(--ease-out); }
 .hud.low .stat-life .num { color: var(--ember); } .hud.low .bar i { background: var(--ember); }
-.stat-time { align-items: center; }
+.stat-time { align-items: center; margin-left: 56px; }
 .stat-time .num { font-size: 56px; color: var(--ion-hot); }
 .stat-time .num.last { color: var(--volt); }
-.stat-time .num.beat { animation: beat 320ms var(--ease-out); }
+.stat-time .num.beat b { display: inline-block; animation: beat 320ms var(--ease-out); }
 @keyframes beat { from { transform: scale(1.28); } }
-.stat-light { align-items: flex-end; }
+.stat-life { justify-self: start; }
+.stat-light { align-items: flex-end; justify-self: end; }
 .stat-light .num { color: var(--volt); transition: transform 160ms var(--ease-out); transform-origin: right; }
 .stat-light .num.up { transform: scale(1.16); transition-duration: 0ms; }
+.stat-light .lt { font-size: 28px; }
+/* Guided run: the step points at the clock or at the life. */
+.hud.mark-clock .stat-time, .hud.mark-life .stat-life { outline: 2px solid var(--ion-hot); outline-offset: 8px; animation: mark 1.2s ease-in-out infinite; }
+.hud.mark-clock, .hud.mark-life { opacity: 1; }
+@keyframes mark { 50% { outline-color: transparent; } }
 
-/* Two quiet signs beside the light counter: pause and sound. High up, away from the thumbs. */
-.sound, .pause { position: absolute; top: 16px; width: 44px; height: 44px; padding: 10px; color: var(--ink-dim); }
-.sound { right: 172px; } .pause { right: 124px; display: grid; place-items: center; }
-.in-shop .sound { top: 14px; right: 14px; }
-.sound svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.sound .cross, .sound.muted .wave { display: none; }
-.sound.muted .cross { display: inline; }
-.sound:active, .pause:active { color: var(--ion-hot); transform: scale(.94); }
-.bars { width: 12px; height: 18px; border-left: 3px solid currentColor; border-right: 3px solid currentColor; }
+/* The menu: one quiet sign in the corner, high up, away from the thumbs. */
+.menu-btn { position: absolute; top: 12px; right: 16px; width: 48px; height: 48px; display: grid; place-items: center; color: var(--ink-dim); }
+.menu-btn:active { color: var(--ion-hot); transform: scale(.94); }
+.bars { width: 14px; height: 20px; border-left: 4px solid currentColor; border-right: 4px solid currentColor; }
+.in-shop .menu-btn { top: 14px; }
 
 /* Shop: a whole screen. Four cards on top; below them your units, your six values and the way into the next wave. */
 .shop { position: absolute; inset: 0; margin: 0 auto; max-width: 1240px; padding: 16px 24px 20px; display: grid; grid-template-rows: 44px minmax(0, 1fr) auto; gap: 16px;
   transition: opacity 200ms var(--ease-out), transform 260ms var(--ease-out); }
-.shop::before { content: ""; position: fixed; inset: 0; background: rgba(4, 6, 11, .78); z-index: -1; }
+.shop::before, .overlay.dim::before { content: ""; position: fixed; inset: 0; background: rgba(4, 6, 11, .78); z-index: -1; }
 .shop.away { opacity: 0; transform: translateY(16px); pointer-events: none; visibility: hidden; transition-duration: 120ms; }
-.shop header { display: flex; align-items: center; gap: 24px; padding-right: 48px; }
-.shop h2 { font-size: 24px; font-weight: 400; color: var(--ion-hot); }
-.got { color: var(--ink-dim); font-size: 15px; display: flex; gap: 16px; align-items: baseline; }
+.shop header { display: flex; align-items: center; gap: 24px; padding-right: 60px; min-width: 0; }
+.shop h2 { font-size: 24px; font-weight: 400; color: var(--ion-hot); white-space: nowrap; }
+.got { color: var(--ink-dim); font-size: 15px; display: flex; gap: 16px; align-items: baseline; white-space: nowrap; }
 .got b { font-size: 20px; font-weight: 400; color: var(--volt); }
-.purse { margin-left: auto; display: flex; align-items: center; gap: 12px; }
-.purse i { width: 13px; height: 13px; border: 2px solid var(--volt); transform: rotate(45deg) skew(-12deg, -12deg); }
-.purse b { font-size: 40px; line-height: 1; font-weight: 300; color: var(--volt); }
+.shop header .reroll { margin-left: auto; }
+.purse { display: flex; align-items: center; color: var(--volt); white-space: nowrap; }
+.purse .lt { font-size: 30px; }
+.purse b { font-size: 40px; line-height: 1; font-weight: 300; }
 
 .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-content: center; grid-auto-rows: minmax(0, 340px); min-height: 0; }
 .card { --b: 14px; --unit: var(--ion); --line: var(--ion-dim); min-width: 0; padding: 0 16px 16px; display: flex; flex-direction: column; position: relative; cursor: pointer; overflow: hidden;
-  border: 1px solid var(--line); background-color: rgba(10, 16, 26, .82);
+  border: 1px solid var(--line); background-color: rgba(10, 16, 26, .86);
   background-image:
     linear-gradient(135deg, transparent calc(var(--b) * .7071 - .5px), var(--line) calc(var(--b) * .7071 - .5px), var(--line) calc(var(--b) * .7071 + 1px), transparent calc(var(--b) * .7071 + 1px)),
     linear-gradient(315deg, transparent calc(var(--b) * .7071 - .5px), var(--line) calc(var(--b) * .7071 - .5px), var(--line) calc(var(--b) * .7071 + 1px), transparent calc(var(--b) * .7071 + 1px));
   clip-path: polygon(var(--b) 0, 100% 0, 100% calc(100% - var(--b)), calc(100% - var(--b)) 100%, 0 100%, 0 var(--b));
   transition: transform 120ms var(--ease-out); }
 .card:active { transform: scale(.98); }
-.card.sel { --line: var(--ion-hot); background-color: rgba(26, 53, 82, .7); }
+.card.sel { --line: var(--ion-hot); background-color: rgba(14, 30, 48, .94); }
 .card .mini { flex: 1 1 0; min-height: 0; width: calc(100% + 32px); margin: 0 -16px 12px; background: rgba(4, 6, 11, .8); border-bottom: 2px solid var(--unit); }
 .card.item .mini { display: grid; place-items: center; border-bottom-color: var(--grid-hi); }
-.card.item .mini img { width: 88px; height: 88px; }
+.card.item .mini img { width: 88px; height: 88px; max-height: 90%; object-fit: contain; }
 .card h3 { font-size: 19px; font-weight: 500; color: var(--unit); white-space: nowrap; }
 .card.item h3 { color: var(--ink); }
 .stars { font-size: 14px; letter-spacing: .02em; }
 .card p { font-size: 15px; line-height: 1.3; color: var(--ink); margin-top: 4px; }
 .card .fact { color: var(--ink-dim); } .card .fact b, .card .fact s { font-family: var(--num); font-size: 18px; font-weight: 400; }
+.card.sel .fact { color: var(--ink); }
 .card .fact b { color: var(--ion-hot); }
 .card .fx { font-size: 17px; color: var(--ion-hot); } .card .fx.bad { color: var(--ember); }
 .card p.warn { color: var(--ember); }
-s { text-decoration: none; opacity: .6; } s::after { content: " →"; }
+/* Before → after: the old value steps back, an arrow leads to the new one. */
+s { text-decoration: none; color: var(--ink-dim); } s::after { content: " →"; }
 .price { margin-top: 8px; height: 48px; display: flex; align-items: center; font: 300 30px/1 var(--num); font-variant-numeric: tabular-nums; color: var(--volt); }
-.card.poor .price { color: var(--ink-dim); text-decoration: line-through; text-decoration-thickness: 1px; }
+.card.poor .price { color: var(--ink-dim); }
 .card.poor:not(.sel) .mini, .card.blocked .mini { opacity: .55; }
 .card.sold { --line: var(--grid-hi); pointer-events: none; background-color: transparent; }
 .card.sold > * { visibility: hidden; }
-.btn.buy { margin-top: 8px; min-height: 48px; font-size: 17px; }
+.btn.buy { margin-top: 8px; min-height: 48px; font-size: 17px; padding: 0 8px; }
 .btn.buy .num { font-size: 22px; }
-.btn.main.off { --line: var(--ion-dim); background-color: transparent; border-color: var(--ion-dim); color: var(--ink-dim); }
-.btn.main.off .num { color: var(--ink-dim); }
 .shop.fresh .card { animation: card-in 180ms var(--ease-out) backwards; }
 .shop.fresh .card:nth-child(2) { animation-delay: 40ms; }
 .shop.fresh .card:nth-child(3) { animation-delay: 80ms; }
 .shop.fresh .card:nth-child(4) { animation-delay: 120ms; }
 @keyframes card-in { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+.cards.deny .card:not(.sold) { animation: nudge 220ms var(--ease-out); }
 .ghost { position: fixed; z-index: 5; pointer-events: none; margin: 0; transition: transform 220ms var(--ease-move), opacity 220ms var(--ease-move); transform-origin: 0 0; }
 
-.shop footer { --b: 12px; padding: 16px; display: grid; grid-template-columns: auto minmax(0, 1fr) 236px; gap: 32px; min-height: 162px; }
-.squad { position: relative; }
+.shop footer { --b: 12px; padding: 16px; display: grid; grid-template-columns: auto minmax(0, 1fr) 228px; gap: 28px; min-height: 162px; }
 .slots { display: grid; grid-template-columns: repeat(3, 60px); gap: 8px; }
 .slot { --b: 6px; width: 60px; height: 60px; border: 1px solid rgba(26, 53, 82, .7); display: grid; place-items: center; position: relative;
   clip-path: polygon(var(--b) 0, 100% 0, 100% calc(100% - var(--b)), calc(100% - var(--b)) 100%, 0 100%, 0 var(--b)); }
-.slot img { width: 44px; height: 44px; margin-top: -10px; }
-.slot .stars { position: absolute; bottom: 4px; font-size: 10px; color: var(--unit); }
+.slot img { width: 40px; height: 40px; margin-top: -14px; }
+.slot .stars { position: absolute; left: 0; right: 0; bottom: 2px; text-align: center; font-size: 13px; line-height: 1; letter-spacing: -.16em; color: var(--unit); }
 .slot.full { border-color: var(--ion-dim); }
 .slot.sel { border-color: var(--unit); background: rgba(92, 242, 255, .1); }
+/* A chosen card shows where it would go: a new place (pale sign), or one star more on the unit the player owns. */
+.slot.aim { border: 1px dashed var(--unit); }
+.slot.aim:not(.full) img { opacity: .5; }
 .slot::after { content: ""; position: absolute; inset: 0; background: var(--ion-hot); opacity: 0; pointer-events: none; }
 .slot.flash::after { animation: flash 320ms var(--ease-out); }
 .slots.deny .slot.full::after { background: var(--ember); animation: flash 320ms var(--ease-out); }
 .purse.deny { animation: nudge 220ms var(--ease-out); }
 @keyframes nudge { 25% { transform: translateX(-6px); } 60% { transform: translateX(4px); } }
 @keyframes flash { 0% { opacity: .8; } 100% { opacity: 0; } }
-.sell { position: absolute; left: 0; bottom: 100%; margin-bottom: 24px; background-color: var(--void-2); }
-.values { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 1fr); grid-auto-flow: column; gap: 4px 32px; align-items: center; }
+/* An own unit is chosen: in place of the values stands what it is, what it does and what selling pays. */
+.unit-info { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.unit-info img { width: 48px; height: 48px; flex: none; }
+.unit-info > div { flex: 1; min-width: 0; }
+.unit-info b { font-weight: 500; color: var(--unit); font-size: 17px; }
+.unit-info p { font-size: 15px; color: var(--ink); margin-top: 2px; }
+.unit-info .fact { color: var(--ink-dim); } .unit-info .fact b { font: 400 18px var(--num); color: var(--ion-hot); }
+.unit-info .dim { color: var(--ink-dim); max-width: 150px; }
+.unit-info .sell { flex: none; min-height: 48px; }
+/* Two columns that share the room; a row that shows before → after may take more of it. */
+.values { display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(max-content, 1fr); grid-template-rows: repeat(3, 1fr); grid-auto-flow: column; gap: 4px 24px; align-items: center; }
 .values.flash { animation: glow-in 320ms var(--ease-out); }
 @keyframes glow-in { from { opacity: .3; } }
-.value { display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--ink-dim); white-space: nowrap; min-width: 0; }
+.value { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--ink-dim); white-space: nowrap; min-width: 0; }
 .value img { width: 24px; height: 24px; }
 .value span { flex: 1; }
-.value b, .value s { font-family: var(--num); font-variant-numeric: tabular-nums; font-size: 19px; font-weight: 400; color: var(--ink); }
+.value b, .value s { font-family: var(--num); font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 400; color: var(--ink); }
+.value s { color: var(--ink-dim); }
 .value.better, .value.better b { color: var(--ion); } .value.worse, .value.worse b { color: var(--ember); }
-.go { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
-.next { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-height: 36px; }
-.next img { width: 32px; height: 32px; }
-.tools { display: flex; gap: 12px; }
-.btn.small { min-height: 48px; padding: 0 14px; --line: var(--ion-dim); border-color: var(--ion-dim); }
-.tools .btn { min-height: 60px; } .go-btn { flex: 1; font-size: 18px; }
+.go { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+/* What the next wave brings: its label on a line of its own, below it one sign per enemy kind (up to six). */
+.next { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 2px 6px; }
+.next .label { width: 100%; text-align: right; }
+.next img { width: 28px; height: 28px; }
+.go-btn { min-height: 64px; font-size: 19px; }
 .banner.boss .label, .banner.boss .num { color: var(--rose); }
 
-/* Guided first run: one sentence on a small plate. */
-.coach { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); padding: 10px 20px; font-size: 19px; color: var(--ion-hot); pointer-events: none !important; white-space: nowrap;
-  background: rgba(10, 16, 26, .86); border: 1px solid var(--ion); animation: coach-in 240ms var(--ease-out) backwards; }
-.coach.low { top: 18px; font-size: 17px; }
+/* One sentence on a plate, always at the same place: the guided first run, and lines that are said once. */
+.coach { position: absolute; left: 0; right: 0; top: 104px; margin: 0 auto; width: fit-content; max-width: calc(100% - 32px); display: flex; align-items: center; gap: 4px; padding: 5px 5px 5px 20px; z-index: 2;
+  background: rgba(10, 16, 26, .92); border: 1px solid var(--ion); pointer-events: none !important; animation: coach-in 240ms var(--ease-out) backwards; }
+.coach p { display: flex; align-items: center; gap: 10px; padding: 8px 15px 8px 0; font-size: 19px; line-height: 1.25; color: var(--ion-hot); }
+.coach img { width: 28px; height: 28px; flex: none; }
+.coach .btn { pointer-events: auto; }
+.coach.bold { border-color: var(--ion-hot); box-shadow: 0 0 0 3px rgba(234, 255, 255, .28); }
+.coach.bold p { font-size: 21px; }
+.in-shop .coach { top: 70px; }
+.in-shop .coach p { font-size: 17px; }
+/* The guided first shop: the sentence takes the place of the header (the purse stays), one thing at a time. */
+.in-shop.guiding .shop header > :not(.purse) { visibility: hidden; }
+.in-shop.guiding .coach { top: 14px; left: 24px; right: auto; margin: 0; max-width: calc(100% - 230px); }
 @keyframes coach-in { from { opacity: 0; } }
-
-.why { display: flex; align-items: center; gap: 10px; max-width: 460px; }
-.why img { width: 36px; height: 36px; flex: none; }
-.why .num { color: var(--ember); font-size: 24px; }
-.why p { font-size: 15px; line-height: 1.35; color: var(--ink-dim); text-align: left; }
-.why b { color: var(--ink); font-weight: 500; }
-.mates { display: flex; gap: 16px; } .mate { display: grid; justify-items: center; gap: 2px; color: var(--ink); } .mate img { width: 40px; height: 40px; } .mate .stars { font-size: 10px; }
-
-/* Low windows (iPhone landscape): smaller cards, one row of slots. */
-@media (max-height: 520px) {
-  .shop { padding: 8px 16px 10px; gap: 8px; grid-template-rows: 32px minmax(0, 1fr) auto; }
-  .shop h2 { font-size: 17px; } .purse b { font-size: 26px; } .in-shop .sound { top: 0; }
-  .cards { gap: 10px; } .card { padding: 0 10px 8px; --b: 8px; } .card .mini { width: calc(100% + 20px); margin: 0 -10px 6px; } .card.item .mini img { width: 44px; height: 44px; }
-  .card h3 { font-size: 14px; } .stars { font-size: 10px; } .card p, .card .fx { font-size: 12px; margin-top: 1px; line-height: 1.2; } .card .fact b, .card .fact s { font-size: 13px; }
-  .price { height: 44px; margin-top: 0; font-size: 22px; } .btn.buy { min-height: 44px; margin-top: 0; padding: 0 8px; font-size: 14px; } .btn.buy .num { font-size: 17px; }
-  .shop footer { padding: 8px 10px; gap: 16px; min-height: 0; grid-template-columns: auto minmax(0, 1fr) 176px; }
-  .slots { grid-template-columns: repeat(3, 44px); gap: 4px; } .slot { width: 44px; height: 44px; } .slot img { width: 32px; height: 32px; } .slot .stars { bottom: 2px; font-size: 8px; }
-  .value { font-size: 12px; gap: 6px; } .value img { width: 16px; height: 16px; } .value b, .value s { font-size: 14px; } .values { gap: 0 14px; }
-  .next { min-height: 24px; } .next img { width: 24px; height: 24px; } .go { gap: 4px; } .tools .btn { min-height: 48px; font-size: 14px; padding: 0 10px; }
-  .hud { padding: 8px 16px; } .stat .num { font-size: 26px; } .stat-time .num { font-size: 36px; } .bar { width: 110px; height: 4px; }
-  .sound, .pause { top: 4px; }
-}
+/* The pointing finger of the guided run in the shop: it taps the thing the sentence means. */
+.finger { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 3; pointer-events: none !important; }
+.finger::before { content: ""; position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; border: 2px solid var(--ion-hot); border-radius: 50%; animation: tap-ring 1.5s var(--ease-out) infinite; }
+.finger::after { content: ""; position: absolute; left: -14px; top: -2px; width: 28px; height: 62px; border: 2px solid var(--ion-hot); border-bottom: 0; border-radius: 14px 14px 0 0;
+  background: rgba(10, 16, 26, .92); transform-origin: 50% 0; transform: rotate(-24deg); animation: tap 1.5s var(--ease-out) infinite; }
+@keyframes tap { 0%, 100% { transform: rotate(-24deg) translateY(12px); } 35%, 60% { transform: rotate(-24deg); } }
+@keyframes tap-ring { 0%, 30% { opacity: 0; transform: scale(.5); } 40% { opacity: .9; } 100% { opacity: 0; transform: scale(1.25); } }
 
 /* Wave banner: the number stands large and thin in the middle for a second. */
 .banner { position: absolute; left: 0; right: 0; top: 26%; text-align: center; pointer-events: none !important; opacity: 0; }
 .banner .num { font-size: 132px; font-weight: 200; line-height: 1; color: var(--ion-hot); display: block; }
 .banner.show { animation: banner 1300ms var(--ease-out) both; }
 @keyframes banner { 0% { opacity: 0; transform: scale(.94); } 15% { opacity: 1; transform: none; } 75% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes banner-calm { 0%, 100% { opacity: 0; } 15%, 75% { opacity: 1; } }
 
-/* Title, pause, end */
+/* Title, menu, questions, end */
 .overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
   animation: fade-in 260ms var(--ease-out) both; }
-.overlay.dim { background: rgba(4, 6, 11, .62); }
 @keyframes fade-in { from { opacity: 0; } }
-.title { font-size: 46px; font-weight: 300; letter-spacing: .44em; margin-right: -.44em; text-transform: uppercase; color: var(--ion-hot); }
+.title { font-size: 46px; font-weight: 300; letter-spacing: .44em; padding-left: .44em; text-transform: uppercase; color: var(--ion-hot); white-space: nowrap; }
 .overlay h2 { font-size: 30px; font-weight: 300; letter-spacing: .02em; color: var(--ion-hot); }
 .overlay h2.fell { color: var(--ember); }
 .overlay .row { display: flex; gap: 16px; }
-.overlay .btn { min-width: 200px; }
+.overlay .row > .btn { min-width: 200px; }
+.overlay .row.quiet > .btn { min-width: 0; background-color: rgba(10, 16, 26, .7); }
 .overlay .facts { display: flex; gap: 44px; }
 .overlay .stat { align-items: center; min-width: 0; }
 /* Title: six cores as contour cards, danger level, one line that says what the choice means. */
 /* Two bands: title and cores above the core of the show match, danger and buttons below it. The core stays free. */
 .overlay.menu { gap: 14px; justify-content: flex-start; padding-top: 8%; }
+.overlay.menu.first .row { margin-top: 8px; }
 .cores { display: flex; gap: 12px; margin-top: 16px; }
 .core { --b: 8px; width: 124px; height: 132px; padding: 10px 6px 8px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; position: relative;
-  border: 1px solid var(--ion-dim); background-color: rgba(10, 16, 26, .62);
+  border: 1px solid var(--ion-dim); background-color: rgba(10, 16, 26, .7);
   clip-path: polygon(var(--b) 0, 100% 0, 100% calc(100% - var(--b)), calc(100% - var(--b)) 100%, 0 100%, 0 var(--b)); transition: transform 120ms var(--ease-out); }
 .core:active { transform: scale(.97); }
 .core img { width: 56px; height: 56px; }
 .core .label { color: var(--ink); }
-.core.sel { border-color: var(--ion-hot); background-color: rgba(92, 242, 255, .1); }
+.core.sel { border-color: var(--ion-hot); background-color: rgba(14, 30, 48, .9); }
 .core.locked img { opacity: .3; }
 .core.locked .label { color: var(--ink-dim); }
 .core svg { width: 14px; height: 14px; fill: none; stroke: var(--ink-dim); stroke-width: 1.2; }
@@ -234,28 +256,109 @@ s { text-decoration: none; opacity: .6; } s::after { content: " →"; }
 .core .won i { width: 8px; height: 2px; background: var(--grid-hi); }
 .core .won i.on { background: var(--ion); }
 .core .won i.on:not(:first-child) { background: var(--ember); }
-.overlay .what { display: flex; gap: 22px; min-height: 20px; font-size: 15px; }
-.what .plus { color: var(--ion); } .what .minus { color: var(--ember); } .what .need { color: var(--ink-dim); }
-.risk-row { display: flex; align-items: center; gap: 16px; min-height: 44px; margin-top: 16%; }
-.lvls { display: flex; gap: 6px; }
-.lvl { width: 44px; height: 44px; border: 1px solid var(--ion-dim); font: 300 20px var(--num); color: var(--ink); }
-.lvl.sel { border-color: var(--ember); color: var(--ember); background: rgba(255, 122, 26, .1); }
-.lvl.locked { border-color: var(--grid-hi); color: var(--grid-hi); }
-.risk-row .rule { width: 330px; font-size: 14px; color: var(--ink-dim); }
+.overlay .what { display: flex; gap: 22px; min-height: 20px; font-size: 15px; padding: 2px 12px; background: rgba(4, 6, 11, .6); }
+.what .plus { color: var(--ion); } .what .minus { color: var(--ember); } .what .need { color: var(--ink); }
+.risk-row { display: flex; align-items: center; gap: 16px; min-height: 44px; margin-top: 14vh; }
+.lvls { display: flex; gap: 8px; }
+.lvl { width: 44px; height: 44px; border: 1px solid var(--ion-dim); font: 300 20px var(--num); color: var(--ink); background-color: rgba(10, 16, 26, .7); }
+.lvl.sel { border-color: var(--ember); color: var(--ember); background: rgba(255, 122, 26, .12); }
+.lvl.locked { border-color: var(--grid-hi); color: var(--ink-dim); }
+.risk-row .rule { width: 330px; font-size: 15px; color: var(--ink); }
 .overlay.menu .row { margin-top: 10px; }
+.overlay.menu .row.quiet { margin-top: 0; }
 /* Danger level in the HUD: one ember mark per level. */
 .risk { display: flex; gap: 3px; height: 3px; margin-top: 3px; }
 .risk i { width: 10px; height: 2px; background: var(--ember); }
 .news { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .news .new { font-size: 15px; color: var(--ion); }
-.version { position: absolute; right: 16px; bottom: 12px; font-size: 12px; color: var(--ink-dim); }
-/* End of a run: one sheet of glass in the middle; a lost run has an ember line. */
-.sheet { --b: 14px; display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 36px 52px 32px; }
+.version { font-size: 13px; color: var(--ink-dim); }
+.overlay.menu > .version { position: absolute; right: 16px; bottom: 12px; }
+/* One sheet of glass in the middle: menu, question, end of a run (a lost run has an ember line). */
+.sheet { --b: 14px; display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 36px 52px 32px; max-width: calc(100% - 32px); }
 .sheet.fell { --line: rgba(255, 122, 26, .45); }
 .sheet.fell::before { background: var(--ember); }
-.rotate-hint { display: none; position: fixed; inset: 0; z-index: 10; background: var(--void); color: var(--ink); align-items: center; justify-content: center; letter-spacing: .12em; }
+.sheet > p { max-width: 440px; text-align: center; }
+.menu-sheet { gap: 14px; padding: 28px 40px 20px; }
+.menu-sheet .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin-top: 8px; }
+.menu-sheet .grid .btn { min-width: 190px; min-height: 48px; }
+.menu-sheet .grid .btn.main { min-height: 56px; }
+.menu-sheet .wide { grid-column: 1 / -1; }
+/* Why the run was lost: who took the most life, and one sentence of advice. */
+.why { display: flex; align-items: center; gap: 12px; max-width: 460px; }
+.why img { width: 36px; height: 36px; flex: none; }
+.why p { font-size: 15px; line-height: 1.35; color: var(--ink); text-align: left; }
+.why b { display: block; color: var(--ember); font-weight: 500; }
+.mates { display: flex; gap: 16px; } .mate { display: grid; justify-items: center; gap: 2px; color: var(--unit); } .mate img { width: 40px; height: 40px; } .mate .stars { font-size: 13px; line-height: 1; }
+
+/* "So spielst du": five cards with a picture of the game, and the lookup. */
+.manual { --b: 14px; width: min(940px, calc(100% - 32px)); height: min(600px, calc(100% - 24px)); padding: 16px 20px 18px; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 14px; }
+.manual header { display: flex; align-items: center; gap: 16px; }
+.manual header h2 { font-size: 22px; font-weight: 400; margin-right: auto; white-space: nowrap; }
+.seg, .tabs { display: flex; gap: 8px; }
+.x { width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink-dim); margin-right: -6px; }
+.x svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.x:active { color: var(--ion-hot); }
+.how { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); gap: 28px; min-height: 0; align-items: center; }
+.pic { width: 100%; height: 100%; min-height: 0; display: block; background: rgba(4, 6, 11, .8); border: 1px solid var(--grid-hi); }
+.say h3 { font-size: 24px; font-weight: 400; color: var(--ion-hot); margin-bottom: 12px; }
+.say p { font-size: 17px; line-height: 1.4; color: var(--ink); margin-top: 8px; }
+.manual footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.manual footer .btn { min-width: 170px; }
+.manual footer .btn.main { min-height: 48px; }
+.dots { color: var(--ink-dim); }
+.manual:has(.tabs) { grid-template-rows: auto auto minmax(0, 1fr); }
+.list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 6px 20px; min-height: 0; }
+.entry { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 0; }
+.entry img { width: 40px; height: 40px; flex: none; }
+.entry b { font-weight: 500; color: var(--ink); }
+.entry p { font-size: 13px; line-height: 1.3; color: var(--ink-dim); }
+
+/* Upright: the game is played across. The hint lies over everything, the wave pauses (main.js). */
+.rotate-hint { display: none; position: fixed; inset: 0; z-index: 10; background: var(--void); color: var(--ion-hot); flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 24px; text-align: center; font-size: 19px; }
+.rotate-hint svg { width: 96px; height: 96px; fill: none; stroke: var(--ion); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (orientation: portrait) { .rotate-hint { display: flex; } }
+
+/* Narrower iPads: the list of values gives its signs away, the numbers keep their room. */
+@media (max-width: 1160px) { .value img { display: none; } }
+
+/* Low windows (iPhone landscape): the same screens, closer together. Type stays at 13 px and more. */
+@media (max-height: 520px) {
+  .hud { padding: 6px 68px 0 16px; } .stat .num { font-size: 26px; } .stat .num i:not(.lt) { font-size: 15px; } .stat-time .num { font-size: 36px; } .bar { width: 110px; height: 4px; margin-top: 3px; }
+  .stat-light .lt, .purse .lt { font-size: 20px; }
+  .menu-btn { top: 2px; right: 8px; width: 44px; height: 44px; } .in-shop .menu-btn { top: 6px; }
+  .shop { padding: 6px 16px 8px; gap: 8px; }
+  .shop header { gap: 16px; padding-right: 52px; } .shop h2 { font-size: 17px; } .purse b { font-size: 26px; }
+  .cards { gap: 10px; } .card { padding: 0 10px 8px; --b: 8px; } .card .mini { width: calc(100% + 20px); margin: 0 -10px 5px; } .card.item .mini img { width: 52px; height: 52px; }
+  .card h3 { font-size: 15px; } .stars { font-size: 13px; } .card p { font-size: 13px; margin-top: 1px; line-height: 1.22; } .card .fx { font-size: 14px; } .card .fact b, .card .fact s { font-size: 15px; }
+  .price { height: 44px; margin-top: 0; font-size: 22px; } .btn.buy { min-height: 44px; margin-top: 0; padding: 0 4px; font-size: 14px; gap: 6px; } .btn.buy .num { font-size: 17px; }
+  .shop footer { padding: 8px 10px; gap: 10px; min-height: 0; grid-template-columns: auto minmax(0, 1fr) 166px; }
+  .slots { grid-template-columns: repeat(3, 50px); } .slot { width: 50px; height: 44px; } .slot img { width: 28px; height: 28px; margin-top: -12px; }
+  .unit-info { gap: 10px; } .unit-info img { width: 36px; height: 36px; } .unit-info b { font-size: 15px; } .unit-info p { font-size: 13px; margin-top: 0; } .unit-info .fact b { font-size: 15px; } .unit-info .sell { min-height: 44px; padding: 0 10px; }
+  .value { font-size: 13px; gap: 6px; } .value img { display: none; } .value b, .value s { font-size: 15px; } .value s { font-size: 13px; } .values { gap: 0 10px; }
+  .next { gap: 0 4px; } .next img { width: 22px; height: 22px; } .go { gap: 4px; } .go-btn { min-height: 52px; font-size: 16px; padding: 0 8px; }
+  .coach { top: 58px; padding: 2px 2px 2px 14px; } .coach p, .in-shop .coach p { font-size: 15px; padding: 4px 10px 4px 0; } .coach.bold p { font-size: 16px; } .in-shop .coach { top: 60px; } .in-shop.guiding .coach { top: 1px; left: 16px; max-width: calc(100% - 170px); }
+  .banner { top: 22%; } .banner .num { font-size: 96px; }
+  .overlay { gap: 12px; } .title { font-size: 28px; } .overlay h2 { font-size: 22px; }
+  .overlay.menu { gap: 8px; padding-top: 10px; } .overlay.menu.first { padding-top: 7%; gap: 14px; }
+  .cores { gap: 8px; margin-top: 2px; } .core { width: 104px; height: 84px; padding: 6px 4px 5px; } .core img { width: 36px; height: 36px; }
+  .risk-row { margin-top: 0; } .overlay.menu .row { margin-top: 0; }
+  .overlay .row > .btn { min-width: 170px; } .btn.main { min-height: 48px; }
+  .sheet { gap: 10px; padding: 14px 28px 12px; } .overlay .facts { gap: 32px; }
+  .menu-sheet { gap: 6px; padding: 12px 28px 10px; } .menu-sheet .grid { gap: 8px 12px; margin-top: 2px; } .menu-sheet .grid .btn, .menu-sheet .grid .btn.main { min-height: 44px; }
+  .mate img { width: 32px; height: 32px; } .why img { width: 30px; height: 30px; }
+  .manual { height: calc(100% - 12px); padding: 8px 14px 10px; gap: 8px; } .manual header h2 { font-size: 17px; }
+  .how { gap: 18px; } .say h3 { font-size: 19px; margin-bottom: 6px; } .say p { font-size: 15px; margin-top: 5px; line-height: 1.3; }
+  .manual footer .btn, .manual footer .btn.main { min-height: 44px; }
+  .list { gap: 2px 14px; } .entry { gap: 8px; } .entry img { width: 32px; height: 32px; } .entry b { font-size: 14px; } .entry p { line-height: 1.2; }
+}
+/* Narrow and low (small phones): the header of the manual gives its title away. */
+@media (max-height: 520px) and (max-width: 760px) { .manual header h2 { display: none; } .seg { margin-right: auto; } }
+
+/* "Bewegung reduzieren": nothing moves by itself; what a tap changes shows at once. */
 @media (prefers-reduced-motion: reduce) {
-  .pulse::after, .shop.fresh .card, .stat-time .num.beat, .purse.deny, .banner.show, .overlay { animation-duration: 1ms; }
-  .shop, .btn, .card, .ghost, .hud { transition-duration: 1ms; }
+  .pulse::after, .finger::before { animation: none; opacity: .7; }
+  .finger::after, .hud.mark-clock .stat-time, .hud.mark-life .stat-life { animation: none; }
+  .shop.fresh .card, .stat-time .num.beat b, .purse.deny, .cards.deny .card, .overlay, .coach, .values.flash { animation: none; }
+  .banner.show { animation-name: banner-calm; }
+  .shop, .btn, .card, .ghost, .hud, .core, .bar i, .stat-light .num { transition-duration: 1ms; }
 }

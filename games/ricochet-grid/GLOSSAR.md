@@ -1,6 +1,6 @@
 # Glossar Ricochet Grid
 
-Stand v0.16: nur Wörter, die der Spieler im Spiel liest.
+Stand v0.17: nur Wörter, die der Spieler im Spiel liest. Die Texte selbst stehen in `src/texts.js`.
 
 | Begriff | Bedeutung |
 |---|---|
@@ -17,7 +17,12 @@ Stand v0.16: nur Wörter, die der Spieler im Spiel liest.
 | Sammelradius | So weit fliegt Licht zu dir (gestrichelter Kreis). |
 | Rüstung | Jeder Treffer kostet so viel weniger Leben. |
 | Bremse | So viel langsamer sind Gegner im Kreis des Ankers. |
-| Neu | Vier neue Karten. |
+| Neue Karten | Vier neue Angebote im Shop, kostet Licht. |
+| Besiegt | Gegner, die in dieser Partie gefallen sind (Endbild). |
+| Einführung | Die geführte erste Partie. Im Menü neu startbar. |
+| So spielst du | Anleitung mit fünf Karten und Nachschlagen. |
+| Kreuz | Zeichen am Boden: Hier erscheint gleich ein Gegner. |
+| Band | Die Bahn, auf der ein Stürmer oder der Rammbock gleich zustößt. |
 | Rammbock, Gegen-Kern | Bosse in Welle 10 und 20. |
 | Gefahr | Stufe 0 bis 5. Ein Sieg öffnet die nächste Stufe. |
 | Endlos | Die Partie nach dem Sieg in Welle 20. |

@@ -34,6 +34,15 @@ const shield = (c, k) => { c.moveTo(0, -11 * k); c.lineTo(9 * k, -7 * k); c.line
 const chevrons = (c, n, w = 6) => { for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * w; poly(c, [x - 3.5, -7.5, x + 3.5, 0, x - 3.5, 7.5], false); } };
 const star = (c, r0, r1) => { for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 4; line(c, Math.cos(a) * r1, Math.sin(a) * r1, -Math.cos(a) * r1, -Math.sin(a) * r1); } if (r0) ring(c, 0, 0, r0); };
 
+// Signs of the field that are neither unit nor enemy (lookup in "So spielst du"): light, arrival, lane, bolt, star.
+export const SIGN_GLYPH = {
+  light: (c) => poly(c, [0, -11, 7.5, 0, 0, 11, -7.5, 0]),
+  cross: (c) => { ring(c, 0, 0, 11.5); line(c, -5, -5, 5, 5); line(c, 5, -5, -5, 5); },
+  lane: (c) => { line(c, -12, -6, 12, -6); line(c, -12, 6, 12, 6); poly(c, [-3, -3.5, 3, 0, -3, 3.5], false); },
+  bolt: (c) => { ring(c, 0, 0, 6.5); ring(c, 0, 0, 1.5); },
+  star: (c) => { for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? 4.8 : 11.5; if (i) c.lineTo(Math.cos(a) * r, Math.sin(a) * r); else c.moveTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); },
+};
+
 // Signs of the six values (24 px raster): the shop list uses them, items build on them.
 export const VALUE_GLYPH = {
   hp: (c) => heart(c, 1),
@@ -88,7 +97,7 @@ export const ENEMY_GLYPH = {
   // Teiler: two joined diamonds, side by side across its way.
   divider: (c, r) => { poly(c, [0, 0, r * 0.55, -r * 0.55, 0, -r * 1.1, -r * 0.55, -r * 0.55]); poly(c, [0, 0, r * 0.55, r * 0.55, 0, r * 1.1, -r * 0.55, r * 0.55]); },
   half: (c, r) => poly(c, [r, 0, 0, -r, -r, 0, 0, r]),
-  // Stürmer: an arrow head with a bar behind it.
+  // charger: an arrow head with a bar behind it.
   charger: (c, r) => { poly(c, [r * 1.2, 0, -r * 0.35, -r * 0.95, -r * 0.05, 0, -r * 0.35, r * 0.95]); poly(c, [-r * 0.85, -r * 0.7, -r * 0.85, r * 0.7], false); },
   // Werfer: a ring with an open mouth and a bolt in it.
   shooter: (c, r) => { c.moveTo(Math.cos(0.6) * r, Math.sin(0.6) * r); c.arc(0, 0, r, 0.6, TAU - 0.6); ring(c, r * 0.3, 0, r * 0.3); },

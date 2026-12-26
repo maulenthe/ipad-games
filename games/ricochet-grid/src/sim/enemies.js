@@ -149,7 +149,7 @@ const AI = {
     e.x += e.dx * v; e.y += e.dy * v;
     if (def.ring && --e.timer <= 0) { e.timer = ticks(def.every); boltRing(state, e, def); }
   },
-  /** Stürmer: 0 walks · 1 stands and shows its lane (locked: step aside) · 2 dashes · 3 rests. */
+  /** Charger: 0 walks · 1 stands and shows its lane (locked: step aside) · 2 dashes · 3 rests. */
   charge(state, e, def, v, d) {
     if (e.timer > 0) e.timer--;
     if (e.mode === 0) {

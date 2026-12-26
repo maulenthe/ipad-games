@@ -2,23 +2,30 @@
 
 ## Jetzt
 
-**Übergabenotiz (RG-Lead, 25.12., v0.16 Du bist der Kern):** Sim neu: `core.js` (Laufen, Licht, Treffer), `enemies.js` (Tabelle `AI` je Verhalten, `announce` → `arrive`), `units.js` (Bahnen am Kern), `mods.js` (`values` = sechs Werte). Weg: tree, place, play, Zeitlupe, 2×-Tempo.
-Finger: `engine/stick.js` (reine Logik, Tests in core.test.js), Gefühl in `CONFIG.stick` und `CONFIG.core.grip/stop/speed`.
-Balance: Hebel `hpGrowth`, `hpGrowth2`, `waveTable`. Stand über 96 Seeds: guter Bot 29 Siege, meist Ende in Welle 9, 15, 17. Der Bot trifft fast nie Jäger, ein Mensch schon: nach Rückmeldung nachstellen.
-SAVE_VERSION 10: ältere Partien werden verworfen (`migrate` gibt null), Meta bleibt.
-Szenen: `wave3`, `wave12`, `shop`, `perf` (Bildzeit), `finger` (3 Wellen mit echten Touch-Ereignissen, 90 s), `check` (Smoke in beliebiger Fenstergröße).
+**Übergabenotiz (RG-Lead, 26.12., v0.17 Bereit für fremde Hände):** Testreife nach `docs/RELEASE_CHECK.md`; Befunde, Zahlen-Liste, Checkliste und Messungen stehen in `RELEASE.md`.
+Neu: `src/texts.js` (jedes Wort, Zahlen aus `config.js`), `src/guide.js` (Einführung, Schritte in `CONFIG.guide.steps`), `sim/advice.js` (Rat nach der Niederlage), `mods.value` (ein Wert mit Untergrenze, Sim und Shop lesen dieselbe Zahl).
+`main.js`: `sheet` = was über dem Spiel liegt (menu, manual, ask, end, error); `talk()` zeigt genau eine Zeile (Einführung vor Hinweis). `window.__smoke` prüft jeden Bildschirm: im Fenster, Schrift ≥ 13 px, Tap-Ziele ≥ 44 px mit 8 px Abstand.
+SAVE_VERSION 11 (`intro`, `last.by`); `tests/fixtures/save-v0.16.json` lädt. Ein Spielstand wird beim Laden geprüft (`save-format.js check`).
+Balance: Kerne über 64 Seeds 13–19 Siege (Prisma 19). Hebel je Kern in `CONFIG.cores`. Der gute Bot kauft breit; wenige Einheiten mit vielen Sternen sind stärker (Bankhaus zeigt es).
+Szenen: jede Ansicht (`intro1`–`intro9`, `shop*`, `manual*`, `lookup*`, `pause`, `ask`, `lost`, `won`, `broken`, `portrait`, `notch`), Messungen `perf`, `soak`, `start`, Icon mit `icon`.
 
-- RG-018 Laufgefühl am iPad einstellen: Tempo 300, Stick-Weg 44 px, Totzone 5 px; Bildrate in Welle 18 messen
-- RG-019 Härte nach der ersten Rückmeldung (Mensch gegen Bot), Welle 9 ist eine Stufe
-- RG-020 Kerne angleichen: Bankhaus und Spiegel gewinnen mit dem Bot 16 von 24, Prisma 6 von 24
-- RG-017 Klang am iPad abhören und nachmischen (`CONFIG.sound`), neu: Licht-Tonleiter, Ticken der letzten 5 Sekunden
+- RG-018 Laufgefühl am iPad einstellen: Tempo 300, Stick-Weg 44 px, Totzone 5 px; Bildrate in Welle 18 messen (am Gerät offen)
+- RG-017 Klang am iPad abhören und nachmischen (`CONFIG.sound`) (am Gerät offen)
+- RG-019 Härte nach der ersten Rückmeldung (Mensch gegen Bot), Welle 9 ist eine Stufe (nach dem Test)
+- RG-021 iPhone: Das Feld ist klein (561 × 393 von 852 × 393, Kern 20 px). Frage an Mauritz: Balken lassen oder Feld füllen (ändert, was man sieht)
+- RG-022 In Welle 1 trifft der Läufer allein oft erst nach 8–10 Sekunden: mit der Rückmeldung der Tester entscheiden (nach dem Test)
 
 ## Ideen
 
 - Mehr Gegenstände mit eigener Wirkung (nach dem Spaß-Test), Einheiten-Kombinationen
+- Englisch: zweite Tabelle neben `TEXT` in `src/texts.js`, Sprache im Menü
+- Karte nennt bei Spurleger und Anker „je Sekunde“; Kreuze nie unter der Uhr; Schau-Kern auf dem iPhone-Titel neben den Knöpfen
+- Bot, der auf Sterne spielt (wenige Einheiten), als zweite Balance-Schranke
 
 ## Erledigt
 
+- RG-020 Kerne angeglichen, Prisma ist nicht mehr der schwächste (v0.17.0)
+- v0.17 Testreife: Einführung, Menü, So spielst du, Texte an einer Stelle, iPhone, sichere Ränder, Fuzz-Test, Spielstand-Prüfung (v0.17.0)
 - v0.16 Du bist der Kern (v0.16.0); damit hinfällig: RG-006, RG-007, RG-008, RG-015, RG-016
 - RG-001 v0.1 Kern-Schleife (v0.1.0)
 - RG-002a Verschmelzen I–IV, Pendler, Spurleger, Splitter, Pulsar (v0.2.0)

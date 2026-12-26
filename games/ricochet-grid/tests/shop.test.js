@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
+import { TEXT } from '../src/texts.js';
 import { ITEM_GLYPH, VALUE_GLYPH } from '../src/glyphs.js';
 import { createState, addUnit } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
@@ -60,7 +61,7 @@ test('items: what the list shows before is what the player has after – for eve
 test('the six values work: damage, unit speed, own speed, reach for light, life', () => {
   const base = shop(), s = shop();
   s.items = ['force', 'spring', 'boots', 'magnet', 'heart']; offer(s, 'item', 'heart'); applyAction(s, { type: 'buy', i: 0 });
-  assert.equal(s.core.maxHp, 120);
+  assert.equal(s.core.maxHp, base.core.maxHp + 2 * CONFIG.items.heart.fx.hp);
   assert.ok(s.units[0].power > base.units[0].power && s.units[0].spd > base.units[0].spd);
   const way = (st) => { beginWave(st); st.rt.spawns = []; st.units = []; applyAction(st, { type: 'move', x: 1, y: 0 }); for (let i = 0; i < 30; i++) step(st); return st.rt.me.x; };
   const light = (st) => { Object.assign(st.rt.shards[0], { alive: true, x: st.rt.me.x, y: st.rt.me.y + 110, val: 1, born: st.rt.waveTick, pull: 0 }); st.rt.shardTop = 1; applyAction(st, { type: 'move', x: 0, y: 0 }); step(st); return st.rt.shards[0].pull > 0; };
@@ -84,6 +85,6 @@ test('saved light pays interest, up to its cap', () => {
 });
 
 test('short words: a unit says it in four words, an item in numbers', () => {
-  for (const u of Object.values(CONFIG.units)) assert.ok(u.text.split(' ').length <= 4 && u.special.split(' ').length <= 4, u.name);
-  for (const i of Object.values(CONFIG.items)) assert.ok(Object.keys(i.fx).length <= 2, i.name);
+  for (const id of Object.keys(CONFIG.units)) { const u = TEXT.units[id]; assert.ok(u.name && u.text.split(' ').length <= 4 && u.special.split(' ').length <= 4, id); }
+  for (const id of Object.keys(CONFIG.items)) assert.ok(TEXT.items[id] && Object.keys(CONFIG.items[id].fx).length <= 2, id);
 });

@@ -27,7 +27,7 @@ export function beginWave(state) {
   me.vx = me.vy = me.safe = rt.stick.x = rt.stick.y = 0;
   state.core.hp = state.core.maxHp; // every wave starts whole
   state.units.forEach((u, i) => placeUnit(u, i, state.units.length, me));
-  state.last = { wave: state.wave, collected: 0, interest: 0, damage: 0 };
+  state.last = { wave: state.wave, collected: 0, interest: 0, damage: 0, by: {} }; // `by` = damage at the core by enemy type
   state.phase = 'wave';
   emit('waveStart', me.x, me.y, state.wave, 0);
 }

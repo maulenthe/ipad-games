@@ -2,8 +2,9 @@
 // drawing a line three times with 'lighter' – no shadowBlur and no filter inside the frame loop (ART.md).
 import { CONFIG } from './config.js';
 import { THEME } from './theme.js';
-import { UNIT_GLYPH, ENEMY_GLYPH, ENEMY_LINE, ITEM_GLYPH, VALUE_GLYPH, CORE_MARK, hexagon, tierMarks } from './glyphs.js';
+import { UNIT_GLYPH, ENEMY_GLYPH, ENEMY_LINE, ITEM_GLYPH, VALUE_GLYPH, SIGN_GLYPH, CORE_MARK, hexagon, tierMarks } from './glyphs.js';
 import { TRAIL, CORE_TRAIL, DMG_TIME } from './fx.js';
+import { value } from './sim/mods.js';
 
 const { w: W, h: H, cell: CELL } = CONFIG.field;
 const CX = W / 2, CY = H / 2, TAU = Math.PI * 2, T = CONFIG.tickRate;
@@ -13,7 +14,7 @@ const PART_HOT = [THEME.emberHot, THEME.ionHot, '#fff6d0', '#ffd0e2'];
 const FACES = { runner: 1, divider: 1, half: 1, charger: 1, shooter: 1, ram: 1 }; // enemies that look at the core
 const DMG_FONT = `400 26px ${THEME.fontNum}`;
 const ZOOM = 1.8; // signs of the units are drawn this much larger than their 24 px raster
-const CORE = CONFIG.core.r, RING = CORE + 11, LOOK = CONFIG.look, WARN = CONFIG.feel.warn;
+const CORE = CONFIG.core.r, RING = CORE + 11, LOOK = CONFIG.look, WARN = CONFIG.feel.warn, SAFE = CONFIG.core.safe * T;
 // Every unit type leaves its own trail: `len` ticks, `w` width, `style` line | dots | rails (see drawTrail).
 const TRAILS = {
   runner: { len: 48, w: 1.15, style: 'line' }, orbiter: { len: 15, w: 1.3, style: 'line' }, shuttle: { len: 14, w: 0.7, style: 'rails' },
@@ -141,14 +142,14 @@ export function createRenderer(canvas) {
   }
   const trailAt = (fx, i, q) => i * TRAIL * 2 + ((fx.trailHead - 1 - q + TRAIL * 2) % TRAIL) * 2;
 
-  /** Path of the light walls of unit `slot`; `late` = 1: only those about to fade (they flicker). Returns whether there is any. */
+  /** Path of the light walls of unit `slot`; `late` = 1: only those about to fade (drawn paler). Returns whether there is any. */
   function wallPath(c, rt, slot, late, time) {
     let any = false;
     c.beginPath();
     for (let i = 0; i < rt.walls.length; i++) {
       const w = rt.walls[i], left = w.until - rt.waveTick;
       if (left <= 0 || w.slot !== slot) continue;
-      if (time && ((left < (w.until - w.born) * 0.2) !== !!late || (late && Math.sin(time * 46 + i * 2.1) < 0))) continue;
+      if (time && (left < (w.until - w.born) * 0.2) !== !!late) continue;
       c.moveTo(w.x1, w.y1); c.lineTo(w.x2, w.y2); any = true;
     }
     return any;
@@ -252,12 +253,12 @@ export function createRenderer(canvas) {
       ctx.strokeStyle = THEME.ion; ctx.globalAlpha = 0.14; ctx.lineWidth = CORE * 1.5; ctx.stroke();
       ctx.globalAlpha = 0.22; ctx.lineWidth = CORE * 0.7; ctx.stroke(); ctx.globalAlpha = 1;
       // How far it gathers light.
-      ctx.beginPath(); ctx.arc(mx, my, CONFIG.core.collect * Math.max(0.3, 1 + (state.rt.m.collect || 0)), 0, TAU);
+      ctx.beginPath(); ctx.arc(mx, my, CONFIG.core.collect * (1 + value(state.rt.m, 'collect')), 0, TAU);
       ctx.setLineDash([2, 10]); ctx.lineDashOffset = -time * 10; ctx.strokeStyle = THEME.volt; ctx.globalAlpha = 0.34; ctx.lineWidth = 1.6; ctx.stroke();
       ctx.setLineDash([]); ctx.globalAlpha = 1;
     }
-    // Just hit: it blinks while nothing can hurt it.
-    const seen = me.safe > 0 && wave && Math.sin(time * 38) < 0 ? 0.35 : 1, v = Math.hypot(me.vx, me.vy) / CONFIG.core.speed;
+    // Just hit: it is a pale ghost while nothing can hurt it, and a ring around it runs out with that time (no blinking).
+    const safe = wave ? me.safe / SAFE : 0, seen = safe > 0 ? 0.45 : 1, v = Math.hypot(me.vx, me.vy) / CONFIG.core.speed;
     const lean = wave ? Math.min(0.16, 0.13 * v) : 0, a = Math.atan2(me.vy, me.vx), c = Math.cos(a), s = Math.sin(a);
     ctx.save();
     ctx.translate(mx, my);
@@ -271,11 +272,12 @@ export function createRenderer(canvas) {
     ctx.strokeStyle = THEME.ionHot; ctx.globalAlpha = 0.85 * seen; ctx.lineWidth = 1.4; ctx.stroke(); ctx.globalAlpha = 1;
     ctx.restore();
     if (dead) return;
+    if (safe > 0) { ctx.beginPath(); ctx.arc(mx, my, RING + 9, -Math.PI / 2, -Math.PI / 2 + TAU * safe); ctx.strokeStyle = THEME.ionHot; ctx.globalAlpha = 0.8; ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = 1; }
     // Life: a full ring that shrinks; low life burns ember.
     const share = state.core.hp / state.core.maxHp, a0 = -Math.PI / 2;
     ctx.beginPath(); ctx.arc(mx, my, RING, 0, TAU); ctx.strokeStyle = THEME.gridHi; ctx.lineWidth = 4; ctx.stroke();
     ctx.beginPath(); ctx.arc(mx, my, RING, a0, a0 + TAU * Math.max(0.001, share));
-    glowStroke(low ? THEME.ember : THEME.ion, low ? THEME.emberHot : THEME.ion, 4, low ? 0.7 + 0.3 * Math.sin(time * 9) : 0.95);
+    glowStroke(low ? THEME.ember : THEME.ion, low ? THEME.emberHot : THEME.ion, 4, low && !calm ? 0.7 + 0.3 * Math.sin(time * 9) : 0.95);
     if (v > 0.2 && wave) { // a small wedge shows the way it runs
       const d = RING + 12, x = mx + c * d, y = my + s * d;
       ctx.beginPath(); ctx.moveTo(x - c * 7 - s * 8, y - s * 7 + c * 8); ctx.lineTo(x, y); ctx.lineTo(x - c * 7 + s * 8, y - s * 7 - c * 8);
@@ -361,7 +363,7 @@ export function createRenderer(canvas) {
         }
       }
       ctx.globalAlpha = light; ctx.globalCompositeOperation = 'source-over';
-      put(e.flash > 0 || (lane && e.timer % 8 < 3) ? sprites.flash[e.type] : sprites.enemy[e.type], x, y, ang, size);
+      put(e.flash > 0 || (lane && !calm && e.timer % 20 < 8) ? sprites.flash[e.type] : sprites.enemy[e.type], x, y, ang, size); // 3 times a second
       ctx.globalCompositeOperation = 'lighter';
     }
     ctx.globalAlpha = 1;
@@ -383,10 +385,10 @@ export function createRenderer(canvas) {
       const x = u.px + (u.x - u.px) * alpha, y = u.py + (u.y - u.py) * alpha;
       field();
       drawTrail(fx, u, i, x, y);
-      if (def.burn) for (let late = 0; late < 2; late++) { // walls of light: steady, then flickering
+      if (def.burn) for (let late = 0; late < 2; late++) { // walls of light: bright, then pale before they go out
         if (!wallPath(ctx, rt, i, late, time)) continue;
-        ctx.strokeStyle = color; ctx.globalAlpha = late ? 0.14 : 0.3; ctx.lineWidth = 10; ctx.stroke();
-        ctx.globalAlpha = late ? 0.6 : 1; ctx.lineWidth = 3; ctx.stroke(); ctx.globalAlpha = 1;
+        ctx.strokeStyle = color; ctx.globalAlpha = late ? 0.1 : 0.3; ctx.lineWidth = 10; ctx.stroke();
+        ctx.globalAlpha = late ? 0.4 : 1; ctx.lineWidth = 3; ctx.stroke(); ctx.globalAlpha = 1;
       }
       if (def.cut) { // weaver: the thread to the core
         ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(x, y);
@@ -473,16 +475,70 @@ export function createRenderer(canvas) {
     glowStroke(THEME.ember, THEME.emberHot, 2.6, 0.9 * (1 - p * 0.6));
   }
 
-  /** Guided first run: a ring travels to and fro – the drag of a finger. */
-  function drawHint(time) {
-    const x = CX + Math.sin(time * 2.4) * 90, y = H * 0.76;
-    ctx.beginPath(); ctx.moveTo(CX - 90, y); ctx.lineTo(CX + 90, y);
-    ctx.strokeStyle = THEME.ionDim; ctx.globalAlpha = 0.8; ctx.lineWidth = 2; ctx.stroke();
-    ctx.beginPath(); ctx.arc(x, y, 26, 0, TAU); glowStroke(THEME.ion, THEME.ionHot, 2.6, 0.9);
+  /** A fingertip in screen px: a capsule that comes in from below right; `press` 0–1 = how firmly it lies on the glass. */
+  function drawFinger(x, y, press, alpha) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(-0.4);
+    const r = 15, lift = (1 - press) * 10;
+    ctx.translate(lift * 0.4, lift);
+    ctx.beginPath(); ctx.arc(0, 0, r, Math.PI, 0); ctx.lineTo(r, 64); ctx.lineTo(-r, 64); ctx.closePath();
+    ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = THEME.void2; ctx.globalAlpha = 0.9 * alpha; ctx.fill();
+    ctx.globalCompositeOperation = 'lighter'; glowStroke(THEME.ionHot, '#ffffff', 2.2, alpha);
+    ctx.beginPath(); ctx.moveTo(-6, -2); ctx.arc(0, -2, 6, Math.PI, 0); ctx.strokeStyle = THEME.ionHot; ctx.globalAlpha = 0.6 * alpha; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.restore(); ctx.globalAlpha = 1;
   }
 
-  /** One frame. `alpha` blends between the last two sim ticks. `opts`: stick, hint (first run), inShop. */
+  /**
+   * Guided first run: the mark of the step at the thing itself. `g` = { mark, t (seconds in the step), bold }.
+   * finger: a fingertip lands beside the core, drags, and an arrow shows the core where it would run · light: a ring
+   * on the nearest light (bold: a line to it) · unit: a ring on the first unit · cross: rings on the arrival signs ·
+   * core: a ring on the core.
+   */
+  function drawGuide(state, g, time, alpha) {
+    const rt = state.rt, beat = calm ? 0.5 : 0.5 + 0.5 * Math.sin(time * 5), size = g.bold ? 1.3 : 1;
+    if (g.mark === 'core') { ctx.beginPath(); ctx.arc(mx, my, 62 + 8 * beat, 0, TAU); glowStroke(THEME.ion, THEME.ionHot, 2.4, 0.9); return; }
+    if (g.mark === 'unit' && state.units[0] && g.t < 4) {
+      const u = state.units[0], x = u.px + (u.x - u.px) * alpha, y = u.py + (u.y - u.py) * alpha;
+      ctx.beginPath(); ctx.arc(x, y, 44 + 6 * beat, 0, TAU); glowStroke(THEME.unit[u.type], '#ffffff', 2.4, Math.min(1, 4 - g.t));
+      return;
+    }
+    if (g.mark === 'cross') {
+      ctx.beginPath();
+      for (const m of rt.marks) if (m.alive) { const r = CONFIG.enemies[m.type].r + 34 + 6 * beat; ctx.moveTo(m.x + r, m.y); ctx.arc(m.x, m.y, r, 0, TAU); }
+      glowStroke(THEME.ionHot, '#ffffff', 2, 0.9);
+      return;
+    }
+    if (g.mark === 'light') {
+      let best = null, d2 = Infinity;
+      for (let i = 0; i < rt.shardTop; i++) { const s = rt.shards[i]; if (!s.alive || s.pull) continue; const d = (s.x - mx) ** 2 + (s.y - my) ** 2; if (d < d2) { d2 = d; best = s; } }
+      if (!best) return;
+      ctx.beginPath(); ctx.arc(best.x, best.y, (24 + 8 * beat) * size, 0, TAU); glowStroke(THEME.volt, '#fff6d0', 2.6, 1);
+      if (g.bold) { ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(best.x, best.y); ctx.setLineDash([10, 10]); ctx.lineDashOffset = calm ? 0 : -time * 40; ctx.strokeStyle = THEME.volt; ctx.globalAlpha = 0.8; ctx.lineWidth = 3; ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; }
+      return;
+    }
+    if (g.mark !== 'finger') return;
+    // The drag, in screen px (the same size on every device): down beside the core, a pull to the right, up.
+    const p = calm ? 0.7 : (g.t % 2.6) / 2.6, way = 96 * size;
+    const sx = (ox + mx * k) / dpr, sy = (oy + my * k) / dpr, bx = sx - way / 2, by = sy + Math.max(96, 150 * view.scale);
+    const pull = clamp((p - 0.22) / 0.4, 0, 1), e = 1 - (1 - pull) * (1 - pull), press = clamp((p - 0.08) / 0.12, 0, 1) * clamp((0.98 - p) / 0.1, 0, 1);
+    const fade = clamp(p / 0.08, 0, 1) * clamp((1 - p) / 0.08, 0, 1), fx2 = bx + way * e;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (press > 0) { // the stick as it will look, and the arrow at the core: this is where it runs
+      ctx.beginPath(); ctx.arc(bx, by, CONFIG.stick.max, 0, TAU); ctx.strokeStyle = THEME.ion; ctx.globalAlpha = 0.3 * press; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.beginPath(); ctx.arc(fx2, by, 24, 0, TAU); ctx.globalAlpha = 0.6 * press; ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = 1;
+      const len = 46 + 70 * e, ax = sx + 44, tip = ax + len;
+      if (e > 0.05) { ctx.beginPath(); ctx.moveTo(ax, sy); ctx.lineTo(tip, sy); ctx.moveTo(tip - 14, sy - 12); ctx.lineTo(tip, sy); ctx.lineTo(tip - 14, sy + 12); glowStroke(THEME.ion, THEME.ionHot, 3, press); }
+    }
+    drawFinger(fx2, by, press, calm ? 1 : fade);
+    field();
+  }
+
+  /**
+   * One frame. `alpha` blends between the last two sim ticks. `opts`: stick, inShop, guide ({ mark, t, bold } of the
+   * guided first run), calm (reduced motion: no jolt, nothing pulses).
+   */
+  let calm = false;
   function render(state, fx, alpha, time, opts) {
+    calm = !!opts.calm;
     const rt = state.rt, wave = state.phase === 'wave', me = rt.me;
     mx = me.px + (me.x - me.px) * alpha; my = me.py + (me.y - me.py) * alpha;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -490,7 +546,7 @@ export function createRenderer(canvas) {
     ctx.drawImage(bg, 0, 0);
     // Core hit, boss falls: the picture jolts once (at most 6 px, ART.md) and settles.
     const fox = ox, foy = oy;
-    if (fx.joltT < fx.joltLen) { const q = 1 - fx.joltT / fx.joltLen, amp = fx.joltAmp * q * q * k; ox += Math.cos(fx.joltAng) * amp; oy += Math.sin(fx.joltAng) * amp; }
+    if (!calm && fx.joltT < fx.joltLen) { const q = 1 - fx.joltT / fx.joltLen, amp = fx.joltAmp * q * q * k; ox += Math.cos(fx.joltAng) * amp; oy += Math.sin(fx.joltAng) * amp; }
     field();
     ctx.lineJoin = ctx.lineCap = 'round';
     const I = wave ? fx.inset : 0;
@@ -515,7 +571,7 @@ export function createRenderer(canvas) {
     }
     if (wave && fx.warnT < WARN + 0.25) { // a boss is about to arrive: the frame beats rose
       ctx.beginPath(); ctx.rect(3, 3, W - 6, H - 6);
-      glowStroke(THEME.rose, '#ffd0e2', 3, 0.35 + 0.55 * Math.abs(Math.cos(time * 9)));
+      glowStroke(THEME.rose, '#ffd0e2', 3, calm ? 0.8 : 0.35 + 0.55 * Math.abs(Math.cos(time * 6)));
     }
     if (wave) {
       drawMarks(rt, alpha);
@@ -524,7 +580,7 @@ export function createRenderer(canvas) {
         const s = rt.shards[i];
         if (!s.alive) continue;
         const left = fade - (rt.waveTick - s.born);
-        ctx.globalAlpha = !s.pull && left < blink ? (Math.sin(time * 18 + i) > 0 ? 0.8 : 0.2) : 0.8 + 0.2 * Math.sin(time * 7 + i * 1.7);
+        ctx.globalAlpha = !s.pull && left < blink ? (calm ? 0.45 : Math.sin(time * 14 + i) > 0 ? 0.85 : 0.3) : 0.8 + 0.2 * Math.sin(time * 7 + i * 1.7);
         put(sprites.shard, s.px + (s.x - s.px) * alpha, s.py + (s.y - s.py) * alpha, 0, s.val > 2 ? 1.5 : 1);
       }
       ctx.globalAlpha = 1;
@@ -551,12 +607,12 @@ export function createRenderer(canvas) {
     if (fx.finaleOn) drawFinale(fx, time);
     ctx.globalCompositeOperation = 'lighter';
     if (!opts.inShop) drawCore(state, fx, time, wave);
-    if (opts.hint) drawHint(time);
+    if (wave && opts.guide && opts.guide.mark) { field(); drawGuide(state, opts.guide, time, alpha); }
     // Heavy blows: their number jumps out of the enemy and rises (few: fx.js lets one through every 0.2 s).
     ctx.font = DMG_FONT; ctx.fillStyle = THEME.ionHot; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const n of fx.dmgs) {
       if (n.t >= DMG_TIME) continue;
-      const p = n.t / DMG_TIME, z = p < 0.15 ? 1.3 - 2 * p : 1;
+      const p = n.t / DMG_TIME, z = (p < 0.15 ? 1.3 - 2 * p : 1) * Math.max(1, 14 / (26 * view.scale)); // never under 14 px on the glass
       ctx.globalAlpha = p < 0.6 ? 1 : (1 - p) / 0.4;
       ctx.setTransform(k * z, 0, 0, k * z, fox + n.x * k, foy + (n.y - 30 * (1 - (1 - p) * (1 - p))) * k);
       ctx.fillText(n.text, 0, 0);
@@ -568,7 +624,7 @@ export function createRenderer(canvas) {
     ctx.globalCompositeOperation = 'source-over';
   }
 
-  /** Icon as a data URL for the DOM: 'unit' | 'enemy' | 'item' | 'value' | 'core' (same signs and colours as on the field). */
+  /** Icon as a data URL for the DOM: 'unit' | 'enemy' | 'item' | 'value' | 'core' | 'sign' (same signs and colours as on the field). */
   const icons = new Map();
   function iconUrl(kind, type, px = 64) {
     const key = `${kind}:${type}:${px}`;
@@ -578,13 +634,14 @@ export function createRenderer(canvas) {
     const g = c.getContext('2d');
     const enemy = kind === 'enemy', rose = enemy && CONFIG.enemies[type].rose, r = enemy ? CONFIG.enemies[type].r : 12;
     const zoom = (px * 2 * 0.3) / Math.max(r, 9);
-    const color = kind === 'unit' ? THEME.unit[type] : rose ? THEME.rose : enemy ? THEME.ember : THEME.ion;
+    const color = kind === 'unit' ? THEME.unit[type] : rose ? THEME.rose : enemy ? THEME.ember : kind === 'sign' && type !== 'star' ? (type === 'light' ? THEME.volt : THEME.ember) : THEME.ion;
     const line = (enemy ? Math.min(3.4, ENEMY_LINE[type] + 1) : 3.4) * (px / 32) / zoom;
     g.lineJoin = g.lineCap = 'round';
     g.translate(px, px); g.scale(zoom, zoom);
     g.beginPath();
     if (kind === 'item') ITEM_GLYPH[type](g);
     else if (kind === 'value') VALUE_GLYPH[type](g);
+    else if (kind === 'sign') SIGN_GLYPH[type](g);
     else if (kind === 'core') { hexagon(g, 0, 0, 11.5); CORE_MARK[type](g); }
     else { g.rotate(-Math.PI / 2); if (enemy) ENEMY_GLYPH[type](g, r); else UNIT_GLYPH[type](g); }
     if (kind === 'unit' && type !== 'weaver') { g.fillStyle = color; g.globalAlpha = 0.3; g.fill('evenodd'); g.globalAlpha = 1; }
@@ -596,7 +653,7 @@ export function createRenderer(canvas) {
   }
 
   resize();
-  return { render, resize, lower, view, iconUrl, drawMini };
+  return { render, resize, lower, view, iconUrl, drawMini, drawHelp };
 }
 
 function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
@@ -646,4 +703,107 @@ function drawMini(c, type, tier, t, dpr) {
   g.beginPath(); UNIT_GLYPH[type](g);
   if (type !== 'weaver') { g.fillStyle = color; g.globalAlpha = 0.35; g.fill('evenodd'); }
   stroke(color, 2.6); g.strokeStyle = '#ffffff'; g.lineWidth = 1; g.stroke();
+}
+
+/**
+ * Pictures of "So spielst du": the game itself in a small box, one per card (`id` of a card in texts.js).
+ * `c` = canvas (its size in device px), `t` = seconds (pass a fixed value for a still picture).
+ */
+function drawHelp(c, id, t, dpr) {
+  const g = c.getContext('2d'), w = c.width / dpr, h = c.height / dpr, cx = w / 2, cy = h / 2, u = Math.min(w, h) / 200;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  g.clearRect(0, 0, w, h);
+  g.lineCap = g.lineJoin = 'round'; g.globalCompositeOperation = 'lighter';
+  const stroke = (col, width, a = 1) => { g.strokeStyle = col; g.globalAlpha = a * 0.25; g.lineWidth = width * 3; g.stroke(); g.globalAlpha = a; g.lineWidth = width; g.stroke(); g.globalAlpha = 1; };
+  const at = (x, y, ang, z, draw) => { g.save(); g.translate(x, y); g.rotate(ang); g.scale(z * u, z * u); g.beginPath(); draw(g); g.restore(); };
+  const foe = (x, y, ang, type = 'runner', a = 0.9) => { at(x, y, ang, 1, (q) => ENEMY_GLYPH[type](q, 11)); stroke(THEME.ember, 1.8, a); };
+  const me = (x, y) => { at(x, y, 0, 1, (q) => hexagon(q, 0, 0, 13)); stroke(THEME.ionHot, 2.2); g.beginPath(); g.arc(x, y, 21 * u, 0, TAU); stroke(THEME.ion, 2); };
+  const light = (x, y, a = 1) => { at(x, y, 0, 0.75, SIGN_GLYPH.light); stroke(THEME.volt, 1.8, a); };
+  const unit = (type, x, y, ang) => { at(x, y, ang, 1, UNIT_GLYPH[type]); stroke(THEME.unit[type], 2.2); };
+  const loop = (period) => (t % period) / period;
+  if (id === 'goal') { // the core holds out; the row of marks below is the run: twenty waves, the bosses in rose
+    me(cx, cy - 14 * u);
+    const a = t * 2.2; unit('orbiter', cx + Math.cos(a) * 46 * u, cy - 14 * u + Math.sin(a) * 46 * u, a + Math.PI / 2);
+    for (let i = 0; i < 5; i++) { const b = i * 1.26 + 0.4, d = 1 - 0.25 * loop(3 + i * 0.4); foe(cx + Math.cos(b) * d * (w / 2 - 26 * u), cy - 14 * u + Math.sin(b) * d * (h / 2 - 46 * u), b + Math.PI); }
+    const n = CONFIG.waves, x0 = w * 0.1, gap = (w * 0.8) / (n - 1), now = Math.floor(t * 1.5) % (n + 4);
+    for (let i = 0; i < n; i++) {
+      const boss = Object.keys(CONFIG.waveTable[i].mix).some(k => CONFIG.enemies[k].boss);
+      g.beginPath(); g.moveTo(x0 + i * gap, h - 14 * u); g.lineTo(x0 + i * gap, h - (boss ? 34 : 26) * u);
+      stroke(boss ? THEME.rose : THEME.ion, 2.4 * u, i <= now ? 1 : 0.3);
+    }
+  } else if (id === 'move') { // the stick under the finger, and the core that runs the same way
+    const p = loop(2.6), pull = clamp((p - 0.15) / 0.45, 0, 1), e = 1 - (1 - pull) * (1 - pull), on = p > 0.1 && p < 0.9 ? 1 : 0.25;
+    const bx = cx - 30 * u, by = cy + 44 * u;
+    g.beginPath(); g.arc(bx, by, 34 * u, 0, TAU); stroke(THEME.ion, 1.4, 0.5 * on);
+    g.beginPath(); g.arc(bx + 34 * u * e, by, 15 * u, 0, TAU); stroke(THEME.ionHot, 2, on);
+    const x = cx - 60 * u + 110 * u * e, y = cy - 40 * u;
+    g.beginPath(); g.moveTo(cx - 60 * u, y); g.lineTo(x, y); stroke(THEME.ion, 5 * u, 0.3);
+    me(x, y);
+    g.beginPath(); g.moveTo(x + 30 * u, y - 8 * u); g.lineTo(x + 38 * u, y); g.lineTo(x + 30 * u, y + 8 * u); stroke(THEME.ionHot, 2.2, e);
+  } else if (id === 'shop') { // light flies to the core; a card costs light
+    const x = w * 0.28;
+    me(x, cy);
+    g.beginPath(); g.arc(x, cy, 58 * u, 0, TAU); g.setLineDash([2, 8]); stroke(THEME.volt, 1.4, 0.5); g.setLineDash([]);
+    for (let i = 0; i < 3; i++) { const p = loop(1.8 + i * 0.5), a = 1.9 + i * 1.25, d = (88 - 70 * p * p) * u; light(x + Math.cos(a) * d, cy + Math.sin(a) * d, 1 - p * 0.3); }
+    const kx = w * 0.72, kw = 76 * u, kh = 118 * u;
+    g.beginPath(); g.moveTo(kx - kw / 2 + 10 * u, cy - kh / 2); g.lineTo(kx + kw / 2, cy - kh / 2); g.lineTo(kx + kw / 2, cy + kh / 2 - 10 * u); g.lineTo(kx + kw / 2 - 10 * u, cy + kh / 2); g.lineTo(kx - kw / 2, cy + kh / 2); g.lineTo(kx - kw / 2, cy - kh / 2 + 10 * u); g.closePath();
+    stroke(THEME.ionDim, 1.6);
+    unit('orbiter', kx, cy - 22 * u, t * 1.4);
+    light(kx - 14 * u, cy + 34 * u);
+    g.globalCompositeOperation = 'source-over'; g.fillStyle = THEME.volt; g.font = `300 ${Math.round(22 * u)}px ${THEME.fontNum}`; g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.fillText(String(CONFIG.units.orbiter.price), kx - 2 * u, cy + 35 * u);
+    g.globalCompositeOperation = 'lighter';
+    g.beginPath(); g.moveTo(w * 0.47, cy); g.lineTo(w * 0.56, cy); g.moveTo(w * 0.53, cy - 6 * u); g.lineTo(w * 0.56, cy); g.lineTo(w * 0.53, cy + 6 * u); stroke(THEME.inkDim, 2);
+  } else if (id === 'danger') { // the cross where an enemy will stand, the lane of a charger, a bolt
+    const p = loop(2.2), x = w * 0.24, y = cy - 26 * u;
+    if (p < 0.6) { const q = p / 0.6; at(x, y, 0, 1.5, SIGN_GLYPH.cross); stroke(THEME.ember, 1.8, 0.4 + 0.6 * q); g.beginPath(); g.arc(x, y, (34 - 14 * q) * u, 0, TAU * q); stroke(THEME.ember, 1.6); }
+    else foe(x, y, 0.5, 'runner');
+    const lx = w * 0.16, ly = cy + 52 * u, len = w * 0.68, q = loop(2.8);
+    g.beginPath(); g.rect(lx, ly - 13 * u, len, 26 * u); g.fillStyle = THEME.ember; g.globalAlpha = 0.14; g.fill(); g.globalAlpha = 1;
+    g.beginPath(); g.moveTo(lx, ly - 13 * u); g.lineTo(lx + len, ly - 13 * u); g.moveTo(lx, ly + 13 * u); g.lineTo(lx + len, ly + 13 * u); stroke(THEME.ember, 1.2, 0.7);
+    foe(lx + (q < 0.6 ? 0 : (q - 0.6) / 0.4) * len * 0.9, ly, 0, 'charger');
+    me(w * 0.72, cy - 30 * u);
+    g.beginPath(); g.arc(w * 0.72 - (26 + 50 * (1 - loop(1.9))) * u, cy - 30 * u, 5 * u, 0, TAU); stroke(THEME.emberHot, 2.4);
+  } else { // tips: run in arcs – the pack follows and never gets you
+    const a = t * 1.5, rx = 62 * u, ry = 44 * u;
+    g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, TAU); g.setLineDash([3, 8]); stroke(THEME.ionDim, 1.6); g.setLineDash([]);
+    me(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry);
+    for (let i = 0; i < 3; i++) { const b = a - 0.9 - i * 0.42, d = 1 - 0.1 * i; foe(cx + Math.cos(b) * rx * d, cy + Math.sin(b) * ry * d, b + Math.PI / 2 + 0.3); }
+    light(cx + 8 * u, cy - 6 * u); light(cx - 16 * u, cy + 10 * u, 0.7);
+  }
+}
+
+/**
+ * The app icon (ART.md): black glass, the core as a hot hexagon, one cyan course with a bounce at the frame.
+ * Fills the whole canvas, nothing is see-through. Drawn once by the scene `icon` (scenes.mjs).
+ */
+export function drawAppIcon(c) {
+  const s = c.width, g = c.getContext('2d', { alpha: false }), p = (v) => v * s;
+  g.fillStyle = THEME.void; g.fillRect(0, 0, s, s);
+  g.lineCap = g.lineJoin = 'round';
+  for (let i = 1; i < 8; i++) { g.beginPath(); g.moveTo(p(i / 8), 0); g.lineTo(p(i / 8), s); g.moveTo(0, p(i / 8)); g.lineTo(s, p(i / 8)); g.strokeStyle = i % 4 ? THEME.grid : THEME.gridHi; g.lineWidth = s / 400; g.stroke(); }
+  const halo = g.createRadialGradient(p(0.38), p(0.64), 0, p(0.38), p(0.64), p(0.5));
+  halo.addColorStop(0, 'rgba(92,242,255,0.22)'); halo.addColorStop(1, 'rgba(92,242,255,0)');
+  g.fillStyle = halo; g.fillRect(0, 0, s, s);
+  const glow = (color, hot, width) => {
+    g.shadowColor = color; g.strokeStyle = color; g.lineWidth = p(width);
+    g.shadowBlur = p(0.05); g.stroke(); g.shadowBlur = p(0.02); g.stroke();
+    g.shadowBlur = 0; g.strokeStyle = hot; g.lineWidth = p(width * 0.4); g.stroke();
+  };
+  // The frame at the top, and the course of a runner that bounces off it.
+  g.beginPath(); g.moveTo(p(0.1), p(0.16)); g.lineTo(p(0.9), p(0.16)); glow(THEME.ionDim, THEME.ionDim, 0.008);
+  const A = [0.1, 0.92], B = [0.6, 0.16], C2 = [0.83, 0.5];
+  const trail = g.createLinearGradient(p(A[0]), p(A[1]), p(B[0]), p(B[1]));
+  trail.addColorStop(0, 'rgba(53,226,255,0)'); trail.addColorStop(1, THEME.unit.runner);
+  g.beginPath(); g.moveTo(p(A[0]), p(A[1])); g.lineTo(p(B[0]), p(B[1])); g.strokeStyle = trail; g.lineWidth = p(0.022); g.shadowColor = THEME.unit.runner; g.shadowBlur = p(0.04); g.stroke(); g.shadowBlur = 0;
+  g.beginPath(); g.moveTo(p(B[0]), p(B[1])); g.lineTo(p(C2[0]), p(C2[1])); glow(THEME.unit.runner, '#ffffff', 0.022);
+  g.beginPath(); g.moveTo(p(B[0] - 0.13), p(0.16)); g.lineTo(p(B[0] + 0.13), p(0.16)); glow(THEME.ion, '#ffffff', 0.016);
+  g.save(); g.translate(p(C2[0]), p(C2[1])); g.rotate(Math.atan2(C2[1] - B[1], C2[0] - B[0])); g.scale(s / 150, s / 150);
+  g.beginPath(); UNIT_GLYPH.runner(g); g.fillStyle = THEME.void; g.fill(); g.restore();
+  g.save(); g.translate(p(C2[0]), p(C2[1])); g.rotate(Math.atan2(C2[1] - B[1], C2[0] - B[0])); g.scale(s / 150, s / 150);
+  g.beginPath(); UNIT_GLYPH.runner(g); g.restore(); glow(THEME.unit.runner, '#ffffff', 0.016);
+  // The core: a hot hexagon in its ring of life.
+  g.beginPath(); hexagon(g, p(0.38), p(0.64), p(0.125)); g.fillStyle = THEME.void; g.fill();
+  g.fillStyle = 'rgba(234,255,255,0.22)'; g.fill(); glow(THEME.ion, '#ffffff', 0.02);
+  g.beginPath(); g.arc(p(0.38), p(0.64), p(0.2), 0, TAU); glow(THEME.ion, THEME.ionHot, 0.014);
 }

@@ -12,13 +12,3 @@ export function random(state) {
   t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
-
-/** Integer in [min, max] inclusive. */
-export function randInt(state, min, max) {
-  return min + Math.floor(random(state) * (max - min + 1));
-}
-
-/** Random element of a non-empty array. */
-export function pick(state, list) {
-  return list[Math.floor(random(state) * list.length)];
-}

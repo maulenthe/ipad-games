@@ -1,8 +1,9 @@
 // Ricochet Grid – every balance value and the version live here (CLAUDE.md: no magic numbers in code).
+// No words for the player in here: every text lives in texts.js and takes its numbers from this file.
 // Distances are field pixels (the field is 1200 × 840), speeds are pixels per second, times are seconds.
 
 export const CONFIG = {
-  version: '0.16.0',
+  version: '0.17.0',
   tickRate: 60,
 
   field: { w: 1200, h: 840, cell: 40 },
@@ -15,7 +16,7 @@ export const CONFIG = {
 
   // The core is the player. `grip` / `stop` = share of the speed change made per tick when the finger pulls / lets go
   // (0.5 = nine tenths of full speed after 4 ticks). `r` = drawn size, `hitR` = what enemies have to touch (smaller, fair).
-  core: { r: 22, hitR: 15, hp: 100, speed: 300, grip: 0.5, stop: 0.6, safe: 0.7,
+  core: { r: 22, hitR: 15, edge: 36, speed: 300, grip: 0.5, stop: 0.6, safe: 0.7, // `edge` = it stays this far inside the frame (its ring of life fits)
     collect: 95, pull: 520, pullGrow: 1500, take: 26,       // light within `collect` flies to the core
     shove: 150, shovePush: 90, shoveTime: 0.2 },            // a hit throws enemies within `shove` back
   // Floating stick (screen px): it appears under the finger. Below `dead` nothing moves, at `full` the core runs at full
@@ -25,28 +26,16 @@ export const CONFIG = {
   units: {
     // path: 'bounce' = flies straight, turns towards the core at the frame · 'orbit' = circles the core ·
     //       'follow' = stays beside the core · 'lunge' = out to the nearest enemy and back · 'eight' = figure of eight
-    //       around the core · 'drift' = trails slowly behind the core. Text: at most four words.
-    runner: { name: 'Läufer', path: 'bounce', price: 10, r: 24, reach: 34, speed: 640, ram: 11, knock: 16,
-      text: 'Prallt ab und rammt.', special: 'Nach Abprall doppelt hart.' },
-    orbiter: { name: 'Orbiter', path: 'orbit', price: 12, r: 22, reach: 30, speed: 330, orbit: 88, ram: 13, knock: 22,
-      text: 'Kreist um dich.', special: 'Ein Zwilling kreist gegenüber.' },
-    gunner: { name: 'Schütze', path: 'follow', price: 13, r: 20, reach: 0, speed: 0, ram: 0,
-      range: 380, fireEvery: 0.45, shot: 12, shotSpeed: 760, side: [-46, -40], ease: 0.13,
-      text: 'Schießt auf Gegner.', special: 'Schüsse durchdringen zwei Gegner.' },
-    shuttle: { name: 'Pendler', path: 'lunge', price: 13, r: 22, reach: 30, speed: 720, ram: 8, knock: 20, out: 300, seek: 420,
-      text: 'Stößt zu, kehrt zurück.', special: 'Seine Bahn brennt.', burn: 6, wallLife: 1.2 },
-    tracer: { name: 'Spurleger', path: 'bounce', price: 13, r: 22, reach: 0, speed: 380, ram: 0,
-      burn: 16, wallLife: 3.2,
-      text: 'Zieht eine brennende Spur.', special: 'Die Spur bleibt länger.' },
-    pulsar: { name: 'Pulsar', path: 'orbit', price: 14, r: 22, reach: 0, speed: 200, orbit: 125, ram: 0,
-      pulse: 15, pulseRadius: 145, pulseEvery: 1.1,
-      text: 'Sendet Schockwellen.', special: 'Schockwellen bremsen Gegner.' },
-    weaver: { name: 'Weber', path: 'eight', price: 14, r: 22, reach: 0, speed: 420, ram: 0,
-      cut: 12, eightW: 210, eightH: 130,
-      text: 'Sein Faden schneidet.', special: 'Ein zweiter Faden.' },
-    anchor: { name: 'Anker', path: 'drift', price: 12, r: 22, reach: 0, speed: 160, ram: 0,
-      field: 165, slow: [0.35, 0.45, 0.55, 0.65], fieldBurn: 6,
-      text: 'Bremst Gegner im Kreis.', special: 'Der Kreis brennt.' },
+    //       around the core · 'drift' = trails slowly behind the core.
+    runner: { path: 'bounce', price: 10, r: 24, reach: 34, speed: 640, ram: 11, knock: 16 },
+    orbiter: { path: 'orbit', price: 12, r: 22, reach: 30, speed: 330, orbit: 88, ram: 13, knock: 22 },
+    gunner: { path: 'follow', price: 13, r: 20, reach: 0, speed: 0, ram: 0,
+      range: 380, fireEvery: 0.45, shot: 12, shotSpeed: 760, side: [-46, -40], ease: 0.13 },
+    shuttle: { path: 'lunge', price: 13, r: 22, reach: 30, speed: 720, ram: 8, knock: 20, out: 300, seek: 420, burn: 6, wallLife: 1.2 },
+    tracer: { path: 'bounce', price: 13, r: 22, reach: 0, speed: 380, ram: 0, burn: 16, wallLife: 3.2 },
+    pulsar: { path: 'orbit', price: 14, r: 22, reach: 0, speed: 200, orbit: 125, ram: 0, pulse: 15, pulseRadius: 145, pulseEvery: 1.1 },
+    weaver: { path: 'eight', price: 14, r: 22, reach: 0, speed: 420, ram: 0, cut: 12, eightW: 210, eightH: 130 },
+    anchor: { path: 'drift', price: 12, r: 22, reach: 0, speed: 160, ram: 0, field: 165, slow: [0.35, 0.45, 0.55, 0.65], fieldBurn: 6 },
   },
   // At the frame a bouncer turns from its mirrored course towards the core: `turn` = share of the way, `miss` = it aims
   // this far beside the core (left and right in turn), so its lines cross around the player and never lie on each other.
@@ -66,22 +55,22 @@ export const CONFIG = {
   // Enemies hunt the core. `ai` says how: 'hunt' walks at you · 'charge' stops, shows its lane, dashes ·
   // 'shoot' keeps its distance and throws slow bolts · bosses have their own.
   enemies: {
-    runner: { name: 'Jäger', ai: 'hunt', hp: 7, speed: 112, r: 16, hit: 9, light: 1, lightChance: 1 },
-    swarm: { name: 'Schwarm', ai: 'hunt', hp: 3, speed: 142, r: 9, hit: 5, light: 1, lightChance: 0.35, group: 6 },
-    brute: { name: 'Brocken', ai: 'hunt', hp: 52, speed: 68, r: 29, hit: 18, light: 4, lightChance: 1, late: 0.15 },
-    divider: { name: 'Teiler', ai: 'hunt', hp: 20, speed: 96, r: 20, hit: 10, light: 1, lightChance: 1, split: 'half', splitGap: 16 },
-    half: { name: 'Hälfte', ai: 'hunt', hp: 7, speed: 136, r: 12, hit: 6, light: 1, lightChance: 0.5 },
-    charger: { name: 'Stürmer', ai: 'charge', hp: 20, speed: 96, r: 18, hit: 13, light: 2, lightChance: 1,
+    runner: { ai: 'hunt', hp: 7, speed: 112, r: 16, hit: 9, light: 1, lightChance: 1 },
+    swarm: { ai: 'hunt', hp: 3, speed: 142, r: 9, hit: 5, light: 1, lightChance: 0.35, group: 6 },
+    brute: { ai: 'hunt', hp: 52, speed: 68, r: 29, hit: 18, light: 4, lightChance: 1, late: 0.15 },
+    divider: { ai: 'hunt', hp: 20, speed: 96, r: 20, hit: 10, light: 1, lightChance: 1, split: 'half', splitGap: 16 },
+    half: { ai: 'hunt', hp: 7, speed: 136, r: 12, hit: 6, light: 1, lightChance: 0.5 },
+    charger: { ai: 'charge', hp: 20, speed: 96, r: 18, hit: 13, light: 2, lightChance: 1,
       from: 310, aim: 0.7, dash: 660, dashTime: 0.55, rest: 1 },
-    shooter: { name: 'Werfer', ai: 'shoot', hp: 15, speed: 84, r: 17, hit: 8, light: 2, lightChance: 1,
+    shooter: { ai: 'shoot', hp: 15, speed: 84, r: 17, hit: 8, light: 2, lightChance: 1,
       keep: [230, 350], every: 2.5, wind: 0.5, bolt: 9 },
-    elite: { name: 'Elite', ai: 'hunt', rose: true, hp: 190, speed: 80, r: 36, hit: 24, light: 12, lightChance: 1, bonus: true, late: 0.12,
+    elite: { ai: 'hunt', rose: true, hp: 190, speed: 80, r: 36, hit: 24, light: 12, lightChance: 1, bonus: true, late: 0.12,
       every: 3.2, wind: 0.5, bolt: 10, ring: 8 },
     // Boss of wave 10: shows its lane, charges from frame to frame, calls a swarm; below half its life it also throws a ring.
-    ram: { name: 'Rammbock', ai: 'ram', boss: true, rose: true, hp: 900, speed: 0, charge: 640, r: 52, hit: 26, light: 30, lightChance: 1,
+    ram: { ai: 'ram', boss: true, rose: true, hp: 900, speed: 0, charge: 640, r: 52, hit: 26, light: 30, lightChance: 1,
       wait: 1.15, lock: 0.45, call: 'swarm', callCount: 5, bolt: 10, ring: 10 },
     // Boss of wave 20: walks at the player, throws a turning spiral, calls help; at each quarter lost the frame closes in.
-    anticore: { name: 'Gegen-Kern', ai: 'anticore', boss: true, rose: true, hp: 6500, speed: 62, r: 46, hit: 30, light: 40, lightChance: 1,
+    anticore: { ai: 'anticore', boss: true, rose: true, hp: 6500, speed: 62, r: 46, hit: 30, light: 40, lightChance: 1,
       every: 0.34, spin: 0.42, arms: 2, bolt: 11, stages: 3, callEvery: 6, call: ['runner', 'swarm', 'charger'], callCount: [5, 8, 2] },
   },
   bolt: { speed: 165, r: 7, life: 7 },
@@ -132,54 +121,49 @@ export const CONFIG = {
   shop: { offers: 4, rerollBase: 2, rerollStep: 1, itemShare: 0.5 },
 
   // The six values of the player (order of the list in the shop). fx keys of items and cores add up here.
+  // `min` = the floor of the sum (sim/mods.js `value`): the sim and the list in the shop read the same number.
   values: {
-    hp: { name: 'Leben', base: 100 }, dmg: { name: 'Schaden', pct: true }, speed: { name: 'Einheiten-Tempo', pct: true },
-    move: { name: 'Lauftempo', pct: true }, collect: { name: 'Sammelradius', pct: true }, armor: { name: 'Rüstung', base: 0 },
+    hp: { base: 100, min: 10 }, dmg: { pct: true, min: -0.9 }, speed: { pct: true, min: -0.8 },
+    move: { pct: true, min: -0.6 }, collect: { pct: true, min: -0.7 }, armor: { base: 0, min: -99 },
   },
   // Items: one or two plain values each. Those with a drawback give more. Armour takes its number off every hit.
   items: {
-    force: { name: 'Wucht', price: 14, fx: { dmg: 0.15 } },
-    heart: { name: 'Herz', price: 10, fx: { hp: 10 } },
-    spring: { name: 'Federn', price: 12, fx: { speed: 0.1 } },
-    boots: { name: 'Sohlen', price: 10, fx: { move: 0.08 } },
-    magnet: { name: 'Magnet', price: 8, fx: { collect: 0.25 } },
-    plate: { name: 'Panzer', price: 13, fx: { armor: 1 } },
-    glass: { name: 'Glas', price: 17, fx: { dmg: 0.3, hp: -15 } },
-    lead: { name: 'Blei', price: 19, fx: { armor: 3, move: -0.08 } },
-    giant: { name: 'Riese', price: 19, fx: { hp: 30, move: -0.05 } },
-    rush: { name: 'Rausch', price: 18, fx: { speed: 0.22, armor: -1 } },
-    sprint: { name: 'Sprint', price: 15, fx: { move: 0.18, dmg: -0.05 } },
-    lens: { name: 'Linse', price: 15, fx: { collect: 0.4, dmg: 0.08 } },
+    force: { price: 14, fx: { dmg: 0.15 } },
+    heart: { price: 10, fx: { hp: 10 } },
+    spring: { price: 12, fx: { speed: 0.1 } },
+    boots: { price: 10, fx: { move: 0.08 } },
+    magnet: { price: 8, fx: { collect: 0.25 } },
+    plate: { price: 13, fx: { armor: 1 } },
+    glass: { price: 17, fx: { dmg: 0.3, hp: -15 } },
+    lead: { price: 19, fx: { armor: 3, move: -0.08 } },
+    giant: { price: 19, fx: { hp: 30, move: -0.05 } },
+    rush: { price: 18, fx: { speed: 0.22, armor: -1 } },
+    sprint: { price: 15, fx: { move: 0.18, dmg: -0.05 } },
+    lens: { price: 15, fx: { collect: 0.4, dmg: 0.08 } },
   },
 
-  // Six cores (like characters): a strong advantage, a clear drawback. Two are free; `need` names the feat that opens one.
+  // Six cores (like characters): an advantage and a drawback (Prisma, the first one: a small advantage, no drawback).
+  // Two are free; `need` names the feat that opens one. With the good bot every core wins 8–14 of 32 (balance.test.js).
   // `start` = units of a new run (two of a kind = ★★) · `ban` = types the shop never offers · `bias` = types it offers more often.
   // fx = the six values, `dmg@path` / `speed@path` for units on that kind of path.
   cores: {
-    prisma: { name: 'Prisma', plus: 'Ausgewogen.', minus: 'Kein Nachteil.', fx: {} },
-    magnet: { name: 'Magnet', plus: 'Doppelter Sammelradius.', minus: '−15 % Schaden.', fx: { collect: 1, dmg: -0.15 } },
-    pendel: { name: 'Pendel', need: 'boss', plus: 'Beginnt mit Pendler ★★.', minus: 'Alle anderen: −15 % Schaden.',
-      start: ['shuttle', 'shuttle'], bias: { shuttle: 3 }, fx: { 'dmg@bounce': -0.15, 'dmg@orbit': -0.15, 'dmg@eight': -0.15, 'dmg@follow': -0.15 } },
-    bank: { name: 'Bankhaus', need: 'rich', plus: 'Mehr Zinsen: 1 je 6 Licht, bis 10.', minus: 'Nur 4 Plätze.', slots: 4, fx: { interestCap: 5, interestPer: 4 } },
-    spiegel: { name: 'Spiegel', need: 'win', plus: 'Läufer und Spurleger: +10 % Schaden.', minus: 'Kein Orbiter, kein Pulsar.', ban: ['orbiter', 'pulsar'], swap: 'gunner', fx: { 'dmg@bounce': 0.1 } },
-    glut: { name: 'Glutkern', need: 'danger', plus: 'Du schießt selbst.', minus: 'Nur 60 Leben.', fx: { hp: -40, coreGun: 1 } },
+    prisma: { fx: { hp: 15 } },
+    magnet: { fx: { collect: 0.5, dmg: -0.2 } },
+    pendel: { need: 'boss', start: ['shuttle', 'shuttle'], bias: { shuttle: 3 }, fx: { 'dmg@bounce': -0.35, 'dmg@orbit': -0.35, 'dmg@eight': -0.35, 'dmg@follow': -0.35 } },
+    bank: { need: 'rich', slots: 4, fx: { interestCap: 5, interestPer: 4, dmg: -0.25 } },
+    spiegel: { need: 'win', ban: ['orbiter', 'pulsar'], swap: 'gunner', fx: { 'dmg@bounce': 0.1, 'dmg@follow': -0.3, 'dmg@eight': -0.3, 'dmg@lunge': -0.3 } },
+    glut: { need: 'danger', fx: { hp: -30, coreGun: 1 } },
   },
   feats: {
-    boss: { text: 'Überstehe Welle 10', wave: 10 },
-    rich: { text: 'Sammle 300 Licht in einer Partie', light: 300 },
-    win: { text: 'Gewinne eine Partie' },
-    danger: { text: 'Gewinne auf Gefahr 1' },
+    boss: { wave: 10 },   // get through this wave
+    rich: { light: 300 }, // gather this much light in one run
+    win: {},              // win a run
+    danger: { level: 1 }, // win at this danger level
   },
   coreGun: { range: 280, every: 0.7, shot: 5, speed: 720, growth: 0.12 }, // Glutkern; the shot grows with the wave
   // Danger levels 1–5: every level adds one rule to the ones below it. A level opens with a win one level lower (per core).
   danger: {
-    rules: [
-      { name: 'Mehr Elite', text: 'Ab Welle 6 kommt in jeder Welle eine Elite dazu.' },
-      { name: 'Teurer', text: 'Der Shop ist 15 % teurer.' },
-      { name: 'Eile', text: 'Gegner sind 12 % schneller.' },
-      { name: 'Zähigkeit', text: 'Gegner halten 35 % mehr aus.' },
-      { name: 'Doppelspitze', text: 'Welle 10 und 20 bringen einen zweiten Boss.' },
-    ],
+    levels: 5, // 1 more elites · 2 dearer shop · 3 faster enemies · 4 tougher enemies · 5 a second boss
     eliteFrom: 6, price: 0.15, speed: 0.12, hp: 0.35,
   },
   // Endless (after a win): the last five waves repeat with more enemies; every fifth wave brings a boss.
@@ -191,21 +175,32 @@ export const CONFIG = {
     // with 'lighter' (alpha `glow`), and a second time `mirror` px lower as their reflection in the glass (`mirrorAlpha`).
     glowRes: 4, glow: 0.7, mirror: 12, mirrorAlpha: 0.14 },
   menuRuns: 3,          // the title shows cores and danger after the first win or this many runs
-  // End screen: one sentence against the enemy that did the most damage.
-  advice: {
-    runner: 'Lauf Bögen, nie in die Ecke.',
-    swarm: 'Ein Orbiter hält den Schwarm ab.',
-    brute: 'Er ist langsam: Halte Abstand.',
-    divider: 'Er zerfällt: Bleib nach dem Treffer weg.',
-    half: 'Er zerfällt: Bleib nach dem Treffer weg.',
-    charger: 'Er zeigt seine Bahn: Geh zur Seite.',
-    shooter: 'Seine Kugeln sind langsam: Lauf quer.',
-    elite: 'Sie wirft Kugeln im Kreis: Geh durch die Lücke.',
-    ram: 'Er zeigt seine Bahn: Geh zur Seite.',
-    anticore: 'Lauf mit der Spirale mit.',
+  // End screen (sim/advice.js): what to say after a lost run. `units` = with fewer units than this from wave `from` on
+  // the advice is "buy units"; `spare` = with this much light unspent before the last wave it is "spend your light".
+  advice: { units: 3, from: 4, spare: 15 },
+  // Guided first run (guide.js). The steps are data: `at` = phase it belongs to, `hold` = the wave stands still until
+  // it is done, `time` = seconds it stays (a step without `time` waits for the player), `mark` = what it points at.
+  // `nudge` = seconds without the wanted move before the step shows itself again, bolder.
+  // The run itself forgives: wave 1 cannot be lost, its light does not go out and it pays at least `light` (enough for
+  // the first card, so the first shop always teaches buying); hits cost `hit` of their damage through wave `until`.
+  guide: {
+    nudge: 8, ease: { hit: 0.7, until: 5, light: 15 },
+    steps: [
+      { id: 'goal', at: 'wave', hold: true, time: 2.6, mark: 'core' },
+      { id: 'move', at: 'wave', hold: true, mark: 'finger' },
+      { id: 'foe', at: 'wave', mark: 'unit' },
+      { id: 'light', at: 'wave', mark: 'light', need: 3 },
+      { id: 'clock', at: 'wave', mark: 'clock' },
+      { id: 'pick', at: 'shop', mark: 'card' },
+      { id: 'buy', at: 'shop', mark: 'buy' },
+      { id: 'go', at: 'shop', mark: 'go' },
+      { id: 'cross', at: 'wave', time: 5, mark: 'cross' },
+      { id: 'life', at: 'wave', time: 6, mark: 'life' },
+    ],
   },
-  // Guided first run: one short sentence at the thing itself.
-  guide: { move: 'Leg den Finger auf und zieh.', light: 'Sammle das Licht.', shop: 'Tippe auf eine Karte.' },
+  // One line the first time something new shows up (kept in the lasting progress): enemy kinds when their wave
+  // starts, `interest` and `star` in the shop. `time` = seconds the line stays in a wave.
+  tips: { time: 6, shop: ['interest', 'star'] },
   finale: { won: 1.4, lost: 1.6 }, // seconds of the end scene before the end sheet (a tap skips it)
   demo: { units: ['runner', 'orbiter', 'gunner', 'tracer'], wave: 3 }, // title: a quiet show match behind the name
   save: { slug: 'ricochet-grid' },

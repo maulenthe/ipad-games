@@ -1,19 +1,22 @@
-// Wires everything together: state, loop, finger, renderer, DOM layer, save.
+// Wires everything together: state, loop, finger, renderer, DOM layer, save, the guided first run.
 import { CONFIG } from './config.js';
+import { TEXT } from './texts.js';
 import { createLoop } from './engine/loop.js';
 import { createSaver } from './engine/save.js';
 import { createStick } from './engine/stick.js';
 import { createState, addUnit } from './sim/state.js';
 import { applyAction } from './sim/actions.js';
-import { recalc } from './sim/mods.js';
-import { owned, boardBlock } from './sim/shop.js';
+import { recalc, interestPer, interestCap } from './sim/mods.js';
+import { owned, boardBlock, canBuy } from './sim/shop.js';
 import { step, beginWave } from './sim/step.js';
 import { setEmitter } from './sim/events.js';
-import { finishRun, coreOpen, dangerOpen, menuOpen } from './sim/meta.js';
-import { bossAhead, secondsLeft } from './sim/waves.js';
+import { finishRun, coreOpen, dangerOpen, menuOpen, newMeta } from './sim/meta.js';
+import { advise } from './sim/advice.js';
+import { bossAhead, secondsLeft, waveDef } from './sim/waves.js';
 import { createRenderer } from './render.js';
 import { createFx } from './fx.js';
 import { createUi } from './ui.js';
+import { createGuide } from './guide.js';
 import { createSound } from './sound.js';
 import { createBuzz } from './haptics.js';
 
@@ -29,6 +32,8 @@ const sound = createSound({ storage: store, makeContext: () => {
 } });
 const buzz = createBuzz();
 const stick = createStick(CONFIG.stick);
+const guide = createGuide();
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)'); // "Bewegung reduzieren": no jolt, nothing pulses
 // Every event of the sim goes to the picture; in a real run also to the sound and the haptics (the title stays quiet).
 function on(kind, x, y, a, b) {
   fx.on(kind, x, y, a, b);
@@ -40,18 +45,26 @@ setEmitter(on);
 const WARN_TICKS = Math.round(CONFIG.feel.warn * CONFIG.tickRate);
 let warned = -1, ticked = 0; // spawn index of the boss that was announced · last second of the clock that ticked
 
-const meta = saver.loadMeta();        // lasting progress: open cores, records
+const meta = saver.loadMeta();        // lasting progress: open cores, records, what was explained
 const pick = { ...meta.last };        // core and danger level of the next run
 const NONE = { cores: [], danger: -1, record: false };
 let state = null;
 let mode = 'title';      // title | game
-let paused = false, time = 0, lastFrame = performance.now(), endTimer = 0, slowFrames = 0;
-let endShow = null; // the end scene is running: shows the end sheet at once
-// What the shop shows (selected unit id, selected offer) and what the first run still teaches: '' = nothing.
-const view = { selected: null, offer: -1, say: null, lesson: '', stick, hint: false, inShop: false };
+// What lies over the game: '' | menu | manual | ask | end | error. While `paused`, neither the sim nor the clock of the picture runs.
+let sheet = '', paused = false;
+let time = 0, lastFrame = performance.now(), endTimer = 0, slowFrames = 0, lastRoll = 0;
+let endShow = null;      // the end scene is running: shows the end sheet at once
+let held = false;        // the guided run holds the first wave until the finger has pulled
+let note = null;         // one line said once: { text, icon, until (seconds of `time`; 0 = until the next tap) }
+let waiting = '';        // an enemy kind that is new in this wave and still waits to be named
+let said = '';           // what the plate shows now (so the DOM is touched only on a change)
+// What the shop shows (selected unit id, selected offer) and what the renderer needs besides the state.
+const view = { selected: null, offer: -1, stick, inShop: false, needBuy: false, calm: false, guide: { mark: '', t: 0, bold: false } };
+const how = { lookup: false, page: 0, tab: 'units', from: '' }; // "So spielst du": where it stands and what lay under it
 
-const ui = createUi(document.getElementById('ui'), { iconUrl: renderer.iconUrl, drawMini: renderer.drawMini, act });
-ui.sound(sound.muted);
+document.querySelector('.rotate-hint span').textContent = TEXT.rotate;
+const ui = createUi(document.getElementById('ui'), { iconUrl: renderer.iconUrl, drawMini: renderer.drawMini, drawHelp: renderer.drawHelp, act });
+const setMode = (m) => { ui.setMode(m); said = ''; };
 
 /** A quiet show match behind the title: the core cannot fall, it draws slow curves, the wave repeats. */
 function demoState() {
@@ -64,69 +77,132 @@ function demoState() {
   return s;
 }
 
+const showTitle = () => ui.title(!!saver.load(), meta, pick, sound.muted);
+
 function toTitle() {
   clearTimeout(endTimer); endShow = null;
-  mode = 'title'; paused = false; view.selected = null; view.offer = -1; view.hint = view.inShop = false; view.lesson = '';
-  stick.clear(); fx.reset();
+  mode = 'title'; sheet = ''; paused = false; view.selected = null; view.offer = -1; view.inShop = held = false; note = null; waiting = '';
+  guide.reset(); stick.clear(); fx.reset();
   state = demoState();
-  ui.setMode('title');
-  ui.title(!!saver.load(), meta, pick);
+  setMode('title');
+  showTitle();
 }
 
 function startGame(loaded) {
   clearTimeout(endTimer); endShow = null;
-  mode = 'game'; paused = false;
+  mode = 'game'; sheet = ''; paused = false; note = null; waiting = '';
   fx.reset();
   if (!loaded) { // the choice on the title is the start of the next run, too
-    if (!menuOpen(meta)) { pick.core = 'prisma'; pick.danger = 0; }
+    if (!menuOpen(meta) || !meta.guided) { pick.core = 'prisma'; pick.danger = 0; }
     if (!coreOpen(meta, pick.core)) pick.core = 'prisma';
     pick.danger = Math.min(pick.danger, dangerOpen(meta, pick.core));
     meta.last = { ...pick };
     saver.saveMeta(meta);
   }
-  state = loaded ?? createState((Math.random() * 1e9) | 0, { core: pick.core, danger: pick.danger });
-  view.lesson = meta.runs === 0 ? (state.wave === 1 ? 'move' : 'shop') : ''; // the first run ever teaches three things
+  // The first run ever is the guided one: it forgives (sim) and says one sentence at a time (guide.js).
+  state = loaded ?? createState((Math.random() * 1e9) | 0, { core: pick.core, danger: pick.danger, intro: !meta.guided });
+  if (state.intro && !meta.guided) { guide.begin(state); meta.seen.runner = true; } else guide.reset(); // the guide itself shows the first enemies
+  guided();
   ui.clear();
-  if (state.phase === 'won') { ui.setMode('end'); ui.end(state, NONE); } // a won run waits for "Endlos" or a new run
+  if (state.phase === 'won') { sheet = 'end'; setMode('end'); ui.end(state, NONE, null); } // a won run waits for "Endlos" or a new run
   else if (state.wave === 1) { saver.save(state); startWave(); } // a run begins on the field, not in the shop
   else enterShop();
 }
 
+/** The guide is through (or skipped): this is remembered for good. */
+function guided() {
+  if (!guide.done || meta.guided) return;
+  meta.guided = true;
+  saver.saveMeta(meta);
+}
+
+const boughtNow = () => state.shop.offers.some(o => o.sold);
+const canBuyAny = () => state.shop.offers.some((o, i) => canBuy(state, i));
+
 function enterShop() {
   fx.finaleOn = false;
-  view.selected = null; view.offer = -1;
-  if (view.lesson === 'light') view.lesson = 'shop';
+  view.selected = null; view.offer = -1; note = null;
   saver.save(state);
+  saver.healthy();
   ui.clear();
+  // Said once, the first time it matters: interest, and one more star for a unit the player owns.
+  if (!guide.on) {
+    const tip = CONFIG.tips.shop.find(id => !meta.seen[id] && (id === 'interest' ? state.last && state.last.interest > 0 : state.shop.offers.some(o => o.kind === 'unit' && owned(state, o.type))));
+    if (tip) { meta.seen[tip] = true; saver.saveMeta(meta); note = { text: tip === 'interest' ? TEXT.tips.interest(interestPer(state), interestCap(state)) : TEXT.tips[tip], icon: '', until: 0 }; }
+  }
   showShop(true);
-  ui.setMode('shop');
-  if (view.say) ui.say(view.say, 'low');
+  setMode('shop');
 }
 
 function showShop(fresh) {
-  view.say = view.lesson === 'shop' ? CONFIG.guide.shop : null;
   view.inShop = true;
+  view.needBuy = guide.on && state.wave === 2 && !boughtNow() && canBuyAny(); // guided run: first a card, then the wave
   ui.shop(state, view, fresh);
 }
 
 function startWave() {
   if (!applyAction(state, { type: 'startWave' })) return; // not saved: a save always holds the shop before a wave
-  view.selected = null; view.offer = -1; view.inShop = false; warned = -1; ticked = 0;
+  view.selected = null; view.offer = -1; view.inShop = false; warned = -1; ticked = 0; note = null;
   stick.clear();
-  ui.setMode('wave');
-  ui.banner(state);
+  setMode('wave');
+  held = guide.hold();
+  if (!held) ui.banner(state); // the guided first wave shows its number when it really begins
+  waiting = Object.keys(waveDef(state.wave, state.danger).mix).find(t => !meta.seen[t]) || '';
 }
 
-/** First run: the wave waits until the finger has pulled the core once; then one sentence about light. */
-function lesson() {
-  if (view.lesson === 'move') {
-    if (!stick.vx && !stick.vy) { if (!view.hint) { view.hint = true; ui.say(CONFIG.guide.move); } return true; }
-    view.hint = false; view.lesson = 'light'; ui.say(null);
-  } else if (view.lesson === 'light') {
-    if (state.last.collected >= 3 || state.wave > 1) { view.lesson = 'shop'; ui.say(null); }
-    else if (state.rt.shardTop && !view.say) { view.say = CONFIG.guide.light; ui.say(view.say); }
+/** What the guide needs to see (reused: nothing is allocated per frame). */
+const see = { phase: '', wave: 0, pulling: false, kills: 0, lying: 0, collected: 0, left: 0, marks: false, offer: -1, afford: false, bought: false, canBuy: false };
+function look() {
+  const rt = state.rt, shop = state.phase === 'shop';
+  see.phase = state.phase; see.wave = state.wave; see.pulling = !!(stick.vx || stick.vy);
+  see.kills = state.stats.kills; see.collected = state.last ? state.last.collected : 0; see.left = secondsLeft(state);
+  see.lying = 0; see.marks = false;
+  for (let i = 0; i < rt.shardTop; i++) if (rt.shards[i].alive && !rt.shards[i].pull) see.lying++;
+  for (const m of rt.marks) if (m.alive) see.marks = true;
+  see.offer = view.offer; see.afford = shop && canBuy(state, view.offer); see.bought = shop && boughtNow(); see.canBuy = shop && canBuyAny();
+  return see;
+}
+
+/** The sentence of a step of the guided run. */
+function guideText(id) {
+  const G = TEXT.guide, o = state.shop.offers[view.offer];
+  switch (id) {
+    case 'move': return guide.bold ? G.moveAgain : G.move;
+    case 'foe': return G.foe(TEXT.units[state.units[0].type].name);
+    case 'light': return guide.bold ? G.lightAgain : G.light;
+    case 'pick': return o && !o.sold ? G.pickOther : G.pick; // a card is chosen that cannot be paid
+    case 'buy': return o && o.kind === 'unit' ? G.buyUnit(TEXT.units[o.type].name) : G.buyItem;
+    case 'go': return boughtNow() ? G.go : G.poor;
+    default: return G[id];
   }
-  return false;
+}
+
+/** One message at a time, always on the same plate: the step of the guide, else a line that is said once. */
+function talk() {
+  let text = null, bold = false, skip = false, icon = '', mark = '', arg = 0;
+  const id = guide.id();
+  if (!id && !note && !waiting) { // nothing to say (the usual frame): no string is built
+    if (said !== 'quiet') { said = 'quiet'; ui.say(null); ui.mark(''); }
+    return;
+  }
+  if (id) {
+    text = guideText(id); bold = guide.bold; skip = true; mark = guide.mark();
+    if (mark === 'card') arg = Math.max(0, state.shop.offers.findIndex((o, i) => canBuy(state, i)));
+  } else {
+    // A new enemy kind is named once, when the guide is silent.
+    if (waiting && !guide.on && state.phase === 'wave') {
+      const E = TEXT.enemies[waiting];
+      note = { text: TEXT.tips.foe(E.name, E.tip), icon: renderer.iconUrl('enemy', waiting, 28), until: time + CONFIG.tips.time };
+      meta.seen[waiting] = true; saver.saveMeta(meta); waiting = '';
+    }
+    if (note && note.until && time > note.until) note = null;
+    if (note) { text = note.text; icon = note.icon; }
+  }
+  const key = `${text}|${bold}|${mark}|${arg}`;
+  if (key === said) return;
+  said = key;
+  ui.say(text, { skip, bold, icon });
+  ui.mark(mark, arg);
 }
 
 function dispatch(action) {
@@ -144,35 +220,78 @@ function buyOffer(i) {
   if (!dispatch({ type: 'buy', i })) { ui.deny(boardBlock(state, offer) ? '.slots' : '.purse'); return; }
   sound.play(twin ? 'star' : 'buy');
   if (twin) buzz('star');
-  if (view.lesson === 'shop') view.lesson = '';
   view.offer = -1;
   showShop(false);
-  if (from) ui.flyToSlot(from, html, offer.kind === 'item' ? -1 : state.units.indexOf(owned(state, offer.type)));
+  if (from && !calm.matches) ui.flyToSlot(from, html, offer.kind === 'item' ? -1 : state.units.indexOf(owned(state, offer.type)));
+}
+
+/** Lays a sheet over the game; the game stands still under it. */
+function open(name) { sheet = name; paused = true; stick.clear(); }
+function openMenu() { open('menu'); ui.menu(state, sound.muted, state.phase === 'wave'); }
+/** Takes the sheet away: back to the game, or to the title. */
+function closeSheet() {
+  sheet = ''; paused = false; lastFrame = performance.now();
+  if (mode === 'title') showTitle(); else ui.clear();
 }
 
 function act(name, arg) {
+  if (view.inShop && !sheet && note && !note.until) note = null; // a line of the shop stays until the next tap
   switch (name) {
     case 'new': if (!coreOpen(meta, pick.core)) break; saver.clear(); startGame(null); break;
     // Title: core and danger of the next run.
-    case 'core': pick.core = arg; pick.danger = Math.min(pick.danger, coreOpen(meta, arg) ? dangerOpen(meta, arg) : 0); ui.title(!!saver.load(), meta, pick); break;
-    case 'danger': if (arg <= dangerOpen(meta, pick.core)) { pick.danger = arg; ui.title(!!saver.load(), meta, pick); } break;
-    case 'endless': if (dispatch({ type: 'endless' })) enterShop(); break;
+    case 'core': pick.core = arg; pick.danger = Math.min(pick.danger, coreOpen(meta, arg) ? dangerOpen(meta, arg) : 0); showTitle(); break;
+    case 'danger':
+      if (arg <= dangerOpen(meta, pick.core) && coreOpen(meta, pick.core)) { pick.danger = arg; showTitle(); }
+      else ui.rule(TEXT.dangerLocked(arg - 1)); // a locked level says what opens it
+      break;
+    case 'endless': if (dispatch({ type: 'endless' })) { sheet = ''; enterShop(); } break;
     case 'resume': startGame(saver.load()); break;
     case 'quit': toTitle(); break;
     case 'reload': location.reload(); break;
+    // Before a run is lost, the game asks.
+    case 'ask': how.from = sheet; open('ask'); ui.ask(arg); break;
+    case 'no': if (how.from === 'menu') openMenu(); else closeSheet(); break;
+    case 'yes':
+      if (arg === 'intro') { meta.guided = false; saver.saveMeta(meta); }
+      saver.clear(); startGame(null);
+      break;
+    case 'menu':
+      if (sheet === 'menu') closeSheet();
+      else if (mode === 'game' && !sheet && (state.phase === 'wave' || view.inShop)) openMenu();
+      break;
+    // "So spielst du": from the title or the menu; the game stands still under it.
+    case 'manual': how.from = sheet; how.lookup = false; how.page = 0; open('manual'); ui.manual(how); break;
+    case 'how':
+      if (arg === 'close') { if (how.from === 'menu') openMenu(); else closeSheet(); break; }
+      how.lookup = arg === 'lookup'; ui.manual(how);
+      break;
+    case 'page': how.page = Math.max(0, Math.min(TEXT.cards.length - 1, arg)); ui.manual(how); break;
+    case 'tab': how.tab = arg; ui.manual(how); break;
+    case 'sound':
+      sound.unlock(); sound.setMuted(!sound.muted);
+      if (sheet === 'menu') openMenu(); else if (mode === 'title') showTitle();
+      break;
+    case 'skip': // the guided run: its sentences stop, the run goes on
+      guide.finish(); guided();
+      if (held) { held = false; ui.banner(state); }
+      if (view.inShop) showShop(false);
+      break;
     // A tap on a card chooses it (its button and the values answer); the button on it buys.
-    case 'offer': if (view.lesson === 'shop') view.lesson = ''; view.offer = view.offer === arg ? -1 : arg; view.selected = null; showShop(false); break;
+    case 'offer': view.offer = view.offer === arg ? -1 : arg; view.selected = null; showShop(false); break;
     case 'buy': buyOffer(arg); break;
     case 'select': view.selected = view.selected === arg ? null : arg; view.offer = -1; showShop(false); break;
     case 'sell': if (dispatch({ type: 'sell', id: arg })) { view.selected = null; showShop(false); } break;
-    case 'reroll': if (dispatch({ type: 'reroll' })) { view.offer = -1; showShop(true); } else ui.deny('.purse'); break;
-    case 'sound': sound.unlock(); sound.setMuted(!sound.muted); ui.sound(sound.muted); break;
-    case 'start': if (state.phase === 'shop') startWave(); break;
-    case 'pause':
-      if (mode !== 'game' || state.phase !== 'wave') break;
-      paused = !paused;
-      stick.clear();
-      if (paused) ui.pause(state); else ui.clear();
+    case 'reroll': { // two quick taps are one wish
+      const now = performance.now();
+      if (now - lastRoll < 350) break;
+      lastRoll = now;
+      if (dispatch({ type: 'reroll' })) { view.offer = -1; showShop(true); } else ui.deny('.purse');
+      break;
+    }
+    case 'start':
+      if (state.phase !== 'shop' || !view.inShop) break;
+      if (view.needBuy) { guide.bold = true; ui.deny('.cards'); break; } // guided run: the reason stands on the plate
+      startWave();
       break;
   }
 }
@@ -180,22 +299,25 @@ function act(name, arg) {
 function phaseChanged() {
   stick.clear();
   if (mode === 'title') { beginWave(state); return; }
-  view.say = null;
+  note = null;
   if (state.phase === 'shop') { // a breath: the light flies home before the shop opens
-    ui.setMode('end'); clearTimeout(endTimer);
+    setMode('end'); clearTimeout(endTimer);
     endTimer = setTimeout(enterShop, 420);
     return;
   }
   // The run is over (or won). A won run stays saved – it may go on.
-  const result = finishRun(meta, state);
+  if (guide.on) guide.finish();
+  guided();
+  const result = finishRun(meta, state), adv = advise(state);
   saver.saveMeta(meta);
   if (state.phase === 'won') saver.save(state); else saver.clear();
-  ui.setMode('end');
+  sheet = 'end';
+  setMode('end');
   // A short scene (CONFIG.finale) before the end sheet; a tap skips it.
   const won = state.phase === 'won';
   if (won) sound.play('won');
   fx.finale = 0; fx.finaleWon = won; fx.finaleOn = true;
-  endShow = () => { clearTimeout(endTimer); endShow = null; fx.finale = Math.max(fx.finale, 1.4); ui.end(state, result); };
+  endShow = () => { clearTimeout(endTimer); endShow = null; fx.finale = Math.max(fx.finale, 1.4); ui.end(state, result, adv); };
   endTimer = setTimeout(endShow, CONFIG.finale[won ? 'won' : 'lost'] * 1000);
 }
 
@@ -203,7 +325,7 @@ const pull = { type: 'move', x: 0, y: 0 }; // reused: nothing is allocated per t
 function update() {
   if (state.phase !== 'wave' || fx.freeze > 0) return;
   if (mode === 'game') {
-    if (lesson()) return;
+    if (guide.hold()) return; // the guided first wave waits for the finger
     pull.x = stick.vx; pull.y = stick.vy;
   } else { pull.x = Math.cos(time * 0.9) * 0.55; pull.y = Math.sin(time * 1.35) * 0.55; }
   applyAction(state, pull);
@@ -222,22 +344,34 @@ const loop = createLoop({
   getSpeed: () => (paused ? 0 : 1),
   update,
   render(alpha) {
-    const now = performance.now(), dt = Math.min(0.1, (now - lastFrame) / 1000), run = state.phase === 'wave' && !paused;
+    const now = performance.now(), dt = Math.min(0.1, (now - lastFrame) / 1000), wave = state.phase === 'wave';
+    const run = wave && !paused && !(mode === 'game' && guide.hold());
     lastFrame = now;
     // Slow frames in a running wave, many in a row: the canvas draws with fewer pixels from now on.
     if (run && dt * 1000 > CONFIG.render.slow) { if (++slowFrames >= CONFIG.render.frames) { slowFrames = 0; renderer.lower(); } } else slowFrames = 0;
     if (fx.freeze > 0) fx.freeze -= dt; // a boss falls: the picture holds its breath for 90 ms
     else if (!paused) { time += dt; fx.update(dt); }
-    renderer.render(state, fx, run && !view.hint ? alpha : 1, time, view);
-    if (mode === 'game') ui.frame(state, fx, time, state.phase === 'wave' && state.rt.me.y < 130);
+    if (mode === 'game' && !paused && (wave || view.inShop)) { // the guided run and the lines that are said once
+      if (guide.update(dt, look())) {
+        guided();
+        if (held && !guide.hold()) { held = false; ui.banner(state); }
+        if (view.inShop && view.needBuy !== (guide.on && state.wave === 2 && !boughtNow() && canBuyAny())) showShop(false);
+      }
+      talk();
+    }
+    view.guide.mark = mode === 'game' ? guide.mark() : ''; view.guide.t = guide.t; view.guide.bold = guide.bold; view.calm = calm.matches;
+    renderer.render(state, fx, run ? alpha : 1, time, view);
+    if (mode === 'game') ui.frame(state, fx, wave && state.rt.me.y < 130);
+    ui.tick(time, calm.matches);
     // The ground swells with the wave.
     const D = CONFIG.sound.drone;
     sound.frame(run && mode === 'game' ? D.base + D.swell * Math.min(1, state.rt.waveTick / Math.max(1, state.rt.endTick)) : 0);
   },
 });
 
-window.addEventListener('resize', renderer.resize);
-window.addEventListener('orientationchange', renderer.resize);
+function resize() { renderer.resize(); ui.resize(); }
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', resize);
 
 // The finger: anywhere on the glass, a stick appears under it and pulls the core (engine/stick.js).
 canvas.addEventListener('pointerdown', (e) => {
@@ -251,21 +385,29 @@ for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.
 canvas.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
 document.addEventListener('gesturestart', (e) => e.preventDefault());
 
-// The app goes to the background: pause a running wave (the save already holds the shop before it).
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) sound.suspend();
-  if (document.hidden && mode === 'game' && state.phase === 'wave' && !paused) act('pause');
-});
+// The app goes to the background, a call comes in, the device is locked or turned upright: the sound stops and a
+// running wave pauses (the save already holds the shop before it). Coming back, the game waits in the menu – the
+// clock of the wave has not moved.
+function away() {
+  sound.suspend();
+  stick.clear();
+  if (mode === 'game' && state.phase === 'wave' && !sheet) openMenu();
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) away(); });
+window.addEventListener('pagehide', away);
+window.addEventListener('blur', away);
+window.matchMedia('(orientation: portrait)').addEventListener('change', (e) => { if (e.matches) away(); });
 // Audio may only start inside a touch (iOS): every touch makes sure it runs.
 for (const type of ['pointerdown', 'touchend', 'keydown']) window.addEventListener(type, () => sound.unlock(), { capture: true, passive: true });
 
-// No unhandled errors (STANDARDS §2): pause, tell the player, offer the last save.
+// No unhandled errors (STANDARDS §2): pause and tell the player. The save stays; if the game breaks again before a
+// wave was finished, the run is dropped (engine/save.js), so nobody is stuck here.
 let failed = false;
 function fail(err) {
   if (failed) return;
-  failed = true; paused = true;
+  failed = true; sheet = 'error'; paused = true;
   console.error(err);
-  ui.error();
+  ui.error(saver.crashed());
 }
 window.addEventListener('error', (e) => fail(e.error ?? e.message));
 window.addEventListener('unhandledrejection', (e) => fail(e.reason));
@@ -273,71 +415,190 @@ window.addEventListener('unhandledrejection', (e) => fail(e.reason));
 toTitle();
 loop.start();
 
-// Debug and smoke hook (scripts/smoke.mjs, scenes.mjs). Side-effect free for players.
-window.__game = { get state() { return state; }, act, fx, ui, meta, pick, view, sound, stick, showShop, get paused() { return paused; } };
+// Hook for the smoke test and the scenes (scripts/smoke.mjs, scenes.mjs). Nothing on the screen leads here.
+window.__game = { get state() { return state; }, act, fx, ui, meta, pick, view, how, sound, stick, guide, saver, renderer, showShop, away, get paused() { return paused; }, get sheet() { return sheet; }, get time() { return time; } };
 window.__smoke = () => {
   const fail = (text) => { throw new Error(text); };
+  const $ = (sel) => document.querySelector(sel), $$ = (sel) => [...document.querySelectorAll(sel)];
   const touch = (type, x, y, id = 1) => canvas.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: y, pointerId: id, bubbles: true }));
   const words = (el) => el.textContent.split(/\s+/).filter(w => /\p{L}/u.test(w)).length;
-  // Layout box in the window (offsets, so an entrance animation in flight does not count).
-  const inside = (el) => { let x = 0, y = 0; for (let o = el; o; o = o.offsetParent) { x += o.offsetLeft; y += o.offsetTop; }
-    return x >= 0 && y >= 0 && x + el.offsetWidth <= innerWidth + 0.5 && y + el.offsetHeight <= innerHeight + 0.5; };
   const run = (ticks) => { for (let i = 0; i < ticks && state.phase === 'wave'; i++) update(); };
+  const frame = (n = 1) => { for (let i = 0; i < n; i++) if (guide.update(0.1, look())) guided(); talk(); };
   const skip = () => { state.rt.waveTick = state.rt.endTick - 1; update(); clearTimeout(endTimer); enterShop(); };
-  // The first run: the title is one button; it leads straight into wave 1, which waits for the finger.
-  if (document.querySelector('.core') || !document.querySelector('[data-act="new"]')) fail('The first title must show nothing but "Spielen"');
-  document.querySelector('[data-act="new"]').click();
-  if (state.phase !== 'wave' || state.wave !== 1) fail('A new run must start on the field');
-  run(30);
-  if (state.rt.waveTick !== 0 || document.querySelector('.coach').hidden) fail('The first wave must wait for the finger and say so');
+  // Layout box in the window (offsets, so an entrance animation in flight does not count).
+  const box = (el) => { let x = 0, y = 0; for (let o = el; o; o = o.offsetParent) { x += o.offsetLeft; y += o.offsetTop; } return { x, y, w: el.offsetWidth, h: el.offsetHeight }; };
+  const range = document.createRange();
+  const seen = (el) => el.offsetWidth > 0 && getComputedStyle(el).visibility !== 'hidden' && !el.closest('.away');
+  /** Release check of one screen: everything inside the window, type from 13 px, tap targets from 44 px and 8 px apart, no cut text. */
+  const check = (name) => {
+    const all = $$('#ui *').filter(seen);
+    for (const el of all) {
+      const b = box(el), own = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+      if (el.matches('.shop, .overlay, .layer, .hud, .banner, .banner *, .finger, .ghost, .ghost *')) continue;
+      if (b.x < -0.5 || b.y < -0.5 || b.x + b.w > innerWidth + 0.5 || b.y + b.h > innerHeight + 0.5) fail(`${name}: <${el.className || el.tagName}> runs out of the window (${innerWidth} × ${innerHeight})`);
+      if (own && parseFloat(getComputedStyle(el).fontSize) < 13) fail(`${name}: "${el.textContent.trim().slice(0, 24)}" is set in ${getComputedStyle(el).fontSize} (at least 13 px)`);
+      if (own) { range.selectNodeContents(el); if (range.getBoundingClientRect().width > el.getBoundingClientRect().width + 1.5) fail(`${name}: "${el.textContent.trim().slice(0, 24)}" is cut`); }
+    }
+    const taps = all.filter(el => el.matches('[data-act]') && !el.matches('.sold'));
+    for (const el of taps) { const b = box(el); if (b.w < 43.5 || b.h < 43.5) fail(`${name}: tap target <${el.className}> is ${b.w} × ${b.h} (at least 44)`); }
+    for (const a of taps) for (const c of taps) {
+      if (a === c || a.contains(c) || c.contains(a)) continue;
+      const p = box(a), q = box(c), gx = Math.max(q.x - (p.x + p.w), p.x - (q.x + q.w)), gy = Math.max(q.y - (p.y + p.h), p.y - (q.y + q.h));
+      if (Math.max(gx, gy) < 7.5) fail(`${name}: <${a.className}> and <${c.className}> are closer than 8 px`);
+    }
+  };
+  // The same run in every window: the dice of the smoke test are loaded.
+  let dice = 20261226;
+  Math.random = () => (dice = (Math.imul(dice, 1664525) + 1013904223) >>> 0) / 4294967296;
+  // Start from nothing, whatever was tapped before: no save, no progress.
+  saver.clear(); Object.assign(meta, newMeta()); pick.core = 'prisma'; pick.danger = 0;
+  toTitle();
+  // The first title: one button to play, the way into "So spielst du", the sound switch – no cores yet.
+  if ($('.core') || !$('[data-act="new"]') || !$('[data-act="manual"]') || !$('[data-act="sound"]')) fail('The first title must show "Spielen", "So spielst du" and the sound switch, nothing else');
+  check('title');
+  // "So spielst du": five cards with a picture, then the lookup with every unit, item, enemy, value and sign.
+  $('[data-act="manual"]').click();
+  for (let i = 0; i < TEXT.cards.length; i++) {
+    if (!$('.manual canvas.pic') || !$('.manual h3')) fail('A card of "So spielst du" needs a picture and a title');
+    check(`manual card ${i + 1}`);
+    $('.manual footer .btn.main').click();
+  }
+  for (const tab of Object.keys(TEXT.tabs)) {
+    $(`[data-act="tab"][data-tab="${tab}"]`).click();
+    check(`lookup ${tab}`);
+    for (const el of $$('.entry')) { const b = box(el), l = box(el.parentElement); if (b.y + b.h > l.y + l.h + 1) fail(`lookup ${tab}: an entry does not fit`); }
+  }
+  const entries = (tab) => { $(`[data-act="tab"][data-tab="${tab}"]`).click(); return $$('.entry').length; };
+  if (entries('units') !== Object.keys(CONFIG.units).length || entries('items') !== Object.keys(CONFIG.items).length || entries('enemies') !== Object.keys(CONFIG.enemies).length - 1) fail('The lookup must list every unit, item and enemy');
+  $('.manual .x').click();
+  if (sheet || !$('[data-act="new"]')) fail('Closing "So spielst du" must lead back to the title');
+  // The first run is the guided one: it starts on the field, the wave waits for the finger and says so.
+  $('[data-act="new"]').click();
+  if (state.phase !== 'wave' || state.wave !== 1 || !state.intro) fail('The first run must start on the field as the guided run');
+  frame(); run(30);
+  if (state.rt.waveTick !== 0 || $('.coach').hidden) fail('The first wave must wait for the finger and say so');
+  check('guided wave');
+  frame(30);
+  if (guide.id() !== 'move') fail(`The guide must ask for the drag (it stands at "${guide.id()}")`);
+  frame(90);
+  if (!guide.bold || !$('.coach.bold')) fail('After 8 seconds without the drag the step must show itself again, bolder');
   // Pull right anywhere: the core runs at once; a second finger changes nothing; let go: it stands.
   const me = state.rt.me, x0 = me.x;
-  touch('pointerdown', 200, 500); touch('pointermove', 260, 500);
-  run(6);
+  touch('pointerdown', 200, 300); touch('pointermove', 260, 300);
+  frame(); run(6);
   if (me.x - x0 < 15) fail(`The core does not follow at once (${(me.x - x0).toFixed(1)} px after 6 ticks)`);
-  touch('pointerdown', 900, 300, 2); touch('pointermove', 850, 200, 2); touch('pointerup', 850, 200, 2);
+  touch('pointerdown', 600, 300, 2); touch('pointermove', 550, 200, 2); touch('pointerup', 550, 200, 2);
   if (!(stick.vx > 0.9) || Math.abs(stick.vy) > 0.01) fail('A second finger must not change the course');
-  touch('pointerup', 260, 500);
+  touch('pointerup', 260, 300);
   run(8);
   if (Math.abs(me.vx) > 2) fail('The core must stand when the finger lets go');
-  // The shop: four cards, six slots, six values; everything fits; at most 40 words.
+  // The menu: the game stands still; everything a player needs is in it; a new run asks first.
+  $('.menu-btn').click();
+  const tick0 = state.rt.waveTick;
+  if (!paused || sheet !== 'menu') fail('The menu must pause the wave');
+  for (const a of ['menu', 'manual', 'sound', 'ask', 'quit']) if (!$(`.menu-sheet [data-act="${a}"]`)) fail(`The menu lacks "${a}"`);
+  if (!$('.menu-sheet .version').textContent.includes(CONFIG.version)) fail('The menu must show the version');
+  check('menu');
+  const wasMuted = sound.muted;
+  $('.menu-sheet [data-act="sound"]').click();
+  if (sound.muted === wasMuted) fail('The sound switch in the menu must switch the sound');
+  $('.menu-sheet [data-act="sound"]').click();
+  $('.menu-sheet [data-tab="restart"]').click();
+  if (sheet !== 'ask' || state.rt.waveTick !== tick0) fail('"Neu starten" must ask first');
+  check('question');
+  $('[data-act="no"]').click();
+  if (sheet !== 'menu') fail('"back" must lead back to the menu');
+  $('.menu-sheet [data-act="manual"]').click(); $('.manual .x').click();
+  if (sheet !== 'menu') fail('"So spielst du" must lead back to the menu');
+  $('.menu-sheet [data-act="menu"]').click();
+  if (paused || sheet) fail('"Weiter" must go on');
+  // The app goes to the background: the wave pauses, the sound stops, and the clock of the wave has not moved after it.
+  away();
+  if (!paused || sheet !== 'menu') fail('Going to the background must pause the wave');
+  act('menu');
+  if (state.rt.waveTick !== tick0) fail('The clock of the wave moved while the game was away');
+  // The first shop of the guided run: a card first, then the wave.
   skip();
-  if (state.phase !== 'shop' || document.querySelectorAll('.card').length !== 4 || document.querySelectorAll('.value').length !== 6 || document.querySelectorAll('.slot').length !== 6) fail('The shop must show four cards, six slots, six values');
-  const shop = document.querySelector('.shop');
-  for (const el of shop.querySelectorAll('header, footer, .card, .btn, .slot, .value')) if (!inside(el)) fail(`${el.className || el.tagName} runs out of the window (${innerWidth} × ${innerHeight})`);
+  state.light = Math.max(state.light, 40); showShop(false);
+  frame();
+  if (state.phase !== 'shop' || $$('.card').length !== 4 || $$('.value').length !== 6 || $$('.slot').length !== 6) fail('The shop must show four cards, six slots, six values');
+  check('first shop');
+  if (guide.id() !== 'pick' || $('.finger').hidden) fail('The guide must point at a card');
+  $('.go-btn').click();
+  if (state.phase !== 'shop' || !$('.go-btn.off')) fail('Guided run: the wave must wait for the first buy');
+  $('.card[data-arg="0"]').click(); frame();
+  if (guide.id() !== 'buy' || !$('.slot.aim')) fail('A chosen unit must show its place on the board, and the guide must point at "Kaufen"');
+  $('.card.sel .buy').click(); frame();
+  if (state.units.length !== 2 || guide.id() !== 'go' || $('.go-btn.off')) fail('After the buy the guide must point at the next wave');
+  $('.go-btn').click(); frame();
+  if (state.phase !== 'wave' || state.wave !== 2) fail('The second wave did not start');
+  $('[data-act="skip"]')?.click(); guide.finish(); guided();
+  if (!meta.guided || guide.on) fail('Skipping must end the guide for good');
+  // The shop: everything fits; at most 40 words; one tap chooses, the button on the card buys.
+  skip();
+  const shop = $('.shop');
+  check('shop');
   if (words(shop) > 40) fail(`The shop has ${words(shop)} words (at most 40)`);
-  // One tap chooses (nothing is bought, an item moves its value), the button on the card buys.
-  state.light = 99;
-  const at = state.shop.offers.findIndex(o => o.kind === 'item'), uAt = state.shop.offers.findIndex(o => o.kind === 'unit');
-  document.querySelector(`.card[data-arg="${at}"]`).click();
-  if (state.items.length || !document.querySelector('.value.better')) fail('Choosing an item must show before → after in the values and buy nothing');
-  document.querySelector('.card.sel .buy').click();
-  if (state.items.length !== 1) fail('The button on the card did not buy the item');
-  document.querySelector(`.card[data-arg="${uAt}"]`).click(); document.querySelector('.card.sel .buy').click();
-  if (state.units.length !== 2) fail('The button on the card did not buy the unit');
-  // No card cuts its content: every unit (new and ★★★★) and every item; the words of any shop stay under 40.
-  const kept = state.shop.offers, squad = state.units;
+  state.light = 99; showShop(false);
+  const at = state.shop.offers.findIndex(o => o.kind === 'item'), uAt = state.shop.offers.findIndex(o => o.kind === 'unit' && !o.sold);
+  $(`.card[data-arg="${at}"]`).click();
+  if (state.items.length || !$('.value.better')) fail('Choosing an item must show before → after in the values and buy nothing');
+  check('shop with an item chosen');
+  const before = state.light, price = state.shop.offers[at].price;
+  $('.card.sel .buy').click();
+  if (state.items.length !== 1 || state.light !== before - price) fail('The button on the card did not buy the item for its price');
+  $(`.card[data-arg="${uAt}"]`).click(); $('.card.sel .buy').click();
+  // A card the player cannot pay says how much is missing; the tap answers at the purse.
+  state.light = 0; showShop(false);
+  const open = state.shop.offers.findIndex(o => !o.sold);
+  $(`.card[data-arg="${open}"]`).click();
+  if (!$('.card.sel .buy.off') || !$('.card.sel .buy').textContent.includes(String(state.shop.offers[open].price))) fail('A card that is too dear must say how much light is missing');
+  check('shop without light');
+  $('.card.sel .buy').click();
+  if (!$('.purse.deny')) fail('A buy without light must let the purse answer');
+  // An own unit: what it is and what selling pays.
+  state.light = 99; act('select', state.units[0].id);
+  if (!$('.unit-info .sell')) fail('A chosen unit must offer "Verkaufen" with its price');
+  check('shop with a unit chosen');
+  act('select', state.units[0].id);
+  // No card cuts its content: every unit (new and ★★★★) and every item; the words of any shop stay under 44.
+  const kept = state.shop.offers, squad = state.units, had = state.items;
+  state.items = ['rush', 'rush', 'spring', 'spring', 'lens', 'lens', 'sprint', 'boots', 'boots', 'giant', 'giant', 'plate', 'plate', 'force', 'force', 'force']; recalc(state); // wide numbers in the list
   const all = [...Object.keys(CONFIG.units).map(type => ({ kind: 'unit', type })), ...Object.keys(CONFIG.items).map(type => ({ kind: 'item', type }))];
   for (const tier of [0, 3]) for (let i = 0; i < all.length; i += 4) {
     if (tier) state.units = Object.keys(CONFIG.units).slice(0, 6).map((type, k) => ({ ...squad[0], id: 900 + k, type, tier }));
     state.shop.offers = Array.from({ length: 4 }, (_, k) => ({ ...all[(i + k) % all.length], price: 188, sold: false }));
-    view.offer = i % 3; showShop(false);
-    for (const c of document.querySelectorAll('.card')) if (c.scrollHeight > c.clientHeight + 1 || c.scrollWidth > c.clientWidth + 1 || [...c.children].some(o => o.scrollWidth > o.clientWidth + 1)) fail(`The card of ${c.querySelector('h3').textContent} cuts its content`);
+    state.light = i % 8 ? 99 : 9999; view.offer = i % 3; showShop(false);
+    for (const c of $$('.card')) if (c.scrollHeight > c.clientHeight + 1 || c.scrollWidth > c.clientWidth + 1 || [...c.children].some(o => o.scrollWidth > o.clientWidth + 1)) fail(`The card of ${c.querySelector('h3').textContent} cuts its content`);
+    for (const v of $$('.value')) if (v.scrollWidth > v.clientWidth + 1) fail(`The value "${v.textContent}" is cut`);
     if (words(shop) > 44) fail(`The shop has ${words(shop)} words with ${state.shop.offers.map(o => o.type)}`);
+    check(`shop ${tier ? '★★★★' : 'new'} ${i}`);
   }
   // A full board: a new unit says why, a tap on its button changes nothing.
   state.shop.offers = [{ kind: 'unit', type: Object.keys(CONFIG.units)[7], price: 1, sold: false }];
   view.offer = 0; showShop(false);
-  if (!document.querySelector('.card.blocked .warn')) fail('A new unit on a full board does not say why it cannot be bought');
+  if (!$('.card.blocked .warn')) fail('A new unit on a full board does not say why it cannot be bought');
   act('buy', 0);
-  if (state.units.length !== 6 || !document.querySelector('.slots.deny')) fail('A blocked card must change nothing and let the slots answer');
-  state.units = squad; state.shop.offers = kept; view.offer = -1; showShop(false);
-  // After three runs the title opens: six cores, six danger levels.
+  if (state.units.length !== 6 || !$('.slots.deny')) fail('A blocked card must change nothing and let the slots answer');
+  state.units = squad; state.shop.offers = kept; state.items = had; recalc(state); view.offer = -1; state.light = 99; showShop(false);
+  // The end of a lost run: the wave, why, one sentence of advice, and one tap to play again.
+  act('start');
+  state.last.by.runner = 31; state.core.hp = 0; run(1); endShow?.();
+  if (state.phase !== 'lost' || !$('.sheet .why b') || !$('.sheet [data-act="new"]')) fail('A lost run must say why and offer one tap to play again');
+  check('end');
+  ui.error(false); check('error'); ui.error(true); check('error, run dropped');
+  // After three runs the title opens: six cores, six danger levels; a run in the save asks before it is replaced.
   meta.runs = 3;
   act('quit');
-  if (document.querySelectorAll('.core').length !== 6 || document.querySelectorAll('.lvl').length !== 6) fail('The title does not show six cores and six danger levels');
-  pick.core = 'prisma'; pick.danger = 0;
-  act('new');
+  if ($$('.core').length !== 6 || $$('.lvl').length !== 6) fail('The title does not show six cores and six danger levels');
+  check('title with cores');
+  act('core', 'glut'); check('title with a locked core'); act('core', 'prisma');
+  act('new'); skip(); act('quit');
+  if (!$('[data-act="resume"]') || !$('[data-act="ask"][data-tab="newRun"]')) fail('With a saved run the title must offer "Weiter" and ask before a new run');
+  check('title with a saved run');
+  saver.clear(); pick.core = 'prisma'; pick.danger = 0;
+  act('quit'); act('new');
   run(200);
-  if (!state.rt.alive) fail('No enemies after three seconds');
+  if (!state.rt.alive && !state.stats.kills) fail('No enemies after three seconds');
+  check('wave');
 };

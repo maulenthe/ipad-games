@@ -1,6 +1,6 @@
 # Ricochet Grid – Art Direction (verbindlich)
 
-Stand 25.12.2026 (v0.16: Farbe und Form je Typ). Wunsch von Mauritz: schlicht, anspruchsvoll, „durchdesigned“, Neon-Linien auf dunklem Gitter wie in einem Lichtrenner-Film. Wir zitieren kein fremdes Werk: keine Namen, keine Figuren, keine Logos. Diese Datei ist das Design-System. Wer UI baut, lädt zusätzlich die Skills `frontend-design` und `game-feel`; bei Widerspruch gilt diese Datei.
+Stand 26.12.2026 (v0.17: testreif; v0.16: Farbe und Form je Typ). Wunsch von Mauritz: schlicht, anspruchsvoll, „durchdesigned“, Neon-Linien auf dunklem Gitter wie in einem Lichtrenner-Film. Wir zitieren kein fremdes Werk: keine Namen, keine Figuren, keine Logos. Diese Datei ist das Design-System. Wer UI baut, lädt zusätzlich die Skills `frontend-design` und `game-feel`; bei Widerspruch gilt diese Datei.
 
 ## Leitbild: „Licht auf Glas“
 
@@ -28,17 +28,18 @@ Drei Prüfsätze für jedes Element:
 | `--rose` | `#ff2e7e` | Elite, Boss, „legendär“ – sehr sparsam |
 | `--volt` | `#ffd75e` | Licht (Währung), Zinsen, Gewinn |
 | `--ink` | `#cfe9f2` | Text |
-| `--ink-dim` | `#6f8a99` | Nebentext, Einheiten von Zahlen |
+| `--ink-dim` | `#7d98a7` | Nebentext, Einheiten von Zahlen |
 
 - **Einheiten-Farben** (`THEME.unit` = `--u-…`): Läufer `#35e2ff`, Orbiter `#4dff88`, Schütze `#5b8cff`, Pendler `#9dff2e`, Spurleger `#a865ff`, Pulsar `#f58bff`, Weber `#f1f6ff`, Anker `#16cfa6`. Nie Orange, Rot, Rosa oder Gold: Ein Test misst den Abstand.
 - Rose nur für Elite und Boss.
 - Karten im Shop: Name und Linie unter der Vorschau in der Farbe der Einheit, gewählt = `--ion-hot`. Gegenstände in `--ink` mit Cyan-Zeichen. In der Werte-Liste: besser = `--ion`, schlechter = `--ember`.
-- Kontrast: Text `--ink` auf `--void-2` ≥ 7:1. Preise in `--volt`, zu teuer = `--ink-dim` mit Strich.
+- Kontrast: Jede Textfarbe steht mindestens 4,5:1 auf Glas und auf einer gewählten Karte (Test). Preise in `--volt` mit dem Licht-Zeichen (kleine Raute) davor, zu teuer = `--ink-dim`; der Kauf-Knopf nennt, wie viel fehlt. Alte Werte treten über die Farbe zurück, nie über Deckkraft.
 
 ## Schrift
 
 - Keine fremden Fonts. Stapel für Titel und Labels: `"Avenir Next", "Futura", "Helvetica Neue", system-ui, sans-serif`. Zahlen: `"DIN Alternate", "Avenir Next", system-ui, sans-serif` mit `font-variant-numeric: tabular-nums`.
-- Versalien (`letter-spacing: .16em`, 12 px, `--ink-dim`) nur für das kleine Label über einer großen Zahl (HUD, Wellen-Banner, Endbild) und für den Titel „RICOCHET GRID“. Alles andere – Knöpfe, Kartennamen, Überschriften, Ast-Namen – in normaler Schreibweise, Gewicht 500, Zeichenabstand nahe 0 (v0.13, Unslop-Audit).
+- **Nichts unter 13 px.** Fließtext 15 px, Zahlen im HUD ab 17 px (Test und Smoke-Test prüfen jede Größe).
+- Versalien (`letter-spacing: .14em`, 13 px, `--ink-dim`) nur für das kleine Label über einer großen Zahl (HUD, Wellen-Banner, Endbild) und für den Titel „RICOCHET GRID“. Alles andere – Knöpfe, Kartennamen, Überschriften, Ast-Namen – in normaler Schreibweise, Gewicht 500, Zeichenabstand nahe 0 (v0.13, Unslop-Audit).
 - Große Zahlen (Licht, Welle, Integrität): Gewicht 300, 28–44 px. Die Zahl ist das Bild; das Label steht klein darüber.
 - Fließtext höchstens zwei Zeilen je Karte, 15 px, Gewicht 400, normaler Zeichenabstand.
 
@@ -59,6 +60,7 @@ Drei Prüfsätze für jedes Element:
 - **Gegner:** Konturen in `--ember` mit dunklem Körper: Jäger = Dreieck, Schwarm = kleine Ringe, Brocken = dickes Sechseck, Teiler = zwei Rauten, Stürmer = Pfeil mit Balken, Werfer = offener Ring mit Kugel. **Ankündigung:** Kreuz mit Ring, der sich schließt. Stürmer und Rammbock zeigen ihre Bahn als Band, das sich füllt. Werfer und Elite schwellen vor dem Wurf an. Kugeln: weiß-orange Punkte. Ferne Gegner sind etwas leiser (78 %). Boss: rosa Lebenslinie unten.
 - **Licht:** kleine Rauten in `--volt`, funkeln, blinken vor dem Verlöschen, fliegen zum Kern.
 - **Stick:** dünner Ring und Punkt unter dem Finger, nur solange er liegt. Liegt der Finger auf dem Kern, zeigt ein heller Ring, wo er ist.
+- **Einführung:** Ein gezeichneter Finger (Kontur, helles Cyan) zeigt am Ding selbst, was gemeint ist: im Feld auf dem Canvas (Ziehen neben dem Kern, Pfeil am Kern), im Shop als Tipp auf Karte, Kauf-Knopf und „Welle starten“. Ringe markieren Kern, Licht, Kreuze; Uhr und Leben bekommen einen Rahmen. Der Satz steht auf einer Platte, immer am selben Ort (unter der Kopfleiste; im ersten Shop an Stelle der Kopfzeile).
 
 ## Glühen ohne teure Filter (Pflicht)
 
@@ -74,12 +76,14 @@ Drei Prüfsätze für jedes Element:
 - Kern getroffen: Rahmen blitzt `--ember`, Bild ruckt höchstens 6 px für 120 ms. Boss stirbt: 90 ms Stillstand, dann eine Gitter-Welle vom Boss aus.
 - Wellen-Start: Ein Lichtring läuft vom Kern über das Gitter (500 ms), die Zahl der Welle steht 1 s groß und dünn in der Mitte.
 - Kein Stillstand und kein Ruck durch eigene Treffer, während der Spieler läuft (nur wenn ein Boss fällt).
+- **Kein schnelles Blitzen:** Nichts blinkt öfter als 3-mal je Sekunde (Test). Der geschützte Kern ist blass mit ablaufendem Ring statt zu blinken; verlöschende Spuren werden blasser statt zu flackern.
+- **„Bewegung reduzieren“:** kein Ruck, nichts pulsiert, Karten und Platten erscheinen ohne Bewegung, die Bilder der Anleitung stehen still.
 - Grenze: nie mehr als 400 Partikel.
 
 ## Titelbild und Icon
 
 - Titel: das Spielfeld selbst als ruhige Schau-Partie im Hintergrund, davor „RICOCHET GRID“ in dünnen Versalien mit weitem Zeichenabstand, darunter ein einziger Knopf „Spielen“. Der Kern-Wähler ist eine Reihe von sechs Kontur-Karten.
-- App-Icon (`icon-180.png`, `icon-512.png`): schwarzer Grund, Sechseck-Kern in `--ion-hot`, eine Cyan-Bahn mit einem Abprall an der Kante. Mit Playwright aus einem Canvas erzeugen, keine Bild-KI nötig.
+- App-Icon (`icon-1024.png`, `icon-512.png`, `icon-180.png`, ohne Transparenz): schwarzer Grund, Sechseck-Kern im Lebensring, eine Cyan-Bahn mit einem Abprall an der Kante. Gezeichnet von `drawAppIcon` in `render.js`, erzeugt mit `node scripts/shots.mjs ricochet-grid icon`.
 - Bild-KI höchstens für ein Store-Bild (max. 2 Bilder), nicht für Spielgrafik.
 
 ## Prüfliste vor jedem Push mit sichtbarer Änderung
@@ -87,4 +91,5 @@ Drei Prüfsätze für jedes Element:
 1. Screenshot 1180 × 820: Sieht das Standbild wie ein Poster aus? Gibt es eine gefüllte Fläche oder eine Rundung, die nicht hierher gehört?
 2. Decke die Namen ab: Erkennst du jede Einheit an Farbe und Form? Ist alles Orange ein Gegner?
 3. Zähle Wörter im Bild: Welle höchstens 12, Shop höchstens 40.
-4. Jedes Tap-Ziel ≥ 44 px. Jede Wahl zeigt Preis und Vorher → Nachher.
+4. Jedes Tap-Ziel ≥ 44 px, 8 px Abstand. Jede Wahl zeigt Preis und Vorher → Nachher.
+5. Sichere Ränder: Die Oberfläche hält die `safe-area-inset`-Ränder frei, das Feld füllt das Glas.

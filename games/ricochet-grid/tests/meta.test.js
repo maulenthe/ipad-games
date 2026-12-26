@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
+import { TEXT } from '../src/texts.js';
 import { createState, slotCount, SAVE_VERSION } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 import { step, beginWave, toShop } from '../src/sim/step.js';
@@ -17,17 +18,17 @@ test('six cores: two are free, four open through feats; each has one advantage a
   const meta = newMeta(), ids = Object.keys(CONFIG.cores);
   assert.equal(ids.length, 6);
   assert.deepEqual(ids.filter(id => coreOpen(meta, id)), ['prisma', 'magnet']);
-  for (const id of ids) assert.ok(CONFIG.cores[id].plus && CONFIG.cores[id].minus);
+  for (const id of ids) assert.ok(TEXT.cores[id].name && TEXT.cores[id].plus && TEXT.cores[id].minus);
 });
 
 test('cores change the start: Magnet gathers wide, Pendel starts with ★★, Bankhaus has four slots and more interest, Glutkern shoots', () => {
-  assert.deepEqual([values(createState(1, { core: 'magnet' })).collect, values(createState(1, { core: 'magnet' })).dmg], [100, -15]);
+  assert.deepEqual([values(createState(1, { core: 'magnet' })).collect, values(createState(1, { core: 'magnet' })).dmg], [50, -20]);
   const p = createState(1, { core: 'pendel' });
   assert.deepEqual(p.units.map(u => [u.type, u.tier]), [['shuttle', 2]], 'two of a kind are one with two stars');
   const b = createState(1, { core: 'bank' }), n = createState(1);
   assert.equal(slotCount(b), 4); assert.ok(interestPer(b) < interestPer(n) && interestCap(b) > interestCap(n));
   const g = createState(1, { core: 'glut' });
-  assert.equal(g.core.maxHp, 60);
+  assert.equal(g.core.maxHp, 70);
   beginWave(g); g.units = [];
   const e = spawnAt(g, 'brute', g.rt.me.x + 200, g.rt.me.y);
   for (let i = 0; i < 40; i++) step(g);
@@ -98,7 +99,7 @@ test('stored progress is repaired: broken or foreign data gives fresh progress; 
 
 test('a run from before v0.16 is dropped; open cores and records stay', () => {
   const old = JSON.stringify({ saveVersion: 9, phase: 'shop', wave: 7, units: [{ type: 'runner' }], modules: [{ id: 'force' }], tree: { schaden: 1 } });
-  assert.equal(SAVE_VERSION, 10);
+  assert.equal(SAVE_VERSION, 11);
   assert.equal(deserialize(old), null);
   assert.throws(() => deserialize('{"saveVersion":99}'));
   const meta = readMeta({ v: 1, runs: 9, cores: { magnet: { best: 1, endless: 0 } }, feats: { win: true, boss: true }, last: { core: 'spiegel', danger: 0 } });
@@ -125,11 +126,13 @@ test('danger bites: the good bot wins at most half its runs at danger 3 and at m
   assert.ok(five <= 1, `${five} wins at danger 5`);
 });
 
-test('no core is hopeless and none is a free win (good bot, 8 seeds each)', () => {
+// RG-020: the cores are level. Measured over 64 seeds with the good bot (RELEASE.md): every core wins a fifth to a
+// third of its runs, Prisma (the core of a beginner) at the upper end. Here 16 seeds as the fence: none hopeless, none a free win.
+test('the cores are level: with every core the good bot wins 1–11 of 16 and its median run sees wave 9', () => {
   for (const core of ['magnet', 'pendel', 'bank', 'spiegel', 'glut']) {
-    const runs = Array.from({ length: 8 }, (_, i) => playRun(i + 1, goodShop(), runner(), { core }));
-    const reach = runs.map(r => (r.won ? CONFIG.waves + 1 : r.wave)).sort((a, b) => a - b);
-    assert.ok(reach[4] >= 9, `${core}: median run ends in wave ${reach[4]} (${reach})`);
-    assert.ok(runs.filter(r => r.won).length <= 6, `${core}: ${runs.filter(r => r.won).length} wins of 8`);
+    const runs = Array.from({ length: 16 }, (_, i) => playRun(i + 1, goodShop(), runner(), { core }));
+    const reach = runs.map(r => (r.won ? CONFIG.waves + 1 : r.wave)).sort((a, b) => a - b), wins = runs.filter(r => r.won).length;
+    assert.ok(reach[8] >= 9, `${core}: median run ends in wave ${reach[8]} (${reach})`);
+    assert.ok(wins >= 1 && wins <= 11, `${core}: ${wins} wins of 16`);
   }
 });

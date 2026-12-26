@@ -1,5 +1,20 @@
 # Changelog Ricochet Grid
 
+## v0.17.0 – 2026-12-26 · Bereit für fremde Hände
+- **Eine Einführung, die zeigt statt erklärt:** In deiner ersten Partie zeigt ein Finger am Kern, wie du ziehst. Die Welle wartet darauf. Danach kommt immer nur ein Satz: Licht sammeln, die Uhr, die erste Karte kaufen, Kreuze, Leben. Tust du 8 Sekunden nichts, zeigt sich der Schritt noch einmal deutlicher. Du kannst sie überspringen und im Menü neu starten.
+- **Die erste Partie verzeiht:** Die erste Welle kannst du nicht verlieren, ihr Licht verlischt nicht und reicht immer für eine erste Karte. Bis Welle 5 kosten Treffer weniger.
+- **So spielst du:** Fünf Karten mit bewegtem Bild (Ziel, Steuerung, Licht und Shop, Gefahren, drei Tipps) und ein Nachschlagen mit jeder Einheit, jedem Gegenstand, jedem Gegner, jedem Wert und jedem Zeichen. Du findest es auf dem Titel und im Menü.
+- **Menü:** Das Pause-Zeichen oben rechts öffnet es in der Welle und im Shop: Weiter, So spielst du, Ton an und aus, Einführung, Neu starten, Zum Titel. Bevor eine Partie verloren geht, fragt das Spiel nach.
+- **Shop klarer:** Jeder Preis trägt das Licht-Zeichen. Eine gewählte Einheit zeigt ihren Platz auf dem Brett. Reicht dein Licht nicht, steht auf dem Knopf, wie viel fehlt. „Neue Karten“ steht oben bei den Karten, unten rechts steht groß „Welle starten“. Tippst du eine eigene Einheit an, siehst du, was sie kann und was der Verkauf bringt.
+- **Neue Gegner stellen sich vor:** Kommt eine Art zum ersten Mal, sagt eine Zeile, was gegen sie hilft. Zinsen und der zweite Stern werden einmal erklärt.
+- **Nach einer Niederlage:** Das Endbild nennt, wer dir in der letzten Welle am meisten Leben nahm, und gibt einen Rat. „Nochmal“ startet sofort.
+- **Kerne angeglichen:** Prisma hat jetzt +15 Leben. Magnet: +50 % Sammelradius, −20 % Schaden. Pendel: alle anderen −35 % Schaden. Bankhaus: zusätzlich −25 % Schaden. Spiegel: alle anderen −30 % Schaden. Glutkern: 70 Leben.
+- **Jede Zahl stimmt:** Die Werte-Liste zeigt genau, womit das Spiel rechnet, auch an den Untergrenzen. Die Uhr zeigt Sekunden, oben steht „Welle 3 von 20“.
+- **Passt auf jedes Gerät:** Auf dem iPhone ist alles bedienbar und nichts kleiner als 13 Punkt. Die Ränder mit Kerbe bleiben frei. Im Hochformat bittet das Spiel ums Drehen und pausiert.
+- **Ruhiger:** Nichts blinkt mehr schnell. Nach einem Treffer ist der Kern blass, ein Ring zeigt, wie lange er geschützt ist. „Bewegung reduzieren“ gilt jetzt auch im Feld.
+- **Sicherer:** Wechselst du die App, kommt ein Anruf oder sperrst du das Gerät, pausiert die Welle und der Ton schweigt. Ein beschädigter Spielstand lädt die Sicherung, sonst beginnt eine neue Partie.
+- Eine Partie aus v0.16 geht weiter.
+
 ## v0.16.0 – 2026-12-25 · Du bist der Kern
 - **Du läufst selbst:** Leg den Finger irgendwo auf und zieh. Der Kern läuft sofort los und bleibt stehen, wenn du loslässt. Weich aus und sammle Licht. Lenken, Zielen, Kern-Puls und Zeitlupe gibt es nicht mehr.
 - **Deine Einheiten kämpfen von selbst um dich herum:** Läufer prallen weiter am Rand ab und schneiden dicht an dir vorbei. Orbiter, Pulsar und Weber hängen an dir, der Schütze läuft neben dir, der Pendler stößt zum nächsten Gegner zu.

@@ -2,8 +2,9 @@
 import { CONFIG } from '../config.js';
 import { emit } from './events.js';
 import { waveDef } from './waves.js';
+import { value } from './mods.js';
 
-const DT = 1 / CONFIG.tickRate, C = CONFIG.core, E = CONFIG.economy;
+const DT = 1 / CONFIG.tickRate, C = CONFIG.core, E = CONFIG.economy, EASE = CONFIG.guide.ease;
 const { w: W, h: H } = CONFIG.field;
 
 /** The finger pulls towards (x, y): a vector of length 0–1 (longer ones are cut). (0, 0) = let go. */
@@ -18,10 +19,10 @@ export function moveCore(state) {
   const { me, stick, m, inset } = state.rt;
   me.px = me.x; me.py = me.y;
   if (me.safe > 0) me.safe--;
-  const v = C.speed * Math.max(0.4, 1 + (m.move || 0)), k = stick.x || stick.y ? C.grip : C.stop;
+  const v = C.speed * (1 + value(m, 'move')), k = stick.x || stick.y ? C.grip : C.stop;
   me.vx += (stick.x * v - me.vx) * k; me.vy += (stick.y * v - me.vy) * k;
   if (Math.abs(me.vx) + Math.abs(me.vy) < 2) me.vx = me.vy = 0; // it stands, it does not creep
-  const lo = inset + C.r + 4;
+  const lo = inset + C.edge;
   me.x = Math.min(W - lo, Math.max(lo, me.x + me.vx * DT));
   me.y = Math.min(H - lo, Math.max(lo, me.y + me.vy * DT));
 }
@@ -31,10 +32,13 @@ export function hitCore(state, hit, type, x, y) {
   const rt = state.rt, me = rt.me;
   if (me.safe > 0) return false;
   me.safe = Math.round(C.safe * CONFIG.tickRate);
-  const dmg = Math.max(1, Math.round(hit * (waveDef(state.wave, state.danger).hit || 1) * (1 + CONFIG.hitGrowth * (state.wave - 1)) - (rt.m.armor || 0)));
+  // The guided first run forgives: hits cost less in its first waves, and its first wave cannot be lost.
+  const ease = state.intro && state.wave <= EASE.until ? EASE.hit : 1, floor = state.intro && state.wave === 1 ? 1 : 0;
+  const dmg = Math.max(1, Math.round(hit * (waveDef(state.wave, state.danger).hit || 1) * (1 + CONFIG.hitGrowth * (state.wave - 1)) * ease - value(rt.m, 'armor')));
   if (!state.demo) {
-    state.core.hp = Math.max(0, state.core.hp - dmg);
+    state.core.hp = Math.max(floor, state.core.hp - dmg);
     state.last.damage += dmg;
+    state.last.by[type] = (state.last.by[type] || 0) + dmg;
     state.stats.by[type] = (state.stats.by[type] || 0) + dmg;
   }
   // The hit throws the pack back: there is always a way out.
@@ -54,8 +58,8 @@ function gain(state, val) {
 
 /** Light: near the core it is drawn in and taken; left alone it goes out. */
 export function moveLight(state) {
-  const rt = state.rt, me = rt.me, near = C.collect * Math.max(0.3, 1 + (rt.m.collect || 0)), n2 = near * near;
-  const fade = E.fade * CONFIG.tickRate;
+  const rt = state.rt, me = rt.me, near = C.collect * (1 + value(rt.m, 'collect')), n2 = near * near;
+  const fade = state.intro && state.wave === 1 ? Infinity : E.fade * CONFIG.tickRate; // the first light of the guided run waits
   for (let i = 0; i < rt.shardTop; i++) {
     const s = rt.shards[i];
     if (!s.alive) continue;
@@ -80,4 +84,6 @@ export function sweepLight(state) {
     if (!s.alive) continue;
     s.alive = false; gain(state, s.val); emit('sweep', s.x, s.y, 0, s.val);
   }
+  // The first wave of the guided run always pays enough for a first card.
+  if (state.intro && state.wave === 1 && state.last.collected < EASE.light) gain(state, EASE.light - state.last.collected);
 }

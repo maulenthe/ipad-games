@@ -5,17 +5,20 @@ import { CONFIG } from '../config.js';
 export const META_VERSION = 1;
 
 export function newMeta() {
-  return { v: META_VERSION, cores: {}, feats: {}, runs: 0, last: { core: 'prisma', danger: 0 } };
+  // `guided` = the guided first run is done (or skipped) · `seen` = things explained once (enemy kinds, tips)
+  return { v: META_VERSION, cores: {}, feats: {}, runs: 0, last: { core: 'prisma', danger: 0 }, guided: false, seen: {} };
 }
 
 /** Repairs whatever came out of the storage: unknown or broken data gives fresh progress, missing parts are filled. */
 export function readMeta(data) {
   const meta = newMeta();
   if (!data || typeof data !== 'object' || data.v !== META_VERSION) return meta;
-  if (Number.isFinite(data.runs)) meta.runs = data.runs;
+  if (Number.isFinite(data.runs) && data.runs >= 0) meta.runs = Math.floor(data.runs);
+  meta.guided = data.guided === undefined ? meta.runs > 0 : data.guided === true; // progress from before v0.17 has played
+  for (const id of Object.keys(data.seen || {})) if (data.seen[id] === true && (CONFIG.enemies[id] || CONFIG.tips.shop.includes(id))) meta.seen[id] = true;
   for (const id of Object.keys(data.cores || {})) {
     const c = data.cores[id];
-    if (CONFIG.cores[id] && c) meta.cores[id] = { best: Number.isInteger(c.best) ? Math.min(c.best, CONFIG.danger.rules.length) : -1, endless: Number.isInteger(c.endless) ? c.endless : 0 };
+    if (CONFIG.cores[id] && c) meta.cores[id] = { best: Number.isInteger(c.best) ? Math.min(c.best, CONFIG.danger.levels) : -1, endless: Number.isInteger(c.endless) ? c.endless : 0 };
   }
   for (const id of Object.keys(data.feats || {})) if (CONFIG.feats[id] && data.feats[id]) meta.feats[id] = true;
   if (data.last && CONFIG.cores[data.last.core] && coreOpen(meta, data.last.core)) {
@@ -38,7 +41,7 @@ export function coreOpen(meta, id) {
 /** Highest danger level the player may choose with a core: one above the highest level won. */
 export function dangerOpen(meta, id) {
   const best = meta.cores[id] ? meta.cores[id].best : -1;
-  return Math.min(CONFIG.danger.rules.length, best + 1);
+  return Math.min(CONFIG.danger.levels, best + 1);
 }
 
 /** Waves a run has cleared so far. */
@@ -59,12 +62,12 @@ export function finishRun(meta, state) {
   if (cleared(state) >= CONFIG.feats.boss.wave) meta.feats.boss = true;
   if (state.stats.collected >= CONFIG.feats.rich.light) meta.feats.rich = true;
   if (won) meta.feats.win = true;
-  if (won && state.danger >= 1) meta.feats.danger = true;
+  if (won && state.danger >= CONFIG.feats.danger.level) meta.feats.danger = true;
   out.cores = Object.keys(CONFIG.cores).filter(id => coreOpen(meta, id) && !before.includes(id));
   const rec = meta.cores[state.kind] || (meta.cores[state.kind] = { best: -1, endless: 0 });
   if (won && state.danger > rec.best) {
     rec.best = state.danger;
-    if (state.danger < CONFIG.danger.rules.length) out.danger = state.danger + 1;
+    if (state.danger < CONFIG.danger.levels) out.danger = state.danger + 1;
   }
   if (state.endless && cleared(state) > rec.endless) { rec.endless = cleared(state); out.record = true; }
   return out;

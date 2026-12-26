@@ -3,6 +3,7 @@ import { CONFIG } from '../config.js';
 import { emit } from './events.js';
 import { eightPoint } from './state.js';
 import { hurt } from './enemies.js';
+import { value } from './mods.js';
 
 const DT = 1 / CONFIG.tickRate;
 const { w: W, h: H } = CONFIG.field;
@@ -195,8 +196,8 @@ export function coreFires(state) {
   if (--rt.gunCd > 0) return;
   const e = nearestTo(state, me.x, me.y, G.range);
   if (!e) return;
-  rt.gunCd = Math.round((G.every / Math.max(0.2, 1 + (rt.m.speed || 0))) * CONFIG.tickRate);
-  fire(state, me.x, me.y, Math.atan2(e.y - me.y, e.x - me.x), G.speed, G.shot * (1 + G.growth * (state.wave - 1)) * Math.max(0.1, 1 + (rt.m.dmg || 0)), 0, -1);
+  rt.gunCd = Math.round((G.every / (1 + value(rt.m, 'speed'))) * CONFIG.tickRate);
+  fire(state, me.x, me.y, Math.atan2(e.y - me.y, e.x - me.x), G.speed, G.shot * (1 + G.growth * (state.wave - 1)) * (1 + value(rt.m, 'dmg')), 0, -1);
 }
 
 /** Walls of light and anchor fields burn every enemy that touches them (one burn per unit and check). */

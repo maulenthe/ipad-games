@@ -2,7 +2,7 @@
 import { CONFIG } from '../config.js';
 import { random } from '../engine/rng.js';
 import { addUnit, slotCount } from './state.js';
-import { recalc } from './mods.js';
+import { recalc, value } from './mods.js';
 
 const MAX = CONFIG.tier.max;
 
@@ -71,7 +71,7 @@ export function canBuy(state, i) {
 export function powerOf(state, type, tier) {
   const def = CONFIG.units[type];
   if (def.slow) return `${Math.round(def.slow[tier - 1] * 100)} %`;
-  const m = state.rt.m, dmg = Math.max(0.1, 1 + (m.dmg || 0) + (m[`dmg@${def.path}`] || 0));
+  const m = state.rt.m, dmg = 1 + value(m, 'dmg', m[`dmg@${def.path}`] || 0);
   return Math.round((def.ram || def.shot || def.burn || def.pulse || def.cut) * CONFIG.tier.power[tier - 1] * dmg);
 }
 

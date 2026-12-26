@@ -3,9 +3,9 @@
 import { CONFIG } from '../config.js';
 import { seedRng } from '../engine/rng.js';
 import { rollShop } from './shop.js';
-import { recalc } from './mods.js';
+import { recalc, value } from './mods.js';
 
-export const SAVE_VERSION = 10;
+export const SAVE_VERSION = 11;
 const { w: W, h: H } = CONFIG.field;
 
 function pool(n, make) {
@@ -56,10 +56,10 @@ export function makeUnit(state, type) {
 
 /** Sets the values of a unit from its tier and the effect sums `m` (sim/mods.js). */
 export function equip(u, m) {
-  const def = CONFIG.units[u.type], speed = 1 + (m.speed || 0) + (m[`speed@${def.path}`] || 0);
-  u.power = CONFIG.tier.power[u.tier - 1] * Math.max(0.1, 1 + (m.dmg || 0) + (m[`dmg@${def.path}`] || 0));
-  u.spd = def.speed * CONFIG.tier.speed[u.tier - 1] * Math.max(0.2, speed);
-  u.rate = Math.max(0.2, speed); // unit speed: they fly faster and fire more often
+  const def = CONFIG.units[u.type], speed = 1 + value(m, 'speed', m[`speed@${def.path}`] || 0);
+  u.power = CONFIG.tier.power[u.tier - 1] * (1 + value(m, 'dmg', m[`dmg@${def.path}`] || 0));
+  u.spd = def.speed * CONFIG.tier.speed[u.tier - 1] * speed;
+  u.rate = speed; // unit speed: they fly faster and fire more often
 }
 
 /** Puts a weaver on its figure of eight around (cx, cy) at angle `t` (it crosses the core at a quarter turn). */
@@ -97,18 +97,21 @@ export function addUnit(state, type) {
   return u;
 }
 
-/** A new run. `core` = id in CONFIG.cores, `danger` = 0–5. Both are plain data on the state, so a run plays the same from its save. */
-export function createState(seed = 1, { demo = false, core = 'prisma', danger = 0 } = {}) {
+/**
+ * A new run. `core` = id in CONFIG.cores, `danger` = 0–5, `intro` = the guided first run (it forgives, CONFIG.guide.ease).
+ * All three are plain data on the state, so a run plays the same from its save.
+ */
+export function createState(seed = 1, { demo = false, core = 'prisma', danger = 0, intro = false } = {}) {
   const state = {
     saveVersion: SAVE_VERSION,
     seed, rng: seedRng(Math.imul(seed, 0x9e3779b1) ^ 0x85ebca6b), // small seeds must not give similar runs
     phase: 'shop',           // shop | wave | won | lost
     wave: 1,
-    kind: core, danger,
+    kind: core, danger, intro,
     endless: false,          // the player went on after wave 20
     booked: false,           // the end of this run is counted in the lasting progress (sim/meta.js)
     light: CONFIG.start.light,
-    core: { hp: CONFIG.core.hp, maxHp: CONFIG.core.hp },
+    core: { hp: CONFIG.values.hp.base, maxHp: CONFIG.values.hp.base },
     units: [], nextId: 1,
     items: [],               // ids of the items bought, in order
     shop: { offers: [], rerolls: 0 },

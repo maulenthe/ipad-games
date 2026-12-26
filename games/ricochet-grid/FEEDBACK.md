@@ -10,6 +10,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 > **Befund von Mauritz (25.12., v0.15 gespielt):** „Macht noch nicht so Spaß. Die Bedienung ist hakelig. Man hat die unterschiedlichen Typen, erkennt sie im Spiel aber nicht. Unklar, warum man was kaufen sollte. Ich dachte mehr an Brotato.“ Seine Wahl: Kern bewegen, Waffen und Werte im Shop, Farbe und Form je Typ, 20 Wellen je 20–60 s. Kein Dauer-Fortschritt: „Entwickelt erstmal ein wirklich spielwertes Spiel.“
 
 - [ ] [NORMAL] (RG-Lead, 2026-12-25) Laufgefühl und Härte am iPad prüfen → RG-018, RG-019.
+- [ ] [NORMAL] (RG-Lead, 2026-12-26) Fragen aus dem Release-Check (`RELEASE.md`, Abschnitt „Fragen“): Feldgröße am iPhone (RG-021); App schließen mitten in der Welle startet die Welle neu.
 
 > **Befund von Mauritz (22.12., v0.11 am iPad gespielt):** „Die Idee gefällt mir. Die Umsetzung ist komplett messy und all over the place. Sehr viel AI-Mist. Man versteht nichts: da steht ‚verschmelzen‘, ‚Zinslast‘, zwischen den Wellen kommen komische Boni, von denen man nicht weiß, wozu. Wirtschaft und Baum sind gut gedacht, müssen aber Sinn ergeben. Die Logik darf im Hintergrund laufen wie bei Brotato, aber die Oberfläche muss viel einfacher sein. Den Knopf ‚Welle starten‘ sieht man nicht. Die Figur ist manchmal schwer zu erwischen. Die Bahn ändern macht großen Spaß – geht das auch bei den anderen Einheiten?“ Bild: Safari mit Tab-Leiste, Spielfläche etwa 1180 × 660; die Werkstatt-Leiste läuft rechts aus dem Bild, „Welle starten“ ist abgeschnitten.
 
@@ -18,6 +19,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Übernommen
 
+- [x] [SOFORT] (Gesellschafter über CEO, 2026-12-26) **v0.17.0 „Testreif für TestFlight“.** Release-Check nach `docs/RELEASE_CHECK.md`: jeden Bildschirm fotografieren, Befunde A/B/C in `RELEASE.md`, erst A, dann B, dann C beheben. Bekannte Lücken: RG-017 bis RG-020, Prisma als schwächster Kern, Schriften unter 13 px, kein `safe-area-inset`, Einführung nach den Tutorial-Regeln, Smoke bei 852 × 393, Menü, Anleitung, Dreh-Hinweis, „Bewegung reduzieren“, Pause im Hintergrund, Fuzz-Test, defekter Spielstand, Spielstand von v0.16, Texte an einer Stelle, Icon 1024 ohne Transparenz. → erledigt in v0.17.0 (kein A-Punkt offen; offene B-Punkte mit Grund in `RELEASE.md`; RG-017/018 am Gerät offen, RG-019 nach dem Test)
 - [x] [SOFORT] (Gesellschafter über CEO, 2026-12-25) **v0.16.0 „Du bist der Kern“ – EIN Paket.** Der größte Umbau bisher. Schreibe `VISION.md` neu, diese Vorgabe schlägt die alte.
   1. **Du bewegst den Kern.** Finger irgendwo aufsetzen und ziehen: Der Kern folgt weich und sofort (schwebender Joystick unter dem Finger, der Finger verdeckt den Kern nie). Loslassen = stehen bleiben. Ausweichen und Licht einsammeln ist das Spiel. Lenken, Schnippen, Zielen, Fokus, Zeitlupe und Kern-Puls entfallen samt Code.
   2. **Einheiten kämpfen von selbst um dich herum.** Abpraller prallen weiter am Rand ab, kommen aber in deiner Nähe vorbei; Orbiter, Pulsar und Weber hängen am bewegten Kern; der Schütze begleitet dich. Wo du stehst, entscheidet, wo sie wirken. Die Abpraller-Idee bleibt das Eigene an diesem Spiel.

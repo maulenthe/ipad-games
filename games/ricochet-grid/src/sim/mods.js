@@ -12,10 +12,19 @@ function sums(state, extra) {
   return m;
 }
 
+/**
+ * One of the six values with its floor (CONFIG.values): the sum of all effects in `m` on `key`, plus `extra`.
+ * Shares come as a number around 0 (0.15 = +15 %). The sim and the list in the shop both read it here.
+ */
+export function value(m, key, extra = 0) {
+  const v = CONFIG.values[key];
+  return Math.max(v.min, (v.base || 0) + (m[key] || 0) + extra);
+}
+
 /** Rebuilds the sums and every value that depends on them. Call after any change of units or items. */
 export function recalc(state) {
   const m = state.rt.m = sums(state);
-  const max = Math.max(10, CONFIG.core.hp + (m.hp || 0)), grown = max - state.core.maxHp;
+  const max = value(m, 'hp'), grown = max - state.core.maxHp;
   state.core.maxHp = max;
   state.core.hp = Math.max(1, Math.min(max, state.core.hp + Math.max(0, grown)));
   for (const u of state.units) equip(u, m);
@@ -27,7 +36,7 @@ export function values(state, item) {
   const m = item ? sums(state, item) : state.rt.m, out = {};
   for (const key of Object.keys(CONFIG.values)) {
     const v = CONFIG.values[key];
-    out[key] = v.pct ? Math.round((m[key] || 0) * 100) : v.base + (m[key] || 0);
+    out[key] = v.pct ? Math.round(value(m, key) * 100) : value(m, key);
   }
   return out;
 }
