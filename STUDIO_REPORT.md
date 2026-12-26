@@ -2,7 +2,7 @@
 
 > ## KURS (Stand 25.12., CEO) – einzige gültige Vorgabe. Roadmap: `docs/ROADMAP.md`. Ältere Kästen: `docs/STUDIO_HISTORY.md`.
 > **Gesellschafter, 25.12.:** „Wir brauchen jetzt bei allen Spielen wirklich Fortschritt“ und „major upgrades each“. Jedes aktive Spiel bekommt EIN großes Update nach seinen Antworten (oben in jeder `FEEDBACK.md`).
-> **Aktiv:** Ricochet Grid (RG) v0.16 „Du bist der Kern“ · Railhold (RH, **Spiel 5, neu**) v0.1 „Die erste Linie“ · Nightfall Keep (NK) v0.154 „Vom Holzturm zur Festung“ · Hub Tycoon (HT) v0.83 „Bevor es überläuft“.
+> **Aktiv (26.12.):** Railhold (RH) v0.2 „Dein Tal“ · Nightfall Keep (NK) v0.155 „Eine Burg aus einem Guss“ · Hub Tycoon (HT): neuer Look, Mauritz wählt aus drei Entwürfen · Ricochet Grid (RG) v0.16 gefällt, nächstes Paket nach der Roadmap.
 > **Eingefroren:** Supply Line (SL) bleibt spielbar, wie es ist. Railhold ist der radikale Neubau. Eine Session für SL endet sofort ohne Änderung.
 > **Lieferanten:** Claude baut den Kern aller Spiele. Codex hat eine eigene Spur in HT (`games/hub-tycoon/CODEX.md`), nach RH v0.1 auch in Railhold; Mauritz startet Codex selbst. Gemini prüft jeden PR.
 > **Arbeitsweise:** kein Stundentakt. Ein Paket zählt nur, wenn man es in 10 Sekunden am Bild oder im Spiel merkt.

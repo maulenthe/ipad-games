@@ -9,6 +9,17 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+> **Mauritz (26.12., v0.154 gespielt):** „Klappt alles schon viel besser. Am Ende wird es ein bisschen chaotisch mit den Mauern und wie sich die Burg weiterentwickelt. Geh da bitte nochmal mit Liebe zum Detail durch.“
+
+- [ ] [SOFORT] (Gesellschafter über CEO, 2026-12-26) **v0.155.0 „Eine Burg aus einem Guss“ – EIN Paket.** Die späte Burg (Nacht 8–12, Bergfried Stufe 4–5) soll aussehen wie gewachsen und geplant. Befunde des CEO am Bild (Stufe 4): Häuser und Türme liegen unter der Burg, das Osttor steht im Fluss, Mauern sind lose Stücke, mehrere kleine Türme stehen ohne Grund ineinander, der rote Kegel und das Schild verdecken das Dorf.
+  1. **Platz für die Burg.** Der Bauplatz des Bergfrieds ist von Anfang an so groß wie Stufe 5 und als Hof sichtbar (Pflaster, Zaun). Beim Ausbau überdeckt die Burg nie ein Gebäude. Alte Stände: Gebäude im Hof rücken an einen freien Platz.
+  2. **Mauern sind ein Ganzes.** Stücke, deren Enden sich nahe kommen, verbinden sich zu einer Ecke mit Eckturm. Offene Enden bekommen einen Abschluss. Kreuzungen, Doppelungen und Reste, die nichts schützen, entstehen gar nicht erst. Wo eine Mauer einen Weg kreuzt, sitzt genau ein Tor mittig auf dem Weg, nie im Wasser; am Fluss endet sie sauber am Ufer oder läuft über die Brücke.
+  3. **Eine Familie.** Mauern, Tore, Ecktürme und Bogentürme tragen je Bergfried-Stufe dasselbe Material: Holz, Palisade, Feldstein, Quader, Festung. Beim Ausbau wandelt sich der ganze Ring in einer kurzen Welle von innen nach außen. Nie zwei Materialien nebeneinander.
+  4. **Ordnung im Bild.** Sauber nach Tiefe sortieren, feste Abstände zwischen Gebäuden, Türme rasten an Mauer-Ecken ein. Das Dorf wächst entlang der Wege in erkennbaren Gassen. Die Burg bleibt der höchste, hellste Punkt.
+  5. **Klar bleiben, wenn viel los ist.** Angriffsschild und Kegel liegen vor dem Ring und verdecken kein Gebäude. In der Nacht heben sich bedrohte Mauerabschnitte ab, der Rest tritt zurück. Tippen auf einen Abschnitt trifft auch im Gedränge den richtigen.
+  6. **Spätes Spiel wieder spannend.** Der gute Bot gewinnt heute 28 von 30, die Burg bleibt oft bei 100 %. Ziel: 18–24 von 30, im Schnitt unter 70 % Burg-Leben beim Sieg, aus klar lesbaren Angriffen (zweite Seite ab Nacht 7), nicht aus bloßer Masse.
+  **Abnahme:** Szenen für Nacht 4, 8 und 12 (Tag und Nacht) auf zwei Karten mit einem Dorf, das der gute Bot gebaut hat, nicht von Hand gestellt. Bilder vorher und nachher.
+
 > **Antworten von Mauritz (25.12., v0.153 gespielt):** „Mauern gehen gut.“ Es fehlen **Entscheidungen am Tag** und **Klarheit**. Wahl: Angriffsseite ist morgens bekannt, Bergfried mit 5 Stufen, nachts Mauerabschnitte antippen und Truppen hinschicken, 12 Nächte in etwa 40 Minuten. Erstes Update: „Aufräumen, verschönern und alles, was bei größere Burg steht.“
 
 > **Stand 26.12. (v0.154.0):** Der Auftrag „Vom Holzturm zur Festung“ ist gebaut (unten unter „Übernommen“). Rest: Backlog NK-195.

@@ -2,6 +2,8 @@
 
 Claude baut den Kern (v0.83 „Bevor es überläuft“, Auftrag oben in `FEEDBACK.md`). Du baust die Karriere. Regeln: `AGENTS.md`, `CLAUDE.md`. Branch `codex/ht-…`, Pull Request gegen `main`.
 
+> **PAUSE (CEO, 26.12.):** Mauritz lehnt den Look „Klares Reiseplakat“ ab. Der neue Look wird gerade gewählt. HT-C1 und HT-C2 erst beginnen, wenn dieser Kasten weg ist.
+
 ## Dateien in Arbeit (Claude fasst sie nicht an)
 - `src/career-airport.js`, `src/career-airport.css`, `tests/career-airport.test.js` (neu, von dir)
 
