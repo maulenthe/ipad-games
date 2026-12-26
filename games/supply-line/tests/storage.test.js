@@ -179,3 +179,21 @@ test('invalid enemy or carrier entries do not hide the playable backup', () => {
   device.setItem('supply-line:save', JSON.stringify(current));
   assert.equal(saver.load().gold, current.gold, 'valid current save remains preferred');
 });
+
+test('invalid wave and effect entries do not hide a playable backup', () => {
+  const device = memory();
+  const saver = createSaver('supply-line', createStorage(() => device));
+  const previous = createState(14);
+  const current = createState(14);
+  current.gold += 10;
+  assert.equal(saver.save(previous), true);
+  assert.equal(saver.save(current), true);
+  for (const field of ['shells', 'spawnQueue', 'mines', 'puddles', 'fx']) {
+    for (const invalid of [null, 42, 'entry', []]) {
+      device.setItem('supply-line:save', JSON.stringify({ ...current, [field]: [invalid] }));
+      assert.equal(saver.load().gold, previous.gold, `${field}: invalid entry falls back`);
+    }
+  }
+  device.setItem('supply-line:save', JSON.stringify(current));
+  assert.equal(saver.load().gold, current.gold, 'valid current save remains preferred');
+});
