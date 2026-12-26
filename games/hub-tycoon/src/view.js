@@ -3,6 +3,7 @@ import { CONFIG } from './config.js';
 import { CITY } from './sim/geo.js';
 import { groundTime } from './sim/state.js';
 import { THEME } from './theme.js';
+import { TEXT } from './texts.js';
 
 const U = CONFIG.ui;
 const M = CONFIG.map;
@@ -11,13 +12,15 @@ const SAMPLES = 20;
 const TAU = Math.PI * 2;
 const REACH = S.band + S.bandWidth / 2; // radius of an airport whose hall is full
 const GATE = REACH + 13; // aircraft on the ground stand outside of it
+const CHIP = 50; // half the width of a profit tag
 const tmp = { x: 0, y: 0, angle: 0 };
 
-/** Radius on which the travellers stand: a bigger hall is a bigger circle. */
-export const bandRadius = (hall) => Math.min(62, Math.max(S.band, hall * 2.5));
+/** Radius on which the travellers stand: a bigger hall is a bigger circle, so every traveller keeps their size. */
+export const bandRadius = (hall) => Math.min(70, Math.max(S.band, 5 + hall * 3.1));
 
 /** Part of the painting that shows every airport of the level in the free part of the screen. */
 export function fitLevel(level, w, h, pad = { top: U.hudTop, bottom: U.hudBottom, side: U.hudSide }) {
+  const foot = level.shop ? 110 + level.shop.length * 155 : 170; // half the width of the bar at the bottom: hangar, and the shop of the level
   const cities = level.cities.map(([id]) => CITY[id]);
   const xs = cities.map((c) => c.at[0]); const ys = cities.map((c) => c.at[1]);
   const minX = Math.min(...xs); const maxX = Math.max(...xs); const minY = Math.min(...ys); const maxY = Math.max(...ys);
@@ -34,14 +37,14 @@ export function fitLevel(level, w, h, pad = { top: U.hudTop, bottom: U.hudBottom
   const taken = [];
   for (const c of cities) {
     const p = fit.at[c.id];
-    const width = c.name.length * 9.4;
+    const width = TEXT.city[c.id].length * 9.4;
     const near = cities.filter((o) => o !== c).map((o) => fit.at[o.id])
       .sort((q, r) => Math.hypot(q.x - p.x, q.y - p.y) - Math.hypot(r.x - p.x, r.y - p.y));
     let best = null;
     for (const [dx, dy, extra] of [[0, -1, 0], [0, 1, 0.2], [1, 0, 0.6], [-1, 0, 0.6]]) {
       const box = { x: p.x + dx * (REACH + 8 + width / 2), y: p.y + dy * (REACH + 14), r: width / 2 };
       let cost = extra;
-      if (box.x - box.r < 8 || box.x + box.r > w - 8 || box.y > h - 16 || (box.y > h - 104 && Math.abs(box.x - w / 2) < 260 + box.r) || box.y < 104) cost += 9;
+      if (box.x - box.r < 8 || box.x + box.r > w - 8 || box.y > h - 16 || (box.y > h - 104 && Math.abs(box.x - w / 2) < foot + box.r) || box.y < 104) cost += 9;
       near.forEach((o, i) => {
         if (((o.x - p.x) * dx + (o.y - p.y) * dy) / Math.hypot(o.x - p.x, o.y - p.y) > 0.75) cost += 2 / (i + 1);
         if (Math.abs(o.x - box.x) < REACH + box.r && Math.abs(o.y - box.y) < REACH + 12) cost += 6;
@@ -95,8 +98,12 @@ export function traceArc(ctx, fit, a, b, dx = 0, dy = 0) {
 
 /** Direction in which the first traveller stands: away from the name. */
 export const bandStart = (fit, id) => Math.atan2(-fit.name[id].dy, -fit.name[id].dx);
-/** Angle of seat i: the crowd grows to both sides until the circle is closed. */
-export const seatAngle = (start, i, hall) => start + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (TAU / hall);
+const GROUP = CONFIG.airport.group;
+const GAP = 0.7; // space between two groups, in seats
+/** Angle from one seat to the next. */
+export const seatStep = (hall) => TAU / (hall + (hall > GROUP ? Math.ceil(hall / GROUP) * GAP : 0));
+/** Angle of seat i. Travellers stand in groups of five, so a glance counts them; the first group stands opposite the name, the next ones follow clockwise. */
+export const seatAngle = (start, i, hall) => start + (i + Math.floor(i / GROUP) * GAP - (Math.min(GROUP, hall) - 1) / 2) * seatStep(hall);
 
 /** Where the profit of a route stands: beside its line, clear of airports, names and other profits. */
 export function chipSpot(fit, a, b) {
@@ -105,14 +112,14 @@ export function chipSpot(fit, a, b) {
   let best = null; let least = Infinity;
   for (const t of [0.5, 0.4, 0.6, 0.3, 0.7]) for (const side of [1, -1]) {
     onArc(fit, a, b, t, tmp);
-    const x = tmp.x - Math.sin(tmp.angle) * side * 42; const y = tmp.y + Math.cos(tmp.angle) * side * 30;
-    let n = Math.abs(t - 0.5) + (y > fit.h - 104 || y < 104 ? 2 : 0);
+    const x = tmp.x - Math.sin(tmp.angle) * side * 56; const y = tmp.y + Math.cos(tmp.angle) * side * 30;
+    let n = Math.abs(t - 0.5) + (y > fit.h - 104 || y < 104 || x < CHIP + 8 || x > fit.w - CHIP - 8 ? 2 : 0);
     for (const id in fit.at) {
-      if (Math.hypot(fit.at[id].x - x, fit.at[id].y - y) < REACH + 30) n += 2;
+      if (Math.abs(fit.at[id].x - x) < REACH + CHIP + 4 && Math.abs(fit.at[id].y - y) < REACH + 18) n += 2;
       const q = fit.name[id];
-      if (Math.abs(q.x - x) < q.r + 32 && Math.abs(q.y - y) < 26) n += 2;
+      if (Math.abs(q.x - x) < q.r + CHIP + 4 && Math.abs(q.y - y) < 28) n += 2;
     }
-    for (const k in fit.chips) if (Math.hypot(fit.chips[k].x - x, fit.chips[k].y - y) < 66) n += 2;
+    for (const k in fit.chips) if (Math.abs(fit.chips[k].x - x) < CHIP * 2 + 6 && Math.abs(fit.chips[k].y - y) < 34) n += 2;
     if (n < least) { least = n; best = { x, y }; }
   }
   return (fit.chips[key] = best);

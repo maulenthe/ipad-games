@@ -1,34 +1,39 @@
 // Wiring: state <-> loop <-> fingers <-> picture <-> DOM <-> save.
 import { CONFIG, GAME } from './config.js';
-import { createGame, step, levelOf, planeById, routeById } from './sim/state.js';
-import { applyAction, buildPrice } from './sim/actions.js';
-import { CITY } from './sim/geo.js';
-import { careerLevels, cleanCareer, levelById, recordWin } from './sim/levels.js';
+import { createGame, step, hallOf, levelOf, planeById, routeById } from './sim/state.js';
+import { applyAction, buildPrice, planePrice } from './sim/actions.js';
+import { advise } from './sim/advice.js';
+import { careerLevels, cleanCareer, levelById, recordWin, LEVELS } from './sim/levels.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
-import { createUI, el } from './ui.js';
+import { createUI } from './ui.js';
 import { applyCssTheme, THEME } from './theme.js';
-import { tutorial } from './tutorial.js';
-import { onArc, pickCity, pickPlane, pickRoute, planeOnScreen } from './view.js';
+import { TEXT, money } from './texts.js';
+import { introStep, levelStep } from './guide.js';
+import { bandRadius, onArc, pickCity, pickPlane, pickRoute, planeOnScreen } from './view.js';
 
 applyCssTheme();
+const INTRO = CONFIG.intro.id;
 const saver = createSaver(GAME.slug);
 let career = cleanCareer(saver.loadMeta({}));
-const loaded = saver.load();
+// A level that broke the game twice in a row is dropped: the player never hangs in an error. The stars stay.
+const { state: loaded, dropped } = saver.begin();
 let running = Boolean(loaded) && !loaded.over; // a level the player can continue
-let state = running ? loaded : createGame(careerLevels(career).next);
+let state = running ? loaded : createGame(careerLevels(career).next ?? LEVELS[0].id);
 let seenEvent = state.eventId;
 let rate = 1;
 let paused = false;
 let broken = false;
 
 // Only for the picture and the fingers, never saved.
-const view = { home: true, press: null, pressPlane: null, plane: null, route: null, city: null, drag: null, planeDrag: null, finger: null };
+const view = { home: true, press: null, pressPlane: null, plane: null, route: null, city: null, drag: null, planeDrag: null, mark: null };
 const canvas = document.getElementById('game');
 const renderer = createRenderer(canvas);
 const fit = () => renderer.setLevel(levelOf(state));
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+const upright = window.matchMedia('(orientation: portrait)');
 
 const save = () => { if (running && !broken) saver.save(state); };
 
@@ -39,11 +44,12 @@ const ui = createUI(document.getElementById('ui'), {
   pause() { paused = !paused; refresh(); },
   speed() { rate = rate === 1 ? 2 : 1; paused = false; refresh(); },
   start,
-  relearn() { career.learned = false; saver.saveMeta(career); start(CONFIG.levels[0].id); },
+  intro() { career.tips = {}; saver.saveMeta(career); start(INTRO, CONFIG.intro.seed); },
+  skip() { career.learned = true; saver.saveMeta(career); saver.clear(); running = false; state = createGame(LEVELS[0].id); renderer.forget(); ui.openCareer(); },
   choose(index) { dispatch({ type: 'choose', index }); save(); },
-  buy(type) { if (dispatch({ type: 'buyPlane', plane: type }).ok) ui.toast('Neu im Hangar. Zieh es auf eine Route.'); },
+  buy(type) { if (dispatch({ type: 'buyPlane', plane: type }).ok) { save(); ui.toast(TEXT.say.bought); } },
   build(city, what) {
-    if (dispatch({ type: 'build', city, what }).ok) { save(); renderer.pop(city, what === 'terminal' ? `+${CONFIG.build.terminal.hall} Plätze` : 'Zweite Bahn'); }
+    if (dispatch({ type: 'build', city, what }).ok) { save(); renderer.pop(city, what === 'terminal' ? TEXT.popSeats(CONFIG.build.terminal.hall) : TEXT.build.runway.name); }
   },
   closeRoute() { if (view.route !== null) dispatch({ type: 'closeRoute', route: view.route }); select({}); },
   hangarDown(id, x, y) { liftPlane(id, x, y); },
@@ -56,30 +62,34 @@ function refresh() {
   ui.setRate(rate);
 }
 
-function start(levelId) {
-  state = createGame(levelId, (Date.now() & 0xffffff) + 1);
+/** A level begins. The seed is the dice of the level: free in the game, fixed in tests. */
+function start(levelId, seed = (Date.now() & 0xffffff) + 1) {
+  state = createGame(levelId, seed);
   running = true; paused = false; rate = 1; seenEvent = state.eventId;
+  seen.clear(); stepId = ''; idle = 0;
+  ui.hush();
+  saver.crashes(0);
+  if (ui.modalOpen) ui.close();
   view.home = false;
   select({});
   renderer.forget();
   refresh();
   save();
-  if (levelId !== CONFIG.levels[0].id) ui.toast(INTRO[levelId], 7000);
+  if (levelId !== INTRO) ui.toast(TEXT.say.start(TEXT.level[levelId], levelOf(state).goal), 4500);
 }
 
-// One new idea per level, in one sentence.
-const INTRO = {
-  network: 'Die orange Fahne kündigt eine Messe an. Dort wird es gleich voll.',
-  alpine: 'Volle Flugzeuge verdienen, leere kosten. Kaufe unten neue.',
-  hub: 'Neu: Tippe einen Flughafen an und baue ihn aus.',
-  europe: 'Flugzeuge oder Flughäfen? Beides kostet, und es wird voll.',
-  transatlantic: 'Weite Wege: Der Jet ist doppelt so schnell, der Jumbo fasst 16.',
-};
+/** Why something did not work, in the words of texts.js. */
+const reason = (result) => { const t = TEXT.no[result.reason] ?? TEXT.no.unknown; return typeof t === 'function' ? t(result.n) : t; };
 
 function dispatch(action) {
   const result = applyAction(state, action);
-  if (!result.ok) ui.toast(result.reason);
+  if (result.ok) idle = 0; else wrong(reason(result));
   return result;
+}
+/** A move that leads nowhere: say why, and show the step of the guide again, more clearly. */
+function wrong(text) {
+  ui.toast(text);
+  if (stepId && waits(stepId)) bold = true;
 }
 
 function select({ plane = null, route = null, city = null }) {
@@ -120,19 +130,20 @@ function dropPlane(x, y) {
   if (!d) return;
   select({});
   const plane = planeById(state, d.id);
+  if (!plane) return;
   if (d.target !== null) assign(plane, d.target);
   else if (ui.overHangar(x, y) && plane.route !== null) dispatch({ type: 'movePlane', plane: d.id, route: null });
 }
 
 function assign(plane, routeId) {
   if (plane.route === routeId) return;
-  if (!dispatch({ type: 'movePlane', plane: plane.id, route: routeId }).ok) return;
-  if (state.routes.length > 1 && !career.learned) { career.learned = true; saver.saveMeta(career); }
+  if (dispatch({ type: 'movePlane', plane: plane.id, route: routeId }).ok) save();
 }
 
 attachInput(canvas, {
   onDown(x, y) {
     if (state.over) return;
+    if (stepId === 'goal') seen.add('goal'); // the first touch: the player wants to act, not to read
     const hit = touch(x, y);
     view.press = hit.city ?? null;
     view.pressPlane = hit.plane ?? null;
@@ -140,15 +151,15 @@ attachInput(canvas, {
   onTap(x, y) {
     const { press, pressPlane, plane: picked } = view;
     letGo();
-    if (picked !== null) { // second tap: the route for the picked aircraft
+    if (picked !== null && planeById(state, picked)) { // second tap: the route for the picked aircraft
       const route = pickRoute(state, fit(), x, y);
       select({});
       if (route !== null && planeById(state, picked).route !== route) { assign(planeById(state, picked), route); return; }
       if (pressPlane === picked) return;
     }
-    if (pressPlane !== null) { select({ plane: pressPlane }); ui.toast('Tippe jetzt auf eine Route.'); return; }
+    if (pressPlane !== null) { select({ plane: pressPlane }); ui.toast(TEXT.say.tapPlane); return; }
     if (press && levelOf(state).build) { select({ city: view.city === press ? null : press }); return; }
-    if (press) { select({}); ui.toast(`Zieh von ${CITY[press].name} zu einem anderen Flughafen.`); return; }
+    if (press) { select({}); wrong(TEXT.say.tapCity(TEXT.city[press])); return; }
     const route = pickRoute(state, fit(), x, y);
     select({ route: route === view.route ? null : route });
   },
@@ -173,53 +184,146 @@ attachInput(canvas, {
     if (view.planeDrag) { dropPlane(x, y); return; }
     const d = view.drag;
     letGo();
-    if (!d?.target) return;
+    if (!d) return;
+    if (!d.target) { if (stepId && waits(stepId)) bold = true; return; } // let go in the open: show the way again
     const result = dispatch({ type: 'openRoute', a: d.from, b: d.target });
-    if (result.ok && result.plane === null) ui.toast('Kein Flugzeug frei. Zieh eins von einer anderen Route hierher.');
+    if (result.ok && result.plane === null && state.level !== INTRO) ui.toast(TEXT.say.noPlane);
     if (result.ok) save();
   },
   onCancel: letGo,
 });
 
 // --- What happened in the simulation ----------------------------------------------
+let grown = null; // index of the level whose part of the airport rises after this win
+
 function showEvents() {
   for (const e of state.events) {
     if (e.id <= seenEvent) continue;
     seenEvent = e.id;
     if (e.type === 'land' && e.arrived) renderer.pop(e.city, `+${e.arrived}`);
-    else if (e.type === 'city' && career.learned) ui.toast(`${CITY[e.city].name} kommt dazu.`);
-    else if (e.type === 'ring' && levelOf(state).build && !state.built && state.cash >= buildPrice(state, 'terminal')) ui.toast(`${CITY[e.city].name} läuft über. Tippe den Flughafen an und baue ein Terminal.`, 5000);
+    else if (e.type === 'city' && state.level !== INTRO && state.time > 0) ui.toast(TEXT.say.newCity(TEXT.city[e.city]));
     else if (e.type === 'over') finishLevel();
   }
-  if (state.choice && !ui.modalOpen) { letGo(); ui.openWeekend(state); }
-  if (state.over && !ui.modalOpen) ui.openEnd(state);
+  if (state.choice && !ui.modalOpen) { letGo(); select({}); ui.openWeekend(state); }
+  if (state.over && !ui.modalOpen && !view.home) ui.openEnd(state, advise(state), grown);
 }
 
 function finishLevel() {
-  if (state.over.won) career = recordWin(career, state.level, state.over.stars);
-  saver.saveMeta(career);
-  saver.save(state);
-  letGo();
-}
-
-function guide() {
-  const lesson = career.learned || ui.modalOpen ? null : tutorial(state);
-  ui.hint(lesson?.text ?? null);
-  view.finger = null;
-  if (!lesson || view.drag || view.planeDrag || view.plane !== null) return lesson;
-  const f = fit();
-  if (lesson.cities) view.finger = { from: f.at[lesson.cities[0]], to: f.at[lesson.cities[1]] };
-  else if (lesson.plane) {
-    const from = planeOnScreen(state, f, planeById(state, lesson.plane), { x: 0, y: 0, angle: 0 });
-    const route = routeById(state, lesson.route);
-    if (from) view.finger = { from, to: onArc(f, route.a, route.b, 0.5) };
+  grown = null;
+  if (state.over.won && state.level === INTRO) {
+    career.learned = true;
+    career.tips.empty = career.tips.ring = true; // both moves were shown on the way
+  } else if (state.over.won) {
+    if (!career.stars[state.level]) grown = LEVELS.findIndex((l) => l.id === state.level);
+    career = recordWin(career, state.level, state.over.stars);
   }
-  return lesson;
+  saver.saveMeta(career);
+  saver.clear(); // nothing to go on with
+  saver.crashes(0);
+  running = false;
+  letGo(); select({});
 }
 
-let lesson = null;
+// --- The guide: one sentence at a time, at the thing itself -------------------------
+const seen = new Set(); // sentences of the guided flight that are over
+let stepId = ''; // the step that stands now
+let stepT = 0; // seconds it has stood
+let bold = false; // shown again, more clearly
+let idle = 0; // seconds since the player last did something
+let hold = false; // the clock waits for the player
+const stepOf = (id) => (state.level === INTRO ? CONFIG.guide.steps[id] : CONFIG.tips[id] ?? CONFIG.guide.steps[id]);
+/** Steps that wait for a move of the player (the others wait for the game or for the clock). */
+const waits = (id) => !stepOf(id).time && id !== 'fly';
+
+function sentence(s) {
+  const G = TEXT.guide; const T = TEXT.tips; const name = (id) => TEXT.city[id];
+  switch (s.id) {
+    case 'goal': return G.goal(levelOf(state).goal);
+    case 'route': return (bold ? G.routeAgain : G.route)(name(s.cities[0]), name(s.cities[1]));
+    case 'fly': return G.fly;
+    case 'shape': return G.shape;
+    case 'city': return bold ? G.cityAgain(name(s.cities[0]), name(s.cities[1])) : G.city(name(s.cities[1]));
+    case 'park': return bold ? G.parkAgain : G.park;
+    case 'empty': return bold ? G.emptyAgain : G.empty;
+    case 'ring': return (bold ? G.ringAgain : G.ring)(name(s.city));
+    case 'lose': return G.lose;
+    case 'win': return G.win(levelOf(state).goal);
+    case 'cash': return T.cash;
+    case 'jumbo': return T.jumbo;
+    case 'rush': return T.rush(TEXT.rush[state.level], name(s.city));
+    case 'build': return T.build(name(s.city));
+    case 'buy': return T.buy(TEXT.plane[s.type].name);
+    case 'dearer': return T.dearer;
+    default: return T.profit;
+  }
+}
+
+const tmp = { x: 0, y: 0, angle: 0 };
+const mark = { from: null, to: null, ring: null, bold: false };
+const ringAt = { x: 0, y: 0, r: 0 };
+const fromAt = { x: 0, y: 0 }; const toAt = { x: 0, y: 0 };
+const put = (o, p) => { o.x = p.x; o.y = p.y; return o; };
+
+/** Point at what the step speaks of: a ring on the map, a dotted way with a finger, or a ring around a thing of the head. */
+function point(s, now) {
+  const f = fit(); const kind = stepOf(s.id).mark;
+  let dom = null; let tap = false;
+  mark.from = mark.to = mark.ring = null; mark.bold = bold;
+  if (kind === 'goal' || kind === 'cash') { dom = kind; if (s.city) { mark.ring = put(ringAt, f.at[s.city]); ringAt.r = bandRadius(hallOf(state, s.city)) + 20; } }
+  else if (kind === 'shop') dom = `shop:${s.type ?? 'jumbo'}`;
+  else if (kind === 'drag') { mark.from = put(fromAt, f.at[s.cities[0]]); mark.to = put(toAt, f.at[s.cities[1]]); }
+  else if (kind === 'plane') { const p = planeById(state, s.plane); if (p && planeOnScreen(state, f, p, tmp)) { mark.ring = put(ringAt, tmp); ringAt.r = 30; } }
+  else if (kind === 'crowd' || kind === 'ring' || kind === 'flag' || kind === 'tap') {
+    mark.ring = put(ringAt, f.at[s.city]); ringAt.r = bandRadius(hallOf(state, s.city)) + (kind === 'flag' ? 62 : 20); tap = kind === 'tap'; // the flag stands above the name: the ring takes both in
+  } else if (kind === 'profit') { const r = routeById(state, s.route); if (r) { mark.ring = put(ringAt, renderer.chipAt(r)); ringAt.r = 30; } }
+  else if (kind === 'hangar' || kind === 'move') {
+    const plane = planeById(state, s.plane); const route = routeById(state, s.route);
+    const from = plane && (ui.planeSpot(plane.id) ?? planeOnScreen(state, f, plane, tmp));
+    if (from && route) { mark.from = put(fromAt, from); mark.to = put(toAt, onArc(f, route.a, route.b, 0.5, tmp)); }
+  }
+  ui.mark(dom);
+  const busy = view.drag || view.planeDrag || view.plane !== null; // the player is at it: the finger steps aside
+  view.mark = busy || (!mark.from && !mark.ring) ? null : mark;
+  if (busy || !(mark.from || tap)) { ui.finger(0, 0, 0); return; }
+  const t = calm.matches ? 0.7 : (now % 1900) / 1900;
+  if (tap) { ui.finger(ringAt.x, ringAt.y + 6, calm.matches ? 1 : Math.min(1, t * 9, (1 - t) * 6), t > 0.3 && t < 0.55 ? 1 : 0); return; }
+  const m = Math.max(0, Math.min(1, (t - 0.12) / 0.6)); const go = m * m * (3 - 2 * m);
+  ui.finger(mark.from.x + (mark.to.x - mark.from.x) * go, mark.from.y + (mark.to.y - mark.from.y) * go, calm.matches ? 1 : Math.min(1, t * 9, (1 - t) * 6), t < 0.8 ? 1 : 0);
+}
+
+function said(id) {
+  if (state.level === INTRO) seen.add(id);
+  else if (Object.hasOwn(CONFIG.tips, id) && !career.tips[id]) { career.tips[id] = true; saver.saveMeta(career); }
+}
+
+/** Once per picture, with the real seconds since the last one. */
+function guide(dt, now) {
+  const intro = state.level === INTRO;
+  const quiet = ui.modalOpen || view.home || state.over;
+  if (!paused && !quiet) idle += dt;
+  const s = quiet ? null : intro ? introStep(state, seen) : levelStep(state, career.tips, idle);
+  const id = s?.id ?? '';
+  if (id !== stepId) {
+    // The step is over because the player made its move: said for good. A tip that was only pushed aside comes back.
+    const done = stepId === 'buy' ? state.bought > 0 : stepId === 'build' ? state.built > 0 : true;
+    if (stepId && stepT > 1.5 && !quiet && done) said(stepId);
+    stepId = id; stepT = 0; bold = false;
+  }
+  ui.skip(intro && !quiet);
+  hold = Boolean(s) && intro && Boolean(stepOf(id).hold);
+  if (!s) { ui.hint(null); ui.mark(null); ui.finger(0, 0, 0); view.mark = null; return; }
+  const def = stepOf(id);
+  if (ui.toasting) { ui.mark(null); ui.finger(0, 0, 0); view.mark = null; return; } // one sentence at a time: the guide waits for the words of the moment
+  if (!paused) stepT += dt;
+  if (def.time ? stepT >= def.time : !intro && stepT >= CONFIG.tipWait) said(id);
+  if (waits(id) && stepT >= CONFIG.guide.nudge) bold = true;
+  ui.hint(sentence(s), bold);
+  point(s, now);
+}
+
 let frameMs = 0; // smoothed cost of one picture, for measurements
-const clockRuns = () => !paused && !ui.modalOpen && !view.home && !document.hidden && !lesson?.wait;
+let lastFrame = performance.now();
+const clockRuns = () => !paused && !ui.modalOpen && !view.home && !document.hidden && !hold && !upright.matches;
 
 const loop = createLoop({
   tickRate: CONFIG.sim.tickRate,
@@ -227,64 +331,330 @@ const loop = createLoop({
   update: (dt) => step(state, dt),
   render() {
     const now = performance.now();
-    lesson = guide();
+    const dt = Math.min(0.25, (now - lastFrame) / 1000);
+    lastFrame = now;
     showEvents();
+    guide(dt, now);
     ui.update(state, view);
     ui.yard(state, view.city, fit().at);
+    ui.tick(now);
     document.body.classList.toggle('at-home', view.home);
     renderer.draw(state, view, now);
     frameMs += (performance.now() - now - frameMs) * 0.05;
   },
 });
 
-window.addEventListener('resize', () => { renderer.resize(); select({}); letGo(); });
+window.addEventListener('resize', () => { renderer.resize(); ui.resize(); select({}); letGo(); });
 renderer.resize();
 refresh();
-ui.openHome();
+if (dropped) ui.openError(true, () => ui.openHome()); else ui.openHome();
 loop.start();
 
-// Autosave, and save and pause when the app goes to the background (important on iPad).
-setInterval(save, CONFIG.save.autosaveSeconds * 1000);
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) return;
+// Autosave. The app goes to the background (home button, call, control centre, lock): save, and wait in the menu.
+// The clock stands while a sheet is open, so nothing jumps when the player comes back.
+function away() {
   save();
-  if (!view.home) { paused = true; refresh(); }
-});
+  letGo();
+  if (!view.home && !ui.modalOpen && !state.over && !broken) ui.openMenu();
+}
+setInterval(save, CONFIG.save.autosaveSeconds * 1000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) away(); });
+window.addEventListener('pagehide', away);
+window.addEventListener('blur', away);
+upright.addEventListener('change', () => { if (upright.matches) away(); });
 
-// After an unexpected error: stop, keep the last good save, let the player decide.
+// After an unexpected error: stop, keep the last good save, let the player go on. Twice in one level: the level is dropped at the next start.
 function onFatal(err) {
   console.error(err);
   if (broken) return;
   broken = true;
-  document.getElementById('ui').append(el('div', { class: 'modal open small' }, el('section', { class: 'sheet' },
-    el('h2', {}, 'Etwas ist schiefgelaufen'),
-    el('p', {}, 'Deine Sterne sind gesichert.'),
-    el('button', { class: 'btn main', onclick: () => location.reload() }, 'Neu laden'))));
+  saver.crashes(saver.crashes() + 1);
   loop.stop();
+  ui.openError(false, () => location.reload());
 }
 window.addEventListener('error', (e) => onFatal(e.error ?? e.message));
 window.addEventListener('unhandledrejection', (e) => onFatal(e.reason));
 
-// Debug and smoke hook (scripts/smoke.mjs, scenes.mjs).
+// Hook for the smoke test and the scenes (scripts/smoke.mjs, scenes.mjs). Nothing on the screen leads here.
 window.__game = {
-  get state() { return state; }, set state(s) { state = s; running = true; seenEvent = s.eventId; view.home = false; select({}); },
-  dispatch, start, view, ui, get career() { return career; }, get frameMs() { return frameMs; }, get fit() { return fit(); }, learn() { career.learned = true; }, levelById,
+  get state() { return state; }, set state(s) { state = s; running = true; seenEvent = s.eventId; stepId = ''; idle = 0; view.home = false; select({}); },
+  get career() { return career; }, set career(c) { career = cleanCareer(c); saver.saveMeta(career); },
+  get frameMs() { return frameMs; }, get fit() { return fit(); }, get paused() { return paused; },
+  get guide() { return { id: stepId, bold, hold, t: stepT, seen }; },
+  dispatch, start, view, ui, saver, away, levelById, clockRuns,
+  learn() { career.learned = true; for (const id of Object.keys(CONFIG.tips)) career.tips[id] = true; },
 };
-window.__smoke = () => {
-  ui.close();
-  start(CONFIG.levels.find((l) => l.shop).id);
-  const [a, b] = Object.keys(state.cities);
-  dispatch({ type: 'openRoute', a, b });
-  // The seed is random: the first arrival takes 9 to 33 s (200 seeds), so wait for it instead of a fixed 20 s.
-  for (let i = 0; i < 60 * CONFIG.sim.tickRate && !state.delivered; i++) step(state, 1 / CONFIG.sim.tickRate);
-  if (!state.delivered) throw new Error('No traveller arrived on the first route');
-  ui.update(state, view);
-  // Nothing in the head may overlap or leave the screen (SOFORT 20.12.).
-  const strip = document.querySelector('.strip').getBoundingClientRect();
-  const keys = document.querySelector('.keys').getBoundingClientRect();
-  if (strip.right > keys.left || strip.left < 0 || keys.right > innerWidth) throw new Error('The head overlaps');
-  for (const n of document.querySelectorAll('.key, .buy')) {
-    const r = n.getBoundingClientRect();
-    if (r.width < 44 || r.height < 44 || r.bottom > innerHeight) throw new Error(`Button too small or off screen: ${n.textContent}`);
-  }
+
+/**
+ * For the check: a foreign, wide font and 10 % larger type on every rule of style.css. No field may hang on the metrics
+ * of one font – the real device has other ones than any test browser. Returns the way back.
+ */
+function harden() {
+  const undo = []; const tag = document.createElement('style');
+  const walk = (rules) => { for (const r of rules) { if (r.cssRules) walk(r.cssRules); const v = r.style?.fontSize; if (v?.endsWith('px')) { undo.push([r.style, v]); r.style.fontSize = `${(parseFloat(v) * 1.1).toFixed(2)}px`; } } };
+  for (const sheet of document.styleSheets) walk(sheet.cssRules);
+  tag.textContent = '* { font-family: "DejaVu Serif", "Bitstream Charter", Georgia, serif !important; } body { font-size: 19.8px !important; }';
+  document.head.appendChild(tag);
+  return () => { for (const [style, v] of undo) style.fontSize = v; tag.remove(); };
+}
+window.__game.harden = harden;
+
+/** The scripted check of every screen (scripts/smoke.mjs runs it in all release sizes). Throws at the first thing that is wrong. */
+window.__smoke = async () => {
+  const fail = (text) => { throw new Error(text); };
+  const $ = (sel) => document.querySelector(sel); const $$ = (sel) => [...document.querySelectorAll(sel)];
+  const still = document.createElement('style'); // no transition in flight: every box is where it belongs
+  still.textContent = '* { transition: none !important; animation: none !important; }';
+  document.head.appendChild(still);
+  const touch = (type, x, y, id = 1) => canvas.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: y, pointerId: id, bubbles: true }));
+  const pull = (a, b) => { touch('pointerdown', a.x, a.y); touch('pointermove', (a.x + b.x) / 2, (a.y + b.y) / 2); touch('pointermove', b.x, b.y); touch('pointerup', b.x, b.y); };
+  const tap = (p) => { touch('pointerdown', p.x, p.y); touch('pointerup', p.x, p.y); };
+  const frame = (n = 1, dt = 0.1) => { for (let i = 0; i < n; i++) { showEvents(); guide(dt, 1000); ui.update(state, view); ui.yard(state, view.city, fit().at); document.body.classList.toggle('at-home', view.home); } };
+  const run = (sec) => { for (let i = 0; i < sec * CONFIG.sim.tickRate && !state.over && !state.choice; i++) step(state, 1 / CONFIG.sim.tickRate); frame(); };
+  const seen = (el) => el.offsetWidth > 0 && getComputedStyle(el).visibility !== 'hidden' && !el.closest('.finger, .hint:not(.show), .hangar:not(.show)');
+  const range = document.createRange();
+  const SEED = 20261226;
+  let mode = '';
+  /**
+   * Release check of one screen: everything inside the window, type from 13 px, no text cut by its own field, nothing
+   * sticks out of the box that lays it out, tap targets from 44 px and 8 px apart.
+   */
+  const check = (screen) => {
+    const name = mode + screen; const all = $$('#ui *').filter(seen); const px = (v) => Math.round(v * 10) / 10;
+    for (const el of all) {
+      const b = el.getBoundingClientRect(); const cs = getComputedStyle(el); const who = `<${el.className?.baseVal ?? (el.className || el.tagName)}>`;
+      const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+      if (el.closest('svg') || el.matches('.modal, .airfield')) continue;
+      if (b.left < -0.5 || b.top < -0.5 || b.right > innerWidth + 0.5 || b.bottom > innerHeight + 0.5) fail(`${name}: ${who} runs out of the window (${px(b.left)}, ${px(b.top)}, ${px(b.right)}, ${px(b.bottom)} in ${innerWidth} × ${innerHeight})`);
+      if (own && parseFloat(cs.fontSize) < 13) fail(`${name}: "${el.textContent.trim().slice(0, 24)}" is set in ${cs.fontSize} (at least 13 px)`);
+      if (own && cs.display !== 'inline') {
+        range.selectNodeContents(el);
+        const r = range.getBoundingClientRect();
+        // Wider than its field, or more lines than its field holds (a field that clips or scrolls would hide them).
+        const tight = parseFloat(cs.lineHeight) < parseFloat(cs.fontSize) * 1.2; // a headline with tight leading: its letters may reach over its line
+        if (r.width > b.width + 1.5 || el.scrollWidth > el.clientWidth + 1.5 || (!tight && el.scrollHeight > el.clientHeight + 2.5)) fail(`${name}: "${el.textContent.trim().slice(0, 24)}" in ${who} is cut (text ${px(r.width)} × ${px(r.height)}, field ${px(b.width)} × ${px(b.height)})`);
+      }
+      if (/flex|grid/.test(cs.display)) for (const k of el.children) {
+        if (!seen(k) || /absolute|fixed/.test(getComputedStyle(k).position)) continue;
+        const q = k.getBoundingClientRect(); const out = Math.max(b.left - q.left, b.top - q.top, q.right - b.right, q.bottom - b.bottom);
+        if (out > 1) fail(`${name}: <${k.className || k.tagName}> sticks ${px(out)} px out of ${who} (${px(q.width)} × ${px(q.height)} in ${px(b.width)} × ${px(b.height)})`);
+      }
+    }
+    const under = ui.modalOpen ? $('.modal') : null; // with a sheet open only its own buttons count
+    const taps = all.filter((el) => el.matches('[data-act]') && !el.disabled && (!under || under.contains(el)));
+    for (const el of taps) { const b = el.getBoundingClientRect(); if (b.width < 43.5 || b.height < 43.5) fail(`${name}: tap target <${el.className}> "${el.textContent.trim().slice(0, 20)}" is ${px(b.width)} × ${px(b.height)} (at least 44)`); }
+    for (const a of taps) for (const c of taps) {
+      if (a === c || a.contains(c) || c.contains(a)) continue;
+      const p = a.getBoundingClientRect(); const q = c.getBoundingClientRect();
+      const gap = Math.max(q.left - p.right, p.left - q.right, q.top - p.bottom, p.top - q.bottom);
+      if (gap < 7.5) fail(`${name}: <${a.className}> "${a.textContent.trim().slice(0, 16)}" and <${c.className}> "${c.textContent.trim().slice(0, 16)}" are ${px(gap)} px apart (at least 8)`);
+    }
+  };
+  const act = (name, n = 0) => { const el = $$(`[data-act="${name}"]`).filter(seen)[n]; if (!el) fail(`${mode}no button "${name}" on the screen "${ui.kind}"`); el.click(); return el; };
+  const all = Object.fromEntries(Object.keys(CONFIG.tips).map((id) => [id, true]));
+  const begin = (id) => { start(id, SEED); ui.hush(); }; // the check does not wait for the sentence of the level to pass
+  const fresh = () => { saver.clear(); saver.crashes(0); career = cleanCareer({}); saver.saveMeta(career); running = false; paused = false; state = createGame(LEVELS[0].id); ui.openHome(); };
+
+  const pass = () => {
+    // The first title: one button to play and the way into "So spielst du". The career appears with the first flight.
+    fresh();
+    if (!$('.home [data-act="play"]') || !$('.home [data-act="manual"]') || $('.home [data-act="career"]')) fail('The first title must show "Losfliegen" and "So spielst du", nothing else');
+    if (!$('.home .version').textContent.includes(GAME.version)) fail('The title must show the version');
+    check('title');
+    // "So spielst du": five cards with a picture, then the lookup with every sign, city, aircraft, extension and reward.
+    act('manual');
+    for (let i = 0; i < TEXT.cards.length; i++) {
+      if (!$('.manual .pic') || $('.manual h3').textContent !== TEXT.cards[i].title) fail(`Card ${i + 1} of "So spielst du" needs its picture and title`);
+      check(`manual card ${i + 1}`);
+      act('next');
+    }
+    const lists = { signs: Object.keys(TEXT.signs).length, cities: Object.keys(CONFIG.cities).length, planes: Object.keys(CONFIG.planes).length, build: Object.keys(CONFIG.build).length, perks: Object.keys(CONFIG.perks).length };
+    for (const [tab, n] of Object.entries(lists)) {
+      $(`[data-act="tab"][data-tab="${tab}"]`).click();
+      if ($$('.entry').length !== n || $$('.entry canvas').length !== n) fail(`The lookup "${tab}" must list ${n} things with a picture (${$$('.entry').length})`);
+      check(`lookup ${tab}`);
+    }
+    act('close');
+    if (ui.kind !== 'home') fail('Closing "So spielst du" must lead back to the title');
+
+    // The guided flight: the clock waits, the first sentence names the goal, a button skips it.
+    act('play');
+    frame();
+    if (state.level !== INTRO || stepId !== 'goal' || clockRuns() || !$('.hint.show') || !$('.skip.show') || !$('.goal.marked')) fail(`The first flight must start guided and wait (${state.level}, step "${stepId}")`);
+    check('guided: goal');
+    frame(55);
+    if (stepId !== 'route' || !view.mark?.from || clockRuns() || state.time !== 0) fail(`The guide must show the first drag and wait for it (step "${stepId}")`);
+    check('guided: first route');
+    frame(85);
+    if (!bold || !$('.hint.bold') || $('.hint').textContent !== TEXT.guide.routeAgain(TEXT.city.BER, TEXT.city.PAR)) fail('After 8 seconds without the drag the step must show itself again, more clearly');
+    check('guided: said again');
+    // A tap instead of a drag: a sentence says what to do, nothing else happens.
+    bold = false; stepT = 0;
+    const at = fit().at;
+    tap(at.BER);
+    if (state.routes.length || !bold || $('.hint').textContent !== TEXT.say.tapCity(TEXT.city.BER)) fail('A tap on an airport must explain the drag');
+    // A second finger changes nothing; a touch the system takes away leaves no half route.
+    touch('pointerdown', at.BER.x, at.BER.y); touch('pointermove', at.BER.x - 40, at.BER.y + 30);
+    touch('pointerdown', at.PAR.x, at.PAR.y, 2); touch('pointerup', at.PAR.x, at.PAR.y, 2);
+    if (!view.drag || state.routes.length) fail('A second finger must not end or change the drag');
+    touch('pointercancel', 0, 0);
+    if (view.drag || state.routes.length) fail('A cancelled touch must leave nothing behind');
+    // Pull over the edge of the screen and let go on nothing: no route.
+    pull(at.BER, { x: -30, y: innerHeight + 40 });
+    if (state.routes.length) fail('A drag into the open must not make a route');
+    pull(at.BER, at.PAR);
+    frame();
+    if (state.routes.length !== 1 || stepId !== 'fly' || !clockRuns()) fail(`The first route must start the clock and the next step (step "${stepId}")`);
+    pull(at.PAR, at.BER);
+    if (state.routes.length !== 1 || $('.hint').textContent !== TEXT.no.exists) fail('The same route twice must be refused with its reason');
+    run(11);
+    if (!state.delivered) fail('No traveller arrived on the first route of the guided flight');
+    check('guided: first arrivals');
+
+    // The menu: the clock stands; everything a player needs is in it; restart and intro ask first.
+    act('menu');
+    if (ui.kind !== 'menu' || clockRuns()) fail('The menu must stop the clock');
+    for (const a of ['resume', 'restart', 'intro', 'manual', 'leave']) if (!$(`.menu [data-act="${a}"]`)) fail(`The menu lacks "${a}"`);
+    if (!$('.menu .version').textContent.includes(GAME.version)) fail('The menu must show the version');
+    check('menu');
+    const t0 = state.time;
+    act('restart');
+    if (ui.kind !== 'ask' || state.time !== t0) fail('"Neu starten" must ask first');
+    check('question');
+    act('no');
+    if (ui.kind !== 'menu') fail('The way back must lead to the menu');
+    act('manual'); act('close');
+    if (ui.kind !== 'menu') fail('"So spielst du" must lead back to the menu');
+    act('resume');
+    if (ui.modalOpen || !clockRuns()) fail('"Weiter" must go on');
+    // The app goes to the background: the game waits in the menu and no time passes.
+    away();
+    if (ui.kind !== 'menu' || clockRuns() || state.time !== t0) fail('Going to the background must stop the game in the menu');
+    act('resume');
+
+    // The first weekend: one of two, and the new aircraft waits below.
+    run(40);
+    if (!state.choice || ui.kind !== 'weekend' || $$('.card').length !== 2) fail(`The weekend must offer two cards (${ui.kind})`);
+    check('weekend');
+    const planes = state.planes.length;
+    act('perk');
+    frame();
+    if (state.planes.length !== planes + 1 || ui.modalOpen) fail('The chosen reward must arrive and the sheet must close');
+    check('guided: after the weekend');
+    // Skipping ends the guided flight for good and leads to the own airport.
+    act('skip');
+    if (!career.learned || ui.kind !== 'career' || running || !$('.next b').textContent.includes(TEXT.level[LEVELS[0].id])) fail('Skipping must end the guided flight and show the first level');
+    check('career: start');
+    act('play');
+    frame();
+    if (state.level !== LEVELS[0].id || ui.modalOpen || $('.skip.show')) fail('The button of the career must start level 1');
+
+    // Level 3: money. The till is explained first, then buying. Price shown = price paid.
+    career.tips = { empty: true, ring: true };
+    begin('alpine');
+    frame();
+    if (stepId !== 'cash' || !$('.cash.marked') || $('.cash').textContent !== money(state.cash)) fail(`Level 3 must explain the till first (step "${stepId}")`);
+    check('level 3: the till');
+    pull(fit().at.ZRH, fit().at.PAR);
+    career.tips.cash = true; frame();
+    if (stepId !== 'buy' || !$('.buy.marked')) fail(`Level 3 must point at the first aircraft the player can buy (step "${stepId}")`);
+    check('level 3: buy');
+    const card = $('.buy'); const price = planePrice(state, card.dataset.type); const cash = state.cash;
+    if (!card.textContent.includes(money(price)) || !card.textContent.includes(TEXT.plane[card.dataset.type].fact)) fail('A card of the shop must show price and effect');
+    card.click(); ui.hush(); frame();
+    if ($('.buy') !== card) fail('The cards of the shop must stay the same nodes while prices change: a finger may rest on one');
+    if (cash - state.cash !== price || $('.cash').textContent !== money(cash - price) || !$('.plane')) fail(`The buy cost ${cash - state.cash}, the card said ${price}`);
+    state.cash = 0; frame();
+    const short = $('.buy.short'); if (!short) fail('A card the player cannot pay must look different');
+    short.click();
+    if (state.cash !== 0 || $('.hint').textContent !== TEXT.no.short(planePrice(state, short.dataset.type))) fail('A buy without money must cost nothing and say what is missing');
+    state.cash = 50; run(14); career.tips.buy = true; frame();
+    if (!state.routes.some((r) => r.profit !== 0)) fail('No flight was booked to a route');
+    check('level 3: running');
+    // The longest values: a rich player late in a long level, three cards in the shop and three free aircraft.
+    begin('europe');
+    career.tips = { ...all };
+    state.cash = 98765; state.bought = 40; state.delivered = 479;
+    for (let i = 0; i < 3; i++) applyAction(state, { type: 'buyPlane', plane: 'jumbo' });
+    frame();
+    check('the longest values');
+
+    // Level 5: tap an airport, see what building gives and costs, build. Preview = result.
+    career.tips = { ...all, build: false };
+    begin('hub');
+    pull(fit().at.MUC, fit().at.LON);
+    state.cities.MUC.waiting = Array(9).fill('LON'); frame();
+    if (stepId !== 'build' || !view.mark?.ring) fail(`Level 5 must show where to tap to build (step "${stepId}")`);
+    tap(fit().at.MUC); frame();
+    const hall = hallOf(state, 'MUC'); const step5 = $('.yard.show [data-what="terminal"]');
+    if (!step5 || !step5.textContent.includes(TEXT.build.terminal.gain(hall, hall + CONFIG.build.terminal.hall)) || !step5.textContent.includes(money(buildPrice(state, 'terminal')))) fail('The building sheet must show seats before → after and the price');
+    check('level 5: building');
+    const pay = buildPrice(state, 'terminal'); const before = state.cash;
+    step5.click(); frame();
+    if (hallOf(state, 'MUC') !== hall + CONFIG.build.terminal.hall || before - state.cash !== pay) fail('The terminal must give the seats and cost the price it showed');
+    state.cash = 0; frame();
+    if (!$('.yard .step.short small')?.textContent.includes(money(buildPrice(state, 'terminal')))) fail('A step the player cannot pay must say what is missing');
+    check('level 5: no money');
+    state.cash = 900; applyAction(state, { type: 'build', city: 'MUC', what: 'runway' }); applyAction(state, { type: 'build', city: 'MUC', what: 'terminal' }); frame();
+    if ($$('.yard .step.done').length !== 2) fail('Finished steps must say so');
+    check('level 5: built');
+    tap(fit().at.MUC); frame();
+    if ($('.yard.show')) fail('A second tap must close the building sheet');
+
+    // A won level: stars, the fullest ring, the way to the next star; then the airport grows.
+    career = cleanCareer({ learned: true, tips: all });
+    begin('scenario');
+    state.peak = 0.4567; state.delivered = levelOf(state).goal - 1;
+    pull(fit().at.BER, fit().at.PAR); state.cities.BER.waiting = ['PAR', 'PAR']; run(14);
+    if (!state.over?.won || ui.kind !== 'end' || $$('.end .stars .on').length !== 2 || !$('.end').textContent.includes('45') || running) fail(`A won level must show its stars and its fullest ring (${ui.kind})`);
+    if (career.stars.scenario !== 2 || saver.load()) fail('The stars must be stored and the finished level must not come back');
+    check('won');
+    act('next');
+    if (ui.kind !== 'career' || $$('.tag').length !== 1 || !$('.next b').textContent.includes(TEXT.level.network)) fail('After the first win the career must show one building and the next level');
+    ui.tick(performance.now() + 5000);
+    if ($('.modal.growing')) fail('The growing airport must come to rest');
+    check('career: one level');
+    // A lost level: the airport, how far the player came, what would have helped; one tap starts again.
+    act('play');
+    pull(fit().at.BER, fit().at.PAR); state.cities.PAR.waiting = Array(14).fill('BER'); state.cities.PAR.ring = 0.99; run(2);
+    if (state.over?.won !== false || ui.kind !== 'end' || !$('.end h2').textContent.includes(TEXT.city.PAR) || $('.end p').textContent.length < 20) fail('A lost level must name the airport and give advice');
+    check('lost');
+    act('again'); frame();
+    if (state.over || state.level !== 'network' || ui.modalOpen || !running) fail('"Nochmal" must start the level again with one tap');
+    // Leaving a running level asks first.
+    act('menu'); act('leave');
+    if (ui.kind !== 'career') fail('The menu must lead to the own airport');
+    act('replay');
+    if (ui.kind !== 'ask') fail('Another level must ask before the running one is lost');
+    check('question: other level');
+    act('no');
+    // Every level won: six buildings, every tag free to tap.
+    career = cleanCareer({ learned: true, tips: all, stars: Object.fromEntries(LEVELS.map((l, i) => [l.id, 1 + (i % 3)])) });
+    running = false; ui.openCareer();
+    if ($$('.tag').length !== LEVELS.length || !$('.next.done')) fail('The finished career must show every level as a building');
+    check('career: every level');
+    ui.openHome();
+    if (!$('.home [data-act="career"]')) fail('The title of a player who has flown must lead to the airport');
+    check('title: known');
+    ui.openError(true, () => ui.openHome());
+    check('error');
+    act('reload');
+    if (ui.kind !== 'home') fail('The error sheet must lead on');
+  };
+  try {
+    pass();
+    // A sentence for a moment leaves again, also when the guide has nothing to say.
+    ui.hush(); ui.toast(TEXT.no.exists, 30);
+    await new Promise((done) => setTimeout(done, 90));
+    if ($('.hint.show')) fail('A sentence for a moment must leave again');
+    // Once more with a foreign font and larger type: the real device has other metrics than this browser.
+    const soften = harden();
+    mode = 'hard: ';
+    try { pass(); } finally { soften(); }
+  } finally { still.remove(); }
+  // Leave a running level behind for the picture of the smoke test.
+  career = cleanCareer({ learned: true, tips: all });
+  start('alpine', SEED);
+  pull(fit().at.ZRH, fit().at.PAR);
+  for (let i = 0; i < 20 * CONFIG.sim.tickRate; i++) step(state, 1 / CONFIG.sim.tickRate);
 };

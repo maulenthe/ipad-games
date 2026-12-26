@@ -56,13 +56,20 @@ export function placePlane(state, plane, route) {
 }
 
 function openCities(state, level) {
-  for (const [id, from, perMinute] of level.cities) {
+  const fresh = [];
+  for (const [id, from, perMinute, crowd = 0] of level.cities) {
     if (state.cities[id] || state.time < from) continue;
-    state.cities[id] = { waiting: [], ring: 0, spawn: 0.5, perMinute, since: state.time, terminal: 0, runway: 0 };
+    state.cities[id] = { waiting: [], ring: 0, spawn: 0.5, perMinute, terminal: 0, runway: 0 };
     state.net += 1;
+    fresh.push(id, crowd);
     emit(state, 'city', { city: id });
   }
+  // A crowd that waits from the first moment (guided flight). All cities of this moment are open before anyone picks a goal.
+  for (let i = 0; i < fresh.length; i += 2) for (let n = 0; n < fresh[i + 1]; n++) arrive(state, fresh[i]);
 }
+
+/** Seconds of one week in this level. */
+export const weekSeconds = (level) => level.week ?? CONFIG.weekSeconds;
 
 /** Demand factor: grows steadily, the whole level long. */
 export const demand = (state) => 1 + levelOf(state).growth * (state.time / 60);
@@ -72,8 +79,9 @@ function arrive(state, id) {
   if (others.length) state.cities[id].waiting.push(pick(state, others));
 }
 
-function stepCities(state, dt) {
+function stepCities(state, dt, level) {
   const rate = demand(state) / 60;
+  const top = level.safe ?? 1; // the guided flight cannot be lost: its rings stop short
   for (const id in state.cities) {
     const city = state.cities[id];
     city.spawn += city.perMinute * rate * (0.6 + 0.8 * random(state)) * dt;
@@ -81,7 +89,7 @@ function stepCities(state, dt) {
 
     if (city.waiting.length > hallOf(state, id)) {
       if (city.ring === 0) emit(state, 'ring', { city: id });
-      city.ring = Math.min(1, city.ring + dt / A.ringSeconds);
+      city.ring = Math.min(top, city.ring + dt / A.ringSeconds);
       state.peak = Math.max(state.peak, city.ring);
       if (city.ring >= 1) { finish(state, false, id); return; }
     } else if (city.ring > 0) city.ring = Math.max(0, city.ring - dt / A.drainSeconds);
@@ -106,6 +114,9 @@ function stepRush(state, level, dt) {
 }
 
 const ticket = (km) => CONFIG.money.ticketBase + CONFIG.money.ticketPerKm * km;
+
+/** What one flight brings in: tickets of the travellers on board minus the cost of the flight. A whole number of thousand euros. */
+export const flightProfit = (type, km, travellers) => Math.round(travellers * ticket(km) - CONFIG.planes[type].costPerKm * km);
 
 /** Travellers leave the aircraft: at their goal, or to change here. */
 export function unload(state, plane) {
@@ -132,7 +143,8 @@ function board(state, plane, route) {
 
 function land(state, plane, level) {
   const km = distanceKm(plane.at, plane.to);
-  const flown = routeById(state, plane.paid);
+  // The flight belongs to the route it was flown for; a flight without travellers to a new route belongs to that one.
+  const flown = routeById(state, plane.paid) ?? routeById(state, plane.route);
   const travellers = plane.load.length;
   plane.at = plane.to;
   plane.to = null;
@@ -141,11 +153,12 @@ function land(state, plane, level) {
   state.delivered += arrived;
   let earned = 0;
   if (level.money !== undefined) {
-    earned = travellers * ticket(km) - CONFIG.planes[plane.type].costPerKm * km;
-    state.cash = Math.max(0, state.cash + earned);
+    // Nobody goes bankrupt: the till never falls below 0, and the route books what the till really got.
+    earned = Math.max(-state.cash, flightProfit(plane.type, km, travellers));
+    state.cash += earned;
     if (flown) flown.profit += earned;
   }
-  if (arrived || earned) emit(state, 'land', { city: plane.at, arrived, earned });
+  if (arrived || earned) emit(state, 'land', { city: plane.at, arrived, earned, route: flown?.id ?? null });
   plane.wait = groundTime(state, plane);
   if (state.delivered >= level.goal) finish(state, true);
 }
@@ -180,9 +193,9 @@ function stepPlanes(state, dt, level) {
 }
 
 function stepWeek(state, level) {
-  if (state.time < (state.week + 1) * CONFIG.weekSeconds) return;
+  if (state.time < (state.week + 1) * weekSeconds(level)) return;
   state.week += 1;
-  for (const route of state.routes) { route.last = route.profit; route.profit = 0; }
+  for (const route of state.routes) route.profit = 0;
   state.choice = level.weekends[Math.min(state.week, level.weekends.length) - 1].slice();
   emit(state, 'weekend');
 }
@@ -199,7 +212,7 @@ export function step(state, dt) {
   state.time += dt;
   openCities(state, level);
   stepRush(state, level, dt);
-  stepCities(state, dt);
+  stepCities(state, dt, level);
   if (state.over) return;
   stepPlanes(state, dt, level);
   if (!state.over) stepWeek(state, level);

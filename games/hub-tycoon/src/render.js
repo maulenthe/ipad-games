@@ -4,6 +4,7 @@ import { CITY } from './sim/geo.js';
 import { hallOf, levelOf } from './sim/state.js';
 import { nextRoute } from './sim/network.js';
 import { THEME, routeColor, routeInk } from './theme.js';
+import { TEXT, profit } from './texts.js';
 import { paint, whenPainted } from './painting.js';
 import { drawAirport, drawTooMany } from './airport.js';
 import { drawPlane, place, sprite } from './planes.js';
@@ -83,17 +84,21 @@ export function createRenderer(canvas) {
     ctx.setLineDash([]);
   }
 
-  function drawProfit(route) {
+  /** What a route earned this week, beside its line. No landing yet: no tag. The tag swells for a moment when its number changes. */
+  function drawProfit(route, now) {
+    if (!route.profit) return;
     const at = chipSpot(fit, route.a, route.b);
-    const value = Math.round(route.profit);
-    const text = `${value > 0 ? '+' : ''}${value}`.replace('-', '−');
-    ctx.font = `700 14px ${THEME.font}`;
-    const width = ctx.measureText(text).width + 22;
+    const key = `p${route.id}`; const seen = shown.get(key);
+    if (!seen || seen.v !== route.profit) shown.set(key, { v: route.profit, at: seen ? now : -1e9 });
+    const swell = calm.matches ? 0 : Math.max(0, 1 - (now - shown.get(key).at) / 320);
+    const text = profit(route.profit);
+    ctx.font = `700 ${15 + swell * 3}px ${THEME.font}`;
+    const width = ctx.measureText(text).width + 22; const high = 28 + swell * 4;
     for (const [color, dy] of [[C.shadow, 3], [C.paper, 0]]) {
       ctx.fillStyle = color;
-      ctx.beginPath(); ctx.roundRect(at.x - width / 2, at.y - 13 + dy, width, 26, 9); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(at.x - width / 2, at.y - high / 2 + dy, width, high, 9); ctx.fill();
     }
-    ctx.fillStyle = value < 0 ? C.alarm : C.good;
+    ctx.fillStyle = route.profit < 0 ? C.alarmInk : C.good;
     ctx.textAlign = 'center';
     ctx.fillText(text, at.x, at.y + 1);
   }
@@ -110,7 +115,7 @@ export function createRenderer(canvas) {
   const stand = { x: 0, y: 0, shape: '', hall: 0, start: 0, n: 0, shown: 0, terminal: 0, runway: 0, ring: 0, grow: 1, sign: null, color: null };
   let crowd = null; let crowdOf = null; let crowdAt = '';
   stand.sign = (i) => CITY[crowd[i]].shape;
-  stand.color = (i) => { const route = nextRoute(crowdOf, crowdAt, crowd[i]); return route ? routeInk(route) : C.ink; };
+  stand.color = (i) => { const route = nextRoute(crowdOf, crowdAt, crowd[i]); return route ? routeInk(route) : null; };
 
   function drawCity(state, id, view, now, dt) {
     const p = fit.at[id];
@@ -150,16 +155,18 @@ export function createRenderer(canvas) {
     // The name stays close until the crowd reaches its side; bigger halls push it further.
     const hall = hallOf(state, id);
     const wide = bandRadius(hall) - S.band;
-    const crowded = state.cities[id].ring > 0 || state.cities[id].waiting.length > hall * (at.dx ? 0.7 : 0.62);
+    const crowded = state.cities[id].ring > 0 || state.cities[id].waiting.length > hall * 0.58;
     const near = ease(`m${id}`, crowded ? wide : S.city - S.band - S.bandWidth / 2 + (at.dx ? 3 : 0) + state.cities[id].terminal * 7 + (at.dx && state.cities[id].runway ? 32 : 0), dt);
-    drawText(CITY[id].name, at.x + at.dx * near, at.y + at.dy * near);
-    if (state.rush?.city === id) drawFlag(levelOf(state).rushName, p.x, at.dy < 0 ? at.y - near - 28 : p.y - bandRadius(hall) - 34);
+    drawText(TEXT.city[id], at.x + at.dx * near, at.y + at.dy * near);
+    if (state.rush?.city === id) drawFlag(TEXT.rush[state.level], p.x, at.dy < 0 ? at.y - near - 32 : p.y - bandRadius(hall) - 36, at.dy < 0 ? at.y - near - 18 : p.y - bandRadius(hall) - 10);
   }
 
-  /** A crowd is announced by a flag above the airport. */
-  function drawFlag(text, x, y) {
-    ctx.font = `700 16px ${THEME.font}`;
-    const width = ctx.measureText(text).width + 28;
+  /** A crowd is announced by a flag above the airport, on a pole that stands in it. */
+  function drawFlag(text, x, y, foot) {
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(x, y + 12); ctx.lineTo(x, foot); ctx.stroke();
+    ctx.font = `700 19px ${THEME.font}`;
+    const width = ctx.measureText(text).width + 30;
     for (const [color, dy] of [[C.shadow, 4], [C.sun, 0]]) {
       ctx.fillStyle = color;
       ctx.beginPath(); ctx.moveTo(x - width / 2, y - 14 + dy); ctx.lineTo(x + width / 2, y - 14 + dy); ctx.lineTo(x + width / 2 - 8, y + dy);
@@ -205,21 +212,24 @@ export function createRenderer(canvas) {
     drawPlane(ctx, d.type, d.x, d.y - 34, -0.35, size, color, 0, 1.6);
   }
 
-  /** Tutorial: a finger shows the gesture between two points. */
-  function drawFinger(finger, now) {
-    const t = (now % 1900) / 1900;
-    const m = clamp((t - 0.12) / 0.6); const go = m * m * (3 - 2 * m);
-    const { from, to } = finger;
-    const x = from.x + (to.x - from.x) * go; const y = from.y + (to.y - from.y) * go;
-    ctx.globalAlpha = Math.min(1, t * 9, (1 - t) * 6);
-    ctx.lineWidth = 6; ctx.strokeStyle = C.paper;
-    ctx.setLineDash([1, 14]);
-    ctx.beginPath(); ctx.moveTo(from.x, from.y); ctx.lineTo(to.x, to.y); ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = C.ink;
-    ctx.beginPath(); ctx.arc(x, y, 19, 0, TAU); ctx.fill();
-    ctx.lineWidth = 4; ctx.stroke();
-    ctx.globalAlpha = 1;
+  /** The guide points at the thing itself: a dotted way for a drag, a ring around what the sentence speaks of. The finger is DOM (ui.js). */
+  function drawMark(mark, now) {
+    const beat = calm.matches ? 0.5 : (now % 1400) / 1400;
+    if (mark.from) {
+      for (const [width, color] of [[mark.bold ? 12 : 9, C.ink], [mark.bold ? 7 : 5, C.paper]]) {
+        ctx.lineWidth = width; ctx.strokeStyle = color; ctx.globalAlpha = color === C.ink ? 0.35 : 1;
+        ctx.setLineDash([1, 15]);
+        ctx.beginPath(); ctx.moveTo(mark.from.x, mark.from.y); ctx.lineTo(mark.to.x, mark.to.y); ctx.stroke();
+      }
+      ctx.setLineDash([]); ctx.globalAlpha = 1;
+    }
+    if (mark.ring) {
+      const r = mark.ring.r + 5 * Math.sin(beat * Math.PI);
+      ctx.lineWidth = mark.bold ? 7 : 5; ctx.strokeStyle = C.paper;
+      ctx.beginPath(); ctx.arc(mark.ring.x, mark.ring.y, r + 3, 0, TAU); ctx.stroke();
+      ctx.lineWidth = mark.bold ? 4.5 : 3; ctx.strokeStyle = C.sun;
+      ctx.beginPath(); ctx.arc(mark.ring.x, mark.ring.y, r + 3, 0, TAU); ctx.stroke();
+    }
   }
 
   /** The title picture: an aircraft pulls its route across the painting. */
@@ -262,7 +272,7 @@ export function createRenderer(canvas) {
     if (view.drag) drawDrag(state, view);
     for (const id in state.cities) drawCity(state, id, view, now, dt);
     for (const plane of state.planes) drawAircraft(state, plane, view);
-    if (state.cash !== null) for (const route of state.routes) drawProfit(route);
+    if (state.cash !== null) for (const route of state.routes) drawProfit(route, now);
     for (const id in state.cities) drawTooMany(ctx, fit.at[id].x, fit.at[id].y, hallOf(state, id), state.cities[id].waiting.length);
     for (const id in state.cities) drawName(state, id, dt);
 
@@ -270,17 +280,17 @@ export function createRenderer(canvas) {
       const age = (now - pops[i].at) / 900;
       if (age >= 1) { pops.splice(i, 1); continue; }
       const p = fit.at[pops[i].city]; const { dx, dy } = fit.name[pops[i].city];
-      const out = bandRadius(hallOf(state, pops[i].city)) + 30 + 12 * (1 - (1 - age) ** 3);
+      const out = bandRadius(hallOf(state, pops[i].city)) + 30 + (calm.matches ? 12 : 12 * (1 - (1 - age) ** 3));
       ctx.globalAlpha = Math.min(1, (1 - age) * 3);
       drawText(pops[i].text, p.x - dx * out, p.y - dy * out, 21, C.good);
       ctx.globalAlpha = 1;
     }
-    if (view.finger) drawFinger(view.finger, now);
+    if (view.mark) drawMark(view.mark, now);
     if (view.planeDrag) drawLifted(state, view);
   }
 
   return {
-    resize, setLevel, draw,
+    resize, setLevel, draw, chipAt: (route) => chipSpot(fit, route.a, route.b),
     get fit() { return fit; },
     forget() { shown.clear(); pops.length = 0; },
     pop(city, text) { if (pops.length < 12) pops.push({ city, text, at: performance.now() }); },

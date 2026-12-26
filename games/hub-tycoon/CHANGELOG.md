@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.86.0 · 2026-12-26 · Dein Flughafen wächst
+
+- **Eine Einführung, die man nicht verlieren kann.** Ein Finger zeigt jeden Schritt am Flughafen selbst: Route ziehen, Flugzeug einsetzen, den roten Ring abwenden. Nach 8 Sekunden ohne Zug zeigt er ihn noch einmal deutlicher. Du kannst sie überspringen und im Menü neu starten.
+- **Dein Flughafen wächst.** Die Karriere ist jetzt ein Bild: eine Graspiste mit Schuppen. Jedes geschaffte Level baut dazu: Halle, Turm, zweite Bahn, Terminal, Flugsteig und am Ende die Lichter am Abend. Zwei Sterne setzen eine Fahne, drei pflanzen Bäume.
+- **„So spielst du“** auf dem Titel und im Menü: fünf Karten und ein Nachschlagen für jedes Zeichen, jede Stadt, jedes Flugzeug, jeden Ausbau und jede Belohnung.
+- **Wartende in Fünfer-Gruppen.** Ein Blick genügt, um zu zählen. Ein hohles Zeichen heißt: Dieser Reisende hat keinen Weg.
+- **Jede Zahl stimmt.** Kasse und Gewinn je Route sind ganze Beträge und gehen auf den Tausender auf. Das Schildchen nennt seine Einheit. Der Jet ist jetzt wirklich doppelt so schnell.
+- **Vor dem Kauf steht die Wirkung.** Der Laden nennt Plätze und Tempo, der Ausbau zeigt „10 → 16 Plätze“. Fehlt Geld, steht da, wie viel.
+- **Neues wird erklärt, wenn es zum ersten Mal zählt:** die Fahne, die Kasse, das Schildchen, der erste Kauf, der Jumbo, der Ausbau.
+- **Menü** mit Weiter, Neu starten (mit Nachfrage), Einführung, „So spielst du“ und Version.
+- **Nach einer Niederlage** steht da, was geholfen hätte, zum Beispiel: „9 Reisende hatten keinen Weg nach Wien: Zieh eine Route dorthin.“
+- Legst du das iPad weg oder kommt ein Anruf, wartet das Spiel im Menü. Ein beschädigter Spielstand hält das Spiel nicht mehr auf.
+- Athen und Lissabon liegen nicht mehr hinter der Leiste am unteren Rand.
+
 ## v0.85.0 · 2026-12-26 · Dein Drehkreuz
 
 - **Zwei neue Level mit einer neuen Idee: Flughäfen ausbauen.** Tippe einen Flughafen an. Ein Terminal gibt 6 Plätze mehr, eine zweite Bahn halbiert die Zeit am Boden. Beides gilt nur für diesen Flughafen.

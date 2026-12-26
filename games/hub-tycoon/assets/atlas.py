@@ -1,7 +1,8 @@
-"""Bakes assets/look-atlas.png into assets/atlas.webp: calmer gouache, twice the size, more sea in the west.
+"""Bakes assets/look-atlas.png into assets/atlas.webp: calmer gouache, twice the size, more sea in the west and the south.
 Run once by hand: python3 atlas.py (needs numpy and opencv). Not used by the game."""
 import cv2, numpy as np
 WEST = 140  # painted sea added left of the original, in pixels of the original
+SOUTH = 64  # the same below it
 src = cv2.imread('look-atlas.png'); h, w = src.shape[:2]
 
 # West: the edge colours run on (the African coast turns south), with brush texture from the open sea.
@@ -16,7 +17,19 @@ tex = np.vstack([sea, sea[::-1]] * 3)[:h]
 west += tex * np.clip(d / 12, 0, 1)[..., None]
 im = np.hstack([np.clip(west, 0, 255).astype(np.uint8), src])
 
-H, W = h * 2, (w + WEST) * 2
+# South: the same for the lower edge, so Athens and Lisbon stand clear of the bar at the bottom of the screen.
+wide = w + WEST
+edge = cv2.GaussianBlur(im[-10:].astype(np.float32).mean(0, keepdims=True), (0, 1), sigmaX=6, sigmaY=.1)
+wob = cv2.GaussianBlur(rng.normal(0, 1, (SOUTH, wide)).astype(np.float32), (0, 0), 14); wob *= 9 / wob.std()
+yy, xx = np.mgrid[0:SOUTH, 0:wide].astype(np.float32)
+sx = np.clip(xx + wob * np.clip(yy / 16, 0, 1), 0, wide - 1)
+south = cv2.remap(np.repeat(edge, 2, 0), sx, np.zeros_like(sx), cv2.INTER_LINEAR)
+dab = cv2.GaussianBlur(rng.normal(0, 1, (SOUTH, wide)).astype(np.float32), (0, 0), sigmaX=9, sigmaY=4); dab *= 3 / dab.std()
+south += (dab * np.clip(yy / 10, 0, 1))[..., None]
+im = np.vstack([im, np.clip(south, 0, 255).astype(np.uint8)])
+h += SOUTH
+
+H, W = h * 2, wide * 2
 a = cv2.resize(im, (W, H), interpolation=cv2.INTER_LANCZOS4)
 
 def kuwahara(im, r):

@@ -20,7 +20,7 @@ export function attachInput(el, h) {
     finger = e.pointerId;
     start = { x: e.clientX, y: e.clientY };
     dragging = false;
-    el.setPointerCapture(finger);
+    try { el.setPointerCapture(finger); } catch { /* a pointer the browser does not know (tests): the events still arrive */ }
     h.onDown?.(start.x, start.y, e);
   });
 

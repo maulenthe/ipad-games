@@ -2,7 +2,7 @@
 // the paper closes to a full circle when the hall is full. Then the disc turns red and the ring runs.
 import { THEME } from './theme.js';
 import { shapePath } from './shapes.js';
-import { bandRadius, seatAngle } from './view.js';
+import { bandRadius, seatAngle, seatStep } from './view.js';
 
 const C = THEME.color;
 const S = THEME.size;
@@ -24,14 +24,14 @@ function drawRunways(ctx, x, y, outer) {
 }
 
 /**
- * o: { x, y, shape, hall, start, n, sign(i), color(i), shown (eased n), terminal 0–2, runway 0–1, ring 0–1, grow (scale of the disc) }
+ * o: { x, y, shape, hall, start, n, sign(i), color(i) (null: no way, drawn hollow), shown (eased n), terminal 0–2, runway 0–1, ring 0–1, grow (scale of the disc) }
  */
 export function drawAirport(ctx, o) {
   const { x, y, hall } = o;
   const R = bandRadius(hall);
   const outer = R + S.bandWidth / 2;
   const hot = o.n > hall || o.ring > 0.004;
-  const step = TAU / hall;
+  const step = seatStep(hall);
   const size = (S.city + 7 * (o.terminal ?? 0)) * (o.grow ?? 1);
   if (o.runway) drawRunways(ctx, x, y, outer);
   if (hot) {
@@ -45,11 +45,12 @@ export function drawAirport(ctx, o) {
     ctx.globalAlpha = 1; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.arc(x, y, outer, -TAU / 4, -TAU / 4 + TAU * Math.max(0.01, o.ring)); ctx.stroke();
   } else {
-    // The paper grows from both ends with the crowd.
+    // The paper grows with the crowd, seat by seat, and closes to a circle when the hall is full.
     const seats = Math.min(hall, o.shown ?? o.n);
-    const whole = Math.floor(seats); const part = seats - whole;
-    const from = o.start - step * (Math.floor(Math.max(0, whole - 1) / 2) + (whole && whole % 2 === 0 ? part : 0));
-    const to = o.start + step * (Math.floor(whole / 2) + (whole % 2 ? part : 0));
+    const last = Math.max(0, seats - 1); const whole = Math.floor(last);
+    const from = seatAngle(o.start, 0, hall);
+    const to = seats >= hall ? from + TAU
+      : seatAngle(o.start, whole, hall) + (seatAngle(o.start, Math.min(hall - 1, whole + 1), hall) - seatAngle(o.start, whole, hall)) * (last - whole);
     for (const [color, dx, dy, wide] of [[C.shadow, 2, 5, 4], [C.shadow, 1, 3, 1], [C.paper, 0, 0, 0]]) {
       ctx.fillStyle = ctx.strokeStyle = color;
       ctx.beginPath(); ctx.arc(x + dx, y + dy, size + wide, 0, TAU); ctx.fill();
@@ -67,12 +68,13 @@ export function drawAirport(ctx, o) {
   ctx.fillStyle = C.ink;
   shapePath(ctx, o.shape, x, y, (S.city + 2 * (o.terminal ?? 0)) * (o.grow ?? 1) * 0.53);
   ctx.fill();
-  const r = Math.min(S.symbol, R * step * 0.41);
+  const r = Math.min(S.symbol, R * step * 0.42);
   for (let i = 0; i < o.n && i < hall; i++) {
     const a = seatAngle(o.start, i, hall);
-    ctx.fillStyle = o.color(i);
-    shapePath(ctx, o.sign(i), x + Math.cos(a) * R, y + Math.sin(a) * R, r);
-    ctx.fill();
+    const color = o.color(i);
+    // A traveller without a way is hollow: the form says it, not only the colour.
+    shapePath(ctx, o.sign(i), x + Math.cos(a) * R, y + Math.sin(a) * R, color ? r : r - 1.2);
+    if (color) { ctx.fillStyle = color; ctx.fill(); } else { ctx.fillStyle = C.paper; ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = C.ink; ctx.stroke(); }
   }
 }
 
@@ -81,7 +83,7 @@ export function drawTooMany(ctx, x, y, hall, n) {
   if (n <= hall) return;
   const outer = bandRadius(hall) + S.bandWidth / 2;
   const bx = x + outer * 0.86; const by = y + outer * 0.86;
-  ctx.fillStyle = C.alarm;
+  ctx.fillStyle = C.alarmInk;
   ctx.beginPath(); ctx.arc(bx, by, 15, 0, TAU); ctx.fill();
   ctx.lineWidth = 2.5; ctx.strokeStyle = C.paper; ctx.stroke();
   ctx.fillStyle = C.paper;

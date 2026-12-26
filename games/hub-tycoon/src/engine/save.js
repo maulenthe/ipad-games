@@ -32,10 +32,27 @@ export function createSaver(slug) {
           const raw = storage()?.getItem(k);
           if (raw) return deserialize(raw);
         } catch (e) {
-          console.warn(`Spielstand (${k}) konnte nicht geladen werden`, e);
+          console.info(`save ${k} cannot be read`, e.message);
         }
       }
       return null;
+    },
+    /** How often the game broke in the running level; with a number: set it. */
+    crashes(n) {
+      try {
+        if (n === undefined) return Number(storage()?.getItem(`${slug}:crashes`)) || 0;
+        storage()?.setItem(`${slug}:crashes`, String(n));
+      } catch { /* ignore */ }
+      return n ?? 0;
+    },
+    /**
+     * The running level at the start of the app. A level that broke the game twice in a row is dropped first,
+     * so nobody hangs in an error: { state, dropped }.
+     */
+    begin() {
+      const dropped = this.crashes() >= 2;
+      if (dropped) { this.clear(); this.crashes(0); }
+      return { state: this.load(), dropped };
     },
     clear() {
       try { storage()?.removeItem(key); storage()?.removeItem(backupKey); } catch { /* ignore */ }

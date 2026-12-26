@@ -34,9 +34,9 @@ test('a second runway halves the time on the ground, only there', () => {
 test('building says no: finished, too dear, other level, unknown', () => {
   const s = rich();
   assert.ok(applyAction(s, { type: 'build', city: 'MUC', what: 'runway' }).ok);
-  assert.match(applyAction(s, { type: 'build', city: 'MUC', what: 'runway' }).reason, /fertig/);
+  assert.equal(applyAction(s, { type: 'build', city: 'MUC', what: 'runway' }).reason, 'built');
   s.cash = 0;
-  assert.match(applyAction(s, { type: 'build', city: 'MUC', what: 'terminal' }).reason, /fehlen/);
+  assert.equal(applyAction(s, { type: 'build', city: 'MUC', what: 'terminal' }).reason, 'short');
   assert.equal(applyAction(s, { type: 'build', city: 'MUC', what: 'toString' }).ok, false);
   assert.equal(applyAction(s, { type: 'build', city: 'XXX', what: 'terminal' }).ok, false);
   assert.equal(applyAction(createGame('alpine'), { type: 'build', city: 'ZRH', what: 'terminal' }).ok, false);

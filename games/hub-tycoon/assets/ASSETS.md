@@ -1,3 +1,3 @@
 - `look-atlas.png` – gpt-image-2, 1536x1024, 2026-12-26: A hand-painted gouache map of Europe seen from straight above, filling the whole canvas edge to edge, used as the quiet ground of a flight game. Geographically faithful, instantly recognisable coastli
-- `atlas.webp` – das Bild im Spiel: `look-atlas.png` beruhigt, doppelt so groß, 140 px mehr Atlantik im Westen (`atlas.py`, 2026-12-26).
+- `atlas.webp` – das Bild im Spiel: `look-atlas.png` beruhigt, doppelt so groß, 140 px mehr Atlantik im Westen und 64 px mehr Meer und Sand im Süden (`atlas.py`, 2026-12-26).
 - `paper.svg`, `ink.svg` – Papierkarten mit gerissenem Rand, von Hand im Code (2026-12-26).

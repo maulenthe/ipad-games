@@ -1,0 +1,398 @@
+// Release check (docs/RELEASE_CHECK.md): every number on the screen is the number the simulation uses, a broken save never
+// stops the game, and the words, colours and sizes keep the rules. Each test names the line of the checklist it proves.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { CONFIG, GAME, SAVE_VERSION } from '../src/config.js';
+import { TEXT, money, num, percent, profit } from '../src/texts.js';
+import { THEME } from '../src/theme.js';
+import { createGame, step, hallOf, groundTime, flightProfit, weekSeconds, levelOf } from '../src/sim/state.js';
+import { applyAction, buildPrice, planePrice } from '../src/sim/actions.js';
+import { advise } from '../src/sim/advice.js';
+import { distanceKm } from '../src/sim/geo.js';
+import { starsFor, levelById } from '../src/sim/levels.js';
+import { deserialize, isSound, serialize } from '../src/sim/save-format.js';
+import { seedRng, random } from '../src/engine/rng.js';
+import { activeMove, play } from './bots.js';
+import { DT, quiet, run } from './helpers.js';
+
+const file = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+const LEVELS = [CONFIG.intro, ...CONFIG.levels];
+
+// ---- 5. Stability -----------------------------------------------------------------------------------------------
+
+/** Everything the picture and the simulation read is a sane value. */
+function assertSane(s, where) {
+  assert.ok(isSound(s), `${where}: the state is not sound`);
+  assert.ok(s.cash === null || (Number.isInteger(s.cash) && s.cash >= 0), `${where}: cash ${s.cash}`);
+  assert.ok(Number.isInteger(s.delivered) && s.delivered >= 0 && s.peak >= 0 && s.peak <= 1, where);
+  for (const r of s.routes) assert.ok(Number.isInteger(r.profit), `${where}: profit ${r.profit}`);
+  for (const id in s.cities) assert.ok(s.cities[id].ring >= 0 && s.cities[id].ring <= 1 && hallOf(s, id) >= CONFIG.airport.hall, where);
+  for (const p of s.planes) assert.ok(p.load.length <= CONFIG.planes[p.type].seats && Number.isFinite(groundTime(s, p)), `${where}: aircraft ${p.id}`);
+}
+
+test('fuzz: 2,000 random actions on random targets never break a level (no error, no negative money, no NaN, the save still loads)', () => {
+  for (const seed of [1, 2, 3]) {
+    const dice = { rng: seedRng(seed * 7919) };
+    const pick = (list) => list[Math.floor(random(dice) * list.length)];
+    let s = createGame(pick(LEVELS).id, seed);
+    for (let i = 0; i < 2000; i++) {
+      const cities = [...Object.keys(s.cities), 'XXX', 'toString']; const routes = [...s.routes.map((r) => r.id), 0, -1, 99999]; const planes = [...s.planes.map((p) => p.id), 0, 99999];
+      const action = pick([
+        () => ({ type: 'openRoute', a: pick(cities), b: pick(cities) }),
+        () => ({ type: 'openRoute', a: pick(cities), b: pick(cities) }),
+        () => ({ type: 'closeRoute', route: pick(routes) }),
+        () => ({ type: 'movePlane', plane: pick(planes), route: pick([...routes, null]) }),
+        () => ({ type: 'movePlane', plane: pick(planes), route: pick([...routes, null]) }),
+        () => ({ type: 'buyPlane', plane: pick(['prop', 'jet', 'jumbo', 'ufo', 'constructor']) }),
+        () => ({ type: 'build', city: pick(cities), what: pick(['terminal', 'runway', 'tower', '__proto__']) }),
+        () => ({ type: 'choose', index: pick([0, 1, 2, -1, 'x']) }),
+        () => ({ type: pick(['hasOwnProperty', 'nonsense', undefined]) }),
+        () => ({}),
+      ])();
+      const result = applyAction(s, action);
+      assert.equal(typeof result.ok, 'boolean');
+      if (!result.ok) { const t = TEXT.no[result.reason]; assert.ok(t, `no words for "${result.reason}"`); assert.ok(!/NaN|undefined/.test(typeof t === 'function' ? t(result.n) : t)); }
+      if (s.choice && random(dice) < 0.5) applyAction(s, { type: 'choose', index: pick([0, 1]) });
+      for (let n = Math.floor(random(dice) * 90); n > 0; n--) step(s, DT);
+      if (i % 50 === 0) { assertSane(s, `seed ${seed}, action ${i}`); assert.equal(serialize(deserialize(serialize(s))), serialize(s)); }
+      if (s.over || i % 400 === 399) s = createGame(pick(LEVELS).id, seed + i);
+    }
+  }
+});
+
+test('a save of v0.85 loads: same level, same routes, aircraft and travellers, whole money, and the level plays on to its end', () => {
+  const old = JSON.parse(file('tests/fixtures/save-v0.85.json'));
+  assert.equal(old.version, '0.85.0');
+  assert.ok(old.saveVersion < SAVE_VERSION);
+  for (const [level, json] of Object.entries(old.saves)) {
+    const before = JSON.parse(json);
+    const s = deserialize(json);
+    assert.equal(s.saveVersion, SAVE_VERSION);
+    assert.deepEqual([s.level, s.time, s.delivered, s.routes.length, s.planes.length, s.built], [level, before.time, before.delivered, before.routes.length, before.planes.length, before.built]);
+    assert.deepEqual(Object.fromEntries(Object.entries(s.cities).map(([id, c]) => [id, c.waiting])), Object.fromEntries(Object.entries(before.cities).map(([id, c]) => [id, c.waiting])));
+    assert.equal(s.cash, Math.round(before.cash));
+    assertSane(s, level);
+    let clock = 0;
+    while (!s.over && clock < 600) { if (Math.round(clock * 30) % 60 === 0) activeMove(s); step(s, DT); clock += DT; }
+    assert.ok(s.over, `${level} comes to an end`);
+    assertSane(s, `${level} at its end`);
+  }
+});
+
+test('broken save: the backup loads; both broken: a new game instead of an error; a level that breaks the game twice is dropped', async () => {
+  const good = createGame('alpine', 4); applyAction(good, { type: 'openRoute', a: 'ZRH', b: 'PAR' }); run(good, 30);
+  // Saves that can be read, but would break the game.
+  const breaks = [
+    (s) => { s.cash = 'viel'; }, (s) => { s.cash = -5; }, (s) => { s.cash = 1.5; }, (s) => { s.time = null; }, (s) => { s.cities = []; }, (s) => { s.cities.XXX = s.cities.ZRH; },
+    (s) => { s.cities.ZRH.waiting.push('NOWHERE'); }, (s) => { s.cities.ZRH.ring = 7; }, (s) => { s.cities.ZRH.terminal = 9; }, (s) => { s.routes[0].a = 'ATH'; },
+    (s) => { s.routes.push({ ...s.routes[0] }); }, (s) => { s.planes[0].type = 'zeppelin'; }, (s) => { s.planes[0].route = 4711; }, (s) => { s.planes[0].to = 'LIS'; },
+    (s) => { s.planes[0].load = null; }, (s) => { s.choice = ['prop']; }, (s) => { s.choice = ['prop', 'gold']; }, (s) => { s.over = { won: 'ja' }; },
+    (s) => { s.rush = { city: 'XXX' }; }, (s) => { delete s.events; }, (s) => { s.hall = 0; }, (s) => { s.peak = NaN; }, (s) => { s.level = 'moon'; s.saveVersion = SAVE_VERSION; },
+  ];
+  for (const [i, hurt] of breaks.entries()) {
+    const s = JSON.parse(serialize(good)); hurt(s);
+    let out = 'threw';
+    try { out = deserialize(JSON.stringify(s)); } catch { /* refused */ }
+    assert.ok(out === 'threw' || out === null, `broken save ${i} was accepted`);
+  }
+  for (const junk of ['', '{', 'null', '[]', '"x"', '{"saveVersion":"36"}']) assert.throws(() => deserialize(junk), `junk ${junk}`);
+  assert.equal(deserialize('{"saveVersion":36}'), null, 'a save without a level is no save');
+  // The store, as the game uses it.
+  const box = new Map();
+  globalThis.window = { localStorage: { getItem: (k) => (box.has(k) ? box.get(k) : null), setItem: (k, v) => box.set(k, String(v)), removeItem: (k) => box.delete(k) } };
+  const info = console.info; console.info = () => {};
+  const { createSaver } = await import('../src/engine/save.js');
+  const saver = createSaver('test');
+  saver.save(good); run(good, 5); saver.save(good);
+  box.set('test:save', '{"saveVersion":36,"level":"alpine","cash":"x"}');
+  assert.ok(saver.load().time < good.time, 'the backup (one save older) loads');
+  box.set('test:save-backup', 'garbage');
+  assert.equal(saver.load(), null, 'both broken: no save, the game starts fresh');
+  assert.equal(saver.crashes(), 0);
+  saver.crashes(saver.crashes() + 1); saver.crashes(saver.crashes() + 1);
+  assert.equal(saver.crashes(), 2);
+  saver.clear();
+  assert.equal(box.has('test:save') || box.has('test:save-backup'), false);
+  // Broken once: the level is still there. Broken twice in a row: it is dropped at the next start, the stars stay.
+  saver.save(good); saver.saveMeta({ stars: { scenario: 3 } }); saver.crashes(1);
+  assert.equal(saver.begin().dropped, false);
+  saver.crashes(2);
+  const again = saver.begin();
+  assert.deepEqual([again.dropped, again.state, saver.crashes(), saver.loadMeta({}).stars.scenario], [true, null, 0, 3]);
+  assert.match(file('src/main.js'), /saver\.begin\(\)/); assert.match(file('src/main.js'), /saver\.crashes\(saver\.crashes\(\) \+ 1\)/);
+  console.info = info; delete globalThis.window;
+});
+
+test('coming back from the background: a paused game takes no step, a running one at most a quarter of a second', async () => {
+  let frame = null; let now = 0;
+  globalThis.requestAnimationFrame = (f) => { frame = f; return 1; }; globalThis.cancelAnimationFrame = () => {};
+  const perf = Object.getOwnPropertyDescriptor(globalThis, 'performance');
+  Object.defineProperty(globalThis, 'performance', { value: { now: () => now }, configurable: true });
+  const { createLoop } = await import('../src/engine/loop.js');
+  let steps = 0; let speed = 1;
+  const loop = createLoop({ tickRate: 30, update: () => { steps += 1; }, render: () => {}, getSpeed: () => speed });
+  loop.start();
+  now = 16; frame(now);
+  speed = 0; now = 600000; frame(now); // ten minutes away, in the menu
+  assert.ok(steps <= 1, `${steps} steps while away`);
+  speed = 1; steps = 0; now += 16; frame(now);
+  assert.ok(steps <= 1);
+  now += 900000; frame(now); // the clock of the device jumped while the game ran
+  assert.ok(steps <= 8, `${steps} steps after a jump (at most 0.25 s)`);
+  loop.stop();
+  Object.defineProperty(globalThis, 'performance', perf);
+  assert.match(file('src/main.js'), /visibilitychange[\s\S]*pagehide[\s\S]*'blur'/, 'home button, call and control centre all lead to away()');
+});
+
+// ---- 2. Numbers -------------------------------------------------------------------------------------------------
+
+test('price shown = price paid, for every aircraft and every extension; "Es fehlen" names the missing amount', () => {
+  const s = quiet(createGame('europe', 3)); s.cash = 90000;
+  for (let i = 0; i < 5; i++) for (const type of levelOf(s).shop) {
+    const shown = planePrice(s, type); const before = s.cash;
+    assert.ok(Number.isInteger(shown) && shown > 0);
+    assert.ok(applyAction(s, { type: 'buyPlane', plane: type }).ok);
+    assert.equal(before - s.cash, shown, `${type} number ${i + 1}`);
+  }
+  const cities = Object.keys(s.cities);
+  for (const what of ['terminal', 'runway', 'terminal']) for (const city of cities) {
+    const shown = buildPrice(s, what); const before = s.cash;
+    if (!applyAction(s, { type: 'build', city, what }).ok) continue;
+    assert.equal(before - s.cash, shown, `${what} in ${city}`);
+  }
+  s.cash = 7;
+  const no = applyAction(s, { type: 'buyPlane', plane: 'prop' });
+  assert.deepEqual([no.ok, no.reason, no.n], [false, 'short', planePrice(s, 'prop') - 7]);
+  assert.equal(TEXT.no.short(no.n), `Es fehlen ${money(planePrice(s, 'prop') - 7)}.`);
+  assert.equal(s.cash, 7, 'a refused buy costs nothing');
+});
+
+test('preview = result: the seats a terminal promises are the seats the hall has afterwards; rewards give what their card says', () => {
+  const s = quiet(createGame('hub', 3)); s.cash = 5000;
+  for (let i = 0; i < CONFIG.build.terminal.max; i++) {
+    const from = hallOf(s, 'MUC'); const to = from + CONFIG.build.terminal.hall;
+    assert.equal(TEXT.build.terminal.gain(from, to), `${from} → ${to} Plätze`);
+    applyAction(s, { type: 'build', city: 'MUC', what: 'terminal' });
+    assert.equal(hallOf(s, 'MUC'), to);
+    // The seats count: one traveller more than the hall holds starts the ring, exactly the hall does not.
+    s.cities.MUC.waiting = Array(to).fill('ROM'); s.cities.MUC.ring = 0; step(s, DT);
+    assert.equal(s.cities.MUC.ring, 0);
+    s.cities.MUC.waiting.push('ROM'); step(s, DT);
+    assert.ok(s.cities.MUC.ring > 0);
+    s.cities.MUC.waiting.length = 0;
+  }
+  assert.match(TEXT.build.terminal.text, new RegExp(`\\+${CONFIG.build.terminal.hall} Plätze`));
+  assert.equal(CONFIG.build.runway.ground, 0.5); assert.match(TEXT.build.runway.text, /Halbe Zeit am Boden/);
+  // Rewards.
+  const give = (id) => { const g = quiet(createGame('europe', 2)); g.choice = [id, id]; const was = { hall: g.hall, ground: g.ground, cash: g.cash, planes: g.planes.length }; applyAction(g, { type: 'choose', index: 0 }); return [was, g]; };
+  let [was, g] = give('hall');
+  assert.equal(g.hall - was.hall, CONFIG.perks.hall.hall); assert.equal(TEXT.perk.hall.text, `+${g.hall - was.hall} Plätze in jeder Halle`);
+  for (const id in g.cities) assert.equal(hallOf(g, id), was.hall + CONFIG.perks.hall.hall);
+  [was, g] = give('cash');
+  assert.equal(TEXT.perk.cash.text, `+${money(g.cash - was.cash)}`);
+  [was, g] = give('crew');
+  assert.equal(g.ground / was.ground, 0.5); assert.equal(TEXT.perk.crew.text, 'Halbe Zeit am Boden');
+  [was, g] = give('prop2');
+  assert.equal(g.planes.length - was.planes, 2); assert.match(TEXT.perk.prop2.title, /Zwei/);
+  // Aircraft: seats on the card are the seats that fly; "doppelt so schnell" is exactly twice; "langes Einsteigen" is the longest stay.
+  for (const type of Object.keys(CONFIG.planes)) assert.ok(TEXT.plane[type].fact.startsWith(`${CONFIG.planes[type].seats} Plätze`), type);
+  assert.equal(CONFIG.planes.jet.kmPerSec, 2 * CONFIG.planes.prop.kmPerSec); assert.match(TEXT.plane.jet.fact, /doppelt so schnell/);
+  assert.equal(Math.max(...Object.values(CONFIG.planes).map((p) => p.ground)), CONFIG.planes.jumbo.ground);
+  const full = quiet(createGame('transatlantic', 2)); full.cash = 999;
+  applyAction(full, { type: 'buyPlane', plane: 'jumbo' });
+  full.cities.ROM.waiting = Array(30).fill('BCN');
+  applyAction(full, { type: 'openRoute', a: 'ROM', b: 'BCN' });
+  const jumbo = full.planes.at(-1); applyAction(full, { type: 'movePlane', plane: jumbo.id, route: full.routes[0].id });
+  run(full, 4);
+  assert.equal(jumbo.load.length, CONFIG.planes.jumbo.seats);
+});
+
+test('the till and the profit tags add up: every landing books one whole amount to the till and to its route; the goal counts arrivals', () => {
+  for (const level of CONFIG.levels.filter((l) => l.money !== undefined)) {
+    const s = createGame(level.id, 6);
+    let seen = 0; let landed = 0; let tags = 0; let clock = 0; let fromRoutes = 0; let arrivals = 0;
+    while (!s.over && clock < 240) {
+      if (Math.round(clock * 30) % 60 === 0 && !s.choice) {
+        const cash = s.cash; activeMove(s);
+        assert.ok(s.cash <= cash, 'an action never earns money');
+      }
+      if (s.choice) { const cash = s.cash; const id = s.choice[0]; applyAction(s, { type: 'choose', index: 0 }); assert.equal(s.cash - cash, CONFIG.perks[id].cash ?? 0); tags = 0; }
+      const cash = s.cash; const profitNow = s.routes.reduce((n, r) => n + r.profit, 0);
+      const week = s.week;
+      step(s, DT); clock += DT;
+      let earned = 0; let booked = 0;
+      for (const e of s.events) if (e.id > seen) { seen = e.id; if (e.type === 'land') { earned += e.earned; arrivals += e.arrived; landed += 1; if (e.route !== null) booked += e.earned; assert.ok(Number.isInteger(e.earned)); } }
+      assert.equal(s.cash - cash, earned, 'the till moves by what the landings brought');
+      if (s.week === week) assert.equal(s.routes.reduce((n, r) => n + r.profit, 0) - profitNow, booked, 'the tags move by the same amount');
+      else assert.ok(s.routes.every((r) => r.profit === 0), 'a new week starts every tag at 0');
+      fromRoutes += booked; tags += booked;
+    }
+    assert.ok(landed > 30 && fromRoutes !== 0, level.id);
+    assert.equal(arrivals, s.delivered, 'the goal counts every traveller who arrived, once');
+  }
+  // One flight: tickets of the travellers minus the cost of the flight, rounded once.
+  const km = distanceKm('ZRH', 'PAR');
+  assert.equal(flightProfit('prop', km, 6), Math.round(6 * (CONFIG.money.ticketBase + CONFIG.money.ticketPerKm * km) - CONFIG.planes.prop.costPerKm * km));
+  assert.ok(flightProfit('prop', km, 0) < 0 && flightProfit('jumbo', km, 16) > flightProfit('prop', km, 6));
+  // The till never falls below 0, and the tag shows what the till really lost.
+  const poor = quiet(createGame('alpine', 2)); poor.cash = 1;
+  const { route } = applyAction(poor, { type: 'openRoute', a: 'ZRH', b: 'VIE' });
+  run(poor, 12);
+  assert.equal(poor.cash, 0);
+  assert.equal(poor.routes.find((r) => r.id === route).profit, -1);
+});
+
+test('end of a level: stars, the ring in per cent and the sentence about the next star never contradict each other', () => {
+  for (let peak = 0; peak <= 1; peak += 0.0007) {
+    const stars = starsFor(peak); const shown = Number(percent(peak).replace(/\D/g, ''));
+    assert.equal(stars, shown < 30 ? 3 : shown < 60 ? 2 : 1, `peak ${peak}: ${percent(peak)} and ${stars} stars`);
+  }
+  assert.equal(percent(0.29999), '29\u00a0%'); assert.equal(percent(0.3), '30\u00a0%'); assert.equal(percent(1), '100\u00a0%');
+  assert.match(TEXT.end.more(2), /unter 30\s%.*3 Sterne/); assert.match(TEXT.end.more(1), /unter 60\s%.*2 Sterne/); assert.match(TEXT.end.best, /30\s%/);
+  assert.match(TEXT.signs.stars.what, /30\s%.*60\s%/); assert.match(TEXT.cards[4].lines[2], /30\s%/);
+  // A won level: the counter shows the goal, the peak is the highest ring any airport had.
+  const { state } = play('scenario', 3, activeMove);
+  assert.ok(state.over.won && state.delivered >= levelOf(state).goal);
+  assert.equal(TEXT.goalCount(Math.min(state.delivered, levelOf(state).goal), levelOf(state).goal), '260 von 260 Reisenden');
+  assert.equal(state.over.stars, starsFor(state.peak));
+});
+
+test('a lost level names what would have helped: a missing route, a parked aircraft, unspent money, or too few aircraft', () => {
+  const lose = (prepare) => { const s = quiet(createGame('alpine', 2)); prepare(s); s.cities.ZRH.ring = 0.999; run(s, 1); assert.equal(s.over?.won, false); return advise(s); };
+  assert.deepEqual(lose((s) => { s.cities.ZRH.waiting = [...Array(8).fill('VIE'), ...Array(4).fill('PAR')]; }), { code: 'noWay', city: 'VIE', n: 8 });
+  const open = (s) => { applyAction(s, { type: 'openRoute', a: 'ZRH', b: 'PAR' }); s.cities.ZRH.waiting = Array(40).fill('PAR'); };
+  assert.deepEqual(lose(open), { code: 'parked' });
+  const used = (s) => { open(s); for (const p of s.planes) if (p.route === null) applyAction(s, { type: 'movePlane', plane: p.id, route: s.routes[0].id }); };
+  assert.deepEqual(lose((s) => { used(s); s.cash = 500; }), { code: 'rich', n: 500, plane: 'prop' });
+  assert.deepEqual(lose((s) => { used(s); s.cash = 3; }), { code: 'thin', city: 'PAR' });
+  const a = TEXT.end.advice;
+  for (const text of [a.noWay(8, 'Wien'), a.noWayOne('Wien'), a.parked, a.rich(500, 'Propeller'), a.thin('Paris')]) assert.match(text, /: (Zieh|Kauf)/, 'reason, then advice');
+  assert.equal(advise(play('scenario', 2, activeMove).state), null);
+});
+
+test('German numbers: 1.250 · 3,5 · −15 · money with its unit · never NaN, undefined or −0', () => {
+  assert.deepEqual([num(1250), num(3.5), num(-15), num(-0), num(0), num(NaN), num(undefined)], ['1.250', '3,5', '−15', '0', '0', '0', '0']);
+  assert.deepEqual([money(1250), money(0), money(-3), profit(12), profit(-4), profit(0)].map((t) => t.replace(/\u00a0/g, ' ')), ['1.250 Tsd. €', '0 Tsd. €', '−3 Tsd. €', '+12 Tsd. €', '−4 Tsd. €', '0 Tsd. €']);
+  assert.equal(weekSeconds(CONFIG.levels[0]), CONFIG.weekSeconds);
+});
+
+// ---- 8. Texts, 3. look ---------------------------------------------------------------------------------------------
+
+test('all words live in texts.js: every thing has its name, config.js holds none, no text is broken or speaks of the browser', () => {
+  for (const id of Object.keys(CONFIG.cities)) assert.ok(TEXT.city[id], id);
+  for (const id of Object.keys(CONFIG.planes)) assert.ok(TEXT.plane[id].name && TEXT.plane[id].fact && TEXT.planeFacts(id) && TEXT.planeCost(id), id);
+  for (const id of Object.keys(CONFIG.perks)) assert.ok(TEXT.perk[id].title && TEXT.perk[id].text, id);
+  for (const id of Object.keys(CONFIG.build)) assert.ok(TEXT.build[id].name && TEXT.build[id].text && TEXT.buildFacts[id], id);
+  for (const level of LEVELS) { assert.ok(TEXT.level[level.id], level.id); if (level.rush) assert.ok(TEXT.rush[level.id], level.id); }
+  assert.equal(TEXT.home.parts.length, CONFIG.levels.length + 1, 'one part of the airport per level, and the start');
+  assert.equal(TEXT.days.length, 7);
+  // Every reason a refused action gives has its words.
+  for (const m of file('src/sim/actions.js').matchAll(/no\('(\w+)'/g)) assert.ok(TEXT.no[m[1]], `TEXT.no.${m[1]}`);
+  const walk = (o, path) => {
+    if (typeof o === 'function') o = o(3, 20, 2);
+    if (typeof o === 'string') { assert.ok(o.length > 0 && !/undefined|NaN|null|\[object|Infinity/.test(o), `${path}: ${o}`); assert.ok(!/Safari|Browser|Homescreen|Home-Bildschirm|Startbildschirm|Tab\b|Webseite/i.test(o), `${path} speaks of the browser`); return; }
+    for (const k of Object.keys(o)) if (k !== 'planeFacts' && k !== 'planeCost') walk(o[k], `${path}.${k}`); // these two take an aircraft: checked above
+  };
+  walk(TEXT, 'TEXT');
+  const words = (o, path) => { if (typeof o === 'string') assert.ok(!/\s|[äöüÄÖÜß]/.test(o), `config.js holds a text at ${path}: "${o}"`); else if (o && typeof o === 'object') for (const k of Object.keys(o)) words(o[k], `${path}.${k}`); };
+  words(CONFIG, 'CONFIG');
+  // No German sentence hides in the code (a quick net: no umlaut outside texts.js, no words in the page itself).
+  for (const f of readdirSync(new URL('../src/', import.meta.url), { recursive: true })) if (f.endsWith('.js') && f !== 'texts.js') assert.ok(!/[äöüÄÖÜß]/.test(file(`src/${f}`)), `src/${f} holds German text`);
+  assert.ok(!/[äöüÄÖÜß]/.test(file('style.css')), 'style.css holds German text');
+  const body = file('index.html').split('<body>')[1].replace(/<[^>]+>/g, '').trim();
+  assert.equal(body, '', 'index.html holds words');
+  assert.ok(!/Safari|Browser|Homescreen/i.test(file('manifest.webmanifest') + file('meta.json')));
+  assert.equal(JSON.parse(file('meta.json')).version, GAME.version);
+});
+
+test('"So spielst du": at most five cards (goal, steering, money and building, dangers, three tips), short lines, numbers from config.js; the lookup knows every thing', () => {
+  assert.deepEqual(TEXT.cards.map((c) => c.id), ['goal', 'move', 'money', 'danger', 'tips']);
+  for (const card of TEXT.cards) { assert.ok(card.lines.length <= 4 && card.title.length <= 18); for (const line of card.lines) assert.ok(line.length <= 110, line); }
+  assert.equal(TEXT.cards[4].lines.length, 3);
+  const all = TEXT.cards.flatMap((c) => c.lines).join(' ');
+  for (const n of [CONFIG.airport.hall, CONFIG.airport.ringSeconds, CONFIG.weekSeconds, CONFIG.levels.findIndex((l) => l.money !== undefined) + 1, CONFIG.levels.findIndex((l) => l.build) + 1]) assert.ok(all.includes(String(n)), `the cards do not name ${n}`);
+  assert.equal(CONFIG.airport.ringSeconds / CONFIG.airport.drainSeconds, 2); assert.match(all, /doppelt so schnell zurück/);
+  assert.deepEqual(Object.keys(TEXT.tabs), ['signs', 'cities', 'planes', 'build', 'perks']);
+  const signs = Object.values(TEXT.signs).map((s) => s.what).join(' ');
+  for (const n of [CONFIG.airport.hall, CONFIG.airport.group, CONFIG.airport.ringSeconds, CONFIG.rush.warnSeconds, CONFIG.weekSeconds]) assert.ok(signs.includes(String(n)), `the signs do not name ${n}`);
+  assert.match(TEXT.planeFacts('jet'), /8 Plätze · Tempo 2× · 1,8 s am Boden/);
+  assert.match(TEXT.planeCost('prop').replace(/\u00a0/g, ' '), /ab 40 Tsd\. € · Flug über 1\.000 km: 2,2 Tsd\. €/);
+  assert.match(TEXT.buildFacts.terminal.replace(/\u00a0/g, ' '), /\+6 Plätze.*2-mal.*45 Tsd\. €/);
+  assert.match(TEXT.buildNote, /25\s% teurer/); assert.match(TEXT.ticket, /45\s% teurer/);
+});
+
+const lum = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+
+test('contrast: every text colour stands at least 4.5 : 1 on its ground; travellers and routes at least 3 : 1 on paper; no route is red', () => {
+  const C = THEME.color;
+  // The tinted fields of a paper card (buttons, steps): ink at 9 % on paper.
+  const mix = (a, b, t) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('')}`;
+  const tint = mix(C.paper, C.ink, 0.09);
+  for (const ground of [C.paper, tint]) for (const ink of ['ink', 'inkSoft', 'alarmInk', 'good']) assert.ok(contrast(C[ink], ground) >= 4.5, `${ink} on ${ground}: ${contrast(C[ink], ground).toFixed(2)}`);
+  assert.ok(contrast(C.paper, C.ink) >= 4.5 && contrast(C.paper, C.alarmInk) >= 4.5, 'paper on ink, the number on the red badge');
+  // The flag is large type (bold from 19 px): 3 : 1 is its rule.
+  assert.ok(contrast(C.ink, C.sun) >= 3);
+  assert.match(file('src/render.js'), /function drawFlag[\s\S]{0,260}700 19px/);
+  assert.match(file('src/airport.js'), /ctx\.fillStyle = C\.alarmInk;\s*ctx\.beginPath\(\); ctx\.arc\(bx, by/);
+  for (const [i, c] of THEME.routesOnPaper.entries()) {
+    assert.ok(contrast(c, C.paper) >= 3, `route ${i} on paper: ${contrast(c, C.paper).toFixed(2)}`);
+    assert.ok(contrast(c, C.alarmPale) >= 2.4, `route ${i} on a full hall: ${contrast(c, C.alarmPale).toFixed(2)}`);
+    const [r, g, b] = [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16));
+    assert.ok(!(r > 180 && g < 90 && b < 90), `route ${i} is red: red is the alarm`);
+  }
+  assert.equal(THEME.routes.length, THEME.routesOnPaper.length);
+  assert.ok(Math.max(...CONFIG.levels.map((l) => l.maxRoutes)) <= THEME.routes.length, 'every route of a level has its own colour');
+  const css = file('style.css');
+  assert.ok(!/opacity: 0?\.[1-7]\d*;[^}]*}/.test(css.split('\n').filter((l) => /^\.(buy|step|level|card|btn)/.test(l) && !/canvas/.test(l)).join('\n')), 'no text is dimmed by opacity');
+});
+
+test('type: nothing is set under 13 px – in style.css and on the map', () => {
+  const css = file('style.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const m of css.matchAll(/font-size:\s*([\d.]+)px/g)) assert.ok(+m[1] >= 13, `font-size ${m[1]}px`);
+  for (const m of css.matchAll(/font:\s*[^;]*?([\d.]+)px/g)) assert.ok(+m[1] >= 13, `font ${m[1]}px`);
+  assert.match(css, /body \{\s*font: 400 18px/);
+  for (const f of ['render.js', 'airport.js']) for (const m of file(`src/${f}`).matchAll(/(?:700|400) \$?\{?(\d+)(?: \+ [^}]*\})?px/g)) assert.ok(+m[1] >= 14, `${f}: ${m[0]}`);
+  assert.match(file('src/render.js'), /drawText\(text, x, y, size = 18/);
+});
+
+test('nothing flashes fast, and "Bewegung reduzieren" is kept: clouds, finger, tags, the growing airport', () => {
+  const css = file('style.css');
+  for (const m of css.matchAll(/animation: \w+ (\d+)ms[^;]*infinite/g)) assert.ok(+m[1] >= 1000, `endless animation of ${m[1]} ms`);
+  assert.match(css, /prefers-reduced-motion: reduce\) \{[\s\S]*animation: none/);
+  for (const f of ['src/render.js', 'src/main.js', 'src/ui.js']) assert.match(file(f), /prefers-reduced-motion|calm\.matches/, f);
+  for (const m of file('src/render.js').matchAll(/now % (\d+)/g)) assert.ok(+m[1] >= 1000);
+  for (const m of file('src/main.js').matchAll(/now % (\d+)/g)) assert.ok(+m[1] >= 1000);
+});
+
+test('safe areas, upright hint, no zoom, no selection, no scrolling of the page', () => {
+  const css = file('style.css'); const html = file('index.html');
+  for (const side of ['left', 'right', 'top', 'bottom']) assert.ok(css.includes(`env(safe-area-inset-${side})`), side);
+  for (const rule of ['.head { position: absolute; inset: var(--top) var(--edge)', 'bottom: var(--bottom)', '.career-title { position: absolute; left: var(--edge); top: var(--top)']) assert.ok(css.includes(rule), rule);
+  assert.match(css, /orientation: portrait\) \{ \.rotate-hint \{ display: flex/);
+  assert.match(file('src/main.js'), /!upright\.matches/, 'the clock stands while the device is upright');
+  assert.match(html, /user-scalable=no/); assert.match(html, /viewport-fit=cover/);
+  assert.match(css, /user-select: none/); assert.match(css, /overflow: hidden; overscroll-behavior: none/); assert.match(css, /touch-action: manipulation/);
+  assert.ok(!/https?:\/\//.test(html + css.replace(/\/\*[\s\S]*?\*\//g, '')), 'no address outside the app');
+});
+
+test('app icon: 1024 × 1024, no transparency; the smaller ones too', () => {
+  for (const size of [1024, 512, 180]) {
+    const png = readFileSync(new URL(`../icon-${size}.png`, import.meta.url));
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [size, size]);
+    assert.equal(png[25], 2, `icon-${size}.png: colour type ${png[25]} (2 = RGB without alpha)`);
+  }
+  assert.match(file('manifest.webmanifest'), /icon-1024\.png/);
+});
+
+test('colour-blind: every city of a level has its own form, a traveller without a way is hollow, profit carries its sign', () => {
+  for (const level of LEVELS) {
+    const shapes = level.cities.map(([id]) => CONFIG.cities[id].shape);
+    assert.equal(new Set(shapes).size, shapes.length, level.id);
+  }
+  assert.match(file('src/render.js'), /return route \? routeInk\(route\) : null/);
+  assert.match(file('src/airport.js'), /color \? r : r - 1\.2/);
+  assert.equal(profit(5)[0], '+'); assert.equal(profit(-5)[0], '−');
+  assert.ok(levelById('intro'));
+});

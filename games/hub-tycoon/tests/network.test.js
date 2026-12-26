@@ -25,7 +25,8 @@ test('the same route cannot be drawn twice, and the level limits the number of r
   assert.equal(open(s, 'PAR', 'PAR').ok, false);
   s.time = 200; run(s, 0.1); s.choice = null;
   for (const [a, b] of [['BER', 'MUC'], ['BER', 'LON'], ['BER', 'AMS'], ['PAR', 'MUC'], ['PAR', 'LON']]) assert.ok(open(s, a, b).ok);
-  assert.match(open(s, 'PAR', 'AMS').reason, /6 Routen/);
+  const no = open(s, 'PAR', 'AMS');
+  assert.deepEqual([no.reason, no.n], ['maxRoutes', 6]);
 });
 
 test('travellers change aircraft, and a route without aircraft counts for nobody', () => {
@@ -138,11 +139,11 @@ test('levels 1 and 2 know no money; from level 3 full flights earn and empty one
 
 test('without money the player cannot buy, but never goes below zero or loses for it', () => {
   const s = quiet(createGame('alpine'));
-  s.cash = 0.001;
+  s.cash = 0;
   open(s, 'ZRH', 'PAR'); run(s, 20);
   assert.equal(s.cash, 0);
   assert.equal(s.over, null);
-  assert.match(applyAction(s, { type: 'buyPlane', plane: 'prop' }).reason, /fehlen/);
+  assert.deepEqual(applyAction(s, { type: 'buyPlane', plane: 'prop' }), { ok: false, reason: 'short', n: planePrice(s, 'prop') });
   s.cash = 1000;
   const first = planePrice(s, 'prop');
   assert.ok(applyAction(s, { type: 'buyPlane', plane: 'prop' }).ok);
