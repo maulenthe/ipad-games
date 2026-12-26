@@ -2,19 +2,19 @@
 
 Regeln: Oberstes Item in „Jetzt“ zuerst. Richtung: `VISION.md`.
 
-## Übergabenotiz (2026-12-26, HT-Reserve, v0.84.0)
+## Übergabenotiz (2026-12-26, HT-Reserve, v0.85.0)
 
 - **Look „Gemalter Atlas“** (`ART.md`): Gemälde in eigenem Canvas (`src/painting.js`), einmal je Level gemalt. Neue Stadt = Eintrag in `CONFIG.cities` mit `at` (Punkt auf `atlas.webp`, halbe Größe).
 - **`src/view.js`** legt je Level Ausschnitt, Seite der Namen und Kurven der Routen fest. Entfernungen kommen weiter aus lon/lat.
 - **`src/airport.js`** zeichnet einen Flughafen für Karte und Belohnung; Kreisgröße folgt der Hallengröße (`bandRadius`).
 - **Karriere für Codex:** `careerLevels(career)` in `src/sim/levels.js` liefert `{ levels: [{ id, title, goal, stars, done, open }], next }`. Einbau in `openCareer()` (`src/ui.js`), Start über `on.start(id)`. Papierkarten: `assets/paper.svg`.
 - **Prüfen:** `node scripts/shots.mjs hub-tycoon --vp 1180x660 touch lose win` spielt mit echten Touch-Ereignissen (`win` braucht 2–4 Minuten).
-- SAVE_VERSION 34, unverändert.
+- **Ausbau** (Level 5–6): Aktion `build`, Werte in `CONFIG.build`, Halle je Flughafen über `hallOf(state, id)`. Messen: `node games/hub-tycoon/tests/measure.mjs 24`.
+- SAVE_VERSION 35 (v34 läuft weiter, Test).
 
 ## Jetzt
 
 ### HT-C1 Karriere „Dein Flughafen wächst“ (Codex, siehe `CODEX.md`)
-### HT-111 Level 5 und 6 mit Flughafenbau (siehe `FEEDBACK.md`)
 
 ## Ideen
 

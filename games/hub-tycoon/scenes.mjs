@@ -57,6 +57,21 @@ export default {
   money: async (page) => { await played(page, 'alpine', 170, 2, 0.45, 300); },
   south: async (page) => { await played(page, 'transatlantic', 170); await page.waitForTimeout(1500);
     console.log(`     Bildzeit ${await page.evaluate(() => window.__game.frameMs.toFixed(2))} ms`); },
+  // Level 5: a real finger taps an airport and buys a terminal and a runway.
+  build: async (page) => {
+    await played(page, 'hub', 150, 4, 0.2);
+    await page.evaluate(() => { window.__game.state.cash = 400; });
+    const id = await page.evaluate(() => { const g = window.__game; return Object.keys(g.state.cities).find((c) => !g.state.cities[c].runway); });
+    await page.touchscreen.tap(...await city(page, id)); await page.waitForTimeout(250);
+    for (const what of ['Zweite Bahn', 'Terminal']) {
+      if (await page.evaluate(([c, w]) => { const g = window.__game.state.cities[c]; return w === 'Terminal' ? g.terminal > 1 : g.runway > 0; }, [id, what])) continue;
+      const box = await page.locator('.yard.show .step', { hasText: what }).boundingBox();
+      await page.touchscreen.tap(box.x + 40, box.y + 20); await page.waitForTimeout(200);
+    }
+    await must(page, 'Nicht ausgebaut', (c) => window.__game.state.cities[c].runway === 1 && window.__game.state.cities[c].terminal > 0, id);
+    await page.waitForTimeout(1200);
+  },
+  europe: async (page) => { await played(page, 'europe', 185, 3); },
   weekend: async (page) => { await played(page, 'network', 60, 3, null); await page.waitForTimeout(300); },
   // Real fingers: draw two routes, move an aircraft in the air, buy one and drag it out of the hangar.
   touch: async (page) => {

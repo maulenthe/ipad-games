@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.85.0 · 2026-12-26 · Dein Drehkreuz
+
+- **Zwei neue Level mit einer neuen Idee: Flughäfen ausbauen.** Tippe einen Flughafen an. Ein Terminal gibt 6 Plätze mehr, eine zweite Bahn halbiert die Zeit am Boden. Beides gilt nur für diesen Flughafen.
+- **Man sieht, was du gebaut hast.** Der Flughafen wird auf der Karte größer, und die zweite Bahn ragt unter ihm hervor.
+- **Flugzeug oder Flughafen?** Beides kommt aus derselben Kasse, und jeder Ausbau macht den nächsten teurer.
+- **Level 5 „Dein Drehkreuz“** rund um München, **Level 6 „Quer durch Europa“** von Lissabon bis Warschau.
+- Die Karriere zeigt alle sechs Level auf einen Blick.
+
 ## v0.84.0 · 2026-12-26 · Gemalter Atlas
 
 - **Du fliegst über ein Gemälde.** Europa mit Alpenschnee, Wiesen und hellen Küsten statt flacher Farbflächen. Jede Stadt liegt an ihrem Ort, langsam ziehen Wolkenschatten über das Land.

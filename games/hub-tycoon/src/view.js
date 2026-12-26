@@ -1,6 +1,7 @@
 // Fixed picture of a level: all its airports fit on the screen, nothing to pan. Hit tests in screen pixels.
 import { CONFIG } from './config.js';
 import { CITY } from './sim/geo.js';
+import { groundTime } from './sim/state.js';
 import { THEME } from './theme.js';
 
 const U = CONFIG.ui;
@@ -13,7 +14,7 @@ const GATE = REACH + 13; // aircraft on the ground stand outside of it
 const tmp = { x: 0, y: 0, angle: 0 };
 
 /** Radius on which the travellers stand: a bigger hall is a bigger circle. */
-export const bandRadius = (hall) => Math.max(S.band, hall * 2.5);
+export const bandRadius = (hall) => Math.min(62, Math.max(S.band, hall * 2.5));
 
 /** Part of the painting that shows every airport of the level in the free part of the screen. */
 export function fitLevel(level, w, h, pad = { top: U.hudTop, bottom: U.hudBottom, side: U.hudSide }) {
@@ -119,7 +120,6 @@ export function chipSpot(fit, a, b) {
 
 /** Where an aircraft is drawn. On the ground it stands beside the airport on its route, never on top of it. */
 export function planeOnScreen(state, fit, plane, out) {
-  const type = CONFIG.planes[plane.type];
   if (!plane.at) return null;
   if (plane.to) {
     const len = Math.hypot(fit.at[plane.at].x - fit.at[plane.to].x, fit.at[plane.at].y - fit.at[plane.to].y);
@@ -135,7 +135,7 @@ export function planeOnScreen(state, fit, plane, out) {
   for (const p of state.planes) { if (p === plane) break; if (!p.to && p.at === plane.at && p.route === plane.route) row += 1; }
   onArc(fit, plane.at, other, Math.min(0.48, (GATE + row * 27) / len), out);
   // Turn round on the ground while the doors are open.
-  const full = type.ground * state.ground;
+  const full = groundTime(state, plane);
   const turn = Math.max(0, Math.min(1, (plane.wait / full - 0.35) / 0.4));
   out.angle += Math.PI * turn;
   return out;

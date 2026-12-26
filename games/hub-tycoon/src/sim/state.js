@@ -12,7 +12,7 @@ export function createGame(levelId = CONFIG.levels[0].id, seed = 7919) {
   const state = {
     saveVersion: SAVE_VERSION, level: levelId, rng: seedRng(seed), time: 0, week: 0,
     cities: {}, routes: [], planes: [], nextId: 1, net: 0,
-    hall: A.hall, ground: 1, cash: level.money ?? null, bought: 0,
+    hall: A.hall, ground: 1, cash: level.money ?? null, bought: 0, built: 0,
     delivered: 0, peak: 0, rush: null, rushes: 0, choice: null, over: null,
     events: [], eventId: 0,
   };
@@ -37,8 +37,12 @@ export function addPlane(state, type) {
   return plane;
 }
 
-/** Seconds an aircraft of this type stays on the ground. */
-export const groundTime = (state, plane) => CONFIG.planes[plane.type].ground * state.ground;
+/** Seats in the hall of one airport. */
+export const hallOf = (state, id) => state.hall + state.cities[id].terminal * CONFIG.build.terminal.hall;
+
+/** Seconds an aircraft of this type stays on the ground where it stands. */
+export const groundTime = (state, plane) => CONFIG.planes[plane.type].ground * state.ground
+  * (state.cities[plane.at]?.runway ? CONFIG.build.runway.ground : 1);
 
 export const otherEnd = (route, city) => (route.a === city ? route.b : route.a);
 
@@ -54,7 +58,7 @@ export function placePlane(state, plane, route) {
 function openCities(state, level) {
   for (const [id, from, perMinute] of level.cities) {
     if (state.cities[id] || state.time < from) continue;
-    state.cities[id] = { waiting: [], ring: 0, spawn: 0.5, perMinute, since: state.time };
+    state.cities[id] = { waiting: [], ring: 0, spawn: 0.5, perMinute, since: state.time, terminal: 0, runway: 0 };
     state.net += 1;
     emit(state, 'city', { city: id });
   }
@@ -75,7 +79,7 @@ function stepCities(state, dt) {
     city.spawn += city.perMinute * rate * (0.6 + 0.8 * random(state)) * dt;
     while (city.spawn >= 1) { city.spawn -= 1; arrive(state, id); }
 
-    if (city.waiting.length > state.hall) {
+    if (city.waiting.length > hallOf(state, id)) {
       if (city.ring === 0) emit(state, 'ring', { city: id });
       city.ring = Math.min(1, city.ring + dt / A.ringSeconds);
       state.peak = Math.max(state.peak, city.ring);

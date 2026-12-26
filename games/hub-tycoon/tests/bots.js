@@ -1,7 +1,7 @@
 // Bots for the balance tests. `active` plays like a person: at most one action every 2 seconds.
 import { CONFIG } from '../src/config.js';
-import { createGame, step, levelOf } from '../src/sim/state.js';
-import { applyAction, planePrice } from '../src/sim/actions.js';
+import { createGame, step, levelOf, hallOf } from '../src/sim/state.js';
+import { applyAction, buildPrice, planePrice } from '../src/sim/actions.js';
 import { distanceKm } from '../src/sim/geo.js';
 import { reachable, nextRoute } from '../src/sim/network.js';
 
@@ -60,8 +60,21 @@ export function nextMove(state) {
   return null;
 }
 
+/** Building where the ring runs: a bigger hall first, then the second runway. */
+export function buildMove(state) {
+  if (!levelOf(state).build || state.choice || state.built > state.bought + 1) return null;
+  const hot = Object.keys(state.cities).filter((id) => state.cities[id].waiting.length >= hallOf(state, id) - 1)
+    .sort((x, y) => state.cities[y].ring - state.cities[x].ring);
+  for (const city of hot) for (const what of ['terminal', 'runway']) {
+    if (state.cities[city][what] < CONFIG.build[what].max && state.cash >= buildPrice(state, what)) return { type: 'build', city, what };
+  }
+  return null;
+}
+
+export const noBuildMove = (state) => { const move = nextMove(state); return Boolean(move) && applyAction(state, move).ok; };
+
 export function activeMove(state) {
-  const move = nextMove(state);
+  const move = buildMove(state) ?? nextMove(state);
   return Boolean(move) && applyAction(state, move).ok;
 }
 
@@ -76,7 +89,7 @@ export function passiveMove(state) {
 export function occasion(state) {
   const ids = Object.keys(state.cities);
   return Boolean(state.choice || state.rush
-    || ids.some((id) => state.cities[id].waiting.length >= state.hall * CONFIG.airport.rushAt)
+    || ids.some((id) => state.cities[id].waiting.length >= hallOf(state, id) * CONFIG.airport.rushAt)
     || ids.some((id) => !state.routes.some((r) => r.a === id || r.b === id))
     || state.planes.some((p) => p.route === null)
     || levelOf(state).shop?.some((type) => state.cash >= planePrice(state, type)));

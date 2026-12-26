@@ -1,11 +1,11 @@
 // Draws the network on the painted map. Reads the state, never changes it.
 import { CONFIG } from './config.js';
 import { CITY } from './sim/geo.js';
-import { levelOf } from './sim/state.js';
+import { hallOf, levelOf } from './sim/state.js';
 import { nextRoute } from './sim/network.js';
 import { THEME, routeColor, routeInk } from './theme.js';
 import { paint, whenPainted } from './painting.js';
-import { drawAirport } from './airport.js';
+import { drawAirport, drawTooMany } from './airport.js';
 import { drawPlane, place, sprite } from './planes.js';
 import { bandRadius, bandStart, chipSpot, fitLevel, onArc, planeOnScreen, traceArc } from './view.js';
 
@@ -107,7 +107,7 @@ export function createRenderer(canvas) {
   }
 
   // One object for all airports of a frame.
-  const stand = { x: 0, y: 0, shape: '', hall: 0, start: 0, n: 0, shown: 0, ring: 0, grow: 1, sign: null, color: null };
+  const stand = { x: 0, y: 0, shape: '', hall: 0, start: 0, n: 0, shown: 0, terminal: 0, runway: 0, ring: 0, grow: 1, sign: null, color: null };
   let crowd = null; let crowdOf = null; let crowdAt = '';
   stand.sign = (i) => CITY[crowd[i]].shape;
   stand.color = (i) => { const route = nextRoute(crowdOf, crowdAt, crowd[i]); return route ? routeInk(route) : C.ink; };
@@ -118,16 +118,16 @@ export function createRenderer(canvas) {
     const key = `c${id}`;
     if (!shown.has(key)) shown.set(key, now);
     const born = clamp((now - shown.get(key)) / 280);
-    const held = view.press === id || view.drag?.from === id || view.drag?.target === id;
+    const held = view.press === id || view.city === id || view.drag?.from === id || view.drag?.target === id;
     crowd = city.waiting; crowdOf = state; crowdAt = id;
-    stand.x = p.x; stand.y = p.y; stand.shape = CITY[id].shape; stand.hall = state.hall; stand.start = bandStart(fit, id);
+    stand.x = p.x; stand.y = p.y; stand.shape = CITY[id].shape; stand.hall = hallOf(state, id); stand.terminal = city.terminal; stand.runway = city.runway; stand.start = bandStart(fit, id);
     stand.n = crowd.length;
     stand.shown = ease(`n${id}`, crowd.length, dt);
     stand.ring = ease(`q${id}`, city.ring, dt);
     stand.grow = 0.7 + 0.3 * (1 - (1 - born) ** 3) + (held ? 0.16 : 0);
     if (view.drag && !held) {
       ctx.strokeStyle = C.paper; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(p.x, p.y, bandRadius(state.hall) + S.bandWidth / 2 + 7, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.arc(p.x, p.y, bandRadius(stand.hall) + S.bandWidth / 2 + 7, 0, TAU); ctx.stroke();
     }
     drawAirport(ctx, stand);
   }
@@ -148,11 +148,12 @@ export function createRenderer(canvas) {
   function drawName(state, id, dt) {
     const p = fit.at[id]; const at = fit.name[id];
     // The name stays close until the crowd reaches its side; bigger halls push it further.
-    const wide = bandRadius(state.hall) - S.band;
-    const crowded = state.cities[id].ring > 0 || state.cities[id].waiting.length > state.hall * (at.dx ? 0.8 : 0.62);
-    const near = ease(`m${id}`, crowded ? wide : S.city - S.band - S.bandWidth / 2 + (at.dx ? 3 : 0), dt);
+    const hall = hallOf(state, id);
+    const wide = bandRadius(hall) - S.band;
+    const crowded = state.cities[id].ring > 0 || state.cities[id].waiting.length > hall * (at.dx ? 0.7 : 0.62);
+    const near = ease(`m${id}`, crowded ? wide : S.city - S.band - S.bandWidth / 2 + (at.dx ? 3 : 0) + state.cities[id].terminal * 7 + (at.dx && state.cities[id].runway ? 32 : 0), dt);
     drawText(CITY[id].name, at.x + at.dx * near, at.y + at.dy * near);
-    if (state.rush?.city === id) drawFlag(levelOf(state).rushName, p.x, at.dy < 0 ? at.y - near - 28 : p.y - bandRadius(state.hall) - 34);
+    if (state.rush?.city === id) drawFlag(levelOf(state).rushName, p.x, at.dy < 0 ? at.y - near - 28 : p.y - bandRadius(hall) - 34);
   }
 
   /** A crowd is announced by a flag above the airport. */
@@ -262,13 +263,14 @@ export function createRenderer(canvas) {
     for (const id in state.cities) drawCity(state, id, view, now, dt);
     for (const plane of state.planes) drawAircraft(state, plane, view);
     if (state.cash !== null) for (const route of state.routes) drawProfit(route);
+    for (const id in state.cities) drawTooMany(ctx, fit.at[id].x, fit.at[id].y, hallOf(state, id), state.cities[id].waiting.length);
     for (const id in state.cities) drawName(state, id, dt);
 
     for (let i = pops.length - 1; i >= 0; i--) {
       const age = (now - pops[i].at) / 900;
       if (age >= 1) { pops.splice(i, 1); continue; }
       const p = fit.at[pops[i].city]; const { dx, dy } = fit.name[pops[i].city];
-      const out = bandRadius(state.hall) + 30 + 12 * (1 - (1 - age) ** 3);
+      const out = bandRadius(hallOf(state, pops[i].city)) + 30 + 12 * (1 - (1 - age) ** 3);
       ctx.globalAlpha = Math.min(1, (1 - age) * 3);
       drawText(pops[i].text, p.x - dx * out, p.y - dy * out, 21, C.good);
       ctx.globalAlpha = 1;

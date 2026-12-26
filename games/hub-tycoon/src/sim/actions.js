@@ -7,6 +7,9 @@ const no = (reason) => ({ ok: false, reason });
 /** Thousand euros; every aircraft bought makes the next one dearer. */
 export const planePrice = (state, type) => Math.round(CONFIG.planes[type].price * (1 + CONFIG.priceStep * state.bought));
 
+/** Thousand euros; every step built makes the next one dearer. */
+export const buildPrice = (state, what) => Math.round(CONFIG.build[what].price * (1 + CONFIG.buildStep * state.built));
+
 const ACTIONS = {
   /** Draw a route. A free aircraft starts on it at once. */
   openRoute(state, { a, b }) {
@@ -57,6 +60,19 @@ const ACTIONS = {
     state.cash -= price;
     state.bought += 1;
     return { ok: true, plane: addPlane(state, type).id };
+  },
+
+  /** Extend one airport: more seats or a shorter stay, only there. */
+  build(state, { city: id, what }) {
+    const city = state.cities[id]; const step = Object.hasOwn(CONFIG.build, what) ? CONFIG.build[what] : null;
+    if (!levelOf(state).build || !city || !step) return no('Das geht in diesem Level nicht.');
+    if (city[what] >= step.max) return no('Das ist schon fertig ausgebaut.');
+    const price = buildPrice(state, what);
+    if (state.cash < price) return no(`Es fehlen ${Math.ceil(price - state.cash)} Tsd. €.`);
+    state.cash -= price;
+    state.built += 1;
+    city[what] += 1;
+    return { ok: true };
   },
 
   /** The weekend reward: one of two. */

@@ -22,7 +22,7 @@ test('a win opens the next level and never lowers stars', () => {
   assert.equal(careerLevels(c).next, 'network');
   c = recordWin(c, 'scenario', 1);
   assert.equal(c.stars.scenario, 2);
-  assert.deepEqual(careerLevels(c).levels.map((l) => l.open), [true, true, false, false]);
+  assert.deepEqual(careerLevels(c).levels.map((l) => l.open), [true, true, false, false, false, false]);
 });
 
 test('stars follow the fullest ring', () => {

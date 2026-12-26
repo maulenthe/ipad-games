@@ -13,11 +13,10 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 > **Antworten von Mauritz (25.12., v0.82 gespielt):** „Noch zu viel, und die Karriere sieht noch lame aus.“ Spaß sollen Netz, Wirtschaft und Flughafenbau zusammen machen, **nacheinander freigeschaltet**. Verloren wird durch **überfüllte Flughäfen**. Look: **klares Reiseplakat**. Karriere: **der eigene Flughafen wächst**. Die Frage zum sichtbaren Geld blieb offen; der CEO entscheidet: nur Kasse und Gewinn je Route.
 
-- [ ] [NORMAL] (HT-Reserve, 2026-12-25) **Level 5 und 6 mit Flughafenbau.** (Teil 4 von „Gemalter Atlas“: Der ausgebaute Flughafen ist auf der Karte sichtbar größer.) Neue Idee ab Level 5: Flughafen antippen und ausbauen (Terminal = mehr Warteplätze nur hier, zweite Bahn = kürzere Bodenzeit nur hier). Geld kommt aus der Kasse wie in Level 3–4. Zwei Einträge in `CONFIG.levels`, Bot-Tests wie `tests/balance.test.js`. Entwurf der Städte: Codex HT-C3.
-
 ## Übernommen
 
-- [x] [SOFORT] (Gesellschafter über CEO, 2026-12-26) **v0.84.0 „Gemalter Atlas“ – EIN Paket.** → Teil 1–3 erledigt in v0.84.0, Teil 4 steht unter „Offen“ (Level 5 und 6). Das Spiel soll aussehen wie der Entwurf, nicht nur ähnlich.
+- [x] [NORMAL] (HT-Reserve, 2026-12-25) **Level 5 und 6 mit Flughafenbau.** → erledigt in v0.85.0. (Teil 4 von „Gemalter Atlas“: Der ausgebaute Flughafen ist auf der Karte sichtbar größer.) Neue Idee ab Level 5: Flughafen antippen und ausbauen (Terminal = mehr Warteplätze nur hier, zweite Bahn = kürzere Bodenzeit nur hier). Geld kommt aus der Kasse wie in Level 3–4. Zwei Einträge in `CONFIG.levels`, Bot-Tests wie `tests/balance.test.js`. Entwurf der Städte: Codex HT-C3.
+- [x] [SOFORT] (Gesellschafter über CEO, 2026-12-26) **v0.84.0 „Gemalter Atlas“ – EIN Paket.** → Teil 1–3 erledigt in v0.84.0, Teil 4 in v0.85.0. Das Spiel soll aussehen wie der Entwurf, nicht nur ähnlich.
   1. **Karte:** `assets/look-atlas.png` als Grund (beruhigt wie im Entwurf, als WebP im Repo), Städte an den richtigen Stellen, Kartenausschnitt je Level. Wolkenschatten ziehen langsam.
   2. **Netz:** kräftige Routen mit hellem Rand, weiße Flugzeuge mit Schatten in der Farbe ihrer Route, helle runde Flughäfen, roter Ring wie im Entwurf. **Besser als der Entwurf:** Wartende größer und auf hellem Grund, damit man sie auf der Landschaft in einer Sekunde zählen kann.
   3. **Alles aus einer Welt:** Kopfzeile, Kauf-Karten, Wochenende, Titel, Level-Start und -Ende, Karriere-Platzhalter in Papier und Tinte, eine Schrift, keine Reste vom Reiseplakat. `ART.md` neu, `assets/look-model.png` samt Bestellung löschen.

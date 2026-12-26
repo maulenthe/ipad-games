@@ -1,7 +1,7 @@
-// All tunable values. Levels unlock ideas one by one: network (1–2), money (3–4), airport building (5+, later).
-export const GAME = { slug: 'hub-tycoon', title: 'Hub Tycoon', version: '0.84.0' };
+// All tunable values. Levels unlock ideas one by one: network (1–2), money (3–4), airport building (5–6).
+export const GAME = { slug: 'hub-tycoon', title: 'Hub Tycoon', version: '0.85.0' };
 
-export const SAVE_VERSION = 34;
+export const SAVE_VERSION = 35;
 
 export const CONFIG = {
   sim: { tickRate: 30, speeds: [0, 1, 2] },
@@ -29,6 +29,13 @@ export const CONFIG = {
 
   // Money in thousand euros (level 3+). The game sets the ticket: a base plus the distance.
   money: { ticketBase: 0.5, ticketPerKm: 0.0011 },
+
+  // Airport building (level 5+): counts only for this one airport. Every step built makes the next one dearer.
+  build: {
+    terminal: { name: 'Terminal', text: '+6 Plätze', price: 45, hall: 6, max: 2 },
+    runway: { name: 'Zweite Bahn', text: 'Halbe Zeit am Boden', price: 45, ground: 0.5, max: 1 },
+  },
+  buildStep: 0.25,
 
   weekSeconds: 45,
   perks: {
@@ -91,6 +98,18 @@ export const CONFIG = {
       cities: [['ROM', 0, 9], ['BCN', 0, 9], ['MUC', 0, 9], ['MAD', 25, 8], ['ATH', 65, 8], ['IST', 115, 8], ['LIS', 170, 7]],
       planes: ['prop', 'prop', 'jet'], shop: ['prop', 'jet', 'jumbo'], maxRoutes: 8, growth: 0.8, rush: 25, rushFrom: 30, rushSize: 8, rushName: 'Sommerferien',
       weekends: [['cash', 'hall'], ['jet', 'crew'], ['hall', 'cash'], ['cash', 'jet']],
+    },
+    {
+      id: 'hub', title: 'Dein Drehkreuz', goal: 430, money: 70, build: true,
+      cities: [['MUC', 0, 9], ['LON', 0, 8], ['ROM', 0, 8], ['WAW', 25, 8], ['CPH', 65, 8], ['MAD', 115, 8], ['IST', 170, 7]],
+      planes: ['prop', 'prop', 'jet'], shop: ['prop', 'jet'], maxRoutes: 8, growth: 0.8, rush: 24, rushFrom: 30, rushSize: 9, rushName: 'Kongress',
+      weekends: [['cash', 'jet'], ['prop2', 'cash'], ['cash', 'jet'], ['jumbo', 'cash']],
+    },
+    {
+      id: 'europe', title: 'Quer durch Europa', goal: 480, money: 80, build: true,
+      cities: [['ZRH', 0, 9], ['PAR', 0, 9], ['ROM', 0, 9], ['BCN', 25, 8], ['VIE', 60, 8], ['LIS', 105, 8], ['WAW', 150, 8]],
+      planes: ['prop', 'prop', 'jet'], shop: ['prop', 'jet', 'jumbo'], maxRoutes: 8, growth: 0.9, rush: 22, rushFrom: 30, rushSize: 10, rushName: 'Reisewelle',
+      weekends: [['cash', 'jet'], ['jumbo', 'cash'], ['cash', 'prop2'], ['jet', 'cash']],
     },
   ],
   rush: { warnSeconds: 5, perSecond: 2 },

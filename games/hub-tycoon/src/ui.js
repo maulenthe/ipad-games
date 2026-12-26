@@ -2,7 +2,7 @@
 import { CONFIG, GAME } from './config.js';
 import { CITY } from './sim/geo.js';
 import { levelOf } from './sim/state.js';
-import { planePrice } from './sim/actions.js';
+import { buildPrice, planePrice } from './sim/actions.js';
 import { careerLevels, goalText, levelById, LEVELS } from './sim/levels.js';
 import { attachInput } from './engine/input.js';
 import { paint, whenPainted } from './painting.js';
@@ -29,6 +29,8 @@ const PATHS = {
   play: '<path d="M8 5l11 7-11 7z" fill="currentColor"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   star: '<path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4-5.7-3.1-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" fill="currentColor"/>',
+  terminal: '<circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="9.5" stroke-dasharray="0.1 5.8" stroke-width="4"/>',
+  runway: '<path d="M3 17L21 7M3 7l18 10" stroke-width="4.6"/><circle cx="12" cy="12" r="3.4" fill="var(--c-paper)"/>',
   lock: '<rect x="5" y="10.5" width="14" height="10" rx="2" fill="currentColor"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10"/>',
 };
 function icon(name, size = 24) {
@@ -61,7 +63,7 @@ function picture(cls, width, height, view, draw) {
 
 /** A level as a small map with its airports. */
 function levelPicture(level, width, height) {
-  return picture('map', width, height, fitLevel(level, width, height, { top: 34, bottom: 34, side: 34 }), (ctx, fit) => {
+  return picture('map', width, height, fitLevel(level, width, height, { top: 18, bottom: 18, side: 24 }), (ctx, fit) => {
     for (const [id] of level.cities) {
       const p = fit.at[id];
       ctx.fillStyle = THEME.color.shadow;
@@ -112,8 +114,9 @@ export function createUI(root, on) {
   });
 
   const chip = el('button', { class: 'close-route', onclick: () => on.closeRoute() }, 'Route schließen');
+  const yard = el('div', { class: 'yard' });
   const modal = el('div', { class: 'modal' });
-  root.append(head, hangar, chip, modal);
+  root.append(head, hangar, chip, yard, modal);
 
   // --- Modal ---------------------------------------------------------------------
   let modalOpen = false;
@@ -150,8 +153,8 @@ export function createUI(root, on) {
       el('h2', {}, 'Karriere'),
       el('div', { class: 'levels' }, ...levels.map((level) => el('button', {
         class: 'level', disabled: !level.open, onclick: () => { close(); on.start(level.id); },
-      }, levelPicture(levelById(level.id), 236, 190), el('b', {}, level.title), el('span', {}, level.goal),
-      level.open ? stars(level.stars) : icon('lock')))),
+      }, levelPicture(levelById(level.id), 248, 112), el('b', {}, level.title), el('span', {}, `${levelById(level.id).goal} Reisende`),
+      level.open ? stars(level.stars, 18) : icon('lock', 20)))),
       button('Zurück', openHome));
   }
 
@@ -260,6 +263,28 @@ export function createUI(root, on) {
     chip(at) {
       chip.classList.toggle('show', Boolean(at));
       if (at) chip.style.transform = `translate(${at.x}px, ${at.y}px) translate(-50%, 26px)`;
+    },
+    /** What can be built at the tapped airport, right beside it. */
+    yard(state, id, at) {
+      if (!changed('yard', id && `${id}${state.cities[id].terminal}${state.cities[id].runway}${Object.keys(CONFIG.build).map((what) => `${buildPrice(state, what)}${state.cash >= buildPrice(state, what)}`)}`)) return;
+      yard.classList.toggle('show', Boolean(id));
+      if (!id) return;
+      const city = state.cities[id];
+      yard.replaceChildren(el('b', {}, CITY[id].name), ...Object.entries(CONFIG.build).map(([what, step]) => {
+        const price = buildPrice(state, what); const done = city[what] >= step.max;
+        return el('button', { class: !done && state.cash >= price ? 'step' : 'step short', disabled: done, onclick: () => on.build(id, what) },
+          icon(what, 40), el('span', {}, el('b', {}, step.name), el('span', {}, step.text)), el('span', { class: 'price' }, done ? 'Gebaut' : euro(price)));
+      }));
+      const w = yard.offsetWidth; const h = yard.offsetHeight;
+      // Beside the airport, where it hides the fewest others.
+      const p = at[id]; let best = null;
+      for (const dx of [92, -92 - w]) for (const dy of [-h / 2, 20 - h, -20]) {
+        const x = Math.max(12, Math.min(innerWidth - w - 12, p.x + dx)); const y = Math.max(100, Math.min(innerHeight - h - 100, p.y + dy));
+        let hides = 0;
+        for (const c in state.cities) if (at[c].x > x - 50 && at[c].x < x + w + 50 && at[c].y > y - 50 && at[c].y < y + h + 50) hides += c === id ? 5 : 1;
+        if (!best || hides < best.hides) best = { x, y, hides };
+      }
+      yard.style.transform = `translate(${best.x}px, ${best.y}px)`;
     },
     overHangar(x, y) { const r = hangar.getBoundingClientRect(); return x >= r.left - 20 && x <= r.right + 20 && y >= r.top - 16; },
     update(state, view) {

@@ -8,5 +8,10 @@ const FIRST_NETWORK_VERSION = 34;
 export function migrate(data) {
   if (data.saveVersion < FIRST_NETWORK_VERSION || !levelById(data.level)) return null;
   if (data.saveVersion > SAVE_VERSION) throw new Error('Der Spielstand kommt aus einer neueren Version.');
+  if (data.saveVersion < 35) { // airports can be extended
+    data.built = 0;
+    for (const id in data.cities) { data.cities[id].terminal = 0; data.cities[id].runway = 0; }
+    data.saveVersion = 35;
+  }
   return data;
 }

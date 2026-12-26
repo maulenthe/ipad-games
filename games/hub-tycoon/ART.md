@@ -5,7 +5,7 @@
 ## Regeln
 - **Das Gemälde bleibt leise.** Es hat wenig Kontrast und liegt still, nur Wolkenschatten ziehen langsam darüber. Nichts im Gemälde darf wie eine Route, ein Flughafen oder ein Knopf aussehen.
 - **Papier sagt: Das gehört zum Spiel.** Flughäfen, Wartende, Routenrand und Karten liegen auf Papier (`paper` `#f8f1df`), beschriftet in Tinte (`ink` `#28384a`). Darum liest man sie auf Wiese, Wüste und Meer.
-- **Der Kreis ist die Halle.** Wartende stehen auf Papier rund um den Flughafen. Schließt sich der Kreis, ist die Halle voll. Danach wird er blass rot, der rote Ring läuft, und „+3“ nennt die Reisenden zu viel. Eine größere Halle ist ein größerer Kreis.
+- **Der Kreis ist die Halle.** Wartende stehen auf Papier rund um den Flughafen. Schließt sich der Kreis, ist die Halle voll. Danach wird er blass rot, der rote Ring läuft, und „+3“ nennt die Reisenden zu viel. Eine größere Halle ist ein größerer Kreis. Ein Terminal gibt dem Flughafen eine Tintenwand, eine zweite Bahn ragt als Kreuz aus zwei Pisten hervor.
 - **Rot gehört dem Alarm** (`alarm` `#d23f31`): Ring, überfüllte Halle, Verlust. Keine Route ist rot.
 - **Farbe gehört den Routen.** Acht satte Farben mit hellem Rand, eine davon creme mit Tintenrand. Wartende tragen die Farbe ihrer Route; Tinte heißt: kein Weg.
 - **Flugzeuge sind weiß** mit Tintenlinie. Schatten und Streifen am Heck haben die Farbe der Route. Der Streifen wird länger, je voller das Flugzeug ist.

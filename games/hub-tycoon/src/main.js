@@ -1,7 +1,7 @@
 // Wiring: state <-> loop <-> fingers <-> picture <-> DOM <-> save.
 import { CONFIG, GAME } from './config.js';
 import { createGame, step, levelOf, planeById, routeById } from './sim/state.js';
-import { applyAction } from './sim/actions.js';
+import { applyAction, buildPrice } from './sim/actions.js';
 import { CITY } from './sim/geo.js';
 import { careerLevels, cleanCareer, levelById, recordWin } from './sim/levels.js';
 import { createLoop } from './engine/loop.js';
@@ -25,7 +25,7 @@ let paused = false;
 let broken = false;
 
 // Only for the picture and the fingers, never saved.
-const view = { home: true, press: null, pressPlane: null, plane: null, route: null, drag: null, planeDrag: null, finger: null };
+const view = { home: true, press: null, pressPlane: null, plane: null, route: null, city: null, drag: null, planeDrag: null, finger: null };
 const canvas = document.getElementById('game');
 const renderer = createRenderer(canvas);
 const fit = () => renderer.setLevel(levelOf(state));
@@ -42,6 +42,9 @@ const ui = createUI(document.getElementById('ui'), {
   relearn() { career.learned = false; saver.saveMeta(career); start(CONFIG.levels[0].id); },
   choose(index) { dispatch({ type: 'choose', index }); save(); },
   buy(type) { if (dispatch({ type: 'buyPlane', plane: type }).ok) ui.toast('Neu im Hangar. Zieh es auf eine Route.'); },
+  build(city, what) {
+    if (dispatch({ type: 'build', city, what }).ok) { save(); renderer.pop(city, what === 'terminal' ? `+${CONFIG.build.terminal.hall} Plätze` : 'Zweite Bahn'); }
+  },
   closeRoute() { if (view.route !== null) dispatch({ type: 'closeRoute', route: view.route }); select({}); },
   hangarDown(id, x, y) { liftPlane(id, x, y); },
   hangarTap() { const { id } = view.planeDrag; view.planeDrag = null; select({ plane: view.plane === id ? null : id }); },
@@ -68,6 +71,8 @@ function start(levelId) {
 const INTRO = {
   network: 'Die orange Fahne kündigt eine Messe an. Dort wird es gleich voll.',
   alpine: 'Volle Flugzeuge verdienen, leere kosten. Kaufe unten neue.',
+  hub: 'Neu: Tippe einen Flughafen an und baue ihn aus.',
+  europe: 'Flugzeuge oder Flughäfen? Beides kostet, und es wird voll.',
   transatlantic: 'Weite Wege: Der Jet ist doppelt so schnell, der Jumbo fasst 16.',
 };
 
@@ -77,7 +82,8 @@ function dispatch(action) {
   return result;
 }
 
-function select({ plane = null, route = null }) {
+function select({ plane = null, route = null, city = null }) {
+  view.city = city;
   view.plane = plane;
   view.route = route;
   const r = routeById(state, route);
@@ -141,6 +147,7 @@ attachInput(canvas, {
       if (pressPlane === picked) return;
     }
     if (pressPlane !== null) { select({ plane: pressPlane }); ui.toast('Tippe jetzt auf eine Route.'); return; }
+    if (press && levelOf(state).build) { select({ city: view.city === press ? null : press }); return; }
     if (press) { select({}); ui.toast(`Zieh von ${CITY[press].name} zu einem anderen Flughafen.`); return; }
     const route = pickRoute(state, fit(), x, y);
     select({ route: route === view.route ? null : route });
@@ -181,6 +188,7 @@ function showEvents() {
     seenEvent = e.id;
     if (e.type === 'land' && e.arrived) renderer.pop(e.city, `+${e.arrived}`);
     else if (e.type === 'city' && career.learned) ui.toast(`${CITY[e.city].name} kommt dazu.`);
+    else if (e.type === 'ring' && levelOf(state).build && !state.built && state.cash >= buildPrice(state, 'terminal')) ui.toast(`${CITY[e.city].name} läuft über. Tippe den Flughafen an und baue ein Terminal.`, 5000);
     else if (e.type === 'over') finishLevel();
   }
   if (state.choice && !ui.modalOpen) { letGo(); ui.openWeekend(state); }
@@ -222,6 +230,7 @@ const loop = createLoop({
     lesson = guide();
     showEvents();
     ui.update(state, view);
+    ui.yard(state, view.city, fit().at);
     document.body.classList.toggle('at-home', view.home);
     renderer.draw(state, view, now);
     frameMs += (performance.now() - now - frameMs) * 0.05;
