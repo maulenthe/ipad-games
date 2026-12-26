@@ -3,6 +3,7 @@
 // Usage: node scripts/shots.mjs <slug> [scene ...]       (default: all scenes)
 //        node scripts/shots.mjs <slug> --dpr 2            (sharp images for Mauritz)
 //        node scripts/shots.mjs <slug> --vp 1180x660      (other viewport; 1180x660 = iPad Safari with tab bar)
+//        node scripts/shots.mjs <slug> --browser webkit   (Safari engine; needs the WebKit build, present in the CI)
 //
 // Scenes live in games/<slug>/scenes.mjs: `export default { name: async (page) => { ... } }`.
 // Each scene starts from a fresh page (iPad 1180x820, touch) and is shot after it returns.
@@ -18,7 +19,9 @@ const dprAt = args.indexOf('--dpr');
 const dpr = dprAt > 0 ? Number(args[dprAt + 1]) || 1 : 1;
 const vpAt = args.indexOf('--vp');
 const [vw, vh] = vpAt > 0 ? args[vpAt + 1].split('x').map(Number) : [1180, 820];
-const flags = ['--dpr', '--vp'];
+const brAt = args.indexOf('--browser');
+const engine = brAt > 0 ? args[brAt + 1] : 'chromium';
+const flags = ['--dpr', '--vp', '--browser'];
 const only = args.slice(1).filter((a, i, all) => !flags.includes(a) && !flags.includes(all[i - 1]));
 if (!slug || !existsSync(new URL(`../games/${slug}/index.html`, import.meta.url))) {
   console.error('Aufruf: node scripts/shots.mjs <slug> [szene ...] [--dpr 2]'); process.exit(1);
@@ -28,12 +31,12 @@ const sceneFile = new URL(`../games/${slug}/scenes.mjs`, import.meta.url);
 const scenes = existsSync(sceneFile) ? (await import(sceneFile.href)).default : { start: async () => {} };
 const names = only.length ? only : Object.keys(scenes);
 
-const { chromium } = createRequire(import.meta.url)('playwright');
+const pw = createRequire(import.meta.url)('playwright');
 const out = new URL(`./out/shots/${slug}/`, import.meta.url);
 await mkdir(out, { recursive: true });
 const server = await startServer(0);
 const url = `http://127.0.0.1:${server.address().port}/games/${slug}/`;
-const browser = await chromium.launch();
+const browser = await pw[engine].launch();
 let failed = 0;
 for (const name of names) {
   if (!scenes[name]) { console.log(`?    ${name}: keine solche Szene`); failed++; continue; }

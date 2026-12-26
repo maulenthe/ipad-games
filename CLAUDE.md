@@ -55,7 +55,7 @@ Der Skill `game-session` setzt ihn in Befehle um. Ein Hook führt vor jedem `git
 
 ## Technik
 
-- iPad quer (1180×820, 1366×1024), Safari, Home-Bildschirm-App; RG zusätzlich iPhone quer. Touch first, Tap-Ziele ≥ 44 px, UI als DOM über dem Canvas.
+- iPad quer (1180×820, 1366×1024, 1133×744, 1180×660 mit Safari-Leiste); RG zusätzlich iPhone quer (852×393). Die CI prüft in Chromium und WebKit. Touch first, Tap-Ziele ≥ 44 px, UI als DOM über dem Canvas.
 - `src/config.js` = alle Werte und Version. `src/sim/` = deterministische Logik ohne DOM, Zufall nur über `src/engine/rng.js`, Aktionen nur über `applyAction(state, action)`. `src/render.js` zeichnet nur. `src/ui.js` = DOM. `src/engine/` = Loop, Input, Kamera, Speichern.
 - Jede neue Regel bekommt einen Test (`node:test`). Balance über Bot-Tests als Schranke; eine gelockerte Schranke nennt der Bericht mit alt → neu.
 - **Ponytail** (`.claude/skills/ponytail/SKILL.md`): kleinste vollständige Änderung, keine Vorrat-Abstraktion, Löschen schlägt Hinzufügen. Nie kürzen bei Tests, Migration, Schutz vor Datenverlust, Lesbarkeit für den Spieler.
@@ -77,3 +77,5 @@ Der Skill `game-session` setzt ihn in Befehle um. Ein Hook führt vor jedem `git
 8. Visualisieren statt beschreiben: Icons, Bäume, Balken, Kreise; Text nur als Ergänzung.
 
 Spezifikation je Spiel: `games/<slug>/VISION.md`.
+
+**Testreif für TestFlight:** `docs/RELEASE_CHECK.md` (Checkliste, Tutorial- und Anleitungs-Regeln, Gegenprobe). Befunde und Belege je Spiel in `games/<slug>/RELEASE.md`. Spielen per Finger-Schritt: `node scripts/play.mjs`.
