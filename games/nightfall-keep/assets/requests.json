@@ -76,5 +76,35 @@
     "prompt": "Eine von fünf Ausbaustufen desselben Bergfrieds, alle in genau derselben schrägen Draufsicht von vorn (Tor unten in der Mitte), gleiches weiches Licht von oben links, gleicher Bilderbuch-Stil. Stufe 5 von 5, Festung: eine mächtige, breite Festung mit doppelter Ringmauer aus hellem Stein, vier hohen runden Ecktürmen und einem sehr hohen Hauptturm mit goldener Dachspitze, großes Torhaus mit zwei Türmen, viele goldgelbe Fenster, fünf rot-goldene Fahnen. Deutlich größer und prächtiger als alle Stufen davor. Genau ein Bauwerk, vollständig im Bild, ohne Boden, ohne Gras, ohne Bäume, ohne Figuren.",
     "size": "1024x1024",
     "background": "transparent"
+  },
+  {
+    "name": "tower-stage-1",
+    "prompt": "Eine von fünf Ausbaustufen desselben kleinen Bogenturms, alle in genau derselben schrägen Draufsicht von vorn (gleiche Ansicht, gleiches Licht von oben links, gleicher Bilderbuch-Stil und dieselben Materialien wie die Reihe keep-stage-1 bis keep-stage-5), alle gleich hoch und gleich breit. Stufe 1 von 5, Holz: ein leichter Turm aus vier dicken Holzpfosten mit Querstreben, Plattform mit Brettergeländer, kleines Strohdach. Oben eine offene Plattform mit freiem Platz für einen Schützen unter dem Dach. Schlanker, runder oder quadratischer Grundriss, deutlich kleiner und einfacher als ein Bergfried. Genau ein Turm, vollständig im Bild, ohne Boden, ohne Sand, ohne Gras, ohne Mauerstück, ohne Figuren, ohne Waffe.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "tower-stage-2",
+    "prompt": "Eine von fünf Ausbaustufen desselben kleinen Bogenturms, alle in genau derselben schrägen Draufsicht von vorn (gleiche Ansicht, gleiches Licht von oben links, gleicher Bilderbuch-Stil und dieselben Materialien wie die Reihe keep-stage-1 bis keep-stage-5), alle gleich hoch und gleich breit. Stufe 2 von 5, Palisade: der Turmkörper rundum aus senkrechten, angespitzten braunen Baumstämmen mit Seilbindung, darüber eine hölzerne Plattform und ein kleines braunrotes Schindeldach. Oben eine offene Plattform mit freiem Platz für einen Schützen unter dem Dach. Schlanker, runder oder quadratischer Grundriss, deutlich kleiner und einfacher als ein Bergfried. Genau ein Turm, vollständig im Bild, ohne Boden, ohne Sand, ohne Gras, ohne Mauerstück, ohne Figuren, ohne Waffe.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "tower-stage-3",
+    "prompt": "Eine von fünf Ausbaustufen desselben kleinen Bogenturms, alle in genau derselben schrägen Draufsicht von vorn (gleiche Ansicht, gleiches Licht von oben links, gleicher Bilderbuch-Stil und dieselben Materialien wie die Reihe keep-stage-1 bis keep-stage-5), alle gleich hoch und gleich breit. Stufe 3 von 5, Feldstein: gedrungener runder Turm aus unregelmäßigen, rundlichen hellgrauen Feldsteinen mit dunklen Fugen, hölzerne Plattform, kleines braunrotes Schindeldach. Oben eine offene Plattform mit freiem Platz für einen Schützen unter dem Dach. Schlanker, runder oder quadratischer Grundriss, deutlich kleiner und einfacher als ein Bergfried. Genau ein Turm, vollständig im Bild, ohne Boden, ohne Sand, ohne Gras, ohne Mauerstück, ohne Figuren, ohne Waffe.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "tower-stage-4",
+    "prompt": "Eine von fünf Ausbaustufen desselben kleinen Bogenturms, alle in genau derselben schrägen Draufsicht von vorn (gleiche Ansicht, gleiches Licht von oben links, gleicher Bilderbuch-Stil und dieselben Materialien wie die Reihe keep-stage-1 bis keep-stage-5), alle gleich hoch und gleich breit. Stufe 4 von 5, Quader: runder Turm aus sauber behauenen hellen Steinquadern mit Zinnenkranz, eine schmale Schießscharte, spitzes terrakottarotes Ziegeldach auf schlanken Pfosten. Oben eine offene Plattform mit freiem Platz für einen Schützen unter dem Dach. Schlanker, runder oder quadratischer Grundriss, deutlich kleiner und einfacher als ein Bergfried. Genau ein Turm, vollständig im Bild, ohne Boden, ohne Sand, ohne Gras, ohne Mauerstück, ohne Figuren, ohne Waffe.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "tower-stage-5",
+    "prompt": "Eine von fünf Ausbaustufen desselben kleinen Bogenturms, alle in genau derselben schrägen Draufsicht von vorn (gleiche Ansicht, gleiches Licht von oben links, gleicher Bilderbuch-Stil und dieselben Materialien wie die Reihe keep-stage-1 bis keep-stage-5), alle gleich hoch und gleich breit. Stufe 5 von 5, Festung: runder Turm aus feinen hellen, fast weißen Steinquadern mit auskragendem Zinnenkranz, schmales rotes Wappenbanner mit Goldrand am Turm, spitzes terrakottarotes Ziegeldach mit goldener Spitze. Oben eine offene Plattform mit freiem Platz für einen Schützen unter dem Dach. Schlanker, runder oder quadratischer Grundriss, deutlich kleiner und einfacher als ein Bergfried. Genau ein Turm, vollständig im Bild, ohne Boden, ohne Sand, ohne Gras, ohne Mauerstück, ohne Figuren, ohne Waffe.",
+    "size": "1024x1024",
+    "background": "transparent"
   }
 ]
